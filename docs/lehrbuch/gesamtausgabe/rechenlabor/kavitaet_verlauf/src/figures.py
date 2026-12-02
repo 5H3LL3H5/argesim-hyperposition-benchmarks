@@ -18,10 +18,15 @@ def records(path):
 
 
 def save(fig, folder, stem):
-    for typ in ("pdf", "svg", "png"):
+    for typ, metadata in (
+        ("pdf", {"CreationDate": None}),
+        ("svg", {"Date": None}),
+        ("png", None),
+    ):
         fig.savefig(
             folder / f"{stem}.{typ}",
             dpi=230,
+            metadata=metadata,
             facecolor="white",
             bbox_inches="tight",
             pad_inches=0.06,
@@ -44,6 +49,7 @@ def figures(results, folder):
             "ytick.color": "#263d47",
             "legend.frameon": False,
             "svg.fonttype": "none",
+            "svg.hashsalt": "cp2-kavitaet-verlauf",
             "pdf.fonttype": 42,
         }
     )
@@ -101,7 +107,7 @@ def figures(results, folder):
             ]
             x = [int(r["k"]) - anchor for r in pts]
             y = [float(r["delta_max_U"]) for r in pts]
-            ax.plot(x, y, color=color, lw=1.45, ls=linestyle, label=label)
+            ax.plot(x, y, color=c, lw=1.45, ls=ls, label=label)
         ax.set_yscale("log")
         ax.set_title(title, loc="left", fontsize=9, fontweight="semibold")
         ax.set_xlabel(f"Takte relativ zu {anchor:,}".replace(",", " "))

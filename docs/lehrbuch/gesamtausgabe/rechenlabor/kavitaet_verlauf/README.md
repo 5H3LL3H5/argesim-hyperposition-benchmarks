@@ -42,7 +42,13 @@ Jeder Prozess hat eine eigene Laufzeitgrenze. Die Standardgrenze für einen einz
 
 ## Buch und Herkunft
 
-[Kapitel 16](../../kapitel/16.md#verlauf-pruefung) enthält die Herleitung und die Abbildungen 16.19 und 16.20. Die Abbildungen lassen sich mit `python src/figures.py results /tmp/cp2-abbildungen` und Matplotlib aus den einzelnen Prüfzeiten neu erstellen.
+[Kapitel 16](../../kapitel/16.md#verlauf-pruefung) enthält die Herleitung und die Abbildungen 16.19 und 16.20. Der Grafiktest prüft Farbe und Strichart für den abrupten und den gleitenden Wechsel am Anfang und am Ende des Übergangsfensters. Mit der Matplotlib-Version der Druckausgabe lassen sich beide Vektorgrafiken aus den archivierten Prüfzeiten neu erzeugen.
+
+```bash
+python -m pip install matplotlib==3.10.8
+python -B src/test_figures.py -v
+python -B src/figures.py results /tmp/cp2-abbildungen
+```
 
 Im Checkout liest `src/eingaben.py` die Eingaben aus `../../pakete/`. Im entpackten vollständigen Labor stammen dieselben Dateien aus `../kavitaet_vollgitter/`. Wer das kompakte Bachelor-ZIP verwendet, gibt beim Test zusätzlich `--input-archive /pfad/zum/vollstaendigen_labor.zip` an. Im Repository erzeugt `python scripts/build_studienbuch.py --full-lab /tmp/cp2-voll.zip` dieses Archiv. Das kompakte ZIP enthält alle Auswertungen und die Messdaten dieser Studie.
 
