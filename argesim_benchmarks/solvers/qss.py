@@ -304,6 +304,11 @@ def cqss1(
     t = problem.t0
     x = list(problem.y0)
     cells = [math.floor(value / delta) for value, delta in zip(x, quanta)]
+    for index, (value, delta) in enumerate(zip(x, quanta)):
+        while cells[index] * delta > value:
+            cells[index] -= 1
+        while (cells[index] + 1) * delta < value:
+            cells[index] += 1
     q = [
         (cell + 0.5) * delta
         for cell, delta in zip(cells, quanta)

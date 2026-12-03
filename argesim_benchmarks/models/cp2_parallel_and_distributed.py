@@ -173,14 +173,17 @@ def cp2_lbm_step(
     nx: int,
     omega: float,
     u0_x: float = 0.1,
+    *,
+    boundary: str = "equilibrium",
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:
     """Perform one reference D2Q9 BGK collision/propagation step.
 
-    This follows the published CEA-Wismar scalar implementation: fluid cells
-    use BGK collision, stationary wall cells use full-way bounce-back, and the
-    complete driving row is replaced by its equilibrium distribution at
-    ``(u0_x, 0)``.  Directional propagation retains the current population at
-    a global edge when no upstream lattice point exists.
+    ``boundary="equilibrium"`` (default) follows the published CEA-Wismar scalar
+    implementation: fluid cells use BGK collision, stationary wall cells use
+    full-way bounce-back, and the complete driving row is replaced by its
+    equilibrium distribution at ``(u0_x, 0)``. ``boundary="bounce-back"`` uses
+    half-way link bounce-back on all four walls with Ladd moving-lid momentum
+    injection on the interior top row, conserving total mass identically.
     """
 
     if not isinstance(nx, int) or isinstance(nx, bool):
@@ -195,6 +198,8 @@ def cp2_lbm_step(
         raise ValueError("u0_x must be finite")
     if abs(float(u0_x)) >= 1.0:
         raise ValueError("u0_x magnitude must be below the lattice speed")
+    if boundary not in {"equilibrium", "bounce-back"}:
+        raise ValueError("boundary must be 'equilibrium' or 'bounce-back'")
     if len(grid) != nx or any(len(row) != nx for row in grid):
         raise ValueError("grid shape must be nx by nx")
     if any(len(cell) != 9 for row in grid for cell in row):
@@ -207,7 +212,9 @@ def cp2_lbm_step(
     ):
         raise ValueError("LBM populations must be finite")
 
-    collided = _cp2_lbm_collision_chunk((0, nx, grid, nx, omega, u0_x))
+    collided = _cp2_lbm_collision_chunk((0, nx, grid, nx, omega, u0_x, boundary))
+    if boundary == "bounce-back":
+        return _cp2_lbm_stream_bounce_back(collided, grid, nx, u0_x)
     return _cp2_lbm_stream(collided, nx, u0_x)
 
 
@@ -219,9 +226,10 @@ def _cp2_lbm_collision_chunk(
         int,
         float,
         float,
+        str,
     ],
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:
-    start, stop, grid, nx, omega, u0_x = payload
+    start, stop, grid, nx, omega, u0_x, boundary = payload
     result = []
     for y in range(start, stop):
         row = []
@@ -246,9 +254,9 @@ def _cp2_lbm_collision_chunk(
                 - populations[7]
                 - populations[8]
             ) / rho
-            if y == nx - 1:
+            if boundary == "equilibrium" and y == nx - 1:
                 row.append(_compute_equilibrium(rho, u0_x, 0.0))
-            elif y == 0 or x == 0 or x == nx - 1:
+            elif boundary == "equilibrium" and (y == 0 or x == 0 or x == nx - 1):
                 row.append(tuple(populations[index] for index in CP2_LBM_REVERSE))
             else:
                 equilibrium = _compute_equilibrium(rho, ux, uy)
@@ -282,6 +290,36 @@ def _cp2_lbm_stream(
     return tuple(tuple(tuple(cell) for cell in row) for row in new_grid)
 
 
+def _cp2_lbm_stream_bounce_back(
+    collided: tuple[tuple[tuple[float, ...], ...], ...],
+    pre_collision: tuple[tuple[tuple[float, ...], ...], ...],
+    nx: int,
+    u0_x: float,
+) -> tuple[tuple[tuple[float, ...], ...], ...]:
+    """Propagate with exact mass-conserving half-way link bounce-back."""
+
+    new_grid = [[[0.0] * 9 for _ in range(nx)] for _ in range(nx)]
+    for y in range(nx):
+        for x in range(nx):
+            rho = sum(pre_collision[y][x])
+            for index, (cx, cy) in enumerate(CP2_LBM_VELOCITIES):
+                source_x = x - cx
+                source_y = y - cy
+                if 0 <= source_x < nx and 0 <= source_y < nx:
+                    new_grid[y][x][index] = collided[source_y][source_x][index]
+                else:
+                    value = collided[y][x][CP2_LBM_REVERSE[index]]
+                    if (
+                        y == nx - 1
+                        and 0 < x < nx - 1
+                        and source_y == nx
+                        and 0 <= source_x < nx
+                    ):
+                        value += 6.0 * CP2_LBM_WEIGHTS[index] * rho * (cx * u0_x)
+                    new_grid[y][x][index] = value
+    return tuple(tuple(tuple(cell) for cell in row) for row in new_grid)
+
+
 def _cp2_lbm_partition(size: int, parts: int) -> tuple[tuple[int, int], ...]:
     width, remainder = divmod(size, parts)
     ranges = []
@@ -300,13 +338,17 @@ def _cp2_lbm_step_with_pool(
     omega: float,
     u0_x: float,
     pool: OrderedExecutor,
+    *,
+    boundary: str = "equilibrium",
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:
     chunks = _cp2_lbm_partition(nx, min(nx, pool.workers))
     collision_chunks = pool.map(
         _cp2_lbm_collision_chunk,
-        tuple((start, stop, grid, nx, omega, u0_x) for start, stop in chunks),
+        tuple((start, stop, grid, nx, omega, u0_x, boundary) for start, stop in chunks),
     )
     collided = tuple(row for chunk in collision_chunks for row in chunk)
+    if boundary == "bounce-back":
+        return _cp2_lbm_stream_bounce_back(collided, grid, nx, u0_x)
     return _cp2_lbm_stream(collided, nx, u0_x)
 
 
@@ -318,6 +360,7 @@ def cp2_lbm_step_parallel(
     u0_x: float = 0.1,
     workers: int = 2,
     backend: str = "thread",
+    boundary: str = "equilibrium",
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:
     """One collision-partitioned LBM step with deterministic serial streaming."""
 
@@ -325,8 +368,10 @@ def cp2_lbm_step_parallel(
         raise ValueError("grid shape must be nx by nx")
     if not 0.0 < omega < 2.0:
         raise ValueError("omega must lie in (0, 2)")
+    if boundary not in {"equilibrium", "bounce-back"}:
+        raise ValueError("boundary must be 'equilibrium' or 'bounce-back'")
     with OrderedExecutor(workers, backend=backend) as pool:
-        return _cp2_lbm_step_with_pool(grid, nx, omega, u0_x, pool)
+        return _cp2_lbm_step_with_pool(grid, nx, omega, u0_x, pool, boundary=boundary)
 
 
 # Task 3: Swinging Rope PDE
@@ -601,12 +646,30 @@ def cp2_task1_time_parallel(
     return times, execution
 
 
-def cp2_lbm_relaxation(nx: int = 257, *, u0_x: float = 0.1, reynolds: float = 1000.0) -> float:
-    """Return the BGK relaxation rate from the official Reynolds number."""
+def cp2_lbm_relaxation(
+    nx: int = 257,
+    *,
+    u0_x: float = 0.1,
+    reynolds: float = 1000.0,
+    length_convention: str = "n-1",
+) -> float:
+    """Return the BGK relaxation rate from the Reynolds number.
+
+    ``length_convention="n-1"`` (default) matches the wet-node wall spacing
+    ``L = nx - 1`` used by the CEA-Wismar reference and ``t* = steps*U/(nx-1)``;
+    ``length_convention="n"`` matches the half-way bounce-back channel width
+    ``L = nx``.
+    """
 
     if nx < 3 or u0_x <= 0.0 or reynolds <= 0.0:
         raise ValueError("nx >= 3, u0_x > 0, and reynolds > 0 are required")
-    viscosity = (nx - 1) * u0_x / reynolds
+    if length_convention == "n-1":
+        length = nx - 1
+    elif length_convention == "n":
+        length = nx
+    else:
+        raise ValueError("length_convention must be 'n-1' or 'n'")
+    viscosity = length * u0_x / reynolds
     return 1.0 / (3.0 * viscosity + 0.5)
 
 
@@ -669,6 +732,8 @@ def cp2_task2_lid_driven_cavity(
     reynolds: float = 1000.0,
     workers: int = 1,
     backend: str = "thread",
+    boundary: str = "equilibrium",
+    length_convention: str | None = None,
 ) -> CP2LBMResult:
     """Run official CP2 Task 2 with D2Q9 BGK and wall bounce-back.
 
@@ -678,19 +743,30 @@ def cp2_task2_lid_driven_cavity(
 
     if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 0:
         raise ValueError("iterations must be a non-negative integer")
+    if boundary not in {"equilibrium", "bounce-back"}:
+        raise ValueError("boundary must be 'equilibrium' or 'bounce-back'")
+    convention = (
+        ("n-1" if boundary == "equilibrium" else "n")
+        if length_convention is None
+        else length_convention
+    )
     grid = cp2_lbm_initial_state(nx)
     initial_mass = float(nx * nx)
-    omega = cp2_lbm_relaxation(nx, u0_x=u0_x, reynolds=reynolds)
+    omega = cp2_lbm_relaxation(
+        nx, u0_x=u0_x, reynolds=reynolds, length_convention=convention
+    )
     started = time.perf_counter()
     with OrderedExecutor(workers, backend=backend) as pool:
         for _ in range(iterations):
-            grid = _cp2_lbm_step_with_pool(grid, nx, omega, u0_x, pool)
+            grid = _cp2_lbm_step_with_pool(
+                grid, nx, omega, u0_x, pool, boundary=boundary
+            )
     elapsed = time.perf_counter() - started
     final_mass = sum(value for row in grid for cell in row for value in cell)
     magnitudes = cp2_lbm_velocity_magnitude(
         grid,
         reference_speed=u0_x,
-        driving_speed=u0_x,
+        driving_speed=u0_x if boundary == "equilibrium" else None,
     )
     return CP2LBMResult(
         grid,

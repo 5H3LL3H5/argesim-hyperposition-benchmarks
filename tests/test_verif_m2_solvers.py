@@ -1,0 +1,183 @@
+"""M2 solver verification, ULP root-bracketing, RATTLE, QSS, and LBM tests."""
+
+from __future__ import annotations
+
+import math
+import time
+import unittest
+from fractions import Fraction
+
+from argesim_benchmarks import InitialValueProblem, solvers
+from argesim_benchmarks.models.cp2_parallel_and_distributed import (
+    cp2_lbm_initial_state,
+    cp2_lbm_relaxation,
+    cp2_lbm_step,
+    cp2_lbm_step_parallel,
+    cp2_task2_lid_driven_cavity,
+)
+from argesim_benchmarks.solvers import (
+    EventBracket,
+    brent_bracketed,
+    brentq,
+    cqss1,
+    liqss_bdf,
+    rattle_circle_step,
+    solve_rattle_pendulum,
+)
+from argesim_benchmarks.solvers.advanced_qss import _apply_modified_pairs
+
+
+class M2SolverVerificationTests(unittest.TestCase):
+    def test_brent_respects_asymmetric_ulp_and_r90_brackets(self) -> None:
+        h = math.ulp(1.0)
+        for left, offset in ((1.0, Fraction(1, 4)), (1.0 + h, Fraction(11, 4))):
+            exact = Fraction(left) + Fraction(h) * offset
+            result = brent_bracketed(
+                lambda t, ex=exact: float((Fraction(t) - ex) / Fraction(h)),
+                left,
+                left + 3.0 * h,
+                tol=1.5 * h,
+            )
+            self.assertTrue(
+                isinstance(result, EventBracket)
+                or abs(Fraction(result) - exact) <= Fraction(1.5 * h)
+            )
+
+        # Steep/gentle asymmetric slopes must still honor tol on 3-ULP brackets.
+        exact_steep = Fraction(1.0) + Fraction(h) * Fraction(1, 100)
+        root_steep = brentq(
+            lambda t: (
+                1.0e6 * float(Fraction(t) - exact_steep)
+                if Fraction(t) < exact_steep
+                else float(Fraction(t) - exact_steep)
+            ),
+            1.0,
+            1.0 + 3.0 * h,
+            tol=1.5 * h,
+        )
+        self.assertLessEqual(abs(Fraction(root_steep) - exact_steep), Fraction(1.5 * h))
+
+        # R90-K-01 check: exact root near 0 with asymmetric bracket [-2^-54, 2.0].
+        for direction in (1, -1):
+            bound = 2.0**-54
+            exact_r90 = Fraction(-direction, 2**55)
+            left, right = (-bound, 2.0) if direction == 1 else (-2.0, bound)
+            res = brent_bracketed(
+                lambda t, ex=exact_r90: float(Fraction(t) - ex),
+                left,
+                right,
+                tol=1.0,
+            )
+            self.assertFalse(isinstance(res, EventBracket))
+            self.assertLessEqual(abs(Fraction(res) - exact_r90), 1)
+
+        # Adjacent IEEE-754 floats with tol < 1 ULP return EventBracket.
+        right_adj = math.nextafter(1.0, math.inf)
+        bracket = brent_bracketed(
+            lambda t: 2**53 * (t - 1.0) - 1.0, 1.0, right_adj, tol=1.0e-16
+        )
+        self.assertIsInstance(bracket, EventBracket)
+        assert isinstance(bracket, EventBracket)
+        self.assertEqual(bracket.diagnosis, "time_resolution")
+        self.assertEqual((bracket.left, bracket.right), (1.0, right_adj))
+
+    def test_rattle_conserves_constraints_and_is_time_reversible(self) -> None:
+        q0, v0 = (1.0, 0.0), (0.0, 1.0)
+        q1, v1 = rattle_circle_step(q0, v0, 0.01)
+        qr, vr = rattle_circle_step(q1, v1, -0.01)
+        self.assertLess(math.dist(qr, q0), 1.0e-14)
+        self.assertLess(math.dist(vr, v0), 1.0e-13)
+
+        result = solve_rattle_pendulum(t_bound=1.0, step=0.01)
+        self.assertEqual(result.times[-1], 1.0)
+        self.assertLess(result.max_residual, 1.0e-13)
+
+    def test_mliqss_modified_pairs_avoids_cubic_startup_stall(self) -> None:
+        n = 1024
+        due = tuple(range(n))
+        q = [[0.0] for _ in range(n)]
+        x = [[0.0, 0.0] for _ in range(n)]
+        rhs_c = [[0.0] for _ in range(n)]
+        candidates = {i: ([0.001] if i >= n - 16 else [0.0]) for i in range(n)}
+
+        class SparseMockJac:
+            def __init__(self) -> None:
+                self.row_fetches = 0
+
+            def __len__(self) -> int:
+                return n
+
+            def __getitem__(self, index: int) -> list[float]:
+                self.row_fetches += 1
+                row = [0.0] * n
+                row[index] = -4.0
+                if index > 0:
+                    row[index - 1] = 1.0
+                if index + 1 < n:
+                    row[index + 1] = 1.0
+                return row
+
+        jac = SparseMockJac()
+        t0 = time.perf_counter()
+        _, updated = _apply_modified_pairs(
+            due, candidates, x, q, rhs_c, jac, [0.001] * n, 1, 1.0, 1.0e-12
+        )
+        elapsed = time.perf_counter() - t0
+        self.assertEqual(len(updated), n)
+        self.assertLess(jac.row_fetches, 100)
+        self.assertLess(elapsed, 0.5)
+
+    def test_cqss1_zero_tolerance_cell_clamp_and_cycle_detection(self) -> None:
+        p_linear = InitialValueProblem(
+            lambda _t, y: (1.0,), 0.0, (0.3,), 0.5, autonomous=True
+        )
+        res = cqss1(p_linear, 0.1, simultaneous_tolerance=0.0)
+        self.assertAlmostEqual(res.final_state[0], 0.8, places=12)
+
+        p_cycle = InitialValueProblem(
+            lambda _t, y: (-y[0],), 0.0, (0.0,), 1.0, autonomous=True
+        )
+        with self.assertRaisesRegex(RuntimeError, "no hysteresis"):
+            cqss1(p_cycle, 0.1)
+
+    def test_liqss_bdf_handles_sub_min_step_final_interval(self) -> None:
+        problem = InitialValueProblem(
+            lambda _t, y: (-y[0],), 0.0, (1.0,), 0.1000001, autonomous=True
+        )
+        result = liqss_bdf(
+            problem,
+            1.0e-3,
+            initial_step=0.1,
+            min_step=1.0e-4,
+            max_step=0.1,
+            rtol=1.0e-6,
+            atol=1.0e-9,
+        )
+        self.assertEqual(result.final_time, 0.1000001)
+        self.assertAlmostEqual(
+            result.final_state[0], math.exp(-0.1000001), delta=1.0e-4
+        )
+
+    def test_cp2_lbm_bounce_back_conserves_mass_and_matches_parallel(self) -> None:
+        grid = cp2_lbm_initial_state(9)
+        omega = cp2_lbm_relaxation(9, reynolds=100.0, length_convention="n")
+        serial = cp2_lbm_step(grid, 9, omega, 0.1, boundary="bounce-back")
+        parallel = cp2_lbm_step_parallel(
+            grid, 9, omega, u0_x=0.1, workers=2, boundary="bounce-back"
+        )
+        self.assertEqual(serial, parallel)
+
+        study = cp2_task2_lid_driven_cavity(
+            nx=9, iterations=100, reynolds=100.0, boundary="bounce-back"
+        )
+        self.assertLess(abs(study.mass_error), 1.0e-11)
+
+    def test_solvers_optional_subpackage_hooks_remain_lazy(self) -> None:
+        self.assertFalse(hasattr(solvers, "sciml"))
+        self.assertFalse(hasattr(solvers, "control"))
+        self.assertIn("brent_bracketed", dir(solvers))
+        self.assertIn("solve_rattle_pendulum", dir(solvers))
+
+
+if __name__ == "__main__":
+    unittest.main()

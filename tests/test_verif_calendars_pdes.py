@@ -1,0 +1,494 @@
+"""Property-style calendar trace parity, PDES parity, and C++20 kernel tests."""
+
+from __future__ import annotations
+
+import concurrent.futures
+import heapq
+import random
+import shutil
+import subprocess
+import unittest
+from fractions import Fraction
+from pathlib import Path
+from unittest import mock
+
+from nsa_devs.calendars import (
+    BinaryHeapCalendar,
+    BucketCalendar,
+    CalendarEntry,
+    CalendarQueue,
+    CalendarScheduler,
+    DaryHeapCalendar,
+    EventCalendar,
+    HierarchicalCalendar,
+    IndexedHeapCalendar,
+    LadderQueue,
+    sorted_calendar_classes,
+)
+from nsa_devs.hypertime import HyperTime
+from nsa_devs.pdes import (
+    ConservativePdesEngine,
+    InitialPdesEvent,
+    LogicalProcessSpec,
+    PdesModel,
+    TimeWarpPdesEngine,
+    check_pdes_parity,
+    run_sequential_pdes,
+)
+from nsa_devs.scheduler import DesEvent, DesScheduler
+
+from argesim_benchmarks.kernels.build_kernels import (
+    CXXFLAGS,
+    DEFAULT_OUT_DIR,
+    KERNEL_SPECS,
+    KERNELS_DIR,
+    build_and_test,
+)
+
+HAS_GPP = shutil.which("g++") is not None
+
+
+def _build_all_kernels_cached() -> dict[str, Path]:
+    compiler = shutil.which("g++")
+    if not compiler:
+        raise RuntimeError("g++ not available")
+    DEFAULT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    to_build: list[tuple[str, Path, Path]] = []
+    paths: dict[str, Path] = {}
+    for name, _args in KERNEL_SPECS:
+        src = KERNELS_DIR / f"{name}.cpp"
+        exe = DEFAULT_OUT_DIR / name
+        paths[name] = exe
+        if not exe.exists() or exe.stat().st_mtime < src.stat().st_mtime:
+            to_build.append((name, src, exe))
+
+    if to_build:
+        def _compile(item: tuple[str, Path, Path]) -> None:
+            _name, src, exe = item
+            proc = subprocess.run(
+                [compiler, *CXXFLAGS, str(src), "-o", str(exe)],
+                cwd=KERNELS_DIR,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                raise AssertionError(f"compile failed for {src.name}: {proc.stderr}")
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(to_build)) as pool:
+            list(pool.map(_compile, to_build))
+    return paths
+
+
+class CalendarPropertyVerificationTests(unittest.TestCase):
+    def test_sorted_calendar_classes_covers_all_seven_calendars(self) -> None:
+        expected = {
+            BinaryHeapCalendar,
+            IndexedHeapCalendar,
+            DaryHeapCalendar,
+            CalendarQueue,
+            LadderQueue,
+            BucketCalendar,
+            HierarchicalCalendar,
+        }
+        classes = sorted_calendar_classes()
+        self.assertEqual(len(classes), 7)
+        self.assertEqual(set(classes), expected)
+
+    def test_randomized_stress_all_seven_calendars_match_des_scheduler(self) -> None:
+        # Property-style deterministic stress test: >600 schedule/cancel/reschedule/pop
+        # operations across macro+micro HyperTime and priorities.
+        def noop(*_args: object) -> None:
+            return None
+
+        for seed in (1337, 2026):
+            rng = random.Random(seed)
+            ops: list[tuple[object, ...]] = []
+            # Maintain exact shadow heap so generated pop/cancel/reschedule ops
+            # only target currently live slots.
+            active_slots: dict[int, tuple[HyperTime, int, int]] = {}
+            shadow_heap: list[tuple[HyperTime, int, int, int]] = []
+            next_slot_id = 0
+            next_seq = 0
+            current_macro = Fraction(0)
+
+            for step in range(650):
+                choice = rng.random()
+                if not active_slots or choice < 0.48:
+                    if step % 17 == 0:
+                        macro = current_macro + Fraction(rng.randint(20, 80), 1)
+                    elif step % 5 == 0:
+                        macro = current_macro
+                    else:
+                        macro = current_macro + Fraction(rng.randint(0, 12), 4)
+                    micro = rng.randint(0, 5)
+                    prio = rng.randint(-3, 3)
+                    name = f"ev_{next_slot_id}"
+                    ht = HyperTime(macro, micro)
+                    ops.append(("push", next_slot_id, macro, micro, prio, name))
+                    active_slots[next_slot_id] = (ht, prio, next_seq)
+                    heapq.heappush(shadow_heap, (ht, prio, next_seq, next_slot_id))
+                    next_slot_id += 1
+                    next_seq += 1
+                elif choice < 0.68:
+                    slot_id = rng.choice(tuple(active_slots.keys()))
+                    del active_slots[slot_id]
+                    ops.append(("cancel", slot_id))
+                elif choice < 0.88:
+                    slot_id = rng.choice(tuple(active_slots.keys()))
+                    if rng.random() < 0.25:
+                        macro = current_macro + Fraction(rng.randint(15, 60), 1)
+                    else:
+                        macro = current_macro + Fraction(rng.randint(0, 10), 4)
+                    micro = rng.randint(0, 5)
+                    prio = rng.randint(-3, 3)
+                    ht = HyperTime(macro, micro)
+                    active_slots[slot_id] = (ht, prio, next_seq)
+                    heapq.heappush(shadow_heap, (ht, prio, next_seq, slot_id))
+                    next_seq += 1
+                    ops.append(("reschedule", slot_id, macro, micro, prio))
+                else:
+                    while shadow_heap:
+                        ht, prio, seq, sid = heapq.heappop(shadow_heap)
+                        if active_slots.get(sid) == (ht, prio, seq):
+                            del active_slots[sid]
+                            break
+                    ops.append(("pop",))
+                    if step % 10 == 0:
+                        current_macro += Fraction(1, 2)
+
+            # Reference trace using DesScheduler directly.
+            des = DesScheduler()
+            des_handles: dict[int, DesEvent] = {}
+            des_trace: list[tuple[HyperTime, int, int, str]] = []
+
+            for op in ops:
+                kind = op[0]
+                if kind == "push":
+                    _, slot_id, macro, micro, prio, name = op
+                    ev = des.schedule_at(
+                        HyperTime(macro, micro), str(name), noop, priority=int(prio)
+                    )
+                    des_handles[int(slot_id)] = ev
+                elif kind == "cancel":
+                    _, slot_id = op
+                    ev = des_handles.pop(int(slot_id))
+                    des.cancel(ev)
+                elif kind == "reschedule":
+                    _, slot_id, macro, micro, prio = op
+                    old_ev = des_handles[int(slot_id)]
+                    des.cancel(old_ev)
+                    new_ev = des.schedule_at(
+                        HyperTime(macro, micro),
+                        old_ev.name,
+                        noop,
+                        priority=int(prio),
+                    )
+                    des_handles[int(slot_id)] = new_ev
+                elif kind == "pop":
+                    while des.events:
+                        top = des.events[0]
+                        if top.cancelled:
+                            heapq.heappop(des.events)
+                            continue
+                        popped = heapq.heappop(des.events)
+                        des_trace.append(
+                            (popped.time, popped.priority, popped.sequence, popped.name)
+                        )
+                        for k, v in list(des_handles.items()):
+                            if v is popped:
+                                del des_handles[k]
+                                break
+                        break
+
+            # Drain remaining events in DesScheduler.
+            while des.events:
+                popped = heapq.heappop(des.events)
+                if popped.cancelled:
+                    continue
+                des_trace.append((popped.time, popped.priority, popped.sequence, popped.name))
+
+            self.assertGreater(len(des_trace), 100)
+
+            for cal_cls in sorted_calendar_classes():
+                cal: EventCalendar = cal_cls()
+                handles: dict[int, CalendarEntry] = {}
+                trace: list[tuple[HyperTime, int, int, str]] = []
+
+                for op in ops:
+                    kind = op[0]
+                    if kind == "push":
+                        _, slot_id, macro, micro, prio, name = op
+                        entry = cal.push(
+                            HyperTime(macro, micro), str(name), noop, priority=int(prio)
+                        )
+                        handles[int(slot_id)] = entry
+                    elif kind == "cancel":
+                        _, slot_id = op
+                        entry = handles.pop(int(slot_id))
+                        self.assertTrue(cal.cancel(entry))
+                        # Idempotent second cancel must return False.
+                        self.assertFalse(cal.cancel(entry))
+                    elif kind == "reschedule":
+                        _, slot_id, macro, micro, prio = op
+                        entry = handles[int(slot_id)]
+                        cal.reschedule(
+                            entry, HyperTime(macro, micro), priority=int(prio)
+                        )
+                    elif kind == "pop":
+                        peeked = cal.peek()
+                        popped = cal.pop()
+                        self.assertEqual(peeked, popped)
+                        if popped is not None:
+                            trace.append(
+                                (popped.time, popped.priority, popped.sequence, popped.name)
+                            )
+                            for k, v in list(handles.items()):
+                                if v is popped:
+                                    del handles[k]
+                                    break
+                    self.assertEqual(len(cal), len(handles))
+
+                while not cal.is_empty():
+                    popped = cal.pop()
+                    assert popped is not None
+                    trace.append(
+                        (popped.time, popped.priority, popped.sequence, popped.name)
+                    )
+
+                self.assertEqual(
+                    trace,
+                    des_trace,
+                    msg=f"{cal_cls.__name__} diverged from DesScheduler (seed={seed})",
+                )
+
+    def test_calendar_scheduler_dynamic_cascade_matches_des_scheduler(self) -> None:
+        def run_cascade(scheduler: DesScheduler | CalendarScheduler) -> list[tuple[HyperTime, str, int]]:
+            log: list[tuple[HyperTime, str, int]] = []
+            pending: list[object] = []
+
+            def step_handler(tag: str, count: int) -> None:
+                log.append((scheduler.time, tag, count))
+                if count < 5:
+                    scheduler.schedule(
+                        0,
+                        f"{tag}_micro",
+                        step_handler,
+                        f"{tag}m",
+                        count + 1,
+                        microsteps=1,
+                        priority=1,
+                    )
+                    tok = scheduler.schedule(
+                        Fraction(1, 2),
+                        f"{tag}_macro",
+                        step_handler,
+                        tag,
+                        count + 2,
+                        priority=0,
+                    )
+                    pending.append(tok)
+                    if len(pending) >= 3 and count % 2 == 0:
+                        scheduler.cancel(pending.pop(0))
+
+            scheduler.schedule_at(HyperTime.at(0), "seed_a", step_handler, "A", 0, priority=0)
+            scheduler.schedule_at(HyperTime.at(0), "seed_b", step_handler, "B", 0, priority=-1)
+            scheduler.run(Fraction(4, 1))
+            return log
+
+        ref_log = run_cascade(DesScheduler())
+        self.assertGreater(len(ref_log), 10)
+        for cal_cls in sorted_calendar_classes():
+            got = run_cascade(CalendarScheduler(cal_cls()))
+            self.assertEqual(got, ref_log, msg=f"{cal_cls.__name__} cascade mismatch")
+
+
+class PdesParityVerificationTests(unittest.TestCase):
+    def test_acyclic_pipeline_and_diamond_dag_pdes_parity(self) -> None:
+        def stage_handler(
+            state: list[int], t: HyperTime, payload: tuple[int, int], sender: int | None
+        ) -> tuple[list[int], list[tuple[int, HyperTime, tuple[int, int], int]]]:
+            val, tag = payload
+            next_state = [*state, val + tag]
+            emissions: list[tuple[int, HyperTime, tuple[int, int], int]] = []
+            if len(next_state) == 1:
+                pass
+            if sender is None:
+                # Source LP 0 fans out to LP 1 (macro delay) and LP 2 (microstep delay).
+                emissions.append((1, t.after_finite(Fraction(1, 2)), (val + 1, tag), 0))
+                emissions.append((2, t.after_epsilon(2), (val + 2, tag), 1))
+            elif sender == 0 and tag % 2 == 0:
+                emissions.append((3, t.after_finite(1), (val * 2, tag + 1), -1))
+            elif sender == 0:
+                emissions.append((3, t.after_finite(1), (val + 5, tag + 1), 0))
+            return next_state, emissions
+
+        lps = (
+            LogicalProcessSpec(
+                0,
+                [],
+                stage_handler,
+                lookahead=HyperTime(Fraction(0), 2),
+                out_neighbors=(1, 2),
+            ),
+            LogicalProcessSpec(
+                1,
+                [],
+                stage_handler,
+                lookahead=HyperTime.at(1),
+                out_neighbors=(3,),
+            ),
+            LogicalProcessSpec(
+                2,
+                [],
+                stage_handler,
+                lookahead=HyperTime(Fraction(0), 1),
+                out_neighbors=(3,),
+            ),
+            LogicalProcessSpec(3, [], stage_handler, lookahead=HyperTime.at(1), out_neighbors=()),
+        )
+        init = (
+            InitialPdesEvent(0, HyperTime.at(0), (10, 0), priority=0),
+            InitialPdesEvent(0, HyperTime.at(1), (20, 1), priority=-1),
+            InitialPdesEvent(0, HyperTime(Fraction(1), 1), (30, 2), priority=0),
+        )
+        model = PdesModel(lps, init)
+        results = check_pdes_parity(model, seed=77)
+        self.assertGreater(len(results["sequential"].trace), 6)
+
+    def test_cyclic_feedback_ring_pdes_parity_and_time_warp_modes(self) -> None:
+        # 3-LP cyclic feedback ring with asymmetric delays & dynamic lookahead
+        # designed to trigger Time Warp rollbacks + both aggressive and lazy modes.
+        def ring_handler(
+            state: dict[str, int], t: HyperTime, payload: int, _sender: int | None
+        ) -> tuple[dict[str, int], list[tuple[int, HyperTime, int, int]]]:
+            hop = payload
+            new_state = {
+                "count": state["count"] + 1,
+                "acc": state["acc"] + hop * (state["lp"] + 1),
+            }
+            new_state["lp"] = state["lp"]
+            emissions: list[tuple[int, HyperTime, int, int]] = []
+            if hop > 0:
+                nxt = (state["lp"] + 1) % 3
+                delay = Fraction(1, 2) if state["lp"] == 0 else Fraction(1, 1)
+                emissions.append((nxt, t.after_finite(delay), hop - 1, hop % 2))
+                if state["lp"] == 1 and hop >= 2:
+                    # Cross-feedback to LP 0 with larger delay creates straggler opportunities.
+                    emissions.append((0, t.after_finite(Fraction(3, 2)), hop - 2, -1))
+            return new_state, emissions
+
+        lps = (
+            LogicalProcessSpec(
+                0,
+                {"lp": 0, "count": 0, "acc": 0},
+                ring_handler,
+                lookahead=HyperTime.at(Fraction(1, 2)),
+                out_neighbors=(1,),
+                lookahead_fn=lambda _st, _t: HyperTime.at(Fraction(1, 2)),
+            ),
+            LogicalProcessSpec(
+                1,
+                {"lp": 1, "count": 0, "acc": 0},
+                ring_handler,
+                lookahead=HyperTime.at(1),
+                out_neighbors=(2, 0),
+            ),
+            LogicalProcessSpec(
+                2,
+                {"lp": 2, "count": 0, "acc": 0},
+                ring_handler,
+                lookahead=HyperTime.at(1),
+                out_neighbors=(0,),
+            ),
+        )
+        init = (
+            InitialPdesEvent(0, HyperTime.at(3), 3, priority=0),
+            InitialPdesEvent(1, HyperTime.at(0), 4, priority=0),
+            InitialPdesEvent(2, HyperTime.at(Fraction(1, 4)), 4, priority=1),
+        )
+        model = PdesModel(lps, init)
+        seq = run_sequential_pdes(model, until=10)
+        cmb = ConservativePdesEngine(model).run(until=10)
+        self.assertEqual(cmb.trace, seq.trace)
+        self.assertEqual(cmb.final_states, seq.final_states)
+        self.assertGreater(cmb.telemetry.null_messages_sent, 0)
+
+        for mode in ("aggressive", "lazy"):
+            for policy in ("earliest_lvt", "round_robin", "seeded_random"):
+                tw = TimeWarpPdesEngine(
+                    model,
+                    cancellation_mode=mode,
+                    schedule_policy=policy,
+                    seed=123,
+                    gvt_interval=4,
+                ).run(until=10)
+                self.assertEqual(tw.trace, seq.trace, msg=f"mode={mode}, policy={policy}")
+                self.assertEqual(tw.final_states, seq.final_states)
+
+        # Verify Time Warp under round_robin actually exercises rollback machinery on this ring.
+        tw_rr = TimeWarpPdesEngine(
+            model, cancellation_mode="aggressive", schedule_policy="round_robin", gvt_interval=4
+        ).run(until=10)
+        self.assertGreater(tw_rr.telemetry.rollbacks, 0)
+
+    def test_conservative_pdes_rejects_zero_lookahead_cycles(self) -> None:
+        def noop_lp(state: int, _t: HyperTime, _p: object, _s: int | None):
+            return state, ()
+
+        # 1. Self-loop with zero lookahead.
+        self_loop = PdesModel(
+            (LogicalProcessSpec(0, 0, noop_lp, lookahead=HyperTime.at(0), out_neighbors=(0,)),),
+            (),
+        )
+        with self.assertRaisesRegex(ValueError, "zero-lookahead cycle"):
+            ConservativePdesEngine(self_loop)
+
+        # 2. 3-LP zero-lookahead cycle.
+        ring_zero = PdesModel(
+            (
+                LogicalProcessSpec(0, 0, noop_lp, lookahead=HyperTime.at(0), out_neighbors=(1,)),
+                LogicalProcessSpec(1, 0, noop_lp, lookahead=HyperTime.at(0), out_neighbors=(2,)),
+                LogicalProcessSpec(2, 0, noop_lp, lookahead=HyperTime.at(0), out_neighbors=(0,)),
+            ),
+            (),
+        )
+        with self.assertRaisesRegex(ValueError, "zero-lookahead cycle"):
+            ConservativePdesEngine(ring_zero)
+
+
+@unittest.skipUnless(HAS_GPP, "g++ is required for C++20 kernel build and self-test")
+class CppKernelsBuildAndSelfTest(unittest.TestCase):
+    def test_build_kernels_missing_compiler_reports_env_blocker(self) -> None:
+        with mock.patch("shutil.which", return_value=None):
+            report = build_and_test(out_dir=DEFAULT_OUT_DIR, run_tests=False)
+        self.assertEqual(report["exit_code"], 2)
+        self.assertEqual(report["status"], "env_blocker")
+
+    def test_all_four_cpp20_kernels_compile_and_pass_self_checks(self) -> None:
+        bins = _build_all_kernels_cached()
+        expected_names = {"rhs_vertrag", "calendar_bench", "cavity_d2q9", "gruppen_qss34"}
+        self.assertEqual(set(bins.keys()), expected_names)
+
+        outputs: dict[str, str] = {}
+        for name, args in KERNEL_SPECS:
+            proc = subprocess.run(
+                [str(bins[name]), *args],
+                cwd=KERNELS_DIR,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, msg=f"{name} failed: {proc.stderr}")
+            outputs[name] = proc.stdout
+
+        self.assertIn("rhs_vertrag_self_check=PASS", outputs["rhs_vertrag"])
+        self.assertIn("calendar_bench_self_check=PASS", outputs["calendar_bench"])
+        self.assertIn("aos_soa_max_rho_diff=", outputs["cavity_d2q9"])
+        self.assertIn("qss3_aos_soa_max_diff=", outputs["gruppen_qss34"])
+        self.assertIn("qss4_aos_soa_max_diff=", outputs["gruppen_qss34"])
+
+
+if __name__ == "__main__":
+    unittest.main()

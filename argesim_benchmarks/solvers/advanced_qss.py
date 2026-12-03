@@ -792,31 +792,64 @@ def _apply_modified_pairs(
 ) -> tuple[dict[int, list[float]], set[int]]:
     updated = set(due)
     paired: set[int] = set()
+    dimension = len(q)
+    row_scales: dict[int, float] = {}
+    row_cache: dict[int, list[float]] = {}
+    cache_rows = dimension <= 512
+
+    def _row_and_scale(index: int) -> tuple[Sequence[float], float]:
+        cached_row = row_cache.get(index)
+        if cached_row is not None:
+            return cached_row, row_scales[index]
+        raw_row = jacobian[index]
+        scale = row_scales.get(index)
+        if cache_rows:
+            row = [float(value) for value in raw_row]
+            row_cache[index] = row
+            if scale is None:
+                scale = max(1.0, *(abs(value) for value in row))
+                row_scales[index] = scale
+            return row, scale
+        if scale is None:
+            row = [float(value) for value in raw_row]
+            scale = max(1.0, *(abs(value) for value in row))
+            row_scales[index] = scale
+            return row, scale
+        return raw_row, scale
+
     for state_index in due:
         if state_index in paired:
             continue
+        delta_i = [
+            candidates[state_index][power] - q[state_index][power]
+            for power in range(order)
+        ]
+        if not any(delta_i):
+            continue
+        row_i, row_scale_i = _row_and_scale(state_index)
+        j_ii = float(row_i[state_index])
         best_partner = -1
         best_score = 0.0
         best_proposal: list[float] | None = None
-        for partner in range(len(q)):
+        best_j_ij = 0.0
+        best_j_ji = 0.0
+        best_j_jj = 0.0
+        for partner in range(dimension):
             if partner == state_index or partner in paired:
                 continue
-            row_scale_i = max(1.0, *(abs(value) for value in jacobian[state_index]))
-            row_scale_j = max(1.0, *(abs(value) for value in jacobian[partner]))
-            if (
-                abs(jacobian[state_index][partner])
-                <= coupling_tolerance * row_scale_i
-                or abs(jacobian[partner][state_index])
-                <= coupling_tolerance * row_scale_j
-            ):
+            j_ij = float(row_i[partner])
+            if abs(j_ij) <= coupling_tolerance * row_scale_i:
                 continue
+            row_j, row_scale_j = _row_and_scale(partner)
+            j_ji = float(row_j[state_index])
+            if abs(j_ji) <= coupling_tolerance * row_scale_j:
+                continue
+            j_jj = float(row_j[partner])
 
             changed_partner = []
             for power in range(order):
                 previous = rhs_coefficients[partner][power]
-                future = previous + jacobian[partner][state_index] * (
-                    candidates[state_index][power] - q[state_index][power]
-                )
+                future = previous + j_ji * delta_i[power]
                 changed_partner.append((previous, future))
             if not any(_significant_change(*change) for change in changed_partner):
                 continue
@@ -831,12 +864,8 @@ def _apply_modified_pairs(
             ]
             changed_back = []
             for power in range(order):
-                after_first = rhs_coefficients[state_index][power] + jacobian[
-                    state_index
-                ][state_index] * (
-                    candidates[state_index][power] - q[state_index][power]
-                )
-                after_second = after_first + jacobian[state_index][partner] * (
+                after_first = rhs_coefficients[state_index][power] + j_ii * delta_i[power]
+                after_second = after_first + j_ij * (
                     proposal[power] - q[partner][power]
                 )
                 changed_back.append((after_first, after_second))
@@ -850,16 +879,16 @@ def _apply_modified_pairs(
                 best_score = score
                 best_partner = partner
                 best_proposal = proposal
+                best_j_ij = j_ij
+                best_j_ji = j_ji
+                best_j_jj = j_jj
 
         if best_partner < 0 or best_proposal is None:
             continue
         partner = best_partner
         local_matrix = (
-            (
-                jacobian[state_index][state_index],
-                jacobian[state_index][partner],
-            ),
-            (jacobian[partner][state_index], jacobian[partner][partner]),
+            (j_ii, best_j_ij),
+            (best_j_ji, best_j_jj),
         )
         local_inputs = (
             [
@@ -1246,9 +1275,12 @@ def _generalised_liqss_family(
             )
         for index, (candidate, horizon) in updates.items():
             q[index] = candidate
-            next_self[index] = (
-                time + horizon if math.isfinite(horizon) else math.inf
-            )
+            if math.isfinite(horizon):
+                if time + horizon == time:
+                    raise IntegrationError("generalized LIQSS update cannot advance time")
+                next_self[index] = time + horizon
+            else:
+                next_self[index] = math.inf
 
         x, rhs_coefficients, matrix, used = _linearised_dynamics(
             problem,
