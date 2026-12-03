@@ -1,0 +1,72 @@
+{
+  "gate": "publication",
+  "exit_code": 0,
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "verify_published_pdf_docker",
+      "command": [
+        "/usr/bin/docker",
+        "run",
+        "--rm",
+        "-v",
+        "/home/lstenzel/argesim-hyperposition-benchmarks:/work:ro",
+        "argesim-book-toolchain:trixie",
+        "python3",
+        "scripts/build_studienbuch.py",
+        "--verify-pdf"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 1.363,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "pdf_visual_text_check_ARGESIM_SOLVER_STUDY",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/render_pdf_pages.py",
+        "/home/lstenzel/argesim-hyperposition-benchmarks/docs/ARGESIM_SOLVER_STUDY.pdf",
+        "--pages",
+        "1-5",
+        "--dpi",
+        "72",
+        "--require-german-umlauts",
+        "--docker-pymupdf"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 6.708,
+      "stdout_tail": "PDF render/check PASS: 5 page(s), 0 blank, 0 edge-clipped, NFC clean.\n",
+      "stderr_tail": ""
+    }
+  ],
+  "timestamp_utc": "2026-12-03T23:23:22Z",
+  "git_commit": "f9b70c0ec7e8f3ba08205fbd101b3764c58caaab",
+  "hardware": {
+    "logical_cpus": 4,
+    "physical_cores": 2,
+    "ram_total_gib": 7.62,
+    "ram_available_gib": 1.75
+  },
+  "toolchain": {
+    "python": "/usr/bin/python3",
+    "ruff": "/home/lstenzel/.local/bin/ruff",
+    "sciml_python": "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python",
+    "sciml_has_torch": null,
+    "dae_python": "/usr/bin/python3",
+    "dae_has_casadi": null,
+    "gxx": "/usr/bin/g++",
+    "pdftoppm": "/usr/bin/pdftoppm",
+    "pdftotext": "/usr/bin/pdftotext",
+    "xelatex": null,
+    "local_pymupdf": false,
+    "docker": "/usr/bin/docker",
+    "docker_book_image": "argesim-book-toolchain:trixie",
+    "docker_book_image_ready": true
+  },
+  "duration_s": 8.071
+}
