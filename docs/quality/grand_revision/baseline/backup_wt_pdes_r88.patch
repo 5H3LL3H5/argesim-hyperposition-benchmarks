@@ -1,0 +1,2175 @@
+# Backup of /home/lstenzel/argesim-wt-pdes-r88 (branch fix/pdes-evidence-r88, HEAD 85a5122)
+# Merge-base with main: 3a8f97f861ac77903289316947adb1e7ddf62433 (152 commits behind f9b70c0)
+# Commits ahead of merge-base: 15a8d04, 85a5122
+# Full binary format-patch bytes: 408062, sha256: d92dac7c755b3fab101f784f5b9c72be9b4b10bc95b9e9d6fe100e8b2c622b4e
+# No-binary format-patch bytes: 68219, sha256: 7d25b0cf51f240004297c4dbdc8d6e5293d9366cfb9bada598b55ad721690532
+# Note: CP2_Fortsetzungsquellen.zip (274219 bytes) is byte-identical to main f9b70c0.
+# Comparison of all 13 touched files vs main f9b70c0:
+#   docs/lehrbuch/gesamtausgabe/kapitel/06.md: wt_bytes=53301 main_f9b70c0_bytes=53610 identical_to_main=False
+#   docs/lehrbuch/gesamtausgabe/kapitel/16.md: wt_bytes=105180 main_f9b70c0_bytes=148589 identical_to_main=False
+#   docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md: wt_bytes=1064081 main_f9b70c0_bytes=1164528 identical_to_main=False
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/CP2_Fortsetzungsquellen.zip: wt_bytes=274219 main_f9b70c0_bytes=274219 identical_to_main=True
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/README.md: wt_bytes=13312 main_f9b70c0_bytes=13477 identical_to_main=False
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/buchquellen.py: wt_bytes=949 main_f9b70c0_bytes=949 identical_to_main=True
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/cavity_pdes.py: wt_bytes=12353 main_f9b70c0_bytes=13094 identical_to_main=False
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsprobe.py: wt_bytes=6223 main_f9b70c0_bytes=6223 identical_to_main=True
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsquellen.json: wt_bytes=10683 main_f9b70c0_bytes=10683 identical_to_main=True
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/prepare_d2q9.py: wt_bytes=884 main_f9b70c0_bytes=884 identical_to_main=True
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung.py: wt_bytes=8692 main_f9b70c0_bytes=8692 identical_to_main=True
+#   docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung_pruefen.py: wt_bytes=11490 main_f9b70c0_bytes=11490 identical_to_main=True
+#   tests/test_cp2_pdes_lab.py: wt_bytes=7675 main_f9b70c0_bytes=11856 identical_to_main=False
+#
+# Commit log & stat (ASCII-escaped):
+# commit 85a5122f787d006665073ed7d8e21dd7e16a6b68
+# Author: Christian Stenzel <christian.stenzel@ott.com>
+# Date:   Thu Nov 26 22:03:34 2026 +0100
+# 
+#     Check PDES provenance and portable kernel preparation
+# 
+#  tests/test_cp2_pdes_lab.py | 37 +++++++++++++++++++++++++++++++++++++
+#  1 file changed, 37 insertions(+)
+# 
+# commit 15a8d040090dd03a84f9dd12213b1ba6291b3cad
+# Author: Christian Stenzel <christian.stenzel@ott.com>
+# Date:   Thu Nov 26 22:00:36 2026 +0100
+# 
+#     Separate PDES evidence and make the full offline lab runnable
+# 
+#  docs/lehrbuch/gesamtausgabe/kapitel/06.md          |   4 +-
+#  docs/lehrbuch/gesamtausgabe/kapitel/16.md          |   2 +-
+#  .../lehrbuch_numerische_simulation.md              |   6 +-
+#  .../CP2_Fortsetzungsquellen.zip                    | Bin 0 -> 274219 bytes
+#  .../rechenlabor/pdes_partitionierung/README.md     |  31 ++-
+#  .../pdes_partitionierung/buchquellen.py            |  24 ++
+#  .../pdes_partitionierung/cavity_pdes.py            | 264 +++++++++++++++++++++
+#  .../pdes_partitionierung/fortsetzungsprobe.py      | 118 +++++++++
+#  .../pdes_partitionierung/fortsetzungsquellen.json  |  78 ++++++
+#  .../pdes_partitionierung/prepare_d2q9.py           |  17 ++
+#  .../rechenlabor/pdes_partitionierung/skalierung.py |  73 ++++--
+#  .../pdes_partitionierung/skalierung_pruefen.py     |  25 +-
+#  12 files changed, 611 insertions(+), 31 deletions(-)
+#
+# === SECTION 1: READABLE ASCII-ESCAPED GIT FORMAT-PATCH (--no-binary) ===
+From 15a8d040090dd03a84f9dd12213b1ba6291b3cad Mon Sep 17 00:00:00 2001
+From: Christian Stenzel <christian.stenzel@ott.com>
+Date: Thu, 26 Nov 2026 22:00:36 +0100
+Subject: [PATCH 1/2] Separate PDES evidence and make the full offline lab
+ runnable
+
+---
+ docs/lehrbuch/gesamtausgabe/kapitel/06.md     |   4 +-
+ docs/lehrbuch/gesamtausgabe/kapitel/16.md     |   2 +-
+ .../lehrbuch_numerische_simulation.md         |   6 +-
+ .../CP2_Fortsetzungsquellen.zip               | Bin 0 -> 274219 bytes
+ .../pdes_partitionierung/README.md            |  31 +-
+ .../pdes_partitionierung/buchquellen.py       |  24 ++
+ .../pdes_partitionierung/cavity_pdes.py       | 264 ++++++++++++++++++
+ .../pdes_partitionierung/fortsetzungsprobe.py | 118 ++++++++
+ .../fortsetzungsquellen.json                  |  78 ++++++
+ .../pdes_partitionierung/prepare_d2q9.py      |  17 ++
+ .../pdes_partitionierung/skalierung.py        |  73 ++++-
+ .../skalierung_pruefen.py                     |  25 +-
+ 12 files changed, 611 insertions(+), 31 deletions(-)
+ create mode 100644 docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/CP2_Fortsetzungsquellen.zip
+ create mode 100644 docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/buchquellen.py
+ create mode 100644 docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/cavity_pdes.py
+ create mode 100644 docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsprobe.py
+ create mode 100644 docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsquellen.json
+ create mode 100644 docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/prepare_d2q9.py
+
+diff --git a/docs/lehrbuch/gesamtausgabe/kapitel/06.md b/docs/lehrbuch/gesamtausgabe/kapitel/06.md
+index c7466bb..0a70c9e 100644
+--- a/docs/lehrbuch/gesamtausgabe/kapitel/06.md
++++ b/docs/lehrbuch/gesamtausgabe/kapitel/06.md
+@@ -355,7 +355,7 @@ F\u00fcr den konservativen C19R-Versuch starten alle Prozesse zum best\u00e4tigten Zeitp
+ 
+ Nehmen wir an, die erste **grenz\u00fcberschreitende** Meldung liegt links bei 80 und rechts bei 120 Sekunden. Konservativ verarbeiten beide bis 80. Ein optimistischer Prozess kann bis 120 vorausrechnen, seinen Ausgangszustand sichern und nach Eintreffen der fr\u00fcheren Nachricht ab der Sicherung neu rechnen. Dieses Zur\u00fccksetzen hei\u00dft **Rollback**. Der Aufwand h\u00e4ngt davon ab, wie viele lokale Ereignisse dabei erneut ausgef\u00fchrt werden.
+ 
+-**Rechenprobe.** In C19R wurden bei acht Prozessen 65\u202f292 Ereignisse mit 11\u202f556 konservativen Freigaben best\u00e4tigt. Pro Freigabe fallen zusammen $65\,292/11\,556=5{,}65$ Ereignisse an. Die gemessene Wandzeit stieg von 31,7 ms mit einem auf 353,9 ms mit acht Prozessen. Hier kostet die gemeinsame Freigabe mehr, als die Aufteilung der Arbeit einspart. Der konservative Lauf hat dabei null Rollbacks.
++**Rechenprobe.** In C19R wurden bei acht Prozessen 65\u202f292 Ereignisse mit 11\u202f556 konservativen Freigaben best\u00e4tigt. Pro Freigabe fallen zusammen $65\,292/11\,556=5{,}65$ Ereignisse an. Drei Wiederholungen in [PDES_Partitionierung_Messpaket.zip](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/PDES_Partitionierung_Messpaket.zip), Datei `c19_paired.jsonl`, ergeben mediane Kernzeiten von 31,7 ms mit einem und 353,9 ms mit acht Prozessen. Damit ist $S_8=0{,}090$ bezogen auf den Ein-Prozess-Lauf dieser Serie. Es gab null Rollbacks.
+ 
+ <!-- Buchseite -->
+ 
+@@ -379,7 +379,7 @@ Die [Kavit\u00e4t in Kapitel 16](16.md#pdes-kavitaet) hat eine andere Kopplung. Dort
+ 
+ ### Was acht logische Prozesse im Grundwasser tats\u00e4chlich leisten
+ 
+-In zehn simulierten Tagen best\u00e4tigt das nominale C19R-Modell 65\u202f292 QSS1-Ereignisse. Wir teilen die Dom\u00e4ne in ereignisgewichtete Streifen und f\u00fchren jeden LP in einem eigenen MPI-Prozess aus. Pro Konfiguration liegen f\u00fcnf L\u00e4ufe vor. Die Reihenfolge innerhalb jeder Wiederholung wurde ausgelost. Die Tabelle verwendet die mediane Kernel-Wandzeit in Millisekunden. Beide Protokolle reproduzieren die acht Feldausgaben, die Ereignisz\u00e4hler und die Ereignispr\u00fcfsummen jeder Zelle.
++In zehn simulierten Tagen best\u00e4tigt das nominale C19R-Modell 65\u202f292 QSS1-Ereignisse. Wir teilen die Dom\u00e4ne in ereignisgewichtete Streifen und f\u00fchren jeden LP in einem eigenen MPI-Prozess aus. Die zweite Serie ([Skalierung_Messdaten.zip](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip), `c19-scaling.jsonl`) enth\u00e4lt f\u00fcnf Wiederholungen je Konfiguration in ausgeloster Reihenfolge. Die Tabelle zeigt mediane Kernzeiten; jeder Speedup verwendet die Ein-Prozess-Zeit derselben Serie und desselben Protokolls. Beide Protokolle reproduzieren die acht Feldausgaben, die Ereignisz\u00e4hler und die Ereignispr\u00fcfsummen jeder Zelle.
+ 
+ | LPs | konservativ (ms) | $S_p$ | optimistisch (ms) | $S_p$ | Rollbacks\u00b9 |
+ | --- | ---: | ---: | ---: | ---: | ---: |
+diff --git a/docs/lehrbuch/gesamtausgabe/kapitel/16.md b/docs/lehrbuch/gesamtausgabe/kapitel/16.md
+index 2fbe38c..795b7c4 100644
+--- a/docs/lehrbuch/gesamtausgabe/kapitel/16.md
++++ b/docs/lehrbuch/gesamtausgabe/kapitel/16.md
+@@ -925,7 +925,7 @@ F\u00fcr einen kontrollierten Vergleich verarbeiten alle Varianten genau die ersten
+ 
+ Der Zwischenstand in den Skalierungsprotokollen umfasst bei QSS3 47\u202f807 Intervalle bis zum \u00c4quivalent von 111,29 Takten. Bei QSS4 sind es 13\u202f197 Intervalle bis 42,88 Takte. Beide Rechnungen starteten mit ruhendem Fluid und dem Ziel 350\u202f000. Die erste vereinbarte Referenzausgabe liegt bei Takt 256. QSS3 hat sie im anschlie\u00dfenden Langlauf erreicht. \u00dcber das gesamte innere Geschwindigkeitsfeld betr\u00e4gt der relative Abstand zu DOP853 dort 0,10323 %, zu D2Q9 dagegen 15,755 %. Der maximale lokale Abstand zu DOP853 betr\u00e4gt 0,000537 Deckelgeschwindigkeiten. Dieses erste Feld ist im neueren Fortsetzungspunkt enthalten.
+ 
+-Die angegebenen Takt\u00e4quivalente wandeln die kontinuierliche Modellzeit mit $k=t^*\,256/0{,}1$ um. Die beiden individuellen Kalender sind jederzeit aus den gespeicherten kontinuierlichen und quantisierten Polynomen fortsetzbar. F\u00fcr ihre Gesamtzeit und einen Speedup \u00fcber die ganze CP2-Aufgabe ben\u00f6tigen wir das Feld bei Takt 350\u202f000. Die Anlaufzeiten in der Tabelle messen ein anderes, wesentlich k\u00fcrzeres Experiment.
++Die Takt\u00e4quivalente sind $k=t^*\,256/0{,}1$. Die Originalbytes des Messintegrators fehlen; sein Hash `422c69fa\u2026` steht in [Messmanifest und Zust\u00e4nden](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip). Das Labor trennt die Fortsetzung mit [`b9f58ba`](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/b9f58ba26978818e6c0cba8149f47221d2b68e51/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/qss_langlauf.py) und Modellstand [`eb1e551`](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/tree/eb1e5519c446d4b226006e30cadda6fda9d3dd76) von der historischen Messung. Die Fortsetzungsprobe pr\u00fcft genau ein Segment je Zustand. Gesamtzeit und Speedup bleiben ohne Einzelkalender-Endfeld bei Takt 350\u202f000 offen.
+ 
+ <!-- Buchseite -->
+ 
+diff --git a/docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md b/docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md
+index e862426..2b4524d 100644
+--- a/docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md
++++ b/docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md
+@@ -3546,7 +3546,7 @@ F\u00fcr den konservativen C19R-Versuch starten alle Prozesse zum best\u00e4tigten Zeitp
+ 
+ Nehmen wir an, die erste **grenz\u00fcberschreitende** Meldung liegt links bei 80 und rechts bei 120 Sekunden. Konservativ verarbeiten beide bis 80. Ein optimistischer Prozess kann bis 120 vorausrechnen, seinen Ausgangszustand sichern und nach Eintreffen der fr\u00fcheren Nachricht ab der Sicherung neu rechnen. Dieses Zur\u00fccksetzen hei\u00dft **Rollback**. Der Aufwand h\u00e4ngt davon ab, wie viele lokale Ereignisse dabei erneut ausgef\u00fchrt werden.
+ 
+-**Rechenprobe.** In C19R wurden bei acht Prozessen 65\u202f292 Ereignisse mit 11\u202f556 konservativen Freigaben best\u00e4tigt. Pro Freigabe fallen zusammen $65\,292/11\,556=5{,}65$ Ereignisse an. Die gemessene Wandzeit stieg von 31,7 ms mit einem auf 353,9 ms mit acht Prozessen. Hier kostet die gemeinsame Freigabe mehr, als die Aufteilung der Arbeit einspart. Der konservative Lauf hat dabei null Rollbacks.
++**Rechenprobe.** In C19R wurden bei acht Prozessen 65\u202f292 Ereignisse mit 11\u202f556 konservativen Freigaben best\u00e4tigt. Pro Freigabe fallen zusammen $65\,292/11\,556=5{,}65$ Ereignisse an. Drei Wiederholungen in [PDES_Partitionierung_Messpaket.zip](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/PDES_Partitionierung_Messpaket.zip), Datei `c19_paired.jsonl`, ergeben mediane Kernzeiten von 31,7 ms mit einem und 353,9 ms mit acht Prozessen. Damit ist $S_8=0{,}090$ bezogen auf den Ein-Prozess-Lauf dieser Serie. Es gab null Rollbacks.
+ 
+ <!-- Buchseite -->
+ 
+@@ -3570,7 +3570,7 @@ Die [Kavit\u00e4t in Kapitel 16](#pdes-kavitaet) hat eine andere Kopplung. Dort ver
+ 
+ ### Was acht logische Prozesse im Grundwasser tats\u00e4chlich leisten
+ 
+-In zehn simulierten Tagen best\u00e4tigt das nominale C19R-Modell 65\u202f292 QSS1-Ereignisse. Wir teilen die Dom\u00e4ne in ereignisgewichtete Streifen und f\u00fchren jeden LP in einem eigenen MPI-Prozess aus. Pro Konfiguration liegen f\u00fcnf L\u00e4ufe vor. Die Reihenfolge innerhalb jeder Wiederholung wurde ausgelost. Die Tabelle verwendet die mediane Kernel-Wandzeit in Millisekunden. Beide Protokolle reproduzieren die acht Feldausgaben, die Ereignisz\u00e4hler und die Ereignispr\u00fcfsummen jeder Zelle.
++In zehn simulierten Tagen best\u00e4tigt das nominale C19R-Modell 65\u202f292 QSS1-Ereignisse. Wir teilen die Dom\u00e4ne in ereignisgewichtete Streifen und f\u00fchren jeden LP in einem eigenen MPI-Prozess aus. Die zweite Serie ([Skalierung_Messdaten.zip](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip), `c19-scaling.jsonl`) enth\u00e4lt f\u00fcnf Wiederholungen je Konfiguration in ausgeloster Reihenfolge. Die Tabelle zeigt mediane Kernzeiten; jeder Speedup verwendet die Ein-Prozess-Zeit derselben Serie und desselben Protokolls. Beide Protokolle reproduzieren die acht Feldausgaben, die Ereignisz\u00e4hler und die Ereignispr\u00fcfsummen jeder Zelle.
+ 
+ | LPs | konservativ (ms) | $S_p$ | optimistisch (ms) | $S_p$ | Rollbacks\u00b9 |
+ | --- | ---: | ---: | ---: | ---: | ---: |
+@@ -8065,7 +8065,7 @@ F\u00fcr einen kontrollierten Vergleich verarbeiten alle Varianten genau die ersten
+ 
+ Der Zwischenstand in den Skalierungsprotokollen umfasst bei QSS3 47\u202f807 Intervalle bis zum \u00c4quivalent von 111,29 Takten. Bei QSS4 sind es 13\u202f197 Intervalle bis 42,88 Takte. Beide Rechnungen starteten mit ruhendem Fluid und dem Ziel 350\u202f000. Die erste vereinbarte Referenzausgabe liegt bei Takt 256. QSS3 hat sie im anschlie\u00dfenden Langlauf erreicht. \u00dcber das gesamte innere Geschwindigkeitsfeld betr\u00e4gt der relative Abstand zu DOP853 dort 0,10323 %, zu D2Q9 dagegen 15,755 %. Der maximale lokale Abstand zu DOP853 betr\u00e4gt 0,000537 Deckelgeschwindigkeiten. Dieses erste Feld ist im neueren Fortsetzungspunkt enthalten.
+ 
+-Die angegebenen Takt\u00e4quivalente wandeln die kontinuierliche Modellzeit mit $k=t^*\,256/0{,}1$ um. Die beiden individuellen Kalender sind jederzeit aus den gespeicherten kontinuierlichen und quantisierten Polynomen fortsetzbar. F\u00fcr ihre Gesamtzeit und einen Speedup \u00fcber die ganze CP2-Aufgabe ben\u00f6tigen wir das Feld bei Takt 350\u202f000. Die Anlaufzeiten in der Tabelle messen ein anderes, wesentlich k\u00fcrzeres Experiment.
++Die Takt\u00e4quivalente sind $k=t^*\,256/0{,}1$. Die Originalbytes des Messintegrators fehlen; sein Hash `422c69fa\u2026` steht in [Messmanifest und Zust\u00e4nden](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip). Das Labor trennt die Fortsetzung mit [`b9f58ba`](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/b9f58ba26978818e6c0cba8149f47221d2b68e51/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/qss_langlauf.py) und Modellstand [`eb1e551`](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/tree/eb1e5519c446d4b226006e30cadda6fda9d3dd76) von der historischen Messung. Die Fortsetzungsprobe pr\u00fcft genau ein Segment je Zustand. Gesamtzeit und Speedup bleiben ohne Einzelkalender-Endfeld bei Takt 350\u202f000 offen.
+ 
+ <!-- Buchseite -->
+ 
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/CP2_Fortsetzungsquellen.zip b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/CP2_Fortsetzungsquellen.zip
+new file mode 100644
+index 0000000..909d6c2
+Binary files /dev/null and b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/CP2_Fortsetzungsquellen.zip differ
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/README.md b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/README.md
+index 090b2eb..06b4ded 100644
+--- a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/README.md
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/README.md
+@@ -1,6 +1,6 @@
+ # PDES und die CP2-Kavit\u00e4t auf 257 \u00d7 257 Knoten
+ 
+-Zum Nachvollziehen der [Lookahead-Rechenprobe in Kapitel 6](../../kapitel/06.md#pdes-vorausschau) und des [Vollgittervergleichs in Kapitel 16](../../kapitel/16.md#cp2-voll-direktvergleich). Die Experimente verwenden die Solver aus [eb1e5519](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/tree/eb1e5519c446d4b226006e30cadda6fda9d3dd76).
++Zum Nachvollziehen der [Lookahead-Rechenprobe in Kapitel 6](../../kapitel/06.md#pdes-vorausschau) und des [Vollgittervergleichs in Kapitel 16](../../kapitel/16.md#cp2-voll-direktvergleich). Die archivierten Experimente verwenden die Solver aus [eb1e5519](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/tree/eb1e5519c446d4b226006e30cadda6fda9d3dd76).
+ 
+ ## Welche Daten beantworten welche Frage?
+ 
+@@ -54,7 +54,21 @@ Die [Rohdaten der Skalierungsreihe](Skalierung_Messdaten.zip) enthalten vier D2Q
+ 
+ Die erste MPI-Serie und die beiden auf CPU 0 gemessenen Gruppenl\u00e4ufe enthalten je einen Zeitwert pro Konfiguration. Die Rohdaten dokumentieren CPU, Affinit\u00e4t, Compiler, Rundungsoptionen und Softwareversionen. Die separat gepr\u00fcfte Wiederholung der Gruppenl\u00e4ufe ergab an allen sieben Terminen bytegleiche Wirbelzust\u00e4nde. Die komponentenweisen Anlaufzeiten mit mehreren LPs beziehen den Prozessstart ein. Die beiden langen Einzelrechnungen teilten sich bei der ersten Sicherung eine logische CPU. Ihre bis dahin verstrichene Wandzeit dient der Fortschrittskontrolle.
+ 
+-Die Befehle beginnen im Repository-Stamm. F\u00fcr den MPI-Neulauf werden Open MPI mit Entwicklungskopfdateien, GCC mit C++20, FFTW3, Python mit NumPy und SciPy sowie acht zug\u00e4ngliche CPUs ben\u00f6tigt. Die Pr\u00fcfung der gesicherten Zeiten und Hashes ben\u00f6tigt allein die Python-Standardbibliothek.
++Die Messreihen sind getrennt: Die konservative Nennfallserie in `PDES_Partitionierung_Messpaket.zip/c19_paired.jsonl` enth\u00e4lt drei Wiederholungen (1/8 Prozesse: 31,7/353,9 ms mediane Kernzeit; $S_8=0{,}090$). `Skalierung_Messdaten.zip/c19-scaling.jsonl` enth\u00e4lt f\u00fcnf Wiederholungen (konservativ 1/8: 37,6/383,7 ms; $S_8=0{,}098$). Jeder Quotient verwendet den Ein-Prozess-Median derselben Serie.
++
++Die Befehle beginnen im Repository-Stamm oder im Wurzelverzeichnis des frisch entpackten **vollst\u00e4ndigen** Offline-Labors. F\u00fcr das Offline-Labor lautet `lab=rechenlabor/pdes_partitionierung`. Die Treiber lesen im Checkout aus `pakete/Laborquellen.zip`; im Export verwenden sie die entpackten Modell-, Solver- und C++-Quellen, nicht den Archivpfad des Checkouts. Der Build ben\u00f6tigt Linux mit `taskset`, Open MPI samt Entwicklungskopfdateien und `mpicxx`, GCC mit C++20, die FFTW3-Laufzeitbibliothek `libfftw3.so.3` und Python mit NumPy und SciPy. F\u00fcr die unten dokumentierten vollen Skalierungsreihen braucht man acht zug\u00e4ngliche CPUs, f\u00fcr die Kurzprobe zwei. Die archivierten Zeiten und Hashes lassen sich mit der Python-Standardbibliothek pr\u00fcfen.
++
++Zun\u00e4chst nur vorbereiten und eine kurze Funktionsprobe ausf\u00fchren:
++
++```bash
++lab=docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung  # im Checkout
++# Im entpackten vollst\u00e4ndigen Offline-Labor: lab=rechenlabor/pdes_partitionierung
++work=$(mktemp -d)
++python "$lab/skalierung.py" prepare . "$work"
++python "$lab/skalierung.py" smoke . "$work"
++```
++
++Die Kurzprobe vergleicht bei Takt 16 die MPI-Felder von 1 und 2 R\u00e4ngen bytegenau, erreicht Takt 16 mit beiden Gruppenverfahren und pr\u00fcft ein Komponentenintervall je Ordnung mit 1 und 2 LPs gegen die serielle Spur. Das sind Funktionspr\u00fcfungen, keine Zeitmessungen f\u00fcr die Buchtabellen.
+ 
+ ```bash
+ lab=docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung
+@@ -72,16 +86,15 @@ python "$lab/qss_gegenprobe.py" .
+ 
+ Das [Protokoll des sp\u00e4teren Fortsetzungspunkts](Einzelkalender_Stand.json) enth\u00e4lt die erreichten Modellzeiten und den Feldvergleich an den bereits erreichten Pr\u00fcfterminen.
+ 
+-Der [Fortsetzungspunkt f\u00fcr beide Ordnungen](QSS34_Fortsetzung.zip) umfasst die kontinuierlichen und die quantisierten Polynome, Modellzeit, Arbeit, letzte Schrittweite und Ausgabeposition. Jede Sicherung ersetzt die letzte vollst\u00e4ndig geschriebene Datei atomar. Das folgende Beispiel setzt die Rechnung bis zur Zielzeit fort. Ein SIGTERM oder SIGINT sichert den n\u00e4chsten best\u00e4tigten Zustand. Die Laufzeit wird \u00fcber die ausgef\u00fchrten Rechenabschnitte addiert. Die Dauer zwischen zwei Ausf\u00fchrungen z\u00e4hlt separat zur Kalenderzeit des gesamten Auftrags.
++Der [Fortsetzungspunkt f\u00fcr beide Ordnungen](QSS34_Fortsetzung.zip) umfasst die kontinuierlichen und die quantisierten Polynome, Modellzeit, Arbeit, letzte Schrittweite und Ausgabeposition. Das historische [Messmanifest](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/3a8f97f861ac77903289316947adb1e7ddf62433/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip) (`platform.json`) und die beiden archivierten `restart.npz` nennen dieselbe SHA-256 des erzeugenden Integrators: `422c69fa5a45e9c4f5513af88331681847f2a76074d2bc192c895805396a0721`. Dessen Originalbytes liegen nicht vor; eine quellgenaue Wiederholung der historischen Laufzeit ist damit nicht belegt.
++
++Das getrennte [Fortsetzungsquellenpaket](CP2_Fortsetzungsquellen.zip) enth\u00e4lt die unver\u00e4nderte Integratorfassung [`b9f58ba`](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/b9f58ba26978818e6c0cba8149f47221d2b68e51/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/qss_langlauf.py) sowie Modell und Solver aus [`eb1e551`](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/tree/eb1e5519c446d4b226006e30cadda6fda9d3dd76). Das [Quellen- und Laufzeitmanifest](fortsetzungsquellen.json) bindet alle Dateien und die Runtime **CPython 3.12.14, NumPy 2.3.5, SciPy 1.17.0**. Sp\u00e4tere Solverrevisionen sind f\u00fcr die historischen Checkpoints nicht freigegeben.
+ 
+ ```bash
+-python -m zipfile -e "$lab/QSS34_Fortsetzung.zip" "$work"
+-python "$lab/qss_langlauf.py" . "$work/qss3" --order 3 --resume
+-python "$lab/qss_langlauf.py" . "$work/qss4" --order 4 --resume
++python "$lab/fortsetzungsprobe.py"                # Hashes der Quellen und der beiden Zust\u00e4nde
++python "$lab/fortsetzungsprobe.py" --resume-one   # ben\u00f6tigt die exakt angegebene Runtime
+ ```
+ 
+-Die regul\u00e4re CI pr\u00fcft die gespeicherten Messungen. Die komponentenweisen Vollgitterl\u00e4ufe auf GitHub wurden am 26. November 2026 wegen ihrer Laufzeit abgebrochen. F\u00fcr beide Einzelkalender liegt ein Teilergebnis vor. Das dokumentierte Endfeld bei Takt 350\u202f000 stammt bei QSS3 und QSS4 jeweils aus dem Gruppenverfahren.
+-
+-Ein lokales Rechenfenster l\u00e4sst sich mit `python "$lab/rechenfenster.py" . "$work/qss3" --order 3 --seconds 60` auf eine Minute begrenzen. Beim Fortsetzen pr\u00fcft der Solver das Kavit\u00e4tsmodell, die Ereignissuche, die Integratorquellen, die numerische Laufzeitumgebung und die Ausgabezeiten. Die beiden ver\u00f6ffentlichten \u00e4lteren Checkpoints sind \u00fcber ihre SHA-256-Pr\u00fcfsummen und den gepr\u00fcften Modellstand zugeordnet. Sie verwenden CPython 3.12.14, NumPy 2.3.5 und SciPy 1.17.0.
++Die zweite Probe arbeitet auf tempor\u00e4ren Kopien, l\u00e4sst die Originale unver\u00e4ndert und akzeptiert nur genau ein neues best\u00e4tigtes Segment pro Ordnung mit steigender Modellzeit und endlichen Polynomen. Sie erzeugt kein Endfeld und misst keine historische Laufzeit. Die regul\u00e4re CI pr\u00fcft die gespeicherten Messungen. Die komponentenweisen Vollgitterl\u00e4ufe auf GitHub wurden am 26. November 2026 wegen ihrer Laufzeit abgebrochen. Das dokumentierte Endfeld bei Takt 350\u202f000 stammt bei QSS3 und QSS4 jeweils aus dem Gruppenverfahren.
+ 
+ Der Workflow **CP2 QSS3-4 Langlauf** kann separat von Hand f\u00fcr ein einzelnes dreist\u00fcndiges Rechenfenster gestartet werden. Die Eingabe `previous_run` w\u00e4hlt einen abgeschlossenen Lauf mit beiden Checkpoints. Der Wert `0` verwendet die ver\u00f6ffentlichten Ausgangsdaten. Ein Endfeld-Artefakt setzt die Zielzeit und alle sieben Pr\u00fcffelder voraus.
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/buchquellen.py b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/buchquellen.py
+new file mode 100644
+index 0000000..6827b42
+--- /dev/null
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/buchquellen.py
+@@ -0,0 +1,24 @@
++"""Resolve the same named laboratory sources in an export or repository checkout."""
++import zipfile
++from pathlib import Path
++
++CAVITY_BASIS = Path("rechenlabor/kavitaet_vollgitter/basis")
++CAVITY_SOURCE = Path("rechenlabor/kavitaet_vollgitter/src")
++CHECKOUT_ARCHIVE = Path("docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip")
++
++
++def read_book_source(root, relative):
++    path = root / relative
++    if path.is_file():
++        return path.read_bytes()
++    with zipfile.ZipFile(root / CHECKOUT_ARCHIVE) as archive:
++        return archive.read(relative.as_posix())
++
++
++def solver_root(root):
++    # The full lab carries its own snapshot. Never fall back to an installed
++    # argesim_benchmarks when neither supported layout is present.
++    for path in (root / CAVITY_BASIS / "original", root):
++        if (path / "argesim_benchmarks/__init__.py").is_file():
++            return path
++    raise FileNotFoundError(f"No laboratory solver sources under {root}")
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/cavity_pdes.py b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/cavity_pdes.py
+new file mode 100644
+index 0000000..f989bcc
+--- /dev/null
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/cavity_pdes.py
+@@ -0,0 +1,264 @@
++"""Linux multiprocess CP2/2 experiment. Uses the published QSS and cavity kernels."""
++import argparse
++import functools
++import hashlib
++import json
++import math
++import multiprocessing as mp
++import os
++from pathlib import Path
++import queue
++import random
++import struct
++import sys
++import time
++import traceback
++
++import numpy as np
++
++from buchquellen import CAVITY_BASIS, read_book_source, solver_root
++
++
++def partitions(side, count, layout):
++    grid = np.arange(side * side).reshape(side, side)
++    if layout == 'rows':
++        ny, nx = count, 1
++    elif layout == 'columns':
++        ny, nx = 1, count
++    elif layout == 'tiles':
++        ny, nx = (2, count // 2) if count > 1 else (1, 1)
++    elif layout == 'cyclic':
++        return [np.arange(r, grid.size, count) for r in range(count)]
++    else:
++        raise ValueError(layout)
++    return [tile.ravel() for slab in np.array_split(grid, ny, axis=0)
++            for tile in np.array_split(slab, nx, axis=1)]
++
++
++class Star:
++    """Rank zero performs the global Poisson solve and global scalar reductions."""
++    def __init__(self, rank, channel, ids):
++        self.rank, self.channel, self.ids = rank, channel, ids
++        self.bytes_sent = {}
++        self.messages = {}
++
++    def send(self, pipe, kind, data):
++        self.bytes_sent[kind] = self.bytes_sent.get(kind, 0) + len(data)
++        self.messages[kind] = self.messages.get(kind, 0) + 1
++        pipe.send_bytes(data)
++
++    def reduce(self, value, operator, kind):
++        if len(self.ids) == 1:
++            return value
++        if self.rank:
++            self.send(self.channel, kind, struct.pack('=d', value))
++            return struct.unpack('=d', self.channel.recv_bytes())[0]
++        values = [value, *(struct.unpack('=d', c.recv_bytes())[0] for c in self.channel)]
++        result = operator(values)
++        for pipe in self.channel:
++            self.send(pipe, kind, struct.pack('=d', result))
++        return result
++
++    def rhs(self, cavity, t, local):
++        array = np.asarray(local, dtype='=f8')
++        if len(self.ids) == 1:
++            return cavity.rhs(t, array)
++        if self.rank:
++            self.send(self.channel, 'poisson_fields', array.tobytes())
++            return np.frombuffer(self.channel.recv_bytes(), dtype='=f8')
++        state = np.empty(cavity.dim)
++        state[self.ids[0]] = array
++        for nodes, pipe in zip(self.ids[1:], self.channel):
++            state[nodes] = np.frombuffer(pipe.recv_bytes(), dtype='=f8')
++        result = cavity.rhs(t, state)
++        for nodes, pipe in zip(self.ids[1:], self.channel):
++            self.send(pipe, 'poisson_fields', result[nodes].tobytes())
++        return result[self.ids[0]]
++
++
++def distributed(rank, cpus, ids, pipe, mode, order, segments, window, epoch, results):
++    try:
++        os.sched_setaffinity(0, {cpus[rank]})
++        star = Star(rank, pipe, ids)
++        nlocal = len(ids[rank])
++        cavity = Cavity(257, 1000) if rank == 0 else None
++        model = IVP(functools.partial(star.rhs, cavity), 0, (0.0,) * nlocal,
++                    350000 * 0.1 / 256, autonomous=True)
++        def derivative_step(q, degree):
++            scale = star.reduce(max(1., max(abs(v[0]) for v in q)), max, 'stencil_bounds')
++            length = 1.0
++            for poly in q:
++                for power, coefficient in enumerate(poly[1:], 1):
++                    if coefficient:
++                        length = min(length, (scale / abs(coefficient)) ** (1.0 / power))
++            length = star.reduce(length, min, 'stencil_bounds')
++            return sys.float_info.epsilon ** (1.0 / (2 * degree - 1)) * length
++        advanced._automatic_derivative_step = derivative_step
++        epoch.wait(timeout=90)
++        start = time.perf_counter()
++        q, x, rhs_calls = advanced._bootstrap_explicit_polynomials(
++            model, 0., model.y0, order, None, symmetric_stencil=True)
++        snapshots = [np.zeros(nlocal)]
++        times = [0.]
++        events = []
++        attempts = restores = revoked = 0
++        for segment in range(segments):
++            now = times[-1]
++            root_tol = 1e-12 * max(1., abs(now))
++            crossings = [advanced._boundary_time(a, b, 0.001, model.t_bound-now, root_tol)
++                         for a, b in zip(x, q)]
++            local = min(crossings)
++            # A tentative local event actually shifts x and q and changes the quantizer.
++            # Outputs stay private until the global cut is validated.
++            checkpoint = None
++            if mode == 'optimistic' and local <= window:
++                attempts += 1
++                checkpoint = x, q
++                x = [advanced.shift_polynomial(poly, local) for poly in x]
++                q = [advanced.shift_polynomial(poly, local) for poly in q]
++                tol = 1e-12 * max(1., abs(now+local), abs(local))
++                outbox = [i for i, t in enumerate(crossings) if abs(t-local) <= tol]
++                for i in outbox:
++                    q[i][:] = x[i][:order]
++            elapsed = star.reduce(local, min, 'event_minimum')
++            if not math.isfinite(elapsed) or elapsed >= model.t_bound-now:
++                raise ValueError('Requested prefix extends beyond the last quantization event')
++            if checkpoint is not None and local > elapsed:
++                x, q = checkpoint
++                restores += 1
++                revoked += len(outbox)
++            if checkpoint is None or local > elapsed:
++                x = [advanced.shift_polynomial(poly, elapsed) for poly in x]
++                q = [advanced.shift_polynomial(poly, elapsed) for poly in q]
++            now += elapsed
++            tol = 1e-12 * max(1., abs(now), abs(elapsed))
++            due = [i for i, t in enumerate(crossings) if abs(t-elapsed) <= tol]
++            events.append([int(ids[rank][i]) for i in due])
++            snapshots.append(np.array([a[0] for a in x]))
++            times.append(now)
++            if segment+1 == segments:
++                break
++            for i in due:
++                q[i][:] = x[i][:order]
++            coefficients, used = advanced._rhs_taylor(
++                model, now, q, order, None, symmetric_stencil=True)
++            rhs_calls += used
++            x = advanced._state_polynomials(snapshots[-1], coefficients, order)
++
++        if rank:
++            star.send(pipe, 'validation_fields', np.asarray(snapshots).tobytes())
++            digest = ''
++        else:
++            full = np.empty((segments+1, cavity.dim), dtype='<f8')
++            full[:, ids[0]] = snapshots
++            for nodes, peer in zip(ids[1:], pipe):
++                full[:, nodes] = np.frombuffer(peer.recv_bytes(), dtype='=f8').reshape(segments+1, -1)
++            digest = hashlib.sha256(np.asarray(times,dtype='<f8').tobytes()+full.tobytes()).hexdigest()
++        epoch.wait(timeout=90)
++        results.put(dict(rank=rank, pid=os.getpid(), cpu=cpus[rank], kernel_s=time.perf_counter()-start,
++                         sent=star.bytes_sent, messages=star.messages, digest=digest, events=events,
++                         times=times, rhs=rhs_calls, attempts=attempts, restores=restores, revoked=revoked))
++    except BaseException:
++        results.put({'error':traceback.format_exc()})
++        raise
++
++
++def trial(cpus, order, count, layout, mode, segments, window):
++    ctx = mp.get_context('fork')
++    groups = partitions(255, count, layout)
++    pipes = [ctx.Pipe() for _ in range(count-1)]
++    barrier, results = ctx.Barrier(count), ctx.Queue()
++    processes = [ctx.Process(target=distributed, args=(r, cpus, groups,
++                 [l for l,_ in pipes] if r==0 else pipes[r-1][1],
++                 mode,order,segments,window,barrier,results)) for r in range(count)]
++    start=time.perf_counter()
++    try:
++        for p in processes: p.start()
++        status=[]
++        while len(status)<count:
++            try: item=results.get(timeout=5)
++            except queue.Empty:
++                if any(p.exitcode not in (None,0) for p in processes) or time.perf_counter()-start>300:
++                    raise RuntimeError('A cavity worker failed or exceeded its time limit')
++                continue
++            if 'error' in item: raise RuntimeError(item['error'])
++            status.append(item)
++        for p in processes:
++            p.join(20)
++            if p.exitcode!=0: raise RuntimeError('A cavity worker did not finish')
++    finally:
++        for p in processes:
++            if p.is_alive(): p.terminate();p.join()
++        for pair in pipes:
++            for c in pair: c.close()
++        results.close()
++    wall=time.perf_counter()-start
++    status.sort(key=lambda s:s['rank'])
++    first=status[0]
++    if not all(s['times'] == first['times'] and s['rhs'] == first['rhs'] for s in status):
++        raise ValueError('Cavity ranks disagree on time stamps or RHS work')
++    merged=[sorted(node for s in status for node in s['events'][j]) for j in range(segments)]
++    if any(not v or len(v) != len(set(v)) for v in merged):
++        raise ValueError('Missing or duplicate cavity events')
++    def total_map(name):
++        return {k:sum(s[name].get(k,0) for s in status) for k in sorted({k for s in status for k in s[name]})}
++    return dict(order=order, ranks=count, layout=layout, mode=mode, segments=segments, window=window,
++                wall_s=wall,kernel_s=max(s['kernel_s'] for s in status), rhs=first['rhs'],
++                digest=first['digest'], times=first['times'], emitted=merged, payload_bytes=total_map('sent'),
++                messages=total_map('messages'),rank_sizes=list(map(len,groups)),
++                speculation=sum(v['attempts'] for v in status),rollbacks=sum(v['restores'] for v in status),
++                revoked_quantizer_outputs=sum(v['revoked'] for v in status),cpu_ids=cpus[:count],
++                distinct_processes=len({v['pid'] for v in status}))
++
++
++def configure(repo):
++    global Cavity, advanced, IVP, solve_ivp
++    sys.path.insert(0, str(solver_root(repo)))
++    from argesim_benchmarks import InitialValueProblem as IVP, solve_ivp
++    from argesim_benchmarks.solvers import advanced_qss as advanced
++    name = CAVITY_BASIS / 'kavitaet.py'
++    source = read_book_source(repo, name)
++    namespace = {'__file__': str(repo / name), '__name__': 'cavity_definition'}
++    exec(compile(source, name.as_posix(), 'exec'), namespace)
++    Cavity=namespace['Cavity']
++
++
++def oracle(order, segments):
++    cavity=Cavity(257,1000)
++    times=[]
++    def stop(t0,y0,t1,y1):
++        times.append(t1)
++        return len(times)==segments
++    model=IVP(cavity.rhs,0.,(0.,)*cavity.dim,350000*.1/256,autonomous=True,_stop_after_step=stop)
++    solution=solve_ivp(model,method=f'qss{order}',options={'quantum':.001,'max_events':1200000})
++    return hashlib.sha256(np.asarray(solution.times,dtype='<f8').tobytes()+np.asarray(solution.states,dtype='<f8').tobytes()).hexdigest()
++
++
++if __name__=='__main__':
++    a=argparse.ArgumentParser()
++    a.add_argument('repo', type=Path)
++    a.add_argument('--order',type=int,choices=(3,4),required=True)
++    a.add_argument('--segments',type=int,default=8)
++    a.add_argument('--window',type=float,default=.003)
++    a.add_argument('--repeats',type=int,default=3)
++    a.add_argument('--layouts',nargs='+',default=['rows','columns','tiles'])
++    a.add_argument('--ranks',nargs='+',type=int,default=[1,4,8])
++    a.add_argument('--modes',nargs='+',default=['conservative','optimistic'])
++    args=a.parse_args()
++    configure(args.repo.resolve())
++    cpus=sorted(os.sched_getaffinity(0))
++    if min(args.ranks) < 1 or max(args.ranks) > len(cpus) or args.segments <= 0 or args.repeats <= 0:
++        a.error('Require positive segments, repeats and available worker counts')
++    reference=oracle(args.order,args.segments)
++    rng=random.Random(25473); trace=None
++    for repeat in range(args.repeats):
++        cases=[(p,l,m) for p in args.ranks for l in (['rows'] if p==1 else args.layouts)
++               for m in (['conservative'] if p==1 else args.modes)]
++        rng.shuffle(cases)
++        for count,layout,mode in cases:
++            data=trial(cpus,args.order,count,layout,mode,args.segments,args.window)
++            if trace is None: trace=data['emitted']
++            if data['digest'] != reference or data['emitted'] != trace:
++                raise ValueError('Cavity prefix differs from the serial state or event trace')
++            data.update(repeat=repeat+1,oracle_sha256=reference)
++            print(json.dumps(data,separators=(',',':')),flush=True)
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsprobe.py b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsprobe.py
+new file mode 100644
+index 0000000..07620a3
+--- /dev/null
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsprobe.py
+@@ -0,0 +1,118 @@
++"""Verify both archived CP2 states and, on request, continue each exactly one segment."""
++import argparse
++import hashlib
++import json
++import os
++import subprocess
++import sys
++import tempfile
++import zipfile
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++PDES = Path("rechenlabor/pdes_partitionierung")
++ORDERS = (3, 4)
++
++
++def sha(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def verify_manifest():
++    manifest = json.loads((HERE / "fortsetzungsquellen.json").read_text(encoding="utf-8"))
++    contract = json.loads((HERE / "restart_kompatibilitaet.json").read_text(encoding="utf-8"))
++    source = HERE / "CP2_Fortsetzungsquellen.zip"
++    if sha(source.read_bytes()) != manifest["archive_sha256"]:
++        raise ValueError("Invalid frozen CP2 source archive")
++    with zipfile.ZipFile(source) as archive:
++        if set(archive.namelist()) != manifest["files"].keys() or len(archive.namelist()) != len(manifest["files"]):
++            raise ValueError("Frozen source archive members differ from manifest")
++        for path, digest in manifest["files"].items():
++            if sha(archive.read(path)) != digest:
++                raise ValueError(f"Frozen source differs from manifest: {path}")
++        archived = (PDES / "qss_langlauf.py").as_posix()
++        if sha(archive.read(archived)) != manifest["continuation_integrator_sha256"] or (
++            manifest["continuation_integrator_sha256"] != contract["experiment"]["sources"]["integrator"]
++        ):
++            raise ValueError("Inconsistent frozen integrator identity")
++    with zipfile.ZipFile(HERE / "Skalierung_Messdaten.zip") as data:
++        recorded = json.loads(data.read("platform.json"))
++        if recorded["sources"]["qss_langlauf.py"] != manifest["historical_integrator_sha256"] or any(
++            recorded[key] != version for key, version in manifest["runtime"].items()
++        ):
++            raise ValueError("Inconsistent historical integrator or runtime")
++    with zipfile.ZipFile(HERE / "QSS34_Fortsetzung.zip") as seed:
++        for order in ORDERS:
++            member = f"qss{order}/restart.npz"
++            if sha(seed.read(member)) != contract["checkpoints"][str(order)]:
++                raise ValueError(f"Invalid CP2 seed bytes: {member}")
++    return manifest
++
++
++def verify_runtime(manifest):
++    import numpy as np
++    import scipy
++
++    versions = {"python": ".".join(map(str, sys.version_info[:3])), "numpy": np.__version__, "scipy": scipy.__version__}
++    if versions != manifest["runtime"]:
++        raise RuntimeError(f"Expected CP2 restart runtime {manifest['runtime']}, found {versions}")
++    env = {**os.environ, **dict.fromkeys(
++        ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"), "1")}
++    evidence = {}
++    with tempfile.TemporaryDirectory(prefix="cp2-fortsetzungsprobe-") as temporary:
++        root = Path(temporary)
++        sources, states = root / "sources", root / "states"
++        with zipfile.ZipFile(HERE / "CP2_Fortsetzungsquellen.zip") as archive:
++            archive.extractall(sources)
++        with zipfile.ZipFile(HERE / "QSS34_Fortsetzung.zip") as archive:
++            archive.extractall(states)
++
++        for order in ORDERS:
++            state = states / f"qss{order}"
++            with np.load(state / "restart.npz", allow_pickle=False) as seed:
++                meta = json.loads(str(seed["config"]))
++                if meta != [257, 1000, 350000, 0.001, order, manifest["historical_integrator_sha256"]]:
++                    raise ValueError(f"QSS{order} seed metadata does not identify the historical integrator")
++                previous_segment, previous_events, previous_time = (
++                    int(seed["segments"]), int(seed["events"]), float(seed["now"]),
++                )
++            run = subprocess.run(
++                [sys.executable, str(sources / PDES / "qss_langlauf.py"), str(sources), str(state),
++                 "--order", str(order), "--resume", "--stop-after", str(previous_segment + 1)],
++                check=True, text=True, capture_output=True, env=env, timeout=60,
++            )
++            progress = json.loads(run.stdout.splitlines()[-1])
++            with np.load(state / "restart.npz", allow_pickle=False) as replay:
++                config = json.loads(str(replay["config"]))
++                if (
++                    progress["complete"] or progress["order"] != order
++                    or progress["segments"] != int(replay["segments"])
++                    or progress["segments"] != previous_segment + 1
++                    or progress["t_star"] != float(replay["now"])
++                    or not previous_time < progress["t_star"]
++                    or not previous_events < progress["events"] == int(replay["events"])
++                    or config["sources"]["integrator"] != manifest["continuation_integrator_sha256"]
++                    or not np.isfinite(replay["q"]).all() or not np.isfinite(replay["x"]).all()
++                ):
++                    raise ValueError(f"QSS{order} continuation did not produce exactly one valid segment")
++                state_sha = sha(replay["x"].astype("<f8").tobytes() + replay["q"].astype("<f8").tobytes())
++            evidence[str(order)] = {
++                "segments_before": previous_segment, "segments_after": progress["segments"],
++                "t_star_before": previous_time, "t_star_after": progress["t_star"],
++                "events_before": previous_events, "events_after": progress["events"],
++                "polynomials_sha256": state_sha, "complete": False,
++            }
++    return {"runtime": versions, "integrator_revision": manifest["integrator_revision"], "states": evidence}
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--resume-one", action="store_true", help="run one segment of each frozen QSS seed")
++    args = parser.parse_args()
++    checked = verify_manifest()
++    outcome = verify_runtime(checked) if args.resume_one else {
++        "verified_seed_orders": list(ORDERS),
++        "integrator_revision": checked["integrator_revision"],
++        "historical_integrator_bytes_available": checked["historical_integrator_bytes_available"],
++    }
++    print(json.dumps(outcome, indent=2))
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsquellen.json b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsquellen.json
+new file mode 100644
+index 0000000..8fbc26c
+--- /dev/null
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/fortsetzungsquellen.json
+@@ -0,0 +1,78 @@
++{
++  "integrator_revision": "b9f58ba26978818e6c0cba8149f47221d2b68e51",
++  "model_revision": "eb1e5519c446d4b226006e30cadda6fda9d3dd76",
++  "historical_integrator_sha256": "422c69fa5a45e9c4f5513af88331681847f2a76074d2bc192c895805396a0721",
++  "historical_integrator_bytes_available": false,
++  "continuation_integrator_sha256": "98d45dcea46f562a4a1733e633778f8d2ce95b1de8495f941c675cd58b95d1da",
++  "runtime": {
++    "python": "3.12.14",
++    "numpy": "2.3.5",
++    "scipy": "1.17.0"
++  },
++  "files": {
++    "rechenlabor/kavitaet_vollgitter/basis/kavitaet.py": "54384d793f08795cc75185b8e978b6d65b16774ae171aed4357afc2ca51b89bc",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/__init__.py": "37d0896dfceb19a6fe8e8326e935e466fe9f5d26acb461278d2504e0f5cba210",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/catalog.py": "7d9cf11594d3a86f97415eeeaa497959cbb45b52b11912e2a9e02402b209da5d",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/data/c18_figure_traces.csv": "36ca0ab924cb98d34cd285a2147b358cc941452c6c5c7fafbeb7ae6dd1c75a42",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/evidence.py": "9c27a48d75da851ff9208882299619f71dc0a399ef7657a0e9d661560b6994d6",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/hybrid.py": "f09054614533e1e60f988dd4bd95f92f6b3b64fe0b07d8a8cbca7a0938a388a7",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/ivp.py": "0182611649c95114a480e968ba77e3c0e519c1163f67edcc3f61a0af25119f1e",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/__init__.py": "d9d666c5d31cc6d9a1f3be3d24363e0f9242f706e7d01e63084cf13afd22ce08",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/_c18_recurrent.py": "317d9549c5c0e926a686a027d3f8d4eafc6b6fc55f762685c46b832156305c22",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c01_lithium_cluster.py": "b8261d6efac207596d76b4ac4534713ea0ac12b216d88e259745daafb1e5a8e3",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c02_flexible_assembly.py": "037fa175864c656e2465ebc031c54c96e9d038aeeed6d85befedd0380067a579",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c02_transport.py": "976aa0d144402bd748819e5ca303d4638e30d44269d3edc3c00531e8072d34f5",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c03_amplifier.py": "cd605f1cc9a319261e1f85edd2bde30874373664b26a411cbe5e4fd09b778c9a",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c04_dining_philosophers.py": "e90b5eaaa932f216c1e955c62919902fb56c35b8845324d884133ce89bebdaaa",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c05_two_state.py": "9829b4edb9d4d589b55f1188640d2834690e49fcc73b7f2bd88c0d94f5977509",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c06_emergency_department.py": "ffae6cf3bf53390387fbfa5b43c8c462df10f3c0338798551cebc88160a08bcf",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c07_constrained_pendulum.py": "263aea4ca1a2fcbcf4762754808b346c63af990a21fafd6607f3094541c237ad",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c08_canal_and_lock.py": "732ec8fe7f705e667d6c7894e0967665c499cc0128ebcfb63059a3f22e5d3ebd",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c09_fuzzy_tanks.py": "e804596a32f78f8cf9cb63cdc400fa399408022b51770ae7a18b7fb95f70ca30",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c10_dining_philosophers.py": "72432a77233c4427e8ecb723f65dbaa6a1156609b8461dd5bbc6bf1bfddffd83",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c11_scara_robot.py": "f99c265028d99eb76d476a124d87cb9145238cc3ade77aa3065f5445d225e382",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c12_collision/__init__.py": "93cc1e8cd45e61586821d35e1bdd842e44cc60358a6a287b2c8ef08c15d5cc4a",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c12_collision/c12_collision_plots.py": "f098ca2a5da21ee028312a2d7b3c790ce4feeb734e76ab734a558e0ba01fd476",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c12_collision/c12_collision_processes.py": "d8fcc36b69d0e6d5198c443d670295ac60babacf0d6423027f519e9af9f3a32c",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c13_crane.py": "029c535aaa31265af2c779d484174cbf836bbe41d2131aad6e3d6e8fbe72053c",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c14_supply_chain.py": "c3f80679a3d254b237319312f854af8d8aa68d3db9c30a74557cc9891aecf0bc",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c15_clearance.py": "a598988b95376cfe85882f8fdbd93c9eb04bba20c5fa7294eb98973e5ce0ce27",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c16_restaurant_business.py": "f76554046c6dfddb1c4f244a05730cd9d50e504dc72ee1a26c9221a7eb33469a",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c17_sir_epidemic.py": "03828ee51ed845e4ea8b08a74e7a737f6749de2fdc544ddf21fc5754d01f2dfc",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c18_nonlinear_identification.py": "a16c5b8521ea00d94d2d0c19ff7c489ddec5c9f1704ce4f182aec5a1059e4cc6",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c19_groundwater.py": "fdf967808dd01b14091aadfac60decc750dc88ad60b42a7c3f3db928a36ddfcf",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c20_complex_production.py": "255af969f73fdbb7b7762cfde74a0d6051120f3bad88fd5f11f7ea4e70e32072",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c20_flow.py": "8bd4a81d1dba9fd3fc2ef995c5895aa4f1c06a0917dc3ed72ece12469db4e223",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c20_layout.py": "394824515eb17ab1798a543db27249c650ed0c8d8b867ccfe56b6cbf93a5d9db",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c20_production.py": "55008eebbabf9214373d9744bb372b157365c524ac5b42491715ba4410bb17b3",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c21_state_events.py": "f1e5c35858954b640e94bf8325dcaec9675bb2f6aa6d2810fc2dff9c26baa420",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/c22_queuing_policies.py": "7562253045c009b1b1475aaad9cd4eb3d4e01371b5eaf6ca0972feb1f429dd9e",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/cp1_parallel.py": "ceb34885d8d1c3086894220fc30c8f1e5b42c02b08679c817403c2311c91bd9e",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/models/cp2_parallel_and_distributed.py": "cf9f6533c56489a490d28f0d7e40610bd516765294e59a6aa84d05f8a6f73efd",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/parallel.py": "17917249bf9a51d5e8e1f3240622f5815cfa0e945ab730aef005fcdbe746e94c",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/pde.py": "d108aaa59d4645e9fc802e895a8943974535c9ecdee1319146090251689a7c60",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/runtime.py": "24e6c746b880ad3417abc60e40ec9cba6473ffc6bb4ebbef62aadfc4b3e02e91",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/__init__.py": "f09317b713badde89e098653e51d6eb32c10676d6b229513134e46846aa3307a",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/_clock.py": "3432a19b3858081d9398c9b80509c0ab6ac230592b2155707b9fac404f8a2de1",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/_jacobian.py": "01cee4cece187ba6bad53219146510eeb464dba029d873750b7502eb307d5867",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/_polynomial.py": "fe72aee87f5eaa7ab5a50f02685bee7cea783bcb2d8c8f82b4ba3906547dd538",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/advanced_qss.py": "ac4732d2a88886130daf8e9afbb4453b9b4c6c081d26cc839220325ed0de49dc",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/backward_qss.py": "b284cc2fa177eab97bf41bd52ffefa35c1927398717da555954b870a1639ffb9",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/dae.py": "ff58d1085ad3b0bb930bc420114ee6dbbf6914f06d5f62be58e4f6f7e6488c72",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/embedded23.py": "81138235e2321a09e5ce8113ed031f1fdd75c8070ead6d287a860dffbe6e8f80",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/explicit.py": "ea34597167d142fe1ee93631d141f6de7681cbfa48572a81f8c130d46027c7c2",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/mixed_qss.py": "485cee669cf180016264740090a6ceb1042746db6f366c19b045ac3a9b8bbc89",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/qss.py": "3f0608f52fc01d26588569f21b2dd13255b177b3ae035418dc4f730da4bcc14a",
++    "rechenlabor/kavitaet_vollgitter/basis/original/argesim_benchmarks/solvers/roots.py": "1ea2f11bacd39089515619995069b7e03dae2e6524ff7f8f009ebbb0f5aa885f",
++    "rechenlabor/kavitaet_vollgitter/basis/original/nsa_devs/__init__.py": "efdf01abd7d141f7fcc623d85ceee744b79419553d06ab2b30e40a2e1f2fea3e",
++    "rechenlabor/kavitaet_vollgitter/basis/original/nsa_devs/convergence.py": "3d7ad18aaedef4c2fd325f60145088898d196ba711a0873e49fdfc91ba4ec0fc",
++    "rechenlabor/kavitaet_vollgitter/basis/original/nsa_devs/hypertime.py": "b7c529eabef817bc3e15acbee4bd44566d33499aab47288e49f4d3ce55e1e1d6",
++    "rechenlabor/kavitaet_vollgitter/basis/original/nsa_devs/scheduler.py": "4ff25d9bd53a3194d15ae41b8a29a73bc08eb160bb228dec41a61eda0eb14c83",
++    "rechenlabor/kavitaet_vollgitter/basis/populationen.py": "b3b576c119d7b5b07b212c71d2f13674f688e0334f885cdf741bff2c05e117ca",
++    "rechenlabor/kavitaet_vollgitter/basis/rechnen.py": "98e2d506f050ecb81e879467dd5c0cf39e24a906ed3a6e625df7836c79d3993e",
++    "rechenlabor/pdes_partitionierung/qss_langlauf.py": "98d45dcea46f562a4a1733e633778f8d2ce95b1de8495f941c675cd58b95d1da",
++    "rechenlabor/pdes_partitionierung/restart_kompatibilitaet.json": "493e9abf34104dd2496ce19f43587f888a34254a944e47cf8afc7da98f8c90b4",
++    "rechenlabor/pdes_partitionierung/vollgitter.py": "629d136b8c267ddd87cf5806b8bc556e6a6f95aa77864b00f682472c29dcefb3"
++  },
++  "archive_sha256": "2ae3b6c86b8d3dd1765ab943b17da70e321d68c730df1be48d6a363d4f5f2dec"
++}
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/prepare_d2q9.py b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/prepare_d2q9.py
+new file mode 100644
+index 0000000..5bbdd4c
+--- /dev/null
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/prepare_d2q9.py
+@@ -0,0 +1,17 @@
++"""Reuse the archived D2Q9 collision and physical boundary equations in an MPI halo experiment."""
++import sys
++from pathlib import Path
++from buchquellen import CAVITY_SOURCE, read_book_source
++
++source = read_book_source(Path(sys.argv[1]), CAVITY_SOURCE / 'd2q9.cpp').decode('utf-8')
++Path('d2q9_book.cpp').write_text(source)
++kernel=source[source.index('constexpr double lid='):source.index('int main(')]
++for old,new in [
++    ('double *__restrict b,int n,int st','double *__restrict b,int,int st'),
++    ('int y,double rate){','int y,double rate,int first_x,int end_x){'),
++    ('for(int x=1;x<n-1;++x){','for(int x=first_x;x<end_x;++x){'),
++    ('    edge(a,b,n,st,pl,y,0);edge(a,b,n,st,pl,y,n-1);','')]:
++    if kernel.count(old) != 1:
++        raise ValueError(f'D2Q9 source differs at kernel marker: {old!r}')
++    kernel=kernel.replace(old,new)
++Path('kernel_local.hpp').write_text(kernel)
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung.py b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung.py
+index 2c9ec26..f3fc82f 100644
+--- a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung.py
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung.py
+@@ -1,5 +1,6 @@
+ """Repeat the CP2 MPI and grouped full runs or the C19R and componentwise LP series."""
+ import argparse
++import csv
+ import hashlib
+ import json
+ import os
+@@ -12,6 +13,8 @@ from pathlib import Path
+ 
+ import numpy as np
+ 
++from buchquellen import CAVITY_SOURCE, read_book_source
++
+ HERE = Path(__file__).resolve().parent
+ FLAGS = ['-std=c++20', '-O3', '-march=native', '-ffp-contract=off', '-Wall', '-Wextra', '-Werror']
+ LP_COUNTS = (1, 2, 4, 8)
+@@ -24,24 +27,16 @@ def digest(path):
+ 
+ def prepare(repo, work):
+     work.mkdir(parents=True, exist_ok=True)
+-    srcpath = 'rechenlabor/kavitaet_vollgitter/src/'
+-    archive = repo / 'docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip'
+-    if archive.exists():
+-        with zipfile.ZipFile(archive) as sources:
+-            original = sources.read(srcpath + 'gruppen_qss.cpp').decode()
+-            marks = sources.read(srcpath + 'zeitpunkte.txt')
+-    else:
+-        original = (repo / srcpath / 'gruppen_qss.cpp').read_text()
+-        marks = (repo / srcpath / 'zeitpunkte.txt').read_bytes()
++    original = read_book_source(repo, CAVITY_SOURCE / 'gruppen_qss.cpp').decode('utf-8')
++    marks = read_book_source(repo, CAVITY_SOURCE / 'zeitpunkte.txt')
+     grid = original[original.index('extern "C"'):original.index('inline double defect')]
+     (work/'wirbel_gitter.hpp').write_text(grid)
+     (work/'marks').write_bytes(marks)
+     with zipfile.ZipFile(HERE/'PDES_Partitionierung_Messpaket.zip') as data:
+         for name in data.namelist():
+-            if name.startswith('c19_nom/') or name in ('sparse_pdes.cpp', 'cavity_pdes.py',
+-                    'run_sparse.py', 'partitions.py', 'd2q9_halos.cpp', 'prepare_d2q9.py'):
++            if name.startswith('c19_nom/') or name in ('sparse_pdes.cpp', 'run_sparse.py', 'partitions.py', 'd2q9_halos.cpp'):
+                 data.extract(name, work)
+-    subprocess.run([sys.executable, 'prepare_d2q9.py', str(repo)], cwd=work, check=True)
++    subprocess.run([sys.executable, str(HERE/'prepare_d2q9.py'), str(repo)], cwd=work, check=True)
+     subprocess.run(['mpicxx', '-DOMPI_SKIP_MPICXX', *FLAGS, '-fopenmp-simd',
+                     'd2q9_halos.cpp', '-o', 'd2q9_halos'], cwd=work, check=True)
+     subprocess.run(['mpicxx', '-DOMPI_SKIP_MPICXX', *FLAGS, 'sparse_pdes.cpp',
+@@ -91,7 +86,7 @@ def c19(work):
+ def prefix(repo, work):
+     for order, layout in [(3,'rows'),(4,'tiles')]:
+         with (work/f'qss{order}-lps.jsonl').open('w') as out:
+-            subprocess.run([sys.executable, 'cavity_pdes.py', str(repo), '--order', str(order),
++            subprocess.run([sys.executable, str(HERE/'cavity_pdes.py'), str(repo), '--order', str(order),
+                             '--segments','8','--ranks', *map(str, LP_COUNTS), '--modes','conservative',
+                             '--layouts',layout,'--repeats','3'], cwd=work, stdout=out, check=True)
+ 
+@@ -111,10 +106,56 @@ def groups(work):
+         pending.replace(record)
+ 
+ 
++def smoke(repo, work):
++    # Fixed short horizons distinguish a functional probe from a timing study.
++    if len(os.sched_getaffinity(0)) < 2:
++        raise ValueError('The short MPI/LP probe requires two available CPUs')
++    fields = []
++    for ranks in (1, 2):
++        target = f'smoke-mpi-{ranks}'
++        proc = subprocess.run(['mpiexec', '--oversubscribe', '--bind-to', 'none',
++                               '-n', str(ranks), './d2q9_halos', '1', str(ranks),
++                               '16', target], cwd=work, check=True, text=True,
++                              capture_output=True, timeout=60)
++        row = json.loads(proc.stdout.splitlines()[-1])
++        field = work/f'{target}.fields'
++        if row['steps'] != 16 or row['ranks'] != ranks or field.stat().st_size != 3*257*257*8:
++            raise ValueError('Incomplete MPI smoke probe')
++        fields.append(digest(field))
++    if fields[0] != fields[1]:
++        raise ValueError('Two-rank MPI field differs from the one-rank field')
++
++    (work/'smoke-marks').write_text('16\n')
++    cpu = str(min(os.sched_getaffinity(0)))
++    for order in (3, 4):
++        target = f'smoke-gqss{order}'
++        subprocess.run(['taskset', '-c', cpu, './gq', '257', str(order), '0.001',
++                        'smoke-marks', target], cwd=work, check=True, timeout=60)
++        with (work/target/'history.csv').open(newline='') as source:
++            history = list(csv.DictReader(source))
++        field = work/target/'z_16.bin'
++        if (len(history) != 1 or int(history[0]['tick']) != 16
++                or field.stat().st_size != 255*255*8):
++            raise ValueError(f'Incomplete grouped QSS{order} smoke probe')
++        result = subprocess.run([sys.executable, str(HERE/'cavity_pdes.py'), str(repo),
++                                 '--order', str(order), '--segments', '1', '--ranks', '1', '2',
++                                 '--modes', 'conservative', '--layouts', 'rows', '--repeats', '1'],
++                                cwd=work, check=True, text=True, capture_output=True, timeout=90)
++        rows = [json.loads(line) for line in result.stdout.splitlines()]
++        if ({(row['ranks'], row['segments'], row['distinct_processes']) for row in rows}
++                != {(1, 1, 1), (2, 1, 2)} or len(rows) != 2
++                or any(row['digest'] != row['oracle_sha256'] for row in rows)):
++            raise ValueError(f'Incomplete LP QSS{order} smoke probe')
++        (work/f'{target}-lp.jsonl').write_text(result.stdout)
++    print(json.dumps({'mpi': {'tick': 16, 'ranks': [1, 2], 'field_sha256': fields[0]},
++                      'groups': {'tick': 16, 'orders': [3, 4]},
++                      'lp': {'segments': 1, 'ranks': [1, 2], 'orders': [3, 4]}}))
++
++
+ if __name__ == '__main__':
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument('action', choices=['prepare','lbm','c19','prefix','groups'])
+-    parser.add_argument('repo', type=Path, help='repository checkout containing the published book')
++    parser.add_argument('action', choices=['prepare','lbm','c19','prefix','groups','smoke'])
++    parser.add_argument('repo', type=Path, help='repository checkout or extracted full offline lab root')
+     parser.add_argument('work', type=Path, help='a separate measurement directory')
+     args = parser.parse_args()
+     repo, work = args.repo.resolve(), args.work.resolve()
+@@ -128,6 +169,8 @@ if __name__ == '__main__':
+         lbm(work)
+     elif args.action == 'groups':
+         groups(work)
++    elif args.action == 'smoke':
++        smoke(repo, work)
+     elif args.action == 'c19':
+         c19(work)
+     else:
+diff --git a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung_pruefen.py b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung_pruefen.py
+index f6a2798..b8af757 100644
+--- a/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung_pruefen.py
++++ b/docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/skalierung_pruefen.py
+@@ -34,6 +34,25 @@ def check_component_status(record):
+         raise ValueError('Invalid component run status')
+ 
+ 
++def paired_c19_conservative():
++    archive_name, data_name = 'PDES_Partitionierung_Messpaket.zip', 'c19_paired.jsonl'
++    with zipfile.ZipFile(HERE/archive_name) as z:
++        samples = lines(z, data_name)
++    medians = []
++    for ranks in (1, 8):
++        rows = [r for r in samples if r['case'] == 'c19_nom' and r['mode'] == 'conservative'
++                and r['ranks'] == ranks and r['layout'] == ('one' if ranks == 1 else 'weighted')]
++        if sorted(r['repeat'] for r in rows) != [1, 2, 3] or not all(
++                r['window'] == 108000 and r['verified'] and r['committed'] == 65292
++                and r['rollbacks'] == 0 and math.isfinite(r['wall_s']) and r['wall_s'] > 0
++                and r['safe_cuts'] == (8 if ranks == 1 else 11556) for r in rows):
++            raise ValueError('Invalid paired C19R series')
++        medians.append(statistics.median(r['wall_s'] for r in rows))
++    return {'archive': archive_name, 'data': data_name, 'repeats': 3,
++            'rows': [{'ranks': ranks, 'median_s': wall, 'speedup': medians[0]/wall}
++                     for ranks, wall in zip((1, 8), medians, strict=True)]}
++
++
+ def summaries():
+     baseline = json.loads((HERE/'vollgitter.json').read_text())
+     with zipfile.ZipFile(HERE/'Skalierung_Messdaten.zip') as z:
+@@ -68,6 +87,9 @@ def summaries():
+                 sparse[mode].append({'ranks':p,'median_s':statistics.median(r['wall_s'] for r in rows),
+                                      'median_launcher_s':statistics.median(r['launcher_wall_s'] for r in rows),
+                                      'rollbacks':rows[0]['rollbacks'],'mean_safe':rows[0]['safe_mean']})
++        for rows in sparse.values():
++            for row in rows:
++                row['speedup'] = rows[0]['median_s'] / row['median_s']
+         prefix, groups, components = {}, {}, {}
+         for order in (3,4):
+             key = str(order)
+@@ -112,7 +134,8 @@ def summaries():
+                 raise ValueError('Invalid group comparisons')
+             groups[order]['max_rel_l2_dop853'] = max(row['dop853']['relative_l2'] for row in checks)
+             groups[order]['max_rel_l2_lbm'] = max(row['lbm']['relative_l2'] for row in checks)
+-    return {'mpi': mpi,'c19': sparse,'component_prefix': prefix,'groups': groups,'component_status': components}
++    return {'mpi': mpi, 'c19': sparse, 'c19_paired_conservative': paired_c19_conservative(),
++            'component_prefix': prefix, 'groups': groups, 'component_status': components}
+ 
+ 
+ def verify_field_archives():
+-- 
+2.53.0
+
+
+From 85a5122f787d006665073ed7d8e21dd7e16a6b68 Mon Sep 17 00:00:00 2001
+From: Christian Stenzel <christian.stenzel@ott.com>
+Date: Thu, 26 Nov 2026 22:03:34 +0100
+Subject: [PATCH 2/2] Check PDES provenance and portable kernel preparation
+
+---
+ tests/test_cp2_pdes_lab.py | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+
+diff --git a/tests/test_cp2_pdes_lab.py b/tests/test_cp2_pdes_lab.py
+index 12e2584..3a8db1c 100644
+--- a/tests/test_cp2_pdes_lab.py
++++ b/tests/test_cp2_pdes_lab.py
+@@ -43,6 +43,43 @@ class Cp2PdesLabTests(unittest.TestCase):
+             self.assertNotEqual(subprocess.run(command, check=False, capture_output=True).returncode, 0)
+             self.assertFalse((root / 'gqss3/run.json').exists())
+ 
++    def test_c19_archives_keep_distinct_repetitions_and_speedup_baselines(self):
++        verify = run_path(str(LAB / 'skalierung_pruefen.py'))
++        result = verify['summaries']()
++        paired = result['c19_paired_conservative']
++        scaling = result['c19']['conservative']
++        self.assertEqual((paired['archive'], paired['data'], paired['repeats']),
++                         ('PDES_Partitionierung_Messpaket.zip', 'c19_paired.jsonl', 3))
++        for rows, times in ((paired['rows'], [31.7, 353.9]), (scaling, [37.6, 383.7])):
++            one, eight = rows[0], rows[-1]
++            self.assertEqual([one['ranks'], eight['ranks']], [1, 8])
++            self.assertEqual([round(r['median_s'] * 1000, 1) for r in (one, eight)], times)
++            self.assertEqual(eight['speedup'], one['median_s'] / eight['median_s'])
++
++    def test_frozen_restart_sources_and_seed_hashes(self):
++        check = run_path(str(LAB / 'fortsetzungsprobe.py'))
++        manifest = check['verify_manifest']()
++        self.assertNotEqual(manifest['historical_integrator_sha256'],
++                            manifest['continuation_integrator_sha256'])
++        self.assertFalse(manifest['historical_integrator_bytes_available'])
++        self.assertEqual(manifest['runtime'], {'python': '3.12.14', 'numpy': '2.3.5', 'scipy': '1.17.0'})
++
++    def test_mpi_kernel_preparation_works_without_checkout_archive(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp)
++            offline, output1, output2 = (root / name for name in ('offline', 'a', 'b'))
++            for path in (offline, output1, output2):
++                path.mkdir()
++            source = 'rechenlabor/kavitaet_vollgitter/src/d2q9.cpp'
++            with zipfile.ZipFile(book.PACKAGES / 'Laborquellen.zip') as archive:
++                archive.extract(source, offline)
++            self.assertFalse((offline / 'docs').exists())
++            command = [sys.executable, str(LAB / 'prepare_d2q9.py')]
++            subprocess.run([*command, str(book.ROOT)], cwd=output1, check=True, capture_output=True)
++            subprocess.run([*command, str(offline)], cwd=output2, check=True, capture_output=True)
++            for name in ('d2q9_book.cpp', 'kernel_local.hpp'):
++                self.assertEqual((output1 / name).read_bytes(), (output2 / name).read_bytes())
++
+     def test_completion_requires_the_endpoint_and_every_observation(self):
+         verifier = run_path(str(LAB / 'skalierung_pruefen.py'))
+         check = verifier['check_component_status']
+-- 
+2.53.0
+# === SECTION 2: LOSSLESS BASE64 OF EXACT UTF-8 GIT FORMAT-PATCH (--no-binary) ===
+RnJvbSAxNWE4ZDA0MDA5MGRkMDNhODRmOWRkMTIyMTNiMWJhNjI5MWIzY2FkIE1vbiBTZXAgMTcg
+MDA6MDA6MDAgMjAwMQpGcm9tOiBDaHJpc3RpYW4gU3RlbnplbCA8Y2hyaXN0aWFuLnN0ZW56ZWxA
+b3R0LmNvbT4KRGF0ZTogVGh1LCAyNiBOb3YgMjAyNiAyMjowMDozNiArMDEwMApTdWJqZWN0OiBb
+UEFUQ0ggMS8yXSBTZXBhcmF0ZSBQREVTIGV2aWRlbmNlIGFuZCBtYWtlIHRoZSBmdWxsIG9mZmxp
+bmUgbGFiCiBydW5uYWJsZQoKLS0tCiBkb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUva2FwaXRl
+bC8wNi5tZCAgICAgfCAgIDQgKy0KIGRvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9rYXBpdGVs
+LzE2Lm1kICAgICB8ICAgMiArLQogLi4uL2xlaHJidWNoX251bWVyaXNjaGVfc2ltdWxhdGlvbi5t
+ZCAgICAgICAgIHwgICA2ICstCiAuLi4vQ1AyX0ZvcnRzZXR6dW5nc3F1ZWxsZW4uemlwICAgICAg
+ICAgICAgICAgfCBCaW4gMCAtPiAyNzQyMTkgYnl0ZXMKIC4uLi9wZGVzX3BhcnRpdGlvbmllcnVu
+Zy9SRUFETUUubWQgICAgICAgICAgICB8ICAzMSArLQogLi4uL3BkZXNfcGFydGl0aW9uaWVydW5n
+L2J1Y2hxdWVsbGVuLnB5ICAgICAgIHwgIDI0ICsrCiAuLi4vcGRlc19wYXJ0aXRpb25pZXJ1bmcv
+Y2F2aXR5X3BkZXMucHkgICAgICAgfCAyNjQgKysrKysrKysrKysrKysrKysrCiAuLi4vcGRlc19w
+YXJ0aXRpb25pZXJ1bmcvZm9ydHNldHp1bmdzcHJvYmUucHkgfCAxMTggKysrKysrKysKIC4uLi9m
+b3J0c2V0enVuZ3NxdWVsbGVuLmpzb24gICAgICAgICAgICAgICAgICB8ICA3OCArKysrKysKIC4u
+Li9wZGVzX3BhcnRpdGlvbmllcnVuZy9wcmVwYXJlX2QycTkucHkgICAgICB8ICAxNyArKwogLi4u
+L3BkZXNfcGFydGl0aW9uaWVydW5nL3NrYWxpZXJ1bmcucHkgICAgICAgIHwgIDczICsrKystCiAu
+Li4vc2thbGllcnVuZ19wcnVlZmVuLnB5ICAgICAgICAgICAgICAgICAgICAgfCAgMjUgKy0KIDEy
+IGZpbGVzIGNoYW5nZWQsIDYxMSBpbnNlcnRpb25zKCspLCAzMSBkZWxldGlvbnMoLSkKIGNyZWF0
+ZSBtb2RlIDEwMDY0NCBkb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRl
+c19wYXJ0aXRpb25pZXJ1bmcvQ1AyX0ZvcnRzZXR6dW5nc3F1ZWxsZW4uemlwCiBjcmVhdGUgbW9k
+ZSAxMDA2NDQgZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFy
+dGl0aW9uaWVydW5nL2J1Y2hxdWVsbGVuLnB5CiBjcmVhdGUgbW9kZSAxMDA2NDQgZG9jcy9sZWhy
+YnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL2Nhdml0
+eV9wZGVzLnB5CiBjcmVhdGUgbW9kZSAxMDA2NDQgZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJl
+L3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL2ZvcnRzZXR6dW5nc3Byb2JlLnB5CiBj
+cmVhdGUgbW9kZSAxMDA2NDQgZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9y
+L3BkZXNfcGFydGl0aW9uaWVydW5nL2ZvcnRzZXR6dW5nc3F1ZWxsZW4uanNvbgogY3JlYXRlIG1v
+ZGUgMTAwNjQ0IGRvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3Bh
+cnRpdGlvbmllcnVuZy9wcmVwYXJlX2QycTkucHkKCmRpZmYgLS1naXQgYS9kb2NzL2xlaHJidWNo
+L2dlc2FtdGF1c2dhYmUva2FwaXRlbC8wNi5tZCBiL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2Fi
+ZS9rYXBpdGVsLzA2Lm1kCmluZGV4IGM3NDY2YmIuLjBhNzBjOWUgMTAwNjQ0Ci0tLSBhL2RvY3Mv
+bGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9rYXBpdGVsLzA2Lm1kCisrKyBiL2RvY3MvbGVocmJ1Y2gv
+Z2VzYW10YXVzZ2FiZS9rYXBpdGVsLzA2Lm1kCkBAIC0zNTUsNyArMzU1LDcgQEAgRsO8ciBkZW4g
+a29uc2VydmF0aXZlbiBDMTlSLVZlcnN1Y2ggc3RhcnRlbiBhbGxlIFByb3plc3NlIHp1bSBiZXN0
+w6R0aWd0ZW4gWmVpdHAKIAogTmVobWVuIHdpciBhbiwgZGllIGVyc3RlICoqZ3JlbnrDvGJlcnNj
+aHJlaXRlbmRlKiogTWVsZHVuZyBsaWVndCBsaW5rcyBiZWkgODAgdW5kIHJlY2h0cyBiZWkgMTIw
+IFNla3VuZGVuLiBLb25zZXJ2YXRpdiB2ZXJhcmJlaXRlbiBiZWlkZSBiaXMgODAuIEVpbiBvcHRp
+bWlzdGlzY2hlciBQcm96ZXNzIGthbm4gYmlzIDEyMCB2b3JhdXNyZWNobmVuLCBzZWluZW4gQXVz
+Z2FuZ3N6dXN0YW5kIHNpY2hlcm4gdW5kIG5hY2ggRWludHJlZmZlbiBkZXIgZnLDvGhlcmVuIE5h
+Y2hyaWNodCBhYiBkZXIgU2ljaGVydW5nIG5ldSByZWNobmVuLiBEaWVzZXMgWnVyw7xja3NldHpl
+biBoZWnDn3QgKipSb2xsYmFjayoqLiBEZXIgQXVmd2FuZCBow6RuZ3QgZGF2b24gYWIsIHdpZSB2
+aWVsZSBsb2thbGUgRXJlaWduaXNzZSBkYWJlaSBlcm5ldXQgYXVzZ2Vmw7xocnQgd2VyZGVuLgog
+Ci0qKlJlY2hlbnByb2JlLioqIEluIEMxOVIgd3VyZGVuIGJlaSBhY2h0IFByb3plc3NlbiA2NeKA
+rzI5MiBFcmVpZ25pc3NlIG1pdCAxMeKArzU1NiBrb25zZXJ2YXRpdmVuIEZyZWlnYWJlbiBiZXN0
+w6R0aWd0LiBQcm8gRnJlaWdhYmUgZmFsbGVuIHp1c2FtbWVuICQ2NVwsMjkyLzExXCw1NTY9NXss
+fTY1JCBFcmVpZ25pc3NlIGFuLiBEaWUgZ2VtZXNzZW5lIFdhbmR6ZWl0IHN0aWVnIHZvbiAzMSw3
+IG1zIG1pdCBlaW5lbSBhdWYgMzUzLDkgbXMgbWl0IGFjaHQgUHJvemVzc2VuLiBIaWVyIGtvc3Rl
+dCBkaWUgZ2VtZWluc2FtZSBGcmVpZ2FiZSBtZWhyLCBhbHMgZGllIEF1ZnRlaWx1bmcgZGVyIEFy
+YmVpdCBlaW5zcGFydC4gRGVyIGtvbnNlcnZhdGl2ZSBMYXVmIGhhdCBkYWJlaSBudWxsIFJvbGxi
+YWNrcy4KKyoqUmVjaGVucHJvYmUuKiogSW4gQzE5UiB3dXJkZW4gYmVpIGFjaHQgUHJvemVzc2Vu
+IDY14oCvMjkyIEVyZWlnbmlzc2UgbWl0IDEx4oCvNTU2IGtvbnNlcnZhdGl2ZW4gRnJlaWdhYmVu
+IGJlc3TDpHRpZ3QuIFBybyBGcmVpZ2FiZSBmYWxsZW4genVzYW1tZW4gJDY1XCwyOTIvMTFcLDU1
+Nj01eyx9NjUkIEVyZWlnbmlzc2UgYW4uIERyZWkgV2llZGVyaG9sdW5nZW4gaW4gW1BERVNfUGFy
+dGl0aW9uaWVydW5nX01lc3NwYWtldC56aXBdKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNINS9h
+cmdlc2ltLWh5cGVycG9zaXRpb24tYmVuY2htYXJrcy9ibG9iLzNhOGY5N2Y4NjFhYzc3OTAzMjg5
+MzE2OTQ3YWRiMWU3ZGRmNjI0MzMvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxh
+Ym9yL3BkZXNfcGFydGl0aW9uaWVydW5nL1BERVNfUGFydGl0aW9uaWVydW5nX01lc3NwYWtldC56
+aXApLCBEYXRlaSBgYzE5X3BhaXJlZC5qc29ubGAsIGVyZ2ViZW4gbWVkaWFuZSBLZXJuemVpdGVu
+IHZvbiAzMSw3IG1zIG1pdCBlaW5lbSB1bmQgMzUzLDkgbXMgbWl0IGFjaHQgUHJvemVzc2VuLiBE
+YW1pdCBpc3QgJFNfOD0weyx9MDkwJCBiZXpvZ2VuIGF1ZiBkZW4gRWluLVByb3plc3MtTGF1ZiBk
+aWVzZXIgU2VyaWUuIEVzIGdhYiBudWxsIFJvbGxiYWNrcy4KIAogPCEtLSBCdWNoc2VpdGUgLS0+
+CiAKQEAgLTM3OSw3ICszNzksNyBAQCBEaWUgW0thdml0w6R0IGluIEthcGl0ZWwgMTZdKDE2Lm1k
+I3BkZXMta2F2aXRhZXQpIGhhdCBlaW5lIGFuZGVyZSBLb3BwbHVuZy4gRG9ydAogCiAjIyMgV2Fz
+IGFjaHQgbG9naXNjaGUgUHJvemVzc2UgaW0gR3J1bmR3YXNzZXIgdGF0c8OkY2hsaWNoIGxlaXN0
+ZW4KIAotSW4gemVobiBzaW11bGllcnRlbiBUYWdlbiBiZXN0w6R0aWd0IGRhcyBub21pbmFsZSBD
+MTlSLU1vZGVsbCA2NeKArzI5MiBRU1MxLUVyZWlnbmlzc2UuIFdpciB0ZWlsZW4gZGllIERvbcOk
+bmUgaW4gZXJlaWduaXNnZXdpY2h0ZXRlIFN0cmVpZmVuIHVuZCBmw7xocmVuIGplZGVuIExQIGlu
+IGVpbmVtIGVpZ2VuZW4gTVBJLVByb3plc3MgYXVzLiBQcm8gS29uZmlndXJhdGlvbiBsaWVnZW4g
+ZsO8bmYgTMOkdWZlIHZvci4gRGllIFJlaWhlbmZvbGdlIGlubmVyaGFsYiBqZWRlciBXaWVkZXJo
+b2x1bmcgd3VyZGUgYXVzZ2Vsb3N0LiBEaWUgVGFiZWxsZSB2ZXJ3ZW5kZXQgZGllIG1lZGlhbmUg
+S2VybmVsLVdhbmR6ZWl0IGluIE1pbGxpc2VrdW5kZW4uIEJlaWRlIFByb3Rva29sbGUgcmVwcm9k
+dXppZXJlbiBkaWUgYWNodCBGZWxkYXVzZ2FiZW4sIGRpZSBFcmVpZ25pc3rDpGhsZXIgdW5kIGRp
+ZSBFcmVpZ25pc3Byw7xmc3VtbWVuIGplZGVyIFplbGxlLgorSW4gemVobiBzaW11bGllcnRlbiBU
+YWdlbiBiZXN0w6R0aWd0IGRhcyBub21pbmFsZSBDMTlSLU1vZGVsbCA2NeKArzI5MiBRU1MxLUVy
+ZWlnbmlzc2UuIFdpciB0ZWlsZW4gZGllIERvbcOkbmUgaW4gZXJlaWduaXNnZXdpY2h0ZXRlIFN0
+cmVpZmVuIHVuZCBmw7xocmVuIGplZGVuIExQIGluIGVpbmVtIGVpZ2VuZW4gTVBJLVByb3plc3Mg
+YXVzLiBEaWUgendlaXRlIFNlcmllIChbU2thbGllcnVuZ19NZXNzZGF0ZW4uemlwXShodHRwczov
+L2dpdGh1Yi5jb20vNUgzTEwzSDUvYXJnZXNpbS1oeXBlcnBvc2l0aW9uLWJlbmNobWFya3MvYmxv
+Yi8zYThmOTdmODYxYWM3NzkwMzI4OTMxNjk0N2FkYjFlN2RkZjYyNDMzL2RvY3MvbGVocmJ1Y2gv
+Z2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmllcnVuZy9Ta2FsaWVydW5n
+X01lc3NkYXRlbi56aXApLCBgYzE5LXNjYWxpbmcuanNvbmxgKSBlbnRow6RsdCBmw7xuZiBXaWVk
+ZXJob2x1bmdlbiBqZSBLb25maWd1cmF0aW9uIGluIGF1c2dlbG9zdGVyIFJlaWhlbmZvbGdlLiBE
+aWUgVGFiZWxsZSB6ZWlndCBtZWRpYW5lIEtlcm56ZWl0ZW47IGplZGVyIFNwZWVkdXAgdmVyd2Vu
+ZGV0IGRpZSBFaW4tUHJvemVzcy1aZWl0IGRlcnNlbGJlbiBTZXJpZSB1bmQgZGVzc2VsYmVuIFBy
+b3Rva29sbHMuIEJlaWRlIFByb3Rva29sbGUgcmVwcm9kdXppZXJlbiBkaWUgYWNodCBGZWxkYXVz
+Z2FiZW4sIGRpZSBFcmVpZ25pc3rDpGhsZXIgdW5kIGRpZSBFcmVpZ25pc3Byw7xmc3VtbWVuIGpl
+ZGVyIFplbGxlLgogCiB8IExQcyB8IGtvbnNlcnZhdGl2IChtcykgfCAkU19wJCB8IG9wdGltaXN0
+aXNjaCAobXMpIHwgJFNfcCQgfCBSb2xsYmFja3PCuSB8CiB8IC0tLSB8IC0tLTogfCAtLS06IHwg
+LS0tOiB8IC0tLTogfCAtLS06IHwKZGlmZiAtLWdpdCBhL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVz
+Z2FiZS9rYXBpdGVsLzE2Lm1kIGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL2thcGl0ZWwv
+MTYubWQKaW5kZXggMmZiZTM4Yy4uNzk1YjdjNCAxMDA2NDQKLS0tIGEvZG9jcy9sZWhyYnVjaC9n
+ZXNhbXRhdXNnYWJlL2thcGl0ZWwvMTYubWQKKysrIGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNn
+YWJlL2thcGl0ZWwvMTYubWQKQEAgLTkyNSw3ICs5MjUsNyBAQCBGw7xyIGVpbmVuIGtvbnRyb2xs
+aWVydGVuIFZlcmdsZWljaCB2ZXJhcmJlaXRlbiBhbGxlIFZhcmlhbnRlbiBnZW5hdSBkaWUgZXJz
+dGVuCiAKIERlciBad2lzY2hlbnN0YW5kIGluIGRlbiBTa2FsaWVydW5nc3Byb3Rva29sbGVuIHVt
+ZmFzc3QgYmVpIFFTUzMgNDfigK84MDcgSW50ZXJ2YWxsZSBiaXMgenVtIMOEcXVpdmFsZW50IHZv
+biAxMTEsMjkgVGFrdGVuLiBCZWkgUVNTNCBzaW5kIGVzIDEz4oCvMTk3IEludGVydmFsbGUgYmlz
+IDQyLDg4IFRha3RlLiBCZWlkZSBSZWNobnVuZ2VuIHN0YXJ0ZXRlbiBtaXQgcnVoZW5kZW0gRmx1
+aWQgdW5kIGRlbSBaaWVsIDM1MOKArzAwMC4gRGllIGVyc3RlIHZlcmVpbmJhcnRlIFJlZmVyZW56
+YXVzZ2FiZSBsaWVndCBiZWkgVGFrdCAyNTYuIFFTUzMgaGF0IHNpZSBpbSBhbnNjaGxpZcOfZW5k
+ZW4gTGFuZ2xhdWYgZXJyZWljaHQuIMOcYmVyIGRhcyBnZXNhbXRlIGlubmVyZSBHZXNjaHdpbmRp
+Z2tlaXRzZmVsZCBiZXRyw6RndCBkZXIgcmVsYXRpdmUgQWJzdGFuZCB6dSBET1A4NTMgZG9ydCAw
+LDEwMzIzICUsIHp1IEQyUTkgZGFnZWdlbiAxNSw3NTUgJS4gRGVyIG1heGltYWxlIGxva2FsZSBB
+YnN0YW5kIHp1IERPUDg1MyBiZXRyw6RndCAwLDAwMDUzNyBEZWNrZWxnZXNjaHdpbmRpZ2tlaXRl
+bi4gRGllc2VzIGVyc3RlIEZlbGQgaXN0IGltIG5ldWVyZW4gRm9ydHNldHp1bmdzcHVua3QgZW50
+aGFsdGVuLgogCi1EaWUgYW5nZWdlYmVuZW4gVGFrdMOkcXVpdmFsZW50ZSB3YW5kZWxuIGRpZSBr
+b250aW51aWVybGljaGUgTW9kZWxsemVpdCBtaXQgJGs9dF4qXCwyNTYvMHssfTEkIHVtLiBEaWUg
+YmVpZGVuIGluZGl2aWR1ZWxsZW4gS2FsZW5kZXIgc2luZCBqZWRlcnplaXQgYXVzIGRlbiBnZXNw
+ZWljaGVydGVuIGtvbnRpbnVpZXJsaWNoZW4gdW5kIHF1YW50aXNpZXJ0ZW4gUG9seW5vbWVuIGZv
+cnRzZXR6YmFyLiBGw7xyIGlocmUgR2VzYW10emVpdCB1bmQgZWluZW4gU3BlZWR1cCDDvGJlciBk
+aWUgZ2FuemUgQ1AyLUF1ZmdhYmUgYmVuw7Z0aWdlbiB3aXIgZGFzIEZlbGQgYmVpIFRha3QgMzUw
+4oCvMDAwLiBEaWUgQW5sYXVmemVpdGVuIGluIGRlciBUYWJlbGxlIG1lc3NlbiBlaW4gYW5kZXJl
+cywgd2VzZW50bGljaCBrw7xyemVyZXMgRXhwZXJpbWVudC4KK0RpZSBUYWt0w6RxdWl2YWxlbnRl
+IHNpbmQgJGs9dF4qXCwyNTYvMHssfTEkLiBEaWUgT3JpZ2luYWxieXRlcyBkZXMgTWVzc2ludGVn
+cmF0b3JzIGZlaGxlbjsgc2VpbiBIYXNoIGA0MjJjNjlmYeKApmAgc3RlaHQgaW4gW01lc3NtYW5p
+ZmVzdCB1bmQgWnVzdMOkbmRlbl0oaHR0cHM6Ly9naXRodWIuY29tLzVIM0xMM0g1L2FyZ2VzaW0t
+aHlwZXJwb3NpdGlvbi1iZW5jaG1hcmtzL2Jsb2IvM2E4Zjk3Zjg2MWFjNzc5MDMyODkzMTY5NDdh
+ZGIxZTdkZGY2MjQzMy9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRl
+c19wYXJ0aXRpb25pZXJ1bmcvU2thbGllcnVuZ19NZXNzZGF0ZW4uemlwKS4gRGFzIExhYm9yIHRy
+ZW5udCBkaWUgRm9ydHNldHp1bmcgbWl0IFtgYjlmNThiYWBdKGh0dHBzOi8vZ2l0aHViLmNvbS81
+SDNMTDNINS9hcmdlc2ltLWh5cGVycG9zaXRpb24tYmVuY2htYXJrcy9ibG9iL2I5ZjU4YmEyNjk3
+ODgxOGU2YzBjYmE4MTQ5ZjQ3MjIxZDJiNjhlNTEvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJl
+L3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL3Fzc19sYW5nbGF1Zi5weSkgdW5kIE1v
+ZGVsbHN0YW5kIFtgZWIxZTU1MWBdKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNINS9hcmdlc2lt
+LWh5cGVycG9zaXRpb24tYmVuY2htYXJrcy90cmVlL2ViMWU1NTE5YzQ0NmQ0YjIyNjAwNmUzMGNh
+ZGRhNmZkYTlkM2RkNzYpIHZvbiBkZXIgaGlzdG9yaXNjaGVuIE1lc3N1bmcuIERpZSBGb3J0c2V0
+enVuZ3Nwcm9iZSBwcsO8ZnQgZ2VuYXUgZWluIFNlZ21lbnQgamUgWnVzdGFuZC4gR2VzYW10emVp
+dCB1bmQgU3BlZWR1cCBibGVpYmVuIG9obmUgRWluemVsa2FsZW5kZXItRW5kZmVsZCBiZWkgVGFr
+dCAzNTDigK8wMDAgb2ZmZW4uCiAKIDwhLS0gQnVjaHNlaXRlIC0tPgogCmRpZmYgLS1naXQgYS9k
+b2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvbGVocmJ1Y2hfbnVtZXJpc2NoZV9zaW11bGF0aW9u
+Lm1kIGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL2xlaHJidWNoX251bWVyaXNjaGVfc2lt
+dWxhdGlvbi5tZAppbmRleCBlODYyNDI2Li4yYjQ1MjRkIDEwMDY0NAotLS0gYS9kb2NzL2xlaHJi
+dWNoL2dlc2FtdGF1c2dhYmUvbGVocmJ1Y2hfbnVtZXJpc2NoZV9zaW11bGF0aW9uLm1kCisrKyBi
+L2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9sZWhyYnVjaF9udW1lcmlzY2hlX3NpbXVsYXRp
+b24ubWQKQEAgLTM1NDYsNyArMzU0Niw3IEBAIEbDvHIgZGVuIGtvbnNlcnZhdGl2ZW4gQzE5Ui1W
+ZXJzdWNoIHN0YXJ0ZW4gYWxsZSBQcm96ZXNzZSB6dW0gYmVzdMOkdGlndGVuIFplaXRwCiAKIE5l
+aG1lbiB3aXIgYW4sIGRpZSBlcnN0ZSAqKmdyZW56w7xiZXJzY2hyZWl0ZW5kZSoqIE1lbGR1bmcg
+bGllZ3QgbGlua3MgYmVpIDgwIHVuZCByZWNodHMgYmVpIDEyMCBTZWt1bmRlbi4gS29uc2VydmF0
+aXYgdmVyYXJiZWl0ZW4gYmVpZGUgYmlzIDgwLiBFaW4gb3B0aW1pc3Rpc2NoZXIgUHJvemVzcyBr
+YW5uIGJpcyAxMjAgdm9yYXVzcmVjaG5lbiwgc2VpbmVuIEF1c2dhbmdzenVzdGFuZCBzaWNoZXJu
+IHVuZCBuYWNoIEVpbnRyZWZmZW4gZGVyIGZyw7xoZXJlbiBOYWNocmljaHQgYWIgZGVyIFNpY2hl
+cnVuZyBuZXUgcmVjaG5lbi4gRGllc2VzIFp1csO8Y2tzZXR6ZW4gaGVpw590ICoqUm9sbGJhY2sq
+Ki4gRGVyIEF1ZndhbmQgaMOkbmd0IGRhdm9uIGFiLCB3aWUgdmllbGUgbG9rYWxlIEVyZWlnbmlz
+c2UgZGFiZWkgZXJuZXV0IGF1c2dlZsO8aHJ0IHdlcmRlbi4KIAotKipSZWNoZW5wcm9iZS4qKiBJ
+biBDMTlSIHd1cmRlbiBiZWkgYWNodCBQcm96ZXNzZW4gNjXigK8yOTIgRXJlaWduaXNzZSBtaXQg
+MTHigK81NTYga29uc2VydmF0aXZlbiBGcmVpZ2FiZW4gYmVzdMOkdGlndC4gUHJvIEZyZWlnYWJl
+IGZhbGxlbiB6dXNhbW1lbiAkNjVcLDI5Mi8xMVwsNTU2PTV7LH02NSQgRXJlaWduaXNzZSBhbi4g
+RGllIGdlbWVzc2VuZSBXYW5kemVpdCBzdGllZyB2b24gMzEsNyBtcyBtaXQgZWluZW0gYXVmIDM1
+Myw5IG1zIG1pdCBhY2h0IFByb3plc3Nlbi4gSGllciBrb3N0ZXQgZGllIGdlbWVpbnNhbWUgRnJl
+aWdhYmUgbWVociwgYWxzIGRpZSBBdWZ0ZWlsdW5nIGRlciBBcmJlaXQgZWluc3BhcnQuIERlciBr
+b25zZXJ2YXRpdmUgTGF1ZiBoYXQgZGFiZWkgbnVsbCBSb2xsYmFja3MuCisqKlJlY2hlbnByb2Jl
+LioqIEluIEMxOVIgd3VyZGVuIGJlaSBhY2h0IFByb3plc3NlbiA2NeKArzI5MiBFcmVpZ25pc3Nl
+IG1pdCAxMeKArzU1NiBrb25zZXJ2YXRpdmVuIEZyZWlnYWJlbiBiZXN0w6R0aWd0LiBQcm8gRnJl
+aWdhYmUgZmFsbGVuIHp1c2FtbWVuICQ2NVwsMjkyLzExXCw1NTY9NXssfTY1JCBFcmVpZ25pc3Nl
+IGFuLiBEcmVpIFdpZWRlcmhvbHVuZ2VuIGluIFtQREVTX1BhcnRpdGlvbmllcnVuZ19NZXNzcGFr
+ZXQuemlwXShodHRwczovL2dpdGh1Yi5jb20vNUgzTEwzSDUvYXJnZXNpbS1oeXBlcnBvc2l0aW9u
+LWJlbmNobWFya3MvYmxvYi8zYThmOTdmODYxYWM3NzkwMzI4OTMxNjk0N2FkYjFlN2RkZjYyNDMz
+L2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmll
+cnVuZy9QREVTX1BhcnRpdGlvbmllcnVuZ19NZXNzcGFrZXQuemlwKSwgRGF0ZWkgYGMxOV9wYWly
+ZWQuanNvbmxgLCBlcmdlYmVuIG1lZGlhbmUgS2VybnplaXRlbiB2b24gMzEsNyBtcyBtaXQgZWlu
+ZW0gdW5kIDM1Myw5IG1zIG1pdCBhY2h0IFByb3plc3Nlbi4gRGFtaXQgaXN0ICRTXzg9MHssfTA5
+MCQgYmV6b2dlbiBhdWYgZGVuIEVpbi1Qcm96ZXNzLUxhdWYgZGllc2VyIFNlcmllLiBFcyBnYWIg
+bnVsbCBSb2xsYmFja3MuCiAKIDwhLS0gQnVjaHNlaXRlIC0tPgogCkBAIC0zNTcwLDcgKzM1NzAs
+NyBAQCBEaWUgW0thdml0w6R0IGluIEthcGl0ZWwgMTZdKCNwZGVzLWthdml0YWV0KSBoYXQgZWlu
+ZSBhbmRlcmUgS29wcGx1bmcuIERvcnQgdmVyCiAKICMjIyBXYXMgYWNodCBsb2dpc2NoZSBQcm96
+ZXNzZSBpbSBHcnVuZHdhc3NlciB0YXRzw6RjaGxpY2ggbGVpc3RlbgogCi1JbiB6ZWhuIHNpbXVs
+aWVydGVuIFRhZ2VuIGJlc3TDpHRpZ3QgZGFzIG5vbWluYWxlIEMxOVItTW9kZWxsIDY14oCvMjky
+IFFTUzEtRXJlaWduaXNzZS4gV2lyIHRlaWxlbiBkaWUgRG9tw6RuZSBpbiBlcmVpZ25pc2dld2lj
+aHRldGUgU3RyZWlmZW4gdW5kIGbDvGhyZW4gamVkZW4gTFAgaW4gZWluZW0gZWlnZW5lbiBNUEkt
+UHJvemVzcyBhdXMuIFBybyBLb25maWd1cmF0aW9uIGxpZWdlbiBmw7xuZiBMw6R1ZmUgdm9yLiBE
+aWUgUmVpaGVuZm9sZ2UgaW5uZXJoYWxiIGplZGVyIFdpZWRlcmhvbHVuZyB3dXJkZSBhdXNnZWxv
+c3QuIERpZSBUYWJlbGxlIHZlcndlbmRldCBkaWUgbWVkaWFuZSBLZXJuZWwtV2FuZHplaXQgaW4g
+TWlsbGlzZWt1bmRlbi4gQmVpZGUgUHJvdG9rb2xsZSByZXByb2R1emllcmVuIGRpZSBhY2h0IEZl
+bGRhdXNnYWJlbiwgZGllIEVyZWlnbmlzesOkaGxlciB1bmQgZGllIEVyZWlnbmlzcHLDvGZzdW1t
+ZW4gamVkZXIgWmVsbGUuCitJbiB6ZWhuIHNpbXVsaWVydGVuIFRhZ2VuIGJlc3TDpHRpZ3QgZGFz
+IG5vbWluYWxlIEMxOVItTW9kZWxsIDY14oCvMjkyIFFTUzEtRXJlaWduaXNzZS4gV2lyIHRlaWxl
+biBkaWUgRG9tw6RuZSBpbiBlcmVpZ25pc2dld2ljaHRldGUgU3RyZWlmZW4gdW5kIGbDvGhyZW4g
+amVkZW4gTFAgaW4gZWluZW0gZWlnZW5lbiBNUEktUHJvemVzcyBhdXMuIERpZSB6d2VpdGUgU2Vy
+aWUgKFtTa2FsaWVydW5nX01lc3NkYXRlbi56aXBdKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNI
+NS9hcmdlc2ltLWh5cGVycG9zaXRpb24tYmVuY2htYXJrcy9ibG9iLzNhOGY5N2Y4NjFhYzc3OTAz
+Mjg5MzE2OTQ3YWRiMWU3ZGRmNjI0MzMvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hl
+bmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL1NrYWxpZXJ1bmdfTWVzc2RhdGVuLnppcCksIGBj
+MTktc2NhbGluZy5qc29ubGApIGVudGjDpGx0IGbDvG5mIFdpZWRlcmhvbHVuZ2VuIGplIEtvbmZp
+Z3VyYXRpb24gaW4gYXVzZ2Vsb3N0ZXIgUmVpaGVuZm9sZ2UuIERpZSBUYWJlbGxlIHplaWd0IG1l
+ZGlhbmUgS2VybnplaXRlbjsgamVkZXIgU3BlZWR1cCB2ZXJ3ZW5kZXQgZGllIEVpbi1Qcm96ZXNz
+LVplaXQgZGVyc2VsYmVuIFNlcmllIHVuZCBkZXNzZWxiZW4gUHJvdG9rb2xscy4gQmVpZGUgUHJv
+dG9rb2xsZSByZXByb2R1emllcmVuIGRpZSBhY2h0IEZlbGRhdXNnYWJlbiwgZGllIEVyZWlnbmlz
+esOkaGxlciB1bmQgZGllIEVyZWlnbmlzcHLDvGZzdW1tZW4gamVkZXIgWmVsbGUuCiAKIHwgTFBz
+IHwga29uc2VydmF0aXYgKG1zKSB8ICRTX3AkIHwgb3B0aW1pc3Rpc2NoIChtcykgfCAkU19wJCB8
+IFJvbGxiYWNrc8K5IHwKIHwgLS0tIHwgLS0tOiB8IC0tLTogfCAtLS06IHwgLS0tOiB8IC0tLTog
+fApAQCAtODA2NSw3ICs4MDY1LDcgQEAgRsO8ciBlaW5lbiBrb250cm9sbGllcnRlbiBWZXJnbGVp
+Y2ggdmVyYXJiZWl0ZW4gYWxsZSBWYXJpYW50ZW4gZ2VuYXUgZGllIGVyc3RlbgogCiBEZXIgWndp
+c2NoZW5zdGFuZCBpbiBkZW4gU2thbGllcnVuZ3Nwcm90b2tvbGxlbiB1bWZhc3N0IGJlaSBRU1Mz
+IDQ34oCvODA3IEludGVydmFsbGUgYmlzIHp1bSDDhHF1aXZhbGVudCB2b24gMTExLDI5IFRha3Rl
+bi4gQmVpIFFTUzQgc2luZCBlcyAxM+KArzE5NyBJbnRlcnZhbGxlIGJpcyA0Miw4OCBUYWt0ZS4g
+QmVpZGUgUmVjaG51bmdlbiBzdGFydGV0ZW4gbWl0IHJ1aGVuZGVtIEZsdWlkIHVuZCBkZW0gWmll
+bCAzNTDigK8wMDAuIERpZSBlcnN0ZSB2ZXJlaW5iYXJ0ZSBSZWZlcmVuemF1c2dhYmUgbGllZ3Qg
+YmVpIFRha3QgMjU2LiBRU1MzIGhhdCBzaWUgaW0gYW5zY2hsaWXDn2VuZGVuIExhbmdsYXVmIGVy
+cmVpY2h0LiDDnGJlciBkYXMgZ2VzYW10ZSBpbm5lcmUgR2VzY2h3aW5kaWdrZWl0c2ZlbGQgYmV0
+csOkZ3QgZGVyIHJlbGF0aXZlIEFic3RhbmQgenUgRE9QODUzIGRvcnQgMCwxMDMyMyAlLCB6dSBE
+MlE5IGRhZ2VnZW4gMTUsNzU1ICUuIERlciBtYXhpbWFsZSBsb2thbGUgQWJzdGFuZCB6dSBET1A4
+NTMgYmV0csOkZ3QgMCwwMDA1MzcgRGVja2VsZ2VzY2h3aW5kaWdrZWl0ZW4uIERpZXNlcyBlcnN0
+ZSBGZWxkIGlzdCBpbSBuZXVlcmVuIEZvcnRzZXR6dW5nc3B1bmt0IGVudGhhbHRlbi4KIAotRGll
+IGFuZ2VnZWJlbmVuIFRha3TDpHF1aXZhbGVudGUgd2FuZGVsbiBkaWUga29udGludWllcmxpY2hl
+IE1vZGVsbHplaXQgbWl0ICRrPXReKlwsMjU2LzB7LH0xJCB1bS4gRGllIGJlaWRlbiBpbmRpdmlk
+dWVsbGVuIEthbGVuZGVyIHNpbmQgamVkZXJ6ZWl0IGF1cyBkZW4gZ2VzcGVpY2hlcnRlbiBrb250
+aW51aWVybGljaGVuIHVuZCBxdWFudGlzaWVydGVuIFBvbHlub21lbiBmb3J0c2V0emJhci4gRsO8
+ciBpaHJlIEdlc2FtdHplaXQgdW5kIGVpbmVuIFNwZWVkdXAgw7xiZXIgZGllIGdhbnplIENQMi1B
+dWZnYWJlIGJlbsO2dGlnZW4gd2lyIGRhcyBGZWxkIGJlaSBUYWt0IDM1MOKArzAwMC4gRGllIEFu
+bGF1ZnplaXRlbiBpbiBkZXIgVGFiZWxsZSBtZXNzZW4gZWluIGFuZGVyZXMsIHdlc2VudGxpY2gg
+a8O8cnplcmVzIEV4cGVyaW1lbnQuCitEaWUgVGFrdMOkcXVpdmFsZW50ZSBzaW5kICRrPXReKlws
+MjU2LzB7LH0xJC4gRGllIE9yaWdpbmFsYnl0ZXMgZGVzIE1lc3NpbnRlZ3JhdG9ycyBmZWhsZW47
+IHNlaW4gSGFzaCBgNDIyYzY5ZmHigKZgIHN0ZWh0IGluIFtNZXNzbWFuaWZlc3QgdW5kIFp1c3TD
+pG5kZW5dKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNINS9hcmdlc2ltLWh5cGVycG9zaXRpb24t
+YmVuY2htYXJrcy9ibG9iLzNhOGY5N2Y4NjFhYzc3OTAzMjg5MzE2OTQ3YWRiMWU3ZGRmNjI0MzMv
+ZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVy
+dW5nL1NrYWxpZXJ1bmdfTWVzc2RhdGVuLnppcCkuIERhcyBMYWJvciB0cmVubnQgZGllIEZvcnRz
+ZXR6dW5nIG1pdCBbYGI5ZjU4YmFgXShodHRwczovL2dpdGh1Yi5jb20vNUgzTEwzSDUvYXJnZXNp
+bS1oeXBlcnBvc2l0aW9uLWJlbmNobWFya3MvYmxvYi9iOWY1OGJhMjY5Nzg4MThlNmMwY2JhODE0
+OWY0NzIyMWQyYjY4ZTUxL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9w
+ZGVzX3BhcnRpdGlvbmllcnVuZy9xc3NfbGFuZ2xhdWYucHkpIHVuZCBNb2RlbGxzdGFuZCBbYGVi
+MWU1NTFgXShodHRwczovL2dpdGh1Yi5jb20vNUgzTEwzSDUvYXJnZXNpbS1oeXBlcnBvc2l0aW9u
+LWJlbmNobWFya3MvdHJlZS9lYjFlNTUxOWM0NDZkNGIyMjYwMDZlMzBjYWRkYTZmZGE5ZDNkZDc2
+KSB2b24gZGVyIGhpc3RvcmlzY2hlbiBNZXNzdW5nLiBEaWUgRm9ydHNldHp1bmdzcHJvYmUgcHLD
+vGZ0IGdlbmF1IGVpbiBTZWdtZW50IGplIFp1c3RhbmQuIEdlc2FtdHplaXQgdW5kIFNwZWVkdXAg
+YmxlaWJlbiBvaG5lIEVpbnplbGthbGVuZGVyLUVuZGZlbGQgYmVpIFRha3QgMzUw4oCvMDAwIG9m
+ZmVuLgogCiA8IS0tIEJ1Y2hzZWl0ZSAtLT4KIApkaWZmIC0tZ2l0IGEvZG9jcy9sZWhyYnVjaC9n
+ZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL0NQMl9Gb3J0c2V0
+enVuZ3NxdWVsbGVuLnppcCBiL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJv
+ci9wZGVzX3BhcnRpdGlvbmllcnVuZy9DUDJfRm9ydHNldHp1bmdzcXVlbGxlbi56aXAKbmV3IGZp
+bGUgbW9kZSAxMDA2NDQKaW5kZXggMDAwMDAwMC4uOTA5ZDZjMgpCaW5hcnkgZmlsZXMgL2Rldi9u
+dWxsIGFuZCBiL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3Bh
+cnRpdGlvbmllcnVuZy9DUDJfRm9ydHNldHp1bmdzcXVlbGxlbi56aXAgZGlmZmVyCmRpZmYgLS1n
+aXQgYS9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19wYXJ0aXRp
+b25pZXJ1bmcvUkVBRE1FLm1kIGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxh
+Ym9yL3BkZXNfcGFydGl0aW9uaWVydW5nL1JFQURNRS5tZAppbmRleCAwOTBiMmViLi4wNmI0ZGVk
+IDEwMDY0NAotLS0gYS9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRl
+c19wYXJ0aXRpb25pZXJ1bmcvUkVBRE1FLm1kCisrKyBiL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVz
+Z2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmllcnVuZy9SRUFETUUubWQKQEAgLTEsNiAr
+MSw2IEBACiAjIFBERVMgdW5kIGRpZSBDUDItS2F2aXTDpHQgYXVmIDI1NyDDlyAyNTcgS25vdGVu
+CiAKLVp1bSBOYWNodm9sbHppZWhlbiBkZXIgW0xvb2thaGVhZC1SZWNoZW5wcm9iZSBpbiBLYXBp
+dGVsIDZdKC4uLy4uL2thcGl0ZWwvMDYubWQjcGRlcy12b3JhdXNzY2hhdSkgdW5kIGRlcyBbVm9s
+bGdpdHRlcnZlcmdsZWljaHMgaW4gS2FwaXRlbCAxNl0oLi4vLi4va2FwaXRlbC8xNi5tZCNjcDIt
+dm9sbC1kaXJla3R2ZXJnbGVpY2gpLiBEaWUgRXhwZXJpbWVudGUgdmVyd2VuZGVuIGRpZSBTb2x2
+ZXIgYXVzIFtlYjFlNTUxOV0oaHR0cHM6Ly9naXRodWIuY29tLzVIM0xMM0g1L2FyZ2VzaW0taHlw
+ZXJwb3NpdGlvbi1iZW5jaG1hcmtzL3RyZWUvZWIxZTU1MTljNDQ2ZDRiMjI2MDA2ZTMwY2FkZGE2
+ZmRhOWQzZGQ3NikuCitadW0gTmFjaHZvbGx6aWVoZW4gZGVyIFtMb29rYWhlYWQtUmVjaGVucHJv
+YmUgaW4gS2FwaXRlbCA2XSguLi8uLi9rYXBpdGVsLzA2Lm1kI3BkZXMtdm9yYXVzc2NoYXUpIHVu
+ZCBkZXMgW1ZvbGxnaXR0ZXJ2ZXJnbGVpY2hzIGluIEthcGl0ZWwgMTZdKC4uLy4uL2thcGl0ZWwv
+MTYubWQjY3AyLXZvbGwtZGlyZWt0dmVyZ2xlaWNoKS4gRGllIGFyY2hpdmllcnRlbiBFeHBlcmlt
+ZW50ZSB2ZXJ3ZW5kZW4gZGllIFNvbHZlciBhdXMgW2ViMWU1NTE5XShodHRwczovL2dpdGh1Yi5j
+b20vNUgzTEwzSDUvYXJnZXNpbS1oeXBlcnBvc2l0aW9uLWJlbmNobWFya3MvdHJlZS9lYjFlNTUx
+OWM0NDZkNGIyMjYwMDZlMzBjYWRkYTZmZGE5ZDNkZDc2KS4KIAogIyMgV2VsY2hlIERhdGVuIGJl
+YW50d29ydGVuIHdlbGNoZSBGcmFnZT8KIApAQCAtNTQsNyArNTQsMjEgQEAgRGllIFtSb2hkYXRl
+biBkZXIgU2thbGllcnVuZ3NyZWloZV0oU2thbGllcnVuZ19NZXNzZGF0ZW4uemlwKSBlbnRoYWx0
+ZW4gdmllciBEMlEKIAogRGllIGVyc3RlIE1QSS1TZXJpZSB1bmQgZGllIGJlaWRlbiBhdWYgQ1BV
+IDAgZ2VtZXNzZW5lbiBHcnVwcGVubMOkdWZlIGVudGhhbHRlbiBqZSBlaW5lbiBaZWl0d2VydCBw
+cm8gS29uZmlndXJhdGlvbi4gRGllIFJvaGRhdGVuIGRva3VtZW50aWVyZW4gQ1BVLCBBZmZpbml0
+w6R0LCBDb21waWxlciwgUnVuZHVuZ3NvcHRpb25lbiB1bmQgU29mdHdhcmV2ZXJzaW9uZW4uIERp
+ZSBzZXBhcmF0IGdlcHLDvGZ0ZSBXaWVkZXJob2x1bmcgZGVyIEdydXBwZW5sw6R1ZmUgZXJnYWIg
+YW4gYWxsZW4gc2llYmVuIFRlcm1pbmVuIGJ5dGVnbGVpY2hlIFdpcmJlbHp1c3TDpG5kZS4gRGll
+IGtvbXBvbmVudGVud2Vpc2VuIEFubGF1ZnplaXRlbiBtaXQgbWVocmVyZW4gTFBzIGJlemllaGVu
+IGRlbiBQcm96ZXNzc3RhcnQgZWluLiBEaWUgYmVpZGVuIGxhbmdlbiBFaW56ZWxyZWNobnVuZ2Vu
+IHRlaWx0ZW4gc2ljaCBiZWkgZGVyIGVyc3RlbiBTaWNoZXJ1bmcgZWluZSBsb2dpc2NoZSBDUFUu
+IElocmUgYmlzIGRhaGluIHZlcnN0cmljaGVuZSBXYW5kemVpdCBkaWVudCBkZXIgRm9ydHNjaHJp
+dHRza29udHJvbGxlLgogCi1EaWUgQmVmZWhsZSBiZWdpbm5lbiBpbSBSZXBvc2l0b3J5LVN0YW1t
+LiBGw7xyIGRlbiBNUEktTmV1bGF1ZiB3ZXJkZW4gT3BlbiBNUEkgbWl0IEVudHdpY2tsdW5nc2tv
+cGZkYXRlaWVuLCBHQ0MgbWl0IEMrKzIwLCBGRlRXMywgUHl0aG9uIG1pdCBOdW1QeSB1bmQgU2Np
+UHkgc293aWUgYWNodCB6dWfDpG5nbGljaGUgQ1BVcyBiZW7DtnRpZ3QuIERpZSBQcsO8ZnVuZyBk
+ZXIgZ2VzaWNoZXJ0ZW4gWmVpdGVuIHVuZCBIYXNoZXMgYmVuw7Z0aWd0IGFsbGVpbiBkaWUgUHl0
+aG9uLVN0YW5kYXJkYmlibGlvdGhlay4KK0RpZSBNZXNzcmVpaGVuIHNpbmQgZ2V0cmVubnQ6IERp
+ZSBrb25zZXJ2YXRpdmUgTmVubmZhbGxzZXJpZSBpbiBgUERFU19QYXJ0aXRpb25pZXJ1bmdfTWVz
+c3Bha2V0LnppcC9jMTlfcGFpcmVkLmpzb25sYCBlbnRow6RsdCBkcmVpIFdpZWRlcmhvbHVuZ2Vu
+ICgxLzggUHJvemVzc2U6IDMxLDcvMzUzLDkgbXMgbWVkaWFuZSBLZXJuemVpdDsgJFNfOD0weyx9
+MDkwJCkuIGBTa2FsaWVydW5nX01lc3NkYXRlbi56aXAvYzE5LXNjYWxpbmcuanNvbmxgIGVudGjD
+pGx0IGbDvG5mIFdpZWRlcmhvbHVuZ2VuIChrb25zZXJ2YXRpdiAxLzg6IDM3LDYvMzgzLDcgbXM7
+ICRTXzg9MHssfTA5OCQpLiBKZWRlciBRdW90aWVudCB2ZXJ3ZW5kZXQgZGVuIEVpbi1Qcm96ZXNz
+LU1lZGlhbiBkZXJzZWxiZW4gU2VyaWUuCisKK0RpZSBCZWZlaGxlIGJlZ2lubmVuIGltIFJlcG9z
+aXRvcnktU3RhbW0gb2RlciBpbSBXdXJ6ZWx2ZXJ6ZWljaG5pcyBkZXMgZnJpc2NoIGVudHBhY2t0
+ZW4gKip2b2xsc3TDpG5kaWdlbioqIE9mZmxpbmUtTGFib3JzLiBGw7xyIGRhcyBPZmZsaW5lLUxh
+Ym9yIGxhdXRldCBgbGFiPXJlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nYC4gRGllIFRy
+ZWliZXIgbGVzZW4gaW0gQ2hlY2tvdXQgYXVzIGBwYWtldGUvTGFib3JxdWVsbGVuLnppcGA7IGlt
+IEV4cG9ydCB2ZXJ3ZW5kZW4gc2llIGRpZSBlbnRwYWNrdGVuIE1vZGVsbC0sIFNvbHZlci0gdW5k
+IEMrKy1RdWVsbGVuLCBuaWNodCBkZW4gQXJjaGl2cGZhZCBkZXMgQ2hlY2tvdXRzLiBEZXIgQnVp
+bGQgYmVuw7Z0aWd0IExpbnV4IG1pdCBgdGFza3NldGAsIE9wZW4gTVBJIHNhbXQgRW50d2lja2x1
+bmdza29wZmRhdGVpZW4gdW5kIGBtcGljeHhgLCBHQ0MgbWl0IEMrKzIwLCBkaWUgRkZUVzMtTGF1
+ZnplaXRiaWJsaW90aGVrIGBsaWJmZnR3My5zby4zYCB1bmQgUHl0aG9uIG1pdCBOdW1QeSB1bmQg
+U2NpUHkuIEbDvHIgZGllIHVudGVuIGRva3VtZW50aWVydGVuIHZvbGxlbiBTa2FsaWVydW5nc3Jl
+aWhlbiBicmF1Y2h0IG1hbiBhY2h0IHp1Z8OkbmdsaWNoZSBDUFVzLCBmw7xyIGRpZSBLdXJ6cHJv
+YmUgendlaS4gRGllIGFyY2hpdmllcnRlbiBaZWl0ZW4gdW5kIEhhc2hlcyBsYXNzZW4gc2ljaCBt
+aXQgZGVyIFB5dGhvbi1TdGFuZGFyZGJpYmxpb3RoZWsgcHLDvGZlbi4KKworWnVuw6RjaHN0IG51
+ciB2b3JiZXJlaXRlbiB1bmQgZWluZSBrdXJ6ZSBGdW5rdGlvbnNwcm9iZSBhdXNmw7xocmVuOgor
+CitgYGBiYXNoCitsYWI9ZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3Bk
+ZXNfcGFydGl0aW9uaWVydW5nICAjIGltIENoZWNrb3V0CisjIEltIGVudHBhY2t0ZW4gdm9sbHN0
+w6RuZGlnZW4gT2ZmbGluZS1MYWJvcjogbGFiPXJlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVy
+dW5nCit3b3JrPSQobWt0ZW1wIC1kKQorcHl0aG9uICIkbGFiL3NrYWxpZXJ1bmcucHkiIHByZXBh
+cmUgLiAiJHdvcmsiCitweXRob24gIiRsYWIvc2thbGllcnVuZy5weSIgc21va2UgLiAiJHdvcmsi
+CitgYGAKKworRGllIEt1cnpwcm9iZSB2ZXJnbGVpY2h0IGJlaSBUYWt0IDE2IGRpZSBNUEktRmVs
+ZGVyIHZvbiAxIHVuZCAyIFLDpG5nZW4gYnl0ZWdlbmF1LCBlcnJlaWNodCBUYWt0IDE2IG1pdCBi
+ZWlkZW4gR3J1cHBlbnZlcmZhaHJlbiB1bmQgcHLDvGZ0IGVpbiBLb21wb25lbnRlbmludGVydmFs
+bCBqZSBPcmRudW5nIG1pdCAxIHVuZCAyIExQcyBnZWdlbiBkaWUgc2VyaWVsbGUgU3B1ci4gRGFz
+IHNpbmQgRnVua3Rpb25zcHLDvGZ1bmdlbiwga2VpbmUgWmVpdG1lc3N1bmdlbiBmw7xyIGRpZSBC
+dWNodGFiZWxsZW4uCiAKIGBgYGJhc2gKIGxhYj1kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUv
+cmVjaGVubGFib3IvcGRlc19wYXJ0aXRpb25pZXJ1bmcKQEAgLTcyLDE2ICs4NiwxNSBAQCBweXRo
+b24gIiRsYWIvcXNzX2dlZ2VucHJvYmUucHkiIC4KIAogRGFzIFtQcm90b2tvbGwgZGVzIHNww6R0
+ZXJlbiBGb3J0c2V0enVuZ3NwdW5rdHNdKEVpbnplbGthbGVuZGVyX1N0YW5kLmpzb24pIGVudGjD
+pGx0IGRpZSBlcnJlaWNodGVuIE1vZGVsbHplaXRlbiB1bmQgZGVuIEZlbGR2ZXJnbGVpY2ggYW4g
+ZGVuIGJlcmVpdHMgZXJyZWljaHRlbiBQcsO8ZnRlcm1pbmVuLgogCi1EZXIgW0ZvcnRzZXR6dW5n
+c3B1bmt0IGbDvHIgYmVpZGUgT3JkbnVuZ2VuXShRU1MzNF9Gb3J0c2V0enVuZy56aXApIHVtZmFz
+c3QgZGllIGtvbnRpbnVpZXJsaWNoZW4gdW5kIGRpZSBxdWFudGlzaWVydGVuIFBvbHlub21lLCBN
+b2RlbGx6ZWl0LCBBcmJlaXQsIGxldHp0ZSBTY2hyaXR0d2VpdGUgdW5kIEF1c2dhYmVwb3NpdGlv
+bi4gSmVkZSBTaWNoZXJ1bmcgZXJzZXR6dCBkaWUgbGV0enRlIHZvbGxzdMOkbmRpZyBnZXNjaHJp
+ZWJlbmUgRGF0ZWkgYXRvbWFyLiBEYXMgZm9sZ2VuZGUgQmVpc3BpZWwgc2V0enQgZGllIFJlY2hu
+dW5nIGJpcyB6dXIgWmllbHplaXQgZm9ydC4gRWluIFNJR1RFUk0gb2RlciBTSUdJTlQgc2ljaGVy
+dCBkZW4gbsOkY2hzdGVuIGJlc3TDpHRpZ3RlbiBadXN0YW5kLiBEaWUgTGF1ZnplaXQgd2lyZCDD
+vGJlciBkaWUgYXVzZ2Vmw7xocnRlbiBSZWNoZW5hYnNjaG5pdHRlIGFkZGllcnQuIERpZSBEYXVl
+ciB6d2lzY2hlbiB6d2VpIEF1c2bDvGhydW5nZW4gesOkaGx0IHNlcGFyYXQgenVyIEthbGVuZGVy
+emVpdCBkZXMgZ2VzYW10ZW4gQXVmdHJhZ3MuCitEZXIgW0ZvcnRzZXR6dW5nc3B1bmt0IGbDvHIg
+YmVpZGUgT3JkbnVuZ2VuXShRU1MzNF9Gb3J0c2V0enVuZy56aXApIHVtZmFzc3QgZGllIGtvbnRp
+bnVpZXJsaWNoZW4gdW5kIGRpZSBxdWFudGlzaWVydGVuIFBvbHlub21lLCBNb2RlbGx6ZWl0LCBB
+cmJlaXQsIGxldHp0ZSBTY2hyaXR0d2VpdGUgdW5kIEF1c2dhYmVwb3NpdGlvbi4gRGFzIGhpc3Rv
+cmlzY2hlIFtNZXNzbWFuaWZlc3RdKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNINS9hcmdlc2lt
+LWh5cGVycG9zaXRpb24tYmVuY2htYXJrcy9ibG9iLzNhOGY5N2Y4NjFhYzc3OTAzMjg5MzE2OTQ3
+YWRiMWU3ZGRmNjI0MzMvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3Bk
+ZXNfcGFydGl0aW9uaWVydW5nL1NrYWxpZXJ1bmdfTWVzc2RhdGVuLnppcCkgKGBwbGF0Zm9ybS5q
+c29uYCkgdW5kIGRpZSBiZWlkZW4gYXJjaGl2aWVydGVuIGByZXN0YXJ0Lm5wemAgbmVubmVuIGRp
+ZXNlbGJlIFNIQS0yNTYgZGVzIGVyemV1Z2VuZGVuIEludGVncmF0b3JzOiBgNDIyYzY5ZmE1YTQ1
+ZTljNGY1NTEzYWY4ODMzMTY4MTg0N2YyYTc2MDc0ZDJiYzE5MmM4OTU4MDUzOTZhMDcyMWAuIERl
+c3NlbiBPcmlnaW5hbGJ5dGVzIGxpZWdlbiBuaWNodCB2b3I7IGVpbmUgcXVlbGxnZW5hdWUgV2ll
+ZGVyaG9sdW5nIGRlciBoaXN0b3Jpc2NoZW4gTGF1ZnplaXQgaXN0IGRhbWl0IG5pY2h0IGJlbGVn
+dC4KKworRGFzIGdldHJlbm50ZSBbRm9ydHNldHp1bmdzcXVlbGxlbnBha2V0XShDUDJfRm9ydHNl
+dHp1bmdzcXVlbGxlbi56aXApIGVudGjDpGx0IGRpZSB1bnZlcsOkbmRlcnRlIEludGVncmF0b3Jm
+YXNzdW5nIFtgYjlmNThiYWBdKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNINS9hcmdlc2ltLWh5
+cGVycG9zaXRpb24tYmVuY2htYXJrcy9ibG9iL2I5ZjU4YmEyNjk3ODgxOGU2YzBjYmE4MTQ5ZjQ3
+MjIxZDJiNjhlNTEvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNf
+cGFydGl0aW9uaWVydW5nL3Fzc19sYW5nbGF1Zi5weSkgc293aWUgTW9kZWxsIHVuZCBTb2x2ZXIg
+YXVzIFtgZWIxZTU1MWBdKGh0dHBzOi8vZ2l0aHViLmNvbS81SDNMTDNINS9hcmdlc2ltLWh5cGVy
+cG9zaXRpb24tYmVuY2htYXJrcy90cmVlL2ViMWU1NTE5YzQ0NmQ0YjIyNjAwNmUzMGNhZGRhNmZk
+YTlkM2RkNzYpLiBEYXMgW1F1ZWxsZW4tIHVuZCBMYXVmemVpdG1hbmlmZXN0XShmb3J0c2V0enVu
+Z3NxdWVsbGVuLmpzb24pIGJpbmRldCBhbGxlIERhdGVpZW4gdW5kIGRpZSBSdW50aW1lICoqQ1B5
+dGhvbiAzLjEyLjE0LCBOdW1QeSAyLjMuNSwgU2NpUHkgMS4xNy4wKiouIFNww6R0ZXJlIFNvbHZl
+cnJldmlzaW9uZW4gc2luZCBmw7xyIGRpZSBoaXN0b3Jpc2NoZW4gQ2hlY2twb2ludHMgbmljaHQg
+ZnJlaWdlZ2ViZW4uCiAKIGBgYGJhc2gKLXB5dGhvbiAtbSB6aXBmaWxlIC1lICIkbGFiL1FTUzM0
+X0ZvcnRzZXR6dW5nLnppcCIgIiR3b3JrIgotcHl0aG9uICIkbGFiL3Fzc19sYW5nbGF1Zi5weSIg
+LiAiJHdvcmsvcXNzMyIgLS1vcmRlciAzIC0tcmVzdW1lCi1weXRob24gIiRsYWIvcXNzX2xhbmds
+YXVmLnB5IiAuICIkd29yay9xc3M0IiAtLW9yZGVyIDQgLS1yZXN1bWUKK3B5dGhvbiAiJGxhYi9m
+b3J0c2V0enVuZ3Nwcm9iZS5weSIgICAgICAgICAgICAgICAgIyBIYXNoZXMgZGVyIFF1ZWxsZW4g
+dW5kIGRlciBiZWlkZW4gWnVzdMOkbmRlCitweXRob24gIiRsYWIvZm9ydHNldHp1bmdzcHJvYmUu
+cHkiIC0tcmVzdW1lLW9uZSAgICMgYmVuw7Z0aWd0IGRpZSBleGFrdCBhbmdlZ2ViZW5lIFJ1bnRp
+bWUKIGBgYAogCi1EaWUgcmVndWzDpHJlIENJIHByw7xmdCBkaWUgZ2VzcGVpY2hlcnRlbiBNZXNz
+dW5nZW4uIERpZSBrb21wb25lbnRlbndlaXNlbiBWb2xsZ2l0dGVybMOkdWZlIGF1ZiBHaXRIdWIg
+d3VyZGVuIGFtIDI2LiBOb3ZlbWJlciAyMDI2IHdlZ2VuIGlocmVyIExhdWZ6ZWl0IGFiZ2Vicm9j
+aGVuLiBGw7xyIGJlaWRlIEVpbnplbGthbGVuZGVyIGxpZWd0IGVpbiBUZWlsZXJnZWJuaXMgdm9y
+LiBEYXMgZG9rdW1lbnRpZXJ0ZSBFbmRmZWxkIGJlaSBUYWt0IDM1MOKArzAwMCBzdGFtbXQgYmVp
+IFFTUzMgdW5kIFFTUzQgamV3ZWlscyBhdXMgZGVtIEdydXBwZW52ZXJmYWhyZW4uCi0KLUVpbiBs
+b2thbGVzIFJlY2hlbmZlbnN0ZXIgbMOkc3N0IHNpY2ggbWl0IGBweXRob24gIiRsYWIvcmVjaGVu
+ZmVuc3Rlci5weSIgLiAiJHdvcmsvcXNzMyIgLS1vcmRlciAzIC0tc2Vjb25kcyA2MGAgYXVmIGVp
+bmUgTWludXRlIGJlZ3Jlbnplbi4gQmVpbSBGb3J0c2V0emVuIHByw7xmdCBkZXIgU29sdmVyIGRh
+cyBLYXZpdMOkdHNtb2RlbGwsIGRpZSBFcmVpZ25pc3N1Y2hlLCBkaWUgSW50ZWdyYXRvcnF1ZWxs
+ZW4sIGRpZSBudW1lcmlzY2hlIExhdWZ6ZWl0dW1nZWJ1bmcgdW5kIGRpZSBBdXNnYWJlemVpdGVu
+LiBEaWUgYmVpZGVuIHZlcsO2ZmZlbnRsaWNodGVuIMOkbHRlcmVuIENoZWNrcG9pbnRzIHNpbmQg
+w7xiZXIgaWhyZSBTSEEtMjU2LVByw7xmc3VtbWVuIHVuZCBkZW4gZ2VwcsO8ZnRlbiBNb2RlbGxz
+dGFuZCB6dWdlb3JkbmV0LiBTaWUgdmVyd2VuZGVuIENQeXRob24gMy4xMi4xNCwgTnVtUHkgMi4z
+LjUgdW5kIFNjaVB5IDEuMTcuMC4KK0RpZSB6d2VpdGUgUHJvYmUgYXJiZWl0ZXQgYXVmIHRlbXBv
+csOkcmVuIEtvcGllbiwgbMOkc3N0IGRpZSBPcmlnaW5hbGUgdW52ZXLDpG5kZXJ0IHVuZCBha3pl
+cHRpZXJ0IG51ciBnZW5hdSBlaW4gbmV1ZXMgYmVzdMOkdGlndGVzIFNlZ21lbnQgcHJvIE9yZG51
+bmcgbWl0IHN0ZWlnZW5kZXIgTW9kZWxsemVpdCB1bmQgZW5kbGljaGVuIFBvbHlub21lbi4gU2ll
+IGVyemV1Z3Qga2VpbiBFbmRmZWxkIHVuZCBtaXNzdCBrZWluZSBoaXN0b3Jpc2NoZSBMYXVmemVp
+dC4gRGllIHJlZ3Vsw6RyZSBDSSBwcsO8ZnQgZGllIGdlc3BlaWNoZXJ0ZW4gTWVzc3VuZ2VuLiBE
+aWUga29tcG9uZW50ZW53ZWlzZW4gVm9sbGdpdHRlcmzDpHVmZSBhdWYgR2l0SHViIHd1cmRlbiBh
+bSAyNi4gTm92ZW1iZXIgMjAyNiB3ZWdlbiBpaHJlciBMYXVmemVpdCBhYmdlYnJvY2hlbi4gRGFz
+IGRva3VtZW50aWVydGUgRW5kZmVsZCBiZWkgVGFrdCAzNTDigK8wMDAgc3RhbW10IGJlaSBRU1Mz
+IHVuZCBRU1M0IGpld2VpbHMgYXVzIGRlbSBHcnVwcGVudmVyZmFocmVuLgogCiBEZXIgV29ya2Zs
+b3cgKipDUDIgUVNTMy00IExhbmdsYXVmKioga2FubiBzZXBhcmF0IHZvbiBIYW5kIGbDvHIgZWlu
+IGVpbnplbG5lcyBkcmVpc3TDvG5kaWdlcyBSZWNoZW5mZW5zdGVyIGdlc3RhcnRldCB3ZXJkZW4u
+IERpZSBFaW5nYWJlIGBwcmV2aW91c19ydW5gIHfDpGhsdCBlaW5lbiBhYmdlc2NobG9zc2VuZW4g
+TGF1ZiBtaXQgYmVpZGVuIENoZWNrcG9pbnRzLiBEZXIgV2VydCBgMGAgdmVyd2VuZGV0IGRpZSB2
+ZXLDtmZmZW50bGljaHRlbiBBdXNnYW5nc2RhdGVuLiBFaW4gRW5kZmVsZC1BcnRlZmFrdCBzZXR6
+dCBkaWUgWmllbHplaXQgdW5kIGFsbGUgc2llYmVuIFByw7xmZmVsZGVyIHZvcmF1cy4KZGlmZiAt
+LWdpdCBhL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRp
+dGlvbmllcnVuZy9idWNocXVlbGxlbi5weSBiL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9y
+ZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmllcnVuZy9idWNocXVlbGxlbi5weQpuZXcgZmlsZSBt
+b2RlIDEwMDY0NAppbmRleCAwMDAwMDAwLi42ODI3YjQyCi0tLSAvZGV2L251bGwKKysrIGIvZG9j
+cy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5n
+L2J1Y2hxdWVsbGVuLnB5CkBAIC0wLDAgKzEsMjQgQEAKKyIiIlJlc29sdmUgdGhlIHNhbWUgbmFt
+ZWQgbGFib3JhdG9yeSBzb3VyY2VzIGluIGFuIGV4cG9ydCBvciByZXBvc2l0b3J5IGNoZWNrb3V0
+LiIiIgoraW1wb3J0IHppcGZpbGUKK2Zyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAorCitDQVZJVFlf
+QkFTSVMgPSBQYXRoKCJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzIikKK0NB
+VklUWV9TT1VSQ0UgPSBQYXRoKCJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL3NyYyIp
+CitDSEVDS09VVF9BUkNISVZFID0gUGF0aCgiZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3Bh
+a2V0ZS9MYWJvcnF1ZWxsZW4uemlwIikKKworCitkZWYgcmVhZF9ib29rX3NvdXJjZShyb290LCBy
+ZWxhdGl2ZSk6CisgICAgcGF0aCA9IHJvb3QgLyByZWxhdGl2ZQorICAgIGlmIHBhdGguaXNfZmls
+ZSgpOgorICAgICAgICByZXR1cm4gcGF0aC5yZWFkX2J5dGVzKCkKKyAgICB3aXRoIHppcGZpbGUu
+WmlwRmlsZShyb290IC8gQ0hFQ0tPVVRfQVJDSElWRSkgYXMgYXJjaGl2ZToKKyAgICAgICAgcmV0
+dXJuIGFyY2hpdmUucmVhZChyZWxhdGl2ZS5hc19wb3NpeCgpKQorCisKK2RlZiBzb2x2ZXJfcm9v
+dChyb290KToKKyAgICAjIFRoZSBmdWxsIGxhYiBjYXJyaWVzIGl0cyBvd24gc25hcHNob3QuIE5l
+dmVyIGZhbGwgYmFjayB0byBhbiBpbnN0YWxsZWQKKyAgICAjIGFyZ2VzaW1fYmVuY2htYXJrcyB3
+aGVuIG5laXRoZXIgc3VwcG9ydGVkIGxheW91dCBpcyBwcmVzZW50LgorICAgIGZvciBwYXRoIGlu
+IChyb290IC8gQ0FWSVRZX0JBU0lTIC8gIm9yaWdpbmFsIiwgcm9vdCk6CisgICAgICAgIGlmIChw
+YXRoIC8gImFyZ2VzaW1fYmVuY2htYXJrcy9fX2luaXRfXy5weSIpLmlzX2ZpbGUoKToKKyAgICAg
+ICAgICAgIHJldHVybiBwYXRoCisgICAgcmFpc2UgRmlsZU5vdEZvdW5kRXJyb3IoZiJObyBsYWJv
+cmF0b3J5IHNvbHZlciBzb3VyY2VzIHVuZGVyIHtyb290fSIpCmRpZmYgLS1naXQgYS9kb2NzL2xl
+aHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19wYXJ0aXRpb25pZXJ1bmcvY2F2
+aXR5X3BkZXMucHkgYi9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRl
+c19wYXJ0aXRpb25pZXJ1bmcvY2F2aXR5X3BkZXMucHkKbmV3IGZpbGUgbW9kZSAxMDA2NDQKaW5k
+ZXggMDAwMDAwMC4uZjk4OWJjYwotLS0gL2Rldi9udWxsCisrKyBiL2RvY3MvbGVocmJ1Y2gvZ2Vz
+YW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmllcnVuZy9jYXZpdHlfcGRlcy5w
+eQpAQCAtMCwwICsxLDI2NCBAQAorIiIiTGludXggbXVsdGlwcm9jZXNzIENQMi8yIGV4cGVyaW1l
+bnQuIFVzZXMgdGhlIHB1Ymxpc2hlZCBRU1MgYW5kIGNhdml0eSBrZXJuZWxzLiIiIgoraW1wb3J0
+IGFyZ3BhcnNlCitpbXBvcnQgZnVuY3Rvb2xzCitpbXBvcnQgaGFzaGxpYgoraW1wb3J0IGpzb24K
+K2ltcG9ydCBtYXRoCitpbXBvcnQgbXVsdGlwcm9jZXNzaW5nIGFzIG1wCitpbXBvcnQgb3MKK2Zy
+b20gcGF0aGxpYiBpbXBvcnQgUGF0aAoraW1wb3J0IHF1ZXVlCitpbXBvcnQgcmFuZG9tCitpbXBv
+cnQgc3RydWN0CitpbXBvcnQgc3lzCitpbXBvcnQgdGltZQoraW1wb3J0IHRyYWNlYmFjaworCitp
+bXBvcnQgbnVtcHkgYXMgbnAKKworZnJvbSBidWNocXVlbGxlbiBpbXBvcnQgQ0FWSVRZX0JBU0lT
+LCByZWFkX2Jvb2tfc291cmNlLCBzb2x2ZXJfcm9vdAorCisKK2RlZiBwYXJ0aXRpb25zKHNpZGUs
+IGNvdW50LCBsYXlvdXQpOgorICAgIGdyaWQgPSBucC5hcmFuZ2Uoc2lkZSAqIHNpZGUpLnJlc2hh
+cGUoc2lkZSwgc2lkZSkKKyAgICBpZiBsYXlvdXQgPT0gJ3Jvd3MnOgorICAgICAgICBueSwgbngg
+PSBjb3VudCwgMQorICAgIGVsaWYgbGF5b3V0ID09ICdjb2x1bW5zJzoKKyAgICAgICAgbnksIG54
+ID0gMSwgY291bnQKKyAgICBlbGlmIGxheW91dCA9PSAndGlsZXMnOgorICAgICAgICBueSwgbngg
+PSAoMiwgY291bnQgLy8gMikgaWYgY291bnQgPiAxIGVsc2UgKDEsIDEpCisgICAgZWxpZiBsYXlv
+dXQgPT0gJ2N5Y2xpYyc6CisgICAgICAgIHJldHVybiBbbnAuYXJhbmdlKHIsIGdyaWQuc2l6ZSwg
+Y291bnQpIGZvciByIGluIHJhbmdlKGNvdW50KV0KKyAgICBlbHNlOgorICAgICAgICByYWlzZSBW
+YWx1ZUVycm9yKGxheW91dCkKKyAgICByZXR1cm4gW3RpbGUucmF2ZWwoKSBmb3Igc2xhYiBpbiBu
+cC5hcnJheV9zcGxpdChncmlkLCBueSwgYXhpcz0wKQorICAgICAgICAgICAgZm9yIHRpbGUgaW4g
+bnAuYXJyYXlfc3BsaXQoc2xhYiwgbngsIGF4aXM9MSldCisKKworY2xhc3MgU3RhcjoKKyAgICAi
+IiJSYW5rIHplcm8gcGVyZm9ybXMgdGhlIGdsb2JhbCBQb2lzc29uIHNvbHZlIGFuZCBnbG9iYWwg
+c2NhbGFyIHJlZHVjdGlvbnMuIiIiCisgICAgZGVmIF9faW5pdF9fKHNlbGYsIHJhbmssIGNoYW5u
+ZWwsIGlkcyk6CisgICAgICAgIHNlbGYucmFuaywgc2VsZi5jaGFubmVsLCBzZWxmLmlkcyA9IHJh
+bmssIGNoYW5uZWwsIGlkcworICAgICAgICBzZWxmLmJ5dGVzX3NlbnQgPSB7fQorICAgICAgICBz
+ZWxmLm1lc3NhZ2VzID0ge30KKworICAgIGRlZiBzZW5kKHNlbGYsIHBpcGUsIGtpbmQsIGRhdGEp
+OgorICAgICAgICBzZWxmLmJ5dGVzX3NlbnRba2luZF0gPSBzZWxmLmJ5dGVzX3NlbnQuZ2V0KGtp
+bmQsIDApICsgbGVuKGRhdGEpCisgICAgICAgIHNlbGYubWVzc2FnZXNba2luZF0gPSBzZWxmLm1l
+c3NhZ2VzLmdldChraW5kLCAwKSArIDEKKyAgICAgICAgcGlwZS5zZW5kX2J5dGVzKGRhdGEpCisK
+KyAgICBkZWYgcmVkdWNlKHNlbGYsIHZhbHVlLCBvcGVyYXRvciwga2luZCk6CisgICAgICAgIGlm
+IGxlbihzZWxmLmlkcykgPT0gMToKKyAgICAgICAgICAgIHJldHVybiB2YWx1ZQorICAgICAgICBp
+ZiBzZWxmLnJhbms6CisgICAgICAgICAgICBzZWxmLnNlbmQoc2VsZi5jaGFubmVsLCBraW5kLCBz
+dHJ1Y3QucGFjaygnPWQnLCB2YWx1ZSkpCisgICAgICAgICAgICByZXR1cm4gc3RydWN0LnVucGFj
+aygnPWQnLCBzZWxmLmNoYW5uZWwucmVjdl9ieXRlcygpKVswXQorICAgICAgICB2YWx1ZXMgPSBb
+dmFsdWUsICooc3RydWN0LnVucGFjaygnPWQnLCBjLnJlY3ZfYnl0ZXMoKSlbMF0gZm9yIGMgaW4g
+c2VsZi5jaGFubmVsKV0KKyAgICAgICAgcmVzdWx0ID0gb3BlcmF0b3IodmFsdWVzKQorICAgICAg
+ICBmb3IgcGlwZSBpbiBzZWxmLmNoYW5uZWw6CisgICAgICAgICAgICBzZWxmLnNlbmQocGlwZSwg
+a2luZCwgc3RydWN0LnBhY2soJz1kJywgcmVzdWx0KSkKKyAgICAgICAgcmV0dXJuIHJlc3VsdAor
+CisgICAgZGVmIHJocyhzZWxmLCBjYXZpdHksIHQsIGxvY2FsKToKKyAgICAgICAgYXJyYXkgPSBu
+cC5hc2FycmF5KGxvY2FsLCBkdHlwZT0nPWY4JykKKyAgICAgICAgaWYgbGVuKHNlbGYuaWRzKSA9
+PSAxOgorICAgICAgICAgICAgcmV0dXJuIGNhdml0eS5yaHModCwgYXJyYXkpCisgICAgICAgIGlm
+IHNlbGYucmFuazoKKyAgICAgICAgICAgIHNlbGYuc2VuZChzZWxmLmNoYW5uZWwsICdwb2lzc29u
+X2ZpZWxkcycsIGFycmF5LnRvYnl0ZXMoKSkKKyAgICAgICAgICAgIHJldHVybiBucC5mcm9tYnVm
+ZmVyKHNlbGYuY2hhbm5lbC5yZWN2X2J5dGVzKCksIGR0eXBlPSc9ZjgnKQorICAgICAgICBzdGF0
+ZSA9IG5wLmVtcHR5KGNhdml0eS5kaW0pCisgICAgICAgIHN0YXRlW3NlbGYuaWRzWzBdXSA9IGFy
+cmF5CisgICAgICAgIGZvciBub2RlcywgcGlwZSBpbiB6aXAoc2VsZi5pZHNbMTpdLCBzZWxmLmNo
+YW5uZWwpOgorICAgICAgICAgICAgc3RhdGVbbm9kZXNdID0gbnAuZnJvbWJ1ZmZlcihwaXBlLnJl
+Y3ZfYnl0ZXMoKSwgZHR5cGU9Jz1mOCcpCisgICAgICAgIHJlc3VsdCA9IGNhdml0eS5yaHModCwg
+c3RhdGUpCisgICAgICAgIGZvciBub2RlcywgcGlwZSBpbiB6aXAoc2VsZi5pZHNbMTpdLCBzZWxm
+LmNoYW5uZWwpOgorICAgICAgICAgICAgc2VsZi5zZW5kKHBpcGUsICdwb2lzc29uX2ZpZWxkcycs
+IHJlc3VsdFtub2Rlc10udG9ieXRlcygpKQorICAgICAgICByZXR1cm4gcmVzdWx0W3NlbGYuaWRz
+WzBdXQorCisKK2RlZiBkaXN0cmlidXRlZChyYW5rLCBjcHVzLCBpZHMsIHBpcGUsIG1vZGUsIG9y
+ZGVyLCBzZWdtZW50cywgd2luZG93LCBlcG9jaCwgcmVzdWx0cyk6CisgICAgdHJ5OgorICAgICAg
+ICBvcy5zY2hlZF9zZXRhZmZpbml0eSgwLCB7Y3B1c1tyYW5rXX0pCisgICAgICAgIHN0YXIgPSBT
+dGFyKHJhbmssIHBpcGUsIGlkcykKKyAgICAgICAgbmxvY2FsID0gbGVuKGlkc1tyYW5rXSkKKyAg
+ICAgICAgY2F2aXR5ID0gQ2F2aXR5KDI1NywgMTAwMCkgaWYgcmFuayA9PSAwIGVsc2UgTm9uZQor
+ICAgICAgICBtb2RlbCA9IElWUChmdW5jdG9vbHMucGFydGlhbChzdGFyLnJocywgY2F2aXR5KSwg
+MCwgKDAuMCwpICogbmxvY2FsLAorICAgICAgICAgICAgICAgICAgICAzNTAwMDAgKiAwLjEgLyAy
+NTYsIGF1dG9ub21vdXM9VHJ1ZSkKKyAgICAgICAgZGVmIGRlcml2YXRpdmVfc3RlcChxLCBkZWdy
+ZWUpOgorICAgICAgICAgICAgc2NhbGUgPSBzdGFyLnJlZHVjZShtYXgoMS4sIG1heChhYnModlsw
+XSkgZm9yIHYgaW4gcSkpLCBtYXgsICdzdGVuY2lsX2JvdW5kcycpCisgICAgICAgICAgICBsZW5n
+dGggPSAxLjAKKyAgICAgICAgICAgIGZvciBwb2x5IGluIHE6CisgICAgICAgICAgICAgICAgZm9y
+IHBvd2VyLCBjb2VmZmljaWVudCBpbiBlbnVtZXJhdGUocG9seVsxOl0sIDEpOgorICAgICAgICAg
+ICAgICAgICAgICBpZiBjb2VmZmljaWVudDoKKyAgICAgICAgICAgICAgICAgICAgICAgIGxlbmd0
+aCA9IG1pbihsZW5ndGgsIChzY2FsZSAvIGFicyhjb2VmZmljaWVudCkpICoqICgxLjAgLyBwb3dl
+cikpCisgICAgICAgICAgICBsZW5ndGggPSBzdGFyLnJlZHVjZShsZW5ndGgsIG1pbiwgJ3N0ZW5j
+aWxfYm91bmRzJykKKyAgICAgICAgICAgIHJldHVybiBzeXMuZmxvYXRfaW5mby5lcHNpbG9uICoq
+ICgxLjAgLyAoMiAqIGRlZ3JlZSAtIDEpKSAqIGxlbmd0aAorICAgICAgICBhZHZhbmNlZC5fYXV0
+b21hdGljX2Rlcml2YXRpdmVfc3RlcCA9IGRlcml2YXRpdmVfc3RlcAorICAgICAgICBlcG9jaC53
+YWl0KHRpbWVvdXQ9OTApCisgICAgICAgIHN0YXJ0ID0gdGltZS5wZXJmX2NvdW50ZXIoKQorICAg
+ICAgICBxLCB4LCByaHNfY2FsbHMgPSBhZHZhbmNlZC5fYm9vdHN0cmFwX2V4cGxpY2l0X3BvbHlu
+b21pYWxzKAorICAgICAgICAgICAgbW9kZWwsIDAuLCBtb2RlbC55MCwgb3JkZXIsIE5vbmUsIHN5
+bW1ldHJpY19zdGVuY2lsPVRydWUpCisgICAgICAgIHNuYXBzaG90cyA9IFtucC56ZXJvcyhubG9j
+YWwpXQorICAgICAgICB0aW1lcyA9IFswLl0KKyAgICAgICAgZXZlbnRzID0gW10KKyAgICAgICAg
+YXR0ZW1wdHMgPSByZXN0b3JlcyA9IHJldm9rZWQgPSAwCisgICAgICAgIGZvciBzZWdtZW50IGlu
+IHJhbmdlKHNlZ21lbnRzKToKKyAgICAgICAgICAgIG5vdyA9IHRpbWVzWy0xXQorICAgICAgICAg
+ICAgcm9vdF90b2wgPSAxZS0xMiAqIG1heCgxLiwgYWJzKG5vdykpCisgICAgICAgICAgICBjcm9z
+c2luZ3MgPSBbYWR2YW5jZWQuX2JvdW5kYXJ5X3RpbWUoYSwgYiwgMC4wMDEsIG1vZGVsLnRfYm91
+bmQtbm93LCByb290X3RvbCkKKyAgICAgICAgICAgICAgICAgICAgICAgICBmb3IgYSwgYiBpbiB6
+aXAoeCwgcSldCisgICAgICAgICAgICBsb2NhbCA9IG1pbihjcm9zc2luZ3MpCisgICAgICAgICAg
+ICAjIEEgdGVudGF0aXZlIGxvY2FsIGV2ZW50IGFjdHVhbGx5IHNoaWZ0cyB4IGFuZCBxIGFuZCBj
+aGFuZ2VzIHRoZSBxdWFudGl6ZXIuCisgICAgICAgICAgICAjIE91dHB1dHMgc3RheSBwcml2YXRl
+IHVudGlsIHRoZSBnbG9iYWwgY3V0IGlzIHZhbGlkYXRlZC4KKyAgICAgICAgICAgIGNoZWNrcG9p
+bnQgPSBOb25lCisgICAgICAgICAgICBpZiBtb2RlID09ICdvcHRpbWlzdGljJyBhbmQgbG9jYWwg
+PD0gd2luZG93OgorICAgICAgICAgICAgICAgIGF0dGVtcHRzICs9IDEKKyAgICAgICAgICAgICAg
+ICBjaGVja3BvaW50ID0geCwgcQorICAgICAgICAgICAgICAgIHggPSBbYWR2YW5jZWQuc2hpZnRf
+cG9seW5vbWlhbChwb2x5LCBsb2NhbCkgZm9yIHBvbHkgaW4geF0KKyAgICAgICAgICAgICAgICBx
+ID0gW2FkdmFuY2VkLnNoaWZ0X3BvbHlub21pYWwocG9seSwgbG9jYWwpIGZvciBwb2x5IGluIHFd
+CisgICAgICAgICAgICAgICAgdG9sID0gMWUtMTIgKiBtYXgoMS4sIGFicyhub3crbG9jYWwpLCBh
+YnMobG9jYWwpKQorICAgICAgICAgICAgICAgIG91dGJveCA9IFtpIGZvciBpLCB0IGluIGVudW1l
+cmF0ZShjcm9zc2luZ3MpIGlmIGFicyh0LWxvY2FsKSA8PSB0b2xdCisgICAgICAgICAgICAgICAg
+Zm9yIGkgaW4gb3V0Ym94OgorICAgICAgICAgICAgICAgICAgICBxW2ldWzpdID0geFtpXVs6b3Jk
+ZXJdCisgICAgICAgICAgICBlbGFwc2VkID0gc3Rhci5yZWR1Y2UobG9jYWwsIG1pbiwgJ2V2ZW50
+X21pbmltdW0nKQorICAgICAgICAgICAgaWYgbm90IG1hdGguaXNmaW5pdGUoZWxhcHNlZCkgb3Ig
+ZWxhcHNlZCA+PSBtb2RlbC50X2JvdW5kLW5vdzoKKyAgICAgICAgICAgICAgICByYWlzZSBWYWx1
+ZUVycm9yKCdSZXF1ZXN0ZWQgcHJlZml4IGV4dGVuZHMgYmV5b25kIHRoZSBsYXN0IHF1YW50aXph
+dGlvbiBldmVudCcpCisgICAgICAgICAgICBpZiBjaGVja3BvaW50IGlzIG5vdCBOb25lIGFuZCBs
+b2NhbCA+IGVsYXBzZWQ6CisgICAgICAgICAgICAgICAgeCwgcSA9IGNoZWNrcG9pbnQKKyAgICAg
+ICAgICAgICAgICByZXN0b3JlcyArPSAxCisgICAgICAgICAgICAgICAgcmV2b2tlZCArPSBsZW4o
+b3V0Ym94KQorICAgICAgICAgICAgaWYgY2hlY2twb2ludCBpcyBOb25lIG9yIGxvY2FsID4gZWxh
+cHNlZDoKKyAgICAgICAgICAgICAgICB4ID0gW2FkdmFuY2VkLnNoaWZ0X3BvbHlub21pYWwocG9s
+eSwgZWxhcHNlZCkgZm9yIHBvbHkgaW4geF0KKyAgICAgICAgICAgICAgICBxID0gW2FkdmFuY2Vk
+LnNoaWZ0X3BvbHlub21pYWwocG9seSwgZWxhcHNlZCkgZm9yIHBvbHkgaW4gcV0KKyAgICAgICAg
+ICAgIG5vdyArPSBlbGFwc2VkCisgICAgICAgICAgICB0b2wgPSAxZS0xMiAqIG1heCgxLiwgYWJz
+KG5vdyksIGFicyhlbGFwc2VkKSkKKyAgICAgICAgICAgIGR1ZSA9IFtpIGZvciBpLCB0IGluIGVu
+dW1lcmF0ZShjcm9zc2luZ3MpIGlmIGFicyh0LWVsYXBzZWQpIDw9IHRvbF0KKyAgICAgICAgICAg
+IGV2ZW50cy5hcHBlbmQoW2ludChpZHNbcmFua11baV0pIGZvciBpIGluIGR1ZV0pCisgICAgICAg
+ICAgICBzbmFwc2hvdHMuYXBwZW5kKG5wLmFycmF5KFthWzBdIGZvciBhIGluIHhdKSkKKyAgICAg
+ICAgICAgIHRpbWVzLmFwcGVuZChub3cpCisgICAgICAgICAgICBpZiBzZWdtZW50KzEgPT0gc2Vn
+bWVudHM6CisgICAgICAgICAgICAgICAgYnJlYWsKKyAgICAgICAgICAgIGZvciBpIGluIGR1ZToK
+KyAgICAgICAgICAgICAgICBxW2ldWzpdID0geFtpXVs6b3JkZXJdCisgICAgICAgICAgICBjb2Vm
+ZmljaWVudHMsIHVzZWQgPSBhZHZhbmNlZC5fcmhzX3RheWxvcigKKyAgICAgICAgICAgICAgICBt
+b2RlbCwgbm93LCBxLCBvcmRlciwgTm9uZSwgc3ltbWV0cmljX3N0ZW5jaWw9VHJ1ZSkKKyAgICAg
+ICAgICAgIHJoc19jYWxscyArPSB1c2VkCisgICAgICAgICAgICB4ID0gYWR2YW5jZWQuX3N0YXRl
+X3BvbHlub21pYWxzKHNuYXBzaG90c1stMV0sIGNvZWZmaWNpZW50cywgb3JkZXIpCisKKyAgICAg
+ICAgaWYgcmFuazoKKyAgICAgICAgICAgIHN0YXIuc2VuZChwaXBlLCAndmFsaWRhdGlvbl9maWVs
+ZHMnLCBucC5hc2FycmF5KHNuYXBzaG90cykudG9ieXRlcygpKQorICAgICAgICAgICAgZGlnZXN0
+ID0gJycKKyAgICAgICAgZWxzZToKKyAgICAgICAgICAgIGZ1bGwgPSBucC5lbXB0eSgoc2VnbWVu
+dHMrMSwgY2F2aXR5LmRpbSksIGR0eXBlPSc8ZjgnKQorICAgICAgICAgICAgZnVsbFs6LCBpZHNb
+MF1dID0gc25hcHNob3RzCisgICAgICAgICAgICBmb3Igbm9kZXMsIHBlZXIgaW4gemlwKGlkc1sx
+Ol0sIHBpcGUpOgorICAgICAgICAgICAgICAgIGZ1bGxbOiwgbm9kZXNdID0gbnAuZnJvbWJ1ZmZl
+cihwZWVyLnJlY3ZfYnl0ZXMoKSwgZHR5cGU9Jz1mOCcpLnJlc2hhcGUoc2VnbWVudHMrMSwgLTEp
+CisgICAgICAgICAgICBkaWdlc3QgPSBoYXNobGliLnNoYTI1NihucC5hc2FycmF5KHRpbWVzLGR0
+eXBlPSc8ZjgnKS50b2J5dGVzKCkrZnVsbC50b2J5dGVzKCkpLmhleGRpZ2VzdCgpCisgICAgICAg
+IGVwb2NoLndhaXQodGltZW91dD05MCkKKyAgICAgICAgcmVzdWx0cy5wdXQoZGljdChyYW5rPXJh
+bmssIHBpZD1vcy5nZXRwaWQoKSwgY3B1PWNwdXNbcmFua10sIGtlcm5lbF9zPXRpbWUucGVyZl9j
+b3VudGVyKCktc3RhcnQsCisgICAgICAgICAgICAgICAgICAgICAgICAgc2VudD1zdGFyLmJ5dGVz
+X3NlbnQsIG1lc3NhZ2VzPXN0YXIubWVzc2FnZXMsIGRpZ2VzdD1kaWdlc3QsIGV2ZW50cz1ldmVu
+dHMsCisgICAgICAgICAgICAgICAgICAgICAgICAgdGltZXM9dGltZXMsIHJocz1yaHNfY2FsbHMs
+IGF0dGVtcHRzPWF0dGVtcHRzLCByZXN0b3Jlcz1yZXN0b3JlcywgcmV2b2tlZD1yZXZva2VkKSkK
+KyAgICBleGNlcHQgQmFzZUV4Y2VwdGlvbjoKKyAgICAgICAgcmVzdWx0cy5wdXQoeydlcnJvcic6
+dHJhY2ViYWNrLmZvcm1hdF9leGMoKX0pCisgICAgICAgIHJhaXNlCisKKworZGVmIHRyaWFsKGNw
+dXMsIG9yZGVyLCBjb3VudCwgbGF5b3V0LCBtb2RlLCBzZWdtZW50cywgd2luZG93KToKKyAgICBj
+dHggPSBtcC5nZXRfY29udGV4dCgnZm9yaycpCisgICAgZ3JvdXBzID0gcGFydGl0aW9ucygyNTUs
+IGNvdW50LCBsYXlvdXQpCisgICAgcGlwZXMgPSBbY3R4LlBpcGUoKSBmb3IgXyBpbiByYW5nZShj
+b3VudC0xKV0KKyAgICBiYXJyaWVyLCByZXN1bHRzID0gY3R4LkJhcnJpZXIoY291bnQpLCBjdHgu
+UXVldWUoKQorICAgIHByb2Nlc3NlcyA9IFtjdHguUHJvY2Vzcyh0YXJnZXQ9ZGlzdHJpYnV0ZWQs
+IGFyZ3M9KHIsIGNwdXMsIGdyb3VwcywKKyAgICAgICAgICAgICAgICAgW2wgZm9yIGwsXyBpbiBw
+aXBlc10gaWYgcj09MCBlbHNlIHBpcGVzW3ItMV1bMV0sCisgICAgICAgICAgICAgICAgIG1vZGUs
+b3JkZXIsc2VnbWVudHMsd2luZG93LGJhcnJpZXIscmVzdWx0cykpIGZvciByIGluIHJhbmdlKGNv
+dW50KV0KKyAgICBzdGFydD10aW1lLnBlcmZfY291bnRlcigpCisgICAgdHJ5OgorICAgICAgICBm
+b3IgcCBpbiBwcm9jZXNzZXM6IHAuc3RhcnQoKQorICAgICAgICBzdGF0dXM9W10KKyAgICAgICAg
+d2hpbGUgbGVuKHN0YXR1cyk8Y291bnQ6CisgICAgICAgICAgICB0cnk6IGl0ZW09cmVzdWx0cy5n
+ZXQodGltZW91dD01KQorICAgICAgICAgICAgZXhjZXB0IHF1ZXVlLkVtcHR5OgorICAgICAgICAg
+ICAgICAgIGlmIGFueShwLmV4aXRjb2RlIG5vdCBpbiAoTm9uZSwwKSBmb3IgcCBpbiBwcm9jZXNz
+ZXMpIG9yIHRpbWUucGVyZl9jb3VudGVyKCktc3RhcnQ+MzAwOgorICAgICAgICAgICAgICAgICAg
+ICByYWlzZSBSdW50aW1lRXJyb3IoJ0EgY2F2aXR5IHdvcmtlciBmYWlsZWQgb3IgZXhjZWVkZWQg
+aXRzIHRpbWUgbGltaXQnKQorICAgICAgICAgICAgICAgIGNvbnRpbnVlCisgICAgICAgICAgICBp
+ZiAnZXJyb3InIGluIGl0ZW06IHJhaXNlIFJ1bnRpbWVFcnJvcihpdGVtWydlcnJvciddKQorICAg
+ICAgICAgICAgc3RhdHVzLmFwcGVuZChpdGVtKQorICAgICAgICBmb3IgcCBpbiBwcm9jZXNzZXM6
+CisgICAgICAgICAgICBwLmpvaW4oMjApCisgICAgICAgICAgICBpZiBwLmV4aXRjb2RlIT0wOiBy
+YWlzZSBSdW50aW1lRXJyb3IoJ0EgY2F2aXR5IHdvcmtlciBkaWQgbm90IGZpbmlzaCcpCisgICAg
+ZmluYWxseToKKyAgICAgICAgZm9yIHAgaW4gcHJvY2Vzc2VzOgorICAgICAgICAgICAgaWYgcC5p
+c19hbGl2ZSgpOiBwLnRlcm1pbmF0ZSgpO3Auam9pbigpCisgICAgICAgIGZvciBwYWlyIGluIHBp
+cGVzOgorICAgICAgICAgICAgZm9yIGMgaW4gcGFpcjogYy5jbG9zZSgpCisgICAgICAgIHJlc3Vs
+dHMuY2xvc2UoKQorICAgIHdhbGw9dGltZS5wZXJmX2NvdW50ZXIoKS1zdGFydAorICAgIHN0YXR1
+cy5zb3J0KGtleT1sYW1iZGEgczpzWydyYW5rJ10pCisgICAgZmlyc3Q9c3RhdHVzWzBdCisgICAg
+aWYgbm90IGFsbChzWyd0aW1lcyddID09IGZpcnN0Wyd0aW1lcyddIGFuZCBzWydyaHMnXSA9PSBm
+aXJzdFsncmhzJ10gZm9yIHMgaW4gc3RhdHVzKToKKyAgICAgICAgcmFpc2UgVmFsdWVFcnJvcign
+Q2F2aXR5IHJhbmtzIGRpc2FncmVlIG9uIHRpbWUgc3RhbXBzIG9yIFJIUyB3b3JrJykKKyAgICBt
+ZXJnZWQ9W3NvcnRlZChub2RlIGZvciBzIGluIHN0YXR1cyBmb3Igbm9kZSBpbiBzWydldmVudHMn
+XVtqXSkgZm9yIGogaW4gcmFuZ2Uoc2VnbWVudHMpXQorICAgIGlmIGFueShub3QgdiBvciBsZW4o
+dikgIT0gbGVuKHNldCh2KSkgZm9yIHYgaW4gbWVyZ2VkKToKKyAgICAgICAgcmFpc2UgVmFsdWVF
+cnJvcignTWlzc2luZyBvciBkdXBsaWNhdGUgY2F2aXR5IGV2ZW50cycpCisgICAgZGVmIHRvdGFs
+X21hcChuYW1lKToKKyAgICAgICAgcmV0dXJuIHtrOnN1bShzW25hbWVdLmdldChrLDApIGZvciBz
+IGluIHN0YXR1cykgZm9yIGsgaW4gc29ydGVkKHtrIGZvciBzIGluIHN0YXR1cyBmb3IgayBpbiBz
+W25hbWVdfSl9CisgICAgcmV0dXJuIGRpY3Qob3JkZXI9b3JkZXIsIHJhbmtzPWNvdW50LCBsYXlv
+dXQ9bGF5b3V0LCBtb2RlPW1vZGUsIHNlZ21lbnRzPXNlZ21lbnRzLCB3aW5kb3c9d2luZG93LAor
+ICAgICAgICAgICAgICAgIHdhbGxfcz13YWxsLGtlcm5lbF9zPW1heChzWydrZXJuZWxfcyddIGZv
+ciBzIGluIHN0YXR1cyksIHJocz1maXJzdFsncmhzJ10sCisgICAgICAgICAgICAgICAgZGlnZXN0
+PWZpcnN0WydkaWdlc3QnXSwgdGltZXM9Zmlyc3RbJ3RpbWVzJ10sIGVtaXR0ZWQ9bWVyZ2VkLCBw
+YXlsb2FkX2J5dGVzPXRvdGFsX21hcCgnc2VudCcpLAorICAgICAgICAgICAgICAgIG1lc3NhZ2Vz
+PXRvdGFsX21hcCgnbWVzc2FnZXMnKSxyYW5rX3NpemVzPWxpc3QobWFwKGxlbixncm91cHMpKSwK
+KyAgICAgICAgICAgICAgICBzcGVjdWxhdGlvbj1zdW0odlsnYXR0ZW1wdHMnXSBmb3IgdiBpbiBz
+dGF0dXMpLHJvbGxiYWNrcz1zdW0odlsncmVzdG9yZXMnXSBmb3IgdiBpbiBzdGF0dXMpLAorICAg
+ICAgICAgICAgICAgIHJldm9rZWRfcXVhbnRpemVyX291dHB1dHM9c3VtKHZbJ3Jldm9rZWQnXSBm
+b3IgdiBpbiBzdGF0dXMpLGNwdV9pZHM9Y3B1c1s6Y291bnRdLAorICAgICAgICAgICAgICAgIGRp
+c3RpbmN0X3Byb2Nlc3Nlcz1sZW4oe3ZbJ3BpZCddIGZvciB2IGluIHN0YXR1c30pKQorCisKK2Rl
+ZiBjb25maWd1cmUocmVwbyk6CisgICAgZ2xvYmFsIENhdml0eSwgYWR2YW5jZWQsIElWUCwgc29s
+dmVfaXZwCisgICAgc3lzLnBhdGguaW5zZXJ0KDAsIHN0cihzb2x2ZXJfcm9vdChyZXBvKSkpCisg
+ICAgZnJvbSBhcmdlc2ltX2JlbmNobWFya3MgaW1wb3J0IEluaXRpYWxWYWx1ZVByb2JsZW0gYXMg
+SVZQLCBzb2x2ZV9pdnAKKyAgICBmcm9tIGFyZ2VzaW1fYmVuY2htYXJrcy5zb2x2ZXJzIGltcG9y
+dCBhZHZhbmNlZF9xc3MgYXMgYWR2YW5jZWQKKyAgICBuYW1lID0gQ0FWSVRZX0JBU0lTIC8gJ2th
+dml0YWV0LnB5JworICAgIHNvdXJjZSA9IHJlYWRfYm9va19zb3VyY2UocmVwbywgbmFtZSkKKyAg
+ICBuYW1lc3BhY2UgPSB7J19fZmlsZV9fJzogc3RyKHJlcG8gLyBuYW1lKSwgJ19fbmFtZV9fJzog
+J2Nhdml0eV9kZWZpbml0aW9uJ30KKyAgICBleGVjKGNvbXBpbGUoc291cmNlLCBuYW1lLmFzX3Bv
+c2l4KCksICdleGVjJyksIG5hbWVzcGFjZSkKKyAgICBDYXZpdHk9bmFtZXNwYWNlWydDYXZpdHkn
+XQorCisKK2RlZiBvcmFjbGUob3JkZXIsIHNlZ21lbnRzKToKKyAgICBjYXZpdHk9Q2F2aXR5KDI1
+NywxMDAwKQorICAgIHRpbWVzPVtdCisgICAgZGVmIHN0b3AodDAseTAsdDEseTEpOgorICAgICAg
+ICB0aW1lcy5hcHBlbmQodDEpCisgICAgICAgIHJldHVybiBsZW4odGltZXMpPT1zZWdtZW50cwor
+ICAgIG1vZGVsPUlWUChjYXZpdHkucmhzLDAuLCgwLiwpKmNhdml0eS5kaW0sMzUwMDAwKi4xLzI1
+NixhdXRvbm9tb3VzPVRydWUsX3N0b3BfYWZ0ZXJfc3RlcD1zdG9wKQorICAgIHNvbHV0aW9uPXNv
+bHZlX2l2cChtb2RlbCxtZXRob2Q9Zidxc3N7b3JkZXJ9JyxvcHRpb25zPXsncXVhbnR1bSc6LjAw
+MSwnbWF4X2V2ZW50cyc6MTIwMDAwMH0pCisgICAgcmV0dXJuIGhhc2hsaWIuc2hhMjU2KG5wLmFz
+YXJyYXkoc29sdXRpb24udGltZXMsZHR5cGU9JzxmOCcpLnRvYnl0ZXMoKStucC5hc2FycmF5KHNv
+bHV0aW9uLnN0YXRlcyxkdHlwZT0nPGY4JykudG9ieXRlcygpKS5oZXhkaWdlc3QoKQorCisKK2lm
+IF9fbmFtZV9fPT0nX19tYWluX18nOgorICAgIGE9YXJncGFyc2UuQXJndW1lbnRQYXJzZXIoKQor
+ICAgIGEuYWRkX2FyZ3VtZW50KCdyZXBvJywgdHlwZT1QYXRoKQorICAgIGEuYWRkX2FyZ3VtZW50
+KCctLW9yZGVyJyx0eXBlPWludCxjaG9pY2VzPSgzLDQpLHJlcXVpcmVkPVRydWUpCisgICAgYS5h
+ZGRfYXJndW1lbnQoJy0tc2VnbWVudHMnLHR5cGU9aW50LGRlZmF1bHQ9OCkKKyAgICBhLmFkZF9h
+cmd1bWVudCgnLS13aW5kb3cnLHR5cGU9ZmxvYXQsZGVmYXVsdD0uMDAzKQorICAgIGEuYWRkX2Fy
+Z3VtZW50KCctLXJlcGVhdHMnLHR5cGU9aW50LGRlZmF1bHQ9MykKKyAgICBhLmFkZF9hcmd1bWVu
+dCgnLS1sYXlvdXRzJyxuYXJncz0nKycsZGVmYXVsdD1bJ3Jvd3MnLCdjb2x1bW5zJywndGlsZXMn
+XSkKKyAgICBhLmFkZF9hcmd1bWVudCgnLS1yYW5rcycsbmFyZ3M9JysnLHR5cGU9aW50LGRlZmF1
+bHQ9WzEsNCw4XSkKKyAgICBhLmFkZF9hcmd1bWVudCgnLS1tb2RlcycsbmFyZ3M9JysnLGRlZmF1
+bHQ9Wydjb25zZXJ2YXRpdmUnLCdvcHRpbWlzdGljJ10pCisgICAgYXJncz1hLnBhcnNlX2FyZ3Mo
+KQorICAgIGNvbmZpZ3VyZShhcmdzLnJlcG8ucmVzb2x2ZSgpKQorICAgIGNwdXM9c29ydGVkKG9z
+LnNjaGVkX2dldGFmZmluaXR5KDApKQorICAgIGlmIG1pbihhcmdzLnJhbmtzKSA8IDEgb3IgbWF4
+KGFyZ3MucmFua3MpID4gbGVuKGNwdXMpIG9yIGFyZ3Muc2VnbWVudHMgPD0gMCBvciBhcmdzLnJl
+cGVhdHMgPD0gMDoKKyAgICAgICAgYS5lcnJvcignUmVxdWlyZSBwb3NpdGl2ZSBzZWdtZW50cywg
+cmVwZWF0cyBhbmQgYXZhaWxhYmxlIHdvcmtlciBjb3VudHMnKQorICAgIHJlZmVyZW5jZT1vcmFj
+bGUoYXJncy5vcmRlcixhcmdzLnNlZ21lbnRzKQorICAgIHJuZz1yYW5kb20uUmFuZG9tKDI1NDcz
+KTsgdHJhY2U9Tm9uZQorICAgIGZvciByZXBlYXQgaW4gcmFuZ2UoYXJncy5yZXBlYXRzKToKKyAg
+ICAgICAgY2FzZXM9WyhwLGwsbSkgZm9yIHAgaW4gYXJncy5yYW5rcyBmb3IgbCBpbiAoWydyb3dz
+J10gaWYgcD09MSBlbHNlIGFyZ3MubGF5b3V0cykKKyAgICAgICAgICAgICAgIGZvciBtIGluIChb
+J2NvbnNlcnZhdGl2ZSddIGlmIHA9PTEgZWxzZSBhcmdzLm1vZGVzKV0KKyAgICAgICAgcm5nLnNo
+dWZmbGUoY2FzZXMpCisgICAgICAgIGZvciBjb3VudCxsYXlvdXQsbW9kZSBpbiBjYXNlczoKKyAg
+ICAgICAgICAgIGRhdGE9dHJpYWwoY3B1cyxhcmdzLm9yZGVyLGNvdW50LGxheW91dCxtb2RlLGFy
+Z3Muc2VnbWVudHMsYXJncy53aW5kb3cpCisgICAgICAgICAgICBpZiB0cmFjZSBpcyBOb25lOiB0
+cmFjZT1kYXRhWydlbWl0dGVkJ10KKyAgICAgICAgICAgIGlmIGRhdGFbJ2RpZ2VzdCddICE9IHJl
+ZmVyZW5jZSBvciBkYXRhWydlbWl0dGVkJ10gIT0gdHJhY2U6CisgICAgICAgICAgICAgICAgcmFp
+c2UgVmFsdWVFcnJvcignQ2F2aXR5IHByZWZpeCBkaWZmZXJzIGZyb20gdGhlIHNlcmlhbCBzdGF0
+ZSBvciBldmVudCB0cmFjZScpCisgICAgICAgICAgICBkYXRhLnVwZGF0ZShyZXBlYXQ9cmVwZWF0
+KzEsb3JhY2xlX3NoYTI1Nj1yZWZlcmVuY2UpCisgICAgICAgICAgICBwcmludChqc29uLmR1bXBz
+KGRhdGEsc2VwYXJhdG9ycz0oJywnLCc6JykpLGZsdXNoPVRydWUpCmRpZmYgLS1naXQgYS9kb2Nz
+L2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19wYXJ0aXRpb25pZXJ1bmcv
+Zm9ydHNldHp1bmdzcHJvYmUucHkgYi9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVu
+bGFib3IvcGRlc19wYXJ0aXRpb25pZXJ1bmcvZm9ydHNldHp1bmdzcHJvYmUucHkKbmV3IGZpbGUg
+bW9kZSAxMDA2NDQKaW5kZXggMDAwMDAwMC4uMDc2MjBhMwotLS0gL2Rldi9udWxsCisrKyBiL2Rv
+Y3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmllcnVu
+Zy9mb3J0c2V0enVuZ3Nwcm9iZS5weQpAQCAtMCwwICsxLDExOCBAQAorIiIiVmVyaWZ5IGJvdGgg
+YXJjaGl2ZWQgQ1AyIHN0YXRlcyBhbmQsIG9uIHJlcXVlc3QsIGNvbnRpbnVlIGVhY2ggZXhhY3Rs
+eSBvbmUgc2VnbWVudC4iIiIKK2ltcG9ydCBhcmdwYXJzZQoraW1wb3J0IGhhc2hsaWIKK2ltcG9y
+dCBqc29uCitpbXBvcnQgb3MKK2ltcG9ydCBzdWJwcm9jZXNzCitpbXBvcnQgc3lzCitpbXBvcnQg
+dGVtcGZpbGUKK2ltcG9ydCB6aXBmaWxlCitmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKKworSEVS
+RSA9IFBhdGgoX19maWxlX18pLnJlc29sdmUoKS5wYXJlbnQKK1BERVMgPSBQYXRoKCJyZWNoZW5s
+YWJvci9wZGVzX3BhcnRpdGlvbmllcnVuZyIpCitPUkRFUlMgPSAoMywgNCkKKworCitkZWYgc2hh
+KGRhdGEpOgorICAgIHJldHVybiBoYXNobGliLnNoYTI1NihkYXRhKS5oZXhkaWdlc3QoKQorCisK
+K2RlZiB2ZXJpZnlfbWFuaWZlc3QoKToKKyAgICBtYW5pZmVzdCA9IGpzb24ubG9hZHMoKEhFUkUg
+LyAiZm9ydHNldHp1bmdzcXVlbGxlbi5qc29uIikucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIp
+KQorICAgIGNvbnRyYWN0ID0ganNvbi5sb2FkcygoSEVSRSAvICJyZXN0YXJ0X2tvbXBhdGliaWxp
+dGFldC5qc29uIikucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpKQorICAgIHNvdXJjZSA9IEhF
+UkUgLyAiQ1AyX0ZvcnRzZXR6dW5nc3F1ZWxsZW4uemlwIgorICAgIGlmIHNoYShzb3VyY2UucmVh
+ZF9ieXRlcygpKSAhPSBtYW5pZmVzdFsiYXJjaGl2ZV9zaGEyNTYiXToKKyAgICAgICAgcmFpc2Ug
+VmFsdWVFcnJvcigiSW52YWxpZCBmcm96ZW4gQ1AyIHNvdXJjZSBhcmNoaXZlIikKKyAgICB3aXRo
+IHppcGZpbGUuWmlwRmlsZShzb3VyY2UpIGFzIGFyY2hpdmU6CisgICAgICAgIGlmIHNldChhcmNo
+aXZlLm5hbWVsaXN0KCkpICE9IG1hbmlmZXN0WyJmaWxlcyJdLmtleXMoKSBvciBsZW4oYXJjaGl2
+ZS5uYW1lbGlzdCgpKSAhPSBsZW4obWFuaWZlc3RbImZpbGVzIl0pOgorICAgICAgICAgICAgcmFp
+c2UgVmFsdWVFcnJvcigiRnJvemVuIHNvdXJjZSBhcmNoaXZlIG1lbWJlcnMgZGlmZmVyIGZyb20g
+bWFuaWZlc3QiKQorICAgICAgICBmb3IgcGF0aCwgZGlnZXN0IGluIG1hbmlmZXN0WyJmaWxlcyJd
+Lml0ZW1zKCk6CisgICAgICAgICAgICBpZiBzaGEoYXJjaGl2ZS5yZWFkKHBhdGgpKSAhPSBkaWdl
+c3Q6CisgICAgICAgICAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmIkZyb3plbiBzb3VyY2UgZGlm
+ZmVycyBmcm9tIG1hbmlmZXN0OiB7cGF0aH0iKQorICAgICAgICBhcmNoaXZlZCA9IChQREVTIC8g
+InFzc19sYW5nbGF1Zi5weSIpLmFzX3Bvc2l4KCkKKyAgICAgICAgaWYgc2hhKGFyY2hpdmUucmVh
+ZChhcmNoaXZlZCkpICE9IG1hbmlmZXN0WyJjb250aW51YXRpb25faW50ZWdyYXRvcl9zaGEyNTYi
+XSBvciAoCisgICAgICAgICAgICBtYW5pZmVzdFsiY29udGludWF0aW9uX2ludGVncmF0b3Jfc2hh
+MjU2Il0gIT0gY29udHJhY3RbImV4cGVyaW1lbnQiXVsic291cmNlcyJdWyJpbnRlZ3JhdG9yIl0K
+KyAgICAgICAgKToKKyAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIkluY29uc2lzdGVudCBm
+cm96ZW4gaW50ZWdyYXRvciBpZGVudGl0eSIpCisgICAgd2l0aCB6aXBmaWxlLlppcEZpbGUoSEVS
+RSAvICJTa2FsaWVydW5nX01lc3NkYXRlbi56aXAiKSBhcyBkYXRhOgorICAgICAgICByZWNvcmRl
+ZCA9IGpzb24ubG9hZHMoZGF0YS5yZWFkKCJwbGF0Zm9ybS5qc29uIikpCisgICAgICAgIGlmIHJl
+Y29yZGVkWyJzb3VyY2VzIl1bInFzc19sYW5nbGF1Zi5weSJdICE9IG1hbmlmZXN0WyJoaXN0b3Jp
+Y2FsX2ludGVncmF0b3Jfc2hhMjU2Il0gb3IgYW55KAorICAgICAgICAgICAgcmVjb3JkZWRba2V5
+XSAhPSB2ZXJzaW9uIGZvciBrZXksIHZlcnNpb24gaW4gbWFuaWZlc3RbInJ1bnRpbWUiXS5pdGVt
+cygpCisgICAgICAgICk6CisgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJJbmNvbnNpc3Rl
+bnQgaGlzdG9yaWNhbCBpbnRlZ3JhdG9yIG9yIHJ1bnRpbWUiKQorICAgIHdpdGggemlwZmlsZS5a
+aXBGaWxlKEhFUkUgLyAiUVNTMzRfRm9ydHNldHp1bmcuemlwIikgYXMgc2VlZDoKKyAgICAgICAg
+Zm9yIG9yZGVyIGluIE9SREVSUzoKKyAgICAgICAgICAgIG1lbWJlciA9IGYicXNze29yZGVyfS9y
+ZXN0YXJ0Lm5weiIKKyAgICAgICAgICAgIGlmIHNoYShzZWVkLnJlYWQobWVtYmVyKSkgIT0gY29u
+dHJhY3RbImNoZWNrcG9pbnRzIl1bc3RyKG9yZGVyKV06CisgICAgICAgICAgICAgICAgcmFpc2Ug
+VmFsdWVFcnJvcihmIkludmFsaWQgQ1AyIHNlZWQgYnl0ZXM6IHttZW1iZXJ9IikKKyAgICByZXR1
+cm4gbWFuaWZlc3QKKworCitkZWYgdmVyaWZ5X3J1bnRpbWUobWFuaWZlc3QpOgorICAgIGltcG9y
+dCBudW1weSBhcyBucAorICAgIGltcG9ydCBzY2lweQorCisgICAgdmVyc2lvbnMgPSB7InB5dGhv
+biI6ICIuIi5qb2luKG1hcChzdHIsIHN5cy52ZXJzaW9uX2luZm9bOjNdKSksICJudW1weSI6IG5w
+Ll9fdmVyc2lvbl9fLCAic2NpcHkiOiBzY2lweS5fX3ZlcnNpb25fX30KKyAgICBpZiB2ZXJzaW9u
+cyAhPSBtYW5pZmVzdFsicnVudGltZSJdOgorICAgICAgICByYWlzZSBSdW50aW1lRXJyb3IoZiJF
+eHBlY3RlZCBDUDIgcmVzdGFydCBydW50aW1lIHttYW5pZmVzdFsncnVudGltZSddfSwgZm91bmQg
+e3ZlcnNpb25zfSIpCisgICAgZW52ID0geyoqb3MuZW52aXJvbiwgKipkaWN0LmZyb21rZXlzKAor
+ICAgICAgICAoIk9QRU5CTEFTX05VTV9USFJFQURTIiwgIk9NUF9OVU1fVEhSRUFEUyIsICJNS0xf
+TlVNX1RIUkVBRFMiLCAiTlVNRVhQUl9OVU1fVEhSRUFEUyIpLCAiMSIpfQorICAgIGV2aWRlbmNl
+ID0ge30KKyAgICB3aXRoIHRlbXBmaWxlLlRlbXBvcmFyeURpcmVjdG9yeShwcmVmaXg9ImNwMi1m
+b3J0c2V0enVuZ3Nwcm9iZS0iKSBhcyB0ZW1wb3Jhcnk6CisgICAgICAgIHJvb3QgPSBQYXRoKHRl
+bXBvcmFyeSkKKyAgICAgICAgc291cmNlcywgc3RhdGVzID0gcm9vdCAvICJzb3VyY2VzIiwgcm9v
+dCAvICJzdGF0ZXMiCisgICAgICAgIHdpdGggemlwZmlsZS5aaXBGaWxlKEhFUkUgLyAiQ1AyX0Zv
+cnRzZXR6dW5nc3F1ZWxsZW4uemlwIikgYXMgYXJjaGl2ZToKKyAgICAgICAgICAgIGFyY2hpdmUu
+ZXh0cmFjdGFsbChzb3VyY2VzKQorICAgICAgICB3aXRoIHppcGZpbGUuWmlwRmlsZShIRVJFIC8g
+IlFTUzM0X0ZvcnRzZXR6dW5nLnppcCIpIGFzIGFyY2hpdmU6CisgICAgICAgICAgICBhcmNoaXZl
+LmV4dHJhY3RhbGwoc3RhdGVzKQorCisgICAgICAgIGZvciBvcmRlciBpbiBPUkRFUlM6CisgICAg
+ICAgICAgICBzdGF0ZSA9IHN0YXRlcyAvIGYicXNze29yZGVyfSIKKyAgICAgICAgICAgIHdpdGgg
+bnAubG9hZChzdGF0ZSAvICJyZXN0YXJ0Lm5weiIsIGFsbG93X3BpY2tsZT1GYWxzZSkgYXMgc2Vl
+ZDoKKyAgICAgICAgICAgICAgICBtZXRhID0ganNvbi5sb2FkcyhzdHIoc2VlZFsiY29uZmlnIl0p
+KQorICAgICAgICAgICAgICAgIGlmIG1ldGEgIT0gWzI1NywgMTAwMCwgMzUwMDAwLCAwLjAwMSwg
+b3JkZXIsIG1hbmlmZXN0WyJoaXN0b3JpY2FsX2ludGVncmF0b3Jfc2hhMjU2Il1dOgorICAgICAg
+ICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYiUVNTe29yZGVyfSBzZWVkIG1ldGFkYXRh
+IGRvZXMgbm90IGlkZW50aWZ5IHRoZSBoaXN0b3JpY2FsIGludGVncmF0b3IiKQorICAgICAgICAg
+ICAgICAgIHByZXZpb3VzX3NlZ21lbnQsIHByZXZpb3VzX2V2ZW50cywgcHJldmlvdXNfdGltZSA9
+ICgKKyAgICAgICAgICAgICAgICAgICAgaW50KHNlZWRbInNlZ21lbnRzIl0pLCBpbnQoc2VlZFsi
+ZXZlbnRzIl0pLCBmbG9hdChzZWVkWyJub3ciXSksCisgICAgICAgICAgICAgICAgKQorICAgICAg
+ICAgICAgcnVuID0gc3VicHJvY2Vzcy5ydW4oCisgICAgICAgICAgICAgICAgW3N5cy5leGVjdXRh
+YmxlLCBzdHIoc291cmNlcyAvIFBERVMgLyAicXNzX2xhbmdsYXVmLnB5IiksIHN0cihzb3VyY2Vz
+KSwgc3RyKHN0YXRlKSwKKyAgICAgICAgICAgICAgICAgIi0tb3JkZXIiLCBzdHIob3JkZXIpLCAi
+LS1yZXN1bWUiLCAiLS1zdG9wLWFmdGVyIiwgc3RyKHByZXZpb3VzX3NlZ21lbnQgKyAxKV0sCisg
+ICAgICAgICAgICAgICAgY2hlY2s9VHJ1ZSwgdGV4dD1UcnVlLCBjYXB0dXJlX291dHB1dD1UcnVl
+LCBlbnY9ZW52LCB0aW1lb3V0PTYwLAorICAgICAgICAgICAgKQorICAgICAgICAgICAgcHJvZ3Jl
+c3MgPSBqc29uLmxvYWRzKHJ1bi5zdGRvdXQuc3BsaXRsaW5lcygpWy0xXSkKKyAgICAgICAgICAg
+IHdpdGggbnAubG9hZChzdGF0ZSAvICJyZXN0YXJ0Lm5weiIsIGFsbG93X3BpY2tsZT1GYWxzZSkg
+YXMgcmVwbGF5OgorICAgICAgICAgICAgICAgIGNvbmZpZyA9IGpzb24ubG9hZHMoc3RyKHJlcGxh
+eVsiY29uZmlnIl0pKQorICAgICAgICAgICAgICAgIGlmICgKKyAgICAgICAgICAgICAgICAgICAg
+cHJvZ3Jlc3NbImNvbXBsZXRlIl0gb3IgcHJvZ3Jlc3NbIm9yZGVyIl0gIT0gb3JkZXIKKyAgICAg
+ICAgICAgICAgICAgICAgb3IgcHJvZ3Jlc3NbInNlZ21lbnRzIl0gIT0gaW50KHJlcGxheVsic2Vn
+bWVudHMiXSkKKyAgICAgICAgICAgICAgICAgICAgb3IgcHJvZ3Jlc3NbInNlZ21lbnRzIl0gIT0g
+cHJldmlvdXNfc2VnbWVudCArIDEKKyAgICAgICAgICAgICAgICAgICAgb3IgcHJvZ3Jlc3NbInRf
+c3RhciJdICE9IGZsb2F0KHJlcGxheVsibm93Il0pCisgICAgICAgICAgICAgICAgICAgIG9yIG5v
+dCBwcmV2aW91c190aW1lIDwgcHJvZ3Jlc3NbInRfc3RhciJdCisgICAgICAgICAgICAgICAgICAg
+IG9yIG5vdCBwcmV2aW91c19ldmVudHMgPCBwcm9ncmVzc1siZXZlbnRzIl0gPT0gaW50KHJlcGxh
+eVsiZXZlbnRzIl0pCisgICAgICAgICAgICAgICAgICAgIG9yIGNvbmZpZ1sic291cmNlcyJdWyJp
+bnRlZ3JhdG9yIl0gIT0gbWFuaWZlc3RbImNvbnRpbnVhdGlvbl9pbnRlZ3JhdG9yX3NoYTI1NiJd
+CisgICAgICAgICAgICAgICAgICAgIG9yIG5vdCBucC5pc2Zpbml0ZShyZXBsYXlbInEiXSkuYWxs
+KCkgb3Igbm90IG5wLmlzZmluaXRlKHJlcGxheVsieCJdKS5hbGwoKQorICAgICAgICAgICAgICAg
+ICk6CisgICAgICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJRU1N7b3JkZXJ9IGNv
+bnRpbnVhdGlvbiBkaWQgbm90IHByb2R1Y2UgZXhhY3RseSBvbmUgdmFsaWQgc2VnbWVudCIpCisg
+ICAgICAgICAgICAgICAgc3RhdGVfc2hhID0gc2hhKHJlcGxheVsieCJdLmFzdHlwZSgiPGY4Iiku
+dG9ieXRlcygpICsgcmVwbGF5WyJxIl0uYXN0eXBlKCI8ZjgiKS50b2J5dGVzKCkpCisgICAgICAg
+ICAgICBldmlkZW5jZVtzdHIob3JkZXIpXSA9IHsKKyAgICAgICAgICAgICAgICAic2VnbWVudHNf
+YmVmb3JlIjogcHJldmlvdXNfc2VnbWVudCwgInNlZ21lbnRzX2FmdGVyIjogcHJvZ3Jlc3NbInNl
+Z21lbnRzIl0sCisgICAgICAgICAgICAgICAgInRfc3Rhcl9iZWZvcmUiOiBwcmV2aW91c190aW1l
+LCAidF9zdGFyX2FmdGVyIjogcHJvZ3Jlc3NbInRfc3RhciJdLAorICAgICAgICAgICAgICAgICJl
+dmVudHNfYmVmb3JlIjogcHJldmlvdXNfZXZlbnRzLCAiZXZlbnRzX2FmdGVyIjogcHJvZ3Jlc3Nb
+ImV2ZW50cyJdLAorICAgICAgICAgICAgICAgICJwb2x5bm9taWFsc19zaGEyNTYiOiBzdGF0ZV9z
+aGEsICJjb21wbGV0ZSI6IEZhbHNlLAorICAgICAgICAgICAgfQorICAgIHJldHVybiB7InJ1bnRp
+bWUiOiB2ZXJzaW9ucywgImludGVncmF0b3JfcmV2aXNpb24iOiBtYW5pZmVzdFsiaW50ZWdyYXRv
+cl9yZXZpc2lvbiJdLCAic3RhdGVzIjogZXZpZGVuY2V9CisKKworaWYgX19uYW1lX18gPT0gIl9f
+bWFpbl9fIjoKKyAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcihkZXNjcmlwdGlv
+bj1fX2RvY19fKQorICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tcmVzdW1lLW9uZSIsIGFjdGlv
+bj0ic3RvcmVfdHJ1ZSIsIGhlbHA9InJ1biBvbmUgc2VnbWVudCBvZiBlYWNoIGZyb3plbiBRU1Mg
+c2VlZCIpCisgICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKKyAgICBjaGVja2VkID0gdmVy
+aWZ5X21hbmlmZXN0KCkKKyAgICBvdXRjb21lID0gdmVyaWZ5X3J1bnRpbWUoY2hlY2tlZCkgaWYg
+YXJncy5yZXN1bWVfb25lIGVsc2UgeworICAgICAgICAidmVyaWZpZWRfc2VlZF9vcmRlcnMiOiBs
+aXN0KE9SREVSUyksCisgICAgICAgICJpbnRlZ3JhdG9yX3JldmlzaW9uIjogY2hlY2tlZFsiaW50
+ZWdyYXRvcl9yZXZpc2lvbiJdLAorICAgICAgICAiaGlzdG9yaWNhbF9pbnRlZ3JhdG9yX2J5dGVz
+X2F2YWlsYWJsZSI6IGNoZWNrZWRbImhpc3RvcmljYWxfaW50ZWdyYXRvcl9ieXRlc19hdmFpbGFi
+bGUiXSwKKyAgICB9CisgICAgcHJpbnQoanNvbi5kdW1wcyhvdXRjb21lLCBpbmRlbnQ9MikpCmRp
+ZmYgLS1naXQgYS9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19w
+YXJ0aXRpb25pZXJ1bmcvZm9ydHNldHp1bmdzcXVlbGxlbi5qc29uIGIvZG9jcy9sZWhyYnVjaC9n
+ZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL2ZvcnRzZXR6dW5n
+c3F1ZWxsZW4uanNvbgpuZXcgZmlsZSBtb2RlIDEwMDY0NAppbmRleCAwMDAwMDAwLi44ZmJjMjZj
+Ci0tLSAvZGV2L251bGwKKysrIGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxh
+Ym9yL3BkZXNfcGFydGl0aW9uaWVydW5nL2ZvcnRzZXR6dW5nc3F1ZWxsZW4uanNvbgpAQCAtMCww
+ICsxLDc4IEBACit7CisgICJpbnRlZ3JhdG9yX3JldmlzaW9uIjogImI5ZjU4YmEyNjk3ODgxOGU2
+YzBjYmE4MTQ5ZjQ3MjIxZDJiNjhlNTEiLAorICAibW9kZWxfcmV2aXNpb24iOiAiZWIxZTU1MTlj
+NDQ2ZDRiMjI2MDA2ZTMwY2FkZGE2ZmRhOWQzZGQ3NiIsCisgICJoaXN0b3JpY2FsX2ludGVncmF0
+b3Jfc2hhMjU2IjogIjQyMmM2OWZhNWE0NWU5YzRmNTUxM2FmODgzMzE2ODE4NDdmMmE3NjA3NGQy
+YmMxOTJjODk1ODA1Mzk2YTA3MjEiLAorICAiaGlzdG9yaWNhbF9pbnRlZ3JhdG9yX2J5dGVzX2F2
+YWlsYWJsZSI6IGZhbHNlLAorICAiY29udGludWF0aW9uX2ludGVncmF0b3Jfc2hhMjU2IjogIjk4
+ZDQ1ZGNlYTQ2ZjU2MmE0YTE3MzNlNjMzNzc4ZjhkMmNlOTViMWRlODQ5NWY5NDFjNjc1Y2Q1OGI5
+NWQxZGEiLAorICAicnVudGltZSI6IHsKKyAgICAicHl0aG9uIjogIjMuMTIuMTQiLAorICAgICJu
+dW1weSI6ICIyLjMuNSIsCisgICAgInNjaXB5IjogIjEuMTcuMCIKKyAgfSwKKyAgImZpbGVzIjog
+eworICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL2thdml0YWV0LnB5
+IjogIjU0Mzg0ZDc5M2YwODc5NWNjNzUxODViOGU5NzhiNmQ2NWIxNjc3NGFlMTcxYWVkNDM1N2Fm
+YzJjYTUxYjg5YmMiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lz
+L29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9fX2luaXRfXy5weSI6ICIzN2QwODk2ZGZjZWIx
+OWE2ZmU4ZTgzMjZlOTM1ZTQ2NmZlOWY1ZDI2YWNiNDYxMjc4ZDI1MDRlMGY1Y2JhMjEwIiwKKyAg
+ICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2lt
+X2JlbmNobWFya3MvY2F0YWxvZy5weSI6ICI3ZDljZjExNTk0ZDNhODZmOTc0MTVlZWVhYTQ5Nzk1
+OWNiYjQ1YjUyYjExOTEyZTJhOWUwMjQwMmIyMDlkYTVkIiwKKyAgICAicmVjaGVubGFib3Iva2F2
+aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvZGF0YS9j
+MThfZmlndXJlX3RyYWNlcy5jc3YiOiAiMzZjYTBhYjkyNGNiOThkMzRjZDI4NWEyMTQ3YjM1OGNj
+OTQxNDUyYzZjNWM3ZmFmYmViN2FlNmRkMWM3NWE0MiIsCisgICAgInJlY2hlbmxhYm9yL2thdml0
+YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL2V2aWRlbmNl
+LnB5IjogIjljMjdhNDhkNzVkYTg1MWZmOTIwODg4MjI5OTYxOWY3MWRjMGEzOTllZjc2NTdhMGU5
+ZDY2MTU2MGI2OTk0ZDYiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jh
+c2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9oeWJyaWQucHkiOiAiZjA5MDU0NjE0NTMz
+ZTFlNjBmOTg4ZGQ0YmQ5NWY5MmY2YjNiNjRmZTBiMDdkOGE4Y2JjYTdhMDkzOGEzODhhNyIsCisg
+ICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNp
+bV9iZW5jaG1hcmtzL2l2cC5weSI6ICIwMTgyNjExNjQ5Yzk1MTE0YTQ4MGU5NjhiYTc3ZTNjMGU1
+MTljMTE2M2Y2N2VkY2MzZjYxYTBhZjI1MTE5ZjFlIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRh
+ZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvbW9kZWxzL19f
+aW5pdF9fLnB5IjogImQ5ZDY2NmM1ZDMxY2M2ZDlhMWYzYmUzZDI0MzYzZTBmOTI0MmY3MDZlN2Qw
+MWU2MzA4NGNmMTNhZmQyMmNlMDgiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0
+dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9tb2RlbHMvX2MxOF9yZWN1cnJl
+bnQucHkiOiAiMzE3ZDk1NDljNWMwZTkyNmE2ODZhMDI3ZDNmOGQ0ZWFmYzZiNmZjNTVmNzYyNjg1
+YzQ2YjgzMjE1NjMwNWMyMiIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIv
+YmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMDFfbGl0aGl1bV9jbHVz
+dGVyLnB5IjogImI4MjYxZDZlZmFjMjA3NTk2ZDc2YjRhYzQ1MzQ3MTNlYTBhYzEyYjIxNmQ4OGUy
+NTk3NDVkYWFmYjFlNWE4ZTMiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVy
+L2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9tb2RlbHMvYzAyX2ZsZXhpYmxlX2Fz
+c2VtYmx5LnB5IjogIjAzN2ZhMTc1ODY0YzY1NmUyNDY1ZWJjMDMxYzU0Yzk2ZTlkMDM4YWVlZWQ2
+ZDg1YmVmZWRkMDM4MDA2N2E1NzkiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0
+dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9tb2RlbHMvYzAyX3RyYW5zcG9y
+dC5weSI6ICI5NzZhYTBkMTQ0NDAyYmQ3NDg4MTllNWNhMzAzZDQ2MzhlMzBkNDQyNjlkM2VkYzNj
+MDA1MzFlODA3MmQzNGY1IiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9i
+YXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvbW9kZWxzL2MwM19hbXBsaWZpZXIucHki
+OiAiY2Q2MDVmMWNjOWEzMTkyNjFlMWY4NWVkZDJiZGUzMDg3NDM3MzY2NGIyNmE0MTFjYmU1ZTRm
+ZDA5Yjc3OGM5YSIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMv
+b3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMDRfZGluaW5nX3BoaWxvc29waGVy
+cy5weSI6ICJlOTBiNWVhYWE5MzJmMjE2YzFlOTU1YzYyOTE5OTAyZmI1NmMzNWI4ODQ1MzI0ZDg4
+NDEzM2NlODliZWJkYWFhIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9i
+YXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvbW9kZWxzL2MwNV90d29fc3RhdGUucHki
+OiAiOTgyOWI0ZWRiOWQ0ZDU4OWI1NWYxMTg4NjQwZDI4MzQ2OTBlNDlmY2M3M2I3ZjJiZDg4YzBk
+OTRmNTk3NzUwOSIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMv
+b3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMDZfZW1lcmdlbmN5X2RlcGFydG1l
+bnQucHkiOiAiZmZhZTZjZjNiZjUzMzkwMzg3ZmJmYTViNDNjOGM0NjJkZjEwZjNjMDMzODc5ODU1
+MWNlYmM4ODE2MGEwOGJjZiIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIv
+YmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMDdfY29uc3RyYWluZWRf
+cGVuZHVsdW0ucHkiOiAiMjYzYWVhNGNhMWEyZmNiY2Y0NzYyNzU0ODA4YjM0NmM2M2FmOTkwYTIx
+ZmFmZDY2MDdmMzA5NDU0MWMyMzdhZCIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxn
+aXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMDhfY2FuYWxf
+YW5kX2xvY2sucHkiOiAiNzMyZWM4ZmU3ZjcwNWU2NjdkNmM3ODk0ZTA5Njc2NjVjNDk5Y2MwMTI4
+ZWJjZmI2MzA1OWEzZjIyZTVkM2ViZCIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxn
+aXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMDlfZnV6enlf
+dGFua3MucHkiOiAiZTgwNDU5NmEzMmY3OGY4Y2Y5Y2I2M2NkYzQwMGZhMzk5NDA4MDIyYjUxNzcw
+YWU3YTE4YjdmYjk1ZjcwY2EzMCIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0
+ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMTBfZGluaW5nX3Bo
+aWxvc29waGVycy5weSI6ICI3MjQzMmE3NzIzM2M0NDI3ZThlY2I3MjNmNjVkYmFhNmExMTU2NjA5
+Yjg0NjFkZDViYmM2YmYxYmZkZGZmZDgzIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9s
+bGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvbW9kZWxzL2MxMV9zY2Fy
+YV9yb2JvdC5weSI6ICJmOTljMjY1MDI4ZDk5ZWI3NmQ0NzZhMTI0ZDg3Y2I5MTQ1MjM4Y2MzYWRl
+NzdhYTMwNjVmNTQ0NWQyMjVlMzgyIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdp
+dHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvbW9kZWxzL2MxMl9jb2xsaXNp
+b24vX19pbml0X18ucHkiOiAiOTNjYzFlOGNkNDVlNjE1ODY4MjFkMzVlMWJkZDg0MmU0NGNjNjAz
+NThhNmEyODdiMmM4ZWYwOGMxNWQ1Y2M0YSIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3Zv
+bGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL21vZGVscy9jMTJfY29s
+bGlzaW9uL2MxMl9jb2xsaXNpb25fcGxvdHMucHkiOiAiZjA5OGNhMmE1ZGEyMWVlMDI4MzEyYTJk
+N2IzYzc5MGNlNGZlZWI3MzRlNzZhYjczNGE1NThlMGJhMDFmZDQ3NiIsCisgICAgInJlY2hlbmxh
+Ym9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtz
+L21vZGVscy9jMTJfY29sbGlzaW9uL2MxMl9jb2xsaXNpb25fcHJvY2Vzc2VzLnB5IjogImQ4ZmNj
+MzZiNjlkMGU2ZDUxOThjNDQzZDY3MDI5NWFjNjBiYWJhY2YwZDY0MjMwMjdmNTE5ZTlhZjlmM2Ez
+MmMiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFs
+L2FyZ2VzaW1fYmVuY2htYXJrcy9tb2RlbHMvYzEzX2NyYW5lLnB5IjogIjAyOWM1MzVhYWEzMTI2
+NWFmMmM3NzlkNDg0MTc0Y2JmODM2YmJlNDFkMjEzMWFhZDZlM2Q2ZThmYmU3MjA1M2MiLAorICAg
+ICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1f
+YmVuY2htYXJrcy9tb2RlbHMvYzE0X3N1cHBseV9jaGFpbi5weSI6ICJjM2Y4MDY3OWEzZDI1NGIy
+MzczMTkzMTJmODU0YWY4ZDhhYTY4ZDNkYjljMzBhNzQ1NTdjYzk4OTFhZWNmMGJjIiwKKyAgICAi
+cmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2Jl
+bmNobWFya3MvbW9kZWxzL2MxNV9jbGVhcmFuY2UucHkiOiAiYTU5ODk4OGI5NTM3NmNmZTg1ODgy
+ZjhmZGJkOTNjOWViMDRiYmEyMGM1ZmE3Mjk0ZWI5ODk3M2U1Y2UwY2UyNyIsCisgICAgInJlY2hl
+bmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1h
+cmtzL21vZGVscy9jMTZfcmVzdGF1cmFudF9idXNpbmVzcy5weSI6ICJmNzY1NTQwNDZjNmRmZGRi
+MWM0ZjI0NGEwNTczMGNkOWQ1MGU1MDRkYzcyZWUxYTI2YzkyMjFhN2ViMzM0NjlhIiwKKyAgICAi
+cmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2Jl
+bmNobWFya3MvbW9kZWxzL2MxN19zaXJfZXBpZGVtaWMucHkiOiAiMDM4MjhlZTUxZWQ4NDVlNGVh
+OGIwOGE3NGU3YTczN2Y2NzQ5ZGUyZmRjNTQ0ZGRmMjFmYzU3NTRkMDFmMmRmYyIsCisgICAgInJl
+Y2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5j
+aG1hcmtzL21vZGVscy9jMThfbm9ubGluZWFyX2lkZW50aWZpY2F0aW9uLnB5IjogImExNmM1Yjg1
+MjFlYTAwZDk0ZDJkMGMxOWZmN2M0ODlkZGVjNWM5ZjE3MDRjZTRmMTgyYWVjNWExMDU5ZTRjYzYi
+LAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2Fy
+Z2VzaW1fYmVuY2htYXJrcy9tb2RlbHMvYzE5X2dyb3VuZHdhdGVyLnB5IjogImZkZjk2NzgwOGRk
+MDFiMTQwOTFhYWRmYWM2MGRlY2M3NTBkYzg4YWQ2MGI0MmE3YzNmM2RiOTI4YTM2ZGRmY2YiLAor
+ICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2Vz
+aW1fYmVuY2htYXJrcy9tb2RlbHMvYzIwX2NvbXBsZXhfcHJvZHVjdGlvbi5weSI6ICIyNTVhZjk2
+OWY3M2ZkYmI3Yjc3NjJjZmRlNzRhMGQ2MDUxMTIwZjNiYWQ4OGZkNWYxMWY3ZWE0ZTcwZTMyMDcy
+IiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9h
+cmdlc2ltX2JlbmNobWFya3MvbW9kZWxzL2MyMF9mbG93LnB5IjogIjhiZDRhODFkMWRiYTlmZDNm
+YzJlZjk5NWM1ODk1YWE0ZjFjMDZhMDkxN2RjM2VkNzJlY2UxMjQ2OWRiNGUyMjMiLAorICAgICJy
+ZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVu
+Y2htYXJrcy9tb2RlbHMvYzIwX2xheW91dC5weSI6ICIzOTQ4MjQ1MTVlYjE3YWIxNzk4YTU0M2Ri
+MjcyNDljNjUwZWQwYzhkOGI4NjdjY2ZlNTZiNmNiZjkzYTVkOWRiIiwKKyAgICAicmVjaGVubGFi
+b3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3Mv
+bW9kZWxzL2MyMF9wcm9kdWN0aW9uLnB5IjogIjU1MDA4ZWViYmFiZjkyMTQzNzNkOTc0NGJiMzcy
+YjE1NzM2NWM1MjRhYzViNDI0OTE3MTViYTQ0MTBiYjE3YjMiLAorICAgICJyZWNoZW5sYWJvci9r
+YXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9tb2Rl
+bHMvYzIxX3N0YXRlX2V2ZW50cy5weSI6ICJmMWU1YzM1ODU4OTU0YjY0MGU5NGJmODMyNWRjYWVj
+OTY3NWJiMmY2YWE2ZDI4MTBmYzJkZmY5YzI2YmFhNDIwIiwKKyAgICAicmVjaGVubGFib3Iva2F2
+aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3MvbW9kZWxz
+L2MyMl9xdWV1aW5nX3BvbGljaWVzLnB5IjogIjc1NjIyNTMwNDVjMDA5YjFiMTQ3NWFhYWQ5Y2Q0
+ZWIzZDRlMDEzNzFiNWVhZjZjYTA5NzJmZWIxZjQyOWRkOWUiLAorICAgICJyZWNoZW5sYWJvci9r
+YXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9tb2Rl
+bHMvY3AxX3BhcmFsbGVsLnB5IjogImNlYjM0ODg1ZDhkMWMzMDg2ODk0MjIwZmMzMGM4ZjFlNWI0
+MmMwMmIwODY3OWM4MTc0MDNjMjMxMWM5MWJkOWUiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFl
+dF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9tb2RlbHMvY3Ay
+X3BhcmFsbGVsX2FuZF9kaXN0cmlidXRlZC5weSI6ICJjZjlmNjUzM2M1NjQ4OWE0OTBkMjhmMGQ3
+ZTQwNjEwYmQ1MTY3NjUyOTRlNTlhNmFhODRkMDVmOGE2ZjczZWZkIiwKKyAgICAicmVjaGVubGFi
+b3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3Mv
+cGFyYWxsZWwucHkiOiAiMTc5MTcyNDliZjlhNTFkNWU4ZTFmMzI0MDYyMmY1ODE1Y2ZhMGU5NDVh
+YjczMGFlZjAwNWZjZGJlNzQ2ZTk0YyIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxn
+aXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL3BkZS5weSI6ICJkMTA4YWFh
+NTlkNDY0NWU5ZmM4MDJlODk1YTg5NDM5NzQ1MzVjOWVjZGVlMTMxOTE0NjA5MDI1MTY4OWE3YzYw
+IiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9h
+cmdlc2ltX2JlbmNobWFya3MvcnVudGltZS5weSI6ICIyNGU2Yzc0NmI4ODBhZDM0MTdhYmM2MGU0
+MGVjOWNiYTY0NzNmZmM2YmI0ZWJiZWY2MmFhZGZjNGIzZTAyZTkxIiwKKyAgICAicmVjaGVubGFi
+b3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3Mv
+c29sdmVycy9fX2luaXRfXy5weSI6ICJmMDkzMTdiNzEzYmFkZGU4OWUwOTg2NTNlNTFkNmViMzJj
+MTA2NzZkNmIyMjk1MTMxMzRlNDY4NDZhYTMzMDdhIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRh
+ZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9hcmdlc2ltX2JlbmNobWFya3Mvc29sdmVycy9f
+Y2xvY2sucHkiOiAiMzQzMmExOWIzODU4MDgxZDkzOThjOWI4MDUwOWMwYWI2YWMyMzA1OTJiMjE1
+NTcwN2I5ZmFjNDA0ZjhhMmRlMSIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0
+ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL3NvbHZlcnMvX2phY29iaWFuLnB5
+IjogIjAxY2VlNGNlY2UxODdiYTZiYWQ1MzIxOTE0NjUxMGVlYjQ2NGRiYTAyOWQ4NzM3NTBiNzUw
+MmViMzA3ZDU4NjciLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lz
+L29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9zb2x2ZXJzL19wb2x5bm9taWFsLnB5IjogImZl
+NzJhZWU4N2Y1ZWFhN2FiNWE1MGYwMjY4NWJlZTdjZWE3ODNiY2IyZDhjOGY4MmI0YmEzOTA2NTQ3
+ZGQ1MzgiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdp
+bmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9zb2x2ZXJzL2FkdmFuY2VkX3Fzcy5weSI6ICJhYzQ3MzJk
+MmE4ODg4NjEzMGRhZjhlOWFmYmI0NDUzYjliNGM2YzA4MWQyNmNjODM5MjIwMzI1ZWQwZGU0OWRj
+IiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9h
+cmdlc2ltX2JlbmNobWFya3Mvc29sdmVycy9iYWNrd2FyZF9xc3MucHkiOiAiYjI4NGNjMmZhMTc3
+ZWFiOTdiZjQxYmQ1MmZmZWZhMzVjMTkyNzM5ODcxN2RhNTU1OTU0Yjg3MGExNjM5ZmZiOSIsCisg
+ICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNp
+bV9iZW5jaG1hcmtzL3NvbHZlcnMvZGFlLnB5IjogImZmNThkMTA4NWFkM2IwYmI5MzBiYzQyMDEx
+NGVlNmRiYmY2OTE0ZjA2ZDVmNjJiZTU4ZTRmNmY3ZTY0ODhjNzIiLAorICAgICJyZWNoZW5sYWJv
+ci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9z
+b2x2ZXJzL2VtYmVkZGVkMjMucHkiOiAiODExMzgyMzVlMjMyMWEwOWU1Y2U4MTEzZWQwMzFmMWZk
+ZDc1YzgwNzBlYWQ2ZDI4N2E4NjBkZmZiZTZlOGY4MCIsCisgICAgInJlY2hlbmxhYm9yL2thdml0
+YWV0X3ZvbGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL3NvbHZlcnMv
+ZXhwbGljaXQucHkiOiAiZWEzNDU5NzE2N2QxNDJmZTFlZTkzNjMxZDE0MWY2ZGU3NjgxY2JmYTQ4
+NTcyYTgxZjhjMTMwZDQ2MDI3YzdjMiIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxn
+aXR0ZXIvYmFzaXMvb3JpZ2luYWwvYXJnZXNpbV9iZW5jaG1hcmtzL3NvbHZlcnMvbWl4ZWRfcXNz
+LnB5IjogIjQ4NWNlZTY2OWNmMTgwMDE2MjY0NzQwMDkwYTZjZWIxMDQyNzQ2ZGI2ZjM2NmMxOWIw
+NDVhYzNhOWI4YmJjODkiLAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jh
+c2lzL29yaWdpbmFsL2FyZ2VzaW1fYmVuY2htYXJrcy9zb2x2ZXJzL3Fzcy5weSI6ICIzZjA2MDhm
+NTJmYzAxZDI2NTg4NTY5ZjIxYjJkZDEzMjU1YjE3N2IzYWUwMzU0MThkYzRmNzMwZGE0YmNjMTRh
+IiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9h
+cmdlc2ltX2JlbmNobWFya3Mvc29sdmVycy9yb290cy5weSI6ICIxZWEyZjExYmFjZDM5MDg5NTE1
+NjE5OTk1MDY5YjdlMDNkYWUyZTY1MjRmZjdmOGYwMDllYmJiMGY1YWE4ODVmIiwKKyAgICAicmVj
+aGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9uc2FfZGV2cy9fX2lu
+aXRfXy5weSI6ICJlZmRmMDFhYmQ3ZDE0MWY3ZmNjNjIzZDg1Y2VlZTc0NGI3OTQxOTU1M2QwNmFi
+MmIzMGU0MGEyZTFmMmZlYTNlIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRl
+ci9iYXNpcy9vcmlnaW5hbC9uc2FfZGV2cy9jb252ZXJnZW5jZS5weSI6ICIzZDdhZDE4YWFlZGVm
+NGMyZmQzMjVmNjAxNDUwODg4OThkMTk2YmE3MTFhMDg3M2U0OWZkZmM5MWJhNGVjMGZjIiwKKyAg
+ICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9iYXNpcy9vcmlnaW5hbC9uc2FfZGV2
+cy9oeXBlcnRpbWUucHkiOiAiYjdjNTI5ZWFiZWY4MTdiYzNlMTVhY2JlZTRiZDQ0NTY2ZDMzNDk5
+YWFiNDcyODhlNDlmNGQzY2U1NWUxZTFkNiIsCisgICAgInJlY2hlbmxhYm9yL2thdml0YWV0X3Zv
+bGxnaXR0ZXIvYmFzaXMvb3JpZ2luYWwvbnNhX2RldnMvc2NoZWR1bGVyLnB5IjogIjRmZjI1ZDli
+ZDUzYTMxOTRkMTVhZTQxYjhhMjlhNzNiYzA4ZWIxNjBiYjIyOGRlYzQxYTYxZWRhMGViMTRjODMi
+LAorICAgICJyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVyL2Jhc2lzL3BvcHVsYXRpb25l
+bi5weSI6ICJiM2I1NzZjMTE5ZDdiNWIwN2IyMTJjNzFkMmYxMzY3NGY2ODhlMDMzNGY4ODVjZGY3
+NDFiZmYyYzA1ZTExN2NhIiwKKyAgICAicmVjaGVubGFib3Iva2F2aXRhZXRfdm9sbGdpdHRlci9i
+YXNpcy9yZWNobmVuLnB5IjogIjk4ZTJkNTA2ZjA1MGVjYjgxZTg3OTQ2N2RkNWMwY2YzOWUyNGE5
+MDZlZDNhNmU2MjVkZjc4MzZjNzlkMzk5M2UiLAorICAgICJyZWNoZW5sYWJvci9wZGVzX3BhcnRp
+dGlvbmllcnVuZy9xc3NfbGFuZ2xhdWYucHkiOiAiOThkNDVkY2VhNDZmNTYyYTRhMTczM2U2MzM3
+NzhmOGQyY2U5NWIxZGU4NDk1Zjk0MWM2NzVjZDU4Yjk1ZDFkYSIsCisgICAgInJlY2hlbmxhYm9y
+L3BkZXNfcGFydGl0aW9uaWVydW5nL3Jlc3RhcnRfa29tcGF0aWJpbGl0YWV0Lmpzb24iOiAiNDkz
+ZTlhYmYzNDEwNGRkMjQ5NmNlMTlmNDM1ODdmODg4YTM0MjU0YTk0NGU0N2NmOGFmYzdkYTk4Zjhj
+OTBiNCIsCisgICAgInJlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL3ZvbGxnaXR0ZXIu
+cHkiOiAiNjI5ZDEzNmI4YzI2N2RkZDg3Y2Y1ODA2YjhiYzU1NmU2YTZmOTVhYTc3ODY0YjAwZjY4
+MjQ3MmMyOWRjZWZiMyIKKyAgfSwKKyAgImFyY2hpdmVfc2hhMjU2IjogIjJhZTNiNmM4NmI4ZDNk
+ZDE3NjVhYjk0M2IxN2RhNzBlMzIxZDY4YzczMGRmMWJlNDhkNmEzNjNkNGY1ZjJkZWMiCit9CmRp
+ZmYgLS1naXQgYS9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19w
+YXJ0aXRpb25pZXJ1bmcvcHJlcGFyZV9kMnE5LnB5IGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNn
+YWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL3ByZXBhcmVfZDJxOS5weQpuZXcg
+ZmlsZSBtb2RlIDEwMDY0NAppbmRleCAwMDAwMDAwLi41YmJkZDRjCi0tLSAvZGV2L251bGwKKysr
+IGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9u
+aWVydW5nL3ByZXBhcmVfZDJxOS5weQpAQCAtMCwwICsxLDE3IEBACisiIiJSZXVzZSB0aGUgYXJj
+aGl2ZWQgRDJROSBjb2xsaXNpb24gYW5kIHBoeXNpY2FsIGJvdW5kYXJ5IGVxdWF0aW9ucyBpbiBh
+biBNUEkgaGFsbyBleHBlcmltZW50LiIiIgoraW1wb3J0IHN5cworZnJvbSBwYXRobGliIGltcG9y
+dCBQYXRoCitmcm9tIGJ1Y2hxdWVsbGVuIGltcG9ydCBDQVZJVFlfU09VUkNFLCByZWFkX2Jvb2tf
+c291cmNlCisKK3NvdXJjZSA9IHJlYWRfYm9va19zb3VyY2UoUGF0aChzeXMuYXJndlsxXSksIENB
+VklUWV9TT1VSQ0UgLyAnZDJxOS5jcHAnKS5kZWNvZGUoJ3V0Zi04JykKK1BhdGgoJ2QycTlfYm9v
+ay5jcHAnKS53cml0ZV90ZXh0KHNvdXJjZSkKK2tlcm5lbD1zb3VyY2Vbc291cmNlLmluZGV4KCdj
+b25zdGV4cHIgZG91YmxlIGxpZD0nKTpzb3VyY2UuaW5kZXgoJ2ludCBtYWluKCcpXQorZm9yIG9s
+ZCxuZXcgaW4gWworICAgICgnZG91YmxlICpfX3Jlc3RyaWN0IGIsaW50IG4saW50IHN0JywnZG91
+YmxlICpfX3Jlc3RyaWN0IGIsaW50LGludCBzdCcpLAorICAgICgnaW50IHksZG91YmxlIHJhdGUp
+eycsJ2ludCB5LGRvdWJsZSByYXRlLGludCBmaXJzdF94LGludCBlbmRfeCl7JyksCisgICAgKCdm
+b3IoaW50IHg9MTt4PG4tMTsrK3gpeycsJ2ZvcihpbnQgeD1maXJzdF94O3g8ZW5kX3g7Kyt4KXsn
+KSwKKyAgICAoJyAgICBlZGdlKGEsYixuLHN0LHBsLHksMCk7ZWRnZShhLGIsbixzdCxwbCx5LG4t
+MSk7JywnJyldOgorICAgIGlmIGtlcm5lbC5jb3VudChvbGQpICE9IDE6CisgICAgICAgIHJhaXNl
+IFZhbHVlRXJyb3IoZidEMlE5IHNvdXJjZSBkaWZmZXJzIGF0IGtlcm5lbCBtYXJrZXI6IHtvbGQh
+cn0nKQorICAgIGtlcm5lbD1rZXJuZWwucmVwbGFjZShvbGQsbmV3KQorUGF0aCgna2VybmVsX2xv
+Y2FsLmhwcCcpLndyaXRlX3RleHQoa2VybmVsKQpkaWZmIC0tZ2l0IGEvZG9jcy9sZWhyYnVjaC9n
+ZXNhbXRhdXNnYWJlL3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL3NrYWxpZXJ1bmcu
+cHkgYi9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19wYXJ0aXRp
+b25pZXJ1bmcvc2thbGllcnVuZy5weQppbmRleCAyYzllYzI2Li5mM2ZjODJmIDEwMDY0NAotLS0g
+YS9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19wYXJ0aXRpb25p
+ZXJ1bmcvc2thbGllcnVuZy5weQorKysgYi9kb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcmVj
+aGVubGFib3IvcGRlc19wYXJ0aXRpb25pZXJ1bmcvc2thbGllcnVuZy5weQpAQCAtMSw1ICsxLDYg
+QEAKICIiIlJlcGVhdCB0aGUgQ1AyIE1QSSBhbmQgZ3JvdXBlZCBmdWxsIHJ1bnMgb3IgdGhlIEMx
+OVIgYW5kIGNvbXBvbmVudHdpc2UgTFAgc2VyaWVzLiIiIgogaW1wb3J0IGFyZ3BhcnNlCitpbXBv
+cnQgY3N2CiBpbXBvcnQgaGFzaGxpYgogaW1wb3J0IGpzb24KIGltcG9ydCBvcwpAQCAtMTIsNiAr
+MTMsOCBAQCBmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKIAogaW1wb3J0IG51bXB5IGFzIG5wCiAK
+K2Zyb20gYnVjaHF1ZWxsZW4gaW1wb3J0IENBVklUWV9TT1VSQ0UsIHJlYWRfYm9va19zb3VyY2UK
+KwogSEVSRSA9IFBhdGgoX19maWxlX18pLnJlc29sdmUoKS5wYXJlbnQKIEZMQUdTID0gWyctc3Rk
+PWMrKzIwJywgJy1PMycsICctbWFyY2g9bmF0aXZlJywgJy1mZnAtY29udHJhY3Q9b2ZmJywgJy1X
+YWxsJywgJy1XZXh0cmEnLCAnLVdlcnJvciddCiBMUF9DT1VOVFMgPSAoMSwgMiwgNCwgOCkKQEAg
+LTI0LDI0ICsyNywxNiBAQCBkZWYgZGlnZXN0KHBhdGgpOgogCiBkZWYgcHJlcGFyZShyZXBvLCB3
+b3JrKToKICAgICB3b3JrLm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKLSAgICBz
+cmNwYXRoID0gJ3JlY2hlbmxhYm9yL2thdml0YWV0X3ZvbGxnaXR0ZXIvc3JjLycKLSAgICBhcmNo
+aXZlID0gcmVwbyAvICdkb2NzL2xlaHJidWNoL2dlc2FtdGF1c2dhYmUvcGFrZXRlL0xhYm9ycXVl
+bGxlbi56aXAnCi0gICAgaWYgYXJjaGl2ZS5leGlzdHMoKToKLSAgICAgICAgd2l0aCB6aXBmaWxl
+LlppcEZpbGUoYXJjaGl2ZSkgYXMgc291cmNlczoKLSAgICAgICAgICAgIG9yaWdpbmFsID0gc291
+cmNlcy5yZWFkKHNyY3BhdGggKyAnZ3J1cHBlbl9xc3MuY3BwJykuZGVjb2RlKCkKLSAgICAgICAg
+ICAgIG1hcmtzID0gc291cmNlcy5yZWFkKHNyY3BhdGggKyAnemVpdHB1bmt0ZS50eHQnKQotICAg
+IGVsc2U6Ci0gICAgICAgIG9yaWdpbmFsID0gKHJlcG8gLyBzcmNwYXRoIC8gJ2dydXBwZW5fcXNz
+LmNwcCcpLnJlYWRfdGV4dCgpCi0gICAgICAgIG1hcmtzID0gKHJlcG8gLyBzcmNwYXRoIC8gJ3pl
+aXRwdW5rdGUudHh0JykucmVhZF9ieXRlcygpCisgICAgb3JpZ2luYWwgPSByZWFkX2Jvb2tfc291
+cmNlKHJlcG8sIENBVklUWV9TT1VSQ0UgLyAnZ3J1cHBlbl9xc3MuY3BwJykuZGVjb2RlKCd1dGYt
+OCcpCisgICAgbWFya3MgPSByZWFkX2Jvb2tfc291cmNlKHJlcG8sIENBVklUWV9TT1VSQ0UgLyAn
+emVpdHB1bmt0ZS50eHQnKQogICAgIGdyaWQgPSBvcmlnaW5hbFtvcmlnaW5hbC5pbmRleCgnZXh0
+ZXJuICJDIicpOm9yaWdpbmFsLmluZGV4KCdpbmxpbmUgZG91YmxlIGRlZmVjdCcpXQogICAgICh3
+b3JrLyd3aXJiZWxfZ2l0dGVyLmhwcCcpLndyaXRlX3RleHQoZ3JpZCkKICAgICAod29yay8nbWFy
+a3MnKS53cml0ZV9ieXRlcyhtYXJrcykKICAgICB3aXRoIHppcGZpbGUuWmlwRmlsZShIRVJFLydQ
+REVTX1BhcnRpdGlvbmllcnVuZ19NZXNzcGFrZXQuemlwJykgYXMgZGF0YToKICAgICAgICAgZm9y
+IG5hbWUgaW4gZGF0YS5uYW1lbGlzdCgpOgotICAgICAgICAgICAgaWYgbmFtZS5zdGFydHN3aXRo
+KCdjMTlfbm9tLycpIG9yIG5hbWUgaW4gKCdzcGFyc2VfcGRlcy5jcHAnLCAnY2F2aXR5X3BkZXMu
+cHknLAotICAgICAgICAgICAgICAgICAgICAncnVuX3NwYXJzZS5weScsICdwYXJ0aXRpb25zLnB5
+JywgJ2QycTlfaGFsb3MuY3BwJywgJ3ByZXBhcmVfZDJxOS5weScpOgorICAgICAgICAgICAgaWYg
+bmFtZS5zdGFydHN3aXRoKCdjMTlfbm9tLycpIG9yIG5hbWUgaW4gKCdzcGFyc2VfcGRlcy5jcHAn
+LCAncnVuX3NwYXJzZS5weScsICdwYXJ0aXRpb25zLnB5JywgJ2QycTlfaGFsb3MuY3BwJyk6CiAg
+ICAgICAgICAgICAgICAgZGF0YS5leHRyYWN0KG5hbWUsIHdvcmspCi0gICAgc3VicHJvY2Vzcy5y
+dW4oW3N5cy5leGVjdXRhYmxlLCAncHJlcGFyZV9kMnE5LnB5Jywgc3RyKHJlcG8pXSwgY3dkPXdv
+cmssIGNoZWNrPVRydWUpCisgICAgc3VicHJvY2Vzcy5ydW4oW3N5cy5leGVjdXRhYmxlLCBzdHIo
+SEVSRS8ncHJlcGFyZV9kMnE5LnB5JyksIHN0cihyZXBvKV0sIGN3ZD13b3JrLCBjaGVjaz1UcnVl
+KQogICAgIHN1YnByb2Nlc3MucnVuKFsnbXBpY3h4JywgJy1ET01QSV9TS0lQX01QSUNYWCcsICpG
+TEFHUywgJy1mb3Blbm1wLXNpbWQnLAogICAgICAgICAgICAgICAgICAgICAnZDJxOV9oYWxvcy5j
+cHAnLCAnLW8nLCAnZDJxOV9oYWxvcyddLCBjd2Q9d29yaywgY2hlY2s9VHJ1ZSkKICAgICBzdWJw
+cm9jZXNzLnJ1bihbJ21waWN4eCcsICctRE9NUElfU0tJUF9NUElDWFgnLCAqRkxBR1MsICdzcGFy
+c2VfcGRlcy5jcHAnLApAQCAtOTEsNyArODYsNyBAQCBkZWYgYzE5KHdvcmspOgogZGVmIHByZWZp
+eChyZXBvLCB3b3JrKToKICAgICBmb3Igb3JkZXIsIGxheW91dCBpbiBbKDMsJ3Jvd3MnKSwoNCwn
+dGlsZXMnKV06CiAgICAgICAgIHdpdGggKHdvcmsvZidxc3N7b3JkZXJ9LWxwcy5qc29ubCcpLm9w
+ZW4oJ3cnKSBhcyBvdXQ6Ci0gICAgICAgICAgICBzdWJwcm9jZXNzLnJ1bihbc3lzLmV4ZWN1dGFi
+bGUsICdjYXZpdHlfcGRlcy5weScsIHN0cihyZXBvKSwgJy0tb3JkZXInLCBzdHIob3JkZXIpLAor
+ICAgICAgICAgICAgc3VicHJvY2Vzcy5ydW4oW3N5cy5leGVjdXRhYmxlLCBzdHIoSEVSRS8nY2F2
+aXR5X3BkZXMucHknKSwgc3RyKHJlcG8pLCAnLS1vcmRlcicsIHN0cihvcmRlciksCiAgICAgICAg
+ICAgICAgICAgICAgICAgICAgICAgJy0tc2VnbWVudHMnLCc4JywnLS1yYW5rcycsICptYXAoc3Ry
+LCBMUF9DT1VOVFMpLCAnLS1tb2RlcycsJ2NvbnNlcnZhdGl2ZScsCiAgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgJy0tbGF5b3V0cycsbGF5b3V0LCctLXJlcGVhdHMnLCczJ10sIGN3ZD13b3Jr
+LCBzdGRvdXQ9b3V0LCBjaGVjaz1UcnVlKQogCkBAIC0xMTEsMTAgKzEwNiw1NiBAQCBkZWYgZ3Jv
+dXBzKHdvcmspOgogICAgICAgICBwZW5kaW5nLnJlcGxhY2UocmVjb3JkKQogCiAKK2RlZiBzbW9r
+ZShyZXBvLCB3b3JrKToKKyAgICAjIEZpeGVkIHNob3J0IGhvcml6b25zIGRpc3Rpbmd1aXNoIGEg
+ZnVuY3Rpb25hbCBwcm9iZSBmcm9tIGEgdGltaW5nIHN0dWR5LgorICAgIGlmIGxlbihvcy5zY2hl
+ZF9nZXRhZmZpbml0eSgwKSkgPCAyOgorICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCdUaGUgc2hv
+cnQgTVBJL0xQIHByb2JlIHJlcXVpcmVzIHR3byBhdmFpbGFibGUgQ1BVcycpCisgICAgZmllbGRz
+ID0gW10KKyAgICBmb3IgcmFua3MgaW4gKDEsIDIpOgorICAgICAgICB0YXJnZXQgPSBmJ3Ntb2tl
+LW1waS17cmFua3N9JworICAgICAgICBwcm9jID0gc3VicHJvY2Vzcy5ydW4oWydtcGlleGVjJywg
+Jy0tb3ZlcnN1YnNjcmliZScsICctLWJpbmQtdG8nLCAnbm9uZScsCisgICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgJy1uJywgc3RyKHJhbmtzKSwgJy4vZDJxOV9oYWxvcycsICcxJywgc3Ry
+KHJhbmtzKSwKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAnMTYnLCB0YXJnZXRdLCBj
+d2Q9d29yaywgY2hlY2s9VHJ1ZSwgdGV4dD1UcnVlLAorICAgICAgICAgICAgICAgICAgICAgICAg
+ICAgICAgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGltZW91dD02MCkKKyAgICAgICAgcm93ID0ganNv
+bi5sb2Fkcyhwcm9jLnN0ZG91dC5zcGxpdGxpbmVzKClbLTFdKQorICAgICAgICBmaWVsZCA9IHdv
+cmsvZid7dGFyZ2V0fS5maWVsZHMnCisgICAgICAgIGlmIHJvd1snc3RlcHMnXSAhPSAxNiBvciBy
+b3dbJ3JhbmtzJ10gIT0gcmFua3Mgb3IgZmllbGQuc3RhdCgpLnN0X3NpemUgIT0gMyoyNTcqMjU3
+Kjg6CisgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCdJbmNvbXBsZXRlIE1QSSBzbW9rZSBw
+cm9iZScpCisgICAgICAgIGZpZWxkcy5hcHBlbmQoZGlnZXN0KGZpZWxkKSkKKyAgICBpZiBmaWVs
+ZHNbMF0gIT0gZmllbGRzWzFdOgorICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCdUd28tcmFuayBN
+UEkgZmllbGQgZGlmZmVycyBmcm9tIHRoZSBvbmUtcmFuayBmaWVsZCcpCisKKyAgICAod29yay8n
+c21va2UtbWFya3MnKS53cml0ZV90ZXh0KCcxNlxuJykKKyAgICBjcHUgPSBzdHIobWluKG9zLnNj
+aGVkX2dldGFmZmluaXR5KDApKSkKKyAgICBmb3Igb3JkZXIgaW4gKDMsIDQpOgorICAgICAgICB0
+YXJnZXQgPSBmJ3Ntb2tlLWdxc3N7b3JkZXJ9JworICAgICAgICBzdWJwcm9jZXNzLnJ1bihbJ3Rh
+c2tzZXQnLCAnLWMnLCBjcHUsICcuL2dxJywgJzI1NycsIHN0cihvcmRlciksICcwLjAwMScsCisg
+ICAgICAgICAgICAgICAgICAgICAgICAnc21va2UtbWFya3MnLCB0YXJnZXRdLCBjd2Q9d29yaywg
+Y2hlY2s9VHJ1ZSwgdGltZW91dD02MCkKKyAgICAgICAgd2l0aCAod29yay90YXJnZXQvJ2hpc3Rv
+cnkuY3N2Jykub3BlbihuZXdsaW5lPScnKSBhcyBzb3VyY2U6CisgICAgICAgICAgICBoaXN0b3J5
+ID0gbGlzdChjc3YuRGljdFJlYWRlcihzb3VyY2UpKQorICAgICAgICBmaWVsZCA9IHdvcmsvdGFy
+Z2V0Lyd6XzE2LmJpbicKKyAgICAgICAgaWYgKGxlbihoaXN0b3J5KSAhPSAxIG9yIGludChoaXN0
+b3J5WzBdWyd0aWNrJ10pICE9IDE2CisgICAgICAgICAgICAgICAgb3IgZmllbGQuc3RhdCgpLnN0
+X3NpemUgIT0gMjU1KjI1NSo4KToKKyAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZidJbmNv
+bXBsZXRlIGdyb3VwZWQgUVNTe29yZGVyfSBzbW9rZSBwcm9iZScpCisgICAgICAgIHJlc3VsdCA9
+IHN1YnByb2Nlc3MucnVuKFtzeXMuZXhlY3V0YWJsZSwgc3RyKEhFUkUvJ2Nhdml0eV9wZGVzLnB5
+JyksIHN0cihyZXBvKSwKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICctLW9yZGVy
+Jywgc3RyKG9yZGVyKSwgJy0tc2VnbWVudHMnLCAnMScsICctLXJhbmtzJywgJzEnLCAnMicsCisg
+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAnLS1tb2RlcycsICdjb25zZXJ2YXRpdmUn
+LCAnLS1sYXlvdXRzJywgJ3Jvd3MnLCAnLS1yZXBlYXRzJywgJzEnXSwKKyAgICAgICAgICAgICAg
+ICAgICAgICAgICAgICAgICAgY3dkPXdvcmssIGNoZWNrPVRydWUsIHRleHQ9VHJ1ZSwgY2FwdHVy
+ZV9vdXRwdXQ9VHJ1ZSwgdGltZW91dD05MCkKKyAgICAgICAgcm93cyA9IFtqc29uLmxvYWRzKGxp
+bmUpIGZvciBsaW5lIGluIHJlc3VsdC5zdGRvdXQuc3BsaXRsaW5lcygpXQorICAgICAgICBpZiAo
+eyhyb3dbJ3JhbmtzJ10sIHJvd1snc2VnbWVudHMnXSwgcm93WydkaXN0aW5jdF9wcm9jZXNzZXMn
+XSkgZm9yIHJvdyBpbiByb3dzfQorICAgICAgICAgICAgICAgICE9IHsoMSwgMSwgMSksICgyLCAx
+LCAyKX0gb3IgbGVuKHJvd3MpICE9IDIKKyAgICAgICAgICAgICAgICBvciBhbnkocm93WydkaWdl
+c3QnXSAhPSByb3dbJ29yYWNsZV9zaGEyNTYnXSBmb3Igcm93IGluIHJvd3MpKToKKyAgICAgICAg
+ICAgIHJhaXNlIFZhbHVlRXJyb3IoZidJbmNvbXBsZXRlIExQIFFTU3tvcmRlcn0gc21va2UgcHJv
+YmUnKQorICAgICAgICAod29yay9mJ3t0YXJnZXR9LWxwLmpzb25sJykud3JpdGVfdGV4dChyZXN1
+bHQuc3Rkb3V0KQorICAgIHByaW50KGpzb24uZHVtcHMoeydtcGknOiB7J3RpY2snOiAxNiwgJ3Jh
+bmtzJzogWzEsIDJdLCAnZmllbGRfc2hhMjU2JzogZmllbGRzWzBdfSwKKyAgICAgICAgICAgICAg
+ICAgICAgICAnZ3JvdXBzJzogeyd0aWNrJzogMTYsICdvcmRlcnMnOiBbMywgNF19LAorICAgICAg
+ICAgICAgICAgICAgICAgICdscCc6IHsnc2VnbWVudHMnOiAxLCAncmFua3MnOiBbMSwgMl0sICdv
+cmRlcnMnOiBbMywgNF19fSkpCisKKwogaWYgX19uYW1lX18gPT0gJ19fbWFpbl9fJzoKICAgICBw
+YXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcihkZXNjcmlwdGlvbj1fX2RvY19fKQotICAg
+IHBhcnNlci5hZGRfYXJndW1lbnQoJ2FjdGlvbicsIGNob2ljZXM9WydwcmVwYXJlJywnbGJtJywn
+YzE5JywncHJlZml4JywnZ3JvdXBzJ10pCi0gICAgcGFyc2VyLmFkZF9hcmd1bWVudCgncmVwbycs
+IHR5cGU9UGF0aCwgaGVscD0ncmVwb3NpdG9yeSBjaGVja291dCBjb250YWluaW5nIHRoZSBwdWJs
+aXNoZWQgYm9vaycpCisgICAgcGFyc2VyLmFkZF9hcmd1bWVudCgnYWN0aW9uJywgY2hvaWNlcz1b
+J3ByZXBhcmUnLCdsYm0nLCdjMTknLCdwcmVmaXgnLCdncm91cHMnLCdzbW9rZSddKQorICAgIHBh
+cnNlci5hZGRfYXJndW1lbnQoJ3JlcG8nLCB0eXBlPVBhdGgsIGhlbHA9J3JlcG9zaXRvcnkgY2hl
+Y2tvdXQgb3IgZXh0cmFjdGVkIGZ1bGwgb2ZmbGluZSBsYWIgcm9vdCcpCiAgICAgcGFyc2VyLmFk
+ZF9hcmd1bWVudCgnd29yaycsIHR5cGU9UGF0aCwgaGVscD0nYSBzZXBhcmF0ZSBtZWFzdXJlbWVu
+dCBkaXJlY3RvcnknKQogICAgIGFyZ3MgPSBwYXJzZXIucGFyc2VfYXJncygpCiAgICAgcmVwbywg
+d29yayA9IGFyZ3MucmVwby5yZXNvbHZlKCksIGFyZ3Mud29yay5yZXNvbHZlKCkKQEAgLTEyOCw2
+ICsxNjksOCBAQCBpZiBfX25hbWVfXyA9PSAnX19tYWluX18nOgogICAgICAgICBsYm0od29yaykK
+ICAgICBlbGlmIGFyZ3MuYWN0aW9uID09ICdncm91cHMnOgogICAgICAgICBncm91cHMod29yaykK
+KyAgICBlbGlmIGFyZ3MuYWN0aW9uID09ICdzbW9rZSc6CisgICAgICAgIHNtb2tlKHJlcG8sIHdv
+cmspCiAgICAgZWxpZiBhcmdzLmFjdGlvbiA9PSAnYzE5JzoKICAgICAgICAgYzE5KHdvcmspCiAg
+ICAgZWxzZToKZGlmZiAtLWdpdCBhL2RvY3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5s
+YWJvci9wZGVzX3BhcnRpdGlvbmllcnVuZy9za2FsaWVydW5nX3BydWVmZW4ucHkgYi9kb2NzL2xl
+aHJidWNoL2dlc2FtdGF1c2dhYmUvcmVjaGVubGFib3IvcGRlc19wYXJ0aXRpb25pZXJ1bmcvc2th
+bGllcnVuZ19wcnVlZmVuLnB5CmluZGV4IGY2YTI3OTguLmI4YWY3NTcgMTAwNjQ0Ci0tLSBhL2Rv
+Y3MvbGVocmJ1Y2gvZ2VzYW10YXVzZ2FiZS9yZWNoZW5sYWJvci9wZGVzX3BhcnRpdGlvbmllcnVu
+Zy9za2FsaWVydW5nX3BydWVmZW4ucHkKKysrIGIvZG9jcy9sZWhyYnVjaC9nZXNhbXRhdXNnYWJl
+L3JlY2hlbmxhYm9yL3BkZXNfcGFydGl0aW9uaWVydW5nL3NrYWxpZXJ1bmdfcHJ1ZWZlbi5weQpA
+QCAtMzQsNiArMzQsMjUgQEAgZGVmIGNoZWNrX2NvbXBvbmVudF9zdGF0dXMocmVjb3JkKToKICAg
+ICAgICAgcmFpc2UgVmFsdWVFcnJvcignSW52YWxpZCBjb21wb25lbnQgcnVuIHN0YXR1cycpCiAK
+IAorZGVmIHBhaXJlZF9jMTlfY29uc2VydmF0aXZlKCk6CisgICAgYXJjaGl2ZV9uYW1lLCBkYXRh
+X25hbWUgPSAnUERFU19QYXJ0aXRpb25pZXJ1bmdfTWVzc3Bha2V0LnppcCcsICdjMTlfcGFpcmVk
+Lmpzb25sJworICAgIHdpdGggemlwZmlsZS5aaXBGaWxlKEhFUkUvYXJjaGl2ZV9uYW1lKSBhcyB6
+OgorICAgICAgICBzYW1wbGVzID0gbGluZXMoeiwgZGF0YV9uYW1lKQorICAgIG1lZGlhbnMgPSBb
+XQorICAgIGZvciByYW5rcyBpbiAoMSwgOCk6CisgICAgICAgIHJvd3MgPSBbciBmb3IgciBpbiBz
+YW1wbGVzIGlmIHJbJ2Nhc2UnXSA9PSAnYzE5X25vbScgYW5kIHJbJ21vZGUnXSA9PSAnY29uc2Vy
+dmF0aXZlJworICAgICAgICAgICAgICAgIGFuZCByWydyYW5rcyddID09IHJhbmtzIGFuZCByWyds
+YXlvdXQnXSA9PSAoJ29uZScgaWYgcmFua3MgPT0gMSBlbHNlICd3ZWlnaHRlZCcpXQorICAgICAg
+ICBpZiBzb3J0ZWQoclsncmVwZWF0J10gZm9yIHIgaW4gcm93cykgIT0gWzEsIDIsIDNdIG9yIG5v
+dCBhbGwoCisgICAgICAgICAgICAgICAgclsnd2luZG93J10gPT0gMTA4MDAwIGFuZCByWyd2ZXJp
+ZmllZCddIGFuZCByWydjb21taXR0ZWQnXSA9PSA2NTI5MgorICAgICAgICAgICAgICAgIGFuZCBy
+Wydyb2xsYmFja3MnXSA9PSAwIGFuZCBtYXRoLmlzZmluaXRlKHJbJ3dhbGxfcyddKSBhbmQgclsn
+d2FsbF9zJ10gPiAwCisgICAgICAgICAgICAgICAgYW5kIHJbJ3NhZmVfY3V0cyddID09ICg4IGlm
+IHJhbmtzID09IDEgZWxzZSAxMTU1NikgZm9yIHIgaW4gcm93cyk6CisgICAgICAgICAgICByYWlz
+ZSBWYWx1ZUVycm9yKCdJbnZhbGlkIHBhaXJlZCBDMTlSIHNlcmllcycpCisgICAgICAgIG1lZGlh
+bnMuYXBwZW5kKHN0YXRpc3RpY3MubWVkaWFuKHJbJ3dhbGxfcyddIGZvciByIGluIHJvd3MpKQor
+ICAgIHJldHVybiB7J2FyY2hpdmUnOiBhcmNoaXZlX25hbWUsICdkYXRhJzogZGF0YV9uYW1lLCAn
+cmVwZWF0cyc6IDMsCisgICAgICAgICAgICAncm93cyc6IFt7J3JhbmtzJzogcmFua3MsICdtZWRp
+YW5fcyc6IHdhbGwsICdzcGVlZHVwJzogbWVkaWFuc1swXS93YWxsfQorICAgICAgICAgICAgICAg
+ICAgICAgZm9yIHJhbmtzLCB3YWxsIGluIHppcCgoMSwgOCksIG1lZGlhbnMsIHN0cmljdD1UcnVl
+KV19CisKKwogZGVmIHN1bW1hcmllcygpOgogICAgIGJhc2VsaW5lID0ganNvbi5sb2FkcygoSEVS
+RS8ndm9sbGdpdHRlci5qc29uJykucmVhZF90ZXh0KCkpCiAgICAgd2l0aCB6aXBmaWxlLlppcEZp
+bGUoSEVSRS8nU2thbGllcnVuZ19NZXNzZGF0ZW4uemlwJykgYXMgejoKQEAgLTY4LDYgKzg3LDkg
+QEAgZGVmIHN1bW1hcmllcygpOgogICAgICAgICAgICAgICAgIHNwYXJzZVttb2RlXS5hcHBlbmQo
+eydyYW5rcyc6cCwnbWVkaWFuX3MnOnN0YXRpc3RpY3MubWVkaWFuKHJbJ3dhbGxfcyddIGZvciBy
+IGluIHJvd3MpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICdtZWRpYW5f
+bGF1bmNoZXJfcyc6c3RhdGlzdGljcy5tZWRpYW4oclsnbGF1bmNoZXJfd2FsbF9zJ10gZm9yIHIg
+aW4gcm93cyksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgJ3JvbGxiYWNr
+cyc6cm93c1swXVsncm9sbGJhY2tzJ10sJ21lYW5fc2FmZSc6cm93c1swXVsnc2FmZV9tZWFuJ119
+KQorICAgICAgICBmb3Igcm93cyBpbiBzcGFyc2UudmFsdWVzKCk6CisgICAgICAgICAgICBmb3Ig
+cm93IGluIHJvd3M6CisgICAgICAgICAgICAgICAgcm93WydzcGVlZHVwJ10gPSByb3dzWzBdWydt
+ZWRpYW5fcyddIC8gcm93WydtZWRpYW5fcyddCiAgICAgICAgIHByZWZpeCwgZ3JvdXBzLCBjb21w
+b25lbnRzID0ge30sIHt9LCB7fQogICAgICAgICBmb3Igb3JkZXIgaW4gKDMsNCk6CiAgICAgICAg
+ICAgICBrZXkgPSBzdHIob3JkZXIpCkBAIC0xMTIsNyArMTM0LDggQEAgZGVmIHN1bW1hcmllcygp
+OgogICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoJ0ludmFsaWQgZ3JvdXAgY29tcGFy
+aXNvbnMnKQogICAgICAgICAgICAgZ3JvdXBzW29yZGVyXVsnbWF4X3JlbF9sMl9kb3A4NTMnXSA9
+IG1heChyb3dbJ2RvcDg1MyddWydyZWxhdGl2ZV9sMiddIGZvciByb3cgaW4gY2hlY2tzKQogICAg
+ICAgICAgICAgZ3JvdXBzW29yZGVyXVsnbWF4X3JlbF9sMl9sYm0nXSA9IG1heChyb3dbJ2xibSdd
+WydyZWxhdGl2ZV9sMiddIGZvciByb3cgaW4gY2hlY2tzKQotICAgIHJldHVybiB7J21waSc6IG1w
+aSwnYzE5Jzogc3BhcnNlLCdjb21wb25lbnRfcHJlZml4JzogcHJlZml4LCdncm91cHMnOiBncm91
+cHMsJ2NvbXBvbmVudF9zdGF0dXMnOiBjb21wb25lbnRzfQorICAgIHJldHVybiB7J21waSc6IG1w
+aSwgJ2MxOSc6IHNwYXJzZSwgJ2MxOV9wYWlyZWRfY29uc2VydmF0aXZlJzogcGFpcmVkX2MxOV9j
+b25zZXJ2YXRpdmUoKSwKKyAgICAgICAgICAgICdjb21wb25lbnRfcHJlZml4JzogcHJlZml4LCAn
+Z3JvdXBzJzogZ3JvdXBzLCAnY29tcG9uZW50X3N0YXR1cyc6IGNvbXBvbmVudHN9CiAKIAogZGVm
+IHZlcmlmeV9maWVsZF9hcmNoaXZlcygpOgotLSAKMi41My4wCgoKRnJvbSA4NWE1MTIyZjc4N2Qw
+MDY2NjUwNzNlZDdkOGUyMWRkN2UxNmE2YjY4IE1vbiBTZXAgMTcgMDA6MDA6MDAgMjAwMQpGcm9t
+OiBDaHJpc3RpYW4gU3RlbnplbCA8Y2hyaXN0aWFuLnN0ZW56ZWxAb3R0LmNvbT4KRGF0ZTogVGh1
+LCAyNiBOb3YgMjAyNiAyMjowMzozNCArMDEwMApTdWJqZWN0OiBbUEFUQ0ggMi8yXSBDaGVjayBQ
+REVTIHByb3ZlbmFuY2UgYW5kIHBvcnRhYmxlIGtlcm5lbCBwcmVwYXJhdGlvbgoKLS0tCiB0ZXN0
+cy90ZXN0X2NwMl9wZGVzX2xhYi5weSB8IDM3ICsrKysrKysrKysrKysrKysrKysrKysrKysrKysr
+KysrKysrKysKIDEgZmlsZSBjaGFuZ2VkLCAzNyBpbnNlcnRpb25zKCspCgpkaWZmIC0tZ2l0IGEv
+dGVzdHMvdGVzdF9jcDJfcGRlc19sYWIucHkgYi90ZXN0cy90ZXN0X2NwMl9wZGVzX2xhYi5weQpp
+bmRleCAxMmUyNTg0Li4zYThkYjFjIDEwMDY0NAotLS0gYS90ZXN0cy90ZXN0X2NwMl9wZGVzX2xh
+Yi5weQorKysgYi90ZXN0cy90ZXN0X2NwMl9wZGVzX2xhYi5weQpAQCAtNDMsNiArNDMsNDMgQEAg
+Y2xhc3MgQ3AyUGRlc0xhYlRlc3RzKHVuaXR0ZXN0LlRlc3RDYXNlKToKICAgICAgICAgICAgIHNl
+bGYuYXNzZXJ0Tm90RXF1YWwoc3VicHJvY2Vzcy5ydW4oY29tbWFuZCwgY2hlY2s9RmFsc2UsIGNh
+cHR1cmVfb3V0cHV0PVRydWUpLnJldHVybmNvZGUsIDApCiAgICAgICAgICAgICBzZWxmLmFzc2Vy
+dEZhbHNlKChyb290IC8gJ2dxc3MzL3J1bi5qc29uJykuZXhpc3RzKCkpCiAKKyAgICBkZWYgdGVz
+dF9jMTlfYXJjaGl2ZXNfa2VlcF9kaXN0aW5jdF9yZXBldGl0aW9uc19hbmRfc3BlZWR1cF9iYXNl
+bGluZXMoc2VsZik6CisgICAgICAgIHZlcmlmeSA9IHJ1bl9wYXRoKHN0cihMQUIgLyAnc2thbGll
+cnVuZ19wcnVlZmVuLnB5JykpCisgICAgICAgIHJlc3VsdCA9IHZlcmlmeVsnc3VtbWFyaWVzJ10o
+KQorICAgICAgICBwYWlyZWQgPSByZXN1bHRbJ2MxOV9wYWlyZWRfY29uc2VydmF0aXZlJ10KKyAg
+ICAgICAgc2NhbGluZyA9IHJlc3VsdFsnYzE5J11bJ2NvbnNlcnZhdGl2ZSddCisgICAgICAgIHNl
+bGYuYXNzZXJ0RXF1YWwoKHBhaXJlZFsnYXJjaGl2ZSddLCBwYWlyZWRbJ2RhdGEnXSwgcGFpcmVk
+WydyZXBlYXRzJ10pLAorICAgICAgICAgICAgICAgICAgICAgICAgICgnUERFU19QYXJ0aXRpb25p
+ZXJ1bmdfTWVzc3Bha2V0LnppcCcsICdjMTlfcGFpcmVkLmpzb25sJywgMykpCisgICAgICAgIGZv
+ciByb3dzLCB0aW1lcyBpbiAoKHBhaXJlZFsncm93cyddLCBbMzEuNywgMzUzLjldKSwgKHNjYWxp
+bmcsIFszNy42LCAzODMuN10pKToKKyAgICAgICAgICAgIG9uZSwgZWlnaHQgPSByb3dzWzBdLCBy
+b3dzWy0xXQorICAgICAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChbb25lWydyYW5rcyddLCBlaWdo
+dFsncmFua3MnXV0sIFsxLCA4XSkKKyAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoW3JvdW5k
+KHJbJ21lZGlhbl9zJ10gKiAxMDAwLCAxKSBmb3IgciBpbiAob25lLCBlaWdodCldLCB0aW1lcykK
+KyAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoZWlnaHRbJ3NwZWVkdXAnXSwgb25lWydtZWRp
+YW5fcyddIC8gZWlnaHRbJ21lZGlhbl9zJ10pCisKKyAgICBkZWYgdGVzdF9mcm96ZW5fcmVzdGFy
+dF9zb3VyY2VzX2FuZF9zZWVkX2hhc2hlcyhzZWxmKToKKyAgICAgICAgY2hlY2sgPSBydW5fcGF0
+aChzdHIoTEFCIC8gJ2ZvcnRzZXR6dW5nc3Byb2JlLnB5JykpCisgICAgICAgIG1hbmlmZXN0ID0g
+Y2hlY2tbJ3ZlcmlmeV9tYW5pZmVzdCddKCkKKyAgICAgICAgc2VsZi5hc3NlcnROb3RFcXVhbCht
+YW5pZmVzdFsnaGlzdG9yaWNhbF9pbnRlZ3JhdG9yX3NoYTI1NiddLAorICAgICAgICAgICAgICAg
+ICAgICAgICAgICAgIG1hbmlmZXN0Wydjb250aW51YXRpb25faW50ZWdyYXRvcl9zaGEyNTYnXSkK
+KyAgICAgICAgc2VsZi5hc3NlcnRGYWxzZShtYW5pZmVzdFsnaGlzdG9yaWNhbF9pbnRlZ3JhdG9y
+X2J5dGVzX2F2YWlsYWJsZSddKQorICAgICAgICBzZWxmLmFzc2VydEVxdWFsKG1hbmlmZXN0Wydy
+dW50aW1lJ10sIHsncHl0aG9uJzogJzMuMTIuMTQnLCAnbnVtcHknOiAnMi4zLjUnLCAnc2NpcHkn
+OiAnMS4xNy4wJ30pCisKKyAgICBkZWYgdGVzdF9tcGlfa2VybmVsX3ByZXBhcmF0aW9uX3dvcmtz
+X3dpdGhvdXRfY2hlY2tvdXRfYXJjaGl2ZShzZWxmKToKKyAgICAgICAgd2l0aCB0ZW1wZmlsZS5U
+ZW1wb3JhcnlEaXJlY3RvcnkoKSBhcyB0bXA6CisgICAgICAgICAgICByb290ID0gUGF0aCh0bXAp
+CisgICAgICAgICAgICBvZmZsaW5lLCBvdXRwdXQxLCBvdXRwdXQyID0gKHJvb3QgLyBuYW1lIGZv
+ciBuYW1lIGluICgnb2ZmbGluZScsICdhJywgJ2InKSkKKyAgICAgICAgICAgIGZvciBwYXRoIGlu
+IChvZmZsaW5lLCBvdXRwdXQxLCBvdXRwdXQyKToKKyAgICAgICAgICAgICAgICBwYXRoLm1rZGly
+KCkKKyAgICAgICAgICAgIHNvdXJjZSA9ICdyZWNoZW5sYWJvci9rYXZpdGFldF92b2xsZ2l0dGVy
+L3NyYy9kMnE5LmNwcCcKKyAgICAgICAgICAgIHdpdGggemlwZmlsZS5aaXBGaWxlKGJvb2suUEFD
+S0FHRVMgLyAnTGFib3JxdWVsbGVuLnppcCcpIGFzIGFyY2hpdmU6CisgICAgICAgICAgICAgICAg
+YXJjaGl2ZS5leHRyYWN0KHNvdXJjZSwgb2ZmbGluZSkKKyAgICAgICAgICAgIHNlbGYuYXNzZXJ0
+RmFsc2UoKG9mZmxpbmUgLyAnZG9jcycpLmV4aXN0cygpKQorICAgICAgICAgICAgY29tbWFuZCA9
+IFtzeXMuZXhlY3V0YWJsZSwgc3RyKExBQiAvICdwcmVwYXJlX2QycTkucHknKV0KKyAgICAgICAg
+ICAgIHN1YnByb2Nlc3MucnVuKFsqY29tbWFuZCwgc3RyKGJvb2suUk9PVCldLCBjd2Q9b3V0cHV0
+MSwgY2hlY2s9VHJ1ZSwgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSkKKyAgICAgICAgICAgIHN1YnByb2Nl
+c3MucnVuKFsqY29tbWFuZCwgc3RyKG9mZmxpbmUpXSwgY3dkPW91dHB1dDIsIGNoZWNrPVRydWUs
+IGNhcHR1cmVfb3V0cHV0PVRydWUpCisgICAgICAgICAgICBmb3IgbmFtZSBpbiAoJ2QycTlfYm9v
+ay5jcHAnLCAna2VybmVsX2xvY2FsLmhwcCcpOgorICAgICAgICAgICAgICAgIHNlbGYuYXNzZXJ0
+RXF1YWwoKG91dHB1dDEgLyBuYW1lKS5yZWFkX2J5dGVzKCksIChvdXRwdXQyIC8gbmFtZSkucmVh
+ZF9ieXRlcygpKQorCiAgICAgZGVmIHRlc3RfY29tcGxldGlvbl9yZXF1aXJlc190aGVfZW5kcG9p
+bnRfYW5kX2V2ZXJ5X29ic2VydmF0aW9uKHNlbGYpOgogICAgICAgICB2ZXJpZmllciA9IHJ1bl9w
+YXRoKHN0cihMQUIgLyAnc2thbGllcnVuZ19wcnVlZmVuLnB5JykpCiAgICAgICAgIGNoZWNrID0g
+dmVyaWZpZXJbJ2NoZWNrX2NvbXBvbmVudF9zdGF0dXMnXQotLSAKMi41My4wCgo=

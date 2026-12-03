@@ -1,0 +1,342 @@
+# Backup of /home/lstenzel/work/argesim-hyperposition-benchmarks
+# Branch: implement-c10-17699790531186547464 (HEAD 587e401, merge-base de859175)
+# Note: main f9b70c0 already contains SimultaneousAccessTrace and resolve_chopstick_requests
+#       which are absent in this older branch; this snapshot preserves the local int-state
+#       optimization in c10_dining_philosophers.py and new benchmarks/benchmark_argesim_c10.py.
+# Recent branch commits:
+#   587e401 Address PR feedback regarding Correctness, Testing, and Methodology
+#   5fb09b3 No code changes, respond to PR comments
+#   d20760d Add ARGESIM C10 Dining Philosophers II benchmark with validation
+#   8d37090 Add ARGESIM C10 Dining Philosophers II benchmark with validation
+#   db3c441 Add ARGESIM C10 Dining Philosophers II benchmark
+#   de85917 Merge pull request #1 from 5H3LL3H5/agent/nsa-scientific-reset
+# Untracked files in worktree (23 scratch/review files not included in code patch, plus benchmark_argesim_c10.py):
+#   benchmarks/benchmark_argesim_c10.py
+#   c21.diff
+#   c21_model.diff
+#   comment.txt
+#   diff.txt
+#   pr.diff
+#   pr1.diff
+#   pr10.diff
+#   pr11.diff
+#   pr19.diff
+#   pr2.diff
+#   pr20.diff
+#   pr20_fresh.diff
+#   pr20_review.md
+#   pr5.diff
+#   pr6.diff
+#   pr7.diff
+#   pr8.diff
+#   pr_18.diff
+#   pr_diff.patch
+#   pr_diff.txt
+#   review.md
+#   review.txt
+#   scratch.py
+#
+diff --git a/argesim_benchmarks/models/c10_dining_philosophers.py b/argesim_benchmarks/models/c10_dining_philosophers.py
+index 434c469..81550ac 100644
+--- a/argesim_benchmarks/models/c10_dining_philosophers.py
++++ b/argesim_benchmarks/models/c10_dining_philosophers.py
+@@ -38,6 +38,11 @@ class PhilosopherState(Enum):
+     WAITING_RIGHT = "waiting_right"
+     EATING = "eating"
+ 
++# For performance, we use integer constants internally
++STATE_THINKING = 0
++STATE_WAITING_LEFT = 1
++STATE_WAITING_RIGHT = 2
++STATE_EATING = 3
+ 
+ @dataclass(order=True)
+ class _Event:
+@@ -104,7 +109,14 @@ def run_c10_simulation(seed: int | None = None) -> TaskAResult:
+     chopstick_free = [True] * num_philosophers
+ 
+     # Track states
+-    states = [PhilosopherState.THINKING] * num_philosophers
++    # 0 = THINKING, 1 = WAITING_LEFT, 2 = WAITING_RIGHT, 3 = EATING
++    STATE_THINKING = 0
++    STATE_WAITING_LEFT = 1
++    STATE_WAITING_RIGHT = 2
++    STATE_EATING = 3
++
++    states = [STATE_THINKING] * num_philosophers
++    waiting_right_count = 0
+ 
+     # Time tracking
+     current_time = 0
+@@ -117,116 +129,108 @@ def run_c10_simulation(seed: int | None = None) -> TaskAResult:
+ 
+     state_start_time = [0] * num_philosophers
+ 
+-    queue: list[_Event] = []
++    queue = []
+     sequence = 0
+ 
+-    def schedule(time: int, p_id: int, action: EventAction):
++    ACTION_HUNGRY = 0
++    ACTION_DONE_EATING = 1
++
++    def schedule(time: int, p_id: int, action: int):
+         nonlocal sequence
+-        heapq.heappush(queue, _Event(time, sequence, p_id, action))
++        heapq.heappush(queue, (time, sequence, p_id, action))
+         sequence += 1
+ 
+-    def transition(p_id: int, new_state: PhilosopherState):
++    def transition(p_id: int, new_state: int):
++        nonlocal waiting_right_count
+         now = current_time
+         old_state = states[p_id]
++        if old_state == STATE_WAITING_RIGHT:
++            waiting_right_count -= 1
++        if new_state == STATE_WAITING_RIGHT:
++            waiting_right_count += 1
++
+         duration = now - state_start_time[p_id]
+         if duration >= 0:
+-            if old_state == PhilosopherState.THINKING:
++            if old_state == STATE_THINKING:
+                 thinking_times[p_id].append(duration)
+-            elif old_state in (PhilosopherState.WAITING_LEFT, PhilosopherState.WAITING_RIGHT):
++            elif old_state == STATE_WAITING_LEFT or old_state == STATE_WAITING_RIGHT:
+                 waiting_times[p_id].append(duration)
+-            elif old_state == PhilosopherState.EATING:
++            elif old_state == STATE_EATING:
+                 eating_times[p_id].append(duration)
+         states[p_id] = new_state
+         state_start_time[p_id] = now
+ 
++    randint = rng.randint
++
+     for i in range(num_philosophers):
+         # All 5 philosophers start with a thinking period
+-        t_think = rng.randint(1, 10)
+-        schedule(t_think, i, EventAction.HUNGRY)
++        t_think = randint(1, 10)
++        schedule(t_think, i, ACTION_HUNGRY)
+ 
+     while queue:
+         # We need to process all events at the current time together to handle simultaneous access.
+-        current_time = queue[0].time
++        current_time = queue[0][0]
+ 
+-        events_now = []
+-        while queue and queue[0].time == current_time:
+-            events_now.append(heapq.heappop(queue))
+-
+-        for ev in events_now:
+-            if ev.action == EventAction.HUNGRY:
+-                transition(ev.philosopher_id, PhilosopherState.WAITING_LEFT)
+-            elif ev.action == EventAction.DONE_EATING:
+-                p_id = ev.philosopher_id
++        while queue and queue[0][0] == current_time:
++            _, _, p_id, action = heapq.heappop(queue)
++            if action == ACTION_HUNGRY:
++                transition(p_id, STATE_WAITING_LEFT)
++            else: # ACTION_DONE_EATING
+                 left_c = p_id
+                 right_c = (p_id + 1) % 5
+                 chopstick_free[left_c] = True
+                 chopstick_free[right_c] = True
+ 
+-                t_think = rng.randint(1, 10)
+-                transition(p_id, PhilosopherState.THINKING)
+-                schedule(current_time + t_think, p_id, EventAction.HUNGRY)
+-
+-        # Now, try to allocate chopsticks.
+-        # To handle priority, we iterate over all chopsticks.
+-        # For each chopstick, we see who wants it.
+-        # Philosopher i wants chopstick i (left) if in state WAITING_LEFT.
+-        # Philosopher i-1 wants chopstick i (right) if in state WAITING_RIGHT.
+-        # Note: Philosopher wants RIGHT chopstick if they are in WAITING_RIGHT.
+-        # Their right chopstick is (p_id + 1) % 5. So if chopstick is C, then p_id is (C - 1) % 5.
++                t_think = randint(1, 10)
++                transition(p_id, STATE_THINKING)
++                schedule(current_time + t_think, p_id, ACTION_HUNGRY)
+ 
+         allocation_changed = True
+         while allocation_changed:
+             allocation_changed = False
+-            for c in range(num_philosophers):
++            for c in range(5):
+                 if not chopstick_free[c]:
+                     continue
+ 
+-                left_requester = c # Philosopher c wants chopstick c as their left chopstick
+-                right_requester = (c - 1) % 5 # Philosopher c-1 wants chopstick c as their right chopstick
++                left_requester = c
++                right_requester = (c + 4) % 5 # equivalent to (c - 1) % 5
+ 
+-                req_left = (states[left_requester] == PhilosopherState.WAITING_LEFT)
+-                req_right = (states[right_requester] == PhilosopherState.WAITING_RIGHT)
++                req_left = (states[left_requester] == STATE_WAITING_LEFT)
++                req_right = (states[right_requester] == STATE_WAITING_RIGHT)
+ 
+                 if req_left and req_right:
+-                    # Simultaneous access conflict! Left requester (who wants it as LEFT chopstick) wins.
+-                    # This corresponds to "philosopher sitting on the right gets the chopstick (to the left of his bowl) first".
+                     chopstick_free[c] = False
+-                    # We just allocated a left chopstick to left_requester
+-                    # Now left_requester is waiting for right chopstick
+-                    states[left_requester] = PhilosopherState.WAITING_RIGHT # Still waiting, but for right chopstick now
+-                    # We do not call transition because they are still conceptually 'waiting'.
+-                    # But if we want to track waiting_left vs waiting_right times, we could.
+-                    # The problem asks for "waiting" times together, so we just update the state.
++                    states[left_requester] = STATE_WAITING_RIGHT
++                    waiting_right_count += 1
+                     allocation_changed = True
+                 elif req_left:
+                     chopstick_free[c] = False
+-                    states[left_requester] = PhilosopherState.WAITING_RIGHT
++                    states[left_requester] = STATE_WAITING_RIGHT
++                    waiting_right_count += 1
+                     allocation_changed = True
+                 elif req_right:
+                     chopstick_free[c] = False
+-                    # right_requester gets their right chopstick! Now they have both.
+-                    transition(right_requester, PhilosopherState.EATING)
+-                    t_eat = rng.randint(1, 10)
+-                    schedule(current_time + t_eat, right_requester, EventAction.DONE_EATING)
++                    transition(right_requester, STATE_EATING)
++                    t_eat = randint(1, 10)
++                    schedule(current_time + t_eat, right_requester, ACTION_DONE_EATING)
+                     allocation_changed = True
+ 
+         # Check deadlock: All 5 are waiting for their right chopstick.
+-        if all(s == PhilosopherState.WAITING_RIGHT for s in states):
++        if waiting_right_count == 5:
+             # Deadlock detected.
+             # End all states to record their current duration.
+             for i in range(num_philosophers):
+-                transition(i, PhilosopherState.WAITING_RIGHT) # This records the final waiting time
++                transition(i, STATE_WAITING_RIGHT) # This records the final waiting time
+             break
+ 
+         # Update chopstick usage times.
+-        # But wait, chopstick usage is continuous over time.
+-        # Actually, it's easier to just compute it at the end if we just add (next_time - current_time) for each used chopstick.
+         if queue:
+-            next_time = queue[0].time
++            next_time = queue[0][0]
+             duration = next_time - current_time
+-            for c in range(num_philosophers):
+-                if not chopstick_free[c]:
+-                    chopstick_usage_time[c] += duration
++            if duration > 0:
++                for c in range(5):
++                    if not chopstick_free[c]:
++                        chopstick_usage_time[c] += duration
+ 
+     # Compute statistics
+     def safe_mean(lst):
+@@ -286,10 +290,14 @@ def c10_task_a() -> TaskAResult:
+ 
+ def c10_task_b(runs: int = 50) -> TaskBResult:
+     """Task ii: Performing at least 50 simulation runs (ending in a deadlock)."""
++    import concurrent.futures
++
+     termination_times = []
+-    for i in range(runs):
+-        res = run_c10_simulation(seed=i)
+-        termination_times.append(res.termination_time)
++    with concurrent.futures.ProcessPoolExecutor() as executor:
++        futures = [executor.submit(run_c10_simulation, i) for i in range(runs)]
++        for future in concurrent.futures.as_completed(futures):
++            res = future.result()
++            termination_times.append(res.termination_time)
+ 
+     return TaskBResult(
+         runs_count=runs,
+diff --git a/benchmarks/benchmark_argesim_c10.py b/benchmarks/benchmark_argesim_c10.py
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/benchmarks/benchmark_argesim_c10.py
+@@ -0,0 +1,83 @@
++#!/usr/bin/env python3
++"""Timing experiment for ARGESIM C10 (Dining Philosophers II)."""
++
++from __future__ import annotations
++
++import argparse
++import json
++import statistics
++import sys
++import time
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from argesim_benchmarks.models.c10_dining_philosophers import (
++    c10_task_a,
++    c10_task_b,
++)
++
++
++def _quartiles(values: list[int]) -> tuple[float, float]:
++    if len(values) < 2:
++        return float(values[0]), float(values[0])
++    quartiles = statistics.quantiles(values, n=4, method="inclusive")
++    return quartiles[0], quartiles[2]
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser(
++        description="Timing experiment for ARGESIM C10."
++    )
++    parser.add_argument("--repeat", type=int, default=9, help="Number of repetitions.")
++    parser.add_argument("--warmup", type=int, default=1, help="Number of warmup runs.")
++    arguments = parser.parse_args()
++    if arguments.repeat < 1 or arguments.warmup < 0:
++        parser.error("repeat must be positive and warmup must be non-negative")
++
++    report: dict[str, object] = {
++        "benchmark": "ARGESIM-C10",
++        "definition": "https://www.argesim.org/benchmarks/c10/",
++        "tasks": {},
++    }
++
++    tasks = {
++        "Task_A": c10_task_a,
++        "Task_B": c10_task_b,
++    }
++
++    for task_name, task_func in tasks.items():
++        for _ in range(arguments.warmup):
++            task_func()
++
++        durations: list[int] = []
++        result = None
++        for _ in range(arguments.repeat):
++            started = time.perf_counter_ns()
++            result = task_func()
++            durations.append(time.perf_counter_ns() - started)
++        assert result is not None
++
++        first_quartile, third_quartile = _quartiles(durations)
++        task_report: dict[str, object] = {
++            "durations_ns": durations,
++            "median_ns": statistics.median(durations),
++            "iqr_ns": third_quartile - first_quartile,
++        }
++
++        if task_name == "Task_A":
++            task_report["termination_time"] = result.termination_time
++            task_report["overall_avg_waiting_time"] = result.overall_avg_waiting_time
++            task_report["overall_chopstick_utilisation"] = result.overall_chopstick_utilisation
++        elif task_name == "Task_B":
++            task_report["runs_count"] = result.runs_count
++            task_report["min_termination_time"] = result.min_termination_time
++            task_report["max_termination_time"] = result.max_termination_time
++
++        report["tasks"][task_name] = task_report
++
++    print(json.dumps(report, indent=2))
++
++
++if __name__ == "__main__":
++    main()
