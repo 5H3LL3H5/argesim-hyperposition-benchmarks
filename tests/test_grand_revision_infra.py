@@ -1,0 +1,667 @@
+"""Acceptance tests for the M1 Grand Revision quality and governance infrastructure."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import zlib
+from collections import deque
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from argesim_benchmarks.catalog import BENCHMARKS  # noqa: E402
+from scripts import (  # noqa: E402
+    check_ascii,
+    merge_revision_state,
+    render_pdf_pages,
+    run_quality_gates,
+    verify_traceability,
+)
+
+REVISION_DIR = ROOT / "docs" / "quality" / "grand_revision"
+
+
+def _make_valid_manifest_record(
+    *,
+    artifact_id: str = "fig:test_01",
+    artifact_type: str = "figure",
+    data_path: str = "data/sample.csv",
+    data_sha256: str = "a" * 64,
+    figure_id: str | None = "FIG-T.1",
+) -> dict[str, object]:
+    return {
+        "artifact_id": artifact_id,
+        "artifact_type": artifact_type,
+        "git_commit": "f9b70c0",
+        "experiment_id": "exp_smoke_01",
+        "config_path": "configs/smoke.json",
+        "solver_id": "rk45",
+        "solver_version": "0.6.0",
+        "seed": 42,
+        "command": ["python3", "-m", "argesim_benchmarks.cli", "run", "C01"],
+        "data_path": data_path,
+        "data_sha256": data_sha256,
+        "figure_id": figure_id,
+        "book_section": "I.5",
+        "verified_utc": "2026-12-03T23:00:00Z",
+    }
+
+
+def _write_coverage_csv(
+    path: Path, rows: list[dict[str, str]]
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="ascii", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=merge_revision_state.COVERAGE_COLUMNS,
+            lineterminator="\n",
+        )
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+
+
+def _write_findings_csv(
+    path: Path, rows: list[dict[str, str]]
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="ascii", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=merge_revision_state.FINDING_COLUMNS,
+            lineterminator="\n",
+        )
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+
+
+def _sample_coverage_row(
+    *,
+    unit_id: str = "PDF-P001",
+    dim_override: dict[str, str] | None = None,
+    finding_ids: str = "",
+) -> dict[str, str]:
+    row = {col: "pass" for col in merge_revision_state.COVERAGE_COLUMNS}
+    row["unit_id"] = unit_id
+    row["unit_type"] = "baseline_pdf_page"
+    row["source_path"] = "docs/ARGESIM_SOLVER_STUDY.pdf"
+    row["page_or_section"] = "1"
+    row["chapter_or_band"] = "Frontmatter"
+    row["reviewer_pass"] = "M0-A"
+    row["status"] = "finding" if finding_ids else "pass"
+    row["finding_ids"] = finding_ids
+    row["evidence_note"] = "synthetic fixture"
+    if dim_override:
+        row.update(dim_override)
+    return row
+
+
+def _sample_finding_row(finding_id: str = "M0-TEST-001") -> dict[str, str]:
+    return {
+        "finding_id": finding_id,
+        "severity": "P2",
+        "source_origin": "page_review",
+        "legacy_id": "NONE",
+        "location": "p.1",
+        "dimension": "dim_13_crossrefs",
+        "description": "Synthetic finding for unit test.",
+        "root_cause": "Fixture root cause.",
+        "fix_plan": "Fixture fix plan.",
+        "owner_milestone": "M1",
+        "status": "open",
+        "fix_commit": "",
+        "verification_command": "python3 scripts/merge_revision_state.py --check",
+        "verified_by": "",
+    }
+
+
+def _make_minimal_png(width: int, height: int, *, border_dark: bool) -> bytes:
+    """Create a valid 8-bit grayscale PNG using only stdlib zlib/struct."""
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)  # filter type 0
+        for x in range(width):
+            if border_dark and (x == 0 or y == 0):
+                rows.append(0)
+            elif not border_dark and x == width // 2 and y == height // 2:
+                rows.append(0)
+            else:
+                rows.append(255)
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    idat = zlib.compress(bytes(rows))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", idat)
+        + chunk(b"IEND", b"")
+    )
+
+
+class TestAsciiEnforcement(unittest.TestCase):
+    def test_repo_passes_ascii_check(self) -> None:
+        report = check_ascii.check_ascii()
+        self.assertEqual(report["status"], "pass", report["violations"])
+        self.assertEqual(report["violation_count"], 0)
+        self.assertGreater(report["checked_files"], 50)
+
+    def test_rejects_non_ascii_py_and_tex_outside_allowlist(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-ascii-") as tmp:
+            tmp_root = Path(tmp)
+            allowlist = tmp_root / "allowlist.txt"
+            allowlist.write_text("# empty allowlist\n", encoding="ascii")
+
+            bad_py = tmp_root / "scripts" / "non_ascii_probe.py"
+            bad_py.parent.mkdir(parents=True, exist_ok=True)
+            bad_py.write_bytes(b'MSG = "Gr\xc3\xbcss Gott"\n')
+
+            bad_tex = tmp_root / "book" / "canonical" / "ch_test.tex"
+            bad_tex.parent.mkdir(parents=True, exist_ok=True)
+            bad_tex.write_bytes(b"\\section{Einf\xc3\xbchrung}\n")
+
+            good_md = tmp_root / "docs" / "quality" / "grand_revision" / "ok.md"
+            good_md.parent.mkdir(parents=True, exist_ok=True)
+            good_md.write_text("# Pure ASCII\n", encoding="ascii")
+
+            report = check_ascii.check_ascii(root=tmp_root, allowlist_path=allowlist)
+            self.assertEqual(report["status"], "fail")
+            self.assertEqual(report["violation_count"], 2)
+            bad_paths = {item["path"] for item in report["violations"]}
+            self.assertEqual(
+                bad_paths,
+                {"scripts/non_ascii_probe.py", "book/canonical/ch_test.tex"},
+            )
+
+    def test_new_strict_prefix_cannot_be_allowlisted(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-allow-") as tmp:
+            tmp_root = Path(tmp)
+            allowlist = tmp_root / "allowlist.txt"
+            allowlist.write_text("book/canonical/ch01.tex\n", encoding="ascii")
+
+            tex_file = tmp_root / "book" / "canonical" / "ch01.tex"
+            tex_file.parent.mkdir(parents=True, exist_ok=True)
+            tex_file.write_bytes(b"\\section{St\xc3\xb6rung}\n")
+
+            report = check_ascii.check_ascii(root=tmp_root, allowlist_path=allowlist)
+            self.assertEqual(report["status"], "fail")
+            self.assertGreaterEqual(report["violation_count"], 2)
+
+
+class TestMergeRevisionState(unittest.TestCase):
+    def test_repo_revision_state_check_passes(self) -> None:
+        report = merge_revision_state.run_merge(
+            check_only=True, require_synced=True
+        )
+        self.assertEqual(report["status"], "pass", report["errors"])
+        self.assertEqual(report["error_count"], 0)
+        self.assertEqual(report["counts"]["coverage_units"], 607)
+        self.assertGreater(report["counts"]["findings"], 0)
+
+    def test_catches_broken_finding_id_reference(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-merge-ref-") as tmp:
+            tmp_path = Path(tmp)
+            rev_dir = tmp_path / "rev"
+            fig_dir = tmp_path / "figs"
+            _write_findings_csv(
+                rev_dir / "findings" / "m0_test.csv",
+                [_sample_finding_row("M0-TEST-001")],
+            )
+            _write_coverage_csv(
+                rev_dir / "coverage" / "baseline_pdf.csv",
+                [
+                    _sample_coverage_row(
+                        unit_id="PDF-P001",
+                        dim_override={"dim_01_math": "finding"},
+                        finding_ids="M0-UNKNOWN-999",
+                    )
+                ],
+            )
+            report = merge_revision_state.run_merge(
+                revision_dir=rev_dir, figures_dir=fig_dir, check_only=True
+            )
+            self.assertEqual(report["status"], "fail")
+            joined = "\n".join(report["errors"])
+            self.assertIn("unknown finding_id 'M0-UNKNOWN-999'", joined)
+
+    def test_catches_duplicate_finding_and_unit_ids(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-merge-dup-") as tmp:
+            tmp_path = Path(tmp)
+            rev_dir = tmp_path / "rev"
+            fig_dir = tmp_path / "figs"
+            _write_findings_csv(
+                rev_dir / "findings" / "m0_part1.csv",
+                [_sample_finding_row("M0-DUP-001")],
+            )
+            _write_findings_csv(
+                rev_dir / "findings" / "m0_part2.csv",
+                [_sample_finding_row("M0-DUP-001")],
+            )
+            _write_coverage_csv(
+                rev_dir / "coverage" / "baseline_pdf_a.csv",
+                [_sample_coverage_row(unit_id="PDF-P001")],
+            )
+            _write_coverage_csv(
+                rev_dir / "coverage" / "baseline_pdf_b.csv",
+                [_sample_coverage_row(unit_id="PDF-P001")],
+            )
+            report = merge_revision_state.run_merge(
+                revision_dir=rev_dir, figures_dir=fig_dir, check_only=True
+            )
+            self.assertEqual(report["status"], "fail")
+            joined = "\n".join(report["errors"])
+            self.assertIn("duplicate finding_id 'M0-DUP-001'", joined)
+            self.assertIn("duplicate unit_id 'PDF-P001'", joined)
+
+    def test_catches_finding_dim_without_finding_ids(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-merge-empty-") as tmp:
+            tmp_path = Path(tmp)
+            rev_dir = tmp_path / "rev"
+            fig_dir = tmp_path / "figs"
+            _write_findings_csv(
+                rev_dir / "findings" / "m0_test.csv",
+                [_sample_finding_row("M0-TEST-001")],
+            )
+            _write_coverage_csv(
+                rev_dir / "coverage" / "baseline_pdf.csv",
+                [
+                    _sample_coverage_row(
+                        unit_id="PDF-P001",
+                        dim_override={"dim_01_math": "finding"},
+                        finding_ids="",
+                    )
+                ],
+            )
+            report = merge_revision_state.run_merge(
+                revision_dir=rev_dir, figures_dir=fig_dir, check_only=True
+            )
+            self.assertEqual(report["status"], "fail")
+            self.assertTrue(
+                any("finding_ids is empty" in err for err in report["errors"])
+            )
+
+
+class TestVerifyTraceability(unittest.TestCase):
+    def test_validates_manifest_against_schema_and_file_sha256(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-trace-ok-") as tmp:
+            tmp_root = Path(tmp)
+            data_file = tmp_root / "data" / "c01.csv"
+            data_file.parent.mkdir(parents=True, exist_ok=True)
+            payload_bytes = b"t,y\n0.0,1.0\n"
+            data_file.write_bytes(payload_bytes)
+            digest = hashlib.sha256(payload_bytes).hexdigest()
+
+            manifest = tmp_root / "manifest.json"
+            record = _make_valid_manifest_record(
+                data_path="data/c01.csv",
+                data_sha256=digest,
+            )
+            manifest.write_text(
+                json.dumps({"schema_version": "1.0", "records": [record]}, indent=2),
+                encoding="ascii",
+            )
+            report = verify_traceability.verify_manifests(
+                [manifest],
+                root=tmp_root,
+                schema_path=REVISION_DIR / "traceability" / "schema.json",
+                check_files=True,
+            )
+            self.assertEqual(report["status"], "pass", report["errors"])
+            self.assertEqual(report["records_checked"], 1)
+
+    def test_rejects_missing_fields_and_bad_sha256(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-trace-bad-") as tmp:
+            tmp_root = Path(tmp)
+            data_file = tmp_root / "data" / "c01.csv"
+            data_file.parent.mkdir(parents=True, exist_ok=True)
+            data_file.write_bytes(b"actual-data\n")
+
+            missing_rec = _make_valid_manifest_record(artifact_id="fig:missing")
+            del missing_rec["solver_version"]
+            missing_manifest = tmp_root / "missing.json"
+            missing_manifest.write_text(json.dumps(missing_rec), encoding="ascii")
+
+            bad_fmt_rec = _make_valid_manifest_record(
+                artifact_id="fig:bad_fmt",
+                data_path="data/c01.csv",
+                data_sha256="not-a-valid-sha256",
+            )
+            bad_fmt_manifest = tmp_root / "bad_fmt.json"
+            bad_fmt_manifest.write_text(json.dumps(bad_fmt_rec), encoding="ascii")
+
+            mismatch_rec = _make_valid_manifest_record(
+                artifact_id="fig:mismatch",
+                data_path="data/c01.csv",
+                data_sha256="0" * 64,
+            )
+            mismatch_manifest = tmp_root / "mismatch.json"
+            mismatch_manifest.write_text(
+                json.dumps(mismatch_rec), encoding="ascii"
+            )
+
+            res_missing = verify_traceability.verify_manifests(
+                [missing_manifest],
+                root=tmp_root,
+                schema_path=REVISION_DIR / "traceability" / "schema.json",
+            )
+            self.assertEqual(res_missing["status"], "fail")
+            self.assertTrue(
+                any("solver_version" in err for err in res_missing["errors"])
+            )
+
+            res_bad_fmt = verify_traceability.verify_manifests(
+                [bad_fmt_manifest],
+                root=tmp_root,
+                schema_path=REVISION_DIR / "traceability" / "schema.json",
+            )
+            self.assertEqual(res_bad_fmt["status"], "fail")
+            self.assertTrue(
+                any("invalid data_sha256" in err for err in res_bad_fmt["errors"])
+            )
+
+            res_mismatch = verify_traceability.verify_manifests(
+                [mismatch_manifest],
+                root=tmp_root,
+                schema_path=REVISION_DIR / "traceability" / "schema.json",
+                check_files=True,
+            )
+            self.assertEqual(res_mismatch["status"], "fail")
+            self.assertTrue(
+                any("data_sha256 mismatch" in err for err in res_mismatch["errors"])
+            )
+
+
+class TestDidacticGraph(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        graph_path = REVISION_DIR / "didactic_graph.json"
+        cls.graph = json.loads(graph_path.read_text(encoding="ascii"))
+
+    def test_covers_all_34_chapters_and_levels_A_to_H(self) -> None:
+        expected_ids = (
+            [f"I.{i}" for i in range(1, 11)]
+            + [f"II.{i}" for i in range(1, 13)]
+            + [f"III.{i}" for i in range(1, 13)]
+        )
+        chapters = self.graph["chapters"]
+        self.assertEqual(self.graph["total_chapters"], 34)
+        self.assertEqual(len(chapters), 34)
+
+        by_id = {ch["chapter_id"]: ch for ch in chapters}
+        self.assertEqual(set(by_id.keys()), set(expected_ids))
+
+        expected_levels = {"A", "B", "C", "D", "E", "F", "G", "H"}
+        self.assertEqual(set(self.graph["levels_definition"].keys()), expected_levels)
+        for cid, ch in by_id.items():
+            spec = ch["levels_A_to_H_spec"]
+            status = ch["levels_A_to_H_status"]
+            self.assertEqual(set(spec.keys()), expected_levels, cid)
+            self.assertEqual(set(status.keys()), expected_levels, cid)
+            for lvl in expected_levels:
+                self.assertIsInstance(spec[lvl], str, f"{cid}.{lvl}")
+                self.assertTrue(spec[lvl].strip(), f"{cid}.{lvl} empty")
+
+    def test_symmetric_edges_and_acyclic_dag(self) -> None:
+        chapters = self.graph["chapters"]
+        by_id = {ch["chapter_id"]: ch for ch in chapters}
+        all_ids = set(by_id.keys())
+
+        for cid, ch in by_id.items():
+            prereqs = ch["prerequisites"]
+            unlocks = ch["unlocks"]
+            self.assertEqual(len(prereqs), len(set(prereqs)), f"dup prereq in {cid}")
+            self.assertEqual(len(unlocks), len(set(unlocks)), f"dup unlock in {cid}")
+            for p in prereqs:
+                self.assertIn(p, all_ids, f"{cid} unknown prereq {p}")
+                self.assertIn(cid, by_id[p]["unlocks"], f"{p} missing unlock {cid}")
+            for u in unlocks:
+                self.assertIn(u, all_ids, f"{cid} unknown unlock {u}")
+                self.assertIn(cid, by_id[u]["prerequisites"], f"{u} missing prereq {cid}")
+
+        # Kahn's topological sort confirms DAG (zero cycles).
+        indegree = {cid: len(ch["prerequisites"]) for cid, ch in by_id.items()}
+        queue = deque(sorted(cid for cid, deg in indegree.items() if deg == 0))
+        visited: list[str] = []
+        while queue:
+            cur = queue.popleft()
+            visited.append(cur)
+            for nxt in by_id[cur]["unlocks"]:
+                indegree[nxt] -= 1
+                if indegree[nxt] == 0:
+                    queue.append(nxt)
+        self.assertEqual(len(visited), 34, "Cycle detected in didactic_graph.json")
+
+        topo = self.graph["topological_order"]
+        self.assertEqual(len(topo), 34)
+        self.assertEqual(set(topo), all_ids)
+        pos = {cid: idx for idx, cid in enumerate(topo)}
+        for cid, ch in by_id.items():
+            for pre in ch["prerequisites"]:
+                self.assertLess(
+                    pos[pre],
+                    pos[cid],
+                    f"topological_order violates {pre} -> {cid}",
+                )
+
+
+class TestCoverageAndMigrationMatrices(unittest.TestCase):
+    def test_coverage_matrix_covers_543_pdf_pages_and_sources_without_scores(
+        self,
+    ) -> None:
+        cov_path = REVISION_DIR / "coverage_matrix.csv"
+        with cov_path.open("r", encoding="ascii", newline="") as handle:
+            reader = csv.DictReader(handle)
+            self.assertEqual(list(reader.fieldnames or []), merge_revision_state.COVERAGE_COLUMNS)
+            rows = list(reader)
+
+        pdf_rows = [r for r in rows if r["unit_type"] == "baseline_pdf_page"]
+        src_rows = [r for r in rows if r["unit_type"] == "baseline_source"]
+        self.assertEqual(len(pdf_rows), 543)
+        self.assertGreaterEqual(len(src_rows), 60)
+
+        expected_pdf_ids = {f"PDF-P{i:03d}" for i in range(1, 544)}
+        actual_pdf_ids = {r["unit_id"] for r in pdf_rows}
+        self.assertEqual(actual_pdf_ids, expected_pdf_ids)
+
+        expected_pages = {str(i) for i in range(1, 544)}
+        actual_pages = {r["page_or_section"] for r in pdf_rows}
+        self.assertEqual(actual_pages, expected_pages)
+
+        src_paths = {r["source_path"] for r in src_rows}
+        self.assertIn(
+            "docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md",
+            src_paths,
+        )
+
+        allowed_dims = merge_revision_state.VALID_DIM_VALUES
+        for row in rows:
+            for dim in merge_revision_state.DIM_COLUMNS:
+                self.assertIn(
+                    row[dim],
+                    allowed_dims,
+                    f"{row['unit_id']} {dim}={row[dim]!r}",
+                )
+
+    def test_migration_matrix_covers_chapters_figures_and_benchmarks(self) -> None:
+        mig_path = REVISION_DIR / "migration_matrix.csv"
+        with mig_path.open("r", encoding="ascii", newline="") as handle:
+            reader = csv.DictReader(handle)
+            expected_cols = [
+                "legacy_id",
+                "legacy_kind",
+                "legacy_path_or_section",
+                "legacy_title",
+                "action",
+                "target_band",
+                "target_path_or_section",
+                "target_id",
+                "preserved_evidence_ref",
+                "status",
+            ]
+            self.assertEqual(list(reader.fieldnames or []), expected_cols)
+            rows = list(reader)
+
+        by_kind: dict[str, list[dict[str, str]]] = {}
+        for row in rows:
+            by_kind.setdefault(row["legacy_kind"], []).append(row)
+
+        # 23 gesamtausgabe/kapitel/*.md files
+        ga_files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "docs" / "lehrbuch" / "gesamtausgabe" / "kapitel").glob(
+                "*.md"
+            )
+        )
+        self.assertEqual(len(ga_files), 23)
+        ga_mapped = {
+            r["legacy_path_or_section"]
+            for r in by_kind.get("gesamtausgabe_chapter", [])
+        }
+        self.assertTrue(set(ga_files).issubset(ga_mapped))
+
+        # 20 studienbuch/kapitel/*.tex files
+        sb_files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "docs" / "lehrbuch" / "studienbuch" / "kapitel").glob(
+                "*.tex"
+            )
+        )
+        self.assertEqual(len(sb_files), 20)
+        sb_mapped = {
+            r["legacy_path_or_section"]
+            for r in by_kind.get("studienbuch_chapter", [])
+        }
+        self.assertEqual(set(sb_files), sb_mapped)
+
+        # 100 figures from abbildungsverzeichnis.csv
+        fig_idx_path = (
+            ROOT
+            / "docs"
+            / "lehrbuch"
+            / "gesamtausgabe"
+            / "rechenlabor"
+            / "bildpruefung"
+            / "abbildungsverzeichnis.csv"
+        )
+        with fig_idx_path.open("r", encoding="utf-8", newline="") as handle:
+            expected_figs = {f"FIG-{r['abbildung']}" for r in csv.DictReader(handle)}
+        self.assertEqual(len(expected_figs), 100)
+        fig_rows = by_kind.get("figure", [])
+        self.assertEqual(len(fig_rows), 100)
+        self.assertEqual({r["legacy_id"] for r in fig_rows}, expected_figs)
+
+        # 24 ARGESIM benchmarks
+        expected_bms = {f"BM-{bm.identifier}" for bm in BENCHMARKS}
+        self.assertEqual(len(expected_bms), 24)
+        bm_rows = by_kind.get("argesim_benchmark", [])
+        self.assertEqual(len(bm_rows), 24)
+        self.assertEqual({r["legacy_id"] for r in bm_rows}, expected_bms)
+
+
+class TestQualityGatesAndPdfHelpers(unittest.TestCase):
+    def test_run_quality_gates_help_and_invalid_gate_cli(self) -> None:
+        help_proc = subprocess.run(
+            [sys.executable, "scripts/run_quality_gates.py", "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        for token in (
+            "--gate",
+            "--output-dir",
+            "--strict-idas",
+            "--full-pdf",
+            "--run-extended",
+            "extended_research",
+        ):
+            self.assertIn(token, help_proc.stdout)
+
+        bad_proc = subprocess.run(
+            [sys.executable, "scripts/run_quality_gates.py", "--gate", "nonexistent"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(bad_proc.returncode, 2)
+
+    def test_extended_research_gate_cli_writes_reports_and_exits_3(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-gate-ext-") as tmp:
+            out_dir = Path(tmp) / "gates"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_quality_gates.py",
+                    "--gate",
+                    "extended_research",
+                    "--output-dir",
+                    str(out_dir),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, run_quality_gates.EXIT_SKIPPED_EXTENDED)
+            json_report = out_dir / "extended_research_report.json"
+            md_report = out_dir / "extended_research_report.md"
+            self.assertTrue(json_report.is_file())
+            self.assertTrue(md_report.is_file())
+            data = json.loads(json_report.read_text(encoding="ascii"))
+            self.assertEqual(data["gate"], "extended_research")
+            self.assertEqual(data["status"], "SKIPPED_EXTENDED")
+            self.assertEqual(data["exit_code"], 3)
+
+    def test_gate_exit_code_aggregation_precedence(self) -> None:
+        self.assertEqual(
+            run_quality_gates._aggregate_code([{"exit_code": 0}, {"exit_code": 0}]),
+            run_quality_gates.EXIT_PASS,
+        )
+        self.assertEqual(
+            run_quality_gates._aggregate_code([{"exit_code": 0}, {"exit_code": 2}]),
+            run_quality_gates.EXIT_ENV_BLOCKER,
+        )
+        self.assertEqual(
+            run_quality_gates._aggregate_code([{"exit_code": 2}, {"exit_code": 1}]),
+            run_quality_gates.EXIT_FAIL,
+        )
+
+    def test_render_pdf_pages_helpers(self) -> None:
+        self.assertEqual(render_pdf_pages._parse_page_spec("all", 12), (1, 12))
+        self.assertEqual(render_pdf_pages._parse_page_spec("2-5", 12), (2, 5))
+        self.assertEqual(render_pdf_pages._parse_page_spec("7", 12), (7, 7))
+
+        with tempfile.TemporaryDirectory(prefix="argesim-png-") as tmp:
+            clean_png = Path(tmp) / "clean.png"
+            clipped_png = Path(tmp) / "clipped.png"
+            clean_png.write_bytes(_make_minimal_png(12, 12, border_dark=False))
+            clipped_png.write_bytes(_make_minimal_png(12, 12, border_dark=True))
+
+            clean_metrics = render_pdf_pages._analyze_png_pixels(clean_png)
+            clipped_metrics = render_pdf_pages._analyze_png_pixels(clipped_png)
+            self.assertFalse(clean_metrics["edge_clipping_suspected"])
+            self.assertFalse(clean_metrics["is_blank"])
+            self.assertTrue(clipped_metrics["edge_clipping_suspected"])
+
+
+if __name__ == "__main__":
+    unittest.main()
