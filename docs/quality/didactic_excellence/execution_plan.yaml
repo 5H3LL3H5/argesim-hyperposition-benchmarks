@@ -1,0 +1,576 @@
+schema_version: "1.0"
+mission: "ARGESIM v11.0 (M8-M14) Didactic Excellence, Scientific Depth and Visual Engineering Revision"
+baseline_commit: "97a2016bbbf13f758e0ccdfeb949046bf82ff0ab"
+pr106_commit: "92256aef15b7c61366984834970d7fbbd776f316"
+
+milestones:
+  M8:
+    title: "Mission Init, PR #106 Reconciliation, Workflows W01-W10, and Full Independent Audit"
+    work_packages:
+      WP-M8-01:
+        objective: "Establish persistent v11.0 mission state under docs/quality/didactic_excellence/ and empirically validate/register Antigravity custom agents in .agents/agents/*.md."
+        inputs:
+          - "ORIGINAL_REQUEST.md"
+          - "INITIAL_SECTIONS_0_20.md"
+          - "SPEC.md"
+          - "GATE_RESULT.md"
+        dependencies: []
+        assigned_agent: "integrator"
+        file_ownership:
+          - "docs/quality/didactic_excellence/mission.md"
+          - "docs/quality/didactic_excellence/requirements.md"
+          - "docs/quality/didactic_excellence/baseline.json"
+          - "docs/quality/didactic_excellence/execution_plan.yaml"
+          - "docs/quality/didactic_excellence/progress.json"
+          - "docs/quality/didactic_excellence/agent_registry.json"
+          - "docs/quality/didactic_excellence/file_ownership.json"
+          - "docs/quality/didactic_excellence/findings/schema.json"
+          - "docs/quality/didactic_excellence/decisions/*"
+          - ".agents/agents/*.md"
+        expected_outputs:
+          - "docs/quality/didactic_excellence/mission.md"
+          - "docs/quality/didactic_excellence/requirements.md"
+          - "docs/quality/didactic_excellence/baseline.json"
+          - "docs/quality/didactic_excellence/execution_plan.yaml"
+          - "docs/quality/didactic_excellence/progress.json"
+          - "docs/quality/didactic_excellence/agent_registry.json"
+          - "docs/quality/didactic_excellence/file_ownership.json"
+          - "docs/quality/didactic_excellence/findings/schema.json"
+          - "docs/quality/didactic_excellence/decisions/integrity_mode.md"
+          - "docs/quality/didactic_excellence/decisions/pr106_reconciliation.md"
+          - ".agents/agents/reviewer_a_math.md .. reviewer_l_repro.md"
+          - ".agents/agents/{author_band1,author_band2,author_band3,visual_engineer,lab_engineer,integrator,critic,challenger,auditor,success_auditor}.md"
+        acceptance_criteria:
+          - "Pure 7-bit ASCII passes scripts/check_ascii.py with 0 violations."
+          - "Prototype CLI probe succeeds via agy --add-dir ... --agent reviewer_a_math --sandbox --mode plan."
+          - "Sections 20 and 21 preserved verbatim; all 15 criteria, 8 levels, 12 reviewers, W01-W10, 23 finding fields, 15 figure categories, 53 priority figures, 46 topics, 9 Leitbeispiele, DID-001..006, G-DID-01..08 recorded."
+        verification_assignment:
+          - "auditor"
+          - "critic"
+
+      WP-M8-02:
+        objective: "Implement persistent executable review workflows W01-W10, didactic gate runner G-DID-01..08, and unit tests."
+        inputs:
+          - "docs/quality/didactic_excellence/findings/schema.json"
+          - "docs/quality/didactic_excellence/mission.md"
+          - "scripts/run_quality_gates.py"
+        dependencies:
+          - "WP-M8-01"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "tools/review_workflows/**"
+          - "tests/test_v11_workflows_and_state.py"
+        expected_outputs:
+          - "tools/review_workflows/common.py"
+          - "tools/review_workflows/w01_full_chapter_audit.py .. w10_final_release_acceptance.py"
+          - "tools/review_workflows/run_didactic_gates.py"
+          - "tests/test_v11_workflows_and_state.py"
+        acceptance_criteria:
+          - "All W01-W10 modules and run_didactic_gates.py parse and execute cleanly in dry/fixture mode."
+          - "test_v11_workflows_and_state.py passes with 0 failures; check_ascii.py passes."
+        verification_assignment:
+          - "reviewer_f_architecture"
+          - "reviewer_l_repro"
+          - "auditor"
+
+      WP-M8-03:
+        objective: "Independently review PR #106 (92256ae) via W09, fix Codex P2 mathematical defect in ch05_ode_explizit.tex (lines 511, 258, 506), verify fig_I_05b provenance, and integrate cleanly before M9/M10 Band I edits."
+        inputs:
+          - "origin/docs/band1-entry-revision (92256ae)"
+          - "docs/quality/didactic_excellence/decisions/pr106_reconciliation.md"
+        dependencies:
+          - "WP-M8-01"
+          - "WP-M8-02"
+        assigned_agent: "author_band1"
+        file_ownership:
+          - "book/canonical/band1/00_frontmatter.tex"
+          - "book/canonical/band1/ch01_motivation_modellierung.tex"
+          - "book/canonical/band1/ch02_phaenomene_zu_modellen.tex"
+          - "book/canonical/band1/ch05_ode_explizit.tex"
+          - "book/canonical/appendices/appE_band1_p1_loesungen.tex"
+          - "book/figures/band1/fig_I_05b_euler_phase_energy.*"
+        expected_outputs:
+          - "Reconciled PR #106 changes on v11/reconcile-pr106 with Codex P2 fixed"
+          - "docs/quality/didactic_excellence/reviews/m8_pr106_w09.json"
+        acceptance_criteria:
+          - "ch05_ode_explizit.tex accurately distinguishes fixed-[0,T] convergence, RK4 small secular drift, and Stoermer-Verlet modified-Hamiltonian bounded oscillatory energy error."
+          - "All valid PR #106 revisions preserved; W09 and Reviewer A/C verification PASS."
+        verification_assignment:
+          - "reviewer_a_math"
+          - "reviewer_c_numerical"
+          - "reviewer_g_visual"
+
+      WP-M8-04:
+        objective: "Execute 100% page-by-page, equation-by-equation, figure-by-figure, example-by-example read-only audit across Band I-III, Appendices, and Gesamtausgabe PDFs using W01, W08, and DID-001..006 checks."
+        inputs:
+          - "book/canonical/**"
+          - "docs/ARGESIM_Band_{I_Grundlagen,II_Solvertechnik,III_Anwendungen}.pdf"
+          - "docs/ARGESIM_SOLVER_STUDY.pdf"
+        dependencies:
+          - "WP-M8-01"
+          - "WP-M8-02"
+        assigned_agent: "reviewer_a_math .. reviewer_l_repro (Swarm read-only)"
+        file_ownership:
+          - "docs/quality/didactic_excellence/coverage/m8_*.json"
+          - "docs/quality/didactic_excellence/coverage_index.json"
+          - "docs/quality/didactic_excellence/findings/m8_*.json"
+          - "docs/quality/didactic_excellence/reviews/m8_*.md"
+        expected_outputs:
+          - "100% 10-field coverage records across all 34 chapters, 3 frontmatters, 12 appendices, and 4 PDFs"
+          - "Structured 23-field findings covering 15 sufficiency criteria and DID-001..006"
+        acceptance_criteria:
+          - "W01 (incl. Reviewer J and appE alignment) and W08 complete on 100% of units/pages."
+          - "Gates 1-5 baseline verified; Critic + Auditor signoff on M8."
+        verification_assignment:
+          - "critic"
+          - "auditor"
+
+  M9:
+    title: "Complete Leitbeispiel Continuity (LB-01..LB-09 and Full LB-05 Crane Thread)"
+    work_packages:
+      WP-M9-01:
+        objective: "Create 15-field canonical specs for LB-01..LB-09 (with family traceability for LB-09) and 9 consistent cross-volume visual learning maps."
+        inputs:
+          - "docs/quality/grand_revision/didactic_graph.json"
+          - "docs/quality/didactic_excellence/findings/m8_*.json"
+        dependencies:
+          - "WP-M8-03"
+          - "WP-M8-04"
+        assigned_agent: "visual_engineer"
+        file_ownership:
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-01..LB-09.json"
+          - "book/figures/band1/generate_map_figures.py"
+          - "book/figures/band2/generate_map_figures.py"
+          - "book/figures/band3/generate_map_figures.py"
+        expected_outputs:
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-01.json .. LB-09.json"
+          - "9 consistent cross-volume visual learning maps"
+        acceptance_criteria:
+          - "All 9 JSON specs populate all 15 required fields with nominal parameters and variant explanations."
+          - "Reviewer G and Reviewer I approve visual learning map consistency."
+        verification_assignment:
+          - "reviewer_i_leitbeispiel"
+          - "reviewer_g_visual"
+
+      WP-M9-02:
+        objective: "Implement substantive LB-05 (Crane / C13) Band I thread across ch02, ch04, ch08, ch09 (sketch, FBD, generalized coords, energies, Lagrange, nonlinear/state-space/ODE/DAE, linearization, eigenfrequencies, equilibria)."
+        inputs:
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-05.json"
+          - "argesim_benchmarks/models/c13_crane.py"
+        dependencies:
+          - "WP-M8-03"
+          - "WP-M9-01"
+        assigned_agent: "author_band1"
+        file_ownership:
+          - "book/canonical/band1/ch02_phaenomene_zu_modellen.tex"
+          - "book/canonical/band1/ch04_erhaltung_energie_dae.tex"
+          - "book/canonical/band1/ch08_dae_geometrisch.tex"
+          - "book/canonical/band1/ch09_hybride_ereignisse.tex"
+        expected_outputs:
+          - "Substantive Band I LB-05 sections and derivations with consistent notation and C13 mapping"
+        acceptance_criteria:
+          - "All 13 required Band I LB-05 elements verified in prose by Reviewer A, B, and I."
+        verification_assignment:
+          - "reviewer_i_leitbeispiel"
+          - "reviewer_a_math"
+          - "reviewer_b_didactic"
+
+      WP-M9-03:
+        objective: "Implement substantive LB-05 Band II thread across ch11, ch14, ch15, ch17 (model fn, state vector, solver interfaces, explicit/implicit/QSS, events, sampling, ZOH, reference, convergence, energy/constraint check, comparison)."
+        inputs:
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-05.json"
+          - "argesim_benchmarks/models/c13_crane.py"
+        dependencies:
+          - "WP-M9-01"
+          - "WP-M9-02"
+        assigned_agent: "author_band2"
+        file_ownership:
+          - "book/canonical/band2/ch11_architektur_datenmodelle.tex"
+          - "book/canonical/band2/ch14_einschritt_rk_adaptiv.tex"
+          - "book/canonical/band2/ch15_steife_dae_events.tex"
+          - "book/canonical/band2/ch17_verifikation_konvergenz_orakel.tex"
+        expected_outputs:
+          - "Substantive Band II LB-05 solver/verification sections and band-to-band transitions"
+        acceptance_criteria:
+          - "All 12 required Band II LB-05 elements verified in prose by Reviewer C and I."
+        verification_assignment:
+          - "reviewer_i_leitbeispiel"
+          - "reviewer_c_numerical"
+
+      WP-M9-04:
+        objective: "Implement substantive LB-05 Band III thread across ch32, ch33, ch34 and close all remaining cross-volume continuity gaps for LB-01..04 and LB-06..09."
+        inputs:
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-01..LB-09.json"
+          - "docs/quality/didactic_excellence/findings/m8_*.json"
+        dependencies:
+          - "WP-M9-01"
+          - "WP-M9-03"
+        assigned_agent: "author_band3"
+        file_ownership:
+          - "book/canonical/band3/ch32_datenassimilation_kalman.tex"
+          - "book/canonical/band3/ch33_optimalsteuerung_mpc.tex"
+          - "book/canonical/band3/ch34_robustheit_skalierung_ausblick.tex"
+          - "assigned disjoint chapter patches for LB-01..04,06..09"
+        expected_outputs:
+          - "Complete Band III LB-05 control/estimation/surrogate thread and 14-stage continuity across LB-01..LB-09"
+        acceptance_criteria:
+          - "W02 (Reviewer I mandatory + A/B/C) and G-DID-04 PASS; Challenger cross-volume link check PASS."
+        verification_assignment:
+          - "reviewer_i_leitbeispiel"
+          - "challenger"
+          - "critic"
+
+  M10:
+    title: "Mathematical and Didactic Deepening (Papula Voice, 8 Levels, 46 Topics, 10 NO Families)"
+    work_packages:
+      WP-M10-01:
+        objective: "Deepen Band I (ch01-ch10, appE_band1*) in natural Papula-inspired German prose with genesis of ideas, full derivations, RK narrative, and worked numerical examples."
+        inputs:
+          - "docs/quality/didactic_excellence/findings/m8_*.json"
+          - "docs/quality/didactic_excellence/mission.md"
+        dependencies:
+          - "WP-M8-03"
+          - "WP-M9-04"
+        assigned_agent: "author_band1"
+        file_ownership:
+          - "book/canonical/band1/ch01..ch10.tex (partitioned per worker)"
+          - "book/canonical/appendices/appE_band1*.tex (integrated by integrator)"
+        expected_outputs:
+          - "Deepened Band I chapters and aligned Appendix E solutions"
+        acceptance_criteria:
+          - "15 didactic sufficiency criteria satisfied across Band I; Reviewer A, B, H, K signoff."
+        verification_assignment:
+          - "reviewer_a_math"
+          - "reviewer_b_didactic"
+          - "reviewer_h_student"
+          - "reviewer_k_editorial"
+
+      WP-M10-02:
+        objective: "Deepen Band II (ch11-ch22, appE_band2*) covering QSS1-QSS4/LIQSS (including complete hand-worked coupled two-state example with event calendar), DEVS, PDES/Time Warp, MOL, and LBM."
+        inputs:
+          - "docs/quality/didactic_excellence/findings/m8_*.json"
+          - "docs/quality/didactic_excellence/mission.md"
+        dependencies:
+          - "WP-M9-04"
+        assigned_agent: "author_band2"
+        file_ownership:
+          - "book/canonical/band2/ch11..ch22.tex (partitioned per worker)"
+          - "book/canonical/appendices/appE_band2*.tex (integrated by integrator)"
+        expected_outputs:
+          - "Deepened Band II chapters, complete coupled QSS hand calculation + event calendar, aligned Appendix E"
+        acceptance_criteria:
+          - "W01, W03 (/boost on QSS/LIQSS/Time Warp/LBM), Reviewer A, B, C, D, K signoff."
+        verification_assignment:
+          - "reviewer_a_math"
+          - "reviewer_c_numerical"
+          - "reviewer_d_performance"
+          - "reviewer_k_editorial"
+
+      WP-M10-03:
+        objective: "Deepen Band III (ch23-ch34, appC, appD, appE_band3*) including individual subsections, worked examples, tensor dimensions, and published-vs-prototype comparisons across all 10 axes for all 10 NO families (DID-004)."
+        inputs:
+          - "docs/quality/didactic_excellence/findings/m8_*.json"
+          - "argesim_benchmarks/solvers/sciml/operators.py"
+        dependencies:
+          - "WP-M9-04"
+        assigned_agent: "author_band3"
+        file_ownership:
+          - "book/canonical/band3/ch23..ch34.tex (partitioned per worker)"
+          - "book/canonical/appendices/app{C,D,E_band3}*.tex (integrated by integrator)"
+        expected_outputs:
+          - "Individual sections and tensor walkthroughs for FNO, TFNO, SFNO, UNO, UQNO, FNOGNO, GINO, LocalNO, CoDA-NO, Physics-structured/modal operators"
+        acceptance_criteria:
+          - "DID-004 and DID-006 satisfied; Reviewer A, B, E, J, K signoff; G-DID-01 and G-DID-07 PASS."
+        verification_assignment:
+          - "reviewer_a_math"
+          - "reviewer_e_science"
+          - "reviewer_j_literature"
+          - "reviewer_k_editorial"
+
+      WP-M10-04:
+        objective: "Execute /boost adversarial mathematical reconstruction escalations (W03) on all disputed or high-complexity proofs among the 17 mandatory candidates."
+        inputs:
+          - "book/canonical/band{1,2,3}/*.tex"
+        dependencies:
+          - "WP-M10-01"
+          - "WP-M10-02"
+          - "WP-M10-03"
+        assigned_agent: "reviewer_a_math"
+        file_ownership:
+          - "docs/quality/didactic_excellence/mathematical_reconstruction/*.json"
+        expected_outputs:
+          - "Independent proof reconstructions and /boost logs for convergence, RATTLE, QSS bounds, Time Warp, LBM, Kalman, MPC"
+        acceptance_criteria:
+          - "W03 and G-DID-02 PASS with zero unresolved P0 math errors."
+        verification_assignment:
+          - "challenger"
+          - "critic"
+
+  M11:
+    title: "Extensive Visual Engineering and Legacy SVG Audit (DID-001)"
+    work_packages:
+      WP-M11-01:
+        objective: "Audit all 114 legacy SVGs under docs/lehrbuch/ against the 34 v10.0 consolidated panels (DID-001) and specify restorations/redesigns."
+        inputs:
+          - "docs/lehrbuch/**/*.svg"
+          - "book/figures/figure_registry.csv"
+        dependencies:
+          - "WP-M8-04"
+        assigned_agent: "visual_engineer"
+        file_ownership:
+          - "docs/quality/didactic_excellence/figure_audit/legacy_svg_audit.json"
+        expected_outputs:
+          - "Complete audit of all 114 legacy SVGs classifying retained, lost-to-restore, and superseded items"
+        acceptance_criteria:
+          - "114/114 legacy SVGs audited with concrete didactic rationale; Reviewer G signoff."
+        verification_assignment:
+          - "reviewer_g_visual"
+          - "auditor"
+
+      WP-M11-02:
+        objective: "Create reproducible vector-preferred Okabe-Ito Band I figures covering priority concepts across the 15 categories."
+        inputs:
+          - "docs/quality/didactic_excellence/figure_audit/legacy_svg_audit.json"
+          - "book/figures/style.py"
+        dependencies:
+          - "WP-M10-01"
+          - "WP-M11-01"
+        assigned_agent: "visual_engineer"
+        file_ownership:
+          - "book/figures/band1/generate_band1_v11_figures.py"
+          - "book/figures/band1/fig_I_*_v11.*"
+        expected_outputs:
+          - "Band I explanatory and sequential multi-step figures in SVG/PDF/TikZ"
+        acceptance_criteria:
+          - "Reviewer G and Reviewer L verify visual clarity, German formatting, and data provenance."
+        verification_assignment:
+          - "reviewer_g_visual"
+          - "reviewer_l_repro"
+
+      WP-M11-03:
+        objective: "Create reproducible vector-preferred Okabe-Ito Band II figures (QSS1-4 polynomials, coupled QSS event timelines, scheduler, DEVS, PDES/Time Warp, MOL, D2Q9/LBM)."
+        inputs:
+          - "docs/quality/didactic_excellence/figure_audit/legacy_svg_audit.json"
+          - "book/figures/style.py"
+        dependencies:
+          - "WP-M10-02"
+          - "WP-M11-01"
+        assigned_agent: "visual_engineer"
+        file_ownership:
+          - "book/figures/band2/generate_band2_v11_figures.py"
+          - "book/figures/band2/fig_II_*_v11.*"
+        expected_outputs:
+          - "Band II explanatory and sequential figures in SVG/PDF/TikZ"
+        acceptance_criteria:
+          - "Reviewer G and Reviewer L verify visual clarity and data provenance."
+        verification_assignment:
+          - "reviewer_g_visual"
+          - "reviewer_l_repro"
+
+      WP-M11-04:
+        objective: "Create reproducible vector-preferred Okabe-Ito Band III figures including individual architectural diagrams for all 10 Neural Operator families, POD, Kalman geometry, and MPC horizons."
+        inputs:
+          - "docs/quality/didactic_excellence/figure_audit/legacy_svg_audit.json"
+          - "book/figures/style.py"
+        dependencies:
+          - "WP-M10-03"
+          - "WP-M11-01"
+        assigned_agent: "visual_engineer"
+        file_ownership:
+          - "book/figures/band3/generate_band3_v11_figures.py"
+          - "book/figures/band3/fig_III_*_v11.*"
+        expected_outputs:
+          - "Band III explanatory figures and 10 individual NO architectural diagrams"
+        acceptance_criteria:
+          - "Reviewer G and Reviewer E/L verify accuracy, provenance, and schematic vs measured distinction."
+        verification_assignment:
+          - "reviewer_g_visual"
+          - "reviewer_e_science"
+          - "reviewer_l_repro"
+
+      WP-M11-05:
+        objective: "Integrate all v11.0 figures into 12-field figure_registry_v11.json, figure_registry*.csv, canonical chapter \\includegraphics, and traceability manifests; verify rendered PDFs at reading size."
+        inputs:
+          - "WP-M11-02..04 outputs"
+        dependencies:
+          - "WP-M11-02"
+          - "WP-M11-03"
+          - "WP-M11-04"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json"
+          - "book/figures/figure_registry*.csv"
+          - "docs/quality/grand_revision/traceability/manifests/*.json"
+          - "book/canonical/band{1,2,3}/*.tex (figure insertion integration)"
+        expected_outputs:
+          - "Complete 12-field registry, zero dim_diffs, W05 and W08 reading-size inspection logs"
+        acceptance_criteria:
+          - "W05, G-DID-05, and G-DID-08 PASS."
+        verification_assignment:
+          - "reviewer_g_visual"
+          - "reviewer_l_repro"
+          - "auditor"
+
+  M12:
+    title: "Laboratories, Mini-Experiments, and Reconstruction-Based Learning Transfer"
+    work_packages:
+      WP-M12-01:
+        objective: "Audit all 20 existing 11-part labs via W06 (full source read, isolated python3 -I -B execution, contract & learning-objective check) and fix confirmed lab defects."
+        inputs:
+          - "labs/*"
+        dependencies:
+          - "WP-M8-02"
+          - "WP-M10-03"
+        assigned_agent: "lab_engineer"
+        file_ownership:
+          - "docs/quality/didactic_excellence/laboratory_audit/*.json"
+          - "labs/<specific_lab>/** (disjoint per lab)"
+        expected_outputs:
+          - "20 lab audit records with captured isolated stdout/stderr and refreshed SHA256SUMS where repaired"
+        acceptance_criteria:
+          - "W06 PASS across all 20 labs; Gate 3 (laboratory) PASS."
+        verification_assignment:
+          - "reviewer_c_numerical"
+          - "reviewer_l_repro"
+
+      WP-M12-02:
+        objective: "Develop 18+ student-facing 10-element mini-experiments under labs/_mini_experiments/<topic_id>/ with SHA256SUMS and textbook cross-links."
+        inputs:
+          - "docs/quality/didactic_excellence/mission.md (Section 11.1)"
+        dependencies:
+          - "WP-M10-01"
+          - "WP-M10-02"
+          - "WP-M10-03"
+        assigned_agent: "lab_engineer"
+        file_ownership:
+          - "labs/_mini_experiments/**"
+          - "book/canonical/band{1,2,3}/*.tex (mini-experiment reference sync via integrator)"
+        expected_outputs:
+          - ">=18 mini-experiments covering all listed core topics, each with 10 elements and SHA256SUMS"
+        acceptance_criteria:
+          - "W06, G-DID-06, test_labs_contract.py, and test_grand_revision_infra.py PASS."
+        verification_assignment:
+          - "reviewer_b_didactic"
+          - "reviewer_h_student"
+          - "reviewer_l_repro"
+
+      WP-M12-03:
+        objective: "Execute blind W03 proof reconstruction and W04 algorithm reconstruction (without prior access to argesim_benchmarks/solvers/** or labs/**/impl.*) and resolve any missing textbook specifications."
+        inputs:
+          - "book/canonical/band{1,2,3}/*.tex (excerpts only for W04)"
+        dependencies:
+          - "WP-M10-04"
+          - "WP-M11-05"
+        assigned_agent: "reviewer_h_student"
+        file_ownership:
+          - "docs/quality/didactic_excellence/algorithm_reconstruction/**"
+          - "docs/quality/didactic_excellence/mathematical_reconstruction/**"
+          - "docs/quality/didactic_excellence/findings/m12_*.json"
+        expected_outputs:
+          - "Executable blind algorithm reconstructions, test comparisons vs independent references, and gap findings"
+        acceptance_criteria:
+          - "W03, W04, G-DID-02, G-DID-03 PASS; Challenger verification PASS."
+        verification_assignment:
+          - "challenger"
+          - "reviewer_c_numerical"
+
+  M13:
+    title: "Independent Multi-Pass Final Acceptance and Regression Protection"
+    work_packages:
+      WP-M13-01:
+        objective: "Pass 1: Comprehensive read-only review across all 12 Reviewers A-L and W08 PDF page audit on all 4 rebuilt PDFs."
+        inputs:
+          - "Frozen M12 candidate revision"
+        dependencies:
+          - "WP-M12-01"
+          - "WP-M12-02"
+          - "WP-M12-03"
+        assigned_agent: "reviewer_a_math .. reviewer_l_repro"
+        file_ownership:
+          - "docs/quality/didactic_excellence/reviews/pass1_*.json"
+          - "docs/quality/didactic_excellence/findings/m13_pass1_*.json"
+        expected_outputs:
+          - "Pass 1 specialist review reports and structured P0-P3 findings"
+        acceptance_criteria:
+          - "All 12 reviewers + W08 complete Pass 1 with zero empty/metadata-only reviews."
+        verification_assignment:
+          - "auditor"
+
+      WP-M13-02:
+        objective: "Pass 2: Execute W07 review-fix-reverify cycles in isolated worktrees across all confirmed P0-P3 findings and independently re-verify every fix."
+        inputs:
+          - "docs/quality/didactic_excellence/findings/m13_pass1_*.json"
+        dependencies:
+          - "WP-M13-01"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "Disjoint chapter/figure/lab worktrees per W07 fix ticket"
+          - "docs/quality/didactic_excellence/reviews/pass2_*.json"
+        expected_outputs:
+          - "All confirmed P0-P3 fixes merged, tests/gates re-run, findings verified with fixing_commit and verification_commit"
+        acceptance_criteria:
+          - "0 unverified fixed findings; all Gates 1-5 and G-DID-01..08 PASS."
+        verification_assignment:
+          - "reviewer_a_math .. reviewer_l_repro"
+          - "auditor"
+
+      WP-M13-03:
+        objective: "Pass 3+ (and extra passes if material findings remain): Fresh-context acceptance, Critic disagreement adjudication, Challenger falsification, Auditor log validation, and Success Auditor Section 20 DoD verdict."
+        inputs:
+          - "Pass 2 frozen candidate commit and rebuilt PDFs"
+        dependencies:
+          - "WP-M13-02"
+        assigned_agent: "success_auditor"
+        file_ownership:
+          - "docs/quality/didactic_excellence/reviews/pass3_*.json"
+          - "docs/quality/didactic_excellence/gates/G-DID-01..08.json"
+        expected_outputs:
+          - "Critic, Challenger, Auditor, and Success Auditor signed verdicts"
+        acceptance_criteria:
+          - "Gates 1-5 PASS; G-DID-01..08 PASS; 0 open/unverified P0-P3 findings (except documented external blocker M6-BOOK-004); Codex findings resolved."
+        verification_assignment:
+          - "success_auditor"
+
+  M14:
+    title: "Release Build, Traceability Lock, and Verified GitHub Integration"
+    work_packages:
+      WP-M14-01:
+        objective: "Update scripts/build_studienbuch.py for v11.0, regenerate all 4 PDFs, offline lab ZIPs (incl. _mini_experiments), ARGESIM_Buchstand.json, manifest_index.json, findings_db_v11.json, and release_report.md from a single release commit."
+        inputs:
+          - "M13 verified candidate commit"
+        dependencies:
+          - "WP-M13-03"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "scripts/build_studienbuch.py"
+          - "docs/ARGESIM_*.pdf"
+          - "docs/ARGESIM_*.zip"
+          - "docs/ARGESIM_Buchstand.json"
+          - "docs/quality/grand_revision/traceability/manifest_index.json"
+          - "docs/quality/didactic_excellence/findings_db_v11.json"
+          - "docs/quality/didactic_excellence/release_report.md"
+        expected_outputs:
+          - "All 12 Section 17 deliverable categories matching exact release SHA-256"
+        acceptance_criteria:
+          - "check_ascii.py, merge_revision_state.py, verify_traceability.py, build_studienbuch.py --check, pruefe_studienbuch_befunde.py --strict PASS."
+        verification_assignment:
+          - "reviewer_l_repro"
+          - "auditor"
+
+      WP-M14-02:
+        objective: "Execute W10 final release acceptance pipeline, obtain Success Auditor final signoff, and sync/publish branches/PRs to GitHub within available permissions."
+        inputs:
+          - "WP-M14-01 release commit"
+        dependencies:
+          - "WP-M14-01"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "docs/quality/didactic_excellence/gates/release_verdict.json"
+          - "docs/quality/didactic_excellence/progress.json"
+        expected_outputs:
+          - "Machine-readable release_verdict.json PASS at exact release commit SHA"
+          - "GitHub PR/merge or verified local release branch if push permission absent"
+        acceptance_criteria:
+          - "W10 PASS; test_grand_revision_infra.py PASS; Success Auditor final authorization recorded."
+        verification_assignment:
+          - "success_auditor"

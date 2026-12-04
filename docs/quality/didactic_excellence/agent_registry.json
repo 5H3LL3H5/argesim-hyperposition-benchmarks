@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "teamwork_run_id": "b992c7f5-4a8b-4222-8eae-148b47762895",
+  "integrity_mode_at_launch": "development",
+  "antigravity_cli": {
+    "binary": "/home/lstenzel/.local/bin/agy",
+    "version": "1.5.24",
+    "available_models": [
+      "gemini-pro-orchestrator-neon",
+      "gemini-pro-orchestrator",
+      "gemini-pro-orchestrator-argon",
+      "gemini-4-neon-xhigh",
+      "gemini-4-neon-high",
+      "gemini-4-neon-medium",
+      "gemini-4-neon-low",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-4-hydrogen-high",
+      "gemini-4-hydrogen-medium",
+      "gemini-4-hydrogen-low",
+      "gemini-4-carbon-high",
+      "gemini-4-carbon-medium",
+      "gemini-4-carbon-low",
+      "claude-opus-5-5-high",
+      "claude-opus-5-5-medium",
+      "claude-opus-5-5-low",
+      "claude-sonnet-5-5-high",
+      "claude-sonnet-5-5-medium",
+      "claude-sonnet-5-5-low"
+    ],
+    "prototype_probe": {
+      "agent_file": ".agents/agents/reviewer_a_math.md",
+      "agy_agents_discovery_note": "agy agents takes no --add-dir flag and printed empty output (exit 0) in headless subshell; without --add-dir, agy --agent reviewer_a_math exited 1 (unknown agent). With --add-dir, agy resolves .agents/agents/*.md cleanly when mainAgent: true and # System Prompt H1 heading are present.",
+      "commands_executed": [
+        {
+          "command": "agy agents",
+          "exit_code": 0,
+          "stdout": "",
+          "note": "No output in headless CLI without workspace flag"
+        },
+        {
+          "command": "agy --add-dir /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks --agent reviewer_a_math --sandbox --mode plan --print-timeout 25s -p \"Reply strictly with PROBE_OK\" --output-format json",
+          "exit_code": 0,
+          "stdout": "{\"conversation_id\":\"3bd51629-41a9-48cb-8f05-78a689c60996\",\"status\":\"SUCCESS\",\"response\":\"PROBE_OK\\n\",\"duration_seconds\":6.310314685,\"num_turns\":1,\"usage\":{\"input_tokens\":4087,\"output_tokens\":239,\"thinking_tokens\":235,\"cache_read_tokens\":0,\"total_tokens\":4326}}"
+        },
+        {
+          "command": "agy --add-dir /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks --agent reviewer_a_math --sandbox --mode plan --print-timeout 25s -p \"State your Reviewer letter and domain in one short line, then PROBE_ROLE_OK\" --output-format json",
+          "exit_code": 0,
+          "stdout": "{\"conversation_id\":\"5f712de9-814e-4138-996b-8d9f74521ff5\",\"status\":\"SUCCESS\",\"response\":\"Reviewer A (Mathematical Rigor)\\nPROBE_ROLE_OK\\n\",\"duration_seconds\":5.234591677,\"num_turns\":1,\"usage\":{\"input_tokens\":4098,\"output_tokens\":334,\"thinking_tokens\":320,\"cache_read_tokens\":0,\"total_tokens\":4432}}"
+        }
+      ]
+    }
+  },
+  "orchestration_mapping": {
+    "/teamwork": "Native Teamwork run b992c7f5-4a8b-4222-8eae-148b47762895 + docs/quality/didactic_excellence/",
+    "/swarm": "Parallel invoke_subagent batches or agy --add-dir ... --agent ... batches over disjoint units",
+    "/boost": "Adversarial deep-reasoning subagent escalation and/or agy --add-dir ... --effort xhigh --model claude-opus-5-5-high / gemini-4-neon-xhigh",
+    "/run-workflow": "tools/review_workflows/w01..w10_*.py + run_didactic_gates.py",
+    "/browser": "render_pdf_pages.py PNG visual inspection via read_file + search_web DOI/source verification"
+  },
+  "model_allocation_policy": {
+    "strongest_reasoning_tier": ["claude-opus-5-5-high", "gemini-4-neon-xhigh", "gemini-4-hydrogen-xhigh", "gemini-pro-orchestrator-neon"],
+    "efficient_executor_tier": ["gemini-4-carbon-medium", "claude-sonnet-5-5-medium"],
+    "cross_model_separation_rule": "Prefer distinct model family for independent reviewers vs authoring agents wherever supported; log exact model IDs in every finding and review artifact."
+  },
+  "registered_agents": [
+    {"name": "reviewer_a_math", "role": "Reviewer A - Mathematical Rigor", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_a_math.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_b_didactic", "role": "Reviewer B - Didactic Excellence", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_b_didactic.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_c_numerical", "role": "Reviewer C - Numerical Software Correctness", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_c_numerical.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_d_performance", "role": "Reviewer D - Performance and HPC", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_d_performance.md", "preferred_model": "gemini-4-neon-xhigh"},
+    {"name": "reviewer_e_science", "role": "Reviewer E - Scientific Methodology", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_e_science.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_f_architecture", "role": "Reviewer F - Software Architecture", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_f_architecture.md", "preferred_model": "gemini-4-neon-xhigh"},
+    {"name": "reviewer_g_visual", "role": "Reviewer G - Visual Engineering", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_g_visual.md", "preferred_model": "gemini-4-neon-high"},
+    {"name": "reviewer_h_student", "role": "Reviewer H - Bachelor Student Reconstruction", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_h_student.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_i_leitbeispiel", "role": "Reviewer I - Leitbeispiel Continuity (Mandatory)", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_i_leitbeispiel.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_j_literature", "role": "Reviewer J - Literature and Research Integrity", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_j_literature.md", "preferred_model": "gemini-4-neon-high"},
+    {"name": "reviewer_k_editorial", "role": "Reviewer K - Language and Editorial Quality", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_k_editorial.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "reviewer_l_repro", "role": "Reviewer L - Reproducibility and Traceability", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_l_repro.md", "preferred_model": "gemini-4-neon-high"},
+    {"name": "author_band1", "role": "Author Team I - Mathematical Foundations", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/author_band1.md", "preferred_model": "gemini-4-neon-xhigh"},
+    {"name": "author_band2", "role": "Author Team II - Solver Engineering", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/author_band2.md", "preferred_model": "gemini-4-neon-xhigh"},
+    {"name": "author_band3", "role": "Author Team III - Applications and Scientific Research", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/author_band3.md", "preferred_model": "gemini-4-neon-xhigh"},
+    {"name": "visual_engineer", "role": "Visual Engineering Team", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/visual_engineer.md", "preferred_model": "gemini-4-neon-high"},
+    {"name": "lab_engineer", "role": "Computational Laboratory Team", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/lab_engineer.md", "preferred_model": "gemini-4-neon-high"},
+    {"name": "integrator", "role": "Integration and Publication Team", "mode": "single_integration_authority", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/integrator.md", "preferred_model": "gemini-pro-orchestrator-neon"},
+    {"name": "critic", "role": "Teamwork Adversarial Critic", "mode": "read_only_adversarial", "tools": ["read_file"], "definition_path": ".agents/agents/critic.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "challenger", "role": "Teamwork Adversarial Challenger", "mode": "adversarial_falsifier", "tools": ["read_file", "run_command", "manage_task"], "definition_path": ".agents/agents/challenger.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "auditor", "role": "Teamwork Evidence Auditor", "mode": "read_only_audit", "tools": ["read_file", "run_command"], "definition_path": ".agents/agents/auditor.md", "preferred_model": "claude-opus-5-5-high"},
+    {"name": "success_auditor", "role": "Final Project Success Auditor", "mode": "final_acceptance_authority", "tools": ["read_file", "run_command"], "definition_path": ".agents/agents/success_auditor.md", "preferred_model": "claude-opus-5-5-high"}
+  ],
+  "execution_log": [
+    {
+      "event_id": "ACT-M8-001",
+      "timestamp_utc": "2026-12-04T17:42:08Z",
+      "work_package": "WP-M8-01",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "integrator_governance_wp_m8_01",
+      "model_id": "inherit (gemini-pro-orchestrator-neon)",
+      "status": "in_progress"
+    }
+  ]
+}

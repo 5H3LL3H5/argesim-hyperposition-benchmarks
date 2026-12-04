@@ -1,0 +1,534 @@
+"""Tests for ARGESIM v11.0 review workflows W01-W10, schemas, and didactic gates."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.review_workflows import (  # noqa: E402
+    common,
+    run_didactic_gates,
+    w01_full_chapter_audit,
+    w02_leitbeispiel_continuity,
+    w03_mathematical_reconstruction,
+    w04_algorithm_reconstruction,
+    w05_figure_audit,
+    w06_laboratory_audit,
+    w07_review_fix_reverify,
+    w08_pdf_page_audit,
+    w09_incremental_main_review,
+    w10_final_release_acceptance,
+)
+
+
+def _sample_finding(
+    *,
+    finding_id: str = "F-V11-001",
+    reviewer_id: str = "Reviewer A",
+    severity: str = "P1",
+    status: str = "discovered",
+    fixing_commit: str | None = "",
+    verification_commit: str | None = "",
+    evidence: str = "ch05_ode_explizit.tex:511 claims exact energy conservation.",
+) -> dict[str, Any]:
+    return {
+        "finding_id": finding_id,
+        "reviewer_id": reviewer_id,
+        "reviewer_role": "Mathematical Rigor",
+        "reviewer_model": "claude-opus-5-5-high",
+        "reviewed_commit": "97a2016",
+        "volume": "band1",
+        "chapter_id": "I.5",
+        "section_id": "sec:I_5_symplektisch",
+        "pdf_page": 72,
+        "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+        "source_line_start": 511,
+        "source_line_end": 515,
+        "category": "mathematical_rigor",
+        "severity": severity,
+        "problem": "Symplectic integrator described as conserving exact Hamiltonian.",
+        "evidence": evidence,
+        "impact_on_learning": "Students conflate exact energy conservation with modified Hamiltonian.",
+        "proposed_correction": "State bounded oscillatory error via modified Hamiltonian.",
+        "acceptance_criteria": "Text distinguishes exact energy vs bounded oscillation.",
+        "verification_method": "Reviewer A re-reads ch05:511 and checks numerical table.",
+        "status": status,
+        "fixing_commit": fixing_commit,
+        "verification_commit": verification_commit,
+    }
+
+
+def _sample_coverage(
+    *,
+    section_id: str = "sec:I_5_1",
+    dimension: str = "1. Is the underlying problem understandable?",
+    review_status: str = "pass",
+    finding_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    return {
+        "section_id": section_id,
+        "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+        "source_revision": "97a2016",
+        "pdf_edition": "band1",
+        "pdf_page": 64,
+        "reviewer_id": "Reviewer B",
+        "dimension": dimension,
+        "concrete_evidence": "Verified derivation and hand calculation in lines 10-80.",
+        "finding_ids": finding_ids if finding_ids is not None else [],
+        "review_status": review_status,
+    }
+
+
+def _sample_figure(figure_id: str = "fig_I_05b_euler_phase_energy") -> dict[str, Any]:
+    return {
+        "figure_id": figure_id,
+        "figure_type": "Geometrical mathematical constructions",
+        "concept": "Euler phase-space energy growth vs symplectic oscillation",
+        "didactic_purpose": "Visualize phase-space spiral vs bounded symplectic orbit.",
+        "source_code": "book/figures/band1/generate_band1_figures.py",
+        "data_provenance": "docs/quality/grand_revision/traceability/manifests/m5_fig_band1.json",
+        "related_equation": "eq:I_5_energie",
+        "related_example": "LB-01",
+        "book_location": "Band I, Ch. I.5, sec:I_5_motivation",
+        "author": "Visual Engineering Team",
+        "independent_reviewer": "Reviewer G",
+        "verification_result": "pass",
+    }
+
+
+def _sample_leitbeispiel(example_id: str = "LB-05") -> dict[str, Any]:
+    return {
+        "example_id": example_id,
+        "physical_description": "Overhead gantry crane with suspended payload (C13).",
+        "system_diagram": "fig_I_08_crane_freebody",
+        "parameters": {"m_c": 1000.0, "m_l": 100.0, "r": 5.0, "g": 9.81},
+        "units": {"x_c": "m", "alpha": "rad", "F_c": "N", "t": "s"},
+        "coordinate_conventions": "x_c horizontal trolley rightwards, alpha counter-clockwise.",
+        "state_variables": ["x_c", "v_c", "alpha", "omega"],
+        "mathematical_equations": ["eq:I_2_crane_lagrange", "eq:III_11_c13_cont"],
+        "initial_conditions": {"x_c": 0.0, "v_c": 0.0, "alpha": 0.0, "omega": 0.0},
+        "boundary_conditions": "None (lumped ODE / index-3 DAE formulation).",
+        "analytical_references": ["Linearized eigenfrequency sqrt(g/r * (1 + m_l/m_c))"],
+        "solver_interfaces": ["argesim_benchmarks/models/c13_crane.py"],
+        "verification_criteria": ["Force pulse integral conservation", "Pendulum energy check"],
+        "relevant_experiments": ["C13 sampled control", "Offset-free MPC disturbance study"],
+        "book_section_references": ["I.2", "I.4", "I.8", "I.9", "II.1", "III.11"],
+    }
+
+
+class TestSchemasAndLifecycle(unittest.TestCase):
+    def test_23_field_finding_validation_and_negative_cases(self) -> None:
+        valid = _sample_finding()
+        self.assertEqual(len(common.FINDING_REQUIRED_FIELDS), 23)
+        self.assertEqual(common.validate_finding(valid), [])
+
+        # Missing field rejected
+        missing = dict(valid)
+        del missing["acceptance_criteria"]
+        errs = common.validate_finding(missing)
+        self.assertTrue(any("acceptance_criteria" in e for e in errs))
+
+        # Invalid status rejected
+        bad_status = _sample_finding(status="closed_silently")
+        self.assertTrue(common.validate_finding(bad_status))
+
+        # Verified without fixing_commit / verification_commit rejected
+        bad_verified = _sample_finding(status="verified", fixing_commit="", verification_commit="")
+        ver_errs = common.validate_finding(bad_verified)
+        self.assertGreaterEqual(len(ver_errs), 2)
+
+        # Direct fixed -> verified transition forbidden (fixed != verified)
+        fixed_finding = _sample_finding(status="fixed", fixing_commit="abcdef1")
+        trans_errs = common.validate_finding_transition(
+            fixed_finding,
+            "verified",
+            fixing_commit="abcdef1",
+            verification_commit="1234567",
+            verifier_id="Reviewer A",
+            fixer_id="Author I",
+        )
+        self.assertTrue(any("fixed != verified" in e for e in trans_errs))
+
+        # Valid awaiting_verification -> verified requires distinct verifier + commits
+        awaiting = _sample_finding(
+            status="awaiting_verification", fixing_commit="abcdef1"
+        )
+        self_ver_errs = common.validate_finding_transition(
+            awaiting,
+            "verified",
+            fixing_commit="abcdef1",
+            verification_commit="1234567",
+            verifier_id="Author I",
+            fixer_id="Author I",
+        )
+        self.assertTrue(any("must differ" in e for e in self_ver_errs))
+
+        ok_errs = common.validate_finding_transition(
+            awaiting,
+            "verified",
+            fixing_commit="abcdef1",
+            verification_commit="1234567",
+            verifier_id="Reviewer A",
+            fixer_id="Author I",
+        )
+        self.assertEqual(ok_errs, [])
+
+    def test_deduplicate_findings_preserves_all_evidence(self) -> None:
+        f1 = _sample_finding(
+            finding_id="F-A-01",
+            reviewer_id="Reviewer A",
+            severity="P2",
+            evidence="Proof step misses modified Hamiltonian term.",
+        )
+        f2 = _sample_finding(
+            finding_id="F-B-02",
+            reviewer_id="Reviewer B",
+            severity="P1",
+            evidence="Students misread line 511 as exact energy conservation.",
+        )
+        deduped, stats = common.deduplicate_findings([f1, f2])
+        self.assertEqual(stats["input_count"], 2)
+        self.assertEqual(stats["output_count"], 1)
+        self.assertEqual(stats["duplicates_collapsed"], 1)
+        merged = deduped[0]
+        self.assertEqual(merged["severity"], "P1")
+        self.assertIn("Proof step misses", merged["evidence"])
+        self.assertIn("Students misread", merged["evidence"])
+        self.assertEqual(merged["merged_finding_ids"], ["F-B-02", "F-A-01"])
+
+    def test_coverage_figure_and_leitbeispiel_schemas(self) -> None:
+        # 10-field coverage + 15-criterion sufficiency
+        self.assertEqual(len(common.COVERAGE_REQUIRED_FIELDS), 10)
+        self.assertEqual(len(common.DIDACTIC_SUFFICIENCY_CRITERIA), 15)
+        records = [
+            _sample_coverage(section_id=f"sec:I_5_{i}", dimension=crit)
+            for i, crit in enumerate(common.DIDACTIC_SUFFICIENCY_CRITERIA, start=1)
+        ]
+        self.assertEqual(common.validate_coverage_sufficiency(records), [])
+
+        bad_cov = _sample_coverage(review_status="finding", finding_ids=[])
+        self.assertTrue(common.validate_coverage_record(bad_cov))
+
+        # 12-field figure registry
+        self.assertEqual(len(common.FIGURE_REQUIRED_FIELDS), 12)
+        fig = _sample_figure()
+        self.assertEqual(common.validate_figure_record(fig), [])
+        bad_fig = dict(fig)
+        bad_fig["figure_type"] = "Pretty chart"
+        self.assertTrue(common.validate_figure_record(bad_fig))
+
+        # 15-field Leitbeispiel spec
+        self.assertEqual(len(common.LEITBEISPIEL_REQUIRED_FIELDS), 15)
+        lb = _sample_leitbeispiel("LB-05")
+        self.assertEqual(common.validate_leitbeispiel_spec(lb), [])
+        bad_lb = dict(lb)
+        bad_lb["example_id"] = "LB-99"
+        self.assertTrue(common.validate_leitbeispiel_spec(bad_lb))
+
+
+class TestWorkflowsW01ToW10(unittest.TestCase):
+    def test_w01_discovers_34_chapters_and_appe_alignment(self) -> None:
+        report = w01_full_chapter_audit.run_w01(root=ROOT, dry_run=True)
+        self.assertEqual(report["status"], "pass", report)
+        self.assertEqual(report["discovery"]["chapter_count"], 34)
+        self.assertEqual(report["discovery"]["frontmatter_count"], 3)
+        self.assertEqual(report["discovery"]["appendix_count"], 12)
+        self.assertTrue(report["exercise_alignment"]["aligned"])
+        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 142)
+        self.assertTrue(report["citation_integrity"]["integrity_ok"])
+
+        with tempfile.TemporaryDirectory(prefix="argesim-w01-") as tmp:
+            bad_json = Path(tmp) / "empty_findings.json"
+            bad_json.write_text(json.dumps({"findings": []}), encoding="ascii")
+            bad_report = w01_full_chapter_audit.run_w01(
+                root=ROOT, finding_files=[bad_json], dry_run=True
+            )
+            self.assertEqual(bad_report["status"], "fail")
+            self.assertGreater(bad_report["findings_validation"]["error_count"], 0)
+
+    def test_w02_detects_lb05_continuity_gaps_in_main(self) -> None:
+        report = w02_leitbeispiel_continuity.run_w02(root=ROOT, dry_run=True)
+        self.assertEqual(report["total_threads"], 9)
+        lb05 = report["continuity_matrix"]["LB-05"]
+        self.assertIn("I.2", lb05["missing_or_weak_chapters"])
+        self.assertIn("II.4", lb05["missing_or_weak_chapters"])
+        self.assertIn("II.5", lb05["missing_or_weak_chapters"])
+        # Ch I.8 has only 1 passing mention on main -> flagged as non-substantive
+        self.assertFalse(
+            lb05["prose_continuity_by_band"]["band1"]["I.8"]["substantive_prose"]
+        )
+
+    def test_w03_reconstruction_and_boost_ledger(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w03-") as tmp:
+            rdir = Path(tmp)
+            rec = {
+                "proof_id": "PROOF-01",
+                "chapter_id": "I.5",
+                "reviewer_id": "Reviewer A",
+                "reviewer_model": "claude-opus-5-5-high",
+                "premises_used": ["Taylor theorem with integral remainder"],
+                "derived_steps": ["Local truncation error O(h^{p+1}) -> global O(h^p)"],
+                "status": "disputed",
+                "boost_escalated": True,
+                "dispute_note": "Clarify Lipschitz constant uniformity.",
+            }
+            (rdir / "proof_01.json").write_text(json.dumps(rec), encoding="ascii")
+            report = w03_mathematical_reconstruction.run_w03(
+                root=ROOT, reconstructions_dir=rdir, dry_run=True
+            )
+            self.assertEqual(len(report["boost_escalation_ledger"]), 1)
+            self.assertEqual(report["boost_escalation_ledger"][0]["proof_id"], "PROOF-01")
+
+    def test_w04_blind_bundle_strictly_excludes_solvers_and_impl(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w04-") as tmp:
+            tmp_path = Path(tmp)
+            ch05 = ROOT / "book" / "canonical" / "band1" / "ch05_ode_explizit.tex"
+            bundle = w04_algorithm_reconstruction.extract_blind_algorithm_bundle(
+                ch05, output_dir=tmp_path, algo_id="I_5", root=ROOT
+            )
+            self.assertTrue(bundle["isolation_clean"])
+            bundle_dir = Path(bundle["bundle_dir"])
+            spec_text = (bundle_dir / "algorithm_spec.md").read_text(encoding="ascii")
+            prereq_text = (bundle_dir / "prerequisites.md").read_text(encoding="ascii")
+            for text in (spec_text, prereq_text):
+                self.assertNotIn("argesim_benchmarks/solvers", text)
+                self.assertNotIn("impl.py", text)
+                self.assertNotIn("impl.cpp", text)
+            self.assertEqual(
+                w04_algorithm_reconstruction.verify_blind_bundle_isolation(bundle_dir),
+                [],
+            )
+
+            # Negative check: leaking solver path triggers isolation violation
+            (bundle_dir / "leak.py").write_text(
+                "from argesim_benchmarks.solvers.explicit import rk4\n",
+                encoding="ascii",
+            )
+            leaks = w04_algorithm_reconstruction.verify_blind_bundle_isolation(bundle_dir)
+            self.assertTrue(leaks)
+            (bundle_dir / "leak.py").unlink()
+
+            # Execute isolated reconstructed candidate test in clean bundle
+            cand_test = bundle_dir / "test_candidate.py"
+            cand_test.write_text(
+                "y = 1.0 + 0.1 * (-1.0)\nassert abs(y - 0.9) < 1e-12\nprint('ok')\n",
+                encoding="ascii",
+            )
+            exec_res = w04_algorithm_reconstruction.run_reconstructed_algorithm_tests(
+                bundle_dir, cand_test
+            )
+            self.assertEqual(exec_res["status"], "pass", exec_res)
+            self.assertEqual(exec_res["exit_code"], 0)
+
+    def test_w05_discovers_all_114_legacy_svgs(self) -> None:
+        report = w05_figure_audit.run_w05(root=ROOT, dry_run=True)
+        self.assertEqual(report["legacy_svgs_count"], 114)
+        self.assertEqual(report["v10_registry_count"], 34)
+        self.assertEqual(report["did001_audit"]["unmapped_legacy_svgs_count"], 14)
+
+    def test_w06_mini_experiments_contract_and_sha256sums_fixture(self) -> None:
+        # Real repo dry-run confirms 20 standard labs
+        dry_report = w06_laboratory_audit.run_w06(root=ROOT, dry_run=True)
+        self.assertEqual(dry_report["status"], "pass")
+        self.assertEqual(dry_report["standard_labs_audited"], 20)
+
+        # Fixture test for labs/_mini_experiments/<topic_id>/ 10-element + SHA256SUMS
+        with tempfile.TemporaryDirectory(prefix="argesim-w06-mini-") as tmp:
+            fake_root = Path(tmp)
+            mini = fake_root / "labs" / "_mini_experiments" / "euler_energy_growth"
+            mini.mkdir(parents=True)
+            script = mini / "run.py"
+            script.write_text("print('euler energy ok')\n", encoding="ascii")
+            contract = {elem: f"Valid {elem} content" for elem in common.MINI_EXPERIMENT_REQUIRED_ELEMENTS}
+            (mini / "contract.json").write_text(json.dumps(contract), encoding="ascii")
+            digest = hashlib.sha256(script.read_bytes()).hexdigest()
+            (mini / "SHA256SUMS").write_text(f"{digest}  run.py\n", encoding="ascii")
+
+            res_ok = w06_laboratory_audit.audit_mini_experiment(mini, dry_run=False)
+            self.assertEqual(res_ok["status"], "pass", res_ok)
+            self.assertEqual(res_ok["execution"]["exit_code"], 0)
+            self.assertIn("euler energy ok", res_ok["execution"]["stdout"])
+
+            # Tamper script -> SHA256SUMS mismatch must fail
+            script.write_text("print('tampered')\n", encoding="ascii")
+            res_bad = w06_laboratory_audit.audit_mini_experiment(mini, dry_run=True)
+            self.assertEqual(res_bad["status"], "fail")
+            self.assertTrue(any("mismatch" in e for e in res_bad["errors"]))
+
+    def test_w07_disjoint_ownership_and_reverification(self) -> None:
+        f1 = _sample_finding(finding_id="F-1", status="confirmed")
+        f2 = _sample_finding(finding_id="F-2", status="confirmed")
+        f2["source_path"] = "book/canonical/band1/ch01_motivation_modellierung.tex"
+        wps = w07_review_fix_reverify.build_fix_work_packages([f1, f2])
+        ok, conflicts = w07_review_fix_reverify.check_disjoint_file_ownership(wps)
+        self.assertTrue(ok)
+        self.assertEqual(conflicts, [])
+
+        # Overlap must fail
+        wps[1]["file_ownership"].append(wps[0]["file_ownership"][0])
+        ok2, conflicts2 = w07_review_fix_reverify.check_disjoint_file_ownership(wps)
+        self.assertFalse(ok2)
+        self.assertTrue(conflicts2)
+
+    def test_w08_manifest_generation(self) -> None:
+        report = w08_pdf_page_audit.run_w08(root=ROOT, dry_run=True)
+        self.assertEqual(report["status"], "pass", report)
+        self.assertEqual(len(report["volumes"]), 4)
+        self.assertTrue(report["serialized_lock_enforced"])
+
+    def test_w09_incremental_diff_97a2016_to_92256ae(self) -> None:
+        report = w09_incremental_main_review.run_w09(
+            root=ROOT,
+            base_ref="97a2016",
+            head_ref="92256ae",
+        )
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["changed_files_count"], 20)
+        impact = report["impact"]
+        for expected_cid in ("I.1", "I.2", "I.5"):
+            self.assertIn(expected_cid, impact["directly_impacted_chapters"])
+        self.assertIn(
+            "book/canonical/appendices/appE_band1_p1_loesungen.tex",
+            impact["impacted_appendices"],
+        )
+
+    def test_w10_and_run_didactic_gates_cli_and_fixtures(self) -> None:
+        help_proc = subprocess.run(
+            [sys.executable, "tools/review_workflows/run_didactic_gates.py", "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        for token in ("--gate", "--output-dir", "--write-reports", "--dry-run", "G-DID-01"):
+            self.assertIn(token, help_proc.stdout)
+
+        # Fixture evaluation of G-DID-01..G-DID-08 on synthetic complete state
+        with tempfile.TemporaryDirectory(prefix="argesim-gates-fix-") as tmp:
+            sdir = Path(tmp) / "state"
+            (sdir / "coverage").mkdir(parents=True)
+            cov_records = [
+                _sample_coverage(section_id=f"sec:{i}", dimension=crit)
+                for i, crit in enumerate(common.DIDACTIC_SUFFICIENCY_CRITERIA, start=1)
+            ]
+            (sdir / "coverage" / "cov.json").write_text(
+                json.dumps(cov_records), encoding="ascii"
+            )
+            (sdir / "figure_audit").mkdir(parents=True)
+            (sdir / "figure_audit" / "figure_registry_v11.json").write_text(
+                json.dumps({"figures": [_sample_figure()]}), encoding="ascii"
+            )
+            (sdir / "figure_audit" / "legacy_svg_audit.json").write_text(
+                json.dumps({"legacy_svgs": 114}), encoding="ascii"
+            )
+            (sdir / "reviews").mkdir(parents=True)
+            for name in ("reviewer_k_pass.json", "pdf_visual_pass.json"):
+                (sdir / "reviews" / name).write_text(
+                    json.dumps({"status": "pass"}), encoding="ascii"
+                )
+            (sdir / "findings").mkdir(parents=True)
+            (sdir / "findings" / "findings_db_v11.json").write_text(
+                json.dumps({"findings": []}), encoding="ascii"
+            )
+
+            g1 = run_didactic_gates.evaluate_gate("G-DID-01", root=ROOT, state_dir=sdir)
+            g5 = run_didactic_gates.evaluate_gate("G-DID-05", root=ROOT, state_dir=sdir)
+            g7 = run_didactic_gates.evaluate_gate("G-DID-07", root=ROOT, state_dir=sdir)
+            g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT, state_dir=sdir)
+            self.assertEqual(g1["status"], "PASS", g1)
+            self.assertEqual(g5["status"], "PASS", g5)
+            self.assertEqual(g7["status"], "PASS", g7)
+            self.assertEqual(g8["status"], "PASS", g8)
+
+            # Write reports explicitly to temp output_dir
+            out_dir = Path(tmp) / "out_gates"
+            cli_proc = subprocess.run(
+                [
+                    sys.executable,
+                    "tools/review_workflows/run_didactic_gates.py",
+                    "--gate",
+                    "G-DID-01",
+                    "--state-dir",
+                    str(sdir),
+                    "--output-dir",
+                    str(out_dir),
+                    "--write-reports",
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(cli_proc.returncode, 0, cli_proc.stderr)
+            self.assertTrue((out_dir / "G-DID-01.json").is_file())
+            self.assertTrue((out_dir / "didactic_gates_summary.md").is_file())
+
+            # W10 emits machine-readable verdict structure
+            verdict = w10_final_release_acceptance.run_w10(
+                root=ROOT, state_dir=sdir, dry_run=True
+            )
+            self.assertIn(verdict["release_verdict"], {"PASS", "FAIL"})
+            self.assertIn("didactic_gates_summary", verdict)
+            self.assertTrue(verdict["buchstand_check"]["ok"])
+
+    def test_hardware_lock_single_thread_env_and_agy_dispatch(self) -> None:
+        env = common.single_thread_env()
+        self.assertEqual(env["OMP_NUM_THREADS"], "1")
+        self.assertEqual(env["OPENBLAS_NUM_THREADS"], "1")
+        self.assertEqual(env["MKL_NUM_THREADS"], "1")
+
+        with tempfile.TemporaryDirectory(prefix="argesim-lock-") as tmp:
+            lock_path = Path(tmp) / "test.lock"
+            with common.serialized_heavy_lock(lock_path) as acquired:
+                self.assertEqual(acquired, lock_path)
+                self.assertTrue(lock_path.is_file())
+
+            schema_path = Path(tmp) / "schema.json"
+            schema_path.write_text("{}", encoding="ascii")
+            cmd = common.build_agy_command(
+                "reviewer_a_math",
+                "Audit ch05",
+                agy_bin="agy",
+                json_schema_path=schema_path,
+                model="claude-opus-5-5-high",
+                read_only=True,
+            )
+            self.assertIn("--sandbox", cmd)
+            self.assertIn("--mode", cmd)
+            self.assertIn("plan", cmd)
+            self.assertIn("--json-schema", cmd)
+            dispatch = common.dispatch_agy_review(
+                "reviewer_a_math",
+                "Audit ch05",
+                json_schema_path=schema_path,
+                dry_run=True,
+            )
+            self.assertEqual(dispatch["mode"], "dry_run")
+            self.assertTrue(dispatch["read_only_enforced"])
+            self.assertIn("--add-dir", dispatch["command"])
+            add_idx = dispatch["command"].index("--add-dir")
+            self.assertEqual(dispatch["command"][add_idx + 1], str(common.REPO_ROOT))
+
+    def test_w06_isolated_execution_core_bachelor(self) -> None:
+        res = w06_laboratory_audit.run_w06(
+            root=ROOT, labs_filter=["core_bachelor"], dry_run=False
+        )
+        self.assertEqual(res["status"], "pass", res)
+        self.assertEqual(res["standard_labs"][0]["execution"]["exit_code"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

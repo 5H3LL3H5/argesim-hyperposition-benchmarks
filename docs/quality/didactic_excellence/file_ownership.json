@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "single_integration_authority": "integrator",
+  "shared_files_exclusive_to_integrator": [
+    "book/masters/*.tex",
+    "book/canonical/preamble.tex",
+    "book/canonical/notation*.tex",
+    "book/canonical/bib_*.bib",
+    "book/canonical/appendices/appA..appF*.tex",
+    "book/figures/figure_registry*.csv",
+    "docs/ARGESIM_Buchstand.json",
+    "docs/ARGESIM_*.pdf",
+    "docs/*.zip",
+    "docs/quality/grand_revision/didactic_graph.*",
+    "docs/quality/grand_revision/migration_matrix.*",
+    "docs/quality/grand_revision/findings_db.*",
+    "docs/quality/grand_revision/coverage_matrix.csv",
+    "docs/quality/grand_revision/coverage_summary.json",
+    "docs/quality/grand_revision/traceability/manifest_index.json",
+    "docs/quality/didactic_excellence/progress.json",
+    "docs/quality/didactic_excellence/agent_registry.json",
+    "docs/quality/didactic_excellence/file_ownership.json",
+    "docs/quality/didactic_excellence/findings_db_v11.json",
+    "docs/quality/didactic_excellence/release_report.md"
+  ],
+  "work_package_ownership": {
+    "WP-M8-01": {
+      "owner": "integrator",
+      "paths": [
+        "docs/quality/didactic_excellence/**",
+        ".agents/agents/*.md"
+      ]
+    },
+    "WP-M8-02": {
+      "owner": "integrator",
+      "paths": [
+        "tools/review_workflows/**",
+        "tests/test_v11_workflows_and_state.py"
+      ]
+    },
+    "WP-M8-03": {
+      "owner": "author_band1 (on branch v11/reconcile-pr106)",
+      "paths": [
+        "book/canonical/band1/00_frontmatter.tex",
+        "book/canonical/band1/ch01_motivation_modellierung.tex",
+        "book/canonical/band1/ch02_phaenomene_zu_modellen.tex",
+        "book/canonical/band1/ch05_ode_explizit.tex",
+        "book/canonical/appendices/appE_band1_p1_loesungen.tex",
+        "book/figures/band1/fig_I_05b_euler_phase_energy.*"
+      ]
+    },
+    "WP-M8-04": {
+      "owner": "reviewer_swarm (read-only on book/labs/docs; writes only fragment artifacts)",
+      "paths": [
+        "docs/quality/didactic_excellence/coverage/m8_*.json",
+        "docs/quality/didactic_excellence/findings/m8_*.json",
+        "docs/quality/didactic_excellence/reviews/m8_*.md"
+      ]
+    },
+    "WP-M9-01": {
+      "owner": "visual_engineer",
+      "paths": [
+        "docs/quality/didactic_excellence/leitbeispiele/LB-01..LB-09.json",
+        "book/figures/band1/generate_map_figures.py",
+        "book/figures/band2/generate_map_figures.py",
+        "book/figures/band3/generate_map_figures.py"
+      ]
+    },
+    "WP-M9-02": {
+      "owner": "author_band1",
+      "paths": [
+        "book/canonical/band1/ch02_phaenomene_zu_modellen.tex",
+        "book/canonical/band1/ch04_erhaltung_energie_dae.tex",
+        "book/canonical/band1/ch08_dae_geometrisch.tex",
+        "book/canonical/band1/ch09_hybride_ereignisse.tex"
+      ]
+    },
+    "WP-M9-03": {
+      "owner": "author_band2",
+      "paths": [
+        "book/canonical/band2/ch11_architektur_datenmodelle.tex",
+        "book/canonical/band2/ch14_einschritt_rk_adaptiv.tex",
+        "book/canonical/band2/ch15_steife_dae_events.tex",
+        "book/canonical/band2/ch17_verifikation_konvergenz_orakel.tex"
+      ]
+    },
+    "WP-M9-04": {
+      "owner": "author_band3",
+      "paths": [
+        "book/canonical/band3/ch32_datenassimilation_kalman.tex",
+        "book/canonical/band3/ch33_optimalsteuerung_mpc.tex",
+        "book/canonical/band3/ch34_robustheit_skalierung_ausblick.tex"
+      ]
+    },
+    "WP-M10-01": {
+      "owner": "author_band1 (disjoint per chapter file)",
+      "paths": ["book/canonical/band1/ch01..ch10.tex"]
+    },
+    "WP-M10-02": {
+      "owner": "author_band2 (disjoint per chapter file)",
+      "paths": ["book/canonical/band2/ch11..ch22.tex"]
+    },
+    "WP-M10-03": {
+      "owner": "author_band3 (disjoint per chapter file)",
+      "paths": ["book/canonical/band3/ch23..ch34.tex"]
+    },
+    "WP-M10-04": {
+      "owner": "reviewer_a_math",
+      "paths": ["docs/quality/didactic_excellence/mathematical_reconstruction/*.json"]
+    },
+    "WP-M11-01": {
+      "owner": "visual_engineer",
+      "paths": ["docs/quality/didactic_excellence/figure_audit/legacy_svg_audit.json"]
+    },
+    "WP-M11-02": {
+      "owner": "visual_engineer (band1 worker)",
+      "paths": ["book/figures/band1/generate_band1_v11_figures.py", "book/figures/band1/fig_I_*_v11.*"]
+    },
+    "WP-M11-03": {
+      "owner": "visual_engineer (band2 worker)",
+      "paths": ["book/figures/band2/generate_band2_v11_figures.py", "book/figures/band2/fig_II_*_v11.*"]
+    },
+    "WP-M11-04": {
+      "owner": "visual_engineer (band3 worker)",
+      "paths": ["book/figures/band3/generate_band3_v11_figures.py", "book/figures/band3/fig_III_*_v11.*"]
+    },
+    "WP-M11-05": {
+      "owner": "integrator",
+      "paths": ["docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json", "book/figures/figure_registry*.csv"]
+    },
+    "WP-M12-01": {
+      "owner": "lab_engineer",
+      "paths": ["docs/quality/didactic_excellence/laboratory_audit/*.json", "labs/<per_lab_disjoint>/**"]
+    },
+    "WP-M12-02": {
+      "owner": "lab_engineer",
+      "paths": ["labs/_mini_experiments/**"]
+    },
+    "WP-M12-03": {
+      "owner": "reviewer_h_student / challenger",
+      "paths": ["docs/quality/didactic_excellence/algorithm_reconstruction/**"]
+    },
+    "WP-M13-01..03": {
+      "owner": "reviewers_and_adversarial_roles",
+      "paths": ["docs/quality/didactic_excellence/reviews/**", "docs/quality/didactic_excellence/gates/**"]
+    },
+    "WP-M14-01..02": {
+      "owner": "integrator",
+      "paths": ["scripts/build_studienbuch.py", "docs/ARGESIM_*.pdf", "docs/ARGESIM_*.zip", "docs/ARGESIM_Buchstand.json", "docs/quality/didactic_excellence/release_report.md"]
+    }
+  }
+}

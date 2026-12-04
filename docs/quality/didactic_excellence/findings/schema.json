@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/docs/quality/didactic_excellence/findings/schema.json",
+  "title": "ARGESIM v11.0 Didactic Excellence Structured Finding",
+  "description": "Strict 23-field finding contract for ARGESIM v11.0 (M8-M14) independent specialist reviews and verification lifecycles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "finding_id",
+    "reviewer_id",
+    "reviewer_role",
+    "reviewer_model",
+    "reviewed_commit",
+    "volume",
+    "chapter_id",
+    "section_id",
+    "pdf_page",
+    "source_path",
+    "source_line_start",
+    "source_line_end",
+    "category",
+    "severity",
+    "problem",
+    "evidence",
+    "impact_on_learning",
+    "proposed_correction",
+    "acceptance_criteria",
+    "verification_method",
+    "status",
+    "fixing_commit",
+    "verification_commit"
+  ],
+  "properties": {
+    "finding_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]{2,}$",
+      "description": "Unique stable finding identifier (e.g., M8-B1-CH05-A-001)."
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the independent reviewer or adversarial role (e.g., reviewer_a_math, critic, challenger)."
+    },
+    "reviewer_role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable role title (e.g., Reviewer A - Mathematical Rigor)."
+    },
+    "reviewer_model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact model identifier used for the review (e.g., claude-opus-5-5-high, gemini-4-neon-xhigh)."
+    },
+    "reviewed_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{7,40}$",
+      "description": "Exact git commit SHA on which the finding was observed."
+    },
+    "volume": {
+      "type": "string",
+      "enum": [
+        "band1",
+        "band2",
+        "band3",
+        "appendices",
+        "gesamtausgabe",
+        "cross_volume",
+        "labs",
+        "figures",
+        "software"
+      ],
+      "description": "Target textbook volume or repository artifact scope."
+    },
+    "chapter_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Canonical chapter or artifact ID (e.g., I.5, II.4, III.8, appE, lab_qss_pruefung)."
+    },
+    "section_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable section identifier or LaTeX label (e.g., sec:I_5_konvergenz)."
+    },
+    "pdf_page": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Exact rendered PDF page number (1-indexed), or null for non-PDF artifacts."
+    },
+    "source_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repository-relative source file path."
+    },
+    "source_line_start": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Starting line number (1-indexed) in source_path."
+    },
+    "source_line_end": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Ending line number (1-indexed) in source_path."
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Finding category (e.g., mathematical_rigor, didactic_sufficiency, leitbeispiel_continuity, visual_engineering, neural_operator_depth, language_editorial, numerical_correctness, performance_hpc, scientific_methodology, software_architecture, literature_integrity, reproducibility_traceability, laboratory_contract, reconstruction_gap)."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["P0", "P1", "P2", "P3"],
+      "description": "P0: fundamental math/numerical/scientific error; P1: major didactic/scientific/software defect; P2: relevant textbook quality improvement; P3: editorial/visual/minor structural improvement."
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Clear, specific statement of the mathematical, didactic, visual, scientific, or software defect."
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Concrete verbatim quote, equation, line reference, command output, or PDF observation proving the problem."
+    },
+    "impact_on_learning": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Concrete explanation of how this defect blocks or misleads undergraduate comprehension, reconstruction, or scientific validity."
+    },
+    "proposed_correction": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Actionable, mathematically and didactically specific remediation plan."
+    },
+    "acceptance_criteria": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Objective, testable criteria required for independent verification."
+    },
+    "verification_method": {
+      "type": "string",
+      "minLength": 5,
+      "description": "Method/workflow/test/gate used to verify remediation independently (e.g., W01+W03, W07+PDF inspection)."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "discovered",
+        "confirmed",
+        "assigned",
+        "in_progress",
+        "fixed",
+        "awaiting_verification",
+        "verified",
+        "rejected_with_evidence",
+        "blocked"
+      ],
+      "description": "Strict 9-state lifecycle. Note: fixed != verified; closing requires fixing_commit, verification_commit, and independent reviewer confirmation."
+    },
+    "fixing_commit": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{7,40}$",
+      "description": "Git commit SHA implementing the fix, or null until fixed."
+    },
+    "verification_commit": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{7,40}$",
+      "description": "Git commit SHA at which independent verification passed, or null until verified."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "verified" }
+        }
+      },
+      "then": {
+        "properties": {
+          "fixing_commit": { "type": "string", "pattern": "^[0-9a-fA-F]{7,40}$" },
+          "verification_commit": { "type": "string", "pattern": "^[0-9a-fA-F]{7,40}$" }
+        }
+      }
+    }
+  ]
+}
