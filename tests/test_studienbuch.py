@@ -142,3 +142,11 @@ class TextbookTests(unittest.TestCase):
             LAB["saite"](1001)
         with self.assertRaisesRegex(ValueError, "Messzeiten"):
             LAB["saite"](65, 0.03)
+
+    def test_write_entries_zip_sets_world_readable_mode(self):
+        import stat
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_zip = Path(tmp) / "sample.zip"
+            book._write_entries_zip(out_zip, {"hello.txt": (b"world\n", 8)})
+            self.assertEqual(stat.S_IMODE(out_zip.stat().st_mode), 0o644)

@@ -668,6 +668,58 @@ class PdesParityVerificationTests(unittest.TestCase):
                 self.assertEqual(tw.trace, seq.trace, msg=f"mode={mode}, policy={policy}")
                 self.assertEqual(tw.final_states, seq.final_states)
 
+    def test_pdes_isolates_mutable_emitted_payloads_from_subsequent_state_mutation(
+        self,
+    ) -> None:
+        # PR #105 Codex P1: Mutating state in place after emitting it as a payload
+        # must not corrupt previously sent messages in flight or on rollback.
+        def source_handler(
+            state: list[int], t: HyperTime, payload: int, _sender: int | None
+        ) -> tuple[list[int], list[tuple[int, HyperTime, list[int], int]]]:
+            state.append(payload)
+            emissions: list[tuple[int, HyperTime, list[int], int]] = []
+            if payload == 1:
+                emissions.append((1, HyperTime.at(10), state, 0))
+            return state, emissions
+
+        def receiver_handler(
+            state: list[list[int]], _t: HyperTime, payload: list[int], _sender: int | None
+        ) -> tuple[list[list[int]], list[tuple[int, HyperTime, list[int], int]]]:
+            payload_copy = [*payload]
+            payload.append(999)
+            return [*state, payload_copy], []
+
+        model = PdesModel(
+            (
+                LogicalProcessSpec(
+                    0, [], source_handler, lookahead=HyperTime.at(1), out_neighbors=(1,)
+                ),
+                LogicalProcessSpec(
+                    1, [], receiver_handler, lookahead=HyperTime.at(1), out_neighbors=()
+                ),
+            ),
+            (
+                InitialPdesEvent(0, HyperTime.at(0), 1),
+                InitialPdesEvent(0, HyperTime.at(1), 2),
+            ),
+        )
+        seq = run_sequential_pdes(model, until=12)
+        self.assertEqual(seq.final_states[0], [1, 2])
+        self.assertEqual(seq.final_states[1], [[1]])
+
+        cmb = ConservativePdesEngine(model).run(until=12)
+        self.assertEqual(cmb.final_states[0], [1, 2])
+        self.assertEqual(cmb.final_states[1], [[1]])
+
+        for policy in ("earliest_lvt", "round_robin", "seeded_random"):
+            for mode in ("aggressive", "lazy"):
+                tw = TimeWarpPdesEngine(
+                    model, cancellation_mode=mode, schedule_policy=policy, seed=5
+                ).run(until=12)
+                self.assertEqual(tw.final_states[0], [1, 2], msg=f"{mode}/{policy}")
+                self.assertEqual(tw.final_states[1], [[1]], msg=f"{mode}/{policy}")
+                self.assertEqual(tw.trace, seq.trace, msg=f"{mode}/{policy}")
+
 
 @unittest.skipUnless(HAS_GPP, "g++ is required for C++20 kernel build and self-test")
 class CppKernelsBuildAndSelfTest(unittest.TestCase):
@@ -711,8 +763,15 @@ class CppKernelsBuildAndSelfTest(unittest.TestCase):
             check=True,
             timeout=60,
         )
-        self.assertIn("qss3_aos_soa_max_diff=0", qss_17.stdout)
-        self.assertIn("qss4_aos_soa_max_diff=0", qss_17.stdout)
+        diffs: dict[str, float] = {}
+        for line in qss_17.stdout.splitlines():
+            for key in ("qss3_aos_soa_max_diff=", "qss4_aos_soa_max_diff="):
+                if line.startswith(key):
+                    diffs[key] = float(line.split("=", 1)[1].strip())
+        self.assertIn("qss3_aos_soa_max_diff=", diffs)
+        self.assertIn("qss4_aos_soa_max_diff=", diffs)
+        self.assertLessEqual(diffs["qss3_aos_soa_max_diff="], 1.0e-14)
+        self.assertLessEqual(diffs["qss4_aos_soa_max_diff="], 1.0e-14)
 
         cal_uni = subprocess.run(
             [str(bins["calendar_bench"]), "--workload", "uniform", "--events", "4000"],

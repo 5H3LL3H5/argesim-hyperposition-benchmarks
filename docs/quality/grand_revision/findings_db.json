@@ -1820,7 +1820,7 @@
       "legacy_id": "M0-P3-012",
       "location": "argesim_benchmarks/experiments/sciml_operator_study.py",
       "dimension": "dim_04_sci_rigor",
-      "description": "Honest SciML negative results confirmed (PR #102 & M7-Pass2 refreshed): (1) 1-step autoregressive FNO1d blows up 19.7x over 30 steps (0.203 -> 3.997 rel-L2); (2) on n=8 budgets Classical-Strang-FD (0.0089) beats FNO2d (0.368); (3) on 13x13 coupled diffusion CPU single-query deep NO & hybrid inference (0.380-0.911 ms) is slower than Classical-Strang-FD (0.165 ms) with no break-even; (4) pure operators suffer 1.71-2.54 mean rel-L2 under unseen high-frequency OOD shifts unless guarded by HybridCorrectedSolver fallback (0.039-0.043, mean 0.0406).",
+      "description": "Honest SciML negative results confirmed (PR #102 & M7-Pass2 refreshed): (1) 1-step autoregressive FNO1d blows up 19.67x over 30 steps (0.2176 -> 4.2797 rel-L2); (2) on n=8 budgets Classical-Strang-FD (0.0089) beats FNO2d (0.3650); (3) on 13x13 coupled diffusion CPU single-query deep NO & hybrid inference (0.380-0.911 ms) is slower than Classical-Strang-FD (0.165 ms) with no break-even; (4) pure operators suffer 1.71-2.54 mean rel-L2 under unseen high-frequency OOD shifts unless guarded by HybridCorrectedSolver fallback (0.039-0.043, mean 0.0406).",
       "root_cause": "Inductive bias mismatch, autoregressive error compounding, and unguarded extrapolation outside training spectral support.",
       "fix_plan": "Document all negative results and break-even limits explicitly in m4_sciml_operator_study.json and Band III chapters III.7-III.9; enforce HybridCorrectedSolver OOD blending/fallback.",
       "owner_milestone": "M4",

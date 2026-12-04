@@ -317,7 +317,7 @@ def _normalize_emissions(
                 )
         if not isinstance(priority, int) or isinstance(priority, bool):
             raise TypeError("priority must be an integer")
-        normalized.append((target_lp, dt, payload, priority))
+        normalized.append((target_lp, dt, _clone_value(payload), priority))
     return normalized
 
 
@@ -387,7 +387,7 @@ def run_sequential_pdes(
             del bags[key]
         spec = model.lps[lp_id]
         new_state, emissions = spec.handler(
-            copy.deepcopy(states[lp_id]), time, payload, sender_lp
+            copy.deepcopy(states[lp_id]), time, _clone_value(payload), sender_lp
         )
         states[lp_id] = new_state
         trace.append(
@@ -395,7 +395,7 @@ def run_sequential_pdes(
                 lp_id=lp_id,
                 time=time,
                 priority=priority,
-                payload=copy.deepcopy(payload),
+                payload=_clone_value(payload),
                 sender_lp=sender_lp,
                 causal_id=causal_id,
             )
@@ -407,7 +407,7 @@ def run_sequential_pdes(
             enqueue(dst, dt, out_prio, out_payload, lp_id, causal_id + (emit_idx,))
 
     for idx, ev in enumerate(model.initial_events):
-        enqueue(ev.target_lp, ev.time, ev.priority, ev.payload, None, (idx,))
+        enqueue(ev.target_lp, ev.time, ev.priority, _clone_value(ev.payload), None, (idx,))
 
     if until_macro is not None:
         scheduler.run(until_macro, max_events=max_events)
@@ -510,7 +510,12 @@ class ConservativePdesEngine:
             order_key: OrderKey = (ev.time, ((ev.priority, ev.target_lp, (idx,)),))
             heapq.heappush(
                 lps[ev.target_lp].inbox,
-                _CmbMessage(order_key=order_key, key=key, payload=ev.payload, sender_lp=None),
+                _CmbMessage(
+                    order_key=order_key,
+                    key=key,
+                    payload=_clone_value(ev.payload),
+                    sender_lp=None,
+                ),
             )
 
         committed: list[tuple[OrderKey, PdesEventRecord]] = []
@@ -543,7 +548,10 @@ class ConservativePdesEngine:
                     if processed_count >= self.max_events:
                         raise RuntimeError("ConservativePdesEngine exceeded max_events")
                     new_state, emissions = lp.spec.handler(
-                        copy.deepcopy(lp.state), ev_time, msg.payload, msg.sender_lp
+                        copy.deepcopy(lp.state),
+                        ev_time,
+                        _clone_value(msg.payload),
+                        msg.sender_lp,
                     )
                     lp.state = new_state
                     committed.append(
@@ -553,7 +561,7 @@ class ConservativePdesEngine:
                                 lp_id=lp_id,
                                 time=ev_time,
                                 priority=prio,
-                                payload=copy.deepcopy(msg.payload),
+                                payload=_clone_value(msg.payload),
                                 sender_lp=msg.sender_lp,
                                 causal_id=causal_id,
                             ),
@@ -755,7 +763,7 @@ class TimeWarpPdesEngine:
                 order_key=order_key,
                 msg_id=alloc_msg_id(),
                 key=key,
-                payload=ev.payload,
+                payload=_clone_value(ev.payload),
                 sender_lp=None,
                 is_anti=False,
             )
@@ -987,7 +995,7 @@ class TimeWarpPdesEngine:
 
             state_before = _clone_value(lp.state)
             new_state, emissions = lp.spec.handler(
-                lp.state, ev_time, msg.payload, msg.sender_lp
+                lp.state, ev_time, _clone_value(msg.payload), msg.sender_lp
             )
             lp.state = new_state
             lp.lvt = ev_time

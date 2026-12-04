@@ -1,0 +1,45 @@
+# 13-Dimension Before/After Quality Scorecard (`scorecard_13d.md`)
+
+- **Project**: "Numerische Simulation dynamischer Systeme" (`ARGESIM Grand Revision v10.0`)
+- **Baseline Commit**: `f9b70c0ec7e8f3ba08205fbd101b3764c58caaab` (`f9b70c0`, branch `main`)
+- **Final Release State**: `rev/m7-reviews-and-release` (`06a3f49`, PR #105 + final metadata sync)
+- **Machine-Readable Source**: `docs/quality/grand_revision/scorecard_13d.json`
+- **Target Criterion**: Every dimension `>= 9.0 / 10` backed by objective gate reports, test suites, and unanimous Pass-3 reviewer signoffs (**min = 9.5**, **max = 10.0**, **mean = 9.68 / 10** vs. baseline **5.83 / 10**).
+
+---
+
+## Summary Table (All 13 Dimensions)
+
+| # | Dimension | Baseline (`f9b70c0`) | Final (`v10.0`) | Delta | Signoff Reviewers | Key Objective Evidence |
+|---:|---|---:|---:|---:|---|---|
+| 1 | **Mathematical quality** | 6.5 | **9.7** | +3.2 | A, C | `0` open math findings; `PR#104-4` (`M=2, \gamma=2`); `PR#100-3/4` RATTLE (`8.88e-16`); `PR#103-3` conformal rank; Gate 2 PASS (`22.25s`) |
+| 2 | **Didactic quality** | 6.8 | **9.8** | +3.0 | B, H | `34/34` chapters (`272/272` A-H levels `verified`); zero malformed `tcolorbox`; zero handwaving; `[operators]` notices (`ch29..ch31`) |
+| 3 | **Linguistic quality** | 6.0 | **9.5** | +3.5 | G, B, H | `check_ascii.py` PASS (`2,239+` files); Gate 5 NFC check (`Non-NFC=0`, `Leaks=0`, `BadTOC=0`); `Kavitaet` & `Dolan--More` fixed |
+| 4 | **Figure quality** | 6.0 | **9.5** | +3.5 | G | `34/34` Okabe-Ito multi-panel vector figures (`style.py`, `figure_registry.csv`: `dim_diffs=0`, `fig_issues=0`, `0` carets/PUA) |
+| 5 | **Example quality** | 6.5 | **9.7** | +3.2 | A, B, H | `34/34` chapters with Level D worked hand calculations (SI units) + Level G validated runs + threaded `LB-01..LB-09` |
+| 6 | **Exercise quality** | 6.5 | **9.9** | +3.4 | B, A, H | `142/142` tiered exercises (`Basis -> Transfer -> Forschung`) matched 1:1 with `142/142` Appendix E solutions |
+| 7 | **3-volume consistency** | 5.0 | **9.6** | +4.6 | A, G, E | Single canonical LaTeX tree -> `Band I` (`164p`), `Band II` (`172p`), `Band III` (`185p`), `SOLVER_STUDY` (`482p`, `20` attachments), `oob(>540pt)=0` |
+| 8 | **Solver quality** | 7.0 | **9.5** | +2.5 | C, D | Fraction `R90-K-01` Brent fix (`roots.py` & `ereignis.py`); `mLIQSS` `O(N^3)` fix; `TimeWarp` `OrderPath`; `BucketCalendar`; 4 C++20 kernels |
+| 9 | **Software architecture** | 5.0 | **10.0** | +5.0 | F, C | Clean SoC (`models/`, zero-dep core `solvers/` + PEP 562 lazy `sciml`/`control`, `kernels/`, `nsa_devs/`, `20` 11-part `labs/`, `ADR-001..005`) |
+| 10 | **Test quality** | 6.5 | **9.6** | +3.1 | C, D, F | `77` test modules; Gates 1-4 PASS (`fast 17.8s`, `numerical 22.2s`, `laboratory 59.2s`, `scientific 21.8s`); `test_grand_revision_infra` (`28/28`) |
+| 11 | **Performance** | 5.8 | **9.6** | +3.8 | D | Physical-core (`1-2`) vs SMT (`4`) `select_scaling_worker_counts`; `O(N^2 log N)` `FastDst1`; `3.33x` fewer `BucketCalendar` comps; `--profile extended` |
+| 12 | **Reproducibility** | 4.0 | **9.8** | +5.8 | F, E, H | `SOURCE_DATE_EPOCH` PDFs; `ARGESIM_Buchstand.json`; `Feldpakete.json`; `20x SHA256SUMS`; `38/38` manifests; `224/225` `verified` (`1` external blocker) |
+| 13 | **Scientific rigor** | 5.0 | **9.8** | +4.8 | E, A, D | Leakage-free 4-way split (`75/19/19/23`); finite-sample UQ; honest negative results (`19.67x` rollout, `0.380-0.911 vs 0.165 ms`); C18 provenance |
+
+---
+
+## Detailed Evidence & Signoff Trail
+
+1. **Mathematical quality (`6.5 -> 9.7`)**: Baseline had 6 P0 math/algorithm defects (`m0_p361_543.csv`), `R89-K-01` Brent ULP violation, wrong Euler-Bernoulli wavenumber scaling, and condensed Sobolev/DAE proofs. All 27 P0 findings and all Reviewer A findings (`M7-A-001..008`) are `verified`, including `PR#104-4` (`M=2, \gamma=2` unweighted semigroup bound), `PR#100-3/4` (`dae.py` RATTLE constraint force `8.88e-16` & endpoint snapping), and `PR#103-3` (`ConformalUQCalibrator` finite-sample rank).
+2. **Didactic quality (`6.8 -> 9.8`)**: Replaced monolithic `09.md`/`16.md` and terse baseline drafts with `34/34` Papula-style chapters following the 8-Level A-H dependency graph (`didactic_graph.json`: `272/272` levels `"verified"`, `34/34` files on disk). Resolved all 50 Band III curly-brace `tcolorbox` headers (`M7-B-001`/`M7-G-002`), unified `band3/00_frontmatter.tex`, and added inline `[operators]` notices in `ch29..ch31` (`M7-H2-004`).
+3. **Linguistic quality (`6.0 -> 9.5`)**: Eliminated the 3-way Markdown/LaTeX split and Pandoc anchor leaks. `scripts/check_ascii.py` passes across `2,239+` repository files (`0` violations), compiling cleanly to NFC German PDFs (`Non-NFC=0`, `Leaks=0`, `BadTOC=0` across all `1,003` pages). Fixed `Kavitation` -> `Kavitaet` (`M7-G-005`/`M7-B-007`) and `Dolan--Mor\'e` accents (`M7-G-012`).
+4. **Figure quality (`6.0 -> 9.5`)**: Consolidated 100 legacy SVGs into 34 reproducible multi-panel Okabe-Ito vector figures generated by `book/figures/band{1,2,3}/generate_band{1,2,3}_figures.py` using `book/figures/style.py`. Verified `dim_diffs=0`, `fig_issues=0`, `0` raw `10^` carets, `0` PUA `U+E23B` glyphs, and `0` ASCII transliterations across all 34 figure PDFs.
+5. **Example quality (`6.5 -> 9.7`)**: Every chapter (`34/34`) includes unit-checked Level D hand calculations (`rechenbeispiel`) and reproducible Level G experiments (`laborbox`) threaded through recurring `LB-01..LB-09` Leitbeispiele.
+6. **Exercise quality (`6.5 -> 9.9`)**: Upgraded from fragmented un-tiered exercises to `142` monotonic `Basis -> Transfer -> Forschung` exercises across `ch01..ch34`, matched 1:1 with `142` full worked solutions in Appendix E (`appE_band{1,2,3}*.tex`) and `didactic_graph.json`.
+7. **3-volume consistency (`5.0 -> 9.6`)**: Single canonical pure-ASCII LaTeX tree compiles to `ARGESIM_Band_I_Grundlagen.pdf` (`164p`, `140` TOC entries), `ARGESIM_Band_II_Solvertechnik.pdf` (`172p`, `190` TOC entries), `ARGESIM_Band_III_Anwendungen.pdf` (`185p`, `239` TOC entries), and `ARGESIM_SOLVER_STUDY.pdf` (`482p`, `569` TOC entries, `20` embedded attachments). Zero margin overflows (`outside_mb=0`, `oob(>540pt)=0`) and zero undefined cross-references (`\volref`, `\kapref`, `Anhang C`/`D`).
+8. **Solver quality (`7.0 -> 9.5`)**: Closed `R89-K-01`/`R90-K-01` in both `roots.py` and `ereignis.py`, eliminated `mLIQSS` `O(N^3)` stalls, added pure-Python RATTLE (`dae.py`), fixed `baumgarte` sign bug (`fig_II_04`), added causal `OrderPath` in `TimeWarpPdesEngine` (`nsa_devs/pdes.py`), added tombstone compaction & sliding-window overflow promotion in Python and C++20 `BucketCalendar`, and verified all `4/4` `-Wall -Wextra -Werror` C++20 kernels.
+9. **Software architecture (`5.0 -> 10.0`)**: Clean separation of concerns across `argesim_benchmarks/{models,solvers,kernels,experiments}`, zero third-party top-level dependencies in core `argesim_benchmarks` and `nsa_devs`, PEP 562 lazy `sciml`/`control`, `20` unpacked 11-part `labs/`, `5` accepted ADRs (`ADR-001..005`), and automated canonical `.tex` path checks in `tests/test_grand_revision_infra.py` (`28/28` PASS).
+10. **Test quality (`6.5 -> 9.6`)**: Expanded from `68` to `77` test modules (`tests/test_*.py`), adding MMS, order-convergence, differential, property-based, RATTLE, SciML/MPC, lab `SHA256SUMS`, and infra/ASCII/traceability tests. Blocking Gates 1-4 all pass cleanly.
+11. **Performance (`5.8 -> 9.6`)**: Added `HostTopology`, dynamic `select_scaling_worker_counts` (`1, 2` physical cores vs `4` SMT threads), Karp-Flatt `f_e`, corrected weak-scaling `negative_speedup`, `O(N^2 log N)` `FastDst1` (`gruppen_qss34.cpp`), `3.33x` comparison reduction in C++20 `BucketCalendar`, and `--profile extended` `n=512` LBM sweeps.
+12. **Reproducibility (`4.0 -> 9.8`)**: Deterministic `SOURCE_DATE_EPOCH` builds, `ARGESIM_Buchstand.json`, `Feldpakete.json` (`~251 MB`), `20/20` `SHA256SUMS`, `38/38` `TraceabilityManifest` records, `650` coverage units, `574` migration rows (all `159` Kap. 10-18 `H2-143..301` & `100` figures accurately mapped), `40/40` `pruefe_studienbuch_befunde` checks, and `224/225` findings `verified` (`1` external blocker `M6-BOOK-004`).
+13. **Scientific rigor (`5.0 -> 9.8`)**: Refreshed M4 studies (`35` epochs, `75/19/19/23` leakage-free split, finite-sample `sample_max` conformal UQ, honest negative results for autoregressive rollout `19.67x`, `N=8` small sample, CPU break-even `0.380-0.911 ms` vs `0.165 ms`, and `OOD Param` spectral-gate limitation), complete legacy Kap. 9/16/17 migration (`19/19` Reviewer E findings closed), and transparent `M6-BOOK-004` provenance.

@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import runpy
 import sys
@@ -394,6 +395,11 @@ def _collect_solver_copies(
     )
 
 
+def _publish_replace(src: Path, dest: Path) -> None:
+    os.chmod(src, 0o644)
+    src.replace(dest)
+
+
 def _write_entries_zip(
     path: Path, entries: dict[str, tuple[bytes, int]]
 ) -> None:
@@ -407,7 +413,7 @@ def _write_entries_zip(
             for name in sorted(entries):
                 data, compression = entries[name]
                 write_entry(archive, name, data, compression=compression)
-        tmp_path.replace(path)
+        _publish_replace(tmp_path, path)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
@@ -829,7 +835,7 @@ def package_existing(out: Path) -> None:
         stage = Path(tmp)
         published_pdf = stage / PDF
         publish_pdf(out / PDF, published_pdf, attachments)
-        published_pdf.replace(out / PDF)
+        _publish_replace(published_pdf, out / PDF)
 
         for vol, pdf_name in VOLUME_PDF_NAMES.items():
             verify_published_pdf(
@@ -842,12 +848,12 @@ def package_existing(out: Path) -> None:
             assemble_laborquellen(LABORQUELLEN_ZIP)
         core_lab(stage / LAB)
         operator_lab(stage / OPERATOR_LAB)
-        (stage / LAB).replace(out / LAB)
-        (stage / OPERATOR_LAB).replace(out / OPERATOR_LAB)
+        _publish_replace(stage / LAB, out / LAB)
+        _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
         (stage / RECORD).write_text(
             json.dumps(distribution_record(out), indent=2) + "\n", encoding="utf-8"
         )
-        (stage / RECORD).replace(out / RECORD)
+        _publish_replace(stage / RECORD, out / RECORD)
 
     check(out)
 
@@ -873,7 +879,7 @@ def build(out: Path, *, volume: str = "all") -> None:
             raw_pdf = stage / PDF
             published_pdf = stage / "published.ARGESIM_SOLVER_STUDY.pdf"
             publish_pdf(raw_pdf, published_pdf, attachments)
-            published_pdf.replace(raw_pdf)
+            _publish_replace(published_pdf, raw_pdf)
 
         for vol in volumes:
             pdf_name = VOLUME_PDF_NAMES[vol]
@@ -882,19 +888,19 @@ def build(out: Path, *, volume: str = "all") -> None:
                 expected_attachments() if vol == "gesamtausgabe" else None,
                 volume=vol,
             )
-            (stage / pdf_name).replace(out / pdf_name)
+            _publish_replace(stage / pdf_name, out / pdf_name)
 
         if volume == "all":
             if out.resolve() == DOCS.resolve():
                 assemble_laborquellen(LABORQUELLEN_ZIP)
             core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
-            (stage / LAB).replace(out / LAB)
-            (stage / OPERATOR_LAB).replace(out / OPERATOR_LAB)
+            _publish_replace(stage / LAB, out / LAB)
+            _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
             (stage / RECORD).write_text(
                 json.dumps(distribution_record(out), indent=2) + "\n", encoding="utf-8"
             )
-            (stage / RECORD).replace(out / RECORD)
+            _publish_replace(stage / RECORD, out / RECORD)
 
     if volume == "all":
         check(out)
