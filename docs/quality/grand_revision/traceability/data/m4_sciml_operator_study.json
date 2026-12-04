@@ -1,0 +1,504 @@
+{
+  "experiment_id": "m4_sciml_operator_study",
+  "seeds": [
+    2027,
+    73
+  ],
+  "epochs": 30,
+  "torch_version": "2.8.0+cpu",
+  "neuralop_available": true,
+  "coupled_diffusion_study": {
+    "split_guarantee": "ParameterHoldoutSplit (zero key/hash overlap)",
+    "counts": {
+      "train": 68,
+      "val": 16,
+      "test": 20
+    },
+    "ood_shift_high_freq": {
+      "standardized_mean_shift": 0.2689293305335259,
+      "rms_scale_ratio": 0.9837421248243391,
+      "high_freq_energy_shift": 0.01047555162977342,
+      "combined_ood_score": 0.3375649638580539
+    },
+    "rows": [
+      {
+        "model": "Classical-Strang-FD",
+        "seed": null,
+        "real_parameters": 0,
+        "in_dist_rel_l2_13": 0.013573965987684063,
+        "res_transfer_rel_l2_25": 0.012867112100040856,
+        "ood_high_freq_rel_l2": 0.06312929326117278,
+        "ood_param_shift_rel_l2": null,
+        "budget": {
+          "model_name": "Classical-Strang-FD",
+          "real_parameters": 0,
+          "train_flops_est": 0.0,
+          "train_wall_s": 0.0,
+          "data_gen_wall_s": 0.0,
+          "inference_wall_s_per_query": 0.00027246830286458134,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 1.0,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "Classical-POD-Linear",
+        "seed": null,
+        "real_parameters": 132,
+        "in_dist_rel_l2_13": 0.008371290830256378,
+        "res_transfer_rel_l2_25": null,
+        "ood_high_freq_rel_l2": 1.0000032075323892,
+        "ood_param_shift_rel_l2": null,
+        "budget": {
+          "model_name": "Classical-POD-Linear",
+          "real_parameters": 132,
+          "train_flops_est": 8976.0,
+          "train_wall_s": 0.01957601902540773,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 1.4224951155483722e-05,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 19.15425226325257,
+          "breakeven_queries": 160.95370788401084
+        }
+      },
+      {
+        "model": "FNO2d",
+        "seed": 2027,
+        "real_parameters": 29752,
+        "in_dist_rel_l2_13": 0.21115563171446303,
+        "res_transfer_rel_l2_25": 0.21868416884011824,
+        "ood_high_freq_rel_l2": 2.1646377187223504,
+        "ood_param_shift_rel_l2": 0.6368987655858372,
+        "budget": {
+          "model_name": "FNO2d",
+          "real_parameters": 29752,
+          "train_flops_est": 30589816320.0,
+          "train_wall_s": 8.906002284027636,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.001018946198746562,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.26740205047111737,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "FNO2d",
+        "seed": 73,
+        "real_parameters": 29752,
+        "in_dist_rel_l2_13": 0.2348947459515099,
+        "res_transfer_rel_l2_25": 0.22585641699073786,
+        "ood_high_freq_rel_l2": 2.3228388641848223,
+        "ood_param_shift_rel_l2": 0.6879803874372513,
+        "budget": {
+          "model_name": "FNO2d",
+          "real_parameters": 29752,
+          "train_flops_est": 30589816320.0,
+          "train_wall_s": 8.826090535963885,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0009315260977018625,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.2924966928320945,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "TFNO2d",
+        "seed": 2027,
+        "real_parameters": 3024,
+        "in_dist_rel_l2_13": 0.23108472611883196,
+        "res_transfer_rel_l2_25": 0.2304768791033538,
+        "ood_high_freq_rel_l2": 2.6298090683388335,
+        "ood_param_shift_rel_l2": 0.6753664076153442,
+        "budget": {
+          "model_name": "TFNO2d",
+          "real_parameters": 3024,
+          "train_flops_est": 3109155840.0,
+          "train_wall_s": 9.770883867982775,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0009282358980271966,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.2935334686405311,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "TFNO2d",
+        "seed": 73,
+        "real_parameters": 3024,
+        "in_dist_rel_l2_13": 0.2345424376112764,
+        "res_transfer_rel_l2_25": 0.23133192791143767,
+        "ood_high_freq_rel_l2": 2.4064840665742637,
+        "ood_param_shift_rel_l2": 0.6527300493148978,
+        "budget": {
+          "model_name": "TFNO2d",
+          "real_parameters": 3024,
+          "train_flops_est": 3109155840.0,
+          "train_wall_s": 8.523613070021383,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0004696206480730325,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.5801880815560068,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "SFNO2d",
+        "seed": 2027,
+        "real_parameters": 15352,
+        "in_dist_rel_l2_13": 0.19385992547344685,
+        "res_transfer_rel_l2_25": 0.19900420977725738,
+        "ood_high_freq_rel_l2": 2.6212967883508824,
+        "ood_param_shift_rel_l2": 0.7079955302825974,
+        "budget": {
+          "model_name": "SFNO2d",
+          "real_parameters": 15352,
+          "train_flops_est": 15784312320.0,
+          "train_wall_s": 4.501965116010979,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0007184074027463793,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.3792671147638095,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "SFNO2d",
+        "seed": 73,
+        "real_parameters": 15352,
+        "in_dist_rel_l2_13": 0.17274649379556578,
+        "res_transfer_rel_l2_25": 0.18454820432958793,
+        "ood_high_freq_rel_l2": 2.59265945355585,
+        "ood_param_shift_rel_l2": 0.6921957343142499,
+        "budget": {
+          "model_name": "SFNO2d",
+          "real_parameters": 15352,
+          "train_flops_est": 15784312320.0,
+          "train_wall_s": 5.924600915051997,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.003248629899462685,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.08387175864805248,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "UNO2d",
+        "seed": 2027,
+        "real_parameters": 29154,
+        "in_dist_rel_l2_13": 0.19654019702039732,
+        "res_transfer_rel_l2_25": 0.20659315225314656,
+        "ood_high_freq_rel_l2": 2.0068775214796,
+        "ood_param_shift_rel_l2": 0.6582980312620563,
+        "budget": {
+          "model_name": "UNO2d",
+          "real_parameters": 29154,
+          "train_flops_est": 29974976640.0,
+          "train_wall_s": 7.842872870969586,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0012176073039881885,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.22377354502730912,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "UNO2d",
+        "seed": 73,
+        "real_parameters": 29154,
+        "in_dist_rel_l2_13": 0.20545610080245655,
+        "res_transfer_rel_l2_25": 0.21703841244133648,
+        "ood_high_freq_rel_l2": 2.012905101801454,
+        "ood_param_shift_rel_l2": 0.6526631360092118,
+        "budget": {
+          "model_name": "UNO2d",
+          "real_parameters": 29154,
+          "train_flops_est": 29974976640.0,
+          "train_wall_s": 7.587370311026461,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0010836685018148274,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.25143141321195245,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "UQNO2d",
+        "seed": 2027,
+        "real_parameters": 29964,
+        "in_dist_rel_l2_13": 0.2966758825963741,
+        "res_transfer_rel_l2_25": 0.3117521775613743,
+        "ood_high_freq_rel_l2": 2.411656556054914,
+        "ood_param_shift_rel_l2": 0.559844925380878,
+        "budget": {
+          "model_name": "UQNO2d",
+          "real_parameters": 29964,
+          "train_flops_est": 30807786240.0,
+          "train_wall_s": 9.873934570001438,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0016832194000016899,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.161873314235986,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "UQNO2d",
+        "seed": 73,
+        "real_parameters": 29964,
+        "in_dist_rel_l2_13": 0.244527090021683,
+        "res_transfer_rel_l2_25": 0.2714434487600787,
+        "ood_high_freq_rel_l2": 2.1967032443110504,
+        "ood_param_shift_rel_l2": 0.674492239725951,
+        "budget": {
+          "model_name": "UQNO2d",
+          "real_parameters": 29964,
+          "train_flops_est": 30807786240.0,
+          "train_wall_s": 11.118446666980162,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.002952110400656238,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.09229610884606927,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "LocalNO2d",
+        "seed": 2027,
+        "real_parameters": 31132,
+        "in_dist_rel_l2_13": 0.20155273154205527,
+        "res_transfer_rel_l2_25": 0.23091102174616476,
+        "ood_high_freq_rel_l2": 1.9503831787185228,
+        "ood_param_shift_rel_l2": 0.6758932262824123,
+        "budget": {
+          "model_name": "LocalNO2d",
+          "real_parameters": 31132,
+          "train_flops_est": 32008677120.0,
+          "train_wall_s": 9.995670569012873,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0013243574008811264,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.20573623304653388,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "LocalNO2d",
+        "seed": 73,
+        "real_parameters": 31132,
+        "in_dist_rel_l2_13": 0.20028884623636692,
+        "res_transfer_rel_l2_25": 0.2507639195448383,
+        "ood_high_freq_rel_l2": 2.050488355645968,
+        "ood_param_shift_rel_l2": 0.6827502325124725,
+        "budget": {
+          "model_name": "LocalNO2d",
+          "real_parameters": 31132,
+          "train_flops_est": 32008677120.0,
+          "train_wall_s": 7.580697312019765,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.000895435846177861,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.304285677223671,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "CoDANO2d",
+        "seed": 2027,
+        "real_parameters": 19153,
+        "in_dist_rel_l2_13": 0.2002321325137427,
+        "res_transfer_rel_l2_25": 0.2040662891833475,
+        "ood_high_freq_rel_l2": 1.84946537235274,
+        "ood_param_shift_rel_l2": 0.6403074141090292,
+        "budget": {
+          "model_name": "CoDANO2d",
+          "real_parameters": 19153,
+          "train_flops_est": 19692348480.0,
+          "train_wall_s": 12.497362366993912,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0010539980954490601,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.2585092933668871,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "CoDANO2d",
+        "seed": 73,
+        "real_parameters": 19153,
+        "in_dist_rel_l2_13": 0.19826306149351774,
+        "res_transfer_rel_l2_25": 0.19323017627276176,
+        "ood_high_freq_rel_l2": 1.5458754569126867,
+        "ood_param_shift_rel_l2": 0.6585745633351703,
+        "budget": {
+          "model_name": "CoDANO2d",
+          "real_parameters": 19153,
+          "train_flops_est": 19692348480.0,
+          "train_wall_s": 11.930828294018283,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0009323072503320873,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.2922516185168873,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "ModalPhysicsOperator",
+        "seed": 2027,
+        "real_parameters": 3,
+        "in_dist_rel_l2_13": 0.04590514696411502,
+        "res_transfer_rel_l2_25": 0.04459419627547729,
+        "ood_high_freq_rel_l2": 1.0000000000000067,
+        "ood_param_shift_rel_l2": 0.7230574390174812,
+        "budget": {
+          "model_name": "ModalPhysicsOperator",
+          "real_parameters": 3,
+          "train_flops_est": 3084480.0,
+          "train_wall_s": 0.6252140570431948,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 4.834635183215141e-05,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 5.635757250320256,
+          "breakeven_queries": 2887.7281320744537
+        }
+      },
+      {
+        "model": "ModalPhysicsOperator",
+        "seed": 73,
+        "real_parameters": 3,
+        "in_dist_rel_l2_13": 0.044679857406792575,
+        "res_transfer_rel_l2_25": 0.04355329693906387,
+        "ood_high_freq_rel_l2": 1.0000000000000064,
+        "ood_param_shift_rel_l2": 0.7173359970597195,
+        "budget": {
+          "model_name": "ModalPhysicsOperator",
+          "real_parameters": 3,
+          "train_flops_est": 3084480.0,
+          "train_wall_s": 0.6030691839987412,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 4.96788474265486e-05,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 5.48459388610882,
+          "breakeven_queries": 2805.60131869061
+        }
+      },
+      {
+        "model": "HybridCorrectedSolver",
+        "seed": 2027,
+        "real_parameters": 19066,
+        "in_dist_rel_l2_13": 0.009841520007356646,
+        "res_transfer_rel_l2_25": 0.00990218191668797,
+        "ood_high_freq_rel_l2": 0.041739931166343495,
+        "ood_param_shift_rel_l2": 0.6619046580435054,
+        "budget": {
+          "model_name": "HybridCorrectedSolver",
+          "real_parameters": 19066,
+          "train_flops_est": 19602898560.0,
+          "train_wall_s": 5.589410521090031,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0008886232506483793,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.3066184715128445,
+          "breakeven_queries": null
+        }
+      },
+      {
+        "model": "HybridCorrectedSolver",
+        "seed": 73,
+        "real_parameters": 19066,
+        "in_dist_rel_l2_13": 0.004528014719301722,
+        "res_transfer_rel_l2_25": 0.005435081587678092,
+        "ood_high_freq_rel_l2": 0.03849342517660937,
+        "ood_param_shift_rel_l2": 0.657051439479277,
+        "budget": {
+          "model_name": "HybridCorrectedSolver",
+          "real_parameters": 19066,
+          "train_flops_est": 19602898560.0,
+          "train_wall_s": 6.701742680976167,
+          "data_gen_wall_s": 0.02198920596856624,
+          "inference_wall_s_per_query": 0.0016467438486870377,
+          "classical_wall_s_per_query": 0.00027246830286458134,
+          "speedup_inference_only": 0.16545882535515316,
+          "breakeven_queries": null
+        }
+      }
+    ],
+    "uq_calibration": {
+      "target_coverage": 0.9,
+      "conformal_q_hat": 1.5302510261535645,
+      "in_dist_empirical_coverage": 0.899112426035503,
+      "ood_high_freq_empirical_coverage": 0.6876232741617357
+    },
+    "hybrid_fallback": {
+      "in_dist_mean_alpha": 0.8555608958005905,
+      "ood_mean_alpha": 0.21792250499129295,
+      "ood_fallback_triggered": true
+    },
+    "neuralop_parity": {
+      "available": true,
+      "models": {
+        "FNO": {
+          "parameters": 3866,
+          "output_shape": [
+            2,
+            2,
+            13,
+            13
+          ]
+        },
+        "TFNO": {
+          "parameters": 1514,
+          "output_shape": [
+            2,
+            2,
+            13,
+            13
+          ]
+        },
+        "UNO": {
+          "parameters": 1005,
+          "output_shape": [
+            2,
+            2,
+            13,
+            13
+          ]
+        }
+      }
+    }
+  },
+  "pointcloud_geometry_study": {
+    "FNOGNO": {
+      "real_parameters": 21428,
+      "train_wall_s": 6.773902678978629,
+      "test_rel_l2": 0.7208212865517888
+    },
+    "GINO": {
+      "real_parameters": 21528,
+      "train_wall_s": 5.72388718102593,
+      "test_rel_l2": 0.7625557436589271
+    }
+  },
+  "negative_results": {
+    "autoregressive_rollout_1d": {
+      "steps": 30,
+      "initial_rel_l2": 0.2030481820780063,
+      "final_rel_l2": 3.997305468563976,
+      "error_growth_ratio": 19.686487353175643,
+      "blowup_step": 1,
+      "blew_up": true
+    },
+    "small_sample_budget_n8": {
+      "fno2d_test_rel_l2": 0.36803277691872327,
+      "modal_physics_test_rel_l2": 0.06673537311050362,
+      "classical_strang_rel_l2": 0.008908786571983199,
+      "classical_wins": true
+    },
+    "c18_identification_gap": {
+      "provenance": "digitized official C18 Figure 1, PDF vector traces on a 100 Hz grid",
+      "linear_arx_val_corr": 0.9491551919390168,
+      "parallel_ann_val_corr": 0.9506835769140168,
+      "dynamic_ann_one_step_val_corr": 0.5068030319346449,
+      "dynamic_ann_free_run_val_corr": 0.5701395907873881
+    }
+  }
+}

@@ -1,0 +1,215 @@
+"""Tests for SciML Neural Operators, leakage guards, UQ calibration, and hybrid fallback."""
+
+from __future__ import annotations
+
+import importlib.util
+import unittest
+
+NUMPY_AVAILABLE = importlib.util.find_spec("numpy") is not None
+TORCH_AVAILABLE = NUMPY_AVAILABLE and importlib.util.find_spec("torch") is not None
+NEURALOP_AVAILABLE = TORCH_AVAILABLE and importlib.util.find_spec("neuralop") is not None
+
+
+@unittest.skipUnless(NUMPY_AVAILABLE, "requires NumPy")
+class SciMLDiagnosticsTests(unittest.TestCase):
+    def test_leakage_guards_reject_overlapping_splits(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.diagnostics import (
+            ChronologicalGroupSplit,
+            ParameterHoldoutSplit,
+            assert_disjoint_splits,
+        )
+
+        with self.assertRaises(ValueError):
+            assert_disjoint_splits([0, 1, 2], [2, 3], [4, 5])
+
+        chrono = ChronologicalGroupSplit(train_frac=0.5, val_frac=0.25, embargo=1)
+        tr, va, te = chrono.split(20)
+        self.assertLess(int(np.max(tr)), int(np.min(va)))
+        self.assertLess(int(np.max(va)), int(np.min(te)))
+        # Temporal inversion must raise
+        with self.assertRaises(ValueError):
+            chrono.validate(te, va, tr, timestamps=np.arange(20, dtype=np.float64))
+
+        # Duplicate sample rows across splits must raise
+        x_dup = np.vstack((np.ones((6, 4)), np.ones((6, 4))))
+        keys = list(range(12))
+        ph = ParameterHoldoutSplit(train_frac=0.5, val_frac=0.25, seed=11)
+        with self.assertRaises(ValueError):
+            ph.split(keys, inputs=x_dup)
+
+        # Unique samples succeed
+        x_uniq = np.arange(48, dtype=np.float64).reshape(12, 4)
+        tr_k, va_k, te_k = ph.split(keys, inputs=x_uniq)
+        ph.validate(keys, tr_k, va_k, te_k, inputs=x_uniq)
+
+    def test_rollout_tracker_and_compute_budget(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.diagnostics import (
+            ComputeBudgetRecord,
+            evaluate_rollout,
+        )
+
+        ref = np.ones((2, 6, 8), dtype=np.float64)
+        pred = ref.copy()
+        for t in range(6):
+            pred[:, t] += 0.1 * (2**t)
+        rep = evaluate_rollout(pred, ref, blowup_threshold=0.5)
+        self.assertTrue(rep.blew_up)
+        self.assertIsNotNone(rep.blowup_step)
+        self.assertGreater(rep.error_growth_ratio, 10.0)
+
+        budget = ComputeBudgetRecord(
+            model_name="FNO2d",
+            real_parameters=5000,
+            train_flops_est=1e8,
+            train_wall_s=10.0,
+            data_gen_wall_s=5.0,
+            inference_wall_s_per_query=0.001,
+            classical_wall_s_per_query=0.006,
+        )
+        self.assertAlmostEqual(budget.breakeven_queries, 3000.0, places=3)
+
+
+@unittest.skipUnless(TORCH_AVAILABLE, "requires PyTorch")
+class SciMLOperatorTests(unittest.TestCase):
+    def test_all_operator_families_shapes_and_resolution_transfer(self) -> None:
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import (
+            build_operator,
+            count_parameters,
+        )
+
+        torch.manual_seed(42)
+        x1d = torch.randn(2, 1, 32)
+        fno1d = build_operator("FNO1d", in_channels=1, out_channels=1, hidden_channels=8, modes=8)
+        self.assertEqual(fno1d(x1d).shape, (2, 1, 32))
+        self.assertEqual(fno1d(torch.randn(2, 1, 64)).shape, (2, 1, 64))
+
+        x2d_13 = torch.randn(2, 2, 13, 13)
+        x2d_25 = torch.randn(2, 2, 25, 25)
+        grid_models = {}
+        for fam in (
+            "FNO2d",
+            "TFNO2d",
+            "SFNO2d",
+            "UNO2d",
+            "UQNO2d",
+            "LocalNO2d",
+            "ModalPhysicsOperator",
+        ):
+            m = build_operator(fam)
+            grid_models[fam] = m
+            self.assertEqual(m(x2d_13).shape, (2, 2, 13, 13))
+            self.assertEqual(m(x2d_25).shape, (2, 2, 25, 25))
+
+        codano = build_operator("CoDANO2d", n_variables=2, codim=6, modes=(6, 6))
+        self.assertEqual(codano(x2d_13).shape, (2, 2, 13, 13))
+        self.assertEqual(codano(x2d_25).shape, (2, 2, 25, 25))
+
+        # TFNO parameter compression vs FNO at equal width/modes
+        self.assertLess(
+            count_parameters(grid_models["TFNO2d"]),
+            count_parameters(grid_models["FNO2d"]),
+        )
+
+        # Point-cloud / geometry operators (FNOGNO, GINO)
+        src_pts = torch.rand(2, 30, 2)
+        src_feat = torch.randn(2, 30, 2)
+        qry_pts = torch.rand(2, 19, 2)
+        for fam in ("FNOGNO", "GINO"):
+            gm = build_operator(fam, in_channels=2, out_channels=2, hidden_channels=8)
+            self.assertEqual(gm(src_pts, src_feat, qry_pts).shape, (2, 19, 2))
+            self.assertEqual(gm(src_pts, src_feat).shape, (2, 30, 2))
+
+    def test_uqno_conformal_calibration_coverage(self) -> None:
+        import numpy as np
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import (
+            ConformalUQCalibrator,
+            UQNO2d,
+        )
+
+        torch.manual_seed(17)
+        model = UQNO2d(in_channels=2, out_channels=2, hidden_channels=8, modes=(4, 4), n_layers=2)
+        x_cal = torch.randn(40, 2, 13, 13)
+        y_cal = 0.3 * x_cal + 0.05 * torch.randn_like(x_cal)
+        x_te = torch.randn(40, 2, 13, 13)
+        y_te = 0.3 * x_te + 0.05 * torch.randn_like(x_te)
+
+        with torch.inference_mode():
+            mu_cal, sig_cal = model.forward_with_uncertainty(x_cal)
+            cal = ConformalUQCalibrator(alpha=0.10)
+            q_hat = cal.fit(mu_cal, sig_cal, y_cal)
+            self.assertGreater(q_hat, 0.0)
+            mu_te, sig_te = model.forward_with_uncertainty(x_te)
+            lo, hi = cal.intervals(mu_te, sig_te)
+            cov = float(np.mean((y_te.numpy() >= lo) & (y_te.numpy() <= hi)))
+        self.assertGreaterEqual(cov, 0.80)
+
+    def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import (
+            FNO2d,
+            HybridCorrectedSolver,
+        )
+
+        torch.manual_seed(9)
+        physics_fn = lambda x: 0.5 * x  # noqa: E731
+        bad_res = FNO2d(in_channels=2, out_channels=2, hidden_channels=8, modes=(4, 4))
+        hybrid = HybridCorrectedSolver(
+            physics_op=physics_fn,
+            residual_op=bad_res,
+            residual_scale=2.0,
+            fallback_fn=physics_fn,
+            ood_threshold=0.2,
+            hard_switch_threshold=0.5,
+        )
+        x_train = 0.1 * torch.randn(16, 2, 13, 13)
+        hybrid.calibrate_ood_baseline(x_train)
+
+        # OOD amplified input must trigger full fallback (alpha == 0)
+        x_ood = 3.0 * torch.randn(4, 2, 13, 13)
+        with torch.inference_mode():
+            out, diag = hybrid.forward_with_diagnostics(x_ood)
+        self.assertTrue(diag["fallback_triggered"])
+        self.assertTrue(all(a < 0.01 for a in diag["blend_alpha"]))
+        torch.testing.assert_close(out, physics_fn(x_ood), atol=1e-5, rtol=1e-5)
+
+    @unittest.skipUnless(NEURALOP_AVAILABLE, "requires neuralop")
+    def test_neuralop_parity_wrappers(self) -> None:
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import build_neuralop_reference
+
+        x = torch.randn(2, 2, 13, 13)
+        for fam in ("FNO", "TFNO", "UNO"):
+            m = build_neuralop_reference(
+                fam, in_channels=2, out_channels=2, hidden_channels=6, modes=(6, 6)
+            )
+            self.assertIsNotNone(m)
+            with torch.inference_mode():
+                self.assertEqual(m(x).shape, (2, 2, 13, 13))
+
+    def test_negative_results_rollout_and_small_budget(self) -> None:
+        import torch
+
+        from argesim_benchmarks.experiments.sciml_operator_study import (
+            _run_negative_results_study,
+        )
+
+        torch.set_num_threads(1)
+        neg = _run_negative_results_study(seed=2027, epochs=12)
+        self.assertTrue(neg["autoregressive_rollout_1d"]["blew_up"])
+        self.assertGreater(neg["autoregressive_rollout_1d"]["error_growth_ratio"], 2.0)
+        self.assertTrue(neg["small_sample_budget_n8"]["classical_wins"])
+        self.assertIn("digitized", neg["c18_identification_gap"]["provenance"])
+
+
+if __name__ == "__main__":
+    unittest.main()

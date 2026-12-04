@@ -6,21 +6,22 @@
     "m0_p361_543.csv",
     "m0_sources.csv",
     "m2_solvers.csv",
-    "m3_labs.csv"
+    "m3_labs.csv",
+    "m4_sciml_mpc.csv"
   ],
-  "total_findings": 99,
+  "total_findings": 105,
   "by_severity": {
     "P0": 14,
-    "P1": 46,
-    "P2": 35,
+    "P1": 50,
+    "P2": 37,
     "P3": 4
   },
   "by_status": {
     "blocked": 0,
-    "fixed": 14,
+    "fixed": 17,
     "in_progress": 0,
     "open": 83,
-    "verified": 2
+    "verified": 5
   },
   "by_milestone": {
     "M1": 1,
@@ -30,7 +31,7 @@
     "M3": 13,
     "M3,M4": 1,
     "M3,M6": 1,
-    "M4": 4,
+    "M4": 10,
     "M5": 14,
     "M5,M6": 5,
     "M6": 43
@@ -1619,6 +1620,102 @@
       "fix_commit": "",
       "verification_command": "python3 -m unittest tests.test_performance tests.test_parallel_runtime -v",
       "verified_by": "M3-impl"
+    },
+    {
+      "finding_id": "M4-MPC-001",
+      "severity": "P1",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-SRC-014",
+      "location": "argesim_benchmarks/solvers/control/",
+      "dimension": "dim_05_completeness",
+      "description": "Repository lacked unified POD/Galerkin ROM, observability/PBH diagnostics, Luenberger/Kalman/EKF observers, and constrained Offset-Free MPC / C13 anti-sway control modules.",
+      "root_cause": "Control and model-reduction chapters (III.10-III.11) were not yet backed by pure-NumPy solver implementations.",
+      "fix_plan": "Implement argesim_benchmarks/solvers/control/{rom,estimators,mpc,crane_c13}.py with zero torch dependency, Joseph-form Kalman/EKF, Dykstra box+rate QP projection, and C13 nonlinear closed-loop validation.",
+      "owner_milestone": "M4",
+      "status": "fixed",
+      "fix_commit": "",
+      "verification_command": "python3 -m unittest tests.test_mpc_control -v",
+      "verified_by": "M4-impl"
+    },
+    {
+      "finding_id": "M4-MPC-002",
+      "severity": "P2",
+      "source_origin": "code_audit",
+      "legacy_id": "",
+      "location": "argesim_benchmarks/experiments/mpc_crane_study.py",
+      "dimension": "dim_02_phys",
+      "description": "On C13 nonlinear crane under constant -40 N load disturbance, nominal Standard-MPC retains 0.495 m trolley offset whereas disturbance-augmented OffsetFreeMPC reduces offset to 0.0020 m (d_hat=-39.78 N) while damping to static equilibrium sway alpha_eq=|fd|/(ml*g)=0.04076 rad; similarly, a mismatched 3x-payload surrogate MPC destabilizes (2.15 rad sway) unless guarded by residual-triggered fallback.",
+      "root_cause": "Nominal MPC lacks integral disturbance state and unguarded mismatched surrogate optimization amplifies model error.",
+      "fix_plan": "Verify OffsetFreeMPC and residual-guarded surrogate fallback against nonlinear C13 plant in mpc_crane_study.py and tests/test_mpc_control.py; document 1D heat nodal unobservability at symmetry midpoint x=0.5.",
+      "owner_milestone": "M4",
+      "status": "verified",
+      "fix_commit": "",
+      "verification_command": "python3 -m argesim_benchmarks.experiments.mpc_crane_study",
+      "verified_by": "M4-impl"
+    },
+    {
+      "finding_id": "M4-SCI-001",
+      "severity": "P1",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-P2-014",
+      "location": "argesim_benchmarks/solvers/sciml/operators.py",
+      "dimension": "dim_05_completeness",
+      "description": "Baseline neuralop 2.0.0 lacks torch_harmonics (SFNO fails) and torch_scatter (LocalNO fails), and lacks drop-in UQNO/CoDA-NO parity models, leaving 5+ operator families qualitative only in Ch. 9.",
+      "root_cause": "Optional compiled extensions (torch_harmonics/torch_scatter) are absent in local CPU venv and baseline study only scripted FNO/UNO/CoDA-NO.",
+      "fix_plan": "Provide pure-PyTorch reference implementations for all 10+ operator families (FNO1d/2d, TFNO2d, SFNO2d, UNO2d, UQNO2d, FNOGNO, GINO, LocalNO2d, CoDANO2d, ModalPhysicsOperator, HybridCorrectedSolver) plus optional neuralop wrappers.",
+      "owner_milestone": "M4",
+      "status": "fixed",
+      "fix_commit": "",
+      "verification_command": "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python -m unittest tests.test_sciml_operators -v",
+      "verified_by": "M4-impl"
+    },
+    {
+      "finding_id": "M4-SCI-002",
+      "severity": "P1",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-P2-013",
+      "location": "argesim_benchmarks/experiments/sciml_operator_study.py",
+      "dimension": "dim_15_repro",
+      "description": "Baseline SciML operator runs lacked unified leakage-free split validation, multi-seed reporting, compute-budget break-even accounting, and TraceabilityManifest records.",
+      "root_cause": "Scripts grew ad-hoc in archive folders without unified ParameterHoldoutSplit/ChronologicalGroupSplit guards or manifest emission.",
+      "fix_plan": "Implement leakage-free split validators (throwing on overlap) and reproducible sciml_operator_study.py emitting SHA-256 verified TraceabilityManifest JSON.",
+      "owner_milestone": "M4",
+      "status": "fixed",
+      "fix_commit": "",
+      "verification_command": "python3 scripts/verify_traceability.py --check-files",
+      "verified_by": "M4-impl"
+    },
+    {
+      "finding_id": "M4-SCI-003",
+      "severity": "P1",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-P3-012",
+      "location": "argesim_benchmarks/experiments/sciml_operator_study.py",
+      "dimension": "dim_04_sci_rigor",
+      "description": "Honest SciML negative results confirmed: (1) 1-step autoregressive FNO1d blows up 19.7x over 30 steps (0.203 -> 3.997 rel-L2); (2) on n=8 budgets Classical-Strang-FD (0.0089) beats FNO2d (0.368); (3) on 13x13 coupled diffusion CPU single-query FNO inference (0.93-1.02 ms) is slower than Strang-FD (0.27 ms) with no break-even; (4) pure operators suffer 1.55-2.63 rel-L2 under unseen high-frequency OOD shifts unless guarded by HybridCorrectedSolver fallback (0.038-0.042).",
+      "root_cause": "Inductive bias mismatch, autoregressive error compounding, and unguarded extrapolation outside training spectral support.",
+      "fix_plan": "Document all negative results and break-even limits explicitly in m4_sciml_operator_study.json and Band III chapters III.7-III.9; enforce HybridCorrectedSolver OOD blending/fallback.",
+      "owner_milestone": "M4",
+      "status": "verified",
+      "fix_commit": "",
+      "verification_command": "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python -m argesim_benchmarks.experiments.sciml_operator_study --epochs 30",
+      "verified_by": "M4-impl"
+    },
+    {
+      "finding_id": "M4-SCI-004",
+      "severity": "P2",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-SRC-012",
+      "location": "argesim_benchmarks/models/c18_nonlinear_identification.py",
+      "dimension": "dim_04_sci_rigor",
+      "description": "C18 nonlinear identification runs on digitized 100 Hz vector traces (PDF SHA-256 af31e3a2...) because original experimental recordings are unavailable; at 25-epoch budget linear ARX (r=0.949) and parallel residual ANN (r=0.951) outperform short-trained recurrent dynamic ANN (r=0.570).",
+      "root_cause": "Original 100 Hz measurement files are missing from upstream ARGESIM C18 archives and recurrent free-run training requires careful horizon optimization.",
+      "fix_plan": "Preserve transparent digitized provenance in C18DataEvidence, log C18 free-run vs one-step gap in sciml_operator_study.json, and record missing raw measurements in blockers_and_open_research.md (M7).",
+      "owner_milestone": "M4",
+      "status": "verified",
+      "fix_commit": "",
+      "verification_command": "python3 -m unittest tests.test_argesim_c18 tests.test_argesim_c18_data -v",
+      "verified_by": "M4-impl"
     }
   ]
 }
