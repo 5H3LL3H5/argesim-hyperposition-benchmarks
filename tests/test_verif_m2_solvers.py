@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+import subprocess
+import sys
 import time
 import unittest
 from fractions import Fraction
@@ -173,8 +175,25 @@ class M2SolverVerificationTests(unittest.TestCase):
         self.assertLess(abs(study.mass_error), 1.0e-11)
 
     def test_solvers_optional_subpackage_hooks_remain_lazy(self) -> None:
-        self.assertFalse(hasattr(solvers, "sciml"))
-        self.assertFalse(hasattr(solvers, "control"))
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import sys, argesim_benchmarks.solvers as s; "
+                    "names = dir(s); "
+                    "assert 'brent_bracketed' in names; "
+                    "assert 'solve_rattle_pendulum' in names; "
+                    "assert 'torch' not in sys.modules; "
+                    "assert 'argesim_benchmarks.solvers.sciml' not in sys.modules; "
+                    "assert 'argesim_benchmarks.solvers.control' not in sys.modules"
+                ),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
         self.assertIn("brent_bracketed", dir(solvers))
         self.assertIn("solve_rattle_pendulum", dir(solvers))
 

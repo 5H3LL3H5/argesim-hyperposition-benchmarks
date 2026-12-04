@@ -114,7 +114,7 @@ def _project_box_and_rate(
     u_max: np.ndarray,
     du_min: np.ndarray,
     du_max: np.ndarray,
-    dykstra_iters: int = 8,
+    dykstra_iters: int = 80,
 ) -> np.ndarray:
     """Project control sequence ``(N, m)`` onto hard box and rate constraints."""
     horizon, _ = u_seq.shape
@@ -136,7 +136,8 @@ def _project_box_and_rate(
     ):
         return clipped
 
-    x = clipped.copy()
+    # Initialize Dykstra from the original unclipped input with zero dual corrections.
+    x = u_seq.astype(np.float64, copy=True)
     p0 = np.zeros_like(x)
     p1 = np.zeros_like(x)
     p2 = np.zeros_like(x)
@@ -156,7 +157,12 @@ def _project_box_and_rate(
         res[start + 1 : end_r : 2] -= shift
         return res
 
+    primal_gap = float("inf")
     for _ in range(dykstra_iters):
+        p0_prev = p0.copy()
+        p1_prev = p1.copy()
+        p2_prev = p2.copy()
+
         y = np.clip(x + p0, u_min[None, :], u_max[None, :])
         y[0] = np.clip((x + p0)[0], u0_min, u0_max)
         p0 = x + p0 - y
@@ -167,14 +173,38 @@ def _project_box_and_rate(
         x = proj_pairs(z + p2, 1)
         p2 = z + p2 - x
 
-    x[0] = np.clip(x[0], u0_min, u0_max)
-    for k in range(1, horizon):
-        lo = np.maximum(u_min, x[k - 1] + du_min)
-        hi = np.minimum(u_max, x[k - 1] + du_max)
-        ok = lo <= hi
-        lo = np.where(ok, lo, u_min)
-        hi = np.where(ok, hi, u_max)
-        x[k] = np.clip(x[k], lo, hi)
+        dual_change = max(
+            float(np.max(np.abs(p0 - p0_prev))),
+            float(np.max(np.abs(p1 - p1_prev))),
+            float(np.max(np.abs(p2 - p2_prev))),
+        )
+        primal_gap = max(
+            float(np.max(np.abs(y - x))),
+            float(np.max(np.abs(z - x))),
+        )
+        if dual_change <= 1e-9 and primal_gap <= 1e-9:
+            break
+
+    diffs_fin = np.diff(x, axis=0)
+    box_viol = max(
+        float(np.max(np.maximum(0.0, u_min[None, :] - x))),
+        float(np.max(np.maximum(0.0, x - u_max[None, :]))),
+        float(np.max(np.maximum(0.0, u0_min - x[0]))),
+        float(np.max(np.maximum(0.0, x[0] - u0_max))),
+    )
+    rate_viol = max(
+        float(np.max(np.maximum(0.0, du_min[None, :] - diffs_fin))),
+        float(np.max(np.maximum(0.0, diffs_fin - du_max[None, :]))),
+    )
+    if primal_gap > 1e-10 or box_viol > 1e-10 or rate_viol > 1e-10:
+        x[0] = np.clip(x[0], u0_min, u0_max)
+        for k in range(1, horizon):
+            lo = np.maximum(u_min, x[k - 1] + du_min)
+            hi = np.minimum(u_max, x[k - 1] + du_max)
+            ok = lo <= hi
+            lo = np.where(ok, lo, u_min)
+            hi = np.where(ok, hi, u_max)
+            x[k] = np.clip(x[k], lo, hi)
     return x
 
 
@@ -330,6 +360,7 @@ class MPCController:
         u_ref: np.ndarray | None = None,
         u_prev: np.ndarray | float | None = None,
         c_aff: np.ndarray | None = None,
+        y_offset: np.ndarray | None = None,
     ) -> MPCSolution:
         """Compute optimal receding-horizon control sequence from state ``x0``."""
         x0_vec = np.asarray(x0, dtype=np.float64).reshape(self.n)
@@ -362,6 +393,14 @@ class MPCController:
             if c_aff is None
             else np.asarray(c_aff, dtype=np.float64).reshape(n)
         )
+        if y_offset is None:
+            y_offset_stack = np.zeros(h * self.p_out, dtype=np.float64)
+        else:
+            yo = np.asarray(y_offset, dtype=np.float64)
+            if yo.ndim == 1:
+                y_offset_stack = np.tile(yo.reshape(self.p_out), h)
+            else:
+                y_offset_stack = yo.reshape(h * self.p_out)
 
         x_free = self._phi @ x0_vec + self._gamma_c @ c_vec - x_ref_stack
         r_bar_uref = np.kron(np.eye(h), self.r_u) @ u_ref_stack
@@ -381,54 +420,124 @@ class MPCController:
         y_vec = u_init.reshape(-1).copy()
         u_curr = y_vec.copy()
         t_fista = 1.0
-        step = 1.0 / (
-            self._lipschitz
-            + (
-                self.constraints.y_soft_weight * float(np.linalg.norm(self._c_bar @ self._gamma, ord=2) ** 2)
-                if self.has_soft_y
-                else 0.0
-            )
-        )
+        step = 1.0 / self._lipschitz
         y_min_stack = np.tile(self.y_min, h)
         y_max_stack = np.tile(self.y_max, h)
 
-        iters = 0
-        for iters in range(1, self.max_qp_iters + 1):
-            grad = self._h_mat @ y_vec + g_vec
+        has_hard_u = bool(
+            np.any(np.isfinite(self.u_min))
+            or np.any(np.isfinite(self.u_max))
+            or np.any(np.isfinite(self.du_min))
+            or np.any(np.isfinite(self.du_max))
+        )
+
+        def _obj_grad_hess(
+            u_vec: np.ndarray, *, need_hess: bool = False
+        ) -> tuple[float, np.ndarray, np.ndarray | None]:
+            grad_q = self._h_mat @ u_vec + g_vec
+            val = float(0.5 * u_vec @ self._h_mat @ u_vec + g_vec @ u_vec)
+            hess_q = self._h_mat if need_hess else None
             if self.has_soft_y:
-                x_pred = self._phi @ x0_vec + self._gamma @ y_vec + self._gamma_c @ c_vec
-                y_pred = self._c_bar @ x_pred
-                viol = np.maximum(0.0, y_pred - y_max_stack) - np.maximum(
-                    0.0, y_min_stack - y_pred
+                x_pred = self._phi @ x0_vec + self._gamma @ u_vec + self._gamma_c @ c_vec
+                y_pred = self._c_bar @ x_pred + y_offset_stack
+                over = y_pred > y_max_stack
+                under = y_pred < y_min_stack
+                viol_over = np.where(over, y_pred - y_max_stack, 0.0)
+                viol_under = np.where(under, y_min_stack - y_pred, 0.0)
+                w_y = self.constraints.y_soft_weight
+                val += 0.5 * w_y * float(
+                    np.sum(viol_over * viol_over) + np.sum(viol_under * viol_under)
                 )
-                grad = grad + self.constraints.y_soft_weight * (
-                    self._gamma.T @ self._c_bar.T @ viol
-                )
-            u_next = _project_box_and_rate(
-                (y_vec - step * grad).reshape(h, m),
-                u_prev_vec,
-                self.u_min,
-                self.u_max,
-                self.du_min,
-                self.du_max,
-            ).reshape(-1)
-            diff = float(np.linalg.norm(u_next - u_curr))
-            t_next = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * t_fista * t_fista))
-            # Adaptive restart if gradient and momentum oppose
-            if float(np.dot(y_vec - u_next, u_next - u_curr)) > 0.0:
-                t_fista = 1.0
-                y_vec = u_next.copy()
-            else:
-                y_vec = u_next + ((t_fista - 1.0) / t_next) * (u_next - u_curr)
-                t_fista = t_next
-            u_curr = u_next
-            if diff <= self.qp_tol * max(1.0, float(np.linalg.norm(u_curr))):
-                break
+                cg = self._c_bar @ self._gamma
+                grad_q = grad_q + w_y * (cg.T @ (viol_over - viol_under))
+                if need_hess:
+                    active = over | under
+                    if np.any(active):
+                        cg_act = cg[active]
+                        hess_q = self._h_mat + w_y * (cg_act.T @ cg_act)
+                    else:
+                        hess_q = self._h_mat
+            return val, grad_q, hess_q
+
+        iters = 0
+        if not has_hard_u:
+            # Semismooth Newton with Armijo line search: exact on unconstrained + soft-y.
+            for iters in range(1, max(20, min(40, self.max_qp_iters)) + 1):
+                val_c, grad_c, hess_c = _obj_grad_hess(u_curr, need_hess=True)
+                if float(np.linalg.norm(grad_c)) <= self.qp_tol * max(
+                    1.0, float(np.linalg.norm(u_curr))
+                ):
+                    break
+                assert hess_c is not None
+                direction = -np.linalg.solve(hess_c, grad_c)
+                alpha_ls = 1.0
+                for _ in range(15):
+                    u_try = u_curr + alpha_ls * direction
+                    val_try, _, _ = _obj_grad_hess(u_try)
+                    if val_try <= val_c + 1e-4 * alpha_ls * float(np.dot(grad_c, direction)) + 1e-12:
+                        u_curr = u_try
+                        break
+                    alpha_ls *= 0.5
+                else:
+                    u_curr = u_curr + alpha_ls * direction
+        else:
+            for iters in range(1, self.max_qp_iters + 1):
+                val_y, grad, _ = _obj_grad_hess(y_vec)
+                if self.has_soft_y:
+                    # Backtracking line search for piecewise-quadratic soft output penalty.
+                    step_try = min(1.0 / self._lipschitz, step * 1.1)
+                    u_next = u_curr
+                    for _bt in range(25):
+                        u_cand = _project_box_and_rate(
+                            (y_vec - step_try * grad).reshape(h, m),
+                            u_prev_vec,
+                            self.u_min,
+                            self.u_max,
+                            self.du_min,
+                            self.du_max,
+                            dykstra_iters=25,
+                        ).reshape(-1)
+                        val_cand, _, _ = _obj_grad_hess(u_cand)
+                        du_cand = u_cand - y_vec
+                        quad_ub = (
+                            val_y
+                            + float(np.dot(grad, du_cand))
+                            + (0.5 / step_try) * float(np.dot(du_cand, du_cand))
+                        )
+                        if val_cand <= quad_ub + 1e-10:
+                            u_next = u_cand
+                            step = step_try
+                            break
+                        step_try *= 0.5
+                    else:
+                        u_next = u_cand
+                else:
+                    u_next = _project_box_and_rate(
+                        (y_vec - step * grad).reshape(h, m),
+                        u_prev_vec,
+                        self.u_min,
+                        self.u_max,
+                        self.du_min,
+                        self.du_max,
+                        dykstra_iters=25,
+                    ).reshape(-1)
+                diff = float(np.linalg.norm(u_next - u_curr))
+                t_next = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * t_fista * t_fista))
+                # Adaptive restart if gradient and momentum oppose
+                if float(np.dot(y_vec - u_next, u_next - u_curr)) > 0.0:
+                    t_fista = 1.0
+                    y_vec = u_next.copy()
+                else:
+                    y_vec = u_next + ((t_fista - 1.0) / t_next) * (u_next - u_curr)
+                    t_fista = t_next
+                u_curr = u_next
+                if diff <= self.qp_tol * max(1.0, float(np.linalg.norm(u_curr))):
+                    break
 
         u_seq = u_curr.reshape(h, m)
         self._warm_u = u_seq.copy()
         x_stack = (self._phi @ x0_vec + self._gamma @ u_curr + self._gamma_c @ c_vec).reshape(h, n)
-        y_stack = (self._c_bar @ x_stack.reshape(-1)).reshape(h, self.p_out)
+        y_stack = (self._c_bar @ x_stack.reshape(-1) + y_offset_stack).reshape(h, self.p_out)
         cost = float(
             0.5 * u_curr @ self._h_mat @ u_curr + g_vec @ u_curr
         )
@@ -567,6 +676,7 @@ class OffsetFreeMPC:
             u_ref=u_ss,
             u_prev=self._u_prev,
             c_aff=self.b_dist @ d_hat,
+            y_offset=self.c_dist @ d_hat,
         )
         self._u_prev = sol.u0.copy()
         return sol.u0, x_hat.copy(), d_hat.copy()

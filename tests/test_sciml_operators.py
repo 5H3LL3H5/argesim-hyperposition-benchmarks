@@ -72,6 +72,22 @@ class SciMLDiagnosticsTests(unittest.TestCase):
         )
         self.assertAlmostEqual(budget.breakeven_queries, 3000.0, places=3)
 
+    def test_four_way_split_excludes_conformal_cal_from_selection(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.experiments.sciml_operator_study import (
+            split_train_select_cal_test,
+        )
+
+        x = np.arange(120 * 8, dtype=np.float32).reshape(120, 2, 2, 2)
+        keys = list(range(120))
+        tr, sel, cal, te = split_train_select_cal_test(keys, x, seed=2027)
+        sets = [set(tr.tolist()), set(sel.tolist()), set(cal.tolist()), set(te.tolist())]
+        self.assertTrue(all(len(s) > 0 for s in sets))
+        for i in range(4):
+            for j in range(i + 1, 4):
+                self.assertEqual(sets[i] & sets[j], set())
+
 
 @unittest.skipUnless(TORCH_AVAILABLE, "requires PyTorch")
 class SciMLOperatorTests(unittest.TestCase):
@@ -180,6 +196,29 @@ class SciMLOperatorTests(unittest.TestCase):
         self.assertTrue(diag["fallback_triggered"])
         self.assertTrue(all(a < 0.01 for a in diag["blend_alpha"]))
         torch.testing.assert_close(out, physics_fn(x_ood), atol=1e-5, rtol=1e-5)
+
+        # Non-finite (NaN / Inf) residual output must hard-switch cleanly without NaN propagation
+        class NonFiniteResidual(torch.nn.Module):
+            def forward(self, inp: torch.Tensor) -> torch.Tensor:
+                res = torch.zeros_like(inp)
+                res[0, 0, 0, 0] = float("nan")
+                res[1, 0, 0, 0] = float("inf")
+                return res
+
+        hybrid_nf = HybridCorrectedSolver(
+            physics_op=physics_fn,
+            residual_op=NonFiniteResidual(),
+            residual_scale=1.0,
+            fallback_fn=physics_fn,
+            ood_threshold=0.2,
+            hard_switch_threshold=0.5,
+        )
+        hybrid_nf.calibrate_ood_baseline(x_train)
+        with torch.inference_mode():
+            out_nf, diag_nf = hybrid_nf.forward_with_diagnostics(x_ood)
+        self.assertTrue(torch.isfinite(out_nf).all().item())
+        self.assertTrue(diag_nf["fallback_triggered"])
+        torch.testing.assert_close(out_nf, physics_fn(x_ood), atol=1e-5, rtol=1e-5)
 
     @unittest.skipUnless(NEURALOP_AVAILABLE, "requires neuralop")
     def test_neuralop_parity_wrappers(self) -> None:

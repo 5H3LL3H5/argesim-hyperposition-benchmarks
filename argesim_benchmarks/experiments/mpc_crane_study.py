@@ -234,8 +234,14 @@ def run_mpc_crane_study(*, write_outputs: bool = True) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    res = run_mpc_crane_study(write_outputs=True)
+    parser.add_argument(
+        "--write",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="write JSON results and traceability manifest",
+    )
+    args = parser.parse_args()
+    res = run_mpc_crane_study(write_outputs=bool(args.write))
     print(
         json.dumps(
             {

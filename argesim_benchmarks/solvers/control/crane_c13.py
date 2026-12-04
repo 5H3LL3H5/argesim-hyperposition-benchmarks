@@ -236,6 +236,18 @@ class C13OffsetFreeMPC:
         u_ss = np.clip(sol[5:], -self.f_max, self.f_max)
         return x_ss, u_ss
 
+    def observe_only(
+        self,
+        y_meas: np.ndarray | float,
+        u_applied_next: np.ndarray | float | None = None,
+    ) -> tuple[np.ndarray, float]:
+        """Advance observer using actually applied input and sync ``_u_prev``."""
+        self.observer.predict(self._u_prev)
+        x_aug, _ = self.observer.update(y_meas)
+        if u_applied_next is not None:
+            self._u_prev = np.asarray(u_applied_next, dtype=np.float64).reshape(1).copy()
+        return x_aug[:5].copy(), float(x_aug[5])
+
     def step(
         self, y_meas: np.ndarray | float, y_ref: float
     ) -> tuple[float, np.ndarray, float]:
@@ -530,10 +542,11 @@ def simulate_c13_closed_loop(
                             np.array([du_max]),
                         )[0, 0]
                     )
+                    c13_fb._u_prev[0] = u_val
                 else:
                     u_val = float(step_res.u0[0])
                     if c13_fb is not None:
-                        c13_fb.step(y_meas, y_ref)
+                        c13_fb.observe_only(y_meas, u_val)
             u_prev_surr = np.array([u_val], dtype=np.float64)
         else:
             raise TypeError(f"unsupported controller type: {type(controller)!r}")

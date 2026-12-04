@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
-_SCIPY_SIGNAL_AVAILABLE = importlib.util.find_spec("scipy.signal") is not None
+
+def _has_scipy_signal() -> bool:
+    try:
+        return (
+            importlib.util.find_spec("scipy") is not None
+            and importlib.util.find_spec("scipy.signal") is not None
+        )
+    except (ModuleNotFoundError, ValueError):
+        return False
+
+
+_SCIPY_SIGNAL_AVAILABLE = _has_scipy_signal()
 
 
 def _as_2d_square(matrix: np.ndarray, name: str) -> np.ndarray:
@@ -102,31 +114,79 @@ def observability_diagnostics(
 
 
 def _solve_discrete_are(
-    a: np.ndarray, b: np.ndarray, q: np.ndarray, r: np.ndarray, max_iter: int = 800
+    a: np.ndarray,
+    b: np.ndarray,
+    q: np.ndarray,
+    r: np.ndarray,
+    max_iter: int = 60,
+    tol: float = 1e-8,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Solve DARE ``P = Q + A^T P A - A^T P B (R + B^T P B)^-1 B^T P A``."""
-    p = q.copy()
+    """Solve DARE via Structure-Preserving Doubling Algorithm (SDA) with checks."""
+    n = a.shape[0]
+    r_sym = 0.5 * (r + r.T)
+    q_sym = 0.5 * (q + q.T)
+    g = b @ np.linalg.solve(r_sym, b.T)
+    g = 0.5 * (g + g.T)
+    ak = a.astype(np.float64, copy=True)
+    hk = q_sym.astype(np.float64, copy=True)
+    eye = np.eye(n, dtype=np.float64)
+
     for _ in range(max_iter):
-        bt_p = b.T @ p
-        s = r + bt_p @ b
-        k = np.linalg.solve(s, bt_p @ a)
-        p_next = q + a.T @ p @ (a - b @ k)
-        p_next = 0.5 * (p_next + p_next.T)
-        if np.max(np.abs(p_next - p)) <= 1e-12 * max(1.0, float(np.max(np.abs(p_next)))):
-            p = p_next
+        with np.errstate(over="ignore", invalid="ignore"):
+            w = eye + g @ hk
+            try:
+                inv_w_ak = np.linalg.solve(w, ak)
+                inv_w_g = np.linalg.solve(w, g)
+            except np.linalg.LinAlgError as exc:
+                raise RuntimeError("DARE SDA encountered singular doubling matrix") from exc
+            ak_next = ak @ inv_w_ak
+            g_next = g + ak @ inv_w_g @ ak.T
+            hk_next = hk + ak.T @ hk @ inv_w_ak
+        g_next = 0.5 * (g_next + g_next.T)
+        hk_next = 0.5 * (hk_next + hk_next.T)
+        if not (np.isfinite(hk_next).all() and np.isfinite(g_next).all()):
+            raise RuntimeError("DARE SDA diverged; system may be unstabilizable")
+        diff = float(np.max(np.abs(hk_next - hk)))
+        scale = max(1.0, float(np.max(np.abs(hk_next))))
+        ak, g, hk = ak_next, g_next, hk_next
+        if diff <= 1e-12 * scale:
             break
-        p = p_next
-    k = np.linalg.solve(r + b.T @ p @ b, b.T @ p @ a)
+
+    p = hk
+    s = r_sym + b.T @ p @ b
+    try:
+        k = np.linalg.solve(s, b.T @ p @ a)
+    except np.linalg.LinAlgError as exc:
+        raise RuntimeError("DARE gain solve failed") from exc
+
+    res = p - (q_sym + a.T @ p @ a - a.T @ p @ b @ k)
+    rel_res = float(np.linalg.norm(res)) / max(
+        1.0, float(np.linalg.norm(p)), float(np.linalg.norm(q_sym))
+    )
+    if not math.isfinite(rel_res) or rel_res > tol:
+        raise RuntimeError(
+            f"DARE failed to converge to residual tol={tol:.1e} (rel_res={rel_res:.3e})"
+        )
+
+    max_eig = float(np.max(np.abs(np.linalg.eigvals(a - b @ k))))
+    if not math.isfinite(max_eig) or max_eig >= 1.0 - 1e-12:
+        raise ValueError(
+            f"DARE failed to yield a Schur-stable closed loop (max |eig|={max_eig:.6f})"
+        )
     return p, k
 
 
 def _solve_continuous_are_kleinman(
-    a: np.ndarray, b: np.ndarray, q: np.ndarray, r: np.ndarray, max_iter: int = 80
+    a: np.ndarray,
+    b: np.ndarray,
+    q: np.ndarray,
+    r: np.ndarray,
+    max_iter: int = 80,
+    tol: float = 1e-8,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Solve CARE via Kleinman-Newton using Bartels-Stewart / Kronecker Lyapunov."""
+    """Solve CARE via Kleinman-Newton with convergence and stability checks."""
     n = a.shape[0]
     r_inv = np.linalg.inv(r)
-    # Initial stabilizing gain via simple scaled shift or Euler discretization DARE.
     dt = 0.05 / max(1.0, float(np.linalg.norm(a, ord=2)))
     a_d = np.eye(n) + dt * a
     b_d = dt * b
@@ -136,7 +196,6 @@ def _solve_continuous_are_kleinman(
     for _ in range(max_iter):
         a_cl = a - b @ k
         rhs = -(q + k.T @ r @ k)
-        # Solve A_cl^T P + P A_cl = rhs via Kronecker system for small/medium n.
         kron = np.kron(eye_n, a_cl.T) + np.kron(a_cl.T, eye_n)
         p_next = np.linalg.solve(kron, rhs.reshape(-1)).reshape(n, n)
         p_next = 0.5 * (p_next + p_next.T)
@@ -145,6 +204,20 @@ def _solve_continuous_are_kleinman(
             p, k = p_next, k_next
             break
         p, k = p_next, k_next
+
+    res = a.T @ p + p @ a - p @ b @ r_inv @ b.T @ p + q
+    rel_res = float(np.linalg.norm(res)) / max(
+        1.0, float(np.linalg.norm(p)), float(np.linalg.norm(q))
+    )
+    if not math.isfinite(rel_res) or rel_res > tol:
+        raise RuntimeError(
+            f"CARE failed to converge to residual tol={tol:.1e} (rel_res={rel_res:.3e})"
+        )
+    max_real = float(np.max(np.real(np.linalg.eigvals(a - b @ k))))
+    if not math.isfinite(max_real) or max_real >= 0.0:
+        raise ValueError(
+            f"CARE failed to yield a Hurwitz-stable closed loop (max Re(eig)={max_real:.6f})"
+        )
     return p, k
 
 

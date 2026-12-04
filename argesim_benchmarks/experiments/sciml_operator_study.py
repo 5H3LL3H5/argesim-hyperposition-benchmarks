@@ -23,6 +23,8 @@ from ..solvers.sciml.diagnostics import (
     ChronologicalGroupSplit,
     ComputeBudgetRecord,
     ParameterHoldoutSplit,
+    array_row_hashes,
+    assert_disjoint_splits,
     compute_ood_shift,
     evaluate_rollout,
 )
@@ -245,6 +247,56 @@ def _train_torch_operator(
     return model, train_s, epochs * ((len(tx) + 15) // 16)
 
 
+def split_train_select_cal_test(
+    keys: list[int],
+    inputs: np.ndarray,
+    *,
+    seed: int = 2027,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Produce 4 strictly pairwise-disjoint splits: train, select_val, cal, test."""
+    outer = ParameterHoldoutSplit(train_frac=0.55, val_frac=0.28, seed=seed)
+    tr_idx, hold_val_idx, te_idx = outer.split(keys, inputs=inputs)
+    outer.validate(keys, tr_idx, hold_val_idx, te_idx, inputs=inputs)
+
+    # Split hold_val_idx into disjoint selection-val and conformal-cal halves.
+    rng = np.random.default_rng(seed + 1)
+    perm_val = rng.permutation(len(hold_val_idx))
+    half = max(1, len(hold_val_idx) // 2)
+    sel_idx = hold_val_idx[perm_val[:half]]
+    cal_idx = hold_val_idx[perm_val[half:]]
+
+    hashes = array_row_hashes(inputs)
+    splits = {
+        "train": tr_idx,
+        "select_val": sel_idx,
+        "conformal_cal": cal_idx,
+        "test": te_idx,
+    }
+    names = list(splits)
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            a_name, b_name = names[i], names[j]
+            a_idx, b_idx = splits[a_name], splits[b_name]
+            # Validate pairwise disjointness across indices, keys, and sample hashes.
+            dummy = np.array([-1], dtype=np.int64)
+            assert_disjoint_splits(
+                a_idx, b_idx, dummy, label=f"4way.{a_name}_vs_{b_name}.idx"
+            )
+            assert_disjoint_splits(
+                [keys[int(k)] for k in a_idx],
+                [keys[int(k)] for k in b_idx],
+                ["__dummy__"],
+                label=f"4way.{a_name}_vs_{b_name}.keys",
+            )
+            assert_disjoint_splits(
+                [hashes[int(k)] for k in a_idx],
+                [hashes[int(k)] for k in b_idx],
+                ["__dummy_hash__"],
+                label=f"4way.{a_name}_vs_{b_name}.hashes",
+            )
+    return tr_idx, sel_idx, cal_idx, te_idx
+
+
 def _run_coupled_diffusion_benchmark(
     *,
     seeds: tuple[int, ...],
@@ -253,18 +305,19 @@ def _run_coupled_diffusion_benchmark(
 ) -> dict[str, Any]:
     t_gen0 = time.perf_counter()
     x_all, y_all, keys = generate_coupled_diffusion_dataset(
-        n_train + 40, 13, seed=42201
+        n_train + 56, 13, seed=42201
     )
     data_gen_s = time.perf_counter() - t_gen0
-    splitter = ParameterHoldoutSplit(train_frac=0.65, val_frac=0.15, seed=2027)
-    tr_idx, va_idx, te_idx = splitter.split(keys, inputs=x_all)
-    splitter.validate(keys, tr_idx, va_idx, te_idx, inputs=x_all)
+    tr_idx, sel_idx, cal_idx, te_idx = split_train_select_cal_test(
+        keys, x_all, seed=2027
+    )
 
     x_tr, y_tr = x_all[tr_idx], y_all[tr_idx]
-    x_va, y_va = x_all[va_idx], y_all[va_idx]
+    x_sel, y_sel = x_all[sel_idx], y_all[sel_idx]
+    x_cal, y_cal = x_all[cal_idx], y_all[cal_idx]
     x_te, y_te = x_all[te_idx], y_all[te_idx]
 
-    # Disjoint calibration subset from validation for UQ conformal calibration
+    # Untouched conformal calibration holdout (x_cal, y_cal) excluded from training/selection.
     x_te25, y_te25, _ = generate_coupled_diffusion_dataset(24, 25, seed=42299)
     x_ood_hf, y_ood_hf, _ = generate_coupled_diffusion_dataset(
         24, 13, seed=62203, modes=OOD_MODES
@@ -339,7 +392,7 @@ def _run_coupled_diffusion_benchmark(
     for family in families:
         for seed in seeds:
             model, train_s, _ = _train_torch_operator(
-                family, x_tr, y_tr, x_va, y_va, seed=seed, epochs=epochs
+                family, x_tr, y_tr, x_sel, y_sel, seed=seed, epochs=epochs
             )
             params = count_parameters(model)
             flops_fwd = estimate_forward_flops(model, tuple(x_tr[:1].shape))
@@ -355,8 +408,8 @@ def _run_coupled_diffusion_benchmark(
 
                 if family == "UQNO2d" and seed == seeds[0]:
                     cal = ConformalUQCalibrator(alpha=0.10)
-                    mu_va, sig_va = model.forward_with_uncertainty(torch.from_numpy(x_va))
-                    q_hat = cal.fit(mu_va, sig_va, y_va)
+                    mu_cal, sig_cal = model.forward_with_uncertainty(torch.from_numpy(x_cal))
+                    q_hat = cal.fit(mu_cal, sig_cal, y_cal)
                     mu_te, sig_te = model.forward_with_uncertainty(torch.from_numpy(x_te))
                     lo_te, hi_te = cal.intervals(mu_te, sig_te)
                     cov_in = float(np.mean((y_te >= lo_te) & (y_te <= hi_te)))
@@ -365,6 +418,7 @@ def _run_coupled_diffusion_benchmark(
                     cov_ood = float(np.mean((y_ood_hf >= lo_hf) & (y_ood_hf <= hi_hf)))
                     uq_calibration_summary = {
                         "target_coverage": 0.90,
+                        "conformal_cal_samples": len(x_cal),
                         "conformal_q_hat": q_hat,
                         "in_dist_empirical_coverage": cov_in,
                         "ood_high_freq_empirical_coverage": cov_ood,
@@ -410,8 +464,16 @@ def _run_coupled_diffusion_benchmark(
         neuralop_parity["models"] = parity_models
 
     return {
-        "split_guarantee": "ParameterHoldoutSplit (zero key/hash overlap)",
-        "counts": {"train": len(x_tr), "val": len(x_va), "test": len(x_te)},
+        "split_guarantee": (
+            "ParameterHoldoutSplit 4-way disjoint "
+            "(train/select_val/conformal_cal/test)"
+        ),
+        "counts": {
+            "train": len(x_tr),
+            "select_val": len(x_sel),
+            "conformal_cal": len(x_cal),
+            "test": len(x_te),
+        },
         "ood_shift_high_freq": compute_ood_shift(x_tr, x_ood_hf),
         "rows": rows,
         "uq_calibration": uq_calibration_summary,
@@ -649,9 +711,18 @@ def main() -> int:
     parser.add_argument("--epochs", type=int, default=35)
     parser.add_argument("--seeds", type=int, nargs="+", default=[2027, 73])
     parser.add_argument("--n-train", type=int, default=80)
+    parser.add_argument(
+        "--write",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="write JSON results and traceability manifest",
+    )
     args = parser.parse_args()
     result = run_sciml_operator_study(
-        seeds=tuple(args.seeds), epochs=args.epochs, n_train=args.n_train
+        seeds=tuple(args.seeds),
+        epochs=args.epochs,
+        n_train=args.n_train,
+        write_outputs=bool(args.write),
     )
     print(
         json.dumps(

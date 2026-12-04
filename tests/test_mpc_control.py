@@ -274,6 +274,108 @@ class ControlAndROMTests(unittest.TestCase):
             0.2 * res_std.metrics.steady_state_offset_m,
         )
 
+    def test_dykstra_projection_exact_counterexample(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.control.mpc import _project_box_and_rate
+
+        out = _project_box_and_rate(
+            np.array([[-10.0], [2.0]]),
+            np.array([0.5]),
+            np.array([0.0]),
+            np.array([1.0]),
+            np.array([-0.1]),
+            np.array([0.1]),
+        )
+        np.testing.assert_allclose(out.ravel(), np.array([0.4, 0.5]), atol=1e-8)
+
+    def test_dare_weakly_coupled_and_unstabilizable_guards(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.control.estimators import _solve_discrete_are
+        from argesim_benchmarks.solvers.control.mpc import dlqr
+
+        a_weak = np.array([[1.0001]])
+        b_weak = np.array([[1e-6]])
+        q = np.array([[1.0]])
+        r = np.array([[1.0]])
+        k, p, eigs = dlqr(a_weak, b_weak, q, r)
+        res = p - (q + a_weak.T @ p @ a_weak - a_weak.T @ p @ b_weak @ k)
+        rel_res = float(np.linalg.norm(res)) / float(np.linalg.norm(p))
+        self.assertLess(rel_res, 1e-8)
+        self.assertLess(float(np.max(np.abs(eigs))), 1.0)
+
+        with self.assertRaises((RuntimeError, ValueError)):
+            _solve_discrete_are(
+                np.array([[2.0]]), np.array([[0.0]]), np.array([[1.0]]), np.array([[1.0]])
+            )
+
+    def test_offset_free_mpc_accounts_for_output_disturbance_constraints(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.control.mpc import MPCConstraints, OffsetFreeMPC
+
+        a = np.array([[0.5]])
+        b = np.array([[1.0]])
+        c = np.array([[1.0]])
+        b_dist = np.array([[0.0]])
+        c_dist = np.array([[1.0]])
+        of_mpc = OffsetFreeMPC(
+            a,
+            b,
+            c,
+            b_dist=b_dist,
+            c_dist=c_dist,
+            horizon=8,
+            q_state=np.array([[0.0]]),
+            q_output=np.array([[10.0]]),
+            r_u=np.array([[0.1]]),
+            constraints=MPCConstraints(y_min=np.array([0.0]), y_soft_weight=1e4),
+        )
+        # Inject exact known state x=-1.0 and output disturbance d=1.0 -> y=0.0
+        of_mpc.observer.x = np.array([-1.0, 1.0])
+        x_ss, u_ss = of_mpc.steady_state_targets(np.array([0.0]), np.array([1.0]))
+        np.testing.assert_allclose(x_ss, np.array([-1.0]), atol=1e-10)
+        np.testing.assert_allclose(u_ss, np.array([-0.5]), atol=1e-10)
+
+        sol = of_mpc.mpc.solve(
+            np.array([-1.0]),
+            x_ref=x_ss,
+            u_ref=u_ss,
+            u_prev=np.array([-0.5]),
+            c_aff=np.array([0.0]),
+            y_offset=np.array([1.0]),
+        )
+        np.testing.assert_allclose(sol.u0, np.array([-0.5]), atol=1e-6)
+        np.testing.assert_allclose(sol.predicted_outputs, 0.0, atol=1e-6)
+
+    def test_c13_shadow_observer_tracks_applied_surrogate_control(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.control.crane_c13 import (
+            C13OffsetFreeMPC,
+            build_c13_surrogate_mpc,
+            simulate_c13_closed_loop,
+        )
+
+        surr_mpc, c13_fb = build_c13_surrogate_mpc(
+            horizon=8,
+            payload_scale_mismatch=1.0,
+            residual_threshold=10.0,
+            with_fallback=True,
+        )
+        res = simulate_c13_closed_loop(surr_mpc, "ShadowObsCheck", t_end=1.5)
+        self.assertEqual(res.metrics.fallback_count, 0)
+
+        # Standalone observer fed exact plant measurements & applied controls must match.
+        ref_obs = C13OffsetFreeMPC()
+        ref_obs.reset()
+        for k in range(len(res.controls)):
+            y_k = np.array([res.states[k, 0], res.states[k, 2]])
+            ref_obs.observe_only(y_k, float(res.controls[k]))
+        np.testing.assert_allclose(c13_fb.observer.x, ref_obs.observer.x, atol=1e-12)
+        np.testing.assert_allclose(c13_fb._u_prev, ref_obs._u_prev, atol=1e-12)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -962,35 +962,55 @@ if TORCH_AVAILABLE:
         ) -> tuple[torch.Tensor, dict[str, Any]]:
             base = self.physics_op(x)
             corr = self.residual_scale * self.residual_op(x)
-            hybrid = base + corr
+            hybrid_raw = base + corr
+            reduce_dims = tuple(range(1, hybrid_raw.ndim))
+            finite_hybrid = torch.isfinite(hybrid_raw).all(dim=reduce_dims)
 
             score = self.ood_score(x)
-            if self.fallback_fn is None or not self.calibrated:
-                return hybrid, {
+            if self.fallback_fn is None:
+                return hybrid_raw, {
                     "ood_score": score.detach().cpu().tolist(),
                     "blend_alpha": [1.0] * len(x),
                     "fallback_triggered": False,
                 }
 
-            # Smooth Gaussian blending down to 0 when OOD score exceeds threshold
-            alpha = torch.where(
-                score > self.hard_switch_threshold,
-                torch.zeros_like(score),
-                torch.where(
-                    score <= self.ood_threshold,
-                    torch.ones_like(score),
-                    torch.exp(
-                        -((score - self.ood_threshold) / max(1e-6, self.ood_threshold)) ** 2
-                    ),
-                ),
-            )
-            alpha_view = alpha.reshape((-1,) + (1,) * (hybrid.ndim - 1))
             fb = self.fallback_fn(x)
-            blended = alpha_view * hybrid + (1.0 - alpha_view) * fb
-            return blended, {
+            if not self.calibrated:
+                alpha = torch.where(
+                    finite_hybrid,
+                    torch.ones_like(score),
+                    torch.zeros_like(score),
+                )
+            else:
+                # Smooth Gaussian blending down to 0 when OOD score exceeds threshold
+                alpha_ood = torch.where(
+                    score > self.hard_switch_threshold,
+                    torch.zeros_like(score),
+                    torch.where(
+                        score <= self.ood_threshold,
+                        torch.ones_like(score),
+                        torch.exp(
+                            -(
+                                (score - self.ood_threshold)
+                                / max(1e-6, self.ood_threshold)
+                            )
+                            ** 2
+                        ),
+                    ),
+                )
+                alpha = torch.where(finite_hybrid, alpha_ood, torch.zeros_like(alpha_ood))
+
+            alpha_view = alpha.reshape((-1,) + (1,) * (hybrid_raw.ndim - 1))
+            hard_mask = (~torch.isfinite(hybrid_raw)) | (alpha_view <= 1e-6)
+            hybrid_safe = torch.where(torch.isfinite(hybrid_raw), hybrid_raw, fb)
+            blend = alpha_view * hybrid_safe + (1.0 - alpha_view) * fb
+            output = torch.where(hard_mask, fb, blend)
+            return output, {
                 "ood_score": score.detach().cpu().tolist(),
                 "blend_alpha": alpha.detach().cpu().tolist(),
-                "fallback_triggered": bool((alpha < 0.999).any().item()),
+                "fallback_triggered": bool(
+                    ((alpha < 0.999) | (~finite_hybrid)).any().item()
+                ),
             }
 
 
