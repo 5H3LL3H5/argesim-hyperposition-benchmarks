@@ -110,8 +110,15 @@ def solve_rattle_pendulum(
         )
 
     def acc_from(pos: Vector, vel: Vector) -> Vector:
-        del pos
-        return (-drag * vel[0], -g - drag * vel[1])
+        raw_x = -drag * vel[0] if drag > 0.0 else 0.0
+        raw_y = -g - drag * vel[1]
+        denom = math.fsum(c * c for c in pos)
+        if denom == 0.0:
+            return (raw_x, raw_y)
+        lam = (
+            pos[0] * raw_x + pos[1] * raw_y + math.fsum(w * w for w in vel)
+        ) / denom
+        return (raw_x - lam * pos[0], raw_y - lam * pos[1])
 
     t = 0.0
     times = [t]
@@ -120,9 +127,16 @@ def solve_rattle_pendulum(
     derivs: list[Vector] = [(*v, *acc_from(q, v))]
     max_res = max(abs(alg[0][0]), abs(alg[0][1]))
 
+    step_idx = 0
     while t < t_end:
-        h = min(nominal_h, t_end - t)
-        if t + h == t:
+        step_idx += 1
+        nominal_next = step_idx * nominal_h
+        if nominal_next >= t_end or (t_end - nominal_next) <= 1.0e-12 * nominal_h:
+            next_t = t_end
+        else:
+            next_t = nominal_next
+        h = next_t - t
+        if h <= 0.0 or t + h == t:
             raise IntegrationError("RATTLE step no longer advances time")
         if drag > 0.0:
             half_damp = math.exp(-0.5 * drag * h)
@@ -131,7 +145,7 @@ def solve_rattle_pendulum(
             v = (half_damp * v_mid[0], half_damp * v_mid[1])
         else:
             q, v = rattle_circle_step(q, v, h, acceleration=(0.0, -g), length=radius)
-        t = min(t_end, t + h)
+        t = next_t
         res_pair = residuals(q, v)
         max_res = max(max_res, abs(res_pair[0]), abs(res_pair[1]))
         times.append(t)

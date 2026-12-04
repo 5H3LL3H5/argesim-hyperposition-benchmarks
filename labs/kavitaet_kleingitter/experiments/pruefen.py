@@ -60,8 +60,20 @@ def verify():
                 quantized_controls_verified=checked,quantized_controls_incomplete=len(rows)-checked,
                 surrogate_model_case_pairs=len(surrogate))
 if __name__ == "__main__":
+    _UNPACKED_DATEN = (
+        ROOT.parents[2] / "rechenlabor" / "kavitaet_kleingitter" / "daten"
+        if len(ROOT.parents) >= 3
+        else None
+    )
     if (OUT / "methodenmatrix.csv").is_file():
         print(json.dumps(verify(), indent=2))
+    elif _UNPACKED_DATEN is not None and (_UNPACKED_DATEN / "methodenmatrix.csv").is_file():
+        _saved_out = OUT
+        OUT = _UNPACKED_DATEN
+        try:
+            print(json.dumps(verify(), indent=2))
+        finally:
+            OUT = _saved_out
     else:
         from labs._shared import field_loader
 

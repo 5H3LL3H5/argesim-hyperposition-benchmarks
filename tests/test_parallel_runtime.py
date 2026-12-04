@@ -1,6 +1,14 @@
 import unittest
 
-from argesim_benchmarks.parallel import OrderedExecutor, benchmark_ordered_map
+from argesim_benchmarks.experiments.perf_scaling import (
+    _git_source_metadata,
+    select_scaling_worker_counts,
+)
+from argesim_benchmarks.parallel import (
+    HostTopology,
+    OrderedExecutor,
+    benchmark_ordered_map,
+)
 
 
 def square(value: int) -> int:
@@ -36,6 +44,26 @@ class ParallelRuntimeTests(unittest.TestCase):
                 repeats=1,
                 error=lambda _left, _right: float("nan"),
             )
+
+    def test_topology_derived_worker_counts_and_git_source_provenance(self) -> None:
+        # PR#101-3: Derive scaling worker counts from physical_cores & logical_cpus.
+        topo_2_4 = HostTopology(2, 4, 2, "1", "1", "1")
+        self.assertEqual(select_scaling_worker_counts(topo_2_4), [1, 2, 4])
+
+        topo_4_8 = HostTopology(4, 8, 2, "1", "1", "1")
+        self.assertEqual(select_scaling_worker_counts(topo_4_8), [1, 2, 4, 8])
+
+        topo_4_4 = HostTopology(4, 4, 1, "1", "1", "1")
+        self.assertEqual(select_scaling_worker_counts(topo_4_4), [1, 2, 4])
+
+        topo_1_2 = HostTopology(1, 2, 2, "1", "1", "1")
+        self.assertEqual(select_scaling_worker_counts(topo_1_2), [1, 2])
+
+        # PR#101-4: _git_source_metadata tracks commit SHA plus dirty status explicitly.
+        meta = _git_source_metadata()
+        self.assertRegex(meta["git_commit"], r"^[0-9a-f]{7,40}$")
+        self.assertIsInstance(meta["source_dirty"], bool)
+        self.assertIsInstance(meta["dirty_paths"], list)
 
 
 if __name__ == "__main__":

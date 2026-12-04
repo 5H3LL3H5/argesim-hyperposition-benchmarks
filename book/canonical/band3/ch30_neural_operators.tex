@@ -150,13 +150,13 @@ mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_08_neural_operators_compare.pdf}
-  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}199\,\unit{ms}$).}
+  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}165\,\unit{ms}$).}
   \label{fig:III_08}
 \end{figure}
 
-\abbref{fig:III_08} macht die Hierarchie der Induktionsannahmen sichtbar: In Teilbild~A erreichen reine Black-Box-Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{UNO2d}, \texttt{UQNO2d}, \texttt{LocalNO2d}, \texttt{CoDANO2d}) auf $66$ Trainingsfeldern (vierfach disjunkter Split $66/17/17/20$ mit von der Modellwahl streng getrennter Konformkalibrierung) nach 30 Epochen mittlere relative $L_2$-Testfehler zwischen $19{,}9\,\%$ und $27{,}9\,\%$ (\texttt{UQNO2d}: $0{,}2941$ bzw.\ $0{,}2637$ je Seed), bleiben beim Aufl\"osungstransfer auf $25\times 25$ jedoch stabil im selben Fehlerband (Beleg der Gitterinvarianz!). \texttt{ModalPhysicsOperator} mit lediglich drei physikalischen Parametern erreicht bereits $4{,}2$--$4{,}4\,\%$ (Mittel $4{,}29\,\%$), w\"ahrend \texttt{HybridCorrectedSolver} den Fehler auf $0{,}43$--$0{,}91\,\%$ (Mittel $0{,}67\,\%$) unter das reine Strang-Splitting ($1{,}33\,\%$) dr\"uckt.
+\abbref{fig:III_08} macht die Hierarchie der Induktionsannahmen sichtbar: In Teilbild~A erreichen reine Black-Box-Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{UNO2d}, \texttt{UQNO2d}, \texttt{LocalNO2d}, \texttt{CoDANO2d}) auf $75$ Trainingsfeldern (vierfach disjunkter Split $75/19/19/23$ mit von der Modellwahl streng getrennter Konformkalibrierung) nach 35~Epochen mittlere relative $L_2$-Testfehler zwischen $17{,}0\,\%$ und $22{,}6\,\%$ (\texttt{UQNO2d}: $0{,}2316$ bzw.\ $0{,}2207$ je Seed), bleiben beim Aufl\"osungstransfer auf $25\times 25$ jedoch stabil im selben Fehlerband (Beleg der Gitterinvarianz!). \texttt{ModalPhysicsOperator} mit lediglich drei physikalischen Parametern erreicht bereits $3{,}19$--$3{,}20\,\%$ (Mittel $3{,}20\,\%$), w\"ahrend \texttt{HybridCorrectedSolver} den Fehler auf $0{,}41$--$0{,}80\,\%$ (Mittel $0{,}61\,\%$) unter das reine Strang-Splitting ($1{,}28\,\%$) dr\"uckt.
 
-Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter ist der klassische spektrale \texttt{Strang-FD}-L\"oser mit $0{,}199\,\unit{ms}$ pro Anfrage \emph{schneller} als s\"amtliche sieben tiefen Neural-Operator-Architekturen ($0{,}294$--$0{,}783\,\unit{ms}$)! Nur \texttt{POD-Linear} ($0{,}007\,\unit{ms}$) und \texttt{ModalPhysicsOperator} ($0{,}051\,\unit{ms}$) unterbieten die klassische Referenz in der Abfragezeit.
+Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter ist der klassische spektrale \texttt{Strang-FD}-L\"oser mit $0{,}165\,\unit{ms}$ pro Anfrage \emph{schneller} als s\"amtliche sieben tiefen Neural-Operator-Architekturen ($0{,}380$--$0{,}911\,\unit{ms}$)! Nur \texttt{POD-Linear} ($0{,}005\,\unit{ms}$) und \texttt{ModalPhysicsOperator} ($0{,}029\,\unit{ms}$) unterbieten die klassische Referenz in der Abfragezeit.
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnete Handbeispiele (Niveau~D)}
@@ -217,6 +217,9 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 \end{enumerate}
 \end{algorithmus}
 
+\noindent
+Hinweis zur Ausf\"uhrung: Das folgende Operator-Listing erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e ".[operators]"} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
+
 \begin{lstlisting}[language=Python,caption={Einheitliche Konstruktion aller Operatorklassen und Referenzabgleich mit \texttt{neuralop 2.0.0}.}]
 import torch
 from argesim_benchmarks.solvers.sciml.operators import (
@@ -253,7 +256,7 @@ if NEURALOP_AVAILABLE:
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor M4 und Modalstudie: Vollst\"andiger Operatorvergleich]
-\textbf{1. M4-Mehrseed-Studie (\texttt{m4\_sciml\_operator\_study.json}, Seeds 2027 und 73, 30 Epochen, disjunkter 66/17/17/20-Split, Mittelwerte):}
+\textbf{1. M4-Mehrseed-Studie (\texttt{m4\_sciml\_operator\_study.json}, Seeds 2027 und 73, 35~Epochen, disjunkter 75/19/19/23-Split, Mittelwerte):}
 \begin{center}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -261,20 +264,20 @@ if NEURALOP_AVAILABLE:
   \toprule
   \textbf{Modell} & \textbf{Param.} & \textbf{Rel.\ $L_2$ ($13^2$)} & \textbf{Rel.\ $L_2$ ($25^2$)} & \textbf{Train [s]} & \textbf{Inf.\ [ms]} & \textbf{Break-Even} \\
   \midrule
-  \texttt{Classical-Strang-FD} & $0$ & $0{,}01334$ & $0{,}01287$ & $0{,}000$ & $0{,}199$ & --- \\
-  \texttt{Classical-POD-Linear} & $132$ & $0{,}00825$ & --- & $0{,}009$ & $0{,}007$ & $115$ \\
-  \texttt{ModalPhysicsOperator} & $3$ & $0{,}04288$ & $0{,}04468$ & $0{,}405$ & $0{,}051$ & $2\,828$ \\
-  \texttt{HybridCorrectedSolver} & $19\,066$ & $0{,}00671$ & $0{,}00740$ & $4{,}253$ & $0{,}801$ & $\infty$ \\
-  \texttt{SFNO2d} & $15\,352$ & $0{,}19883$ & $0{,}19866$ & $2{,}688$ & $0{,}294$ & $\infty$ \\
-  \texttt{CoDANO2d} & $19\,153$ & $0{,}20437$ & $0{,}19853$ & $6{,}755$ & $0{,}783$ & $\infty$ \\
-  \texttt{UNO2d} & $29\,154$ & $0{,}21279$ & $0{,}21931$ & $3{,}639$ & $0{,}526$ & $\infty$ \\
-  \texttt{LocalNO2d} & $31\,132$ & $0{,}21498$ & $0{,}24461$ & $3{,}463$ & $0{,}449$ & $\infty$ \\
-  \texttt{FNO2d} & $29\,752$ & $0{,}23943$ & $0{,}22718$ & $3{,}997$ & $0{,}486$ & $\infty$ \\
-  \texttt{TFNO2d} & $3\,024$ & $0{,}24910$ & $0{,}23513$ & $4{,}773$ & $0{,}460$ & $\infty$ \\
-  \texttt{UQNO2d} & $29\,964$ & $0{,}27893$ & $0{,}29036$ & $3{,}817$ & $0{,}419$ & $\infty$ \\
+  \texttt{Classical-Strang-FD} & $0$ & $0{,}01276$ & $0{,}01287$ & $0{,}000$ & $0{,}165$ & --- \\
+  \texttt{Classical-POD-Linear} & $132$ & $0{,}00750$ & --- & $0{,}010$ & $0{,}005$ & $334$ \\
+  \texttt{ModalPhysicsOperator} & $3$ & $0{,}03198$ & $0{,}03289$ & $0{,}523$ & $0{,}029$ & $4\,180$ \\
+  \texttt{HybridCorrectedSolver} & $19\,066$ & $0{,}00607$ & $0{,}00693$ & $4{,}023$ & $0{,}577$ & $\infty$ \\
+  \texttt{CoDANO2d} & $19\,153$ & $0{,}16963$ & $0{,}18549$ & $10{,}979$ & $0{,}911$ & $\infty$ \\
+  \texttt{SFNO2d} & $15\,352$ & $0{,}17098$ & $0{,}18277$ & $5{,}258$ & $0{,}417$ & $\infty$ \\
+  \texttt{UNO2d} & $29\,154$ & $0{,}17716$ & $0{,}19700$ & $4{,}738$ & $0{,}485$ & $\infty$ \\
+  \texttt{LocalNO2d} & $31\,132$ & $0{,}18874$ & $0{,}23392$ & $4{,}878$ & $0{,}452$ & $\infty$ \\
+  \texttt{FNO2d} & $29\,752$ & $0{,}20498$ & $0{,}21123$ & $4{,}362$ & $0{,}432$ & $\infty$ \\
+  \texttt{TFNO2d} & $3\,024$ & $0{,}22235$ & $0{,}22426$ & $6{,}369$ & $0{,}573$ & $\infty$ \\
+  \texttt{UQNO2d} & $29\,964$ & $0{,}22611$ & $0{,}23874$ & $4{,}626$ & $0{,}380$ & $\infty$ \\
   \midrule
-  \texttt{FNOGNO} (Punktwolke) & $21\,428$ & $0{,}72082$ & --- & $6{,}034$ & --- & --- \\
-  \texttt{GINO} (Punktwolke) & $21\,528$ & $0{,}76256$ & --- & $6{,}294$ & --- & --- \\
+  \texttt{FNOGNO} (Punktwolke) & $21\,428$ & $0{,}61486$ & --- & $6{,}265$ & --- & --- \\
+  \texttt{GINO} (Punktwolke) & $21\,528$ & $0{,}64944$ & --- & $7{,}031$ & --- & --- \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -285,7 +288,7 @@ Die r\"aumliche Konvergenzprobe des zweifeldrigen D2Q5-LBM-Kerns (mit Strang-Rea
 \textbf{3. Kavit\"ats-Kleinversuch ($17\times 17$, 16 Takte) gegen Vollgitter ($257^2$):}
 Im trainierten Einsatzpunkt ($\Rey = 1000$, $17\times 17$, 16 Takte, 24 Testdichten) arbeitet der C++20-D2Q9-Kern warm in $\mathbf{2{,}41\,\unit{ms}}$ ($2{,}29\cdot 10^{-6}\,\%$ Fehler; NumPy $43{,}28\,\unit{ms}$), w\"ahrend der geladene \texttt{Residual-FNO} $\mathbf{57{,}87\,\unit{ms}}$ ben\"otigt ($0{,}070\,\%$ Fehler) --- der klassische C++-L\"oser ist warm um Faktor $\mathbf{23{,}98\times}$ schneller! F\"ur das Vollgitter ($257^2$) existiert kein validierter \texttt{Residual-FNO}-Lauf; eine 2D-Fourierschicht erzeugt dort lokale Spitzenfehler von $66{,}9\,\%$ (direkt, $0{,}238\,\unit{CPU-s}$) bzw.\ $51{,}7\,\%$ (mit Grobgitterkorrektur, $6{,}511\,\unit{CPU-s}$).
 
-\textbf{4. Kleinstichproben-Negativbefund ($N_{\mathrm{train}} = 8$):} Stehen nur acht Trainingsfelder zur Verf\"ugung, f\"allt \texttt{FNO2d} auf $0{,}3680$ relativen $L_2$-Fehler, w\"ahrend \texttt{ModalPhysicsOperator} bereits $0{,}0667$ und \texttt{Classical-Strang-FD} $0{,}0089$ liefern --- bei kleinem Datenbudget gewinnen physikalische Struktur und klassische Diskretisierung haushoch.
+\textbf{4. Kleinstichproben-Negativbefund ($N_{\mathrm{train}} = 8$):} Stehen nur acht Trainingsfelder zur Verf\"ugung, f\"allt \texttt{FNO2d} auf $0{,}3650$ relativen $L_2$-Fehler, w\"ahrend \texttt{ModalPhysicsOperator} bereits $0{,}0608$ und \texttt{Classical-Strang-FD} $0{,}0089$ liefern --- bei kleinem Datenbudget gewinnen physikalische Struktur und klassische Diskretisierung haushoch.
 \end{laborbox}
 
 % =============================================================================
@@ -296,7 +299,7 @@ Im trainierten Einsatzpunkt ($\Rey = 1000$, $17\times 17$, 16 Takte, 24 Testdich
 \begin{fehlerquelle}[Typische Fehlerquellen beim Einsatz von Neural Operators]
 \begin{enumerate}
   \item \textbf{Unreflektierte Periodizit\"at:} Eine Standard-FFT erzwingt periodische R\"ander; auf einer Kavit\"at oder einem Dirichlet-Problem ohne ungerade Fortsetzung oder explizite Randprojektion entstehen k\"unstliche Wandspr\"unge und Gibbs-Wellen.
-  \item \textbf{Parameterersparnis mit Laufzeitgewinn verwechseln:} \texttt{TFNO2d} spart gegen\"uber \texttt{FNO2d} rund $90\,\%$ der Gewichte ($3\,024$ vs.\ $29\,752$), trainiert jedoch mit $4{,}77\,\unit{s}$ vs.\ $4{,}00\,\unit{s}$ im Mittel je Seed nicht schneller.
+  \item \textbf{Parameterersparnis mit Laufzeitgewinn verwechseln:} \texttt{TFNO2d} spart gegen\"uber \texttt{FNO2d} rund $90\,\%$ der Gewichte ($3\,024$ vs.\ $29\,752$), trainiert jedoch mit $6{,}37\,\unit{s}$ vs.\ $4{,}36\,\unit{s}$ im Mittel je Seed nicht schneller.
   \item \textbf{Unfaire Kapazit\"ats- oder Aufgabenvergleiche:} Ein Vergleich von \texttt{CoDA-NO} mit $1\,051$ Parametern gegen ein zehnfach breiteres \texttt{FNO} oder das Mischen von C19R-Quellrankings mit Saiten-Fehlern f\"uhrt zu falschen Architekturschl\"ussen.
   \item \textbf{Null-Shot-Gittertest ohne kontinuierliche Neuauswertung:} Das blo{\ss}e Hochinterpolieren grober Eingabedaten pr\"uft nur die Schnittstelle, nicht aber echte h\"ohermodige Aufl\"osungsinvarianz.
 \end{enumerate}

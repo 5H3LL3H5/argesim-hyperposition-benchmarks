@@ -386,21 +386,14 @@ def render_and_check(
             }
 
     first_p, last_p = _parse_page_spec(pages, None)
-    temp_ctx = None
-    if out_dir is None:
-        temp_ctx = tempfile.TemporaryDirectory(prefix="argesim-pdf-pages-")
-        target_dir = Path(temp_ctx.name)
-    else:
-        target_dir = out_dir
-        target_dir.mkdir(parents=True, exist_ok=True)
-
-    try:
+    with tempfile.TemporaryDirectory(prefix="argesim-pdf-pages-") as tmp_dir:
+        stage_dir = Path(tmp_dir)
         cmd = [pdftoppm, "-png", "-r", str(dpi)]
         if first_p is not None:
             cmd.extend(["-f", str(first_p)])
         if last_p is not None:
             cmd.extend(["-l", str(last_p)])
-        prefix = target_dir / "page"
+        prefix = stage_dir / "page"
         cmd.extend([str(pdf_path), str(prefix)])
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if proc.returncode != 0:
@@ -409,9 +402,14 @@ def render_and_check(
                 "error": f"pdftoppm failed: {proc.stderr.strip()}",
             }
 
-        png_files = sorted(target_dir.glob("page-*.png"))
+        png_files = sorted(stage_dir.glob("page-*.png"))
         if not png_files:
             return 1, {"status": "fail", "error": "pdftoppm produced no PNG pages"}
+
+        if out_dir is not None:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            for stale in out_dir.glob("page-*.png"):
+                stale.unlink()
 
         page_metrics: list[dict[str, Any]] = []
         blank_pages: list[int] = []
@@ -421,9 +419,13 @@ def render_and_check(
         for png in png_files:
             match = re.search(r"page-(\d+)\.png$", png.name)
             page_no = int(match.group(1)) if match else 0
-            metrics = _analyze_png_pixels(png)
+            target_png = png
+            if out_dir is not None:
+                target_png = out_dir / png.name
+                shutil.copy2(png, target_png)
+            metrics = _analyze_png_pixels(target_png)
             metrics["page"] = page_no
-            metrics["png_path"] = png.as_posix()
+            metrics["png_path"] = target_png.as_posix()
             page_metrics.append(metrics)
             if metrics.get("is_blank") and page_no not in allowed_blanks:
                 blank_pages.append(page_no)
@@ -448,9 +450,6 @@ def render_and_check(
             "page_metrics": page_metrics,
         }
         return (0 if ok else 1), report
-    finally:
-        if temp_ctx is not None:
-            temp_ctx.cleanup()
 
 
 def main(argv: list[str] | None = None) -> int:

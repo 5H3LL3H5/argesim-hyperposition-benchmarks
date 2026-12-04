@@ -96,8 +96,34 @@ def _run_checks():
 
 
 def main():
+    _UNPACKED_VOLL = (
+        _LAB_EXP.parents[2] / 'rechenlabor' / 'kavitaet_vollgitter'
+        if len(_LAB_EXP.parents) >= 3
+        else None
+    )
     if (_LAB_EXP / 'daten' / 'methodenmatrix_voll.csv').is_file() and (_LAB_EXP / 'basis' / 'zeitkerne.npz').is_file():
         _run_checks()
+        return
+    if (
+        _UNPACKED_VOLL is not None
+        and (_UNPACKED_VOLL / 'daten' / 'methodenmatrix_voll.csv').is_file()
+        and (_UNPACKED_VOLL / 'basis' / 'zeitkerne.npz').is_file()
+    ):
+        prev_data = os.environ.get('KAV_DATA')
+        prev_basis = os.environ.get('KAV_BASIS')
+        os.environ['KAV_DATA'] = str(_UNPACKED_VOLL / 'daten')
+        os.environ['KAV_BASIS'] = str(_UNPACKED_VOLL / 'basis')
+        try:
+            _run_checks()
+        finally:
+            if prev_data is None:
+                os.environ.pop('KAV_DATA', None)
+            else:
+                os.environ['KAV_DATA'] = prev_data
+            if prev_basis is None:
+                os.environ.pop('KAV_BASIS', None)
+            else:
+                os.environ['KAV_BASIS'] = prev_basis
         return
     from labs._shared import field_loader
 

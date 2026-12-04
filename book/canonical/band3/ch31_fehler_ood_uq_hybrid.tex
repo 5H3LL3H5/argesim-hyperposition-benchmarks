@@ -8,7 +8,7 @@
 \label{ch:III_9}
 
 \begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
-Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit rund $20\,\%$ Fehler voraus --- doch sobald er seine eigene Ausgabe $30$-mal hintereinander als n\"achsten Eingang einliest, schie{\ss}t der relative Fehler auf $399{,}7\,\%$ (Faktor $19{,}69$). Ebenso verliert ein konform kalibriertes Vorhersageband bei einer ungesehenen hochfrequenten St\"orung fast ein Viertel seiner empirischen Abdeckung. \textbf{Warum brechen gelernte Operatoren im Langzeit-Rollout und unter Out-of-Distribution-(OOD-)Verschiebungen zusammen, welche Grenzen setzen konforme Unsicherheitsma{\ss}e, und wie garantieren fehlergesicherte hybride Solver dennoch belastbare Ergebnisse?}
+Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit rund $21{,}8\,\%$ Fehler voraus --- doch sobald er seine eigene Ausgabe $30$-mal hintereinander als n\"achsten Eingang einliest, schie{\ss}t der relative Fehler auf $428{,}0\,\%$ (Faktor $19{,}67$). Ebenso verliert ein konform kalibriertes Vorhersageband bei einer ungesehenen hochfrequenten St\"orung rund $14$~Prozentpunkte seiner empirischen Abdeckung. \textbf{Warum brechen gelernte Operatoren im Langzeit-Rollout und unter Out-of-Distribution-(OOD-)Verschiebungen zusammen, welche Grenzen setzen konforme Unsicherheitsma{\ss}e, und wie garantieren fehlergesicherte hybride Solver dennoch belastbare Ergebnisse?}
 \end{leitfrage}
 
 \noindent
@@ -69,12 +69,12 @@ Gleichung~\eqref{eq:III_9_subspace_bound} erkl\"art unmittelbar, weshalb rein da
 \subsection{Split-Conformal Uncertainty Quantification (UQNO)}
 \label{subsec:III_9_uq}
 
-Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der eigene Kalibrierungssplit \texttt{conformal\_cal} mit $17$ Trajektorien, strikt getrennt vom Modellauswahl-Split \texttt{select\_val}) berechnen wir die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
+Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der eigene Kalibrierungssplit \texttt{conformal\_cal} mit $19$ Trajektorien, strikt getrennt vom Modellauswahl-Split \texttt{select\_val}) berechnen wir im \texttt{sample\_max}-Modus die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
 \begin{equation}
   s_i = \frac{\abs{y_i - \hat{\mu}(x_i)}}{\max(\hat{\sigma}(x_i),\, 10^{-6})}, \qquad i = 1, \dots, n.
   \label{eq:III_9_conformal_score}
 \end{equation}
-F\"ur eine gew\"unschte Fehlerquote $\alpha \in (0, 1)$ (z.\,B.\ $\alpha = 0{,}10$ f\"ur $90\,\%$ Zielabdeckung) bestimmen wir auf einem separaten Kalibriersplit (\texttt{conformal\_cal}, in der M4-Studie $n = 17$ Proben, streng getrennt von Training und \texttt{select\_val}) das korrigierte empirische Quantil
+F\"ur eine gew\"unschte Fehlerquote $\alpha \in (0, 1)$ (z.\,B.\ $\alpha = 0{,}10$ f\"ur $90\,\%$ Zielabdeckung) bestimmen wir auf diesem separaten Kalibriersplit (\texttt{conformal\_cal}, in der M4-Studie $n = 19$ Proben, streng getrennt von Training und \texttt{select\_val}; je Feld wird das Maximum \"uber alle Gitterpunkte als Stichprobenscore gebildet) das korrigierte empirische Quantil
 \begin{equation}
   \conformalq = \mathrm{Quantile}\!\left(\{s_1, \dots, s_n\};\ \frac{\lceil (n + 1)(1 - \alpha) \rceil}{n}\right),
   \label{eq:III_9_conformal_q}
@@ -144,13 +144,13 @@ Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bl
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_09_rollout_ood_uq_hybrid.pdf}
-  \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf $165\,\%$--$286\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}89$--$4{,}27\,\%$ bleibt. \textbf{B:} Empirische UQ-Abdeckung von \texttt{UQNO2d} ($92{,}96\,\%$ In-Dist.\ nahe dem $90\,\%$-Ziel vs.\ $74{,}42\,\%$ bei OOD), Hybrid-Mischgewicht $\blendalpha$ ($89{,}10\,\% \to 21{,}70\,\%$) und der $19{,}69$-fache Rollout-Anstieg von \texttt{FNO1d}.}
+  \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf $160\,\%$--$270\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}87$--$4{,}26\,\%$ bleibt. \textbf{B:} Empirische UQ-Abdeckung von \texttt{UQNO2d} ($99{,}51\,\%$ In-Dist.\ punktweise bzw.\ $69{,}57\,\%$ simultan vs.\ $85{,}44\,\%$ bei OOD), Hybrid-Mischgewicht $\blendalpha$ ($87{,}21\,\% \to 21{,}42\,\%$) und der $19{,}67$-fache Rollout-Anstieg von \texttt{FNO1d}.}
   \label{fig:III_09}
 \end{figure}
 
-\abbref{fig:III_09} zeigt alle vier Risikoebenen auf einen Blick: In Teilbild~A klettern die ungesicherten Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{CoDANO2d}) beim Wechsel auf h\"ohere ungesehene Moden $(3,2),(2,3),(4,1)$ auf relative $L_2$-Fehler von $165\,\%$ bis $286\,\%$, und der feste Unterraum \texttt{ModalPhysicsOperator} f\"allt genau auf die nach \glref{eq:III_9_subspace_bound} erwarteten $100{,}0\,\%$. Einzig das klassische \texttt{Strang-FD} ($6{,}31\,\%$) und der fehlergesicherte \texttt{HybridCorrectedSolver} ($3{,}89$--$4{,}27\,\%$, nach In-Distribution $0{,}43$--$0{,}91\,\%$) bleiben zuverl\"assig.
+\abbref{fig:III_09} zeigt alle vier Risikoebenen auf einen Blick: In Teilbild~A klettern die ungesicherten Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{CoDANO2d}) beim Wechsel auf h\"ohere ungesehene Moden $(3,2),(2,3),(4,1)$ im Mittel auf relative $L_2$-Fehler von $171\,\%$ bis $254\,\%$ (einzelne Seeds $160\,\%$--$270\,\%$), und der feste Unterraum \texttt{ModalPhysicsOperator} f\"allt genau auf die nach \glref{eq:III_9_subspace_bound} erwarteten $100{,}0\,\%$. Einzig das klassische \texttt{Strang-FD} ($6{,}31\,\%$) und der fehlergesicherte \texttt{HybridCorrectedSolver} ($3{,}87$--$4{,}26\,\%$, nach In-Distribution $0{,}41$--$0{,}80\,\%$) bleiben zuverl\"assig.
 
-In Teilbild~B erreicht \texttt{UQNO2d} auf dem disjunkten und austauschbaren Testsplit (\texttt{train=66}, \texttt{select\_val=17}, \texttt{conformal\_cal=17}, \texttt{test=20}) mit $\conformalq = 1{,}9319$ sicher oberhalb der $90\,\%$-Schranke $92{,}96\,\%$ Abdeckung, verliert unter OOD jedoch deutlich ($74{,}42\,\%$). Gleichzeitig senkt der OOD-Monitor in \texttt{HybridCorrectedSolver} das Surrogatgewicht $\blendalpha$ automatisch von $89{,}1\,\%$ ($0{,}8910$) auf $21{,}7\,\%$ ($0{,}2170$) ab und f\"angt zudem nicht-finite Ausgaben hart per \texttt{torch.where} ab.
+In Teilbild~B erreicht \texttt{UQNO2d} auf dem disjunkten, austauschbaren Testsplit (\texttt{train=75}, \texttt{select\_\allowbreak val=19}, \texttt{conformal\_\allowbreak cal=19}, \texttt{test=23}, 35~Epochen) im \texttt{sample\_\allowbreak max}-Modus mit $\conformalq = 3{,}3302$ punktweise $99{,}51\,\%$ In-Distribution-Abdeckung ($69{,}57\,\%$ simultane Gesamtfeldabdeckung \"uber alle $13^2$-Knoten), f\"allt unter OOD jedoch auf $85{,}44\,\%$ zur\"uck. Gleichzeitig senkt der OOD-Monitor in \texttt{HybridCorrectedSolver} das Surrogatgewicht $\blendalpha$ automatisch von $87{,}21\,\%$ ($0{,}8721$) auf $21{,}42\,\%$ ($0{,}2142$) --- bei tr\"agem (\emph{lazy}) R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} gegen\"uber \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) --- und f\"angt zudem nicht-finite Ausgaben hart per \texttt{torch.where} ab.
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
@@ -211,6 +211,9 @@ Ein Budget von $0{,}06$ wird somit \emph{vor} jeder Kontrollrechnung nachgewiese
 \end{enumerate}
 \end{algorithmus}
 
+\noindent
+Hinweis zur Ausf\"uhrung: Dieses Rollout-, UQ- und Hybrid-Listing erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e ".[operators]"} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
+
 \begin{lstlisting}[language=Python,caption={Rollout-Tracking, OOD-Shift, Split-Conformal-UQ und Hybrid-Fallback in \texttt{solvers/sciml/}.}]
 import torch
 from argesim_benchmarks.solvers.sciml.diagnostics import compute_ood_shift, evaluate_rollout
@@ -249,9 +252,9 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 \begin{laborbox}[Rechenlabor: M4-Stresstests und ARGESIM-Hybridstudien (\kapref{ch:III_8}--\kapref{ch:III_9} / Anhang~D)]
 \textbf{1. M4-Negativ- und Sicherungsbefunde (\texttt{m4\_sciml\_operator\_study.json}):}
 \begin{itemize}
-  \item \textbf{1D-FNO-Rollout-Blowup:} Ein auf Ein-Schritt-Paaren trainiertes \texttt{FNO1d} auf der 1D-W\"armeleitung ($N_x = 32$) steigt \"uber $30$ autoregressive Schritte von $0{,}20305$ auf $3{,}99731$ relativen $L_2$-Fehler (Wachstumsfaktor $\mathbf{19{,}686\times}$, Schwellen\"uberschreitung schon in Schritt~$1$).
-  \item \textbf{OOD-Hochfrequenzverschiebung vs.\ OOD-Parameterdrift (\texttt{OOD Param}):} Bei Anregung ungesehener Moden $(3,2),(2,3),(4,1)$ (\texttt{combined\_ood\_score} $= 0{,}3345$) explodieren \texttt{FNO2d} ($2{,}294$--$2{,}410$), \texttt{TFNO2d} ($2{,}508$--$2{,}862$) und \texttt{SFNO2d} ($2{,}631$--$2{,}702$); \texttt{HybridCorrectedSolver} d\"uckt den Fehler dank klassischer Basis und OOD-Mischung auf $\mathbf{0{,}0389}$--$\mathbf{0{,}0427}$ (nach In-Distribution $0{,}0043$--$\mathbf{0{,}0091}$) und schaltet bei verst\"arkter OOD-St\"orung automatisch von $\blendalpha = 0{,}8910$ auf $0{,}2170$ zur\"uck (bei \texttt{NaN}/\texttt{Inf} hart per \texttt{torch.where}). Demgegen\"uber erzielt derselbe \texttt{HybridCorrectedSolver} unter der reinen \textbf{Parameterverschiebung (\texttt{OOD Param}, ge\"anderte Diffusivit\"at)} keinen $\alpha$-R\"uckfallgewinn (Mittel $0{,}65920$ gegen\"uber \texttt{FNO2d} $0{,}68000$): Weil die Eingangs-Anfangsfelder dort im vertrauten niederfrequenten Unterraum verbleiben, schl\"agt der Eingangs-Spektraldetektor \glref{eq:III_9_ood_score} nicht an, sodass $\blendalpha \approx 1$ auf der nominalen Basis bleibt; erst eine echte PDE-Residuenpr\"ufung deckt Materialdrift auf.
-  \item \textbf{Conformal UQ (4-fach disjunkter Split 66/17/17/20):} Mit streng von der Modellauswahl (\texttt{select\_val=17}) getrenntem Kalibriersplit (\texttt{conformal\_cal=17}) erzielt $\conformalq = 1{,}9319$ In-Distribution $92{,}96\,\%$ Abdeckung (Ziel $90\,\%$, Testfehler $0{,}2941$/$0{,}2637$), f\"allt unter OOD aber auf $74{,}42\,\%$.
+  \item \textbf{1D-FNO-Rollout-Blowup:} Ein auf Ein-Schritt-Paaren trainiertes \texttt{FNO1d} auf der 1D-W\"armeleitung ($N_x = 32$) steigt \"uber $30$ autoregressive Schritte von $0{,}21763$ auf $4{,}27969$ relativen $L_2$-Fehler (Wachstumsfaktor $\mathbf{19{,}665\times}$, Schwellen\"uberschreitung schon in Schritt~$1$).
+  \item \textbf{OOD-Hochfrequenzverschiebung vs.\ OOD-Parameterdrift (\texttt{OOD Param}):} Bei Anregung ungesehener Moden $(3,2),(2,3),(4,1)$ (\texttt{combined\_\allowbreak ood\_\allowbreak score} $= 0{,}3262$) explodieren \texttt{FNO2d} ($2{,}267$--$2{,}273$), \texttt{TFNO2d} ($2{,}306$--$2{,}704$) und \texttt{SFNO2d} ($2{,}422$--$2{,}654$); \texttt{HybridCorrectedSolver} d\"uckt den Fehler dank klassischer Basis und tr\"ager OOD-Mischung auf $\mathbf{0{,}0387}$--$\mathbf{0{,}0426}$ (nach In-Distribution $0{,}0041$--$\mathbf{0{,}0080}$) und schaltet bei OOD-St\"orung automatisch von $\blendalpha = 0{,}8721$ (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11}) auf $\blendalpha = 0{,}2142$ (\texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22}, bei \texttt{NaN}/\texttt{Inf} hart per \texttt{torch.where}) zur\"uck. Demgegen\"uber erzielt derselbe \texttt{HybridCorrectedSolver} unter der reinen \textbf{Parameterverschiebung (\texttt{OOD Param}, ge\"anderte Diffusivit\"at)} keinen $\alpha$-R\"uckfallgewinn (Mittel $0{,}65851$ gegen\"uber \texttt{FNO2d} $0{,}65826$): Weil die Eingangs-Anfangsfelder dort im vertrauten niederfrequenten Unterraum verbleiben, schl\"agt der Eingangs-Spektraldetektor \glref{eq:III_9_ood_score} nicht an, sodass $\blendalpha \approx 1$ auf der nominalen Basis bleibt; erst eine echte PDE-Residuenpr\"ufung deckt Materialdrift auf.
+  \item \textbf{Conformal UQ (4-fach disjunkter Split 75/19/19/23, 35~Epochen):} Mit streng von der Modellauswahl (\texttt{select\_\allowbreak val=19}) getrenntem Kalibriersplit (\texttt{conformal\_\allowbreak cal=19}) im \texttt{sample\_\allowbreak max}-Modus erzielt $\conformalq = 3{,}3302$ In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\%$ simultane Gesamtfeldabdeckung; Ziel $90\,\%$, \texttt{UQNO2d}-Testfehler $0{,}2316$/$0{,}2207$), f\"allt unter OOD aber auf $85{,}44\,\%$.
 \end{itemize}
 
 \textbf{2. Legacy-Hybrid-, Zeugen- und Aktionsnetzstudien (\texttt{labs/physik\_residual/}, \texttt{labs/fno\_transfer/}, \texttt{labs/modaloperator/}):}
@@ -274,7 +277,7 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei UQ, OOD und Hybriden]
 \begin{enumerate}
-  \item \textbf{Blindes Vertrauen in konforme Intervalle bei Verteilungsverschiebung:} Split-Conformal-Prediction garantiert $1-\alpha$ Abdeckung nur bei Austauschbarkeit (und strikter Trennung des Kalibriersplits von der Modellauswahl); OOD-Moden senken sie im Versuch von $92{,}96\,\%$ auf $74{,}42\,\%$.
+  \item \textbf{Blindes Vertrauen in konforme Intervalle bei Verteilungsverschiebung:} Split-Conformal-Prediction garantiert $1-\alpha$ Abdeckung nur bei Austauschbarkeit (und strikter Trennung des Kalibriersplits von der Modellauswahl); OOD-Moden senken die punktweise Abdeckung im Versuch von $99{,}51\,\%$ auf $85{,}44\,\%$ (simultan In-Distribution $69{,}57\,\%$).
   \item \textbf{Weglassen konjugierter Zustandsvariablen im Rollout:} Wer bei Systemen zweiter Ordnung nur $q$ und nicht $(q, \tdot{q})$ fortschreibt, zerst\"ort Energie und Phase schon nach wenigen Takten.
   \item \textbf{Alleinige Massen- oder Randprojektion:} Massenkonservierende Projektion (\texttt{C19R}) und Nullr\"ander garantieren weder lokale Punktgenauigkeit am Brunnen noch richtige innere Wirbel.
   \item \textbf{Ungepr\"ufte Surrogat-Korrektur an exakter Basis:} Bei Kopplung $\kappa = 0$ darf die wahre Kreuzantwort null nicht durch eine bei $\kappa = 1{,}25$ trainierte Residualschicht auf $0{,}00612$ verzerrt werden.
@@ -287,7 +290,7 @@ Ein neuronales Surrogat ist ohne OOD-Detektor, physikalische Residualpr\"ufung u
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
-  \item Warum w\"achst der Rollout-Fehler von \texttt{FNO1d} auf der 1D-W\"armeleitung trotz stabiler Diffusionsphysik \"uber $30$ Schritte um den Faktor $19{,}69$?
+  \item Warum w\"achst der Rollout-Fehler von \texttt{FNO1d} auf der 1D-W\"armeleitung trotz stabiler Diffusionsphysik \"uber $30$ Schritte um den Faktor $19{,}67$?
   \item Welche mathematische Voraussetzung von \satzref{satz:III_9_conformal} wird bei ungesehenen Moden $(3,2),(2,3),(4,1)$ verletzt?
   \item Warum kann ein Feld mit exakt erhaltener Gesamtmasse ($1{,}32\cdot 10^{-15}$ Defekt) am Brunnen dennoch um $9{,}32\,\%$ bzw.\ $15{,}12\,\%$ falsch liegen?
   \item Weshalb reduziert Eingangsrauschen im Population-Fit die gesch\"atzte Steigung systematisch um $\Sigma_x(\Sigma_x + \Sigma_\eta)\inv$, w\"ahrend mittelwertfreies Zielrauschen die Steigung unverzerrt l\"asst?

@@ -175,7 +175,7 @@ Im erg\"anzenden C19R-Breitentest (\texttt{D.18}) erreichen bereits die B\"ander
 % =============================================================================
 
 \noindent
-Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak experiments/\allowbreak sciml\_operator\_study.py}, \texttt{torch 2.8.0+cpu}, \texttt{neuralop 2.0.0}, Seeds $2027$ und $73$, $30$~Epochen, vierfach disjunkter, leckagefreier \texttt{ParameterHoldoutSplit} mit $66 / 17 / 17 / 20$~Feldern f\"ur Training / Modellwahl / Konform-Kalibrierung / Test) vergleicht klassische Verfahren mit allen zehn Neural-Operator-Klassen bei dokumentiertem Rechenbudget (\tabref{tab:appD_m4_diffusion}).
+Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak experiments/\allowbreak sciml\_operator\_study.py}, \texttt{torch 2.8.0+cpu}, \texttt{neuralop 2.0.0}, Seeds $2027$ und $73$, $35$~Epochen, vierfach disjunkter, leckagefreier \texttt{ParameterHoldoutSplit} mit $75 / 19 / 19 / 23$~Feldern f\"ur Training / Modellwahl / Konform-Kalibrierung / Test) vergleicht klassische Verfahren mit allen zehn Neural-Operator-Klassen bei dokumentiertem Rechenbudget (\tabref{tab:appD_m4_diffusion}).
 
 \begin{table}[htbp]
   \centering
@@ -187,24 +187,24 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     \toprule
     \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$ Rel-$L_2$} & \textbf{$25^2$ Transf.} & \textbf{OOD HighFreq} & \textbf{OOD Param} & \textbf{Train [s]} & \textbf{Abfr.\ [ms]} \\
     \midrule
-    \texttt{Classical-Strang-FD} & $0$ & $0{,}01334$ & $0{,}01287$ & $0{,}06313$ & --- & $0{,}00$ & $0{,}199$ \\
-    \texttt{Classical-POD-Linear} & $132$ & $0{,}00825$ & --- & $1{,}00004$ & --- & $0{,}01$ & $0{,}007$ \\
+    \texttt{Classical-Strang-FD} & $0$ & $0{,}01276$ & $0{,}01287$ & $0{,}06313$ & --- & $0{,}00$ & $0{,}165$ \\
+    \texttt{Classical-POD-Linear} & $132$ & $0{,}00750$ & --- & $1{,}00004$ & --- & $0{,}01$ & $0{,}005$ \\
     \midrule
-    \texttt{FNO2d} & $29\,752$ & $0{,}23943$ & $0{,}22718$ & $2{,}35207$ & $0{,}67613$ & $4{,}00$ & $0{,}486$ \\
-    \texttt{TFNO2d} & $3\,024$ & $0{,}24910$ & $0{,}23513$ & $2{,}68507$ & $0{,}68225$ & $4{,}77$ & $0{,}460$ \\
-    \texttt{SFNO2d} & $15\,352$ & $0{,}19883$ & $0{,}19866$ & $2{,}66648$ & $0{,}70391$ & $2{,}69$ & $0{,}294$ \\
-    \texttt{UNO2d} & $29\,154$ & $0{,}21279$ & $0{,}21931$ & $2{,}08370$ & $0{,}66167$ & $3{,}64$ & $0{,}526$ \\
-    \texttt{UQNO2d} & $29\,964$ & $0{,}27893$ & $0{,}29036$ & $2{,}36047$ & $0{,}65951$ & $3{,}82$ & $0{,}419$ \\
-    \texttt{LocalNO2d} & $31\,132$ & $0{,}21498$ & $0{,}24461$ & $2{,}16045$ & $0{,}66174$ & $3{,}46$ & $0{,}449$ \\
-    \texttt{CoDANO2d} & $19\,153$ & $0{,}20437$ & $0{,}19853$ & $1{,}79999$ & $0{,}66981$ & $6{,}75$ & $0{,}783$ \\
-    \texttt{ModalPhysicsOperator} & $3$ & $0{,}04288$ & $0{,}04468$ & $1{,}00000$ & $0{,}72291$ & $0{,}40$ & $0{,}051$ \\
-    \texttt{HybridCorrectedSolver} & $19\,066$ & $0{,}00671$ & $0{,}00740$ & $0{,}04084$ & $0{,}65920$ & $4{,}25$ & $0{,}801$ \\
+    \texttt{FNO2d} & $29\,752$ & $0{,}20498$ & $0{,}21123$ & $2{,}27011$ & $0{,}65826$ & $4{,}36$ & $0{,}432$ \\
+    \texttt{TFNO2d} & $3\,024$ & $0{,}22235$ & $0{,}22426$ & $2{,}50496$ & $0{,}66273$ & $6{,}37$ & $0{,}573$ \\
+    \texttt{SFNO2d} & $15\,352$ & $0{,}17098$ & $0{,}18277$ & $2{,}53805$ & $0{,}69565$ & $5{,}26$ & $0{,}417$ \\
+    \texttt{UNO2d} & $29\,154$ & $0{,}17716$ & $0{,}19700$ & $2{,}05670$ & $0{,}66294$ & $4{,}74$ & $0{,}485$ \\
+    \texttt{UQNO2d} & $29\,964$ & $0{,}22611$ & $0{,}23874$ & $2{,}37190$ & $0{,}61833$ & $4{,}63$ & $0{,}380$ \\
+    \texttt{LocalNO2d} & $31\,132$ & $0{,}18874$ & $0{,}23392$ & $2{,}06685$ & $0{,}67522$ & $4{,}88$ & $0{,}452$ \\
+    \texttt{CoDANO2d} & $19\,153$ & $0{,}16963$ & $0{,}18549$ & $1{,}71247$ & $0{,}66997$ & $10{,}98$ & $0{,}911$ \\
+    \texttt{ModalPhysicsOperator} & $3$ & $0{,}03198$ & $0{,}03289$ & $1{,}00000$ & $0{,}70366$ & $0{,}52$ & $0{,}029$ \\
+    \texttt{HybridCorrectedSolver} & $19\,066$ & $0{,}00607$ & $0{,}00693$ & $0{,}04064$ & $0{,}65851$ & $4{,}02$ & $0{,}577$ \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \noindent
-\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}03\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}7208$ und \texttt{GINO} ($21\,528$ Parameter, $6{,}29\unit{s}$) $0{,}7626$. Die auf $17$ disjunkten Kalibrierungsproben gebildete konforme Kalibrierung von \texttt{UQNO2d} (\texttt{target\_coverage} $= 0{,}90$, $\conformalq = 1{,}9319$) erreicht In-Distribution $92{,}96\,\%$ empirische Abdeckung, bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3345$) jedoch auf $74{,}42\,\%$ ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0043$--$0{,}0091$ In-Distribution bzw.\ $0{,}0389$--$0{,}0427$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8910$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2170$ und h\"alt den relativen Fehler bei $0{,}0408$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65920$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
+\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\texttt{target\_\allowbreak coverage} $= 0{,}90$, $\conformalq = 3{,}3302$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\%$ simultane Gesamtfeldabdeckung), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} vs.\ \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
 
 \subsection{Dokumentierte negative Resultate (\texttt{M4-SCI-003}, \texttt{M4-SCI-004})}
 \label{subsec:appD_negative_results}
@@ -219,10 +219,10 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     \toprule
     \textbf{Negatives Resultat} & \textbf{Messwerte} & \textbf{Schlussfolgerung f\"ur die Methodenwahl} \\
     \midrule
-    Autoregressiver 1D-Rollout-Blowup & Start $0{,}2030 \to$ Schritt~30: $3{,}9973$ ($19{,}69\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren akkumulieren Fehler exponentiell ab Schritt~1. \\
-    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06674$ vs.\ \texttt{FNO2d} $0{,}36803$ & Bei wenigen Trainingsl\"aufen schl\"agt klassische Physik jedes datengetriebene Netz deutlich. \\
-    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}199\unit{ms}$ vs.\ tiefe NOs $0{,}29$--$0{,}78\unit{ms}$ & Kein Break-Even ($N_{\min} = \infty$) auf kleinen Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 115$) und \texttt{Modal} ($N_{\min} \approx 2\,828$) schneller. \\
-    OOD-Extrapolation & Reine NOs: $1{,}80$--$2{,}69$ Rel-$L_2$ bei Hochfrequenz-Shift & Reine Black-Box-Operatoren ben\"otigen zwingend OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}). \\
+    Autoregressiver 1D-Rollout-Blowup & Start $0{,}2176 \to$ Schritt~30: $4{,}2797$ ($19{,}67\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren akkumulieren Fehler exponentiell ab Schritt~1. \\
+    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen schl\"agt klassische Physik jedes datengetriebene Netz deutlich. \\
+    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ & Kein Break-Even ($N_{\min} = \infty$) auf kleinen Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$) schneller. \\
+    OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Reine Black-Box-Operatoren ben\"otigen zwingend OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}). \\
     C18-Freilauf-L\"ucke (25 Epochen) & ARX $r = 0{,}9492$, Parallel-ANN $0{,}9507$ vs.\ Dyn.-ANN $0{,}5701$ & Kurz trainierte rekurrente Netze versagen im 5-Hz-Subsampling-Rollout der digitalisierten 100-Hz-PDF-Kurven (\texttt{sampling\_hz=5}). \\
     \bottomrule
   \end{tabularx}

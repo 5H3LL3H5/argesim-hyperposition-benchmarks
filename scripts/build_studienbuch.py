@@ -99,7 +99,7 @@ def canonical_source_files() -> list[Path]:
             if (
                 path.is_file()
                 and not _is_ignored(path.relative_to(FIGURES).parts)
-                and path.suffix in {".py", ".csv"}
+                and path.suffix in {".py", ".csv", ".pdf", ".svg"}
             ):
                 files.append(path)
     if LABS.is_dir():
@@ -532,14 +532,44 @@ def core_lab(path: Path) -> None:
 
 
 def operator_lab(path: Path) -> None:
-    """Assemble ARGESIM_Operatoren_Vergleichsstudie.zip from labs/ and sciml/."""
+    """Assemble ARGESIM_Operatoren_Vergleichsstudie.zip from labs/, sciml/, and field archives."""
     entries: dict[str, tuple[bytes, int]] = {}
-    _collect_lab_tree(entries, ("modaloperator", "cp2_operatoren", "codano"))
+    lab_names = ("modaloperator", "cp2_operatoren", "codano")
+    _collect_lab_tree(entries, lab_names)
     modal_legacy = EDITION / MODAL
     if modal_legacy.is_dir():
         for src in sorted(modal_legacy.rglob("*")):
             if src.is_file() and not _is_ignored(src.relative_to(modal_legacy).parts):
                 _add_unique(entries, src.relative_to(EDITION).as_posix(), src.read_bytes())
+    index_path = PACKAGES / "Feldpakete.json"
+    if index_path.is_file():
+        full_index = json.loads(index_path.read_text(encoding="utf-8"))
+        required_archives: list[str] = []
+        for lab_name in lab_names:
+            cfg_path = LABS / lab_name / "config" / "lab_config.json"
+            if cfg_path.is_file():
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                for arc in cfg.get("field_archives") or ():
+                    if arc not in required_archives:
+                        required_archives.append(str(arc))
+        sub_index = {
+            arc: full_index[arc] for arc in required_archives if arc in full_index
+        }
+        if sub_index:
+            _add_unique(
+                entries,
+                index_path.relative_to(ROOT).as_posix(),
+                (json.dumps(sub_index, indent=2) + "\n").encode("utf-8"),
+            )
+            for arc, record in sub_index.items():
+                for part_name in record["parts"]:
+                    part_path = PACKAGES / part_name
+                    _add_unique(
+                        entries,
+                        part_path.relative_to(ROOT).as_posix(),
+                        part_path.read_bytes(),
+                        compression=zipfile.ZIP_STORED,
+                    )
     sciml_dir = ROOT / "argesim_benchmarks" / "solvers" / "sciml"
     if sciml_dir.is_dir():
         for src in sorted(sciml_dir.rglob("*.py")):

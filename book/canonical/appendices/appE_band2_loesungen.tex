@@ -74,13 +74,23 @@
       0 & \mathrm{e}^{-3t}
     \end{pmatrix}.
   \]
-  In der ungewichteten Maximumsnorm betr\"agt die erste Zeilensumme $2\mathrm{e}^{-2t} - \mathrm{e}^{-3t} = \mathrm{e}^{-t}(2\mathrm{e}^{-t} - \mathrm{e}^{-2t}) \le \mathrm{e}^{-t}$ (weil $2u - u^2 \le 1$ f\"ur $u = \mathrm{e}^{-t} \in (0,1]$) sowie $\le 2\mathrm{e}^{-2t}$. W\"ahlt man in der gewichteten Norm $\|v\|_{D,\infty} = \max(|v_1|, \alpha |v_2|)$ den Gewichtungsfaktor $\alpha \gg 1$, gilt f\"ur $\widetilde{\mat{A}} = D\mat{A}D^{-1}$ der Nebendiagonaleintrag $1/\alpha$, die logarithmische Norm $\mu_\infty(\widetilde{\mat{A}}) = -2 + 1/\alpha \to -2$ und somit exakt $M = 1$ bei beliebig nahe an $\gamma = 2$ liegendem Abklingexponenten (w\"ahrend ungewichtetes $M=1$ die Rate $\gamma=1$ liefert). Mit $M = 1$, $\gamma = 2$, $\|\mat{A}\|_\infty = 3$ und $\dq = 0{,}04$ ergibt die Schranke aus \satzref{satz:II_7_global_error}:
+  In der ungewichteten Maximumsnorm (Zeilensummennorm) lautet die erste Zeilensumme f\"ur alle $t \ge 0$ (da $\mathrm{e}^{-2t} \ge \mathrm{e}^{-3t}$) $2\mathrm{e}^{-2t} - \mathrm{e}^{-3t}$ und die zweite $\mathrm{e}^{-3t} \le 2\mathrm{e}^{-2t} - \mathrm{e}^{-3t}$, also gilt exakt:
   \[
-    \|\statevec{x}(t) - \statevec{y}(t)\|_\infty
-    \le \left(\frac{M\|\mat{A}\|_\infty}{\gamma} + 1\right)\dq
-    = \left(\frac{1 \cdot 3}{2} + 1\right)\cdot 0{,}04 = 2{,}5 \cdot 0{,}04 = 0{,}10
+    \|\mathrm{e}^{\mat{A}t}\|_\infty = 2\mathrm{e}^{-2t} - \mathrm{e}^{-3t} \le 2\,\mathrm{e}^{-2t}
+    \qquad (t \ge 0).
   \]
-  (bzw.\ $4{,}0 \cdot 0{,}04 = 0{,}16$ in der ungewichteten Norm mit $M=1, \gamma=1$ bzw.\ $M=2, \gamma=2$).
+  Damit gelten die ungewichteten Halbgruppenkonstanten $M = 2$ und $\gamma = 2$. Die Schranke mit $M = 1$ bei $\gamma = 2$ ist in der ungewichteten Maximumsnorm dagegen falsch, weil f\"ur alle $t > 0$ gilt $\mathrm{e}^{-2t} - \mathrm{e}^{-3t} > 0$ und somit $\|\mathrm{e}^{\mat{A}t}\|_\infty = 2\mathrm{e}^{-2t} - \mathrm{e}^{-3t} > \mathrm{e}^{-2t}$ (z.\,B.\ bei $t = 1$: $0{,}22088 > 0{,}13534$). Mit $M = 2$, $\gamma = 2$, $\|\mat{A}\|_\infty = 3$, $\dq = 0{,}04$ und $\statevec{e}(0) = \zero$ liefert \satzref{satz:II_7_global_error} (\glref{eq:II_7_err_vector}) die asymptotische Bahnfehlerschranke
+  \[
+    \limsup_{t\to\infty}\|\statevec{x}(t) - \statevec{y}(t)\|_\infty
+    \le \frac{M\|\mat{A}\|_\infty}{\gamma}\,\dq
+    = \frac{2 \cdot 3}{2}\cdot 0{,}04 = 3 \cdot 0{,}04 = 0{,}12,
+  \]
+  sowie \"uber die Dreiecksungleichung $\|\statevec{q} - \statevec{y}\|_\infty \le \|\statevec{x} - \statevec{y}\|_\infty + \dq$ f\"ur den quantisierten Ausgang
+  \[
+    \limsup_{t\to\infty}\|\statevec{q}(t) - \statevec{y}(t)\|_\infty
+    \le \left(\frac{M\|\mat{A}\|_\infty}{\gamma} + 1\right)\dq
+    = (3 + 1)\cdot 0{,}04 = 0{,}16.
+  \]
   \item F\"ur $10^{-10}s^2 + s - 2\cdot 10^{-10} = 0$ ist $a = 10^{-10}$, $b = 1$, $c = -2\cdot 10^{-10}$. Die Standardformel $(-b + \sqrt{b^2 - 4ac})/(2a)$ erlitte vollst\"andige Ausl\"oschung in $1 - \sqrt{1 + 8\cdot 10^{-20}}$. Mit Vieta \glref{eq:II_7_vieta}:
   \[
     s_+ = \frac{-2c}{b + \sqrt{b^2 - 4ac}}

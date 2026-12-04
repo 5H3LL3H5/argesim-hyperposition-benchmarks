@@ -656,7 +656,7 @@ private:
     }
 };
 
-// 5. Fixed-Horizon BucketCalendar with overflow min-heap
+// 5. Sliding-Horizon BucketCalendar with underflow/overflow promotion
 class BucketCalendar {
 public:
     using Handle = std::size_t;
@@ -668,7 +668,8 @@ public:
     std::uint64_t stale_skips = 0;
 
     explicit BucketCalendar(double width = 0.5, std::size_t num_buckets = 512, double start = 0.0)
-        : width_(width),
+        : initial_width_(width),
+          width_(width),
           start_(start),
           buckets_(num_buckets) {}
 
@@ -695,6 +696,7 @@ public:
         const Slot top = (*heap)[0];
         (*heap)[0] = heap->back();
         heap->pop_back();
+        --slot_count_;
         if (!heap->empty()) {
             heap_sift_down(*heap, 0);
         }
@@ -711,6 +713,7 @@ public:
         records_[h].active = false;
         --live_;
         ++cancels;
+        maybe_compact();
         return true;
     }
 
@@ -724,6 +727,7 @@ public:
         ++records_[h].version;
         place({records_[h].key, h, records_[h].version});
         ++reschedules;
+        maybe_compact();
     }
 
     std::size_t approx_bytes() const {
@@ -749,6 +753,7 @@ private:
         std::uint64_t version = 0;
     };
 
+    double initial_width_ = 0.5;
     double width_ = 0.5;
     double start_ = 0.0;
     std::size_t cur_bucket_ = 0;
@@ -758,6 +763,7 @@ private:
     std::vector<Slot> overflow_;
     std::uint64_t seq_ = 0;
     std::size_t live_ = 0;
+    std::size_t slot_count_ = 0;
 
     void heap_push(std::vector<Slot>& h, const Slot& s) {
         h.push_back(s);
@@ -803,6 +809,7 @@ private:
             }
             h[0] = h.back();
             h.pop_back();
+            --slot_count_;
             if (!h.empty()) {
                 heap_sift_down(h, 0);
             }
@@ -811,7 +818,17 @@ private:
     }
 
     void place(const Slot& s) {
-        const double off = std::floor((s.key.time - start_) / width_);
+        ++slot_count_;
+        const double scaled = (s.key.time - start_) / width_;
+        if (!std::isfinite(scaled)) {
+            if (scaled < 0.0) {
+                heap_push(underflow_, s);
+            } else {
+                heap_push(overflow_, s);
+            }
+            return;
+        }
+        const double off = std::floor(scaled);
         if (off < 0.0) {
             heap_push(underflow_, s);
         } else if (off >= static_cast<double>(buckets_.size())) {
@@ -825,20 +842,195 @@ private:
         }
     }
 
+    bool rebalance_overflow() {
+        std::vector<Slot> live;
+        live.reserve(overflow_.size());
+        for (const Slot& s : overflow_) {
+            const Record& r = records_[s.handle];
+            if (r.active && r.version == s.version) {
+                live.push_back(s);
+            } else {
+                ++stale_skips;
+            }
+        }
+        slot_count_ -= overflow_.size();
+        overflow_.clear();
+        if (live.empty()) {
+            return false;
+        }
+        std::vector<double> times;
+        times.reserve(live.size());
+        for (const Slot& s : live) {
+            times.push_back(s.key.time);
+        }
+        std::sort(times.begin(), times.end());
+        const double min_t = times.front();
+        start_ = min_t;
+        cur_bucket_ = 0;
+        if (times.size() > 1) {
+            const std::size_t hi_idx = static_cast<std::size_t>(
+                0.95 * static_cast<double>(times.size() - 1));
+            const double span_95 = times[hi_idx] - min_t;
+            if (span_95 > 0.0 && std::isfinite(span_95)) {
+                const double nw =
+                    span_95 / static_cast<double>(std::max<std::size_t>(1, buckets_.size() - 1));
+                width_ = (nw > 1.0e-12 && std::isfinite(nw)) ? nw : initial_width_;
+            } else {
+                width_ = initial_width_;
+            }
+        } else {
+            width_ = initial_width_;
+        }
+        for (const Slot& s : live) {
+            place(s);
+        }
+        ++resizes;
+        for (const auto& b : buckets_) {
+            if (!b.empty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool maybe_rebalance_dense_bucket(std::size_t bidx) {
+        auto& b = buckets_[bidx];
+        if (b.size() <= std::max<std::size_t>(256, live_ / 4)) {
+            return false;
+        }
+        double bmin = b[0].key.time;
+        double bmax = b[0].key.time;
+        for (const Slot& s : b) {
+            bmin = std::min(bmin, s.key.time);
+            bmax = std::max(bmax, s.key.time);
+        }
+        const double bspan = bmax - bmin;
+        if (!(bspan > 0.0) || !std::isfinite(bspan)) {
+            return false;
+        }
+        const double candidate_w =
+            bspan / static_cast<double>(std::max<std::size_t>(1, buckets_.size() - 1));
+        if (!(candidate_w > 1.0e-12) || candidate_w >= 0.25 * width_) {
+            return false;
+        }
+        std::vector<Slot> live;
+        live.reserve(live_);
+        auto collect = [&](std::vector<Slot>& h) {
+            for (const Slot& s : h) {
+                const Record& r = records_[s.handle];
+                if (r.active && r.version == s.version) {
+                    live.push_back(s);
+                } else {
+                    ++stale_skips;
+                }
+            }
+            h.clear();
+        };
+        collect(underflow_);
+        for (std::size_t i = cur_bucket_; i < buckets_.size(); ++i) {
+            collect(buckets_[i]);
+        }
+        collect(overflow_);
+        slot_count_ = 0;
+        if (live.empty()) {
+            return false;
+        }
+        std::vector<double> times;
+        times.reserve(live.size());
+        for (const Slot& s : live) {
+            times.push_back(s.key.time);
+        }
+        std::sort(times.begin(), times.end());
+        start_ = times.front();
+        const std::size_t hi_idx = static_cast<std::size_t>(
+            0.95 * static_cast<double>(times.size() - 1));
+        const double span_95 = times[hi_idx] - start_;
+        if (span_95 > 0.0 && std::isfinite(span_95)) {
+            const double nw =
+                span_95 / static_cast<double>(std::max<std::size_t>(1, buckets_.size() - 1));
+            if (nw > 1.0e-12 && std::isfinite(nw)) {
+                width_ = nw;
+            }
+        }
+        cur_bucket_ = 0;
+        for (const Slot& s : live) {
+            place(s);
+        }
+        ++resizes;
+        return true;
+    }
+
+    void maybe_compact() {
+        if (slot_count_ <= std::max<std::size_t>(128, live_ * 2 + 64)) {
+            return;
+        }
+        std::size_t kept = 0;
+        std::size_t removed = 0;
+        auto filter_heap = [&](std::vector<Slot>& h) {
+            if (h.empty()) {
+                return;
+            }
+            std::vector<Slot> live;
+            live.reserve(h.size());
+            for (const Slot& s : h) {
+                const Record& r = records_[s.handle];
+                if (r.active && r.version == s.version) {
+                    live.push_back(s);
+                } else {
+                    ++removed;
+                }
+            }
+            kept += live.size();
+            const bool shrank = live.size() < h.size();
+            h.swap(live);
+            if (shrank && !h.empty()) {
+                for (std::size_t i = h.size() / 2; i-- > 0;) {
+                    heap_sift_down(h, i);
+                }
+            }
+        };
+        filter_heap(underflow_);
+        for (std::size_t idx = cur_bucket_; idx < buckets_.size(); ++idx) {
+            filter_heap(buckets_[idx]);
+        }
+        for (std::size_t idx = 0; idx < cur_bucket_; ++idx) {
+            if (!buckets_[idx].empty()) {
+                removed += buckets_[idx].size();
+                buckets_[idx].clear();
+            }
+        }
+        filter_heap(overflow_);
+        slot_count_ = kept;
+        stale_skips += removed;
+        ++resizes;
+    }
+
     std::vector<Slot>* next_heap() {
         clean_heap(underflow_);
         if (!underflow_.empty()) {
             return &underflow_;
         }
-        while (cur_bucket_ < buckets_.size()) {
-            clean_heap(buckets_[cur_bucket_]);
-            if (!buckets_[cur_bucket_].empty()) {
-                return &buckets_[cur_bucket_];
+        while (true) {
+            while (cur_bucket_ < buckets_.size()) {
+                clean_heap(buckets_[cur_bucket_]);
+                if (!buckets_[cur_bucket_].empty()) {
+                    if (maybe_rebalance_dense_bucket(cur_bucket_)) {
+                        continue;
+                    }
+                    return &buckets_[cur_bucket_];
+                }
+                ++cur_bucket_;
             }
-            ++cur_bucket_;
+            clean_heap(overflow_);
+            if (overflow_.empty()) {
+                return nullptr;
+            }
+            if (rebalance_overflow()) {
+                continue;
+            }
+            clean_heap(overflow_);
+            return overflow_.empty() ? nullptr : &overflow_;
         }
-        clean_heap(overflow_);
-        return overflow_.empty() ? nullptr : &overflow_;
     }
 };
 

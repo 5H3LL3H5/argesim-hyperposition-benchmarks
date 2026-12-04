@@ -142,8 +142,8 @@ Entscheidend ist der konstante Nenner $\abs{\mathcal{P}}$ in \glref{eq:III_1_rho
 Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine konsolidierte Datenbasis von exakt $399 + 456 + 520 + 138 = 1\,513$ L\"aufen:
 \begin{sloppypar}
 \begin{enumerate}
-  \item \textbf{Baseline-Suite (\texttt{qss-\allowbreak baseline.csv}, 399 L\"aufe)}: Vergleich klassischer ODE-L\"oser und fr\"uher QSS-Varianten \"uber C01, C03, C05, C07, C09, C11, C12 (167~\texttt{pass}, 199 \texttt{accuracy\_\allowbreak miss}, 15~\texttt{timeout}, 18 \texttt{solver\_\allowbreak error}).
-  \item \textbf{Erweiterungssuite (\texttt{qss-\allowbreak extension.csv}, 456 L\"aufe = $8 \times 57$)}: 57 fest parametrisierte Konfigurationen aus RK45, DOP853, QSS1--QSS3, cheQSS2, LIQSS1--LIQSS3, mLIQSS1--mLIQSS3 und LIQSS-BDF \"uber die acht Benchmarks C01, C03, C05, C07, C09, C11, C12 und C19R (224~\texttt{pass}, 126 \texttt{accuracy\_\allowbreak miss}, 81~\texttt{timeout}, 13 \texttt{event\_\allowbreak mismatch}, 12 \texttt{solver\_\allowbreak error}). Exakt 350~L\"aufe schlossen mit endlichen Messwerten $(T, S)$ ab und bilden den Vergleichsraum von \abbref{fig:III_01}.
+  \item \textbf{Baseline-Suite (\texttt{qss-\allowbreak baseline.csv}, 399 L\"aufe = $7 \times 57$)}: Vergleich von \texttt{euler}, \texttt{rk4}, \texttt{rk45} und 18 QSS-/LIQSS-Varianten (\texttt{qss1--4}, \texttt{cqss1}, \texttt{cheqss1--3}, \texttt{liqss1--3}, \texttt{eliqss1--3}, \texttt{mliqss1--3}, \texttt{liqss-bdf} mit je 3 Quantenfaktoren) \"uber die sieben F\"alle \texttt{C01-A}, \texttt{C15-A}, \texttt{C17R-ODE}, \texttt{C21-ball}, \texttt{CP1-A}, \texttt{CP1-A-control} und \texttt{CP2-rope} (167~\texttt{pass}, 199 \texttt{accuracy\_\allowbreak miss}, 15~\texttt{timeout}, 18 \texttt{solver\_\allowbreak error}).
+  \item \textbf{Erweiterungssuite (\texttt{qss-\allowbreak extension.csv}, 456 L\"aufe = $8 \times 57$)}: Identische 57 Konfigurationen (\texttt{euler}, \texttt{rk4}, \texttt{rk45} --- ohne \texttt{DOP853} --- sowie die genannten 18 QSS-/LIQSS-Varianten) \"uber die acht Benchmarks \texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13} und \texttt{C21} (224~\texttt{pass}, 126 \texttt{accuracy\_\allowbreak miss}, 81~\texttt{timeout}, 13 \texttt{event\_\allowbreak mismatch}, 12 \texttt{solver\_\allowbreak error}). Exakt 350~L\"aufe schlossen mit endlichen Messwerten $(T, S)$ ab und bilden den Vergleichsraum von \abbref{fig:III_01}.
   \item \textbf{Auswahlsuite (\texttt{qss-\allowbreak selection.csv}, 520 L\"aufe)}: Konfigurationsauswahl und Parameterfeinabstimmung \"uber 17 Kernkonfigurationen, bei der \texttt{rk45} 7/8 Benchmarks besteht und nur an C05 scheitert (285~\texttt{pass}, 147 \texttt{accuracy\_\allowbreak miss}, 54~\texttt{timeout}, 34 \texttt{solver\_\allowbreak error}).
   \item \textbf{Steifigkeits- und RK23-DEVS-Studie (\texttt{rk23-\allowbreak devs.csv}, 138 L\"aufe)}: Gezielter Vergleich von \texttt{radau}, \texttt{bdf}, \texttt{esdirk32}, \texttt{rk23} und DEVS-ereignisgekoppelten Varianten speziell unter Einschluss extremer Steifigkeit (108~\texttt{pass}, 17 \texttt{accuracy\_\allowbreak miss}, 13~\texttt{timeout}).
 \end{enumerate}
@@ -293,10 +293,17 @@ def score_run(
     """Two-gate validation: events first, then normalized budget score S."""
     if not events_ok:
         return ("event_mismatch", math.inf)
-    ratios = [
-        abs(c - r) / (a + rt * abs(r))
-        for c, r, a, rt in zip(q_cand, q_ref, atol, rtol)
-    ]
+    if not (len(q_cand) == len(q_ref) == len(atol) == len(rtol) > 0):
+        return ("solver_error", math.inf)
+    ratios: List[float] = []
+    for c, r, a, rt in zip(q_cand, q_ref, atol, rtol):
+        cf, rf, af, rtf = float(c), float(r), float(a), float(rt)
+        if not all(math.isfinite(val) for val in (cf, rf, af, rtf)):
+            return ("solver_error", math.inf)
+        ratio = abs(cf - rf) / (af + rtf * abs(rf))
+        if not math.isfinite(ratio):
+            return ("solver_error", math.inf)
+        ratios.append(ratio)
     score = max(ratios)
     status = "pass" if score <= 1.0 else "accuracy_miss"
     return (status, score)

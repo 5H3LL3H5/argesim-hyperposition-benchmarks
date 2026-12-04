@@ -617,6 +617,57 @@ class PdesParityVerificationTests(unittest.TestCase):
         res = check_pdes_parity(model, until=6, seed=7)
         self.assertEqual(res["time_warp_aggressive"].trace, res["sequential"].trace)
 
+    def test_time_warp_preserves_causality_for_same_time_lower_priority_self_emission(
+        self,
+    ) -> None:
+        # PR#100-5: A handler emitting to itself at the same HyperTime with numerically
+        # lower priority must NOT roll back its own parent in an infinite loop.
+        def self_emit_handler(
+            state: list[str], t: HyperTime, payload: str, _sender: int | None
+        ) -> tuple[list[str], list[tuple[int, HyperTime, str, int]]]:
+            next_state = [*state, payload]
+            emissions: list[tuple[int, HyperTime, str, int]] = []
+            if payload == "A":
+                emissions.append((0, t, "child_eq", 0))
+                emissions.append((0, t, "child_lo", -1))
+                emissions.append((1, t, "cross_hi", 1))
+            elif payload == "child_lo":
+                emissions.append((0, t, "grand_lo", -5))
+            return next_state, emissions
+
+        def peer_handler(
+            state: list[str], _t: HyperTime, payload: str, _sender: int | None
+        ) -> tuple[list[str], list[tuple[int, HyperTime, str, int]]]:
+            return [*state, payload], []
+
+        model = PdesModel(
+            (
+                LogicalProcessSpec(
+                    0, [], self_emit_handler, lookahead=HyperTime.at(0), out_neighbors=(0, 1)
+                ),
+                LogicalProcessSpec(
+                    1, [], peer_handler, lookahead=HyperTime.at(0), out_neighbors=()
+                ),
+            ),
+            (
+                InitialPdesEvent(0, HyperTime.at(1), "A", priority=0),
+                InitialPdesEvent(0, HyperTime.at(1), "A2", priority=0),
+                InitialPdesEvent(0, HyperTime.at(1), "B", priority=1),
+            ),
+        )
+        seq = run_sequential_pdes(model, until=5)
+        self.assertEqual(
+            [r.payload for r in seq.trace],
+            ["A", "child_lo", "grand_lo", "child_eq", "A2", "B", "cross_hi"],
+        )
+        for policy in ("earliest_lvt", "round_robin", "seeded_random"):
+            for mode in ("aggressive", "lazy"):
+                tw = TimeWarpPdesEngine(
+                    model, cancellation_mode=mode, schedule_policy=policy, seed=13
+                ).run(until=5)
+                self.assertEqual(tw.trace, seq.trace, msg=f"mode={mode}, policy={policy}")
+                self.assertEqual(tw.final_states, seq.final_states)
+
 
 @unittest.skipUnless(HAS_GPP, "g++ is required for C++20 kernel build and self-test")
 class CppKernelsBuildAndSelfTest(unittest.TestCase):
@@ -649,6 +700,33 @@ class CppKernelsBuildAndSelfTest(unittest.TestCase):
         self.assertIn("aos_soa_max_rho_diff=", outputs["cavity_d2q9"])
         self.assertIn("qss3_aos_soa_max_diff=", outputs["gruppen_qss34"])
         self.assertIn("qss4_aos_soa_max_diff=", outputs["gruppen_qss34"])
+
+        # M7-D-P2-001: Verify fast O(N^2 log N) DST-I on power-of-2 grid (n=17 -> M=16)
+        # and BucketCalendar sliding-window overflow promotion on long-horizon workload.
+        qss_17 = subprocess.run(
+            [str(bins["gruppen_qss34"]), "--self-check", "--n", "17", "--t-end", "0.05"],
+            cwd=KERNELS_DIR,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=60,
+        )
+        self.assertIn("qss3_aos_soa_max_diff=0", qss_17.stdout)
+        self.assertIn("qss4_aos_soa_max_diff=0", qss_17.stdout)
+
+        cal_uni = subprocess.run(
+            [str(bins["calendar_bench"]), "--workload", "uniform", "--events", "4000"],
+            cwd=KERNELS_DIR,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=60,
+        )
+        bucket_lines = [
+            ln for ln in cal_uni.stdout.splitlines() if ln.startswith("calendar=BucketCalendar ")
+        ]
+        self.assertEqual(len(bucket_lines), 1)
+        self.assertNotIn("resizes=0 ", bucket_lines[0])
 
 
 if __name__ == "__main__":

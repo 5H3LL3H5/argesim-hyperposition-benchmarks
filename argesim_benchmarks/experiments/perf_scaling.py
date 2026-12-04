@@ -91,16 +91,34 @@ PROFILE_PARAMS: dict[str, dict[str, Any]] = {
         "cp_samples_per_worker": 32,
         "cp_repeats": 5,
     },
+    "extended": {
+        "lbm_n": 65,
+        "lbm_steps": 400,
+        "lbm_sweep_sizes": [65, 256, 512],
+        "lbm_sweep_steps": 50,
+        "gruppen_qss_n": 65,
+        "gruppen_qss_order": 3,
+        "gruppen_qss_quantum": 1.0e-4,
+        "gruppen_qss_t_end": 0.05,
+        "calendar_events": 3000,
+        "cpp_calendar_events": 20000,
+        "pdes_lps": 8,
+        "pdes_until": 24.0,
+        "qss_nodes": 20,
+        "qss_t_end": 0.25,
+        "cp_samples_per_worker": 32,
+        "cp_repeats": 5,
+    },
 }
 
 
 def _ensure_perf_kernels(out_dir: Path = DEFAULT_KERNEL_OUT_DIR) -> bool:
-    """Compile cavity_d2q9 and calendar_bench if missing or older than source."""
+    """Compile cavity_d2q9, calendar_bench, and gruppen_qss34 if needed."""
     compiler = shutil.which("g++")
     if not compiler:
         return False
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name in ("cavity_d2q9", "calendar_bench"):
+    for name in ("cavity_d2q9", "calendar_bench", "gruppen_qss34"):
         src = KERNELS_DIR / f"{name}.cpp"
         exe = out_dir / name
         if exe.is_file() and exe.stat().st_mtime >= src.stat().st_mtime:
@@ -117,7 +135,11 @@ def _ensure_perf_kernels(out_dir: Path = DEFAULT_KERNEL_OUT_DIR) -> bool:
     return True
 
 
-def _git_head_sha() -> str:
+def _git_source_metadata() -> dict[str, Any]:
+    """Capture HEAD commit SHA and whether tracked solver/model/kernel sources are dirty."""
+    head = "0000000"
+    dirty = True
+    dirty_paths: list[str] = []
     try:
         proc = subprocess.run(
             ["git", "rev-parse", "HEAD"],
@@ -129,10 +151,41 @@ def _git_head_sha() -> str:
         )
         sha = proc.stdout.strip()
         if proc.returncode == 0 and len(sha) >= 7:
-            return sha
+            head = sha
+        status_proc = subprocess.run(
+            [
+                "git",
+                "status",
+                "--porcelain",
+                "--",
+                "argesim_benchmarks",
+                "nsa_devs",
+                "pyproject.toml",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if status_proc.returncode == 0:
+            dirty_paths = [
+                line[3:].strip()
+                for line in status_proc.stdout.splitlines()
+                if line.strip()
+            ]
+            dirty = len(dirty_paths) > 0
     except OSError:
         pass
-    return "0000000"
+    return {
+        "git_commit": head,
+        "source_dirty": dirty,
+        "dirty_paths": dirty_paths,
+    }
+
+
+def _git_head_sha() -> str:
+    return str(_git_source_metadata()["git_commit"])
 
 
 def _parse_kv_line(line: str) -> dict[str, Any]:
@@ -179,6 +232,68 @@ def run_lbm_aos_vs_soa(params: dict[str, Any], kernel_dir: Path) -> dict[str, An
         "status": "ok",
         "n": n,
         "steps": steps,
+        "aos": aos,
+        "soa": soa,
+        "soa_over_aos_speedup": soa_speedup,
+    }
+
+
+def run_lbm_sweep(params: dict[str, Any], kernel_dir: Path) -> dict[str, Any]:
+    """Sweep C++20 D2Q9 AoS vs SoA across L2/L3-resident to out-of-cache grids."""
+    exe = kernel_dir / "cavity_d2q9"
+    if not exe.is_file():
+        return {"status": "skipped", "reason": "cavity_d2q9 binary unavailable"}
+    steps = int(params.get("lbm_sweep_steps", 50))
+    sizes = [int(n) for n in params.get("lbm_sweep_sizes", (65, 256, 512))]
+    sweeps: list[dict[str, Any]] = []
+    for n in sizes:
+        sweeps.append(run_lbm_aos_vs_soa({"lbm_n": n, "lbm_steps": steps}, kernel_dir))
+    return {"status": "ok", "steps": steps, "sweeps": sweeps}
+
+
+def run_gruppen_qss_aos_vs_soa(params: dict[str, Any], kernel_dir: Path) -> dict[str, Any]:
+    """Benchmark C++20 gruppen_qss34 AoS vs SoA layouts with fast O(N^2 log N) Poisson."""
+    exe = kernel_dir / "gruppen_qss34"
+    if not exe.is_file():
+        return {"status": "skipped", "reason": "gruppen_qss34 binary unavailable"}
+    n = int(params.get("gruppen_qss_n", 65))
+    order = int(params.get("gruppen_qss_order", 3))
+    quantum = float(params.get("gruppen_qss_quantum", 1.0e-4))
+    t_end = float(params.get("gruppen_qss_t_end", 0.05))
+    proc = subprocess.run(
+        [
+            str(exe),
+            "--bench",
+            "--n",
+            str(n),
+            "--order",
+            str(order),
+            "--quantum",
+            str(quantum),
+            "--t-end",
+            str(t_end),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=True,
+    )
+    rows: dict[str, dict[str, Any]] = {}
+    for line in proc.stdout.splitlines():
+        if line.startswith("layout="):
+            kv = _parse_kv_line(line)
+            rows[str(kv["layout"])] = kv
+    aos = rows.get("aos", {})
+    soa = rows.get("soa", {})
+    soa_speedup = None
+    if aos.get("wall_s") and soa.get("wall_s") and float(soa["wall_s"]) > 0.0:
+        soa_speedup = float(aos["wall_s"]) / float(soa["wall_s"])
+    return {
+        "status": "ok",
+        "n": n,
+        "order": order,
+        "quantum": quantum,
+        "t_end": t_end,
         "aos": aos,
         "soa": soa,
         "soa_over_aos_speedup": soa_speedup,
@@ -424,11 +539,37 @@ def _cp2_mc_sample(damping: float) -> float:
     return float(res.states[-1][0])
 
 
+def select_scaling_worker_counts(topology: HostTopology) -> list[int]:
+    """Derive serial, physical-core, and SMT worker counts from detected topology."""
+    counts = {1}
+    if topology.physical_cores > 1:
+        if topology.physical_cores >= 4:
+            counts.add(2)
+        counts.add(topology.physical_cores)
+    if topology.logical_cpus > 1:
+        counts.add(topology.logical_cpus)
+    return sorted(counts)
+
+
 def run_worker_scaling(params: dict[str, Any], topology: HostTopology) -> dict[str, Any]:
-    """Measure strong & weak worker scaling across serial (1), physical (2), SMT (4)."""
+    """Measure strong & weak worker scaling across serial, physical-core, and SMT tiers."""
+    from ..parallel import classify_worker_mode
+
     base_samples = int(params["cp_samples_per_worker"])
     repeats = int(params["cp_repeats"])
-    worker_counts = sorted({1, min(2, topology.logical_cpus), min(4, topology.logical_cpus)})
+    worker_counts = select_scaling_worker_counts(topology)
+    smt_exercised = any(
+        classify_worker_mode(w, topology) == "smt" for w in worker_counts
+    )
+    smt_reason = (
+        f"Exercised SMT at {topology.logical_cpus} logical CPUs over "
+        f"{topology.physical_cores} physical cores"
+        if smt_exercised
+        else (
+            f"SMT not exercised: logical_cpus ({topology.logical_cpus}) <= "
+            f"physical_cores ({topology.physical_cores})"
+        )
+    )
 
     # 1. Strong scaling on CP2 Monte Carlo across backends (thread vs process)
     strong_inputs = tuple(800.0 + 400.0 * (i / max(1, base_samples * 2 - 1)) for i in range(base_samples * 2))
@@ -492,6 +633,8 @@ def run_worker_scaling(params: dict[str, Any], topology: HostTopology) -> dict[s
     return {
         "status": "ok",
         "worker_counts_tested": worker_counts,
+        "smt_exercised": smt_exercised,
+        "smt_reason": smt_reason,
         "cp2_strong_scaling": strong_reports,
         "cp2_weak_scaling_process": weak_report,
         "cp1_task_b_thread": cp1_metrics,
@@ -510,6 +653,7 @@ def run_scaling_suite(
         raise ValueError(f"profile must be one of {sorted(PROFILE_PARAMS)}")
     params = PROFILE_PARAMS[profile]
     topology = detect_host_topology()
+    git_meta = _git_source_metadata()
 
     kernel_dir = DEFAULT_KERNEL_OUT_DIR
     kernels_ok = _ensure_perf_kernels(kernel_dir)
@@ -524,19 +668,34 @@ def run_scaling_suite(
     qss_report = run_qss_vs_classical_scaling(params)
     worker_report = run_worker_scaling(params, topology)
 
+    benchmarks: dict[str, Any] = {
+        "lbm_d2q9_aos_vs_soa": lbm,
+        "event_calendar_7way": cals,
+        "pdes_conservative_vs_timewarp": pdes_report,
+        "qss_vs_classical_scaling": qss_report,
+        "cp1_cp2_worker_scaling": worker_report,
+    }
+    if "lbm_sweep_sizes" in params:
+        benchmarks["lbm_out_of_cache_sweep"] = (
+            run_lbm_sweep(params, kernel_dir)
+            if kernels_ok
+            else {"status": "skipped", "reason": "C++20 compiler unavailable"}
+        )
+    if "gruppen_qss_n" in params:
+        benchmarks["gruppen_qss34_aos_vs_soa"] = (
+            run_gruppen_qss_aos_vs_soa(params, kernel_dir)
+            if kernels_ok
+            else {"status": "skipped", "reason": "C++20 compiler unavailable"}
+        )
+
     report: dict[str, Any] = {
         "schema_version": "1.0",
         "profile": profile,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "source_provenance": git_meta,
         "topology": capture_topology_metadata(workers=1),
         "parameters": params,
-        "benchmarks": {
-            "lbm_d2q9_aos_vs_soa": lbm,
-            "event_calendar_7way": cals,
-            "pdes_conservative_vs_timewarp": pdes_report,
-            "qss_vs_classical_scaling": qss_report,
-            "cp1_cp2_worker_scaling": worker_report,
-        },
+        "benchmarks": benchmarks,
     }
 
     if write:
@@ -552,7 +711,12 @@ def run_scaling_suite(
 
         rel_data = output_path.resolve().relative_to(REPO_ROOT).as_posix()
         rel_cfg = config_path.resolve().relative_to(REPO_ROOT).as_posix()
-        git_sha = _git_head_sha()
+        notes = (
+            "Physical-core vs SMT scaling, Karp-Flatt f_e, negative-speedup "
+            "detection, AoS vs SoA LBM, 7-way calendars, and PDES parity."
+        )
+        if git_meta["source_dirty"]:
+            notes += " [source_dirty=true: uncommitted workspace modifications present]"
         manifest = {
             "schema_version": "1.0",
             "generated_utc": report["generated_utc"],
@@ -560,7 +724,9 @@ def run_scaling_suite(
                 {
                     "artifact_id": f"m3:perf_scaling:{profile}",
                     "artifact_type": "dataset",
-                    "git_commit": git_sha,
+                    "git_commit": git_meta["git_commit"],
+                    "source_dirty": git_meta["source_dirty"],
+                    "dirty_paths": git_meta["dirty_paths"],
                     "experiment_id": f"perf_scaling_{profile}",
                     "config_path": rel_cfg,
                     "solver_id": "d2q9+calendars+pdes+qss+ordered_executor",
@@ -579,10 +745,7 @@ def run_scaling_suite(
                     "figure_id": None,
                     "book_section": "II.9-II.12, III.6",
                     "verified_utc": report["generated_utc"],
-                    "notes": (
-                        "Physical-core vs SMT scaling, Karp-Flatt f_e, negative-speedup "
-                        "detection, AoS vs SoA LBM, 7-way calendars, and PDES parity."
-                    ),
+                    "notes": notes,
                 }
             ],
         }
@@ -599,9 +762,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--profile",
-        choices=("smoke", "study"),
+        choices=("smoke", "study", "extended"),
         default="smoke",
-        help="Execution profile (smoke < 15s, study = extended sweep)",
+        help="Execution profile (smoke < 15s, study = benchmark suite, extended = +n>=512 LBM & gruppen_qss34)",
+    )
+    parser.add_argument(
+        "--mode",
+        dest="profile",
+        choices=("smoke", "study", "extended"),
+        help=argparse.SUPPRESS,
     )
     parser.add_argument(
         "--output",

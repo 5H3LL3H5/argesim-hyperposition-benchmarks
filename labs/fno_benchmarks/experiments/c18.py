@@ -36,7 +36,11 @@ def csv_data(path, expected_columns):
 
 def load_sequences(train_path, test_path):
     if train_path is None:
-        path = HERE / "daten/c18_figure_traces.csv"
+        candidates = (
+            HERE / "daten/c18_figure_traces.csv",
+            HERE.parent / "results/daten/c18_figure_traces.csv",
+        )
+        path = next((p for p in candidates if p.is_file()), candidates[-1])
         columns = {f"{part}_{key}" for part in ("training", "validation")
                    for key in ("thickening", "force")}
         data, sha = csv_data(path, columns | {"time_s"})

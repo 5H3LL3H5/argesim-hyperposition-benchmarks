@@ -192,16 +192,34 @@ def _train_torch_operator(
     elif family == "ModalPhysicsOperator":
         model = build_operator("ModalPhysicsOperator", n_channels=2, init_diffusivities=(0.04, 0.04), init_rate=0.8, horizon=0.4)
     elif family == "HybridCorrectedSolver":
+        strang_cache: dict[bytes, np.ndarray] = {}
+
+        def _strang_lookup(inp: torch.Tensor) -> torch.Tensor:
+            arr = np.ascontiguousarray(inp.detach().cpu().numpy(), dtype=np.float32)
+            out = np.empty_like(arr)
+            missing_idx = []
+            keys_b = []
+            for idx_item in range(len(arr)):
+                key_b = arr[idx_item].tobytes()
+                keys_b.append(key_b)
+                if key_b in strang_cache:
+                    out[idx_item] = strang_cache[key_b]
+                else:
+                    missing_idx.append(idx_item)
+            if missing_idx:
+                computed = _strang_coupled_step(arr[missing_idx])
+                for pos, orig_idx in enumerate(missing_idx):
+                    if len(strang_cache) < 256:
+                        strang_cache[keys_b[orig_idx]] = computed[pos]
+                    out[orig_idx] = computed[pos]
+            return torch.from_numpy(out).to(inp.device)
+
         res_net = build_operator("FNO2d", in_channels=2, out_channels=2, hidden_channels=8, modes=(6, 6), n_layers=2)
         model = HybridCorrectedSolver(
-            physics_op=lambda inp: torch.from_numpy(
-                _strang_coupled_step(inp.detach().cpu().numpy())
-            ).to(inp.device),
+            physics_op=_strang_lookup,
             residual_op=res_net,
             residual_scale=1.0,
-            fallback_fn=lambda inp: torch.from_numpy(
-                _strang_coupled_step(inp.detach().cpu().numpy())
-            ).to(inp.device),
+            fallback_fn=_strang_lookup,
             ood_threshold=0.25,
             hard_switch_threshold=0.6,
         )
@@ -407,20 +425,30 @@ def _run_coupled_diffusion_benchmark(
                 pred_p = model(torch.from_numpy(x_ood_p)).numpy()
 
                 if family == "UQNO2d" and seed == seeds[0]:
-                    cal = ConformalUQCalibrator(alpha=0.10)
+                    cal = ConformalUQCalibrator(alpha=0.10, mode="sample_max")
                     mu_cal, sig_cal = model.forward_with_uncertainty(torch.from_numpy(x_cal))
                     q_hat = cal.fit(mu_cal, sig_cal, y_cal)
                     mu_te, sig_te = model.forward_with_uncertainty(torch.from_numpy(x_te))
                     lo_te, hi_te = cal.intervals(mu_te, sig_te)
                     cov_in = float(np.mean((y_te >= lo_te) & (y_te <= hi_te)))
+                    field_cov_in = float(
+                        np.mean(
+                            np.all(
+                                (y_te >= lo_te) & (y_te <= hi_te),
+                                axis=tuple(range(1, y_te.ndim)),
+                            )
+                        )
+                    )
                     mu_hf, sig_hf = model.forward_with_uncertainty(torch.from_numpy(x_ood_hf))
                     lo_hf, hi_hf = cal.intervals(mu_hf, sig_hf)
                     cov_ood = float(np.mean((y_ood_hf >= lo_hf) & (y_ood_hf <= hi_hf)))
                     uq_calibration_summary = {
                         "target_coverage": 0.90,
+                        "conformal_mode": "sample_max",
                         "conformal_cal_samples": len(x_cal),
                         "conformal_q_hat": q_hat,
                         "in_dist_empirical_coverage": cov_in,
+                        "in_dist_simultaneous_field_coverage": field_cov_in,
                         "ood_high_freq_empirical_coverage": cov_ood,
                     }
 
@@ -431,8 +459,10 @@ def _run_coupled_diffusion_benchmark(
                     _, diag_ood = model.forward_with_diagnostics(torch.from_numpy(x_ood_amp))
                     hybrid_fallback_summary = {
                         "in_dist_mean_alpha": float(np.mean(diag_in["blend_alpha"])),
+                        "in_dist_fallback_evaluated": diag_in["fallback_evaluated_count"],
                         "ood_mean_alpha": float(np.mean(diag_ood["blend_alpha"])),
                         "ood_fallback_triggered": bool(diag_ood["fallback_triggered"]),
+                        "ood_fallback_evaluated": diag_ood["fallback_evaluated_count"],
                     }
 
             rows.append(

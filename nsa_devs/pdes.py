@@ -57,6 +57,27 @@ def _is_positive_lookahead(delta: HyperTime) -> bool:
 
 CausalId = tuple[int, ...]
 EventKey = tuple[HyperTime, int, int, CausalId]
+OrderPath = tuple[tuple[int, int, CausalId], ...]
+OrderKey = tuple[HyperTime, OrderPath]
+
+
+def _next_order_path(
+    parent_path: OrderPath,
+    parent_time: HyperTime,
+    dt: HyperTime,
+    prio: int,
+    dst: int,
+    causal_id: CausalId,
+) -> OrderPath:
+    item = (prio, dst, causal_id)
+    if dt > parent_time:
+        return (item,)
+    prefix: list[tuple[int, int, CausalId]] = []
+    for anc in parent_path:
+        if anc < item:
+            break
+        prefix.append(anc)
+    return tuple(prefix) + (item,)
 
 
 @dataclass(frozen=True)
@@ -402,7 +423,8 @@ def run_sequential_pdes(
 
 @dataclass(order=True)
 class _CmbMessage:
-    key: EventKey
+    order_key: OrderKey
+    key: EventKey = field(compare=False)
     payload: Any = field(compare=False)
     sender_lp: int | None = field(compare=False)
 
@@ -485,12 +507,13 @@ class ConservativePdesEngine:
             if until_macro is not None and ev.time.macro > until_macro:
                 continue
             key: EventKey = (ev.time, ev.priority, ev.target_lp, (idx,))
+            order_key: OrderKey = (ev.time, ((ev.priority, ev.target_lp, (idx,)),))
             heapq.heappush(
                 lps[ev.target_lp].inbox,
-                _CmbMessage(key=key, payload=ev.payload, sender_lp=None),
+                _CmbMessage(order_key=order_key, key=key, payload=ev.payload, sender_lp=None),
             )
 
-        committed: list[PdesEventRecord] = []
+        committed: list[tuple[OrderKey, PdesEventRecord]] = []
         null_count = 0
         processed_count = 0
 
@@ -524,13 +547,16 @@ class ConservativePdesEngine:
                     )
                     lp.state = new_state
                     committed.append(
-                        PdesEventRecord(
-                            lp_id=lp_id,
-                            time=ev_time,
-                            priority=prio,
-                            payload=copy.deepcopy(msg.payload),
-                            sender_lp=msg.sender_lp,
-                            causal_id=causal_id,
+                        (
+                            msg.order_key,
+                            PdesEventRecord(
+                                lp_id=lp_id,
+                                time=ev_time,
+                                priority=prio,
+                                payload=copy.deepcopy(msg.payload),
+                                sender_lp=msg.sender_lp,
+                                causal_id=causal_id,
+                            ),
                         )
                     )
                     processed_count += 1
@@ -544,16 +570,26 @@ class ConservativePdesEngine:
                     ):
                         if until_macro is not None and dt.macro > until_macro:
                             continue
+                        out_cid = causal_id + (emit_idx,)
                         out_key: EventKey = (
                             dt,
                             out_prio,
                             dst,
-                            causal_id + (emit_idx,),
+                            out_cid,
+                        )
+                        out_order_key: OrderKey = (
+                            dt,
+                            _next_order_path(
+                                msg.order_key[1], ev_time, dt, out_prio, dst, out_cid
+                            ),
                         )
                         heapq.heappush(
                             lps[dst].inbox,
                             _CmbMessage(
-                                key=out_key, payload=out_payload, sender_lp=lp_id
+                                order_key=out_order_key,
+                                key=out_key,
+                                payload=out_payload,
+                                sender_lp=lp_id,
                             ),
                         )
 
@@ -610,10 +646,10 @@ class ConservativePdesEngine:
 
         # Canonicalize committed order across causally independent LPs at equal time
         # to match sequential DesScheduler trace order exactly.
-        committed.sort(key=lambda r: (r.time, r.priority, r.lp_id, r.causal_id))
+        committed.sort(key=lambda pair: pair[0])
         final_states = {lp_id: lps[lp_id].state for lp_id in self.model.lp_ids}
         return PdesResult(
-            trace=tuple(committed),
+            trace=tuple(rec for _, rec in committed),
             final_states=final_states,
             telemetry=PdesTelemetry(
                 committed_events=len(committed),
@@ -624,8 +660,9 @@ class ConservativePdesEngine:
 
 @dataclass(order=True)
 class _TWMessage:
-    key: EventKey
+    order_key: OrderKey
     msg_id: int
+    key: EventKey = field(compare=False)
     payload: Any = field(compare=False)
     sender_lp: int | None = field(compare=False)
     is_anti: bool = field(compare=False, default=False)
@@ -633,7 +670,7 @@ class _TWMessage:
 
 @dataclass
 class _TWCheckpoint:
-    key: EventKey
+    order_key: OrderKey
     msg: _TWMessage
     state_before: Any
     sent: list[tuple[int, _TWMessage]]
@@ -649,8 +686,8 @@ class _TWLpState:
     cancelled_pos_ids: set[int] = field(default_factory=set)
     pending_anti: dict[int, _TWMessage] = field(default_factory=dict)
     processed: list[_TWCheckpoint] = field(default_factory=list)
-    processed_keys: dict[int, EventKey] = field(default_factory=dict)
-    lazy_pending: list[tuple[EventKey, int, _TWMessage]] = field(default_factory=list)
+    processed_keys: dict[int, OrderKey] = field(default_factory=dict)
+    lazy_pending: list[tuple[OrderKey, int, _TWMessage]] = field(default_factory=list)
 
 
 class TimeWarpPdesEngine:
@@ -713,16 +750,18 @@ class TimeWarpPdesEngine:
             if until_macro is not None and ev.time.macro > until_macro:
                 continue
             key: EventKey = (ev.time, ev.priority, ev.target_lp, (idx,))
+            order_key: OrderKey = (ev.time, ((ev.priority, ev.target_lp, (idx,)),))
             msg = _TWMessage(
-                key=key,
+                order_key=order_key,
                 msg_id=alloc_msg_id(),
+                key=key,
                 payload=ev.payload,
                 sender_lp=None,
                 is_anti=False,
             )
             in_transit.append((ev.target_lp, msg))
 
-        committed: list[PdesEventRecord] = []
+        committed: list[tuple[OrderKey, PdesEventRecord]] = []
         rollbacks = 0
         anti_sent = 0
         annihilations = 0
@@ -734,8 +773,9 @@ class TimeWarpPdesEngine:
         def send_anti(target_lp: int, pos_msg: _TWMessage) -> None:
             nonlocal anti_sent
             anti = _TWMessage(
-                key=pos_msg.key,
+                order_key=pos_msg.order_key,
                 msg_id=pos_msg.msg_id,
+                key=pos_msg.key,
                 payload=pos_msg.payload,
                 sender_lp=pos_msg.sender_lp,
                 is_anti=True,
@@ -764,17 +804,17 @@ class TimeWarpPdesEngine:
                 heapq.heapify(lp.unprocessed)
                 lp.cancelled_pos_ids.clear()
 
-        def rollback_lp(lp_id: int, cut_key: EventKey, *, inclusive: bool) -> None:
+        def rollback_lp(lp_id: int, cut_key: OrderKey, *, inclusive: bool) -> None:
             nonlocal rollbacks
             lp = lps[lp_id]
             # Find earliest checkpoint >= cut_key (if inclusive) or > cut_key.
             if inclusive:
                 split_idx = bisect.bisect_left(
-                    lp.processed, cut_key, key=lambda cp: cp.key
+                    lp.processed, cut_key, key=lambda cp: cp.order_key
                 )
             else:
                 split_idx = bisect.bisect_right(
-                    lp.processed, cut_key, key=lambda cp: cp.key
+                    lp.processed, cut_key, key=lambda cp: cp.order_key
                 )
             if split_idx >= len(lp.processed):
                 return
@@ -793,7 +833,7 @@ class TimeWarpPdesEngine:
                     if self.cancellation_mode == "aggressive":
                         send_anti(target_lp, sent_msg)
                     else:
-                        lp.lazy_pending.append((cp.key, target_lp, sent_msg))
+                        lp.lazy_pending.append((cp.order_key, target_lp, sent_msg))
 
         def deliver_message(target_lp: int, msg: _TWMessage) -> None:
             nonlocal annihilations
@@ -825,17 +865,17 @@ class TimeWarpPdesEngine:
                 annihilations += 1
                 return
 
-            # Straggler check against processed checkpoints.
-            if lp.processed and msg.key < lp.processed[-1].key:
-                rollback_lp(target_lp, msg.key, inclusive=False)
+            # Straggler check against processed checkpoints using causal order_key.
+            if lp.processed and msg.order_key < lp.processed[-1].order_key:
+                rollback_lp(target_lp, msg.order_key, inclusive=False)
             heapq.heappush(lp.unprocessed, msg)
             lp.unprocessed_pos_ids.add(msg.msg_id)
 
-        def flush_lazy(lp_id: int, up_to_key: EventKey | None) -> None:
+        def flush_lazy(lp_id: int, up_to_key: OrderKey | None) -> None:
             lp = lps[lp_id]
             if not lp.lazy_pending:
                 return
-            remaining: list[tuple[EventKey, int, _TWMessage]] = []
+            remaining: list[tuple[OrderKey, int, _TWMessage]] = []
             for origin_key, dst, sent_msg in lp.lazy_pending:
                 if up_to_key is None or origin_key < up_to_key:
                     send_anti(dst, sent_msg)
@@ -870,13 +910,16 @@ class TimeWarpPdesEngine:
                     t = cp.msg.key[0]
                     if min_t is None or t < min_t:
                         committed.append(
-                            PdesEventRecord(
-                                lp_id=lp.spec.lp_id,
-                                time=t,
-                                priority=cp.msg.key[1],
-                                payload=_clone_value(cp.msg.payload),
-                                sender_lp=cp.msg.sender_lp,
-                                causal_id=cp.msg.key[3],
+                            (
+                                cp.order_key,
+                                PdesEventRecord(
+                                    lp_id=lp.spec.lp_id,
+                                    time=t,
+                                    priority=cp.msg.key[1],
+                                    payload=_clone_value(cp.msg.payload),
+                                    sender_lp=cp.msg.sender_lp,
+                                    causal_id=cp.msg.key[3],
+                                ),
                             )
                         )
                         lp.processed_keys.pop(cp.msg.msg_id, None)
@@ -921,7 +964,7 @@ class TimeWarpPdesEngine:
             if self.schedule_policy == "earliest_lvt":
                 chosen_id = min(
                     ready_lps,
-                    key=lambda lid: (lps[lid].unprocessed[0].key, lid),
+                    key=lambda lid: (lps[lid].unprocessed[0].order_key, lid),
                 )
             elif self.schedule_policy == "round_robin":
                 chosen_id = ready_lps[rr_cursor % len(ready_lps)]
@@ -938,9 +981,9 @@ class TimeWarpPdesEngine:
             if until_macro is not None and ev_time.macro > until_macro:
                 continue
 
-            # Flush any lazy_pending entries strictly older than msg.key.
+            # Flush any lazy_pending entries strictly older than msg.order_key.
             if self.cancellation_mode == "lazy" and lp.lazy_pending:
-                flush_lazy(chosen_id, msg.key)
+                flush_lazy(chosen_id, msg.order_key)
 
             state_before = _clone_value(lp.state)
             new_state, emissions = lp.spec.handler(
@@ -956,12 +999,19 @@ class TimeWarpPdesEngine:
             for emit_idx, (dst, dt, out_payload, out_prio) in enumerate(normalized):
                 if until_macro is not None and dt.macro > until_macro:
                     continue
-                out_key: EventKey = (dt, out_prio, dst, causal_id + (emit_idx,))
+                out_cid = causal_id + (emit_idx,)
+                out_key: EventKey = (dt, out_prio, dst, out_cid)
+                out_order_key: OrderKey = (
+                    dt,
+                    _next_order_path(
+                        msg.order_key[1], ev_time, dt, out_prio, dst, out_cid
+                    ),
+                )
                 matched_lazy = False
                 if self.cancellation_mode == "lazy" and lp.lazy_pending:
                     for idx, (orig_k, old_dst, old_msg) in enumerate(lp.lazy_pending):
                         if (
-                            orig_k == msg.key
+                            orig_k == msg.order_key
                             and old_dst == dst
                             and old_msg.key == out_key
                             and old_msg.payload == out_payload
@@ -973,8 +1023,9 @@ class TimeWarpPdesEngine:
                             break
                 if not matched_lazy:
                     out_msg = _TWMessage(
-                        key=out_key,
+                        order_key=out_order_key,
                         msg_id=alloc_msg_id(),
+                        key=out_key,
                         payload=out_payload,
                         sender_lp=chosen_id,
                         is_anti=False,
@@ -983,10 +1034,10 @@ class TimeWarpPdesEngine:
                     in_transit.append((dst, out_msg))
 
             if self.cancellation_mode == "lazy" and lp.lazy_pending:
-                # Any remaining lazy outputs for msg.key were not reproduced -> send anti.
-                remaining_lazy: list[tuple[EventKey, int, _TWMessage]] = []
+                # Any remaining lazy outputs for msg.order_key were not reproduced -> send anti.
+                remaining_lazy: list[tuple[OrderKey, int, _TWMessage]] = []
                 for orig_k, old_dst, old_msg in lp.lazy_pending:
-                    if orig_k == msg.key:
+                    if orig_k == msg.order_key:
                         send_anti(old_dst, old_msg)
                     else:
                         remaining_lazy.append((orig_k, old_dst, old_msg))
@@ -994,13 +1045,13 @@ class TimeWarpPdesEngine:
 
             lp.processed.append(
                 _TWCheckpoint(
-                    key=msg.key,
+                    order_key=msg.order_key,
                     msg=msg,
                     state_before=state_before,
                     sent=sent_records,
                 )
             )
-            lp.processed_keys[msg.msg_id] = msg.key
+            lp.processed_keys[msg.msg_id] = msg.order_key
             checkpoints_saved += 1
             steps += 1
 
@@ -1009,10 +1060,10 @@ class TimeWarpPdesEngine:
 
         # Final GVT + fossil collection commits all remaining events.
         compute_gvt_and_fossil_collect()
-        committed.sort(key=lambda r: (r.time, r.priority, r.lp_id, r.causal_id))
+        committed.sort(key=lambda pair: pair[0])
         final_states = {lp_id: lps[lp_id].state for lp_id in self.model.lp_ids}
         return PdesResult(
-            trace=tuple(committed),
+            trace=tuple(rec for _, rec in committed),
             final_states=final_states,
             telemetry=PdesTelemetry(
                 committed_events=len(committed),

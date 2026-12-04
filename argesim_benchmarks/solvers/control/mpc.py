@@ -661,8 +661,22 @@ class OffsetFreeMPC:
         u_ss = np.clip(sol[self.n :], self.mpc.u_min, self.mpc.u_max)
         return x_ss, u_ss
 
+    def observe_only(
+        self,
+        y_meas: np.ndarray | float,
+        u_applied_next: np.ndarray | float | None = None,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Advance Kalman disturbance observer using applied control and sync ``_u_prev``."""
+        self.observer.predict(self._u_prev)
+        x_aug, _ = self.observer.update(y_meas)
+        if u_applied_next is not None:
+            self._u_prev = (
+                np.asarray(u_applied_next, dtype=np.float64).reshape(self.m).copy()
+            )
+        return x_aug[: self.n].copy(), x_aug[self.n :].copy()
+
     def step(
-        self, y_meas: np.ndarray | float, y_ref: np.ndarray | float
+        self, y_meas: np.ndarray | float, y_ref: float | np.ndarray
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Update observer with ``y_meas``, solve MPC, and return ``(u, x_hat, d_hat)``."""
         self.observer.predict(self._u_prev)
@@ -775,8 +789,25 @@ class NeuralOperatorMPC:
             and (not np.isfinite(surr_err) or surr_err > self.residual_threshold)
         ):
             if isinstance(self.fallback_controller, OffsetFreeMPC):
-                y_m = x0 if y_meas_for_fallback is None else y_meas_for_fallback
-                y_r = xr if y_ref_for_fallback is None else y_ref_for_fallback
+                y_m = (
+                    (
+                        x0
+                        if self.fallback_controller.p_out == self.n
+                        else self.fallback_controller.c_mat @ x0
+                    )
+                    if y_meas_for_fallback is None
+                    else y_meas_for_fallback
+                )
+                y_r = (
+                    (
+                        xr
+                        if self.fallback_controller.p_out == self.n
+                        else self.fallback_controller.c_mat @ xr
+                    )
+                    if y_ref_for_fallback is None
+                    else y_ref_for_fallback
+                )
+                self.fallback_controller._u_prev = self._u_prev.copy()
                 u_fb, _, _ = self.fallback_controller.step(y_m, y_r)
             else:
                 sol = self.fallback_controller.solve(x0, x_ref=xr, u_prev=self._u_prev)
@@ -790,6 +821,8 @@ class NeuralOperatorMPC:
                 self.du_max,
             )[0]
             self._u_prev = u_fb.copy()
+            if isinstance(self.fallback_controller, OffsetFreeMPC):
+                self.fallback_controller._u_prev = u_fb.copy()
             return SurrogateMPCStep(u0=u_fb, used_fallback=True, surrogate_error=surr_err)
 
         u_seq = np.vstack((self._warm_u[1:], self._warm_u[-1:]))
@@ -867,6 +900,17 @@ class NeuralOperatorMPC:
         self._warm_u = u_seq.copy()
         u0 = u_seq[0].copy()
         self._u_prev = u0.copy()
+        if isinstance(self.fallback_controller, OffsetFreeMPC):
+            y_m = (
+                (
+                    x0
+                    if self.fallback_controller.p_out == self.n
+                    else self.fallback_controller.c_mat @ x0
+                )
+                if y_meas_for_fallback is None
+                else y_meas_for_fallback
+            )
+            self.fallback_controller.observe_only(y_m, u0)
         pred_traj = np.asarray(self.rollout_fn(x0, u_seq), dtype=np.float64)
         self._last_predicted_next = pred_traj[0].copy()
         return SurrogateMPCStep(u0=u0, used_fallback=False, surrogate_error=surr_err)

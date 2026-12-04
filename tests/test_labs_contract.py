@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
@@ -115,6 +116,11 @@ class LabsContractTests(unittest.TestCase):
         for lab_name in sample_labs:
             lab = LABS_DIR / lab_name
             with self.subTest(lab=lab_name):
+                if (
+                    lab_name in {"cp2_feldlabor", "cp2_genauigkeit"}
+                    and importlib.util.find_spec("numpy") is None
+                ):
+                    self.skipTest(f"{lab_name} requires numpy")
                 proc = subprocess.run(
                     [sys.executable, str(lab / "evaluate.py")],
                     cwd=lab,

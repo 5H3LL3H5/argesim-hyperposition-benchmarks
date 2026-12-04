@@ -1,15 +1,15 @@
 # Quality Gate Report: `scientific`
 
 - **Status**: `PASS` (exit code `0`)
-- **Timestamp (UTC)**: `2026-12-04T01:17:38Z`
-- **Git Commit**: `c31c76ce1152bb13bb27671dd2ee2b278dbe738f`
-- **Host**: `2` physical core(s), `4` logical CPU(s), `7.62` GiB RAM (`1.23` GiB available)
-- **Total Duration**: `28.574s`
+- **Timestamp (UTC)**: `2026-12-04T08:34:03Z`
+- **Git Commit**: `648a37b80e2037bec4abf517888465bee2639a2a`
+- **Host**: `2` physical core(s), `4` logical CPU(s), `7.62` GiB RAM (`0.91` GiB available)
+- **Total Duration**: `21.778s`
 
 ## Steps
 
 | Step | Status | Exit | Duration (s) | Note |
 |---|---|---:|---:|---|
-| `scientific_sciml_mpc_tests` | `PASS` | `0` | 28.291 |  |
-| `traceability_manifests_verify` | `PASS` | `0` | 0.108 |  |
-| `revision_state_consistency` | `PASS` | `0` | 0.173 |  |
+| `scientific_sciml_mpc_tests` | `PASS` | `0` | 21.499 |  |
+| `traceability_manifests_verify` | `PASS` | `0` | 0.113 |  |
+| `revision_state_consistency` | `PASS` | `0` | 0.164 |  |

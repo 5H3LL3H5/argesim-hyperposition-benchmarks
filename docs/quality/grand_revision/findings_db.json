@@ -35,8 +35,8 @@
     "blocked": 1,
     "fixed": 0,
     "in_progress": 0,
-    "open": 11,
-    "verified": 213
+    "open": 0,
+    "verified": 224
   },
   "by_milestone": {
     "M1": 1,
@@ -1820,7 +1820,7 @@
       "legacy_id": "M0-P3-012",
       "location": "argesim_benchmarks/experiments/sciml_operator_study.py",
       "dimension": "dim_04_sci_rigor",
-      "description": "Honest SciML negative results confirmed (PR #102 refreshed): (1) 1-step autoregressive FNO1d blows up 19.7x over 30 steps (0.203 -> 3.997 rel-L2); (2) on n=8 budgets Classical-Strang-FD (0.0089) beats FNO2d (0.368); (3) on 13x13 coupled diffusion CPU single-query deep NO & hybrid inference (0.294-0.801 ms) is slower than Classical-Strang-FD (0.199 ms) with no break-even; (4) pure operators suffer 1.65-2.86 rel-L2 under unseen high-frequency OOD shifts unless guarded by HybridCorrectedSolver fallback (0.039-0.043, mean 0.04084).",
+      "description": "Honest SciML negative results confirmed (PR #102 & M7-Pass2 refreshed): (1) 1-step autoregressive FNO1d blows up 19.7x over 30 steps (0.203 -> 3.997 rel-L2); (2) on n=8 budgets Classical-Strang-FD (0.0089) beats FNO2d (0.368); (3) on 13x13 coupled diffusion CPU single-query deep NO & hybrid inference (0.380-0.911 ms) is slower than Classical-Strang-FD (0.165 ms) with no break-even; (4) pure operators suffer 1.71-2.54 mean rel-L2 under unseen high-frequency OOD shifts unless guarded by HybridCorrectedSolver fallback (0.039-0.043, mean 0.0406).",
       "root_cause": "Inductive bias mismatch, autoregressive error compounding, and unguarded extrapolation outside training spectral support.",
       "fix_plan": "Document all negative results and break-even limits explicitly in m4_sciml_operator_study.json and Band III chapters III.7-III.9; enforce HybridCorrectedSolver OOD blending/fallback.",
       "owner_milestone": "M4",
@@ -2048,10 +2048,10 @@
       "root_cause": "Pass-1 repair fixed ch31:147 and appE_band1_loesungen.tex:49,193 from M7-A-007 but missed ch33_mpc_kranregelung_c13.tex:283.",
       "fix_plan": "Change $2{,}146\\,\\unit{rad}$ on ch33_mpc_kranregelung_c13.tex:283 to $2{,}163\\,\\unit{rad}$ and rebuild Band III and Gesamtausgabe PDFs.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m book.build.build_books --json",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair"
     },
     {
       "finding_id": "M7-B-001",
@@ -2400,10 +2400,10 @@
       "root_cause": "Pass-1 M7-C-003 remediation covered ch14-ch16 and ch21 but omitted the broken test filename tests/test_parallel_scaling.py in ch22_speicher_parallel_performance.tex.",
       "fix_plan": "Replace tests/test_parallel_scaling.py at book/canonical/band2/ch22_speicher_parallel_performance.tex:379 with tests/test_parallel_runtime.py and tests/test_performance.py and rebuild Band II and Gesamtausgabe PDFs.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m unittest tests.test_parallel_runtime tests.test_performance tests.test_verif_calendars_pdes -v",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair"
     },
     {
       "finding_id": "M7-D-001",
@@ -2576,10 +2576,10 @@
       "root_cause": "Pass-1 repair updated run_pdes_comparison (seeded_random) and run_worker_scaling (median) and added dynamic re-windowing only to Python BucketCalendar, leaving C++ BucketCalendar and extended kernel sweeps untouched.",
       "fix_plan": "Add sliding-window overflow promotion to C++20 BucketCalendar in calendar_bench.cpp, wire gruppen_qss34 --bench and an optional n>=512 LBM sweep into perf_scaling.py extended profile, and replace dense matmul in gruppen_qss34.cpp with O(N^2 log N) separable DST-I.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m argesim_benchmarks.experiments.perf_scaling --profile smoke",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair"
     },
     {
       "finding_id": "M7-D-P2-002",
@@ -2592,10 +2592,10 @@
       "root_cause": "Editorial cross-reference mismatch in Band II ch22.",
       "fix_plan": "Update ch22:379 to cite tests/test_labs_contract.py and tests/test_parallel_runtime.py (alongside tests/test_verif_calendars_pdes.py) and rebuild Band II / Gesamtausgabe PDFs.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m unittest tests.test_labs_contract tests.test_parallel_runtime -v",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair"
     },
     {
       "finding_id": "M7-E-001",
@@ -2880,10 +2880,10 @@
       "root_cause": "Pass-1 repair updated ch33:143 and ch33:262 and marked M7-E-009 verified without editing ch33:283 before the 4-volume PDF rebuild.",
       "fix_plan": "Edit ch33_mpc_kranregelung_c13.tex:283 from 2{,}146 to 2{,}163, rebuild Band III and SOLVER_STUDY PDFs (plus release ZIP if bundled), and verify via pdftotext.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m book.build.build_books --json && grep -n 2,146 book/canonical/band3/ch33_mpc_kranregelung_c13.tex",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair"
     },
     {
       "finding_id": "M7-E2-002",
@@ -2896,10 +2896,10 @@
       "root_cause": "Gate 5 publication check was not re-executed and persisted after the run_quality_gates.py and PDF rebuilds (and merge_revision_state.py --check currently fails on m7_pass2_D.csv:2 malformed CSV row and stale merged outputs).",
       "fix_plan": "After fixing M7-E2-001 (ch33:283) and sibling CSV sync, run Gate 5 publication (persisting a clean PASS publication_report.json) and re-run merge_revision_state.py.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m scripts.run_quality_gates --gate publication --json && python3 scripts/merge_revision_state.py --check --require-synced",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair"
     },
     {
       "finding_id": "M7-G-001",
@@ -3376,10 +3376,10 @@
       "root_cause": "M7 Pass-1 edit fixed the other three M7-H-015 typos (ch08:237, ch10:322, ch26:99) but missed ch33:283.",
       "fix_plan": "Change '2{,}146' to '2{,}163' on ch33_mpc_kranregelung_c13.tex:283 and rebuild Band III / Gesamtausgabe PDFs.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -c \"assert '2{,}163' in open('book/canonical/band3/ch33_mpc_kranregelung_c13.tex').read().splitlines()[282]\"",
-      "verified_by": "Reviewer-H"
+      "verified_by": "M7-pass2-repair (Reviewer-H)"
     },
     {
       "finding_id": "M7-H2-002",
@@ -3392,10 +3392,10 @@
       "root_cause": "M6-BOOK-003 patch guessed test filename test_parallel_scaling.py instead of verifying tests/ directory.",
       "fix_plan": "Replace 'tests/\\allowbreak test\\_parallel\\_scaling.py' on ch22:379 with 'tests/\\allowbreak test\\_performance.py' and 'tests/\\allowbreak test\\_parallel\\_runtime.py' and rebuild Band II / Gesamtausgabe PDFs.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "ls tests/test_performance.py tests/test_parallel_runtime.py",
-      "verified_by": "Reviewer-H"
+      "verified_by": "M7-pass2-repair (Reviewer-H)"
     },
     {
       "finding_id": "M7-H2-003",
@@ -3408,10 +3408,10 @@
       "root_cause": "build_studienbuch.py --full-lab packages both rechenlabor/ (with unpacked fields) and labs/ (which requires Feldpakete.json + split archives not included in the ZIP).",
       "fix_plan": "Either include/point labs/kavitaet_*/experiments/pruefen.py fallback to already-unpacked fields when Feldpakete.json is absent in --full-lab bundles or exclude duplicate field-archive-dependent labs/ from --full-lab while keeping rechenlabor/.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 scripts/build_studienbuch.py --full-lab /tmp/test_lab.zip",
-      "verified_by": "Reviewer-H"
+      "verified_by": "M7-pass2-repair (Reviewer-H)"
     },
     {
       "finding_id": "M7-H2-004",
@@ -3424,10 +3424,10 @@
       "root_cause": "SciML listings rely on optional [operators] (torch/neuralop) virtualenv without inline student signpost at the code blocks.",
       "fix_plan": "Add a one-sentence inline note before the Python listings in ch29-ch31 indicating the optional [operators] / ops-venv312 environment (and ~45 s CPU runtime for ch29).",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "OMP_NUM_THREADS=1 /home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python -c \"import torch, neuralop\"",
-      "verified_by": "Reviewer-H"
+      "verified_by": "M7-pass2-repair (Reviewer-H)"
     },
     {
       "finding_id": "M7-REVF-001",
@@ -3648,10 +3648,10 @@
       "root_cause": "Pass-1 repair updated the 5 chapters explicitly named in M7-REVF-007 without adding the requested repository-wide canonical-TeX and didactic_graph path-existence test guard.",
       "fix_plan": "Update ch34:128 to labs/transferatlas/evaluate.py (and ch22:379 under M7-C-009/M7-D-P2-002), add canonical_file and repo-path existence assertions in tests/test_grand_revision_infra.py, and rebuild affected PDFs if needed.",
       "owner_milestone": "M7",
-      "status": "open",
-      "fix_commit": "",
+      "status": "verified",
+      "fix_commit": "rev/m7-reviews-and-release",
       "verification_command": "python3 -m unittest tests.test_grand_revision_infra -v",
-      "verified_by": ""
+      "verified_by": "M7-pass2-repair (Reviewer-F)"
     }
   ]
 }

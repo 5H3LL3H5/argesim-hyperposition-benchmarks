@@ -376,6 +376,80 @@ class ControlAndROMTests(unittest.TestCase):
         np.testing.assert_allclose(c13_fb.observer.x, ref_obs.observer.x, atol=1e-12)
         np.testing.assert_allclose(c13_fb._u_prev, ref_obs._u_prev, atol=1e-12)
 
+    def test_c13_lqr_observer_innovation_matches_measurement_time(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.control.crane_c13 import C13AntiSwayLQR
+
+        lqr = C13AntiSwayLQR(f_max=160.0)
+        x_true = np.array([0.8, 0.15, 0.07, -0.04, 12.0], dtype=np.float64)
+        x_prior_ref = np.zeros(5, dtype=np.float64)
+        l_curr = np.linalg.solve(lqr.a_d, lqr.observer.gain)
+
+        for k in range(35):
+            y_k = lqr.c_obs @ x_true
+            u_k, x_hat_k = lqr.step(y_k, 1.5)
+            x_corr_ref = x_prior_ref + l_curr @ (y_k - lqr.c_obs @ x_prior_ref)
+            np.testing.assert_allclose(x_hat_k, x_corr_ref, atol=1e-12)
+            if k >= 25:
+                self.assertLess(float(np.linalg.norm(x_hat_k - x_true)), 0.05)
+            x_prior_ref = lqr.a_d @ x_corr_ref + lqr.b_d[:, 0] * u_k
+            np.testing.assert_allclose(lqr.observer.x_hat, x_prior_ref, atol=1e-12)
+            x_true = lqr.a_d @ x_true + lqr.b_d[:, 0] * u_k
+        self.assertLess(float(np.linalg.norm(lqr.observer.x_hat - x_true)), 0.02)
+
+    def test_neural_operator_mpc_syncs_offset_free_fallback_observer(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.control.mpc import (
+            MPCConstraints,
+            NeuralOperatorMPC,
+            OffsetFreeMPC,
+        )
+
+        a = np.array([[1.0, 0.1], [-0.15, 0.92]])
+        b = np.array([[0.0], [0.15]])
+        c = np.array([[1.0, 0.0]])
+        constraints = MPCConstraints(u_min=-1.2, u_max=1.2, du_min=-0.35, du_max=0.35)
+        fb = OffsetFreeMPC(a, b, c, horizon=12, constraints=constraints)
+        ref_fb = OffsetFreeMPC(a, b, c, horizon=12, constraints=constraints)
+
+        def good_then_bad_surrogate(x0: np.ndarray, u_seq: np.ndarray) -> np.ndarray:
+            traj = np.zeros((len(u_seq), 2), dtype=np.float64)
+            x = x0.copy()
+            for idx, u in enumerate(u_seq):
+                x = a @ x + b @ u
+                traj[idx] = x
+            return traj
+
+        surr = NeuralOperatorMPC(
+            good_then_bad_surrogate,
+            state_dim=2,
+            input_dim=1,
+            horizon=6,
+            constraints=constraints,
+            fallback_controller=fb,
+            residual_threshold=0.05,
+        )
+
+        x = np.array([0.4, 0.0])
+        d_true = 0.20
+        for _ in range(8):
+            y_meas = c @ x
+            step_res = surr.step(x, np.array([1.0, 0.0]))
+            self.assertFalse(step_res.used_fallback)
+            ref_fb.observe_only(y_meas, step_res.u0)
+            np.testing.assert_allclose(fb.observer.x, ref_fb.observer.x, atol=1e-12)
+            np.testing.assert_allclose(fb._u_prev, surr._u_prev, atol=1e-12)
+            x = a @ x + b @ (step_res.u0 + d_true)
+
+        # Induce surrogate prediction mismatch to trigger synced fallback
+        surr._last_predicted_next = np.array([10.0, 10.0])
+        y_meas = c @ x
+        fb_step = surr.step(x, np.array([1.0, 0.0]), y_meas_for_fallback=y_meas, y_ref_for_fallback=np.array([1.0]))
+        self.assertTrue(fb_step.used_fallback)
+        np.testing.assert_allclose(fb._u_prev, surr._u_prev, atol=1e-12)
+
 
 if __name__ == "__main__":
     unittest.main()
