@@ -197,6 +197,45 @@ class M2SolverVerificationTests(unittest.TestCase):
         self.assertIn("brent_bracketed", dir(solvers))
         self.assertIn("solve_rattle_pendulum", dir(solvers))
 
+    def test_weak_scaling_negative_speedup_and_c18_provenance_regression(self) -> None:
+        from argesim_benchmarks.models.c18_nonlinear_identification import (
+            c18_digitized_data,
+        )
+        from argesim_benchmarks.parallel import HostTopology, compute_scaling_metrics
+
+        topo = HostTopology(
+            physical_cores=2,
+            logical_cpus=4,
+            smt_threads=2,
+            omp_num_threads="1",
+            openblas_num_threads="1",
+            mkl_num_threads="1",
+        )
+        # M7-D-001: Weak scaling at p=2,4 with S_weak > 1 must NOT flag negative_speedup.
+        m_p2 = compute_scaling_metrics(
+            0.032578, 0.032747, 2, scaling_type="weak", topology=topo
+        )
+        self.assertGreater(m_p2.speedup, 1.9)
+        self.assertFalse(m_p2.negative_speedup)
+        m_p4 = compute_scaling_metrics(
+            0.032578, 0.066377, 4, scaling_type="weak", topology=topo
+        )
+        self.assertGreater(m_p4.speedup, 1.9)
+        self.assertFalse(m_p4.negative_speedup)
+        # True weak-scaling slowdown: T(4) > 4 * T(1) => S_weak < 1.0.
+        m_slow = compute_scaling_metrics(
+            1.0, 4.5, 4, scaling_type="weak", topology=topo
+        )
+        self.assertLess(m_slow.speedup, 1.0)
+        self.assertTrue(m_slow.negative_speedup)
+
+        # M7-E-007: C18 provenance accurately reflects subsampled sampling_hz vs 100 Hz.
+        tr_100, _ = c18_digitized_data(sampling_hz=100)
+        tr_5, _ = c18_digitized_data(sampling_hz=5)
+        self.assertIn("100 Hz grid", tr_100.provenance)
+        self.assertIn("5 Hz subsampled from 100 Hz", tr_5.provenance)
+        self.assertEqual(tr_5.sampling_hz, 5.0)
+
 
 if __name__ == "__main__":
     unittest.main()

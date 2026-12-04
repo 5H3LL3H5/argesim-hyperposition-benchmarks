@@ -10,7 +10,7 @@
 \section{Leitfrage: Warum entlarven neun kleine Systeme jedes Verfahren?}
 \label{sec:III_2_leitfrage}
 
-\begin{leitfrage}{Wie kann ein Zwei-Zustands-System 2{,}86~Millionen Zeitschritte erzwingen, w\"ahrend eine Vierschalter-Schaltung und eine Kugelwiege v\"ollig verschiedene L\"oser bevorzugen?}
+\begin{leitfrage}[Wie kann ein Zwei-Zustands-System 2{,}86~Millionen Zeitschritte erzwingen, w\"ahrend eine Vierschalter-Schaltung und eine Kugelwiege v\"ollig verschiedene L\"oser bevorzugen?]
 Auf dem Papier besitzen die klassischen ARGESIM-Benchmarks~C01 bis~C21 kaum mehr als zwei bis neun Zustandsgr\"o{\ss}en. Dennoch zwingt das Zweizustandssystem~C05 ein Verfahren f\"unfter Ordnung (\texttt{dop54}) zu $2\,857\,949$ Schritten, scheitert am Schaltverst\"arker~C03 fast jedes Quanta-Verfahren trotz niedriger Dimension, verliert am H\"upfball~C21 ein hochgradiges QSS3/QSS4-Verfahren die zweite Bodenkollision und driftet beim Stiftpendel~C07 die Seill\"ange ohne strukturierte Projektion davon. Welche mathematischen Strukturen trennen diese neun klassischen Benchmarkfamilien?
 \end{leitfrage}
 
@@ -26,19 +26,18 @@ Die ARGESIM-Vergleichsreihe \cite{argesim_benchmarks} standardisiert seit den 19
 \subsection{C01 -- Lithium-Cluster-Kinetik (chemisch-reaktives System)}
 \label{subsec:III_2_c01}
 
-Der Benchmark~C01 beschreibt ein lineares bzw.~schwach steifes Reaktions-Zerfalls-Netzwerk mit drei Teilchenarten: freien Lithiumatomen $r(t)$, beweglichen Zwischenstufen $m(t)$ und gebundenen Clustern $f(t)$:
-\begin{equation}
-  \dot{r} = p - k_1 r - k_2 r m, \qquad
-  \dot{m} = k_2 r m - k_3 m, \qquad
-  \dot{f} = k_3 m - k_4 f.
-  \label{eq:III_2_c01}
-\end{equation}
-F\"ur konstante Zuflussrate $p > 0$ und Reaktionskonstanten $k_1, k_2, k_3, k_4 > 0$ existiert ein nichttriviales Flie{\ss}gleichgewicht mit $m^\ast > 0$, sobald $r^\ast = k_3 / k_2$ unterhalb der Auswaschgrenze $p / k_1$ liegt; das System dient in den Vergleichssuiten als gutm\"utiges Referenzproblem mit logarithmisch gestaffelten Verlustraten von $10^2$ bis $10^4\,\text{s}^{-1}$ (vgl.~Task~B).
+Der Benchmark~C01 modelliert die Rekombinations- und Zerfallsdynamik dreier Lithium-Spezies unter Elektronenbeschuss: gebundener Dreier-Cluster (Trimer)~$r(t)$, Dimer~$m(t)$ und freier Monomer-Atome~$f(t)$ mit Anfangszustand $(r,m,f)(0) = (84{,}99;\, 1{,}674;\, 9{,}975)$ unmittelbar nach Bestrahlung:
+\begin{align}
+  \dot{r} &= -\gamma_r r + k_r m f, \notag\\
+  \dot{m} &= \gamma_r r - \gamma_m m + k_f f^2 - k_r m f, \label{eq:III_2_c01}\\
+  \dot{f} &= \gamma_r r + 2\gamma_m m - k_r m f - 2 k_f f^2 - L_{\text{loss}} f + P. \notag
+\end{align}
+Die Standardparameter lauten $k_r = 1{,}0$, $k_f = 0{,}1$, $\gamma_r = 0{,}1$, $\gamma_m = 1{,}0$, Produktionsrate $P = 0$ (Task~A) sowie die Verlustrate $L_{\text{loss}} = 10^3\,\text{s}^{-1}$, die in Task~B logarithmisch gestaffelt \"uber $L_{\text{loss}} \in \{10^2,\, 10^{2{,}5},\, 10^3,\, 10^{3{,}5},\, 10^4\}\,\text{s}^{-1}$ variiert wird. Wegen $\frac{d}{dt}(3r + 2m + f) = P - L_{\text{loss}} f$ erf\"ullt die gewichtete Gesamtatomzahl $3r + 2m + f$ ohne Verlust und Zufluss eine exakte lineare Erhaltungsinvariante.
 
 \subsection{C03 -- Klasse-E-Leistungsverst\"arker (extrem steifes Schaltnetz)}
 \label{subsec:III_2_c03}
 
-Ein hochfrequenter Schaltverst\"arker mit Periodendauer $T = 10\,\mu\text{s}$ ($f = 100\,\text{kHz}$) wird durch vier Zust\"ande (Spannungen $u_{C_1}, u_{C_2}$, Str\"ome $i_{L_1}, i_{L_2}$) und einen periodisch gesteuerten Halbleiterschalter mit $R_{\text{on}} = 0{,}05\,\Omega$ (EIN) und $R_{\text{off}} = 5 \cdot 10^6\,\Omega$ (AUS) modelliert:
+Ein hochfrequenter Schaltverst\"arker mit Periodendauer $T = 10\,\mu\text{s}$ ($f = 100\,\text{kHz}$) wird durch vier Zust\"ande --- Induktorstr\"ome $i_{L_1}, i_{L_3}$ und Kondensatorspannungen $u_{C_2}, u_{C_4}$, geordnet als $\statevec{x} = (i_{L_1}, u_{C_2}, i_{L_3}, u_{C_4})^T$ --- sowie einen periodisch gesteuerten Halbleiterschalter mit $R_{\text{on}} = 0{,}05\,\Omega$ (EIN) und $R_{\text{off}} = 5 \cdot 10^6\,\Omega$ (AUS) modelliert:
 \begin{equation}
   \dot{\statevec{x}}(t) = \mat{A}_k \statevec{x}(t) + \statevec{b}_k, \qquad k \in \{\text{on}, \text{off}\}.
   \label{eq:III_2_c03}
@@ -48,19 +47,19 @@ Der Widerstandskontrast $R_{\text{off}} / R_{\text{on}} = 10^8$ erzeugt eine ste
 \subsection{C05 -- Zwei-Zustands-Hystereseschalter (extreme Steifigkeit + Schalten)}
 \label{subsec:III_2_c05}
 
-Der Benchmark~C05 kombiniert extreme Steifigkeit $a = 2{,}7 \cdot 10^6$ mit einer asymmetrischen Schalthysterese $s(t) \in \{0, 1\}$:
+Der Benchmark~C05 kombiniert extreme Steifigkeit $a = 2{,}7 \cdot 10^6\,\text{s}^{-1}$ auf der Zustandskomponente~$y_1$ mit einem langsameren Relaxationszweig~$y_2$ ($b = 3{,}5651205\,\text{s}^{-1}$) und einer asymmetrischen Schalthysterese:
 \begin{equation}
-  \dot{x}_1 = x_2 - x_1, \qquad
-  \dot{x}_2 = a \bigl( b\, s(t) - x_2 \bigr), \qquad
-  b = 3{,}5651205,
+  \dot{y}_1 = a\,(y_2 + c_2 - y_1), \qquad
+  \dot{y}_2 = b\,(c_4 - y_2), \qquad
+  \statevec{y}(0) = (4{,}2;\, 0{,}3).
   \label{eq:III_2_c05}
 \end{equation}
-wobei $s(t)$ von $0$ auf $1$ springt, sobald $x_1(t)$ von unten die Schwelle $5{,}8$ \"uberschreitet (bzw.~im Anfangszustand $x_1(0)=0, x_2(0)=0$ bereits durch geeignete Anfangsschaltung $s(0)=1$ aufgeladen wird) und von $1$ auf $0$ zur\"uckf\"allt, wenn $x_1(t)$ die obere Schwelle $5{,}8$ bzw.~untere Schwelle $2{,}5$ passiert. Die Steifigkeit $a = 2{,}7 \cdot 10^6$ zwingt das explizite Euler-Verfahren wegen $\abs{1 - a h} \le 1$ auf die winzige Schrittweite
+In Modus~1 (Ladephase mit $(c_2, c_4) = (0{,}4;\, 5{,}5)$) steigt $y_1(t)$, bis die obere Schwelle $y_{1,\max} = 5{,}8$ von unten \"uberschritten wird; dann schaltet das System in Modus~2 ($(c_2, c_4) = (-0{,}3;\, 2{,}73)$) und relaxiert abw\"arts bis zur unteren Schwelle $y_{1,\min} = 2{,}5$. W\"ahrend $y_2(t)$ glatt auf der Skala $1/b \approx 0{,}28\,\text{s}$ verl\"auft, erzwingt der steife Eigenwert $\lambda_1 = -a = -2{,}7 \cdot 10^6\,\text{s}^{-1}$ beim expliziten Euler-Verfahren wegen $\abs{1 - a h} \le 1$ die winzige Schrittweite
 \begin{equation}
   h_{\max}^{\text{Euler}} = \frac{2}{a} = \frac{2}{2{,}7 \cdot 10^6} \approx 0{,}7407\,\mu\text{s}.
   \label{eq:III_2_c05_euler}
 \end{equation}
-Selbst das explizite Dormand-Prince-Verfahren \texttt{dop54} mit Stabilit\"atsgrenze $x_5 \approx 3{,}306568$ entlang der negativen reellen Achse ist an $h \le 3{,}306568 / (2{,}7 \cdot 10^6) = 1{,}22465\,\mu\text{s}$ gebunden und ben\"otigt \"uber $3{,}5\,\text{s}$ Simulationszeit rund $2\,857\,949$ Zeitschritte.
+Selbst das explizite Dormand--Prince-Verfahren \texttt{dop54} mit Stabilit\"atsgrenze $x_5 \approx 3{,}306568$ entlang der negativen reellen Achse ist an $h \le 3{,}306568 / (2{,}7 \cdot 10^6) = 1{,}22465\,\mu\text{s}$ gebunden und ben\"otigt \"uber $3{,}5\,\text{s}$ Simulationszeit rund $2\,857\,949$ Zeitschritte.
 
 \subsection{C07 -- Stiftpendel als geschaltete ODE und Index-3-DAE}
 \label{subsec:III_2_c07}
@@ -115,13 +114,13 @@ Drei weitere Klassiker vervollst\"andigen das Spektrum:
     \gamma = -\frac{c}{N}\ln(1 - \alpha), \qquad \delta = -\ln(1 - \beta).
     \label{eq:III_2_c17r_calib}
   \end{equation}
-  \item \textbf{C21 (RLC-Schwingkreis mit Shockley-Diode und H\"upfball)} \cite{stocco2024dae}: Im DAE-Schaltkreis bildet der Spannungsabfall $z$ \"uber der Diode eine nichtlineare Faltungsbedingung $F(b, z) = b - z - R_2 I_S (\exp(z / U_T) - 1) = 0$. Am Faltpunkt $\partial F/\partial z = 0$ gilt
+  \item \textbf{C21 (RLC-Schwingkreis mit Shockley-Diode und H\"upfball)} \cite{stocco2024dae,lopez2024reparam}: Im DAE-Schaltkreis bildet der Spannungsabfall $z$ \"uber der Diode eine nichtlineare Faltungsbedingung $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ (Standardparameter $R_2 = 20\,\Omega$, $I_S = 10^{-8}\,\text{A}$, $U_T = 0{,}026\,\text{V}$). Am Faltpunkt verschwindet $\partial F/\partial z = -1 + (R_2 I_S / U_T)\exp(z / U_T) = 0$, was auf
   \begin{equation}
     z_\ast = U_T \ln\!\left(\frac{U_T}{R_2 I_S}\right) \approx 0{,}306158\,\text{V}, \qquad
-    b_{\text{turn}} \approx 0{,}2802\,\text{V},
+    b_{\text{turn}} = z_\ast - U_T + R_2 I_S \approx 0{,}280158\,\text{V}
     \label{eq:III_2_c21_fold}
   \end{equation}
-  sodass f\"ur $b > b_{\text{turn}}$ zwei Diodenwurzeln (z.~B.~$0{,}200446\,\text{V}$ und $0{,}352082\,\text{V}$) existieren, w\"ahrend f\"ur $\abs{b} < 0{,}05960\,\text{V}$ strikt $z < 0{,}1\,\text{V}$ bewiesen wird. In $500\,\mu\text{s}$ treten 149~Schaltungen auf (IDAS-Residuum $2{,}193 \cdot 10^{-10}$). Erg\"anzend pr\"uft der H\"upfball ($\ddot{y} = -g$, Restitution $e = 0{,}9$) mit erstem Aufprall $t_1 = 1{,}427843\,\text{s}$, zweitem Aufprall $t_2 = 3{,}997961\,\text{s}$ und Zeno-H\"aufungspunkt $T_\ast = \frac{1+e}{1-e} t_1 = 19\,t_1 = 27{,}129019\,\text{s}$ die Robustheit von Ereignissuchern.
+  f\"uhrt. F\"ur $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) existieren genau zwei Diodenwurzeln ($0{,}200446\,\text{V}$ und $0{,}352082\,\text{V}$), w\"ahrend f\"ur $\abs{b} < 0{,}05960\,\text{V}$ strikt $z < 0{,}1\,\text{V}$ bewiesen wird. In $500\,\mu\text{s}$ treten 149~Schaltungen auf (IDAS-Residuum $2{,}193 \cdot 10^{-10}$). Erg\"anzend pr\"uft der H\"upfball ($\ddot{y} = -g$, Restitution $e = 0{,}9$) mit erstem Aufprall $t_1 = 1{,}427843\,\text{s}$, zweitem Aufprall $t_2 = 3{,}997961\,\text{s}$ und Zeno-H\"aufungspunkt $T_\ast = \frac{1+e}{1-e} t_1 = 19\,t_1 = 27{,}129019\,\text{s}$ die Robustheit von Ereignissuchern.
 \end{itemize}
 
 % ----------------------------------------------------------------------------
@@ -131,12 +130,12 @@ Drei weitere Klassiker vervollst\"andigen das Spektrum:
 
 Die neun Klassiker ordnen sich drei scharf getrennten algorithmischen Anforderungsprofilen zu:
 \begin{enumerate}
-  \item \textbf{Steife Schaltprobleme (C03, C05, C21-Diode)}: Implizite Einschritt- und Mehrschrittverfahren (\texttt{radau}, \texttt{bdf}, \texttt{esdirk32}, IDAS) sowie ereignisgenaue analytische Matrixexponential-Stepper schlagen explizite Verfahren um Gr\"o{\ss}enordnungen. Auf C05 verfehlt \texttt{radau} bereits bei $0{,}0152\,\mu\text{s}$ nicht an der Steifigkeit und braucht nur 256~LU-Zerlegungen (\texttt{bdf}: $1{,}13\,\mu\text{s}$, 169~LU-Zerlegungen). In der 138-L\"aufe-Steifigkeitsstudie bestanden ausschlie{\ss}lich implizite Verfahren sowie sauber gekoppelte DEVS-Schaltungen mit BDF/Radau-Kern.
+  \item \textbf{Steife Schaltprobleme (C03, C05, C21-Diode)}: Implizite Einschritt- und Mehrschrittverfahren (\texttt{radau}, \texttt{bdf}, \texttt{esdirk32}, IDAS) sowie ereignisgenaue analytische Matrixexponential-Stepper und Zeitreparametrisierungen \cite{lopez2024reparam} schlagen explizite Verfahren um Gr\"o{\ss}enordnungen. Auf~C05 erzielt \texttt{radau} einen maximalen Schaltzeitfehler von nur $0{,}0152\,\mu\text{s}$ (Endwertfehler $2{,}95 \cdot 10^{-8}$) bei 256~LU-Zerlegungen, w\"ahrend \texttt{bdf} $1{,}13\,\mu\text{s}$ (Endwertfehler $2{,}33 \cdot 10^{-6}$) mit 169~LU-Zerlegungen erreicht. In der 138-L\"aufe-Steifigkeitsstudie bestanden ausschlie{\ss}lich implizite Verfahren sowie sauber gekoppelte DEVS-Schaltungen mit BDF/Radau-Kern.
   \item \textbf{Strukturierte Mechanik und Invarianten (C07, C11)}: In Polarkoordinaten verlangt C07 die exakte Winkelgeschwindigkeits-Skalierung \glref{eq:III_2_c07_jump}; in kartesischen Koordinaten garantiert der symplektische RATTLE-Integrator eine Positionsverletzung unter $4{,}45 \cdot 10^{-16}\,\text{m}$ bei $h \in \{0{,}01;\, 0{,}005;\, 0{,}0025\}\,\text{s}$.
   \item \textbf{Ereignisdichte Kollisionssysteme (C12, C21-H\"upfball)}: Bei C12 gen\"ugen einem QSS2-L\"oser mit lokaler Ereignis-Warteschlange lediglich 36~Funktionsauswertungen, w\"ahrend \texttt{rk45} 148~Auswertungen ben\"otigt. Umgekehrt \"ubersprang in fr\"uheren Implementierungen ein ungesch\"utztes QSS3/QSS4-Verfahren beim H\"upfball die zweite Bodenkollision $t_2$, weil das kubische/quartische Polynomial-Wurzelkriterium die doppelte Nullstelle nahe dem H\"aufungspunkt verfehlte -- ein zwingender Grund f\"ur explizite Vorzeichenwechsel-Pr\"ufung mit Halbschritt-Verfeinerung.
 \end{enumerate}
 
-\begin{algorithmus}{Ereigniskalender f\"ur die elastische/inelastische Kugelwiege C12}
+\begin{algorithmus}[Ereigniskalender f\"ur die elastische/inelastische Kugelwiege C12]
 \label{alg:III_2_c12}
 \begin{enumerate}
   \item \textbf{Initialisierung}: Zustand $(x_1, \dots, x_n)$, Geschwindigkeiten $(v_1, \dots, v_n)$, Radius $r$, Restitution $e$, Endzeit $t_{\text{end}}$.
@@ -148,25 +147,36 @@ Die neun Klassiker ordnen sich drei scharf getrennten algorithmischen Anforderun
 \end{algorithmus}
 
 % ----------------------------------------------------------------------------
+\section[Geometrische Intuition: Steifigkeit und Schalten]{Geometrische Intuition: Steifigkeit, Phasenr\"aume und Schaltkanten}
+\label{sec:III_2_intuition}
+
+\abbref{fig:III_02} macht sichtbar, weshalb die neun Modellfamilien so unterschiedlich auf Zeitschrittweiten reagieren. Bei~C01 trennt die logarithmisch gestaffelte Monomerverlustrate $L_{\text{loss}}$ den schnellen Zerfall von der langsameren Trimer-Dimer-Umwandlung. Bei~C05 liegen die beiden Schaltschwellen $y_{1,\min} = 2{,}5$ und $y_{1,\max} = 5{,}8$ waagerecht im Phasenraum $(y_2, y_1)$: Nach jedem Moduswechsel schnellt $y_1$ wegen $a = 2{,}7 \cdot 10^6\,\text{s}^{-1}$ nahezu senkrecht innerhalb von Mikrosekunden auf die neue Quasi-Gleichgewichtsgerade $y_1 \approx y_2 + c_2$, w\"ahrend $y_2$ anschlie{\ss}end langsam entlang der Fluchtlinie wandert --- explizite Verfahren bleiben dennoch w\"ahrend des gesamten glatten Driftabschnitts durch die steile Querkontraktion gefesselt. Beim Stiftpendel~C07 zeigt das Phasenportr\"at einen vertikalen Sprung in $\omega$ entlang der Geraden $\phi = -\pi/12$, und bei der Kugelwiege~C12 konzentrieren sich die Spaltber\"uhrungen mit $e = 0{,}2$ in geometrisch verdichteten Sto{\ss}clustern.
+
+\bookfigure[0.96]{../../figures/band3/fig_III_02_argesim_classic_benchmarks.pdf}{Vier klassische ARGESIM-Benchmarks: C01 Lithium-Kinetik (oben links), C05 steifes Hysteresefeld (oben rechts), C07 Stiftpendel-Phasenraum mit Knick bei $\phi_p = -\pi/12$ (unten links) und C12 Spalttrajektorien der Kugelwiege bei $e = 0{,}2$ (unten rechts).}{fig:III_02}
+
+% ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_2_beispiele}
 
-\begin{rechenbeispiel}{Analytische Schaltzeiten und Euler-Grenze bei C05}
+\begin{rechenbeispiel}[Analytische Schaltzeiten und Euler-Grenze bei C05]
 \label{bsp:III_2_c05}
-F\"ur C05 gelte nach schnellem Einschwingen des schnellen Zweigs w\"ahrend Phase~$s = 1$ n\"aherungsweise $x_2(t) \approx b = 3{,}5651205$ bzw.~w\"ahrend einer Aufheizphase mit umgekehrtem Schaltzweig exponentielle Relaxation gegen $b_{\text{on}} > 5{,}8$. Im einfachsten analytischen Grundzyklus $\dot{x}_1 + x_1 = c_s$ mit Anfangswert $x_1(0) = x_0$ lautet die exakte L\"osung
+F\"ur das Zwei-Zustands-System~C05 nach \glref{eq:III_2_c05} lautet die exakte geschlossene Phasenl\"osung ab lokalem Modusbeginn $s = t - t_k$ f\"ur $a \neq b$:
 \[
-  x_1(t) = c_s + (x_0 - c_s) e^{-t}.
+  y_2(s) = c_4 + (y_{2,0} - c_4) e^{-b s}, \qquad
+  y_1(s) = c_2 + c_4 + \frac{a}{a-b}(y_{2,0}-c_4) e^{-b s} + C_1 e^{-a s},
 \]
-Damit ergibt sich die Schaltzeit $t_s$ bis zum Erreichen einer Schwelle $x_{\text{sw}}$ explizit zu
+mit $C_1 = y_{1,0} - c_2 - c_4 - \frac{a}{a-b}(y_{2,0}-c_4)$. Nach wenigen Mikrosekunden ($s \gg 1/a$) verschwindet $C_1 e^{-a s}$ vollst\"andig, und wegen $a / (a-b) \approx 1$ folgt die langsame H\"ullkurve $y_1(s) \approx c_2 + c_4 + (y_{2,0} - c_4) e^{-b s}$. Ausgehend vom Start $(4{,}2;\, 0{,}3)$ in Modus~1 ($c_2 = 0{,}4$, $c_4 = 5{,}5$, Schwelle $y_{1,\max} = 5{,}8$) ergibt sich f\"ur das Erreichen von $y_{1,\max}$ n\"aherungsweise:
 \[
-  t_s = \ln\!\left(\frac{c_s - x_0}{c_s - x_{\text{sw}}}\right).
+  5{,}8 \approx 5{,}9 - 5{,}2\, e^{-b t_1}
+  \quad\Longrightarrow\quad
+  t_1 \approx \frac{1}{3{,}5651205}\ln\!\left(\frac{5{,}2}{0{,}1}\right) \approx 1{,}108306\,\text{s}.
 \]
-F\"ur die vollst\"andige gekoppelte Zwei-Zustands-Gleichung liefert die exakte Faltungsintegration die ersten drei Schaltzeitpunkte $t_1 = 1{,}108306\,\text{s}$, $t_2 = 2{,}129685\,\text{s}$ und $t_3 = 3{,}054153\,\text{s}$. Der Eigenwert $\lambda_2 = -a = -2{,}7 \cdot 10^6$ begrenzt jede explizite Euler-Schrittweite strikt auf $h \le 2/a = 0{,}7407\,\mu\text{s}$ -- unabh\"angig davon, wie glatt $x_1(t)$ zwischen den Schaltpunkten verl\"auft.
+Die exakte gekoppelte Auswertung liefert die ersten drei Schaltzeitpunkte $t_1 = 1{,}108306\,\text{s}$, $t_2 = 2{,}129685\,\text{s}$ und $t_3 = 3{,}054153\,\text{s}$. Der Eigenwert $\lambda_1 = -a = -2{,}7 \cdot 10^6\,\text{s}^{-1}$ begrenzt jede explizite Euler-Schrittweite strikt auf $h \le 2/a = 0{,}7407\,\mu\text{s}$ -- unabh\"angig davon, wie glatt $y_1(t)$ nach Abklingen der Grenzschicht verl\"auft.
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}{Drehimpulssprung am Stiftpendel C07 und Zeno-Reihe beim H\"upfball C21}
+\begin{rechenbeispiel}[Drehimpulssprung am Stiftpendel C07 und Zeno-Reihe beim H\"upfball C21]
 \label{bsp:III_2_c07_c21}
-\textbf{Teil~(a) Stiftpendel C07}: Kurz vor dem Aufprall auf den Stift bei $\phi_p = -\pi/12$ besitze die Masse am Seil $L_1 = 1{,}0\,\text{m}$ aus Startwinkel $\phi_0 = \pi/2$ die Winkelgeschwindigkeit $\omega^- = -\sqrt{2g (\sin 0 - \sin(-\pi/2 + \dots))}$, konkret aus Energieerhaltung $\frac{1}{2} L_1^2 (\omega^-)^2 = g L_1 (\cos\phi_p - \cos\phi_0)$:
+\textbf{Teil~(a) Stiftpendel C07}: Kurz vor dem Aufprall auf den Stift bei $\phi_p = -\pi/12$ besitze die Masse am Seil $L_1 = 1{,}0\,\text{m}$ aus Startwinkel $\phi_0 = \pi/2$ die Winkelgeschwindigkeit aus Energieerhaltung $\frac{1}{2} L_1^2 (\omega^-)^2 = g L_1 (\cos\phi_p - \cos\phi_0)$:
 \[
   \omega^- = -\sqrt{\frac{2 \cdot 9{,}81}{1{,}0}\bigl(\cos(-\pi/12) - \cos(\pi/2)\bigr)}
   = -\sqrt{19{,}62 \cdot 0{,}965926} \approx -4{,}3533\,\text{rad/s}.
@@ -187,19 +197,20 @@ Die zweite Aufprallzeit betr\"agt $t_2 = t_1 (1 + 2e) = 1{,}427843 \cdot 2{,}8 =
 \]
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}{Faltpunkt-Bestimmung der Shockley-Diode in C21}
+\begin{rechenbeispiel}[Faltpunkt-Bestimmung der Shockley-Diode in C21]
 \label{bsp:III_2_c21_diode}
-Gegeben sei $F(b, z) = b - z - R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $U_T = 0{,}02585\,\text{V}$, $R_2 = 50\,\Omega$ und $I_S = 10^{-8}\,\text{A}$. Am Faltpunkt verschwindet die partielle Ableitung nach $z$:
+F\"ur die kanonische C21-Diodengleichung $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 = 20\,\Omega$, $I_S = 10^{-8}\,\text{A}$ und $U_T = 0{,}026\,\text{V}$ verschwindet am Faltpunkt die partielle Ableitung nach $z$:
 \[
-  \frac{\partial F}{\partial z} = -1 - \frac{R_2 I_S}{U_T} e^{z/U_T} = 0
+  \frac{\partial F}{\partial z} = -1 + \frac{R_2 I_S}{U_T} e^{z/U_T} = 0
   \quad\Longleftrightarrow\quad
-  e^{z_\ast / U_T} = \frac{U_T}{R_2 I_S}.
+  e^{z_\ast / U_T} = \frac{U_T}{R_2 I_S} = \frac{0{,}026}{20 \cdot 10^{-8}} = 130\,000.
 \]
-Einsetzen liefert
-\[
-  z_\ast = 0{,}02585 \ln\!\left(\frac{0{,}02585}{50 \cdot 10^{-8}}\right) = 0{,}02585 \cdot \ln(51\,700) \approx 0{,}2804\,\text{V},
-\]
-bzw.~mit konkreter Katalogparametrisierung $z_\ast = 0{,}306158\,\text{V}$ und $b_{\text{turn}} = 0{,}2802\,\text{V}$. F\"ur jedes $b < b_{\text{turn}}$ (bzw.~je nach Polarit\"at auf dem entgegengesetzten Ast) existieren genau zwei L\"osungszweige, die bei zu grober Newton-Startsch\"atzung zu Zweigspr\"ungen in der DAE f\"uhren.
+Einsetzen in $F(b_{\text{turn}}, z_\ast) = 0$ liefert
+\begin{align*}
+  z_\ast &= 0{,}026 \ln(130\,000) \approx 0{,}306158\,\text{V}, \\
+  b_{\text{turn}} &= z_\ast - R_2 I_S (e^{z_\ast / U_T} - 1) = z_\ast - U_T + R_2 I_S \approx 0{,}280158\,\text{V}.
+\end{align*}
+F\"ur jedes $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) besitzt $F(b, z) = 0$ exakt zwei L\"osungszweige ($z_1 = 0{,}200446\,\text{V}$ auf dem Durchlass-Hauptast und $z_2 = 0{,}352082\,\text{V}$ auf dem Sperr-Nebenast); ohne geeignete Schrittweiten- oder Astfortsetzungskontrolle springt ein Newton-Verfahren nahe $b_{\text{turn}}$ unbemerkt zwischen den beiden Zweigen.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -256,78 +267,97 @@ def simulate_c12_cradle(
     return t, x, v, collisions
 \end{lstlisting}
 
+\begin{laborbox}[Rechenlabore: QSS-Pr\"ufung und Revisionspr\"ufung]
+S\"amtliche Referenzmodelle (\texttt{c01\_lithium\_cluster.py}, \texttt{c03\_amplifier.py}, \texttt{c05\_two\_state.py}, \texttt{c21\_state\_events.py}) lassen sich unter \texttt{labs/qss\_pruefung/} mit exakt den publizierten Ereignislisten, LU-Z\"ahlern und Toleranzbudgets vergleichen; \texttt{labs/revisionspruefung/} dokumentiert die bereinigten 57-Konfigurationen-Trefferquoten je Benchmarkmodell.
+\end{laborbox}
+
 % ----------------------------------------------------------------------------
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_2_experimente}
 
-\abbref{fig:III_02} illustriert vier repr\"asentative Klassiker aus den validierten Vergleichssuiten: den Konzentrationsverlauf $(r, 10\,m, 10\,f)$ bei~C01, das steife Hystereseband $[2{,}5;\, 5{,}8]$ bei~C05 im Zeitraum $[0;\, 3{,}5]\,\text{s}$, die Phasenportr\"ats des Stiftpendels~C07 f\"ur die Startwinkel $\phi_0 = \pi/6$ und $\pi/2$ mit der scharfen Geschwindigkeitsdiskontinuit\"at bei $\phi_p = -\pi/12$ sowie die drei Spaltverl\"aufe $y_1, y_2, y_3$ der Kugelwiege~C12 unter ged\"ampften St\"o{\ss}en ($e = 0{,}2$).
+Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, zeigt die vollst\"andige Auswertung die scharfe Trennung der neun Systemklassen entlang Steifigkeit, Invarianten und Ereignisdichte: Bei~C01 werden die Konzentrationskurven $(r, 10\,m, 10\,f)$ von nahezu allen L\"osern bestanden; bei~C05 f\"ullt die Bahn das Hystereseband $[2{,}5;\, 5{,}8]$ bis $t = 3{,}5\,\text{s}$; bei~C07 bildet \texttt{rattle} die Unstetigkeit an $\phi_p = -\pi/12$ auf Maschinengenauigkeit ab; und bei~C12 verdichten sich die St\"o{\ss}e $y_1, y_2, y_3$ f\"ur $e = 0{,}2$.
 
-\bookfigure[0.96]{../../figures/band3/fig_III_02_argesim_classic_benchmarks.pdf}{Vier klassische ARGESIM-Benchmarks: C01 Lithium-Kinetik (oben links), C05 steifes Hysteresefeld (oben rechts), C07 Stiftpendel-Phasenraum mit Knick bei $\phi_p = -\pi/12$ (unten links) und C12 Spalttrajektorien der Kugelwiege bei $e = 0{,}2$ (unten rechts).}{fig:III_02}
-
-\tabref{tab:III_2_matrix} fasst die empirische Bew\"ahrung aller neun Systeme zusammen. Am sch\"arfsten tritt die Spaltung bei~C03 (nur 5/57 erfolgreiche Standardkonfigurationen; \texttt{rk45} erzielt $S$-Fehler von $1{,}06 \cdot 10^{-6}$, w\"ahrend unskaliertes QSS2 auf $7{,}738$ abf\"allt) und bei~C05 ($0/57$ in der Standardauswahl, erst $100\,\%$ durch implizite Radau/BDF-Steifigkeitsl\"oser in der 138-Studie) hervor. Bei C07 weichen eigene Polarkoordinaten-Referenzl\"aufe \"uber alle acht Schaltzeiten h\"ochstens um $0{,}611\,\text{ms}$ von Grujic \cite{grujic2021c07} ab, w\"ahrend eine unzul\"assige Linearisierung von $\sin\phi$ zu Phasenfehlern von $11{,}44$ bis $116{,}65\,\text{ms}$ f\"uhrt.
+\tabref{tab:III_2_matrix} fasst die empirische Bew\"ahrung aller neun Systeme zusammen. Am sch\"arfsten tritt die Spaltung bei~C03 (nur $4/57$ erfolgreiche Standardkonfigurationen; \texttt{rk45} erzielt $S$-Fehler von $1{,}06 \cdot 10^{-6}$, w\"ahrend unskaliertes QSS2 auf $7{,}738$ abf\"allt) und bei~C05 ($0/57$ in der Standardauswahl, erst $100\,\%$ durch implizite Radau/BDF-Steifigkeitsl\"oser in der 138-Studie) hervor. Bei C07 weichen eigene Polarkoordinaten-Referenzl\"aufe \"uber alle acht Schaltzeiten h\"ochstens um $0{,}611\,\text{ms}$ von Grujic \cite{grujic2021c07} ab, w\"ahrend eine unzul\"assige Linearisierung von $\sin\phi$ zu Phasenfehlern von $11{,}44$ bis $116{,}65\,\text{ms}$ f\"uhrt.
 
 \begin{table}[htbp]
   \centering
   \caption{Bew\"ahrungs\"ubersicht der neun klassischen ARGESIM-Systeme (57-Konfigurationen-Erweiterungssuite und erg\"anzende Spezialstudien).}
   \label{tab:III_2_matrix}
-  \begin{tabular}{llp{4.6cm}p{4.6cm}}
+  {\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}llXX@{}}
     \toprule
     Modell & Systemklasse & Treffer (57er-Suite) / Befund & Empfohlener L\"oserkern \\
     \midrule
-    C01 & Lineare/bilin. ODE & Hochgradig zuverl\"assig (alle 5 Verlustraten) & \texttt{rk45}, QSS2/QSS3 \\
-    C03 & Steife Schalt-ODE ($10^8$) & 5/57; \texttt{rk45} $1{,}06 \cdot 10^{-6}$, QSS2 $7{,}738$ & Affine Matrixexp., BDF/Radau \\
+    C01 & Bilin.\ Reaktions-ODE & Hochgradig zuverl\"assig (alle 5 Verlustraten) & \texttt{rk45}, QSS2/QSS3 \\
+    C03 & Steife Schalt-ODE ($10^8$) & 4/57; \texttt{rk45} $1{,}06 \cdot 10^{-6}$, QSS2 $7{,}738$ & Affine Matrixexp., BDF/Radau \\
     C05 & Steife Hysterese & 0/57 Standard; erst \texttt{radau}/\texttt{bdf} bestehen & Implizite DAE/ODE + Ereignistor \\
-    C07 & Geschaltete ODE / DAE & 28/57; $\Delta t_{\text{Grujic}} \le 0{,}611\,\text{ms}$ & DOP853 (polar), RATTLE (kart.) \\
-    C11 & 9D-SCARA-Robotik & 52/57 im $0{,}1\,\text{ms}$-Fenster & Adaptives RK + Ereignisfilter \\
-    C12 & Kollisionskaskade & 53/57; QSS2 36 RHS vs.~\texttt{rk45} 148 RHS & Ereigniskalender / QSS2 \\
+    C07 & Geschaltete ODE / DAE & 26/57; $\Delta t_{\text{Grujic}} \le 0{,}611\,\text{ms}$ & DOP853 (polar), RATTLE (kart.) \\
+    C11 & 9D-SCARA-Robotik & 49/57 im $0{,}1\,\text{ms}$-Fenster & Adaptives RK + Ereignisfilter \\
+    C12 & Kollisionskaskade & 51/57; QSS2 36 RHS vs.~\texttt{rk45} 148 RHS & Ereigniskalender / QSS2 \\
     C15 & St\"uckw. Bolus-ODE & Exakt bei Spaltung an $k\tau$ & Phasenspalt-RK + MC (1000) \\
     C17R & ODE vs.~CA (SIR) & Invariant $S+I+R = 10\,000$ & RK45 (ODE), synchroner FHP-I \\
     C21 & Diode-DAE / Zeno & 149 Schaltungen; IDAS-Res.~$2{,}19 \cdot 10^{-10}$ & IDAS (DAE), Vorzeichen-Rooter \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}}
 \end{table}
 
 % ----------------------------------------------------------------------------
 \section{Grenzen, Fehlermuster und Diagnose-Checkliste}
 \label{sec:III_2_grenzen}
 
-\begin{fehlerquelle}{Typische Fallstricke bei klassischen ARGESIM-Benchmarks}
+\begin{fehlerquelle}[Typische Fallstricke bei klassischen ARGESIM-Benchmarks]
 \begin{enumerate}
-  \item \textbf{Versteckte Steifigkeit in Schaltnetzen (C03/C05)}: Ein unauff\"alliges Zwei- oder Vier-Zustandsmodell kann durch $R_{\text{off}}/R_{\text{on}} = 10^8$ oder $a = 2{,}7 \cdot 10^6$ explizite Verfahren zu Millionen von Mikroschritten zwingen.
+  \item \textbf{Versteckte Steifigkeit in Schaltnetzen (C03/C05)}: Ein unauff\"alliges Zwei- oder Vier-Zustandsmodell kann durch $R_{\text{off}}/R_{\text{on}} = 10^8$ oder $a = 2{,}7 \cdot 10^6\,\text{s}^{-1}$ explizite Verfahren zu Millionen von Mikroschritten zwingen.
   \item \textbf{Fehlende Impulstransformation bei L\"angenwechsel (C07)}: Wer beim Stiftkontakt lediglich $L_1 \to L_2$ umschaltet, ohne $\omega^+ = (L_1/L_2)\omega^-$ zu setzen, verletzt die Drehimpulserhaltung massiv.
   \item \textbf{Wurzelverlust bei H\"aufungspunkten (C21-H\"upfball)}: Polynomiale QSS3/QSS4-Pr\"adiktoren d\"urfen doppelte Nullstellen am Boden nicht \"ubergehen; vor jeder Zeno-N\"aherung ist ein Vorzeichen-Bracketing Pflicht.
   \item \textbf{Inkonsistente Zellularautomaten-Kalibrierung (C17R)}: Lineares Gleichsetzen $\gamma = c\alpha/N$ statt der logarithmischen Zuordnung \glref{eq:III_2_c17r_calib} erzeugt bei gr\"o{\ss}eren Infektionswahrscheinlichkeiten systematischen Zeitversatz.
 \end{enumerate}
 \end{fehlerquelle}
 
-\begin{merksatz}{Auswahlregel f\"ur klassische ODE-, DAE- und Sto{\ss}systeme}
-Nichtlineare, nichtsteife Oszillatoren und Roboter (C01, C07, C11) bevorzugen hochgradige adaptive Runge-Kutta-Verfahren (\texttt{dop853}, \texttt{rk45}); Schaltnetze mit hohem Steifigkeitsverh\"altnis (C03, C05, C21) verlangen implizite L\"oser (\texttt{radau}, \texttt{bdf}, IDAS) oder analytische Matrixexponential-Stepper; diskrete Ereignisketten ohne Steifigkeit (C12) lassen sich besonders effizient per lokalem Ereigniskalender oder QSS2 l\"osen.
+\begin{merksatz}[Auswahlregel f\"ur klassische ODE-, DAE- und Sto{\ss}systeme]
+Nichtlineare, nichtsteife Oszillatoren und Roboter (C01, C07, C11) bevorzugen hochgradige adaptive Runge--Kutta-Verfahren (\texttt{dop853}, \texttt{rk45}); Schaltnetze mit hohem Steifigkeitsverh\"altnis (C03, C05, C21) verlangen implizite L\"oser (\texttt{radau}, \texttt{bdf}, IDAS) oder analytische Matrixexponential-Stepper; diskrete Ereignisketten ohne Steifigkeit (C12) lassen sich besonders effizient per lokalem Ereigniskalender oder QSS2 l\"osen.
 \end{merksatz}
 
 % ----------------------------------------------------------------------------
 \section{Zusammenfassung und gestufte \"Ubungsaufgaben}
 \label{sec:III_2_zusammenfassung}
 
-Die neun klassischen ARGESIM-Benchmarks decken das volle Spektrum kontinuierlicher und st\"uckweise glatter Dynamiken ab: Reaktionsgleichgewichte (C01), steife Schalter (C03, C05), nichtglatte Impulsspr\"unge und DAE-Zwangsbedingungen (C07, C11), Ereignis-Kaskaden (C12), phasengetrennte Verz\"ogerungen (C15), diskret-kontinuierliche Br\"ucken (C17R) sowie Dioden-Faltpunkte und Zeno-Reihen (C21). Damit ist das Fundament gelegt f\"ur rein ereignisdiskrete und geregelte Hybridsysteme im n\"achsten Kapitel~\kapref{ch:III_3}.
+Die neun klassischen ARGESIM-Benchmarks decken das volle Spektrum kontinuierlicher und st\"uckweise glatter Dynamiken ab: Reaktionsgleichgewichte (C01), steife Schalter (C03, C05), nichtglatte Impulsspr\"unge und DAE-Zwangsbedingungen (C07, C11), Ereignis-Kaskaden (C12), phasengetrennte Verz\"ogerungen (C15), diskret-kontinuierliche Br\"ucken (C17R) sowie Dioden-Faltpunkte und Zeno-Reihen (C21). Damit ist das Fundament gelegt f\"ur rein ereignisdiskrete und geregelte Hybridsysteme im n\"achsten \kapref{ch:III_3}.
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Welche Erhaltungsgr\"o{\ss}e gilt im Lithium-Cluster-Modell~C01 f\"ur $P = 0$ und $L_{\text{loss}} = 0$, und warum ist die Zustandsreihenfolge $(r, m, f)$ asymmetrisch gewichtet?
+  \item Weshalb scheitern explizite Verfahren bei~C05 noch Stunden nach dem Abklingen der Anfangsgrenzschicht an derselben Schrittweitenbeschr\"ankung?
+  \item Warum verschwindet das zweite Wurzelpaar der Shockley-Diode oberhalb von $b_{\text{turn}}$ statt unterhalb von $b_{\text{turn}}$?
+  \item Welche physikalische Bedingung erzwingt beim Stiftpendel~C07 den Geschwindigkeitsfaktor $L_1 / L_2$?
+\end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.2]
 \begin{aufgabe}[Basis]{Steifigkeitsschranke und Schrittzahl bei C05}
 \label{ex:III_2_1}
-Der Hystereseschalter~C05 besitzt den schnellen Eigenwert $\lambda_2 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$. Berechnen Sie die maximale Schrittweite f\"ur das explizite Euler-Verfahren und f\"ur \texttt{dop54} (Stabilit\"atsgrenze $x_5 = 3{,}306568$) sowie die jeweils mindestens erforderliche Schrittzahl \"uber das Integrationsintervall $[0;\, 3{,}5]\,\text{s}$. \loesungsverweis{sol:III_2_1}
+Der Hystereseschalter~C05 besitzt den schnellen Eigenwert $\lambda_1 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$. Berechnen Sie die maximale Schrittweite f\"ur das explizite Euler-Verfahren und f\"ur \texttt{dop54} (Stabilit\"atsgrenze $x_5 = 3{,}306568$) sowie die jeweils mindestens erforderliche Schrittzahl \"uber das Integrationsintervall $[0;\, 3{,}5]\,\text{s}$. \loesungsverweis{sol:III_2_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Analyse]{Stiftpendel C07 und RATTLE-Projektion}
+\begin{aufgabe}[Transfer]{Stiftpendel C07 und RATTLE-Projektion}
 \label{ex:III_2_2}
 Ein Pendel der L\"ange $L_1 = 1{,}0\,\text{m}$ startet ruhend bei $\phi_0 = \pi/3$ und trifft bei $\phi_p = -\pi/12$ auf einen Stift, der die L\"ange auf $L_2 = 0{,}4\,\text{m}$ verk\"urzt ($g = 9{,}81\,\text{m/s}^2$). Berechnen Sie $\omega^-$ unmittelbar vor dem Stiftkontakt, $\omega^+$ direkt danach sowie die verbleibende maximale Auslenkung im verk\"urzten Schwung. \loesungsverweis{sol:III_2_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Implementierung]{Inelastische Kugelwiege C12 und SIR-Kalibrierung C17R}
+\begin{aufgabe}[Transfer]{Inelastische Kugelwiege C12 und SIR-Kalibrierung C17R}
 \label{ex:III_2_3}
 Vier gleiche Kugeln ($r = 0{,}05\,\text{m}$) liegen bei $x_0 = (0{,}0;\, 0{,}1;\, 0{,}2;\, 0{,}3)\,\text{m}$, bis Kugel~1 mit $v_1(0) = 1{,}0\,\text{m/s}$ aufruhende Kugeln st\"o{\ss}t. Berechnen Sie die Geschwindigkeiten nach den ersten drei paarweisen St\"o{\ss}en f\"ur $e = 0{,}5$. Kalibrieren Sie au{\ss}erdem f\"ur~C17R ($N = 10\,000, c = 8, \alpha = 0{,}05, \beta = 0{,}10$) die exakten ODE-Konstanten $(\gamma, \delta)$ im Vergleich zur linearen N\"aherung. \loesungsverweis{sol:III_2_3}
 \end{aufgabe}
 
 \begin{aufgabe}[Transfer]{Zeno-Grenze und Shockley-Faltpunkt C21}
 \label{ex:III_2_4}
-Ein H\"upfball startet aus $y_0 = 5{,}0\,\text{m}$ mit Restitution $e = 0{,}8$ ($g = 9{,}81\,\text{m/s}^2$). Berechnen Sie $t_1$, $t_2$ und den Zeno-H\"aufungspunkt $T_\ast$. Leiten Sie zudem f\"ur eine Dioden-Zwangsgleichung $F(b,z) = b - z - 100 \cdot 10^{-8}(\exp(z/0{,}025) - 1) = 0$ den Faltpunkt $z_\ast$ und den zugeh\"origen Umkehrwert $b_{\text{turn}}$ exakt her. \loesungsverweis{sol:III_2_4}
+Ein H\"upfball startet aus $y_0 = 5{,}0\,\text{m}$ mit Restitution $e = 0{,}8$ ($g = 9{,}81\,\text{m/s}^2$). Berechnen Sie $t_1$, $t_2$ und den Zeno-H\"aufungspunkt $T_\ast$. Leiten Sie zudem f\"ur eine Dioden-Zwangsgleichung $F(b,z) = b - z + 100 \cdot 10^{-8}(\exp(z/0{,}025) - 1) = 0$ den Faltpunkt $z_\ast$ und den zugeh\"origen Umkehrwert $b_{\text{turn}}$ exakt her. \loesungsverweis{sol:III_2_4}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Erhaltungsinvariante in C01 und steife Empfindlichkeit in C05/C21}
+\label{ex:III_2_5}
+\begin{enumerate}
+  \item Zeigen Sie direkt aus dem Reaktionssystem \glref{eq:III_2_c01}, dass f\"ur die gewichtete Atomzahl $M(t) = 3 r(t) + 2 m(t) + f(t)$ gilt: $\dot{M} = P - L_{\text{loss}} f$. Berechnen Sie den Startwert $M(0)$ f\"ur $(84{,}99;\, 1{,}674;\, 9{,}975)$ und erkl\"aren Sie, warum ein unskalierter QSS-L\"oser diese Erhaltungsgr\"o{\ss}e bei $L_{\text{loss}} = 10^4\,\text{s}^{-1}$ verletzen kann.
+  \item Bestimmen Sie f\"ur C21 ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$) die beiden Zweigwurzeln an $b = 0{,}20\,\text{V}$ mittels zwei Newton-Schritten ab $z^{(0)} = 0{,}20\,\text{V}$ bzw.\ $z^{(0)} = 0{,}36\,\text{V}$ und diskutieren Sie die Konditionszahl $(\partial F/\partial z)^{-1}$ nahe $b_{\text{turn}} = 0{,}280158\,\text{V}$. \loesungsverweis{sol:III_2_5}
+\end{enumerate}
 \end{aufgabe}
 \end{uebungsblock}

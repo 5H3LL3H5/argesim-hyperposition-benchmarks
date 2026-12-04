@@ -234,7 +234,7 @@ Abziehen dieses Anteils nach \glref{eq:I_8_rattle_v} liefert die neue Geschwindi
   - 0{,}04054504\begin{pmatrix} 0{,}98854140 \\ 0{,}15095000 \end{pmatrix}
   = \begin{pmatrix} -0{,}15466646 \\ 1{,}01287973 \end{pmatrix}\,\unit{m/s}.
 \]
-Probe: $\statevec{q}_1\transpose \statevec{v}_1 = 0{,}98854140\cdot(-0{,}15466646) + 0{,}15095\cdot 1{,}01287973 \approx \scinum{0}{0}\,\unit{m^2/s}$.
+Probe: $\statevec{q}_1\transpose \statevec{v}_1 = 0{,}98854140\cdot(-0{,}15466646) + 0{,}15095\cdot 1{,}01287973 \approx 0\,\unit{m^2/s}$.
 \end{rechenbeispiel}
 
 \begin{rechenbeispiel}[RC-DAE und konsistente Initialisierung am nichtlinearen Ast]
@@ -298,10 +298,10 @@ print(f"Reversibility err: dq={math.dist(qr, q0):.3e}, dv={math.dist(vr, v0):.3e
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: DAE-Bindungen, singul\"are St\"orung und RATTLE-Phase]
-Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_pendel.py} verifiziert vier unabh\"angige Pr\"ufaufgaben (sowie vertiefte DAE-Tests in \texttt{labs/revisionspruefung/} und \texttt{tests/test\_verif\_dae\_rattle.py}):
+Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_pendel.py} verifiziert vier unabh\"angige Pr\"ufaufgaben (sowie vertiefte DAE-Tests in \texttt{labs/revisionspruefung/}, \texttt{tests/test\_dae.py} und \texttt{tests/test\_verif\_m2\_solvers.py}):
 \begin{enumerate}
   \item \textbf{RC-DAE:} Exakte R\"uckw\"arts-Euler-L\"osung ($U_1 = 0{,}238095238\,\unit{V}$, $I_1 = 2{,}380952381\,\unit{mA}$) gepr\"uft bis auf wenige ULPs.
-  \item \textbf{Kraftfreier Rotor (\texttt{rattle}):} Bei $\ell = 1\,\unit{m}$, $\abs{\statevec{v}} = 1\,\unit{m/s}$ bis $T = 1\,\unit{s}$ bleiben $\abs{\norm{\statevec{q}} - 1} \le 8\,\macheps$ und $\abs{\statevec{q}\transpose \statevec{v}} \le 16\,\macheps$. Der Phasenfehler betr\"agt bei $\hstep = 0{,}1\,\unit{s}$ exakt $+0{,}00167421\,\unit{rad}$ (Budget $0{,}00169214\,\unit{rad}$) und sinkt bei $\hstep = 0{,}05\,\unit{s}$ auf $+0{,}00041714\,\unit{rad}$ --- ein Verh\"altnis von $4{,}014 \approx 2^2$, das die quadratische Konvergenzordnung belegt!
+  \item \textbf{Kraftfreier Rotor (\texttt{rattle}):} Bei $\ell = 1\,\unit{m}$, $\abs{\statevec{v}} = 1\,\unit{m/s}$ bis $T = 1\,\unit{s}$ bleiben $\abs{\norm{\statevec{q}} - 1} \le 8\,\macheps$ und $\abs{\statevec{q}\transpose \statevec{v}} \le 16\,\macheps$. Der Phasenfehler betr\"agt bei $\hstep = 0{,}1\,\unit{s}$ exakt $+0{,}00167421\,\unit{rad}$ (Budget $0{,}00169198\,\unit{rad}$) und sinkt bei $\hstep = 0{,}05\,\unit{s}$ auf $+0{,}00041714\,\unit{rad}$ --- ein Verh\"altnis von $4{,}014 \approx 2^2$, das die quadratische Konvergenzordnung belegt!
   \item \textbf{Nichtlinearer Bindungsast ($z^2 + y - 1 = 0$):} Vergleich von $5$ Newton-Schritten mit der ausl\"oschungsfreien Wurzel bei $\hstep = 0{,}5$: $y = 0{,}390388203$, $z = 0{,}780776406$ gegen\"uber exaktem ODE-Ast $z(0{,}5) = 0{,}75$, $y(0{,}5) = 0{,}4375$.
   \item \textbf{Vorw\"arts-R\"uckw\"arts-Symmetrie:} Ein Schritt $+0{,}01\,\unit{s}$ und unmittelbar zur\"uck $-0{,}01\,\unit{s}$ stellt $(\statevec{q}_0, \statevec{v}_0)$ bis auf Rundungsrauschen ($< 64\,\macheps/\hstep$) exakt wieder her.
 \end{enumerate}

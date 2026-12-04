@@ -258,11 +258,25 @@ def c18_digitized_data(*, sampling_hz: int = 100) -> tuple[C18DataSet, C18DataSe
     curves = _figure_curves()
 
     def dataset(start, figure):
+        if sampling_hz == 100:
+            provenance = (
+                f"digitized official C18 Figure {figure}, PDF vector traces on a 100 Hz grid"
+            )
+        elif sampling_hz < 100:
+            provenance = (
+                f"digitized official C18 Figure {figure}, {sampling_hz} Hz "
+                f"subsampled from 100 Hz PDF vector traces"
+            )
+        else:
+            provenance = (
+                f"digitized official C18 Figure {figure}, {sampling_hz} Hz "
+                f"resampled from 100 Hz PDF vector traces"
+            )
         return C18DataSet(
             resample(curves[start]),
             resample(curves[start + 1]),
             float(sampling_hz),
-            f"digitized official C18 Figure {figure}, PDF vector traces on a 100 Hz grid",
+            provenance,
             "digitized",
             C18_FIGURE_PDF_SHA256,
         )

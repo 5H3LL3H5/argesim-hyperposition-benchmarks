@@ -6,8 +6,12 @@ import sys
 from fractions import Fraction as Q
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "beispiele"))
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+for _cand in (HERE / "beispiele", ROOT / "beispiele"):
+    if _cand.is_dir():
+        sys.path.insert(0, str(_cand))
+        break
 
 from ereignis import brent, rk4_dense
 from fourier_operator import fft
@@ -130,7 +134,11 @@ def benchmark_probes():
     upwind = Q(1, 2 + pe)
     assert (central, upwind) == (Q(-1, 2), Q(1, 6))
 
-    metrics_path = (Path(__file__).resolve().parents[2] / "cp2_feldlabor/results/rope/rope-metrics.json")
+    metrics_candidates = (
+        Path(__file__).resolve().parents[2] / "cp2_feldlabor/results/rope/rope-metrics.json",
+        HERE / "cp2_feldlabor/rope/rope-metrics.json",
+    )
+    metrics_path = next((p for p in metrics_candidates if p.is_file()), metrics_candidates[0])
     metrics = json.loads(metrics_path.read_text())
     at_five = metrics["canonical"]["501"][0]
     assert at_five["time_s"] == 5.0

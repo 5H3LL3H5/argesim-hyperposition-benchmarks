@@ -1,6 +1,7 @@
 """Ereigniskern f\u00fcr glatte Phasen. Python >= 3.10, Standardbibliothek."""
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 
 
 @dataclass(frozen=True)
@@ -48,15 +49,20 @@ def brent(f, left, right, xtol) -> float | EventBracket:
     bisected = True
 
     for _ in range(512):
-        mid = a + (b - a) / 2
+        lo, flo, hi, fhi = (a, fa, b, fb) if a < b else (b, fb, a, fa)
+        mid = lo + 0.5 * (hi - lo)
         if not math.isfinite(mid):
-            mid = a / 2 + b / 2
-        if max(abs(mid - a), abs(b - mid)) <= xtol:
-            return mid
-        if mid == a or mid == b:
-            if a < b:
-                return EventBracket(a, b, fa, fb)
-            return EventBracket(b, a, fb, fa)
+            mid = 0.5 * lo + 0.5 * hi
+        if max(abs(mid - lo), abs(hi - mid)) <= xtol:
+            exact_tol = Fraction(xtol)
+            exact_mid = Fraction(mid)
+            if (
+                exact_mid - Fraction(lo) <= exact_tol
+                and Fraction(hi) - exact_mid <= exact_tol
+            ):
+                return mid
+        if mid == lo or mid == hi:
+            return EventBracket(lo, hi, flo, fhi)
 
         # Inverse quadratische Interpolation, sonst ein Sekantenschritt.
         # Skalierung schuetzt auch sehr kleine Waechterwerte beim Dividieren.

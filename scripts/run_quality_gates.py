@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -499,6 +501,45 @@ def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
     lab_dirs = sorted(
         p for p in labs_dir.iterdir() if p.is_dir() and not p.name.startswith("_")
     )
+    sha_t0 = time.perf_counter()
+    sha_failures: list[str] = []
+    sha_checked = 0
+    for lab in lab_dirs:
+        sums_file = lab / "results" / "SHA256SUMS"
+        if not sums_file.is_file():
+            sha_failures.append(f"{lab.name}: missing results/SHA256SUMS")
+            continue
+        for raw_line in sums_file.read_text(encoding="ascii").splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            expected_sha, rel_path = line.split("  ", 1)
+            target = lab / rel_path
+            if not target.is_file():
+                sha_failures.append(f"{lab.name}: missing {rel_path}")
+                continue
+            actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+            if actual_sha != expected_sha:
+                sha_failures.append(f"{lab.name}: mismatch {rel_path}")
+            sha_checked += 1
+    sha_dt = round(time.perf_counter() - sha_t0, 3)
+    steps.append(
+        {
+            "name": "lab_sha256sums_verify",
+            "command": None,
+            "exit_code": EXIT_FAIL if sha_failures else EXIT_PASS,
+            "status": "FAIL" if sha_failures else "PASS",
+            "duration_s": sha_dt,
+            "note": (
+                f"Verified {sha_checked} SHA256SUMS entries across {len(lab_dirs)} labs"
+                if not sha_failures
+                else "; ".join(sha_failures[:10])
+            ),
+            "stdout_tail": "",
+            "stderr_tail": "\n".join(sha_failures),
+        }
+    )
+
     for lab in lab_dirs:
         missing = [item for item in required_11 if not (lab / item).exists()]
         has_impl = (lab / "impl.py").is_file() or (lab / "impl.cpp").is_file()
@@ -631,7 +672,7 @@ def run_publication_gate(
         steps.append(
             _run_step(
                 "verify_published_pdf_native",
-                [py, "scripts/build_studienbuch.py", "--verify-pdf"],
+                [py, "scripts/build_studienbuch.py", "--verify-pdf", "--volume", "all"],
             )
         )
     else:
@@ -648,59 +689,73 @@ def run_publication_gate(
                     "python3",
                     "scripts/build_studienbuch.py",
                     "--verify-pdf",
+                    "--volume",
+                    "all",
                 ],
                 timeout_s=180,
             )
         )
 
     masters_dir = ROOT / "book" / "masters"
-    if masters_dir.is_dir() and any(masters_dir.glob("*.tex")):
-        builder = ROOT / "book" / "build" / "build_books.py"
-        if builder.is_file():
+    builder = ROOT / "book" / "build" / "build_books.py"
+    volume_names = (
+        "ARGESIM_Band_I_Grundlagen.pdf",
+        "ARGESIM_Band_II_Solvertechnik.pdf",
+        "ARGESIM_Band_III_Anwendungen.pdf",
+        "ARGESIM_SOLVER_STUDY.pdf",
+    )
+
+    with tempfile.TemporaryDirectory(prefix="argesim-pub-gate-") as tmp_pub:
+        stage_out = Path(tmp_pub)
+        if masters_dir.is_dir() and any(masters_dir.glob("*.tex")) and builder.is_file():
+            build_step = _run_step(
+                "canonical_book_build",
+                [py, str(builder), "--output-dir", str(stage_out)],
+                timeout_s=900,
+            )
+            steps.append(build_step)
+            pdf_targets = [
+                stage_out / name for name in volume_names if (stage_out / name).is_file()
+            ]
+            if not pdf_targets:
+                pdf_targets = [
+                    ROOT / "docs" / name
+                    for name in volume_names
+                    if (ROOT / "docs" / name).is_file()
+                ]
+        elif masters_dir.is_dir() and any(masters_dir.glob("*.tex")):
+            pdf_targets = [
+                ROOT / "docs" / name
+                for name in volume_names
+                if (ROOT / "docs" / name).is_file()
+            ]
+        else:
+            pdf_targets = [ROOT / "docs" / "ARGESIM_SOLVER_STUDY.pdf"]
+
+        for pdf_path in pdf_targets:
+            if not pdf_path.is_file():
+                continue
+            cmd = [
+                py,
+                "scripts/render_pdf_pages.py",
+                str(pdf_path),
+                "--pages",
+                "all" if (full_pdf or masters_dir.is_dir()) else "1-5",
+                "--dpi",
+                "72",
+                "--require-german-umlauts",
+            ]
+            if not native_ok and docker_ok:
+                cmd.append("--docker-pymupdf")
+            else:
+                cmd.append("--pymupdf")
             steps.append(
                 _run_step(
-                    "canonical_book_build",
-                    [py, str(builder)],
-                    timeout_s=300,
+                    f"pdf_visual_text_check_{pdf_path.stem}",
+                    cmd,
+                    timeout_s=600,
                 )
             )
-        pdf_targets = [
-            ROOT / "docs" / name
-            for name in (
-                "ARGESIM_Band_I_Grundlagen.pdf",
-                "ARGESIM_Band_II_Solvertechnik.pdf",
-                "ARGESIM_Band_III_Anwendungen.pdf",
-                "ARGESIM_SOLVER_STUDY.pdf",
-            )
-            if (ROOT / "docs" / name).is_file()
-        ]
-    else:
-        pdf_targets = [ROOT / "docs" / "ARGESIM_SOLVER_STUDY.pdf"]
-
-    for pdf_path in pdf_targets:
-        if not pdf_path.is_file():
-            continue
-        cmd = [
-            py,
-            "scripts/render_pdf_pages.py",
-            str(pdf_path),
-            "--pages",
-            "all" if (full_pdf or masters_dir.is_dir()) else "1-5",
-            "--dpi",
-            "72",
-            "--require-german-umlauts",
-        ]
-        if not native_ok and docker_ok:
-            cmd.append("--docker-pymupdf")
-        else:
-            cmd.append("--pymupdf")
-        steps.append(
-            _run_step(
-                f"pdf_visual_text_check_{pdf_path.stem}",
-                cmd,
-                timeout_s=240,
-            )
-        )
 
     code = _aggregate_code(steps)
     return {

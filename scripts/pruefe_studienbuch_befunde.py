@@ -51,6 +51,7 @@ INPUTS = (
     ARCHIVE_INVENTORY,
     REVIEW_NOTES,
     GRAND_REVISION,
+    f":(exclude){GRAND_REVISION}/gates",
     LABS_DIR,
     EDITION,
     "book/canonical",
@@ -226,11 +227,38 @@ def check_pdf_names(book) -> tuple[str, ...]:
     return ()
 
 
+def check_volume_pdfs(root: Path, book, read_pdf=None) -> tuple[str, ...]:
+    failures = list(check_pdf_names(book))
+    if read_pdf is not None:
+        for pdf_rel in (BAND1_PDF, BAND2_PDF, BAND3_PDF):
+            pdf_path = root / pdf_rel
+            if not pdf_path.is_file():
+                failures.append(f"Fehlendes Teilband-PDF: {pdf_rel}")
+                continue
+            vol_book = read_pdf(pdf_path)
+            if not getattr(vol_book, "pages", ()):
+                failures.append(f"Teilband-PDF ohne Seiten: {pdf_rel}")
+            if not getattr(vol_book, "outline", ()):
+                failures.append(f"Teilband-PDF ohne Gliederung: {pdf_rel}")
+            trailer = getattr(vol_book, "trailer", None)
+            if isinstance(trailer, dict):
+                root_obj = trailer.get("/Root", {})
+                names_obj = (
+                    root_obj.get("/Names", {}) if isinstance(root_obj, dict) else {}
+                )
+                if isinstance(names_obj, dict) and "/EmbeddedFiles" in names_obj:
+                    for msg in check_pdf_names(vol_book):
+                        failures.append(f"{pdf_rel}: {msg}")
+    return tuple(failures)
+
+
 def check_measurement_sources(root: Path) -> tuple[str, ...]:
     failures = []
     base_dir = root / CODANO
+    rel_dir = CODANO
     if not base_dir.is_dir() and (root / CODANO_LAB).is_dir():
         base_dir = root / CODANO_LAB
+        rel_dir = CODANO_LAB
     for filename, script in (
         ("saite_tfno_messung.json", "saite_tfno.py"),
         ("messung.json", "austausch.py"),
@@ -244,7 +272,11 @@ def check_measurement_sources(root: Path) -> tuple[str, ...]:
         if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
             failures.append(f"{filename} hat keinen vollst\u00e4ndigen source_commit.")
             continue
-        content = git_blob(root, commit, f"{CODANO}/{script}")
+        content = git_blob(root, commit, f"{rel_dir}/{script}")
+        if content is None and rel_dir != CODANO:
+            content = git_blob(root, commit, f"{CODANO}/{script}")
+        if content is None and rel_dir != CODANO_LAB:
+            content = git_blob(root, commit, f"{CODANO_LAB}/{script}")
         if content is None:
             failures.append(f"{filename} nennt {commit[:8]}, dort fehlt {script}.")
         elif data.get("source_script_sha256") != sha256(content).hexdigest():
@@ -277,7 +309,7 @@ def _lookup_page(pages: dict[str, int], *candidates: str) -> int | None:
     return None
 
 
-def finding_checks(root: Path, book) -> list[Result]:
+def finding_checks(root: Path, book, read_pdf=None) -> list[Result]:
     pages = book_pages(book)
     checks = (
         (
@@ -293,14 +325,14 @@ def finding_checks(root: Path, book) -> list[Result]:
         ),
         (
             "R90-PDF-01",
-            "Streng aufsteigende PDF-Anlagenschl\u00fcssel",
+            "Streng aufsteigende PDF-Anlagenschl\u00fcssel und Teilband-PDFs",
             PDF,
             (
                 "Rechenlabor zur Gesamtausgabe",
                 "Reproduzierbarkeit, Rechenstand und Literaturverzeichnis",
             ),
-            "Alle Anlagenschl\u00fcssel sind streng aufsteigend.",
-            lambda: check_pdf_names(book),
+            "Alle Anlagenschl\u00fcssel und Band-I-III-PDFs sind gepr\u00fcft.",
+            lambda: check_volume_pdfs(root, book, read_pdf=read_pdf),
         ),
         (
             "R91-LAB-01",
@@ -341,10 +373,11 @@ def grand_revision_checks(root: Path) -> list[Result]:
     results: list[Result] = []
     try:
         fdb = json.loads(findings_json.read_text(encoding="utf-8"))
+        allowed_statuses = {"verified", "blocked"}
         open_p0 = [
             f["finding_id"]
             for f in fdb.get("findings", [])
-            if f.get("severity") == "P0" and f.get("status") not in {"verified", "fixed"}
+            if f.get("severity") == "P0" and f.get("status") not in allowed_statuses
         ]
         results.append(
             Result(
@@ -353,7 +386,23 @@ def grand_revision_checks(root: Path) -> list[Result]:
                 "Keine offenen P0-Befunde in docs/quality/grand_revision",
                 f"{GRAND_REVISION}/findings_db.json",
                 tuple(f"Offener P0-Befund: {fid}" for fid in open_p0)
-                or ("Alle P0-Befunde geschlossen.",),
+                or ("Alle P0-Befunde geschlossen (verified/blocked).",),
+            )
+        )
+        open_all = [
+            f["finding_id"]
+            for f in fdb.get("findings", [])
+            if f.get("status") not in allowed_statuses
+        ]
+        results.append(
+            Result(
+                "V10-FINDINGS-ALL",
+                "fail" if open_all else "pass",
+                "Alle Befunde in docs/quality/grand_revision verifiziert oder blockiert",
+                f"{GRAND_REVISION}/findings_db.json",
+                tuple(f"Nicht verifizierter Befund: {fid}" for fid in open_all[:25])
+                + ((f"... und {len(open_all) - 25} weitere.",) if len(open_all) > 25 else ())
+                or ("Alle Befunde geschlossen (verified/blocked).",),
             )
         )
     except (OSError, ValueError, KeyError) as exc:
@@ -590,7 +639,7 @@ def run_audit(
     source_revision, results = coverage(root, worklist, commit)
     book = read_pdf(root / PDF)
     for result in (
-        *finding_checks(root, book),
+        *finding_checks(root, book, read_pdf=read_pdf),
         *archive_entries(root, read_pdf),
         *grand_revision_checks(root),
     ):

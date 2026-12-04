@@ -3,7 +3,11 @@
 
 \IfFileExists{book/canonical/appendices/appE_band2_p1_loesungen.tex}{%
   \input{book/canonical/appendices/appE_band2_p1_loesungen.tex}%
-}{}
+}{%
+  \IfFileExists{appE_band2_p1_loesungen.tex}{%
+    \input{appE_band2_p1_loesungen.tex}%
+  }{}%
+}
 
 % ==========================================================================
 % Loesungen zu Band II, Teil 2 (Kapitel II.7 bis II.12)
@@ -173,7 +177,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \begin{enumerate}[label=\alph*)]
   \item Eine Epoche umfasst $\nbuckets \cdot \calwidth = 8 \cdot 0{,}25\,\unit{s} = 2{,}00\,\unit{s}$. F\"ur Zeitpunkt $t$ gilt Gesamtindex $k = \lfloor t / \calwidth \rfloor$, Bucket $b = k \bmod 8$, Epoche $e = \lfloor k / 8 \rfloor$:
   \begin{itemize}
-    \item $t_1 = 0{,}60\,\unit{s}$: $k = \lfloor 0{,}60 / 0{,}25 \rfloor = 2 \implies b = 2,\; e = 0$ (Wait: die aktuelle Epoche der Queue sei $\calepoch_{\mathrm{cur}} = 2$, d.\,h.\ aktuell wird Bucket~$2$ in Zyklus $0$ bei $t \in [0{,}50,\, 0{,}75)\,\unit{s}$ besucht, sodass $k = 2$ direkt zum aktuellen Fenster geh\"ort!).
+    \item $t_1 = 0{,}60\,\unit{s}$: $k = \lfloor 0{,}60 / 0{,}25 \rfloor = 2 \implies b = 2,\; e = 0$ (f\"ur den aktuellen Scan-Zustand besucht der Zeiger Bucket~$2$ in Zyklus~$0$ bei $t \in [0{,}50,\, 0{,}75)\,\unit{s}$, sodass $k = 2$ unmittelbar zum aktuellen Fenster geh\"ort).
     \item $t_2 = 1{,}85\,\unit{s}$: $k = \lfloor 1{,}85 / 0{,}25 \rfloor = 7 \implies b = 7$, im ersten Gesamtumlauf $[0, 2{,}0)\,\unit{s}$.
     \item $t_3 = 2{,}60\,\unit{s}$: $k = \lfloor 2{,}60 / 0{,}25 \rfloor = 10 \implies b = 10 \bmod 8 = 2$, genau eine volle Umrundung ($\Delta = 2{,}0\,\unit{s}$) weiter vorn!
   \end{itemize}

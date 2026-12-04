@@ -22,7 +22,7 @@ In \volref[Band~I]{I}{ch:I_1} haben wir Differentialgleichungen aufgestellt und 
 Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwortlichkeiten (\emph{Separation of Concerns}, vgl.\ ADR-002):
 \begin{enumerate}
   \item \textbf{Modellschicht (\texttt{argesim\_benchmarks/\allowbreak models/}):} Beschreibt ausschlie{\ss}lich physikalische und mathematische Gesetze: Parameter, Anfangsbedingungen, Zeitintervall, Rechte-Seite-Funktionen $\statevec{f}(t, \statevec{y})$, algebraische Residuen $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}})$ sowie W\"achter- und Reset-Funktionen. Ein Modell kennt weder Schrittweiten noch Butcher-Tableaus oder Event-Heaps.
-  \item \textbf{Solver-Kern (\texttt{argesim\_benchmarks/\allowbreak solvers/} und \texttt{nsa\_devs/}):} Stellt austauschbare numerische L\"oser (\texttt{euler}, \texttt{rk4}, \texttt{rk23}, \texttt{rk45}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4}, \texttt{liqss}, \texttt{rattle}, \texttt{DesScheduler}) ohne Abh\"angigkeit von konkreten Anwendungsmodellen bereit. Im Kernpaket sind Null Drittanbieter-Bibliotheken erforderlich (reine Python-Standardbibliothek).
+  \item \textbf{Solver-Kern (\texttt{argesim\_benchmarks/\allowbreak solvers/} und \texttt{nsa\_devs/}):} Stellt austauschbare numerische L\"oser (\texttt{euler}, \texttt{rk4}, \texttt{rk23}, \texttt{rk45}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4}, \texttt{liqss}, \texttt{rattle\_circle\_step}, \texttt{solve\_rattle\_pendulum}, \texttt{DesScheduler}) ohne Abh\"angigkeit von konkreten Anwendungsmodellen bereit. Im Kernpaket sind Null Drittanbieter-Bibliotheken erforderlich (reine Python-Standardbibliothek).
   \item \textbf{Hochleistungskerne (\texttt{argesim\_benchmarks/\allowbreak kernels/}):} Kapseln speicher- und laufzeitkritische C++20-Referenzkerne (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) hinter strikten Speicher- und Invarianzvertr\"agen.
   \item \textbf{Experiment- und Verifikationsschicht (\texttt{argesim\_benchmarks/\allowbreak experiments/}, \texttt{labs/}, \texttt{tests/}):} Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren Messl\"aufen mit SHA-256-Spurverfolgung.
 \end{enumerate}
@@ -74,14 +74,14 @@ In \texttt{argesim\_benchmarks/ivp.py} sichert die unver\"anderliche Datenklasse
   \item \textbf{Ergebnisvertrag (\texttt{IntegrationResult} und \texttt{SolverStats}):} Erzwingt nichtnegative ganzzahlige Z\"ahler (\texttt{accepted\_steps}, \texttt{rejected\_steps}, \texttt{rhs\_evaluations}), monotone nichtfallende Zeitstempel und einheitliche Zustandsdimensionen \"uber alle Ausgabepunkte.
 \end{enumerate}
 
-Gem\"a{\ss} Anhang~B.4.2 muss eine konforme Schnittstelle ung\"ultige Eingaben --- etwa einen \texttt{NaN}-Startwert oder ein Modell, das f\"ur einen eindimensionalen Zustand zwei Ableitungen liefert --- bereits an der Modellschnittstelle abweisen, bevor ein Integrator \"uberhaupt startet.
+Gem\"a{\ss} \volref[Anhang~C]{III}{sec:appC_vertraege} muss eine konforme Schnittstelle ung\"ultige Eingaben --- etwa einen \texttt{NaN}-Startwert oder ein Modell, das f\"ur einen eindimensionalen Zustand zwei Ableitungen liefert --- bereits an der Modellschnittstelle abweisen, bevor ein Integrator \"uberhaupt startet.
 
 \subsection{C++20-Schnittstellenvertrag: \texttt{std::span} und Null-Allokations-Garantie}
 \label{subsec:II_1_cpp_contract}
 
 In leistungskritischen C++20-Kernels (\texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak rhs\_vertrag.cpp}) w\"urde jedes \texttt{std::vector}-R\"uckgabeobjekt in der inneren Integrationsschleife den Heap-Allokator beanspruchen, die Cache-Lokalit\"at st\"oren und die Latenzen unvorhersehbar verzerren. Daher erzwingt der C++20-Vertrag:
 \begin{itemize}
-  \item \textbf{Fremdspeicher mit \texttt{std::span}:} Eing\"ange werden als unver\"anderliche Sicht \texttt{std::span<const double>} \"ubergeben, Ausg\"ange direkt in einen vorallokierten Puffer \texttt{std::span<double>} geschrieben:
+  \item \textbf{Fremdspeicher mit \texttt{std::span}:} Eing\"ange werden als unver\"anderliche Sicht vom Typ \texttt{std::span<\allowbreak const double>} \"ubergeben, Ausg\"ange direkt in einen vorallokierten Puffer \texttt{std::span<double>} geschrieben:
   \[
     \texttt{void rhs(double t, std::span<const double> y, std::span<double> rate);}
   \]
@@ -146,7 +146,7 @@ F\"ur das Referenzproblem $\tdot{y} = -2y$, $y(0) = 1$, $\tend = 1{,}0\unit{s}$ 
   = \frac{3{,}2\cdot 10^{-7}}{120} + 7{,}11\cdot 10^{-13}
   \approx 2{,}67\cdot 10^{-9}.
 \]
-Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \approx 3{,}62\cdot 10^{-10} < 2{,}67\cdot 10^{-9}$) streng unterhalb des hergeleiteten Vertragsbudgets.
+Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \approx 3{,}67\cdot 10^{-10} < 2{,}67\cdot 10^{-9}$) streng unterhalb des hergeleiteten Vertragsbudgets.
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -186,7 +186,7 @@ Die vollst\"andigen Vertragsimplementierungen liegen im Repository unter:
 \end{itemize}
 \end{laborbox}
 
-Das erste Listing zeigt das eigenst\"andige Pr\"ufskript f\"ur den Python-Modellvertrag (inklusive Negativproben nach Anhang~B.4.2 und Zustandslosigkeitspr\"ufung):
+Das erste Listing zeigt das eigenst\"andige Pr\"ufskript f\"ur den Python-Modellvertrag (inklusive Negativproben nach \volref[Anhang~C]{III}{sec:appC_vertraege} und Zustandslosigkeitspr\"ufung):
 
 \begin{lstlisting}[language=Python,caption={Pruefung des Python-RHS-Vertrags inklusive Negativproben (Niveau~F).}]
 import math
@@ -259,6 +259,9 @@ void* operator new(std::size_t size) {
     return ptr;
 }
 
+void operator delete(void* ptr) noexcept { std::free(ptr); }
+void operator delete(void* ptr, std::size_t) noexcept { std::free(ptr); }
+
 struct AllocGuard {
     AllocGuard() {
         g_eval_allocs.store(0, std::memory_order_relaxed);
@@ -274,16 +277,16 @@ void vanderpol_rhs(double, std::span<const double> y, std::span<double> rate) {
 }
 
 template <std::size_t N, typename Fn>
-void check_const_and_zero_alloc(Fn&& fn, double t,
-                                const std::array<double, N>& y_init,
-                                std::array<double, N>& rate_out) {
+void check_const_invariance_and_zero_alloc(
+    Fn&& fn, double t, const std::array<double, N>& y_init,
+    std::array<double, N>& rate_out) {
     const std::array<double, N> y_const = y_init;
     {
         AllocGuard guard;
         fn(t, std::span<const double>(y_const), std::span<double>(rate_out));
     }
     if (g_eval_allocs.load(std::memory_order_acquire) != 0) {
-        throw std::runtime_error("heap allocation inside RHS evaluation");
+        throw std::runtime_error("heap allocation detected inside RHS evaluation");
     }
     for (std::size_t i = 0; i < N; ++i) {
         if (y_const[i] != y_init[i]) {
@@ -304,14 +307,15 @@ Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als 
   \centering
   \caption{Verifikation der Python- und C++20-Schnittstellenvertr\"age (Seed~0, Laptop Intel Core i5-3340M).}
   \label{tab:II_1_experiment}
-  \footnotesize
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lrrrrl@{}}
     \toprule
     \textbf{Pr\"ufobjekt} & \textbf{Akzept./Iters} & \textbf{Abgel.} & \textbf{RHS-Aufrufe} & \textbf{Fehler / Allocs} & \textbf{Urteil} \\
     \midrule
     Python \texttt{rk45} (zustandslos) & $50$ & $10$ & $361$ & $1{,}243\cdot 10^{-6}$ & \texttt{PASS} \\
     Python \texttt{rk45} (Bug-Z\"ahler) & $1154$ & $7$ & $6967$ & $9{,}713\cdot 10^{-1}$ & Vertragsbruch \\
-    Python \texttt{rk4} ($\hstep=0{,}01$, B.4) & $100$ & $0$ & $400$ & $3{,}62\cdot 10^{-10}$ & $\le 2{,}67\cdot 10^{-9}$ \\
+    Python \texttt{rk4} ($\hstep=0{,}01$, Anh.~C) & $100$ & $0$ & $400$ & $3{,}67\cdot 10^{-10}$ & $\le 2{,}67\cdot 10^{-9}$ \\
     C++20 \texttt{rhs\_vertrag --self-check} & $3$ Tests & --- & --- & $0$ Heap-Allocs & \texttt{ode\_ok=1 dae\_ok=1} \\
     C++20 \texttt{rhs\_vertrag --bench} & $10^6$ & --- & $10^6$ & $0$ Heap-Allocs & $3{,}52\cdot 10^{8}\unit{Eval/s}$ \\
     \bottomrule

@@ -16,11 +16,6 @@
 }{%
   \input{notation.tex}%
 }
-\IfFileExists{book/canonical/notation_band2.tex}{%
-  \input{book/canonical/notation_band2.tex}%
-}{%
-  \input{notation_band2.tex}%
-}
 
 \gesamtausgabefalse
 \setcurrentband{II}{Band~II --- Solvertechnik}
@@ -29,7 +24,7 @@
 \hypersetup{
   pdftitle={Numerische Simulation dynamischer Systeme -- Band II: Solvertechnik},
   pdfauthor={Christian Stenzel},
-  pdfsubject={Numerische Loeser, QSS-Methoden, PDES, Lattice-Boltzmann und parallele Performance}
+  pdfsubject={Numerische L\"oser, QSS-Methoden, PDES, Lattice-Boltzmann und parallele Performance}
 }
 
 \begin{document}
@@ -168,11 +163,13 @@ Dieser Anhang enth\"alt zu jeder \"Ubungsaufgabe aus Band~II die vollst\"andigen
 
 % --- Literaturverzeichnis ----------------------------------------------------
 \backmatter
+{\sloppy\emergencystretch=2em
 \bibliographystyle{plainnat}
 \IfFileExists{book/canonical/bib_band2.bib}{%
   \bibliography{book/canonical/bib_core,book/canonical/bib_band2}%
 }{%
   \bibliography{bib_core,bib_band2}%
+}
 }
 
 \end{document}

@@ -26,8 +26,15 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   Der relative Fehler gegen\"uber $y(2\unit{s})$ betr\"agt $\frac{\abs{15{,}0 - 18{,}195920}}{18{,}195920} \approx 17{,}56\,\%$. Stand im Code f\"alschlich $\tau = 4\unit{ms} = 0{,}004\unit{s}$, w\"are bei $t = 2\unit{s}$ bereits $s = 2 / 0{,}004 = 500$, also $y(2\unit{s}) = 30\unit{K}\cdot e^{-500} \approx 2{,}14\cdot 10^{-216}\unit{K}$ --- der Sensor w\"are scheinbar sofort abgek\"uhlt.
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:I_1_2}: Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
+\subsection*{L\"osung zu \aufgref{ex:I_1_2}: Tankvorhersage und Aussagekraft einer Einzelmessung}
 \label{sol:I_1_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Tankf\"ullstand:} Der Nettozufluss betr\"agt $\tdot{V} = 1{,}2\unit{L/s} - 0{,}7\unit{L/s} = 0{,}5\unit{L/s}$. Nach $4\unit{s}$ w\"achst der Inhalt um $4\unit{s}\cdot 0{,}5\unit{L/s} = 2{,}0\unit{L}$ auf $V(4\unit{s}) = 8{,}0\unit{L} + 2{,}0\unit{L} = 10{,}0\unit{L}$. F\"ur $V(t) = 11\unit{L}$ m\"ussen $11 - 8 = 3{,}0\unit{L}$ hinzukommen; dies dauert $t = \frac{3{,}0\unit{L}}{0{,}5\unit{L/s}} = 6{,}0\unit{s}$.
+  \item \textbf{Zusatzmessung beim Wagen:} Eine Messung der Anfangsgeschwindigkeit ($\tdot{q}(0) = +3$ bzw.\ $-3\unit{m/s}$) oder eine zweite Ortsmessung zu einem bekannten sp\"ateren Zeitpunkt (z.\,B.\ $q(1\unit{s}) = 5\unit{m}$ bzw.\ $-1\unit{m}$) unterscheidet beide Bahnen eindeutig. Im Tankbeispiel~a) waren neben dem Startinhalt beide \"au{\ss}eren Fl\"usse bekannt; beim kr\"aftefreien Wagen fehlte im Anfangswert die zweite Zustandskomponente $v(0)$ (vgl.\ \kapref{ch:I_4}).
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_1_3}: Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
+\label{sol:I_1_3}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Mechanische Energie und Zeitableitung:} Die kinetische Energie der Punktmasse betr\"agt $E_{\mathrm{kin}} = \tfrac{1}{2}m(\ell\tdot{\varphi})^2 = \tfrac{1}{2}m\ell^2\tdot{\varphi}^2$, die potenzielle Energie relativ zum tiefsten Punkt $E_{\mathrm{pot}} = mg\ell(1 - \cos\varphi)$. Differenzieren nach $t$ entlang einer L\"osung von $\tddot{\varphi} = -(g/\ell)\sin\varphi$ ergibt mithilfe der Kettenregel:
   \[
@@ -40,8 +47,8 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \item \textbf{Verifikation vs.\ Validierung:} Die Pr\"ufung $\abs{E(t) - E(0)} \le \mathrm{tol}$ verifiziert, ob der Solver das konservative Differentialgleichungsmodell richtig l\"ost. Ein reales Uhrpendel in Luft erf\"ahrt jedoch Luftwiderstand und Lagerreibung, verliert also tats\"achlich mechanische Energie. Eine Validierung am realen Pendel w\"urde das unged\"ampfte Modell daher als physikalisch unvollst\"andig widerlegen, obwohl die Simulation perfekt verifiziert ist.
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:I_1_3}: Verifikations- und Validierungsplan f\"ur Benchmark~C01}
-\label{sol:I_1_3}
+\subsection*{L\"osung zu \aufgref{ex:I_1_4}: Verifikations- und Validierungsplan f\"ur Benchmark~C01}
+\label{sol:I_1_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Zwei solverunabh\"angige Verifikationsproben auf C01:}
   \begin{enumerate}
@@ -49,13 +56,6 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
     \item \emph{Konvergenz gegen eine unabh\"angige Referenzl\"osung:} Durch Integration auf $[0, 10]$ mit zwei unabh\"angigen L\"osern (z.\,B.\ \texttt{rk45} bei $\rtol = 10^{-10}$ gegen ein implizites Verfahren wie \texttt{esdirk32}) sowie Schrittweitenhalbierung l\"asst sich die erwartete Konvergenzordnung auch ohne geschlossene L\"osung quantitativ pr\"ufen.
   \end{enumerate}
   \item \textbf{Abgrenzung zur Validierung:} Die obigen Tests pr\"ufen allein das gegebene ODE-System \glref{eq:I_2_c01}. Eine Validierung w\"urde die berechneten Kurven $(r(t), m(t), f(t))$ mit spektroskopischen oder kalorimetrischen Labormessungen bestrahlter Lithiumproben vergleichen. Dabei k\"onnten beispielsweise die Annahme perfekter r\"aumlicher Durchmischung (Vernachl\"assigung von Diffusion), temperaturabh\"angige Ratenkonstanten oder h\"ohere Clustergr\"o{\ss}en jenseits des $r$-Clusters falsifiziert werden.
-\end{enumerate}
-
-\subsection*{L\"osung zu \aufgref{ex:I_1_4}: Tankvorhersage und Aussagekraft einer Einzelmessung}
-\label{sol:I_1_4}
-\begin{enumerate}[label=\alph*)]
-  \item \textbf{Tankf\"ullstand:} Der Nettozufluss betr\"agt $\tdot{V} = 1{,}2\unit{L/s} - 0{,}7\unit{L/s} = 0{,}5\unit{L/s}$. Nach $4\unit{s}$ w\"achst der Inhalt um $4\unit{s}\cdot 0{,}5\unit{L/s} = 2{,}0\unit{L}$ auf $V(4\unit{s}) = 8{,}0\unit{L} + 2{,}0\unit{L} = 10{,}0\unit{L}$. F\"ur $V(t) = 11\unit{L}$ m\"ussen $11 - 8 = 3{,}0\unit{L}$ hinzukommen; dies dauert $t = \frac{3{,}0\unit{L}}{0{,}5\unit{L/s}} = 6{,}0\unit{s}$.
-  \item \textbf{Zusatzmessung beim Wagen:} Eine Messung der Anfangsgeschwindigkeit ($\tdot{q}(0) = +3$ bzw.\ $-3\unit{m/s}$) oder eine zweite Ortsmessung zu einem bekannten sp\"ateren Zeitpunkt (z.\,B.\ $q(1\unit{s}) = 5\unit{m}$ bzw.\ $-1\unit{m}$) unterscheidet beide Bahnen eindeutig. Im Tankbeispiel~a) waren neben dem Startinhalt beide \"au{\ss}eren Fl\"usse bekannt; beim kr\"aftefreien Wagen fehlte im Anfangswert die zweite Zustandskomponente $v(0)$ (vgl.\ \kapref{ch:I_4}).
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -105,8 +105,19 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \]
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:I_2_3}: St\"ochiometrie und Parametervariationen beim C01-Benchmark}
+\subsection*{L\"osung zu \aufgref{ex:I_2_3}: Nichtlineares Tankmodell und Zweizonen-Beobachtbarkeit}
 \label{sol:I_2_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Linearisierung am Arbeitspunkt $V^\ast = 10\unit{L}$:} Einsetzen von $V = 10 + x$ liefert
+  \[
+    \tdot{x} = 1 - 0{,}01(100 + 20x + x^2) = -0{,}2\,x - 0{,}01\,x^2.
+  \]
+  Die Linearisierung lautet $\tdot{x}_{\mathrm{lin}} = -0{,}2\,x$. Bei $x = 1\unit{L}$ betragen exakte und lineare Steigung $-0{,}21\unit{L/s}$ bzw.\ $-0{,}20\unit{L/s}$ (relativer Fehler $0{,}01/0{,}21 = 1/21 \approx 4{,}76\,\%$); bei $x = 5\unit{L}$ stehen $-1{,}25\unit{L/s}$ und $-1{,}00\unit{L/s}$ gegen\"uber (relativer Fehler $0{,}25/1{,}25 = 20{,}0\,\%$).
+  \item \textbf{Rekonstruktion aus Summensensor:} Aus $y(0) = x_1(0) + x_2(0) = 3$ und $\tdot{y}(0) = \tdot{x}_1(0) + \tdot{x}_2(0) = -x_1(0) - 2x_2(0) = -5$ folgt durch Addition beider Gleichungen $-x_2(0) = -2$, also $x_2(0) = 2$ und $x_1(0) = 1$. G\"alte hingegen ebenfalls $\tdot{x}_2 = -x_2$, erg\"abe sich $\tdot{y} = -(x_1 + x_2) = -y$: Startwerte wie $(3, 0)$ und $(1, 2)$ lieferten dann identische Ausgangskurven $y(t) = 3e^{-t}$ und w\"aren aus $y$ allein unbeobachtbar.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_2_4}: St\"ochiometrie und Parametervariationen beim C01-Benchmark}
+\label{sol:I_2_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Station\"are Zust\"ande f\"ur $\gamma_f \in \{10^2, 10^3, 10^4\}$:} Aus $f^\ast = P/\gamma_f$, $m^\ast = k_f (f^\ast)^2 / \gamma_m = 0{,}1\,(f^\ast)^2$ und $r^\ast = k_r m^\ast f^\ast / \gamma_r = 10\,m^\ast f^\ast$ folgen:
   \begin{itemize}
@@ -116,17 +127,6 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \end{itemize}
   \item \textbf{Skalierungsgesetze:} Setzt man die Abh\"angigkeiten ein, erh\"alt man $f^\ast \propto \gamma_f^{-1}$, $m^\ast \propto (f^\ast)^2 \propto \gamma_f^{-2}$ und $r^\ast \propto m^\ast f^\ast \propto \gamma_f^{-3}$. Eine Verzehnfachung der Verlustrate $\gamma_f$ senkt die station\"are Clusterdichte $r^\ast$ daher um den Faktor $10^3 = 1000$!
   \item \textbf{Monotonie bei $P = 0$:} Aus \glref{eq:I_2_c01_atom_bilanz} wird $\dderiv{}{t}(3r + 2m + f) = -\gamma_f f < 0$ f\"ur $f > 0$. Die gesamte gewichtete Lithium-Atomzahl $3r + 2m + f$ ist also eine streng abnehmende Ljapunow-Gr\"o{\ss}e des abschaltenden Systems.
-\end{enumerate}
-
-\subsection*{L\"osung zu \aufgref{ex:I_2_4}: Nichtlineares Tankmodell und Zweizonen-Beobachtbarkeit}
-\label{sol:I_2_4}
-\begin{enumerate}[label=\alph*)]
-  \item \textbf{Linearisierung am Arbeitspunkt $V^\ast = 10\unit{L}$:} Einsetzen von $V = 10 + x$ liefert
-  \[
-    \tdot{x} = 1 - 0{,}01(100 + 20x + x^2) = -0{,}2\,x - 0{,}01\,x^2.
-  \]
-  Die Linearisierung lautet $\tdot{x}_{\mathrm{lin}} = -0{,}2\,x$. Bei $x = 1\unit{L}$ betragen exakte und lineare Steigung $-0{,}21\unit{L/s}$ bzw.\ $-0{,}20\unit{L/s}$ (relativer Fehler $0{,}01/0{,}21 = 1/21 \approx 4{,}76\,\%$); bei $x = 5\unit{L}$ stehen $-1{,}25\unit{L/s}$ und $-1{,}00\unit{L/s}$ gegen\"uber (relativer Fehler $0{,}25/1{,}25 = 20{,}0\,\%$).
-  \item \textbf{Rekonstruktion aus Summensensor:} Aus $y(0) = x_1(0) + x_2(0) = 3$ und $\tdot{y}(0) = \tdot{x}_1(0) + \tdot{x}_2(0) = -x_1(0) - 2x_2(0) = -5$ folgt durch Addition beider Gleichungen $-x_2(0) = -2$, also $x_2(0) = 2$ und $x_1(0) = 1$. G\"alte hingegen ebenfalls $\tdot{x}_2 = -x_2$, erg\"abe sich $\tdot{y} = -(x_1 + x_2) = -y$: Startwerte wie $(3, 0)$ und $(1, 2)$ lieferten dann identische Ausgangskurven $y(t) = 3e^{-t}$ und w\"aren aus $y$ allein unbeobachtbar.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -183,21 +183,8 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   Aus $b_1 + b_2 = 1$ und $b_1 c_1 + b_2 c_2 = 1/2$ folgt wegen $c_1 + c_2 = 1$ aus Symmetrie sofort $b_1 = b_2 = \frac{1}{2}$.
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:I_3_3}: Optimaler Differenzenabstand und Aliasing}
+\subsection*{L\"osung zu \aufgref{ex:I_3_3}: Orthogonale Projektion, schwache Ableitung und Kleinste Quadrate}
 \label{sol:I_3_3}
-\begin{enumerate}[label=\alph*)]
-  \item \textbf{Optimale Schrittweite der zentralen Differenz:} Taylor-Entwicklung liefert $f(x \pm h) = f(x) \pm h f'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f^{(3)}(\xi_\pm)$, also $\abs{\frac{f(x+h)-f(x-h)}{2h} - f'(x)} \le \frac{M_3}{6}h^2$. Der Rundungsfehler bei Subtraktion beider Werte ist h\"ochstens $\frac{2u\abs{f(x)}}{2h} = \frac{u\abs{f(x)}}{h}$. Ableiten von $E(h) = \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ nach $h$ und Nullsetzen ergibt:
-  \[
-    E'(h) = \frac{M_3}{3}h - \frac{u\abs{f(x)}}{h^2} = 0
-    \quad\Longrightarrow\quad
-    h_{\mathrm{opt}} = \left(\frac{3\,u\,\abs{f(x)}}{M_3}\right)^{1/3}.
-  \]
-  F\"ur $f(x) = \sin(x)$ an $x = 1{,}0$ ist $\abs{f(1)} \approx 0{,}8415$, $M_3 = \abs{\cos(1)} \approx 0{,}5403$ (bzw.\ globale Schranke $M_3 = 1$) und $u = 2^{-53} \approx 1{,}11\cdot 10^{-16}$. Damit ergibt sich $h_{\mathrm{opt}} \approx 8{,}0\cdot 10^{-6}$ (bzw.\ $6{,}5\cdot 10^{-6}$), in genauer \"Ubereinstimmung mit dem gemessenen Minimum bei $h = 10^{-5}$ in \tabref{tab:I_3_fd_crossover}.
-  \item \textbf{Aliasing auf $N = 8$ Knoten:} Die Knotenwerte von $\sin(2\pi k j / 8)$ stimmen f\"ur $k = 2 + 8m$ ($m \in \Z$) exakt \"uberein, also im Bereich $\{1, \dots, 15\}$ f\"ur $k \in \{2, 10\}$. Dar\"uber hinaus gilt $\sin(2\pi(8m - 2)j/8) = -\sin(2\pi\cdot 2j/8)$, sodass die Frequenzen $k = 6$ und $k = 14$ exakt das vorzeichengespiegelte Signal liefern.
-\end{enumerate}
-
-\subsection*{L\"osung zu \aufgref{ex:I_3_4}: Orthogonale Projektion, schwache Ableitung und Kleinste Quadrate}
-\label{sol:I_3_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Orthogonale Projektion:} Wegen $\inner{e_1}{e_3}_{L^2} = 0$ und $\normt{e_k}{2} = 1$ gilt $P_1 u = e_1$, und das Restfeld ist $u - P_1 u = \tfrac{3}{4}e_3$. Der absolute Fehler betr\"agt $\normt{u - P_1 u}{2} = \frac{3}{4} = 0{,}75$. Nach \glref{eq:I_3_parseval} ist die Gesamtnorm $\normt{u}{2} = \sqrt{1^2 + (3/4)^2} = \frac{5}{4} = 1{,}25$, der relative Projektionsfehler also $\frac{3/4}{5/4} = \frac{3}{5} = 60\,\%$.
   \item \textbf{Schwache Ableitung des Dreiecks:} Auf $(0, 1/2)$ gilt $w = 2$, auf $(1/2, 1)$ gilt $w = -2$ (der einzelne Knickpunkt $x = 1/2$ hat Ma{\ss} null; Stetigkeit bei $x=1/2$ verhindert Sprungterme bei partieller Integration). Die $L^2$-Norm betr\"agt
@@ -209,6 +196,19 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
     a = \frac{1\cdot 1 + 2\cdot 3 + 3\cdot 4}{1^2 + 2^2 + 3^2} = \frac{19}{14}.
   \]
   Die Residuen $a x_i - y_i$ betragen $19/14 - 1 = 5/14$, $38/14 - 3 = -4/14$ und $57/14 - 4 = 1/14$. Ihre mit $x_i$ gewichtete Summe lautet $1\cdot\frac{5}{14} + 2\cdot\frac{-4}{14} + 3\cdot\frac{1}{14} = \frac{5 - 8 + 3}{14} = 0$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_3_4}: Optimaler Differenzenabstand und Aliasing}
+\label{sol:I_3_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Optimale Schrittweite der zentralen Differenz:} Taylor-Entwicklung liefert $f(x \pm h) = f(x) \pm h f'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f^{(3)}(\xi_\pm)$, also $\abs{\frac{f(x+h)-f(x-h)}{2h} - f'(x)} \le \frac{M_3}{6}h^2$. Der Rundungsfehler bei Subtraktion beider Werte ist h\"ochstens $\frac{2u\abs{f(x)}}{2h} = \frac{u\abs{f(x)}}{h}$. Ableiten von $E(h) = \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ nach $h$ und Nullsetzen ergibt:
+  \[
+    E'(h) = \frac{M_3}{3}h - \frac{u\abs{f(x)}}{h^2} = 0
+    \quad\Longrightarrow\quad
+    h_{\mathrm{opt}} = \left(\frac{3\,u\,\abs{f(x)}}{M_3}\right)^{1/3}.
+  \]
+  F\"ur $f(x) = \sin(x)$ an $x = 1{,}0$ ist $\abs{f(1)} \approx 0{,}8415$, $M_3 = \abs{\cos(1)} \approx 0{,}5403$ (bzw.\ globale Schranke $M_3 = 1$) und $u = 2^{-53} \approx 1{,}11\cdot 10^{-16}$. Damit ergibt sich $h_{\mathrm{opt}} \approx 8{,}0\cdot 10^{-6}$ (bzw.\ $6{,}5\cdot 10^{-6}$), in genauer \"Ubereinstimmung mit dem gemessenen Minimum bei $h = 10^{-5}$ in \tabref{tab:I_3_fd_crossover}.
+  \item \textbf{Aliasing auf $N = 8$ Knoten:} Die Knotenwerte von $\sin(2\pi k j / 8)$ stimmen f\"ur $k = 2 + 8m$ ($m \in \Z$) exakt \"uberein, also im Bereich $\{1, \dots, 15\}$ f\"ur $k \in \{2, 10\}$. Dar\"uber hinaus gilt $\sin(2\pi(8m - 2)j/8) = -\sin(2\pi\cdot 2j/8)$, sodass die Frequenzen $k = 6$ und $k = 14$ exakt das vorzeichengespiegelte Signal liefern.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -322,8 +322,25 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \item \textbf{Schrittweitenbudget f\"ur $< 1\,\%$ Drift:} Nach $N = 1/\hstep$ Schritten muss $(1 + 4\hstep^2)^{1/\hstep} \le 1{,}01$ gelten. Logarithmieren liefert $\frac{1}{\hstep}\ln(1 + 4\hstep^2) \le \ln(1{,}01)$. Mit $\ln(1+x) \approx x$ f\"ur kleines $x$ erhalten wir $4\hstep \lesssim \ln(1{,}01) \approx 0{,}00995$, also $\hstep \le 0{,}002488\unit{s}$ (mindestens $N = 402$ Schritte f\"ur eine einzige Sekunde!).
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:I_5_3}: Work-Precision-Analyse und quadratische Riccati-Probe}
+\subsection*{L\"osung zu \aufgref{ex:I_5_3}: Stabilit\"at vs.\ Positivit\"at und Pr\"ufwagen-Einschluss}
 \label{sol:I_5_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Faktor $R(-4\hstep) = 1 - 4\hstep$:}
+  \begin{itemize}
+    \item Bei $\hstep = 0{,}4\unit{s}$ ist $R = 1 - 1{,}6 = -0{,}6$. Da $\abs{-0{,}6} < 1$, klingt der Betrag ab (\emph{stabil}), wechselt aber in jedem Schritt das Vorzeichen.
+    \item Bei $\hstep = 0{,}6\unit{s}$ ist $R = 1 - 2{,}4 = -1{,}4$. Da $\abs{-1{,}4} > 1$, w\"achst der Betrag unbegrenzt (\emph{instabil}).
+    \item \emph{Positivit\"at} verlangt $1 - 4\hstep \ge 0$, also $0 \le \hstep \le 0{,}25\unit{s}$ (bei $\hstep = 0{,}25\unit{s}$ springt die L\"osung sofort auf $0$).
+  \end{itemize}
+  \item \textbf{Ein Heun-Schritt am Pr\"ufwagen ($\tdot{v} = t - v^2$, $v(0) = 0$, $\hstep = 0{,}5\unit{s}$):}
+  Am Start ist $k_1 = 0 - 0^2 = 0\unit{m/s^2}$, die Euler-Vorhersage bei $t_1 = 0{,}5\unit{s}$ bleibt $v_{\mathrm{pred}} = 0\unit{m/s}$. Die Endsteigung dort lautet $k_2 = 0{,}5 - 0^2 = 0{,}5\unit{m/s^2}$. Damit liefert Heun
+  \[
+    v_1^{\mathrm{Heun}} = 0 + \frac{0{,}5}{2}(0 + 0{,}5) = 0{,}125\unit{m/s}.
+  \]
+  Im ersten Schritt f\"allt Heun hier mit der widerstandsfreien Linearisierung $v_{\mathrm{lin}}(0{,}5) = 0{,}125\unit{m/s}$ zusammen (Abweichung zur Referenz $0{,}12346\unit{m/s}$: $0{,}00154\unit{m/s}$), da der Widerstand $v^2$ erst ab dem zweiten Schritt sichtbar bremst.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_5_4}: Work-Precision-Analyse und quadratische Riccati-Probe}
+\label{sol:I_5_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Exakte L\"osung:} Trennung der Ver\"anderlichen $\frac{\mathrm{d}y}{y^2} = -\dd t$ und Integration von $0$ bis $t$ ergibt $-\frac{1}{y(t)} + \frac{1}{y(0)} = -t$, also mit $y(0) = 1$:
   \[
@@ -346,21 +363,4 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
     \item \emph{RK4:} $0{,}015\hstep^4 \le 10^{-8} \implies \hstep \le (10^{-8}/0{,}015)^{1/4} \approx 0{,}02857\unit{s}$, also gen\"ugen $N = \lceil 1/0{,}02857\rceil = 35$ Schritte bzw.\ $4\cdot 35 = 140$ RHS-Aufrufe! Der Rundungsfehler liegt bei $N\macheps \approx 7{,}8\cdot 10^{-15}$ und ist vernachl\"assigbar.
     \item \emph{Expliziter Euler:} $0{,}25\hstep \le 10^{-8} \implies \hstep \le 4\cdot 10^{-8}\unit{s}$, also $N = 2{,}5\cdot 10^7$ Schritte und $2{,}5\cdot 10^7$ RHS-Aufrufe! Au{\ss}erdem akkumuliert sich bereits die Gleitkommarundung auf die Gr\"o{\ss}enordnung $N\macheps \approx 2{,}5\cdot 10^7 \cdot 2{,}22\cdot 10^{-16} \approx 5{,}55\cdot 10^{-9}$, liegt also schon in derselben Gr\"o{\ss}enordnung wie die geforderte Zielgenauigkeit $10^{-8}$. Expliziter Euler ist f\"ur strenge Genauigkeitsbudgets v\"ollig ungeeignet.
   \end{itemize}
-\end{enumerate}
-
-\subsection*{L\"osung zu \aufgref{ex:I_5_4}: Stabilit\"at vs.\ Positivit\"at und Pr\"ufwagen-Einschluss}
-\label{sol:I_5_4}
-\begin{enumerate}[label=\alph*)]
-  \item \textbf{Faktor $R(-4\hstep) = 1 - 4\hstep$:}
-  \begin{itemize}
-    \item Bei $\hstep = 0{,}4\unit{s}$ ist $R = 1 - 1{,}6 = -0{,}6$. Da $\abs{-0{,}6} < 1$, klingt der Betrag ab (\emph{stabil}), wechselt aber in jedem Schritt das Vorzeichen.
-    \item Bei $\hstep = 0{,}6\unit{s}$ ist $R = 1 - 2{,}4 = -1{,}4$. Da $\abs{-1{,}4} > 1$, w\"achst der Betrag unbegrenzt (\emph{instabil}).
-    \item \emph{Positivit\"at} verlangt $1 - 4\hstep \ge 0$, also $0 \le \hstep \le 0{,}25\unit{s}$ (bei $\hstep = 0{,}25\unit{s}$ springt die L\"osung sofort auf $0$).
-  \end{itemize}
-  \item \textbf{Ein Heun-Schritt am Pr\"ufwagen ($\tdot{v} = t - v^2$, $v(0) = 0$, $\hstep = 0{,}5\unit{s}$):}
-  Am Start ist $k_1 = 0 - 0^2 = 0\unit{m/s^2}$, die Euler-Vorhersage bei $t_1 = 0{,}5\unit{s}$ bleibt $v_{\mathrm{pred}} = 0\unit{m/s}$. Die Endsteigung dort lautet $k_2 = 0{,}5 - 0^2 = 0{,}5\unit{m/s^2}$. Damit liefert Heun
-  \[
-    v_1^{\mathrm{Heun}} = 0 + \frac{0{,}5}{2}(0 + 0{,}5) = 0{,}125\unit{m/s}.
-  \]
-  Im ersten Schritt f\"allt Heun hier mit der widerstandsfreien Linearisierung $v_{\mathrm{lin}}(0{,}5) = 0{,}125\unit{m/s}$ zusammen (Abweichung zur Referenz $0{,}12346\unit{m/s}$: $0{,}00154\unit{m/s}$), da der Widerstand $v^2$ erst ab dem zweiten Schritt sichtbar bremst.
 \end{enumerate}

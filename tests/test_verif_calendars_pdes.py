@@ -302,6 +302,62 @@ class CalendarPropertyVerificationTests(unittest.TestCase):
             got = run_cascade(CalendarScheduler(cal_cls()))
             self.assertEqual(got, ref_log, msg=f"{cal_cls.__name__} cascade mismatch")
 
+    def test_bucket_calendar_rewindows_long_horizon_and_compacts_reschedules(self) -> None:
+        # M7-D-008: BucketCalendar must re-window far-future events out of _overflow.
+        def noop(*_args: object) -> None:
+            return None
+
+        bcal = BucketCalendar(bucket_width=1.0, num_buckets=16, start_macro=0)
+        for idx in range(60):
+            bcal.push(HyperTime.at(Fraction(1000 + idx, 2)), f"far_{idx}", noop)
+        self.assertIsNotNone(bcal.pop())
+        self.assertGreater(bcal.telemetry.resizes, 0)
+        self.assertEqual(len(bcal._overflow), 0)
+
+        # M7-D-009: Repeated reschedule() at constant live count keeps slots bounded.
+        for cal_cls in (CalendarQueue, LadderQueue, BucketCalendar):
+            with self.subTest(calendar=cal_cls.__name__):
+                cal = cal_cls()
+                entries = [
+                    cal.push(HyperTime.at(Fraction(i, 10)), f"ev_{i}", noop)
+                    for i in range(10)
+                ]
+                for step in range(400):
+                    entry = entries[step % len(entries)]
+                    cal.reschedule(entry, HyperTime.at(Fraction(step + 20, 10)))
+                self.assertEqual(len(cal), 10)
+                self.assertLessEqual(cal._slot_count, 2 * len(cal) + 64)
+                popped_times = []
+                while not cal.is_empty():
+                    ev = cal.pop()
+                    assert ev is not None
+                    popped_times.append(ev.time)
+                self.assertEqual(popped_times, sorted(popped_times))
+
+    def test_ladder_queue_splits_bottom_when_rungs_exist(self) -> None:
+        def noop(*_args: object) -> None:
+            return None
+
+        lq = LadderQueue(threshold=8, max_rungs=4, max_buckets=32)
+        for i in range(25):
+            lq.push(HyperTime.at(100 + i), f"hi_{i}", noop)
+        # Trigger rung creation from top.
+        first = lq.pop()
+        assert first is not None
+        self.assertEqual(first.time, HyperTime.at(100))
+        self.assertTrue(lq._rungs)
+        # Push > 2*threshold events strictly earlier than active rung horizon.
+        for i in range(20):
+            lq.push(HyperTime.at(Fraction(i, 2)), f"lo_{i}", noop)
+        self.assertEqual(len(lq._bottom), 0)
+        self.assertGreaterEqual(len(lq._rungs), 2)
+        times = []
+        while not lq.is_empty():
+            ev = lq.pop()
+            assert ev is not None
+            times.append(ev.time)
+        self.assertEqual(times, sorted(times))
+
 
 class PdesParityVerificationTests(unittest.TestCase):
     def test_acyclic_pipeline_and_diamond_dag_pdes_parity(self) -> None:
@@ -455,6 +511,111 @@ class PdesParityVerificationTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "zero-lookahead cycle"):
             ConservativePdesEngine(ring_zero)
+
+    def test_conservative_pdes_horizon_accepts_until_microsteps_and_unbounded(self) -> None:
+        # M7-D-006: Events at HyperTime(until_macro, micro >= 1) must not deadlock CMB.
+        def micro_handler(
+            state: list[tuple[int, HyperTime]],
+            t: HyperTime,
+            payload: str,
+            _sender: int | None,
+        ) -> tuple[list[tuple[int, HyperTime]], list[tuple[int, HyperTime, str, int]]]:
+            next_state = [*state, (len(state), t)]
+            emissions: list[tuple[int, HyperTime, str, int]] = []
+            if payload == "start":
+                emissions.append((1, HyperTime(Fraction(5), 1), "step1", 0))
+            elif payload == "step1":
+                emissions.append((0, HyperTime(Fraction(5), 3), "step2", 0))
+            return next_state, emissions
+
+        model = PdesModel(
+            (
+                LogicalProcessSpec(
+                    0,
+                    [],
+                    micro_handler,
+                    lookahead=HyperTime(Fraction(1, 2), 1),
+                    out_neighbors=(1,),
+                ),
+                LogicalProcessSpec(
+                    1,
+                    [],
+                    micro_handler,
+                    lookahead=HyperTime(Fraction(0), 2),
+                    out_neighbors=(0,),
+                ),
+            ),
+            (
+                InitialPdesEvent(0, HyperTime(Fraction(4), 0), "start"),
+                InitialPdesEvent(1, HyperTime(Fraction(5), 2), "direct_micro"),
+            ),
+        )
+        res = check_pdes_parity(model, until=5, seed=19)
+        self.assertEqual(len(res["conservative"].trace), 4)
+        self.assertEqual(res["conservative"].trace[-1].time, HyperTime(Fraction(5), 3))
+
+        # M7-C-008: Unbounded (until=None) with source LP reaching macro > 10**12.
+        def source_handler(
+            state: int, t: HyperTime, payload: str, _sender: int | None
+        ) -> tuple[int, list[tuple[int, HyperTime, str, int]]]:
+            if payload == "kick":
+                return state + 1, [(1, t.after_finite(1), "deliver", 0)]
+            return state + 1, []
+
+        far_macro = 10**12 + 50
+        far_model = PdesModel(
+            (
+                LogicalProcessSpec(
+                    0, 0, source_handler, lookahead=HyperTime.at(1), out_neighbors=(1,)
+                ),
+                LogicalProcessSpec(
+                    1, 0, source_handler, lookahead=HyperTime.at(1), out_neighbors=()
+                ),
+            ),
+            (
+                InitialPdesEvent(0, HyperTime.at(1), "kick"),
+                InitialPdesEvent(1, HyperTime.at(far_macro), "far"),
+            ),
+        )
+        far_res = check_pdes_parity(far_model, until=None, seed=11)
+        self.assertEqual(far_res["conservative"].final_states, {0: 1, 1: 2})
+        self.assertEqual(far_res["conservative"].trace[-1].time, HyperTime.at(far_macro))
+
+    def test_time_warp_defers_case3_anti_message_and_maintains_parity(self) -> None:
+        # M7-D-007: Ensure anti-messages arriving before positive partners do not crash.
+        def cascade_handler(
+            state: int, t: HyperTime, payload: int, _sender: int | None
+        ) -> tuple[int, list[tuple[int, HyperTime, int, int]]]:
+            emissions: list[tuple[int, HyperTime, int, int]] = []
+            if payload > 0:
+                emissions.append((1, t.after_finite(Fraction(1, 2)), payload - 1, 0))
+            return state + payload, emissions
+
+        def relay_handler(
+            state: int, t: HyperTime, payload: int, _sender: int | None
+        ) -> tuple[int, list[tuple[int, HyperTime, int, int]]]:
+            emissions: list[tuple[int, HyperTime, int, int]] = []
+            if payload > 1:
+                emissions.append((0, t.after_finite(Fraction(1, 4)), payload - 1, 0))
+            return state + payload + 1, emissions
+
+        model = PdesModel(
+            (
+                LogicalProcessSpec(
+                    0, 0, cascade_handler, lookahead=HyperTime.at(Fraction(1, 2)), out_neighbors=(1,)
+                ),
+                LogicalProcessSpec(
+                    1, 0, relay_handler, lookahead=HyperTime.at(Fraction(1, 4)), out_neighbors=(0,)
+                ),
+            ),
+            (
+                InitialPdesEvent(0, HyperTime.at(1), 5),
+                InitialPdesEvent(0, HyperTime.at(0), 2),
+                InitialPdesEvent(1, HyperTime.at(Fraction(1, 2)), 3),
+            ),
+        )
+        res = check_pdes_parity(model, until=6, seed=7)
+        self.assertEqual(res["time_warp_aggressive"].trace, res["sequential"].trace)
 
 
 @unittest.skipUnless(HAS_GPP, "g++ is required for C++20 kernel build and self-test")

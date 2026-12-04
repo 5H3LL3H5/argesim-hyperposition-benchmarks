@@ -18,6 +18,7 @@ import math
 import os
 import random
 import shutil
+import statistics
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -322,11 +323,21 @@ def run_pdes_comparison(params: dict[str, Any], seed: int = 42) -> dict[str, Any
     cmb_s = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    tw_aggr = TimeWarpPdesEngine(model, cancellation_mode="aggressive", seed=seed).run(until=until)
+    tw_aggr = TimeWarpPdesEngine(
+        model,
+        cancellation_mode="aggressive",
+        schedule_policy="seeded_random",
+        seed=seed,
+    ).run(until=until)
     tw_aggr_s = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    tw_lazy = TimeWarpPdesEngine(model, cancellation_mode="lazy", seed=seed).run(until=until)
+    tw_lazy = TimeWarpPdesEngine(
+        model,
+        cancellation_mode="lazy",
+        schedule_policy="seeded_random",
+        seed=seed,
+    ).run(until=until)
     tw_lazy_s = time.perf_counter() - t0
 
     if not (
@@ -437,7 +448,7 @@ def run_worker_scaling(params: dict[str, Any], topology: HostTopology) -> dict[s
                         parity_ref = vals
                     elif any(abs(a - b) > 1e-12 for a, b in zip(vals, parity_ref)):
                         raise AssertionError("Parallel CP2 MC result parity failure")
-            observations.append((w, min(samples_t)))
+            observations.append((w, statistics.median(samples_t)))
         strong_reports[backend] = compute_scaling_series(
             observations, scaling_type="strong", topology=topology
         )
@@ -456,7 +467,7 @@ def run_worker_scaling(params: dict[str, Any], topology: HostTopology) -> dict[s
                 t0 = time.perf_counter()
                 executor.map(_cp2_mc_sample, weak_inputs)
                 samples_t.append(time.perf_counter() - t0)
-        weak_observations.append((w, min(samples_t)))
+        weak_observations.append((w, statistics.median(samples_t)))
     weak_report = compute_scaling_series(
         weak_observations, scaling_type="weak", topology=topology
     )

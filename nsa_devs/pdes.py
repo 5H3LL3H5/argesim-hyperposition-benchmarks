@@ -13,6 +13,7 @@ Implements two verifiable synchronization paradigms over the same Logical Proces
 
 from __future__ import annotations
 
+import bisect
 import copy
 import heapq
 import random
@@ -24,6 +25,16 @@ from typing import Any
 
 from .hypertime import HyperTime, Scalar, _as_fraction
 from .scheduler import DesScheduler
+
+_IMMUTABLE_SCALARS = (int, float, str, bytes, bool, type(None), Fraction)
+
+
+def _clone_value(value: Any) -> Any:
+    if type(value) in _IMMUTABLE_SCALARS:
+        return value
+    if type(value) is tuple and all(type(item) in _IMMUTABLE_SCALARS for item in value):
+        return value
+    return copy.deepcopy(value)
 
 
 def _to_hypertime(value: HyperTime | Scalar) -> HyperTime:
@@ -400,8 +411,8 @@ class _CmbMessage:
 class _CmbLpState:
     spec: LogicalProcessSpec
     state: Any
-    in_clocks: dict[int, HyperTime]
-    out_clocks: dict[int, HyperTime]
+    in_clocks: dict[int, HyperTime | None]
+    out_clocks: dict[int, HyperTime | None]
     inbox: list[_CmbMessage] = field(default_factory=list)
 
 
@@ -429,7 +440,10 @@ class ConservativePdesEngine:
 
         if not lp_state.in_clocks:
             return None
-        return min(lp_state.in_clocks.values())
+        finite = [t for t in lp_state.in_clocks.values() if t is not None]
+        if not finite:
+            return None
+        return min(finite)
 
     def _effective_lookahead(
         self, lp_id: int, dst: int, lp_state: _CmbLpState, base_time: HyperTime
@@ -454,8 +468,12 @@ class ConservativePdesEngine:
         zero_t = HyperTime.at(0)
         lps: dict[int, _CmbLpState] = {}
         for lp_id, spec in self.model.lps.items():
-            in_clocks = {src: zero_t for src in self.model.in_edges[lp_id]}
-            out_clocks = {dst: zero_t for dst in self.model.edges[lp_id]}
+            in_clocks: dict[int, HyperTime | None] = {
+                src: zero_t for src in self.model.in_edges[lp_id]
+            }
+            out_clocks: dict[int, HyperTime | None] = {
+                dst: zero_t for dst in self.model.edges[lp_id]
+            }
             lps[lp_id] = _CmbLpState(
                 spec=spec,
                 state=copy.deepcopy(spec.initial_state),
@@ -545,11 +563,7 @@ class ConservativePdesEngine:
                 lbts = self._lp_lbts(lp_id, lp)
                 next_queued = lp.inbox[0].key[0] if lp.inbox else None
                 if lbts is None and next_queued is None:
-                    base_time: HyperTime | None = (
-                        HyperTime.at(until_macro).after_epsilon(1)
-                        if until_macro is not None
-                        else None
-                    )
+                    base_time: HyperTime | None = None
                 elif lbts is None:
                     base_time = next_queued
                 elif next_queued is None:
@@ -558,23 +572,29 @@ class ConservativePdesEngine:
                     base_time = lbts if lbts < next_queued else next_queued
 
                 if base_time is None:
-                    # Source LP with empty inbox: never emits again.
+                    # Source / quiescent LP with empty inbox and inf LBTS: never emits again.
                     for dst in self.model.edges[lp_id]:
-                        if lps[dst].in_clocks[lp_id] < HyperTime.at(10**12):
-                            lps[dst].in_clocks[lp_id] = HyperTime.at(10**12)
-                            lp.out_clocks[dst] = HyperTime.at(10**12)
+                        if lp.out_clocks[dst] is not None:
+                            lp.out_clocks[dst] = None
+                            lps[dst].in_clocks[lp_id] = None
                             null_count += 1
                             progressed = True
+                            if null_count > self.max_null_messages:
+                                raise RuntimeError(
+                                    "ConservativePdesEngine exceeded max_null_messages"
+                                )
                     continue
 
                 for dst in self.model.edges[lp_id]:
                     la = self._effective_lookahead(lp_id, dst, lp, base_time)
                     eot = _add_lookahead(base_time, la)
                     if until_macro is not None:
-                        cap = HyperTime.at(until_macro).after_epsilon(1)
+                        # Advance cap strictly beyond all superdense microsteps at until_macro.
+                        cap = HyperTime.at(until_macro + 1)
                         if eot > cap:
                             eot = cap
-                    if eot > lp.out_clocks[dst]:
+                    cur_out = lp.out_clocks[dst]
+                    if cur_out is not None and eot > cur_out:
                         lp.out_clocks[dst] = eot
                         lps[dst].in_clocks[lp_id] = eot
                         null_count += 1
@@ -625,7 +645,11 @@ class _TWLpState:
     lvt: HyperTime
     state: Any
     unprocessed: list[_TWMessage] = field(default_factory=list)
+    unprocessed_pos_ids: set[int] = field(default_factory=set)
+    cancelled_pos_ids: set[int] = field(default_factory=set)
+    pending_anti: dict[int, _TWMessage] = field(default_factory=dict)
     processed: list[_TWCheckpoint] = field(default_factory=list)
+    processed_keys: dict[int, EventKey] = field(default_factory=dict)
     lazy_pending: list[tuple[EventKey, int, _TWMessage]] = field(default_factory=list)
 
 
@@ -719,16 +743,40 @@ class TimeWarpPdesEngine:
             in_transit.append((target_lp, anti))
             anti_sent += 1
 
+        def peek_unprocessed(lp: _TWLpState) -> _TWMessage | None:
+            while lp.unprocessed and lp.unprocessed[0].msg_id in lp.cancelled_pos_ids:
+                dead = heapq.heappop(lp.unprocessed)
+                lp.cancelled_pos_ids.discard(dead.msg_id)
+            return lp.unprocessed[0] if lp.unprocessed else None
+
+        def pop_unprocessed(lp: _TWLpState) -> _TWMessage | None:
+            if peek_unprocessed(lp) is None:
+                return None
+            msg = heapq.heappop(lp.unprocessed)
+            lp.unprocessed_pos_ids.discard(msg.msg_id)
+            return msg
+
+        def maybe_compact_unprocessed(lp: _TWLpState) -> None:
+            if len(lp.cancelled_pos_ids) > max(64, len(lp.unprocessed_pos_ids) + 32):
+                lp.unprocessed = [
+                    m for m in lp.unprocessed if m.msg_id not in lp.cancelled_pos_ids
+                ]
+                heapq.heapify(lp.unprocessed)
+                lp.cancelled_pos_ids.clear()
+
         def rollback_lp(lp_id: int, cut_key: EventKey, *, inclusive: bool) -> None:
             nonlocal rollbacks
             lp = lps[lp_id]
-            # Find earliest checkpoint strictly > cut_key (or >= if inclusive).
-            split_idx: int | None = None
-            for i, cp in enumerate(lp.processed):
-                if (cp.key >= cut_key) if inclusive else (cp.key > cut_key):
-                    split_idx = i
-                    break
-            if split_idx is None:
+            # Find earliest checkpoint >= cut_key (if inclusive) or > cut_key.
+            if inclusive:
+                split_idx = bisect.bisect_left(
+                    lp.processed, cut_key, key=lambda cp: cp.key
+                )
+            else:
+                split_idx = bisect.bisect_right(
+                    lp.processed, cut_key, key=lambda cp: cp.key
+                )
+            if split_idx >= len(lp.processed):
                 return
 
             rollbacks += 1
@@ -738,7 +786,9 @@ class TimeWarpPdesEngine:
             lp.lvt = lp.processed[-1].msg.key[0] if lp.processed else zero_t
 
             for cp in undone:
+                lp.processed_keys.pop(cp.msg.msg_id, None)
                 heapq.heappush(lp.unprocessed, cp.msg)
+                lp.unprocessed_pos_ids.add(cp.msg.msg_id)
                 for target_lp, sent_msg in cp.sent:
                     if self.cancellation_mode == "aggressive":
                         send_anti(target_lp, sent_msg)
@@ -749,41 +799,37 @@ class TimeWarpPdesEngine:
             nonlocal annihilations
             lp = lps[target_lp]
             if msg.is_anti:
-                # 1. Check unprocessed queue for matching positive message.
-                for i, qmsg in enumerate(lp.unprocessed):
-                    if not qmsg.is_anti and qmsg.msg_id == msg.msg_id:
-                        lp.unprocessed.pop(i)
-                        heapq.heapify(lp.unprocessed)
-                        annihilations += 1
-                        return
+                # 1. Check unprocessed queue for matching positive message in O(1).
+                if msg.msg_id in lp.unprocessed_pos_ids:
+                    lp.unprocessed_pos_ids.remove(msg.msg_id)
+                    lp.cancelled_pos_ids.add(msg.msg_id)
+                    annihilations += 1
+                    maybe_compact_unprocessed(lp)
+                    return
                 # 2. Check processed log for matching positive message -> rollback!
-                for cp in lp.processed:
-                    if cp.msg.msg_id == msg.msg_id:
-                        annihilations += 1
-                        rollback_lp(target_lp, cp.key, inclusive=True)
-                        # Now the matching positive message is in lp.unprocessed.
-                        for i, qmsg in enumerate(lp.unprocessed):
-                            if not qmsg.is_anti and qmsg.msg_id == msg.msg_id:
-                                lp.unprocessed.pop(i)
-                                heapq.heapify(lp.unprocessed)
-                                break
-                        return
-                # 3. Positive message not yet delivered; store anti-message in queue.
-                heapq.heappush(lp.unprocessed, msg)
+                cp_key = lp.processed_keys.get(msg.msg_id)
+                if cp_key is not None:
+                    annihilations += 1
+                    rollback_lp(target_lp, cp_key, inclusive=True)
+                    lp.unprocessed_pos_ids.discard(msg.msg_id)
+                    lp.cancelled_pos_ids.add(msg.msg_id)
+                    maybe_compact_unprocessed(lp)
+                    return
+                # 3. Positive message not yet delivered; hold anti-message until matched.
+                lp.pending_anti[msg.msg_id] = msg
                 return
 
             # Positive message arrival: check if matching anti-message is waiting.
-            for i, qmsg in enumerate(lp.unprocessed):
-                if qmsg.is_anti and qmsg.msg_id == msg.msg_id:
-                    lp.unprocessed.pop(i)
-                    heapq.heapify(lp.unprocessed)
-                    annihilations += 1
-                    return
+            if msg.msg_id in lp.pending_anti:
+                lp.pending_anti.pop(msg.msg_id)
+                annihilations += 1
+                return
 
             # Straggler check against processed checkpoints.
             if lp.processed and msg.key < lp.processed[-1].key:
                 rollback_lp(target_lp, msg.key, inclusive=False)
             heapq.heappush(lp.unprocessed, msg)
+            lp.unprocessed_pos_ids.add(msg.msg_id)
 
         def flush_lazy(lp_id: int, up_to_key: EventKey | None) -> None:
             lp = lps[lp_id]
@@ -810,8 +856,11 @@ class TimeWarpPdesEngine:
             for _, msg in in_transit:
                 consider(msg.key[0])
             for lp in lps.values():
-                if lp.unprocessed:
-                    consider(lp.unprocessed[0].key[0])
+                head = peek_unprocessed(lp)
+                if head is not None:
+                    consider(head.key[0])
+                for anti_msg in lp.pending_anti.values():
+                    consider(anti_msg.key[0])
                 for _, _, sent_msg in lp.lazy_pending:
                     consider(sent_msg.key[0])
 
@@ -825,11 +874,12 @@ class TimeWarpPdesEngine:
                                 lp_id=lp.spec.lp_id,
                                 time=t,
                                 priority=cp.msg.key[1],
-                                payload=copy.deepcopy(cp.msg.payload),
+                                payload=_clone_value(cp.msg.payload),
                                 sender_lp=cp.msg.sender_lp,
                                 causal_id=cp.msg.key[3],
                             )
                         )
+                        lp.processed_keys.pop(cp.msg.msg_id, None)
                         keep_from += 1
                         fossil_collected += 1
                     else:
@@ -850,7 +900,7 @@ class TimeWarpPdesEngine:
             ready_lps = [
                 lp_id
                 for lp_id in self.model.lp_ids
-                if lps[lp_id].unprocessed
+                if peek_unprocessed(lps[lp_id]) is not None
             ]
             if not ready_lps:
                 # Flush any remaining unmatched lazy cancellations.
@@ -861,6 +911,8 @@ class TimeWarpPdesEngine:
                         any_lazy = True
                 if any_lazy or in_transit:
                     continue
+                if any(lp.pending_anti for lp in lps.values()):
+                    raise RuntimeError("unmatched anti-message encountered at execution")
                 break
 
             if steps >= self.max_steps:
@@ -878,11 +930,9 @@ class TimeWarpPdesEngine:
                 chosen_id = rng.choice(ready_lps)
 
             lp = lps[chosen_id]
-            msg = heapq.heappop(lp.unprocessed)
-            if msg.is_anti:
-                # Anti-message reached head without positive partner yet; should not
-                # block, wait for positive partner by keeping or raising if unmatched.
-                raise RuntimeError("unmatched anti-message encountered at execution")
+            msg = pop_unprocessed(lp)
+            if msg is None:
+                continue
 
             ev_time, prio, _, causal_id = msg.key
             if until_macro is not None and ev_time.macro > until_macro:
@@ -892,9 +942,9 @@ class TimeWarpPdesEngine:
             if self.cancellation_mode == "lazy" and lp.lazy_pending:
                 flush_lazy(chosen_id, msg.key)
 
-            state_before = copy.deepcopy(lp.state)
+            state_before = _clone_value(lp.state)
             new_state, emissions = lp.spec.handler(
-                copy.deepcopy(lp.state), ev_time, msg.payload, msg.sender_lp
+                lp.state, ev_time, msg.payload, msg.sender_lp
             )
             lp.state = new_state
             lp.lvt = ev_time
@@ -950,6 +1000,7 @@ class TimeWarpPdesEngine:
                     sent=sent_records,
                 )
             )
+            lp.processed_keys[msg.msg_id] = msg.key
             checkpoints_saved += 1
             steps += 1
 

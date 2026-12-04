@@ -630,6 +630,7 @@ def _run_negative_results_study(*, seed: int, epochs: int) -> dict[str, Any]:
         },
         "c18_identification_gap": {
             "provenance": c18_res.training_data.provenance,
+            "sampling_hz": c18_res.training_data.sampling_hz,
             "linear_arx_val_corr": c18_res.linear.validation_correlation,
             "parallel_ann_val_corr": c18_res.parallel_ann.validation_correlation,
             "dynamic_ann_one_step_val_corr": c18_res.dynamic_ann_one_step.validation_correlation,

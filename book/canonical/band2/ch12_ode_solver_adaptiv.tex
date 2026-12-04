@@ -12,7 +12,7 @@ Auf dem Papier gen\"ugen f\"ur ein eingebettetes Runge--Kutta-Verfahren wenige Z
 \end{leitfrage}
 
 \noindent
-In \volref[Kapitel~I.5]{I}{ch:I_5} und \volref[Kapitel~I.6]{I}{ch:I_6} haben wir die Konvergenz- und Ordnungstheorie expliziter sowie eingebetteter Runge--Kutta-Verfahren hergeleitet. In diesem Kapitel konstruieren wir daraus die vollst\"andige Software-Mechanik hinter \texttt{argesim\_benchmarks/solvers/explicit.py} und \texttt{embedded23.py}: von der deterministischen Festschrittschleife \"uber das FSAL-Speichermodell, die komponentenweise Toleranzskalierung, den I- und PI-Schrittweitenregler sowie den Schutzpfad bei abgelehnten Schritten bis zur dichten Ausgabe und deren garantierter Intervall-Einschlie{\ss}ung.
+In \volref[Kapitel~I.5]{I}{ch:I_5} und \volref[Kapitel~I.6]{I}{ch:I_6} haben wir die Konvergenz- und Ordnungstheorie expliziter sowie eingebetteter Runge--Kutta-Verfahren hergeleitet. In diesem Kapitel konstruieren wir daraus die vollst\"andige Software-Mechanik hinter \texttt{argesim\_benchmarks/\allowbreak solvers/\allowbreak explicit.py} und \texttt{embedded23.py}: von der deterministischen Festschrittschleife \"uber das FSAL-Speichermodell, die komponentenweise Toleranzskalierung, den I- und PI-Schrittweitenregler sowie den Schutzpfad bei abgelehnten Schritten bis zur dichten Ausgabe und deren garantierter Intervall-Einschlie{\ss}ung.
 
 % =============================================================================
 \section{Feste Schrittschleifen, Randklemmung und Unterlaufschutz}
@@ -124,7 +124,7 @@ Bei exakten Randdaten und viermal stetig differenzierbarer L\"osung erf\"ullt \g
 \end{enumerate}
 \end{fehlerquelle}
 
-Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach Anhang~B.3) aus einem berechneten Polynom $\statevec{p}(s)$ eine rigorose Schranke f\"ur die wahre Trajektorie $\statevec{x}(t)$ ableiten, kombiniert man zwei Werkzeuge:
+Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{III}{sec:appC_intervall_gronwall}) aus einem berechneten Polynom $\statevec{p}(s)$ eine rigorose Schranke f\"ur die wahre Trajektorie $\statevec{x}(t)$ ableiten, kombiniert man zwei Werkzeuge:
 \begin{enumerate}
   \item \textbf{Intervallarithmetik per Horner-Schema:} Das um den Schrittanfang geschriebene Polynom $p(s) = \sum a_k s^k$ (mit nach au{\ss}en gerundeten Intervallkoeffizienten) wird mittels Horner-Schema auf Teilintervallen $I \subseteq [0, 1]$ ausgewertet. So liefert $p(s) = s^2 - s + 3/16$ auf $[0, 1]$ zun\"achst $[-13/16, 3/16]$, isoliert auf $[1/8, 3/8]$ aber bereits den Vorzeichenwechsel mit $p'(I) = 2I - 1 < 0$.
   \item \textbf{Gronwall-H\"ulle f\"ur den ODE-Defekt:} Gen\"ugen der Startfehler $\norm{\statevec{x}(t_n) - \statevec{p}(t_n)} \le e_0$, der kontinuierliche Defekt $\norm{\tdot{\statevec{p}}(t) - \statevec{f}(t, \statevec{p}(t))} \le d$ und eine lokale Lipschitz-Konstante $L > 0$, so gilt f\"ur die verstrichene Zeit $\tau = t - t_n$:
@@ -266,17 +266,18 @@ if __name__ == "__main__":
   \centering
   \caption{FSAL-Auswertungsbilanz und Fehlervergleich von \texttt{rk23} und \texttt{rk45} (Niveau~G).}
   \label{tab:II_2_experiment}
-  \footnotesize
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{@{}llrrrrr@{}}
     \toprule
-    \textbf{Testfall} & \textbf{Solver} & \textbf{Akzept.} & \textbf{Abgel.} & \textbf{RHS-Aufrufe} & \textbf{FSAL-Formel} & \textbf{Endfehler} \\
+    \textbf{Testfall} & \textbf{Solver} & \textbf{Akz.} & \textbf{Abg.} & \textbf{RHS} & \textbf{FSAL-Formel} & \textbf{Endfehler} \\
     \midrule
     $\tdot{y}=-y$, $\rtol=10^{-6}$, $\hstep_0=0{,}8$ & \texttt{rk23} & $31$ & $2$ & $100$ & $1+3\cdot 33 = 100$ & $5{,}704\cdot 10^{-7}$ \\
     $\tdot{y}=-y$, $\rtol=10^{-6}$, $\hstep_0=0{,}8$ & \texttt{rk45} & $5$ & $1$ & $37$ & $1+6\cdot 6 = 37$ & $8{,}717\cdot 10^{-8}$ \\
-    PI-Labor ($\atol=10^{-9}$, $\rtol=10^{-6}$) & \texttt{BS3(2)} & $38$ & $2$ & --- & --- & $3{,}167\cdot 10^{-7}$ \\
-    PI-Labor ($\atol=10^{-9}$, $\rtol=10^{-6}$) & \texttt{DP5(4)} & $5$ & $1$ & --- & --- & $5{,}890\cdot 10^{-8}$ \\
-    Gau{\ss}-Puls (\abbref{fig:II_02}A) & \texttt{rk23} ($\rtol=10^{-4}$) & $126$ & $27$ & $460$ & --- & --- \\
-    Gau{\ss}-Puls (\abbref{fig:II_02}A) & \texttt{rk45} ($\rtol=10^{-5}$) & $43$ & $11$ & $325$ & $1+6\cdot 54 = 325$ & --- \\
+    PI-Labor ($10^{-9}$, $10^{-6}$) & \texttt{BS3(2)} & $38$ & $2$ & --- & --- & $3{,}167\cdot 10^{-7}$ \\
+    PI-Labor ($10^{-9}$, $10^{-6}$) & \texttt{DP5(4)} & $5$ & $1$ & --- & --- & $5{,}890\cdot 10^{-8}$ \\
+    Gau{\ss}-Puls (\abbref{fig:II_02}A) & \texttt{rk23} ($10^{-4}$) & $126$ & $27$ & $460$ & --- & --- \\
+    Gau{\ss}-Puls (\abbref{fig:II_02}A) & \texttt{rk45} ($10^{-5}$) & $43$ & $11$ & $325$ & $1+6\cdot 54 = 325$ & --- \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -309,7 +310,7 @@ Ein produktionstauglicher adaptiver Integrator ver\"andert Zeit, Zustand, FSAL-S
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Python nachvollzogen: exakte Intervallklemmung, IEEE-754-Unterlaufschutz, FSAL-Stufenwiederverwendung, komponentenweise Toleranzskalierung, I- und PI-Schrittweitenregler, robuste Ablehnungslogik sowie kubische Hermite-Interpolation inklusive Intervall- und Gronwall-Schranken. F\"ur steife Gleichungssysteme reicht die geschickteste explizite Schrittweitensteuerung jedoch nicht aus --- sie motiviert die impliziten L\"oser, Jacobi-Matrizen und linearen Gleichungssysteml\"oser im folgenden \kapref{ch:II_3}.
+Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Python nachvollzogen: exakte Intervallklemmung, IEEE-754-Unterlaufschutz, FSAL-Stufen\-wieder\-ver\-wen\-dung, komponentenweise Toleranzskalierung, I- und PI-Schrittweitenregler, robuste Ablehnungslogik sowie kubische Hermite-Interpolation inklusive Intervall- und Gronwall-Schranken. F\"ur steife Gleichungssysteme reicht die geschickteste explizite Schrittweitensteuerung jedoch nicht aus --- sie motiviert die impliziten L\"oser, Jacobi-Matrizen und linearen Gleichungssysteml\"oser im folgenden \kapref{ch:II_3}.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.2 (Niveau~H)]
 
@@ -337,7 +338,7 @@ Ein adaptiver \texttt{DP5(4)}-Integrationslauf ($q = 5$) verwendet den PI-Regler
 Auf dem Normintervall $\theta \in [0, 1]$ ($\hstep = 1$) seien die Zust\"ande $y_0 = 0$, $y_1 = 1$ sowie die Randsteigungen $f_0 = 8$, $f_1 = 0$ gegeben.
 \begin{enumerate}[label=\alph*)]
   \item Stellen Sie das kubische Hermite-Polynom $p(\theta)$ explizit auf und berechnen Sie den Maximalwert von $p(\theta)$ auf $[0, 1]$. Verletzen Zwischenwerte den scheinbar monotonen Anstieg von $0$ auf $1$?
-  \item Betrachten Sie das Polynom $q(s) = s^2 - s + 3/16$ aus Anhang~B.3.1. Werten Sie die zugeh\"orige Intervall-Einschlie{\ss}ung in nat\"urlicher Intervallarithmetik auf $[0, 1]$ sowie auf $[1/8, 3/8]$ aus und weisen Sie die Existenz und Eindeutigkeit der ersten Nullstelle $s_* = 1/4$ nach.
+  \item Betrachten Sie das Polynom $q(s) = s^2 - s + 3/16$ aus \volref[Anhang~C]{III}{subsec:appC_horner}. Werten Sie die zugeh\"orige Intervall-Einschlie{\ss}ung in nat\"urlicher Intervallarithmetik auf $[0, 1]$ sowie auf $[1/8, 3/8]$ aus und weisen Sie die Existenz und Eindeutigkeit der ersten Nullstelle $s_* = 1/4$ nach.
 \end{enumerate}
 \loesungsverweis{sol:II_2_3}
 \end{aufgabe}

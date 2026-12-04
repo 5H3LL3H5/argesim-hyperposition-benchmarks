@@ -94,6 +94,11 @@ def _analyze_png_pixels(png_path: Path, border_px: int = 2) -> dict[str, Any]:
     total_pixels = width * height
     threshold = 245
 
+    try:
+        import numpy as _np
+    except ImportError:
+        _np = None
+
     offset = 0
     for y in range(height):
         ftype = decompressed[offset]
@@ -104,8 +109,12 @@ def _analyze_png_pixels(png_path: Path, border_px: int = 2) -> dict[str, Any]:
             for i in range(bpp, stride):
                 row[i] = (row[i] + row[i - bpp]) & 0xFF
         elif ftype == 2:
-            for i in range(stride):
-                row[i] = (row[i] + prev[i]) & 0xFF
+            if _np is not None:
+                arr = _np.frombuffer(row, dtype=_np.uint8)
+                arr += _np.frombuffer(prev, dtype=_np.uint8)
+            else:
+                for i in range(stride):
+                    row[i] = (row[i] + prev[i]) & 0xFF
         elif ftype == 3:
             for i in range(stride):
                 left = row[i - bpp] if i >= bpp else 0
@@ -125,28 +134,57 @@ def _analyze_png_pixels(png_path: Path, border_px: int = 2) -> dict[str, Any]:
         prev = row
 
         on_y_edge = y < border_px or y >= height - border_px
-        for x in range(width):
-            px_off = x * bpp
+        if _np is not None:
+            px = _np.frombuffer(row, dtype=_np.uint8).reshape(width, bpp)
             if bpp == 1:
-                dark = row[px_off] < threshold
+                dark_mask = px[:, 0] < threshold
             elif bpp == 2:
-                dark = row[px_off] < threshold and row[px_off + 1] > 16
+                dark_mask = (px[:, 0] < threshold) & (px[:, 1] > 16)
             elif bpp == 3:
-                dark = (
-                    row[px_off] < threshold
-                    or row[px_off + 1] < threshold
-                    or row[px_off + 2] < threshold
+                dark_mask = (
+                    (px[:, 0] < threshold)
+                    | (px[:, 1] < threshold)
+                    | (px[:, 2] < threshold)
                 )
             else:
-                dark = row[px_off + 3] > 16 and (
-                    row[px_off] < threshold
-                    or row[px_off + 1] < threshold
-                    or row[px_off + 2] < threshold
+                dark_mask = (px[:, 3] > 16) & (
+                    (px[:, 0] < threshold)
+                    | (px[:, 1] < threshold)
+                    | (px[:, 2] < threshold)
                 )
-            if dark:
-                ink_pixels += 1
-                if on_y_edge or x < border_px or x >= width - border_px:
-                    edge_ink_pixels += 1
+            row_ink = int(_np.count_nonzero(dark_mask))
+            if row_ink:
+                ink_pixels += row_ink
+                if on_y_edge:
+                    edge_ink_pixels += row_ink
+                elif border_px > 0:
+                    edge_ink_pixels += int(
+                        _np.count_nonzero(dark_mask[:border_px])
+                        + _np.count_nonzero(dark_mask[max(border_px, width - border_px) :])
+                    )
+        else:
+            for x in range(width):
+                px_off = x * bpp
+                if bpp == 1:
+                    dark = row[px_off] < threshold
+                elif bpp == 2:
+                    dark = row[px_off] < threshold and row[px_off + 1] > 16
+                elif bpp == 3:
+                    dark = (
+                        row[px_off] < threshold
+                        or row[px_off + 1] < threshold
+                        or row[px_off + 2] < threshold
+                    )
+                else:
+                    dark = row[px_off + 3] > 16 and (
+                        row[px_off] < threshold
+                        or row[px_off + 1] < threshold
+                        or row[px_off + 2] < threshold
+                    )
+                if dark:
+                    ink_pixels += 1
+                    if on_y_edge or x < border_px or x >= width - border_px:
+                        edge_ink_pixels += 1
 
     return {
         "width": width,

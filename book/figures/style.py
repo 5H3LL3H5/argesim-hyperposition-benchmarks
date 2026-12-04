@@ -71,6 +71,7 @@ def apply_book_style(
             "savefig.pad_inches": 0.04,
             "font.family": "sans-serif",
             "font.sans-serif": ["DejaVu Sans", "Noto Sans Display", "Arial"],
+            "mathtext.fontset": "dejavusans",
             "font.size": 9.0,
             "text.color": PALETTE["ink"],
             "axes.titlesize": 10.0,
@@ -128,7 +129,12 @@ def format_de_number(value: float, precision: int = 4) -> str:
     if "e" in text or "E" in text:
         mantissa, exp = text.lower().split("e", 1)
         exp_int = int(exp)
-        text = f"{mantissa}\u00b710^{exp_int}"
+        mantissa_de = mantissa.replace(".", "{,}")
+        if mantissa_de == "1":
+            return f"$10^{{{exp_int}}}$"
+        if mantissa_de == "-1":
+            return f"$-10^{{{exp_int}}}$"
+        return f"${mantissa_de}\\cdot 10^{{{exp_int}}}$"
     return text.replace(".", ",").replace("-", "\u2212")
 
 

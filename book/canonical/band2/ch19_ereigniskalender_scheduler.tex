@@ -12,7 +12,7 @@ Eine gro{\ss}e DEVS- oder QSS-Simulation verwaltet Zehntausende geplanter Ereign
 \end{leitfrage}
 
 \noindent
-In den Kapiteln~\ref{ch:II_6} bis~\ref{ch:II_8} haben wir gesehen, wie atomare DEVS-Modelle und QSS-Komponenten ihre n\"achsten F\"alligkeitstermine vorhersagen. In portablen Prototypen (wie der dichten Minimumsuche in \texttt{qss.py}) bestimmt eine einfache Schleife den fr\"uhesten Termin in $\Theta(d)$ Zeit. Bei $d = 65\,025$ Gitterpunkten wird diese Suche selbst zu einem Engpass. In einer produktiven Ereignissimulation verwaltet daher eine spezialisierte Priorit\"atswarteschlange --- der \emph{Ereigniskalender} (\emph{Future Event List}, FEL) --- alle aktiven Termine.
+In den Kapiteln~\ref{ch:II_6} bis~\ref{ch:II_8} haben wir gesehen, wie atomare DEVS-\allowbreak Mo\-del\-le und QSS-\allowbreak Kom\-po\-nen\-ten ihre n\"achsten F\"alligkeitstermine vorhersagen. In portablen Prototypen (wie der dichten Minimumsuche in \texttt{qss.py}) bestimmt eine einfache Schleife den fr\"uhesten Termin in $\Theta(d)$ Zeit. Bei $d = 65\,025$ Gitterpunkten wird diese Suche selbst zu einem Engpass. In einer produktiven Ereignissimulation verwaltet daher eine spezialisierte Priorit\"atswarteschlange --- der \emph{Ereigniskalender} (\emph{Future Event List}, FEL) --- alle aktiven Termine.
 
 Dieses Kapitel untersucht alle sieben im Modul \texttt{nsa\_devs/calendars.py} und im C++20-Kernel \texttt{argesim\_benchmarks/kernels/calendar\_bench.cpp} implementierten Kalenderarchitekturen: den versionierten bin\"aren Heap, den intrusiven indizierten Heap, den $d$-\"aren Heap ($d = 4$), Browns \texttt{CalendarQueue}, die dreistufige \texttt{LadderQueue}, den fest begrenzten \texttt{BucketCalendar} sowie den zweistufigen hierarchischen Kalender (\texttt{HierarchicalCalendar} bzw.\ \texttt{PartitionedCalendar}). Wir leiten ihre asymptotischen Kostenformeln her, diskutieren Cache-Verhalten und \emph{Lazy Cancellation}, rechnen konkrete Heap- und Bucket-Abl\"aufe von Hand durch und vergleichen alle sieben Datenstrukturen anhand unserer realen M3-Benchmarks in Python und C++20.
 
@@ -109,9 +109,9 @@ Der \textbf{\texttt{HierarchicalCalendar}} (sowie das zweistufige \"Aquivalent \
 \label{sec:II_9_geometrie}
 % =============================================================================
 
-\bookfigure[0.96]{../../figures/band2/fig_II_09_event_calendars.pdf}{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $69{,}83\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}745\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}{fig:II_09}
+\bookfigure[0.96]{../../figures/band2/fig_II_09_event_calendars.pdf}{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}{fig:II_09}
 
-\abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($69{,}83\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($52{,}23\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($25{,}80\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}745\;\mathrm{M\,Ops/s}$ und lediglich $5796\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
+\abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($24{,}49\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}954\;\mathrm{M\,Ops/s}$ ($7\,953\,695\;\mathrm{Ops/s}$) und lediglich $5732\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
 
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele von Hand}
@@ -203,15 +203,15 @@ for cls in sorted_calendar_classes():
 \small
 \begin{tabular}{@{}lrrrr@{}}
   \toprule
-  \textbf{Python-Kalender ($N = 3000$)} & \textbf{Zeit [$\unit{ms}$]} & \textbf{Durchsatz [$\unit{kOps/s}$]} & \textbf{\texttt{stale\_skips}} & \textbf{\texttt{resizes}} \\
+  \textbf{Python-Kalender ($N = 3000$)} & \textbf{Zeit [$\unit{ms}$]} & \textbf{Durchsatz [$\unit{Ops/s}$]} & \textbf{\texttt{stale\_skips}} & \textbf{\texttt{resizes}} \\
   \midrule
-  \texttt{LadderQueue}          & $77{,}33$  & $69{,}831$ & $600$ & $1$  \\
-  \texttt{BucketCalendar}       & $103{,}38$ & $52{,}232$ & $600$ & $0$  \\
-  \texttt{CalendarQueue}        & $103{,}81$ & $52{,}020$ & $36$  & $17$ \\
-  \texttt{HierarchicalCalendar} & $148{,}39$ & $36{,}390$ & $0$   & $0$  \\
-  \texttt{BinaryHeapCalendar}   & $156{,}58$ & $34{,}488$ & $600$ & $0$  \\
-  \texttt{DaryHeapCalendar}     & $206{,}63$ & $26{,}134$ & $0$   & $0$  \\
-  \texttt{IndexedHeapCalendar}  & $209{,}31$ & $25{,}799$ & $0$   & $0$  \\
+  \texttt{LadderQueue}          & $84{,}15$  & $64\,169$ & $600$ & $1$  \\
+  \texttt{BucketCalendar}       & $105{,}64$ & $51\,116$ & $600$ & $1$  \\
+  \texttt{CalendarQueue}        & $111{,}27$ & $48\,531$ & $592$ & $17$ \\
+  \texttt{HierarchicalCalendar} & $155{,}75$ & $34\,671$ & $0$   & $0$  \\
+  \texttt{BinaryHeapCalendar}   & $177{,}87$ & $30\,359$ & $600$ & $0$  \\
+  \texttt{DaryHeapCalendar}     & $216{,}22$ & $24\,975$ & $0$   & $0$  \\
+  \texttt{IndexedHeapCalendar}  & $220{,}50$ & $24\,489$ & $0$   & $0$  \\
   \bottomrule
 \end{tabular}
 \end{center}
@@ -222,14 +222,15 @@ for cls in sorted_calendar_classes():
   \toprule
   \textbf{C++20-Kalender ($N = 20\,000$)} & \textbf{Zeit [$\unit{ms}$]} & \textbf{Durchsatz [$\unit{MOps/s}$]} & \textbf{Vergleiche} & \textbf{\texttt{stale\_skips}} & \textbf{RSS [$\unit{KiB}$]} \\
   \midrule
-  \texttt{DaryHeap4}      & $6{,}886$  & $7{,}745$ & $596\,644$ & $0$    & $5796$ \\
-  \texttt{BucketCalendar} & $7{,}088$  & $7{,}524$ & $654\,128$ & $4501$ & $7736$ \\
-  \texttt{IndexedHeap}    & $8{,}162$  & $6{,}534$ & $583\,314$ & $0$    & $5796$ \\
-  \texttt{BinaryHeap}     & $9{,}675$  & $5{,}512$ & $685\,823$ & $4501$ & $6072$ \\
-  \texttt{CalendarQueue}  & $10{,}659$ & $5{,}004$ & $515\,228$ & $4021$ & $7480$ \\
+  \texttt{DaryHeap4}      & $6{,}705$  & $7{,}954$ & $596\,644$ & $0$    & $5732$ \\
+  \texttt{BucketCalendar} & $6{,}861$  & $7{,}774$ & $654\,128$ & $4501$ & $7672$ \\
+  \texttt{IndexedHeap}    & $7{,}447$  & $7{,}161$ & $583\,314$ & $0$    & $5732$ \\
+  \texttt{BinaryHeap}     & $8{,}772$  & $6{,}080$ & $685\,823$ & $4501$ & $6012$ \\
+  \texttt{CalendarQueue}  & $10{,}295$ & $5{,}180$ & $515\,228$ & $4021$ & $7416$ \\
   \bottomrule
 \end{tabular}
 \end{center}
+\noindent{\footnotesize Exakte C++20-Durchs\"atze in $\unit{Ops/s}$: \texttt{DaryHeap4} $7\,953\,695$, \texttt{BucketCalendar} $7\,773\,604$, \texttt{IndexedHeap} $7\,161\,231$, \texttt{BinaryHeap} $6\,080\,184$, \texttt{CalendarQueue} $5\,180\,226$.}
 
 \textbf{2. Profil-Realit\"atscheck aus der CP2-Kavit\"at ($257 \times 257$):} In einem vollst\"andigen \texttt{QSS3}/\texttt{QSS4}-Anlaufprofil entfallen lediglich $0{,}029\text{--}0{,}037\,\%$ (rund $0{,}04\,\%$) der gesamten CPU-Zeit auf das Herausziehen des Kalenderminimums, w\"ahrend $25\text{--}27\,\%$ in der Kandidatenberechnung, $25\text{--}28\,\%$ in Polynom-Verschiebungen und $37\text{--}43\,\%$ in den Taylor-Koeffizienten (inkl.\ Poisson-L\"osung) verbraucht werden. Selbst ein unendlich schneller $O(0)$-Kalender k\"onnte diese Rechnung nach Amdahl h\"ochstens um $1 / (1 - 0{,}0004) = 1{,}0004$ beschleunigen! Erst bei extrem sp\"arlich gekoppelten Systemen mit sehr billigen lokalen \"Uberg\"angen (DES-Warteschlangennetze wie C02/C20/C22) dominiert der Kalender direkt.
 \end{laborbox}
@@ -299,7 +300,7 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 Betrachten Sie ein Gitter mit $d = 10\,000$ Knoten, in dem jedes Ereignis im Mittel genau $5$ Nachbarn beeinflusst ($b = 1, u = 6, a = 5$).
 \begin{enumerate}[label=\alph*)]
   \item Vergleichen Sie die asymptotische Arbeit pro Ereignis gem\"a{\ss} \glref{eq:II_9_bag_cost} f\"ur (i) einen naiven linearen Kandidatenscan ($\Theta(d)$), (ii) einen sp\"arlichen \texttt{IndexedHeapCalendar} und (iii) eine zweistufige Partitionierung in $P = 100$ Teilgebiete (Annahme: $5/6$ aller Nachbarn liegen in derselben Partition und \"andern das dortige Minimum in $20\,\%$ der F\"alle).
-  \item Erkl\"aren Sie anhand der gemessenen M3-Zahlen aus \kapref{sec:II_9_labor}, warum \texttt{HierarchicalCalendar} bei rein zuf\"alligen Einzel-Pushes/Pops in Python langsamer als \texttt{LadderQueue} war, obwohl er asymptotisch bei lokalen Partitionen skaliert.
+  \item Erkl\"aren Sie anhand der gemessenen M3-Zahlen aus \abschnref{sec:II_9_labor}, warum \texttt{HierarchicalCalendar} bei rein zuf\"alligen Einzel-Pushes/Pops in Python langsamer als \texttt{LadderQueue} war, obwohl er asymptotisch bei lokalen Partitionen skaliert.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_9_4}
 \end{aufgabe}

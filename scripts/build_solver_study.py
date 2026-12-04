@@ -1,5 +1,8 @@
 """Typeset the Markdown chapters as one linked PDF.
 
+[DEPRECATED legacy v9.22 Pandoc/WeasyPrint builder -- superseded by
+book/build/build_books.py and scripts/build_studienbuch.py per ADR-001.]
+
 Requires Pandoc, WeasyPrint, lxml and Matplotlib. Repository links outside
 the book point to the supplied source revision. No network assets are used.
 """

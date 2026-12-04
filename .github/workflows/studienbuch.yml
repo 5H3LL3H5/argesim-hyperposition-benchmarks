@@ -106,15 +106,21 @@ jobs:
           if-no-files-found: warn
       - name: Build and verify canonical Band I, II, III, and Gesamtausgabe PDFs
         run: |
-          docker run --rm -i --volume "$GITHUB_WORKSPACE:/work:rw" --workdir /work debian:trixie-slim sh -se <<'BUILD'
+          mkdir -p "$RUNNER_TEMP/studienbuch"
+          docker run --rm -i \
+            --volume "$GITHUB_WORKSPACE:/work:rw" \
+            --volume "$RUNNER_TEMP/studienbuch:/out:rw" \
+            --workdir /work debian:trixie-slim sh -se <<'BUILD'
           export DEBIAN_FRONTEND=noninteractive
           apt-get -qq update
           apt-get install -y --no-install-recommends python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
           python3 -m venv /tmp/python
           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
+          /tmp/python/bin/python scripts/build_studienbuch.py --volume all --output-dir /out
+          /tmp/python/bin/python scripts/build_studienbuch.py --verify-pdf --volume all --output-dir /out
           /tmp/python/bin/python scripts/build_studienbuch.py --verify-pdf --volume all
-          /tmp/python/bin/python scripts/build_studienbuch.py --volume all --output-dir /tmp/studienbuch
           BUILD
+          python scripts/build_studienbuch.py --check --output-dir "$RUNNER_TEMP/studienbuch"
       - name: Run all unpacked 11-part labs under labs/
         run: |
           python labs/_shared/field_loader.py --verify
@@ -135,18 +141,18 @@ jobs:
           path: ${{ runner.temp }}/ARGESIM_Rechenlabor_v10_0.zip
           compression-level: 0
           if-no-files-found: error
-      - name: Attach the verified repository edition
+      - name: Attach the verified built edition
         uses: actions/upload-artifact@v4
         with:
           name: ARGESIM-Studienbuch
           path: |
-            docs/ARGESIM_Band_I_Grundlagen.pdf
-            docs/ARGESIM_Band_II_Solvertechnik.pdf
-            docs/ARGESIM_Band_III_Anwendungen.pdf
-            docs/ARGESIM_SOLVER_STUDY.pdf
-            docs/ARGESIM_Bachelor_Rechenlabor.zip
-            docs/ARGESIM_Operatoren_Vergleichsstudie.zip
-            docs/ARGESIM_Buchstand.json
+            ${{ runner.temp }}/studienbuch/ARGESIM_Band_I_Grundlagen.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_Band_II_Solvertechnik.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_Band_III_Anwendungen.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_SOLVER_STUDY.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_Bachelor_Rechenlabor.zip
+            ${{ runner.temp }}/studienbuch/ARGESIM_Operatoren_Vergleichsstudie.zip
+            ${{ runner.temp }}/studienbuch/ARGESIM_Buchstand.json
           if-no-files-found: error
 
   operators:

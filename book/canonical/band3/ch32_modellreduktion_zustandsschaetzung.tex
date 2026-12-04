@@ -112,7 +112,9 @@ Betrachten wir ein zeitdiskretes lineares Zustandsmodell mit Zustand $\statevec{
   \statevec{y}_k = \mat{C}\statevec{x}_k + \statevec{v}_k.
   \label{eq:III_10_lti_discrete}
 \end{equation}
-Lassen sich aus $n$ rauschfreien Ausgangsmessungen $(\statevec{y}_0, \dots, \statevec{y}_{n-1})$ bei bekanntem Eingang eindeutig alle $n$ Anfangszust\"ande $\statevec{x}_0$ bestimmen? Ohne St\"orung gilt $\statevec{y}_k - \text{Bekannte Eingangsterme} = \mat{C}\mat{A}^k \statevec{x}_0$, was auf die \emph{Kalman-Beobachtbarkeitsmatrix} f\"uhrt \cite{astrom2021feedback}:
+\begin{sloppypar}
+Lassen sich aus $n$ rauschfreien Ausgangs\-messungen $\statevec{y}_0, \dots, \statevec{y}_{n-1}$ bei bekanntem Eingang eindeutig alle $n$ Anfangs\-zust\"ande $\statevec{x}_0$ bestimmen? Ohne St\"orung gilt $\statevec{y}_k - \text{Bekannte Eingangsterme} = \mat{C}\mat{A}^k \statevec{x}_0$, was auf die \emph{Kalman-Beobachtbarkeitsmatrix} f\"uhrt \cite{astrom2021feedback}:
+\end{sloppypar}
 \begin{equation}
   \obsvmat = \begin{bmatrix} \mat{C} \\ \mat{C}\mat{A} \\ \vdots \\ \mat{C}\mat{A}^{n-1} \end{bmatrix} \in \R^{(np) \times n},
   \qquad
@@ -202,7 +204,7 @@ F\"ur nichtlineare Systeme $\statevec{x}_{k+1} = \statevec{f}(\statevec{x}_k, \c
 \]
 \begin{enumerate}
   \item \emph{Kalman-Matrix:} $\obsvmat = \begin{pmatrix} \mat{C} \\ \mat{C}\mat{A} \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 1 & 0{,}5 \end{pmatrix}$ hat Determinante $\det(\obsvmat) = 0{,}5 \neq 0$, also vollen Rang~$2$ (vollst\"andig beobachtbar).
-  \item \emph{PBH-Probe:} Die Eigenwerte von $\mat{A}$ sind $\lambda_1 = 1$ und $\lambda_2 = 0{,}8$. F\"ur $\lambda_1 = 1$ besitzt $\begin{psmallmatrix} 0 & -0{,}5 \\ 0 & 0{,}2 \\ 1 & 0 \end{psmallmatrix}$ offensichtlich zwei linear unabh\"angige Zeilen; f\"ur $\lambda_2 = 0{,}8$ hat $\begin{psmallmatrix} -0{,}2 & -0{,}5 \\ 0 & 0 \\ 1 & 0 \end{psmallmatrix}$ ebenfalls Rang~$2$.
+  \item \emph{PBH-Probe:} Die Eigenwerte von $\mat{A}$ sind $\lambda_1 = 1$ und $\lambda_2 = 0{,}8$. F\"ur $\lambda_1 = 1$ bildet $\begin{psmallmatrix} 0 & -0{,}5 \\ 0 & 0{,}2 \\ 1 & 0 \end{psmallmatrix}$ \"uber die erste und dritte Zeile die Unterdeterminante $\det\begin{psmallmatrix} 0 & -0{,}5 \\ 1 & 0 \end{psmallmatrix} = 0{,}5 \neq 0$ (Rang~$2$); f\"ur $\lambda_2 = 0{,}8$ liefert $\begin{psmallmatrix} -0{,}2 & -0{,}5 \\ 0 & 0 \\ 1 & 0 \end{psmallmatrix}$ denselben $2\times 2$-Minor $0{,}5 \neq 0$ und damit ebenfalls Rang~$2$.
   \item \emph{Ackermann-Gewinn f\"ur Wunschpole $\mu_{1,2} = \{0{,}4;\, 0{,}5\}$:} Das Wunschpolynom lautet $p_d(z) = (z - 0{,}4)(z - 0{,}5) = z^2 - 0{,}9 z + 0{,}2$. Wir berechnen
   \[
     \mat{A}^2 = \begin{pmatrix} 1 & 0{,}9 \\ 0 & 0{,}64 \end{pmatrix}

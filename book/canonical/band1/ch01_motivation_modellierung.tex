@@ -18,7 +18,7 @@ In den einf\"uhrenden Vorlesungen zu Physik und Ingenieurmathematik begegnen Ihn
   \item \textbf{Nichtlinearit\"at:} L\"asst man ein mathematisches Pendel nicht nur um wenige Grad, sondern um einen Startwinkel von $\varphi_0 = 90^\circ$ schwingen, tritt in der Bewegungsgleichung $\sin\varphi$ an die Stelle von $\varphi$. Die exakte Periodendauer f\"uhrt auf ein elliptisches Integral, das sich nicht durch Polynome, Wurzeln oder trigonometrische Funktionen ausdr\"ucken l\"asst.
   \item \textbf{Kopplung und Zeitskalentrennung:} In chemischen Reaktionsketten wie der Lithium-Cluster-Dynamik des ARGESIM-Benchmarks~C01 \cite{argesim_benchmarks} laufen Reaktionen auf Millisekunden- und Sekundenskalen gleichzeitig ab. Selbst f\"ur nur drei gekoppelte nichtlineare Gleichungen existiert im Allgemeinen keine geschlossene L\"osung.
   \item \textbf{Unstetige Schaltvorg\"ange:} Sobald ein mechanisches Bauteil auf einen Anschlag prallt, ein Thermostat schaltet oder ein Pendel an einen Stift st\"o{\ss}t (wie im ARGESIM-Benchmark~C07), wechseln die Differentialgleichungen an ereignisabh\"angigen Zeitpunkten.
-  \item \textbf{R\"aumliche Verteilung:} Bei W\"armeleitung oder Fluidstr\"omungen --- etwa in einer Kavitation oder einer angetriebenen Kavit\"at (Benchmark~CP2) --- h\"angen Temperatur oder Geschwindigkeit nicht nur von der Zeit, sondern zus\"atzlich von zwei oder drei Raumkoordinaten ab.
+  \item \textbf{R\"aumliche Verteilung:} Bei W\"armeleitung oder Fluidstr\"omungen --- etwa in einer angetriebenen Kavit\"at (Benchmark~CP2) --- h\"angen Temperatur oder Geschwindigkeit nicht nur von der Zeit, sondern zus\"atzlich von zwei oder drei Raumkoordinaten ab.
 \end{itemize}
 
 Numerische Simulation bedeutet, ein kontinuierliches oder ereignisgesteuertes mathematisches Modell durch einen endlichen, auf dem Rechner ausf\"uhrbaren Algorithmus so anzun\"ahern, dass der entstehende Fehler quantifiziert und unter eine vorgegebene Toleranz gedr\"uckt werden kann \cite{chapra2015numerical,driscoll2017fnc}. Sie bildet damit neben \emph{Theorie} (Herleitung der Gleichungen) und \emph{Experiment} (Messung am realen System) die dritte tragende S\"aule moderner Natur- und Ingenieurwissenschaften.
@@ -385,32 +385,32 @@ Ein zweiter Temperatursensor beginnt bei $\Ttemp_0 = 50\,^\circ\mathrm{C}$ in ei
 \loesungsverweis{sol:I_1_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
+\begin{aufgabe}[Basis]{Tankvorhersage und Aussagekraft einer Einzelmessung}
 \label{ex:I_1_2}
+\begin{enumerate}[label=\alph*)]
+  \item Ein Vorratsbeh\"alter enth\"alt zum Startzeitpunkt $t = 0\unit{s}$ exakt $8\unit{L}$ Wasser. \"Uber zwei getrennte Leitungen flie{\ss}en konstant $1{,}2\unit{L/s}$ hinein und $0{,}7\unit{L/s}$ hinaus. Berechnen Sie den F\"ullstand nach $4\unit{s}$ sowie den fr\"uhesten Zeitpunkt, zu dem die Schwelle von $11\unit{L}$ erreicht wird.
+  \item Zwei kr\"aftefreie Wagen passieren zur Zeit $t = 0\unit{s}$ exakt denselben Ort $q = 2\unit{m}$, einer mit $v_1 = +3\unit{m/s}$, der andere mit $v_2 = -3\unit{m/s}$. Welche Zusatzmessung macht beide Bahnen eindeutig unterscheidbar, und weshalb reichte in Teil~a) eine einzige Bestandsmessung aus?
+\end{enumerate}
+\loesungsverweis{sol:I_1_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
+\label{ex:I_1_3}
 Ein unged\"ampftes mathematisches Pendel der L\"ange $\ell = 1\unit{m}$ ($g = 9{,}81\unit{m/s^2}$, Masse $m = 1\unit{kg}$) gehorcht der Gleichung $\tddot{\varphi} = -(g/\ell)\sin\varphi$.
 \begin{enumerate}[label=\alph*)]
   \item Schreiben Sie die zugeh\"orige mechanische Gesamtenergie $E(\varphi, \tdot{\varphi})$ auf und zeigen Sie durch Differenzieren nach $t$, dass entlang jeder exakten L\"osung $\tdot{E} = 0$ gilt.
   \item Berechnen Sie f\"ur den Start aus der Ruhe ($\tdot{\varphi}_0 = 0$) bei $\varphi_0 = \pi/2\unit{rad}$ die exakte Anfangsbeschleunigung $\tddot{\varphi}(0)$ sowohl f\"ur das nichtlineare Modell als auch f\"ur die Kleinwinkel-Linearisierung $\sin\varphi \approx \varphi$. Wie gro{\ss} ist die prozentuale Abweichung der Anfangskr\"afte?
   \item Zeigen Sie, weshalb die Konstanz von $E$ ein Verifikationskriterium, aber noch kein Validierungskriterium f\"ur ein reales Uhrpendel in Luft ist.
 \end{enumerate}
-\loesungsverweis{sol:I_1_2}
+\loesungsverweis{sol:I_1_3}
 \end{aufgabe}
 
 \begin{aufgabe}[Forschung]{Entwurf eines Verifikations- und Validierungsplans f\"ur Benchmark~C01}
-\label{ex:I_1_3}
+\label{ex:I_1_4}
 Betrachten Sie das chemische Reaktionssystem der Lithium-Cluster-Dynamik (ARGESIM-Benchmark~C01, Implementierung in \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py}). Im Dokument \texttt{c01\_lithium\_cluster.py} existieren die Zust\"ande $(r, m, f)$ sowie der analytische station\"are Zustand \texttt{c01\_steady\_state} f\"ur konstante Bestrahlungsrate $P > 0$.
 \begin{enumerate}[label=\alph*)]
   \item Formulieren Sie zwei konkrete, quantifizierbare Verifikationspr\"ufungen f\"ur einen ODE-Solver auf C01, die ohne Kenntnis einer geschlossenen zeitabh\"angigen L\"osung auskommen.
   \item Wie unterscheidet sich eine solche Verifikation von der Validierung des Modells an realen Bestrahlungsexperimenten an einem Festk\"orper? Nennen Sie eine m\"ogliche Modellannahme von C01, die bei einer Validierung falsifiziert werden k\"onnte.
-\end{enumerate}
-\loesungsverweis{sol:I_1_3}
-\end{aufgabe}
-
-\begin{aufgabe}[Basis]{Tankvorhersage und Aussagekraft einer Einzelmessung}
-\label{ex:I_1_4}
-\begin{enumerate}[label=\alph*)]
-  \item Ein Vorratsbeh\"alter enth\"alt zum Startzeitpunkt $t = 0\unit{s}$ exakt $8\unit{L}$ Wasser. \"Uber zwei getrennte Leitungen flie{\ss}en konstant $1{,}2\unit{L/s}$ hinein und $0{,}7\unit{L/s}$ hinaus. Berechnen Sie den F\"ullstand nach $4\unit{s}$ sowie den fr\"uhesten Zeitpunkt, zu dem die Schwelle von $11\unit{L}$ erreicht wird.
-  \item Zwei kr\"aftefreie Wagen passieren zur Zeit $t = 0\unit{s}$ exakt denselben Ort $q = 2\unit{m}$, einer mit $v_1 = +3\unit{m/s}$, der andere mit $v_2 = -3\unit{m/s}$. Welche Zusatzmessung macht beide Bahnen eindeutig unterscheidbar, und weshalb reichte in Teil~a) eine einzige Bestandsmessung aus?
 \end{enumerate}
 \loesungsverweis{sol:I_1_4}
 \end{aufgabe}

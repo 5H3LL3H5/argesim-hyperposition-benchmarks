@@ -249,8 +249,8 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
 \begin{laborbox}[Rechenlabor C13 und POD-MPC: Verifizierte Messwerte (\texttt{m4\_mpc\_crane\_study.json})]
 \begin{center}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
   \toprule
   \textbf{Regler (C13 nichtlinear)} & \textbf{$T_{\mathrm{settle}}$ [s]} & \textbf{Max $\abs{\swayalpha}$} & \textbf{End-$\abs{\swayalpha}$} & \textbf{Offset [m]} & \textbf{RMSE [m]} & \textbf{Fallb.} \\
   \midrule
@@ -266,7 +266,7 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
   \texttt{Standard-MPC} & --- & $0{,}2260$ & $0{,}04077$ & $\mathbf{0{,}49541}$ & $0{,}7773$ & $0$ \\
   \texttt{OffsetFree-MPC} ($\hat{f}_d = -39{,}78\,\unit{N}$) & $11{,}9$ & $0{,}2235$ & $0{,}04076$ & $\mathbf{0{,}00197}$ & $0{,}6642$ & $0$ \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\max\abs{u} \le 160{,}0\,\unit{N}$, $\max\abs{\Delta u} \le 40{,}0\,\unit{N/Takt}$). Zudem best\"atigt das \textbf{thermische 1D-POD-Galerkin-MPC} (\texttt{n\_int=15} $\to$ \texttt{r=4}, $99{,}959\,\%$ Energie) trotz unbekannter innerer W\"armequelle einen Endwert von $0{,}61247$ gegen\"uber dem Zielwert $0{,}60$ (End-Offset $0{,}01247$) bei exakter Einhaltung von $u \in [0, 2]$.
 \end{laborbox}

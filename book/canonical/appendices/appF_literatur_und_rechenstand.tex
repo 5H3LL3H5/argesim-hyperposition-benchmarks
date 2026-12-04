@@ -3,7 +3,7 @@
 % Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Reproduzierbarkeit, Rechenstand und Literaturverzeichnis}
+\chapter[Reproduzierbarkeit, Rechenstand und Literatur]{Reproduzierbarkeit, Rechenstand und Literaturverzeichnis}
 \label{app:F}
 
 \noindent
@@ -32,7 +32,7 @@ Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden re
   \caption{Verbindliche Software- und Publikations-Toolchains der Ausgabe~v10.0.}
   \label{tab:appF_toolchains}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}llX@{}}
+  \begin{tabularx}{\linewidth}{@{}p{3.4cm}p{4.3cm}X@{}}
     \toprule
     \textbf{Komponente} & \textbf{Version / Umgebung} & \textbf{Verantwortung und Vertrag} \\
     \midrule
@@ -46,27 +46,31 @@ Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden re
 \end{table}
 
 \noindent
-Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{scripts/run\_quality\_gates.py} gegliedert:
+Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{scripts/\allowbreak run\_\allowbreak quality\_\allowbreak gates.py} gegliedert:
+\begin{sloppypar}
 \begin{enumerate}
-  \item \textbf{Gate~1 (\texttt{fast}):} \texttt{compileall}, \texttt{ruff}, strenge 7-Bit-ASCII-Pr\"ufung (\texttt{scripts/check\_ascii.py}), Smoke-Suite und Konsistenz der Revisionsfragmente (\texttt{merge\_revision\_state.py}).
+  \item \textbf{Gate~1 (\texttt{fast}):} \texttt{compileall}, \texttt{ruff}, strenge 7-Bit-ASCII-Pr\"ufung (\texttt{scripts/\allowbreak check\_\allowbreak ascii.py}), Smoke-Suite und Konsistenz der Revisionsfragmente (\texttt{merge\_\allowbreak revision\_\allowbreak state.py}).
   \item \textbf{Gate~2 (\texttt{numerical}):} Analytische Konvergenzordnungen, Method of Manufactured Solutions (MMS), DAE-/Hamilton-Invarianten, Differentialtests gegen SciPy sowie C++20-Kernel-Parit\"at.
-  \item \textbf{Gate~3 (\texttt{laboratory}):} Entpackte 11-Teil-Labore unter \texttt{labs/*} (\texttt{evaluate.py}, \texttt{SHA256SUMS}, Feldarchive via \texttt{labs/\_shared/field\_loader.py} gegen \texttt{Feldpakete.json}).
-  \item \textbf{Gate~4 (\texttt{scientific}):} ARGESIM-Observablen (C01--C22, CP1, CP2), leckagefreie SciML-/Neural-Operator-Splits (\texttt{m4\_sciml\_operator\_study.json}), MPC-Stabilit\"at (\texttt{m4\_mpc\_crane\_study.json}) und physische vs.\ SMT-Skalierung (\texttt{m3\_perf\_scaling\_study.json}).
+  \item \textbf{Gate~3 (\texttt{laboratory}):} Entpackte 11-Teil-Labore unter \texttt{labs/*} (\texttt{evaluate.py}, \texttt{SHA256SUMS}, Feldarchive via \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py} gegen \texttt{Feldpakete.json}).
+  \item \textbf{Gate~4 (\texttt{scientific}):} ARGESIM-Observablen (C01--C22, CP1, CP2), leckagefreie SciML-/Neural-Operator-Splits (\texttt{m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}), MPC-Stabilit\"at (\texttt{m4\_\allowbreak mpc\_\allowbreak crane\_\allowbreak study.json}) und physische vs.\ SMT-Skalierung (\texttt{m3\_\allowbreak perf\_\allowbreak scaling\_\allowbreak study.json}).
   \item \textbf{Gate~5 (\texttt{publication}):} Bau aller vier kanonischen PDFs (\emph{Band~I}, \emph{Band~II}, \emph{Band~III}, \emph{Gesamtausgabe}) mit Raster- und Textschichtpr\"ufung.
-  \item \textbf{Gate~6 (\texttt{extended\_research}):} Nicht-blockierender Langzeitlauf f\"ur Vollgitter-QSS3/4, gro{\ss}e PDES-Netze und erweiterte Operator-Sweeps mit explizitem Ressourcenbudget.
+  \item \textbf{Gate~6 (\texttt{extended\_\allowbreak research}):} Nicht-blockierender Langzeitlauf f\"ur Vollgitter-QSS3/4, gro{\ss}e PDES-Netze und erweiterte Operator-Sweeps mit explizitem Ressourcenbudget.
 \end{enumerate}
+\end{sloppypar}
 
 % =============================================================================
 \section{Archiv- und Messregister der Vorauflagen}
 \label{sec:appF_register}
 % =============================================================================
 
+\begin{sloppypar}
 \begin{itemize}
-  \item \textbf{Zentrales Messregister:} \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak daten/\allowbreak messregister.csv} (117 Eintr\"age) sowie die neuen Traceability-Manifeste unter \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak traceability/\allowbreak manifest\_index.json}.
-  \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{rechenlabor/\allowbreak qss\_pruefung/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv} (224/456 bestanden, SHA-256 \texttt{56d65b536115...}). Alle historischen \texttt{mLIQSS}-Zeit\"uberschreitungen vor dem $\bigO(N^3)$-Fix (\texttt{M2-SOL-002}) sind ausdr\"ucklich als Archivwerte markiert.
-  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_loader.py --verify} gepr\"uft.
+  \item \textbf{Zentrales Messregister:} \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak daten/\allowbreak messregister.csv} (117 Eintr\"age) sowie die neuen Traceability-Manifeste unter \texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak manifest\_\allowbreak index.json}.
+  \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{labs/\allowbreak qss\_\allowbreak pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_\allowbreak v919/\allowbreak extension.csv} (224/456 bestanden, SHA-256 \texttt{56d65b536115...}). Alle historischen \texttt{mLIQSS}-Zeit\"uberschreitungen vor dem $\bigO(N^3)$-Fix (\texttt{M2-SOL-002}) sind ausdr\"ucklich als Archivwerte markiert.
+  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gepr\"uft.
   \item \textbf{C18-Datenprovenienz:} Die originalen 100-Hz-Muskelmessdateien stehen in den externen ARGESIM-Archiven weiterhin aus; alle C18-Rechnungen im Buch verwenden nachvollziehbar die aus Abbildung~1 der Originaldefinition digitalisierten Vektorverl\"aufe (PDF-SHA-256 \texttt{af31e3a2...}).
 \end{itemize}
+\end{sloppypar}
 
 % =============================================================================
 \section{Preprint-Richtlinie und gepr\"ufte Quellenkennzeichnung}
@@ -81,13 +85,11 @@ Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe (\textt
   \caption{Register aller im Werk zitierten Preprints mit ausdr\"ucklicher Statuskennzeichnung.}
   \label{tab:appF_preprints}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}llX@{}}
+  \begin{tabularx}{\linewidth}{@{}p{2.9cm}p{4.4cm}X@{}}
     \toprule
     \textbf{BibTeX-Schl\"ussel} & \textbf{Kennung / Ort} & \textbf{Einordnung und Verwendungszweck} \\
     \midrule
     \texttt{li2020gno} & Preprint, \texttt{arXiv:2003.03485} & Graph-Kernel-Vorl\"aufer f\"ur \texttt{FNOGNO} (\kapref{ch:III_8}, Anhang~D) \\
-    \texttt{kossaifi2024tfno} & TMLR 2024 / \texttt{arXiv:2310.00120} & Multi-Grid Tensorized FNO (\texttt{TFNO2d}, \kapref{ch:III_8}) \\
-    \texttt{cao2024lno} & Nat.\ Mach.\ Intell.\ 2024 / \texttt{arXiv:2303.10528} & Laplace Neural Operator (\texttt{LNO}, Anhang~D) \\
     \texttt{ma2024uqno} & Preprint, \texttt{arXiv:2402.01960} (TMLR) & Konforme Unsicherheitsquantifizierung (\texttt{UQNO2d}, \kapref{ch:III_8}--\kapref{ch:III_9}) \\
     \texttt{rahman2024codano} & NeurIPS 2024 / Preprint \texttt{arXiv:2403.03542} & Codomain Attention Neural Operator (\texttt{CoDANO2d}, \kapref{ch:III_8}) \\
     \texttt{shikhman2026ood} & Preprint, OpenReview / TMLR 2026 & OOD-Generalisierung \"uber R\"ander, Aufl\"osungen und Horizonte (\kapref{ch:III_9}, Anhang~D) \\
@@ -98,6 +100,9 @@ Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe (\textt
     \bottomrule
   \end{tabularx}
 \end{table}
+
+\noindent
+\emph{Hinweis:} Peer-reviewte Journal-Artikel mit zus\"atzlicher \texttt{arXiv}-Archivkennung wie \cite{kossaifi2024tfno} (TMLR~2024, \texttt{arXiv:2310.00120}) und \cite{cao2024lno} (Nature Machine Intelligence~2024, \texttt{arXiv:2303.10528}) sind regul\"ar begutachtete Ver\"offentlichungen ohne \texttt{Preprint}-Vermerk in der Bibliographie.
 
 % =============================================================================
 % Literaturverzeichnis (einheitlicher BibTeX-Verbund ohne Mehrfachaufruf)

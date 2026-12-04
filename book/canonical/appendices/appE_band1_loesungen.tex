@@ -46,7 +46,7 @@ Vergleich mit $\mathrm{e}^{-0{,}25} \approx 0{,}77880078$: Der Fehler betr\"agt 
   \[
     \text{Faktor} = 0{,}9\cdot(0{,}125)^{-0{,}7/3}\cdot(0{,}8)^{0{,}4/3}
     = 0{,}9\cdot 2^{0{,}7}\cdot(0{,}8)^{0{,}4/3}
-    \approx 0{,}9\cdot 1{,}624505\cdot 0{,}970694 \approx 1{,}419197.
+    \approx 0{,}9\cdot 1{,}624505\cdot 0{,}970686 \approx 1{,}419195.
   \]
   Dieser Wert liegt innerhalb $[0{,}2;\, 5]$, also $\hstep_{\mathrm{neu}} \approx 0{,}141920\,\unit{s}$.
 \end{enumerate}
@@ -60,12 +60,17 @@ Vergleich mit $\mathrm{e}^{-0{,}25} \approx 0{,}77880078$: Der Fehler betr\"agt 
     k_2 = -2\bigl(1 + 0{,}25(-2)\bigr) = -1,\quad
     k_3 = -2\bigl(1 + 0{,}5\cdot\tfrac{3}{4}(-1)\bigr) = -\frac{5}{4}.
   \]
-  Daraus folgt $y^{[3]} = 1 + 0{,}5\bigl(\frac{2}{9}(-2) + \frac{1}{3}(-1) + \frac{4}{9}(-\frac{5}{4})\bigr) = 1 + 0{,}5(-\frac{4}{9} - \frac{3}{9} - \frac{5}{9}) = 1 - \frac{6}{9} = \frac{1}{3}$ und $k_4 = -\frac{2}{3}$. F\"ur das eingebettete Verfahren zweiter Ordnung gilt:
-  \[
-    y^{[2]} = 1 + 0{,}5\left(\frac{7}{24}(-2) + \frac{1}{4}(-1) + \frac{1}{3}\left(-\frac{5}{4}\right) + \frac{1}{8}\left(-\frac{2}{3}\right)\right)
-            = 1 + 0{,}5\left(-\frac{7}{12} - \frac{3}{12} - \frac{5}{12} - \frac{1}{12}\right)
-            = 1 - \frac{2}{3} = \frac{1}{3}.
-  \]
+  Daraus folgt
+  \begin{align*}
+    y^{[3]} &= 1 + 0{,}5\left(\frac{2}{9}(-2) + \frac{1}{3}(-1) + \frac{4}{9}\left(-\frac{5}{4}\right)\right) \\
+            &= 1 + 0{,}5\left(-\frac{4}{9} - \frac{3}{9} - \frac{5}{9}\right) = 1 - \frac{6}{9} = \frac{1}{3}
+  \end{align*}
+  und $k_4 = -\frac{2}{3}$. F\"ur das eingebettete Verfahren zweiter Ordnung gilt:
+  \begin{align*}
+    y^{[2]} &= 1 + 0{,}5\left(\frac{7}{24}(-2) + \frac{1}{4}(-1) + \frac{1}{3}\left(-\frac{5}{4}\right) + \frac{1}{8}\left(-\frac{2}{3}\right)\right) \\
+            &= 1 + 0{,}5\left(-\frac{7}{12} - \frac{3}{12} - \frac{5}{12} - \frac{1}{12}\right)
+             = 1 - \frac{2}{3} = \frac{1}{3}.
+  \end{align*}
   Tats\"achlich liefert \glref{eq:I_6_bs32_blindspot} bei $z = -1$: $R_2(-1) - R_3(-1) = (-1)^3(1 - 1)/48 = 0$! Beide numerischen N\"aherungen fallen zusammen, weichen aber von $\mathrm{e}^{-1} \approx 0{,}36787944$ um $\abs{1/3 - \mathrm{e}^{-1}} \approx 0{,}034546$ ab.
   \item Eine unabh\"angige Gegenprobe mit zwei Halbschritten ($\hstep = 0{,}25\,\unit{s}$) liefert eine Differenz $\delta \neq 0$ und n\"ahert $\mathrm{e}^{-1}$ mit rund achtfach kleinerem Fehler ($\approx 0{,}0043$), wodurch die Einzel-Schritt-T\"auschung sofort entlarvt wird.
 \end{enumerate}
@@ -79,7 +84,7 @@ Vergleich mit $\mathrm{e}^{-0{,}25} \approx 0{,}77880078$: Der Fehler betr\"agt 
               = 8(\theta - 2\theta^2 + \theta^3) + 3\theta^2 - 2\theta^3
               = 8\theta - 13\theta^2 + 6\theta^3.
   \]
-  Bei $\theta = 1/2$ erhalten wir $p(1/2) = 4 - \frac{13}{4} + \frac{6}{8} = \frac{3}{2} = 1{,}5 > 1$! Das Maximum liegt bei $\sprime{p}(\theta) = 8 - 26\theta + 18\theta^2 = 2(9\theta - 4)(\theta - 1) = 0$, also $\theta_* = 4/9$ mit $p(4/9) = \frac{32}{9} - \frac{208}{81} + \frac{384}{729} = \frac{1120}{729} \approx 1{,}53635$. Da die Randsteigung $\hstep f_0 = 8$ viel steiler als die mittlere Sekantensteigung $1$ ist, schie{\ss}t das kubische Polynom \"uber $1$ hinaus.
+  Bei $\theta = 1/2$ erhalten wir $p(1/2) = 4 - \frac{13}{4} + \frac{6}{8} = \frac{3}{2} = 1{,}5 > 1$! Das Maximum liegt bei $\sprime{p}(\theta) = 8 - 26\theta + 18\theta^2 = 2(9\theta - 4)(\theta - 1) = 0$, also $\theta_* = 4/9$ mit $p(4/9) = \frac{32}{9} - \frac{208}{81} + \frac{384}{729} = \frac{1104}{729} = \frac{368}{243} \approx 1{,}514403$. Da die Randsteigung $\hstep f_0 = 8$ viel steiler als die mittlere Sekantensteigung $1$ ist, schie{\ss}t das kubische Polynom \"uber $1$ hinaus.
   \item Ein Ereignissucher auf dem Schwellwert $y = 1{,}2$ w\"urde in diesem Intervall zwei k\"unstliche Schwellen\"uberg\"ange (einen steigenden und einen fallenden) melden, obwohl die wahre L\"osung m\"oglicherweise streng unter $1$ bleibt --- ein zu grober Zeitschritt verf\"alscht hier die Topologie der Ereignisse.
 \end{enumerate}
 
@@ -156,13 +161,13 @@ Aus \bspref{bsp:I_7_newton} gilt $Y_* = (\sqrt{5}-1)/2 \approx 0{,}61803399$ sow
     \tdot{u}_0 = \frac{i_0}{\Ccap} = \frac{0{,}002\,\unit{A}}{0{,}002\,\unit{F}} = 1\,\unit{V/s}.
   \]
   \item F\"ur den R\"uckw\"arts-Euler-Schritt mit $\hstep = 0{,}5\,\unit{s}$ gilt nach \bspref{bsp:I_8_rc}:
-  \[
-    I_1 = \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap}
-        = \frac{6\,\unit{V}}{3000\,\Omega + 0{,}5/0{,}002\,\Omega}
-        = \frac{6}{3250}\,\unit{A} \approx 1{,}84615385\,\unit{mA},
-    \qquad
-    U_1 = u_0 + \frac{\hstep}{\Ccap}I_1 = 250\,\Omega\cdot \frac{6}{3250}\,\unit{A} \approx 0{,}46153846\,\unit{V}.
-  \]
+  \begin{align*}
+    I_1 &= \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap}
+         = \frac{6\,\unit{V}}{3000\,\Omega + 0{,}5/0{,}002\,\Omega}
+         = \frac{6}{3250}\,\unit{A} \approx 1{,}84615385\,\unit{mA}, \\
+    U_1 &= u_0 + \frac{\hstep}{\Ccap}I_1
+         = 250\,\Omega\cdot \frac{6}{3250}\,\unit{A} \approx 0{,}46153846\,\unit{V}.
+  \end{align*}
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:I_8_2} (Tangentialprojektion und Beschleunigungsdefekt)}
@@ -185,7 +190,7 @@ Aus \bspref{bsp:I_7_newton} gilt $Y_* = (\sqrt{5}-1)/2 \approx 0{,}61803399$ sow
   \[
     \Delta\varphi = 10\arcsin(0{,}1) - 1 = 10\cdot 0{,}10016742116 - 1 \approx 0{,}00167421\,\unit{rad}.
   \]
-  Die analytische Schranke betr\"agt $\frac{10\cdot 0{,}1^3}{6(1 - 0{,}01)^{3/2}} = \frac{0{,}01}{6\cdot 0{,}99^{1{,}5}} \approx 0{,}00169214\,\unit{rad} > 0{,}00167421\,\unit{rad}$.
+  Die analytische Schranke betr\"agt $\frac{10\cdot 0{,}1^3}{6(1 - 0{,}01)^{3/2}} = \frac{0{,}01}{6\cdot 0{,}99^{1{,}5}} \approx 0{,}00169198\,\unit{rad} > 0{,}00167421\,\unit{rad}$.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:I_8_4} (Baumgarte-Jordan-Block mit RK4)}
@@ -244,10 +249,11 @@ Bei $u = 0{,}01\,\unit{m/s}$ betragen die ausgelassene Gipfelh\"ohe und Restflug
   T_{\mathrm{rest}} = \frac{2 u}{g_0(1 - e)} = \frac{0{,}02}{9{,}81\cdot 0{,}15} \approx 13{,}59\,\unit{ms} > 1\,\unit{ms}.
 \]
 Beide Versprechen werden verletzt! Nach \glref{eq:I_9_zeno_cutoff} ist das strengste Kriterium die Restflugzeit:
-\[
-  u_{\mathrm{Schwelle}} = \min\bigl(\sqrt{2\cdot 9{,}81\cdot 10^{-6}},\, 0{,}01,\, \tfrac{9{,}81\cdot 0{,}15\cdot 0{,}001}{2}\bigr)
-  = \min(0{,}004429,\, 0{,}01,\, 0{,}00073575) = 0{,}00073575\,\unit{m/s}.
-\]
+\begin{align*}
+  u_{\mathrm{Schwelle}}
+  &= \min\!\left(\sqrt{2\cdot 9{,}81\cdot 10^{-6}},\, 0{,}01,\, \frac{9{,}81\cdot 0{,}15\cdot 0{,}001}{2}\right) \\
+  &= \min(0{,}004429,\, 0{,}01,\, 0{,}00073575) = 0{,}00073575\,\unit{m/s}.
+\end{align*}
 
 % =============================================================================
 \section{Musterl\"osungen zu Kapitel~I.10}
@@ -269,19 +275,20 @@ Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschrit
 \label{sol:I_10_3}
 \begin{enumerate}[label=\alph*)]
   \item Bei geschlossenen Au{\ss}enr\"andern ($F_{1/2} = F_{9/2} = 0$) gilt $\tdot{M}_j = F_{j-1/2} - F_{j+1/2}$:
-  \[
-    \tdot{M}_1 = -0{,}75\,\unit{kg/s},\quad
-    \tdot{M}_2 = 0{,}75 - 0{,}25 = +0{,}50\,\unit{kg/s},\quad
-    \tdot{M}_3 = 0{,}25 - 0{,}50 = -0{,}25\,\unit{kg/s},\quad
-    \tdot{M}_4 = +0{,}50\,\unit{kg/s}.
-  \]
+  \begin{align*}
+    \tdot{M}_1 &= -0{,}75\,\unit{kg/s}, &
+    \tdot{M}_2 &= 0{,}75 - 0{,}25 = +0{,}50\,\unit{kg/s}, \\
+    \tdot{M}_3 &= 0{,}25 - 0{,}50 = -0{,}25\,\unit{kg/s}, &
+    \tdot{M}_4 &= +0{,}50\,\unit{kg/s}.
+  \end{align*}
   Summe: $-0{,}75 + 0{,}50 - 0{,}25 + 0{,}50 = 0\,\unit{kg/s}$ (exakte Massenerhaltung).
   \item Die Zell-P\'eclet-Zahl lautet $\Pe_{\dx} = \frac{a\dx}{\kappa} = \frac{0{,}4\cdot 0{,}05}{0{,}01} = 2{,}0$. Die Positivit\"atsbedingung~\eqref{eq:I_10_adv_diff} verlangt:
-  \[
-    \CFL + 2r = \left(\frac{a}{\dx} + \frac{2\kappa}{\dx^2}\right)\hstep \le 1
-    \implies \left(\frac{0{,}4}{0{,}05} + \frac{0{,}02}{0{,}0025}\right)\hstep = (8 + 8)\hstep = 16\,\hstep \le 1
-    \implies \hstep_{\max} = \frac{1}{16} = 0{,}0625\,\unit{s}.
-  \]
+  \begin{align*}
+    \CFL + 2r
+    &= \left(\frac{a}{\dx} + \frac{2\kappa}{\dx^2}\right)\hstep
+     = \left(\frac{0{,}4}{0{,}05} + \frac{0{,}02}{0{,}0025}\right)\hstep = (8 + 8)\hstep = 16\,\hstep \le 1 \\
+    &\implies \hstep_{\max} = \frac{1}{16} = 0{,}0625\,\unit{s}.
+  \end{align*}
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:I_10_4} (Verfahrensauswahl und Error-Splitting)}

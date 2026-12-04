@@ -10,7 +10,7 @@
 \section{Leitfrage: Warum gewinnt kein Verfahren auf jedem System?}
 \label{sec:III_1_leitfrage}
 
-\begin{leitfrage}{Warum erzielt \texttt{rk45} sieben von acht Benchmark-Treffern -- und scheitert am achten katastrophal?}
+\begin{leitfrage}[Warum erzielt \texttt{rk45} sieben von acht Benchmark-Treffern -- und scheitert am achten katastrophal?]
 In einer systematischen Vergleichsstudie \"uber 57 fest parametrisierte L\"oser-Konfigurationen und acht ausgew\"ahlte ARGESIM-Benchmarks (456~L\"aufe) erreicht das explizite Runge-Kutta-Verfahren \texttt{rk45} bei sieben von acht Aufgaben das volle Genauigkeitsziel und belegt im Leistungsprofil den ersten Rang. Auf dem achten Problem, dem steifen Hystereseschalter~C05, scheitert dasselbe Verfahren hingegen vollst\"andig -- ebenso wie alle \"ubrigen 56~Konfigurationen dieser Standardauswahl. Erst eine gezielte Steifigkeitsstudie mit impliziten Verfahren wie \texttt{radau}, \texttt{bdf} oder \texttt{esdirk32} l\"ost C05 zuverl\"assig. Wie lassen sich L\"oser-Vergleiche so gestalten, dass sie weder durch g\"unstige Beispielwahl gesch\"ont noch durch unfaire Kostenma{\ss}e verzerrt werden?
 \end{leitfrage}
 
@@ -23,7 +23,7 @@ Die Antwort verlangt eine verbindliche Methodik f\"ur numerische und ereignisdis
 
 Jede Benchmark-Aussage durchl\"auft in der Referenzarchitektur des Katalogs eine f\"unfstufige Reifegradkette. Erst das Bestehen aller f\"unf Tore berechtigt zu belastbaren Methodenvergleichen.
 
-\begin{definitionbox}{F\"unfstufige Evidenzstufen (Evidence Gates)}
+\begin{definitionbox}[F\"unfstufige Evidenzstufen (Evidence Gates)]
 \label{def:III_1_evidence_gates}
 Ein Modell oder L\"oserlauf wird genau einer von f\"unf streng geordneten Evidenzstufen zugeordnet:
 \begin{enumerate}
@@ -40,7 +40,7 @@ Ein Modell oder L\"oserlauf wird genau einer von f\"unf streng geordneten Eviden
 
 Bei rein kontinuierlichen Problemen gen\"ugt ein Abgleich von End- oder Zeitreihenwerten. Sobald ein System Schaltfl\"achen, St\"o{\ss}e, Warteschlangen oder logische Betriebsmodi enth\"alt, f\"uhrt ein reiner $L_2$-Vergleich in die Irre: Eine Trajektorie, die ein Schaltkriterium knapp verfehlt, kann zu sp\"aten Zeiten numerisch nahe an der Referenz liegen, aber physikalisch in einem falschen Zustand verharren.
 
-\begin{definitionbox}{Zweistufiges Validierungskriterium und Fehlerbudget $S$}
+\begin{definitionbox}[Zweistufiges Validierungskriterium und Fehlerbudget $S$]
 \label{def:III_1_budget}
 Sei $Q^\ast = (Q_1^\ast, \dots, Q_m^\ast)$ der Referenzvektor und $Q = (Q_1, \dots, Q_m)$ die Kandidatenl\"osung zu den vorgegebenen Zielgr\"o{\ss}en. Die Bewertung erfolgt strikt in zwei hintereinandergeschalteten Pr\"ufschritten:
 \begin{enumerate}
@@ -65,18 +65,19 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
   \centering
   \caption{Exemplarische Genauigkeitsbudgets in den ARGESIM-Vergleichssuiten.}
   \label{tab:III_1_budgets}
-  \begin{tabular}{llp{4.8cm}ll}
+  {\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}llXll@{}}
     \toprule
     Benchmark & Referenztyp & Zielgr\"o{\ss}en $Q_j^\ast$ & $\rtol$ / Fenster & $\atol$ \\
     \midrule
     C01 Lithium & Analytisch/DOP853 & Konzentrationen $r, m, f$ & $10^{-3}$ bis $10^{-2}$ & $10^{-4}$ \\
-    C03 Verst\"arker & Exakte Matrixexp. & Schaltzeitpunkte & $0.1\,\mu\text{s}$ & $10^{-7}\,\text{s}$ \\
+    C03 Verst\"arker & Exakte Matrixexp. & Schaltzeitpunkte & $0{,}1\,\mu\text{s}$ & $10^{-7}\,\text{s}$ \\
     C05 Hysterese & Analytisch/Radau & Umschaltzeiten $t_1, t_2, t_3$ & $10^{-3}$ & $10^{-4}\,\text{s}$ \\
     C07 Stiftpendel & DOP853/RATTLE & $\phi(t_{\text{end}})$, Schaltzeiten & $10^{-3}$ & $10^{-3}$ \\
     C12 Kugelwiege & Ereignis-analytisch & Impulskaskade, Endgeschw. & $10^{-3}$ & $10^{-4}$ \\
     C19R Grundwasser & Green-Kern & Konzentrationen am Sensor & $10^{-2}$ & $10^{-2}$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}}
 \end{table}
 
 \subsection{Fairness-Protokoll f\"ur Laufzeitmessungen}
@@ -84,14 +85,14 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
 
 Ein Laufzeitvergleich zwischen Verfahren verschiedener Bibliotheken ist nur aussagekr\"aftig, wenn folgende vier St\"orgr\"o{\ss}en eliminiert sind:
 \begin{itemize}
-  \item \textbf{Einzelkern-Bindung}: Bei seriellen Vergleichen werden versteckte BLAS/OpenMP-Threads explizit durch \texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1} und \texttt{MKL\_NUM\_THREADS=1} unterbunden.
+  \item \textbf{Einzelkern-Bindung}: Bei seriellen Vergleichen werden versteckte BLAS/OpenMP-Threads explizit durch \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1}, \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1} und \texttt{MKL\_\allowbreak NUM\_\allowbreak THREADS=1} unterbunden.
   \item \textbf{Einheitlicher Zeitstempel}: Gemessen wird stets reine Simulationszeit (ohne Einlesen der Eingabedateien und ohne Plot-Ausgabe) als Median mehrerer Aufrufe nach einem Warm-up-Lauf.
   \item \textbf{Gleiche Modell-Auswertung}: Alle ODE- und QSS-L\"oser greifen auf dieselben Vektorfeld-Funktionen zu; Abweichungen im Rechenaufwand pro Zeitschritt spiegeln dann echte Algorithmusunterschiede wider.
   \item \textbf{Harte Zeitgrenze (\texttt{timeout})}: Jeder Lauf erh\"alt ein einheitliches Zeitbudget (z.~B.~$5\,\text{s}$ oder $30\,\text{s}$ f\"ur ODE-Konfigurationen, $240\,\text{s}$ f\"ur hochdimensionale PDE-L\"aufe).
 \end{itemize}
 
 % ----------------------------------------------------------------------------
-\section{\texorpdfstring{Pareto-Front, Dolan-More-Profile und die 1\,513-Matrix}{Pareto-Front, Dolan-More-Profile und die 1513-Matrix}}
+\section[Pareto-Front, Dolan--Mor\'e-Profile und 1\,513-Matrix]{\texorpdfstring{Pareto-Front, Dolan--Mor\'e-Profile und die 1\,513-Matrix}{Pareto-Front, Dolan-More-Profile und die 1513-Matrix}}
 \label{sec:III_1_profile}
 \label{subsec:III_1_pareto}
 
@@ -99,7 +100,7 @@ Ein Laufzeitvergleich zwischen Verfahren verschiedener Bibliotheken ist nur auss
 
 Wird ein Verfahren mit unterschiedlichen Toleranzen $(\rtol, \atol)$ oder Quanten $\dq$ betrieben, entstehen Punktwolken in der Ebene aus Rechenzeit $T > 0$ und Genauigkeitskennzahl $S > 0$.
 
-\begin{definitionbox}{Pareto-Dominanz und Effizienzfront}
+\begin{definitionbox}[Pareto-Dominanz und Effizienzfront]
 \label{def:III_1_pareto}
 Eine Konfiguration~$A$ mit Messpaar $(T_A, S_A)$ \emph{dominiert} eine Konfiguration~$B$ mit $(T_B, S_B)$ genau dann, wenn
 \begin{equation}
@@ -109,12 +110,12 @@ Eine Konfiguration~$A$ mit Messpaar $(T_A, S_A)$ \emph{dominiert} eine Konfigura
 Die \emph{Pareto-Front} besteht aus allen nicht-dominierten Konfigurationen; die \emph{zul\"assige Pareto-Front} schr\"ankt diese Menge auf bestandene L\"aufe mit $S \le 1$ ein.
 \end{definitionbox}
 
-\subsection{Dolan-More-Leistungsprofile}
+\subsection{Dolan--Mor\'e-Leistungsprofile}
 \label{subsec:III_1_dolan_more}
 
 Um mehrere feste L\"oser-Konfigurationen $s \in \mathcal{S}$ gemeinsam \"uber eine ganze Aufgabenmenge $\mathcal{P}$ von $\abs{\mathcal{P}}$ Benchmarks zu vergleichen, f\"uhrten Dolan und Mor\'e \cite{dolan2002profiles} skalierungsfreie Leistungsprofile ein.
 
-\begin{satzbox}{Dolan-More-Leistungsprofil}
+\begin{satzbox}[Dolan--Mor\'e-Leistungsprofil]
 \label{satz:III_1_dolan_more}
 Sei $t_{p,s} > 0$ das gew\"ahlte Kostenma{\ss} (z.~B.~Median-Laufzeit in Millisekunden) von L\"oser~$s$ auf Problem~$p \in \mathcal{P}$, sofern $s$ das Problem~$p$ innerhalb des Fehlerbudgets ($S \le 1$) und Zeitlimits l\"ost. Die beste Zeit auf Problem~$p$ ist $t_p^\ast = \min_{s' \in \mathcal{S}} t_{p,s'}$ (\"uber alle erfolgreichen L\"oser). Das Leistungsverh\"altnis lautet
 \begin{equation}
@@ -139,43 +140,79 @@ Entscheidend ist der konstante Nenner $\abs{\mathcal{P}}$ in \glref{eq:III_1_rho
 \label{subsec:III_1_suiten}
 
 Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine konsolidierte Datenbasis von exakt $399 + 456 + 520 + 138 = 1\,513$ L\"aufen:
+\begin{sloppypar}
 \begin{enumerate}
-  \item \textbf{Baseline-Suite (\texttt{qss-baseline.csv}, 399 L\"aufe)}: Grundvergleich klassischer ODE-Verfahren und fr\"uher QSS-Konfigurationen \"uber C01, C03, C05, C07, C09, C11, C12 (167 \texttt{pass}, 199 \texttt{accuracy\_miss}, 15 \texttt{timeout}, 18 \texttt{solver\_error}).
-  \item \textbf{Erweiterungssuite (\texttt{qss-extension.csv}, 456 L\"aufe = $8 \times 57$)}: 57 fest parametrisierte Konfigurationen aus RK45, DOP853, QSS1--QSS3, cheQSS2, LIQSS1--LIQSS3, mLIQSS1--mLIQSS3 und LIQSS-BDF \"uber die acht Benchmarks C01, C03, C05, C07, C09, C11, C12 und C19R (224 \texttt{pass}, 126 \texttt{accuracy\_miss}, 81 \texttt{timeout}, 13 \texttt{event\_mismatch}, 12 \texttt{solver\_error}). Exakt 350~L\"aufe schlossen mit endlichen Messwerten $(T, S)$ ab und bilden den Vergleichsraum von \abbref{fig:III_01}.
-  \item \textbf{Auswahlsuite (\texttt{qss-selection.csv}, 520 L\"aufe)}: Konfigurationsauswahl und Parameterfeinabstimmung \"uber 17 Kernkonfigurationen, bei der \texttt{rk45} 7/8 Benchmarks besteht und nur an C05 scheitert (285 \texttt{pass}, 147 \texttt{accuracy\_miss}, 54 \texttt{timeout}, 34 \texttt{solver\_error}).
-  \item \textbf{Steifigkeits- und RK23-DEVS-Studie (\texttt{rk23-devs.csv}, 138 L\"aufe)}: Gezielter Vergleich von \texttt{radau}, \texttt{bdf}, \texttt{esdirk32}, \texttt{rk23} und DEVS-ereignisgekoppelten Varianten speziell unter Einschluss extremer Steifigkeit (108 \texttt{pass}, 17 \texttt{accuracy\_miss}, 13 \texttt{timeout}).
+  \item \textbf{Baseline-Suite (\texttt{qss-\allowbreak baseline.csv}, 399 L\"aufe)}: Vergleich klassischer ODE-L\"oser und fr\"uher QSS-Varianten \"uber C01, C03, C05, C07, C09, C11, C12 (167~\texttt{pass}, 199 \texttt{accuracy\_\allowbreak miss}, 15~\texttt{timeout}, 18 \texttt{solver\_\allowbreak error}).
+  \item \textbf{Erweiterungssuite (\texttt{qss-\allowbreak extension.csv}, 456 L\"aufe = $8 \times 57$)}: 57 fest parametrisierte Konfigurationen aus RK45, DOP853, QSS1--QSS3, cheQSS2, LIQSS1--LIQSS3, mLIQSS1--mLIQSS3 und LIQSS-BDF \"uber die acht Benchmarks C01, C03, C05, C07, C09, C11, C12 und C19R (224~\texttt{pass}, 126 \texttt{accuracy\_\allowbreak miss}, 81~\texttt{timeout}, 13 \texttt{event\_\allowbreak mismatch}, 12 \texttt{solver\_\allowbreak error}). Exakt 350~L\"aufe schlossen mit endlichen Messwerten $(T, S)$ ab und bilden den Vergleichsraum von \abbref{fig:III_01}.
+  \item \textbf{Auswahlsuite (\texttt{qss-\allowbreak selection.csv}, 520 L\"aufe)}: Konfigurationsauswahl und Parameterfeinabstimmung \"uber 17 Kernkonfigurationen, bei der \texttt{rk45} 7/8 Benchmarks besteht und nur an C05 scheitert (285~\texttt{pass}, 147 \texttt{accuracy\_\allowbreak miss}, 54~\texttt{timeout}, 34 \texttt{solver\_\allowbreak error}).
+  \item \textbf{Steifigkeits- und RK23-DEVS-Studie (\texttt{rk23-\allowbreak devs.csv}, 138 L\"aufe)}: Gezielter Vergleich von \texttt{radau}, \texttt{bdf}, \texttt{esdirk32}, \texttt{rk23} und DEVS-ereignisgekoppelten Varianten speziell unter Einschluss extremer Steifigkeit (108~\texttt{pass}, 17 \texttt{accuracy\_\allowbreak miss}, 13~\texttt{timeout}).
 \end{enumerate}
+\end{sloppypar}
 
-\begin{merksatz}{Historische mLIQSS-Zeit\"uberschreitungen in den 1\,513 Kampagnendaten}
-In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Ursache war keine mathematische Schw\"ache des modifizierten LIQSS-Prinzips, sondern eine Implementierungsengstelle im damaligen Kern: Beim Aufbau modifizierter Zustandspaare wurde bei jedem Ereignis unn\"otig ein vollst\"andiger $\bigO(N^3)$-Abgleich \"uber inaktive Zustandskomponenten ohne Zustands\"anderung ausgef\"uhrt. Nach Behebung dieses Fehlers durch gecachte Zeilenskalierung und Abbruch bei verschwindendem Delta (vgl.~Kapitel~\kapref{ch:III_5}) treten diese Zeit\"uberschreitungen nicht mehr auf. Die hier genannten Z\"ahlwerte werden daher strikt als \emph{historische Kampagnenergebnisse} protokolliert.
+\begin{merksatz}[Historische mLIQSS-Zeit\"uberschreitungen in den 1\,513 Kampagnendaten]
+In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Ursache war keine mathematische Schw\"ache des modifizierten LIQSS-Prinzips, sondern eine Implementierungsengstelle im damaligen Kern: Beim Aufbau modifizierter Zustandspaare wurde bei jedem Ereignis unn\"otig ein vollst\"andiger $\bigO(N^3)$-Abgleich \"uber inaktive Zustandskomponenten ohne Zustands\"anderung ausgef\"uhrt. Nach Behebung dieses Fehlers durch gecachte Zeilenskalierung und Abbruch bei verschwindendem Delta (vgl.~\volref[Kap.~II.8]{II}{ch:II_8}) treten diese Zeit\"uberschreitungen nicht mehr auf. Die hier genannten Z\"ahlwerte werden daher strikt als \emph{historische Kampagnenergebnisse} protokolliert.
 \end{merksatz}
 
-\subsection{Messplanung, Entscheidungsregeln und der 28-Probleme-Katalog}
+\subsection[Messplanung, DP-Auswahl und 28-Aufgaben-Katalog]{Messplanung, Entscheidungsregeln und der 28-Probleme-Katalog}
 \label{subsec:III_1_messplanung}
 
-Vergleichsstudien bleiben unvollst\"andig, wenn Parameter, Sensordaten oder Anfangswerte selbst unsicher oder teuer zu erheben sind. Aus einem Intervall $[L_j, U_j]$ unsicherer Parameter folgt f\"ur jeden Punkt-Sch\"atzer $\hat{\theta}_j$:
+Vergleichsstudien bleiben unvollst\"andig, wenn Parameter, Anfangszust\"ande oder Sensorablesungen selbst unsicher oder kostspielig sind. Sei $A$ die Menge aller zu bisherigen quantisierten Kanalwerten $H_i(\theta)$ passenden Referenzszenarien $\theta$ und $Q_j(\theta)$ die jeweilige Zielgr\"o{\ss}e mit Extrema $L_j = \min_{\theta \in A} Q_j(\theta)$ und $U_j = \max_{\theta \in A} Q_j(\theta)$. Dann gilt f\"ur Punkt-Sch\"atzer:
 \begin{itemize}
-  \item \textbf{Minimax-Mittelpunkt}: $\hat{\theta}_j^{\text{MM}} = \frac{1}{2}(L_j + U_j)$ minimiert den gr\"o{\ss}tm\"oglichen Einzelfehler auf $\epsilon_{M,j} = \frac{1}{2}(U_j - L_j)$.
-  \item \textbf{Bayes-Sch\"atzer}: Unter einer bekannten A-priori-Dichte $p(\theta_j)$ minimiert der bedingte Erwartungswert $\hat{\theta}_j^{\text{Bayes}} = \mathbb{E}[\theta_j \mid \text{Daten}]$ den mittleren quadratischen Fehler.
+  \item \textbf{Minimax-Mittelpunkt:} $\hat{Q}_j^{\text{MM}} = \frac{1}{2}(L_j + U_j)$ minimiert den gr\"o{\ss}tm\"oglichen absoluten Einzelfehler auf $\epsilon_{M,j} = \frac{1}{2}(U_j - L_j)$. F\"ur strikt positive Gr\"o{\ss}en $0 < L_j \le U_j$ unter relativem Budget minimiert das harmonische Mittel $\hat{Q}_j^{\text{rel}} = 2 L_j U_j / (L_j + U_j)$ den relativen Fehler auf $(U_j - L_j)/(U_j + L_j)$.
+  \item \textbf{Bayes-Sch\"atzer:} Unter einer bekannten A-priori-Dichte $p(\theta)$ minimiert $\hat{Q}_j^{\text{Bayes}} = \mathbb{E}[Q_j \mid \text{Daten}]$ den erwarteten quadratischen Verlust, kann jedoch bei schiefer Priori-Verteilung den Worst-Case-Fehler vergr\"o{\ss}ern.
 \end{itemize}
-F\"ur den Grundwasserbenchmark~C19R reduziert eine adaptive Messplanung entlang der gr\"o{\ss}ten Intervallbreite die mittlere Unsicherheit bei festem Lesebudget von $13{,}26\,\%$ (gleichm\"a{\ss}ige Abfrage) auf $8{,}51\,\%$, indem die Sensormessungen gezielt im Verh\"altnis $14 / 13 / 13$ auf die aktiven Teilbereiche konzentriert werden. Damit schlie{\ss}t sich der Kreis zwischen Modellgleichung, Vergleichsmetrik~$S$ und Messregister \"uber alle 28~Katalogprobleme (C01--C22, CP1--CP2 und die begleitenden Referenzszenarien).
+In einem Mehrgr\"o{\ss}enauftrag endet die Messung, sobald alle Szenarien in $A$ dieselbe Ereigniskategorie aufweisen und die normierte halbe Spannweite
+\begin{equation}
+  S(A) = \max_{j=1,\dots,m} \frac{U_j - L_j}{2\,b_j} \le 1
+  \label{eq:III_1_interval_stop}
+\end{equation}
+erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Ger\"atecodes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.~B.~bei C01 mit ausschlie{\ss}lich freien Monomermessungen $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
 
-\begin{algorithmus}{Auswertung von Fehlerbudget, Pareto-Front und Dolan-More-Profil}
+F\"ur endliche Kataloge mit zeitlich geordneten Kan\"alen $i \ge k$ bestimmt die dynamische Programmierung ausgehend von $A_{i,v} = \{\theta \in A : H_i(\theta) = v\}$ die minimale garantierte Restzahl an Ablesungen:
+\begin{equation}
+  C(A, k) =
+  \begin{cases}
+    0, & \text{falls Vertrag auf } A \text{ erf\"ullt}, \\[0.3em]
+    +\infty, & \text{falls } k > K_{\max} \text{ und Vertrag offen}, \\[0.3em]
+    \displaystyle \min_{i \ge k} \left( 1 + \max_{v :\, A_{i,v} \neq \varnothing} C(A_{i,v}, i+1) \right), & \text{sonst.}
+  \end{cases}
+  \label{eq:III_1_dp_recursion}
+\end{equation}
+Alternativ pr\"uft ein \emph{dualer affiner Zeuge} $c + z^T y$ \"uber gelesene Kan\"ale $S$, ob der in rationaler Arithmetik nachgepr\"ufte normierte Restfehler
+\begin{equation}
+  r = \max_{\theta \in \text{Katalog}} \abs{q_\theta - c - (H_S^T z)_\theta} \le 1
+  \label{eq:III_1_dual_witness}
+\end{equation}
+zusammen mit eindeutiger Ereigniskategorie gilt; wo diese globale Linearisierung nicht reicht, entscheidet die Intervallh\"ulle $S(A) \le 1$. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
+
+Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{,}6\,\text{g}$ Gesamtmasse, maximale Rate $1\,\text{mg/s}$ in 20 Abschnitten zu je $90\,\text{min}$ zwischen Tag~$3{,}75$ und Tag~$5{,}0$) liegt der maximale relative Fehler ohne Ablesung bei $13{,}26\,\%$. Die st\"arkste Einzelablesung an Tag~$4{,}75$ dr\"uckt ihn auf $8{,}51\,\%$. F\"ur ein striktes $1\,\%$-Budget ben\"otigen die drei Messpl\"ane \emph{gleichm\"a{\ss}ig / fest zielgerichtet / adaptiv} (\textbf{G/F/A}) maximal $14 / 13 / 13$ Ablesungen (alle $50\,388$ festen Pl\"ane mit $12$ Ablesungen scheitern); \"uber $5\,101$ Pr\"ufraten sinkt der Mittelwert adaptiv auf $9{,}48$ gegen\"uber $11{,}65$ beim gleichm\"a{\ss}igen Plan (und bis auf $3$ Ablesungen bei einem fr\"uhen Puls).
+
+\begin{algorithmus}[Auswertung von Fehlerbudget, Pareto-Front und Dolan--Mor\'e-Profil]
 \label{alg:III_1_evaluation}
 \begin{enumerate}
   \item \textbf{Eingabe}: Kandidatenl\"aufe $\{(p, s, T_{p,s}, Q_{p,s}, E_{p,s})\}$ und Referenzdaten $\{(p, Q_p^\ast, E_p^\ast, \atol_p, \rtol_p)\}$.
   \item \textbf{F\"ur jedes Paar $(p,s)$}: Pr\"ufe Ereignisfolge $E_{p,s}$ gegen $E_p^\ast$. Falls ungleich: markiere \texttt{event\_mismatch}, setze $r_{p,s} = \infty$. Sonst berechne $S_{p,s} = \max_j \abs{Q_{p,s,j} - Q_{p,j}^\ast}/(\atol_{p,j} + \rtol_{p,j}\abs{Q_{p,j}^\ast})$. Markiere \texttt{pass} genau dann, wenn $S_{p,s} \le 1$ und $T_{p,s} \le T_{\max}$.
   \item \textbf{Bestzeiten}: F\"ur jedes Problem~$p$ bestimme $t_p^\ast = \min \{T_{p,s} : (p,s)\text{ hat Status \texttt{pass}}\}$ und setze $r_{p,s} = T_{p,s} / t_p^\ast$ f\"ur bestandene L\"aufe, sonst $r_{p,s} = \infty$.
-  \item \textbf{Dolan-More-Kurven}: Sortiere f\"ur jedes $s \in \mathcal{S}$ die endlichen Werte $r_{p,s}$ und berechne $\rho_s(\tau) = \frac{1}{\abs{\mathcal{P}}}\sum_{p \in \mathcal{P}} \mathbf{1}\{r_{p,s} \le \tau\}$.
+  \item \textbf{Dolan--Mor\'e-Kurven}: Sortiere f\"ur jedes $s \in \mathcal{S}$ die endlichen Werte $r_{p,s}$ und berechne $\rho_s(\tau) = \frac{1}{\abs{\mathcal{P}}}\sum_{p \in \mathcal{P}} \mathbf{1}\{r_{p,s} \le \tau\}$.
   \item \textbf{Pareto-Filter}: Sortiere alle abgeschlossenen Paare $(T, S)$ aufsteigend nach $T$; behalte genau jene Punkte, deren $S$-Wert echt kleiner ist als das Minimum aller vorangehenden $S$-Werte.
 \end{enumerate}
 \end{algorithmus}
 
 % ----------------------------------------------------------------------------
+\section[Geometrische Intuition: Pareto, Budget und Messbaum]{Geometrische Intuition: Pareto-Front, Fehlerbudget und Messbaum}
+\label{sec:III_1_intuition}
+
+Geometrisch definieren zwei Ma{\ss}e den Vergleichsraum von \abbref{fig:III_01}. Erstens spannt das Budget~$S \le 1$ um jeden Referenzpunkt $Q^\ast$ ein gewichtetes Rechteck auf, dessen Halbachsen $b_j = \atol_j + \rtol_j \abs{Q_j^\ast}$ an den R\"andern exakt $S = 1$ erreichen; erst wenn zugleich die diskrete Ereigniskategorie stimmt, liegt eine Trajektorie im zul\"assigen Korridor. Zweitens teilt jede nicht-dominierte Konfiguration in der $(T, S)$-Ebene einen L-f\"ormigen Quadranten ab, in dem schnellere und genauere L\"oser liegen; die Treppenkurve der Pareto-Front bildet die untere linke Einh\"ullende aller bestandenen L\"aufe unterhalb von $S = 1$.
+
+Im Leistungsprofil $\rho_s(\tau)$ verschieben h\"ohere Verh\"altnisse $\tau \ge 1$ das Laufzeitfenster horizontal: Die H\"ohe bei $\tau = 1$ misst den Anteil der Probleme, auf denen ein L\"oser unangefochten f\"uhrt, w\"ahrend die rechte Asymptote durch den festen Nenner $\abs{\mathcal{P}}$ auf das Niveau der gel\"osten Probleme gedeckelt bleibt --- im linken und rechten Teilbild von \abbref{fig:III_01} sichtbar an der Decke bei $7/8 = 0{,}875$ infolge des gemeinsamen Scheiterns an~C05. Im Messbaum nach \glref{eq:III_1_dp_recursion} schlie{\ss}lich verzweigt jede Kanalablesung den verbliebenen Szenario-Kegel $A$ in disjunkte Teilmengen $A_{i,v}$, bis jede Endklasse vollst\"andig im Intervallkorridor $S(A) \le 1$ liegt.
+
+\bookfigure[0.96]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$. Rechts: Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
+
+% ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_1_beispiele}
 
-\begin{rechenbeispiel}{Fehlerbudget $S$ nahe eines Nulldurchgangs}
+\begin{rechenbeispiel}[Fehlerbudget $S$ nahe eines Nulldurchgangs]
 \label{bsp:III_1_budget}
 F\"ur ein gekoppeltes mechanisches System liegen zwei Zielgr\"o{\ss}en vor: die Endkoordinate $Q_1^\ast = 1{,}250\,\text{m}$ und die Endgeschwindigkeit $Q_2^\ast = 0{,}002\,\text{m/s}$ nahe einem Umkehrpunkt. Die Toleranzen betragen $\atol_1 = 10^{-3}\,\text{m}$, $\rtol_1 = 10^{-3}$ sowie $\atol_2 = 10^{-4}\,\text{m/s}$, $\rtol_2 = 10^{-3}$. Ein Kandidatenl\"oser liefert $Q_1 = 1{,}2518\,\text{m}$ und $Q_2 = 0{,}00208\,\text{m/s}$.
 \begin{enumerate}
@@ -193,7 +230,7 @@ F\"ur ein gekoppeltes mechanisches System liegen zwei Zielgr\"o{\ss}en vor: die 
 \end{enumerate}
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}{Dolan-More-Leistungsprofil von Hand f\"ur drei L\"oser und vier Probleme}
+\begin{rechenbeispiel}[Dolan--Mor\'e-Leistungsprofil von Hand f\"ur drei L\"oser und vier Probleme]
 \label{bsp:III_1_dolan_more}
 Gegeben sei eine Suite aus $\abs{\mathcal{P}} = 4$ Benchmarks ($P_1, P_2, P_3, P_4$) und drei L\"osern ($A, B, C$). Ein Eintrag $\times$ bedeute \texttt{accuracy\_miss} oder \texttt{timeout}; Zeiten sind in Millisekunden angegeben:
 \[
@@ -220,7 +257,7 @@ P_4 & \times & \times & \times
 \end{enumerate}
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}{Minimax-Sch\"atzer und adaptive Budgetzuweisung}
+\begin{rechenbeispiel}[Minimax-Sch\"atzer und adaptive Budgetzuweisung]
 \label{bsp:III_1_minimax}
 F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}0]$, $[4{,}5;\, 7{,}5]$ und $[0{,}8;\, 1{,}4]$ (in konsistenten Einheiten) vor. Es steht ein einzelner Zusatzsensor zur Verf\"ugung, der das jeweils gew\"ahlte Intervall halbiert.
 \begin{enumerate}
@@ -231,7 +268,7 @@ F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}
     \hat{\theta}_3 = 1{,}1 \pm 0{,}3.
   \]
   \item Maximale Ausgangsunsicherheit: $\max_j \epsilon_{M,j} = 4{,}0$ in Zone~1.
-  \item Nach gezielter Messung in Zone~1 halbiert sich deren Intervallbreite auf $2{,}0$, w\"ahrend eine starre Rundum-Zuweisung in Zone~3 nur von $0{,}3$ auf $0{,}15$ geschrumpft w\"are. Minimiert wird stets das Maximum $\max_j \epsilon_{M,j}$ -- exakt das Prinzip der adaptiven C19R-Abfrage mit $14/13/13$-Verteilung.
+  \item Nach gezielter Messung in Zone~1 halbiert sich deren maximale Halbwertsbreite auf $2{,}0$, w\"ahrend eine nicht adaptive Wahl in Zone~3 nur $0{,}3 \to 0{,}15$ verk\"urzt und das globale Maximum bei $4{,}0$ belassen h\"atte. Minimiert wird stets das Maximum $\max_j \epsilon_{M,j}$ -- analog zum adaptiven C19R-Plan, der im ung\"unstigsten Fall $13$ statt $14$ (gleichm\"a{\ss}iger Plan) bzw.\ im Mittel $9{,}48$ statt $11{,}65$ Ablesungen ben\"otigt.
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -239,7 +276,7 @@ F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}
 \section{Implementierung in Python}
 \label{sec:III_1_python}
 
-Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan-More-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.
+Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan--Mor\'e-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.
 
 \begin{lstlisting}[language=Python,caption={Berechnung von Fehlerbudget S, Pareto-Front und Dolan-More-Profilen in Python.}]
 import math
@@ -309,13 +346,20 @@ def dolan_more_profile(
     return profiles
 \end{lstlisting}
 
+\begin{laborbox}[Rechenlabore zu Messplanung, Revisions- und Bildpr\"ufung]
+Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projektarchiv in drei spezialisierten Laboren vor:
+\begin{itemize}
+  \item \texttt{labs/messplanung/}: Reproduziert die DP-Auswahlregeln $C(A,k)$, unentscheidbare Paare, den dualen rationalen Zeugen $r \le 1$, die 28-Aufgaben-Matrix (\tabref{tab:III_1_messplanung}) sowie den kontinuierlichen C19R-Schrankentest \"uber $5\,101$ Raten und $50\,388$ verworfene 12er-Pl\"ane (\texttt{messplanung.csv}, \texttt{messplanung.json}).
+  \item \texttt{labs/revisionspruefung/}: Protokolliert die historischen und bereinigten Statusbilanzen \"uber alle $1\,513$ Vergleichsl\"aufe sowie Katalogvertr\"age.
+  \item \texttt{labs/bildpruefung/}: Pr\"uft numerische Abweichungen gegen die Referenzabbildungen und Kurvenextrakte der Benchmarkserie.
+\end{itemize}
+\end{laborbox}
+
 % ----------------------------------------------------------------------------
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_1_experimente}
 
-\abbref{fig:III_01} fasst die Erweiterungsstudie (\texttt{qss-extension.csv}, 456~L\"aufe = $8 \times 57$ Konfigurationen) zusammen. Von den 456~L\"aufen beenden 350 den Durchlauf mit numerischen Paaren $(T, S)$ und bilden die Punktwolke im linken Teilbild. Die gestrichelte Waagerechte $S = 1$ trennt zuverl\"assige (\texttt{pass}) von unzureichenden (\texttt{accuracy\_miss}) L\"aufen; rechts unten liegt die zul\"assige Pareto-Front. Das rechte Teilbild zeigt die Dolan-More-Leistungsprofile $\rho_s(\tau)$ \"uber alle $\abs{\mathcal{P}} = 8$ Probleme. Kein Verfahren erreicht $\rho_s(\tau) = 1$, weil C05 in dieser Suite $0/57$ Treffer aufweist; \texttt{rk45} dominiert ab $\tau \approx 1$ und erreicht $\rho = 7/8 = 0{,}875$, w\"ahrend \texttt{qss2(0.0002)}, \texttt{liqss-bdf(0.005)} und \texttt{cheqss2(0.001)} unterschiedliche Robustheits-Geschwindigkeits-Kompromisse belegen.
-
-\bookfigure[0.96]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$. Rechts: Dolan-More-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
+\abbref{fig:III_01} fasst die Erweiterungsstudie (\texttt{qss-extension.csv}, 456~L\"aufe = $8 \times 57$ Konfigurationen) zusammen. Von den 456~L\"aufen beenden 350 den Durchlauf mit numerischen Paaren $(T, S)$ und bilden die Punktwolke im linken Teilbild. Die gestrichelte Waagerechte $S = 1$ trennt zuverl\"assige (\texttt{pass}) von unzureichenden (\texttt{accuracy\_miss}) L\"aufen; rechts unten liegt die zul\"assige Pareto-Front. Das rechte Teilbild zeigt die Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ \"uber alle $\abs{\mathcal{P}} = 8$ Probleme. Kein Verfahren erreicht $\rho_s(\tau) = 1$, weil C05 in dieser Suite $0/57$ Treffer aufweist; \texttt{rk45} dominiert ab $\tau \approx 1$ und erreicht $\rho = 7/8 = 0{,}875$, w\"ahrend \texttt{qss2(0.0002)}, \texttt{liqss-bdf(0.005)} und \texttt{cheqss2(0.001)} unterschiedliche Robustheits-Geschwindigkeits-Kompromisse belegen.
 
 \tabref{tab:III_1_suites} belegt die vollst\"andige Bilanz aller vier Vergleichssuiten (1\,513 L\"aufe). Besonders lehrreich ist der Kontrast zwischen der breiten Erweiterungsstudie (224/456 bestanden, 81 Zeit\"uberschreitungen) und der gezielten Steifigkeitsstudie (108/138 bestanden), die erst durch Hinzunahme von \texttt{radau}, \texttt{bdf} und \texttt{esdirk32} die L\"ucke bei C05 schlie{\ss}t.
 
@@ -323,10 +367,10 @@ def dolan_more_profile(
   \centering
   \caption{Statusbilanz der vier dokumentierten Benchmarksuiten (insgesamt 1\,513 L\"aufe; \texttt{mliqss}-Timeouts stammen aus historischen Kampagnen vor Behebung des $\bigO(N^3)$-Initialisierungsengpasses).}
   \label{tab:III_1_suites}
-  {\footnotesize\setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lrrrrrr}
+  {\scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
     \toprule
-    Suite & Gesamt & \texttt{pass} & \texttt{accuracy\_miss} & \texttt{timeout} & \texttt{event\_mismatch} & \texttt{solver\_error} \\
+    Suite & Gesamt & \texttt{pass} & \texttt{acc.\_miss} & \texttt{timeout} & \texttt{ev.\_mism.} & \texttt{err.} \\
     \midrule
     \texttt{qss-baseline.csv} & 399 & 167 & 199 & 15 (4 \texttt{mliqss}) & 0 & 18 \\
     \texttt{qss-extension.csv} & 456 & 224 & 126 & 81 (15 \texttt{mliqss}) & 13 & 12 \\
@@ -335,23 +379,55 @@ def dolan_more_profile(
     \midrule
     \textbf{Summe} & \textbf{1\,513} & \textbf{784} & \textbf{489} & \textbf{163} & \textbf{13} & \textbf{64} \\
     \bottomrule
-  \end{tabular}}
+  \end{tabularx}}
+\end{table}
+
+\begin{sloppypar}
+\tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Mit der Basis\-kanalliste besteht der Vertrag in $24/28$ Aufgaben; vier F\"alle (C01, C02, C03, C13) bleiben bis zur Freigabe der Zusatz\-kan\"ale \emph{offen} (unentscheidbare Szenario\-paare). Mit den vier Zusatz\-kan\"alen sind alle $28/28$ Auftr\"age erf\"ullbar; \"uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (DP-Optimum nach \glref{eq:III_1_dp_recursion}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
+\end{sloppypar}
+
+\begin{table}[htbp]
+  \centering
+  \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): F\"alle, maximale Ablesezahl im Basisvertrag (\textbf{G/F/A}: gleichm\"a{\ss}ig/fest/adaptiv) sowie erweiterter Aktionsnetz-Vergleich \"uber 352 endliche Szenarien (Dual/H\"ulle und Summen der Ablesungen Netz/Gierig/Opt.).}
+  \label{tab:III_1_messplanung}
+  {\scriptsize\setlength{\tabcolsep}{2pt}
+  \begin{tabularx}{\linewidth}{@{}lXrrrr|lXrrrr@{}}
+    \toprule
+    Task & Ziel (Budget) & F. & G/F/A & D/H & N/G/O & Task & Ziel (Budget) & F. & G/F/A & D/H & N/G/O \\
+    \midrule
+    C01 & $m$ ($10\,\text{s}$, $0{,}08$) & 15 & offen & 0/15 & 18/18/18 & C16 & Restr.\ ($1$) & 9 & 2/1/1 & 0/9 & 14/18/14 \\
+    C02 & Ausbr.\ ($12$) & 12 & offen & 0/12 & 18/18/18 & C17R & $R$ ($60\,\text{ZE}$, $8$) & 12 & 1/1/1 & 8/4 & 12/12/12 \\
+    C03 & $u_4$ ($20\,\mu\text{s}$, $0{,}1$) & 12 & offen & 8/4 & 12/12/12 & C18 & Kraft ($0{,}04$) & 20 & 2/2/2 & 0/20 & 30/30/30 \\
+    C04 & Mahlz., Deadl. & 12 & 2/2/2 & 0/12 & 24/24/24 & C19R & Tag~10 ($1\,\%$) & 5\,101 & 14/13/13 & \multicolumn{2}{r@{}}{5\,079 M./22 I.} \\
+    C05 & 1.\ Schaltz.\ ($15\,\text{ms}$) & 12 & 0/0/0 & 12/0 & 0/0/0 & C20 & Median ($65\,\text{s}$) & 12 & 2/1/1 & 0/12 & 20/21/20 \\
+    C06 & Aufenth.\ ($3\,\text{min}$) & 16 & 1/1/1 & 0/16 & 16/16/16 & C21 & 3.\ Kont.\ ($60\,\text{ms}$) & 12 & 4/2/2 & 0/12 & 22/22/22 \\
+    C07 & Winkel ($0{,}018$) & 12 & 1/1/1 & 12/0 & 12/12/12 & C22 & Wartezeit ($0{,}4$) & 16 & 1/1/1 & 0/16 & 20/20/20 \\
+    C08 & Transit ($25\,\text{s}$) & 12 & 2/2/2 & 0/12 & 20/20/20 & CP1/A & Pos.\ ($0{,}8\,\text{mm}$) & 12 & 3/3/2 & 0/12 & 31/22/22 \\
+    C09 & 2 Pegel ($4\,\text{mm}$) & 12 & 2/2/2 & 0/12 & 18/18/18 & CP1/B & $z_2$ ($0{,}06$) & 12 & 1/1/1 & 0/12 & 12/12/12 \\
+    C10 & St\"abchen + Gew. & 20 & 5/5/4 & 0/20 & 60/60/60 & CP1/C & Saite ($12\,\text{mm}$) & 12 & 1/1/1 & 0/12 & 12/12/12 \\
+    C11 & $z$ ($0{,}45\,\text{mm}$) & 12 & 1/1/1 & 12/0 & 12/12/12 & CP2/1 & Ens.\ ($0{,}12\,\text{mm}$) & 12 & 1/1/1 & 0/12 & 19/19/19 \\
+    C12 & $v_4$ ($0{,}025$), St. & 12 & 2/2/2 & 0/12 & 21/21/20 & CP2/2 & $(13,9)$ ($0{,}0012$) & 12 & 2/1/1 & 0/12 & 29/29/29 \\
+    C13 & Last ($0{,}25\,\text{m}$) & 12 & offen & 0/12 & 12/12/12 & CP2/3 & Saite ($1{,}5\,\text{mm}$) & 12 & 2/1/1 & 8/4 & 12/12/12 \\
+    C14 & D1 Tag~30 ($6$) & 16 & 4/1/1 & 0/16 & 44/45/44 & \multicolumn{6}{@{}l@{}}{\textbf{Summe (352 F.):} 60 Dual / 292 H., \textbf{538/535/528} (chr.\ 1\,014)} \\
+    C15 & $A$ ($0{,}30$) & 12 & 2/2/2 & 0/12 & 18/18/18 & \multicolumn{6}{@{}l@{}}{\textbf{C19R:} $\varnothing\;9{,}48$ vs.\ $11{,}65$; 12er fest: $0/50\,388$} \\
+    \bottomrule
+  \end{tabularx}}
 \end{table}
 
 % ----------------------------------------------------------------------------
 \section{Grenzen, Fehlermuster und Diagnose-Checkliste}
 \label{sec:III_1_grenzen}
 
-\begin{fehlerquelle}{Vier klassische Verzerrungen bei Methodenvergleichen}
+\begin{fehlerquelle}[Vier klassische Verzerrungen bei Methodenvergleichen]
 \begin{enumerate}
-  \item \textbf{Verzerrter Dolan-More-Nenner}: Wird $\rho_s(\tau)$ nur \"uber gel\"oste Aufgaben statt \"uber $\abs{\mathcal{P}}$ berechnet, verdeckt man komplettes Verfahrenversagen (wie $0/57$ bei C05).
+  \item \textbf{Verzerrter Dolan--Mor\'e-Nenner}: Wird $\rho_s(\tau)$ nur \"uber gel\"oste Aufgaben statt \"uber $\abs{\mathcal{P}}$ berechnet, verdeckt man komplettes Verfahrensversagen (wie $0/57$ bei C05).
   \item \textbf{Fehlendes Ereignistor}: Wer nur Endwerte vergleicht, \"ubersieht falsche Schaltreihenfolgen (\texttt{event\_mismatch}) mit zuf\"allig \"ahnlichem Endwert.
-  \item \textbf{Nachtr\"agliches Ausw\"ahlen von Toleranzen}: Nur fest definierte Konfigurationen ohne nachtr\"agliches Problem-spezifisches Finetuning geh\"oren in ein gemeinsames Dolan-More-Profil.
+  \item \textbf{Nachtr\"agliches Ausw\"ahlen von Toleranzen}: Nur fest definierte Konfigurationen ohne nachtr\"agliches problemspezifisches Finetuning geh\"oren in ein gemeinsames Dolan--Mor\'e-Profil.
   \item \textbf{Vermischung von Implementierungs-Bug und Verfahrensgrenze}: Historische Timeouts (wie der alte $\bigO(N^3)$-Engpass bei \texttt{mliqss}) d\"urfen nach Bugfix nicht als prinzipielles algorithmisches Unverm\"ogen fortgeschrieben werden.
 \end{enumerate}
 \end{fehlerquelle}
 
-\begin{merksatz}{Verbindliche Checkliste f\"ur jede Vergleichsstudie in Band~III}
+\begin{merksatz}[Verbindliche Checkliste f\"ur jede Vergleichsstudie in Band~III]
 Vor Ver\"offentlichung eines Vergleichs sind f\"unf Punkte nachzuweisen: (1)~Einzelkern-Pinning oder dokumentierte Thread-Zahl, (2)~zweistufige Pr\"ufung (Ereignistor vor Budgetscore~$S$), (3)~Angabe von $\atol$ und $\rtol$, (4)~vollst\"andige Ausweisung von Timeouts und Fehlern neben Bestzeiten und (5)~eindeutige Trennung zwischen Modell-, Zeitdiskretisierungs- und Referenzfehler.
 \end{merksatz}
 
@@ -359,7 +435,15 @@ Vor Ver\"offentlichung eines Vergleichs sind f\"unf Punkte nachzuweisen: (1)~Ein
 \section{Zusammenfassung und gestufte \"Ubungsaufgaben}
 \label{sec:III_1_zusammenfassung}
 
-Wissenschaftliche Methodenvergleiche erfordern f\"unf aufeinander aufbauende Evidenzstufen, ein zweistufiges Validierungskriterium aus Ereignistor und normiertem Fehlerbudget~$S$, saubere Pareto- und Dolan-More-Auswertungen mit konstantem Problemnenner~$\abs{\mathcal{P}}$ sowie kontrollierte Messbedingungen. Erst dadurch werden die nachfolgenden Detailstudien \"uber klassische ARGESIM-Systeme (\kapref{ch:III_2}), hybride DES-Modelle (\kapref{ch:III_3}), Grundwassertransport (\kapref{ch:III_4}), Str\"omungskavit\"aten (\kapref{ch:III_5}) und Parallelsimulation (\kapref{ch:III_6}) belastbar vergleichbar.
+Wissenschaftliche Methodenvergleiche erfordern f\"unf aufeinander aufbauende Evidenzstufen, ein zweistufiges Validierungskriterium aus Ereignistor und normiertem Fehlerbudget~$S$, saubere Pareto- und Dolan--Mor\'e-Auswertungen mit konstantem Problemnenner~$\abs{\mathcal{P}}$, dynamische Messplanung \"uber \glref{eq:III_1_dp_recursion} sowie kontrollierte Messbedingungen. Erst dadurch werden die nachfolgenden Detailstudien \"uber klassische ARGESIM-Systeme (\kapref{ch:III_2}), hybride DES-Modelle (\kapref{ch:III_3}), Grundwassertransport (\kapref{ch:III_4}), Str\"omungskavit\"aten (\kapref{ch:III_5}) und Parallelsimulation (\kapref{ch:III_6}) belastbar vergleichbar.
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum muss das Ereignistor zwingend \emph{vor} dem numerischen Fehlerbudget~$S$ gepr\"uft werden?
+  \item Welche Verzerrung entsteht in einem Dolan--Mor\'e-Profil, wenn der Nenner nur \"uber gel\"oste Probleme gebildet wird?
+  \item Worin liegt der Unterschied zwischen einem globalen dualen affinen Zeugen $r \le 1$ und einer Intervallh\"ulle $S(A) \le 1$ bei endlichen Benchmarkkatalogen?
+  \item Wann weichen Minimax-Mittelpunkt und Bayes-Sch\"atzer voneinander ab, und welche Konsequenz hat dies f\"ur harte Budgetgarantien?
+\end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.1]
 \begin{aufgabe}[Basis]{Fehlerbudget und Nulldurchgang}
@@ -367,12 +451,12 @@ Wissenschaftliche Methodenvergleiche erfordern f\"unf aufeinander aufbauende Evi
 Ein Referenzlauf liefert die drei Zielgr\"o{\ss}en $Q^\ast = (2{,}50,\; 0{,}00,\; -0{,}40)$ bei $\atol = (10^{-3}, 5 \cdot 10^{-4}, 10^{-3})$ und einheitlichem $\rtol = 2 \cdot 10^{-3}$. Ein Kandidat erzielt $Q = (2{,}504,\; 0{,}0004,\; -0{,}402)$. Berechnen Sie alle drei Budgets $b_j$, die Einzelquotienten und die Gesamtzahl $S(Q, Q^\ast)$. Besteht der Lauf? \loesungsverweis{sol:III_1_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Analyse]{Dolan-More-Profil mit Fehlerstrafe}
+\begin{aufgabe}[Transfer]{Dolan--Mor\'e-Profil mit Fehlerstrafe}
 \label{ex:III_1_2}
 Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$ sowie $\rho_s(1)$, $\rho_s(2)$ und die Robustheitsgrenze $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Implementierung]{Pareto-Filter f\"ur Toleranz-Sweeps}
+\begin{aufgabe}[Transfer]{Pareto-Filter f\"ur Toleranz-Sweeps}
 \label{ex:III_1_3}
 Gegeben sind sechs abgeschlossene L\"aufe eines L\"osers mit Paaren $(T_i [\text{ms}], S_i)$: $(1{,}2;\, 3{,}4)$, $(2{,}0;\, 1{,}4)$, $(2{,}5;\, 0{,}85)$, $(4{,}1;\, 0{,}90)$, $(5{,}0;\, 0{,}30)$, $(8{,}2;\, 0{,}45)$. Bestimmen Sie sowohl die vollst\"andige Pareto-Front als auch die zul\"assige Pareto-Front ($S \le 1$) und geben Sie f\"ur jeden ausgeschiedenen Punkt den dominierenden Partner an. \loesungsverweis{sol:III_1_3}
 \end{aufgabe}
@@ -380,5 +464,15 @@ Gegeben sind sechs abgeschlossene L\"aufe eines L\"osers mit Paaren $(T_i [\text
 \begin{aufgabe}[Transfer]{Minimax-Messplanung unter Budget}
 \label{ex:III_1_4}
 Vier Parameter eines hydrologischen Modells liegen in Intervallen der L\"angen $W = (12{,}0;\; 8{,}0;\; 5{,}0;\; 2{,}0)$. Ein Messzyklus erlaubt insgesamt vier Punktmessungen; jede Messung in Sektor~$j$ halbiert die aktuelle Intervallbreite in Sektor~$j$. Bestimmen Sie die optimale Aufteilung der vier Messungen zur Minimierung des gr\"o{\ss}ten Restfehlers $\max_j \epsilon_{M,j}$ und vergleichen Sie den Endwert mit einer gleichm\"a{\ss}igen $(1,1,1,1)$-Verteilung. \loesungsverweis{sol:III_1_4}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Dynamische Messbaum-Rekursion, dualer Zeuge und Hoeffding-Schranke}
+\label{ex:III_1_5}
+Ein endlicher Katalog enthalte vier Szenarien $\theta_1, \dots, \theta_4$ mit skalaren Zielwerten $Q = (1{,}0;\; 1{,}4;\; 3{,}4;\; 3{,}5)$ bei Budget $b = 0{,}15$ sowie drei geordneten Kan\"alen: Kanal~1 unterscheidet $\{\theta_1, \theta_2\}$ (Code~$0$) von $\{\theta_3, \theta_4\}$ (Code~$1$); Kanal~2 unterscheidet $\theta_1$ (Code~$0$) von $\theta_2$ (Code~$1$), meldet aber bei $\{\theta_3, \theta_4\}$ identisch~$0$; Kanal~3 unterscheidet $\theta_3$ (Code~$0$) von $\theta_4$ (Code~$1$), meldet aber bei $\{\theta_1, \theta_2\}$ identisch~$0$.
+\begin{enumerate}
+  \item Berechnen Sie die DP-Kosten $C(A, 1)$ nach \glref{eq:III_1_dp_recursion} f\"ur den adaptiven Plan und vergleichen Sie mit dem k\"urzesten festen Plan ohne Kanalreihenfolge-Adaptivit\"at.
+  \item Begr\"unden Sie anhand der Differenz $3{,}5 - 3{,}4 = 0{,}1 \le 2b$, an welcher Stelle die Messung vorzeitig abbrechen darf und welchen Sch\"atzer $c + z^T y$ oder Intervallmittelpunkt der Pr\"ufer ausgibt.
+  \item Wie viele unabh\"angige Monte-Carlo-L\"aufe fordert Hoeffdings Ungleichung f\"ur eine Verklemmungswahrscheinlichkeit bei $\abs{\hat{p}-p} \le 0{,}05$ und $95\,\%$ Konfidenz? \loesungsverweis{sol:III_1_5}
+\end{enumerate}
 \end{aufgabe}
 \end{uebungsblock}

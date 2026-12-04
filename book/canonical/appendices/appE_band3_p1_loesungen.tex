@@ -27,7 +27,7 @@ Gegeben sind $Q^\ast = (2{,}50,\; 0{,}00,\; -0{,}40)$, $\atol = (10^{-3},\; 5 \c
 \end{enumerate}
 
 \phantomsection\label{sol:III_1_2}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_1_2} (Dolan-More-Profil mit Fehlerstrafe)}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_1_2} (Dolan--Mor\'e-Profil mit Fehlerstrafe)}
 F\"ur $\abs{\mathcal{P}} = 5$ Aufgaben ergeben sich die Bestzeiten $t_1^\ast = 2$, $t_2^\ast = 5$, $t_3^\ast = 2$, $t_4^\ast = 6$; auf $P_5$ besteht kein L\"oser.
 \begin{enumerate}
   \item Leistungsverh\"altnisse $r_{p,s} = T_{p,s} / t_p^\ast$:
@@ -74,8 +74,16 @@ Startbreiten: $W^{(0)} = (12{,}0;\; 8{,}0;\; 5{,}0;\; 2{,}0)$, maximaler Halbwer
     \item Messung~3 in Sektor~1 ($6{,}0$ gr\"o{\ss}te Breite): $W^{(3)} = (3{,}0;\; 4{,}0;\; 5{,}0;\; 2{,}0)$.
     \item Messung~4 in Sektor~3 ($5{,}0$ gr\"o{\ss}te Breite): $W^{(4)} = (3{,}0;\; 4{,}0;\; 2{,}5;\; 2{,}0)$.
   \end{itemize}
-  \item Optimale Zuweisung: $(2, 1, 1, 0)$ Messungen. Maximale Restbreite ist $4{,}0$, folglich $\max_j \epsilon_{M,j}^{\text{opt}} = 2{,}0$.
+  \item Optimale Zuweisung: $(2, 1, 1, 0)$ Messungen. Bei maximaler Restbreite $4{,}0$ betr\"agt der Fehler $\max_j \epsilon_{M,j}^{\text{opt}} = 2{,}0$.
   \item Gleichm\"a{\ss}ige Zuweisung $(1, 1, 1, 1)$ liefert $W^{\text{gleich}} = (6{,}0;\; 4{,}0;\; 2{,}5;\; 1{,}0)$ und damit $\max_j \epsilon_{M,j}^{\text{gleich}} = 3{,}0$ -- um $50\,\%$ schlechter im schlechtesten Sektor.
+\end{enumerate}
+
+\phantomsection\label{sol:III_1_5}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_1_5} (Dynamische Messbaum-Rekursion, dualer Zeuge und Hoeffding-Schranke)}
+\begin{enumerate}
+  \item \textbf{DP-Rekursion \glref{eq:III_1_dp_recursion}}: Mit doppeltem Budget $2 b = 0{,}30$ gen\"ugt Kanal~1 allein noch nicht ($3{,}5 - 1{,}0 = 2{,}5 > 0{,}30$). Nach Ablesung von Kanal~1 ($k = 1$) teilt sich der Szenariokegel in $A_{1,0} = \{\theta_1, \theta_2\}$ (Spannweite $1{,}4 - 1{,}0 = 0{,}4 > 0{,}30$, ben\"otigt Kanal~2 $\implies C(A_{1,0}, 2) = 1$) und $A_{1,1} = \{\theta_3, \theta_4\}$ (Spannweite $3{,}5 - 3{,}4 = 0{,}1 \le 0{,}30$, Vertrag bereits erf\"ullt $\implies C(A_{1,1}, 2) = 0$). Daher gilt $C(A, 1) = 1 + \max(1, 0) = 2$ im Worst-Case bei einem adaptiven Mittel von $(2 + 2 + 1 + 1)/4 = 1{,}5$ Ablesungen; w\"ahle man im festen Plan stets $\{1, 2\}$, sinkt das Mittel nicht unter $2{,}0$ (ohne Kanal~1 w\"aren f\"ur eine feste Folge sogar alle drei Kan\"ale n\"otig).
+  \item \textbf{Vorzeitiger Stopp auf $A_{1,1}$}: Weil $U - L = 3{,}5 - 3{,}4 = 0{,}1 \le 2b = 0{,}30$ erf\"ullt ist, stoppt der Pr\"ufer sofort nach Kanal~1 und gibt den Intervallmittelpunkt $\widehat{Q}^{\text{MM}} = (3{,}4 + 3{,}5)/2 = 3{,}45$ aus (Maximalfehler $0{,}05 \le 0{,}15$; auch jeder duale affine Zeuge $c + z_1 \cdot 1 = 3{,}45$ h\"alt $r = 0{,}05 / 0{,}15 = 1/3 \le 1$ auf diesem Ast ein).
+  \item \textbf{Hoeffding-Schranke}: $2 \mathrm{e}^{-2 n (0{,}05)^2} \le 0{,}05 \implies n \ge \frac{\ln(40)}{2 \cdot 0{,}0025} = 200 \cdot 3{,}688879 \approx 737{,}78$, also mindestens $n = 738$ unabh\"angige Wiederholungen.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -153,15 +161,35 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
   \[
     T_\ast = t_1\,\frac{1 + e}{1 - e} = 1{,}009638 \cdot \frac{1{,}8}{0{,}2} = 9\,t_1 \approx 9{,}086738\,\text{s}.
   \]
-  \item \textbf{Shockley-Faltpunkt}: F\"ur $F(b, z) = b - z - R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 I_S = 100 \cdot 10^{-8} = 10^{-6}\,\text{A}$ und $U_T = 0{,}025\,\text{V}$ liefert die Faltbedingung $\partial F / \partial z = 0$ (unter Betragsgleichgewicht zwischen linearem und exponentiellem Widerstandszweig):
+  \item \textbf{Shockley-Faltpunkt}: F\"ur $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 I_S = 100 \cdot 10^{-8} = 10^{-6}\,\text{A}$ und $U_T = 0{,}025\,\text{V}$ verschwindet die partielle Ableitung am Faltpunkt:
   \begin{align*}
-    \frac{R_2 I_S}{U_T} e^{z_\ast / U_T} &= 1 \\
+    \frac{\partial F}{\partial z} = -1 + \frac{R_2 I_S}{U_T} e^{z_\ast / U_T} &= 0 \\
     \implies e^{z_\ast / U_T} &= \frac{0{,}025}{10^{-6}} = 25\,000.
   \end{align*}
-  Daraus folgt der kritische Faltpunkt $z_\ast = 0{,}025 \ln(25\,000) = 0{,}025 \cdot 10{,}126631 \approx 0{,}253166\,\text{V}$ und der zugeh\"orige Umkehrwert
+  Daraus folgt der kritische Faltpunkt $z_\ast = 0{,}025 \ln(25\,000) = 0{,}025 \cdot 10{,}126631 \approx 0{,}253166\,\text{V}$ und aus $F(b_{\text{turn}}, z_\ast) = 0$ exakt der zugeh\"orige Umkehrwert
   \[
-    b_{\text{turn}} = z_\ast + 10^{-6}(25\,000 - 1) = 0{,}253166 + 0{,}024999 = 0{,}278165\,\text{V}.
+    b_{\text{turn}} = z_\ast - 10^{-6}(25\,000 - 1) = 0{,}253166 - 0{,}024999 = 0{,}228167\,\text{V}.
   \]
+\end{enumerate}
+
+\phantomsection\label{sol:III_2_5}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_2_5} (Erhaltungsinvariante in C01 und Zweigempfindlichkeit in C21)}
+\begin{enumerate}
+  \item \textbf{C01-Atombilanz}: Einsetzen von \glref{eq:III_2_c01} liefert direkt
+  \begin{align*}
+    \frac{\mathrm{d}}{\mathrm{d}t}(3r + 2m + f)
+    &= 3(-\gamma_r r + k_r m f) + 2(\gamma_r r - \gamma_m m + k_f f^2 - k_r m f) \\
+    &\quad + (\gamma_r r + 2\gamma_m m - k_r m f - 2k_f f^2 - L_{\text{loss}} f + P) \\
+    &= P - L_{\text{loss}} f.
+  \end{align*}
+  Alle internen Cluster-Reaktionen $\gamma_r, \gamma_m, k_r, k_f$ heben sich exakt auf! Am Start gilt $M(0) = 3(84{,}99) + 2(1{,}674) + 9{,}975 = 268{,}293$. Bei unskaliertem QSS mit festem Quant $\dq$ verletzt das asynchrone Fortschreiben der drei Komponenten unter $L_{\text{loss}} = 10^4\,\text{s}^{-1}$ die bilineare Gleichgewichtskopplung zwischen Monomer~$f$ und Dimer~$m$.
+  \item \textbf{C21-Newton-Zweige bei $b = 0{,}20\,\text{V}$} ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$):
+  Mit $F(z) = 0{,}20 - z + 2\cdot 10^{-7}(e^{z/0{,}026} - 1)$ und $F'(z) = -1 + \frac{2\cdot 10^{-7}}{0{,}026}e^{z/0{,}026}$:
+  \begin{itemize}
+    \item Start $z^{(0)} = 0{,}20\,\text{V}$: $F(0{,}20) = +4{,}382\cdot 10^{-4}$, $F'(0{,}20) = -0{,}9831 \implies z^{(1)} = 0{,}200446\,\text{V}$, $z^{(2)} = 0{,}200446\,\text{V}$ (Durchlass-Hauptast).
+    \item Start $z^{(0)} = 0{,}36\,\text{V}$: $F(0{,}36) = +0{,}04623$, $F'(0{,}36) = +6{,}9317 \implies z^{(1)} = 0{,}353332\,\text{V}$, $z^{(2)} = 0{,}352117\,\text{V}$ (Grenzkonvergenz gegen $0{,}352082\,\text{V}$).
+  \end{itemize}
+  Nahe $b_{\text{turn}} = 0{,}280158\,\text{V}$ gilt $F'(z_\ast) = 0$, die Konditionszahl $\abs{F'(z)}^{-1}$ divergiert wie $\bigO(\abs{b_{\text{turn}} - b}^{-1/2})$ und verursacht ohne Schrittl\"angenkontrolle Zweigspr\"unge.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -221,6 +249,13 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
   Hoeffding ben\"otigt keine Verteilungsannahme, bezahlt diese Voraussetzungsfreiheit aber mit einem rund $16$-fach gr\"o{\ss}eren Stichprobenumfang, weil die Spannweite $160$ viel gr\"o{\ss}er als $2\sigma = 50$ ist.
 \end{enumerate}
 
+\phantomsection\label{sol:III_3_5}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_5} (Superdense-Deadlock und gekoppelte Zweitank-Drift in C09)}
+\begin{enumerate}
+  \item \textbf{Kausale \texttt{HyperTime}-Ordnung bei C02 ($P = 25$)}: Wird zum selben physikalischen Zeitpunkt $t^\ast$ zuerst die Aufnahmepr\"ufung von Station~5 ausgef\"uhrt, findet sie einen noch vollen Puffer~4 vor und geht in den Blockadezustand; wird stattdessen zuerst die Freigabe auf Puffer~4 zum Mikroindex $(t^\ast, 0)$ und danach die Aufnahme auf $(t^\ast, 1)$ verarbeitet, l\"auft der Materialfluss ohne Deadlock weiter. Zyklenfreie Priorit\"at verlangt stets: \emph{Freigabe/Abfertigung} $(t, m)$ strikt vor \emph{Neuaufnahme/Nachforderung} $(t, m+1)$ bzw.\ kleinerer \texttt{prio}-Rang im Wartegraphen.
+  \item \textbf{Zweitank-Kaskade in C09}: Durch die zweite Ausgleichszeitkonstante zwischen Tank~1 und Tank~2 wirkt die Strecke als gekoppeltes System zweiter Ordnung mit doppelter effektiver Verz\"ogerungsphase gegen\"uber dem Einer-Tank \glref{eq:III_3_c09_bound}. Im geschlossenen P-Regelkreis ($q_{\text{zu}} = q_0 - K(H_2 - H_{2,0})$) verschiebt sich die Stabilit\"atsgrenze in der $z$-Ebene um die zus\"atzliche Phasenreserve nach links, sodass $T_{\text{ab},\max}$ deutlich unterhalb der Einzeltank-Schranke $\ln(3)/\abs{\lambda}$ liegt und bei zu grober Abtastung (vgl.\ $53{,}585$ vs.\ $41{,}916\,\text{cm}$) Oszillationen anregt.
+\end{enumerate}
+
 % ----------------------------------------------------------------------------
 \section{\texorpdfstring{L\"osungen zu Kapitel~III.4 (Diffusion und Grundwassertransport C19R)}{Loesungen zu Kapitel III.4 (Diffusion und Grundwassertransport C19R)}}
 \label{sec:sol_III_4}
@@ -272,6 +307,19 @@ Referenzpunktwert: $c^\ast = 45\,021{,}62\,\text{mg/m}^3$.
   \item Bewertung: Bereits das exakte Zellmittel der analytischen L\"osung weicht um $2{,}04\,\%$ vom Punktwert ab, weil eine Punktquelle lokal stark gekr\"ummt abf\"allt (logarithmische/Gauss-Singularit\"at). Analog zum Peaceman-Modell \glref{eq:III_4_peaceman} muss ein Block-Zellwert auf einem endlichen Gitter entweder gegen das Zellmittel des Referenzkerns gepr\"uft oder \"uber einen subgrid-korrigierten Radius auf den Punkt extrapoliert werden.
 \end{enumerate}
 
+\phantomsection\label{sol:III_4_5}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_4_5} (Quellstencil-Gl\"attung und Subgrid-Fehlertrennung)}
+\begin{enumerate}
+  \item \textbf{Fehlerzerlegung am Sensor $(5, 0)$}:
+  \begin{align*}
+    \Delta_{\text{ges}} &= 45\,440{,}70 - 45\,021{,}62 = +419{,}08\,\text{mg/m}^3 \quad (+0{,}931\,\%), \\
+    \Delta_{\text{Subgrid}} &= c_{\text{Zell}} - c_{\text{Punkt}} = 44\,104{,}47 - 45\,021{,}62 = -917{,}15\,\text{mg/m}^3 \quad (-2{,}037\,\%), \\
+    \Delta_{\text{Diskr}} &= c_{\text{MoL}} - c_{\text{Zell}} = 45\,440{,}70 - 44\,104{,}47 = +1\,336{,}23\,\text{mg/m}^3 \quad (+3{,}030\,\%\text{ auf Zellmittel}).
+  \end{align*}
+  Man sieht eine teilweise Fehlerausl\"oschung ($\Delta_{\text{Diskr}} + \Delta_{\text{Subgrid}} = +419{,}08$), die erst bei Zellmittel-Vergleich sichtbar wird.
+  \item \textbf{Quer-Quellstencil $(1/4, 1/2, 1/4)$}: Die Gewichtssumme betr\"agt $\frac{1}{4} + \frac{1}{2} + \frac{1}{4} = 1$, sodass das Volumenintegral $\eta b \dx \dy \sum q_{0,j} = \dot{m}$ exakt erhalten bleibt. Zugleich verschwindet der singul\"are Sprung zwischen Quellzelle und Quernachbarn, sodass die steile $y$-Kr\"ummung gegl\"attet wird und bilineare Unterschwinger ($-1\,190{,}48\,\text{mg/m}^3$) ausbleiben.
+\end{enumerate}
+
 % ----------------------------------------------------------------------------
 \section{\texorpdfstring{L\"osungen zu Kapitel~III.5 (Str\"omungssimulation CP2)}{Loesungen zu Kapitel III.5 (Stroemungssimulation CP2)}}
 \label{sec:sol_III_5}
@@ -296,21 +344,31 @@ Aus \tabref{tab:III_5_ghia} entnimmt man $e_1 = 0{,}04440$ ($65^2$), $e_2 = 0{,}
 Obwohl der D2Q9-Sto{\ss}-Str\"omungs-Kern im Inneren formal zweiter Ordnung ist, reduziert die Geschwindigkeitsunstetigkeit in den oberen Ecken zwischen bewegtem Deckel und stehender Seitenwand (zusammen mit der erstordentlichen Gleichgewichtswandbehandlung) die globale beobachtete Konvergenzordnung gegen Ghia auf etwa $1{,}05$ bis $1{,}16$.
 
 \phantomsection\label{sol:III_5_3}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_3} (Hermite-Anlauffenster und Steifigkeitsruck)}
-Mit $K_1 = 32\,768$, $K_2 = 65\,536$, $\Delta K = 32\,768$, $U_0 = 0{,}1$ und $w(s) = s^2(3 - 2s)$:
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_3} (Hermite-Feld\"uberblendung und Vier-Tick-Sprungunterdr\"uckung)}
+Mit $K_1 = 32\,768$, $K_2 = 65\,536$, $\Delta K = 32\,768$ und $w(s) = s^2(3 - 2s)$ f\"ur $\statevec{u}(n) = (1 - w)\statevec{u}_{\text{fein}}(n) + w\,\statevec{u}_{\text{Hankel}}(n)$:
 \begin{enumerate}
-  \item Bei $n = 32\,772$ (vier Ticks nach Start): $s = 4 / 32\,768 = 1/8192 \approx 1{,}2207 \cdot 10^{-4}$,
+  \item Bei $n = 32\,772$ (vier Ticks nach \"Ubergabestart): $s = 4 / 32\,768 = 1/8192 \approx 1{,}2207 \cdot 10^{-4}$,
   \[
-    w(s) \approx 3 s^2 = \frac{3}{8192^2} = 4{,}4703 \cdot 10^{-8}, \qquad
-    u_{\text{lid}}(32\,772) = 0{,}1 \cdot w(s) \approx 4{,}4703 \cdot 10^{-9}.
+    w(32\,772) = 3 s^2 - 2 s^3 \approx 4{,}4700 \cdot 10^{-8}.
   \]
-  F\"ur den n\"achsten Einzelschritt ($s' = 5/32\,768$) gilt $\Delta u_{\text{lid}} \approx 0{,}1 \cdot \frac{3(25 - 16)}{8192^2} \approx 4{,}023 \cdot 10^{-8}$. Verglichen mit dem impulsiven Sprung $0{,}1$ am Tick~$0$ sinkt die Anfangsanregung um sieben Gr\"o{\ss}enordnungen!
-  \item Bei $n = 49\,152$ (Rampenmitte): $s = 16\,384 / 32\,768 = 0{,}5$, $w(0{,}5) = 0{,}5$, also $u_{\text{lid}} = 0{,}05$. Mit $w'(0{,}5) = 6 \cdot 0{,}5 \cdot 0{,}5 = 1{,}5$ betr\"agt das Einzelschritt-Inkrement $\Delta u_{\text{lid}} \approx 0{,}1 \cdot 1{,}5 / 32\,768 \approx 4{,}578 \cdot 10^{-6}$.
+  Bei einer abrupten Felddifferenz von $0{,}00739746\,U_0$ sinkt der verbleibende Vier-Tick-Zuwachsfehler auf
+  \[
+    w(32\,772) \cdot 0{,}00739746\,U_0 \approx 4{,}4700 \cdot 10^{-8} \cdot 0{,}00739746\,U_0 \approx 3{,}31 \cdot 10^{-10}\,U_0
+  \]
+  --- eine Unterdr\"uckung des abrupten Umschalt-Rucks um mehr als sieben Gr\"o{\ss}enordnungen!
+  \item Bei $n = 49\,152$ (Fenstermitte): $s = 16\,384 / 32\,768 = 0{,}5$, $w(0{,}5) = 0{,}5$, also tragen Feingitter- und Hankel-Grobfeld zu gleichen Anteilen ($\frac{1}{2}\statevec{u}_{\text{fein}} + \frac{1}{2}\statevec{u}_{\text{Hankel}}$) bei maximaler \"Ubergangssteigung $w'(0{,}5) = 1{,}5$ bei.
 \end{enumerate}
 
 \phantomsection\label{sol:III_5_4}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_4} (Fehlerzerlegung in Mehrparadigmen-Studien)}
 Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853} abweicht, beweist dies, dass die QSS4-Zeitintegration nahezu exakt ist. Die $18{,}26\,\%$ Abweichung beim Rank-24-Galerkin-ROM entstammen daher fast ausschlie{\ss}lich der r\"aumlichen Projektionsabschneidung ($r = 24$ POD-Moden k\"onnen feinskalige Eckwirbel bei $\Rey = 1000$ nicht aufl\"osen). Kontroll-Experiment: (1) Integriere dasselbe Rank-24-ROM mit \texttt{dop853} und pr\"ufe, ob derselbe $\approx 18{,}26\,\%$-Fehler gegen die Vollgitterreferenz auftritt; (2) erh\"ohe den POD-Rang sukzessive auf $r = 48, 96, 192$ bei konstantem QSS-Quantum. Eine Verkleinerung von $\dq$ kann den r\"aumlichen Projektionsfehler nicht verringern.
+
+\phantomsection\label{sol:III_5_5}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_5} (Hilfs-ODE-Diskretisierung, Verlaufs-Pr\"ufmatrix und POD-Untergrenze)}
+\begin{enumerate}
+  \item \textbf{Hilfs-ODE $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$}: Ein einziger expliziter Euler-Schritt der Schrittweite $h = \dt$ ergibt $\statevec{f}_0 + \dt\frac{G(\statevec{f}_0) - \statevec{f}_0}{\dt} = G(\statevec{f}_0)$, sodass vier Schritte exakt $G^4(\statevec{f}_0)$ reproduzieren (gemessen bis auf $2{,}6 \cdot 10^{-15}\,U_0$). F\"ur $h \to 0$ l\"ost ein enges ODE-Verfahren dagegen $\dot{\statevec{f}} = \mathcal{L}_{\dt}(\statevec{f})$ mit dem nichtlinearen Relaxationsgenerator $G(\statevec{f}) - \statevec{f}$ statt der synchronen Gitter-Verschiebung; bereits nach einem Takt entsteht ein kontinuierlicher Zwischenzustand mit $13{,}12\,\%$ Abweichung im Innenfeld.
+  \item \textbf{POD-Untergrenze und $315 + 128 - 1 = 442$}: Die Oracle-Projektion ist die bestm\"ogliche $L_2$-Approximation innerhalb des 24-Moden-Unterraums und erreicht dennoch bei $k = 4$ einen Fehler von $20{,}329\,\%$ ($> 1\,\%$ Budget, nur $102/315$ bestanden). Daher existiert in diesem Unterraum \emph{kein} Koeffizientensatz, der den Anlauf innerhalb des Budgets darstellt --- unabh\"angig von Training oder Netzarchitektur. F\"ur das Blending-Protokoll pr\"uft man $315$ regul\"are Zeiten sowie zweimal $64 = 128$ Vier-Tick-Fensterpunkte abz\"uglich eines doppelt gez\"ahlten Zeitpunkts: $315 + 128 - 1 = 442$ disjunkte Kontrollen.
+\end{enumerate}
 
 % ----------------------------------------------------------------------------
 \section{\texorpdfstring{L\"osungen zu Kapitel~III.6 (Parallelisierungsstudien)}{Loesungen zu Kapitel III.6 (Parallelisierungsstudien)}}
@@ -318,33 +376,33 @@ Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853
 
 \phantomsection\label{sol:III_6_1}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_1} (Amdahl, Speedup und Karp-Flatt bei Threading)}
-Mit $T_1 = 0{,}03725\,\text{s}$, $T_2 = 0{,}67120\,\text{s}$ und $p = 2$ nach \glref{eq:III_6_scaling_metrics}:
+Mit $T_1 = 0{,}03119\,\text{s}$, $T_2 = 0{,}51750\,\text{s}$ und $p = 2$ nach \glref{eq:III_6_scaling_metrics}:
 \begin{align*}
-  \Speedup(2) &= \frac{0{,}03725}{0{,}67120} \approx 0{,}0555, \\
-  \Efficiency(2) &= \frac{0{,}0555}{2} \approx 0{,}02775 = 2{,}775\,\%, \\
-  \overhead(2) &= 2 \cdot 0{,}67120 - 0{,}03725 = 1{,}30515\,\text{s}, \\
-  \karpflatt(2) &= \frac{2 \cdot 0{,}67120 - 0{,}03725}{(2 - 1) \cdot 0{,}03725} = \frac{1{,}30515}{0{,}03725} \approx 35{,}04.
+  \Speedup(2) &= \frac{0{,}03119}{0{,}51750} \approx 0{,}0603, \\
+  \Efficiency(2) &= \frac{0{,}0603}{2} \approx 0{,}0301 = 3{,}01\,\%, \\
+  \overhead(2) &= 2 \cdot 0{,}51750 - 0{,}03119 = 1{,}00381\,\text{s}, \\
+  \karpflatt(2) &= \frac{2 \cdot 0{,}51750 - 0{,}03119}{(2 - 1) \cdot 0{,}03119} = \frac{1{,}00381}{0{,}03119} \approx 32{,}18.
 \end{align*}
 Ein serieller Codeanteil nach Amdahl ist per Definition in $[0, 1]$ beschr\"ankt. Ein Wert $\karpflatt > 1$ entsteht immer genau dann, wenn $\Speedup(p) < 1$ (negativer Speedup) gilt -- ein eindeutiges Zeichen f\"ur aktiven Mehraufwand (hier GIL-Mutex-Wettstreit und Thread-Wechselkosten), der weit gr\"o{\ss}er ist als die gesamte Nutzarbeit.
 
 \phantomsection\label{sol:III_6_2}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_2} (Physische Kerne vs.~SMT-Grenze)}
-Nach der Gustafson-/Weak-Scaling-Formel \glref{eq:III_6_weak_scaling}:
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_2} (Physische Kerne vs.~SMT im Weak Scaling)}
+Nach \glref{eq:III_6_weak_scaling} mit $T(1, N_1) = 0{,}01565\,\text{s}$, $T(2, 2N_1) = 0{,}02780\,\text{s}$ und $T(4, 4N_1) = 0{,}05040\,\text{s}$:
 \begin{align*}
-  E_{\text{weak}}(2) &= \frac{0{,}03258}{0{,}03275} \approx 0{,}9948 = 99{,}5\,\%, \\
-  E_{\text{weak}}(4) &= \frac{0{,}03258}{0{,}06638} \approx 0{,}4908 = 49{,}1\,\%.
+  E_{\text{weak}}(2) &= \frac{0{,}01565}{0{,}02780} \approx 0{,}5629 = 56{,}3\,\%, & S_{\text{weak}}(2) &= 2 \cdot 0{,}5629 \approx 1{,}126, \\
+  E_{\text{weak}}(4) &= \frac{0{,}01565}{0{,}05040} \approx 0{,}3105 = 31{,}1\,\%, & S_{\text{weak}}(4) &= 4 \cdot 0{,}3105 \approx 1{,}242.
 \end{align*}
-Bis $p = 2$ bleibt die Laufzeit bei doppelter Arbeit praktisch konstant ($99{,}5\,\%$ Effizienz). Ab $p = 4$ verdoppelt sich die Laufzeit fast exakt auf $2{,}04\, T_1$, was beweist, dass sich vier Arbeiter lediglich zwei reale Rechenkerne teilen -- der Rechner besitzt genau $p_{\text{phys}} = 2$ physische Kerne (mit SMT-Faktor~2).
+Weil sowohl $S_{\text{weak}}(2) = 1{,}126 > 1$ als auch $S_{\text{weak}}(4) = 1{,}242 > 1$ gelten (es wird in derselben Zeit pro Arbeiter mehr als die Arbeit eines einzelnen Kerns geschafft, $T_p < p\,T_1$), liegt \textbf{kein negativer Weak-Speedup} vor. Der Einbruch von $E_{\text{weak}} = 56{,}3\,\%$ auf $31{,}1\,\%$ beim \"Ubergang von $p=2$ auf $p=4$ zeigt jedoch die S\"attigung der zwei physischen Rechenkerne unter SMT.
 
 \phantomsection\label{sol:III_6_3}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_3} (QSS gegen RK45 auf kleiner 1D-Diffusion)}
 Umrechnung der Gesamtzeiten in Mikrosekunden pro RHS-Aufruf:
 \begin{align*}
-  t_{\text{RHS}}(\texttt{rk45}) &= \frac{858\,\mu\text{s}}{19} \approx 45{,}16\,\mu\text{s/RHS}, \\
-  t_{\text{RHS}}(\texttt{qss3}) &= \frac{3\,970\,\mu\text{s}}{20} = 198{,}50\,\mu\text{s/RHS}, \\
-  t_{\text{RHS}}(\texttt{liqss1}) &= \frac{1\,527\,000\,\mu\text{s}}{62\,896} \approx 24{,}28\,\mu\text{s/RHS}.
+  t_{\text{RHS}}(\texttt{rk45}) &= \frac{821\,\mu\text{s}}{19} \approx 43{,}21\,\mu\text{s/RHS}, \\
+  t_{\text{RHS}}(\texttt{qss3}) &= \frac{2\,350\,\mu\text{s}}{20} = 117{,}50\,\mu\text{s/RHS}, \\
+  t_{\text{RHS}}(\texttt{liqss1}) &= \frac{1\,438\,800\,\mu\text{s}}{62\,896} \approx 22{,}88\,\mu\text{s/RHS}.
 \end{align*}
-Bei \texttt{rk45} aktualisiert jeder Aufruf alle $20$~Knoten hochgradig vektorisiert in einem kompakten NumPy-Aufruf. Bei \texttt{qss3} l\"ost hingegen jedes lokale Quantenereignis Ereignis-Warteschlangen-Updates, Nachbarschafts-Neuberechnungen kubischer Polynome und Nullstellensuchen im Python-Interpreter aus, wodurch die effektiven Verwaltungskosten pro RHS bei kleinem $N = 20$ rund $4{,}4$-mal h\"oher liegen als bei \texttt{rk45}.
+Bei \texttt{rk45} aktualisiert jeder Aufruf alle $20$~Knoten vektorisiert in $3$~akzeptierten Schritten. Bei \texttt{qss3} decken bereits die anf\"anglichen kubischen Taylor-Polynome (\texttt{accepted\_steps=0}) das gesamte Intervall $[0;\, 0{,}25]$ beim Quantenbudget $\dq = 10^{-3}$ ab, sodass nur $20$~Initialisierungs-RHS-Auswertungen anfallen; durch den Einrichtungs-, Ereignis-Heap- und Polynomaufbau-Overhead pro Auswertung kostet dies $117{,}5\,\mu\text{s/RHS}$ (rund $2{,}7$-mal mehr pro Aufruf als bei \texttt{rk45}).
 
 \phantomsection\label{sol:III_6_4}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_4} (MPI-Haloverkehr und PDES-Lookahead-Planung)}
@@ -360,4 +418,15 @@ F\"ur ein $513 \times 513$-D2Q9-Gitter ($24\,\text{Byte}$ pro Kantenknoten in je
   \]
   Die $4 \times 4$-Blockzerlegung spart $60\,\%$ des Halovolumens gegen\"uber der 1D-Streifenzerlegung (allerdings erfordert die vertikale Kante sauberes Speicher-Packing).
   \item \textbf{\"Ubertragung auf PDES}: Analog zur Minimierung von Schnittfl\"achen pro Teilgebiet m\"ussen bei PDES eng gekoppelte Zellen (wie benachbarte Gitterknoten in~C19R) im selben logischen Prozess zusammengefasst und nur schwach oder verz\"ogert gekoppelte Submodelle mit hohem Lookahead \"uber LP-Grenzen getrennt werden; zudem begrenzen optimistische Zeitfenster (\emph{bounded time window}) das Vorpreschen und vermeiden die $91{,}7\,\%$-Rollback-Rate.
+\end{enumerate}
+
+\phantomsection\label{sol:III_6_5}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_5} (Rank-0-Poisson-IPC und MPI-Kacheln vs.~Streifen)}
+\begin{enumerate}
+  \item \textbf{Rank-0-Poisson-Nutzlast}: Mit $N_{\text{innen}} = 65\,025$ Knoten und je $8\,\text{Byte}$ Hin- und R\"ucktransfer ($16\,\text{Byte/Knoten}$) liefert $V_{\text{IPC}} = 16\,(65\,025 - n_0)\,R$:
+  \begin{itemize}
+    \item QSS4 (Kacheln, $n_0 = 8\,192$, $R = 84$): $16 \cdot 56\,833 \cdot 84 = 76\,383\,552\,\text{Byte} \approx \mathbf{76{,}38\,\text{MB}}$.
+    \item QSS3 (Zeilen, $n_0 = 8\,160$, $R = 55$): $16 \cdot 56\,865 \cdot 55 = 50\,041\,200\,\text{Byte} \approx \mathbf{50{,}04\,\text{MB}}$.
+  \end{itemize}
+  \item \textbf{MPI-Halovolumen vs.\ Lokalitat}: Auf $350\,000$~Ticks transportieren $2\times 4$-Kacheln $6\,140 \cdot 8 \cdot 350\,000 = 17{,}192\,\text{GB}$ gegen\"uber $10\,766 \cdot 8 \cdot 350\,000 = 30{,}145\,\text{GB}$ bei $1\times 8$-Zeilenstreifen. Im $1\,024$-Tick-Test erzielen Zeilenstreifen dennoch $S_8 = 1{,}343$ gegen\"uber $1{,}06/1{,}13$ (Kacheln) und $0{,}774$ (Spalten), weil C/NumPy-Row-Major-Arrays Zeilen zusammenh\"angend im Cache halten, w\"ahrend $2\times 4$-Kacheln $32$~statt $14$~Nachrichtenk\"opfe und nicht-zusammenh\"angende Spaltenr\"ander packen m\"ussen. Die Schnittstellenband-Belegung (\emph{interface band allocation}) liefert dabei explizite Taylor-H\"ullen $\abs{x_j - q_j} \le R_j$ entlang der Partitionsgrenze f\"ur sichere lokale Lookahead-Fenster $E_p(h) \le r_i$.
 \end{enumerate}

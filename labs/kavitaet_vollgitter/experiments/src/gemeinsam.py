@@ -6,10 +6,14 @@ from pathlib import Path
 import numpy as np
 from scipy.fft import dstn,idstn
 ROOT=Path(__file__).resolve().parents[1]
-DATA=ROOT/'daten';DATA.mkdir(exist_ok=True)
+DATA=Path(os.environ['KAV_DATA']) if 'KAV_DATA' in os.environ else (ROOT/'daten' if (ROOT/'daten'/'methodenmatrix_voll.csv').is_file() else ROOT.parent/'results'/'daten')
 RAW=Path(os.environ.get('KAV_RAW',str(ROOT/'rohdaten')))
-BASIS=ROOT/'basis'
-sys.path.insert(0,str(BASIS));sys.path.insert(0,str(BASIS/'original'))
+BASIS=Path(os.environ['KAV_BASIS']) if 'KAV_BASIS' in os.environ else ROOT/'basis'
+sys.path.insert(0,str(ROOT/'basis'))
+if (ROOT/'basis'/'original').is_dir():
+    sys.path.insert(0,str(ROOT/'basis'/'original'))
+elif len(ROOT.parents)>=3 and (ROOT.parents[2]/'argesim_benchmarks').is_dir():
+    sys.path.insert(0,str(ROOT.parents[2]))
 from kavitaet import Cavity
 from argesim_benchmarks import InitialValueProblem,solve_ivp
 from argesim_benchmarks.runtime import _QUANTISED_SOLVERS
