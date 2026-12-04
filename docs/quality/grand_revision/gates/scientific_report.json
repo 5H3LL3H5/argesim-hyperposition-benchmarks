@@ -1,0 +1,78 @@
+{
+  "gate": "scientific",
+  "exit_code": 0,
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "scientific_sciml_mpc_tests",
+      "command": [
+        "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_cp2_accuracy",
+        "tests.test_cp2_operators",
+        "tests.test_sciml_operators",
+        "tests.test_mpc_control"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 28.291,
+      "stdout_tail": "",
+      "stderr_tail": "... [truncated]\n:48.251436795 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.251549742 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.257184964 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.257326564 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.257494759 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.258791390 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.258937584 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.259054714 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.259181687 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.262529109 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.262875605 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.263026020 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.264162582 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.264458124 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.264597726 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.265476308 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.265811548 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.265967240 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n[W1204 02:17:48.266088028 NNPACK.cpp:56] Could not initialize NNPACK! Reason: Unsupported hardware.\n............\n----------------------------------------------------------------------\nRan 30 tests in 27.414s\n\nOK\n"
+    },
+    {
+      "name": "traceability_manifests_verify",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/verify_traceability.py",
+        "--check-files"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 0.108,
+      "stdout_tail": "Traceability check PASS: 4 record(s) across 4 file(s).\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "revision_state_consistency",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/merge_revision_state.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 0.173,
+      "stdout_tail": "Revision state check PASS: findings=7 coverage=4 traceability=4 figures=0\n",
+      "stderr_tail": ""
+    }
+  ],
+  "timestamp_utc": "2026-12-04T01:17:38Z",
+  "git_commit": "c31c76ce1152bb13bb27671dd2ee2b278dbe738f",
+  "hardware": {
+    "logical_cpus": 4,
+    "physical_cores": 2,
+    "ram_total_gib": 7.62,
+    "ram_available_gib": 1.23
+  },
+  "toolchain": {
+    "python": "/usr/bin/python3",
+    "ruff": "/home/lstenzel/.local/bin/ruff",
+    "sciml_python": "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python",
+    "sciml_has_torch": true,
+    "dae_python": "/usr/bin/python3",
+    "dae_has_casadi": null,
+    "gxx": "/usr/bin/g++",
+    "pdftoppm": "/usr/bin/pdftoppm",
+    "pdftotext": "/usr/bin/pdftotext",
+    "xelatex": null,
+    "local_pymupdf": null,
+    "docker": "/usr/bin/docker",
+    "docker_book_image": "argesim-book-toolchain:trixie",
+    "docker_book_image_ready": null
+  },
+  "duration_s": 28.574
+}

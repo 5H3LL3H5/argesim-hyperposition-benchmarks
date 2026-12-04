@@ -1,0 +1,156 @@
+% =============================================================================
+% Standalone-Master: Band I -- Grundlagen
+% Output PDF: docs/ARGESIM_Band_I_Grundlagen.pdf
+% Pure 7-bit ASCII LaTeX source compiled via XeLaTeX + BibTeX.
+% =============================================================================
+
+\documentclass[11pt,a4paper,twoside]{book}
+
+\IfFileExists{book/canonical/preamble.tex}{%
+  \input{book/canonical/preamble.tex}%
+}{%
+  \input{preamble.tex}%
+}
+\IfFileExists{book/canonical/notation.tex}{%
+  \input{book/canonical/notation.tex}%
+}{%
+  \input{notation.tex}%
+}
+
+\gesamtausgabefalse
+\setcurrentband{I}{Band~I --- Grundlagen}
+\graphicspath{{/work/book/canonical/band1/}{book/canonical/band1/}{/work/book/figures/band1/}{book/figures/band1/}}
+
+\hypersetup{
+  pdftitle={Numerische Simulation dynamischer Systeme -- Band I: Grundlagen},
+  pdfauthor={Christian Stenzel},
+  pdfsubject={Mathematische Modellierung und numerische Loesungsverfahren}
+}
+
+\begin{document}
+
+\frontmatter
+
+% --- Titelseite Band I ------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{14mm}
+  {\sffamily\fontsize{11}{14}\selectfont\color{argesea}\MakeUppercase{Lehr- und Forschungswerk $\cdot$ Band~I}}\\[6mm]
+  {\sffamily\bfseries\fontsize{28}{34}\selectfont\color{argenavy}Numerische Simulation\\dynamischer Systeme}\\[4mm]
+  {\sffamily\fontsize{16}{21}\selectfont\color{argeink}Band~I: Grundlagen der mathematischen Modellierung\\und numerischen L\"osungsverfahren}\\[8mm]
+  {\color{argerule}\rule{\linewidth}{1.2pt}}\\[8mm]
+  {\sffamily\fontsize{12}{16}\selectfont\color{argeslate}Christian Stenzel}\\[18mm]
+
+  \begin{tcolorbox}[
+    enhanced,
+    colback=argelightsea,
+    colframe=argesea,
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=2pt,
+    left=10pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt
+  ]
+    {\sffamily\bfseries\color{argenavy}Kanonische Einzelausgabe (Band~I)}\\[4pt]
+    {\small Diese Ausgabe umfasst die zehn Grundlagenkapitel I.1--I.10 einschlie{\ss}lich des einheitlichen Symbol- und Glossarverzeichnisses (Anhang~A), aller ausf\"uhrlichen Musterl\"osungen (Anhang~E) sowie des gepr\"uften Literaturverzeichnisses. Verweise auf Band~II (Solvertechnik) und Band~III (Anwendungen) sind \"uber eindeutige Band- und Abschnittskennungen ausgewiesen.}
+  \end{tcolorbox}
+
+  \vfill
+  {\sffamily\small\color{argeslate}ARGESIM-Benchmark-Projekt $\cdot$ Kanonische LaTeX-Ausgabe}
+\end{titlepage}
+
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+
+% --- Vorwort & Leseanleitung -------------------------------------------------
+\IfFileExists{book/canonical/band1/00_frontmatter.tex}{%
+  \input{book/canonical/band1/00_frontmatter.tex}%
+}{%
+  \input{00_frontmatter.tex}%
+}
+
+\mainmatter
+
+% --- Kapitel I.1 bis I.10 ----------------------------------------------------
+\IfFileExists{book/canonical/band1/ch01_motivation_modellierung.tex}{%
+  \input{book/canonical/band1/ch01_motivation_modellierung.tex}%
+}{%
+  \input{ch01_motivation_modellierung.tex}%
+}
+\IfFileExists{book/canonical/band1/ch02_phaenomene_zu_modellen.tex}{%
+  \input{book/canonical/band1/ch02_phaenomene_zu_modellen.tex}%
+}{%
+  \input{ch02_phaenomene_zu_modellen.tex}%
+}
+\IfFileExists{book/canonical/band1/ch03_mathematische_grundlagen.tex}{%
+  \input{book/canonical/band1/ch03_mathematische_grundlagen.tex}%
+}{%
+  \input{ch03_mathematische_grundlagen.tex}%
+}
+\IfFileExists{book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex}{%
+  \input{book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex}%
+}{%
+  \input{ch04_dynamische_systeme_zustandsraum.tex}%
+}
+\IfFileExists{book/canonical/band1/ch05_ode_explizit.tex}{%
+  \input{book/canonical/band1/ch05_ode_explizit.tex}%
+}{%
+  \input{ch05_ode_explizit.tex}%
+}
+\IfFileExists{book/canonical/band1/ch06_rk_adaptiv.tex}{%
+  \input{book/canonical/band1/ch06_rk_adaptiv.tex}%
+}{%
+  \input{ch06_rk_adaptiv.tex}%
+}
+\IfFileExists{book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex}{%
+  \input{book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex}%
+}{%
+  \input{ch07_stabilitaet_steifheit_implizit.tex}%
+}
+\IfFileExists{book/canonical/band1/ch08_dae_zwangsbedingungen.tex}{%
+  \input{book/canonical/band1/ch08_dae_zwangsbedingungen.tex}%
+}{%
+  \input{ch08_dae_zwangsbedingungen.tex}%
+}
+\IfFileExists{book/canonical/band1/ch09_hybride_systeme.tex}{%
+  \input{book/canonical/band1/ch09_hybride_systeme.tex}%
+}{%
+  \input{ch09_hybride_systeme.tex}%
+}
+\IfFileExists{book/canonical/band1/ch10_pde_mol_auswahl.tex}{%
+  \input{book/canonical/band1/ch10_pde_mol_auswahl.tex}%
+}{%
+  \input{ch10_pde_mol_auswahl.tex}%
+}
+
+% --- Anhaenge (A und E in Band I) --------------------------------------------
+\appendix
+
+\IfFileExists{book/canonical/appendices/appA_notation_glossar.tex}{%
+  \input{book/canonical/appendices/appA_notation_glossar.tex}%
+}{%
+  \input{appA_notation_glossar.tex}%
+}
+
+% Im Standalone-Band I folgen die Musterloesungen direkt als Anhang E
+% (Anhaenge B, C, D erscheinen in Band II/III bzw. der Gesamtausgabe).
+\setcounter{chapter}{4}
+\IfFileExists{book/canonical/appendices/appE_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_loesungen.tex}%
+}{%
+  \input{appE_loesungen.tex}%
+}
+
+% --- Literaturverzeichnis ----------------------------------------------------
+\backmatter
+\bibliographystyle{plainnat}
+\IfFileExists{book/canonical/bib_core.bib}{%
+  \bibliography{book/canonical/bib_core}%
+}{%
+  \bibliography{bib_core}%
+}
+
+\end{document}

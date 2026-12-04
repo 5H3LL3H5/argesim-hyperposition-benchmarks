@@ -1,0 +1,343 @@
+% =============================================================================
+% Band I, Kapitel I.9: Hybride dynamische Systeme, Ereignisse,
+% Diskontinuitaeten und Zustandsuebergaenge
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Hybride dynamische Systeme, Ereignisse, Diskontinuit\"aten und Zustands\"uberg\"ange}
+\chaptermark{Hybride Systeme, Ereignisse und Diskontinuit\"aten}
+\label{ch:I_9}
+
+\begin{leitfrage}[Leitfrage dieses Kapitels]
+Ein springender Ball ber\"uhrt den starren Boden zwischen zwei Zeitschritten des Integrators und prallt augenblicklich mit umgekehrter, ged\"ampfter Geschwindigkeit wieder ab. Wenn der Solver nur an Schrittenden pr\"uft oder einen glatten Interpolanten \"uber den Sto{\ss} hinweglegt, bricht seine Konvergenzordnung zusammen. \emph{Wie lokalisiert man Schaltereignisse zuverl\"assig bis auf die Zeitaufl\"osung, wie ver\"andert ein zeitlich verschobener Sto{\ss} die Empfindlichkeit einer Trajektorie (Saltation) und wie f\"angt man unendlich viele St\"o{\ss}e in endlicher Zeit (Zeno) sauber ab?}
+\end{leitfrage}
+
+\noindent
+In den bisherigen Kapiteln haben wir vorausgesetzt, dass die rechte Seite $\statevec{f}(t, \statevec{y})$ innerhalb des betrachteten Zeitintervalls hinreichend glatt ist. Viele technische Systeme verletzen genau diese Voraussetzung: Ein mechanischer Ball prallt auf eine starre Unterlage (ARGESIM~C21), zwei Kugeln sto{\ss}en elastisch zusammen (ARGESIM~C12), ein Pendelfaden legt sich um einen Stift (ARGESIM~C07), eine ideale Diode sperrt oder leitet (ARGESIM~C21), oder ein Thermostat schaltet die Heizleistung um (ARGESIM~C05). Solche Systeme verbinden kontinuierliche Zeitentwicklung mit diskreten Schaltvorg\"angen; man nennt sie \emph{hybride dynamische Systeme}.
+
+Dieses Kapitel entwickelt das vollst\"andige mathematische und algorithmische Werkzeug f\"ur st\"uckweise glatte Systeme. Wir f\"uhren diskrete Modi, Zeit- und Zustandsereignisse sowie superdichte Zeit ein, analysieren Nullstellensuche und Einklammerung inklusive tangentialer Ber\"uhrungen (\emph{Grazing}), leiten die \emph{Saltationsmatrix} f\"ur die Sensitivit\"at \"uber Diskontinuit\"aten l\"uckenlos her, erkl\"aren \emph{Filippov-Gleitbewegungen} bei hochfrequentem Umschalten (\emph{Chattering}) und behandeln das \emph{Zeno-Ph\"anomen} bis zum physikalisch abgesicherten Ruhemodus.
+
+% =============================================================================
+\section{Hybride Automaten, Zeitereignisse und Zustandsereignisse}
+\label{sec:I_9_hybrid}
+% =============================================================================
+
+Bei einem Thermostaten reicht die momentane Temperatur $T = 20\,\unit{^\circ C}$ nicht aus, um $\tdot{T}$ festzulegen: Je nachdem, ob die Heizung gerade eingeschaltet oder ausgeschaltet ist, gilt eine andere Differentialgleichung. Der Zustand des Schalters ist eine diskrete Gr\"o{\ss}e --- der \emph{Modus} $\sigma$.
+
+\begin{definitionbox}[Hybrides dynamisches System (St\"uckweise glattes Modell)]
+\label{def:I_9_hybrid}
+Ein hybrides System besteht aus einer endlichen Menge diskreter Modi $\sigma \in \Sigma$, einem kontinuierlichen Zustandsvektor $\statevec{x}(t) \in \R^{d_\sigma}$ sowie f\"ur jeden Modus:
+\begin{enumerate}
+  \item einem glatten Vektorfeld $\tdot{\statevec{x}} = \statevec{f}_\sigma(t, \statevec{x})$ auf einer zul\"assigen Teilmenge des Zustandsraums,
+  \item einer Liste aktiver \emph{W\"achterfunktionen} (\emph{Guards}) $g_{\sigma \to \sigma'}(t, \statevec{x}) \in \R$ mit vorgeschriebener Durchtrittsrichtung ($-1$ fallend, $+1$ steigend, $0$ beidseitig),
+  \item und f\"ur jeden ausgel\"osten \"Ubergang einer \emph{Reset-Abbildung} $\statevec{x}^+ = \statevec{R}_{\sigma \to \sigma'}(t_*, \statevec{x}^-)$ sowie dem Zielmodus $\sigma'$.
+\end{enumerate}
+Hierbei bezeichnen $\statevec{x}^-$ und $\statevec{x}^+$ den linksseitigen bzw.\ rechtsseitigen Grenzwert zur exakt selben Ereigniszeit $t_*$.
+\end{definitionbox}
+
+Wir unterscheiden zwei grundlegend verschiedene Klassen von Ereignissen:
+\begin{itemize}
+  \item \textbf{Zeitereignisse:} Der Schaltzeitpunkt $\tau_k$ steht im Voraus im Ereigniskalender des Modells fest (z.\,B.\ eine rechteckige Kranlastflanke bei $t = 4\,\unit{s}$ und $t = 7\,\unit{s}$ in ARGESIM~C13 oder ein periodischer Abtasttakt $t_k = t_0 + k\,T_{\mathrm{s}}$). Der Integrator begrenzt seine Schrittweite rechtzeitig auf $\hstep \le \tau_k - t_n$, integriert mit dem alten Feld bis exakt $\tau_k$, wertet dort ggf.\ die linksseitige Steigung aus und schaltet danach um. Beim Kranpuls ($-800\,\unit{N}$ \"uber $3\,\unit{s}$) pr\"uft zudem ein modellfreier Bilanztest das Kraftintegral $\int F \dd t = -2400\,\unit{N\,s}$ nach $7\,\unit{s}$ und $15\,\unit{s}$ selbst dann exakt, wenn der Schrittvorschlag $10\,\unit{s}$ betr\"agt.
+  \item \textbf{Zustandsereignisse:} Der Schaltzeitpunkt ist unbekannt und entsteht implizit als erste Nullstelle $\phi(t) := g(t, \statevec{x}(t)) = 0$ entlang der Trajektorie (z.\,B.\ Bodenkontakt $g = q = 0$ bei $v < 0$). Bei einem Zweipunkt-Thermostat (Einschalten bei fallendem $19\,\unit{^\circ C}$ mit $+1\,\unit{K/min}$, Ausschalten bei steigendem $21\,\unit{^\circ C}$ mit $-0{,}5\,\unit{K/min}$) dauern die beiden Wege durch das Hystereseband $2\,\unit{min}$ und $4\,\unit{min}$ (Periodendauer $6\,\unit{min}$): Allein aus der Temperatur $T = 20\,\unit{^\circ C}$ l\"asst sich die n\"achste Ableitung ohne Kenntnis des Modus $\sigma$ nicht bestimmen.
+\end{itemize}
+
+Auch scheinbar harmlose Zeitereignisse bergen ein Gleitkommarisiko: Liegt der Startzeitpunkt bei $t_0 = 2^{30}\,\unit{s} \approx \scinum{1{,}07}{9}\,\unit{s}$, betr\"agt der Abstand zweier benachbarter IEEE-754-\texttt{binary64}-Zahlen bereits $2^{30 - 52} = 2^{-22}\,\unit{s}$. Ein periodischer Reglertakt $T_{\mathrm{s}} = 2^{-24}\,\unit{s}$ rundet die drei Termine $k = 0, 1, 2$ auf \emph{exakt dieselbe} Gleitkommazahl! Ein naiver Zeitvergleich w\"urde drei Takte zusammenwerfen. Deshalb trennt die Ereignisverwaltung (\texttt{HyperTime} in \texttt{nsa\_devs/hypertime.py}, vertieft in \volref[Kap.~II.6]{II}{sec:II_6_devs}) die Makrozeit $t \in \R$ von einem ganzzahligen Mikroindex $k \in \N_0$, sodass gleichzeitige, kausal geordnete Ereignisse als Paar $(t, k)$ eindeutig unterscheidbar bleiben.
+
+% =============================================================================
+\section{Nullstellen-Isolierung, Brent-Suche und Ereignisfehlerschranke}
+\label{sec:I_9_detektion}
+% =============================================================================
+
+Betrachten wir einen akzeptierten Integrationsschritt auf $[t_n, t_{n+1}]$ mit L\"ange $\hstep = t_{n+1} - t_n$ im aktiven Modus $\sigma$. Zur Ereignislokalisierung werten wir die W\"achterfunktion auf der dichten Ausgabe $\statevec{p}(t)$ (z.\,B.\ kubisches Hermite-Polynom~\eqref{eq:I_6_hermite} mit Endsteigungen aus $\statevec{f}_\sigma$) aus: $\phi_h(t) = g(t, \statevec{p}(t))$.
+
+Warum gen\"ugt es \emph{nicht}, allein die Vorzeichen an den beiden Schrittenden $t_n$ und $t_{n+1}$ zu vergleichen?
+\begin{enumerate}
+  \item \textbf{Doppelter Durchgang im Schritt:} Setzen wir $g(s) = (s - 0{,}25)(s - 0{,}75)$ auf $[0, 1]$ (normierte Zeit $s$). An beiden R\"andern gilt $g(0) = g(1) = +3/16 > 0$, w\"ahrend in der Mitte $g(0{,}5) = -1/16 < 0$ liegt! Ein reiner Endpunkttest \"ubersieht sowohl Eintritt als auch Austritt.
+  \item \textbf{Abflug vom Boden:} Startet ein Ball unmittelbar auf dem Boden ($q_0 = 0$) mit Aufw\"artsgeschwindigkeit $v_0 > 0$, so ist $q(t_n) = 0$. Endet ein grober Schrittvorschlag unter dem Boden ($q(t_{n+1}) < 0$), liefert das Produkt $q(t_n)\cdot q(t_{n+1}) = 0$. Ein Test auf strikt negatives Produkt verschl\"aft den gesamten R\"uckflug; ein ungerichteter Test auf $q(t_n)\cdot q(t_{n+1}) \le 0$ l\"ost hingegen sofort bei $t_n$ ein falsches Scheinereignis aus! Erst die Unterteilung am Scheitelpunkt $t_{\mathrm{Scheitel}} = t_n + v_0/g_0$ (allgemein: an den inneren Extrema des Hermite-Polynoms) trennt das Intervall in die steigende H\"alfte (kein fallender Durchgang) und die fallende H\"alfte $[t_{\mathrm{Scheitel}}, t_{n+1}]$ mit $q(t_{\mathrm{Scheitel}}) > 0$ und $q(t_{n+1}) \le 0$.
+  \item \textbf{Tangentiale Ber\"uhrung (\emph{Grazing}):} F\"ur $g(s) = (s - 0{,}5)^2$ ber\"uhrt die Kurve die Schwelle bei $s = 0{,}5$ ohne Vorzeichenwechsel. Eine kleine numerische St\"orung $+\eta$ l\"asst die Nullstelle ganz verschwinden; $-\eta$ spaltet sie in zwei Treffer $0{,}5 \pm \sqrt{\eta}$ auf! Tangentiale Ber\"uhrungen erfordern daher einen eigenen Extremwert-W\"achter ($\sprime{\phi}_h = 0$).
+\end{enumerate}
+
+Hat man eine echte Vorzeichenklammer $[a, b] \subseteq (t_n, t_{n+1}]$ isoliert, findet das \emph{Brent-Dekker-Verfahren} \cite{brent1973algorithms} (\texttt{brentq} in \texttt{argesim\_benchmarks/solvers/roots.py}) die Nullstelle durch Kombination aus Bisektion, Sekantenverfahren und inverser quadratischer Interpolation (bei der die Zeit als Parabel \"uber drei Paaren $(\phi_i, t_i)$ bei $\phi = 0$ ausgewertet wird). F\"allt der Schritt zu nahe an einen Rand oder konvergiert er nicht mindestens halbierend, schaltet der Algorithmus sicher auf Bisektion zur\"uck. Trifft die Klammerbreite die IEEE-754-Aufl\"osung benachbarter Gleitkommazahlen oberhalb von $\mathrm{tol}$, meldet \texttt{brent\_bracketed} dies sauber als \texttt{EventBracket(..., diagnosis="time\_resolution")}.
+
+Wie genau ist nun der berechnete Ereigniszeitpunkt $\hat{t}$ gegen\"uber der wahren Nullstelle $t_*$ von $\phi(t) = g(t, \statevec{x}(t))$? Sei $t_h$ die exakte Nullstelle von $\phi_h$ und in einer gemeinsamen Umgebung gelte die Transversalit\"atsbedingung
+\[
+  \abs{\phi'(t)} = \abs{\pderiv{g}{t} + \bigl(\nabla_{\statevec{x}} g\bigr)\transpose \statevec{f}^-} \ge m > 0.
+\]
+Weicht $\phi_h$ auf dem Intervall h\"ochstens um $\eta \le L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g$ von $\phi$ ab ($L_g$ Lipschitz-Konstante des W\"achters, $\varepsilon_g$ Auswertungsfehler), so gilt $\abs{\phi(t_h)} = \abs{\phi(t_h) - \phi_h(t_h)} \le \eta$. Nach dem Mittelwertsatz ben\"otigt $\phi$ bei Steigung $\ge m$ h\"ochstens die Zeit $\eta/m$ bis $t_*$. Zusammen mit der Brent-Toleranz $\varepsilon_{\mathrm{B}} \ge \abs{\hat{t} - t_h}$ liefert die Dreiecksungleichung die zentrale Schranke:
+\begin{equation}
+  \abs{\hat{t} - t_*} \le \varepsilon_{\mathrm{B}} + \frac{L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g}{m}.
+  \label{eq:I_9_time_error}
+\end{equation}
+Ein Bahnfehler von nur $0{,}1\,\unit{mm}$ verschiebt einen Durchgang bei $m = 2\,\unit{m/s}$ um $50\,\mu\mathrm{s}$, bei flachem Schleifen mit $m = 0{,}02\,\unit{m/s}$ bereits um $5\,\unit{ms}$ --- unabh\"angig davon, wie winzig $\varepsilon_{\mathrm{B}}$ gew\"ahlt wurde!
+
+F\"ur die Wachstumsgleichung $\tdot{y} = y$ (normierte Zeit, $y(0)=1$, Schwelle $y = 2$ bei $t_* = \ln 2$) mit \texttt{RK4} und kubischer Hermite-Ausgabe zeigt sich genau dieses Zusammenspiel: Da $0 \le \mathrm{e}^h - P_4(h) \le \mathrm{e}^h \hstep^5/120$ gilt, erf\"ullt der Gitterfehler auf $[0, 1]$ die Schranke $E_{\mathrm{grid}} \le \mathrm{e}^1 \hstep^4/120$, und die gewichtete Hermite-Schranke lautet
+\[
+  E_{\mathrm{dicht}} \le \left(1 + \frac{\hstep}{4}\right) E_{\mathrm{grid}} + \frac{\mathrm{e}^1\,\hstep^4}{384}.
+\]
+Bei $\varepsilon_{\mathrm{B}} = \scinum{2}{-14}\,\unit{s}$ f\"allt der Zeitfehler daher von $393{,}4\,\mu\mathrm{s}$ bei $\hstep = 0{,}5\,\unit{s}$ auf $0{,}0876\,\mu\mathrm{s}$ bei $\hstep = 0{,}0625\,\unit{s}$.
+
+% =============================================================================
+\section{Saltationsmatrix: Sensitivit\"at \"uber Diskontinuit\"aten}
+\label{sec:I_9_saltation}
+% =============================================================================
+
+Starten wir zwei identische B\"alle aus leicht unterschiedlichen H\"ohen $H$ und $H + \delta H$. Der tiefere Ball trifft etwas fr\"uher auf dem Boden auf und befindet sich bereits im Aufstieg, w\"ahrend der zweite Ball noch f\"allt. Beide durchlaufen dieselbe Reset-Vorschrift $v^+ = -e v^-$, aber zu verschiedenen Zeitpunkten $t_*$ und $t_* + \delta\tau$! Will man absch\"atzen, wie sich eine kleine Anfangsst\"orung $\delta\statevec{x}_0$ auf einen sp\"ateren Zeitpunkt $T > t_*$ auswirkt (etwa f\"ur Optimierung, MPC oder Fehlerfortpflanzung), darf man den Zeitversatz $\delta\tau$ nicht weglassen. Die lineare Abbildung $\delta\statevec{x}^+(t_*) = \mat{S}\,\delta\statevec{x}^-(t_*)$ bei fester gemeinsamer Laborzeit $t_*$ hei{\ss}t \emph{Saltationsmatrix} \cite{cellier2006continuous}.
+
+\begin{satzbox}[Herleitung der Saltationsmatrix $\mat{S}$]
+\label{satz:I_9_saltation}
+Am nominellen transversalen Ereignis $(t_*, \statevec{x}^-)$ seien $g$, $\statevec{R}$ sowie die einseitigen Felder $\statevec{f}^- = \statevec{f}_{\sigma}(t_*, \statevec{x}^-)$ und $\statevec{f}^+ = \statevec{f}_{\sigma'}(t_*, \statevec{x}^+)$ stetig differenzierbar, mit $\statevec{n} := \nabla_{\statevec{x}} g(t_*, \statevec{x}^-)$ und der Durchtrittsrate $d := \partial_t g(t_*, \statevec{x}^-) + \statevec{n}\transpose \statevec{f}^- \neq 0$. Dann bildet die Saltationsmatrix eine infinitesimale St\"orung $\delta\statevec{x}^-$ vor dem Sprung auf die St\"orung $\delta\statevec{x}^+$ bei gemeinsamer Uhrzeit $t_*$ nach dem Sprung ab durch:
+\begin{equation}
+  \mat{S} = D_{\statevec{x}}\statevec{R} + \frac{\bigl(\statevec{f}^+ - D_{\statevec{x}}\statevec{R}\,\statevec{f}^- - \partial_t \statevec{R}\bigr)\,\statevec{n}\transpose}{\partial_t g + \statevec{n}\transpose \statevec{f}^-}.
+  \label{eq:I_9_saltation}
+\end{equation}
+\end{satzbox}
+
+\begin{proof}
+Wir f\"uhren die Herleitung in drei klaren Schritten aus:
+\begin{enumerate}
+  \item \textbf{Zeitversatz $\delta\tau$:} Zum verschobenen Schaltzeitpunkt $t_* + \delta\tau$ hat sich die gest\"orte einlaufende Bahn entlang des Felds $\statevec{f}^-$ bis zum Zustand $\statevec{x}_{\mathrm{gest}}^- = \statevec{x}^- + \delta\statevec{x}^- + \statevec{f}^- \delta\tau + \bigO(\delta\tau^2)$ weiterbewegt. Da dort die W\"achterbedingung $g(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-) = 0$ gelten muss, ergibt Taylor-Entwicklung erster Ordnung um $g(t_*, \statevec{x}^-) = 0$:
+  \[
+    0 = \partial_t g\,\delta\tau + \statevec{n}\transpose\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr)
+      = \statevec{n}\transpose\delta\statevec{x}^- + d\,\delta\tau
+    \implies
+    \delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d}.
+  \]
+  \item \textbf{Zustand nach dem verschobenen Reset:} Anwendung von $\statevec{R}$ bei $(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-)$ liefert in erster Ordnung um $\statevec{x}^+ = \statevec{R}(t_*, \statevec{x}^-)$:
+  \[
+    \statevec{x}_{\mathrm{gest}}^+(t_* + \delta\tau)
+    = \statevec{x}^+ + \partial_t \statevec{R}\,\delta\tau + D_{\statevec{x}}\statevec{R}\,\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr).
+  \]
+  \item \textbf{R\"ucktransport auf gemeinsame Laborzeit $t_*$:} Um die gest\"orte und die ungest\"orte Bahn bei derselben Uhrzeit $t_*$ zu vergleichen, integrieren wir auf dem neuen Feld $\statevec{f}^+$ um $-\delta\tau$ zur\"uck:
+  \[
+    \statevec{x}^+ + \delta\statevec{x}^+ = \statevec{x}_{\mathrm{gest}}^+(t_* + \delta\tau) - \statevec{f}^+\,\delta\tau
+    \implies \delta\statevec{x}^+ = D_{\statevec{x}}\statevec{R}\,\delta\statevec{x}^- + \bigl(D_{\statevec{x}}\statevec{R}\,\statevec{f}^- + \partial_t\statevec{R} - \statevec{f}^+\bigr)\delta\tau.
+  \]
+\end{enumerate}
+Einsetzen von $\delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d}$ und Ausklammern von $\delta\statevec{x}^-$ rechts ergibt unmittelbar \glref{eq:I_9_saltation}.
+\end{proof}
+
+Ist der Zustand am \"Ubergang stetig ($\statevec{R}(t,\statevec{x}) = \statevec{x}$, also $D_{\statevec{x}}\statevec{R} = \eye$, $\partial_t\statevec{R} = \zero$), so bleibt trotzdem ein nichttrivialer Rang-$1$-Korrekturterm $\mat{S} = \eye + \frac{(\statevec{f}^+ - \statevec{f}^-)\statevec{n}\transpose}{d}$ stehen, sobald das Vektorfeld springt! Intuitiv l\"asst sich dies in 1D bei einer Schwelle $x = 0$ mit Einlaufgeschwindigkeit $v^- = 2\,\unit{m/s}$ und Auslaufgeschwindigkeit $v^+ = 1\,\unit{m/s}$ ablesen: Ein Vorsprung von $2\,\unit{mm}$ vor der Schwelle f\"uhrt $1\,\unit{ms}$ fr\"uher zum Wechsel; danach legt die fr\"uhere Bahn in derselben Millisekunde nur $1\,\unit{mm}$ zur\"uck, sodass der Gesamtfaktor exakt $v^+/v^- = 1/2$ betr\"agt. N\"ahert sich eine Bahn hingegen einem streifenden Kontakt ($d \to 0$), divergiert der Nenner von $\mat{S}$: Die Sensitivit\"at verliert dort ihre Differenzierbarkeit. Bei der numerischen Gegenprobe mittels zentralem Differenzenquotienten $(q(H+\delta) - q(H-\delta))/(2\delta)$ balanciert man zudem den Abschneidefehler $\delta^2\max\abs{F'''}/6$ gegen Rundungsrauschen $\propto 1/\delta$.
+
+% =============================================================================
+\section{Filippov-Gleitbewegungen, Chattering und Zeno-Ph\"anomene}
+\label{sec:I_9_filippov_zeno}
+% =============================================================================
+
+Was passiert, wenn auf beiden Seiten einer Schaltfl\"ache $g(\statevec{x}) = 0$ die Vektorfelder $\statevec{f}_-$ ($g < 0$) und $\statevec{f}_+$ ($g > 0$) \emph{aufeinander zu} zeigen? Mit $\statevec{n} = \nabla_{\statevec{x}} g$ lauten die einseitigen Normalraten $a_- = \partial_t g + \statevec{n}\transpose \statevec{f}_-$ und $a_+ = \partial_t g + \statevec{n}\transpose \statevec{f}_+$. Gilt $a_- > 0$ und $a_+ < 0$, so wird die Trajektorie von beiden Seiten auf die Fl\"ache $g = 0$ gedr\"uckt.
+
+Ein naiver Ereignisl\"oser w\"urde beim geringsten numerischen \"Uberschreiten der Fl\"ache endlos mit maximaler Frequenz hin- und herschalten (\emph{Chattering}). Die mathematisch saubere L\"osung liefert der \emph{Filippov-Gleitansatz} (\emph{Sliding Mode}): Die Trajektorie bleibt auf $g = 0$, indem wir das konvexe Mittelgewicht $\alpha \in (0, 1)$ so w\"ahlen, dass die resultierende Normalrate verschwindet:
+\begin{equation}
+  (1 - \alpha) a_- + \alpha a_+ = 0
+  \implies
+  \alpha = \frac{a_-}{a_- - a_+}, \qquad
+  \statevec{f}_{\mathrm{gl}} = (1 - \alpha)\,\statevec{f}_- + \alpha\,\statevec{f}_+.
+  \label{eq:I_9_filippov}
+\end{equation}
+Ein realer Zweipunktregler mit Hystereseband $\pm\delta$ f\"uhrt denselben mittleren Tangentialweg in Form von Zickzack-Schaltungen aus, wobei die Schaltzahl proportional zu $1/\delta$ w\"achst (beim Beispiel in \bspref{bsp:I_9_filippov_zeno} ergibt $\delta = 1/16\,\unit{m}$ auf $(0, 3\,\unit{s}]$ genau $32$ Schaltungen, bei halbiertem Band $\delta = 1/32\,\unit{m}$ bereits $64$ Schaltungen f\"ur denselben Tangentialweg von $9\,\unit{m}$), w\"ahrend $\statevec{f}_{\mathrm{gl}}$ den exakten Grenzwert $\delta \to 0$ ohne hochfrequentes Schalten darstellt.
+
+Ein zweites Grenzph\"anomen tritt bei abklingenden Impulsfolgen auf: Beim springenden Ball mit Restitutionskoeffizient $0 < e < 1$ schlie{\ss}en die Flugdauern nach dem ersten Sto{\ss} ($\tau_1 = \sqrt{2H/g_0}$, Abfluggeschwindigkeit $u_1 = e g_0 \tau_1$) eine geometrische Reihe. Ab jedem Abflug mit Geschwindigkeit $u > 0$ betr\"agt die einzelne Flugdauer $\Delta t = 2u/g_0$, die verbleibende Gesamtzeit aller unendlich vielen k\"unftigen Spr\"unge summiert sich auf
+\begin{equation}
+  T_{\mathrm{rest}}(u) = \frac{2u}{g_0}\bigl(1 + e + e^2 + \dots\bigr) = \frac{2u}{g_0(1 - e)},
+  \label{eq:I_9_zeno_rest}
+\end{equation}
+und die endliche H\"aufungszeit --- die \emph{Zeno-Zeit} --- lautet ab dem Fallstart aus Ruhe in H\"ohe $H$:
+\begin{equation}
+  T_\infty = \tau_1 + T_{\mathrm{rest}}(u_1) = \tau_1\,\frac{1 + e}{1 - e}.
+  \label{eq:I_9_zeno_inf}
+\end{equation}
+Ein ereignisverfolgender Solver kann $T_\infty$ nicht durch schrittweises Abz\"ahlen von $k \to \infty$ erreichen: Die Flugintervalle unterschreiten irgendwann die Maschinengenauigkeit. Daher erg\"anzen wir bei ruhendem Boden einen \emph{Ruhemodus} ($q = v = 0$), in den vorzeitig umgeschaltet wird, sobald alle drei physikalischen Fehlerbudgets --- verbleibende Sprungh\"ohe $\varepsilon_q$, Geschwindigkeit $\varepsilon_v$ und Restflugzeit $\varepsilon_t$ --- eingehalten sind:
+\begin{equation}
+  u \le \min\!\left(\sqrt{2 g_0 \varepsilon_q},\;\; \varepsilon_v,\;\; \frac{g_0(1 - e)\,\varepsilon_t}{2}\right).
+  \label{eq:I_9_zeno_cutoff}
+\end{equation}
+
+\bookfigure[0.96]{../../figures/band1/fig_I_09_hybrid_events.pdf}{Hybride dynamische Systeme, Ereignislokalisierung und Zeno-H\"aufung. \textbf{A:}~ARGESIM~C07 Stiftpendel $\varphi(t)$ mit Zustandsereignis am Stiftwinkel $\varphi_p = -15^\circ$ (verk\"urztes Pendel $\ell_s = 0{,}3\,\unit{m}$). \textbf{B:}~Steifes Schaltmodell ARGESIM~C05 mit gerichteten Durchg\"angen von $y_1(t)$ durch die Schwellen $2{,}5$ und $5{,}8$. \textbf{C:}~Zeno-Ph\"anomen beim elastischen Prellball ($h_0 = 2{,}0\,\unit{m}$, $e = 0{,}7$) mit per \texttt{brentq} lokalisierten Sto{\ss}zeitpunkten $t_k \to T_\infty$.}{fig:I_09}
+
+% =============================================================================
+\section{Durchgerechnete Zahlenbeispiele}
+\label{sec:I_9_beispiele}
+% =============================================================================
+
+\begin{rechenbeispiel}[Saltationsmatrix am springenden Ball und an zeitabh\"angiger Schwelle]
+\label{bsp:I_9_saltation}
+\textbf{1. Springender Ball:} F\"ur $\statevec{x} = (q, v)\transpose$, $g = q$, $\statevec{R}(q, v) = (q, -e v)\transpose$ und $\statevec{f}^\pm = (v^\pm, -g_0)\transpose$ mit $v^+ = -e v^-$, $\statevec{n} = (1, 0)\transpose$, $D_{\statevec{x}}\statevec{R} = \mathrm{diag}(1, -e)$ liefert \glref{eq:I_9_saltation}:
+\[
+  \mat{S} = \begin{pmatrix} 1 & 0 \\ 0 & -e \end{pmatrix}
+  + \frac{1}{v^-}\left[\begin{pmatrix}-ev^-\\ -g_0\end{pmatrix} - \begin{pmatrix}v^-\\ e g_0\end{pmatrix}\right]\begin{pmatrix}1 & 0\end{pmatrix}
+  = \begin{pmatrix} -e & 0 \\ -(1+e)g_0/v^- & -e \end{pmatrix}.
+\]
+F\"ur $H = 2\,\unit{m}$, $e = 0{,}85$ und $g_0 = 9{,}81\,\unit{m/s}^2$ erfolgen der erste Sto{\ss} bei $\tau_1 = \sqrt{4/9{,}81} \approx 0{,}638550857\,\unit{s}$ mit $v^- = -g_0 \tau_1 \approx -6{,}264183905\,\unit{m/s}$ und $v^+ \approx 5{,}324556320\,\unit{m/s}$. Bis zum Beobachtungszeitpunkt $T = 0{,}8\,\unit{s}$ gilt mit dem freien Fall-Fluss $\mat{F}(a) = \begin{pmatrix}1 & a\\ 0 & 1\end{pmatrix}$:
+\[
+  \begin{pmatrix} \partial_H q(T) \\ \partial_H v(T) \end{pmatrix}
+  = \mat{F}(T - \tau_1)\,\mat{S}\,\mat{F}(\tau_1)\begin{pmatrix} 1 \\ 0 \end{pmatrix}
+  = \begin{pmatrix} -0{,}382252 \\ 2{,}897185\,\unit{s}^{-1} \end{pmatrix}.
+\]
+Das negative Vorzeichen $\partial_H q(T) < 0$ bedeutet anschaulich: Der etwas h\"oher gestartete Ball trifft sp\"ater auf und liegt bei $T = 0{,}8\,\unit{s}$ noch tiefer als der fr\"uher abgeprallte Ball!
+
+\textbf{2. Bewegte Schwelle und zeitabh\"angiger Reset:} Ein Schlitten bewege sich mit $\tdot{x} = 3\,\unit{m/s}$ ab $x_0 = 0\,\unit{m}$ auf die bewegte Schwelle $g(t, x) = x - (1 + u t)$ mit $u = 1\,\unit{m/s}$ zu. Bei Kontakt ($t_* = 0{,}5\,\unit{s}$) gilt $x^+ = \frac{1}{2}x^- + \beta t$ ($\beta = 1\,\unit{m/s}$) und danach $\tdot{x} = -1\,\unit{m/s}$. Mit $g_t = -u = -1$, $D_x R = 1/2$, $R_t = \beta = 1$ liefert \glref{eq:I_9_saltation}:
+\[
+  S = \frac{1}{2} + \frac{-1 - \frac{1}{2}\cdot 3 - 1}{3 - 1} = \frac{1}{2} - \frac{3{,}5}{2} = -1{,}25.
+\]
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}[Filippov-Gleitfeld und Zeno-Restbudget]
+\label{bsp:I_9_filippov_zeno}
+\begin{enumerate}
+  \item \textbf{Filippov-Gleiten:} Auf der Schaltfl\"ache $x_1 = 0$ sei $\statevec{f}_- = (2,\, 1)\transpose\,\unit{m/s}$ f\"ur $x_1 < 0$ und $\statevec{f}_+ = (-1,\, 4)\transpose\,\unit{m/s}$ f\"ur $x_1 > 0$. Mit $\statevec{n} = (1, 0)\transpose$ sind $a_- = 2 > 0$ und $a_+ = -1 < 0$. Gem\"a{\ss} \glref{eq:I_9_filippov} ergibt sich $\alpha = \frac{2}{2 - (-1)} = \frac{2}{3}$ und
+  \[
+    \statevec{f}_{\mathrm{gl}} = \frac{1}{3}\begin{pmatrix} 2 \\ 1 \end{pmatrix} + \frac{2}{3}\begin{pmatrix} -1 \\ 4 \end{pmatrix} = \begin{pmatrix} 0 \\ 3 \end{pmatrix}\,\unit{m/s}.
+  \]
+  \item \textbf{Zeno-Grenze:} F\"ur den Ball aus \bspref{bsp:I_9_saltation} ($H = 2\,\unit{m}$, $e = 0{,}85$, $g_0 = 9{,}81\,\unit{m/s}^2$) lautet die analytische H\"aufungszeit~\eqref{eq:I_9_zeno_inf} $T_\infty = 0{,}638550857\cdot\frac{1{,}85}{0{,}15} = 7{,}875460567\,\unit{s}$. F\"ur $\varepsilon_q = 1\,\mu\mathrm{m}$, $\varepsilon_v = 0{,}01\,\unit{m/s}$ und $\varepsilon_t = 1\,\unit{ms}$ liefert \glref{eq:I_9_zeno_cutoff} die strengste Schranke aus der Restflugzeit:
+  \[
+    u \le \frac{9{,}81\cdot 0{,}15\cdot 0{,}001}{2} = 0{,}00073575\,\unit{m/s}.
+  \]
+\end{enumerate}
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Referenzimplementierung}
+\label{sec:I_9_algo}
+% =============================================================================
+
+\begin{algorithmus}[Hybride Ereignisschleife mit Isolierung, Brent-Suche und Neustart]
+\label{alg:I_9_hybrid}
+\textbf{Eingabe:} Modi $\{\sigma\}$, Anfangsmodus $\sigma_0$, Startzustand $\statevec{x}_0$, Horizont $[t_0, \tend]$, Ereignistoleranz $\varepsilon_{\mathrm{ev}}$, Ereignislimit $M_{\max}$.
+\begin{enumerate}
+  \item Setze $t \leftarrow t_0$, $\statevec{x} \leftarrow \statevec{x}_0$, $\sigma \leftarrow \sigma_0$.
+  \item \textbf{Solange} $t < \tend$:
+  \begin{enumerate}
+    \item Begrenze Integrationsschritt auf n\"achstes bekanntes Zeitereignis $\tau_{\mathrm{cal}}$ bzw.\ $\tend$.
+    \item Integriere einen Schritt $[t_n, t_{n+1}]$ im Modus $\sigma$ mit dichter Ausgabe $\statevec{p}(s)$ ($s \in [0, 1]$).
+    \item F\"ur jeden aktiven W\"achter $g_j$ in Modus $\sigma$: unterteile $[0, 1]$ an inneren Extrema (bzw.\ r\"ucke bei Start auf dem W\"achter ab), pr\"ufe auf gerichtetes Durchgangskriterium und bestimme ggf.\ die fr\"uheste Wurzel via \texttt{brentq}.
+    \item \textbf{Falls kein Zustandsereignis:} \"ubernimm $(t_{n+1}, \statevec{x}_{n+1})$; bei Erreichen von $\tau_{\mathrm{cal}}$ schalte Zeitereignis.
+    \item \textbf{Sonst (fr\"uhestes Ereignis $j_*$ bei $t_* \in (t_n, t_{n+1}]$):}
+          Verwirf alle Zust\"ande jenseits $t_*$, werte $\statevec{x}^- = \statevec{p}((t_* - t_n)/\hstep)$ aus, berechne $\statevec{x}^+ = \statevec{R}_{j_*}(t_*, \statevec{x}^-)$ und Zielmodus $\sigma'$, protokolliere HyperTime-Eintrag $(t_*, k)$, setze $(t, \statevec{x}, \sigma) \leftarrow (t_*, \statevec{x}^+, \sigma')$ und verwerfe FSAL- bzw.\ BDF-Historie des alten Modus.
+  \end{enumerate}
+\end{enumerate}
+\end{algorithmus}
+
+Das folgende Python-Listing nutzt die produktive Hybrid-Engine \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks/hybrid.py} f\"ur den springenden Ball und demonstriert sauber das Zusammenspiel von \texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold} und gerichteter Suche.
+
+\begin{lstlisting}[language=Python,caption={Springender Ball mit \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks.hybrid}.}]
+from argesim_benchmarks.hybrid import HybridMode, HybridReset, StateEvent, StateThreshold, simulate_hybrid
+
+G0, RESTITUTION = 9.81, 0.85
+
+def flight_rhs(t: float, x: tuple[float, ...]) -> tuple[float, ...]:
+    del t
+    return (x[1], -G0)
+
+def bounce_reset(t: float, x: tuple[float, ...]) -> HybridReset:
+    del t
+    v_plus = -RESTITUTION * x[1]
+    if v_plus <= 0.00073575:
+        return HybridReset(state=(0.0, 0.0), mode="rest", terminate=True)
+    return HybridReset(state=(0.0, v_plus), mode="flight")
+
+flight_mode = HybridMode(
+    name="flight",
+    rhs=flight_rhs,
+    events=(StateEvent("ground", StateThreshold(0, 0.0), bounce_reset, "flight", direction=-1),),
+)
+rest_mode = HybridMode(name="rest", rhs=lambda t, x: (0.0, 0.0))
+
+res = simulate_hybrid(
+    {"flight": flight_mode, "rest": rest_mode},
+    initial_mode="flight",
+    initial_state=(2.0, 0.0),
+    t_bound=10.0,
+    method="rk45",
+)
+print(f"Bounces recorded: {len(res.events)}, final time: {res.final_time:.9f} s")
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und Rechenlabor}
+\label{sec:I_9_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor: Detektion, Saltation, springender Ball und Sto{\ss}kette]
+Die f\"unf eigenst\"andigen Laborskripte in \texttt{labs/core\_bachelor/experiments/beispiele/} (\texttt{ereignis.py}, \texttt{detektion.py}, \texttt{saltation.py}, \texttt{ball.py}, \texttt{schalten.py}) pr\"ufen alle Bausteine dieses Kapitels gegen geschlossene analytische Referenzen:
+\begin{enumerate}
+  \item \textbf{Springender Ball (\texttt{ball.py}, $H=2\,\unit{m}$, $e=0{,}85$, $g_0=9{,}81\,\unit{m/s}^2$):} Die ersten drei St\"o{\ss}e treten analytisch und numerisch auf besser als $1\,\unit{ns}$ exakt bei:
+  \begin{center}
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    \textbf{Kontakt $k$} & \textbf{Zeit $t_k$ [s]} & \textbf{$v_k^-$ [m/s]} & \textbf{$v_k^+$ [m/s]} \\
+    \midrule
+    $1$ & $0{,}638550857$ & $-6{,}264183905$ & $5{,}324556320$ \\
+    $2$ & $1{,}724087313$ & $-5{,}324556320$ & $4{,}525872872$ \\
+    $3$ & $2{,}646793301$ & $-4{,}525872872$ & $3{,}846991941$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Im Langlauf bis $10\,\unit{s}$ mit einem nominellen Anfangsschrittvorschlag von $10\,\unit{s}$ schaltet die $56$.~Reflexion bei $7{,}874510851\,\unit{s}$ in den Ruhemodus; die Restflugzeit betr\"agt $0{,}949717\,\unit{ms}$, ihre Summe $7{,}875460567\,\unit{s}$ stimmt mit $T_\infty$ im Nanosekunden-Budget \"uberein. Zus\"atzlich pr\"uft \texttt{ball.py} bin\"ar exakte Randf\"alle ($g_0 = 2\,\unit{m/s}^2$, $H = 1\,\unit{m}$, $e = 1$, $\hstep = 1\,\unit{s} \implies t_k \in \{1,\, 3\}\,\unit{s}$) sowie den C21-Projektfall ($H = 10\,\unit{m}$, $e = 0{,}9$ mit ersten Kontakten bei $1{,}427843123\,\unit{s}$, $3{,}997960744\,\unit{s}$ und Zeno-Zeit $T_\infty = 19\,\tau_1 \approx 27{,}13\,\unit{s}$).
+  \item \textbf{Saltationspr\"ufung (\texttt{saltation.py}):} Zentrale Differenzenquotienten mit kleiner symmetrischer Variation $\pm\delta H$ best\"atigen sowohl $\partial_H q(0{,}8) = -0{,}382252$, $\partial_H v(0{,}8) = 2{,}897185\,\unit{s}^{-1}$ als auch den exakten Wert $S = -1{,}25$ der bewegten Schwelle.
+  \item \textbf{ARGESIM~C12 Sto{\ss}kette und QSS-Prognose (\texttt{schalten.py}):} Pr\"uft beim freien Sto{\ss}abstand $g_{ij} = x_j - x_i - r_i - r_j = 0{,}60\,\unit{m}$ ($v_1 = 0{,}80\,\unit{m/s}$, $v_2 = 0{,}20\,\unit{m/s}$) nicht nur Impuls- ($1\,\unit{kg\,m/s}$) und Energieerhaltung ($0{,}34\,\unit{J}$), sondern auch den positiven Abstandsanstieg nach dem Geschwindigkeitstausch. Bei quantisierter Integration (QSS in Band~II) muss am Schaltsignal zudem jede vorgemerkte Quanten-Prognose neu berechnet werden (z.\,B.\ halbiert Verdopplung der Steigung die Restzeit $0{,}75\,\unit{s}$ exakt auf $0{,}375\,\unit{s}$). Rein diskrete Synchronisationskonflikte ohne kontinuierliche Trajektorien wie die speisenden Philosophen (ARGESIM~C04) geh\"oren zur ereignisdiskreten Simulation in \volref[Band~II]{II}{ch:II_6} und \volref[Band~III]{III}{ch:III_3}.
+\end{enumerate}
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
+\label{sec:I_9_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen in hybriden Simulatoren]
+\begin{enumerate}
+  \item \textbf{Reset mit der Endgeschwindigkeit des Probeschrittts:} Spiegelt man am Ball die Geschwindigkeit $\statevec{x}_1$ am Ende eines ungeschnittenen Schritts statt $\statevec{p}(t_*)$ exakt zur Trefferzeit, entsteht ein grober Energiefehler (bei $v_0=1\,\unit{m/s}$, $\hstep = 1{,}25\,\unit{s}$ w\"achst die n\"achste Gipfelh\"ohe um Faktor $2{,}25$!).
+  \item \textbf{Ignorieren des linken Startpunkts auf dem W\"achter:} Ein ungerichteter Test $g(t_n)\cdot g(t_{n+1}) \le 0$ h\"angt nach einem Abflug sofort in einer Endlosschleife am selben Bodenkontakt fest.
+  \item \textbf{Umgang mit Zeno ohne Ruhemodus oder Schalthysterese:} Ohne Zeno-Abschaltung l\"auft jeder exakte Ereignisdetektor in unendlich kleine Zeitschritte bis zur Maschinenaufl\"osung.
+  \item \textbf{Naives Differenzieren \"uber einen streifenden Kontakt:} Bei $d \to 0$ verliert die Saltationsmatrix ihre G\"ultigkeit; Finite Differenzen von Trajektorien springen zwischen unterschiedlichen Modusfolgen.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu hybriden Systemen]
+Saubere hybride Integration besteht aus drei strikt getrennten Schritten: erstens gerichtetes Isolieren und Einklammern der Nullstelle auf der glatten dichten Ausgabe des alten Modus, zweitens Auswerten des Resets exakt zur Ereigniszeit $t_*$, und drittens ein vollst\"andiger Neustart des Zeitintegrators im neuen Modus. Die Saltationsmatrix erfasst zus\"atzlich den unentbehrlichen Zeitversatzterm gest\"orter Schaltzeiten.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum kann ein zweimaliges Durchqueren eines W\"achters innerhalb eines einzigen Zeitschritts bei reinem Vorzeichenvergleich an den Schrittenden unentdeckt bleiben?
+  \item Woher stammt in der Saltationsmatrix~\eqref{eq:I_9_saltation} der Zusatzterm $(\statevec{f}^+ - D_{\statevec{x}}\statevec{R}\,\statevec{f}^-)\statevec{n}\transpose / d$, selbst wenn der Zustand $\statevec{x}$ beim Schalten stetig bleibt ($D_{\statevec{x}}\statevec{R} = \eye$)?
+  \item Warum wird bei der Abflugphase eines Balls ($q = 0, v > 0$) der erste Suchschritt zwingend am Scheitelpunkt $t_{\mathrm{Scheitel}} = t_n + v/g_0$ unterteilt?
+  \item Welche drei physikalischen Gr\"o{\ss}en begrenzt die Zeno-Abschaltschwelle~\eqref{eq:I_9_zeno_cutoff} gemeinsam?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Wir haben hybride Systeme durch Modi, gerichtete W\"achter und Reset-Abbildungen formalisiert, Zeitereignisse (inklusive Gleitkomma-Taktaufl\"osung) von Zustandsereignissen abgegrenzt und mit Brent-Suche plus Extrema-Unterteilung eine robuste Ereignisdetektion aufgebaut. Die Saltationsmatrix verbindet die St\"orungsfortpflanzung \"uber Schaltschwellen hinweg, w\"ahrend Filippov-Gleiten und Zeno-Ruheschaltung hochfrequentes Chattering und unendliche Sto{\ss}h\"aufungen beherrschbar machen. Im abschlie{\ss}enden \kapref{ch:I_10} von Band~I wechseln wir von punktf\"ormigen ODE/DAE/Hybrid-Modellen zu r\"aumlich verteilten Feldern --- den partiellen Differentialgleichungen --- und entwickeln einen systematischen Wegweiser zur Auswahl des geeigneten Simulationsverfahrens.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.9]
+
+\begin{aufgabe}[Basis]{Verlorener Flug und Teilklammer am Scheitel}
+\label{ex:I_9_1}
+Ein Ball startet unmittelbar am Boden ($q_0 = 0\,\unit{m}$) mit Aufw\"artsgeschwindigkeit $v_0 = 1\,\unit{m/s}$ unter $g_0 = 2\,\unit{m/s}^2$. Ein Integrator schl\"agt einen einzigen groben Schritt bis $\hstep = 1{,}25\,\unit{s}$ vor.
+\begin{enumerate}[label=\alph*)]
+  \item Welche Werte liefert die ungest\"orte Flugparabel $q(t) = v_0 t - \frac{1}{2}g_0 t^2$ an den Schrittenden $t = 0$ und $t = 1{,}25\,\unit{s}$, und warum versagt ein naiver Test $q(0)\cdot q(1{,}25) < 0$?
+  \item Bestimmen Sie die Scheitelzeit $t_{\mathrm{Scheitel}}$ sowie den exakten Trefferzeitpunkt $t_*$ und die Aufprallgeschwindigkeit $v^-$ auf der Teilklammer $[t_{\mathrm{Scheitel}}, 1{,}25\,\unit{s}]$.
+\end{enumerate}
+\loesungsverweis{sol:I_9_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{\"Ubersetzung eines Zeitbudgets in ein H\"ohenbudget}
+\label{ex:I_9_2}
+Ein Ventil durchl\"auft eine feste Schaltschwelle mit mindestens $m = 0{,}5\,\unit{m/s}$. Die Schaltzeit $\hat{t}$ darf um h\"ochstens $10\,\mu\mathrm{s}$ von $t_*$ abweichen; davon sind $\varepsilon_{\mathrm{B}} = 2\,\mu\mathrm{s}$ f\"ur die Brent-Nullstellensuche reserviert. Welcher maximale Positionsfehler $\eta$ in Mikrometern steht nach \glref{eq:I_9_time_error} f\"ur die dichte Ausgabe und W\"achterauswertung h\"ochstens zur Verf\"ugung?
+\loesungsverweis{sol:I_9_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Saltationssensitivit\"at an einer bewegten Schwelle}
+\label{ex:I_9_3}
+Betrachten Sie den Schlitten aus \bspref{bsp:I_9_saltation} mit $\tdot{x} = 3\,\unit{m/s}$ vor dem Sto{\ss}, bewegter Schwelle $x = 1 + t$ (SI-Einheiten), Reset $x^+ = \frac{1}{2}x^- + t_*$ und anschlie{\ss}end $\tdot{x} = -1\,\unit{m/s}$. Der Startwert werde nun von $x_0 = 0\,\unit{m}$ auf $x_0 = 0{,}01\,\unit{m}$ erh\"oht.
+\begin{enumerate}[label=\alph*)]
+  \item Berechnen Sie den neuen Schaltzeitpunkt $t_*^{\mathrm{neu}}$ und die neue Position $x(0{,}75\,\unit{s})$ direkt aus den beiden Geradengleichungen.
+  \item Vergleichen Sie $\Delta x(0{,}75\,\unit{s})$ mit der Vorhersage durch die Saltationsmatrix $S = -1{,}25$.
+\end{enumerate}
+\loesungsverweis{sol:I_9_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Zeno-Abbruchschwelle beurteilen}
+\label{ex:I_9_4}
+Ein Programmierer schaltet den springenden Ball ($g_0 = 9{,}81\,\unit{m/s}^2$, $e = 0{,}85$) bereits dann in den Ruhemodus, wenn die Abfluggeschwindigkeit $u \le 0{,}01\,\unit{m/s}$ unterschreitet, und verspricht dem Auftraggeber eine Restgenauigkeit von $\varepsilon_q = 1\,\mu\mathrm{m}$ in der H\"ohe sowie $\varepsilon_t = 1\,\unit{ms}$ in der Restflugzeit. Pr\"ufen Sie beide Versprechen rechnerisch anhand von \glref{eq:I_9_zeno_rest} und korrigieren Sie die Schaltschwelle.
+\loesungsverweis{sol:I_9_4}
+\end{aufgabe}
+
+\end{uebungsblock}

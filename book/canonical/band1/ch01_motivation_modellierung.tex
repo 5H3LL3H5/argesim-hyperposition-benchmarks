@@ -1,0 +1,418 @@
+% =============================================================================
+% Band I, Kapitel 1: Motivation und Bedeutung numerischer Simulation
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter{Motivation und Bedeutung numerischer Simulation in Ingenieurwissenschaften und Informatik}
+\label{ch:I_1}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Zwei Ingenieurteams simulieren denselben abk\"uhlenden Temperatursensor: Ein Team rechnet in Sekunden, das andere in Millisekunden, und nach einer Sekunde zeigen beide Programme unterschiedliche Temperaturen. Gleichzeitig soll ein gro{\ss}winklig schwingendes Pendel vorhergesagt werden, f\"ur das keine elementare geschlossene Zeitformel existiert. \textbf{Warum gen\"ugen rein analytische Formeln f\"ur reale technische Systeme nicht mehr, und wie schl\"agt numerische Simulation die verifizierbare Br\"ucke zwischen physikalischem Gesetz, Algorithmus und Experiment?}
+\end{leitfrage}
+
+\section{Wenn exakte Formeln an ihre Grenzen sto{\ss}en}
+\label{sec:I_1_motivation}
+
+In den einf\"uhrenden Vorlesungen zu Physik und Ingenieurmathematik begegnen Ihnen vor allem Probleme, deren L\"osung sich als geschlossener Ausdruck mit elementaren Funktionen hinschreiben l\"asst: der freie Fall ohne Luftwiderstand, das reibungsfreie Federpendel f\"ur kleine Winkel oder die Entladung eines einzelnen Kondensators \cite{papula2018band1}. In der ingenieurwissenschaftlichen Praxis und im wissenschaftlichen Rechnen ist diese Geschlossenheit jedoch die Ausnahme, nicht die Regel. Schon scheinbar kleine Erweiterungen f\"uhren aus dem Bereich elementarer L\"osungsformeln heraus:
+\begin{itemize}
+  \item \textbf{Nichtlinearit\"at:} L\"asst man ein mathematisches Pendel nicht nur um wenige Grad, sondern um einen Startwinkel von $\varphi_0 = 90^\circ$ schwingen, tritt in der Bewegungsgleichung $\sin\varphi$ an die Stelle von $\varphi$. Die exakte Periodendauer f\"uhrt auf ein elliptisches Integral, das sich nicht durch Polynome, Wurzeln oder trigonometrische Funktionen ausdr\"ucken l\"asst.
+  \item \textbf{Kopplung und Zeitskalentrennung:} In chemischen Reaktionsketten wie der Lithium-Cluster-Dynamik des ARGESIM-Benchmarks~C01 \cite{argesim_benchmarks} laufen Reaktionen auf Millisekunden- und Sekundenskalen gleichzeitig ab. Selbst f\"ur nur drei gekoppelte nichtlineare Gleichungen existiert im Allgemeinen keine geschlossene L\"osung.
+  \item \textbf{Unstetige Schaltvorg\"ange:} Sobald ein mechanisches Bauteil auf einen Anschlag prallt, ein Thermostat schaltet oder ein Pendel an einen Stift st\"o{\ss}t (wie im ARGESIM-Benchmark~C07), wechseln die Differentialgleichungen an ereignisabh\"angigen Zeitpunkten.
+  \item \textbf{R\"aumliche Verteilung:} Bei W\"armeleitung oder Fluidstr\"omungen --- etwa in einer Kavitation oder einer angetriebenen Kavit\"at (Benchmark~CP2) --- h\"angen Temperatur oder Geschwindigkeit nicht nur von der Zeit, sondern zus\"atzlich von zwei oder drei Raumkoordinaten ab.
+\end{itemize}
+
+Numerische Simulation bedeutet, ein kontinuierliches oder ereignisgesteuertes mathematisches Modell durch einen endlichen, auf dem Rechner ausf\"uhrbaren Algorithmus so anzun\"ahern, dass der entstehende Fehler quantifiziert und unter eine vorgegebene Toleranz gedr\"uckt werden kann \cite{chapra2015numerical,driscoll2017fnc}. Sie bildet damit neben \emph{Theorie} (Herleitung der Gleichungen) und \emph{Experiment} (Messung am realen System) die dritte tragende S\"aule moderner Natur- und Ingenieurwissenschaften.
+
+\begin{merksatz}[Warum nicht einfach mehr Rechenleistung statt Mathematik?]
+Schnelle Prozessoren allein machen eine fehlerhafte Simulation nicht richtig. Ein zu gro{\ss}er Zeitschritt, ein falsches Stabilit\"atskriterium oder eine unpassende Einheit f\"uhren auch auf dem leistungsf\"ahigsten Rechner in Sekundenbruchteilen zu physikalisch unsinnigen Ergebnissen --- etwa zu negativen Stoffkonzentrationen oder zu einem Pendel, das scheinbar von selbst Energie gewinnt. Erst das Zusammenspiel aus sauberer Modellierung, mathematischer Fehleranalyse und gepr\"ufter Software liefert belastbare Vorhersagen.
+\end{merksatz}
+
+\section{Skalierung, analytische Referenz und Modellklassen}
+\label{sec:I_1_theorie}
+
+Um den Weg vom physikalischen Ph\"anomen zur belastbaren Simulation streng nachvollziehbar aufzubauen, beginnen wir mit einem vollst\"andig durchschaubaren Einstiegsmodell: einem abk\"uhlenden Temperatursensor.
+
+\subsection{Dimensionslose Skalierung und Einheitenpr\"ufung}
+\label{subsec:I_1_skalierung}
+
+Ein Temperatursensor besitzt zur Zeit $t = 0\unit{s}$ die Anfangstemperatur $\Ttemp_0 = 60\,^\circ\mathrm{C}$ und befindet sich in ruhender Luft mit konstanter Umgebungstemperatur $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$. Anstelle der absoluten Skala betrachten wir den \textbf{Temperatur\"uberschuss}
+\begin{equation}
+  y(t) = \Ttemp(t) - \Ttemp_{\mathrm{Umg}}.
+  \label{eq:I_1_ueberschuss}
+\end{equation}
+Zu Beginn betr\"agt der \"Uberschuss $y(0) = 60\,^\circ\mathrm{C} - 20\,^\circ\mathrm{C} = 40\unit{K}$, denn eine Temperaturdifferenz von einem Grad Celsius entspricht exakt einem Kelvin. Das Newtonsche Abk\"uhlgesetz besagt, dass die Abk\"uhlrate proportional zum momentanen \"Uberschuss ist:
+\begin{equation}
+  \tdot{y}(t) = \dderiv{y}{t} = -\frac{y(t)}{\tau}, \qquad y(0) = y_0 = 40\unit{K},
+  \label{eq:I_1_newton_cooling}
+\end{equation}
+wobei $\tau > 0$ die charakteristische \textbf{Zeitkonstante} des Sensors ist (hier $\tau = 2\unit{s}$). Der Punkt $\tdot{y}$ bezeichnet in diesem gesamten Lehrwerk die Ableitung nach der physikalischen Zeit $t$, der Strich $\sprime{u}$ hingegen Ableitungen nach einer dimensionslosen Zeit- oder Raumvariablen (vergleiche \volref[Anhang~A]{I}{app:A}).
+
+Pr\"ufen wir zun\"achst die physikalischen Einheiten von \glref{eq:I_1_newton_cooling}: Die linke Seite $\mathrm{d}y/\mathrm{d}t$ tr\"agt die Einheit $\unit{K/s}$. Auf der rechten Seite steht $-y/\tau$ mit der Einheit $\unit{K}/\unit{s} = \unit{K/s}$. Beide Seiten stimmen in ihrer Dimension \"uberein. Bei $y_0 = 40\unit{K}$ und $\tau = 2\unit{s}$ betr\"agt die anf\"angliche \"Anderungsrate $\tdot{y}(0) = -40\unit{K}/(2\unit{s}) = -20\unit{K/s}$. Das Minuszeichen dr\"uckt aus, dass ein positiver \"Uberschuss abnimmt.
+
+Um Sensoren mit verschiedenen Zeitkonstanten und Anfangstemperaturen einheitlich zu beschreiben, f\"uhren wir die dimensionslose Zeit $s$ und den dimensionslosen Zustand $u(s)$ ein:
+\begin{equation}
+  s = \frac{t}{\tau}, \qquad u(s) = \frac{y(\tau s)}{y_0}.
+  \label{eq:I_1_skalierung}
+\end{equation}
+Wie verhalten sich die Ableitungen zueinander? Wir setzen eine kleine \"Anderung $\Delta s \neq 0$ an. W\"ahrend die normierte Uhr um $\Delta s$ vorr\"uckt, vergeht die physikalische Zeitspanne $\Delta t = \tau\,\Delta s$. Der Differenzenquotient von $u$ lautet daher
+\begin{equation}
+  \frac{u(s + \Delta s) - u(s)}{\Delta s}
+  = \frac{\frac{y(\tau s + \tau\Delta s)}{y_0} - \frac{y(\tau s)}{y_0}}{\Delta s}
+  = \frac{\tau}{y_0}\,\frac{y(\tau s + \tau\Delta s) - y(\tau s)}{\tau\,\Delta s}.
+  \label{eq:I_1_diffquot}
+\end{equation}
+Im Grenz\"ubergang $\Delta s \to 0$ geht auch $\tau\,\Delta s \to 0$, und der hintere Bruch konvergiert gegen die zeitliche Ableitung $\tdot{y}(\tau s)$. Einsetzen von \glref{eq:I_1_newton_cooling} liefert Schritt f\"ur Schritt:
+\begin{equation}
+  \sprime{u}(s) = \dderiv{u}{s}
+  = \frac{\tau}{y_0}\,\tdot{y}(\tau s)
+  = \frac{\tau}{y_0}\left(-\frac{y(\tau s)}{\tau}\right)
+  = -\frac{y(\tau s)}{y_0}
+  = -u(s), \qquad u(0) = \frac{y(0)}{y_0} = 1.
+  \label{eq:I_1_normiert}
+\end{equation}
+Damit ist das Modell auf das universelle Anfangswertproblem $\sprime{u} = -u$, $u(0)=1$ zur\"uckgef\"uhrt. Die eingangs geschilderte Diskrepanz der beiden Studierendenteams erkl\"art sich sofort: Rechnet ein Programm mit $t$ in Millisekunden, so muss dort $\tau = 2000\unit{ms}$ stehen, damit das dimensionslose Verh\"altnis $s = t/\tau$ identisch bleibt. Verwendet das Programm f\"alschlich $\tau = 2$, interpretiert es $\tau$ als $2\unit{ms}$ statt $2\unit{s}$ und liegt nach einer Sekunde ($s = 500$ statt $s = 0{,}5$) um Gr\"o{\ss}enordnungen daneben.
+
+\subsection{Herleitung der analytischen Referenzl\"osung}
+\label{subsec:I_1_herleitung_exp}
+
+Bevor wir ein numerisches Verfahren an \glref{eq:I_1_normiert} messen, leiten wir die exakte L\"osung dieses skalaren Anfangswertproblems streng durch Trennung der Ver\"anderlichen und integrierenden Faktor her \cite{papula2015band2}. Wir betrachten zun\"achst das allgemeine lineare Abklingproblem $\sprime{u}(s) = \lambda u(s)$ mit beliebiger reeller Konstante $\lambda \in \R$ und Anfangswert $u(0) = u_0$. Multiplizieren wir beide Seiten mit dem integrierenden Faktor $e^{-\lambda s}$, erhalten wir
+\begin{equation}
+  e^{-\lambda s}\,\sprime{u}(s) - \lambda e^{-\lambda s}\,u(s) = 0.
+  \label{eq:I_1_intfak}
+\end{equation}
+Nach der Produktregel der Differentialrechnung ist die linke Seite exakt die Ableitung des Produkts $w(s) = e^{-\lambda s} u(s)$, denn
+\begin{equation}
+  \dderiv{}{s}\bigl(e^{-\lambda s} u(s)\bigr)
+  = \bigl(-\lambda e^{-\lambda s}\bigr) u(s) + e^{-\lambda s}\,\sprime{u}(s)
+  = e^{-\lambda s}\bigl(\sprime{u}(s) - \lambda u(s)\bigr) = 0.
+  \label{eq:I_1_produktregel}
+\end{equation}
+Eine stetig differenzierbare Funktion auf $[0,\infty)$, deren Ableitung identisch verschwindet, ist konstant. Folglich gilt f\"ur alle $s \ge 0$:
+\begin{equation}
+  e^{-\lambda s} u(s) = w(s) = w(0) = e^{0}\,u(0) = u_0.
+  \label{eq:I_1_konstant}
+\end{equation}
+Multiplikation mit $e^{\lambda s} > 0$ liefert eindeutig die geschlossene L\"osung
+\begin{equation}
+  u(s) = u_0\,e^{\lambda s}.
+  \label{eq:I_1_exp_loesung}
+\end{equation}
+F\"ur unseren normierten Sensor mit $\lambda = -1$ und $u_0 = 1$ gilt somit $u(s) = e^{-s}$. Durch R\"ucktransformation \glref{eq:I_1_skalierung} erhalten wir f\"ur die physikalische Temperatur in Abh\"angigkeit von der Zeit $t$:
+\begin{equation}
+  y(t) = y_0\,e^{-t/\tau}, \qquad \Ttemp(t) = \Ttemp_{\mathrm{Umg}} + (\Ttemp_0 - \Ttemp_{\mathrm{Umg}})\,e^{-t/\tau}.
+  \label{eq:I_1_temp_exakt}
+\end{equation}
+Nach genau einer Zeitkonstante $t = \tau = 2\unit{s}$ ($s = 1$) ist der \"Uberschuss auf $y(2\unit{s}) = 40\unit{K}\cdot e^{-1} \approx 14{,}715178\unit{K}$ gefallen, was einer Temperatur von $\Ttemp(2\unit{s}) \approx 34{,}72\,^\circ\mathrm{C}$ entspricht. Dieses Ergebnis dient uns im weiteren Verlauf als unabh\"angige analytische Referenz.
+
+\subsection{Klassifikation dynamischer Modelle sowie Verifikation gegen Validierung}
+\label{subsec:I_1_taxonomie}
+
+Die Modellierung realer Systeme f\"uhrt je nach physikalischer Struktur auf unterschiedliche mathematische Problemklassen, die im Verlauf dieses dreib\"andigen Werkes systematisch behandelt werden.
+
+\begin{definitionbox}[Grundlegende Problemklassen der dynamischen Simulation]
+\label{def:I_1_klassen}
+Sei $t \in [\tzero, \tend]$ die Zeit und $\statevec{y}(t) \in \R^d$ der Zustandsvektor. Man unterscheidet:
+\begin{enumerate}
+  \item \textbf{Gew\"ohnliche Differentialgleichung (ODE):} $\tdot{\statevec{y}}(t) = \statevec{f}(t, \statevec{y}(t))$ mit $\statevec{y}(\tzero) = \statevec{y}_0$. Der Zustand bestimmt die momentane \"Anderungsrate explizit (Band~I, \kapref{ch:I_5}--\kapref{ch:I_7}).
+  \item \textbf{Differential-algebraische Gleichung (DAE):} $\statevec{F}(t, \statevec{y}(t), \tdot{\statevec{y}}(t)) = \zero$ mit singul\"arer Ableitungsmatrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$. Zeitliche Evolution ist an algebraische Zwangsbedingungen (wie eine feste Pendell\"ange oder Kirchhoffsche Maschens\"atze) gekoppelt (\kapref{ch:I_8}).
+  \item \textbf{Partielle Differentialgleichung (PDE):} Das Feld $u(t, \statevec{x})$ h\"angt zus\"atzlich von Ortskoordinaten $\statevec{x} \in \Omega \subset \R^m$ ab, und die Gleichung verkn\"upft zeitliche mit r\"aumlichen Ableitungen wie $u_t = \alpha u_{xx}$ (\kapref{ch:I_10}).
+  \item \textbf{Ereignisdiskrete Systeme (DES):} Zustands\"anderungen treten nicht kontinuierlich, sondern nur an abz\"ahlbar vielen diskreten Ereigniszeitpunkten auf, etwa in Warteschlangen oder quantisierten Zustandsverfahren (\volref[Kapitel~II.6--II.9]{II}{ch:II_6}).
+  \item \textbf{Hybride dynamische Systeme:} Kontinuierliche ODE/DAE-Phasen wechseln an ereignisgesteuerten Schaltschwellen $g(t,\statevec{y})=0$ die Gleichung oder erfahren Spr\"unge im Zustand, etwa bei St\"o{\ss}en oder Schaltern (\kapref{ch:I_9}).
+\end{enumerate}
+\end{definitionbox}
+
+Ein zweiter zentraler Pfeiler des wissenschaftlichen Rechnens ist die scharfe Trennung zweier Pr\"uffragen, die im Ingenieuralltag h\"aufig vermengt werden:
+
+\begin{definitionbox}[Verifikation und Validierung]
+\label{def:I_1_verif_valid}
+\begin{itemize}
+  \item \textbf{Verifikation (\enquote{L\"osen wir die Gleichungen richtig?}):} Pr\"ufung, ob ein numerisches Verfahren und seine Softwareimplementierung das vorgegebene mathematische Modell innerhalb vereinbarter Fehlerschranken korrekt l\"osen. Typische Werkzeuge sind analytische Testl\"osungen, Konvergenzordnungsproben, Energie- und Erhaltungsbilanzen sowie Vergleiche mit unabh\"angigen Referenzl\"osern.
+  \item \textbf{Validierung (\enquote{L\"osen wir die richtigen Gleichungen?}):} Pr\"ufung, inwieweit das mathematische Modell die reale physikalische Wirklichkeit (gemessen durch unabh\"angige Experimente oder Referenzdaten) f\"ur den vorgesehenen Einsatzzweck hinreichend genau abbildet.
+\end{itemize}
+\end{definitionbox}
+
+Eine Simulation kann perfekt verifiziert sein --- das hei{\ss}t das Gleichungssystem auf zw\"olf Nachkommastellen genau l\"osen --- und dennoch v\"ollig an der Realit\"at vorbeilaufen, wenn im Modell etwa W\"armestrahlung oder turbulente Reibung vernachl\"assigt wurden. Umgekehrt k\"onnen unplausible Experiment-Abweichungen nicht der Physik zugeschrieben werden, solange die numerische Verifikation noch nicht bestanden ist.
+
+\subsection{Exakte Pendelperiode und Grenzen elementarer Formeln}
+\label{subsec:I_1_pendelperiode}
+
+Am Beispiel des reibungsfreien mathematischen Pendels ($\tddot{\varphi} + (g/\ell)\sin\varphi = 0$, Start aus der Ruhe bei $0 < \varphi_0 < \pi$) l\"asst sich konkret beweisen, weshalb numerische Integration unersetzlich ist. Multiplizieren wir die Bewegungsgleichung mit $\ell^2 \tdot{\varphi}$, entsteht die Zeitableitung der spezifischen mechanischen Energie:
+\[
+  \frac{1}{2}\ell^2 \tdot{\varphi}^2 + g\ell(1 - \cos\varphi) = g\ell(1 - \cos\varphi_0).
+\]
+Auf der ersten Viertelschwingung vom Start $\varphi_0$ bis $\varphi = 0$ gilt $\tdot{\varphi} = -\sqrt{(2g/\ell)(\cos\varphi - \cos\varphi_0)}$. Trennen von $\mathrm{d}t = \mathrm{d}\varphi / \tdot{\varphi}$, Nutzen der Halbwinkelidentit\"at $\cos\varphi = 1 - 2\sin^2(\varphi/2)$ sowie die Substitution $\sin(\varphi/2) = \sin(\varphi_0/2)\sin\psi$ f\"uhren die variablen Grenzen $[0, \varphi_0]$ auf das feste Intervall $[0, \pi/2]$:
+\begin{equation}
+  \frac{T(\varphi_0)}{4}
+  = \sqrt{\frac{\ell}{2g}} \int_0^{\varphi_0} \frac{\dd\varphi}{\sqrt{\cos\varphi - \cos\varphi_0}}
+  = \sqrt{\frac{\ell}{g}} \int_0^{\pi/2} \frac{\dd\psi}{\sqrt{1 - \mu\sin^2\psi}},
+  \qquad \mu = \sin^2\!\left(\frac{\varphi_0}{2}\right).
+  \label{eq:I_1_elliptisch}
+\end{equation}
+Dieses vollst\"andige elliptische Integral erster Art $K(\mu)$ l\"asst sich f\"ur $\varphi_0 > 0$ nicht mehr als endlicher Ausdruck elementarer Funktionen darstellen. F\"ur $\ell = 1{,}0\unit{m}$ und $g = 9{,}81\unit{m/s^2}$ liefert die lineare Kleinwinkeln\"aherung stets dieselbe Periodendauer $T_0 = 2\pi\sqrt{\ell/g} \approx 2{,}006067\unit{s}$, w\"ahrend die exakte Periode \glref{eq:I_1_elliptisch} streng mit $\varphi_0$ w\"achst (\tabref{tab:I_1_pendelperiode}): Bei $\varphi_0 \approx 22{,}93^\circ$ \"uberschreitet der relative Periodenfehler $(T - T_0)/T$ die Einprozentmarke, bei $\varphi_0 = 60^\circ$ betr\"agt er bereits $6{,}819\,\%$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Vergleich zwischen linearer Periodendauer $T_0 = 2\pi\sqrt{\ell/g}$ und exaktem elliptischen Integral $T(\varphi_0)$ bei $\ell = 1{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$.}
+  \label{tab:I_1_pendelperiode}
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    \textbf{Startwinkel $\varphi_0$} & \textbf{Linear $T_0$} [$\unit{s}$] & \textbf{Exakt $T$} [$\unit{s}$] & \textbf{Rel.\ Fehler $(T-T_0)/T$} \\
+    \midrule
+    $5^\circ$  & $2{,}006067$ & $2{,}007022$ & $0{,}048\,\%$ \\
+    $15^\circ$ & $2{,}006067$ & $2{,}014694$ & $0{,}428\,\%$ \\
+    $30^\circ$ & $2{,}006067$ & $2{,}040990$ & $1{,}711\,\%$ \\
+    $60^\circ$ & $2{,}006067$ & $2{,}152875$ & $6{,}819\,\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ebenso zeigt ein kurzer Blick auf reale Sensordaten, weshalb nicht jede Frage allein durch enges Abtasten gel\"ost werden kann: Besitzen zwei Ortsmessungen im Abstand $h$ jeweils einen maximalen Messfehler $\varepsilon$ bei beschr\"ankter Beschleunigung $\abs{\tddot{q}} \le M$, so hat der r\"uckw\"arts gebildete Differenzenquotient gegen\"uber der momentanen Geschwindigkeit den Gesamtfehler h\"ochstens $\frac{Mh}{2} + \frac{2\varepsilon}{h}$, weil sich im Z\"ahler beide Messfehler auf $2\varepsilon$ addieren k\"onnen. Diese Schranke wird minimal bei $h = 2\sqrt{\varepsilon/M}$ --- zu kleine Messabst\"ande verst\"arken Messrauschen unbegrenzt.
+
+\section{Geometrische Intuition: Trajektorien, Fl\"usse und Diskretisierung}
+\label{sec:I_1_geometrie}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_01_motivation_tank_pendulum.pdf}
+  \caption{Motivation numerischer Simulation an drei Grundproblemen (Niveau~C). \textbf{A:} Newtonsche Abk\"uhlung ($T_0 = 90\,^\circ\mathrm{C}$, $T_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$, Abklingrate $k = 0{,}25\unit{min^{-1}}$) mit exakter Kurve, RK4 ($h = 0{,}5\unit{min}$) sowie explizitem Euler ($h = 1{,}0\unit{min}$ und $2{,}5\unit{min}$). \textbf{B:} Nichtlineares Pendel bei $\varphi_0 = 120^\circ$ (RK45) im Vergleich zur Kleinwinkel-Linearisierung $\sin\varphi \approx \varphi$. \textbf{C:} Mehrskalen-Dynamik im ARGESIM-Benchmark~C01 (Lithium-Cluster) mit schnellem steifen Abfall von $f(t)$.}
+  \label{fig:I_01}
+\end{figure}
+
+In \abbref{fig:I_01} werden die drei Hauptmotive f\"ur numerische Simulationen unmittelbar sichtbar. Teilbild~A zeigt den stetigen Verlauf einer Newtonschen Abk\"uhlung. An jedem Zeitpunkt legt die Differentialgleichung \glref{eq:I_1_newton_cooling} die Tangentensteigung fest. Ein Zeitschrittverfahren ersetzt diese kontinuierliche Kurve durch eine endliche Folge von St\"utzwerten $y_0, y_1, y_2, \dots$ an Gitterzeitpunkten $t_n = n\,\dt$. Das explizite Euler-Verfahren folgt von $(t_n, y_n)$ aus f\"ur die gesamte Schrittweite geradlinig der Anfangstangente und untersch\"atzt die konvexe Abk\"uhlungskurve systematisch (besonders drastisch bei $h = 2{,}5\unit{min}$), w\"ahrend RK4 bereits mit $h = 0{,}5\unit{min}$ praktisch auf der exakten L\"osung liegt.
+
+Teilbild~B illustriert, warum ein analytischer Ersatz durch Linearisierung bei gro{\ss}en Auslenkungen scheitert. F\"ur das reibungsfreie Pendel mit Seill\"ange $\ell$ und Erdbeschleunigung $g$ lautet die Winkelbilanz $\tddot{\varphi} = -(g/\ell)\sin\varphi$. Bei gro{\ss}er Auslenkung ($\varphi_0 = 120^\circ$) ist die r\"ucktreibende Kraft deutlich schw\"acher als im linearen Ersatzmodell ($\sin\varphi < \varphi$); das reale Pendel schwingt daher merklich langsamer und l\"auft in der Phase auseinander. Teilbild~C schlie{\ss}lich zeigt am gekoppelten Dreikomponenten-System des ARGESIM-Benchmarks~C01 \cite{argesim_benchmarks}, wie rascher Zerfall ($f(t)$) und langsame Clusterbildung ($r(t), m(t)$) \"uber mehrere Gr\"o{\ss}enordnungen zusammenspielen.
+
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
+\label{sec:I_1_handrechnung}
+
+\begin{rechenbeispiel}[Explizite Euler-Schritte am Newtonschen Abk\"uhlgesetz (Niveau~D)]
+\label{bsp:I_1_abkuehlung}
+Gegeben sei der Temperatursensor aus \glref{eq:I_1_newton_cooling} mit Anfangstemperatur $\Ttemp_0 = 60\,^\circ\mathrm{C}$, Umgebungstemperatur $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$ und Zeitkonstante $\tau = 2\unit{s}$. Der Anfangs\"uberschuss betr\"agt $y_0 = 40\unit{K}$. Wir f\"uhren zwei explizite Euler-Schritte mit der Schrittweite $\dt = 0{,}5\unit{s}$ bis $t_2 = 1{,}0\unit{s}$ von Hand aus und vergleichen jeden Wert mit der exakten L\"osung \glref{eq:I_1_temp_exakt}.
+
+\medskip\noindent
+\textbf{Schritt~1 ($t_0 = 0\unit{s} \to t_1 = 0{,}5\unit{s}$):}
+Die momentane \"Anderungsrate am Startpunkt $y_0 = 40\unit{K}$ lautet
+\[
+  \tdot{y}_0 = -\frac{y_0}{\tau} = -\frac{40\unit{K}}{2\unit{s}} = -20\unit{K/s}.
+\]
+Der explizite Euler-Schritt lautet $y_{n+1} = y_n + \dt \cdot \tdot{y}_n$. Einsetzen liefert
+\[
+  y_1 = 40\unit{K} + 0{,}5\unit{s} \cdot (-20\unit{K/s}) = 40\unit{K} - 10\unit{K} = 30\unit{K}.
+\]
+Dies entspricht einer gesch\"atzten Sensortemperatur von $\Ttemp_1 = 20\,^\circ\mathrm{C} + 30\unit{K} = 50\,^\circ\mathrm{C}$.
+Die exakte Referenz bei $t_1 = 0{,}5\unit{s}$ ($s_1 = 0{,}5/2 = 0{,}25$) betr\"agt
+\[
+  y(0{,}5\unit{s}) = 40\unit{K} \cdot e^{-0{,}25} \approx 40\unit{K} \cdot 0{,}77880078 = 31{,}152031\unit{K}.
+\]
+Damit betr\"agt der absolute Fehler nach Schritt~1 genau $\abs{y_1 - y(0{,}5\unit{s})} \approx 1{,}152031\unit{K}$ und der relative Fehler $1{,}152031 / 31{,}152031 \approx 3{,}70\,\%$.
+
+\medskip\noindent
+\textbf{Schritt~2 ($t_1 = 0{,}5\unit{s} \to t_2 = 1{,}0\unit{s}$):}
+Wir werten die rechte Seite am n\"aherungsweise berechneten Zustand $y_1 = 30\unit{K}$ aus:
+\[
+  \tdot{y}_1 = -\frac{y_1}{\tau} = -\frac{30\unit{K}}{2\unit{s}} = -15\unit{K/s}.
+\]
+Daraus folgt der zweite N\"aherungswert:
+\[
+  y_2 = 30\unit{K} + 0{,}5\unit{s} \cdot (-15\unit{K/s}) = 30\unit{K} - 7{,}5\unit{K} = 22{,}5\unit{K}
+  \quad (\Ttemp_2 = 42{,}5\,^\circ\mathrm{C}).
+\]
+Die exakte Referenz bei $t_2 = 1{,}0\unit{s}$ ($s_2 = 0{,}5$) ist
+\[
+  y(1{,}0\unit{s}) = 40\unit{K} \cdot e^{-0{,}5} \approx 40\unit{K} \cdot 0{,}60653066 = 24{,}261226\unit{K}.
+\]
+Der globale Fehler bei $t = 1{,}0\unit{s}$ betr\"agt $\abs{y_2 - y(1{,}0\unit{s})} \approx 1{,}761226\unit{K}$, der relative Fehler w\"achst auf $7{,}26\,\%$. Rechnet man auf dieselbe Weise noch zwei Schritte bis $t_4 = 2{,}0\unit{s}$ weiter, erh\"alt man $y_3 = 16{,}875\unit{K}$ und $y_4 = 12{,}65625\unit{K}$ gegen\"uber exakt $14{,}715178\unit{K}$ (relativer Fehler $13{,}99\,\%$).
+
+\medskip\noindent
+\textbf{Erkenntnis:} Die Schrittweite $\dt = 0{,}5\unit{s}$ betr\"agt ein Viertel der Zeitkonstante ($\dt/\tau = 0{,}25$). Obwohl die Rechenregel in jedem einzelnen Schritt exakt ausgef\"uhrt wurde, weicht das Ergebnis nach einer Zeitkonstante um fast $14\,\%$ vom Modell ab.
+\end{rechenbeispiel}
+
+\section{Algorithmischer Simulationsworkflow}
+\label{sec:I_1_algorithmik}
+
+In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordneten Kette. \algref{alg:I_1_workflow} fasst den f\"unfstufigen Simulationsprozess zusammen, der in Band~I und Band~II f\"ur alle Modelle verbindlich zugrunde gelegt wird.
+
+\begin{algorithmus}[F\"unfstufiger Simulationsworkflow (Niveau~E)]
+\label{alg:I_1_workflow}
+\textbf{Eingabe:} Physikalisches System, Beobachtungsgr\"o{\ss}en (Observablen), Toleranzbudget $\mathrm{tol}$, Zeitintervall $[\tzero, \tend]$.\\
+\textbf{Ausgabe:} Verifizierte und validierte Simulationsergebnisse samt Reproduzierbarkeitsprotokoll.
+\begin{enumerate}
+  \item \textbf{Modellformulierung und Skalierung:} Zustandsvektor $\statevec{y}$ festlegen, Erhaltungss\"atze und konstitutive Gesetze aufstellen, Einheiten konsistent machen und charakteristische Zeitskalen (z.\,B.\ $\tau$) bestimmen.
+  \item \textbf{Problemklassifikation:} Nach \defref{def:I_1_klassen} pr\"ufen, ob eine nicht-steife ODE, eine steife ODE, eine DAE, ein hybrides System (Ereignisse) oder eine PDE vorliegt.
+  \item \textbf{Diskretisierung und Solverwahl:} Passendes Verfahren (z.\,B.\ explizites RK, implizites ESDIRK/Radau, RATTLE, ereignisgesteuerter Solver) sowie Schrittweite oder Toleranzen $(\rtol, \atol)$ w\"ahlen.
+  \item \textbf{Numerische Verifikation:}
+    \begin{itemize}
+      \item Konvergenzprobe durch Schrittweitenhalbierung (Verifikation der erwarteten Ordnung).
+      \item Unabh\"angige Pr\"ufung von Erhaltungsgr\"o{\ss}en (Masse, Ladung, Energie) oder Vergleich mit einem zweiten, unabh\"angigen Verfahren.
+    \end{itemize}
+  \item \textbf{Validierung und Dokumentation:} Vergleich mit Messdaten oder physikalischen Grenz\-f\"allen; Parameter, Softwareversion, Seed und Datenpr\"ufsummen protokollieren.
+\end{enumerate}
+\end{algorithmus}
+
+\section{Softwareumsetzung im ARGESIM-Rechenlabor}
+\label{sec:I_1_software}
+
+In diesem Buch sind mathematische Modelle und numerische L\"oser konsequent voneinander getrennt (\emph{Separation of Concerns}, ausf\"uhrlich in \volref[Kapitel~II.1]{II}{ch:II_1}). Im Paket \texttt{argesim\_benchmarks} beschreibt die Datenklasse \texttt{InitialValueProblem} (definiert in \texttt{argesim\_benchmarks/ivp.py}) ausschlie{\ss}lich das Anfangswertproblem $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$ auf $[\tzero, t_{\mathrm{bound}}]$ samt Anfangswert $\statevec{y}_0$. Der einheitliche Aufruf \texttt{solve\_ivp(problem, method, options=...)} in \texttt{argesim\_benchmarks/runtime.py} \"ubergibt dieses Modell unver\"andert an austauschbare L\"oser wie \texttt{"euler"}, \texttt{"rk4"} oder \texttt{"rk45"}.
+
+\begin{laborbox}[Rechenlabor zu Kapitel~I.1 (Niveau~F)]
+Die ersten handrechenbaren Proben aus diesem Kapitel und der Einheitenvergleich stehen im Repository unter \texttt{labs/core\_bachelor/experiments/grundlagen.py} sowie in \texttt{labs/core\_bachelor/experiments/beispiele/federwagen.py} ausf\"uhrbar bereit. Die Pr\"ufung von Schrittz\"ahlern und Ereignisbudgets f\"ur Zeitintegratoren vertieft das Labor \texttt{labs/qss\_pruefung/} (\texttt{python3 evaluate.py}).
+\end{laborbox}
+
+Das folgende eigenst\"andige Python-Skript setzt die Abk\"uhlprobe aus \bspref{bsp:I_1_abkuehlung} direkt \"uber die Repository-Schnittstelle um und vergleicht das explizite Euler-Verfahren bei drei Schrittweiten mit dem klassischen Runge-Kutta-Verfahren vierter Ordnung (\texttt{rk4}).
+
+\begin{lstlisting}[language=Python,caption={Eigenstaendiges Python-Referenzskript zur Abkuehlung des Sensors ueber argesim\_benchmarks.}]
+import json
+import math
+from argesim_benchmarks.ivp import InitialValueProblem
+from argesim_benchmarks.runtime import solve_ivp
+
+TAU_SEC = 2.0
+Y0_KELVIN = 40.0
+T_END_SEC = 1.0
+
+
+def cooling_rhs(t: float, state: tuple[float, ...]) -> tuple[float, ...]:
+    (excess_k,) = state
+    return (-excess_k / TAU_SEC,)
+
+
+def run_cooling_experiment() -> list[dict[str, float | int | str]]:
+    problem = InitialValueProblem(
+        rhs=cooling_rhs,
+        t0=0.0,
+        y0=(Y0_KELVIN,),
+        t_bound=T_END_SEC,
+        name="newton-cooling-I-1",
+        autonomous=True,
+    )
+    exact_end = Y0_KELVIN * math.exp(-T_END_SEC / TAU_SEC)
+    records: list[dict[str, float | int | str]] = []
+    configs = [
+        ("euler", 0.5),
+        ("euler", 0.25),
+        ("euler", 0.125),
+        ("rk4", 0.5),
+    ]
+    for method, step in configs:
+        result = solve_ivp(problem, method=method, options={"step": step})
+        y_num = result.final_state[0]
+        abs_err = abs(y_num - exact_end)
+        records.append(
+            {
+                "method": method,
+                "step_s": step,
+                "y_num_K": round(y_num, 9),
+                "y_exact_K": round(exact_end, 9),
+                "abs_err_K": abs_err,
+                "rel_err": abs_err / exact_end,
+                "rhs_evals": result.stats.rhs_evaluations,
+            }
+        )
+    return records
+
+
+if __name__ == "__main__":
+    print(json.dumps(run_cooling_experiment(), indent=2))
+\end{lstlisting}
+
+\section{Experimentelle Verifikation und Fehlervergleich}
+\label{sec:I_1_experiment}
+
+F\"uhrt man das obige Skript reproduzierbar auf dem Zielsystem aus (exakte Referenz bei $t = 1{,}0\unit{s}$: $y(1{,}0\unit{s}) = 40\unit{K}\cdot e^{-0{,}5} = 24{,}261226389\unit{K}$), erh\"alt man die in \tabref{tab:I_1_abkuehlung} zusammengestellten Messwerte.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Reproduzierbarer Vergleich von Euler und RK4 am Newtonschen Abk\"uhlmodell ($y_0 = 40\unit{K}$, $\tau = 2\unit{s}$, Zielzeit $\tend = 1{,}0\unit{s}$, exakter Referenzwert $24{,}261226389\unit{K}$).}
+  \label{tab:I_1_abkuehlung}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{Verfahren} & $\dt$ [$\unit{s}$] & $y_{\mathrm{num}}(1{,}0\unit{s})$ [$\unit{K}$] & \textbf{Abs.\ Fehler} [$\unit{K}$] & \textbf{Rel.\ Fehler} & \textbf{RHS-Aufrufe} \\
+    \midrule
+    Expliziter Euler & $0{,}500$ & $22{,}500000000$ & $1{,}761226$ & $7{,}259\,\%$ & $2$ \\
+    Expliziter Euler & $0{,}250$ & $23{,}447265625$ & $0{,}813961$ & $3{,}355\,\%$ & $4$ \\
+    Expliziter Euler & $0{,}125$ & $23{,}868778953$ & $0{,}392447$ & $1{,}618\,\%$ & $8$ \\
+    Klassisches RK4  & $0{,}500$ & $24{,}261713028$ & $0{,}000487$ & $0{,}002\,\%$ & $8$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Diese kleine Versuchsreihe enth\"alt bereits zwei zentrale Einsichten der gesamten numerischen Simulation:
+\begin{enumerate}
+  \item \textbf{Halbierung bei Euler:} Halbiert man beim expliziten Euler-Verfahren die Schrittweite von $0{,}5\unit{s}$ auf $0{,}25\unit{s}$ und weiter auf $0{,}125\unit{s}$, halbiert sich der globale Fehler ungef\"ahr ($1{,}761\unit{K} \to 0{,}814\unit{K} \to 0{,}392\unit{K}$, Verh\"altnis $2{,}16$ bzw.\ $2{,}07$). Dies spiegelt die erste Konvergenzordnung wider.
+  \item \textbf{Verfahrenseffizienz:} Bei exakt demselben Rechenaufwand von $8$ Auswertungen der rechten Seite erreicht das klassische RK4-Verfahren einen Fehler von $4{,}87\cdot 10^{-4}\unit{K}$, w\"ahrend Euler noch um $0{,}392\unit{K}$ danebenliegt --- RK4 ist bei gleichem Aufwand \"uber $800$-mal genauer! Die mathematische Ursache dieses dramatischen Unterschieds kl\"aren wir in \kapref{ch:I_5}.
+\end{enumerate}
+
+\subsection{Erster Laborversuch und Heizstab-Gegenprobe}
+\label{subsec:I_1_laborstart}
+
+Zwei weitere kompakte Experimente aus dem Grundlagenteil verfestigen den Zusammenhang zwischen Schrittweite, Endzeit und Solver-Schnittstelle:
+\begin{enumerate}
+  \item \textbf{Halbierung der Schrittweite bei fester Endzeit ($\tdot{x} = -2x$, $x(0)=1$, $\tend = 1{,}0\unit{s}$):} Mit $N = 4$ expliziten Euler-Schritten der L\"ange $\hstep = 0{,}25\unit{s}$ wird $x$ in jedem Schritt halbiert: $0{,}5 \to 0{,}25 \to 0{,}125 \to 0{,}0625$ (gegen\"uber exakt $e^{-2} \approx 0{,}135335$). Halbiert man nun auf $\hstep = 0{,}125\unit{s}$, muss die Schrittzahl auf $N = 8$ verdoppelt werden, damit derselbe Endzeitpunkt $\tend = 1{,}0\unit{s}$ gepr\"uft wird; dies liefert $(1 - 0{,}25)^8 = 0{,}75^8 \approx 0{,}100113$.
+  \item \textbf{Drei Solver auf derselben Heizstab-Bilanz:} Ein Heizstab mit W\"armekapazit\"at $C_{\mathrm{th}} = 120\unit{J/K}$, Heizleistung $P = 10\unit{W}$ und W\"armewiderstand $R_{\mathrm{th}} = 4\unit{K/W}$ erf\"ullt f\"ur den Temperatur\"uberschuss $\tdot{\theta} = (10 - \theta/4)/120 = (40 - \theta)/480$, $\theta(0) = 0$. Mit der exakten Referenz $\theta(t) = 40(1 - e^{-t/480})\unit{K}$ misst man nach $t = 60\unit{s}$ exakt $4{,}700123897\unit{K}$ (gespeicherte Energie $C_{\mathrm{th}}\theta = 564{,}015\unit{J}$, momentane Speicherleistung $10\unit{W} - \theta/R_{\mathrm{th}} = 8{,}82497\unit{W}$). Ein einziger Schritt mit \texttt{InitialValueProblem} und \texttt{solve\_ivp} ($h = 60\unit{s}$) ergibt f\"ur \texttt{euler} $5{,}000000\unit{K}$, f\"ur \texttt{rk4} $4{,}700114\unit{K}$ und f\"ur adaptives \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) $4{,}700124\unit{K}$.
+\end{enumerate}
+
+\section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
+\label{sec:I_1_abschluss}
+
+\begin{fehlerquelle}[Typische Fehlerquellen in ersten Simulationen]
+\begin{enumerate}
+  \item \textbf{Einheitenvermischung (\enquote{Sekunden vs.\ Millisekunden}):} Wird $\tdot{y}$ in $\unit{K/s}$ programmiert, aber mit einer Schrittweite in Millisekunden ohne Umrechnung integriert, stimmt das Verh\"altnis $\dt/\tau$ nicht mehr. Pr\"ufen Sie stets die dimensionslosen Kennzahlen vor dem ersten Lauf.
+  \item \textbf{Vertrauen auf eine einzelne Schrittweite:} Eine glatt aussehende Kurve ist kein Beweis f\"ur Korrektheit. Ohne Vergleich bei halbierter Schrittweite oder gegen eine Erhaltungsgr\"o{\ss}e bleibt ein grober Diskretisierungsfehler unentdeckt.
+  \item \textbf{Verwechslung von Verifikation und Validierung:} Ein bestandener Konvergenztest zeigt nur, dass das Programm die Gleichung richtig l\"ost --- nicht, ob die Gleichung den realen Sensor beschreibt.
+\end{enumerate}
+\end{fehlerquelle}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum verliert das linearisierte Modell des Pendels bei gro{\ss}en Startwinkeln seine G\"ultigkeit, obwohl der Fehler bei $\varphi_0 = 5^\circ$ kaum sichtbar ist?
+  \item Welche der f\"unf Problemklassen aus \defref{def:I_1_klassen} liegt bei einer starren Pendelstange in kartesischen Koordinaten $(x,y)$ vor, wenn keine Winkelkoordinate eingef\"uhrt wird?
+  \item Welcher Schritt im Workflow (\algref{alg:I_1_workflow}) wird verletzt, wenn ein Praktikant eine Simulation direkt mit Labormessdaten abgleicht, ohne zuvor die Schrittweite halbiert zu haben?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Numerische Simulation verbindet physikalische Modellbildung, mathematische Fehlerkontrolle und reproduzierbare Softwareausf\"uhrung. Dimensionslose Skalierung (\glref{eq:I_1_skalierung}) macht Parameterfehler sichtbar und trennt Zeitskalen sauber. Am Newtonschen Abk\"uhlmodell haben wir die exakte Exponentialfunktions-Referenz aus ersten Prinzipien hergeleitet, zwei Euler-Schritte von Hand durchgerechnet und experimentell best\"atigt, dass Verfahren h\"oherer Ordnung (RK4) bei gleichem Rechenaufwand Gr\"o{\ss}enordnungen genauer arbeiten k\"onnen.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.1 (Niveau~H)]
+
+\begin{aufgabe}[Basis]{Skalierung eines zweiten Temperatursensors}
+\label{ex:I_1_1}
+Ein zweiter Temperatursensor beginnt bei $\Ttemp_0 = 50\,^\circ\mathrm{C}$ in einer Umgebung mit $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$, besitzt jedoch die Zeitkonstante $\tau = 4\unit{s}$.
+\begin{enumerate}[label=\alph*)]
+  \item Welcher dimensionslose Zeitpunkt $s = t/\tau$ geh\"ort zur Messzeit $t = 2\unit{s}$?
+  \item Berechnen Sie den exakten Temperatur\"uberschuss $y(2\unit{s})$ sowie die Temperatur $\Ttemp(2\unit{s})$ mithilfe der normierten L\"osung $u(s) = e^{-s}$.
+  \item F\"uhren Sie einen expliziten Euler-Schritt der L\"ange $\dt = 2\unit{s}$ ausgehend von $t_0 = 0\unit{s}$ durch und berechnen Sie den relativen Fehler bei $t = 2\unit{s}$. Welcher Fehler w\"are entstanden, wenn versehentlich $\tau = 4\unit{ms}$ statt $4\unit{s}$ im Programm gestanden h\"atte?
+\end{enumerate}
+\loesungsverweis{sol:I_1_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
+\label{ex:I_1_2}
+Ein unged\"ampftes mathematisches Pendel der L\"ange $\ell = 1\unit{m}$ ($g = 9{,}81\unit{m/s^2}$, Masse $m = 1\unit{kg}$) gehorcht der Gleichung $\tddot{\varphi} = -(g/\ell)\sin\varphi$.
+\begin{enumerate}[label=\alph*)]
+  \item Schreiben Sie die zugeh\"orige mechanische Gesamtenergie $E(\varphi, \tdot{\varphi})$ auf und zeigen Sie durch Differenzieren nach $t$, dass entlang jeder exakten L\"osung $\tdot{E} = 0$ gilt.
+  \item Berechnen Sie f\"ur den Start aus der Ruhe ($\tdot{\varphi}_0 = 0$) bei $\varphi_0 = \pi/2\unit{rad}$ die exakte Anfangsbeschleunigung $\tddot{\varphi}(0)$ sowohl f\"ur das nichtlineare Modell als auch f\"ur die Kleinwinkel-Linearisierung $\sin\varphi \approx \varphi$. Wie gro{\ss} ist die prozentuale Abweichung der Anfangskr\"afte?
+  \item Zeigen Sie, weshalb die Konstanz von $E$ ein Verifikationskriterium, aber noch kein Validierungskriterium f\"ur ein reales Uhrpendel in Luft ist.
+\end{enumerate}
+\loesungsverweis{sol:I_1_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Entwurf eines Verifikations- und Validierungsplans f\"ur Benchmark~C01}
+\label{ex:I_1_3}
+Betrachten Sie das chemische Reaktionssystem der Lithium-Cluster-Dynamik (ARGESIM-Benchmark~C01, Implementierung in \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py}). Im Dokument \texttt{c01\_lithium\_cluster.py} existieren die Zust\"ande $(r, m, f)$ sowie der analytische station\"are Zustand \texttt{c01\_steady\_state} f\"ur konstante Bestrahlungsrate $P > 0$.
+\begin{enumerate}[label=\alph*)]
+  \item Formulieren Sie zwei konkrete, quantifizierbare Verifikationspr\"ufungen f\"ur einen ODE-Solver auf C01, die ohne Kenntnis einer geschlossenen zeitabh\"angigen L\"osung auskommen.
+  \item Wie unterscheidet sich eine solche Verifikation von der Validierung des Modells an realen Bestrahlungsexperimenten an einem Festk\"orper? Nennen Sie eine m\"ogliche Modellannahme von C01, die bei einer Validierung falsifiziert werden k\"onnte.
+\end{enumerate}
+\loesungsverweis{sol:I_1_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Tankvorhersage und Aussagekraft einer Einzelmessung}
+\label{ex:I_1_4}
+\begin{enumerate}[label=\alph*)]
+  \item Ein Vorratsbeh\"alter enth\"alt zum Startzeitpunkt $t = 0\unit{s}$ exakt $8\unit{L}$ Wasser. \"Uber zwei getrennte Leitungen flie{\ss}en konstant $1{,}2\unit{L/s}$ hinein und $0{,}7\unit{L/s}$ hinaus. Berechnen Sie den F\"ullstand nach $4\unit{s}$ sowie den fr\"uhesten Zeitpunkt, zu dem die Schwelle von $11\unit{L}$ erreicht wird.
+  \item Zwei kr\"aftefreie Wagen passieren zur Zeit $t = 0\unit{s}$ exakt denselben Ort $q = 2\unit{m}$, einer mit $v_1 = +3\unit{m/s}$, der andere mit $v_2 = -3\unit{m/s}$. Welche Zusatzmessung macht beide Bahnen eindeutig unterscheidbar, und weshalb reichte in Teil~a) eine einzige Bestandsmessung aus?
+\end{enumerate}
+\loesungsverweis{sol:I_1_4}
+\end{aufgabe}
+
+\end{uebungsblock}

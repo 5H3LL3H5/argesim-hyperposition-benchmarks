@@ -1,0 +1,381 @@
+% =============================================================================
+% Band I, Kapitel I.8: Differential-algebraische Gleichungen (DAEs),
+% mechanische Zwangsbedingungen und geometrische Integration
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Differential-algebraische Gleichungen (DAEs), Zwangsbedingungen und geometrische Integration}
+\chaptermark{DAEs, Zwangsbedingungen und geometrische Integration}
+\label{ch:I_8}
+
+\begin{leitfrage}[Leitfrage dieses Kapitels]
+Ein starres Pendel der L\"ange $\ell$ wird in kartesischen Koordinaten $(x, y)$ modelliert. Wenn wir Startort und Startgeschwindigkeit unabh\"angig vorgeben, widerspricht sich das Gleichungssystem bereits zum Zeitpunkt $t_0$ --- und selbst bei g\"ultigem Start driften viele Standard-Integratoren langsam vom Kreis weg. \emph{Wie erkennt man zul\"assige Anfangszust\"ande, warum erschwert der Differentiationsindex~3 die numerische Integration und wie bewahrt das symplektische \texttt{RATTLE}-Verfahren sowohl Kreisbahn als auch Energie dauerhaft?}
+\end{leitfrage}
+
+\noindent
+Viele technische Systeme bestehen nicht allein aus Differentialgleichungen $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$, sondern koppeln dynamische Speicher (Kondensatoren, Massen, W\"armekapazit\"aten) \"uber augenblicklich geltende algebraische Nebenbedingungen (Kirchhoff-Maschens\"atze, ideale Dioden, starre Stangen oder Gelenke). Solche Systeme hei{\ss}en \emph{differential-algebraische Gleichungen} (DAEs). Sie treten in drei unserer Leitbeispiele unmittelbar auf: im RC-/RLC-Schwingkreis, am kartesischen Pendel (ARGESIM~C07) und am Kran mit pendelnder Last (ARGESIM~C13).
+
+In diesem Kapitel klassifizieren wir DAEs nach ihrem Differentiationsindex~$1$ bis~$3$, zeigen die Folgen einer unzul\"assigen Initialisierung sowie den Zusammenhang zu singul\"ar gest\"orten schnellen Gleichungen, leiten Indexreduktion und Baumgarte-Stabilisierung (einschlie{\ss}lich der exakten Jordan-Block-Fehleranalyse) l\"uckenlos her und entwickeln schlie{\ss}lich das geometrisch-symplektische \texttt{RATTLE}-Verfahren f\"ur das kartesische Pendel bis zur exakten Phasenfehlerabsch\"atzung.
+
+% =============================================================================
+\section{Semi-explizite DAEs, Residualform und Index~1}
+\label{sec:I_8_index1}
+% =============================================================================
+
+Die allgemeinste Beschreibung eines differential-algebraischen Systems ist die implizite \emph{Residualform}
+\begin{equation}
+  \statevec{F}\bigl(t,\, \statevec{y}(t),\, \tdot{\statevec{y}}(t)\bigr) = \statevec{0},
+  \label{eq:I_8_residual}
+\end{equation}
+bei der die Jacobi-Matrix $\partial \statevec{F}/\partial \tdot{\statevec{y}}$ singul\"ar sein darf (sonst lie{\ss}e sich lokal nach $\tdot{\statevec{y}}$ aufl\"osen und es l\"age eine implizite ODE vor). Sehr h\"aufig trennen sich die Unbekannten in differenzierte Zustandsvariablen $\statevec{x}(t) \in \R^{d_x}$ und rein algebraische Variablen $\statevec{z}(t) \in \R^{d_z}$ in der \emph{semi-expliziten Form}:
+\begin{equation}
+  \tdot{\statevec{x}} = \statevec{f}(t, \statevec{x}, \statevec{z}),
+  \qquad
+  \statevec{0} = \convec(t, \statevec{x}, \statevec{z}).
+  \label{eq:I_8_semi_explicit}
+\end{equation}
+Betrachten wir als physikalisches Leitbeispiel eine RC-Reihenschaltung aus Quelle $\Usrc$, Widerstand $\Rres$ und Kondensator $\Ccap$:
+\begin{equation}
+  \Ccap \tdot{u} - i = 0,
+  \qquad
+  u + \Rres\,i - \Usrc = 0.
+  \label{eq:I_8_rc_dae}
+\end{equation}
+Hier speichert die Kondensatorspannung $u$ Ladung (Differentialvariable $x = u$), w\"ahrend der Strom $i$ augenblicklich aus der Maschengleichung folgt (algebraische Variable $z = i$). Bei $\Usrc = 6\,\unit{V}$, $\Rres = 3\,\unit{k}\Omega$, $\Ccap = 2\,\unit{mF}$ und $u_0 = 3\,\unit{V}$ sind $i_0 = (\Usrc - u_0)/\Rres = 1\,\unit{mA}$ und $\tdot{u}_0 = i_0/\Ccap = 0{,}5\,\unit{V/s}$ eindeutig festgelegt! Ein Startwunsch $i_0 = 2\,\unit{mA}$ bei $u_0 = 3\,\unit{V}$ verletzt die Maschengleichung um $3\,\unit{V}$ und ist \emph{inkonsistent}.
+
+\begin{definitionbox}[Konsistenter Anfangswert und Differentiationsindex]
+\label{def:I_8_index}
+Ein Tupel $(t_0, \statevec{y}_0, \tdot{\statevec{y}}_0)$ hei{\ss}t \emph{konsistenter Anfangszustand} der DAE~\eqref{eq:I_8_residual}, wenn es nicht nur $\statevec{F}(t_0, \statevec{y}_0, \tdot{\statevec{y}}_0) = \statevec{0}$ erf\"ullt, sondern auch alle durch Differentiation entlang einer L\"osung entstehenden versteckten Zwangsbedingungen. Der \emph{Differentiationsindex} $\nu \in \N_0$ einer DAE ist die kleinste Anzahl von Zeitableitungen der Gleichung $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \statevec{0}$, die ben\"otigt wird, um durch rein algebraische Umformung eine explizite gew\"ohnliche Differentialgleichung $\tdot{\statevec{y}} = \statevec{\Phi}(t, \statevec{y})$ f\"ur alle Komponenten von $\statevec{y}$ zu gewinnen \cite{hairer1996stiff}.
+\end{definitionbox}
+
+F\"ur das semi-explizite System~\eqref{eq:I_8_semi_explicit} pr\"ufen wir den Index direkt mit dem Satz \"uber implizite Funktionen: Ist am konsistenten Punkt $(t_0, \statevec{x}_0, \statevec{z}_0)$ die partielle Jacobi-Matrix $\conjac_z := \partial\convec/\partial\statevec{z}$ regul\"ar ($\det\conjac_z \neq 0$), so existiert lokal eine eindeutige glatte Aufl\"osung $\statevec{z} = \statevec{\varphi}(t, \statevec{x})$. Einmaliges Differenzieren von $\convec(t, \statevec{x}, \statevec{z}) = \statevec{0}$ nach $t$ liefert per Kettenregel:
+\[
+  \conjac_t + \conjac_x \tdot{\statevec{x}} + \conjac_z \tdot{\statevec{z}} = \statevec{0}
+  \implies
+  \tdot{\statevec{z}} = -\conjac_z^{-1}\bigl(\conjac_t + \conjac_x \statevec{f}(t, \statevec{x}, \statevec{z})\bigr).
+\]
+Damit gen\"ugt \emph{eine} Differentiation, und das System hat \emph{Index~$1$}. Beim RC-Kreis~\eqref{eq:I_8_rc_dae} ist $\conjac_z = \partial(u+\Rres i - \Usrc)/\partial i = \Rres \neq 0$ (Index~$1$).
+
+Beachten wir zwei weitere physikalisch bedeutsame Grenzf\"alle bei Index-$1$-Systemen:
+\begin{enumerate}
+  \item \textbf{Nichtlineare Astwahl und ged\"ampfte Startinitialisierung:} Bei $\tdot{y} = z$ und $0 = z^2 + y - 1$ mit $y_0 = 0$ l\"asst die Bindung zwei Zweige $z_0 = \pm 1$ zu. Startet man zur Bestimmung des positiven Astes ($g(z) = z^2 - 1 = 0$) ein unged\"ampftes Newton-Verfahren bei $z^{(0)} = 0{,}25$ ($g = -0{,}9375$), springt der volle Schritt nach $z^{(1)} = 2{,}125$ (Residuum $+3{,}515625$), w\"ahrend eine ged\"ampfte Schrittweitenhalbierung $z^{(1)} = 1{,}1875$ (Residuum $+0{,}410156$) erzielt. Genau solche Line-Search-D\"ampfung nutzt \texttt{IDACalcIC} \cite{hindmarsh2005sundials}, um konsistente Index-$1$-Startwerte zu finden. Erst die Vorgeschichte fixiert den positiven Ast $z(t) = 1 - t/2$, $y(t) = 1 - z(t)^2$. N\"ahert sich $z \to 0$, wird $g_z = 2z \to 0$ singul\"ar --- die Index-$1$-Bedingung bricht an der Faltstelle zusammen. Im impliziten Euler-Schritt entstehen aus $Y = y_n + \hstep Z$ und $Z^2 + Y - 1 = 0$ die quadratische Schrittgleichung $Z^2 + \hstep Z + y_n - 1 = 0$ und die ausl\"oschungsfreie Wurzel $Z = 2(1-y_n) / (\hstep + \sqrt{\hstep^2 + 4(1-y_n)})$.
+  \item \textbf{Singul\"are St\"orung ($\varepsilon \to 0$):} Relaxiert ein schneller Sensor nach $\varepsilon \tdot{z} = 1 - z$, w\"ahrend $\tdot{u} = -u + z$ mit $z(0) = u(0) = 0$ gilt (normierte Zeit $s$), lautet die exakte L\"osung f\"ur $0 < \varepsilon < 1$:
+  \[
+    z_\varepsilon(s) = 1 - \mathrm{e}^{-s/\varepsilon}, \qquad
+    u_\varepsilon(s) = 1 - \mathrm{e}^{-s} - \frac{\mathrm{e}^{-s} - \mathrm{e}^{-s/\varepsilon}}{1/\varepsilon - 1}.
+  \]
+  Im algebraischen Grenzfall $\varepsilon = 0$ reduziert sich die erste Gleichung auf $z_* = 1$ und $u_*(s) = 1 - \mathrm{e}^{-s}$. Die langsamere Gr\"o{\ss}e $u_\varepsilon$ weicht h\"ochstens um $\varepsilon/(1-\varepsilon)$ ab, w\"ahrend die schnelle Variable $z$ ihre Anfangsschicht $z(0) = 0 \neq 1$ verliert: Die Grenz-DAE verbietet den Startwert $z(0) = 0$!
+\end{enumerate}
+
+Wie integriert man Index-$1$-DAEs in Residualform $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \statevec{0}$? Beim R\"uckw\"arts-Euler ersetzt man $\tdot{\statevec{y}}$ am Schrittende durch $(\statevec{Y} - \statevec{y}_n)/\hstep$ und l\"ost $\statevec{G}(\statevec{Y}) = \statevec{F}(t_{n+1}, \statevec{Y}, (\statevec{Y}-\statevec{y}_n)/\hstep) = \statevec{0}$ per Newton-Iteration mit der Iterationsmatrix (Kettenregel!):
+\begin{equation}
+  \mat{M} = \pderiv{\statevec{G}}{\statevec{Y}} = \statevec{F}_{\statevec{y}} + \frac{1}{\hstep}\,\statevec{F}_{\tdot{\statevec{y}}}
+  \qquad \Bigl(\text{allgemein bei BDF: } \statevec{F}_{\statevec{y}} + \frac{\alpha_0}{\hstep}\,\statevec{F}_{\tdot{\statevec{y}}}\Bigr).
+  \label{eq:I_8_dae_newton}
+\end{equation}
+Auch \emph{stiffly accurate} implizite Runge-Kutta-Verfahren wie \texttt{Radau~IIA} k\"onnen Index-$1$-Systeme direkt integrieren, weil $a_{3j} = b_j$ garantiert, dass der Endwert $\statevec{y}_{n+1} = \statevec{Y}_3$ selbst auf der algebraischen Mannigfaltigkeit liegt.
+
+% =============================================================================
+\section{Das kartesische Pendel: Index~3, Indexreduktion und Constraint Drift}
+\label{sec:I_8_index}
+% =============================================================================
+
+Betrachten wir ein ebenes Pendel der Masse $m$ an einem starren, masselosen Stab der L\"ange $\ell$ unter Schwerebeschleunigung $\statevec{a} = (0, -g_0)\transpose$. In kartesischen Koordinaten $\statevec{q} \in \R^2$, $\statevec{v} \in \R^2$ verhindert die unbekannte Zwangskraft $-\lambda \statevec{q}$ (Lagrange-Multiplikator $\lambda$ in $\unit{N/m}$, Stabkraftbetrag $\abs{\lambda}\ell$), dass sich die Masse vom Kreis entfernt:
+\begin{subequations}
+\label{eq:I_8_pendulum}
+\begin{align}
+  \tdot{\statevec{q}} &= \statevec{v}, \label{eq:I_8_pend_q}\\
+  m\,\tdot{\statevec{v}} &= m\,\statevec{a} - \lambda\,\statevec{q}, \label{eq:I_8_pend_v}\\
+  0 &= g(\statevec{q}) := \frac{1}{2}\bigl(\statevec{q}\transpose \statevec{q} - \ell^2\bigr). \label{eq:I_8_pend_g}
+\end{align}
+\end{subequations}
+Bestimmen wir den Differentiationsindex dieses Systems Schritt f\"ur Schritt:
+\begin{enumerate}
+  \item \textbf{Keine Ableitung:} In der Zwangsbedingung~\eqref{eq:I_8_pend_g} kommt der Multiplikator $\lambda$ \"uberhaupt nicht vor ($\partial g/\partial\lambda = 0$). Die Matrix $\partial\convec/\partial\lambda$ ist singul\"ar --- also \emph{kein} Index~$1$.
+  \item \textbf{1.~Ableitung (Geschwindigkeitsbindung):} Differenzieren von \glref{eq:I_8_pend_g} nach $t$ ergibt mit $\tdot{\statevec{q}} = \statevec{v}$ die versteckte Zwangsbedingung
+  \begin{equation}
+    0 = \tdot{g} = \statevec{q}\transpose \statevec{v}.
+    \label{eq:I_8_pend_vel_constraint}
+  \end{equation}
+  Jeder konsistente Zustand muss eine rein tangentiale Geschwindigkeit besitzen. Auch hier fehlt $\lambda$ noch. (W\"urden wir nur \glref{eq:I_8_pend_q}, \eqref{eq:I_8_pend_v} und \eqref{eq:I_8_pend_vel_constraint} verwenden, h\"atten wir Index~$2$.)
+  \item \textbf{2.~Ableitung (Beschleunigungsbindung):} Nochmaliges Differenzieren von \glref{eq:I_8_pend_vel_constraint} liefert mit $\tdot{\statevec{q}} = \statevec{v}$ und \glref{eq:I_8_pend_v}:
+  \begin{equation}
+    0 = \tddot{g} = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \tdot{\statevec{v}}
+      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a} - \frac{\lambda}{m}\,\statevec{q}\transpose \statevec{q}
+      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a} - \frac{\lambda}{m}\,\ell^2.
+    \label{eq:I_8_pend_acc_constraint}
+  \end{equation}
+  Daraus l\"asst sich $\lambda = \frac{m}{\ell^2}\bigl(\statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}\bigr)$ eindeutig algebraisch aufl\"osen ($\partial \tddot{g}/\partial\lambda = -\ell^2/m \neq 0$). Das System \eqref{eq:I_8_pend_q}, \eqref{eq:I_8_pend_v}, \eqref{eq:I_8_pend_acc_constraint} besitzt damit Index~$1$.
+  \item \textbf{3.~Ableitung:} Erst eine dritte Differentiation nach $t$ liefert $\tdot{\lambda}$ explizit. Folglich hat das urspr\"ungliche kartesische Pendel~\eqref{eq:I_8_pendulum} den \textbf{Differentiationsindex~$3$}.
+\end{enumerate}
+
+\begin{fehlerquelle}[Strukturelles Besetzungsmuster vs.\ tats\"achlicher Matrixrang]
+\label{err:I_8_pantelides}
+Automatische Indexreduktionsalgorithmen wie der \emph{Pantelides-Algorithmus} analysieren h\"aufig nur die Inzidenzstruktur (welche Variable taucht in welcher Gleichung auf?). Betrachten wir $\tdot{x} = z_1$ zusammen mit den beiden algebraischen Gleichungen $x + z_1 + z_2 = 0$ und $z_1 + z_2 = 0$: Das Besetzungsmuster suggeriert eine regul\"are $2\times 2$-Kopplung nach $(z_1, z_2)$, doch die Jacobi-Matrix $\begin{pmatrix}1 & 1\\ 1 & 1\end{pmatrix}$ hat nur Rang~$1$! Erst Subtraktion enth\"ullt die versteckte Bindung $x = 0 \implies z_1 = \tdot{x} = 0 \implies z_2 = 0$ (Index~$2$). Daher ist bei automatischer Vorverarbeitung stets auch der numerische Rang im Betriebsbereich zu pr\"ufen.
+\end{fehlerquelle}
+
+\subsection{Constraint Drift, tangentiale Driftursache und Baumgarte-Stabilisierung}
+
+Warum driften unstabilisierte Verfahren eigentlich vom Kreis weg? Betrachten wir einen Punkt auf dem Einheitskreis $\statevec{q}_0 = (1, 0)\transpose\,\unit{m}$ mit korrekter tangentialer Geschwindigkeit $\statevec{v}_0 = (0, 2)\transpose\,\unit{m/s}$. H\"alt ein freier Tangentenschritt die Geschwindigkeit f\"ur $\hstep = 0{,}1\,\unit{s}$ fest, landet er bei $(1,\; 0{,}2)\transpose\,\unit{m}$ im Abstand $\sqrt{1{,}04}\,\unit{m} \approx 1{,}0198\,\unit{m}$ au{\ss}erhalb des Kreises! Die zweite Zeitableitung $\statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\tdot{\statevec{v}} = 0$ verlangt genau eine nach innen gerichtete Normalbeschleunigung $\tdot{v}_x = -4\,\unit{m/s}^2$, damit sich die Tangentenrichtung mit dem Ort mitdreht.
+
+Ersetzen wir die Ortsbindung~\eqref{eq:I_8_pend_g} durch die zweifach differenzierte Index-$1$-Gleichung $\tddot{g} = 0$ (\glref{eq:I_8_pend_acc_constraint}), k\"onnen wir $\lambda$ eliminieren und mit jedem ODE-Verfahren integrieren. Allerdings besitzt die Differentialgleichung $\tddot{g} = 0$ die allgemeine L\"osung $g(t) = g(0) + \tdot{g}(0)\,t$. Kleine numerische Rundungs- oder Diskretisierungsfehler in $\tdot{g}$ oder $g$ werden \emph{nicht} ged\"ampft, sondern f\"uhren zu einem quadratisch oder linear anwachsenden \emph{Constraint Drift} (die Masse wandert vom Kreis weg).
+
+Die klassische \emph{Baumgarte-Stabilisierung} \cite{baumgarte1972stabilization} ersetzt daher $\tddot{g} = 0$ durch einen k\"unstlich ged\"ampften Fehleroszillator mit positiven Parametern $\baumgartealpha, \baumgartebeta > 0$ (Einheit $\unit{s}^{-1}$):
+\begin{equation}
+  \tddot{g} + 2\,\baumgartealpha\,\tdot{g} + \baumgartebeta^2\,g = 0.
+  \label{eq:I_8_baumgarte}
+\end{equation}
+Die Eigenwerte dieser linearen Fehlerdynamik lauten $\mu_{\pm} = -\baumgartealpha \pm \sqrt{\baumgartealpha^2 - \baumgartebeta^2}$. W\"ahlen wir f\"ur eine vorgegebene Erholungszeit $T_{\mathrm{B}} > 0$ den kritisch ged\"ampften Fall $\baumgartealpha = \baumgartebeta = 1/T_{\mathrm{B}}$, entsteht ein doppelter Eigenwert $-1/T_{\mathrm{B}}$ mit der analytischen L\"osung $g(t) = \bigl(g(0) + (\tdot{g}(0) + g(0)/T_{\mathrm{B}})t\bigr)\,\mathrm{e}^{-t/T_{\mathrm{B}}}$.
+
+Wie verh\"alt sich ein explizites Runge-Kutta-Verfahren auf diesem Fehlerblock? Schreiben wir den dimensionslosen Fehlervektor $\statevec{e} = (g,\, T_{\mathrm{B}}\tdot{g})\transpose$, so lautet \glref{eq:I_8_baumgarte} bei $\baumgartealpha = \baumgartebeta = 1/T_{\mathrm{B}}$:
+\[
+  T_{\mathrm{B}}\,\tdot{\statevec{e}} = \begin{pmatrix} 0 & 1 \\ -1 & -2 \end{pmatrix} \statevec{e}
+  = (-\eye + \mat{N})\,\statevec{e} =: \mat{B}\,\statevec{e},
+  \qquad \text{mit} \qquad
+  \mat{N} = \begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}.
+\]
+Man pr\"uft sofort nach, dass $\mat{N}$ nilpotent vom Grad $2$ ist:
+\[
+  \mat{N}^2 = \begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix} = \zero!
+\]
+Da $\eye$ und $\mat{N}$ kommutieren, gilt f\"ur jede Potenz $(x\mat{B})^k = x^k(-\eye + \mat{N})^k = x^k\bigl((-1)^k\eye + k(-1)^{k-1}\mat{N}\bigr)$ nach dem binomischen Satz (alle Terme mit $\mat{N}^2, \mat{N}^3, \dots$ verschwinden!). Setzen wir dies in ein beliebiges RK-Stabilit\"atspolynom $R(z) = \sum_{k=0}^m c_k z^k$ mit $x = \hstep / T_{\mathrm{B}}$ ein, folgt exakt die \emph{Jordan-Block-Entwicklung}:
+\begin{equation}
+  R(x\mat{B}) = \sum_{k=0}^m c_k (-x)^k \eye + \sum_{k=1}^m c_k\, k (-x)^{k-1} x\,\mat{N}
+  = R(-x)\,\eye + x\,\sprime{R}(-x)\,\mat{N}.
+  \label{eq:I_8_baumgarte_jordan}
+\end{equation}
+F\"ur Vorw\"arts-Euler bleibt der Fehlerblock f\"ur $0 < \hstep/T_{\mathrm{B}} < 2$ beschr\"ankt, f\"ur \texttt{RK4} f\"ur $0 < \hstep/T_{\mathrm{B}} < x_4 \approx 2{,}785294$. Am Rand $\abs{R(-x)} = 1$ w\"achst wegen $\mat{N} \neq \zero$ die Potenz $R(x\mat{B})^n$ sogar linear in $n$ an! Man darf daher $T_{\mathrm{B}}$ nicht k\"unstlich winzig (oder gar pro Schritt gleich $\hstep$) w\"ahlen, sonst erzeugt man selbst eine steife Zeitskala im System.
+
+% =============================================================================
+\section{Projektionsverfahren und symplektisches \texttt{RATTLE}}
+\label{sec:I_8_rattle}
+% =============================================================================
+
+Baumgarte-Stabilisierung erf\"ullt die Zwangsbedingungen $g = 0$ und $\tdot{g} = 0$ nur asymptotisch. Soll ein Zustand zu jedem Ausgabezeitpunkt exakt auf der Kreisbahn ($\norm{\statevec{q}} = \ell$) und im Tangentialraum ($\statevec{q}\transpose \statevec{v} = 0$) liegen, und soll dar\"uber hinaus bei konservativen Systemen ohne D\"ampfung die Energie \"uber tausende Schwingungsperioden beschr\"ankt bleiben, ben\"otigen wir \emph{geometrische} und \emph{symplektische} Integratoren.
+
+Betrachten wir zun\"achst das klassische \emph{St\"ormer-Verlet-Verfahren} f\"ur ein unbeschr\"anktes Hamilton-System $\tdot{\statevec{q}} = \statevec{v}$, $m\tdot{\statevec{v}} = \statevec{F}(\statevec{q}) = -\nabla V(\statevec{q})$:
+\begin{align*}
+  \statevec{v}_{n+1/2} &= \statevec{v}_n + \frac{\hstep}{2}\,\statevec{a}(\statevec{q}_n), \\
+  \statevec{q}_{n+1}   &= \statevec{q}_n + \hstep\,\statevec{v}_{n+1/2}, \\
+  \statevec{v}_{n+1}   &= \statevec{v}_{n+1/2} + \frac{\hstep}{2}\,\statevec{a}(\statevec{q}_{n+1}).
+\end{align*}
+Dieses Verfahren zweiter Ordnung ist \emph{zeitsymmetrisch} (Umkehrung $\hstep \mapsto -\hstep$ f\"uhrt exakt zu $(\statevec{q}_n, \statevec{v}_n)$ zur\"uck) und \emph{symplektisch} (es erh\"alt die Phasenraumfl\"ache $\mathrm{d}\statevec{q} \wedge \mathrm{d}\statevec{v}$, sodass kein s\"akularer Energiedrift auftritt \cite{hairer1996stiff}).
+
+Der \texttt{RATTLE}-Algorithmus \cite{andersen1983rattle} \"ubertr\"agt genau dieses Verlet-Prinzip auf mechanische Systeme mit holonomen Zwangsbedingungen $\convec(\statevec{q}) = \statevec{0}$ (hier $\frac{1}{2}(\statevec{q}\transpose \statevec{q} - \ell^2) = 0$) unter Einf\"uhrung zweier diskreter Lagrange-Multiplikatoren $\lambda_{n+1/2}$ (Ortsprojektion) und $\mu_{n+1}$ (Geschwindigkeitsprojektion):
+
+\begin{satzbox}[RATTLE-Verfahren f\"ur das kartesische Pendel]
+\label{satz:I_8_rattle}
+Ausgehend von einem konsistenten Zustand $(\statevec{q}_n, \statevec{v}_n)$ mit $\norm{\statevec{q}_n} = \ell$ und $\statevec{q}_n\transpose \statevec{v}_n = 0$ sowie der \"au{\ss}eren Beschleunigung $\statevec{a}$ f\"uhrt \texttt{RATTLE} in einem Schritt der L\"ange $\hstep$ folgende zwei gekoppelte Projektionen aus:
+\begin{enumerate}
+  \item \textbf{Erster Halbschritt und Ortsprojektion auf den Kreis:} Mit dem freien Verlet-Pr\"adiktor $\statevec{a}_* = \statevec{q}_n + \hstep\statevec{v}_n + \frac{\hstep^2}{2}\statevec{a}$ erf\"ullt $\statevec{q}_{n+1} = \statevec{a}_* - \frac{\hstep^2}{2 m}\lambda_{n+1/2}\,\statevec{q}_n$ die Kreisbedingung $\norm{\statevec{q}_{n+1}} = \ell$. Mit der alten Einheitsnormalen $\statevec{n} = \statevec{q}_n/\ell$ zerlegen wir $\statevec{a}_*$ in seinen Normalenanteil und seinen Queranteil $\statevec{b} = \statevec{a}_* - (\statevec{n}\transpose \statevec{a}_*)\statevec{n}$. Solange $\ell^2 - \statevec{b}\transpose \statevec{b} > 0$, lautet der stetig angeschlossene neue Ort
+  \begin{equation}
+    \statevec{q}_{n+1} = \statevec{b} + \statevec{n}\sqrt{\ell^2 - \statevec{b}\transpose \statevec{b}}.
+    \label{eq:I_8_rattle_q}
+  \end{equation}
+  \item \textbf{Zweiter Halbschritt und Tangentialprojektion der Geschwindigkeit:} Die zugeh\"orige unprojizierte Endgeschwindigkeit (inklusive der ersten Zwangskraft implizit durch $(\statevec{q}_{n+1}-\statevec{q}_n)/\hstep$ ersetzt!) lautet $\statevec{w} = \frac{\statevec{q}_{n+1} - \statevec{q}_n}{\hstep} + \frac{\hstep}{2}\statevec{a}$. Subtraktion des neuen Normalenanteils gem\"a{\ss} $\statevec{q}_{n+1}\transpose \statevec{v}_{n+1} = 0$ ergibt
+  \begin{equation}
+    \statevec{v}_{n+1} = \statevec{w} - \frac{\statevec{q}_{n+1}\transpose \statevec{w}}{\statevec{q}_{n+1}\transpose \statevec{q}_{n+1}}\,\statevec{q}_{n+1}.
+    \label{eq:I_8_rattle_v}
+  \end{equation}
+\end{enumerate}
+Das Verfahren~\eqref{eq:I_8_rattle_q}--\eqref{eq:I_8_rattle_v} ist symplektisch auf der Zwangsbedingungen-Mannigfaltigkeit, zeitsymmetrisch ($\hstep \mapsto -\hstep$) und besitzt globale Konvergenzordnung~$2$ bei exakter Einhaltung von Position und Geschwindigkeit auf Maschinengenauigkeit.
+\end{satzbox}
+
+Beachten wir eine tiefgr\"undige Einsicht aus \satzref{satz:I_8_rattle}: \emph{Auf dem Kreis zu bleiben beweist noch keine exakte Phase!} Betrachten wir einen kraftfreien Rotor ($\statevec{a} = \statevec{0}$) auf dem Einheitskreis $\ell = 1$ mit konstanter Bahngeschwindigkeit $\abs{\statevec{v}} = 1$. In jedem \texttt{RATTLE}-Schritt hat der Queranteil $\statevec{b}$ im alten Tangentialraum exakt die L\"ange $\hstep \abs{\statevec{v}}$; geometrisch legt der neue Punkt also den Bogenwinkel $\Delta\varphi = \arcsin(\hstep\abs{\statevec{v}}/\ell)$ zur\"uck, w\"ahrend der exakte Winkel $\hstep\abs{\statevec{v}}/\ell$ betr\"agt. Nach $n$ Schritten gilt f\"ur den Phasenfehler mit $z = \hstep\abs{\statevec{v}}/\ell < 1$:
+\[
+  0 \le n\arcsin(z) - n z = n \int_0^z \left(\frac{1}{\sqrt{1 - u^2}} - 1\right) \dd u
+  \le n \int_0^z \frac{u^2}{2(1 - z^2)^{3/2}} \dd u
+  = \frac{n\,z^3}{6(1 - z^2)^{3/2}}.
+\]
+Weil $\arcsin(z) = z + z^3/6 + \dots$, ist der Phasenfehler von Ordnung~$\bigO(\hstep^2)$ ($n\hstep^3 = T\hstep^2$), w\"ahrend Radius und Orthogonalit\"at bis auf wenige Maschineneinheiten exakt bleiben.
+
+Betrachten wir im Vergleich dazu die reine radiale R\"uckprojektion eines expliziten Euler-Schritts auf derselben Kreisbewegung ($\tdot{z} = \mathrm{i} z$ mit $z = x + \mathrm{i}y$): Euler multipliziert pro Schritt mit $1 + \mathrm{i}\hstep$, vergr\"o{\ss}ert den Radius also um $\sqrt{1 + \hstep^2}$, was die radiale Projektion wieder auf eins korrigiert; der erzeugte Winkelschritt betr\"agt jedoch $\arctan(\hstep) = \hstep - \hstep^3/3 + \dots$ statt des exakten Winkels $\hstep$! Nach vielen Uml\"aufen (z.\,B.\ $38$ Schritte bei $\hstep = 0{,}08\,\unit{s}$) trennen sich L\"angenfehler und Phasenfehler daher deutlich sichtbar --- genau deshalb verlangt die Validierung eines DAE-Solvers neben den Bindungsresiduen stets die Kontrolle von Phase oder Durchgangszeit.
+
+\bookfigure[0.96]{../../figures/band1/fig_I_08_dae_geometric.pdf}{Zwangsbedingungen, Constraint Drift und geometrische Integration am kartesischen Pendel ($t \in [0, 40]\,\unit{s}$, $\hstep = 0{,}02\,\unit{s}$). \textbf{A:}~Positionsfehler $\abs{\norm{\statevec{q}} - \ell}$ bei Index-1-Euler, Index-1-\texttt{RK4}, Baumgarte-\texttt{RK4} ($\baumgartealpha = \baumgartebeta = 8\,\unit{s}^{-1}$) und symplektischem \texttt{RATTLE}. \textbf{B:}~Normierter Energiedrift $(E - E_0)/(mg\ell)$: k\"unstliche Dissipation bei Index-1-\texttt{RK4} und Baumgarte-\texttt{RK4} gegen\"uber fehlender s\"akularer Drift bei \texttt{RATTLE}. \textbf{C:}~Konfigurationsraum $(x, y)$: Ausbruch des unprojizierten Index-1-Euler-Schritts ($t \le 7\,\unit{s}$) gegen\"uber exakter Kreisbahn von \texttt{RATTLE} \"uber $40\,\unit{s}$.}{fig:I_08}
+
+% =============================================================================
+\section{Durchgerechnete Zahlenbeispiele}
+\label{sec:I_8_beispiele}
+% =============================================================================
+
+\begin{rechenbeispiel}[Vollst\"andiger RATTLE-Schritt am kartesischen Pendel]
+\label{bsp:I_8_rattle_hand}
+Ein Pendel der L\"ange $\ell = 1\,\unit{m}$ starte horizontal bei $\statevec{q}_0 = (1,\, 0)\transpose\,\unit{m}$ mit tangentialer Anfangsgeschwindigkeit $\statevec{v}_0 = (0,\, 2)\transpose\,\unit{m/s}$ unter Schwerkraft $\statevec{a} = (0,\, -9{,}81)\transpose\,\unit{m/s}^2$. Wir f\"uhren einen \texttt{RATTLE}-Schritt der L\"ange $\hstep = 0{,}1\,\unit{s}$ von Hand aus.
+
+\textbf{1. Konsistenzpr\"ufung des Starts:} $\frac{1}{2}(\norm{\statevec{q}_0}^2 - \ell^2) = 0\,\unit{m}^2$ und $\statevec{q}_0\transpose \statevec{v}_0 = 1\cdot 0 + 0\cdot 2 = 0\,\unit{m^2/s}$. Beides ist konsistent.
+
+\textbf{2. Freier Pr\"adiktor und Ortsprojektion:}
+\[
+  \statevec{a}_* = \begin{pmatrix} 1 \\ 0 \end{pmatrix} + 0{,}1\begin{pmatrix} 0 \\ 2 \end{pmatrix} + \frac{0{,}01}{2}\begin{pmatrix} 0 \\ -9{,}81 \end{pmatrix}
+  = \begin{pmatrix} 1{,}000000 \\ 0{,}150950 \end{pmatrix}\,\unit{m}.
+\]
+(Man erkennt den freien tangentialen Drift: $\norm{\statevec{a}_*} = \sqrt{1 + 0{,}15095^2} \approx 1{,}011329\,\unit{m} > 1\,\unit{m}$.) Die alte Einheitsnormale ist $\statevec{n} = (1, 0)\transpose$. Der Queranteil lautet $\statevec{b} = (0,\, 0{,}150950)\transpose\,\unit{m}$. Da $1 - 0{,}150950^2 = 0{,}977214 > 0$, liefert \glref{eq:I_8_rattle_q}:
+\[
+  q_{1,x} = \sqrt{1 - 0{,}150950^2} \approx 0{,}98854140\,\unit{m}, \qquad
+  q_{1,y} = 0{,}15095000\,\unit{m}.
+\]
+Kontrolle: $\norm{\statevec{q}_1} = \sqrt{0{,}98854140^2 + 0{,}15095^2} = 1{,}00000000\,\unit{m}$.
+
+\textbf{3. Vorl\"aufige Geschwindigkeit und Tangentialprojektion:}
+\[
+  \statevec{w} = \frac{\statevec{q}_1 - \statevec{q}_0}{0{,}1\,\unit{s}} + \frac{0{,}1\,\unit{s}}{2}\begin{pmatrix} 0 \\ -9{,}81 \end{pmatrix}
+  = \begin{pmatrix} -0{,}11458601 \\ 1{,}50950000 - 0{,}49050000 \end{pmatrix}
+  = \begin{pmatrix} -0{,}11458601 \\ 1{,}01900000 \end{pmatrix}\,\unit{m/s}.
+\]
+Der Normalenanteil bez\"uglich $\statevec{q}_1$ ($\norm{\statevec{q}_1}^2 = 1$) betr\"agt
+\begin{align*}
+  \frac{\statevec{q}_1\transpose \statevec{w}}{\norm{\statevec{q}_1}^2}
+  &= 0{,}98854140\cdot(-0{,}11458601) + 0{,}15095\cdot 1{,}01900000 \\
+  &= -0{,}11327301 + 0{,}15381805 = 0{,}04054504\,\unit{m/s}.
+\end{align*}
+Abziehen dieses Anteils nach \glref{eq:I_8_rattle_v} liefert die neue Geschwindigkeit:
+\[
+  \statevec{v}_1 = \begin{pmatrix} -0{,}11458601 \\ 1{,}01900000 \end{pmatrix}
+  - 0{,}04054504\begin{pmatrix} 0{,}98854140 \\ 0{,}15095000 \end{pmatrix}
+  = \begin{pmatrix} -0{,}15466646 \\ 1{,}01287973 \end{pmatrix}\,\unit{m/s}.
+\]
+Probe: $\statevec{q}_1\transpose \statevec{v}_1 = 0{,}98854140\cdot(-0{,}15466646) + 0{,}15095\cdot 1{,}01287973 \approx \scinum{0}{0}\,\unit{m^2/s}$.
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}[RC-DAE und konsistente Initialisierung am nichtlinearen Ast]
+\label{bsp:I_8_rc}
+F\"ur den RC-Kreis~\eqref{eq:I_8_rc_dae} mit $\Usrc = 5\,\unit{V}$, $\Rres = 2000\,\Omega$, $\Ccap = 1\,\unit{mF}$ und Startspannung $u_0 = 0\,\unit{V}$ liefert ein R\"uckw\"arts-Euler-Schritt mit $\hstep = 0{,}1\,\unit{s}$ aus $\Ccap(U - u_0)/\hstep = I$ und $U + \Rres I = \Usrc$ direkt $U = u_0 + \hstep I/\Ccap$ und damit:
+\begin{align*}
+  I &= \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap} = \frac{5\,\unit{V}}{2000\,\Omega + 100\,\Omega} = 2{,}380952381\,\unit{mA}, \\
+  U &= 0{,}1\cdot \frac{2{,}380952381\cdot 10^{-3}}{10^{-3}} = 0{,}238095238\,\unit{V}.
+\end{align*}
+Beide Residuen sind exakt null. Beachten Sie die unterschiedlichen physikalischen Einheiten der beiden Residuumskomponenten ($\unit{A}$ vs.\ $\unit{V}$), die bei einem allgemeinen Solver eine sinnvolle Skalierung erfordern.
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Referenzimplementierung}
+\label{sec:I_8_algo}
+% =============================================================================
+
+\begin{algorithmus}[RATTLE-Kreisintegrator f\"ur ein Pendel mit konsistenter Pr\"ufung]
+\label{alg:I_8_rattle}
+\textbf{Eingabe:} Anfangszustand $(\statevec{q}_0, \statevec{v}_0) \in \R^2 \times \R^2$, Stab\-l\"ange $\ell > 0$, Schwerkraft $g_0 \ge 0$, Zeithorizont $\tend$, Schrittweite $\hstep > 0$.
+\begin{enumerate}
+  \item Pr\"ufe Startkonsistenz: $\abs{\frac{1}{2}(\norm{\statevec{q}_0}^2 - \ell^2)}$ und $\abs{\statevec{q}_0\transpose \statevec{v}_0}$ innerhalb der Starttoleranz; setze $t \leftarrow 0$, $(\statevec{q}, \statevec{v}) \leftarrow (\statevec{q}_0, \statevec{v}_0)$.
+  \item \textbf{Solange} $t < \tend$:
+  \begin{enumerate}
+    \item $\hstep_{\mathrm{akt}} \leftarrow \min(\hstep, \tend - t)$, Einheitsnormale $\statevec{n} \leftarrow \statevec{q} / \norm{\statevec{q}}$.
+    \item Bilde freien Pr\"adiktor $\statevec{a}_* \leftarrow \statevec{q} + \hstep_{\mathrm{akt}}\statevec{v} + \frac{1}{2}\hstep_{\mathrm{akt}}^2 \statevec{a}$ und Queranteil $\statevec{b} \leftarrow \statevec{a}_* - (\statevec{n}\transpose \statevec{a}_*)\statevec{n}$.
+    \item Pr\"ufe Diskriminante $\Delta = \ell^2 - \statevec{b}\transpose \statevec{b}$; falls $\Delta \le 0$, ist der lokale Wurzelast nicht eindeutig erreichbar $\implies$ brich mit Fehler ab (verkleinere $\hstep$).
+    \item Setze $\statevec{q}_{\mathrm{neu}} \leftarrow \statevec{b} + \sqrt{\Delta}\,\statevec{n}$.
+    \item Bilde $\statevec{w} \leftarrow (\statevec{q}_{\mathrm{neu}} - \statevec{q})/\hstep_{\mathrm{akt}} + \frac{1}{2}\hstep_{\mathrm{akt}}\statevec{a}$ und projiziere gem\"a{\ss} $\statevec{v}_{\mathrm{neu}} \leftarrow \statevec{w} - \frac{\statevec{q}_{\mathrm{neu}}\transpose \statevec{w}}{\statevec{q}_{\mathrm{neu}}\transpose \statevec{q}_{\mathrm{neu}}}\,\statevec{q}_{\mathrm{neu}}$.
+    \item Aktualisiere $t \leftarrow \min(\tend, t + \hstep_{\mathrm{akt}})$, $\statevec{q} \leftarrow \statevec{q}_{\mathrm{neu}}$, $\statevec{v} \leftarrow \statevec{v}_{\mathrm{neu}}$.
+  \end{enumerate}
+\end{enumerate}
+\end{algorithmus}
+
+Das folgende Python-Listing ruft die verifizierte Implementierung \texttt{solve\_rattle\_pendulum} und \texttt{rattle\_circle\_step} aus \texttt{argesim\_benchmarks/solvers/dae.py} auf und pr\"uft sowohl die Bindungsresiduen als auch die Zeitsymmetrie.
+
+\begin{lstlisting}[language=Python,caption={Aufruf von \texttt{solve\_rattle\_pendulum} und Zeitsymmetrieprobe aus \texttt{argesim\_benchmarks.solvers.dae}.}]
+import math
+from argesim_benchmarks.solvers.dae import rattle_circle_step, solve_rattle_pendulum
+
+res = solve_rattle_pendulum(
+    initial_position=(1.0, 0.0),
+    initial_velocity=(0.0, 0.0),
+    t_bound=10.0,
+    step=0.01,
+    length=1.0,
+    gravity=9.81,
+)
+print(f"RATTLE Pendel: N={len(res.times)-1}, max_res={res.max_residual:.3e}")
+
+# Zeitsymmetrie-Test (+h gefolgt von -h)
+q0, v0 = (1.0, 0.0), (0.0, 1.0)
+q1, v1 = rattle_circle_step(q0, v0, 0.01)
+qr, vr = rattle_circle_step(q1, v1, -0.01)
+print(f"Reversibility err: dq={math.dist(qr, q0):.3e}, dv={math.dist(vr, v0):.3e}")
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und Rechenlabor}
+\label{sec:I_8_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor: DAE-Bindungen, singul\"are St\"orung und RATTLE-Phase]
+Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_pendel.py} verifiziert vier unabh\"angige Pr\"ufaufgaben (sowie vertiefte DAE-Tests in \texttt{labs/revisionspruefung/} und \texttt{tests/test\_verif\_dae\_rattle.py}):
+\begin{enumerate}
+  \item \textbf{RC-DAE:} Exakte R\"uckw\"arts-Euler-L\"osung ($U_1 = 0{,}238095238\,\unit{V}$, $I_1 = 2{,}380952381\,\unit{mA}$) gepr\"uft bis auf wenige ULPs.
+  \item \textbf{Kraftfreier Rotor (\texttt{rattle}):} Bei $\ell = 1\,\unit{m}$, $\abs{\statevec{v}} = 1\,\unit{m/s}$ bis $T = 1\,\unit{s}$ bleiben $\abs{\norm{\statevec{q}} - 1} \le 8\,\macheps$ und $\abs{\statevec{q}\transpose \statevec{v}} \le 16\,\macheps$. Der Phasenfehler betr\"agt bei $\hstep = 0{,}1\,\unit{s}$ exakt $+0{,}00167421\,\unit{rad}$ (Budget $0{,}00169214\,\unit{rad}$) und sinkt bei $\hstep = 0{,}05\,\unit{s}$ auf $+0{,}00041714\,\unit{rad}$ --- ein Verh\"altnis von $4{,}014 \approx 2^2$, das die quadratische Konvergenzordnung belegt!
+  \item \textbf{Nichtlinearer Bindungsast ($z^2 + y - 1 = 0$):} Vergleich von $5$ Newton-Schritten mit der ausl\"oschungsfreien Wurzel bei $\hstep = 0{,}5$: $y = 0{,}390388203$, $z = 0{,}780776406$ gegen\"uber exaktem ODE-Ast $z(0{,}5) = 0{,}75$, $y(0{,}5) = 0{,}4375$.
+  \item \textbf{Vorw\"arts-R\"uckw\"arts-Symmetrie:} Ein Schritt $+0{,}01\,\unit{s}$ und unmittelbar zur\"uck $-0{,}01\,\unit{s}$ stellt $(\statevec{q}_0, \statevec{v}_0)$ bis auf Rundungsrauschen ($< 64\,\macheps/\hstep$) exakt wieder her.
+\end{enumerate}
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
+\label{sec:I_8_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei DAEs und Zwangsbedingungen]
+\begin{enumerate}
+  \item \textbf{Naive Index-3-Diskretisierung:} Die direkte Anwendung von \texttt{RK45} oder Standard-\texttt{BDF} auf ein unreduziertes Index-$3$-System scheitert an singul\"aren Iterationsmatrizen und Ordnungsverlust.
+  \item \textbf{Vergessene Geschwindigkeits- oder Beschleunigungsbindung beim Start:} Erf\"ullt ein Startpunkt nur $\norm{\statevec{q}_0} = \ell$, hat aber eine radiale Geschwindigkeitskomponente $\statevec{q}_0\transpose \statevec{v}_0 \neq 0$, bricht ein konsistenter DAE-Solver sofort bei $t_0$ ab.
+  \item \textbf{Unsymplektische Projektion bei Langzeitsimulation:} Eine reine Schrittweitenreduktion eines nicht-symplektischen L\"osers verhindert auf langen Horizonten weder Phasendrift noch schleichenden Energieverlust bzw.\ -gewinn.
+  \item \textbf{Wechsel der Bindung ohne Neustart (ARGESIM~C07):} Trifft beim Stiftpendel der Faden auf den Stift, verk\"urzt sich schlagartig $\ell$; dies ist ein hybrides Ereignis (\kapref{ch:I_9}), das Stetigkeit des Ortes und Pr\"ufung des neuen Tangential- bzw.\ Impulsgesetzes erfordert.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu DAEs und geometrischer Integration]
+Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben den Zwangsbedingungen auch Energie- und Phasenraumstruktur erhalten bleiben sollen, ist symplektische Projektion wie \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum kann bei einem Index-$3$-Pendel die Anfangsgeschwindigkeit nicht beliebig gew\"ahlt werden, obwohl der Ortsvektor auf dem Kreis liegt?
+  \item Was unterscheidet das DAE-Newton-System $\statevec{F}_{\statevec{y}} + (\alpha_0/\hstep)\statevec{F}_{\tdot{\statevec{y}}}$ strukturell von der ODE-Matrix $\eye - \hstep\gamma\jac$?
+  \item Weshalb reicht beim RATTLE-Integrator eine reine Ortsprojektion auf den Kreis ohne zweite Geschwindigkeitsprojektion nicht aus?
+  \item Warum w\"achst der Jordan-Anteil der Baumgarte-Stabilisierung am Stabilit\"atsrand trotz Eigenwertbetrag~$1$?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Ausgehend von semi-expliziten DAEs und der Residualform haben wir den Differentiationsindex definiert und am kartesischen Pendel von Index~$3$ bis auf Index~$1$ durchdifferenziert. Wir haben gesehen, warum unreduzierte Index-$1$-Formulierungen zu Constraint Drift f\"uhren, wie Baumgarte-Stabilisierung die Fehlerdynamik kritisch d\"ampft (inklusive ihres Stabilit\"ats-Jordan-Blocks) und wie das symplektische \texttt{RATTLE}-Verfahren Ort und Geschwindigkeit geometrisch exakt auf der Mannigfaltigkeit h\"alt. Im n\"achsten \kapref{ch:I_9} untersuchen wir, was geschieht, wenn Zwangsbedingungen oder Bewegungsgesetze sich w\"ahrend der Simulation schlagartig \"andern --- die hybriden Systeme.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.8]
+
+\begin{aufgabe}[Basis]{Konsistente Anfangsbedingungen im RC-Kreis}
+\label{ex:I_8_1}
+Im RC-Stromkreis~\eqref{eq:I_8_rc_dae} seien $\Usrc = 6\,\unit{V}$, $\Rres = 3\,\unit{k}\Omega$ und $\Ccap = 2\,\unit{mF}$.
+\begin{enumerate}[label=\alph*)]
+  \item Welche Anfangsspannung $u_0$ ist erforderlich, damit ein Anfangsstrom von $i_0 = 2\,\unit{mA}$ konsistent ist? Wie gro{\ss} ist dann $\tdot{u}_0$?
+  \item F\"uhren Sie ab diesem konsistenten Start einen R\"uckw\"arts-Euler-Schritt mit $\hstep = 0{,}5\,\unit{s}$ exakt von Hand aus.
+\end{enumerate}
+\loesungsverweis{sol:I_8_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Geschwindigkeits- und Beschleunigungsbindung am Tiefpunkt}
+\label{ex:I_8_2}
+Am Punkt $\statevec{q} = (1, 0)\transpose\,\unit{m}$ des Einheitskreises schlage ein Nutzer die Geschwindigkeit $\statevec{v}_{\mathrm{roh}} = (0{,}02;\, 1)\transpose\,\unit{m/s}$ vor.
+\begin{enumerate}[label=\alph*)]
+  \item Projizieren Sie $\statevec{v}_{\mathrm{roh}}$ orthogonal auf den Tangentialraum.
+  \item Am Tiefpunkt $\statevec{q} = (0, -\ell)\transpose$ mit $\ell = 1\,\unit{m}$ und Geschwindigkeit $\statevec{v} = (0{,}6;\, 0)\transpose\,\unit{m/s}$ wirke nur die Schwerkraft $a_y = -9{,}81\,\unit{m/s}^2$. Welchen Beschleunigungsdefekt $\tddot{g} = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}$ meldet das System ohne Zwangskraft, und welche Fadenspannung $\abs{\lambda}\ell$ (f\"ur $m = 1\,\unit{kg}$) ist erforderlich?
+\end{enumerate}
+\loesungsverweis{sol:I_8_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Wurzelgrenze und Phasenfehler von RATTLE}
+\label{ex:I_8_3}
+Betrachten Sie den kraftfreien Rotor ($\statevec{a} = \statevec{0}$) auf dem Kreis mit Radius $\ell = 1\,\unit{m}$ und Bahngeschwindigkeit $\abs{\statevec{v}} = 1\,\unit{m/s}$.
+\begin{enumerate}[label=\alph*)]
+  \item Bei welcher maximalen Schrittweite $\hstep_{\max}$ wird der Radikand $\ell^2 - \statevec{b}\transpose \statevec{b}$ in \glref{eq:I_8_rattle_q} null? Was passiert geometrisch an dieser Grenze?
+  \item Berechnen Sie den akkumulierten Phasenfehler $n\arcsin(\hstep) - n\hstep$ bei $T = 1\,\unit{s}$ f\"ur $\hstep = 0{,}1\,\unit{s}$ ($n = 10$) und vergleichen Sie ihn mit der oberen Schranke $n\hstep^3 / [6(1-\hstep^2)^{3/2}]$.
+\end{enumerate}
+\loesungsverweis{sol:I_8_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Baumgarte-Stabilisierung und Jordan-Block-Norm}
+\label{ex:I_8_4}
+F\"ur die kritisch ged\"ampfte Baumgarte-Gleichung~\eqref{eq:I_8_baumgarte} mit $\baumgartealpha = \baumgartebeta = 1/T_{\mathrm{B}}$ ($T_{\mathrm{B}} = 0{,}1\,\unit{s}$) werde ein einziger \texttt{RK4}-Schritt der L\"ange $\hstep = T_{\mathrm{B}}$ ausgehend von $(g(0),\, \tdot{g}(0)) = (g_0,\, 0)$ berechnet.
+\begin{enumerate}[label=\alph*)]
+  \item Berechnen Sie mithilfe von \glref{eq:I_8_baumgarte_jordan} und $R_4(z) = 1 + z + z^2/2 + z^3/6 + z^4/24$ die exakten Br\"uche $R_4(-1)$ und $\sprime{R}_4(-1)$ sowie das Ergebnis $g(\hstep)$ als Vielfaches von $g_0$.
+  \item Vergleichen Sie $g(T_{\mathrm{B}})$ mit dem exakten analytischen Wert $2\mathrm{e}^{-1} g_0$.
+\end{enumerate}
+\loesungsverweis{sol:I_8_4}
+\end{aufgabe}
+
+\end{uebungsblock}

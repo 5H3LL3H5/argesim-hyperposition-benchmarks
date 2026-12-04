@@ -1,0 +1,261 @@
+% =============================================================================
+% Anhang A: Einheitliche Notation, Symbole, Einheiten, Glossar und
+% Abkuerzungsverzeichnis (Band I Kern + Band II / Band III / Gesamtausgabe)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Notation, Symbole, Einheiten und Glossar}
+\label{app:A}
+
+\noindent
+Eine konsistente mathematische und physikalische Notation verhindert Verwechslungen \"uber alle drei B\"ande hinweg. Dieser Anhang b\"undelt die verbindlichen Schreibweisen, das zentrale Symbolverzeichnis mit SI-Einheiten, ein kompaktes Fachglossar sowie das Abk\"urzungsverzeichnis. Erweiterungen f\"ur Band~II (\texttt{notation\_band2.tex}) und Band~III (\texttt{notation\_band3.tex}) werden je nach Bandkontext sowie in der Gesamtausgabe automatisch eingebunden.
+
+\makeatletter
+\newif\ifshowbandtwo
+\newif\ifshowbandthree
+\showbandtwofalse
+\showbandthreefalse
+\ifgesamtausgabe
+  \showbandtwotrue
+  \showbandthreetrue
+\else
+  \edef\@appAcurband{\argesimband}%
+  \def\@appAbandtwo{II}%
+  \def\@appAbandthree{III}%
+  \ifx\@appAcurband\@appAbandtwo
+    \showbandtwotrue
+  \fi
+  \ifx\@appAcurband\@appAbandthree
+    \showbandtwotrue
+    \showbandthreetrue
+  \fi
+\fi
+\makeatother
+
+% =============================================================================
+\section{Verbindliche Notationskonventionen}
+\label{sec:appA_konventionen}
+% =============================================================================
+
+\begin{itemize}
+  \item \textbf{Zeitableitung vs.\ Raum- und Parameterableitung:} Ein Punkt \"uber einer Gr\"o{\ss}e ($\tdot{y}$, $\tddot{q}$, $\dderiv{y}{t}$) bezeichnet ausnahmslos die Ableitung nach der physikalischen Zeit $t$ (Einheit pro Sekunde). Ein Strich ($\sprime{p}$, $\spprime{w}$, $\sprime{R}$) bezeichnet hingegen Ableitungen nach einer r\"aumlichen Koordinate $x$, einer normierten Schrittkoordinate $\theta \in [0, 1]$ oder einem dimensionslosen Argument $z$.
+  \item \textbf{Skalare, Vektoren und Matrizen:} Skalare Gr\"o{\ss}en stehen kursiv ($t, h, \lambda$), Zustands- und Parametervektoren fett-kursiv ($\statevec{y}, \statevec{q}, \statevec{v}, \statevec{f}$), Matrizen fett-aufrecht ($\mat{A}, \mat{J}, \mat{M}, \mat{S}, \eye$). Transponierte Vektoren oder Matrizen tragen ein aufrechtes $\transpose$.
+  \item \textbf{Einheiten und Dezimaltrennzeichen:} Im deutschen Flie{\ss}text und in allen Abbildungen wird das Dezimalkomma verwendet ($0{,}25\,\unit{s}$, $\scinum{9{,}81}{0}\,\unit{m/s^2}$). In Code-Listings und Datenpfaden gilt strikt internationale ASCII-Punktnotation (\texttt{0.25}).
+  \item \textbf{Diskrete Zeitschritte und Grenzwerte:} $\statevec{y}_n \approx \statevec{y}(t_n)$ bezeichnet die numerische N\"aherung am Schrittende $t_n$; bei hybriden \"Uberg\"angen stehen $\statevec{x}^-$ und $\statevec{x}^+$ f\"ur den links- bzw.\ rechtsseitigen Grenzwert zur exakt selben Ereigniszeit $t_*$.
+  \item \textbf{Eindeutige $\omega$-Disambiguierung:} Die Winkel- bzw.\ Kreisfrequenz wird als $\angfreq$, die BGK-Relaxationsrate in LBM als $\bgkomega = 1/\tauL$ und die Wirbelst\"arke als $\vorticity$ notiert.
+\end{itemize}
+
+% =============================================================================
+\section{Zentrales Symbolverzeichnis (Band~I)}
+\label{sec:appA_symbole}
+% =============================================================================
+
+\begin{notationtable}
+  \symbolrow{$\tsym, \tzero, \tend$}{Physikalische Zeit, Startzeit, Endzeit}{$\unit{s}$}{Kontinuierliche Modellzeit}
+  \symbolrow{$\hstep, \hmin, \hmax$}{Zeitschrittweite, untere/obere Schranke}{$\unit{s}$}{Adaptiver oder fester Zeitschritt}
+  \symbolrow{$\dx, \dy$}{R\"aumliche Gitterweite}{$\unit{m}$}{Raumdiskretisierung in 1D/2D}
+  \symbolrow{$\theta$}{Normierte Schrittkoordinate $(t - t_n)/\hstep$}{$1$}{$\theta \in [0, 1]$ bei dichter Ausgabe und Kollokation}
+  \symbolrow{$\statevec{y}, \statevec{x}, \statevec{z}$}{Zustands-, Differential- und algebraischer Vektor}{modellabh.}{$\statevec{y} \in \R^d$ im Zustandsraum $\Statespace$}
+  \symbolrow{$\statevec{f}(t, \statevec{y})$}{Rechte Seite (RHS) einer ODE}{Zustand / $\unit{s}$}{Vektorfeld des kontinuierlichen Systems}
+  \symbolrow{$\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}})$}{Implizites DAE-Residuum}{modellabh.}{$\statevec{F} = \zero$ in Residualform}
+  \symbolrow{$\jac = \partial\statevec{f}/\partial\statevec{y}$}{Jacobi-Matrix des Vektorfelds}{$1/\unit{s}$}{Linearisierung um den Zustand}
+  \symbolrow{$\mat{A}, \statevec{b}, \hat{\statevec{b}}, \statevec{c}$}{Butcher-Matrix, Gewichte und Knoten}{$1$}{Runge-Kutta-Tableau mit $s$ Stufen}
+  \symbolrow{$\statevec{k}_i, \statevec{Y}_i$}{Stufensteigung und Stufenzustand}{Zustand/s bzw.\ Zustand}{$i = 1, \dots, s$ im RK-Schritt}
+  \symbolrow{$R(z)$}{Stabilit\"atsfunktion ($z = \hstep\lambda \in \Cset$)}{$1$}{Verst\"arkungsfaktor an $\tdot{y} = \lambda y$}
+  \symbolrow{$\atol_i, \rtol$}{Absolute und relative Fehlertoleranz}{Komp.-Einh.\ / $1$}{Skala $s_i = \atol_i + \rtol\max(\abs{y_{n,i}}, \abs{y_{n+1,i}})$}
+  \symbolrow{$E_n$}{Skaliertes RMS-Fehlerma{\ss}}{$1$}{Akzeptanzkriterium $E_n \le 1$}
+  \symbolrow{$\convec(\statevec{q}), \lagmul$}{Zwangsbedingungen und Lagrange-Multiplikator}{modellabh.}{Algebraische Bindung und Zwangskraft}
+  \symbolrow{$\baumgartealpha, \baumgartebeta$}{Baumgarte-Stabilisierungsparameter}{$1/\unit{s}$}{$\tddot{g} + 2\baumgartealpha \tdot{g} + \baumgartebeta^2 g = 0$}
+  \symbolrow{$\sigma, g(t, \statevec{x}), \statevec{R}$}{Diskreter Modus, W\"achterfunktion, Reset-Abbildung}{--- / modellabh.}{Hybride Zustands\"uberg\"ange}
+  \symbolrow{$\mat{S}$}{Saltationsmatrix}{$1$ / gemischt}{Lineare St\"orungsfortpflanzung \"uber Schaltungen}
+  \symbolrow{$e$}{Restitutionskoeffizient (Sto{\ss}zahl)}{$1$}{$v^+ = -e v^-$, $0 \le e \le 1$}
+  \symbolrow{$T_\infty$}{Zeno-H\"aufungszeit}{$\unit{s}$}{Endlicher Grenzwert unendlich vieler St\"o{\ss}e}
+  \symbolrow{$\alpha, \kappa$}{Temperaturleitf\"ahigkeit bzw.\ Diffusionskoeffizient}{$\unit{m^2/s}$}{Parabolische PDEs und Dispersion}
+  \symbolrow{$\CFL, r, \Pe_{\dx}$}{Courant-, Diffusions- und Zell-P\'eclet-Zahl}{$1$}{$\CFL = \abs{a}\hstep/\dx$, $r = \alpha\hstep/\dx^2$, $\Pe_{\dx} = a\dx/\kappa$}
+  \symbolrow{$\Usrc, \Rres, \Ccap, \Lind$}{Quellspannung, Widerstand, Kapazit\"at, Induktivit\"at}{$\unit{V}, \Omega, \unit{F}, \unit{H}$}{Elektrische Schaltkreise (LB-02, C21)}
+  \symbolrow{$\macheps$}{Maschinengenauigkeit (IEEE-754 \texttt{binary64})}{$1$}{$\macheps = 2^{-52} \approx \scinum{2{,}22}{-16}$}
+  \symbolrow{$\norm{\cdot}, \abs{\cdot}, \inner{\cdot}{\cdot}$}{Vektor-/Matrixnorm, Betrag, Skalarprodukt}{---}{Index bezeichnet Normtyp ($\normt{\cdot}{2}, \normt{\cdot}{\infty}$)}
+\end{notationtable}
+
+\ifshowbandtwo
+\IfFileExists{book/canonical/notation_band2.tex}{\def\hasbandtwonotation{1}}{\IfFileExists{notation_band2.tex}{\def\hasbandtwonotation{1}}{\def\hasbandtwonotation{0}}}
+\ifnum\hasbandtwonotation=1
+% =============================================================================
+\section{Erg\"anzende Symbole f\"ur Band~II (Solvertechnik)}
+\label{sec:appA_symbole_band2}
+% =============================================================================
+
+\begin{notationtable}
+  \symbolrow{$\hypertime{\macrot}{\microk}$}{Superdichte Zeit (\texttt{HyperTime})}{$\unit{s} \times \N_0$}{Lexikographische Ordnung bei gleichzeitigen Ereignissen}
+  \symbolrow{$\ulp(x), \evbracket{a}{b}$}{Unit in the Last Place, Ereignisklammer}{$\unit{s}$}{Maschinenaufl\"osungs-Schutz in \texttt{brentq}}
+  \symbolrow{$\newtontol$}{Newton-Residuumstoleranz}{modellabh.}{Abbruchkriterium der impliziten Stufengleichung}
+  \symbolrow{$\dq, \dqrel, \dqmin$}{Absolutes, relatives und minimales Quantum}{Zustandseinh.}{QSS-Schwellwert $\max(\dqrel\abs{x_i}, \dqmin)$}
+  \symbolrow{$\hyshyst$}{Hysteresebreite des Quantisierers}{Zustandseinh.}{Schutz gegen Zeno-Chattering bei QSS1--QSS4}
+  \symbolrow{$\xpoly{i}(s), \qpoly{i}(s)$}{Zustands- und quantisiertes Ausgangspolynom}{Zustandseinh.}{Polynomielle Segmente in lokaler Zeit $s = t - t_k$}
+  \symbolrow{$\qssorder, \horizon$}{QSS-Verfahrensordnung, Ereignishorizont}{$1$ / $\unit{s}$}{N\"achste Quantenschwelle $t + \horizon$}
+  \symbolrow{$\chebpoly{k}, \shapetime$}{Tschebyscheff-Polynom, Formzeitkonstante}{$1$ / $\unit{s}$}{\texttt{CheQSS} und \texttt{eLIQSS}-Bandformung}
+  \symbolrow{$\ta, \tint, \textfn, \tcon$}{Zeitfortschritt und DEVS-\"Uberf\"uhrungen}{$\unit{s}$ / Abb.}{Atomare DEVS-Spezifikation}
+  \symbolrow{$\calwidth, \calepoch, \nbuckets, \heapd, \calver$}{Bucket-Breite, Epoche, Buckets, Heap-Grad, Version}{$\unit{s}$ / $1$}{Ereigniskalender (\texttt{CalendarQueue}, $d$-Heap, Lazy)}
+  \symbolrow{$\LVT, \GVT, \LBTS, \lookahead$}{Lokale/Globale Virtuelle Zeit, Schranke, Lookahead}{$\unit{s}$}{Konservative (\texttt{CMB}) und optimistische PDES}
+  \symbolrow{$\nullmsg, \antimsg$}{Nullnachricht und Anti-Nachricht}{---}{Deadlock-Vermeidung bzw.\ Time-Warp-Rollback}
+  \symbolrow{$f_i, \feq{i}, \fpost{i}$}{D2Q9-Populationen, Gleichgewicht, Post-Koll.}{---}{Lattice-Boltzmann-Stern ($i = 0,\dots,8$), Gegenrichtung $\revdir{i}$}
+  \symbolrow{$\csound, \tauL, \nuL, \bgkomega$}{Gitter-Schallgeschwindigkeit, Relaxationszeit, Viskosit\"at}{Gittereinh.}{$\csound^2 = 1/3$, $\nuL = \csound^2(\tauL - 1/2)$}
+  \symbolrow{$\mlups$}{Million Lattice Updates Per Second}{$\scinum{10}{6}\,\unit{s}^{-1}$}{Durchsatzma{\ss} f\"ur LBM-Kernels}
+  \symbolrow{$\Nworkers, \Speedup, \Efficiency$}{Workerzahl, Speedup $\Tser/\Tpar$, Effizienz $\Speedup/\Nworkers$}{$1$}{Getrennt nach physischen Kernen und SMT}
+  \symbolrow{$f_{\mathrm{e}}, H_{\Nworkers}, \cacheline, \arithint$}{Karp--Flatt-Anteil, Overhead, Cachezeile, Arith.\ Intensit\"at}{$1$, $\unit{s}$, $\unit{B}$, $\unit{FLOP/B}$}{Skalierungs- und Roofline-Analyse}
+  \symbolrow{$\pobs$}{Beobachtete Konvergenzordnung}{---}{$\log_2(\norm{e_h}/\norm{e_{h/2}})$}
+\end{notationtable}
+\fi
+\fi
+
+\ifshowbandthree
+\IfFileExists{book/canonical/notation_band3.tex}{\def\hasbandthreenotation{1}}{\IfFileExists{notation_band3.tex}{\def\hasbandthreenotation{1}}{\def\hasbandthreenotation{0}}}
+\ifnum\hasbandthreenotation=1
+% =============================================================================
+\section{Erg\"anzende Symbole f\"ur Band~III (Anwendungen, SciML und Regelung)}
+\label{sec:appA_symbole_band3}
+% =============================================================================
+
+\begin{notationtable}
+  \symbolrow{$\Score, \budget_j$}{Normierter Benchmark-Score und Zielbudget}{$1$ / Zielgr.}{$\Score = \max_j \abs{Q_j - Q_j^\star}/\budget_j \le 1$}
+  \symbolrow{$\dolanmore, \breakeven$}{Dolan--Mor\'e-Leistungsprofil, Break-Even-Anfragezahl}{$1$}{Amortisationsgrenze $\breakeven = \lfloor \Tamort / (\tstep - \tovh)\rfloor + 1$}
+  \symbolrow{$\regress, \paramvec, \lossfn, \corrpearson$}{Regressionsvektor, Parameter, Verlustfunktion, Korrelation}{---}{ARX-Identifikation und Trainingsziel}
+  \symbolrow{$\opG, \opGhat, \kernelop_\ell$}{Wahrer L\"osungsoperator, Neural Operator, Integralkern}{Abb.}{Abbildung zwischen Banach-R\"aumen $\banachU \to \banachV$}
+  \symbolrow{$\fourier, \invfourier, \kmax$}{Fourier-Transformation und Modengrenze}{---}{Spektralkonvolution mit Gewicht $\speckern_{\ell,\statevec{k}}$ im FNO/TFNO}
+  \symbolrow{$\liftP, \projQ, \strangop$}{Lifting, Projektion, Strang-Splitting-Operator}{---}{Architekturbausteine und physikalische Basis}
+  \symbolrow{$\oodscore, \blendalpha, \conformalq, \resbound$}{OOD-Kennzahl, Mischgewicht, Konform-Quantil, Residuum}{$1$ / norm.}{Fehlergesicherte Surrogat-R\"uckkopplung}
+  \symbolrow{$\podbasis, \podmean, \podcoord, \singval_i$}{POD-Basis, Mittelwert, reduzierte Koordinate, Singul\"arwert}{modellabh.}{Galerkin-Projektion und SVD-Energiema{\ss}}
+  \symbolrow{$\obsvmat, \ctrlmat, \obsL, \kalmanK$}{Beobachtbarkeits-, Steuerbarkeitsmatrix, Beobachter-/Kalman-Gain}{modellabh.}{PBH-Test und Luenberger-/Kalman-Sch\"atzung}
+  \symbolrow{$\covP, \procQ, \measR, \innov$}{Zustands-, Prozess-, Messkovarianz, Innovation}{quadr. Einh.}{Joseph-stabilisiertes Kalman-Update}
+  \symbolrow{$\horizonN, \costJ, \qmat, \rmat, \pterm$}{Pr\"adiktionshorizont, Kostenfunktional, Gewichtsmatrizen}{$1$ / gew.}{Eingeschr\"anktes QP in MPC}
+  \symbolrow{$\distvec, \disthat, \ctrlu, \deltau$}{St\"orgr\"o{\ss}e, St\"orsch\"atzung, Stellgr\"o{\ss}e, Stell\"anderung}{modellabh.}{Offset-free MPC-Erweiterung}
+  \symbolrow{$\cartx, \swayalpha$}{Katzposition und Lastpendelwinkel}{$\unit{m}, \unit{rad}$}{Portalkran ARGESIM~C13 (LB-05)}
+\end{notationtable}
+\fi
+\fi
+
+% =============================================================================
+\section{Glossar zentraler Fachbegriffe}
+\label{sec:appA_glossar}
+% =============================================================================
+
+\begin{description}[leftmargin=1.8em,style=nextline]
+  \item[Anfangswertproblem (AWP)] Differentialgleichung zusammen mit einem vollst\"andigen Zustand $\statevec{y}(t_0) = \statevec{y}_0$ zum Startzeitpunkt $t_0$.
+  \item[A-Stabilit\"at] Eigenschaft eines Integrationsverfahrens, bei dem die gesamte linke komplexe Halbebene ($\mathrm{Re}(z) \le 0$) im Stabilit\"atsgebiet $\abs{R(z)} \le 1$ liegt.
+  \item[Baumgarte-Stabilisierung] Ersetzen der zweifach differenzierten Zwangsbedingung $\tddot{g} = 0$ durch den ged\"ampften Fehleroszillator $\tddot{g} + 2\baumgartealpha\tdot{g} + \baumgartebeta^2 g = 0$ zur Begrenzung des Constraint Drifts.
+  \item[Butcher-Tableau] Kompakte Matrixdarstellung $(\statevec{c}, \mat{A}, \statevec{b})$ der Knoten, Stufenkopplungen und Ausgabengewichte eines Runge-Kutta-Verfahrens.
+  \item[CFL-Bedingung] Notwendige Stabilit\"atsbedingung hyperbolischer expliziter Gitterverfahren ($\CFL = \abs{a}\hstep/\dx \le 1$), wonach der physikalische Abh\"angigkeitsbereich im numerischen Stencil liegen muss.
+  \item[Constraint Drift] Schleichendes Auswandern der numerischen L\"osung von der algebraischen Mannigfaltigkeit bei unstabilisierter Integration einer indexreduzierten DAE.
+  \item[Differential-algebraische Gleichung (DAE)] Gekoppeltes System $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero$ mit singul\"arer Matrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$, das dynamische Evolution und augenblickliche algebraische Zwangsbedingungen vereint.
+  \item[Differentiationsindex] Kleinste Anzahl von Zeitableitungen einer DAE, die n\"otig ist, um durch algebraische Umformung eine explizite ODE f\"ur alle Unbekannten zu erhalten.
+  \item[Dichte Ausgabe (Dense Output)] Kontinuierliche Interpolationskurve (z.\,B.\ kubisches Hermite-Polynom) innerhalb eines akzeptierten Schritts $[t_n, t_{n+1}]$ zur Ereignislokalisierung und Auswertung auf unabh\"angigen Messgittern.
+  \item[Eingebettetes RK-Paar] Paar zweier Runge-Kutta-Verfahren unterschiedlicher Ordnung ($p$ und $\hat{p}$), das dieselben Stufensteigungen nutzt, um mit der Differenz $\statevec{y}_{n+1} - \hat{\statevec{y}}_{n+1}$ den lokalen Fehler zu sch\"atzen.
+  \item[ESDIRK] \emph{Explicit Singly Diagonally Implicit Runge-Kutta}: implizite RK-Verfahren mit expliziter erster Stufe und identischem Diagonalkoeffizienten $\gamma$ auf allen impliziten Stufen zur Wiederverwendung einer einzigen LU-Faktorisierung von $\eye - \hstep\gamma\jac$.
+  \item[Filippov-Gleiten] Konvexkombination zweier einw\"arts auf eine Schaltfl\"ache zeigender Vektorfelder, die eine stetige Bewegung exakt entlang der Schaltfl\"ache beschreibt und unendliches Chattering vermeidet.
+  \item[FSAL (First Same As Last)] Eigenschaft eines RK-Tableaus mit $c_s = 1$ und $a_{sj} = b_j$, sodass die Endsteigung eines akzeptierten Schritts als Anfangssteigung des n\"achsten Schritts wiederverwendet wird.
+  \item[Hybrides dynamisches System] System, das kontinuierliche Differentialgleichungen pro diskretem Modus mit ereignisgesteuerten W\"achtern und diskreten Zustandsspr\"ungen (Resets) kombiniert.
+  \item[Konditionszahl] Dimensionsloses Ma{\ss} f\"ur die Empfindlichkeit eines mathematischen Problems (unabh\"angig vom Algorithmus) gegen\"uber St\"orungen der Eingabedaten.
+  \item[Konsistenz und Konvergenz] Ein Einschrittverfahren ist konsistent von Ordnung $p$, wenn sein lokaler Abschneidefehler $\bigO(\hstep^{p+1})$ betr\"agt; zusammen mit Stabilit\"at (Lipschitz-Beschr\"anktheit) folgt Konvergenz der Ordnung $p$ auf endlichen Horizonten.
+  \item[L-Stabilit\"at] A-Stabilit\"at mit zus\"atzlicher starker D\"ampfung beliebig schneller Moden ($\lim_{\abs{z}\to\infty} R(z) = 0$ f\"ur $\mathrm{Re}(z) \le 0$).
+  \item[Method of Lines (MOL)] Zweistufige L\"osungsstrategie f\"ur PDEs: Zuerst r\"aumliche Diskretisierung (FD/FV/FEM) in ein gro{\ss}es ODE-/DAE-System, danach zeitliche Integration.
+  \item[Nullstabilit\"at] Stabilit\"at eines linearen Mehrschrittverfahrens im Grenzfall $\hstep \to 0$ ($z = 0$); verlangt Wurzeln des charakteristischen Polynoms vom Betrag $\le 1$ und Einfachheit auf dem Einheitskreis.
+  \item[RATTLE] Zeitsymmetrisches, symplektisches Projektionsverfahren zweiter Ordnung f\"ur mechanische Systeme mit holonomen Zwangsbedingungen auf Position und Geschwindigkeit.
+  \item[Saltationsmatrix] Linearer Operator $\mat{S}$, der eine kleine Zustandsst\"orung vor einer Unstetigkeit unter Ber\"ucksichtigung des verschobenen Ereigniszeitpunkts auf die St\"orung nach dem Reset bei gemeinsamer Laborzeit abbildet.
+  \item[Steifigkeit] Eigenschaft eines dynamischen Systems, bei der schnelle abgeklungene Moden die Zeitschrittweite expliziter Verfahren aus Stabilit\"atsgr\"unden massiv unter die Genauigkeitsanforderung dr\"ucken.
+  \item[Symplektisches Verfahren] Geometrischer Integrator f\"ur Hamiltonsche Systeme, der die kanonische Zweiform (Phasenraumfl\"ache) exakt erh\"alt und langfristigen Energiedrift verhindert.
+  \item[TVD-Limiter] Nichtlineare Flussbegrenzer (z.\,B.\ Minmod) in Finite-Volumen-Verfahren, die die Gesamtvariation $TV(U)$ nicht erh\"ohen und damit Oszillationen an Unstetigkeiten unterdr\"ucken.
+  \item[Zeno-Ph\"anomen] H\"aufung unendlich vieler diskreter Ereignisse in endlicher Zeit $T_\infty$ (z.\,B.\ beim elastisch-inelastisch prellenden Ball f\"ur $0 < e < 1$).
+\ifshowbandtwo
+  \item[Bounce-Back (Halbweg-Ladd)] Massenerhaltende Wandrandbedingung im Lattice-Boltzmann-Verfahren (\texttt{D2Q9}), bei der ankommende Populationen in entgegengesetzter Richtung reflektiert und bei bewegtem Deckel um den Impulsterm $2 w_i \rho_0 (\statevec{c}_i \cdot \statevec{u}_w)/\csound^2$ verschoben werden.
+  \item[Calendar Queue / Ladder Queue] Bucket-basierte Ereigniskalender f\"ur gro{\ss}e DES/QSS-Systeme mit amortisiert konstantem Zugriff $\bigO(1)$ bei gleichm\"a{\ss}iger Ereignisdichte bzw.\ adaptiver Stufenhierarchie bei schiefen Zeitverteilungen.
+  \item[Global Virtual Time (GVT)] Untere Schranke aller unverarbeiteten Ereignisse und Transit-Nachrichten in einer optimistischen PDES-Ausf\"uhrung (Time Warp), bis zu der Speicher freigegeben (\emph{Fossil Collection}) werden kann.
+  \item[HyperTime (Superdense Time)] Lexikographisch geordnetes Zeitpaar $(t, k) \in \R_{\ge 0} \times \N_0$, das gleichzeitige Ereignisse am selben Makrozeitpunkt $t$ kausal und deterministisch sortiert.
+  \item[Lookahead] Mindestzeitspanne $\lookahead > 0$, f\"ur die ein logischer Prozess in konservativer PDES garantieren kann, keine fr\"uheren externen Ereignisse an Nachbarn auszusenden.
+  \item[QSS / LIQSS] Quantisierte Zustandsintegration (DEVS-basiert), bei der nicht die Zeit, sondern der Zustand in Quanten $\dq$ diskretisiert wird; \texttt{LIQSS} l\"ost steife Selbstkopplungen lokal implizit.
+  \item[Roofline-Modell] Leistungsmodell, das die erreichbare Rechenrate durch das Minimum aus Spitzenrechenleistung und Produkt aus Speicherbandbreite und arithmetischer Intensit\"at $\arithint$ begrenzt.
+\fi
+\ifshowbandthree
+  \item[Conformal Prediction (UQ)] Verteilungsfreie Kalibrierung von Vorhersageintervallen \"uber ein empirisches Quantil $\conformalq$ auf austauschbaren Kalibrierdaten; unter OOD-Shift bricht die Austauschbarkeit und damit die garantierte Abdeckung.
+  \item[Dolan--Mor\'e-Leistungsprofil] Verteilungsfunktion $\dolanmore$ des relativen Laufzeitverh\"altnisses $r_{p,s} = t_{p,s}/\min_{s'} t_{p,s'}$ \"uber eine Aufgabenmenge $P$, wobei fehlgeschlagene L\"aufe $r_{p,s} = \infty$ erhalten.
+  \item[Neural Operator] Netzarchitektur auf Funktionenr\"aumen ($\banachU \to \banachV$), die Integraloperatoren statt fester Pixelkerne lernt (z.\,B.\ \texttt{FNO}, \texttt{TFNO}, \texttt{SFNO}, \texttt{UNO}, \texttt{LocalNO}, \texttt{CoDA-NO}).
+  \item[Offset-free MPC] Modellpr\"adiktive Regelung mit erweitertem St\"orzustandsbeobachter $\disthat$, sodass konstante Modellabweichungen oder Lastst\"orungen station\"ar ohne bleibende Regelabweichung ausgeregelt werden.
+  \item[POD-Galerkin-ROM] Projektion einer hochdimensionalen PDE-Dynamik auf die f\"uhrenden $r$ Singul\"arvektoren $\podbasis_r$ der Schnappschussmatrix, gekoppelt mit energetischer Kontrolle der abgeschnittenen Moden.
+\fi
+\end{description}
+
+% =============================================================================
+\section{Abk\"urzungsverzeichnis}
+\label{sec:appA_abkuerzungen}
+% =============================================================================
+
+\begin{longtable}{@{}p{0.18\linewidth}p{0.78\linewidth}@{}}
+  \toprule
+  \textbf{K\"urzel} & \textbf{Bedeutung} \\
+  \midrule\endfirsthead
+  \toprule
+  \textbf{K\"urzel} & \textbf{Bedeutung} \\
+  \midrule\endhead
+  \bottomrule\endlastfoot
+  AD & Automatische Differentiation \\
+  ARGESIM & Arbeitsgemeinschaft Simulation (Benchmarkserie C01--C22, CP1, CP2) \\
+  AWP & Anfangswertproblem \\
+  BDF & Backward Differentiation Formula \\
+  BS3(2) & Eingebettetes Bogacki--Shampine-Runge-Kutta-Paar (Ordnung 3/2) \\
+  CA & Zellularautomat (\emph{Cellular Automaton}) \\
+  CFL & Courant--Friedrichs--Lewy (Stabilit\"atszahl) \\
+  DAE & Differential-algebraische Gleichung (\emph{Differential-Algebraic Equation}) \\
+  DES / DEVS & Ereignisdiskrete Simulation (\emph{Discrete Event System Specification}) \\
+  DOP853 & Dormand--Prince-Runge-Kutta-Verfahren 8.\ Ordnung mit eingebetteten Sch\"atzern 5./3.\ Ordnung \\
+  DP5(4) & Eingebettetes Dormand--Prince-Runge-Kutta-Paar (Ordnung 5/4, \texttt{RK45}) \\
+  ESDIRK & Explicit Singly Diagonally Implicit Runge-Kutta \\
+  FD / FV / FEM & Finite Differenzen / Finite Volumen / Finite Elemente \\
+  FNO & Fourier Neural Operator \\
+  FSAL & First Same As Last \\
+  IEEE-754 & Standard f\"ur bin\"are Gleitkommaarithmetik (\texttt{binary64}) \\
+  LBM & Lattice-Boltzmann-Methode (z.\,B.\ D2Q9-Gittermodell) \\
+  LIQSS & Linearly Implicit Quantized State System \\
+  LU & Dreieckszerlegung $\mat{P}\mat{M} = \mat{L}\mat{U}$ \\
+  MOL & Linienmethode (\emph{Method of Lines}) \\
+  MPC & Modellpr\"adiktive Regelung (\emph{Model Predictive Control}) \\
+  ODE & Gew\"ohnliche Differentialgleichung (\emph{Ordinary Differential Equation}) \\
+  PDE & Partielle Differentialgleichung (\emph{Partial Differential Equation}) \\
+  PDES & Parallele und Verteilte Ereignisdiskrete Simulation \\
+  PINN & Physics-Informed Neural Network \\
+  POD & Proper Orthogonal Decomposition (Modellreduktion) \\
+  QSS & Quantized State System \\
+  RHS & Rechte Seite (\emph{Right-Hand Side}) einer Differentialgleichung \\
+  RMS & Quadratischer Mittelwert (\emph{Root Mean Square}) \\
+  SciML & Scientific Machine Learning \\
+  SI & Internationales Einheitensystem (\emph{Syst\`eme International d'Unit\'es}) \\
+  SVD & Singul\"arwertzerlegung (\emph{Singular Value Decomposition}) \\
+  TVD & Total Variation Diminishing \\
+  ULP & Unit in the Last Place (kleinster Gleitkomma-Abstand) \\
+  UQ & Quantifizierung von Unsicherheiten (\emph{Uncertainty Quantification}) \\
+\ifshowbandtwo
+  AoS / SoA & Array of Structures / Structure of Arrays (Speicherlayout) \\
+  BGK & Bhatnagar--Gross--Krook-Kollisionsoperator in der LBM \\
+  CMB & Chandy--Misra--Bryant (konservativer PDES-Algorithmus mit Nullnachrichten) \\
+  D2Q9 & Zweidimensionales Neun-Geschwindigkeits-Gitter der Lattice-Boltzmann-Methode \\
+  GVT / LVT & Global Virtual Time / Local Virtual Time (Time Warp) \\
+  IDAS & Impliziter DAE-Solver aus SUNDIALS \\
+  LBTS & Lower Bound on Time Stamp \\
+  MLUPS & Million Lattice Updates Per Second \\
+  NUMA / SMT & Non-Uniform Memory Access / Simultaneous Multithreading \\
+\fi
+\ifshowbandthree
+  ARX & Autoregressives Modell mit exogenem Eingang \\
+  CoDA-NO & Codomain Attention Neural Operator \\
+  EKF & Erweitertes Kalman-Filter \\
+  FNOGNO / GINO & Fourier-Graph / Geometry-Informed Neural Operator \\
+  HNO / LNO / WNO & Hankel / Laplace / Wavelet Neural Operator \\
+  LocalNO & Local Neural Operator (spektral + lokaler Differential-Stencil) \\
+  OOD & Out-of-Distribution (au{\ss}erhalb der Trainingsverteilung) \\
+  PBH & Popov--Belevitch--Hautus-Kriterium (Beobachtbarkeit/Steuerbarkeit) \\
+  QP & Quadratisches Programm \\
+  RNO / WLNO / FMNO & Radon / Wavelet--Laplace / Fourier--Mellin Neural Operator \\
+  ROM & Reduced-Order Model (Modellordnungsreduktion) \\
+  SFNO / TFNO & Spherical / Tensorized Fourier Neural Operator \\
+  UNO / UQNO & U-shaped / Uncertainty-Quantifying Neural Operator \\
+  ZOH & Zero-Order-Hold (Halteglied nullter Ordnung) \\
+\fi
+\end{longtable}

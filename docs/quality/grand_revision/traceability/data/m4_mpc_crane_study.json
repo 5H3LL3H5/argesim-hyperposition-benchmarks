@@ -1,0 +1,109 @@
+{
+  "experiment_id": "m4_mpc_crane_study",
+  "wall_seconds": 72.88217821298167,
+  "c13_nominal_pulse_disturbance": {
+    "LQR-AntiSway": {
+      "settling_time_s": null,
+      "max_abs_sway_rad": 0.211110716529609,
+      "terminal_sway_rad": 0.015265192272762913,
+      "steady_state_offset_m": 0.1603251190489643,
+      "tracking_rmse_m": 0.8049801233722611,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 0
+    },
+    "Standard-MPC": {
+      "settling_time_s": 19.400000000000002,
+      "max_abs_sway_rad": 0.22596180341397085,
+      "terminal_sway_rad": 0.0006169336859474788,
+      "steady_state_offset_m": 0.017845383610485488,
+      "tracking_rmse_m": 0.7452239117775182,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 0
+    },
+    "OffsetFree-MPC": {
+      "settling_time_s": 18.400000000000002,
+      "max_abs_sway_rad": 0.22346469168542024,
+      "terminal_sway_rad": 0.00214295609124881,
+      "steady_state_offset_m": 0.009982492652685249,
+      "tracking_rmse_m": 0.7144280790779959,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 0
+    },
+    "Surrogate-MPC-Matched": {
+      "settling_time_s": null,
+      "max_abs_sway_rad": 0.15982077149931873,
+      "terminal_sway_rad": 0.007149463438939786,
+      "steady_state_offset_m": 0.09996230863452471,
+      "tracking_rmse_m": 1.123871442766495,
+      "max_abs_control_n": 137.8065526199413,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 0
+    },
+    "Surrogate-MPC-Mismatch-NoFallback": {
+      "settling_time_s": null,
+      "max_abs_sway_rad": 2.162921437038815,
+      "terminal_sway_rad": 1.5841344973226317,
+      "steady_state_offset_m": 6.6009278282927575,
+      "tracking_rmse_m": 4.229809079077712,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.000000000000014,
+      "constraints_satisfied": true,
+      "fallback_count": 0
+    },
+    "Surrogate-MPC-Mismatch-GuardedFallback": {
+      "settling_time_s": 18.400000000000002,
+      "max_abs_sway_rad": 0.2100824661964928,
+      "terminal_sway_rad": 0.0021584072762277414,
+      "steady_state_offset_m": 0.01006008312191975,
+      "tracking_rmse_m": 0.7282596014246678,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 217
+    }
+  },
+  "c13_constant_disturbance_offset_test": {
+    "Standard-MPC": {
+      "settling_time_s": null,
+      "max_abs_sway_rad": 0.22596180341397085,
+      "terminal_sway_rad": 0.040767523799758336,
+      "steady_state_offset_m": 0.4954084328941586,
+      "tracking_rmse_m": 0.7773074293203273,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 0
+    },
+    "OffsetFree-MPC": {
+      "settling_time_s": 11.9,
+      "max_abs_sway_rad": 0.22346469168542024,
+      "terminal_sway_rad": 0.04075762558931666,
+      "steady_state_offset_m": 0.0019730108411417646,
+      "tracking_rmse_m": 0.664188526221613,
+      "max_abs_control_n": 160.0,
+      "max_abs_rate_n_per_step": 40.0,
+      "constraints_satisfied": true,
+      "fallback_count": 0,
+      "final_estimated_disturbance_n": -39.78445678745775
+    }
+  },
+  "thermal_pod_galerkin_mpc": {
+    "full_state_dim": 15,
+    "pod_rank": 4,
+    "pod_retained_energy": 0.9995888647662468,
+    "pod_projection_rel_error": 0.020276469952955286,
+    "target_midpoint_temp": 0.6,
+    "final_midpoint_temp": 0.6124655311803016,
+    "steady_state_offset": 0.012465531180301581,
+    "u_min_observed": 0.0,
+    "u_max_observed": 2.0,
+    "constraints_satisfied": true
+  }
+}

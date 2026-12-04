@@ -1,0 +1,87 @@
+% =============================================================================
+% Anhang E: Musterloesungen (Band-bewusster Wrapper fuer Band I-III & Gesamtausgabe)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Ausf\"uhrliche Musterl\"osungen zu den \"Ubungsaufgaben}
+\label{app:E}
+
+\makeatletter
+\newif\ifincludeappEone
+\newif\ifincludeappEtwo
+\newif\ifincludeappEthree
+\includeappEonefalse
+\includeappEtwofalse
+\includeappEthreefalse
+\ifgesamtausgabe
+  \includeappEonetrue
+  \includeappEtwotrue
+  \includeappEthreetrue
+\else
+  \edef\@appEcurband{\argesimband}%
+  \def\@appEbandone{I}%
+  \def\@appEbandtwo{II}%
+  \def\@appEbandthree{III}%
+  \ifx\@appEcurband\@appEbandone
+    \includeappEonetrue
+  \fi
+  \ifx\@appEcurband\@appEbandtwo
+    \includeappEtwotrue
+  \fi
+  \ifx\@appEcurband\@appEbandthree
+    \includeappEthreetrue
+  \fi
+\fi
+\makeatother
+
+\ifgesamtausgabe
+\noindent
+Dieser Anhang enth\"alt zu jeder \"Ubungsaufgabe aus allen drei B\"anden (Band~I: Kapitel~I.1--I.10, Band~II: Kapitel~II.1--II.12, Band~III: Kapitel~III.1--III.12) die vollst\"andigen Zwischenschritte, Einheitenpr\"ufungen und numerischen Kontrollwerte.
+\else
+\noindent
+Dieser Anhang enth\"alt zu jeder \"Ubungsaufgabe aus Band~\argesimband\ die vollst\"andigen Zwischenschritte, Einheitenpr\"ufungen und numerischen Kontrollwerte.
+\fi
+
+\ifincludeappEone
+\ifgesamtausgabe
+\section*{Teil~I: Musterl\"osungen zu Band~I (Kapitel~I.1--I.10)}
+\addcontentsline{toc}{section}{Teil~I: Musterl\"osungen zu Band~I}
+\fi
+\IfFileExists{book/canonical/appendices/appE_band1_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band1_loesungen.tex}%
+}{%
+  \IfFileExists{appE_band1_loesungen.tex}{%
+    \input{appE_band1_loesungen.tex}%
+  }{}%
+}
+\fi
+
+\ifincludeappEtwo
+\ifgesamtausgabe
+\clearpage
+\section*{Teil~II: Musterl\"osungen zu Band~II (Kapitel~II.1--II.12)}
+\addcontentsline{toc}{section}{Teil~II: Musterl\"osungen zu Band~II}
+\fi
+\IfFileExists{book/canonical/appendices/appE_band2_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band2_loesungen.tex}%
+}{%
+  \IfFileExists{appE_band2_loesungen.tex}{%
+    \input{appE_band2_loesungen.tex}%
+  }{}%
+}
+\fi
+
+\ifincludeappEthree
+\ifgesamtausgabe
+\clearpage
+\section*{Teil~III: Musterl\"osungen zu Band~III (Kapitel~III.1--III.12)}
+\addcontentsline{toc}{section}{Teil~III: Musterl\"osungen zu Band~III}
+\fi
+\IfFileExists{book/canonical/appendices/appE_band3_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band3_loesungen.tex}%
+}{%
+  \IfFileExists{appE_band3_loesungen.tex}{%
+    \input{appE_band3_loesungen.tex}%
+  }{}%
+}
+\fi

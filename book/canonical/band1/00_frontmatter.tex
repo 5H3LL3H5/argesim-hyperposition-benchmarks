@@ -1,0 +1,107 @@
+% =============================================================================
+% Band I, Frontmatter: Vorwort, Werkaufbau, Didaktischer Leitfaden & Leitbeispiele
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter*{Vorwort und Leseanleitung}
+\addcontentsline{toc}{chapter}{Vorwort und Leseanleitung}
+\markboth{Vorwort und Leseanleitung}{}
+\label{sec:band1_vorwort}
+
+Ein Federwagen schwingt auf einer reibungsfreien Schiene. Am Umkehrpunkt ruht er, die gesamte Energie steckt in der gespannten Feder; beim Durchgang durch die Ruhelage steckt sie vollst\"andig in der Bewegung. Eine erste Simulation zeigt jedoch eine glatt aussehende Kurve mit st\"andig wachsenden Ausschl\"agen. D\"urfen wir ihr trauen? Eine Kontrolle gleich am allerersten Zeitschritt entscheidet: Startet der Wagen bei $q_0 = 0{,}10\unit{m}$ aus der Ruhe ($m = 1\unit{kg}$, $k = 4\unit{N/m}$), speichert die Feder exakt $E_0 = 0{,}0200\unit{J}$. Ein einziger expliziter Euler-Schritt von $\hstep = 0{,}1\unit{s}$ l\"asst den Ort unver\"andert und gibt dem Wagen die Geschwindigkeit $v_1 = -0{,}04\unit{m/s}$ --- er erzeugt k\"unstlich $0{,}0008\unit{J}$, also vier Prozent Energiezuwachs in einem einzigen Schritt, und verfehlt damit schon ein vereinbartes Energiebudget von einem Prozent (\kapref{ch:I_1}, \kapref{ch:I_5}).
+
+Dieses Eingangsbeispiel spannt den Bogen f\"ur drei Leitfragen, die das gesamte Werk durchziehen:
+\begin{enumerate}
+  \item \textbf{Was wollen wir wissen?} Erst eine beobachtbare Zielgr\"o{\ss}e mit physikalischer Einheit, unabh\"angiger Referenz und zul\"assiger Toleranz macht aus einer vagen Fragestellung einen pr\"ufbaren Rechenauftrag.
+  \item \textbf{Wo entsteht die Abweichung?} Wir verfolgen den Weg vom physikalischen Gesetz \"uber das mathematische Modell und die Diskretisierung bis zur Softwareimplementierung, um Modellfehler, Schrittfehler, Ereignisversatz und Gittereffekte sauber zu trennen.
+  \item \textbf{Woran erkennen wir eine belastbare Entscheidung?} Seit 1990 ver\"offentlicht die Wiener Arbeitsgemeinschaft Simulation (ARGESIM) standardisierte Vergleichsaufgaben (C01--C22, CP1, CP2) \cite{argesim_benchmarks}. F\"ur jede Zielgr\"o{\ss}e $Q_j$ mit Referenz $Q_j^\ast$ und Budget $b_j > 0$ entscheidet der normierte Benchmark-Score $S = \max_j \abs{Q_j - Q_j^\ast}/b_j \le 1$ (erg\"anzt um Ereignisanzahl, -identit\"at und -reihenfolge) objektiv \"uber Bestehen oder Verfehlen.
+\end{enumerate}
+
+Numerische Simulation ist heute in nahezu jedem Zweig der Ingenieurwissenschaften, der Physik, der Chemie und der Informatik unverzichtbar. Ob ein Feder-Masse-D\"ampfer ausgelegt, ein elektrischer Schaltkreis mit nichtlinearer Diode gepr\"uft, eine chemische Reaktionskette gesteuert oder eine dreidimensionale Fluidstr\"omung berechnet wird: Sobald reale Systeme nichtlinear, gekoppelt, ereignisgesteuert oder r\"aumlich verteilt sind, versagen geschlossene elementare L\"osungsformeln. Gleichzeitig zeigt die Erfahrung aus Lehre und Praxis, dass ein blinder Griff nach einem Standard-Solver schnell zu subtilen, schwer auffindbaren Fehlern f\"uhrt --- sei es durch falsche Einheiten, fehlende Schrittweitenkontrolle, verletzte Stabilit\"atsgrenzen, unbemerkten Constraint-Drift oder \"ubersehene Unstetigkeiten.
+
+Dieses Lehrbuch verfolgt daher ein klares Ziel: Es f\"uhrt Schritt f\"ur Schritt von den physikalischen Erhaltungss\"atzen und den mathematischen Grundlagen bis zu gepr\"uften Algorithmen, sauberer Softwarearchitektur und realistischen Anwendungsstudien. Dabei orientiert sich die Darstellung bewusst an der bew\"ahrten Tradition deutschsprachiger Ingenieurlehrb\"ucher im Stil von Papula \cite{papula2018band1}: Jede Herleitung wird ohne Auslassungsfloskeln (\enquote{wie man leicht sieht}) mit allen algebraischen Zwischenschritten ausgef\"uhrt, durch mehrteilige geometrische Skizzen veranschaulicht und sofort an einem vollst\"andig von Hand durchgerechneten Zahlenbeispiel mit expliziten Einheiten erprobt, bevor sie in reproduzierbaren Python-Programmen umgesetzt wird.
+
+\section*{Aufbau des dreib\"andigen Gesamtwerks}
+\label{sec:band1_werkaufbau}
+
+Das Gesamtwerk \enquote{\argesimbooktitle} gliedert sich in drei aufeinander aufbauende B\"ande sowie sechs gemeinsame Anh\"ange~A--F, die aus einer einheitlichen kanonischen Quellenbasis erzeugt werden:
+\begin{itemize}
+  \item \textbf{Band~I --- Grundlagen (Mathematische Modellierung und numerische L\"osungsverfahren):}
+    Kapitel~I.1 bis~I.5 legen das Fundament von der Motivation und physikalischen Bilanzierung (\kapref{ch:I_1}--\kapref{ch:I_2}) \"uber das wissenschaftliche Rechnen (\kapref{ch:I_3}) und die Zustandsraumdarstellung (\kapref{ch:I_4}) bis zu expliziten Einschrittverfahren mit strengem Konvergenzbeweis (\kapref{ch:I_5}). Die Kapitel~I.6 bis~I.10 (\kapref{ch:I_6}--\kapref{ch:I_10}) erweitern dieses Fundament auf adaptive Fehlersteuerung, Steifigkeit und implizite Verfahren, differential-algebraische Gleichungen (DAEs) mit geometrischer Integration, hybride Systeme mit Ereignissen sowie partielle Differentialgleichungen (PDEs) und eine systematische Taxonomie zur Methodenwahl.
+  \item \textbf{Band~II --- Solvertechnik (Simulationsalgorithmen, Solverarchitekturen und Hochleistungsrechnen):}
+    Aufbauend auf Band~I behandelt Band~II (\volref[Kapitel~II.1--II.12]{II}{ch:II_1}) die saubere Trennung von Modell und L\"oser (\emph{Separation of Concerns}), die produktionsreife Implementierung adaptiver, impliziter, DAE- und hybrider Solver, ereignisdiskrete Simulation (DEVS) und quantisierte Zustandsverfahren (QSS1--QSS4, LIQSS, mLIQSS, CheQSS), Ereigniskalender und parallele/verteilte Simulation (PDES) sowie Lattice-Boltzmann-Verfahren und Performance Engineering in Python und C++20.
+  \item \textbf{Band~III --- Anwendungen (Vergleichsstudien, Scientific Machine Learning und Regelung):}
+    Band~III (\volref[Kapitel~III.1--III.12]{III}{ch:III_1}) \"ubertr\"agt diese Werkzeuge auf das vollst\"andige ARGESIM-Benchmark-Framework (C01--C22, CP1, CP2) \cite{argesim_benchmarks}, f\"uhrt evidenzbasierte Vergleichsstudien durch und untersucht neutral --- einschlie{\ss}lich negativer Resultate und klar dokumentierter Grenzen --- den Einsatz von Neural Operators, Modellreduktion (POD/Galerkin), Zustandsbeobachtern und modellpr\"adiktiver Regelung (MPC).
+  \item \textbf{Anh\"ange~A--F:}
+    \volref[Anhang~A]{I}{app:A} b\"undelt das einheitliche Symbol-, Einheiten- und Abk\"urzungsverzeichnis; Anhang~B enth\"alt den vollst\"andigen ARGESIM-Benchmarkkatalog; Anhang~C versammelt vertiefende Beweise und Softwarevertr\"age; Anhang~D dokumentiert Neural-Operator-Vergleichstabellen; \volref[Anhang~E]{I}{app:E} bietet zu \emph{jeder} \"Ubungsaufgabe aus allen Kapiteln eine vollst\"andig ausformulierte Musterl\"osung; Anhang~F schlie{\ss}t mit dem gepr\"uften Literaturverzeichnis ab.
+\end{itemize}
+
+\section*{Das 8-Ebenen-Didaktikmodell (Ebenen~A--H)}
+\label{sec:band1_didaktik}
+
+Um einen durchg\"angigen roten Faden f\"ur Selbststudium und Vorlesung zu gew\"ahrleisten, folgt jedes Fachkapitel verbindlich demselben achtstufigen Aufbau (Ebenen~A bis~H):
+\begin{enumerate}
+  \item[\textbf{A}] \textbf{Motivation und Leitfrage:} Jedes Kapitel beginnt mit einem konkreten physikalisch-technischen Ph\"anomen und einer hervorgehobenen \emph{Leitfrage}.
+  \item[\textbf{B}] \textbf{Mathematische Herleitung:} S\"atze und Definitionen werden Schritt f\"ur Schritt aus Erhaltungsgr\"o{\ss}en und Axiomen abgeleitet --- ohne unbewiesene Zwischenbehauptungen.
+  \item[\textbf{C}] \textbf{Geometrische Intuition:} Mehrteilige, einheitlich gestaltete Vektordiagramme (\abbref{fig:I_01} ff.) machen Richtungsfelder, Normkugeln, Phasenportr\"ats und Fehlerkurven unmittelbar anschaulich.
+  \item[\textbf{D}] \textbf{Handrechnung (\emph{Rechenbeispiel}):} Jedes Verfahren wird an einem vollst\"andigen Zahlenbeispiel mit expliziten Einheiten und allen Zwischenschritten auf Papier vorgerechnet.
+  \item[\textbf{E}] \textbf{Algorithmik (\emph{Algorithmus}):} Strukturierte Pseudocode-K\"asten halten Schrittschleifen, Abbruchkriterien und Randf\"alle unabh\"angig von der Programmiersprache fest.
+  \item[\textbf{F}] \textbf{Softwareimplementierung (\emph{Rechenlabor}):} Eigenst\"andige, direkt lauff\"ahige Python-Referenzskripte zeigen die Umsetzung hinter den Schnittstellen von \texttt{argesim\_benchmarks} und \texttt{labs/}.
+  \item[\textbf{G}] \textbf{Experiment und Validierung:} Reproduzierbare numerische Experimente best\"atigen Konvergenzordnungen, Stabilit\"atsgrenzen und Erhaltungss\"atze gegen unabh\"angige Referenzen.
+  \item[\textbf{H}] \textbf{Grenzen, Fehlerquellen und \"Ubungen:} Jedes Kapitel schlie{\ss}t mit typischen Fehlerquellen, einem kompakten Merksatz, Verst\"andnisfragen, einer Zusammenfassung sowie gestuften \"Ubungsaufgaben (Basis, Transfer, Forschung) samt Verweis auf die Musterl\"osung in Anhang~E.
+\end{enumerate}
+
+Zur schnellen Orientierung sind die didaktischen Boxen im gesamten Werk farblich und typografisch einheitlich gekennzeichnet:
+\begin{itemize}
+  \item \textbf{Leitfrage} und \textbf{Rechenlabor} tragen eine seegr\"une bzw.\ gr\"une Akzentlinie;
+  \item \textbf{Definitionen} und \textbf{S\"atze} stehen in blauen Rahmen mit fortlaufender Kapitelnummerierung;
+  \item \textbf{Rechenbeispiele} und \textbf{Algorithmen} sind klar abgesetzt f\"ur das Nachrechnen am Schreibtisch und die Implementierung;
+  \item \textbf{Merks\"atze} (bernsteinfarbene Markierung) fassen Kernaussagen zusammen, w\"ahrend \textbf{Typische Fehlerquellen} (orangefarbene Warnboxen) vor h\"aufigen Fallstricken in Theorie und Code warnen.
+\end{itemize}
+
+\section*{Fahrplan der neun Leitbeispiele}
+\label{sec:band1_leitbeispiele}
+
+Neun durchg\"angige \textbf{Leitbeispiele} (LB-01 bis LB-09) ziehen sich als gemeinsamer roter Faden durch alle drei B\"ande. So erleben Sie dieselben physikalischen Systeme auf wachsender methodischer Tiefe --- von der ersten Bilanzgleichung in Band~I bis zu Hochleistungs- und Regelungsstudien in Band~III. \tabref{tab:band1_leitbeispiele} gibt die vollst\"andige \"Ubersicht.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Die neun durchg\"angigen Leitbeispiele und ihre Verankerung in Band~I sowie den Folgeb\"anden.}
+  \label{tab:band1_leitbeispiele}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llXX@{}}
+    \toprule
+    \textbf{ID} & \textbf{System} & \textbf{Einstieg in Band~I} & \textbf{Vertiefung in Band~II und~III} \\
+    \midrule
+    LB-01 & Feder-Masse-D\"ampfer & Impuls-/Energiebilanz (\kapref{ch:I_2}), Phasenportr\"at (\kapref{ch:I_4}), Euler-Wachstum (\kapref{ch:I_5}) & Adaptive Schrittsteuerung (\kapref{ch:I_6}), RHS-Vertr\"age (Band~II), Strukturvergleich (Band~III) \\
+    LB-02 & Elektrischer Schwingkreis & RC-Maschenregel und DAE-Form (\kapref{ch:I_2}), Schaltkonsistenz & Steife Diodenschaltung C21 (\kapref{ch:I_7}--\kapref{ch:I_9}), QSS/LIQSS-Vergleich (Band~II/III) \\
+    LB-03 & Chemische Reaktionen (C01) & Entkopplung schneller Moden (\kapref{ch:I_2}), Verifikationsplan (\kapref{ch:I_1}) & Steife Systeme und Implizite L\"oser (\kapref{ch:I_7}), Lithium-Cluster C01 (Band~III) \\
+    LB-04 & Mechanisches / Stiftpendel & Nichtlinearit\"at (\kapref{ch:I_1}), Linearisierung (\kapref{ch:I_4}) & DAE-Indexreduktion und RATTLE (\kapref{ch:I_8}), Ereignislokalisierung C07 (\kapref{ch:I_9}) \\
+    LB-05 & Kran mit pendelnder Last & Ausblick Modellklassen (\kapref{ch:I_2}), DAE-Koppelstruktur (\kapref{ch:I_8}) & Abgetasteter Kran C13, Kalman-Beobachter und Offset-free MPC (Band~III) \\
+    LB-06 & Sto{\ss}- und Kontaktprobleme & Ereignisbegriff (\kapref{ch:I_1}), Wurzelklammerung (\kapref{ch:I_3}) & Saltation, Zeno-Effekt und C12/C21 (\kapref{ch:I_9}), Brent-ULP-Schutz (Band~II) \\
+    LB-07 & W\"armeleitung \& Diffusion & Abk\"uhlsensor (\kapref{ch:I_1}), thermische Bilanz (\kapref{ch:I_2}), Fourier/Aliasing (\kapref{ch:I_3}) & Linienmethode und CFL (\kapref{ch:I_10}), PDES-Partitionierung \& C19R (Band~II/III) \\
+    LB-08 & Kavit\"atsstr\"omung (CP2) & Motivation verteilter Felder (\kapref{ch:I_1}) & PDE-Diskretisierung (\kapref{ch:I_10}), D2Q9-LBM (Band~II), Ghia-Studie \& Neural Operators (Band~III) \\
+    LB-09 & ARGESIM-Benchmarkfamilie & Taxonomie C01--C22, CP1--CP2 (\kapref{ch:I_1}--\kapref{ch:I_2}) & Systematische Methodenwahl (\kapref{ch:I_10}), Evidenzgatter und Benchmark-Katalog (Band~II/III, Anhang~B) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Lesewege und Nutzung des Rechenlabors}
+\label{sec:band1_lesewege}
+
+Je nach Vorkenntnissen und Lernziel empfehlen sich drei Einstiegspfade durch Band~I:
+\begin{itemize}
+  \item \textbf{Bachelor-Grundkurs (linear von Kapitel~I.1 bis~I.10):} Folgen Sie den Kapiteln in numerischer Reihenfolge. Rechnen Sie jeweils zuerst das \emph{Rechenbeispiel} auf Papier nach, bevor Sie das zugeh\"orige Python-Skript ausf\"uhren.
+  \item \textbf{Auffrischung der Mathematik:} Wer mit gew\"ohnlichen Differentialgleichungen bereits vertraut ist, kann nach \kapref{ch:I_1} direkt die gezielten mathematischen Herleitungen in \kapref{ch:I_3} (Gleitkommaarithmetik, Kondition, Singul\"arwerte via $\mat{D}\transpose\mat{D}$, Taylor-Restglied per Fubini, Quadratur, Aliasing) durcharbeiten und bei \kapref{ch:I_5} in die Zeitintegration einsteigen.
+  \item \textbf{Begleitendes Selbststudium mit Code:} Alle im Buch gezeigten Programme greifen auf das reine Python-Kernpaket \texttt{argesim\_benchmarks} sowie die ausf\"uhrbaren Labore unter \texttt{labs/} zur\"uck (im ersten Teil insbesondere \texttt{labs/core\_bachelor/}, \texttt{labs/physik\_residual/}, \texttt{labs/bildpruefung/}, \texttt{labs/cp\_dynamik/} und \texttt{labs/qss\_pruefung/}). Jeder Laborordner l\"asst sich unabh\"angig mit \texttt{python3 evaluate.py} \"uberpr\"ufen.
+\end{itemize}
+
+\section*{Konventionen zur Notation}
+\label{sec:band1_konventionen}
+
+Zur Vermeidung von Verwechslungen gelten in allen drei B\"anden einheitliche mathematische Schreibweisen (vollst\"andig dokumentiert in \volref[Anhang~A]{I}{app:A}):
+\begin{itemize}
+  \item \textbf{Ableitungen:} Ein Punkt ($\tdot{q}$, $\tddot{q}$) bezeichnet stets die Ableitung nach der physikalischen Zeit $t$. Ein Strich ($\sprime{u}$, $\spprime{u}$) bezeichnet die Ableitung nach einer dimensionslosen oder r\"aumlichen Variablen ($s$ oder $x$).
+  \item \textbf{Vektoren und Matrizen:} Zustandsvektoren werden fett-kursiv ($\statevec{y}, \statevec{f}, \errvec$), Matrizen fett-aufrecht ($\mat{A}, \jac, \eye$) gesetzt; $\statevec{x}\transpose$ ist die Transponierte, $\inner{\statevec{u}}{\statevec{v}} = \statevec{u}\transpose\statevec{v}$ das euklidische Skalarprodukt.
+  \item \textbf{Zahlenformat:} Im deutschen Text und in allen Abbildungsachsen trennt das Komma die Dezimalstellen ($0{,}25\unit{s}$); in Python-Codeblocks gilt die englische Punktnotation (\texttt{0.25}).
+\end{itemize}
