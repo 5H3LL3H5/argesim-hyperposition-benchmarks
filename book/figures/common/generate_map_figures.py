@@ -122,9 +122,9 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         title_de="LB-01: Feder-Masse-D\u00e4mpfer (Lineare Schwingung & Energie)",
         subtitle_de="Mechanischer Oszillator | CP1-A / CP2-1 | Zustandsvektor y = (q, v)^T",
         related_equation="eq:I_2_oscillator_ode",
-        band1_anchors="Vorwort, Kap. I.1, I.2, I.4, I.5, I.6",
+        band1_anchors="Kap. I.2, I.4, I.5, I.6 (Folgefaden)",
         band1_cards=(
-            ("1-2 Ph\u00e4nomen & Skizze", "Federwagen; +4 % Euler-Energie im 1. Schritt; Freischnitt (q, v)."),
+            ("1-2 Ph\u00e4nomen & Skizze", "Federwagen; +4 % Euler-Energie im Labor/I.5; Freischnitt (q, v)."),
             ("3-4 Annahmen & Gesetze", "Punktmasse m, Hooke (-k*q), D\u00e4mpfer (-c*v); Impuls- & Energiebilanz."),
             ("5-6 Modell & Analysis", "m*q''+c*q'+k*q=F(t); Eigenwerte, zeta, Phase & Exaktl\u00f6sung."),
         ),
@@ -143,7 +143,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         transition_12="ODE",
         transition_23="Daten",
         variants_note=(
-            "Varianten: Vorwort/I.5 unged\u00e4mpft (m=1, k=4, c=0, q0=0,1 m); I.2 nominal (m=2, c=1,5, k=8); "
+            "Varianten: I.5/Labor unged\u00e4mpft (m=1, k=4 bzw. m=2, k=8, c=0); I.2 nominal (m=2, c=1,5, k=8); "
             "CP1-A/CP2-1 Monte-Carlo (m=450, k=9000, d in [800,1200]; Anh. B.14 druckt m=250)."
         ),
         description_ascii="Cross-volume 14-stage learning map for LB-01 Feder-Masse-Daempfer",
@@ -227,9 +227,9 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         title_de="LB-04: Mechanisches und Stiftpendel (C07, C21-Rotationspendel)",
         subtitle_de="Nichtlineare Mechanik, Index-3-DAE & hybrider Stiftsto\u00df | l=1,0 m -> l_s=0,3 m",
         related_equation="eq:I_8_pendulum",
-        band1_anchors="Kap. I.1, I.2, I.4, I.8, I.9",
+        band1_anchors="Vorwort, Kap. I.1, I.2, I.4, I.8, I.9",
         band1_cards=(
-            ("1-2 Ph\u00e4nomen & Skizze", "Gro\u00dfwinkel-Periode (+6,8 %), DAE-Drift, Stift bei phi_p=-pi/12."),
+            ("1-2 Ph\u00e4nomen & Skizze", "1m-Pendel (5 vs 60 deg, +6,8 %); DAE-Drift; Stift bei phi_p=-pi/12."),
             ("3-4 Annahmen & Gesetze", "Punktmasse, starres Seil; Drehimpuls, Zwang g=0, v=L*omega stetig."),
             ("5-6 Modell & Analysis", "Elliptisches Integral K(mu); Index-3-DAE; Sprung omega^+=(10/3)omega^-."),
         ),
@@ -248,8 +248,8 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         transition_12="Zwang",
         transition_23="Reset",
         variants_note=(
-            "Varianten: I.1/I.8 unged\u00e4mpft (d=0, m=1, l=1); C07 ged\u00e4mpft (m=1,02, d=0,2/0,1, phi_p=-pi/12 bzw. "
-            "-pi/24; III.2 zeigt d=0 f\u00fcr Sprunginvarianz); C21 Rotationspendel (2D <-> 4D)."
+            "Varianten: Vorwort/I.1/I.8 unged\u00e4mpft (d=0, m=1, l=1); C07 ged\u00e4mpft (m=1,02, d=0,2/0,1, phi_p=-pi/12 "
+            "bzw. -pi/24; III.2 zeigt d=0 f\u00fcr Sprunginvarianz); C21 Rotationspendel (2D <-> 4D)."
         ),
         description_ascii="Cross-volume 14-stage learning map for LB-04 Mechanisches und Stiftpendel",
         input_data_paths="docs/quality/didactic_excellence/leitbeispiele/LB-04.json",

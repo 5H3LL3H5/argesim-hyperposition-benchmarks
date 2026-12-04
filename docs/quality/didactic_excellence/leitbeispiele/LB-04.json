@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "example_id": "LB-04",
   "title": "Mechanisches und Stiftpendel (C07, C21-Rotationspendel)",
-  "physical_description": "A planar mechanical pendulum evolving from the simple nonlinear pendulum (comparing small-angle approximation against elliptic-integral exact period), through Cartesian Index-3 DAE formulation and symplectic RATTLE projection on the circular constraint manifold, to the hybrid ARGESIM C07 constrained pendulum where the string strikes a rigid pin at phi_p = -pi/12 and abruptly shortens from l = 1.0 m to l_s = 0.3 m.",
+  "physical_description": "A planar mechanical pendulum serving as the primary Band I preface and Chapter I.1 motivating hook (comparing 5 deg vs 60 deg and linearized small-angle period against the elliptic-integral exact period, separating model error from discretization error and verification from validation), evolving through Cartesian Index-3 DAE formulation and symplectic RATTLE projection on the circular constraint manifold to the hybrid ARGESIM C07 constrained pendulum where the string strikes a rigid pin at phi_p = -pi/12 and abruptly shortens from l = 1.0 m to l_s = 0.3 m.",
   "system_diagram": {
     "primary_figure": "fig_I_08_dae_geometric",
     "learning_map_figure": "book/figures/common/fig_LB_04_map.pdf",
@@ -103,6 +103,7 @@
     "labs/revisionspruefung (RATTLE and hybrid pin-impact verification)"
   ],
   "book_section_references": [
+    "band1/00_frontmatter.tex (sec:band1_vorwort, tab:band1_leitbeispiele)",
     "I.1 (ch:I_1, subsec:I_1_pendelperiode, tab:I_1_pendelperiode, fig:I_01)",
     "I.2 (ch:I_2, subsec:I_2_therm_pendel, eq:I_2_pendel_winkel)",
     "I.4 (ch:I_4, sec:I_4_linearisierung, fig:I_04)",
@@ -120,7 +121,7 @@
       "variant_id": "LB-04-V1",
       "name": "Undamped Simple & Cartesian Index-3 DAE Pendulum",
       "parameters": {"m": 1.0, "l": 1.0, "g": 9.81, "d": 0.0},
-      "where_used": "ch01 (eq:I_1_elliptisch), ch04, ch08 (eq:I_8_pendulum), ch14 (RATTLE)",
+      "where_used": "band1/00_frontmatter.tex (sec:band1_vorwort), ch01 (eq:I_1_elliptisch), ch04, ch08 (eq:I_8_pendulum), ch14 (RATTLE)",
       "rationale": "Isolates nonlinear period error (+6.819% at 60 deg), Index-3 constraint drift, Baumgarte Jordan-block boundary, and symplectic RATTLE manifold preservation without damping or pin discontinuities."
     },
     {
@@ -139,7 +140,7 @@
     }
   ],
   "learning_progression_14_stages": {
-    "01_physical_phenomenon": "Large-angle pendulum period elongation, rigid-rod constraint drift, and abrupt shortening when a string hits a pin (ch01, ch08, ch24).",
+    "01_physical_phenomenon": "Large-angle 1m pendulum period elongation (5 deg vs 60 deg: +6.819% model difference between small-angle T0 and elliptic-integral T), rigid-rod constraint drift, and abrupt shortening when a string hits a pin (band1/00_frontmatter, ch01, ch08, ch24).",
     "02_physical_system_sketch": "Pivot, mass m, length l, pin at l_p, shortened length l_s = l - l_p, angle phi_p, and Cartesian free-body tension -lambda*q (ch08, ch24).",
     "03_modeling_assumptions": "Point mass, massless inextensible string/rod, instantaneous momentum-conserving pin contact, linear tangential damping d.",
     "04_physical_laws": "Angular momentum / Euler-Lagrange equations, holonomic constraint g(q)=0, and arc-velocity continuity L1*omega^- = L2*omega^+ (ch02, ch08, ch24).",
