@@ -1,7 +1,7 @@
 {
   "gate": "publication",
-  "exit_code": 0,
-  "status": "PASS",
+  "exit_code": 1,
+  "status": "FAIL",
   "steps": [
     {
       "name": "verify_published_pdf_docker",
@@ -19,8 +19,81 @@
       "exit_code": 0,
       "raw_returncode": 0,
       "status": "PASS",
-      "duration_s": 1.363,
+      "duration_s": 2.685,
       "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "canonical_book_build",
+      "command": [
+        "/usr/bin/python3",
+        "/home/lstenzel/argesim-hyperposition-benchmarks/book/build/build_books.py"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "duration_s": 300.1,
+      "note": "Timed out after 300s",
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "pdf_visual_text_check_ARGESIM_Band_I_Grundlagen",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/render_pdf_pages.py",
+        "/home/lstenzel/argesim-hyperposition-benchmarks/docs/ARGESIM_Band_I_Grundlagen.pdf",
+        "--pages",
+        "all",
+        "--dpi",
+        "72",
+        "--require-german-umlauts",
+        "--docker-pymupdf"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 100.423,
+      "stdout_tail": "PDF render/check PASS: 162 page(s), 0 blank, 0 edge-clipped, NFC clean.\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "pdf_visual_text_check_ARGESIM_Band_II_Solvertechnik",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/render_pdf_pages.py",
+        "/home/lstenzel/argesim-hyperposition-benchmarks/docs/ARGESIM_Band_II_Solvertechnik.pdf",
+        "--pages",
+        "all",
+        "--dpi",
+        "72",
+        "--require-german-umlauts",
+        "--docker-pymupdf"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 137.523,
+      "stdout_tail": "PDF render/check PASS: 166 page(s), 0 blank, 0 edge-clipped, NFC clean.\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "pdf_visual_text_check_ARGESIM_Band_III_Anwendungen",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/render_pdf_pages.py",
+        "/home/lstenzel/argesim-hyperposition-benchmarks/docs/ARGESIM_Band_III_Anwendungen.pdf",
+        "--pages",
+        "all",
+        "--dpi",
+        "72",
+        "--require-german-umlauts",
+        "--docker-pymupdf"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 159.79,
+      "stdout_tail": "PDF render/check PASS: 172 page(s), 0 blank, 0 edge-clipped, NFC clean.\n",
       "stderr_tail": ""
     },
     {
@@ -30,27 +103,27 @@
         "scripts/render_pdf_pages.py",
         "/home/lstenzel/argesim-hyperposition-benchmarks/docs/ARGESIM_SOLVER_STUDY.pdf",
         "--pages",
-        "1-5",
+        "all",
         "--dpi",
         "72",
         "--require-german-umlauts",
         "--docker-pymupdf"
       ],
-      "exit_code": 0,
-      "raw_returncode": 0,
-      "status": "PASS",
-      "duration_s": 6.708,
-      "stdout_tail": "PDF render/check PASS: 5 page(s), 0 blank, 0 edge-clipped, NFC clean.\n",
+      "exit_code": 1,
+      "status": "FAIL",
+      "duration_s": 240.104,
+      "note": "Timed out after 240s",
+      "stdout_tail": "",
       "stderr_tail": ""
     }
   ],
-  "timestamp_utc": "2026-12-03T23:23:22Z",
-  "git_commit": "f9b70c0ec7e8f3ba08205fbd101b3764c58caaab",
+  "timestamp_utc": "2026-12-04T02:31:58Z",
+  "git_commit": "f4139bb533e8abfcc1867a006e5fe1bbf2ca3e71",
   "hardware": {
     "logical_cpus": 4,
     "physical_cores": 2,
     "ram_total_gib": 7.62,
-    "ram_available_gib": 1.75
+    "ram_available_gib": 1.35
   },
   "toolchain": {
     "python": "/usr/bin/python3",
@@ -68,5 +141,5 @@
     "docker_book_image": "argesim-book-toolchain:trixie",
     "docker_book_image_ready": true
   },
-  "duration_s": 8.071
+  "duration_s": 940.63
 }

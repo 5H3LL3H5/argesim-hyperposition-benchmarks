@@ -1,0 +1,339 @@
+% =============================================================================
+% Band II, Kapitel II.3: Implementierung impliziter Solver, Jacobimatrizen
+% und lineare Loeser
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter{Implementierung impliziter Solver, Jacobimatrizen und lineare L\"oser}
+\label{ch:II_3}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+In \volref[Kapitel~I.7]{I}{ch:I_7} haben wir gesehen, warum L-stabile implizite Verfahren wie R\"uckw\"arts-Euler, \texttt{ESDIRK}, \texttt{Radau~IIA} und \texttt{BDF} steife Moden mit gro{\ss}en Schrittweiten \"uberbr\"ucken k\"onnen. Doch w\"ahrend eine explizite Stufe nur das Vektorfeld auswertet, erfordert jede implizite Stufe das L\"osen nichtlinearer Gleichungssysteme. \textbf{Wo verbringt ein impliziter Solver tats\"achlich seine Rechenzeit --- und wie senkt man diese Kosten durch vereinfachtes Newton-Verfahren, analytische, gef\"arbte finite oder automatische Jacobimatrizen sowie bandstrukturierte LU- und Krylov-L\"oser um Gr\"o{\ss}enordnungen?}
+\end{leitfrage}
+
+\noindent
+Bei steifen Systemen (wie der Lithium-Reaktionskinetik ARGESIM~C01, dem zweizonigen Schaltsystem C05 oder r\"aumlich diskretisierten W\"arme- und Grundwassernetzen C19R) steckt der \"uberwiegende Teil des Rechenaufwands nicht in der Butcher-Formel, sondern im Zusammenbau der Jacobi-Matrix $\jac = \partial\statevec{f}/\partial\statevec{y}$, ihrer Faktorisierung und der linearen L\"osung innerhalb der Newton-Iteration. Dieses Kapitel zerlegt den vollst\"andigen impliziten L\"oseraufbau hinter \texttt{argesim\_benchmarks/solvers/embedded23.py} (\texttt{esdirk32}) und \texttt{\_jacobian.py} sowie die Produktionsverfahren \texttt{Radau~IIA} und \texttt{BDF}.
+
+% =============================================================================
+\section{Implizite Stufengleichungen, ESDIRK, Radau~IIA und BDF}
+\label{sec:II_3_implicit}
+% =============================================================================
+
+\subsection{R\"uckw\"arts-Euler, ESDIRK~3/2a und gemeinsame Stufenmatrix}
+\label{subsec:II_3_esdirk}
+
+Bereits am skalaren R\"uckw\"arts-Euler-Schritt $\statevec{G}(\statevec{Y}) = \statevec{Y} - \statevec{y}_n - \hstep\,\statevec{f}(t_{n+1}, \statevec{Y}) = \zero$ zeigt sich die Grundstruktur aller impliziten L\"oser: Die Newton-Matrix lautet $\mat{M} = \eye - \hstep\jac$. F\"ur ein mehrstufiges voll-implizites Runge--Kutta-Verfahren mit $s$ gekoppelten Stufen und Zustandsl\"ange $d$ entsteht ein $sd \times sd$-Blocksystem mit den Bl\"ocken $\delta_{ij}\eye - \hstep a_{ij}\jac_j$.
+
+Bei einem \textbf{Singly Diagonally Implicit Runge--Kutta}-Verfahren mit expliziter erster Stufe (\textbf{ESDIRK}) umgeht man diese Dimensionsexplosion durch eine untere Dreiecksform der Kopplungsmatrix $\mat{A}$ mit identischen Diagonaleintr\"agen $a_{ii} = \gamma > 0$ f\"ur $i \ge 2$ und $a_{11} = 0$. \texttt{argesim\_benchmarks/solvers/embedded23.py} implementiert Kv{\ae}rn{\o}s L-stabile und \emph{stiffly accurate} Methode \textbf{ESDIRK~3/2a} \cite{kvaerno2004esdirk} mit $\gamma = 0{,}435866521508459$:
+\begin{equation}
+  \statevec{k}_1 = \statevec{f}(t_n, \statevec{y}_n) \quad (\text{FSAL}), \qquad
+  \statevec{Y}_i = \underbrace{\statevec{y}_n + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j}_{\statevec{b}_{\mathrm{basis},i}} + \hstep\gamma\,\statevec{f}\!\left(t_n + c_i\hstep,\, \statevec{Y}_i\right)
+  \quad (i = 2, 3, 4).
+  \label{eq:II_3_esdirk_stages}
+\end{equation}
+Jede implizite Stufe $i \in \{2, 3, 4\}$ l\"ost ein nur $d$-dimensionales Residuum
+\begin{equation}
+  \res_i(\statevec{Y}_i) := \statevec{b}_{\mathrm{basis},i} - \statevec{Y}_i + \hstep\gamma\,\statevec{f}(t_n + c_i\hstep,\, \statevec{Y}_i) = \zero,
+  \label{eq:II_3_esdirk_res}
+\end{equation}
+wobei f\"ur \emph{alle drei} impliziten Stufen im Schritt exakt dieselbe eingefrorene Iterationsmatrix
+\begin{equation}
+  \mat{M} = \eye - \hstep\gamma\,\jac(t_n, \statevec{y}_n)
+  \label{eq:II_3_stage_matrix}
+\end{equation}
+verwendet und somit nur \emph{einmal} pro Schrittversuch LU-faktorisiert wird! Die Stufen $\statevec{Y}_4$ und $\statevec{Y}_3$ bilden zugleich die eingebettete $3(2)$-Paardifferenz f\"ur den Fehlersch\"atzer, und wegen $c_4 = 1$ ist $\statevec{k}_4$ wiederum FSAL-wiederverwendbar.
+
+\subsection{Dreistufiges Radau~IIA, L-Stabilit\"at und Innenfehler}
+\label{subsec:II_3_radau}
+
+F\"ur h\"ochste Genauigkeit auf sehr steifen Systemen l\"ost das dreistufige \textbf{Radau-IIA}-Verfahren (\cite{hairer1996stiff}) die drei gekoppelten Stufen $\statevec{Y}_1, \statevec{Y}_2, \statevec{Y}_3$ an den Knoten $c_{1,2} = (4 \mp \sqrt{6})/10$, $c_3 = 1$ simultan. Die letzte Zeile von $\mat{A}$ stimmt mit $\statevec{b}\transpose$ \"uberein (\emph{stiff accuracy}, $\statevec{y}_{n+1} = \statevec{Y}_3$). Auf der Testgleichung $\tdot{y} = \lambda y$ ($z = \hstep\lambda$) ergibt die Stabilit\"atsfunktion $R(z) = N(z)/D(z)$ mit $N(z) = 1 + \tfrac{2}{5}z + \tfrac{1}{20}z^2$ und $D(z) = 1 - \tfrac{3}{5}z + \tfrac{3}{20}z^2 - \tfrac{1}{60}z^3$. F\"ur $x = -\operatorname{Re} z \ge 0$ und $w = \abs{z}^2$ folgt durch Ausmultiplizieren die exakte Positivit\"at:
+\begin{equation}
+  3600\bigl(\abs{D(z)}^2 - \abs{N(z)}^2\bigr) = w^3 + 18xw^2 + 144x(x+3)w + 480x(x^2 + 3x + 15) \ge 0,
+  \label{eq:II_3_radau_lstab}
+\end{equation}
+und wegen $\deg D = 3 > \deg N = 2$ gilt $R(z) \to 0$ f\"ur $\abs{z} \to \infty$ (strenge L-Stabilit\"at). Im affinen Fall $\tdot{y} = \lambda y + g(t)$ reicht eine einzige $3\times 3$-LU-Faktorisierung solange das Produkt $z = \hstep\lambda$ konstant bleibt. Beachten wir jedoch den Unterschied zwischen klassischer Endpunktsordnung~$5$, Stufenordnung~$3$ und der dichten Lagrange-Kollokationskurve $p(\theta) = y_n + \hstep\sum_{j=1}^3 K_j \int_0^\theta \ell_j(s)\dd s$: F\"ur $\tdot{y} = t^3$, $y(0) = 0$ liegt der exakte Wert bei $\theta = 1/2$ um $\hstep^4 \int_0^{1/2} w(s)\dd s = \hstep^4/320$ \"uber der kubischen Kollokationskurve (Ordnung~$4$ im Inneren gegen\"uber Ordnung~$5$ am rechten Rand). Bei einer Verkleinerung von $\hstep$ halbiert sich der Innenfehler dort um den Faktor~$16$, der Endfehler um~$32$.
+
+\subsection{Variable-Schrittweite-BDF und der Neustart nach Unstetigkeiten}
+\label{subsec:II_3_bdf}
+
+\textbf{Backward Differentiation Formulas} (\textbf{BDF}$k$, $k = 1,\dots,6$) interpolieren $k+1$ Zeitpunkte und fordern am rechten Rand $\sum_{j=0}^k \alpha_j \statevec{y}_{n+1-j} = \hstep\,\statevec{f}(t_{n+1}, \statevec{y}_{n+1})$. F\"ur variable Schrittweiten mit Verh\"altnis $r = \hstep / \hstep_{\mathrm{alt}}$ liegen bei BDF2 die normierten Knoten bei $0, -1, -1 - 1/r$; Ableiten der Lagrange-Polynome liefert die variablen Gewichte
+\begin{equation}
+  \alpha_0 = \frac{1 + 2r}{1 + r}, \qquad \alpha_1 = -(1 + r), \qquad \alpha_2 = \frac{r^2}{1 + r},
+  \label{eq:II_3_bdf2_var}
+\end{equation}
+und damit die Newton-Iterationsmatrix $\alpha_0\eye - \hstep\jac$. Nach der zweiten Dahlquist-Barriere sind nur BDF1 und BDF2 A-stabil, w\"ahrend BDF3--BDF6 abnehmende $A(\alpha)$-Sektoren besitzen und BDF7 bereits auf \"aquidistanten Gittern die Nullstabilit\"at verliert. F\"ur mehrdimensionale Systeme $\tdot{\statevec{y}} = \mat{M}\statevec{y}$ ist selbst bei kleinem Spektralradius auf nichtnormales transientes Wachstum zu achten: So besitzt $\mat{B} = \bigl(\begin{smallmatrix} 1/2 & 4 \\ 0 & 1/2 \end{smallmatrix}\bigr)$ nur Eigenwerte $1/2$, verst\"arkt aber $(0, 1)\transpose$ zun\"achst auf $(4, 1/2)\transpose$ (Nebendiagonale von $\mat{B}^n$ w\"achst zun\"achst wie $4n(1/2)^{n-1}$).
+
+\begin{fehlerquelle}[Veraltete BDF-Historie nach einem Sto{\ss} oder Schalter]
+Springt am Bodenkontakt in ARGESIM~C21 die Geschwindigkeit von $v^-$ auf $v^+ = -e v^-$, enth\"alt ein vor dem Sto{\ss} liegender Geschwindigkeitswert $v_{-h} = v^- + g\hstep$ eine ung\"ultige Vorgeschichte. F\"uhrt BDF2 die alte Historie bei konstanter Schwerkraft $g$ fort ($3v_1 = 4v^+ - v_{-h} - 2g\hstep$), so entsteht unabh\"angig von $\hstep$ der konstante Fehler
+\[
+  v_1 - (v^+ - g\hstep) = \frac{v^+ - v^-}{3}.
+\]
+Bei $v^- = -2\unit{m/s}$, $e = 0{,}75$ ($v^+ = 1{,}5\unit{m/s}$) betr\"agt diese Verf\"alschung exakt $3{,}5/3 \approx 1{,}166667\unit{m/s}$ und verschwindet durch Verkleinern von $\hstep$ \emph{nicht}! Nach jedem Zustandsreset oder Vektorfeldsprung muss BDF zwingend auf BDF1 (R\"uckw\"arts-Euler ab $v^+$) zur\"ucksetzen.
+\end{fehlerquelle}
+
+% =============================================================================
+\section{Volles vs.\ vereinfachtes Newton-Verfahren und Abbruchkriterien}
+\label{sec:II_3_newton}
+% =============================================================================
+
+Beim vollen Newton-Verfahren wird $\jac(\statevec{Y}^{(k)})$ in jeder Korrektur $k$ neu ausgewertet und $\mat{M}^{(k)} = \eye - \hstep\gamma\jac(\statevec{Y}^{(k)})$ neu zerlegt. Dies liefert lokal quadratische Konvergenz, kostet aber pro Iteration eine vollst\"andige Jacobi-Aufstellung und eine $\bigO(d^3)$-Faktorisierung (bei dichter Matrix).
+
+Beim \textbf{vereinfachten (modifizierten) Newton-Verfahren} h\"alt man $\mat{M}_0 = \eye - \hstep\gamma\jac(t_n, \statevec{y}_n)$ \"uber mehrere Iterationen und alle Stufen des Schritts eingefroren. Die Konvergenz sinkt von quadratisch auf linear mit Kontraktionsrate $\theta_k \approx \norm{\eye - \mat{M}_0\inv \mat{M}(\statevec{Y}^{(k)})}$, jede Korrektur kostet aber nur noch ein schnelles Vorw\"arts-/R\"uckw\"artseinsetzen in $\bigO(d^2)$ (bzw.\ $\bigO(db)$ bei Bandbreite $b$).
+
+Entscheidend f\"ur die Zuverl\"assigkeit von \texttt{esdirk32} in \texttt{embedded23.py} (\texttt{\_implicit\_stage}) ist die zweistufige skalierte Abbruchpr\"ufung:
+\begin{enumerate}
+  \item Man l\"ost $\mat{M}_0\,\Delta\statevec{Y} = \res(\statevec{Y}^{(k)})$, aktualisiert $\statevec{Y}^{(k+1)} = \statevec{Y}^{(k)} + \Delta\statevec{Y}$ und pr\"uft den skalierten Schrittnorm-Indikator $E_{\mathrm{Newt}} = \norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$ (bezogen auf $(\atol, \rtol)$).
+  \item Um bei starker Nichtlinearit\"at einen falschen Fr\"uhabbruch durch einen gealterten Jacobian auszuschlie{\ss}en, wertet \texttt{\_implicit\_stage} am aktualisierten Punkt erneut $\res(\statevec{Y}^{(k+1)})$ aus und fordert auch f\"ur die nachfolgende vereinfachte Korrektur $\norm{\mat{M}_0\inv \res(\statevec{Y}^{(k+1)})}_{\mathrm{RMS}} \le 0{,}01$.
+  \item Scheitert die Iteration nach \texttt{max\_newton\_iterations} (Standard: $8$) oder entstehen nichtendliche Werte, l\"ost \texttt{\_RetryStep} keinen globalen Fehler aus, sondern halbiert kontrolliert die Schrittweite $\hstep \leftarrow 0{,}5\hstep$ und startet den Schrittversuch neu.
+\end{enumerate}
+
+Wichtig bleibt die Trennung zwischen algebraischem Newton-Defekt und zeitlichem Diskretisierungsfehler (vgl.\ \texttt{newton.py} f\"ur $\tdot{y} = -y^2$, $y(0) = 1$, $\hstep = 0{,}1$): Das exakte R\"uckw\"arts-Euler-Ergebnis betr\"agt $Y_* = 2/(1+\sqrt{1+4\hstep}) \approx 0{,}9160797831$. Volles Newton erreicht es auf $10^{-10}$ in $3$ Korrekturen ($3$ Matrizen), eingefrorenes Newton in $5$ Korrekturen ($1$ Matrix). Dennoch weichen beide um $6{,}99\cdot 10^{-3}$ von der exakten ODE-L\"osung $1/1{,}1 \approx 0{,}9090909091$ ab: Ein winziger Newton-Defekt beseitigt keinen Zeitschrittfehler!
+
+% =============================================================================
+\section{Analytische, finite, gef\"arbte und automatische Jacobi-Matrizen}
+\label{sec:II_3_jacobian}
+% =============================================================================
+
+Die G\"ute und Geschwindigkeit von $\mat{M} = \eye - \hstep\gamma\jac$ stehen und fallen mit der Konstruktion von $\jac = \partial\statevec{f}/\partial\statevec{y}$:
+
+\begin{enumerate}
+  \item \textbf{Analytische Jacobi-Matrix (\texttt{jacobian}-Callback in \texttt{\_jacobian.py}):} Liefert exakte partielle Ableitungen ohne zus\"atzliche RHS-Aufrufe ($0$ FD-Auswertungen). Durch Richtungsableitungs-Gegenprobe
+  \[
+    \jac\statevec{v} \stackrel{?}{\approx} \frac{\statevec{f}(t, \statevec{y} + \varepsilon\statevec{v}) - \statevec{f}(t, \statevec{y} - \varepsilon\statevec{v})}{2\varepsilon}
+  \]
+  \"uber mehrere skalierte St\"orweiten $\varepsilon$ lassen sich Vorzeichen- oder Kettenregelfehler sofort entlarven.
+  \item \textbf{Zentrale und einseitige Finite Differenzen (FD):} Fehlt ein analytischer Callback, perturbiert \texttt{validated\_jacobian} in \texttt{argesim\_benchmarks/solvers/\_jacobian.py} jede Spalte $j$ symmetrisch um $\delta_j = \texttt{jacobian\_step}\cdot\max(1, \abs{y_j})$:
+  \[
+    \jac_{:, j} \approx \frac{\statevec{f}(t, \statevec{y} + \delta_j\statevec{e}_j) - \statevec{f}(t, \statevec{y} - \delta_j\statevec{e}_j)}{2\delta_j}.
+  \]
+  Dies kostet $2d$ RHS-Auswertungen (bei einseitigen Differenzen $d$ Auswertungen bei bekanntem $\statevec{f}(t,\statevec{y})$). Wie wir in \volref[Kapitel~I.3]{I}{ch:I_3} hergeleitet haben, balanciert die optimale Schrittweite den Abschneidefehler $\bigO(\delta)$ bzw.\ $\bigO(\delta^2)$ gegen die Ausl\"oschung $\bigO(\macheps/\delta)$: F\"ur einseitige Differenzen liegt das Optimum bei $\delta \sim \macheps^{1/2} \approx 1{,}5\cdot 10^{-8}$, f\"ur zentrale Differenzen bei $\delta \sim \macheps^{1/3} \approx 6\cdot 10^{-6}$ (daher Standardwert \texttt{jacobian\_step = 1e-6} in \texttt{esdirk32}).
+  \item \textbf{Gef\"arbte (\emph{Colored}) Finite Differenzen:} Auf r\"aumlichen Gittern besitzt $\jac$ eine schmale Band- oder Graphstruktur. Bei der eindimensionalen W\"armeleitung h\"angt jeder Knoten nur von seinen beiden unmittelbaren Nachbarn ab ($\jac$ ist tridiagonal). St\"ort man alle Spalten $j \equiv r \pmod{3}$ gleichzeitig, \"uberlappen ihre Nichtnullzeilen nicht: Statt $d$ bzw.\ $2d$ Auswertungen gen\"ugen exakt $3$ (bzw.\ $6$) Vektorfeldauswertungen f\"ur beliebig gro{\ss}es $d$!
+  \item \textbf{Automatische Differentiation (AD):} Im Vorw\"artsmodus werden alle arithmetischen Operationen von $\statevec{f}$ auf Dualzahlen $x + \dot{x}\,\varepsilon$ ($\varepsilon^2 = 0$) ausgef\"uhrt. Eine Auswertung liefert exakt und frei von Ausl\"oschung das Matrix-Vektor-Produkt $\jac\statevec{v}$. Bei Verzweigungen (\texttt{if/else}) gilt die Ableitung f\"ur den gerade aktiven glatten Zweig.
+\end{enumerate}
+
+% =============================================================================
+\section{Lineare L\"oser: Dichte/Band-LU, Cholesky und Krylov-Verfahren}
+\label{sec:II_3_linear}
+% =============================================================================
+
+F\"ur die L\"osung von $\mat{M}\,\Delta\statevec{Y} = \res$ stehen je nach Dimension $d$ und Matrixstruktur drei Klassen linearer L\"oser bereit:
+\begin{itemize}
+  \item \textbf{Dichte LU-Zerlegung mit Teilpivotisierung ($\mat{P}\mat{M} = \mat{L}\mat{U}$):} Implementiert in \texttt{\_StageMatrix} (\texttt{embedded23.py}) und \texttt{faktorisiere}/\texttt{einsetzloesen} (\texttt{radau\_iia.py}). Faktorisierung kostet $\approx \frac{2}{3}d^3$ Operationen, jede Wiederverwendung (\emph{Solve}) nur $2d^2$. F\"ur kleine bis mittlere Systeme ($d \le 100$) ist dichte LU ideal.
+  \item \textbf{Cholesky-Zerlegung ($\mat{M} = \mat{L}\mat{L}\transpose$):} Ist $\jac$ symmetrisch negativ definit (z.\,B.\ reine Diffusion $\Delta_h$), ist $\mat{M} = \eye - \hstep\gamma\jac$ symmetrisch positiv definit (SPD). Cholesky halbiert Rechenaufwand ($\approx \frac{1}{3}d^3$) und Speicher gegen\"uber LU und kommt ohne Pivotisierung aus.
+  \item \textbf{Band-/Sparse-LU und Krylov-Verfahren (CG / GMRES):} Bei der 2D-Grundwasser-PDE ARGESIM~C19R auf einem $7\times 5$-Gitter ($d = 35$) enth\"alt $\jac$ lediglich $176$ von $1225$ Eintr\"agen ($14{,}37\,\%$, \abbref{fig:II_03}B); bei $65\times 33$ ($d = 2145$) w\"aren es weniger als $0{,}25\,\%$! Eine Band-LU mit Bandbreite $b \approx n_y$ kostet nur $\bigO(d b^2)$ statt $\bigO(d^3)$. F\"ur gro{\ss}e 3D-Netze vermeiden vorkonditionierte Krylov-Verfahren (\textbf{CG} f\"ur SPD, \textbf{GMRES} f\"ur nichtsymmetrische Advektion-Diffusion) selbst das Aufstellen von $\jac$, indem sie im \textbf{Jacobian-free Newton-Krylov}-Ansatz (JFNK) ben\"otigte Matrix-Vektor-Produkte direkt \"uber $\jac\statevec{v} \approx \frac{1}{\varepsilon}(\statevec{f}(\statevec{y}+\varepsilon\statevec{v}) - \statevec{f}(\statevec{y}))$ oder AD berechnen.
+\end{itemize}
+
+% =============================================================================
+\section{Geometrische Intuition: Newton-Defekt und Jacobi-Sparsity}
+\label{sec:II_3_geometrie}
+% =============================================================================
+
+\bookfigure{../../figures/band2/fig_II_03_implicit_newton_jacobian.pdf}{Konvergenz des vereinfachten Newton-Verfahrens und Besetzungsmuster r\"aumlicher Jacobis (Niveau~C). \textbf{A:} Defektabbau $\abs{G(z^{(k)})}$ am steifen R\"uckw\"arts-Euler-Schritt ($h = 0{,}25$, Steifheit $100$): Volles Newton konvergiert quadratisch in $4$ Iterationen bis auf Maschinenrauschen; vereinfachtes Newton mit eingefrorener Steigung $J(z_0)$ ben\"otigt nur $1$~LU-Zerlegung bei sauberer linearer Rate; ein zu stark gealterter Faktor ($0{,}72\,J(z_0)$) konvergiert sichtbar tr\"age. \textbf{B:} Gemessenes Besetzungsmuster des ARGESIM-C19R-Grundwassermodells ($7\times 5$-Gitter, $35\times 35$-Matrix): Nur $176$ von $1225$ Eintr\"agen ($14{,}367\,\%$) sind von null verschieden und konzentrieren sich entlang von f\"unf Banddiagonalen.}{fig:II_03}
+
+\abbref{fig:II_03} illustriert die beiden entscheidenden Hebel der impliziten Solvertechnik: Teilbild~A zeigt an der steifen Stufengleichung $G(z) = z - 1{,}25 - 0{,}25\bigl(-100(z - \cos(0{,}25)) - z^3\bigr) = 0$ exakt die drei Konvergenzregime. Volles Newton st\"urzt von $7{,}515$ \"uber $6{,}643\cdot 10^{-2}$ und $4{,}512\cdot 10^{-6}$ in nur $4$ Schritten auf $2{,}18\cdot 10^{-14}$. Eingefrorenes Newton spart jede weitere Jacobi-Auswertung und erreicht mit derselben Faktorisierung nach $6$ Schritten $9{,}70\cdot 10^{-11}$, w\"ahrend eine veraltete Skalierung ($0{,}72 J_0$) nach $6$ Schritten noch bei $1{,}81\cdot 10^{-2}$ verharrt --- ein klares Kriterium daf\"ur, wann eine Matrix-Neufaktorisierung erforderlich ist. Teilbild~B beweist am realen C19R-Rechteckgitter ($n_x=7, n_y=5$) die schmale F\"unf-Diagonal-Struktur des 2D-Diffusions-Advektions-Operators.
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
+\label{sec:II_3_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[2$\times$2 vereinfachtes Newton-Verfahren mit 1 LU-Faktorisierung (Niveau~D)]
+\label{bsp:II_3_newton_fd}
+Wir l\"osen einen steifen R\"uckw\"arts-Euler-Schritt ($\hstep = 0{,}1\unit{s}$) f\"ur das gekoppelte System
+\[
+  \tdot{y}_1 = -y_1 + y_2, \qquad \tdot{y}_2 = -100\,y_2 + y_1^2, \qquad \statevec{y}_0 = \begin{pmatrix} 1{,}0 \\ 0{,}5 \end{pmatrix}.
+\]
+Das Stufenresiduum $\statevec{G}(\statevec{z}) = \statevec{z} - \statevec{y}_0 - \hstep\,\statevec{f}(\statevec{z}) = \zero$ lautet komponentenweise:
+\[
+  G_1(z_1, z_2) = 1{,}1\,z_1 - 0{,}1\,z_2 - 1{,}0, \qquad
+  G_2(z_1, z_2) = -0{,}1\,z_1^2 + 11{,}0\,z_2 - 0{,}5.
+\]
+\begin{enumerate}
+  \item \textbf{Aufbau und LU-Faktorisierung von $\mat{M}_0 = \eye - \hstep\jac(\statevec{y}_0)$:}
+  Am Startwert $\statevec{z}^{(0)} = (1{,}0;\; 0{,}5)\transpose$ gilt
+  \[
+    \mat{M}_0 = \begin{pmatrix} 1{,}1 & -0{,}1 \\ -0{,}2 z_1^{(0)} & 11{,}0 \end{pmatrix}
+    = \begin{pmatrix} 1{,}1 & -0{,}1 \\ -0{,}2 & 11{,}0 \end{pmatrix}
+    = \underbrace{\begin{pmatrix} 1 & 0 \\ -2/11 & 1 \end{pmatrix}}_{\mat{L}}
+      \underbrace{\begin{pmatrix} 1{,}1 & -0{,}1 \\ 0 & 120{,}8/11 \end{pmatrix}}_{\mat{U}},
+  \]
+  mit $\det(\mat{M}_0) = 1{,}1\cdot 11{,}0 - (-0{,}1)(-0{,}2) = 12{,}08$.
+  \item \textbf{Erste Newton-Korrektur:} Das Startresiduum ist $\statevec{G}(\statevec{z}^{(0)}) = (0{,}05;\; 4{,}90)\transpose$. L\"osen von $\mat{M}_0\,\Delta\statevec{z}^{(0)} = -\statevec{G}(\statevec{z}^{(0)})$ (Vorw\"arts- und R\"uckw\"artseinsetzen mit $\mat{L}, \mat{U}$) ergibt:
+  \[
+    \Delta z_1^{(0)} = \frac{11(-0{,}05) + 0{,}1(-4{,}90)}{12{,}08} = -\frac{1{,}04}{12{,}08} \approx -0{,}086093, \qquad
+    \Delta z_2^{(0)} = \frac{-0{,}2(0{,}05) + 1{,}1(-4{,}90)}{12{,}08} = -\frac{5{,}40}{12{,}08} \approx -0{,}447020.
+  \]
+  Damit erhalten wir $\statevec{z}^{(1)} = (0{,}913907;\; 0{,}052980)\transpose$. Einsetzen in $\statevec{G}$ zeigt: $G_1(\statevec{z}^{(1)}) = 0$ (linear!) und $G_2(\statevec{z}^{(1)}) = -0{,}1(0{,}913907)^2 + 11(0{,}052980) - 0{,}5 = -7{,}412\cdot 10^{-4}$.
+  \item \textbf{Zweite vereinfachte Korrektur (ohne neue Jacobi-Matrix oder LU!):} Mit derselben $\mat{L}\mat{U}$-Zerlegung und rechter Seite $(0;\; +7{,}412\cdot 10^{-4})\transpose$ folgen sofort $\Delta\statevec{z}^{(1)} = (+6{,}136\cdot 10^{-6};\; +6{,}749\cdot 10^{-5})\transpose$ und $\statevec{z}^{(2)} = (0{,}913913;\; 0{,}053048)\transpose$ mit Restnorm $\norm{\statevec{G}(\statevec{z}^{(2)})}_2 = 1{,}056\cdot 10^{-7}$ --- eine Reduktion um sieben Gr\"o{\ss}enordnungen bei einer einzigen Faktorisierung!
+\end{enumerate}
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik: Adaptiver ESDIRK-Schritt mit Jacobi-Alterung}
+\label{sec:II_3_algorithmik}
+% =============================================================================
+
+\begin{algorithmus}[ESDIRK-Stufenl\"oser mit vereinfachtem Newton und Schrittwiederholung (Niveau~E)]
+\label{alg:II_3_esdirk}
+\textbf{Eingabe:} Problem $(\statevec{f}, t_n, \statevec{y}_n, \hstep)$, optionale analytische Jacobi $\jac_{\mathrm{fn}}$ (sonst zentrale FD mit $\delta_{\mathrm{FD}}$), ESDIRK-Tableau $(\gamma, \mat{A}, \statevec{c})$, Toleranzen $(\atol, \rtol)$, Iterationslimit $K_{\max}$.\\
+\textbf{Ausgabe:} Stufenendwert $\statevec{y}_{\mathrm{hi}}$, eingebetteter Sch\"atzer $\statevec{y}_{\mathrm{lo}}$, neue Endsteigung $\statevec{k}_s$ oder \texttt{RetryStep}.
+\begin{enumerate}
+  \item Berechne (oder reuse FSAL) $\statevec{k}_1 \leftarrow \statevec{f}(t_n, \statevec{y}_n)$.
+  \item Ermittle $\jac$ bei $(t_n, \statevec{y}_n)$ analytisch oder per zentraler FD ($\delta_j = \delta_{\mathrm{FD}}\max(1, \abs{y_{n,j}})$).
+  \item Bilde $\mat{M} = \eye - \hstep\gamma\,\jac$ und faktorisiere $\mat{P}\mat{M} = \mat{L}\mat{U}$; bei Singularit\"at melde \texttt{RetryStep} ($\hstep \leftarrow \hstep/2$).
+  \item Setze Startsch\"atzung $\statevec{Y} \leftarrow \statevec{y}_n$. F\"ur jede implizite Stufe $i = 2, \dots, s$:
+  \begin{enumerate}
+    \item Bilde explizite Stufenbasis $\statevec{b}_{\mathrm{basis}} \leftarrow \statevec{y}_n + \hstep\sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$.
+    \item Starte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y})$.
+    \item F\"ur $k = 1, \dots, K_{\max}$:
+      \begin{itemize}
+        \item Berechne Defekt $\statevec{d} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y} + \hstep\gamma\,\statevec{r}$. Falls $\statevec{d} = \zero$: Konvergenz.
+        \item L\"ose $\mat{L}\mat{U}\,\Delta\statevec{Y} = \mat{P}\statevec{d}$ und setze $\statevec{Y}_{\mathrm{neu}} \leftarrow \statevec{Y} + \Delta\statevec{Y}$.
+        \item Werte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y}_{\mathrm{neu}})$ aus; pr\"ufe Schrittnorm $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$.
+        \item Falls erf\"ullt: pr\"ufe zus\"atzlich Defektschritt $\norm{\mat{M}\inv(\statevec{b}_{\mathrm{basis}} - \statevec{Y}_{\mathrm{neu}} + \hstep\gamma\,\statevec{r})}_{\mathrm{RMS}} \le 0{,}01$; bei Erfolg akzeptiere Stufe $(\statevec{Y}_{\mathrm{neu}}, \statevec{r})$.
+        \item Sonst $\statevec{Y} \leftarrow \statevec{Y}_{\mathrm{neu}}$.
+      \end{itemize}
+    \item Falls $K_{\max}$ erreicht: melde \texttt{RetryStep} ($\hstep \leftarrow \hstep/2$).
+  \end{enumerate}
+  \item Liefere $\statevec{y}_{\mathrm{hi}} = \statevec{Y}_s$, $\statevec{y}_{\mathrm{lo}} = \statevec{Y}_{s-1}$ und FSAL-Steigung $\statevec{k}_s$.
+\end{enumerate}
+\end{algorithmus}
+
+% =============================================================================
+\section{Softwareumsetzung und steifer Vergleichsversuch}
+\label{sec:II_3_software}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor zu Kapitel~II.3 (Niveau~F)]
+Die implizite Referenzimplementierung von \texttt{esdirk32} inklusive \texttt{\_StageMatrix} und \texttt{\_implicit\_stage} steht in \texttt{argesim\_benchmarks/solvers/embedded23.py}, die gemeinsame FD-/Callback-Jacobian-Validierung in \texttt{argesim\_benchmarks/solvers/\_jacobian.py}.
+\end{laborbox}
+
+Das folgende Python-Skript vergleicht \texttt{esdirk32} (einmal mit analytischer Jacobi-Matrix, einmal mit automatischen zentralen finiten Differenzen) gegen explizites \texttt{rk45} auf einem steifen Folgeregler $\tdot{y} = -1000(y - \cos t) - \sin t$, $y(0) = 0$ (exakte L\"osung $y(t) = \cos t - \mathrm{e}^{-1000 t}$):
+
+\begin{lstlisting}[language=Python,caption={Steifer Folgeregler: Vergleich von rk45 und esdirk32 (FD vs. analytischer Jacobi).}]
+import math
+from argesim_benchmarks.ivp import InitialValueProblem
+from argesim_benchmarks.solvers import esdirk32, rk45
+
+
+def run_stiff_comparison() -> None:
+    rate = 1000.0
+    prob = InitialValueProblem(
+        rhs=lambda t, y: (-rate * (y[0] - math.cos(t)) - math.sin(t),),
+        t0=0.0,
+        y0=(0.0,),
+        t_bound=1.0,
+        name="stiff-follower",
+    )
+    exact = math.cos(1.0) - math.exp(-rate)
+
+    res_rk = rk45(prob, rtol=1e-4, atol=1e-7)
+    res_fd = esdirk32(prob, rtol=1e-4, atol=1e-7)
+    res_an = esdirk32(prob, rtol=1e-4, atol=1e-7, jacobian=lambda t, y: ((-rate,),))
+
+    for label, res in (("rk45", res_rk), ("esdirk32-fd", res_fd), ("esdirk32-an", res_an)):
+        err = abs(res.final_state[0] - exact)
+        print(f"{label:12s}: acc={res.stats.accepted_steps:4d} rej={res.stats.rejected_steps:2d} "
+              f"rhs={res.stats.rhs_evaluations:4d} err={err:.3e}")
+
+
+if __name__ == "__main__":
+    run_stiff_comparison()
+\end{lstlisting}
+
+\section{Experimentelle Ergebnisse: Steife Folgeregler, Radau~IIA und BDF}
+\label{sec:II_3_experiment}
+
+\tabref{tab:II_3_experiment} stellt zwei unabh\"angig gemessene Experimentserien nebeneinander: den Vergleich von \texttt{rk45} und \texttt{esdirk32} auf dem steifen Folgeregler bis $t = 1\unit{s}$ sowie das archivierte und neu vermessene gemeinsame $2001$-Punkt-Messgitter ($[0, 20\unit{ms}]$ und $[0, 2\unit{s}]$) f\"ur \texttt{Radau~IIA} und \texttt{BDF}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Steifer Folgeregler: Aufwand, Faktorisierungen und Messgitterfehler (Niveau~G).}
+  \label{tab:II_3_experiment}
+  \footnotesize
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \textbf{Serie} & \textbf{Verfahren / Option} & \textbf{Schritte} & \textbf{Abgel.} & \textbf{RHS-Aufrufe} & \textbf{LU} & \textbf{Fehler} \\
+    \midrule
+    $[0, 1\unit{s}]$, $\rtol=10^{-4}$ & \texttt{rk45} (explizit) & $311$ & $7$ & $1909$ & $0$ & $6{,}47\cdot 10^{-6}$ \\
+    $[0, 1\unit{s}]$, $\rtol=10^{-4}$ & \texttt{esdirk32} (FD-Jacobi) & $43$ & $5$ & $524$ & $48$ & $8{,}64\cdot 10^{-8}$ \\
+    $[0, 20\unit{ms}]$, $\hstep=1\unit{ms}$ & \texttt{Radau~IIA} (Endpunkte) & $20$ & $0$ & --- & $1$ & $4{,}51\cdot 10^{-5}$ \\
+    $[0, 20\unit{ms}]$, $\hstep=1\unit{ms}$ & \texttt{Radau~IIA} (2001er Messgitter) & $20$ & $0$ & --- & $1$ & $5{,}79\cdot 10^{-4}$ \\
+    $[0, 20\unit{ms}]$, $\hstep=1\unit{ms}$ & \texttt{BDF1/2} (2001er Messgitter) & $20$ & $0$ & --- & $2$ & $1{,}53\cdot 10^{-1}$ \\
+    $[0, 2\unit{s}]$, $\rtol=10^{-6}$ & SciPy \texttt{Radau} (analyt.\ $J$) & $56$ & --- & $410$ & $50$ & $2{,}12\cdot 10^{-5}$ \\
+    $[0, 2\unit{s}]$, $\rtol=10^{-6}$ & SciPy \texttt{BDF} (analyt.\ $J$) & $125$ & --- & $256$ & $28$ & $1{,}07\cdot 10^{-6}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Drei Beobachtungen sind f\"ur die Praxis zentral: Erstens ben\"otigt \texttt{esdirk32} auf dem steifen Folgeregler bei \emph{zwei Gr\"o{\ss}enordnungen h\"oherer Genauigkeit} nur noch ein Siebtel der Schritte von \texttt{rk45} ($43$ statt $311$). Zweitens offenbart der Vergleich auf $[0, 20\unit{ms}]$ bei $\hstep = 1\unit{ms}$, dass der Endpunktfehler von \texttt{Radau~IIA} ($4{,}51\cdot 10^{-5}$) das Budget $10^{-4}$ zwar einh\"alt, die interpolierte L\"osung auf dem $2001$-Punkt-Messgitter ($5{,}79\cdot 10^{-4}$) es aber fast um das Sechsfache verfehlt --- erst bei $\hstep = 0{,}1\unit{ms}$ f\"allt auch das Messgitter auf $9{,}89\cdot 10^{-8}$. Drittens f\"uhrt im steifen Zweizonensystem ARGESIM~C05 ($a = 2{,}7\cdot 10^6\unit{s^{-1}}$, $b = 3{,}5651205\unit{s^{-1}}$) ein explizites Euler-Verfahren zur Stabilit\"atsgrenze $\hstep < 2/a \approx 0{,}741\,\mu\mathrm{s}$, w\"ahrend ein L-stabiles Verfahren lange ruhige Phasen \"uberbr\"uckt und die Schaltzeiten $1{,}108306168\unit{s}$, $2{,}129685355\unit{s}$ und $3{,}054152907\unit{s}$ pr\"azise triggert.
+
+% =============================================================================
+\section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
+\label{sec:II_3_abschluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen impliziter Solver und Jacobimatrizen]
+\begin{enumerate}
+  \item \textbf{Zu kleine FD-Schrittweite oder verrauschte RHS:} Ein $\delta_{\mathrm{FD}} = 10^{-14}$ ruiniert die Jacobi-Matrix durch Ausl\"oschung; an nichtglatten Modellen (ohne Event-Isolation) springt die Differenz \"uber einen Knick und l\"asst Newton divergieren.
+  \item \textbf{Versteckte Kosten dichter Faktorisierung auf PDE-Gittern:} Auf einem $65\times 33$-Gitter ($d = 2145$) verschlingt eine dichte $\bigO(d^3)$-LU-Zerlegung Milliarden von Operationen, obwohl die Matrix zu $99{,}75\,\%$ aus Nullen besteht.
+  \item \textbf{Vergleich nur an Schrittenden bei Radau/BDF:} Da Stufenordnung~$3$ unter der Endpunktsordnung~$5$ liegt, muss ein genaues Messgitter die dichte Ausgabe selbst verifizieren.
+  \item \textbf{Fehlende BDF-Neuinitialisierung an Unstetigkeiten:} Unbereinigte Vorgeschichten nach einem Sto{\ss} oder Schalter erzeugen Schrittweiten-unabh\"angige Fehler $\bigO(v^+ - v^-)$.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zur impliziten Solvertechnik]
+Ein leistungsf\"ahiger impliziter Solver spart Rechenzeit durch Wiederverwendung einer einzigen Faktorisierung $\mat{M} = \eye - \hstep\gamma\jac$ \"uber vereinfachte Newton-Iterationen und ESDIRK-Stufen hinweg, sch\"utzt sich aber durch doppelte Defektpr\"ufung, kontrollierte Schrittwiederholung und strukturausnutzende (gef\"arbte, bandstrukturierte oder Krylov-)Verfahren gegen Konvergenzverlust.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum ben\"otigt \texttt{esdirk32} innerhalb eines Schrittversuchs unabh\"angig von der Zahl der Newton-Korrekturen nur eine einzige LU-Zerlegung?
+  \item Weshalb pr\"uft \texttt{\_implicit\_stage} nach $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$ noch einmal $\norm{\mat{M}_0\inv \res(\statevec{Y}_{\mathrm{neu}})}_{\mathrm{RMS}} \le 0{,}01$?
+  \item Wie viele RHS-Auswertungen ben\"otigt eine gef\"arbte einseitige FD-Jacobi-Matrix f\"ur das 2D-5-Punkt-Stencil auf einem $100\times 100$-Gitter ($d = 10\,000$)?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Wir haben die algorithmische Mechanik impliziter Integratoren vollst\"andig durchdrungen: von ESDIRK-Stufengleichungen, Radau-IIA-L-Stabilit\"at und variablen BDF-Formeln \"uber das vereinfachte Newton-Verfahren mit zweistufiger Abbruchkontrolle bis hin zur analytischen, zentralen/gef\"arbten FD- und AD-Jacobi-Aufstellung sowie dichten, Cholesky-, Band- und Krylov-L\"osern. Im n\"achsten \kapref{ch:II_4} erweitern wir genau diese Newton- und Residuumsarchitektur von $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$ auf allgemeine differential-algebraische Gleichungen $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero$.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.3 (Niveau~H)]
+
+\begin{aufgabe}[Basis]{Volles vs.\ modifiziertes Newton und Skalierung des Abbruchkriteriums}
+\label{ex:II_3_1}
+F\"ur den R\"uckw\"arts-Euler-Schritt an $\tdot{y} = -y^2$ mit $h = 1$, $y_n = 1$ lautet die Stufengleichung $G(Y) = Y^2 + Y - 1 = 0$ (positive Wurzel $Y_* = (\sqrt{5}-1)/2 \approx 0{,}618034$). Starten Sie bei $Y_0 = 1$.
+\begin{enumerate}[label=\alph*)]
+  \item Berechnen Sie zwei Iterationen $Y_1, Y_2$ des vollen Newton-Verfahrens sowie des vereinfachten Newton-Verfahrens mit eingefrorener Ableitung $G'(Y_0)$ von Hand.
+  \item Welche relativen und absoluten Restdefekte $\abs{G(Y_2)}$ ergeben sich, und weshalb zeigt dieses Beispiel, dass auch nach Konvergenz bis $10^{-12}$ noch ein Zeitfehler gegen\"uber $y(1) = 0{,}5$ verbleibt?
+\end{enumerate}
+\loesungsverweis{sol:II_3_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Variable BDF2-Gewichte und Sprungfehler nach einem Sto{\ss}}
+\label{ex:II_3_2}
+\begin{enumerate}[label=\alph*)]
+  \item Der letzte akzeptierte Schritt betrug $\hstep_{\mathrm{alt}} = 0{,}25\unit{s}$, der n\"achste soll $\hstep = 0{,}50\unit{s}$ dauern. Bestimmen Sie nach \glref{eq:II_3_bdf2_var} alle drei Koeffizienten $\alpha_0, \alpha_1, \alpha_2$ und verifizieren Sie die Formel an der exakten quadratischen Bahn $y(t) = t^2$ an den Zeitpunkten $t_{n-1} = 0{,}75\unit{s}$, $t_n = 1{,}00\unit{s}$ und $t_{n+1} = 1{,}50\unit{s}$.
+  \item Ein Ball trifft mit $v^- = -2{,}0\unit{m/s}$ auf den Boden und springt mit $e = 0{,}75$ zur\"uck ($g = 9{,}81\unit{m/s^2}$). Berechnen Sie den unbereinigten BDF2-Fehler im ersten Schritt nach dem Sto{\ss} sowie den exakten Neustartschritt mit BDF1 f\"ur $\hstep = 0{,}05\unit{s}$.
+\end{enumerate}
+\loesungsverweis{sol:II_3_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Gef\"arbte finite Differenzen und Band-Aufwand am 2D-W\"armeleiter}
+\label{ex:II_3_3}
+Betrachten Sie eine 2D-W\"armeleitungsgleichung auf einem $n_x \times n_y$-Gitter ($d = n_x n_y$, 5-Punkt-Stern: jeder Knoten $(i, j)$ h\"angt von $(i, j)$, $(i\pm 1, j)$ und $(i, j\pm 1)$ ab).
+\begin{enumerate}[label=\alph*)]
+  \item Zeigen Sie, dass alle Gitterpunkte mit derselben F\"arbung $c(i, j) = (i + 2j) \bmod 5$ mindestens Graphabstand~$3$ besitzen und daher die gesamte Jacobi-Matrix mit h\"ochstens $5$ (einseitige FD) bzw.\ $10$ (zentrale FD) RHS-Auswertungen unabh\"angig von $d$ bestimmt werden kann.
+  \item Vergleichen Sie f\"ur $n_x = 65$, $n_y = 33$ ($d = 2145$, Bandbreite $b = 33$) den asymptotischen Rechenaufwand ($\bigO(d^3)$ dichte LU vs.\ $\bigO(d b^2)$ Band-LU) durch Bildung des Aufwandsquotienten.
+\end{enumerate}
+\loesungsverweis{sol:II_3_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Radau-IIA-Innenfehler und nichtnormale Fehlerverst\"arkung}
+\label{ex:II_3_4}
+\begin{enumerate}[label=\alph*)]
+  \item Zeigen Sie f\"ur das Testproblem $\tdot{y} = t^3$, $y(0) = 0$ auf einem einzigen Radau-IIA-Schritt $[0, \hstep]$, dass der exakte Wert bei der Schrittmitte $\theta = 1/2$ die kubische Kollokationskurve $p(\theta)$ um exakt $\hstep^4/320$ \"ubersteigt, w\"ahrend am rechten Rand $\theta = 1$ die Ordnung~$5$ (hier sogar Exaktheit) gilt.
+  \item Berechnen Sie f\"ur die nichtnormale Fortschrittsmatrix $\mat{B} = \bigl(\begin{smallmatrix} 1/2 & 4 \\ 0 & 1/2 \end{smallmatrix}\bigr)$ (beide Eigenwerte $\lambda_{1,2} = 1/2$) explizit $\mat{B}^n$ und bestimmen Sie dasjenige $n \ge 1$, f\"ur das die Euklidische Norm $\normt{\mat{B}^n (0, 1)\transpose}{2}$ maximal wird.
+\end{enumerate}
+\loesungsverweis{sol:II_3_4}
+\end{aufgabe}
+
+\end{uebungsblock}

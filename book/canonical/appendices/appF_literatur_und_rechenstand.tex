@@ -1,0 +1,119 @@
+% =============================================================================
+% Anhang F: Reproduzierbarkeit, Rechenstand, Preprint-Register und Literatur
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter{Reproduzierbarkeit, Rechenstand und Literaturverzeichnis}
+\label{app:F}
+
+\noindent
+Jede quantitative Aussage, Tabelle und Abbildung dieser dreib\"andigen Ausgabe (v10.0, kanonische Einzelquellenbasis unter \texttt{book/canonical/}) ist \"uber eindeutige Traceability-Manifeste mit Git-Revision, Zufallszahlenkeim (\texttt{seed}), Konfigurationsdatei, Daten-SHA-256 und Hardware-Umgebung verkn\"upft. Dieser Anhang ersetzt die fr\"uhere unvollst\"andige Sektion \emph{Quellen und Rechenstand} (v9.22, S.~538--543) und verankert s\"amtliche Literaturangaben inklusive einer expliziten Preprint-Kennzeichnung im gepr\"uften BibTeX-Verbund.
+
+% =============================================================================
+\section{Hardware-, Software- und Container-Rechenstand (v10.0)}
+\label{sec:appF_rechenstand}
+% =============================================================================
+
+\subsection{Referenzhardware und Kerntopologie}
+\label{subsec:appF_hardware}
+
+Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden reproduzierbar auf der dokumentierten Referenzmaschine ausgef\"uhrt:
+\begin{itemize}
+  \item \textbf{Prozessor:} Intel Core i5-3340M @ $2{,}70\,\unit{GHz}$ (\textbf{2 physische Kerne}, \textbf{4 logische CPUs / SMT}).
+  \item \textbf{Arbeitsspeicher:} $7{,}6\,\unit{GiB}$ RAM (ca.\ $1{,}9\,\unit{GiB}$ verf\"ugbar im Leerlauf) und $976\,\unit{MiB}$ Swap.
+  \item \textbf{Thread-Disziplin:} Serielle Baselines pinnen ausnahmslos \texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1} und \texttt{MKL\_NUM\_THREADS=1}. Parallele Skalierungsmessungen trennen physische Kerne ($\Nworkers \in \{1, 2\}$) strikt von SMT-Threads ($\Nworkers = 4$) und verwerfen verrauschte L\"aufe bei Hintergrundlast.
+\end{itemize}
+
+\subsection{Software-Toolchains und sechs Qualit\"atsgatter}
+\label{subsec:appF_toolchains}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Verbindliche Software- und Publikations-Toolchains der Ausgabe~v10.0.}
+  \label{tab:appF_toolchains}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llX@{}}
+    \toprule
+    \textbf{Komponente} & \textbf{Version / Umgebung} & \textbf{Verantwortung und Vertrag} \\
+    \midrule
+    Kernpaket (\texttt{argesim\_benchmarks}, \texttt{nsa\_devs}) & Python~3.14.7 (Stdlib) & Null Drittanbieter-Laufzeitabh\"angigkeiten; optionale \texttt{numpy 2.4.6} / \texttt{scipy 1.17.1}-Erweiterungen gekapselt \\
+    SciML-Umgebung (\texttt{ops-venv312}) & Python~3.12.12, \texttt{torch 2.8.0+cpu}, \texttt{neuralop 2.0.0} & Gate~4 (\texttt{scientific}); reine PyTorch-Referenzen f\"ur \texttt{SFNO}, \texttt{LocalNO}, \texttt{UQNO}, \texttt{CoDA-NO} \\
+    C++20-Kernels & \texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror} & \texttt{cavity\_d2q9.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp} \\
+    Buch-Container & \texttt{argesim-book-toolchain:trixie} & XeLaTeX, BibTeX, \texttt{xdvipdfmx}, Noto Serif / Sans Display, DejaVu Sans Mono, Latin Modern Math, \texttt{PyMuPDF 1.26.6} \\
+    Publikationspr\"ufung & \texttt{book/build/build\_books.py} & 0 XeLaTeX-/BibTeX-Warnungen, 0 fehlende Zeichen, NFC-Textpr\"ufung, MediaBox-Grenzen, deterministische PDF-IDs \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent
+Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{scripts/run\_quality\_gates.py} gegliedert:
+\begin{enumerate}
+  \item \textbf{Gate~1 (\texttt{fast}):} \texttt{compileall}, \texttt{ruff}, strenge 7-Bit-ASCII-Pr\"ufung (\texttt{scripts/check\_ascii.py}), Smoke-Suite und Konsistenz der Revisionsfragmente (\texttt{merge\_revision\_state.py}).
+  \item \textbf{Gate~2 (\texttt{numerical}):} Analytische Konvergenzordnungen, Method of Manufactured Solutions (MMS), DAE-/Hamilton-Invarianten, Differentialtests gegen SciPy sowie C++20-Kernel-Parit\"at.
+  \item \textbf{Gate~3 (\texttt{laboratory}):} Entpackte 11-Teil-Labore unter \texttt{labs/*} (\texttt{evaluate.py}, \texttt{SHA256SUMS}, Feldarchive via \texttt{labs/\_shared/field\_loader.py} gegen \texttt{Feldpakete.json}).
+  \item \textbf{Gate~4 (\texttt{scientific}):} ARGESIM-Observablen (C01--C22, CP1, CP2), leckagefreie SciML-/Neural-Operator-Splits (\texttt{m4\_sciml\_operator\_study.json}), MPC-Stabilit\"at (\texttt{m4\_mpc\_crane\_study.json}) und physische vs.\ SMT-Skalierung (\texttt{m3\_perf\_scaling\_study.json}).
+  \item \textbf{Gate~5 (\texttt{publication}):} Bau aller vier kanonischen PDFs (\emph{Band~I}, \emph{Band~II}, \emph{Band~III}, \emph{Gesamtausgabe}) mit Raster- und Textschichtpr\"ufung.
+  \item \textbf{Gate~6 (\texttt{extended\_research}):} Nicht-blockierender Langzeitlauf f\"ur Vollgitter-QSS3/4, gro{\ss}e PDES-Netze und erweiterte Operator-Sweeps mit explizitem Ressourcenbudget.
+\end{enumerate}
+
+% =============================================================================
+\section{Archiv- und Messregister der Vorauflagen}
+\label{sec:appF_register}
+% =============================================================================
+
+\begin{itemize}
+  \item \textbf{Zentrales Messregister:} \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak daten/\allowbreak messregister.csv} (117 Eintr\"age) sowie die neuen Traceability-Manifeste unter \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak traceability/\allowbreak manifest\_index.json}.
+  \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{rechenlabor/\allowbreak qss\_pruefung/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv} (224/456 bestanden, SHA-256 \texttt{56d65b536115...}). Alle historischen \texttt{mLIQSS}-Zeit\"uberschreitungen vor dem $\bigO(N^3)$-Fix (\texttt{M2-SOL-002}) sind ausdr\"ucklich als Archivwerte markiert.
+  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_loader.py --verify} gepr\"uft.
+  \item \textbf{C18-Datenprovenienz:} Die originalen 100-Hz-Muskelmessdateien stehen in den externen ARGESIM-Archiven weiterhin aus; alle C18-Rechnungen im Buch verwenden nachvollziehbar die aus Abbildung~1 der Originaldefinition digitalisierten Vektorverl\"aufe (PDF-SHA-256 \texttt{af31e3a2...}).
+\end{itemize}
+
+% =============================================================================
+\section{Preprint-Richtlinie und gepr\"ufte Quellenkennzeichnung}
+\label{sec:appF_preprints}
+% =============================================================================
+
+\noindent
+Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe (\texttt{M0-P3-014}, \texttt{M0-P3-015}) wird jeder zitierte Vorabdruck (\emph{Preprint}, \texttt{arXiv} oder offener Begutachtungsstand ohne abschlie{\ss}enden Journaldruck) ausdr\"ucklich als \textbf{Preprint} gekennzeichnet und von peer-reviewten Journal- und Buchver\"offentlichungen getrennt ausgewiesen. \tabref{tab:appF_preprints} dokumentiert s\"amtliche im BibTeX-Verbund gef\"uhrten Preprints.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Register aller im Werk zitierten Preprints mit ausdr\"ucklicher Statuskennzeichnung.}
+  \label{tab:appF_preprints}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llX@{}}
+    \toprule
+    \textbf{BibTeX-Schl\"ussel} & \textbf{Kennung / Ort} & \textbf{Einordnung und Verwendungszweck} \\
+    \midrule
+    \texttt{li2020gno} & Preprint, \texttt{arXiv:2003.03485} & Graph-Kernel-Vorl\"aufer f\"ur \texttt{FNOGNO} (\kapref{ch:III_8}, Anhang~D) \\
+    \texttt{kossaifi2024tfno} & TMLR 2024 / \texttt{arXiv:2310.00120} & Multi-Grid Tensorized FNO (\texttt{TFNO2d}, \kapref{ch:III_8}) \\
+    \texttt{cao2024lno} & Nat.\ Mach.\ Intell.\ 2024 / \texttt{arXiv:2303.10528} & Laplace Neural Operator (\texttt{LNO}, Anhang~D) \\
+    \texttt{ma2024uqno} & Preprint, \texttt{arXiv:2402.01960} (TMLR) & Konforme Unsicherheitsquantifizierung (\texttt{UQNO2d}, \kapref{ch:III_8}--\kapref{ch:III_9}) \\
+    \texttt{rahman2024codano} & NeurIPS 2024 / Preprint \texttt{arXiv:2403.03542} & Codomain Attention Neural Operator (\texttt{CoDANO2d}, \kapref{ch:III_8}) \\
+    \texttt{shikhman2026ood} & Preprint, OpenReview / TMLR 2026 & OOD-Generalisierung \"uber R\"ander, Aufl\"osungen und Horizonte (\kapref{ch:III_9}, Anhang~D) \\
+    \texttt{alvez2026fmno} & Preprint, \texttt{arXiv:2601.14810} & Fourier--Mellin Neural Operator (\texttt{FMNO}, Anhang~D) \\
+    \texttt{abid2026wlno} & Preprint, \texttt{arXiv:2605.24658} & Wavelet--Laplace Neural Operator (\texttt{WLNO}, Anhang~D) \\
+    \texttt{barman2026hno} & Preprint, \texttt{arXiv:2611.13989} & Hankel Neural Operator f\"ur Randwertprobleme (\texttt{HNO}, Anhang~D) \\
+    \texttt{zhou2026pcmno} & Preprint, \texttt{arXiv:2611.19753} & Projektionsbeschr\"ankter Manifold Neural Operator f\"ur Str\"omungen (\kapref{ch:III_9}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+% Literaturverzeichnis (einheitlicher BibTeX-Verbund ohne Mehrfachaufruf)
+% =============================================================================
+\backmatter
+\bibliographystyle{plainnat}
+\ifgesamtausgabe
+  \IfFileExists{book/canonical/bib_band3.bib}{%
+    \bibliography{book/canonical/bib_core,book/canonical/bib_band2,book/canonical/bib_band3}%
+  }{%
+    \bibliography{bib_core,bib_band2,bib_band3}%
+  }
+\else
+  \IfFileExists{book/canonical/bib_core.bib}{%
+    \bibliography{book/canonical/bib_core}%
+  }{%
+    \bibliography{bib_core}%
+  }
+\fi

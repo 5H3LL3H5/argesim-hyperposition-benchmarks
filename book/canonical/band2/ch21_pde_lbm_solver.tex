@@ -1,0 +1,498 @@
+% !TEX root = ../../masters/band2_solvertechnik.tex
+% Pure 7-bit ASCII; German umlauts as \"a, \"o, \"u, \"A, \"O, \"U and {\ss} in prose only.
+
+\chapter{PDE-Datenstrukturen und Lattice-Boltzmann-Solver (D2Q9)}
+\label{ch:II_11}
+\label{sec:II_11_lbm}
+
+% ------------------------------------------------------------------
+% LEVEL A: Leitfrage und Kapitelueberblick
+% ------------------------------------------------------------------
+\begin{leitfrage}[Leitfrage des Kapitels]
+\textbf{Warum ersetzen mesoskopische D2Q9-Verteilungsfunktionen klassische Druck-Poisson-Schleifen --- und weshalb zerst\"ort eine falsche Randbedingung trotz exakter Kollisionsphysik die Massenerhaltung?}\\
+Kontinuumsmechanische Str\"omungs- und W\"armeleitungsl\"oser (FDM, FVM, FEM) diskretisieren makroskopische Felder $(T, p, \vec{u})$ direkt auf einem Gitter und m\"ussen bei inkompressiblen Fluiden in jedem Zeitschritt eine globale Druck-Poisson-Gleichung l\"osen. Die Lattice-Boltzmann-Methode (LBM) wechselt stattdessen auf die mesoskopische Ebene diskreter Verteilungsfunktionen $f_i(\vec{x}, t)$ entlang $q=9$ fester Gittergeschwindigkeiten $\vec{c}_i$. Der Zeitschritt zerf\"allt in zwei v\"ollig getrennte Operationen: eine strikt zell-lokale BGK-Kollision und ein nachbarschaftslokales Streaming. Erst am Rand entscheidet sich, ob die Gesamtmassenbilanz erhalten bleibt: Wird auf einem Gitter die Deckelgeschwindigkeit als starre Gleichgewichtsverteilung statt als impuls-korrigierte Bounce-Back- oder Zou-He-Bedingung aufgepr\"agt, verliert eine geschlossene Kavit\"at bis zu $9{,}2\,\%$ ihrer Masse.
+\end{leitfrage}
+
+Aufbauend auf der Methodik der Linienmethode (\volref[Kap.~I.10]{I}{ch:I_10}) und den schwach gekoppelten PDE-Beispielen (\volref[Abschn.~I.10.2]{I}{sec:I_10_mol}) behandelt dieses Kapitel zun\"achst die Datenstrukturen und Randkondensationen klassischer Gitterverfahren (FDM, FEM-Massenlumping, spektrale Poisson-L\"osung) und entwickelt anschlie{\ss}end das vollst\"andige D2Q9-BGK-Verfahren einschlie{\ss}lich der Chapman-Enskog-Viskosit\"atsrelation, der Halbweg-Bounce-Back-Ladd-Regel sowie der Zou-He-R\"ander. Die in diesem Kapitel analysierten Kernel stehen direkt mit den Speicherlayout- und Skalierungsstudien in \kapref{ch:II_12} sowie der CP2-Fallstudie in \volref[Abschn.~III.5]{III}{ch:III_5} in Verbindung.
+
+% ------------------------------------------------------------------
+% LEVEL B: Intuitive Einfuehrung und physikalische Einordnung
+% ------------------------------------------------------------------
+\section{Intuitive Einf\"uhrung: Makroskopische Kopplung gegen mesoskopischen Transport}
+\label{sec:II_11_einleitung}
+
+Bei einer klassischen inkompressiblen Navier-Stokes-Simulation (z.\,B.\ mittels Projektionsverfahren oder Vortizit\"ats-Stromfunktions-Formulierung) erzwingt die Divergenzfreiheit $\nabla \cdot \vec{u} = 0$ eine unendlich schnelle Informationsausbreitung des Druckfelds. Algorithmisch bedeutet das: Selbst bei expliziter Zeitintegration des Impulses koppelt ein globales lineares Gleichungssystem (meist eine Poisson-Gleichung) alle $N_x N_y$ Gitterpunkte miteinander.
+
+Die Lattice-Boltzmann-Methode umgeht dieses globale System, indem sie schwach kompressibel mit einer kleinen Mach-Zahl $\mathrm{Ma} = U_L / c_s \ll 1$ arbeitet. An jedem Gitterknoten $\vec{x}$ leben neun skalare Populationen $f_0, \dots, f_8$: eine Ruhepopulation $f_0$, vier orthogonale Populationen $f_1,\dots,f_4$ zu den n\"achsten Nachbarn und vier diagonale Populationen $f_5,\dots,f_8$ zu den \"ubern\"achsten Nachbarn. Ein Zeitschritt besteht wie ein Zellul\"arer Automat aus zwei Phasen:
+\begin{enumerate}
+  \item \textbf{Kollision (rein lokal):} Innerhalb jeder Zelle relaxieren die neun Werte $f_i$ gegen ein lokal aus Dichte $\rho$ und Geschwindigkeit $\vec{u}$ berechnetes Maxwell-Gleichgewicht $\feq{i}(\rho, \vec{u})$. Keine Nachbarzelle wird ben\"otigt.
+  \item \textbf{Streaming (rein indexverschiebend):} Jede post-kollision\"are Population $\fpost{i}(\vec{x},t)$ wandert exakt um $\vec{c}_i \Delta t$ zu ihrem Nachbarknoten $\vec{x} + \vec{c}_i \Delta t$ weiter --- ohne eine einzige Gleitkommaoperation.
+\end{enumerate}
+Die Scherviskosit\"at $\nu_L$ entsteht hierbei nicht durch eine explizite Berechnung zweiter Ableitungen $\nu \nabla^2 \vec{u}$, sondern indirekt durch die Relaxationsrate $\omega = 1/\tau_L$ hin zum Gleichgewicht.
+
+\begin{merksatz}[Kollision rechnet, Streaming bewegt, der Rand bilanziert]
+Im D2Q9-Verfahren enth\"alt die Kollisionsphase 100\,\% der Arithmetik und 0\,\% der Kommunikation, w\"ahrend die Streamingphase 0\,\% der Arithmetik und 100\,\% des Datentransfers tr\"agt. Numerische Instabilit\"aten entstehen fast immer bei zu kleinem $\tau_L \to 1/2$, Massenfehler fast immer bei nicht-konservativen Randbedingungen.
+\end{merksatz}
+
+% ------------------------------------------------------------------
+% LEVEL C: Formale Grundlagen, Datenstrukturen und Herleitungen
+% ------------------------------------------------------------------
+\section{Klassische PDE-Datenstrukturen: Stencils, FEM-Lumping und spektrale L\"oser}
+\label{sec:II_11_klassisch}
+
+Bevor wir zur mesoskopischen Formulierung \"ubergehen, ordnen wir die drei klassischen r\"aumlichen Diskretisierungsarten hinsichtlich ihrer Datenstruktur und Matrixstruktur ein:
+
+\subsection{Strukturierte FDM/FVM-Gitter, Geisterzellen und masselose Randknoten}
+Auf kartesischen Gittern der Gr\"o{\ss}e $N_x \times N_y$ gen\"ugt zur Nachbaradressierung ein lineares Offset-Feld. Mit einem $1$-Zellen-Halo (Ghost-Layer) entf\"allt die Fallunterscheidung in der inneren Schleife vollst\"andig.
+
+Bei konvektiven Randbedingungen (Robin-Randbedingung) an einer Wand mit Kopplungsleitwert $G$ und innerem Zellleitwert $K$ entsteht auf einem versetzten oder Randknotengitter oft eine algebraische Randgleichung ohne W\"armekapazit\"at (\emph{masseloser Randknoten}):
+\begin{equation}
+  K (T_N - T_b) = G (T_b - T_a)
+  \quad\Longrightarrow\quad
+  T_b = \frac{K T_N + G T_a}{K + G},
+  \label{eq:II_11_masseloser_rand}
+\end{equation}
+wobei $T_N$ die letzte innere Zelltemperatur und $T_a$ die Umgebungstemperatur ist. Setzt man $T_b$ direkt in die Energiebilanz der Randzelle $N$ ein, verschwindet die algebraische DAE-Nebenbedingung (Index-1-Reduktion) und es verbleibt ein effektiver Wandleitwert $K_{\mathrm{eff}} = (K G)/(K + G)$ in Serie.
+
+\subsection{FEM-Matrizen und Massen-Lumping}
+Bei linearen Stabelementen der L\"ange $h_e$ mit konstanter W\"armeleitf\"ahigkeit $\lambda$ und W\"armekapazit\"at $\rho c_p$ liefert die Galerkin-Projektion f\"ur das Einzelelement die konsistente Massenmatrix $\mat{M}_e$ und Steifigkeitsmatrix $\mat{K}_e$:
+\begin{equation}
+  \mat{M}_e = \frac{\rho c_p h_e}{6}
+  \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+  \qquad
+  \mat{K}_e = \frac{\lambda}{h_e}
+  \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}.
+  \label{eq:II_11_fem_element}
+\end{equation}
+Die globale Massenmatrix $\mat{M}$ ist symmetrisch positiv definit, jedoch tridiagonal (bzw.\ d\"unnbesetzt in CSR in 2D/3D). F\"ur explizite Zeitintegratoren erfordert $\mat{M}^{-1}\mat{K}\vec{T}$ in jedem Schritt ein lineares Gleichungssystem. Durch \emph{Row-Sum Mass Lumping} ($\widetilde{M}_{ii} = \sum_j M_{ij}$) wird $\mat{M}_e$ diagonal:
+\begin{equation}
+  \widetilde{\mat{M}}_e = \frac{\rho c_p h_e}{2}
+  \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+  \label{eq:II_11_fem_lumping}
+\end{equation}
+Das Verfahren bleibt konsistent zweiter Ordnung f\"ur die r\"aumliche Ableitung (identisch zum zentralen FDM-Stencil) und erm\"oglicht explizite Schritte der Kostenordnung $\mathcal{O}(N)$.
+
+\subsection{Schnelle Poisson-L\"osung per DST-I und Thom-Wandbedingung}
+F\"ur die klassische Referenzl\"osung der angetriebenen Kavit\"at in Vortizit\"ats-Stromfunktions-Form ($\nabla^2 \psi = -\zeta$, $\partial_t \zeta + u\partial_x \zeta + v\partial_y \zeta = \nu \nabla^2 \zeta$) auf einem gleichf\"ormigen Gitter der Schrittweite $h$ l\"asst sich die diskrete Dirichlet-Poisson-Gleichung $\psi|_{\partial\Omega} = 0$ exakt und ohne Iteration mittels der zweidimensionalen Diskreten Sinus-Transformation vom Typ~I (DST-I) in $\mathcal{O}(N^2 \log N)$ l\"osen. Die spektralen Eigenwerte des 5-Punkt-Laplace-Operators lauten
+\begin{equation}
+  \lambda_{p,q} = -\frac{4}{h^2}\left(
+    \sin^2\frac{\pi p}{2N} + \sin^2\frac{\pi q}{2N}
+  \right),
+  \qquad p,q \in \{1,\dots,N-1\}.
+  \label{eq:II_11_dst_eigenwerte}
+\end{equation}
+An den festen W\"anden liefert die Taylor-Entwicklung der Stromfunktion $\psi$ bis zur zweiten Ordnung unter Ber\"ucksichtigung von Haft- bzw.\ Deckelgeschwindigkeit $U_{\mathrm{lid}}$ die ber\"uhmte \emph{Thom-Randbedingung} f\"ur die Wandvortizit\"at:
+\begin{equation}
+  \zeta_{\mathrm{Wand}} = -\frac{2}{h^2}\,\psi_{\mathrm{innen}} - \frac{2}{h}\,U_{\mathrm{Wand}}.
+  \label{eq:II_11_thom_wand}
+\end{equation}
+Diese Formel dient in der Numerik als hochgenauer Referenzma{\ss}stab zum Validieren von D2Q9-LBM-Ergebnissen bei identischer Reynolds-Zahl $\mathrm{Re} = U_0 L / \nu$.
+
+\section{Das D2Q9-Gitter, Gleichgewichtsverteilung und Chapman-Enskog-Theorie}
+\label{sec:II_11_d2q9}
+
+\begin{definitionbox}[D2Q9-Diskretisierung: Geschwindigkeitsvektoren, Gewichte und Gegenrichtungen]
+\label{def:II_11_d2q9}
+Das zweidimensionale Neun-Geschwindigkeits-Gitter (D2Q9) mit Einheitsschrittweite $\Delta x = \Delta t = 1$ (Gittergeschwindigkeit $c = \Delta x / \Delta t = 1$) besitzt die diskreten Geschwindigkeitsvektoren $\vec{c}_i = (c_{ix}, c_{iy})\transpose$, Gegenindizes $\bar{\imath}$ (mit $\vec{c}_{\bar{\imath}} = -\vec{c}_i$) und Isotropiegewichte $w_i$ f\"ur $i \in \{0,\dots,8\}$:
+\begin{center}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$i$ & $c_{ix}$ & $c_{iy}$ & $|\vec{c}_i|^2$ & $\bar{\imath}$ & $w_i$ & Rolle \\
+\midrule
+$0$ & $0$  & $0$  & $0$ & $0$ & $4/9$  & Ruhepopulation \\
+$1$ & $+1$ & $0$  & $1$ & $3$ & $1/9$  & Ost (orthogonal) \\
+$2$ & $0$  & $+1$ & $1$ & $4$ & $1/9$  & Nord (orthogonal) \\
+$3$ & $-1$ & $0$  & $1$ & $1$ & $1/9$  & West (orthogonal) \\
+$4$ & $0$  & $-1$ & $1$ & $2$ & $1/9$  & S\"ud (orthogonal) \\
+$5$ & $+1$ & $+1$ & $2$ & $7$ & $1/36$ & Nordost (diagonal) \\
+$6$ & $-1$ & $+1$ & $2$ & $8$ & $1/36$ & Nordwest (diagonal) \\
+$7$ & $-1$ & $-1$ & $2$ & $5$ & $1/36$ & S\"udwest (diagonal) \\
+$8$ & $+1$ & $-1$ & $2$ & $6$ & $1/36$ & S\"udost (diagonal) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Die Gitterschallgeschwindigkeit betr\"agt $\csound = 1/\sqrt{3}$, also $\csound^2 = 1/3$.
+\end{definitionbox}
+
+\subsection{Isotropie der Gittertensoren bis zur vierten Ordnung}
+Die spezielle Wahl der Gewichte $w_0 = 4/9$, $w_{1..4} = 1/9$ und $w_{5..8} = 1/36$ ist nicht willk\"urlich, sondern eindeutige L\"osung der Gauss-Hermite-Quadraturbedingungen f\"ur Tensorisotropie bis zur 4.\ Ordnung:
+\begin{align}
+  \sum_{i=0}^{8} w_i &= 1, \label{eq:II_11_iso0} \\
+  \sum_{i=0}^{8} w_i\,c_{i\alpha} &= 0, \qquad
+  \sum_{i=0}^{8} w_i\,c_{i\alpha} c_{i\beta} = \csound^2 \delta_{\alpha\beta}, \label{eq:II_11_iso2} \\
+  \sum_{i=0}^{8} w_i\,c_{i\alpha} c_{i\beta} c_{i\gamma} &= 0, \qquad
+  \sum_{i=0}^{8} w_i\,c_{i\alpha} c_{i\beta} c_{i\gamma} c_{i\delta}
+  = \csound^4 \bigl(\delta_{\alpha\beta}\delta_{\gamma\delta}
+  + \delta_{\alpha\gamma}\delta_{\beta\delta}
+  + \delta_{\alpha\delta}\delta_{\beta\gamma}\bigr). \label{eq:II_11_iso4}
+\end{align}
+Gerade \glref{eq:II_11_iso4} garantiert, dass das diskrete Gitter keine bevorzugte Koordinatenrichtung f\"ur die viskose Impulsdiffusion aufweist.
+
+\subsection{Makroskopische Momente und BGK-Gleichgewicht}
+Aus den neun lokalen Populationen $f_i$ gewinnt man Dichte $\rho$, Impulsdichte $\rho \vec{u}$ und Druck $p$ rein lokal als nulltes und erstes Moment:
+\begin{equation}
+  \rho = \sum_{i=0}^{8} f_i, \qquad
+  \rho u_\alpha = \sum_{i=0}^{8} f_i\,c_{i\alpha}, \qquad
+  p = \csound^2 \rho = \frac{\rho}{3}.
+  \label{eq:II_11_momente}
+\end{equation}
+Die diskrete Gleichgewichtsverteilung nach Bhatnagar, Gross und Krook (BGK, \cite{bhatnagar1954bgk,qian1992d2q9}) lautet als Taylor-Entwicklung der Maxwell-Boltzmann-Verteilung bis $\mathcal{O}(|\vec{u}|^2)$:
+\begin{equation}
+  \feq{i}(\rho, \vec{u})
+  = w_i\,\rho \left[
+    1 + \frac{\vec{c}_i \cdot \vec{u}}{\csound^2}
+      + \frac{(\vec{c}_i \cdot \vec{u})^2}{2\csound^4}
+      - \frac{\vec{u} \cdot \vec{u}}{2\csound^2}
+  \right]
+  = w_i\,\rho \left[
+    1 + 3(\vec{c}_i \cdot \vec{u})
+      + \frac{9}{2}(\vec{c}_i \cdot \vec{u})^2
+      - \frac{3}{2}(\vec{u} \cdot \vec{u})
+  \right].
+  \label{eq:II_11_feq}
+\end{equation}
+
+\begin{satzbox}[Kollisionsinvarianz und exakte Navier-Stokes-Viskosit\"at]
+\label{satz:II_11_chapman}
+F\"ur das D2Q9-BGK-Gleichgewicht \glref{eq:II_11_feq} gelten die exakten Erhaltungseigenschaften
+\begin{equation}
+  \sum_{i=0}^{8} \feq{i}(\rho,\vec{u}) = \rho, \qquad
+  \sum_{i=0}^{8} \feq{i}(\rho,\vec{u})\,c_{i\alpha} = \rho u_\alpha, \qquad
+  \sum_{i=0}^{8} \feq{i}(\rho,\vec{u})\,c_{i\alpha}c_{i\beta}
+  = \csound^2\rho\,\delta_{\alpha\beta} + \rho u_\alpha u_\beta.
+  \label{eq:II_11_eq_moments}
+\end{equation}
+Im Kollisionsschritt
+\begin{equation}
+  \fpost{i}(\vec{x}, t) = f_i(\vec{x}, t) + \omega\bigl(\feq{i}(\rho, \vec{u}) - f_i(\vec{x}, t)\bigr),
+  \qquad \omega = \frac{1}{\tauL},
+  \label{eq:II_11_bgk_collision}
+\end{equation}
+bleiben Masse und Impuls punktweise exakt erhalten. Im Grenzfall kleiner Knudsen-Zahlen $\varepsilon \ll 1$ und kleiner Mach-Zahlen $\mathrm{Ma} \ll 1$ ergibt die Chapman-Enskog-Entwicklung die Navier-Stokes-Gleichungen mit der kinematischen Gitterviskosit\"at
+\begin{equation}
+  \nuL = \csound^2 \left(\tauL - \frac{1}{2}\right)\Delta t
+       = \frac{1}{3}\left(\tauL - \frac{1}{2}\right)
+       = \frac{1}{3}\left(\frac{1}{\omega} - \frac{1}{2}\right)
+  \quad\text{(in Gittereinheiten $\Delta x = \Delta t = 1$)}.
+  \label{eq:II_11_chapman_nu}
+\end{equation}
+\end{satzbox}
+
+\begin{proof}
+Wir pr\"ufen zun\"achst \glref{eq:II_11_eq_moments} direkt \"uber die Tensorisotropien \glref{eq:II_11_iso0}--\glref{eq:II_11_iso4}:
+\begin{align*}
+  \sum_i \feq{i} &= \rho \sum_i w_i + 3\rho \sum_\alpha u_\alpha \underbrace{\sum_i w_i c_{i\alpha}}_{=0}
+    + \frac{9}{2}\rho \sum_{\alpha,\beta} u_\alpha u_\beta \underbrace{\sum_i w_i c_{i\alpha}c_{i\beta}}_{=\frac{1}{3}\delta_{\alpha\beta}}
+    - \frac{3}{2}\rho |\vec{u}|^2 \underbrace{\sum_i w_i}_{=1} \\
+  &= \rho + \frac{3}{2}\rho|\vec{u}|^2 - \frac{3}{2}\rho|\vec{u}|^2 = \rho.
+\end{align*}
+Beim ersten Moment verschwinden die geraden Summen $\sum_i w_i c_{i\gamma}$ und $\sum_i w_i c_{i\alpha}c_{i\beta}c_{i\gamma}$, sodass nur
+\[
+  \sum_i \feq{i} c_{i\gamma}
+  = 3\rho \sum_\alpha u_\alpha \sum_i w_i c_{i\alpha}c_{i\gamma}
+  = 3\rho \cdot \frac{1}{3} u_\gamma = \rho u_\gamma
+\]
+verbleibt. Beim zweiten Moment verschwindet der lineare Anteil; der vierte Tensor \glref{eq:II_11_iso4} mit $\csound^4 = 1/9$ liefert
+\[
+  \sum_i \feq{i} c_{i\alpha}c_{i\beta}
+  = \rho\left(1 - \frac{3}{2}|\vec{u}|^2\right)\frac{1}{3}\delta_{\alpha\beta}
+    + \frac{9}{2}\rho \sum_{\gamma,\delta} u_\gamma u_\delta \cdot \frac{1}{9}
+      (\delta_{\alpha\beta}\delta_{\gamma\delta} + \delta_{\alpha\gamma}\delta_{\beta\delta} + \delta_{\alpha\delta}\delta_{\beta\gamma})
+  = \frac{\rho}{3}\delta_{\alpha\beta} + \rho u_\alpha u_\beta.
+\]
+Damit ist $\sum_i (\fpost{i} - f_i) = \omega(\sum_i \feq{i} - \sum_i f_i) = 0$ und ebenso f\"ur den Impuls.
+
+F\"ur die Chapman-Enskog-Entwicklung f\"uhren wir den kleinen Entwicklungsparameter $\varepsilon$ (Knudsen-Zahl) ein und entwickeln
+\[
+  f_i = f_i^{(0)} + \varepsilon f_i^{(1)} + \varepsilon^2 f_i^{(2)} + \dots,
+  \qquad
+  \partial_t = \varepsilon \partial_{t_1} + \varepsilon^2 \partial_{t_2},
+  \qquad
+  \nabla = \varepsilon \nabla_1.
+\]
+Die Taylor-Entwicklung der diskreten Evolutionsgleichung $f_i(\vec{x}+\vec{c}_i, t+1) - f_i(\vec{x},t) = -\frac{1}{\tauL}(f_i - \feq{i})$ bis zur zweiten Ordnung in $\varepsilon$ ergibt:
+\begin{align*}
+  \mathcal{O}(\varepsilon^0):\quad & f_i^{(0)} = \feq{i}, \\
+  \mathcal{O}(\varepsilon^1):\quad & (\partial_{t_1} + \vec{c}_i\cdot\nabla_1) f_i^{(0)} = -\frac{1}{\tauL} f_i^{(1)}, \\
+  \mathcal{O}(\varepsilon^2):\quad & \partial_{t_2} f_i^{(0)} + \left(1 - \frac{1}{2\tauL}\right)(\partial_{t_1} + \vec{c}_i\cdot\nabla_1) f_i^{(1)} = -\frac{1}{\tauL} f_i^{(2)}.
+\end{align*}
+Der entscheidende Faktor $(1 - \frac{1}{2\tauL})$ entsteht durch Einsetzen von $-\frac{1}{\tauL}f_i^{(1)} = (\partial_{t_1}+\vec{c}_i\cdot\nabla_1)f_i^{(0)}$ in die quadratischen Terme $\frac{1}{2}(\partial_{t_1}+\vec{c}_i\cdot\nabla_1)^2 f_i^{(0)}$ der Taylor-Reihe. Summieren der $\mathcal{O}(\varepsilon^2)$-Gleichung gegen $c_{i\alpha}$ bringt wegen $\sum_i f_i^{(k)} c_{i\alpha} = 0$ ($k\ge 1$) den Nichtgleichgewichts-Spannungstensor $\Pi_{\alpha\beta}^{(1)} = \sum_i f_i^{(1)} c_{i\alpha} c_{i\beta}$ ins Spiel. Aus der $\mathcal{O}(\varepsilon^1)$-Gleichung erh\"alt man mit \glref{eq:II_11_iso4} bei kleinem $\mathrm{Ma}$ ($\mathcal{O}(u^3)$ vernachl\"assigt):
+\[
+  \Pi_{\alpha\beta}^{(1)}
+  = -\tauL \sum_i c_{i\alpha}c_{i\beta}(\partial_{t_1} + c_{i\gamma}\partial_{1,\gamma})\feq{i}
+  = -\tauL \csound^2 \rho \left(\partial_{1,\alpha} u_\beta + \partial_{1,\beta} u_\alpha\right).
+\]
+Multiplikation mit dem Vorfaktor $-(1 - \frac{1}{2\tauL})$ liefert im Impulssatz den viskosen Spannungstensor
+\[
+  \sigma'_{\alpha\beta} = \rho \csound^2 \left(\tauL - \frac{1}{2}\right)\left(\partial_\alpha u_\beta + \partial_\beta u_\alpha\right),
+\]
+woraus unmittelbar $\nuL = \csound^2(\tauL - \frac{1}{2})$ folgt. Der Term $-\frac{1}{2}$ ist ein rein diskreter Gitterartefakt (numerische Gegendiffusion durch den Zeitschritt $\Delta t = 1$) und erkl\"art, warum die Stabilit\"atsgrenze exakt bei $\tauL > 1/2$ ($\omega < 2$) liegt.
+\end{proof}
+
+\subsection{Umrechnung physikalischer Einheiten in Gittereinheiten}
+F\"ur eine physikalische Kavit\"at der Kantenl\"ange $H$, kinematischer Viskosit\"at $\nu_{\mathrm{phys}}$ und Deckelgeschwindigkeit $U_{\mathrm{phys}}$ muss man beim Aufsetzen auf ein $N\times N$-Gitter zwei \"Ahnlichkeitszahlen wahren: die Reynolds-Zahl $\mathrm{Re} = U_{\mathrm{phys}} H / \nu_{\mathrm{phys}} = U_L L / \nuL$ und die Inkompressibilit\"atsbedingung $\mathrm{Ma} = \sqrt{3}\,U_L \ll 1$. Man w\"ahlt $U_L$ (typisch $0{,}04 \le U_L \le 0{,}1$) und berechnet
+\begin{equation}
+  \nuL = \frac{U_L \, L}{\mathrm{Re}},
+  \qquad
+  \tauL = 3\,\nuL + \frac{1}{2},
+  \qquad
+  \omega = \frac{1}{\tauL}.
+  \label{eq:II_11_scaling}
+\end{equation}
+Die Gitterl\"ange $L$ h\"angt dabei von der Randbedingung ab: $L = N$ bei Halbweg-Bounce-Back (Wand auf halbem Gitterabstand au{\ss}erhalb der Randzelle) gegen\"uber $L = N - 1$ bei Knotenrandbedingungen wie Zou-He.
+
+\section{Randbedingungen im Vergleich: Bounce-Back, Zou-He und Gleichgewichtsfalle}
+\label{sec:II_11_raender}
+
+Nach dem Streaming auf das Innengitter sind an jeder Wandzelle drei einlaufende Populationen unbekannt, weil dort keine au{\ss}erhalb liegende Nachbarzelle existiert. F\"ur die Deckel-angetriebene Kavit\"at sind drei Randformulierungen gebr\"auchlich:
+
+\subsection{Halbweg-Bounce-Back mit Ladd-Impulskorrektur (exakt massenerhaltend)}
+Bei einer ruhenden Wand ($\vec{u}_w = \vec{0}$) auf halbem Abstand zwischen Fluidknoten $\vec{x}_f$ und Festk\"orperknoten prallt jede post-kollision\"are Population $\fpost{\bar{\imath}}(\vec{x}_f)$ mit genau umgekehrtem Impuls in denselben Fluidknoten zur\"uck:
+\begin{equation}
+  f_i(\vec{x}_f, t+1) = \fpost{\bar{\imath}}(\vec{x}_f, t).
+  \label{eq:II_11_bb_rest}
+\end{equation}
+Bewegt sich die Wand mit Geschwindigkeit $\vec{u}_w$ (z.\,B.\ $\vec{u}_w = (U_0, 0)\transpose$ am oberen Deckel f\"ur die einlaufenden Indizes $i \in \{4, 7, 8\}$ mit Gegenindizes $\bar{\imath} \in \{2, 5, 6\}$), erg\"anzt die Ladd-Korrektur \cite{ladd1994lbm} den Wandimpuls exakt zu:
+\begin{equation}
+  f_i(\vec{x}_f, t+1) = \fpost{\bar{\imath}}(\vec{x}_f, t)
+    - 2\,w_{\bar{\imath}}\,\rho_w\,\frac{\vec{c}_{\bar{\imath}} \cdot \vec{u}_w}{\csound^2}
+  = \fpost{\bar{\imath}}(\vec{x}_f, t)
+    + 6\,w_i\,\rho_w\,(\vec{c}_i \cdot \vec{u}_w),
+  \label{eq:II_11_ladd_bb}
+\end{equation}
+wobei $\rho_w$ die lokale Fluiddichte (oder die Referenzdichte $\rho_0 = 1$) bezeichnet. Da f\"ur den horizontal bewegten Norddeckel $\vec{c}_4\cdot \vec{u}_w = 0$ gilt und bei $\vec{c}_7\cdot\vec{u}_w = -U_0$, $\vec{c}_8\cdot\vec{u}_w = +U_0$ sich die Korrekturterme $-6 w_7 \rho_w U_0 + 6 w_8 \rho_w U_0 = 0$ exakt aufheben, wird \emph{keine einzige Masseeinheit} k\"unstlich erzeugt oder vernichtet!
+
+\subsection{Zou-He-Geschwindigkeitsrandbedingung (Knoten-exakt)}
+Alternativ sitzen bei Zou-He die physikalischen R\"ander exakt auf den Randknoten ($L = N - 1$). Am oberen Deckel mit vorgegebener Geschwindigkeit $(u_x, u_y) = (U_{\mathrm{lid}}, 0)$ sind nach dem Streaming $f_0, f_1, f_2, f_3, f_5, f_6$ bekannt und $f_4, f_7, f_8$ gesucht. Aus den beiden Momentengleichungen f\"ur $\rho u_y = 0$ und $\rho$ folgt zun\"achst durch Subtraktion der bekannten von den unbekannten Nord/S\"ud-Str\"omen:
+\begin{equation}
+  \rho = f_0 + f_1 + f_3 + 2\bigl(f_2 + f_5 + f_6\bigr).
+  \label{eq:II_11_zouhe_rho}
+\end{equation}
+Durch Annahme eines Bounce-Back des \emph{Nichtgleichgewichtsanteils} normal zur Wand ($f_4 - \feq{4} = f_2 - \feq{2} \Rightarrow f_4 = f_2$ bei $u_y = 0$) sowie Abgleich der $x$-Impulsbilanz erh\"alt man nach \texttt{cavity\_d2q9.cpp}:
+\begin{align}
+  f_4 &= f_2, \label{eq:II_11_zouhe_f4} \\
+  f_7 &= f_5 + \frac{1}{2}(f_1 - f_3) - \frac{1}{2}\,\rho\,U_{\mathrm{lid}}, \label{eq:II_11_zouhe_f7} \\
+  f_8 &= f_6 - \frac{1}{2}(f_1 - f_3) + \frac{1}{2}\,\rho\,U_{\mathrm{lid}}. \label{eq:II_11_zouhe_f8}
+\end{align}
+Summiert man $f_4 + f_7 + f_8$, ergibt sich $f_2 + f_5 + f_6$ und die Summe aller neun Populationen stimmt exakt mit \glref{eq:II_11_zouhe_rho} \"uberein. Lediglich durch die Kopplung an den lokalen Druck an Ecken treten sehr kleine Randeffekte von $\mathcal{O}(10^{-4})$ auf.
+
+\begin{fehlerquelle}[Gleichgewichts-Randbedingung am Deckel (\texttt{equilibrium}-Falle)]
+Ein historisch verbreiteter Lehrbuch- und Benchmark-Fehler (M2-Befund \texttt{M2-SOL-006}) setzt am oberen Deckel schlicht alle neun Populationen auf $f_i \gets \feq{i}(\rho_{\mathrm{loc}}, U_{\mathrm{lid}}, 0)$ oder verwendet eine feste Referenzdichte $\rho_0=1$ ohne Korrektur des durch $f_2, f_5, f_6$ einlaufenden vertikalen Impulses. Damit ist der vertikale Fluss $f_2 + f_5 + f_6 - (f_4 + f_7 + f_8)$ nicht mehr null: Bei $\mathrm{Re} = 100$ verliert die geschlossene Kavit\"at systematisch Masse --- im Projektbenchmark $-0{,}86\,\%$ bei $9^2$, $-9{,}23\,\%$ bei $65^2$ und $-1{,}90\,\%$ bei $257^2$ Knoten! Nur Half-Way Bounce-Back + Ladd oder sauber geschlossene Zou-He-Ecken bleiben physikalisch konsistent.
+\end{fehlerquelle}
+
+\bookfigure[0.96]{../../figures/band2/fig_II_11_lbm_d2q9.pdf}{D2Q9-Gittergeometrie, BGK-Kollisions- und Streaming-Zyklus, Wandbehandlungen (Halbweg-Bounce-Back/Ladd vs.\ Zou-He) sowie resultierende Massenbilanz einer geschlossenen Kavit\"at (nach M2/M3-Laufdaten).}{fig:II_11}
+
+% ------------------------------------------------------------------
+% LEVEL D: Algorithmen
+% ------------------------------------------------------------------
+\section{Algorithmische Umsetzung des D2Q9-BGK-L\"osers}
+\label{sec:II_11_algorithmus}
+
+\begin{algorithmus}[Ein Zeitschritt eines D2Q9-BGK-Solvers mit Pull-Streaming und Randbehandlung]
+\label{alg:II_11_d2q9_step}
+\begin{lstlisting}[language=C++, basicstyle=\ttfamily\small]
+// Layout SoA oder AoS; f[idx(x, y, k)] und f_next[...] getrennt (Double-Buffering)
+// Konstanten: kCx[9], kCy[9], kOpp[9], kW[9]
+
+for (int y = 0; y < N; ++y) {
+  for (int x = 0; x < N; ++x) {
+    // 1. Makroskopische Momente aus f(x, y, :)
+    double rho = 0.0, ux = 0.0, uy = 0.0;
+    for (int k = 0; k < 9; ++k) {
+      const double fk = f[idx(x, y, k)];
+      rho += fk;
+      ux  += fk * kCx[k];
+      uy  += fk * kCy[k];
+    }
+    const double inv_rho = 1.0 / rho;
+    ux *= inv_rho;
+    uy *= inv_rho;
+    const double u2 = ux * ux + uy * uy;
+
+    // 2. BGK-Kollision und Push-Streaming ins Innere
+    for (int k = 0; k < 9; ++k) {
+      const double cu   = kCx[k] * ux + kCy[k] * uy;
+      const double feq  = kW[k] * rho * (1.0 + 3.0*cu + 4.5*cu*cu - 1.5*u2);
+      const double fpost = f[idx(x, y, k)] + omega * (feq - f[idx(x, y, k)]);
+      const int nx = x + kCx[k];
+      const int ny = y + kCy[k];
+      if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
+        f_next[idx(nx, ny, k)] = fpost;
+      } else {
+        // Halbweg-Bounce-Back + Ladd fuer Deckel (ny == N)
+        const double lid_corr = (ny == N) ? 6.0 * kW[k] * rho * kCx[k] * u_lid : 0.0;
+        f_next[idx(x, y, kOpp[k])] = fpost - lid_corr;
+      }
+    }
+  }
+}
+std::swap(f, f_next);
+\end{lstlisting}
+\end{algorithmus}
+
+Beachte das Minuszeichen in der Bounce-Back-Zuweisung \texttt{fpost - lid\_corr}: Beim Verlassen \"uber den Deckel ($ny = N$) zeigt $\vec{c}_k$ nach Norden ($k \in \{2,5,6\}$), sodass $\vec{c}_k \cdot \vec{u}_w = kCx[k] \cdot u_{\mathrm{lid}}$ positiv f\"ur $k=5$ ($+1$) und negativ f\"ur $k=6$ ($-1$) ist; die r\"ucklaufende Richtung ist $k_{\mathrm{opp}} = 7$ bzw.\ $8$ mit $\vec{c}_{k_{\mathrm{opp}}} = -\vec{c}_k$, was exakt \glref{eq:II_11_ladd_bb} entspricht. Im Projektbenchmark \texttt{cavity\_d2q9.cpp} (Zou-He-Variante) wird stattdessen nach dem reinen Pull-Streaming auf dem Rand eine gesonderte Zou-He-Schleife ausgef\"uhrt.
+
+% ------------------------------------------------------------------
+% LEVEL E: Handrechenbeispiele
+% ------------------------------------------------------------------
+\section{Handrechenbeispiele}
+\label{sec:II_11_beispiele}
+
+\begin{rechenbeispiel}[Gitterumrechnung und Stabilit\"atspr\"ufung f\"ur eine Wasser-Kavit\"at]
+\label{bsp:II_11_scaling}
+Eine Mikrofluidik-Kavit\"at der Kantenl\"ange $H = 10\,\mathrm{mm}$ sei mit Wasser ($\nu_{\mathrm{phys}} = 10^{-6}\,\mathrm{m}^2/\mathrm{s}$) bei $\mathrm{Re} = 100$ gef\"ullt. Berechnet werden sollen die physikalische Deckelgeschwindigkeit $U_{\mathrm{phys}}$ sowie die Gitterparameter f\"ur eine Diskretisierung mit $N = 100$ Zellen (Halbweg-Bounce-Back) bei einer gew\"ahlten Gittergeschwindigkeit $U_L = 0{,}05$.
+
+\textbf{L\"osung:}
+\begin{enumerate}
+  \item \emph{Physikalische Geschwindigkeit:}
+  \[
+    U_{\mathrm{phys}} = \frac{\mathrm{Re}\,\nu_{\mathrm{phys}}}{H}
+    = \frac{100 \cdot 10^{-6}\,\mathrm{m}^2/\mathrm{s}}{10^{-2}\,\mathrm{m}}
+    = 0{,}01\,\mathrm{m}/\mathrm{s} = 10\,\mathrm{mm}/\mathrm{s}.
+  \]
+  \item \emph{Mach-Zahl-Check:}
+  \[
+    \mathrm{Ma} = \frac{U_L}{\csound} = \sqrt{3}\cdot 0{,}05 \approx 0{,}0866 \ll 0{,}3.
+  \]
+  Die Inkompressibilit\"atsbedingung $\mathcal{O}(\mathrm{Ma}^2) \approx 0{,}75\,\%$ ist sicher erf\"ullt.
+  \item \emph{Gitterviskosit\"at und Relaxationsparameter} (mit $L = N = 100$):
+  \[
+    \nuL = \frac{U_L \, L}{\mathrm{Re}} = \frac{0{,}05 \cdot 100}{100} = 0{,}05,
+    \qquad
+    \tauL = 3\nuL + \frac{1}{2} = 0{,}15 + 0{,}5 = 0{,}65,
+    \qquad
+    \omega = \frac{1}{0{,}65} \approx 1{,}5385.
+  \]
+  Da $\tauL = 0{,}65 > 0{,}5$, arbeitet der BGK-L\"oser im stabilen Bereich; eine physikalische Zeitspanne $T = H/U_{\mathrm{phys}} = 1\,\mathrm{s}$ entspricht dabei $T / \Delta t = (U_{\mathrm{phys}}/H) / (U_L/L) \cdot \dots = L / U_L = 2000$ Zeitschritten mit $\Delta t = 5 \cdot 10^{-4}\,\mathrm{s}$.
+\end{enumerate}
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}[Einzelner Zou-He-Randknoten am bewegten Norddeckel]
+\label{bsp:II_11_zouhe}
+An einem inneren Deckelknoten sei die Deckelgeschwindigkeit $U_{\mathrm{lid}} = 0{,}1$. Nach dem Streaming seien die sechs bekannten Populationen gegeben durch
+\[
+  f_0 = 0{,}440, \quad f_1 = 0{,}115, \quad f_3 = 0{,}105, \quad
+  f_2 = 0{,}110, \quad f_5 = 0{,}028, \quad f_6 = 0{,}026.
+\]
+Bestimme die Dichte $\rho$ und die drei fehlenden nach unten laufenden Populationen $f_4, f_7, f_8$ nach Zou-He.
+
+\textbf{L\"osung:}
+\begin{enumerate}
+  \item \emph{Dichte nach \glref{eq:II_11_zouhe_rho}:}
+  \[
+    \rho = 0{,}440 + 0{,}115 + 0{,}105 + 2(0{,}110 + 0{,}028 + 0{,}026)
+         = 0{,}660 + 2(0{,}164) = 0{,}988.
+  \]
+  \item \emph{Unbekannte Populationen nach \glref{eq:II_11_zouhe_f4}--\glref{eq:II_11_zouhe_f8}:}
+  Mit $\frac{1}{2}(f_1 - f_3) = \frac{1}{2}(0{,}010) = 0{,}005$ und $\frac{1}{2}\rho U_{\mathrm{lid}} = 0{,}5 \cdot 0{,}988 \cdot 0{,}1 = 0{,}0494$ folgt:
+  \begin{align*}
+    f_4 &= f_2 = 0{,}110, \\
+    f_7 &= 0{,}028 + 0{,}005 - 0{,}0494 = -0{,}0164 \text{ (unphysikalisch negativ!)}, \\
+    f_8 &= 0{,}026 - 0{,}005 + 0{,}0494 = 0{,}0704.
+  \end{align*}
+  Die negative Population $f_7$ signalisiert hier unmittelbar, dass $U_{\mathrm{lid}} = 0{,}1$ bei der gew\"ahlten Zustandsasymmetrie zu gro{\ss} ist --- ein klassischer Fr\"uhwarnindikator f\"ur zu hohe Gitter-Mach-Zahlen. F\"ur $U_{\mathrm{lid}} = 0{,}04$ hingegen wird $\frac{1}{2}\rho U_{\mathrm{lid}} = 0{,}01976$ und damit $f_7 = 0{,}01324 > 0$, $f_8 = 0{,}04076 > 0$.
+  \item \emph{Momentenprobe} (f\"ur $U_{\mathrm{lid}} = 0{,}04$):
+  \[
+    \sum_{i=0}^{8} f_i = 0{,}824 + 0{,}110 + 0{,}01324 + 0{,}04076 = 0{,}988 = \rho,
+  \]
+  \begin{align*}
+    \rho u_x &= (f_1 + f_5 + f_8) - (f_3 + f_6 + f_7) \\
+             &= (0{,}115 + 0{,}028 + 0{,}04076) - (0{,}105 + 0{,}026 + 0{,}01324) \\
+             &= 0{,}18376 - 0{,}14424 = 0{,}03952 = \rho \cdot 0{,}04,
+  \end{align*}
+  \[
+    \rho u_y = (f_2 + f_5 + f_6) - (f_4 + f_7 + f_8) = 0{,}164 - 0{,}164 = 0.
+  \]
+  Alle drei makroskopischen Randbedingungen sind auf Maschinenpr\"azision erf\"ullt.
+\end{enumerate}
+\end{rechenbeispiel}
+
+% ------------------------------------------------------------------
+% LEVEL F: Empirische Verifikation (M2 & M3 & Legacy-Referenzwerte)
+% ------------------------------------------------------------------
+\section{Empirische Verifikation: Viskosit\"atskonvergenz, Couette und Massenbilanz}
+\label{sec:II_11_empirie}
+
+Ein professioneller LBM-Solver wird niemals nur anhand sch\"oner Wirbelbilder beurteilt, sondern durch dreistufige quantitative Tests verifiziert:
+
+\subsection{Abklingende Scherwelle (Chapman-Enskog-Nachweis) und Couette-Profil}
+Eine periodische Scherwelle $u_x(y,0) = u_0 \sin(2\pi y / N)$ im $N\times N$-Toroid zerf\"allt analytisch mit $u_x(y,t) = u_0 e^{-\nuL (2\pi/N)^2 t}\sin(2\pi y/N)$. Bei gew\"ahltem $\tauL = 0{,}8$ lautet die Sollviskosit\"at $\nu_{\mathrm{soll}} = (0{,}8 - 0{,}5)/3 = 0{,}1$. Die in \cite{breitenecker2007cp2,argesim_benchmarks} durchgef\"uhrte Messung ergibt:
+\begin{itemize}
+  \item $N = 16$: $\nu_{\mathrm{gemessen}} = 0{,}10083287$ ($0{,}83\,\%$ Abweichung durch $\mathcal{O}(k^4)$-Diskretisierung),
+  \item $N = 32$: $\nu_{\mathrm{gemessen}} = 0{,}10020626$ ($0{,}21\,\%$ Abweichung, exakt quadratische $4\times$-Abnahme mit $N^{-2}$).
+\end{itemize}
+Im ebenen Couette-Kanal ($N = 8$, $U = 0{,}04$, $\nuL = 0{,}1$, $704$ Zeitschritte) erreicht die Halbweg-Bounce-Back-Wand exakt die analytische Gerade bis auf $1{,}12 \cdot 10^{-5}\,U$ Residuum.
+
+\subsection{Angetriebene Kavit\"at: M2/M3-Massenerhaltung vs.\ Zou-He und CEA-Wismar}
+\tabref{tab:II_11_cavity_mass} stellt die Projektmessungen f\"ur die angetriebene Kavit\"at bei $\mathrm{Re} = 100$ zusammen:
+
+\begin{table}[htbp]
+\centering
+\caption{Massenbilanz und Zentrumsfeld der D2Q9-Kavit\"at ($\mathrm{Re}=100$) unter verschiedenen Randbedingungen (Legacy-Studie $48^2$ sowie M2/M3-L\"aufe \texttt{M2-SOL-006} und \texttt{m3\_perf\_scaling\_study.json}).}
+\label{tab:II_11_cavity_mass}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Gitter / Schritte & Randbehandlung & Rel.\ Massenabweichung & Zentrum $u_c$ & Befund \\
+\midrule
+$9^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-0{,}86\,\%$ & --- & Masse geht verloren \\
+$65^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-9{,}23\,\%$ & --- & Schwerer Bilanzdefekt \\
+$257^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-1{,}90\,\%$ & --- & Nicht konservativ \\
+\midrule
+$48^2$, $500$ Schr. & Halbweg-Bounce-Back & $4{,}62 \cdot 10^{-14}$ & $-0{,}06694$ & Exakt massenerhaltend \\
+$48^2$, $500$ Schr. & Zou-He (Knotenrand) & $9{,}97 \cdot 10^{-6}$ & $-0{,}06809$ & Eckenfehler $\mathcal{O}(10^{-5})$ \\
+$65^2$, $400$ Schr. (M3) & Zou-He ($\omega = 1{,}4451$) & $3{,}52 \cdot 10^{-4}$ & $-0{,}01089$ & AoS = SoA bis $<10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Im M3-Referenzlauf (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) betr\"agt die Anfangsmasse exakt $4225{,}000000$ und die Endmasse nach $400$ Schritten $4226{,}488719$ ($\Delta m / m_0 = 3{,}524\cdot 10^{-4}$, $\rho \in [0{,}88491, 1{,}16272]$, kinetische Energie $1{,}040233$, Mittelpunktsgeschwindigkeit $(u_c, v_c) = (-0{,}010888, +0{,}000761)$). Besonders wichtig: Zwischen AoS- und SoA-Datenlayout bleibt die maximale Dichtedifferenz unter $10^{-12}$ --- die numerische L\"osung ist layout-invariant.
+
+% ------------------------------------------------------------------
+% LEVEL G: Anwendungsleitfaden und Grenzen
+% ------------------------------------------------------------------
+\section{Anwendungsleitfaden und Grenzen der LBM}
+\label{sec:II_11_grenzen}
+
+\begin{itemize}
+  \item \textbf{Wann LBM (D2Q9) \"uberlegen ist:} Komplexe, por\"ose oder zeitlich bewegte Geometrien (da Wandzellen nur ein Boolean-Flag im Bounce-Back ben\"otigen), explizite massiv-parallele GPUs oder SIMD-Vektorisierung (da keine globale lineare Systeml\"osung anf\"allt) sowie schwach kompressible isotherme Str\"omungen mit $\mathrm{Ma} < 0{,}15$.
+  \item \textbf{Wann klassische FDM/FVM/FEM besser sind:} Station\"are oder stark steife diffusionsdominierte Probleme (bei denen ein impliziter Mehrgitter- oder DST-L\"oser die Zeitschritt-Grenze $\mathrm{Fo} \sim 1$ durchbricht), stark kompressible \"Uberschallstr\"omungen mit St\"o{\ss}en sowie Probleme mit extrem hohen Prandtl- oder Reynolds-Zahlen ohne Turbulenzmodell, da BGK bei $\tauL \to 0{,}5$ instabil wird und ein MRT- (Multiple Relaxation Time) oder Entropic-Kollisionsoperator n\"otig w\"are.
+  \item \textbf{Lab-Verweis:} Im zugeh\"origen Praktikum (siehe \texttt{labs/kavitaet\_kleingitter}, \texttt{labs/kavitaet\_vollgitter} und \texttt{labs/kavitaet\_verlauf} in \volref[Abschn.~III.5]{III}{ch:III_5}) wird der schrittweise Vergleich zwischen Halbweg-Bounce-Back, Zou-He und der fehlerhaften \texttt{equilibrium}-Randbedingung experimentell durchgef\"uhrt.
+\end{itemize}
+
+\begin{laborbox}[Referenz-Kernel und Kavit\"ats-Praktika (\texttt{cavity\_d2q9.cpp} und \texttt{labs/kavitaet\_*})]
+Alle in diesem Kapitel gezeigten Verifikationsl\"aufe basieren auf \texttt{argesim\_benchmarks/kernels/cavity\_d2q9.cpp} sowie \texttt{argesim\_benchmarks/models/cp2\_parallel\_and\_distributed.py}. Die zugeh\"origen Praktikumslabs \texttt{labs/kavitaet\_kleingitter}, \texttt{labs/kavitaet\_vollgitter} und \texttt{labs/kavitaet\_verlauf} (\volref[Abschn.~III.5]{III}{ch:III_5}) untersuchen schrittweise die Massenerhaltung zwischen Halbweg-Bounce-Back, Zou-He und der nicht-konservativen \texttt{equilibrium}-Randbedingung.
+\end{laborbox}
+
+% ------------------------------------------------------------------
+% LEVEL H: Ueberpruefungsfragen und Uebungen
+% ------------------------------------------------------------------
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.11]
+
+\begin{aufgabe}[Basis]{Isotropiepr\"ufung der D2Q9-Gewichte}
+\label{ex:II_11_1}
+Beweisen Sie durch direkte Auswertung der Summen \glref{eq:II_11_iso4} f\"ur die Komponenten $(\alpha,\beta,\gamma,\delta) = (x,x,x,x)$ und $(\alpha,\beta,\gamma,\delta) = (x,x,y,y)$, dass die D2Q9-Gewichte $w_0 = 4/9$, $w_{1..4} = 1/9$ und $w_{5..8} = 1/36$ mit $\csound^2 = 1/3$ genau die vierte Isotropie-Bedingung erf\"ullen. \loesungsverweis[II]{sol:II_11_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Analyse]{BGK-Stabilit\"at und Zeitschrittbedarf bei hoher Reynolds-Zahl}
+\label{ex:II_11_2}
+Eine quadratische Kavit\"at wird auf einem $256 \times 256$-Gitter (Halbweg-Bounce-Back, $L = 256$) bei $\mathrm{Re} = 3200$ simuliert.
+\begin{enumerate}
+  \item[(a)] Berechnen Sie $\nuL$ und $\tauL$ f\"ur $U_L = 0{,}05$.
+  \item[(b)] Wie nah liegt $\tauL$ an der Stabilit\"atsgrenze $\tauL = 0{,}5$, und wie viele Zeitschritte werden f\"ur eine dimensionslose Umw\"alzzeit $t^* = U_L T / L = 40$ ben\"otigt?
+  \item[(c)] Begr\"unden Sie, warum man f\"ur noch h\"ohere $\mathrm{Re}$ eher $L$ erh\"ohen muss statt $U_L$ beliebig abzusenken.
+\end{enumerate}
+\loesungsverweis[II]{sol:II_11_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Herleitung]{Zou-He-Randbedingung an einer ruhenden Westwand}
+\label{ex:II_11_3}
+Leiten Sie analog zu \glref{eq:II_11_zouhe_rho}--\glref{eq:II_11_zouhe_f8} die Zou-He-Formeln f\"ur eine \emph{ruhende} linke Wand ($x = 0$, $u_x = u_y = 0$) her, an der nach dem Streaming $f_1, f_5, f_8$ unbekannt sind, und zeigen Sie explizit, dass $\sum_{i=0}^{8} f_i = \rho$ gilt. \loesungsverweis[II]{sol:II_11_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Synthese]{Massenerhaltung bei Halbweg-Bounce-Back mit Ladd-Korrektur}
+\label{ex:II_11_4}
+Beweisen Sie allgemein f\"ur eine vollst\"andig umschlossene $N \times N$-Kavit\"at mit beliebiger horizontaler Deckelgeschwindigkeit $U_{\mathrm{lid}}$ (unten/links/rechts ruhend), dass ein vollst\"andiger Kollisions- und Bounce-Back-Streaming-Zyklus nach Algorithmus~\ref{alg:II_11_d2q9_step} die Gesamtmasse $M(t) = \sum_{x,y}\sum_{k=0}^{8} f_k(x,y,t)$ exakt erh\"alt, sofern die Ecken konsistent behandelt werden. Welche Zusatzbedingung gilt am rechten/linken Eckpunkt des Deckels? \loesungsverweis[II]{sol:II_11_4}
+\end{aufgabe}
+
+\end{uebungsblock}

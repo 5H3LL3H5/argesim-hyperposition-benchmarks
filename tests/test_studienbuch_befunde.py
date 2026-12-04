@@ -260,7 +260,7 @@ class FindingTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Checkout ist"):
                 audit.checkout_commit(root, "0" * 40)
             pdf.write_bytes(b"changed")
-            with self.assertRaisesRegex(ValueError, "geändert"):
+            with self.assertRaisesRegex(ValueError, "ge\u00e4ndert"):
                 audit.checkout_commit(root, head)
 
     def test_report_only_and_release_exit_codes(self):

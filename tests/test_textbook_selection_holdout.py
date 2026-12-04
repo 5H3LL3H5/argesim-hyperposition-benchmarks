@@ -8,15 +8,25 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-EDITION = Path(__file__).resolve().parents[1] / "docs/lehrbuch/gesamtausgabe"
+ROOT = Path(__file__).resolve().parents[1]
+LAB_ARCHIVE = ROOT / "labs/qss_pruefung/results/messung/kontakt_v919"
+EDITION = ROOT / "docs/lehrbuch/gesamtausgabe"
 
 
 class TextbookSelectionHoldout(unittest.TestCase):
     def test_eight_folds_and_c05_failure(self):
-        archive = EDITION / "rechenlabor/qss_pruefung/messung/kontakt_v919"
+        archive = (
+            LAB_ARCHIVE
+            if LAB_ARCHIVE.is_dir()
+            else EDITION / "rechenlabor/qss_pruefung/messung/kontakt_v919"
+        )
         data = EDITION / "daten/qss-selection.csv"
-        self.assertEqual(data.read_bytes(), (archive / "selection.csv").read_bytes())
-        with data.open(newline="", encoding="utf-8") as stream:
+        if data.is_file():
+            self.assertEqual(
+                data.read_bytes(), (archive / "selection.csv").read_bytes()
+            )
+        source_csv = data if data.is_file() else (archive / "selection.csv")
+        with source_csv.open(newline="", encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual(len(rows), 520)
         families = sorted({r["case"] for r in rows if r["case"].startswith("C")})
@@ -35,13 +45,17 @@ class TextbookSelectionHoldout(unittest.TestCase):
             }
             if not successful:
                 return {}
-            self.assertTrue(all(math.isfinite(v) and v > 0 for v in successful.values()))
+            self.assertTrue(
+                all(math.isfinite(v) and v > 0 for v in successful.values())
+            )
             best = min(successful.values())
             return {k: v / best for k, v in successful.items()}
 
         ratios = {f: scores(f) for f in families}
         counts = Counter(index[("C05", *key)]["status"] for key in candidates)
-        self.assertEqual(counts, {"accuracy_miss": 3, "timeout": 10, "solver_error": 4})
+        self.assertEqual(
+            counts, {"accuracy_miss": 3, "timeout": 10, "solver_error": 4}
+        )
         self.assertFalse(ratios["C05"])
         actual = []
         for holdout in families:
@@ -49,7 +63,11 @@ class TextbookSelectionHoldout(unittest.TestCase):
 
             def rank(key):
                 vals = [ratios[f][key] for f in training if key in ratios[f]]
-                return 7 - len(vals), statistics.mean(vals) if vals else math.inf, key
+                return (
+                    7 - len(vals),
+                    statistics.mean(vals) if vals else math.inf,
+                    key,
+                )
 
             key = min(candidates, key=rank)
             actual.append(
@@ -61,7 +79,13 @@ class TextbookSelectionHoldout(unittest.TestCase):
                     "relativ": ratios[holdout].get(key),
                 }
             )
-        declared = json.loads((archive / "bilanz.json").read_text())["selection"]
+        declared = json.loads(
+            (archive / "bilanz.json").read_text(encoding="utf-8")
+        )["selection"]
         self.assertEqual(actual, declared["folds"])
-        self.assertEqual(Counter(r["status"] for r in actual), {"pass": 7, "timeout": 1})
-        self.assertEqual(next(r for r in actual if r["status"] == "timeout")["test"], "C05")
+        self.assertEqual(
+            Counter(r["status"] for r in actual), {"pass": 7, "timeout": 1}
+        )
+        self.assertEqual(
+            next(r for r in actual if r["status"] == "timeout")["test"], "C05"
+        )

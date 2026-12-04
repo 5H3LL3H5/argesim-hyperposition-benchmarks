@@ -1,0 +1,93 @@
+% =============================================================================
+% Band II, Frontmatter: Vorwort, Werkaufbau, Didaktik, Leitbeispiele & Vertraege
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter*{Vorwort zu Band~II und Leseanleitung}
+\addcontentsline{toc}{chapter}{Vorwort zu Band~II und Leseanleitung}
+\markboth{Vorwort zu Band~II und Leseanleitung}{}
+\label{sec:band2_vorwort}
+
+Ein numerischer Integrator darf die Physik nicht erraten, und ein physikalisches Modell darf keine verborgenen L\"oserdetails voraussetzen. In \volref[Band~I]{I}{ch:I_1} standen die physikalische Bilanzierung, die mathematische Modellklasse und die Grundlagen von Konsistenz, Stabilit\"at und Konvergenz im Mittelpunkt. Doch zwischen einer eleganten Runge--Kutta-Formel auf dem Papier und einem belastbaren, schnellen und pr\"ufbaren Simulationsprogramm liegt ein eigener Konstruktionsschritt --- die \textbf{Solvertechnik}.
+
+Schon ein vermeintlich harmloser Fehler in der Softwarearchitektur zerst\"ort h\"ohere Konvergenzordnungen oder macht Vergleichsstudien wertlos:
+\begin{itemize}
+  \item Ver\"andert die rechte Seite $\statevec{f}(t,\statevec{y})$ w\"ahrend eines sp\"ater verworfenen Adaptionsschritts einen versteckten Z\"ahler oder Cache, verf\"alscht sie schon beim harmonischen Oszillator (\texttt{rk45}) den Endzustand um fast eine volle Einheit (\kapref{ch:II_1}, \abbref{fig:II_01}).
+  \item Reicht eine Wurzelklammer bei gro{\ss}en Simulationszeiten $t = 10^8\unit{s}$ bis an die Maschinengenauigkeit heran, h\"angt eine naive Nullstellensuche in einer Endlosschleife, sofern keine explizite ULP-Grenze greift (\kapref{ch:II_5}).
+  \item Verarbeitet ein ereignisdiskreter Scheduler zwei gleichzeitige Ausgaben bei $t = 0{,}25\unit{s}$ sequentiell statt in superdichter Zeit, entsteht ein k\"unstlicher Steigungsfehler von $\pm 1/4$, der von der willk\"urlichen Registrierungsreihenfolge abh\"angt (\kapref{ch:II_6}).
+\end{itemize}
+
+Band~II dieses Lehrwerks macht diese unsichtbare Schicht zwischen Mathematik und Hochleistungsrechnen systematisch sichtbar: von zustandslosen Funktionsvertr\"agen und eingebetteten Schrittschleifen \"uber implizite Newton-Krylov-Verfahren, DAE-Projektionen, Ereignis- und DEVS-Kerne bis zu Quantized-State-Systemen (QSS), Ereigniskalendern, paralleler ereignisdiskreter Simulation (PDES), Lattice-Boltzmann-Str\"omungsl\"osern (D2Q9) und speicher- sowie parallelisierungsgerechtem Performance Engineering.
+
+\section*{Aufbau von Band~II --- Solvertechnik}
+\label{sec:band2_aufbau}
+
+Die zw\"olf Kapitel von Band~II gliedern sich in zwei eng verzahnte Schwerpunkte:
+\begin{enumerate}
+  \item \textbf{Kontinuierliche, algebraische und hybride Zeitintegrationskerne (\kapref{ch:II_1}--\kapref{ch:II_6}):}
+  \begin{itemize}
+    \item \emph{\kapref{ch:II_1}:} Softwarearchitektur, \emph{Separation of Concerns}, zustandslose vs.\ zustandsbehaftete RHS-Vertr\"age in Python und C++20 (\texttt{rhs\_vertrag.cpp}), Null-Allokations-Pr\"ufung und Event-Protokolle.
+    \item \emph{\kapref{ch:II_2}:} Implementierung klassischer und adaptiver ODE-Solver, FSAL-Stufen\-wieder\-ver\-wen\-dung, Toleranzskalierung, Schrittablehnung, PI-Schritt\-weiten\-regler sowie kubische Hermite-Ausgabe inklusive Intervall- und Taylor-Rest\-schranken.
+    \item \emph{\kapref{ch:II_3}:} Implementierung impliziter Solver (\texttt{ESDIRK32}, \texttt{Radau~IIA}, \texttt{BDF}), analytische, gef\"arbte finite und automatische Jacobi-Matrizen, dicht/bandstrukturierte LU-, Cholesky- und Krylov-L\"oser sowie vereinfachte Newton-Iteration.
+    \item \emph{\kapref{ch:II_4}:} DAE-Residualform nach IDAS, konsistente Initialisierung mit ged\"ampftem Newton-Verfahren, Index-1/2/3-Struktur, Baumgarte-Stabilisierung samt Jordan-Grenze und das symplektische \texttt{RATTLE}-Verfahren.
+    \item \emph{\kapref{ch:II_5}:} Ereignislokalisierung, Vorzeichenwechsel-Isolierung, gesch\"utzte Brent--Dekker-Suche mit asymmetrischer ULP-Grenze (\texttt{EventBracket}), Zustandsspr\"unge, Saltation und Dimensionswechsel zwischen Modi.
+    \item \emph{\kapref{ch:II_6}:} Grundlagen ereignisdiskreter Simulation (DES), atomare und gekoppelte DEVS-Formalismen, Abschluss unter Kopplung, superdichte Zeit (\texttt{HyperTime}) und deterministische Kausalketten.
+  \end{itemize}
+  \item \textbf{Quantisierte Systeme, Kalender, PDES, LBM und HPC (\kapref{ch:II_7}--\kapref{ch:II_12}):}
+  \begin{itemize}
+    \item \emph{\kapref{ch:II_7}--\kapref{ch:II_8}:} Quantized State Systems (\texttt{QSS1}--\texttt{QSS4}) mit Hysterese und DEVS-Abbildung sowie steife Varianten (\texttt{BQSS}, \texttt{CQSS}, \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{eLIQSS}, \texttt{CheQSS}, hybrides \texttt{LIQSS-BDF}).
+    \item \emph{\kapref{ch:II_9}--\kapref{ch:II_10}:} Ereigniskalender (bin\"are, indizierte und $d$-\"are Heaps, Calendar/Ladder Queues, Versionierung/Lazy Cancellation) sowie parallele und verteilte Simulation (PDES) mit konservativer Lookahead- und optimistischer Time-Warp-Synchronisation.
+    \item \emph{\kapref{ch:II_11}--\kapref{ch:II_12}:} R\"aumliche PDE-Datenstrukturen, Lattice-Boltzmann-Verfahren (\texttt{D2Q9}, BGK, Bounce-Back, Zou--He) sowie Speicherlayouts (AoS/SoA), Cache-Lokalit\"at, Vektorisierung, physische Kerne vs.\ SMT, Amdahl/Gustafson/Karp--Flatt und systematische Softwareverifikation.
+  \end{itemize}
+\end{enumerate}
+
+\section*{Das 8-Ebenen-Didaktikmodell in der Solvertechnik}
+\label{sec:band2_didaktik}
+
+Auch Band~II folgt verbindlich dem aus Band~I vertrauten achtstufigen Aufbau (Ebenen~A bis~H): Jedes Kapitel startet mit einer physikalisch oder softwaretechnisch motivierten \textbf{Leitfrage} (A), leitet s\"amtliche S\"atze, Fehlerschranken und Schnittstellenvertr\"age l\"uckenlos her (B), veranschaulicht sie in mehrteiligen Vektor- und Architekturdiagrammen (C), rechnet kritische Schritt-, Newton-, RATTLE-, Brent- oder DEVS-\"Uberg\"ange in einem \textbf{Rechenbeispiel} vollst\"andig von Hand durch (D), verdichtet die Logik zu pr\"azisen \textbf{Algorithmen} mit Randf\"allen (E), stellt lauff\"ahige Python- und C++20-Referenzen im \textbf{Rechenlabor} bereit (F), pr\"uft diese in reproduzierbaren \textbf{Experimenten} (G) und schlie{\ss}t mit typischen \textbf{Fehlerquellen}, \textbf{Merks\"atzen}, Verst\"andnisfragen, Zusammenfassung sowie gestuften \textbf{\"Ubungsaufgaben} (Basis, Transfer, Forschung) samt vollst\"andigen Musterl\"osungen in \volref[Anhang~E]{II}{app:E} (H).
+
+\section*{Die neun Leitbeispiele in Band~II}
+\label{sec:band2_leitbeispiele}
+
+\tabref{tab:band2_leitbeispiele} zeigt, wie die neun durchg\"angigen Leitbeispiele (LB-01 bis LB-09) in Band~II als Pr\"ufstand f\"ur echte Solver-Implementierungen dienen.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Verankerung der neun durchg\"angigen Leitbeispiele in Band~II (Solvertechnik).}
+  \label{tab:band2_leitbeispiele}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llX@{}}
+    \toprule
+    \textbf{ID} & \textbf{System} & \textbf{Schwerpunkt in Band~II} \\
+    \midrule
+    LB-01 & Feder-Masse-D\"ampfer & Zustandsmutations-Vertragsbruch (\kapref{ch:II_1}), adaptive Puls-Schrittsteuerung und Hermite-Ausgabe (\kapref{ch:II_2}), QSS1--QSS4 (\kapref{ch:II_7}) \\
+    LB-02 & Elektrischer Schwingkreis / C21 & Modifizierte Newton-Konvergenz und ESDIRK32 (\kapref{ch:II_3}), Dioden-Astfortsetzung (\kapref{ch:II_4}), steifes LIQSS (\kapref{ch:II_8}) \\
+    LB-03 & Chemische Reaktionen (C01) & Steife Jacobians, BDF/Radau-Vergleich (\kapref{ch:II_3}), steife QSS-Verfahren (\kapref{ch:II_8}) \\
+    LB-04 & Mechanisches / Stiftpendel & Konsistente DAE-Initialisierung, Baumgarte-Jordan-Block und RATTLE (\kapref{ch:II_4}), Stiftkontakt-Ereignis \\
+    LB-05 & Kran mit pendelnder Last (C13) & Lastflanken-Zeitereignisse und Taktindex-Treue (\kapref{ch:II_5}), DAE-Kopplung (\kapref{ch:II_4}) \\
+    LB-06 & Sto{\ss}- und Kontaktprobleme & Brent-ULP-Schutz (\texttt{EventBracket}), Hybrid-Runtime C12/C21 (\kapref{ch:II_5}), DEVS-Kausalit\"at (\kapref{ch:II_6}) \\
+    LB-07 & W\"armeleitung \& Diffusion (C19R) & Band- und Sparse-Jacobi-Sparsity (\kapref{ch:II_3}), PDES-Partitionierung und Rollback-Analyse (\kapref{ch:II_10}) \\
+    LB-08 & Kavit\"atsstr\"omung (CP2) & Gruppierte QSS3/4-Kerne (\kapref{ch:II_7}, \kapref{ch:II_10}), D2Q9-LBM-Str\"omungsl\"oser (\kapref{ch:II_11}), AoS/SoA-Skalierung (\kapref{ch:II_12}) \\
+    LB-09 & ARGESIM-Benchmarkfamilie & Einheitlicher \texttt{solve\_ivp}- und \texttt{DesScheduler}-Vertrag (\kapref{ch:II_1}, \kapref{ch:II_6}), Kalender-Benchmarks (\kapref{ch:II_9}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Lesewege, C++20-Kernels und Rechenlabore}
+\label{sec:band2_lesewege}
+
+Alle in Band~II gezeigten Python-Verfahren sind direkt im reinen Standardbibliothek-Kern von \texttt{argesim\_benchmarks} und \texttt{nsa\_devs} ausf\"uhrbar; zeitkritische Referenzkerne liegen zudem als eigenst\"andig kompilierbare C++20-Programme in \texttt{argesim\_benchmarks/kernels/} (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) vor. F\"ur das Studium empfehlen sich zwei Einstiege:
+\begin{itemize}
+  \item \textbf{Zeitintegrator-Pfad:} \kapref{ch:II_1} $\to$ \kapref{ch:II_2} $\to$ \kapref{ch:II_3} $\to$ \kapref{ch:II_4} $\to$ \kapref{ch:II_5} vertieft die gesamte klassische ODE-, DAE- und Hybrid-Solvertechnik bis auf Produktivniveau.
+  \item \textbf{Ereignis-, QSS- und HPC-Pfad:} Nach \kapref{ch:II_1} f\"uhren \kapref{ch:II_6} $\to$ \kapref{ch:II_7} $\to$ \kapref{ch:II_8} $\to$ \kapref{ch:II_9} $\to$ \kapref{ch:II_10} $\to$ \kapref{ch:II_11} $\to$ \kapref{ch:II_12} von der superdichten DEVS-Kausalit\"at \"uber QSS, Ereigniskalender und PDES bis zum parallelen D2Q9-LBM-Kernel.
+\end{itemize}
+
+\section*{Notationskonventionen f\"ur Band~II}
+\label{sec:band2_konventionen}
+
+Band~II \"ubernimmt s\"amtliche mathematischen Konventionen aus \volref[Anhang~A]{I}{app:A}. Zus\"atzlich gelten in den Algorithmen und Softwarevertr\"agen:
+\begin{itemize}
+  \item \textbf{Zeiger- und Vektornotation:} Zustandsvektoren $\statevec{y} \in \R^d$ und Residuen $\res$ stehen fett-kursiv, Jacobi- und Iterationsmatrizen $\jac, \mat{M}$ fett-aufrecht.
+  \item \textbf{Superdichte Zeit:} Ereigniszeitpunkte in DEVS und hybriden Systemen tragen das Paar $(t, k) \in \mathbb{Q}_{\ge 0} \times \N_0$ mit Makrozeit $t$ und ganzzahligem Mikroschritt $k$ (\texttt{HyperTime}).
+  \item \textbf{Quellcode vs.\ Flie{\ss}text:} Im deutschen Flie{\ss}text trennt das Komma die Dezimalstellen ($1{,}49\cdot 10^{-8}\unit{s}$); innerhalb von \texttt{\textbackslash texttt\{...\}} und Programmlistings stehen ausschlie{\ss}lich exakte ASCII-Bezeichner und englische Punktnotation (\texttt{1.49e-8}).
+\end{itemize}

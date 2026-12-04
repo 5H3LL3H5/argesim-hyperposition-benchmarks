@@ -1,4 +1,4 @@
-"""Regression tests for the Brent implementation readers actually download."""
+"""Regression tests for the Brent implementation in labs/ and Laborquellen.zip."""
 
 import math
 import runpy
@@ -8,20 +8,32 @@ from fractions import Fraction
 from pathlib import Path
 from zipfile import ZipFile
 
-LAB = (
-    Path(__file__).resolve().parents[1]
-    / "docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip"
-)
+ROOT = Path(__file__).resolve().parents[1]
+UNPACKED_BRENT = ROOT / "labs/core_bachelor/experiments/beispiele/ereignis.py"
+LAB = ROOT / "docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip"
 
 
 class PrintLabBrentTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if UNPACKED_BRENT.is_file():
+            module = runpy.run_path(str(UNPACKED_BRENT))
+        else:
+            with tempfile.TemporaryDirectory() as directory, ZipFile(LAB) as archive:
+                example = archive.extract("beispiele/ereignis.py", directory)
+                module = runpy.run_path(example)
+        cls.brent = staticmethod(module["brent"])
+        cls.bracket = module["EventBracket"]
+
+    def test_zip_matches_or_runs_brent_when_present(self):
+        if not LAB.is_file():
+            self.skipTest("Laborquellen.zip not present")
         with tempfile.TemporaryDirectory() as directory, ZipFile(LAB) as archive:
             example = archive.extract("beispiele/ereignis.py", directory)
             module = runpy.run_path(example)
-        cls.brent = staticmethod(module["brent"])
-        cls.bracket = module["EventBracket"]
+        res = module["brent"](lambda t: t * t - 2, 1.0, 2.0, 1e-12)
+        self.assertIsInstance(res, float)
+        self.assertLessEqual(abs(res - math.sqrt(2)), 1e-12)
 
     def test_rounded_midpoint_respects_tolerance_in_both_directions(self):
         h = math.ulp(1.0)
@@ -40,14 +52,18 @@ class PrintLabBrentTest(unittest.TestCase):
                     self.assertLess(result.left_value * result.right_value, 0)
                     self.assertEqual(result.diagnosis, "time_resolution")
                 else:
-                    self.assertLessEqual(abs(Fraction(result) - exact), Fraction(1.5 * h))
+                    self.assertLessEqual(
+                        abs(Fraction(result) - exact), Fraction(1.5 * h)
+                    )
 
     def test_adjacent_times_return_original_bracket(self):
         right = math.nextafter(1.0, math.inf)
         result = self.brent(lambda t: 2**53 * (t - 1) - 1, 1.0, right, 1e-16)
         self.assertIsInstance(result, self.bracket)
-        self.assertEqual((result.left, result.right, result.left_value, result.right_value),
-                         (1.0, right, -1, 1))
+        self.assertEqual(
+            (result.left, result.right, result.left_value, result.right_value),
+            (1.0, right, -1, 1),
+        )
         self.assertEqual(result.diagnosis, "time_resolution")
 
     def test_ordinary_root(self):

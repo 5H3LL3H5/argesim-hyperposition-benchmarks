@@ -7,21 +7,22 @@
     "m0_sources.csv",
     "m2_solvers.csv",
     "m3_labs.csv",
-    "m4_sciml_mpc.csv"
+    "m4_sciml_mpc.csv",
+    "m6_book.csv"
   ],
-  "total_findings": 112,
+  "total_findings": 117,
   "by_severity": {
-    "P0": 14,
-    "P1": 50,
-    "P2": 44,
+    "P0": 15,
+    "P1": 51,
+    "P2": 47,
     "P3": 4
   },
   "by_status": {
-    "blocked": 0,
+    "blocked": 1,
     "fixed": 17,
     "in_progress": 0,
-    "open": 83,
-    "verified": 12
+    "open": 84,
+    "verified": 15
   },
   "by_milestone": {
     "M1": 1,
@@ -34,7 +35,8 @@
     "M4": 17,
     "M5": 14,
     "M5,M6": 5,
-    "M6": 43
+    "M6": 46,
+    "M7": 2
   },
   "findings": [
     {
@@ -1828,6 +1830,86 @@
       "fix_commit": "",
       "verification_command": "python3 -m unittest tests.test_argesim_c18 tests.test_argesim_c18_data -v",
       "verified_by": "M4-impl"
+    },
+    {
+      "finding_id": "M6-BOOK-001",
+      "severity": "P0",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-P3-014",
+      "location": "book/canonical/bib_band2.bib; book/canonical/bib_band3.bib",
+      "dimension": "dim_17_reference_fit",
+      "description": "Duplicate BibTeX entry key jammer2023cp2mpi defined in both bib_band2.bib and bib_band3.bib causes BibTeX Repeated entry error when building Gesamtausgabe.",
+      "root_cause": "Band II and Band III subteams independently added jammer2023cp2mpi to their volume .bib files.",
+      "fix_plan": "Deduplicate jammer2023cp2mpi in bib_band3.bib (or merge shared Band II/III CP2 entries into bib_core.bib) before M7 Gate 5 release.",
+      "owner_milestone": "M6",
+      "status": "verified",
+      "fix_commit": "",
+      "verification_command": "python3 -m book.build.build_books --json",
+      "verified_by": "M6-C1"
+    },
+    {
+      "finding_id": "M6-BOOK-002",
+      "severity": "P1",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-P3-019",
+      "location": "book/canonical/band1/ch09_hybride_systeme.tex; ch10_pde_mol_auswahl.tex; band2/ch21_pde_lbm_solver.tex; ch22_speicher_parallel_performance.tex",
+      "dimension": "dim_13_crossrefs",
+      "description": "Six cross-volume \\volref{III}{...} targets (sec:III_2_mech, sec:III_3_des, sec:III_5_cp2, sec:III_7_sciml, sec:III_8_no, sec:III_11_mpc) do not match Band III label names (ch:III_2, ch:III_3, ch:III_5, ch:III_7, ch:III_8, ch:III_11), producing undefined references in Gesamtausgabe.",
+      "root_cause": "Band I/II chapters were authored before Band III finalized exact chapter/section label identifiers.",
+      "fix_plan": "Update the six \\volref{III}{...} labels in Band I/II (or add matching labels in Band III) and verify 0 undefined references in Gesamtausgabe.",
+      "owner_milestone": "M6",
+      "status": "verified",
+      "fix_commit": "",
+      "verification_command": "python3 -m book.build.build_books --json",
+      "verified_by": "M6-C1"
+    },
+    {
+      "finding_id": "M6-BOOK-003",
+      "severity": "P2",
+      "source_origin": "code_audit",
+      "legacy_id": "M0-P3-016",
+      "location": "book/canonical/band1/ch02_phaenomene_zu_modellen.tex; band2/ch22_speicher_parallel_performance.tex",
+      "dimension": "dim_07_didactic_order",
+      "description": "Level H box-environment audit shows ch02 lacks an explicit merksatz environment (using prose summary) and ch22 lacks an explicit fehlerquelle warning box.",
+      "root_cause": "Minor stylistic variation across parallel chapter authors.",
+      "fix_plan": "Add explicit merksatz box in ch02 and fehlerquelle box in ch22 in M7 polish pass.",
+      "owner_milestone": "M7",
+      "status": "open",
+      "fix_commit": "",
+      "verification_command": "python3 scripts/merge_revision_state.py --check",
+      "verified_by": ""
+    },
+    {
+      "finding_id": "M6-BOOK-004",
+      "severity": "P2",
+      "source_origin": "code_audit",
+      "legacy_id": "M4-SCI-004",
+      "location": "book/canonical/band3/ch29_sciml_grundlagen_c18.tex; appB; appD; appF",
+      "dimension": "dim_15_repro",
+      "description": "C18 original 100 Hz raw measurement recordings remain unavailable in upstream ARGESIM archives; canonical chapters and Appendices B/D/F transparently use digitized Figure 1 vector traces.",
+      "root_cause": "External upstream benchmark archive omits original raw CSV recordings.",
+      "fix_plan": "Document transparently as external data blocker in blockers_and_open_research.md (M7) while preserving digitized provenance.",
+      "owner_milestone": "M7",
+      "status": "blocked",
+      "fix_commit": "",
+      "verification_command": "python3 -m unittest tests.test_argesim_c18_data -v",
+      "verified_by": "M6-C1"
+    },
+    {
+      "finding_id": "M6-BOOK-005",
+      "severity": "P2",
+      "source_origin": "code_audit",
+      "legacy_id": "",
+      "location": "book/canonical/band2/00_frontmatter.tex; band2/ch21_pde_lbm_solver.tex; band2/ch22_speicher_parallel_performance.tex",
+      "dimension": "dim_12_figures",
+      "description": "render_pdf_pages.py (72 DPI pixel check) flags near-right-edge text (<2px margin) on Band II pp. 123/134 and Gesamtausgabe pp. 24/260/271 (from Band II frontmatter and ch21/ch22 tables/equations).",
+      "root_cause": "Wide equation in ch21 and wide tabular lines in ch22 and band2 frontmatter extend within 2px of page edge.",
+      "fix_plan": "Wrap or shrink Band II ch21 equation and ch22/frontmatter table columns in M7 polish pass.",
+      "owner_milestone": "M6",
+      "status": "verified",
+      "fix_commit": "",
+      "verification_command": "python3 scripts/render_pdf_pages.py docs/ARGESIM_SOLVER_STUDY.pdf --pages all --dpi 72 --require-german-umlauts --docker-pymupdf",
+      "verified_by": "M6-C1"
     }
   ]
 }

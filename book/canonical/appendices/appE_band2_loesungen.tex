@@ -1,0 +1,419 @@
+% !TEX root = ../../masters/band2_solvertechnik.tex
+% Pure 7-bit ASCII; German umlauts as \"a, \"o, \"u, \"A, \"O, \"U and {\ss} in prose only.
+
+\IfFileExists{book/canonical/appendices/appE_band2_p1_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band2_p1_loesungen.tex}%
+}{}
+
+% ==========================================================================
+% Loesungen zu Band II, Teil 2 (Kapitel II.7 bis II.12)
+% ==========================================================================
+
+\section{L\"osungen zu Kapitel~II.7: Quantized State Systems h\"oherer Ordnung (QSS1--QSS4)}
+\label{sec:appE_II_7}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_7_1}}
+\label{sol:II_7_1}
+\begin{enumerate}[label=\alph*)]
+  \item Mit $x(0) = q_0 = 2$ und $\dq = 0{,}5$ lautet die konstante Steigung im ersten Segment $v_0 = -2 q_0 = -4\,\unit{s}^{-1}$. Da $v_0 < 0$ ist, erreicht $x(t)$ den unteren Schwellwert $q_0 - \dq = 1{,}5$ zum Zeitpunkt
+  \[
+    t_1 = 0 + \frac{q_0 - \dq - x(0)}{v_0} = \frac{-0{,}5}{-4} = 0{,}125\,\unit{s},
+    \qquad q_1 = x(t_1) = 1{,}5.
+  \]
+  Im zweiten Segment gilt $v_1 = -2 q_1 = -3\,\unit{s}^{-1}$:
+  \[
+    t_2 = 0{,}125 + \frac{-0{,}5}{-3} = \frac{1}{8} + \frac{1}{6} = \frac{7}{24}\,\unit{s} \approx 0{,}29167\,\unit{s},
+    \qquad q_2 = 1{,}0.
+  \]
+  Im dritten Segment gilt $v_2 = -2 q_2 = -2\,\unit{s}^{-1}$:
+  \[
+    t_3 = \frac{7}{24} + \frac{-0{,}5}{-2} = \frac{7}{24} + \frac{6}{24} = \frac{13}{24}\,\unit{s} \approx 0{,}54167\,\unit{s},
+    \qquad q_3 = 0{,}5.
+  \]
+  \item F\"ur $t = 0{,}5\,\unit{s} \in [t_2, t_3)$ bewegt sich der Zustand auf Segment~2 mit $v_2 = -2\,\unit{s}^{-1}$:
+  \[
+    x(0{,}5) = x(t_2) + v_2\,(0{,}5 - t_2)
+    = 1{,}0 - 2\left(\frac{1}{2} - \frac{7}{24}\right)
+    = 1 - \frac{5}{12} = \frac{7}{12} \approx 0{,}58333.
+  \]
+  Die exakte L\"osung ist $y(0{,}5) = 2\,\mathrm{e}^{-1} \approx 0{,}73576$. Der tats\"achliche Fehler betr\"agt $|0{,}58333 - 0{,}73576| \approx 0{,}15243$ und erf\"ullt die theoretische Schranke $|x(t) - y(t)| \le \dq = 0{,}5$ mit reichlichem Sicherheitsabstand.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_7_2}}
+\label{sol:II_7_2}
+\begin{enumerate}[label=\alph*)]
+  \item Bei $t = 1/8\,\unit{s}$ steht der Zustand bei $x(1/8) = 1/8$, w\"ahrend $q = 0$ noch innerhalb des Bandes $[-1/4, +1/4]$ liegt. Nach dem Steigungssprung auf $v = -1\,\unit{s}^{-1}$ lautet der Verlauf $x(t) = \frac{1}{8} - (t - \frac{1}{8}) = \frac{1}{4} - t$:
+  \begin{itemize}
+    \item \emph{Nulldurchgang:} $x(t) = 0 \implies t = 1/4\,\unit{s}$ (kein internes QSS-Ereignis, da $|0 - 0| < \dq$).
+    \item \emph{Erste interne Meldung:} $x(t_1) = q - \dq = -1/4 \implies \frac{1}{4} - t_1 = -\frac{1}{4} \implies t_1 = 1/2\,\unit{s}$ mit $q_1 = -1/4$.
+    \item \emph{Zweite interne Meldung:} Falls die Steigung $-1\,\unit{s}^{-1}$ bleibt, l\"auft $x$ weiter um $\dq = 1/4$ abw\"arts bis $-1/2$ in $\Delta t = 1/4\,\unit{s}$, also $t_2 = 3/4\,\unit{s}$ mit $q_2 = -1/2$.
+  \end{itemize}
+  \item Aus $\tdot{x}(s) = -q(s) = -(1 - s) = s - 1$ folgt durch Integration mit $x(0) = 1$:
+  \[
+    x(s) = 1 - s + \frac{s^2}{2}.
+  \]
+  Das Differenzpolynom ist $p(s) = x(s) - q(s) = s^2/2$. Die Schwellwertbedingung $p(s_*) = +\dq = 0{,}02$ liefert
+  \[
+    \frac{s_*^2}{2} = 0{,}02 \quad\Longrightarrow\quad s_*^2 = 0{,}04 \quad\Longrightarrow\quad s_* = 0{,}2\,\unit{s}.
+  \]
+  Dort ist $x(0{,}2) = 1 - 0{,}2 + 0{,}02 = 0{,}82$ gegen\"uber $\mathrm{e}^{-0{,}2} \approx 0{,}818731$, also ein Fehler von nur $|x(s_*) - \mathrm{e}^{-0{,}2}| \approx 1{,}27 \cdot 10^{-3}$ bei einmaliger Meldung.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_7_3}}
+\label{sol:II_7_3}
+\begin{enumerate}[label=\alph*)]
+  \item Die Zeilensummennorm ist $\|\mat{A}\|_\infty = \max(|{-2}| + |1|,\, |0| + |{-3}|) = 3$. Da die Diagonalen $-2$ und $-3$ verschieden sind, liefert das Variations-der-Konstanten-Integral f\"ur die obere Dreiecksmatrix explizit:
+  \[
+    \mathrm{e}^{\mat{A}t} =
+    \begin{pmatrix}
+      \mathrm{e}^{-2t} & \mathrm{e}^{-2t} - \mathrm{e}^{-3t} \\
+      0 & \mathrm{e}^{-3t}
+    \end{pmatrix}.
+  \]
+  In der ungewichteten Maximumsnorm betr\"agt die erste Zeilensumme $2\mathrm{e}^{-2t} - \mathrm{e}^{-3t} = \mathrm{e}^{-t}(2\mathrm{e}^{-t} - \mathrm{e}^{-2t}) \le \mathrm{e}^{-t}$ (weil $2u - u^2 \le 1$ f\"ur $u = \mathrm{e}^{-t} \in (0,1]$) sowie $\le 2\mathrm{e}^{-2t}$. W\"ahlt man in der gewichteten Norm $\|v\|_{D,\infty} = \max(|v_1|, \alpha |v_2|)$ den Gewichtungsfaktor $\alpha \gg 1$, gilt f\"ur $\widetilde{\mat{A}} = D\mat{A}D^{-1}$ der Nebendiagonaleintrag $1/\alpha$, die logarithmische Norm $\mu_\infty(\widetilde{\mat{A}}) = -2 + 1/\alpha \to -2$ und somit exakt $M = 1$ bei beliebig nahe an $\gamma = 2$ liegendem Abklingexponenten (w\"ahrend ungewichtetes $M=1$ die Rate $\gamma=1$ liefert). Mit $M = 1$, $\gamma = 2$, $\|\mat{A}\|_\infty = 3$ und $\dq = 0{,}04$ ergibt die Schranke aus \satzref{satz:II_7_global_error}:
+  \[
+    \|\statevec{x}(t) - \statevec{y}(t)\|_\infty
+    \le \left(\frac{M\|\mat{A}\|_\infty}{\gamma} + 1\right)\dq
+    = \left(\frac{1 \cdot 3}{2} + 1\right)\cdot 0{,}04 = 2{,}5 \cdot 0{,}04 = 0{,}10
+  \]
+  (bzw.\ $4{,}0 \cdot 0{,}04 = 0{,}16$ in der ungewichteten Norm mit $M=1, \gamma=1$ bzw.\ $M=2, \gamma=2$).
+  \item F\"ur $10^{-10}s^2 + s - 2\cdot 10^{-10} = 0$ ist $a = 10^{-10}$, $b = 1$, $c = -2\cdot 10^{-10}$. Die Standardformel $(-b + \sqrt{b^2 - 4ac})/(2a)$ erlitte vollst\"andige Ausl\"oschung in $1 - \sqrt{1 + 8\cdot 10^{-20}}$. Mit Vieta \glref{eq:II_7_vieta}:
+  \[
+    s_+ = \frac{-2c}{b + \sqrt{b^2 - 4ac}}
+        = \frac{4 \cdot 10^{-10}}{1 + \sqrt{1 + 8 \cdot 10^{-20}}}
+        \approx \frac{4 \cdot 10^{-10}}{2 + 4 \cdot 10^{-20}}
+        \approx 2{,}00000 \cdot 10^{-10}.
+  \]
+  Probe: $10^{-10}(4\cdot 10^{-20}) + 2\cdot 10^{-10} - 2\cdot 10^{-10} = 4\cdot 10^{-30} \approx 0$.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_7_4}}
+\label{sol:II_7_4}
+\begin{enumerate}[label=\alph*)]
+  \item Nach \satzref{satz:II_7_hysterese_4a} betr\"agt die Hysterese-Periode eines symmetrischen 2-Zyklen-Chatterings exakt $T_{\mathrm{cyc}} = 4/a$. F\"ur $a = 500\,\unit{s}^{-1}$ folgt $T_{\mathrm{cyc}} = 4/500 = 0{,}008\,\unit{s}$ ($f_{\mathrm{cyc}} = 125\,\mathrm{Hz}$). Da pro Periode zwei Richtungswechsel-Meldungen stattfinden, entstehen exakt $2 \cdot 125 = 250$ Meldungen pro Sekunde --- v\"ollig unabh\"angig davon, ob $\dq = 10^{-2}$ oder $\dq = 10^{-6}$ gew\"ahlt wird.
+  \item Ausklammern liefert $p(s) = 1000\,(s^3 - 1{,}1\,s^2 + 0{,}32\,s - 0{,}028)$. Durch Probieren von $s = 0{,}2 = 1/5$ erh\"alt man $0{,}008 - 0{,}044 + 0{,}064 - 0{,}028 = 0$ sowie $p'(s) = 1000(3s^2 - 2{,}2s + 0{,}32)$ mit $p'(0{,}2) = 1000(0{,}12 - 0{,}44 + 0{,}32) = 0$. Polynomdivision best\"atigt exakt:
+  \[
+    p(s) = 1000\,\left(s - \frac{1}{5}\right)^2\left(s - \frac{7}{10}\right).
+  \]
+  Da $s = 0{,}2$ eine doppelte Ber\"uhrstelle und ein lokales Maximum (auf $[0,\, 0{,}7]$ gilt $p(s) \le 0$) ist, erzeugt bereits eine winzige Rundungsst\"orung von $-10^{-14}$ (Abw\"artsverschiebung) das Verschwinden beider Nullstellen nahe $0{,}2$ ins Komplexe, sodass der n\"achste reelle Termin sprunghaft auf $s = 0{,}7\,\unit{s}$ ($+0{,}5\,\unit{s}$!) rutscht; eine Aufw\"artsverschiebung um $+10^{-14}$ spaltet $s = 0{,}2$ in zwei reelle Wurzeln $0{,}2 \pm \sqrt{10^{-14}/500} \approx 0{,}2 \pm 4{,}47\cdot 10^{-9}$ auf. Eine Sturm-Kette mit Vorzeichenentscheidung oder Ableitungspr\"ufung verhindert das \"Ubersehen solcher Tangenten.
+\end{enumerate}
+
+% ==========================================================================
+\section{L\"osungen zu Kapitel~II.8: Steife Systeme --- BQSS, LIQSS, eLIQSS, CheQSS und mLIQSS}
+\label{sec:appE_II_8}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_1}}
+\label{sol:II_8_1}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur \texttt{QSS1} gilt bei $q = 0$: Steigung $v_1 = 500(0{,}02 - 0) = +10\,\unit{s}^{-1}$, Dauer bis $+\dq = +0{,}05$ ist $\Delta t_1 = 0{,}05/10 = 0{,}005\,\unit{s}$, dann springt $q \gets +0{,}05$. Nun wird $v_2 = 500(0{,}02 - 0{,}05) = -15\,\unit{s}^{-1}$, Dauer bis $q - \dq = 0$ ist $\Delta t_2 = 0{,}05/15 = 1/300\,\unit{s} \approx 0{,}00333\,\unit{s}$. Gesamte Periode: $T = 0{,}005 + 1/300 = 1/120\,\unit{s}$, Frequenz $f = 120\,\mathrm{Hz}$ ($240$ Meldungen/s).
+  \item F\"ur \texttt{LIQSS1} ist der Zielzustand bei konstantem Sollwert $x_\infty = 0{,}02$ mit $x(0) = 0$. Da der Gleichgewichtspunkt $x_\infty = 0{,}02$ innerhalb des Bandes $[x(0)-\dq,\, x(0)+\dq] = [-0{,}05,\, +0{,}05]$ liegt, w\"ahlt \texttt{LIQSS1} genau den Wert $q = 0{,}02$, womit $\tdot{x} = 500(0{,}02 - 0{,}02) = 0$ wird, $|0{,}02 - 0| = 0{,}02 \le 0{,}05$ erf\"ullt ist und kein einziges weiteres internes Ereignis anf\"allt ($t_1^{\mathrm{next}} = +\infty$).
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_2}}
+\label{sol:II_8_2}
+F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
+\begin{enumerate}[label=\alph*)]
+  \item \emph{Relatives \texttt{QSS1}:} $\dq = \max(0{,}1,\, 0{,}1\cdot 50) = 5$. Start mit $q_0 = 50$, Steigung $v_0 = -2\cdot 50 = -100$. Schwelle bei $x = 45$ nach $t_1 = 5/100 = 0{,}05\,\unit{s}$ mit $x(t_1) = 45$.
+  \item \emph{\texttt{CQSS1} (zentrierte Gitterzellen $[45, 50)$ und $[50, 55)$):} Der Startpunkt $x(0) = 50$ l\"auft wegen $\tdot{x} < 0$ in das untere Intervall $[45, 50)$ ein; als erster quantisierter Zellwert wird dessen unterer Rand bzw.\ Intervallzentrum gew\"ahlt --- bei unterer Schwelle $45$ gilt $q_0 = 47{,}5$ (Zellmitte $[45,50)$) bzw.\ $45$ (unterer Rand): mit Zellmitte $q_0 = 47{,}5$ ist $v_0 = -95$, Rand $45$ bei $t_1 = 5/95 \approx 0{,}05263\,\unit{s}$, $x(t_1) = 45$; mit unterem Rand $q_0 = 45$ ist $v_0 = -90$, Rand $45$ bei $t_1 = 5/90 \approx 0{,}05556\,\unit{s}$.
+  \item \emph{\texttt{BQSS1} mit unterem Gitterziel $q_0 = 45$:} Hier wird $q_0 = 45$ vorgegriffen ($|45 - 50| = 5 \le \dq$), was $\tdot{x} = -2\cdot 45 = -90$ ergibt. Der Zustand erreicht das Ziel $x(t_1) = 45$ zum Zeitpunkt $t_1 = (50 - 45)/90 = 1/18\,\unit{s} \approx 0{,}05556\,\unit{s}$.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_3}}
+\label{sol:II_8_3}
+\begin{enumerate}[label=\alph*)]
+  \item Die symmetrische $2\times 2$-Matrix $\mat{A}$ besitzt die Spur $-101$ und die Determinante $50{,}5^2 - 49{,}5^2 = (50{,}5-49{,}5)(50{,}5+49{,}5) = 1 \cdot 100 = 100$. Die Eigenwerte folgen aus $\lambda^2 + 101\lambda + 100 = (\lambda + 1)(\lambda + 100) = 0$ zu $\lambda_1 = -1\,\unit{s}^{-1}$ ($\tau_1 = 1\,\unit{s}$) und $\lambda_2 = -100\,\unit{s}^{-1}$ ($\tau_2 = 0{,}01\,\unit{s}$).
+  \item Da $|a_{12}| = |a_{21}| = 49{,}5 \approx |a_{11}| = 50{,}5$ ist, wirkt jede Quantisierungs\"anderung $\Delta q_1 = 0{,}05$ wie ein sofortiger Steigungsimpuls $\Delta \tdot{x}_2 = 49{,}5 \cdot 0{,}05 = 2{,}475\,\unit{s}^{-1}$ auf die Partnerkomponente. Das einzelne lineare Teilproblem $(\eye - H\mat{A})\statevec{q} = \statevec{x}(0)$ f\"ur $H = 1\,\unit{s}$ lautet:
+  \[
+    \begin{pmatrix}
+      51{,}5 & -49{,}5 \\
+      -49{,}5 & 51{,}5
+    \end{pmatrix}
+    \begin{pmatrix} q_1 \\ q_2 \end{pmatrix}
+    = \begin{pmatrix} 1 \\ 0 \end{pmatrix}.
+  \]
+  Die Determinante ist $51{,}5^2 - 49{,}5^2 = 2 \cdot 101 = 202$, woraus folgt:
+  \[
+    q_1 = \frac{51{,}5}{202} \approx 0{,}25495, \qquad
+    q_2 = \frac{49{,}5}{202} \approx 0{,}24505.
+  \]
+  In beiden Eigenmoden stimmt das perfekt: Die langsame Mode $(1,1)\transpose/2$ hat $1/(1+1) = 0{,}5$, die schnelle Mode $(1,-1)\transpose/2$ wird auf $1/(1+100) = 1/101$ ged\"ampft: $\frac{1}{2}(0{,}5 + 1/101) = 51{,}5/202$ und $\frac{1}{2}(0{,}5 - 1/101) = 49{,}5/202$. Da $|q_1 - 1| = 0{,}745 > \dq$, skaliert \texttt{mLIQSS1} das maximale $H$ auf den Bandrand $\max(|q_1 - 1|, |q_2|) \le \dq$ herunter (exakte paarweise L\"osung ohne Zickzack-Pendeln).
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_4}}
+\label{sol:II_8_4}
+\begin{enumerate}[label=\alph*)]
+  \item Mit $p(t) = x(t) - q(t)$ und $\tdot{x} = a_{11} q + u_0$ folgt durch Differenzieren $\tdot{p} = a_{11}q + u_0 - \tdot{q}$ und $\tddot{p} = a_{11}\tdot{q} - \tddot{q}$. Da $q$ quadratisch ist ($\tddot{q} \equiv 2 q_2$ konstant), liefert $\tdot{q} = \tdot{x} - \tdot{p}$ eingesetzt:
+  \[
+    \tddot{p} = a_{11}(\tdot{x} - \tdot{p}) - 2 q_2
+    \quad\Longleftrightarrow\quad
+    \tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x} - 2 q_2.
+  \]
+  Am Endpunkt $t = H$ verlangt die Kollokation $p(H) = \pm \dq$ bzw.\ die Minimierung der $L_\infty$-Abweichung auf $[0, H]$ mit verschwindender Anfangsdifferenz $p(0) = 0$.
+  \item F\"ur die Vergleichspolynome auf $s \in [0, 1]$ gilt:
+  \begin{itemize}
+    \item $T_2(2s-1) = 8s^2 - 8s + 1$: bei $s=0$ ist der Wert $+1$, bei $s=1/2$ ist der Wert $-1$ und bei $s=1$ wieder $+1$ (gleichm\"a{\ss}iges Oszillieren in $[-1, +1]$).
+    \item $(2s-1)^2 = 4s^2 - 4s + 1$: bei $s=0$ ist $+1$, bei $s=1/2$ ist $0$ und bei $s=1$ ist $+1$ (einseitiges Verweilen in $[0, +1]$).
+  \end{itemize}
+  Im Fall $a_{11} = 0$ (reiner Integrator / nichtsteifer Fall) gilt $x(s) = x_0 + \dot{x}_0 H s + \frac{1}{2}\ddot{x}_0 H^2 s^2$. Bei einseitigem \texttt{eLIQSS2} wird nur die volle Spannweite $0 \dots +\dq$ ausgenutzt, sodass $\frac{1}{2}|\ddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ gilt; bei \texttt{CheQSS2} schwingt $q$ dagegen \"uber die gesamte Bandbreite $-\dq$ bis $+\dq$ ($2\dq$ Peak-to-Peak): Die maximale Abweichung einer Quadratik von ihrem bestapproximierenden Tschebyscheff-Polynom halbiert sich, genauer $\frac{1}{8}|\ddot{x}_0| H_{\mathrm{Che}}^2$ gegen $\frac{1}{2}|\ddot{x}_0| H_{\mathrm{e}}^2$ bei gleicher Fehlertoleranz bzw.\ im linearen Anteil ergibt sich bei voller Bandausnutzung der Faktor $2$ im Vergleich zur einseitigen H\"alfte (Verh\"altnis der Spannweiten $2\dq$ zu $\dq$ bzw.\ Faktor $\sqrt{4} = 2$ beim Horizont).
+\end{enumerate}
+
+% ==========================================================================
+\section{L\"osungen zu Kapitel~II.9: Ereigniskalender und Event-Scheduler}
+\label{sec:appE_II_9}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_1}}
+\label{sol:II_9_1}
+\begin{enumerate}[label=\alph*)]
+  \item Die Kompaktifizierungsschwelle liegt bei $S = \max(64,\, 2N + 32) = 2\cdot 1000 + 32 = 2032$. Zu Beginn ist $M = 1000$. Jeder \texttt{reschedule}-Aufruf eines bereits aktiven Elements f\"ugt ein neues Slot-Tupel in den Heap ein, ohne das alte zu l\"oschen ($M \gets M + 1$, w\"ahrend $N = 1000$ gleich bleibt). Nach $1032$ Reschedules erreicht $M = 2032$ (noch keine Kompaktifizierung, da strikt $M > 2032$ gepr\"uft wird); beim $1033$. Aufruf wird $M = 2033 > 2032$ und Kompaktifizierung l\"ost aus. Unmittelbar davor betr\"agt also $M = 2032$.
+  \item Bei $M = 2033$ und $N = 1000$ aktiven Eintr\"agen enth\"alt das Array exakt $2033 - 1000 = 1033$ veraltete (\emph{stale}) Slots, die beim Neuaufbau in $\mathcal{O}(N)$ verworfen werden. Ein \texttt{IndexedHeapCalendar} f\"uhrt stattdessen pro Knoten ein direktes Positionsarray \texttt{pos[id]} und ersetzt das Element in-place per \texttt{sift\_up}/\texttt{sift\_down}; er erzeugt bei jeder beliebigen Befehlsfolge exakt $\texttt{stale\_skips} = 0$ und h\"alt stets $M = N = 1000$.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_2}}
+\label{sol:II_9_2}
+\begin{enumerate}[label=\alph*)]
+  \item Eine Epoche umfasst $\nbuckets \cdot \calwidth = 8 \cdot 0{,}25\,\unit{s} = 2{,}00\,\unit{s}$. F\"ur Zeitpunkt $t$ gilt Gesamtindex $k = \lfloor t / \calwidth \rfloor$, Bucket $b = k \bmod 8$, Epoche $e = \lfloor k / 8 \rfloor$:
+  \begin{itemize}
+    \item $t_1 = 0{,}60\,\unit{s}$: $k = \lfloor 0{,}60 / 0{,}25 \rfloor = 2 \implies b = 2,\; e = 0$ (Wait: die aktuelle Epoche der Queue sei $\calepoch_{\mathrm{cur}} = 2$, d.\,h.\ aktuell wird Bucket~$2$ in Zyklus $0$ bei $t \in [0{,}50,\, 0{,}75)\,\unit{s}$ besucht, sodass $k = 2$ direkt zum aktuellen Fenster geh\"ort!).
+    \item $t_2 = 1{,}85\,\unit{s}$: $k = \lfloor 1{,}85 / 0{,}25 \rfloor = 7 \implies b = 7$, im ersten Gesamtumlauf $[0, 2{,}0)\,\unit{s}$.
+    \item $t_3 = 2{,}60\,\unit{s}$: $k = \lfloor 2{,}60 / 0{,}25 \rfloor = 10 \implies b = 10 \bmod 8 = 2$, genau eine volle Umrundung ($\Delta = 2{,}0\,\unit{s}$) weiter vorn!
+  \end{itemize}
+  \item Obwohl $t_1 = 0{,}60\,\unit{s}$ und $t_3 = 2{,}60\,\unit{s}$ in demselben physischen Fach $b = 2$ liegen, ist die aktuelle Kalender-Obergrenze des Fensters $t_{\mathrm{top}} = (2 + 1) \cdot 0{,}25 = 0{,}75\,\unit{s}$. W\"urde $t_3 = 2{,}60\,\unit{s}$ jetzt entnommen, w\"urde es \emph{vor} Ereignis $t_2 = 1{,}85\,\unit{s}$ (in Fach $7$) ausgef\"uhrt und die kausale Zeitmonotonie verletzt! Daher darf der Scanner beim Besuch eines Fachs nur Elemente mit $t < t_{\mathrm{top}}$ entnehmen.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_3}}
+\label{sol:II_9_3}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten betragen die Baumh\"ohen $h_d = \lceil \log_d N \rceil$:
+  \begin{itemize}
+    \item $d = 2$: $h_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
+    \item $d = 4$: $h_4 = \log_4(2^{16}) = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche ($2\times$ flacher!), ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene), allerdings liegen alle $4$ Kinder in ein oder zwei Cache-Zeilen nebeneinander.
+    \item $d = 8$: $h_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. F\"ur gemischte \texttt{push}/\texttt{pop}-Lasten ist $d = 4$ daher meist optimal.
+  \end{itemize}
+  \item Mit seriell/unbeschleunigtem Restanteil $1 - f_{\mathrm{cal}} = 0{,}92$ und perfekt auf Kosten $0$ beschleunigtem Kalender ($f_{\mathrm{cal}} = 0{,}08$) liegt die Amdahl-Obergrenze bei
+  \[
+    S_{\max} = \frac{1}{0{,}92} \approx 1{,}0870 \quad(\text{maximal } 8{,}7\,\% \text{ Beschleunigung}).
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_4}}
+\label{sol:II_9_4}
+\begin{enumerate}[label=\alph*)]
+  \item Nach \glref{eq:II_9_bag_cost} lautet die Arbeit pro Ereignis $C = \mathcal{O}(b + u \log \mathrm{Queue} + a \cdot \mathrm{RHS})$ mit $d = 10\,000$, $b = 1$, $u = 6$, $a = 5$:
+  \begin{enumerate}[label=(\roman*)]
+    \item Naiver linearer Scan: Pro Ereignis wird das Minimum \"uber alle $d = 10\,000$ Zust\"ande gesucht $\implies \Theta(10\,000)$ Vergleiche pro Ereignis (unbrauchbar).
+    \item Sp\"arlicher \texttt{IndexedHeapCalendar}: Ein \texttt{pop} + $5$ \texttt{reschedule}-Aufrufe im globalen Heap der Gr\"o{\ss}e $10\,000$: $6 \cdot \log_2(10\,000) \approx 6 \cdot 13{,}3 \approx 80$ Baumschritte pro Ereignis.
+    \item Zweistufige Partitionierung ($P = 100$ Teilgebiete mit je $m = 100$ Knoten): F\"ur die lokalen Nachbarn ($5 \cdot 5/6 \approx 4{,}17$ Updates) kostet das innere Heap-Update $\log_2(100) \approx 6{,}64$, und nur in $20\,\%$ davon (ca.\ $0{,}83$-mal) muss der globale $P$-Heap ($\log_2(100) \approx 6{,}64$) ber\"uhrt werden. Das spart ca.\ $40\,\%$ der Baumschritte und h\"alt $99\,\%$ der Updates lokal im L1-Cache einer Partition.
+  \end{enumerate}
+  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide Hierarchiestufen (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
+\end{enumerate}
+
+% ==========================================================================
+\section{L\"osungen zu Kapitel~II.10: Parallele Diskrete Ereignissimulation (PDES)}
+\label{sec:appE_II_10}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_1}}
+\label{sol:II_10_1}
+Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookahead_{01} = 2$, $\lookahead_{10} = 4$.
+\begin{enumerate}[label=\alph*)]
+  \item \emph{Initiale LBTS-Werte:} $\LBTS_0 = C_{10} = 0$, $\LBTS_1 = C_{01} = 0$. Weder $3 < 0$ noch $7 < 0$ ist erf\"ullt (beide blockiert).
+  \item \emph{Runde 1 (Nullnachrichten):}
+  LP~0 verspricht an LP~1: $\EOT_0 = \min(\LBTS_0, t_{\mathrm{next},0}) + \lookahead_{01} = \min(0, 3) + 2 = 2 \implies C_{01} \gets 2$.
+  LP~1 verspricht an LP~0: $\EOT_1 = \min(\LBTS_1, t_{\mathrm{next},1}) + \lookahead_{10} = \min(0, 7) + 4 = 4 \implies C_{10} \gets 4$.
+  Danach: $\LBTS_0 = 4 > 3$ $\implies$ \textbf{LP~0 darf Ereignis $t = 3$ sicher ausf\"uhren!} $\LBTS_1 = 2 < 7$ (LP~1 wartet noch).
+  \item \emph{Runde 2 (nach Ausf\"uhrung von $t=3$ auf LP~0, Queue$_0$ nun leer / $\infty$):}
+  LP~0 sendet neues $\EOT_0 = \min(4, \infty) + 2 = 6 \implies C_{01} \gets 6$.
+  LP~1 hat weiterhin $\LBTS_1 = 6 < 7$ (noch nicht $< 7$!). Erst nach der folgenden Antwort von LP~1 ($C_{10} \gets \min(6, 7) + 4 = 10$) und einem weiteren Update von LP~0 ($C_{01} \gets 10 + 2 = 12 > 7$) wird Ereignis $t = 7$ auf LP~1 freigegeben.
+  \item Gilt $\lookahead_{01} = \lookahead_{10} = 0$, verharren beide Kan\"ale dauerhaft bei $C_{01} = C_{10} = 0$: Der Ring bildet einen echten Null-Lookahead-Zyklus und ger\"at in einen \textbf{Deadlock}.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_2}}
+\label{sol:II_10_2}
+\begin{enumerate}[label=\alph*)]
+  \item Beim Eintreffen des Stragglers $\tau = 60 < \LVT_1 = 90$ rollt LP~1 alle verarbeiteten Ereignisse mit Zeitstempel $> 60$ zur\"uck --- also insbesondere die beiden Ereignisse bei $t = 65$ und $t = 85$ --- und stellt den Zustand auf den j\"ungsten Checkpoint mit $t_{\mathrm{cp}} \le 60$ wieder her ($\LVT_1 \gets 60$). Unter \emph{Aggressive Cancellation} sendet LP~1 sofort f\"ur jede im Intervall $(60, 90]$ versandte Nachricht aus der Output-Queue eine Anti-Nachricht: $\overline{m}_a$ (an LP~2, Zeit $80$) und $\overline{m}_b$ (an LP~0, Zeit $95$).
+  \item \emph{Reaktion:}
+  \begin{itemize}
+    \item LP~2 findet $m_a$ noch unverarbeitet in \texttt{unprocessed}: Beide vernichten sich direkt (\emph{Annihilation in Queue}), \textbf{kein Rollback auf LP~2} ($\LVT_2 = 75$ bleibt).
+    \item LP~0 hatte $\LVT_0 = 50$, $m_b$ ist noch im Transit mit Zeit $95$: Sobald $\overline{m}_b$ und $m_b$ sich treffen (oder $m_b$ vor $\overline{m}_b$ in der Queue von LP~0 landet, da $95 > 50$), l\"oschen sie sich gegenseitig aus, \textbf{ohne Rollback auf LP~0}.
+  \end{itemize}
+  \emph{GVT-Bestimmung:} $\GVT$ ist das Minimum aller aktuellen LVTs und aller noch im Transit bzw.\ unverarbeitet mit geringerer Zeit schwebenden Nachrichten (Anti-Nachricht $\overline{m}_a$ bei $80$, Transit $m_b/\overline{m}_b$ bei $95$, Straggler bei $60$ bereits an LP~1):
+  \[
+    \GVT = \min\{\LVT_0 = 50,\; \LVT_1 = 60,\; \LVT_2 = 75,\; 80,\; 95\} = 50\,\unit{s}.
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_3}}
+\label{sol:II_10_3}
+Die H\"ullenungleichung \glref{eq:II_10_qss_envelope} f\"ur \texttt{QSS2} lautet $|d'(t^+)|\,h + \frac{1}{2} B_2 h^2 \le r$.
+\begin{enumerate}[label=\alph*)]
+  \item Bei exakt abgeglichenem Start ($d'(t^+) = 0$) vereinfacht sich die Schranke mit $B_2 = 2$ und $r = 0{,}04$ zu:
+  \[
+    \frac{1}{2} \cdot 2 \cdot h^2 \le 0{,}04 \quad\Longrightarrow\quad h^2 \le 0{,}04 \quad\Longrightarrow\quad h = \min(0{,}2,\, H) = 0{,}20\,\unit{s}.
+  \]
+  \item Bei st\"orungsbedingter Anfangssteigungsdifferenz $|d'(t^+)| = 0{,}3\,\unit{s}^{-1}$ muss gelten:
+  \[
+    h^2 + 0{,}3\,h - 0{,}04 \le 0
+    \quad\Longrightarrow\quad
+    h = \frac{-0{,}3 + \sqrt{0{,}09 + 0{,}16}}{2} = \frac{-0{,}3 + 0{,}5}{2} = 0{,}10\,\unit{s}.
+  \]
+  Der zertifizierte Lookahead halbiert sich von $0{,}20\,\unit{s}$ auf $0{,}10\,\unit{s}$ --- genau deshalb garantiert erst die Taylor-Integral-H\"ulle mit $|d'(t^+)|$-Term kausale Sicherheit bei St\"orungen.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_4}}
+\label{sol:II_10_4}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur $P = 4$ LPs betr\"agt die Rechenzeit pro LP $25\,000 \cdot 2\,\mu\mathrm{s} = 0{,}05\,\unit{s}$. Hinzu kommen $\frac{25\,000}{k}$ Synchronisationsschritte je $12\,\mu\mathrm{s}$, also Gesamtlaufzeit
+  \[
+    T_4(k) = 0{,}05 + \frac{25\,000}{k} \cdot 12\cdot 10^{-6} = 0{,}05 + \frac{0{,}30}{k}\,\unit{s}.
+  \]
+  F\"ur einen positiven Speedup $S_4 = T_1 / T_4 > 1$ mit $T_1 = 0{,}20\,\unit{s}$ muss gelten:
+  \[
+    0{,}05 + \frac{0{,}30}{k} < 0{,}20 \quad\Longleftrightarrow\quad \frac{0{,}30}{k} < 0{,}15 \quad\Longleftrightarrow\quad k > 2.
+  \]
+  Ab mindestens $k_{\min} = 3$ lokalen Ereignissen pro Synchronisationsschritt entsteht \"uberhaupt ein Netto-Gewinn (w\"ahrend f\"ur $k = 1$, also feink\"ornige Synchronisation nach jedem einzelnen Ereignis, $T_4(1) = 0{,}35\,\unit{s} > 0{,}20\,\unit{s}$ ein negativer Speedup $S_4 = 0{,}571$ entsteht).
+  \item Im C19R-Grundwasserversuch schneiden sich $P$ LPs im feink\"ornigen Message-Passing durch Latenz und Rollback-Kaskaden selbst ab. Sobald die Ereigniskosten pro Partition unterhalb der IPC-Latenz liegen oder wenige aktive Zellen die Front dominieren (sp\"arliche Aktivit\"at), ist es schneller, Teilgebiete zu gr\"o{\ss}eren LPs zu b\"undeln (um $k \gg k_{\min}$ zu erzwingen), das Modell im gemeinsamen Adressraum mit \texttt{HierarchicalCalendar} oder speziellem Lookahead ohne Rollbacks abzuarbeiten.
+\end{enumerate}
+
+% ==========================================================================
+\section{L\"osungen zu Kapitel~II.11: PDE-Datenstrukturen und Lattice-Boltzmann-Solver (D2Q9)}
+\label{sec:appE_II_11}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_1}}
+\label{sol:II_11_1}
+Die neun D2Q9-Richtungen besitzen $w_0 = 4/9$ ($\vec{c}_0 = (0,0)$), die vier Achsenrichtungen $w_{1..4} = 1/9$ mit $(c_x, c_y) \in \{(\pm 1,0),(0,\pm 1)\}$ sowie die vier Diagonalen $w_{5..8} = 1/36$ mit $(c_x, c_y) \in \{(\pm 1,\pm 1)\}$:
+\begin{enumerate}
+  \item F\"ur $(\alpha,\beta,\gamma,\delta) = (x,x,x,x)$ ist $c_{ix}^4 = 1$ genau auf $i \in \{1, 3\}$ (je $w = 1/9$) und $i \in \{5,6,7,8\}$ (je $w = 1/36$):
+  \[
+    \sum_{i=0}^{8} w_i\,c_{ix}^4 = 2 \cdot \frac{1}{9} + 4 \cdot \frac{1}{36} = \frac{2}{9} + \frac{1}{9} = \frac{1}{3}.
+  \]
+  Die rechte Seite von \glref{eq:II_11_iso4} ergibt mit $\csound^4 = (1/3)^2 = 1/9$ exakt:
+  \[
+    \csound^4\bigl(\delta_{xx}\delta_{xx} + \delta_{xx}\delta_{xx} + \delta_{xx}\delta_{xx}\bigr) = \frac{1}{9} \cdot 3 = \frac{1}{3}.
+  \]
+  \item F\"ur $(\alpha,\beta,\gamma,\delta) = (x,x,y,y)$ ist $c_{ix}^2 c_{iy}^2 = 1$ ausschlie{\ss}lich auf den vier Diagonalen $i \in \{5,6,7,8\}$:
+  \[
+    \sum_{i=0}^{8} w_i\,c_{ix}^2 c_{iy}^2 = 4 \cdot \frac{1}{36} = \frac{1}{9}.
+  \]
+  Die rechte Seite von \glref{eq:II_11_iso4} lautet $\csound^4(\delta_{xx}\delta_{yy} + \delta_{xy}\delta_{xy} + \delta_{xy}\delta_{yx}) = \frac{1}{9}(1 + 0 + 0) = \frac{1}{9}$. Beide Bedingungen stimmen exakt \"uberein.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_2}}
+\label{sol:II_11_2}
+\begin{enumerate}[label=\alph*)]
+  \item Mit $L = 256$, $U_L = 0{,}05$ und $\mathrm{Re} = 3200$:
+  \[
+    \nuL = \frac{U_L \, L}{\mathrm{Re}} = \frac{0{,}05 \cdot 256}{3200} = \frac{12{,}8}{3200} = 0{,}004,
+    \qquad
+    \tauL = 3\nuL + \frac{1}{2} = 0{,}012 + 0{,}5 = 0{,}512.
+  \]
+  \item Der Abstand zur BGK-Stabilit\"atsgrenze $\tauL = 0{,}5$ betr\"agt nur noch $\tauL - 0{,}5 = 0{,}012$ ($\omega = 1/0{,}512 \approx 1{,}953$). Die ben\"otigte Zeitschrittzahl f\"ur $t^* = U_L T / L = 40$ (mit $\Delta t = 1$) betr\"agt:
+  \[
+    T = \frac{t^* \, L}{U_L} = \frac{40 \cdot 256}{0{,}05} = 204\,800 \text{ Zeitschritte}.
+  \]
+  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: akute BGK-Instabilit\"at!) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Eine Vergr\"o{\ss}erung von $L$ hingegen hebt $\nuL = U_L L / \mathrm{Re}$ an und verbessert sowohl Stabilit\"at als auch r\"aumliche Grenzschichtaufl\"osung.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_3}}
+\label{sol:II_11_3}
+An der ruhenden Westwand ($x = 0$, $u_x = u_y = 0$) sind nach dem Streaming $f_0, f_2, f_3, f_4, f_6, f_7$ bekannt und die ins Fluid weisenden Populationen $f_1, f_5, f_8$ gesucht.
+\begin{enumerate}
+  \item Aus $\rho = (f_0 + f_2 + f_4) + (f_1 + f_5 + f_8) + (f_3 + f_6 + f_7)$ und $\rho u_x = (f_1 + f_5 + f_8) - (f_3 + f_6 + f_7) = 0$ folgt $(f_1 + f_5 + f_8) = (f_3 + f_6 + f_7)$ und somit:
+  \[
+    \rho = f_0 + f_2 + f_4 + 2\,(f_3 + f_6 + f_7).
+  \]
+  \item Bounce-Back des Nichtgleichgewichts normal zur Wand liefert wegen $\feq{1}(\rho, \vec{0}) = \feq{3}(\rho, \vec{0})$ sofort $f_1 = f_3$.
+  \item Einsetzen in die vertikale Impulsbilanz $\rho u_y = (f_2 + f_5 - f_7 - f_4 - f_8 + f_6) = 0$ bzw.\ $f_5 - f_8 = f_7 - f_6 - (f_2 - f_4)$ zusammen mit $f_5 + f_8 = f_6 + f_7$ ergibt durch Addition und Subtraktion:
+  \[
+    f_1 = f_3, \qquad
+    f_5 = f_7 - \frac{1}{2}(f_2 - f_4), \qquad
+    f_8 = f_6 + \frac{1}{2}(f_2 - f_4).
+  \]
+  \item Summenprobe: $f_1 + f_5 + f_8 = f_3 + f_7 + f_6$, sodass $\sum_{i=0}^{8} f_i = f_0 + f_2 + f_4 + 2(f_3 + f_6 + f_7) = \rho$ exakt erf\"ullt ist.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_4}}
+\label{sol:II_11_4}
+\begin{enumerate}[label=\alph*)]
+  \item In Schritt~1/2 des Algorithmus~\ref{alg:II_11_d2q9_step} gilt in jeder Zelle $\sum_{k=0}^{8} \fpost{k} = \sum_{k=0}^{8} f_k$, da das BGK-Gleichgewicht die Masse punktweise erh\"alt ($\sum_k \feq{k} = \rho$). Beim anschlie{\ss}enden Streaming wird jede Population $\fpost{k}(x,y)$ eins zu eins in einen Nachbarknoten (Index $(nx, ny)$ im Inneren) oder per Bounce-Back zur\"uck in dieselbe Zelle $(x,y)$ auf $k_{\mathrm{opp}}$ geschrieben. Bei ruhenden W\"anden ($u_w = 0$) ist das eine exakte Bijektion auf der Menge aller $9 N^2$ Populationen; die Gesamtmasse bleibt bis auf Maschinenrundung exakt konstant ($\Delta M \sim 10^{-14}$).
+  \item Am bewegten Deckel ($ny = N$) treten aus jeder Randzelle $(x, N-1)$ die Populationen $k \in \{2, 5, 6\}$ aus und erhalten die Ladd-Korrektur $-6 w_k \rho\, c_{kx} u_{\mathrm{lid}}$:
+  \[
+    \Delta M_{\mathrm{Zelle}}(x, N-1)
+    = -\bigl(6 w_2 \rho (0) + 6 w_5 \rho (+1) + 6 w_6 \rho (-1)\bigr)\,u_{\mathrm{lid}}
+    = -6\rho u_{\mathrm{lid}}\left(\frac{1}{36} - \frac{1}{36}\right) = 0.
+  \]
+  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0, N-1)$ verlassen $k=5$ ($ny=N$), $k=2$ ($ny=N$) und $k=6$ ($nx=-1$ \emph{und} $ny=N$), sowie an der Seitenwand $k=3$ ($nx=-1$) das Gebiet. Nur wenn die linke/rechte Ecke entweder den Seitenwand-Anteil ($u_w=0$) oder konsequent genau die Deckel-Korrektur f\"ur beide diagonalen Deckelaustritte $k \in \{5, 6\}$ symmetrisch anwendet ($c_{5x} + c_{6x} = 0$, also kein einseitiges Abschneiden von $k=6$ links bzw.\ $k=5$ rechts!), bleibt die Summe der Ladd-Terme auch in den zwei Eckzellen exakt null.
+\end{enumerate}
+
+% ==========================================================================
+\section{L\"osungen zu Kapitel~II.12: Speicherlayout, parallele Performance und Verifikation}
+\label{sec:appE_II_12}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_12_1}}
+\label{sol:II_12_1}
+F\"ur $N_x = 128$, $N_y = 64$ ist $N_x N_y = 8192$ und der lineare Zellindex f\"ur $(x=10, y=3)$ betr\"agt $3\cdot 128 + 10 = 394$, f\"ur $(11, 3)$ also $395$.
+\begin{enumerate}[label=\alph*)]
+  \item Indizes und Byte-Adressen ($8\,\mathrm{B}$ je \texttt{double}):
+  \begin{itemize}
+    \item \emph{AoS (\glref{eq:II_12_idx_aos}):}
+    $\mathrm{idx}(10,3,5) = 394\cdot 9 + 5 = 3551$ ($28\,408\,\mathrm{B}$);
+    $\mathrm{idx}(11,3,5) = 395\cdot 9 + 5 = 3560$ ($28\,480\,\mathrm{B}$).
+    Der Abstand zwischen Nachbarn derselben Richtung betr\"agt $9$ Elemente ($72\,\mathrm{Byte} > 64\,\mathrm{Byte}$-Cache-Zeile!).
+    \item \emph{SoA (\glref{eq:II_12_idx_soa}):}
+    $\mathrm{idx}(10,3,5) = 5\cdot 8192 + 394 = 41\,354$ ($330\,832\,\mathrm{B}$);
+    $\mathrm{idx}(11,3,5) = 5\cdot 8192 + 395 = 41\,355$ ($330\,840\,\mathrm{B}$).
+    Abstand ist $1$ Element ($8\,\mathrm{Byte}$).
+  \end{itemize}
+  \item Eine komplette Zeile $x = 0\dots 127$ ben\"otigt $128 \cdot 8 = 1024\,\mathrm{Byte}$ Nutzdaten:
+  \begin{itemize}
+    \item Bei \emph{SoA} liegen diese $1024\,\mathrm{Byte}$ exakt am St\"uck und belegen genau $1024 / 64 = 16$ Cache-Zeilen (bei optimaler $100\,\%$-Nutzung jeder Cache-Zeile).
+    \item Bei \emph{AoS} liegt zwischen je zwei ben\"otigten Werten ein Abstand von $72\,\mathrm{Byte} > 64\,\mathrm{Byte}$, sodass \emph{jeder} der $128$ Punkte eine eigene Cache-Zeile ber\"uhrt $\implies 128$ Cache-Zeilen ($8\times$ so viele Transfers, nur $1/8$ Cache-Nutzung f\"ur das reine Streaming von $f_5$).
+  \end{itemize}
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_12_2}}
+\label{sol:II_12_2}
+Mit $T(1) = 1{,}20\,\mathrm{s}$ und \glref{eq:II_12_strong}, \glref{eq:II_12_karp_flatt}:
+\begin{enumerate}[label=\alph*)]
+  \item Kennzahlen:
+  \begin{itemize}
+    \item $p = 2$: $S(2) = \frac{1{,}20}{0{,}66} \approx 1{,}818$, $E(2) = 0{,}909$ ($90{,}9\,\%$),
+    $\karpflatt(2) = \frac{1/1{,}818 - 0{,}5}{1 - 0{,}5} = \frac{0{,}55 - 0{,}5}{0{,}5} = 0{,}100$.
+    \item $p = 4$: $S(4) = \frac{1{,}20}{0{,}55} \approx 2{,}182$, $E(4) = 0{,}545$ ($54{,}5\,\%$),
+    $\karpflatt(4) = \frac{1/2{,}182 - 0{,}25}{0{,}75} = \frac{0{,}4583 - 0{,}25}{0{,}75} \approx 0{,}278$.
+    \item $p = 8$ (SMT): $S(8) = \frac{1{,}20}{1{,}32} \approx 0{,}909 < 1$ (negativer Speedup!), $E(8) \approx 0{,}114$,
+    $\karpflatt(8) = \frac{1/0{,}909 - 0{,}125}{0{,}875} = \frac{1{,}10 - 0{,}125}{0{,}875} \approx 1{,}114 > 1$.
+  \end{itemize}
+  \item Da $\karpflatt(p)$ streng monoton von $0{,}100$ \"uber $0{,}278$ bis auf $1{,}114 > 1$ ansteigt, liegt \emph{kein} konstanter Amdahl-Anteil $f_s$ vor (dieser h\"atte bei $p=4$ mindestens $S(4) = (0{,}1 + 0{,}9/4)^{-1} \approx 3{,}08$ ergeben), sondern rasch wachsender Synchronisations-/Prozess-Overhead bei $p=4$ sowie heftige SMT-Pipeline- und Cache-Konkurrenz jenseits der $4$ physischen Kerne bei $p=8$.
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_12_3}}
+\label{sol:II_12_3}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur $u_{\mathrm{ex}}(x,t) = \mathrm{e}^{-t}\sin(\pi x)$ gilt $\partial_t u_{\mathrm{ex}} = -\mathrm{e}^{-t}\sin(\pi x)$ und $\partial_{xx} u_{\mathrm{ex}} = -\pi^2 \mathrm{e}^{-t}\sin(\pi x)$. Einsetzen in die PDE liefert den exakten MMS-Quellterm sowie Anfangs- und Randbedingungen:
+  \[
+    q(x,t) = \partial_t u_{\mathrm{ex}} - \alpha \partial_{xx} u_{\mathrm{ex}}
+           = (\alpha \pi^2 - 1)\,\mathrm{e}^{-t}\sin(\pi x),
+  \]
+  mit $u(x,0) = \sin(\pi x)$ und $u(0,t) = u(1,t) = 0$.
+  \item Die Fehlerquotienten bei Halbierung von $h$ betragen:
+  \[
+    \frac{e_{1/16}}{e_{1/32}} = \frac{2{,}40 \cdot 10^{-3}}{6{,}02 \cdot 10^{-4}} \approx 3{,}987
+    \;\implies\; p_1 = \log_2(3{,}987) \approx 1{,}995,
+  \]
+  \[
+    \frac{e_{1/32}}{e_{1/64}} = \frac{6{,}02 \cdot 10^{-4}}{1{,}506 \cdot 10^{-4}} \approx 3{,}997
+    \;\implies\; p_2 = \log_2(3{,}997) \approx 1{,}999.
+  \]
+  Die beobachtete Konvergenzordnung betr\"agt sauber $p_{\mathrm{obs}} \approx 2{,}00$ ($\mathcal{O}(h^2 + \Delta t) = \mathcal{O}(h^2)$ wegen $\Delta t = h^2/4$).
+\end{enumerate}
+
+\subsection*{L\"osung zu Aufgabe~\ref{ex:II_12_4}}
+\label{sol:II_12_4}
+\begin{enumerate}[label=\alph*)]
+  \item Bei einer D2Q9-Schnittlinie durch einen Rand m\"ussen exakt die $3$ Populationen gesendet werden, die in Richtung des Nachbarn zeigen (z.\,B.\ $\{2,5,6\}$ nach Norden, $\{4,7,8\}$ nach S\"uden):
+  \begin{itemize}
+    \item \emph{Horizontale 1D-Streifen} ($p$ Teilgebiete mit je $2$ inneren Grenzen der L\"ange $N$, periodisch oder $p-1$ innere Kanten): F\"ur gro{\ss}es $p$ hat jede der $2(p-1)$ Streifenseiten die L\"ange $N$, sodass insgesamt $2(p-1) \cdot 3N \approx 6 p N$ Populationen pro Schritt bewegt werden ($6N$ pro Prozess).
+    \item \emph{Quadratische 2D-Kacheln} ($\sqrt{p}\times\sqrt{p}$-Prozessorraster, Seitenl\"ange $N/\sqrt{p}$): Jeder innere Prozess tauscht an vier Kanten je $3\,(N/\sqrt{p})$ Populationen (plus $4$ Eckpopulationen f\"ur die Diagonalen), also $12\,N/\sqrt{p} + 4$ pro Prozess bzw.\ ca.\ $12 \sqrt{p}\,N$ gesamt.
+    \item Vergleich pro Prozess: $12 N / \sqrt{p} < 6 N \iff \sqrt{p} > 2 \iff p > 4$ (bei exakter Periodik gilt Gleichheit bei $p = 4$ mit $6N$ zu $6N$; ab $p \ge 9$ Kacheln \"ubertr\"agt die 2D-Zerlegung streng weniger Randdaten).
+  \end{itemize}
+  \item Obwohl die 2D-Kachel ab $p > 4$ weniger Volumen \"ubertr\"agt, erh\"oht sie die Anzahl der Kommunikationspartner pro Prozess von $2$ auf bis zu $8$ (4 Kanten + 4 Ecken). Bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und kleinen Gittern ($N = 257$) k\"onnen die $4$-fachen Nachrichten-Startkosten die Bandbreitenersparnis auffressen. Und wie \tabref{tab:II_12_legacy_hpc} beim Vergleich Zeilenstreifen ($S_8 = 1{,}343$) vs.\ Spaltenstreifen ($S_8 = 0{,}774$) zeigt, ist bei gleicher Datenvolumenzahl ($10\,766\,\mathrm{pops/step}$) und gleicher Partnerzahl ($14$) das \emph{Speicherlayout beim Packen des Halos} ausschlaggebend: Zeilenstreifen kopieren zusammenh\"angende Speicherbl\"ocke mit \texttt{memcpy}, Spaltenstreifen m\"ussen jeden Randwert mit Stride $N_x$ einzeln einsammeln.
+\end{enumerate}

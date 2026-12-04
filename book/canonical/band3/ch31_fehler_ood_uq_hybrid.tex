@@ -1,0 +1,326 @@
+% =============================================================================
+% Band III, Kapitel III.9: Fehlerakkumulation, Generalisierung,
+% Langzeitstabilitaet, OOD, UQ und hybride klassische/lernbasierte Solver
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Fehlerakkumulation, OOD, UQ und hybride Solver}
+\label{ch:III_9}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit rund $20\,\%$ Fehler voraus --- doch sobald er seine eigene Ausgabe $30$-mal hintereinander als n\"achsten Eingang einliest, schie{\ss}t der relative Fehler auf $399{,}7\,\%$ (Faktor $19{,}69$). Ebenso verliert ein konform kalibriertes Vorhersageband bei einer ungesehenen hochfrequenten St\"orung fast ein Viertel seiner empirischen Abdeckung. \textbf{Warum brechen gelernte Operatoren im Langzeit-Rollout und unter Out-of-Distribution-(OOD-)Verschiebungen zusammen, welche Grenzen setzen konforme Unsicherheitsma{\ss}e, und wie garantieren fehlergesicherte hybride Solver dennoch belastbare Ergebnisse?}
+\end{leitfrage}
+
+\noindent
+Im vorangehenden \kapref{ch:III_8} haben wir gesehen, wie Neural Operators L\"osungsabbildungen auf regul\"aren Gittern und Punktwolken erlernen. In der praktischen Simulation gen\"ugt eine einzige In-Distribution-Auswertung jedoch fast nie: Ein Zeitintegrator muss Dutzende oder Hunderte Schritte aneinanderh\"angen (\emph{autoregressiver Rollout}); ein technischer Entwurf ver\"andert Frequenzen, Reynolds-Zahlen oder Randbedingungen (\emph{Out-of-Distribution}, OOD); und ein Sicherheitsnachweis verlangt kalibrierte Fehlerschranken (\emph{Uncertainty Quantification}, UQ) oder eine automatische R\"uckfallebene auf den klassischen L\"oser.
+
+Dieses Kapitel vereint die Stabilit\"ats- und Generalisierungsanalyse neuronaler Operatoren mit den konform projizierten Physik-Residual-Methoden aus der ARGESIM-Studie \cite{vovk2005conformal,ma2024uqno}: Wir leiten Fehlerfortpflanzung, OOD-Informationsschranken, Split-Conformal-UQ, OOD-gewichtete Hybrid-\"Uberblendung sowie duale Fehlerzertifikate exakt her und belegen alle Ph\"anomene --- einschlie{\ss}lich drastischer negativer Resultate --- mit den verifizierten M4- und Rechenlabor-Daten.
+
+% =============================================================================
+\section{Rollout-Stabilit\"at, OOD-Schranken, UQ und Hybridarchitektur}
+\label{sec:III_9_theorie}
+% =============================================================================
+
+\subsection{Langzeitstabilit\"at im autoregressiven Rollout}
+\label{subsec:III_9_rollout}
+
+Betrachten wir einen zeitdiskreten physikalischen Propagator $\statevec{u}_{n+1} = \opG_{\dt}(\statevec{u}_n)$ und ein gelerntes Surrogat $\hat{\statevec{u}}_{n+1} = \opGhat(\hat{\statevec{u}}_n)$. Aus \satzref{satz:III_7_rollout} folgt bereits im linearen Fall $\opGhat(\statevec{u}) = \mat{M}\statevec{u}$, dass der Spektralradius $\rho(\mat{M}) \le 1$ (bzw.\ $\normt{\mat{M}}{2} \le 1$ f\"ur nicht-normale Matrizen) notwendig f\"ur Langzeitstabilit\"at ist. Dar\"uber hinaus treten bei Operatoren auf PDEs zwei spezifische Fehlerquellen auf:
+\begin{enumerate}
+  \item \textbf{Fehlender Zustandskanal (Saitenbeispiel):} Bei einer unged\"ampften Welle $u_{tt} = c^2 u_{xx}$ legt allein die Auslenkung $q$ die Zukunft nicht fest --- auch die Geschwindigkeit $v = \tdot{q}$ geh\"ort zum Zustand. Pro Mode $\omega = \kappa_k \hat{c}$ bildet eine Rotation in $(q, v/\omega)$ die exakte Energie $(v^2 + \omega^2 q^2)/2$ ab:
+  \begin{equation}
+    \begin{pmatrix} q^+ \\ v^+ \end{pmatrix}
+    = \begin{pmatrix} \cos(\omega h) & \sin(\omega h)/\omega \\ -\omega\sin(\omega h) & \cos(\omega h) \end{pmatrix}
+    \begin{pmatrix} q \\ v \end{pmatrix}.
+    \label{eq:III_9_wave_symplectic}
+  \end{equation}
+  Wer nach jedem Schritt nur $q$ weiterreicht und $v = 0$ setzt, ersetzt die Drehung durch $\cos(\omega h)^{32}$: Bei Mode~3 ($32$ Schritte \`a $25\,\unit{ms}$, gesamte Phase $3\pi$) liefert dies $+0{,}24452$ statt exakt $-1$ --- sogar das Vorzeichen kippt!
+  \item \textbf{Spektraler R\"uckkopplungsfehler bei \texttt{FNO1d}:} Nichtlineare Aktivierungen zwischen Spektralschichten streuen Energie in hohe Moden, die beim n\"achsten Aufruf auf einem endlichen Gitter als \emph{Aliasing} in niedrige Moden zur\"uckfalten und sich \"uber $30$ Schritte exponentiell aufschaukeln.
+\end{enumerate}
+
+\subsection{Informationstheoretische und modale OOD-Grenzen}
+\label{subsec:III_9_ood}
+
+Warum brechen selbst gut trainierte Operatoren au{\ss}erhalb ihrer Trainingsverteilung ein? Zwei einfache S\"atze trennen fehlende Information von fehlender Modellkapazit\"at:
+
+\begin{satzbox}[OOD-Informationsschranke und orthogonale Modenprojektion]
+\label{satz:III_9_ood_bounds}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Parameterwechsel ohne Kennzeichnung:} Erh\"alt ein deterministisches Modell $f(x)$ bei zwei verschiedenen physikalischen Parametern $\mu_1 \neq \mu_2$ denselben Eingang $x$, so erf\"ullt jeder Pr\"adiktor nach der Dreiecksungleichung die unvermeidbare Worst-Case-Schranke
+  \begin{equation}
+    \max_{i \in \{1, 2\}} \norm{f(x) - \opG_{\mu_i}(x)} \ge \frac{1}{2}\norm{\opG_{\mu_1}(x) - \opG_{\mu_2}(x)}.
+    \label{eq:III_9_info_bound}
+  \end{equation}
+  \item \textbf{Orthogonale Unterrauml\"ucke:} Zerlegen wir ein unbekanntes Ziel $y = y_\parallel + y_\perp$ orthogonal in einen auf dem Trainingsunterraum $\mathcal{S}$ liegenden Anteil $y_\parallel$ und ein orthogonales Komplement $y_\perp \perp \mathcal{S}$, dann gilt f\"ur jeden auf $\mathcal{S}$ exakt arbeitenden Projektor $\widehat{y} \in \mathcal{S}$:
+  \begin{equation}
+    \frac{\normt{\widehat{y} - y}{2}}{\normt{y}{2}}
+    = \frac{\sqrt{\normt{\widehat{y} - y_\parallel}{2}^2 + \normt{y_\perp}{2}^2}}{\sqrt{\normt{y_\parallel}{2}^2 + \normt{y_\perp}{2}^2}}
+    \ge \frac{\normt{y_\perp}{2}}{\normt{y}{2}}.
+    \label{eq:III_9_subspace_bound}
+  \end{equation}
+\end{enumerate}
+\end{satzbox}
+
+\begin{proof}
+Zu a): Nach der Dreiecksungleichung ist $\norm{\opG_{\mu_1}(x) - \opG_{\mu_2}(x)} \le \norm{\opG_{\mu_1}(x) - f(x)} + \norm{f(x) - \opG_{\mu_2}(x)} \le 2\max_i \norm{f(x) - \opG_{\mu_i}(x)}$. Zu b): Da $\widehat{y} - y_\parallel \in \mathcal{S}$ orthogonal auf $y_\perp$ steht, folgt $\normt{\widehat{y} - y}{2}^2 = \normt{\widehat{y} - y_\parallel}{2}^2 + \normt{y_\perp}{2}^2 \ge \normt{y_\perp}{2}^2$ nach dem Satz des Pythagoras.
+\end{proof}
+
+Gleichung~\eqref{eq:III_9_subspace_bound} erkl\"art unmittelbar, weshalb rein datengetriebene Modalbasen (\texttt{Modal24}) oder reine Frequenz-Dictionary-Modelle auf g\"anzlich neuen Ortsmustern ($y_\parallel = 0 \implies$ exakt $100\,\%$ Fehler) scheitern, w\"ahrend ein physikalischer Generator (\texttt{Generator3}, \texttt{Strang-FD}) aus $\lambda = \pi^2(m^2 + n^2)$ das Gesetz direkt auf neue Moden fortsetzt \cite{shikhman2026ood}.
+
+\subsection{Split-Conformal Uncertainty Quantification (UQNO)}
+\label{subsec:III_9_uq}
+
+Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der Validierungs-Split) berechnen wir die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
+\begin{equation}
+  s_i = \frac{\abs{y_i - \hat{\mu}(x_i)}}{\max(\hat{\sigma}(x_i),\, 10^{-6})}, \qquad i = 1, \dots, n.
+  \label{eq:III_9_conformal_score}
+\end{equation}
+F\"ur eine gew\"unschte Fehlerquote $\alpha \in (0, 1)$ (z.\,B.\ $\alpha = 0{,}10$ f\"ur $90\,\%$ Zielabdeckung) bestimmen wir auf einem separaten Kalibriersplit (\texttt{conformal\_cal}, in der M4-Studie $n = 17$ Proben, streng getrennt von Training und \texttt{select\_val}) das korrigierte empirische Quantil
+\begin{equation}
+  \conformalq = \mathrm{Quantile}\!\left(\{s_1, \dots, s_n\};\ \frac{\lceil (n + 1)(1 - \alpha) \rceil}{n}\right),
+  \label{eq:III_9_conformal_q}
+\end{equation}
+mit diskreter oberer Quantilsauswahl (\texttt{method="higher"}).
+
+\begin{satzbox}[Endliche Stichprobengarantie bei Austauschbarkeit]
+\label{satz:III_9_conformal}
+Sind die Kalibrierpaare $(X_1, Y_1), \dots, (X_n, Y_n)$ und der neue Testpunkt $(X_{n+1}, Y_{n+1})$ \emph{austauschbar} (insbesondere i.i.d.\ aus derselben Verteilung), dann erf\"ullt das Vorhersageintervall $C(X_{n+1}) = [\hat{\mu}(X_{n+1}) - \conformalq\,\hat{\sigma}(X_{n+1}),\; \hat{\mu}(X_{n+1}) + \conformalq\,\hat{\sigma}(X_{n+1})]$ exakt:
+\begin{equation}
+  1 - \alpha \le \mathbb{P}\bigl(Y_{n+1} \in C(X_{n+1})\bigr) \le 1 - \alpha + \frac{1}{n + 1},
+  \label{eq:III_9_conformal_cov}
+\end{equation}
+sofern keine Bindungen der Scores auftreten. Unter einer OOD-Verteilungsverschiebung ist die Austauschbarkeit verletzt --- die Garantie~\eqref{eq:III_9_conformal_cov} erlischt!
+\end{satzbox}
+
+\begin{proof}
+Da die Scores $S_1, \dots, S_n, S_{n+1}$ unter Vertauschung der Indizes dieselbe gemeinsame Verteilung besitzen, nimmt der Testscore $S_{n+1}$ jeden der $(n+1)$ R\"ange $\{1, \dots, n+1\}$ mit gleicher Wahrscheinlichkeit $1/(n+1)$ an. Das Ereignis $Y_{n+1} \in C(X_{n+1})$ ist \"aquivalent zu $S_{n+1} \le \conformalq$, also zum Rang von $S_{n+1}$ unterhalb von $\lceil (n+1)(1-\alpha)\rceil$, was mindestens $\frac{\lceil (n+1)(1-\alpha)\rceil}{n+1} \ge 1 - \alpha$ Wahrscheinlichkeit besitzt.
+\end{proof}
+
+\subsection{Fehlergesicherte hybride Solver, Projektion und duale Zertifikate}
+\label{subsec:III_9_hybrid}
+
+Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bleiben, verbindet \texttt{HybridCorrectedSolver} drei Bausteine:
+\begin{enumerate}
+  \item \textbf{Physikalische Basis plus lernbares Residuum:}
+  $\hat{u}_{\mathrm{hyb}}(x) = \opG_{\mathrm{phys}}(x) + \gamma_{\mathrm{res}}\,\mathcal{R}_\theta(x)$, sodass bei $\mathcal{R}_\theta = 0$ stets das gepr\"ufte Grundmodell (\texttt{Strang-FD} oder exakter Wellenschritt) reproduziert wird.
+  \item \textbf{Spektral-energetischer OOD-Detektor und sanfte \"Uberblendung:} Aus Energieverschiebung $\Delta E$ und Hochfrequenzverschiebung $\Delta \mathrm{HF}$ gegen\"uber dem kalibrierten Trainingsmittel bildet der L\"oser den Score
+  \begin{equation}
+    \oodscore(x) = \frac{\abs{\mathrm{RMS}(x) - \bar{e}_{\mathrm{tr}}}}{\max(\bar{e}_{\mathrm{tr}}, 10^{-6})} + 4\,\abs{\mathrm{HF}(x) - \mathrm{HF}_{\mathrm{tr}}},
+    \label{eq:III_9_ood_score}
+  \end{equation}
+  und mischt das Hybridergebnis \"uber ein Gewicht $\blendalpha(\oodscore) \in [0, 1]$ mit dem zuverl\"assigen R\"uckfall-Solver $\opG_{\mathrm{fb}}(x)$:
+  \begin{align}
+    \blendalpha(s) &= \begin{cases}
+      1, & s \le \tau_1, \\
+      \exp\!\bigl(-\bigl((s - \tau_1)/\tau_1\bigr)^2\bigr), & \tau_1 < s \le \tau_2, \\
+      0, & s > \tau_2,
+    \end{cases} \nonumber\\
+    \hat{u}(x) &= \begin{cases}
+      \opG_{\mathrm{fb}}(x), & \text{falls }\hat{u}_{\mathrm{hyb}}(x)\text{ nicht-finit (\texttt{NaN}/\texttt{Inf})}, \\
+      \blendalpha\,\hat{u}_{\mathrm{hyb}}(x) + (1 - \blendalpha)\,\opG_{\mathrm{fb}}(x), & \text{sonst}
+    \end{cases}
+    \label{eq:III_9_blend}
+  \end{align}
+  (harter \texttt{torch.where}-Schalter bei nicht-finiten Netzausgaben, da IEEE-754-\texttt{0 * NaN} sonst \texttt{NaN} liefert!).
+  \item \textbf{Konforme Nebenbedingungsprojektion und duale Fehlerzertifikate:} F\"ur lineare Erhaltungs- und Randbedingungen $\mat{A}\statevec{u} = \statevec{d}$ (z.\,B.\ diskrete Divergenz $\mat{D}_h\statevec{u} = \zero$ und Wandwerte $\mat{B}_h\statevec{u} = \statevec{g}_h$ bei der Kavit\"at \cite{zhou2026pcmno}) liefert die gewichtete $M$-Norm-Projektion den n\"achstgelegenen zul\"assigen Zustand:
+  \begin{equation}
+    \statevec{u}^\star = \tilde{\statevec{u}} - \mat{M}\inv\mat{A}\transpose\bigl(\mat{A}\mat{M}\inv\mat{A}\transpose\bigr)^\dagger(\mat{A}\tilde{\statevec{u}} - \statevec{d}).
+    \label{eq:III_9_lagrange_proj}
+  \end{equation}
+  F\"ur skalare Zielgr\"o{\ss}en $Q(\statevec{u}) = \statevec{\ell}\transpose \statevec{u}$ eines linearen Systems $\mat{K}\statevec{u} = \statevec{f}$ liefert ein (gelernter oder analytischer) dualer Zeuge $\dualhat \approx \mat{K}^{-\top}\statevec{\ell}$ mit primal/dual-Residuen $\res = \statevec{f} - \mat{K}\tilde{\statevec{u}}$, $\statevec{d} = \statevec{\ell} - \mat{K}\transpose\dualhat$ die referenzfreie Fehlerschranke \cite{qiu2026residual}:
+  \begin{equation}
+    q = \statevec{\ell}\transpose\tilde{\statevec{u}} + \dualhat\transpose\res, \qquad
+    \abs{Q(\statevec{u}) - q} = \abs{\statevec{d}\transpose \mat{K}\inv\res}
+    \le \min\Bigl(\normt{\statevec{d}}{1}\normt{\mat{K}\inv\res}{\infty},\; \normt{\statevec{d}}{2}\normt{\res}{2}/\beta\Bigr),
+    \label{eq:III_9_dual_cert}
+  \end{equation}
+  mit $\beta \le \sigma_{\min}(\mat{K})$ (oder $\normt{\mat{K}\inv}{\infty} \le 1$ aus dem diskreten Maximumsprinzip).
+\end{enumerate}
+
+% =============================================================================
+\section{Geometrische Intuition: Rollout-Explosion, UQ und Hybrid-Schutz (Niveau~C)}
+\label{sec:III_9_geometrie}
+% =============================================================================
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_09_rollout_ood_uq_hybrid.pdf}
+  \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf \"uber $180$--$268\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}89$--$4{,}27\,\%$ bleibt. \textbf{B:} Empirische UQ-Abdeckung von \texttt{UQNO2d} ($92{,}96\,\%$ In-Dist.\ nahe dem $90\,\%$-Ziel vs.\ $74{,}42\,\%$ bei OOD), Hybrid-Mischgewicht $\blendalpha$ ($89{,}10\,\% \to 21{,}70\,\%$) und der $19{,}69$-fache Rollout-Anstieg von \texttt{FNO1d}.}
+  \label{fig:III_09}
+\end{figure}
+
+\abbref{fig:III_09} zeigt alle vier Risikoebenen auf einen Blick: In Teilbild~A klettern die ungesicherten Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{CoDANO2d}) beim Wechsel auf h\"ohere ungesehene Moden $(3,2),(2,3),(4,1)$ auf relative $L_2$-Fehler von $165\,\%$ bis $286\,\%$, und der feste Unterraum \texttt{ModalPhysicsOperator} f\"allt genau auf die nach \glref{eq:III_9_subspace_bound} erwarteten $100{,}0\,\%$. Einzig das klassische \texttt{Strang-FD} ($6{,}31\,\%$) und der fehlergesicherte \texttt{HybridCorrectedSolver} ($3{,}89$--$4{,}27\,\%$, nach In-Distribution $0{,}43$--$0{,}91\,\%$) bleiben zuverl\"assig.
+
+In Teilbild~B erreicht \texttt{UQNO2d} auf dem disjunkten und austauschbaren Testsplit (\texttt{train=66}, \texttt{select\_val=17}, \texttt{conformal\_cal=17}, \texttt{test=20}) mit $\conformalq = 1{,}9319$ sicher oberhalb der $90\,\%$-Schranke $92{,}96\,\%$ Abdeckung, verliert unter OOD jedoch deutlich ($74{,}42\,\%$). Gleichzeitig senkt der OOD-Monitor in \texttt{HybridCorrectedSolver} das Surrogatgewicht $\blendalpha$ automatisch von $89{,}1\,\%$ ($0{,}8910$) auf $21{,}7\,\%$ ($0{,}2170$) ab und f\"angt zudem nicht-finite Ausgaben hart per \texttt{torch.where} ab.
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\label{sec:III_9_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[Konforme Quantilkalibrierung, OOD-\"Uberblendung und duales Zertifikat]
+\label{bsp:III_9_uq_hybrid}
+\textbf{Teil 1 (Split-Conformal-Quantil):} Auf $n = 19$ Kalibrierproben wurden die aufsteigend sortierten Nichtkonformit\"atspunkte $s_{(1)} \le \dots \le s_{(19)}$ mit $s_{(17)} = 2{,}60$, $s_{(18)} = 2{,}85$, $s_{(19)} = 3{,}10$ gemessen. F\"ur das Zielniveau $1 - \alpha = 0{,}90$ ($\alpha = 0{,}10$) bestimmt \glref{eq:III_9_conformal_q}:
+\[
+  k = \lceil (n + 1)(1 - \alpha) \rceil = \lceil 20 \cdot 0{,}90 \rceil = \lceil 18{,}0 \rceil = 18
+  \implies \conformalq = s_{(18)} = 2{,}85.
+\]
+Meldet \texttt{UQNO2d} an einem neuen Punkt $\hat{\mu} = 0{,}420$ und $\hat{\sigma} = 0{,}040$, lautet das kalibrierte $90\,\%$-Vorhersageintervall:
+\[
+  C(x_{\mathrm{neu}}) = \bigl[0{,}420 - 2{,}85\cdot 0{,}040;\; 0{,}420 + 2{,}85\cdot 0{,}040\bigr]
+  = \bigl[0{,}306;\; 0{,}534\bigr].
+\]
+
+\medskip\noindent
+\textbf{Teil 2 (OOD-Mischgewicht):} Ein Eingabefeld besitzt den OOD-Score $s = 0{,}35$ bei Schwellen $\tau_1 = 0{,}25$ und $\tau_2 = 0{,}60$. Da $\tau_1 < s \le \tau_2$, liefert \glref{eq:III_9_blend}:
+\[
+  \blendalpha(0{,}35) = \exp\!\left(-\left(\frac{0{,}35 - 0{,}25}{0{,}25}\right)^2\right)
+  = \mathrm{e}^{-0{,}4^2} = \mathrm{e}^{-0{,}16} \approx 0{,}852144.
+\]
+Der Hybrid gewichtet die Surrogatvorhersage mit $85{,}21\,\%$ und den klassischen R\"uckfall bereits mit $14{,}79\,\%$; ab $s > 0{,}60$ schaltet er hart auf $\blendalpha = 0$ (rein klassisch).
+
+\medskip\noindent
+\textbf{Teil 3 (Duales Fehlerzertifikat auf zwei Knoten):} F\"ur einen Newmark-Schritt der Wellengleichung ($\mat{K} = \eye + \mu \mat{L}$ mit $\mu = 1$, $\mat{K} = \begin{psmallmatrix} 3 & -1 \\ -1 & 3 \end{psmallmatrix}$, $\statevec{f} = (1, 0)\transpose$, Sensor am zweiten Knoten $\statevec{\ell} = (0, 1)\transpose$) lautet der exakte Sensorwert $Q = 1/8 = 0{,}125$. Ein g\"unstiger Feldvorschlag $\tilde{\statevec{u}} = (1/3, 0)\transpose$ meldet zun\"achst null, besitzt jedoch das primale Residuum $\res = \statevec{f} - \mat{K}\tilde{\statevec{u}} = (0, 1/3)\transpose$. Mit dem dualen Zeugen $\dualhat = (1/8, 1/3)\transpose$ betr\"agt der duale Defekt
+\[
+  \statevec{d} = \statevec{\ell} - \mat{K}\transpose\dualhat
+  = \begin{pmatrix} 0 \\ 1 \end{pmatrix}
+  - \begin{pmatrix} 3 & -1 \\ -1 & 3 \end{pmatrix}\begin{pmatrix} 1/8 \\ 1/3 \end{pmatrix}
+  = \begin{pmatrix} -1/24 \\ 1/8 \end{pmatrix}.
+\]
+Aus \glref{eq:III_9_dual_cert} und $\normt{\mat{K}\inv}{\infty} \le 1$ folgen die dual korrigierte Sch\"atzung und ihr referenzfreier Fehlerradius:
+\begin{align*}
+  q &= \statevec{\ell}\transpose\tilde{\statevec{u}} + \dualhat\transpose\res = 0 + \frac{1}{3}\cdot\frac{1}{3} = \frac{1}{9} \approx 0{,}111111, \\
+  \abs{Q - q} &\le \normt{\statevec{d}}{1}\normt{\res}{\infty}
+  = \left(\frac{1}{24} + \frac{1}{8}\right)\cdot\frac{1}{3} = \frac{1}{18} \approx 0{,}055556.
+\end{align*}
+Ein Budget von $0{,}06$ wird somit \emph{vor} jeder Kontrollrechnung nachgewiesen; zur Kontrolle betr\"agt der tats\"achliche Fehler $\abs{1/8 - 1/9} = 1/72 \approx 0{,}013889 \le 1/18$.
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Softwareimplementierung (Ebenen~E--F)}
+\label{sec:III_9_algo_code}
+% =============================================================================
+
+\begin{algorithmus}[Fehlergesicherter Hybrid-Solver mit OOD-Monitor und UQ (Niveau~E)]
+\label{alg:III_9_hybrid}
+\textbf{Eingabe:} Trainiertes Basis- und Residualmodell $(\opG_{\mathrm{phys}}, \mathcal{R}_\theta)$, kalibriertes Konformquantil $\conformalq$, OOD-Schwellen $(\tau_1, \tau_2)$, Pr\"ufeingabe $\statevec{x}$, physikalisches Budget $b_{\mathrm{tol}}$.
+\begin{enumerate}
+  \item \textbf{OOD-Bewertung:} Berechne $\oodscore(\statevec{x})$ gem\"a{\ss}~\eqref{eq:III_9_ood_score} gegen Trainingsenergie und -spektrum; bestimme Mischgewicht $\blendalpha(\oodscore)$ nach~\eqref{eq:III_9_blend}.
+  \item \textbf{Harter R\"uckfall:} Falls $\blendalpha = 0$, f\"uhre ausschlie{\ss}lich den verifizierten klassischen L\"oser $\opG_{\mathrm{fb}}(\statevec{x})$ aus und protokolliere das R\"uckfallereignis.
+  \item \textbf{Hybride Auswertung und Projektion:} Berechne $\hat{\statevec{u}}_{\mathrm{hyb}} = \opG_{\mathrm{phys}}(\statevec{x}) + \gamma_{\mathrm{res}}\mathcal{R}_\theta(\statevec{x})$, projiziere bei Nebenbedingungen $\mat{A}\statevec{u}=\statevec{d}$ per~\eqref{eq:III_9_lagrange_proj} und pr\"ufe gegebenenfalls das Residuum bzw.\ das Konformintervall $\conformalq\hat{\sigma}$.
+  \item \textbf{Budget-Entscheidung:} Verletzt der projizierte Vorschlag das Budget oder die Ereigniskonsistenz, verwirf ihn und setze im letzten gesicherten Zustand mit $\opG_{\mathrm{fb}}$ fort.
+\end{enumerate}
+\end{algorithmus}
+
+\begin{lstlisting}[language=Python,caption={Rollout-Tracking, OOD-Shift, Split-Conformal-UQ und Hybrid-Fallback in \texttt{solvers/sciml/}.}]
+import torch
+from argesim_benchmarks.solvers.sciml.diagnostics import compute_ood_shift, evaluate_rollout
+from argesim_benchmarks.solvers.sciml.operators import (
+    ConformalUQCalibrator,
+    HybridCorrectedSolver,
+    build_operator,
+)
+
+uqno = build_operator("UQNO2d", in_channels=2, out_channels=2, hidden_channels=8, modes=(4, 4))
+cal = ConformalUQCalibrator(alpha=0.10)
+with torch.inference_mode():
+    x_cal = torch.randn(20, 2, 13, 13)
+    y_cal = torch.randn(20, 2, 13, 13)
+    mu_cal, sig_cal = uqno.forward_with_uncertainty(x_cal)
+    q_hat = cal.fit(mu_cal, sig_cal, y_cal)
+
+res_net = build_operator("FNO2d", in_channels=2, out_channels=2, hidden_channels=8, modes=(4, 4))
+hybrid = HybridCorrectedSolver(
+    physics_op=lambda inp: 0.9 * inp,
+    residual_op=res_net,
+    fallback_fn=lambda inp: 0.9 * inp,
+    ood_threshold=0.25,
+    hard_switch_threshold=0.60,
+)
+hybrid.calibrate_ood_baseline(x_cal)
+pred, diag = hybrid.forward_with_diagnostics(2.5 * x_cal[:4])
+print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered"])
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und negative Resultate (Niveau~G)}
+\label{sec:III_9_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor: M4-Stresstests und ARGESIM-Hybridstudien (Kap.\ 9 / Anhang~D)]
+\textbf{1. M4-Negativ- und Sicherungsbefunde (\texttt{m4\_sciml\_operator\_study.json}):}
+\begin{itemize}
+  \item \textbf{1D-FNO-Rollout-Blowup:} Ein auf Ein-Schritt-Paaren trainiertes \texttt{FNO1d} auf der 1D-W\"armeleitung ($N_x = 32$) steigt \"uber $30$ autoregressive Schritte von $0{,}20305$ auf $3{,}99731$ relativen $L_2$-Fehler (Wachstumsfaktor $\mathbf{19{,}686\times}$, Schwellen\"uberschreitung schon in Schritt~$1$).
+  \item \textbf{OOD-Hochfrequenzverschiebung:} Bei Anregung ungesehener Moden $(3,2),(2,3),(4,1)$ (\texttt{combined\_ood\_score} $= 0{,}3345$) explodieren \texttt{FNO2d} ($2{,}294$--$2{,}410$), \texttt{TFNO2d} ($2{,}508$--$2{,}862$) und \texttt{SFNO2d} ($2{,}631$--$2{,}702$); \texttt{HybridCorrectedSolver} d\"uckt den Fehler dank klassischer Basis und OOD-Mischung auf $\mathbf{0{,}0389}$--$\mathbf{0{,}0427}$ (nach In-Distribution $0{,}0043$--$0{,}0091$) und schaltet bei verst\"arkter OOD-St\"orung automatisch von $\blendalpha = 0{,}8910$ auf $0{,}2170$ zur\"uck (bei \texttt{NaN}/\texttt{Inf} hart per \texttt{torch.where}).
+  \item \textbf{Conformal UQ (4-fach disjunkter Split 66/17/17/20):} Mit streng von der Modellauswahl (\texttt{select\_val=17}) getrenntem Kalibriersplit (\texttt{conformal\_cal=17}) erzielt $\conformalq = 1{,}9319$ In-Distribution $92{,}96\,\%$ Abdeckung (Ziel $90\,\%$, Testfehler $0{,}2941$/$0{,}2637$), f\"allt unter OOD aber auf $74{,}42\,\%$.
+\end{itemize}
+
+\textbf{2. Legacy-Hybrid- und Rauschstudien (\texttt{labs/physik\_residual/}, \texttt{labs/fno\_transfer/}, \texttt{labs/modaloperator/}):}
+\begin{itemize}
+  \item \textbf{C15-Kompartimentmodell mit Taylor-Budget:} Bei verdreifachter Austauschrate erkennt die rationale Taylor-Fehlerpr\"ufung den Fehler und \"ubergibt $2\,872$ von $2\,880$ Schritten an die klassische Rechnung ($L_1$-Fehler $2{,}335 \le 2{,}458 < 2{,}5$), w\"ahrend der ungepr\"ufte Vorschlag auf $59{,}61$ wegl\"auft. Laufzeitkosten: Hybrid $74{,}49\,\unit{ms}$ vs.\ abgesicherte klassische Taylorrechnung $51{,}83\,\unit{ms}$ (keine Amortisation!).
+  \item \textbf{C07-Stiftpendel und C09-Tanks:} Mit explizitem Euler-Grundschritt versagt das FNO-Hybrid bei C07 in allen L\"aufen ($0/12$); mit Mittelpunktsbasis und klassischem Kontakt-Reset bestehen alle zw\"olf Bahnen ($\max S = 0{,}0696$). Bei C09 \"ubernimmt das Hybrid $134/160$ Takte ($83{,}75\,\%$) und greift in $26/160$ Takten (z.\,B.\ au{\ss}erhalb des Trainingsbereichs) auf DOP853 zur\"uck; dennoch ist ein reiner RK4-Stapel mit $0{,}891\,\unit{ms}$ fast achtmal schneller als der Hybridstapel ($6{,}656\,\unit{ms}$).
+  \item \textbf{CP1/C-Saite und C19R-Grundwasser:} Au{\ss}erhalb der 6 Trainingsfrequenzen ($\omega = 2{,}6\,\unit{rad/s}$) erzeugt CP1/C $97\,\%$ Eingangsprojektionsfehler und $703{,}826\,\unit{mm}$ Sensorfehler; bei C19R f\"uhren alle 7 kompakten Korrekturen zu $0/8$ Erfolgen (bestes $S = 15{,}12$), erst die volle spektrale Breite $(32,16)$ besteht $8/8$ ($S = 0{,}729$). Im unsicheren Brunnenversuch ben\"otigt ein $25\,\unit{cm}$ versetzter Brunnen ($5{,}25\,\unit{m}$) in $288/297$ F\"allen eine zweite Feinmessung.
+  \item \textbf{Rauschstudie (\texttt{tab-modal-12/13}):} Bei $5\,\%$ Pixelrauschen auf den Zielen sinkt der Fehler von \texttt{Modal24} dank r\"aumlicher Mittelung $\sigma^2/\normt{\phi}{2}^2 = 4\sigma^2/(n-1)^2$ auf $0{,}27\,\%$, bei modal konzentriertem Rauschen bleibt $1{,}11\,\%$. Verrauschtes Training am \emph{Eingang} f\"uhrt zus\"atzlich zur systematischen D\"ampfungsverzerrung $L = M\Sigma_x(\Sigma_x + \Sigma_\eta)\inv$.
+  \item \textbf{Kavit\"atsecken-Unvertr\"aglichkeit:} Naives Gleichsetzen von Divergenz und linearer Wandextrapolation direkt an der Deckelecke liefert $A\transpose w = 0$, aber $w\transpose d = 6$ ($0 = 6$ unl\"osbar); erst die konsistente Geisterzellenregel senkt das Wandresiduum auf $4{,}4\cdot 10^{-16}$.
+\end{itemize}
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\label{sec:III_9_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei UQ, OOD und Hybriden]
+\begin{enumerate}
+  \item \textbf{Blindes Vertrauen in konforme Intervalle bei Verteilungsverschiebung:} Split-Conformal-Prediction garantiert $1-\alpha$ Abdeckung nur bei Austauschbarkeit (und strikter Trennung des Kalibriersplits von der Modellauswahl); OOD-Moden senken sie im Versuch von $92{,}96\,\%$ auf $74{,}42\,\%$.
+  \item \textbf{Weglassen konjugierter Zustandsvariablen im Rollout:} Wer bei Systemen zweiter Ordnung nur $q$ und nicht $(q, \tdot{q})$ fortschreibt, zerst\"ort Energie und Phase schon nach wenigen Takten.
+  \item \textbf{Alleinige Massen- oder Randprojektion:} Massenkonservierende Projektion (\texttt{C19R}) und Nullr\"ander garantieren weder lokale Punktgenauigkeit am Brunnen noch richtige innere Wirbel.
+  \item \textbf{Ungepr\"ufte Surrogat-Korrektur an exakter Basis:} Bei Kopplung $\kappa = 0$ darf die wahre Kreuzantwort null nicht durch eine bei $\kappa = 1{,}25$ trainierte Residualschicht auf $0{,}00612$ verzerrt werden.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu Kapitel~III.9]
+Ein neuronales Surrogat ist ohne OOD-Detektor, physikalische Residualpr\"ufung und klassischen R\"uckfallpfad im Langzeitbetrieb nicht betriebssicher. Hybride Architekturen gewinnen ihre Zuverl\"assigkeit nicht aus der Hoffnung auf perfekte Netze, sondern aus dem gepr\"uften physikalischen Grundmodell und einer strengen Abnahmebedingung vor jedem akzeptierten Schritt.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum w\"achst der Rollout-Fehler von \texttt{FNO1d} auf der 1D-W\"armeleitung trotz stabiler Diffusionsphysik \"uber $30$ Schritte um den Faktor $19{,}69$?
+  \item Welche mathematische Voraussetzung von \satzref{satz:III_9_conformal} wird bei ungesehenen Moden $(3,2),(2,3),(4,1)$ verletzt?
+  \item Warum kann ein Feld mit exakt erhaltener Gesamtmasse ($1{,}32\cdot 10^{-15}$ Defekt) am Brunnen dennoch um $9{,}32\,\%$ bzw.\ $15{,}12\,\%$ falsch liegen?
+  \item Weshalb reduziert Eingangsrauschen im Population-Fit die gesch\"atzte Steigung systematisch um $\Sigma_x(\Sigma_x + \Sigma_\eta)\inv$, w\"ahrend mittelwertfreies Zielrauschen die Steigung unverzerrt l\"asst?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Wir haben Rollout-Divergenz, OOD-Unterrauml\"ucken, Split-Conformal-UQ und fehlergesicherte Hybrid-Solver theoretisch hergeleitet und empirisch belegt. Damit sind die Grenzen rein datengetriebener Operatoren klar abgesteckt. Im n\"achsten \kapref{ch:III_10} wenden wir uns der klassischen strukturierten Modellreduktion (POD/Galerkin) und der Zustandssch\"atzung (Beobachtbarkeit, Luenberger, Kalman) zu, die gemeinsam mit den Hybridkonzepten die Basis f\"ur die modellpr\"adiktive Regelung (\kapref{ch:III_11}) bilden.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.9]
+
+\begin{aufgabe}[Basis]{Split-Conformal-Kalibrierung und Zielabdeckung}
+\label{ex:III_9_1}
+Auf $n = 9$ unabh\"angigen Validierungspunkten ergeben sich die normierten Fehler-Scores $\{0{,}20,\, 0{,}35,\, 0{,}50,\, 0{,}65,\, 0{,}80,\, 0{,}95,\, 1{,}10,\, 1{,}40,\, 1{,}90\}$. Bestimmen Sie nach \glref{eq:III_9_conformal_q} das konforme Quantil $\conformalq$ f\"ur $\alpha = 0{,}10$ ($90\,\%$ Abdeckung) sowie f\"ur $\alpha = 0{,}20$ ($80\,\%$ Abdeckung). Welches Intervall entsteht f\"ur $\alpha = 0{,}20$ bei $\hat{\mu} = 2{,}50$ und $\hat{\sigma} = 0{,}15$?
+\loesungsverweis{sol:III_9_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Symplektische Modenrotation vs.\ Zur\"ucksetzen der Geschwindigkeit}
+\label{ex:III_9_2}
+Eine unged\"ampfte Saitenmode besitzt die Frequenz $\omega = 4\pi\,\unit{s}^{-1}$ und startet bei $q_0 = 1{,}0$, $v_0 = 0$.
+\begin{enumerate}[label=\alph*)]
+  \item Welchen Wert liefert \glref{eq:III_9_wave_symplectic} nach $8$ Schritten der L\"ange $h = 0{,}025\,\unit{s}$ (gesamte Zeit $0{,}20\,\unit{s}$)?
+  \item Welches falsche Ergebnis entsteht, wenn man nach jedem Schritt die Geschwindigkeit auf null setzt und nur mit $q^+ = q\cos(\omega h)$ weiterrechnet?
+\end{enumerate}
+\loesungsverweis{sol:III_9_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Duales Fehlerzertifikat und OOD-Mischgewicht}
+\label{ex:III_9_3}
+F\"ur das Gleichungssystem $\mat{K}\statevec{u} = \statevec{f}$ mit $\mat{K} = \begin{psmallmatrix} 4 & -1 \\ -1 & 4 \end{psmallmatrix}$, $\statevec{f} = (3, 3)\transpose$ und Sensor $\statevec{\ell} = (1, 0)\transpose$ (exakte L\"osung $Q = 1$) liegen der Vorschlag $\tilde{\statevec{u}} = (0{,}90,\, 0{,}90)\transpose$ und der duale Zeuge $\dualhat = (4/15,\, 1/15)\transpose$ vor. Berechnen Sie $\res$, $\statevec{d}$, die dual korrigierte Ausgabe $q$ sowie die garantierte Fehlerschranke $\normt{\statevec{d}}{1}\normt{\res}{\infty}$. Warum wird das Zertifikat hier besonders scharf?
+\loesungsverweis{sol:III_9_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Verifikation eines hybriden PDE-L\"osers unter OOD-Shift}
+\label{ex:III_9_4}
+Ein \texttt{HybridCorrectedSolver} ersetzt auf einem chemischen Rohrreaktor die feine Finite-Volumen-Rechnung durch eine grobe Basis plus \texttt{FNO2d}-Korrektur. Bei Injektion eines bisher ungesehenen steilen Konzentrationspulses bleibt das Konformintervall von \texttt{UQNO2d} tr\"ugerisch eng, w\"ahrend negative Konzentrationen entstehen. Entwerfen Sie eine dreistufige Schutzarchitektur (OOD-Score, Nebenbedingungsprojektion~\eqref{eq:III_9_lagrange_proj}, klassischer R\"uckfall) und benennen Sie die Kennzahlen, mit denen Sie den R\"uckfall im Labor verifizieren.
+\loesungsverweis{sol:III_9_4}
+\end{aufgabe}
+
+\end{uebungsblock}

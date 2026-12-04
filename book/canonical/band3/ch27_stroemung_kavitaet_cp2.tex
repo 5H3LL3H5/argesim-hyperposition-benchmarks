@@ -1,0 +1,286 @@
+% ============================================================================
+% Kapitel III.5 (Kapitel 27): Stroemungssimulation und Lid-Driven Cavity CP2
+% Pure 7-bit ASCII
+% ============================================================================
+
+\chapter{\texorpdfstring{Str\"omungssimulation und Lid-Driven Cavity CP2}{Stroemungssimulation und Lid-Driven Cavity CP2}}
+\label{ch:III_5}
+
+% ----------------------------------------------------------------------------
+\section{\texorpdfstring{Leitfrage: Warum trennt eine Str\"omung 15{,}77\,\% von der anderen -- bei 0{,}00039\,\% Zeitfehler?}{Leitfrage: Warum trennt eine Stroemung 15,77 Prozent von der anderen -- bei 0,00039 Prozent Zeitfehler?}}
+\label{sec:III_5_leitfrage}
+
+\begin{leitfrage}{Warum weichen D2Q9-Gitter-Boltzmann und Vorticity-Linienmethode auf demselben $257 \times 257$-Gitter um 15{,}77\,\% ab, w\"ahrend Gruppen-QSS4 und DOP853 auf 0{,}000391\,\% \"ubereinstimmen?}
+Am klassischen Str\"omungsbenchmark der deckelgetriebenen Kavitation (\emph{Lid-Driven Cavity}, ARGESIM~CP2 bei $\Rey = 1000$) prallen drei Welten aufeinander: mesoskopische D2Q9-Gitter-Boltzmann-Automaten, hochgenaue Vorticity-Streamfunction-Zeitintegratoren (DOP853, Gruppen-QSS, Komponenten-QSS) und spektrale Galerkin-Reduktionen. Gleichzeitig verliert das klassische Gleichgewichtswandmodell auf $257^2$-Knoten $1{,}9\,\%$ seiner Masse, und beim pl\"otzlichen Deckelanlauf (\emph{impulsive start}) entstehen in vier Ticks St\"orimpulse von $0{,}007397\,U_0$, die sich per Hermite-Hankel-\"Uberblendung auf $3{,}31 \cdot 10^{-10}\,U_0$ dr\"ucken lassen. Wie trennt man hier sauber zwischen Modell-, Gitter-, Rand- und Zeitintegrationsfehler?
+\end{leitfrage}
+
+Dieses Kapitel entfaltet die umfassende Vergleichsstudie am ARGESIM-Benchmark~CP2 \cite{argesim_benchmarks,ghia1982cavity,krueger2017lbm}. Neben dem D2Q9-Verfahren und der Vorticity-Linienmethode auf $65\,025$ inneren Knoten dokumentieren wir die 19-L\"oser-QSS-Kampagne (einschlie{\ss}lich der historischen \texttt{mliqss}-Korrektur), die Rank-24-Galerkin-Reduktion sowie die transiente Anlaufgl\"attung durch gleitendes Hankel-Blending. Am Rand ordnen wir zudem den gemeinsam unter~CP2 gef\"uhrten Vergleich zur gezupften Saite \cite{jammer2022cp2rope,jammer2023cp2mpi} kurz ein.
+
+% ----------------------------------------------------------------------------
+\section{Physikalische Formulierungen von CP2: D2Q9-LBM gegen Vorticity-MoL}
+\label{sec:III_5_modelle}
+
+\subsection{Inkompressible D2Q9-BGK-Formulierung und Reynolds-Skalierung}
+\label{subsec:III_5_d2q9}
+
+Auf dem regul\"aren $N \times N$-Gitter ($N \in \{65, 129, 257\}$) bewegt der D2Q9-Lattice-Boltzmann-Automat neun Verteilungsfunktionen $f_i(\statevec{x}, n)$ entlang der diskreten Geschwindigkeiten $\statevec{c}_i \in \{(0,0), (\pm 1,0), (0,\pm 1), (\pm 1,\pm 1)\}$ mit Gewichten $w_0 = 4/9$, $w_{1..4} = 1/9$ und $w_{5..8} = 1/36$. Der Kollisions-Str\"omungs-Schritt lautet
+\begin{equation}
+  f_i(\statevec{x} + \statevec{c}_i, n + 1)
+  = f_i(\statevec{x}, n) - \frac{1}{\tau}\Bigl(f_i(\statevec{x}, n) - f_i^{\text{eq}}(\rho, \statevec{u})\Bigr),
+  \label{eq:III_5_lbm_bgk}
+\end{equation}
+wobei Dichte $\rho = \sum_i f_i$, Impuls $\rho \statevec{u} = \sum_i \statevec{c}_i f_i$ und das Gleichgewicht $f_i^{\text{eq}}(\rho, \statevec{u}) = w_i \rho \bigl(1 + 3 \statevec{c}_i \cdot \statevec{u} + \frac{9}{2}(\statevec{c}_i \cdot \statevec{u})^2 - \frac{3}{2}\normt{\statevec{u}}{2}^2\bigr)$ in Gittereinheiten definiert sind. Die kinematische Viskosit\"at $\kinvisc = \frac{1}{3}(\tau - \frac{1}{2})$ verbindet die Relaxationszeit $\tau$ mit der Reynolds-Zahl $\Rey = U_0 (N - 1) / \kinvisc$ zu
+\begin{equation}
+  \tau = \frac{1}{2} + \frac{3\, U_0\, (N - 1)}{\Rey}, \qquad
+  \Ma = \frac{U_0}{c_s} = \sqrt{3}\, U_0, \qquad
+  t^\ast = \frac{n\, U_0}{N - 1}.
+  \label{eq:III_5_reynolds_scaling}
+\end{equation}
+F\"ur den Katalogstandard $\Rey = 1000$, $N = 257$, Deckelgeschwindigkeit $U_0 = 0{,}1$ ($\Ma \approx 0{,}173$) und $350\,000$~Ticks erreicht die Simulation die dimensionslose Konvektionszeit $t^\ast = 350\,000 \cdot 0{,}1 / 256 = 136{,}71875$.
+
+\subsection{Randbedingungen und Massenerhaltung}
+\label{subsec:III_5_bc}
+
+Zwei Randschemata treten im Vergleich auf: (1) das klassische Gleichgewicht-Randschema (\emph{Equilibrium Wall}, wie in der CEA-Wismar-Vorlage), das in Randknoten direkt $f_i = f_i^{\text{eq}}(\rho_w, \statevec{u}_w)$ setzt und dadurch geringe Massenverluste zul\"asst, sowie (2) das streng massenerhaltende \emph{Half-Way Bounce-Back}-Verfahren \cite{zou1997bc,krueger2017lbm} mit Impulskorrektur $2 w_i \rho_w (\statevec{c}_i \cdot \statevec{u}_0) / c_s^2$ am bewegten oberen Deckel ($u_x = U_0, u_y = 0$).
+
+\subsection{Vorticity-Streamfunction-Formulierung als kontinuierliches Referenzmodell}
+\label{subsec:III_5_vorticity}
+
+Um Zeitschrittverfahren wie \texttt{dop853}, \texttt{ab2} und QSS direkt auf der Kavitation ohne kompressible LBM-Artefakte zu testen, diskretisiert die Linienmethode (MoL) auf denselben $255 \times 255 = 65\,025$ inneren Knoten die inkompressible Wirbeltransport- und Poisson-Gleichung:
+\begin{equation}
+  \pderiv{\vorticity}{t} = -u_x \pderiv{\vorticity}{x} - u_y \pderiv{\vorticity}{y} + \kinvisc \Delta \vorticity,
+  \qquad \Delta \streamfn = -\vorticity,
+  \qquad u_x = \pderiv{\streamfn}{y},\quad u_y = -\pderiv{\streamfn}{x},
+  \label{eq:III_5_vorticity}
+\end{equation}
+mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke $\vorticity_{\text{Wand}} = -2(\streamfn_{\text{innen}} - \streamfn_{\text{Wand}})/\dx^2$ (bzw.~$\pm 2 U_0 / \dx$ am Deckel).
+
+% ----------------------------------------------------------------------------
+\section{Hauptergebnisse: Mehrparadigmen-Vergleich, QSS-Kampagne und Hankel-Anlauf}
+\label{sec:III_5_ergebnisse}
+
+\subsection{Station\"are Konvergenz gegen Ghia (1982) und Modellabstand}
+\label{subsec:III_5_ghia}
+
+Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt saubere quadratische Gitterkonvergenz im Mittellinienschnitt: Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung nahezu exakt von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung $1{,}35 \cdot 10^{-6}$). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
+
+Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Gitter $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei der reine Zeitintegrationsabstand von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende \emph{Modellabstand} zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$), unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel und Wandviskosit\"at.
+
+\subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und M2-Korrektur}
+\label{subsec:III_5_komponenten_qss}
+
+Testet man 19 klassische und steife Komponenten-QSS-L\"oser innerhalb eines $240\,\text{s}$-Budgets auf dem $65\,025$-Knoten-Vorticity-Netz, prallen hohe Ereigniszahlen und Initialisierungskosten aufeinander:
+\begin{itemize}
+  \item \textbf{Ohne Reduktion}: QSS3 und QSS4 erzielen auf dem Pr\"afix-Fenster extrem geringe Fehler ($0{,}01776\,\%$ bzw.~$0{,}01323\,\%$ gegen die Vorticity-Referenz), ben\"otigen f\"ur vollst\"andige $t^\ast$-Horizonte jedoch deutlich mehr Wandzeit als Gruppen-QSS oder Vektor-Zeitschrittl\"oser.
+  \item \textbf{Historische \texttt{mliqss}-Ausf\"alle ($t^\ast = 0$)}: In der historischen Gesamtkampagne blieben \texttt{mliqss1}, \texttt{mliqss2} und \texttt{mliqss3} bei $65\,025$~Knoten aufgrund eines quadratisch-kubischen $\bigO(N^3)$-Abgleichs inaktiver Paarungen im Startlauf h\"angen. Durch die im Projekt-Meilenstein~M2 umgesetzte Kerntrennung mit gecachter Zeilenskalierung und Abbruch bei verschwindender Zustands\"anderung (\texttt{ADR-002}) ist dieser Engpass behoben.
+  \item \textbf{Rank-24-Galerkin-ROM}: Reduziert man die $65\,025$~Knoten mittels POD auf $24$~Moden, vollenden $9$ der $19$~QSS-L\"oser das volle Intervall bequem im Zeitlimit, bezahlen jedoch einen festen Galerkin-Abschneidefehler von $18{,}26\,\%$.
+\end{itemize}
+Erg\"anzend zeigen $14$~Operatorvarianten f\"ur $\Rey = 100$ bis zu $421^2$-Gittern konsistente Skalierung sowie bei $\Rey = 1000$ eine Beschleunigung durch Grobvorlauf plus Hankel-\"Uberblendung.
+
+\subsection{\texorpdfstring{Anlauftransienten (PR \#96/\#97) und gleitendes Hankel-Blending}{Anlauftransienten (PR 96/97) und gleitendes Hankel-Blending}}
+\label{subsec:III_5_transient_hankel}
+
+Ein abrupter Sprung von Ruhezustand $\statevec{u} = \statevec{0}$ auf die Deckelgeschwindigkeit $U_0 = 0{,}1$ bei $n = 0$ erzeugt akustische Druckwellen in der LBM-Gitterfl\"ussigkeit: Innerhalb von nur vier Ticks erreicht der St\"orimpuls $0{,}007397\,U_0$. F\"uhrt man die Randgeschwindigkeit stattdessen \"uber das kubische Hermite-Fenster zwischen den Tick-Marken $K_1 = 32\,768$ und $K_2 = 65\,536$ (oder an das Ende eines Grobvorlaufs gekoppelt) glatt ein,
+\begin{equation}
+  w(s) = s^2 (3 - 2s), \qquad s = \operatorname{clip}\!\left(\frac{n - K_1}{K_2 - K_1},\, 0,\, 1\right),
+  \label{eq:III_5_hermite_blend}
+\end{equation}
+sinkt das Vier-Tick-Inkrement auf $3{,}31 \cdot 10^{-10}\,U_0$! Gleichzeitig bestehen mit diesem gleitenden Hankel-Vorlauf s\"amtliche $315 + 128$ (insgesamt $442/442$ gepr\"uften) Innenfeldkontrollen \"uber $\Rey \in \{975, 1000, 1025\}$ die strengen Toleranzen ($\le 1\,\%$ und $\le 0{,}01\,U_0$) bei gleichzeitiger Beschleunigung um den Faktor $2{,}74\times$ bis $5{,}09\times$. Lediglich ein direkter Wandnachbar bei $(256, 252)$ beh\"alt aufgrund der scharfen Deckelsingularit\"at eine lokale Randabweichung von $0{,}01358\,U_0$.
+
+\begin{algorithmus}{D2Q9-Kavitationsl\"oser mit glatter Hermite-Deckelrampe}
+\label{alg:III_5_d2q9_hermite}
+\begin{enumerate}
+  \item \textbf{Initialisierung}: Setze alle Populationen auf Ruhedichte $\rho_0 = 1{,}0$, $\statevec{u} = \statevec{0}$, $f_i = w_i$, und berechne $\tau$ nach \glref{eq:III_5_reynolds_scaling}.
+  \item \textbf{Zeitschleife ($n = 0, \dots, N_{\text{ticks}} - 1$)}: Bestimme momentane Deckelgeschwindigkeit $u_{\text{lid}}(n) = U_0 \cdot w(s_n)$ gem\"a{\ss} \glref{eq:III_5_hermite_blend}.
+  \item \textbf{Kollision}: Berechne $\rho$, $\statevec{u}$, $f_i^{\text{eq}}$ und aktualisiere $f_i^\ast = f_i - (f_i - f_i^{\text{eq}})/\tau$.
+  \item \textbf{Str\"omen und Bounce-Back}: Verschiebe $f_i^\ast$ um $\statevec{c}_i$; wende an S\"ud-, West- und Ostwand ruhendes Bounce-Back sowie am Norddeckel bewegtes Bounce-Back mit Impuls $-6 w_i \rho_w c_{i,x} u_{\text{lid}}(n)$ an.
+  \item \textbf{Stationarit\"atspr\"ufung}: Pr\"ufe alle $10\,000$~Ticks das maximale relative Geschwindigkeitsinkrement und vergleiche Mittellinien gegen Ghia~\cite{ghia1982cavity}.
+\end{enumerate}
+\end{algorithmus}
+
+\subsection{CP2/3 -- Gezupfte Saite im gemeinsamen Vergleichsrahmen}
+\label{subsec:III_5_string}
+
+Als zweiter Zweig des erweiterten~CP2-Pakets vergleicht die eindimensionale Wellengleichung einer gezupften Saite \cite{jammer2022cp2rope,jammer2023cp2mpi} die exakte d'Alembert-L\"osung gegen implizite und symplektische Zeitschrittverfahren. Dabei erreicht Newmark-$\beta$ relative Energie-/Profilfehler von $0{,}374\,\%$ (grob) bzw.~$0{,}152\,\%$ (verfeinert), w\"ahrend St\"ormer-Verlet auf demselben Gitter $0{,}231\,\%$ bzw.~$0{,}095\,\%$ liefert und die Bedeutung symplektischer Langzeiterhaltung unterstreicht.
+
+% ----------------------------------------------------------------------------
+\section{Handrechnungen und Rechenbeispiele}
+\label{sec:III_5_beispiele}
+
+\begin{rechenbeispiel}{Reynolds- und Zeit-Skalierung der $257^2$-D2Q9-Kavitation}
+\label{bsp:III_5_lbm_params}
+F\"ur die Referenzsimulation von~CP2 gelte $N = 257$, $\Rey = 1000$, $U_0 = 0{,}1$ und $n = 350\,000$ Zeitschritte.
+\begin{enumerate}
+  \item Gitterviskosit\"at und Relaxationszeit nach \glref{eq:III_5_reynolds_scaling}:
+  \[
+    \kinvisc = \frac{U_0 (N - 1)}{\Rey} = \frac{0{,}1 \cdot 256}{1000} = 0{,}0256, \qquad
+    \tau = \frac{1}{2} + 3 \kinvisc = 0{,}5 + 0{,}0768 = 0{,}5768.
+  \]
+  Da $\tau > 0{,}5$ hinreichend Abstand zur Stabilit\"atssingularit\"at besitzt ($\omega_{\text{BGK}} = 1/\tau \approx 1{,}7337 < 2$), bleibt der BGK-Sto{\ss} schwingungsarm.
+  \item Mach-Zahl: $\Ma = \sqrt{3} \cdot 0{,}1 \approx 0{,}1732$ (Kompressibilit\"atsfehler $\bigO(\Ma^2) \approx 3\,\%$).
+  \item Dimensionlose Konvektionszeit: $t^\ast = 350\,000 \cdot 0{,}1 / 256 = 136{,}71875$ Durchlaufzeiten.
+\end{enumerate}
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}{Hermite-Gewichtsfunktion \glref{eq:III_5_hermite_blend} und Stetigkeit}
+\label{bsp:III_5_hermite}
+Pr\"ufen Sie die kubische Hermite-Funktion $w(s) = s^2 (3 - 2s) = 3s^2 - 2s^3$ auf $[0, 1]$:
+\begin{enumerate}
+  \item Randwerte: $w(0) = 0$, $w(1) = 3 - 2 = 1$.
+  \item Erste Ableitung: $w'(s) = 6s - 6s^2 = 6s(1 - s)$, daher $w'(0) = 0$ und $w'(1) = 0$.
+  \item Mittelpunkt $s = 1/2$ (z.~B.~$n = 49\,152$ zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$): $w(1/2) = \frac{1}{4}(3 - 1) = 0{,}5$, maximale Steigung $w'(1/2) = 3/2$. Weil $w'$ an beiden Enden verschwindet, erzeugt das Ein- und Ausschalten der Rampe keinen Beschleunigungsruck in der Druckakustik.
+\end{enumerate}
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}{Fehlerzerlegung Modellabstand vs.~Zeitfehler}
+\label{bsp:III_5_error_budget}
+Auf dem $255 \times 255$-Innenraum betr\"agt der gemessene Unterschied zwischen D2Q9 und \texttt{dop853}-Vorticity $\delta_{\text{Modell}} = 15{,}77\,\%$, w\"ahrend Gruppen-QSS4 von \texttt{dop853} lediglich um $\delta_{\text{Zeit}} = 0{,}000391\,\%$ abweicht. Das Verh\"altnis lautet
+\[
+  \frac{\delta_{\text{Modell}}}{\delta_{\text{Zeit}}} = \frac{15{,}77}{0{,}000391} \approx 40\,332.
+\]
+Eine Versch\"arfung des Zeitquants $\dq$ um den Faktor $10$ \"andert am Vergleich zwischen LBM und Vorticity-MoL daher faktisch nichts -- allein Gitterverfeinerung, Eckensingularit\"at und Kompressibilit\"at bestimmen die L\"ucke.
+\end{rechenbeispiel}
+
+% ----------------------------------------------------------------------------
+\section{Implementierung in Python}
+\label{sec:III_5_python}
+
+Das folgende Python-Skript implementiert das Hermite-Anlaufprofil \glref{eq:III_5_hermite_blend} und eine vektorisierte D2Q9-BGK-Kollisions- und Bounce-Back-Routine f\"ur die Lid-Driven Cavity.
+
+\begin{lstlisting}[language=Python,caption={D2Q9-Kollisionsschritt mit Hermite-Deckelrampe fuer CP2 in Python.}]
+import numpy as np
+
+W = np.array([4/9, 1/9, 1/9, 1/9, 1/9, 1/36, 1/36, 1/36, 1/36], dtype=np.float64)
+CX = np.array([0, 1, 0, -1, 0, 1, -1, -1, 1], dtype=np.int64)
+CY = np.array([0, 0, 1, 0, -1, 1, 1, -1, -1], dtype=np.int64)
+OPP = np.array([0, 3, 4, 1, 2, 7, 8, 5, 6], dtype=np.int64)
+
+
+def hermite_ramp(tick: int, k1: int, k2: int) -> float:
+    if tick <= k1:
+        return 0.0
+    if tick >= k2:
+        return 1.0
+    s = (tick - k1) / (k2 - k1)
+    return s * s * (3.0 - 2.0 * s)
+
+
+def lbm_step_cavity(f: np.ndarray, tau: float, u_lid: float) -> np.ndarray:
+    """One D2Q9 BGK collision + streaming + halfway bounce-back tick."""
+    rho = f.sum(axis=0)
+    ux = np.tensordot(CX, f, axes=(0, 0)) / rho
+    uy = np.tensordot(CY, f, axes=(0, 0)) / rho
+    u2 = ux * ux + uy * uy
+
+    f_post = np.empty_like(f)
+    for i in range(9):
+        cu = CX[i] * ux + CY[i] * uy
+        feq = W[i] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * u2)
+        f_post[i] = f[i] - (f[i] - feq) / tau
+
+    f_next = np.empty_like(f)
+    for i in range(9):
+        f_next[i] = np.roll(np.roll(f_post[i], CX[i], axis=1), CY[i], axis=0)
+
+    # Bottom, left, right no-slip walls (simplified on-boundary bounce-back)
+    for i in (2, 5, 6):
+        f_next[i, 0, :] = f_post[OPP[i], 0, :]
+    for i in (1, 5, 8):
+        f_next[i, :, 0] = f_post[OPP[i], :, 0]
+    for i in (3, 6, 7):
+        f_next[i, :, -1] = f_post[OPP[i], :, -1]
+    # Top moving lid (y = -1): momentum transfer from u_lid along x
+    for i in (4, 7, 8):
+        f_next[i, -1, :] = f_post[OPP[i], -1, :] - 6.0 * W[OPP[i]] * rho[-1, :] * CX[OPP[i]] * u_lid
+    return f_next
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\section{Numerische Experimente und empirische Validierung}
+\label{sec:III_5_experimente}
+
+\abbref{fig:III_05} dokumentiert die Hauptresultate der CP2-Kampagne bei $\Rey = 1000$: Im linken Teilbild n\"ahern sich die horizontalen und vertikalen Mittellinienschnitte $u(0{,}5, y)$ und $v(x, 0{,}5)$ der D2Q9-Gitter $65^2$, $129^2$ und $257^2$ systematisch den Literaturpunkten von Ghia~\cite{ghia1982cavity}. Das rechte Teilbild verfolgt den Konvergenzverlauf bis $t^\ast = 136{,}71875$ ($350\,000$~Ticks auf $257^2$) und belegt das Abklingen der Fenster\"anderung auf $1{,}35 \cdot 10^{-6}$.
+
+\bookfigure[0.96]{../../figures/band3/fig_III_05_cp2_cavity_study.pdf}{Lid-Driven Cavity CP2 bei $\Rey = 1000$: Mittelliniengeschwindigkeiten $u(0{,}5, y)$ und $v(x, 0{,}5)$ f\"ur $65^2$, $129^2$ und $257^2$ gegen Ghia~\cite{ghia1982cavity} (links) sowie transientes Abklingen der Fensterdifferenz \"uber $t^\ast$ (rechts).}{fig:III_05}
+
+Die quantitativen Kennwerte von Gitterkonvergenz und L\"oserfamilie fassen \tabref{tab:III_5_ghia} und \tabref{tab:III_5_solvers} zusammen.
+
+\begin{table}[htbp]
+  \centering
+  \caption{D2Q9-Gitterkonvergenz bei $\Rey = 1000$ gegen Ghia~\cite{ghia1982cavity} (\texttt{kavitaet\_stationaer.json}).}
+  \label{tab:III_5_ghia}
+  \begin{tabular}{rrrrl}
+    \toprule
+    Gitter $N \times N$ & $u_{\text{rms}}$ vs.~Ghia & $v_{\text{rms}}$ vs.~Ghia & Massenverh\"altnis $m/m_0$ & Rel.~Endfenster \\
+    \midrule
+    $65 \times 65$ & $0{,}04440$ & -- & $0{,}90772$ & Konvergenzbasis \\
+    $129 \times 129$ & $0{,}01986$ & -- & $0{,}95756$ & Halbfehler best\"atigt \\
+    $257 \times 257$ & $0{,}00961$ & $0{,}00244$ & $0{,}98099$ & $1{,}35 \cdot 10^{-6}$ ($350\,000$ Ticks) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Verfahrensvergleich auf der $255 \times 255$-Kavitation ($65\,025$ innere Knoten, $\Rey = 1000$).}
+  \label{tab:III_5_solvers}
+  \begin{tabular}{llrp{5.2cm}}
+    \toprule
+    Verfahren & Formulierung & Wandzeit & Genauigkeits- / Sonderbefund \\
+    \midrule
+    D2Q9-LBM (1 Thread) & Mesoskopisch & $58{,}71\,\text{s}$ & $15{,}77\,\%$ Modellabstand zu Vorticity \\
+    D2Q9-LBM (4 Threads) & Mesoskopisch & $23{,}35\,\text{s}$ & Faktor $2{,}51\times$ schneller als 1~Thread \\
+    \texttt{dop853} & Vorticity-MoL & $205{,}46\,\text{s}$ & $11\,218$ Schritte / $135\,074$ RHS (Referenz) \\
+    Gruppen-QSS1 / QSS2 & Vorticity-MoL & $42{,}77 / 89{,}64\,\text{s}$ & Robuster asynchroner Durchlauf \\
+    Gruppen-QSS3 / QSS4 & Vorticity-MoL & $113{,}46 / 140{,}06\,\text{s}$ & QSS4 nur $0{,}000391\,\%$ von \texttt{dop853} \\
+    Komponenten-QSS3/4 & Vorticity-Pr\"afix & $240\,\text{s}$-Budget & $0{,}01776\,\%$ / $0{,}01323\,\%$ auf Pr\"afix \\
+    Rank-24-Galerkin-ROM & POD-Reduktion & $< 240\,\text{s}$ (9/19) & $18{,}26\,\%$ Galerkin-Abschneidefehler \\
+    \texttt{mliqss1..3} (hist.) & Impl.~QSS & Timeout ($t^\ast = 0$) & Historisch vor M2-$\bigO(N^3)$-Bugfix \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Grenzen, Fehlermuster und Diagnose-Checkliste}
+\label{sec:III_5_grenzen}
+
+\begin{fehlerquelle}{Vier kritische Stolpersteine bei Str\"omungsvergleichen (CP2)}
+\begin{enumerate}
+  \item \textbf{Verwechslung von Modell- und Integrationsfehler}: Wer $15{,}77\,\%$ Differenz zwischen LBM und Vorticity-MoL dem Zeitschrittverfahren anlastet, \"ubersieht die zugrundeliegende Gleichungsdifferenz ($\Ma = 0{,}173$, Eckensingularit\"at, Randschema).
+  \item \textbf{Impulsiver Deckelstart ohne Rampe}: Ohne glatte Anlauf-Gewichtung entstehen hochfrequente Druckst\"o{\ss}e ($0{,}007397\,U_0$ in 4~Ticks), die transiente Messungen verunreinigen.
+  \item \textbf{Ungepr\"ufte Massenerhaltung am Gleichgewichtsrand}: Auf groben Gittern ($65^2$) verliert der reine Gleichgewichtsrand \"uber $9\,\%$ der Startmasse; f\"ur geschlossene Gebiete empfiehlt sich \emph{Bounce-Back}.
+  \item \textbf{Ecken-Randknoten trotz Hankel-Blending}: Selbst bei $442/442$ bestandenen Innenpunkten bleibt direkt neben der singul\"aren Deckelecke bei $(256, 252)$ eine lokale Grenzabweichung von $0{,}01358\,U_0$.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}{Validierungs-Checkliste f\"ur CP2-Str\"omungssimulationen}
+Pr\"ufen Sie erstens $\Ma = \sqrt{3}\,U_0 \le 0{,}2$ und $\tau > 0{,}55$; kontrollieren Sie zweitens die globale Massenkonstanz $m(t)/m(0)$; aktivieren Sie drittens f\"ur transiente Studien die kubische Hermite-Rampe \glref{eq:III_5_hermite_blend}; und vergleichen Sie viertens Gitterverfeinerungen immer getrennt nach innerer PDE-Konvergenz und Ecken-Randbehandlung.
+\end{merksatz}
+
+% ----------------------------------------------------------------------------
+\section{Zusammenfassung und gestufte \"Ubungsaufgaben}
+\label{sec:III_5_zusammenfassung}
+
+Der Benchmark~CP2 demonstriert exemplarisch, wie Gitter-Boltzmann-Automaten, adaptive Runge-Kutta-Verfahren, Gruppen-QSS, Modellordnungsreduktion und transiente Hankel-Gl\"attung auf demselben Str\"omungsproblem zusammenspielen. Die hohen Knoten- und Ereigniszahlen von~CP2 ($65\,025$ Wirbeldichteknoten, $350\,000$ D2Q9-Ticks) leiten direkt \"uber zur Frage des n\"achsten Kapitels~\kapref{ch:III_6}: Wann beschleunigt Parallelisierung diese Rechnungen wirklich -- und wann zerst\"oren Synchronisation, GIL oder SMT-Konflikte jeden Gewinn?
+
+\begin{uebungsblock}[\"Ubungen zu Kapitel III.5]
+\begin{aufgabe}[Basis]{Reynolds- und BGK-Parametrisierung f\"ur D2Q9}
+\label{ex:III_5_1}
+Eine D2Q9-Kavitationssimulation soll bei $\Rey = 400$ auf einem $129 \times 129$-Gitter mit Deckelgeschwindigkeit $U_0 = 0{,}08$ laufen. Berechnen Sie die Gitterviskosit\"at $\kinvisc$, die Relaxationszeit $\tau$, die Mach-Zahl $\Ma$ sowie die ben\"otigte Tick-Zahl $n$ f\"ur die Konvektionszeit $t^\ast = 80{,}0$. \loesungsverweis{sol:III_5_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Analyse]{Massenerhaltung und Konvergenzrate gegen Ghia}
+\label{ex:III_5_2}
+Aus \tabref{tab:III_5_ghia} sinkt $u_{\text{rms}}$ von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$). Berechnen Sie die effektiven r\"aumlichen Konvergenzordnungen $p_{12}$ und $p_{23}$ aus $p = \log_2(e_{\text{grob}}/e_{\text{fein}})$ und erkl\"aren Sie den leichten Abfall unter $p = 2$ nahe der Deckelecken. \loesungsverweis{sol:III_5_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Implementierung]{Hermite-Anlauffenster und Steifigkeitsruck}
+\label{ex:III_5_3}
+Das Hermite-Blending $w(s) = s^2(3 - 2s)$ wirkt zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$ Ticks. Berechnen Sie $u_{\text{lid}}(n)$ sowie das Einzelschritt-Inkrement $\Delta u_{\text{lid}} = u_{\text{lid}}(n+1) - u_{\text{lid}}(n)$ f\"ur $U_0 = 0{,}1$ bei $n = 32\,772$ (vier Ticks nach Rampenstart) und bei $n = 49\,152$ (Rampenmitte). Vergleichen Sie den Wert bei $n = 32\,772$ mit dem impulsiven Start $U_0 = 0{,}1$. \loesungsverweis{sol:III_5_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Bewertung von Fehlerquellen in Mehrparadigmen-Studien}
+\label{ex:III_5_4}
+Ein Projektteam misst zwischen Rank-24-Galerkin-ROM (gel\"ost mit QSS4) und \texttt{dop853} eine Abweichung von $18{,}26\,\%$, w\"ahrend Vollgitter-Gruppen-QSS4 nur $0{,}000391\,\%$ abweicht. Lokalisieren Sie die dominante Fehlerquelle, entwerfen Sie ein zweistufiges Kontroll-Experiment zur Isolierung des Abschneidefehlers und begr\"unden Sie, warum ein kleineres Quantum $\dq$ die $18{,}26\,\%$ nicht senkt. \loesungsverweis{sol:III_5_4}
+\end{aufgabe}
+\end{uebungsblock}

@@ -1,0 +1,339 @@
+% =============================================================================
+% Band III, Kapitel III.7: Grundlagen des Scientific Machine Learning und
+% Neural Networks vs. klassische Systemidentifikation (C18)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Grundlagen des Scientific Machine Learning und Systemidentifikation (C18)}
+\label{ch:III_7}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Ein Muskel verdickt sich unter elektrischer Reizung um wenige Millimeter und entwickelt dabei eine messbare Kraft. Bei genau demselben Verdickungswert $u(t)$ wirkt w\"ahrend des Kraftanstiegs eine andere Kraft $y(t)$ als w\"ahrend des Abklingens --- die Vorgeschichte entscheidet mit. Im ARGESIM-Benchmark~C18 \cite{belic2002c18} treten lineare Systemidentifikation (ARX), statische neuronale Netze, rekurrente Netze und kausale Fourier-Schichten gegeneinander an. \textbf{Wann schlagen datengetriebene neuronale Modelle klassische Identifikationsverfahren, warum t\"auscht ein niedriger Ein-Schritt-Trainingsfehler im freien geschlossenen Rollout, und welche Beweiskraft besitzen rekonstruierte 100-Hz-Kurven gegen\"uber verschollenen Originalmessungen?}
+\end{leitfrage}
+
+\noindent
+In \kapref{ch:III_1} bis \kapref{ch:III_6} haben wir dynamische Systeme aus physikalischen Erhaltungs- und Bilanzgesetzen (\volref[Kapitel~I.2]{I}{ch:I_2}) abgeleitet und mit gepr\"uften ODE-, DAE-, QSS-, PDES- und LBM-Verfahren gel\"ost. In vielen ingenieurwissenschaftlichen Anwendungen --- etwa bei biologischen Aktuatoren (C18), komplexer Reibung oder stark reduzierten Ersatzmodellen --- stehen jedoch weder vollst\"andige analytische Materialgesetze noch alle inneren Zust\"ande f\"ur eine direkte Parametrisierung bereit. Gleichzeitig w\"achst im \emph{Scientific Machine Learning} (SciML) die Versuchung, physikalische Modelle durch neuronale Netze zu ersetzen, ohne zuvor klassische Systemidentifikation, Datenleckagen und Laufzeitbudgets sauber zu pr\"ufen.
+
+Dieses Kapitel legt das mathematische, methodische und experimentelle Fundament f\"ur alle weiteren SciML-Kapitel (\kapref{ch:III_8}--\kapref{ch:III_11}). Wir stellen klassische lineare ARX-Modelle (\emph{AutoRegressive with eXogenous input}) statischen und rekurrenten neuronalen Netzen sowie ersten physikinformierten Ans\"atzen (PINNs, DeepONet) gegen\"uber, analysieren den fundamentalen Unterschied zwischen Ein-Schritt-Fehler (\emph{Teacher Forcing}) und freiem Rollout, pr\"ufen reproduzierbare Experimente am ARGESIM-Benchmark~C18 und legen die Datenl\"ucke der 100-Hz-Originalmessungen transparent offen.
+
+% =============================================================================
+\section{Klassische Systemidentifikation vs.\ neuronale Netze}
+\label{sec:III_7_theorie}
+% =============================================================================
+
+Gegeben sei eine zeitdiskrete Beobachtungsreihe aus Eing\"angen $u_n \in \R$ (bei C18 die normierte Muskelverdickung) und Ausg\"angen $y_n \in \R$ (die normierte Muskelkraft) auf einem gleichm\"a{\ss}igen Abtastraster $t_n = n\,\dt$ ($\dt = 1/f_s$, bei C18 $f_s = 100\,\unit{Hz}$, also $\dt = 0{,}01\,\unit{s}$). Gesucht ist ein kausales Vorhersagemodell, das aus der bis zum Zeitpunkt $n$ verf\"ugbaren Historie eine Sch\"atzung $\hat{y}_n$ erzeugt.
+
+\subsection{Lineare ARX-Identifikation und konditionsstabile QR-L\"osung}
+\label{subsec:III_7_arx}
+
+\begin{definitionbox}[ARX($n_a, n_b$)-Modell und C18-Transferfunktion]
+\label{def:III_7_arx}
+Ein lineares zeitdiskretes \emph{ARX-Modell} der Ordnungen $(n_a, n_b)$ verkn\"upft den aktuellen Ausgang $y_n$ linear mit $n_a$ vergangenen Ausg\"angen und $n_b$ gegenw\"artigen bzw.\ vergangenen Eing\"angen:
+\begin{equation}
+  y_n = \sum_{i=1}^{n_a} a_i\, y_{n-i} + \sum_{j=0}^{n_b-1} b_j\, u_{n-j} + e_n
+  = \regress_n\transpose \paramvec + e_n,
+  \label{eq:III_7_arx}
+\end{equation}
+mit dem Regressionsvektor $\regress_n = (y_{n-1}, \dots, y_{n-n_a}, u_n, \dots, u_{n-n_b+1})\transpose \in \R^{n_a+n_b}$, dem Parametervektor $\paramvec = (a_1, \dots, a_{n_a}, b_0, \dots, b_{n_b-1})\transpose$ und dem Modellresiduum $e_n$. Speziell f\"ur C18 gilt das Modell zweiter Ordnung ($n_a = 2, n_b = 2$):
+\begin{equation}
+  \hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1},
+  \label{eq:III_7_c18_arx}
+\end{equation}
+was im $z$-Bereich der rationalen \"Ubertragungsfunktion $G(z) = \frac{b_0 + b_1 z^{-1}}{1 - a_1 z^{-1} - a_2 z^{-2}}$ entspricht \cite{ljung1999system,belic2002c18}.
+\end{definitionbox}
+
+Um $\paramvec$ aus einer Trainingsreihe der L\"ange $N$ (beginnend ab Index $n_0 = \max(n_a, n_b-1)$, bei C18 $n_0 = 2$) zu bestimmen, stapeln wir die Regressionszeilen zu $\mat{\Phi} \in \R^{(N-n_0) \times p}$ ($p = n_a + n_b$) und die Zielwerte zu $\statevec{y} \in \R^{N-n_0}$. Die Minimierung der quadratischen Fehlerquadratsumme mit Ridge-Regularisierung $\lambda \ge 0$ lautet:
+\begin{equation}
+  \min_{\paramvec \in \R^p} \left( \normt{\mat{\Phi}\paramvec - \statevec{y}}{2}^2 + \lambda \normt{\paramvec}{2}^2 \right)
+  = \min_{\paramvec \in \R^p} \normt{
+    \begin{pmatrix} \mat{\Phi} \\ \sqrt{\lambda}\eye_p \end{pmatrix}\paramvec
+    - \begin{pmatrix} \statevec{y} \\ \zero_p \end{pmatrix}
+  }{2}^2.
+  \label{eq:III_7_ridge}
+\end{equation}
+Setzen wir den Gradienten bez\"uglich $\paramvec$ gleich null, erhalten wir die \emph{Normalgleichungen}:
+\begin{equation}
+  \bigl(\mat{\Phi}\transpose \mat{\Phi} + \lambda \eye_p\bigr)\paramvec = \mat{\Phi}\transpose \statevec{y}.
+  \label{eq:III_7_normal}
+\end{equation}
+Bei stark korrelierten Zeitreihen ($\dt = 0{,}01\,\unit{s}$, sodass $y_{n-1} \approx y_{n-2}$) besitzt $\mat{\Phi}$ eine gro{\ss}e Konditionszahl $\kappa(\mat{\Phi})$. Die explizite Bildung von $\mat{\Phi}\transpose\mat{\Phi}$ quadriert diese auf $\kappa(\mat{\Phi}\transpose\mat{\Phi}) = \kappa(\mat{\Phi})^2$ und kostet in \texttt{binary64}-Arithmetik unn\"otig Stellen (\volref[Kapitel~I.3]{I}{ch:I_3}). Stattdessen faktorisiert die Referenzimplementierung \texttt{fit\_c18\_linear} in \texttt{argesim\_benchmarks/\allowbreak models/\allowbreak c18\_nonlinear\_identification.py} die spaltenskalierte erweiterte Matrix direkt per \emph{Householder-QR-Zerlegung} $\mat{\Phi}_{\mathrm{aug}} = \mat{Q}\mat{R}$ und l\"ost das Dreieckssystem $\mat{R}\paramvec = \mat{Q}\transpose\statevec{y}_{\mathrm{aug}}$ stabil ohne Konditionsquadrierung.
+
+\subsection{Statische vs.\ rekurrente neuronale Netze und Fehlerfortpflanzung}
+\label{subsec:III_7_nn_rollout}
+
+Wenn zwischen Verdickung $u$ und Kraft $y$ nichtlineare S\"attigungen oder Hystereseeffekte auftreten, reicht ein lineares Modell oft nicht mehr aus. In C18 werden zwei klassische neuronale Architekturen untersucht \cite{belic2002c18}:
+\begin{enumerate}
+  \item \textbf{Paralleles statisches Residual-MLP:} Das lineare ARX-Modell \glref{eq:III_7_c18_arx} wird um ein einlagiges $\tanh$-Netz $f_\theta(u_n)$ erg\"anzt, das nur die gegenw\"artige Verdickung $u_n$ auf das Residuum $y_n - \hat{y}_n^{\mathrm{ARX}}$ abbildet:
+  \begin{equation}
+    \hat{y}_n^{\mathrm{par}} = \hat{y}_n^{\mathrm{ARX}} + \mu_y + \sigma_y \left(w_0^{(2)} + \sum_{j=1}^{H} w_j^{(2)} \tanh\!\left(b_j^{(1)} + w_j^{(1)} \frac{u_n - \mu_u}{\sigma_u}\right)\right),
+    \label{eq:III_7_parallel_ann}
+  \end{equation}
+  mit $H = 7$ verdeckten Neuronen sowie Mittelwert- und Skalenparametern $(\mu_u, \sigma_u, \mu_y, \sigma_y)$, die strikt aus der Trainingsreihe bestimmt werden.
+  \item \textbf{Dynamisches rekurrentes MLP (Output-Feedback):} Ein Netz mit $H = 10$ verdeckten $\tanh$-Einheiten verarbeitet verz\"ogerte eigene Ausgaben sowie verz\"ogerte Eing\"ange:
+  \begin{equation}
+    \hat{y}_n^{\mathrm{dyn}} = f_\theta\bigl(\hat{y}_{n-1}^{\mathrm{dyn}},\, \hat{y}_{n-2}^{\mathrm{dyn}},\, u_{n-1},\, u_{n-2}\bigr).
+    \label{eq:III_7_dynamic_ann}
+  \end{equation}
+\end{enumerate}
+
+Der entscheidende Unterschied zwischen den beiden Trainings- und Auswertungsarten liegt in der R\"uckkopplung des eigenen Vorhersagefehlers.
+
+\begin{satzbox}[Ein-Schritt-T\"auschung vs.\ freie Simulation (Rollout-Stabilit\"at)]
+\label{satz:III_7_rollout}
+Sei $y_n = g(y_{n-1}, u_n)$ ein dynamisches System und $\hat{g}_\theta$ ein mit Ein-Schritt-Paaren (\emph{Teacher Forcing}) trainiertes Modell mit gleichm\"a{\ss}igem lokalen Approximationsfehler $\abs{\hat{g}_\theta(y, u) - g(y, u)} \le \delta$ und Lipschitz-Konstante $L_{\mathrm{r}} = \sup_y \abs{\partial \hat{g}_\theta / \partial y}$. Im freien geschlossenen Rollout $\hat{y}_n = \hat{g}_\theta(\hat{y}_{n-1}, u_n)$ gen\"ugt der Fehler $e_n = \abs{\hat{y}_n - y_n}$ der Absch\"atzung
+\begin{equation}
+  e_n \le L_{\mathrm{r}}\, e_{n-1} + \delta
+  \implies e_n \le L_{\mathrm{r}}^n e_0 + \delta \sum_{k=0}^{n-1} L_{\mathrm{r}}^k
+  = \begin{cases}
+    L_{\mathrm{r}}^n e_0 + \delta\,\dfrac{L_{\mathrm{r}}^n - 1}{L_{\mathrm{r}} - 1}, & L_{\mathrm{r}} \neq 1,\\[8pt]
+    e_0 + n\,\delta, & L_{\mathrm{r}} = 1.
+  \end{cases}
+  \label{eq:III_7_rollout_bound}
+\end{equation}
+\end{satzbox}
+
+\begin{proof}
+Durch Einschieben von $\hat{g}_\theta(y_{n-1}, u_n)$ und Anwendung der Dreiecksungleichung erhalten wir Schritt f\"ur Schritt:
+\begin{align*}
+  e_n &= \abs{\hat{g}_\theta(\hat{y}_{n-1}, u_n) - g(y_{n-1}, u_n)} \\
+      &\le \abs{\hat{g}_\theta(\hat{y}_{n-1}, u_n) - \hat{g}_\theta(y_{n-1}, u_n)} + \abs{\hat{g}_\theta(y_{n-1}, u_n) - g(y_{n-1}, u_n)} \\
+      &\le L_{\mathrm{r}}\,\abs{\hat{y}_{n-1} - y_{n-1}} + \delta = L_{\mathrm{r}}\,e_{n-1} + \delta.
+\end{align*}
+Vollst\"andige Induktion \"uber $n = 1, 2, \dots$ liefert sofort die endliche geometrische Reihe~\eqref{eq:III_7_rollout_bound}.
+\end{proof}
+
+W\"ahrend beim \emph{Teacher Forcing} ($e_{n-1} \equiv 0$ durch Einsetzen wahrer Messwerte $y_{n-1}$) lediglich der lokale Ein-Schritt-Fehler $\delta$ gemessen wird, w\"achst der echte Simulationsfehler bei $L_{\mathrm{r}} > 1$ exponentiell mit $n$ an! Gleichzeitig erfordert echtes Sequenztraining mit \emph{Backpropagation Through Time} (BPTT) das Entrollen der Kettenregel \"uber alle R\"uckkopplungsschritte hinweg:
+\begin{equation}
+  \frac{\mathrm{d}\lossfn}{\mathrm{d}\paramvec}
+  = \sum_{n=n_0}^{N-1} \frac{\partial \lossfn_n}{\partial \hat{y}_n}
+  \left(\frac{\partial \hat{y}_n}{\partial \paramvec}
+  + \sum_{k=1}^{n_a} \frac{\partial \hat{y}_n}{\partial \hat{y}_{n-k}} \frac{\mathrm{d}\hat{y}_{n-k}}{\mathrm{d}\paramvec}\right).
+  \label{eq:III_7_bptt}
+\end{equation}
+
+\subsection{Induktive Biases und das SciML-Amortisationsgesetz}
+\label{subsec:III_7_inductive_bias}
+
+Welche Vorannahmen (\emph{Inductive Biases}) bringt ein Modell bereits durch seine Architektur mit?
+\begin{itemize}
+  \item \textbf{Volles MLP:} Universeller Funktionsapproximator auf $\R^d$, aber ohne Zeitstruktur, Kausalit\"at oder Erhaltungss\"atze; hohe Datenhungrigkeit und unkontrolliertes Extrapolationsverhalten.
+  \item \textbf{ARX / Zustandsraum:} Lineare Superposition und zeitinvariante Kausalit\"at; bereits wenige Dutzend Messpunkte gen\"ugen f\"ur stabile Parametersch\"atzung.
+  \item \textbf{PINN (\emph{Physics-Informed Neural Network}):} Repr\"asentiert eine einzelne L\"osung $u_\theta(x, t)$ als Koordinatennetz und bestraft neben Randwerten das PDE-Residuum an Kollokationspunkten \cite{raissi2019pinn}. Ein kleines Residuum allein garantiert jedoch keinen kleinen Feldfehler ohne Stabilit\"atsschranke; neue Anfangsbedingungen erfordern im Grundaufbau ein neues Training.
+  \item \textbf{DeepONet und Neural Operators:} Lernen ganze Abbildungen $\opGhat: \banachU \to \banachV$ zwischen Funktionenr\"aumen (\emph{Branch-Trunk-Netz} \cite{lu2021deeponet} bzw.\ spektrale Integralkerne \cite{li2021fno,kovachki2023neuralop}), sodass neue Eingangsprofile ohne Neutraining ausgewertet werden k\"onnen (\kapref{ch:III_8}).
+\end{itemize}
+
+Ob sich der Trainingsaufwand eines SciML-Modells gegen\"uber einer klassischen Referenzrechnung wirtschaftlich rechnet, entscheidet allein die vollst\"andige Kostenbilanz \cite{kovachki2023neuralop,berner2026funcspace}:
+\begin{equation}
+  C_{\mathrm{Daten}} + C_{\mathrm{Train}} + m\, C_{\mathrm{Inf}} < m\, C_{\mathrm{Ref}}
+  \iff
+  m > \breakeven = \frac{C_{\mathrm{Daten}} + C_{\mathrm{Train}}}{C_{\mathrm{Ref}} - C_{\mathrm{Inf}}},
+  \label{eq:III_7_breakeven}
+\end{equation}
+sofern $C_{\mathrm{Inf}} < C_{\mathrm{Ref}}$ bei identischem Genauigkeitsbudget erf\"ullt ist! Ist hingegen $C_{\mathrm{Inf}} \ge C_{\mathrm{Ref}}$, existiert \emph{kein} Break-Even-Punkt, und das klassische Verfahren bleibt unabh\"angig von der Anfragezahl $m$ schneller.
+
+% =============================================================================
+\section{Geometrische Intuition und C18-Identifikationsl\"ucke (Niveau~C)}
+\label{sec:III_7_geometrie}
+% =============================================================================
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_07_sciml_c18_ident.pdf}
+  \caption{SciML-Systemidentifikation an ARGESIM~C18 (Niveau~C). \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen auf dem 100-Hz- bzw.\ 5-Hz-Raster aus \texttt{m4\_sciml\_operator\_study.json} im Vergleich zu den Literaturwerten (graue Balken). Das dynamische ANN f\"allt im Vergleich zur Literatur deutlich ab.}
+  \label{fig:III_07}
+\end{figure}
+
+\abbref{fig:III_07} illustriert den Kernbefund von C18 unmittelbar: In Teilbild~A folgt die Muskelkraft $y(t)$ der Verdickung $u(t)$ mit deutlicher Phasenverz\"ogerung und asymmetrischer Abklingflanke. Ein rein statisches Netz $f_\theta(u_n)$ ohne Ged\"achtnis kann zwei Zeitpunkte mit identischem $u_n$, aber unterschiedlicher Vorgeschichte nicht trennen; genau deshalb ben\"otigt schon das einfache ARX-Modell verz\"ogerte Terme $(y_{n-1}, y_{n-2}, u_{n-1})$.
+
+Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen das klassische lineare ARX ($r = 0{,}949$) und das parallele statische ANN ($r = 0{,}951$) auf den rekonstruierten Kurven hohe Korrelationen nahe der publizierten ARX-Marke ($0{,}94$). Zweitens bricht das dynamische ANN beim 5-Hz-Subsampling-Experiment aus \texttt{m4\_sciml\_operator\_study.json} sowohl im Ein-Schritt-Modus ($r = 0{,}507$) als auch im freien Lauf ($r = 0{,}570$) massiv gegen\"uber dem Literaturwert ($0{,}98$) ein --- und selbst auf dem vollen 100-Hz-Gitter ist ein blo{\ss}er Vektor-Trace-Reimport kein Ersatz f\"ur die verschollenen Originalmessdateien.
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\label{sec:III_7_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[ARX-Normalgleichung und Backpropagation durch ein $\tanh$-Neuron]
+\label{bsp:III_7_arx_mlp}
+\textbf{Teil 1 (ARX(1,1)-Anpassung auf vier Messpunkten):} Gegeben seien f\"ur $n = 0, 1, 2, 3$ die normierten Eing\"ange $u = (1,\, 2,\, 1,\, 0)$ und Ausg\"ange $y = (0,\, 1,\, 1{,}5,\, 0{,}75)$. Gesucht sind die Koeffizienten $\paramvec = (a_1, b_0)\transpose$ des Modells $\hat{y}_n = a_1 y_{n-1} + b_0 u_n$ f\"ur $n = 1, 2, 3$ ohne Regularisierung ($\lambda = 0$).
+\begin{enumerate}
+  \item \emph{Designmatrix und Zielvektor aufstellen:}
+  \[
+    \mat{\Phi} = \begin{pmatrix} y_0 & u_1 \\ y_1 & u_2 \\ y_2 & u_3 \end{pmatrix}
+    = \begin{pmatrix} 0 & 2 \\ 1 & 1 \\ 1{,}5 & 0 \end{pmatrix},
+    \qquad
+    \statevec{y}_{\mathrm{tgt}} = \begin{pmatrix} 1 \\ 1{,}5 \\ 0{,}75 \end{pmatrix}.
+  \]
+  \item \emph{Normalgleichungen $\mat{\Phi}\transpose\mat{\Phi}\paramvec = \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}$ bilden:}
+  \begin{align*}
+    \mat{\Phi}\transpose\mat{\Phi}
+    &= \begin{pmatrix} 0^2 + 1^2 + 1{,}5^2 & 0\cdot 2 + 1\cdot 1 + 1{,}5\cdot 0 \\ 1 & 2^2 + 1^2 + 0^2 \end{pmatrix}
+    = \begin{pmatrix} 3{,}25 & 1 \\ 1 & 5 \end{pmatrix}, \\
+    \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}
+    &= \begin{pmatrix} 0 + 1{,}5 + 1{,}125 \\ 2 + 1{,}5 + 0 \end{pmatrix}
+    = \begin{pmatrix} 2{,}625 \\ 3{,}5 \end{pmatrix}.
+  \end{align*}
+  \item \emph{Exakte L\"osung per Cramerscher Regel ($\det = 3{,}25\cdot 5 - 1 = 15{,}25 = \frac{61}{4}$):}
+  \begin{align*}
+    a_1 &= \frac{2{,}625\cdot 5 - 3{,}5\cdot 1}{15{,}25} = \frac{9{,}625}{15{,}25} = \frac{77}{122} \approx 0{,}631148, \\
+    b_0 &= \frac{3{,}25\cdot 3{,}5 - 1\cdot 2{,}625}{15{,}25} = \frac{8{,}75}{15{,}25} = \frac{35}{61} \approx 0{,}573770.
+  \end{align*}
+  Die Ein-Schritt-Vorhersagen lauten $\hat{\statevec{y}} = (1{,}147541,\, 1{,}204918,\, 0{,}946721)\transpose$ mit Residuen $(-0{,}147541,\, +0{,}295082,\, -0{,}196721)\transpose$.
+\end{enumerate}
+
+\medskip\noindent
+\textbf{Teil 2 (Vorw\"arts- und R\"uckw\"artsschritt eines $\tanh$-Neurons):} F\"ur ein einlagiges Netz mit einem Eingang $x = 1{,}0$, Zielwert $y = 0{,}5$, Anfangsgewichten $w_1 = 0{,}5$, $b_1 = 0$, $w_2 = 0{,}8$, $b_2 = 0$, Verlust $\lossfn = \frac{1}{2}(\hat{y} - y)^2$ und Lernrate $\eta = 0{,}1$ rechnen wir einen Gradientenschritt von Hand:
+\begin{itemize}
+  \item \emph{Vorw\"artspfad:} $z_1 = w_1 x + b_1 = 0{,}5$, $a_1 = \tanh(0{,}5) \approx 0{,}462117$, $\hat{y} = w_2 a_1 + b_2 = 0{,}8\cdot 0{,}462117 \approx 0{,}369694$. Der Verlust betr\"agt $\lossfn = \frac{1}{2}(0{,}369694 - 0{,}5)^2 \approx 0{,}008490$.
+  \item \emph{R\"uckw\"artspfad (Kettenregel):} Mit $e = \hat{y} - y \approx -0{,}130306$ gilt
+  \[
+    \frac{\partial \lossfn}{\partial w_2} = e\,a_1 \approx -0{,}130306\cdot 0{,}462117 \approx -0{,}060217,
+  \]
+  sowie mit $\tanh'(z_1) = 1 - a_1^2 \approx 1 - 0{,}213552 = 0{,}786448$:
+  \[
+    \delta_1 = e\, w_2 (1 - a_1^2) \approx -0{,}130306 \cdot 0{,}8 \cdot 0{,}786448 \approx -0{,}081983,
+    \qquad
+    \frac{\partial \lossfn}{\partial w_1} = \delta_1 x \approx -0{,}081983.
+  \]
+  \item \emph{Gewichtsaktualisierung:} $w_1^{\mathrm{neu}} = 0{,}5 - 0{,}1(-0{,}081983) \approx 0{,}508198$, $w_2^{\mathrm{neu}} = 0{,}8 - 0{,}1(-0{,}060217) \approx 0{,}806022$.
+\end{itemize}
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Softwareimplementierung (Ebenen~E--F)}
+\label{sec:III_7_algo_code}
+% =============================================================================
+
+Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckage zwischen Training, Modellauswahl (Validierung) und abschlie{\ss}endem Test. \algref{alg:III_7_ident} beschreibt dieses verbindliche Protokoll einschlie{\ss}lich der Trennung von \emph{Teacher Forcing} und freiem Rollout.
+
+\begin{algorithmus}[Leckagefreie Systemidentifikation und Rollout-Pr\"ufung (Niveau~E)]
+\label{alg:III_7_ident}
+\textbf{Eingabe:} Zeitreihen $\{(u_n, y_n)\}_{n=0}^{N-1}$ oder getrennte Versuchsreihen; Embargo-L\"ange $E \ge \max(n_a, n_b)$; Modellfamilie.\\
+\textbf{Ausgabe:} Identifizierte Parameter $\paramvec$, getrennte Ein-Schritt- und Freilauf-Metriken, Kostenbilanz.
+\begin{enumerate}
+  \item \textbf{Strikte Aufteilung:} Teile Zeitreihen chronologisch mit Sicherheitsabstand $E$ (\texttt{ChronologicalGroupSplit}) oder trenne nach unabh\"angigen Messl\"aufen (Muskel~1 vs.\ Muskel~2 bei C18). Bestimme Normierungsgr\"o{\ss}en $(\mu, \sigma)$ \emph{ausschlie{\ss}lich} auf den Trainingsdaten.
+  \item \textbf{Klassische Referenz zuerst:} Passe ein lineares ARX-Modell mittels spaltenskalierter Householder-QR-Zerlegung an und werte den freien geschlossenen Rollout~\eqref{eq:III_7_c18_arx} auf dem Testdatensatz aus.
+  \item \textbf{Lernendes Modell und Residualform:} Trainiere ein statisches Residual-MLP auf $(y_n - \hat{y}_n^{\mathrm{ARX}})$, ein rekurrentes Netz mittels BPTT bzw.\ ein kausales FNO auf Fenstern der Vergangenheit.
+  \item \textbf{Ehrliche Rollout-Bewertung:} Protokolliere Ein-Schritt-Metriken (\emph{Teacher Forcing}) und geschlossenen Freilauf (\emph{Free Run}) getrennt; dokumentiere Datenherkunft und Pr\"ufsummen.
+\end{enumerate}
+\end{algorithmus}
+
+Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{argesim\_benchmarks} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden.
+
+\begin{lstlisting}[language=Python,caption={Leckagefreie C18-Identifikation und Trennung von Ein-Schritt- vs.\ Freilaufmetrik (\texttt{argesim\_benchmarks}).}]
+from argesim_benchmarks.models.c18_nonlinear_identification import (
+    c18_digitized_data,
+    run_c18_tasks,
+)
+from argesim_benchmarks.solvers.sciml.diagnostics import ChronologicalGroupSplit
+
+train_ds, val_ds = c18_digitized_data(sampling_hz=100)
+res = run_c18_tasks(train_ds, val_ds, dynamic_fit="output-feedback", epochs=50)
+
+print("Provenienz:", res.training_data.provenance)
+print(f"ARX (2,2) Koef.: {res.linear_model.coefficients}")
+print(f"ARX Val-Korr.  : {res.linear.validation_correlation:.5f}")
+print(f"Par.-ANN Val-K.: {res.parallel_ann.validation_correlation:.5f}")
+print(f"Dyn.-ANN Free  : {res.dynamic_ann.validation_correlation:.5f}")
+print(f"Dyn.-ANN 1-Step: {res.dynamic_ann_one_step.validation_correlation:.5f}")
+
+splitter = ChronologicalGroupSplit(train_frac=0.6, val_frac=0.2, embargo=8)
+tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und negative Resultate (Niveau~G)}
+\label{sec:III_7_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor C18: Digitale 100-Hz-Rekonstruktion vs.\ kausales FNO und M4-Studie]
+Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_benchmarks/} und der M4-Studie (\texttt{docs/quality/grand\_revision/traceability/data/m4\_sciml\_operator\_study.json}) liegen zwei komplement\"are Messreihen vor:
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+  \toprule
+  \textbf{Methode (C18 Muskel 1 $\to$ 2)} & \textbf{RMSE Tr.} & \textbf{RMSE Val.} & \textbf{Korr.\ Val.} & \textbf{Quelle / Studie} \\
+  \midrule
+  Publizierte ARX-Koeffizienten & $0{,}11739$ & $0{,}11340$ & $0{,}94221$ & Anhang C (\texttt{tab-ac-02}) \\
+  ARX neu identifiziert (QR) & $0{,}12558$ & $0{,}11732$ & $0{,}93299$ & Anhang C (\texttt{tab-ac-02}) \\
+  ARX + statisches Residual-ANN ($H=7$) & $0{,}09034$ & $0{,}10514$ & $0{,}94371$ & Anhang C (\texttt{tab-ac-02}) \\
+  Rekurrentes ANN ($H=10$) & $0{,}03492$ & $0{,}11937$ & $0{,}92642$ & Anhang C (\texttt{tab-ac-02}) \\
+  Kausales FNO (64-Punkt-Fenster, 12 Moden) & $0{,}02465$ & $0{,}04491$ & $0{,}99178$ & Anhang C (\texttt{tab-ac-02}) \\
+  ARX + kausales Residual-FNO & $0{,}02128$ & $0{,}04833$ & $0{,}99043$ & Anhang C (\texttt{tab-ac-02}) \\
+  \midrule
+  ARX (5-Hz-Subsampling, M4-Diagnose) & --- & --- & $0{,}94916$ & M4 \texttt{c18\_identification\_gap} \\
+  Paralleles ANN (5-Hz-Subsampling, M4) & --- & --- & $0{,}95068$ & M4 \texttt{c18\_identification\_gap} \\
+  Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz, M4) & --- & --- & $0{,}50680$ / $0{,}57014$ & M4 \texttt{c18\_identification\_gap} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Auswertung der Befunde:}
+\begin{enumerate}
+  \item Auf dem 100-Hz-Gitter \"ubertreffen die kausalen Fourier-Fenster-Operatoren (RMSE $0{,}04491$ bzw.\ $0{,}04266$ in der Bandstudie) sowohl das neu identifizierte ARX ($0{,}11732$) als auch das rekurrente ANN ($0{,}11937$) deutlich, weil die explizite 64-Schritt-Vergangenheit ($0{,}64\,\unit{s}$) die Muskelhysterese direkt ohne Fehlerakkumulation abliest.
+  \item Das rekurrente ANN f\"allt von einem niedrigen Trainings-RMSE ($0{,}03492$) auf $0{,}11937$ in der Validierung ab --- ein klares Zeichen f\"ur \"Uberanpassung auf einer einzigen Trainingskurve.
+  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} sind im ARGESIM-Archiv nicht mehr verf\"ugbar; s\"amtliche Rechnungen st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten Spuren (SHA-256 \texttt{af31e3a2...}). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
+\end{enumerate}
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\label{sec:III_7_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei SciML-Systemidentifikation]
+\begin{enumerate}
+  \item \textbf{Verwechslung von Teacher Forcing und Freilauf:} Ein neuronales Netz mit $R^2 > 0{,}99$ auf Ein-Schritt-Vorhersagen kann im freien geschlossenen Rollout schon nach wenigen Zeitschritten divergieren (\satzref{satz:III_7_rollout}).
+  \item \textbf{Datenleckage \"uber \"uberlappende Zeitfenster:} Wer aus einer Zeitreihe \"uberlappende Fenster schneidet und diese zuf\"allig auf Training und Test verteilt, misst reine Interpolation zwischen Nachbarsamples statt zeitlicher Generalisierung.
+  \item \textbf{Verschweigen der Datenprovenienz:} Rekonstruierte PDF-Vektorkurven d\"urfen niemals als authentische Original-Labormessungen ausgegeben werden; Pr\"ufsummen und Abtastraten geh\"oren ins Ergebnisprotokoll.
+  \item \textbf{Verzicht auf den ARX-Vergleich:} Ohne lineare Baseline bleibt unklar, ob ein neuronales Netz mit tausenden Gewichten \"uberhaupt mehr leistet als vier lineare Koeffizienten.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu Kapitel~III.7]
+Jede datengetriebene Systemidentifikation beginnt mit einer leckagefreien Trennung ganzer Trajektorien und einer konditionsstabilen linearen ARX-Referenz. Erst der \emph{freie geschlossene Rollout} auf ungesehenen Messreihen und eine ehrliche Kosten-Nutzen-Rechnung inklusive Datenerzeugung und Training entscheiden, ob ein neuronales Modell gegen\"uber der klassischen Identifikation echten Mehrwert liefert.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum quadriert die Bildung von $\mat{\Phi}\transpose\mat{\Phi}$ in den Normalgleichungen die Konditionszahl, und wie umgeht die Householder-QR-Zerlegung dieses Problem?
+  \item Weshalb kann ein rein statisches MLP $\hat{y}_n = f_\theta(u_n)$ ohne Ged\"achtnis oder R\"uckkopplung die Kraft-Verdickungs-Kurve eines Muskels (C18) prinzipiell nicht exakt abbilden?
+  \item Warum f\"uhrt ein Ein-Schritt-Fehler von nur $\delta = 10^{-3}$ bei einer lokalen Lipschitz-Konstante $L_{\mathrm{r}} = 1{,}05$ nach $N = 100$ Schritten zu einem drastischen Rollout-Fehler?
+  \item Unter welcher Bedingung existiert f\"ur ein trainiertes neuronales Ersatzmodell \emph{kein} Amortisationspunkt $\breakeven$?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+In diesem Kapitel haben wir klassische ARX-Identifikation mit Householder-QR, statische Residual-MLPs, rekurrente Netze sowie PINN- und Operator-Konzepte gegen\"ubergestellt. Die Fehlerfortpflanzungsungleichung~\eqref{eq:III_7_rollout_bound} erkl\"art den Absturz von Teacher-Forced-Modellen im freien Lauf, w\"ahrend der Benchmark~C18 zeigt, dass kausale Zeitfenster-Operatoren die Muskelhysterese deutlich besser erfassen als punktweise MLPs, jedoch stets vor dem Hintergrund der fehlenden Original-100-Hz-Messdaten bewertet werden m\"ussen. Im folgenden \kapref{ch:III_8} erweitern wir diese Sicht von skalaren Zeitreihen auf vollst\"andige r\"aumliche Feldoperatoren.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.7]
+
+\begin{aufgabe}[Basis]{ARX-Normalgleichung und Ridge-Regularisierung}
+\label{ex:III_7_1}
+F\"ur ein System liegen f\"ur $n = 0, 1, 2, 3$ die Messwerte $u = (0,\, 1,\, 1,\, 2)$ und $y = (0,\, 0{,}5,\, 1{,}2,\, 2{,}1)$ vor. Stellen Sie f\"ur das Modell $\hat{y}_n = a_1 y_{n-1} + b_0 u_n$ ($n = 1, 2, 3$) die Designmatrix $\mat{\Phi}$, das System $\mat{\Phi}\transpose\mat{\Phi}\paramvec = \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}$ sowie die L\"osung $\paramvec = (a_1, b_0)\transpose$ f\"ur $\lambda = 0$ exakt auf. Berechnen Sie anschlie{\ss}end den freien Rollout $\hat{y}_1, \hat{y}_2, \hat{y}_3$ ausgehend von $\hat{y}_0 = 0$.
+\loesungsverweis{sol:III_7_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Rollout-Fehlerakkumulation und Ein-Schritt-T\"auschung}
+\label{ex:III_7_2}
+Ein autoregressives Modell besitzt einen Ein-Schritt-Fehler $\delta = 0{,}01$ und startet exakt ($e_0 = 0$). Berechnen Sie die obere Schranke~\eqref{eq:III_7_rollout_bound} nach $n = 20$ freien Schritten f\"ur drei F\"alle: (a) kontraktive R\"uckkopplung $L_{\mathrm{r}} = 0{,}8$, (b) neutrale R\"uckkopplung $L_{\mathrm{r}} = 1{,}0$ und (c) leicht expansive R\"uckkopplung $L_{\mathrm{r}} = 1{,}15$. Interpretieren Sie den Unterschied.
+\loesungsverweis{sol:III_7_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Amortisation und Break-Even-Analyse}
+\label{ex:III_7_3}
+F\"ur ein dynamisches Feldproblem ben\"otigt ein klassischer Referenzl\"oser $C_{\mathrm{Ref}} = 12\,\unit{ms}$ je Anfrage. Ein Surrogatmodell erfordert $C_{\mathrm{Daten}} = 35{,}5\,\unit{s}$ Datenerzeugung und $C_{\mathrm{Train}} = 18{,}5\,\unit{s}$ Training.
+\begin{enumerate}[label=\alph*)]
+  \item Wie gro{\ss} ist der Break-Even-Punkt $\breakeven$, wenn die Vorw\"artsabfrage $C_{\mathrm{Inf}} = 1{,}2\,\unit{ms}$ kostet?
+  \item Was geschieht, wenn sich die Abfrage inklusive Vorprojektion und Residualpr\"ufung auf $C_{\mathrm{Inf}} = 15\,\unit{ms}$ verlangsamt?
+\end{enumerate}
+\loesungsverweis{sol:III_7_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Leckagefreier Versuchsaufbau bei nichtstation\"arer Anregung}
+\label{ex:III_7_4}
+Ein Ingenieurteam m\"ochte an einem realen hydraulischen Pr\"ufstand ($f_s = 200\,\unit{Hz}$, 10\,000 Messpunkte einer einzigen langen Messfahrt) ein neuronales Zustandsraummodell trainieren und erreicht nach zuf\"alligem Mischen von 64-Schritt-Fenstern einen Test-RMSE von $0{,}004$. Erkl\"aren Sie detailliert zwei Ursachen, warum diese Zahl nicht belastbar ist, und entwerfen Sie einen leckagefreien Versuchsplan mit \texttt{ChronologicalGroupSplit}, Embargo-Puffer, ARX-Gegenprobe und Freilauf-Validierung.
+\loesungsverweis{sol:III_7_4}
+\end{aufgabe}
+
+\end{uebungsblock}
