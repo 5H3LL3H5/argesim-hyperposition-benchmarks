@@ -1,14 +1,14 @@
 # Quality Gate Report: `numerical`
 
 - **Status**: `PASS` (exit code `0`)
-- **Timestamp (UTC)**: `2026-12-04T09:03:19Z`
-- **Git Commit**: `06a3f49e9d1fa309b4848409906c5200b8d34ee9`
-- **Host**: `2` physical core(s), `4` logical CPU(s), `7.62` GiB RAM (`0.8` GiB available)
-- **Total Duration**: `22.178s`
+- **Timestamp (UTC)**: `2026-12-04T09:56:17Z`
+- **Git Commit**: `eb7bc09e320fe1a8267b977d82759c3e4cb18c31`
+- **Host**: `2` physical core(s), `4` logical CPU(s), `7.62` GiB RAM (`0.63` GiB available)
+- **Total Duration**: `22.604s`
 
 ## Steps
 
 | Step | Status | Exit | Duration (s) | Note |
 |---|---|---:|---:|---|
-| `numerical_verification_unittest` | `PASS` | `0` | 8.431 |  |
-| `cpp20_kernels_build_and_test` | `PASS` | `0` | 13.745 |  |
+| `numerical_verification_unittest` | `PASS` | `0` | 8.208 |  |
+| `cpp20_kernels_build_and_test` | `PASS` | `0` | 14.393 |  |

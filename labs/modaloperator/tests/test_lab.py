@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -24,6 +25,10 @@ class LabContractTest(unittest.TestCase):
         self.assertEqual(res["status"], "ok")
         self.assertGreaterEqual(res["checked"], 1)
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("scipy") is not None,
+        "requires scipy",
+    )
     def test_domain_physics_and_paired_intervals(self) -> None:
         sys.path.insert(0, str(LAB_DIR / "experiments"))
         import physics

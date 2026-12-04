@@ -72,7 +72,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the PDF and figure test dependencies
-        run: python -m pip install numpy==2.2.6 pypdf==6.21.4 matplotlib==3.10.8
+        run: python -m pip install numpy==2.2.6 scipy==1.17.0 pypdf==6.21.4 matplotlib==3.10.8
       - name: Check textbook manifest and distribution archives
         run: python scripts/build_studienbuch.py --check
       - name: Test the textbook, lab contract, and finding checks

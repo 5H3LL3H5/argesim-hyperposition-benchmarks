@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -133,6 +134,54 @@ class LabsContractTests(unittest.TestCase):
                 report = json.loads(proc.stdout)
                 self.assertEqual(report["lab_id"], lab_name)
                 self.assertEqual(report["status"], "pass")
+
+    def test_modaloperator_evaluate_passes_without_scipy(self) -> None:
+        lab = LABS_DIR / "modaloperator"
+        with tempfile.TemporaryDirectory(prefix="argesim-noscipy-") as tmp:
+            sitecustomize = Path(tmp) / "sitecustomize.py"
+            sitecustomize.write_text(
+                "\n".join(
+                    [
+                        "import sys",
+                        "",
+                        "class _NoScipyFinder:",
+                        "    def __init__(self, inner):",
+                        "        self._inner = inner",
+                        "    def find_spec(self, fullname, path=None, target=None):",
+                        "        if fullname == 'scipy' or fullname.startswith('scipy.'):",
+                        "            return None",
+                        "        return self._inner.find_spec(fullname, path, target)",
+                        "    def __getattr__(self, name):",
+                        "        return getattr(self._inner, name)",
+                        "",
+                        "sys.meta_path[:] = [",
+                        "    _NoScipyFinder(f) if hasattr(f, 'find_spec') else f",
+                        "    for f in sys.meta_path",
+                        "]",
+                        "",
+                    ]
+                ),
+                encoding="ascii",
+            )
+            env = os.environ.copy()
+            existing_pp = env.get("PYTHONPATH")
+            env["PYTHONPATH"] = (
+                f"{tmp}{os.pathsep}{existing_pp}" if existing_pp else tmp
+            )
+            proc = subprocess.run(
+                [sys.executable, str(lab / "evaluate.py")],
+                cwd=lab,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["lab_id"], "modaloperator")
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["skipped"], 1)
 
     @unittest.skipUnless(shutil.which("g++") is not None, "requires g++ compiler")
     def test_cpp_lab_implementations_compile_strictly(self) -> None:

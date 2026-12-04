@@ -1068,6 +1068,14 @@ def main(argv: list[str] | None = None) -> int:
         f"Gate '{args.gate}': {report['status']} (exit {code}, {report['duration_s']:.2f}s) "
         f"-> {args.output_dir / (args.gate + '_report.json')}"
     )
+    if code != 0:
+        for step in report.get("steps", []):
+            if step.get("status") in {"FAIL", "ENV_BLOCKER"}:
+                note = str(step.get("note") or "").strip()
+                stderr_tail = str(step.get("stderr_tail") or "").strip()[-500:]
+                parts = [p for p in (note, stderr_tail) if p]
+                detail = " | ".join(parts) if parts else "no details"
+                print(f"  [{step['status']}] {step['name']}: {detail}")
     return code
 
 
