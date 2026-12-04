@@ -73,22 +73,22 @@
     "duplicates_collapsed": 0
   },
   "summary": {
-    "total_findings": 131,
+    "total_findings": 133,
     "severity_counts": {
       "P0": 4,
-      "P1": 85,
-      "P2": 39,
+      "P1": 86,
+      "P2": 40,
       "P3": 3
     },
     "category_counts": {
       "cross_volume_coherence": 2,
       "didactic_structure": 1,
-      "didactic_sufficiency": 17,
+      "didactic_sufficiency": 18,
       "language_editorial": 13,
       "layout_visual": 2,
       "leitbeispiel_continuity": 23,
       "literature_integrity": 2,
-      "mathematical_rigor": 20,
+      "mathematical_rigor": 21,
       "neural_operator_depth": 1,
       "numerical_correctness": 7,
       "performance_hpc": 1,
@@ -101,7 +101,7 @@
     "chapter_counts": {
       "APP.B": 1,
       "CROSS_VOL": 2,
-      "FM-1": 3,
+      "FM-1": 4,
       "FM-APP": 1,
       "I.1": 2,
       "I.1/II.4/III.1/III.7": 1,
@@ -112,7 +112,7 @@
       "I.2/II.3/II.10/II.12": 1,
       "I.3": 3,
       "I.4": 2,
-      "I.5": 4,
+      "I.5": 5,
       "I.6": 5,
       "I.7": 3,
       "I.7/I.9/II.3/II.5": 1,
@@ -169,14 +169,15 @@
     },
     "volume_counts": {
       "appendices": 12,
-      "band1": 35,
+      "band1": 37,
       "band2": 38,
       "band3": 33,
       "cross_volume": 7,
       "gesamtausgabe": 6
     },
     "status_counts": {
-      "confirmed": 131
+      "awaiting_verification": 1,
+      "confirmed": 132
     }
   },
   "findings": [
@@ -3453,6 +3454,56 @@
       "verification_method": "Check docs/quality/didactic_excellence/leitbeispiele/*.json and embedded map figures in rebuilt PDFs.",
       "status": "confirmed",
       "fixing_commit": null,
+      "verification_commit": null
+    },
+    {
+      "finding_id": "V11-PREF-001",
+      "reviewer_id": "integrator_directive",
+      "reviewer_role": "Mission Governance - Binding Entry Hook Directive",
+      "reviewer_model": "gemini-pro-orchestrator-neon",
+      "reviewed_commit": "bf65ebd1e706aa6cef6258e988c57b0f10aa222a",
+      "volume": "band1",
+      "chapter_id": "FM-1",
+      "section_id": "sec:band1_vorwort",
+      "pdf_page": 1,
+      "source_path": "book/canonical/band1/00_frontmatter.tex",
+      "source_line_start": 11,
+      "source_line_end": 11,
+      "category": "didactic_sufficiency",
+      "severity": "P1",
+      "problem": "Band I frontmatter still opens with the Federwagen (LB-01) at line 11 as its primary introductory hook, violating the binding directive WP-M9-01B to completely replace Federwagen as the primary preface entry hook.",
+      "evidence": "book/canonical/band1/00_frontmatter.tex:11 begins 'Ein Federwagen schwingt auf einer reibungsfreien Schiene...' instead of a rich pendulum/nonlinear physical entry hook.",
+      "impact_on_learning": "Students enter the three-volume work through a linear spring-cart example rather than the richer nonlinear pendulum hook required by WP-M9-01B.",
+      "proposed_correction": "Execute WP-M9-01B (Queue Position 3) to completely replace line 11 of book/canonical/band1/00_frontmatter.tex with the pendulum/nonlinear introductory hook while preserving Papula voice, three guiding questions, and pure 7-bit ASCII.",
+      "acceptance_criteria": "00_frontmatter.tex line 11 no longer uses Federwagen as the primary introductory hook, passes pure 7-bit ASCII check, and receives Reviewer A/B/K approval.",
+      "verification_method": "W01+W08+PDF inspection after WP-M9-01B",
+      "status": "confirmed",
+      "fixing_commit": null,
+      "verification_commit": null
+    },
+    {
+      "finding_id": "V11-PR106-001",
+      "reviewer_id": "chatgpt-codex-connector",
+      "reviewer_role": "Automated PR #106 Codex Review (Thread PRRT_kwDOTi3Pns6_zzAh)",
+      "reviewer_model": "chatgpt-codex-connector",
+      "reviewed_commit": "92256aef15b7c61366984834970d7fbbd776f316",
+      "volume": "band1",
+      "chapter_id": "I.5",
+      "section_id": "sec:I_5_abschluss",
+      "pdf_page": null,
+      "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+      "source_line_start": 258,
+      "source_line_end": 522,
+      "category": "mathematical_rigor",
+      "severity": "P2",
+      "problem": "PR #106 unresolved Codex review thread PRRT_kwDOTi3Pns6_zzAh (comment 4803101323, summary 7418512503) flagged ch05_ode_explizit.tex:511 and related Verlet/convergence prose (258, 302, 506, 511, 522) for tighter rigor on bounded O(h^2) oscillatory energy error vs exact energy conservation, linear vs nonlinear backward error analysis hypotheses, convergence stability+regularity hypotheses, and exact quadratic/general energy-preserving integrators, plus remote PDF rebuild and PR #106 sync.",
+      "evidence": "Live gh GraphQL audit confirms PR #106 (head 92256aef15) has sole unresolved thread PRRT_kwDOTi3Pns6_zzAh at ch05_ode_explizit.tex:511; one Stoermer-Verlet step with m=2 kg, k=8 N/m, q0=0.25 m, v0=0, h=0.05 s gives E0=0.25 J and E1=0.249993765625 J != E0.",
+      "impact_on_learning": "Without explicit distinction between exact linear modified-energy invariants, finite-horizon nonlinear backward error analysis, convergence stability+regularity hypotheses, and implicit midpoint / discrete-gradient / AVF / projection methods, readers could misapply symplectic step-size and energy-conservation criteria.",
+      "proposed_correction": "Tighten ch05_ode_explizit.tex lines 258, 302, 506, 511, 522, add numerical regression tests in tests/test_pr106_codex_energy.py, and once max_heavy_tasks >= 1 permits Docker XeLaTeX PDF rebuild, rebuild/verify PDFs, push synced branch to docs/band1-entry-revision, and resolve PRRT_kwDOTi3Pns6_zzAh.",
+      "acceptance_criteria": "ch05_ode_explizit.tex tightened cleanly, tests/test_pr106_codex_energy.py passes, PDFs rebuilt and verified without mismatch, remote PR #106 updated, and PRRT_kwDOTi3Pns6_zzAh resolved.",
+      "verification_method": "unittest test_pr106_codex_energy + W08 PDF rebuild + Reviewer A/C + gh thread audit",
+      "status": "awaiting_verification",
+      "fixing_commit": "3f6be0e879b04ff7eb3a345f17f2549fdcc825e1",
       "verification_commit": null
     }
   ]
