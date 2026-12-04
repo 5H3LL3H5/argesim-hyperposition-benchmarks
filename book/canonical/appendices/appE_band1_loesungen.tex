@@ -1,0 +1,292 @@
+% =============================================================================
+% Anhang E (Band I): Ausfuehrliche Musterloesungen zu allen Uebungsaufgaben
+% in Band I (Kapitel I.1--I.5 via Hook, Kapitel I.6--I.10 vollstaendig)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\IfFileExists{book/canonical/appendices/appE_band1_p1_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band1_p1_loesungen.tex}%
+}{%
+  \IfFileExists{appE_band1_p1_loesungen.tex}{%
+    \input{appE_band1_p1_loesungen.tex}%
+  }{}%
+}
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~I.6}
+\label{sec:sol_I_6}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:I_6_1} (Ordnungsbedingungen und Mittelpunktregel)}
+\label{sol:I_6_1}
+F\"ur das zweistufige explizite Mittelpunktverfahren lauten die Tableau-Eintr\"age $c_1 = 0$, $c_2 = 1/2$, $a_{21} = 1/2$, $b_1 = 0$, $b_2 = 1$. Wir pr\"ufen \satzref{satz:I_6_ordnung}:
+\begin{itemize}
+  \item $p \ge 1$: $\sum_{i=1}^2 b_i = 0 + 1 = 1$ (erf\"ullt).
+  \item $p \ge 2$: $\sum_{i=1}^2 b_i c_i = 0\cdot 0 + 1\cdot \frac{1}{2} = \frac{1}{2}$ (erf\"ullt).
+  \item $p \ge 3$: $\sum_{i=1}^2 b_i c_i^2 = 0 + 1\cdot\left(\frac{1}{2}\right)^2 = \frac{1}{4} \neq \frac{1}{3}$ sowie $\sum b_i a_{ij} c_j = 1\cdot\frac{1}{2}\cdot 0 = 0 \neq \frac{1}{6}$ (beide verletzt).
+\end{itemize}
+Das Verfahren erreicht exakt Konsistenz- und Konvergenzordnung $p = 2$. F\"ur $\tdot{y} = -y/(1\,\unit{s})$, $y(0) = 1$ und $\hstep = 1/4\,\unit{s}$ gilt:
+\[
+  k_1 = -1\,\unit{s}^{-1},\quad
+  y_{\mathrm{mid}} = 1 + \frac{1}{4}\cdot\frac{1}{2}\cdot(-1) = 0{,}875,\quad
+  k_2 = -0{,}875\,\unit{s}^{-1},\quad
+  y_1 = 1 + \frac{1}{4}\cdot(-0{,}875) = 0{,}78125.
+\]
+Vergleich mit $\mathrm{e}^{-0{,}25} \approx 0{,}77880078$: Der Fehler betr\"agt $+0{,}00244922$.
+
+\subsection*{L\"osung zu \aufgref{ex:I_6_2} (I- und PI-Schrittweitenregler)}
+\label{sol:I_6_2}
+\begin{enumerate}[label=\alph*)]
+  \item Da $E_n = 8 > 1$, wird der Schritt \emph{abgelehnt}; $t_n, \statevec{y}_n$ und $\statevec{k}_1$ bleiben unver\"andert. Der I-R\"uckzug mit $q = 3$ und $\eta = 0{,}9$ liefert
+  \[
+    \text{Faktor} = 0{,}9\cdot 8^{-1/3} = 0{,}9\cdot 0{,}5 = 0{,}45
+    \implies \hstep_{\mathrm{neu}} = 0{,}25\,\unit{s}\cdot 0{,}45 = 0{,}1125\,\unit{s}.
+  \]
+  \item F\"ur den akzeptierten Schritt ($\hstep = 0{,}1\,\unit{s}$, $E_n = 0{,}125$, $E_{\mathrm{alt}} = 0{,}8$, $q = 3$) ergibt \glref{eq:I_6_pi_controller}:
+  \[
+    \text{Faktor} = 0{,}9\cdot(0{,}125)^{-0{,}7/3}\cdot(0{,}8)^{0{,}4/3}
+    = 0{,}9\cdot 2^{0{,}7}\cdot(0{,}8)^{0{,}4/3}
+    \approx 0{,}9\cdot 1{,}624505\cdot 0{,}970694 \approx 1{,}419197.
+  \]
+  Dieser Wert liegt innerhalb $[0{,}2;\, 5]$, also $\hstep_{\mathrm{neu}} \approx 0{,}141920\,\unit{s}$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_6_3} (Blindstelle von BS3(2))}
+\label{sol:I_6_3}
+\begin{enumerate}[label=\alph*)]
+  \item Mit $\hstep = 0{,}5\,\unit{s}$ und $\lambda = -2\,\unit{s}^{-1}$ ist $z = \hstep\lambda = -1$:
+  \[
+    k_1 = -2,\quad
+    k_2 = -2\bigl(1 + 0{,}25(-2)\bigr) = -1,\quad
+    k_3 = -2\bigl(1 + 0{,}5\cdot\tfrac{3}{4}(-1)\bigr) = -\frac{5}{4}.
+  \]
+  Daraus folgt $y^{[3]} = 1 + 0{,}5\bigl(\frac{2}{9}(-2) + \frac{1}{3}(-1) + \frac{4}{9}(-\frac{5}{4})\bigr) = 1 + 0{,}5(-\frac{4}{9} - \frac{3}{9} - \frac{5}{9}) = 1 - \frac{6}{9} = \frac{1}{3}$ und $k_4 = -\frac{2}{3}$. F\"ur das eingebettete Verfahren zweiter Ordnung gilt:
+  \[
+    y^{[2]} = 1 + 0{,}5\left(\frac{7}{24}(-2) + \frac{1}{4}(-1) + \frac{1}{3}\left(-\frac{5}{4}\right) + \frac{1}{8}\left(-\frac{2}{3}\right)\right)
+            = 1 + 0{,}5\left(-\frac{7}{12} - \frac{3}{12} - \frac{5}{12} - \frac{1}{12}\right)
+            = 1 - \frac{2}{3} = \frac{1}{3}.
+  \]
+  Tats\"achlich liefert \glref{eq:I_6_bs32_blindspot} bei $z = -1$: $R_2(-1) - R_3(-1) = (-1)^3(1 - 1)/48 = 0$! Beide numerischen N\"aherungen fallen zusammen, weichen aber von $\mathrm{e}^{-1} \approx 0{,}36787944$ um $\abs{1/3 - \mathrm{e}^{-1}} \approx 0{,}034546$ ab.
+  \item Eine unabh\"angige Gegenprobe mit zwei Halbschritten ($\hstep = 0{,}25\,\unit{s}$) liefert eine Differenz $\delta \neq 0$ und n\"ahert $\mathrm{e}^{-1}$ mit rund achtfach kleinerem Fehler ($\approx 0{,}0043$), wodurch die Einzel-Schritt-T\"auschung sofort entlarvt wird.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_6_4} (Hermite-Nichtmonotonie)}
+\label{sol:I_6_4}
+\begin{enumerate}[label=\alph*)]
+  \item Einsetzen von $y_0 = 0$, $y_1 = 1$, $\hstep f_0 = 8$, $\hstep f_1 = 0$ in \glref{eq:I_6_hermite} gibt:
+  \[
+    p(\theta) = 8\,\theta(1 - \theta)^2 + \theta^2(3 - 2\theta)
+              = 8(\theta - 2\theta^2 + \theta^3) + 3\theta^2 - 2\theta^3
+              = 8\theta - 13\theta^2 + 6\theta^3.
+  \]
+  Bei $\theta = 1/2$ erhalten wir $p(1/2) = 4 - \frac{13}{4} + \frac{6}{8} = \frac{3}{2} = 1{,}5 > 1$! Das Maximum liegt bei $\sprime{p}(\theta) = 8 - 26\theta + 18\theta^2 = 2(9\theta - 4)(\theta - 1) = 0$, also $\theta_* = 4/9$ mit $p(4/9) = \frac{32}{9} - \frac{208}{81} + \frac{384}{729} = \frac{1120}{729} \approx 1{,}53635$. Da die Randsteigung $\hstep f_0 = 8$ viel steiler als die mittlere Sekantensteigung $1$ ist, schie{\ss}t das kubische Polynom \"uber $1$ hinaus.
+  \item Ein Ereignissucher auf dem Schwellwert $y = 1{,}2$ w\"urde in diesem Intervall zwei k\"unstliche Schwellen\"uberg\"ange (einen steigenden und einen fallenden) melden, obwohl die wahre L\"osung m\"oglicherweise streng unter $1$ bleibt --- ein zu grober Zeitschritt verf\"alscht hier die Topologie der Ereignisse.
+\end{enumerate}
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~I.7}
+\label{sec:sol_I_7}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:I_7_1} (D\"ampfungsfaktoren bei $z = -100$)}
+\label{sol:I_7_1}
+Einsetzen von $z = -100$ ergibt:
+\begin{itemize}
+  \item R\"uckw\"arts-Euler: $\abs{R_{\mathrm{R}}(-100)} = \frac{1}{101} \approx 0{,}009901 \le 0{,}01$ (erf\"ullt das $1\,\%$-Ziel).
+  \item Trapezregel: $\abs{R_{\mathrm{T}}(-100)} = \abs{\frac{1 - 50}{1 + 50}} = \frac{49}{51} \approx 0{,}960784 > 0{,}01$ (verfehlt deutlich und kippt das Vorzeichen).
+  \item \texttt{Radau~IIA}: Aus \glref{eq:I_7_radau_R} folgt
+  \[
+    R_{\mathrm{Radau}}(-100) = \frac{1 - 40 + 500}{1 + 60 + 1500 + 10^6/60}
+    = \frac{461}{1561 + 16666{,}6667} = \frac{1383}{54683} \approx 0{,}025291 > 0{,}01.
+  \]
+\end{itemize}
+Sowohl R\"uckw\"arts-Euler als auch \texttt{Radau~IIA} sind L-stabil ($\lim_{\abs{z}\to\infty} R(z) = 0$). L-Stabilit\"at ist jedoch eine Grenzwertaussage f\"ur $\abs{z} \to \infty$ und garantiert bei endlichem $z = -100$ noch keine bestimmte Zahlenschranke wie $1\,\%$; hier d\"ampft R\"uckw\"arts-Euler ($1/\abs{z}$) bei diesem einen groben Schritt st\"arker als \texttt{Radau~IIA} ($3/\abs{z}$).
+
+\subsection*{L\"osung zu \aufgref{ex:I_7_2} (Volles vs.\ modifiziertes Newton)}
+\label{sol:I_7_2}
+Aus \bspref{bsp:I_7_newton} gilt $Y_* = (\sqrt{5}-1)/2 \approx 0{,}61803399$ sowie $Y^{(0)} = 1$, $G(1) = 1$, $G'(1) = 3 \implies Y^{(1)} = 2/3$, $G(2/3) = 1/9$:
+\begin{itemize}
+  \item \textbf{Volles Newton:} Mit $G'(2/3) = 1 + 4/3 = 7/3$ folgt $Y_{\mathrm{voll}}^{(2)} = \frac{2}{3} - \frac{1/9}{7/3} = \frac{13}{21} \approx 0{,}61904762$. Abweichung von $Y_*$: $\scinum{1{,}014}{-3}$.
+  \item \textbf{Modifiziertes Newton:} Mit eingefrorenem $G'(1) = 3$ folgt $Y_{\mathrm{mod}}^{(2)} = \frac{2}{3} - \frac{1/9}{3} = \frac{17}{27} \approx 0{,}62962963$. Abweichung von $Y_*$: $\scinum{1{,}160}{-2}$ (rund elfmal gr\"o{\ss}er nach zwei Schritten, daf\"ur ohne neue Ableitung/LU).
+\end{itemize}
+
+\subsection*{L\"osung zu \aufgref{ex:I_7_3} (Variable BDF2-Gewichte und Sto{\ss}fehler)}
+\label{sol:I_7_3}
+\begin{enumerate}[label=\alph*)]
+  \item Mit $r = \hstep / \hstep_{\mathrm{alt}} = 0{,}5 / 0{,}25 = 2$ folgt aus \glref{eq:I_7_var_bdf2}:
+  \[
+    \alpha_0 = \frac{1 + 4}{1 + 2} = \frac{5}{3},\qquad
+    \alpha_1 = -(1 + 2) = -3,\qquad
+    \alpha_2 = \frac{4}{1 + 2} = \frac{4}{3}.
+  \]
+  Kontrolle: $\alpha_0 + \alpha_1 + \alpha_2 = \frac{5}{3} - \frac{9}{3} + \frac{4}{3} = 0$.
+  \item Aus \glref{eq:I_7_bdf_jump} betr\"agt der Fehler einer unbereinigten \texttt{BDF2}-Fortsetzung exakt $\frac{v^+ - v^-}{3} = \frac{1{,}5 - (-2)}{3} = \frac{3{,}5}{3} \approx 1{,}166667\,\unit{m/s}$, unabh\"angig von $\hstep$! Eine Halbierung von $\hstep$ senkt ihn also \emph{nicht} unter $0{,}1\,\unit{m/s}$. Nach Verwerfen der alten Historie und Neustart mit \texttt{BDF1} (R\"uckw\"arts-Euler) bei $\hstep = 0{,}05\,\unit{s}$ lautet die korrekte Geschwindigkeit:
+  \[
+    v_1 = v^+ - g_0 \hstep = 1{,}5\,\unit{m/s} - 9{,}81\,\unit{m/s}^2 \cdot 0{,}05\,\unit{s} = 1{,}0095\,\unit{m/s}.
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_7_4} (Kollokationsdefekt von Radau~IIA)}
+\label{sol:I_7_4}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur $\tdot{y} = t^3$ gilt auf $[0, \hstep]$ mit $\theta = t/\hstep$: $\frac{1}{\hstep}\sprime{y}_{\mathrm{ex}}(\theta) = \hstep^3\theta^3$, w\"ahrend $\frac{1}{\hstep}\sprime{p}(\theta)$ das quadratische Interpolationspolynom von $\hstep^3\theta^3$ an den drei Knoten $c_1, c_2, c_3$ ist. Der Interpolationsfehler eines kubischen Monoms $\theta^3$ (Leitkoeffizient $1$) an drei Knoten ist exakt das Knotenpolynom $w(\theta) = (\theta - 1)(\theta^2 - \frac{4}{5}\theta + \frac{1}{10}) = \theta^3 - \frac{9}{5}\theta^2 + \frac{9}{10}\theta - \frac{1}{10}$, also $\sprime{y}_{\mathrm{ex}}(\theta) - \sprime{p}(\theta) = \hstep^4 w(\theta)$. Integration von $0$ bis $\theta = 1/2$ liefert:
+  \begin{align*}
+    y(\hstep/2) - p(1/2)
+    &= \hstep^4 \int_0^{1/2} \left(s^3 - \frac{9}{5}s^2 + \frac{9}{10}s - \frac{1}{10}\right)\dd s \\
+    &= \hstep^4 \left[\frac{s^4}{4} - \frac{3}{5}s^3 + \frac{9}{20}s^2 - \frac{1}{10}s\right]_0^{1/2}
+    = \hstep^4\left(\frac{1}{64} - \frac{3}{40} + \frac{9}{80} - \frac{1}{20}\right)
+    = \frac{\hstep^4}{320}.
+  \end{align*}
+  (Denn $\frac{5 - 24 + 36 - 16}{320} = \frac{1}{320}$.) Dies belegt direkt die Stufenordnung~$3$ (Innenfehler $\bigO(\hstep^4)$).
+  \item Bei $\theta = 1$ folgt aus der Konstruktionsbedingung $\int_0^1 w(s)\dd s = 0$ unmittelbar $y(\hstep) - p(1) = \frac{1}{4} - \frac{3}{5} + \frac{9}{20} - \frac{1}{10} = \frac{5 - 12 + 9 - 2}{20} = 0$: Der Schrittendwert ist f\"ur jedes kubische (sogar jedes quartische) Polynom exakt!
+\end{enumerate}
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~I.8}
+\label{sec:sol_I_8}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:I_8_1} (RC-DAE Startkonsistenz und Schritt)}
+\label{sol:I_8_1}
+\begin{enumerate}[label=\alph*)]
+  \item Aus $u_0 + \Rres i_0 - \Usrc = 0$ folgt f\"ur $i_0 = 2\,\unit{mA} = 0{,}002\,\unit{A}$:
+  \[
+    u_0 = \Usrc - \Rres i_0 = 6\,\unit{V} - 3000\,\Omega\cdot 0{,}002\,\unit{A} = 0\,\unit{V},
+    \qquad
+    \tdot{u}_0 = \frac{i_0}{\Ccap} = \frac{0{,}002\,\unit{A}}{0{,}002\,\unit{F}} = 1\,\unit{V/s}.
+  \]
+  \item F\"ur den R\"uckw\"arts-Euler-Schritt mit $\hstep = 0{,}5\,\unit{s}$ gilt nach \bspref{bsp:I_8_rc}:
+  \[
+    I_1 = \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap}
+        = \frac{6\,\unit{V}}{3000\,\Omega + 0{,}5/0{,}002\,\Omega}
+        = \frac{6}{3250}\,\unit{A} \approx 1{,}84615385\,\unit{mA},
+    \qquad
+    U_1 = u_0 + \frac{\hstep}{\Ccap}I_1 = 250\,\Omega\cdot \frac{6}{3250}\,\unit{A} \approx 0{,}46153846\,\unit{V}.
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_8_2} (Tangentialprojektion und Beschleunigungsdefekt)}
+\label{sol:I_8_2}
+\begin{enumerate}[label=\alph*)]
+  \item Mit $\statevec{q} = (1, 0)\transpose$ lautet die radiale Komponente $\frac{\statevec{q}\transpose \statevec{v}_{\mathrm{roh}}}{\statevec{q}\transpose\statevec{q}} = 0{,}02\,\unit{m/s}$. Abziehen nach \glref{eq:I_8_rattle_v} ergibt $\statevec{v}_{\mathrm{proj}} = (0,\; 1)\transpose\,\unit{m/s}$.
+  \item Am Tiefpunkt $\statevec{q} = (0, -1)\transpose\,\unit{m}$ mit $\statevec{v} = (0{,}6;\, 0)\transpose\,\unit{m/s}$ und reiner Schwerkraft $\statevec{a} = (0, -9{,}81)\transpose\,\unit{m/s}^2$ lautet der Beschleunigungsdefekt:
+  \[
+    \tddot{g} = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}
+    = 0{,}6^2 + (-1)\cdot(-9{,}81) = 0{,}36 + 9{,}81 = 10{,}17\,\unit{m^2/s^2} \neq 0.
+  \]
+  Aus \glref{eq:I_8_pend_acc_constraint} folgt $\lambda = \frac{m}{\ell^2}(\statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a}) = 10{,}17\,\unit{N/m}$, also eine nach oben gerichtete Fadenspannung von $\abs{\lambda}\ell = 10{,}17\,\unit{N}$ (Gewichtskraft plus Zentripetalkraft).
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_8_3} (RATTLE-Wurzelgrenze und Phasenfehler)}
+\label{sol:I_8_3}
+\begin{enumerate}[label=\alph*)]
+  \item Bei $\statevec{a} = \statevec{0}$ steht der Queranteil $\statevec{b}$ senkrecht auf $\statevec{q}_n$ mit L\"ange $\norm{\statevec{b}} = \hstep\abs{\statevec{v}} = \hstep\cdot 1$. Der Radikand $\ell^2 - \norm{\statevec{b}}^2 = 1 - \hstep^2$ wird bei $\hstep_{\max} = 1\,\unit{s}$ null. Geometrisch ber\"uhrt die Projektionsgerade parallel zu $\statevec{q}_n$ dort genau den Kreis im Punkt $(0, 1)\transpose$ (Tangente des Kreises); f\"ur $\hstep > 1\,\unit{s}$ schneidet sie den Kreis nicht mehr.
+  \item F\"ur $\hstep = 0{,}1\,\unit{s}$ ($n = 10$, $z = 0{,}1$):
+  \[
+    \Delta\varphi = 10\arcsin(0{,}1) - 1 = 10\cdot 0{,}10016742116 - 1 \approx 0{,}00167421\,\unit{rad}.
+  \]
+  Die analytische Schranke betr\"agt $\frac{10\cdot 0{,}1^3}{6(1 - 0{,}01)^{3/2}} = \frac{0{,}01}{6\cdot 0{,}99^{1{,}5}} \approx 0{,}00169214\,\unit{rad} > 0{,}00167421\,\unit{rad}$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_8_4} (Baumgarte-Jordan-Block mit RK4)}
+\label{sol:I_8_4}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur $R_4(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ und $\sprime{R}_4(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6}$ liefert Einsetzen von $z = -1$ ($x = \hstep/T_{\mathrm{B}} = 1$):
+  \[
+    R_4(-1) = 1 - 1 + \frac{1}{2} - \frac{1}{6} + \frac{1}{24} = \frac{9}{24} = \frac{3}{8}, \qquad
+    \sprime{R}_4(-1) = 1 - 1 + \frac{1}{2} - \frac{1}{6} = \frac{1}{3}.
+  \]
+  Mit $\statevec{e}_0 = (g_0,\, 0)\transpose$ und $\mat{N} = \begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}$ ergibt \glref{eq:I_8_baumgarte_jordan}:
+  \[
+    \statevec{e}_1 = \bigl(R_4(-1)\eye + 1\cdot \sprime{R}_4(-1)\mat{N}\bigr)\begin{pmatrix} g_0 \\ 0 \end{pmatrix}
+    = \begin{pmatrix} \frac{3}{8} + \frac{1}{3} \\ -\frac{1}{3} \end{pmatrix} g_0
+    = \begin{pmatrix} \frac{17}{24} \\ -\frac{1}{3} \end{pmatrix} g_0.
+  \]
+  Also ist $g(T_{\mathrm{B}}) = \frac{17}{24}g_0 \approx 0{,}708333\,g_0$.
+  \item Die exakte analytische L\"osung lautet $g_{\mathrm{ex}}(T_{\mathrm{B}}) = 2\mathrm{e}^{-1} g_0 \approx 0{,}735759\,g_0$ (Abweichung rund $3{,}7\,\%$).
+\end{enumerate}
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~I.9}
+\label{sec:sol_I_9}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:I_9_1} (Verlorener Flug und Scheitelklammer)}
+\label{sol:I_9_1}
+\begin{enumerate}[label=\alph*)]
+  \item Die Flugparabel ist $q(t) = t - t^2\,\unit{m}$ (in SI-Zahlenwerten). An den Schrittenden gilt $q(0) = 0\,\unit{m}$ und $q(1{,}25) = 1{,}25 - 1{,}5625 = -0{,}3125\,\unit{m}$. Das Produkt $q(0)\cdot q(1{,}25) = 0$ ist nicht strikt negativ, sodass ein naiver Vorzeichenwechseltest den gesamten Flug \"ubersieht (und $q(0)q(1{,}25) \le 0$ fehlerhaft sofort bei $t=0$ ausl\"osen w\"urde).
+  \item Der Scheitel liegt bei $\tdot{q} = 1 - 2t = 0 \implies t_{\mathrm{Scheitel}} = 0{,}5\,\unit{s}$ mit $q(0{,}5) = +0{,}25\,\unit{m} > 0$. Auf der fallenden Teilklammer $[0{,}5;\; 1{,}25]\,\unit{s}$ wechselt $q$ das Vorzeichen von $+0{,}25$ auf $-0{,}3125$ und findet den Treffer exakt bei $t_* = 1{,}0\,\unit{s}$ mit Aufprallgeschwindigkeit $v^- = \tdot{q}(1{,}0) = 1 - 2\cdot 1 = -1{,}0\,\unit{m/s}$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_9_2} (H\"ohenbudget aus Zeittoleranz)}
+\label{sol:I_9_2}
+Nach \glref{eq:I_9_time_error} gilt $\abs{\hat{t} - t_*} \le \varepsilon_{\mathrm{B}} + \eta/m \le 10\,\mu\mathrm{s}$. Mit $\varepsilon_{\mathrm{B}} = 2\,\mu\mathrm{s}$ bleiben f\"ur den Bahn- und W\"achterterm $\eta/m \le 8\,\mu\mathrm{s}$. Bei Mindestgeschwindigkeit $m = 0{,}5\,\unit{m/s}$ ergibt sich das zul\"assige H\"ohenbudget:
+\[
+  \eta \le m\cdot 8\,\mu\mathrm{s} = 0{,}5\,\unit{m/s}\cdot \scinum{8}{-6}\,\unit{s} = \scinum{4}{-6}\,\unit{m} = 4\,\mu\mathrm{m}.
+\]
+
+\subsection*{L\"osung zu \aufgref{ex:I_9_3} (Saltation an bewegter Schwelle)}
+\label{sol:I_9_3}
+\begin{enumerate}[label=\alph*)]
+  \item Vor dem Sto{\ss} gilt $x(t) = 0{,}01 + 3 t$. Gleichsetzen mit der Schwelle $1 + t$ liefert $0{,}01 + 3 t = 1 + t \implies 2t = 0{,}99 \implies t_*^{\mathrm{neu}} = 0{,}495\,\unit{s}$ (um $5\,\unit{ms}$ fr\"uher!) bei $x^- = 1{,}495\,\unit{m}$. Der Reset ergibt $x^+ = \frac{1}{2}(1{,}495) + 0{,}495 = 1{,}2425\,\unit{m}$. Bei $T = 0{,}75\,\unit{s}$ folgt mit $\tdot{x} = -1\,\unit{m/s}$:
+  \[
+    x_{\mathrm{gest}}(0{,}75) = 1{,}2425 - 1\cdot(0{,}75 - 0{,}495) = 0{,}9875\,\unit{m}.
+  \]
+  F\"ur den ungest\"orten Start ($x_0 = 0$, $t_* = 0{,}5\,\unit{s}$, $x^+ = 1{,}25\,\unit{m}$) war $x_{\mathrm{nom}}(0{,}75) = 1{,}25 - 0{,}25 = 1{,}0000\,\unit{m}$.
+  \item Die Differenz betr\"agt $\Delta x(0{,}75) = 0{,}9875 - 1{,}0000 = -0{,}0125\,\unit{m}$. Die Saltationsmatrix $S = -1{,}25$ (mit trivialen Fl\"ussen $F = 1$ in 1D) sagt exakt $\Delta x(0{,}75) = S\,\Delta x_0 = -1{,}25\cdot 0{,}01\,\unit{m} = -0{,}0125\,\unit{m}$ voraus --- hier auf den letzten Centimeter exakt, weil das gesamte Modell st\"uckweise affin ist!
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_9_4} (Zeno-Abschaltschwelle pr\"ufen)}
+\label{sol:I_9_4}
+Bei $u = 0{,}01\,\unit{m/s}$ betragen die ausgelassene Gipfelh\"ohe und Restflugzeit~\eqref{eq:I_9_zeno_rest}:
+\[
+  q_{\max} = \frac{u^2}{2 g_0} = \frac{10^{-4}}{19{,}62} \approx 5{,}10\,\mu\mathrm{m} > 1\,\mu\mathrm{m}, \qquad
+  T_{\mathrm{rest}} = \frac{2 u}{g_0(1 - e)} = \frac{0{,}02}{9{,}81\cdot 0{,}15} \approx 13{,}59\,\unit{ms} > 1\,\unit{ms}.
+\]
+Beide Versprechen werden verletzt! Nach \glref{eq:I_9_zeno_cutoff} ist das strengste Kriterium die Restflugzeit:
+\[
+  u_{\mathrm{Schwelle}} = \min\bigl(\sqrt{2\cdot 9{,}81\cdot 10^{-6}},\, 0{,}01,\, \tfrac{9{,}81\cdot 0{,}15\cdot 0{,}001}{2}\bigr)
+  = \min(0{,}004429,\, 0{,}01,\, 0{,}00073575) = 0{,}00073575\,\unit{m/s}.
+\]
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~I.10}
+\label{sec:sol_I_10}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:I_10_1} (Expliziter W\"armeschritt und Minimumsprinzip)}
+\label{sol:I_10_1}
+\begin{enumerate}[label=\alph*)]
+  \item $T_j^{n+1} = 16 + 0{,}2\,(10 - 2\cdot 16 + 14) = 16 + 0{,}2\cdot(-8) = 14{,}4\,\unit{^\circ C}$.
+  \item Halbiert man $\dx$ bei festem $\hstep$, w\"achst $r = \alpha\hstep/\dx^2$ um Faktor~$4$ auf $r_{\mathrm{neu}} = 0{,}8 > 0{,}5$. Auf dem Profil $(0, 10, 0)\,\unit{^\circ C}$ ergibt sich am mittleren Knoten $T_j^{n+1} = 10 + 0{,}8\,(0 - 20 + 0) = -6\,\unit{^\circ C}$ --- das physikalische Minimum $0\,\unit{^\circ C}$ wird massiv unterschritten! Ein Viertel der alten Schrittweite ($\hstep_{\mathrm{neu}} = \hstep/4$) stellt $r = 0{,}2$ wieder her.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_10_2} (Exakte Gitterverschiebung)}
+\label{sol:I_10_2}
+Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschritt $\hstep$ um genau $+\dx$ nach rechts. Sie entspricht der exakten Charakteristik $x(t+\hstep) = x(t) + a\hstep$ genau dann, wenn $a > 0$, die Geschwindigkeit exakt $a = \dx/\hstep$ betr\"agt und damit die Courant-Zahl $\CFL = a\hstep/\dx = 1$ gilt.
+
+\subsection*{L\"osung zu \aufgref{ex:I_10_3} (FV-Flussbilanz und Advektion-Diffusion)}
+\label{sol:I_10_3}
+\begin{enumerate}[label=\alph*)]
+  \item Bei geschlossenen Au{\ss}enr\"andern ($F_{1/2} = F_{9/2} = 0$) gilt $\tdot{M}_j = F_{j-1/2} - F_{j+1/2}$:
+  \[
+    \tdot{M}_1 = -0{,}75\,\unit{kg/s},\quad
+    \tdot{M}_2 = 0{,}75 - 0{,}25 = +0{,}50\,\unit{kg/s},\quad
+    \tdot{M}_3 = 0{,}25 - 0{,}50 = -0{,}25\,\unit{kg/s},\quad
+    \tdot{M}_4 = +0{,}50\,\unit{kg/s}.
+  \]
+  Summe: $-0{,}75 + 0{,}50 - 0{,}25 + 0{,}50 = 0\,\unit{kg/s}$ (exakte Massenerhaltung).
+  \item Die Zell-P\'eclet-Zahl lautet $\Pe_{\dx} = \frac{a\dx}{\kappa} = \frac{0{,}4\cdot 0{,}05}{0{,}01} = 2{,}0$. Die Positivit\"atsbedingung~\eqref{eq:I_10_adv_diff} verlangt:
+  \[
+    \CFL + 2r = \left(\frac{a}{\dx} + \frac{2\kappa}{\dx^2}\right)\hstep \le 1
+    \implies \left(\frac{0{,}4}{0{,}05} + \frac{0{,}02}{0{,}0025}\right)\hstep = (8 + 8)\hstep = 16\,\hstep \le 1
+    \implies \hstep_{\max} = \frac{1}{16} = 0{,}0625\,\unit{s}.
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:I_10_4} (Verfahrensauswahl und Error-Splitting)}
+\label{sol:I_10_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Raumdiskretisierung:} Wegen $\Pe_{\dx} = 5 > 2$ (advektionsdominiert) empfiehlt sich eine konservative Finite-Volumen-Diskretisierung mit Minmod-TVD-Flusslimiter f\"ur die Advektion plus zentraler Diffusion, um Oszillationen an steilen Temperaturfronten zu vermeiden. \textbf{Zeitintegrator:} Der Reaktoreigenwert $\lambda_{\mathrm{Reakt}} = -5000\,\unit{s}^{-1}$ macht das MOL-System hochgradig steif; daher ist ein L-stabiles implizites Verfahren wie \texttt{ESDIRK32}, \texttt{Radau~IIA} oder \texttt{BDF} erforderlich. \textbf{Ereignisbehandlung:} Das Notventil ist ein Zustandsereignis ($g(T) = T - T_{\mathrm{Schwelle}} = 0$ steigend); es verlangt dichte Ausgabe innerhalb des impliziten Schritts, \texttt{brentq}-Lokalisierung und einen sauberen Neustart der BDF-/FSAL-Historie nach Umschalten.
+  \item \textbf{Zweistufiges Error-Splitting:} (1)~F\"ur die r\"aumliche Konvergenzordnung fixiert man eine sehr feine Zeitschrittweite bzw.\ enge implizite Toleranz ($\rtol = 10^{-10}$, damit der Zeitfehler vernachl\"assigbar bleibt) und variiert ausschlie{\ss}lich $N \in \{20, 40, 80, 160\}$ ohne Schaltung gegen eine analytische oder hochaufgel\"oste Referenz. (2)~F\"ur die Schaltzeitgenauigkeit fixiert man umgekehrt das Ortsgitter $N$ und variiert ausschlie{\ss}lich die Zeitschrittweite/Toleranz $(\atol, \rtol)$ sowie die Ereignistoleranz $\varepsilon_{\mathrm{B}}$ gegen einen zeitlich hochaufgel\"osten Referenzlauf ($\hstep_{\mathrm{ref}}$).
+\end{enumerate}

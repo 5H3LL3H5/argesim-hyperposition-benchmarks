@@ -1,0 +1,373 @@
+% =============================================================================
+% Band I, Kapitel I.10: Partielle Differentialgleichungen (PDEs), raeumliche
+% Diskretisierung (FD/FV/Method of Lines), alternative Simulationsparadigmen
+% (DES, CA, LBM, SciML im Ueberblick) und systematische Auswahl numerischer
+% Loesungsverfahren
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Partielle Differentialgleichungen, Method of Lines, Simulationsparadigmen und systematische Verfahrenswahl}
+\chaptermark{PDEs, Method of Lines und Verfahrenswahl}
+\label{ch:I_10}
+
+\begin{leitfrage}[Leitfrage dieses Kapitels]
+In einem Metallstab verteilt sich W\"arme gleichzeitig \"uber Ort und Zeit; ein feineres r\"aumliches Messgitter zeigt sch\"arfere Temperaturgradienten, zwingt aber einen expliziten Zeitintegrator pl\"otzlich zu quadratisch kleineren Zeitschritten. \emph{Wie verwandelt die Linienmethode (Method of Lines) eine partielle Differentialgleichung in ein steifes ODE-System, welche Kriterien verhindern Instabilit\"aten und unphysikalische Oszillationen bei Transportfronten, und nach welchen Regeln w\"ahlt man unter ODE-, DAE-, Hybrid-, PDE-, DES-, LBM- und SciML-Verfahren den passenden L\"oser?}
+\end{leitfrage}
+
+\noindent
+Bis zu diesem Punkt haben sich alle unsere Zustandsvektoren $\statevec{y}(t) \in \R^d$ nur mit der einen unabh\"angigen Variablen Zeit $t$ ver\"andert. In r\"aumlich ausgedehnten technischen Systemen --- etwa der W\"armeleitung in einem Stab, dem Grundwassertransport einer Schadstofffahne (ARGESIM~C19R) oder einer Fluidstr\"omung im Quadratkasten (ARGESIM~CP2) --- h\"angen Temperatur, Konzentration oder Geschwindigkeit jedoch sowohl vom Ort $x$ (bzw.\ $\statevec{x}$) als auch von der Zeit $t$ ab. Ihre Erhaltungss\"atze f\"uhren auf \emph{partielle Differentialgleichungen} (PDEs).
+
+In diesem abschlie{\ss}enden Kapitel von Band~I schlagen wir die Br\"ucke von der Kontinuumsphysik zur praktischen Solverauswahl des gesamten dreib\"andigen Werks. Wir klassifizieren PDEs nach ihrem mathematischen Typ und ihren Randbedingungen, leiten Finite Differenzen, Finite Volumen (samt CFL-Bedingung, numerischer Diffusion/Dispersion bei Upwind vs.\ Lax--Wendroff sowie Minmod-TVD-Limitierung) und die Grundidee Finiter Elemente im Rahmen der \emph{Method of Lines} (MOL) l\"uckenlos her, geben einen pr\"azisen \"Uberblick \"uber alternative Simulationsparadigmen (DES/QSS, Zellularautomaten, Lattice-Boltzmann-Verfahren und Scientific Machine Learning) und fassen alle Methoden von Band~I in einer systematischen Auswahlprozedur zusammen.
+
+% =============================================================================
+\section{Klassifikation von PDEs und Method of Lines (FD/MOL)}
+\label{sec:I_10_mol}
+% =============================================================================
+
+Eine allgemeine lineare partielle Differentialgleichung zweiter Ordnung in zwei unabh\"angigen Variablen (z.\,B.\ Ort $x$ und Zeit $t$ oder zwei Raumkoordinaten $x, y$) besitzt die Hauptteilform
+\[
+  A\,u_{xx} + B\,u_{xt} + C\,u_{tt} + \text{niedrigere Terme} = 0.
+\]
+Die Diskriminante $\Delta_{\mathrm{PDE}} = B^2 - 4AC$ bestimmt den mathematischen Charakter und damit unmittelbar, welche Anfangs- und Randbedingungen ein wohlgestelltes Problem definieren:
+\begin{itemize}
+  \item \textbf{Elliptisch ($\Delta_{\mathrm{PDE}} < 0$):} z.\,B.\ station\"are W\"armeleitung oder Potentialgleichung $-\Delta T = s$. Es gibt keine Zeitrichtung; ein vollst\"andiger Randwert auf dem gesamten Gebietsrand bestimmt die L\"osung global.
+  \item \textbf{Parabolisch ($\Delta_{\mathrm{PDE}} = 0$):} z.\,B.\ die eindimensionale W\"armeleitungsgleichung
+  \begin{equation}
+    \pderiv{T}{t} = \alpha\,\ppderiv{T}{x}, \qquad \alpha = \frac{k}{\rho c_p} > 0\;\unit{m^2/s},
+    \label{eq:I_10_heat}
+  \end{equation}
+  mit W\"armeleitf\"ahigkeit $k\,\unit{[W/(m\,K)]}$, Dichte $\rho$ und spezifischer W\"armekapazit\"at $c_p$. St\"orungen breiten sich mathematisch sofort aus und hohe r\"aumliche Frequenzen werden extrem schnell gegl\"attet. Erforderlich sind eine Anfangsverteilung $T(x, 0)$ und Randbedingungen an allen R\"andern (Dirichlet: Temperatur fest, Neumann: W\"armefluss fest, Robin: W\"arme\"ubergang).
+  \item \textbf{Hyperbolisch ($\Delta_{\mathrm{PDE}} > 0$ bzw.\ 1.\ Ordnung):} z.\,B.\ die Wellengleichung $u_{tt} = c^2 u_{xx}$ ($\Delta_{\mathrm{PDE}} = 4c^2 > 0$, ben\"otigt Anfangslage und Anfangsgeschwindigkeit) oder die lineare Transport-/Advektionsgleichung erster Ordnung
+  \begin{equation}
+    \pderiv{u}{t} + a\,\pderiv{u}{x} = 0, \qquad a \in \R\;\unit{[m/s]}.
+    \label{eq:I_10_advection}
+  \end{equation}
+  Hier laufen Informationen mit endlicher Geschwindigkeit $a$ entlang der Charakteristiken $x(t) = x_0 + a t$: Bei $a > 0$ darf nur am linken Einlassrand eine Randbedingung vorgeschrieben werden, nicht am Auslass!
+\end{itemize}
+
+Auch ein einzelner falsch modellierter Randknoten ver\"andert den Gleichungstyp. Verkn\"upft eine masselose Oberfl\"achentemperatur $T_{\mathrm{b}}$ eine letzte thermische Speicherzelle $T_N$ (Leitwert $K = kA/d$) mit einer Umgebung $T_{\mathrm{a}}$ (\"Ubergangsleitwert $G$), gilt ohne Speicherkapazit\"at $K(T_N - T_{\mathrm{b}}) = G(T_{\mathrm{b}} - T_{\mathrm{a}})$. Man erh\"alt die algebraische Randbedingung $T_{\mathrm{b}} = \frac{K T_N + G T_{\mathrm{a}}}{K + G}$ und den W\"armestrom $\dot{Q} = \frac{T_N - T_{\mathrm{a}}}{1/K + 1/G}$ --- entweder eliminiert eingesetzt (ODE) oder explizit beibehalten (Index-$1$-DAE). F\"ur $K = 2\,\unit{W/K}$, $G = 1\,\unit{W/K}$, $T_N = 19\,\unit{^\circ C}$ und $T_{\mathrm{a}} = 10\,\unit{^\circ C}$ ergeben beide Formulierungen exakt $T_{\mathrm{b}} = 16\,\unit{^\circ C}$ und $\dot{Q} = 6\,\unit{W}$.
+
+\subsection{Finite Differenzen, diskrete Eigenwerte und Stabilit\"atsgrenze}
+
+Die Idee der \emph{Linienmethode} (\emph{Method of Lines}, MOL) ist denkbar klar: Diskretisiere zun\"achst \emph{ausschlie{\ss}lich den Raum} auf einem Gitter $x_j = j\,\dx$ ($j = 0, \dots, N$ mit $\dx = L/N$) und behalte die Zeit $t$ kontinuierlich! F\"ur eine hinreichend glatte Funktion $T(x,t)$ liefert die Taylor-Entwicklung nach rechts und links um $x_j$:
+\begin{align*}
+  T(x_j + \dx, t) &= T_j + \dx\,T_x + \frac{\dx^2}{2}\,T_{xx} + \frac{\dx^3}{6}\,T_{xxx} + \frac{\dx^4}{24}\,T_{xxxx} + \bigO(\dx^5), \\
+  T(x_j - \dx, t) &= T_j - \dx\,T_x + \frac{\dx^2}{2}\,T_{xx} - \frac{\dx^3}{6}\,T_{xxx} + \frac{\dx^4}{24}\,T_{xxxx} + \bigO(\dx^5).
+\end{align*}
+Addition beider Reihen l\"oscht alle ungeraden Ableitungen exakt aus und ergibt den zentralen Differenzenquotienten zweiter Ordnung:
+\begin{equation}
+  \frac{T_{j-1}(t) - 2\,T_j(t) + T_{j+1}(t)}{\dx^2}
+  = \ppderiv{T}{x}(x_j, t) + \frac{\dx^2}{12}\,\frac{\partial^4 T}{\partial x^4}(x_j, t) + \bigO(\dx^4).
+  \label{eq:I_10_fd_laplacian}
+\end{equation}
+Einsetzen in die W\"armeleitungsgleichung~\eqref{eq:I_10_heat} mit homogenen Dirichlet-R\"andern ($T_0 = T_N = 0$) f\"uhrt auf das $(N-1)$-dimensionale gekoppelte ODE-System
+\begin{equation}
+  \tdot{T}_j(t) = \frac{\alpha}{\dx^2}\bigl(T_{j-1}(t) - 2\,T_j(t) + T_{j+1}(t)\bigr),
+  \qquad j = 1, \dots, N - 1.
+  \label{eq:I_10_heat_mol}
+\end{equation}
+Welche Eigenwerte besitzt die zugeh\"orige Systemmatrix $\mat{A}_{\mathrm{MOL}}$? Pr\"ufen wir die diskreten Sinusmoden $w_j^{(m)} = \sin(j \theta_m)$ mit $\theta_m = \frac{m\pi}{N}$ ($m = 1, \dots, N - 1$). Nach dem Additionstheorem $\sin(\alpha + \beta) + \sin(\alpha - \beta) = 2\sin\alpha\cos\beta$ gilt:
+\[
+  w_{j-1}^{(m)} + w_{j+1}^{(m)} - 2 w_j^{(m)}
+  = \bigl(2\cos\theta_m - 2\bigr)\sin(j\theta_m)
+  = -4\sin^2\!\left(\frac{\theta_m}{2}\right) w_j^{(m)}.
+\]
+Somit sind die $N-1$ orthogonalen Eigenvektoren exakt die Sinusmoden, und ihre Eigenwerte lauten:
+\begin{equation}
+  \lambda_m = -\frac{4\alpha}{\dx^2}\,\sin^2\!\left(\frac{m\pi}{2N}\right),
+  \qquad m = 1, \dots, N - 1.
+  \label{eq:I_10_heat_eigs}
+\end{equation}
+F\"ur gro{\ss}es $N$ n\"ahert sich die langsamste Grundmode ($m=1$) dem kontinuierlichen Eigenwert $\lambda_1 \to -\alpha\pi^2/L^2$, w\"ahrend die schnellste Zickzack-Mode ($m = N - 1$) mit $\abs{\lambda_{N-1}} \approx 4\alpha/\dx^2 = 4\alpha N^2 / L^2$ quadratisch mit der Gitterverfeinerung anw\"achst! Das Steifigkeitsverh\"altnis steigt wie $\frac{4 N^2}{\pi^2} \propto N^2$: Ein feines Ortsgitter macht die MOL-ODE zwangsl\"aufig steif!
+
+Integrieren wir \glref{eq:I_10_heat_mol} mit dem expliziten Euler-Verfahren der Zeitschrittweite $\hstep$ und definieren die dimensionslose Diffusionszahl $r := \frac{\alpha \hstep}{\dx^2}$, erhalten wir die Aktualisierungsregel
+\[
+  T_j^{n+1} = r\,T_{j-1}^n + (1 - 2r)\,T_j^n + r\,T_{j+1}^n.
+\]
+Die Stabilit\"atsbedingung $\abs{1 + \hstep\lambda_m} \le 1$ f\"ur alle Moden $m$ verlangt $1 - 4r\sin^2(\frac{m\pi}{2N}) \ge -1$, exakt also $r \le [2\cos^2(\frac{\pi}{2N})]^{-1}$ auf dem endlichen Dirichlet-Gitter bzw.\ einheitlich f\"ur beliebiges $N$ (und gleichbedeutend mit Nichtnegativit\"at des Mittelgewichts $1 - 2r \ge 0$, also ohne Unterschreiten des physikalischen Minimums!):
+\begin{equation}
+  r = \frac{\alpha \hstep}{\dx^2} \le \frac{1}{2}
+  \qquad \Longleftrightarrow \qquad
+  \hstep \le \frac{\dx^2}{2\alpha}.
+  \label{eq:I_10_heat_cfl}
+\end{equation}
+Halbieren wir $\dx$ in $d$ Raumdimensionen, muss ein explizites Verfahren $\hstep$ auf ein Viertel verkleinern, w\"ahrend die Gitterpunktzahl um $2^d$ w\"achst: Der Gesamtaufwand steigt um den Faktor $4\cdot 2^d$ (in 3D Faktor~$32$ pro Halbierung von $\dx$!). Ein anschauliches Bild liefert eine periodische Zickzack-St\"orung $(-1)^j$ ($+1$ neben $-1$): Der zentrale Stencil liefert dort $-4$, sodass expliziter Euler die gesamte Amplitude mit $1 - 4r$ multipliziert. Bei $r = 0{,}4$ lautet der Faktor $-0{,}6$ (ged\"ampfter Vorzeichenwechsel), bei $r = 0{,}6$ bereits $-1{,}4$ (exponentielles Aufschaukeln!), obwohl die kontinuierliche Gitter-ODE mit $\mathrm{e}^{-4r}$ d\"ampft. Implizite L\"oser wie \texttt{ESDIRK32} oder \texttt{BDF} umgehen diese Grenze, erfordern aber pro Schritt die L\"osung eines gekoppelten linearen Systems (bei 1D-Tridiagonalmatrix in $\bigO(N)$).
+
+% =============================================================================
+\section{Finite Volumen, CFL-Bedingung, Dispersion und TVD}
+\label{sec:I_10_fvm}
+% =============================================================================
+
+Bei Erhaltungsgesetzen mit bewegten Spr\"ungen oder Fronten (z.\,B.\ Konzentrationstransport~\eqref{eq:I_10_advection}) bilanziert man statt Punktwerte direkt den Zellmittelwert $U_j^n$ \"uber jeder Zelle $[x_{j-1/2}, x_{j+1/2}]$ der Breite $\dx$ mithilfe numerischer Grenzfl\"usse $F_{j+1/2}$:
+\begin{equation}
+  U_j^{n+1} = U_j^n - \frac{\hstep}{\dx}\bigl(F_{j+1/2} - F_{j-1/2}\bigr).
+  \label{eq:I_10_fvm}
+\end{equation}
+Verwenden benachbarte Zellen an ihrer gemeinsamen Grenze denselben Fluss $F_{j+1/2}$, heben sich alle inneren Fl\"usse in der Summe \"uber alle Zellen teleskopisch auf: Die \"Anderungsrate des Gesamtinventars $\tdot{M}_{\mathrm{ges}}$ ($\unit{kg/s}$) h\"angt ausschlie{\ss}lich vom Zu- und Abfluss an den \"au{\ss}eren Gebietsr\"andern ab ($\tdot{M}_{\mathrm{ges}} = F_{1/2} - F_{N+1/2}$), sodass bei periodischen oder geschlossenen R\"andern die gesamte gespeicherte Masse $M_{\mathrm{ges}}(t) = \int \rho u \dd x$ ($\unit{kg}$) exakt erhalten bleibt.
+
+F\"ur die lineare Advektion $u_t + a u_x = 0$ ($a > 0$) w\"ahlt das \emph{Upwind-Verfahren} erster Ordnung den Fluss stromaufw\"arts: $F_{j+1/2}^{\mathrm{Upw}} = a U_j^n$. Mit der dimensionslosen \emph{Courant--Friedrichs--Lewy-Zahl} (\emph{CFL-Zahl})
+\begin{equation}
+  \CFL := \frac{\abs{a}\,\hstep}{\dx}
+  \label{eq:I_10_cfl_def}
+\end{equation}
+entsteht $U_j^{n+1} = (1 - \CFL)\,U_j^n + \CFL\,U_{j-1}^n$. Geometrisch folgt der exakte Wert bei $(x_j, t_n + \hstep)$ aus dem charakteristischen Fu{\ss}punkt $(x_j - a\hstep, t_n)$; nur f\"ur $0 \le \CFL \le 1$ liegt dieser Fu{\ss}punkt innerhalb des numerischen Einzugsintervalls $[x_{j-1}, x_j]$ und bildet eine konvexe Kombination ohne neue Extrema! Die Von-Neumann-Stabilit\"atsanalyse f\"ur die Fourier-Mode $U_j^n = \mathrm{e}^{\mathrm{i}j\theta}$ liefert den komplexen Verst\"arkungsfaktor $G(\theta) = 1 - \CFL + \CFL\mathrm{e}^{-\mathrm{i}\theta}$, also
+\[
+  \abs{G(\theta)}^2
+  = (1 - \CFL + \CFL\cos\theta)^2 + (\CFL\sin\theta)^2
+  = 1 - 4\CFL(1 - \CFL)\sin^2\!\left(\frac{\theta}{2}\right) \le 1
+  \iff 0 \le \CFL \le 1.
+\]
+
+\subsection{Upwind vs.\ Lax--Wendroff, modifizierte PDE und Minmod-TVD}
+
+Warum schmiert Upwind scharfe Fronten so stark aus, und warum oszilliert ein Verfahren zweiter Ordnung? Das kl\"art die Analyse der \emph{modifizierten Differentialgleichung} (Taylor-Entwicklung des diskreten Schemas in Raum und Zeit unter Verwendung von $u_t = -a u_x$, $u_{tt} = a^2 u_{xx}$, $u_{ttt} = -a^3 u_{xxx}$) \cite{leveque2002fvm}:
+\begin{itemize}
+  \item \textbf{Upwind (1.~Ordnung):} Erf\"ullt die modifizierte PDE
+  \[
+    u_t + a\,u_x = \underbrace{\frac{a\,\dx}{2}(1 - \CFL)}_{\kappa_{\mathrm{num}} \ge 0}\,u_{xx} + \bigO(\dx^2).
+  \]
+  Der zus\"atzliche Diffusionsterm mit k\"unstlicher Viskosit\"at $\kappa_{\mathrm{num}}$ d\"ampft hohe Frequenzen (keine neuen Extrema, Positivit\"at bleibt erhalten!), verbreitert aber jede Sprungfront (\emph{numerische Diffusion}).
+  \item \textbf{Lax--Wendroff (2.~Ordnung):} Durch Ausnutzen von $u(x, t+\hstep) = u - \hstep a u_x + \frac{\hstep^2 a^2}{2}u_{xx} + \dots$ mit zentralen Differenzen entsteht der Fluss $F_{j+1/2}^{\mathrm{LW}} = \frac{a}{2}(U_j^n + U_{j+1}^n) - \frac{a\CFL}{2}(U_{j+1}^n - U_j^n)$. Die modifizierte PDE enth\"alt keinen $u_{xx}$-Fehlerterm mehr, sondern f\"uhrend einen Term dritter Ableitung:
+  \[
+    u_t + a\,u_x = -\frac{a\,\dx^2}{6}(1 - \CFL^2)\,u_{xxx} + \bigO(\dx^3).
+  \]
+  Ein Term mit $u_{xxx}$ ver\"andert die Phasengeschwindigkeit je nach Wellenzahl (\emph{numerische Dispersion}): Kurze Wellen laufen der Front hinterher und erzeugen charakteristische, unphysikalische Nachlauf-Oszillationen (\emph{Gibbs-Ringing}) sowie negative Konzentrationen!
+\end{itemize}
+Die L\"osung dieses Konflikts (Satz von Godunov: kein lineares Schema zweiter Ordnung ist monotonieerhaltend!) sind nichtlineare \emph{TVD-Limiter} (\emph{Total Variation Diminishing}) \cite{leveque2002fvm}. Wir rekonstruieren in jeder Zelle eine st\"uckweise lineare Steigung $\sigma_j$ mithilfe des \emph{Minmod-Limiters}:
+\[
+  \sigma_j = \mathrm{minmod}\bigl(U_j^n - U_{j-1}^n,\; U_{j+1}^n - U_j^n\bigr), \qquad
+  \mathrm{minmod}(a, b) = \begin{cases}
+    \mathrm{sgn}(a)\min(\abs{a}, \abs{b}), & a b > 0,\\
+    0, & a b \le 0.
+  \end{cases}
+\]
+Am glatten Profil liefert der vorhergesagte Grenzfluss $F_{j+1/2} = a\bigl(U_j^n + \frac{1}{2}(1-\CFL)\sigma_j\bigr)$ nahezu volle zweite Ordnung, schaltet aber an lokalen Extrema ($a b \le 0$) selbstst\"andig auf $\sigma_j = 0$ (Upwind) zur\"uck. Dadurch sinkt die Gesamtvariation $TV(U) = \sum_j \abs{U_j - U_{j-1}}$ monoton ($TV(U^{n+1}) \le TV(U^n)$) und Positivit\"at sowie Massenerhaltung bleiben garantiert!
+
+Kombinieren wir Advektion und physikalische Diffusion $u_t + a u_x = \kappa u_{xx}$ explizit (Upwind + zentrale Differenz), ergibt sich
+\begin{equation}
+  U_j^{n+1} = (\CFL + r)\,U_{j-1}^n + (1 - \CFL - 2r)\,U_j^n + r\,U_{j+1}^n,
+  \qquad \CFL = \frac{a\hstep}{\dx},\quad r = \frac{\kappa\hstep}{\dx^2}.
+  \label{eq:I_10_adv_diff}
+\end{equation}
+F\"ur Positivit\"at (konvexe Gewichte) m\"ussen sich beide Prozesse das Schrittbudget teilen: $\CFL + 2r \le 1$ --- getrennte Pr\"ufungen von $\CFL \le 1$ und $r \le 1/2$ gen\"ugen nicht! Das Verh\"altnis von Advektion zu Diffusion auf Zellskala ist die \emph{Zell-P\'eclet-Zahl} $\Pe_{\dx} = a\dx/\kappa$. Bei $\Pe_{\dx} > 2$ verlieren rein zentrierte station\"are Gitterapproximationen ihre Positivit\"at.
+
+\subsection{Kurzer Ausblick auf Finite Elemente (FEM) und gekoppelten Wirbeltransport}
+
+Auf komplexen Geometrien ersetzt man Differenzensterne durch die \emph{schwache Form}: Multiplikation der W\"armebilanz der Temperaturdifferenz $\theta = T - T_{\mathrm{a}}$ mit einer Testfunktion $v(x)$ und partielle Integration verschieben eine Raumableitung auf $v$ (mit W\"arme\"ubergang $G$ bei $x = L$ und Quelle $s$):
+\[
+  \int_0^L \rho c_p A\,v\,\tdot{\theta}\dd x + \int_0^L k A\,\sprime{v}\,\sprime{\theta}\dd x + G\,v(L)\theta(L) = \int_0^L v\,s\dd x.
+\]
+F\"ur ein lineares Stabelement der L\"ange $\ell$, Querschnittsfl\"ache $A$, W\"armekapazit\"at $\rho c_p A$ und Leitf\"ahigkeit $k$ mit den beiden Hutfunktionen $\phi_1(s) = 1 - s$ und $\phi_2(s) = s$ ($s = x/\ell \in [0, 1]$) liefern die Elementintegrale $\ell \int_0^1 (1-s)^2 \dd s = \ell/3$ und $\ell \int_0^1 (1-s)s \dd s = \ell/6$:
+\begin{equation}
+  \mat{M}_e = \frac{\rho c_p A \ell}{6}\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}, \qquad
+  \mat{K}_e = \frac{k A}{\ell}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}.
+  \label{eq:I_10_fem}
+\end{equation}
+Zusammensetzen aller Elemente f\"uhrt auf die gekoppelte ODE $\mat{M}\tdot{\statevec{T}} + \mat{K}\statevec{T} = \statevec{b}(t)$. Weil die konsistente Massenmatrix $\mat{M}$ nichtdiagonal ist, ben\"otigt selbst ein expliziter Euler-Schritt hier ein lineares Gleichungssystem $\mat{M}\statevec{d}_n = \statevec{b}_n - \mat{K}\statevec{T}_n$: F\"ur eine normierte Einzelzelle ($\rho c_p A\ell = 1$) und rechte Seite $(1, 0)\transpose$ liefert die konsistente Massenmatrix den Ratenvektor $(4, -2)\transpose$, w\"ahrend \emph{Mass-Lumping} ($\mat{M}_{\mathrm{L}} = \mathrm{diag}(\mat{M}\mathbf{1})$) auf $(2, 0)\transpose$ f\"uhrt --- bei konstanter Rate bleibt $\mat{M}_{\mathrm{L}}\mathbf{1} = \mat{M}\mathbf{1}$, doch r\"aumliche Ordnung und Stabilit\"atsgrenze ver\"andern sich.
+
+Bei mehrdimensionalen inkompressiblen Str\"omungen auf dem Einheitsquadrat $[0, 1]^2$ (ARGESIM~CP2, Deckel-Kavit\"at mit Wandgeschwindigkeit $U = 1$ bei $y = 1$) koppelt die Wirbeltransportgleichung $\tdot{z} = \mathrm{Re}^{-1}\Delta_h z - u D_x z - v D_y z$ ($z = h\omega$, zentrale Differenzen $D_x, D_y, \Delta_h$ und Thom-Deckelbedingung $z_{\mathrm{Wand}} = -2\psi_{\mathrm{innen}}/h - 2$) an die elliptische Stromfunktionsgleichung $-\Delta_h \psi = z/h$ mit $u = D_y \psi$, $v = -D_x \psi$ (\volref[Kap.~III.5]{III}{ch:III_5}).
+
+% =============================================================================
+\section{\"Uberblick \"uber alternative Simulationsparadigmen und Verfahrenswahl}
+\label{sec:I_10_auswahl}
+% =============================================================================
+
+Nicht jedes dynamische System l\"asst sich am besten durch zeitdiskrete ODE-/PDE-Zeitschritte abbilden. Band~II und Band~III dieses Werks stellen daher vier weitere Simulationsparadigmen in Theorie, Implementierung und Vergleichsstudien ausf\"uhrlich vor:
+\begin{enumerate}
+  \item \textbf{Ereignisdiskrete Simulation (DES / DEVS) und Quantized State Systems (QSS):} Anstatt die Uhr in festen oder adaptiven Zeitschritten vorzur\"ucken, springt DES direkt von Ereignis zu Ereignis (\volref[Kap.~II.6]{II}{sec:II_6_devs}). Bei QSS1--4 und den impliziten Varianten BQSS/LIQSS/CheQSS wird nicht die Zeit, sondern der \emph{Zustandsraum} in Quanten $\dq$ diskretisiert: Jede Komponente meldet nur dann ein Ereignis, wenn sich ihr Zustand um $\dq$ \"andert (\volref[Kap.~II.7--II.8]{II}{sec:II_7_qss}). Dies eignet sich besonders f\"ur sp\"arlich gekoppelte Netze oder Systeme mit vielen lokalen Schaltvorg\"angen, ben\"otigt aber effiziente Ereigniskalender (\volref[Kap.~II.9]{II}{sec:II_9_kalender}) und Synchronisationsprotokolle bei Parallelisierung (PDES, \volref[Kap.~II.10]{II}{sec:II_10_pdes}).
+  \item \textbf{Zellularautomaten (CA):} Diskrete Zust\"ande auf einem Gitter werden synchron nach rein lokalen Nachbarschaftsregeln fortgeschrieben --- ideal f\"ur diskrete Verkehrs-, Ausbreitungs- oder Warteschlangenprozesse, aber begrenzt durch Gitteranisotropie.
+  \item \textbf{Lattice-Boltzmann-Methode (LBM, z.\,B.\ D2Q9):} Im Gegensatz zu booleschen Gittergas-Zellularautomaten transportiert LBM \emph{reellwertige} kontinuierliche Geschwindigkeitsverteilungen $f_i(\statevec{x}, t)$ entlang fester diskreter Gitterrichtungen mit einem lokalen Kollisionsoperator (BGK) und exaktem Streaming bei $\CFL = 1$ (\volref[Kap.~II.11]{II}{sec:II_11_lbm}). Makroskopische Dichte und Str\"omungsgeschwindigkeit entstehen als Momente dieser Verteilungen --- ein hochparallelisierbares Verfahren f\"ur Str\"omungen wie ARGESIM~CP2 (\volref[Kap.~III.5]{III}{ch:III_5}).
+  \item \textbf{Scientific Machine Learning (SciML):} Physik-informierte neuronale Netze (PINNs \cite{raissi2019pinn}), datengetriebene Systemidentifikation (ARX/RNN) und vor allem \emph{Neural Operators} (\texttt{FNO}, \texttt{TFNO}, \texttt{SFNO}, \texttt{UNO}, \texttt{CoDA-NO} \cite{li2021fno,kovachki2023neuralop}) erlernen ganze L\"osungsoperatoren zwischen Funktionenr\"aumen (\volref[Kap.~III.7--III.9]{III}{ch:III_7}). Sie liefern extrem schnelle Vorw\"artssurrogate (z.\,B.\ f\"ur Echtzeit-MPC in \volref[Kap.~III.11]{III}{ch:III_11}), ersetzen aber mangels strenger Fehler- und Generalisierungsgarantien klassische verifizierte Solver nicht ohne physikalische Restkontrolle und hybride Absicherung.
+\end{enumerate}
+
+\bookfigure[0.96]{../../figures/band1/fig_I_10_pde_mol_paradigms.pdf}{Method of Lines f\"ur parabolische und hyperbolische PDEs. \textbf{A:}~1D-W\"armeleitung mit \texttt{heat\_1d\_ivp} und \texttt{esdirk32} zu den Zeitpunkten $t = 0;\; 0{,}05;\; 0{,}15;\; 0{,}30\,\unit{s}$ im Vergleich zur exakten Sinusmode. \textbf{B:}~R\"aumliche Konvergenzordnung $\bigO(\dx^2)$ bei $t = 0{,}05\,\unit{s}$ f\"ur \texttt{esdirk32} und expliziten Euler ($r = 0{,}45 \le 0{,}5$) gegen\"uber dem explodierenden CFL-Bruch bei $r = 0{,}52 > 0{,}5$. \textbf{C:}~Raum-Zeit-Ausbreitung eines Gau{\ss}-Pulses in der 1D-Wellengleichung (\texttt{wave\_1d\_ivp} + \texttt{rk4}): Charakteristiken und Reflexion an den R\"andern.}{fig:I_10}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Systematischer Leitfaden zur Verfahrenswahl am Ende von Band~I (mit Verweisen auf die weiterf\"uhrenden Kapitel in Band~II und Band~III).}
+  \label{tab:I_10_selection}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Systemeigenschaft} & \textbf{Typische Kennzeichen} & \textbf{Empfohlenes Verfahren} & \textbf{Vertiefung} \\
+    \midrule
+    Glatt, nichtsteif, kleiner/mittlerer Horizont & $\hstep\abs{\lambda_{\max}} \sim \bigO(1)$, keine Zwangsbedingungen & \texttt{BS3(2)}, \texttt{DP5(4)} (\texttt{rk45}), \texttt{DOP853} & \kapref{ch:I_6}; \volref[Kap.~II.2]{II}{sec:II_2_adaptive} \\
+    Steif, schnelle abklingende Moden & $\kappa_{\mathrm{steif}} \gg 1$, $\hstep_{\mathrm{Beob}}\abs{\lambda_{\max}} \gg 1$ & \texttt{ESDIRK32}, \texttt{Radau~IIA}, \texttt{BDF1--5} & \kapref{ch:I_7}; \volref[Kap.~II.3]{II}{sec:II_3_implicit} \\
+    Algebraische Bindungen (Index $1$--$3$) & $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}})=\statevec{0}$, $\convec(\statevec{q})=\statevec{0}$ & \texttt{IDA}/\texttt{Radau} (Index~1); Indexreduktion oder \texttt{RATTLE} (Index~3) & \kapref{ch:I_8}; \volref[Kap.~II.4]{II}{sec:II_4_dae} \\
+    Konservativ / Hamiltonsch (Langzeit) & Periodische Bahnen, Energieerhaltung & St\"ormer--Verlet, \texttt{RATTLE} (symplektisch) & \kapref{ch:I_8}; \volref[Kap.~III.2]{III}{ch:III_2} \\
+    Schaltfl\"achen, St\"o{\ss}e, Zeno & Unstetigkeiten in $\statevec{f}$ oder $\statevec{x}$, Guards $g=0$ & Dichte Ausgabe + Extrema + \texttt{brentq} + Modus-Neustart & \kapref{ch:I_9}; \volref[Kap.~II.5]{II}{sec:II_5_events} \\
+    Parabolische / hyperbolische PDEs & Diffusions- oder Transportfelder in 1D--3D & MOL + impl.\ L\"oser (Diffusion) bzw.\ FV-TVD (Advektion) & \kapref{ch:I_10}; \volref[Kap.~II.11]{II}{sec:II_11_lbm} \\
+    Sp\"arlich gekoppelt / viele lokale Events / Fluid / Surrogat & Asynchrone Aktivierungen, Gitterstr\"omung, Echtzeit-Surrogat & QSS/LIQSS/DEVS, D2Q9-LBM, Neural Operators + phys.\ Pr\"ufung & \volref[Kap.~II.7--II.11]{II}{sec:II_7_qss}, \volref[Kap.~III.8]{III}{ch:III_8} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Durchgerechnete Zahlenbeispiele}
+\label{sec:I_10_beispiele}
+% =============================================================================
+
+\begin{rechenbeispiel}[Spektrum der 1D-W\"armeleitung und Positivit\"atsbruch bei Advektion-Diffusion]
+\label{bsp:I_10_mol_heat}
+\textbf{1. Exakte MOL-Eigenwerte f\"ur $N = 4$:} Auf $[0, 4\,\unit{m}]$ mit $\dx = 1\,\unit{m}$, $\alpha = 1\,\unit{m^2/s}$ und homogenen Dirichlet-R\"andern betrachten wir die Mode $m = 2$: $\theta_2 = \frac{2\pi}{4} = \frac{\pi}{2}$, also $(w_0, w_1, w_2, w_3, w_4) = (0, 1, 0, -1, 0)$. Direkte Anwendung des 3-Punkt-Stencils auf die drei inneren Knoten liefert:
+\[
+  \dot{w}_1 = 0 - 2(1) + 0 = -2, \qquad
+  \dot{w}_2 = 1 - 2(0) - 1 = 0, \qquad
+  \dot{w}_3 = 0 - 2(-1) + 0 = +2,
+\]
+also exakt $\dot{\statevec{w}} = -2\,\statevec{w}$. Vergleichen wir mit \glref{eq:I_10_heat_eigs}: $\lambda_2 = -4\sin^2(2\pi/8) = -4\cdot(\frac{1}{\sqrt{2}})^2 = -2\,\unit{s}^{-1}$. F\"ur $m = 3$ liefert dieselbe Formel $\lambda_3 = -4\sin^2(3\pi/8) \approx -3{,}4142\,\unit{s}^{-1}$, woraus die exakte Euler-Grenze $r \le 2/3{,}4142 \approx 0{,}5858$ folgt.
+
+\textbf{2. Positivit\"atsbruch bei kombinierter Advektion-Diffusion:} F\"ur $u_t + a u_x = \kappa u_{xx}$ mit $a = 0{,}2\,\unit{m/s}$, $\kappa = 0{,}002\,\unit{m^2/s}$ und Zeitschritt $\hstep = 0{,}2\,\unit{s}$ pr\"ufen wir \glref{eq:I_10_adv_diff} bei zwei Gittern:
+\begin{itemize}
+  \item Bei $\dx = 0{,}1\,\unit{m}$ ($\Pe_{\dx} = 10$): $\CFL = \frac{0{,}2\cdot 0{,}2}{0{,}1} = 0{,}4$, $r = \frac{0{,}002\cdot 0{,}2}{0{,}01} = 0{,}04$, Mittelgewicht $1 - \CFL - 2r = 0{,}52 > 0$. Alle Gewichte $(0{,}44;\; 0{,}52;\; 0{,}04)$ sind positiv!
+  \item Bei halbiertem $\dx = 0{,}05\,\unit{m}$ und gleichem $\hstep = 0{,}2\,\unit{s}$: $\CFL = 0{,}8$ ($< 1$) und $r = 0{,}16$ ($< 0{,}5$) erf\"ullen \emph{einzeln} beide Grenzen, aber $\CFL + 2r = 1{,}12 > 1$: Das Mittelgewicht kippt auf $-0{,}12 < 0$, sodass ein positiver Peak zwischen zwei Nullzellen sofort einen negativen Wert erzeugt!
+\end{itemize}
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}[2-Knoten-FEM-Element und Flussbilanz-Gegenprobe]
+\label{bsp:I_10_fem_fv}
+Ein lineares FEM-Element der L\"ange $\ell = 0{,}5\,\unit{m}$ besitze W\"armekapazit\"at $\rho c_p A = 2\,\unit{J/(m\,K)}$ und Leitf\"ahigkeit $k A = 3\,\unit{W\,m/K}$. Gem\"a{\ss} \glref{eq:I_10_fem} lauten:
+\[
+  \mat{M}_e = \frac{2\cdot 0{,}5}{6}\begin{pmatrix}2 & 1\\ 1 & 2\end{pmatrix} = \frac{1}{6}\begin{pmatrix}2 & 1\\ 1 & 2\end{pmatrix}\,\unit{\frac{J}{K}}, \qquad
+  \mat{K}_e = \frac{3}{0{,}5}\begin{pmatrix}1 & -1\\ -1 & 1\end{pmatrix} = \begin{pmatrix}6 & -6\\ -6 & 6\end{pmatrix}\,\unit{\frac{W}{K}}.
+\]
+Pr\"ufen wir die beiden elementaren Implementierungstests: (a) Die Summe aller vier Eintr\"age von $\mat{M}_e$ ist $\frac{6}{6} = 1{,}0\,\unit{J/K} = \rho c_p A\ell$ (Gesamtw\"armekapazit\"at des Elements). (b) Multiplikation von $\mat{K}_e$ mit dem konstanten Temperaturvektor $(1, 1)\transpose$ liefert $(0, 0)\transpose$: Bei konstanter Temperatur flie{\ss}t keine W\"arme.
+
+Bei vier geschlossenen Finite-Volumen-Zellen mit inneren Grenzfl\"ussen $F_{3/2} = 0{,}75$, $F_{5/2} = 0{,}25$, $F_{7/2} = 0{,}50\,\unit{kg/s}$ ergeben sich die Massen\"anderungsraten $\tdot{M}_1 = -0{,}75$, $\tdot{M}_2 = 0{,}75 - 0{,}25 = +0{,}50$, $\tdot{M}_3 = 0{,}25 - 0{,}50 = -0{,}25$ und $\tdot{M}_4 = +0{,}50\,\unit{kg/s}$; ihre Summe ist exakt $\tdot{M}_{\mathrm{ges}} = 0\,\unit{kg/s}$. Erh\"alt Zelle~$2$ f\"alschlich einen nicht abgestimmten Zusatzfluss $+0{,}01\,\unit{kg/s}$, zeigt die Gesamt\"anderungsrate $\tdot{M}_{\mathrm{ges}}$ unmittelbar den Massenerhaltungsdefekt $+0{,}01\,\unit{kg/s}$ (w\"ahrend die gespeicherte Inventarabweichung $\Delta M_{\mathrm{ges}}(t)$ erst durch Zeitintegration entsteht!).
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Referenzimplementierung}
+\label{sec:I_10_algo}
+% =============================================================================
+
+\begin{algorithmus}[Systematische Verfahrensauswahl und MOL-L\"osungsablauf]
+\label{alg:I_10_selection}
+\textbf{Eingabe:} Physikalisches Modell (Bilanzgleichungen, Randbedingungen, Schaltbedingungen, Zielgr\"o{\ss}en und Toleranzbudget).
+\begin{enumerate}
+  \item \textbf{Strukturpr\"ufung:}
+  \begin{enumerate}
+    \item Gibt es r\"aumliche Ableitungen? Falls ja: w\"ahle MOL (FD/FV/FEM) gem\"a{\ss} Geometrie und Erhaltungsform (bzw.\ LBM bei komplexer Str\"omung) und pr\"ufe Randtyp (Dirichlet/Neumann/Robin/Einlass).
+    \item Treten algebraische Bindungen auf? Bestimme den Differentiationsindex $\nu$: Bei $\nu = 1$ direkt DAE-Solver (\texttt{IDA}/\texttt{Radau}), bei $\nu \ge 2$ Indexreduktion oder symplektische Projektion (\texttt{RATTLE}).
+    \item Treten Schaltereignisse oder St\"o{\ss}e auf? Definiere Modi, gerichtete W\"achter und Reset-Regeln inklusive Zeno-Abbruchkriterium.
+  \end{enumerate}
+  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Sch\"atze $\hstep_{\mathrm{Beob}}\cdot \abs{\lambda_{\max}}$ (bei MOL-Diffusion $\sim 4\alpha\hstep/\dx^2$). Falls $\gg 1$: w\"ahle L-stabiles implizites Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}, \texttt{BDF}); sonst explizites eingebettetes Paar (\texttt{DP5(4)}, \texttt{BS3(2)}).
+  \item \textbf{Verifikation:} Trenne bei PDEs Raumfehler ($\dx$-Studie bei kleinem $\hstep$) und Zeitfehler ($\hstep$-Studie bei festem Gitter) und pr\"ufe Erhaltungsgr\"o{\ss}en (Masse, Energie, TVD).
+\end{enumerate}
+\end{algorithmus}
+
+Das folgende Python-Listing koppelt die kanonische MOL-W\"armeleitung \texttt{heat\_1d\_ivp} aus \texttt{argesim\_benchmarks/pde.py} mit \texttt{esdirk32} und trennt exakt r\"aumlichen Diskretisierungsfehler (gegen die analytische Kontinuumsl\"osung \texttt{heat\_sine\_exact}) vom zeitlichen Integrationsfehler.
+
+\begin{lstlisting}[language=Python,caption={1D-W\"armeleitung mit der Linienmethode (\texttt{argesim\_benchmarks.pde}) und implizitem \texttt{esdirk32}.}]
+from math import exp, pi, sin
+from argesim_benchmarks.pde import heat_1d_ivp, heat_sine_exact, heat_sine_initial
+from argesim_benchmarks.solvers import esdirk32
+
+t_end = 0.05
+for n_int in (8, 16, 32):
+    u0 = heat_sine_initial(n_int, length=1.0)
+    ivp = heat_1d_ivp(u0, t_bound=t_end, diffusivity=1.0, length=1.0)
+    res = esdirk32(ivp, initial_step=0.005, rtol=1e-7, atol=1e-9)
+
+    dx = 1.0 / (n_int + 1)
+    lam_1 = -4.0 / (dx * dx) * sin(pi * dx / 2.0) ** 2
+    semi_exact = tuple(exp(lam_1 * t_end) * v for v in u0)
+    cont_exact = heat_sine_exact(n_int, t_end, diffusivity=1.0, length=1.0)
+
+    space_err = max(abs(a - b) for a, b in zip(semi_exact, cont_exact))
+    time_err = max(abs(a - b) for a, b in zip(res.final_state, semi_exact))
+    print(f"N_int={n_int:2d}: steps={res.stats.accepted_steps:2d}, "
+          f"space_err={space_err:.3e}, time_err={time_err:.3e}")
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und Rechenlabor}
+\label{sec:I_10_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor: Getrennte Raum-/Zeitfehler und TVD-Transport]
+Das Skript \texttt{labs/core\_bachelor/experiments/beispiele/linienmethode.py} (erg\"anzt durch \texttt{gegenproben.py} sowie die weiterf\"uhrenden PDE-/QSS-Labore \texttt{labs/pdes\_partitionierung/} und \texttt{labs/kavitaet\_kleingitter/}) liefert folgende deterministisch reproduzierbare Verifikationsdaten:
+
+\textbf{1. 1D-W\"armeleitung bei festem Diffusionsfaktor $r = 1/4$ bis $t = 1/32\,\unit{s}$ ($L = 1\,\unit{m}$, $\alpha = 1\,\unit{m^2/s}$, $\sin(\pi x)$):}
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+  \toprule
+  \textbf{Intervalle $N$} & \textbf{Zeitschritte} & \textbf{Raumfehler $\abs{T_{\mathrm{Gitter}} - T_{\mathrm{Kont}}}$} & \textbf{Zeitfehler $\abs{T_{\mathrm{Euler}} - T_{\mathrm{Gitter}}}$} \\
+  \midrule
+  $8$  & $8$   & $\scinum{2{,}90245}{-3}$ & $\scinum{4{,}37196}{-3}$ \\
+  $16$ & $32$  & $\scinum{7{,}27341}{-4}$ & $\scinum{1{,}09215}{-3}$ \\
+  $32$ & $128$ & $\scinum{1{,}81943}{-4}$ & $\scinum{2{,}72985}{-4}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Beim Vervierfachen der Raumaufl\"osung ($N: 8 \to 32$) sinkt der Raumfehler um Faktor $15{,}95 \approx 4^2$, w\"ahrend sich die Schrittzahl versechzehnfacht ($8 \to 128$) --- best\"atigt durch die analytischen Schranken $t\pi^4/(12 N^2)$ (aus $\sin^2 z \ge z^2 - z^4/3$) f\"ur den Raumfehler sowie $n(\hstep\lambda_1)^2/2$ f\"ur den Zeitfehler!
+
+\textbf{2. Periodischer Minmod-TVD-Transport ($40$ Zellen, $\CFL = 0{,}5$, $80$ Schritte = $1$ Umlauf):} Ausgehend von einem Rechteckprofil der H\"ohe $1$ ($12$ Zellen mit Wert $1$, Gesamtmasse $12{,}0$, Gesamtvariation $TV = 2{,}0$) betragen nach einem vollen Umlauf die Gesamtmasse exakt $12{,}000000000$, der Wertebereich $[0{,}0000;\; 0{,}9721]$ (null Unterschwinger, null \"Uberschwinger!) und die Gesamtvariation $TV = 1{,}944260 \le 2{,}0$. Bei $\CFL = 1$ reproduziert das Schema die exakt um eine Zelle verschobene Startverteilung ohne jeden Fehler.
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
+\label{sec:I_10_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei PDEs und der Verfahrenswahl]
+\begin{enumerate}
+  \item \textbf{Verletzung der CFL- oder kombinierten $\CFL + 2r \le 1$-Grenze:} Selbst bei scheinbar konservativer Masse k\"onnen negative Gewichte unphysikalische negative Konzentrationen erzeugen.
+  \item \textbf{Vermischung von Raum- und Zeitverfeinerung:} Wer gleichzeitig $\dx$ halbiert und $\hstep$ bei festem $r = \alpha\hstep/\dx^2$ viertelt, kann einen Raum- und Zeitfehler nicht mehr isolieren --- zuweilen heben sich beide Fehler bei einer einzelnen Aufl\"osung sogar zuf\"allig teilweise auf!
+  \item \textbf{Falsche Randbedingungen bei hyperbolischem Transport:} Das Vorschreiben eines Dirichlet-Werts am Auslassrand einer reinen Advektionsgleichung erzeugt reflektierte Zickzack-Wellen.
+  \item \textbf{Einsatz von LBM als \enquote{boolesches Gittergas}:} Das moderne D2Q9-LBM rechnet mit reellwertigen kontinuierlichen Verteilungsfunktionen und erfordert kleine Mach-Zahlen ($\Ma \ll 1$), um inkompressible Navier--Stokes-Str\"omung korrekt zu approximieren.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu Band~I und systematischer Methodenwahl]
+Die Method of Lines verwandelt r\"aumliche PDEs in gekoppelte ODE- oder DAE-Systeme, deren Steifigkeit direkt mit $1/\dx^2$ (Diffusion) bzw.\ $1/\dx$ (Advektion) skaliert. Eine Verl\"assliche Simulation trennt Modellannahmen, r\"aumliche Diskretisierung (Erhaltung, TVD, Randbedingungen) und zeitliche Integration (Stabilit\"at, Bindungen, Ereignisse) sauber voneinander --- genau diese Trennung bildet das Architekturprinzip von Band~II!
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum f\"uhrt die Verfeinerung des Ortsgitters ($\dx \to \dx/2$) bei einer expliziten 3D-W\"armeleitungssimulation zu einem rund $32$-fachen Gesamtaufwand?
+  \item Warum garantiert Massenerhaltung in einem Finite-Volumen-Verfahren allein noch nicht, dass eine steile Konzentrationsfront ohne Oszillationen wandert?
+  \item Weshalb reichen f\"ur die explizite Advektion-Diffusion~\eqref{eq:I_10_adv_diff} getrennte Pr\"ufungen von $\CFL \le 1$ und $r \le 1/2$ nicht aus?
+  \item Welcher grundlegende Unterschied besteht zwischen einem klassischen FD/FV-L\"oser, einem ereignisgesteuerten QSS-Solver und einem Neural Operator?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Mit diesem Kapitel schlie{\ss}t Band~I --- Grundlagen der mathematischen Modellierung und numerischen L\"osungsverfahren. Ausgehend von physikalischen Bilanzgleichungen (\kapref{ch:I_2}), Gleitkommaarithmetik (\kapref{ch:I_3}), Zustandsraumdarstellung (\kapref{ch:I_4}) und expliziten Einschrittverfahren (\kapref{ch:I_5}--\kapref{ch:I_6}) haben wir Steifigkeit und implizite L\"oser (\kapref{ch:I_7}), DAEs und symplektische Geometrie (\kapref{ch:I_8}), hybride Ereignisse (\kapref{ch:I_9}) sowie r\"aumliche PDE-Diskretisierung und alternative Paradigmen (\kapref{ch:I_10}) vollst\"andig durchdrungen. In \volref[Band~II]{II}{ch:II_1} setzen wir genau diese mathematischen Konzepte in saubere, leistungsf\"ahige Solver-Architekturen, Ereigniskalender, QSS/PDES-Verfahren, D2Q9-Str\"omungsl\"oser und parallele Hochleistungsimplementierungen um.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.10]
+
+\begin{aufgabe}[Basis]{Expliziter W\"armeschritt und Minimumsprinzip}
+\label{ex:I_10_1}
+Drei benachbarte Knoten eines eindimensionalen Metallstabs weisen die Temperaturen $T_{j-1} = 10\,\unit{^\circ C}$, $T_j = 16\,\unit{^\circ C}$ und $T_{j+1} = 14\,\unit{^\circ C}$ auf.
+\begin{enumerate}[label=\alph*)]
+  \item Berechnen Sie die neue mittlere Temperatur $T_j^{n+1}$ mit einem expliziten Euler-Schritt bei $r = \alpha\hstep/\dx^2 = 0{,}2$.
+  \item Nun werde f\"ur ein Einzelspitzenprofil $(0,\, 10,\, 0)\,\unit{^\circ C}$ der Gitterabstand $\dx$ bei \emph{unver\"andertem} Zeitschritt $\hstep$ halbiert. Wie gro{\ss} wird $r$, was liefert die Euler-Formel am mittleren Knoten, und wie muss $\hstep$ angepasst werden, um den urspr\"unglichen Wert $r = 0{,}2$ wiederherzustellen?
+\end{enumerate}
+\loesungsverweis{sol:I_10_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Exakte Gitterverschiebung und CFL-Bedingung}
+\label{ex:I_10_2}
+Ein Entwickler kopiert vor jedem Zeitschritt auf einem periodischen eindimensionalen Gitter mit Abstand $\dx$ einfach den Zellwert $U_j^n$ unver\"andert in die Nachbarzelle $U_{j+1}^{n+1} \leftarrow U_j^n$. F\"ur welche Transportrichtung (Vorzeichen von $a$), welche Geschwindigkeit $a$ und welche Courant-Zahl $\CFL$ ist dies eine \emph{exakte} L\"osung der linearen Advektionsgleichung $u_t + a u_x = 0$?
+\loesungsverweis{sol:I_10_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Gegenprobe zur Finite-Volumen-Flussbilanz und Advektion-Diffusion}
+\label{ex:I_10_3}
+\begin{enumerate}[label=\alph*)]
+  \item Vier geschlossene Finite-Volumen-Zellen seien durch drei innere Grenzfl\"usse $F_{3/2} = 0{,}75$, $F_{5/2} = 0{,}25$ und $F_{7/2} = 0{,}50\,\unit{kg/s}$ gekoppelt. Bestimmen Sie alle vier Massen\"anderungsraten $\tdot{M}_j$ ($j = 1, \dots, 4$) und verifizieren Sie $\sum_{j=1}^4 \tdot{M}_j = 0$.
+  \item Pr\"ufen Sie f\"ur $a = 0{,}4\,\unit{m/s}$, $\kappa = 0{,}01\,\unit{m^2/s}$ und $\dx = 0{,}05\,\unit{m}$ sowohl die Zell-P\'eclet-Zahl $\Pe_{\dx}$ als auch die maximal zul\"assige Schrittweite $\hstep_{\max}$ aus dem Positivit\"atskriterium $\CFL + 2r \le 1$.
+\end{enumerate}
+\loesungsverweis{sol:I_10_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Verfahrensauswahl und Error-Splitting}
+\label{ex:I_10_4}
+F\"ur ein gekoppeltes verfahrenstechnisches Modell --- bestehend aus einer 1D-Advektions-Diffusions-Rohrleitung ($L = 2\,\unit{m}$, $\Pe_{\dx} = 5$), einem schnellen katalytischen Reaktor ($\lambda_{\mathrm{Reakt}} = -5000\,\unit{s}^{-1}$) sowie einem Notventil, das bei \"Uberschreiten einer Schwelltemperatur schlagartig schlie{\ss}t --- soll eine Simulationsarchitektur gew\"ahlt werden.
+\begin{enumerate}[label=\alph*)]
+  \item Begr\"unden Sie mithilfe von \algref{alg:I_10_selection} und \tabref{tab:I_10_selection} Ihre Wahl von Raumdiskretisierung, Zeitintegrator und Ereignisbehandlung.
+  \item Entwerfen Sie ein zweistufiges Verifikationsexperiment (ohne Vermischung von Raum- und Zeitverfeinerung), um sowohl die r\"aumliche Konvergenzordnung als auch die Schaltzeitgenauigkeit des Ventils unabh\"angig nachzuweisen.
+\end{enumerate}
+\loesungsverweis{sol:I_10_4}
+\end{aufgabe}
+
+\end{uebungsblock}

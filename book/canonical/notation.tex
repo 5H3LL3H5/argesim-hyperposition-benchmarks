@@ -1,0 +1,26 @@
+% =============================================================================
+% Unified Notation Entrypoint (Band I-III & Gesamtausgabe)
+% Loads core notation and optional Band II / Band III extensions if present.
+% =============================================================================
+
+\IfFileExists{book/canonical/notation_core.tex}{%
+  \input{book/canonical/notation_core.tex}%
+}{%
+  \input{notation_core.tex}%
+}
+
+\IfFileExists{book/canonical/notation_band2.tex}{%
+  \input{book/canonical/notation_band2.tex}%
+}{%
+  \IfFileExists{notation_band2.tex}{%
+    \input{notation_band2.tex}%
+  }{}%
+}
+
+\IfFileExists{book/canonical/notation_band3.tex}{%
+  \input{book/canonical/notation_band3.tex}%
+}{%
+  \IfFileExists{notation_band3.tex}{%
+    \input{notation_band3.tex}%
+  }{}%
+}

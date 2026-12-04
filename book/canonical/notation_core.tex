@@ -1,0 +1,151 @@
+% =============================================================================
+% Unified Core Mathematical Notation Macros (Band I-III & Appendices)
+% Resolves M0-P1-008, M0-P2-023, M0-P3-020 in pure 7-bit ASCII LaTeX.
+% =============================================================================
+
+% --- Number Sets & Spaces ----------------------------------------------------
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\N}{\mathbb{N}}
+\providecommand{\Z}{\mathbb{Z}}
+\providecommand{\Cset}{\mathbb{C}}
+\providecommand{\Statespace}{\mathcal{X}}
+
+% --- Vectors, Matrices & Operators -------------------------------------------
+\ifdefined\symbfit
+  \providecommand{\statevec}[1]{\symbfit{#1}}
+\else
+  \providecommand{\statevec}[1]{\boldsymbol{#1}}
+\fi
+\ifdefined\symbfup
+  \providecommand{\mat}[1]{\symbfup{#1}}
+\else
+  \providecommand{\mat}[1]{\mathbf{#1}}
+\fi
+\providecommand{\transpose}{^{\mathsf{T}}}
+\providecommand{\inv}{^{-1}}
+\providecommand{\eye}{\mat{I}}
+\providecommand{\zero}{\mat{0}}
+\providecommand{\jac}{\mat{J}}
+\providecommand{\jacof}[1]{\mat{J}_{#1}}
+\providecommand{\res}{\statevec{r}}
+\providecommand{\resof}[1]{\statevec{r}_{#1}}
+
+% --- Norms, Absolute Value & Inner Product (resolves M0-P1-008) -------------
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\providecommand{\normt}[2]{\left\lVert #1 \right\rVert_{#2}}
+\providecommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\providecommand{\inner}[2]{\left\langle #1,\, #2 \right\rangle}
+
+% --- Derivatives: Dot = d/dt, Prime = d/dx or d/ds (resolves M0-P1-008) ------
+\providecommand{\tdot}[1]{\dot{#1}}
+\providecommand{\tddot}[1]{\ddot{#1}}
+\providecommand{\sprime}[1]{#1'}
+\providecommand{\spprime}[1]{#1''}
+\providecommand{\dd}{\,\mathrm{d}}
+\providecommand{\dderiv}[2]{\frac{\mathrm{d}#1}{\mathrm{d}#2}}
+\providecommand{\ddderiv}[2]{\frac{\mathrm{d}^2 #1}{\mathrm{d}#2^2}}
+\providecommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+\providecommand{\ppderiv}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+
+% --- Discrete Steps, Time & Tolerances ---------------------------------------
+\providecommand{\tsym}{t}
+\providecommand{\tzero}{t_0}
+\providecommand{\tend}{t_{\mathrm{end}}}
+\providecommand{\hstep}{h}
+\providecommand{\hmin}{h_{\min}}
+\providecommand{\hmax}{h_{\max}}
+\providecommand{\dt}{\Delta t}
+\providecommand{\dx}{\Delta x}
+\providecommand{\dy}{\Delta y}
+\providecommand{\stepval}[2]{#1^{(#2)}}
+\providecommand{\kstep}[1]{\stepval{#1}{k}}
+\providecommand{\err}{e}
+\providecommand{\errvec}{\statevec{e}}
+\providecommand{\relerr}{\varepsilon_{\mathrm{rel}}}
+\providecommand{\atol}{\mathrm{atol}}
+\providecommand{\rtol}{\mathrm{rtol}}
+\providecommand{\bigO}{\mathcal{O}}
+
+% --- Quantized State Systems (QSS) & DEVS ------------------------------------
+% Note: babel[ngerman] predefines \dq as straight double quote; override safely.
+\AtBeginDocument{\renewcommand{\dq}{\Delta Q}}
+\providecommand{\dq}{\Delta Q}
+\providecommand{\dQ}{\Delta Q}
+\providecommand{\dqrel}{\Delta Q_{\mathrm{rel}}}
+\providecommand{\dqmin}{\Delta Q_{\min}}
+\providecommand{\qstate}[1]{q_{#1}}
+\providecommand{\hyshyst}{\varepsilon_{\mathrm{hyst}}}
+\providecommand{\tadv}{t_{\mathrm{adv}}}
+\providecommand{\tint}{\delta_{\mathrm{int}}}
+\providecommand{\textfn}{\delta_{\mathrm{ext}}}
+\providecommand{\tcon}{\delta_{\mathrm{con}}}
+\providecommand{\ta}{\mathrm{ta}}
+
+% --- DAEs, Constraints & Geometric Integration -------------------------------
+\providecommand{\convec}{\statevec{g}}
+\providecommand{\conjac}{\mat{G}}
+\providecommand{\lagmul}{\statevec{\lambda}}
+\providecommand{\lagmulproj}{\statevec{\lambda}_{*}}
+\providecommand{\baumgartealpha}{\alpha_{\mathrm{B}}}
+\providecommand{\baumgartebeta}{\beta_{\mathrm{B}}}
+
+% --- Physics, Circuits & Fluid Mechanics (resolves M0-P1-008, M0-P2-023) -----
+\providecommand{\Ttemp}{T}
+\providecommand{\thetadim}{\theta}
+\providecommand{\Usrc}{U_{\mathrm{s}}}
+\providecommand{\usrc}{u_{\mathrm{e}}}
+\providecommand{\Ccap}{C_{\mathrm{e}}}
+\providecommand{\Rres}{R}
+\providecommand{\Lind}{L}
+
+% Disambiguate omega across fluid/oscillation/LBM (resolves M0-P3-020)
+\providecommand{\Rey}{\mathrm{Re}}
+\providecommand{\Ma}{\mathrm{Ma}}
+\providecommand{\CFL}{\mathrm{CFL}}
+\providecommand{\Pe}{\mathrm{Pe}}
+\providecommand{\bgkomega}{\omega_{\mathrm{BGK}}}
+\providecommand{\angfreq}{\omega}
+\providecommand{\vorticity}{\zeta}
+\providecommand{\streamfn}{\psi}
+\providecommand{\kinvisc}{\nu}
+
+% --- Performance, Scaling & Amortization (resolves M0-P3-020) ----------------
+\providecommand{\Nworkers}{p}
+\providecommand{\Tser}{T_1}
+\providecommand{\Tpar}{T_{\Nworkers}}
+\providecommand{\Speedup}{S_{\Nworkers}}
+\providecommand{\Efficiency}{E_{\Nworkers}}
+\providecommand{\Tamort}{T_{\mathrm{A}}}
+\providecommand{\tstep}{t_{\mathrm{S}}}
+\providecommand{\tovh}{t_{\mathrm{O}}}
+\providecommand{\Nsteps}{N}
+
+% --- Scientific Notation & Units ---------------------------------------------
+\providecommand{\scinum}[2]{#1 \cdot 10^{#2}}
+\providecommand{\unit}[1]{\,\mathrm{#1}}
+\providecommand{\macheps}{\varepsilon_{\mathrm{mach}}}
+
+% --- Symbol Table & Glossary Formatting Macros (Appendix A) ------------------
+\newenvironment{notationtable}{%
+  \par\medskip\noindent
+  \begingroup
+  \sffamily\fontsize{9.5}{12.5}\selectfont
+  \setlength{\tabcolsep}{4pt}%
+  \renewcommand{\arraystretch}{1.18}%
+  \longtable{@{}p{0.13\linewidth}p{0.27\linewidth}p{0.14\linewidth}p{\dimexpr\linewidth-0.54\linewidth-24pt\relax}@{}}%
+  \toprule
+  \textbf{Symbol} & \textbf{Bezeichnung} & \textbf{Einheit / Typ} & \textbf{Konvention / Abgrenzung} \\
+  \midrule\endfirsthead
+  \toprule
+  \textbf{Symbol} & \textbf{Bezeichnung} & \textbf{Einheit / Typ} & \textbf{Konvention / Abgrenzung} \\
+  \midrule\endhead
+  \midrule\multicolumn{4}{r}{\footnotesize\itshape Fortsetzung auf der n\"achsten Seite} \\
+  \endfoot
+  \bottomrule\endlastfoot
+}{%
+  \endlongtable
+  \endgroup
+  \par\medskip
+}
+
+\newcommand{\symbolrow}[4]{#1 & #2 & #3 & #4 \\}
