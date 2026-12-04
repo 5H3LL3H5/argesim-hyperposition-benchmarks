@@ -13,9 +13,9 @@
     "wp_m8_02_resource_controller": "87fc1d9",
     "m8_accepted": "2af039d"
   },
-  "last_updated_utc": "2026-12-04T23:28:00Z",
+  "last_updated_utc": "2026-12-04T23:52:26Z",
   "current_milestone": "M9",
-  "next_executable_task": "WP-M9-02: Implement full LB-05 Crane Thread in Band I",
+  "next_executable_task": "WP-M9-03 / WP-M9-04: Complete LB-05 Band II & Band III threads and close remaining LB-01..09 continuity gaps",
   "resource_controller_snapshot": {
     "timestamp_utc": "2026-12-04T23:21:42Z",
     "effective_state": "ORANGE",
@@ -293,15 +293,20 @@
           "note": "Created canonical 15-field Leitbeispiel specs LB-01.json..LB-09.json (with explicit model_variants, 14-stage progression, and LB-09 24-benchmark traceability table), 9 Okabe-Ito vector learning maps fig_LB_01_map..fig_LB_09_map.{svg,pdf}, 12-field learning_maps_registry.json, m9_fig_maps.json, and synced figure_registry.csv + manifest_index.json; fixed M8-GESA-012 typo in findings_db_v11.json."
         },
         "WP-M9-01B": {
-          "status": "awaiting_verification",
+          "status": "verified_locally_open_pdf_gate",
           "queue_position": 3,
           "finding_id": "V11-PREF-001",
           "commit": "ba2550f",
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m9_01b_verification.md",
           "pdf_rebuild_status": "deferred_resource_orange",
-          "note": "Replaced Federwagen opening hook in book/canonical/band1/00_frontmatter.tex:11 with 1m nonlinear pendulum (5 deg vs 60 deg, elliptic integral K(sin(phi_0/2)), discretization, model vs discretization error, verification vs validation) while preserving LB-01 in ch02/ch05; harmonized tab:band1_leitbeispiele, ch01_motivation_modellierung.tex, ch34_methodenwahl_forschungsfragen.tex, LB-01.json, LB-04.json, and fig_LB_01_map/fig_LB_04_map; added tests/test_preface_pendulum_hook.py. Docker XeLaTeX PDF rebuild deferred while max_heavy_tasks=0 (ORANGE)."
+          "note": "Locally verified (LOCAL_VERIFIED_OPEN_PDF_GATE in reviews/wp_m9_01b_verification.md): replaced Federwagen opening hook in book/canonical/band1/00_frontmatter.tex:11 with 1m nonlinear pendulum (5 deg vs 60 deg, elliptic integral K(sin(phi_0/2)), discretization, model vs discretization error, verification vs validation) while preserving LB-01 in ch02/ch05; minor frontmatter:11 ratio clarification (+7.3% vs T_0 / +6.8% vs T) polished in 43f5157. Docker XeLaTeX PDF rebuild remains open until verified."
         },
         "WP-M9-02": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "commit": "43f5157",
+          "finding_id": "M8-GESA-008",
+          "pdf_rebuild_status": "deferred_resource_orange",
+          "note": "Implemented full LB-05 (ARGESIM C13 crane) Band I thread across ch02 (subsec:I_2_c13_kran: sketch, FBD, generalized coords, T/V, Rayleigh dissipation, full Euler-Lagrange 4D/5D ODE matching c13_nonlinear_rhs to 2.84e-14), ch04 (subsec:I_4_c13_zustandsraum: equilibrium family, analytical Jacobian Ac/Bc/Bdc matching c13_linear_rhs to 1.42e-14, rigid-body zero mode, actuator pole -4, omega_sway=4.6456 rad/s), ch08 (subsec:I_8_c13_dae: Cartesian Index-3->2->1 cable DAE, F_seil=r|lambda|, matching c13_nonlinear_rhs to 7.11e-15), and ch09 (subsec:I_9_c13_ereignisse: Task A pulses and Task B/C brake/emergency events); polished 00_frontmatter.tex:11 and tab:band1_leitbeispiele; persisted operational_tmpdir_and_resource_policy.md and WP-M10-AGY-01 in execution_plan.yaml."
         },
         "WP-M9-03": {
           "status": "pending"
@@ -314,6 +319,11 @@
     "M10": {
       "status": "pending",
       "work_packages": {
+        "WP-M10-AGY-01": {
+          "status": "pending",
+          "queue_position": 9,
+          "note": "Native AGY review workflow integration, W09 main-delta orchestration, CI/event trigger, resource_controller persistent >= 120s hysteresis + /tmp tmpfs + disk capacity telemetry + TMPDIR propagation tests, bounded real E2E verification, and non-authoring Architecture/Reproducibility/Numerical-Didactic verification."
+        },
         "WP-M10-01": {
           "status": "pending"
         },
