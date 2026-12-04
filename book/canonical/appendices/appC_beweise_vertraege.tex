@@ -1,0 +1,389 @@
+% =============================================================================
+% Anhang C: Mathematische Beweise, 456-Matrix, Stabilitaet und Softwarevertraege
+% Migration von Anhang B (B.1-B.5) + Stabilitaets-/Konvergenztabelle Band I-III
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Mathematische Beweise, 456-Matrix und Softwarevertr\"age}
+\label{app:C}
+
+\noindent
+Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix aus \texttt{Anhang~B.1} samt aktualisiertem \texttt{mLIQSS}-Hinweis, die analytischen Nullstellen-, DAE-Astfortsetzungs- und Stabilit\"atsbeweise (\texttt{B.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\texttt{B.3}, \texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III.
+
+% =============================================================================
+\section{Die 456 Einzelkonfigurationen (Archivmatrix \texttt{kontakt\_v919})}
+\label{sec:appC_456_matrix}
+% =============================================================================
+
+\noindent
+Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13}, \texttt{C21}) umfasst $57$~Konfigurationen ($18$~Quantisierungsverfahren $\times 3$~Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$ sowie die $3$~klassischen Kontrollen \texttt{EULER}, \texttt{RK4}, \texttt{RK45}, Zeitlimit $2\unit{s}$). Je Zelle stehen Statuskennung (\textbf{B}: bestanden, \textbf{G}: Budget \"uberschritten, \textbf{T}: Zeitlimit, \textbf{E}: abweichende Beobachtungszahl, \textbf{F}: Solverfehler) und ggf.\ der auf drei signifikante Stellen gerundete Score $\Score$ (\texttt{rechenlabor/\allowbreak qss\_pruefung/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}).
+
+\begin{fehlerquelle}[Hinweis zu \texttt{mLIQSS}, \texttt{CQSS1} und Verfahrens\"aquivalenzen (v10.0)]
+\label{note:appC_mliqss_superseded}
+\begin{enumerate}
+  \item \textbf{\"Uberholte \texttt{mLIQSS}-Zeitlimits (\texttt{M2-SOL-002}):} Die nachfolgenden Tabellen dokumentieren unverf\"alscht die historische Kampagne \texttt{kontakt\_v919}. Dort enthielten \texttt{mliqss1--3} noch eine $\bigO(N^3)$-Engstelle bei verschwindender Zustands\"anderung, weshalb die damaligen Zeitlimits (\textbf{T}) auf gro{\ss}en oder gekoppelten Problemen (einschlie{\ss}lich des CP2-Kavit\"atsabbruchs bei $t^\ast = 0$) durch die Korrektur in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak advanced\_qss.py} \emph{\"uberholt} sind.
+  \item \textbf{\texttt{CQSS1}-Zyklen (\texttt{M2-SOL-003}):} Zentriertes QSS (\texttt{cqss1}) besitzt konstruktionsbedingt keine Hysterese; auf dissipativen/steifen ODEs (\texttt{C03}, \texttt{C05}, \texttt{C13}) schwingen Trajektorien an einer anziehenden Zellwand mit $\Delta t = 0$ (Fehler~\textbf{F}).
+  \item \textbf{Mathematische Identit\"aten (\texttt{M2-SOL-004}):} Bei Ordnung~1 fallen \texttt{CHEQSS1} und \texttt{ELIQSS1} exakt zusammen; auf dreieckigen bzw.\ nicht-oszillatorischen Phasen ohne $2\times 2$-Paarkopplung stimmen \texttt{MLIQSS1/3} mit \texttt{LIQSS1/3} \"uberein.
+\end{enumerate}
+\end{fehlerquelle}
+
+\subsection{C03 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C03}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C03 (4 bestanden, 32 \"uber Budget, 18 Zeitlimit, 0 Beobachtungsfehler, 3 Solverfehler).}
+  \label{tab:appC_c03}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & G 9,4 & G 1,22 & T & \texttt{LIQSS2} & T & T & T \\
+    \texttt{CHEQSS2} & G 41,5 & G 8,37 & G 1,68 & \texttt{LIQSS3} & G 72,9 & G 24,7 & G 4,59 \\
+    \texttt{CHEQSS3} & G 19,9 & G 10,2 & G 2,16 & \texttt{MLIQSS1} & G 77,2 & G 19,1 & T \\
+    \texttt{CQSS1} & F & F & F & \texttt{MLIQSS2} & T & T & T \\
+    \texttt{ELIQSS1} & G 9,4 & G 1,22 & \textbf{B 0,199} & \texttt{MLIQSS3} & G 72,9 & G 24,7 & G 4,59 \\
+    \texttt{ELIQSS2} & G 28,6 & G 4,39 & G 1,11 & \texttt{QSS1} & G 96 & G 20,4 & G 4,19 \\
+    \texttt{ELIQSS3} & G 45 & G 5,15 & \textbf{B 0,692} & \texttt{QSS2} & G 40,7 & G 7,74 & G 1,9 \\
+    \texttt{LIQSS-BDF} & T & T & T & \texttt{QSS3} & T & T & T \\
+    \texttt{LIQSS1} & G 77,2 & G 19,1 & T & \texttt{QSS4} & T & T & T \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C03):} \texttt{EULER} G~1,07; \texttt{RK4} \textbf{B~4,58e-11}; \texttt{RK45} \textbf{B~1,06e-6}.
+
+\subsection{C05 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C05}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C05 (0 bestanden, 7 \"uber Budget, 32 Zeitlimit, 13 Beobachtungsfehler, 5 Solverfehler).}
+  \label{tab:appC_c05}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & G 135 & G 16,2 & T & \texttt{LIQSS2} & T & T & T \\
+    \texttt{CHEQSS2} & E & T & E & \texttt{LIQSS3} & E & E & E \\
+    \texttt{CHEQSS3} & T & T & T & \texttt{MLIQSS1} & E & E & T \\
+    \texttt{CQSS1} & F & F & F & \texttt{MLIQSS2} & T & T & T \\
+    \texttt{ELIQSS1} & G 135 & G 16,2 & T & \texttt{MLIQSS3} & E & E & E \\
+    \texttt{ELIQSS2} & E & T & T & \texttt{QSS1} & T & T & T \\
+    \texttt{ELIQSS3} & T & T & T & \texttt{QSS2} & T & T & T \\
+    \texttt{LIQSS-BDF} & G 191 & G 39,5 & G 7,57 & \texttt{QSS3} & T & T & T \\
+    \texttt{LIQSS1} & E & E & T & \texttt{QSS4} & T & T & T \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C05):} \texttt{EULER} F; \texttt{RK4} T; \texttt{RK45} F. (Mit $\rtol \le 10^{-5}$ und Ereignissteuerung bestehen \texttt{Radau~IIA}, \texttt{ESDIRK32} und \texttt{BDF} in der 138er-Steifigkeitsstudie.)
+
+\subsection{C07 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C07}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C07 (26 bestanden, 27 \"uber Budget, 4 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
+  \label{tab:appC_c07}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & \textbf{B 0,872} & \textbf{B 0,0805} & T & \texttt{LIQSS2} & G 17,9 & G 3,35 & \textbf{B 0,626} \\
+    \texttt{CHEQSS2} & G 7,71 & G 1,39 & \textbf{B 0,238} & \texttt{LIQSS3} & G 27,2 & G 5,18 & \textbf{B 0,947} \\
+    \texttt{CHEQSS3} & G 6,41 & G 1,28 & \textbf{B 0,351} & \texttt{MLIQSS1} & G 16,2 & G 3 & T \\
+    \texttt{CQSS1} & \textbf{B 0,249} & \textbf{B 0,0123} & \textbf{B 0,000444} & \texttt{MLIQSS2} & G 15,7 & G 3,35 & \textbf{B 0,626} \\
+    \texttt{ELIQSS1} & \textbf{B 0,872} & \textbf{B 0,0805} & T & \texttt{MLIQSS3} & G 26,7 & G 5,18 & \textbf{B 0,947} \\
+    \texttt{ELIQSS2} & G 7,19 & G 1,65 & \textbf{B 0,319} & \texttt{QSS1} & G 14,4 & G 2,88 & \textbf{B 0,566} \\
+    \texttt{ELIQSS3} & G 3,81 & \textbf{B 0,822} & \textbf{B 0,166} & \texttt{QSS2} & G 8,36 & G 1,58 & \textbf{B 0,295} \\
+    \texttt{LIQSS-BDF} & \textbf{B 0,0121} & \textbf{B 0,0121} & \textbf{B 0,0121} & \texttt{QSS3} & G 7,13 & G 1,49 & \textbf{B 0,269} \\
+    \texttt{LIQSS1} & G 16,2 & G 3 & T & \texttt{QSS4} & G 3,29 & \textbf{B 0,765} & \textbf{B 0,217} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C07):} \texttt{EULER} G~4,19; \texttt{RK4} \textbf{B~3,78e-9}; \texttt{RK45} \textbf{B~3,25e-6}.
+
+\subsection{C09 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C09}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C09 (46 bestanden, 11 \"uber Budget, 0 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
+  \label{tab:appC_c09}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & G 1,26 & \textbf{B 0,0517} & \textbf{B 0,00158} & \texttt{LIQSS2} & G 2,6 & \textbf{B 0,514} & \textbf{B 0,0994} \\
+    \texttt{CHEQSS2} & G 2,37 & \textbf{B 0,416} & \textbf{B 0,0582} & \texttt{LIQSS3} & G 2,58 & \textbf{B 0,517} & \textbf{B 0,103} \\
+    \texttt{CHEQSS3} & G 2,3 & \textbf{B 0,409} & \textbf{B 0,0652} & \texttt{MLIQSS1} & \textbf{B 0,923} & \textbf{B 0,138} & \textbf{B 0,0269} \\
+    \texttt{CQSS1} & \textbf{B 0,038} & \textbf{B 0,00194} & \textbf{B 7,8e-5} & \texttt{MLIQSS2} & G 2,6 & \textbf{B 0,514} & \textbf{B 0,0994} \\
+    \texttt{ELIQSS1} & G 1,26 & \textbf{B 0,0517} & \textbf{B 0,00158} & \texttt{MLIQSS3} & G 2,58 & \textbf{B 0,517} & \textbf{B 0,103} \\
+    \texttt{ELIQSS2} & G 2,4 & \textbf{B 0,44} & \textbf{B 0,0714} & \texttt{QSS1} & \textbf{B 0,539} & \textbf{B 0,129} & \textbf{B 0,0265} \\
+    \texttt{ELIQSS3} & G 2,38 & \textbf{B 0,451} & \textbf{B 0,0816} & \texttt{QSS2} & \textbf{B 0,0117} & \textbf{B 0,0117} & \textbf{B 0,0117} \\
+    \texttt{LIQSS-BDF} & G 1,12 & \textbf{B 0,221} & \textbf{B 0,042} & \texttt{QSS3} & \textbf{B 0,00015} & \textbf{B 0,00015} & \textbf{B 0,00015} \\
+    \texttt{LIQSS1} & \textbf{B 0,923} & \textbf{B 0,138} & \textbf{B 0,0269} & \texttt{QSS4} & \textbf{B 4,42e-6} & \textbf{B 4,42e-6} & \textbf{B 4,42e-6} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C09):} \texttt{EULER} \textbf{B~0,0265}; \texttt{RK4} \textbf{B~2,19e-11}; \texttt{RK45} \textbf{B~4,02e-9}.
+
+\subsection{C11 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C11}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C11 (49 bestanden, 4 \"uber Budget, 4 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
+  \label{tab:appC_c11}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & \textbf{B 0,494} & \textbf{B 0,0255} & T 0,00258 & \texttt{LIQSS2} & \textbf{B 0,999} & \textbf{B 0,21} & \textbf{B 0,04} \\
+    \texttt{CHEQSS2} & \textbf{B 0,302} & \textbf{B 0,089} & \textbf{B 0,0161} & \texttt{LIQSS3} & G 1,52 & \textbf{B 0,307} & \textbf{B 0,0619} \\
+    \texttt{CHEQSS3} & G 1,32 & \textbf{B 0,213} & \textbf{B 0,0284} & \texttt{MLIQSS1} & \textbf{B 0,45} & \textbf{B 0,084} & T \\
+    \texttt{CQSS1} & \textbf{B 0,287} & \textbf{B 0,0309} & \textbf{B 0,00262} & \texttt{MLIQSS2} & \textbf{B 0,999} & \textbf{B 0,21} & \textbf{B 0,04} \\
+    \texttt{ELIQSS1} & \textbf{B 0,494} & \textbf{B 0,0255} & T 0,00258 & \texttt{MLIQSS3} & G 1,52 & \textbf{B 0,307} & \textbf{B 0,0619} \\
+    \texttt{ELIQSS2} & \textbf{B 0,483} & \textbf{B 0,116} & \textbf{B 0,0186} & \texttt{QSS1} & \textbf{B 0,693} & \textbf{B 0,167} & \textbf{B 0,0371} \\
+    \texttt{ELIQSS3} & G 1,42 & \textbf{B 0,266} & \textbf{B 0,0468} & \texttt{QSS2} & \textbf{B 0,482} & \textbf{B 0,0852} & \textbf{B 0,019} \\
+    \texttt{LIQSS-BDF} & \textbf{B 0,000374} & \textbf{B 0,000181} & \textbf{B 0,000181} & \texttt{QSS3} & \textbf{B 0,0576} & \textbf{B 0,0437} & \textbf{B 0,00488} \\
+    \texttt{LIQSS1} & \textbf{B 0,45} & \textbf{B 0,084} & T & \texttt{QSS4} & \textbf{B 0,00201} & \textbf{B 0,00201} & \textbf{B 0,00201} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C11):} \texttt{EULER} \textbf{B~0,192}; \texttt{RK4} \textbf{B~1,73e-11}; \texttt{RK45} \textbf{B~1,71e-8}. Bei Zeitlimit (\textbf{T}) bleibt ein ggf.\ gespeicherter Vorlaufwert unverwertbar.
+
+\subsection{C12 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C12}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C12 (51 bestanden, 0 \"uber Budget, 6 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
+  \label{tab:appC_c12}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & \textbf{B 1,78e-12} & \textbf{B 1,78e-12} & T & \texttt{LIQSS2} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \texttt{CHEQSS2} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} & \texttt{LIQSS3} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \texttt{CHEQSS3} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} & \texttt{MLIQSS1} & \textbf{B 1,78e-12} & \textbf{B 1,78e-12} & T \\
+    \texttt{CQSS1} & \textbf{B 0} & \textbf{B 0} & T 2,59e-10 & \texttt{MLIQSS2} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \texttt{ELIQSS1} & \textbf{B 1,78e-12} & \textbf{B 1,78e-12} & T & \texttt{MLIQSS3} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \texttt{ELIQSS2} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} & \texttt{QSS1} & \textbf{B 2,66e-12} & \textbf{B 2,66e-12} & \textbf{B 3,27e-10} \\
+    \texttt{ELIQSS3} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} & \texttt{QSS2} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \texttt{LIQSS-BDF} & \textbf{B 8,88e-13} & \textbf{B 4,44e-13} & \textbf{B 2,22e-13} & \texttt{QSS3} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \texttt{LIQSS1} & \textbf{B 1,78e-12} & T & T & \texttt{QSS4} & \textbf{B 0} & \textbf{B 0} & \textbf{B 0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C12):} \texttt{EULER} \textbf{B~2e-11}; \texttt{RK4} \textbf{B~2e-11}; \texttt{RK45} \textbf{B~0}.
+
+\subsection{C13 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C13}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C13 (2 bestanden, 38 \"uber Budget, 13 Zeitlimit, 0 Beobachtungsfehler, 4 Solverfehler).}
+  \label{tab:appC_c13}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & G 20,1 & T & T & \texttt{LIQSS2} & G 181 & G 77,1 & T \\
+    \texttt{CHEQSS2} & G 93,2 & G 27,3 & G 6,2 & \texttt{LIQSS3} & G 474 & G 49,4 & G 7,45 \\
+    \texttt{CHEQSS3} & G 51,3 & G 11,1 & G 2,52 & \texttt{MLIQSS1} & G 134 & T & T \\
+    \texttt{CQSS1} & F & F & F & \texttt{MLIQSS2} & G 139 & G 72,7 & T \\
+    \texttt{ELIQSS1} & G 20,1 & T & T & \texttt{MLIQSS3} & G 366 & G 35,8 & G 7,21 \\
+    \texttt{ELIQSS2} & G 67,2 & G 28,9 & T 5,52 & \texttt{QSS1} & G 130 & G 23,5 & F \\
+    \texttt{ELIQSS3} & G 92,4 & G 19,6 & G 2,74 & \texttt{QSS2} & G 148 & G 33,7 & G 7,02 \\
+    \texttt{LIQSS-BDF} & G 179 & T & T & \texttt{QSS3} & G 53,4 & G 10,1 & G 2,22 \\
+    \texttt{LIQSS1} & G 134 & T & T & \texttt{QSS4} & G 49,1 & G 19,5 & G 3,26 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C13):} \texttt{EULER} G~85,7; \texttt{RK4} \textbf{B~2,61e-5}; \texttt{RK45} \textbf{B~2,06e-5}. (\emph{Korrektur gem\"a{\ss} \texttt{M0-P3-006}:} In \tabref{tab:appC_c13} tr\"agt \texttt{ELIQSS2(0,0002)} den gespeicherten Timeout-Vorlaufwert \texttt{T~5,52}, w\"ahrend \texttt{CHEQSS1(0,001)} ein reines \texttt{T} ohne Vorlaufwert aufweist.)
+
+\subsection{C21 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
+\label{subsec:appC_C21}
+
+\begin{table}[htbp]
+  \centering
+  \caption{456er-Archivmatrix f\"ur C21-H\"upfball (46 bestanden, 7 \"uber Budget, 4 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
+  \label{tab:appC_c21}
+  \scriptsize
+  \begin{tabular}{@{}llll|llll@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} & \textbf{Verfahren} & \textbf{0,005} & \textbf{0,001} & \textbf{0,0002} \\
+    \midrule
+    \texttt{CHEQSS1} & \textbf{B 0,00885} & \textbf{B 0,00171} & T & \texttt{LIQSS2} & \textbf{B 9,99e-11} & \textbf{B 1,71e-9} & \textbf{B 7,37e-11} \\
+    \texttt{CHEQSS2} & \textbf{B 9,77e-10} & \textbf{B 7,27e-10} & \textbf{B 6,09e-10} & \texttt{LIQSS3} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} \\
+    \texttt{CHEQSS3} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \texttt{MLIQSS1} & G 17,1 & G 3,42 & T \\
+    \texttt{CQSS1} & \textbf{B 0,00456} & \textbf{B 0,000499} & \textbf{B 1,98e-5} & \texttt{MLIQSS2} & \textbf{B 9,99e-11} & \textbf{B 1,71e-9} & \textbf{B 7,37e-11} \\
+    \texttt{ELIQSS1} & \textbf{B 0,00885} & \textbf{B 0,00171} & T & \texttt{MLIQSS3} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} \\
+    \texttt{ELIQSS2} & \textbf{B 1,2e-9} & \textbf{B 1,86e-10} & \textbf{B 9,5e-10} & \texttt{QSS1} & G 17,1 & G 3,43 & \textbf{B 0,685} \\
+    \texttt{ELIQSS3} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \texttt{QSS2} & \textbf{B 4,05e-7} & \textbf{B 1,68e-7} & \textbf{B 7,06e-8} \\
+    \texttt{LIQSS-BDF} & \textbf{B 2,02e-9} & \textbf{B 5,85e-10} & \textbf{B 2,27e-9} & \texttt{QSS3} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} & \textbf{B 2,29e-10} \\
+    \texttt{LIQSS1} & G 17,1 & G 3,42 & T & \texttt{QSS4} & \textbf{B 6,15e-6} & \textbf{B 6,15e-6} & \textbf{B 6,15e-6} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textbf{Klassische Kontrollen (C21):} \texttt{EULER} G~12; \texttt{RK4} \textbf{B~2,44e-11}; \texttt{RK45} \textbf{B~1,17e-10}.
+
+% =============================================================================
+\section{Ereignisschranken, DAE-Astfortsetzung und Stabilit\"atsbeweise}
+\label{sec:appC_ereignis_dae}
+% =============================================================================
+
+\subsection{Wurzelnachweis und gesch\"utzte Lageeinschlie{\ss}ung}
+\label{subsec:appC_wurzel}
+
+\begin{satzbox}[Nullstelleneinschlie{\ss}ung mit Durchgangsschranke]
+\label{satz:appC_root}
+Sei $G(t) = g(t, \statevec{x}(t))$ stetig auf $[a, b]$ und erf\"ulle die nach au{\ss}en gerundeten Intervallschranken $\overline{G}(a) < 0 < \underline{G}(b)$. Dann existiert mindestens eine Nullstelle $t_* \in (a, b)$. Gilt zus\"atzlich $G'(t) \ge m > 0$ auf $(a, b)$, so ist $t_*$ eindeutig, und f\"ur jede N\"aherung $\hat{t} \in [a, b]$ mit $\abs{G(\hat{t})} \le \varepsilon$ folgt
+\begin{equation}
+  \abs{\hat{t} - t_*} \le \frac{\varepsilon}{m}.
+  \label{eq:appC_root_bound}
+\end{equation}
+\end{satzbox}
+
+\begin{proof}
+Aus $G(a) \le \overline{G}(a) < 0 < \underline{G}(b) \le G(b)$ liefert der Zwischenwertsatz ein $t_* \in (a, b)$ mit $G(t_*) = 0$. Bei $G' \ge m > 0$ ist $G$ streng monoton wachsend, also $t_*$ eindeutig. Nach dem Mittelwertsatz existiert ein $\xi$ zwischen $\hat{t}$ und $t_*$ mit $G(\hat{t}) - G(t_*) = G'(\xi)(\hat{t} - t_*)$. Da $G(t_*) = 0$ und $\abs{G'(\xi)} \ge m$, folgt $\abs{\hat{t} - t_*} = \abs{G(\hat{t})}/\abs{G'(\xi)} \le \varepsilon/m$. Bei $m = 0{,}2\unit{m/s}$ und $\varepsilon = 0{,}1\unit{mm}$ betr\"agt der Zeitfehler h\"ochstens $0{,}5\unit{ms}$. Bei gleichem Vorzeichen an beiden R\"andern ($G(a)>0, G(b)>0$) k\"onnen zwei Durchg\"ange im Inneren liegen (\volref[Kap.~II.5]{II}{ch:II_5}, \texttt{EventBracket}).
+\end{proof}
+
+\subsection{Station\"arer DAE-Ast und Verlust der Regularit\"at}
+\label{subsec:appC_dae_ast}
+
+Sei $g(t, \statevec{x}, \statevec{z}) = \zero$ stetig differenzierbar mit invertierbarer Jacobi-Matrix $g_{\statevec{z}}$ am Startpunkt. Nach dem Satz \"uber implizite Funktionen existiert lokal ein eindeutiger glatter Ast $\statevec{z} = \zeta(t, \statevec{x})$ mit
+\begin{equation}
+  \tdot{\statevec{z}} = -g_{\statevec{z}}^{-1}\bigl(g_t + g_{\statevec{x}}\tdot{\statevec{x}}\bigr),
+  \label{eq:appC_dae_tangent}
+\end{equation}
+wobei $g_{\statevec{x}}\tdot{\statevec{x}}$ das Matrix-Vektor-Produkt von $g_{\statevec{x}}$ mit $\tdot{\statevec{x}}$ bezeichnet. Eine uniforme Schranke an $\norm{g_{\statevec{z}}^{-1}}$ erlaubt die schrittweise Astfortsetzung. F\"ur die Faltengleichung $g(x, z) = z^2 - x = 0$ gilt $g_z = 2z$, sodass an $x = z = 0$ die Regularit\"at zusammenbricht.
+
+\textbf{Warum der Astparameter z\"ahlt (Verortung nach \texttt{M0-P3-008}):} Beim Beispiel $z^2 - x = 0$ w\"achst $\abs{\mathrm{d}z/\mathrm{d}x} = 1/(2\abs{z})$ auf beiden offenen \"Asten unbeschr\"ankt, w\"ahrend die geometrische Kurve durch $(x(s), z(s)) = (s^2, s)$ glatt parametrisiert ist. Ob eine physikalische, in der Zeit $t$ orientierte DAE-L\"osung (wie bei der Shockley-Diode in \texttt{C21}, \volref[Kap.~III.2]{III}{subsec:III_2_c15_c17r_c21}) die Falte erreicht, entscheidet erst die gekoppelte Differentialgleichung f\"ur $x(t)$.
+
+\subsection{Schnelle St\"orungen und lineare Stabilit\"at \"uber viele Schritte}
+\label{subsec:appC_stabilitaet}
+
+F\"ur die Differenzmode $d' = -a\,d$ ($a = 1000\unit{s}^{-1}$) besitzen zwei Bahnen mit Anfangsabweichung $\delta_0$ nach $n$ Schritten der Weite $h$ exakt den Abstand $\mathrm{e}^{-a n h}\abs{\delta_0}$. Ein lineares Einschrittverfahren mit Stabilit\"atsfunktion $R(z)$ liefert induktiv durch Subtraktion beider Schrittgleichungen $\delta_n = R(-ah)^n \delta_0$. Stabile D\"ampfung verlangt $\abs{R(-ah)} \le 1$ (bzw.\ $< 1$). Bei $h = 3\unit{ms}$ ($z = -3$) ergibt explizites Euler $R(-3) = 1 - 3 = -2$ (Vorzeichenwechsel und Verdopplung je Schritt), w\"ahrend implizites Euler $R(-3) = 1/4$ (gegen\"uber $\mathrm{e}^{-3} \approx 0{,}04979$) liefert.
+
+% =============================================================================
+\section{Intervallarithmetik und Gronwall-Defektschranke}
+\label{sec:appC_intervall_gronwall}
+% =============================================================================
+
+\subsection{Intervall-Horner-Schema f\"ur dichte Polynomausgaben}
+\label{subsec:appC_horner}
+
+In \texttt{Radau}, \texttt{RK45} (quartisch) und \texttt{BDF} (Differenzenhistorie) wird ein Ausgabepolynom auf normierter Schrittkoordinate $s = (t - t_n)/h \in [0, 1]$ in Horner-Form $p(s) = \sum_{k=0}^{d} a_k s^k$ mit nach au{\ss}en gerundeten Intervalloperationen ausgewertet. Am Beispiel $p(s) = s^2 - s + \frac{3}{16} = (s - \frac{1}{4})(s - \frac{3}{4})$ liefert naives Intervall-Horner auf $[0, 1]$ die grobe H\"ulle $[-\frac{13}{16}, \frac{3}{16}]$. Unterteilung auf $[1/8, 3/8]$ ergibt an den R\"andern $p(1/8) = +\frac{5}{64} > 0$ und $p(3/8) = -\frac{3}{64} < 0$, w\"ahrend das Ableitungsintervall $2[1/8, 3/8] - 1 = [-3/4, -1/4] < 0$ strikt negativ bleibt --- damit ist die erste Nullstelle $s_1 = 1/4$ eindeutig isoliert (Analogie auf $[5/8, 7/8]$ f\"ur $s_2 = 3/4$, pr\"ufbar mit exakter Rationalarithmetik in \texttt{labs/core\_bachelor}).
+
+\subsection{Vollst\"andiger Beweis der Gronwall-Defektschranke (\texttt{M0-P3-010})}
+\label{subsec:appC_gronwall}
+
+\begin{satzbox}[A-posteriori-Bahnfehlerschranke f\"ur dichte Ausgabepolynome]
+\label{satz:appC_gronwall}
+Sei $\statevec{x}(t)$ L\"osung von $\tdot{\statevec{x}} = \statevec{f}(t, \statevec{x})$ auf $[0, T]$, sei $\statevec{p}(t)$ eine st\"uckweise glatte N\"aherungskurve mit Anfangsfehler $\norm{\statevec{x}(0) - \statevec{p}(0)} \le e_0$, Defektschranke $\norm{\tdot{\statevec{p}}(t) - \statevec{f}(t, \statevec{p}(t))} \le d$ f\"ur alle $t \in [0, T]$ und Lipschitz-Konstante $L \ge 0$ von $\statevec{f}$ bez\"uglich $\statevec{x}$ auf einer konvexen H\"ulle beider Bahnen. Dann gilt f\"ur alle $t \in [0, T]$:
+\begin{equation}
+  \norm{\statevec{x}(t) - \statevec{p}(t)} \le
+  \begin{cases}
+    \mathrm{e}^{Lt} e_0 + \dfrac{d}{L}\bigl(\mathrm{e}^{Lt} - 1\bigr), & L > 0, \\[6pt]
+    e_0 + d t, & L = 0.
+  \end{cases}
+  \label{eq:appC_gronwall_bound}
+\end{equation}
+\end{satzbox}
+
+\begin{proof}
+Setze die Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$. Integration der Identit\"at $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt mit der Dreiecksungleichung und der Lipschitz-Bedingung die Integralgleichung
+\[
+  \norm{\statevec{e}(t)} \le \norm{\statevec{e}(0)} + \int_0^t \bigl(L\norm{\statevec{e}(s)} + d\bigr)\dd s
+  \le e_0 + d t + L\int_0^t \norm{\statevec{e}(s)}\dd s.
+\]
+F\"ur $L = 0$ steht damit unmittelbar $\norm{\statevec{e}(t)} \le e_0 + dt$. F\"ur $L > 0$ setze $u(t) = \int_0^t \norm{\statevec{e}(s)}\dd s$, sodass $u'(t) = \norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ mit $u(0) = 0$ gilt. Multiplikation mit dem integrierenden Faktor $\mathrm{e}^{-Lt}$ ergibt
+\[
+  \dderiv{}{t}\bigl(\mathrm{e}^{-Lt} u(t)\bigr) = \mathrm{e}^{-Lt}\bigl(u'(t) - L u(t)\bigr) \le \mathrm{e}^{-Lt}(e_0 + dt).
+\]
+Integration von $0$ bis $t$ liefert (via partieller Integration von $\int_0^t s\mathrm{e}^{-Ls}\dd s = -\frac{t}{L}\mathrm{e}^{-Lt} + \frac{1}{L^2}(1 - \mathrm{e}^{-Lt})$):
+\[
+  \mathrm{e}^{-Lt} u(t) \le \frac{e_0}{L}\bigl(1 - \mathrm{e}^{-Lt}\bigr) - \frac{d t}{L}\mathrm{e}^{-Lt} + \frac{d}{L^2}\bigl(1 - \mathrm{e}^{-Lt}\bigr)
+  \implies u(t) \le \frac{e_0}{L}(\mathrm{e}^{Lt} - 1) - \frac{dt}{L} + \frac{d}{L^2}(\mathrm{e}^{Lt} - 1).
+\]
+Einsetzen in $\norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ k\"urzt $-dt + dt = 0$ sowie $-e_0 + e_0 = 0$ exakt heraus und ergibt \glref{eq:appC_gronwall_bound}.
+\end{proof}
+
+% =============================================================================
+\section{Python- und C++20-Schnittstellenvertr\"age}
+\label{sec:appC_vertraege}
+% =============================================================================
+
+\noindent
+Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt feste Puffergr\"o{\ss}en per \texttt{std::span<const double, 1>} ohne versteckte Seitenzust\"ande:
+
+\begin{lstlisting}[language=C++,caption={Verifizierter C++20-RHS-Vertrag (\texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp}).}]
+#include <array>
+#include <cassert>
+#include <span>
+
+void rhs(double, std::span<const double, 1> y,
+         std::span<double, 1> rate) { rate[0] = -2.0 * y[0]; }
+
+int main() {
+    std::array<double, 1> y{0.5}, rate{};
+    rhs(0.25, y, rate);
+    assert(rate[0] == -1.0 && y[0] == 0.5);
+}
+\end{lstlisting}
+
+\noindent
+Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen \texttt{cavity\_d2q9.cpp} (D2Q9-BGK mit Halbweg-Bounce-Back), \texttt{gruppen\_qss34.cpp} (gruppiertes QSS3/4 f\"ur gekoppelte Felder) sowie \texttt{calendar\_bench.cpp} (Heap- und Calendar-Queue-Laufzeitvergleiche), jeweils \"ubersetzt mit \texttt{-std=c++20 -O2 -Wall -Wextra -Werror}.
+
+% =============================================================================
+\section{Stabilit\"ats- und Konvergenztabelle \"uber Band~I--III}
+\label{sec:appC_konvergenz}
+% =============================================================================
+
+\begin{table}[htbp]
+  \centering
+  \caption{Zusammenfassung der Stabilit\"atsfunktionen, Ordnungen und Einsatzgrenzen aller kanonischen Verfahren (Band~I--III).}
+  \label{tab:appC_stabilitaet_konvergenz}
+  \scriptsize
+  \begin{tabularx}{\linewidth}{@{}lllX@{}}
+    \toprule
+    \textbf{Verfahren} & \textbf{Ordnung} & \textbf{Stabilit\"at / Eigenschaft} & \textbf{Einsatzgebiet \& typische Grenze} \\
+    \midrule
+    Expliziter Euler & $p = 1$ & $R(z) = 1 + z$, $\abs{z+1} \le 1$ & Didaktische Basis; $+4\,\%$ Energiedrift beim Oszillator \\
+    Klassisches RK4 & $p = 4$ & $R(z) = \sum_{k=0}^{4} z^k/k!$ & Glatte, nichtsteife ODEs; feste Schrittweite ohne Fehlersch\"atzer \\
+    \texttt{BS3(2)} / \texttt{DP5(4)} (\texttt{RK45}) & $3(2)$ / $5(4)$ & FSAL, PI-Regler, Hermite-Ausgabe & Standard-AWPs; \texttt{BS3(2)} hat Blindstelle $R_2(-1) = R_3(-1)$ \\
+    Impliziter Euler & $p = 1$ & $R(z) = (1 - z)^{-1}$, A-/L-stabil & Stark ged\"ampfte steife Systeme; hohe numerische D\"ampfung \\
+    Trapezregel & $p = 2$ & $R(z) = \frac{1+z/2}{1-z/2}$, A-stabil & Nicht L-stabil ($R(-\infty) = -1$: schwingende steife Moden) \\
+    \texttt{ESDIRK32} / \texttt{Radau~IIA} & $3(2)$ / $5(3)$ & L-stabil ($R(\infty) = 0$) & Steife ODEs und Index-1-DAEs (\texttt{C01}, \texttt{C05}, \texttt{C21}) \\
+    \texttt{BDF(1..5)} / \texttt{IDAS} & $1$--$5$ & $A(\alpha)$-stabil ($\alpha \approx 51{,}8^\circ$ bei $k=5$) & Steife ODEs/DAEs gro{\ss}er Dimension; Historie bei Reset neu starten \\
+    St\"ormer--Verlet / \texttt{RATTLE} & $p = 2$ & Symplektisch, zeitreversibel & Hamiltonsche Langzeitbahnen und Index-3-Mechanik (\texttt{C07}) \\
+    \texttt{QSS1}--\texttt{QSS4} & $1$--$4$ & Ereignisgetrieben ($\dq$, Hysterese) & D\"unn gekoppelte Systeme (\texttt{C09}, \texttt{C12}); nicht f\"ur steife Ringe \\
+    \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle in v10.0 behoben \\
+    \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2, \Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

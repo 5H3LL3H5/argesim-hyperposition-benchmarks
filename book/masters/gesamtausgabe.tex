@@ -1,0 +1,165 @@
+% =============================================================================
+% Gesamtausgabe-Master: Band I, Band II, Band III & Anhaenge A-F
+% Output PDF: docs/ARGESIM_SOLVER_STUDY.pdf
+% Pure 7-bit ASCII LaTeX source compiled via XeLaTeX + BibTeX.
+% =============================================================================
+
+\documentclass[11pt,a4paper,twoside,openany]{book}
+
+\IfFileExists{book/canonical/preamble.tex}{%
+  \input{book/canonical/preamble.tex}%
+}{%
+  \input{preamble.tex}%
+}
+\IfFileExists{book/canonical/notation.tex}{%
+  \input{book/canonical/notation.tex}%
+}{%
+  \input{notation.tex}%
+}
+
+\gesamtausgabetrue
+\setcurrentband{I--III}{Gesamtausgabe --- B\"ande~I--III}
+\graphicspath{%
+  {/work/book/canonical/band1/}{book/canonical/band1/}{/work/book/figures/band1/}{book/figures/band1/}%
+  {/work/book/canonical/band2/}{book/canonical/band2/}{/work/book/figures/band2/}{book/figures/band2/}%
+  {/work/book/canonical/band3/}{book/canonical/band3/}{/work/book/figures/band3/}{book/figures/band3/}%
+}
+
+\hypersetup{
+  pdftitle={Numerische Simulation dynamischer Systeme -- Gesamtausgabe (Baende I-III)},
+  pdfauthor={Christian Stenzel},
+  pdfsubject={Grundlagen, Solvertechnik, ARGESIM-Vergleichsstudien, Scientific Machine Learning und Regelung}
+}
+
+\begin{document}
+
+\frontmatter
+
+% --- Titelseite Gesamtausgabe ------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{12mm}
+  {\sffamily\fontsize{11}{14}\selectfont\color{argesea}\MakeUppercase{Lehr- und Forschungswerk $\cdot$ Gesamtausgabe (v10.0)}}\\[6mm]
+  {\sffamily\bfseries\fontsize{28}{34}\selectfont\color{argenavy}Numerische Simulation\\dynamischer Systeme}\\[4mm]
+  {\sffamily\fontsize{16}{21}\selectfont\color{argeink}Gesamtausgabe: Grundlagen (Band~I),\\Solvertechnik (Band~II) sowie Anwendungen, SciML und Regelung (Band~III)}\\[8mm]
+  {\color{argerule}\rule{\linewidth}{1.2pt}}\\[8mm]
+  {\sffamily\fontsize{12}{16}\selectfont\color{argeslate}Christian Stenzel}\\[16mm]
+
+  \begin{tcolorbox}[
+    enhanced,
+    colback=argelightsea,
+    colframe=argesea,
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=2pt,
+    left=10pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt
+  ]
+    {\sffamily\bfseries\color{argenavy}Kanonische Gesamtausgabe (B\"ande~I--III \& Anh\"ange~A--F)}\\[4pt]
+    {\small Diese Einzelquellen-Gesamtausgabe vereint alle 34 Fachkapitel --- Band~I (Grundlagen, Kapitel~I.1--I.10), Band~II (Solvertechnik, Kapitel~II.1--II.12) und Band~III (Anwendungen, Benchmarks, Neural Operators und Regelung, Kapitel~III.1--III.12) --- zusammen mit den Anh\"angen~A--F: Notation und Glossar~(A), vollst\"andiger ARGESIM-Referenzkatalog und Alt-Neu-Migration~(B), mathematische Beweise, 456-Matrix und Softwarevertr\"age~(C), Neural-Operator-Tabellen und negative Resultate~(D), ausf\"uhrliche Musterl\"osungen zu allen drei B\"anden~(E) sowie Rechenstand, Preprint-Register und gepr\"uftes Literaturverzeichnis~(F).}
+  \end{tcolorbox}
+
+  \vfill
+  {\sffamily\small\color{argeslate}ARGESIM-Benchmark-Projekt $\cdot$ Kanonische Einzelquellen-LaTeX-Ausgabe}
+\end{titlepage}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% --- Vorworte der drei Baende ------------------------------------------------
+\IfFileExists{book/canonical/band1/00_frontmatter.tex}{%
+  \input{book/canonical/band1/00_frontmatter.tex}%
+}{%
+  \input{band1/00_frontmatter.tex}%
+}
+
+\clearpage
+\IfFileExists{book/canonical/band2/00_frontmatter.tex}{%
+  \input{book/canonical/band2/00_frontmatter.tex}%
+}{%
+  \input{band2/00_frontmatter.tex}%
+}
+
+\clearpage
+\IfFileExists{book/canonical/band3/00_frontmatter.tex}{%
+  \input{book/canonical/band3/00_frontmatter.tex}%
+}{%
+  \input{band3/00_frontmatter.tex}%
+}
+
+\mainmatter
+
+% =============================================================================
+% BAND I -- GRUNDLAGEN (I.1 bis I.10)
+% =============================================================================
+\part{Band~I --- Grundlagen: Modellierung und numerische L\"osungsverfahren}
+\label{part:band1}
+
+\IfFileExists{book/canonical/band1/ch01_motivation_modellierung.tex}{\input{book/canonical/band1/ch01_motivation_modellierung.tex}}{\input{ch01_motivation_modellierung.tex}}
+\IfFileExists{book/canonical/band1/ch02_phaenomene_zu_modellen.tex}{\input{book/canonical/band1/ch02_phaenomene_zu_modellen.tex}}{\input{ch02_phaenomene_zu_modellen.tex}}
+\IfFileExists{book/canonical/band1/ch03_mathematische_grundlagen.tex}{\input{book/canonical/band1/ch03_mathematische_grundlagen.tex}}{\input{ch03_mathematische_grundlagen.tex}}
+\IfFileExists{book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex}{\input{book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex}}{\input{ch04_dynamische_systeme_zustandsraum.tex}}
+\IfFileExists{book/canonical/band1/ch05_ode_explizit.tex}{\input{book/canonical/band1/ch05_ode_explizit.tex}}{\input{ch05_ode_explizit.tex}}
+\IfFileExists{book/canonical/band1/ch06_rk_adaptiv.tex}{\input{book/canonical/band1/ch06_rk_adaptiv.tex}}{\input{ch06_rk_adaptiv.tex}}
+\IfFileExists{book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex}{\input{book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex}}{\input{ch07_stabilitaet_steifheit_implizit.tex}}
+\IfFileExists{book/canonical/band1/ch08_dae_zwangsbedingungen.tex}{\input{book/canonical/band1/ch08_dae_zwangsbedingungen.tex}}{\input{ch08_dae_zwangsbedingungen.tex}}
+\IfFileExists{book/canonical/band1/ch09_hybride_systeme.tex}{\input{book/canonical/band1/ch09_hybride_systeme.tex}}{\input{ch09_hybride_systeme.tex}}
+\IfFileExists{book/canonical/band1/ch10_pde_mol_auswahl.tex}{\input{book/canonical/band1/ch10_pde_mol_auswahl.tex}}{\input{ch10_pde_mol_auswahl.tex}}
+
+% =============================================================================
+% BAND II -- SOLVERTECHNIK (II.1 bis II.12)
+% =============================================================================
+\part{Band~II --- Solvertechnik: Algorithmen, Architekturen und HPC}
+\label{part:band2}
+
+\IfFileExists{book/canonical/band2/ch11_softwarearchitektur.tex}{\input{book/canonical/band2/ch11_softwarearchitektur.tex}}{\input{ch11_softwarearchitektur.tex}}
+\IfFileExists{book/canonical/band2/ch12_ode_solver_adaptiv.tex}{\input{book/canonical/band2/ch12_ode_solver_adaptiv.tex}}{\input{ch12_ode_solver_adaptiv.tex}}
+\IfFileExists{book/canonical/band2/ch13_implizit_jacobi_linear.tex}{\input{book/canonical/band2/ch13_implizit_jacobi_linear.tex}}{\input{ch13_implizit_jacobi_linear.tex}}
+\IfFileExists{book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex}{\input{book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex}}{\input{ch14_dae_solver_zwangsbedingungen.tex}}
+\IfFileExists{book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex}{\input{book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex}}{\input{ch15_ereignislokalisierung_hybrid.tex}}
+\IfFileExists{book/canonical/band2/ch16_des_devs_kopplung.tex}{\input{book/canonical/band2/ch16_des_devs_kopplung.tex}}{\input{ch16_des_devs_kopplung.tex}}
+\IfFileExists{book/canonical/band2/ch17_qss_hoeherer_ordnung.tex}{\input{book/canonical/band2/ch17_qss_hoeherer_ordnung.tex}}{\input{ch17_qss_hoeherer_ordnung.tex}}
+\IfFileExists{book/canonical/band2/ch18_liqss_stiff_qss.tex}{\input{book/canonical/band2/ch18_liqss_stiff_qss.tex}}{\input{ch18_liqss_stiff_qss.tex}}
+\IfFileExists{book/canonical/band2/ch19_ereigniskalender_scheduler.tex}{\input{book/canonical/band2/ch19_ereigniskalender_scheduler.tex}}{\input{ch19_ereigniskalender_scheduler.tex}}
+\IfFileExists{book/canonical/band2/ch20_pdes_synchronisation.tex}{\input{book/canonical/band2/ch20_pdes_synchronisation.tex}}{\input{ch20_pdes_synchronisation.tex}}
+\IfFileExists{book/canonical/band2/ch21_pde_lbm_solver.tex}{\input{book/canonical/band2/ch21_pde_lbm_solver.tex}}{\input{ch21_pde_lbm_solver.tex}}
+\IfFileExists{book/canonical/band2/ch22_speicher_parallel_performance.tex}{\input{book/canonical/band2/ch22_speicher_parallel_performance.tex}}{\input{ch22_speicher_parallel_performance.tex}}
+
+% =============================================================================
+% BAND III -- ANWENDUNGEN (III.1 bis III.12)
+% =============================================================================
+\part{Band~III --- Anwendungen: Vergleichsstudien, SciML und Regelung}
+\label{part:band3}
+
+\IfFileExists{book/canonical/band3/ch23_methodik_vergleichsstudien.tex}{\input{book/canonical/band3/ch23_methodik_vergleichsstudien.tex}}{\input{ch23_methodik_vergleichsstudien.tex}}
+\IfFileExists{book/canonical/band3/ch24_argesim_klassische_systeme.tex}{\input{book/canonical/band3/ch24_argesim_klassische_systeme.tex}}{\input{ch24_argesim_klassische_systeme.tex}}
+\IfFileExists{book/canonical/band3/ch25_argesim_hybride_des_systeme.tex}{\input{book/canonical/band3/ch25_argesim_hybride_des_systeme.tex}}{\input{ch25_argesim_hybride_des_systeme.tex}}
+\IfFileExists{book/canonical/band3/ch26_waermeleitung_diffusion_c19r.tex}{\input{book/canonical/band3/ch26_waermeleitung_diffusion_c19r.tex}}{\input{ch26_waermeleitung_diffusion_c19r.tex}}
+\IfFileExists{book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex}{\input{book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex}}{\input{ch27_stroemung_kavitaet_cp2.tex}}
+\IfFileExists{book/canonical/band3/ch28_parallelisierungsstudien.tex}{\input{book/canonical/band3/ch28_parallelisierungsstudien.tex}}{\input{ch28_parallelisierungsstudien.tex}}
+\IfFileExists{book/canonical/band3/ch29_sciml_grundlagen_c18.tex}{\input{book/canonical/band3/ch29_sciml_grundlagen_c18.tex}}{\input{ch29_sciml_grundlagen_c18.tex}}
+\IfFileExists{book/canonical/band3/ch30_neural_operators.tex}{\input{book/canonical/band3/ch30_neural_operators.tex}}{\input{ch30_neural_operators.tex}}
+\IfFileExists{book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex}{\input{book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex}}{\input{ch31_fehler_ood_uq_hybrid.tex}}
+\IfFileExists{book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex}{\input{book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex}}{\input{ch32_modellreduktion_zustandsschaetzung.tex}}
+\IfFileExists{book/canonical/band3/ch33_mpc_kranregelung_c13.tex}{\input{book/canonical/band3/ch33_mpc_kranregelung_c13.tex}}{\input{ch33_mpc_kranregelung_c13.tex}}
+\IfFileExists{book/canonical/band3/ch34_methodenwahl_forschungsfragen.tex}{\input{book/canonical/band3/ch34_methodenwahl_forschungsfragen.tex}}{\input{ch34_methodenwahl_forschungsfragen.tex}}
+
+% =============================================================================
+% ANHAENGE A--F
+% =============================================================================
+\part{Anh\"ange~A--F: Referenzkatalog, Beweise, Musterl\"osungen und Literatur}
+\label{part:appendices}
+
+\appendix
+
+\IfFileExists{book/canonical/appendices/appA_notation_glossar.tex}{\input{book/canonical/appendices/appA_notation_glossar.tex}}{\input{appA_notation_glossar.tex}}
+\IfFileExists{book/canonical/appendices/appB_argesim_katalog_migration.tex}{\input{book/canonical/appendices/appB_argesim_katalog_migration.tex}}{\input{appB_argesim_katalog_migration.tex}}
+\IfFileExists{book/canonical/appendices/appC_beweise_vertraege.tex}{\input{book/canonical/appendices/appC_beweise_vertraege.tex}}{\input{appC_beweise_vertraege.tex}}
+\IfFileExists{book/canonical/appendices/appD_neural_operators_tabellen.tex}{\input{book/canonical/appendices/appD_neural_operators_tabellen.tex}}{\input{appD_neural_operators_tabellen.tex}}
+\IfFileExists{book/canonical/appendices/appE_loesungen.tex}{\input{book/canonical/appendices/appE_loesungen.tex}}{\input{appE_loesungen.tex}}
+\IfFileExists{book/canonical/appendices/appF_literatur_und_rechenstand.tex}{\input{book/canonical/appendices/appF_literatur_und_rechenstand.tex}}{\input{appF_literatur_und_rechenstand.tex}}
+
+\end{document}

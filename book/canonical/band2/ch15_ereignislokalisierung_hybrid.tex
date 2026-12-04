@@ -1,0 +1,323 @@
+% =============================================================================
+% Band II, Kapitel II.5: Ereignislokalisierung und hybride Solver
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter{Ereignislokalisierung und hybride Solver}
+\label{ch:II_5}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Ein hybrider Integrator erkennt innerhalb eines akzeptierten Zeitschritts einen Vorzeichenwechsel der W\"achterfunktion $g(t, \statevec{p}(t))$, muss den Schaltzeitpunkt bis auf die gew\"unschte Toleranz einklammern, am exakten Treffpunkt einen diskreten Zustands- oder sogar Dimensionswechsel ausf\"uhren und einen neuen glatten Abschnitt starten. \textbf{Wie isoliert man Ereignisse auf der dichten Ausgabe ohne Streifkontakte oder Abflugpunkte zu \"ubersehen, warum versagt eine naive Brent-Abbruchbedingung bei gro{\ss}er Simulationszeit an der IEEE-754-ULP-Grenze (\texttt{EventBracket}) --- und wie baut man eine sichere hybride Laufzeitumgebung?}
+\end{leitfrage}
+
+\noindent
+In \volref[Kapitel~I.9]{I}{ch:I_9} haben wir hybride Automaten, Saltationsmatrizen, Filippov-Gleitbewegungen und Zeno-Reihen mathematisch hergeleitet. Dieses Kapitel liefert die vollst\"andige Solvertechnik hinter \texttt{argesim\_benchmarks/solvers/roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}) und \texttt{argesim\_benchmarks/hybrid.py} (\texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold}, \texttt{simulate\_hybrid}).
+
+% =============================================================================
+\section{Vorzeichenwechsel, Isolierung und Fehlerbudget}
+\label{sec:II_5_events}
+% =============================================================================
+
+Innerhalb eines akzeptierten Integrationsschritts $[t_n, t_{n+1}]$ der Breite $\hstep = t_{n+1} - t_n$ liefert die dichte Ausgabe (\kapref{ch:II_2}) eine stetige N\"aherungsbahn $\statevec{p}(t)$. F\"ur jede aktive W\"achterfunktion $g(t, \statevec{y})$ betrachten wir die skalare zusammengesetzte Funktion $\phi_h(t) := g(t, \statevec{p}(t))$ auf dem halboffenen Schrittintervall $(t_n, t_{n+1}]$.
+
+\subsection{Halboffene Intervallkonvention, Extrema-Teilung und R\"uckkehrsuche}
+\label{subsec:II_5_isolierung}
+
+Die Konvention $(t_n, t_{n+1}]$ garantiert zwei gegens\"atzliche Grenzf\"alle exakt: Ein Ereignis genau am rechten Rand $t_{n+1}$ geh\"ort noch zum laufenden Schritt, w\"ahrend ein unmittelbar nach einem Reset auf der Schaltfl\"ache liegender linker Rand ($\abs{\phi_h(t_n)} \le \varepsilon_{\mathrm{tol}}$) \emph{nicht} erneut gez\"undet werden darf. Dennoch versagt ein naiver Endpunkttest in drei Situationen:
+\begin{enumerate}
+  \item \textbf{Unterlauf beim Produkt:} Ein Test $\phi_h(a)\cdot \phi_h(b) < 0$ unterl\"auft bei $\abs{\phi_h} \sim 10^{-200}$ auf exakt $0{,}0$ und \"ubersieht einen echten Vorzeichenwechsel! Korrekt sind strikt getrennte Vergleiche (\texttt{\_crosses} in \texttt{hybrid.py}):
+  \[
+    \text{fallend } (-1): \quad g_{\mathrm{vor}} > \varepsilon_{\mathrm{tol}} \;\land\; g_{\mathrm{nach}} \le \varepsilon_{\mathrm{tol}}, \qquad
+    \text{steigend } (+1): \quad g_{\mathrm{vor}} < -\varepsilon_{\mathrm{tol}} \;\land\; g_{\mathrm{nach}} \ge -\varepsilon_{\mathrm{tol}}.
+  \]
+  \item \textbf{Doppelter Durchgang oder Abflug vom Boden:} Startet der Ball bei $q(0) = 0$ mit $v(0) = 1\unit{m/s}$ ($g_0 = 2\unit{m/s^2}$) und schl\"agt der Integrator $\hstep = 1{,}25\unit{s}$ vor, so endet der ungest\"orte Flug bei $q(1{,}25) = -0{,}3125\unit{m}$. Am linken Rand ist $q(0) = 0$: Ein strikter Vorzeichenwechsel liegt nicht vor, und ein naives $\le 0$ z\"undet sofort bei $t = 0$. F\"ur \texttt{StateThreshold}-W\"achter ($g = y_i - L$) bestimmt \texttt{\_locate\_event} daher zun\"achst alle inneren Extrema des kubischen Hermite-Polynoms (\texttt{\_unit\_interval\_roots} der Ableitung $p_i'(\theta) = 0$) und spaltet $[0, 1]$ an diesen Stellen (beim Ball am Scheitel $t = 0{,}5\unit{s}$ mit $q = +0{,}25\unit{m}$) in monotone Teilintervalle auf! Auf $[0{,}5;\, 1{,}25]$ gilt dann sauber $q(0{,}5) > 0$ und $q(1{,}25) < 0$.
+  \item \textbf{Allgemeine R\"uckkehr von der Schaltfl\"ache:} H\"angt ein Callback $g(t, \statevec{y})$ von mehreren Koordinaten oder explizit von $t$ ab und startet nahe null ($\abs{g(0)} \le \varepsilon_{\mathrm{tol}}$), sucht \texttt{\_locate\_event} per halbierender R\"uckprobe (\texttt{probe *= 0.5} bis $2^{-48}$) einen inneren Punkt auf der scharf geschalteten Seite, bevor die eingeklammerte Suche startet.
+\end{enumerate}
+
+\subsection{Intervall-Wurzeleinschluss und Zeittoleranz-Budget (Anhang~B.2.1)}
+\label{subsec:II_5_budget}
+
+Seien $G(t) = g(t, \statevec{x}(t))$ stetig auf $[a, b]$ und seine Randwerte durch Intervalle eingeschlossen. Liegt die obere Schranke von $G(a)$ strikt unter null und die untere Schranke von $G(b)$ strikt \"uber null (und gilt $G'(t) \ge m > 0$ auf $[a, b]$), garantiert der Zwischenwertsatz eine eindeutige Nullstelle $t_* \in (a, b)$. F\"ur eine berechnete N\"aherung $\hat{t}$ mit Brent-Genauigkeit $\abs{\hat{t} - t_h} \le \varepsilon_{\mathrm{B}}$ auf der um $\eta \le L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g$ abweichenden dichten Bahn gilt nach dem Mittelwertsatz (Anhang~B.2.1):
+\begin{equation}
+  \abs{\hat{t} - t_*} \le \varepsilon_{\mathrm{B}} + \frac{L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g}{m}.
+  \label{eq:II_5_time_budget}
+\end{equation}
+F\"ur den in \volref[Kapitel~I.9]{I}{ch:I_9} gepr\"uften Wachstumsversuch ($\tdot{y} = y, y(0)=1$, Schwelle $y=2$) mit \texttt{RK4} und kubischer Hermite-Ausgabe erf\"ullt das Polynom die harte Hermite-Schranke $E_{\mathrm{dicht}} \le (1 + \hstep/4)E_{\mathrm{grid}} + \mathrm{e}^1\hstep^4/384$, sodass der Zeitfehler bei konstantem $\varepsilon_{\mathrm{B}} = 2\cdot 10^{-14}\unit{s}$ von $393{,}4\,\mu\mathrm{s}$ ($\hstep = 0{,}5\unit{s}$) auf $0{,}0876\,\mu\mathrm{s}$ ($\hstep = 0{,}0625\unit{s}$) sinkt. Bei einem \textbf{Streifkontakt} (\emph{Grazing}, $g(s) = (s - s_*)^2 \pm \eta$) gilt $m = 0$: Eine winzige St\"orung $+\eta$ l\"oscht den Durchgang, $-\eta$ spaltet ihn in $s_* \pm \sqrt{\eta}$ auf.
+
+% =============================================================================
+\section{Gesch\"utzte Brent--Dekker-Suche und asymmetrische ULP-Grenze}
+\label{sec:II_5_brent_ulp}
+% =============================================================================
+
+Reine Bisektion halbiert die Klammerbreite $w = b - a$ in jedem Schritt sicher auf $w/2$, konvergiert aber nur linear (ca.\ $40$ Auswertungen f\"ur $10^{-12}$). Das \textbf{Brent--Dekker-Verfahren} \cite{brent1973algorithms} (\texttt{brentq} in \texttt{argesim\_benchmarks/solvers/roots.py}) kombiniert die Garantie der Bisektion mit der superlinearen Geschwindigkeit von Sekanten- und inverser quadratischer Interpolation (IQI).
+
+Aus drei St\"utzpaaren $(a, f_a), (b, f_b), (c, f_c)$ mit aktueller bester N\"aherung $b$ ($\abs{f_b} \le \abs{f_a}$) skaliert \texttt{roots.py} zun\"achst alle Funktionswerte durch $S = \max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ auf $u = f_a/S$, $v = f_b/S$, $w = f_c/S$ (Schutz gegen \"Uberlauf bei gro{\ss}en Gradienten) und bildet die Lagrange-Auswertung der Zeit als Funktion des Funktionswerts bei $0$:
+\begin{equation}
+  s_{\mathrm{IQI}} = a\,\frac{v}{u - v}\,\frac{w}{u - w}
+                   + b\,\frac{u}{v - u}\,\frac{w}{v - w}
+                   + c\,\frac{u}{w - u}\,\frac{v}{w - v}
+  \qquad (\text{bzw.\ Sekante } s_{\mathrm{Sek}} = b - (b-a)\frac{v}{v - u}).
+  \label{eq:II_5_iqi}
+\end{equation}
+Der schnelle Vorschlag $s$ wird genau dann akzeptiert, wenn er streng zwischen $b$ und der Dreiviertel-Schutzmarke $g_{\mathrm{guard}} = b + \frac{3}{4}(a - b)$ liegt und mindestens doppelt so schnell schrumpft wie der vorletzte Schritt ($\abs{s - b} < \frac{1}{2}\text{previous}$); anderenfalls erzwingt der Algorithmus einen sicheren Bisektionsschritt $s = \mathrm{mid}$.
+
+\subsection{Das ULP-Problem und der \texttt{EventBracket}-Vertrag (\texttt{R89-K-01} / \texttt{R90-K-01})}
+\label{subsec:II_5_ulp_guard}
+
+In naiven Lehrbuchimplementierungen lauert am Gleitkommagitter ein schwerwiegender Bug: Fordert ein Nutzer die Toleranz $\mathrm{tol} = 10^{-12}\unit{s}$ bei einer gro{\ss}en Simulationszeit $t_0 = 10^8\unit{s}$, so betr\"agt der Abstand benachbarter IEEE-754-\texttt{binary64}-Zahlen bereits
+\[
+  \mathrm{ulp}(10^8) = 2^{26 - 52} = 2^{-26} \approx 1{,}490116\cdot 10^{-8}\unit{s} \gg 10^{-12}\unit{s}!
+\]
+Zwei benachbarte Gleitkommazahlen $\mathrm{lo}$ und $\mathrm{hi}$ k\"onnen also niemals einen Abstand $\le \mathrm{tol}$ haben, und die naive Pr\"ufung $\abs{\mathrm{hi} - \mathrm{lo}} \le \mathrm{tol}$ bleibt unerf\"ullbar. Zudem kann an einer Zweierpotenz-Grenze $2^k$ der Abstand zwischen $\mathrm{lo}$ und $\mathrm{mid}$ doppelt so gro{\ss} sein wie zwischen $\mathrm{mid}$ und $\mathrm{hi}$ (\emph{asymmetrisches ULP-Spacing}): Eine blo{\ss}e Toleranzpr\"ufung auf einer Seite \"ubersieht die gr\"o{\ss}ere Halbkante!
+
+\texttt{argesim\_benchmarks/solvers/roots.py} l\"ost beide Defekte durch drei Ma{\ss}nahmen:
+\begin{enumerate}
+  \item \textbf{Asymmetrische Halbkantenpr\"ufung in exakter \texttt{Fraction}-Arithmetik:} Ein Mittelpunkt $\mathrm{mid} = \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$ beendet die Suche regul\"ar nur, wenn
+  \[
+    \max\bigl(\abs{\mathrm{mid} - \mathrm{lo}},\, \abs{\mathrm{hi} - \mathrm{mid}}\bigr) \le \mathrm{tol}
+  \]
+  auch nach exakter rationaler Pr\"ufung (\texttt{Fraction(mid) - Fraction(lo) <= Fraction(tol)} und \texttt{Fraction(hi) - Fraction(mid) <= Fraction(tol)}) erf\"ullt ist.
+  \item \textbf{Nachbar-Erkennung (\texttt{mid == lo or mid == hi}):} Sobald zwischen $\mathrm{lo}$ und $\mathrm{hi}$ keine darstellbare Gleitkommazahl mehr liegt, bricht die Schleife sofort und deterministisch ab --- Endlosschleifen sind ausgeschlossen.
+  \item \textbf{Strukturierte R\"uckgabe \texttt{EventBracket}:} Mit \texttt{return\_bracket=True} (bzw.\ \texttt{brent\_bracketed}) liefert der Solver die vorzeichenwechselnde Maschinenklammer \texttt{EventBracket(lo, hi, flo, fhi, diagnosis="time\_resolution")} zur\"uck (bei \texttt{return\_bracket=False} den Randpunkt mit kleinerem Betrag $\abs{f}$).
+\end{enumerate}
+
+% =============================================================================
+\section{Zustandsspr\"unge, Dimensionswechsel und Zeno-Schutz}
+\label{sec:II_5_hybrid_runtime}
+% =============================================================================
+
+Die hybride Laufzeitumgebung \texttt{simulate\_hybrid} in \texttt{argesim\_benchmarks/hybrid.py} orchestriert Modi, Ereignisse und Resets in sechs klaren Schritten:
+\begin{enumerate}
+  \item \textbf{Segmentintegration:} F\"ur den aktuellen Modus $\sigma$ wird ein \texttt{InitialValueProblem} bis $\min(t_{\mathrm{bound}},\, t + \text{segment\_span})$ an den gew\"ahlten Kernsolver (\texttt{rk45}, \texttt{rk23}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4} usw.) \"ubergeben.
+  \item \textbf{Schrittweises Abfragen erst nach Akzeptanz:} \"Uber \texttt{\_stop\_after\_step} pr\"uft \texttt{\_step\_event} jeden akzeptierten Schritt sofort auf alle aktiven \texttt{StateEvent}-W\"achter. Im ersten Schritt mit Treffer bricht der Kernsolver das laufende Segment ab; bei mehreren gleichzeitigen Kandidaten im selben Schritt gewinnt der fr\"uheste lokalisierte Zeitpunkt $\min_{\mathrm{hit}} t_{\mathrm{hit}}$.
+  \item \textbf{Auswertung von $\statevec{x}^-$ und Reset zu $\statevec{x}^+$:} Am lokalisierten Zeitpunkt $t_*$ wertet der Interpolator den linksseitigen Zustand $\statevec{x}^- = \statevec{p}(t_*)$ aus (niemals den ungest\"ort \"uberschossenen Schrittendpunkt!). Erst darauf wendet \texttt{simulate\_hybrid} die Reset-Funktion an, was insbesondere bei C21 den fatalen R\"uckprall-H\"ohenfehler vermeidet (am falschen Endpunkt $v = -1{,}5$ statt $-1{,}0$ w\"uchse die n\"achste Gipfelh\"ohe um den Faktor $(0{,}75/0{,}5)^2 = 2{,}25$!).
+  \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Abschalten in einen $1$D-Ruhemodus mit \texttt{terminate=True}.
+  \item \textbf{Superdichte Zeitprotokollierung und Fortschrittsinvariante:} Jedes Ereignis erh\"alt in \texttt{HybridEventRecord} einen \texttt{HyperTime}-Zeitstempel $(t_*, k)$ mit wachsendem Mikroschritt $k$ bei identischer Makrozeit. Bleiben $t_{\mathrm{neu}} \le t_{\mathrm{alt}}$, Zustand und Modus identisch, bricht der Solver mit \texttt{IntegrationError("hybrid transition made no progress")} ab.
+  \item \textbf{Zeno-Schwellen und Sto{\ss}ketten (C12/C21):} Beim springenden Ball schaltet ein physikalisch kalibriertes Kriterium aus H\"ohen-, Geschwindigkeits- und Restzeitbudget ($\varepsilon_q, \varepsilon_v, \varepsilon_t$),
+  \[
+    u \le \min\!\left(\sqrt{2g_0\varepsilon_q},\; \varepsilon_v,\; \frac{g_0(1-e)\varepsilon_t}{2}\right),
+  \]
+  sauber in den Ruhemodus ($k=56$ bei $T_\infty = 7{,}875460567\unit{s}$ f\"ur $H=2\unit{m}, e=0{,}85$). Bei Mehrk\"orper-Sto{\ss}ketten (C12, $g_{ij} = x_j - x_i - r_i - r_j$) muss der Reset nicht nur Impuls- und Energieerhaltung, sondern auch den positiven Abstandsanstieg nach dem Geschwindigkeitstausch sicherstellen.
+\end{enumerate}
+
+% =============================================================================
+\section{Geometrische Intuition: Durchgang, Streifkontakt und ULP-Grenze}
+\label{sec:II_5_geometrie}
+% =============================================================================
+
+\bookfigure{../../figures/band2/fig_II_05_event_localization_brent.pdf}{Ereignislokalisierung, Streifkontakt und ULP-Schutz (Niveau~C). \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}{fig:II_05}
+
+\abbref{fig:II_05} veranschaulicht beide Gefahrenklassen: Teilbild~A trennt den transversalen Durchgang mit striktem Vorzeichenwechsel sauber vom tangentialen Streifkontakt, w\"ahrend Teilbild~B die superlineare Brent-Konvergenz bis zur physikalischen bzw.\ maschinellen Aufl\"osungsgrenze $\mathrm{ulp}(10^8\unit{s}) = 1{,}49\cdot 10^{-8}\unit{s}$ zeigt.
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
+\label{sec:II_5_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[Brent--Dekker-Spur und IEEE-754-\texttt{EventBracket} bei $t = 10^8\unit{s}$ (Niveau~D)]
+\label{bsp:II_5_brent_ulp}
+\textbf{Teil 1 --- Erste drei Iterationen von \texttt{brentq} auf $g(t) = \cos(t) - 0{,}35$ \"uber $[0{,}2;\, 1{,}5]$:}
+Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$.
+\begin{itemize}
+  \item \emph{Initialisierung:} $g(0{,}2) = +0{,}630067$, $g(1{,}5) = -0{,}279263$. Da $\abs{g(1{,}5)} < \abs{g(0{,}2)}$, setzt \texttt{brentq} $a = 0{,}2$, $b = 1{,}5$ (beste N\"aherung) und $c = a = 0{,}2$.
+  \item \emph{Iteration 1 (Sekante, da $c = a$):} $u = 1{,}0$, $v = -0{,}279263/0{,}630067 = -0{,}443228$. Damit folgt nach \glref{eq:II_5_iqi}:
+  \[
+    s_1 = 1{,}5 - (1{,}5 - 0{,}2)\,\frac{-0{,}443228}{-0{,}443228 - 1{,}0} = 1{,}100759, \qquad g(s_1) = +0{,}102920.
+  \]
+  Der Punkt liegt zwischen $b = 1{,}5$ und $g_{\mathrm{guard}} = 1{,}5 + 0{,}75(0{,}2 - 1{,}5) = 0{,}525$ und verk\"urzt den Schritt deutlich; er wird akzeptiert! Neues Bracket: $a = 1{,}5$, $b = 1{,}100759$, $c = 1{,}5$.
+  \item \emph{Iteration 2 (Sekante):} $s_2 = 1{,}208272$ mit $g(s_2) = +4{,}6353\cdot 10^{-3}$ (Abstand zu $t_*$ nur noch $4{,}95\cdot 10^{-3}\unit{s}$). Nun sind alle drei St\"utzstellen $a = 1{,}5$, $b = 1{,}208272$, $c = 1{,}100759$ verschieden!
+  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Bereits nach f\"unf Auswertungen ist $1{,}213225223$ auf $2{,}11\cdot 10^{-13}\unit{s}$ erreicht --- gegen\"uber rund $40$ Schritten bei reiner Bisektion!
+\end{itemize}
+
+\medskip\noindent
+\textbf{Teil 2 --- ULP-Aufl\"osungsgrenze bei $t_0 = 10^8\unit{s}$:}
+Da $2^{26} = 67\,108\,864 \le 10^8 < 2^{27}$, betr\"agt der Gleitkommaabstand bei $10^8\unit{s}$ exakt $\mathrm{ulp}(10^8) = 2^{26 - 52} = 2^{-26} \approx 1{,}490116119\cdot 10^{-8}\unit{s}$. F\"ur $f(t) = (t - 10^8) - \frac{1}{2}\mathrm{ulp}(10^8)$ auf $[10^8;\, 10^8 + 16\,\mathrm{ulp}(10^8)]$ mit angeforderter Toleranz $\mathrm{tol} = 10^{-12}\unit{s}$ schrumpft die Klammer nach vier Bisektionen auf zwei benachbarte \texttt{binary64}-Zahlen:
+\[
+  \mathrm{lo} = 10^8, \qquad \mathrm{hi} = 10^8 + 2^{-26} = 100\,000\,000{,}0000000149\dots
+\]
+Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$, w\"ahrend $\abs{\mathrm{hi} - \mathrm{lo}} = 1{,}49\cdot 10^{-8} > 10^{-12}$. Statt endlos zu schleifen, erkennt \texttt{brentq} exakt \texttt{mid == lo or mid == hi} und gibt mit \texttt{return\_bracket=True} sofort \texttt{EventBracket(lo, hi, -7.45e-9, +7.45e-9, "time\_resolution")} zur\"uck.
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik: Gesch\"utzte Brent-Suche mit \texttt{EventBracket}}
+\label{sec:II_5_algorithmik}
+% =============================================================================
+
+\begin{algorithmus}[Gesch\"utzte Brent--Dekker-Suche mit ULP-Schutz (Niveau~E)]
+\label{alg:II_5_brent_ulp}
+\textbf{Eingabe:} Stetige Funktion $f$, Klammer $[a, b]$ mit entgegengesetzten Vorzeichen, Toleranz $\mathrm{tol} > 0$, Budget $N_{\max}$, Flag \texttt{return\_bracket}.\\
+\textbf{Ausgabe:} Nullstelle $t_*$ oder \texttt{EventBracket} an der IEEE-754-Grenze.
+\begin{enumerate}
+  \item Werte $f_a \leftarrow f(a)$, $f_b \leftarrow f(b)$ aus. Falls $f_a = 0$ gib $a$, falls $f_b = 0$ gib $b$ zur\"uck. Pr\"ufe $(f_a > 0) \neq (f_b > 0)$.
+  \item Ordne so um, dass $\abs{f_b} \le \abs{f_a}$; setze $c \leftarrow a$, $f_c \leftarrow f_a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
+  \item F\"ur $k = 1, \dots, N_{\max}$:
+  \begin{enumerate}
+    \item Ordne R\"ander $(\mathrm{lo}, \mathrm{hi})$ und bilde sicheren Mittelpunkt $\mathrm{mid} \leftarrow \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$.
+    \item \textbf{Asymmetrische Toleranzpr\"ufung:} Falls $\max(\abs{\mathrm{mid}-\mathrm{lo}}, \abs{\mathrm{hi}-\mathrm{mid}}) \le \mathrm{tol}$ und exakte \texttt{Fraction}-Halbkanten $\le \mathrm{tol}$: gib $\mathrm{mid}$ zur\"uck.
+    \item \textbf{IEEE-754-ULP-Schutz:} Falls $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$:
+      gib \texttt{EventBracket(lo, hi, flo, fhi, "time\_resolution")} zur\"uck (falls \texttt{return\_bracket}), sonst den Rand mit kleinerem $\abs{f}$.
+    \item Skaliere $u, v, w$ durch $\max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ und berechne $s$ via IQI (falls $u, v, w$ paarweise verschieden) oder Sekante~\eqref{eq:II_5_iqi}.
+    \item Pr\"ufe Sicherheitsfenster $s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}}))$ und Kontraktion $\abs{s - b} < 0{,}5\,\mathrm{previous}$; sonst setze $s \leftarrow \mathrm{mid}$.
+    \item Werte $f_s \leftarrow f(s)$ aus; falls $f_s = 0$ gib $s$ zur\"uck. Aktualisiere $(d, c)$ und ersetze die gleichsinnige Seite $(a$ oder $b)$, sodass das Vorzeichen eingeschlossen bleibt und $\abs{f_b} \le \abs{f_a}$.
+  \end{enumerate}
+  \item Nach $N_{\max}$ Schritten: Fehler (\texttt{IntegrationError}).
+\end{enumerate}
+\end{algorithmus}
+
+% =============================================================================
+\section{Softwareumsetzung und experimentelle Verifikation}
+\label{sec:II_5_software}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor zu Kapitel~II.5 (Niveau~F)]
+Die gesch\"utzte Wurzelfindung liegt in \texttt{argesim\_benchmarks/solvers/roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}), die hybride Ereignislaufzeit in \texttt{argesim\_benchmarks/hybrid.py} (\texttt{simulate\_hybrid}, \texttt{StateThreshold}). Das Ball- und Sto{\ss}kettenlabor findet sich in \texttt{labs/core\_bachelor/} sowie in \texttt{tests/test\_verif\_roots\_hybrid.py}.
+\end{laborbox}
+
+\begin{lstlisting}[language=Python,caption={Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball (Niveau~F).}]
+import math
+from argesim_benchmarks.hybrid import (
+    HybridMode,
+    HybridReset,
+    StateEvent,
+    StateThreshold,
+    simulate_hybrid,
+)
+from argesim_benchmarks.solvers.roots import EventBracket, brent_bracketed
+
+
+def verify_brent_ulp_and_hybrid() -> None:
+    # 1. ULP boundary protection at t = 1e8 s with tol = 1e-12 s
+    t_big = 1.0e8
+    half_ulp = 0.5 * math.ulp(t_big)
+    res_br = brent_bracketed(
+        lambda t: (t - t_big) - half_ulp,
+        t_big,
+        t_big + 16.0 * math.ulp(t_big),
+        tol=1e-12,
+    )
+    assert isinstance(res_br, EventBracket)
+    assert res_br.diagnosis == "time_resolution"
+    assert res_br.right - res_br.left == math.ulp(t_big)
+
+    # 2. Hybrid bouncing ball (H=2 m, e=0.85) with 2D -> 1D mode switch
+    g0, e_rest = 9.81, 0.85
+
+    def on_impact(_t: float, state: tuple[float, ...]) -> HybridReset:
+        v_plus = -e_rest * state[1]
+        if v_plus <= 0.00073575:
+            return HybridReset(state=(0.0,), mode="rest", terminate=True)
+        return HybridReset(state=(0.0, v_plus), mode="flight")
+
+    modes = {
+        "flight": HybridMode(
+            name="flight",
+            rhs=lambda _t, y: (y[1], -g0),
+            events=(StateEvent("impact", StateThreshold(0, 0.0), on_impact, "flight", direction=-1),),
+        ),
+        "rest": HybridMode(name="rest", rhs=lambda _t, y: (0.0,), events=()),
+    }
+    hres = simulate_hybrid(
+        modes, initial_mode="flight", initial_state=(2.0, 0.0),
+        t_bound=10.0, method="rk45", solver_options={"rtol": 1e-9, "atol": 1e-12},
+    )
+    assert len(hres.events) == 56
+    assert hres.modes[-1] == "rest" and len(hres.final_state) == 1
+    print(f"events={len(hres.events)} T_rest_switch={float(hres.events[-1].time.macro):.9f} s")
+
+
+if __name__ == "__main__":
+    verify_brent_ulp_and_hybrid()
+\end{lstlisting}
+
+\section{Experimentelle Ergebnisse: Kontakte, Zeno-Bilanz und ULP-Test}
+\label{sec:II_5_experiment}
+
+\tabref{tab:II_5_experiment} best\"atigt die hybride Ereignislokalisierung anhand des springenden Balls ($H = 2\unit{m}$, $e = 0{,}85$, $g_0 = 9{,}81\unit{m/s^2}$) gegen die analytischen Referenzformeln $t_k = \tau_1\bigl(1 + 2\sum_{j=1}^{k-1} e^j\bigr)$, $v_k^- = -g_0\tau_1 e^{k-1}$ und $T_\infty = \tau_1\frac{1+e}{1-e} = 7{,}875460567\unit{s}$ ($\tau_1 = \sqrt{2H/g_0} \approx 0{,}638550857\unit{s}$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Verifikation der ersten drei Kontakte sowie des Zeno-Ruhewechsels ($56$.~Sto{\ss}) mit \texttt{simulate\_hybrid} (Niveau~G).}
+  \label{tab:II_5_experiment}
+  \footnotesize
+  \begin{tabular}{@{}rlllll@{}}
+    \toprule
+    \textbf{Kontakt $k$} & \textbf{Exakt $t_k$ [$\unit{s}$]} & \textbf{Solver $t_k$ [$\unit{s}$]} & \textbf{Exakt $v_k^-$ [$\unit{m/s}$]} & \textbf{Solver $v_k^-$ [$\unit{m/s}$]} & \textbf{Modus / Dim.} \\
+    \midrule
+    $1$  & $0{,}638550857$ & $0{,}638550857$ & $-6{,}264183905$ & $-6{,}264183905$ & \texttt{flight} ($2$D) \\
+    $2$  & $1{,}724087313$ & $1{,}724087313$ & $-5{,}324556320$ & $-5{,}324556313$ & \texttt{flight} ($2$D) \\
+    $3$  & $2{,}646793301$ & $2{,}646793301$ & $-4{,}525872872$ & $-4{,}525872865$ & \texttt{flight} ($2$D) \\
+    $56$ & $7{,}874510851$ & $7{,}874510844$ & $-0{,}000831257$ & $-0{,}000831253$ & \texttt{rest} ($1$D) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Alle $56$ Ereigniszeiten stimmen innerhalb weniger Nanosekunden mit der geschlossenen Formel \"uberein (Restzeit bis $T_\infty$: $0{,}9497\unit{ms} < \varepsilon_t = 1\unit{ms}$), der Dimensionswechsel von $2$D nach $1$D am $56$.~Sto{\ss} erfolgt verlustfrei, und im adversariellen ULP-Test bei $t = 10^8\unit{s}$ meldet \texttt{brent\_bracketed} exakt \texttt{EventBracket} ohne Schleifenh\"anger.
+
+% =============================================================================
+\section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
+\label{sec:II_5_abschluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei Ereignislokalisierung und hybriden Solvern]
+\begin{enumerate}
+  \item \textbf{Produktvorzeichentest $f(a)\cdot f(b) < 0$:} Unterl\"auft bei kleinen W\"achterwerten auf null oder versagt am linken Randpunkt nach einem Reset.
+  \item \textbf{Fehlende Toleranz- und ULP-Schutzgrenze in Brent:} Eine Anforderung $\mathrm{tol} < \mathrm{ulp}(t)$ f\"uhrt ohne \texttt{mid == lo or mid == hi}-Abbruch in eine Endlosschleife.
+  \item \textbf{Reset mit unkorrigiertem Schrittendzustand:} Spiegelt man am Ende eines zu gro{\ss}en Schritts statt am interpolierten Treffer $\statevec{p}(t_*)$, w\"achst der R\"uckprallfehler quadratisch mit der \"Uberschussgeschwindigkeit.
+  \item \textbf{Ungepr\"ufte Streifkontakte und Zeno-Schleifen:} Ohne Extrema-Teilung bzw.\ physikalische Ruhe-Schwelle verpasst der L\"oser Doppelkontakte oder blockiert vor der Zeno-H\"aufungszeit.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zur Ereignislokalisierung]
+Eine zuverl\"assige hybride Ereigniserkennung teilt dichte Bahnen an inneren Extrema, pr\"uft Vorzeichenwechsel getrennt im halboffenen Intervall $(t_n, t_{n+1}]$, nutzt skalierte Brent--Dekker-Suche mit explizitem \texttt{EventBracket}-ULP-Schutz und f\"uhrt Resets sowie Dimensionswechsel exakt auf $\statevec{x}^- = \statevec{p}(t_*)$ aus.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum scheitert der Test $g(a)\cdot g(b) < 0$ sowohl bei einem Ballstart genau auf dem Boden als auch bei winzigen Funktionswerten $\sim 10^{-200}$?
+  \item Weshalb pr\"uft \texttt{brentq} in \texttt{roots.py} die Abbruchbedingung $\max(\abs{\mathrm{mid}-\mathrm{lo}}, \abs{\mathrm{hi}-\mathrm{mid}}) \le \mathrm{tol}$ zus\"atzlich mit exakter \texttt{Fraction}-Arithmetik?
+  \item Wie bestimmt man die zul\"assige Zeno-Abbruchgeschwindigkeit $u_{\max}$, wenn gleichzeitig $\varepsilon_q$, $\varepsilon_v$ und $\varepsilon_t$ eingehalten werden sollen?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Wir haben die vollst\"andige Algorithmik und Implementierung der Ereignislokalisierung und hybriden Simulation entwickelt: Extrema-Spaltung auf Hermite-Bahnen, Vorzeichenisolierung auf $(t_n, t_{n+1}]$, gesch\"utztes Brent--Dekker mit Skalierung und asymmetrischer ULP-Grenze (\texttt{EventBracket}), zeitrichtige Resets, Dimensionswechsel zwischen Modi sowie Zeno-Schutz. Wenn mehrere diskrete Komponenten zur exakt selben Modellzeit kausal interagieren, reicht eine rein reelle Uhr nicht mehr aus --- dies f\"uhrt im n\"achsten \kapref{ch:II_6} zur ereignisdiskreten Simulation (DES), dem DEVS-Formalismus und superdichter Zeit (\texttt{HyperTime}).
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.5 (Niveau~H)]
+
+\begin{aufgabe}[Basis]{Verlorener Flug und Ereignis-Zeitbudget}
+\label{ex:II_5_1}
+\begin{enumerate}[label=\alph*)]
+  \item Ein Ball startet am Boden mit $q(0) = 0\unit{m}$, $v(0) = 1\unit{m/s}$ unter $g_0 = 2\unit{m/s^2}$. Ein Solver schl\"agt $\hstep = 1{,}25\unit{s}$ vor. Berechnen Sie $q(0)$, $q(1{,}25)$, die Scheitelzeit $t_{\mathrm{Scheitel}}$ sowie $q(t_{\mathrm{Scheitel}})$ und begr\"unden Sie, auf welchem Teilintervall \texttt{brentq} eingesetzt wird.
+  \item Ein Ventil schaltet beim Durchgang durch eine Schwelle mit Mindestgeschwindigkeit $m = 0{,}5\unit{m/s}$. Die Schaltzeit darf um h\"ochstens $10\,\mu\mathrm{s}$ abweichen, wovon $\varepsilon_{\mathrm{B}} = 2\,\mu\mathrm{s}$ f\"ur Brent reserviert sind. Welcher maximale Bahn- und Auswertungsfehler $\eta$ ist nach \glref{eq:II_5_time_budget} in Metern zul\"assig?
+\end{enumerate}
+\loesungsverweis{sol:II_5_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{IEEE-754-ULP-Grenze und \texttt{EventBracket}}
+\label{ex:II_5_2}
+Ein Langzeitexperiment l\"auft bei $t_0 = 2^{30}\unit{s} \approx 1{,}074\cdot 10^9\unit{s}$ mit einer angeforderten Ereignistoleranz von $\mathrm{tol} = 10^{-9}\unit{s}$.
+\begin{enumerate}[label=\alph*)]
+  \item Wie gro{\ss} ist $\mathrm{ulp}(t_0)$ in IEEE-754-\texttt{binary64} ($52$ Mantissenbits), und warum kann eine Bisektion die Bedingung $\abs{\mathrm{hi} - \mathrm{lo}} \le \mathrm{tol}$ dort niemals erf\"ullen?
+  \item Was liefert \texttt{brent\_bracketed} f\"ur $f(t) = (t - t_0) - \frac{1}{2}\mathrm{ulp}(t_0)$ auf $[t_0,\, t_0 + 4\,\mathrm{ulp}(t_0)]$, und welchen Vorteil bietet ein relativer Zeitursprung $\tau = t - t_0$?
+\end{enumerate}
+\loesungsverweis{sol:II_5_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Sekanten- und IQI-Schritt von Hand sowie C12-Sto{\ss}kette}
+\label{ex:II_5_3}
+\begin{enumerate}[label=\alph*)]
+  \item F\"uhren Sie f\"ur $g(t) = t^2 - 2$ auf $[1{,}0;\, 2{,}0]$ die ersten zwei Schritte von \texttt{brentq} (Anordnung von $a, b, c$, erster Sekantenschritt, zweiter IQI-Schritt nach \glref{eq:II_5_iqi}) exakt von Hand aus und vergleichen Sie mit $\sqrt{2} \approx 1{,}41421356$.
+  \item Zwei gleich schwere Kugeln ($m_1 = m_2 = 1\unit{kg}$, Radien $r_1 = r_2 = 0{,}10\unit{m}$) bewegen sich kr\"aftefrei mit $x_1(0) = 0\unit{m}$, $v_1 = 0{,}80\unit{m/s}$ und $x_2(0) = 0{,}80\unit{m}$, $v_2 = 0{,}20\unit{m/s}$. Berechnen Sie mit dem lichten Abstandsw\"achter $g_{12} = x_2 - x_1 - r_1 - r_2$ die exakte Sto{\ss}zeit $t_*$, Impuls und Energie sowie das Vorzeichen von $\tdot{g}_{12}^+$ nach dem Geschwindigkeitstausch.
+\end{enumerate}
+\loesungsverweis{sol:II_5_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Zeno-Kalibrierung und Fehlerbudget am Reset}
+\label{ex:II_5_4}
+\begin{enumerate}[label=\alph*)]
+  \item Ein springender Ball ($g_0 = 9{,}81\unit{m/s^2}$, $e = 0{,}85$) soll in den Ruhemodus wechseln, sobald die maximale verbliebene H\"ohe h\"ochstens $\varepsilon_q = 1\,\mu\mathrm{m}$ und die verbliebene Gesamtflugzeit h\"ochstens $\varepsilon_t = 1\unit{ms}$ betragen. Berechnen Sie die zugeh\"origen Geschwindigkeitsschwellen und pr\"ufen Sie, ob ein Programm, das starr bei $u \le 0{,}01\unit{m/s}$ abschaltet, diese Budgets einh\"alt.
+  \item In einer Ballintegration mit Hermite-Suche weicht die lokalisierte Sto{\ss}zeit um $\delta t = 2\cdot 10^{-14}\unit{s}$ vom exakten Treffer ab ($g_0 = 2\unit{m/s^2}$, $e = 0{,}5$, $v_{\mathrm{ref}}^+ = 0{,}5\unit{m/s}$). Stellen Sie gem\"a{\ss} \texttt{ball.py} das vollst\"andige Reset-Geschwindigkeitsbudget $e g_0\,\delta t + 4\,\mathrm{ulp}(0{,}5)$ auf und vergleichen Sie die beiden Beitr\"age gr\"o{\ss}enordnungsm\"a{\ss}ig.
+\end{enumerate}
+\loesungsverweis{sol:II_5_4}
+\end{aufgabe}
+
+\end{uebungsblock}

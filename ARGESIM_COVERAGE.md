@@ -1,11 +1,11 @@
-# Official ARGESIM coverage
+# Official ARGESIM Coverage
 
 The catalog and runner generate the status and CLI-task tables below. A family
 can reach `validated` for a specific observable. The reference report gives
-the applicable parameter set, comparison and tolerance. C18 has executable
-algorithms and a reproducible figure demo, while the official data pair
-remains outstanding. [Evidence gates](METHODOLOGY.md#evidence-gates) ·
-[Reference comparisons](docs/PUBLISHED_REFERENCE_CHECKS.md) ·
+the applicable parameter set, comparison, and tolerance. C18 has executable
+algorithms and a reproducible figure demo, while the original data pair
+remains outstanding. [Evidence gates](METHODOLOGY.md#evidence-gates) |
+[Reference comparisons](docs/PUBLISHED_REFERENCE_CHECKS.md) |
 [Official catalog](https://www.argesim.org/benchmarks)
 
 <!-- BEGIN GENERATED BENCHMARK STATUS -->
@@ -37,9 +37,9 @@ remains outstanding. [Evidence gates](METHODOLOGY.md#evidence-gates) ·
 | CP2 | Parallel and Distributed Simulation | Monte Carlo, LBM, implicit PDE/Fourier | validated |
 <!-- END GENERATED BENCHMARK STATUS -->
 
-## Available executable scope
+## Available Executable Scope
 
-Run a task with `python -m argesim_benchmarks run ID TASK`. Task names below
+Run a task with `python3 -m argesim_benchmarks run ID TASK`. Task names below
 come from the runner registry. Each evidence note identifies the measured case.
 
 <!-- BEGIN GENERATED EXECUTABLE SCOPE -->
@@ -71,49 +71,52 @@ come from the runner registry. Each evidence note identifies the measured case.
 | CP2 | `1`, `2`, `3` | Monte Carlo, full-way D2Q9 parity and the corrected 499-unknown rope/Fourier comparison. |
 <!-- END GENERATED EXECUTABLE SCOPE -->
 
-## Solver applicability
+## Solver Applicability & Verified Modules
 
 | Backend | Valid scope in this repository | Current state |
 |---|---|---|
-| Euler | explicit ODE and MOL systems; reference baseline | implemented and tested |
-| RK4 | explicit ODE and MOL systems | implemented and tested |
-| RK23 | explicit Bogacki–Shampine 3(2) for nonstiff ODEs and hybrid segments | [order tests and measured comparison](docs/QSS_DEVS_HISTORY.md#two-embedded-rk-pairs-for-comparison) |
-| ESDIRK32 | implicit Kværnø 3/2a for stiff ODEs and hybrid segments | [stability, three C05 switches and terminal states](docs/QSS_DEVS_HISTORY.md#evidence-at-the-same-physical-target) |
-| RK45 | non-stiff explicit ODE and hybrid segments | implemented and tested |
-| QSS1/QSS2 | autonomous explicit ODE/MOL and hybrid continuous modes | separate implementations, tested |
-| Hybrid runtime | guards at accepted steps, cubic-Hermite localization, affine BQSS1 flights or endpoint switching, dimension-changing resets | classical and QSS backends |
-| DES/NSA-DEVS | exact integer/rational macro time, microsteps, priority and FIFO ties | reusable scheduler plus adapters |
-| Parallel runtime | ordered reusable thread/process workers and timing parity | CP1/CP2 |
-| QSS3/QSS4 | higher-order smooth autonomous ODE/MOL sections | implemented and tested |
-| BQSS1 | autonomous ODE with a backward quantized target and hysteresis | published stiff example, independent analytical and hybrid tests |
+| Euler | explicit ODE and MOL systems; reference baseline | implemented and MMS/order verified (Gate 2) |
+| RK4 | explicit ODE and MOL systems | implemented and MMS/order verified (Gate 2) |
+| RK23 | explicit Bogacki-Shampine 3(2) for nonstiff ODEs and hybrid segments | [order tests and measured comparison](docs/QSS_DEVS_HISTORY.md#two-embedded-rk-pairs-for-comparison) |
+| ESDIRK32 | implicit Kvaerno 3/2a for stiff ODEs and hybrid segments | [stability, three C05 switches and terminal states](docs/QSS_DEVS_HISTORY.md#evidence-at-the-same-physical-target) |
+| RK45 | Dormand-Prince 5(4) for nonstiff explicit ODEs and hybrid segments | implemented and MMS/differential verified |
+| QSS1/QSS2 | autonomous explicit ODE/MOL and hybrid continuous modes | separate implementations, MMS/differential verified |
+| QSS3/QSS4 | higher-order smooth autonomous ODE/MOL sections | implemented and verified (Gate 2) |
+| BQSS1 | autonomous ODE with backward quantized target and hysteresis | published stiff example, analytical and hybrid tests |
 | Logarithmic QSS1/QSS2 | relative width with an absolute floor at each state update | [accuracy and cost across a decaying transient](docs/SOLVER_SELECTION.md) |
-| CQSS1 | centered first-order quantization for suitable Hamiltonian systems | implemented and tested |
-| LIQSS1/2/3 | linearly implicit quantized integration for stiff autonomous ODEs | implemented and tested |
-| mLIQSS1/2 | coupled stiff state pairs | implemented and tested |
-| mLIQSS3 | higher-order coupled stiff state-pair reference extension | implemented, experimental |
-| eLIQSS1/2/3 | generalized linearly implicit quantized integration | implemented and tested |
-| CheQSS1/2/3 | Chebyshev generalized linearly implicit quantized integration | implemented and tested |
+| CQSS1 | centered first-order quantization for suitable Hamiltonian systems | implemented and invariant-tested |
+| LIQSS1/2/3, eLIQSS1/2/3, CheQSS1/2/3 | linearly implicit and Chebyshev generalized quantized integration | implemented and Gate 2 differential tested |
+| mLIQSS1/2/3 | coupled stiff state groups (linear-system solve) | implemented and Gate 2 verified |
 | LIQSS2-BDF | mixed state/time integration with LIQSS2 and BDF1/2 | implemented and tested |
-| IDAS (optional) | regular index-one residual systems with consistent initialization | [C21 diode trajectories and both model-specific reductions](docs/SOLVER_COMPARISON.md#a-direct-dae-check-on-the-c21-diode) |
-| Higher-index DAE | requires a suitable reduced formulation | automatic index reduction is outside the runtime |
+| Hybrid runtime & Brent-ULP | guards at accepted steps, cubic-Hermite localization, `EventBracket` machine-resolution diagnostics, dimension-changing resets | classical and QSS backends, property-tested |
+| DAE & Geometric Integration | `solve_dae` (native projection, RATTLE/Stoermer-Verlet, optional CasADi/IDAS residual interface) | invariant-tested; automatic index reduction remains explicit |
+| DES / NSA-DEVS & PDES | `HyperTime`, `DesScheduler`, 7 event calendars (`nsa_devs/calendars.py`), conservative Lookahead & optimistic Time Warp (`nsa_devs/pdes.py`) | unit and scaling parity tested (Gate 2 & Gate 3) |
+| C++20 Reference Kernels | `cavity_d2q9.cpp`, `gruppen_qss34.cpp`, `rhs_vertrag.cpp`, `calendar_bench.cpp` | compiled `-std=c++20 -O2 -Wall -Wextra -Werror` and parity-tested |
+| SciML & Neural Operators | `argesim_benchmarks/solvers/sciml/`: `FNO`, `TFNO`, `SFNO`, `UNO`, `UQNO`, `FNOGNO`, `GINO`, `LocalNO`, `CoDA-NO`, modal/physics-structured | leakage-free train/val/test + negative-result suite (Gate 4) |
+| Control, ROM & Estimation | `argesim_benchmarks/solvers/control/`: POD-Galerkin ROM, Luenberger observer, Kalman filter, Offset-free MPC & C13 crane control | closed-loop stability & actuator-constraint verified (Gate 4) |
+| Standardized Labs | 20 unpacked 11-part laboratories under `labs/` + `labs/_shared/field_loader.py` | executed and SHA-256 verified (Gate 3) |
 
-## Evidence boundaries
+## Evidence Boundaries
 
 - The original C18 100 Hz measurements were not recovered by this audit.
   Figure reconstruction requires explicit selection; regular runs require both
   input datasets. CSV import checks sampling and retains hashes/provenance.
-  Each published vector trace now has 2,000 reconstructed samples from 0.00 to 19.99 s.
+  Each published vector trace has 2,000 reconstructed samples from 0.00 to 19.99 s.
 - C09 records a passing pre-disturbance plateau and two open Simulink figure
-  discrepancies. C13's independent linear reference covers Task A. C17R's
-  deterministic reference covers the default ODE. Its spatial experiment
+  discrepancies. C13's independent linear reference covers Task A and is paired
+  with closed-loop LQR/MPC/Offset-free MPC validation in `argesim_benchmarks/solvers/control/`.
+  C17R's deterministic reference covers the default ODE; its spatial experiment
   compares a distribution of seeded runs with one published scalar.
 - C19R requires spatial grid studies as well as a time integrator.
-  The residual solver covers regular index-one DAEs. QSS operates on explicit
-  continuous equations. Higher-index DAEs require a suitable formulation.
-- C21 is `validated` against published event, pendulum and dynamic-contact
+  Regular index-one DAEs use residual/projection solvers; higher-index systems
+  (such as C07 and the Cartesian pendulum) use explicit index reduction or
+  symplectic RATTLE. QSS operates on explicit autonomous equations.
+- C21 is `validated` against published event, pendulum, and dynamic-contact
   values. CP2 is `validated` against the corrected peer-reviewed rope study,
-  its analytical Fourier solution and the archived official LBM algorithm.
+  its analytical Fourier solution, and the archived full-way D2Q9 LBM algorithm.
 - CP1 is `validated` because its RK4 endpoint is checked against the official
-  ten-population table. Timing numbers are always environment-specific and do
-  not promote a model to `benchmark-ready`.
-- `HyperTime` is restricted superdense time, not a complete hyperreal field.
+  ten-population table. Timing numbers are hardware-specific (see
+  `METHODOLOGY.md` for physical-core vs SMT separation) and never promote a
+  model to `benchmark-ready` on their own.
+- `HyperTime` is restricted superdense time (rational macro time + integer
+  microstep), not a complete hyperreal field.

@@ -1,0 +1,379 @@
+% =============================================================================
+% Anhang E, Band II Teil 1: Ausfuehrliche Musterloesungen zu II.1 -- II.6
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\section{Musterl\"osungen zu Kapitel~II.1}
+\label{sec:appE_II_1}
+
+\subsection*{L\"osung zu \aufgref{ex:II_1_1}: Vertragspr\"ufung und Negativproben an \texttt{InitialValueProblem}}
+\label{sol:II_1_1}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Vertragsgerechte Ausnahmen in \texttt{ivp.py}:}
+  \begin{enumerate}
+    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \texttt{ValueError("y0 must contain only finite values")} ab.
+    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \texttt{ValueError("t\_bound must be greater than t0")} aus.
+    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \texttt{ValueError("rhs result dimension does not match y0")} (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
+  \end{enumerate}
+  \item \textbf{Theoretische RK4-Fehlerschranke f\"ur $\hstep = 0{,}02\unit{s}$, $N = 50$:}
+  Mit $\macheps = 2^{-52} \approx 2{,}220446\cdot 10^{-16}$ und $(2\hstep)^5 = (0{,}04)^5 = 1{,}024\cdot 10^{-7}$ folgt:
+  \[
+    B = 50\,\frac{(0{,}04)^5}{120} + 32\cdot 50\cdot 2^{-52}
+    = 4{,}266667\cdot 10^{-8} + 3{,}552714\cdot 10^{-13}
+    \approx 4{,}266702\cdot 10^{-8}.
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_1_2}: Quantifizierung eines versteckten Zustandsfehlers bei Schrittablehnung}
+\label{sol:II_1_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Spur der vier \texttt{rk23}-Stufen ($\hstep = 0{,}5\unit{s}$, $\statevec{y}_0 = (1, 0)\transpose$):}
+  \begin{itemize}
+    \item Stufe~1 ($c_1=0$): $c \leftarrow 1$, $\statevec{k}_1 = (0;\; -1 - 0{,}05\cdot 1\cdot 0)\transpose = (0;\; -1)\transpose$.
+    \item Stufe~2 ($c_2=1/2$): Zwischenpunkt $\statevec{y}_0 + 0{,}25\statevec{k}_1 = (1;\; -0{,}25)\transpose$; $c \leftarrow 2$,
+    \[
+      \statevec{k}_2 = \bigl(-0{,}25;\; -1 - 0{,}05\cdot 2\cdot(-0{,}25)\bigr)\transpose = (-0{,}25;\; -0{,}975)\transpose.
+    \]
+    \item Stufe~3 ($c_3=3/4$): Zwischenpunkt $\statevec{y}_0 + 0{,}375\statevec{k}_2 = (0{,}90625;\; -0{,}365625)\transpose$; $c \leftarrow 3$,
+    \[
+      \statevec{k}_3 = \bigl(-0{,}365625;\; -0{,}90625 - 0{,}15\cdot(-0{,}365625)\bigr)\transpose = (-0{,}365625;\; -0{,}85140625)\transpose.
+    \]
+    \item Endsch\"atzung $\statevec{y}^{[3]} = \statevec{y}_0 + 0{,}5\bigl(\tfrac{2}{9}\statevec{k}_1 + \tfrac{1}{3}\statevec{k}_2 + \tfrac{4}{9}\statevec{k}_3\bigr) = (0{,}87708333;\; -0{,}46281250)\transpose$.
+    \item Stufe~4 ($c_4=1$): $c \leftarrow 4$, $\statevec{k}_4 = (-0{,}46281250;\; -0{,}87708333 - 0{,}20\cdot(-0{,}46281250))\transpose = (-0{,}46281250;\; -0{,}78452083)\transpose$.
+  \end{itemize}
+  Nach dem verworfenen Versuch steht der versteckte Z\"ahler auf $c = 4$.
+  \item \textbf{Wiederholung und korrekte Modellierung:} Beim erneuten Start bei $(0, \statevec{y}_0)$ springt $c$ auf $5$ (zuf\"allig bleibt $\statevec{k}_1 = (0, -1)\transpose$ nur wegen $y_2(0)=0$ gleich, aber bereits $\statevec{k}_2$ am zweiten Versuch erh\"alt $c = 6$ statt $c = 2$ und verf\"alscht das gesamte D\"ampfungsgesetz!). Eine vertragsgem\"a{\ss}e Formulierung macht eine zeitabh\"angige D\"ampfung explizit als Funktion von $t$ (z.\,B.\ $\delta(t)$) oder einen Schaltvorgang als expliziten Modus $\sigma$ in \texttt{HybridMode}.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_1_3}: C++20-Signatur und DAE-Residualvertrag}
+\label{sol:II_1_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Konsistente Pendel-Initialisierung ($x = 0{,}6\unit{m}$, $y_{\mathrm{p}} = -0{,}8\unit{m}$, $\omega = 1{,}2\unit{rad/s}$):}
+  Wegen $x^2 + y_{\mathrm{p}}^2 = 0{,}36 + 0{,}64 = 1{,}0 = L^2$ ist die Ortsbindung erf\"ullt. Tangentiale Geschwindigkeit liefert:
+  \[
+    v_x = -y_{\mathrm{p}}\,\omega = 0{,}8\cdot 1{,}2 = 0{,}96\unit{m/s}, \qquad
+    v_y = x\,\omega = 0{,}6\cdot 1{,}2 = 0{,}72\unit{m/s}.
+  \]
+  Probe: $x v_x + y_{\mathrm{p}} v_y = 0{,}6\cdot 0{,}96 - 0{,}8\cdot 0{,}72 = 0$. Aus $\dot{\statevec{v}}\cdot\statevec{q} + \norm{\statevec{v}}^2 = 0$ folgt mit $g = 9{,}81\unit{m/s^2}$:
+  \[
+    \lambda = \frac{v_x^2 + v_y^2 - g\,y_{\mathrm{p}}}{L^2} = (0{,}96^2 + 0{,}72^2) - 9{,}81(-0{,}8) = 1{,}44 + 7{,}848 = 9{,}288\unit{N/(kg\cdot m)}.
+  \]
+  Damit lautet $\tdot{\statevec{y}} = (0{,}96;\; 0{,}72;\; -\lambda x;\; -\lambda y_{\mathrm{p}} - g;\; 0)\transpose = (0{,}96;\; 0{,}72;\; -5{,}5728;\; -2{,}3796;\; 0)\transpose$, was alle f\"unf Residuen exakt zu null macht.
+  \item \textbf{Vorteil von \texttt{std::span<const double>} und \texttt{AllocGuard}:} \texttt{std::span<const double>} erzwingt zur Compilezeit Schreibschutz auf $\statevec{y}$ ohne Kopierkosten, w\"ahrend \texttt{AllocGuard} zur Laufzeit beweist, dass keine versteckten Heap-Allokationen (etwa durch tempor\"are Vektoren) die Echtzeit- und Cache-Leistung beeintr\"achtigen.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_1_4}: Entwurf eines deterministischen Logging- und Manifest-Wrappers}
+\label{sol:II_1_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Warum direktes Logging in \texttt{rhs} scheitert:} Ein adaptiver Integrator ruft \texttt{rhs} f\"ur Zwischenstufen $k_2\dots k_6$, f\"ur verworfene Schritte und ggf.\ f\"ur FSAL auf. Eine globale Liste in \texttt{rhs} enthielte daher verworfene und ungeordnete Probeauswertungen und ver\"anderte Programmzustand bei Wiederholung.
+  \item \textbf{Saubere Observer-Architektur:} Man bel\"asst \texttt{rhs} streng zustandslos und nutzt den nach Akzeptanz aufgerufenen Hook \texttt{\_stop\_after\_step(t\_prev, y\_prev, t\_curr, y\_curr)} (oder wertet $\statevec{f}(t_n, \statevec{y}_n)$ nach Abschluss \"uber \texttt{IntegrationResult.times/states} aus). Da \texttt{evaluate} rein funktional ist, bleiben alle Auswertungen im Solver bitgenau identisch, und alle beobachteten Paare $(t_n, \statevec{y}_n, \statevec{f}(t_n, \statevec{y}_n))$ lassen sich zusammen mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme in einem \texttt{TraceabilityManifest} protokollieren.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Musterl\"osungen zu Kapitel~II.2}
+\label{sec:appE_II_2}
+
+\subsection*{L\"osung zu \aufgref{ex:II_2_1}: FSAL-Bilanz und blinder Fleck von \texttt{BS3(2)}}
+\label{sol:II_2_1}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{FSAL-Bilanz f\"ur \texttt{DP5(4)} ($s = 7$, $N_{\mathrm{acc}} = 42$, $N_{\mathrm{rej}} = 6$):}
+  Am Start einmal $\statevec{k}_1$ ($1$ Aufruf); jeder der $42 + 6 = 48$ Schrittversuche ben\"otigt nur $6$ neue Stufen ($\statevec{k}_2\dots\statevec{k}_7$, da bei Ablehnung $\statevec{k}_1$ am unver\"anderten Start g\"ultig bleibt):
+  \[
+    N_{\mathrm{RHS, FSAL}} = 1 + 6\cdot (42 + 6) = 289 \quad\text{gegen\"uber}\quad 7\cdot 48 = 336 \text{ ohne FSAL}
+  \]
+  (Ersparnis von $47$ Auswertungen bzw.\ $14{,}0\,\%$).
+  \item \textbf{Handrechnung \texttt{BS3(2)} f\"ur $\tdot{y} = -y$, $y(0) = 1$, $\hstep = 1{,}0\unit{s}$:}
+  \begin{align*}
+    k_1 &= -1, \qquad k_2 = -(1 + 0{,}5(-1)) = -0{,}5, \qquad k_3 = -(1 + 0{,}75(-0{,}5)) = -0{,}625, \\
+    y^{[3]} &= 1 + 1\cdot\left(\frac{2}{9}(-1) + \frac{1}{3}(-0{,}5) + \frac{4}{9}(-0{,}625)\right) = 1 - \frac{4 + 3 + 5}{18} = \frac{1}{3}, \\
+    k_4 &= -y^{[3]} = -\frac{1}{3}, \\
+    y^{[2]} &= 1 + 1\cdot\left(\frac{7}{24}(-1) + \frac{1}{4}(-0{,}5) + \frac{1}{3}(-0{,}625) + \frac{1}{8}\left(-\frac{1}{3}\right)\right) = 1 - \frac{7 + 3 + 5 + 1}{24} = \frac{1}{3}.
+  \end{align*}
+  Die Paardifferenz betr\"agt exakt $\delta = y^{[3]} - y^{[2]} = 0$ (entsprechend $R_2(-1) - R_3(-1) = 0$ in \glref{eq:II_2_bs32_diff}). Gegen\"uber $e^{-1} \approx 0{,}367879$ liegt dennoch ein wahrer Fehler von $\abs{1/3 - e^{-1}} \approx 0{,}034546$ vor!
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_2_2}: PI-Schrittweitenregler und Schrittablehnung}
+\label{sol:II_2_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Ablehnung bei $E_n = 3{,}2 > 1$:}
+  Da $E_n > 1$, wird der Schritt \textbf{verworfen}. Der Fehlerspeicher $E_{\mathrm{alt}} = 0{,}5$ (ebenso wie $t, \statevec{y}, \statevec{k}_1$) bleibt unver\"andert! Nach der Ablehnungsregel (\algref{alg:II_2_adaptive_fsal}) mit $p = 5$ folgt:
+  \[
+    \hstep_{\mathrm{neu}} = 0{,}2\unit{s} \cdot \max\bigl(0{,}2,\; \min\bigl(0{,}9,\; 0{,}9\cdot 3{,}2^{-1/5}\bigr)\bigr)
+    = 0{,}2\unit{s} \cdot (0{,}9 \cdot 0{,}792447) \approx 0{,}142640\unit{s}.
+  \]
+  \item \textbf{Akzeptanz im Wiederholungsversuch ($E_n = 0{,}25 \le 1$) mit PI-Regler:}
+  Einsetzen von $E_n = 0{,}25$ und $E_{\mathrm{alt}} = 0{,}5$ in \glref{eq:II_2_pi_regler} liefert:
+  \[
+    \mathrm{factor} = 0{,}9 \cdot 0{,}25^{-0{,}7/5} \cdot 0{,}5^{0{,}4/5}
+    = 0{,}9 \cdot 0{,}25^{-0{,}14} \cdot 0{,}5^{0{,}08}
+    \approx 0{,}9 \cdot 1{,}214195 \cdot 0{,}946058 \approx 1{,}033829.
+  \]
+  Der Wert liegt in $[0{,}2;\, 5{,}0]$, sodass $\hstep_{\mathrm{n\ddot{a}chst}} = 0{,}142640\unit{s} \cdot 1{,}033829 \approx 0{,}147466\unit{s}$ und $E_{\mathrm{alt}} \leftarrow 0{,}25$ gesetzt werden.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_2_3}: Nichtmonotone Hermite-Ausgabe und Intervallisolierung}
+\label{sol:II_2_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Kubisches Hermite-Polynom f\"ur $y_0=0, y_1=1, f_0=8, f_1=0$ ($\hstep = 1$):}
+  Aus \glref{eq:II_2_hermite}--\eqref{eq:II_2_hermite_basis} erhalten wir
+  \[
+    p(\theta) = 8\,\theta(1-\theta)^2 + \theta^2(3 - 2\theta) = 6\theta^3 - 13\theta^2 + 8\theta.
+  \]
+  Ableiten ergibt $p'(\theta) = 18\theta^2 - 26\theta + 8 = 2(9\theta - 4)(\theta - 1) = 0$ mit innerer Extremstelle $\theta_* = 4/9$. Dort betr\"agt der Wert:
+  \[
+    p(4/9) = 6\cdot\frac{64}{729} - 13\cdot\frac{16}{81} + 8\cdot\frac{4}{9} = \frac{128 - 624 + 864}{243} = \frac{368}{243} \approx 1{,}514403 > 1!
+  \]
+  Obwohl $y_0 = 0 < y_1 = 1$ und beide Steigungen nichtnegativ sind, \"uberschie{\ss}t der Hermite-Interpolant die obere Randgrenze um \"uber $51\,\%$.
+  \item \textbf{Intervall-Einschlie{\ss}ung von $q(s) = s^2 - s + 3/16$ (Anhang~B.3.1):}
+  \begin{itemize}
+    \item Auf $I_0 = [0, 1]$ gilt $I_0^2 - I_0 + 3/16 = [0, 1] - [0, 1] + 3/16 = [-13/16,\, 19/16]$ (bzw.\ im Horner-Schema $I_0(I_0 - 1) + 3/16 = [0,1]\cdot[-1,0] + 3/16 = [-13/16,\, 3/16]$): Da $0$ enthalten ist, bleibt die Aussage unentschieden.
+    \item Auf $I_1 = [1/8, 3/8]$ liefern die R\"ander $q(1/8) = 1/64 - 1/8 + 12/64 = +5/64 > 0$ und $q(3/8) = 9/64 - 24/64 + 12/64 = -3/64 < 0$ (Vorzeichenwechsel $\implies$ Existenz). Gleichzeitig ist die Ableitungs-Intervalleinschlie{\ss}ung $q'(I_1) = 2\,[1/8, 3/8] - 1 = [-3/4,\, -1/4] < 0$ strikt negativ $\implies$ strenge Monotonie und damit Eindeutigkeit der Nullstelle $s_* = 1/4$ in $I_1$.
+  \end{itemize}
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_2_4}: Gronwall-H\"ulle f\"ur dichte Ausgabe und globale Fehlerakkumulation}
+\label{sol:II_2_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Hermite-Schranke und Fehler bei $t = 0{,}1\unit{s}$ ($\hstep = 0{,}2\unit{s}$):}
+  F\"ur $x(t) = \mathrm{e}^{-t}$ gilt $\max_{t\in [0, 0{,}2]} \abs{x^{(4)}(t)} = \mathrm{e}^0 = 1$. Damit betr\"agt die theoretische Hermite-Schranke~\eqref{eq:II_2_hermite_err}:
+  \[
+    E_{\mathrm{Her}} \le \frac{(0{,}2)^4 \cdot 1}{384} = \frac{0{,}0016}{384} \approx 4{,}1667\cdot 10^{-6}.
+  \]
+  Am Mittelpunkt $\theta = 1/2$ ($t = 0{,}1\unit{s}$) ergibt die Auswertung von \glref{eq:II_2_hermite} mit $x_0 = 1, \tdot{x}_0 = -1, x_1 = \mathrm{e}^{-0{,}2} \approx 0{,}81873075, \tdot{x}_1 = -\mathrm{e}^{-0{,}2}$:
+  \[
+    p(0{,}1) = \frac{1 + 0{,}81873075}{2} + \frac{0{,}2}{8}(-1 + 0{,}81873075) \approx 0{,}90483365.
+  \]
+  Gegen\"uber $\mathrm{e}^{-0{,}1} \approx 0{,}90483742$ betr\"agt der tats\"achliche Fehler $3{,}773\cdot 10^{-6} \le 4{,}167\cdot 10^{-6}$.
+  \item \textbf{Gronwall-Defektschranke:} Mit $e_0 = 0$, $L = 1$, $\tau = 0{,}1\unit{s}$ und der maximalen Defektnorm $d \approx 6{,}013\cdot 10^{-5}$ (angenommen bei $t \approx 0{,}0429\unit{s}$, w\"ahrend der Defekt an den R\"andern verschwindet) liefert \glref{eq:II_2_gronwall_dense}:
+  \[
+    \abs{x(0{,}1) - p(0{,}1)} \le d\,\frac{\mathrm{e}^{0{,}1} - 1}{1} \approx 6{,}013\cdot 10^{-5} \cdot 0{,}105171 \approx 6{,}324\cdot 10^{-6}.
+  \]
+  Die Gronwall-Schranke ist konservativer als die direkte Interpolationsschranke ($4{,}167\cdot 10^{-6}$), weil sie beim Betragnehmen des Defekts $\abs{\tdot{p} + p}$ Vorzeichenwechsel und Fehlerausl\"oschung von $\tdot{p} - \tdot{x}$ ignoriert und die Worst-Case-Verst\"arkung $\mathrm{e}^{L\tau}$ unterstellt.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Musterl\"osungen zu Kapitel~II.3}
+\label{sec:appE_II_3}
+
+\subsection*{L\"osung zu \aufgref{ex:II_3_1}: Volles vs.\ modifiziertes Newton und Skalierung des Abbruchkriteriums}
+\label{sol:II_3_1}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Zwei Iterationen ab $Y_0 = 1$ f\"ur $G(Y) = Y^2 + Y - 1 = 0$ ($G'(Y) = 2Y + 1$):}
+  Startdefekt: $G(1) = 1$, $G'(1) = 3$. Beide Verfahren starten mit $Y_1 = 1 - 1/3 = 2/3 \approx 0{,}666667$ und $G(2/3) = 4/9 + 2/3 - 1 = 1/9 \approx 0{,}111111$.
+  \begin{itemize}
+    \item \emph{Volles Newton:} Neue Ableitung $G'(2/3) = 4/3 + 1 = 7/3$, damit
+    \[
+      Y_2 = \frac{2}{3} - \frac{1/9}{7/3} = \frac{2}{3} - \frac{1}{21} = \frac{13}{21} \approx 0{,}619048,
+      \qquad \abs{G(Y_2)} = \frac{169}{441} + \frac{273}{441} - 1 = \frac{1}{441} \approx 2{,}268\cdot 10^{-3}.
+    \]
+    \item \emph{Modifiziertes Newton (eingefroren $G'(1) = 3$):}
+    \[
+      Y_2 = \frac{2}{3} - \frac{1/9}{3} = \frac{2}{3} - \frac{1}{27} = \frac{17}{27} \approx 0{,}629630,
+      \qquad \abs{G(Y_2)} = \frac{289}{729} + \frac{459}{729} - 1 = \frac{19}{729} \approx 2{,}606\cdot 10^{-2}.
+    \]
+  \end{itemize}
+  \item \textbf{Trennung von algebraischem und zeitlichem Fehler:} Auch bei $G(Y_*) = 0$ ($Y_* = (\sqrt{5}-1)/2 \approx 0{,}618034$) liefert die R\"uckw\"arts-Euler-Formel bei grobem $\hstep = 1$ den diskreten Schrittwert $0{,}618034$, w\"ahrend die exakte ODE-L\"osung $y(1) = 1/(1 + 1) = 0{,}5$ betr\"agt ($0{,}118$ Zeitdiskretisierungsfehler).
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_3_2}: Variable BDF2-Gewichte und Sprungfehler nach einem Sto{\ss}}
+\label{sol:II_3_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Variable BDF2-Gewichte f\"ur $\hstep_{\mathrm{alt}} = 0{,}25\unit{s}$, $\hstep = 0{,}50\unit{s}$ ($r = 2$):}
+  Nach \glref{eq:II_3_bdf2_var}:
+  \[
+    \alpha_0 = \frac{1 + 4}{1 + 2} = \frac{5}{3}, \qquad
+    \alpha_1 = -(1 + 2) = -3, \qquad
+    \alpha_2 = \frac{4}{1 + 2} = \frac{4}{3}.
+  \]
+  Test an $y(t) = t^2$ mit $y_{n-1} = 0{,}75^2 = 0{,}5625$, $y_n = 1{,}0^2 = 1{,}0$ und $y_{n+1} = 1{,}5^2 = 2{,}25$:
+  \[
+    \frac{\alpha_0 y_{n+1} + \alpha_1 y_n + \alpha_2 y_{n-1}}{\hstep}
+    = \frac{\tfrac{5}{3}\cdot\tfrac{9}{4} - 3\cdot 1 + \tfrac{4}{3}\cdot\tfrac{9}{16}}{0{,}5}
+    = \frac{\tfrac{15}{4} - 3 + \tfrac{3}{4}}{0{,}5}
+    = \frac{1{,}5}{0{,}5} = 3{,}0 = \tdot{y}(1{,}5)!
+  \]
+  \item \textbf{BDF2-Sprungfehler und BDF1-Neustart ($v^- = -2{,}0\unit{m/s}$, $e = 0{,}75$, $\hstep = 0{,}05\unit{s}$):}
+  Nach dem Sto{\ss} gilt $v^+ = -0{,}75(-2{,}0) = +1{,}50\unit{m/s}$. Eine unbereinigte BDF2-Historie erzeugt den von $\hstep$ unabh\"angigen Fehler $(v^+ - v^-)/3 = (1{,}5 - (-2{,}0))/3 = 3{,}5/3 \approx +1{,}166667\unit{m/s}$. Nach Neustart mit BDF1 ergibt der erste Schritt $v_1 = v^+ - g\hstep = 1{,}50 - 9{,}81\cdot 0{,}05 = 1{,}0095\unit{m/s}$ (exakt f\"ur konstante Schwerebeschleunigung!).
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_3_3}: Gef\"arbte finite Differenzen und Band-Aufwand am 2D-W\"armeleiter}
+\label{sol:II_3_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{F\"arbung $c(i, j) = (i + 2j) \bmod 5$:}
+  Zwei Knoten $(i, j)$ und $(i', j')$ beeinflussen dieselbe Zeile $(p, q)$ der Jacobi-Matrix nur, wenn beide Nachbarn von $(p, q)$ sind --- ihr Manhattan-Abstand betr\"agt dann h\"ochstens $2$. F\"ur alle Verschiebungen $(\Delta i, \Delta j) \neq (0, 0)$ mit $\abs{\Delta i} + \abs{\Delta j} \le 2$ nimmt $\Delta i + 2\Delta j$ die Werte $\{\pm 1, \pm 2, \pm 3, \pm 4\}$ an --- keiner davon ist durch $5$ teilbar! Daher haben je zwei Knoten derselben Farbe mindestens Abstand~$3$ und \"uberlappen in keiner Zeile: $5$ einseitige (bzw.\ $10$ zentrale) FD-Auswertungen gen\"ugen unabh\"angig von $n_x, n_y$.
+  \item \textbf{Aufwandsquotient f\"ur $d = 2145$, $b = 33$:}
+  \[
+    \frac{d^3}{d\,b^2} = \left(\frac{d}{b}\right)^2 = \left(\frac{2145}{33}\right)^2 = 65^2 = 4225.
+  \]
+  Die Band-LU reduziert den Faktorisierungsaufwand auf diesem Gitter um mehr als den Faktor~$4200$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_3_4}: Radau-IIA-Innenfehler und nichtnormale Fehlerverst\"arkung}
+\label{sol:II_3_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Innenfehler von Radau~IIA an $\tdot{y} = t^3$, $y(0) = 0$:}
+  Auf der normierten Koordinate $s = t/\hstep \in [0, 1]$ gilt $\sprime{y}_{\mathrm{ex}}(s) = \hstep^4 s^3$ und $y_{\mathrm{ex}}(\theta\hstep) = \hstep^4\theta^4/4$. Da $p'(s)/\hstep$ das eindeutige quadratische Interpolationspolynom zu $\hstep^3 s^3$ an den Radau-Knoten $(c_1, c_2, 1)$ ist, stimmt die Differenz der Ableitungen exakt mit dem normierten Knotenpolynom $w(s) = (s - 1)(s^2 - \frac{4}{5}s + \frac{1}{10}) = s^3 - \frac{9}{5}s^2 + \frac{9}{10}s - \frac{1}{10}$ mal $\hstep^4$ \"uberein: $y_{\mathrm{ex}}'(\theta\hstep) - p'(\theta) = \hstep^4 w(\theta)$. Integration von $0$ bis $\theta = 1/2$ liefert:
+  \[
+    y_{\mathrm{ex}}(\hstep/2) - p(1/2)
+    = \hstep^4 \left[\frac{s^4}{4} - \frac{3}{5}s^3 + \frac{9}{20}s^2 - \frac{1}{10}s\right]_0^{1/2}
+    = \hstep^4 \left(\frac{1}{64} - \frac{3}{40} + \frac{9}{80} - \frac{1}{20}\right)
+    = \frac{\hstep^4}{320}.
+  \]
+  Bei $\theta = 1$ gilt hingegen $\int_0^1 w(s)\dd s = \frac{1}{4} - \frac{3}{5} + \frac{9}{20} - \frac{1}{10} = 0$, der Endwert ist also exakt!
+  \item \textbf{Nichtnormale Verst\"arkung von $\mat{B} = \tfrac{1}{2}\eye + 4\mat{E}_{12}$:}
+  Wegen $\mat{E}_{12}^2 = \zero$ liefert der binomische Lehrsatz $\mat{B}^n = \left(\frac{1}{2}\right)^n \eye + n\left(\frac{1}{2}\right)^{n-1}\cdot 4\mat{E}_{12} = \begin{pmatrix} 2^{-n} & 4n\,2^{-(n-1)} \\ 0 & 2^{-n} \end{pmatrix}$. Auf $\statevec{v}_0 = (0, 1)\transpose$ entsteht $\normt{\mat{B}^n \statevec{v}_0}{2} = \sqrt{(8n)^2 + 1}\cdot 2^{-n}$. Der dominante Term $f(n) = n\,2^{-n}$ w\"achst zun\"achst an und erreicht sein Maximum bei $f'(n) = 2^{-n}(1 - n\ln 2) = 0 \implies n \approx 1/\ln 2 \approx 1{,}44$: Pr\"ufung der Nachbarn zeigt $8\cdot 1\cdot 2^{-1} = 4{,}00$ ($n=1$, Norm $\sqrt{16{,}25} \approx 4{,}031$) und $8\cdot 2\cdot 2^{-2} = 4{,}00$ ($n=2$, Norm $\sqrt{16{,}0625} \approx 4{,}008$), also Maximum $\sqrt{65}/2 \approx 4{,}0311$ bereits nach $n = 1$ Schritt trotz Spektralradius $1/2$.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Musterl\"osungen zu Kapitel~II.4}
+\label{sec:appE_II_4}
+
+\subsection*{L\"osung zu \aufgref{ex:II_4_1}: RC-Residuum und konsistente Initialisierung}
+\label{sol:II_4_1}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Konsistenter Start bei $u_0 = 1\unit{V}$:} Aus $F_2 = u_0 + \Rres i_0 - \Usrc = 0$ folgt $i_0 = (5 - 1)/2000 = 2{,}0\unit{mA}$; aus $F_1 = \Ccap\tdot{u}_0 - i_0 = 0$ folgt $\tdot{u}_0 = 0{,}002 / 0{,}001 = 2{,}0\unit{V/s}$.
+  \item \textbf{Partielle Jacobi-Matrix $\mat{J}_{\mathrm{aux}} = \partial(F_1, F_2)/\partial(i, \tdot{u})$:}
+  \[
+    \mat{J}_{\mathrm{aux}} = \begin{pmatrix} -1 & \Ccap \\ \Rres & 0 \end{pmatrix}
+    = \begin{pmatrix} -1 & 10^{-3} \\ 2000 & 0 \end{pmatrix},
+    \qquad \det \mat{J}_{\mathrm{aux}} = -2000\cdot 10^{-3} = -2 \neq 0
+  \]
+  (regul\"ar, Index~$1$).
+  \item \textbf{R\"uckw\"arts-Euler-Schritt mit $\hstep = 0{,}1\unit{s}$:}
+  \[
+    I_1 = \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap} = \frac{5 - 1}{2000 + 100} = \frac{4}{2100} \approx 1{,}904762\unit{mA}, \qquad
+    U_1 = 1 + 0{,}1\cdot\frac{0{,}00190476}{0{,}001} \approx 1{,}190476\unit{V}.
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_4_2}: Ged\"ampftes Newton-Verfahren an einer Faltstelle}
+\label{sol:II_4_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Schritt ab $z^{(0)} = 0{,}25$:} Es ist $g(0{,}25) = 0{,}0625 - 1 = -0{,}9375$ und $g'(0{,}25) = 0{,}5$, also $\Delta z = +0{,}9375 / 0{,}5 = +1{,}875$.
+  \begin{itemize}
+    \item Unged\"ampft ($\sigma = 1$): $z^{(1)} = 2{,}125$, $\abs{g(2{,}125)} = 3{,}515625 > 0{,}9375$ (Residuum w\"achst um Faktor $3{,}75$!).
+    \item Halbiert ($\sigma = 0{,}5$): $z^{(1)} = 0{,}25 + 0{,}9375 = 1{,}1875$, $\abs{g(1{,}1875)} = 0{,}410156 < 0{,}9375$ (akzeptiert!).
+  \end{itemize}
+  \item \textbf{Start bei $z^{(0)} = 0$:} Hier ist $g'(0) = 2\cdot 0 = 0$ (Faltstelle zwischen den \"Asten $+1$ und $-1$); die Jacobi-Matrix ist singul\"ar.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_4_3}: Baumgarte-Jordan-Matrix und RK4-Stabilit\"atsgrenze}
+\label{sol:II_4_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Matrix $R_4(\mat{B})$ f\"ur $x = 1$:}
+  Mit $R_4(-1) = 1 - 1 + \frac{1}{2} - \frac{1}{6} + \frac{1}{24} = \frac{3}{8}$ und $R_4'(-1) = 1 - 1 + \frac{1}{2} - \frac{1}{6} = \frac{1}{3}$ folgt aus \glref{eq:II_4_baumgarte_jordan}:
+  \[
+    R_4(\mat{B}) = \frac{3}{8}\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} + \frac{1}{3}\begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}
+    = \begin{pmatrix} 17/24 & 1/3 \\ -1/3 & 1/24 \end{pmatrix}.
+  \]
+  F\"ur $(g_0, 0)\transpose$ ergibt sich $g(\hstep) = \frac{17}{24}\,g_0 \approx 0{,}708333\,g_0$ gegen\"uber der exakten D\"ampfung $2\mathrm{e}^{-1}\,g_0 \approx 0{,}735759\,g_0$.
+  \item \textbf{Vorw\"arts-Euler bei $x = 2$:} Es gelten $R_1(-2) = 1 - 2 = -1$ und $R_1'(-2) = 1$, also $(R_1(2\mat{B}))^n = (-1)^n \eye + (-1)^{n-1}\,2n\,\mat{N}$. Damit w\"achst $g_n = (-1)^n(1 - 2n)\,g_0$ (und $T_{\mathrm{B}}\tdot{g}_n = (-1)^n 2n\,g_0$) linear unbeschr\"ankt mit $n$ an!
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_4_4}: Singul\"are St\"orung und RATTLE-Astgrenze}
+\label{sol:II_4_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Schranke der singul\"aren St\"orung:} F\"ur $0 < \epsilon < 1$ lautet die exakte Differenz $u_*(s) - u_\epsilon(s) = \frac{\epsilon}{1 - \epsilon}\bigl(\mathrm{e}^{-s} - \mathrm{e}^{-s/\epsilon}\bigr)$. Da $0 \le \mathrm{e}^{-s/\epsilon} < \mathrm{e}^{-s} \le 1$ f\"ur alle $s \ge 0$ gilt, liegt die Klammer stets in $[0, 1)$, womit $\max_{s\ge 0}\abs{u_*(s) - u_\epsilon(s)} \le \frac{\epsilon}{1 - \epsilon}$ folgt.
+  \item \textbf{RATTLE-Schrittgrenze:} F\"ur $\statevec{q}_0 = (\ell, 0)\transpose$, $\statevec{v}_0 = \zero$, $\statevec{a} = (0, -g)\transpose$ und $\statevec{n} = (1, 0)\transpose$ ist $\statevec{a}_* = (\ell,\; -\tfrac{1}{2}g\hstep^2)\transpose$, also $\statevec{b} = (0,\; -\tfrac{1}{2}g\hstep^2)\transpose$. Positivit\"at des Radikanden $\ell^2 - \statevec{b}\transpose\statevec{b} > 0$ verlangt $\frac{1}{4}g^2\hstep^4 < \ell^2 \iff \hstep < \sqrt{2\ell/g}$.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Musterl\"osungen zu Kapitel~II.5}
+\label{sec:appE_II_5}
+
+\subsection*{L\"osung zu \aufgref{ex:II_5_1}: Verlorener Flug und Ereignis-Zeitbudget}
+\label{sol:II_5_1}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Scheitel-Isolierung:} F\"ur $q(t) = t - t^2$ sind $q(0) = 0$ und $q(1{,}25) = -0{,}3125\unit{m}$ (Produkt $0$, von einem naiven Produktw\"achter \"ubersehen). Der Scheitel liegt bei $t_{\mathrm{Scheitel}} = v_0/g_0 = 0{,}5\unit{s}$ mit $q(0{,}5) = 0{,}25\unit{m} > 0$. Auf dem fallenden Teilintervall $[0{,}5;\, 1{,}25]\unit{s}$ gilt $q(0{,}5) > 0$ und $q(1{,}25) < 0$, sodass \texttt{brentq} den Treffer exakt bei $t_* = 1{,}0\unit{s}$ mit $v^- = -1{,}0\unit{m/s}$ findet.
+  \item \textbf{Zul\"assiger Bahnfehler:} Aus \glref{eq:II_5_time_budget} stehen $\varepsilon_{\mathrm{Zeit}} - \varepsilon_{\mathrm{B}} = 10\,\mu\mathrm{s} - 2\,\mu\mathrm{s} = 8\,\mu\mathrm{s}$ zur Verf\"ugung; mit $m = 0{,}5\unit{m/s}$ betr\"agt das H\"ohen- bzw.\ W\"achterbudget $\eta \le 0{,}5\unit{m/s} \cdot 8\cdot 10^{-6}\unit{s} = 4\,\mu\mathrm{m}$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_5_2}: IEEE-754-ULP-Grenze und \texttt{EventBracket}}
+\label{sol:II_5_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Maschinenaufl\"osung bei $t_0 = 2^{30}\unit{s}$:} In \texttt{binary64} ($52$ Mantissenbits) ist $\mathrm{ulp}(2^{30}) = 2^{30 - 52} = 2^{-22} \approx 2{,}384186\cdot 10^{-7}\unit{s}$. Da jeder echte Schritt mindestens $1\unit{ULP} \approx 238\unit{ns} > 1\unit{ns} = \mathrm{tol}$ betr\"agt, existiert keine Zwischenzahl, die $\abs{\mathrm{hi} - \mathrm{lo}} \le 10^{-9}\unit{s}$ erf\"ullt.
+  \item \textbf{Verhalten von \texttt{brent\_bracketed} und Abhilfe:} Nach zwei Halbierungen liegt die Nullstelle zwischen $t_0$ und $t_0 + 2^{-22}$; die Pr\"ufung \texttt{mid == lo or mid == hi} greift und gibt \texttt{EventBracket(t0, t0 + 2**-22, -0.5*2**-22, +0.5*2**-22, "time\_resolution")} zur\"uck. Integriert man stattdessen auf relativer Zeit $\tau = t - t_0 \approx 0$, bleibt $\mathrm{ulp}(\tau)$ im Bereich von $10^{-16}\unit{s}$, sodass $10^{-9}\unit{s}$ problemlos aufgel\"ost wird.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_5_3}: Sekanten- und IQI-Schritt von Hand sowie C12-Sto{\ss}kette}
+\label{sol:II_5_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Zwei Schritte von \texttt{brentq} auf $g(t) = t^2 - 2$ ($[1{,}0;\, 2{,}0]$):}
+  Wegen $\abs{g(1)} = 1 < 2 = \abs{g(2)}$ startet \texttt{brentq} mit $b = 1$ ($f_b = -1$), $a = c = 2$ ($f_a = f_c = +2$).
+  \begin{itemize}
+    \item \emph{Schritt 1 (Sekante):} $s_1 = 1 - (1 - 2)\frac{-1}{-1 - 2} = 1 + \frac{1}{3} = \frac{4}{3} \approx 1{,}333333$, $g(4/3) = \frac{16}{9} - 2 = -\frac{2}{9}$. Da $s_1 \in (1;\, 1{,}75)$ und $\abs{s_1 - 1} < 0{,}5\cdot 1$, wird $s_1$ akzeptiert; neues Tripel: $a = 2$ ($f_a = 2$), $b = 4/3$ ($f_b = -2/9$), $c = 1$ ($f_c = -1$).
+    \item \emph{Schritt 2 (IQI nach \glref{eq:II_5_iqi}):}
+    \[
+      s_2 = 2\,\frac{-2/9}{20/9}\,\frac{-1}{3} + \frac{4}{3}\,\frac{2}{-20/9}\,\frac{-1}{7/9} + 1\,\frac{2}{-3}\,\frac{-2/9}{-7/9}
+      = \frac{1}{15} + \frac{54}{35} - \frac{4}{21} = \frac{7 + 162 - 20}{105} = \frac{149}{105} \approx 1{,}419048
+    \]
+    (Fehler gegen\"uber $\sqrt{2} \approx 1{,}414214$ bereits auf $4{,}83\cdot 10^{-3}$ gefallen).
+  \end{itemize}
+  \item \textbf{C12-Sto{\ss}kette:} Aus $g_{12}(t) = (x_2(0) + v_2 t) - (x_1(0) + v_1 t) - r_1 - r_2 = 0{,}60 - 0{,}60 t = 0$ folgt $t_* = 1{,}0\unit{s}$. Impuls $p = 0{,}80 + 0{,}20 = 1{,}0\unit{kg\,m/s}$ und Energie $E = \tfrac{1}{2}(0{,}80^2 + 0{,}20^2) = 0{,}34\unit{J}$ bleiben nach Geschwindigkeitstausch ($v_1^+ = 0{,}20, v_2^+ = 0{,}80\unit{m/s}$) erhalten, und die \"Offnungsrate wechselt auf $\tdot{g}_{12}^+ = v_2^+ - v_1^+ = +0{,}60\unit{m/s} > 0$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_5_4}: Zeno-Kalibrierung und Fehlerbudget am Reset}
+\label{sol:II_5_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Zeno-Schwellen f\"ur $g_0 = 9{,}81\unit{m/s^2}$, $e = 0{,}85$, $\varepsilon_q = 10^{-6}\unit{m}$, $\varepsilon_t = 10^{-3}\unit{s}$:}
+  \[
+    u_q = \sqrt{2 g_0 \varepsilon_q} = \sqrt{19{,}62\cdot 10^{-6}} \approx 0{,}004429\unit{m/s}, \qquad
+    u_t = \frac{g_0(1 - e)\varepsilon_t}{2} = \frac{9{,}81\cdot 0{,}15\cdot 10^{-3}}{2} = 0{,}00073575\unit{m/s}.
+  \]
+  Das starre Abschalten bei $u = 0{,}01\unit{m/s}$ verfehlt \emph{beide} Budgets: Die n\"achste Gipfelh\"ohe betr\"agt $u^2/(2g_0) \approx 5{,}10\,\mu\mathrm{m} > 1\,\mu\mathrm{m}$ und die verbliebene Flugzeit $2u/[g_0(1-e)] \approx 13{,}59\unit{ms} > 1\unit{ms}$!
+  \item \textbf{Reset-Geschwindigkeitsbudget:} Mit $e = 0{,}5$, $g_0 = 2\unit{m/s^2}$, $\delta t = 2\cdot 10^{-14}\unit{s}$ und $\mathrm{ulp}(0{,}5) = 2^{-53} \approx 1{,}110223\cdot 10^{-16}$ ergibt sich:
+  \[
+    e g_0\,\delta t + 4\,\mathrm{ulp}(0{,}5) = 2\cdot 10^{-14}\unit{m/s} + 4{,}44\cdot 10^{-16}\unit{m/s} \approx 2{,}044\cdot 10^{-14}\unit{m/s}.
+  \]
+  Die zeitliche Lokalisierungsunsicherheit dominiert die Rundungsreserve um den Faktor~$45$.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Musterl\"osungen zu Kapitel~II.6}
+\label{sec:appE_II_6}
+
+\subsection*{L\"osung zu \aufgref{ex:II_6_1}: \texttt{HyperTime}-Arithmetik und Bin\"araufl\"osung}
+\label{sol:II_6_1}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Bin\"araufl\"osung bei $t_0 = 2^{30}\unit{s}$:} $\mathrm{ulp}(2^{30}) = 2^{30 - 52} = 2^{-22}\unit{s}$. Der Reglertakt $T = 2^{-24}\unit{s} = \frac{1}{4}\mathrm{ulp}(2^{30})$ ist kleiner als die halbe ULP ($\frac{1}{2}\mathrm{ulp} = 2^{-23}$); daher rundet IEEE-754-$t_0 + T$ zur\"uck auf $t_0$. Selbst $t_0 + 2T = t_0 + \frac{1}{2}\mathrm{ulp}(2^{30})$ rundet wegen \emph{round-to-nearest-even} (gerades letztes Mantissenbit von $2^{30}$) wieder auf $t_0$!
+  \item \textbf{Exakte \texttt{HyperTime}-Folge:} Mit $t_0 = (2^{30}, 0)$, \texttt{after\_finite($2^{-24}$)} und \texttt{after\_epsilon(1)} entsteht die streng aufsteigende Kette
+  \[
+    (2^{30}, 0) < \bigl(2^{30} + 2^{-24},\, 0\bigr) < \bigl(2^{30} + 2^{-23},\, 0\bigr) < \bigl(2^{30} + 2^{-23},\, 1\bigr) < \bigl(2^{30} + 2^{-23},\, 2\bigr).
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_6_2}: Zwei Geber am Differenzintegrator und konfluenter \"Ubergang}
+\label{sol:II_6_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Meldungszeitpunkte:} Da $\tdot{x}_1 = \tdot{x}_2 = 1$ und $\dq = 0{,}25$, erreichen beide Geber bei exakt denselben Zeitpunkten $t_k = 0{,}25\unit{s},\; 0{,}50\unit{s},\; 0{,}75\unit{s},\; 1{,}00\unit{s}$ gleichzeitig ihr Quantum.
+  \item \textbf{Scheinfehler bei sequentiellem Vorr\"ucken:} Wird $x_3$ nach Empfang der ersten Meldung ($q_1 = 0{,}25, q_2 = 0$) f\"alschlich um $\Delta\tau = 0{,}05$ vorger\"uckt, akkumuliert es pro Takt $\Delta x_3 = 0{,}25 \cdot 0{,}05 = 0{,}0125$ (bzw.\ $-0{,}0125$ bei umgekehrter Reihenfolge). Die konfluente Parallel-DEVS-Regel sammelt bei $(t_k, 0)$ beide Ausgaben zuerst ein, sodass $q_1 - q_2 = 0$ und $x_3(t) \equiv 0$ exakt gewahrt bleiben.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_6_3}: Relaiskette und Pr\"ufsumme in \texttt{nsa\_devs}}
+\label{sol:II_6_3}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Spur der drei Relaiskomponenten ($t_0 = 1+0\varepsilon$, Startpayload $5$, Mikroverz\"ogerung $+2\varepsilon$):}
+  \begin{itemize}
+    \item $c = 0$: $t_{\mathrm{in}} = 1+0\varepsilon$, $t_{\mathrm{out}} = 1+2\varepsilon$, $p_{\mathrm{in}} = 5$, $p_{\mathrm{out}} = 6$.
+    \item $c = 1$: $t_{\mathrm{in}} = 1+2\varepsilon$, $t_{\mathrm{out}} = 1+4\varepsilon$, $p_{\mathrm{in}} = 6$, $p_{\mathrm{out}} = 7$.
+    \item $c = 2$: $t_{\mathrm{in}} = 1+4\varepsilon$, $t_{\mathrm{out}} = 1+6\varepsilon$, $p_{\mathrm{in}} = 7$, $p_{\mathrm{out}} = 8$.
+  \end{itemize}
+  Endergebnis: \texttt{final\_payload} $= 8$.
+  \item \textbf{Arithmetische Pr\"ufsumme ($M = 2\,147\,483\,647$, $B = 1\,000\,003$):}
+  \begin{align*}
+    v_1 &= (0\cdot B + 0\cdot 97 + 2\cdot 31 + 6) \bmod M = 68, \\
+    v_2 &= (68\cdot 1\,000\,003 + 1\cdot 97 + 4\cdot 31 + 7) \bmod M = 68\,000\,432, \\
+    v_3 &= (68\,000\,432\cdot 1\,000\,003 + 2\cdot 97 + 6\cdot 31 + 8) \bmod M = 566\,319\,429.
+  \end{align*}
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:II_6_4}: Abschluss unter Kopplung und Erkennung illegitimer DEVS-Zyklen}
+\label{sol:II_6_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Illegitimer Zeno-Zyklus in \texttt{HyperTime}:} Empf\"angt $A$ bei $(t_0, 0)$ ein Paket, entsteht die Kette
+  \[
+    (t_0, 0) \xrightarrow{A\to B} (t_0, 1\varepsilon) \xrightarrow{B\to A} (t_0, 2\varepsilon) \xrightarrow{A\to B} (t_0, 3\varepsilon) \xrightarrow{B\to A} (t_0, 4\varepsilon) \xrightarrow{A\to B} (t_0, 5\varepsilon) \dots
+  \]
+  Obwohl die \texttt{HyperTime}-Ordnung $(t_0, k) < (t_0, k+1)$ streng erf\"ullt ist, bleibt die Makrozeit $t_0$ dauerhaft eingefroren (\emph{Illegitimate DEVS}): In $\mathcal{T}_{\mathrm{HT}}$ erreicht eine unendliche Folge von $+1\varepsilon$-Schritten niemals eine endliche Zeit $t_0 + \delta > t_0$.
+  \item \textbf{Laufzeit- und statischer Schutz:} \texttt{DesScheduler.run} bricht beim Erreichen des Ereignisbudgets \texttt{max\_events} mit \texttt{RuntimeError("scheduler exceeded max\_events")} deterministisch ab. Strukturell schlie{\ss}t man solche Zyklen bereits beim Modellbau aus, indem man verlangt, dass jeder gerichtete Zyklus im Kopplungsgraphen $\mathrm{IC}$ mindestens eine Komponente mit streng positivem endlichem Zeitfortschritt $\ta(s) \ge \tau_{\min} > 0$ durchl\"auft (keine reinen Nullzeit-Zyklen im Kopplungsgraphen).
+\end{enumerate}

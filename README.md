@@ -1,48 +1,99 @@
-# ARGESIM and NSA-DEVS reference suite
+# ARGESIM and NSA-DEVS Reference Suite & Three-Volume Textbook
 
-Run the ARGESIM benchmarks, compare selected results with independent references, or study event ordering with the restricted NSA-DEVS scheduler. The Python package includes the model definitions, continuous solvers, discrete-event runtime and experiment runners. Python 3.10 or later is required. The core uses the standard library. Install the optional DAE backend to exercise the IDAS tests.
+Run the ARGESIM benchmarks (`C01`-`C22`, `CP1`, `CP2`), execute the 20
+standardized calculation laboratories (`labs/`), verify numerical solvers and
+C++20 kernels, evaluate Neural Operators and MPC studies, or build the canonical
+three-volume textbook ("Numerische Simulation dynamischer Systeme", v10.0).
+Python 3.10 or later is required. The core packages (`argesim_benchmarks` and
+`nsa_devs`) depend solely on the Python standard library; optional extras unlock
+SciPy/IDAS differential checks, PyTorch/`neuralop` SciML studies, and XeLaTeX
+publication builds.
 
-## Run from a checkout
+## Quick Start from a Checkout
 
-From the repository root, list the families, inspect a task contract and run the C01 stationary-state calculation.
+List benchmark families, inspect a task contract, and run C01:
 
 ```sh
-python -m argesim_benchmarks list
-python -m argesim_benchmarks describe C01
-python -m argesim_benchmarks run C01 C
+python3 -m argesim_benchmarks list
+python3 -m argesim_benchmarks describe C01
+python3 -m argesim_benchmarks run C01 C
 ```
 
-Run all registered tasks with smoke inputs, or select families by repeating `--benchmark`. Each task records its arguments, outcome and elapsed time. A failed task gives the suite a nonzero exit code. Use `--fail-fast` to stop at the first failure.
+Run all 75 registered tasks under the `smoke` profile or run unit tests:
 
 ```sh
-python -m argesim_benchmarks run-suite --profile smoke
-python -m argesim_benchmarks run-suite --profile smoke --benchmark C19R --benchmark C22
-python -m unittest discover -s tests -v
+python3 -m argesim_benchmarks run-suite --profile smoke
+python3 -m argesim_benchmarks run-suite --profile smoke --benchmark C19R --benchmark C22
+python3 -m unittest discover -s tests -v
 ```
 
-For the installed `argesim` and `argesim-cifasis-oracle` commands, run `python -m pip install -e .` in a virtual environment. The `definition` profile uses the registered full workloads, including CP2's 350,000-iteration cavity calculation. For C18, supply the training and validation CSVs to `run C18 all`. Its smoke task explicitly selects the packaged figure reconstruction. [C18 inputs](docs/C18_FIGURE_RECONSTRUCTION.md)
+For installed `argesim` and `argesim-cifasis-oracle` console entrypoints, run
+`python3 -m pip install -e .` in a virtual environment. The `definition` profile
+executes full registered workloads, including CP2's 350,000-iteration cavity
+calculation. For C18, supply training and validation CSVs to `run C18 all`; its
+smoke task selects the digitized Figure 1 trace reconstruction
+([C18 provenance](docs/C18_FIGURE_RECONSTRUCTION.md)).
 
-## Coverage
+## Three-Volume + Gesamtausgabe Book Architecture (`v10.0`)
 
-The registry exposes 75 tasks across 24 families. Fifteen families have independently validated cases, eight more are implemented, and C18 is specified pending the original recordings. Each validation applies to the quantity, reference and tolerance documented for that case. No family has reached `benchmark-ready`. [Task and status tables](ARGESIM_COVERAGE.md) · [Numerical comparisons](docs/PUBLISHED_REFERENCE_CHECKS.md)
+All four published PDFs are compiled from a single pure-ASCII LaTeX source tree
+under `book/canonical/` and `book/masters/` via `book/build/build_books.py` (or
+`scripts/build_studienbuch.py`) inside `argesim-book-toolchain:trixie`:
+
+| Volume | Scope | Canonical Source | Output PDF |
+|---|---|---|---|
+| **Band I -- Grundlagen** | Chapters `I.1`..`I.10`: modeling, floating-point, ODEs, adaptive RK, stiff/implicit solvers, DAEs/RATTLE, hybrid systems, MOL/PDEs | `book/masters/band1_grundlagen.tex` | [Band I PDF](docs/ARGESIM_Band_I_Grundlagen.pdf) |
+| **Band II -- Solvertechnik** | Chapters `II.1`..`II.12`: solver architecture, ODE/DAE/hybrid implementation, DES/DEVS, QSS1-QSS4, LIQSS/mLIQSS, 7 event calendars, PDES, D2Q9 LBM, AoS/SoA & scaling | `book/masters/band2_solvertechnik.tex` | [Band II PDF](docs/ARGESIM_Band_II_Solvertechnik.pdf) |
+| **Band III -- Anwendungen** | Chapters `III.1`..`III.12`: benchmark methodology, C01-C22/CP1/CP2 studies, SciML & 10 Neural Operators, OOD/UQ/hybrid solvers, POD-ROM, Kalman, Offset-free MPC | `book/masters/band3_anwendungen.tex` | [Band III PDF](docs/ARGESIM_Band_III_Anwendungen.pdf) |
+| **Gesamtausgabe** | All 34 chapters (`I.1`..`III.12`), Appendices `A`..`F`, verified BibTeX, and embedded lab attachments | `book/masters/gesamtausgabe.tex` | [Gesamtausgabe PDF](docs/ARGESIM_SOLVER_STUDY.pdf) |
+
+Build and verification commands:
+
+```sh
+python3 scripts/build_studienbuch.py --check
+python3 scripts/build_studienbuch.py --volume all
+python3 scripts/build_studienbuch.py --verify-pdf
+python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v10_0.zip
+```
+
+Distribution packages assembled from `labs/` and `argesim_benchmarks/`:
+- `docs/ARGESIM_Bachelor_Rechenlabor.zip` (core exercises, `pruefen.py`, QSS/PDES/cavity labs)
+- `docs/ARGESIM_Operatoren_Vergleichsstudie.zip` (modal operator and SciML comparison study)
+- `docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip` (full unpacked source mirror for offline labs)
+
+## Repository Architecture & Verified Components
+
+- `argesim_benchmarks/models/`: 24 official ARGESIM families (`C01`-`C22`, `CP1`, `CP2`) and `catalog.py`.
+- `argesim_benchmarks/solvers/`: classical explicit/implicit ODEs (`euler`, `rk4`, `rk23`, `esdirk32`, `rk45`), quantized-state solvers (`qss1`-`qss4`, `bqss1`, `cqss1`, `liqss1`-`3`, `mliqss1`-`3`, `eliqss1`-`3`, `cheqss1`-`3`, `liqss-bdf`), DAE/projection/RATTLE (`dae.py`), hybrid/Brent-ULP event localization (`roots.py`, `hybrid.py`), LBM (`lbm.py`), SciML Neural Operators (`sciml/`: `FNO`, `TFNO`, `SFNO`, `UNO`, `UQNO`, `FNOGNO`, `GINO`, `LocalNO`, `CoDA-NO`, modal/physics-structured), and control/ROM (`control/`: POD-Galerkin, Luenberger, Kalman, Offset-free MPC).
+- `argesim_benchmarks/kernels/`: 4 C++20 reference kernels (`cavity_d2q9.cpp`, `gruppen_qss34.cpp`, `rhs_vertrag.cpp`, `calendar_bench.cpp`) compiled with `-std=c++20 -O2 -Wall -Wextra -Werror`.
+- `nsa_devs/`: `HyperTime` superdense time, `DesScheduler`, 7 event calendars (`calendars.py`: binary, indexed, d-ary heap, Calendar Queue, Ladder Queue, bucket, hierarchical), and conservative + optimistic Time Warp PDES (`pdes.py`).
+- `labs/`: 20 standardized 11-part executable labs (`README.md`, `model.py`, `impl.py`/`impl.cpp`, `config/`, `reference/`, `experiments/`, `results/`, `tests/`, `figures/`, `evaluate.py`, `exercises.md`) plus `labs/_shared/field_loader.py` verifying the ~251 MB multi-part field archives in `Feldpakete.json`.
+- `docs/quality/grand_revision/`: persistent revision governance, coverage matrix, finding database, didactic graph, Alt-Neu migration matrix, traceability manifests, and gate reports.
+
+## Six Automated Quality Gates
+
+Execute all quality gates via `scripts/run_quality_gates.py`:
+
+```sh
+python3 scripts/run_quality_gates.py --gate fast
+python3 scripts/run_quality_gates.py --gate numerical
+python3 scripts/run_quality_gates.py --gate laboratory
+python3 scripts/run_quality_gates.py --gate scientific
+python3 scripts/run_quality_gates.py --gate publication
+python3 scripts/run_quality_gates.py --gate extended_research
+```
 
 | To find | Start here |
 |---|---|
-| Model reports, reproduction commands and dated studies | [Documentation index](docs/README.md) |
-| Outstanding reference discrepancies and input requirements | [Implementation audit](ARGESIM_AUDIT.md) |
-| Evidence gates, event ordering, performance measurements and provenance | [Benchmark methodology](METHODOLOGY.md) |
-| Learn numerical simulation with ARGESIM (German) | [Student textbook and worked solutions](docs/lehrbuch/README.md) · [Complete v9.22 textbook (PDF)](docs/ARGESIM_SOLVER_STUDY.pdf) · [QSS lab (ZIP)](docs/ARGESIM_Bachelor_Rechenlabor.zip) · [Full experiment data and weights](docs/lehrbuch/gesamtausgabe/Labor.md) |
-| Python model callbacks, CP2 lattice Boltzmann and Fourier neural operators | [Train and test two field operators (German)](docs/CP2_NEURAL_OPERATORS.md) |
-| When to use QSS, Runge–Kutta or a stiff solver | [Selection guide and experimental results](docs/SOLVER_SELECTION.md) |
-| DEVS origins and low-order RK for stiff and nonstiff ODEs | [Event trace, new methods and comparison](docs/QSS_DEVS_HISTORY.md) |
-| Quantized solver comparison, event repair and residual DAE results | [Study and raw measurements](docs/SOLVER_COMPARISON.md) · [Method explanations](docs/SOLVER_METHODS.md) |
-| Introduction to each QSS method, classical baselines and the IDAS interface | [Start with the tank example and method guide](QSS_SOLVERS.md#how-to-read-a-qss-method-name) |
-| Optional native QSS1/QSS2 linear-decay comparison | [CIFASIS adapter](docs/CIFASIS_ORACLE.md) |
+| Benchmark coverage, executable scope, and solver matrix | [ARGESIM coverage](ARGESIM_COVERAGE.md) |
+| Evidence gates, performance topology, SciML rigor, and quality gates | [Benchmark methodology](METHODOLOGY.md) |
+| Documentation index, dated studies, and ADRs | [Documentation index](docs/README.md) | [ADRs](docs/adr/) |
+| Outstanding discrepancies and input requirements | [Implementation audit](ARGESIM_AUDIT.md) |
+| Grand Revision governance, findings, and traceability | [Master plan resolution](docs/quality/grand_revision/master_plan_resolution.md) |
 
-## Pre-Commit für Python-Änderungen
+## Pre-Commit and ASCII Policy
 
-Einmal pro Checkout `pre-commit install` ausführen. Beim Commit prüft Ruff die
-gestagten Python-Dateien und wendet nur sichere Korrekturen an. Wenn der Hook
-Dateien geändert hat, den Diff prüfen, die Korrekturen stagen und erneut committen.
-Manuell: `pre-commit run`; für alle Dateien: `pre-commit run --all-files`.
-Die GitHub-CI prüft mit derselben Ruff-Version, ohne Dateien zu ändern.
+All new and rewritten repository files must contain strictly 7-bit ASCII bytes
+(`0x00 <= b <= 0x7F`), enforced by `scripts/check_ascii.py` in Gate 1 (`fast`).
+Run `pre-commit install` once per checkout to check staged Python files with
+Ruff before committing, or run `ruff check --no-fix .` manually to match CI.

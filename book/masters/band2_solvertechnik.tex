@@ -1,0 +1,178 @@
+% =============================================================================
+% Standalone-Master: Band II -- Solvertechnik
+% Output PDF: docs/ARGESIM_Band_II_Solvertechnik.pdf
+% Pure 7-bit ASCII LaTeX source compiled via XeLaTeX + BibTeX.
+% =============================================================================
+
+\documentclass[11pt,a4paper,twoside]{book}
+
+\IfFileExists{book/canonical/preamble.tex}{%
+  \input{book/canonical/preamble.tex}%
+}{%
+  \input{preamble.tex}%
+}
+\IfFileExists{book/canonical/notation.tex}{%
+  \input{book/canonical/notation.tex}%
+}{%
+  \input{notation.tex}%
+}
+\IfFileExists{book/canonical/notation_band2.tex}{%
+  \input{book/canonical/notation_band2.tex}%
+}{%
+  \input{notation_band2.tex}%
+}
+
+\gesamtausgabefalse
+\setcurrentband{II}{Band~II --- Solvertechnik}
+\graphicspath{{/work/book/canonical/band2/}{book/canonical/band2/}{/work/book/figures/band2/}{book/figures/band2/}}
+
+\hypersetup{
+  pdftitle={Numerische Simulation dynamischer Systeme -- Band II: Solvertechnik},
+  pdfauthor={Christian Stenzel},
+  pdfsubject={Numerische Loeser, QSS-Methoden, PDES, Lattice-Boltzmann und parallele Performance}
+}
+
+\begin{document}
+
+\frontmatter
+
+% --- Titelseite Band II -----------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{14mm}
+  {\sffamily\fontsize{11}{14}\selectfont\color{argesea}\MakeUppercase{Lehr- und Forschungswerk $\cdot$ Band~II}}\\[6mm]
+  {\sffamily\bfseries\fontsize{28}{34}\selectfont\color{argenavy}Numerische Simulation\\dynamischer Systeme}\\[4mm]
+  {\sffamily\fontsize{16}{21}\selectfont\color{argeink}Band~II: Solvertechnik, Ereignissysteme,\\Lattice-Boltzmann und parallele Performance}\\[8mm]
+  {\color{argerule}\rule{\linewidth}{1.2pt}}\\[8mm]
+  {\sffamily\fontsize{12}{16}\selectfont\color{argeslate}Christian Stenzel}\\[18mm]
+
+  \begin{tcolorbox}[
+    enhanced,
+    colback=argelightsea,
+    colframe=argesea,
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=2pt,
+    left=10pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt
+  ]
+    {\sffamily\bfseries\color{argenavy}Kanonische Einzelausgabe (Band~II)}\\[4pt]
+    {\small Diese Ausgabe umfasst die zw\"olf Solvertechnik-Kapitel II.1--II.12 von Softwarearchitektur, adaptiven ODE/DAE-L\"osern und hybrider Ereignislokalisierung \"uber QSS1--QSS4, LIQSS/mLIQSS, Ereigniskalender und PDES-Synchronisation bis zu D2Q9-Lattice-Boltzmann, Speicherlayout und paralleler Skalierungsanalyse. Alle Querverweise auf Band~I (Grundlagen) und Band~III (Anwendungen) sind \"uber eindeutige Band- und Abschnittskennungen ausgewiesen.}
+  \end{tcolorbox}
+
+  \vfill
+  {\sffamily\small\color{argeslate}ARGESIM-Benchmark-Projekt $\cdot$ Kanonische LaTeX-Ausgabe}
+\end{titlepage}
+
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+
+% --- Vorwort & Leseanleitung -------------------------------------------------
+\IfFileExists{book/canonical/band2/00_frontmatter.tex}{%
+  \input{book/canonical/band2/00_frontmatter.tex}%
+}{%
+  \input{00_frontmatter.tex}%
+}
+
+\mainmatter
+
+% --- Kapitel II.1 bis II.6 (M6-B2A) -----------------------------------------
+\IfFileExists{book/canonical/band2/ch11_softwarearchitektur.tex}{%
+  \input{book/canonical/band2/ch11_softwarearchitektur.tex}%
+}{%
+  \input{ch11_softwarearchitektur.tex}%
+}
+\IfFileExists{book/canonical/band2/ch12_ode_solver_adaptiv.tex}{%
+  \input{book/canonical/band2/ch12_ode_solver_adaptiv.tex}%
+}{%
+  \input{ch12_ode_solver_adaptiv.tex}%
+}
+\IfFileExists{book/canonical/band2/ch13_implizit_jacobi_linear.tex}{%
+  \input{book/canonical/band2/ch13_implizit_jacobi_linear.tex}%
+}{%
+  \input{ch13_implizit_jacobi_linear.tex}%
+}
+\IfFileExists{book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex}{%
+  \input{book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex}%
+}{%
+  \input{ch14_dae_solver_zwangsbedingungen.tex}%
+}
+\IfFileExists{book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex}{%
+  \input{book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex}%
+}{%
+  \input{ch15_ereignislokalisierung_hybrid.tex}%
+}
+\IfFileExists{book/canonical/band2/ch16_des_devs_kopplung.tex}{%
+  \input{book/canonical/band2/ch16_des_devs_kopplung.tex}%
+}{%
+  \input{ch16_des_devs_kopplung.tex}%
+}
+
+% --- Kapitel II.7 bis II.12 (M6-B2B) ----------------------------------------
+\IfFileExists{book/canonical/band2/ch17_qss_hoeherer_ordnung.tex}{%
+  \input{book/canonical/band2/ch17_qss_hoeherer_ordnung.tex}%
+}{%
+  \input{ch17_qss_hoeherer_ordnung.tex}%
+}
+\IfFileExists{book/canonical/band2/ch18_liqss_stiff_qss.tex}{%
+  \input{book/canonical/band2/ch18_liqss_stiff_qss.tex}%
+}{%
+  \input{ch18_liqss_stiff_qss.tex}%
+}
+\IfFileExists{book/canonical/band2/ch19_ereigniskalender_scheduler.tex}{%
+  \input{book/canonical/band2/ch19_ereigniskalender_scheduler.tex}%
+}{%
+  \input{ch19_ereigniskalender_scheduler.tex}%
+}
+\IfFileExists{book/canonical/band2/ch20_pdes_synchronisation.tex}{%
+  \input{book/canonical/band2/ch20_pdes_synchronisation.tex}%
+}{%
+  \input{ch20_pdes_synchronisation.tex}%
+}
+\IfFileExists{book/canonical/band2/ch21_pde_lbm_solver.tex}{%
+  \input{book/canonical/band2/ch21_pde_lbm_solver.tex}%
+}{%
+  \input{ch21_pde_lbm_solver.tex}%
+}
+\IfFileExists{book/canonical/band2/ch22_speicher_parallel_performance.tex}{%
+  \input{book/canonical/band2/ch22_speicher_parallel_performance.tex}%
+}{%
+  \input{ch22_speicher_parallel_performance.tex}%
+}
+
+% --- Anhaenge (A und E in Band II) -------------------------------------------
+\appendix
+
+\IfFileExists{book/canonical/appendices/appA_notation_glossar.tex}{%
+  \input{book/canonical/appendices/appA_notation_glossar.tex}%
+}{%
+  \input{appA_notation_glossar.tex}%
+}
+
+% Im Standalone-Band II folgen nur die Band-II-Musterloesungen als Anhang E
+\setcounter{chapter}{4}
+\chapter{Ausf\"uhrliche Musterl\"osungen zu den \"Ubungsaufgaben}
+\label{app:E}
+
+\noindent
+Dieser Anhang enth\"alt zu jeder \"Ubungsaufgabe aus Band~II die vollst\"andigen Zwischenschritte, Einheitenpr\"ufungen und numerischen Kontrollwerte.
+
+\IfFileExists{book/canonical/appendices/appE_band2_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band2_loesungen.tex}%
+}{%
+  \input{appE_band2_loesungen.tex}%
+}
+
+% --- Literaturverzeichnis ----------------------------------------------------
+\backmatter
+\bibliographystyle{plainnat}
+\IfFileExists{book/canonical/bib_band2.bib}{%
+  \bibliography{book/canonical/bib_core,book/canonical/bib_band2}%
+}{%
+  \bibliography{bib_core,bib_band2}%
+}
+
+\end{document}

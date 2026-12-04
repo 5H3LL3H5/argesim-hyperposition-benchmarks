@@ -2,33 +2,47 @@ name: Studienbuch
 on:
   pull_request:
     paths:
+      - 'book/**'
+      - 'labs/**'
       - 'docs/lehrbuch/studienbuch/**'
       - 'docs/lehrbuch/gesamtausgabe/**'
       - 'docs/reviews/v922-csv/**'
+      - 'docs/quality/grand_revision/**'
       - 'docs/ARGESIM_*'
       - 'docs/evidence/cp2-operators.json'
       - 'scripts/build_studienbuch*.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
-      - 'argesim_benchmarks/experiments/cp2_*.py'
-      - 'tests/test_studienbuch_befunde.py'
-      - 'tests/test_cp2_accuracy.py'
+      - 'argesim_benchmarks/**'
+      - 'nsa_devs/**'
+      - 'tests/test_studienbuch*.py'
+      - 'tests/test_print_lab_brent.py'
+      - 'tests/test_textbook_selection_holdout.py'
+      - 'tests/test_labs_*.py'
+      - 'tests/test_cp2_*.py'
       - '.github/workflows/studienbuch.yml'
   push:
     branches: [main]
     tags: ['book-v*']
     paths:
+      - 'book/**'
+      - 'labs/**'
       - 'docs/lehrbuch/studienbuch/**'
       - 'docs/lehrbuch/gesamtausgabe/**'
       - 'docs/reviews/v922-csv/**'
+      - 'docs/quality/grand_revision/**'
       - 'docs/ARGESIM_*'
       - 'docs/evidence/cp2-operators.json'
       - 'scripts/build_studienbuch*.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
-      - 'argesim_benchmarks/experiments/cp2_*.py'
-      - 'tests/test_studienbuch_befunde.py'
-      - 'tests/test_cp2_accuracy.py'
+      - 'argesim_benchmarks/**'
+      - 'nsa_devs/**'
+      - 'tests/test_studienbuch*.py'
+      - 'tests/test_print_lab_brent.py'
+      - 'tests/test_textbook_selection_holdout.py'
+      - 'tests/test_labs_*.py'
+      - 'tests/test_cp2_*.py'
       - '.github/workflows/studienbuch.yml'
   workflow_dispatch:
     inputs:
@@ -58,9 +72,18 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the PDF and figure test dependencies
-        run: python -m pip install pypdf==6.21.4 matplotlib==3.10.8
-      - name: Test the finding checks
-        run: python -m unittest tests.test_studienbuch_befunde -v
+        run: python -m pip install numpy==2.2.6 pypdf==6.21.4 matplotlib==3.10.8
+      - name: Check textbook manifest and distribution archives
+        run: python scripts/build_studienbuch.py --check
+      - name: Test the textbook, lab contract, and finding checks
+        run: |
+          python -m unittest \
+            tests.test_studienbuch \
+            tests.test_studienbuch_befunde \
+            tests.test_print_lab_brent \
+            tests.test_textbook_selection_holdout \
+            tests.test_labs_contract \
+            tests.test_grand_revision_infra -v
       - name: Verify the edition and check findings
         id: findings
         shell: bash
@@ -81,31 +104,35 @@ jobs:
           name: ARGESIM-Lehrbuchbefunde
           path: ${{ runner.temp }}/ARGESIM_Lehrbuchbefunde.json
           if-no-files-found: warn
-      - name: Rebuild with the Debian 13 typesetting toolchain
+      - name: Build and verify canonical Band I, II, III, and Gesamtausgabe PDFs
         run: |
-          docker run --rm -i --volume "$GITHUB_WORKSPACE:/work:ro" --workdir /work debian:trixie-slim sh -se <<'BUILD'
+          docker run --rm -i --volume "$GITHUB_WORKSPACE:/work:rw" --workdir /work debian:trixie-slim sh -se <<'BUILD'
           export DEBIAN_FRONTEND=noninteractive
           apt-get -qq update
-          apt-get install -y --no-install-recommends python3-venv ca-certificates pandoc texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
+          apt-get install -y --no-install-recommends python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
           python3 -m venv /tmp/python
           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
-          /tmp/python/bin/python scripts/build_studienbuch.py --verify-pdf
-          /tmp/python/bin/python scripts/build_studienbuch.py --output-dir /tmp/studienbuch
+          /tmp/python/bin/python scripts/build_studienbuch.py --verify-pdf --volume all
+          /tmp/python/bin/python scripts/build_studienbuch.py --volume all --output-dir /tmp/studienbuch
           BUILD
+      - name: Run all unpacked 11-part labs under labs/
+        run: |
+          python labs/_shared/field_loader.py --verify
+          python scripts/run_quality_gates.py --gate laboratory
       - name: Assemble all published experiments and field data
-        run: python scripts/build_studienbuch.py --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_v9_22.zip"
-      - name: Run the shipped lab outside the repository
+        run: python scripts/build_studienbuch.py --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_v10_0.zip"
+      - name: Run the shipped offline lab outside the repository
         run: |
           lab="$(mktemp -d "$RUNNER_TEMP/argesim-lab.XXXXXX")"
-          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_v9_22.zip" "$lab"
+          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_v10_0.zip" "$lab"
           cd "$lab"
           env -u PYTHONPATH -u PYTHONHOME python -I -B pruefen.py
           python -B rechenlabor/kavitaet_verlauf/src/test_figures.py -v
       - name: Attach the complete offline lab
         uses: actions/upload-artifact@v4
         with:
-          name: ARGESIM-Rechenlabor-v9.22
-          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_v9_22.zip
+          name: ARGESIM-Rechenlabor-v10.0
+          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_v10_0.zip
           compression-level: 0
           if-no-files-found: error
       - name: Attach the verified repository edition
@@ -113,6 +140,9 @@ jobs:
         with:
           name: ARGESIM-Studienbuch
           path: |
+            docs/ARGESIM_Band_I_Grundlagen.pdf
+            docs/ARGESIM_Band_II_Solvertechnik.pdf
+            docs/ARGESIM_Band_III_Anwendungen.pdf
             docs/ARGESIM_SOLVER_STUDY.pdf
             docs/ARGESIM_Bachelor_Rechenlabor.zip
             docs/ARGESIM_Operatoren_Vergleichsstudie.zip
@@ -130,8 +160,13 @@ jobs:
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
           python -m pip install -e '.[operators]'
-      - name: Check signed velocities, operator weights and benchmark fields
-        run: python -m unittest tests.test_cp2_accuracy tests.test_cp2_operators
+      - name: Check signed velocities, operator weights, SciML, and MPC suites
+        run: |
+          python -m unittest \
+            tests.test_cp2_accuracy \
+            tests.test_cp2_operators \
+            tests.test_sciml_operators \
+            tests.test_mpc_control -v
       - name: Check the coupled-diffusion operators and LBM against the reference fields
         env:
           OMP_NUM_THREADS: "1"

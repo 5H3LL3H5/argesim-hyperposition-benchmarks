@@ -1,0 +1,254 @@
+% =============================================================================
+% Band III, Kapitel III.12: Systematische Methodenwahl, Synthese der
+% Leitbeispiele, Grenzen gegenwaertiger Methoden und offene Forschungsfragen
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Systematische Methodenwahl, Synthese und Forschungsfragen}
+\label{ch:III_12}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Zu Beginn von Band~I (\volref[Vorwort]{I}{sec:band1_vorwort}) gewann ein einfacher Federwagen durch einen einzigen expliziten Euler-Schritt k\"unstlich vier Prozent Energie und verbrauchte damit das vereinbarte Ein-Prozent-Budget vierfach. Am Ende von Band~III stehen nun klassische ODE-/DAE-/Hybride Integratoren, QSS- und PDES-Kalender, D2Q9-LBM, zehn Neural-Operator-Klassen, POD-Galerkin-ROM, Kalman-Filter und Offset-free MPC nebeneinander. \textbf{Wie begr\"unden wir f\"ur ein beliebiges neues technisches System --- von steifen Schaltkreisen bis zu geregelten Kranen oder Str\"omungsfeldern --- eine belastbare, reproduzierbare Methodenwahl, was lehren uns die gro{\ss}en Benchmark-Synthesen, und wo liegen die echten Grenzen gegenw\"artiger Verfahren?}
+\end{leitfrage}
+
+\noindent
+Dieses Schlusskapitel f\"uhrt alle drei B\"ande von \enquote{\argesimbooktitle} zu einem einheitlichen ingenieurwissenschaftlichen Entscheidungsrahmen zusammen. Statt Verfahren isoliert oder nach Modetrends zu reihen, verbinden wir die strenge Benchmark-Methodik aus \kapref{ch:III_1} und den vollst\"andigen Vergleichsstudien (\kapref{ch:III_2}--\kapref{ch:III_11}) mit der historischen 456-Konfigurationen-Synthese des Vorg\"angerwerks, den neun durchg\"angigen Leitbeispielen (LB-01 bis LB-09) sowie dem ehrlichen Register offener Forschungsfragen und experimenteller Grenzen.
+
+% =============================================================================
+\section{Qualifikation, Budgetsensitivit\"at und Leistungsprofile}
+\label{sec:III_12_theorie}
+% =============================================================================
+
+\subsection{Normierter Benchmark-Score und Gewichtsempfindlichkeit}
+\label{subsec:III_12_score_proof}
+
+Ein Lauf qualifiziert sich nur dann als zul\"assig, wenn s\"amtliche vorgeschriebenen Ereignisse (Anzahl, Identit\"at, Reihenfolge), algebraische Zwangsbedingungen und physikalischen Erhaltungsgr\"o{\ss}en erf\"ullt sind und der normierte Benchmark-Score \cite{argesim_benchmarks}
+\begin{equation}
+  \Score = \max_{j} \frac{\abs{Q_j - Q_j^\star}}{\budget_j} \le 1
+  \label{eq:III_12_score}
+\end{equation}
+f\"ur alle beobachteten Zielgr\"o{\ss}en $Q_j$ mit unabh\"angiger Referenz $Q_j^\star$ und vorab fixiertem physikalischem Budget $\budget_j > 0$ eingehalten wird. Erst innerhalb der qualifizierten L\"aufe entscheidet der definierte Rechenaufwand (Laufzeit, RHS-Auswertungen, LU-Faktorisierungen oder Trainings- plus Inferenzkosten).
+
+\begin{satzbox}[Budget- und Gewichtsumkehr von Solver-Ranglisten]
+\label{satz:III_12_ranking_reversal}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Nenner-Effekt durch Abbr\"uche:} Scheiden L\"aufe durch Zeitlimits oder Solverabbr\"uche aus, liefern Erfolgsquoten bez\"uglich \emph{begonnener} L\"aufe ($224/456 = 49{,}1\,\%$) und bez\"uglich \emph{numerisch abgeschlossener} L\"aufe ($224/350 = 64{,}0\,\%$) grundverschiedene Aussagen; beide Nenner geh\"oren ins Protokoll.
+  \item \textbf{Aufgabengewichte:} Bewerten zwei qualifizierte Solver $A$ und $B$ zwei Aufgaben mit relativen Kostenfaktoren $(1, 3)$ bzw.\ $(2, 1)$ bei Aufgabengewichten $p \in [0, 1]$ und $1 - p$, betragen die gewichteten Kostenfaktoren $C_A(p) = 3 - 2p$ und $C_B(p) = 1 + p$. Bei identischer Trefferzahl schl\"agt $A$ genau dann $B$, wenn $p > 2/3$ gilt; f\"ur $p < 2/3$ kehrt sich die Rangliste um.
+\end{enumerate}
+\end{satzbox}
+
+\begin{proof}
+Aus $C_A(p) < C_B(p)$ folgt $3 - 2p < 1 + p \iff 2 < 3p \iff p > 2/3$. Gleichzeitig zeigt sich: Schon bei Halbierung aller Budgets $\budget_j \mapsto \budget_j/2$ verdoppelt sich jeder Score~\eqref{eq:III_12_score}, sodass zuvor schnellste Kandidaten aus der qualifizierten Menge herausfallen k\"onnen.
+\end{proof}
+
+\subsection{Dolan--Mor\'e-Leistungsprofile und Pareto-Fronten}
+\label{subsec:III_12_dolan_more}
+
+Um feste Solverkonfigurationen $s$ \"uber eine ganze Aufgabenmenge $P$ ($|P| = 8$ Modellfenster in der Acht-F\"alle-Studie) fair zu vergleichen, definieren Dolan und Mor\'e~\cite{dolan2002profiles} f\"ur jeden bestandenen Lauf das Kostenverh\"altnis $r_{p,s} = t_{p,s} / \min_{s'} t_{p,s'}$ zur schnellsten bestandenen Einstellung desselben Fensters (und $r_{p,s} = +\infty$ bei jedem Fehllauf oder Zeitlimit). Das \emph{Leistungsprofil} ist die rechtsstetige Verteilungsfunktion
+\begin{equation}
+  \dolanmore = \frac{1}{\abs{P}} \sum_{p \in P} \mathbf{1}\{r_{p,s} \le \tau\}, \qquad \tau \ge 1.
+  \label{eq:III_12_dolan_more}
+\end{equation}
+Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schnellsten (inklusive Gleichstand) ist; f\"ur $\tau \to \infty$ misst $\rho_s(\infty)$ die gesamte Zuverl\"assigkeit. Erg\"anzend identifizieren Arbeits-Fehler-Diagramme (\emph{Work-Precision Diagrams}) die nichtdominierten Punkte der Pareto-Front: Eine Konfiguration liegt auf der Pareto-Front, wenn keine andere zugleich h\"ochstens ebenso gro{\ss}en Fehler und h\"ochstens ebenso gro{\ss}e Laufzeit bei strikter Verbesserung in mindestens einer der beiden Gr\"o{\ss}en besitzt.
+
+% =============================================================================
+\section{Geometrische Intuition: Die Methodenwahl-Landkarte (Niveau~C)}
+\label{sec:III_12_geometrie}
+% =============================================================================
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_12_method_selection_map.pdf}
+  \caption{Systematische Methodenwahl-Landkarte \"uber Band~I--III (Niveau~C). \textbf{A:} Klassische Simulationsverfahren nach Steifigkeit/Bindungen ($\kappa$, DAE-Index) vs.\ Kopplungsdichte und Ereignisstruktur. \textbf{B:} Modellreduktion, SciML und Regelung nach Anfragebudget ($\breakeven$) vs.\ OOD-Risiko und harten Sicherheitsanforderungen.}
+  \label{fig:III_12}
+\end{figure}
+
+\abbref{fig:III_12} b\"undelt die gesamte Taxonomie des dreib\"andigen Werkes in zwei orthogonalen Entwurfsr\"aumen:
+\begin{itemize}
+  \item \textbf{Teilbild~A (Klassische Solver):} Nichtsteife, dicht gekoppelte ODEs geh\"oren zu expliziten eingebetteten Runge--Kutta-Verfahren (\texttt{rk23}, \texttt{rk45} mit FSAL und \texttt{brentq}-Ereignis\-suche). Steife Systeme ($\kappa \gg 10^2$) und algebraische Bindungen verlangen L-stabile implizite L\"oser (\texttt{esdirk32}, \texttt{Radau~IIA}, \texttt{BDF}) oder geometrische Projektion (\texttt{RATTLE}, \texttt{IDAS}). Bei d\"unner Kopplung oder lokalen Zustandsereignissen treten explizite QSS1--4, DEVS/HyperTime bzw.\ \texttt{D2Q9-LBM} sowie bei gleichzeitiger Steifigkeit \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{LIQSS-BDF} und konservative/optimistische PDES-Kalender auf den Plan.
+  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, Kalman-Beobachter und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
+\end{itemize}
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\label{sec:III_12_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[Qualifikation, Budgetumkehr, Leistungsprofil und Break-Even]
+\label{bsp:III_12_auswahl}
+\textbf{1. Budgetumkehr bei drei L\"aufen:} Drei Kandidaten melden die korrekte Ereignisfolge mit Tripeln $(\text{Zeitfehler [ms]};\, \text{Endfehler};\, \text{Laufzeit [ms]})$:
+$A = (0{,}3;\, 0{,}018;\, 90)$, $B = (0{,}6;\, 0{,}002;\, 40)$, $C = (0{,}4;\, 0{,}010;\, 110)$.
+\begin{itemize}
+  \item Bei den Budgets $(b_t, b_y) = (0{,}5\,\unit{ms};\, 0{,}020)$ erreichen die Scores $S_A = \max(0{,}6;\, 0{,}9) = 0{,}9 \le 1$, $S_B = \max(1{,}2;\, 0{,}1) = 1{,}2 > 1$ (ausgeschieden!), $S_C = \max(0{,}8;\, 0{,}5) = 0{,}8 \le 1$. Unter den qualifizierten L\"aufen $A$ und $C$ gewinnt $A$ wegen $90\,\unit{ms} < 110\,\unit{ms}$.
+  \item Wird die Zeitgrenze auf $b_t = 0{,}75\,\unit{ms}$ gelockert, sinkt $S_B = 0{,}6/0{,}75 = 0{,}8 \le 1$; $B$ qualifiziert sich und \"ubernimmt mit $40\,\unit{ms}$ den ersten Platz.
+\end{itemize}
+
+\medskip\noindent
+\textbf{2. Leistungsprofil~\eqref{eq:III_12_dolan_more} auf vier Aufgaben:} Verfahren~$X$ habe die Laufzeiten $(1,\, 2,\, \text{Ausfall},\, 3)$, Verfahren~$Y$ die Laufzeiten $(2,\, 2,\, 4,\, 6)$. Die besten erfolgreichen Zeiten je Spalte sind $m = (1, 2, 4, 3)$. Damit ergeben sich die Verh\"altnisse $r_{\cdot, X} = (1,\, 1,\, \infty,\, 1)$ und $r_{\cdot, Y} = (2,\, 1,\, 1,\, 2)$:
+\[
+  \rho_X(1) = \frac{3}{4} = 0{,}75, \quad \rho_X(1{,}5) = 0{,}75, \quad \rho_X(\infty) = 0{,}75;
+  \qquad
+  \rho_Y(1) = \frac{2}{4} = 0{,}50, \quad \rho_Y(2) = \frac{4}{4} = 1{,}00.
+\]
+Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsichtlich Gesamtzuverl\"assigkeit l\"ost jedoch $Y$ $100\,\%$ aller Aufgaben, w\"ahrend $X$ bei $75\,\%$ verharrt.
+
+\medskip\noindent
+\textbf{3. Gegen\"uberstellung zweier Kostenmodelle:} Ein expliziter Lauf ben\"otigt $300$ RHS-Aufrufe ($c_{\mathrm{RHS}} = 1$), ein impliziter $90$ RHS-Aufrufe plus $15$ Matrixfaktorisierungen ($c_{\mathrm{LU}}$). Bei $c_{\mathrm{LU}} = 5$ betr\"agt der implizite Aufwand $90 + 15\cdot 5 = 165 < 300$ (implizit gewinnt); bei $c_{\mathrm{LU}} = 20$ (dichtes gr\"o{\ss}eres System) steigt er auf $90 + 15\cdot 20 = 390 > 300$ (explizit gewinnt). Z\"ahler allein reichen ohne Architekturmessung nicht!
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Sieben-Schritte-Protokoll und Software-Navigation (Ebenen~E--F)}
+\label{sec:III_12_algo_code}
+% =============================================================================
+
+\begin{algorithmus}[Das 7-Schritte-Verifikationsprotokoll f\"ur neue Simulationsprojekte (Niveau~E)]
+\label{alg:III_12_protocol}
+\begin{enumerate}
+  \item \textbf{Auftrag und Budget fixieren:} Bevor ein Solver gew\"ahlt wird, lege Observablen, SI-Einheiten, unabh\"angige Referenz, Toleranzbudgets $\budget_j > 0$ und zul\"assige Ereignisfolgen schriftlich fest.
+  \item \textbf{Gleichungsstruktur klassifizieren:} Pr\"ufe Differentialindex $\nu$ (DAE), Schaltw\"achter (Hybrid), Steifigkeitsratio $\kappa$ sowie r\"aumliche Operatoren und Erhaltungsgesetze (MOL/LBM).
+  \item \textbf{Klassische Referenzl\"osung erstellen:} Starte mit dem passenden gepr\"uften Kernverfahren (\texttt{rk45}, \texttt{esdirk32}/\texttt{Radau}, \texttt{RATTLE}, \texttt{brentq}, \texttt{D2Q9} oder \texttt{QSS2/LIQSS}) und trenne Raum-, Zeit- und Ereignisfehler durch unabh\"angige Verfeinerung.
+  \item \textbf{Leckagefrei reduzieren oder lernen (falls gerechtfertigt):} Berechne zuerst einen Break-Even-Check~\eqref{eq:III_7_breakeven}. Reduziere glatte PDEs per POD-Galerkin (\kapref{ch:III_10}) oder trainiere Neural Operators ausschlie{\ss}lich auf schl\"ussel- und zeitgetrennten Splits (\kapref{ch:III_7}--\kapref{ch:III_8}).
+  \item \textbf{Unsicherheit und OOD absichern:} Kopple jedes Surrogat mit einer konformen Kalibrierung, Nebenbedingungsprojektion und einem harten R\"uckfall auf den klassischen Solver (\kapref{ch:III_9}).
+  \item \textbf{Sch\"atzer und Regler pr\"ufen:} Verifiziere bei geregelten Anlagen PBH-Beobachtbarkeit, Joseph-Kalman-Kovarianz, St\"orkompensation (\texttt{OffsetFreeMPC}) und Ratenbeschr\"ankungen unter Fehlanpassung (\kapref{ch:III_11}).
+  \item \textbf{Reproduzierbar archivieren:} Verkn\"upfe jedes Ergebnis in einem Traceability-Manifest mit Git-Commit, Seed, Konfigurationsdatei, Daten-SHA-256 und der gemessenen Plattformumgebung.
+\end{enumerate}
+\end{algorithmus}
+
+\begin{lstlisting}[language=Python,caption={Zentrale Qualit\"atsgatter, Benchmark-Suite und Nachvollziehbarkeit im Repository.}]
+# 1. Ausfuehren der ARGESIM-Benchmark-Suite (z. B. Smoke- oder Full-Profil):
+#    python3 -m argesim_benchmarks.cli run-suite --profile smoke
+# 2. Ausfuehren der M4-SciML- und MPC-Vergleichsstudien mit Traceability-Manifest:
+#    ARGESIM_SCIML_PYTHON=.venv-sciml/bin/python python3 \
+#      -m argesim_benchmarks.experiments.sciml_operator_study
+#    python3 -m argesim_benchmarks.experiments.mpc_crane_study
+# 3. Pruefen der 6 Qualitaetsgatter (fast, numerical, laboratory, scientific, publication):
+#    python3 scripts/run_quality_gates.py --gate fast
+#    python3 scripts/verify_traceability.py
+\end{lstlisting}
+
+% =============================================================================
+\section{Synthese der Leitbeispiele und Benchmark-Matrizen (Niveau~G)}
+\label{sec:III_12_synthese}
+% =============================================================================
+
+\begin{laborbox}[Synthese 1: Die vollst\"andige Acht-F\"alle-Matrix (456 Konfigurationen) und 138/520-Studien]
+Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uft $18$ QSS-Verfahren ($3$ Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$) sowie $3$ zeitgesteuerte Kontrollen (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) auf acht definierten Modellfenstern ($8 \times 57 = 456$ L\"aufe; \texttt{extension.csv}):
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrrr|l@{}}
+  \toprule
+  \textbf{Verfahren} & \textbf{C03} & \textbf{C05} & \textbf{C07} & \textbf{C09} & \textbf{C11} & \textbf{C12} & \textbf{C13} & \textbf{C21} & \textbf{Summe / Hinweis} \\
+  \midrule
+  \texttt{qss1} / \texttt{qss2} / \texttt{qss3} / \texttt{qss4} & 0/0/0/0 & 0/0/0/0 & 1/1/1/2 & \textbf{3}/\textbf{3}/\textbf{3}/\textbf{3} & \textbf{3}/\textbf{3}/\textbf{3}/\textbf{3} & \textbf{3}/\textbf{3}/\textbf{3}/\textbf{3} & 0/0/0/0 & 1/\textbf{3}/\textbf{3}/\textbf{3} & 11 / 13 / 13 / 14 \\
+  \texttt{cqss1} & 0 & 0 & \textbf{3} & \textbf{3} & \textbf{3} & 2 & 0 & \textbf{3} & 14 von 24 \\
+  \texttt{liqss1} / \texttt{2} / \texttt{3} & 0/0/0 & 0/0/0 & 0/1/1 & \textbf{3}/2/2 & 2/\textbf{3}/2 & 1/\textbf{3}/\textbf{3} & 0/0/0 & 0/\textbf{3}/\textbf{3} & 6 / 12 / 11 \\
+  \texttt{mliqss1} / \texttt{2} / \texttt{3} & 0/0/0 & 0/0/0 & 0/1/1 & \textbf{3}/2/2 & 2/\textbf{3}/2 & 2/\textbf{3}/\textbf{3} & 0/0/0 & 0/\textbf{3}/\textbf{3} & 7 / 12 / 11 \\
+  \texttt{eliqss1} / \texttt{2} / \texttt{3} & 1/0/1 & 0/0/0 & 2/1/2 & 2/2/2 & 2/\textbf{3}/2 & 2/\textbf{3}/\textbf{3} & 0/0/0 & 2/\textbf{3}/\textbf{3} & 11 / 12 / 13 \\
+  \texttt{cheqss1} / \texttt{2} / \texttt{3} & 0/0/0 & 0/0/0 & 2/1/1 & 2/2/2 & 2/\textbf{3}/2 & 2/\textbf{3}/\textbf{3} & 0/0/0 & 2/\textbf{3}/\textbf{3} & 10 / 12 / 11 \\
+  \texttt{liqss-bdf} & 0 & 0 & \textbf{3} & 2 & \textbf{3} & \textbf{3} & 0 & \textbf{3} & 14 von 24 \\
+  \midrule
+  \texttt{euler} (1 Setting) & 0 & 0 & 0 & \textbf{1} & \textbf{1} & \textbf{1} & 0 & 0 & 3 von 8 \\
+  \texttt{rk4} / \texttt{rk45} (je 1 Setting) & \textbf{1}/\textbf{1} & 0/0 & \textbf{1}/\textbf{1} & \textbf{1}/\textbf{1} & \textbf{1}/\textbf{1} & \textbf{1}/\textbf{1} & \textbf{1}/\textbf{1} & \textbf{1}/\textbf{1} & \textbf{7 von 8} (au{\ss}er C05) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Gesamtbilanz der vier Studienreihen:}
+\begin{itemize}
+  \item \textbf{456er-Archiv:} $224$ bestanden ($49{,}1\,\%$ aller begonnenen, $64{,}0\,\%$ der $350$ numerisch bewerteten L\"aufe), $126$ Budget verfehlt, $13$ falsche Beobachtungszahl, $81$ Zeitlimit, $12$ Solverfehler. Auf \textbf{C05} bestehen $0/57$ unter der regul\"aren Zeit- und Toleranzkonfiguration (erst mit $\mathrm{rtol}=10^{-5}$ bzw.\ $10^{-7}$ liefern \texttt{Radau~IIA} Score $0{,}00630$ / $5{,}07\cdot 10^{-5}$, \texttt{ESDIRK32} $0{,}0889$ / $9{,}47\cdot 10^{-4}$ und \texttt{BDF} $0{,}1755$ / $0{,}00693$ in der 138er-Steifigkeitsstudie, w\"ahrend \texttt{RK23} dreimal das Zeitlimit rei{\ss}t).
+  \item \textbf{Leave-One-Model-Out (LOMO) auf 17 gemeinsamen Einstellungen:} In allen 8 Faltungen w\"ahlt die Regel \texttt{RK45} und besteht auf $7/8$ ungesehenen Modellen --- sie scheitert allein am steifen Schaltmodell C05 ($50\,300$ vs.\ $148$/$89$ RHS-Aufrufe bei \texttt{Radau}/\texttt{BDF} auf der steifen Gegenprobe!).
+  \item \textbf{\"Ubrige Reihen:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden) --- zusammen mit den neuen M2--M4-Verifikations-, Labor- und SciML-Suiten \"uber $1\,500$ gepr\"ufte Konfigurationen.
+\end{itemize}
+\end{laborbox}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Synthese aller neun Leitbeispiele (LB-01 bis LB-09) \"uber Band~I, Band~II und Band~III.}
+  \label{tab:III_12_leitbeispiele_synthese}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llXXX@{}}
+    \toprule
+    \textbf{ID} & \textbf{System} & \textbf{Band~I (Modellierung)} & \textbf{Band~II (Solvertechnik)} & \textbf{Band~III (Studien, SciML \& Regelung)} \\
+    \midrule
+    LB-01 & Feder-Masse-D\"ampfer & Impuls-/Energiebilanz, Euler-Zuwachs ($+4\,\%$), Phase & Adaptives \texttt{DP5(4)}, FSAL, RHS-Vertr\"age & C18-Systemidentifikation, Luenberger/Kalman unter Rauschen (\kapref{ch:III_7}, \kapref{ch:III_10}) \\
+    LB-02 & Elektr.\ Schwingkreis & RC-DAE, Dioden-Schaltgesetz & Steife \texttt{ESDIRK}/\texttt{BDF}, \texttt{LIQSS}, Ereignisklammer & C03/C21-Faltengrenzen, \texttt{Radau}/\texttt{IDAS} (\kapref{ch:III_2}, \kapref{ch:III_3}) \\
+    LB-03 & Chem.\ Reaktionen (C01) & Steifigkeit, Atombilanz & Implizite L\"oser, modifiziertes Newton, \texttt{LIQSS-BDF} & Steife Zeitskalentrennung, C15 Taylor-Hybrid-Schranke (\kapref{ch:III_2}, \kapref{ch:III_9}) \\
+    LB-04 & Stiftpendel (C07) & DAE Index 3, RATTLE, Saltation & Projektion, \texttt{brentq}-ULP-Schutz, Moduswechsel & C07 8-F\"alle-Matrix (\texttt{cqss1}, \texttt{rk45}), Mittelpunkts-FNO-Hybrid (\kapref{ch:III_3}, \kapref{ch:III_9}) \\
+    LB-05 & Kran mit Last (C13) & Modellklassen, Zwangskraft & ZOH-Diskretisierung, DAE-Ansatz & Kalman-St\"orbeobachter, Offset-free MPC, Surrogat-Fallback (\kapref{ch:III_11}) \\
+    LB-06 & Sto{\ss}/Kontakt (C12/C21) & Zeno-Akkumulation, Saltation & Ereigniskalender (Ladder/Heap), PDES & C12 (\texttt{QSS2} $36$ Aufrufe), Halm--Posa-Mehrdeutigkeit (\kapref{ch:III_3}) \\
+    LB-07 & W\"arme \& Diffusion & MOL, CFL, Parseval, Aliasing & D2Q5/D2Q9, PDES-Partitionierung, C++20 & C19R Brunnen, 10 Neural Operators, POD-ROM-MPC (\kapref{ch:III_4}, \kapref{ch:III_8}, \kapref{ch:III_10}) \\
+    LB-08 & Kavit\"at (CP2) & Bilanzgleichungen, Randwerte & \texttt{cavity\_d2q9.cpp}, \texttt{gruppen\_qss34.cpp}, SoA & Ghia-Referenzen, OpenMP/MPI-Skalierung, Residual-FNO (\kapref{ch:III_5}, \kapref{ch:III_6}, \kapref{ch:III_9}) \\
+    LB-09 & ARGESIM C01--C22, CP1/2 & Taxonomie und Verifikationsplan & Einheitsvertr\"age, C++20-Kernels, Gates & 456er-Matrix, Dolan--Mor\'e, Methodenwahl-Landkarte (\kapref{ch:III_1}, \kapref{ch:III_12}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Grenzen gegenw\"artiger Methoden und offene Forschungsfragen (Niveau~H)}
+\label{sec:III_12_offene_fragen}
+% =============================================================================
+
+Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlschl\"age noch dokumentierte Blocker:
+\begin{enumerate}
+  \item \textbf{Hochindex-DAEs und QSS/PDES-Kopplung:} W\"ahrend explizite und implizite QSS-Verfahren bei d\"unn gekoppelten ODEs (C09, C11, C12) brillieren, existieren f\"ur allgemeine hybride Index-2/3-DAEs (z.\,B.\ mechanische Kontakte mit simultaner Reibung \cite{halm2024impacts} oder FMI-3.0-Uhren \cite{vanommeslaeghe2025fmi}) bislang keine allgemein bewiesenen quantisierten Ereignisgarantien.
+  \item \textbf{Langzeit- und OOD-Garantien f\"ur Neural Operators:} Trotz formaler universeller Approximationss\"atze auf Funktionenr\"aumen~\cite{kovachki2023neuralop,berner2026funcspace} zeigen unsere Experimente ($19{,}69\times$ Rollout-Blowup, $200\,\%+$ OOD-Fehler, Verlust der Konformabdeckung von $92{,}96\,\%$ auf $74{,}42\,\%$), dass a-posteriori-Fehlerschranken ohne Austauschbarkeitsannahme~\cite{qiu2026residual,shikhman2026ood} f\"ur nichtlineare Zeit-PDEs offen bleiben.
+  \item \textbf{R\"aumlich variable Materialgesetze in hybriden Operatoren:} Wie in \kapref{ch:III_8} gezeigt, zerf\"allt die Entkopplung von \texttt{ModalPhysicsOperator}, sobald Koeffizienten wie $d_u(x,y)$ ortsabh\"angig sind; ob gelernte duale Zeugen (\kapref{ch:III_9}) dort die Kosten klassischer Mehrgitterl\"oser dauerhaft unterbieten, ist eine offene Frage.
+  \item \textbf{Automatische Lookahead-Bestimmung in PDES und Mixed-Precision-Hardware:} Wie Dravins u.\,a.~\cite{dravins2026mixed} belegen, h\"angen Laufzeit-Pareto-Fronten empfindlich von Speicherbandbreite, Cache-Hierarchie und Rechengenauigkeit der Zielplattform ab; zudem ist auf 2-Kern-/4-SMT-Systemen der Overhead feink\"orniger QSS-Migration rasch dominant.
+  \item \textbf{Authentizit\"atsl\"ucken bei historischen Benchmark-Daten:} Bei ARGESIM~C18 (\kapref{ch:III_7}) bleiben die originalen 100-Hz-Rohmessdateien verschollen; jede sp\"atere Re-Validierung auf Prim\"ardaten ist ausdr\"ucklich vorbehalten.
+\end{enumerate}
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei der Methodenauswahl im Gesamtprojekt]
+\begin{enumerate}
+  \item \textbf{Ranglisten ohne identisches Genauigkeitsbudget:} Ein langsamer, aber fehlerfreier L\"oser wird mit einem ungenauen Schnelll\"auf verglichen, der das physikalische Budget $\Score \le 1$ verletzt.
+  \item \textbf{Hardware- und Laufzeitvergessenheit bei SciML:} Wer Trainingszeit und Datenerzeugung unterschl\"agt, verspricht Amortisationen, die bei kleinen oder mittleren Anfragezahlen ($\breakeven = \infty$) nie eintreten.
+  \item \textbf{Blinde \"Ubertragung von Benchmark-Gewinnern:} \texttt{RK45} besteht $7/8$ F\"alle, versagt jedoch auf steifen Schaltungen (\texttt{C05}); \texttt{QSS2} gl\"anzt auf \texttt{C12}, verliert aber auf \texttt{C13}.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Abschlie{\ss}ender Merksatz zum Gesamtwerk]
+Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern ein pr\"ufbarer ingenieurwissenschaftlicher Vertrag zwischen Physik, Mathematik, Algorithmik und Softwarearchitektur. Erst wenn Zielgr\"o{\ss}e, Einheiten, Konvergenzordnung, Erhaltungsgr\"o{\ss}en, Ereignisreihenfolge und Rechenbudget durch unabh\"angige Gegenproben verifiziert sind, entsteht eine belastbare technische Entscheidung.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum kann eine einzige nicht bewertete Timeout-Zeile den scheinbaren Erfolgsanteil einer Vergleichsstudie systematisch verzerren?
+  \item Weshalb reicht ein hohes $\rho_s(1)$ in einem Dolan--Mor\'e-Profil nicht aus, um einen allgemeinen Produktiv-Standardsolver auszuw\"ahlen?
+  \item Wann verdient ein hybrider physikstrukturierter L\"oser den Vorzug gegen\"uber sowohl einem rein klassischen L\"oser als auch einem reinen Neural Operator?
+  \item Welche drei Gegenproben w\"urden Sie als Gutachter verlangen, bevor Sie ein neues SciML-Surrogat f\"ur eine sicherheitskritische Regelstrecke freigeben?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Mit diesem Kapitel schlie{\ss}t Band~III --- Anwendungen, Vergleichsstudien, Scientific Machine Learning und Regelung --- sowie das dreib\"andige Gesamtwerk. Von den Erhaltungss\"atzen und Einschrittverfahren (Band~I) \"uber die saubere Solverarchitektur, Ereigniskalender, QSS/PDES und Hochleistungsimplementierung (Band~II) bis zu den ARGESIM-Benchmarks, Neural Operators, POD-ROM, Kalman-Sch\"atzern und Offset-free MPC (Band~III) liegt ein durchg\"angig verifizierter, reproduzierbarer Methodenkasten vor.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
+
+\begin{aufgabe}[Basis]{Leistungsprofile und Gewichtsabh\"angigkeit}
+\label{ex:III_12_1}
+Zwei qualifizierte Solver $S_1$ und $S_2$ ben\"otigen auf zwei Aufgaben folgende normierte Kostenfaktoren gegen\"uber der jeweiligen Bestzeit: $S_1 \to (1{,}0;\, 4{,}0)$, $S_2 \to (2{,}5;\, 1{,}0)$.
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur welches Aufgaben-Gewicht $p \in [0, 1]$ der ersten Aufgabe (und $1 - p$ der zweiten) hat $S_1$ den kleineren erwarteten Kostenfaktor?
+  \item Bestimmen Sie die Dolan--Mor\'e-Werte $\rho_{S_1}(\tau)$ und $\rho_{S_2}(\tau)$ f\"ur $\tau \in \{1{,}0;\; 2{,}5;\; 4{,}0\}$.
+\end{enumerate}
+\loesungsverweis{sol:III_12_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{End-to-End-Verfahrenswahl f\"ur drei Industrieprobleme}
+\label{ex:III_12_2}
+Wenden Sie \algref{alg:III_12_protocol} und \abbref{fig:III_12} an und begr\"unden Sie Ihre vollst\"andige Methodenwahl (Diskretisierung, Zeitintegrator bzw.\ Sch\"atzer/Regler/Surrogat, Verifikationsprobe) f\"ur:
+\begin{enumerate}[label=\alph*)]
+  \item Einen schnell schaltenden Leistungshalbleiter-Wechselrichter mit nichtlinearer Diodenkennlinie (steife Eigenwerte $\lambda \approx -10^6\,\unit{s}^{-1}$, exakte Schaltzeiten im Mikrosekundenbereich gefordert);
+  \item Ein Echtzeit-Temperaturregelsystem eines Batteriepakets ($3\,000$ FEM-Knoten, $2$ gemessene Thermistoren, harte Stromgrenze, konstante unbekannte K\"uhlungslast, $50\,\unit{ms}$-Regeltakt);
+  \item Eine Parameterstudie mit $10\,000$ Varianten eines bekannten linearen Diffusionsproblems auf konstantem $65\times 65$-Rechteckgitter (keine OOD-Anfragen).
+\end{enumerate}
+\loesungsverweis{sol:III_12_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Entwurf eines Traceability-Audits f\"ur gemischte Solver}
+\label{ex:III_12_3}
+Ein Forschungsteam behauptet, sein neues Surrogatmodell schlage einen C++20-Solver auf einem Fluidproblem um Faktor $50$ bei $0{,}2\,\%$ Fehler. Formulieren Sie einen pr\"ufbaren Audit-Plan mit mindestens f\"unf konkreten Pflichtangaben (Split-Protokoll, Kostenrechnung, Referenz, physikalische Invarianten, OOD-Stresstest), der jede m\"ogliche Sch\"onung der Zahlen aufdeckt.
+\loesungsverweis{sol:III_12_3}
+\end{aufgabe}
+
+\end{uebungsblock}

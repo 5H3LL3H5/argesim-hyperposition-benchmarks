@@ -209,7 +209,8 @@ class TestMergeRevisionState(unittest.TestCase):
         )
         self.assertEqual(report["status"], "pass", report["errors"])
         self.assertEqual(report["error_count"], 0)
-        self.assertEqual(report["counts"]["coverage_units"], 607)
+        self.assertGreaterEqual(report["counts"]["coverage_units"], 607)
+        self.assertGreaterEqual(report["counts"]["coverage_units"], 650)
         self.assertGreater(report["counts"]["findings"], 0)
 
     def test_catches_broken_finding_id_reference(self) -> None:

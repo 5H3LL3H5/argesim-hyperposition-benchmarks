@@ -1,0 +1,318 @@
+% =============================================================================
+% Band II, Kapitel II.8: Steife und spezialisierte QSS-Varianten
+% (BQSS, CQSS, LIQSS, eLIQSS, CheQSS, mLIQSS mit M2-Fix, LIQSS-BDF)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Steife und spezialisierte QSS-Varianten: \texttt{BQSS}, \texttt{CQSS}, \texttt{LIQSS}, \texttt{eLIQSS}, \texttt{CheQSS}, \texttt{mLIQSS} und hybride \texttt{QSS/BDF}-Verfahren}
+\label{ch:II_8}
+
+\begin{leitfrage}[Leitfrage dieses Kapitels]
+Eine schnelle thermische oder elektrische R\"uckkopplung $\tdot{x} = 1000\,(0{,}03 - q)$ strebt physikalisch innerhalb weniger Millisekunden glatt in ihren Ruhezustand $x_* = 0{,}03$. Dennoch oszilliert das explizite \texttt{QSS1}-Verfahren mit $210$ Meldungen pro Sekunde rund um das Gleichgewicht. \emph{Wie lassen sich lokale Jacobimatrix-Informationen, zentrierte oder vorw\"artsschauende Gitterwerte, Tschebyscheff-Fehlerpolynome, Paarkopplungen und implizite BDF-Bl\"ocke in die Quantisierung integrieren, um Steifigkeit ohne k\"unstliches Chattering aufzul\"osen?}
+\end{leitfrage}
+
+\noindent
+Im \kapref{ch:II_7} haben wir mit \satzref{satz:II_7_hysterese_4a} bewiesen, dass \texttt{QSS1} am ged\"ampften Speicher $\tdot{x} = -a q$ eine von $\dq$ unabh\"angige k\"unstliche Grenzschwingung der Periode $\qssperiod = 4/a$ erzeugt. Bei moderaten Raten $a \sim 1\,\unit{s}^{-1}$ f\"allt dies kaum ins Gewicht. In steifen Systemen ($a \gg 1$) dagegen durchl\"auft die explizite Bahn das Band $\pm\dq$ in Mikrosekunden, weil $\qstate{}$ stets auf dem zuletzt erreichten Rand verharrt und dadurch das Vorzeichen der Ableitung bei jedem Treffer umkehrt --- ein Zustand hoher Ereignisarbeit bei faktisch ruhender Physik.
+
+Dieses Kapitel entwickelt s\"amtliche steifen und spezialisierten QSS-Verfahrensfamilien unseres Frameworks: Wir beginnen mit der zentrierten Gitterquantisierung \texttt{CQSS1} und ihrer Hamiltonschen Spezialisierung, gehen \"uber zum r\"uckw\"artsgerichteten \texttt{BQSS1} ohne Jacobimatrix, leiten das linear implizite \texttt{LIQSS1}--\texttt{LIQSS3} samt Gleichgewichtsklemmung her, zeigen anhand einer Koordinatendrehung das Versagen rein diagonaler Ans\"atze und l\"osen es durch gekoppeltes \texttt{mLIQSS} (einschlie{\ss}lich des im Meilenstein M2 behobenen $O(N^3) \to O(N)$-Engpasses). Darauf folgen die verallgemeinerten Bandform-Verfahren \texttt{eLIQSS} und \texttt{CheQSS} sowie das gemischte Zustand-Zeit-Verfahren \texttt{LIQSS-BDF}.
+
+% =============================================================================
+\section{Zentrierte und r\"uckw\"artsgerichtete Quantisierung: \texttt{CQSS1} und \texttt{BQSS1}}
+\label{sec:II_8_cqss_bqss}
+% =============================================================================
+
+Bevor wir Ableitungsinformationen aus der Jacobimatrix heranziehen, betrachten wir zwei Verfahren erster Ordnung, die ausschlie{\ss}lich mit dem Zustandsraum und der Auswertung der rechten Seite arbeiten.
+
+\subsection{\texttt{CQSS1}: Speicherlose Zellmitten f\"ur Hamiltonsche Systeme}
+
+Beim \emph{Centered QSS} (\texttt{cqss1} in \texttt{argesim\_benchmarks/solvers/qss.py}) nach Bortolotto, Kofman und Migoni \cite{bortolotto2008cqss} wird jede Zustandsachse in disjunkte Zellen $[k\,\dq_i,\, (k+1)\,\dq_i)$ der Breite $\dq_i$ zerlegt. Ohne Hysterese und ohne Ged\"achtnis meldet der Quantisierer zu jedem Zeitpunkt den exakten Mittelpunkt der aktuellen Zelle:
+\begin{equation}
+  \qstate{i}(t) = \left(\left\lfloor \frac{x_i(t)}{\dq_i} \right\rfloor + \frac{1}{2}\right)\dq_i.
+  \label{eq:II_8_cqss}
+\end{equation}
+Der kontinuierliche Zustand $x_i$ verl\"auft an Zellr\"andern stetig, w\"ahrend $\qstate{i}$ beim Grenz\"ubergang springt. F\"ur geeignete Hamiltonsche Oszillatoren (wie den unged\"ampften harmonischen Schwinger oder das Stiftpendel~C07) besitzt diese symmetrische Regel g\"unstige geometrische Erhaltungseigenschaften.
+
+Zwei kritische Implementierungs- und G\"ultigkeitsgrenzen sind jedoch strikt zu beachten (vgl.\ Befund \texttt{M2-SOL-003}):
+\begin{enumerate}
+  \item \textbf{Rundungsabgleich am Zellindex:} In Gleitkommaarithmetik kann \texttt{math.floor(x / delta)} an einer exakten Zellgrenze um $1\;\ulp$ abrutschen; \texttt{cqss1} klemmt daher jeden Startindex $k_i$ direkt gegen $k_i \dq_i \le x_i < (k_i+1)\dq_i$.
+  \item \textbf{Unvermeidbarer Nullzeit-Zyklus bei D\"ampfung:} Da \texttt{CQSS1} per Definition keine Hysterese besitzt, treiben an einer anziehenden Ruhelage auf einer Zellgrenze (etwa $x = 0$ bei $\tdot{x} = -10x$) beide angrenzenden Zellmitten $\pm \dq/2$ auf denselben Rand zu. Dies erzeugt unendlich schnelle Zellwechsel bei $\Delta t = 0$. Unsere Referenzimplementierung erkennt identische Zustandssignaturen bei $t = t_{\mathrm{prev}}$ und bricht kontrolliert mit \texttt{IntegrationError} ab, statt das Ereignisbudget \texttt{max\_events} aufzuzehren.
+\end{enumerate}
+Aus diesem Grund ist \texttt{cqss1} ausdr\"ucklich nur f\"ur konservative Hamiltonsche Dynamiken vorgesehen und stellt keinen allgemeinen QSS-Ersatz dar (die Originalpublikation definiert zudem ausschlie{\ss}lich Ordnung eins).
+
+\subsection{\texttt{BQSS1}: Zielwahl auf dem Hysteresegitter ohne Jacobimatrix}
+
+\emph{Backward QSS} (\texttt{bqss1} nach Migoni, Kofman und Cellier \cite{migoni2012bqss}, implementiert in \texttt{backward\_qss.py}) verfolgt eine r\"uckw\"artsgerichtete Idee: Statt $\qstate{i}$ am Startpunkt festzuhalten und sp\"ater \"uber das Gleichgewicht hinauszuschie{\ss}en, w\"ahlt \texttt{BQSS1} vorab ein Ziel auf einem lokal verankerten Quantengitter $(q_i^-, q_i^+)$ mit $1\,\%$ Hysterese ($1{,}01\,\dq_i$), das \emph{vor} dem laufenden Zustand $x_i$ liegt.
+\begin{itemize}
+  \item Zeigt die an $x_i$ gemessene Ableitung nach oben, setzt \texttt{BQSS1} probeweise $q_i = q_i^+ > x_i$; zeigt sie nach unten, w\"ahlt es $q_i = q_i^- < x_i$.
+  \item Pr\"ufe dann die Steigung $v_i = f_i(\statevec{q})$ am \emph{vorgeschlagenen} Gitterziel! Weist $v_i$ weiterhin auf $q_i$ zu ($\mathrm{sgn}(v_i) = \mathrm{sgn}(q_i - x_i)$), wandert $x_i$ regul\"ar auf das Ziel zu. Zeigt $v_i$ hingegen vom ausgew\"ahlten Ziel weg, liegt das lokale Gleichgewicht zwischen $x_i$ und $q_i$: Die Komponente wird in \texttt{bqss1} \emph{angehalten} ($\tdot{x}_i = 0$), bis eine Nachbarmeldung das Gleichgewicht verschiebt!
+\end{itemize}
+Betrachten wir als Beispiel $\tdot{x} = -10x$ mit $x(0) = 0{,}1$ und $\dq = 0{,}2$: Das Gitter enth\"alt den unteren Kandidaten $-0{,}1$. Dort ergibt sich die Steigung $-10(-0{,}1) = +1 > 0$, die vom unteren Ziel wegzeigt. \texttt{BQSS1} h\"alt die Komponente bei $0{,}1$, w\"ahrend die exakte L\"osung $0{,}1\,\mathrm{e}^{-10t}$ abklingt --- dieses bewusste Halten im $\dq$-Band verhindert Oszillationen, erzeugt aber einen sichtbaren $\bigO(\dq)$-Zustandsfehler erster Ordnung. Bei gro{\ss}en dichten Gittern wie dem CP2-$65\,025$-Zellen-Wirbelfeld z\"ahlt zudem jeder Nachbar-Vorzeichenwechsel im dichten Algorithmus~1 von \texttt{backward\_qss.py} als eigenes Ereignis, wodurch \texttt{bqss1} dort nach $53$ Schritten bei $t^* = \scinum{7{,}06}{-6}$ das Limit $1{,}2\cdot 10^6$ Ereignisse erreicht (Befund \texttt{M2-SOL-005}).
+
+% =============================================================================
+\section{Linearly Implicit QSS (\texttt{LIQSS1}--\texttt{LIQSS3}) und Paar-Kopplung (\texttt{mLIQSS})}
+\label{sec:II_8_liqss}
+% =============================================================================
+
+Um die Genauigkeit h\"oherer Ordnung mit Steifigkeitsstabilit\"at zu verbinden, f\"uhrten Migoni, Bortolotto, Kofman und Cellier \cite{migoni2013liqss} \emph{Linearly Implicit QSS} (\texttt{LIQSS}) ein. Ausgangspunkt ist die lokale Linearisierung der $i$-ten Zustandsgleichung um den aktuellen Zustand:
+\begin{equation}
+  \tdot{x}_i(t) \approx a_{ii}\,\qstate{i}(t) + u_i(t),
+  \qquad a_{ii} = \pderiv{f_i}{x_i}\bigl(t, \statevec{q}(t)\bigr),
+  \label{eq:II_8_liqss_local}
+\end{equation}
+wobei $u_i(t) = f_i(\statevec{q}(t)) - a_{ii}\,\qstate{i}(t)$ die Summe aller \"au{\ss}eren Eing\"ange und Kopplungen anderer Komponenten zusammenfasst. Ist $a_{ii} < 0$ (starke lokale D\"ampfung), besitzt \glref{eq:II_8_liqss_local} ein anziehendes lokales Gleichgewicht $\qstate{i}^* = -u_i / a_{ii}$.
+
+\begin{definitionbox}[\texttt{LIQSS1}-Auswahlregel und Verallgemeinerung auf Ordnung $p$]
+\label{def:II_8_liqss}
+Sei $d_0 = p!\,x_{i,p}$ die aktuelle $p$-te Ableitung von $x_i$ am Ereigniszeitpunkt ($\tdot{x}_i$ f\"ur $p=1$) und $\mathrm{dir} = \mathrm{sgn}(d_0)$. Wir testen den expliziten Zukunftswert am Bandrand $q_{\mathrm{fut}} = x_i(t) + \mathrm{dir}\,\dq_i$ anhand des gesch\"atzten Vorzeichens der $p$-ten Ableitung
+\[
+  \hat{d}_{\mathrm{fut}} = a_{ii}^p\,q_{\mathrm{fut}} + \sum_{m=1}^{p} a_{ii}^{m-1}\,(p - m)!\,u_{i,\,p-m}.
+\]
+\begin{enumerate}
+  \item \textbf{Monotoner Fall ($d_0 \cdot \hat{d}_{\mathrm{fut}} > 0$ oder $\abs{a_{ii}} \le \varepsilon_{\mathrm{diag}}$):} Das lokale Gleichgewicht liegt au{\ss}erhalb des Quantenbands. Es wird wie bei \texttt{QSS} der volle Randwert $q_{\mathrm{fut}}$ (zusammen mit den h\"oheren Koeffizienten $x_{i,1..p-1}$) gew\"ahlt.
+  \item \textbf{Gleichgewicht innerhalb des Bands ($d_0 \cdot \hat{d}_{\mathrm{fut}} \le 0$):} Das lokale Gleichgewicht liegt im zul\"assigen Band $[x_i - \dq_i,\, x_i + \dq_i]$! Dann bestimmt \texttt{LIQSS}$p$ die Koeffizienten von $\qstate{i}(s) = \sum_{k=0}^{p-1} q_{i,k} s^k$ r\"uckw\"arts so, dass die $p$-te Ableitung im lokalen Modell verschwindet:
+  \begin{equation}
+    q_{i,\,p-1} = -\frac{u_{i,\,p-1}}{a_{ii}},
+    \qquad
+    q_{i,k} = \frac{(k+1)\,q_{i,k+1} - u_{i,k}}{a_{ii}} \quad (k = p-2, \dots, 0),
+    \label{eq:II_8_liqss_poly}
+  \end{equation}
+  sofern $\abs{q_{i,0} - x_i(t)} \le \dq_i$ erf\"ullt bleibt (andernfalls R\"uckfall auf $q_{\mathrm{fut}}$).
+\end{enumerate}
+F\"ur die Band\"uberwachung speichert \texttt{LIQSS} neben $\qstate{i}$ den verschobenen Referenzstart $\qstate{i}^- = [x_i(t), q_{i,1}, \dots, q_{i,p-1}]$ und plant als n\"achstes Ereignis das Minimum aus dem Banddurchtritt $\abs{x_i - q_i^-} = \dq_i$ und dem lokalen Richtungswechsel $\hat{d}(s) = 0$.
+\end{definitionbox}
+
+\subsection{Grenze diagonaler Verfahren: Koordinatendrehung und \texttt{mLIQSS}}
+
+Warum gen\"ugt \texttt{LIQSS} dennoch nicht f\"ur alle steifen Systeme? Betrachten wir zwei entkoppelte lineare Moden mit Eigenwerten $-1\,\unit{s}^{-1}$ und $-1000\,\unit{s}^{-1}$, die durch eine orthogonale Koordinatendrehung um $45^\circ$ gemischt werden:
+\begin{equation}
+  \mat{A} = \mat{R}_{45^\circ}
+  \begin{pmatrix} -1 & 0 \\ 0 & -1000 \end{pmatrix}
+  \mat{R}_{45^\circ}\transpose
+  = \begin{pmatrix} -500{,}5 & +499{,}5 \\ +499{,}5 & -500{,}5 \end{pmatrix}.
+  \label{eq:II_8_rotated}
+\end{equation}
+Die Eigenwerte bleiben $-1$ und $-1000$, doch nun sind die Nebendiagonal-Kopplungen $a_{12} = a_{21} = +499{,}5$ fast so gro{\ss} wie die Diagonalen! Jede Aktualisierung von $\qstate{1}$ verschiebt unmittelbar das Gleichgewicht von $x_2$ und umgekehrt --- ein rein diagonales \texttt{LIQSS} oszilliert zwischen beiden Komponenten hin und her.
+
+Die L\"osung ist das von Di Pietro, Migoni und Kofman \cite{dipietro2019mliqss} vorgeschlagene \emph{Modified LIQSS} (\texttt{mLIQSS}). Erkennt der Solver f\"ur eine f\"allige Komponente $i$ einen stark r\"uckgekoppelten Partner $j \neq i$ --- pr\"aziser: $\abs{J_{ij}} > \mathrm{tol}_{\mathrm{cpl}}\,\mathrm{scale}_i$ \emph{und} $\abs{J_{ji}} > \mathrm{tol}_{\mathrm{cpl}}\,\mathrm{scale}_j$ mit gegenseitiger signifikanter \"Anderung der Polynomkoeffizienten ---, l\"ost \texttt{mLIQSS}$p$ f\"ur das Paar $(i, j)$ gemeinsam ein $2p \times 2p$-Gleichungssystem, das an einem Zukunftshorizont $H > 0$ beide gemeldeten Polynome mit den zugeh\"origen Zustandsableitungen abgleicht:
+\begin{equation}
+  \qstate{\alpha}^{(m)}(H) = x_{\alpha}^{(m)}(H)
+  \quad \text{f\"ur } \alpha \in \{i, j\},\; m = 0, \dots, p-1.
+  \label{eq:II_8_mliqss_matching}
+\end{equation}
+F\"ur $p=1$ ($2 \times 2$-System) reproduziert \glref{eq:II_8_mliqss_matching} exakt die R\"uckw\"arts-Euler-Kopplung von \texttt{mLIQSS1}, f\"ur $p=2$ ($4 \times 4$-System) die Wert-Steigungs-Kopplung von \texttt{mLIQSS2}; \texttt{mliqss3} ($6 \times 6$-System) ist eine im Repository verifizierte experimentelle Erweiterung dritter Ordnung. Per $72$-stufiger Bisektion auf $H \in (0, \tend - t]$ stellt \texttt{\_bounded\_coupled\_update} sicher, dass die Startwerte beider Polynome im Band $\abs{q_\alpha(0) - x_\alpha(0)} \le \dq_\alpha$ bleiben. Liegen hingegen nur einseitige (dreieckige) Kopplungen vor (wie in C03 oder C11), greift die Paarbildung nicht, und \texttt{mLIQSS} f\"allt exakt auf \texttt{LIQSS} zur\"uck (Befund \texttt{M2-SOL-004}).
+
+\paragraph{Der M2-Leistungsfix in \texttt{\_apply\_modified\_pairs} ($O(N^3) \to O(N)$).}
+In den historischen L\"aufen vor Meilenstein~M2 blockierte \texttt{mLIQSS1}--\texttt{mLIQSS3} auf dem $65\,025$-Zellen-CP2-Gitter bereits bei $t^* = 0$ nach $3$ RHS-Auswertungen ($249\,\unit{s}$ CPU-Zeit ohne einzigen akzeptierten Schritt!). Die Code-Analyse im Rahmen von Befund \texttt{M2-SOL-002} legte die Ursache in \texttt{argesim\_benchmarks/solvers/advanced\_qss.py} offen: Die Skalierungsfaktoren \texttt{row\_scale\_i} und \texttt{row\_scale\_j} wurden innerhalb der verschachtelten Schleife \"uber alle f\"alligen Zust\"ande \texttt{due} und alle Partner $j \in \{0, \dots, N-1\}$ immer wieder neu aus den gesamten Zeilen der Jacobimatrix berechnet, was auf $O(\abs{\mathrm{due}} \cdot N^2) = O(N^3)$ f\"uhrte. Durch Vorab-Herausziehen von \texttt{row\_i}/\texttt{row\_scale\_i}, \"Uberspringen unver\"anderter Null-Delta-Zust\"ande und Caching von \texttt{row\_scales} sank die Komplexit\"at je Ereignis auf $O(N)$, sodass \texttt{mLIQSS} wieder sauber anl\"auft.
+
+% =============================================================================
+\section{Fehlerformung (\texttt{eLIQSS}, \texttt{CheQSS}) und hybride \texttt{LIQSS-BDF}-Kopplung}
+\label{sec:II_8_gen_liqss}
+% =============================================================================
+
+\subsection{\texttt{eLIQSS} und \texttt{CheQSS}: Maximale Ausnutzung des Quantenbands}
+
+Selbst wenn das lokale Gleichgewicht au{\ss}erhalb des Bandes liegt, verschenkt gew\"ohnliches \texttt{LIQSS} fast die H\"alfte der Bandbreite, da es bei $x_i - q_i = 0$ startet und nur eine Seite bis $\pm\dq_i$ durchl\"auft. Die von Bergonzi, Fern\'andez und Kofman (2026) \cite{bergonzi2026genliqss} vorgestellten \emph{verallgemeinerten LIQSS-Verfahren} starten stattdessen am gegen\"uberliegenden Rand des zul\"assigen Bands, sodass das lokale Differenzpolynom $p_i(t) = x_i(t) - \qstate{i}(t)$ die gesamte Bandbreite $[-\dq_i, +\dq_i]$ aussch\"opft.
+
+Sei $s = (t - t_k)/H \in [0, 1]$ die normierte Segmentkoordinate \"uber den geplanten Selbst-Horizont $H$. Im lokalen linearen Modell $\tdot{x}_i = a_{ii} q_i + u_i$ werden zwei Formen f\"ur den normierten Defekt $p_i(t)/\dq_i$ konstruiert:
+\begin{align}
+  \text{\texttt{eLIQSS}$p$:} \qquad & p_i(t) = \pm \dq_i\,(2s - 1)^p,
+  \label{eq:II_8_eliqss_poly} \\
+  \text{\texttt{CheQSS}$p$:} \qquad & p_i(t) = \pm \dq_i\,\chebpoly{p}(2s - 1),
+  \label{eq:II_8_cheqss_poly}
+\end{align}
+wobei $\chebpoly{p}(z)$ das Tschebyscheff-Polynom erster Art vom Grad $p$ ist ($\chebpoly{1}(z) = z$, $\chebpoly{2}(z) = 2z^2 - 1$, $\chebpoly{3}(z) = 4z^3 - 3z$). Daraus folgen unmittelbar zwei strukturelle Einsichten:
+\begin{itemize}
+  \item F\"ur $p = 1$ gilt $(2s - 1)^1 = \chebpoly{1}(2s - 1) = 2s - 1$: \texttt{eliqss1} und \texttt{cheqss1} sind mathematisch identisch! Ebenso sind \texttt{eqss1}--\texttt{eqss3} reine Kompatibilit\"atsaliase f\"ur \texttt{eliqss1}--\texttt{eliqss3} (\texttt{M2-SOL-004}).
+  \item F\"ur $p = 2$ lautet die Tschebyscheff-Differenz $\pm\dq_i(1 - 8s + 8s^2)$: Sie startet am Rand $+1$, ber\"uhrt exakt in der Segmentmitte $s = 1/2$ die entgegengesetzte Bandgrenze $-1$ (mit horizontaler Tangente!) und endet bei $s = 1$ wieder an $+1$. F\"ur $p = 3$ lautet sie $\pm\dq_i(-1 + 18s - 48s^2 + 32s^3)$ mit zwei inneren Extrema an den R\"andern $\pm\dq_i$.
+\end{itemize}
+Wichtig f\"ur die Implementierung in \texttt{\_generalised\_liqss\_family}: Ein geplanter Selbst-Termin $t_k + H$ wird getrennt von einem externen Sicherheitsw\"achter $\abs{x_i - \qstate{i}} = 1{,}001\,\dq_i$ verwaltet! Andernfalls w\"urden die gewollten inneren Tschebyscheff-Ber\"uhrungen an $\pm\dq_i$ f\"alschlich als Ereignisse gewertet und der Segmentgewinn von \texttt{CheQSS} zunichtegemacht.
+
+\subsection{Hybride Zustand-Zeit-Diskretisierung: \texttt{LIQSS-BDF}}
+
+In vielen realen Netzen sind nur wenige stark gekoppelte Gleichungen steif (etwa ein Reaktor oder ein elektrisches Filter), w\"ahrend der gro{\ss}e Rest schwach gekoppelt und langsam verl\"auft. Das gemischte Verfahren \texttt{liqss\_bdf} \cite{dipietro2016mixedmode} (implementiert in \texttt{mixed\_qss.py}) zerlegt den Zustandsvektor per \texttt{bdf\_partition} in zwei disjunkte Mengen:
+\begin{itemize}
+  \item Die \textbf{BDF-Partition} integriert mit implizitem R\"uckw\"arts-Euler im ersten Makroschritt und anschlie{\ss}end mit variabler Schrittweite \texttt{BDF2} samt ged\"ampftem Newton-L\"oser und Fehlerregelung ($\atol, \rtol$).
+  \item Die \textbf{QSS-Partition} l\"auft w\"ahrend jedes Makroschritts $[t_n, t_n + \hstep]$ asynchron mit \texttt{LIQSS2}, w\"ahrend die BDF-Zust\"ande durch ein lineares Schnittstellenpolynom an die QSS-Seite \"ubergeben werden.
+  \item Beide Seiten iterieren als Wellenform-Relaxation \"uber die Schnittstelle bis zur Konsistenz. Wird ein BDF-Schritt verworfen, bleibt der gespeicherte Quantisiererzustand \texttt{\_Liqss2State} strikt unangetastet, bis ein Makroschritt akzeptiert wird. Enth\"alt \texttt{bdf\_partition=None} alle Zust\"ande, unterst\"utzt der L\"oser auch explizit zeitabh\"angige nichtautonome rechte Seiten.
+\end{itemize}
+
+% =============================================================================
+\section{Geometrische Anschauung: Steifes Chattering vs.\ Gleichgewichtssteuerung}
+\label{sec:II_8_geometrie}
+% =============================================================================
+
+\bookfigure[0.96]{../../figures/band2/fig_II_08_liqss_stiff_qss.pdf}{Vergleich expliziter und impliziter QSS-Verfahren an steifen Problemen. \textbf{A:}~Gekoppeltes Zweiskalen-System $\tdot{x}_1 = -50x_1 + 49x_2$, $\tdot{x}_2 = -x_2$ mit $\dq = 0{,}02$: \texttt{QSS1} oszilliert hochfrequent um die langsame Mannigfaltigkeit, w\"ahrend \texttt{LIQSS1}, \texttt{mLIQSS1} und \texttt{LIQSS-BDF} dem Abklingen ruhig mit wenigen Schritten folgen. \textbf{B:}~Empirische Arbeits-Fehler-Verteilung aus \texttt{qss-selection.csv} f\"ur das gedrehte steife System (\texttt{rotated}, Level~1): Gestrichelte Linie markiert das Toleranzbudget $1{,}0$; die klassische Referenz \texttt{Radau} und die impliziten QSS-Familien (\texttt{mLIQSS1}, \texttt{CheQSS}, \texttt{LIQSS-BDF}) bleiben im Budget bei deutlich geringerem RHS-Aufwand als explizite QSS.}{fig:II_08}
+
+\abbref{fig:II_08} stellt die Zeitverl\"aufe und die empirische Arbeits-Fehler-Bilanz direkt gegen\"uber. In Teilbild~A f\"allt die schnelle Mode $\frac{1}{2}\mathrm{e}^{-50t}$ rasch ab, sodass sich $x_1(t)$ an $x_2(t) = \mathrm{e}^{-t}$ anschmiegt. \texttt{QSS1} erzeugt entlang dieser langsamen Kurve ein dichtes Chattering-Band aus Zickzack-Schritten; \texttt{LIQSS1} und \texttt{mLIQSS1} w\"ahlen lokale Gleichgewichtswerte und reduzieren die Ereigniszahl drastisch. Teilbild~B best\"atigt am gedrehten steifen Benchmark \texttt{rotated} aus dem Datensatz \texttt{qss-selection.csv}, dass erst die impliziten und paarweise gekoppelten Varianten (\texttt{mLIQSS1}, \texttt{CheQSS1/3}, \texttt{LIQSS-BDF}) das Toleranzlimit $1{,}0$ wirtschaftlich einhalten.
+
+% =============================================================================
+\section{Durchgerechnete Zahlenbeispiele von Hand}
+\label{sec:II_8_beispiele}
+% =============================================================================
+
+\begin{rechenbeispiel}[Steife Komponente am Gleichgewicht: \texttt{QSS1} vs.\ \texttt{LIQSS1}]
+\label{bsp:II_8_stiff_hand}
+Betrachten wir eine schnelle R\"uckf\"uhrung $\tdot{x} = 1000\,(0{,}03 - q)\,\unit{s}^{-1}$ ab $x(0) = q(0) = 0$ mit $\dq = 0{,}1$.
+\begin{enumerate}
+  \item \textbf{\texttt{QSS1}:} Zun\"achst ist $q_0 = 0$, also $\tdot{x} = 1000\cdot 0{,}03 = +30\,\unit{s}^{-1}$. Die obere Schwelle $+0{,}1$ wird nach $\Delta t_1 = 0{,}1 / 30 \approx 0{,}003333\,\unit{s}$ erreicht. Dort setzt \texttt{QSS1} $q_1 = +0{,}1$, worauf die Steigung auf $1000(0{,}03 - 0{,}1) = -70\,\unit{s}^{-1}$ springt! Nach weiteren $\Delta t_2 = 0{,}1 / 70 \approx 0{,}001429\,\unit{s}$ kehrt die Bahn zu $x = 0$ zur\"uck. Die k\"unstliche Zyklusdauer betr\"agt $\frac{1}{300} + \frac{1}{700} = \frac{1}{210}\,\unit{s} \approx 4{,}762\,\unit{ms}$ ($210$ Ereignisse je Sekunde!), obwohl das Gleichgewicht $0{,}03$ regungslos im Band liegt.
+  \item \textbf{\texttt{LIQSS1}:} Hier gilt $a_{11} = -1000\,\unit{s}^{-1}$ und $u_1 = +30\,\unit{s}^{-1}$. Der Zukunfts-Testwert $q_{\mathrm{fut}} = +0{,}1$ liefert $\hat{d}_{\mathrm{fut}} = -70 < 0$, also Vorzeichenwechsel gegen\"uber $d_0 = +30 > 0$! Gem\"a{\ss} \glref{eq:II_8_liqss_poly} w\"ahlt \texttt{LIQSS1} sofort $q = -u_1/a_{11} = 30/1000 = 0{,}03 \in [-0{,}1,\, +0{,}1]$. Damit wird $\tdot{x} = 0$, und die Komponente ruht exakt ohne jedes weitere Ereignis bis zum Ende des Horizonts. (Will man die extrem schnelle Einschwingphase $0{,}03(1 - \mathrm{e}^{-1000t})$ selbst aufl\"osen, muss das Quantum kleiner als $0{,}03$ gew\"ahlt werden.)
+\end{enumerate}
+\end{rechenbeispiel}
+
+\begin{rechenbeispiel}[Drei Quantisierungsregeln am Speicher und \texttt{CheQSS2}-Form]
+\label{bsp:II_8_rules}
+\textbf{1. Relatives \texttt{QSS1}, \texttt{CQSS1} und \texttt{BQSS1} f\"ur $\tdot{x} = -q$, $x(0) = 100$, $\dq = 10$:}
+\begin{itemize}
+  \item \emph{Relatives \texttt{QSS1}} ($r = 0{,}1$, $\dq_{\min} = 0{,}01$): Startet mit $\dq = \max(0{,}01;\; 0{,}1\cdot 100) = 10$ und $q = 100$. Nach $10 / 100 = 0{,}1\,\unit{s}$ ist $x = 90$; dort meldet es $q = 90$ und setzt das neue Quantum auf $\dq = 9$.
+  \item \emph{\texttt{CQSS1}} (Zellbreite $10$): Zelle $[95, 105)$ liefert den Mittelpunkt $q = 100$. Die untere Zellwand $95$ wird nach $5 / 100 = 0{,}05\,\unit{s}$ \"uberschritten; die neue Zelle $[85, 95)$ meldet $q = 90$.
+  \item \emph{\texttt{BQSS1}}: Da $\tdot{x}(100) = -100 < 0$, w\"ahlt es das vorausliegende Gitterziel $q = 90$. Mit $\tdot{x} = -90$ wird $x = 90$ nach $(100 - 90)/90 = 1/9\,\unit{s} \approx 0{,}111111\,\unit{s}$ erreicht.
+\end{itemize}
+
+\textbf{2. Exakte \texttt{CheQSS2}-Koeffizienten:} F\"ur $p = 2$, $\dq = 0{,}01$ und eine bestimmte Dauer $H = 0{,}5\,\unit{s}$ liefert \glref{eq:II_8_cheqss_poly} mit $\chebpoly{2}(2t/H - 1) = 1 - 8(t/H) + 8(t/H)^2$ das Fehlerpolynom $p(t) = 0{,}01 - 0{,}16\,t + 0{,}32\,t^2$. In der Intervallmitte $t = H/2 = 0{,}25\,\unit{s}$ betr\"agt $p(0{,}25) = 0{,}01 - 0{,}04 + 0{,}02 = -0{,}01 = -\dq$ mit $\sprime{p}(0{,}25) = -0{,}16 + 0{,}64\cdot 0{,}25 = 0$: Die Kurve ber\"uhrt den unteren Rand tangential und kehrt ohne Ereignis nach $+0{,}01$ bei $t = 0{,}5\,\unit{s}$ zur\"uck.
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Softwareimplementierung}
+\label{sec:II_8_algo}
+% =============================================================================
+
+\begin{algorithmus}[\texttt{LIQSS}/\texttt{mLIQSS}-Ereignisupdate mit Paar-Erkennung]
+\label{alg:II_8_mliqss}
+\textbf{Eingabe:} Aktuelle Zust\"ande $\xpoly{}$, Meldungen $\qpoly{}$, lineare Koeffizienten $\mat{J}$, f\"allige Indizes $I$, Kopplungstoleranz $\mathrm{tol}_{\mathrm{cpl}}$.
+\begin{enumerate}
+  \item \textbf{Einzelkandidaten (\texttt{LIQSS}$p$):} Berechne f\"ur jedes $i \in I$ nach \defref{def:II_8_liqss} das Einzelpolynom $\qpoly{i}^{\mathrm{cand}}$ und setze $\Delta q_i = \qpoly{i}^{\mathrm{cand}} - \qpoly{i}$.
+  \item \textbf{Paar-Pr\"ufung (\texttt{mLIQSS}, $O(N)$ pro Ereignis durch Zeilen-Caching):} F\"ur jedes $i \in I$ mit $\Delta q_i \neq \zero$ und bereits zwischengespeicherter Zeilenskala $S_i = \max(1, \normt{\mat{J}_{i,\cdot}}{\infty})$:
+  \begin{enumerate}
+    \item Suche Partner $j \notin \mathrm{paired}$ mit $\abs{J_{ij}} > \mathrm{tol}_{\mathrm{cpl}} S_i$, $\abs{J_{ji}} > \mathrm{tol}_{\mathrm{cpl}} S_j$ und signifikanter gegenseitiger Ableitungs\"anderung.
+    \item L\"ose das $2p \times 2p$-System~\eqref{eq:II_8_mliqss_matching} mit $72$-stufiger Bisektion auf $H$ f\"ur zul\"assige Bandgrenzen und aktualisiere $(\qpoly{i}, \qpoly{j})$ gemeinsam.
+  \end{enumerate}
+  \item \textbf{Prognose:} Plane f\"ur alle aktualisierten Komponenten das Minimum aus Bandkontakt $\abs{\xpoly{k} - \qpoly{k}^-} = \dq_k$ und Richtungswechsel $\hat{d}_k(s) = 0$.
+\end{enumerate}
+\end{algorithmus}
+
+Das folgende Python-Listing wendet \texttt{mliqss2}, \texttt{cheqss2} und die gemischte Partitionierung \texttt{liqss\_bdf} auf ein gekoppeltes steifes Zweizustandssystem mit explizitem Jacobi-Vertrag an.
+
+\begin{lstlisting}[language=Python,caption={Steife gekoppelte Integration mit \texttt{mliqss2}, \texttt{cheqss2} und \texttt{liqss\_bdf}.}]
+from math import exp
+from argesim_benchmarks.ivp import InitialValueProblem
+from argesim_benchmarks.solvers import cheqss2, liqss_bdf, mliqss2
+
+# Gekoppeltes steifes System: dx1/dt = -50*x1 + 49*x2, dx2/dt = -x2
+prob = InitialValueProblem(
+    lambda _t, x: (-50.0 * x[0] + 49.0 * x[1], -x[1]),
+    0.0,
+    (1.5, 1.0),
+    1.5,
+    autonomous=True,
+)
+jac = lambda _t, _x: ((-50.0, 49.0), (0.0, -1.0))
+exact = (exp(-1.5) + 0.5 * exp(-75.0), exp(-1.5))
+
+for name, res in (
+    ("mliqss2", mliqss2(prob, quantum=0.01, jacobian=jac)),
+    ("cheqss2", cheqss2(prob, quantum=0.01, jacobian=jac)),
+    ("liqss-bdf", liqss_bdf(prob, quantum=0.01, bdf_partition=(0,), jacobian=jac)),
+):
+    err = max(abs(a - b) for a, b in zip(res.final_state, exact))
+    print(f"{name:10s}: steps={res.stats.accepted_steps:3d}, "
+          f"rhs={res.stats.rhs_evaluations:4d}, max_err={err:.3e}")
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und Rechenlabor}
+\label{sec:II_8_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor: Skalarer Arbeitsvergleich, M3-Diffusionsstudie und CP2-Historie]
+\textbf{1. Reproduzierbarer Arbeitsvergleich (\texttt{benchmarks/benchmark\_qss\_variants.py}):} F\"ur das skalare Problem $\tdot{x} = 1 - x$, $x(0) = 0$, $\tend = 5$, $\dq = 0{,}01$ (alle Endwerte innerhalb $2{,}1\,\dq$ der exakten L\"osung) misst \texttt{advanced\_qss.py} folgende deterministische Ereigniszahlen:
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+  \toprule
+  \textbf{Ordnung $p$} & \textbf{\texttt{LIQSS}} & \textbf{\texttt{eLIQSS}} & \textbf{\texttt{CheQSS}} \\
+  \midrule
+  $1$ & $98$ & $49$ & $49$ \\
+  $2$ & $11$ & $6$  & $4$  \\
+  $3$ & $9$  & $3$  & $2$  \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Man erkennt unmittelbar die exakte Gleichheit \texttt{eLIQSS1} $=$ \texttt{CheQSS1} ($49$ Ereignisse) sowie die weitere Halbierung bzw.\ Drittelung bei \texttt{CheQSS2/3} durch die optimale Tschebyscheff-Verteilung.
+
+\textbf{2. M3-Studie auf der $N=20$-Diffusionskette (\texttt{m3\_perf\_scaling\_study.json}):} W\"ahrend \texttt{liqss1} ($1532$ Ereignisse, Rel.-$L^2$-Fehler $\scinum{4{,}106}{-4}$) und \texttt{liqss2} ($183$ Ereignisse, Fehler $\scinum{6{,}189}{-4}$) die akzeptierten Ereigniszahlen deutlich senken, verursachen die dichten zentrierten Finite-Differenzen-Jacobimatrizen im portablen Python-Referenzsolver $62\,896$ bzw.\ $12\,995$ RHS-Auswertungen ($1{,}527\,\unit{s}$ bzw.\ $0{,}478\,\unit{s}$). Mit analytischer oder sp\"arlicher Jacobimatrix verschwindet dieser Referenz-Overhead.
+
+\textbf{3. Einordnung historischer CP2-Messungen (v9.22 vs.\ M2-Reparatur):} In der historischen v9.22-Vollgittertabelle auf $65\,025$ Zust\"anden ($\dq = 0{,}001$, $240\,\unit{s}$ CPU-Limit) sowie auf $24$ skalierten Galerkin-Koordinaten ($\dq = 0{,}003$) erreichten \texttt{eLIQSS3} ($t^* = 0{,}0019$) und \texttt{CheQSS3} ($t^* = 0{,}00287$) die weitesten Vorl\"aufe (bei Galerkin erreichten $9$ von $19$ Verfahren alle $7$ Ausgaben; \texttt{CheQSS2} erzielte $0{,}14\,\%$ Zeitfehler). Die historischen Eintr\"age $t^* = 0$ bei \texttt{mLIQSS1}--\texttt{mLIQSS3} auf dem Vollgitter sind ausdr\"ucklich als durch \texttt{M2-SOL-002} ($O(N^3) \to O(N)$-Korrektur) \emph{\"uberholt} gekennzeichnet.
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
+\label{sec:II_8_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei steifen QSS-Varianten]
+\begin{enumerate}
+  \item \textbf{\texttt{CQSS1} au{\ss}erhalb Hamiltonscher Systeme:} Auf dissipativen, steifen oder schaltenden Systemen (C03, C05, C13) f\"uhrt das Fehlen von Hysterese zu Nullzeit-Zellwechseln und sofortigem Abbruch.
+  \item \textbf{Diagonales \texttt{LIQSS} bei stark gedrehter Kopplung:} Wenn Nebendiagonalterme vom selben Betrag wie die Diagonale sind (\glref{eq:II_8_rotated}), gen\"ugt skalare Gleichgewichtswahl nicht; erst \texttt{mLIQSS} oder \texttt{LIQSS-BDF} l\"ost die R\"uckkopplung.
+  \item \textbf{Verwechslung von Tschebyscheff-Ber\"uhrungen mit Ereignissen:} Bei \texttt{CheQSS2/3} ber\"uhren innere Extrema das Band $\pm\dq_i$ planm\"a{\ss}ig; nur der separate $1{,}001\,\dq_i$-W\"achter darf durch Nachbarst\"orungen ausl\"osen.
+  \item \textbf{Verwendung von \texttt{LIQSS} f\"ur algebraische DAE-Bindungen:} \texttt{LIQSS} integriert steife ODEs, ist aber kein allgemeiner DAE-L\"oser; algebraische Zwangsbedingungen ben\"otigen \texttt{IDA}, \texttt{Radau} oder \texttt{RATTLE} (\kapref{ch:II_4}).
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu steifen QSS-Verfahren]
+Steife R\"uckkopplungen erfordern implizite Quantisierung: \texttt{LIQSS} vermeidet Oszillationen bei diagonaler Steifigkeit durch lokale Gleichgewichtsklemmung, \texttt{mLIQSS} koppelt stark r\"uckgekoppelte Zustandspaare im $2p\times 2p$-System, \texttt{eLIQSS}/\texttt{CheQSS} dehnen Segmente durch Bandformung auf die volle Breite $\pm\dq$, und \texttt{LIQSS-BDF} delegiert hochgekoppelte steife Bl\"ocke sauber an einen impliziten Zeitschrittl\"oser.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum bricht \texttt{cqss1} bei $\tdot{x} = -10x$ an der Zellgrenze $x = 0$ ab, w\"ahrend \texttt{bqss1} die Komponente dort anh\"alt?
+  \item Weshalb liefern \texttt{eliqss1} und \texttt{cheqss1} auf jedem autonomen Problem identische Trajektorien und Ereigniszahlen?
+  \item Welcher algorithmische Fehler im alten \texttt{mLIQSS}-Code verursachte $O(N^3)$-Kosten bei $N = 65\,025$ Zust\"anden, und warum behob das Herausziehen von \texttt{row\_scale\_i} diesen Stillstand?
+  \item Warum darf ein verworfener BDF-Probeschritt in \texttt{liqss\_bdf} den Zustand der \texttt{LIQSS2}-Partition nicht ver\"andern?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Mit den Verfahren \texttt{CQSS1}, \texttt{BQSS1}, \texttt{LIQSS1}--\texttt{3}, \texttt{mLIQSS1}--\texttt{3}, \texttt{eLIQSS1}--\texttt{3}, \texttt{CheQSS1}--\texttt{3} sowie \texttt{LIQSS-BDF} steht nun das vollst\"andige Spektrum der $19$ quantisierten L\"oser im Repository samt ihren mathematischen G\"ultigkeitsgrenzen bereit. In allen bisher betrachteten QSS- und DES-Algorithmen entscheidet jedoch eine zentrale Datenstruktur \"uber den Verwaltungsaufwand pro Ereignis: der \emph{Ereigniskalender}. Ihm widmet sich das folgende \kapref{ch:II_9}.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.8]
+
+\begin{aufgabe}[Basis]{\texttt{QSS1} vs.\ \texttt{LIQSS1} am steifen R\"uckkopplungsglied}
+\label{ex:II_8_1}
+Betrachten Sie $\tdot{x} = 500\,(0{,}02 - q)$ mit $x(0) = q(0) = 0$ und Quantum $\dq = 0{,}05$.
+\begin{enumerate}[label=\alph*)]
+  \item Berechnen Sie die Steigungen, Dauern $\Delta t_1, \Delta t_2$ und Zyklusfrequenz der k\"unstlichen \texttt{QSS1}-Oszillation.
+  \item Bestimmen Sie die \texttt{LIQSS1}-Wahl f\"ur $q$ am Startpunkt und pr\"ufen Sie die Bandbedingung $\abs{q - x(0)} \le \dq$.
+\end{enumerate}
+\loesungsverweis[II]{sol:II_8_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Zellwahl-Vergleich f\"ur \texttt{CQSS1}, \texttt{BQSS1} und relatives \texttt{QSS1}}
+\label{ex:II_8_2}
+F\"ur $\tdot{x} = -2\,q$ mit Startwert $x(0) = 50$ und Quantum $\dq = 5$ bestimmen Sie jeweils den ersten gemeldeten Wert $q_0$ sowie den ersten Ereigniszeitpunkt $t_1$ und Zustand $x(t_1)$ f\"ur:
+\begin{enumerate}[label=\alph*)]
+  \item relatives \texttt{QSS1} mit $r = 0{,}1$ und $\dq_{\min} = 0{,}1$;
+  \item \texttt{CQSS1} mit Zellbreite $5$ (Zellintervall $[45, 50)$ bzw.\ $[50, 55)$);
+  \item \texttt{BQSS1} mit unterem Gitterziel $45$.
+\end{enumerate}
+\loesungsverweis[II]{sol:II_8_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Koordinatendrehung und Paar-Kopplung in \texttt{mLIQSS1}}
+\label{ex:II_8_3}
+Betrachten Sie das gedrehte System $\tdot{\statevec{x}} = \mat{A}\statevec{x}$ mit $\mat{A} = \begin{pmatrix}-50{,}5 & 49{,}5\\ 49{,}5 & -50{,}5\end{pmatrix}$ und $\statevec{x}(0) = (1,\, 0)\transpose$ bei $\dq = 0{,}05$.
+\begin{enumerate}[label=\alph*)]
+  \item Welche Eigenwerte und charakteristischen Zeitkonstanten besitzt $\mat{A}$?
+  \item Begr\"unden Sie anhand der Nebendiagonaleintr\"age $a_{12}, a_{21}$, warum \texttt{LIQSS1} bei einer \"Anderung von $q_1$ um $0{,}05$ eine starke St\"orung auf Komponente~$2$ ausl\"ost, und berechnen Sie f\"ur \texttt{mLIQSS1} bei $H = 1\,\unit{s}$ die L\"osung des $2\times 2$-Systems $(\eye - H\mat{A})\statevec{q} = \statevec{x}(0)$.
+\end{enumerate}
+\loesungsverweis[II]{sol:II_8_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Konstruktion von \texttt{eLIQSS2} und \texttt{CheQSS2} am linearen Skalarmodell}
+\label{ex:II_8_4}
+F\"ur $\tdot{x} = -a\,q + u_0$ ($a > 0$, konstantes $u_0$) mit Differenzpolynom $p(t) = x(t) - q(t)$ soll im positiven Fall ($d_0 = -a x_0 + u_0 > 0$) eine zweite Ordnung ($p = 2$) mit \texttt{eLIQSS2} bzw.\ \texttt{CheQSS2} konstruiert werden.
+\begin{enumerate}[label=\alph*)]
+  \item Zeigen Sie durch zweimaliges Ableiten von $p(t) = x(t) - q(t)$ und Einsetzen von $\tdot{x} = a q + u_0$ (hier mit $a < 0$, also $a_{11} = -\alpha < 0$), dass das Differenzpolynom die Gleichung $\tddot{p} - a_{11}\tdot{p} = -a_{11}\tdot{x} + \dots$ bzw.\ am Endpunkt die quadratische Horizontgleichung aus \texttt{advanced\_qss.py} erf\"ullt.
+  \item Pr\"ufen Sie f\"ur $\chebpoly{2}(2s-1) = 8s^2 - 8s + 1$ und $(2s-1)^2 = 4s^2 - 4s + 1$ die Randwerte $s \in \{0, 1/2, 1\}$ und erkl\"aren Sie, warum \texttt{CheQSS2} bei gleichem lokalem Modell einen um den Faktor $2$ l\"angeren Segmenthorizont als \texttt{eLIQSS2} erreicht, falls $a_{11} = 0$ gilt.
+\end{enumerate}
+\loesungsverweis[II]{sol:II_8_4}
+\end{aufgabe}
+
+\end{uebungsblock}

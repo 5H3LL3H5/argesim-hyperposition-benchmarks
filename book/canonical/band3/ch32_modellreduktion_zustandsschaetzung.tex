@@ -1,0 +1,367 @@
+% =============================================================================
+% Band III, Kapitel III.10: Modellreduktion (POD, Galerkin, modale
+% Darstellungen) und Zustandsschaetzung / Beobachtbarkeit (Luenberger, Kalman)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\chapter{Modellreduktion und Zustandssch\"atzung}
+\label{ch:III_10}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Ein r\"aumlich diskretisiertes W\"armeleitungs- oder Str\"omungsmodell besitzt leicht tausend oder hunderttausend Zustandsgr\"o{\ss}en --- viel zu viele f\"ur eine schnelle modellpr\"adiktive Regelung im Millisekundentakt. Gleichzeitig misst ein realer Kran oder ein thermischer Pr\"ufstand nur ein oder zwei verrauschte Ausgangssignale statt des gesamten Zustandsvektors. \textbf{Wie komprimiert die Proper Orthogonal Decomposition (POD) samt Galerkin-Projektion hochdimensionale Dynamik auf wenige optimale Moden, und wie rekonstruieren Luenberger-Beobachter sowie Kalman-Filter den vollst\"andigen Zustand zuverl\"assig aus partiellen, verrauschten Messungen?}
+\end{leitfrage}
+
+\noindent
+W\"ahrend die Neural Operators in \kapref{ch:III_8} und \kapref{ch:III_9} gro{\ss}e Datenmengen durch tiefe nichtlineare Netze abbilden, verfolgt die projektionsbasierte \emph{Modellordnungsreduktion} (engl.\ \emph{Reduced-Order Modeling}, ROM) einen streng algebraischen, aus den Erhaltungsgleichungen selbst abgeleiteten Weg \cite{benner2015pod,brunton2019datadriven}. Sie trennt r\"aumliche Moden optimal nach ihrem Energiegehalt und projiziert die bekannten Differentialgleichungen direkt auf diesen Unterraum.
+
+Im zweiten Teil dieses Kapitels l\"osen wir das komplement\"are Problem der \emph{Zustandssch\"atzung}: Bevor ein Zustandsregler oder ein MPC-Algorithmus (\kapref{ch:III_11}) Stellgr\"o{\ss}en berechnen kann, muss er aus wenigen Ausgangssensoren $\statevec{y}_k = \mat{C}\statevec{x}_k + \statevec{v}_k$ auf alle inneren Geschwindigkeiten, Winkel oder Temperaturen schlie{\ss}en. Wir leiten Beobachtbarkeit (Kalman-Matrix und numerisch robustes PBH-Kriterium), Polvorgabe nach Ackermann bzw.\ Luenberger sowie die Joseph-stabilisierte Kalman- und Extended-Kalman-Filterung l\"uckenlos her.
+
+% =============================================================================
+\section{Modellreduktion: POD, Eckart--Young--Mirsky und Galerkin-ROM}
+\label{sec:III_10_pod_galerkin}
+% =============================================================================
+
+\subsection{Snapshot-POD und das Optimalit\"atstheorem von Eckart--Young--Mirsky}
+\label{subsec:III_10_pod}
+
+Gegeben seien $m$ Zustandsschnappsch\"usse $\statevec{x}(t_1), \dots, \statevec{x}(t_m) \in \R^n$ eines hochdimensionalen Modells ($n \gg 1$), zentriert um einen optionalen Referenz- oder Mittelwert $\podmean \in \R^n$ (bei homogenen Systemen h\"aufig $\podmean = \zero$) und spaltenweise gestapelt zur Snapshot-Matrix
+\begin{equation}
+  \mat{X}_c = \bigl[\statevec{x}(t_1) - \podmean,\; \dots,\; \statevec{x}(t_m) - \podmean\bigr] \in \R^{n \times m}.
+  \label{eq:III_10_snapshots}
+\end{equation}
+Nach \volref[Kapitel~I.3]{I}{ch:I_3} besitzt $\mat{X}_c$ die \"okonomische Singul\"arwertzerlegung (SVD)
+\begin{equation}
+  \mat{X}_c = \mat{U}\mat{\Sigma}\mat{V}\transpose, \qquad
+  \mat{U} = [\statevec{u}_1, \dots, \statevec{u}_p] \in \R^{n \times p},\quad
+  \mat{\Sigma} = \mathrm{diag}(\singval_1, \dots, \singval_p),
+  \label{eq:III_10_svd}
+\end{equation}
+mit $p = \min(n, m)$, orthonormalen Spalten $\mat{U}\transpose\mat{U} = \eye_p$, $\mat{V}\transpose\mat{V} = \eye_p$ und absteigend sortierten Singul\"arwerten $\singval_1 \ge \singval_2 \ge \dots \ge \singval_p \ge 0$. W\"ahlen wir die ersten $r \le p$ linken Singul\"arvektoren $\podbasis_r = [\statevec{u}_1, \dots, \statevec{u}_r] \in \R^{n \times r}$ als \emph{POD-Basis}, so lautet der affine Enkodierungs- und Dekodierungszusammenhang:
+\begin{equation}
+  \podcoord = \podbasis_r\transpose (\statevec{x} - \podmean) \in \R^r,
+  \qquad
+  \hat{\statevec{x}} = \podmean + \podbasis_r \podcoord \in \R^n.
+  \label{eq:III_10_encode_decode}
+\end{equation}
+
+\begin{satzbox}[Eckart--Young--Mirsky-Optimalit\"at der POD-Basis]
+\label{satz:III_10_eckart_young}
+Unter allen Matrizen $\mat{W} \in \R^{n \times r}$ mit orthonormalen Spalten ($\mat{W}\transpose\mat{W} = \eye_r$) minimiert die abgeschnittene SVD-Basis $\podbasis_r = \mat{U}_{:, 1:r}$ den gesamten quadrierten Rekonstruktionsfehler \"uber alle Snapshots in der Frobenius-Norm \cite{eckart1936approximation}:
+\begin{equation}
+  \min_{\mat{W}\transpose\mat{W}=\eye_r} \normt{\mat{X}_c - \mat{W}\mat{W}\transpose\mat{X}_c}{F}^2
+  = \normt{\mat{X}_c - \podbasis_r\podbasis_r\transpose\mat{X}_c}{F}^2
+  = \sum_{k=r+1}^{p} \singval_k^2.
+  \label{eq:III_10_eym}
+\end{equation}
+Der beibehaltene relative Energieanteil des Rangs $r$ betr\"agt entsprechend
+\begin{equation}
+  \eta_r = \frac{\sum_{k=1}^{r} \singval_k^2}{\sum_{k=1}^{p} \singval_k^2}.
+  \label{eq:III_10_energy}
+\end{equation}
+\end{satzbox}
+
+\begin{proof}
+Da orthogonale Multiplikation die Frobenius-Norm invariant l\"asst, gilt mit $\mat{X}_c = \mat{U}\mat{\Sigma}\mat{V}\transpose$ und $\mat{P} = \mat{W}\mat{W}\transpose$:
+\[
+  \normt{\mat{X}_c - \podbasis_r\podbasis_r\transpose\mat{X}_c}{F}^2
+  = \normt{\mat{U}(\mat{\Sigma} - \mat{\Sigma}_r)\mat{V}\transpose}{F}^2
+  = \normt{\mat{\Sigma} - \mat{\Sigma}_r}{F}^2
+  = \sum_{k=r+1}^p \singval_k^2.
+\]
+Jede andere Rang-$r$-Matrix $\mat{B} = \mat{W}\mat{W}\transpose\mat{X}_c$ hat h\"ochstens den Rang $r$, besitzt also einen mindestens $(p-r)$-dimensionalen Nullraum im $\R^p$. Nach dem Courant--Fischer-Minimaxprinzip f\"ur Singul\"arwerte folgt daher $\singval_k(\mat{X}_c - \mat{B}) \ge \singval_{k+r}(\mat{X}_c)$ f\"ur alle $k = 1, \dots, p-r$, und Quadrieren sowie Aufsummieren ergibt $\normt{\mat{X}_c - \mat{B}}{F}^2 \ge \sum_{k=r+1}^p \singval_k^2$.
+\end{proof}
+
+\subsection{Galerkin-Projektion und modale Darstellungen}
+\label{subsec:III_10_galerkin}
+
+Liegt ein lineares oder affines Vollsystem (\emph{Full-Order Model}, FOM) der Dimension $n$ vor,
+\begin{equation}
+  \tdot{\statevec{x}}(t) = \mat{A}\statevec{x}(t) + \mat{B}\ctrlu(t) + \statevec{c},
+  \qquad \statevec{x}(0) = \statevec{x}_0,
+  \label{eq:III_10_fom}
+\end{equation}
+setzen wir den Galerkin-Ansatz $\hat{\statevec{x}}(t) = \podmean + \podbasis_r \podcoord(t)$ ein. Das entstehende Vollsystem-Residuum
+\begin{equation}
+  \res_{\mathrm{FOM}}(\podcoord, \tdot{\podcoord}, \ctrlu)
+  = \podbasis_r \tdot{\podcoord} - \bigl(\mat{A}(\podmean + \podbasis_r\podcoord) + \mat{B}\ctrlu + \statevec{c}\bigr)
+  \label{eq:III_10_fom_res}
+\end{equation}
+verlangen wir orthogonal auf dem aufgespannten Unterraum ($\podbasis_r\transpose \res_{\mathrm{FOM}} = \zero$). Wegen $\podbasis_r\transpose\podbasis_r = \eye_r$ erhalten wir unmittelbar die reduzierten Matrizen des \textbf{Galerkin-ROM}:
+\begin{equation}
+  \tdot{\podcoord}(t) = \mat{A}_r \podcoord(t) + \mat{B}_r \ctrlu(t) + \statevec{c}_r, \qquad
+  \mat{A}_r = \podbasis_r\transpose \mat{A}\podbasis_r,\quad
+  \mat{B}_r = \podbasis_r\transpose \mat{B},\quad
+  \statevec{c}_r = \podbasis_r\transpose(\mat{A}\podmean + \statevec{c}),
+  \label{eq:III_10_galerkin_rom}
+\end{equation}
+mit Anfangswert $\podcoord(0) = \podbasis_r\transpose(\statevec{x}_0 - \podmean)$. Bei dissipativen symmetrischen Systemen ($\mat{A} = \mat{A}\transpose \prec \zero$, z.\,B.\ 1D-/2D-W\"armeleitung) erbt $\mat{A}_r = \podbasis_r\transpose\mat{A}\podbasis_r$ automatisch die Symmetrie und negative Definitheit: $\podcoord\transpose \mat{A}_r \podcoord = (\podbasis_r\podcoord)\transpose \mat{A}(\podbasis_r\podcoord) < 0$ f\"ur $\podcoord \neq \zero$! Damit bleibt das Galerkin-ROM garantiert stabil.
+
+W\"ahrend die Snapshot-POD datenabh\"angig aus Trajektorien gewonnen wird, w\"ahlen \emph{analytische modale Darstellungen} bekannte Eigenfunktionen des Operators (wie die Sinusmoden der W\"armeleitung oder Saite in \kapref{ch:III_8}) und brauchen gar keine Trainingsl\"aufe. F\"ur parametrische oder nichtlineare Bahnen lassen sich beide Ideen auch kombinieren --- etwa durch logarithmische POD-Koeffizienten $r_i(t) = \log(X_i(t)/X_i(0))$ mit RBF-Interpolation im CP1/B-R\"auber-Beute-Modell (\cite{benner2015pod}, \kapref{ch:III_9}).
+
+% =============================================================================
+\section{Beobachtbarkeit, Luenberger-Beobachter und Kalman-Filter}
+\label{sec:III_10_estimation}
+% =============================================================================
+
+\subsection{Beobachtbarkeitsanalyse: Kalman-Matrix vs.\ Hautus/PBH-Kriterium}
+\label{subsec:III_10_observability}
+
+Betrachten wir ein zeitdiskretes lineares Zustandsmodell mit Zustand $\statevec{x}_k \in \R^n$, Eingang $\ctrlu_k \in \R^m$ und Messung $\statevec{y}_k \in \R^p$:
+\begin{equation}
+  \statevec{x}_{k+1} = \mat{A}\statevec{x}_k + \mat{B}\ctrlu_k + \statevec{w}_k, \qquad
+  \statevec{y}_k = \mat{C}\statevec{x}_k + \statevec{v}_k.
+  \label{eq:III_10_lti_discrete}
+\end{equation}
+Lassen sich aus $n$ rauschfreien Ausgangsmessungen $(\statevec{y}_0, \dots, \statevec{y}_{n-1})$ bei bekanntem Eingang eindeutig alle $n$ Anfangszust\"ande $\statevec{x}_0$ bestimmen? Ohne St\"orung gilt $\statevec{y}_k - \text{Bekannte Eingangsterme} = \mat{C}\mat{A}^k \statevec{x}_0$, was auf die \emph{Kalman-Beobachtbarkeitsmatrix} f\"uhrt \cite{astrom2021feedback}:
+\begin{equation}
+  \obsvmat = \begin{bmatrix} \mat{C} \\ \mat{C}\mat{A} \\ \vdots \\ \mat{C}\mat{A}^{n-1} \end{bmatrix} \in \R^{(np) \times n},
+  \qquad
+  \text{beobachtbar} \iff \mathrm{rang}(\obsvmat) = n.
+  \label{eq:III_10_obsv}
+\end{equation}
+In der numerischen Praxis w\"achst die Konditionszahl von $\obsvmat$ durch die Potenzen $\mat{A}^{n-1}$ jedoch oft extrem schnell an. Numerisch wesentlich verl\"asslicher ist das \textbf{Popov--Belevitch--Hautus-(PBH-)Kriterium}: Das Paar $(\mat{A}, \mat{C})$ ist genau dann vollst\"andig beobachtbar, wenn f\"ur jeden Eigenwert $\lambda \in \sigma(\mat{A})$ gilt:
+\begin{equation}
+  \mathrm{rang}\begin{bmatrix} \lambda\eye_n - \mat{A} \\ \mat{C} \end{bmatrix} = n
+  \iff \sigma_{\min,\mathrm{PBH}} = \min_{\lambda \in \sigma(\mat{A})} \sigma_{\min}\!\begin{pmatrix} \lambda\eye_n - \mat{A} \\ \mat{C} \end{pmatrix} > 0.
+  \label{eq:III_10_pbh}
+\end{equation}
+Geometrisch bedeutet~\eqref{eq:III_10_pbh}, dass kein Eigenvektor $\statevec{v} \neq \zero$ von $\mat{A}$ im Kern von $\mat{C}$ liegt ($\mat{C}\statevec{v} = \zero$ w\"are f\"ur den Sensor unsichtbar).
+
+\subsection{Luenberger-Beobachter und Polvorgabe}
+\label{subsec:III_10_luenberger}
+
+Der \emph{Luenberger-Beobachter} \cite{luenberger1971observers} betreibt eine parallele Modellkopie und korrigiert diese proportional zur Ausgangsabweichung (\emph{Innovation}) $\innov_k = \statevec{y}_k - \mat{C}\hat{\statevec{x}}_k$:
+\begin{equation}
+  \hat{\statevec{x}}_{k+1} = \mat{A}\hat{\statevec{x}}_k + \mat{B}\ctrlu_k + \obsL\bigl(\statevec{y}_k - \mat{C}\hat{\statevec{x}}_k\bigr),
+  \label{eq:III_10_luenberger}
+\end{equation}
+mit der Beobachterverst\"arkung $\obsL \in \R^{n \times p}$ (bzw.\ im Zeitkontinuierlichen $\dot{\hat{\statevec{x}}} = \mat{A}\hat{\statevec{x}} + \mat{B}\ctrlu + \obsL(\statevec{y} - \mat{C}\hat{\statevec{x}})$). F\"ur den Sch\"atzfehler $\errvec_k = \statevec{x}_k - \hat{\statevec{x}}_k$ gilt im deterministischen Fall:
+\begin{equation}
+  \errvec_{k+1} = \statevec{x}_{k+1} - \hat{\statevec{x}}_{k+1} = (\mat{A} - \obsL\mat{C})\errvec_k.
+  \label{eq:III_10_luenberger_err}
+\end{equation}
+Bei vollst\"andiger Beobachtbarkeit lassen sich s\"amtliche Eigenwerte von $(\mat{A} - \obsL\mat{C})$ beliebig in das Innere des Einheitskreises legen ($\abs{\lambda_i} < 1$, asymptotische Konvergenz $\errvec_k \to \zero$). F\"ur Eingr\"o{\ss}enausg\"ange ($p = 1$) liefert die \emph{Ackermann-Formel} mit gew\"unschtem charakteristischem Polynom $p_d(z) = \prod_{i=1}^n (z - \mu_i)$ exakt:
+\begin{equation}
+  \obsL = p_d(\mat{A})\, \obsvmat\inv \statevec{e}_n, \qquad \statevec{e}_n = (0, \dots, 0, 1)\transpose.
+  \label{eq:III_10_ackermann}
+\end{equation}
+F\"ur Mehrgr\"o{\ss}enausg\"ange ($p > 1$) nutzt man die Dualit\"at $(\mat{A}\transpose, \mat{C}\transpose)$ zu einer LQR-Riccati-Gleichung ($\obsL = \mat{K}_{\mathrm{dual}}\transpose$). Allerdings existiert ein entscheidender Zielkonflikt: Sehr kleine Pole $\mu_i \approx 0$ ergeben zwar ein gro{\ss}es $\obsL$ und schnelles Abklingen von Startfehlern, verst\"arken im Gegenzug aber Messrauschen $\obsL\statevec{v}_k$ massiv in der Zustandssch\"atzung!
+
+\subsection{Diskreter Kalman-Filter mit Joseph-Form und Extended Kalman Filter}
+\label{subsec:III_10_kalman}
+
+Das \emph{Kalman-Filter} \cite{kalman1960filter} l\"ost diesen Zielkonflikt optimal im Sinne des kleinsten mittleren quadratischen Fehlers ($\min \mathbb{E}[\normt{\statevec{x}_k - \hat{\statevec{x}}_k}{2}^2]$) unter unkorreliertem Prozessrauschen $\statevec{w}_k \sim (\zero, \procQ)$ und Messrauschen $\statevec{v}_k \sim (\zero, \measR)$ ($\procQ \succeq \zero$, $\measR \succ \zero$):
+\begin{enumerate}
+  \item \textbf{Pr\"adiktion (Time Update):}
+  \begin{equation}
+    \hat{\statevec{x}}_{k|k-1} = \mat{A}\hat{\statevec{x}}_{k-1|k-1} + \mat{B}\ctrlu_{k-1}, \qquad
+    \covP_{k|k-1} = \mat{A}\covP_{k-1|k-1}\mat{A}\transpose + \procQ.
+    \label{eq:III_10_kf_predict}
+  \end{equation}
+  \item \textbf{Kalman-Verst\"arkung und Zustandskorrektur (Measurement Update):}
+  \begin{equation}
+    \mat{S}_k = \mat{C}\covP_{k|k-1}\mat{C}\transpose + \measR, \qquad
+    \kalmanK_k = \covP_{k|k-1}\mat{C}\transpose \mat{S}_k\inv, \qquad
+    \hat{\statevec{x}}_{k|k} = \hat{\statevec{x}}_{k|k-1} + \kalmanK_k\bigl(\statevec{y}_k - \mat{C}\hat{\statevec{x}}_{k|k-1}\bigr).
+    \label{eq:III_10_kf_update}
+  \end{equation}
+  \item \textbf{Numerisch stabile Joseph-Kovarianzaktualisierung:} Die algebraisch verk\"urzte Formel $\covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}$ kann durch Gleitkomma-Ausl\"oschung ihre Symmetrie oder positive Definitheit verlieren. Einsetzen der exakten Fehlerdynamik $\errvec_{k|k} = (\eye - \kalmanK_k\mat{C})\errvec_{k|k-1} - \kalmanK_k\statevec{v}_k$ liefert die symmetrische, stets positiv semidefinite \emph{Joseph-Form}:
+  \begin{equation}
+    \covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}(\eye - \kalmanK_k\mat{C})\transpose + \kalmanK_k\measR\kalmanK_k\transpose.
+    \label{eq:III_10_joseph}
+  \end{equation}
+\end{enumerate}
+
+F\"ur nichtlineare Systeme $\statevec{x}_{k+1} = \statevec{f}(\statevec{x}_k, \ctrlu_k) + \statevec{w}_k$ und $\statevec{y}_k = \statevec{h}(\statevec{x}_k) + \statevec{v}_k$ linearisiert das \textbf{Extended Kalman Filter (EKF)} lokal um die aktuelle Sch\"atzung mithilfe der Jacobi-Matrizen $\mat{F}_k = \frac{\partial \statevec{f}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k-1|k-1}}$ bzw.\ $\mat{H}_k = \frac{\partial \statevec{h}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k|k-1}}$ in den Kovarianzgleichungen \eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph}, w\"ahrend die Zustandspr\"adiktion und Innovation mit den nichtlinearen Abbildungen $\statevec{f}$ und $\statevec{h}$ selbst ausgewertet werden.
+
+% =============================================================================
+\section{Geometrische Intuition: POD-Abfall und Filter-Konvergenz (Niveau~C)}
+\label{sec:III_10_geometrie}
+% =============================================================================
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_10_pod_rom_kalman.pdf}
+  \caption{POD-Modellreduktion und verrauschte Zustandssch\"atzung aus \texttt{solvers/control/} (Niveau~C). \textbf{A:} Exponentieller Zerfall der normierten Singul\"arwerte $\singval_k/\singval_1$ der 1D-W\"armeleitung ($N = 24$ Innenknoten) sowie zugeh\"origer relativer Trajektorienfehler des Galerkin-ROM f\"ur $r \in \{1, 2, 4, 6, 8\}$. \textbf{B:} Sch\"atzfehler $\normt{\hat{\statevec{x}} - \statevec{x}}{2}$ am ged\"ampften Oszillator unter Prozess- und Messrauschen: Ein zu schneller Luenberger-Beobachter (Pole $0{,}35; 0{,}40$, orange) verst\"arkt Sensorrauschen stark, w\"ahrend das Kalman-Filter (gr\"un) optimal gl\"attet.}
+  \label{fig:III_10}
+\end{figure}
+
+\abbref{fig:III_10} verdeutlicht die Kernmechanismen beider Teilgebiete: In Teilbild~A fallen die Singul\"arwerte des parabolischen W\"armeleitungsproblems um mehr als zw\"olf Gr\"o{\ss}enordnungen ab; bereits $r = 4$ bis $r = 6$ POD-Moden dr\"ucken den Trajektorienfehler des Galerkin-ROM unter $1\,\%$ bzw.\ $0{,}1\,\%$, weil das System diffusionsdominiert ist. In Teilbild~B zeigt der direkte Vergleich am verrauschten Zweizustands-Oszillator, weshalb naive Polvorgabe gef\"ahrlich ist: Die schnellen Pole $(0{,}35;\, 0{,}40)$ dr\"ucken zwar einen Anfangsfehler rasch weg, erzeugen danach aber einen dauerhaft dreifach h\"oheren Rauschpegel als das Kalman-Filter, das Prozess- ($\procQ$) und Messunsicherheit ($\measR$) optimal gegeneinander abw\"agt.
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\label{sec:III_10_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[Beobachtbarkeit, Ackermann-Beobachter und zwei Kalman-Schritte]
+\label{bsp:III_10_obsv_kf}
+\textbf{Teil 1 (Beobachtbarkeit und Ackermann-Polvorgabe):} Gegeben sei ein diskretes System zweiter Ordnung:
+\[
+  \mat{A} = \begin{pmatrix} 1 & 0{,}5 \\ 0 & 0{,}8 \end{pmatrix}, \qquad
+  \mat{C} = \begin{pmatrix} 1 & 0 \end{pmatrix}.
+\]
+\begin{enumerate}
+  \item \emph{Kalman-Matrix:} $\obsvmat = \begin{pmatrix} \mat{C} \\ \mat{C}\mat{A} \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 1 & 0{,}5 \end{pmatrix}$ hat Determinante $\det(\obsvmat) = 0{,}5 \neq 0$, also vollen Rang~$2$ (vollst\"andig beobachtbar).
+  \item \emph{PBH-Probe:} Die Eigenwerte von $\mat{A}$ sind $\lambda_1 = 1$ und $\lambda_2 = 0{,}8$. F\"ur $\lambda_1 = 1$ besitzt $\begin{psmallmatrix} 0 & -0{,}5 \\ 0 & 0{,}2 \\ 1 & 0 \end{psmallmatrix}$ offensichtlich zwei linear unabh\"angige Zeilen; f\"ur $\lambda_2 = 0{,}8$ hat $\begin{psmallmatrix} -0{,}2 & -0{,}5 \\ 0 & 0 \\ 1 & 0 \end{psmallmatrix}$ ebenfalls Rang~$2$.
+  \item \emph{Ackermann-Gewinn f\"ur Wunschpole $\mu_{1,2} = \{0{,}4;\, 0{,}5\}$:} Das Wunschpolynom lautet $p_d(z) = (z - 0{,}4)(z - 0{,}5) = z^2 - 0{,}9 z + 0{,}2$. Wir berechnen
+  \[
+    \mat{A}^2 = \begin{pmatrix} 1 & 0{,}9 \\ 0 & 0{,}64 \end{pmatrix}
+    \implies
+    p_d(\mat{A}) = \mat{A}^2 - 0{,}9\mat{A} + 0{,}2\eye_2
+    = \begin{pmatrix} 0{,}3 & 0{,}45 \\ 0 & 0{,}12 \end{pmatrix}.
+  \]
+  Mit $\obsvmat\inv \begin{psmallmatrix} 0 \\ 1 \end{psmallmatrix} = \begin{psmallmatrix} 1 & 0 \\ -2 & 2 \end{psmallmatrix} \begin{psmallmatrix} 0 \\ 1 \end{psmallmatrix} = \begin{psmallmatrix} 0 \\ 2 \end{psmallmatrix}$ folgt gem\"a{\ss} \glref{eq:III_10_ackermann}:
+  \[
+    \obsL = \begin{pmatrix} 0{,}3 & 0{,}45 \\ 0 & 0{,}12 \end{pmatrix}\begin{pmatrix} 0 \\ 2 \end{pmatrix} = \begin{pmatrix} 0{,}90 \\ 0{,}24 \end{pmatrix}.
+  \]
+  Probe: $\mat{A} - \obsL\mat{C} = \begin{psmallmatrix} 0{,}10 & 0{,}50 \\ -0{,}24 & 0{,}80 \end{psmallmatrix}$ hat Spur $0{,}90 = 0{,}4 + 0{,}5$ und Determinante $0{,}08 + 0{,}12 = 0{,}20 = 0{,}4\cdot 0{,}5$.
+\end{enumerate}
+
+\medskip\noindent
+\textbf{Teil 2 (Zwei skalare Kalman-Filter-Zyklen mit Joseph-Form):} Sei $a = 0{,}9$, $c = 1$, $q = 0{,}01$, $r = 0{,}04$, Start $\hat{x}_{0|0} = 0$, $p_{0|0} = 1{,}0$, und Messungen $y_1 = 1{,}0$, $y_2 = 0{,}8$.
+\begin{itemize}
+  \item \emph{Takt $k = 1$:}
+  $\hat{x}_{1|0} = 0{,}9\cdot 0 = 0$, $p_{1|0} = 0{,}9^2\cdot 1{,}0 + 0{,}01 = 0{,}82$.\\
+  $s_1 = 0{,}82 + 0{,}04 = 0{,}86$, $K_1 = 0{,}82 / 0{,}86 \approx 0{,}953488$.\\
+  $\hat{x}_{1|1} = 0 + 0{,}953488\cdot(1{,}0 - 0) \approx 0{,}953488$.\\
+  Joseph-Update: $p_{1|1} = (1 - 0{,}953488)^2\cdot 0{,}82 + 0{,}953488^2\cdot 0{,}04 \approx 0{,}038140$.
+  \item \emph{Takt $k = 2$:}
+  $\hat{x}_{2|1} = 0{,}9\cdot 0{,}953488 \approx 0{,}858140$, $p_{2|1} = 0{,}81\cdot 0{,}038140 + 0{,}01 \approx 0{,}040893$.\\
+  $s_2 = 0{,}040893 + 0{,}04 = 0{,}080893$, $K_2 = 0{,}040893 / 0{,}080893 \approx 0{,}505520$.\\
+  $\hat{x}_{2|2} = 0{,}858140 + 0{,}505520\cdot(0{,}8 - 0{,}858140) \approx 0{,}828749$.\\
+  $p_{2|2} = (1 - 0{,}505520)^2\cdot 0{,}040893 + 0{,}505520^2\cdot 0{,}04 \approx 0{,}020221$.
+\end{itemize}
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik und Softwareimplementierung (Ebenen~E--F)}
+\label{sec:III_10_algo_code}
+% =============================================================================
+
+\begin{algorithmus}[POD-Galerkin-ROM-Aufbau und Joseph-Kalman-Filter (Niveau~E)]
+\label{alg:III_10_rom_kf}
+\textbf{Teil~A (POD-Galerkin-ROM):}
+\begin{enumerate}
+  \item Erzeuge Trainings-Snapshots $\mat{X}$ des FOM unter repr\"asentativen Anregungen und ziehe ggf.\ das Trainingsmittel $\podmean$ ab.
+  \item Berechne die SVD $\mat{X}_c = \mat{U}\mat{\Sigma}\mat{V}\transpose$ und w\"ahle den kleinsten Rang $r$ mit $\eta_r \ge 1 - \varepsilon_{\mathrm{POD}}$ (\glref{eq:III_10_energy}).
+  \item Bilde $\mat{A}_r = \podbasis_r\transpose\mat{A}\podbasis_r$, $\mat{B}_r = \podbasis_r\transpose\mat{B}$, $\statevec{c}_r = \podbasis_r\transpose(\mat{A}\podmean + \statevec{c})$ und \"uberwache w\"ahrend der Integration das FOM-Residuum~\eqref{eq:III_10_fom_res}.
+\end{enumerate}
+\textbf{Teil~B (Joseph-Kalman-Sch\"atzer):}
+\begin{enumerate}
+  \item Pr\"ufe vorab die Beobachtbarkeit von $(\mat{A}, \mat{C})$ \"uber die PBH-Minimalsingul\"arwertprobe~\eqref{eq:III_10_pbh}.
+  \item Berechne in jedem Takt Pr\"adiktion~\eqref{eq:III_10_kf_predict}, Gain via linearer Gleichung $\mat{S}_k\kalmanK_k\transpose = \mat{C}\covP_{k|k-1}$ (ohne explizite Matrixinverse!) und Joseph-Kovarianz~\eqref{eq:III_10_joseph} mit Symmetrisierung $\frac{1}{2}(\covP + \covP\transpose)$.
+\end{enumerate}
+\end{algorithmus}
+
+\begin{lstlisting}[language=Python,caption={POD-Galerkin-ROM, PBH-Beobachtbarkeit, Luenberger und Kalman in \texttt{solvers/control/}.}]
+import numpy as np
+from argesim_benchmarks.solvers.control.estimators import (
+    KalmanFilter,
+    LuenbergerObserver,
+    observability_diagnostics,
+)
+from argesim_benchmarks.solvers.control.mpc import discretize_zoh
+from argesim_benchmarks.solvers.control.rom import (
+    GalerkinROM,
+    build_heat_1d_operators,
+    compute_pod,
+)
+
+a_full, b_full = build_heat_1d_operators(n_interior=15, diffusivity=0.25, length=1.0)
+a_d, b_d = discretize_zoh(a_full, b_full, dt=0.02)
+snaps = []
+for u_val in ((1.0, 0.0), (0.0, 1.0)):
+    x = np.zeros(15)
+    for _ in range(40):
+        x = a_d @ x + b_d @ np.array(u_val)
+        snaps.append(x.copy())
+
+pod = compute_pod(np.column_stack(snaps), max_modes=4, center=False)
+rom = GalerkinROM(pod, a_full, b_full)
+print(f"POD rank={pod.rank}, retained={pod.retained_energy:.6f}")
+
+c_mid = np.zeros((1, 15))
+c_mid[0, 5] = 1.0
+c_rom = c_mid @ pod.modes
+ar_d, br_d = discretize_zoh(rom.a_red, rom.b_red, dt=0.02)
+diag = observability_diagnostics(ar_d, c_rom)
+print("ROM observable:", diag["is_observable"], "PBH min sv:", round(diag["pbh_min_singular_value"], 5))
+
+kf = KalmanFilter(ar_d, br_d, c_rom, 1e-4 * np.eye(4), np.array([[1e-5]]))
+x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
+\end{lstlisting}
+
+% =============================================================================
+\section{Experimentelle Validierung und Grenzen (Niveau~G)}
+\label{sec:III_10_labor}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor: Thermische POD-Reduktion, RBF-POD und Oszillator-Filter]
+\begin{enumerate}
+  \item \textbf{Thermische 1D-POD-Reduktion (\texttt{m4\_mpc\_crane\_study.json}):} F\"ur das 15-Knoten-W\"armeleitungsmodell gen\"ugen $r = 4$ POD-Moden, um $\mathbf{99{,}9589\,\%}$ der Snapshot-Energie einzufangen; der relative Frobenius-Projektionsfehler betr\"agt lediglich $0{,}02028$, und das reduzierte Modell dient in \kapref{ch:III_11} direkt als Pr\"adiktionsmodell f\"ur Offset-free MPC.
+  \item \textbf{CP1/B-R\"auber-Beute-RBF-POD (Legacy-Studie \texttt{abbildungen/dynamik\_population.svg}):} Auf 64 DOP853-Trainingsbahnen der $10$ gekoppelten Arten bis $t = 100$ reduziert eine $r = 32$-POD-Basis im logarithmischen Raum auf den $16$ inneren Teststarts den maximalen relativen Bahnfehler auf $0{,}00051\,\%$ ($16/16$ bestanden, $0{,}110\,\unit{ms}$ vs.\ $87{,}7\,\unit{ms}$ f\"ur DOP853, Amortisation ab $84$ Anfragen). Au{\ss}erhalb des Trainingsbereichs (z.\,B.\ $v_1 = 0{,}45, z_2 = 0{,}72$) scheitern jedoch \emph{alle} $8/8$ Starts (Scores $3{,}84$ bis $45{,}48$).
+  \item \textbf{Grenze der linearen POD bei Advektion:} Wandert eine scharfe Wellenfront oder Sto{\ss}welle durch ein Gebiet, f\"allt das Singul\"arwertspektrum nur sehr langsam ($\sim k^{-1/2}$, gro{\ss}e Kolmogorov-$n$-Weite). Eine rein lineare POD ben\"otigt dann unverh\"altnism\"a{\ss}ig viele Moden; Abhilfe schaffen verschobene Koordinaten oder nichtlineare Mannigfaltigkeiten.
+\end{enumerate}
+\end{laborbox}
+
+% =============================================================================
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\label{sec:III_10_schluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Fehlerquellen bei POD-ROM und Zustandssch\"atzung]
+\begin{enumerate}
+  \item \textbf{Verwendung der naiven Kovarianzformel $\covP = (\eye - \kalmanK\mat{C})\covP$:} In \texttt{binary64} verliert die Subtraktion bei stark unterschiedlichen Eigenwerten Symmetrie und positive Definitheit; die Joseph-Form~\eqref{eq:III_10_joseph} vermeidet dies konstruktiv.
+  \item \textbf{Vertrauen in hohe R\"ange der Kalman-Beobachtbarkeitsmatrix $\obsvmat$:} Ab $n \ge 8$ wird $\obsvmat$ oft numerisch schlecht konditioniert; das PBH-Kriterium~\eqref{eq:III_10_pbh} pr\"uft Beobachtbarkeit stabil am Spektrum.
+  \item \textbf{Unzentrierte vs.\ zentrierte POD ohne konstanten Term $\statevec{c}_r$:} Wird um $\podmean \neq \zero$ zentriert, aber $\statevec{c}_r = \podbasis_r\transpose(\mat{A}\podmean + \statevec{c})$ im Galerkin-ROM vergessen, verschiebt sich der station\"are Fixpunkt falsch.
+  \item \textbf{Zu aggressive Luenberger-Pole bei Messrauschen:} Schnelle Pole nahe null verst\"arken Sensorrauschen $\obsL\statevec{v}_k$ massiv und destabilisieren nachgeschaltete Regler.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zu Kapitel~III.10]
+Die Snapshot-POD liefert die nach Eckart--Young--Mirsky optimale lineare Rang-$r$-Basis, und die Galerkin-Projektion \"ubertr\"agt physikalische Erhaltungs- und D\"ampfungseigenschaften direkt auf das reduzierte Modell. F\"ur die R\"uckgewinnung unbeobachteter Zust\"ande verbindet der Kalman-Filter mit Joseph-Kovarianzaktualisierung die PBH-gepr\"ufte Beobachtbarkeit mit optimaler Rauschunterdr\"uckung.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum bleibt ein Galerkin-ROM~\eqref{eq:III_10_galerkin_rom} bei einer symmetrisch negativ definiten Systemmatrix $\mat{A}$ f\"ur \emph{jeden} Rang $r \ge 1$ asymptotisch stabil?
+  \item Weshalb liefert das PBH-Kriterium~\eqref{eq:III_10_pbh} f\"ur gro{\ss}e Zustandsdimensionen $n$ eine verl\"asslichere Aussage als $\mathrm{cond}(\obsvmat)$?
+  \item Warum ist eine lineare POD-Basis f\"ur reine Diffusionsvorg\"ange hocheffizient ($r = 4$), f\"ur eine laufende Sto{\ss}front jedoch ineffizient?
+  \item Welchen Zweck erf\"ullt der Zusatzterm $\kalmanK_k \measR \kalmanK_k\transpose$ in der Joseph-Form~\eqref{eq:III_10_joseph}?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Mit der Eckart--Young--Mirsky-optimalen POD-Basis, der Galerkin-Projektion, dem PBH-Beobachtbarkeitstest, dem Luenberger-Beobachter sowie dem Joseph-stabilisierten Kalman- und Extended-Kalman-Filter liegen nun alle Bausteine vor, um dynamische Systeme mit wenigen Messgr\"o{\ss}en und niedriger Rechenzeit pr\"azise zu sch\"atzen. Im folgenden \kapref{ch:III_11} verbinden wir diese Zustandssch\"atzung mit St\"orgr\"o{\ss}enbeobachtung und beschr\"ankter Optimierung zur modellpr\"adiktiven Regelung am Kranbenchmark~C13.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.10]
+
+\begin{aufgabe}[Basis]{POD-Energieanteil und Eckart--Young-Schranke}
+\label{ex:III_10_1}
+Die Singul\"arwerte einer zentrierten Snapshot-Matrix ($p = 5$) lauten $\singval = (10,\, 3,\, 1,\, 0{,}2,\, 0{,}05)$. Berechnen Sie die gesamte Energie $\sum_{k=1}^5 \singval_k^2$, den relativen Energiegehalt $\eta_r$ f\"ur $r = 1, 2, 3$ sowie den exakten absoluten und relativen Frobenius-Projektionsfehler bei $r = 2$.
+\loesungsverweis{sol:III_10_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{Galerkin-Projektion eines symmetrischen Zweiknotensystems}
+\label{ex:III_10_2}
+Gegeben sei $\tdot{\statevec{x}} = \mat{A}\statevec{x} + \mat{B} u$ mit $\mat{A} = \begin{psmallmatrix} -2 & 1 \\ 1 & -2 \end{psmallmatrix}$, $\mat{B} = \begin{psmallmatrix} 1 \\ 0 \end{psmallmatrix}$ und unzentrierter Rang-1-POD-Basis $\podbasis_1 = \frac{1}{\sqrt{2}}\begin{psmallmatrix} 1 \\ 1 \end{psmallmatrix}$. Bestimmen Sie $\mat{A}_1$, $\mat{B}_1$, den Eigenwert des reduzierten Systems sowie das volle Residuum $\res_{\mathrm{FOM}}$ bei $z = 1$, $\tdot{z} = A_1 z + B_1 u$ und $u = 0$.
+\loesungsverweis{sol:III_10_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{PBH-Test bei ausgefallenem Sensor und station\"arer Kalman-Gewinn}
+\label{ex:III_10_3}
+Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A} = \begin{psmallmatrix} 0{,}8 & 0 \\ 0 & 0{,}5 \end{psmallmatrix}$ mit Ausgang $\mat{C} = \begin{psmallmatrix} 1 & 0 \end{psmallmatrix}$ beobachtbar ist. Bestimmen Sie anschlie{\ss}end f\"ur einen einzelnen Skalarzustand $x_{k+1} = x_k + w_k$, $y_k = x_k + v_k$ ($a = c = 1$, $q = 0{,}09$, $r = 0{,}16$) die station\"are Kovarianz $p_\infty$ aus der diskreten Riccati-Gleichung sowie den station\"aren Kalman-Gewinn $K_\infty$.
+\loesungsverweis{sol:III_10_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{St\"orgr\"o{\ss}enerweiterte Beobachtbarkeit}
+\label{ex:III_10_4}
+Ein physikalisches System $(\mat{A}, \mat{B}, \mat{C})$ mit $n$ Zust\"anden und $p = 1$ gemessenem Ausgang werde um $n_d$ konstante St\"orgr\"o{\ss}en $\statevec{d}_{k+1} = \statevec{d}_k$ erweitert:
+\[
+  \mat{A}_{\mathrm{aug}} = \begin{pmatrix} \mat{A} & \mat{B}_d \\ \zero & \eye_{n_d} \end{pmatrix}, \qquad
+  \mat{C}_{\mathrm{aug}} = \begin{pmatrix} \mat{C} & \mat{C}_d \end{pmatrix}.
+\]
+Beweisen Sie mithilfe des PBH-Kriteriums bei $\lambda = 1$, dass $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ h\"ochstens dann beobachtbar sein kann, wenn $n_d \le p$ gilt (f\"ur $p = 1$ also maximal eine unabh\"angige konstante St\"orgr\"o{\ss}e!).
+\loesungsverweis{sol:III_10_4}
+\end{aufgabe}
+
+\end{uebungsblock}

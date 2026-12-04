@@ -1,0 +1,85 @@
+% ============================================================================
+% Band III: Frontmatter und Vorwort
+% Pure 7-bit ASCII (umlauts as \"a, \"o, \"u, \"A, \"O, \"U, {\ss})
+% ============================================================================
+
+\chapter*{Vorwort und Orientierung zu Band III}
+\addcontentsline{toc}{chapter}{Vorwort und Orientierung zu Band III}
+\label{sec:band3_vorwort}
+
+Mit diesem dritten Band wendet sich das Gesamtwerk \emph{Numerische Simulation und Ereignisdiskrete Modellierung} den empirischen Bew\"ahrungsproben, Referenzstudien und offenen Forschungsfronten moderner Simulationsmethodik zu. W\"ahrend Band~I die numerischen und mathematischen Fundamente kontinuierlicher Systeme und Band~II die Theoriestr\"ange der Quantisierten Zustandsintegration~(QSS), der diskreten Ereignissimulation~(DEVS/PDES), hybrider DAE-Modelle sowie der Gitter-Boltzmann-Verfahren errichtet haben, f\"uhrt Band~III beide B\"ande in belastbare Vergleichsstudien, standardisierte Benchmarks und aktuelle Integrationsfragen zusammen.
+
+Keine Simulationsmethode beweist ihren praktischen Wert durch elegante Stabilit\"atss\"atze allein. Erst unter strenger Vergleichsmethodik mit verbindlichen Evidenzstufen, reproduzierbaren Referenzl\"osungen, pr\"azisen Ereigniskatalogen und kontrollierten Laufzeitmessungen zeigt sich, wo klassische Schrittweitenverfahren, QSS-Methoden, hybride Kontrollschleifen, Lattice-Boltzmann-Gitter, parallele Architekturen, gekoppelte FMI-Schnittstellen oder datengetriebene Operatoren tragen -- und wo ihre physikalischen, numerischen oder kommunikationstechnischen Grenzen verlaufen.
+
+% ----------------------------------------------------------------------------
+\section{Aufbau des Gesamtwerks und Verortung von Band III}
+\label{sec:band3_werkaufbau}
+
+Das Lehrwerk gliedert sich in drei aufeinander aufbauende B\"ande mit jeweils eigenem thematischem Schwerpunkt und konsistentem Notations- und Laborverbund:
+\begin{enumerate}
+  \item \textbf{Band I -- Grundlagen der Modellierung und Zeitintegration}: Modellklassifikation, Kondition, Stabilit\"at, Einschritt- und Mehrschrittverfahren, steife Gleichungen, DAE-Systeme und die Methoden-der-Linien-Diskretisierung partieller Differentialgleichungen.
+  \item \textbf{Band II -- QSS, DEVS, PDES und LBM}: Asynchrone Zustandsquantisierung, steife LIQSS/mLIQSS-Varianten, Superdense-Zeit und DEVS-Formalismus, konservative sowie optimistische parallele Simulation, Gitter-Boltzmann-Verfahren und erste Kopplungsparadigmen.
+  \item \textbf{Band III -- Benchmarks, Kopplung und Forschungsperspektiven} (dieser Band): Evidenzbasierte Vergleichsmethodik, klassische und hybride ARGESIM-Benchmarks, Diffusions- und Str\"omungsstudien, Parallelisierungsgrenzen, Regelung und Beobachter, Co-Simulation und FMI, Surrogatmodelle, Verifikation und Reproduzierbarkeit sowie zwanzig durchgerechnete Gesamtfallstudien.
+\end{enumerate}
+
+Innerhalb von Band~III bilden die zw\"olf Kapitel (\kapref{ch:III_1} bis \kapref{ch:III_12}) zwei sich erg\"anzende B\"ogen:
+\begin{itemize}
+  \item \textbf{Teil~1 -- Empirische Bew\"ahrung und ARGESIM-Vergleichsstudien (\kapref{ch:III_1}--\kapref{ch:III_6})}: Von der Vergleichsmethodik (\kapref{ch:III_1}) \"uber klassische mechanische, elektrische, chemische und biologische Systeme (\kapref{ch:III_2}) sowie ereignisdiskrete und hybride Regelungsmodelle (\kapref{ch:III_3}) f\"uhrt der Weg zur Grundwasser- und Diffusionsmodellierung C19R (\kapref{ch:III_4}), zur umfassenden Str\"omungsstudie der Lid-Driven Cavity CP2 (\kapref{ch:III_5}) und zur systematischen Parallelisierungsanalyse auf Mehrkern- und Clusterhardware (\kapref{ch:III_6}).
+  \item \textbf{Teil~2 -- Wissenschaftliches Maschinelles Lernen, Modellreduktion und Regelung (\kapref{ch:III_7}--\kapref{ch:III_12})}: Aufbauend auf den Benchmarks folgen Grundlagen des wissenschaftlichen maschinellen Lernens am Beispiel~C18 (\kapref{ch:III_7}), neuronale Operatoren f\"ur partielle Differentialgleichungen (\kapref{ch:III_8}), Fehleranalyse, Out-of-Distribution-Robustheit, Unsicherheitsquantifizierung und hybride Kopplung (\kapref{ch:III_9}), Modellordnungsreduktion und Zustandssch\"atzung (\kapref{ch:III_10}), modellpr\"adiktive Kranregelung an~C13 (\kapref{ch:III_11}) sowie die systematische Methodenwahl und offene Forschungsfragen (\kapref{ch:III_12}).
+\end{itemize}
+
+Die ausf\"uhrlichen, nachvollziehbar durchgerechneten Musterl\"osungen zu allen \"Ubungsaufgaben von Band~III stehen im Anhang~E. Dabei dokumentiert die Teilsektion f\"ur die Kapitel~III.1 bis~III.6 s\"amtliche Zwischenschritte, Fehlerbudgets und Tabellenauswertungen des ersten Bandteils unmittelbar parallel zu den L\"osungen des zweiten Bandteils.
+
+% ----------------------------------------------------------------------------
+\section{Die achtstufige Kapiteldidaktik (A--H)}
+\label{sec:band3_didaktik}
+
+Wie in Band~I und Band~II folgt jedes Kapitel in Band~III streng dem achtstufigen Aufbauprinzip:
+\begin{description}
+  \item[Stufe A -- Leitfrage und Ph\"anomen] Ein pr\"agnantes Simulationsph\"anomen, ein brennendes Versagen eines Standardverfahrens oder ein quantitativer Zielkonflikt er\"offnet das Kapitel.
+  \item[Stufe B -- Begriffe und mathematischer Kern] Exakte Definitionen, Metriken, Benchmark-Gleichungen und Erhaltungsgesetze werden sauber hergeleitet und in einheitlicher Notation formuliert.
+  \item[Stufe C -- Hauptergebnisse und Algorithmen] S\"atze, Schranken, Referenzstrukturen, ausf\"uhrbare Pseudocodes und evidenzgest\"utzte Abw\"agungen verdichten den Kernstoff.
+  \item[Stufe D -- Handrechnungen und Rechenbeispiele] Mindestens zwei bis drei vollst\"andig per Hand nachrechenbare Beispiele sichern das Verst\"andnis analytischer Grenzwerte, Stabilit\"atsbedingungen und Ereigniszeiten.
+  \item[Stufe E -- Implementierung in Python] Modulare, nachvollziehbare und reproduzierbare Python-Kerne setzen Referenzalgorithmen direkt in ablauff\"ahige Bausteine um.
+  \item[Stufe F -- Numerische Experimente und Validierung] Kontrollierte L\"aufe, Pareto-Fronten, Dolan-More-Profile und Abbildungen pr\"ufen die Vorhersagen an Messreihen und Referenzl\"osungen.
+  \item[Stufe G -- Grenzen, Fehlermuster und Checkliste] Explizite Warnboxen benennen typische Fallstricke, historische Bug-Korrekturen sowie verbindliche Diagnose-Checklisten.
+  \item[Stufe H -- Zusammenfassung und gestufte \"Ubungen] Eine kompakte Synthese leitet \"uber in vier gestufte Aufgaben (Grundlagen, Analyse, Implementierung, Transfer), deren vollst\"andige L\"osungen im Anhang~E stehen.
+\end{description}
+
+% ----------------------------------------------------------------------------
+\section{Die neun Leitbeispiele in Band III}
+\label{sec:band3_leitbeispiele}
+
+Neun wiederkehrende Referenzprobleme verankern den gesamten Band an realen Gleichungen, Ereigniskatalogen und Messdatens\"atzen:
+\begin{enumerate}
+  \item \textbf{Die 1\,513-Konfigurationen-Benchmarkmatrix (\kapref{ch:III_1})}: Systematische Auswertung von vier historischen und aktuellen Vergleichssuiten (399, 456, 520 und 138 L\"aufe) nach dem gemeinsamen Fehlerbudget~$S \le 1$.
+  \item \textbf{ARGESIM C05, C07 und C12 (\kapref{ch:III_2})}: Drei klassische Pr\"ufsteine f\"ur extreme Steifigkeit mit Hysterese~(C05), strukturierte Unstetigkeiten am Stiftpendel~(C07) und ereignisgetriebene Sto{\ss}kaskaden an der Kugelwiege~(C12).
+  \item \textbf{ARGESIM C02, C09 und C10 (\kapref{ch:III_3})}: Ereignisdiskrete und hybride Benchmarkmodelle von der Palettenblockade in Fertigungslinien~(C02) \"uber die unscharfe Zweitankregelung~(C09) bis zu gleichzeitigen Konflikten bei den Speisenden Philosophen~(C10).
+  \item \textbf{ARGESIM C19R -- Grundwassertransport (\kapref{ch:III_4})}: Analytischer Green-Kern versus Linienmethode, P\'eclet-Kriterium, TVD-Flussbegrenzung und Quell-Senken-Singularit\"aten nach Peaceman.
+  \item \textbf{ARGESIM CP2 -- Lid-Driven Cavity (\kapref{ch:III_5})}: Gitterkonvergenz und transiente Einschwingdynamik bei $\Rey = 1000$ im Vergleich von D2Q9-LBM, DOP853, Gruppen-QSS, Komponenten-QSS, Galerkin-ROM und Hankel-Initialisierung gegen die Ghia-Referenz.
+  \item \textbf{Mehrkern- und Cluster-Skalierungsstudie (\kapref{ch:III_6})}: Verifizierte Lokalbenchmarks auf Zwei-Kern- und Vier-SMT-Hardware im Kontrast zu EPYC/Xeon-Clusterskalierungen f\"ur Threading, Prozesse, QSS, PDES und LBM.
+  \item \textbf{ARGESIM C18 und neuronale Operatoren (\kapref{ch:III_7}--\kapref{ch:III_9})}: Wissenschaftliches maschinelles Lernen, Physics-Informed Neural Networks, Fourier-Operatoren sowie OOD- und Unsicherheitsgrenzen im Vergleich zu klassischen L\"osern.
+  \item \textbf{Modellreduktion, Zustandssch\"atzung und Kranregelung C13 (\kapref{ch:III_10}--\kapref{ch:III_11})}: POD-/Galerkin-Reduktion, Kalman- und Luenberger-Sch\"atzer sowie modellpr\"adiktive Regelung der hybriden Portalkran-Strecke~C13 unter Stellgr\"o{\ss}enbeschr\"ankungen.
+  \item \textbf{Gesamtsynthese und Forschungsfronten (\kapref{ch:III_12})}: Strukturierte Entscheidungsmatrix \"uber klassische, QSS-, DES-, LBM-, parallele und datengetriebene Verfahren samt offenen Forschungsfragen.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\section{Empfohlene Lesewege}
+\label{sec:band3_lesewege}
+
+Je nach Vorwissen und Arbeitsziel empfehlen sich drei Lesewege durch Band~III:
+\begin{itemize}
+  \item \textbf{Benchmark- und Solver-Vergleich}: Beginnen Sie mit \kapref{ch:III_1} (Vergleichsmethodik und Metrik~$S$), studieren Sie die ARGESIM-Referenzsysteme in \kapref{ch:III_2} und \kapref{ch:III_3} und vertiefen Sie die gro{\ss}en PDE-Studien in \kapref{ch:III_4} und \kapref{ch:III_5}.
+  \item \textbf{Hochleistungsrechnen und Parallelsimulation}: Folgen Sie den Diskretisierungen in \kapref{ch:III_4} und \kapref{ch:III_5} direkt in die Skalierungs- und Synchronisationsanalyse von \kapref{ch:III_6} sowie in die Co-Simulationskapitel \kapref{ch:III_8} und \kapref{ch:III_9}.
+  \item \textbf{Wissenschaftliches maschinelles Lernen und Regelung}: Verkn\"upfen Sie die Referenzstudien aus \kapref{ch:III_1}, \kapref{ch:III_3} und \kapref{ch:III_4} unmittelbar mit den datengetriebenen, reduzierten und regelungstechnischen Kapiteln \kapref{ch:III_7} bis \kapref{ch:III_12}.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{\texorpdfstring{Notation, Quelltreue und historische mLIQSS-Korrektur}{Notation, Quelltreue und historische mLIQSS-Korrektur}}
+\label{sec:band3_konventionen}
+
+Alle Kapitel von Band~III verwenden die vereinheitlichte Vektor-, Mengen-, Schrittweiten- und QSS-Notation aus \texttt{notation\_core.tex} sowie erg\"anzende Band-III-Symbole f\"ur Leistungsprofile, Fehlerbudgets und Skalierungsgr\"o{\ss}en. Die Quellcode-Beispiele nutzen reines 7-Bit-ASCII ohne Sonderzeichen und sind auf Reproduzierbarkeit unter festgelegten Zufallszahlenkeimen und Einzelkern-Umgebungsvariablen (\texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1}) ausgelegt.
+
+\begin{merksatz}{Umgang mit historischen Laufzeit- und mLIQSS-Messwerten}
+Die in \kapref{ch:III_1}, \kapref{ch:III_2} und \kapref{ch:III_5} zitierten Vergleichsmatrizen mit 399, 456, 520 und 138 L\"aufen dokumentieren reale Messl\"aufe der zugrunde liegenden Benchmarkkampagnen. In diesen historischen Kampagnen traten bei \texttt{mliqss} Zeit\"uberschreitungen (4 von 63 in der Baseline-, 15 von 72 in der Erweiterungs- und 9 von 45 in der Auswahlstudie sowie Abbr\"uche bei der 65\,025-Knoten-Wirbeldichte) aufgrund eines quadratisch-kubischen Suchaufwands $\bigO(N^3)$ beim Initialisieren inaktiver Zustandspaare auf. Nachdem diese Engstelle im Referenz-Solver beseitigt wurde (Abk\"urzung bei verschwindender Zustands\"anderung und gecachte Zeilenskalierung), sind jene Zeit\"uberschreitungen behoben. Wo historische Z\"ahlwerte zitiert werden, werden sie daher ausdr\"ucklich als \emph{historische Kampagnendaten vor dem mLIQSS-Fix} gekennzeichnet und gegen aktuelle Skalierungsl\"aufe abgegrenzt.
+\end{merksatz}

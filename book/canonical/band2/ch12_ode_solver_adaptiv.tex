@@ -1,0 +1,355 @@
+% =============================================================================
+% Band II, Kapitel II.2: Implementierung klassischer ODE-Solver und
+% adaptiver Integrationsalgorithmen
+% Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
+% =============================================================================
+
+\chapter{Implementierung klassischer ODE-Solver und adaptiver Integrationsalgorithmen}
+\label{ch:II_2}
+
+\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+Auf dem Papier gen\"ugen f\"ur ein eingebettetes Runge--Kutta-Verfahren wenige Zeilen Koeffizienten in einem Butcher-Tableau. Im produktiven Code hingegen drohen Gleitkomma-Stillstand am Intervallende, verlorene FSAL-Auswertungen bei verworfenen Schritten, schwingende Schrittweitenregler und nichtmonotone Ausreisser bei der Zwischenwert-Interpolation. \textbf{Wie verwandelt man ein Butcher-Tableau in eine robuste, schnelle adaptive Schrittschleife mit FSAL-Wiederverwendung, verlustfreier Schrittablehnung und kubischer Hermite-Ausgabe --- und wo liegen die blinden Flecken eingebetteter Sch\"atzer?}
+\end{leitfrage}
+
+\noindent
+In \volref[Kapitel~I.5]{I}{ch:I_5} und \volref[Kapitel~I.6]{I}{ch:I_6} haben wir die Konvergenz- und Ordnungstheorie expliziter sowie eingebetteter Runge--Kutta-Verfahren hergeleitet. In diesem Kapitel konstruieren wir daraus die vollst\"andige Software-Mechanik hinter \texttt{argesim\_benchmarks/solvers/explicit.py} und \texttt{embedded23.py}: von der deterministischen Festschrittschleife \"uber das FSAL-Speichermodell, die komponentenweise Toleranzskalierung, den I- und PI-Schrittweitenregler sowie den Schutzpfad bei abgelehnten Schritten bis zur dichten Ausgabe und deren garantierter Intervall-Einschlie{\ss}ung.
+
+% =============================================================================
+\section{Feste Schrittschleifen, Randklemmung und Unterlaufschutz}
+\label{sec:II_2_schrittschleife}
+% =============================================================================
+
+Bereits eine vermeintlich triviale Festschrittschleife (\texttt{\_fixed\_step} in \texttt{explicit.py}) verlangt vier harte Schutzma{\ss}nahmen, um im Dauerbetrieb zu bestehen:
+\begin{enumerate}
+  \item \textbf{Exakte Randklemmung:} Die letzte Schrittweite wird auf $\hstep = \min(\hstep_{\mathrm{nom}},\, \tend - t)$ geklemmt und der neue Zeitwert als $t \leftarrow \min(\tend,\, t + \hstep)$ gesetzt, damit Rundungsfehler bei wiederholter Addition von $\hstep_{\mathrm{nom}}$ weder \"uber $\tend$ hinausschie{\ss}en noch einen winzigen Restschritt hinterlassen.
+  \item \textbf{IEEE-754-Unterlaufschutz:} Reicht die verbleibende Aufl\"osung der Maschinenzahlen nicht mehr aus, sodass in Gleitkommaarithmetik $t + \hstep = t$ eintritt (z.\,B.\ wenn $\hstep < \tfrac{1}{2}\mathrm{ulp}(t)$), bricht \texttt{\_fixed\_step} sofort mit \texttt{IntegrationError("step no longer advances time")} ab statt in einer Endlosschleife einzufrieren.
+  \item \textbf{Schrittbudget (\texttt{max\_steps}):} Ein expliziter Z\"ahler verhindert Endlosl\"aufe bei falscher Parametrisierung.
+  \item \textbf{Endlichkeitspr\"ufung in \texttt{\_combine}:} Jede Linearkombination $\statevec{y} + \hstep\sum_i c_i \statevec{k}_i$ pr\"uft unmittelbar auf \texttt{NaN} oder $\pm\infty$, bevor der n\"achste Stufenaufruf erfolgt.
+\end{enumerate}
+
+F\"ur die klassische Auswertung auf dem Einheitsintervall $[0, 1]$ am Normspeicher $\tdot{y} = -y$, $y(0) = 1$ mit einem einzigen Schritt $\hstep = 0{,}5\unit{s}$ liefert Vorw\"arts-Euler $y_1 = 0{,}5$, die explizite Mittelpunktregel $y_1 = 0{,}625$ und klassisches \texttt{RK4} mit den vier Steigungen $k_1 = -1\unit{s^{-1}}$, $k_2 = -0{,}75\unit{s^{-1}}$, $k_3 = -0{,}8125\unit{s^{-1}}$, $k_4 = -0{,}59375\unit{s^{-1}}$ den Endwert $y_1 = 0{,}6067708333\dots$ (Abweichung $2{,}402\cdot 10^{-4}$ gegen\"uber $e^{-1/2} \approx 0{,}606530660$). Bemerkenswert ist ein subtiles Implementierungsdetail bei \texttt{RK4}: Die letzte Stufe $k_4$ wird am Zwischenzustand $\statevec{y}_n + \hstep\statevec{k}_3$ berechnet, \emph{nicht} am tats\"achlichen Endzustand $\statevec{y}_{n+1}$. F\"ur eine dichte Ausgabe am Schrittende muss eine \texttt{RK4}-Routine die Endsteigung $\statevec{f}(t_{n+1}, \statevec{y}_{n+1})$ daher eigens nachberechnen!
+
+% =============================================================================
+\section{Adaptive Schrittsteuerung, FSAL und Sch\"atzer-Grenzen}
+\label{sec:II_2_adaptive}
+% =============================================================================
+
+Eingebettete Paare erzeugen aus denselben Stufensteigungen zwei N\"aherungen verschiedener Ordnung: das \textbf{Bogacki--Shampine-Paar 3(2)} (\texttt{rk23} \cite{bogacki1989rk23}, $4$ Stufen) und das \textbf{Dormand--Prince-Paar 5(4)} (\texttt{rk45} \cite{dormand1980dp54}, $7$ Stufen). Das verbreitete Verfahren \texttt{DOP853} nutzt dagegen ein eigenes zw\"olfstufiges Grundverfahren achter Ordnung mit Sch\"atzformeln f\"unfter und dritter Ordnung sowie eigener siebter-Ordnung-Interpolation \cite{hairer1993nonstiff}: Ein blo{\ss}es Austauschen des Schrittweitenexponenten im \texttt{RK45}-Code ergibt kein \texttt{DOP853}.
+
+\subsection{FSAL-Stufenwiederverwendung und Datenpfad bei Ablehnung}
+\label{subsec:II_2_fsal}
+
+Bei beiden eingebetteten Paaren stimmt die letzte Zeile der Kopplungsmatrix $\mat{A}$ exakt mit dem Gewichtsvektor $\statevec{b}^{[p]}$ der L\"osung h\"oherer Ordnung \"uberein, und es gilt $c_s = 1$. Folglich f\"allt die letzte Stufe $\statevec{k}_s = \statevec{f}(t_n + \hstep,\, \statevec{y}_{n+1})$ mit der Anfangssteigung $\statevec{k}_1$ des n\"achsten Schritts zusammen (\emph{First Same As Last}, FSAL).
+
+\begin{satzbox}[Aufwandsersparnis und Invarianz der FSAL-Eigenschaft]
+\label{satz:II_2_fsal}
+F\"ur ein $s$-stufiges FSAL-Verfahren sinkt die Zahl der Funktionsauswertungen \"uber $N$ ununterbrochene, akzeptierte Schritte ohne Fehlversuch von $sN$ auf $1 + (s - 1)N$:
+\begin{itemize}
+  \item \texttt{BS3(2)} ($s = 4$): $1 + 3N$ statt $4N$ Auswertungen (asymptotisch $25\,\%$ Ersparnis);
+  \item \texttt{DP5(4)} ($s = 7$): $1 + 6N$ statt $7N$ Auswertungen (asymptotisch $1/7 \approx 14{,}3\,\%$ Ersparnis).
+\end{itemize}
+Bei einer \textbf{Schrittablehnung} bleiben $(t_n, \statevec{y}_n)$ und der zwischengespeicherte Wert $\statevec{k}_1$ unver\"andert g\"ultig (sofern $\statevec{f}$ den zustandslosen Vertrag aus \kapref{ch:II_1} erf\"ullt). Erst ein Modus- oder Parameterwechsel am Ereignis entwertet den FSAL-Puffer und erzwingt eine Neuauswertung von $\statevec{k}_1$ im neuen Vektorfeld.
+\end{satzbox}
+
+\subsection{Toleranzskalierung, Fehlerma{\ss} und Reglertypen (I vs.\ PI)}
+\label{subsec:II_2_regler}
+
+Um physikalische Gr\"o{\ss}en unterschiedlicher Einheiten (etwa Temperatur in Kelvin und Weg in Metern) gemeinsam zu bewerten, skaliert \texttt{\_rms\_error} in \texttt{explicit.py} jede Komponente $i = 1, \dots, d$ durch eine Mischung aus positivem Absolutboden $\atol_i > 0$ und relativem Anteil $\rtol > 0$:
+\begin{equation}
+  s_i = \atol_i + \rtol\,\max\bigl(\abs{y_{n,i}},\, \abs{y_{n+1,i}}\bigr), \qquad
+  E_n = \sqrt{\frac{1}{d}\sum_{i=1}^d \left(\frac{\delta_i}{s_i}\right)^2},
+  \label{eq:II_2_rms}
+\end{equation}
+wobei $\delta_i = y_{n+1,i}^{[p]} - y_{n+1,i}^{[p-1]}$ die Paardifferenz ist. Die numerische Berechnung in Python verwendet \texttt{math.hypot}, um \"Uber- und Unterl\"aufe bei gro{\ss}en oder winzigen Komponenten zu vermeiden. Ein Schritt wird genau bei $E_n \le 1$ akzeptiert; soll ausnahmslos jede Komponente f\"ur sich unterhalb ihres Budgets bleiben, w\"ahlt man statt des quadratischen Mittels die Maximumsnorm $\max_i \abs{\delta_i}/s_i \le 1$.
+
+Mit dem lokalen Fehlermodell $E \approx C \hstep^q$ ($q = 3$ f\"ur \texttt{BS3(2)}, $q = 5$ f\"ur \texttt{DP5(4)}) und Sicherheitsfaktor $\eta = 0{,}9$ stehen zwei Reglerbauformen zur Verf\"ugung:
+\begin{itemize}
+  \item \textbf{I-Regler (\texttt{explicit.py}, \texttt{embedded23.py}):}
+  \begin{equation}
+    \hstep_{\mathrm{neu}} = \hstep \cdot \mathrm{clip}\!\left(\alpha_{\min},\; \alpha_{\max},\; \eta\,E_n^{-1/q}\right),
+    \label{eq:II_2_i_regler}
+  \end{equation}
+  mit typischen Begrenzungen $\alpha_{\min} = 0{,}2$ und $\alpha_{\max} = 5{,}0$ (\texttt{rk23}/\texttt{esdirk32}) bzw.\ $10{,}0$ (\texttt{rk45}); bei $E_n = 0$ greift direkt $\alpha_{\max}$.
+  \item \textbf{PI-Regler (R\"uckkopplungsd\"ampfung):} Ber\"ucksichtigt zus\"atzlich den letzten akzeptierten Fehler $E_{\mathrm{alt}}$ (gesch\"utzt durch $\max(E_{\mathrm{alt}}, 10^{-14})$):
+  \begin{equation}
+    \hstep_{\mathrm{neu}} = \hstep \cdot \mathrm{clip}\!\left(0{,}2,\; 5{,}0,\; 0{,}9\,E_n^{-0{,}7/q}\,E_{\mathrm{alt}}^{0{,}4/q}\right).
+    \label{eq:II_2_pi_regler}
+  \end{equation}
+  Bei einer Ablehnung bleiben Uhr $t_n$, Zustand $\statevec{y}_n$, FSAL-Wert $\statevec{k}_1$ und PI-Ged\"achtnis $E_{\mathrm{alt}}$ unber\"uhrt; nur $\hstep$ wird mittels $\mathrm{clip}(0{,}2,\, 0{,}9,\, 0{,}9\,E_n^{-1/q})$ verkleinert. Wie Ranocha und Giesselmann (2024) zeigen, bildet die Kombination aus Fehlersch\"atzer und Schrittweitenregler einen eigenen R\"uckkopplungskreis, bei dem reine I-Regler zu schwingenden Schrittfolgen neigen k\"onnen, w\"ahrend ein PI-Regler das Schrittweitenprofil gl\"attet.
+\end{itemize}
+
+\subsection{Blinde Flecken eingebetteter Sch\"atzer}
+\label{subsec:II_2_blindspot}
+
+Ein bestandenes Fehlerma{\ss} $E_n \le 1$ beweist lediglich, dass die beiden eingebetteten Formeln nah beieinander liegen --- nicht zwingend nahe der exakten L\"osung:
+\begin{enumerate}
+  \item \textbf{Symmetrische Nullsteigungen:} F\"ur $\tdot{y} = t(1 - t)$, $y(0) = 0$ auf $[0, 1]$ liefert ein einziger Schritt sowohl f\"ur Vorw\"arts-Euler als auch f\"ur Heun exakt $y_1 = 0$ ($\delta = 0$), obwohl der wahre Wert $\int_0^1 t(1-t)\dd t = 1/6$ betr\"agt!
+  \item \textbf{Nullstelle des Differenzpolynoms bei \texttt{BS3(2)}:} Auf dem normierten Zerfall $\tdot{y} = -y$ ($z = -\hstep$) gilt $R_3(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6}$ und f\"ur die Differenz der zweiten und dritten Ordnung exakt
+  \begin{equation}
+    R_2(z) - R_3(z) = \frac{z^3(1 + z)}{48}.
+    \label{eq:II_2_bs32_diff}
+  \end{equation}
+  Bei $z = -1$ ($\hstep = 1\unit{s}$) verschwindet diese Differenz exakt: Beide Ausgaben liefern $1/3 \approx 0{,}333333$, w\"ahrend $e^{-1} \approx 0{,}367879$ (Fehler $0{,}03455$) betr\"agt! Erst eine unabh\"angige Gegenprobe mit Schrittweitenhalbierung deckt solche Fehleinsch\"atzungen auf.
+\end{enumerate}
+
+% =============================================================================
+\section{Dichte Ausgabe, kubische Hermite-Interpolation und Intervallschranken}
+\label{sec:II_2_hermite}
+% =============================================================================
+
+Ben\"otigt ein Messraster oder ein Ereignisdetektor Zwischenwerte bei $t \in [t_n, t_{n+1}]$ nach einem bereits akzeptierten Schritt, konstruieren wir auf der normierten Koordinate $\theta = (t - t_n)/\hstep \in [0, 1]$ aus Randzust\"anden $\statevec{y}_n, \statevec{y}_{n+1}$ und Randsteigungen $\statevec{f}_n, \statevec{f}_{n+1}$ das \textbf{kubische Hermite-Polynom}:
+\begin{equation}
+  \statevec{p}(t) = H_{00}(\theta)\,\statevec{y}_n + H_{10}(\theta)\,\hstep\,\statevec{f}_n
+                  + H_{01}(\theta)\,\statevec{y}_{n+1} + H_{11}(\theta)\,\hstep\,\statevec{f}_{n+1},
+  \label{eq:II_2_hermite}
+\end{equation}
+mit den vier Hermite-Basisfunktionen
+\begin{align}
+  H_{00}(\theta) &= (1 + 2\theta)(1 - \theta)^2 = 2\theta^3 - 3\theta^2 + 1, &
+  H_{10}(\theta) &= \theta(1 - \theta)^2 = \theta^3 - 2\theta^2 + \theta, \nonumber\\
+  H_{01}(\theta) &= \theta^2(3 - 2\theta) = -2\theta^3 + 3\theta^2, &
+  H_{11}(\theta) &= \theta^2(\theta - 1) = \theta^3 - \theta^2.
+  \label{eq:II_2_hermite_basis}
+\end{align}
+Bei exakten Randdaten und viermal stetig differenzierbarer L\"osung erf\"ullt \glref{eq:II_2_hermite} nach dem Hermite-Interpolationsrestsatz die Schranke
+\begin{equation}
+  \normt{\statevec{y}(t) - \statevec{p}(t)}{\infty} \le \frac{\hstep^4}{384}\max_{s \in [t_n, t_{n+1}]}\normt{\statevec{y}^{(4)}(s)}{\infty}.
+  \label{eq:II_2_hermite_err}
+\end{equation}
+
+\begin{fehlerquelle}[Monotonieverlust und Ereignisgl\"attung bei Hermite-Ausgabe]
+\begin{enumerate}
+  \item \textbf{Lokales Unterschreiten oder \"Uberschie{\ss}en:} F\"ur Randwerte $(0, 1)$ und Endsteigungen $(4, 4)$ entsteht $p(\theta) = 4\theta - 9\theta^2 + 6\theta^3$ mit $p'(1/2) = -1/2 < 0$ (obwohl $y_1 > y_0$); bei Steigungen $(8, 0)$ steigt der Mittelpunkt auf $p(1/2) = 1{,}5 > 1$! Wer physikalische Positivit\"at oder Schranken ben\"otigt, muss sie am Polynom selbst pr\"ufen.
+  \item \textbf{Verfahrensspezifische Erweiterungen:} SciPys \texttt{RK45} verwendet ein Polynom vierten Grads, \texttt{DOP853} eine stetige Erweiterung siebter Ordnung. Eine bekannte Schaltflanke oder ein Zustandsreset (\kapref{ch:II_5}) beendet die dichte Ausgabe zwingend exakt am Ereigniszeitpunkt $t_e$.
+\end{enumerate}
+\end{fehlerquelle}
+
+Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach Anhang~B.3) aus einem berechneten Polynom $\statevec{p}(s)$ eine rigorose Schranke f\"ur die wahre Trajektorie $\statevec{x}(t)$ ableiten, kombiniert man zwei Werkzeuge:
+\begin{enumerate}
+  \item \textbf{Intervallarithmetik per Horner-Schema:} Das um den Schrittanfang geschriebene Polynom $p(s) = \sum a_k s^k$ (mit nach au{\ss}en gerundeten Intervallkoeffizienten) wird mittels Horner-Schema auf Teilintervallen $I \subseteq [0, 1]$ ausgewertet. So liefert $p(s) = s^2 - s + 3/16$ auf $[0, 1]$ zun\"achst $[-13/16, 3/16]$, isoliert auf $[1/8, 3/8]$ aber bereits den Vorzeichenwechsel mit $p'(I) = 2I - 1 < 0$.
+  \item \textbf{Gronwall-H\"ulle f\"ur den ODE-Defekt:} Gen\"ugen der Startfehler $\norm{\statevec{x}(t_n) - \statevec{p}(t_n)} \le e_0$, der kontinuierliche Defekt $\norm{\tdot{\statevec{p}}(t) - \statevec{f}(t, \statevec{p}(t))} \le d$ und eine lokale Lipschitz-Konstante $L > 0$, so gilt f\"ur die verstrichene Zeit $\tau = t - t_n$:
+  \begin{equation}
+    \norm{\statevec{x}(t) - \statevec{p}(t)} \le e^{L\tau} e_0 + d\,\frac{e^{L\tau} - 1}{L}
+    \qquad (\text{bzw.\ } e_0 + d\tau \text{ f\"ur } L = 0).
+    \label{eq:II_2_gronwall_dense}
+  \end{equation}
+\end{enumerate}
+
+% =============================================================================
+\section{Geometrische Intuition: FSAL-Adaption und dichte Ausgabe}
+\label{sec:II_2_geometrie}
+% =============================================================================
+
+\bookfigure{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe (Niveau~C). \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
+
+\abbref{fig:II_02} verdeutlicht beide Kernmechanismen in Aktion: In Teilbild~A startet der Integrator am ged\"ampften Schwinger $\tddot{y} + 0{,}5\tdot{y} + 4y = 18\,\mathrm{e}^{-((t-3)/0{,}16)^2}$ mit grobem Vorschlag $\hstep_0 = 0{,}45\unit{s}$. Beim scharfen Puls um $t = 3\unit{s}$ f\"angt die Fehlerkontrolle die pl\"otzliche Kr\"ummung durch gezielte Ablehnungen ab (\texttt{rk23}: $126$ akzeptiert, $27$ verworfen, $460$ RHS-Aufrufe, $\hstep_{\min} = 0{,}01328\unit{s}$; \texttt{rk45}: $43$ akzeptiert, $11$ verworfen, $325$ RHS-Aufrufe, $\hstep_{\min} = 0{,}00519\unit{s}$). In Teilbild~B zeigt sich, warum dichte Ausgabe f\"ur gro{\ss}e adaptive Schritte unverzichtbar ist: Selbst bei $\hstep = 1{,}2\unit{s}$ bleibt der Hermite-Interpolationsfehler auf $\cos(t)$ unter $0{,}0044$, w\"ahrend eine lineare Verbindungskante um $0{,}145$ abirrt.
+
+% =============================================================================
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
+\label{sec:II_2_handrechnung}
+% =============================================================================
+
+\begin{rechenbeispiel}[BS3(2)-Schrittschleife mit Ablehnung, FSAL und Hermite-Mittelpunkt (Niveau~D)]
+\label{bsp:II_2_fsal_hermite}
+F\"ur das System $\tdot{y} = -y$, $y(0) = 1$, seien $\atol = 5\cdot 10^{-4}$, $\rtol = 5\cdot 10^{-4}$ und die Anfangsschrittweite $\hstep_0 = 0{,}5\unit{s}$ gew\"ahlt (alle Zahlenwerte dimensionslos bzw.\ Zeit in $\unit{s}$). Wir verfolgen einen abgelehnten und zwei akzeptierte Schritte von \texttt{BS3(2)} mit I-Regler~\eqref{eq:II_2_i_regler}:
+\begin{enumerate}
+  \item \textbf{Versuch~0 bei $t = 0$, $y_0 = 1$, $\hstep_0 = 0{,}5\unit{s}$ (wird abgelehnt):}
+  \begin{align*}
+    k_1 &= -1{,}000000 \quad (\text{Auswertung 1}), \\
+    k_2 &= -(1 + 0{,}25\cdot(-1)) = -0{,}750000 \quad (\text{Auswertung 2}), \\
+    k_3 &= -(1 + 0{,}375\cdot(-0{,}75)) = -0{,}718750 \quad (\text{Auswertung 3}), \\
+    y^{[3]} &= 1 + 0{,}5\left(\frac{2}{9}(-1) + \frac{1}{3}(-0{,}75) + \frac{4}{9}(-0{,}71875)\right) = 0{,}604167, \\
+    k_4 &= -0{,}604167 \quad (\text{Auswertung 4}), \\
+    y^{[2]} &= 1 + 0{,}5\left(\frac{7}{24}(-1) + \frac{1}{4}(-0{,}75) + \frac{1}{3}(-0{,}71875) + \frac{1}{8}(-0{,}604167)\right) = 0{,}602865.
+  \end{align*}
+  Die Differenz betr\"agt $\delta = y^{[3]} - y^{[2]} = \frac{1}{768} \approx 0{,}001302$, die Skala $s = 5\cdot 10^{-4} + 5\cdot 10^{-4}\cdot 1 = 0{,}001000$, somit $E_0 = 1{,}302083 > 1$. Der Schritt wird \textbf{abgelehnt}; $(t_0, y_0, k_1)$ bleiben erhalten! Neue Schrittweite:
+  \[
+    \hstep_1 = 0{,}5 \cdot 0{,}9 \cdot (1{,}302083)^{-1/3} = 0{,}412097\unit{s}.
+  \]
+  \item \textbf{Schritt~1 bei $t = 0$, $y_0 = 1$, $\hstep_1 = 0{,}412097\unit{s}$ (akzeptiert):}
+  $k_1 = -1$ ist noch aus Versuch~0 bekannt ($0$ neue Auswertungen f\"ur $k_1$!). Es folgen nur $3$ neue Auswertungen ($k_2 = -0{,}793951$, $k_3 = -0{,}754611$, $y_1^{[3]} = 0{,}661151$, $k_4 = -0{,}661151$, $y_1^{[2]} = 0{,}660294$). Mit $\delta_1 = 0{,}000857$ und $s_1 = 0{,}001000$ folgt $E_1 = 0{,}857162 \le 1$: \textbf{akzeptiert!} Nun wird $t_1 = 0{,}412097\unit{s}$, $y_1 = 0{,}661151$, der FSAL-Wert $k_1^{\mathrm{neu}} \leftarrow k_4 = -0{,}661151$ gespeichert und $\hstep_2 = 0{,}412097 \cdot 0{,}9 \cdot (0{,}857162)^{-1/3} = 0{,}390440\unit{s}$ gew\"ahlt.
+  \item \textbf{Schritt~2 ab $t_1 = 0{,}412097\unit{s}$ mit $\hstep_2 = 0{,}390440\unit{s}$ (akzeptiert):}
+  Wieder entfallen Kosten f\"ur $k_1$ (FSAL); $3$ neue Auswertungen ergeben $y_2 = 0{,}446847$ bei $t_2 = 0{,}802537\unit{s}$ ($E_2 = 0{,}601672 \le 1$, exakt $e^{-0{,}802537} = 0{,}448190$). Insgesamt wurden $4 + 3 + 3 = 10$ statt $12$ Auswertungen ben\"otigt.
+\end{enumerate}
+
+\medskip\noindent
+\textbf{Hermite-Mittelpunktsprobe aus \abbref{fig:II_02}B:} F\"ur $y(t) = \cos(t)$ auf $[0;\, 1{,}2\unit{s}]$ sind $y_0 = 1$, $\tdot{y}_0 = 0$, $y_1 = \cos(1{,}2) \approx 0{,}362358$, $\tdot{y}_1 = -\sin(1{,}2) \approx -0{,}932039$. Bei $\theta = 1/2$ gelten $H_{00}(1/2) = H_{01}(1/2) = 1/2$ und $H_{10}(1/2) = -H_{11}(1/2) = 1/8$, also
+\[
+  p(0{,}6) = \frac{1 + 0{,}362358}{2} + \frac{1{,}2}{8}\bigl(0 - (-0{,}932039)\bigr) = 0{,}681179 + 0{,}139806 = 0{,}820985.
+\]
+Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur $0{,}004351$ --- die lineare Sehne l\"age bei $0{,}681179$ (Fehler $0{,}144157$).
+\end{rechenbeispiel}
+
+% =============================================================================
+\section{Algorithmik: Produktionstaugliche adaptive FSAL-Schleife}
+\label{sec:II_2_algorithmik}
+% =============================================================================
+
+\begin{algorithmus}[Adaptive eingebettete FSAL-Schrittschleife mit Dichter Ausgabe (Niveau~E)]
+\label{alg:II_2_adaptive_fsal}
+\textbf{Eingabe:} Problem $(\statevec{f}, \tzero, \statevec{y}_0, \tend)$, Butcher-Paar $(\mat{A}, \statevec{b}^{[p]}, \statevec{b}^{[p-1]}, \statevec{c})$ der Ordnung $p$ mit FSAL ($c_s = 1$), Toleranzen $(\atol, \rtol)$, Grenzen $(\hmin, \hmax, N_{\max})$, optionales Schrittweiten-Startma{\ss} $\hstep_0$.\\
+\textbf{Ausgabe:} Akzeptierte St\"utzpunkte $(t_n, \statevec{y}_n)$, Hermite-Segmente $(t_n, \hstep_n, \statevec{y}_n, \statevec{y}_{n+1}, \statevec{f}_n, \statevec{f}_{n+1})$, Z\"ahler.
+\begin{enumerate}
+  \item Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $\hstep \leftarrow \mathrm{clip}(\hmin, \min(\hmax, \tend - \tzero), \hstep_0)$, $E_{\mathrm{alt}} \leftarrow 1$, $n_{\mathrm{acc}} \leftarrow 0$, $n_{\mathrm{rej}} \leftarrow 0$.
+  \item Berechne Startsteigung $\statevec{k}_1 \leftarrow \statevec{f}(t, \statevec{y})$; $\mathrm{evals} \leftarrow 1$.
+  \item Solange $t < \tend$:
+  \begin{enumerate}
+    \item Falls $n_{\mathrm{acc}} + n_{\mathrm{rej}} \ge N_{\max}$: Abbruch (\texttt{max\_steps}).
+    \item $\hstep \leftarrow \min(\hstep,\, \hmax,\, \tend - t)$. Falls $(\hstep < \hmin \land \hstep < \tend - t)$ oder $t + \hstep = t$: Abbruch (\texttt{min\_step} bzw.\ Unterlauf).
+    \item Berechne die Stufen $i = 2, \dots, s$ aus $\statevec{k}_1$: $\statevec{k}_i \leftarrow \statevec{f}(t + c_i \hstep,\, \statevec{y} + \hstep\sum_{j=1}^{i-1} a_{ij}\statevec{k}_j)$, $\mathrm{evals} \leftarrow \mathrm{evals} + (s-1)$.
+    \item Bilde $\statevec{y}_{\mathrm{hi}} \leftarrow \statevec{y} + \hstep\sum_{i=1}^s b_i^{[p]}\statevec{k}_i$ und $\statevec{y}_{\mathrm{lo}} \leftarrow \statevec{y} + \hstep\sum_{i=1}^s b_i^{[p-1]}\statevec{k}_i$ (mit Endlichkeitspr\"ufung).
+    \item Berechne $E_n$ nach \glref{eq:II_2_rms} aus $\statevec{\delta} = \statevec{y}_{\mathrm{hi}} - \statevec{y}_{\mathrm{lo}}$.
+    \item \textbf{Fall $E_n \le 1$ (Akzeptanz):}
+      Speichere Segment $(t, \hstep, \statevec{y}, \statevec{y}_{\mathrm{hi}}, \statevec{k}_1, \statevec{k}_s)$; setze $t \leftarrow \min(\tend, t + \hstep)$, $\statevec{y} \leftarrow \statevec{y}_{\mathrm{hi}}$, $\statevec{k}_1 \leftarrow \statevec{k}_s$ (FSAL), $n_{\mathrm{acc}} \leftarrow n_{\mathrm{acc}} + 1$; passe $\hstep$ per PI-/I-Regler an und aktualisiere $E_{\mathrm{alt}} \leftarrow \max(E_n, 10^{-14})$.
+    \item \textbf{Fall $E_n > 1$ (Ablehnung):}
+      $n_{\mathrm{rej}} \leftarrow n_{\mathrm{rej}} + 1$; behalte $(t, \statevec{y}, \statevec{k}_1, E_{\mathrm{alt}})$ unver\"andert; setze $\hstep \leftarrow \max(\hmin,\, \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/p})))$.
+  \end{enumerate}
+\end{enumerate}
+\end{algorithmus}
+
+% =============================================================================
+\section{Softwareumsetzung und experimentelle Verifikation}
+\label{sec:II_2_software}
+% =============================================================================
+
+\begin{laborbox}[Rechenlabor zu Kapitel~II.2 (Niveau~F)]
+Die vollst\"andigen adaptiven L\"oser stehen in \texttt{argesim\_benchmarks/solvers/explicit.py} (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) und \texttt{argesim\_benchmarks/solvers/embedded23.py} (\texttt{rk23}). Das folgende eigenst\"andige Skript demonstriert das kubische Hermite-Polynom auf dem \texttt{rk23}/\texttt{rk45}-Ergebnis und misst die FSAL-Bilanz direkt nach.
+\end{laborbox}
+
+\begin{lstlisting}[language=Python,caption={Adaptive FSAL-Laufbilanz und kubische Hermite-Ausgabe in Python (Niveau~F).}]
+import math
+from argesim_benchmarks.ivp import InitialValueProblem
+from argesim_benchmarks.solvers import rk23, rk45
+
+
+def hermite_eval(t0: float, y0: tuple[float, ...], dy0: tuple[float, ...],
+                 t1: float, y1: tuple[float, ...], dy1: tuple[float, ...],
+                 t: float) -> tuple[float, ...]:
+    h = t1 - t0
+    s = (t - t0) / h
+    h00 = 2.0 * s**3 - 3.0 * s**2 + 1.0
+    h10 = s**3 - 2.0 * s**2 + s
+    h01 = -2.0 * s**3 + 3.0 * s**2
+    h11 = s**3 - s**2
+    return tuple(
+        h00 * a + h10 * h * da + h01 * b + h11 * h * db
+        for a, da, b, db in zip(y0, dy0, y1, dy1)
+    )
+
+
+def verify_fsal_and_hermite() -> None:
+    prob = InitialValueProblem(lambda t, y: (-y[0],), 0.0, (1.0,), 1.0)
+    for name, solver, stages in (("rk23", rk23, 3), ("rk45", rk45, 6)):
+        res = solver(prob, initial_step=0.8, rtol=1e-6, atol=1e-9)
+        expected_evals = 1 + stages * (res.stats.accepted_steps + res.stats.rejected_steps)
+        assert res.stats.rhs_evaluations == expected_evals
+        err = abs(res.final_state[0] - math.exp(-1.0))
+        print(f"{name}: acc={res.stats.accepted_steps} rej={res.stats.rejected_steps} "
+              f"evals={res.stats.rhs_evaluations} err={err:.3e}")
+
+    # Dense Hermite check on cos(t) over [0, 1.2]
+    t0, t1 = 0.0, 1.2
+    val = hermite_eval(t0, (1.0,), (0.0,), t1, (math.cos(t1),), (-math.sin(t1),), 0.6)[0]
+    assert abs(val - math.cos(0.6)) < 5.0e-3
+
+
+if __name__ == "__main__":
+    verify_fsal_and_hermite()
+\end{lstlisting}
+
+\section{Experimentelle Gegenproben: Taylor-Schranke und Pulsadaption}
+\label{sec:II_2_experiment}
+
+\tabref{tab:II_2_experiment} fasst die gemessenen Ergebnisse von \texttt{rk23} (\texttt{BS3(2)}) und \texttt{rk45} (\texttt{DP5(4)}) sowohl auf dem normierten Zerfall $\tdot{y}=-y$ als auch auf dem gepulsten Oszillator aus \abbref{fig:II_02}A zusammen.
+
+\begin{table}[htbp]
+  \centering
+  \caption{FSAL-Auswertungsbilanz und Fehlervergleich von \texttt{rk23} und \texttt{rk45} (Niveau~G).}
+  \label{tab:II_2_experiment}
+  \footnotesize
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \textbf{Testfall} & \textbf{Solver} & \textbf{Akzept.} & \textbf{Abgel.} & \textbf{RHS-Aufrufe} & \textbf{FSAL-Formel} & \textbf{Endfehler} \\
+    \midrule
+    $\tdot{y}=-y$, $\rtol=10^{-6}$, $\hstep_0=0{,}8$ & \texttt{rk23} & $31$ & $2$ & $100$ & $1+3\cdot 33 = 100$ & $5{,}704\cdot 10^{-7}$ \\
+    $\tdot{y}=-y$, $\rtol=10^{-6}$, $\hstep_0=0{,}8$ & \texttt{rk45} & $5$ & $1$ & $37$ & $1+6\cdot 6 = 37$ & $8{,}717\cdot 10^{-8}$ \\
+    PI-Labor ($\atol=10^{-9}$, $\rtol=10^{-6}$) & \texttt{BS3(2)} & $38$ & $2$ & --- & --- & $3{,}167\cdot 10^{-7}$ \\
+    PI-Labor ($\atol=10^{-9}$, $\rtol=10^{-6}$) & \texttt{DP5(4)} & $5$ & $1$ & --- & --- & $5{,}890\cdot 10^{-8}$ \\
+    Gau{\ss}-Puls (\abbref{fig:II_02}A) & \texttt{rk23} ($\rtol=10^{-4}$) & $126$ & $27$ & $460$ & --- & --- \\
+    Gau{\ss}-Puls (\abbref{fig:II_02}A) & \texttt{rk45} ($\rtol=10^{-5}$) & $43$ & $11$ & $325$ & $1+6\cdot 54 = 325$ & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Auf dem normierten Zerfall erf\"ullt die gemessene Auswertungszahl in jedem Lauf exakt die FSAL-Formel $1 + (s-1)(n_{\mathrm{acc}} + n_{\mathrm{rej}})$. Zudem lassen sich die Fehler des PI-Labors unabh\"angig durch Aufsummieren der lokalen Taylor-Reste $\sum \hstep_n^4/24$ (f\"ur \texttt{BS3(2)}, da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$) bzw.\ $\sum \hstep_n^6/600$ (f\"ur \texttt{DP5(4)}, da $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$) von oben absch\"atzen.
+
+% =============================================================================
+\section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
+\label{sec:II_2_abschluss}
+% =============================================================================
+
+\begin{fehlerquelle}[Typische Implementierungsfehler adaptiver ODE-Solver]
+\begin{enumerate}
+  \item \textbf{Verlust des FSAL-Puffers oder falsche Wiederverwendung nach Reset:} Wird $\statevec{k}_1$ nach einem Ereignis-Reset nicht verworfen, startet der n\"achste Modus mit der falschen Steigung des alten Vektorfelds.
+  \item \textbf{In-Place-\"Uberschreiben vor der Akzeptanzpr\"ufung:} Schreibt eine Schleife $\statevec{y} \leftarrow \statevec{y}_{\mathrm{hi}}$ vor dem Test $E_n \le 1$ zur\"uck, ist bei einer Ablehnung der Ausgangszustand verloren.
+  \item \textbf{Fehlender Unterlaufschutz $t + \hstep = t$:} Bei zu enger Toleranz oder Unstetigkeiten ohne Event-Detektion schrumpft $\hstep$ bis unter $\tfrac{1}{2}\mathrm{ulp}(t)$, und die Schleife steht still.
+  \item \textbf{Blindes Vertrauen in ein einzelnes Toleranzpaar:} Wie \glref{eq:II_2_bs32_diff} bei $z = -1$ zeigt, kann der Fehlersch\"atzer null melden, obwohl der wahre Fehler gr\"o{\ss}er als $0{,}03$ ist.
+\end{enumerate}
+\end{fehlerquelle}
+
+\begin{merksatz}[Merksatz zur adaptiven Schrittschleife]
+Ein produktionstauglicher adaptiver Integrator ver\"andert Zeit, Zustand, FSAL-Steigung und Schrittged\"achtnis ausschlie{\ss}lich bei Akzeptanz ($E_n \le 1$), sch\"utzt das Gitter gegen IEEE-754-Unterlauf und trennt die Fehlerkontrolle an Ereignissen sauber durch Abbruch und Neustart der dichten Ausgabe.
+\end{merksatz}
+
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum muss beim klassischen \texttt{RK4} f\"ur die kubische Hermite-Ausgabe die Ableitung $\statevec{f}(t_{n+1}, \statevec{y}_{n+1})$ eigens ausgewertet werden, w\"ahrend sie bei \texttt{rk23} und \texttt{rk45} kostenlos anf\"allt?
+  \item Weshalb verwendet \texttt{\_rms\_error} in \texttt{explicit.py} die Funktion \texttt{math.hypot} nach Division durch $\sqrt{d}$ statt einer direkten Quadratsumme?
+  \item Unter welcher Bedingung bleibt der FSAL-Wert $\statevec{k}_1$ bei einer Schrittablehnung g\"ultig, und wann muss er zwingend neu berechnet werden?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Python nachvollzogen: exakte Intervallklemmung, IEEE-754-Unterlaufschutz, FSAL-Stufenwiederverwendung, komponentenweise Toleranzskalierung, I- und PI-Schrittweitenregler, robuste Ablehnungslogik sowie kubische Hermite-Interpolation inklusive Intervall- und Gronwall-Schranken. F\"ur steife Gleichungssysteme reicht die geschickteste explizite Schrittweitensteuerung jedoch nicht aus --- sie motiviert die impliziten L\"oser, Jacobi-Matrizen und linearen Gleichungssysteml\"oser im folgenden \kapref{ch:II_3}.
+
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.2 (Niveau~H)]
+
+\begin{aufgabe}[Basis]{FSAL-Bilanz und blinder Fleck von \texttt{BS3(2)}}
+\label{ex:II_2_1}
+\begin{enumerate}[label=\alph*)]
+  \item Ein \texttt{DP5(4)}-Lauf ben\"otigt auf einem glatten Problem $N_{\mathrm{acc}} = 42$ akzeptierte und $N_{\mathrm{rej}} = 6$ verworfene Schritte. Wie viele RHS-Auswertungen f\"uhrt ein korrekter FSAL-Solver aus, und wie viele w\"aren ohne FSAL n\"otig?
+  \item Rechnen Sie einen einzigen \texttt{BS3(2)}-Schritt von Hand f\"ur $\tdot{y} = -y$, $y(0) = 1$ mit $\hstep = 1{,}0\unit{s}$ und zeigen Sie explizit, dass $y^{[3]} = y^{[2]} = 1/3$ gilt und welchen wahren Fehler dies gegen\"uber $e^{-1}$ verbirgt.
+\end{enumerate}
+\loesungsverweis{sol:II_2_1}
+\end{aufgabe}
+
+\begin{aufgabe}[Basis]{PI-Schrittweitenregler und Schrittablehnung}
+\label{ex:II_2_2}
+Ein adaptiver \texttt{DP5(4)}-Integrationslauf ($q = 5$) verwendet den PI-Regler~\eqref{eq:II_2_pi_regler}. Am letzten akzeptierten Schritt betrug der Fehler $E_{\mathrm{alt}} = 0{,}5$.
+\begin{enumerate}[label=\alph*)]
+  \item Im n\"achsten Versuch bei $\hstep = 0{,}2\unit{s}$ ergebe sich $E_n = 3{,}2$. Wird der Schritt akzeptiert oder verworfen? Welche neue Schrittweite $\hstep_{\mathrm{neu}}$ w\"ahlt der Regler, und welchen Wert hat $E_{\mathrm{alt}}$ danach?
+  \item Der darauf folgende Wiederholungsversuch liefere $E_n = 0{,}25$. Berechnen Sie den PI-Schrittfaktor und die n\"achste vorgeschlagene Schrittweite $\hstep_{\mathrm{n\ddot{a}chst}}$.
+\end{enumerate}
+\loesungsverweis{sol:II_2_2}
+\end{aufgabe}
+
+\begin{aufgabe}[Transfer]{Nichtmonotone Hermite-Ausgabe und Intervallisolierung}
+\label{ex:II_2_3}
+Auf dem Normintervall $\theta \in [0, 1]$ ($\hstep = 1$) seien die Zust\"ande $y_0 = 0$, $y_1 = 1$ sowie die Randsteigungen $f_0 = 8$, $f_1 = 0$ gegeben.
+\begin{enumerate}[label=\alph*)]
+  \item Stellen Sie das kubische Hermite-Polynom $p(\theta)$ explizit auf und berechnen Sie den Maximalwert von $p(\theta)$ auf $[0, 1]$. Verletzen Zwischenwerte den scheinbar monotonen Anstieg von $0$ auf $1$?
+  \item Betrachten Sie das Polynom $q(s) = s^2 - s + 3/16$ aus Anhang~B.3.1. Werten Sie die zugeh\"orige Intervall-Einschlie{\ss}ung in nat\"urlicher Intervallarithmetik auf $[0, 1]$ sowie auf $[1/8, 3/8]$ aus und weisen Sie die Existenz und Eindeutigkeit der ersten Nullstelle $s_* = 1/4$ nach.
+\end{enumerate}
+\loesungsverweis{sol:II_2_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Gronwall-H\"ulle f\"ur dichte Ausgabe und globale Fehlerakkumulation}
+\label{ex:II_2_4}
+F\"ur das normierte Abklingmodell $\tdot{x} = -x$, $x(0) = 1$, integriere \texttt{BS3(2)} mit exaktem Startfehler $e_0 = 0$ auf einem Einzelschritt $[0, \hstep]$ mit $\hstep = 0{,}2\unit{s}$ ($x(\hstep) = e^{-0{,}2}$).
+\begin{enumerate}[label=\alph*)]
+  \item Konstruieren Sie das kubische Hermite-Polynom $p(t)$ aus den exakten Randdaten $x(0)=1$, $\tdot{x}(0)=-1$ und den exakten Enddaten $x(\hstep)=e^{-0{,}2}$, $\tdot{x}(\hstep)=-e^{-0{,}2}$ und berechnen Sie die theoretische Hermite-Restschranke $\hstep^4\max\abs{x^{(4)}}/384$ sowie den tats\"achlichen Fehler bei $t = 0{,}1\unit{s}$.
+  \item Bestimmen Sie die maximale Defektschranke $d = \max_{t \in [0, \hstep]} \abs{\tdot{p}(t) + p(t)}$ auf $[0, \hstep]$ (Hinweis: der Defekt verschwindet an den R\"andern und erreicht sein Maximum $d \approx 6{,}013\cdot 10^{-5}$ nahe $t \approx 0{,}043\unit{s}$) und werten Sie die Gronwall-Schranke~\eqref{eq:II_2_gronwall_dense} (mit $L = 1$) bei $t = 0{,}1\unit{s}$ aus. Warum ist sie konservativer als die direkte Interpolationsschranke?
+\end{enumerate}
+\loesungsverweis{sol:II_2_4}
+\end{aufgabe}
+
+\end{uebungsblock}

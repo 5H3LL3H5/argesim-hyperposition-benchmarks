@@ -1,0 +1,261 @@
+% =============================================================================
+% Anhang E (Band III): Ausfuehrliche Musterloesungen zu allen Uebungsaufgaben
+% in Band III (Kapitel III.1--III.6 via Hook, Kapitel III.7--III.12 vollstaendig)
+% Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
+% =============================================================================
+
+\IfFileExists{book/canonical/appendices/appE_band3_p1_loesungen.tex}{%
+  \input{book/canonical/appendices/appE_band3_p1_loesungen.tex}%
+}{%
+  \IfFileExists{appE_band3_p1_loesungen.tex}{%
+    \input{appE_band3_p1_loesungen.tex}%
+  }{}%
+}
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~III.7}
+\label{sec:sol_III_7}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:III_7_1} (ARX-Normalgleichung und freier Rollout)}
+\label{sol:III_7_1}
+F\"ur $n = 1, 2, 3$ lautet die Designmatrix $\mat{\Phi}$ mit den Zeilen $(y_{n-1}, u_n)$ und der Zielvektor $\statevec{y}_{\mathrm{tgt}} = (y_1, y_2, y_3)\transpose$:
+\[
+  \mat{\Phi} = \begin{pmatrix} 0 & 1 \\ 0{,}5 & 1 \\ 1{,}2 & 2 \end{pmatrix},
+  \qquad
+  \statevec{y}_{\mathrm{tgt}} = \begin{pmatrix} 0{,}5 \\ 1{,}2 \\ 2{,}1 \end{pmatrix}.
+\]
+Daraus folgen die Normalgleichungen $\mat{\Phi}\transpose\mat{\Phi}\paramvec = \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}$:
+\begin{align*}
+  \mat{\Phi}\transpose\mat{\Phi}
+  &= \begin{pmatrix} 0^2 + 0{,}5^2 + 1{,}2^2 & 0 + 0{,}5 + 2{,}4 \\ 2{,}9 & 1^2 + 1^2 + 2^2 \end{pmatrix}
+  = \begin{pmatrix} 1{,}69 & 2{,}90 \\ 2{,}90 & 6{,}00 \end{pmatrix}, \\
+  \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}
+  &= \begin{pmatrix} 0 + 0{,}60 + 2{,}52 \\ 0{,}5 + 1{,}2 + 4{,}2 \end{pmatrix}
+  = \begin{pmatrix} 3{,}12 \\ 5{,}90 \end{pmatrix}.
+\end{align*}
+Mit $\det(\mat{\Phi}\transpose\mat{\Phi}) = 1{,}69\cdot 6 - 2{,}9^2 = 10{,}14 - 8{,}41 = 1{,}73$ ergibt sich exakt:
+\[
+  a_1 = \frac{3{,}12\cdot 6 - 5{,}90\cdot 2{,}9}{1{,}73} = \frac{1{,}61}{1{,}73} \approx 0{,}930636,
+  \qquad
+  b_0 = \frac{1{,}69\cdot 5{,}90 - 2{,}9\cdot 3{,}12}{1{,}73} = \frac{0{,}923}{1{,}73} \approx 0{,}533526.
+\]
+Der freie geschlossene Rollout ab $\hat{y}_0 = 0$ liefert:
+\begin{align*}
+  \hat{y}_1 &= 0{,}930636\cdot 0 + 0{,}533526\cdot 1 = 0{,}533526, \\
+  \hat{y}_2 &= 0{,}930636\cdot 0{,}533526 + 0{,}533526\cdot 1 = 1{,}030044, \\
+  \hat{y}_3 &= 0{,}930636\cdot 1{,}030044 + 0{,}533526\cdot 2 = 2{,}025648.
+\end{align*}
+
+\subsection*{L\"osung zu \aufgref{ex:III_7_2} (Rollout-Fehlerakkumulation)}
+\label{sol:III_7_2}
+Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollout_bound} ergibt:
+\begin{enumerate}[label=\alph*)]
+  \item $L_{\mathrm{r}} = 0{,}8$ (kontraktiv): $e_{20} \le 0{,}01 \frac{1 - 0{,}8^{20}}{1 - 0{,}8} = 0{,}05\,(1 - 0{,}011529) \approx 0{,}049424$ (beschr\"ankte S\"attigung gegen $\delta/(1 - L_{\mathrm{r}}) = 0{,}05$).
+  \item $L_{\mathrm{r}} = 1{,}0$ (neutral): $e_{20} \le 20 \cdot 0{,}01 = 0{,}200000$ (lineares Wachstum).
+  \item $L_{\mathrm{r}} = 1{,}15$ (leicht expansiv): $e_{20} \le 0{,}01 \frac{1{,}15^{20} - 1}{0{,}15} = 0{,}01 \frac{16{,}366537 - 1}{0{,}15} \approx 1{,}024436$ (\"uber das $100$-fache des Ein-Schritt-Fehlers).
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:III_7_3} (Amortisationsrechnung)}
+\label{sol:III_7_3}
+\begin{enumerate}[label=\alph*)]
+  \item Die Einmalkosten betragen $C_{\mathrm{Daten}} + C_{\mathrm{Train}} = 35{,}5\,\unit{s} + 18{,}5\,\unit{s} = 54{,}0\,\unit{s}$. Pro Anfrage spart das Surrogat $C_{\mathrm{Ref}} - C_{\mathrm{Inf}} = 0{,}012\,\unit{s} - 0{,}0012\,\unit{s} = 0{,}0108\,\unit{s}$. Nach \glref{eq:III_7_breakeven} folgt
+  \[
+    \breakeven = \frac{54{,}0\,\unit{s}}{0{,}0108\,\unit{s}} = 5\,000\text{ Anfragen}.
+  \]
+  \item Bei $C_{\mathrm{Inf}} = 15\,\unit{ms} > C_{\mathrm{Ref}} = 12\,\unit{ms}$ ist der Nenner negativ ($-3\,\unit{ms}$): Es existiert \emph{kein} Break-Even-Punkt ($\breakeven = \infty$); der klassische Referenzl\"oser ist f\"ur jede beliebige Anfragezahl schneller.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:III_7_4} (Leckagefreier Versuchsplan)}
+\label{sol:III_7_4}
+\textbf{Zwei Ursachen der T\"auschung:} (1) Durch zuf\"alliges Mischen \"uberlappender 64-Schritt-Fenster liegen nahezu identische Nachbarsamples im Training und im Test (massive zeitliche Datenleckage); (2) Teacher-Forcing misst nur den Ein-Schritt-Fehler statt des geschlossenen Langzeit-Rollouts.
+\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \texttt{ChronologicalGroupSplit} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; Auswertung aller Modelle im freien geschlossenen Rollout auf dem Testblock und Bericht von Laufzeit plus Datenprovenienz.
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~III.8}
+\label{sec:sol_III_8}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:III_8_1} (FNO2d- vs.\ TFNO2d-Parameterzahl)}
+\label{sol:III_8_1}
+\begin{enumerate}[label=\alph*)]
+  \item Jeder der zwei komplexen Gewichtstensoren hat die Form $(c_h, c_h, \kmax,1, \kmax,2) = (16, 16, 8, 8)$ und wegen Real- und Imagin\"arteil den Faktor $2$:
+  \[
+    P_{\mathrm{FNO}} = 2 \cdot (16 \cdot 16 \cdot 8 \cdot 8) \cdot 2 = 65\,536\text{ reelle Parameter.}
+  \]
+  \item Bei der Tucker-Faktorisierung besitzen die beiden Kerne zusammen $2 \cdot (8 \cdot 8 \cdot 4 \cdot 4) \cdot 2 = 4\,096$ reelle Zahlen, und die vier reellen Faktoren \texttt{u\_in}, \texttt{u\_out}, \texttt{u\_m1}, \texttt{u\_m2} umfassen $16\cdot 8 + 16\cdot 8 + 8\cdot 4 + 8\cdot 4 = 320$ Parameter:
+  \[
+    P_{\mathrm{TFNO}} = 4\,096 + 320 = 4\,416\text{ reelle Parameter} \quad (\text{nur } 6{,}74\,\% \text{ von } P_{\mathrm{FNO}}).
+  \]
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:III_8_2} (Parseval-Abbruchfehler am Dreieck)}
+\label{sol:III_8_2}
+Die Gesamtenergie in den Sinuskoeffizienten betr\"agt nach der gegebenen Reihe:
+\[
+  E_{\mathrm{ges}} = \sum_{m=0}^{\infty} \frac{64}{\pi^4 (2m+1)^4}
+  = \frac{64}{\pi^4}\cdot \frac{\pi^4}{96} = \frac{2}{3} \approx 0{,}666667.
+\]
+Behalten werden die Moden $k = 1$ ($m = 0$) und $k = 3$ ($m = 1$) mit Energieanteil $\frac{64}{\pi^4}(1 + \frac{1}{81}) = \frac{64\cdot 82}{81\pi^4} \approx 0{,}665134$. Die abgeschnittene Restenergie lautet $E_{\mathrm{rest}} = \frac{2}{3} - 0{,}665134 \approx 0{,}00153241$, sodass der relative $L^2$-Abbruchfehler gem\"a{\ss} \satzref{satz:III_8_parseval} exakt
+\[
+  \frac{\normt{(\eye - P_3)a}{2}}{\normt{a}{2}} = \sqrt{\frac{0{,}00153241}{0{,}666667}} \approx 0{,}047944 \;\; (4{,}794\,\%)
+\]
+betr\"agt --- v\"ollig unabh\"angig von der Zahl der Gitterpunkte!
+
+\subsection*{L\"osung zu \aufgref{ex:III_8_3} (Strang-Splitting vs.\ exakter Propagator)}
+\label{sol:III_8_3}
+F\"ur $\lambda = 2\pi^2 \approx 19{,}739209$, $T = 0{,}4$, $d_u = 0{,}03$, $d_v = 0{,}06$ und $\kappa = 1{,}25$ liefert \glref{eq:III_8_strang}:
+\begin{align*}
+  h_u &= \mathrm{e}^{-0{,}5\cdot 0{,}4\cdot 0{,}03\cdot 19{,}739209} \approx 0{,}888309, \\
+  h_v &= \mathrm{e}^{-0{,}5\cdot 0{,}4\cdot 0{,}06\cdot 19{,}739209} \approx 0{,}789093, \qquad
+  b = \frac{1 - \mathrm{e}^{-1{,}0}}{2} \approx 0{,}316060.
+\end{align*}
+Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}789093 \approx 0{,}2215453$. Gegen\"uber dem exakten Wert $E_{12} \approx 0{,}2220552$ betr\"agt die Abweichung lediglich $0{,}0005099$ ($0{,}23\,\%$). F\"ur hohe Moden w\"achst $\lambda \propto m^2 + n^2$ und damit der Kommutator $[\mat{D}, \mat{K}] \propto \lambda\kappa(d_v - d_u)$, sodass ein einzelner grober Strang-Schritt bei hohen Wellenzahlen deutlich ungenauer wird.
+
+\subsection*{L\"osung zu \aufgref{ex:III_8_4} (Architekturauswahl und Gegenproben)}
+\label{sol:III_8_4}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Kugelsph\"are:} \texttt{SFNO} (Kugelfl\"achenfunktionen vermeiden Polverzerrungen einer kartesischen FFT). Gegenprobe: Drehinvarianztest und Vergleich gegen spektrale Referenz auf feinerem Breiten-/L\"angengitter.
+  \item \textbf{Unregelm\"a{\ss}ige Tragfl\"ugel-Sensoren:} \texttt{GINO} (oder \texttt{FNOGNO}), da variable Geometrien und beliebige Sondenkoordinaten per Radius-Graph und Randabstand abgebildet werden. Gegenprobe: Vergleich gegen klassische Interpolation aus einem CFD-Gitter sowie verschobene Sensoren nahe der Grenzschicht.
+  \item \textbf{Konstante 2D-W\"armeleitung mit $N = 12$:} \texttt{ModalPhysicsOperator} (oder direkt klassisches \texttt{Strang-FD}/DST-I), weil die Sinusbasis exakte R\"ander einh\"alt und nur $3$ Parameter sch\"atzt; reine Deep-Learning-Operatoren scheitern bei $N = 12$ am Datenmangel. Gegenprobe: Test auf ungesehenen h\"oheren Moden $(3,2), (4,1)$.
+\end{enumerate}
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~III.9}
+\label{sec:sol_III_9}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:III_9_1} (Split-Conformal-Quantile)}
+\label{sol:III_9_1}
+F\"ur $n = 9$ Werte liefert \glref{eq:III_9_conformal_q}:
+\begin{itemize}
+  \item $\alpha = 0{,}10$: $k = \lceil (9 + 1)\cdot 0{,}90 \rceil = 9 \implies \conformalq = s_{(9)} = 1{,}90$.
+  \item $\alpha = 0{,}20$: $k = \lceil (9 + 1)\cdot 0{,}80 \rceil = 8 \implies \conformalq = s_{(8)} = 1{,}40$.
+\end{itemize}
+Bei $\hat{\mu} = 2{,}50$ und $\hat{\sigma} = 0{,}15$ lautet das $80\,\%$-Intervall:
+\[
+  C = [2{,}50 - 1{,}40\cdot 0{,}15;\; 2{,}50 + 1{,}40\cdot 0{,}15] = [2{,}29;\; 2{,}71].
+\]
+
+\subsection*{L\"osung zu \aufgref{ex:III_9_2} (Symplektische Modenrotation vs.\ Reset)}
+\label{sol:III_9_2}
+\begin{enumerate}[label=\alph*)]
+  \item Bei $\omega = 4\pi\,\unit{s}^{-1}$ und $t = 8\cdot 0{,}025\,\unit{s} = 0{,}20\,\unit{s}$ betr\"agt die Gesamtphase $\omega t = 0{,}8\pi\,\unit{rad}$ ($144^\circ$). Die exakte Drehung~\eqref{eq:III_9_wave_symplectic} erh\"alt die Energie und liefert $q(0{,}20) = \cos(0{,}8\pi) \approx -0{,}809017$.
+  \item Setzt man nach jedem Schritt $v = 0$, ergibt sich nach $8$ Schritten der v\"ollig falsche positive Wert $q_8 = \cos(4\pi\cdot 0{,}025)^8 = \cos(0{,}1\pi)^8 \approx 0{,}951057^8 \approx +0{,}669346$ --- Energieverlust und Vorzeichenfehler!
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:III_9_3} (Scharfes duales Fehlerzertifikat)}
+\label{sol:III_9_3}
+Es gilt $\res = \statevec{f} - \mat{K}\tilde{\statevec{u}} = (3, 3)\transpose - (2{,}7;\, 2{,}7)\transpose = (0{,}3;\, 0{,}3)\transpose$ und $\mat{K}\transpose\dualhat = \begin{psmallmatrix} 4 & -1 \\ -1 & 4 \end{psmallmatrix}\begin{psmallmatrix} 4/15 \\ 1/15 \end{psmallmatrix} = \begin{psmallmatrix} 15/15 \\ 0 \end{psmallmatrix} = \begin{psmallmatrix} 1 \\ 0 \end{psmallmatrix} = \statevec{\ell}$, also $\statevec{d} = \statevec{\ell} - \mat{K}\transpose\dualhat = (0, 0)\transpose$. Damit folgt
+\[
+  q = \statevec{\ell}\transpose\tilde{\statevec{u}} + \dualhat\transpose\res = 0{,}90 + \frac{4}{15}\cdot 0{,}3 + \frac{1}{15}\cdot 0{,}3 = 0{,}90 + 0{,}10 = 1{,}000000,
+\]
+und die Schranke $\normt{\statevec{d}}{1}\normt{\res}{\infty} = 0 \cdot 0{,}3 = 0$. Da $\dualhat$ hier exakt die adjungierte Gleichung $\mat{K}\transpose\statevec{z} = \statevec{\ell}$ l\"ost, kompensiert die duale Korrektur $\dualhat\transpose\res$ den gesamten primalen Fehler exakt!
+
+\subsection*{L\"osung zu \aufgref{ex:III_9_4} (Dreistufiger Hybrid-Schutz unter OOD)}
+\label{sol:III_9_4}
+(1) Kalibrierung eines spektral-energetischen OOD-Detektors~\eqref{eq:III_9_ood_score} auf den glatten Trainingspulsen, der steile Hochfrequenzkanten sofort erkennt und $\blendalpha$ gegen $0$ senkt; (2) harte Lagrange-Projektion~\eqref{eq:III_9_lagrange_proj} bzw.\ Positivit\"ats- und Massenprojektion auf alle Zwischenausgaben; (3) Umschalten auf den verifizierten konservativen TVD-FV-L\"oser, sobald $\oodscore > \tau_2$ oder das Massen-/Positivit\"atsresiduum verletzt ist. Im Labor werden In-Distribution- und OOD-Fehler getrennt gegen die feine FV-Referenz, die Ausl\"osequote des Fallbacks sowie das gemeinsame Kostenbudget (inklusive Pr\"uf- und R\"uckfallzeit) gemessen.
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~III.10}
+\label{sec:sol_III_10}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:III_10_1} (POD-Energie und Eckart--Young)}
+\label{sol:III_10_1}
+Die quadrierten Singul\"arwerte lauten $\singval_k^2 = (100,\, 9,\, 1,\, 0{,}04,\, 0{,}0025)$, ihre Summe ist $E_{\mathrm{ges}} = 110{,}0425$. Daraus folgen gem\"a{\ss} \satzref{satz:III_10_eckart_young}:
+\[
+  \eta_1 = \frac{100}{110{,}0425} \approx 90{,}874\,\%, \quad
+  \eta_2 = \frac{109}{110{,}0425} \approx 99{,}053\,\%, \quad
+  \eta_3 = \frac{110}{110{,}0425} \approx 99{,}961\,\%.
+\]
+F\"ur $r = 2$ betr\"agt der exakte Frobenius-Projektionsfehler $\sqrt{1 + 0{,}04 + 0{,}0025} = \sqrt{1{,}0425} \approx 1{,}021029$ und der relative Frobeniusfehler $1{,}021029 / \sqrt{110{,}0425} \approx 0{,}097332$ ($9{,}733\,\%$).
+
+\subsection*{L\"osung zu \aufgref{ex:III_10_2} (Galerkin-Projektion)}
+\label{sol:III_10_2}
+Nach \glref{eq:III_10_galerkin_rom} mit $\podbasis_1 = \frac{1}{\sqrt{2}}(1, 1)\transpose$ gilt:
+\[
+  \mat{A}\podbasis_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} -1 \\ -1 \end{pmatrix} = -\podbasis_1
+  \implies A_1 = \podbasis_1\transpose\mat{A}\podbasis_1 = -1,\qquad
+  B_1 = \podbasis_1\transpose\mat{B} = \frac{1}{\sqrt{2}} \approx 0{,}707107.
+\]
+Der Eigenwert des reduzierten Systems ist $\lambda_r = -1 < 0$ (stabil). Da $\podbasis_1$ exakt ein Eigenvektor von $\mat{A}$ ist, betr\"agt das volle Residuum bei $z = 1, u = 0$: $\res_{\mathrm{FOM}} = \podbasis_1(A_1\cdot 1) - \mat{A}\podbasis_1 = -\podbasis_1 - (-\podbasis_1) = \zero$.
+
+\subsection*{L\"osung zu \aufgref{ex:III_10_3} (PBH-Test und station\"ares Kalman-Filter)}
+\label{sol:III_10_3}
+F\"ur $\lambda_2 = 0{,}5$ lautet die PBH-Matrix $\begin{psmallmatrix} 0{,}5 - 0{,}8 & 0 \\ 0 & 0 \\ 1 & 0 \end{psmallmatrix} = \begin{psmallmatrix} -0{,}3 & 0 \\ 0 & 0 \\ 1 & 0 \end{psmallmatrix}$, deren zweite Spalte identisch null ist ($\mathrm{rang} = 1 < 2$, nicht beobachtbar: der zweite Zustand ist f\"ur den Sensor unsichtbar).
+
+F\"ur das skalare Filter ($a = c = 1$, $q = 0{,}09$, $r = 0{,}16$) erf\"ullt die station\"are Pr\"adiktionskovarianz $p_{\mathrm{pred}} = p_{\mathrm{post}} + q = \frac{p_{\mathrm{pred}}\,r}{p_{\mathrm{pred}} + r} + q$, also $p_{\mathrm{pred}}^2 - q\,p_{\mathrm{pred}} - q\,r = 0$:
+\[
+  p_{\mathrm{pred}} = \frac{0{,}09 + \sqrt{0{,}0081 + 4\cdot 0{,}09\cdot 0{,}16}}{2}
+  = \frac{0{,}09 + \sqrt{0{,}0657}}{2} \approx 0{,}173160,
+\]
+woraus $K_\infty = \frac{0{,}173160}{0{,}173160 + 0{,}16} \approx 0{,}519750$ und $p_{\mathrm{post},\infty} = (1 - K_\infty)p_{\mathrm{pred}} \approx 0{,}083160$ folgen.
+
+\subsection*{L\"osung zu \aufgref{ex:III_10_4} (Grenze der St\"orgr\"o{\ss}enerweiterung)}
+\label{sol:III_10_4}
+Auswertung der PBH-Matrix~\eqref{eq:III_10_pbh} bei $\lambda = 1$ f\"ur $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ ergibt:
+\[
+  \mat{M}_{\mathrm{PBH}}(1) = \begin{pmatrix} \eye_n - \mat{A} & -\mat{B}_d \\ \zero & \zero_{n_d \times n_d} \\ \mat{C} & \mat{C}_d \end{pmatrix} \in \R^{(n + n_d + p) \times (n + n_d)}.
+\]
+Die mittleren $n_d$ Blockzeilen sind identisch null; damit bleiben h\"ochstens $n + p$ nichttriviale Zeilen \"ubrig. F\"ur vollen Spaltenrang $n + n_d$ muss daher zwingend $n + n_d \le n + p \implies n_d \le p$ gelten. Bei $p = 1$ Ausgangssensor l\"asst sich h\"ochstens eine unabh\"angige konstante St\"orgr\"o{\ss}e beobachtbar rekonstruieren.
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~III.11}
+\label{sec:sol_III_11}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:III_11_1} (Station\"arer Kranwinkel unter Seitenwind)}
+\label{sol:III_11_1}
+Analog zu \bspref{bsp:III_11_qp_hand} folgt aus $\dot{x}_c = \ddot{x}_c = \dot{\alpha} = \ddot{\alpha} = 0$ durch Addition von Katzen- und Pendelgleichung $-g\swayalpha_{\mathrm{ss}} + f_d/m_l = 0$:
+\[
+  \swayalpha_{\mathrm{ss}} = \frac{-60\,\unit{N}}{80\,\unit{kg}\cdot 9{,}81\,\unit{m/s^2}} \approx -0{,}076453\,\unit{rad} \; (-4{,}3804^\circ),
+  \qquad
+  u_{\mathrm{ss}} = -f_d = +60{,}0\,\unit{N}.
+\]
+Die resultierende Lastposition betr\"agt $x_{\mathrm{Last,ss}} = 5{,}0\,\unit{m} + 4{,}0\,\unit{m}\cdot\sin(-0{,}076453) \approx 4{,}694487\,\unit{m}$.
+
+\subsection*{L\"osung zu \aufgref{ex:III_11_2} (2-Schritt-MPC mit neuer Anfangsauslenkung)}
+\label{sol:III_11_2}
+Da $\statevec{x}_0 = (-0{,}2;\, 0)\transpose = 0{,}2\cdot(-1, 0)\transpose$ exakt ein F\"unftel des Startzustands aus \bspref{bsp:III_11_qp_hand} ist und $\mat{H}$ unver\"andert bleibt, skaliert $\statevec{g}$ linear auf $\statevec{g} = (-1{,}00;\, -0{,}25)\transpose$ und die unbeschr\"ankte L\"osung auf
+\[
+  u_0^\ast \approx +0{,}564827\,\unit{N}, \qquad u_1^\ast \approx -0{,}308087\,\unit{N}.
+\]
+Unter der Boxgrenze $\abs{u_j} \le 0{,}5\,\unit{N}$ ist $u_0^\ast$ unzul\"assig; die Projektion liefert $u_0 = +0{,}50\,\unit{N}$ (und wegen der R\"uckkopplung \"uber $H_{12} > 0$ verschiebt sich das zugeh\"orige optimale $u_1$ leicht weiter nach negativ/kleiner innerhalb $[-0{,}5; 0{,}5]$).
+
+\subsection*{L\"osung zu \aufgref{ex:III_11_3} (Regelung auf Lastposition)}
+\label{sol:III_11_3}
+Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$, also $\mat{C}_{\mathrm{track}} = (1,\; 0,\; r,\; 0,\; 0)$ (genau so implementiert in \texttt{C13OffsetFreeMPC(..., track\_load=True)}). Bei $f_d = -40\,\unit{N}$, $m_l = 100\,\unit{kg}$, $r = 5{,}0\,\unit{m}$ gilt $\swayalpha_{\mathrm{ss}} \approx -0{,}040775\,\unit{rad}$. Um $x_{\mathrm{Last}} = 3{,}0\,\unit{m}$ einzuhalten, stellt der Offset-free MPC die Laufkatze exakt um $+r\abs{\swayalpha_{\mathrm{ss}}} \approx +0{,}203874\,\unit{m}$ weiter nach rechts auf $\cartx^{\mathrm{ss}} \approx 3{,}203874\,\unit{m}$ (nichtlinear mit $\sin$: $3{,}203817\,\unit{m}$).
+
+\subsection*{L\"osung zu \aufgref{ex:III_11_4} (POD-ROM + Offset-free MPC am Batterie-/Ofenmodell)}
+\label{sol:III_11_4}
+(1) Erzeuge Temperatur-Snapshots f\"ur charakteristische Heizprofile und konstruiere per SVD eine Rang-$r$-POD-Basis ($\eta_r \ge 0{,}999$) samt Galerkin-ROM $(\mat{A}_r, \mat{B}_r)$ und ZOH-Diskretisierung auf $\dt = 0{,}05\,\unit{s}$. (2) Projiziere die zwei Thermistor-Sensoren $\mat{C}_{\mathrm{rom}} = \mat{C}_{\mathrm{full}}\podbasis_r$, pr\"ufe die PBH-Beobachtbarkeit f\"ur $n_d \le 2$ konstante St\"orgr\"o{\ss}en und sch\"atze $(\hat{\podcoord}_k, \disthat_k)$ mittels Joseph-Kalman-Filter. (3) L\"ose das beschr\"ankte Offset-free MPC-QP um $(\podcoord_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$. Liegt die reale K\"uhlungsst\"orung jedoch stark im abgeschnittenen orthogonalen Komplement $(\eye - \podbasis_r\podbasis_r\transpose)$, sieht die Projektion $\podbasis_r\transpose\statevec{d}$ nur einen Bruchteil oder die falsche r\"aumliche Verteilung; der Regler zwingt dann zwar die gemessenen Thermistoren auf den Sollwert, kann aber entfernte ungemessene Knoten thermisch verfehlen.
+
+% =============================================================================
+\section{Musterl\"osungen zu Kapitel~III.12}
+\label{sec:sol_III_12}
+% =============================================================================
+
+\subsection*{L\"osung zu \aufgref{ex:III_12_1} (Leistungsprofile und Gewichts-Crossover)}
+\label{sol:III_12_1}
+\begin{enumerate}[label=\alph*)]
+  \item Die gewichteten Kostenfaktoren lauten $C_{S_1}(p) = 1{,}0\,p + 4{,}0(1 - p) = 4 - 3p$ und $C_{S_2}(p) = 2{,}5\,p + 1{,}0(1 - p) = 1 + 1{,}5p$. Ungleichung $4 - 3p < 1 + 1{,}5p \iff 3 < 4{,}5p \iff p > 2/3 \approx 0{,}6667$.
+  \item Aus \glref{eq:III_12_dolan_more} mit $|P| = 2$ folgen:
+  \begin{align*}
+    \rho_{S_1}(1{,}0) &= 0{,}5, & \rho_{S_1}(2{,}5) &= 0{,}5, & \rho_{S_1}(4{,}0) &= 1{,}0; \\
+    \rho_{S_2}(1{,}0) &= 0{,}5, & \rho_{S_2}(2{,}5) &= 1{,}0, & \rho_{S_2}(4{,}0) &= 1{,}0.
+  \end{align*}
+  Obwohl beide gleich oft gewinnen ($\rho(1) = 0{,}5$), erreicht $S_2$ bereits bei $\tau = 2{,}5$ die volle Zuverl\"assigkeit $1{,}0$.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:III_12_2} (End-to-End-Auswahl f\"ur drei Industrieprobleme)}
+\label{sol:III_12_2}
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Wechselrichter mit Diode:} Steife hybride DAE bzw.\ schaltende ODE $\implies$ L-stabiles implizites Verfahren (\texttt{Radau~IIA} oder \texttt{ESDIRK32}) mit dichter Ausgabe und \texttt{brentq}-Ereignislokalisierung, Neustart der BDF-/FSAL-Historie an jedem Diodenknick, Gegenprobe mit \texttt{IDAS} und \texttt{LIQSS-BDF}.
+  \item \textbf{Batteriepaket-Echtzeitregelung:} $n = 3\,000$ Knoten $\to$ Snapshot-POD + Galerkin-ROM auf $r \approx 10$--$15$ Moden ($\dt = 50\,\unit{ms}$), Kalman-Filter mit $n_d \le 2$ St\"orsch\"atzern (PBH-gepr\"uft) und \texttt{OffsetFreeMPC} mit harten Stromgrenzen; Verifikation gegen das volle FEM-Modell im geschlossenen Kreis.
+  \item \textbf{10\,000 Diffusionen auf konstantem $65\times 65$-Gitter:} Break-Even-Pr\"ufung zeigt bei $m = 10\,000$ m\"ogliche Amortisation; wegen bekannter linearer PDE auf Rechteckgitter eignet sich \texttt{ModalPhysicsOperator} bzw.\ direktes DST-I-Strang-Splitting (oder \texttt{FNO2d} nur nach Kostenmessung gegen den schnellen DST-I-Referenzl\"oser!). Verifikation auf zur\"uckgehaltenem Parameter-Split.
+\end{enumerate}
+
+\subsection*{L\"osung zu \aufgref{ex:III_12_3} (Traceability-Audit-Plan)}
+\label{sol:III_12_3}
+Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSplit} mit Hash-Pr\"ufung gegen Datenleckage; (2) vollst\"andige Kostenbilanz~\eqref{eq:III_7_breakeven} inklusive Datenerzeugung, Training und Vor-/Nachprojektion gegen den optimierten C++20-L\"oser mit identischer Thread-Pinning-Einstellung (\texttt{OMP\_NUM\_THREADS=1}); (3) identische Genauigkeitsbudgets $\Score \le 1$ auf einer unabh\"angigen gitterkonvergierten Referenz (nicht nur auf dem groben Trainingsgitter); (4) Pr\"ufung physikalischer Invarianten (Divergenzfreiheit, Wandhaftung, Massen-/Energieerhaltung); (5) OOD-Stresstests au{\ss}erhalb der Trainingsparameter inklusive R\"uckfallnachweis und Signierung \"uber Git-Commit, Seed und Daten-SHA-256.
