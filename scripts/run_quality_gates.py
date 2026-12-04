@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -174,11 +176,18 @@ def resolve_toolchain(gate: str = "all") -> dict[str, Any]:
         "ARGESIM_DAE_PYTHON",
         [ROOT / ".venv-dae" / "bin" / "python"],
     )
+    sciml_required = ("torch", "neuralop", "numpy", "scipy")
+    sciml_missing = (
+        [pkg for pkg in sciml_required if not _can_import(sciml_python, pkg)]
+        if need_sciml
+        else None
+    )
     return {
         "python": sys.executable,
         "ruff": ruff_bin,
         "sciml_python": sciml_python,
-        "sciml_has_torch": _can_import(sciml_python, "torch") if need_sciml else None,
+        "sciml_has_torch": ("torch" not in sciml_missing) if sciml_missing is not None else None,
+        "sciml_missing_packages": sciml_missing,
         "dae_python": dae_python,
         "dae_has_casadi": _can_import(dae_python, "casadi") if need_dae else None,
         "gxx": shutil.which("g++"),
@@ -209,6 +218,7 @@ def _run_step(
     timeout_s: int = 120,
     missing_reason: str | None = None,
     missing_code: int = EXIT_ENV_BLOCKER,
+    preserve_env_blocker: bool = False,
 ) -> dict[str, Any]:
     if cmd is None or not cmd[0]:
         return {
@@ -240,7 +250,12 @@ def _run_step(
             check=False,
         )
         dt = round(time.perf_counter() - t0, 3)
-        code = EXIT_PASS if proc.returncode == 0 else EXIT_FAIL
+        if proc.returncode == 0:
+            code = EXIT_PASS
+        elif preserve_env_blocker and proc.returncode == EXIT_ENV_BLOCKER:
+            code = EXIT_ENV_BLOCKER
+        else:
+            code = EXIT_FAIL
         return {
             "name": name,
             "command": cmd,
@@ -392,13 +407,31 @@ def run_numerical_gate(
             "test_differential_*.py",
         ]
     )
+    run_dae_separately = bool(
+        toolchain.get("dae_has_casadi")
+        and toolchain.get("dae_python")
+        and "tests.test_dae" in test_modules
+    )
+    core_test_modules = (
+        [m for m in test_modules if m != "tests.test_dae"]
+        if run_dae_separately
+        else test_modules
+    )
     steps: list[dict[str, Any]] = [
         _run_step(
             "numerical_verification_unittest",
-            [py, "-m", "unittest", *test_modules],
+            [py, "-m", "unittest", *core_test_modules],
             timeout_s=240,
         )
     ]
+    if run_dae_separately:
+        steps.append(
+            _run_step(
+                "dae_casadi_unittest",
+                [toolchain["dae_python"], "-m", "unittest", "tests.test_dae"],
+                timeout_s=240,
+            )
+        )
     kernels_dir = ROOT / "argesim_benchmarks" / "kernels"
     if kernels_dir.is_dir():
         build_script = kernels_dir / "build_kernels.py"
@@ -499,6 +532,45 @@ def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
     lab_dirs = sorted(
         p for p in labs_dir.iterdir() if p.is_dir() and not p.name.startswith("_")
     )
+    sha_t0 = time.perf_counter()
+    sha_failures: list[str] = []
+    sha_checked = 0
+    for lab in lab_dirs:
+        sums_file = lab / "results" / "SHA256SUMS"
+        if not sums_file.is_file():
+            sha_failures.append(f"{lab.name}: missing results/SHA256SUMS")
+            continue
+        for raw_line in sums_file.read_text(encoding="ascii").splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            expected_sha, rel_path = line.split("  ", 1)
+            target = lab / rel_path
+            if not target.is_file():
+                sha_failures.append(f"{lab.name}: missing {rel_path}")
+                continue
+            actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+            if actual_sha != expected_sha:
+                sha_failures.append(f"{lab.name}: mismatch {rel_path}")
+            sha_checked += 1
+    sha_dt = round(time.perf_counter() - sha_t0, 3)
+    steps.append(
+        {
+            "name": "lab_sha256sums_verify",
+            "command": None,
+            "exit_code": EXIT_FAIL if sha_failures else EXIT_PASS,
+            "status": "FAIL" if sha_failures else "PASS",
+            "duration_s": sha_dt,
+            "note": (
+                f"Verified {sha_checked} SHA256SUMS entries across {len(lab_dirs)} labs"
+                if not sha_failures
+                else "; ".join(sha_failures[:10])
+            ),
+            "stdout_tail": "",
+            "stderr_tail": "\n".join(sha_failures),
+        }
+    )
+
     for lab in lab_dirs:
         missing = [item for item in required_11 if not (lab / item).exists()]
         has_impl = (lab / "impl.py").is_file() or (lab / "impl.cpp").is_file()
@@ -539,13 +611,16 @@ def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
 def run_scientific_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
     steps: list[dict[str, Any]] = []
     sciml_py = toolchain["sciml_python"]
-    if not toolchain["sciml_has_torch"]:
+    missing = list(toolchain.get("sciml_missing_packages") or [])
+    if not toolchain.get("sciml_has_torch") and "torch" not in missing:
+        missing.insert(0, "torch")
+    if missing:
         steps.append(
             _run_step(
-                "sciml_torch_runtime",
+                "sciml_runtime_preflight",
                 None,
                 missing_reason=(
-                    f"torch not importable in SciML interpreter ({sciml_py}); "
+                    f"Missing required scientific package(s) {missing} in SciML interpreter ({sciml_py}); "
                     "set ARGESIM_SCIML_PYTHON or create .venv-sciml"
                 ),
                 missing_code=EXIT_ENV_BLOCKER,
@@ -631,7 +706,7 @@ def run_publication_gate(
         steps.append(
             _run_step(
                 "verify_published_pdf_native",
-                [py, "scripts/build_studienbuch.py", "--verify-pdf"],
+                [py, "scripts/build_studienbuch.py", "--verify-pdf", "--volume", "all"],
             )
         )
     else:
@@ -644,63 +719,112 @@ def run_publication_gate(
                     "--rm",
                     "-v",
                     f"{ROOT}:/work:ro",
+                    "-w",
+                    "/work",
                     DOCKER_BOOK_IMAGE,
                     "python3",
                     "scripts/build_studienbuch.py",
                     "--verify-pdf",
+                    "--volume",
+                    "all",
                 ],
                 timeout_s=180,
             )
         )
 
     masters_dir = ROOT / "book" / "masters"
-    if masters_dir.is_dir() and any(masters_dir.glob("*.tex")):
-        builder = ROOT / "book" / "build" / "build_books.py"
-        if builder.is_file():
+    builder = ROOT / "book" / "build" / "build_books.py"
+    volume_names = (
+        "ARGESIM_Band_I_Grundlagen.pdf",
+        "ARGESIM_Band_II_Solvertechnik.pdf",
+        "ARGESIM_Band_III_Anwendungen.pdf",
+        "ARGESIM_SOLVER_STUDY.pdf",
+    )
+
+    with tempfile.TemporaryDirectory(prefix="argesim-pub-gate-") as tmp_pub:
+        stage_out = Path(tmp_pub)
+        if masters_dir.is_dir() and any(masters_dir.glob("*.tex")) and builder.is_file():
+            build_step = _run_step(
+                "canonical_book_build",
+                [py, str(builder), "--output-dir", str(stage_out)],
+                timeout_s=900,
+                preserve_env_blocker=True,
+            )
+            steps.append(build_step)
+            pdf_targets = [
+                stage_out / name for name in volume_names if (stage_out / name).is_file()
+            ]
+            if not pdf_targets:
+                pdf_targets = [
+                    ROOT / "docs" / name
+                    for name in volume_names
+                    if (ROOT / "docs" / name).is_file()
+                ]
+        elif masters_dir.is_dir() and any(masters_dir.glob("*.tex")):
+            pdf_targets = [
+                ROOT / "docs" / name
+                for name in volume_names
+                if (ROOT / "docs" / name).is_file()
+            ]
+        else:
+            pdf_targets = [ROOT / "docs" / "ARGESIM_SOLVER_STUDY.pdf"]
+
+        for pdf_path in pdf_targets:
+            if not pdf_path.is_file():
+                continue
+            page_spec = "all" if (full_pdf or masters_dir.is_dir()) else "1-5"
+            if not native_ok and docker_ok:
+                resolved_pdf = pdf_path.resolve()
+                resolved_root = ROOT.resolve()
+                if resolved_pdf.is_relative_to(resolved_root):
+                    mounts = ["-v", f"{resolved_root}:/work:ro"]
+                    container_pdf = f"/work/{resolved_pdf.relative_to(resolved_root).as_posix()}"
+                else:
+                    mounts = [
+                        "-v",
+                        f"{resolved_root}:/work:ro",
+                        "-v",
+                        f"{resolved_pdf.parent}:/stage_out:ro",
+                    ]
+                    container_pdf = f"/stage_out/{resolved_pdf.name}"
+                cmd = [
+                    str(toolchain["docker"]),
+                    "run",
+                    "--rm",
+                    *mounts,
+                    "-w",
+                    "/work",
+                    DOCKER_BOOK_IMAGE,
+                    "python3",
+                    "scripts/render_pdf_pages.py",
+                    container_pdf,
+                    "--pages",
+                    page_spec,
+                    "--dpi",
+                    "72",
+                    "--require-german-umlauts",
+                    "--pymupdf",
+                ]
+            else:
+                cmd = [
+                    py,
+                    "scripts/render_pdf_pages.py",
+                    str(pdf_path),
+                    "--pages",
+                    page_spec,
+                    "--dpi",
+                    "72",
+                    "--require-german-umlauts",
+                    "--pymupdf",
+                ]
             steps.append(
                 _run_step(
-                    "canonical_book_build",
-                    [py, str(builder)],
-                    timeout_s=300,
+                    f"pdf_visual_text_check_{pdf_path.stem}",
+                    cmd,
+                    timeout_s=600,
+                    preserve_env_blocker=True,
                 )
             )
-        pdf_targets = [
-            ROOT / "docs" / name
-            for name in (
-                "ARGESIM_Band_I_Grundlagen.pdf",
-                "ARGESIM_Band_II_Solvertechnik.pdf",
-                "ARGESIM_Band_III_Anwendungen.pdf",
-                "ARGESIM_SOLVER_STUDY.pdf",
-            )
-            if (ROOT / "docs" / name).is_file()
-        ]
-    else:
-        pdf_targets = [ROOT / "docs" / "ARGESIM_SOLVER_STUDY.pdf"]
-
-    for pdf_path in pdf_targets:
-        if not pdf_path.is_file():
-            continue
-        cmd = [
-            py,
-            "scripts/render_pdf_pages.py",
-            str(pdf_path),
-            "--pages",
-            "all" if (full_pdf or masters_dir.is_dir()) else "1-5",
-            "--dpi",
-            "72",
-            "--require-german-umlauts",
-        ]
-        if not native_ok and docker_ok:
-            cmd.append("--docker-pymupdf")
-        else:
-            cmd.append("--pymupdf")
-        steps.append(
-            _run_step(
-                f"pdf_visual_text_check_{pdf_path.stem}",
-                cmd,
-                timeout_s=240,
-            )
-        )
 
     code = _aggregate_code(steps)
     return {
@@ -944,6 +1068,14 @@ def main(argv: list[str] | None = None) -> int:
         f"Gate '{args.gate}': {report['status']} (exit {code}, {report['duration_s']:.2f}s) "
         f"-> {args.output_dir / (args.gate + '_report.json')}"
     )
+    if code != 0:
+        for step in report.get("steps", []):
+            if step.get("status") in {"FAIL", "ENV_BLOCKER"}:
+                note = str(step.get("note") or "").strip()
+                stderr_tail = str(step.get("stderr_tail") or "").strip()[-500:]
+                parts = [p for p in (note, stderr_tail) if p]
+                detail = " | ".join(parts) if parts else "no details"
+                print(f"  [{step['status']}] {step['name']}: {detail}")
     return code
 
 

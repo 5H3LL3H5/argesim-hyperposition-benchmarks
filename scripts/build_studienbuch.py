@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import runpy
 import sys
@@ -99,7 +100,7 @@ def canonical_source_files() -> list[Path]:
             if (
                 path.is_file()
                 and not _is_ignored(path.relative_to(FIGURES).parts)
-                and path.suffix in {".py", ".csv"}
+                and path.suffix in {".py", ".csv", ".pdf", ".svg"}
             ):
                 files.append(path)
     if LABS.is_dir():
@@ -373,16 +374,18 @@ def _collect_solver_copies(
         Path("rechenlabor/kavitaet_vollgitter/basis/original"),
         Path("rechenlabor/kavitaet_kleingitter/original"),
     ):
-        init_src = ROOT / "argesim_benchmarks" / "__init__.py"
-        if init_src.is_file():
-            _add_unique(
-                entries,
-                (directory / "argesim_benchmarks/__init__.py").as_posix(),
-                init_src.read_bytes(),
-            )
-        for name in ("_polynomial.py", "advanced_qss.py", "qss.py"):
-            rel = Path("argesim_benchmarks/solvers") / name
-            _add_unique(entries, (directory / rel).as_posix(), (ROOT / rel).read_bytes())
+        for pkg_name in ("argesim_benchmarks", "nsa_devs"):
+            pkg_root = ROOT / pkg_name
+            for path in sorted(pkg_root.rglob("*")):
+                rel = path.relative_to(ROOT)
+                if pkg_name == "argesim_benchmarks" and rel.parts[1] == "experiments":
+                    continue
+                if (
+                    path.is_file()
+                    and not _is_ignored(path.relative_to(pkg_root).parts)
+                    and path.suffix in {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
+                ):
+                    _add_unique(entries, (directory / rel).as_posix(), path.read_bytes())
 
     regression = "test_qss_calendar_regressions.py"
     _add_unique(
@@ -390,6 +393,11 @@ def _collect_solver_copies(
         (AUDIT / "programme" / regression).as_posix(),
         (ROOT / "tests" / regression).read_bytes(),
     )
+
+
+def _publish_replace(src: Path, dest: Path) -> None:
+    os.chmod(src, 0o644)
+    src.replace(dest)
 
 
 def _write_entries_zip(
@@ -405,7 +413,7 @@ def _write_entries_zip(
             for name in sorted(entries):
                 data, compression = entries[name]
                 write_entry(archive, name, data, compression=compression)
-        tmp_path.replace(path)
+        _publish_replace(tmp_path, path)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
@@ -439,7 +447,7 @@ def assemble_laborquellen(path: Path = LABORQUELLEN_ZIP) -> None:
                     rel = (Path("rechenlabor") / lab_dir.name / src.relative_to(res_dir)).as_posix()
                     _add_unique(entries, rel, src.read_bytes())
 
-    # Overlay legacy checkout rechenlabor/ files where exact historical hashes apply.
+    # Include explicitly retained historical archive docs/datasets only where not in labs/.
     for rel_dir in (
         AUDIT / "quellen",
         Path("rechenlabor/messplanung/projekt"),
@@ -454,7 +462,9 @@ def assemble_laborquellen(path: Path = LABORQUELLEN_ZIP) -> None:
         if src_dir.is_dir():
             for src in sorted(src_dir.rglob("*")):
                 if src.is_file() and not _is_ignored(src.relative_to(src_dir).parts):
-                    _add_unique(entries, src.relative_to(EDITION).as_posix(), src.read_bytes())
+                    rel_posix = src.relative_to(EDITION).as_posix()
+                    if rel_posix not in entries:
+                        _add_unique(entries, rel_posix, src.read_bytes())
 
     _collect_core_bachelor_entries(entries)
     _collect_solver_copies(entries, include_package=False)
@@ -479,6 +489,15 @@ def core_lab(path: Path) -> None:
     )
     _collect_lab_tree(entries, lab_tuple)
     _collect_solver_copies(entries, include_package=True)
+
+    # Include historical chapter/manuscript sources needed by rechenlabor/pdes_partitionierung/nachweis.py.
+    for doc_rel, compression in (
+        ("kapitel/16.md", zipfile.ZIP_DEFLATED),
+        (MANUSCRIPT, zipfile.ZIP_BZIP2),
+    ):
+        doc_path = EDITION / doc_rel
+        if doc_path.is_file():
+            _add_unique(entries, doc_rel, doc_path.read_bytes(), compression=compression)
 
     # Include legacy rechenlabor/ layout for standalone cavity/PDES/QSS scripts.
     separate_fields = {
@@ -519,14 +538,44 @@ def core_lab(path: Path) -> None:
 
 
 def operator_lab(path: Path) -> None:
-    """Assemble ARGESIM_Operatoren_Vergleichsstudie.zip from labs/ and sciml/."""
+    """Assemble ARGESIM_Operatoren_Vergleichsstudie.zip from labs/, sciml/, and field archives."""
     entries: dict[str, tuple[bytes, int]] = {}
-    _collect_lab_tree(entries, ("modaloperator", "cp2_operatoren", "codano"))
+    lab_names = ("modaloperator", "cp2_operatoren", "codano")
+    _collect_lab_tree(entries, lab_names)
     modal_legacy = EDITION / MODAL
     if modal_legacy.is_dir():
         for src in sorted(modal_legacy.rglob("*")):
             if src.is_file() and not _is_ignored(src.relative_to(modal_legacy).parts):
                 _add_unique(entries, src.relative_to(EDITION).as_posix(), src.read_bytes())
+    index_path = PACKAGES / "Feldpakete.json"
+    if index_path.is_file():
+        full_index = json.loads(index_path.read_text(encoding="utf-8"))
+        required_archives: list[str] = []
+        for lab_name in lab_names:
+            cfg_path = LABS / lab_name / "config" / "lab_config.json"
+            if cfg_path.is_file():
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                for arc in cfg.get("field_archives") or ():
+                    if arc not in required_archives:
+                        required_archives.append(str(arc))
+        sub_index = {
+            arc: full_index[arc] for arc in required_archives if arc in full_index
+        }
+        if sub_index:
+            _add_unique(
+                entries,
+                index_path.relative_to(ROOT).as_posix(),
+                (json.dumps(sub_index, indent=2) + "\n").encode("utf-8"),
+            )
+            for arc, record in sub_index.items():
+                for part_name in record["parts"]:
+                    part_path = PACKAGES / part_name
+                    _add_unique(
+                        entries,
+                        part_path.relative_to(ROOT).as_posix(),
+                        part_path.read_bytes(),
+                        compression=zipfile.ZIP_STORED,
+                    )
     sciml_dir = ROOT / "argesim_benchmarks" / "solvers" / "sciml"
     if sciml_dir.is_dir():
         for src in sorted(sciml_dir.rglob("*.py")):
@@ -550,10 +599,32 @@ def full_lab(target: Path) -> None:
     _collect_core_bachelor_entries(entries)
     _collect_solver_copies(entries, include_package=True)
 
+    # Source rechenlabor/ from labs/ first, then supplement with retained historical edition files.
+    for lab_dir in sorted(LABS.iterdir()):
+        if not lab_dir.is_dir() or lab_dir.name.startswith("_") or lab_dir.name == "core_bachelor":
+            continue
+        for folder_name in ("experiments", "results"):
+            sub_dir = lab_dir / folder_name
+            if sub_dir.is_dir():
+                for src in sorted(sub_dir.rglob("*")):
+                    if (
+                        src.is_file()
+                        and src.name not in {"SHA256SUMS", "summary.json", "run_experiment.py"}
+                        and not _is_ignored(src.relative_to(sub_dir).parts)
+                    ):
+                        rel = (Path("rechenlabor") / lab_dir.name / src.relative_to(sub_dir)).as_posix()
+                        if rel not in entries:
+                            _add_unique(entries, rel, src.read_bytes())
+
     for source in edition_files():
         rel = source.relative_to(EDITION)
-        if rel.parts[0] != "pakete" and rel.as_posix() != "druck/Druckabbildungen.zip":
-            _add_unique(entries, rel.as_posix(), source.read_bytes())
+        rel_posix = rel.as_posix()
+        if (
+            rel.parts[0] != "pakete"
+            and rel_posix != "druck/Druckabbildungen.zip"
+            and rel_posix not in entries
+        ):
+            _add_unique(entries, rel_posix, source.read_bytes())
 
     if LABORQUELLEN_ZIP.is_file():
         with zipfile.ZipFile(LABORQUELLEN_ZIP) as core:
@@ -764,7 +835,7 @@ def package_existing(out: Path) -> None:
         stage = Path(tmp)
         published_pdf = stage / PDF
         publish_pdf(out / PDF, published_pdf, attachments)
-        published_pdf.replace(out / PDF)
+        _publish_replace(published_pdf, out / PDF)
 
         for vol, pdf_name in VOLUME_PDF_NAMES.items():
             verify_published_pdf(
@@ -777,12 +848,12 @@ def package_existing(out: Path) -> None:
             assemble_laborquellen(LABORQUELLEN_ZIP)
         core_lab(stage / LAB)
         operator_lab(stage / OPERATOR_LAB)
-        (stage / LAB).replace(out / LAB)
-        (stage / OPERATOR_LAB).replace(out / OPERATOR_LAB)
+        _publish_replace(stage / LAB, out / LAB)
+        _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
         (stage / RECORD).write_text(
             json.dumps(distribution_record(out), indent=2) + "\n", encoding="utf-8"
         )
-        (stage / RECORD).replace(out / RECORD)
+        _publish_replace(stage / RECORD, out / RECORD)
 
     check(out)
 
@@ -808,7 +879,7 @@ def build(out: Path, *, volume: str = "all") -> None:
             raw_pdf = stage / PDF
             published_pdf = stage / "published.ARGESIM_SOLVER_STUDY.pdf"
             publish_pdf(raw_pdf, published_pdf, attachments)
-            published_pdf.replace(raw_pdf)
+            _publish_replace(published_pdf, raw_pdf)
 
         for vol in volumes:
             pdf_name = VOLUME_PDF_NAMES[vol]
@@ -817,19 +888,19 @@ def build(out: Path, *, volume: str = "all") -> None:
                 expected_attachments() if vol == "gesamtausgabe" else None,
                 volume=vol,
             )
-            (stage / pdf_name).replace(out / pdf_name)
+            _publish_replace(stage / pdf_name, out / pdf_name)
 
         if volume == "all":
             if out.resolve() == DOCS.resolve():
                 assemble_laborquellen(LABORQUELLEN_ZIP)
             core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
-            (stage / LAB).replace(out / LAB)
-            (stage / OPERATOR_LAB).replace(out / OPERATOR_LAB)
+            _publish_replace(stage / LAB, out / LAB)
+            _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
             (stage / RECORD).write_text(
                 json.dumps(distribution_record(out), indent=2) + "\n", encoding="utf-8"
             )
-            (stage / RECORD).replace(out / RECORD)
+            _publish_replace(stage / RECORD, out / RECORD)
 
     if volume == "all":
         check(out)

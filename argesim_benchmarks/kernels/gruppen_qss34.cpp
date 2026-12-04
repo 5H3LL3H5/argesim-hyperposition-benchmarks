@@ -1,8 +1,9 @@
 // C++20 grouped QSS3/QSS4 vorticity-streamfunction kernel with AoS/SoA layouts
-// and self-contained orthonormal 2D DST-I discrete Poisson solver.
+// and fast O(N^2 log N) separable 2D DST-I discrete Poisson solver.
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <complex>
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -13,6 +14,154 @@
 namespace {
 
 enum class Layout { AoS, SoA };
+
+class FastDst1 {
+public:
+    explicit FastDst1(int m_val) : m_(m_val), big_m_(m_val + 1), l_(2 * (m_val + 1)) {
+        const double pi = std::acos(-1.0);
+        scale_ = 1.0 / std::sqrt(2.0 * static_cast<double>(big_m_));
+
+        std::size_t p = 1;
+        const std::size_t ul = static_cast<std::size_t>(l_);
+        const bool exact_pow2 = (ul & (ul - 1)) == 0;
+        if (exact_pow2) {
+            is_pow2_ = true;
+            fft_len_ = ul;
+        } else {
+            is_pow2_ = false;
+            const std::size_t target = 2 * ul - 1;
+            while (p < target) {
+                p <<= 1;
+            }
+            fft_len_ = p;
+        }
+
+        init_fft(fft_len_, pi);
+        buf_.assign(fft_len_, std::complex<double>(0.0, 0.0));
+
+        if (!is_pow2_) {
+            chirp_.resize(ul);
+            for (std::size_t k = 0; k < ul; ++k) {
+                const std::size_t k2 = (k * k) % (2 * ul);
+                const double angle = -pi * static_cast<double>(k2) / static_cast<double>(ul);
+                chirp_[k] = std::complex<double>(std::cos(angle), std::sin(angle));
+            }
+            b_fft_.assign(fft_len_, std::complex<double>(0.0, 0.0));
+            b_fft_[0] = std::complex<double>(1.0, 0.0);
+            for (std::size_t k = 1; k < ul; ++k) {
+                const std::complex<double> pos = std::conj(chirp_[k]);
+                b_fft_[k] = pos;
+                b_fft_[fft_len_ - k] = pos;
+            }
+            fft_inplace(b_fft_, false);
+        }
+    }
+
+    void transform_pair(double* row0, double* row1) const {
+        const std::size_t um = static_cast<std::size_t>(m_);
+        const std::size_t ubig_m = static_cast<std::size_t>(big_m_);
+        const std::size_t ul = static_cast<std::size_t>(l_);
+
+        std::fill(buf_.begin(), buf_.end(), std::complex<double>(0.0, 0.0));
+        for (std::size_t j = 1; j <= um; ++j) {
+            const std::complex<double> v(row0[j - 1], row1 ? row1[j - 1] : 0.0);
+            buf_[j] = v;
+            buf_[ul - j] = -v;
+        }
+        buf_[0] = std::complex<double>(0.0, 0.0);
+        buf_[ubig_m] = std::complex<double>(0.0, 0.0);
+
+        if (is_pow2_) {
+            fft_inplace(buf_, false);
+        } else {
+            for (std::size_t j = 0; j < ul; ++j) {
+                buf_[j] *= chirp_[j];
+            }
+            fft_inplace(buf_, false);
+            for (std::size_t k = 0; k < fft_len_; ++k) {
+                buf_[k] *= b_fft_[k];
+            }
+            fft_inplace(buf_, true);
+            for (std::size_t k = 0; k < ul; ++k) {
+                buf_[k] *= chirp_[k];
+            }
+        }
+
+        for (std::size_t k = 1; k <= um; ++k) {
+            row0[k - 1] = -scale_ * buf_[k].imag();
+            if (row1 != nullptr) {
+                row1[k - 1] = scale_ * buf_[k].real();
+            }
+        }
+    }
+
+private:
+    int m_ = 0;
+    int big_m_ = 0;
+    int l_ = 0;
+    double scale_ = 1.0;
+    bool is_pow2_ = true;
+    std::size_t fft_len_ = 0;
+    std::vector<std::size_t> bitrev_;
+    std::vector<std::complex<double>> fwd_twiddles_;
+    std::vector<std::complex<double>> inv_twiddles_;
+    std::vector<std::complex<double>> chirp_;
+    std::vector<std::complex<double>> b_fft_;
+    mutable std::vector<std::complex<double>> buf_;
+
+    void init_fft(std::size_t n_len, double pi) {
+        std::size_t log_n = 0;
+        while ((std::size_t{1} << log_n) < n_len) {
+            ++log_n;
+        }
+        bitrev_.resize(n_len);
+        for (std::size_t i = 0; i < n_len; ++i) {
+            std::size_t rev = 0;
+            for (std::size_t b = 0; b < log_n; ++b) {
+                if (i & (std::size_t{1} << b)) {
+                    rev |= std::size_t{1} << (log_n - 1 - b);
+                }
+            }
+            bitrev_[i] = rev;
+        }
+        fwd_twiddles_.resize(n_len / 2);
+        inv_twiddles_.resize(n_len / 2);
+        for (std::size_t k = 0; k < n_len / 2; ++k) {
+            const double ang = -2.0 * pi * static_cast<double>(k) / static_cast<double>(n_len);
+            fwd_twiddles_[k] = std::complex<double>(std::cos(ang), std::sin(ang));
+            inv_twiddles_[k] = std::conj(fwd_twiddles_[k]);
+        }
+    }
+
+    void fft_inplace(std::vector<std::complex<double>>& a, bool invert) const {
+        for (std::size_t i = 0; i < fft_len_; ++i) {
+            const std::size_t j = bitrev_[i];
+            if (i < j) {
+                std::swap(a[i], a[j]);
+            }
+        }
+        const auto& tw = invert ? inv_twiddles_ : fwd_twiddles_;
+        for (std::size_t len = 2; len <= fft_len_; len <<= 1) {
+            const std::size_t half = len >> 1;
+            const std::size_t stride = fft_len_ / len;
+            for (std::size_t i = 0; i < fft_len_; i += len) {
+                for (std::size_t j = 0; j < half; ++j) {
+                    const std::complex<double> w = tw[j * stride];
+                    const std::complex<double> u = a[i + j];
+                    const std::complex<double> v = a[i + j + half] * w;
+                    a[i + j] = u + v;
+                    a[i + j + half] = u - v;
+                }
+            }
+        }
+        if (invert) {
+            const double inv_n = 1.0 / static_cast<double>(fft_len_);
+            for (auto& x : a) {
+                x *= inv_n;
+            }
+        }
+    }
+};
 
 class DiscretePoissonSolver {
 public:
@@ -28,7 +177,7 @@ public:
           re(reynolds),
           ih(static_cast<double>(grid_n - 1)),
           h(1.0 / static_cast<double>(grid_n - 1)),
-          dst_(static_cast<std::size_t>(m) * m, 0.0),
+          dst_(grid_n - 2),
           inv_eig_(static_cast<std::size_t>(m) * m, 0.0),
           work_(static_cast<std::size_t>(m) * m, 0.0),
           spec_(static_cast<std::size_t>(m) * m, 0.0) {
@@ -36,13 +185,6 @@ public:
             throw std::runtime_error("invalid grid size or Reynolds number");
         }
         const double pi = std::acos(-1.0);
-        const double scale = std::sqrt(2.0 / ih);
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < m; ++c) {
-                dst_[static_cast<std::size_t>(r) * m + c] =
-                    scale * std::sin(pi * static_cast<double>((r + 1) * (c + 1)) / ih);
-            }
-        }
         for (int p = 0; p < m; ++p) {
             const double sp = std::sin(static_cast<double>(p + 1) * pi / (2.0 * ih));
             for (int q = 0; q < m; ++q) {
@@ -54,49 +196,35 @@ public:
     }
 
     void solve_poisson(const double* z_full, double* psi_full) const {
-        // Interior m x m DST-I forward: work = DST * Z_int, spec = work * DST^T.
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < m; ++c) {
-                double acc = 0.0;
-                for (int k = 0; k < m; ++k) {
-                    const double zval = z_full[static_cast<std::size_t>(k + 1) * n + (c + 1)];
-                    acc += dst_[static_cast<std::size_t>(r) * m + k] * zval;
-                }
-                work_[static_cast<std::size_t>(r) * m + c] = acc;
-            }
+        const std::size_t um = static_cast<std::size_t>(m);
+        const std::size_t un = static_cast<std::size_t>(n);
+
+        // Copy interior into work_ and run 1D DST-I along rows.
+        for (std::size_t r = 0; r < um; ++r) {
+            const double* src = z_full + (r + 1) * un + 1;
+            double* dst = work_.data() + r * um;
+            std::copy_n(src, um, dst);
         }
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < m; ++c) {
-                double acc = 0.0;
-                for (int k = 0; k < m; ++k) {
-                    acc += work_[static_cast<std::size_t>(r) * m + k] *
-                           dst_[static_cast<std::size_t>(c) * m + k];
-                }
-                const std::size_t idx = static_cast<std::size_t>(r) * m + c;
-                spec_[idx] = acc * inv_eig_[idx];
-            }
+        transform_rows(work_.data());
+
+        // Transpose work_ -> spec_, run 1D DST-I along rows (original columns),
+        // and divide by eigenvalues (inv_eig_ is symmetric in r, c).
+        transpose(work_.data(), spec_.data());
+        transform_rows(spec_.data());
+        for (std::size_t idx = 0; idx < um * um; ++idx) {
+            spec_[idx] *= inv_eig_[idx];
         }
-        // Inverse DST-I (S is symmetric & orthogonal).
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < m; ++c) {
-                double acc = 0.0;
-                for (int k = 0; k < m; ++k) {
-                    acc += dst_[static_cast<std::size_t>(r) * m + k] *
-                           spec_[static_cast<std::size_t>(k) * m + c];
-                }
-                work_[static_cast<std::size_t>(r) * m + c] = acc;
-            }
-        }
-        std::fill_n(psi_full, static_cast<std::size_t>(n) * n, 0.0);
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < m; ++c) {
-                double acc = 0.0;
-                for (int k = 0; k < m; ++k) {
-                    acc += work_[static_cast<std::size_t>(r) * m + k] *
-                           dst_[static_cast<std::size_t>(c) * m + k];
-                }
-                psi_full[static_cast<std::size_t>(r + 1) * n + (c + 1)] = acc;
-            }
+
+        // Inverse 2D DST-I (symmetric orthogonal transform).
+        transform_rows(spec_.data());
+        transpose(spec_.data(), work_.data());
+        transform_rows(work_.data());
+
+        std::fill_n(psi_full, un * un, 0.0);
+        for (std::size_t r = 0; r < um; ++r) {
+            const double* src = work_.data() + r * um;
+            double* dst = psi_full + (r + 1) * un + 1;
+            std::copy_n(src, um, dst);
         }
     }
 
@@ -117,10 +245,30 @@ public:
     }
 
 private:
-    std::vector<double> dst_;
+    FastDst1 dst_;
     std::vector<double> inv_eig_;
     mutable std::vector<double> work_;
     mutable std::vector<double> spec_;
+
+    void transform_rows(double* mat) const {
+        const std::size_t um = static_cast<std::size_t>(m);
+        std::size_t r = 0;
+        for (; r + 1 < um; r += 2) {
+            dst_.transform_pair(mat + r * um, mat + (r + 1) * um);
+        }
+        if (r < um) {
+            dst_.transform_pair(mat + r * um, nullptr);
+        }
+    }
+
+    void transpose(const double* src, double* dst) const {
+        const std::size_t um = static_cast<std::size_t>(m);
+        for (std::size_t r = 0; r < um; ++r) {
+            for (std::size_t c = 0; c < um; ++c) {
+                dst[c * um + r] = src[r * um + c];
+            }
+        }
+    }
 };
 
 struct QssSummary {

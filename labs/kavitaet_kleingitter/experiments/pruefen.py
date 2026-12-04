@@ -1,11 +1,26 @@
 # ruff: noqa: E701, E702
+# ruff: noqa: E402
 """Independently rescore every archived successful trajectory from its original arrays."""
 import csv
 import json
+import shutil
+import sys
+import tempfile
 from collections import Counter
+from pathlib import Path
 import numpy as np
-from kavitaet import ROOT,field_errors
-OUT=ROOT/"daten"
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if len(_HERE.parents) >= 3 and (_HERE.parents[2] / "argesim_benchmarks").is_dir():
+    _REPO = str(_HERE.parents[2])
+    if _REPO not in sys.path:
+        sys.path.insert(0, _REPO)
+
+from kavitaet import ROOT, field_errors
+
+OUT = ROOT / "daten"
 def verify():
     statuses=Counter()
     models=Counter()
@@ -44,4 +59,47 @@ def verify():
                 regular_models=dict(models),completed_field_rechecks=statuses["ok"],
                 quantized_controls_verified=checked,quantized_controls_incomplete=len(rows)-checked,
                 surrogate_model_case_pairs=len(surrogate))
-if __name__=="__main__": print(json.dumps(verify(), indent=2))
+if __name__ == "__main__":
+    _UNPACKED_DATEN = (
+        ROOT.parents[2] / "rechenlabor" / "kavitaet_kleingitter" / "daten"
+        if len(ROOT.parents) >= 3
+        else None
+    )
+    if (OUT / "methodenmatrix.csv").is_file():
+        print(json.dumps(verify(), indent=2))
+    elif _UNPACKED_DATEN is not None and (_UNPACKED_DATEN / "methodenmatrix.csv").is_file():
+        _saved_out = OUT
+        OUT = _UNPACKED_DATEN
+        try:
+            print(json.dumps(verify(), indent=2))
+        finally:
+            OUT = _saved_out
+    else:
+        from labs._shared import field_loader
+
+        with tempfile.TemporaryDirectory(prefix="kav_klein_") as _tmp:
+            _tmp_daten = Path(_tmp) / "daten"
+            _results_daten = ROOT.parent / "results" / "daten"
+            if _results_daten.is_dir():
+                shutil.copytree(_results_daten, _tmp_daten, dirs_exist_ok=True)
+            else:
+                _tmp_daten.mkdir(parents=True, exist_ok=True)
+            _legacy_csv = (
+                ROOT.parents[2]
+                / "docs/lehrbuch/gesamtausgabe/rechenlabor/kavitaet_kleingitter/daten/methodenmatrix.csv"
+            )
+            if _legacy_csv.is_file() and not (_tmp_daten / "methodenmatrix.csv").is_file():
+                shutil.copy2(_legacy_csv, _tmp_daten / "methodenmatrix.csv")
+            _prefix = "rechenlabor/kavitaet_kleingitter/daten/"
+            with field_loader.open_field_archive("Kavitaet_Kleingitter_Felder.zip", verify=False) as _zf:
+                for _member in _zf.namelist():
+                    if _member.startswith(_prefix) and not _member.endswith("/"):
+                        _dest = _tmp_daten / _member[len(_prefix) :]
+                        _dest.parent.mkdir(parents=True, exist_ok=True)
+                        _dest.write_bytes(_zf.read(_member))
+            _saved_out = OUT
+            OUT = _tmp_daten
+            try:
+                print(json.dumps(verify(), indent=2))
+            finally:
+                OUT = _saved_out

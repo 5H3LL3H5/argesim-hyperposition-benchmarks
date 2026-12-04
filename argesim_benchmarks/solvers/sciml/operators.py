@@ -403,9 +403,16 @@ if TORCH_AVAILABLE:
             x_lon = torch.fft.rfft(x, dim=-1, norm="ortho")
             m_eff = min(self.m_max, x_lon.shape[-1])
             fwd_lat, inv_lat = self._legendre_basis(n_lat, l_eff, x.device)
-            # Project latitude into Legendre modes -> (B, C, L, M_lon)
+            # Project latitude into Legendre modes -> (B, C_in, L, M_lon)
             coeffs = torch.einsum("lh,bchm->bclm", fwd_lat.to(torch.cfloat), x_lon)
-            out_coeffs = torch.zeros_like(coeffs)
+            out_coeffs = torch.zeros(
+                coeffs.shape[0],
+                self.out_channels,
+                coeffs.shape[2],
+                coeffs.shape[3],
+                dtype=coeffs.dtype,
+                device=coeffs.device,
+            )
             w_c = torch.view_as_complex(self.weights[:, :, :l_eff, :m_eff].contiguous())
             out_coeffs[:, :, :l_eff, :m_eff] = torch.einsum(
                 "bilm,iolm->bolm", coeffs[:, :, :l_eff, :m_eff], w_c
@@ -534,35 +541,96 @@ if TORCH_AVAILABLE:
 
     @dataclass
     class ConformalUQCalibrator:
-        """Split-conformal quantile calibration guaranteeing marginal coverage."""
+        """Split-conformal calibration across independent samples ``N_cal``.
+
+        Supports ``mode='sample_max'`` (per-sample supremum score guaranteeing
+        simultaneous field-level coverage >= 1 - alpha) and ``mode='pixel_wise'``
+        (per-coordinate quantile across independent calibration samples).
+        """
 
         alpha: float = 0.1
-        quantile: float = 1.0
+        mode: str = "sample_max"
+        quantile: float | np.ndarray = 1.0
+        n_cal: int = 0
 
         def fit(
             self,
             preds_mean: torch.Tensor | np.ndarray,
             preds_scale: torch.Tensor | np.ndarray,
             targets: torch.Tensor | np.ndarray,
+            *,
+            allow_insufficient: bool = False,
         ) -> float:
-            mu = preds_mean.detach().cpu().numpy() if torch.is_tensor(preds_mean) else np.asarray(preds_mean)
-            sig = preds_scale.detach().cpu().numpy() if torch.is_tensor(preds_scale) else np.asarray(preds_scale)
-            y = targets.detach().cpu().numpy() if torch.is_tensor(targets) else np.asarray(targets)
+            if not (0.0 < self.alpha < 1.0):
+                raise ValueError("alpha must lie in (0, 1)")
+            if self.mode not in ("sample_max", "pixel_wise"):
+                raise ValueError("mode must be 'sample_max' or 'pixel_wise'")
+            mu = (
+                preds_mean.detach().cpu().numpy()
+                if torch.is_tensor(preds_mean)
+                else np.asarray(preds_mean)
+            )
+            sig = (
+                preds_scale.detach().cpu().numpy()
+                if torch.is_tensor(preds_scale)
+                else np.asarray(preds_scale)
+            )
+            y = (
+                targets.detach().cpu().numpy()
+                if torch.is_tensor(targets)
+                else np.asarray(targets)
+            )
+            if mu.shape != y.shape or sig.shape != y.shape or y.ndim < 1:
+                raise ValueError(
+                    f"shape mismatch: mu={mu.shape}, sig={sig.shape}, y={y.shape}"
+                )
+            n = int(y.shape[0])
+            self.n_cal = n
+            if n < 1:
+                raise ValueError("calibration set must be non-empty")
+
+            k = math.ceil((n + 1) * (1.0 - self.alpha))
+            if k > n:
+                if not allow_insufficient:
+                    min_n = math.ceil((1.0 - self.alpha) / self.alpha)
+                    raise ValueError(
+                        f"insufficient independent calibration samples N_cal={n} for "
+                        f"alpha={self.alpha}: (N_cal + 1)*(1 - alpha)={ (n + 1) * (1.0 - self.alpha):.2f} > N_cal; "
+                        f"need N_cal >= {min_n}"
+                    )
+                self.quantile = float("inf")
+                return float("inf")
+
             scores = np.abs(y - mu) / np.maximum(sig, 1e-6)
-            flat = scores.reshape(-1)
-            n = len(flat)
-            level = min(1.0, math.ceil((n + 1) * (1.0 - self.alpha)) / n)
-            self.quantile = float(np.quantile(flat, level, method="higher"))
-            return self.quantile
+            if self.mode == "sample_max":
+                sample_scores = np.max(scores.reshape(n, -1), axis=1)
+                q_val = float(np.sort(sample_scores)[k - 1])
+                self.quantile = q_val
+                return q_val
+
+            q_arr = np.sort(scores, axis=0)[k - 1]
+            self.quantile = q_arr
+            return float(np.mean(q_arr))
 
         def intervals(
             self,
             preds_mean: torch.Tensor | np.ndarray,
             preds_scale: torch.Tensor | np.ndarray,
         ) -> tuple[np.ndarray, np.ndarray]:
-            mu = preds_mean.detach().cpu().numpy() if torch.is_tensor(preds_mean) else np.asarray(preds_mean)
-            sig = preds_scale.detach().cpu().numpy() if torch.is_tensor(preds_scale) else np.asarray(preds_scale)
-            half_width = self.quantile * np.maximum(sig, 1e-6)
+            mu = (
+                preds_mean.detach().cpu().numpy()
+                if torch.is_tensor(preds_mean)
+                else np.asarray(preds_mean)
+            )
+            sig = (
+                preds_scale.detach().cpu().numpy()
+                if torch.is_tensor(preds_scale)
+                else np.asarray(preds_scale)
+            )
+            q_scale = self.quantile
+            if isinstance(q_scale, np.ndarray):
+                q_scale = np.broadcast_to(q_scale, sig.shape)
+            half_width = q_scale * np.maximum(sig, 1e-6)
             return mu - half_width, mu + half_width
 
     class RadiusGraphKernelLayer(nn.Module):
@@ -960,30 +1028,11 @@ if TORCH_AVAILABLE:
         def forward_with_diagnostics(
             self, x: torch.Tensor
         ) -> tuple[torch.Tensor, dict[str, Any]]:
-            base = self.physics_op(x)
-            corr = self.residual_scale * self.residual_op(x)
-            hybrid_raw = base + corr
-            reduce_dims = tuple(range(1, hybrid_raw.ndim))
-            finite_hybrid = torch.isfinite(hybrid_raw).all(dim=reduce_dims)
-
             score = self.ood_score(x)
-            if self.fallback_fn is None:
-                return hybrid_raw, {
-                    "ood_score": score.detach().cpu().tolist(),
-                    "blend_alpha": [1.0] * len(x),
-                    "fallback_triggered": False,
-                }
-
-            fb = self.fallback_fn(x)
             if not self.calibrated:
-                alpha = torch.where(
-                    finite_hybrid,
-                    torch.ones_like(score),
-                    torch.zeros_like(score),
-                )
+                alpha_pre = torch.ones_like(score)
             else:
-                # Smooth Gaussian blending down to 0 when OOD score exceeds threshold
-                alpha_ood = torch.where(
+                alpha_pre = torch.where(
                     score > self.hard_switch_threshold,
                     torch.zeros_like(score),
                     torch.where(
@@ -998,19 +1047,46 @@ if TORCH_AVAILABLE:
                         ),
                     ),
                 )
-                alpha = torch.where(finite_hybrid, alpha_ood, torch.zeros_like(alpha_ood))
 
-            alpha_view = alpha.reshape((-1,) + (1,) * (hybrid_raw.ndim - 1))
-            hard_mask = (~torch.isfinite(hybrid_raw)) | (alpha_view <= 1e-6)
-            hybrid_safe = torch.where(torch.isfinite(hybrid_raw), hybrid_raw, fb)
-            blend = alpha_view * hybrid_safe + (1.0 - alpha_view) * fb
-            output = torch.where(hard_mask, fb, blend)
+            base = self.physics_op(x)
+            corr = self.residual_scale * self.residual_op(x)
+            hybrid_raw = base + corr
+            reduce_dims = tuple(range(1, hybrid_raw.ndim))
+            finite_hybrid = torch.isfinite(hybrid_raw).all(dim=reduce_dims)
+            alpha = torch.where(finite_hybrid, alpha_pre, torch.zeros_like(alpha_pre))
+
+            if self.fallback_fn is None:
+                return hybrid_raw, {
+                    "ood_score": score.detach().cpu().tolist(),
+                    "blend_alpha": [1.0] * len(x),
+                    "fallback_triggered": False,
+                    "fallback_evaluated_count": 0,
+                }
+
+            need_fb = (~finite_hybrid) | (alpha < 0.999)
+            if not need_fb.any():
+                return hybrid_raw, {
+                    "ood_score": score.detach().cpu().tolist(),
+                    "blend_alpha": alpha.detach().cpu().tolist(),
+                    "fallback_triggered": False,
+                    "fallback_evaluated_count": 0,
+                }
+
+            fb_sub = self.fallback_fn(x[need_fb])
+            alpha_sub = alpha[need_fb].reshape((-1,) + (1,) * (hybrid_raw.ndim - 1))
+            hyb_sub = hybrid_raw[need_fb]
+            hard_sub = (~torch.isfinite(hyb_sub)) | (alpha_sub <= 1e-6)
+            hyb_safe = torch.where(torch.isfinite(hyb_sub), hyb_sub, fb_sub)
+            blend_sub = alpha_sub * hyb_safe + (1.0 - alpha_sub) * fb_sub
+            out_sub = torch.where(hard_sub, fb_sub, blend_sub)
+
+            output = hybrid_raw.clone()
+            output[need_fb] = out_sub
             return output, {
                 "ood_score": score.detach().cpu().tolist(),
                 "blend_alpha": alpha.detach().cpu().tolist(),
-                "fallback_triggered": bool(
-                    ((alpha < 0.999) | (~finite_hybrid)).any().item()
-                ),
+                "fallback_triggered": True,
+                "fallback_evaluated_count": int(need_fb.sum().item()),
             }
 
 

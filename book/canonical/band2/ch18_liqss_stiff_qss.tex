@@ -41,7 +41,7 @@ Aus diesem Grund ist \texttt{cqss1} ausdr\"ucklich nur f\"ur konservative Hamilt
 
 \subsection{\texttt{BQSS1}: Zielwahl auf dem Hysteresegitter ohne Jacobimatrix}
 
-\emph{Backward QSS} (\texttt{bqss1} nach Migoni, Kofman und Cellier \cite{migoni2012bqss}, implementiert in \texttt{backward\_qss.py}) verfolgt eine r\"uckw\"artsgerichtete Idee: Statt $\qstate{i}$ am Startpunkt festzuhalten und sp\"ater \"uber das Gleichgewicht hinauszuschie{\ss}en, w\"ahlt \texttt{BQSS1} vorab ein Ziel auf einem lokal verankerten Quantengitter $(q_i^-, q_i^+)$ mit $1\,\%$ Hysterese ($1{,}01\,\dq_i$), das \emph{vor} dem laufenden Zustand $x_i$ liegt.
+\emph{Backward QSS} (\texttt{bqss1} nach Migoni, Kofman und Cellier \cite{migoni2012bqss}, implementiert in \texttt{backward\_\allowbreak qss.py}) verfolgt eine r\"uckw\"artsgerichtete Idee: Statt $\qstate{i}$ am Startpunkt festzuhalten und sp\"ater \"uber das Gleichgewicht hinauszuschie{\ss}en, w\"ahlt \texttt{BQSS1} vorab ein Ziel auf einem lokal verankerten Quantengitter $(q_i^-, q_i^+)$ mit $1\,\%$ Hysterese ($1{,}01\,\dq_i$), das \emph{vor} dem laufenden Zustand $x_i$ liegt.
 \begin{itemize}
   \item Zeigt die an $x_i$ gemessene Ableitung nach oben, setzt \texttt{BQSS1} probeweise $q_i = q_i^+ > x_i$; zeigt sie nach unten, w\"ahlt es $q_i = q_i^- < x_i$.
   \item Pr\"ufe dann die Steigung $v_i = f_i(\statevec{q})$ am \emph{vorgeschlagenen} Gitterziel! Weist $v_i$ weiterhin auf $q_i$ zu ($\mathrm{sgn}(v_i) = \mathrm{sgn}(q_i - x_i)$), wandert $x_i$ regul\"ar auf das Ziel zu. Zeigt $v_i$ hingegen vom ausgew\"ahlten Ziel weg, liegt das lokale Gleichgewicht zwischen $x_i$ und $q_i$: Die Komponente wird in \texttt{bqss1} \emph{angehalten} ($\tdot{x}_i = 0$), bis eine Nachbarmeldung das Gleichgewicht verschiebt!
@@ -133,7 +133,7 @@ In vielen realen Netzen sind nur wenige stark gekoppelte Gleichungen steif (etwa
 \begin{itemize}
   \item Die \textbf{BDF-Partition} integriert mit implizitem R\"uckw\"arts-Euler im ersten Makroschritt und anschlie{\ss}end mit variabler Schrittweite \texttt{BDF2} samt ged\"ampftem Newton-L\"oser und Fehlerregelung ($\atol, \rtol$).
   \item Die \textbf{QSS-Partition} l\"auft w\"ahrend jedes Makroschritts $[t_n, t_n + \hstep]$ asynchron mit \texttt{LIQSS2}, w\"ahrend die BDF-Zust\"ande durch ein lineares Schnittstellenpolynom an die QSS-Seite \"ubergeben werden.
-  \item Beide Seiten iterieren als Wellenform-Relaxation \"uber die Schnittstelle bis zur Konsistenz. Wird ein BDF-Schritt verworfen, bleibt der gespeicherte Quantisiererzustand \texttt{\_Liqss2State} strikt unangetastet, bis ein Makroschritt akzeptiert wird. Enth\"alt \texttt{bdf\_partition=None} alle Zust\"ande, unterst\"utzt der L\"oser auch explizit zeitabh\"angige nichtautonome rechte Seiten.
+  \item Beide Seiten iterieren als Wellenform-Relaxation \"uber die Schnittstelle bis zur Konsistenz. Wird ein BDF-Schritt verworfen, bleibt der gespeicherte Quantisiererzustand \texttt{\_Liqss2\allowbreak State} strikt unangetastet, bis ein Makroschritt akzeptiert wird. Enth\"alt \texttt{bdf\_\allowbreak partition=None} alle Zust\"ande, unterst\"utzt der L\"oser auch explizit zeitabh\"angige nichtautonome rechte Seiten.
 \end{itemize}
 
 % =============================================================================
@@ -238,7 +238,7 @@ for name, res in (
 \end{center}
 Man erkennt unmittelbar die exakte Gleichheit \texttt{eLIQSS1} $=$ \texttt{CheQSS1} ($49$ Ereignisse) sowie die weitere Halbierung bzw.\ Drittelung bei \texttt{CheQSS2/3} durch die optimale Tschebyscheff-Verteilung.
 
-\textbf{2. M3-Studie auf der $N=20$-Diffusionskette (\texttt{m3\_perf\_scaling\_study.json}):} W\"ahrend \texttt{liqss1} ($1532$ Ereignisse, Rel.-$L^2$-Fehler $\scinum{4{,}106}{-4}$) und \texttt{liqss2} ($183$ Ereignisse, Fehler $\scinum{6{,}189}{-4}$) die akzeptierten Ereigniszahlen deutlich senken, verursachen die dichten zentrierten Finite-Differenzen-Jacobimatrizen im portablen Python-Referenzsolver $62\,896$ bzw.\ $12\,995$ RHS-Auswertungen ($1{,}527\,\unit{s}$ bzw.\ $0{,}478\,\unit{s}$). Mit analytischer oder sp\"arlicher Jacobimatrix verschwindet dieser Referenz-Overhead.
+\textbf{2. M3-Studie auf der $N=20$-Diffusionskette (\texttt{m3\_perf\_scaling\_study.json}):} W\"ahrend \texttt{liqss1} ($1532$ Ereignisse, Rel.-$L^2$-Fehler $\scinum{4{,}106}{-4}$) und \texttt{liqss2} ($183$ Ereignisse, Fehler $\scinum{6{,}189}{-4}$) die akzeptierten Ereigniszahlen deutlich senken, verursachen die dichten zentrierten Finite-Differenzen-Jacobimatrizen im portablen Python-Referenzsolver $62\,896$ bzw.\ $12\,995$ RHS-Auswertungen ($1{,}439\,\unit{s}$ bzw.\ $0{,}470\,\unit{s}$). Mit analytischer oder sp\"arlicher Jacobimatrix verschwindet dieser Referenz-Overhead.
 
 \textbf{3. Einordnung historischer CP2-Messungen (v9.22 vs.\ M2-Reparatur):} In der historischen v9.22-Vollgittertabelle auf $65\,025$ Zust\"anden ($\dq = 0{,}001$, $240\,\unit{s}$ CPU-Limit) sowie auf $24$ skalierten Galerkin-Koordinaten ($\dq = 0{,}003$) erreichten \texttt{eLIQSS3} ($t^* = 0{,}0019$) und \texttt{CheQSS3} ($t^* = 0{,}00287$) die weitesten Vorl\"aufe (bei Galerkin erreichten $9$ von $19$ Verfahren alle $7$ Ausgaben; \texttt{CheQSS2} erzielte $0{,}14\,\%$ Zeitfehler). Die historischen Eintr\"age $t^* = 0$ bei \texttt{mLIQSS1}--\texttt{mLIQSS3} auf dem Vollgitter sind ausdr\"ucklich als durch \texttt{M2-SOL-002} ($O(N^3) \to O(N)$-Korrektur) \emph{\"uberholt} gekennzeichnet.
 \end{laborbox}
@@ -307,9 +307,9 @@ Betrachten Sie das gedrehte System $\tdot{\statevec{x}} = \mat{A}\statevec{x}$ m
 
 \begin{aufgabe}[Forschung]{Konstruktion von \texttt{eLIQSS2} und \texttt{CheQSS2} am linearen Skalarmodell}
 \label{ex:II_8_4}
-F\"ur $\tdot{x} = -a\,q + u_0$ ($a > 0$, konstantes $u_0$) mit Differenzpolynom $p(t) = x(t) - q(t)$ soll im positiven Fall ($d_0 = -a x_0 + u_0 > 0$) eine zweite Ordnung ($p = 2$) mit \texttt{eLIQSS2} bzw.\ \texttt{CheQSS2} konstruiert werden.
+F\"ur $\tdot{x} = a_{11}\,q + u_0$ ($a_{11} < 0$, konstantes $u_0$) mit Differenzpolynom $p(t) = x(t) - q(t)$ soll im positiven Fall ($d_0 = a_{11} x_0 + u_0 > 0$) eine N\"aherung zweiter Ordnung ($p = 2$) mit \texttt{eLIQSS2} bzw.\ \texttt{CheQSS2} (mit quadratischem Ansatz $q(t) = q_0 + q_1 t + q_2 t^2$) konstruiert werden.
 \begin{enumerate}[label=\alph*)]
-  \item Zeigen Sie durch zweimaliges Ableiten von $p(t) = x(t) - q(t)$ und Einsetzen von $\tdot{x} = a q + u_0$ (hier mit $a < 0$, also $a_{11} = -\alpha < 0$), dass das Differenzpolynom die Gleichung $\tddot{p} - a_{11}\tdot{p} = -a_{11}\tdot{x} + \dots$ bzw.\ am Endpunkt die quadratische Horizontgleichung aus \texttt{advanced\_qss.py} erf\"ullt.
+  \item Zeigen Sie durch zweimaliges Ableiten von $p(t) = x(t) - q(t)$ und Einsetzen von $\tdot{x} = a_{11} q + u_0$, dass das Differenzpolynom die Gleichung $\tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x} - 2 q_2$ bzw.\ am Endpunkt die quadratische Horizontgleichung aus \texttt{advanced\_qss.py} erf\"ullt.
   \item Pr\"ufen Sie f\"ur $\chebpoly{2}(2s-1) = 8s^2 - 8s + 1$ und $(2s-1)^2 = 4s^2 - 4s + 1$ die Randwerte $s \in \{0, 1/2, 1\}$ und erkl\"aren Sie, warum \texttt{CheQSS2} bei gleichem lokalem Modell einen um den Faktor $2$ l\"angeren Segmenthorizont als \texttt{eLIQSS2} erreicht, falls $a_{11} = 0$ gilt.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_8_4}

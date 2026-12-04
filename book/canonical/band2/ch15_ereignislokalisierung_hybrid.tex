@@ -11,7 +11,7 @@ Ein hybrider Integrator erkennt innerhalb eines akzeptierten Zeitschritts einen 
 \end{leitfrage}
 
 \noindent
-In \volref[Kapitel~I.9]{I}{ch:I_9} haben wir hybride Automaten, Saltationsmatrizen, Filippov-Gleitbewegungen und Zeno-Reihen mathematisch hergeleitet. Dieses Kapitel liefert die vollst\"andige Solvertechnik hinter \texttt{argesim\_benchmarks/solvers/roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}) und \texttt{argesim\_benchmarks/hybrid.py} (\texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold}, \texttt{simulate\_hybrid}).
+In \volref[Kapitel~I.9]{I}{ch:I_9} haben wir hybride Automaten, Saltations\-matrizen, Filippov-\allowbreak Gleit\-bewegungen und Zeno-\allowbreak Reihen mathematisch hergeleitet. Dieses Kapitel liefert die vollst\"andige Solvertechnik hinter \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak roots.py} (\texttt{brentq}, \texttt{brent\_\allowbreak bracketed}, \texttt{Event\allowbreak Bracket}) und \texttt{argesim\_\allowbreak benchmarks/\allowbreak hybrid.py} (\texttt{Hybrid\allowbreak Mode}, \texttt{State\allowbreak Event}, \texttt{State\allowbreak Threshold}, \texttt{simulate\_\allowbreak hybrid}).
 
 % =============================================================================
 \section{Vorzeichenwechsel, Isolierung und Fehlerbudget}
@@ -34,10 +34,10 @@ Die Konvention $(t_n, t_{n+1}]$ garantiert zwei gegens\"atzliche Grenzf\"alle ex
   \item \textbf{Allgemeine R\"uckkehr von der Schaltfl\"ache:} H\"angt ein Callback $g(t, \statevec{y})$ von mehreren Koordinaten oder explizit von $t$ ab und startet nahe null ($\abs{g(0)} \le \varepsilon_{\mathrm{tol}}$), sucht \texttt{\_locate\_event} per halbierender R\"uckprobe (\texttt{probe *= 0.5} bis $2^{-48}$) einen inneren Punkt auf der scharf geschalteten Seite, bevor die eingeklammerte Suche startet.
 \end{enumerate}
 
-\subsection{Intervall-Wurzeleinschluss und Zeittoleranz-Budget (Anhang~B.2.1)}
+\subsection{Intervall-Wurzeleinschluss und Zeittoleranz-Budget (\volref[Anhang~C]{III}{subsec:appC_wurzel})}
 \label{subsec:II_5_budget}
 
-Seien $G(t) = g(t, \statevec{x}(t))$ stetig auf $[a, b]$ und seine Randwerte durch Intervalle eingeschlossen. Liegt die obere Schranke von $G(a)$ strikt unter null und die untere Schranke von $G(b)$ strikt \"uber null (und gilt $G'(t) \ge m > 0$ auf $[a, b]$), garantiert der Zwischenwertsatz eine eindeutige Nullstelle $t_* \in (a, b)$. F\"ur eine berechnete N\"aherung $\hat{t}$ mit Brent-Genauigkeit $\abs{\hat{t} - t_h} \le \varepsilon_{\mathrm{B}}$ auf der um $\eta \le L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g$ abweichenden dichten Bahn gilt nach dem Mittelwertsatz (Anhang~B.2.1):
+Seien $G(t) = g(t, \statevec{x}(t))$ stetig auf $[a, b]$ und seine Randwerte durch Intervalle eingeschlossen. Liegt die obere Schranke von $G(a)$ strikt unter null und die untere Schranke von $G(b)$ strikt \"uber null (und gilt $G'(t) \ge m > 0$ auf $[a, b]$), garantiert der Zwischenwertsatz eine eindeutige Nullstelle $t_* \in (a, b)$. F\"ur eine berechnete N\"aherung $\hat{t}$ mit Brent-Genauigkeit $\abs{\hat{t} - t_h} \le \varepsilon_{\mathrm{B}}$ auf der um $\eta \le L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g$ abweichenden dichten Bahn gilt nach dem Mittelwertsatz (\volref[Anhang~C]{III}{satz:appC_root}):
 \begin{equation}
   \abs{\hat{t} - t_*} \le \varepsilon_{\mathrm{B}} + \frac{L_g \norm{\statevec{p} - \statevec{x}}_\infty + \varepsilon_g}{m}.
   \label{eq:II_5_time_budget}
@@ -88,8 +88,8 @@ Zwei benachbarte Gleitkommazahlen $\mathrm{lo}$ und $\mathrm{hi}$ k\"onnen also 
 
 Die hybride Laufzeitumgebung \texttt{simulate\_hybrid} in \texttt{argesim\_benchmarks/hybrid.py} orchestriert Modi, Ereignisse und Resets in sechs klaren Schritten:
 \begin{enumerate}
-  \item \textbf{Segmentintegration:} F\"ur den aktuellen Modus $\sigma$ wird ein \texttt{InitialValueProblem} bis $\min(t_{\mathrm{bound}},\, t + \text{segment\_span})$ an den gew\"ahlten Kernsolver (\texttt{rk45}, \texttt{rk23}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4} usw.) \"ubergeben.
-  \item \textbf{Schrittweises Abfragen erst nach Akzeptanz:} \"Uber \texttt{\_stop\_after\_step} pr\"uft \texttt{\_step\_event} jeden akzeptierten Schritt sofort auf alle aktiven \texttt{StateEvent}-W\"achter. Im ersten Schritt mit Treffer bricht der Kernsolver das laufende Segment ab; bei mehreren gleichzeitigen Kandidaten im selben Schritt gewinnt der fr\"uheste lokalisierte Zeitpunkt $\min_{\mathrm{hit}} t_{\mathrm{hit}}$.
+  \item \textbf{Segmentintegration:} F\"ur den aktuellen Modus $\sigma$ wird ein \texttt{InitialValueProblem} bis $\min(t_{\mathrm{bound}},\, t + \text{segment\_span})$ an den gew\"ahlten Kernsolver (\texttt{rk45}, \texttt{rk23}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4} und weitere) \"ubergeben.
+  \item \textbf{Schrittweises Abfragen erst nach Akzeptanz:} \"Uber \texttt{\_stop\_\allowbreak after\_\allowbreak step} pr\"uft \texttt{\_step\_\allowbreak event} jeden akzeptierten Schritt sofort auf alle aktiven \texttt{StateEvent}-W\"achter. Im ersten Schritt mit Treffer bricht der Kernsolver das laufende Segment ab; bei mehreren gleichzeitigen Kandidaten im selben Schritt gewinnt der fr\"uheste lokalisierte Zeitpunkt $\min_{\mathrm{hit}} t_{\mathrm{hit}}$.
   \item \textbf{Auswertung von $\statevec{x}^-$ und Reset zu $\statevec{x}^+$:} Am lokalisierten Zeitpunkt $t_*$ wertet der Interpolator den linksseitigen Zustand $\statevec{x}^- = \statevec{p}(t_*)$ aus (niemals den ungest\"ort \"uberschossenen Schrittendpunkt!). Erst darauf wendet \texttt{simulate\_hybrid} die Reset-Funktion an, was insbesondere bei C21 den fatalen R\"uckprall-H\"ohenfehler vermeidet (am falschen Endpunkt $v = -1{,}5$ statt $-1{,}0$ w\"uchse die n\"achste Gipfelh\"ohe um den Faktor $(0{,}75/0{,}5)^2 = 2{,}25$!).
   \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Abschalten in einen $1$D-Ruhemodus mit \texttt{terminate=True}.
   \item \textbf{Superdichte Zeitprotokollierung und Fortschrittsinvariante:} Jedes Ereignis erh\"alt in \texttt{HybridEventRecord} einen \texttt{HyperTime}-Zeitstempel $(t_*, k)$ mit wachsendem Mikroschritt $k$ bei identischer Makrozeit. Bleiben $t_{\mathrm{neu}} \le t_{\mathrm{alt}}$, Zustand und Modus identisch, bricht der Solver mit \texttt{IntegrationError("hybrid transition made no progress")} ab.
@@ -170,7 +170,7 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor zu Kapitel~II.5 (Niveau~F)]
-Die gesch\"utzte Wurzelfindung liegt in \texttt{argesim\_benchmarks/solvers/roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}), die hybride Ereignislaufzeit in \texttt{argesim\_benchmarks/hybrid.py} (\texttt{simulate\_hybrid}, \texttt{StateThreshold}). Das Ball- und Sto{\ss}kettenlabor findet sich in \texttt{labs/core\_bachelor/} sowie in \texttt{tests/test\_verif\_roots\_hybrid.py}.
+Die gesch\"utzte Wurzelfindung liegt in \texttt{argesim\_benchmarks/\allowbreak solvers/\allowbreak roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}), die hybride Ereignislaufzeit in \texttt{argesim\_benchmarks/\allowbreak hybrid.py} (\texttt{simulate\_hybrid}, \texttt{StateThreshold}). Das Ball- und Sto{\ss}kettenlabor findet sich in \texttt{labs/\allowbreak core\_bachelor/} sowie in \texttt{tests/\allowbreak test\_verif\_m2\_solvers.py}, \texttt{tests/\allowbreak test\_root\_solver.py} und \texttt{tests/\allowbreak test\_hybrid\_runtime.py}.
 \end{laborbox}
 
 \begin{lstlisting}[language=Python,caption={Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball (Niveau~F).}]
@@ -246,7 +246,7 @@ if __name__ == "__main__":
     $1$  & $0{,}638550857$ & $0{,}638550857$ & $-6{,}264183905$ & $-6{,}264183905$ & \texttt{flight} ($2$D) \\
     $2$  & $1{,}724087313$ & $1{,}724087313$ & $-5{,}324556320$ & $-5{,}324556313$ & \texttt{flight} ($2$D) \\
     $3$  & $2{,}646793301$ & $2{,}646793301$ & $-4{,}525872872$ & $-4{,}525872865$ & \texttt{flight} ($2$D) \\
-    $56$ & $7{,}874510851$ & $7{,}874510844$ & $-0{,}000831257$ & $-0{,}000831253$ & \texttt{rest} ($1$D) \\
+    $56$ & $7{,}874510851$ & $7{,}874510841$ & $-0{,}000831257$ & $-0{,}000831253$ & \texttt{rest} ($1$D) \\
     \bottomrule
   \end{tabular}
 \end{table}

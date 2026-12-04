@@ -141,6 +141,23 @@ class SciMLOperatorTests(unittest.TestCase):
             self.assertEqual(gm(src_pts, src_feat, qry_pts).shape, (2, 19, 2))
             self.assertEqual(gm(src_pts, src_feat).shape, (2, 30, 2))
 
+    def test_sfno_cross_channel_shape_and_invariance(self) -> None:
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import (
+            SFNO2d,
+            SphericalHarmonicConv2d,
+        )
+
+        torch.manual_seed(7)
+        conv = SphericalHarmonicConv2d(in_channels=3, out_channels=5, l_max=6, m_max=6)
+        self.assertEqual(conv(torch.randn(2, 3, 13, 13)).shape, (2, 5, 13, 13))
+        self.assertEqual(conv(torch.randn(2, 3, 21, 21)).shape, (2, 5, 21, 21))
+
+        sfno = SFNO2d(in_channels=3, out_channels=5, hidden_channels=8, modes=(6, 6))
+        self.assertEqual(sfno(torch.randn(2, 3, 13, 13)).shape, (2, 5, 13, 13))
+        self.assertEqual(sfno(torch.randn(2, 3, 21, 21)).shape, (2, 5, 21, 21))
+
     def test_uqno_conformal_calibration_coverage(self) -> None:
         import numpy as np
         import torch
@@ -159,13 +176,32 @@ class SciMLOperatorTests(unittest.TestCase):
 
         with torch.inference_mode():
             mu_cal, sig_cal = model.forward_with_uncertainty(x_cal)
-            cal = ConformalUQCalibrator(alpha=0.10)
+            cal = ConformalUQCalibrator(alpha=0.10, mode="sample_max")
             q_hat = cal.fit(mu_cal, sig_cal, y_cal)
             self.assertGreater(q_hat, 0.0)
             mu_te, sig_te = model.forward_with_uncertainty(x_te)
             lo, hi = cal.intervals(mu_te, sig_te)
             cov = float(np.mean((y_te.numpy() >= lo) & (y_te.numpy() <= hi)))
+            field_cov = float(
+                np.mean(np.all((y_te.numpy() >= lo) & (y_te.numpy() <= hi), axis=(1, 2, 3)))
+            )
+            cal_px = ConformalUQCalibrator(alpha=0.10, mode="pixel_wise")
+            q_px = cal_px.fit(mu_cal, sig_cal, y_cal)
+            self.assertGreater(q_px, 0.0)
+            lo_px, hi_px = cal_px.intervals(mu_te, sig_te)
+            cov_px = float(np.mean((y_te.numpy() >= lo_px) & (y_te.numpy() <= hi_px)))
         self.assertGreaterEqual(cov, 0.80)
+        self.assertGreaterEqual(field_cov, 0.75)
+        self.assertGreaterEqual(cov_px, 0.75)
+
+        # Insufficient calibration set (N_cal + 1) * (1 - alpha) > N_cal must reject
+        cal_small = ConformalUQCalibrator(alpha=0.10, mode="sample_max")
+        with self.assertRaises(ValueError):
+            cal_small.fit(mu_cal[:5], sig_cal[:5], y_cal[:5])
+        inf_q = cal_small.fit(
+            mu_cal[:5], sig_cal[:5], y_cal[:5], allow_insufficient=True
+        )
+        self.assertEqual(inf_q, float("inf"))
 
     def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
         import torch
@@ -219,6 +255,34 @@ class SciMLOperatorTests(unittest.TestCase):
         self.assertTrue(torch.isfinite(out_nf).all().item())
         self.assertTrue(diag_nf["fallback_triggered"])
         torch.testing.assert_close(out_nf, physics_fn(x_ood), atol=1e-5, rtol=1e-5)
+
+        # In-distribution batch must skip fallback_fn completely; mixed batch runs only OOD subset
+        fb_calls: list[int] = []
+
+        def tracked_fb(inp: torch.Tensor) -> torch.Tensor:
+            fb_calls.append(int(inp.shape[0]))
+            return physics_fn(inp)
+
+        hybrid_lazy = HybridCorrectedSolver(
+            physics_op=physics_fn,
+            residual_op=bad_res,
+            residual_scale=0.1,
+            fallback_fn=tracked_fb,
+            ood_threshold=1.0,
+            hard_switch_threshold=2.0,
+        )
+        hybrid_lazy.calibrate_ood_baseline(x_train)
+        with torch.inference_mode():
+            _, diag_id = hybrid_lazy.forward_with_diagnostics(x_train[:4])
+            self.assertFalse(diag_id["fallback_triggered"])
+            self.assertEqual(diag_id["fallback_evaluated_count"], 0)
+            self.assertEqual(fb_calls, [])
+
+            mixed = torch.cat((x_train[:1], x_ood[:1]), dim=0)
+            _, diag_mix = hybrid_lazy.forward_with_diagnostics(mixed)
+            self.assertTrue(diag_mix["fallback_triggered"])
+            self.assertEqual(diag_mix["fallback_evaluated_count"], 1)
+            self.assertEqual(fb_calls, [1])
 
     @unittest.skipUnless(NEURALOP_AVAILABLE, "requires neuralop")
     def test_neuralop_parity_wrappers(self) -> None:

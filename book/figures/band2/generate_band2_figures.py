@@ -119,7 +119,7 @@ def _draw_box(
 
 def _panel_title(ax, label: str, title: str) -> None:
     """Set panel label and title cleanly without cross-subplot collision."""
-    ax.set_title(f"    {title}", loc="left", pad=8, fontsize=9.0)
+    ax.set_title(title, loc="left", x=0.07, pad=8, fontsize=9.0)
     label_panels([ax], label, x=0.0, y=1.03, ha="left", fontsize=10.0)
 
 
@@ -479,7 +479,7 @@ def _baumgarte_pendulum(
         c_pos = 0.5 * (r2 - length * length)
         c_vel = x * vx + y * vy
         v2 = vx * vx + vy * vy
-        lam = (-v2 + g * y + 2.0 * alpha * c_vel + beta * beta * c_pos) / r2
+        lam = (v2 - g * y + 2.0 * alpha * c_vel + beta * beta * c_pos) / r2
         return np.array([vx, vy, -lam * x, -g - lam * y], dtype=float)
 
     n_steps = int(round(t_end / h))
@@ -509,9 +509,9 @@ def fig_04_dae_init_baumgarte(out_dir: Path) -> tuple[float, float]:
     t_end = 10.0
     ts0, drift_unstab, _, e_unstab = _baumgarte_pendulum(h, t_end, 0.0, 0.0)
     _, drift_bg1, _, e_bg1 = _baumgarte_pendulum(h, t_end, 5.0, 5.0)
-    # Inconsistent initial velocity v=(0.15, 0) shows Baumgarte transient recovery
+    # Inconsistent initial velocity v=(0.12, 0) shows Baumgarte transient recovery
     _, drift_inc, _, _ = _baumgarte_pendulum(
-        h, t_end, 6.0, 6.0, q0=(1.0, 0.0), v0=(0.12, 0.0)
+        h, t_end, 5.0, 5.0, q0=(1.0, 0.0), v0=(0.12, 0.0)
     )
     rattle = solve_rattle_pendulum(
         initial_position=(1.0, 0.0),
@@ -554,7 +554,7 @@ def fig_04_dae_init_baumgarte(out_dir: Path) -> tuple[float, float]:
     _panel_title(ax_a, "A", "Zwangsbedingungs-Drift |g(q)|")
     ax_a.set_xlabel("Zeit t [s]")
     ax_a.set_ylabel("|(x\u00b2 + y\u00b2 \u2212 L\u00b2)/2| [m\u00b2]")
-    ax_a.set_ylim(1e-16, 1.0)
+    ax_a.set_ylim(5e-17, 1.0)
     format_de_axis(ax_a, axis="x")
     ax_a.legend(loc="center right", fontsize=6.9)
 
@@ -568,9 +568,9 @@ def fig_04_dae_init_baumgarte(out_dir: Path) -> tuple[float, float]:
     _panel_title(ax_b, "B", "Energiefehler |\u0394E(t)| (h = 0,04 s)")
     ax_b.set_xlabel("Zeit t [s]")
     ax_b.set_ylabel("Energiefehler |\u0394E| [J/kg]")
-    ax_b.set_ylim(1e-8, 1e6)
+    ax_b.set_ylim(1e-5, 2.0)
     format_de_axis(ax_b, axis="x")
-    ax_b.legend(loc="upper left", fontsize=7.0)
+    ax_b.legend(loc="upper right", fontsize=7.0)
 
     w_in, h_in = fig.get_size_inches()
     save_figure(
@@ -596,7 +596,7 @@ def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float]:
         ts,
         g_cross,
         color=PALETTE["blue"],
-        label="Transversaler Nulldurchgang (g(a)\u00b7g(b) < 0)",
+        label="Transversaler Nulldurchgang (Vorzeichenwechsel $g$)",
     )
     ax_a.plot(
         ts,
@@ -612,7 +612,7 @@ def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float]:
     ax_a.plot(0.68, 0.0, "D", mfc="white", mec=PALETTE["orange"], ms=5.8, zorder=5)
     _panel_title(ax_a, "A", "Durchgang vs. Streifkontakt")
     ax_a.set_xlabel("Zeit t [s]")
-    ax_a.set_ylabel("Waechterwert g(t) [1]")
+    ax_a.set_ylabel("W\u00e4chterwert $g(t)$ [1]")
     ax_a.set_ylim(-0.9, 1.05)
     format_de_axis(ax_a)
     ax_a.legend(loc="lower left", fontsize=7.1)
@@ -675,7 +675,7 @@ def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float]:
     ax_b.text(
         1.5,
         ulp_val * 0.14,
-        f"ULP-Grenze (t=10\u2078 s):\n{format_de_number(ulp_val, 2)} s",
+        f"ULP-Grenze ($t=10^8$ s):\n{format_de_number(ulp_val, 2)} s",
         fontsize=6.9,
         color=PALETTE["orange"],
         ha="left",
@@ -711,23 +711,27 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float]:
     t5 = t4.after_finite("0.8")  # 2.8+0epsilon
     events = [
         (t0, 0, "Generator: out(job)"),
-        (t1, 1, "Puffer: d_ext -> sigma=0"),
-        (t2, 2, "Puffer: out -> Server"),
-        (t3, 3, "Server: d_ext (Start)"),
-        (t4, 4, "Monitor: Zaehler +1"),
-        (t5, 5, "Server: d_int (Fertig)"),
+        (t1, 1, "Puffer: $\\delta_{\\mathrm{ext}} \\to \\sigma=0$"),
+        (t2, 2, "Puffer: $\\mathrm{out} \\to$ Server"),
+        (t3, 3, "Server: $\\delta_{\\mathrm{ext}}$ (Start)"),
+        (t4, 4, "Monitor: Z\u00e4hler $+1$"),
+        (t5, 5, "Server: $\\delta_{\\mathrm{int}}$ (Fertig)"),
     ]
     assert all(events[i][0] < events[i + 1][0] for i in range(len(events) - 1))
 
-    # Plot on lifted visual axis (macro + 0.12*micro) while labeling exact HyperTime
+    # Plot on lifted visual axis (macro + 0.14*micro) while labeling exact HyperTime
     xs = [float(ht.macro) + 0.14 * ht.micro for ht, _, _ in events]
     ys = [idx for _, idx, _ in events]
+
+    def _fmt_ht(ht: HyperTime) -> str:
+        macro_str = f"{float(ht.macro):g}".replace(".", ",")
+        return f"({macro_str}; {ht.micro}\u03b5)"
 
     ax_a.axvspan(1.94, 2.48, color="#EAF2F8", alpha=0.85, zorder=0)
     ax_a.text(
         2.21,
         0.15,
-        "Superdichte\nKaskade (t=2 s)",
+        "Superdichte\nKaskade (t = 2 s)",
         ha="center",
         va="bottom",
         fontsize=6.9,
@@ -737,17 +741,43 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float]:
     ax_a.step(xs, ys, where="post", color=PALETTE["slate"], lw=1.2, ls=":")
     ax_a.scatter(xs, ys, color=PALETTE["blue"], s=36, zorder=5)
     for x, y, (ht, _, desc) in zip(xs, ys, events):
-        label_txt = f"{ht}: {desc}"
-        ha = "right" if y == 5 else "left"
-        dx = -0.07 if ha == "right" else 0.07
-        ax_a.text(x + dx, y, label_txt, ha=ha, va="center", fontsize=6.6)
+        label_txt = f"{_fmt_ht(ht)}: {desc}"
+        if y == 0:
+            ax_a.annotate(
+                label_txt,
+                xy=(x, y),
+                xytext=(0.94, 0.90),
+                ha="left",
+                va="center",
+                fontsize=6.4,
+                arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.6},
+            )
+        elif y == 5:
+            ax_a.text(
+                2.68,
+                y,
+                label_txt,
+                ha="right",
+                va="center",
+                fontsize=6.4,
+            )
+        else:
+            ax_a.annotate(
+                label_txt,
+                xy=(x, y),
+                xytext=(2.58, y),
+                ha="left",
+                va="center",
+                fontsize=6.4,
+                arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.6},
+            )
 
-    ax_a.set_xlim(0.85, 4.35)
+    ax_a.set_xlim(0.85, 4.65)
     ax_a.set_ylim(-0.5, 5.7)
     ax_a.set_yticks(range(6))
     ax_a.set_yticklabels([f"E{i}" for i in range(6)])
     _panel_title(ax_a, "A", "Superdichte HyperTime (t, \u03b5)")
-    ax_a.set_xlabel("Kausale Projektion t + k\u00b7\u03b5 [s]")
+    ax_a.set_xlabel("Kausale Projektion $t + k\\cdot\\varepsilon$ [s]")
     ax_a.set_ylabel("Kausaler Ereignisschritt [1]")
     format_de_axis(ax_a, axis="x")
 
@@ -761,7 +791,7 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float]:
         t_axis,
         gen_sig,
         color=PALETTE["blue"],
-        label="Generator Restzeit \u03c3_gen [s]",
+        label="Generator Restzeit $\\sigma_{\\mathrm{gen}}$ [s]",
     )
     ax_b.step(
         t_axis,
@@ -772,7 +802,7 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float]:
         label="Prozessor Aktivphase (0/1)",
     )
     ax_b.annotate(
-        "d_int + out -> d_ext\nbei HyperTime (2, k\u03b5)",
+        "$\\delta_{\\mathrm{int}} + \\mathrm{out} \\to \\delta_{\\mathrm{ext}}$\nbei HyperTime $(2, k\\varepsilon)$",
         xy=(2.0, 1.0),
         xytext=(2.15, 1.24),
         arrowprops={"arrowstyle": "-|>", "color": PALETTE["orange"], "lw": 1.1},
@@ -791,7 +821,7 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float]:
         fig,
         "fig_II_06_devs_hypertime",
         out_dir,
-        title="DEVS-Kausalitaet und HyperTime",
+        title="DEVS-Kausalit\u00e4t und HyperTime",
     )
     return float(w_in * 72.0), float(h_in * 72.0)
 
@@ -859,7 +889,7 @@ def fig_07_qss_order_hysteresis(out_dir: Path) -> tuple[float, float]:
         "o-",
         ms=3.5,
         color=PALETTE["blue"],
-        label=f"QSS1: beschraenkt, T \u2265 4/a = {format_de_number(4.0/a_rate, 2)} s",
+        label=f"QSS1: beschr\u00e4nkt, $T \\geq 4/a =$ {format_de_number(4.0/a_rate, 2)} s",
     )
     t_ex = np.linspace(0.0, 4.0, 200)
     ax_b.plot(
@@ -1179,7 +1209,7 @@ def fig_10_pdes_conservative_timewarp(out_dir: Path) -> tuple[float, float]:
         label="Time Warp: Rollbacks (ident. Checksum)",
     )
     _panel_title(ax_b, "B", "Lookahead-Synchronisationslast")
-    ax_b.set_xlabel("Lookahead \u0394t_L [s]")
+    ax_b.set_xlabel("Lookahead $\\Delta t_L$ [s]")
     ax_b.set_ylabel("Zusatzereignisse [1]")
     format_de_axis(ax_b)
     ax_b.legend(loc="upper right", fontsize=7.2)
@@ -1361,7 +1391,7 @@ def fig_12_hpc_scaling_aos_soa(out_dir: Path) -> tuple[float, float]:
             va="bottom",
             fontsize=7.0,
         )
-    ax_b.set_ylabel("Karp-Flatt-Anteil f_e [1]")
+    ax_b.set_ylabel("Karp-Flatt-Anteil $f_{\\mathrm{e}}$ [1]")
     ax_b.set_ylim(0.0, max(vals_fe) * 1.25)
     format_de_axis(ax_b, axis="y")
 
@@ -1392,7 +1422,7 @@ def fig_12_hpc_scaling_aos_soa(out_dir: Path) -> tuple[float, float]:
     ax_b.axvline(3.5, color=PALETTE["slate"], ls="--", lw=1.0)
     ax_b.set_xticks(range(6))
     ax_b.set_xticklabels(labels_b, fontsize=6.4)
-    _panel_title(ax_b, "B", "Karp-Flatt f_e & AoS vs. SoA")
+    _panel_title(ax_b, "B", "Karp-Flatt $f_{\\mathrm{e}}$ & AoS vs. SoA")
 
     w_in, h_in = fig.get_size_inches()
     save_figure(

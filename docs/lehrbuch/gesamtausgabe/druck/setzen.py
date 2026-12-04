@@ -1,3 +1,4 @@
+"""[DEPRECATED legacy v9.22 Pandoc/XeLaTeX helper -- superseded by book/build/build_books.py per ADR-001.]"""
 import re
 import subprocess
 from pathlib import Path

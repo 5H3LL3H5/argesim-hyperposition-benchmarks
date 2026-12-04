@@ -4,15 +4,20 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import importlib.util
 import json
+import re
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 import zlib
 from collections import deque
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -20,10 +25,12 @@ if str(ROOT) not in sys.path:
 
 from argesim_benchmarks.catalog import BENCHMARKS  # noqa: E402
 from scripts import (  # noqa: E402
+    build_studienbuch,
     check_ascii,
     merge_revision_state,
     render_pdf_pages,
     run_quality_gates,
+    sync_legacy_lab_manifest,
     verify_traceability,
 )
 
@@ -458,6 +465,39 @@ class TestDidacticGraph(unittest.TestCase):
                     f"topological_order violates {pre} -> {cid}",
                 )
 
+    def test_didactic_graph_canonical_files_exist_on_disk(self) -> None:
+        for ch in self.graph["chapters"]:
+            canonical = ch["canonical_file"]
+            with self.subTest(chapter=ch["chapter_id"], path=canonical):
+                self.assertTrue(
+                    (ROOT / canonical).is_file(),
+                    f"Missing canonical_file on disk: {canonical}",
+                )
+
+    def test_canonical_book_repo_paths_exist_on_disk(self) -> None:
+        pattern = re.compile(
+            r"(?<![A-Za-z0-9_./-])((?:tests|labs)/[A-Za-z0-9_./*-]+\.py)\b"
+        )
+        canonical_dir = ROOT / "book" / "canonical"
+        checked = 0
+        for tex_path in sorted(canonical_dir.rglob("*.tex")):
+            text = re.sub(
+                r"\\allowbreak\s*",
+                "",
+                tex_path.read_text(encoding="utf-8"),
+            ).replace("\\_", "_")
+            for match in pattern.finditer(text):
+                rel = match.group(1)
+                if "*" in rel:
+                    continue
+                checked += 1
+                with self.subTest(tex=tex_path.name, repo_path=rel):
+                    self.assertTrue(
+                        (ROOT / rel).is_file(),
+                        f"{tex_path.relative_to(ROOT)} cites nonexistent path: {rel}",
+                    )
+        self.assertGreater(checked, 0)
+
 
 class TestCoverageAndMigrationMatrices(unittest.TestCase):
     def test_coverage_matrix_covers_543_pdf_pages_and_sources_without_scores(
@@ -662,6 +702,249 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
             self.assertFalse(clean_metrics["edge_clipping_suspected"])
             self.assertFalse(clean_metrics["is_blank"])
             self.assertTrue(clipped_metrics["edge_clipping_suspected"])
+
+    def test_pr99_1_docker_publication_runs_render_inside_container(self) -> None:
+        toolchain = {
+            "python": sys.executable,
+            "xelatex": None,
+            "local_pymupdf": False,
+            "docker": "/usr/bin/docker",
+            "docker_book_image_ready": True,
+        }
+        recorded_cmds: list[list[str]] = []
+
+        def fake_run_step(name: str, cmd: list[str] | None, **kwargs):
+            if cmd:
+                recorded_cmds.append(cmd)
+            if name == "canonical_book_build" and cmd:
+                out_idx = cmd.index("--output-dir") + 1
+                out_dir = Path(cmd[out_idx])
+                for pdf_name in (
+                    "ARGESIM_Band_I_Grundlagen.pdf",
+                    "ARGESIM_Band_II_Solvertechnik.pdf",
+                    "ARGESIM_Band_III_Anwendungen.pdf",
+                    "ARGESIM_SOLVER_STUDY.pdf",
+                ):
+                    (out_dir / pdf_name).write_bytes(b"%PDF-1.4\n")
+            return {
+                "name": name,
+                "command": cmd,
+                "exit_code": run_quality_gates.EXIT_PASS,
+                "status": "PASS",
+                "duration_s": 0.0,
+            }
+
+        with patch.object(run_quality_gates, "_run_step", side_effect=fake_run_step):
+            res = run_quality_gates.run_publication_gate(toolchain)
+        self.assertEqual(res["exit_code"], run_quality_gates.EXIT_PASS)
+        docker_render_cmds = [
+            c
+            for c in recorded_cmds
+            if c[0] == "/usr/bin/docker" and "scripts/render_pdf_pages.py" in c
+        ]
+        self.assertEqual(len(docker_render_cmds), 4)
+        for cmd in docker_render_cmds:
+            self.assertIn("--pymupdf", cmd)
+            self.assertNotIn("--docker-pymupdf", cmd)
+
+    def test_pr99_2_run_step_preserves_env_blocker_exit_2(self) -> None:
+        blocked = run_quality_gates._run_step(
+            "env_probe",
+            [sys.executable, "-c", "import sys; sys.exit(2)"],
+            preserve_env_blocker=True,
+        )
+        self.assertEqual(blocked["exit_code"], run_quality_gates.EXIT_ENV_BLOCKER)
+        self.assertEqual(blocked["status"], "ENV_BLOCKER")
+
+        normal = run_quality_gates._run_step(
+            "fail_probe",
+            [sys.executable, "-c", "import sys; sys.exit(2)"],
+            preserve_env_blocker=False,
+        )
+        self.assertEqual(normal["exit_code"], run_quality_gates.EXIT_FAIL)
+        self.assertEqual(normal["status"], "FAIL")
+
+    def test_pr99_3_scientific_gate_preflight_requires_all_sciml_packages(self) -> None:
+        toolchain = {
+            "python": sys.executable,
+            "sciml_python": "/opt/sciml/python",
+            "sciml_has_torch": True,
+            "sciml_missing_packages": ["neuralop"],
+        }
+        res = run_quality_gates.run_scientific_gate(toolchain)
+        self.assertEqual(res["exit_code"], run_quality_gates.EXIT_ENV_BLOCKER)
+        self.assertEqual(res["status"], "ENV_BLOCKER")
+        self.assertIn("neuralop", res["steps"][0]["note"])
+
+    def test_pr99_4_render_pdf_pages_ignores_stale_pngs_in_reused_out_dir(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-stale-png-") as tmp:
+            tmp_path = Path(tmp)
+            pdf_path = tmp_path / "sample.pdf"
+            pdf_path.write_bytes(b"%PDF-1.4\n")
+            out_dir = tmp_path / "rendered"
+            out_dir.mkdir()
+            stale_png = out_dir / "page-99.png"
+            stale_png.write_bytes(_make_minimal_png(12, 12, border_dark=True))
+
+            def fake_which(name: str) -> str | None:
+                return f"/usr/bin/{name}" if name in {"pdftoppm", "pdftotext"} else None
+
+            def fake_run(cmd, **kwargs):
+                if cmd[0].endswith("pdftotext"):
+                    return SimpleNamespace(returncode=0, stdout="Uebersicht \u00e4\u00f6\u00fc\u00df", stderr="")
+                if cmd[0].endswith("pdftoppm"):
+                    prefix = Path(cmd[-1])
+                    Path(f"{prefix}-01.png").write_bytes(
+                        _make_minimal_png(12, 12, border_dark=False)
+                    )
+                    return SimpleNamespace(returncode=0, stdout="", stderr="")
+                raise AssertionError(f"Unexpected command: {cmd}")
+
+            with (
+                patch.object(render_pdf_pages.shutil, "which", side_effect=fake_which),
+                patch.object(render_pdf_pages.subprocess, "run", side_effect=fake_run),
+            ):
+                code, report = render_pdf_pages.render_and_check(
+                    pdf_path, out_dir=out_dir, pages="1"
+                )
+            self.assertEqual(code, 0, report)
+            self.assertEqual(report["pages_rendered"], 1)
+            self.assertFalse(stale_png.exists())
+            self.assertTrue((out_dir / "page-01.png").is_file())
+
+    def test_pr99_5_numerical_gate_runs_test_dae_with_dae_python(self) -> None:
+        toolchain = {
+            "python": sys.executable,
+            "dae_python": "/opt/dae/bin/python",
+            "dae_has_casadi": True,
+            "gxx": "g++",
+        }
+        recorded: dict[str, list[str] | None] = {}
+
+        def fake_run_step(name: str, cmd: list[str] | None, **kwargs):
+            recorded[name] = cmd
+            return {
+                "name": name,
+                "command": cmd,
+                "exit_code": run_quality_gates.EXIT_PASS,
+                "status": "PASS",
+                "duration_s": 0.0,
+            }
+
+        with patch.object(run_quality_gates, "_run_step", side_effect=fake_run_step):
+            res = run_quality_gates.run_numerical_gate(toolchain)
+        self.assertEqual(res["exit_code"], run_quality_gates.EXIT_PASS)
+        self.assertIn("dae_casadi_unittest", recorded)
+        self.assertEqual(
+            recorded["dae_casadi_unittest"],
+            ["/opt/dae/bin/python", "-m", "unittest", "tests.test_dae"],
+        )
+        self.assertNotIn("tests.test_dae", recorded["numerical_verification_unittest"] or [])
+
+    def test_pr99_6_sync_legacy_lab_manifest_rejects_unrelated_source_changes(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-sync-scope-") as tmp:
+            root = Path(tmp)
+            docs_dir = root / "docs"
+            docs_dir.mkdir(parents=True)
+            book_file = root / "book" / "canonical" / "band1" / "ch01.tex"
+            book_file.parent.mkdir(parents=True)
+            book_file.write_text("% initial\n", encoding="ascii")
+
+            solvers_dir = root / "argesim_benchmarks" / "solvers"
+            solvers_dir.mkdir(parents=True)
+            for name in sync_legacy_lab_manifest.SOLVER_FILES:
+                (solvers_dir / name).write_text("# solver\n", encoding="ascii")
+
+            outputs_sha = {}
+            for name in (*build_studienbuch.ALL_PDFS, build_studienbuch.OPERATOR_LAB, build_studienbuch.LAB):
+                p = docs_dir / name
+                p.write_bytes(b"payload-" + name.encode("ascii"))
+                outputs_sha[name] = build_studienbuch.sha256(p)
+
+            record = {
+                "edition": "v10.0",
+                "sources_sha256": "0" * 64,
+                "outputs_sha256": outputs_sha,
+            }
+            (docs_dir / build_studienbuch.RECORD).write_text(
+                json.dumps(record, indent=2) + "\n", encoding="utf-8"
+            )
+
+            subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.invalid",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "-qm",
+                    "baseline",
+                ],
+                cwd=root,
+                check=True,
+            )
+
+            sync_legacy_lab_manifest.validate_sync_scope(docs_dir=docs_dir, root=root)
+
+            # Allowed solver-only change passes scope check
+            (solvers_dir / "_polynomial.py").write_text("# updated solver\n", encoding="ascii")
+            sync_legacy_lab_manifest.validate_sync_scope(docs_dir=docs_dir, root=root)
+
+            # Unrelated textbook change must be rejected
+            book_file.write_text("% modified chapter\n", encoding="ascii")
+            with self.assertRaisesRegex(ValueError, "unrelated textbook/publication changes"):
+                sync_legacy_lab_manifest.validate_sync_scope(docs_dir=docs_dir, root=root)
+
+            # Revert textbook change, corrupt PDF -> rejected
+            book_file.write_text("% initial\n", encoding="ascii")
+            (docs_dir / build_studienbuch.BAND1_PDF).write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "differs from ARGESIM_Buchstand.json"):
+                sync_legacy_lab_manifest.validate_sync_scope(docs_dir=docs_dir, root=root)
+
+    def test_pr104_2_canonical_source_files_includes_rendered_figures(self) -> None:
+        rels = {
+            p.relative_to(ROOT).as_posix()
+            for p in build_studienbuch.canonical_source_files()
+        }
+        self.assertTrue(any(r.startswith("book/figures/") and r.endswith(".pdf") for r in rels))
+        self.assertTrue(any(r.startswith("book/figures/") and r.endswith(".svg") for r in rels))
+
+    def test_pr104_1_operator_lab_zip_includes_cp2_field_archives(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-oplab-") as tmp:
+            zip_path = Path(tmp) / "op.zip"
+            build_studienbuch.operator_lab(zip_path)
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                names = set(zf.namelist())
+                self.assertIn("docs/lehrbuch/gesamtausgabe/pakete/Feldpakete.json", names)
+                self.assertIn(
+                    "docs/lehrbuch/gesamtausgabe/pakete/CP2_Operatorfelder.zip.001",
+                    names,
+                )
+                index = json.loads(
+                    zf.read("docs/lehrbuch/gesamtausgabe/pakete/Feldpakete.json").decode("utf-8")
+                )
+                self.assertIn("CP2_Operatorfelder.zip", index)
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("numpy") is not None
+        and importlib.util.find_spec("scipy") is not None,
+        "requires numpy and scipy",
+    )
+    def test_pr101_1_c18_loads_default_traces_from_results_daten(self) -> None:
+        import runpy
+
+        mod = runpy.run_path(
+            str(ROOT / "labs" / "fno_benchmarks" / "experiments" / "c18.py")
+        )
+        train, test, prov = mod["load_sequences"](None, None)
+        self.assertEqual(len(train[0]), 2000)
+        self.assertEqual(len(test[0]), 2000)
+        self.assertEqual(prov["kind"], "published_figure_reconstruction")
 
 
 if __name__ == "__main__":

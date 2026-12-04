@@ -241,6 +241,15 @@ F\"ur eine physikalische Kavit\"at der Kantenl\"ange $H$, kinematischer Viskosit
 \end{equation}
 Die Gitterl\"ange $L$ h\"angt dabei von der Randbedingung ab: $L = N$ bei Halbweg-Bounce-Back (Wand auf halbem Gitterabstand au{\ss}erhalb der Randzelle) gegen\"uber $L = N - 1$ bei Knotenrandbedingungen wie Zou-He.
 
+\subsection{Kontinuierliche Hilfs-ODE vs.\ diskrete LBM-Kollisionsabbildung}
+\label{subsec:II_11_hilfs_ode}
+Auf den ersten Blick erinnert der BGK-Relaxationsschritt an die Integration einer linearen Relaxations-ODE. Schreibt man mit dem diskret gestreamten Zieloperator $G(f)$ eine kontinuierliche Hilfs-ODE
+\begin{equation}
+  \dot{f}(t) = \frac{G(f) - f}{\Delta t}
+  \label{eq:II_11_aux_ode}
+\end{equation}
+an, erzeugt ein einziger expliziter Euler-Schritt der Schrittweite $\Delta t$ exakt die diskrete BGK-Abbildung (f\"ur $\omega = 1$). Auf dem vollst\"andigen $257 \times 257$-D2Q9-Gitter ($9 \cdot 257^2 = 594\,441$ Populationen) reproduzieren vier explizite Euler-Schritte die Zielabbildung $G(f)$ bis auf Rundungsrauschen ($2{,}6 \cdot 10^{-15}\,U$, wobei $U$ die charakteristische Skala bezeichnet). Integriert man die Hilfs-ODE \glref{eq:II_11_aux_ode} hingegen \emph{kontinuierlich} \"uber einen diskreten Zeitschritt $\Delta t$, weicht die analytische Exponentialantwort $(1 - \mathrm{e}^{-1})$ um $13{,}12\,\%$ von der diskreten Schrittabbildung ab. Diese systematische Diskrepanz spiegelt unmittelbar den diskreten Gitterterm $-\frac{1}{2}$ in $\nuL = \csound^2(\tauL - \frac{1}{2})$ wider: LBM ist eine exakte Raum-Zeit-Diskretisierung entlang der Gittercharakteristiken $\Delta\vec{x} = \vec{c}_i\Delta t$, kein steifes kontinuierliches ODE-System im Sinne der Linienmethode.
+
 \section{Randbedingungen im Vergleich: Bounce-Back, Zou-He und Gleichgewichtsfalle}
 \label{sec:II_11_raender}
 
@@ -288,7 +297,7 @@ Ein historisch verbreiteter Lehrbuch- und Benchmark-Fehler (M2-Befund \texttt{M2
 \section{Algorithmische Umsetzung des D2Q9-BGK-L\"osers}
 \label{sec:II_11_algorithmus}
 
-\begin{algorithmus}[Ein Zeitschritt eines D2Q9-BGK-Solvers mit Pull-Streaming und Randbehandlung]
+\begin{algorithmus}[Ein Zeitschritt eines D2Q9-BGK-Solvers mit Push-Streaming und Randbehandlung]
 \label{alg:II_11_d2q9_step}
 \begin{lstlisting}[language=C++, basicstyle=\ttfamily\small]
 // Layout SoA oder AoS; f[idx(x, y, k)] und f_next[...] getrennt (Double-Buffering)
@@ -363,7 +372,13 @@ Eine Mikrofluidik-Kavit\"at der Kantenl\"ange $H = 10\,\mathrm{mm}$ sei mit Wass
     \qquad
     \omega = \frac{1}{0{,}65} \approx 1{,}5385.
   \]
-  Da $\tauL = 0{,}65 > 0{,}5$, arbeitet der BGK-L\"oser im stabilen Bereich; eine physikalische Zeitspanne $T = H/U_{\mathrm{phys}} = 1\,\mathrm{s}$ entspricht dabei $T / \Delta t = (U_{\mathrm{phys}}/H) / (U_L/L) \cdot \dots = L / U_L = 2000$ Zeitschritten mit $\Delta t = 5 \cdot 10^{-4}\,\mathrm{s}$.
+  Da $\tauL = 0{,}65 > 0{,}5$, arbeitet der BGK-L\"oser im stabilen Bereich. Die diskrete Zeitschrittweite betr\"agt dabei
+  \[
+    \Delta t = \frac{H}{L}\,\frac{U_L}{U_{\mathrm{phys}}}
+    = \frac{10^{-2}\,\mathrm{m}}{100} \cdot \frac{0{,}05}{0{,}01\,\mathrm{m}/\mathrm{s}}
+    = 5 \cdot 10^{-4}\,\mathrm{s},
+  \]
+  sodass eine physikalische Referenzzeitspanne $T = H/U_{\mathrm{phys}} = 1\,\mathrm{s}$ genau $T/\Delta t = L / U_L = 100 / 0{,}05 = 2000$ Zeitschritten entspricht.
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -430,7 +445,7 @@ Im ebenen Couette-Kanal ($N = 8$, $U = 0{,}04$, $\nuL = 0{,}1$, $704$ Zeitschrit
 \centering
 \caption{Massenbilanz und Zentrumsfeld der D2Q9-Kavit\"at ($\mathrm{Re}=100$) unter verschiedenen Randbedingungen (Legacy-Studie $48^2$ sowie M2/M3-L\"aufe \texttt{M2-SOL-006} und \texttt{m3\_perf\_scaling\_study.json}).}
 \label{tab:II_11_cavity_mass}
-\small\setlength{\tabcolsep}{4.5pt}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrl@{}}
 \toprule
 Gitter / Schritte & Randbehandlung & Rel.\ Massenabweichung & Zentrum $u_c$ & Befund \\
@@ -449,6 +464,36 @@ $65^2$, $400$ Schr. (M3) & Zou-He ($\omega = 1{,}4451$) & $3{,}52 \cdot 10^{-4}$
 Im M3-Referenzlauf (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) betr\"agt die Anfangsmasse exakt $4225{,}000000$ und die Endmasse nach $400$ Schritten $4226{,}488719$ ($\Delta m / m_0 = 3{,}524\cdot 10^{-4}$, $\rho \in [0{,}88491, 1{,}16272]$, kinetische Energie $1{,}040233$, Mittelpunktsgeschwindigkeit $(u_c, v_c) = (-0{,}010888, +0{,}000761)$). Besonders wichtig: Zwischen AoS- und SoA-Datenlayout bleibt die maximale Dichtedifferenz unter $10^{-12}$ --- die numerische L\"osung ist layout-invariant.
 
 % ------------------------------------------------------------------
+% LEVEL F: Softwareumsetzung (Python + C++20)
+% ------------------------------------------------------------------
+\section{Softwareumsetzung: Python-Referenz und C++20-Kernel}
+\label{sec:II_11_software}
+
+Das Projekt trennt klar zwischen dem kompakten Python-Referenzmodell \texttt{cp2\_\allowbreak parallel\_\allowbreak and\_\allowbreak distributed.py} (Verifikation der Massenbilanzen auf $9^2$--$257^2$ Zellen) und dem performanten C++20-Kernel \texttt{cavity\_\allowbreak d2q9.cpp} (AoS/SoA-Layoutvergleich, Pull-Streaming und Zou-He-Randbehandlung, abgesichert durch \texttt{tests/\allowbreak test\_cp2\_\allowbreak accuracy.py}, \texttt{tests/\allowbreak test\_argesim\_\allowbreak cp2.py} sowie \texttt{tests/\allowbreak test\_verif\_\allowbreak calendars\_\allowbreak pdes.py}). Das folgende Python-Skript demonstriert auf einem $9\times 9$-Testgitter direkt die Massenverletzung der \texttt{equilibrium}-Randbedingung im Vergleich zum konservativen Bounce-Back:
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\small]
+from argesim_benchmarks.models.cp2_parallel_and_distributed import (
+    cp2_lbm_initial_state, cp2_lbm_step,
+)
+
+def total_mass(grid) -> float:
+    return sum(sum(sum(cell) for cell in row) for row in grid)
+
+nx, omega, u0 = 9, 1.5, 0.1
+g_eq = g_bb = cp2_lbm_initial_state(nx)
+m0 = total_mass(g_eq)
+for _ in range(100):
+    g_eq = cp2_lbm_step(g_eq, nx, omega, u0, boundary="equilibrium")
+    g_bb = cp2_lbm_step(g_bb, nx, omega, u0, boundary="bounce-back")
+
+print(f"m0={m0:.6f}, dm_eq={total_mass(g_eq)-m0:.6f}, "
+      f"dm_bb={total_mass(g_bb)-m0:.3e}")
+# Ausgabe: m0=81.000000, dm_eq=-0.041997, dm_bb=-6.821e-13
+\end{lstlisting}
+
+Im produktiven C++20-Kernel (\texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak cavity\_d2q9.cpp}) wird die Kollisionsschleife explizit vom speicherintensiven Pull-Streaming getrennt, um in \kapref{ch:II_12} beide Datenlayouts (AoS vs.\ SoA) bei bitidentischer Ausgabedichte gegeneinander zu vermessen.
+
+% ------------------------------------------------------------------
 % LEVEL G: Anwendungsleitfaden und Grenzen
 % ------------------------------------------------------------------
 \section{Anwendungsleitfaden und Grenzen der LBM}
@@ -457,16 +502,27 @@ Im M3-Referenzlauf (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) betr\"a
 \begin{itemize}
   \item \textbf{Wann LBM (D2Q9) \"uberlegen ist:} Komplexe, por\"ose oder zeitlich bewegte Geometrien (da Wandzellen nur ein Boolean-Flag im Bounce-Back ben\"otigen), explizite massiv-parallele GPUs oder SIMD-Vektorisierung (da keine globale lineare Systeml\"osung anf\"allt) sowie schwach kompressible isotherme Str\"omungen mit $\mathrm{Ma} < 0{,}15$.
   \item \textbf{Wann klassische FDM/FVM/FEM besser sind:} Station\"are oder stark steife diffusionsdominierte Probleme (bei denen ein impliziter Mehrgitter- oder DST-L\"oser die Zeitschritt-Grenze $\mathrm{Fo} \sim 1$ durchbricht), stark kompressible \"Uberschallstr\"omungen mit St\"o{\ss}en sowie Probleme mit extrem hohen Prandtl- oder Reynolds-Zahlen ohne Turbulenzmodell, da BGK bei $\tauL \to 0{,}5$ instabil wird und ein MRT- (Multiple Relaxation Time) oder Entropic-Kollisionsoperator n\"otig w\"are.
-  \item \textbf{Lab-Verweis:} Im zugeh\"origen Praktikum (siehe \texttt{labs/kavitaet\_kleingitter}, \texttt{labs/kavitaet\_vollgitter} und \texttt{labs/kavitaet\_verlauf} in \volref[Abschn.~III.5]{III}{ch:III_5}) wird der schrittweise Vergleich zwischen Halbweg-Bounce-Back, Zou-He und der fehlerhaften \texttt{equilibrium}-Randbedingung experimentell durchgef\"uhrt.
+  \item \textbf{Lab-Verweis:} Im zugeh\"origen Praktikum (siehe \texttt{labs/\allowbreak kavitaet\_\allowbreak kleingitter}, \texttt{labs/\allowbreak kavitaet\_\allowbreak vollgitter} und \texttt{labs/\allowbreak kavitaet\_\allowbreak verlauf} in \volref[Abschn.~III.5]{III}{ch:III_5}) wird der schrittweise Vergleich zwischen Halbweg-Bounce-Back, Zou-He und der fehlerhaften \texttt{equilibrium}-Randbedingung experimentell durchgef\"uhrt.
 \end{itemize}
 
-\begin{laborbox}[Referenz-Kernel und Kavit\"ats-Praktika (\texttt{cavity\_d2q9.cpp} und \texttt{labs/kavitaet\_*})]
-Alle in diesem Kapitel gezeigten Verifikationsl\"aufe basieren auf \texttt{argesim\_benchmarks/kernels/cavity\_d2q9.cpp} sowie \texttt{argesim\_benchmarks/models/cp2\_parallel\_and\_distributed.py}. Die zugeh\"origen Praktikumslabs \texttt{labs/kavitaet\_kleingitter}, \texttt{labs/kavitaet\_vollgitter} und \texttt{labs/kavitaet\_verlauf} (\volref[Abschn.~III.5]{III}{ch:III_5}) untersuchen schrittweise die Massenerhaltung zwischen Halbweg-Bounce-Back, Zou-He und der nicht-konservativen \texttt{equilibrium}-Randbedingung.
+\begin{laborbox}[Referenz-Kernel, Kavit\"ats-Praktika (\texttt{cavity\_d2q9.cpp}) und Testabdeckung]
+Alle in diesem Kapitel gezeigten Verifikationsl\"aufe basieren auf \texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak cavity\_d2q9.cpp} sowie \texttt{argesim\_benchmarks/\allowbreak models/\allowbreak cp2\_\allowbreak parallel\_\allowbreak and\_\allowbreak distributed.py} (Regressionstests in \texttt{tests/\allowbreak test\_cp2\_\allowbreak accuracy.py}, \texttt{tests/\allowbreak test\_argesim\_\allowbreak cp2.py} und \texttt{tests/\allowbreak test\_verif\_\allowbreak calendars\_\allowbreak pdes.py}). Die zugeh\"origen Praktikumslabs \texttt{labs/\allowbreak kavitaet\_\allowbreak kleingitter}, \texttt{labs/\allowbreak kavitaet\_\allowbreak vollgitter} und \texttt{labs/\allowbreak kavitaet\_\allowbreak verlauf} (\volref[Abschn.~III.5]{III}{ch:III_5}) untersuchen schrittweise die Massenerhaltung zwischen Halbweg-Bounce-Back, Zou-He und der nicht-konservativen \texttt{equilibrium}-Randbedingung.
 \end{laborbox}
 
 % ------------------------------------------------------------------
-% LEVEL H: Ueberpruefungsfragen und Uebungen
+% LEVEL H: Verstaendnisfragen, Zusammenfassung und Uebungen
 % ------------------------------------------------------------------
+\subsection*{Verst\"andnisfragen}
+\begin{enumerate}
+  \item Warum besitzt die D2Q9-BGK-Methode im Vergleich zu impliziten FDM/FEM-L\"osern keinen globalen Druck-Poisson-Schritt, und welche Gr\"o{\ss}e muss daf\"ur klein bleiben?
+  \item Weshalb taucht in der Chapman-Enskog-Viskosit\"atsrelation $\nuL = \csound^2(\tauL - \frac{1}{2})$ der diskrete Abzug $-\frac{1}{2}$ auf, und warum widerspricht eine kontinuierliche Hilfs-ODE $\dot{f} = (G(f)-f)/\Delta t$ dieser Skalenbeziehung?
+  \item Worin liegt der konzeptionelle Unterschied zwischen Pull-Streaming (\texttt{cavity\_d2q9.cpp}) und Push-Streaming (Algorithmus~\ref{alg:II_11_d2q9_step}) bez\"uglich Lese- und Schreibzugriffen im Speicher?
+  \item Warum zerst\"ort eine naive \texttt{equilibrium}-Randbedingung am bewegten Deckel einer geschlossenen Kavit\"at die Massenerhaltung, w\"ahrend Halbweg-Bounce-Back mit Ladd-Korrektur die Gesamtmasse auf Maschinengenauigkeit erh\"alt?
+\end{enumerate}
+
+\subsection*{Zusammenfassung}
+In diesem Kapitel wurden klassische PDE-Datenstrukturen (Geisterzellen, masselose Randknoten, FEM-Massenlumping, spektrale DST-I-Poisson-L\"oser mit Thom-Rand) der mesoskopischen D2Q9-Lattice-Boltzmann-Methode gegen\"ubergestellt. Aus den Isotropiebedingungen bis zur vierten Ordnung und der Chapman-Enskog-Entwicklung folgt direkt $\nuL = \frac{1}{3}(\tauL - \frac{1}{2})$ samt Stabilit\"atsgrenze $\tauL > \frac{1}{2}$. Entscheidend f\"ur die physikalische Konsistenz ist nicht allein die Kollision im Innern, sondern die Massen- und Impulsbilanz am Rand: W\"ahrend eine naive \texttt{equilibrium}-Vorgabe auf dem $65^2$-Gitter $9{,}23\,\%$ Masse verliert, bleibt Halbweg-Bounce-Back mit Ladd-Impulskorrektur auf $\mathcal{O}(10^{-14})$ exakt konservativ und Zou-He bis auf $\mathcal{O}(10^{-5})$--$\mathcal{O}(10^{-4})$ Eckenartefakte stabil.
+
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.11]
 
 \begin{aufgabe}[Basis]{Isotropiepr\"ufung der D2Q9-Gewichte}
@@ -474,7 +530,7 @@ Alle in diesem Kapitel gezeigten Verifikationsl\"aufe basieren auf \texttt{arges
 Beweisen Sie durch direkte Auswertung der Summen \glref{eq:II_11_iso4} f\"ur die Komponenten $(\alpha,\beta,\gamma,\delta) = (x,x,x,x)$ und $(\alpha,\beta,\gamma,\delta) = (x,x,y,y)$, dass die D2Q9-Gewichte $w_0 = 4/9$, $w_{1..4} = 1/9$ und $w_{5..8} = 1/36$ mit $\csound^2 = 1/3$ genau die vierte Isotropie-Bedingung erf\"ullen. \loesungsverweis[II]{sol:II_11_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Analyse]{BGK-Stabilit\"at und Zeitschrittbedarf bei hoher Reynolds-Zahl}
+\begin{aufgabe}[Transfer]{BGK-Stabilit\"at und Zeitschrittbedarf bei hoher Reynolds-Zahl}
 \label{ex:II_11_2}
 Eine quadratische Kavit\"at wird auf einem $256 \times 256$-Gitter (Halbweg-Bounce-Back, $L = 256$) bei $\mathrm{Re} = 3200$ simuliert.
 \begin{enumerate}
@@ -485,12 +541,12 @@ Eine quadratische Kavit\"at wird auf einem $256 \times 256$-Gitter (Halbweg-Boun
 \loesungsverweis[II]{sol:II_11_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Herleitung]{Zou-He-Randbedingung an einer ruhenden Westwand}
+\begin{aufgabe}[Transfer]{Zou-He-Randbedingung an einer ruhenden Westwand}
 \label{ex:II_11_3}
 Leiten Sie analog zu \glref{eq:II_11_zouhe_rho}--\glref{eq:II_11_zouhe_f8} die Zou-He-Formeln f\"ur eine \emph{ruhende} linke Wand ($x = 0$, $u_x = u_y = 0$) her, an der nach dem Streaming $f_1, f_5, f_8$ unbekannt sind, und zeigen Sie explizit, dass $\sum_{i=0}^{8} f_i = \rho$ gilt. \loesungsverweis[II]{sol:II_11_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Synthese]{Massenerhaltung bei Halbweg-Bounce-Back mit Ladd-Korrektur}
+\begin{aufgabe}[Forschung]{Massenerhaltung bei Halbweg-Bounce-Back mit Ladd-Korrektur und Eckpunkten}
 \label{ex:II_11_4}
 Beweisen Sie allgemein f\"ur eine vollst\"andig umschlossene $N \times N$-Kavit\"at mit beliebiger horizontaler Deckelgeschwindigkeit $U_{\mathrm{lid}}$ (unten/links/rechts ruhend), dass ein vollst\"andiger Kollisions- und Bounce-Back-Streaming-Zyklus nach Algorithmus~\ref{alg:II_11_d2q9_step} die Gesamtmasse $M(t) = \sum_{x,y}\sum_{k=0}^{8} f_k(x,y,t)$ exakt erh\"alt, sofern die Ecken konsistent behandelt werden. Welche Zusatzbedingung gilt am rechten/linken Eckpunkt des Deckels? \loesungsverweis[II]{sol:II_11_4}
 \end{aufgabe}

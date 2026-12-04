@@ -249,13 +249,13 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
 \begin{laborbox}[Rechenlabor C13 und POD-MPC: Verifizierte Messwerte (\texttt{m4\_mpc\_crane\_study.json})]
 \begin{center}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
   \toprule
   \textbf{Regler (C13 nichtlinear)} & \textbf{$T_{\mathrm{settle}}$ [s]} & \textbf{Max $\abs{\swayalpha}$} & \textbf{End-$\abs{\swayalpha}$} & \textbf{Offset [m]} & \textbf{RMSE [m]} & \textbf{Fallb.} \\
   \midrule
   \multicolumn{7}{@{}l}{\emph{Szenario 1: Sollwertsprung $0 \to 3{,}0\,\unit{m}$ + Lastpuls $f_d = -120\,\unit{N}$ auf $[12, 13]\,\unit{s}$ ($t_{\mathrm{end}} = 22\,\unit{s}$)}} \\
-  \texttt{LQR-AntiSway} & --- & $0{,}2111$ & $0{,}01527$ & $0{,}16033$ & $0{,}8050$ & $0$ \\
+  \texttt{LQR-AntiSway} & $19{,}1$ & $0{,}2276$ & $0{,}00159$ & $0{,}01467$ & $0{,}7214$ & $0$ \\
   \texttt{Standard-MPC} & $19{,}4$ & $0{,}2260$ & $0{,}00062$ & $0{,}01785$ & $0{,}7452$ & $0$ \\
   \texttt{OffsetFree-MPC} & $18{,}4$ & $0{,}2235$ & $0{,}00214$ & $0{,}00998$ & $0{,}7144$ & $0$ \\
   \texttt{Surrogate-MPC-Matched} & --- & $0{,}1598$ & $0{,}00715$ & $0{,}09996$ & $1{,}1239$ & $0$ \\
@@ -266,7 +266,7 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
   \texttt{Standard-MPC} & --- & $0{,}2260$ & $0{,}04077$ & $\mathbf{0{,}49541}$ & $0{,}7773$ & $0$ \\
   \texttt{OffsetFree-MPC} ($\hat{f}_d = -39{,}78\,\unit{N}$) & $11{,}9$ & $0{,}2235$ & $0{,}04076$ & $\mathbf{0{,}00197}$ & $0{,}6642$ & $0$ \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\max\abs{u} \le 160{,}0\,\unit{N}$, $\max\abs{\Delta u} \le 40{,}0\,\unit{N/Takt}$). Zudem best\"atigt das \textbf{thermische 1D-POD-Galerkin-MPC} (\texttt{n\_int=15} $\to$ \texttt{r=4}, $99{,}959\,\%$ Energie) trotz unbekannter innerer W\"armequelle einen Endwert von $0{,}61247$ gegen\"uber dem Zielwert $0{,}60$ (End-Offset $0{,}01247$) bei exakter Einhaltung von $u \in [0, 2]$.
 \end{laborbox}
@@ -280,7 +280,7 @@ Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\
 \begin{enumerate}
   \item \textbf{Fehlende St\"ormodell-Beobachtbarkeit:} Wird $n_d > p_{\mathrm{obs}}$ gew\"ahlt, ist $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ nicht beobachtbar, und der St\"orsch\"atzer driftet unkontrolliert.
   \item \textbf{Fehlender Endkostenterm oder zu kurzer Horizont:} Ohne DARE-Matrix $\pterm$ kann ein endlicher Horizont $\horizonN$ bei schwach ged\"ampftem Pendel instabile R\"uckf\"uhrungen erzeugen.
-  \item \textbf{Ungesicherter Surrogat-MPC bei Modellfehlanpassung:} Ein Surrogat ohne Residuenw\"achter destabilisiert den Kran bei $3\times$-Lastwechsel massiv ($2{,}146\,\unit{rad}$ Pendeln).
+  \item \textbf{Ungesicherter Surrogat-MPC bei Modellfehlanpassung:} Ein Surrogat ohne Residuenw\"achter destabilisiert den Kran bei $3\times$-Lastwechsel massiv ($2{,}163\,\unit{rad}$ Pendeln).
   \item \textbf{Klammern der Sollkraft erst nach dem QP:} Werden Box- und Ratenbeschr\"ankungen erst nachtr\"aglich aufgepr\"agt statt im QP~\eqref{eq:III_11_mpc_qp} ber\"ucksichtigt, verliert der Regler Optimalit\"at und Pendeld\"ampfung.
 \end{enumerate}
 \end{fehlerquelle}

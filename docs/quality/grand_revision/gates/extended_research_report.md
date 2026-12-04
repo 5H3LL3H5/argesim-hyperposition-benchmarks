@@ -1,9 +1,9 @@
 # Quality Gate Report: `extended_research`
 
 - **Status**: `SKIPPED_EXTENDED` (exit code `3`)
-- **Timestamp (UTC)**: `2026-12-03T23:23:16Z`
-- **Git Commit**: `f9b70c0ec7e8f3ba08205fbd101b3764c58caaab`
-- **Host**: `2` physical core(s), `4` logical CPU(s), `7.62` GiB RAM (`1.74` GiB available)
+- **Timestamp (UTC)**: `2026-12-04T08:48:26Z`
+- **Git Commit**: `648a37b80e2037bec4abf517888465bee2639a2a`
+- **Host**: `2` physical core(s), `4` logical CPU(s), `7.62` GiB RAM (`0.95` GiB available)
 - **Total Duration**: `0.000s`
 
 ## Steps

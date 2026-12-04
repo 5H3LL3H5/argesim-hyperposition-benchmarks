@@ -87,7 +87,7 @@ python3 scripts/run_quality_gates.py --gate extended_research
 |---|---|
 | Benchmark coverage, executable scope, and solver matrix | [ARGESIM coverage](ARGESIM_COVERAGE.md) |
 | Evidence gates, performance topology, SciML rigor, and quality gates | [Benchmark methodology](METHODOLOGY.md) |
-| Documentation index, dated studies, and ADRs | [Documentation index](docs/README.md) | [ADRs](docs/adr/) |
+| Documentation index, dated studies, and ADRs | [Documentation index](docs/README.md), [ADRs](docs/adr/) |
 | Outstanding discrepancies and input requirements | [Implementation audit](ARGESIM_AUDIT.md) |
 | Grand Revision governance, findings, and traceability | [Master plan resolution](docs/quality/grand_revision/master_plan_resolution.md) |
 

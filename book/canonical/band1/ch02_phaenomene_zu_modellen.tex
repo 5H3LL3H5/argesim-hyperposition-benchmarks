@@ -216,7 +216,7 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_02_balance_leitbeispiele.pdf}
-  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen (Niveau~C). \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $r + 2m + f$ und station\"arem Gleichgewichtswert.}
+  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen (Niveau~C). \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und station\"arem Gleichgewichtswert.}
   \label{fig:I_02}
 \end{figure}
 
@@ -398,6 +398,10 @@ Das explizite Euler-Verfahren pumpt k\"unstliche Energie in das System und steig
 \end{enumerate}
 \end{fehlerquelle}
 
+\begin{merksatz}[Merksatz zu Bilanzen und Modellklassen]
+Jedes dynamische Modell entsteht aus zwei sauber getrennten Bausteinen: einer universellen Erhaltungs- oder Bilanzgleichung (\glref{eq:I_2_allg_bilanz}) und bauteilspezifischen konstitutiven Gesetzen. Lassen sich alle algebraischen Nebenbedingungen eindeutig aufl\"osen, liegt eine gew\"ohnliche Differentialgleichung vor; verbleiben nicht aufl\"osbare Bindungen, entsteht eine DAE mit erzwungener Start- und Schaltkonsistenz.
+\end{merksatz}
+
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum verschwindet der Term $kqv$ beim Ableiten der Gesamtenergie des Feder-Masse-Systems? Was bedeutet das physikalisch?
@@ -432,22 +436,22 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \loesungsverweis{sol:I_2_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim C01-Benchmark}
+\begin{aufgabe}[Transfer]{Nichtlineares Tankmodell und Zweizonen-Beobachtbarkeit}
 \label{ex:I_2_3}
+\begin{enumerate}[label=\alph*)]
+  \item In einem Vorratsbeh\"alter gilt in Litern und Sekunden $\tdot{V} = 1 - 0{,}01 V^2$ mit Arbeitspunkt $V^\ast = 10\unit{L}$. Setzen Sie $V = 10 + x$ ein, leiten Sie das linearisierte Modell bis zur ersten Potenz von $x$ her und berechnen Sie f\"ur $x = 1\unit{L}$ sowie $x = 5\unit{L}$ die relative Abweichung zwischen linearer und exakter Anfangssteigung.
+  \item Zwei dimensionslose Speichermoden erf\"ullen $\tdot{x}_1 = -x_1$ und $\tdot{x}_2 = -2x_2$. Ein idealer Sensor misst die Summe $y = x_1 + x_2$. Zu $t = 0$ messen Sie $y(0) = 3$ und die Ableitung $\tdot{y}(0) = -5$. Bestimmen Sie die beiden Anfangswerte $x_1(0), x_2(0)$. Warum versagt dasselbe Verfahren, wenn auch die zweite Mode die Rate $\tdot{x}_2 = -x_2$ besitzt?
+\end{enumerate}
+\loesungsverweis{sol:I_2_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim C01-Benchmark}
+\label{ex:I_2_4}
 Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (Aufgabe~B des C01-Benchmarks).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?
   \item Pr\"ufen Sie anhand von \glref{eq:I_2_c01_atom_bilanz}, welche Gr\"o{\ss}e bei $P = 0$ monoton abnehmen muss, solange $f(t) > 0$ gilt.
-\end{enumerate}
-\loesungsverweis{sol:I_2_3}
-\end{aufgabe}
-
-\begin{aufgabe}[Transfer]{Nichtlineares Tankmodell und Zweizonen-Beobachtbarkeit}
-\label{ex:I_2_4}
-\begin{enumerate}[label=\alph*)]
-  \item In einem Vorratsbeh\"alter gilt in Litern und Sekunden $\tdot{V} = 1 - 0{,}01 V^2$ mit Arbeitspunkt $V^\ast = 10\unit{L}$. Setzen Sie $V = 10 + x$ ein, leiten Sie das linearisierte Modell bis zur ersten Potenz von $x$ her und berechnen Sie f\"ur $x = 1\unit{L}$ sowie $x = 5\unit{L}$ die relative Abweichung zwischen linearer und exakter Anfangssteigung.
-  \item Zwei dimensionslose Speichermoden erf\"ullen $\tdot{x}_1 = -x_1$ und $\tdot{x}_2 = -2x_2$. Ein idealer Sensor misst die Summe $y = x_1 + x_2$. Zu $t = 0$ messen Sie $y(0) = 3$ und die Ableitung $\tdot{y}(0) = -5$. Bestimmen Sie die beiden Anfangswerte $x_1(0), x_2(0)$. Warum versagt dasselbe Verfahren, wenn auch die zweite Mode die Rate $\tdot{x}_2 = -x_2$ besitzt?
 \end{enumerate}
 \loesungsverweis{sol:I_2_4}
 \end{aufgabe}

@@ -8,7 +8,11 @@ import numpy as np
 from scipy.fft import dstn, idstn
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "original"))
+_ORIGINAL_PKG = ROOT / "original"
+if _ORIGINAL_PKG.is_dir():
+    sys.path.insert(0, str(_ORIGINAL_PKG))
+elif (ROOT.parents[2] / "argesim_benchmarks").is_dir():
+    sys.path.insert(0, str(ROOT.parents[2]))
 from argesim_benchmarks.models import cp2_parallel_and_distributed as cp2
 
 

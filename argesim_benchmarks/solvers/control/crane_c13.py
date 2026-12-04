@@ -117,6 +117,9 @@ class C13AntiSwayLQR:
         self.observer = LuenbergerObserver.synthesize(
             self.a_d, self.b_d, self.c_obs, mode="discrete", q_weight=25.0, r_weight=0.1
         )
+        # Current-estimator gain L_c = A^{-1} L_pred aligns innovation (y_k - C x_{k|k-1})
+        # with measurement time k before predicting forward with the actual u_k.
+        self._l_curr = np.linalg.solve(self.a_d, self.observer.gain)
         self._u_prev = 0.0
 
     def reset(self) -> None:
@@ -124,7 +127,11 @@ class C13AntiSwayLQR:
         self._u_prev = 0.0
 
     def step(self, y_meas: np.ndarray | float, x_target: float) -> tuple[float, np.ndarray]:
-        x_hat = self.observer.step(np.array([self._u_prev]), y_meas)
+        y_vec = np.asarray(y_meas, dtype=np.float64).reshape(self.c_obs.shape[0])
+        assert self.observer.x_hat is not None
+        x_prior = self.observer.x_hat
+        innovation = y_vec - self.c_obs @ x_prior
+        x_hat = x_prior + self._l_curr @ innovation
         x_ref = np.array([float(x_target), 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
         u_raw = float((-self.k_lqr @ (x_hat - x_ref))[0])
         u_clipped = max(-self.f_max, min(self.f_max, u_raw))
@@ -132,6 +139,7 @@ class C13AntiSwayLQR:
             u_clipped = max(
                 self._u_prev - self.du_max, min(self._u_prev + self.du_max, u_clipped)
             )
+        self.observer.x_hat = self.a_d @ x_hat + self.b_d[:, 0] * u_clipped
         self._u_prev = u_clipped
         return u_clipped, x_hat
 

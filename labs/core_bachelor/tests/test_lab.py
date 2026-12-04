@@ -30,6 +30,27 @@ class LabContractTest(unittest.TestCase):
         runpy.run_path(str(LAB_DIR / "experiments" / "beispiele" / "benchmarkbilanz.py"), run_name="__main__")
         runpy.run_path(str(LAB_DIR / "experiments" / "beispiele" / "c05.py"), run_name="__main__")
 
+    def test_brent_r90_k_01_sub_ulp_brackets(self) -> None:
+        import math
+        import runpy
+        from fractions import Fraction
+
+        mod = runpy.run_path(str(LAB_DIR / "experiments" / "beispiele" / "ereignis.py"))
+        brent = mod["brent"]
+        bracket = mod["EventBracket"]
+        bound = 2.0**-54
+        for direction in (1, -1):
+            exact = Fraction(-direction, 2**55)
+            left, right = (-bound, 2.0) if direction == 1 else (-2.0, bound)
+            result = brent(lambda t, e=exact: float(Fraction(t) - e), left, right, 1.0)
+            if isinstance(result, bracket):
+                self.assertEqual(result.diagnosis, "time_resolution")
+                self.assertLessEqual(Fraction(result.left), exact)
+                self.assertLessEqual(exact, Fraction(result.right))
+                self.assertEqual(math.nextafter(result.left, math.inf), result.right)
+            else:
+                self.assertLessEqual(abs(Fraction(result) - exact), Fraction(1))
+
 
 if __name__ == "__main__":
     unittest.main()

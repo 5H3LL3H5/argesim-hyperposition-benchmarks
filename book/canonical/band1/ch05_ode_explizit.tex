@@ -482,22 +482,22 @@ F\"ur den unged\"ampften Feder-Masse-Oszillator $\tdot{q} = v$, $\tdot{v} = -\an
 \loesungsverweis{sol:I_5_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Work-Precision-Analyse und quadratische Riccati-Probe}
+\begin{aufgabe}[Transfer]{Stabilit\"at vs.\ Positivit\"at und Pr\"ufwagen-Einschluss}
 \label{ex:I_5_3}
+\begin{enumerate}[label=\alph*)]
+  \item F\"ur $\tdot{z} = -4z$, $z(0) = 1$ teste ein Programm das explizite Euler-Verfahren mit $\hstep = 0{,}4\unit{s}$ sowie $\hstep = 0{,}6\unit{s}$. Berechnen Sie jeweils den Schrittverst\"arkungsfaktor $R(-4\hstep)$ und entscheiden Sie getrennt: Bei welchem $\hstep$ bleibt die L\"osung betragsm\"a{\ss}ig beschr\"ankt (Stabilit\"at), und f\"ur welche $\hstep$ bleiben alle Folgewerte nichtnegativ (Positivit\"at)?
+  \item Bestimmen Sie beim Pr\"ufwagen $\tdot{v} = t - v^2$, $v(0) = 0$ einen Schritt des Heun-Verfahrens bis $t_1 = 0{,}5\unit{s}$ von Hand und vergleichen Sie diesen Wert mit der linearen N\"aherung ohne Widerstand ($v_{\mathrm{lin}}(0{,}5) = 0{,}125\unit{m/s}$) sowie der Referenz $0{,}12346\unit{m/s}$.
+\end{enumerate}
+\loesungsverweis{sol:I_5_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Work-Precision-Analyse und quadratische Riccati-Probe}
+\label{ex:I_5_4}
 Betrachten Sie das nichtlineare Anfangswertproblem $\tdot{y} = -y^2$, $y(0) = 1$ auf $[0, 1\unit{s}]$.
 \begin{enumerate}[label=\alph*)]
   \item Bestimmen Sie die exakte L\"osung $y(t)$ durch Trennung der Ver\"anderlichen und pr\"ufen Sie $y(1\unit{s})$.
   \item Berechnen Sie einen Schritt des klassischen RK4-Verfahrens mit $\hstep = 0{,}5\unit{s}$ von Hand bis $t_1 = 0{,}5\unit{s}$ und bestimmen Sie den absoluten Fehler gegen\"uber der exakten L\"osung.
   \item Ein Praktikant m\"ochte bei $\tend = 1{,}0\unit{s}$ eine Zielgenauigkeit von $10^{-8}$ erreichen und schwankt zwischen Euler ($E \approx 0{,}25\hstep$) und RK4 ($E \approx 0{,}015\hstep^4$). Sch\"atzen Sie f\"ur beide Verfahren die ben\"otigte Schrittzahl $N$ sowie die Zahl der RHS-Auswertungen ab und beurteilen Sie den Einfluss der Gleitkommarundung ($N\macheps$) auf die Durchf\"uhrbarkeit mit Euler.
-\end{enumerate}
-\loesungsverweis{sol:I_5_3}
-\end{aufgabe}
-
-\begin{aufgabe}[Transfer]{Stabilit\"at vs.\ Positivit\"at und Pr\"ufwagen-Einschluss}
-\label{ex:I_5_4}
-\begin{enumerate}[label=\alph*)]
-  \item F\"ur $\tdot{z} = -4z$, $z(0) = 1$ teste ein Programm das explizite Euler-Verfahren mit $\hstep = 0{,}4\unit{s}$ sowie $\hstep = 0{,}6\unit{s}$. Berechnen Sie jeweils den Schrittverst\"arkungsfaktor $R(-4\hstep)$ und entscheiden Sie getrennt: Bei welchem $\hstep$ bleibt die L\"osung betragsm\"a{\ss}ig beschr\"ankt (Stabilit\"at), und f\"ur welche $\hstep$ bleiben alle Folgewerte nichtnegativ (Positivit\"at)?
-  \item Bestimmen Sie beim Pr\"ufwagen $\tdot{v} = t - v^2$, $v(0) = 0$ einen Schritt des Heun-Verfahrens bis $t_1 = 0{,}5\unit{s}$ von Hand und vergleichen Sie diesen Wert mit der linearen N\"aherung ohne Widerstand ($v_{\mathrm{lin}}(0{,}5) = 0{,}125\unit{m/s}$) sowie der Referenz $0{,}12346\unit{m/s}$.
 \end{enumerate}
 \loesungsverweis{sol:I_5_4}
 \end{aufgabe}

@@ -84,7 +84,7 @@ LAB_CP2_DIR = REPO_ROOT / "labs" / "cp2_genauigkeit" / "results"
 
 def _panel_title(ax, label: str, title: str, pad: float = 8.0) -> None:
     """Set panel label and title cleanly without cross-subplot collision."""
-    ax.set_title(f"    {title}", loc="left", pad=pad, fontsize=9.0)
+    ax.set_title(title, loc="left", x=0.07, pad=pad, fontsize=9.0)
     label_panels([ax], label, x=0.0, y=1.03, ha="left", fontsize=10.0)
 
 
@@ -122,7 +122,7 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
         ms=3.8,
         color=PALETTE["orange"],
         alpha=0.65,
-        label=f"Budget ueberschr. ({len(miss_pts)})",
+        label=f"Budget \u00fcberschr. ({len(miss_pts)})",
     )
     ax_a.loglog(
         [p[0] for p in pass_pts],
@@ -147,7 +147,7 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
     all_e = [p[1] for p in all_pts]
     ax_a.set_xlim(min(all_t) * 0.7, max(all_t) * 1.4)
     ax_a.set_ylim(min(all_e) * 0.4, max(all_e) * 2.5)
-    _panel_title(ax_a, "A", "Pareto: 350 Paare (aus 456 Laeufen)")
+    _panel_title(ax_a, "A", "Pareto: 350 Paare (aus 456 L\u00e4ufen)")
     ax_a.set_xlabel("Mediane Laufzeit [ms]")
     ax_a.set_ylabel("Normierter Fehler S = e / Limit [1]")
     ax_a.legend(
@@ -204,8 +204,8 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
 
     ax_b.set_xlim(1.0, float(taus[-1]) * 1.05)
     ax_b.set_ylim(-0.02, 1.02)
-    _panel_title(ax_b, "B", "Dolan-More (57 Konfig. \u00d7 8 Fenster)")
-    ax_b.set_xlabel("Laufzeitfaktor \u03c4 = t / t_min [1]")
+    _panel_title(ax_b, "B", "Dolan\u2013Mor\u00e9 (57 Konfig. \u00d7 8 Fenster)")
+    ax_b.set_xlabel("Laufzeitfaktor $\\tau = t / t_{\\min}$ [1]")
     ax_b.set_ylabel("Gel\u00f6ster Anteil \u03c1(\u03c4) [1]")
     format_de_axis(ax_b, axis="y")
     ax_b.legend(loc="upper left", fontsize=6.5)
@@ -215,7 +215,7 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
         fig,
         "fig_III_01_comparison_methodology",
         out_dir,
-        title="Vergleichsmethodik: 456 Laeufe Pareto und Dolan-More",
+        title="Vergleichsmethodik: 456 L\u00e4ufe Pareto und Dolan\u2013Mor\u00e9",
     )
     return float(w_in * 72.0), float(h_in * 72.0)
 
@@ -250,7 +250,7 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
         np.where(m1_mask, s05[:, 1], np.nan),
         "-",
         color=PALETTE["blue"],
-        label="Modus 1 (y\u2081\u2022)",
+        label="Modus 1",
     )
     ax_b.plot(
         np.where(m2_mask, s05[:, 0], np.nan),
@@ -280,7 +280,7 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
         res = r07[key]
         st = np.asarray(res.states)
         ax_c.plot(st[:, 0], st[:, 1], ls=ls, color=col, label=label)
-    ax_c.axvline(phi_p, color=PALETTE["green"], ls=":", lw=1.2, label="Stiftwinkel \u03c6_p")
+    ax_c.axvline(phi_p, color=PALETTE["green"], ls=":", lw=1.2, label="Stiftwinkel $\\varphi_p$")
     _panel_title(ax_c, "C", "C07: Stiftpendel-Phasenraum", pad=6.0)
     ax_c.set_xlabel("Winkel \u03c6 [rad]")
     ax_c.set_ylabel("Winkelgeschw. d\u03c6/dt [rad/s]")
@@ -364,7 +364,8 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_c.set_xticks(x_idx)
     ax_c.set_xticklabels(phils)
     _panel_title(ax_c, "C", "C10: Philosophen (Deadlock)", pad=6.0)
-    ax_c.set_xlabel(f"Philosoph (t_DL = {r10.termination_time:,})".replace(",", "."))
+    t_dl_str = f"{r10.termination_time:,}".replace(",", ".")
+    ax_c.set_xlabel(f"Philosoph ($t_{{\\mathrm{{DL}}}} = {t_dl_str}$)")
     ax_c.set_ylabel("Mittlere Phasendauer [1]")
     format_de_axis(ax_c, axis="y")
     ax_c.legend(loc="upper right", fontsize=6.7)
@@ -400,8 +401,8 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     )
     ax_d.plot(b_traj, res21.diode_voltage, "-", lw=1.8, color=PALETTE["green"], label="Betriebsbahn (DAE)")
     _panel_title(ax_d, "D", "C21: Diodenfalte & Betriebsbahn", pad=6.0)
-    ax_d.set_xlabel("b = R\u2082\u00b7i_L + u_C [V]")
-    ax_d.set_ylabel("Diodenspannung u_D [V]")
+    ax_d.set_xlabel("$b = R_2\\cdot i_L + u_C$ [V]")
+    ax_d.set_ylabel("Diodenspannung $u_D$ [V]")
     ax_d.set_xlim(-0.05, 0.31)
     ax_d.set_ylim(-0.05, 0.38)
     format_de_axis(ax_d)
@@ -504,7 +505,7 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
     ax_a.plot(ghia_u[:, 0], ghia_u[:, 1], "o", ms=5.0, mfc="white", mec=PALETTE["navy"], label="Ghia u (Re=1000)")
     ax_a.plot(ghia_v[:, 0], ghia_v[:, 1], "D", ms=4.8, mfc="white", mec=PALETTE["green"], label="Ghia v (Re=1000)")
     ax_a.axhline(0.0, color=PALETTE["slate"], lw=0.7)
-    _panel_title(ax_a, "A", "CP2 Kavitaet: Ghia-Mittellinien")
+    _panel_title(ax_a, "A", "CP2 Kavit\u00e4t: Ghia-Mittellinien")
     ax_a.set_xlabel("Normierte Koordinate y/L bzw. x/L [1]")
     ax_a.set_ylabel("Normierte Geschwindigkeit u/U\u2080, v/U\u2080 [1]")
     ax_a.set_ylim(-0.62, 1.25)
@@ -527,9 +528,9 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
             marker=marker,
             ls="-",
             color=col,
-            label=f"N={n_val} (u_rms={format_de_number(grid_info['u_rms'], 3)})",
+            label=f"N={n_val} ($u_{{\\mathrm{{rms}}}}$={format_de_number(grid_info['u_rms'], 3)})",
         )
-    _panel_title(ax_b, "B", "Stationaerer Anlauf (Re = 1000)")
+    _panel_title(ax_b, "B", "Station\u00e4rer Anlauf (Re = 1000)")
     ax_b.set_xlabel("Konvektive Zeit t* = n\u00b7U\u2080/(N\u22121) [1]")
     ax_b.set_ylabel("Rel. Differenz zum Endfeld [1]")
     format_de_axis(ax_b, axis="x")
@@ -596,20 +597,32 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
 
     # Panel B: QSS vs classical RK45 on 20-node diffusion (wall time vs RHS calls)
     solvers = qss_sc["solvers"]
+    wall_by_method = {row["method"]: row["wall_s"] * 1e3 for row in solvers}
+    rk45_higher = wall_by_method.get("rk45", 0.0) >= wall_by_method.get("qss3", 0.0)
+    b_offsets = {
+        "rk45": (1.25, 2.25 if rk45_higher else 0.58, "left"),
+        "qss3": (1.25, 0.58 if rk45_higher else 2.25, "left"),
+        "qss2": (1.22, 0.88, "left"),
+        "qss1": (1.22, 1.12, "left"),
+        "liqss2": (0.76, 0.90, "right"),
+        "liqss1": (0.76, 0.88, "right"),
+    }
     for idx, row in enumerate(solvers):
         m = row["method"]
         rhs = max(row["rhs_evaluations"], 1)
         wall_ms = row["wall_s"] * 1e3
         col = COLOR_CYCLE[idx % len(COLOR_CYCLE)]
         ax_b.loglog(rhs, wall_ms, "o", ms=7.0, color=col)
-        ax_b.text(
-            rhs * (1.15 if rhs < 5000 else 0.78),
-            wall_ms * (1.12 if idx % 2 == 0 else 0.88),
+        xm, ym, ha_val = b_offsets.get(m, (1.15 if rhs < 5000 else 0.78, 1.0, "left" if rhs < 5000 else "right"))
+        ax_b.annotate(
             f"{m}\n(L\u2082={format_de_number(row['rel_l2_error'], 2)})",
-            fontsize=6.6,
-            ha="left" if rhs < 5000 else "right",
+            xy=(rhs, wall_ms),
+            xytext=(rhs * xm, wall_ms * ym),
+            fontsize=6.5,
+            ha=ha_val,
             va="center",
             color=PALETTE["ink"],
+            arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.6} if m in ("rk45", "qss3") else None,
         )
     ax_b.set_xlim(10, 2.2e5)
     ax_b.set_ylim(0.35, 3500.0)
@@ -664,7 +677,7 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     pub_refs = [0.94, 0.98, 0.98, 0.98]
     x_pos = np.arange(len(models))
     w = 0.35
-    b1 = ax_b.bar(x_pos - w / 2, corrs, width=w, color=PALETTE["blue"], label="Gemessen (100 Hz)")
+    b1 = ax_b.bar(x_pos - w / 2, corrs, width=w, color=PALETTE["blue"], label="Digitalisiert (5 Hz, 100-Hz-Raster)")
     b2 = ax_b.bar(x_pos + w / 2, pub_refs, width=w, color=PALETTE["grid"], edgecolor=PALETTE["slate"], label="Literaturwert")
     for bar, v in zip(b1, corrs):
         ax_b.text(
@@ -679,10 +692,10 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     ax_b.set_xticks(x_pos)
     ax_b.set_xticklabels(models, fontsize=6.8)
     ax_b.set_ylim(0.0, 1.24)
-    _panel_title(ax_b, "B", "Identifikationsluecke (Validierung)")
+    _panel_title(ax_b, "B", "Identifikationsl\u00fccke (Validierung)")
     ax_b.set_ylabel("Korrelationskoeffizient r [1]")
     format_de_axis(ax_b, axis="y")
-    ax_b.legend(loc="upper center", fontsize=6.7, ncol=2)
+    ax_b.legend(loc="upper center", fontsize=6.2, ncol=2)
 
     w_in, h_in = fig.get_size_inches()
     save_figure(
@@ -746,7 +759,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_a.barh(y_pos - h_bar / 2, full_in, height=h_bar, color=PALETTE["blue"], label="In-Dist. (13\u00d713 / Gitter)")
     valid_res_y = [yp + h_bar / 2 for yp, v in zip(y_pos, full_res) if not math.isnan(v)]
     valid_res_v = [v for v in full_res if not math.isnan(v)]
-    ax_a.barh(valid_res_y, valid_res_v, height=h_bar, color=PALETTE["orange"], label="Aufloesungstransfer (25\u00d725)")
+    ax_a.barh(valid_res_y, valid_res_v, height=h_bar, color=PALETTE["orange"], label="Aufl\u00f6sungstransfer (25\u00d725)")
     ax_a.set_yticks(y_pos)
     ax_a.set_yticklabels(full_names, fontsize=6.6)
     ax_a.invert_yaxis()
@@ -761,14 +774,14 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
         "Strang-FD": (1.15, 1.0),
         "POD-Linear": (1.18, 1.0),
         "ModalPhysics": (1.18, 1.0),
-        "HybridCorrectedSolver": (0.85, 0.72),
-        "TFNO2d": (0.35, 1.32),
-        "SFNO2d": (0.48, 0.60),
-        "CoDANO2d": (0.42, 0.90),
-        "UNO2d": (1.28, 1.05),
-        "FNO2d": (0.45, 1.15),
-        "UQNO2d": (1.35, 1.45),
-        "LocalNO2d": (1.35, 0.68),
+        "HybridCorrectedSolver": (1.15, 1.25),
+        "TFNO2d": (0.35, 1.48),
+        "SFNO2d": (0.52, 0.96),
+        "CoDANO2d": (1.40, 0.92),
+        "UNO2d": (1.35, 0.62),
+        "FNO2d": (1.45, 1.15),
+        "UQNO2d": (1.25, 1.45),
+        "LocalNO2d": (0.42, 0.58),
     }
     for nm, inf_t, err_v, _p_cnt in zip(names, infer_ms, in13, params):
         col = PALETTE["green"] if "Strang" in nm or "Hybrid" in nm or "Modal" in nm else PALETTE["blue"]
@@ -837,7 +850,12 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_a.bar(x - w / 2, err_in, width=w, color=PALETTE["blue"], label="In-Distribution")
     ax_a.bar(x + w / 2, err_ood, width=w, color=PALETTE["orange"], label="OOD Hochfrequenz")
     ax_a.set_xticks(x)
-    ax_a.set_xticklabels(labels, fontsize=6.4, rotation=18, ha="right")
+    ax_a.set_xticklabels(
+        [lbl.replace("ModalPhysics", "Modal") for lbl in labels],
+        fontsize=6.0,
+        rotation=36,
+        ha="right",
+    )
     ax_a.set_ylabel("Relativer L\u2082-Fehler [1]")
     ax_a.set_ylim(0.0, max(err_ood) * 1.15)
     format_de_axis(ax_a, axis="y")
@@ -893,7 +911,7 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
         fig,
         "fig_III_09_rollout_ood_uq_hybrid",
         out_dir,
-        title="Rollout-Instabilitaet, OOD-Versagen, UQ und Hybrid-Fallback",
+        title="Rollout-Instabilit\u00e4t, OOD-Versagen, UQ und Hybrid-Fallback",
     )
     return float(w_in * 72.0), float(h_in * 72.0)
 
@@ -919,7 +937,7 @@ def fig_10_pod_rom_kalman(out_dir: Path) -> tuple[float, float]:
     svals = pod_full.singular_values[:12]
     ranks = np.arange(1, len(svals) + 1)
 
-    ax_a.semilogy(ranks, svals / svals[0], "o-", color=PALETTE["blue"], label="Norm. Singulaerwerte \u03c3_k / \u03c3_1")
+    ax_a.semilogy(ranks, svals / svals[0], "o-", color=PALETTE["blue"], label="Norm. Singul\u00e4rwerte $\\sigma_k / \\sigma_1$")
 
     # Compute Galerkin ROM trajectory error for r=1, 2, 4, 6, 8 on test input u=(1, 0.3)
     rom_ranks = [1, 2, 4, 6, 8]
@@ -988,9 +1006,9 @@ def fig_10_pod_rom_kalman(out_dir: Path) -> tuple[float, float]:
     ax_b.plot(ts, err_fast, color=PALETTE["orange"], alpha=0.85, label="Luenberger schnell (Rauschverst.)")
     ax_b.plot(ts, err_slow, "--", color=PALETTE["purple"], label="Luenberger moderat")
     ax_b.plot(ts, err_kf, color=PALETTE["green"], lw=1.8, label="Kalman-Filter (optimal)")
-    _panel_title(ax_b, "B", "Zustandsschaetzung mit Rauschen")
+    _panel_title(ax_b, "B", "Zustandssch\u00e4tzung mit Rauschen")
     ax_b.set_xlabel("Zeit t [s]")
-    ax_b.set_ylabel("Schaetzfehler ||x\u0302 \u2212 x|| [1]")
+    ax_b.set_ylabel("Sch\u00e4tzfehler $\\|\\hat{x} - x\\|$ [1]")
     format_de_axis(ax_b)
     ax_b.legend(loc="upper right", fontsize=6.9)
 
@@ -999,7 +1017,7 @@ def fig_10_pod_rom_kalman(out_dir: Path) -> tuple[float, float]:
         fig,
         "fig_III_10_pod_rom_kalman",
         out_dir,
-        title="POD-Modellreduktion und Kalman-Zustandsschaetzung",
+        title="POD-Modellreduktion und Kalman-Zustandssch\u00e4tzung",
     )
     return float(w_in * 72.0), float(h_in * 72.0)
 
@@ -1033,14 +1051,14 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
 
     off_std = f"{s2['Standard-MPC']['steady_state_offset_m']:.3f}".replace(".", ",")
     off_free = f"{s2['OffsetFree-MPC']['steady_state_offset_m']:.3f}".replace(".", ",")
-    ax_a.plot(res_off.times, res_off.references, ":", color=PALETTE["slate"], label="Sollposition x_ref = 3,0 m")
+    ax_a.plot(res_off.times, res_off.references, ":", color=PALETTE["slate"], label="Sollposition $x_{\\mathrm{ref}} = 3{,}0$ m")
     ax_a.plot(res_std.times, res_std.states[:, 0], "--", color=PALETTE["orange"], label=f"Standard-MPC (Offset {off_std} m)")
     ax_a.plot(res_off.times, res_off.states[:, 0], color=PALETTE["blue"], label=f"Offset-Free MPC (Offset {off_free} m)")
     ax_a.axvline(8.0, color=PALETTE["green"], ls="-.", lw=1.0)
-    ax_a.text(8.3, 1.55, "Stoerkraft\nf_d = \u221240 N", fontsize=6.9, color=PALETTE["green"])
-    _panel_title(ax_a, "A", "C13 Kran: Stoergroessenkomp.")
+    ax_a.text(8.3, 1.55, "St\u00f6rkraft\n$f_d = -40$ N", fontsize=6.9, color=PALETTE["green"])
+    _panel_title(ax_a, "A", "C13 Kran: St\u00f6rgr\u00f6\u00dfenkomp.")
     ax_a.set_xlabel("Zeit t [s]")
-    ax_a.set_ylabel("Katzenposition x_c(t) [m]")
+    ax_a.set_ylabel("Katzenposition $x_c(t)$ [m]")
     format_de_axis(ax_a)
     ax_a.legend(loc="lower right", fontsize=6.5)
 
@@ -1080,7 +1098,7 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
 
     ax_b.plot(res_lqr.times, res_lqr.states[:, 2], ":", color=PALETTE["slate"], label=f"LQR-AntiSway (RMSE {format_de_number(s1['LQR-AntiSway']['tracking_rmse_m'], 3)} m)")
     ax_b.plot(res_nofb.times, res_nofb.states[:, 2], "--", color=PALETTE["orange"], label=f"Surrogat-Mismatch ohne Fallback (max {format_de_number(s1['Surrogate-MPC-Mismatch-NoFallback']['max_abs_sway_rad'], 3)} rad)")
-    ax_b.plot(res_fb.times, res_fb.states[:, 2], color=PALETTE["green"], label=f"Surrogat + Guarded Fallback ({s1['Surrogate-MPC-Mismatch-GuardedFallback']['fallback_count']} Rueckf.)")
+    ax_b.plot(res_fb.times, res_fb.states[:, 2], color=PALETTE["green"], label=f"Surrogat + Guarded Fallback ({s1['Surrogate-MPC-Mismatch-GuardedFallback']['fallback_count']} R\u00fcckf.)")
     _panel_title(ax_b, "B", "Lastpendelwinkel bei Fehlanpassung")
     ax_b.set_xlabel("Zeit t [s]")
     ax_b.set_ylabel("Pendelwinkel \u03b1(t) [rad]")

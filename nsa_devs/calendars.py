@@ -594,6 +594,7 @@ class CalendarQueue(EventCalendar):
         self._buckets: list[list[_Slot]] = [[] for _ in range(self._nbuckets)]
         self._active: dict[int, CalendarEntry] = {}
         self._current_epoch = 0
+        self._slot_count = 0
         self._resizing = False
 
     def _epoch_of(self, time: HyperTime) -> int:
@@ -609,6 +610,7 @@ class CalendarQueue(EventCalendar):
     def _clean_bucket_head(self, bucket: list[_Slot]) -> None:
         while bucket and not bucket[0].is_live():
             heapq.heappop(bucket)
+            self._slot_count -= 1
             self.telemetry.stale_skips += 1
 
     def _estimate_width(self, sorted_macros: list[float]) -> float:
@@ -637,8 +639,13 @@ class CalendarQueue(EventCalendar):
         self._resizing = True
         try:
             live_entries = [e for e in self._active.values() if not e.cancelled]
+            stale = self._slot_count - len(live_entries)
+            if stale > 0:
+                self.telemetry.stale_skips += stale
             if live_entries:
-                macros = sorted(_macro_float(e.time.macro) for e in live_entries)
+                macros = heapq.nsmallest(
+                    25, (_macro_float(e.time.macro) for e in live_entries)
+                )
                 self._width = self._estimate_width(macros)
             self._nbuckets = new_nbuckets
             self._buckets = [[] for _ in range(new_nbuckets)]
@@ -655,10 +662,15 @@ class CalendarQueue(EventCalendar):
                     entry,
                 )
                 heapq.heappush(self._buckets[epoch % new_nbuckets], slot)
+            self._slot_count = len(live_entries)
             self._current_epoch = min_epoch if min_epoch is not None else 0
             self.telemetry.resizes += 1
         finally:
             self._resizing = False
+
+    def _maybe_compact(self) -> None:
+        if self._slot_count > max(64, 2 * self._live_count + 64):
+            self._resize(self._nbuckets)
 
     def _find_next_slot(self) -> tuple[int, _Slot] | None:
         if self._live_count == 0:
@@ -723,6 +735,7 @@ class CalendarQueue(EventCalendar):
                 entry.time, entry.priority, entry.sequence, entry._version, entry
             )
             heapq.heappush(self._buckets[epoch % self._nbuckets], slot)
+            self._slot_count += 1
         return entry
 
     def peek(self) -> CalendarEntry | None:
@@ -735,6 +748,7 @@ class CalendarQueue(EventCalendar):
             return None
         bucket_idx, _ = found
         slot = heapq.heappop(self._buckets[bucket_idx])
+        self._slot_count -= 1
         entry = slot.entry
         self._active.pop(id(entry), None)
         self._live_count -= 1
@@ -762,6 +776,8 @@ class CalendarQueue(EventCalendar):
             and self._live_count < self._nbuckets // 2
         ):
             self._resize(self._nbuckets // 2)
+        else:
+            self._maybe_compact()
         return True
 
     def reschedule(
@@ -788,7 +804,9 @@ class CalendarQueue(EventCalendar):
             self._current_epoch = epoch
         slot = _Slot(entry.time, entry.priority, entry.sequence, entry._version, entry)
         heapq.heappush(self._buckets[epoch % self._nbuckets], slot)
+        self._slot_count += 1
         self.telemetry.reschedules += 1
+        self._maybe_compact()
         return entry
 
     def clear(self) -> None:
@@ -798,6 +816,7 @@ class CalendarQueue(EventCalendar):
         self._nbuckets = self._min_buckets
         self._active.clear()
         self._live_count = 0
+        self._slot_count = 0
         self._current_epoch = 0
 
 
@@ -835,10 +854,12 @@ class LadderQueue(EventCalendar):
         self._rungs: list[_LadderRung] = []
         self._bottom: list[_Slot] = []
         self._active: dict[int, CalendarEntry] = {}
+        self._slot_count = 0
 
     def _clean_bottom(self) -> None:
         while self._bottom and not self._bottom[0].is_live():
             heapq.heappop(self._bottom)
+            self._slot_count -= 1
             self.telemetry.stale_skips += 1
 
     def _filter_live(self, slots: list[_Slot]) -> list[_Slot]:
@@ -850,8 +871,23 @@ class LadderQueue(EventCalendar):
             else:
                 skipped += 1
         if skipped:
+            self._slot_count -= skipped
             self.telemetry.stale_skips += skipped
         return live
+
+    def _maybe_compact(self) -> None:
+        if self._slot_count <= max(64, 2 * self._live_count + 64):
+            return
+        if self._top:
+            self._top = self._filter_live(self._top)
+        for rung in self._rungs:
+            for idx in range(rung.cur_bucket, rung.nbuckets):
+                if rung.buckets[idx]:
+                    rung.buckets[idx] = self._filter_live(rung.buckets[idx])
+        if self._bottom:
+            self._bottom = self._filter_live(self._bottom)
+            heapq.heapify(self._bottom)
+        self.telemetry.resizes += 1
 
     def _build_rung(self, slots: list[_Slot], *, is_top_rung: bool) -> _LadderRung | None:
         macros = [_macro_float(s.time.macro) for s in slots]
@@ -934,6 +970,7 @@ class LadderQueue(EventCalendar):
             return
 
     def _insert_slot(self, slot: _Slot) -> None:
+        self._slot_count += 1
         m = _macro_float(slot.time.macro)
         # If Bottom already holds events and this event is not strictly later
         # than the current Bottom horizon (or no rungs/top exist), insert into Bottom.
@@ -959,14 +996,26 @@ class LadderQueue(EventCalendar):
             return
 
         heapq.heappush(self._bottom, slot)
-        if not self._rungs and len(self._bottom) >= 2 * self._threshold:
+        if len(self._bottom) >= 2 * self._threshold:
             live = self._filter_live(self._bottom)
             if len(live) >= 2 * self._threshold:
                 macros = [_macro_float(s.time.macro) for s in live]
                 if max(macros) > min(macros):
-                    self._top.extend(live)
-                    self._bottom.clear()
-                    self._top_start = None
+                    if not self._rungs:
+                        self._top.extend(live)
+                        self._bottom.clear()
+                        self._top_start = None
+                    elif len(self._rungs) < self._max_rungs:
+                        sub = self._build_rung(live, is_top_rung=False)
+                        if sub is not None:
+                            self._rungs.append(sub)
+                            self._bottom.clear()
+                        else:
+                            heapq.heapify(live)
+                            self._bottom = live
+                    else:
+                        heapq.heapify(live)
+                        self._bottom = live
                 else:
                     heapq.heapify(live)
                     self._bottom = live
@@ -1015,6 +1064,7 @@ class LadderQueue(EventCalendar):
         if self.peek() is None:
             return None
         slot = heapq.heappop(self._bottom)
+        self._slot_count -= 1
         entry = slot.entry
         self._active.pop(id(entry), None)
         self._live_count -= 1
@@ -1030,6 +1080,7 @@ class LadderQueue(EventCalendar):
         self._active.pop(id(entry), None)
         self._live_count -= 1
         self.telemetry.cancels += 1
+        self._maybe_compact()
         return True
 
     def reschedule(
@@ -1054,6 +1105,7 @@ class LadderQueue(EventCalendar):
         slot = _Slot(entry.time, entry.priority, entry.sequence, entry._version, entry)
         self._insert_slot(slot)
         self.telemetry.reschedules += 1
+        self._maybe_compact()
         return entry
 
     def clear(self) -> None:
@@ -1065,10 +1117,11 @@ class LadderQueue(EventCalendar):
         self._bottom.clear()
         self._active.clear()
         self._live_count = 0
+        self._slot_count = 0
 
 
 class BucketCalendar(EventCalendar):
-    """Fixed-horizon bucketed calendar with overflow min-heap."""
+    """Sliding-horizon bucketed calendar with underflow/overflow min-heaps."""
 
     def __init__(
         self,
@@ -1082,16 +1135,20 @@ class BucketCalendar(EventCalendar):
             raise ValueError("bucket_width must be finite and positive")
         if not isinstance(num_buckets, int) or isinstance(num_buckets, bool) or num_buckets < 1:
             raise ValueError("num_buckets must be a positive integer")
+        self._initial_width = float(bucket_width)
         self._width = float(bucket_width)
         self._num_buckets = num_buckets
-        self._start = _macro_float(_as_fraction(start_macro))
+        self._initial_start = _macro_float(_as_fraction(start_macro))
+        self._start = self._initial_start
         self._buckets: list[list[_Slot]] = [[] for _ in range(num_buckets)]
         self._underflow: list[_Slot] = []
         self._overflow: list[_Slot] = []
         self._cur_bucket = 0
         self._active: dict[int, CalendarEntry] = {}
+        self._slot_count = 0
 
     def _place(self, slot: _Slot) -> None:
+        self._slot_count += 1
         m = _macro_float(slot.time.macro)
         offset = (m - self._start) / self._width
         if not math.isfinite(offset):
@@ -1113,7 +1170,76 @@ class BucketCalendar(EventCalendar):
     def _clean_heap(self, heap: list[_Slot]) -> None:
         while heap and not heap[0].is_live():
             heapq.heappop(heap)
+            self._slot_count -= 1
             self.telemetry.stale_skips += 1
+
+    def _rebalance_overflow(self) -> bool:
+        live: list[_Slot] = []
+        skipped = 0
+        for slot in self._overflow:
+            if slot.is_live():
+                live.append(slot)
+            else:
+                skipped += 1
+        if skipped:
+            self.telemetry.stale_skips += skipped
+        self._slot_count -= len(self._overflow)
+        self._overflow.clear()
+        if not live:
+            return False
+        macros = sorted(_macro_float(s.time.macro) for s in live)
+        min_m = macros[0]
+        self._start = min_m
+        self._cur_bucket = 0
+        if len(macros) > 1:
+            hi_idx = int(0.95 * (len(macros) - 1))
+            span_95 = macros[hi_idx] - min_m
+            if span_95 > self._num_buckets * self._initial_width and math.isfinite(span_95):
+                new_width = span_95 / max(1, self._num_buckets - 1)
+                self._width = (
+                    new_width
+                    if new_width > 0.0 and math.isfinite(new_width)
+                    else self._initial_width
+                )
+            else:
+                self._width = self._initial_width
+        else:
+            self._width = self._initial_width
+        for slot in live:
+            self._place(slot)
+        self.telemetry.resizes += 1
+        return any(self._buckets[i] for i in range(self._num_buckets))
+
+    def _maybe_compact(self) -> None:
+        if self._slot_count <= max(64, 2 * self._live_count + 64):
+            return
+        kept = 0
+        removed = 0
+
+        def filter_heap(heap: list[_Slot]) -> list[_Slot]:
+            nonlocal kept, removed
+            if not heap:
+                return heap
+            live = [s for s in heap if s.is_live()]
+            removed += len(heap) - len(live)
+            kept += len(live)
+            if live and len(live) < len(heap):
+                heapq.heapify(live)
+            return live
+
+        self._underflow = filter_heap(self._underflow)
+        for idx in range(self._cur_bucket, self._num_buckets):
+            if self._buckets[idx]:
+                self._buckets[idx] = filter_heap(self._buckets[idx])
+        for idx in range(0, self._cur_bucket):
+            if self._buckets[idx]:
+                removed += len(self._buckets[idx])
+                self._buckets[idx] = []
+        self._overflow = filter_heap(self._overflow)
+        self._slot_count = kept
+        if removed:
+            self.telemetry.stale_skips += removed
+        self.telemetry.resizes += 1
 
     def _next_heap(self) -> list[_Slot] | None:
         if self._live_count == 0:
@@ -1121,14 +1247,20 @@ class BucketCalendar(EventCalendar):
         self._clean_heap(self._underflow)
         if self._underflow:
             return self._underflow
-        while self._cur_bucket < self._num_buckets:
-            bucket = self._buckets[self._cur_bucket]
-            self._clean_heap(bucket)
-            if bucket:
-                return bucket
-            self._cur_bucket += 1
-        self._clean_heap(self._overflow)
-        return self._overflow if self._overflow else None
+        while True:
+            while self._cur_bucket < self._num_buckets:
+                bucket = self._buckets[self._cur_bucket]
+                self._clean_heap(bucket)
+                if bucket:
+                    return bucket
+                self._cur_bucket += 1
+            self._clean_heap(self._overflow)
+            if not self._overflow:
+                return None
+            if self._rebalance_overflow():
+                continue
+            self._clean_heap(self._overflow)
+            return self._overflow if self._overflow else None
 
     def push(
         self,
@@ -1162,6 +1294,7 @@ class BucketCalendar(EventCalendar):
         if not heap:
             return None
         slot = heapq.heappop(heap)
+        self._slot_count -= 1
         entry = slot.entry
         self._active.pop(id(entry), None)
         self._live_count -= 1
@@ -1177,6 +1310,7 @@ class BucketCalendar(EventCalendar):
         self._active.pop(id(entry), None)
         self._live_count -= 1
         self.telemetry.cancels += 1
+        self._maybe_compact()
         return True
 
     def reschedule(
@@ -1201,6 +1335,7 @@ class BucketCalendar(EventCalendar):
         slot = _Slot(entry.time, entry.priority, entry.sequence, entry._version, entry)
         self._place(slot)
         self.telemetry.reschedules += 1
+        self._maybe_compact()
         return entry
 
     def clear(self) -> None:
@@ -1210,8 +1345,11 @@ class BucketCalendar(EventCalendar):
         self._underflow.clear()
         self._overflow.clear()
         self._cur_bucket = 0
+        self._start = self._initial_start
+        self._width = self._initial_width
         self._active.clear()
         self._live_count = 0
+        self._slot_count = 0
 
 
 class HierarchicalCalendar(EventCalendar):

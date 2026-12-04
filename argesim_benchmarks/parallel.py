@@ -170,7 +170,10 @@ def compute_scaling_metrics(
         # Under weak scaling, Karp-Flatt serial fraction corresponds to (1/efficiency - 1)/(p - 1).
         karp_flatt_fe = (tp / t1 - 1.0) / (worker_count - 1)
 
-    negative_speedup = bool(worker_count > 1 and tp > t1)
+    if scaling_type == "weak":
+        negative_speedup = bool(worker_count > 1 and tp > worker_count * t1)
+    else:
+        negative_speedup = bool(worker_count > 1 and tp > t1)
     return ScalingMetrics(
         workers=worker_count,
         worker_mode=worker_mode,

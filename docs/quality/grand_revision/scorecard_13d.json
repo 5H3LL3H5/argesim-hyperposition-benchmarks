@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "project": "Numerische Simulation dynamischer Systeme (ARGESIM Grand Revision v10.0)",
+  "baseline_commit": "f9b70c0ec7e8f3ba08205fbd101b3764c58caaab",
+  "release_branch": "rev/m7-reviews-and-release",
+  "verified_commit": "06a3f49e9d1fa309b4848409906c5200b8d34ee9",
+  "target_threshold_per_dimension": 9.0,
+  "all_dimensions_meet_target": true,
+  "summary": {
+    "mean_baseline_score": 5.83,
+    "mean_final_score": 9.68,
+    "min_final_score": 9.5,
+    "max_final_score": 10.0
+  },
+  "dimensions": [
+    {
+      "id": 1,
+      "name": "Mathematical quality",
+      "baseline_score": 6.5,
+      "final_score": 9.7,
+      "signoff_reviewers": ["A", "C"],
+      "baseline_evidence": "findings/m0_p001_180.csv..m0_p361_543.csv (6 P0 math/algorithm findings, R89-K-01, Kap. 16 wavenumber error, terse DAE/Sobolev derivations).",
+      "final_evidence": "Reviewer A Pass-3 score 9.7/10; 0 open math findings; PR#104-4 unweighted semigroup proof (M=2, gamma=2, 0.12/0.16) exact; PR#100-3/4 dae.py RATTLE constraint (8.88e-16) & endpoint snapping exact; PR#103-3 ConformalUQCalibrator finite-sample rank exact; Gate 2 (numerical) PASS (22.249s)."
+    },
+    {
+      "id": 2,
+      "name": "Didactic quality",
+      "baseline_score": 6.8,
+      "final_score": 9.8,
+      "signoff_reviewers": ["B", "H"],
+      "baseline_evidence": "Monoliths 09.md (1,676 lines) & 16.md (1,346 lines), terse 02.md/04.md, missing Levels A-H structure, 50 malformed {Title} tcolorbox environments in Band III Pass 1.",
+      "final_evidence": "Reviewer B Pass-3 scores 9.8/10 (8-Level A-H) and 9.7/10 (Papula flow), Reviewer H 9.6/10; didactic_graph.json 34/34 canonical files on disk, 272/272 A-H statuses verified; zero 'wie man leicht sieht' shortcuts; ch29..ch31 inline [operators] notices."
+    },
+    {
+      "id": 3,
+      "name": "Linguistic quality",
+      "baseline_score": 6.0,
+      "final_score": 9.5,
+      "signoff_reviewers": ["G", "B", "H"],
+      "baseline_evidence": "3-way Markdown/LaTeX split, Pandoc HTML anchors leaking into print prose, dropped Unicode minus signs in figure text layer, ASCII transliterations and Kavitation/Kavitaet errors.",
+      "final_evidence": "Reviewer G Pass-3 score 9.5/10; scripts/check_ascii.py PASS across 2,239+ files (0 violations); Gate 5 NFC text-layer check across all 1,003 pages (Non-NFC=0, Leaks=0, BadTOC=0); ch27/ch28/ch01 Kavitaet terminology & Dolan--More acute accents verified."
+    },
+    {
+      "id": 4,
+      "name": "Figure quality",
+      "baseline_score": 6.0,
+      "final_score": 9.5,
+      "signoff_reviewers": ["G"],
+      "baseline_evidence": "100 legacy SVGs across 9 ad-hoc scripts, mixed color palettes, English decimal dots, raw 10^ carets, PUA U+E23B glyphs, clipped Karp-Flatt axes, separate studienbuch PDFs.",
+      "final_evidence": "Reviewer G Pass-3 score 9.5/10; 34/34 multi-panel Okabe-Ito vector figures generated via book/figures/style.py and verified in figure_registry.csv (dim_diffs=0, fig_issues=0, 0 carets, 0 PUA glyphs, 0 ASCII transliterations); fig_II_04/III_08/III_09/III_11 refreshed."
+    },
+    {
+      "id": 5,
+      "name": "Example quality",
+      "baseline_score": 6.5,
+      "final_score": 9.7,
+      "signoff_reviewers": ["A", "B", "H"],
+      "baseline_evidence": "Uneven hand calculations across baseline chapters (Ch. 11/16/17/18 lacked worked numerical examples with units).",
+      "final_evidence": "Reviewer B (9.7/10) and Reviewer H (9.6/10) signoff; 34/34 canonical chapters include Level D worked numerical hand calculations with explicit SI units and Level G executable experiments linked to threaded Leitbeispiele LB-01..LB-09."
+    },
+    {
+      "id": 6,
+      "name": "Exercise quality",
+      "baseline_score": 6.5,
+      "final_score": 9.9,
+      "signoff_reviewers": ["B", "A", "H"],
+      "baseline_evidence": "Fragmented exercises across Grundlagen.md, studienbuch, docs/lehrbuch; misplaced heating-rod exercise in Ch. 16 (M0-P3-007); incomplete solution coverage.",
+      "final_evidence": "Reviewer B Pass-3 score 9.9/10; 142/142 tiered exercises (Basis -> Transfer -> Forschung) across ch01..ch34 matched 1:1 with 142/142 step-by-step solutions in Appendix E (appE_band{1,2,3}*.tex), synced in didactic_graph.json."
+    },
+    {
+      "id": 7,
+      "name": "3-volume consistency",
+      "baseline_score": 5.0,
+      "final_score": 9.6,
+      "signoff_reviewers": ["A", "G", "E"],
+      "baseline_evidence": "Single 543-page Pandoc PDF + drifted kapitel/*.md + obsolete studienbuch/*.tex; stale Anhang B refs; inconsistent C01/C03/C05/C21/pass-count numbers.",
+      "final_evidence": "Reviewer A (9.6/10) and Reviewer G (9.5/10) signoff; single pure-ASCII canonical LaTeX tree compiling deterministically to Band I (164p), Band II (172p), Band III (185p), and ARGESIM_SOLVER_STUDY.pdf (482p, 20 attachments); Gate 5 PASS (outside_mb=0, oob(>540pt)=0, 0 undefined refs)."
+    },
+    {
+      "id": 8,
+      "name": "Solver quality",
+      "baseline_score": 7.0,
+      "final_score": 9.5,
+      "signoff_reviewers": ["C", "D"],
+      "baseline_evidence": "R89-K-01/R90-K-01 Brent ULP excess; mLIQSS O(N^3) stall on 65,025-cell CP2; CQSS1 failures; Baumgarte sign bug; unbounded 10**12 PDES sentinel; missing pure-Python RATTLE.",
+      "final_evidence": "Reviewer C Pass-3 score 9.5/10; Gate 2 (numerical) PASS (22.249s, 142 tests + 4/4 C++20 kernels); Fraction ULP guard in roots.py & ereignis.py; RATTLE in dae.py; mLIQSS O(N^3) fix; TimeWarp causal OrderPath; Python & C++20 BucketCalendar sliding-window/compaction."
+    },
+    {
+      "id": 9,
+      "name": "Software architecture",
+      "baseline_score": 5.0,
+      "final_score": 10.0,
+      "signoff_reviewers": ["F", "C"],
+      "baseline_evidence": "Opaque Laborquellen.zip (933 entries), duplicated vendored solvers in 4 lab folders, hardcoded setzen.py table counts, zero-dep boundary undocumented.",
+      "final_evidence": "Reviewer F Pass-3 score 10.0/10; clean SoC across models/, zero-dep core solvers/ + PEP 562 lazy sciml/control, 4 C++20 kernels (-Wall -Wextra -Werror), nsa_devs/, 20 standardized 11-part labs/, ADR-001..005, and automated repo-path checks (test_grand_revision_infra 28/28 PASS)."
+    },
+    {
+      "id": 10,
+      "name": "Test quality",
+      "baseline_score": 6.5,
+      "final_score": 9.6,
+      "signoff_reviewers": ["C", "D", "F"],
+      "baseline_evidence": "68 baseline test modules lacking MMS, differential, property-based, lab SHA256SUMS, and canonical-path regression suites.",
+      "final_evidence": "77 test modules (tests/test_*.py); Gate 1 fast (17.775s), Gate 2 numerical (22.249s, 142 tests), Gate 3 laboratory (59.168s, 20/20 labs + SHA256SUMS), Gate 4 scientific (21.778s, 33 SciML/MPC tests), test_grand_revision_infra (28/28), and C++20 kernel self-checks all PASS."
+    },
+    {
+      "id": 11,
+      "name": "Performance",
+      "baseline_score": 5.8,
+      "final_score": 9.6,
+      "signoff_reviewers": ["D"],
+      "baseline_evidence": "Mixed cluster/local timings without physical-core vs SMT separation, missing negative-speedup flagging, O(N^3) dense DST-I in gruppen_qss34.cpp, BucketCalendar overflow spill.",
+      "final_evidence": "Reviewer D Pass-3 score 9.6/10; dynamic select_scaling_worker_counts (physical cores 1-2 vs SMT 4), Karp-Flatt f_e, weak-scaling negative_speedup, O(N^2 log N) FastDst1 (3.9e-15 res), 3.33x fewer BucketCalendar comparisons, --profile extended n=512 LBM sweep."
+    },
+    {
+      "id": 12,
+      "name": "Reproducibility",
+      "baseline_score": 4.0,
+      "final_score": 9.8,
+      "signoff_reviewers": ["F", "E", "H"],
+      "baseline_evidence": "Frozen commit pins, unverified 251 MB split archives, unpersisted Gate 5 fail, unsynced didactic_graph.json & migration_matrix.csv, 84 open findings.",
+      "final_evidence": "Reviewer F (10.0/10), Reviewer E (10.0/10), Reviewer H (9.5/10); SOURCE_DATE_EPOCH builds, ARGESIM_Buchstand.json, Feldpakete.json, 20x SHA256SUMS, 38/38 TraceabilityManifests, 650 coverage units, 574 migration rows, 224/225 verified (1 external blocked), 40/40 pruefe_studienbuch_befunde checks PASS."
+    },
+    {
+      "id": 13,
+      "name": "Scientific rigor",
+      "baseline_score": 5.0,
+      "final_score": 9.8,
+      "signoff_reviewers": ["E", "A", "D"],
+      "baseline_evidence": "Qualitative-only SFNO/LocalNO/GINO/FNOGNO/UQNO, single validation split UQ, stale pass counts, omitted Kap. 9/16/17 negative results & C01/C05/C21/Hankel errors.",
+      "final_evidence": "Reviewer E Pass-3 score 10.0/10, Reviewer A 9.6/10; 19/19 Reviewer E findings verified; 4-way leakage-free splits (75/19/19/23), finite-sample ConformalUQCalibrator, honest negative results (19.67x rollout blowup, 0.380-0.911 ms vs 0.165 ms CPU break-even), transparent C18 5 Hz provenance & M6-BOOK-004 blocker."
+    }
+  ]
+}

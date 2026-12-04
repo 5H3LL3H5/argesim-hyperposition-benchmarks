@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -81,10 +83,32 @@ class LabsContractTests(unittest.TestCase):
                     (lab / "impl.py").is_file() or (lab / "impl.cpp").is_file(),
                     f"{lab_name} missing impl.py or impl.cpp",
                 )
+                sums_path = lab / "results" / "SHA256SUMS"
                 self.assertTrue(
-                    (lab / "results" / "SHA256SUMS").is_file(),
+                    sums_path.is_file(),
                     f"{lab_name} missing results/SHA256SUMS",
                 )
+                import hashlib
+
+                checked = 0
+                for raw_line in sums_path.read_text(encoding="ascii").splitlines():
+                    line = raw_line.strip()
+                    if not line:
+                        continue
+                    expected_sha, rel_path = line.split("  ", 1)
+                    target = lab / rel_path
+                    self.assertTrue(
+                        target.is_file(),
+                        f"{lab_name} SHA256SUMS missing file: {rel_path}",
+                    )
+                    actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+                    self.assertEqual(
+                        actual_sha,
+                        expected_sha,
+                        f"{lab_name} SHA256SUMS mismatch for {rel_path}",
+                    )
+                    checked += 1
+                self.assertGreaterEqual(checked, 1, f"{lab_name} empty SHA256SUMS")
 
     def test_lab_evaluate_smoke_execution(self) -> None:
         # Verify representative fast Python & C++20 labs directly in unit tests
@@ -93,6 +117,11 @@ class LabsContractTests(unittest.TestCase):
         for lab_name in sample_labs:
             lab = LABS_DIR / lab_name
             with self.subTest(lab=lab_name):
+                if (
+                    lab_name in {"cp2_feldlabor", "cp2_genauigkeit"}
+                    and importlib.util.find_spec("numpy") is None
+                ):
+                    self.skipTest(f"{lab_name} requires numpy")
                 proc = subprocess.run(
                     [sys.executable, str(lab / "evaluate.py")],
                     cwd=lab,
@@ -105,6 +134,54 @@ class LabsContractTests(unittest.TestCase):
                 report = json.loads(proc.stdout)
                 self.assertEqual(report["lab_id"], lab_name)
                 self.assertEqual(report["status"], "pass")
+
+    def test_modaloperator_evaluate_passes_without_scipy(self) -> None:
+        lab = LABS_DIR / "modaloperator"
+        with tempfile.TemporaryDirectory(prefix="argesim-noscipy-") as tmp:
+            sitecustomize = Path(tmp) / "sitecustomize.py"
+            sitecustomize.write_text(
+                "\n".join(
+                    [
+                        "import sys",
+                        "",
+                        "class _NoScipyFinder:",
+                        "    def __init__(self, inner):",
+                        "        self._inner = inner",
+                        "    def find_spec(self, fullname, path=None, target=None):",
+                        "        if fullname == 'scipy' or fullname.startswith('scipy.'):",
+                        "            return None",
+                        "        return self._inner.find_spec(fullname, path, target)",
+                        "    def __getattr__(self, name):",
+                        "        return getattr(self._inner, name)",
+                        "",
+                        "sys.meta_path[:] = [",
+                        "    _NoScipyFinder(f) if hasattr(f, 'find_spec') else f",
+                        "    for f in sys.meta_path",
+                        "]",
+                        "",
+                    ]
+                ),
+                encoding="ascii",
+            )
+            env = os.environ.copy()
+            existing_pp = env.get("PYTHONPATH")
+            env["PYTHONPATH"] = (
+                f"{tmp}{os.pathsep}{existing_pp}" if existing_pp else tmp
+            )
+            proc = subprocess.run(
+                [sys.executable, str(lab / "evaluate.py")],
+                cwd=lab,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["lab_id"], "modaloperator")
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["skipped"], 1)
 
     @unittest.skipUnless(shutil.which("g++") is not None, "requires g++ compiler")
     def test_cpp_lab_implementations_compile_strictly(self) -> None:
@@ -161,11 +238,15 @@ class ScalingAndTopologyTests(unittest.TestCase):
         self.assertTrue(slow.negative_speedup)
         self.assertEqual(slow.worker_mode, "smt")
 
-        # Weak scaling efficiency = T(1)/T(p)
+        # Weak scaling efficiency = T(1)/T(p), S_weak = p * E_weak.
         weak = compute_scaling_metrics(1.0, 1.25, 2, scaling_type="weak", topology=fake_topo)
         self.assertAlmostEqual(weak.efficiency, 0.8)
         self.assertAlmostEqual(weak.speedup, 1.6)
-        self.assertTrue(weak.negative_speedup)
+        self.assertFalse(weak.negative_speedup)
+        weak_slow = compute_scaling_metrics(1.0, 2.5, 2, scaling_type="weak", topology=fake_topo)
+        self.assertAlmostEqual(weak_slow.efficiency, 0.4)
+        self.assertAlmostEqual(weak_slow.speedup, 0.8)
+        self.assertTrue(weak_slow.negative_speedup)
 
     def test_perf_scaling_smoke_execution(self) -> None:
         from argesim_benchmarks.experiments.perf_scaling import run_scaling_suite

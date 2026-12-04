@@ -21,8 +21,24 @@ def nahe(wert, soll, toleranz=1e-10):
            f"{wert} weicht vom Kontrollwert {soll} ab")
 
 
+def _resolve_data(name):
+    direct = HERE / name
+    if direct.is_file():
+        return direct
+    if name == "c21-idas.json":
+        ref = HERE.parent / "reference" / "c21-idas.json"
+        if ref.is_file():
+            return ref
+    if name.startswith("cp2_genauigkeit/"):
+        sub = name.split("/", 1)[1]
+        cp2 = HERE.parents[1] / "cp2_genauigkeit" / "experiments" / sub
+        if cp2.is_file():
+            return cp2
+    return direct
+
+
 def daten(name):
-    return json.loads((HERE / name).read_text(encoding="utf-8"))
+    return json.loads(_resolve_data(name).read_text(encoding="utf-8"))
 
 
 def theorie():
@@ -101,7 +117,13 @@ def theorie():
 
 
 def benchmark():
-    with ((HERE.parent / "results/qss-extension.csv")).open(encoding="utf-8", newline="") as datei:
+    csv_candidates = (
+        HERE / "qss-extension.csv",
+        HERE.parents[1] / "qss_pruefung" / "results" / "messung" / "extension.csv",
+        HERE.parent / "results/qss-extension.csv",
+    )
+    csv_path = next((p for p in csv_candidates if p.is_file()), csv_candidates[-1])
+    with csv_path.open(encoding="utf-8", newline="") as datei:
         laeufe = list(csv.DictReader(datei))
     def lauf(fall, methode):
         faktor = "0.001" if methode == "qss2" else ""

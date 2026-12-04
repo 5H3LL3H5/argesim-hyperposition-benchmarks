@@ -67,7 +67,7 @@ Zu jeder Vektornorm geh\"ort eine \textbf{induzierte Matrixnorm}, die die maxima
   \norm{\mat{A}} = \sup_{\statevec{x} \neq \zero} \frac{\norm{\mat{A}\statevec{x}}}{\norm{\statevec{x}}} = \max_{\norm{\statevec{x}} = 1} \norm{\mat{A}\statevec{x}}.
   \label{eq:I_3_matrixnorm}
 \end{equation}
-Daraus folgt unmittelbar die Vertr\"aglichkeitsungleichung $\norm{\mat{A}\statevec{x}} \le \norm{\mat{A}}\,\norm{\statevec{x}}$. F\"ur die Maximumsnorm leiten wir die explizite Formel der Zeilensummennorm her: F\"ur jedes $\statevec{x}$ mit $\normt{\statevec{x}}{\infty} = 1$ gilt $\abs{x_j} \le 1$ f\"ur alle $j$, und nach der Dreiecksungleichung folgt f\"ur jede Zeile $i$:
+F\"ur $\statevec{x} = \zero$ sind beide Seiten gleich null; f\"ur $\statevec{x} \neq \zero$ liefert Skalieren mit $1/\norm{\statevec{x}}$ auf den Einheitsvektor $\statevec{u} = \statevec{x}/\norm{\statevec{x}}$ die Vertr\"aglichkeitsungleichung $\norm{\mat{A}\statevec{x}} = \norm{\statevec{x}}\,\norm{\mat{A}\statevec{u}} \le \norm{\mat{A}}\,\norm{\statevec{x}}$. F\"ur die Maximumsnorm leiten wir die explizite Formel der Zeilensummennorm her: F\"ur jedes $\statevec{x}$ mit $\normt{\statevec{x}}{\infty} = 1$ gilt $\abs{x_j} \le 1$ f\"ur alle $j$, und nach der Dreiecksungleichung folgt f\"ur jede Zeile $i$:
 \[
   \abs{(\mat{A}\statevec{x})_i} = \abs{\sum_{j=1}^d a_{ij} x_j} \le \sum_{j=1}^d \abs{a_{ij}}\,\abs{x_j} \le \sum_{j=1}^d \abs{a_{ij}}.
 \]
@@ -233,7 +233,7 @@ Zur Berechnung des Integrals $I(v) = \int_0^1 v(s)\dd s$ an $n$ paarweise versch
 \end{equation}
 Integrieren liefert die Quadraturformel $\sum_{i=1}^n b_i v(c_i)$ mit den Gewichten $b_i = \int_0^1 \ell_i(s)\dd s$, die jedes Polynom bis zum Grad $n-1$ exakt integriert. W\"ahlt man die Knoten geschickt, steigt der Exaktheitsgrad weiter: Sei $w(s) = \prod_{i=1}^n (s - c_i)$ das Knotenpolynom. Jedes Polynom $p$ vom Grad h\"ochstens $n + m - 1$ l\"asst sich mit Rest teilen als $p(s) = w(s)q(s) + r(s)$ mit $\deg q < m$ und $\deg r < n$. An allen Knoten verschwindet $w(c_i) = 0$, also stimmt die Quadratur auf $r$ exakt und liefert $\int_0^1 p(s)\dd s$ genau dann exakt, wenn $\int_0^1 w(s)q(s)\dd s = 0$ f\"ur alle $q$ mit $\deg q < m$ gilt (Orthogonalit\"at von $w$).
 
-Sind alle $n$ Knoten frei, erlaubt dies $m = n$ Testbedingungen und damit Exaktheit bis zum Grad $2n - 1$ (\textbf{Gau{\ss}-Quadratur}). H\"alt man f\"ur implizite L-stabile Integratoren (\volref[Kapitel~I.7]{I}{sec:I_7_radau}) den rechten Randknoten $c_n = 1$ fest (\textbf{Radau-IIA-Quadratur}), bleiben $m = n - 1$ Bedingungen und Exaktheitsgrad $2n - 2$ (f\"ur $n \ge 2$). F\"ur $n = 2$ mit $c_2 = 1$ lautet die einzige Orthogonalit\"atsbedingung ($q = 1$):
+Sind alle $n$ Knoten frei, erlaubt dies $m = n$ Testbedingungen und damit Exaktheit bis zum Grad $2n - 1$ (\textbf{Gau{\ss}-Quadratur}). H\"alt man f\"ur implizite L-stabile Integratoren (\volref[Kapitel~I.7]{I}{sec:I_7_radau}) den rechten Randknoten $c_n = 1$ fest, erreicht die \textbf{Radau-IIA-Quadratur} mit $m = n - 1$ Bedingungen den Exaktheitsgrad $2n - 2$ (f\"ur $n \ge 2$). F\"ur $n = 2$ mit $c_2 = 1$ lautet die einzige Orthogonalit\"atsbedingung ($q = 1$):
 \[
   \int_0^1 (s - c_1)(s - 1)\dd s
   = \int_0^1 \bigl(s^2 - (1 + c_1)s + c_1\bigr)\dd s
@@ -258,12 +258,12 @@ Wegen $\int_a^b K(s)\dd s = \frac{h^3}{12}$ folgt bei $\abs{q''(s)} \le M$ der E
 \subsection{Fourier-Moden, Projektion, schwache Ableitung und Kleinste Quadrate}
 \label{subsec:I_3_fourier}
 
-Auf einem Intervall $[0, L]$ bildet das Skalarprodukt $\inner{u}{v}_{L^2} = \int_0^L u(x)v(x)\dd x$ mit der Norm $\normt{u}{2} = \sqrt{\inner{u}{u}_{L^2}}$ das funktionale Gegenst\"uck zum euklidischen Skalarprodukt. Die normierten Sinusfunktionen $e_k(x) = \sqrt{2/L}\sin(k\pi x/L)$ ($k \in \N$) stehen wegen $2\sin a\sin b = \cos(a-b) - \cos(a+b)$ paarweise senkrecht aufeinander ($\inner{e_j}{e_k}_{L^2} = \delta_{jk}$). F\"ur jede endliche \textbf{orthogonale Projektion} $P_K u = \sum_{k=1}^K \inner{u}{e_k}_{L^2}\,e_k$ steht der Rest $u - P_K u$ senkrecht auf $P_K u$, sodass der Satz des Pythagoras gilt:
+Auf einem Intervall $[0, L]$ bildet das Skalarprodukt $\inner{u}{v}_{L^2} = \int_0^L u(x)v(x)\dd x$ mit der Norm $\normt{u}{2} = \sqrt{\inner{u}{u}_{L^2}}$ das funktionale Gegenst\"uck zum euklidischen Skalarprodukt \cite{papula2016band3}. Die normierten Sinusfunktionen $e_k(x) = \sqrt{2/L}\sin(k\pi x/L)$ ($k \in \N$) stehen wegen $2\sin a\sin b = \cos(a-b) - \cos(a+b)$ paarweise senkrecht aufeinander ($\inner{e_j}{e_k}_{L^2} = \delta_{jk}$). F\"ur jede endliche \textbf{orthogonale Projektion} $P_K u = \sum_{k=1}^K \inner{u}{e_k}_{L^2}\,e_k$ steht der Rest $u - P_K u$ senkrecht auf $P_K u$, sodass der Satz des Pythagoras gilt:
 \begin{equation}
   \normt{u}{2}^2 = \normt{P_K u}{2}^2 + \normt{u - P_K u}{2}^2.
   \label{eq:I_3_parseval}
 \end{equation}
-F\"ur geknickte Profile in Diffusions- und Saitenmodellen (\kapref{ch:I_10}) verschiebt partielle Integration mit glatten Testfunktionen $v$ ($v(0)=v(L)=0$) eine r\"aumliche Ableitung: $\int_0^1 u_t v\dd x = -D\int_0^1 u_x v_x\dd x$. So besitzt das Dreieck $u(x) = 2x$ auf $[0, 1/2]$ und $2(1-x)$ auf $[1/2, 1]$ an der Spitze keine klassische Ableitung, wohl aber die st\"uckweise \textbf{schwache Ableitung} $w = +2$ links und $w = -2$ rechts mit $\normt{w}{2} = \sqrt{\frac{1}{2}\cdot 4 + \frac{1}{2}\cdot 4} = 2$. (Vertiefende Details zu Sobolev-R\"aumen $H_0^1(0,L)$ und dem Spursatz sind in Anhang~C zusammengestellt.)
+F\"ur geknickte Profile in Diffusions- und Saitenmodellen (\kapref{ch:I_10}) verschiebt partielle Integration mit glatten Testfunktionen $v$ ($v(0)=v(L)=0$) eine r\"aumliche Ableitung: $\int_0^1 u_t v\dd x = -D\int_0^1 u_x v_x\dd x$. So besitzt das Dreieck $u(x) = 2x$ auf $[0, 1/2]$ und $2(1-x)$ auf $[1/2, 1]$ an der Spitze keine klassische Ableitung, wohl aber die st\"uckweise \textbf{schwache Ableitung} $w = +2$ links und $w = -2$ rechts mit $\normt{w}{2} = \sqrt{\frac{1}{2}\cdot 4 + \frac{1}{2}\cdot 4} = 2$. (Vertiefende Details zu Sobolev-R\"aumen $H_0^1(0,L)$ und dem Spursatz sind in \volref[Anhang~C]{III}{sec:appC_sobolev_spur} zusammengestellt.)
 
 Betrachtet man ein periodisches Feld auf $[0, L]$ und tastet es an $N$ \"aquidistanten Gitterknoten $x_j = j L / N$ ($j = 0, \dots, N-1$) ab, so nimmt die komplexe Fourier-Welle $w_k(x) = e^{2\pi\mathrm{i} k x / L}$ zur Wellenzahl $k \in \Z$ an den Knoten die Werte $w_k(x_j) = e^{2\pi\mathrm{i} k j / N}$ an. Erh\"oht man die Wellenzahl um ein ganzes Vielfaches von $N$, etwa auf $k + N$, erh\"alt man wegen $e^{2\pi\mathrm{i} j} = 1$ f\"ur alle $j \in \{0, \dots, N-1\}$:
 \begin{equation}
@@ -475,21 +475,21 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Optimaler Differenzenabstand und Aliasing-Schutz}
-\label{ex:I_3_3}
-\begin{enumerate}[label=\alph*)]
-  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit Rundungsfehler $\abs{\tilde{f} - f} \le u\,\abs{f}$ die Gesamtfehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u\,\abs{f(x)}}{h}$. Bestimmen Sie durch Ableiten nach $h$ die theoretisch optimale Schrittweite $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ mit \tabref{tab:I_3_fd_crossover}.
-  \item Auf einem periodischen Gitter mit $N = 8$ Knoten wird eine Welle $u(x) = \sin(2\pi k x / L)$ abgetastet. F\"ur welche Wellenzahlen $k \in \{1, \dots, 15\}$ erzeugt das Gitter genau dieselbe oder nur im Vorzeichen gespiegelte Knotenfolge wie f\"ur $k = 2$?
-\end{enumerate}
-\loesungsverweis{sol:I_3_3}
-\end{aufgabe}
-
 \begin{aufgabe}[Transfer]{Orthogonale Projektion, schwache Ableitung und Kleinste Quadrate}
-\label{ex:I_3_4}
+\label{ex:I_3_3}
 \begin{enumerate}[label=\alph*)]
   \item In der normierten Sinusbasis sei das Profil $u = e_1 + \tfrac{3}{4}e_3$ gegeben. Berechnen Sie die Projektion $P_1 u$ auf $e_1$ sowie den absoluten und relativen Projektionsfehler in der $L^2$-Norm.
   \item Bestimmen Sie die st\"uckweise schwache Ableitung $w$ des Dreiecks $u(x) = 2x$ ($0 \le x \le 1/2$), $u(x) = 2(1-x)$ ($1/2 \le x \le 1$) und deren $L^2$-Norm $\normt{w}{2}$.
   \item Passen Sie $y \approx a x$ an die drei Datenpaare $(1, 1)$, $(2, 3)$ und $(3, 4)$ nach \glref{eq:I_3_least_squares} an und pr\"ufen Sie die gewichtete Residuensumme $\sum_i x_i (a x_i - y_i) = 0$.
+\end{enumerate}
+\loesungsverweis{sol:I_3_3}
+\end{aufgabe}
+
+\begin{aufgabe}[Forschung]{Optimaler Differenzenabstand und Aliasing-Schutz}
+\label{ex:I_3_4}
+\begin{enumerate}[label=\alph*)]
+  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit Rundungsfehler $\abs{\tilde{f} - f} \le u\,\abs{f}$ die Gesamtfehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u\,\abs{f(x)}}{h}$. Bestimmen Sie durch Ableiten nach $h$ die theoretisch optimale Schrittweite $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ mit \tabref{tab:I_3_fd_crossover}.
+  \item Auf einem periodischen Gitter mit $N = 8$ Knoten wird eine Welle $u(x) = \sin(2\pi k x / L)$ abgetastet. F\"ur welche Wellenzahlen $k \in \{1, \dots, 15\}$ erzeugt das Gitter genau dieselbe oder nur im Vorzeichen gespiegelte Knotenfolge wie f\"ur $k = 2$?
 \end{enumerate}
 \loesungsverweis{sol:I_3_4}
 \end{aufgabe}

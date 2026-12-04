@@ -8,7 +8,7 @@
 \label{app:C}
 
 \noindent
-Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix aus \texttt{Anhang~B.1} samt aktualisiertem \texttt{mLIQSS}-Hinweis, die analytischen Nullstellen-, DAE-Astfortsetzungs- und Stabilit\"atsbeweise (\texttt{B.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\texttt{B.3}, \texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III.
+Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix aus \texttt{Anhang~B.1} der Vorauflage samt aktualisiertem \texttt{mLIQSS}-Hinweis, die analytischen Nullstellen-, DAE-Astfortsetzungs-, Stabilit\"ats- und Sobolev-Spursatz-Beweise (\texttt{B.2}, Grundlagen~\texttt{G.7.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\texttt{B.3}, \texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III.
 
 % =============================================================================
 \section{Die 456 Einzelkonfigurationen (Archivmatrix \texttt{kontakt\_v919})}
@@ -16,7 +16,7 @@ Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament de
 % =============================================================================
 
 \noindent
-Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13}, \texttt{C21}) umfasst $57$~Konfigurationen ($18$~Quantisierungsverfahren $\times 3$~Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$ sowie die $3$~klassischen Kontrollen \texttt{EULER}, \texttt{RK4}, \texttt{RK45}, Zeitlimit $2\unit{s}$). Je Zelle stehen Statuskennung (\textbf{B}: bestanden, \textbf{G}: Budget \"uberschritten, \textbf{T}: Zeitlimit, \textbf{E}: abweichende Beobachtungszahl, \textbf{F}: Solverfehler) und ggf.\ der auf drei signifikante Stellen gerundete Score $\Score$ (\texttt{rechenlabor/\allowbreak qss\_pruefung/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}).
+Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13}, \texttt{C21}) umfasst $57$~Konfigurationen ($18$~Quantisierungsverfahren $\times 3$~Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$ sowie die $3$~klassischen Kontrollen \texttt{EULER}, \texttt{RK4}, \texttt{RK45}, Zeitlimit $2\unit{s}$). Je Zelle stehen Statuskennung (\textbf{B}: bestanden, \textbf{G}: Budget \"uberschritten, \textbf{T}: Zeitlimit, \textbf{E}: abweichende Beobachtungszahl, \textbf{F}: Solverfehler) und ggf.\ der auf drei signifikante Stellen gerundete Score $\Score$ (\texttt{labs/\allowbreak qss\_pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}).
 
 \begin{fehlerquelle}[Hinweis zu \texttt{mLIQSS}, \texttt{CQSS1} und Verfahrens\"aquivalenzen (v10.0)]
 \label{note:appC_mliqss_superseded}
@@ -289,6 +289,49 @@ wobei $g_{\statevec{x}}\tdot{\statevec{x}}$ das Matrix-Vektor-Produkt von $g_{\s
 
 F\"ur die Differenzmode $d' = -a\,d$ ($a = 1000\unit{s}^{-1}$) besitzen zwei Bahnen mit Anfangsabweichung $\delta_0$ nach $n$ Schritten der Weite $h$ exakt den Abstand $\mathrm{e}^{-a n h}\abs{\delta_0}$. Ein lineares Einschrittverfahren mit Stabilit\"atsfunktion $R(z)$ liefert induktiv durch Subtraktion beider Schrittgleichungen $\delta_n = R(-ah)^n \delta_0$. Stabile D\"ampfung verlangt $\abs{R(-ah)} \le 1$ (bzw.\ $< 1$). Bei $h = 3\unit{ms}$ ($z = -3$) ergibt explizites Euler $R(-3) = 1 - 3 = -2$ (Vorzeichenwechsel und Verdopplung je Schritt), w\"ahrend implizites Euler $R(-3) = 1/4$ (gegen\"uber $\mathrm{e}^{-3} \approx 0{,}04979$) liefert.
 
+\subsection{Sobolev-R\"aume $H^1(0, L)$, $H_0^1(0, L)$ und eindimensionaler Spursatz}
+\label{sec:appC_sobolev_spur}
+
+Im Raum $L^2(0, L)$ werden Funktionen identifiziert, die sich nur auf einer Nullmenge unterscheiden; ein einzelner Randpunkt $x = 0$ oder $x = L$ besitzt Lebesque-Ma{\ss} null, sodass die Punktauswertung $u(0)$ auf $L^2(0, L)$ nicht wohldefiniert ist. Erst wenn zus\"atzlich die erste schwache Ableitung $u'$ in $L^2(0, L)$ liegt, entsteht der Sobolev-Raum
+\[
+  H^1(0, L) = \bigl\{u \in L^2(0, L) \;:\; u' \in L^2(0, L)\bigr\},
+  \qquad \normt{u}{H^1(0,L)}^2 = \normt{u}{L^2(0,L)}^2 + \normt{u'}{L^2(0,L)}^2,
+\]
+auf dem Randwerte einer eingespannten Saite oder eines W\"armestabs eindeutig definiert sind (\volref[Kap.~I.3]{I}{subsec:I_3_fourier}).
+
+\begin{satzbox}[Eindimensionaler Spursatz und Raum $H_0^1(0, L)$]
+\label{satz:appC_spursatz}
+Jedes Element $u \in H^1(0, L)$ ($L > 0$) besitzt einen eindeutigen stetigen (sogar absolut stetigen) Vertreter auf $[0, L]$. Der Spuroperator $\gamma_0 : H^1(0, L) \to \R^2$, $\gamma_0 u = \bigl(u(0),\, u(L)\bigr)$ ist stetig und linear und erf\"ullt die Spurungleichung
+\begin{equation}
+  \abs{u(0)} \le L^{-1/2}\normt{u}{L^2(0,L)} + \sqrt{L}\,\normt{u'}{L^2(0,L)}
+  \label{eq:appC_trace_ineq}
+\end{equation}
+(sowie symmetrisch f\"ur $\abs{u(L)}$). Der Raum der beidseitig eingespannten Zust\"ande mit homogenen Dirichlet-R\"andern ist exakt der Kern der Spur:
+\[
+  H_0^1(0, L) = \ker(\gamma_0) = \overline{C_c^\infty(0, L)}^{\,H^1}.
+\]
+\end{satzbox}
+
+\begin{proof}
+Sei zun\"achst $u \in C^1([0, L])$. Nach dem Hauptsatz der Differential- und Integralrechnung gilt f\"ur jedes $x \in [0, L]$ die Identit\"at $u(0) = u(x) - \int_0^x u'(s)\dd s$. Integration \"uber $x \in [0, L]$ und Division durch $L$ ergeben
+\[
+  u(0) = \frac{1}{L}\int_0^L u(x)\dd x - \frac{1}{L}\int_0^L \left(\int_0^x u'(s)\dd s\right)\dd x.
+\]
+Mit der Dreiecksungleichung und der Cauchy--Schwarz-Ungleichung gelten f\"ur die beiden Integrale die Schranken
+\begin{align*}
+  \frac{1}{L}\abs{\int_0^L u(x)\dd x}
+  &\le \frac{1}{L}\left(\int_0^L 1^2\dd x\right)^{1/2}\left(\int_0^L \abs{u(x)}^2\dd x\right)^{1/2}
+   = L^{-1/2}\normt{u}{L^2(0,L)}, \\
+  \frac{1}{L}\int_0^L \int_0^x \abs{u'(s)}\dd s\dd x
+  &\le \frac{1}{L}\int_0^L \sqrt{x}\,\normt{u'}{L^2(0,L)}\dd x
+   \le \frac{1}{L}\int_0^L \sqrt{L}\,\normt{u'}{L^2(0,L)}\dd x
+   = \sqrt{L}\,\normt{u'}{L^2(0,L)}.
+\end{align*}
+Addition beider Absch\"atzungen beweist \glref{eq:appC_trace_ineq} f\"ur alle glatten $u \in C^1([0, L])$ (und analog f\"ur $\abs{u(L)}$ aus $u(L) = u(x) + \int_x^L u'(s)\dd s$). Da $C^1([0, L])$ in $H^1(0, L)$ dicht liegt, konvergiert jede $H^1$-Cauchy-Folge glatter Funktionen wegen \glref{eq:appC_trace_ineq} auch gleichm\"a{\ss}ig auf $[0, L]$; die Spur $\gamma_0$ setzt sich daher eindeutig und stetig auf ganz $H^1(0, L)$ fort.
+\end{proof}
+
+Am Beispiel aus \volref[Kap.~I.3]{I}{subsec:I_3_fourier} wird der Unterschied unmittelbar greifbar: Das geknickte Dreieck $u(x) = 2x$ auf $[0, 1/2]$, $u(x) = 2(1-x)$ auf $[1/2, 1]$ ($L = 1$) besitzt die schwache Ableitung $u' = \pm 2 \in L^2(0, 1)$ und erf\"ullt $\gamma_0 u = (0, 0)$, liegt also in $H_0^1(0, 1)$. Die lineare Funktion $v(x) = x/L$ besitzt zwar ebenfalls endliche $H^1$-Energie, hat aber $\gamma_0 v = (0, 1) \neq (0, 0)$ und ist daher f\"ur eine beidseitig eingespannte Saite unzul\"assig.
+
 % =============================================================================
 \section{Intervallarithmetik und Gronwall-Defektschranke}
 \label{sec:appC_intervall_gronwall}
@@ -321,7 +364,7 @@ Setze die Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ u
   \norm{\statevec{e}(t)} \le \norm{\statevec{e}(0)} + \int_0^t \bigl(L\norm{\statevec{e}(s)} + d\bigr)\dd s
   \le e_0 + d t + L\int_0^t \norm{\statevec{e}(s)}\dd s.
 \]
-F\"ur $L = 0$ steht damit unmittelbar $\norm{\statevec{e}(t)} \le e_0 + dt$. F\"ur $L > 0$ setze $u(t) = \int_0^t \norm{\statevec{e}(s)}\dd s$, sodass $u'(t) = \norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ mit $u(0) = 0$ gilt. Multiplikation mit dem integrierenden Faktor $\mathrm{e}^{-Lt}$ ergibt
+F\"ur $L = 0$ entf\"allt der Integralterm und es steht sofort $\norm{\statevec{e}(t)} \le e_0 + dt$. F\"ur $L > 0$ setze $u(t) = \int_0^t \norm{\statevec{e}(s)}\dd s$, sodass $u'(t) = \norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ mit $u(0) = 0$ gilt. Multiplikation mit dem integrierenden Faktor $\mathrm{e}^{-Lt}$ ergibt
 \[
   \dderiv{}{t}\bigl(\mathrm{e}^{-Lt} u(t)\bigr) = \mathrm{e}^{-Lt}\bigl(u'(t) - L u(t)\bigr) \le \mathrm{e}^{-Lt}(e_0 + dt).
 \]
@@ -339,20 +382,29 @@ Einsetzen in $\norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ k\"urzt $-dt + dt = 
 % =============================================================================
 
 \noindent
-Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt feste Puffergr\"o{\ss}en per \texttt{std::span<const double, 1>} ohne versteckte Seitenzust\"ande:
+Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>} und pr\"uft per \texttt{AllocGuard} sowie \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null Heap-Allokationen und null Zustandsmutationen auftreten:
 
 \begin{lstlisting}[language=C++,caption={Verifizierter C++20-RHS-Vertrag (\texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp}).}]
-#include <array>
-#include <cassert>
-#include <span>
+void linear_decay_rhs(double /*t*/, std::span<const double> y,
+                      std::span<double> rate) {
+    rate[0] = -2.0 * y[0];
+}
 
-void rhs(double, std::span<const double, 1> y,
-         std::span<double, 1> rate) { rate[0] = -2.0 * y[0]; }
-
-int main() {
-    std::array<double, 1> y{0.5}, rate{};
-    rhs(0.25, y, rate);
-    assert(rate[0] == -1.0 && y[0] == 0.5);
+template <std::size_t N, typename Fn>
+void check_const_invariance_and_zero_alloc(
+    Fn&& fn, double t, const std::array<double, N>& y_init,
+    std::array<double, N>& rate_out) {
+    const std::array<double, N> y_const = y_init;
+    {
+        AllocGuard guard;
+        fn(t, std::span<const double>(y_const),
+           std::span<double>(rate_out));
+    }
+    if (g_eval_allocs.load(std::memory_order_acquire) != 0)
+        throw std::runtime_error("heap allocation inside RHS");
+    for (std::size_t i = 0; i < N; ++i)
+        if (y_const[i] != y_init[i])
+            throw std::runtime_error("const state invariance violated");
 }
 \end{lstlisting}
 

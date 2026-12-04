@@ -100,6 +100,20 @@ class FigureMetadata:
     description: str
 
 
+LEGACY_MIGRATED_IDS: dict[str, str] = {
+    "fig_I_01_motivation_tank_pendulum": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
+    "fig_I_02_balance_leitbeispiele": "",
+    "fig_I_03_numerics_foundations": "Abb. G.1;Abb. G.2;Abb. G.3;Abb. G.4;Abb. G.5",
+    "fig_I_04_state_space_phase": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
+    "fig_I_05_explicit_ode_convergence": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
+    "fig_I_06_adaptive_rk": "Abb. 2.1;Abb. 2.2",
+    "fig_I_07_stiffness_stability": "Abb. 3.1;Abb. 3.2;Abb. 3.3;Abb. 3.4",
+    "fig_I_08_dae_geometric": "Abb. 4.1;Abb. 4.2",
+    "fig_I_09_hybrid_events": "Abb. 5.1;Abb. 5.2;Abb. 5.3;Abb. 5.4;Abb. 5.5",
+    "fig_I_10_pde_mol_paradigms": "Abb. 7.1;Abb. 7.2",
+}
+
+
 def _git_commit() -> str:
     try:
         proc = subprocess.run(
@@ -138,9 +152,25 @@ def _pdf_print_dimensions_pt(pdf_path: Path) -> tuple[float, float]:
     x0, y0, x1, y1 = (float(match.group(i)) for i in range(1, 5))
     w_box = max(x1 - x0, 1.0)
     h_box = max(y1 - y0, 1.0)
-    print_w = round(TEXTWIDTH_PT, 2)
-    print_h = round(TEXTWIDTH_PT * (h_box / w_box), 2)
-    return print_w, print_h
+    return round(w_box, 2), round(h_box, 2)
+
+
+def _label_grid_panels(
+    ax_a: matplotlib.axes.Axes,
+    ax_b: matplotlib.axes.Axes,
+    ax_c: matplotlib.axes.Axes,
+) -> None:
+    """Place bold panel badges cleanly left-aligned with non-overlapping titles."""
+    for ax, lbl, x_title, fsize in (
+        (ax_a, "A", 0.11, 9.2),
+        (ax_b, "B", 0.11, 9.2),
+        (ax_c, "C", 0.045, 9.5),
+    ):
+        title_text = ax.get_title()
+        if title_text:
+            ax.set_title("")
+            ax.set_title(title_text, loc="left", x=x_title, fontsize=fsize, pad=6.0)
+        label_panels([ax], lbl, x=0.0, y=1.03, ha="left")
 
 
 def _sha256_file(path: Path) -> str:
@@ -291,9 +321,7 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.legend(loc="upper right", ncol=3, fontsize=7.6)
     format_de_axis(ax_c, axis="x")
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_01_motivation_tank_pendulum"
     save_figure(
@@ -301,7 +329,7 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
         fig_id,
         BAND1_DIR,
         title="Motivation numerischer Simulation",
-        description="Abkuehlung, nichtlineares Pendel und Mehrskalensystem C01",
+        description="Abk\u00fchlung, nichtlineares Pendel und Mehrskalensystem C01",
     )
     meta = FigureMetadata(
         figure_id=fig_id,
@@ -365,7 +393,7 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     l_ind = 0.1
     c_cap = 1.0e-4
     r_crit = 2.0 * math.sqrt(l_ind / c_cap)
-    r_crit_de = f"{r_crit:.1f}".replace(".", ",")
+    r_crit_de = f"{r_crit:.1f}".replace(".", "{,}")
     rlc_cases = [
         (12.0, PALETTE["blue"], "-", "Schwingfall ($R = 12\\,\\Omega$)"),
         (r_crit, PALETTE["green"], "--", f"Aperiod. Grenzfall ($R = {r_crit_de}\\,\\Omega$)"),
@@ -402,9 +430,9 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     t_c = np.array(res_default.times)
     r_c = np.array([s[0] for s in res_default.states])
     m_c = np.array([s[1] for s in res_default.states])
-    total_li = r_c + 2.0 * m_c + np.array([s[2] for s in res_default.states])
+    total_li = 3.0 * r_c + 2.0 * m_c + np.array([s[2] for s in res_default.states])
 
-    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(t)$ (monomere Zentren)")
+    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(t)$ (R-Zentren, 3-atomig)")
     ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\cdot m(t)$ (Dimere)")
     ax_c.plot(
         t_c,
@@ -412,7 +440,7 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
         color=PALETTE["ink"],
         ls="--",
         lw=1.5,
-        label="Bilanzsumme $r + 2m + f$",
+        label="Bilanzsumme $3r + 2m + f$",
     )
     ax_c.scatter(
         [0.0],
@@ -426,13 +454,11 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_xlabel("Zeit $t$ [-]")
     ax_c.set_ylabel("Teilchenzahl / skalierte Gr\u00f6\u00dfe [-]")
     ax_c.set_xlim(0.0, 10.0)
-    ax_c.set_ylim(0.0, 125.0)
+    ax_c.set_ylim(0.0, 315.0)
     ax_c.legend(loc="upper right", ncol=2, fontsize=7.4)
     format_de_axis(ax_c)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_02_balance_leitbeispiele"
     save_figure(
@@ -479,8 +505,8 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
     err_fwd = np.maximum(err_fwd, 1e-17)
     err_cen = np.maximum(err_cen, 1e-17)
 
-    ax_a.loglog(hs, err_fwd, color=PALETTE["blue"], lw=1.6, label="Vorw\u00e4rtsdiff. ($\\mathcal{O}(h)$)")
-    ax_a.loglog(hs, err_cen, color=PALETTE["green"], lw=1.6, label="Zentraldiff. ($\\mathcal{O}(h^2)$)")
+    ax_a.loglog(hs, err_fwd, color=PALETTE["blue"], lw=1.6, label="Vorw\u00e4rtsdiff. ($O(h)$)")
+    ax_a.loglog(hs, err_cen, color=PALETTE["green"], lw=1.6, label="Zentraldiff. ($O(h^2)$)")
     h_ref = np.logspace(-14, -8, 10)
     ax_a.loglog(h_ref, 2.2e-16 / h_ref, ":", color=PALETTE["slate"], lw=1.1, label="Rundung $\\propto \\varepsilon/h$")
     ax_a.set_title("Differenzenfehler ($\\sin x$)", fontsize=9.2)
@@ -550,9 +576,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.legend(loc="upper right", ncol=3, fontsize=7.4)
     format_de_axis(ax_c)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_03_numerics_foundations"
     save_figure(
@@ -560,7 +584,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
         fig_id,
         BAND1_DIR,
         title="Mathematische Grundlagen des wissenschaftlichen Rechnens",
-        description="Rundung vs Trunkierung, Ausloeschung und Aliasing",
+        description="Rundung vs. Trunkierung, Ausl\u00f6schung und Aliasing",
     )
     min_fwd_idx = int(np.argmin(err_fwd))
     min_cen_idx = int(np.argmin(err_cen))
@@ -714,17 +738,15 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.legend(loc="upper center", ncol=3, fontsize=7.4)
     format_de_axis(ax_c, axis="x")
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_04_state_space_phase"
     save_figure(
         fig,
         fig_id,
         BAND1_DIR,
-        title="Zustandsraum und Phasenportraets",
-        description="Phasenportraet gedaempfter Schwinger, Pendel-Separatrix, Linearisierungsgrenze",
+        title="Zustandsraum und Phasenportr\u00e4ts",
+        description="Phasenportr\u00e4t ged\u00e4mpfter Schwinger, Pendel-Separatrix, Linearisierungsgrenze",
     )
     meta = FigureMetadata(
         figure_id=fig_id,
@@ -842,9 +864,7 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_ylim(1e-15, 1.0)
     ax_c.legend(loc="lower left", ncol=3, fontsize=7.4)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     slope_eu = math.log(err_eu[1] / err_eu[5]) / math.log(hs[1] / hs[5])
     slope_hn = math.log(err_hn[1] / err_hn[5]) / math.log(hs[1] / hs[5])
@@ -967,9 +987,7 @@ def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_ylim(1e-10, 5.0)
     ax_c.legend(loc="lower left", ncol=3, fontsize=7.3)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_06_adaptive_rk"
     save_figure(
@@ -977,7 +995,7 @@ def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
         fig_id,
         BAND1_DIR,
         title="Adaptive Runge-Kutta-Verfahren",
-        description="Schrittweitenverlauf, Orbit-Stuetzstellen und Work-Precision auf Kepler-Orbit",
+        description="Schrittweitenverlauf, Orbit-St\u00fctzstellen und Work-Precision auf Kepler-Orbit",
     )
     meta = FigureMetadata(
         figure_id=fig_id,
@@ -1025,7 +1043,7 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
 
     # Panel A: Stability regions in complex plane z = h*lambda
-    re = np.linspace(-4.2, 3.4, 360)
+    re = np.linspace(-4.2, 4.4, 400)
     im = np.linspace(-3.2, 3.2, 320)
     rr, ii = np.meshgrid(re, im)
     zz = rr + 1j * ii
@@ -1049,9 +1067,16 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_title("Stabilit\u00e4tsgebiete $|R(z)| \\leq 1$", fontsize=9.2)
     ax_a.set_xlabel("$\\mathrm{Re}(z) = \\mathrm{Re}(h\\lambda)$ [-]")
     ax_a.set_ylabel("$\\mathrm{Im}(z) = \\mathrm{Im}(h\\lambda)$ [-]")
-    ax_a.set_xlim(-4.2, 3.4)
+    ax_a.set_xlim(-4.2, 4.4)
     ax_a.set_ylim(-3.2, 3.2)
-    ax_a.legend(loc="upper right", fontsize=6.6)
+    ax_a.legend(
+        loc="upper right",
+        fontsize=6.3,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+        edgecolor="none",
+    )
     format_de_axis(ax_a)
 
     # Panel B: Stiff test ODE y' = -500*(y - cos(t)) - sin(t), y(0)=2
@@ -1098,8 +1123,8 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_xlabel("Zeit $t$ [ms]")
     ax_b.set_ylabel("Zustand $y(t)$ [-]")
     ax_b.set_xlim(0.0, 50.0)
-    ax_b.set_ylim(-0.6, 4.25)
-    ax_b.legend(loc="upper right", ncol=2, fontsize=6.2)
+    ax_b.set_ylim(-1.15, 5.25)
+    ax_b.legend(loc="upper right", ncol=2, fontsize=6.0)
     format_de_axis(ax_b)
 
     # Panel C: ARGESIM C01 stiffness comparison rk45 vs esdirk32 across rtol
@@ -1141,17 +1166,15 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_ylim(1e-7, 1e-1)
     ax_c.legend(loc="lower left", fontsize=7.4)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_07_stiffness_stability"
     save_figure(
         fig,
         fig_id,
         BAND1_DIR,
-        title="Stabilitaet, Steifigkeit und implizite Solver",
-        description="Stabilitaetsgebiete, Steifheitsgrenze und ARGESIM C01 RK45 vs ESDIRK32",
+        title="Stabilit\u00e4t, Steifigkeit und implizite Solver",
+        description="Stabilit\u00e4tsgebiete, Steifheitsgrenze und ARGESIM C01 RK45 vs. ESDIRK32",
     )
     meta = FigureMetadata(
         figure_id=fig_id,
@@ -1302,9 +1325,7 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.legend(loc="upper right", fontsize=7.0)
     format_de_axis(ax_c)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_08_dae_geometric"
     save_figure(
@@ -1417,7 +1438,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
         color=PALETTE["orange"],
         ls="--",
         lw=1.7,
-        label=f"Zeno-H\u00e4ufungspunkt $T_\\infty = {t_zeno:.3f}$ s".replace(".", ","),
+        label=f"Zeno-H\u00e4ufungspunkt $T_\\infty = {t_zeno:.3f}$ s".replace(".", "{,}"),
     )
     ax_c.scatter(
         bounce_times[1:12],
@@ -1435,9 +1456,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.legend(loc="upper right", ncol=3, fontsize=7.3)
     format_de_axis(ax_c)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_09_hybrid_events"
     save_figure(
@@ -1445,7 +1464,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
         fig_id,
         BAND1_DIR,
         title="Hybride dynamische Systeme und Ereignisse",
-        description="C07 Stiftpendel, C05 Schaltdynamik und Zeno-Phaenomen beim Prellball",
+        description="C07 Stiftpendel, C05 Schaltdynamik und Zeno-Ph\u00e4nomen beim Prellball",
     )
     meta = FigureMetadata(
         figure_id=fig_id,
@@ -1494,7 +1513,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
             sub_ivp = heat_1d_ivp(heat_sine_initial(n_pts), t_snap, diffusivity=1.0, length=1.0)
             sub_res = esdirk32(sub_ivp, rtol=1e-8, atol=1e-10)
             u_num = np.concatenate(([0.0], sub_res.final_state, [0.0]))
-        ax_a.plot(x_full, u_ex, color=cols_snap[idx], lw=1.6, label=f"$t={t_snap:.2f}$ s".replace(".", ","))
+        ax_a.plot(x_full, u_ex, color=cols_snap[idx], lw=1.6, label=f"$t={t_snap:.2f}$ s".replace(".", "{,}"))
         ax_a.plot(x_full[::2], u_num[::2], "o", ms=3.2, color=cols_snap[idx])
 
     ax_a.set_title("1D-W\u00e4rmeleitung (MOL)", fontsize=9.2)
@@ -1528,7 +1547,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
         r_bad = euler(ivp_n, 0.52 * dx_n * dx_n)
         err_eu_bad.append(min(max(abs(a - b) for a, b in zip(r_bad.final_state, u_ref)), 1e4))
 
-    ax_b.loglog(dxs, err_esdirk, "o-", color=PALETTE["blue"], lw=1.6, label="ESDIRK32 ($\\mathcal{O}(\\Delta x^2)$)")
+    ax_b.loglog(dxs, err_esdirk, "o-", color=PALETTE["blue"], lw=1.6, label="ESDIRK32 ($O(\\Delta x^2)$)")
     ax_b.loglog(dxs, err_eu_ok, "s--", color=PALETTE["green"], lw=1.5, label="Euler ($r=0{,}45 \\leq 0{,}5$)")
     ax_b.loglog(dxs, err_eu_bad, "^:", color=PALETTE["orange"], lw=1.6, label="Euler ($r=0{,}52 > 0{,}5$, CFL-Bruch)")
     ax_b.set_title("Konvergenz und CFL-Grenze", fontsize=9.2)
@@ -1563,9 +1582,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_ylabel("Ort $x$ [m]")
     format_de_axis(ax_c)
 
-    label_panels([ax_a], "A", x=-0.04, y=1.04)
-    label_panels([ax_b], "B", x=-0.12, y=1.04)
-    label_panels([ax_c], "C", x=-0.02, y=1.04)
+    _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_10_pde_mol_paradigms"
     save_figure(
@@ -1573,7 +1590,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
         fig_id,
         BAND1_DIR,
         title="PDEs, Method of Lines und Simulationsparadigmen",
-        description="1D Waermeleitung MOL, O(dx^2)/CFL-Grenze und 1D Wellengleichung",
+        description="1D W\u00e4rmeleitung MOL, O(dx^2)/CFL-Grenze und 1D Wellengleichung",
     )
     slope_spatial = math.log(err_esdirk[1] / err_esdirk[4]) / math.log(dxs[1] / dxs[4])
     meta = FigureMetadata(
@@ -1642,6 +1659,8 @@ def main() -> int:
                 "print_width_pt": f"{print_w:.2f}",
                 "print_height_pt": f"{print_h:.2f}",
                 "visual_check_status": "verified",
+                "legacy_migrated_ids": LEGACY_MIGRATED_IDS.get(meta.figure_id, ""),
+                "superseded_note": "",
             }
         )
 
@@ -1677,6 +1696,8 @@ def main() -> int:
         "print_width_pt",
         "print_height_pt",
         "visual_check_status",
+        "legacy_migrated_ids",
+        "superseded_note",
     ]
     with REGISTRY_PATH.open("w", encoding="ascii", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")

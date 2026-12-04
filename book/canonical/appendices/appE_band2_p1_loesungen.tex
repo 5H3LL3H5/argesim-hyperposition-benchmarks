@@ -124,7 +124,7 @@
     p(4/9) = 6\cdot\frac{64}{729} - 13\cdot\frac{16}{81} + 8\cdot\frac{4}{9} = \frac{128 - 624 + 864}{243} = \frac{368}{243} \approx 1{,}514403 > 1!
   \]
   Obwohl $y_0 = 0 < y_1 = 1$ und beide Steigungen nichtnegativ sind, \"uberschie{\ss}t der Hermite-Interpolant die obere Randgrenze um \"uber $51\,\%$.
-  \item \textbf{Intervall-Einschlie{\ss}ung von $q(s) = s^2 - s + 3/16$ (Anhang~B.3.1):}
+  \item \textbf{Intervall-Einschlie{\ss}ung von $q(s) = s^2 - s + 3/16$ (\volref[Anhang~C]{III}{subsec:appC_horner}):}
   \begin{itemize}
     \item Auf $I_0 = [0, 1]$ gilt $I_0^2 - I_0 + 3/16 = [0, 1] - [0, 1] + 3/16 = [-13/16,\, 19/16]$ (bzw.\ im Horner-Schema $I_0(I_0 - 1) + 3/16 = [0,1]\cdot[-1,0] + 3/16 = [-13/16,\, 3/16]$): Da $0$ enthalten ist, bleibt die Aussage unentschieden.
     \item Auf $I_1 = [1/8, 3/8]$ liefern die R\"ander $q(1/8) = 1/64 - 1/8 + 12/64 = +5/64 > 0$ und $q(3/8) = 9/64 - 24/64 + 12/64 = -3/64 < 0$ (Vorzeichenwechsel $\implies$ Existenz). Gleichzeitig ist die Ableitungs-Intervalleinschlie{\ss}ung $q'(I_1) = 2\,[1/8, 3/8] - 1 = [-3/4,\, -1/4] < 0$ strikt negativ $\implies$ strenge Monotonie und damit Eindeutigkeit der Nullstelle $s_* = 1/4$ in $I_1$.
@@ -134,12 +134,12 @@
 \subsection*{L\"osung zu \aufgref{ex:II_2_4}: Gronwall-H\"ulle f\"ur dichte Ausgabe und globale Fehlerakkumulation}
 \label{sol:II_2_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Hermite-Schranke und Fehler bei $t = 0{,}1\unit{s}$ ($\hstep = 0{,}2\unit{s}$):}
+  \item \textbf{Hermite-Schranke und Fehler bei $t = 0{,}1\unit{s}$ ($\hstep = 0{,}2\unit{s}$):}\\
   F\"ur $x(t) = \mathrm{e}^{-t}$ gilt $\max_{t\in [0, 0{,}2]} \abs{x^{(4)}(t)} = \mathrm{e}^0 = 1$. Damit betr\"agt die theoretische Hermite-Schranke~\eqref{eq:II_2_hermite_err}:
   \[
     E_{\mathrm{Her}} \le \frac{(0{,}2)^4 \cdot 1}{384} = \frac{0{,}0016}{384} \approx 4{,}1667\cdot 10^{-6}.
   \]
-  Am Mittelpunkt $\theta = 1/2$ ($t = 0{,}1\unit{s}$) ergibt die Auswertung von \glref{eq:II_2_hermite} mit $x_0 = 1, \tdot{x}_0 = -1, x_1 = \mathrm{e}^{-0{,}2} \approx 0{,}81873075, \tdot{x}_1 = -\mathrm{e}^{-0{,}2}$:
+  Am Mittelpunkt $\theta = 1/2$ ($t = 0{,}1\unit{s}$) ergibt die Auswertung von \glref{eq:II_2_hermite} mit $x_0 = 1$, $\tdot{x}_0 = -1$, $x_1 = \mathrm{e}^{-0{,}2} \approx 0{,}81873075$ und $\tdot{x}_1 = -\mathrm{e}^{-0{,}2}$:
   \[
     p(0{,}1) = \frac{1 + 0{,}81873075}{2} + \frac{0{,}2}{8}(-1 + 0{,}81873075) \approx 0{,}90483365.
   \]
@@ -240,10 +240,10 @@
   \]
   (regul\"ar, Index~$1$).
   \item \textbf{R\"uckw\"arts-Euler-Schritt mit $\hstep = 0{,}1\unit{s}$:}
-  \[
-    I_1 = \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap} = \frac{5 - 1}{2000 + 100} = \frac{4}{2100} \approx 1{,}904762\unit{mA}, \qquad
-    U_1 = 1 + 0{,}1\cdot\frac{0{,}00190476}{0{,}001} \approx 1{,}190476\unit{V}.
-  \]
+  \begin{align*}
+    I_1 &= \frac{\Usrc - u_0}{\Rres + \hstep/\Ccap} = \frac{5 - 1}{2000 + 100} = \frac{4}{2100} \approx 1{,}904762\unit{mA}, \\
+    U_1 &= 1 + 0{,}1\cdot\frac{0{,}00190476}{0{,}001} \approx 1{,}190476\unit{V}.
+  \end{align*}
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_4_2}: Ged\"ampftes Newton-Verfahren an einer Faltstelle}
@@ -303,10 +303,10 @@
   \begin{itemize}
     \item \emph{Schritt 1 (Sekante):} $s_1 = 1 - (1 - 2)\frac{-1}{-1 - 2} = 1 + \frac{1}{3} = \frac{4}{3} \approx 1{,}333333$, $g(4/3) = \frac{16}{9} - 2 = -\frac{2}{9}$. Da $s_1 \in (1;\, 1{,}75)$ und $\abs{s_1 - 1} < 0{,}5\cdot 1$, wird $s_1$ akzeptiert; neues Tripel: $a = 2$ ($f_a = 2$), $b = 4/3$ ($f_b = -2/9$), $c = 1$ ($f_c = -1$).
     \item \emph{Schritt 2 (IQI nach \glref{eq:II_5_iqi}):}
-    \[
-      s_2 = 2\,\frac{-2/9}{20/9}\,\frac{-1}{3} + \frac{4}{3}\,\frac{2}{-20/9}\,\frac{-1}{7/9} + 1\,\frac{2}{-3}\,\frac{-2/9}{-7/9}
-      = \frac{1}{15} + \frac{54}{35} - \frac{4}{21} = \frac{7 + 162 - 20}{105} = \frac{149}{105} \approx 1{,}419048
-    \]
+    \begin{align*}
+      s_2 &= 2\,\frac{-2/9}{20/9}\,\frac{-1}{3} + \frac{4}{3}\,\frac{2}{-20/9}\,\frac{-1}{7/9} + 1\,\frac{2}{-3}\,\frac{-2/9}{-7/9} \\
+      &= \frac{1}{15} + \frac{54}{35} - \frac{4}{21} = \frac{7 + 162 - 20}{105} = \frac{149}{105} \approx 1{,}419048
+    \end{align*}
     (Fehler gegen\"uber $\sqrt{2} \approx 1{,}414214$ bereits auf $4{,}83\cdot 10^{-3}$ gefallen).
   \end{itemize}
   \item \textbf{C12-Sto{\ss}kette:} Aus $g_{12}(t) = (x_2(0) + v_2 t) - (x_1(0) + v_1 t) - r_1 - r_2 = 0{,}60 - 0{,}60 t = 0$ folgt $t_* = 1{,}0\unit{s}$. Impuls $p = 0{,}80 + 0{,}20 = 1{,}0\unit{kg\,m/s}$ und Energie $E = \tfrac{1}{2}(0{,}80^2 + 0{,}20^2) = 0{,}34\unit{J}$ bleiben nach Geschwindigkeitstausch ($v_1^+ = 0{,}20, v_2^+ = 0{,}80\unit{m/s}$) erhalten, und die \"Offnungsrate wechselt auf $\tdot{g}_{12}^+ = v_2^+ - v_1^+ = +0{,}60\unit{m/s} > 0$.
@@ -316,10 +316,10 @@
 \label{sol:II_5_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Zeno-Schwellen f\"ur $g_0 = 9{,}81\unit{m/s^2}$, $e = 0{,}85$, $\varepsilon_q = 10^{-6}\unit{m}$, $\varepsilon_t = 10^{-3}\unit{s}$:}
-  \[
-    u_q = \sqrt{2 g_0 \varepsilon_q} = \sqrt{19{,}62\cdot 10^{-6}} \approx 0{,}004429\unit{m/s}, \qquad
-    u_t = \frac{g_0(1 - e)\varepsilon_t}{2} = \frac{9{,}81\cdot 0{,}15\cdot 10^{-3}}{2} = 0{,}00073575\unit{m/s}.
-  \]
+  \begin{align*}
+    u_q &= \sqrt{2 g_0 \varepsilon_q} = \sqrt{19{,}62\cdot 10^{-6}} \approx 0{,}004429\unit{m/s}, \\
+    u_t &= \frac{g_0(1 - e)\varepsilon_t}{2} = \frac{9{,}81\cdot 0{,}15\cdot 10^{-3}}{2} = 0{,}00073575\unit{m/s}.
+  \end{align*}
   Das starre Abschalten bei $u = 0{,}01\unit{m/s}$ verfehlt \emph{beide} Budgets: Die n\"achste Gipfelh\"ohe betr\"agt $u^2/(2g_0) \approx 5{,}10\,\mu\mathrm{m} > 1\,\mu\mathrm{m}$ und die verbliebene Flugzeit $2u/[g_0(1-e)] \approx 13{,}59\unit{ms} > 1\unit{ms}$!
   \item \textbf{Reset-Geschwindigkeitsbudget:} Mit $e = 0{,}5$, $g_0 = 2\unit{m/s^2}$, $\delta t = 2\cdot 10^{-14}\unit{s}$ und $\mathrm{ulp}(0{,}5) = 2^{-53} \approx 1{,}110223\cdot 10^{-16}$ ergibt sich:
   \[

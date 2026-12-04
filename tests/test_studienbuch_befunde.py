@@ -263,6 +263,102 @@ class FindingTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ge\u00e4ndert"):
                 audit.checkout_commit(root, head)
 
+    def test_checkout_ignores_ephemeral_gate_reports_but_flags_findings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                subprocess.run(
+                    ("git", *args), cwd=root, capture_output=True, check=True
+                )
+
+            git("init", "--quiet")
+            db = root / audit.GRAND_REVISION / "findings_db.json"
+            db.parent.mkdir(parents=True)
+            db.write_text("{}\n", encoding="utf-8")
+            git("add", str(db.relative_to(root)))
+            git(
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "commit",
+                "-qm",
+                "fixture",
+            )
+            gate_report = root / audit.GRAND_REVISION / "gates" / "fast_report.json"
+            gate_report.parent.mkdir(parents=True)
+            gate_report.write_text("{}\n", encoding="utf-8")
+            head = audit.checkout_commit(root, None)
+            self.assertEqual(len(head), 40)
+            db.write_text('{"changed": true}\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "ge\u00e4ndert"):
+                audit.checkout_commit(root, head)
+
+    def test_measurement_sources_supports_codano_lab_fallback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / audit.CODANO_LAB
+            data.mkdir(parents=True)
+            commit = "a" * 40
+            content = b"print('codano')\n"
+            metadata = {
+                "source_commit": commit,
+                "source_script_sha256": sha256(content).hexdigest(),
+            }
+            for name in (
+                "saite_tfno_messung.json",
+                "messung.json",
+                "messung_kapazitaet.json",
+            ):
+                (data / name).write_text(json.dumps(metadata), encoding="utf-8")
+            with patch.object(audit, "git_blob", return_value=content) as blob:
+                self.assertEqual(audit.check_measurement_sources(root), ())
+                blob.assert_any_call(root, commit, f"{audit.CODANO_LAB}/saite_tfno.py")
+
+    def test_check_volume_pdfs_verifies_band_pdfs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for rel in audit.VOLUME_PDFS:
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"%PDF")
+            main_book = SimpleNamespace(
+                trailer={"/Root": {"/Names": {"/EmbeddedFiles": PdfNode({"/Names": [b"A", None]})}}}
+            )
+
+            def fake_reader(path: Path):
+                if path.name == Path(audit.BAND2_PDF).name:
+                    return SimpleNamespace(pages=[], outline=[])
+                return SimpleNamespace(pages=[object()], outline=[object()])
+
+            problems = audit.check_volume_pdfs(root, main_book, read_pdf=fake_reader)
+            self.assertEqual(len(problems), 2)
+            self.assertTrue(all(Path(audit.BAND2_PDF).name in msg for msg in problems))
+
+    def test_grand_revision_checks_requires_verified_or_blocked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rev = root / audit.GRAND_REVISION
+            rev.mkdir(parents=True)
+            (rev / "findings_db.json").write_text(
+                json.dumps(
+                    {
+                        "findings": [
+                            {"finding_id": "F-1", "severity": "P0", "status": "verified"},
+                            {"finding_id": "F-2", "severity": "P0", "status": "blocked"},
+                            {"finding_id": "F-3", "severity": "P1", "status": "fixed"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            results = {r.id: r for r in audit.grand_revision_checks(root)}
+            self.assertEqual(results["V10-FINDINGS-P0"].outcome, "pass")
+            self.assertEqual(results["V10-FINDINGS-ALL"].outcome, "fail")
+
     def test_report_only_and_release_exit_codes(self):
         for counts, expected in (
             ({"fail": 0, "error": 0, "manual": 1}, (0, 0)),

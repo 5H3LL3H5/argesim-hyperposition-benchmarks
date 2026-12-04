@@ -118,7 +118,7 @@ Welche Vorannahmen (\emph{Inductive Biases}) bringt ein Modell bereits durch sei
 \begin{itemize}
   \item \textbf{Volles MLP:} Universeller Funktionsapproximator auf $\R^d$, aber ohne Zeitstruktur, Kausalit\"at oder Erhaltungss\"atze; hohe Datenhungrigkeit und unkontrolliertes Extrapolationsverhalten.
   \item \textbf{ARX / Zustandsraum:} Lineare Superposition und zeitinvariante Kausalit\"at; bereits wenige Dutzend Messpunkte gen\"ugen f\"ur stabile Parametersch\"atzung.
-  \item \textbf{PINN (\emph{Physics-Informed Neural Network}):} Repr\"asentiert eine einzelne L\"osung $u_\theta(x, t)$ als Koordinatennetz und bestraft neben Randwerten das PDE-Residuum an Kollokationspunkten \cite{raissi2019pinn}. Ein kleines Residuum allein garantiert jedoch keinen kleinen Feldfehler ohne Stabilit\"atsschranke; neue Anfangsbedingungen erfordern im Grundaufbau ein neues Training.
+  \item \textbf{PINN (\emph{Physics-Informed Neural Network}) und PINO:} Ein PINN repr\"asentiert eine einzelne L\"osung $u_\theta(x, t)$ als Koordinatennetz und bestraft neben Randwerten das PDE-Residuum an Kollokationspunkten \cite{raissi2019pinn}; physikinformierte neuronale Operatoren (PINO \cite{li2024pino}) und additive Physik-Restnetz-Zerlegungen wie APHYNITY \cite{yin2021aphinity} \"ubertragen diesen Gedanken auf ganze L\"osungsoperatoren, wobei ein kleines Residuum allein ohne Stabilit\"atsschranke noch keinen kleinen Feldfehler garantiert.
   \item \textbf{DeepONet und Neural Operators:} Lernen ganze Abbildungen $\opGhat: \banachU \to \banachV$ zwischen Funktionenr\"aumen (\emph{Branch-Trunk-Netz} \cite{lu2021deeponet} bzw.\ spektrale Integralkerne \cite{li2021fno,kovachki2023neuralop}), sodass neue Eingangsprofile ohne Neutraining ausgewertet werden k\"onnen (\kapref{ch:III_8}).
 \end{itemize}
 
@@ -217,7 +217,7 @@ Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckag
 \end{enumerate}
 \end{algorithmus}
 
-Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{argesim\_benchmarks} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden.
+Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{argesim\_\allowbreak benchmarks} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden. Die Ausf\"uhrung erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e ".[operators]"} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
 
 \begin{lstlisting}[language=Python,caption={Leckagefreie C18-Identifikation und Trennung von Ein-Schritt- vs.\ Freilaufmetrik (\texttt{argesim\_benchmarks}).}]
 from argesim_benchmarks.models.c18_nonlinear_identification import (
@@ -250,31 +250,40 @@ Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_
 
 \begin{center}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
   \toprule
   \textbf{Methode (C18 Muskel 1 $\to$ 2)} & \textbf{RMSE Tr.} & \textbf{RMSE Val.} & \textbf{Korr.\ Val.} & \textbf{Quelle / Studie} \\
   \midrule
-  Publizierte ARX-Koeffizienten & $0{,}11739$ & $0{,}11340$ & $0{,}94221$ & Anhang C (\texttt{tab-ac-02}) \\
-  ARX neu identifiziert (QR) & $0{,}12558$ & $0{,}11732$ & $0{,}93299$ & Anhang C (\texttt{tab-ac-02}) \\
-  ARX + statisches Residual-ANN ($H=7$) & $0{,}09034$ & $0{,}10514$ & $0{,}94371$ & Anhang C (\texttt{tab-ac-02}) \\
-  Rekurrentes ANN ($H=10$) & $0{,}03492$ & $0{,}11937$ & $0{,}92642$ & Anhang C (\texttt{tab-ac-02}) \\
-  Kausales FNO (64-Punkt-Fenster, 12 Moden) & $0{,}02465$ & $0{,}04491$ & $0{,}99178$ & Anhang C (\texttt{tab-ac-02}) \\
-  ARX + kausales Residual-FNO & $0{,}02128$ & $0{,}04833$ & $0{,}99043$ & Anhang C (\texttt{tab-ac-02}) \\
+  Publizierte ARX-Koeffizienten (100\,Hz) & $0{,}11739$ & $0{,}11340$ & $0{,}94221$ & Anhang~D (\tabref{tab:appD_c18}) \\
+  ARX neu identifiziert (QR, 100\,Hz) & $0{,}12558$ & $0{,}11732$ & $0{,}93299$ & Anhang~D (\tabref{tab:appD_c18}) \\
+  ARX + statisches Residual-ANN ($H=7$, 100\,Hz) & $0{,}09034$ & $0{,}10514$ & $0{,}94371$ & Anhang~D (\tabref{tab:appD_c18}) \\
+  Rekurrentes ANN ($H=10$, 100\,Hz) & $0{,}03492$ & $0{,}11937$ & $0{,}92642$ & Anhang~D (\tabref{tab:appD_c18}) \\
+  Kausales FNO (64-Punkt-Fenster, 12 Moden) & $0{,}02465$ & $0{,}04491$ & $0{,}99178$ & Anhang~D (\tabref{tab:appD_c18}) \\
+  ARX + kausales Residual-FNO & $0{,}02128$ & $0{,}04833$ & $0{,}99043$ & Anhang~D (\tabref{tab:appD_c18}) \\
   \midrule
   ARX (5-Hz-Subsampling, M4-Diagnose) & --- & --- & $0{,}94916$ & M4 \texttt{c18\_identification\_gap} \\
   Paralleles ANN (5-Hz-Subsampling, M4) & --- & --- & $0{,}95068$ & M4 \texttt{c18\_identification\_gap} \\
   Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz, M4) & --- & --- & $0{,}50680$ / $0{,}57014$ & M4 \texttt{c18\_identification\_gap} \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
 \textbf{Auswertung der Befunde:}
 \begin{enumerate}
   \item Auf dem 100-Hz-Gitter \"ubertreffen die kausalen Fourier-Fenster-Operatoren (RMSE $0{,}04491$ bzw.\ $0{,}04266$ in der Bandstudie) sowohl das neu identifizierte ARX ($0{,}11732$) als auch das rekurrente ANN ($0{,}11937$) deutlich, weil die explizite 64-Schritt-Vergangenheit ($0{,}64\,\unit{s}$) die Muskelhysterese direkt ohne Fehlerakkumulation abliest.
   \item Das rekurrente ANN f\"allt von einem niedrigen Trainings-RMSE ($0{,}03492$) auf $0{,}11937$ in der Validierung ab --- ein klares Zeichen f\"ur \"Uberanpassung auf einer einzigen Trainingskurve.
-  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} sind im ARGESIM-Archiv nicht mehr verf\"ugbar; s\"amtliche Rechnungen st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten Spuren (SHA-256 \texttt{af31e3a2...}). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
+  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz vs.\ 5-Hz-M4-Subsampling):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} bleiben als externes Archivierungsproblem unzug\"anglich; s\"amtliche Rechnungen im oberen Tabellenblock st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten 100-Hz-Spuren (\texttt{c18\_digitized\_data(sampling\_hz=100)}, SHA-256 \texttt{af31e3a2...}), w\"ahrend \texttt{negative\_results.c18\_identification\_gap} in M4 dieselben digitalisierten 100-Hz-PDF-Spuren zus\"atzlich auf \texttt{sampling\_hz=5} unterabtastet (deshalb dort $r = 0{,}507 / 0{,}570$). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
 \end{enumerate}
+
+\medskip\noindent
+\textbf{3. Physik-Terme und Physik-Layer an der Saite (\texttt{labs/fno\_benchmarks/}):}
+Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektur untersucht die Saitenstudie ($u_{tt} = s\,u_{xx}$, $L = 1\,\unit{m}$, Sollwert $c = 1{,}25\,\unit{m/s}$, $h = 0{,}025\,\unit{s}$, 129 Gitterpunkte) drei aufeinander aufbauende Evidenzschritte \cite{li2024pino,yin2021aphinity}:
+\begin{itemize}
+  \item \emph{Wellengesetz-Auswahl ($\gamma_p(\kappa_k L)^p a$, $p \in \{0, 2, 4\}$) und Parameteridentifikation:} Auf ungeraden Moden angepasst und auf geraden Moden gegen gleichverteiltes Rauschen ($\pm 0{,}20\,\unit{m/s^2}$, RMS $\approx 0{,}1155\,\unit{m/s^2}$) gepr\"uft, erzielt $p = 2$ im Median $0{,}11403\,\unit{m/s^2}$ gegen\"uber $1{,}62874$ ($p=0$) und $1{,}72070\,\unit{m/s^2}$ ($p=4$). Die gemeinsame Ausgleichssteigung liefert $c_{\mathrm{fit}} \in [1{,}24443;\, 1{,}25067]\,\unit{m/s}$ und senkt am Dreiecksknick bei $t = 0{,}83\,\unit{s}$ den Fehler gegen\"uber 16 freien Modensteigungen von $1{,}2507\,\%$ auf $0{,}4763\,\%$ ($0{,}19\,\unit{s}$: $0{,}8448\,\% \to 0{,}7053\,\%$).
+  \item \emph{PINN-Kr\"ummungsterm vs.\ eingebetteter Physik-Layer:} Ein reines FNO (6 Fourier-Moden + lokales Gewicht) verfehlt sechs glatte Testfelder um $3{,}3120\,\%$ (Dreieckszupf $1{,}1528\,\%$); ein Kr\"ummungsresiduum $b + \frac{1}{2}h^2 s_{\mathrm{fit}}\,b_{xx}$ auf acht ungemessenen Startprofilen dr\"uckt dies auf $0{,}2589\,\%$ ($0{,}9847\,\%$). Ein analytischer Physik-Layer $P_{c_{\mathrm{fit}}, h, N} a$ (alle aufgel\"osten Moden mit $\cos(\kappa_k c_{\mathrm{fit}} h)$) erreicht bereits $0{,}00397\,\%$ bzw.\ $0{,}00153\,\%$ auf dem 129-Punkte-Gitter (auf dem verschobenen 113-Punkte-Gitter mit $3{,}5$-Zellen-Weg $0{,}05947\,\%$, auf 241 Knoten $0{,}01220\,\%$); das nachfolgende Training einer FNO-Restschicht \cite{yin2021aphinity} verschlechtert dies auf verrauschten Zielen wieder leicht auf $0{,}2589\,\%$ bzw.\ $0{,}1100\,\%$ ($0{,}1205\,\%$ bei 113 Knoten).
+  \item \emph{Fehlende D\"ampfung ($\ddot{q} + 2\beta\dot{q} + \omega^2 q = 0$, $\beta = 0{,}60\,\unit{s}^{-1}$):} Nach $0{,}8\,\unit{s}$ verfehlt der verlustfreie Layer sechs glatte ged\"ampfte Profile im Median um $62{,}1529\,\%$, w\"ahrend die aus 20 Geschwindigkeits-Gegenpaaren ($a_- - a_+ = 4\beta v$) gesch\"atzte D\"ampfung ($\beta_{\mathrm{fit}} \in [0{,}59563;\, 0{,}60192]\,\unit{s}^{-1}$) den Fehler auf $0{,}1778\,\%$ dr\"uckt.
+\end{itemize}
 \end{laborbox}
 
 % =============================================================================

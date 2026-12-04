@@ -343,11 +343,12 @@ Die reproduzierbaren Verifikationsexperimente aus \texttt{labs/qss\_pruefung/} u
   \midrule
   \texttt{QSS1} & $1$ & $316$ & $\scinum{6{,}312}{-4}$ \\
   \texttt{QSS2} & $2$ & $12$  & $\scinum{4{,}060}{-4}$ \\
-  \texttt{QSS3} & $3$ & $3$   & $\scinum{2{,}992}{-4}$ \\
-  \texttt{QSS4} & $4$ & $2$   & $\scinum{2{,}941}{-4}$ \\
+  \texttt{QSS3} & $3$ & $3$   & $\scinum{1{,}472}{-4}$ \\
+  \texttt{QSS4} & $4$ & $2$   & $\scinum{3{,}201}{-5}$ \\
   \bottomrule
 \end{tabular}
 \end{center}
+Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\_benchmarks.solvers} (tangentiale Nachf\"uhrung $\qpoly{}=\xpoly{}[0:p]$ in \texttt{advanced\_qss.py}; die didaktische analytische Taylor-Variante \texttt{scalar\_order} in \texttt{labs/\allowbreak core\_bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak qss\_devs.py} setzt dagegen am Ereignis auf $-x(t)$ zur\"uck und liefert $\scinum{2{,}992}{-4}$ bzw.\ $\scinum{2{,}941}{-4}$).
 
 \textbf{2. Gekoppelte 1D-W\"armeleitung (M3-Studie, $N_{\mathrm{int}} = 20$ Innenknoten, $\tend = 0{,}25\,\unit{s}$, $\alpha = 1$):}
 \begin{center}
@@ -355,14 +356,14 @@ Die reproduzierbaren Verifikationsexperimente aus \texttt{labs/qss\_pruefung/} u
   \toprule
   \textbf{Solver} & \textbf{Ereignisse / Schritte} & \textbf{RHS-Aufrufe} & \textbf{Rel.\ $L^2$-Fehler} & \textbf{Laufzeit [$\unit{ms}$]} \\
   \midrule
-  \texttt{rk45} (Referenz) & $3$    & $19$  & $\scinum{2{,}299}{-4}$ & $0{,}858$ \\
-  \texttt{qss1}            & $1536$ & $769$ & $\scinum{2{,}614}{-4}$ & $30{,}83$ \\
-  \texttt{qss2}            & $78$   & $237$ & $\scinum{3{,}512}{-4}$ & $16{,}03$ \\
-  \texttt{qss3}            & $0$    & $20$  & $\scinum{2{,}194}{-4}$ & $3{,}97$  \\
+  \texttt{rk45} (Referenz) & $3$    & $19$  & $\scinum{2{,}299}{-4}$ & $0{,}821$ \\
+  \texttt{qss1}            & $1536$ & $769$ & $\scinum{2{,}614}{-4}$ & $28{,}03$ \\
+  \texttt{qss2}            & $78$   & $237$ & $\scinum{3{,}512}{-4}$ & $14{,}69$ \\
+  \texttt{qss3}            & $0$    & $20$  & $\scinum{2{,}194}{-4}$ & $2{,}35$  \\
   \bottomrule
 \end{tabular}
 \end{center}
-Auf diesem schwach ged\"ampften, glatten Diffusionsgitter erzielt \texttt{qss3} mit seinem durch Bootstrap aufgebauten kubischen Segment ohne ein einziges Zwischenereignis einen kleineren Fehler als \texttt{qss1} nach $1536$ Meldungen. Zugleich zeigt der Vergleich mit \texttt{rk45}, dass der dichte Python-Referenzsolver (\texttt{qss.py}/\texttt{advanced\_qss.py}) bei globaler RHS-Auswertung f\"ur rein dichte oder stark gekoppelte Systeme deutlich teurer als ein klassischer adaptiver RK-Integrator sein kann.
+Auf diesem schwach ged\"ampften, glatten Diffusionsgitter durchl\"auft \texttt{qss3} das gesamte Intervall $[0;\, 0{,}25\,\unit{s}]$ mit seinem durch Bootstrap aufgebauten kubischen Segment ohne ein einziges Zwischenereignis (\texttt{accepted\_steps = 0}) und erzielt dabei einen kleineren Fehler als \texttt{qss1} nach $1536$ Meldungen. Zugleich zeigt der Vergleich mit \texttt{rk45}, dass der dichte Python-Referenzsolver (\texttt{qss.py}/\texttt{advanced\_qss.py}) bei globaler RHS-Auswertung f\"ur rein dichte oder stark gekoppelte Systeme deutlich teurer als ein klassischer adaptiver RK-Integrator sein kann.
 
 \textbf{3. Gegenprobe am CP2-Vollgitter ($257 \times 257$, $65\,025$ innere Wirbelst\"arken):} Im $240\,\unit{s}$-Lauf erreichen die korrigierten \texttt{QSS3}/\texttt{QSS4}-Einzelkalender mit $141$ bzw.\ $114$ Segmenten $t^* = 0{,}000895183$ bzw.\ $0{,}00185089$ bei maximalen Feldfehlern von $0{,}01775\,\%$ bzw.\ $0{,}01323\,\%$ gegen DOP853 --- und illustrieren damit zugleich, dass bei globaler Poisson-Kopplung ein einzelner Bandkontakt alle $65\,025$ Nachbarn neu planen l\"asst.
 \end{laborbox}
@@ -420,7 +421,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \begin{aufgabe}[Transfer]{Gekoppelter Matrix-Fehlerschranken-Nachweis und Ausl\"oschung}
 \label{ex:II_7_3}
 \begin{enumerate}[label=\alph*)]
-  \item Gegeben sei $\tdot{\statevec{y}} = \mat{A}\statevec{y}$ mit $\mat{A} = \begin{pmatrix}-2 & 1\\ 0 & -3\end{pmatrix}$ und $\dq = 0{,}04$. Berechnen Sie $\normt{\mat{A}}{\infty}$, bestimmen Sie $\mathrm{e}^{\mat{A}t}$ explizit, weisen Sie $M = 1$ und $\gamma = 2$ in der Maximumsnorm nach und berechnen Sie die asymptotische Fehlerschranke aus \satzref{satz:II_7_global_error}.
+  \item Gegeben sei $\tdot{\statevec{y}} = \mat{A}\statevec{y}$ mit $\mat{A} = \begin{pmatrix}-2 & 1\\ 0 & -3\end{pmatrix}$ und $\dq = 0{,}04$. Berechnen Sie $\normt{\mat{A}}{\infty}$, bestimmen Sie $\mathrm{e}^{\mat{A}t}$ explizit, weisen Sie $M = 2$ und $\gamma = 2$ in der ungewichteten Maximumsnorm nach (und erl\"autern Sie, warum $M = 1$ bei $\gamma = 2$ dort nicht gilt) und berechnen Sie die asymptotische Fehlerschranke aus \satzref{satz:II_7_global_error} f\"ur $\statevec{e}(t) = \statevec{x}(t) - \statevec{y}(t)$ (bei $\statevec{e}(0) = \zero$) sowie f\"ur $\statevec{q}(t) - \statevec{y}(t)$.
   \item Berechnen Sie die kleinste positive Wurzel von $10^{-10}s^2 + s - 2\cdot 10^{-10} = 0$ mittels \glref{eq:II_7_vieta} auf sechs signifikante Stellen und pr\"ufen Sie durch Einsetzen.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_7_3}
@@ -430,7 +431,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \label{ex:II_7_4}
 \begin{enumerate}[label=\alph*)]
   \item Ein nichtlineares System habe nahe dem Ruhezustand die Linearisierung $\tdot{x} = -500\,q$. Wie viele \texttt{QSS1}-Meldungen erzeugt die k\"unstliche Hysterese-Oszillation pro Sekunde gem\"a{\ss} \satzref{satz:II_7_hysterese_4a}, unabh\"angig davon, ob $\dq = 10^{-2}$ oder $\dq = 10^{-6}$ gew\"ahlt wird?
-  \item Betrachten Sie das Differenzpolynom $p(s) = 1000 s^3 - 1100 s^2 + 320 s - 28$ aus \kapref{sec:II_7_wurzeln}. Faktorisieren Sie $p(s)$ exakt, weisen Sie die Ber\"uhrungsstelle $s = 1/5$ und die einfache Nullstelle $s = 7/10$ nach und begr\"unden Sie, warum eine St\"orung des konstanten Terms um $+10^{-14}$ den ersten Meldetermin sprunghaft um $0{,}5\,\unit{s}$ verschieben kann.
+  \item Betrachten Sie das Differenzpolynom $p(s) = 1000 s^3 - 1100 s^2 + 320 s - 28$ aus \abschnref{sec:II_7_wurzeln}. Faktorisieren Sie $p(s)$ exakt, weisen Sie die Ber\"uhrungsstelle $s = 1/5$ und die einfache Nullstelle $s = 7/10$ nach und begr\"unden Sie, warum eine St\"orung des konstanten Terms um $+10^{-14}$ den ersten Meldetermin sprunghaft um $0{,}5\,\unit{s}$ verschieben kann.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_7_4}
 \end{aufgabe}
