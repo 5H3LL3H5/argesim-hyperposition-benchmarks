@@ -1,4 +1,4 @@
-"""Generate all 10 reproducible Band I scientific figures for ARGESIM Book.
+"""Generate all 11 reproducible Band I scientific figures for ARGESIM Book.
 
 All plots are computed directly from verified solvers and benchmark models
 in ``argesim_benchmarks`` or exact analytical formulas, styled via
@@ -106,6 +106,7 @@ LEGACY_MIGRATED_IDS: dict[str, str] = {
     "fig_I_03_numerics_foundations": "Abb. G.1;Abb. G.2;Abb. G.3;Abb. G.4;Abb. G.5",
     "fig_I_04_state_space_phase": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
     "fig_I_05_explicit_ode_convergence": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
+    "fig_I_05b_euler_phase_energy": "",
     "fig_I_06_adaptive_rk": "Abb. 2.1;Abb. 2.2",
     "fig_I_07_stiffness_stability": "Abb. 3.1;Abb. 3.2;Abb. 3.3;Abb. 3.4",
     "fig_I_08_dae_geometric": "Abb. 4.1;Abb. 4.2",
@@ -202,99 +203,115 @@ def _heun_solve(problem: InitialValueProblem, step: float) -> tuple[list[float],
 def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
     fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
 
-    # Panel A: Newton cooling T'(t) = -k*(T - T_amb)
-    k_cool = 0.25
+    # Panel A: Newton cooling sensor matching Ch. I.1 Level D (T0=60 C, Tamb=20 C, tau=2 s)
+    tau_sec = 2.0
     t_amb = 20.0
-    t0_temp = 90.0
+    t0_temp = 60.0
     cooling_ivp = InitialValueProblem(
-        lambda _t, y: (-k_cool * (y[0] - t_amb),),
+        lambda _t, y: (-(y[0] - t_amb) / tau_sec,),
         0.0,
         (t0_temp,),
-        10.0,
-        name="newton-cooling",
+        4.0,
+        name="newton-cooling-sensor",
         autonomous=True,
     )
-    res_euler_1 = euler(cooling_ivp, 1.0)
-    res_euler_2 = euler(cooling_ivp, 2.5)
+    res_euler_05 = euler(cooling_ivp, 0.5)
+    res_euler_10 = euler(cooling_ivp, 1.0)
     res_rk4 = rk4(cooling_ivp, 0.5)
-    t_fine = np.linspace(0.0, 10.0, 200)
-    t_exact = t_amb + (t0_temp - t_amb) * np.exp(-k_cool * t_fine)
+    t_fine = np.linspace(0.0, 4.0, 200)
+    t_exact = t_amb + (t0_temp - t_amb) * np.exp(-t_fine / tau_sec)
 
-    ax_a.plot(t_fine, t_exact, color=PALETTE["ink"], lw=1.8, label="Exakt")
+    ax_a.plot(t_fine, t_exact, color=PALETTE["ink"], lw=1.8, label="Exakt (Modell)")
     ax_a.plot(
         res_rk4.times,
         [s[0] for s in res_rk4.states],
         "o",
-        ms=3.2,
+        ms=3.4,
         color=PALETTE["green"],
-        label="RK4 ($h=0{,}5$ min)",
+        label="RK4 ($h=0{,}5$ s)",
     )
     ax_a.plot(
-        res_euler_1.times,
-        [s[0] for s in res_euler_1.states],
+        res_euler_05.times,
+        [s[0] for s in res_euler_05.states],
         "s--",
         ms=3.5,
         lw=1.3,
         color=PALETTE["blue"],
-        label="Euler ($h=1{,}0$ min)",
+        label="Euler ($h=0{,}5$ s)",
     )
     ax_a.plot(
-        res_euler_2.times,
-        [s[0] for s in res_euler_2.states],
+        res_euler_10.times,
+        [s[0] for s in res_euler_10.states],
         "^:",
         ms=4.2,
         lw=1.4,
         color=PALETTE["orange"],
-        label="Euler ($h=2{,}5$ min)",
+        label="Euler ($h=1{,}0$ s)",
     )
-    ax_a.set_title("Abk\u00fchlung: Schrittfehler", fontsize=9.2)
-    ax_a.set_xlabel("Zeit $t$ [min]")
+    ax_a.set_title("Abk\u00fchlsensor: Schrittfehler", fontsize=9.0)
+    ax_a.set_xlabel("Zeit $t$ [s]")
     ax_a.set_ylabel("Temperatur $T$ [\u00b0C]")
-    ax_a.set_xlim(0.0, 10.0)
-    ax_a.set_ylim(15.0, 95.0)
-    ax_a.legend(loc="upper right", fontsize=7.4)
+    ax_a.set_xlim(0.0, 4.0)
+    ax_a.set_ylim(18.0, 64.0)
+    ax_a.legend(loc="upper right", fontsize=7.1)
     format_de_axis(ax_a)
 
-    # Panel B: Nonlinear vs linearized pendulum (phi0 = 120 deg)
+    # Panel B: 1 m pendulum model comparison (phi0 = 5 deg vs 60 deg vs small-angle)
     g_acc = 9.81
     length = 1.0
     omega0 = math.sqrt(g_acc / length)
-    phi0 = math.radians(120.0)
-    pend_ivp = InitialValueProblem(
+    t_pend_end = 4.5
+    t_lin = np.linspace(0.0, t_pend_end, 300)
+    phi_lin_norm = np.cos(omega0 * t_lin)
+
+    pend_5 = InitialValueProblem(
         lambda _t, y: (y[1], -(g_acc / length) * math.sin(y[0])),
         0.0,
-        (phi0, 0.0),
-        6.0,
-        name="nonlinear-pendulum",
+        (math.radians(5.0), 0.0),
+        t_pend_end,
+        name="pendulum-5deg",
         autonomous=True,
     )
-    res_pend = rk45(pend_ivp, rtol=1e-9, atol=1e-11, max_step=0.02)
-    t_pend = np.array(res_pend.times)
-    phi_nl_deg = np.degrees([s[0] for s in res_pend.states])
-    phi_lin_deg = np.degrees(phi0 * np.cos(omega0 * t_pend))
+    pend_60 = InitialValueProblem(
+        lambda _t, y: (y[1], -(g_acc / length) * math.sin(y[0])),
+        0.0,
+        (math.radians(60.0), 0.0),
+        t_pend_end,
+        name="pendulum-60deg",
+        autonomous=True,
+    )
+    res_p5 = rk45(pend_5, rtol=1e-9, atol=1e-11, max_step=0.02)
+    res_p60 = rk45(pend_60, rtol=1e-9, atol=1e-11, max_step=0.02)
 
     ax_b.plot(
-        t_pend,
-        phi_nl_deg,
-        color=PALETTE["blue"],
-        lw=1.75,
-        label="Nichtlinear (RK45)",
+        t_lin,
+        phi_lin_norm,
+        "--",
+        color=PALETTE["ink"],
+        lw=1.5,
+        label="Kleinwinkel ($T_0 \\approx 2{,}006$ s)",
     )
     ax_b.plot(
-        t_pend,
-        phi_lin_deg,
-        "--",
+        np.array(res_p5.times),
+        np.array([s[0] for s in res_p5.states]) / math.radians(5.0),
+        color=PALETTE["green"],
+        lw=1.45,
+        label="NL $5^\\circ$ ($T \\approx 2{,}007$ s)",
+    )
+    ax_b.plot(
+        np.array(res_p60.times),
+        np.array([s[0] for s in res_p60.states]) / math.radians(60.0),
         color=PALETTE["orange"],
-        lw=1.5,
-        label="Linearisiert ($\\sin\\varphi \\approx \\varphi$)",
+        lw=1.8,
+        label="NL $60^\\circ$ ($T \\approx 2{,}153$ s)",
     )
     ax_b.axhline(0.0, color=PALETTE["slate"], lw=0.7, alpha=0.6)
-    ax_b.set_title("Pendel ($\\varphi_0 = 120^\\circ$)", fontsize=9.2)
+    ax_b.set_title("Pendel ($\\ell=1$ m): Modellfehler", fontsize=9.0)
     ax_b.set_xlabel("Zeit $t$ [s]")
-    ax_b.set_ylabel("Auslenkung $\\varphi$ [\u00b0]")
-    ax_b.set_xlim(0.0, 6.0)
-    ax_b.set_ylim(-140.0, 175.0)
-    ax_b.legend(loc="upper right", ncol=2, fontsize=6.9)
+    ax_b.set_ylabel("Normierte Auslenkung $\\varphi/\\varphi_0$ [-]")
+    ax_b.set_xlim(0.0, t_pend_end)
+    ax_b.set_ylim(-1.18, 1.88)
+    ax_b.legend(loc="upper center", ncol=1, fontsize=6.9)
     format_de_axis(ax_b)
 
     # Panel C: ARGESIM C01 multi-scale lithium cluster dynamics
@@ -344,10 +361,11 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
         description="Abkuehlung, nichtlineares Pendel und C01 Mehrskalendynamik",
     )
     summary = {
-        "cooling_euler_h1_at_4": round(res_euler_1.states[4][0], 4),
-        "cooling_rk4_at_4": round(res_rk4.states[8][0], 4),
-        "cooling_exact_at_4": round(t_amb + (t0_temp - t_amb) * math.exp(-k_cool * 4.0), 4),
-        "pendulum_rk45_steps": res_pend.stats.accepted_steps,
+        "cooling_euler_h05_at_1": round(res_euler_05.states[2][0], 4),
+        "cooling_rk4_at_1": round(res_rk4.states[2][0], 6),
+        "cooling_exact_at_1": round(t_amb + (t0_temp - t_amb) * math.exp(-1.0 / tau_sec), 6),
+        "pendulum_5_steps": res_p5.stats.accepted_steps,
+        "pendulum_60_steps": res_p60.stats.accepted_steps,
         "c01_final_state": [round(v, 5) for v in res_c01.final_state],
     }
     return meta, summary
@@ -893,6 +911,166 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
         "observed_slope_rk4": round(slope_rk, 3),
         "err_euler_h04": round(err_eu[0], 6),
         "err_rk4_h04": round(err_rk[0], 7),
+    }
+    return meta, summary
+
+
+# ---------------------------------------------------------------------------
+# Figure I.5b: Normalized Phase Circle, Tangent Euler Step & Energy Drift
+# ---------------------------------------------------------------------------
+def build_fig_05b() -> tuple[FigureMetadata, dict[str, Any]]:
+    width_in, height_in = apply_book_style(width_frac=1.0, aspect=0.46)
+    fig = plt.figure(figsize=(width_in, height_in), constrained_layout=True)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25])
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+
+    # Panel A: Normalized phase plane unit circle and outward Euler steps
+    theta = np.linspace(0.0, 2.0 * np.pi, 400)
+    ax_a.plot(
+        np.cos(theta),
+        np.sin(theta),
+        color=PALETTE["ink"],
+        lw=1.7,
+        label="Exakt ($\\xi^2 + \\eta^2 = 1$)",
+    )
+    ax_a.axhline(0.0, color=PALETTE["slate"], lw=0.6, alpha=0.5)
+    ax_a.axvline(0.0, color=PALETTE["slate"], lw=0.6, alpha=0.5)
+
+    hw = 0.45
+    z_pts = [(1.0, 0.0)]
+    for _ in range(5):
+        qh, vh = z_pts[-1]
+        z_pts.append((qh + hw * vh, vh - hw * qh))
+    z_arr = np.array(z_pts)
+    ax_a.plot(
+        z_arr[:, 0],
+        z_arr[:, 1],
+        "o-",
+        ms=4.0,
+        lw=1.4,
+        color=PALETTE["orange"],
+        label="Euler ($h\\omega = 0{,}45$)",
+    )
+    # Highlight the first orthogonal step triangle (0,0) -> (1,0) -> (1,-hw)
+    ax_a.plot([0.0, 1.0], [0.0, 0.0], color=PALETTE["blue"], lw=1.4)
+    ax_a.plot([0.0, 1.0], [0.0, -hw], "--", color=PALETTE["blue"], lw=1.2)
+    sq = 0.09
+    ax_a.plot([1.0 - sq, 1.0 - sq, 1.0], [0.0, -sq, -sq], color=PALETTE["blue"], lw=1.0)
+    ax_a.text(0.45, 0.09, "$\\mathbf{w}_0$", color=PALETTE["blue"], fontsize=8.0)
+    ax_a.text(1.07, -0.25, "$h\\omega$", color=PALETTE["orange"], fontsize=8.0)
+    ax_a.text(0.05, -0.44, "$\\sqrt{1+(h\\omega)^2}$", color=PALETTE["blue"], fontsize=7.4)
+
+    ax_a.set_aspect("equal", adjustable="box")
+    ax_a.set_xlim(-1.45, 1.75)
+    ax_a.set_ylim(-1.55, 1.60)
+    ax_a.set_title("Normierter Phasenraum", fontsize=9.0)
+    ax_a.set_xlabel("Normierte Auslenkung $\\xi$ [-]")
+    ax_a.set_ylabel("Normierte Geschw. $\\eta$ [-]")
+    ax_a.legend(loc="upper left", fontsize=7.0)
+    format_de_axis(ax_a)
+
+    # Panel B: Undamped LB-01 energy ratio E(t)/E0 over [0, 10 s]
+    k_val, m_val = 8.0, 2.0
+    q0, v0 = 0.25, 0.0
+    e0 = 0.5 * k_val * q0**2
+    lb01_ivp = InitialValueProblem(
+        lambda _t, s: (s[1], -(k_val / m_val) * s[0]),
+        0.0,
+        (q0, v0),
+        10.0,
+        name="lb01-undamped-energy",
+        autonomous=True,
+    )
+    r_eu05 = euler(lb01_ivp, 0.05)
+    r_eu01 = euler(lb01_ivp, 0.01)
+    r_rk4 = rk4(lb01_ivp, 0.05)
+    r_rk45_coarse = rk45(lb01_ivp, rtol=1e-4, atol=1e-7)
+
+    def _energy_ratio(res):
+        return np.array(
+            [(0.5 * k_val * s[0] ** 2 + 0.5 * m_val * s[1] ** 2) / e0 for s in res.states]
+        )
+
+    e_eu05 = _energy_ratio(r_eu05)
+    e_eu01 = _energy_ratio(r_eu01)
+    e_rk4 = _energy_ratio(r_rk4)
+    e_rk45c = _energy_ratio(r_rk45_coarse)
+
+    ax_b.axhline(1.0, color=PALETTE["ink"], lw=1.5, label="Exakt ($E/E_0 = 1$)")
+    ax_b.plot(r_eu05.times, e_eu05, color=PALETTE["orange"], lw=1.7, label="Euler ($h=0{,}05$ s)")
+    ax_b.plot(
+        r_eu01.times,
+        e_eu01,
+        "--",
+        color=PALETTE["blue"],
+        lw=1.6,
+        label="Euler ($h=0{,}01$ s)",
+    )
+    ax_b.plot(
+        r_rk4.times,
+        e_rk4,
+        ":",
+        color=PALETTE["green"],
+        lw=1.7,
+        label="RK4 ($h=0{,}05$ s, $-0{,}0003\\%$)",
+    )
+    ax_b.plot(
+        r_rk45_coarse.times,
+        e_rk45c,
+        "-.",
+        color=PALETTE["purple"],
+        lw=1.3,
+        label="RK45 ($\\mathrm{rtol}=10^{-4}$, $-0{,}04\\%$)",
+    )
+    ax_b.axvline(1.0, color=PALETTE["slate"], ls="--", lw=1.0, alpha=0.8)
+    ax_b.annotate(
+        "Intervall $[0, 1$ s$]$:\n$E \\to E_0$ f\u00fcr $h \\to 0$",
+        xy=(1.0, 2.35),
+        xytext=(1.75, 2.35),
+        arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.9},
+        fontsize=7.1,
+        color=PALETTE["slate"],
+        va="center",
+    )
+    ax_b.text(5.3, 4.9, "Langzeitdrift\nf\u00fcr festes $h > 0$", fontsize=7.2, color=PALETTE["orange"])
+    ax_b.set_title("Konvergenz vs. Langzeitdrift (LB-01)", fontsize=9.0)
+    ax_b.set_xlabel("Zeit $t$ [s]")
+    ax_b.set_ylabel("Normierte Energie $E(t)/E_0$ [-]")
+    ax_b.set_xlim(0.0, 10.0)
+    ax_b.set_ylim(0.5, 7.8)
+    ax_b.legend(loc="upper left", fontsize=6.8)
+    format_de_axis(ax_b)
+
+    for ax, lbl, x_title in ((ax_a, "A", 0.12), (ax_b, "B", 0.09)):
+        title_text = ax.get_title()
+        if title_text:
+            ax.set_title("")
+            ax.set_title(title_text, loc="left", x=x_title, fontsize=9.2, pad=6.0)
+        label_panels([ax], lbl, x=0.0, y=1.03, ha="left")
+
+    fig_id = "fig_I_05b_euler_phase_energy"
+    save_figure(
+        fig,
+        fig_id,
+        BAND1_DIR,
+        title="Euler-Phasenkreis und Energiedrift",
+        description="Normierter Phasenraum und Langzeit-Energiewachstum am Federwagen LB-01",
+    )
+    meta = FigureMetadata(
+        figure_id=fig_id,
+        traceability_id="m5:fig:I_05b",
+        chapter="I.5",
+        solver_id="euler+rk4+rk45",
+        input_data_paths="argesim_benchmarks/solvers/explicit.py",
+        title="Phasenkreis und Energiedrift",
+        description="Normierter Phasenraum, Tangentenfehler und Langzeitdrift",
+    )
+    summary = {
+        "euler_h005_ratio_10s": round(float(e_eu05[-1]), 6),
+        "euler_h001_ratio_10s": round(float(e_eu01[-1]), 6),
+        "rk4_h005_ratio_10s": round(float(e_rk4[-1]), 8),
+        "rk45_coarse_ratio_10s": round(float(e_rk45c[-1]), 8),
     }
     return meta, summary
 
@@ -1625,6 +1803,7 @@ def main() -> int:
         build_fig_03,
         build_fig_04,
         build_fig_05,
+        build_fig_05b,
         build_fig_06,
         build_fig_07,
         build_fig_08,
