@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-04",
+  "title": "Mechanisches und Stiftpendel (C07, C21-Rotationspendel)",
+  "physical_description": "A planar mechanical pendulum evolving from the simple nonlinear pendulum (comparing small-angle approximation against elliptic-integral exact period), through Cartesian Index-3 DAE formulation and symplectic RATTLE projection on the circular constraint manifold, to the hybrid ARGESIM C07 constrained pendulum where the string strikes a rigid pin at phi_p = -pi/12 and abruptly shortens from l = 1.0 m to l_s = 0.3 m.",
+  "system_diagram": {
+    "primary_figure": "fig_I_08_dae_geometric",
+    "learning_map_figure": "book/figures/common/fig_LB_04_map.pdf",
+    "supporting_figures": [
+      "fig_I_01_motivation_tank_pendulum",
+      "fig_I_04_state_space_phase",
+      "fig_I_09_hybrid_events",
+      "fig_II_04_dae_init_baumgarte",
+      "fig_II_05_event_localization_brent",
+      "fig_III_02_argesim_classic_benchmarks"
+    ]
+  },
+  "parameters": {
+    "c07_official": {
+      "m": 1.02,
+      "l": 1.0,
+      "l_p": 0.7,
+      "l_s": 0.3,
+      "g": 9.81,
+      "d": 0.2,
+      "d_task_a_ii": 0.1,
+      "phi_p_default": -0.2617993877991494,
+      "phi_p_task_b": -0.1308996938995747
+    },
+    "band1_ch01_ch08_simple_dae": {
+      "m": 1.0,
+      "l": 1.0,
+      "g": 9.81,
+      "d": 0.0
+    },
+    "c21_rotating_pendulum": {
+      "m": 1.5,
+      "k": 0.9,
+      "l": 1.0,
+      "g": 9.81
+    }
+  },
+  "units": {
+    "t": "s",
+    "phi": "rad",
+    "omega": "rad/s",
+    "x": "m",
+    "y": "m",
+    "vx": "m/s",
+    "vy": "m/s",
+    "lambda": "N/m",
+    "m": "kg",
+    "l": "m",
+    "d": "N*s/m (tangential linear damping in m*l*phi_ddot = -m*g*sin(phi) - d*l*phi_dot)",
+    "g": "m/s^2"
+  },
+  "coordinate_conventions": "Polar angle phi [rad] measured counter-clockwise from the downward vertical (phi = 0 at bottom equilibrium, phi_dot = omega); pin located at phi_p = -pi/12 (or -pi/24 in Task B). Cartesian DAE uses (x, y) [m] with upward y and pivot (x_k, y_k).",
+  "state_variables": [
+    "Polar hybrid mode (C07): (phi, phi_dot)",
+    "Cartesian Index-3 DAE (RATTLE): (x, y, vx, vy, lambda)",
+    "C21 rotating pendulum: swinging (phi, dphi) <-> falling (x, dx, y, dy)"
+  ],
+  "mathematical_equations": [
+    "eq:I_1_elliptisch: T(phi_0) = 4*sqrt(l/g)*K(sin^2(phi_0/2))",
+    "eq:I_2_pendel_winkel: phi_ddot = -(g/l)*sin(phi) - (d/m)*phi_dot",
+    "eq:I_8_pendulum: q_dot = v, m*v_dot = m*a - lambda*q, g(q) = 0.5*(q^T*q - l^2) = 0",
+    "eq:I_8_pend_vel_constraint / acc: q^T*v = 0, v^T*v + q^T*a - (lambda/m)*l^2 = 0",
+    "eq:III_2_c07_ode: phi_dot = omega, omega_dot = -(g/L_k)*sin(phi) - (d/m)*omega (L_1=l, L_2=l_s)",
+    "eq:III_2_c07_jump: L_1*omega^- = L_2*omega^+ (tangential velocity continuity at phi = phi_p)"
+  ],
+  "initial_conditions": {
+    "ch01_nonlinear_period": {"phi0_deg": [5, 15, 30, 60], "omega0": 0.0},
+    "c07_task_a_i": {"phi0": 0.5235987755982988, "omega0": 0.0, "d": 0.2},
+    "c07_task_a_ii": {"phi0": -0.5235987755982988, "omega0": 0.0, "d": 0.1},
+    "c07_task_b": {"phi0": 0.2617993877991494, "omega0": 0.0, "d": 0.2}
+  },
+  "boundary_conditions": "Hybrid switching guards at phi = phi_p: long -> short (-1 crossing) with reset omega^+ = (l/l_s)*omega^-; short -> long (+1 crossing) with reset omega^+ = (l_s/l)*omega^-. Cartesian RATTLE holonomic constraint (x-x_k)^2 + (y-y_k)^2 = L_k^2.",
+  "analytical_references": [
+    "Small-angle period T_0 = 2*pi*sqrt(l/g) = 2.006067 s vs nonlinear T(60 deg) = 2.152875 s (+6.819% model difference, ch01 tab:I_1_pendelperiode)",
+    "Tangential arc-velocity continuity at pin impact: L_1*omega^- = L_2*omega^+ => omega^+ = (10/3)*omega^- for l=1.0 m, l_s=0.3 m",
+    "Undamped energy invariant E = 0.5*m*(L_k*omega)^2 + m*g*(y_pivot_k - L_k*cos(phi)) conserved across pin transitions",
+    "C21 rotating pendulum published stop time 7.5962714 s and three kick factors"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/c07_constrained_pendulum.py (C07Parameters, c07_rhs, c07_problem, solve_c07, c07_task_a, c07_task_b, c07_task_c)",
+    "argesim_benchmarks/models/c21_state_events.py (C21RotatingPendulumParameters, c21_rotating_pendulum_*)",
+    "argesim_benchmarks/solvers/dae.py (solve_rattle_pendulum, Baumgarte stabilization)",
+    "argesim_benchmarks/solvers/roots.py (brentq with EventBracket)",
+    "argesim_benchmarks/hybrid.py (HybridMode, StateEvent, simulate_hybrid)"
+  ],
+  "verification_criteria": [
+    "RATTLE Cartesian position constraint drift < 4.45e-16 m and velocity orthogonality |q^T*v| <= 1e-15",
+    "Pin-event localization within EventBracket ULP tolerance and exact angular-velocity ratio l/l_s = 10/3",
+    "C07 Task C root-finding accuracy |min(phi) + pi/2| < 1e-9",
+    "Energy conservation check for undamped case (d=0) across multiple pin hits and releases"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run C07 A",
+    "python3 -m argesim_benchmarks.cli run C07 B",
+    "python3 -m argesim_benchmarks.cli run C07 C",
+    "python3 -m argesim_benchmarks.cli run C21 pendulum-basic",
+    "labs/core_bachelor (pendulum period vs angle)",
+    "labs/revisionspruefung (RATTLE and hybrid pin-impact verification)"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, subsec:I_1_pendelperiode, tab:I_1_pendelperiode, fig:I_01)",
+    "I.2 (ch:I_2, subsec:I_2_therm_pendel, eq:I_2_pendel_winkel)",
+    "I.4 (ch:I_4, sec:I_4_linearisierung, fig:I_04)",
+    "I.8 (ch:I_8, sec:I_8_index, sec:I_8_rattle, fig:I_08)",
+    "I.9 (ch:I_9, sec:I_9_hybrid, sec:I_9_saltation, fig:I_09)",
+    "II.4 (ch:II_4, sec:II_4_index_projektion, sec:II_4_baumgarte_rattle, fig:II_04)",
+    "II.5 (ch:II_5, sec:II_5_brent_ulp, sec:II_5_hybrid_runtime, fig:II_05)",
+    "III.2 (ch:III_2, subsec:III_2_c07, eq:III_2_c07_ode, eq:III_2_c07_jump, fig:III_02)",
+    "III.9 (ch:III_9, subsec:III_9_hybrid)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)",
+    "appB (sec:appB_A05)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-04-V1",
+      "name": "Undamped Simple & Cartesian Index-3 DAE Pendulum",
+      "parameters": {"m": 1.0, "l": 1.0, "g": 9.81, "d": 0.0},
+      "where_used": "ch01 (eq:I_1_elliptisch), ch04, ch08 (eq:I_8_pendulum), ch14 (RATTLE)",
+      "rationale": "Isolates nonlinear period error (+6.819% at 60 deg), Index-3 constraint drift, Baumgarte Jordan-block boundary, and symplectic RATTLE manifold preservation without damping or pin discontinuities."
+    },
+    {
+      "variant_id": "LB-04-V2",
+      "name": "ARGESIM C07 Damped Constrained Pin Pendulum",
+      "parameters": {"m": 1.02, "l": 1.0, "l_p": 0.7, "l_s": 0.3, "d": "0.2 (Task A-i/B/C) / 0.1 (Task A-ii)", "phi_p": "-pi/12 (Task A/C) / -pi/24 (Task B)"},
+      "where_used": "c07_constrained_pendulum.py, ch09, ch15, ch24 (subsec:III_2_c07), ch31, appB.5",
+      "rationale": "Official ARGESIM C07 benchmark; ch24 eq:III_2_c07_ode omits the damping term -(d/m)*omega in display to highlight the inviscid jump invariance L1*omega^- = L2*omega^+, whereas c07_constrained_pendulum.py implements the full damped equation -(g/L_k)*sin(phi) - (d/m)*omega."
+    },
+    {
+      "variant_id": "LB-04-V3",
+      "name": "ARGESIM C21 Rotating Pendulum (Polar-Cartesian Mode Switch)",
+      "parameters": {"m": 1.5, "k": 0.9, "l": 1.0, "g": 9.81},
+      "where_used": "c21_state_events.py, ch24, ch25",
+      "rationale": "Structural-dynamic variant where slack string triggers dimension change from 2D polar swinging (phi, dphi) to 4D Cartesian free-fall (x, dx, y, dy) and back."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Large-angle pendulum period elongation, rigid-rod constraint drift, and abrupt shortening when a string hits a pin (ch01, ch08, ch24).",
+    "02_physical_system_sketch": "Pivot, mass m, length l, pin at l_p, shortened length l_s = l - l_p, angle phi_p, and Cartesian free-body tension -lambda*q (ch08, ch24).",
+    "03_modeling_assumptions": "Point mass, massless inextensible string/rod, instantaneous momentum-conserving pin contact, linear tangential damping d.",
+    "04_physical_laws": "Angular momentum / Euler-Lagrange equations, holonomic constraint g(q)=0, and arc-velocity continuity L1*omega^- = L2*omega^+ (ch02, ch08, ch24).",
+    "05_mathematical_model": "Polar switched hybrid ODE (C07), Cartesian Index-3 DAE (eq:I_8_pendulum), and Index-2/-1 differentiations (ch08, ch24).",
+    "06_analytical_analysis": "Elliptic integral K(mu), linearization around downward/upward equilibria, Index-3 differentiation chain, and jump factor 10/3 (ch01, ch04, ch08, ch24).",
+    "07_numerical_method": "Symplectic RATTLE projection, Baumgarte stabilization, Brent-Dekker root finding, and QSS/RK hybrid stepping (ch08, ch09, ch14, ch15).",
+    "08_solver_algorithm": "RATTLE half-step/Lagrange multiplier iteration and HybridMode guard-reset event loop (ch08, ch14, ch15).",
+    "09_software_implementation": "c07_constrained_pendulum.py (solve_c07) and dae.py (solve_rattle_pendulum) in argesim_benchmarks (ch14, ch15, ch24).",
+    "10_numerical_verification": "Constraint violation < 4.45e-16 m, exact 10/3 angular velocity ratio, Task C bisection tolerance < 1e-9 (ch14, ch24).",
+    "11_experiments": "C07 Tasks A(i), A(ii), B (linear vs nonlinear), C (shoot for -pi/2), and 456-matrix runs (ch24, ch34).",
+    "12_comparison": "RK45/CQSS1 vs unguarded QSS3/QSS4, Cartesian RATTLE vs unstabilized Euler/Baumgarte, and midpoint FNO hybrid (ch14, ch24, ch31).",
+    "13_interpretation": "Why wrong reset factor breaks energy conservation and why Index-3 constraints require hidden velocity orthogonality (ch08, ch14, ch24).",
+    "14_application": "Multibody robotics (SCARA C11), cable-suspended payloads (Crane C13), and structural-dynamic switching (ch24, ch33, ch34)."
+  }
+}

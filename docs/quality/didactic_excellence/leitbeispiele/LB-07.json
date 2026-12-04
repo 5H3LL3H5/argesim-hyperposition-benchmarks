@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-07",
+  "title": "Waermeleitung und Diffusion (Heizstab und Grundwasser C19R)",
+  "physical_description": "A continuum transport thread starting from a lumped thermal cooling sensor (ch01) and a heated metal rod modeled equivalently as ODE, Index-1 DAE, and 1D diffusion PDE (ch02), progressing through 1D heat Method-of-Lines eigenvalue stiffness and CFL bounds (ch10), and culminating in the 2D ARGESIM C19R groundwater advection-dispersion-reaction benchmark with point injection, TVD flux limiting, Peaceman well correction, PDES partitioning, and Neural Operator surrogate studies.",
+  "system_diagram": {
+    "primary_figure": "fig_III_04_c19r_groundwater",
+    "learning_map_figure": "book/figures/common/fig_LB_07_map.pdf",
+    "supporting_figures": [
+      "fig_I_10_pde_mol_paradigms",
+      "fig_II_03_implicit_newton_jacobian",
+      "fig_II_10_pdes_conservative_timewarp",
+      "fig_III_08_neural_operators_compare",
+      "fig_III_10_pod_rom_kalman"
+    ]
+  },
+  "parameters": {
+    "band1_ch02_metal_rod": {
+      "L": 0.05,
+      "A": 1.0e-3,
+      "rho_c": 2.4e6,
+      "k_therm": 200.0,
+      "R1": 1.0,
+      "R2": 3.0,
+      "C_th": 120.0,
+      "R_th": 4.0,
+      "P": 10.0,
+      "T_amb": 20.0
+    },
+    "c19r_official_code": {
+      "mass_rate_M": 2.0,
+      "thickness_m": 10.0,
+      "porosity_ne": 0.25,
+      "pore_velocity_x": 1.0e-5,
+      "dispersivity_isotropic": 0.05,
+      "retardation_R": 1.0,
+      "degradation_lambda": 2.302585092994046e-6,
+      "nx_default": 71,
+      "ny_default": 41,
+      "dx_default": 1.0,
+      "dy_default": 1.0,
+      "x_offset": -10.0,
+      "y_offset": -20.0,
+      "t_bound_days": 150.0,
+      "facility_centers": [[40.0, -5.0], [40.0, 5.0]],
+      "facility_radius": 5.0
+    },
+    "band3_ch26_convergence_grid": {
+      "grid_sequence": ["17x9 (dx=1.0)", "33x17 (dx=0.5)", "65x33 (dx=0.25)"],
+      "well_point": [5.0, 0.0],
+      "evaluation_time_days": 10.0
+    }
+  },
+  "units": {
+    "t": "s (or days: 1 d = 86400 s)",
+    "x": "m",
+    "y": "m",
+    "c": "mg/m^3",
+    "mass_rate_M": "mg/s (or 172800 mg/d)",
+    "thickness_m": "m",
+    "pore_velocity_x": "m/s (1e-5 m/s = 0.864 m/d)",
+    "dispersivity": "m",
+    "D_x_D_y": "m^2/s (alpha*u_x = 5e-7 m^2/s)",
+    "lambda": "1/s",
+    "T": "degC or K"
+  },
+  "coordinate_conventions": "In 1D rod/heat MOL, x in [0, L] runs left-to-right. In 2D C19R (c19_groundwater.py), x is downstream groundwater flow direction (x_offset = -10 m, source at (0,0), Task A profile at x = 50 m, well at (5,0) m, remediation disks at x = 40 m, y = +/-5 m) and y is transverse coordinate (y_offset = -20 m). Cell-centered grid indices (i, j) satisfy x_i = x_offset + i*dx, y_j = y_offset + j*dy.",
+  "state_variables": [
+    "Band I lumped thermal rod: theta (K) or DAE (theta, theta_s, q)",
+    "Band I 1D heat MOL: T_1..T_{N-1} (nodal temperatures)",
+    "Band III C19R 2D MOL: cell-averaged concentrations c_{j*nx + i} on nx*ny grid (e.g., 71*41 = 2911 or 65*33 = 2145 states)",
+    "Band III ch26/ch30 coupled diffusion: two-field concentrations (u_1, u_2)"
+  ],
+  "mathematical_equations": [
+    "eq:I_2_waerme_bilanz: C_th * dT/dt = P_zu(t) - (T - T_amb)/R_th",
+    "eq:I_10_heat / eq:I_10_heat_mol: dT/dt = alpha * d^2T/dx^2 -> dT_j/dt = (alpha/dx^2)*(T_{j-1} - 2*T_j + T_{j+1})",
+    "eq:III_4_coupled_diff: du_1/dt = kappa_1*Delta u_1 - alpha_c*(u_1 - u_2), du_2/dt = kappa_2*Delta u_2 + alpha_c*(u_1 - u_2)",
+    "eq:III_4_c19r_pde: eta*b*(dc/dt + v_x*dc/dx) = eta*b*(D_x*d^2c/dx^2 + D_y*d^2c/dy^2) - eta*b*lambda*c + m_dot*delta(x)*delta(y)",
+    "eq:III_4_green: closed-form 2D Green integral c(x, y, t)",
+    "eq:III_4_peclet / eq:III_4_positivity: Pe_h = v_x*dx/D_x, CFL+diff positivity bound h*(2*v_x/dx + 2*D_x/dx^2 + 2*D_y/dy^2 + lambda_max) <= 1",
+    "eq:III_4_source_scaling / eq:III_4_peaceman: q_cell = m_dot/(eta*b*dx*dy), r_e = 0.2*dx"
+  ],
+  "initial_conditions": {
+    "c19_task_a": "c(x, y, 0) = 0.0 everywhere",
+    "c19_task_b_c": "Sampled analytical steady state _steady_state_grid with source-cell regularization r = 0.5*min(dx, dy)"
+  },
+  "boundary_conditions": "Band I 1D heat: homogeneous Dirichlet T(0)=T(L)=0 or Robin contact surface. C19R: zero-gradient Neumann on upstream (x=-10), top, and bottom boundaries (zero diffusive flux); zero-gradient convective outflow on downstream east boundary; periodic weekday/weekend remediation facility schedule in Task C.",
+  "analytical_references": [
+    "1D heat MOL exact discrete eigenvalues lambda_m = -(4*alpha/dx^2)*sin^2(m*pi/(2*N)) and explicit Euler bound alpha*h/dx^2 <= 0.5 (eq:I_10_heat_eigs, eq:I_10_heat_cfl)",
+    "C19R global mass invariant (lambda=0): eta*b*iint c dx dy = m_dot*t = 1728000 mg at t = 10 d",
+    "C19R plume centroid x_c = v_x*t = 8.64 m and transverse spread sigma_y = sqrt(2*D_y*t) = 0.930 m at t = 10 d",
+    "C19R exact Green point concentration at (5 m, 0 m, 10 d): 45021.6231 mg/m^3 (c19_homogeneous_transient vs printed c19_analytical_transient)",
+    "C19R analytical steady state using scaled Bessel K0 (c19_analytical_steady_state)"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/c19_groundwater.py (C19Parameters, c19_rhs, c19_problem, solve_c19, c19_homogeneous_transient, c19_analytical_steady_state, c19_task_a..c)",
+    "argesim_benchmarks/pde.py (heat_1d_ivp, heat_sine_exact)",
+    "argesim_benchmarks/solvers/embedded23.py (esdirk32)",
+    "argesim_benchmarks/solvers/sciml/operators.py (10 Neural Operator architectures for 2-field coupled diffusion)",
+    "argesim_benchmarks/solvers/control/rom.py (POD-Galerkin ROM for 1D diffusion)"
+  ],
+  "verification_criteria": [
+    "Discrete mass conservation across interior FVM fluxes and positivity c >= 0 under TVD/monotonized-central limiting",
+    "Fixed-centers odd-grid convergence (17x9 -> 33x17 -> 65x33 -> 0.931% error at dx=0.25 m) vs fixed-faces bilinear oscillation",
+    "Piecewise-autonomous splitting at Monday-Friday 08:00/20:00 remediation schedule switches in c19_task_c",
+    "CFL and diffusion stiffness scaling check (O(N^2) explicit step collapse vs implicit banded/Krylov Newton)"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run C19R A",
+    "python3 -m argesim_benchmarks.cli run C19R B",
+    "python3 -m argesim_benchmarks.cli run C19R C",
+    "labs/messplanung (5101-rate C19R dynamic programming sensing study)",
+    "labs/operator_vergleich / labs/modaloperator / labs/fno_transfer (coupled diffusion NO benchmark)"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, sec:I_1_handrechnung cooling sensor)",
+    "I.2 (ch:I_2, subsec:I_2_heizstab_klassen, subsec:I_2_tank_vertraege eq:I_2_kontinuum)",
+    "I.3 (ch:I_3, subsec:I_3_fourier)",
+    "I.10 (ch:I_10, sec:I_10_mol, sec:I_10_fvm, fig:I_10)",
+    "II.3 (ch:II_3, sec:II_3_jacobian, fig:II_03)",
+    "II.10 (ch:II_10, sec:II_10_pdes, fig:II_10)",
+    "II.11 (ch:II_11, sec:II_11_klassisch)",
+    "III.1 (ch:III_1, subsec:III_1_messplanung)",
+    "III.4 (ch:III_4, eq:III_4_coupled_diff..eq:III_4_peaceman, alg:III_4_tvd_c19r, fig:III_04)",
+    "III.8 (ch:III_8, subsec:III_8_coupled_diffusion, fig:III_08)",
+    "III.9 (ch:III_9, subsec:III_9_ood)",
+    "III.10 (ch:III_10, sec:III_10_pod_galerkin, fig:III_10)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)",
+    "appB (sec:appB_A12)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-07-V1",
+      "name": "Lumped Thermal Sensor & 1D Metal Rod (ODE/DAE/PDE)",
+      "parameters": {"C_th": 120.0, "R_th": 4.0, "P": 10.0, "L": 0.05},
+      "where_used": "ch01, ch02 (tab:I_2_stab_formen), ch10 (eq:I_10_heat_mol)",
+      "rationale": "Pedagogical progression showing when a single lumped thermal capacitance suffices vs when algebraic contact laws (DAE) or spatial temperature gradients (1D PDE + MOL stiffness) are required."
+    },
+    {
+      "variant_id": "LB-07-V2",
+      "name": "ARGESIM C19R Isotropic Dispersion (c19_groundwater.py & Task A-C)",
+      "parameters": {"alpha_L": 0.05, "alpha_T": 0.05, "ux": 1.0e-5, "D_iso": 5.0e-7, "nx": 71, "ny": 41, "dx": 1.0, "dy": 1.0},
+      "where_used": "c19_groundwater.py, ch26 (fig_III_04_c19r_groundwater), appB.12",
+      "rationale": "Official revised C19R specification with isotropic dispersivity alpha_L = alpha_T = 0.05 m (D_x = D_y = 5e-7 m^2/s) on 71x41 1 m grid for 150-day plume spread and remediation schedule; ch26 also studies fixed-centers refinement 17x9 -> 33x17 -> 65x33 (dx=0.25 m) near (5,0) m at t=10 d."
+    },
+    {
+      "variant_id": "LB-07-V3",
+      "name": "Anisotropic Dispersion & 2-Field Coupled Diffusion (ch26/ch30 SciML Testbed)",
+      "parameters": {"D_x != D_y": "general tensor in eq:III_4_c19r_pde and eq:III_4_green", "coupled_2field": "kappa_1, kappa_2, alpha_c"},
+      "where_used": "ch26 (eq:III_4_coupled_diff, eq:III_4_c19r_pde), ch30 (eq:III_8_coupled_diff), ch31",
+      "rationale": "Extends isotropic C19R to general longitudinal/transverse dispersion D_x = alpha_L*v_x, D_y = alpha_T*v_x (D_x != D_y) in Green's kernel and introduces stiff two-field coupled diffusion for evaluating FNO, TFNO, ModalPhysicsOperator, and OOD generalization."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Cooling of a sensor, heat conduction along a metal bar, and 2D groundwater pollutant plume advection-dispersion (ch01, ch02, ch26).",
+    "02_physical_system_sketch": "1D rod control volumes, 2D aquifer domain with point source at (0,0), monitoring well, and twin remediation disks at x=40 m (ch02, ch26).",
+    "03_modeling_assumptions": "Uniform porosity/thickness, steady uniform pore velocity u_x, linear retardation/decay, Dirac point-source vs cell-volume regularization.",
+    "04_physical_laws": "Fourier heat conduction, Fickian dispersion, advection-mass conservation, and telescoping FVM boundary fluxes (ch02 eq:I_2_kontinuum, ch10, ch26).",
+    "05_mathematical_model": "1D parabolic heat PDE, 2D advection-dispersion-reaction PDE, and 2-field coupled diffusion PDE (ch10 eq:I_10_heat, ch26 eq:III_4_c19r_pde).",
+    "06_analytical_analysis": "MOL sine-mode eigenvalues, CFL/diffusion stability bounds, cell Peclet criterion Pe_h <= 2, 2D Green integral, and Peaceman well radius (ch10, ch26).",
+    "07_numerical_method": "FD/FVM Method of Lines, monotonized-central / Minmod TVD flux limiters, SSP-Euler vs non-SSP RK4, implicit ESDIRK/BDF, POD-ROM, and 10 Neural Operators (ch10, ch13, ch26, ch30).",
+    "08_solver_algorithm": "Fixed-centers odd-grid FVM TVD stepper with schedule segment splitting and banded/sparse Jacobian coloring (ch13, ch26 alg:III_4_tvd_c19r).",
+    "09_software_implementation": "c19_rhs, c19_problem, solve_c19 in argesim_benchmarks/models/c19_groundwater.py and operators.py (ch26, ch30).",
+    "10_numerical_verification": "Global mass conservation 1728000 mg, positivity check (avoiding RK4 -12535 mg/m^3 undershoot), and Green integral 45021.6231 mg/m^3 check (ch26).",
+    "11_experiments": "C19R Tasks A/B/C, fixed-centers vs fixed-faces grid refinement, 5101-rate measurement planning, and 10-NO coupled diffusion suite (ch23, ch26, ch30).",
+    "12_comparison": "Central FD oscillation vs TVD upwind; RK4 non-SSP undershoot vs SSP/BDF; ModalPhysicsOperator vs FNO/TFNO/UNO across OOD shifts (ch26, ch30, ch31).",
+    "13_interpretation": "Separating subgrid cell-averaging error (44104 vs 45021 mg/m^3) from integration error and point-source scaling q ~ 1/(dx*dy) (ch26).",
+    "14_application": "Environmental groundwater remediation scheduling, optimal sensor placement, and surrogate-assisted PDE inference (ch23, ch26, ch30, ch32)."
+  }
+}

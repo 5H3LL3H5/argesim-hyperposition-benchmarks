@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-06",
+  "title": "Stoss- und Kontaktprobleme (C12 Kugelreihe, C21 Huepfball)",
+  "physical_description": "Piecewise-smooth mechanical contact and collision systems combining two canonical ARGESIM benchmarks: C12 (1D Newton's cradle row of four identical spheres with pairwise restitution e in [0, 1], testing discrete event calendars and inelastic collision cascades) and C21 bouncing ball (event-contact impulsive restitution with finite Zeno accumulation time T_* vs stiff Kelvin-Voigt dynamic contact with flight/contact mode transitions).",
+  "system_diagram": {
+    "primary_figure": "fig_I_09_hybrid_events",
+    "learning_map_figure": "book/figures/common/fig_LB_06_map.pdf",
+    "supporting_figures": [
+      "fig_I_03_numerics_foundations",
+      "fig_II_05_event_localization_brent",
+      "fig_II_09_event_calendars",
+      "fig_III_02_argesim_classic_benchmarks",
+      "fig_III_03_argesim_des_hybrid"
+    ]
+  },
+  "parameters": {
+    "c12_official_code": {
+      "num_spheres": 4,
+      "d": 1.0,
+      "a": 1.0,
+      "v0": 1.0,
+      "e_task_a1": 0.2,
+      "e_elastic": 1.0,
+      "e_quasi_plastic": 0.18,
+      "mean_e_task_c": 0.5,
+      "std_e_task_c": 0.05
+    },
+    "c21_bouncing_ball": {
+      "mu": 0.9,
+      "beta_linear": 0.0,
+      "beta_drag": 0.002,
+      "g": 9.81,
+      "k_contact": 1.0e6,
+      "d_contact": 500.0
+    }
+  },
+  "units": {
+    "t": "s",
+    "y_i": "m (inter-sphere surface gap in C12)",
+    "x": "m (height in C21)",
+    "v": "m/s",
+    "w": "m (auxiliary deformation recovery state in C21 dynamic contact)",
+    "d": "m (sphere diameter in C12) or N*s/m (contact damping in C21)",
+    "k": "N/m (contact stiffness normalized per unit mass in C21)",
+    "e_or_mu": "1 (coefficient of restitution)"
+  },
+  "coordinate_conventions": "In C12 (c12_collision_processes.py), spheres i=1..4 are ordered left-to-right x_1 <= x_2 <= x_3 <= x_4 with non-negative surface gaps y_i = x_{i+1} - x_i - d >= 0 (i=1,2,3) and velocities v_1..v_4 positive rightwards. In C21 bouncing ball, vertical height x >= 0 is measured upward from rigid ground x = 0 with upward velocity v = dx/dt.",
+  "state_variables": [
+    "C12 relative-gap model: gaps (y_1, y_2, y_3) and velocities (v_1, v_2, v_3, v_4)",
+    "C21 event-contact ball: (x, v)",
+    "C21 dynamic-contact ball: (x, v, w) where w tracks viscoplastic ground deformation"
+  ],
+  "mathematical_equations": [
+    "C12 free drift: d(y_i)/dt = v_{i+1} - v_i, d(v_i)/dt = 0",
+    "eq:III_2_c12: v_i^+ = ((1-e)*v_i^- + (1+e)*v_{i+1}^-)/2, v_{i+1}^+ = ((1+e)*v_i^- + (1-e)*v_{i+1}^-)/2",
+    "C21 event-contact flight: dx/dt = v, dv/dt = -g - beta*v*|v|; guard g_b(x) = x = 0 (-1); reset v^+ = -mu*v^-",
+    "C21 dynamic-contact: flight (w_dot = -(k/d)*w) <-> contact (dv/dt = -g - k*x - d*v, dw/dt = -v)",
+    "eq:I_9_time_error: |t_hat - t_*| <= eps_B + (L_g*||p - x||_inf + eps_g)/m",
+    "eq:I_9_saltation: S = D_x R + ((f^+ - D_x R * f^- - dR/dt) * n^T) / (dg/dt + n^T * f^-)"
+  ],
+  "initial_conditions": {
+    "c12_default": {"y": [1.0, 1.0, 1.0], "v": [1.0, 0.0, 0.0, 0.0]},
+    "c21_bouncing_ball": {"x0": 10.0, "v0": 0.0, "w0": 0.0}
+  },
+  "boundary_conditions": "C12 unilateral contact constraints y_i >= 0; C21 ground unilateral barrier x >= 0 with rest-mode capture when rebound <= settle_velocity (1e-3 m/s) or predicted height <= settle_height (1e-8 m).",
+  "analytical_references": [
+    "C12 elastic (e=1): exact velocity permutation from (1,0,0,0) to (0,0,0,1) m/s in 3 collisions at t = 1, 2, 3 s",
+    "C12 momentum & kinetic energy balance: sum(v_i) = const, Delta E_kin = -0.25*m*(1 - e^2)*(v_i^- - v_{i+1}^-)^2",
+    "C21 linear event-contact bounce times (beta=0, mu=0.9, x0=10): t_1 = 1.427843 s, t_2 = 3.997961 s, finite Zeno accumulation T_* = sqrt(2*x0/g)*(1+mu)/(1-mu) = 19*t_1 = 27.129019 s",
+    "C21 nonlinear drag Zeno limit: 25.589465 s and compensating upward velocity 4.39563 m/s (c21_event_contact_study)",
+    "C21 dynamic-contact published reference extrema: heights (10.0, 2.49475864884, ...) and deformations (9.87399975e-3, ...)"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/c12_collision/c12_collision_processes.py (C12Parameters, _simulate, c12_task_a, c12_task_b, c12_task_c)",
+    "argesim_benchmarks/models/c21_state_events.py (C21BouncingBallParameters, simulate_c21_bouncing_ball_event_contact, simulate_c21_bouncing_ball_dynamic_contact, c21_analytical_bounce_times, c21_last_bounce_time)",
+    "argesim_benchmarks/solvers/roots.py (brentq, EventBracket)",
+    "argesim_benchmarks/hybrid.py (simulate_hybrid)",
+    "nsa_devs/calendars.py (IndexedHeap, LadderQueue event calendar rescheduling)"
+  ],
+  "verification_criteria": [
+    "C12 exact elastic terminal velocities (0, 0, 0, 1) m/s at collision times (1, 2, 3) s and linear momentum conservation",
+    "C12 Task C Brent root solution e_* for v_4 = 0.5*v_0 and 10000-sample Monte Carlo 95% CI",
+    "C21 first 100 analytical bounce times matched within tolerance without missed double-roots or post-Zeno deadlock",
+    "Brent-Dekker ULP bracket protection when t_0 is large or near-grazing contact occurs (EventBracket)"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run C12 A",
+    "python3 -m argesim_benchmarks.cli run C12 C",
+    "python3 -m argesim_benchmarks.cli run C21 event-contact",
+    "python3 -m argesim_benchmarks.cli run C21 dynamic-contact",
+    "labs/qss_pruefung (QSS2 36 RHS evals on C12 vs QSS3/QSS4 missed C21 bounce t_2)"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, sec:I_1_motivation)",
+    "I.3 (ch:I_3, subsec:I_3_nullstellen)",
+    "I.9 (ch:I_9, sec:I_9_detektion, sec:I_9_saltation, sec:I_9_filippov_zeno, fig:I_09)",
+    "II.5 (ch:II_5, sec:II_5_brent_ulp, sec:II_5_hybrid_runtime, fig:II_05)",
+    "II.6 (ch:II_6, sec:II_6_hypertime)",
+    "II.9 (ch:II_9, sec:II_9_kalender, sec:II_9_architekturen)",
+    "III.2 (ch:III_2, subsec:III_2_c12, subsec:III_2_c15_c17r_c21, alg:III_2_c12, fig:III_02)",
+    "III.3 (ch:III_3, sec:III_3_algorithmen, fig:III_03)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)",
+    "appB (sec:appB_A08, sec:appB_A13)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-06-V1",
+      "name": "C12 Relative-Gap Model (d = 1.0 m in code vs r = 0.05 m physical sphere note)",
+      "parameters": {"d": 1.0, "a": 1.0, "v0": 1.0, "e": "[0.0, 1.0]"},
+      "where_used": "c12_collision_processes.py (d=1.0, a=1.0), ch24 (gap g_i = x_{i+1} - x_i - 2*r >= 0), appB.8",
+      "rationale": "Because C12 initializes all free inter-sphere surface gaps to y_i(0) = a = 1.0 m and models 1D point-pair collisions depending only on gap y_i and relative velocity v_{i+1}-v_i, collision times and post-impact velocities are strictly invariant to sphere diameter d = 2*r (whether d = 1.0 m in c12_collision_processes.py or r = 0.05 m / d = 0.1 m in physical lab sketches)."
+    },
+    {
+      "variant_id": "LB-06-V2",
+      "name": "C21 Bouncing Ball Event-Contact vs Dynamic-Contact",
+      "parameters": {"event_contact": {"mu": 0.9, "beta": "0 or 0.002"}, "dynamic_contact": {"k": 1.0e6, "d": 500.0}},
+      "where_used": "c21_state_events.py, ch09, ch15, ch24, appB.13",
+      "rationale": "Event-contact uses instantaneous velocity reset v^+ = -mu*v^- and exhibits Zeno accumulation at T_* = 27.129019 s (linear) / 25.589465 s (drag); dynamic-contact replaces the reset with a stiff spring-damper ground compliance k=1e6, d=500 and auxiliary recovery state w."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Momentum transfer in a 1D Newton's cradle and infinite bouncing cascade in finite Zeno time (ch09, ch24).",
+    "02_physical_system_sketch": "Four spheres with surface gaps y_1, y_2, y_3 and bouncing ball above rigid/compliant ground x=0 (ch09 fig:I_09, ch24).",
+    "03_modeling_assumptions": "Pairwise instantaneous impacts vs compliant Kelvin-Voigt contact; frictionless 1D motion; settle threshold for Zeno termination.",
+    "04_physical_laws": "Linear momentum conservation, Newton's restitution law, quadratic aerodynamic drag, and Kelvin-Voigt contact force (ch09, ch24).",
+    "05_mathematical_model": "Piecewise-linear drift + restitution reset (C12) and 2D/3D hybrid automata (C21) with guards g(x)=0 (ch09, ch24 eq:III_2_c12).",
+    "06_analytical_analysis": "Geometric series Zeno limit T_* = 27.129019 s, saltation matrix S across discontinuous resets, and C12 kinetic energy loss formula (ch09 eq:I_9_saltation, ch24).",
+    "07_numerical_method": "Bracketed Brent-Dekker root isolation, Hermite dense-output extremum splitting (grazing), and QSS event-driven integration (ch03, ch09, ch15).",
+    "08_solver_algorithm": "EventBracket ULP guard, HybridMode state-event loop, and O(1) neighbor collision rescheduling in IndexedHeap/LadderQueue (ch15, ch19, ch24 alg:III_2_c12).",
+    "09_software_implementation": "c12_collision_processes.py, c21_state_events.py, roots.py (brentq), and nsa_devs/calendars.py (ch15, ch19, ch24).",
+    "10_numerical_verification": "100-bounce analytical error check, 456-matrix C12 (51/57) and C21 (46/57) checks, and dynamic-contact extrema validation (ch24).",
+    "11_experiments": "C12 restitution sweep e in [0.18, 1.0], C12 Task C stochastic CDF, and C21 linear vs drag Zeno compensation (ch24, ch25).",
+    "12_comparison": "QSS2 (36 evals) vs RK45 (148 evals) on C12; unguarded QSS3/QSS4 missed root at t_2 vs safeguarded Brent-ULP (ch15, ch24).",
+    "13_interpretation": "Why root tolerances cannot beat dense-output trajectory error (eq:I_9_time_error) and why Zeno demands rest-mode guards (ch09, ch15).",
+    "14_application": "Granular impact chains, robotic contact mechanics, and discrete-event priority-queue simulation (ch19, ch24, ch34)."
+  }
+}

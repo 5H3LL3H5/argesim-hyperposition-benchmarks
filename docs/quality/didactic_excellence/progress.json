@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "mission": "ARGESIM v11.0 (M8-M14)",
   "teamwork_run_id": "b992c7f5-4a8b-4222-8eae-148b47762895",
-  "active_branch": "rev/m8-didactic-audit",
+  "active_branch": "rev/m9-leitbeispiele",
   "baseline_commit": "97a2016bbbf13f758e0ccdfeb949046bf82ff0ab",
   "pr106_commit": "92256aef15b7c61366984834970d7fbbd776f316",
   "verified_commits": {
@@ -10,11 +10,12 @@
     "wp_m8_01_02": "1cd18a6",
     "pr106_merge": "28cab1c",
     "wp_m8_03_repaired_w07_verified": "a84b939",
-    "wp_m8_02_resource_controller": "87fc1d9"
+    "wp_m8_02_resource_controller": "87fc1d9",
+    "m8_accepted": "2af039d"
   },
-  "last_updated_utc": "2026-12-04T23:03:38Z",
-  "current_milestone": "M8",
-  "next_executable_task": "M8 Independent Critic + Auditor Acceptance before M9",
+  "last_updated_utc": "2026-12-04T23:18:00Z",
+  "current_milestone": "M9",
+  "next_executable_task": "WP-M9-02: Implement full LB-05 Crane Thread in Band I",
   "resource_controller_snapshot": {
     "timestamp_utc": "2026-12-04T23:03:38Z",
     "effective_state": "ORANGE",
@@ -188,7 +189,9 @@
   },
   "milestones": {
     "M8": {
-      "status": "in_progress",
+      "status": "completed",
+      "acceptance_tag": "M8_ACCEPTED",
+      "accepted_commit": "2af039d",
       "work_packages": {
         "WP-M8-01": {
           "status": "completed",
@@ -206,8 +209,9 @@
           "note": "PR #106 reconciled (28cab1c), Codex P2/P3 findings repaired and W07 verified (a84b939)."
         },
         "WP-M8-04": {
-          "status": "awaiting_verification",
-          "note": "Full 100% page-by-page read-only audit completed across all 7 shards (337 coverage records, 131 raw/deduplicated findings, 114 legacy SVGs audited). Consolidated and awaiting M8 Critic + Auditor acceptance before M9.",
+          "status": "completed",
+          "commit": "2af039d",
+          "note": "Full 100% page-by-page read-only audit completed across all 7 shards (337 coverage records, 131 raw/deduplicated findings, 114 legacy SVGs audited). M8_ACCEPTED at 2af039d.",
           "shards": {
             "m8_band1_p1": {
               "status": "validated_complete",
@@ -274,10 +278,11 @@
       }
     },
     "M9": {
-      "status": "pending",
+      "status": "in_progress",
       "work_packages": {
         "WP-M9-01": {
-          "status": "pending"
+          "status": "completed",
+          "note": "Created canonical 15-field Leitbeispiel specs LB-01.json..LB-09.json (with explicit model_variants, 14-stage progression, and LB-09 24-benchmark traceability table), 9 Okabe-Ito vector learning maps fig_LB_01_map..fig_LB_09_map.{svg,pdf}, 12-field learning_maps_registry.json, m9_fig_maps.json, and synced figure_registry.csv + manifest_index.json; fixed M8-GESA-012 typo in findings_db_v11.json."
         },
         "WP-M9-02": {
           "status": "pending"

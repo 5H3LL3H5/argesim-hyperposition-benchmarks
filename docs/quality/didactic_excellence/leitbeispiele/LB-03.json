@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-03",
+  "title": "Chemische Reaktionssysteme (Lithium-Cluster C01)",
+  "physical_description": "Homogeneous chemical reaction kinetics progressing from a two-species linear isomerization model (where sum and difference coordinates decouple slow decay from fast equilibration) to the nonlinear three-species ARGESIM C01 lithium-cluster dynamics under electron bombardment, tracking trimers r(t), dimers m(t), and free monomers f(t) across widely separated time scales.",
+  "system_diagram": {
+    "primary_figure": "fig_I_07_stiffness_stability",
+    "learning_map_figure": "book/figures/common/fig_LB_03_map.pdf",
+    "supporting_figures": [
+      "fig_I_01_motivation_tank_pendulum",
+      "fig_I_02_balance_leitbeispiele",
+      "fig_II_03_implicit_newton_jacobian",
+      "fig_II_08_liqss_stiff_qss",
+      "fig_III_02_argesim_classic_benchmarks"
+    ]
+  },
+  "parameters": {
+    "c01_official": {
+      "k_r": 1.0,
+      "k_f": 0.1,
+      "loss_f": 1000.0,
+      "loss_f_task_b_sweep": [100.0, 316.227766, 1000.0, 3162.27766, 10000.0],
+      "decay_r": 0.1,
+      "decay_m": 1.0,
+      "production_task_a": 0.0,
+      "production_task_c_bombardment": 10000.0
+    },
+    "band1_ch02_isomer_didactic": {
+      "k": 499.5,
+      "gamma": 1.0
+    }
+  },
+  "units": {
+    "t": "s (dimensionless benchmark time in C01)",
+    "r": "1 (trimer concentration)",
+    "m": "1 (dimer concentration)",
+    "f": "1 (free monomer concentration)",
+    "k_r": "1/s",
+    "k_f": "1/s",
+    "loss_f": "1/s",
+    "decay_r": "1/s",
+    "decay_m": "1/s",
+    "production": "1/s"
+  },
+  "coordinate_conventions": "Non-negative species concentrations (r, m, f) >= 0 ordered strictly as (r, m, f) in c01_lithium_cluster.py; stoichiometric lithium atom count N_Li = 3*r + 2*m + f.",
+  "state_variables": [
+    "r (trimer cluster concentration)",
+    "m (dimer cluster concentration)",
+    "f (free lithium monomer concentration)"
+  ],
+  "mathematical_equations": [
+    "eq:I_2_reaktion_ab: a_dot = -gamma*a - k*(a-b), b_dot = -gamma*b + k*(a-b)",
+    "eq:I_2_reaktion_summe / diff: s_dot = -gamma*s, d_dot = -(gamma + 2*k)*d",
+    "eq:I_2_c01 / eq:III_2_c01: r_dot = -decay_r*r + k_r*m*f, m_dot = decay_r*r - decay_m*m + k_f*f^2 - k_r*m*f, f_dot = decay_r*r + 2*decay_m*m - k_r*m*f - 2*k_f*f^2 - loss_f*f + production",
+    "eq:I_2_c01_atom_bilanz: d(3*r + 2*m + f)/dt = -loss_f*f + production"
+  ],
+  "initial_conditions": {
+    "c01_post_irradiation": {
+      "t0": 0.0,
+      "r0": 84.99,
+      "m0": 1.674,
+      "f0": 9.975,
+      "t_bound": 10.0
+    }
+  },
+  "boundary_conditions": "None (well-mixed spatially homogeneous batch ODE system; non-negativity invariant r, m, f >= 0).",
+  "analytical_references": [
+    "Stoichiometric balance invariant: d(3*r + 2*m + f)/dt = production - loss_f*f (exact conservation when loss_f=0 and production=0)",
+    "Unique non-negative steady state (c01_steady_state): f_* = P/loss_f, m_* = k_f*f_*^2 / decay_m, r_* = k_r*m_* * f_* / decay_r (for P=1e4, loss_f=1e3: f_*=10, m_*=10, r_*=1000)",
+    "Two-species linear decoupling: s(t) = s0*exp(-gamma*t), d(t) = d0*exp(-(gamma+2*k)*t) with stiffness ratio (gamma+2*k)/gamma = 1000"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/c01_lithium_cluster.py (C01Parameters, c01_rhs, c01_problem, c01_steady_state, solve_c01, c01_task_b, c01_task_c)",
+    "argesim_benchmarks/solvers/embedded23.py (esdirk32)",
+    "argesim_benchmarks/solvers/explicit.py (euler, rk4, rk45)",
+    "argesim_benchmarks/solvers/mixed_qss.py (liqss, mliqss, liqss_bdf)",
+    "scipy.integrate.solve_ivp (Radau, BDF reference comparison)"
+  ],
+  "verification_criteria": [
+    "Positivity preservation: r(t), m(t), f(t) >= 0 (explicit steps violating stability bound produce negative f)",
+    "Linear stoichiometric atom-balance residual |3*r + 2*m + f - (3*r0 + 2*m0 + f0 - integral_0^t loss_f*f ds)| within solver tolerance",
+    "Long-time convergence to analytical c01_steady_state(P=1e4) and decay to (0,0,0) for P=0",
+    "Stiff Jacobian eigenvalue spectrum tracking across loss_f in [1e2, 1e4]"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run C01 A",
+    "python3 -m argesim_benchmarks.cli run C01 B",
+    "python3 -m argesim_benchmarks.cli run C01 C",
+    "labs/core_bachelor (stiff vs explicit stability step-limit demonstration)"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, sec:I_1_motivation, fig:I_01)",
+    "I.2 (ch:I_2, subsec:I_2_lb03, eq:I_2_c01, eq:I_2_c01_atom_bilanz, fig:I_02)",
+    "I.7 (ch:I_7, sec:I_7_stabilitaet, sec:I_7_esdirk_bdf, fig:I_07)",
+    "II.3 (ch:II_3, sec:II_3_implicit, sec:II_3_jacobian)",
+    "II.8 (ch:II_8, sec:II_8_liqss, sec:II_8_gen_liqss)",
+    "III.1 (ch:III_1, sec:III_1_experimente)",
+    "III.2 (ch:III_2, subsec:III_2_c01, eq:III_2_c01, fig:III_02)",
+    "III.9 (ch:III_9, subsec:III_9_hybrid)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)",
+    "appB (sec:appB_A02)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-03-V1",
+      "name": "Linear 2-Species Isomerization Prototype",
+      "parameters": {"k": 499.5, "gamma": 1.0},
+      "where_used": "ch02 (eq:I_2_reaktion_ab..eq:I_2_reaktion_diff)",
+      "rationale": "Exact modal decoupling s=a+b, d=a-b makes stiffness ratio 1000 analytically transparent before introducing nonlinear quadratic terms."
+    },
+    {
+      "variant_id": "LB-03-V2",
+      "name": "ARGESIM C01 3-Species Lithium-Cluster Kinetics",
+      "parameters": {"k_r": 1.0, "k_f": 0.1, "decay_r": 0.1, "decay_m": 1.0, "loss_f": "1e2..1e4", "production": "0.0 (Task A/B) / 1e4 (Task C)"},
+      "where_used": "c01_lithium_cluster.py, ch01, ch02 (eq:I_2_c01), ch07, ch13, ch18, ch24 (eq:III_2_c01), appB.2",
+      "rationale": "Official nonlinear stiff benchmark testing explicit stability collapse vs ESDIRK/Radau/BDF and stiff LIQSS/mLIQSS."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Multiscale decay and recombination of lithium monomer, dimer, and trimer defects after electron irradiation (ch01, ch02, ch24).",
+    "02_physical_system_sketch": "Reaction-network compartment graph linking species r, m, f with production P and boundary loss L_loss*f (ch02 fig:I_02).",
+    "03_modeling_assumptions": "Well-mixed homogeneous reactor, isothermal rate constants, mass-action kinetics, zero spatial diffusion.",
+    "04_physical_laws": "Species mole/atom conservation and law of mass action (ch02 subsec:I_2_lb03).",
+    "05_mathematical_model": "Three coupled nonlinear stiff ODEs for (r, m, f) and 2D linear isomer decoupling (ch02 eq:I_2_c01, ch24 eq:III_2_c01).",
+    "06_analytical_analysis": "Stoichiometric invariant 3r + 2m + f, closed-form steady state c01_steady_state, and Jacobian eigenvalue separation (ch02 eq:I_2_c01_atom_bilanz, ch07).",
+    "07_numerical_method": "Explicit stability breakdown vs A-/L-stable ESDIRK32, Radau IIA, BDF, and stiff LIQSS/LIQSS-BDF (ch07, ch13, ch18).",
+    "08_solver_algorithm": "Simplified Newton loop with analytic/finite-difference Jacobian and adaptive stiff step control (ch07, ch13).",
+    "09_software_implementation": "c01_rhs, c01_problem, solve_c01 in argesim_benchmarks/models/c01_lithium_cluster.py (ch24).",
+    "10_numerical_verification": "Atom-balance invariant check, positivity check, and steady-state convergence for Task C (ch02, ch24).",
+    "11_experiments": "Task A post-irradiation relaxation, Task B logarithmic loss_f sweep 10^2..10^4, Task C steady states (ch07, ch24).",
+    "12_comparison": "RK45 step explosion vs ESDIRK32/Radau/BDF and stiff QSS variants (ch07 fig:I_07, ch18, ch24).",
+    "13_interpretation": "Why fast monomer loss L_loss*f governs linear stability limit h <= 2/L_loss even when r(t) changes slowly (ch07, ch24).",
+    "14_application": "Stiff chemical reaction engineering, pharmacokinetic compartments (C15), and multiscale solver selection (ch24, ch34)."
+  }
+}

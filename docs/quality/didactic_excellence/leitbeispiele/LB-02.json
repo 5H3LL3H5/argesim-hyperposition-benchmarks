@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-02",
+  "title": "Elektrischer Schwingkreis (RC / RLC / Shockley-Diode C21)",
+  "physical_description": "An electrical circuit progression starting from a voltage-driven RC series loop (introducing algebraic loop constraints and consistent DAE initialization), extending to a damped RLC resonant circuit across underdamped, critically damped, and overdamped regimes, and culminating in the ARGESIM C21 RLC circuit with a nonlinear Shockley diode where switching folds challenge explicit reductions and Newton solvers.",
+  "system_diagram": {
+    "primary_figure": "fig_I_02_balance_leitbeispiele",
+    "learning_map_figure": "book/figures/common/fig_LB_02_map.pdf",
+    "supporting_figures": [
+      "fig_I_08_dae_geometric",
+      "fig_II_03_implicit_newton_jacobian",
+      "fig_II_04_dae_init_baumgarte",
+      "fig_II_08_liqss_stiff_qss",
+      "fig_III_03_argesim_des_hybrid"
+    ]
+  },
+  "parameters": {
+    "band1_ch02_rc_hand": {
+      "R": 1000.0,
+      "C": 1.0e-3,
+      "tau_RC": 1.0,
+      "U_src_minus": 5.0,
+      "U_src_plus": 3.0
+    },
+    "band1_ch08_rc_dae": {
+      "R": 3000.0,
+      "C": 2.0e-3,
+      "U_src": 6.0
+    },
+    "band1_ch02_rlc_fig": {
+      "L": 0.1,
+      "C": 1.0e-4,
+      "R_cases": [12.0, 63.2455532, 150.0]
+    },
+    "c21_rlc_diode": {
+      "r1": 1000.0,
+      "r2": 20.0,
+      "l": 25.3e-6,
+      "c": 100.0e-9,
+      "i_s": 1.0e-8,
+      "u_t": 26.0e-3,
+      "f": 150000.0,
+      "u0_amplitude": 3.0
+    }
+  },
+  "units": {
+    "t": "s",
+    "u_c": "V",
+    "u_d": "V",
+    "i": "A",
+    "R": "Ohm",
+    "L": "H",
+    "C": "F",
+    "f": "Hz"
+  },
+  "coordinate_conventions": "Passive sign convention (Verbraucherzaehlpfeilsystem): current i(t) flows positively from source plus terminal through series resistor/inductor into the upper capacitor plate; capacitor voltage u_c(t) measured relative to ground reference 0 V; diode voltage u_d = z measured forward from anode to cathode.",
+  "state_variables": [
+    "RC ODE: u (capacitor voltage, V)",
+    "RC Index-1 DAE: (u, i) (capacitor voltage V, loop current A)",
+    "C21 RLC-Diode shortcut: (i, u_c) (inductor current A, capacitor voltage V)",
+    "C21 RLC-Diode explicit/IDAS DAE: (i, u_c, u_d) (inductor current A, capacitor voltage V, diode voltage V)"
+  ],
+  "mathematical_equations": [
+    "eq:I_2_rc_kapazitaet: C * du/dt = i",
+    "eq:I_2_rc_masche: u + R*i - U_src(t) = 0",
+    "eq:I_2_rc_dae: M * [du/dt; di/dt] = [i; U_src(t) - u - R*i] with singular M = diag(C, 0)",
+    "eq:I_8_rc_dae: C*du/dt - i = 0, u + R*i - U_src = 0",
+    "C21 locking mode: di/dt = (-R1*i - R2*i - u_c + u0(t))/L, du_c/dt = i/C",
+    "C21 conducting Shockley algebraic law: u_d = R2*(i + I_S*(exp(u_d/U_T) - 1)) + u_c",
+    "eq:III_2_c21_fold: F(b, z) = b - z + R2*I_S*(exp(z/U_T) - 1) = 0 with b = R2*i + u_c"
+  ],
+  "initial_conditions": {
+    "rc_ch02_jump": {"u_ts": 1.0, "i_minus": 4.0e-3, "i_plus": 2.0e-3},
+    "rc_ch08_consistent": {"u0": 3.0, "i0": 1.0e-3, "du0_dt": 0.5},
+    "c21_rlc_diode_default": {"i0": 0.0, "u_c0": 0.0, "mode": "locking"}
+  },
+  "boundary_conditions": "AC source boundary forcing u0(t) = A*sin(2*pi*f*t) (or switched step U_src(t) in RC); event guards h_c = R2*i + u_c (locking -> conducting) and h_l = -u_d (explicit) or -(R2*i + u_c) (shortcut).",
+  "analytical_references": [
+    "RC step jump invariant: u^+ = u^-, i^+ - i^- = (U_src^+ - U_src^-) / R (eq:I_2_rc_stromsprung)",
+    "C21 Shockley fold point: z_* = U_T * ln(U_T / (R2*I_S)) = 0.306158 V, b_turn = z_* - U_T + R2*I_S = 0.280158 V (eq:III_2_c21_fold)",
+    "C21 two-branch proof for 0 < b < b_turn (e.g., b=0.20 V gives roots 0.200446 V and 0.352082 V); strict bound z < 0.1 V for |b| < 0.05960 V",
+    "C21 reference 149 mode switches over 500 us with IDAS residual 2.193e-10"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/c21_state_events.py (C21RLCDiodeParameters, c21_rlc_diode_locking, c21_rlc_diode_conducting_shortcut, c21_rlc_diode_conducting_explicit, simulate_c21_rlc_diode)",
+    "argesim_benchmarks/solvers/embedded23.py (esdirk32)",
+    "argesim_benchmarks/solvers/dae.py (implicit DAE residual solvers)",
+    "argesim_benchmarks/solvers/mixed_qss.py (LIQSS / mLIQSS / LIQSS-BDF)"
+  ],
+  "verification_criteria": [
+    "Consistent DAE initialization residual ||F(t0, y0, y_dot0)|| <= 1e-12 after source steps",
+    "Correct branch selection on Shockley fold (1 - R2*I_S/U_T*exp(u_d/U_T) != 0) without jumping onto unstable upper branch",
+    "Exact count of 149 switching transitions in C21 RLC-diode over [0, 500 us]"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run C21 rlc-diode",
+    "labs/qss_pruefung (LIQSS/mLIQSS performance on stiff switching circuits)",
+    "labs/revisionspruefung (IDAS / Radau residual cross-verification)"
+  ],
+  "book_section_references": [
+    "I.2 (ch:I_2, subsec:I_2_lb02, sec:I_2_handrechnung, fig:I_02)",
+    "I.7 (ch:I_7, sec:I_7_stabilitaet, sec:I_7_newton)",
+    "I.8 (ch:I_8, sec:I_8_index1, eq:I_8_rc_dae)",
+    "I.9 (ch:I_9, sec:I_9_hybrid, sec:I_9_detektion)",
+    "II.3 (ch:II_3, sec:II_3_implicit, sec:II_3_newton)",
+    "II.4 (ch:II_4, sec:II_4_dae, sec:II_4_init)",
+    "II.5 (ch:II_5, sec:II_5_events, sec:II_5_hybrid_runtime)",
+    "II.7 (ch:II_7, sec:II_7_qss)",
+    "II.8 (ch:II_8, sec:II_8_liqss)",
+    "III.2 (ch:III_2, subsec:III_2_c03, subsec:III_2_c15_c17r_c21, eq:III_2_c21_fold)",
+    "III.3 (ch:III_3, sec:III_3_algorithmen)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-02-V1",
+      "name": "Linear RC Circuit (ODE & Index-1 DAE)",
+      "parameters": {"R": "1000 Ohm (ch02) / 3000 Ohm (ch08)", "C": "1 mF (ch02) / 2 mF (ch08)"},
+      "where_used": "ch02 (eq:I_2_rc_dae, bsp:I_2_hand), ch08 (eq:I_8_rc_dae), ch14",
+      "rationale": "Minimal 2-variable Index-1 DAE isolating singular mass matrix M, algebraic consistency i(0) = (U_src - u(0))/R, and step-discontinuity reinitialization."
+    },
+    {
+      "variant_id": "LB-02-V2",
+      "name": "Linear RLC Damping Regimes",
+      "parameters": {"L": 0.1, "C": 1.0e-4, "R": "12 / 63.2 / 150 Ohm"},
+      "where_used": "ch02 (fig_I_02_balance_leitbeispiele panel B)",
+      "rationale": "Illustrates underdamped, critically damped, and overdamped electromagnetic energy exchange."
+    },
+    {
+      "variant_id": "LB-02-V3",
+      "name": "ARGESIM C21 RLC-Diode (Shortcut vs Explicit Shockley DAE)",
+      "parameters": {"r1": 1000.0, "r2": 20.0, "l": 25.3e-6, "c": 100.0e-9, "i_s": 1.0e-8, "u_t": 0.026, "f": 150000.0},
+      "where_used": "c21_state_events.py, ch14, ch18, ch24 (eq:III_2_c21_fold), ch25, appB.13",
+      "rationale": "Shortcut ideal diode yields piecewise-linear 2D ODE; explicit Shockley model creates a stiff nonlinear Index-1 DAE whose explicit reduction hits a fold singularity at z_* = 0.306158 V, requiring damped Newton / IDAS."
+    },
+    {
+      "variant_id": "LB-02-V4",
+      "name": "ARGESIM C03 Class-E Switched Amplifier (Related Benchmark)",
+      "parameters": {"T": 1.0e-5, "R_on": 0.05, "R_off": 5.0e6, "U_dc": 5.0},
+      "where_used": "c03_amplifier.py, ch24 (subsec:III_2_c03), ch34, appB.3",
+      "rationale": "Four-state switched electrical circuit with 10^8 resistance ratio contrasting explicit vs stiff implicit/QSS integrators."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Capacitor charging across step voltage, RLC oscillation regimes, and nonlinear diode conduction/blocking transitions (ch02, ch24).",
+    "02_physical_system_sketch": "Series RC/RLC circuit schematic with consumer sign-convention arrows and Shockley diode branch (ch02 fig:I_02, ch24).",
+    "03_modeling_assumptions": "Lumped ideal R, L, C elements; instantaneous Kirchhoff laws (quasi-static EM); ideal switch vs exponential Shockley I-V curve.",
+    "04_physical_laws": "Charge conservation dQ/dt = i, Kirchhoff loop voltage law (KVL), Ohm's law, Faraday induction u_L = L*di/dt, Shockley law (ch02 eq:I_2_rc_kapazitaet, eq:I_2_rc_masche).",
+    "05_mathematical_model": "Eliminated ODE, singular mass-matrix Index-1 DAE, and Shockley algebraic fold constraint F(b,z)=0 (ch02 eq:I_2_rc_dae, ch08 eq:I_8_rc_dae, ch24 eq:III_2_c21_fold).",
+    "06_analytical_analysis": "Current-jump identity across source steps, differentiation index check dg/dz = R != 0, and Shockley fold calculus b_turn = 0.280158 V (ch02, ch08, ch24).",
+    "07_numerical_method": "Stiffly accurate implicit RK (ESDIRK32, Radau IIA), BDF/IDAS, damped Newton with line search, and stiff LIQSS/mLIQSS (ch07, ch13, ch14, ch18).",
+    "08_solver_algorithm": "Modified Newton Jacobian M = F_y + (alpha_0/h)*F_y_dot, IDACalcIC branch selection, and root-bracketed switching (ch08 eq:I_8_dae_newton, ch14, ch15).",
+    "09_software_implementation": "c21_rlc_diode_locking / conducting_shortcut / conducting_explicit in c21_state_events.py and DAE residual interfaces in dae.py (ch13, ch14).",
+    "10_numerical_verification": "Zero algebraic loop residual after steps, fold-singularity guard check, and 149-switch IDAS reference check (2.193e-10) (ch24).",
+    "11_experiments": "C21 rlc-diode CLI benchmark, stiff Newton damping step tests, and 456-matrix switched circuit runs (ch24, ch25, ch34).",
+    "12_comparison": "Explicit RK collapse vs Radau/BDF/IDAS vs LIQSS/mLIQSS on C21 and C03 (ch18, ch24, ch34).",
+    "13_interpretation": "Why singular M forces consistent initial values and why explicit DAE index reduction fails at fold singularities (ch08, ch24).",
+    "14_application": "Power electronics switching converters (C03 Class-E amplifier) and nonlinear circuit simulation (ch24, ch34, appB)."
+  }
+}
