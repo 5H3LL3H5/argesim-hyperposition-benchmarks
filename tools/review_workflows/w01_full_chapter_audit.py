@@ -161,6 +161,15 @@ def run_w01(
     reviewed_commit: str | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W01",
+            "name": "Full Chapter Audit",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+        }
     chapters = common.discover_canonical_chapters(root)
     fm_app = common.discover_frontmatter_and_appendices(root)
     commit = reviewed_commit or common.git_rev_parse(root, "HEAD") or ("0" * 40)
@@ -254,6 +263,7 @@ def run_w01(
         "name": "Full Chapter Audit",
         "status": status,
         "dry_run": dry_run,
+        "admission": admission,
         "reviewed_commit": commit,
         "discovery": {
             "chapter_count": len(chapters),

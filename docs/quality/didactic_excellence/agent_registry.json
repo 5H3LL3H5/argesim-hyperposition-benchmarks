@@ -58,33 +58,267 @@
     "/browser": "render_pdf_pages.py PNG visual inspection via read_file + search_web DOI/source verification"
   },
   "model_allocation_policy": {
-    "strongest_reasoning_tier": ["claude-opus-5-5-high", "gemini-4-neon-xhigh", "gemini-4-hydrogen-xhigh", "gemini-pro-orchestrator-neon"],
-    "efficient_executor_tier": ["gemini-4-carbon-medium", "claude-sonnet-5-5-medium"],
+    "strongest_reasoning_tier": [
+      "claude-opus-5-5-high",
+      "gemini-4-neon-xhigh",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-pro-orchestrator-neon"
+    ],
+    "efficient_executor_tier": [
+      "gemini-4-carbon-medium",
+      "claude-sonnet-5-5-medium"
+    ],
     "cross_model_separation_rule": "Prefer distinct model family for independent reviewers vs authoring agents wherever supported; log exact model IDs in every finding and review artifact."
   },
   "registered_agents": [
-    {"name": "reviewer_a_math", "role": "Reviewer A - Mathematical Rigor", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_a_math.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_b_didactic", "role": "Reviewer B - Didactic Excellence", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_b_didactic.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_c_numerical", "role": "Reviewer C - Numerical Software Correctness", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_c_numerical.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_d_performance", "role": "Reviewer D - Performance and HPC", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_d_performance.md", "preferred_model": "gemini-4-neon-xhigh"},
-    {"name": "reviewer_e_science", "role": "Reviewer E - Scientific Methodology", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_e_science.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_f_architecture", "role": "Reviewer F - Software Architecture", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_f_architecture.md", "preferred_model": "gemini-4-neon-xhigh"},
-    {"name": "reviewer_g_visual", "role": "Reviewer G - Visual Engineering", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_g_visual.md", "preferred_model": "gemini-4-neon-high"},
-    {"name": "reviewer_h_student", "role": "Reviewer H - Bachelor Student Reconstruction", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_h_student.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_i_leitbeispiel", "role": "Reviewer I - Leitbeispiel Continuity (Mandatory)", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_i_leitbeispiel.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_j_literature", "role": "Reviewer J - Literature and Research Integrity", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_j_literature.md", "preferred_model": "gemini-4-neon-high"},
-    {"name": "reviewer_k_editorial", "role": "Reviewer K - Language and Editorial Quality", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_k_editorial.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "reviewer_l_repro", "role": "Reviewer L - Reproducibility and Traceability", "mode": "read_only", "tools": ["read_file"], "definition_path": ".agents/agents/reviewer_l_repro.md", "preferred_model": "gemini-4-neon-high"},
-    {"name": "author_band1", "role": "Author Team I - Mathematical Foundations", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/author_band1.md", "preferred_model": "gemini-4-neon-xhigh"},
-    {"name": "author_band2", "role": "Author Team II - Solver Engineering", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/author_band2.md", "preferred_model": "gemini-4-neon-xhigh"},
-    {"name": "author_band3", "role": "Author Team III - Applications and Scientific Research", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/author_band3.md", "preferred_model": "gemini-4-neon-xhigh"},
-    {"name": "visual_engineer", "role": "Visual Engineering Team", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/visual_engineer.md", "preferred_model": "gemini-4-neon-high"},
-    {"name": "lab_engineer", "role": "Computational Laboratory Team", "mode": "author", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/lab_engineer.md", "preferred_model": "gemini-4-neon-high"},
-    {"name": "integrator", "role": "Integration and Publication Team", "mode": "single_integration_authority", "tools": ["read_file", "edit_file", "write_file", "run_command", "manage_task"], "definition_path": ".agents/agents/integrator.md", "preferred_model": "gemini-pro-orchestrator-neon"},
-    {"name": "critic", "role": "Teamwork Adversarial Critic", "mode": "read_only_adversarial", "tools": ["read_file"], "definition_path": ".agents/agents/critic.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "challenger", "role": "Teamwork Adversarial Challenger", "mode": "adversarial_falsifier", "tools": ["read_file", "run_command", "manage_task"], "definition_path": ".agents/agents/challenger.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "auditor", "role": "Teamwork Evidence Auditor", "mode": "read_only_audit", "tools": ["read_file", "run_command"], "definition_path": ".agents/agents/auditor.md", "preferred_model": "claude-opus-5-5-high"},
-    {"name": "success_auditor", "role": "Final Project Success Auditor", "mode": "final_acceptance_authority", "tools": ["read_file", "run_command"], "definition_path": ".agents/agents/success_auditor.md", "preferred_model": "claude-opus-5-5-high"}
+    {
+      "name": "reviewer_a_math",
+      "role": "Reviewer A - Mathematical Rigor",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_a_math.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_b_didactic",
+      "role": "Reviewer B - Didactic Excellence",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_b_didactic.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_c_numerical",
+      "role": "Reviewer C - Numerical Software Correctness",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_c_numerical.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_d_performance",
+      "role": "Reviewer D - Performance and HPC",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_d_performance.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "reviewer_e_science",
+      "role": "Reviewer E - Scientific Methodology",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_e_science.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_f_architecture",
+      "role": "Reviewer F - Software Architecture",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_f_architecture.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "reviewer_g_visual",
+      "role": "Reviewer G - Visual Engineering",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_g_visual.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "reviewer_h_student",
+      "role": "Reviewer H - Bachelor Student Reconstruction",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_h_student.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_i_leitbeispiel",
+      "role": "Reviewer I - Leitbeispiel Continuity (Mandatory)",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_i_leitbeispiel.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_j_literature",
+      "role": "Reviewer J - Literature and Research Integrity",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_j_literature.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "reviewer_k_editorial",
+      "role": "Reviewer K - Language and Editorial Quality",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_k_editorial.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_l_repro",
+      "role": "Reviewer L - Reproducibility and Traceability",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_l_repro.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "author_band1",
+      "role": "Author Team I - Mathematical Foundations",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/author_band1.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "author_band2",
+      "role": "Author Team II - Solver Engineering",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/author_band2.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "author_band3",
+      "role": "Author Team III - Applications and Scientific Research",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/author_band3.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "visual_engineer",
+      "role": "Visual Engineering Team",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/visual_engineer.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "lab_engineer",
+      "role": "Computational Laboratory Team",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/lab_engineer.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "integrator",
+      "role": "Integration and Publication Team",
+      "mode": "single_integration_authority",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/integrator.md",
+      "preferred_model": "gemini-pro-orchestrator-neon"
+    },
+    {
+      "name": "critic",
+      "role": "Teamwork Adversarial Critic",
+      "mode": "read_only_adversarial",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/critic.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "challenger",
+      "role": "Teamwork Adversarial Challenger",
+      "mode": "adversarial_falsifier",
+      "tools": [
+        "read_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/challenger.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "auditor",
+      "role": "Teamwork Evidence Auditor",
+      "mode": "read_only_audit",
+      "tools": [
+        "read_file",
+        "run_command"
+      ],
+      "definition_path": ".agents/agents/auditor.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "success_auditor",
+      "role": "Final Project Success Auditor",
+      "mode": "final_acceptance_authority",
+      "tools": [
+        "read_file",
+        "run_command"
+      ],
+      "definition_path": ".agents/agents/success_auditor.md",
+      "preferred_model": "claude-opus-5-5-high"
+    }
   ],
   "execution_log": [
     {
@@ -94,7 +328,88 @@
       "orchestration_method": "invoke_subagent",
       "agent_id": "integrator_governance_wp_m8_01",
       "model_id": "inherit (gemini-pro-orchestrator-neon)",
-      "status": "in_progress"
+      "status": "completed",
+      "commit": "1cd18a6"
+    },
+    {
+      "event_id": "ACT-M8-002",
+      "timestamp_utc": "2026-12-04T18:50:00Z",
+      "work_package": "WP-M8-02",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "workflow_infra_wp_m8_02",
+      "model_id": "inherit (gemini-pro-orchestrator-neon)",
+      "commit": "1cd18a6",
+      "status": "completed"
+    },
+    {
+      "event_id": "ACT-M8-003",
+      "timestamp_utc": "2026-12-04T19:05:00Z",
+      "work_package": "WP-M8-03",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "reconcile_pr106_wp_m8_03",
+      "model_id": "inherit (gemini-pro-orchestrator-neon)",
+      "commit": "28cab1c",
+      "status": "completed",
+      "note": "Reconciled PR #106 onto rev/m8-didactic-audit and verified W07/Codex P2-P3 fixes in a84b939."
+    },
+    {
+      "event_id": "ACT-M8-004",
+      "timestamp_utc": "2026-12-04T19:20:00Z",
+      "work_package": "DID-001",
+      "orchestration_method": "run_workflow",
+      "agent_id": "w05_figure_audit",
+      "model_id": "workflow_deterministic",
+      "commit": "a84b939",
+      "status": "completed",
+      "note": "Audited 114 legacy SVGs and 34 v10 consolidated figures via W05."
+    },
+    {
+      "event_id": "ACT-M8-005",
+      "timestamp_utc": "2026-12-04T21:40:00Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "swarm_shards",
+      "agent_id": "ba0762a3 (m8_band1_p1)",
+      "model_id": "gemini-4-hydrogen-tiered-high",
+      "commit": "a84b939",
+      "status": "partial_missing_review_md",
+      "note": "Coverage (66 records) and findings (18) valid; interrupted before reviews/m8_band1_p1_review.md."
+    },
+    {
+      "event_id": "ACT-M8-006",
+      "timestamp_utc": "2026-12-04T21:45:00Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "swarm_shards",
+      "agent_id": "m8_band1_p2..m8_band3_p1",
+      "model_id": "gemini-4-hydrogen-tiered-high / gemini-4-hydrogen-pro / gemini-4-hydrogen-flash",
+      "commit": "a84b939",
+      "status": "validated_complete",
+      "note": "4 shards (m8_band1_p2, m8_band2_p1, m8_band2_p2, m8_band3_p1) produced validated coverage (201), findings (80), and review MDs."
+    },
+    {
+      "event_id": "ACT-M8-007",
+      "timestamp_utc": "2026-12-04T21:55:00Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "swarm_shards",
+      "agent_id": "m8_band3_p2_and_gesamtausgabe_lb",
+      "model_id": "gemini-4-hydrogen-tiered-high",
+      "commit": "a84b939",
+      "status": "interrupted_pending",
+      "note": "Host experienced OOM event; m8_band3_p2 and m8_gesamtausgabe_lb marked interrupted_pending for sequential recovery."
+    },
+    {
+      "event_id": "ACT-M8-008",
+      "timestamp_utc": "2026-12-04T22:49:46Z",
+      "work_package": "WP-M8-02 / WP-M8-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "31cf7665-922b-4b3f-9f28-c80b5711abd3",
+      "model_id": "inherit",
+      "status": "completed",
+      "note": "Step A: Implemented resource_controller.py, W01-W10/common admission integration, ASCII normalization of m8_band2_p1, and atomic checkpoint reconciliation."
     }
+  ],
+  "observed_runtime_models": [
+    "gemini-4-hydrogen-tiered-high",
+    "gemini-4-hydrogen-pro",
+    "gemini-4-hydrogen-flash"
   ]
 }

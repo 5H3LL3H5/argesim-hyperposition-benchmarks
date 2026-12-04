@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tools.review_workflows import common  # noqa: E402
+from tools.review_workflows import common, resource_controller  # noqa: E402
 
 REQUIRED_11_ENTRIES: tuple[str, ...] = (
     "README.md",
@@ -110,15 +110,26 @@ def _run_isolated_python(script_path: Path, cwd: Path, timeout_s: int = 120) -> 
         "-B",
         str(script_path),
     ]
-    proc = subprocess.run(
-        cmd,
-        cwd=cwd,
-        env=common.single_thread_env(),
-        capture_output=True,
-        text=True,
-        timeout=timeout_s,
-        check=False,
-    )
+    try:
+        with common.admission_guard("light", dry_run=False, label=script_path.name):
+            proc = subprocess.run(
+                cmd,
+                cwd=cwd,
+                env=common.single_thread_env(),
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                check=False,
+            )
+    except resource_controller.AdmissionDeniedError as exc:
+        return {
+            "command": cmd,
+            "exit_code": 75,
+            "stdout": "",
+            "stderr": str(exc),
+            "ok": False,
+            "status": "resource_deferred",
+        }
     return {
         "command": cmd,
         "exit_code": proc.returncode,
@@ -243,6 +254,18 @@ def run_w06(
     require_mini_experiments: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W06",
+            "name": "Laboratory Audit",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "standard_labs_audited": 0,
+            "mini_experiments_count": 0,
+            "errors": [admission["reason"]],
+        }
     labs_root = root / "labs"
     if not labs_root.is_dir():
         return {
@@ -285,6 +308,7 @@ def run_w06(
         "name": "Laboratory Audit",
         "status": status,
         "dry_run": dry_run,
+        "admission": admission,
         "standard_labs_total": len(all_standard_dirs),
         "standard_labs_audited": len(standard_results),
         "standard_labs": standard_results,

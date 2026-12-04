@@ -11,10 +11,13 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+
+from tools.review_workflows import resource_controller
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DIDACTIC_EXCELLENCE_REL = Path("docs/quality/didactic_excellence")
@@ -768,6 +771,75 @@ def detect_hardware_profile() -> dict[str, Any]:
     }
 
 
+_CONTROLLER_LOCK = threading.Lock()
+_DEFAULT_CONTROLLER: resource_controller.AdmissionController | None = None
+
+
+def get_admission_controller() -> resource_controller.AdmissionController:
+    global _DEFAULT_CONTROLLER
+    with _CONTROLLER_LOCK:
+        if _DEFAULT_CONTROLLER is None:
+            _DEFAULT_CONTROLLER = resource_controller.AdmissionController()
+        return _DEFAULT_CONTROLLER
+
+
+def reset_admission_controller(
+    controller: resource_controller.AdmissionController | None = None,
+) -> None:
+    global _DEFAULT_CONTROLLER
+    with _CONTROLLER_LOCK:
+        _DEFAULT_CONTROLLER = controller
+
+
+def check_admission(
+    task_kind: str = "worker",
+    *,
+    dry_run: bool = False,
+    controller: resource_controller.AdmissionController | None = None,
+    sample: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    ctrl = controller or get_admission_controller()
+    decision = ctrl.check_admission(task_kind, sample=sample)
+    would_admit = bool(decision["admitted"])
+    decision["dry_run"] = dry_run
+    decision["would_admit"] = would_admit
+    if dry_run:
+        decision["admitted"] = True
+    return decision
+
+
+@contextmanager
+def admission_guard(
+    task_kind: str = "worker",
+    *,
+    dry_run: bool = False,
+    label: str = "",
+    controller: resource_controller.AdmissionController | None = None,
+    sample: dict[str, Any] | None = None,
+) -> Iterator[dict[str, Any]]:
+    ctrl = controller or get_admission_controller()
+    if dry_run:
+        yield check_admission(
+            task_kind, dry_run=True, controller=ctrl, sample=sample
+        )
+        return
+    lease = ctrl.acquire_slot(
+        task_kind, label=label, sample=sample, raise_on_deny=True
+    )
+    assert lease is not None
+    try:
+        yield {
+            "admitted": True,
+            "would_admit": True,
+            "dry_run": False,
+            "task_kind": lease.task_kind,
+            "effective_state": lease.state_at_acquire,
+            "slot_id": lease.slot_id,
+        }
+    finally:
+        ctrl.release_slot(lease)
+
+
 @contextmanager
 def serialized_heavy_lock(lock_path: Path | None = None) -> Iterator[Path]:
     """Serialize heavy workloads (Docker XeLaTeX, quality gates, SciML, C++20)."""
@@ -788,22 +860,42 @@ def run_serialized_command(
     timeout_s: int = 300,
     lock_path: Path | None = None,
     extra_env: dict[str, str] | None = None,
+    task_kind: str = "heavy",
+    controller: resource_controller.AdmissionController | None = None,
+    sample: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    with serialized_heavy_lock(lock_path):
-        proc = subprocess.run(
-            cmd,
-            cwd=cwd,
-            env=single_thread_env(extra_env),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            check=False,
-        )
+    ctrl = controller or get_admission_controller()
+    label = cmd[0] if cmd else "serialized_command"
+    lease = ctrl.acquire_slot(task_kind, label=label, sample=sample)
+    if lease is None:
+        admission = ctrl.check_admission(task_kind, sample=sample)
+        return {
+            "command": cmd,
+            "returncode": 75,
+            "stdout": "",
+            "stderr": admission["reason"],
+            "status": "resource_deferred",
+            "admission": admission,
+        }
+    try:
+        with serialized_heavy_lock(lock_path):
+            proc = subprocess.run(
+                cmd,
+                cwd=cwd,
+                env=single_thread_env(extra_env),
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                check=False,
+            )
+    finally:
+        ctrl.release_slot(lease)
     return {
         "command": cmd,
         "returncode": proc.returncode,
         "stdout": proc.stdout,
         "stderr": proc.stderr,
+        "status": "executed",
     }
 
 
@@ -859,6 +951,8 @@ def dispatch_agy_review(
     add_dirs: list[Path] | None = None,
     dry_run: bool = True,
     timeout_s: int = 300,
+    controller: resource_controller.AdmissionController | None = None,
+    sample: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     agy_bin = find_agy_binary()
     cmd = build_agy_command(
@@ -872,21 +966,41 @@ def dispatch_agy_review(
         add_dirs=add_dirs if add_dirs is not None else [cwd],
     )
     if dry_run or agy_bin is None:
+        admission = check_admission(
+            "worker", dry_run=dry_run, controller=controller, sample=sample
+        )
         return {
             "mode": "dry_run" if dry_run else "env_blocker",
             "agy_available": agy_bin is not None,
             "command": cmd,
             "read_only_enforced": read_only,
+            "admission": admission,
         }
-    proc = subprocess.run(
-        cmd,
-        cwd=cwd,
-        env=single_thread_env(),
-        capture_output=True,
-        text=True,
-        timeout=timeout_s,
-        check=False,
-    )
+    ctrl = controller or get_admission_controller()
+    lease = ctrl.acquire_slot("worker", label=agent, sample=sample)
+    if lease is None:
+        admission = check_admission(
+            "worker", dry_run=False, controller=ctrl, sample=sample
+        )
+        return {
+            "mode": "resource_deferred",
+            "agy_available": True,
+            "command": cmd,
+            "read_only_enforced": read_only,
+            "admission": admission,
+        }
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=cwd,
+            env=single_thread_env(),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+    finally:
+        ctrl.release_slot(lease)
     return {
         "mode": "executed",
         "agy_available": True,
@@ -895,6 +1009,12 @@ def dispatch_agy_review(
         "stdout": proc.stdout,
         "stderr": proc.stderr,
         "read_only_enforced": read_only,
+        "admission": {
+            "admitted": True,
+            "task_kind": "worker",
+            "effective_state": lease.state_at_acquire,
+            "slot_id": lease.slot_id,
+        },
     }
 
 

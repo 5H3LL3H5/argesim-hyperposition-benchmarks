@@ -121,6 +121,16 @@ def run_w10(
     state_dir: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W10",
+            "name": "Final Release Acceptance",
+            "release_verdict": "FAIL",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+        }
     sdir = state_dir or (root / common.DIDACTIC_EXCELLENCE_REL)
     head_sha = common.git_rev_parse(root, "HEAD") or ("0" * 40)
 
@@ -144,6 +154,7 @@ def run_w10(
         "name": "Final Release Acceptance",
         "release_verdict": "PASS" if all_ok else "FAIL",
         "dry_run": dry_run,
+        "admission": admission,
         "commit_sha": head_sha,
         "buchstand_check": buchstand,
         "gates_1_to_5": gates_1_5,

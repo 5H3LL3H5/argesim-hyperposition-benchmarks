@@ -85,6 +85,20 @@ def run_w08(
     use_docker_pymupdf: bool = False,
     dry_run: bool = True,
 ) -> dict[str, Any]:
+    admission = common.check_admission("heavy", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W08",
+            "name": "Serialized PDF Page Render & Visual Audit Manifests",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "serialized_lock_enforced": True,
+            "hardware_profile": common.detect_hardware_profile(),
+            "missing_pdfs": [],
+            "render_errors": [admission["reason"]],
+            "volumes": [],
+        }
     volumes: list[dict[str, Any]] = []
     missing_pdfs: list[str] = []
     render_errors: list[str] = []
@@ -141,6 +155,7 @@ def run_w08(
         "name": "Serialized PDF Page Render & Visual Audit Manifests",
         "status": "pass" if ok else "fail",
         "dry_run": dry_run,
+        "admission": admission,
         "serialized_lock_enforced": True,
         "hardware_profile": common.detect_hardware_profile(),
         "note": (

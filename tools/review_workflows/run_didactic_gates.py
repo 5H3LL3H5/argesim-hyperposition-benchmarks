@@ -52,7 +52,15 @@ def _load_coverage_records(state_dir: Path) -> tuple[list[dict[str, Any]], list[
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             errors.append(f"{jpath.name}: {exc}")
             continue
-        items = payload if isinstance(payload, list) else payload.get("records", [])
+        if isinstance(payload, list):
+            items = payload
+        elif isinstance(payload, dict):
+            if "records" in payload:
+                items = payload["records"]
+            else:
+                items = payload.get("coverage_records", [])
+        else:
+            items = None
         if not isinstance(items, list):
             errors.append(f"{jpath.name}: expected list or 'records' list")
             continue
@@ -97,6 +105,17 @@ def evaluate_gate(
     sdir = state_dir or (root / common.DIDACTIC_EXCELLENCE_REL)
     if gate_id not in GATE_TITLES:
         raise ValueError(f"Unknown didactic gate: {gate_id}")
+
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "gate_id": gate_id,
+            "title": GATE_TITLES[gate_id],
+            "status": "FAIL",
+            "admission": admission,
+            "checks": {},
+            "errors": [f"Resource admission denied: {admission['reason']}"],
+        }
 
     checks: dict[str, Any] = {}
     errors: list[str] = []
@@ -241,6 +260,7 @@ def evaluate_gate(
         "gate_id": gate_id,
         "title": GATE_TITLES[gate_id],
         "status": status,
+        "admission": admission,
         "checks": checks,
         "errors": errors,
     }
@@ -253,6 +273,7 @@ def evaluate_all_gates(
     gates: list[str] | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
     selected = gates or list(ALL_DIDACTIC_GATES)
     results: dict[str, Any] = {}
     for gid in selected:
@@ -268,6 +289,7 @@ def evaluate_all_gates(
         "schema_version": "1.0",
         "overall_status": overall,
         "dry_run": dry_run,
+        "admission": admission,
         "gates": results,
     }
 

@@ -5,79 +5,338 @@
   "active_branch": "rev/m8-didactic-audit",
   "baseline_commit": "97a2016bbbf13f758e0ccdfeb949046bf82ff0ab",
   "pr106_commit": "92256aef15b7c61366984834970d7fbbd776f316",
-  "last_updated_utc": "2026-12-04T17:48:00Z",
+  "verified_commits": {
+    "baseline": "97a2016",
+    "wp_m8_01_02": "1cd18a6",
+    "pr106_merge": "28cab1c",
+    "wp_m8_03_repaired_w07_verified": "a84b939"
+  },
+  "last_updated_utc": "2026-12-04T22:49:46Z",
   "current_milestone": "M8",
+  "next_executable_task": "Step B: Complete missing reviews/m8_band1_p1_review.md via ba0762a3",
+  "resource_controller_snapshot": {
+    "timestamp_utc": "2026-12-04T22:49:46Z",
+    "effective_state": "ORANGE",
+    "raw_state": "ORANGE",
+    "limits": {
+      "max_workers": 1,
+      "max_light_tasks": 1,
+      "max_heavy_tasks": 0
+    },
+    "active_counts": {
+      "workers": 0,
+      "light_tasks": 0,
+      "heavy_tasks": 0
+    },
+    "hysteresis_seconds": 120.0,
+    "safer_state_elapsed_seconds": 0.0,
+    "sample": {
+      "timestamp_utc": "2026-12-04T22:49:46Z",
+      "mem_total_kib": 7992052,
+      "mem_free_kib": 285612,
+      "mem_available_kib": 1404340,
+      "mem_available_gib": 1.3393,
+      "mem_free_gib": 0.2724,
+      "swap_total_kib": 1000444,
+      "swap_free_kib": 21572,
+      "swap_used_gib": 0.9335,
+      "swap_total_gib": 0.9541,
+      "cpu": {
+        "logical_cpus": 4,
+        "physical_cores": 2
+      },
+      "pressure": {
+        "memory": {
+          "some": {
+            "avg10": 0.0,
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 7662682005.0
+          },
+          "full": {
+            "avg10": 0.0,
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 7202748042.0
+          }
+        },
+        "cpu": {
+          "some": {
+            "avg10": 0.0,
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 7999276891.0
+          },
+          "full": {
+            "avg10": 0.0,
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 0.0
+          }
+        },
+        "io": {
+          "some": {
+            "avg10": 0.0,
+            "avg60": 0.02,
+            "avg300": 0.18,
+            "total": 23220329032.0
+          },
+          "full": {
+            "avg10": 0.0,
+            "avg60": 0.02,
+            "avg300": 0.16,
+            "total": 18775200757.0
+          }
+        }
+      },
+      "vmstat": {
+        "pswpin": 114082,
+        "pswpout": 418213,
+        "oom_kill": 4,
+        "pswpin_delta": 0,
+        "pswpout_delta": 0,
+        "oom_kill_delta": 0,
+        "pswpin_per_s": 0.0,
+        "pswpout_per_s": 0.0,
+        "interval_s": 0.1
+      },
+      "active_counts": {
+        "workers": 0,
+        "light_tasks": 0,
+        "heavy_tasks": 0
+      }
+    },
+    "evaluation": {
+      "state": "ORANGE",
+      "limits": {
+        "max_workers": 1,
+        "max_light_tasks": 1,
+        "max_heavy_tasks": 0
+      },
+      "component_states": {
+        "memory": "ORANGE",
+        "psi_memory": "GREEN",
+        "psi_io": "GREEN",
+        "psi_cpu": "GREEN",
+        "swap_thrashing": "GREEN",
+        "oom": "GREEN"
+      },
+      "reasons": [
+        "mem_available_gib=1.339 in [0.75, 1.5)"
+      ]
+    }
+  },
+  "observed_model_registry": {
+    "configured_models": [
+      "gemini-pro-orchestrator-neon",
+      "claude-opus-5-5-high",
+      "gemini-4-neon-xhigh",
+      "gemini-4-neon-high"
+    ],
+    "observed_runtime_models": [
+      "gemini-4-hydrogen-tiered-high",
+      "gemini-4-hydrogen-pro",
+      "gemini-4-hydrogen-flash"
+    ]
+  },
+  "surviving_audit_summary": {
+    "coverage_records_total": 267,
+    "findings_total": 98,
+    "validated_shards_count": 5,
+    "complete_shards_count": 4,
+    "partial_shards_count": 1,
+    "interrupted_pending_shards_count": 2,
+    "coverage_by_shard": {
+      "m8_band1_p1": 66,
+      "m8_band1_p2": 48,
+      "m8_band2_p1": 67,
+      "m8_band2_p2": 56,
+      "m8_band3_p1": 30
+    },
+    "findings_by_shard": {
+      "m8_band1_p1": 18,
+      "m8_band1_p2": 19,
+      "m8_band2_p1": 17,
+      "m8_band2_p2": 20,
+      "m8_band3_p1": 24
+    }
+  },
   "milestones": {
     "M8": {
       "status": "in_progress",
       "work_packages": {
         "WP-M8-01": {
-          "status": "in_progress",
-          "note": "Creating persistent mission state, 23-field finding schema, decisions, and empirically verified .agents/agents/*.md definitions."
+          "status": "completed",
+          "commit": "1cd18a6",
+          "note": "Persistent mission state, 23-field finding schema, decisions, and empirically verified .agents/agents/*.md definitions."
         },
         "WP-M8-02": {
-          "status": "pending",
-          "note": "Persistent workflows W01-W10 and didactic gates G-DID-01..08."
+          "status": "completed",
+          "commit": "1cd18a6",
+          "note": "Persistent workflows W01-W10, didactic gates G-DID-01..08, and dynamic resource_controller admission backpressure."
         },
         "WP-M8-03": {
-          "status": "pending",
-          "note": "PR #106 review (W09) and Codex P2 repair on v11/reconcile-pr106."
+          "status": "completed",
+          "commit": "a84b939",
+          "note": "PR #106 reconciled (28cab1c), Codex P2/P3 findings repaired and W07 verified (a84b939)."
         },
         "WP-M8-04": {
-          "status": "pending",
-          "note": "Full 100% page-by-page read-only audit across Band I-III, Appendices, and Gesamtausgabe."
+          "status": "in_progress",
+          "note": "Full 100% page-by-page read-only audit across Band I-III, Appendices, and Gesamtausgabe. Reconciled after OOM interruption; 4 shards complete, 1 partial, 2 interrupted_pending.",
+          "shards": {
+            "m8_band1_p1": {
+              "status": "partial_missing_review_md",
+              "coverage_records": 66,
+              "findings_count": 18,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": false,
+              "resume_agent_id": "ba0762a3"
+            },
+            "m8_band1_p2": {
+              "status": "validated_complete",
+              "coverage_records": 48,
+              "findings_count": 19,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": true
+            },
+            "m8_band2_p1": {
+              "status": "validated_complete",
+              "coverage_records": 67,
+              "findings_count": 17,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": true,
+              "ascii_normalized": true
+            },
+            "m8_band2_p2": {
+              "status": "validated_complete",
+              "coverage_records": 56,
+              "findings_count": 20,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": true
+            },
+            "m8_band3_p1": {
+              "status": "validated_complete",
+              "coverage_records": 30,
+              "findings_count": 24,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": true
+            },
+            "m8_band3_p2": {
+              "status": "interrupted_pending",
+              "coverage_records": 0,
+              "findings_count": 0,
+              "coverage_valid": false,
+              "findings_valid": false,
+              "review_md_present": false
+            },
+            "m8_gesamtausgabe_lb": {
+              "status": "interrupted_pending",
+              "coverage_records": 0,
+              "findings_count": 0,
+              "coverage_valid": false,
+              "findings_valid": false,
+              "review_md_present": false
+            }
+          }
         }
       }
     },
     "M9": {
       "status": "pending",
       "work_packages": {
-        "WP-M9-01": {"status": "pending"},
-        "WP-M9-02": {"status": "pending"},
-        "WP-M9-03": {"status": "pending"},
-        "WP-M9-04": {"status": "pending"}
+        "WP-M9-01": {
+          "status": "pending"
+        },
+        "WP-M9-02": {
+          "status": "pending"
+        },
+        "WP-M9-03": {
+          "status": "pending"
+        },
+        "WP-M9-04": {
+          "status": "pending"
+        }
       }
     },
     "M10": {
       "status": "pending",
       "work_packages": {
-        "WP-M10-01": {"status": "pending"},
-        "WP-M10-02": {"status": "pending"},
-        "WP-M10-03": {"status": "pending"},
-        "WP-M10-04": {"status": "pending"}
+        "WP-M10-01": {
+          "status": "pending"
+        },
+        "WP-M10-02": {
+          "status": "pending"
+        },
+        "WP-M10-03": {
+          "status": "pending"
+        },
+        "WP-M10-04": {
+          "status": "pending"
+        }
       }
     },
     "M11": {
       "status": "pending",
       "work_packages": {
-        "WP-M11-01": {"status": "pending"},
-        "WP-M11-02": {"status": "pending"},
-        "WP-M11-03": {"status": "pending"},
-        "WP-M11-04": {"status": "pending"},
-        "WP-M11-05": {"status": "pending"}
+        "WP-M11-01": {
+          "status": "pending"
+        },
+        "WP-M11-02": {
+          "status": "pending"
+        },
+        "WP-M11-03": {
+          "status": "pending"
+        },
+        "WP-M11-04": {
+          "status": "pending"
+        },
+        "WP-M11-05": {
+          "status": "pending"
+        }
       }
     },
     "M12": {
       "status": "pending",
       "work_packages": {
-        "WP-M12-01": {"status": "pending"},
-        "WP-M12-02": {"status": "pending"},
-        "WP-M12-03": {"status": "pending"}
+        "WP-M12-01": {
+          "status": "pending"
+        },
+        "WP-M12-02": {
+          "status": "pending"
+        },
+        "WP-M12-03": {
+          "status": "pending"
+        }
       }
     },
     "M13": {
       "status": "pending",
       "work_packages": {
-        "WP-M13-01": {"status": "pending"},
-        "WP-M13-02": {"status": "pending"},
-        "WP-M13-03": {"status": "pending"}
+        "WP-M13-01": {
+          "status": "pending"
+        },
+        "WP-M13-02": {
+          "status": "pending"
+        },
+        "WP-M13-03": {
+          "status": "pending"
+        }
       }
     },
     "M14": {
       "status": "pending",
       "work_packages": {
-        "WP-M14-01": {"status": "pending"},
-        "WP-M14-02": {"status": "pending"}
+        "WP-M14-01": {
+          "status": "pending"
+        },
+        "WP-M14-02": {
+          "status": "pending"
+        }
       }
     }
   }

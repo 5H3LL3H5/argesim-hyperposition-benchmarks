@@ -167,6 +167,18 @@ def run_w03(
     reconstructions_dir: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W03",
+            "name": "Mathematical Reconstruction & /boost Escalation",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "reconstructions_loaded": 0,
+            "pending_central_proofs": [p["proof_id"] for p in CENTRAL_PROOFS],
+            "validation_errors": [admission["reason"]],
+        }
     target_dir = reconstructions_dir or (
         root / common.DIDACTIC_EXCELLENCE_REL / "mathematical_reconstruction"
     )
@@ -200,6 +212,7 @@ def run_w03(
         "name": "Mathematical Reconstruction & /boost Escalation",
         "status": status,
         "dry_run": dry_run,
+        "admission": admission,
         "central_proofs": list(CENTRAL_PROOFS),
         "boost_mandatory_topics": list(BOOST_MANDATORY_TOPICS),
         "chapter_theorem_summary": {

@@ -39,6 +39,17 @@ def run_w09(
     findings_path: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W09",
+            "name": "Incremental Commit-Diff Review",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "base_ref": base_ref,
+            "head_ref": head_ref,
+        }
     base_sha = common.git_rev_parse(root, base_ref) or base_ref
     head_sha = common.git_rev_parse(root, head_ref) or head_ref
     changed_entries = common.git_diff_name_status(root, base_ref, head_ref)
@@ -116,6 +127,7 @@ def run_w09(
         "name": "Incremental Commit-Diff Review",
         "status": "pass",
         "dry_run": dry_run,
+        "admission": admission,
         "base_ref": base_ref,
         "head_ref": head_ref,
         "base_commit": base_sha,

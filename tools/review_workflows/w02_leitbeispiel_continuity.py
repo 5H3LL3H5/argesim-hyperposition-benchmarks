@@ -167,6 +167,18 @@ def run_w02(
     require_specs: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W02",
+            "name": "Leitbeispiel Continuity",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "spec_errors": [admission["reason"]],
+            "complete_threads": 0,
+            "specs_loaded": [],
+        }
     chapters = common.discover_canonical_chapters(root)
     chapters_by_id = {ch["chapter_id"]: ch for ch in chapters}
     fm_app = common.discover_frontmatter_and_appendices(root)
@@ -279,6 +291,7 @@ def run_w02(
         "name": "Leitbeispiel Continuity",
         "status": "pass" if (not spec_errors and complete_count == 9) else "gap_detected",
         "dry_run": dry_run,
+        "admission": admission,
         "reviewed_commit": commit,
         "specs_loaded": sorted(loaded_specs),
         "spec_errors": spec_errors,

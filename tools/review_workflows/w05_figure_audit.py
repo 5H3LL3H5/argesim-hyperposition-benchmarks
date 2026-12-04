@@ -90,6 +90,18 @@ def run_w05(
     require_v11_registry: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W05",
+            "name": "Figure Audit & DID-001 Legacy SVG Analysis",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "legacy_svgs_count": 0,
+            "v11_registry": {"valid_count": 0, "error_count": 1, "errors": [admission["reason"]]},
+            "did001_audit": {"missing_traceability": []},
+        }
     book_files = discover_book_figures(root)
     legacy_svgs = discover_legacy_svgs(root)
     v10_rows = _load_v10_figure_registry(root)
@@ -140,6 +152,7 @@ def run_w05(
         "name": "Figure Audit & DID-001 Legacy SVG Analysis",
         "status": status,
         "dry_run": dry_run,
+        "admission": admission,
         "book_figures_files_count": len(book_files),
         "legacy_svgs_count": len(legacy_svgs),
         "legacy_svgs": legacy_svgs,

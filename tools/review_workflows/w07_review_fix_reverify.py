@@ -127,6 +127,20 @@ def run_w07(
     reverification_path: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W07",
+            "name": "Review-Fix-Reverify Coordinator",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "findings_evaluated": 0,
+            "disjoint_ownership_ok": False,
+            "work_packages": [],
+            "reverification_checks": [],
+            "errors": [admission["reason"]],
+        }
     fdb_path = findings_path or (
         root / common.DIDACTIC_EXCELLENCE_REL / "findings" / "findings_db_v11.json"
     )
@@ -165,6 +179,7 @@ def run_w07(
         "name": "Review-Fix-Reverify Coordinator",
         "status": "pass" if not errors else "fail",
         "dry_run": dry_run,
+        "admission": admission,
         "findings_evaluated": len(findings),
         "disjoint_ownership_ok": disjoint_ok,
         "work_packages": work_packages,

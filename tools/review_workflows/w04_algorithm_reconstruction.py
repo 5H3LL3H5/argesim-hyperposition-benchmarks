@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tools.review_workflows import common  # noqa: E402
+from tools.review_workflows import common, resource_controller  # noqa: E402
 
 ALGO_BLOCK_RE = re.compile(
     r"(\\begin\{algorithmus\}(?:\[[^\]]*\])?.*?\\end\{algorithmus\})",
@@ -162,15 +162,25 @@ def run_reconstructed_algorithm_tests(
         **common.SINGLE_THREAD_ENV,
     }
     cmd = ["python3", "-I", "-B", str(test_script)]
-    proc = subprocess.run(
-        cmd,
-        cwd=candidate_dir,
-        env=clean_env,
-        capture_output=True,
-        text=True,
-        timeout=timeout_s,
-        check=False,
-    )
+    try:
+        with common.admission_guard("light", dry_run=False, label=test_script.name):
+            proc = subprocess.run(
+                cmd,
+                cwd=candidate_dir,
+                env=clean_env,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                check=False,
+            )
+    except resource_controller.AdmissionDeniedError as exc:
+        return {
+            "status": "resource_deferred",
+            "exit_code": 75,
+            "command": cmd,
+            "stdout": "",
+            "stderr": str(exc),
+        }
     return {
         "status": "pass" if proc.returncode == 0 else "fail",
         "exit_code": proc.returncode,
@@ -187,6 +197,17 @@ def run_w04(
     chapter_ids: list[str] | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    admission = common.check_admission("light", dry_run=dry_run)
+    if not dry_run and not admission["admitted"]:
+        return {
+            "workflow": "W04",
+            "name": "Blind Algorithm Reconstruction",
+            "status": "resource_deferred",
+            "dry_run": dry_run,
+            "admission": admission,
+            "chapters_with_algorithms": 0,
+            "generated_bundles": [],
+        }
     chapters = common.discover_canonical_chapters(root)
     selected = [
         ch for ch in chapters if not chapter_ids or ch["chapter_id"] in set(chapter_ids)
@@ -224,6 +245,7 @@ def run_w04(
         "name": "Blind Algorithm Reconstruction",
         "status": "pass" if discovered_algos else "fail",
         "dry_run": dry_run,
+        "admission": admission,
         "excluded_sources": [
             "argesim_benchmarks/solvers/**",
             "labs/**/impl.*",
