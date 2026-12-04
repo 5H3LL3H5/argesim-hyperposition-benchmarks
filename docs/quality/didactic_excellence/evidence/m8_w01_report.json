@@ -1,0 +1,3259 @@
+{
+  "workflow": "W01",
+  "name": "Full Chapter Audit",
+  "status": "pass",
+  "dry_run": false,
+  "admission": {
+    "admitted": true,
+    "task_kind": "light",
+    "effective_state": "ORANGE",
+    "raw_state": "ORANGE",
+    "limits": {
+      "max_workers": 1,
+      "max_light_tasks": 1,
+      "max_heavy_tasks": 0
+    },
+    "active_counts": {
+      "workers": 0,
+      "light_tasks": 0,
+      "heavy_tasks": 0
+    },
+    "reason": "admitted light (0/1 active in ORANGE)",
+    "safer_state_elapsed_seconds": 0.0,
+    "dry_run": false,
+    "would_admit": true
+  },
+  "reviewed_commit": "87fc1d95613ab9cebd6dc7f315d7c60b86ae1d6b",
+  "discovery": {
+    "chapter_count": 34,
+    "frontmatter_count": 3,
+    "appendix_count": 12,
+    "total_units": 49
+  },
+  "reviewer_roles": {
+    "Reviewer A": "Mathematical Rigor",
+    "Reviewer B": "Didactic Excellence",
+    "Reviewer C": "Numerical Software Correctness",
+    "Reviewer D": "Performance and HPC",
+    "Reviewer E": "Scientific Methodology",
+    "Reviewer G": "Visual Engineering",
+    "Reviewer J": "Literature and Research Integrity",
+    "Reviewer K": "Language and Editorial Quality"
+  },
+  "units": [
+    {
+      "unit_id": "I.1",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch01_motivation_modellierung.tex",
+      "line_count": 426,
+      "section_count": 14,
+      "sections": [
+        {
+          "section_id": "sec:I_1_motivation",
+          "title": "Warum wir simulieren --- und wie wir Simulationen pr\\\"ufen",
+          "line": 13
+        },
+        {
+          "section_id": "sec:I_1_theorie",
+          "title": "Analytische Referenzen, Verifikation und Skalierung",
+          "line": 58
+        },
+        {
+          "section_id": "subsec:I_1_pendelperiode",
+          "title": "Exakte Pendelperiode als analytische Referenz",
+          "line": 63
+        },
+        {
+          "section_id": "subsec:I_1_taxonomie",
+          "title": "Verifikation gegen Validierung sowie Modellklassen",
+          "line": 85
+        },
+        {
+          "section_id": "subsec:I_1_skalierung",
+          "title": "Temperatursensor: Exakte Referenz, Einheitenpr\\\"ufung und Skalierung",
+          "line": 116
+        },
+        {
+          "section_id": "sec:I_1_geometrie",
+          "title": "Geometrische Intuition: Modellunterschied, Diskretisierungsfehler und Mehrskaligkeit",
+          "line": 181
+        },
+        {
+          "section_id": "sec:I_1_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 193
+        },
+        {
+          "section_id": "sec:I_1_algorithmik",
+          "title": "Algorithmischer Simulationsworkflow",
+          "line": 238
+        },
+        {
+          "section_id": "sec:I_1_software",
+          "title": "Softwareumsetzung im ARGESIM-Rechenlabor",
+          "line": 260
+        },
+        {
+          "section_id": "sec:I_1_experiment",
+          "title": "Experimentelle Verifikation und Fehlervergleich",
+          "line": 326
+        },
+        {
+          "section_id": "subsec:I_1_laborstart",
+          "title": "Erster Laborversuch und Heizstab-Gegenprobe",
+          "line": 353
+        },
+        {
+          "section_id": "sec:I_1_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 362
+        },
+        {
+          "section_id": "I.1_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 373
+        },
+        {
+          "section_id": "I.1_s14",
+          "title": "Zusammenfassung",
+          "line": 380
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.2",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch02_phaenomene_zu_modellen.tex",
+      "line_count": 468,
+      "section_count": 16,
+      "sections": [
+        {
+          "section_id": "sec:I_2_bilanzprinzip",
+          "title": "Das universelle Bilanzprinzip",
+          "line": 13
+        },
+        {
+          "section_id": "sec:I_2_herleitungen",
+          "title": "Herleitung der Leitbeispiele aus Erhaltungss\\\"atzen",
+          "line": 29
+        },
+        {
+          "section_id": "subsec:I_2_lb01",
+          "title": "Mechanischer Feder-Masse-D\\\"ampfer (Leitbeispiel LB-01)",
+          "line": 32
+        },
+        {
+          "section_id": "subsec:I_2_lb02",
+          "title": "Elektrischer RC-Kreis als Br\\\"ucke zu DAEs (Leitbeispiel LB-02)",
+          "line": 65
+        },
+        {
+          "section_id": "subsec:I_2_lb03",
+          "title": "Chemische Reaktionskinetik und Entkopplung (Leitbeispiel LB-03, C01)",
+          "line": 106
+        },
+        {
+          "section_id": "subsec:I_2_therm_pendel",
+          "title": "Thermische Bilanz und nichtlineares Pendel (LB-07 und LB-04)",
+          "line": 137
+        },
+        {
+          "section_id": "subsec:I_2_heizstab_klassen",
+          "title": "Heizstab als ODE, DAE, PDE und Zwei-Block-Beobachtbarkeit",
+          "line": 154
+        },
+        {
+          "section_id": "subsec:I_2_tank_vertraege",
+          "title": "Tankmodell mit nichtlinearem Ausfluss, Kontinuumsbilanz und Solver-Vertr\\\"age",
+          "line": 182
+        },
+        {
+          "section_id": "sec:I_2_geometrie",
+          "title": "Geometrische Intuition: Kontrollvolumina, Freischnitt und Schaltzeichen",
+          "line": 213
+        },
+        {
+          "section_id": "sec:I_2_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 225
+        },
+        {
+          "section_id": "sec:I_2_algorithmik",
+          "title": "Systematische Modellierungscheckliste",
+          "line": 261
+        },
+        {
+          "section_id": "sec:I_2_software",
+          "title": "Softwareumsetzung der Leitbeispiele",
+          "line": 280
+        },
+        {
+          "section_id": "sec:I_2_experiment",
+          "title": "Experimentelle Pr\\\"ufung der Modellbilanzen",
+          "line": 374
+        },
+        {
+          "section_id": "sec:I_2_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 399
+        },
+        {
+          "section_id": "I.2_s15",
+          "title": "Verst\\\"andnisfragen",
+          "line": 414
+        },
+        {
+          "section_id": "I.2_s16",
+          "title": "Zusammenfassung",
+          "line": 421
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.3",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch03_mathematische_grundlagen.tex",
+      "line_count": 497,
+      "section_count": 18,
+      "sections": [
+        {
+          "section_id": "sec:I_3_gleitkomma",
+          "title": "Gleitkommaarithmetik und Ausl\\\"oschung",
+          "line": 13
+        },
+        {
+          "section_id": "sec:I_3_lineare_algebra",
+          "title": "Normen, Residuum, Kondition und Singul\\\"arwerte",
+          "line": 50
+        },
+        {
+          "section_id": "subsec:I_3_normen",
+          "title": "Vektor- und Matrixnormen",
+          "line": 53
+        },
+        {
+          "section_id": "subsec:I_3_kondition",
+          "title": "Residuum und Konditionszahl linearer Gleichungssysteme",
+          "line": 80
+        },
+        {
+          "section_id": "subsec:I_3_svd",
+          "title": "Singul\\\"arwertzerlegung (SVD) und kleinster Singul\\\"arwert",
+          "line": 102
+        },
+        {
+          "section_id": "sec:I_3_taylor",
+          "title": "Taylor-Entwicklung mit Integralrestglied \\\"uber den Satz von Fubini",
+          "line": 143
+        },
+        {
+          "section_id": "sec:I_3_nullstellen_quadratur_fourier",
+          "title": "Nullstellen, Fixpunkte, Quadratur und Abtastung",
+          "line": 202
+        },
+        {
+          "section_id": "subsec:I_3_nullstellen",
+          "title": "Nullstellensuche und Banachsche Kontraktion",
+          "line": 205
+        },
+        {
+          "section_id": "subsec:I_3_quadratur",
+          "title": "Polynomielle Quadratur und Radau-Knoten",
+          "line": 226
+        },
+        {
+          "section_id": "subsec:I_3_fourier",
+          "title": "Fourier-Moden, Projektion, schwache Ableitung und Kleinste Quadrate",
+          "line": 258
+        },
+        {
+          "section_id": "sec:I_3_geometrie",
+          "title": "Geometrische Intuition: Normkugeln, Taylor-Parabel und Aliasing",
+          "line": 285
+        },
+        {
+          "section_id": "sec:I_3_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 297
+        },
+        {
+          "section_id": "sec:I_3_algorithmik",
+          "title": "Abgesicherte Wurzelklammerung mit ULP-Schutz",
+          "line": 330
+        },
+        {
+          "section_id": "sec:I_3_software",
+          "title": "Softwareumsetzung: IEEE-754-Sonde und Wurzelklammerung",
+          "line": 352
+        },
+        {
+          "section_id": "sec:I_3_experiment",
+          "title": "Experimentelle Verifikation: Rundung vs.\\ Abschneidefehler",
+          "line": 402
+        },
+        {
+          "section_id": "sec:I_3_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 431
+        },
+        {
+          "section_id": "I.3_s17",
+          "title": "Verst\\\"andnisfragen",
+          "line": 447
+        },
+        {
+          "section_id": "I.3_s18",
+          "title": "Zusammenfassung",
+          "line": 454
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.4",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex",
+      "line_count": 433,
+      "section_count": 13,
+      "sections": [
+        {
+          "section_id": "sec:I_4_zustandsraum",
+          "title": "Zustandsbegriff, Autonomie und Ordnungsreduktion",
+          "line": 13
+        },
+        {
+          "section_id": "sec:I_4_picard",
+          "title": "Existenz, Eindeutigkeit und Fluss",
+          "line": 47
+        },
+        {
+          "section_id": "subsec:I_4_global_picard",
+          "title": "Globale Fortsetzbarkeit, quantitative Picard-Schranken und Kaskadentest",
+          "line": 104
+        },
+        {
+          "section_id": "sec:I_4_linearisierung",
+          "title": "Linearisierung, Eigenwerte und Klassifikation im Phasenraum",
+          "line": 121
+        },
+        {
+          "section_id": "subsec:I_4_ljapunow",
+          "title": "Stabilit\\\"at nach Ljapunow und ged\\\"ampfte Schwingungsperiode",
+          "line": 170
+        },
+        {
+          "section_id": "sec:I_4_geometrie",
+          "title": "Geometrische Intuition: Phasenportr\\\"ats und Richtungsfelder",
+          "line": 175
+        },
+        {
+          "section_id": "sec:I_4_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 187
+        },
+        {
+          "section_id": "sec:I_4_algorithmik",
+          "title": "Algorithmik: Zustandsreduktion und Spektralklassifikation",
+          "line": 246
+        },
+        {
+          "section_id": "sec:I_4_software",
+          "title": "Softwareumsetzung im Zustandsraum",
+          "line": 261
+        },
+        {
+          "section_id": "sec:I_4_experiment",
+          "title": "Experimentelle Verifikation: G\\\"ultigkeitsbereich der Linearisierung",
+          "line": 338
+        },
+        {
+          "section_id": "sec:I_4_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 360
+        },
+        {
+          "section_id": "I.4_s12",
+          "title": "Verst\\\"andnisfragen",
+          "line": 375
+        },
+        {
+          "section_id": "I.4_s13",
+          "title": "Zusammenfassung",
+          "line": 382
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.5",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+      "line_count": 567,
+      "section_count": 13,
+      "sections": [
+        {
+          "section_id": "sec:I_5_grundidee",
+          "title": "Von der Integralgleichung zu expliziten Einschrittverfahren",
+          "line": 13
+        },
+        {
+          "section_id": "subsec:I_5_euler_heun",
+          "title": "Expliziter Euler, Mittelpunkt- und Heun-Verfahren",
+          "line": 32
+        },
+        {
+          "section_id": "subsec:I_5_rk",
+          "title": "Allgemeine explizite Runge--Kutta-Verfahren und Ordnungsbedingungen",
+          "line": 59
+        },
+        {
+          "section_id": "sec:I_5_konvergenz",
+          "title": "Konsistenz, Stabilit\\\"at und strenger Konvergenzbeweis",
+          "line": 115
+        },
+        {
+          "section_id": "subsec:I_5_stabilitaet_ausblick",
+          "title": "Endliche Schrittweitenstabilit\\\"at, Phasenkreis und Energiezuwachs",
+          "line": 202
+        },
+        {
+          "section_id": "sec:I_5_geometrie",
+          "title": "Geometrische Intuition: Richtungsfelder und Konvergenzgeraden",
+          "line": 304
+        },
+        {
+          "section_id": "sec:I_5_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 316
+        },
+        {
+          "section_id": "sec:I_5_algorithmik",
+          "title": "Algorithmik: Generischer Butcher-Tableau-Stepper",
+          "line": 376
+        },
+        {
+          "section_id": "sec:I_5_software",
+          "title": "Softwareumsetzung und Konvergenzpr\\\"ufung",
+          "line": 399
+        },
+        {
+          "section_id": "sec:I_5_experiment",
+          "title": "Experimentelle Verifikation der Konvergenzordnungen",
+          "line": 461
+        },
+        {
+          "section_id": "sec:I_5_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 497
+        },
+        {
+          "section_id": "I.5_s12",
+          "title": "Verst\\\"andnisfragen",
+          "line": 514
+        },
+        {
+          "section_id": "I.5_s13",
+          "title": "Zusammenfassung",
+          "line": 521
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.6",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch06_rk_adaptiv.tex",
+      "line_count": 486,
+      "section_count": 14,
+      "sections": [
+        {
+          "section_id": "sec:I_6_butcher",
+          "title": "Allgemeine Runge-Kutta-Verfahren und Butcher-Tableaus",
+          "line": 20
+        },
+        {
+          "section_id": "sec:I_6_ordnung",
+          "title": "Herleitung der Ordnungsbedingungen aus der Taylor-Entwicklung",
+          "line": 65
+        },
+        {
+          "section_id": "sec:I_6_eingebettet",
+          "title": "Eingebettete Paare (\\texttt{BS3(2)}, \\texttt{DP5(4)}) und FSAL-Prinzip",
+          "line": 115
+        },
+        {
+          "section_id": "I.6_s4",
+          "title": "Das Paar BS3(2) nach Bogacki und Shampine",
+          "line": 150
+        },
+        {
+          "section_id": "I.6_s5",
+          "title": "Das Paar DP5(4) nach Dormand und Prince",
+          "line": 174
+        },
+        {
+          "section_id": "sec:I_6_adaptiv",
+          "title": "Skaliertes Fehlerma{\\ss}, PI-Schrittweitensteuerung und Stabilit\\\"atsgrenzen",
+          "line": 196
+        },
+        {
+          "section_id": "I.6_s7",
+          "title": "I-Regler und PI-Regler f\\\"ur die Schrittweite",
+          "line": 220
+        },
+        {
+          "section_id": "I.6_s8",
+          "title": "Blindstelle von Fehlersch\\\"atzern, Stabilit\\\"atsintervalle und dichte Ausgabe",
+          "line": 241
+        },
+        {
+          "section_id": "sec:I_6_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele",
+          "line": 287
+        },
+        {
+          "section_id": "sec:I_6_algo",
+          "title": "Algorithmik und Referenzimplementierung",
+          "line": 345
+        },
+        {
+          "section_id": "sec:I_6_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 394
+        },
+        {
+          "section_id": "sec:I_6_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 420
+        },
+        {
+          "section_id": "I.6_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 437
+        },
+        {
+          "section_id": "I.6_s14",
+          "title": "Zusammenfassung",
+          "line": 445
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.7",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex",
+      "line_count": 498,
+      "section_count": 12,
+      "sections": [
+        {
+          "section_id": "sec:I_7_stabilitaet",
+          "title": "Steifigkeit, Stabilit\\\"atsfunktion und A-/L-Stabilit\\\"at",
+          "line": 20
+        },
+        {
+          "section_id": "sec:I_7_newton",
+          "title": "Nichtlineare Gleichungssysteme und Newton-Iteration im Zeitschritt",
+          "line": 72
+        },
+        {
+          "section_id": "sec:I_7_radau",
+          "title": "Vollst\\\"andige Herleitung von Radau~IIA",
+          "line": 106
+        },
+        {
+          "section_id": "I.7_s4",
+          "title": "Kollokationspolynom und Quadraturknoten \\texorpdfstring{$c_1, c_2, c_3$}{c1, c2, c3}",
+          "line": 112
+        },
+        {
+          "section_id": "sec:I_7_radau_nd",
+          "title": "Vollst\\\"andige Herleitung von \\texorpdfstring{$R(z) = N(z)/D(z)$}{R(z) = N(z)/D(z)} und L-Stabilit\\\"atsbeweis",
+          "line": 164
+        },
+        {
+          "section_id": "sec:I_7_esdirk_bdf",
+          "title": "ESDIRK-Verfahren und Backward Differentiation Formulas (BDF)",
+          "line": 232
+        },
+        {
+          "section_id": "sec:I_7_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele",
+          "line": 302
+        },
+        {
+          "section_id": "sec:I_7_algo",
+          "title": "Algorithmik und Referenzimplementierung",
+          "line": 343
+        },
+        {
+          "section_id": "sec:I_7_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 392
+        },
+        {
+          "section_id": "sec:I_7_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 437
+        },
+        {
+          "section_id": "I.7_s11",
+          "title": "Verst\\\"andnisfragen",
+          "line": 454
+        },
+        {
+          "section_id": "I.7_s12",
+          "title": "Zusammenfassung",
+          "line": 462
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.8",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch08_dae_zwangsbedingungen.tex",
+      "line_count": 381,
+      "section_count": 10,
+      "sections": [
+        {
+          "section_id": "sec:I_8_index1",
+          "title": "Semi-explizite DAEs, Residualform und Index~1",
+          "line": 21
+        },
+        {
+          "section_id": "sec:I_8_index",
+          "title": "Das kartesische Pendel: Index~3, Indexreduktion und Constraint Drift",
+          "line": 79
+        },
+        {
+          "section_id": "I.8_s3",
+          "title": "Constraint Drift, tangentiale Driftursache und Baumgarte-Stabilisierung",
+          "line": 117
+        },
+        {
+          "section_id": "sec:I_8_rattle",
+          "title": "Projektionsverfahren und symplektisches \\texttt{RATTLE}",
+          "line": 150
+        },
+        {
+          "section_id": "sec:I_8_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele",
+          "line": 197
+        },
+        {
+          "section_id": "sec:I_8_algo",
+          "title": "Algorithmik und Referenzimplementierung",
+          "line": 251
+        },
+        {
+          "section_id": "sec:I_8_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 296
+        },
+        {
+          "section_id": "sec:I_8_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 311
+        },
+        {
+          "section_id": "I.8_s9",
+          "title": "Verst\\\"andnisfragen",
+          "line": 328
+        },
+        {
+          "section_id": "I.8_s10",
+          "title": "Zusammenfassung",
+          "line": 336
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.9",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch09_hybride_systeme.tex",
+      "line_count": 343,
+      "section_count": 10,
+      "sections": [
+        {
+          "section_id": "sec:I_9_hybrid",
+          "title": "Hybride Automaten, Zeitereignisse und Zustandsereignisse",
+          "line": 21
+        },
+        {
+          "section_id": "sec:I_9_detektion",
+          "title": "Nullstellen-Isolierung, Brent-Suche und Ereignisfehlerschranke",
+          "line": 47
+        },
+        {
+          "section_id": "sec:I_9_saltation",
+          "title": "Saltationsmatrix: Sensitivit\\\"at \\\"uber Diskontinuit\\\"aten",
+          "line": 80
+        },
+        {
+          "section_id": "sec:I_9_filippov_zeno",
+          "title": "Filippov-Gleitbewegungen, Chattering und Zeno-Ph\\\"anomene",
+          "line": 122
+        },
+        {
+          "section_id": "sec:I_9_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele",
+          "line": 157
+        },
+        {
+          "section_id": "sec:I_9_algo",
+          "title": "Algorithmik und Referenzimplementierung",
+          "line": 198
+        },
+        {
+          "section_id": "sec:I_9_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 255
+        },
+        {
+          "section_id": "sec:I_9_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 281
+        },
+        {
+          "section_id": "I.9_s9",
+          "title": "Verst\\\"andnisfragen",
+          "line": 298
+        },
+        {
+          "section_id": "I.9_s10",
+          "title": "Zusammenfassung",
+          "line": 306
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "I.10",
+      "unit_kind": "chapter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/ch10_pde_mol_auswahl.tex",
+      "line_count": 373,
+      "section_count": 12,
+      "sections": [
+        {
+          "section_id": "sec:I_10_mol",
+          "title": "Klassifikation von PDEs und Method of Lines (FD/MOL)",
+          "line": 23
+        },
+        {
+          "section_id": "I.10_s2",
+          "title": "Finite Differenzen, diskrete Eigenwerte und Stabilit\\\"atsgrenze",
+          "line": 50
+        },
+        {
+          "section_id": "sec:I_10_fvm",
+          "title": "Finite Volumen, CFL-Bedingung, Dispersion und TVD",
+          "line": 97
+        },
+        {
+          "section_id": "I.10_s4",
+          "title": "Upwind vs.\\ Lax--Wendroff, modifizierte PDE und Minmod-TVD",
+          "line": 121
+        },
+        {
+          "section_id": "I.10_s5",
+          "title": "Kurzer Ausblick auf Finite Elemente (FEM) und gekoppelten Wirbeltransport",
+          "line": 154
+        },
+        {
+          "section_id": "sec:I_10_auswahl",
+          "title": "\\\"Uberblick \\\"uber alternative Simulationsparadigmen und Verfahrenswahl",
+          "line": 171
+        },
+        {
+          "section_id": "sec:I_10_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele",
+          "line": 205
+        },
+        {
+          "section_id": "sec:I_10_algo",
+          "title": "Algorithmik und Referenzimplementierung",
+          "line": 239
+        },
+        {
+          "section_id": "sec:I_10_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 283
+        },
+        {
+          "section_id": "sec:I_10_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 308
+        },
+        {
+          "section_id": "I.10_s11",
+          "title": "Verst\\\"andnisfragen",
+          "line": 325
+        },
+        {
+          "section_id": "I.10_s12",
+          "title": "Zusammenfassung",
+          "line": 333
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.1",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "line_count": 398,
+      "section_count": 13,
+      "sections": [
+        {
+          "section_id": "sec:II_1_architektur",
+          "title": "Separation of Concerns in Simulationsarchitekturen",
+          "line": 18
+        },
+        {
+          "section_id": "sec:II_1_rhs",
+          "title": "Zustandslose vs.\\ zustandsbehaftete RHS-Vertr\\\"age",
+          "line": 33
+        },
+        {
+          "section_id": "subsec:II_1_python_contracts",
+          "title": "Formale Python-Datenvertr\\\"age (\\texttt{ivp.py})",
+          "line": 67
+        },
+        {
+          "section_id": "subsec:II_1_cpp_contract",
+          "title": "C++20-Schnittstellenvertrag: \\texttt{std::span} und Null-Allokations-Garantie",
+          "line": 79
+        },
+        {
+          "section_id": "sec:II_1_events",
+          "title": "Event-Protokolle und deterministisches Dispatch",
+          "line": 93
+        },
+        {
+          "section_id": "sec:II_1_geometrie",
+          "title": "Geometrische und quantitative Intuition: Vertragsbruch im Test",
+          "line": 106
+        },
+        {
+          "section_id": "sec:II_1_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 119
+        },
+        {
+          "section_id": "sec:II_1_algorithmik",
+          "title": "Algorithmik: Automatische Vertrags- und Invarianzpr\\\"ufung",
+          "line": 153
+        },
+        {
+          "section_id": "sec:II_1_software",
+          "title": "Softwareumsetzung: Python und C++20 (\\texttt{rhs\\_vertrag.cpp})",
+          "line": 175
+        },
+        {
+          "section_id": "sec:II_1_experiment",
+          "title": "Experimentelle Verifikation der Schnittstellenvertr\\\"age",
+          "line": 300
+        },
+        {
+          "section_id": "sec:II_1_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 328
+        },
+        {
+          "section_id": "II.1_s12",
+          "title": "Verst\\\"andnisfragen",
+          "line": 345
+        },
+        {
+          "section_id": "II.1_s13",
+          "title": "Zusammenfassung",
+          "line": 352
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.2",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "line_count": 356,
+      "section_count": 14,
+      "sections": [
+        {
+          "section_id": "sec:II_2_schrittschleife",
+          "title": "Feste Schrittschleifen, Randklemmung und Unterlaufschutz",
+          "line": 18
+        },
+        {
+          "section_id": "sec:II_2_adaptive",
+          "title": "Adaptive Schrittsteuerung, FSAL und Sch\\\"atzer-Grenzen",
+          "line": 33
+        },
+        {
+          "section_id": "subsec:II_2_fsal",
+          "title": "FSAL-Stufenwiederverwendung und Datenpfad bei Ablehnung",
+          "line": 39
+        },
+        {
+          "section_id": "subsec:II_2_regler",
+          "title": "Toleranzskalierung, Fehlerma{\\ss} und Reglertypen (I vs.\\ PI)",
+          "line": 54
+        },
+        {
+          "section_id": "subsec:II_2_blindspot",
+          "title": "Blinde Flecken eingebetteter Sch\\\"atzer",
+          "line": 81
+        },
+        {
+          "section_id": "sec:II_2_hermite",
+          "title": "Dichte Ausgabe, kubische Hermite-Interpolation und Intervallschranken",
+          "line": 96
+        },
+        {
+          "section_id": "sec:II_2_geometrie",
+          "title": "Geometrische Intuition: FSAL-Adaption und dichte Ausgabe",
+          "line": 139
+        },
+        {
+          "section_id": "sec:II_2_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 148
+        },
+        {
+          "section_id": "sec:II_2_algorithmik",
+          "title": "Algorithmik: Produktionstaugliche adaptive FSAL-Schleife",
+          "line": 184
+        },
+        {
+          "section_id": "sec:II_2_software",
+          "title": "Softwareumsetzung und experimentelle Verifikation",
+          "line": 211
+        },
+        {
+          "section_id": "sec:II_2_experiment",
+          "title": "Experimentelle Gegenproben: Taylor-Schranke und Pulsadaption",
+          "line": 260
+        },
+        {
+          "section_id": "sec:II_2_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 288
+        },
+        {
+          "section_id": "II.2_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 305
+        },
+        {
+          "section_id": "II.2_s14",
+          "title": "Zusammenfassung",
+          "line": 312
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.3",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "line_count": 339,
+      "section_count": 15,
+      "sections": [
+        {
+          "section_id": "sec:II_3_implicit",
+          "title": "Implizite Stufengleichungen, ESDIRK, Radau~IIA und BDF",
+          "line": 18
+        },
+        {
+          "section_id": "subsec:II_3_esdirk",
+          "title": "R\\\"uckw\\\"arts-Euler, ESDIRK~3/2a und gemeinsame Stufenmatrix",
+          "line": 22
+        },
+        {
+          "section_id": "subsec:II_3_radau",
+          "title": "Dreistufiges Radau~IIA, L-Stabilit\\\"at und Innenfehler",
+          "line": 46
+        },
+        {
+          "section_id": "subsec:II_3_bdf",
+          "title": "Variable-Schrittweite-BDF und der Neustart nach Unstetigkeiten",
+          "line": 56
+        },
+        {
+          "section_id": "sec:II_3_newton",
+          "title": "Volles vs.\\ vereinfachtes Newton-Verfahren und Abbruchkriterien",
+          "line": 75
+        },
+        {
+          "section_id": "sec:II_3_jacobian",
+          "title": "Analytische, finite, gef\\\"arbte und automatische Jacobi-Matrizen",
+          "line": 93
+        },
+        {
+          "section_id": "sec:II_3_linear",
+          "title": "Lineare L\\\"oser: Dichte/Band-LU, Cholesky und Krylov-Verfahren",
+          "line": 115
+        },
+        {
+          "section_id": "sec:II_3_geometrie",
+          "title": "Geometrische Intuition: Newton-Defekt und Jacobi-Sparsity",
+          "line": 127
+        },
+        {
+          "section_id": "sec:II_3_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 136
+        },
+        {
+          "section_id": "sec:II_3_algorithmik",
+          "title": "Algorithmik: Adaptiver ESDIRK-Schritt mit Jacobi-Alterung",
+          "line": 172
+        },
+        {
+          "section_id": "sec:II_3_software",
+          "title": "Softwareumsetzung und steifer Vergleichsversuch",
+          "line": 203
+        },
+        {
+          "section_id": "sec:II_3_experiment",
+          "title": "Experimentelle Ergebnisse: Steife Folgeregler, Radau~IIA und BDF",
+          "line": 244
+        },
+        {
+          "section_id": "sec:II_3_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 272
+        },
+        {
+          "section_id": "II.3_s14",
+          "title": "Verst\\\"andnisfragen",
+          "line": 289
+        },
+        {
+          "section_id": "II.3_s15",
+          "title": "Zusammenfassung",
+          "line": 296
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.4",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "line_count": 353,
+      "section_count": 12,
+      "sections": [
+        {
+          "section_id": "sec:II_4_dae",
+          "title": "IDAS-Residualform, Iterationsmatrix und Skalierung",
+          "line": 18
+        },
+        {
+          "section_id": "subsec:II_4_regularitaet",
+          "title": "Regularit\\\"at, singul\\\"are St\\\"orung und versteckte R\\\"ange",
+          "line": 53
+        },
+        {
+          "section_id": "sec:II_4_init",
+          "title": "Konsistente Initialisierung und ged\\\"ampftes Newton-Verfahren",
+          "line": 71
+        },
+        {
+          "section_id": "sec:II_4_index_projektion",
+          "title": "Index-3-Systeme, Projektion, Baumgarte-Stabilisierung und RATTLE",
+          "line": 86
+        },
+        {
+          "section_id": "sec:II_4_geometrie",
+          "title": "Geometrische Intuition: Drift, Baumgarte und RATTLE",
+          "line": 141
+        },
+        {
+          "section_id": "sec:II_4_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 150
+        },
+        {
+          "section_id": "sec:II_4_algorithmik",
+          "title": "Algorithmik: Konsistente Initialisierung und DAE-Residualschritt",
+          "line": 192
+        },
+        {
+          "section_id": "sec:II_4_software",
+          "title": "Softwareumsetzung und experimentelle Verifikation",
+          "line": 215
+        },
+        {
+          "section_id": "sec:II_4_experiment",
+          "title": "Experimentelle Gegenprobe: Drift, Baumgarte und RATTLE",
+          "line": 260
+        },
+        {
+          "section_id": "sec:II_4_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 284
+        },
+        {
+          "section_id": "II.4_s11",
+          "title": "Verst\\\"andnisfragen",
+          "line": 301
+        },
+        {
+          "section_id": "II.4_s12",
+          "title": "Zusammenfassung",
+          "line": 308
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.5",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "line_count": 323,
+      "section_count": 14,
+      "sections": [
+        {
+          "section_id": "sec:II_5_events",
+          "title": "Vorzeichenwechsel, Isolierung und Fehlerbudget",
+          "line": 17
+        },
+        {
+          "section_id": "subsec:II_5_isolierung",
+          "title": "Halboffene Intervallkonvention, Extrema-Teilung und R\\\"uckkehrsuche",
+          "line": 23
+        },
+        {
+          "section_id": "subsec:II_5_budget",
+          "title": "Intervall-Wurzeleinschluss und Zeittoleranz-Budget (\\volref[Anhang~C]{III}{subsec:appC_wurzel})",
+          "line": 37
+        },
+        {
+          "section_id": "sec:II_5_brent_ulp",
+          "title": "Gesch\\\"utzte Brent--Dekker-Suche und asymmetrische ULP-Grenze",
+          "line": 48
+        },
+        {
+          "section_id": "subsec:II_5_ulp_guard",
+          "title": "Das ULP-Problem und der \\texttt{EventBracket}-Vertrag (\\texttt{R89-K-01} / \\texttt{R90-K-01})",
+          "line": 64
+        },
+        {
+          "section_id": "sec:II_5_hybrid_runtime",
+          "title": "Zustandsspr\\\"unge, Dimensionswechsel und Zeno-Schutz",
+          "line": 85
+        },
+        {
+          "section_id": "sec:II_5_geometrie",
+          "title": "Geometrische Intuition: Durchgang, Streifkontakt und ULP-Grenze",
+          "line": 104
+        },
+        {
+          "section_id": "sec:II_5_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 113
+        },
+        {
+          "section_id": "sec:II_5_algorithmik",
+          "title": "Algorithmik: Gesch\\\"utzte Brent-Suche mit \\texttt{EventBracket}",
+          "line": 142
+        },
+        {
+          "section_id": "sec:II_5_software",
+          "title": "Softwareumsetzung und experimentelle Verifikation",
+          "line": 168
+        },
+        {
+          "section_id": "sec:II_5_experiment",
+          "title": "Experimentelle Ergebnisse: Kontakte, Zeno-Bilanz und ULP-Test",
+          "line": 232
+        },
+        {
+          "section_id": "sec:II_5_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 257
+        },
+        {
+          "section_id": "II.5_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 274
+        },
+        {
+          "section_id": "II.5_s14",
+          "title": "Zusammenfassung",
+          "line": 281
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.6",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "line_count": 342,
+      "section_count": 13,
+      "sections": [
+        {
+          "section_id": "sec:II_6_devs",
+          "title": "Zeitskalen, Atomare und Gekoppelte DEVS-Modelle",
+          "line": 18
+        },
+        {
+          "section_id": "subsec:II_6_uhren_race",
+          "title": "Das Versagen reeller Uhren bei gleichzeitigen Ereignissen",
+          "line": 22
+        },
+        {
+          "section_id": "subsec:II_6_formalismus",
+          "title": "Der formale DEVS-Formalismus (Classic und Parallel DEVS)",
+          "line": 31
+        },
+        {
+          "section_id": "sec:II_6_hypertime",
+          "title": "Superdichte Zeit: \\texttt{HyperTime} und kausale Ordnung",
+          "line": 77
+        },
+        {
+          "section_id": "sec:II_6_kopplung",
+          "title": "Deterministischer Scheduler, Lazy Cancellation und Kausalketten",
+          "line": 108
+        },
+        {
+          "section_id": "sec:II_6_geometrie",
+          "title": "Geometrische Intuition: Superdichte Kaskaden und DEVS-Zeitachsen",
+          "line": 127
+        },
+        {
+          "section_id": "sec:II_6_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel",
+          "line": 136
+        },
+        {
+          "section_id": "sec:II_6_algorithmik",
+          "title": "Algorithmik: Parallel-DEVS-Simulator mit \\texttt{HyperTime}",
+          "line": 163
+        },
+        {
+          "section_id": "sec:II_6_software",
+          "title": "Softwareumsetzung und experimentelle Verifikation",
+          "line": 188
+        },
+        {
+          "section_id": "sec:II_6_experiment",
+          "title": "Experimentelle Ergebnisse: Kausalkette und Tie-Break-Invarianz",
+          "line": 244
+        },
+        {
+          "section_id": "sec:II_6_abschluss",
+          "title": "Grenzen, typische Fehlerquellen und \\\"Ubungsaufgaben",
+          "line": 269
+        },
+        {
+          "section_id": "II.6_s12",
+          "title": "Verst\\\"andnisfragen",
+          "line": 286
+        },
+        {
+          "section_id": "II.6_s13",
+          "title": "Zusammenfassung",
+          "line": 293
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.7",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+      "line_count": 439,
+      "section_count": 17,
+      "sections": [
+        {
+          "section_id": "sec:II_7_qss",
+          "title": "Von der Zeitdiskretisierung zur Zustandsquantisierung (QSS1)",
+          "line": 26
+        },
+        {
+          "section_id": "sec:II_7_relativ",
+          "title": "Relative und logarithmische Quantisierung",
+          "line": 59
+        },
+        {
+          "section_id": "sec:II_7_devs",
+          "title": "Exakte DEVS-Abbildung und gleichzeitige Meldungen",
+          "line": 69
+        },
+        {
+          "section_id": "sec:II_7_hysterese",
+          "title": "Warum Hysterese unverzichtbar ist: Der $4/a$-Satz",
+          "line": 84
+        },
+        {
+          "section_id": "sec:II_7_fehlerschranke",
+          "title": "Globale Fehlerschranke: Vom lokalen Quantum zur Bahn",
+          "line": 126
+        },
+        {
+          "section_id": "sec:II_7_hoehere_ordnung",
+          "title": "QSS h\\\"oherer Ordnung (QSS2--QSS4), Gruppen-QSS und Nullstellenisolation",
+          "line": 175
+        },
+        {
+          "section_id": "II.7_s7",
+          "title": "Asymptotische Schrittweite auf dem skalaren Speicher",
+          "line": 192
+        },
+        {
+          "section_id": "II.7_s8",
+          "title": "Ursprungsverschiebung bei externen Ereignissen",
+          "line": 203
+        },
+        {
+          "section_id": "sec:II_7_wurzeln",
+          "title": "Nullstellenisolation, Ausl\\\"oschung, Subnormale und Sturm-Ketten",
+          "line": 213
+        },
+        {
+          "section_id": "II.7_s10",
+          "title": "Zentrale Ableitungsschablonen und Gruppen-QSS",
+          "line": 235
+        },
+        {
+          "section_id": "sec:II_7_geometrie",
+          "title": "Geometrische Anschauung: Ordnung, Hysterese und Kontakt",
+          "line": 242
+        },
+        {
+          "section_id": "sec:II_7_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele von Hand",
+          "line": 251
+        },
+        {
+          "section_id": "sec:II_7_algo",
+          "title": "Algorithmik und Softwareimplementierung",
+          "line": 291
+        },
+        {
+          "section_id": "sec:II_7_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 331
+        },
+        {
+          "section_id": "sec:II_7_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 372
+        },
+        {
+          "section_id": "II.7_s16",
+          "title": "Verst\\\"andnisfragen",
+          "line": 389
+        },
+        {
+          "section_id": "II.7_s17",
+          "title": "Zusammenfassung",
+          "line": 397
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.8",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+      "line_count": 318,
+      "section_count": 15,
+      "sections": [
+        {
+          "section_id": "sec:II_8_cqss_bqss",
+          "title": "Zentrierte und r\\\"uckw\\\"artsgerichtete Quantisierung: \\texttt{CQSS1} und \\texttt{BQSS1}",
+          "line": 20
+        },
+        {
+          "section_id": "II.8_s2",
+          "title": "\\texttt{CQSS1}: Speicherlose Zellmitten f\\\"ur Hamiltonsche Systeme",
+          "line": 26
+        },
+        {
+          "section_id": "II.8_s3",
+          "title": "\\texttt{BQSS1}: Zielwahl auf dem Hysteresegitter ohne Jacobimatrix",
+          "line": 42
+        },
+        {
+          "section_id": "sec:II_8_liqss",
+          "title": "Linearly Implicit QSS (\\texttt{LIQSS1}--\\texttt{LIQSS3}) und Paar-Kopplung (\\texttt{mLIQSS})",
+          "line": 52
+        },
+        {
+          "section_id": "II.8_s5",
+          "title": "Grenze diagonaler Verfahren: Koordinatendrehung und \\texttt{mLIQSS}",
+          "line": 84
+        },
+        {
+          "section_id": "sec:II_8_gen_liqss",
+          "title": "Fehlerformung (\\texttt{eLIQSS}, \\texttt{CheQSS}) und hybride \\texttt{LIQSS-BDF}-Kopplung",
+          "line": 108
+        },
+        {
+          "section_id": "II.8_s7",
+          "title": "\\texttt{eLIQSS} und \\texttt{CheQSS}: Maximale Ausnutzung des Quantenbands",
+          "line": 112
+        },
+        {
+          "section_id": "II.8_s8",
+          "title": "Hybride Zustand-Zeit-Diskretisierung: \\texttt{LIQSS-BDF}",
+          "line": 130
+        },
+        {
+          "section_id": "sec:II_8_geometrie",
+          "title": "Geometrische Anschauung: Steifes Chattering vs.\\ Gleichgewichtssteuerung",
+          "line": 140
+        },
+        {
+          "section_id": "sec:II_8_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele von Hand",
+          "line": 149
+        },
+        {
+          "section_id": "sec:II_8_algo",
+          "title": "Algorithmik und Softwareimplementierung",
+          "line": 175
+        },
+        {
+          "section_id": "sec:II_8_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 222
+        },
+        {
+          "section_id": "sec:II_8_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 247
+        },
+        {
+          "section_id": "II.8_s14",
+          "title": "Verst\\\"andnisfragen",
+          "line": 264
+        },
+        {
+          "section_id": "II.8_s15",
+          "title": "Zusammenfassung",
+          "line": 272
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.9",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch19_ereigniskalender_scheduler.tex",
+      "line_count": 308,
+      "section_count": 15,
+      "sections": [
+        {
+          "section_id": "sec:II_9_kalender",
+          "title": "Schnittstellenvertrag und Komplexit\\\"atsanalyse der Kalenderarbeit",
+          "line": 20
+        },
+        {
+          "section_id": "II.9_s2",
+          "title": "Gesamtkosten eines QSS-Ereignisbeutels",
+          "line": 31
+        },
+        {
+          "section_id": "sec:II_9_architekturen",
+          "title": "Die sieben Kalenderarchitekturen im Detail",
+          "line": 44
+        },
+        {
+          "section_id": "II.9_s4",
+          "title": "Bin\\\"arer Heap mit versionierten Tombstones (\\texttt{BinaryHeapCalendar})",
+          "line": 68
+        },
+        {
+          "section_id": "II.9_s5",
+          "title": "Intrusiver indizierter Heap und $d$-\\\"arer Heap (\\texttt{IndexedHeap}, \\texttt{DaryHeap})",
+          "line": 72
+        },
+        {
+          "section_id": "II.9_s6",
+          "title": "\\texttt{CalendarQueue} nach Brown und dynamische Varianten",
+          "line": 82
+        },
+        {
+          "section_id": "II.9_s7",
+          "title": "\\texttt{LadderQueue} nach Tang, Goh und Thng",
+          "line": 91
+        },
+        {
+          "section_id": "II.9_s8",
+          "title": "\\texttt{BucketCalendar} und zweistufiger \\texttt{HierarchicalCalendar}",
+          "line": 101
+        },
+        {
+          "section_id": "sec:II_9_geometrie",
+          "title": "Geometrische Anschauung und Laufzeitvergleich",
+          "line": 108
+        },
+        {
+          "section_id": "sec:II_9_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele von Hand",
+          "line": 117
+        },
+        {
+          "section_id": "sec:II_9_algo",
+          "title": "Algorithmik und Softwareimplementierung",
+          "line": 146
+        },
+        {
+          "section_id": "sec:II_9_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 196
+        },
+        {
+          "section_id": "sec:II_9_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 239
+        },
+        {
+          "section_id": "II.9_s14",
+          "title": "Verst\\\"andnisfragen",
+          "line": 256
+        },
+        {
+          "section_id": "II.9_s15",
+          "title": "Zusammenfassung",
+          "line": 264
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.10",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch20_pdes_synchronisation.tex",
+      "line_count": 339,
+      "section_count": 15,
+      "sections": [
+        {
+          "section_id": "sec:II_10_pdes",
+          "title": "Logische Prozesse, Kausalit\\\"at und Granularit\\\"at",
+          "line": 20
+        },
+        {
+          "section_id": "sec:II_10_konservativ",
+          "title": "Konservative Synchronisation: Lookahead und CMB-Nullnachrichten",
+          "line": 34
+        },
+        {
+          "section_id": "II.10_s3",
+          "title": "LBTS, Nullnachrichten-Protokoll und Zyklusfreiheit",
+          "line": 40
+        },
+        {
+          "section_id": "sec:II_10_qss_lookahead",
+          "title": "Beweisbare Lookahead-Schranken f\\\"ur QSS1--QSS3 (und Gegenbeispiele)",
+          "line": 57
+        },
+        {
+          "section_id": "sec:II_10_optimistisch",
+          "title": "Optimistische Synchronisation: Time Warp, Rollbacks und GVT",
+          "line": 83
+        },
+        {
+          "section_id": "II.10_s6",
+          "title": "Straggler, Anti-Nachrichten und Drei-Wege-Ausl\\\"oschung",
+          "line": 89
+        },
+        {
+          "section_id": "II.10_s7",
+          "title": "Aggressive vs.\\ Lazy Cancellation und lokale Eind\\\"ammung",
+          "line": 105
+        },
+        {
+          "section_id": "II.10_s8",
+          "title": "Globale Virtuelle Zeit (\\texorpdfstring{$\\GVT$}{GVT}) und Fossil Collection",
+          "line": 130
+        },
+        {
+          "section_id": "sec:II_10_geometrie",
+          "title": "Geometrische Anschauung: Lookahead, Rollback und Partitionierung",
+          "line": 140
+        },
+        {
+          "section_id": "sec:II_10_beispiele",
+          "title": "Durchgerechnete Zahlenbeispiele von Hand",
+          "line": 149
+        },
+        {
+          "section_id": "sec:II_10_algo",
+          "title": "Algorithmik und Softwareimplementierung",
+          "line": 172
+        },
+        {
+          "section_id": "sec:II_10_labor",
+          "title": "Experimentelle Validierung und Rechenlabor",
+          "line": 231
+        },
+        {
+          "section_id": "sec:II_10_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen",
+          "line": 270
+        },
+        {
+          "section_id": "II.10_s14",
+          "title": "Verst\\\"andnisfragen",
+          "line": 287
+        },
+        {
+          "section_id": "II.10_s15",
+          "title": "Zusammenfassung",
+          "line": 295
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.11",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch21_pde_lbm_solver.tex",
+      "line_count": 554,
+      "section_count": 22,
+      "sections": [
+        {
+          "section_id": "sec:II_11_einleitung",
+          "title": "Intuitive Einf\\\"uhrung: Makroskopische Kopplung gegen mesoskopischen Transport",
+          "line": 21
+        },
+        {
+          "section_id": "sec:II_11_klassisch",
+          "title": "Klassische PDE-Datenstrukturen: Stencils, FEM-Lumping und spektrale L\\\"oser",
+          "line": 40
+        },
+        {
+          "section_id": "II.11_s3",
+          "title": "Strukturierte FDM/FVM-Gitter, Geisterzellen und masselose Randknoten",
+          "line": 45
+        },
+        {
+          "section_id": "II.11_s4",
+          "title": "FEM-Matrizen und Massen-Lumping",
+          "line": 57
+        },
+        {
+          "section_id": "II.11_s5",
+          "title": "Schnelle Poisson-L\\\"osung per DST-I und Thom-Wandbedingung",
+          "line": 75
+        },
+        {
+          "section_id": "sec:II_11_d2q9",
+          "title": "Das D2Q9-Gitter, Gleichgewichtsverteilung und Chapman-Enskog-Theorie",
+          "line": 91
+        },
+        {
+          "section_id": "II.11_s7",
+          "title": "Isotropie der Gittertensoren bis zur vierten Ordnung",
+          "line": 117
+        },
+        {
+          "section_id": "II.11_s8",
+          "title": "Makroskopische Momente und BGK-Gleichgewicht",
+          "line": 131
+        },
+        {
+          "section_id": "II.11_s9",
+          "title": "Umrechnung physikalischer Einheiten in Gittereinheiten",
+          "line": 232
+        },
+        {
+          "section_id": "subsec:II_11_hilfs_ode",
+          "title": "Kontinuierliche Hilfs-ODE vs.\\ diskrete LBM-Kollisionsabbildung",
+          "line": 244
+        },
+        {
+          "section_id": "sec:II_11_raender",
+          "title": "Randbedingungen im Vergleich: Bounce-Back, Zou-He und Gleichgewichtsfalle",
+          "line": 253
+        },
+        {
+          "section_id": "II.11_s12",
+          "title": "Halbweg-Bounce-Back mit Ladd-Impulskorrektur (exakt massenerhaltend)",
+          "line": 258
+        },
+        {
+          "section_id": "II.11_s13",
+          "title": "Zou-He-Geschwindigkeitsrandbedingung (Knoten-exakt)",
+          "line": 274
+        },
+        {
+          "section_id": "sec:II_11_algorithmus",
+          "title": "Algorithmische Umsetzung des D2Q9-BGK-L\\\"osers",
+          "line": 297
+        },
+        {
+          "section_id": "sec:II_11_beispiele",
+          "title": "Handrechenbeispiele",
+          "line": 347
+        },
+        {
+          "section_id": "sec:II_11_empirie",
+          "title": "Empirische Verifikation: Viskosit\\\"atskonvergenz, Couette und Massenbilanz",
+          "line": 428
+        },
+        {
+          "section_id": "II.11_s17",
+          "title": "Abklingende Scherwelle (Chapman-Enskog-Nachweis) und Couette-Profil",
+          "line": 433
+        },
+        {
+          "section_id": "II.11_s18",
+          "title": "Angetriebene Kavit\\\"at: M2/M3-Massenerhaltung vs.\\ Zou-He und CEA-Wismar",
+          "line": 441
+        },
+        {
+          "section_id": "sec:II_11_software",
+          "title": "Softwareumsetzung: Python-Referenz und C++20-Kernel",
+          "line": 469
+        },
+        {
+          "section_id": "sec:II_11_grenzen",
+          "title": "Anwendungsleitfaden und Grenzen der LBM",
+          "line": 499
+        },
+        {
+          "section_id": "II.11_s21",
+          "title": "Verst\\\"andnisfragen",
+          "line": 515
+        },
+        {
+          "section_id": "II.11_s22",
+          "title": "Zusammenfassung",
+          "line": 523
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "II.12",
+      "unit_kind": "chapter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/ch22_speicher_parallel_performance.tex",
+      "line_count": 448,
+      "section_count": 17,
+      "sections": [
+        {
+          "section_id": "sec:II_12_einleitung",
+          "title": "Intuitive Einf\\\"uhrung: Die Speicherwand und das Amdahl-Dilemma",
+          "line": 21
+        },
+        {
+          "section_id": "sec:II_12_speicher",
+          "title": "Speicherlayouts (AoS vs.\\ SoA), Cache-Hierarchie und Roofline-Modell",
+          "line": 39
+        },
+        {
+          "section_id": "II.12_s3",
+          "title": "Cache-Verhalten, Zeilenschritt vs.\\ Spaltenschritt und False Sharing",
+          "line": 54
+        },
+        {
+          "section_id": "II.12_s4",
+          "title": "Arithmetische Intensit\\\"at und das Roofline-Modell",
+          "line": 61
+        },
+        {
+          "section_id": "sec:II_12_skalierung",
+          "title": "Skalierungsgesetze: Amdahl, Gustafson und Karp-Flatt-Metrik",
+          "line": 78
+        },
+        {
+          "section_id": "II.12_s6",
+          "title": "Amdahls Gesetz, Gustafsons Gesetz und der experimentell bestimmte serielle Anteil",
+          "line": 101
+        },
+        {
+          "section_id": "II.12_s7",
+          "title": "Python-GIL, Prozesse, Threads und physische Kerne vs.\\ SMT",
+          "line": 140
+        },
+        {
+          "section_id": "sec:II_12_verifikation",
+          "title": "Methodik der Verifikation und Benchmark-Durchf\\\"uhrung",
+          "line": 145
+        },
+        {
+          "section_id": "sec:II_12_algorithmus",
+          "title": "Algorithmische Umsetzung der Skalierungsauswertung",
+          "line": 162
+        },
+        {
+          "section_id": "sec:II_12_beispiele",
+          "title": "Handrechenbeispiele",
+          "line": 201
+        },
+        {
+          "section_id": "sec:II_12_software",
+          "title": "Softwareumsetzung: Skalierungs-Runner und Layout-Benchmark",
+          "line": 271
+        },
+        {
+          "section_id": "sec:II_12_empirie",
+          "title": "Empirische Verifikation: M3-Hardware-Studie und Legacy-MPI/OpenMP-Messungen",
+          "line": 294
+        },
+        {
+          "section_id": "II.12_s13",
+          "title": "Kontrollierte M3-Skalierungsstudie (Intel Core i5-3340M: 2 Kerne, 4 Logische CPUs)",
+          "line": 297
+        },
+        {
+          "section_id": "II.12_s14",
+          "title": "Legacy-HPC-Studien: MPI-D2Q9, Zeilen-/Spaltenstreifen, QSS-Pr\\\"afixe und Xeon/EPYC",
+          "line": 333
+        },
+        {
+          "section_id": "sec:II_12_grenzen",
+          "title": "Anwendungsleitfaden: Performance- und Verifikations-Checkliste",
+          "line": 367
+        },
+        {
+          "section_id": "II.12_s16",
+          "title": "Verst\\\"andnisfragen",
+          "line": 395
+        },
+        {
+          "section_id": "II.12_s17",
+          "title": "Zusammenfassung",
+          "line": 403
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.1",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch23_methodik_vergleichsstudien.tex",
+      "line_count": 485,
+      "section_count": 13,
+      "sections": [
+        {
+          "section_id": "sec:III_1_leitfrage",
+          "title": "Leitfrage: Warum gewinnt kein Verfahren auf jedem System?",
+          "line": 10
+        },
+        {
+          "section_id": "sec:III_1_evidenz",
+          "title": "Evidenzstufen, Fairness-Kriterien und Referenzarchitektur",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_1_fehlerbudget",
+          "title": "Zweistufiges Pr\\\"ufkriterium: Ereignisfolge vor Zahlenbudget",
+          "line": 38
+        },
+        {
+          "section_id": "subsec:III_1_fairness",
+          "title": "Fairness-Protokoll f\\\"ur Laufzeitmessungen",
+          "line": 83
+        },
+        {
+          "section_id": "III.1_s5",
+          "title": "Genauigkeits-Kosten-Pareto-Dominanz",
+          "line": 99
+        },
+        {
+          "section_id": "subsec:III_1_dolan_more",
+          "title": "Dolan--Mor\\'e-Leistungsprofile",
+          "line": 113
+        },
+        {
+          "section_id": "subsec:III_1_suiten",
+          "title": "\\texorpdfstring{Die vier empirischen Vergleichssuiten (1\\,513 Konfigurationen)}{Die vier empirischen Vergleichssuiten (1513 Konfigurationen)}",
+          "line": 139
+        },
+        {
+          "section_id": "sec:III_1_beispiele",
+          "title": "Handrechnungen und Rechenbeispiele",
+          "line": 212
+        },
+        {
+          "section_id": "sec:III_1_python",
+          "title": "Implementierung in Python",
+          "line": 276
+        },
+        {
+          "section_id": "sec:III_1_experimente",
+          "title": "Numerische Experimente und empirische Validierung",
+          "line": 366
+        },
+        {
+          "section_id": "sec:III_1_grenzen",
+          "title": "Grenzen, Fehlermuster und Diagnose-Checkliste",
+          "line": 425
+        },
+        {
+          "section_id": "sec:III_1_zusammenfassung",
+          "title": "Zusammenfassung und gestufte \\\"Ubungsaufgaben",
+          "line": 442
+        },
+        {
+          "section_id": "III.1_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 447
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.2",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch24_argesim_klassische_systeme.tex",
+      "line_count": 363,
+      "section_count": 16,
+      "sections": [
+        {
+          "section_id": "sec:III_2_leitfrage",
+          "title": "Leitfrage: Warum entlarven neun kleine Systeme jedes Verfahren?",
+          "line": 10
+        },
+        {
+          "section_id": "sec:III_2_framework",
+          "title": "Das ARGESIM-Rahmenwerk und mathematische Modellklassen",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_2_c01",
+          "title": "C01 -- Lithium-Cluster-Kinetik (chemisch-reaktives System)",
+          "line": 26
+        },
+        {
+          "section_id": "subsec:III_2_c03",
+          "title": "C03 -- Klasse-E-Leistungsverst\\\"arker (extrem steifes Schaltnetz)",
+          "line": 37
+        },
+        {
+          "section_id": "subsec:III_2_c05",
+          "title": "C05 -- Zwei-Zustands-Hystereseschalter (extreme Steifigkeit + Schalten)",
+          "line": 47
+        },
+        {
+          "section_id": "subsec:III_2_c07",
+          "title": "C07 -- Stiftpendel als geschaltete ODE und Index-3-DAE",
+          "line": 64
+        },
+        {
+          "section_id": "subsec:III_2_c11",
+          "title": "C11 -- Dreiachsiger SCARA-Industrieroboter",
+          "line": 79
+        },
+        {
+          "section_id": "subsec:III_2_c12",
+          "title": "C12 -- Elastische und inelastische Kugelwiege (Newton's Cradle)",
+          "line": 90
+        },
+        {
+          "section_id": "subsec:III_2_c15_c17r_c21",
+          "title": "C15, C17R und C21 -- Pharmakokinetik, Epidemien und Dioden-Zeno-DAE",
+          "line": 101
+        },
+        {
+          "section_id": "sec:III_2_methoden",
+          "title": "Hauptergebnisse, Verfahren und Algorithmen",
+          "line": 127
+        },
+        {
+          "section_id": "sec:III_2_beispiele",
+          "title": "Handrechnungen und Rechenbeispiele",
+          "line": 158
+        },
+        {
+          "section_id": "sec:III_2_python",
+          "title": "Implementierung in Python",
+          "line": 217
+        },
+        {
+          "section_id": "sec:III_2_experimente",
+          "title": "Numerische Experimente und empirische Validierung",
+          "line": 275
+        },
+        {
+          "section_id": "sec:III_2_grenzen",
+          "title": "Grenzen, Fehlermuster und Diagnose-Checkliste",
+          "line": 305
+        },
+        {
+          "section_id": "sec:III_2_zusammenfassung",
+          "title": "Zusammenfassung und gestufte \\\"Ubungsaufgaben",
+          "line": 322
+        },
+        {
+          "section_id": "III.2_s16",
+          "title": "Verst\\\"andnisfragen",
+          "line": 327
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.3",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex",
+      "line_count": 303,
+      "section_count": 10,
+      "sections": [
+        {
+          "section_id": "sec:III_3_modelle",
+          "title": "Formale DES-Kausalit\\\"at und die zehn Benchmarkmodelle",
+          "line": 20
+        },
+        {
+          "section_id": "III.3_s2",
+          "title": "\\texorpdfstring{Superdense-Zeit (\\texttt{HyperTime}) und Konfliktaufl\\\"osung}{Superdense-Zeit (HyperTime) und Konfliktaufloesung}",
+          "line": 24
+        },
+        {
+          "section_id": "subsec:III_3_c09",
+          "title": "C09 -- Zweitank-F\\\"ullstandsregelung mit Fuzzy-Regler (hybrides System)",
+          "line": 55
+        },
+        {
+          "section_id": "sec:III_3_algorithmen",
+          "title": "Hauptergebnisse, Algorithmen und Replikationsschranken",
+          "line": 76
+        },
+        {
+          "section_id": "sec:III_3_beispiele",
+          "title": "Handrechnungen und Rechenbeispiele",
+          "line": 115
+        },
+        {
+          "section_id": "sec:III_3_python",
+          "title": "Implementierung in Python",
+          "line": 156
+        },
+        {
+          "section_id": "sec:III_3_experimente",
+          "title": "Numerische Experimente und empirische Validierung",
+          "line": 209
+        },
+        {
+          "section_id": "sec:III_3_grenzen",
+          "title": "Grenzen, Fehlermuster und Diagnose-Checkliste",
+          "line": 246
+        },
+        {
+          "section_id": "sec:III_3_zusammenfassung",
+          "title": "Zusammenfassung und gestufte \\\"Ubungsaufgaben",
+          "line": 263
+        },
+        {
+          "section_id": "III.3_s10",
+          "title": "Verst\\\"andnisfragen",
+          "line": 268
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.4",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch26_waermeleitung_diffusion_c19r.tex",
+      "line_count": 328,
+      "section_count": 12,
+      "sections": [
+        {
+          "section_id": "sec:III_4_modelle",
+          "title": "Mathematische Modelle: W\\\"armeleitung, Advektion-Dispersion und C19R",
+          "line": 20
+        },
+        {
+          "section_id": "III.4_s2",
+          "title": "W\\\"armeleitung und gekoppelte Zweischicht-Diffusion",
+          "line": 24
+        },
+        {
+          "section_id": "subsec:III_4_green_kern",
+          "title": "2D-Advektions-Dispersions-Gleichung und Green-Kern f\\\"ur C19R",
+          "line": 34
+        },
+        {
+          "section_id": "subsec:III_4_peclet",
+          "title": "Zell-P\\'eclet-Zahl und oszillatorische Vorzeichenwechsel",
+          "line": 71
+        },
+        {
+          "section_id": "subsec:III_4_tvd",
+          "title": "TVD-Flussbegrenzer, Positivit\\\"atsbedingung und RK4-Gegenbeispiel",
+          "line": 81
+        },
+        {
+          "section_id": "subsec:III_4_grid_peaceman",
+          "title": "Quellskalierung, Zellverankerung und Peaceman-Bohrlochformel",
+          "line": 91
+        },
+        {
+          "section_id": "sec:III_4_beispiele",
+          "title": "Handrechnungen und Rechenbeispiele",
+          "line": 131
+        },
+        {
+          "section_id": "sec:III_4_python",
+          "title": "Implementierung in Python",
+          "line": 175
+        },
+        {
+          "section_id": "sec:III_4_experimente",
+          "title": "Numerische Experimente und empirische Validierung",
+          "line": 240
+        },
+        {
+          "section_id": "sec:III_4_grenzen",
+          "title": "Grenzen, Fehlermuster und Diagnose-Checkliste",
+          "line": 271
+        },
+        {
+          "section_id": "sec:III_4_zusammenfassung",
+          "title": "Zusammenfassung und gestufte \\\"Ubungsaufgaben",
+          "line": 288
+        },
+        {
+          "section_id": "III.4_s12",
+          "title": "Verst\\\"andnisfragen",
+          "line": 293
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.5",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex",
+      "line_count": 364,
+      "section_count": 16,
+      "sections": [
+        {
+          "section_id": "sec:III_5_modelle",
+          "title": "Physikalische Formulierungen von CP2: D2Q9-LBM gegen Vorticity-MoL",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_5_d2q9",
+          "title": "Inkompressible D2Q9-BGK-Formulierung und Reynolds-Skalierung",
+          "line": 23
+        },
+        {
+          "section_id": "subsec:III_5_bc",
+          "title": "Randbedingungen und Massenerhaltung",
+          "line": 48
+        },
+        {
+          "section_id": "subsec:III_5_vorticity",
+          "title": "Vorticity-Streamfunction-Formulierung als kontinuierliches Referenzmodell",
+          "line": 53
+        },
+        {
+          "section_id": "sec:III_5_ergebnisse",
+          "title": "Hauptergebnisse: Mehrparadigmen-Vergleich, QSS-Kampagne und Hankel-Anlauf",
+          "line": 66
+        },
+        {
+          "section_id": "subsec:III_5_ghia",
+          "title": "Station\\\"are Konvergenz gegen Ghia (1982) und Modellabstand",
+          "line": 69
+        },
+        {
+          "section_id": "subsec:III_5_komponenten_qss",
+          "title": "19 Komponenten-QSS-L\\\"oser, Rank-24-ROM und M2-Korrektur",
+          "line": 76
+        },
+        {
+          "section_id": "subsec:III_5_transient_hankel",
+          "title": "\\texorpdfstring{Zeit-Transfer, Grob-Fein-Kopplung (PR \\#96/\\#97) und gleitendes Hankel-Blending}{Zeit-Transfer, Grob-Fein-Kopplung (PR 96/97) und gleitendes Hankel-Blending}",
+          "line": 87
+        },
+        {
+          "section_id": "subsec:III_5_string",
+          "title": "CP2/3 -- Gezupfte Saite im gemeinsamen Vergleichsrahmen",
+          "line": 111
+        },
+        {
+          "section_id": "sec:III_5_beispiele",
+          "title": "Handrechnungen und Rechenbeispiele",
+          "line": 125
+        },
+        {
+          "section_id": "sec:III_5_python",
+          "title": "Implementierung in Python",
+          "line": 166
+        },
+        {
+          "section_id": "sec:III_5_experimente",
+          "title": "Numerische Experimente und empirische Validierung",
+          "line": 232
+        },
+        {
+          "section_id": "subsec:III_5_negative_transfer",
+          "title": "Negative Verlaufs- und Modal-Reduktions-Befunde im Zeittransfer",
+          "line": 274
+        },
+        {
+          "section_id": "sec:III_5_grenzen",
+          "title": "Grenzen, Fehlermuster und Diagnose-Checkliste",
+          "line": 306
+        },
+        {
+          "section_id": "sec:III_5_zusammenfassung",
+          "title": "Zusammenfassung und gestufte \\\"Ubungsaufgaben",
+          "line": 323
+        },
+        {
+          "section_id": "III.5_s16",
+          "title": "Verst\\\"andnisfragen",
+          "line": 328
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.6",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch28_parallelisierungsstudien.tex",
+      "line_count": 302,
+      "section_count": 13,
+      "sections": [
+        {
+          "section_id": "sec:III_6_leitfrage",
+          "title": "Leitfrage: Warum bremst Parallelisierung ein Programm auf ein Zwanzigstel?",
+          "line": 10
+        },
+        {
+          "section_id": "sec:III_6_theorie",
+          "title": "Skalierungsgesetze, Overhead-Metriken und Hardware-Realit\\\"at",
+          "line": 20
+        },
+        {
+          "section_id": "III.6_s3",
+          "title": "Amdahl, Gustafson, Overhead und Karp-Flatt-Kriterium",
+          "line": 24
+        },
+        {
+          "section_id": "subsec:III_6_architektur",
+          "title": "Physische Kerne vs.~SMT, GIL und Speicherlayout (AoS vs.~SoA)",
+          "line": 41
+        },
+        {
+          "section_id": "sec:III_6_ergebnisse",
+          "title": "Hauptergebnisse: Verifizierte Lokalstudien und Cluster-Skalierungen",
+          "line": 52
+        },
+        {
+          "section_id": "subsec:III_6_lokal",
+          "title": "Lokalstudie auf 2 physischen Kernen / 4 SMT-CPUs",
+          "line": 55
+        },
+        {
+          "section_id": "subsec:III_6_cluster",
+          "title": "Cluster-Skalierungsstudien (EPYC~9V45 und Xeon~8370C)",
+          "line": 68
+        },
+        {
+          "section_id": "sec:III_6_beispiele",
+          "title": "Handrechnungen und Rechenbeispiele",
+          "line": 99
+        },
+        {
+          "section_id": "sec:III_6_python",
+          "title": "Implementierung in Python",
+          "line": 157
+        },
+        {
+          "section_id": "sec:III_6_experimente",
+          "title": "Numerische Experimente und empirische Validierung",
+          "line": 211
+        },
+        {
+          "section_id": "sec:III_6_grenzen",
+          "title": "Grenzen, Fehlermuster und Diagnose-Checkliste",
+          "line": 243
+        },
+        {
+          "section_id": "sec:III_6_zusammenfassung",
+          "title": "Zusammenfassung und gestufte \\\"Ubungsaufgaben",
+          "line": 261
+        },
+        {
+          "section_id": "III.6_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 266
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.7",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch29_sciml_grundlagen_c18.tex",
+      "line_count": 348,
+      "section_count": 11,
+      "sections": [
+        {
+          "section_id": "sec:III_7_theorie",
+          "title": "Klassische Systemidentifikation vs.\\ neuronale Netze",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_7_arx",
+          "title": "Lineare ARX-Identifikation und konditionsstabile QR-L\\\"osung",
+          "line": 26
+        },
+        {
+          "section_id": "subsec:III_7_nn_rollout",
+          "title": "Statische vs.\\ rekurrente neuronale Netze und Fehlerfortpflanzung",
+          "line": 61
+        },
+        {
+          "section_id": "subsec:III_7_inductive_bias",
+          "title": "Induktive Biases und das SciML-Amortisationsgesetz",
+          "line": 114
+        },
+        {
+          "section_id": "sec:III_7_geometrie",
+          "title": "Geometrische Intuition und C18-Identifikationsl\\\"ucke (Niveau~C)",
+          "line": 135
+        },
+        {
+          "section_id": "sec:III_7_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel (Niveau~D)",
+          "line": 151
+        },
+        {
+          "section_id": "sec:III_7_algo_code",
+          "title": "Algorithmik und Softwareimplementierung (Ebenen~E--F)",
+          "line": 202
+        },
+        {
+          "section_id": "sec:III_7_labor",
+          "title": "Experimentelle Validierung und negative Resultate (Niveau~G)",
+          "line": 244
+        },
+        {
+          "section_id": "sec:III_7_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen (Niveau~H)",
+          "line": 290
+        },
+        {
+          "section_id": "III.7_s10",
+          "title": "Verst\\\"andnisfragen",
+          "line": 307
+        },
+        {
+          "section_id": "III.7_s11",
+          "title": "Zusammenfassung",
+          "line": 315
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.8",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch30_neural_operators.tex",
+      "line_count": 358,
+      "section_count": 11,
+      "sections": [
+        {
+          "section_id": "sec:III_8_theorie",
+          "title": "Mathematische Theorie der Neural Operators",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_8_fno",
+          "title": "Operatorlernen auf Funktionenr\\\"aumen und Fourier Neural Operator (FNO)",
+          "line": 24
+        },
+        {
+          "section_id": "subsec:III_8_taxonomy",
+          "title": "Systematik der zehn Neural-Operator-Klassen",
+          "line": 75
+        },
+        {
+          "section_id": "subsec:III_8_coupled_diffusion",
+          "title": "Herleitung des gekoppelten Zweifeld-Diffusionsoperators (Leitbeispiel LB-07)",
+          "line": 104
+        },
+        {
+          "section_id": "sec:III_8_geometrie",
+          "title": "Geometrische Intuition und Gesamtvergleich (Niveau~C)",
+          "line": 146
+        },
+        {
+          "section_id": "sec:III_8_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnete Handbeispiele (Niveau~D)",
+          "line": 162
+        },
+        {
+          "section_id": "sec:III_8_algo_code",
+          "title": "Algorithmik und Softwareimplementierung (Ebenen~E--F)",
+          "line": 205
+        },
+        {
+          "section_id": "sec:III_8_labor",
+          "title": "Experimentelle Validierung und negative Resultate (Niveau~G)",
+          "line": 254
+        },
+        {
+          "section_id": "sec:III_8_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen (Niveau~H)",
+          "line": 295
+        },
+        {
+          "section_id": "III.8_s10",
+          "title": "Verst\\\"andnisfragen",
+          "line": 312
+        },
+        {
+          "section_id": "III.8_s11",
+          "title": "Zusammenfassung",
+          "line": 320
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.9",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex",
+      "line_count": 332,
+      "section_count": 12,
+      "sections": [
+        {
+          "section_id": "sec:III_9_theorie",
+          "title": "Rollout-Stabilit\\\"at, OOD-Schranken, UQ und Hybridarchitektur",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_9_rollout",
+          "title": "Langzeitstabilit\\\"at im autoregressiven Rollout",
+          "line": 24
+        },
+        {
+          "section_id": "subsec:III_9_ood",
+          "title": "Informationstheoretische und modale OOD-Grenzen",
+          "line": 40
+        },
+        {
+          "section_id": "subsec:III_9_uq",
+          "title": "Split-Conformal Uncertainty Quantification (UQNO)",
+          "line": 69
+        },
+        {
+          "section_id": "subsec:III_9_hybrid",
+          "title": "Fehlergesicherte hybride Solver, Projektion und duale Zertifikate",
+          "line": 98
+        },
+        {
+          "section_id": "sec:III_9_geometrie",
+          "title": "Geometrische Intuition: Rollout-Explosion, UQ und Hybrid-Schutz (Niveau~C)",
+          "line": 140
+        },
+        {
+          "section_id": "sec:III_9_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel (Niveau~D)",
+          "line": 156
+        },
+        {
+          "section_id": "sec:III_9_algo_code",
+          "title": "Algorithmik und Softwareimplementierung (Ebenen~E--F)",
+          "line": 199
+        },
+        {
+          "section_id": "sec:III_9_labor",
+          "title": "Experimentelle Validierung und negative Resultate (Niveau~G)",
+          "line": 248
+        },
+        {
+          "section_id": "sec:III_9_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen (Niveau~H)",
+          "line": 274
+        },
+        {
+          "section_id": "III.9_s11",
+          "title": "Verst\\\"andnisfragen",
+          "line": 291
+        },
+        {
+          "section_id": "III.9_s12",
+          "title": "Zusammenfassung",
+          "line": 299
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.10",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex",
+      "line_count": 369,
+      "section_count": 14,
+      "sections": [
+        {
+          "section_id": "sec:III_10_pod_galerkin",
+          "title": "Modellreduktion: POD, Eckart--Young--Mirsky und Galerkin-ROM",
+          "line": 20
+        },
+        {
+          "section_id": "subsec:III_10_pod",
+          "title": "Snapshot-POD und das Optimalit\\\"atstheorem von Eckart--Young--Mirsky",
+          "line": 24
+        },
+        {
+          "section_id": "subsec:III_10_galerkin",
+          "title": "Galerkin-Projektion und modale Darstellungen",
+          "line": 74
+        },
+        {
+          "section_id": "sec:III_10_estimation",
+          "title": "Beobachtbarkeit, Luenberger-Beobachter und Kalman-Filter",
+          "line": 102
+        },
+        {
+          "section_id": "subsec:III_10_observability",
+          "title": "Beobachtbarkeitsanalyse: Kalman-Matrix vs.\\ Hautus/PBH-Kriterium",
+          "line": 106
+        },
+        {
+          "section_id": "subsec:III_10_luenberger",
+          "title": "Luenberger-Beobachter und Polvorgabe",
+          "line": 132
+        },
+        {
+          "section_id": "subsec:III_10_kalman",
+          "title": "Diskreter Kalman-Filter mit Joseph-Form und Extended Kalman Filter",
+          "line": 152
+        },
+        {
+          "section_id": "sec:III_10_geometrie",
+          "title": "Geometrische Intuition: POD-Abfall und Filter-Konvergenz (Niveau~C)",
+          "line": 180
+        },
+        {
+          "section_id": "sec:III_10_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel (Niveau~D)",
+          "line": 194
+        },
+        {
+          "section_id": "sec:III_10_algo_code",
+          "title": "Algorithmik und Softwareimplementierung (Ebenen~E--F)",
+          "line": 239
+        },
+        {
+          "section_id": "sec:III_10_labor",
+          "title": "Experimentelle Validierung und Grenzen (Niveau~G)",
+          "line": 297
+        },
+        {
+          "section_id": "sec:III_10_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen (Niveau~H)",
+          "line": 310
+        },
+        {
+          "section_id": "III.10_s13",
+          "title": "Verst\\\"andnisfragen",
+          "line": 327
+        },
+        {
+          "section_id": "III.10_s14",
+          "title": "Zusammenfassung",
+          "line": 335
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.11",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch33_mpc_kranregelung_c13.tex",
+      "line_count": 329,
+      "section_count": 12,
+      "sections": [
+        {
+          "section_id": "sec:III_11_theorie",
+          "title": "Mathematische Herleitung von MPC und St\\\"orgr\\\"o{\\ss}enkompensation",
+          "line": 21
+        },
+        {
+          "section_id": "subsec:III_11_c13_model",
+          "title": "Das C13-Kranmodell und Zero-Order-Hold-Diskretisierung",
+          "line": 25
+        },
+        {
+          "section_id": "subsec:III_11_qp",
+          "title": "Kondensiertes quadratisches Programm (QP) mit Box- und Ratenbeschr\\\"ankungen",
+          "line": 54
+        },
+        {
+          "section_id": "subsec:III_11_offset_free",
+          "title": "St\\\"orgr\\\"o{\\ss}ensch\\\"atzung und Offset-free MPC",
+          "line": 82
+        },
+        {
+          "section_id": "subsec:III_11_surrogate_mpc",
+          "title": "Neural Operators als Pr\\\"adiktionsmodelle und Mismatch-Fallback",
+          "line": 113
+        },
+        {
+          "section_id": "sec:III_11_geometrie",
+          "title": "Geometrische Intuition: St\\\"orkompensation und Mismatch-Rettung (Niveau~C)",
+          "line": 130
+        },
+        {
+          "section_id": "sec:III_11_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel (Niveau~D)",
+          "line": 146
+        },
+        {
+          "section_id": "sec:III_11_algo_code",
+          "title": "Algorithmik und Softwareimplementierung (Ebenen~E--F)",
+          "line": 196
+        },
+        {
+          "section_id": "sec:III_11_labor",
+          "title": "Experimentelle Validierung und negative Resultate (Niveau~G)",
+          "line": 245
+        },
+        {
+          "section_id": "sec:III_11_schluss",
+          "title": "Grenzen, Fehlerquellen, Verst\\\"andnisfragen und \\\"Ubungen (Niveau~H)",
+          "line": 275
+        },
+        {
+          "section_id": "III.11_s11",
+          "title": "Verst\\\"andnisfragen",
+          "line": 292
+        },
+        {
+          "section_id": "III.11_s12",
+          "title": "Zusammenfassung",
+          "line": 300
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "III.12",
+      "unit_kind": "chapter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/ch34_methodenwahl_forschungsfragen.tex",
+      "line_count": 266,
+      "section_count": 7,
+      "sections": [
+        {
+          "section_id": "sec:III_12_theorie",
+          "title": "Qualifikation, Budgetsensitivit\\\"at und Leistungsprofile",
+          "line": 18
+        },
+        {
+          "section_id": "subsec:III_12_score_proof",
+          "title": "Normierter Benchmark-Score und Gewichtsempfindlichkeit",
+          "line": 22
+        },
+        {
+          "section_id": "subsec:III_12_dolan_more",
+          "title": "Dolan--Mor\\'e-Leistungsprofile und Pareto-Fronten",
+          "line": 44
+        },
+        {
+          "section_id": "sec:III_12_geometrie",
+          "title": "Geometrische Intuition: Die Methodenwahl-Landkarte (Niveau~C)",
+          "line": 55
+        },
+        {
+          "section_id": "sec:III_12_handrechnung",
+          "title": "Vollst\\\"andig durchgerechnetes Handbeispiel (Niveau~D)",
+          "line": 73
+        },
+        {
+          "section_id": "III.12_s6",
+          "title": "Verst\\\"andnisfragen",
+          "line": 216
+        },
+        {
+          "section_id": "III.12_s7",
+          "title": "Zusammenfassung",
+          "line": 224
+        }
+      ],
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer C",
+        "Reviewer G",
+        "Reviewer J",
+        "Reviewer K",
+        "Reviewer D",
+        "Reviewer E"
+      ],
+      "didactic_criteria_count": 15
+    },
+    {
+      "unit_id": "FM-1",
+      "unit_kind": "frontmatter",
+      "volume": "band1",
+      "source_path": "book/canonical/band1/00_frontmatter.tex",
+      "line_count": 109,
+      "assigned_reviewers": [
+        "Reviewer B",
+        "Reviewer I",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "FM-2",
+      "unit_kind": "frontmatter",
+      "volume": "band2",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "line_count": 93,
+      "assigned_reviewers": [
+        "Reviewer B",
+        "Reviewer I",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "FM-3",
+      "unit_kind": "frontmatter",
+      "volume": "band3",
+      "source_path": "book/canonical/band3/00_frontmatter.tex",
+      "line_count": 101,
+      "assigned_reviewers": [
+        "Reviewer B",
+        "Reviewer I",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appA_notation_glossar",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appA_notation_glossar.tex",
+      "line_count": 261,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appB_argesim_katalog_migration",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appB_argesim_katalog_migration.tex",
+      "line_count": 351,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appC_beweise_vertraege",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appC_beweise_vertraege.tex",
+      "line_count": 441,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appD_neural_operators_tabellen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appD_neural_operators_tabellen.tex",
+      "line_count": 229,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_band1_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_band1_loesungen.tex",
+      "line_count": 299,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_band1_p1_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_band1_p1_loesungen.tex",
+      "line_count": 366,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_band2_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_band2_loesungen.tex",
+      "line_count": 433,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_band2_p1_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "line_count": 379,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_band3_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_band3_loesungen.tex",
+      "line_count": 275,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_band3_p1_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_band3_p1_loesungen.tex",
+      "line_count": 432,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appE_loesungen",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appE_loesungen.tex",
+      "line_count": 87,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    },
+    {
+      "unit_id": "appF_literatur_und_rechenstand",
+      "unit_kind": "appendix",
+      "volume": "appendices",
+      "source_path": "book/canonical/appendices/appF_literatur_und_rechenstand.tex",
+      "line_count": 124,
+      "assigned_reviewers": [
+        "Reviewer A",
+        "Reviewer B",
+        "Reviewer J",
+        "Reviewer K"
+      ]
+    }
+  ],
+  "exercise_alignment": {
+    "total_chapter_exercises": 142,
+    "covered_in_appE": 142,
+    "explicit_aufgref_or_ref_count": 142,
+    "explicit_sol_label_count": 142,
+    "missing_in_appE": [],
+    "orphan_in_appE": [],
+    "missing_aufgref_or_ref_tag": [],
+    "aligned": true
+  },
+  "citation_integrity": {
+    "bib_files": [
+      "book/canonical/bib_band2.bib",
+      "book/canonical/bib_band3.bib",
+      "book/canonical/bib_core.bib"
+    ],
+    "defined_bib_keys": 113,
+    "cited_keys_count": 113,
+    "missing_bib_keys": [],
+    "missing_details": {},
+    "integrity_ok": true
+  },
+  "findings_validation": {
+    "error_count": 0,
+    "errors": [],
+    "dedup_stats": {
+      "input_count": 0,
+      "output_count": 0,
+      "merged_groups": 0,
+      "duplicates_collapsed": 0
+    },
+    "deduplicated_findings": []
+  }
+}

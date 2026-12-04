@@ -9,13 +9,14 @@
     "baseline": "97a2016",
     "wp_m8_01_02": "1cd18a6",
     "pr106_merge": "28cab1c",
-    "wp_m8_03_repaired_w07_verified": "a84b939"
+    "wp_m8_03_repaired_w07_verified": "a84b939",
+    "wp_m8_02_resource_controller": "87fc1d9"
   },
-  "last_updated_utc": "2026-12-04T22:49:46Z",
+  "last_updated_utc": "2026-12-04T23:03:38Z",
   "current_milestone": "M8",
-  "next_executable_task": "Step B: Complete missing reviews/m8_band1_p1_review.md via ba0762a3",
+  "next_executable_task": "M8 Independent Critic + Auditor Acceptance before M9",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-04T22:49:46Z",
+    "timestamp_utc": "2026-12-04T23:03:38Z",
     "effective_state": "ORANGE",
     "raw_state": "ORANGE",
     "limits": {
@@ -31,15 +32,15 @@
     "hysteresis_seconds": 120.0,
     "safer_state_elapsed_seconds": 0.0,
     "sample": {
-      "timestamp_utc": "2026-12-04T22:49:46Z",
+      "timestamp_utc": "2026-12-04T23:03:38Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 285612,
-      "mem_available_kib": 1404340,
-      "mem_available_gib": 1.3393,
-      "mem_free_gib": 0.2724,
+      "mem_free_kib": 323252,
+      "mem_available_kib": 1076408,
+      "mem_available_gib": 1.0265,
+      "mem_free_gib": 0.3083,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 21572,
-      "swap_used_gib": 0.9335,
+      "swap_free_kib": 156,
+      "swap_used_gib": 0.9539,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -51,21 +52,21 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7662682005.0
+            "total": 7663050407.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7202748042.0
+            "total": 7203059492.0
           }
         },
         "cpu": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.0,
+            "avg60": 0.04,
             "avg300": 0.0,
-            "total": 7999276891.0
+            "total": 8002612244.0
           },
           "full": {
             "avg10": 0.0,
@@ -76,22 +77,22 @@
         },
         "io": {
           "some": {
-            "avg10": 0.0,
-            "avg60": 0.02,
-            "avg300": 0.18,
-            "total": 23220329032.0
+            "avg10": 0.34,
+            "avg60": 1.22,
+            "avg300": 0.55,
+            "total": 23226899766.0
           },
           "full": {
-            "avg10": 0.0,
-            "avg60": 0.02,
-            "avg300": 0.16,
-            "total": 18775200757.0
+            "avg10": 0.32,
+            "avg60": 1.14,
+            "avg300": 0.52,
+            "total": 18781373832.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 114082,
-        "pswpout": 418213,
+        "pswpin": 114267,
+        "pswpout": 423648,
         "oom_kill": 4,
         "pswpin_delta": 0,
         "pswpout_delta": 0,
@@ -122,7 +123,7 @@
         "oom": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=1.339 in [0.75, 1.5)"
+        "mem_available_gib=1.026 in [0.75, 1.5)"
       ]
     }
   },
@@ -140,25 +141,49 @@
     ]
   },
   "surviving_audit_summary": {
-    "coverage_records_total": 267,
-    "findings_total": 98,
-    "validated_shards_count": 5,
-    "complete_shards_count": 4,
-    "partial_shards_count": 1,
-    "interrupted_pending_shards_count": 2,
+    "coverage_records_total": 337,
+    "findings_raw_total": 131,
+    "findings_deduplicated_total": 131,
+    "deduplicated_findings_by_severity": {
+      "P0": 4,
+      "P1": 85,
+      "P2": 39,
+      "P3": 3
+    },
+    "legacy_svg_audit_total": 114,
+    "validated_shards_count": 7,
+    "complete_shards_count": 7,
+    "partial_shards_count": 0,
+    "interrupted_pending_shards_count": 0,
     "coverage_by_shard": {
       "m8_band1_p1": 66,
       "m8_band1_p2": 48,
       "m8_band2_p1": 67,
       "m8_band2_p2": 56,
-      "m8_band3_p1": 30
+      "m8_band3_p1": 30,
+      "m8_band3_p2": 44,
+      "m8_gesamtausgabe_lb": 26
     },
     "findings_by_shard": {
       "m8_band1_p1": 18,
       "m8_band1_p2": 19,
       "m8_band2_p1": 17,
       "m8_band2_p2": 20,
-      "m8_band3_p1": 24
+      "m8_band3_p1": 24,
+      "m8_band3_p2": 14,
+      "m8_gesamtausgabe_lb": 19
+    },
+    "consolidated_artifacts": {
+      "coverage_index": "docs/quality/didactic_excellence/coverage/coverage_index.json",
+      "findings_db_v11": "docs/quality/didactic_excellence/findings/findings_db_v11.json",
+      "legacy_svg_audit": "docs/quality/didactic_excellence/figure_audit/legacy_svg_audit.json",
+      "baseline_workflows": [
+        "docs/quality/didactic_excellence/evidence/m8_w01_report.json",
+        "docs/quality/didactic_excellence/evidence/m8_w02_report.json",
+        "docs/quality/didactic_excellence/evidence/m8_w05_report.json",
+        "docs/quality/didactic_excellence/evidence/m8_w08_report.json"
+      ],
+      "baseline_gates_dir": "docs/quality/didactic_excellence/gates"
     }
   },
   "milestones": {
@@ -181,17 +206,17 @@
           "note": "PR #106 reconciled (28cab1c), Codex P2/P3 findings repaired and W07 verified (a84b939)."
         },
         "WP-M8-04": {
-          "status": "in_progress",
-          "note": "Full 100% page-by-page read-only audit across Band I-III, Appendices, and Gesamtausgabe. Reconciled after OOM interruption; 4 shards complete, 1 partial, 2 interrupted_pending.",
+          "status": "awaiting_verification",
+          "note": "Full 100% page-by-page read-only audit completed across all 7 shards (337 coverage records, 131 raw/deduplicated findings, 114 legacy SVGs audited). Consolidated and awaiting M8 Critic + Auditor acceptance before M9.",
           "shards": {
             "m8_band1_p1": {
-              "status": "partial_missing_review_md",
+              "status": "validated_complete",
               "coverage_records": 66,
               "findings_count": 18,
               "coverage_valid": true,
               "findings_valid": true,
-              "review_md_present": false,
-              "resume_agent_id": "ba0762a3"
+              "review_md_present": true,
+              "completed_by_agent": "ba0762a3"
             },
             "m8_band1_p2": {
               "status": "validated_complete",
@@ -227,20 +252,22 @@
               "review_md_present": true
             },
             "m8_band3_p2": {
-              "status": "interrupted_pending",
-              "coverage_records": 0,
-              "findings_count": 0,
-              "coverage_valid": false,
-              "findings_valid": false,
-              "review_md_present": false
+              "status": "validated_complete",
+              "coverage_records": 44,
+              "findings_count": 14,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": true,
+              "completed_by_agent": "ffc54ab8"
             },
             "m8_gesamtausgabe_lb": {
-              "status": "interrupted_pending",
-              "coverage_records": 0,
-              "findings_count": 0,
-              "coverage_valid": false,
-              "findings_valid": false,
-              "review_md_present": false
+              "status": "validated_complete",
+              "coverage_records": 26,
+              "findings_count": 19,
+              "coverage_valid": true,
+              "findings_valid": true,
+              "review_md_present": true,
+              "completed_by_agent": "8add2d57"
             }
           }
         }
