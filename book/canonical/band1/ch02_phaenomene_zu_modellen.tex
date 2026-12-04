@@ -151,6 +151,58 @@ F\"ur das mechanische Pendel (LB-04, Grundlage von ARGESIM~C07) mit Punktmasse $
 \end{equation}
 Alternativ in kartesischen Koordinaten $\statevec{r} = (x, y)\transpose$ beschreibt man dieselbe Physik \"uber die Zwangsbedingung konstanter Stangenl\"ange $g(x,y) = x^2 + y^2 - \ell^2 = 0$ und eine Zwangskraft mit Lagrange-Multiplikator $\lambda$, was in \kapref{ch:I_8} auf ein klassisches DAE-Problem f\"uhrt.
 
+\subsection{Br\"uckenkran mit pendelnder Last: Euler--Lagrange-Modell (Leitbeispiel LB-05)}
+\label{subsec:I_2_c13_kran}
+
+Verbinden wir nun den horizontal bewegten Wagen (LB-01) mit dem schwingenden Pendel (LB-04), entsteht unser zentrales mechatronisches Leitbeispiel~LB-05: der Br\"uckenkran mit pendelnder Last nach dem ARGESIM-Benchmark~C13 (\texttt{argesim\_benchmarks/models/c13\_crane.py}, Gesamt\"ubersicht in \volref[Kapitel~III.11]{III}{ch:III_11}). Eine motorisierte Laufkatze der Masse $m_c = 10{,}0\unit{kg}$ bewegt sich reibungsbehaftet entlang einer waagerechten Br\"uckenschiene (viskose Schienenreibung $d_c = 0{,}5\unit{N\,s/m}$, im Bremsfall $d_{c,\mathrm{Brake}} = 10^5\unit{N\,s/m}$). An der Katze h\"angt an einem starren, masselosen Seil konstanter L\"ange $r = 5{,}0\unit{m}$ eine Nutzlast der Masse $m_l = 100{,}0\unit{kg}$ unter der Erdbeschleunigung $g = 9{,}81\unit{m/s^2}$ mit Luft- bzw.\ Gelenkd\"ampfung $d_l = 0{,}001\unit{kg/s}$.
+
+\textbf{Systemskizze, Freischnitt und Koordinatenkonvention:} Wir legen den Ursprung in die Ruheposition der Laufkatze auf Schienenh\"ohe ($y = 0$). Die verallgemeinerten Koordinaten sind die horizontale Katzenposition $x_c(t)$ (in $\unit{m}$, positiv nach rechts) und der Seilausschlagwinkel $\alpha(t)$ (in $\unit{rad}$, gemessen im Gegenuhrzeigersinn von der abw\"arts gerichteten Vertikalen). Damit lautet die Lage der Last in der Ebene:
+\begin{equation}
+  x_l = x_c + r\sin\alpha, \qquad y_l = -r\cos\alpha.
+  \label{eq:I_2_c13_kinematik}
+\end{equation}
+Im Freischnitt greifen an der Laufkatze die horizontale Antriebskraft $f_c$ nach rechts, die Schienenreibung $-d_c\dot{x}_c$ nach links sowie die vom Seil auf die Katze \"ubertragene R\"uckstellkraft $(F_{\mathrm{Seil}}\sin\alpha,\; -F_{\mathrm{Seil}}\cos\alpha)\transpose$ an (mit Schienen-Normalkraft in vertikaler Richtung). An der Last wirken nach unten die Gewichtskraft $m_l g$, horizontal nach rechts die \"au{\ss}ere Wind- bzw.\ St\"orkraft $f_d(t)$, die geschwindigkeitsproportionale Lastd\"ampfung $-d_l(\dot{x}_l, \dot{y}_l)\transpose$ sowie die schr\"ag nach oben zur Katze ziehende Seilkraft $F_{\mathrm{Seil}}(-\sin\alpha, \cos\alpha)\transpose$.
+
+\textbf{Kinetische und potenzielle Energie:} Ableiten von~\eqref{eq:I_2_c13_kinematik} nach der Zeit ergibt die kartesischen Lastgeschwindigkeiten $\dot{x}_l = \dot{x}_c + r\dot{\alpha}\cos\alpha$ und $\dot{y}_l = r\dot{\alpha}\sin\alpha$. Summieren wir die Bewegungsenergien von Katze und Last und nutzen $\cos^2\alpha + \sin^2\alpha = 1$, erhalten wir die gesamte kinetische Energie $T$ und die potenzielle Lageenergie $V = m_l g y_l$:
+\begin{align}
+  T(x_c, \alpha, \dot{x}_c, \dot{\alpha})
+  &= \frac{1}{2}m_c\dot{x}_c^2 + \frac{1}{2}m_l\Bigl((\dot{x}_c + r\dot{\alpha}\cos\alpha)^2 + (r\dot{\alpha}\sin\alpha)^2\Bigr) \nonumber\\
+  &= \frac{1}{2}(m_c + m_l)\dot{x}_c^2 + m_l r\dot{x}_c\dot{\alpha}\cos\alpha + \frac{1}{2}m_l r^2\dot{\alpha}^2,
+  \label{eq:I_2_c13_T} \\
+  V(\alpha) &= -m_l g r\cos\alpha.
+  \label{eq:I_2_c13_V}
+\end{align}
+Die Lagrange-Funktion $\mathcal{L} = T - V$ eliminiert die innere Zwangskraft $F_{\mathrm{Seil}}$ automatisch. Die nichtkonservativen eingepr\"agten Kr\"afte erfassen wir \"uber die virtuelle Arbeit $\delta W = (f_c - d_c\dot{x}_c)\delta x_c + f_d\,\delta x_l - d_l(\dot{x}_l\,\delta x_l + \dot{y}_l\,\delta y_l)$ (mit Rayleigh-Dissipationsfunktion $\mathcal{D} = \frac{1}{2}d_c\dot{x}_c^2 + \frac{1}{2}d_l(\dot{x}_l^2 + \dot{y}_l^2)$). Mit $\delta x_l = \delta x_c + r\cos\alpha\,\delta\alpha$ und $\delta y_l = r\sin\alpha\,\delta\alpha$ folgen die verallgemeinerten Kr\"afte:
+\begin{align*}
+  Q_{x_c} &= f_c - d_c\dot{x}_c + f_d - d_l(\dot{x}_c + r\dot{\alpha}\cos\alpha), \\
+  Q_\alpha &= f_d r\cos\alpha - d_l(r\dot{x}_c\cos\alpha + r^2\dot{\alpha}).
+\end{align*}
+
+\textbf{Euler--Lagrange-Gleichungen und gekoppelte Massenmatrix:} Aus $\dderiv{}{t}\bigl(\pderiv{\mathcal{L}}{\dot{q}_i}\bigr) - \pderiv{\mathcal{L}}{q_i} = Q_i$ f\"ur $q_1 = x_c$ und $q_2 = \alpha$ entstehen mit $\pderiv{T}{\alpha} = -m_l r\dot{x}_c\dot{\alpha}\sin\alpha$ (welcher sich beim Ausdifferenzieren von $\dderiv{}{t}(m_l r\dot{x}_c\cos\alpha)$ gerade gegen $-m_l r\dot{x}_c\dot{\alpha}\sin\alpha$ weghebt) die beiden gekoppelten Bewegungsgleichungen:
+\begin{align*}
+  (m_c + m_l)\tddot{x}_c + m_l r\cos\alpha\,\tddot{\alpha}
+  &= m_l r\dot{\alpha}^2\sin\alpha + Q_{x_c}, \\
+  m_l r\cos\alpha\,\tddot{x}_c + m_l r^2\,\tddot{\alpha}
+  &= -m_l g r\sin\alpha + Q_\alpha.
+\end{align*}
+Die symmetrische $2\times 2$-Massenmatrix $\mat{M}(\alpha) = \begin{pmatrix} m_c + m_l & m_l r\cos\alpha \\ m_l r\cos\alpha & m_l r^2 \end{pmatrix}$ besitzt die strikt positive Determinante $\det\mat{M}(\alpha) = m_l r^2(m_c + m_l\sin^2\alpha) > 0$. Aufl\"osen nach $(\tddot{x}_c, \tddot{\alpha})\transpose$ mittels Cramerscher Regel und K\"urzen gemeinsamer Faktoren von $\cos^2\alpha + \sin^2\alpha = 1$ liefert exakt die nichtlineare mechanische ODE von \texttt{c13\_nonlinear\_rhs}:
+\begin{subequations}
+\label{eq:I_2_c13_ode}
+\begin{align}
+  \tddot{x}_c &= \frac{-d_c\dot{x}_c + f_c + f_d\sin^2\alpha + m_l\sin\alpha\,(r\dot{\alpha}^2 + g\cos\alpha) - d_l\dot{x}_c\sin^2\alpha}{M_{x_c}(\alpha)},
+  \label{eq:I_2_c13_xdd} \\
+  \tddot{\alpha} &= \frac{1}{M_\alpha(\alpha)}\Biggl[\left(\frac{m_c}{m_l}f_d - f_c + d_c\dot{x}_c\right)r\cos\alpha - \bigl(g(m_c + m_l) + m_l r\dot{\alpha}^2\cos\alpha\bigr)r\sin\alpha \nonumber\\
+  &\qquad\qquad - d_l\left(\frac{m_c}{m_l}\bigl(r\dot{x}_c\cos\alpha + r^2\dot{\alpha}\bigr) + r^2\dot{\alpha}\sin^2\alpha\right)\Biggr],
+  \label{eq:I_2_c13_add}
+\end{align}
+\end{subequations}
+mit den zustandsabh\"angigen Tr\"agheitstermen $M_{x_c}(\alpha) = m_c + m_l\sin^2\alpha$ und $M_\alpha(\alpha) = r^2(m_c + m_l\sin^2\alpha)$. F\"ur das vollst\"andige 5-Zustands-Anlagenmodell von ARGESIM~C13 tritt noch das Antriebsverhalten erster Ordnung ($\tau_a = 0{,}25\unit{s}$) hinzu:
+\begin{equation}
+  \tdot{f}_c = -\frac{1}{\tau_a}\bigl(f_c - f_{c,\mathrm{soll}}\bigr) = -4\bigl(f_c - f_{c,\mathrm{soll}}\bigr).
+  \label{eq:I_2_c13_actuator}
+\end{equation}
+Zur Punktprobe am Zustand $(x_c, \dot{x}_c, \alpha, \dot{\alpha}, f_c) = (1{,}0\unit{m};\; 0{,}5\unit{m/s};\; -\pi/6\unit{rad};\; -0{,}2\unit{rad/s};\; 160{,}0\unit{N})$ mit $f_{c,\mathrm{soll}} = 160{,}0\unit{N}$ und Windlast $f_d = -800{,}0\unit{N}$ ergeben sich $M_{x_c} = 35{,}0\unit{kg}$, $M_\alpha = 875{,}0\unit{kg\,m^2}$, $\tddot{x}_c \approx -13{,}5724\unit{m/s^2}$, $\tddot{\alpha} \approx +1{,}9462\unit{rad/s^2}$ und $\tdot{f}_c = 0\unit{N/s}$; ein numerischer Vergleich der direkten Lagrange-Matrixl\"osung mit \texttt{c13\_nonlinear\_rhs} best\"atigt \"ubereinstimmende Ableitungen bis auf Maschinengenauigkeit ($< 10^{-13}$). Wie man dieses f\"unfdimensionale System um die Ruhelage linearisiert und welche Eigenfrequenzen entstehen, untersuchen wir in \kapref{ch:I_4} (\abschnref{subsec:I_4_c13_zustandsraum}).
+
 \subsection{Heizstab als ODE, DAE, PDE und Zwei-Block-Beobachtbarkeit}
 \label{subsec:I_2_heizstab_klassen}
 
@@ -359,11 +411,29 @@ def verify_conservation_and_residuals() -> dict[str, object]:
     y_star = c01_steady_state(params)
     deriv_star = c01_rhs(params)(0.0, y_star)
     assert max(abs(d) for d in deriv_star) < 1e-12
+
+    # 4. LB-05: Euler-Lagrange-Loesung vs. c13_nonlinear_rhs (Abweichung < 1e-13)
+    import math
+    from argesim_benchmarks.models.c13_crane import C13Parameters, c13_nonlinear_rhs
+    p = C13Parameters()
+    st = (1.0, 0.5, -math.pi / 6.0, -0.2, 160.0)
+    s, c = math.sin(st[2]), math.cos(st[2])
+    m11, m12, m22 = p.mc + p.ml, p.ml * p.r * c, p.ml * p.r**2
+    det_m = m11 * m22 - m12 * m12
+    fd_val, fc_des = -800.0, 160.0
+    r1 = p.ml * p.r * s * st[3]**2 + st[4] - p.dc * st[1] + fd_val - p.dl * (st[1] + p.r * c * st[3])
+    r2 = -p.ml * p.g * p.r * s + fd_val * p.r * c - p.dl * (p.r * c * st[1] + p.r**2 * st[3])
+    xc_dd_el = (m22 * r1 - m12 * r2) / det_m
+    al_dd_el = (m11 * r2 - m12 * r1) / det_m
+    c13_deriv = c13_nonlinear_rhs(p, fc_desired=fc_des, fd=fd_val)(0.0, st)
+    c13_res = max(abs(xc_dd_el - c13_deriv[1]), abs(al_dd_el - c13_deriv[3]))
+    assert c13_res < 1e-13
     return {
         "rate_residuals": rate_residuals,
         "lb01_balance": (e0, e_tot, e_tot - e0, ediss),
         "c01_steady": y_star,
         "c01_rhs": deriv_star,
+        "c13_lagrange_residual": c13_res,
     }
 
 

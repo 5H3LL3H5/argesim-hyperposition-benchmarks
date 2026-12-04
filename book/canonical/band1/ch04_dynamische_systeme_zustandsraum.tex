@@ -172,6 +172,48 @@ Nach dem Satz von Hartman--Grobman \"ubertr\"agt sich das Phasenportr\"at der Li
 
 Eine Ruhelage $\statevec{y}^\ast$ hei{\ss}t \textbf{stabil im Sinne von Ljapunow}, wenn zu jedem $\varepsilon > 0$ ein $\delta > 0$ existiert, sodass $\norm{\statevec{y}_0 - \statevec{y}^\ast} < \delta \implies \norm{\statevec{y}(t) - \statevec{y}^\ast} < \varepsilon$ f\"ur alle $t \ge 0$; gilt zus\"atzlich $\lim_{t\to\infty} \statevec{y}(t) = \statevec{y}^\ast$, hei{\ss}t sie \textbf{asymptotisch stabil}. F\"ur den unged\"ampften Federwagen ($m\tddot{q} + kq = 0$) liefert die positiv definite Energiefunktion $V(q, v) = \tfrac{1}{2}(m v^2 + k q^2)$ wegen $\tdot{V} = 0$ sofort Ljapunow-Stabilit\"at (geschlossene Ellipsen). Bei positiver D\"ampfung ($c > 0$) gilt $\tdot{V} = -c v^2 \le 0$ und die Eigenwerte von $ms^2 + cs + k = 0$ haben strikt negative Realteile --- die Ruhelage ist asymptotisch stabil. F\"ur das ged\"ampfte lineare Pendel $\tddot{\varphi} + 2\gamma\tdot{\varphi} + \angfreq_0^2\varphi = 0$ ($0 < \gamma < \angfreq_0$) verl\"angert sich der Abstand gleichgerichteter Nulldurchg\"ange auf $T = \frac{2\pi}{\sqrt{\angfreq_0^2 - \gamma^2}}$, w\"ahrend zwei aufeinanderfolgende Amplitudenspitzen um den Faktor $e^{-\gamma T}$ abnehmen.
 
+\subsection{Zustandsraum und Linearisierung des Br\"uckenkrans (Leitbeispiel LB-05)}
+\label{subsec:I_4_c13_zustandsraum}
+
+Als f\"unfdimensionales Anwendungsbeispiel f\"uhren wir die in \abschnref{subsec:I_2_c13_kran} hergeleiteten Euler--Lagrange-Gleichungen~\eqref{eq:I_2_c13_ode} samt Antriebsverz\"ogerung~\eqref{eq:I_2_c13_actuator} nach \satzref{satz:I_4_ordnungsreduktion} in die Zustandsraumform erster Ordnung \"uber. Mit dem Zustandsvektor $\statevec{x} = (x_c,\; \dot{x}_c,\; \alpha,\; \dot{\alpha},\; f_c)\transpose \in \R^5$, dem Stellkraft-Sollwert $u = f_{c,\mathrm{soll}}$ und der Lastst\"orkraft $f_d$ gelten $\tdot{x}_1 = x_2$, $\tdot{x}_3 = x_4$, $\tdot{x}_5 = -4(x_5 - u)$ sowie die nichtlinearen Beschleunigungen~\eqref{eq:I_2_c13_xdd}--\eqref{eq:I_2_c13_add}.
+
+\textbf{Gleichgewichtsfamilie:} Setzen wir f\"ur den freien Kran ($u = 0$, $f_d = 0$) alle Zeitableitungen gleich null ($\tdot{\statevec{x}} = \zero$), erzwingen die erste, dritte und f\"unfte Komponente sofort $\dot{x}_c^\ast = 0$, $\dot{\alpha}^\ast = 0$ sowie $f_c^\ast = 0$. Aus~\eqref{eq:I_2_c13_add} folgt dann $\sin\alpha^\ast = 0$. Weil die waagerechte Katzenposition $x_c$ selbst in keiner einzigen rechten Seite vorkommt (Translationsinvarianz l\"angs der Br\"uckenschiene), existiert keine isolierte Punktlage, sondern eine einparametrige \textbf{Gleichgewichtsfamilie}:
+\begin{equation}
+  \statevec{x}^\ast(x_{c,0}) = (x_{c,0},\; 0,\; 0,\; 0,\; 0)\transpose, \qquad x_{c,0} \in \R,
+  \label{eq:I_4_c13_equilibria}
+\end{equation}
+bei frei w\"ahlbarer Ruheposition $x_{c,0}$ und herabh\"angender Last ($\alpha^\ast = 0$), daneben die instabile \"Uberkopf-Gleichgewichtsfamilie bei $\alpha^\ast = \pm\pi$. (Greift im geregelten Betrieb eine konstante Windlast $f_d \neq 0$ an, h\"alt eine Gegenkraft $u_{\mathrm{ss}} = -f_d$ die Katze bei $x_{c,0}$ im Gleichgewicht, w\"ahrend sich das Seil auf $\sin\alpha_{\mathrm{ss}} \approx f_d/(m_l g)$ schr\"ag stellt.)
+
+\textbf{Analytische Linearisierung um $\alpha = 0$, $\dot{\alpha} = 0$:} Um kleine Pendelwinkel ($\abs{\alpha} \ll 1$) zu analysieren, ersetzen wir in~\eqref{eq:I_2_c13_ode} $\sin\alpha = \alpha + \bigO(\alpha^3)$, $\cos\alpha = 1 + \bigO(\alpha^2)$, $\sin^2\alpha = \bigO(\alpha^2)$ sowie $\dot{\alpha}^2 = \bigO(2)$. Damit vereinfachen sich die Tr\"agheitsterme auf $M_{x_c}(0) = m_c$ und $M_\alpha(0) = r^2 m_c$, und die Jacobi-Matrix entlang der Ruhelage~\eqref{eq:I_4_c13_equilibria} liefert das lineare Zustandsraummodell $\tdot{\statevec{x}} = \mat{A}_c\statevec{x} + \mat{B}_c u + \mat{B}_{d,c} f_d$ (identisch zu \texttt{c13\_linear\_rhs} und dem Ausgangspunkt von \volref[Kapitel~III.11]{III}{ch:III_11}):
+\begin{equation}
+  \mat{A}_c = \begin{pmatrix}
+    0 & 1 & 0 & 0 & 0 \\
+    0 & -\frac{d_c}{m_c} & \frac{g m_l}{m_c} & 0 & \frac{1}{m_c} \\
+    0 & 0 & 0 & 1 & 0 \\
+    0 & \frac{d_c/m_c - d_l/m_l}{r} & -\frac{g(1 + m_l/m_c)}{r} & -\frac{d_l}{m_l} & -\frac{1}{r m_c} \\
+    0 & 0 & 0 & 0 & -4
+  \end{pmatrix}, \quad
+  \mat{B}_c = \begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \\ 4 \end{pmatrix}, \quad
+  \mat{B}_{d,c} = \begin{pmatrix} 0 \\ 0 \\ 0 \\ \frac{1}{r m_l} \\ 0 \end{pmatrix}.
+  \label{eq:I_4_c13_linear}
+\end{equation}
+F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\unit{kg}$, $r = 5{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$, $d_c = 0{,}5\unit{N\,s/m}$, $d_l = 0{,}001\unit{kg/s}$) nehmen die nichtverschwindenden Eintr\"age von $\mat{A}_c$ die konkreten Werte $a_{22} = -0{,}05\unit{s^{-1}}$, $a_{23} = +98{,}1\unit{m/s^2}$, $a_{25} = 0{,}1\unit{kg^{-1}}$, $a_{42} = +0{,}009998\unit{(m\,s)^{-1}}$, $a_{43} = -21{,}582\unit{s^{-2}}$, $a_{44} = -10^{-5}\unit{s^{-1}}$, $a_{45} = -0{,}02\unit{(kg\,m)^{-1}}$, $a_{55} = -4{,}0\unit{s^{-1}}$ sowie $b_{d,4} = 0{,}002\unit{(kg\,m)^{-1}}$ an.
+
+\textbf{Spektrale Zerlegung und Pendeleigenfrequenz:} Das charakteristische Polynom $\det(\lambda\eye_5 - \mat{A}_c) = 0$ spaltet sofort in physikalisch durchsichtige Moden auf:
+\begin{enumerate}
+  \item \emph{Starrk\"orper-Eigenwert $\lambda_1 = 0$:} Weil die erste Spalte von $\mat{A}_c$ vollst\"andig verschwindet, besitzt $\mat{A}_c$ den Eigenwert $\lambda_1 = 0$ zum Eigenvektor $\statevec{e}_1 = (1, 0, 0, 0, 0)\transpose$. Eine Verschiebung der Katze $x_c \mapsto x_c + \Delta x$ erf\"ahrt ohne Positionsregler keine r\"ucktreibende Kraft; daher ist die Ruhelage nicht hyperbolisch (\tabref{tab:I_4_klassifikation}), sondern entlang $x_c$ neutral.
+  \item \emph{Antriebspol $\lambda_5 = -4{,}0\unit{s^{-1}}$:} Die letzte Zeile von $\mat{A}_c$ entkoppelt dreieckig und liefert unmittelbar die Aktuator-Zeitkonstante $\tau_a = 1/4 = 0{,}25\unit{s}$.
+  \item \emph{Unged\"ampfte Schlingereigenfrequenz $\omega_{\mathrm{sway}}$:} Vernachl\"assigen wir zun\"achst die Reibungen ($d_c = 0$, $d_l = 0$) und setzen $f_c = 0$, reduziert sich der mittlere $3\times 3$-Block $(\dot{x}_c, \alpha, \dot{\alpha})$ auf das charakteristische Polynom $\lambda\bigl(\lambda^2 + \frac{g}{r}(1 + \frac{m_l}{m_c})\bigr) = 0$. Die rein imagin\"aren Eigenwerte $\lambda_{3,4} = \pm\mathrm{i}\,\omega_{\mathrm{sway}}$ bestimmen die Kreisfrequenz und Periodendauer des freien Katze-Last-Systems:
+  \begin{equation}
+    \omega_{\mathrm{sway}} = \sqrt{\frac{g}{r}\left(1 + \frac{m_l}{m_c}\right)}
+    = \sqrt{\frac{9{,}81\unit{m/s^2}}{5{,}0\unit{m}}\cdot\left(1 + \frac{100{,}0\unit{kg}}{10{,}0\unit{kg}}\right)}
+    = \sqrt{21{,}582}\unit{rad/s} \approx 4{,}6456\unit{rad/s},
+    \label{eq:I_4_c13_omega}
+  \end{equation}
+  mit Periodendauer $T_{\mathrm{sway}} = 2\pi/\omega_{\mathrm{sway}} \approx 1{,}3525\unit{s}$. Man beachte den starken Massenfaktor $\sqrt{1 + m_l/m_c} = \sqrt{11} \approx 3{,}3166$ gegen\"uber einem fest aufgeh\"angten Pendel gleicher L\"ange ($\sqrt{g/r} \approx 1{,}4007\unit{rad/s}$): Da die zehnmal leichtere Laufkatze auf der Schiene frei mitausweichen kann, schwingen Katze und Last gegenphasig um ihren gemeinsamen Schwerpunkt --- mehr als dreimal so schnell!
+  \item \emph{Einfluss der realen D\"ampfung:} Mit $d_c = 0{,}5\unit{N\,s/m}$ und $d_l = 0{,}001\unit{kg/s}$ spaltet das vollst\"andige Spektrum von $\mat{A}_c$ auf in $\lambda_1 = 0$, eine sehr langsame Abklingmode der gemeinsamen Starrk\"orpertranslation $\lambda_2 \approx -0{,}004555\unit{s^{-1}}$ (n\"aherungsweise $-(d_c+d_l)/(m_c+m_l) = -0{,}501/110$), das schwach ged\"ampfte Schwingungspaar $\lambda_{3,4} \approx (-0{,}02273 \pm 4{,}64557\,\mathrm{i})\unit{s^{-1}}$ sowie $\lambda_5 = -4{,}0\unit{s^{-1}}$.
+\end{enumerate}
+
 \section{Geometrische Intuition: Phasenportr\"ats und Richtungsfelder}
 \label{sec:I_4_geometrie}
 

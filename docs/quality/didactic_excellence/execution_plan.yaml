@@ -205,23 +205,28 @@ milestones:
           - "reviewer_k_editorial"
 
       WP-M9-02:
-        objective: "Implement substantive LB-05 (Crane / C13) Band I thread across ch02, ch04, ch08, ch09 (sketch, FBD, generalized coords, energies, Lagrange, nonlinear/state-space/ODE/DAE, linearization, eigenfrequencies, equilibria)."
+        objective: "Implement substantive LB-05 (Crane / C13) Band I thread across ch02, ch04, ch08, ch09 (sketch, FBD, generalized coords, energies, Lagrange, nonlinear/state-space/ODE/DAE, linearization, eigenfrequencies, equilibria, hybrid events) plus 00_frontmatter.tex consistency polish."
         inputs:
           - "docs/quality/didactic_excellence/leitbeispiele/LB-05.json"
+          - "docs/quality/didactic_excellence/reviews/wp_m9_01b_verification.md"
+          - "docs/quality/didactic_excellence/decisions/operational_tmpdir_and_resource_policy.md"
           - "argesim_benchmarks/models/c13_crane.py"
         dependencies:
           - "WP-M8-03"
           - "WP-M9-01"
+          - "WP-M9-01B"
         assigned_agent: "author_band1"
         file_ownership:
+          - "book/canonical/band1/00_frontmatter.tex"
           - "book/canonical/band1/ch02_phaenomene_zu_modellen.tex"
-          - "book/canonical/band1/ch04_erhaltung_energie_dae.tex"
-          - "book/canonical/band1/ch08_dae_geometrisch.tex"
-          - "book/canonical/band1/ch09_hybride_ereignisse.tex"
+          - "book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex"
+          - "book/canonical/band1/ch08_dae_zwangsbedingungen.tex"
+          - "book/canonical/band1/ch09_hybride_systeme.tex"
         expected_outputs:
           - "Substantive Band I LB-05 sections and derivations with consistent notation and C13 mapping"
+          - "Clarified 00_frontmatter.tex:11 relative period comparison and updated tab:band1_leitbeispiele"
         acceptance_criteria:
-          - "All 13 required Band I LB-05 elements verified in prose by Reviewer A, B, and I."
+          - "All 13 required Band I LB-05 elements verified in prose by Reviewer A, B, and I; Lagrange ODE and linearized matrices match c13_crane.py to < 1e-13."
         verification_assignment:
           - "reviewer_i_leitbeispiel"
           - "reviewer_a_math"
@@ -275,6 +280,43 @@ milestones:
   M10:
     title: "Mathematical and Didactic Deepening (Papula Voice, 8 Levels, 46 Topics, 10 NO Families)"
     work_packages:
+      WP-M10-AGY-01:
+        objective: "Implement Native AGY Review Workflow Integration, W09 Main Delta Orchestration, CI/Event Trigger, Resource Controller persistent hysteresis + /tmp tmpfs + disk capacity telemetry + TMPDIR propagation tests, bounded real E2E verification, and non-authoring Architecture/Reproducibility/Numerical-Didactic verification."
+        inputs:
+          - "docs/quality/didactic_excellence/decisions/operational_tmpdir_and_resource_policy.md"
+          - "docs/quality/didactic_excellence/agent_registry.json"
+          - "tools/review_workflows/common.py"
+          - "tools/review_workflows/resource_controller.py"
+          - "tools/review_workflows/w09_incremental_main_review.py"
+        dependencies:
+          - "WP-M8-02"
+          - "WP-M9-04"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "tools/review_workflows/common.py"
+          - "tools/review_workflows/resource_controller.py"
+          - "tools/review_workflows/w09_incremental_main_review.py"
+          - ".github/workflows/*"
+          - "tests/test_resource_controller.py"
+          - "tests/test_v11_workflows_and_state.py"
+          - "docs/quality/didactic_excellence/decisions/operational_tmpdir_and_resource_policy.md"
+        expected_outputs:
+          - "Native AGY review workflow integration across W01-W10 and W09 main-delta orchestration"
+          - "CI/event trigger wiring for incremental delta checks"
+          - "Persistent hysteresis state, /tmp tmpfs usage telemetry, disk capacity telemetry, and TMPDIR/TMP/TEMP propagation in resource_controller.py and common.py"
+          - "Regression tests in tests/test_resource_controller.py and bounded real E2E verification evidence"
+          - "Non-authoring Architecture, Reproducibility, and Numerical-Didactic verification signoffs"
+        acceptance_criteria:
+          - "Persistent >= 120s hysteresis, /tmp tmpfs + disk capacity telemetry, and TMPDIR/TMP/TEMP propagation pass unit tests."
+          - "Bounded real E2E verification executes cleanly under resource_controller admission without writing to RAM-backed /tmp."
+          - "Independent non-authoring Reviewer F (Architecture), Reviewer L (Reproducibility), Reviewer A/C (Numerical-Didactic) sign off."
+        verification_assignment:
+          - "reviewer_f_architecture"
+          - "reviewer_l_repro"
+          - "reviewer_a_math"
+          - "reviewer_c_numerical"
+
+      WP-M10-01:
       WP-M10-01:
         objective: "Deepen Band I (ch01-ch10, appE_band1*) in natural Papula-inspired German prose with genesis of ideas, full derivations, RK narrative, and worked numerical examples."
         inputs:
