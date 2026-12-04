@@ -1,7 +1,33 @@
-"""Restricted executable semantics for NSA-DEVS research examples."""
+"""Restricted executable semantics, calendars, and PDES engines for NSA-DEVS."""
 
+from .calendars import (
+    BinaryHeapCalendar,
+    BucketCalendar,
+    CalendarEntry,
+    CalendarQueue,
+    CalendarScheduler,
+    CalendarTelemetry,
+    DaryHeapCalendar,
+    EventCalendar,
+    HierarchicalCalendar,
+    IndexedHeapCalendar,
+    LadderQueue,
+    sorted_calendar_classes,
+)
 from .convergence import convergence_table, decay_euler_endpoint, decay_exact
 from .hypertime import HyperTime
+from .pdes import (
+    ConservativePdesEngine,
+    InitialPdesEvent,
+    LogicalProcessSpec,
+    PdesEventRecord,
+    PdesModel,
+    PdesResult,
+    PdesTelemetry,
+    TimeWarpPdesEngine,
+    check_pdes_parity,
+    run_sequential_pdes,
+)
 from .scheduler import (
     DesEvent,
     DesScheduler,
@@ -11,13 +37,35 @@ from .scheduler import (
 )
 
 __all__ = [
+    "BinaryHeapCalendar",
+    "BucketCalendar",
+    "CalendarEntry",
+    "CalendarQueue",
+    "CalendarScheduler",
+    "CalendarTelemetry",
+    "ConservativePdesEngine",
+    "DaryHeapCalendar",
     "DesEvent",
     "DesScheduler",
+    "EventCalendar",
+    "HierarchicalCalendar",
     "HyperTime",
+    "IndexedHeapCalendar",
+    "InitialPdesEvent",
+    "LadderQueue",
+    "LogicalProcessSpec",
+    "PdesEventRecord",
+    "PdesModel",
+    "PdesResult",
+    "PdesTelemetry",
     "ProcessedEvent",
     "RelayResult",
+    "TimeWarpPdesEngine",
+    "check_pdes_parity",
     "convergence_table",
     "decay_euler_endpoint",
     "decay_exact",
     "run_relay_chain",
+    "run_sequential_pdes",
+    "sorted_calendar_classes",
 ]

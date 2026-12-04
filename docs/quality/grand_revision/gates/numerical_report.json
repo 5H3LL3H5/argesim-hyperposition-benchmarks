@@ -1,0 +1,78 @@
+{
+  "gate": "numerical",
+  "exit_code": 0,
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "numerical_verification_unittest",
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_convergence",
+        "tests.test_explicit_solvers",
+        "tests.test_embedded23",
+        "tests.test_qss_solver",
+        "tests.test_advanced_qss",
+        "tests.test_backward_and_log_qss",
+        "tests.test_mixed_qss",
+        "tests.test_qss_high_order_contacts",
+        "tests.test_qss_calendar_regressions",
+        "tests.test_root_solver",
+        "tests.test_dae",
+        "tests.test_pde_method_of_lines",
+        "tests.test_hybrid_runtime",
+        "tests.test_verif_calendars_pdes",
+        "tests.test_verif_m2_solvers",
+        "tests.test_verif_solvers",
+        "tests.test_mms_pde",
+        "tests.test_differential_solvers"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 12.723,
+      "stdout_tail": "",
+      "stderr_tail": ".....................................................................................ss...............................................\n----------------------------------------------------------------------\nRan 134 tests in 12.203s\n\nOK (skipped=2)\n"
+    },
+    {
+      "name": "cpp20_kernels_build_and_test",
+      "command": [
+        "/usr/bin/python3",
+        "/home/lstenzel/argesim-hyperposition-benchmarks/argesim_benchmarks/kernels/build_kernels.py",
+        "--test"
+      ],
+      "exit_code": 0,
+      "raw_returncode": 0,
+      "status": "PASS",
+      "duration_s": 16.685,
+      "stdout_tail": "[pass] cavity_d2q9 -> /home/lstenzel/argesim-hyperposition-benchmarks/build/kernels/cavity_d2q9\n[pass] gruppen_qss34 -> /home/lstenzel/argesim-hyperposition-benchmarks/build/kernels/gruppen_qss34\n[pass] rhs_vertrag -> /home/lstenzel/argesim-hyperposition-benchmarks/build/kernels/rhs_vertrag\n[pass] calendar_bench -> /home/lstenzel/argesim-hyperposition-benchmarks/build/kernels/calendar_bench\n",
+      "stderr_tail": ""
+    }
+  ],
+  "timestamp_utc": "2026-12-03T23:55:50Z",
+  "git_commit": "f5a546d82f9696a572936ae5c60b70c142601371",
+  "hardware": {
+    "logical_cpus": 4,
+    "physical_cores": 2,
+    "ram_total_gib": 7.62,
+    "ram_available_gib": 1.15
+  },
+  "toolchain": {
+    "python": "/usr/bin/python3",
+    "ruff": "/home/lstenzel/.local/bin/ruff",
+    "sciml_python": "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python",
+    "sciml_has_torch": null,
+    "dae_python": "/usr/bin/python3",
+    "dae_has_casadi": false,
+    "gxx": "/usr/bin/g++",
+    "pdftoppm": "/usr/bin/pdftoppm",
+    "pdftotext": "/usr/bin/pdftotext",
+    "xelatex": null,
+    "local_pymupdf": null,
+    "docker": "/usr/bin/docker",
+    "docker_book_image": "argesim-book-toolchain:trixie",
+    "docker_book_image_ready": null
+  },
+  "duration_s": 29.41
+}

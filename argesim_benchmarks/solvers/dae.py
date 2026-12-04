@@ -1,4 +1,4 @@
-"""Optional residual-form index-one DAE integration through SUNDIALS IDAS."""
+"""Residual-form DAE integration (optional IDAS) and native RATTLE solver."""
 
 from __future__ import annotations
 
@@ -17,6 +17,135 @@ class DAEResult:
     algebraic: tuple[Vector, ...]
     derivatives: tuple[Vector, ...]
     max_residual: float
+
+
+def rattle_circle_step(
+    position: Sequence[float],
+    velocity: Sequence[float],
+    step: float,
+    *,
+    acceleration: Sequence[float] = (0.0, -9.81),
+    length: float = 1.0,
+) -> tuple[Vector, Vector]:
+    """Advance a constrained point mass on a circle of radius ``length`` via RATTLE.
+
+    Preserves both the holonomic position constraint ``|q| = length`` and the
+    hidden velocity constraint ``q . v = 0`` to machine precision and remains
+    time-reversible under negated ``step``.
+    """
+    q = _finite_vector(position, name="position")
+    v = _finite_vector(velocity, name="velocity")
+    acc = _finite_vector(acceleration, name="acceleration")
+    if not (len(q) == len(v) == len(acc)) or len(q) < 2:
+        raise ValueError("position, velocity, and acceleration must share dimension >= 2")
+    if isinstance(step, bool) or not math.isfinite(float(step)) or float(step) == 0.0:
+        raise ValueError("step must be finite and non-zero")
+    if isinstance(length, bool) or not math.isfinite(float(length)) or float(length) <= 0.0:
+        raise ValueError("length must be positive and finite")
+    h = float(step)
+    radius = float(length)
+    norm_q = math.hypot(*q)
+    if norm_q == 0.0:
+        raise ValueError("position must be non-zero")
+    unit = tuple(coord / norm_q for coord in q)
+    trial = tuple(
+        coord + h * vel + 0.5 * h * h * force
+        for coord, vel, force in zip(q, v, acc)
+    )
+    proj = math.fsum(val * n for val, n in zip(trial, unit))
+    perp = tuple(val - proj * n for val, n in zip(trial, unit))
+    discriminant = radius * radius - math.fsum(val * val for val in perp)
+    if discriminant <= 0.0:
+        raise IntegrationError("local RATTLE branch is non-unique or unreachable")
+    root = math.sqrt(discriminant)
+    q_next = tuple(val + root * n for val, n in zip(perp, unit))
+    unconstrained_v = tuple(
+        (q_new - q_old) / h + 0.5 * h * force
+        for q_new, q_old, force in zip(q_next, q, acc)
+    )
+    denom = math.fsum(val * val for val in q_next)
+    multiplier = math.fsum(vel * pos for vel, pos in zip(unconstrained_v, q_next)) / denom
+    v_next = tuple(vel - multiplier * pos for vel, pos in zip(unconstrained_v, q_next))
+    if not all(math.isfinite(val) for val in (*q_next, *v_next)):
+        raise IntegrationError("RATTLE step produced non-finite values")
+    return q_next, v_next
+
+
+def solve_rattle_pendulum(
+    *,
+    initial_position: Sequence[float] = (1.0, 0.0),
+    initial_velocity: Sequence[float] = (0.0, 0.0),
+    t_bound: float = 1.0,
+    step: float = 0.01,
+    length: float = 1.0,
+    gravity: float = 9.81,
+    damping: float = 0.0,
+) -> DAEResult:
+    """Solve the Cartesian index-3 pendulum with pure-Python symplectic RATTLE."""
+    q = _finite_vector(initial_position, name="initial_position")
+    v = _finite_vector(initial_velocity, name="initial_velocity")
+    if len(q) != 2 or len(v) != 2:
+        raise ValueError("planar pendulum requires 2D position and velocity")
+    if isinstance(t_bound, bool) or not math.isfinite(float(t_bound)) or float(t_bound) <= 0.0:
+        raise ValueError("t_bound must be positive and finite")
+    if isinstance(step, bool) or not math.isfinite(float(step)) or float(step) <= 0.0:
+        raise ValueError("step must be positive and finite")
+    if isinstance(length, bool) or not math.isfinite(float(length)) or float(length) <= 0.0:
+        raise ValueError("length must be positive and finite")
+    if isinstance(gravity, bool) or not math.isfinite(float(gravity)) or float(gravity) < 0.0:
+        raise ValueError("gravity must be finite and non-negative")
+    if isinstance(damping, bool) or not math.isfinite(float(damping)) or float(damping) < 0.0:
+        raise ValueError("damping must be finite and non-negative")
+
+    radius = float(length)
+    g = float(gravity)
+    drag = float(damping)
+    t_end = float(t_bound)
+    nominal_h = float(step)
+
+    def residuals(pos: Vector, vel: Vector) -> tuple[float, float]:
+        return (
+            0.5 * (math.fsum(c * c for c in pos) - radius * radius),
+            math.fsum(c * w for c, w in zip(pos, vel)),
+        )
+
+    def acc_from(pos: Vector, vel: Vector) -> Vector:
+        del pos
+        return (-drag * vel[0], -g - drag * vel[1])
+
+    t = 0.0
+    times = [t]
+    states: list[Vector] = [(*q, *v)]
+    alg: list[Vector] = [residuals(q, v)]
+    derivs: list[Vector] = [(*v, *acc_from(q, v))]
+    max_res = max(abs(alg[0][0]), abs(alg[0][1]))
+
+    while t < t_end:
+        h = min(nominal_h, t_end - t)
+        if t + h == t:
+            raise IntegrationError("RATTLE step no longer advances time")
+        if drag > 0.0:
+            half_damp = math.exp(-0.5 * drag * h)
+            v_damped = (half_damp * v[0], half_damp * v[1])
+            q, v_mid = rattle_circle_step(q, v_damped, h, acceleration=(0.0, -g), length=radius)
+            v = (half_damp * v_mid[0], half_damp * v_mid[1])
+        else:
+            q, v = rattle_circle_step(q, v, h, acceleration=(0.0, -g), length=radius)
+        t = min(t_end, t + h)
+        res_pair = residuals(q, v)
+        max_res = max(max_res, abs(res_pair[0]), abs(res_pair[1]))
+        times.append(t)
+        states.append((*q, *v))
+        alg.append(res_pair)
+        derivs.append((*v, *acc_from(q, v)))
+
+    return DAEResult(
+        tuple(times),
+        tuple(states),
+        tuple(alg),
+        tuple(derivs),
+        max_res,
+    )
 
 
 def solve_dae(

@@ -854,7 +854,7 @@ def liqss_bdf(
         if accepted + rejected >= step_limit:
             raise IntegrationError("liqss-bdf exceeded max_steps")
         step = min(step, maximum_step, problem.t_bound - time)
-        if step < minimum_step or time + step == time:
+        if (step < minimum_step and step < problem.t_bound - time) or time + step == time:
             raise IntegrationError("liqss-bdf required a step below min_step")
         predictor = tuple(
             value + step * slope
