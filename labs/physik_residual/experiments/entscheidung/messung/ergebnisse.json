@@ -1,0 +1,386 @@
+{
+  "training": {
+    "well_cases": 1008,
+    "well_state_examples": 1723,
+    "unfiltered_well_state_examples": 5028,
+    "string_cases": 882,
+    "string_state_examples": 581,
+    "seed": 2411
+  },
+  "baselines": {
+    "well": [
+      "verfeinern",
+      "messen",
+      "klassisch"
+    ],
+    "string": "verfeinern"
+  },
+  "test": {
+    "brunnen": {
+      "gelernt": {
+        "cases": 486,
+        "released": 486,
+        "unresolved": 0,
+        "ambiguity_proved": 0,
+        "false_releases": 0,
+        "actions": {
+          "verfeinern": 404,
+          "messen": 399,
+          "klassisch": 47
+        },
+        "mean_cost": 17.66460905349794,
+        "cost_per_success": 17.66460905349794,
+        "max_score": 0.9946820676954214,
+        "max_error": 0.009878292679567302
+      },
+      "ohne_intervallfilter": {
+        "cases": 486,
+        "released": 486,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "klassisch": 448,
+          "verfeinern": 196,
+          "messen": 429
+        },
+        "mean_cost": 23.020576131687243,
+        "cost_per_success": 23.020576131687243,
+        "max_score": 0.9946820676954214,
+        "max_error": 0.009878292679567302
+      },
+      "feste_folge": {
+        "cases": 486,
+        "released": 486,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "verfeinern": 845,
+          "messen": 399,
+          "klassisch": 5
+        },
+        "mean_cost": 19.781893004115226,
+        "cost_per_success": 19.781893004115226,
+        "max_score": 0.9946820676954214,
+        "max_error": 0.009878292679567302
+      },
+      "intervallregel": {
+        "cases": 486,
+        "released": 486,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "verfeinern": 446,
+          "messen": 399,
+          "klassisch": 5
+        },
+        "mean_cost": 17.318930041152264,
+        "cost_per_success": 17.318930041152264,
+        "max_score": 0.9946820676954214,
+        "max_error": 0.009878292679567302
+      },
+      "klassisch": {
+        "cases": 486,
+        "released": 486,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "klassisch": 885,
+          "messen": 399
+        },
+        "mean_cost": 23.598765432098766,
+        "cost_per_success": 23.598765432098766,
+        "max_score": 0.8468657877424046,
+        "max_error": 0.008461741265900047
+      }
+    },
+    "saite": {
+      "gelernt": {
+        "cases": 432,
+        "released": 432,
+        "unresolved": 0,
+        "ambiguity_proved": 0,
+        "false_releases": 0,
+        "actions": {
+          "grob": 432,
+          "verfeinern": 292,
+          "klassisch": 106
+        },
+        "mean_cost": 10.0,
+        "cost_per_success": 10.0,
+        "max_score": 0.9979912329549084,
+        "max_error": 0.00195075600059047
+      },
+      "feste_folge": {
+        "cases": 432,
+        "released": 432,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 432,
+          "verfeinern": 302,
+          "klassisch": 106
+        },
+        "mean_cost": 10.13888888888889,
+        "cost_per_success": 10.13888888888889,
+        "max_score": 0.9979912329549084,
+        "max_error": 0.00195075600059047
+      },
+      "direkt_nach_grob": {
+        "cases": 432,
+        "released": 432,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 432,
+          "klassisch": 302
+        },
+        "mean_cost": 11.38888888888889,
+        "cost_per_success": 11.38888888888889,
+        "max_score": 0.9979912329549084,
+        "max_error": 0.00195075600059047
+      },
+      "ohne_zeugen": {
+        "cases": 432,
+        "released": 432,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 432,
+          "verfeinern": 432,
+          "klassisch": 420
+        },
+        "mean_cost": 20.666666666666668,
+        "cost_per_success": 20.666666666666668,
+        "max_score": 0.710164225,
+        "max_error": 0.002171875649058519
+      },
+      "analytischer_zeuge": {
+        "cases": 432,
+        "released": 432,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 432,
+          "verfeinern": 261,
+          "klassisch": 33
+        },
+        "mean_cost": 7.541666666666667,
+        "cost_per_success": 7.541666666666667,
+        "max_score": 0.990379493755031,
+        "max_error": 0.0011782062710952168
+      },
+      "klassisch": {
+        "cases": 432,
+        "released": 432,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "klassisch": 432
+        },
+        "mean_cost": 12.0,
+        "cost_per_success": 12.0,
+        "max_score": 9.5e-06,
+        "max_error": 4.97769714336016e-10
+      }
+    },
+    "erste_saite": {
+      "zero_certified": 0,
+      "raw_certified": 57,
+      "corrected_certified": 130,
+      "analytical_certified": 171
+    }
+  },
+  "stress": {
+    "brunnen": {
+      "gelernt": {
+        "cases": 162,
+        "released": 41,
+        "unresolved": 121,
+        "ambiguity_proved": 121,
+        "false_releases": 0,
+        "actions": {
+          "messen": 162,
+          "verfeinern": 39,
+          "klassisch": 7
+        },
+        "mean_cost": 18.02469135802469,
+        "cost_per_success": 71.21951219512195,
+        "max_score": 0.9693575629036636,
+        "max_error": 0.00969177731139148
+      },
+      "ohne_intervallfilter": {
+        "cases": 162,
+        "released": 41,
+        "unresolved": 121,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "klassisch": 209,
+          "verfeinern": 163,
+          "messen": 162
+        },
+        "mean_cost": 29.049382716049383,
+        "cost_per_success": 114.78048780487805,
+        "max_score": 0.9693575629036636,
+        "max_error": 0.00969177731139148
+      },
+      "feste_folge": {
+        "cases": 162,
+        "released": 41,
+        "unresolved": 121,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "verfeinern": 322,
+          "messen": 162,
+          "klassisch": 128
+        },
+        "mean_cost": 28.493827160493826,
+        "cost_per_success": 112.58536585365853,
+        "max_score": 0.9693575629036636,
+        "max_error": 0.00969177731139148
+      },
+      "intervallregel": {
+        "cases": 162,
+        "released": 41,
+        "unresolved": 121,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "messen": 162,
+          "verfeinern": 39,
+          "klassisch": 7
+        },
+        "mean_cost": 18.02469135802469,
+        "cost_per_success": 71.21951219512195,
+        "max_score": 0.9693575629036636,
+        "max_error": 0.00969177731139148
+      },
+      "klassisch": {
+        "cases": 162,
+        "released": 41,
+        "unresolved": 121,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "klassisch": 324,
+          "messen": 162
+        },
+        "mean_cost": 27.0,
+        "cost_per_success": 106.6829268292683,
+        "max_score": 0.9693575629036636,
+        "max_error": 0.00969177731139148
+      }
+    },
+    "saite": {
+      "gelernt": {
+        "cases": 48,
+        "released": 48,
+        "unresolved": 0,
+        "ambiguity_proved": 0,
+        "false_releases": 0,
+        "actions": {
+          "grob": 48,
+          "verfeinern": 48,
+          "klassisch": 48
+        },
+        "mean_cost": 21.0,
+        "cost_per_success": 21.0,
+        "max_score": 4.65e-05,
+        "max_error": 4.2599446192781443e-10
+      },
+      "feste_folge": {
+        "cases": 48,
+        "released": 48,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 48,
+          "verfeinern": 48,
+          "klassisch": 48
+        },
+        "mean_cost": 21.0,
+        "cost_per_success": 21.0,
+        "max_score": 4.65e-05,
+        "max_error": 4.2599446192781443e-10
+      },
+      "direkt_nach_grob": {
+        "cases": 48,
+        "released": 48,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 48,
+          "klassisch": 48
+        },
+        "mean_cost": 15.0,
+        "cost_per_success": 15.0,
+        "max_score": 4.65e-05,
+        "max_error": 4.2599446192781443e-10
+      },
+      "ohne_zeugen": {
+        "cases": 48,
+        "released": 48,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 48,
+          "verfeinern": 48,
+          "klassisch": 48
+        },
+        "mean_cost": 21.0,
+        "cost_per_success": 21.0,
+        "max_score": 4.65e-05,
+        "max_error": 4.2599446192781443e-10
+      },
+      "analytischer_zeuge": {
+        "cases": 48,
+        "released": 48,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "grob": 48,
+          "verfeinern": 48,
+          "klassisch": 48
+        },
+        "mean_cost": 21.0,
+        "cost_per_success": 21.0,
+        "max_score": 4.65e-05,
+        "max_error": 4.2599446192781443e-10
+      },
+      "klassisch": {
+        "cases": 48,
+        "released": 48,
+        "unresolved": 0,
+        "ambiguity_proved": null,
+        "false_releases": 0,
+        "actions": {
+          "klassisch": 48
+        },
+        "mean_cost": 12.0,
+        "cost_per_success": 12.0,
+        "max_score": 4.65e-05,
+        "max_error": 4.2599446192781443e-10
+      }
+    },
+    "erste_saite": {
+      "zero_certified": 0,
+      "raw_certified": 0,
+      "corrected_certified": 0,
+      "analytical_certified": 0
+    }
+  }
+}

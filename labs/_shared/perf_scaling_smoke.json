@@ -1,0 +1,501 @@
+{
+  "benchmarks": {
+    "cp1_cp2_worker_scaling": {
+      "cp1_task_b_thread": {
+        "efficiency": 0.04139584204161172,
+        "karp_flatt_fe": 23.15701555230559,
+        "negative_speedup": true,
+        "parallel_seconds": 0.24288260599132627,
+        "scaling_type": "strong",
+        "serial_seconds": 0.02010865998454392,
+        "speedup": 0.08279168408322345,
+        "worker_mode": "physical_cores",
+        "workers": 2
+      },
+      "cp2_strong_scaling": {
+        "process": {
+          "negative_speedup_detected": true,
+          "points": [
+            {
+              "efficiency": 1.0,
+              "karp_flatt_fe": null,
+              "negative_speedup": false,
+              "parallel_seconds": 0.00976309203542769,
+              "scaling_type": "strong",
+              "serial_seconds": 0.00976309203542769,
+              "speedup": 1.0,
+              "worker_mode": "serial",
+              "workers": 1
+            },
+            {
+              "efficiency": 0.34622386698752994,
+              "karp_flatt_fe": 1.8883046356709352,
+              "negative_speedup": true,
+              "parallel_seconds": 0.014099391992203891,
+              "scaling_type": "strong",
+              "serial_seconds": 0.00976309203542769,
+              "speedup": 0.6924477339750599,
+              "worker_mode": "physical_cores",
+              "workers": 2
+            },
+            {
+              "efficiency": 0.17172017225057717,
+              "karp_flatt_fe": 1.6078092183229002,
+              "negative_speedup": true,
+              "parallel_seconds": 0.014213665039278567,
+              "scaling_type": "strong",
+              "serial_seconds": 0.00976309203542769,
+              "speedup": 0.6868806890023087,
+              "worker_mode": "smt",
+              "workers": 4
+            }
+          ],
+          "scaling_type": "strong",
+          "topology": {
+            "logical_cpus": 4,
+            "mkl_num_threads": "1",
+            "omp_num_threads": "1",
+            "openblas_num_threads": "1",
+            "physical_cores": 2,
+            "smt_threads": 2
+          }
+        },
+        "thread": {
+          "negative_speedup_detected": false,
+          "points": [
+            {
+              "efficiency": 1.0,
+              "karp_flatt_fe": null,
+              "negative_speedup": false,
+              "parallel_seconds": 0.01710256200749427,
+              "scaling_type": "strong",
+              "serial_seconds": 0.01710256200749427,
+              "speedup": 1.0,
+              "worker_mode": "serial",
+              "workers": 1
+            },
+            {
+              "efficiency": 0.795103880717117,
+              "karp_flatt_fe": 0.2576972949724303,
+              "negative_speedup": false,
+              "parallel_seconds": 0.010754922986961901,
+              "scaling_type": "strong",
+              "serial_seconds": 0.01710256200749427,
+              "speedup": 1.590207761434234,
+              "worker_mode": "physical_cores",
+              "workers": 2
+            },
+            {
+              "efficiency": 0.41155053949775455,
+              "karp_flatt_fe": 0.47661174349763025,
+              "negative_speedup": false,
+              "parallel_seconds": 0.0103891019243747,
+              "scaling_type": "strong",
+              "serial_seconds": 0.01710256200749427,
+              "speedup": 1.6462021579910182,
+              "worker_mode": "smt",
+              "workers": 4
+            }
+          ],
+          "scaling_type": "strong",
+          "topology": {
+            "logical_cpus": 4,
+            "mkl_num_threads": "1",
+            "omp_num_threads": "1",
+            "openblas_num_threads": "1",
+            "physical_cores": 2,
+            "smt_threads": 2
+          }
+        }
+      },
+      "cp2_weak_scaling_process": {
+        "negative_speedup_detected": true,
+        "points": [
+          {
+            "efficiency": 1.0,
+            "karp_flatt_fe": null,
+            "negative_speedup": false,
+            "parallel_seconds": 0.008996134041808546,
+            "scaling_type": "weak",
+            "serial_seconds": 0.008996134041808546,
+            "speedup": 1.0,
+            "worker_mode": "serial",
+            "workers": 1
+          },
+          {
+            "efficiency": 0.6376769945928803,
+            "karp_flatt_fe": 0.5681920603681834,
+            "negative_speedup": true,
+            "parallel_seconds": 0.014107665978372097,
+            "scaling_type": "weak",
+            "serial_seconds": 0.008996134041808546,
+            "speedup": 1.2753539891857606,
+            "worker_mode": "physical_cores",
+            "workers": 2
+          },
+          {
+            "efficiency": 0.2830791626073234,
+            "karp_flatt_fe": 0.8441935826824549,
+            "negative_speedup": true,
+            "parallel_seconds": 0.031779569922946393,
+            "scaling_type": "weak",
+            "serial_seconds": 0.008996134041808546,
+            "speedup": 1.1323166504292936,
+            "worker_mode": "smt",
+            "workers": 4
+          }
+        ],
+        "scaling_type": "weak",
+        "topology": {
+          "logical_cpus": 4,
+          "mkl_num_threads": "1",
+          "omp_num_threads": "1",
+          "openblas_num_threads": "1",
+          "physical_cores": 2,
+          "smt_threads": 2
+        }
+      },
+      "status": "ok",
+      "worker_counts_tested": [
+        1,
+        2,
+        4
+      ]
+    },
+    "event_calendar_7way": {
+      "cpp_calendars": [
+        {
+          "bytes": 1152000,
+          "calendar": "BinaryHeap",
+          "cancels": 231,
+          "comparisons": 110836,
+          "ops": 10667,
+          "ops_per_s": 5097276.897,
+          "reschedules": 667,
+          "resizes": 0,
+          "rss_kb": 4132,
+          "stale_skips": 898,
+          "wall_s": 0.002092686
+        },
+        {
+          "bytes": 384000,
+          "calendar": "IndexedHeap",
+          "cancels": 231,
+          "comparisons": 94438,
+          "ops": 10667,
+          "ops_per_s": 5802470.143,
+          "reschedules": 667,
+          "resizes": 0,
+          "rss_kb": 4212,
+          "stale_skips": 0,
+          "wall_s": 0.001838355
+        },
+        {
+          "bytes": 384000,
+          "calendar": "DaryHeap4",
+          "cancels": 231,
+          "comparisons": 98304,
+          "ops": 10667,
+          "ops_per_s": 6823478.087,
+          "reschedules": 667,
+          "resizes": 0,
+          "rss_kb": 4212,
+          "stale_skips": 0,
+          "wall_s": 0.001563279
+        },
+        {
+          "bytes": 470016,
+          "calendar": "CalendarQueue",
+          "cancels": 231,
+          "comparisons": 73349,
+          "ops": 10667,
+          "ops_per_s": 3784097.496,
+          "reschedules": 667,
+          "resizes": 13,
+          "rss_kb": 4560,
+          "stale_skips": 837,
+          "wall_s": 0.002818902
+        },
+        {
+          "bytes": 519168,
+          "calendar": "BucketCalendar",
+          "cancels": 231,
+          "comparisons": 103438,
+          "ops": 10667,
+          "ops_per_s": 5226981.948,
+          "reschedules": 667,
+          "resizes": 0,
+          "rss_kb": 4580,
+          "stale_skips": 897,
+          "wall_s": 0.002040757
+        }
+      ],
+      "python_calendars": [
+        {
+          "calendar": "BinaryHeapCalendar",
+          "events": 600,
+          "ops_per_s": 15690.062929230107,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 120
+          },
+          "wall_s": 0.06883337593171746
+        },
+        {
+          "calendar": "IndexedHeapCalendar",
+          "events": 600,
+          "ops_per_s": 16062.651479188118,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 0
+          },
+          "wall_s": 0.06723672000225633
+        },
+        {
+          "calendar": "DaryHeapCalendar",
+          "events": 600,
+          "ops_per_s": 11256.85811436736,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 0
+          },
+          "wall_s": 0.09594151307828724
+        },
+        {
+          "calendar": "CalendarQueue",
+          "events": 600,
+          "ops_per_s": 20859.534908201236,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 11,
+            "stale_skips": 47
+          },
+          "wall_s": 0.05177488399203867
+        },
+        {
+          "calendar": "LadderQueue",
+          "events": 600,
+          "ops_per_s": 28541.18099145087,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 1,
+            "stale_skips": 120
+          },
+          "wall_s": 0.03784005995839834
+        },
+        {
+          "calendar": "BucketCalendar",
+          "events": 600,
+          "ops_per_s": 22985.591226689903,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 120
+          },
+          "wall_s": 0.046985956956632435
+        },
+        {
+          "calendar": "HierarchicalCalendar",
+          "events": 600,
+          "ops_per_s": 12463.452659759365,
+          "popped": 480,
+          "telemetry": {
+            "cancels": 120,
+            "max_depth": 481,
+            "pops": 480,
+            "pushes": 600,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 0
+          },
+          "wall_s": 0.08665335597470403
+        }
+      ],
+      "status": "ok"
+    },
+    "lbm_d2q9_aos_vs_soa": {
+      "aos": {
+        "final_mass": 1089.436102,
+        "initial_mass": 1089,
+        "ke": 0.2987576463,
+        "layout": "aos",
+        "mass_rel_err": 0.0004004608361,
+        "max_rho": 1.160351022,
+        "min_rho": 0.848584991,
+        "mlups": 13.47492995,
+        "n": 33,
+        "omega": 1.677852349,
+        "re": 100,
+        "steps": 150,
+        "u_center": -0.006066310674,
+        "v_center": 0.0003977732506,
+        "wall_s": 0.012122512
+      },
+      "n": 33,
+      "soa": {
+        "final_mass": 1089.436102,
+        "initial_mass": 1089,
+        "ke": 0.2987576463,
+        "layout": "soa",
+        "mass_rel_err": 0.0004004608361,
+        "max_rho": 1.160351022,
+        "min_rho": 0.848584991,
+        "mlups": 14.8789558,
+        "n": 33,
+        "omega": 1.677852349,
+        "re": 100,
+        "steps": 150,
+        "u_center": -0.006066310674,
+        "v_center": 0.0003977732506,
+        "wall_s": 0.010978593
+      },
+      "soa_over_aos_speedup": 1.1041954101040088,
+      "status": "ok",
+      "steps": 150
+    },
+    "pdes_conservative_vs_timewarp": {
+      "committed_events": 1022,
+      "engines": {
+        "conservative_cmb": {
+          "committed": 1022,
+          "null_messages_sent": 154,
+          "wall_s": 0.16877885803114623
+        },
+        "sequential": {
+          "committed": 1022,
+          "wall_s": 0.11053291603457183
+        },
+        "time_warp_aggressive": {
+          "anti_messages_sent": 1,
+          "committed": 1022,
+          "rollbacks": 1,
+          "wall_s": 0.14381321205291897
+        },
+        "time_warp_lazy": {
+          "anti_messages_sent": 1,
+          "committed": 1022,
+          "lazy_hits": 0,
+          "rollbacks": 1,
+          "wall_s": 0.1523504659999162
+        }
+      },
+      "num_lps": 4,
+      "status": "ok",
+      "trace_checksum": 1482117179,
+      "until": 12.0
+    },
+    "qss_vs_classical_scaling": {
+      "n_interior": 10,
+      "solvers": [
+        {
+          "accepted_steps": 3,
+          "method": "rk45",
+          "n_interior": 10,
+          "rel_l2_error": 0.0005019060555525342,
+          "rhs_evaluations": 19,
+          "wall_s": 0.0013808930525556207
+        },
+        {
+          "accepted_steps": 490,
+          "method": "qss1",
+          "n_interior": 10,
+          "rel_l2_error": 0.00047678824260971304,
+          "rhs_evaluations": 246,
+          "wall_s": 0.014380036038346589
+        },
+        {
+          "accepted_steps": 9,
+          "method": "qss2",
+          "n_interior": 10,
+          "rel_l2_error": 0.0005540993987653224,
+          "rhs_evaluations": 30,
+          "wall_s": 0.002664590021595359
+        },
+        {
+          "accepted_steps": 0,
+          "method": "qss3",
+          "n_interior": 10,
+          "rel_l2_error": 0.0005006141886183789,
+          "rhs_evaluations": 20,
+          "wall_s": 0.0030423059361055493
+        },
+        {
+          "accepted_steps": 488,
+          "method": "liqss1",
+          "n_interior": 10,
+          "rel_l2_error": 0.0005713845283202023,
+          "rhs_evaluations": 10292,
+          "wall_s": 0.44045605906285346
+        },
+        {
+          "accepted_steps": 10,
+          "method": "liqss2",
+          "n_interior": 10,
+          "rel_l2_error": 0.0005844248841648217,
+          "rhs_evaluations": 423,
+          "wall_s": 0.02947352104820311
+        }
+      ],
+      "status": "ok",
+      "t_end": 0.15
+    }
+  },
+  "generated_utc": "2026-12-04T00:05:22Z",
+  "parameters": {
+    "calendar_events": 600,
+    "cp_repeats": 3,
+    "cp_samples_per_worker": 8,
+    "cpp_calendar_events": 4000,
+    "lbm_n": 33,
+    "lbm_steps": 150,
+    "pdes_lps": 4,
+    "pdes_until": 12.0,
+    "qss_nodes": 10,
+    "qss_t_end": 0.15
+  },
+  "profile": "smoke",
+  "schema_version": "1.0",
+  "topology": {
+    "logical_cpus": 4,
+    "mkl_num_threads": "1",
+    "omp_num_threads": "1",
+    "openblas_num_threads": "1",
+    "physical_cores": 2,
+    "smt_threads": 2,
+    "worker_mode": "serial",
+    "workers": 1
+  }
+}

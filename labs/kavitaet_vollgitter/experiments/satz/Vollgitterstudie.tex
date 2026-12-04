@@ -1,0 +1,210 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=22mm,bottom=22mm,left=20mm,right=20mm,headheight=17pt]{geometry}
+\usepackage{fontspec,amsmath,booktabs,tabularx,array,xcolor,hyperref,graphicx,fancyhdr}
+\setmainfont{Noto Serif}\setsansfont{Noto Sans Display}\setmonofont{DejaVu Sans Mono}
+\definecolor{ink}{HTML}{20364B}\definecolor{teal}{HTML}{006965}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Die CP2-Kavitaet auf dem vollstaendigen ARGESIM-Gitter},pdfsubject={Erweiterungsstudie zur Lehrbuchrevision v9.17},pdflang={de-DE}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.2pt}\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\color{ink}Numerische Simulation dynamischer Systeme}\fancyhead[R]{\sffamily\small\color{teal}Vollgitterstudie * v9.17}
+\fancyfoot[L]{\sffamily\small\color{ink}ARGESIM CP2/2 * Deckelgetriebene Kavitaet}\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}\setcounter{secnumdepth}{0}
+\begin{document}
+{\sffamily\color{teal}\large Ergaenzungsstudie zum Lehrbuch von Christian Stenzel\par}
+{\sffamily\bfseries\color{ink}\fontsize{28}{32}\selectfont Die CP2-Kavitaet auf dem vollstaendigen ARGESIM-Gitter\par}
+\vspace{5pt}
+257 x 257 Knoten * Re = 1000 * 350 000 Gittertakte * sieben vollstaendige Geschwindigkeitsfelder je Pruefung.
+
+\begin{center}\includegraphics[width=.94\linewidth]{../grafiken/cp2_voll_feld.pdf}\end{center}
+A zeigt den Geschwindigkeitsbetrag im D2Q9-Endzustand. B zeigt den lokalen Abstand zur gleich weit integrierten inkompressiblen Wirbelrechnung. Werte ab 0,1 U sind in B mit der obersten Farbstufe dargestellt. Beide Achsen geben den Ort als Anteil der Seitenlaenge an.
+
+\subsection*{Was der Vergleich entscheidet}
+Die serielle D2Q9-Rechnung benoetigt 281,8 CPU-Sekunden. Die Gruppen-QSS-Verfahren integrieren das gesamte Wirbelgitter. Bei Quantum 0,001 erreicht Gruppen-QSS2 maximal 0,032 \% relativen Zeitfehler. Beide Raum- und Randmodelle unterscheiden sich jedoch frueh um 15,77 \%, am Ende noch um 3,29 \%.
+
+Unter 14 direkten oder hybriden Zeitkernmodellen erzielt die Hankel-Korrektur den kleinsten maximalen Feldfehler (3,63 \%). Zwei zeitgleiche Referenzfelder bei anderen Reynolds-Zahlen liefern durch Interpolation 0,063 \%. Diese besonders genaue Vorhersage setzt voraus, dass die gewuenschten Zeiten bereits bei beiden Vergleichslaeufen ausgespielt wurden.
+
+Die folgenden Seiten enthalten die vollstaendige Langzeitstudie. Daran schliesst sich der urspruengliche Bericht zu Klein- und Kurzzeitgittern mit seinen eigenen Zeit- und Fehlerbudgets an.
+
+
+\clearpage
+\section{Aufgabe, Felder und Hardware}
+Die zweite offizielle CP2-Aufgabe schreibt eine anfangs ruhende Kavitaet mit Einheitsdichte und einer Deckelgeschwindigkeit von 0,1 in Gittereinheiten vor. 257 Knoten schliessen 256 Intervalle pro Richtung ein. Der Referenzalgorithmus kombiniert BGK-Kollision und D2Q9-Transport. Zur Dokumentation verlangt ARGESIM auch den Betrag des Geschwindigkeitsfeldes und die relative Parallelbeschleunigung.
+
+Fuer eine Seitenlaenge $L$ gilt $t^*=tU/L=k\,0{,}1/256$. Ausgegeben werden beide Komponenten an jedem Gitterpunkt. Bei der Fehlerpruefung liegen $255^2=65\,025$ Punkte im Inneren. Die Gesamtzahl der kinetischen Populationen ist $9\cdot257^2=594\,441$. Die beiden Budgets lauten
+\[
+ \max_k \frac{\lVert v_k-v_k^*\rVert_2}{\lVert v_k^*\rVert_2}\leq 1\%,\qquad
+ \max_{k,i}\lVert v_{k,i}-v^*_{k,i}\rVert_2/U\leq0{,}01 .
+\]
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule {\bfseries Takt} & {\bfseries Zeit tU/L} & {\bfseries NS gegen D2Q9, Feld \%} & {\bfseries NS gegen D2Q9, lokal / U}\\ \midrule
+256 & 0,1000 & 15,774 & 0,2919\\
+4096 & 1,6000 & 6,425 & 0,2932\\
+16384 & 6,4000 & 4,337 & 0,2938\\
+65536 & 25,6000 & 3,315 & 0,2934\\
+131072 & 51,2000 & 3,297 & 0,2934\\
+262144 & 102,4000 & 3,292 & 0,2934\\
+350000 & 136,7188 & 3,292 & 0,2934\\\bottomrule\end{tabularx}}\par
+
+\subsection*{Welche Solversekunden zaehlen?}
+Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz. Der C++-Kern wurde mit g++ und -O3 gebaut, ohne zusammengezogene Gleitkommaoperationen. CPU-Sekunden sind Prozesszeit, Wandsekunden die verstrichene Zeit eines Laufs. Die seriellen und parallelen Vollgitterkerne wurden ohne die Ausgabe der Kontrollfelder gestoppt. Auftraege liefen zeitweise gleichzeitig. Die Wandzeiten belegen diese Messung. Ein allgemeiner Hardware-Speed-up folgt daraus erst bei stabiler Last und wiederholten Laeufen.
+
+Das Rohfeld bei Takt 256 wiederholt das Bucharchiv v9.16 bis auf 2,06e-14 U. Fuer 37 vollstaendige Kontrollfelder wurden der serielle und der mit vier OpenMP-Threads berechnete Lauf auch vor dem Setzen der Deckelzeile abgeglichen. Die groesste komponentenweise Abweichung betraegt 0.
+
+\href{https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/CP/CP2-definition.pdf}{Breitenecker u. a., ARGESIM CP2, SNE 17(1), S. 55.}
+\clearpage
+\section{Unreduzierte Rechnungen und physikalische Gegenproben}
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule {\bfseries Verfahren} & {\bfseries CPU s} & {\bfseries Wand s} & {\bfseries Feld \%} & {\bfseries Lokal / U}\\ \midrule
+D2Q9 seriell & 281,78 & 296,33 & 0,000 & 0,0000\\
+D2Q9 vier Threads & 1266,11 & 748,52 & 0,000 & 0,0000\\
+AB2, zwei Takte & 375,74 & 413,11 & 15,774 & 0,2938\\
+AB2, vier Takte & 173,25 & 195,76 & 15,775 & 0,2938\\
+Gruppen-QSS1 Delta=0.001 & 144,56 & 324,90 & 15,726 & 0,2938\\
+Gruppen-QSS1 Delta=0.0002 & 84,92 & 95,90 & 15,764 & 0,2938\\
+Gruppen-QSS2 Delta=0.001 & 259,49 & 479,21 & 15,791 & 0,2938\\
+Gruppen-QSS2 Delta=0.0002 & 295,04 & 403,30 & 15,777 & 0,2938\\\bottomrule\end{tabularx}}\par
+
+Hier ist D2Q9 die Referenz, alle Fehler sind Maxima ueber sieben Ausgaben. Bei AB2 gibt die Zahl der Takte die physikalisch aequivalente Laenge eines Integrationsschritts an. Bei Gruppen-QSS wird jedes Ereignis beim ersten Schwellenuebertritt irgendeiner Zelle ausgeloest. Die raeumliche Darstellung behaelt alle 65 025 Wirbelzustaende.
+
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule {\bfseries Gruppenverfahren} & {\bfseries Gruppentermine} & {\bfseries Zeitfehler \%} & {\bfseries Lokal / U}\\ \midrule
+Gruppen-QSS1 Delta=0.001 & 36675 & 0,21520 & 0,002887\\
+Gruppen-QSS1 Delta=0.0002 & 42127 & 0,11816 & 0,001075\\
+Gruppen-QSS2 Delta=0.001 & 35865 & 0,03232 & 0,000302\\
+Gruppen-QSS2 Delta=0.0002 & 35928 & 0,00592 & 0,000056\\\bottomrule\end{tabularx}}\par
+
+Die beiden AB2-Schrittweiten unterscheiden sich im relativen Innenfeld um hoechstens 0,00374 \%. Gruppen-QSS1 meldet einen konstanten Vektor, Gruppen-QSS2 eine Gerade. Fuer eine quadratische rechte Seite wird der Unterschied zum internen QSS2-Zustand auf einem Segment kubisch. Der erste positive Grenzkontakt bestimmt seine Laenge. Ein separater 17er-Test kontrolliert die Implementierung an einer engen DOP853-Referenz.
+
+\subsection*{Stationaritaet, Mittellinie und Gitterabbildung}
+Die D2Q9-Endmasse ist 0,980986 der Anfangsmasse. Ueber die letzten 10 000 Schritte aendert sich die Geschwindigkeit relativ um 1,35e-06. Die RMS-Fehler gegenueber sechs publizierten Stichproben je Mittellinie betragen in Deckeleinheiten fuer D2Q9 0,01011 horizontal und 0,00360 vertikal. Fuer das Wirbelmodell ergeben sich 0,00131 und 0,00553. Koordinaten und Werte stehen in ghia.csv.
+
+Eine kontinuierliche Einbettung der Populationsabbildung weicht im ersten Takt um 13,12 \% von D2Q9 ab. Der Euler-Schritt mit genau einem Gittertakt reproduziert diese diskrete Abbildung fuer vier Takte bis auf 2,56e-15 U.
+
+\href{https://doi.org/10.1016/0021-9991(82)90058-4}{Ghia, Ghia und Shin, Journal of Computational Physics 48 (1982), Tabellen I und II.}
+\clearpage
+\section{Alle 19 QSS-Verfahren auf dem unreduzierten Gitter}
+Jede Rechnung startete aus dem ruhenden Zustand mit Quantum 0,001 fuer z = homega. Die diagonalen impliziten Verfahren verwenden die exakte matrixfreie Jacobi-Diagonale. Gekoppelte Verfahren koennen Zeilen bedarfsweise abrufen. Der Dense-Vergleich bis 17^2 Gitterknoten ist im Labor dokumentiert.
+
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}XXrrrr@{}}\toprule {\bfseries Verfahren} & {\bfseries Status} & {\bfseries CPU s} & {\bfseries Wand s} & {\bfseries Letztes t*} & {\bfseries Teilfeld \%}\\ \midrule
+QSS1 & CPU-Limit & 253,9 & 572,5 & 0,000116 & 0,058\\
+QSS2 & CPU-Limit & 246,5 & 550,0 & 0,000492 & 0,029\\
+QSS3 & CPU-Limit & 246,4 & 549,9 & 0,00896 & 19,956\\
+QSS4 & CPU-Limit & 253,6 & 571,9 & 0,0469 & 171389,242\\
+CQSS1 & CPU-Limit & 245,6 & 539,9 & 8,88e-05 & 0,003\\
+BQSS1 & Solverabbruch & 13,6 & 15,2 & 7,06e-06 & 6,500\\
+LIQSS1 & CPU-Limit & 250,6 & 406,3 & 1,53e-05 & 0,041\\
+LIQSS2 & CPU-Limit & 264,1 & 336,7 & 0,00051 & 0,242\\
+LIQSS3 & CPU-Limit & 251,3 & 349,8 & 0,000281 & 0,118\\
+mLIQSS1 & CPU-Limit & 254,0 & 390,6 & 0 & -\\
+mLIQSS2 & CPU-Limit & 256,9 & 457,7 & 0 & -\\
+mLIQSS3 & CPU-Limit & 279,1 & 482,0 & 0 & -\\
+eLIQSS1 & CPU-Limit & 249,9 & 406,2 & 3,07e-05 & 0,000\\
+eLIQSS2 & CPU-Limit & 249,3 & 452,3 & 0,000503 & 0,102\\
+eLIQSS3 & CPU-Limit & 248,6 & 457,9 & 0,00138 & 0,076\\
+CheQSS1 & CPU-Limit & 254,3 & 545,0 & 3,07e-05 & 0,000\\
+CheQSS2 & CPU-Limit & 254,0 & 526,8 & 0,000714 & 0,098\\
+CheQSS3 & CPU-Limit & 273,3 & 471,4 & 0,000837 & 0,085\\
+LIQSS-BDF & CPU-Limit & 255,9 & 277,7 & 0,000255 & 0,219\\\bottomrule\end{tabularx}}\par
+
+Der Teilfeldfehler gehoert ausschliesslich zur erreichten Zeit und vergleicht mit einer engen DOP853-Integration der vollen Wirbelgleichung. Ein Strich bedeutet, dass kein positiver Ausgabezeitpunkt erreicht wurde. Die Einzelzeiten sind keine Schaetzungen der Kosten bis t* = 136,71875. Das nominelle Limit von 240 CPU-Sekunden kann bei verzoegerter Signalbehandlung ueberschritten werden. Bei BQSS1 griff zuerst die Grenze von 1 200 000 Quantisierungsereignissen.
+
+Die Poisson-Gleichung koppelt die innere Geschwindigkeit ueber das gesamte Gitter. Auf dem aktuellen Python-Einzelkalender werden dadurch viele Ereignisse teuer. Aus einem abgebrochenen Lauf folgt keine prinzipielle Instabilitaet der betreffenden QSS-Familie.
+
+
+\clearpage
+\section{Modellreduktion fuer alle 19 Verfahren}
+Zwei echte Vollgitterbahnen bei Re = 850 und 1150 liefern den POD-Raum. Bei Re = 950 verfehlen alle fuenf untersuchten Raenge die beiden Zielbudgets. Fuer den Test wurde das beste validierte Modell mit 24 Moden eingesetzt. Auf Re = 1000 betraegt seine reine Modellabweichung zur Vollwirbelrechnung maximal 18,26 \%. Die rechte Tabellenseite untersucht eine andere Reduktion mit einem interpolierten Grundfeld und einer physikalisch projizierten Amplitude.
+
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule {\bfseries Verfahren} & {\bfseries POD} & {\bfseries CPU s} & {\bfseries Zeit \%?} & {\bfseries Korr.} & {\bfseries CPU s} & {\bfseries NS \%^2}\\ \midrule
+QSS1 & 7/7 & 34,73 & 0,207 & 7/7 & 0,082 & 28,9\\
+QSS2 & 7/7 & 166,13 & 0,206 & 7/7 & 0,051 & 26,6\\
+QSS3 & 5/7 & 169,21 & - & 7/7 & 0,044 & 26,6\\
+QSS4 & 4/7 & 78,26 & - & 7/7 & 0,066 & 26,6\\
+CQSS1 & 0/7 & 1,43 & - & 5/7 & 0,051 & -\\
+BQSS1 & 7/7 & 3,76 & 86,110 & 7/7 & 0,092 & 24,4\\
+LIQSS1 & 5/7 & 183,06 & - & 7/7 & 0,251 & 24,4\\
+LIQSS2 & 2/7 & 185,17 & - & 7/7 & 0,072 & 26,6\\
+LIQSS3 & 5/7 & 128,95 & - & 7/7 & 0,067 & 26,6\\
+mLIQSS1 & 4/7 & 180,77 & - & 7/7 & 0,300 & 24,4\\
+mLIQSS2 & 2/7 & 188,73 & - & 7/7 & 0,068 & 26,6\\
+mLIQSS3 & 3/7 & 186,68 & - & 7/7 & 0,071 & 26,6\\
+eLIQSS1 & 7/7 & 140,44 & 0,211 & 7/7 & 0,155 & 26,6\\
+eLIQSS2 & 5/7 & 181,77 & - & 7/7 & 0,042 & 26,6\\
+eLIQSS3 & 4/7 & 184,85 & - & 7/7 & 0,076 & 26,6\\
+CheQSS1 & 7/7 & 119,13 & 0,211 & 7/7 & 0,148 & 26,6\\
+CheQSS2 & 5/7 & 185,32 & - & 7/7 & 0,068 & 26,6\\
+CheQSS3 & 4/7 & 183,64 & - & 7/7 & 0,088 & 26,6\\
+LIQSS-BDF & 3/7 & 187,19 & - & 7/7 & 0,616 & 26,6\\\bottomrule\end{tabularx}}\par
+
+? Bahnfehler zum selben reduzierten Radau-Modell, sieben Zeiten. ^2 Abstand des korrigierten Feldes zur vollen Wirbelbahn. Die erreichten QSS4-Zeiten enthalten einen bereits divergierten Zustand. Beim vierten Zeitpunkt uebersteigt eine skalierte Koordinate 10??^2. Der alleinige Interpolant der beiden NS-Referenzen erzielt 0,70 \%. Die dynamische Einmodenkorrektur verschlechtert in diesem Versuch die Feldgenauigkeit. Die CPU-Werte der reduzierten Modelle setzen vorhandene Basen voraus.
+
+Die CQSS1-Gegenprobe mit Zellversatz null erreicht 7/7 Zeiten in 0,077 CPU-s. Mit ihr gibt es fuer jedes der 19 Originalverfahren mindestens einen gemessenen Lauf ueber den vollen Horizont auf diesem reduzierten Modell. Alle Gitterlagen sind als eigene Versuche archiviert.
+
+
+\clearpage
+\section{Direkte Vorhersagen und gelernte Korrekturen}
+Acht Trainingslaeufe verwenden Re = 650, 750, 850, 950, 1050, 1150, 1250 und 1350. Die getrennten Validierungswerte 900 und 1100 waehlen die Regularisierung. Re = 1000 fehlt in beiden Gruppen. Die Zeitpunkte 4096, 65 536 und 262 144 fehlen bei allen Trainingsparametern. Die Eingabe besteht aus Re, Ausgabezeit und der in 64 Zeitfenstern codierten bisherigen Bewegung des konstant fahrenden Deckels.
+
+Alle Modelle verwenden die jeweilige feste 64x24-Merkmalsabbildung, 96 feste tanh-Neuronen, eine gelernte Ausgabeschicht und 24 raeumliche POD-Moden. Der direkte Weg rekonstruiert das ganze Feld. Der Hybridweg addiert die Rekonstruktion zu einem fuer diese Anfrage gerechneten 65^2-Feld. Der 1D-Radon-Kern bildet Richtungsmittel auf der Zeitachse. Diese Modelle wurden auf feinen Feldern neu kalibriert.
+
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule {\bfseries Zeitkern} & {\bfseries direkt ms} & {\bfseries Feld \%} & {\bfseries Lokal/U} & {\bfseries hybrid s} & {\bfseries Feld \%} & {\bfseries Lokal/U}\\ \midrule
+Fourier & 6,09 & 33,89 & 0,269 & 6,260 & 5,34 & 0,050\\
+Laplace & 5,60 & 23,35 & 0,221 & 6,262 & 5,48 & 0,135\\
+Wavelet & 5,83 & 44,62 & 0,272 & 6,260 & 5,52 & 0,108\\
+Hankel & 5,86 & 26,99 & 0,234 & 6,260 & 3,63 & 0,046\\
+Radon (1D) & 5,63 & 40,65 & 0,329 & 6,261 & 4,72 & 0,063\\
+Wavelet-Laplace & 5,55 & 41,74 & 0,227 & 6,260 & 4,38 & 0,049\\
+Fourier-Mellin & 5,68 & 32,22 & 0,252 & 6,260 & 6,91 & 0,129\\\bottomrule\end{tabularx}}\par
+
+Zeiten je Anfrage mit sieben vollen Feldern, gemessen ohne Laden der Gewichte. Der Netzanteil ist der Median aus fuenf Messungen nach einem Warmlauf. In der Hybridzeit steckt zusaetzlich der komplette 65^2-Solver samt Felduebertragung. Testfehler sind Maxima ueber sieben Zeiten. Die separat protokollierten Wandwerte werden bei beiden Feldnormen ausgeschlossen.
+
+\subsection*{Kontrollen und einmalige Kosten}
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule {\bfseries Vergleich} & {\bfseries CPU s} & {\bfseries Wand s} & {\bfseries Feld \%} & {\bfseries Lokal / U}\\ \midrule
+D2Q9 auf 65^2 & 6,25 & 14,08 & 51,496 & 0,6831\\
+Interpolation linear & 0,01 & 0,02 & 13,340 & 0,1750\\
+Interpolation quadratisch & 0,02 & 0,03 & 13,353 & 0,1752\\
+Linear mit Zusatzzeiten & 0,0035 & 0,0075 & 0,063 & 0,00059\\\bottomrule\end{tabularx}}\par
+
+Die kleinste Korrekturabweichung liefert Hankel mit 3,63 \% Feldfehler. Die Referenzproduktion und Modellvorbereitung kostet fuer diese Variante 0,762 CPU-Stunden. Fuer die verdeckten Zeiten erreichen 0/14 Modelle beide Budgets. Kostendeckung bei gleichem Budget laesst sich dafuer nicht angeben. Fuer die zeitgleiche Linearinterpolation genuegen gemaess den gemessenen Kosten 3 gleichartige Anfragen, wenn ihre beiden anderen Referenzlaeufe neu bezahlt werden.
+
+
+\clearpage
+\section{Raeumliche Faltung und streng zurueckgehaltene Zeiten}
+\subsection*{Zusaetzliche raeumliche 2D-Fourierschicht}
+Neun nichtlineare raeumliche Kanaele, komplex gelernte Kopplungen je Wellenzahl und eine 2D-Ruecktransformation bilden einen eigenstaendigen Versuch. Direkt: 0,2383 / 77,61 / 0,669. Als Korrektur: 6,5111 / 24,85 / 0,517. Reihenfolge jeweils CPU-s, maximaler Feldfehler in \%, lokales Maximum in U. Gitter, Lernsplit und sieben Testzeiten entsprechen den Zeitkernen.
+
+\subsection*{Zeitpunkte auch bei der Modellwahl zurueckhalten}
+Im Hauptversuch nutzten die beiden unabhaengigen Validierungs-Re alle sieben Ausgabezeiten. In der strengeren Wiederholung fehlen die Takte 4096, 65 536 und 262 144 auch bei der Wahl der Regularisierung. Die Laplace-Korrektur besitzt nun den kleinsten maximalen Feldfehler (5,28 \%), bei einem lokalen Fehler von 0,1466 U. Gemessen am unguenstigeren der beiden normierten Budgets fuehrt Fourier mit 5,85 \% und 0,0566 U. Hankel erreicht 10,48 \%. Alle 14 Zeitkernmodelle verfehlen das Doppelbudget. Die Gewichte und Ergebnisse der Wiederholung sind separat gespeichert.
+
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule {\bfseries Strenger Zeittest} & {\bfseries Direkt \%} & {\bfseries Korrektur \%} & {\bfseries Korr. lokal / U} & {\bfseries Korr. CPU s}\\ \midrule
+Fourier & 36,95 & 5,85 & 0,0566 & 6,218\\
+Laplace & 25,47 & 5,28 & 0,1466 & 6,218\\
+Wavelet & 65,23 & 15,21 & 0,2513 & 6,218\\
+Hankel & 43,38 & 10,48 & 0,1317 & 6,218\\
+Radon (1D) & 156,01 & 22,52 & 0,1598 & 6,218\\
+Wavelet-Laplace & 63,15 & 13,98 & 0,2318 & 6,218\\
+Fourier-Mellin & 24,44 & 6,45 & 0,0844 & 6,218\\\bottomrule\end{tabularx}}\par
+
+Die POD-Basis bleibt auf die urspruenglichen 272 Trainingsfelder beschraenkt. Nur die Regularisierungswahl sieht andere Zeiten bei den Validierungs-Re. Die alternative Auswertung verwendet bei Re = 900 und 1100 die Takte 256, 3072, 16 384, 57 344, 131 072, 245 760 und 350 000. Re = 1000 bleibt in beiden Reihen unberuehrt. Ein wiederholter Testsieg des gleichen Kernnamens waere deshalb eine Messfrage.
+
+
+\clearpage
+\section{Methodenwahl und pruefbare Befunde}
+\begin{center}\includegraphics[width=.99\linewidth]{../grafiken/cp2_voll_fehler.pdf}\end{center}
+A trennt den QSS-Zeitfehler vom Unterschied zwischen den beiden raeumlich-physikalischen Modellen. B vergleicht die Kosten einer Anfrage mit sieben Feldern. Die horizontale Schwelle kontrolliert den Feldfehler, ein zweiter Test prueft den lokalen Fehler. Die Punktekohorte in B verwendet die streng verdeckten Zeiten.
+
+\subsection*{Dolan-More fuer sieben Zeitpraefixe desselben Wirbelproblems}
+{\small\sffamily\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule {\bfseries NS-Verfahren} & {\bfseries Faktor 1} & {\bfseries Faktor 2} & {\bfseries Faktor 4} & {\bfseries Faktor 8}\\ \midrule
+NS AB2 (2 Takte) & 0/7 & 0/7 & 5/7 & 7/7\\
+NS AB2 (4 Takte) & 3/7 & 6/7 & 7/7 & 7/7\\
+Gruppen-QSS1 Delta=0.001 & 0/7 & 5/7 & 6/7 & 6/7\\
+Gruppen-QSS1 Delta=0.0002 & 4/7 & 4/7 & 5/7 & 6/7\\
+Gruppen-QSS2 Delta=0.001 & 0/7 & 0/7 & 6/7 & 7/7\\
+Gruppen-QSS2 Delta=0.0002 & 0/7 & 1/7 & 6/7 & 7/7\\
+19 Einzelkalender (je) & 0/7 & 0/7 & 0/7 & 0/7\\\bottomrule\end{tabularx}}\par
+
+Je Praefix zaehlt die schnellste CPU-Zeit unter den raumgleichen Verfahren, die bis dahin beide Fehlerschranken gegen AB2 mit zwei Takten einhalten. Sieben Praefixe derselben Anfahrbahn sind korreliert und dienen hier einer technischen Ablaufpruefung. Die Operatoraufgabe hat ein anderes Referenzfeld. Die alten Kleinaufgaben und ihre Profile folgen im urspruenglichen Bericht.
+
+Einzelzeiten, abgebrochene Praefixe, eingefrorene Gewichte, Referenzfelder, Kosten der Trainingslaeufe und Fehlerorte stehen im Rechenlabor. Das Skript src/pruefen.py prueft die gespeicherten Felder ohne erneutes Training. Das Skript wiederholen.sh wiederholt die Kampagne aus den beiliegenden Quellen.
+
+\subsection*{Prozesszeit einschliesslich sieben vollstaendiger Feldausgaben}
+Eine weitere Vollrechnung mit sieben gespeicherten Feldern je Ausfuehrung ergibt 170,49 s Wandzeit auf einem Thread und 365,48 s auf vier Threads. Der Quotient betraegt 0,466. Die beiden Prozesse starteten nacheinander. Weitere Kampagnenprozesse und geteilte Hardware koennen die Messung beeinflussen.
+
+\end{document}
