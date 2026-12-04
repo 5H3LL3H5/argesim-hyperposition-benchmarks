@@ -89,6 +89,24 @@ In leistungskritischen C++20-Kernels (\texttt{argesim\_benchmarks/\allowbreak ke
   \item \textbf{Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ Heap-Allokationen stattfinden.
 \end{itemize}
 
+\subsection{Praxisvertrag am Kranmodell C13: Zustandslose 5-Zustands-RHS vs.\ Reglerzustand}
+\label{subsec:II_1_c13_rhs}
+
+Wie die Architekturregeln aus \abschnref{sec:II_1_rhs} ein reales mechatronisches System sauber entkoppeln, zeigt das Kranmodell ARGESIM~C13 in \texttt{argesim\_benchmarks/\allowbreak models/\allowbreak c13\_crane.py} (\volref[Band~I]{I}{ch:I_2}, \volref[Band~III]{III}{ch:III_11}). Das Modell besitzt sowohl eine lineare als auch eine nichtlineare Rechte-Seite-Fabrik (\texttt{c13\_linear\_rhs} und \texttt{c13\_nonlinear\_rhs}), die strikt auf dem f\"unfdimensionalen Zustandsvektor
+\begin{equation}
+  \statevec{y} = \bigl(x_c,\; \dot{x}_c,\; \alpha,\; \dot{\alpha},\; f_c\bigr)\transpose \in \R^5
+  \label{eq:II_1_c13_state}
+\end{equation}
+operieren (Katzenposition $x_c$ in $\unit{m}$, Katzengeschwindigkeit $\dot{x}_c$ in $\unit{m/s}$, Seilwinkel $\alpha$ in $\unit{rad}$, Winkelgeschwindigkeit $\dot{\alpha}$ in $\unit{rad/s}$ sowie tats\"achliche Antriebskraft $f_c$ in $\unit{N}$). Vier Entwurfsentscheidungen sichern hier den zustandslosen Vertrag~\eqref{eq:II_1_stateless}:
+\begin{enumerate}
+  \item \textbf{Unver\"anderliche Parametervalidierung (\texttt{C13Parameters}):} Die eingefrorene Datenklasse \texttt{C13Parameters} (\texttt{frozen=True}) b\"undelt $m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\unit{kg}$, $r = 5{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$, $d_c = 0{,}5\unit{N\,s/m}$, $d_{c,\mathrm{Brake}} = 10^5\unit{N\,s/m}$ und $d_l = 0{,}001\unit{kg/s}$ und weist nichtpositive oder nichtendliche Parameter bereits in \texttt{\_\_post\_init\_\_} mit \texttt{ValueError} ab.
+  \item \textbf{Expliziter Antriebszustand und Trennung der Anregungen:} Anstatt die Antriebsverz\"ogerung $\tau_a = 0{,}25\unit{s}$ als verstecktes Filter in einer globalen Variablen zu speichern, geh\"ort $f_c$ mit $\tdot{f}_c = -4{,}0\,(f_c - f_{c,\mathrm{soll}})$ regul\"ar zu $\statevec{y}$. Die Sollkraft $f_{c,\mathrm{soll}}(t)$ (\texttt{fc\_desired}) und die horizontale Lastst\"orkraft $f_d(t)$ (\texttt{fd}) werden getrennt als unver\"anderliche Skalarparameter pro glattem Zeitabschnitt gebunden und greifen an getrennten Angriffspunkten an ($f_c$ an der Laufkatze, $f_d$ an der Last).
+  \item \textbf{Reine Funktionssemantik ohne versteckten Bremszustand:} Beide Funktionen geben ein unver\"anderliches F\"unfertupel zur\"uck, ver\"andern \texttt{state} nicht am Ort und f\"uhren keinerlei Timer oder Schaltflags mit. Der Reibungskoeffizient \texttt{dc\_current} wird f\"ur das laufende Segment beim Aufruf von \texttt{c13\_nonlinear\_rhs} fest gebunden --- es existiert kein verborgenes Umschalten zwischen $d_c$ und $d_{c,\mathrm{Brake}}$ innerhalb von \texttt{rhs(t, state)}.
+  \item \textbf{Strikte Trennung von \texttt{C13Controller} und kontinuierlicher Anlage:} Alle diskreten Ged\"achtnisgr\"o{\ss}en --- der f\"unfdimensionale Beobachterzustand $\texttt{q}$, der Z\"ahler \texttt{\_small\_force\_cycles} f\"ur das $3{,}0\unit{s}$-Bremszeitfenster, \texttt{brake\_active} und die verriegelte Notabschaltung \texttt{emergency\_mode} --- leben ausschlie{\ss}lich in der Klasse \texttt{C13Controller}. Am Beginn jedes $0{,}1\unit{s}$-Takts aktualisiert \texttt{controller.step(...)} seinen diskreten Zustand einmalig und erzeugt f\"ur das anschlie{\ss}ende Integrationsintervall $[t_k, t_{k+1}]$ eine neue, rein zustandslose RHS-Instanz mit festem \texttt{fc\_desired} und \texttt{dc\_current}.
+\end{enumerate}
+
+Durch diese Architektur bleibt jeder adaptive \texttt{rk45}-Schritt im Inneren eines $0{,}1\unit{s}$-Regeltakts (oder eines Teilsegments aus Task~A) nach \satzref{satz:II_1_rejection_invariance} vollst\"andig wiederholbar: Verworfene Versuchsschritte oder FD-Jacobi-St\"orungen k\"onnen weder den Bremsz\"ahler vorzeitig hochz\"ahlen noch den Beobachter $\texttt{q}$ verf\"alschen, und jedes Segment l\"asst sich isoliert und deterministisch mit \texttt{InitialValueProblem.evaluate} gegen analytische Vergleichswerte testen.
+
 % =============================================================================
 \section{Event-Protokolle und deterministisches Dispatch}
 \label{sec:II_1_events}

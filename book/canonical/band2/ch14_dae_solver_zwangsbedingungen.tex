@@ -137,6 +137,51 @@ Integriert man jedoch nur die Index-1-Gleichung $\tddot{g} = 0$, wachsen numeris
 
 Beim ARGESIM-Stiftpendel (\textbf{C07}) wechselt beim Kontakt mit dem Stift schlagartig die wirksame Fadenl\"ange $\ell$: Dies ist ein hybrides Ereignis (\kapref{ch:II_5}), bei dem der Ort stetig bleibt, die neue Tangentialgeschwindigkeit und konsistente Anfangsbeschleunigung (wie die Tiefpunktkontrolle $\tddot{g} = \statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a}$ am Beispiel $a_y = -9{,}81$ mit Defekt $0{,}36 + 9{,}81 = 10{,}17\unit{m^2/s^2}$) aber neu berechnet werden m\"ussen.
 
+\subsection{Kartesische Seil-DAE am Kranmodell C13: Indexreduktion, Projektion und Invariante}
+\label{subsec:II_4_c13_dae}
+
+Beim Br\"uckenkran ARGESIM~C13 (\volref[Band~I]{I}{ch:I_8}) bewegt sich der Aufh\"angepunkt selbst als Laufkatze $x_c(t)$ auf der Schiene. Formulieren wir das Modell statt in der Minimalkoordinate $\alpha$ in redundanten kartesischen Koordinaten $\statevec{q} = (x_c,\, x_l,\, y_l)\transpose$, $\statevec{v} = (v_c,\, v_{l,x},\, v_{l,y})\transpose$ mit Antriebszustand $f_c$ und Massenmatrix $\mat{M} = \mathrm{diag}(m_c,\, m_l,\, m_l)$, so erzwingt das starre Seil der L\"ange $r = 5{,}0\unit{m}$ die holonome Index-3-Zwangsbedingung
+\begin{equation}
+  g(x_c, x_l, y_l) = \frac{1}{2}\Bigl((x_l - x_c)^2 + y_l^2 - r^2\Bigr) = 0,
+  \qquad
+  \conjac(\statevec{q}) = \pderiv{g}{\statevec{q}} = \bigl(-(x_l - x_c),\; x_l - x_c,\; y_l\bigr).
+  \label{eq:II_4_c13_dae_constraint}
+\end{equation}
+Mit den \"au{\ss}eren und dissipativen Kr\"aften $\statevec{F}_{\mathrm{ext}} = \bigl(f_c - d_c v_c,\; f_d - d_l v_{l,x},\; -m_l g - d_l v_{l,y}\bigr)\transpose$ lautet die Index-3-DAE insgesamt
+\begin{equation}
+  \tdot{\statevec{q}} = \statevec{v}, \qquad
+  \mat{M}\,\tdot{\statevec{v}} = \statevec{F}_{\mathrm{ext}} - \conjac(\statevec{q})\transpose\lambda, \qquad
+  \tdot{f}_c = -4\,(f_c - f_{c,\mathrm{soll}}), \qquad
+  g(x_c, x_l, y_l) = 0.
+  \label{eq:II_4_c13_dae_eom}
+\end{equation}
+Da $\lambda$ (Seilzugkraft $F_S = \lambda r$) in $g = 0$ gar nicht vorkommt, liefert erst zweimaliges Differenzieren eine algebraische Bestimmungsgleichung:
+\begin{align}
+  \tdot{g} &= (x_l - x_c)(v_{l,x} - v_c) + y_l v_{l,y} = 0
+    &&\text{(Index~2)}, \label{eq:II_4_c13_gdot} \\
+  \tddot{g} &= (v_{l,x} - v_c)^2 + v_{l,y}^2 + \conjac\,\mat{M}\inv\bigl(\statevec{F}_{\mathrm{ext}} - \conjac\transpose\lambda\bigr) = 0
+    &&\text{(Index~1)}. \label{eq:II_4_c13_gddot}
+\end{align}
+Auf der Mannigfaltigkeit $g = 0$ ist das Schur-Komplement
+\[
+  \conjac\,\mat{M}\inv\conjac\transpose = \frac{(x_l - x_c)^2}{m_c} + \frac{(x_l - x_c)^2 + y_l^2}{m_l} \ge \frac{r^2}{m_l} > 0
+\]
+gleichm\"a{\ss}ig strikt positiv, sodass \glref{eq:II_4_c13_gddot} eindeutig nach $\lambda$ aufl\"osbar ist. Ein strukturbasierter Indexreduzierer (Pantelides-Algorithmus mit \emph{Dummy Derivatives}) markiert zweimal differenzierte Beschleunigungen wie $\tdot{v}_{l,y}$ als algebraische Dummy-Variablen und h\"alt gleichzeitig $g = 0$, $\tdot{g} = 0$ und $\tddot{g} = 0$ im BDF/IDAS-System konsistent, ohne das System \"uberzubestimmen.
+
+In der Praxis \"uberwachen wir die Seill\"angen-Invariante
+\begin{equation}
+  \varepsilon_{\mathrm{Seil}}(t) := \abs{\sqrt{(x_l(t) - x_c(t))^2 + y_l(t)^2} - r} \le 10^{-12}\unit{m}.
+  \label{eq:II_4_c13_invariant}
+\end{equation}
+Ein numerischer Vergleich auf dem C13-Lastpulsintervall $[0, 15\unit{s}]$ ($f_{c,\mathrm{soll}} = 160\unit{N}$, $f_d = -800\unit{N}$ auf $[4, 7]\unit{s}$, \texttt{RK4} mit $\hstep = 0{,}01\unit{s}$) legt den Zielkonflikt offen:
+\begin{itemize}
+  \item \textbf{Unstabilisiertes Index-1:} Erreicht $\max \varepsilon_{\mathrm{Seil}} = 2{,}293\cdot 10^{-7}\unit{m}$ ($\max\abs{\tdot{g}} = 1{,}739\cdot 10^{-7}\unit{m^2/s}$) und verletzt \glref{eq:II_4_c13_invariant} um mehr als f\"unf Gr\"o{\ss}enordnungen.
+  \item \textbf{Baumgarte-Stabilisierung:} Mit $\baumgartealpha = \baumgartebeta = 10\unit{s^{-1}}$ sinkt der Positionsfehler zwar um mehr als eine Gr\"o{\ss}enordnung auf $\max\varepsilon_{\mathrm{Seil}} = 1{,}933\cdot 10^{-8}\unit{m}$, erreicht die $10^{-12}\unit{m}$-Grenze jedoch nicht. Gleichzeitig steht eine st\"arkere R\"uckf\"uhrung ($\baumgartealpha, \baumgartebeta \gg 10\unit{s^{-1}}$) im Konflikt zur Jordan-Stabilit\"atsgrenze~\eqref{eq:II_4_baumgarte_jordan} und erzwingt deutlich kleinere Zeitschritte bzw.\ steife implizite L\"oser.
+  \item \textbf{$\mat{M}$-orthogonale Koordinaten- und Geschwindigkeitsprojektion:} Eine Schrittnachkorrektur entlang $\mat{M}\inv\conjac\transpose$ auf $g = 0$ und $\tdot{g} = 0$ h\"alt $\max\varepsilon_{\mathrm{Seil}} = 1{,}776\cdot 10^{-15}\unit{m} \le 10^{-12}\unit{m}$ ($\max\abs{\tdot{g}} = 1{,}998\cdot 10^{-15}\unit{m^2/s}$) an der Maschinengrenze und reproduziert die Katzenposition $x_c(15\unit{s}) = -47{,}507737\unit{m}$ exakt bis auf $10^{-6}\unit{m}$ (bei $\hstep = 0{,}005\unit{s}$ auf $-47{,}507738\unit{m}$, identisch zur Minimalkoordinaten-ODE).
+\end{itemize}
+
+\textbf{Minimalkoordinaten-ODE vs.\ redundante DAE:} Die minimale $5$-Zustands-ODE \texttt{c13\_nonlinear\_rhs} mit $\statevec{y} = (x_c, \dot{x}_c, \alpha, \dot{\alpha}, f_c)\transpose$ erf\"ullt die Seilbindung $x_l = x_c + r\sin\alpha$, $y_l = -r\cos\alpha$ identisch ohne Drift, spart drei Zustandsvariablen sowie Projektions- bzw.\ lineare Gleichungsl\"oser und stimmt an jeder zul\"assigen Konfiguration bis auf Maschinenrundung ($\le 7{,}1\cdot 10^{-15}$) mit \glref{eq:II_4_c13_dae_eom} \"uberein. Die redundante $8$-Variablen-DAE lohnt erst dann, wenn ver\"anderliche Seill\"angen ($\dot{r} \neq 0$), mehrseilige Katzaufh\"angungen oder einseitige Seilschlaffungsereignisse ($g \le 0$) topologische Singularit\"aten der Winkelparametrisierung erzeugen w\"urden.
+
 % =============================================================================
 \section{Geometrische Intuition: Drift, Baumgarte und RATTLE}
 \label{sec:II_4_geometrie}

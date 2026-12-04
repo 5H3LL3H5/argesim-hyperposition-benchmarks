@@ -368,6 +368,59 @@ Auf diesem schwach ged\"ampften, glatten Diffusionsgitter durchl\"auft \texttt{q
 \textbf{3. Gegenprobe am CP2-Vollgitter ($257 \times 257$, $65\,025$ innere Wirbelst\"arken):} Im $240\,\unit{s}$-Lauf erreichen die korrigierten \texttt{QSS3}/\texttt{QSS4}-Einzelkalender mit $141$ bzw.\ $114$ Segmenten $t^* = 0{,}000895183$ bzw.\ $0{,}00185089$ bei maximalen Feldfehlern von $0{,}01775\,\%$ bzw.\ $0{,}01323\,\%$ gegen DOP853 --- und illustrieren damit zugleich, dass bei globaler Poisson-Kopplung ein einzelner Bandkontakt alle $65\,025$ Nachbarn neu planen l\"asst.
 \end{laborbox}
 
+\subsection{Asynchrone Quantisierung vs.\ Zeitschrittverfahren am Kranmodell C13}
+\label{subsec:II_7_c13_qss_vergleich}
+
+Die 456-Konfigurationen-Vergleichsmatrix (\volref[Kapitel~III.12]{III}{sec:III_12_synthese}, \texttt{docs/\allowbreak evidence/\allowbreak qss-extension.csv}) deckt beim Br\"uckenkran ARGESIM~C13 auf $[0, 15\unit{s}]$ ($f_{c,\mathrm{soll}} = 160\unit{N}$, Lastpuls $f_d = -800\unit{N}$ auf $[4, 7]\unit{s}$) ein markantes Negativresultat auf: Nur $2$ von $57$ L\"aufen bestehen das Toleranzbudget --- ausschlie{\ss}lich die zeitschrittbasierten Verfahren \texttt{rk4} und \texttt{rk45}. S\"amtliche $54$ QSS-Konfigurationen scheitern ($0/24$ in der Gruppe aus \texttt{qss1}--\texttt{qss4}, \texttt{cqss1} und \texttt{liqss1}--\texttt{liqss3} sowie $0/54$ \"uber alle $18$ QSS-Varianten bei den Quantenfaktoren $0{,}005$, $0{,}001$ und $0{,}0002$). Drei gekoppelte Mechanismen erkl\"aren dieses Versagen:
+
+\begin{enumerate}
+  \item \textbf{Schwach ged\"ampfte Pendelmode und fehlende Fehlerd\"ampfung:} Die linearisierte $5$-Zustands-Matrix $\mat{A}_c$ besitzt einen Null-Eigenwert $\lambda_1 = 0$ (Translationsinvarianz von $x_c$), eine langsame Schienend\"ampfung $\lambda_2 = -0{,}004555\unit{s^{-1}}$, den Antriebspol $\lambda_5 = -4{,}0\unit{s^{-1}}$ sowie das extrem schwach ged\"ampfte ($d_l = 0{,}001\unit{kg/s}$) Schwingungspaar $\lambda_{3,4} = -0{,}022728 \pm 4{,}645565\,\mathrm{i}\unit{s^{-1}}$ mit unged\"ampfter Eigenfrequenz und Schwingungsdauer
+  \begin{equation}
+    \angfreq_{\mathrm{sway}} = \sqrt{\frac{g}{r}\left(1 + \frac{m_l}{m_c}\right)}
+    = \sqrt{\frac{9{,}81}{5{,}0}\cdot 11} \approx 4{,}6456\unit{rad/s},
+    \qquad
+    T_{\mathrm{sway}} = \frac{2\pi}{\angfreq_{\mathrm{sway}}} \approx 1{,}3525\unit{s}
+    \label{eq:II_7_c13_sway}
+  \end{equation}
+  (D\"ampfungsgrad $\zeta \approx 0{,}00489$). Damit verletzt C13 die Voraussetzung $\gamma > 0$ aus \satzref{satz:II_7_global_error}: Quantisierungsabweichungen $\statevec{\delta}(t)$ klingen auf der freien Katze ($\lambda_1 = 0$) gar nicht und in der Pendelmode kaum ab, w\"ahrend der Kopplungsfaktor $g m_l/m_c = 98{,}1\unit{m/s^2}$ in $\tddot{x}_c$ jeden Quantisierungssprung von $\alpha$ knapp verhundertfacht.
+  \item \textbf{Asynchrones Quantisierungs-Chattering statt Phasenkopplung:} In \texttt{qss1}--\texttt{qss3} aktualisieren $(x_c, \dot{x}_c, \alpha, \dot{\alpha})$ ihre Polynome zu unterschiedlichen Zeitpunkten. Jede Meldung zwingt alle gekoppelten Nachbarn zur Ursprungsverschiebung~\eqref{eq:II_7_shift} und Wurzelneuberechnung, erzeugt an Umkehrpunkten Phasen- und Energiedrift und treibt \texttt{qss1} ($\dq_{\mathrm{fac}} = 0{,}0002$) in das Ereignislimit bzw.\ hystereseloses \texttt{cqss1} sofort in einen Nullzeit-Zyklus.
+  \item \textbf{St\"uckweise Zeit- und ZOH-Ereignisse:} Die Pulskanten bei $t = 4{,}0\unit{s}$ und $7{,}0\unit{s}$ (bzw.\ das $0{,}1\unit{s}$-ZOH-Raster in Task~B/C) starten alle Komponenten synchron neu; weil ohnehin alle mechanischen Zust\"ande schwingen, verpufft jede asynchrone Einsparung.
+\end{enumerate}
+
+Zur unabh\"angigen Verifikation dient neben der exakten Matrixexponential-Referenz (\texttt{expm} auf $[0,4]$, $[4,7]$, $[7,15]\unit{s}$) die analytische Kraftsto{\ss}-Bilanz. F\"ur den Lastpuls $f_d = -800\unit{N}$ auf $[4, 7]\unit{s}$ gilt exakt
+\begin{equation}
+  \int_0^{15\unit{s}} f_d(t)\dd t = (-800\unit{N})\cdot(7 - 4)\unit{s} = -2400\unit{N\cdot s},
+  \qquad
+  \int_0^{15\unit{s}} f_c(t)\dd t = 160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) = 2360\unit{N\cdot s}.
+  \label{eq:II_7_c13_impulse}
+\end{equation}
+Die Summe aus Antriebs- und St\"orimpuls ($-40\unit{N\cdot s}$) liefert abz\"uglich der kleinen viskosen Reibungsintegrale exakt den Gesamthorizontalimpuls $m_c\dot{x}_c(15) + m_l(\dot{x}_c(15) + r\dot{\alpha}(15)) = -16{,}129665\unit{N\cdot s}$ bei $x_c(15) = -47{,}644422\unit{m}$, $\alpha(15) = -0{,}095794\unit{rad}$ und $f_c(15) = 160{,}0\unit{N}$. Ein adaptiver Referenzlauf mit \texttt{DOP853} ($\rtol = 10^{-12}$, $\atol = 10^{-14}$) trifft alle $15$ Referenzobservablen bei $t \in \{4, 7, 15\}\unit{s}$ mit einem normierten Maximalfehler von $\scinum{1{,}479}{-9}$ in $4434$ RHS-Auswertungen. \tabref{tab:II_7_c13_qss} stellt das vollst\"andige Vergleichsbild zwischen synchronen Verfahren und QSS zusammen.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Vergleich synchroner Zeitschrittl\"oser mit \texttt{QSS1}--\texttt{QSS4} und \texttt{CQSS1} auf ARGESIM~C13 ($[0, 15\unit{s}]$, normiert gegen \texttt{expm}).}
+  \label{tab:II_7_c13_qss}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrl@{}}
+    \toprule
+    \textbf{Verfahren (Faktor)} & \textbf{Schritte / Ereign.} & \textbf{RHS-Aufrufe} & \textbf{Norm.\ Fehler} & \textbf{Zeit [$\unit{ms}$]} & \textbf{Status} \\
+    \midrule
+    \texttt{DOP853} (Referenz) & --- & $4434$ & $\scinum{1{,}479}{-9}$ & --- & Referenz \\
+    \texttt{rk45} (synchron, adaptiv) & $688$ & $4263$ & $\scinum{2{,}057}{-5}$ & $30{,}0$ & \texttt{PASS} \\
+    \texttt{rk4} ($\hstep = 0{,}005\unit{s}$) & $3002$ & $12\,008$ & $\scinum{2{,}607}{-5}$ & $69{,}0$ & \texttt{PASS} \\
+    \texttt{euler} ($\hstep = 0{,}005\unit{s}$) & $3002$ & $3002$ & $85{,}75$ & $24{,}5$ & Toleranz verfehlt \\
+    \texttt{qss1} ($0{,}001$ / $0{,}0002$) & $27\,511$ / --- & $27\,495$ / --- & $23{,}50$ / --- & $288{,}6$ / --- & Verfehlt / Max-Events \\
+    \texttt{qss2} ($0{,}001$ / $0{,}0002$) & $1608$ / $3513$ & $4830$ / $10\,548$ & $33{,}68$ / $7{,}017$ & $51{,}9$ / $110{,}6$ & Toleranz verfehlt \\
+    \texttt{qss3} ($0{,}001$ / $0{,}0002$) & $644$ / $1035$ & $3275$ / $5230$ & $9{,}978$ / $2{,}204$ & $160{,}0$ / $265{,}1$ & Toleranz verfehlt \\
+    \texttt{qss4} ($0{,}001$ / $0{,}0002$) & $436$ / $601$ & $3157$ / $4312$ & $18{,}39$ / $3{,}477$ & $159{,}4$ / $215{,}0$ & Toleranz verfehlt \\
+    \texttt{cqss1} ($0{,}005$--$0{,}0002$) & --- & --- & --- & --- & Nullzeit-Zyklus \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Selbst bei feinstem Quantum $\dq_{\mathrm{fac}} = 0{,}0002$ ben\"otigt \texttt{qss3} mehr Funktionsauswertungen als \texttt{rk45} ($5230$ gegen $4263$), ist rund neunmal langsamer ($265{,}1\unit{ms}$ gegen $30{,}0\unit{ms}$) und bleibt dennoch um den Faktor $10^5$ ungenauer ($2{,}204$ gegen $\scinum{2{,}057}{-5}$). F\"ur dicht gekoppelte, schwach ged\"ampfte Schwingungssysteme mit Zeitereignissen sind daher synchrone Einschrittverfahren hoher Ordnung klar \"uberlegen.
+
 % =============================================================================
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:II_7_schluss}
