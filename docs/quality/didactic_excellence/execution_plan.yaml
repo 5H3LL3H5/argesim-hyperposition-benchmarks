@@ -100,6 +100,36 @@ milestones:
           - "reviewer_c_numerical"
           - "reviewer_g_visual"
 
+      WP-M8-03B:
+        objective: "Finish all applicable open Codex findings, particularly PR #106 review thread PRRT_kwDOTi3Pns6_zzAh (comment 4803101323, ch05_ode_explizit.tex:511, summary 7418512503), persist binding directives, tighten ch05 mathematical wording, add numerical regression tests, and track the deferred PDF-rebuild and remote PR #106 sync/resolution gate under host resource constraints."
+        inputs:
+          - "origin/docs/band1-entry-revision (92256ae)"
+          - "book/canonical/band1/ch05_ode_explizit.tex"
+          - "docs/quality/didactic_excellence/decisions/preface_pendulum_and_pr106_codex.md"
+        dependencies:
+          - "WP-M8-03"
+        assigned_agent: "author_band1"
+        file_ownership:
+          - "book/canonical/band1/ch05_ode_explizit.tex"
+          - "tests/test_pr106_codex_energy.py"
+          - "docs/quality/didactic_excellence/decisions/preface_pendulum_and_pr106_codex.md"
+          - "docs/quality/didactic_excellence/execution_plan.yaml"
+          - "docs/quality/didactic_excellence/findings/findings_db_v11.json"
+          - "docs/quality/didactic_excellence/progress.json"
+          - "docs/quality/didactic_excellence/agent_registry.json"
+        expected_outputs:
+          - "Tightened ch05_ode_explizit.tex (lines 258, 302, 506, 511, 522) distinguishing exact quadratic modified energy of Stoermer-Verlet (0 < h*omega < 2), finite-horizon nonlinear backward error analysis, stability+regularity convergence hypotheses, and implicit midpoint / AVF / discrete-gradient / projection exact energy conservation"
+          - "tests/test_pr106_codex_energy.py"
+          - "docs/quality/didactic_excellence/decisions/preface_pendulum_and_pr106_codex.md"
+          - "Updated findings_db_v11.json (V11-PREF-001, V11-PR106-001) and progress.json with explicit open gate remote_pdf_rebuild_and_thread_resolution"
+        acceptance_criteria:
+          - "check_ascii.py passes with 0 violations; ruff and unittest pass on test_pr106_codex_energy.py and state/workflow/resource tests."
+          - "Remote PR #106 PDF rebuild, push to docs/band1-entry-revision, and resolution of PRRT_kwDOTi3Pns6_zzAh remain gated until max_heavy_tasks >= 1 and PDF verification passes."
+        verification_assignment:
+          - "reviewer_a_math"
+          - "reviewer_c_numerical"
+          - "auditor"
+
       WP-M8-04:
         objective: "Execute 100% page-by-page, equation-by-equation, figure-by-figure, example-by-example read-only audit across Band I-III, Appendices, and Gesamtausgabe PDFs using W01, W08, and DID-001..006 checks."
         inputs:
@@ -151,6 +181,28 @@ milestones:
         verification_assignment:
           - "reviewer_i_leitbeispiel"
           - "reviewer_g_visual"
+
+      WP-M9-01B:
+        objective: "Completely replace the Federwagen as the primary introductory hook in book/canonical/band1/00_frontmatter.tex (line 11) with a rich, physical pendulum/nonlinear hook aligned with Band I entry and Leitbeispiele."
+        inputs:
+          - "book/canonical/band1/00_frontmatter.tex"
+          - "docs/quality/didactic_excellence/decisions/preface_pendulum_and_pr106_codex.md"
+          - "docs/quality/didactic_excellence/findings/findings_db_v11.json (V11-PREF-001)"
+        dependencies:
+          - "WP-M8-03B"
+          - "WP-M9-01"
+        assigned_agent: "author_band1"
+        file_ownership:
+          - "book/canonical/band1/00_frontmatter.tex"
+        expected_outputs:
+          - "Updated book/canonical/band1/00_frontmatter.tex replacing the Federwagen primary introductory hook at line 11"
+        acceptance_criteria:
+          - "00_frontmatter.tex opens with the replacement physical pendulum/nonlinear introductory hook rather than Federwagen, in pure 7-bit ASCII, preserving the three guiding questions and Papula-inspired voice."
+          - "Reviewer B and Reviewer K confirm didactic clarity and Reviewer A confirms mathematical accuracy."
+        verification_assignment:
+          - "reviewer_a_math"
+          - "reviewer_b_didactic"
+          - "reviewer_k_editorial"
 
       WP-M9-02:
         objective: "Implement substantive LB-05 (Crane / C13) Band I thread across ch02, ch04, ch08, ch09 (sketch, FBD, generalized coords, energies, Lagrange, nonlinear/state-space/ODE/DAE, linearization, eigenfrequencies, equilibria)."
