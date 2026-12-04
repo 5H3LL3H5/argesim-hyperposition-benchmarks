@@ -1,0 +1,20 @@
+CP2 * Genauigkeit von Fourier-Operatoren
+Im entpackten Rechenlabor: python cp2_genauigkeit/auswerten.py
+Benoetigt wird NumPy. Der Aufruf berechnet die beiden Saitenprofile aus den Gewichten und prueft die Saitenreferenz unabhaengig mit d'Alembert und kontrolliert die gedruckten Fehler. Zusaetzlich prueft der Aufruf die Kavitaets- und Literaturvergleiche.
+
+Fuer das erste zurueckgehaltene 17x17-Feld nach 16 Schritten gilt fuer die neue
+Vorhersage hoechstens 0,05 % relativer Fehler der Geschwindigkeitsbetraege auf
+15x15 inneren Zellen (euklidische Feldnorm). Die aeltere und die affine
+Vorhersage sind nur Vergleichswerte. Auf dem 257^2-Gitter sind die RMS-
+Abweichungen an je sechs Ghia-Punkten separat begrenzt auf 0,010 (u/U) und
+0,003 (v/U). Die Grenzwerte sind endliche, aufgerundete Sollgrenzen fuer
+diese Kontrollfaelle, keine Extrapolation auf andere Eingaben. Eine
+Ueberschreitung oder ein nichtendliches Ergebnis beendet das Skript mit
+Fehlerstatus und der betroffenen Messgroesse.
+
+Die NPY/NPZ-Dateien bestehen aus numerischen Feldern, Gewichten und kurzen Spaltennamen. Sie werden mit allow_pickle=False geoeffnet. saite_zeitreihen.npz enthaelt 2 376 Einzelmessungen. NaN in der letzten Spalte bedeutet, dass die Referenz praktisch null ist. kavitaet_stationaer.json dokumentiert auch die Massenaenderung. kapitel.json, gegenproben.json und transport.json enthalten die Nachweise zu Temperatur, Ereignissen, Diodenast, raeumlichem Transport und Solverwahl.
+
+saite_spiegelung.json protokolliert den Spiegeltest mit drei unveraenderten Operatoren. transport_feste_raender.json enthaelt die C19R-Verfeinerung mit festen Aussenflaechen.
+
+Training, erneute LBM-Rechnung, Intervallschranken, neue Python-Vorhersagen und Abbildungen:
+https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/main/docs/CP2_NEURAL_OPERATORS.md

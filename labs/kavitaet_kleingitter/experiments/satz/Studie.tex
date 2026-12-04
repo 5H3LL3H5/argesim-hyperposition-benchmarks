@@ -1,0 +1,182 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=22mm,bottom=21mm,left=21mm,right=21mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,array,xcolor,graphicx,hyperref,fancyhdr}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+\definecolor{petrol}{HTML}{00676A}
+\definecolor{navy}{HTML}{21364D}
+\definecolor{grey}{HTML}{536273}
+\hypersetup{colorlinks=true,urlcolor=petrol,linkcolor=petrol,pdftitle={Die deckelgetriebene Kavitaet mit QSS und D2Q9},pdfsubject={Reproduzierbare Ergaenzungsstudie zur Lehrbuchrevision v9.16}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{grey}Numerische Simulation dynamischer Systeme}
+\fancyhead[R]{\small\sffamily\color{grey}Ergaenzungsstudie zu v9.16}
+\fancyfoot[L]{\small\sffamily\color{grey}ARGESIM CP2/2 * Kavitaetenstroemung}
+\fancyfoot[R]{\small\sffamily\color{grey}\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\emergencystretch}{2em}\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.12}
+\newcommand{\rubrik}[1]{\par\noindent{\sffamily\bfseries\color{petrol}\small #1}\par}
+\newcommand{\titel}[1]{\vspace{1mm}{\sffamily\bfseries\color{navy}\LARGE #1}\par\vspace{1mm}}
+\newcommand{\absatz}[1]{\par\vspace{1mm}{\sffamily\bfseries\color{navy}#1}\par\vspace{-2pt}}
+\newcommand{\captionline}[1]{{\small\sffamily\color{grey}#1}\par}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}\raggedbottom
+\rubrik{Stroemungsmechanik und Zeitintegration}
+\titel{Die deckelgetriebene Kavitaet mit QSS und D2Q9}
+Kann eine Fluessigkeit, die ein bewegter Deckel in Umlauf bringt, mit einem zustandsquantisierten Verfahren simuliert werden? Fuer die zweidimensionale inkompressible Kavitaet lautet die Antwort ja. Auf einem Gitter mit $17\times17$ Knoten erreichen alle 19 QSS-Verfahren des Rechenlabors in mindestens einer dokumentierten Einstellung das festgelegte Zeitfehlerbudget. Fuer die neun Populationen eines diskreten D2Q9-Schritts gilt eine andere Aussage.
+
+\absatz{Drei Rechnungen zur selben Frage}
+\begin{tabularx}{\linewidth}{@{}p{32mm}X@{}}\toprule
+\textbf{Rechnung} & \textbf{Welche Groesse wird fortgeschrieben?}\\\midrule
+D2Q9 nach CP2 & Neun Populationen je Gitterknoten. Auf die BGK-Kollision folgt der Transport zum jeweiligen Nachbarknoten. Die Geschwindigkeiten folgen aus den Momenten.\\
+Navier-Stokes mit QSS & Die Wirbelstaerke im Inneren. Aus ihr ergibt sich ein Geschwindigkeitsfeld, das die diskrete Kontinuitaetsgleichung erfuellt. QSS integriert die raeumlich diskretisierte Transportgleichung.\\
+QSS an den neun Populationen & Ein aus dem vollstaendigen D2Q9-Schritt konstruiertes kontinuierliches System. Hier laesst sich direkt messen, wie stark die Wahl des Zeitmodells das Ergebnis veraendert.\\\bottomrule
+\end{tabularx}
+
+\absatz{Was ein einzelner Messpunkt zeigt}
+Der Deckel setzt sich bei $t^*=tU/L=0$ in Bewegung. Bei $\mathrm{Re}=1000$ und $t^*=0{,}1$ betraegt auf dem $17^2$-Gitter die horizontale Geschwindigkeit am Mittelpunkt der ersten inneren Reihe unter dem Deckel $0{,}357\,U$ mit D2Q9 und $0{,}019\,U$ mit der Navier-Stokes-Diskretisierung. QSS2 trifft deren zeitliche Referenz ueber alle vier Messzeiten mit hoechstens $0{,}130\,\%$ relativem Innenfeldfehler. Der Abstand zum D2Q9-Feld bleibt auch bei genauer Zeitintegration sichtbar.
+
+\includegraphics[width=\linewidth]{../abbildungen/deckelprofil.pdf}
+\captionline{Abb. 1. Horizontalgeschwindigkeit auf der senkrechten Mittellinie bei $t^*=0{,}1$. Gezeigt ist der deckelnahe Ausschnitt. Die Kreise links sind die tatsaechlich berechneten QSS2-Werte. Rechts stehen die beiden feineren Referenzrechnungen.}
+
+\newpage\rubrik{Modell und Pruefvertrag}
+\titel{Vom bewegten Deckel zur Quantisierung}
+Die Seitenlaenge $L$ und die Deckelgeschwindigkeit $U$ bestimmen die Einheiten. Der Einheitsquadratraum ist zunaechst in Ruhe. Fuer $t^*>0$ bewegt sich die gesamte obere Zeile mit $(1,0)$. An Boden und Seiten gilt Haftung. Die oberen Ecken zaehlen wie in der CP2-Geometriematrix zum Deckel. Zwei Modelle koennen diese Vorgaben in unterschiedlichen raeumlichen Diskretisierungen umsetzen.
+
+\absatz{Welche Gleichungen integriert QSS?}
+Wir setzen $u=\partial_y\psi$, $v=-\partial_x\psi$ und $\omega=\partial_xv-\partial_yu$. Die inkompressiblen Navier-Stokes-Gleichungen ergeben
+\[
+ -\Delta\psi=\omega,\qquad
+ \partial_{t^*}\omega=-u\,\partial_x\omega-v\,\partial_y\omega+
+                       \mathrm{Re}^{-1}\Delta\omega .
+\]
+Auf dem Rand ist $\psi=0$. Im Inneren verwenden wir zentrale Differenzen und den Fuenfpunkt-Laplaceoperator auf einem Knotengitter mit $h=1/(N-1)$. Am Deckel liefert die einseitige Taylorentwicklung mit $\partial_y\psi=1$ die Thom-Bedingung $\omega_{\rm oben}=-2\psi_{\rm innen}/h^2-2/h$. An den ruhenden Waenden entfaellt der zweite Term. Dadurch gibt die bewegte Wand Wirbelstaerke an die Fluessigkeit ab. [2]
+
+Die Unbekannten sind $z=h\omega$ an den $(N-2)^2$ Innenknoten. Bei jeder Auswertung der rechten Seite loesen wir die diskrete Poisson-Gleichung durch eine zweidimensionale Sinustransformation. Anschliessend berechnen wir Geschwindigkeiten und Transport. In QSS1 loest eine Abweichung um das Quantum $\Delta z$ die naechste Aktualisierung aus. Verfahren hoeherer Ordnung verfolgen lokale Polynome. Die Poisson-Loesung koppelt die Innenknoten. Deshalb kann hier bereits ein lokales Ereignis Rechenarbeit fuer das gesamte Feld ausloesen.
+
+\absatz{Wie wird ein Lauf bewertet?}
+An den Zeiten $t^*=T/4,T/2,3T/4,T$ vergleichen wir beide Geschwindigkeitskomponenten an \emph{allen Innenknoten}. Jeder QSS-Messwert ist der Endpunkt eines eigenstaendigen Laufs ab dem ruhenden Anfangszustand. So bleiben Zwischeninterpolation und ein Neustart am Messpunkt aus der Fehlerbilanz. Fuer das Referenzfeld $V^*$ sind die beiden Schranken
+\[
+ \max_t\frac{\|V(t)-V^*(t)\|_2}{\|V^*(t)\|_2}\leq0{,}01,\qquad
+ \max_{t,i}\|V_i(t)-V_i^*(t)\|_2\leq0{,}01\,U .
+\]
+Alle in der Studie verwendeten Prozentbudgets sind Lehrvertraege. Die offizielle CP2-Aufgabe verlangt ausserdem den Vergleich paralleler Ausfuehrungsstrategien. Ihre veroeffentlichte D2Q9-Abbildung zeigt 350\,000 Iterationen auf $257^2$ Knoten. Der Anlauftest des Buches verwendet 16 Schritte auf $17^2$ und 256 auf $257^2$, jeweils mit $U_{\rm Gitter}=0{,}1$. Die lange offizielle Rechnung liegt ausserhalb des hier gemessenen QSS-Horizonts. [1, 4]
+
+\absatz{Unabhaengige Gegenproben}
+DOP853 liefert die Zeitreferenz auf jedem Gitter. Auf $9^2$ und $17^2$ wurde sie mit Radau IIA gegengerechnet. Zusaetzlich loest IDAS die Wirbeltransport- und Poisson-Gleichungen gemeinsam als Index-1-DAE. Auf $17^2$ betraegt sein relativer Feldabstand zur eliminierten Referenz hoechstens $2{,}93\cdot10^{-7}$. Ein Richtungsableitungstest bestaetigt die analytische Jacobi-Matrix auf $6{,}1\cdot10^{-12}$ relativen Fehler.
+
+\newpage\rubrik{Vollstaendiger QSS-Vergleich}
+\titel{Alle 19 Verfahren auf demselben Gitter}
+$17^2$ Knoten, $225$ dynamische Wirbelstaerken, $\mathrm{Re}=1000$, $T=0{,}1$. Die drei linken Messspalten zeigen den groessten relativen Zeitfehler in Prozent. Unter 1 liegt die relative Komponente im Budget. Auch die separate Maximalnorm wird in der Ergebnismatrix ausgewiesen. Die Kontrollspalte zeigt fuer jedes Verfahren einen bestandenen Lauf mit $\Delta z=0{,}001$. Selbst der groesste relative Fehler liegt bei $0{,}644\,\%$, die groesste lokale Abweichung unter $0{,}0002\,U$.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr r r l@{}}\toprule
+ & \multicolumn{3}{c}{Standardversuch * $\Delta z$}&\multicolumn{3}{c}{Kontrolle bei $\Delta z=0{,}001$}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Verfahren&0,005&0,001&0,0002&Fehler [\%]&Zaehler&Anpassung\\\midrule
+\tableinput{qss.tex}\bottomrule
+\end{tabular}\end{center}
+\captionline{Der Zaehler erfasst Ereignisse der QSS-Verfahren oder akzeptierte Makroschritte von LIQSS-BDF bis zur Endzeit. Die Hauptmatrix nutzt 120\,000 Ereignisse und 32 CPU-Sekunden je Praefix. "Zeit" nennt das Zeitlimit, "Limit" das Ereignislimit.}
+
+\absatz{Warum CQSS1 und BQSS1 eigene Eintraege benoetigen}
+Bei CQSS1 liegt der anfaengliche Ruhezustand auf einer Zellgrenze. Die Implementierung erkennt einen Wechselzyklus bei unveraenderter Zeit. Mit der Koordinate $x=z+\Delta z/2$ liegt derselbe physikalische Zustand in der Zellmitte. Die Umrechnung nach $z$ erfolgt vor jeder Modellauswertung. Bei BQSS1 genuegen im Standardversuch alternativ $\Delta z=0{,}002$ und 69\,862 Ereignisse fuer $0{,}808\,\%$. Mit auf 1\,200\,000 erhoehtem Ereignislimit gelingen auch die zwei feineren Quanten. Bei $\Delta z=0{,}001$ werden tatsaechlich 137\,967 Ereignisse benoetigt.
+
+QSS4 erreicht auf $17^2$ mit allen drei Quanten denselben Fehler. Sein lokales Startpolynom erreicht bereits das Ende des kurzen Fensters vor dem ersten Schwellenuebertritt. Auf $33^2$ meldet QSS4 bei $\Delta z=0{,}001$ zehn Ereignisse, auf $65^2$ erreicht QSS2 bei $\Delta z=0{,}005$ mit 787 Ereignissen $0{,}336\,\%$. Die Gleichheit der drei QSS4-Werte auf dem groben Gitter erlaubt somit keine allgemeine Ordnungs- oder Laufzeitaussage.
+
+\newpage\rubrik{Raumaufloesung und physikalische Kontrolle}
+\titel{Gitterweite und Feldfehler im Anlauf}
+Die rechte Spalte der Tabelle misst die Geschwindigkeit an ruhenden D2Q9-Wandknoten \emph{nach} dem Streaming. Der Ausgabeweg setzt allein die Deckelzeile auf den vorgegebenen Wert. Die Navier-Stokes-Ausgabe setzt die Randgeschwindigkeiten per Konstruktion. Fuer die Hauptmetrik wurden diese Randwerte deshalb vollstaendig ausgespart.
+
+\begin{center}\small\begin{tabular}{@{}rrrr@{}}\toprule
+$N$&Feldabstand [\%]&groesster Innenfehler $/U$&groesster D2Q9-Wandwert $/U$\\\midrule
+\tableinput{gitter.tex}\bottomrule\end{tabular}\end{center}
+\captionline{Bei $t^*=0{,}1$, relativ zur D2Q9-Innenfeldnorm auf demselben Gitter. Die Absolutspalte enthaelt den groessten lokalen Vektorabstand.}
+
+Fuer die impulsiv angerissene Wand ergibt die Diffusionslaenge als Groessenordnung $\sqrt{\nu t}/L=\sqrt{t^*/\mathrm{Re}}=0{,}01$. Die erste Innenreihe liegt auf $17^2$ bei einem Abstand von $0{,}0625\,L$ zur Wand, auf $257^2$ bei $0{,}00391\,L$. Randbehandlung, Aufloesung und kinetischer Anlauf beeinflussen diesen Vergleich gemeinsam. Im ergaenzenden Mach-Test auf $129^2$ ergibt eine Absenkung der Gittergeschwindigkeit von 0,1 auf 0,025 bei festem $\mathrm{Re}$ Feldabstaende von $31{,}23\,\%$ bzw. $32{,}60\,\%$. Allein diese Aenderung schliesst den Abstand auf diesem Gitter nicht.
+
+\includegraphics[width=\linewidth]{../abbildungen/gitter_ghia.pdf}
+\captionline{Abb. 2. Links der relative Feldabstand im Anlauf bei $\mathrm{Re}=1000$. Rechts eine eigenstaendige Kontrolle mit den stationaeren Mittellinienwerten von Ghia, Ghia und Shin bei $\mathrm{Re}=100$. [3]}
+
+\small\begin{center}\begin{tabular}{@{}rlrrr@{}}\toprule
+$N$&Verfahren& RMS $u/U$ [\%]&RMS $v/U$ [\%]&$\max |V_{30}-V_{25}|/U$\\\midrule
+\tableinput{stationaer.tex}\bottomrule\end{tabular}\end{center}\normalsize
+\captionline{Je neun Positionen pro Mittellinie, linear auf die veroeffentlichten Koordinaten interpoliert. Ein Strich kennzeichnet einen QSS-Lauf ohne Ausgabe bei $t^*=25$. Der Vergleich gibt auch die Restaenderung der Referenzfelder bis $t^*=30$ an.}
+
+\newpage\rubrik{Direkter Versuch an allen neun Populationen}
+\titel{Was passiert, wenn QSS den LBM-Schritt selbst integriert?}
+Schreibe $\Phi$ fuer einen vollstaendigen CP2-Schritt auf \emph{allen} Populationen. Ein exakt definierter kontinuierlicher Versuch lautet
+\[
+ \dot f=\frac{\Phi(f)-f}{\Delta t},\qquad
+ \Delta t=\frac{U_{\rm Gitter}}{N-1}.
+\]
+Die rechte Seite berechnet Kollision, Wandbehandlung und Streaming am jeweils aktuellen Zustand neu. Dieses experimentell konstruierte Zeitmodell besitzt eine exakte Pruefeigenschaft. Vorwaerts-Euler mit Schritt $\Delta t$ ergibt $f^{k+1}=f^k+\Phi(f^k)-f^k=\Phi(f^k)$ und reproduziert nach Induktion \emph{jede} Iteration der LBM. Auf $17^2$ betraegt die gemessene maximale Populationsdifferenz nach 16 Takten $7{,}8\cdot10^{-16}$.
+
+\absatz{Ein Gegenbeispiel fuer die Austauschbarkeit der Zeitverfahren}
+Fuer eine raeumlich homogene Stoerung ohne Dichte- und Impulsanteil bleibt das Gleichgewicht konstant. Der BGK-Schritt multipliziert ihre Amplitude mit $1-\Omega$. Im konstruierten kontinuierlichen Modell ist $\dot a=-(\Omega/\Delta t)a$, also $a(\Delta t)/a(0)=\exp(-\Omega)$. Auf $17^2$ bei $\mathrm{Re}=1000$ ist $\Omega=1{,}98098$. Die LBM liefert den Faktor $-0{,}9810$, die kontinuierliche Gleichung $+0{,}1379$. Schon eine einzige Mode besitzt damit nach einem Takt ein anderes Vorzeichen. Die Wand ist fuer dieses homogene Gegenbeispiel entbehrlich.
+
+\absatz{Messung im vollstaendigen Kavitaetenfeld}
+Auf $17^2$ weicht der mit engem DOP853-Budget berechnete Endwert der kontinuierlichen Populationsgleichung um $11{,}24\,\%$ von der Original-LBM ab. Auf $5^2$ sind es $17{,}14\,\%$. Fuer diesen kleineren direkten Versuch wurden alle 19 QSS-Verfahren gestartet. Das Quantum $0{,}04$ bezieht sich hier auf $z_i=(f_i-w_i)/(w_i U_{\rm Gitter})$, wo $w_i$ das Ruhegewicht der Richtung $i$ ist. Es hat eine andere Bedeutung als das Quantum der Wirbelstaerke.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}p{35mm}X@{}}\toprule
+Ergebnis auf $5^2$ & Methoden bei gleichem Populationsquantum und 22 CPU-s je Praefix\\\midrule
+\tableinput{kinetik.tex}\bottomrule\end{tabularx}\end{center}
+Mit dem feineren Populationsquantum $0{,}01$ erreichen QSS2, QSS3 und QSS4 gegenueber der kontinuierlichen Zeitreferenz $0{,}442\,\%$, $0{,}392\,\%$ und $0{,}298\,\%$. Der Abstand zwischen den beiden Zeitmodellen bleibt. Die beiden direkten QSS-Versuche auf $17^2$ (QSS2 und QSS4) erreichten im vorgegebenen 45-CPU-s-Budget keine vollstaendige Ausgabe.
+
+\absatz{Was laesst sich reproduzieren?}
+Die vektorisierte D2Q9-Rechnung wurde auf $17^2$ fuer jede der neun Populationen gegen den skalaren Referenzcode geprueft. Gegen die archivierten Buchfelder betraegt die groesste absolute Differenz des Geschwindigkeitsbetrags auf $17^2$ und $257^2$ weniger als $9\cdot10^{-15}\,U$.
+
+\newpage\rubrik{Rechenaufwand und andere Verfahren}
+\titel{Welche Rechnung traegt welche Entscheidung?}
+\begin{minipage}[t]{.51\linewidth}
+\absatz{Klassische Zeitintegration}
+\small\begin{tabular}{@{}lrrr@{}}\toprule
+Verfahren&Fehler [\%]&CPU [ms]&$n$\\\midrule
+\tableinput{klassik.tex}\bottomrule\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.43\linewidth}
+\absatz{QSS und D2Q9}
+\small\begin{tabular}{@{}lrr@{}}\toprule
+Verfahren&CPU [ms]&$n$\\\midrule
+\tableinput{zeiten.tex}\bottomrule\end{tabular}
+\end{minipage}
+
+\captionline{Prozesszeit fuer einen vollstaendigen Lauf von 0 bis 0,1 auf $17^2$ in den mitgelieferten Implementierungen. $n$ ist die Anzahl der Messungen fuer den ausgewiesenen Median. Links ist der maximale relative Zeitfehler ueber vier Abfragen angegeben. D2Q9 berechnet die diskrete Populationsbahn.}
+
+QSS2 und die klassischen ODE-Loeser wurden an denselben Raumgleichungen gemessen. Der kurze glatte Anlauf beguenstigt die hohen Startpolynome. Fuer laengere Verlaeufe entstehen weitere Ereignisse. Beim Kontrolllauf mit $\mathrm{Re}=100$ bis $t^*=30$ bleibt QSS1 auf $17^2$ mit $\Delta z=0{,}01$ bei $0{,}987\,\%$ maximalem relativem Zeitfehler. Gegen Ghia verbleibt bei gleichem Gitter ein groesserer Profilfehler (S. 4). Im Datenpaket enthaelt das Dolan-More-Profil drei gemeinsame Aufgaben, $\Delta z=0{,}001$ und die urspruenglichen Laufgrenzen. Ein erfolgloser Versuch erhaelt den Quotienten $\infty$.
+
+\absatz{Sieben gelernte Operatoren am wechselnden Deckelantrieb}
+Dieser weitere Buchversuch nutzt einen zellzentrierten C++-D2Q9-Loeser auf $33^2$, $\mathrm{Re}=100$ und acht Antriebsbloecke mit je 66 Schritten. Fuer alle 28 Pruefantriebe wurden Referenz und Vorhersage neu berechnet. Die trainierten Gewichte blieben fest. Jeder Test umfasst alle acht zweikomponentigen Felder. Das urspruengliche Budget betraegt 2\,\% relativen Bahnfehler und $0{,}05\,U$ maximalen Vektorfehler. Die sieben Kerne verarbeiten hier die zeitliche Deckelgeschichte, ergaenzen einen linearen Grundwert und rekonstruieren das Feld aus 40 POD-Koeffizienten.
+
+\begin{center}\small\begin{tabular}{@{}lrrrr@{}}\toprule
+Methode&Innenfaelle&Sonderprofile&Aussenfaelle&groesster Aussenscore\\\midrule
+\tableinput{netze.tex}\bottomrule\end{tabular}\end{center}
+\captionline{Gezaehlt sind Faelle innerhalb beider Schranken. Ein Score von 1 bezeichnet die Budgetgrenze. Die Aussenfaelle reichen bis zum 1,6-Fachen des Trainingsantriebs. Schon das quadratische Modell besteht alle 28 Pruefungen.}
+
+\newpage\rubrik{Nachrechnung und Quellen}
+\titel{Messdaten und Geltungsbereich}
+\absatz{Was im Rechenlabor liegt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{69mm}X@{}}\toprule
+\code{daten/methodenmatrix.csv} & Alle 19 QSS-Verfahren bei drei Quanten und der gepruefte Kontrolllauf bei gemeinsamem Quantum.\\
+\code{daten/integrationen_alle.csv} & Einzelne Konfigurationen mit Modell, Gitter, Zeit, Status, Fehlmassen, Rechenzeit und Solverzaehlern. Die JSON-Einzelprotokolle enthalten Abbruchgruende.\\
+\code{daten/quantisierer_nachversuch.csv}\newline \code{daten/erweiterte_grenzen.csv} & Zellmitte, Zwischenquanten, laengere Laufzeiten und hoehere Ereignisgrenzen als eigene Versuche.\\
+\code{daten/gitter.csv} und \code{daten/gittertransfer.csv} & Zeitaufgeloester Feldabstand, punktweiser Maximalfehler und geschachtelter Gittervergleich. Die separaten Mach- und Ghia-Tabellen enthalten die Vergleichsparameter.\\
+\code{daten/abbildungsidentitaet.csv}\newline \code{daten/idas.csv} & Gegenproben fuer die vollstaendige D2Q9-Abbildung und die implizit-algebraische Form der Stroemungsgleichungen.\\
+\code{daten/surrogate_einzel.csv} & Insgesamt 280 neue Vergleiche fuer 28 Pruefantriebe und zehn Vorhersageverfahren.\\
+\code{daten/felder/} und \code{daten/referenz/} & Geschwindigkeitsfelder mit beiden Komponenten fuer die Hauptlaeufe und die dazugehoerigen Referenzen. Die Achsenreihenfolge ist Zeit, $y$, $x$, Komponente.\\\bottomrule
+\end{tabularx}
+
+\absatz{Grenzen der Aussage}
+Die Einstellungsversuche fuer CQSS1 und BQSS1 benutzen denselben offen ausgewiesenen Validierungsfall. Fuer eine allgemeine Vorhersage der Rechenzeit oder des Verhaltens auf neuen Antrieben braeuchte es weitere unabhaengige QSS-Testfaelle. Ausfuehrungszeiten gelten fuer diese CPU und die mitgelieferten Python-, NumPy-, SciPy- und C++-Implementierungen. Die QSS-Matrix prueft eine zweidimensionale laminare Kavitaet. Offen bleiben die QSS-Validierung ueber die gesamte offizielle Referenzzeit bei $\mathrm{Re}=1000$, die parallele Skalierung und die Erweiterung auf dreidimensionale Stroemungen.
+
+\absatz{Quellen und Datenbasis}
+\small
+[1] F. Breitenecker, G. Hoefinger, T. Pawletta, S. Paletta und R. Hinz (2007). ARGESIM Benchmark on Parallel and Distributed Simulation, CP2, SNE 17(1), 53-56. \href{https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/CP/CP2-definition.pdf}{Aufgabendefinition und Abb. 4.}
+
+[2] W. E und J.-G. Liu (1996). Vorticity Boundary Condition and Related Issues for Finite Difference Schemes. Journal of Computational Physics 124, 368-382. \href{https://web.math.princeton.edu/~weinan/pdf%20files/vorticity.pdf}{Originalarbeit zur Randdiskretisierung.}
+
+[3] U. Ghia, K. N. Ghia und C. T. Shin (1982). High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method. Journal of Computational Physics 48, 387-411, Tabellen I und II. \href{https://doi.org/10.1016/0021-9991(82)90058-4}{Originalarbeit.}
+
+[4] C. Stenzel. \emph{Numerische Simulation dynamischer Systeme}, v9.16, Druckfassung vom 25. November 2026. Kap. 6, S. 144-157, Kap. 7, S. 158-171, Kap. 8, S. 172-186, Kap. 16, S. 320-353, insbesondere der Beginn von CP2/2 auf S. 321. Originalcode und Referenzfelder stammen aus dem Gesamtquellenarchiv dieser Fassung.
+
+[5] G. Migoni, E. Kofman und F. Cellier (2012). Quantization-based new integration methods for stiff ordinary differential equations. Simulation 88(4). \href{https://doi.org/10.1177/0037549711403645}{Primaerquelle zu BQSS und CQSS.}
+\end{document}

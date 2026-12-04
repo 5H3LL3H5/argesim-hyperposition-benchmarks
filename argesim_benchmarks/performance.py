@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import tracemalloc
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -18,6 +19,13 @@ from typing import Any
 
 from .evidence import RuntimeEnvironment, _git_sha
 from .ivp import IntegrationResult
+from .parallel import (
+    HostTopology,
+    ScalingMetrics,
+    classify_worker_mode,
+    compute_scaling_metrics,
+    detect_host_topology,
+)
 from .runner import CONTRACTS, _suite_arguments, contract, to_jsonable
 
 PERFORMANCE_SCHEMA_VERSION = 1
@@ -58,6 +66,50 @@ def _rss_peak() -> tuple[int | None, str | None, str | None]:
     return None, None, f"ru_maxrss unit is not established on {sys.platform}."
 
 
+def capture_topology_metadata(*, workers: int = 1) -> dict[str, Any]:
+    """Capture explicit host topology and worker_mode metadata."""
+    topo = detect_host_topology()
+    data: dict[str, Any] = dict(topo.to_dict())
+    data["workers"] = int(workers)
+    data["worker_mode"] = classify_worker_mode(workers, topo)
+    return data
+
+
+def compute_scaling_series(
+    observations: Sequence[tuple[int, float]],
+    *,
+    scaling_type: str = "strong",
+    topology: HostTopology | None = None,
+) -> dict[str, Any]:
+    """Analyze a (workers, elapsed_seconds) scaling series."""
+    if not observations:
+        raise ValueError("observations must not be empty")
+    ordered = sorted((int(w), float(t)) for w, t in observations)
+    base_workers, base_time = ordered[0]
+    if base_workers != 1:
+        raise ValueError("scaling series requires a workers=1 serial baseline")
+    topo = topology or detect_host_topology()
+    points: list[dict[str, Any]] = []
+    any_negative = False
+    for workers, elapsed in ordered:
+        metrics: ScalingMetrics = compute_scaling_metrics(
+            base_time,
+            elapsed,
+            workers,
+            scaling_type=scaling_type,
+            topology=topo,
+        )
+        if metrics.negative_speedup:
+            any_negative = True
+        points.append(metrics.to_dict())
+    return {
+        "scaling_type": scaling_type,
+        "topology": topo.to_dict(),
+        "negative_speedup_detected": any_negative,
+        "points": points,
+    }
+
+
 def measure_task(
     benchmark: str, task: str, *, profile: str, warmup: int, repetitions: int,
 ) -> dict[str, Any]:
@@ -73,6 +125,13 @@ def measure_task(
     inputs = to_jsonable(bound.arguments)
     start = datetime.now(timezone.utc).isoformat()
     environment = RuntimeEnvironment.capture()
+    workers_arg = inputs.get("workers")
+    worker_count = (
+        workers_arg
+        if isinstance(workers_arg, int) and not isinstance(workers_arg, bool) and workers_arg > 0
+        else 1
+    )
+    topology = capture_topology_metadata(workers=worker_count)
     git_sha = _git_sha()
     seed = inputs.get("seed") if isinstance(inputs.get("seed"), int) else None
     raw: list[float] = []
@@ -92,6 +151,7 @@ def measure_task(
         "solver_parameters": None,
         "started_at_utc": start,
         "environment": to_jsonable(environment),
+        "topology": topology,
         "status": "failed", "error": None,
         "validation": {"reference": None, "metric": None, "error": None,
                        "tolerance": None, "passed": None},
@@ -239,6 +299,7 @@ def _run_selected(
         "official_performance": False,
         "implementation_git_sha": _git_sha(),
         "environment": to_jsonable(RuntimeEnvironment.capture()),
+        "topology": capture_topology_metadata(workers=1),
         "warmup": warmup, "repetitions": repetitions,
         "timeout_s": timeout_s,
         "selected_total": len(selected), "completed": 0,
@@ -263,6 +324,7 @@ def _run_selected(
                 "scope": "execution blocked", "official_performance": False,
                 "implementation_git_sha": manifest["implementation_git_sha"],
                 "environment": manifest["environment"],
+                "topology": manifest["topology"],
                 "started_at_utc": started_utc,
                 "finished_at_utc": datetime.now(timezone.utc).isoformat(),
                 "status": "failed", "error": f"{type(exc).__name__}: {exc}",

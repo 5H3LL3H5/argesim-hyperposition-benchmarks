@@ -1,0 +1,501 @@
+{
+  "benchmarks": {
+    "cp1_cp2_worker_scaling": {
+      "cp1_task_b_thread": {
+        "efficiency": 0.027749767207944972,
+        "karp_flatt_fe": 35.03633834137867,
+        "negative_speedup": true,
+        "parallel_seconds": 0.6712023679865524,
+        "scaling_type": "strong",
+        "serial_seconds": 0.03725141892209649,
+        "speedup": 0.055499534415889944,
+        "worker_mode": "physical_cores",
+        "workers": 2
+      },
+      "cp2_strong_scaling": {
+        "process": {
+          "negative_speedup_detected": true,
+          "points": [
+            {
+              "efficiency": 1.0,
+              "karp_flatt_fe": null,
+              "negative_speedup": false,
+              "parallel_seconds": 0.028460072935558856,
+              "scaling_type": "strong",
+              "serial_seconds": 0.028460072935558856,
+              "speedup": 1.0,
+              "worker_mode": "serial",
+              "workers": 1
+            },
+            {
+              "efficiency": 0.5777726235903304,
+              "karp_flatt_fe": 0.7307846705956942,
+              "negative_speedup": false,
+              "parallel_seconds": 0.024629128980450332,
+              "scaling_type": "strong",
+              "serial_seconds": 0.028460072935558856,
+              "speedup": 1.1555452471806609,
+              "worker_mode": "physical_cores",
+              "workers": 2
+            },
+            {
+              "efficiency": 0.10355183380435867,
+              "karp_flatt_fe": 2.8856664765889395,
+              "negative_speedup": true,
+              "parallel_seconds": 0.06870972702745348,
+              "scaling_type": "strong",
+              "serial_seconds": 0.028460072935558856,
+              "speedup": 0.4142073352174347,
+              "worker_mode": "smt",
+              "workers": 4
+            }
+          ],
+          "scaling_type": "strong",
+          "topology": {
+            "logical_cpus": 4,
+            "mkl_num_threads": "1",
+            "omp_num_threads": "1",
+            "openblas_num_threads": "1",
+            "physical_cores": 2,
+            "smt_threads": 2
+          }
+        },
+        "thread": {
+          "negative_speedup_detected": true,
+          "points": [
+            {
+              "efficiency": 1.0,
+              "karp_flatt_fe": null,
+              "negative_speedup": false,
+              "parallel_seconds": 0.029535035020671785,
+              "scaling_type": "strong",
+              "serial_seconds": 0.029535035020671785,
+              "speedup": 1.0,
+              "worker_mode": "serial",
+              "workers": 1
+            },
+            {
+              "efficiency": 0.26720611275160167,
+              "karp_flatt_fe": 2.7424293542626144,
+              "negative_speedup": true,
+              "parallel_seconds": 0.0552663910202682,
+              "scaling_type": "strong",
+              "serial_seconds": 0.029535035020671785,
+              "speedup": 0.5344122255032033,
+              "worker_mode": "physical_cores",
+              "workers": 2
+            },
+            {
+              "efficiency": 0.23416729628704788,
+              "karp_flatt_fe": 1.0901503837298954,
+              "negative_speedup": true,
+              "parallel_seconds": 0.03153198107611388,
+              "scaling_type": "strong",
+              "serial_seconds": 0.029535035020671785,
+              "speedup": 0.9366691851481915,
+              "worker_mode": "smt",
+              "workers": 4
+            }
+          ],
+          "scaling_type": "strong",
+          "topology": {
+            "logical_cpus": 4,
+            "mkl_num_threads": "1",
+            "omp_num_threads": "1",
+            "openblas_num_threads": "1",
+            "physical_cores": 2,
+            "smt_threads": 2
+          }
+        }
+      },
+      "cp2_weak_scaling_process": {
+        "negative_speedup_detected": true,
+        "points": [
+          {
+            "efficiency": 1.0,
+            "karp_flatt_fe": null,
+            "negative_speedup": false,
+            "parallel_seconds": 0.03257826901972294,
+            "scaling_type": "weak",
+            "serial_seconds": 0.03257826901972294,
+            "speedup": 1.0,
+            "worker_mode": "serial",
+            "workers": 1
+          },
+          {
+            "efficiency": 0.9948561871165716,
+            "karp_flatt_fe": 0.005170408497269241,
+            "negative_speedup": true,
+            "parallel_seconds": 0.032746711978688836,
+            "scaling_type": "weak",
+            "serial_seconds": 0.03257826901972294,
+            "speedup": 1.9897123742331433,
+            "worker_mode": "physical_cores",
+            "workers": 2
+          },
+          {
+            "efficiency": 0.4908047929382444,
+            "karp_flatt_fe": 0.34582330517014404,
+            "negative_speedup": true,
+            "parallel_seconds": 0.06637724302709103,
+            "scaling_type": "weak",
+            "serial_seconds": 0.03257826901972294,
+            "speedup": 1.9632191717529777,
+            "worker_mode": "smt",
+            "workers": 4
+          }
+        ],
+        "scaling_type": "weak",
+        "topology": {
+          "logical_cpus": 4,
+          "mkl_num_threads": "1",
+          "omp_num_threads": "1",
+          "openblas_num_threads": "1",
+          "physical_cores": 2,
+          "smt_threads": 2
+        }
+      },
+      "status": "ok",
+      "worker_counts_tested": [
+        1,
+        2,
+        4
+      ]
+    },
+    "event_calendar_7way": {
+      "cpp_calendars": [
+        {
+          "bytes": 5760000,
+          "calendar": "BinaryHeap",
+          "cancels": 1168,
+          "comparisons": 685823,
+          "ops": 53333,
+          "ops_per_s": 5512308.355,
+          "reschedules": 3333,
+          "resizes": 0,
+          "rss_kb": 6072,
+          "stale_skips": 4501,
+          "wall_s": 0.009675257
+        },
+        {
+          "bytes": 1920000,
+          "calendar": "IndexedHeap",
+          "cancels": 1168,
+          "comparisons": 583314,
+          "ops": 53333,
+          "ops_per_s": 6534463.835,
+          "reschedules": 3333,
+          "resizes": 0,
+          "rss_kb": 5796,
+          "stale_skips": 0,
+          "wall_s": 0.008161802
+        },
+        {
+          "bytes": 1920000,
+          "calendar": "DaryHeap4",
+          "cancels": 1168,
+          "comparisons": 596644,
+          "ops": 53333,
+          "ops_per_s": 7744853.875,
+          "reschedules": 3333,
+          "resizes": 0,
+          "rss_kb": 5796,
+          "stale_skips": 0,
+          "wall_s": 0.00688625
+        },
+        {
+          "bytes": 2362368,
+          "calendar": "CalendarQueue",
+          "cancels": 1168,
+          "comparisons": 515228,
+          "ops": 53333,
+          "ops_per_s": 5003631.252,
+          "reschedules": 3333,
+          "resizes": 19,
+          "rss_kb": 7480,
+          "stale_skips": 4021,
+          "wall_s": 0.010658859
+        },
+        {
+          "bytes": 2817024,
+          "calendar": "BucketCalendar",
+          "cancels": 1168,
+          "comparisons": 654128,
+          "ops": 53333,
+          "ops_per_s": 7524326.771,
+          "reschedules": 3333,
+          "resizes": 0,
+          "rss_kb": 7736,
+          "stale_skips": 4501,
+          "wall_s": 0.007088076
+        }
+      ],
+      "python_calendars": [
+        {
+          "calendar": "BinaryHeapCalendar",
+          "events": 3000,
+          "ops_per_s": 34488.11044700055,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 600
+          },
+          "wall_s": 0.15657569898758084
+        },
+        {
+          "calendar": "IndexedHeapCalendar",
+          "events": 3000,
+          "ops_per_s": 25799.401135642824,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 0
+          },
+          "wall_s": 0.20930718397721648
+        },
+        {
+          "calendar": "DaryHeapCalendar",
+          "events": 3000,
+          "ops_per_s": 26134.048573440665,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 0
+          },
+          "wall_s": 0.2066269979113713
+        },
+        {
+          "calendar": "CalendarQueue",
+          "events": 3000,
+          "ops_per_s": 52020.2076851449,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 17,
+            "stale_skips": 36
+          },
+          "wall_s": 0.10380581393837929
+        },
+        {
+          "calendar": "LadderQueue",
+          "events": 3000,
+          "ops_per_s": 69830.92760844674,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 1,
+            "stale_skips": 600
+          },
+          "wall_s": 0.07732963294256479
+        },
+        {
+          "calendar": "BucketCalendar",
+          "events": 3000,
+          "ops_per_s": 52232.426994957525,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 600
+          },
+          "wall_s": 0.10338405298534781
+        },
+        {
+          "calendar": "HierarchicalCalendar",
+          "events": 3000,
+          "ops_per_s": 36390.414071863066,
+          "popped": 2400,
+          "telemetry": {
+            "cancels": 600,
+            "max_depth": 2401,
+            "pops": 2400,
+            "pushes": 3000,
+            "reschedules": 0,
+            "resizes": 0,
+            "stale_skips": 0
+          },
+          "wall_s": 0.14839072700124234
+        }
+      ],
+      "status": "ok"
+    },
+    "lbm_d2q9_aos_vs_soa": {
+      "aos": {
+        "final_mass": 4226.488719,
+        "initial_mass": 4225,
+        "ke": 1.04023277,
+        "layout": "aos",
+        "mass_rel_err": 0.0003523595001,
+        "max_rho": 1.162724153,
+        "min_rho": 0.8849144282,
+        "mlups": 20.22114635,
+        "n": 65,
+        "omega": 1.445086705,
+        "re": 100,
+        "steps": 400,
+        "u_center": -0.01088841134,
+        "v_center": 0.0007608062612,
+        "wall_s": 0.083575875
+      },
+      "n": 65,
+      "soa": {
+        "final_mass": 4226.488719,
+        "initial_mass": 4225,
+        "ke": 1.04023277,
+        "layout": "soa",
+        "mass_rel_err": 0.0003523595001,
+        "max_rho": 1.162724153,
+        "min_rho": 0.8849144282,
+        "mlups": 19.97255629,
+        "n": 65,
+        "omega": 1.445086705,
+        "re": 100,
+        "steps": 400,
+        "u_center": -0.01088841134,
+        "v_center": 0.0007608062612,
+        "wall_s": 0.084616109
+      },
+      "soa_over_aos_speedup": 0.9877064306986746,
+      "status": "ok",
+      "steps": 400
+    },
+    "pdes_conservative_vs_timewarp": {
+      "committed_events": 133472,
+      "engines": {
+        "conservative_cmb": {
+          "committed": 133472,
+          "null_messages_sent": 620,
+          "wall_s": 8.712308486923575
+        },
+        "sequential": {
+          "committed": 133472,
+          "wall_s": 7.314578706980683
+        },
+        "time_warp_aggressive": {
+          "anti_messages_sent": 0,
+          "committed": 133472,
+          "rollbacks": 0,
+          "wall_s": 33.92425897996873
+        },
+        "time_warp_lazy": {
+          "anti_messages_sent": 0,
+          "committed": 133472,
+          "lazy_hits": 0,
+          "rollbacks": 0,
+          "wall_s": 32.78237217699643
+        }
+      },
+      "num_lps": 8,
+      "status": "ok",
+      "trace_checksum": 37084572,
+      "until": 24.0
+    },
+    "qss_vs_classical_scaling": {
+      "n_interior": 20,
+      "solvers": [
+        {
+          "accepted_steps": 3,
+          "method": "rk45",
+          "n_interior": 20,
+          "rel_l2_error": 0.00022994115662114054,
+          "rhs_evaluations": 19,
+          "wall_s": 0.0008583050221204758
+        },
+        {
+          "accepted_steps": 1536,
+          "method": "qss1",
+          "n_interior": 20,
+          "rel_l2_error": 0.0002614240968733759,
+          "rhs_evaluations": 769,
+          "wall_s": 0.030834053992293775
+        },
+        {
+          "accepted_steps": 78,
+          "method": "qss2",
+          "n_interior": 20,
+          "rel_l2_error": 0.00035118474913757656,
+          "rhs_evaluations": 237,
+          "wall_s": 0.016026597935706377
+        },
+        {
+          "accepted_steps": 0,
+          "method": "qss3",
+          "n_interior": 20,
+          "rel_l2_error": 0.0002193636836143061,
+          "rhs_evaluations": 20,
+          "wall_s": 0.003970504971221089
+        },
+        {
+          "accepted_steps": 1532,
+          "method": "liqss1",
+          "n_interior": 20,
+          "rel_l2_error": 0.00041062662189769413,
+          "rhs_evaluations": 62896,
+          "wall_s": 1.5270327520556748
+        },
+        {
+          "accepted_steps": 183,
+          "method": "liqss2",
+          "n_interior": 20,
+          "rel_l2_error": 0.0006189063256184927,
+          "rhs_evaluations": 12995,
+          "wall_s": 0.47811687097419053
+        }
+      ],
+      "status": "ok",
+      "t_end": 0.25
+    }
+  },
+  "generated_utc": "2026-12-04T00:19:58Z",
+  "parameters": {
+    "calendar_events": 3000,
+    "cp_repeats": 5,
+    "cp_samples_per_worker": 32,
+    "cpp_calendar_events": 20000,
+    "lbm_n": 65,
+    "lbm_steps": 400,
+    "pdes_lps": 8,
+    "pdes_until": 24.0,
+    "qss_nodes": 20,
+    "qss_t_end": 0.25
+  },
+  "profile": "study",
+  "schema_version": "1.0",
+  "topology": {
+    "logical_cpus": 4,
+    "mkl_num_threads": "1",
+    "omp_num_threads": "1",
+    "openblas_num_threads": "1",
+    "physical_cores": 2,
+    "smt_threads": 2,
+    "worker_mode": "serial",
+    "workers": 1
+  }
+}

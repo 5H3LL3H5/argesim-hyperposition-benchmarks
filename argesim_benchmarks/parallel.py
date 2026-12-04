@@ -1,4 +1,4 @@
-"""Reusable execution and timing support for the ARGESIM CP benchmarks.
+"""Reusable execution, host-topology, and scaling support for ARGESIM benchmarks.
 
 The timing layer deliberately keeps model code separate from execution policy.
 It preserves input order, uses the same callable and inputs for serial and
@@ -14,11 +14,174 @@ import time
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Generic, TypeVar
 
 InputT = TypeVar("InputT")
 OutputT = TypeVar("OutputT")
 _ExecutorT = TypeVar("_ExecutorT", bound="OrderedExecutor")
+
+
+@dataclass(frozen=True)
+class HostTopology:
+    """Explicit CPU core, SMT, and thread-pinning environment snapshot."""
+
+    physical_cores: int
+    logical_cpus: int
+    smt_threads: int
+    omp_num_threads: str | None
+    openblas_num_threads: str | None
+    mkl_num_threads: str | None
+
+    def to_dict(self) -> dict[str, int | str | None]:
+        return {
+            "physical_cores": self.physical_cores,
+            "logical_cpus": self.logical_cpus,
+            "smt_threads": self.smt_threads,
+            "omp_num_threads": self.omp_num_threads,
+            "openblas_num_threads": self.openblas_num_threads,
+            "mkl_num_threads": self.mkl_num_threads,
+        }
+
+
+def detect_host_topology() -> HostTopology:
+    """Detect physical core count, logical CPUs, SMT factor, and BLAS/OMP env."""
+
+    logical_cpus = max(1, os.cpu_count() or 1)
+    physical_cores: int | None = None
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        pairs: set[tuple[str, str]] = set()
+        phys_id = "0"
+        core_id = ""
+        try:
+            text = cpuinfo.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            text = ""
+        for line in text.splitlines():
+            if not line.strip():
+                if core_id:
+                    pairs.add((phys_id, core_id))
+                phys_id = "0"
+                core_id = ""
+            elif ":" in line:
+                key, val = (part.strip() for part in line.split(":", 1))
+                if key == "physical id":
+                    phys_id = val
+                elif key == "core id":
+                    core_id = val
+        if core_id:
+            pairs.add((phys_id, core_id))
+        if pairs:
+            physical_cores = len(pairs)
+    if physical_cores is None or physical_cores <= 0:
+        physical_cores = logical_cpus
+    smt_threads = max(1, logical_cpus // physical_cores)
+    return HostTopology(
+        physical_cores=physical_cores,
+        logical_cpus=logical_cpus,
+        smt_threads=smt_threads,
+        omp_num_threads=os.environ.get("OMP_NUM_THREADS"),
+        openblas_num_threads=os.environ.get("OPENBLAS_NUM_THREADS"),
+        mkl_num_threads=os.environ.get("MKL_NUM_THREADS"),
+    )
+
+
+def classify_worker_mode(
+    workers: int, topology: HostTopology | None = None
+) -> str:
+    """Classify worker count into 'serial', 'physical_cores', or 'smt'."""
+
+    worker_count = _positive_integer(workers, name="workers")
+    if worker_count == 1:
+        return "serial"
+    topo = topology or detect_host_topology()
+    if worker_count <= topo.physical_cores:
+        return "physical_cores"
+    return "smt"
+
+
+@dataclass(frozen=True)
+class ScalingMetrics:
+    """Strong/weak scaling summary with Karp-Flatt fraction and slowdown detection."""
+
+    workers: int
+    worker_mode: str
+    scaling_type: str
+    serial_seconds: float
+    parallel_seconds: float
+    speedup: float
+    efficiency: float
+    karp_flatt_fe: float | None
+    negative_speedup: bool
+
+    def to_dict(self) -> dict[str, int | float | str | bool | None]:
+        return {
+            "workers": self.workers,
+            "worker_mode": self.worker_mode,
+            "scaling_type": self.scaling_type,
+            "serial_seconds": self.serial_seconds,
+            "parallel_seconds": self.parallel_seconds,
+            "speedup": self.speedup,
+            "efficiency": self.efficiency,
+            "karp_flatt_fe": self.karp_flatt_fe,
+            "negative_speedup": self.negative_speedup,
+        }
+
+
+def compute_scaling_metrics(
+    serial_seconds: float,
+    parallel_seconds: float,
+    workers: int,
+    *,
+    scaling_type: str = "strong",
+    topology: HostTopology | None = None,
+) -> ScalingMetrics:
+    """Compute speedup, parallel efficiency, Karp-Flatt f_e, and negative-speedup flag."""
+
+    worker_count = _positive_integer(workers, name="workers")
+    if scaling_type not in {"strong", "weak"}:
+        raise ValueError("scaling_type must be 'strong' or 'weak'")
+    t1 = float(serial_seconds)
+    tp = float(parallel_seconds)
+    if not math.isfinite(t1) or t1 < 0.0:
+        raise ValueError("serial_seconds must be non-negative and finite")
+    if not math.isfinite(tp) or tp < 0.0:
+        raise ValueError("parallel_seconds must be non-negative and finite")
+
+    worker_mode = classify_worker_mode(worker_count, topology)
+    if tp == 0.0:
+        speedup = math.inf
+        efficiency = math.inf
+    elif scaling_type == "strong":
+        speedup = t1 / tp
+        efficiency = speedup / worker_count
+    else:
+        # Weak scaling (Gustafson): efficiency = T(1) / T(p), scaled speedup = p * efficiency.
+        efficiency = t1 / tp
+        speedup = worker_count * efficiency
+
+    karp_flatt_fe: float | None
+    if worker_count == 1 or t1 == 0.0 or not math.isfinite(speedup) or speedup == 0.0:
+        karp_flatt_fe = None
+    elif scaling_type == "strong":
+        karp_flatt_fe = (worker_count * tp - t1) / ((worker_count - 1) * t1)
+    else:
+        # Under weak scaling, Karp-Flatt serial fraction corresponds to (1/efficiency - 1)/(p - 1).
+        karp_flatt_fe = (tp / t1 - 1.0) / (worker_count - 1)
+
+    negative_speedup = bool(worker_count > 1 and tp > t1)
+    return ScalingMetrics(
+        workers=worker_count,
+        worker_mode=worker_mode,
+        scaling_type=scaling_type,
+        serial_seconds=t1,
+        parallel_seconds=tp,
+        speedup=speedup,
+        efficiency=efficiency,
+        karp_flatt_fe=karp_flatt_fe,
+        negative_speedup=negative_speedup,
+    )
 
 
 class OrderedExecutor:
@@ -100,6 +263,43 @@ class ParallelRun(Generic[OutputT]):
     @property
     def efficiency(self) -> float:
         return self.speedup / self.workers
+
+    @property
+    def karp_flatt_fe(self) -> float | None:
+        if self.workers <= 1:
+            return None
+        t1 = self.serial_timing.median
+        tp = self.parallel_timing.median
+        if t1 <= 0.0 or tp <= 0.0:
+            return None
+        return (self.workers * tp - t1) / ((self.workers - 1) * t1)
+
+    @property
+    def negative_speedup(self) -> bool:
+        return bool(
+            self.workers > 1
+            and self.parallel_timing.median > self.serial_timing.median
+        )
+
+    def worker_mode(self, topology: HostTopology | None = None) -> str:
+        if self.backend == "serial":
+            return "serial"
+        return classify_worker_mode(self.workers, topology)
+
+    def scaling_metrics(
+        self,
+        *,
+        scaling_type: str = "strong",
+        topology: HostTopology | None = None,
+    ) -> ScalingMetrics:
+        effective_workers = 1 if self.backend == "serial" else self.workers
+        return compute_scaling_metrics(
+            self.serial_timing.median,
+            self.parallel_timing.median,
+            effective_workers,
+            scaling_type=scaling_type,
+            topology=topology,
+        )
 
 
 def _positive_integer(value: int, *, name: str) -> int:
