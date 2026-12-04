@@ -323,27 +323,29 @@ def rc_residual(
 
 
 def verify_conservation_and_residuals() -> dict[str, object]:
-    # 1. LB-01: ungedaempfter Oszillator (k=8 N/m, m=2 kg), Energieerhaltung
-    k_val, m_val = 8.0, 2.0
-    p_osc = InitialValueProblem(
-        make_oscillator_rhs(m_val, 0.0, k_val),
-        0.0,
-        (0.25, 0.0),
-        10.0,
-        name="lb01-conservation",
-        autonomous=True,
+    # 1. LB-01: Punktweise Leistungsbilanz dE/dt + c*v^2 = 0 und gedaempfte Gesamtbilanz
+    k_val, m_val, q0, v0 = 8.0, 2.0, 0.25, -0.50
+    rate_residuals = {}
+    for c_val in (0.0, 1.5):
+        dq, dv = make_oscillator_rhs(m_val, c_val, k_val)(0.0, (q0, v0))
+        res_rate = k_val * q0 * dq + m_val * v0 * dv + c_val * v0 * v0
+        assert abs(res_rate) < 1e-15
+        rate_residuals[c_val] = res_rate
+
+    def damped_balance_rhs(t: float, state: tuple[float, ...]) -> tuple[float, ...]:
+        q, v, _ediss = state
+        return (v, -(k_val * q + 1.5 * v) / m_val, 1.5 * v * v)
+
+    e0 = 0.5 * k_val * q0**2 + 0.5 * m_val * v0**2
+    res_bal = solve_ivp(
+        InitialValueProblem(
+            damped_balance_rhs, 0.0, (q0, v0, 0.0), 10.0, name="lb01-balance", autonomous=True
+        ),
+        "rk45",
+        options={"rtol": 1e-9, "atol": 1e-11},
     )
-    e0 = 0.5 * k_val * 0.25**2
-    energies = {}
-    for method, opts in (
-        ("euler", {"step": 0.05}),
-        ("rk4", {"step": 0.05}),
-        ("rk45", {"rtol": 1e-8, "atol": 1e-10}),
-    ):
-        res = solve_ivp(p_osc, method, options=opts)
-        q_end, v_end = res.final_state
-        e_end = 0.5 * k_val * q_end**2 + 0.5 * m_val * v_end**2
-        energies[method] = (e_end, e_end - e0, res.stats.accepted_steps)
+    qf, vf, ediss = res_bal.final_state
+    e_tot = 0.5 * k_val * qf**2 + 0.5 * m_val * vf**2 + ediss
 
     # 2. LB-02: RC-Residualpruefung bei Quellensprung
     r_val, c_val = 1000.0, 0.001
@@ -357,35 +359,42 @@ def verify_conservation_and_residuals() -> dict[str, object]:
     y_star = c01_steady_state(params)
     deriv_star = c01_rhs(params)(0.0, y_star)
     assert max(abs(d) for d in deriv_star) < 1e-12
-    return {"energies": energies, "c01_steady": y_star, "c01_rhs": deriv_star}
+    return {
+        "rate_residuals": rate_residuals,
+        "lb01_balance": (e0, e_tot, e_tot - e0, ediss),
+        "c01_steady": y_star,
+        "c01_rhs": deriv_star,
+    }
 
 
 if __name__ == "__main__":
     print(verify_conservation_and_residuals())
 \end{lstlisting}
 
-\section{Experimentelle Validierung an Erhaltungsgr\"o{\ss}en}
+\section{Experimentelle Pr\"ufung der Modellbilanzen}
 \label{sec:I_2_experiment}
 
-F\"uhrt man das Experiment f\"ur den unged\"ampften Oszillator ($m = 2{,}0\unit{kg}$, $k = 8{,}0\unit{N/m}$, $q_0 = 0{,}25\unit{m}$, $v_0 = 0\unit{m/s}$, Anfangsenergie $E_0 = 0{,}2500000000\unit{J}$) \"uber das Zeitintervall $[0, 10\unit{s}]$ (mehr als drei volle Schwingungsperioden) aus, zeigen sich dramatische Unterschiede in der Erhaltung der physikalischen Bilanz (\tabref{tab:I_2_energie}).
+F\"uhrt man die Bilanz- und Residuenpr\"ufung f\"ur den ged\"ampften Federwagen aus \bspref{bsp:I_2_hand} ($m = 2{,}0\unit{kg}$, $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, $q_0 = 0{,}25\unit{m}$, $v_0 = -0{,}50\unit{m/s}$, Anfangsenergie $E_0 = 0{,}5000000000\unit{J}$), die RC-Maschenprobe bei Quellensprung sowie das Gleichgewicht von ARGESIM~C01 aus, best\"atigen die Rechenwerte alle hergeleiteten Erhaltungss\"atze bis nahe an die Maschinengenauigkeit (\tabref{tab:I_2_energie}).
 
 \begin{table}[htbp]
   \centering
-  \caption{Energieerhaltung am unged\"ampften Feder-Masse-System LB-01 ($E_0 = 0{,}25\unit{J}$, $\tend = 10{,}0\unit{s}$).}
+  \caption{Bilanz- und Modellvertragspr\"ufung an den drei Leitbeispielen LB-01, LB-02 und LB-03.}
   \label{tab:I_2_energie}
   \footnotesize
-  \begin{tabular}{@{}lrrrr@{}}
+  \begin{tabular}{@{}llrr@{}}
     \toprule
-    \textbf{Verfahren (Optionen)} & $E(\tend)$ [$\unit{J}$] & $\Delta E$ [$\unit{J}$] & \textbf{Rel.\ Drift} & \textbf{Schritte} \\
+    \textbf{Leitbeispiel} & \textbf{Gepr\"ufte Bilanzgr\"o{\ss}e} & \textbf{Modellsoll} & \textbf{Abweichung / Residuum} \\
     \midrule
-    \texttt{euler} ($h = 0{,}05\unit{s}$) & $1{,}8290044630$ & $+1{,}579004$ & $+631{,}60\,\%$ & $200$ \\
-    \texttt{rk4} ($h = 0{,}05\unit{s}$) & $0{,}2499993064$ & $-6{,}94\cdot 10^{-7}$ & $-0{,}0003\,\%$ & $200$ \\
-    \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) & $0{,}2499999867$ & $-1{,}33\cdot 10^{-8}$ & $-0{,}000005\,\%$ & $242$ \\
+    LB-01 ($c=0$ und $1{,}5$) & Leistungsbilanz $\tdot{E} + cv^2$ & $0{,}0000000000\unit{W}$ & $0{,}00\cdot 10^{0}\unit{W}$ \\
+    LB-01 ($t = 10{,}0\unit{s}$) & $E_{\mathrm{pot}} + E_{\mathrm{kin}} + E_{\mathrm{diss}}$ & $0{,}5000000000\unit{J}$ & $-4{,}25\cdot 10^{-10}\unit{J}$ \\
+    LB-02 (konsistent) & Maschenresiduum $u^+ + \Rres i^+ - \Usrc^+$ & $0{,}000\unit{V}$ & $0{,}00\cdot 10^{0}\unit{V}$ \\
+    LB-02 (ohne Re-Init.) & Maschenresiduum $u^+ + \Rres i^- - \Usrc^+$ & $0{,}000\unit{V}$ & $+2{,}000\unit{V}$ \\
+    LB-03 (C01, $P=10^4$) & $\normt{\statevec{f}(t, \statevec{y}^\ast)}{\infty}$ am Fixpunkt & $0{,}0000000000$ & $0{,}00\cdot 10^{0}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Das explizite Euler-Verfahren pumpt k\"unstliche Energie in das System und steigert die Gesamtenergie um \"uber $631\,\%$. Gleichzeitig best\"atigt die zweite Probe f\"ur C01 bei $P = 10^4$: Die analytische Formel \texttt{c01\_steady\_state} liefert $(r^\ast, m^\ast, f^\ast) = (1000{,}0;\; 10{,}0;\; 10{,}0)$, und das Einsetzen in \texttt{c01\_rhs} ergibt exakt $(0{,}0;\; 0{,}0;\; 0{,}0)$. Damit sind Modellformulierung und Vorzeichen im Code unabh\"angig verifiziert.
+Am ged\"ampften Federwagen wandert w\"ahrend der zehn Sekunden praktisch die gesamte Anfangsenergie in den D\"ampfer ($E_{\mathrm{diss}}(10\unit{s}) \approx 0{,}499768\unit{J}$), w\"ahrend $E_{\mathrm{pot}} + E_{\mathrm{kin}} + E_{\mathrm{diss}} = 0{,}4999999996\unit{J}$ konstant bleibt --- genau wie in Teilbild~A von \abbref{fig:I_02}. Gleichzeitig best\"atigt die Probe f\"ur C01 bei $P = 10^4$: Die analytische Formel \texttt{c01\_steady\_state} liefert $(r^\ast, m^\ast, f^\ast) = (1000{,}0;\; 10{,}0;\; 10{,}0)$, und das Einsetzen in \texttt{c01\_rhs} ergibt exakt $(0{,}0;\; 0{,}0;\; 0{,}0)$. Wie dagegen ein konkretes Zeitschrittverfahren wie das explizite Euler-Verfahren die Energieerhaltung des \emph{unged\"ampften} Federwagens prinzipbedingt verletzt und weshalb die numerische Energie bei festem Schritt $h > 0$ systematisch anw\"achst, leiten wir geometrisch und algebraisch in \volref[Kapitel~I.5]{I}{subsec:I_5_stabilitaet_ausblick} her, sobald die Integrationsverfahren eingef\"uhrt sind.
 
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_2_abschluss}

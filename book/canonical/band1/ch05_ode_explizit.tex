@@ -199,23 +199,84 @@ Au{\ss}erdem gilt f\"ur alle reellen $x \ge 0$ die elementare Ungleichung $1 + x
 Bei der Multiplikation von $\hstep^{p+1}$ mit $1/(\hstep L_\Phi)$ k\"urzt sich genau ein Faktor $\hstep$ heraus --- daher sinkt die globale Ordnung von $p+1$ auf $p$.
 \end{proof}
 
-\subsection{Ausblick: Endliche Schrittweitenstabilit\"at und Energiezuwachs}
+\subsection{Endliche Schrittweitenstabilit\"at, Phasenkreis und Energiezuwachs}
 \label{subsec:I_5_stabilitaet_ausblick}
 
-\satzref{satz:I_5_konvergenz} beschreibt den Grenzwert $\hstep \to 0$. Bei endlichem $\hstep > 0$ kann das Verfahren jedoch bereits instabil werden! Testet man an der skalaren Gleichung $\tdot{y} = \lambda y$, erh\"alt man $y_{n+1} = R(\hstep\lambda)\,y_n$ mit der \textbf{Stabilit\"atsfunktion} $R(z)$:
+\satzref{satz:I_5_konvergenz} beschreibt den Grenzwert $\hstep \to 0$ auf einem festen Intervall $[\tzero, \tend]$. Bei endlichem $\hstep > 0$ kann das Verfahren jedoch bereits instabil werden oder physikalische Invarianten verletzen! Testet man an der skalaren Gleichung $\tdot{y} = \lambda y$, erh\"alt man $y_{n+1} = R(\hstep\lambda)\,y_n$ mit der \textbf{Stabilit\"atsfunktion} $R(z)$:
 \begin{itemize}
   \item Expliziter Euler: $R_1(z) = 1 + z$, Abklingen verlangt $\abs{1 + \hstep\lambda} < 1$, also f\"ur reelles $\lambda < 0$ zwingend $\hstep < 2/\abs{\lambda}$.
   \item Heun / Mittelpunktregel: $R_2(z) = 1 + z + \frac{z^2}{2}$ (reelles Stabilit\"atsintervall ebenfalls $(-2, 0)$).
   \item Klassisches RK4: $R_4(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ (reelles Intervall bis ca.\ $2{,}785$).
 \end{itemize}
-Auch auf unged\"ampfte Schwingungen (LB-01, $m\tddot{q} + kq = 0$, $\angfreq^2 = k/m$) wirkt ein zu gro{\ss}er expliziter Euler-Schritt zerst\"orerisch: Setzt man $q_1 = q_0 + \hstep v_0$ und $v_1 = v_0 - \hstep\angfreq^2 q_0$ in die mechanische Energie $E = \tfrac{1}{2}m(v^2 + \angfreq^2 q^2)$ ein, heben sich die gemischten Terme exakt auf:
+
+Besonders lehrreich ist der unged\"ampfte, ungetriebene Federwagen (LB-01 aus \kapref{ch:I_2}: $m\tddot{q} + kq = 0$ mit $\angfreq = \sqrt{k/m}$). Entgegen einem verbreiteten Missverst\"andnis beruht der Energiezuwachs des expliziten Euler-Verfahrens hier \emph{nicht} etwa nur auf einem \enquote{zu gro{\ss}en} Zeitschritt: Beim unged\"ampften, ungetriebenen Federwagen w\"achst die numerische Energie f\"ur \emph{jeden} festen Schritt $\hstep > 0$ exakt um denselben Faktor $1 + (\hstep\angfreq)^2 > 1$! Um dies unmittelbar geometrisch zu sehen, f\"uhren wir mit dem Bezugsradius $r_0 = \sqrt{2E_0/m} > 0$ die \textbf{normierten Phasenkoordinaten}
+\begin{equation}
+  \xi(t) = \frac{\angfreq\,q(t)}{r_0}, \qquad \eta(t) = \frac{v(t)}{r_0}, \qquad \statevec{w}(t) = \begin{pmatrix} \xi(t) \\ \eta(t) \end{pmatrix}
+  \label{eq:I_5_norm_phase}
+\end{equation}
+ein. In diesen Koordinaten misst das Quadrat des Abstands vom Ursprung direkt das Energieverh\"altnis:
+\[
+  \normt{\statevec{w}}{2}^2 = \xi^2 + \eta^2 = \frac{v^2 + \angfreq^2 q^2}{2E_0/m} = \frac{E}{E_0}.
+\]
+Die exakte L\"osung mit $E(t) = E_0$ l\"auft daher auf dem \textbf{Einheitskreis} $\xi^2 + \eta^2 = 1$, und die Bewegungsgleichung $\tdot{q} = v$, $\tdot{v} = -\angfreq^2 q$ lautet normiert
+\[
+  \tdot{\statevec{w}} = \begin{pmatrix} \angfreq\eta \\ -\angfreq\xi \end{pmatrix},
+  \qquad\text{mit}\qquad
+  \inner{\statevec{w}}{\tdot{\statevec{w}}} = \xi(\angfreq\eta) + \eta(-\angfreq\xi) = 0.
+\]
+Der Geschwindigkeitsvektor $\tdot{\statevec{w}}_n$ steht also in jedem Punkt $\statevec{w}_n$ exakt senkrecht auf dem Radiusvektor $\statevec{w}_n$ und hat die L\"ange $\normt{\tdot{\statevec{w}}_n}{2} = \angfreq\normt{\statevec{w}_n}{2}$. Ein expliziter Euler-Schritt $\statevec{w}_{n+1} = \statevec{w}_n + \hstep\,\tdot{\statevec{w}}_n$ f\"ahrt geradlinig entlang dieser Tangente vom Kreis nach au{\ss}en (\abbref{fig:I_05b}, Teilbild~A). Nach dem Satz des Pythagoras folgt f\"ur jedes $\hstep > 0$:
+\begin{equation}
+  \frac{E_{n+1}}{E_0} = \normt{\statevec{w}_{n+1}}{2}^2
+  = \normt{\statevec{w}_n}{2}^2 + \hstep^2 \normt{\tdot{\statevec{w}}_n}{2}^2
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)\normt{\statevec{w}_n}{2}^2
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)\frac{E_n}{E_0}.
+  \label{eq:I_5_euler_energie}
+\end{equation}
+Dieselbe Identit\"at best\"atigt auch die algebraische Probe direkt in $(q_n, v_n)$:
 \[
   \frac{2E_{n+1}}{m}
   = (v_n - \hstep\angfreq^2 q_n)^2 + \angfreq^2(q_n + \hstep v_n)^2
-  = (1 + \hstep^2\angfreq^2)(v_n^2 + \angfreq^2 q_n^2)
-  = (1 + \hstep^2\angfreq^2)\frac{2E_n}{m}.
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)(v_n^2 + \angfreq^2 q_n^2)
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)\frac{2E_n}{m}.
 \]
-In jedem einzelnen Schritt w\"achst die Energie um den Faktor $1 + \hstep^2\angfreq^2 > 1$! Die systematische Analyse solcher Stabilit\"atsgebiete sowie Abhilfen durch adaptive Schrittweitensteuerung und implizite Verfahren folgen in \volref[Kapitel~I.6]{I}{ch:I_6} und \volref[Kapitel~I.7]{I}{sec:I_7_stabilitaet}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_05b_euler_phase_energy.pdf}
+  \caption{Geometrie des Energiezuwachses und Trennung von Konvergenz und Langzeitdrift am unged\"ampften Federwagen LB-01 ($m = 2{,}0\unit{kg}$, $k = 8{,}0\unit{N/m}$, $\angfreq = 2\unit{rad/s}$, Niveau~C). \textbf{A:} In normierten Phasenkoordinaten $(\xi, \eta)$ liegt die exakte L\"osung auf dem Einheitskreis; jeder explizite Euler-Schritt f\"ahrt entlang der orthogonalen Tangente um $(\hstep\angfreq)$ nach au{\ss}en (hier vergr\"o{\ss}ert gezeichnet f\"ur $\hstep\angfreq = 0{,}45$). \textbf{B:} Energiewachstum $E(t)/E_0$ \"uber $[0, 10\unit{s}]$: Auf festem Intervall $[0, 1\unit{s}]$ sinkt der Fehler mit kleinerem $\hstep$, w\"ahrend f\"ur lange L\"aufe bei festem $\hstep$ exponentielle Drift eintritt.}
+  \label{fig:I_05b}
+\end{figure}
+
+Aus \glref{eq:I_5_euler_energie} folgt eine entscheidende Unterscheidung, die h\"aufig verwechselt wird (\abbref{fig:I_05b}, Teilbild~B und \tabref{tab:I_5_energie}):
+\begin{enumerate}
+  \item \textbf{Konvergenz auf einem festen Zeitintervall $[0, T]$:} F\"ur $N = T/\hstep$ Schritte und $\hstep \to 0$ liefert der Logarithmus von $E_N/E_0 = \bigl(1 + (\hstep\angfreq)^2\bigr)^{T/\hstep}$ die Entwicklung
+  \[
+    \ln\!\left(\frac{E_N}{E_0}\right) = \frac{T}{\hstep}\ln\!\bigl(1 + (\hstep\angfreq)^2\bigr) = T\angfreq^2\hstep + \bigO(\hstep^3) \xrightarrow{\;\hstep \to 0\;} 0.
+  \]
+  Auf jedem festen Intervall $[0, T]$ konvergiert die numerische Energie also mit Ordnung $1$ gegen $E_0$ (in \tabref{tab:I_5_energie} sinkt der relative Zuwachs bei $T = 1{,}0\unit{s}$ beim Verkleinern von $\hstep = 0{,}05\unit{s}$ auf $0{,}01\unit{s}$ von $+22{,}02\,\%$ auf $+4{,}08\,\%$). Dies steht in vollem Einklang mit \satzref{satz:I_5_konvergenz}.
+  \item \textbf{Energiedrift bei langen L\"aufen mit festem $\hstep > 0$:} H\"alt man umgekehrt eine noch so kleine Schrittweite $\hstep > 0$ fest und verl\"angert die Simulationszeit $T \to \infty$, w\"achst die Energie exponentiell wie $E(T)/E_0 \approx \exp(\angfreq^2 \hstep T)$ \"uber alle Grenzen --- bei $\hstep = 0{,}05\unit{s}$ nach $10\unit{s}$ bereits um $+631{,}60\,\%$ und selbst bei $\hstep = 0{,}01\unit{s}$ noch um $+49{,}17\,\%$.
+  \item \textbf{Adaptive Schrittweitensteuerung allein garantiert keine Energieerhaltung:} Wie die \texttt{rk45}-Zeilen in \tabref{tab:I_5_energie} zeigen, dr\"uckt eine hohe Verfahrensordnung zusammen mit strenger Schrittweitenregelung ($\rtol = 10^{-8}$) die Energiedrift \"uber zehn Sekunden stark herunter, hebt sie aber keineswegs exakt auf (bei gr\"oberer Toleranz $\rtol = 10^{-4}$ verliert \texttt{rk45} bereits sichtbar $-0{,}0395\,\%$ Energie). Adaptive Regler steuern n\"amlich nur den lokalen Diskretisierungsfehler, nicht Erhaltungsgr\"o{\ss}en. Strukturelle Langzeit-Energieerhaltung verlangt geometrische bzw.\ symplektische Integratoren wie das St\"ormer--Verlet-Verfahren (\kapref{ch:I_8}).
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Energieentwicklung am unged\"ampften Federwagen LB-01 ($m=2{,}0\unit{kg}$, $k=8{,}0\unit{N/m}$, $q_0=0{,}25\unit{m}$, $v_0=0$, $E_0 = 0{,}25\unit{J}$): Vergleich zwischen festem Intervall $T = 1{,}0\unit{s}$ und Langzeitlauf $T = 10{,}0\unit{s}$.}
+  \label{tab:I_5_energie}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{Verfahren (Optionen)} & $E(1\unit{s})$ [$\unit{J}$] & \textbf{Drift ($1\unit{s}$)} & $E(10\unit{s})$ [$\unit{J}$] & \textbf{Drift ($10\unit{s}$)} & \textbf{Schritte ($10\unit{s}$)} \\
+    \midrule
+    \texttt{euler} ($h = 0{,}05\unit{s}$) & $0{,}3050475100$ & $+22{,}02\,\%$ & $1{,}8290044630$ & $+631{,}60\,\%$ & $200$ \\
+    \texttt{euler} ($h = 0{,}01\unit{s}$) & $0{,}2602006125$ & $+4{,}08\,\%$ & $0{,}3729263471$ & $+49{,}17\,\%$ & $1001$ \\
+    \texttt{rk4} ($h = 0{,}05\unit{s}$) & $0{,}2499999306$ & $-0{,}00003\,\%$ & $0{,}2499993064$ & $-0{,}0003\,\%$ & $200$ \\
+    \texttt{rk45} ($\rtol=10^{-4}, \atol=10^{-7}$) & $0{,}2499935938$ & $-0{,}00256\,\%$ & $0{,}2499013393$ & $-0{,}0395\,\%$ & $37$ \\
+    \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) & $0{,}2499999989$ & $-4{,}6\cdot 10^{-7}\,\%$ & $0{,}2499999867$ & $-0{,}000005\,\%$ & $242$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Die systematische Analyse solcher Stabilit\"atsgebiete sowie Abhilfen durch adaptive Schrittweitensteuerung und implizite Verfahren folgen in \volref[Kapitel~I.6]{I}{ch:I_6} und \volref[Kapitel~I.7]{I}{sec:I_7_stabilitaet}.
 
 \subsubsection*{Zehn kleine Fehler und Stabilit\"at vs.\ Positivit\"at}
 \label{subsubsec:I_5_zehn_schritte}
@@ -442,18 +503,19 @@ Alle drei Verfahren streben sauber gegen ihre theoretischen Ordnungen $1$, $2$ u
   \item \textbf{Vernachl\"assigung der Stufenzahl im Aufwandsvergleich:} RK4 kostet pro Schritt viermal so viele RHS-Auswertungen wie Euler. Ein fairer Vergleich misst den Fehler stets \"uber der Anzahl der RHS-Auswertungen (Work-Precision), nicht allein \"uber $\hstep$.
   \item \textbf{Versteckte Rundungsb\"oden bei winzigem $\hstep$:} Reduziert man $\hstep$ bei RK4 immer weiter (z.\,B.\ $\hstep < 10^{-4}$), st\"o{\ss}t der Diskretisierungsfehler $\sim \hstep^4$ an das Maschinenrauschen $\sim N\macheps$, sodass der Gesamtfehler wieder leicht ansteigt.
   \item \textbf{Blindes Vertrauen auf kleine $\hstep$ bei steifen Systemen oder Unstetigkeiten:} Bei Schaltvorg\"angen (\kapref{ch:I_9}) f\"allt selbst RK4 auf Ordnung $1$ zur\"uck, wenn man \"uber eine Unstetigkeit hinwegintegriert!
+  \item \textbf{Verwechslung von Intervallkonvergenz und Langzeit-Energieerhaltung:} Beim expliziten Euler w\"achst die Energie des unged\"ampften Schwingers f\"ur \emph{jedes} $\hstep > 0$ um $1 + (\hstep\angfreq)^2$; selbst adaptive Schrittweitenregelung (\texttt{rk45}) garantiert ohne geeignete Struktur noch keine exakte Energieerhaltung.
 \end{enumerate}
 \end{fehlerquelle}
 
 \begin{merksatz}[Konsistenz plus Nullstabilit\"at ergibt Konvergenz]
-Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ schrumpft durch Aufsummieren \"uber $N = (\tend - \tzero)/\hstep$ Schritte um eine Potenz auf den globalen Fehler $\bigO(\hstep^p)$. Konvergenz verlangt beides: lokale Konsistenz ($p \ge 1$) und Kontrolle der Fehlerverst\"arkung (Nullstabilit\"at).
+Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ schrumpft durch Aufsummieren \"uber $N = (\tend - \tzero)/\hstep$ Schritte um eine Potenz auf den globalen Fehler $\bigO(\hstep^p)$. Konvergenz verlangt beides: lokale Konsistenz ($p \ge 1$) und Kontrolle der Fehlerverst\"arkung (Nullstabilit\"at). Auf einem festen Zeitintervall $[0, T]$ konvergiert auch die Energie mit $\hstep \to 0$; f\"ur lange L\"aufe bei festem $\hstep > 0$ und f\"ur exakte Energieerhaltung braucht es dagegen h\"ohere oder symplektische Verfahren.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum f\"allt im Beweis von \satzref{satz:I_5_konvergenz} der Exponent des Fehlers von $\hstep^{p+1}$ auf $\hstep^p$?
   \item Erf\"ullt das Verfahren $\statevec{y}_{n+1} = \statevec{y}_n + \hstep\,\statevec{f}(t_n + \tfrac{\hstep}{3}, \statevec{y}_n + \tfrac{\hstep}{3}\statevec{k}_1)$ die Ordnungsbedingung zweiter Ordnung?
-  \item Warum schneidet das explizite Euler-Verfahren am unged\"ampften Schwinger (LB-01) energetisch selbst bei kleiner Schrittweite systematisch schlecht ab?
+  \item Warum w\"achst die numerische Energie des unged\"ampften Federwagens beim expliziten Euler-Verfahren f\"ur \emph{jeden} Schritt $\hstep > 0$ entlang der Kreistangente nach au{\ss}en, und warum widerspricht das exponentielle Langzeitwachstum nicht der Konvergenz auf festem $[0, T]$?
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
