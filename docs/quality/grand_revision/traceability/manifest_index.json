@@ -2,11 +2,14 @@
   "schema_version": "1.0",
   "fragments": [
     "m3_perf_scaling.json",
-    "m3_perf_scaling_study.json"
+    "m3_perf_scaling_study.json",
+    "m4_mpc_crane_study.json",
+    "m4_sciml_operator_study.json"
   ],
-  "total_records": 2,
+  "total_records": 4,
   "by_artifact_type": {
-    "dataset": 2
+    "dataset": 2,
+    "table": 2
   },
   "records": [
     {
@@ -56,6 +59,48 @@
       "solver_id": "d2q9+calendars+pdes+qss+ordered_executor",
       "solver_version": "m3-1.0",
       "verified_utc": "2026-12-04T00:19:58Z"
+    },
+    {
+      "artifact_id": "m4_mpc_c13_crane_and_pod_table",
+      "artifact_type": "table",
+      "git_commit": "c31c76ce1152bb13bb27671dd2ee2b278dbe738f",
+      "experiment_id": "m4_mpc_crane_study",
+      "config_path": "argesim_benchmarks/experiments/mpc_crane_study.py",
+      "solver_id": "control-mpc-c13-v1",
+      "solver_version": "numpy-2.2.6",
+      "seed": 0,
+      "command": [
+        "python3",
+        "-m",
+        "argesim_benchmarks.experiments.mpc_crane_study"
+      ],
+      "data_path": "docs/quality/grand_revision/traceability/data/m4_mpc_crane_study.json",
+      "data_sha256": "d979dc9228afd5ed7e545f9f15bbdc893eba08b1f864ea1e4afb928f414f3f8d",
+      "figure_id": null,
+      "book_section": "III.11",
+      "verified_utc": "2026-12-04T01:14:56Z",
+      "notes": "C13 nonlinear crane closed-loop comparison (LQR, Standard MPC, Offset-Free MPC, Surrogate MPC) + 1D heat POD-ROM MPC"
+    },
+    {
+      "artifact_id": "m4_sciml_operator_comparison_table",
+      "artifact_type": "table",
+      "git_commit": "c31c76ce1152bb13bb27671dd2ee2b278dbe738f",
+      "experiment_id": "m4_sciml_operator_study",
+      "config_path": "argesim_benchmarks/experiments/sciml_operator_study.py",
+      "solver_id": "sciml-operator-suite-v1",
+      "solver_version": "torch-2.8.0+cpu",
+      "seed": 2027,
+      "command": [
+        "python",
+        "-m",
+        "argesim_benchmarks.experiments.sciml_operator_study"
+      ],
+      "data_path": "docs/quality/grand_revision/traceability/data/m4_sciml_operator_study.json",
+      "data_sha256": "e58885962e3ab461c792f0afbf393d256ac1633f6c9a6817caf754a687636fd0",
+      "figure_id": null,
+      "book_section": "III.8",
+      "verified_utc": "2026-12-04T01:16:33Z",
+      "notes": "Leakage-free multi-seed comparison across 9+ operator families + negative results"
     }
   ]
 }
