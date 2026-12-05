@@ -257,6 +257,10 @@ class CloudPdfWorkflowYamlTests(unittest.TestCase):
         for step in checkout_steps:
             self.assertIs(step["with"]["persist-credentials"], False)
             self.assertEqual(step["with"]["fetch-depth"], 0)
+        self.assertEqual(
+            checkout_steps[0]["with"].get("ref"),
+            "${{ github.event.repository.default_branch }}",
+        )
         self.assertEqual(checkout_steps[0]["with"]["filter"], "blob:none")
         self.assertEqual(
             checkout_steps[1]["with"]["ref"],
@@ -526,6 +530,83 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
                 with self.subTest(label=label):
                     res = run_cli(sha_arg, ref_arg, vol_arg)
                     self.assertNotEqual(res.returncode, 0)
+
+    def test_rejects_unpinned_workflow_head_and_unexpected_ancestry_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bare_remote = tmp_path / "origin.git"
+            seed = tmp_path / "seed"
+            checkout = tmp_path / "checkout"
+
+            self._git(tmp_path, "init", "--bare", str(bare_remote))
+            self._git(tmp_path, "clone", str(bare_remote), str(seed))
+            self._git(seed, "config", "user.name", "Test Bot")
+            self._git(seed, "config", "user.email", "test@example.invalid")
+
+            (seed / "README.txt").write_text("main\n", encoding="ascii")
+            self._git(seed, "add", "README.txt")
+            self._git(seed, "commit", "-m", "main")
+            self._git(seed, "branch", "-M", "main")
+            self._git(seed, "push", "origin", "main")
+
+            self._git(seed, "checkout", "-b", "cloud/m9-snapshot-c147dc6", "main")
+            (seed / "snapshot.txt").write_text("snap\n", encoding="ascii")
+            self._git(seed, "add", "snapshot.txt")
+            self._git(seed, "commit", "-m", "snapshot")
+            snap_sha = self._git(seed, "rev-parse", "HEAD")
+            self._git(seed, "push", "origin", "cloud/m9-snapshot-c147dc6")
+
+            # Checkout cloned from the snapshot branch instead of default branch must fail closed.
+            self._git(
+                tmp_path,
+                "clone",
+                "--branch",
+                "cloud/m9-snapshot-c147dc6",
+                f"file://{bare_remote}",
+                str(checkout),
+            )
+            with self.assertRaisesRegex(validator.ValidationError, "does not match"):
+                validator.verify_git_snapshot(
+                    checkout,
+                    snap_sha,
+                    "cloud/m9-snapshot-c147dc6",
+                    fetch_remote=True,
+                )
+
+            # Unexpected git merge-base exit status (neither 0 nor 1) must fail closed.
+            main_checkout = tmp_path / "main_checkout"
+            self._git(
+                tmp_path,
+                "clone",
+                "--branch",
+                "main",
+                f"file://{bare_remote}",
+                str(main_checkout),
+            )
+            orig_run_git = validator._run_git
+
+            def fake_run_git(repo_root: Path, args: list[str]):
+                if args[:2] == ["merge-base", "--is-ancestor"]:
+                    return subprocess.CompletedProcess(
+                        args=["git", *args],
+                        returncode=128,
+                        stdout="",
+                        stderr="fatal: bad object",
+                    )
+                return orig_run_git(repo_root, args)
+
+            orig = validator._run_git
+            validator._run_git = fake_run_git
+            try:
+                with self.assertRaisesRegex(validator.ValidationError, "failed unexpectedly"):
+                    validator.verify_git_snapshot(
+                        main_checkout,
+                        snap_sha,
+                        "cloud/m9-snapshot-c147dc6",
+                        fetch_remote=True,
+                    )
+            finally:
+                validator._run_git = orig
 
 
 class BuildStudienbuchCliCompatibilityTests(unittest.TestCase):

@@ -105,6 +105,7 @@ def verify_git_snapshot(
     *,
     fetch_remote: bool = True,
     remote: str = "origin",
+    verify_workflow_is_main: bool = True,
 ) -> dict[str, str]:
     """Fetch main and snapshot_ref, then verify commit_sha is an exact cloud snapshot."""
     clean_sha = validate_commit_sha(commit_sha)
@@ -134,6 +135,11 @@ def verify_git_snapshot(
                 raise ValidationError(f"git fetch failed for {spec!r}: {detail}")
 
     main_sha = _rev_parse_commit(repo_root, "refs/remotes/origin/main")
+    if verify_workflow_is_main and workflow_sha != main_sha:
+        raise ValidationError(
+            f"Trusted workflow checkout HEAD {workflow_sha} does not match "
+            f"origin/main ({main_sha})."
+        )
     if clean_sha == main_sha:
         raise ValidationError(
             f"Target commit_sha {clean_sha} matches origin/main and is forbidden."
@@ -146,6 +152,15 @@ def verify_git_snapshot(
     if anc_proc.returncode == 0:
         raise ValidationError(
             f"Target commit_sha {clean_sha} is an ancestor of origin/main ({main_sha})."
+        )
+    if anc_proc.returncode != 1:
+        detail = (
+            anc_proc.stderr.strip()
+            or anc_proc.stdout.strip()
+            or f"exit {anc_proc.returncode}"
+        )
+        raise ValidationError(
+            f"git merge-base --is-ancestor failed unexpectedly: {detail}"
         )
 
     snap_sha = _rev_parse_commit(repo_root, f"refs/remotes/origin/{clean_ref}")
