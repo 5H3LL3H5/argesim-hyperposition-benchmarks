@@ -466,7 +466,7 @@ def expanded_field_digests(repo, tree, fields):
     output = {}
     total = 0
     for name, record in fields.items():
-        with tempfile.TemporaryFile(dir="/tmp") as joined:
+        with tempfile.TemporaryFile() as joined:
             digest = hashlib.sha256()
             for part in record["parts"]:
                 data = git_content(repo, tree, f"{PACKAGES}/{part}", record["size"])
@@ -507,7 +507,7 @@ def git_digests(repo, tree, names):
             "Selected Git object set exceeds acceptance limits")
     command, env = git_command(repo, "cat-file", "--batch")
     hashes = {}
-    with tempfile.TemporaryFile(dir="/tmp") as request, tempfile.TemporaryFile(dir="/tmp") as err:
+    with tempfile.TemporaryFile() as request, tempfile.TemporaryFile() as err:
         for oid in entries:
             request.write(f"{oid}\n".encode("ascii"))
         request.seek(0)
@@ -997,7 +997,7 @@ def _accept_execution(report, repo, packages, selection, fields, timeout):
                 contract = read_zip_json(archive, f"{MINI_ROOT}/{mini}/contract.json", hashes)
                 validate_contract(contract, mini)
                 contracts[variant][mini] = contract
-        with tempfile.TemporaryDirectory(prefix="m14-acceptance-", dir="/tmp") as scratch:
+        with tempfile.TemporaryDirectory(prefix="m14-acceptance-") as scratch:
             base = Path(scratch).resolve()
             require(not base.is_relative_to(repo), "Cannot stage within Git worktree")
             runner, probe = offline_runner(repo, base, sorted(deps), timeout)

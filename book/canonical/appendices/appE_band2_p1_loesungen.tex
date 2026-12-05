@@ -12,7 +12,7 @@
   \item \textbf{Vertragsgerechte Ausnahmen in \texttt{ivp.py}:}
   \begin{enumerate}
     \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}y0 must contain only finite values\textquotedbl{}}) ab.
-    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}t\_bound must be greater than t0\textquotedbl{}}) aus.
+    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \texttt{ValueError}(\texttt{\textquotedbl{}t\_\allowbreak bound must be greater than t0\textquotedbl{}}) aus.
     \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}rhs result dimension does not match y0\textquotedbl{}}) (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
   \end{enumerate}
   \item \textbf{Theoretische RK4-Fehlerschranke f\"ur $\hstep = 0{,}02\unit{s}$, $N = 50$:}

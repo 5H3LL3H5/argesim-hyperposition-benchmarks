@@ -632,5 +632,69 @@ class OuterZipTests(NoExtractionTestCase):
                 acceptance.inspect_zip(self.path, stack, {})
 
 
+class TmpdirHonoringTests(NoExtractionTestCase):
+    def test_acceptance_temp_helpers_honor_tmpdir(self) -> None:
+        field_zip = _zip_bytes({"rechenlabor/ex/a.csv": b"1\n"})
+        record = {
+            "parts": ["ex.zip.001"],
+            "size": len(field_zip),
+            "sha256": _sha(field_zip),
+        }
+        oid = "a" * 40
+        tree = {"a.txt": ("100644", "blob", oid, 2)}
+        proc = mock.MagicMock()
+        proc.__enter__.return_value = proc
+        proc.__exit__.return_value = False
+        proc.stdout = io.BytesIO(f"{oid} blob 2\nhi\n".encode("ascii"))
+        proc.wait.return_value = 0
+        proc.poll.return_value = 0
+
+        observed_bases: list[Path] = []
+
+        def fake_offline_runner(_repo, base, _deps, _timeout):
+            observed_bases.append(base)
+            raise acceptance.Blocked("stop after scratch creation")
+
+        report = {"gates": {k: {"status": "NOT_RUN"} for k in ("A07", "A09", "A10")}}
+        with tempfile.TemporaryDirectory() as parent:
+            custom_tmp = (Path(parent) / "custom_tmp").resolve()
+            custom_tmp.mkdir()
+            with (
+                mock.patch.dict(os.environ, {"TMPDIR": str(custom_tmp)}),
+                mock.patch.object(tempfile, "tempdir", None),
+                mock.patch.object(
+                    tempfile, "TemporaryFile", wraps=tempfile.TemporaryFile,
+                ) as temp_file,
+                mock.patch.object(acceptance, "git_content", return_value=field_zip),
+                mock.patch.object(
+                    acceptance, "git_command", return_value=(["git"], {}),
+                ),
+                mock.patch.object(subprocess, "Popen", return_value=proc),
+                mock.patch.object(acceptance, "MINI_IDS", frozenset()),
+                mock.patch.object(
+                    acceptance, "offline_runner", side_effect=fake_offline_runner,
+                ),
+            ):
+                self.assertEqual(tempfile.gettempdir(), str(custom_tmp))
+                digests = acceptance.expanded_field_digests(
+                    REPO, {}, {"ex.zip": record},
+                )
+                self.assertIn("rechenlabor/ex/a.csv", digests)
+                self.assertEqual(
+                    acceptance.git_digests(REPO, tree, {"a.txt"}),
+                    {"a.txt": _sha(b"hi")},
+                )
+                acceptance._accept_execution(
+                    report, REPO, {"core": (None, {}, {})}, {"core": set()}, {}, 5,
+                )
+
+        self.assertEqual(temp_file.call_count, 3)
+        for call in temp_file.call_args_list:
+            self.assertIsNone(call.kwargs.get("dir"))
+        self.assertEqual(len(observed_bases), 1)
+        self.assertEqual(observed_bases[0].parent, custom_tmp)
+        self.assertTrue(observed_bases[0].name.startswith("m14-acceptance-"))
+
+
 if __name__ == "__main__":
     unittest.main()

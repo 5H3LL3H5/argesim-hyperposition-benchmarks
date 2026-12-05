@@ -182,6 +182,20 @@ class _PackageSnapshot:
         return b"".join(self.blocks(path))
 
 
+def _has_git_head() -> bool:
+    git = shutil.which("git")
+    if git is None:
+        return False
+    proc = subprocess.run(
+        [git, "--no-replace-objects", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    return proc.returncode == 0
+
+
 @contextmanager
 def _package_snapshot() -> Iterator[_PackageSnapshot]:
     git = ["git", "--no-replace-objects", "-C", str(ROOT)]
@@ -678,8 +692,9 @@ def core_lab(path: Path, *, core_all: bool = False) -> None:
 
 
 def _publication_core_lab(path: Path) -> None:
-    # The historical PDF publication stages a compatibility ZIP and still runs
-    # in a typesetting container without Git. Use --core-lab for the M14 artifact.
+    # Fallback ONLY for git-less typesetting containers (e.g., the debian:trixie-slim
+    # container in .github/workflows/studienbuch.yml) where _has_git_head() is False.
+    # Git checkouts must use core_lab() so the published core ZIP comes from Git HEAD.
     entries: Entries = {}
     _collect_core_bachelor_entries(entries)
     _collect_lab_tree(entries, CORE_LABS)
@@ -987,7 +1002,10 @@ def package_existing(out: Path) -> None:
 
         if out.resolve() == DOCS.resolve():
             assemble_laborquellen(LABORQUELLEN_ZIP)
-        _publication_core_lab(stage / LAB)
+        if _has_git_head():
+            core_lab(stage / LAB)
+        else:
+            _publication_core_lab(stage / LAB)
         operator_lab(stage / OPERATOR_LAB)
         _publish_replace(stage / LAB, out / LAB)
         _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
@@ -1034,7 +1052,10 @@ def build(out: Path, *, volume: str = "all") -> None:
         if volume == "all":
             if out.resolve() == DOCS.resolve():
                 assemble_laborquellen(LABORQUELLEN_ZIP)
-            _publication_core_lab(stage / LAB)
+            if _has_git_head():
+                core_lab(stage / LAB)
+            else:
+                _publication_core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
             _publish_replace(stage / LAB, out / LAB)
             _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
@@ -1110,6 +1131,7 @@ def main(argv: list[str] | None = None) -> int:
             verify_measurements()
             full_lab(args.full_lab)
         elif args.core_lab:
+            verify_measurements()
             core_lab(args.core_lab, core_all=args.core_all)
         elif args.verify_pdf:
             verify_pdf_command(out, volume=args.volume)
