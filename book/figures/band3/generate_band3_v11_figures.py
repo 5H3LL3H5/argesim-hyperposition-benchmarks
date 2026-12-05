@@ -1,0 +1,2033 @@
+"""Generate all Band III v11.0 didactic, architectural, and DID-001 SVG/PDF figures.
+
+Includes:
+- 10 canonical Neural Operator architecture diagrams (DID-004):
+  FNO, TFNO, SFNO, UNO, UQNO, FNOGNO, GINO, LocalNO, CoDA-NO, ModalPhysicsOperator
+- 2 supplemental literature diagrams (explicitly marked external literature):
+  DPOT (Hao et al., ICML 2024), PCM-NO (arXiv:2611.19753 Preprint 2026)
+- 8 Band III visual-engineering & DID-001 restoration diagrams:
+  fig_III_00_band3_lesewege_v11, fig_III_01_evidence_gates_error_budget_v11,
+  fig_III_01_dp_policy_tree_v11, fig_III_02_c12_gap_variants_v11,
+  fig_III_03_des_microsteps_waitfor_v11, fig_III_04_c19r_grid_peaceman_v11,
+  fig_III_05_cp2_stream_vorticity_v11, fig_III_11_mpc_receding_horizon_sampling_v11
+
+All source files enforce strict 7-bit ASCII (umlauts via \\uXXXX escapes).
+All SVGs use canonical book/figures/style.py tokens (#1D3240 ink + Okabe-Ito),
+960x480 or 960x660 viewBox, >=16 unit text, non-color cues, and undergo
+both XML/bbox validation and Matplotlib Agg renderer extent collision checks.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+os.environ.setdefault("SOURCE_DATE_EPOCH", "1795651200")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.transforms import Bbox
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from argesim_benchmarks.models.c09_fuzzy_tanks import c09_run_benchmark  # noqa: E402
+from argesim_benchmarks.models.c12_collision import c12_task_a  # noqa: E402
+from book.figures.style import (  # noqa: E402
+    CREATOR_NAME,
+    DETERMINISTIC_EPOCH,
+    PALETTE,
+    TEXTWIDTH_IN,
+    apply_book_style,
+    format_de_number,
+)
+
+OUT_DIR = Path(__file__).resolve().parent
+LAB_CP2_DIR = REPO_ROOT / "labs" / "cp2_genauigkeit" / "results"
+
+# Canonical role styles derived strictly from book/figures/style.py
+ROLE_COLORS: dict[str, tuple[str, str]] = {
+    "blue": (PALETTE["blue"], "#EAF2F8"),
+    "orange": (PALETTE["orange"], "#FCEEE8"),
+    "green": (PALETTE["green"], "#EBF5F3"),
+    "purple": (PALETTE["purple"], "#F4EEF7"),
+    "amber": (PALETTE["amber"], "#FDF6E7"),
+    "sky": (PALETTE["sky"], "#EDF7FD"),
+    "indigo": (PALETTE["indigo"], "#EEEAF8"),
+    "slate": (PALETTE["slate"], "#F3F6F7"),
+    "ink": (PALETTE["ink"], "#F5F7F8"),
+    "navy": (PALETTE["navy"], "#EBF0F3"),
+    "white": (PALETTE["slate"], "#FFFFFF"),
+}
+
+
+def _color_hex(token: str) -> str:
+    if token.startswith("#"):
+        if token.lower() == "#000000":
+            raise ValueError("Raw #000000 ink is forbidden; use PALETTE['ink'] (#1D3240)")
+        return token
+    if token in PALETTE:
+        return PALETTE[token]
+    if token in ROLE_COLORS:
+        return ROLE_COLORS[token][0]
+    raise ValueError(f"Unknown color token: {token}")
+
+
+def _xml_escape_ascii(text: str) -> str:
+    out: list[str] = []
+    for ch in text:
+        code = ord(ch)
+        if ch == "&":
+            out.append("&amp;")
+        elif ch == "<":
+            out.append("&lt;")
+        elif ch == ">":
+            out.append("&gt;")
+        elif ch == '"':
+            out.append("&quot;")
+        elif ch == "'":
+            out.append("&#39;")
+        elif code > 0x7E:
+            out.append(f"&#x{code:04X};")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+@dataclass
+class RectItem:
+    x: float
+    y: float
+    w: float
+    h: float
+    fill: str
+    stroke: str | None = None
+    lw: float = 1.5
+    rx: float = 8.0
+    dashed: bool = False
+    alpha: float = 1.0
+    z: int = 1
+
+
+@dataclass
+class LineItem:
+    pts: list[tuple[float, float]]
+    color: str
+    lw: float = 2.0
+    dashed: bool = False
+    dotted: bool = False
+    arrow_end: bool = False
+    arrow_start: bool = False
+    z: int = 3
+
+
+@dataclass
+class CircleItem:
+    cx: float
+    cy: float
+    r: float
+    fill: str
+    stroke: str
+    lw: float = 1.8
+    dashed: bool = False
+    z: int = 3
+
+
+@dataclass
+class PolyItem:
+    pts: list[tuple[float, float]]
+    fill: str
+    stroke: str
+    lw: float = 1.2
+    alpha: float = 0.85
+    z: int = 2
+
+
+@dataclass
+class TextItem:
+    x: float
+    y: float
+    text: str
+    size: float = 16.0
+    bold: bool = False
+    color: str = "#1D3240"
+    ha: str = "center"
+    va: str = "middle"
+    bg: str | None = None
+    bg_stroke: str | None = None
+    check_overlap: bool = True
+    box_bounds: tuple[float, float, float, float] | None = None
+    group: str = "body"
+    z: int = 5
+
+
+class DiagramCanvas:
+    """Dual SVG (960x480 or 960x660) + Matplotlib vector PDF diagram builder."""
+
+    def __init__(self, fig_id: str, width: int = 960, height: int = 480) -> None:
+        if (width, height) not in ((960, 480), (960, 660)):
+            raise ValueError(f"Unsupported viewBox {(width, height)}; expected 960x480 or 960x660")
+        self.fig_id = fig_id
+        self.width = width
+        self.height = height
+        self.rects: list[RectItem] = []
+        self.lines: list[LineItem] = []
+        self.circles: list[CircleItem] = []
+        self.polys: list[PolyItem] = []
+        self.texts: list[TextItem] = []
+        # Subtle white background card inside full viewBox
+        self.rects.append(
+            RectItem(0, 0, width, height, fill="#FFFFFF", stroke=None, lw=0.0, rx=0.0, z=0)
+        )
+
+    def add_header(
+        self,
+        title: str,
+        subtitle: str,
+        badge: str | None = None,
+        badge_role: str = "slate",
+    ) -> None:
+        title_size = 18.5 if (badge and len(title) > 48) else 20.0
+        self.add_text(24, 30, title, size=title_size, bold=True, color=PALETTE["navy"], ha="left", va="middle", group="header")
+        self.add_text(24, 54, subtitle, size=16, bold=False, color=PALETTE["slate"], ha="left", va="middle", group="header")
+        if badge:
+            stroke, fill = ROLE_COLORS[badge_role]
+            bw = max(136.0, len(badge) * 9.5 + 18.0)
+            bx = self.width - 24 - bw
+            self.rects.append(RectItem(bx, 14, bw, 30, fill=fill, stroke=stroke, lw=1.6, rx=6.0, z=2))
+            self.add_text(bx + bw / 2.0, 29, badge, size=16, bold=True, color=stroke, ha="center", va="middle", group="header")
+        self.lines.append(LineItem([(24, 70), (self.width - 24, 70)], color=PALETTE["grid"], lw=1.5, z=1))
+
+    def add_lane(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        title: str,
+        role: str = "slate",
+        dashed: bool = False,
+        fill_override: str | None = None,
+    ) -> None:
+        stroke, fill = ROLE_COLORS[role]
+        bg = fill_override if fill_override is not None else fill
+        self.rects.append(RectItem(x, y, w, h, fill=bg, stroke=stroke, lw=1.5, rx=10.0, dashed=dashed, alpha=0.55, z=1))
+        self.add_text(x + 12, y + 18, title, size=16, bold=True, color=stroke, ha="left", va="middle", group="lane")
+
+    def add_box(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        title: str,
+        lines: tuple[str, ...] = (),
+        role: str = "blue",
+        dashed: bool = False,
+        badge: str | None = None,
+        title_size: float = 16.5,
+        body_size: float = 16.0,
+    ) -> tuple[float, float, float, float]:
+        stroke, fill = ROLE_COLORS[role]
+        self.rects.append(RectItem(x, y, w, h, fill=fill, stroke=stroke, lw=2.0, rx=9.0, dashed=dashed, z=2))
+        if badge:
+            bw = max(54.0, len(badge) * 9.2 + 14.0)
+            self.rects.append(RectItem(x + w - bw - 6, y - 11, bw, 22, fill="#FFFFFF", stroke=stroke, lw=1.4, rx=5.0, z=4))
+            self.add_text(x + w - bw / 2.0 - 6, y, badge, size=16.0, bold=True, color=stroke, ha="center", va="middle", z=6)
+
+        all_lines = [(title, True, title_size, PALETTE["navy"])] + [
+            (ln, False, body_size, PALETTE["ink"]) for ln in lines
+        ]
+        n = len(all_lines)
+        step = 22.0 if n <= 3 else 20.0
+        total_h = (n - 1) * step
+        start_y = y + h / 2.0 - total_h / 2.0 + (4.0 if badge and n >= 3 else 0.0)
+        cx = x + w / 2.0
+        for idx, (txt, is_b, sz, col) in enumerate(all_lines):
+            self.add_text(
+                cx,
+                start_y + idx * step,
+                txt,
+                size=sz,
+                bold=is_b,
+                color=col,
+                ha="center",
+                va="middle",
+                box_bounds=(x, y, w, h),
+                z=5,
+            )
+        return (x, y, w, h)
+
+    def add_arrow(
+        self,
+        x1: float,
+        y1: float,
+        x2: float,
+        y2: float,
+        label: str | None = None,
+        role: str = "ink",
+        dashed: bool = False,
+        label_dx: float = 0.0,
+        label_dy: float = -14.0,
+        ha: str = "center",
+        lw: float = 2.2,
+        label_bg: bool = True,
+    ) -> None:
+        col = _color_hex(role)
+        self.lines.append(LineItem([(x1, y1), (x2, y2)], color=col, lw=lw, dashed=dashed, arrow_end=True, z=3))
+        if label:
+            mx = (x1 + x2) / 2.0 + label_dx
+            my = (y1 + y2) / 2.0 + label_dy
+            self.add_text(
+                mx,
+                my,
+                label,
+                size=16.0,
+                bold=False,
+                color=col,
+                ha=ha,
+                va="middle",
+                bg="#FFFFFF" if label_bg else None,
+                z=6,
+            )
+
+    def add_polyline(
+        self,
+        pts: list[tuple[float, float]],
+        role: str = "ink",
+        dashed: bool = False,
+        dotted: bool = False,
+        lw: float = 2.0,
+        arrow_end: bool = False,
+        label: str | None = None,
+        label_pos: tuple[float, float] | None = None,
+        label_ha: str = "center",
+        label_bg: bool = True,
+    ) -> None:
+        col = _color_hex(role)
+        self.lines.append(LineItem(pts, color=col, lw=lw, dashed=dashed, dotted=dotted, arrow_end=arrow_end, z=3))
+        if label and label_pos:
+            self.add_text(
+                label_pos[0],
+                label_pos[1],
+                label,
+                size=16.0,
+                bold=False,
+                color=col,
+                ha=label_ha,
+                va="middle",
+                bg="#FFFFFF" if label_bg else None,
+                z=6,
+            )
+
+    def add_circle(
+        self,
+        cx: float,
+        cy: float,
+        r: float,
+        label: str | None = None,
+        role: str = "blue",
+        filled: bool = True,
+        text_color: str | None = None,
+        font_size: float = 16.0,
+        dashed: bool = False,
+    ) -> None:
+        stroke, fill = ROLE_COLORS[role]
+        self.circles.append(CircleItem(cx, cy, r, fill=fill if filled else "#FFFFFF", stroke=stroke, lw=2.0, dashed=dashed, z=3))
+        if label:
+            self.add_text(cx, cy, label, size=font_size, bold=True, color=text_color or stroke, ha="center", va="middle", z=6)
+
+    def add_rect(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        fill: str,
+        stroke: str | None = None,
+        lw: float = 1.2,
+        rx: float = 4.0,
+        dashed: bool = False,
+        alpha: float = 1.0,
+        z: int = 2,
+    ) -> None:
+        sc = _color_hex(stroke) if stroke else None
+        if fill == "none":
+            fc = "none"
+        elif fill.startswith("#"):
+            fc = fill
+        else:
+            fc = ROLE_COLORS[fill][1]
+        self.rects.append(RectItem(x, y, w, h, fill=fc, stroke=sc, lw=lw, rx=rx, dashed=dashed, alpha=alpha, z=z))
+
+    def add_poly(
+        self,
+        pts: list[tuple[float, float]],
+        fill: str,
+        stroke: str,
+        lw: float = 1.2,
+        alpha: float = 0.85,
+        z: int = 2,
+    ) -> None:
+        fc = fill if fill.startswith("#") else ROLE_COLORS[fill][1]
+        sc = _color_hex(stroke)
+        self.polys.append(PolyItem(pts, fill=fc, stroke=sc, lw=lw, alpha=alpha, z=z))
+
+    def add_text(
+        self,
+        x: float,
+        y: float,
+        text: str,
+        size: float = 16.0,
+        bold: bool = False,
+        color: str = "#1D3240",
+        ha: str = "center",
+        va: str = "middle",
+        bg: str | None = None,
+        bg_stroke: str | None = None,
+        check_overlap: bool = True,
+        box_bounds: tuple[float, float, float, float] | None = None,
+        group: str = "body",
+        z: int = 5,
+    ) -> None:
+        if size < 16.0:
+            raise ValueError(f"{self.fig_id}: text size {size} < 16.0 minimum for {text!r}")
+        col = _color_hex(color)
+        bgs = _color_hex(bg_stroke) if bg_stroke else None
+        self.texts.append(
+            TextItem(
+                x=x,
+                y=y,
+                text=text,
+                size=size,
+                bold=bold,
+                color=col,
+                ha=ha,
+                va=va,
+                bg=bg,
+                bg_stroke=bgs,
+                check_overlap=check_overlap,
+                box_bounds=box_bounds,
+                group=group,
+                z=z,
+            )
+        )
+
+    def add_grammar_legend(self, y: float | None = None) -> None:
+        ly = (self.height - 26.0) if y is None else y
+        items = [
+            ("blue", "Eingabe / Feld", False),
+            ("orange", "Lernbar (Train)", False),
+            ("green", "Fixe Physik / Norm", False),
+            ("purple", "Ausgabe / UQ", False),
+            ("slate", "Optional / Lit. (gestr.)", True),
+        ]
+        xs = [36, 210, 396, 588, 766]
+        for x, (role, lbl, dashed) in zip(xs, items):
+            stroke, fill = ROLE_COLORS[role]
+            self.rects.append(RectItem(x, ly - 9, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+            self.add_text(x + 28, ly, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
+
+    def to_svg_string(self) -> str:
+        # Collect unique colors needing arrow markers
+        arrow_colors: dict[str, str] = {}
+        for ln in self.lines:
+            if ln.arrow_end or ln.arrow_start:
+                cid = ln.color.lstrip("#").lower()
+                arrow_colors[ln.color] = f"{self.fig_id}_arr_{cid}"
+
+        parts: list[str] = [
+            '<?xml version="1.0" encoding="US-ASCII"?>',
+            (
+                f'<svg xmlns="http://www.w3.org/2000/svg" '
+                f'id="{self.fig_id}_svg" '
+                f'viewBox="0 0 {self.width} {self.height}" '
+                f'width="{self.width}" height="{self.height}" '
+                f'font-family="DejaVu Sans, Noto Sans Display, Arial, sans-serif">'
+            ),
+            f'  <title id="{self.fig_id}_title">{_xml_escape_ascii(self.fig_id)}</title>',
+            f'  <defs id="{self.fig_id}_defs">',
+        ]
+        for col, mid in sorted(arrow_colors.items()):
+            parts.append(
+                f'    <marker id="{mid}" viewBox="0 0 10 10" refX="8.5" refY="5" '
+                f'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            )
+            parts.append(f'      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="{col}"/>')
+            parts.append("    </marker>")
+        parts.append("  </defs>")
+
+        # Emit elements sorted by z-order
+        uid = 0
+
+        def next_id(prefix: str) -> str:
+            nonlocal uid
+            uid += 1
+            return f"{self.fig_id}_{prefix}_{uid}"
+
+        for r in sorted(self.rects, key=lambda item: item.z):
+            dash = ' stroke-dasharray="6,4"' if r.dashed else ""
+            stroke = f' stroke="{r.stroke}" stroke-width="{r.lw:.2f}"' if r.stroke else ' stroke="none"'
+            alpha = f' fill-opacity="{r.alpha:.2f}"' if r.alpha < 1.0 else ""
+            rx_attr = f' rx="{r.rx:.1f}" ry="{r.rx:.1f}"' if r.rx > 0.0 else ""
+            parts.append(
+                f'  <rect id="{next_id("rect")}" x="{r.x:.2f}" y="{r.y:.2f}" '
+                f'width="{r.w:.2f}" height="{r.h:.2f}"{rx_attr} '
+                f'fill="{r.fill}"{alpha}{stroke}{dash}/>'
+            )
+
+        for p in sorted(self.polys, key=lambda item: item.z):
+            pts_str = " ".join(f"{px:.2f},{py:.2f}" for px, py in p.pts)
+            parts.append(
+                f'  <polygon id="{next_id("poly")}" points="{pts_str}" '
+                f'fill="{p.fill}" fill-opacity="{p.alpha:.2f}" '
+                f'stroke="{p.stroke}" stroke-width="{p.lw:.2f}"/>'
+            )
+
+        for c in sorted(self.circles, key=lambda item: item.z):
+            dash = ' stroke-dasharray="6,4"' if c.dashed else ""
+            parts.append(
+                f'  <circle id="{next_id("circ")}" cx="{c.cx:.2f}" cy="{c.cy:.2f}" r="{c.r:.2f}" '
+                f'fill="{c.fill}" stroke="{c.stroke}" stroke-width="{c.lw:.2f}"{dash}/>'
+            )
+
+        for ln in sorted(self.lines, key=lambda item: item.z):
+            pts_str = " ".join(f"{px:.2f},{py:.2f}" for px, py in ln.pts)
+            dash = ' stroke-dasharray="6,4"' if ln.dashed else (' stroke-dasharray="2,3"' if ln.dotted else "")
+            mid = arrow_colors.get(ln.color, "")
+            m_end = f' marker-end="url(#{mid})"' if ln.arrow_end else ""
+            m_start = f' marker-start="url(#{mid})"' if ln.arrow_start else ""
+            parts.append(
+                f'  <polyline id="{next_id("line")}" points="{pts_str}" fill="none" '
+                f'stroke="{ln.color}" stroke-width="{ln.lw:.2f}" stroke-linecap="round" '
+                f'stroke-linejoin="round"{dash}{m_start}{m_end}/>'
+            )
+
+        anchor_map = {"left": "start", "center": "middle", "right": "end"}
+        base_map = {"top": "hanging", "middle": "central", "bottom": "auto"}
+        for t in sorted(self.texts, key=lambda item: item.z):
+            if t.bg:
+                # Approximate pill background so label over arrow stays crisp
+                est_w = max(24.0, len(t.text) * t.size * 0.54 + 8.0)
+                est_h = t.size + 4.0
+                if t.ha == "center":
+                    bx = t.x - est_w / 2.0
+                elif t.ha == "left":
+                    bx = t.x - 4.0
+                else:
+                    bx = t.x - est_w + 4.0
+                by = t.y - est_h / 2.0
+                bs = f' stroke="{t.bg_stroke}" stroke-width="1.0"' if t.bg_stroke else ' stroke="none"'
+                parts.append(
+                    f'  <rect id="{next_id("tbg")}" x="{bx:.2f}" y="{by:.2f}" '
+                    f'width="{est_w:.2f}" height="{est_h:.2f}" rx="3.0" fill="{t.bg}"{bs}/>'
+                )
+            weight = ' font-weight="bold"' if t.bold else ""
+            parts.append(
+                f'  <text id="{next_id("txt")}" x="{t.x:.2f}" y="{t.y:.2f}" '
+                f'font-size="{t.size:.1f}"{weight} fill="{t.color}" '
+                f'text-anchor="{anchor_map[t.ha]}" dominant-baseline="{base_map[t.va]}">'
+                f'{_xml_escape_ascii(t.text)}</text>'
+            )
+
+        parts.append("</svg>")
+        return "\n".join(parts) + "\n"
+
+    def render_pdf_and_validate(self, pdf_path: Path) -> dict[str, Any]:
+        """Render exact primitives via Matplotlib, check Agg text bboxes, and write vector PDF."""
+        apply_book_style(width_frac=1.0, aspect=self.height / self.width)
+        width_in = TEXTWIDTH_IN
+        height_in = width_in * (self.height / float(self.width))
+        pt_per_svg = (width_in * 72.0) / float(self.width)
+
+        fig = plt.figure(figsize=(width_in, height_in))
+        ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+        ax.set_xlim(0.0, float(self.width))
+        ax.set_ylim(float(self.height), 0.0)
+        ax.set_axis_off()
+
+        for r in sorted(self.rects, key=lambda item: item.z):
+            if r.w == self.width and r.h == self.height and r.stroke is None:
+                continue
+            ls = "--" if r.dashed else "-"
+            ec = r.stroke if r.stroke else "none"
+            lw_pt = r.lw * pt_per_svg if r.stroke else 0.0
+            if r.rx > 0.0:
+                patch = FancyBboxPatch(
+                    (r.x, r.y),
+                    r.w,
+                    r.h,
+                    boxstyle=f"round,pad=0.0,rounding_size={r.rx:.2f}",
+                    facecolor=r.fill,
+                    edgecolor=ec,
+                    linewidth=lw_pt,
+                    linestyle=ls,
+                    alpha=r.alpha,
+                    zorder=r.z,
+                )
+            else:
+                patch = Rectangle(
+                    (r.x, r.y),
+                    r.w,
+                    r.h,
+                    facecolor=r.fill,
+                    edgecolor=ec,
+                    linewidth=lw_pt,
+                    linestyle=ls,
+                    alpha=r.alpha,
+                    zorder=r.z,
+                )
+            ax.add_patch(patch)
+
+        for p in sorted(self.polys, key=lambda item: item.z):
+            ax.add_patch(
+                Polygon(
+                    p.pts,
+                    closed=True,
+                    facecolor=p.fill,
+                    edgecolor=p.stroke,
+                    linewidth=p.lw * pt_per_svg,
+                    alpha=p.alpha,
+                    zorder=p.z,
+                )
+            )
+
+        for c in sorted(self.circles, key=lambda item: item.z):
+            ax.add_patch(
+                Circle(
+                    (c.cx, c.cy),
+                    c.r,
+                    facecolor=c.fill,
+                    edgecolor=c.stroke,
+                    linewidth=c.lw * pt_per_svg,
+                    linestyle="--" if c.dashed else "-",
+                    zorder=c.z,
+                )
+            )
+
+        for ln in sorted(self.lines, key=lambda item: item.z):
+            ls = "--" if ln.dashed else (":" if ln.dotted else "-")
+            lw_pt = ln.lw * pt_per_svg
+            if len(ln.pts) >= 2 and (ln.arrow_end or ln.arrow_start):
+                if len(ln.pts) > 2:
+                    xs = [pt[0] for pt in ln.pts[:-1]]
+                    ys = [pt[1] for pt in ln.pts[:-1]]
+                    ax.plot(xs, ys, color=ln.color, lw=lw_pt, ls=ls, solid_capstyle="round", zorder=ln.z)
+                p_from = ln.pts[-2]
+                p_to = ln.pts[-1]
+                astyle = "<|-|>" if (ln.arrow_start and ln.arrow_end) else "-|>"
+                arr = FancyArrowPatch(
+                    p_from,
+                    p_to,
+                    arrowstyle=astyle,
+                    mutation_scale=8.5 * pt_per_svg * 2.0,
+                    color=ln.color,
+                    linewidth=lw_pt,
+                    linestyle=ls,
+                    shrinkA=0.0,
+                    shrinkB=0.0,
+                    zorder=ln.z,
+                )
+                ax.add_patch(arr)
+            else:
+                xs = [pt[0] for pt in ln.pts]
+                ys = [pt[1] for pt in ln.pts]
+                ax.plot(xs, ys, color=ln.color, lw=lw_pt, ls=ls, solid_capstyle="round", zorder=ln.z)
+
+        mpl_va_map = {"top": "top", "middle": "center", "bottom": "bottom"}
+        text_artists: list[tuple[TextItem, Any]] = []
+        for t in sorted(self.texts, key=lambda item: item.z):
+            # Scale slightly (0.94) so DejaVu Sans PDF glyph widths match SVG cleanly
+            fs_pt = t.size * pt_per_svg * 0.94
+            bbox_kw = None
+            if t.bg:
+                bbox_kw = {
+                    "boxstyle": "round,pad=0.14",
+                    "facecolor": t.bg,
+                    "edgecolor": t.bg_stroke if t.bg_stroke else "none",
+                    "linewidth": 0.6 if t.bg_stroke else 0.0,
+                }
+            art = ax.text(
+                t.x,
+                t.y,
+                t.text,
+                fontsize=fs_pt,
+                fontweight="bold" if t.bold else "normal",
+                color=t.color,
+                ha=t.ha,
+                va=mpl_va_map[t.va],
+                bbox=bbox_kw,
+                zorder=t.z,
+            )
+            text_artists.append((t, art))
+
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        fig_box = fig.bbox
+        px_per_pt = fig.dpi / 72.0
+
+        rendered_boxes: list[tuple[TextItem, Bbox]] = []
+        inv_data = ax.transData.inverted()
+        for t, art in text_artists:
+            tb = art.get_window_extent(renderer)
+            if (
+                tb.x0 < fig_box.x0 - 1.0
+                or tb.x1 > fig_box.x1 + 1.0
+                or tb.y0 < fig_box.y0 - 1.0
+                or tb.y1 > fig_box.y1 + 1.0
+            ):
+                raise RuntimeError(f"{self.fig_id}: text out of bounds: {t.text!r}")
+            if t.box_bounds is not None:
+                bx, by, bw, bh = t.box_bounds
+                dx0, _ = inv_data.transform((tb.x0, tb.y0))
+                dx1, _ = inv_data.transform((tb.x1, tb.y1))
+                if dx0 < bx + 3.0 or dx1 > bx + bw - 3.0:
+                    raise RuntimeError(
+                        f"{self.fig_id}: box text overflow ({dx1 - dx0:.1f} > {bw - 6.0:.1f}): {t.text!r}"
+                    )
+            rendered_boxes.append((t, tb))
+
+        collisions = 0
+        for i in range(len(rendered_boxes)):
+            ti, bi = rendered_boxes[i]
+            if not ti.check_overlap:
+                continue
+            for j in range(i + 1, len(rendered_boxes)):
+                tj, bj = rendered_boxes[j]
+                if not tj.check_overlap:
+                    continue
+                pad_px = 1.0 * px_per_pt
+                if not (
+                    bi.x1 + pad_px <= bj.x0
+                    or bj.x1 + pad_px <= bi.x0
+                    or bi.y1 + pad_px <= bj.y0
+                    or bj.y1 + pad_px <= bi.y0
+                ):
+                    collisions += 1
+                    raise RuntimeError(
+                        f"{self.fig_id}: text overlap between {ti.text!r} and {tj.text!r}"
+                    )
+
+        pdf_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(
+            pdf_path,
+            format="pdf",
+            metadata={
+                "Creator": CREATOR_NAME,
+                "CreationDate": None,
+                "ModDate": None,
+                "Title": self.fig_id,
+            },
+        )
+        plt.close(fig)
+        return {
+            "width_pt": round(width_in * 72.0, 2),
+            "height_pt": round(height_in * 72.0, 2),
+            "text_count": len(rendered_boxes),
+            "text_collisions": collisions,
+        }
+
+
+class PlotHelper:
+    """Map real data coordinates into a DiagramCanvas sub-panel cleanly."""
+
+    def __init__(
+        self,
+        dc: DiagramCanvas,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        xlim: tuple[float, float],
+        ylim: tuple[float, float],
+        title: str,
+        xlabel: str,
+        ylabel: str,
+        xticks: list[tuple[float, str]] = (),
+        yticks: list[tuple[float, str]] = (),
+    ) -> None:
+        self.dc = dc
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+        self.x0, self.x1 = xlim
+        self.y0, self.y1 = ylim
+
+        dc.add_rect(x, y, w, h, fill="#FFFFFF", stroke=PALETTE["slate"], lw=1.5, rx=0.0, z=2)
+        if title:
+            dc.add_text(x + w / 2.0, y - 16.0, title, size=16.5, bold=True, color=PALETTE["navy"], ha="center", va="middle")
+        dc.add_text(x + w / 2.0, y + h + 40.0, xlabel, size=16.0, bold=False, color=PALETTE["ink"], ha="center", va="middle")
+        dc.add_text(x - 10.0, y - 20.0, ylabel, size=16.0, bold=False, color=PALETTE["ink"], ha="right", va="middle")
+
+        for xv, lbl in xticks:
+            px = self.tx(xv)
+            dc.lines.append(LineItem([(px, y), (px, y + h)], color=PALETTE["grid"], lw=1.0, z=1))
+            dc.lines.append(LineItem([(px, y + h), (px, y + h + 5)], color=PALETTE["slate"], lw=1.4, z=3))
+            dc.add_text(px, y + h + 17.0, lbl, size=16.0, color=PALETTE["ink"], ha="center", va="middle")
+        for yv, lbl in yticks:
+            py = self.ty(yv)
+            dc.lines.append(LineItem([(x, py), (x + w, py)], color=PALETTE["grid"], lw=1.0, z=1))
+            dc.lines.append(LineItem([(x - 5, py), (x, py)], color=PALETTE["slate"], lw=1.4, z=3))
+            dc.add_text(x - 9.0, py, lbl, size=16.0, color=PALETTE["ink"], ha="right", va="middle")
+
+    def tx(self, xv: float) -> float:
+        return self.x + (xv - self.x0) / (self.x1 - self.x0) * self.w
+
+    def ty(self, yv: float) -> float:
+        return self.y + self.h - (yv - self.y0) / (self.y1 - self.y0) * self.h
+
+    def plot(
+        self,
+        xs: list[float] | np.ndarray,
+        ys: list[float] | np.ndarray,
+        role: str = "blue",
+        lw: float = 2.2,
+        dashed: bool = False,
+        dotted: bool = False,
+    ) -> None:
+        pts = [(self.tx(float(xv)), self.ty(float(yv))) for xv, yv in zip(xs, ys)]
+        self.dc.add_polyline(pts, role=role, lw=lw, dashed=dashed, dotted=dotted)
+
+
+def validate_svg_file(svg_path: Path, expected_id: str) -> dict[str, Any]:
+    raw = svg_path.read_text(encoding="ascii")
+    if "#000000" in raw.lower():
+        raise ValueError(f"{svg_path.name}: contains forbidden #000000 color")
+    root = ET.fromstring(raw)
+    vb = root.attrib.get("viewBox", "")
+    if vb not in ("0 0 960 480", "0 0 960 660"):
+        raise ValueError(f"{svg_path.name}: invalid viewBox {vb!r}")
+    seen_ids: set[str] = set()
+    min_fs = 999.0
+    txt_cnt = 0
+    for el in root.iter():
+        eid = el.attrib.get("id")
+        if eid:
+            if eid in seen_ids:
+                raise ValueError(f"{svg_path.name}: duplicate XML id {eid!r}")
+            seen_ids.add(eid)
+        if el.tag.endswith("text"):
+            txt_cnt += 1
+            fs = float(el.attrib.get("font-size", "0"))
+            min_fs = min(min_fs, fs)
+            if fs < 16.0:
+                raise ValueError(f"{svg_path.name}: font-size {fs} < 16 on {''.join(el.itertext())!r}")
+    if f"{expected_id}_svg" not in seen_ids:
+        raise ValueError(f"{svg_path.name}: missing root id {expected_id}_svg")
+    return {"viewBox": vb, "unique_ids": len(seen_ids), "svg_texts": txt_cnt, "min_font_size": min_fs}
+
+
+# =============================================================================
+# 10 Canonical Neural Operator Architecture Diagrams (DID-004)
+# =============================================================================
+
+
+def build_fno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_fno_architecture_v11", 960, 660)
+    dc.add_header(
+        "1. Fourier Neural Operator (FNO2d & FNO1d)",
+        "Spektrale Faltung mit Zwei-Ecken-Indizierung, lokalem Skip & Residual-MLP (ch30:112-116)",
+        badge="DID-004 | Familie 1",
+        badge_role="blue",
+    )
+    # Main 2D lane
+    dc.add_lane(24, 82, 912, 348, "FNO2d-Schichtpipeline (Beispiel Bsp. III.8: B=2, c_h=10, H=W=13, m1=m2=6)", role="blue")
+    dc.add_box(40, 184, 140, 86, "Eingabe a(x)", ("(B, c_in, H, W)", "z.B. (2, 2, 13, 13)"), role="blue", badge="IN")
+    dc.add_box(212, 184, 136, 86, "Lifting P", ("1x1 Conv2d", "(B, c_h, H, W)"), role="orange", badge="TRAIN")
+    dc.add_arrow(180, 227, 212, 227, role="ink")
+
+    # Spectral branch (top) + 1x1 Skip branch (middle-right, clear of row 2)
+    dc.add_box(384, 126, 132, 74, "2D rfft2", ("(B, c_h, H, W_f)", "W_f = 7"), role="green", badge="FIX")
+    dc.add_box(544, 126, 174, 74, "Zwei-Ecken R1, R2", ("[:6,:6] & [-6:,:6]", "k1=6, k2=6: Null"), role="orange", badge="TRAIN")
+    dc.add_box(746, 126, 126, 74, "irfft2", ("(B, c_h, H, W)", "reell"), role="green", badge="FIX")
+    dc.add_box(494, 218, 196, 78, "Lokaler Skip W_l", ("1x1 Conv2d", "Gleichanteil / Rand"), role="orange", dashed=True, badge="SKIP")
+
+    dc.add_polyline([(348, 212), (366, 212), (366, 163), (384, 163)], role="ink", arrow_end=True)
+    dc.add_arrow(516, 163, 544, 163, role="ink")
+    dc.add_arrow(718, 163, 746, 163, role="ink")
+    dc.add_polyline([(348, 244), (366, 244), (366, 257), (494, 257)], role="orange", dashed=True, arrow_end=True)
+
+    # Sum + MLP + Residual + GELU + Projection
+    dc.add_circle(896, 228, 22, label="+", role="green")
+    dc.add_polyline([(872, 163), (896, 163), (896, 206)], role="ink", arrow_end=True)
+    dc.add_polyline([(690, 257), (896, 257), (896, 250)], role="orange", dashed=True, arrow_end=True)
+
+    # Second row inside main lane: MLP+Residual GELU -> Proj Q & Spectral corner inset
+    dc.add_box(40, 340, 248, 80, "2D-Halbraum W_f = 7", ("m1=6, m2=6 (14.400 Param.)", "Konjugiert-Symmetrie"), role="amber", badge="INSET")
+    dc.add_box(314, 340, 166, 80, "1x1 MLP + Res.", ("GELU(MLP(y)+y)", "nur FNO2d"), role="orange", badge="TRAIN")
+    dc.add_box(714, 340, 206, 80, "Projektion Q", ("c_h -> 2c_h -> c_out", "(2, 2, 13, 13)"), role="purple", badge="OUT")
+    dc.add_polyline([(896, 250), (896, 312), (397, 312), (397, 340)], role="ink", arrow_end=True, label="y", label_pos=(646, 300))
+    dc.add_polyline([(480, 380), (714, 380)], role="purple", arrow_end=True)
+
+    # Lower lane: FNO1d variant
+    dc.add_lane(24, 444, 912, 160, "FNO1d-Variante in operators.py (ohne Block-MLP)", role="indigo", dashed=True)
+    dc.add_box(42, 488, 174, 86, "Eingabe (B, c_in, L)", ("1D Gitter N_x = 32", "Lift 1D -> c_h"), role="blue")
+    dc.add_box(248, 488, 248, 86, "rfft + einsum(bim,iom)", ("erste m = min(k_max, L_f)", "ortho-Normierung"), role="orange")
+    dc.add_box(528, 488, 184, 86, "irfft + 1D-Skip", ("direkt GELU(K + W)", "kein MLP-Block"), role="green")
+    dc.add_box(744, 488, 176, 86, "Proj. Q -> c_out", ("19.857 Param. Std.", "Rollout: 19,67x"), role="purple")
+    dc.add_arrow(216, 531, 248, 531, role="ink")
+    dc.add_arrow(496, 531, 528, 531, role="ink")
+    dc.add_arrow(712, 531, 744, 531, role="ink")
+
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_tfno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_tfno_architecture_v11", 960, 480)
+    dc.add_header(
+        "2. Tensorized FNO (TFNO2d): Tucker-Faktorisierung",
+        "Geteilte reelle Faktoren U + komplexe Kerne C^(1/2) -> rekonstruiertes R^(s) (ch30:118-126)",
+        badge="DID-004 | Familie 2",
+        badge_role="orange",
+    )
+    dc.add_box(28, 130, 178, 114, "4 geteilte Faktoren", ("U_in (c_h x r_in)", "U_out (c_h x r_out)", "U_m1, U_m2 (reell)"), role="orange", badge="TRAIN")
+    dc.add_box(28, 266, 178, 94, "2 komplexe Kerne", ("C^(1), C^(2)", "(r_in,r_out,r1,r2,2)"), role="orange", badge="TRAIN")
+
+    dc.add_box(252, 190, 210, 110, "Tucker-Kontraktion", ("einsum('abcd,ia,ob,", "xc,yd->ioxy')", "baut R^(1), R^(2)"), role="amber", badge="REKONSTR.")
+    dc.add_polyline([(206, 187), (228, 187), (228, 228), (252, 228)], role="orange", arrow_end=True)
+    dc.add_polyline([(206, 313), (228, 313), (228, 264), (252, 264)], role="orange", arrow_end=True)
+
+    dc.add_box(506, 148, 206, 108, "FNO2d-Spektralpfad", ("rfft2 -> R^(s) * x_ft", "-> irfft2 + Skip/MLP"), role="green", badge="PIPELINE")
+    dc.add_arrow(462, 245, 506, 202, label="R^(s)", role="ink", label_dx=-10, label_dy=-14)
+
+    dc.add_box(752, 148, 184, 108, "Ausgabe u_theta", ("(B, c_out, H, W)", "Transfer: 0,224"), role="purple", badge="OUT")
+    dc.add_arrow(712, 202, 752, 202, role="purple")
+
+    # Parameter savings + Peak memory warning boxes
+    dc.add_box(
+        506,
+        290,
+        430,
+        118,
+        "Parameter vs. Spitzen-Speicher (Laufzeit)",
+        (
+            "Rang (8,8,4,4), c_h=16: 4.416 vs. 65.536 (6,74 %)",
+            "WARNUNG: R^(s) wird vor Faltung aufgebaut",
+            "(keine fusionierte Kontraktion; 6,37 s vs. 4,36 s)",
+        ),
+        role="amber",
+        dashed=True,
+        badge="WARN",
+    )
+    dc.add_grammar_legend(448)
+    return dc
+
+
+def build_sfno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_sfno_architecture_v11", 960, 660)
+    dc.add_header(
+        "3. Spherical FNO (SFNO2d): Literatur-SHT vs. lokaler Prototyp",
+        "Zugeordnete P_l^m (oben) gegen separierte P_l(cos theta) mit Trapezregel (ch30:128-132)",
+        badge="DID-004 | Familie 3",
+        badge_role="green",
+    )
+    # Upper literature lane
+    dc.add_lane(24, 84, 912, 164, "Publizierte SHT-Referenz (Bonev et al. 2023) -- nicht im lokalen Prototyp", role="slate", dashed=True)
+    dc.add_box(44, 130, 196, 94, "Kugelfeld S^2", ("Gauss-Legendre /", "Clenshaw-Curtis"), role="blue", dashed=True)
+    dc.add_box(282, 130, 218, 94, "Volle SHT (P_l^m)", ("zugeordnete P_l^m(cos t)", "mit Kopplung |m| <= l"), role="green", dashed=True)
+    dc.add_box(542, 130, 184, 94, "SO(3)-Kern R_l", ("m-unabh\u00e4ngige", "Modengewichte"), role="orange", dashed=True)
+    dc.add_box(768, 130, 148, 94, "ISHT -> S^2", ("exakt rotations-", "\u00e4quivariant"), role="purple", dashed=True)
+    dc.add_arrow(240, 177, 282, 177, role="slate", dashed=True)
+    dc.add_arrow(500, 177, 542, 177, role="slate", dashed=True)
+    dc.add_arrow(726, 177, 768, 177, role="slate", dashed=True)
+
+    # Lower local prototype lane
+    dc.add_lane(24, 268, 912, 336, "Lokaler PyTorch-Prototyp (SphericalHarmonicConv2d in operators.py)", role="blue")
+    dc.add_box(40, 318, 152, 92, "L\u00e4ngen-rfft", ("(B, c_h, H, W)", "-> (B,c_h,H,W_f)"), role="green", badge="FIX")
+    dc.add_box(220, 318, 224, 92, "Gew\u00f6hnliche P_l", ("theta_j = j*pi/(H+1)", "Trapez w_j=sin(t)*dt"), role="green", badge="QUAD")
+    dc.add_box(472, 318, 224, 92, "Moden-Kern R_(l,m)", ("einsum(bilm,iolm->bolm)", "15.352 Param. (Studie)"), role="orange", badge="TRAIN")
+    dc.add_box(724, 318, 194, 92, "Inv. P_l + irfft", ("+ 1x1 Skip + GELU", "-> (B, c_out, H, W)"), role="purple", badge="OUT")
+    dc.add_arrow(192, 364, 220, 364, role="ink")
+    dc.add_arrow(444, 364, 472, 364, role="ink")
+    dc.add_arrow(696, 364, 724, 364, role="ink")
+
+    dc.add_box(
+        40,
+        444,
+        430,
+        136,
+        "Quadratur-Nachweis H = 4 (Trapezregel)",
+        (
+            "Randgewichte sin(0)=sin(pi)=0 (kein Clenshaw-C.)",
+            "Fl\u00e4che: 2*pi*sum(w_j) = 12,1502 != 4*pi (12,5664)",
+            "Gram-Produkt <P_0, P_2>_w = -0,08917 != 0",
+        ),
+        role="amber",
+        badge="INSET",
+    )
+    dc.add_box(
+        496,
+        444,
+        422,
+        136,
+        "Eigenschaften und Grenzen (Prototyp)",
+        (
+            "Nicht rotations\u00e4quivariant (fehlendes P_l^m)",
+            "Punktweise GELU erzeugt neue Moden",
+            "(Anti-Aliasing nicht garantiert)",
+        ),
+        role="orange",
+        dashed=True,
+        badge="LIMIT",
+    )
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_uno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_uno_architecture_v11", 960, 480)
+    dc.add_header(
+        "4. U-shaped Neural Operator (UNO2d)",
+        "Eine Grobstufe H_c = max(4, floor(H/2)), Encoder-Skip & GELU(2y) (ch30:134-138)",
+        badge="DID-004 | Familie 4",
+        badge_role="purple",
+    )
+    # U-shaped node layout: (44..220, y=96), (252..448, y=282), (512..708, y=282), (740..916, y=96)
+    dc.add_box(36, 98, 198, 92, "Encoder enc1 (H, W)", ("Lift c_in -> c1", "FNO (use_mlp=False)"), role="blue", badge="ENC")
+    dc.add_box(252, 276, 198, 96, "Down + Proj c2", ("bilinear -> H_c, W_c", "H_c=max(4,floor(H/2))"), role="green", badge="SCALE")
+    dc.add_box(510, 276, 202, 96, "Bottleneck (c2=2c1)", ("halbe Moden (m/2)", "FNO + MLP (use_mlp)"), role="orange", badge="TRAIN")
+    dc.add_box(734, 98, 198, 92, "Decoder dec1 + Proj", ("cat 3c1 -> c1 -> c_out", "GELU(2y) in enc/dec"), role="purple", badge="OUT")
+
+    # Encoder skip across top
+    dc.add_arrow(234, 144, 734, 144, label="Encoder-Skip h_enc (B, c1, H, W)", role="sky", dashed=True, label_dy=-14)
+    # Downward path
+    dc.add_polyline([(135, 190), (135, 324), (252, 324)], role="ink", arrow_end=True, label="c1", label_pos=(156, 256))
+    # Bottleneck path
+    dc.add_arrow(450, 324, 510, 324, label="c2=2c1", role="ink", label_dy=-14)
+    # Upward path
+    dc.add_polyline([(712, 324), (833, 324), (833, 190)], role="ink", arrow_end=True, label="bilinear + cat 3c1", label_pos=(800, 256))
+
+    # Note box in bottom middle/left
+    dc.add_box(252, 182, 460, 74, "Hinweis Prototyp vs. neuralop", ("Bilineare Skalierung ohne expliziten Anti-Aliasing-Filter", "enc1/dec1 setzen use_mlp=False (Identity) -> GELU(y+y)"), role="amber", dashed=True)
+    dc.add_grammar_legend(448)
+    return dc
+
+
+def build_uqno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_uqno_architecture_v11", 960, 480)
+    dc.add_header(
+        "5. Uncertainty-Quantifying NO (UQNO2d) + ConformalUQCalibrator",
+        "Zweikopf-FNO (mu, sigma) mit Gau\u00df-NLL & getrenntem Kalibriersplit (ch30:140-148)",
+        badge="DID-004 | Familie 5",
+        badge_role="purple",
+    )
+    dc.add_box(28, 166, 200, 96, "FNO2d-Rumpf", ("Eingang (B,c_in,H,W)", "-> (B, c_h, H, W)"), role="blue", badge="TRUNK")
+    dc.add_box(264, 98, 196, 86, "Mittelwertkopf", ("1x1 Conv2d -> mu(x)", "forward() liefert nur mu"), role="orange", badge="MEAN")
+    dc.add_box(264, 240, 196, 86, "Skalenkopf", ("softplus(h) + 1e-4", "sigma_eff >= 1e-6"), role="orange", badge="SCALE")
+
+    dc.add_polyline([(228, 196), (244, 196), (244, 141), (264, 141)], role="ink", arrow_end=True)
+    dc.add_polyline([(228, 232), (244, 232), (244, 283), (264, 283)], role="ink", arrow_end=True)
+
+    dc.add_box(498, 98, 200, 86, "Training: Gau\u00df-NLL", ("0,5((y-mu)/sigma)^2", "+ log(sigma)"), role="amber", dashed=True, badge="TRAIN")
+    dc.add_box(498, 240, 200, 86, "Kalibriersplit (N_cal)", ("s_i = |y-mu|/sigma_eff", "k = ceil((n+1)(1-a))"), role="green", badge="CAL")
+
+    dc.add_arrow(460, 141, 498, 141, role="orange", dashed=True)
+    dc.add_arrow(460, 283, 498, 283, role="green")
+
+    dc.add_box(734, 166, 202, 114, "Konformes Intervall", ("mu +/- q_hat * sigma", "sample_max / pixel_wise", "Austauschbarkeit n\u00f6tig"), role="purple", badge="OUT")
+    dc.add_polyline([(698, 283), (716, 283), (716, 238), (734, 238)], role="green", arrow_end=True, label="q_hat", label_pos=(716, 304))
+    dc.add_polyline([(460, 164), (480, 164), (480, 208), (734, 208)], role="ink", arrow_end=True)
+
+    dc.add_box(28, 344, 908, 68, "Statistische Abgrenzung (ch31)", ("forward_with_uncertainty() -> (mu, sigma); In-Dist: 99,51 % pktw. / 69,57 % sim.; OOD: 85,44 %",), role="slate", dashed=True)
+    dc.add_grammar_legend(448)
+    return dc
+
+
+def build_fnogno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_fnogno_architecture_v11", 960, 480)
+    dc.add_header(
+        "6. Fourier-Graph Neural Operator (FNOGNO)",
+        "Punktwolke -> dichter cdist-Radiusgraph -> latentes FNO2d -> Abfragepunkte (ch30:150-160)",
+        badge="DID-004 | Familie 6",
+        badge_role="sky",
+    )
+    dc.add_box(28, 146, 174, 108, "Punktwolke", ("src_coords (B,N_s,2)", "src_feat (B,N_s,c_in)"), role="blue", badge="IN")
+    dc.add_box(242, 134, 212, 132, "RadiusGraph Encoder", ("cdist (B,N^2,N_s) + MLP", "w ~ max(0, 1 - d/r)", "Leer: N.-Nachbar-Rueckf."), role="orange", badge="GNO")
+    dc.add_box(494, 146, 186, 108, "Latentes FNO2d", ("Gitter (B, c_h, N, N)", "2 Spektralbloecke"), role="orange", badge="FNO")
+    dc.add_box(720, 146, 212, 108, "RadiusGraph Decoder", ("-> Abfrage (B,N_q,c_out)", "beliebige x_q in [0,1]^2"), role="purple", badge="OUT")
+
+    dc.add_arrow(202, 200, 242, 200, role="ink")
+    dc.add_arrow(454, 200, 494, 200, role="ink")
+    dc.add_arrow(680, 200, 720, 200, role="purple")
+
+    dc.add_box(
+        28,
+        296,
+        904,
+        110,
+        "Speicher- und Quadratur-Abgrenzung des lokalen Prototyps",
+        (
+            "Dichte Paar-Matrix O(B * N_t * N_s) statt spaerlicher Graph-Nachbarschaft O(E)",
+            "Zeilennormierte Gewichte sum_s w_(t,s) = 1 ersetzen keine Dichte-Quadraturgewichtung bei Punktclustern",
+        ),
+        role="amber",
+        dashed=True,
+        badge="HINWEIS",
+    )
+    dc.add_grammar_legend(448)
+    return dc
+
+
+def build_gino_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_gino_architecture_v11", 960, 660)
+    dc.add_header(
+        "7. Geometry-Informed Neural Operator (GINO)",
+        "Quellkoordinaten + Mindestabstand d_min zu Proben vs. echte SDF (ch30:162-170)",
+        badge="DID-004 | Familie 7",
+        badge_role="green",
+    )
+    dc.add_lane(24, 84, 912, 128, "Publizierte GINO-Referenz (Li et al. 2023) -- nicht im lokalen Prototyp", role="slate", dashed=True)
+    dc.add_box(44, 124, 294, 72, "Expliziter Gebietsrand dOmega", ("vorzeichenbehaftete", "Signed Distance Function (SDF)"), role="green", dashed=True)
+    dc.add_box(392, 124, 294, 72, "SDF-Kanal auf latentem Netz", ("< 0 innen, = 0 Rand, > 0 au\u00dfen", "echte Rand-Extrapolation"), role="blue", dashed=True)
+    dc.add_arrow(338, 160, 392, 160, role="slate", dashed=True)
+
+    dc.add_lane(24, 232, 912, 368, "Lokaler GINO-Prototyp (operators.py: Quell-Abstandskanal d_min)", role="blue")
+    dc.add_box(40, 286, 180, 96, "Punkte + Koord.", ("cat(feat, x_s)", "(B, N_s, c_in + 2)"), role="blue", badge="IN")
+    dc.add_box(258, 286, 186, 96, "GNO Encoder", ("Radius-Graph ->", "latent (B, c_h, N, N)"), role="orange", badge="GNO")
+    dc.add_box(486, 286, 206, 96, "Latentes FNO2d", ("cat(latent, d_min)", "(B, c_h + 1, N, N)"), role="orange", badge="FNO")
+    dc.add_box(734, 286, 184, 96, "GNO Decoder", ("-> Abfragepunkte x_q", "(B, N_q, c_out)"), role="purple", badge="OUT")
+
+    dc.add_arrow(220, 334, 258, 334, role="ink")
+    dc.add_arrow(444, 334, 486, 334, role="ink")
+    dc.add_arrow(692, 334, 734, 334, role="purple")
+
+    # d_min calculation box + inset
+    dc.add_box(
+        40,
+        422,
+        420,
+        148,
+        "Berechneter Abstandskanal d_min(g_t)",
+        (
+            "d_min = min_s ||g_t - x_s||_2 (vorzeichenlos)",
+            "Fuer Gitterpunkt am Quellsensor (0,5; 0,5):",
+            "d_min = 0,0 (wahrer Randabstand waere 0,5!)",
+        ),
+        role="amber",
+        badge="INSET",
+    )
+    dc.add_box(
+        486,
+        422,
+        432,
+        148,
+        "Geometrie-Vertrag des Prototyps",
+        (
+            "Keine echte SDF gegen unbekannten Rand dOmega",
+            "Randgeometrie erfordert explizite Randpunkte",
+            "oder externes SDF-Merkmal (Testfehler: 0,624)",
+        ),
+        role="green",
+        dashed=True,
+        badge="LIMIT",
+    )
+    dc.add_polyline([(250, 422), (250, 400), (589, 400), (589, 382)], role="amber", arrow_end=True, label="+ d_min", label_pos=(420, 396))
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_localno_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_localno_architecture_v11", 960, 660)
+    dc.add_header(
+        "8. Local Neural Operator (LocalNO2d)",
+        "Spektralpfad + unskalierter 3x3-Replikationsstencil + 1x1-Skip (ch30:172-179)",
+        badge="DID-004 | Familie 8",
+        badge_role="orange",
+    )
+    dc.add_box(36, 200, 152, 92, "Eingabe h_l", ("(B, c_h, H, W)", "nach Lift P"), role="blue", badge="IN")
+
+    # 3 parallel branches
+    dc.add_box(252, 94, 240, 82, "Globaler Spektralpfad", ("SpectralConv2d", "niedrige Moden (m1, m2)"), role="orange", badge="SPEC")
+    dc.add_box(252, 206, 240, 82, "Lokaler 3x3-Stencil", ("Conv2d(3x3, replicate)", "OHNE h^-2-Skalierung!"), role="amber", badge="LOCAL")
+    dc.add_box(252, 318, 240, 82, "Punktweiser Skip W_l", ("Conv2d(1x1)", "Kanalmischung"), role="green", dashed=True, badge="SKIP")
+
+    dc.add_polyline([(188, 232), (218, 232), (218, 135), (252, 135)], role="ink", arrow_end=True)
+    dc.add_arrow(188, 247, 252, 247, role="ink")
+    dc.add_polyline([(188, 262), (218, 262), (218, 359), (252, 359)], role="green", dashed=True, arrow_end=True)
+
+    dc.add_circle(556, 247, 22, label="+", role="green")
+    dc.add_polyline([(492, 135), (556, 135), (556, 225)], role="ink", arrow_end=True)
+    dc.add_arrow(492, 247, 534, 247, role="ink")
+    dc.add_polyline([(492, 359), (556, 359), (556, 269)], role="green", dashed=True, arrow_end=True)
+
+    dc.add_box(614, 201, 136, 92, "Aktivierung", ("GELU(...)", "-> h_(l+1)"), role="orange")
+    dc.add_box(784, 201, 148, 92, "Projektion Q", ("-> (B,c_out,H,W)", "scharf lokal"), role="purple", badge="OUT")
+    dc.add_arrow(578, 247, 614, 247, role="ink")
+    dc.add_arrow(750, 247, 784, 247, role="purple")
+
+    # Scaling inset demonstrating 4*h^2 vs 4
+    dc.add_box(
+        36,
+        432,
+        438,
+        166,
+        "Diskretisierungsfalle: u(x,y) = x^2 + y^2",
+        (
+            "Exakter Laplace: Delta u = 4 (gitterunabh\u00e4ngig)",
+            "Unskalierter 3x3-Stencil [1, -4, 1] liefert 4 * h^2!",
+            "Bei h -> h/2 sinkt der Wert auf 1/4 statt konstant 4",
+        ),
+        role="amber",
+        badge="INSET",
+    )
+    dc.add_box(
+        496,
+        432,
+        436,
+        166,
+        "Empirischer Effekt im Transfer 13^2 -> 25^2",
+        (
+            "In-Distribution (13x13): 0,1887 (scharfe Gradienten)",
+            "Aufl\u00f6sungstransfer (25x25): 0,2339 (+24 % Verlust)",
+            "Gelerntes Conv2d ist kein konsistenter Laplace",
+        ),
+        role="orange",
+        dashed=True,
+        badge="BEFUND",
+    )
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_codano_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_codano_architecture_v11", 960, 660)
+    dc.add_header(
+        "9. Codomain Attention Neural Operator (CoDANO2d)",
+        "Variablen-Token V x V Aufmerksamkeit je Gitterpunkt vs. Raum-Attention (ch30:181-190)",
+        badge="DID-004 | Familie 9",
+        badge_role="indigo",
+    )
+    dc.add_box(36, 114, 188, 96, "Mehrfeld-Eingabe", ("(B, V, H, W) ->", "reshape (B*V, 1, H, W)"), role="blue", badge="IN")
+    dc.add_box(264, 114, 214, 96, "Lifting + var_embed", ("Conv(1->d_c)+var_emb", "(B, V, d_c, H, W)"), role="orange", badge="CODOM")
+    dc.add_box(512, 114, 212, 96, "MHA \u00fcber Variablen V", ("permute (B*H*W, V, d_c)", "Attn: V x V + LN"), role="indigo", badge="ATTN")
+    dc.add_box(758, 114, 174, 96, "Spektral + Proj.", ("SpectralConv je Feld", "-> (B, V, H, W)"), role="purple", badge="OUT")
+
+    dc.add_arrow(224, 162, 264, 162, role="ink")
+    dc.add_arrow(478, 162, 512, 162, role="ink")
+    dc.add_arrow(724, 162, 758, 162, role="purple")
+
+    # Comparison inset: V x V vs HW x HW & CoDA-NO vs DPOT
+    dc.add_box(
+        36,
+        256,
+        438,
+        166,
+        "Achse der Attention: V x V statt (HW)^2",
+        (
+            "An jedem Punkt (h,w) interagieren die V Felder",
+            "(z.B. u,v in LB-07: 2x2 statt 169x169 Matrix!)",
+            "V im Prototyp fest (var_embed); punktweise MHA",
+        ),
+        role="green",
+        badge="KEY",
+    )
+    dc.add_box(
+        498,
+        256,
+        434,
+        166,
+        "CoDA-NO vs. DPOT (nicht \u00e4quivalent)",
+        (
+            "CoDA-NO (Rahman 2024): Codomain-Variablen-Attn.",
+            "DPOT (Hao ICML 2024): raum-zeitl. Fourier-Attn.",
+            "f\u00fcr Denoising-Pretraining (separates Lit.-Schema)",
+        ),
+        role="slate",
+        dashed=True,
+        badge="LIT",
+    )
+    dc.add_box(
+        36,
+        452,
+        896,
+        142,
+        "Publiziertes Original vs. Prototyp & Messbefund (m4_sciml_operator_study.json)",
+        (
+            "Original: Funktionenraum-Attention f\u00fcr beliebige Feldanzahl V zur Laufzeit",
+            "Prototyp: In-Dist 0,1696 & OOD 1,7125 (bester Black-Box), aber 10,98 s Training / 0,911 ms Abfrage",
+        ),
+        role="amber",
+        dashed=True,
+    )
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_modal_arch() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_08_modal_physics_architecture_v11", 960, 480)
+    dc.add_header(
+        "10. Physikstrukturierter Modal-Operator (ModalPhysicsOperator)",
+        "Dirichlet-Sinusbasis (DST-I), 3 Parameter (d_u, d_v, kappa) & exp(T A_lambda) (ch30:192-196)",
+        badge="DID-004 | Familie 10",
+        badge_role="green",
+    )
+    dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "phi_k=sin(mx)sin(ny)", "Skala 4/(H-1)^2 (DST-I)"), role="green", badge="FIX")
+    dc.add_box(260, 126, 204, 108, "Generator A_lambda", ("nur 3 Param: (d_u,d_v,k)", "A_k: -lambda*d - kappa", "(K, C, C) f\u00fcr C=2"), role="orange", badge="3 PAR")
+    dc.add_box(496, 126, 204, 108, "Matrixexponential", ("torch.linalg.matrix_exp", "E_k = exp(T * A_lambda)", "exakt im Unterraum K"), role="green", badge="EXAKT")
+    dc.add_box(732, 126, 204, 108, "Rekonstruktion", ("(B, C, K) -> (B,C,H,H)", "In-Dist: 3,20% (0,029 ms)"), role="purple", badge="OUT")
+
+    dc.add_arrow(228, 180, 260, 180, role="ink")
+    dc.add_arrow(464, 180, 496, 180, role="ink")
+    dc.add_arrow(700, 180, 732, 180, role="purple")
+
+    dc.add_box(
+        28,
+        270,
+        444,
+        138,
+        "Erhaltene vs. ausgeschlossene Moden (y_perp)",
+        (
+            "Behalten: K = 6 Basis-Moden ((1,1)..(1,3))",
+            "Ausgeschlossen (OOD y_parallel = 0): 100 % Fehler!",
+            "Zweifeld-Kopplung im Code nur f\u00fcr C=2 aufgebaut",
+        ),
+        role="amber",
+        badge="SUBSPACE",
+    )
+    dc.add_box(
+        496,
+        270,
+        440,
+        138,
+        "Implementierungshinweis & Anhang D",
+        (
+            "Positivit\u00e4tszweig p < 0 -> softplus(p) springt bei 0",
+            "Vorstudien (LNO, WNO, HNO, RNO, WLNO, FMNO)",
+            "sind alternative Kerne, keine extra Hauptklassen",
+        ),
+        role="slate",
+        dashed=True,
+        badge="CODE",
+    )
+    dc.add_grammar_legend(448)
+    return dc
+
+
+# =============================================================================
+# 2 Supplemental Literature Diagrams (External Literature Only)
+# =============================================================================
+
+
+def build_dpot_lit() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_NO_DPOT_lit_v11", 960, 480)
+    dc.add_header(
+        "Externe Literatur: DPOT (Hao et al., ICML 2024)",
+        "Autoregressives Denoising-Pretraining mit Fourier-Attention -- KEIN lokaler Benchmark",
+        badge="EXTERNE LITERATUR",
+        badge_role="slate",
+    )
+    dc.add_lane(24, 84, 912, 232, "Schematischer Ablauf (keine lokale Implementierung in operators.py)", role="slate", dashed=True)
+    dc.add_box(40, 140, 206, 102, "Verrauschter Kontext", ("Trajektorie + Rauschen", "Zeitfenster [t-K..t]"), role="blue", dashed=True, badge="PRETRAIN")
+    dc.add_box(278, 140, 212, 102, "Fourier-Attention", ("Transformer + FFT-Mix", "raum-zeitliche Token"), role="orange", dashed=True, badge="LIT")
+    dc.add_box(522, 140, 188, 102, "Entrauschter Stand", ("Rekonstruktion u_(t+1)", "Denoising-Ziel"), role="green", dashed=True)
+    dc.add_box(742, 140, 178, 102, "Fine-Tuning Rollout", ("Ziel-PDE-Anpassung", "autoregressiv"), role="purple", dashed=True, badge="DOWNSTR.")
+    dc.add_arrow(246, 191, 278, 191, role="slate", dashed=True)
+    dc.add_arrow(490, 191, 522, 191, role="slate", dashed=True)
+    dc.add_arrow(710, 191, 742, 191, role="slate", dashed=True)
+
+    dc.add_box(
+        24,
+        332,
+        912,
+        82,
+        "Abgrenzung zu lokalen Benchmark-Familien",
+        (
+            "DPOT ist ein externes Foundation-Model-Pretraining-Konzept (ICML 2024) und unterscheidet sich von CoDA-NO",
+            "(Codomain-Variablen-Attention) in Aufmerksamkeit-Achse, Pretraining-Ziel und fehlender M4-Messung.",
+        ),
+        role="amber",
+        dashed=True,
+    )
+    dc.add_grammar_legend(448)
+    return dc
+
+
+def build_pcm_lit() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_NO_PCM_lit_v11", 960, 480)
+    dc.add_header(
+        "Externe Literatur: PCM-NO (arXiv:2611.19753 Preprint 2026)",
+        "Projektion auf Tangentialraum & metrische Retraktion (Gl. 5) -- KEIN lokaler Benchmark",
+        badge="PREPRINT 2026 | LIT.",
+        badge_role="amber",
+    )
+    dc.add_lane(24, 84, 912, 224, "Affiner Nebenbedingungsraum C_h u = b_h (nicht in operators.py implementiert)", role="slate", dashed=True)
+    dc.add_box(38, 140, 148, 98, "Zul\u00e4ssig u_k", ("C_h u_k = b_h", "(Ausgangspunkt)"), role="blue", dashed=True)
+    dc.add_box(212, 140, 168, 98, "Lern-Residuum", ("K_theta(u_k)", "freier Schritt"), role="orange", dashed=True)
+    dc.add_box(404, 140, 224, 98, "Tangentialprojektion P_h", ("u_k + dt * P_h K_theta", "C_h P_h = 0"), role="green", dashed=True, badge="FIX")
+    dc.add_box(652, 140, 148, 98, "Retraktion R_h", ("metrische KKT-", "R\u00fcckf\u00fchrung"), role="green", dashed=True, badge="M-NORM")
+    dc.add_box(824, 140, 98, 98, "u_(k+1)", ("auf b_h", "projiz."), role="purple", dashed=True)
+
+    dc.add_arrow(186, 189, 212, 189, role="slate", dashed=True)
+    dc.add_arrow(380, 189, 404, 189, role="slate", dashed=True)
+    dc.add_arrow(628, 189, 652, 189, role="slate", dashed=True)
+    dc.add_arrow(800, 189, 824, 189, role="slate", dashed=True)
+
+    dc.add_box(
+        24,
+        324,
+        912,
+        92,
+        "Methodische Einordnung & Preprint-Vorbehalt",
+        (
+            "Exakte Zul\u00e4ssigkeit gilt nur bei nichtleerem kompatiblen L\u00f6sungsraum & exaktem Gleichungsl\u00f6ser;",
+            "Constraint-Residuum ||C_h u - b_h|| und Rollout-Fehler sind getrennte Metriken (Preprint bis Peer-Review).",
+        ),
+        role="amber",
+        dashed=True,
+    )
+    dc.add_grammar_legend(448)
+    return dc
+
+
+# =============================================================================
+# 8 Band III Visual Findings & DID-001 Restoration Diagrams
+# =============================================================================
+
+
+def build_band3_lesewege() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_00_band3_lesewege_v11", 960, 660)
+    dc.add_header(
+        "Band III Lernlandkarte: 12 Kapitel & drei Lesewege",
+        "Strukturierte Orientierung ueber Teil 1 (III.1-III.6) und Teil 2 (III.7-III.12) (M8-B3A-003)",
+        badge="M8-B3A-003 | MAPS",
+        badge_role="blue",
+    )
+
+    # 3 rows x 4 chapters: x=36+232*j, y=82+142*i, w=192, h=82
+    chapters = [
+        # Row 0: Path 1 Benchmark & Referenzstudien (blue)
+        ("III.1 Methodik", ("Evidenz, S <= 1", "Pareto, Dolan-More", "Voraus.: I.3, II.1"), "blue"),
+        ("III.2 Klassik C01-21", ("Steifheit, C07-DAE", "C12 Sto\u00df, C21-Falte", "Voraus.: I.7-I.9"), "blue"),
+        ("III.3 DES & Hybrid", ("HyperTime, C02/C10", "C09 ZOH < 21,97 s", "Voraus.: II.5, II.6"), "blue"),
+        ("III.4 C19R Aquifer", ("Green, Peclet, TVD", "Peaceman, Centers", "Voraus.: I.10, II.11"), "blue"),
+        # Row 1: Simulation, HPC & Identifikation (green / orange)
+        ("III.5 CP2 Kavit\u00e4t", ("D2Q9 vs Vorticity", "Hankel-Blending 5x", "Voraus.: II.7, II.11"), "green"),
+        ("III.6 HPC & PDES", ("Threads vs MPI", "Time Warp, QSS-N20", "Voraus.: II.9, II.10"), "green"),
+        ("III.7 SciML & C18", ("Identifikation 5 Hz", "ARX vs ANN-L\u00fccke", "Voraus.: I.3, III.1"), "orange"),
+        ("III.8 10 NO-Klassen", ("FNO..Modal (DID-004)", "In-Dist vs Transfer", "Voraus.: III.4, III.5"), "orange"),
+        # Row 2: Sicherheit, Reduktion & Regelung (purple)
+        ("III.9 OOD, UQ, Hybrid", ("Rollout 19,67x", "Conformal & alpha", "Voraus.: III.8"), "purple"),
+        ("III.10 POD & Kalman", ("Galerkin-ROM", "PBH, Joseph-KF", "Voraus.: I.4, III.5"), "purple"),
+        ("III.11 Kran-MPC (C13)", ("FISTA/QP, Offset-Free", "Surrogat-W\u00e4chter", "Voraus.: III.10"), "purple"),
+        ("III.12 Methodenwahl", ("Gesamt-Landkarte", "Offene Forschung", "Voraus.: I-III gesamt"), "navy"),
+    ]
+
+    for idx, (title, lines, role) in enumerate(chapters):
+        i = idx // 4
+        j = idx % 4
+        x = 34 + 230 * j
+        y = 92 + 146 * i
+        dc.add_box(x, y, 200, 92, title, lines, role=role)
+        # Recommended reading path solid arrows along rows and transitions
+        if j < 3:
+            dc.add_arrow(x + 200, y + 46, x + 230, y + 46, role=role, lw=2.2)
+
+    # Path transition arrows (dashed prerequisite/cross-path vs solid path flow)
+    dc.add_polyline([(924, 184), (924, 214), (134, 214), (134, 238)], role="green", arrow_end=True, label="Pfad A -> B (HPC)", label_pos=(528, 214))
+    dc.add_polyline([(924, 330), (924, 360), (134, 360), (134, 384)], role="purple", arrow_end=True, label="Pfad C: SciML -> Regelung", label_pos=(528, 360))
+    # Cross-volume prerequisite link III.4/III.5 -> III.8 (dashed)
+    dc.add_polyline([(824, 184), (824, 238)], role="slate", dashed=True, arrow_end=True)
+
+    # Reading paths legend box at bottom
+    dc.add_box(
+        34,
+        516,
+        900,
+        122,
+        "Drei empfohlene Lesewege & Band-I/II-Verankerung",
+        (
+            "Pfad 1 (Benchmark): III.1->III.5 (Labore: messplanung, qss_pruefung, cp2_genauigkeit)",
+            "Pfad 2 (HPC): III.4 + III.5 -> III.6 (Labore: pdes_partitionierung, cp_dynamik)",
+            "Pfad 3 (SciML & Regelung): III.7->III.12 (solide: Lesepfad | gestr.: Voraussetzung)",
+        ),
+        role="slate",
+        dashed=True,
+    )
+    return dc
+
+
+def build_evidence_gates_error_budget() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_01_evidence_gates_error_budget_v11", 960, 660)
+    dc.add_header(
+        "Evidenzstufen (Evidence Gates) & Zweistufiges Fehlerbudget S",
+        "Reifegradkette (ch23:22-32) und normiertes Toleranzquadrat [-1, 1]^2 (DID-001: pruefung_score)",
+        badge="M8-B3A-006 | ch23",
+        badge_role="green",
+    )
+    # Top lane: 5-stage Evidence Gate chain
+    dc.add_lane(24, 84, 912, 198, "Streng geordnete Reifegradkette (kein automatischer Aufstieg ohne Pr\u00fcfung)", role="blue")
+    gates = [
+        ("1. CATALOGED", ("Gleichung, Quelle", "registriert")),
+        ("2. SPECIFIED", ("Anfangswerte,", "Ziele Q_j* fix")),
+        ("3. IMPLEMENTED", ("Kerntrennung", "Modell vs. Solver")),
+        ("4. VALIDATED", ("Referenzlauf", "besteht S <= 1")),
+        ("5. READY", ("Hardware/Timeout", "reproduzierbar")),
+    ]
+    for j, (gt, glines) in enumerate(gates):
+        gx = 32 + 184 * j
+        role = "green" if j >= 3 else "blue"
+        dc.add_box(gx, 118, 158, 86, gt, glines, role=role)
+        if j < 4:
+            dc.add_arrow(gx + 158, 161, gx + 184, 161, role="ink")
+        # Failure / rejection edge below
+        dc.add_arrow(gx + 79, 204, gx + 79, 248, role="orange", dashed=True)
+    dc.add_text(480, 262, "Abbruch / R\u00fcckweisung bei fehlendem Vertrag, event_mismatch, timeout oder S > 1", size=16.0, bold=True, color="orange")
+
+    # Bottom-left: Two-stage validation flowchart (bild_abnahme restoration)
+    dc.add_lane(24, 298, 428, 306, "Zweistufiges Abnahmeprotokoll (Gl. 1.1-1.2)", role="slate")
+    dc.add_box(40, 344, 184, 74, "1. Ereignistor", ("Anzahl, Typ, Ordnung", "E_cand == E_ref ?"), role="blue")
+    dc.add_box(260, 344, 174, 74, "event_mismatch", ("sofort verworfen", "r_(p,s) = inf"), role="orange", dashed=True)
+    dc.add_arrow(224, 381, 260, 381, label="Nein", role="orange", dashed=True, label_dy=-14)
+
+    dc.add_box(40, 466, 184, 88, "2. Budget S <= 1", ("S = max|Q_j-Q*|/b_j", "b_j = atol_j + rtol|Q*|"), role="green")
+    dc.add_arrow(132, 418, 132, 466, label="Ja", role="green", label_dx=18, label_dy=0)
+
+    dc.add_box(260, 444, 174, 62, "pass (S <= 1)", ("in Pareto/Dolan-More",), role="green")
+    dc.add_box(260, 522, 174, 62, "accuracy_miss", ("S > 1 -> verworfen",), role="orange", dashed=True)
+    dc.add_polyline([(224, 494), (242, 494), (242, 475), (260, 475)], role="green", arrow_end=True)
+    dc.add_polyline([(224, 520), (242, 520), (242, 553), (260, 553)], role="orange", dashed=True, arrow_end=True)
+
+    # Bottom-right: Normalized error square [-1, 1]^2
+    dc.add_lane(468, 298, 468, 306, "Fehlerquadrat z_j = (Q_j - Q_j*) / b_j", role="green")
+    ph = PlotHelper(
+        dc,
+        x=558,
+        y=364,
+        w=206,
+        h=178,
+        xlim=(-1.6, 1.6),
+        ylim=(-1.6, 1.6),
+        title="",
+        xlabel="z_1 = (Q_1 - Q_1*) / b_1",
+        ylabel="z_2",
+        xticks=[(-1.0, "-1"), (0.0, "0"), (1.0, "+1")],
+        yticks=[(-1.0, "-1"), (0.0, "0"), (1.0, "+1")],
+    )
+    # Acceptance box [-1, 1]^2
+    x0_s, y0_s = ph.tx(-1.0), ph.ty(1.0)
+    x1_s, y1_s = ph.tx(1.0), ph.ty(-1.0)
+    dc.add_rect(x0_s, y0_s, x1_s - x0_s, y1_s - y0_s, fill="#EBF5F3", stroke=PALETTE["green"], lw=2.0, rx=0.0, alpha=0.85, z=2)
+    # Example points: Bsp III.1.1 (0.800, 0.784) PASS; vs miss (0.4, 1.25)
+    dc.add_circle(ph.tx(0.80), ph.ty(0.784), 6.0, role="blue")
+    dc.add_text(ph.tx(0.75), ph.ty(0.42), "Bsp: S=0,80", size=16.0, bold=True, color="blue", ha="center", bg="#EBF5F3")
+    dc.add_circle(ph.tx(-0.35), ph.ty(1.28), 6.0, role="orange", dashed=True)
+    dc.add_text(858, 392, "S <= 1", size=16.0, bold=True, color="green")
+    dc.add_text(858, 418, "(pass)", size=16.0, color="green")
+    dc.add_text(858, 472, "S = 1,28 > 1", size=16.0, bold=True, color="orange")
+    dc.add_text(858, 498, "(miss)", size=16.0, color="orange")
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_dp_policy_tree() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_01_dp_policy_tree_v11", 960, 480)
+    dc.add_header(
+        "DP-Messplanungsbaum C(A, k): 4-Szenarien-Beispiel (ch23)",
+        "A = {t1..t4}, Q = (1,0; 1,4; 3,4; 3,5), b = 0,15 (Stoppgrenze U - L <= 2b = 0,30)",
+        badge="M8-B3A-006 | DP-BAUM",
+        badge_role="blue",
+    )
+    # Root state (A, k=1)
+    dc.add_box(342, 92, 276, 80, "Wurzel (A, k=1): {t1,t2,t3,t4}", ("U - L = 2,50 > 0,30", "W\u00e4hle Kanal 1 -> C(A,1) = 2"), role="blue", badge="ROOT")
+
+    # Chosen channel 1 split: A_{1,0} and A_{1,1}
+    dc.add_box(84, 238, 280, 86, "A_(1,0) = {t1, t2} (H_1 = 0)", ("Q = (1,0; 1,4), U - L = 0,40", "> 0,30 -> C(A_(1,0), 2) = 1"), role="amber", badge="WEITER")
+    dc.add_box(540, 238, 290, 86, "A_(1,1) = {t3, t4} (H_1 = 1)", ("Q = (3,4; 3,5), U - L = 0,10", "<= 0,30 -> Stopp Q_MM=3,45, C=0"), role="green", badge="STOPP")
+
+    dc.add_arrow(412, 172, 240, 238, label="H_1 = 0", role="ink", label_dx=-28, label_dy=-8)
+    dc.add_arrow(548, 172, 680, 238, label="H_1 = 1", role="green", label_dx=28, label_dy=-8)
+
+    # Channel 2 leaves under A_{1,0}
+    dc.add_box(36, 366, 178, 72, "{t1}: Q=1,0", ("U-L=0 -> C=0",), role="green")
+    dc.add_box(238, 366, 178, 72, "{t2}: Q=1,4", ("U-L=0 -> C=0",), role="green")
+    dc.add_arrow(196, 324, 125, 366, label="H_2=0", role="ink", label_dx=-20, label_dy=-6)
+    dc.add_arrow(252, 324, 327, 366, label="H_2=1", role="ink", label_dx=20, label_dy=-6)
+
+    # Suboptimal / rejected alternative action (dashed)
+    dc.add_box(540, 358, 384, 82, "Verworfene Politik (Kanal 2, gestr.)", ("C = 1 + max_v C(A_(i,v), i+1) > 2", "oder i < k (kausal unzul\u00e4ssig)"), role="orange", dashed=True, badge="ABGELEHNT")
+    dc.add_polyline([(618, 132), (880, 132), (880, 358)], role="orange", dashed=True, arrow_end=True, label="suboptimal", label_pos=(822, 118))
+    return dc
+
+
+def build_c12_gap_variants() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_02_c12_gap_variants_v11", 960, 480)
+    dc.add_header(
+        "C12 Kugelwiege: Task A vs. anliegende Variante (ch24:96)",
+        "Einheitlicher Spalt g_i = y_i = x_(i+1) - x_i - d (d = 2r) & Mittelpunktsbahnen (bild_c12_kugeln)",
+        badge="M8-B3A-009 | C12",
+        badge_role="blue",
+    )
+    # Left panel: Geometric comparison of the two configurations
+    dc.add_lane(24, 84, 444, 364, "Konfigurationen: Durchmesser d = 2r & Spalt g_i", role="slate")
+    # Task A: d = 1.0 m, initial gap g_i(0) = 1.0 m
+    dc.add_text(40, 128, "Task A (Katalog): d = 1,0 m, Spalt g_i(0) = 1,0 m", size=16.0, bold=True, color="blue", ha="left")
+    for k in range(4):
+        cx = 76 + k * 102
+        dc.add_circle(cx, 178, 25, label=f"K{k+1}", role="blue")
+        if k < 3:
+            dc.add_arrow(cx + 25, 178, cx + 77, 178, label="g=1m", role="orange", label_dy=-18)
+    dc.add_arrow(40, 178, 52, 178, role="green")
+    dc.add_text(64, 218, "v_1(0) = 1,0 m/s", size=16.0, color="green", ha="left")
+    dc.add_text(278, 218, "d = 1,0 m", size=16.0, color="blue", ha="center")
+
+    # Exercise ex:III_2_3: r = 0.05 m (d = 0.10 m), touching g_i(0) = 0
+    dc.add_text(40, 286, "Aufgabe ex:III_2_3: r = 0,05 m (d = 0,10 m), g_i(0) = 0", size=16.0, bold=True, color="purple", ha="left")
+    for k in range(4):
+        cx = 136 + k * 44
+        dc.add_circle(cx, 336, 22, label=f"{k+1}", role="purple")
+    dc.add_arrow(66, 336, 112, 336, label="v_1", role="green", label_dy=-18)
+    dc.add_text(40, 386, "Anliegende Kugeln -> sofortige Impulskaskade", size=16.0, color="ink", ha="left")
+    dc.add_text(40, 412, "Stossgesetz: v_i+ = ((1-e)v_i^- + (1+e)v_(i+1)^-)/2", size=16.0, color="slate", ha="left")
+
+    # Right panel: Real Task A absolute center trajectories x_i(t) from c12_task_a()
+    r12 = c12_task_a()
+    hist = r12["a1_trajectory"]
+    ts = [float(h[0]) for h in hist]
+    # Reconstruct sphere centers assuming x1(0) = 0, d = 1.0, y_i = x_{i+1} - x_i - d
+    # Integrate x1 from piecewise constant v1(t)
+    x1_vals = [0.0]
+    for idx in range(1, len(hist)):
+        dt = hist[idx][0] - hist[idx - 1][0]
+        v1_prev = hist[idx - 1][2][0]
+        x1_vals.append(x1_vals[-1] + v1_prev * dt)
+    x2_vals = [x1 + hist[i][1][0] + 1.0 for i, x1 in enumerate(x1_vals)]
+    x3_vals = [x2 + hist[i][1][1] + 1.0 for i, x2 in enumerate(x2_vals)]
+    x4_vals = [x3 + hist[i][1][2] + 1.0 for i, x3 in enumerate(x3_vals)]
+
+    ph = PlotHelper(
+        dc,
+        x=544,
+        y=116,
+        w=386,
+        h=274,
+        xlim=(0.0, 15.0),
+        ylim=(-0.4, 9.6),
+        title="Task A (e = 0,2): Kugel-Mittelpunkte x_i(t)",
+        xlabel="Zeit t [s]",
+        ylabel="x [m]",
+        xticks=[(0.0, "0"), (5.0, "5"), (10.0, "10"), (15.0, "15")],
+        yticks=[(0.0, "0"), (3.0, "3"), (6.0, "6"), (9.0, "9")],
+    )
+    ph.plot(ts, x1_vals, role="blue", lw=2.2)
+    ph.plot(ts, x2_vals, role="orange", lw=2.2, dashed=True)
+    ph.plot(ts, x3_vals, role="green", lw=2.2)
+    ph.plot(ts, x4_vals, role="purple", lw=2.2, dotted=True)
+    dc.add_text(594, ph.ty(x4_vals[-1]) - 14, "K4", size=16.0, bold=True, color="purple", bg="#FFFFFF")
+    dc.add_text(672, ph.ty(x3_vals[-1]) + 18, "K3", size=16.0, bold=True, color="green", bg="#FFFFFF")
+    dc.add_text(746, ph.ty(x2_vals[4]) - 16, "K2", size=16.0, bold=True, color="orange", bg="#FFFFFF")
+    dc.add_text(868, ph.ty(x1_vals[-1]) - 16, "K1-K4 Cluster", size=16.0, bold=True, color="blue", bg="#FFFFFF")
+    return dc
+
+
+def build_des_microsteps_waitfor() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_03_des_microsteps_waitfor_v11", 960, 660)
+    dc.add_header(
+        "DES Superdense-Zeit (t, k), Wartegraph & C09-Abtastung",
+        "Restauriert atlas_gleichzeitigkeit, atlas_kreis & bild_c09_takte (M8-B3A-013)",
+        badge="M8-B3A-013 | DID-001",
+        badge_role="orange",
+    )
+    # Top-left: Superdense microsteps (t, k) at t = 7 (Bsp. III.3.2)
+    dc.add_lane(24, 84, 468, 256, "Superdense-Takte t=7 (k logisch, keine Dauer)", role="blue")
+    # Vertical timeline lanes for P0, P1, P2
+    for row_i, (pname, py) in enumerate((("P0", 148), ("P1", 206), ("P2", 264))):
+        dc.add_text(44, py, pname, size=16.0, bold=True, color="navy", ha="left")
+        dc.lines.append(LineItem([(76, py), (474, py)], color=PALETTE["grid"], lw=1.4, z=1))
+
+    # Microstep columns (7,0), (7,1), (7,2)
+    for col_j, (kx, klbl) in enumerate(((128, "(7, 0)"), (262, "(7, 1)"), (402, "(7, 2)"))):
+        dc.lines.append(LineItem([(kx, 118), (kx, 294)], color=PALETTE["slate"], lw=1.2, dotted=True, z=1))
+        dc.add_text(kx, 314, klbl, size=16.0, bold=True, color="slate")
+
+    dc.add_box(82, 128, 94, 40, "S0,S1 frei", (), role="green", title_size=16.0)
+    dc.add_box(202, 186, 124, 40, "S1 ok; req S2", (), role="amber", title_size=16.0)
+    dc.add_box(202, 244, 124, 40, "req S2 (links)", (), role="blue", title_size=16.0)
+    dc.add_box(340, 186, 134, 40, "P1 wartet", (), role="orange", dashed=True, title_size=16.0)
+    dc.add_box(340, 244, 134, 40, "P2 erh\u00e4lt S2!", (), role="green", title_size=16.0)
+
+    # Top-right: Resource wait-for graph (C04 / C10)
+    dc.add_lane(508, 84, 428, 256, "Wartegraph (P_i -> S_j): Zyklus = Deadlock", role="orange")
+    cx_g, cy_g, rad = 722.0, 214.0, 82.0
+    p_pts: list[tuple[float, float]] = []
+    s_pts: list[tuple[float, float]] = []
+    for k in range(5):
+        ang_p = -math.pi / 2.0 + 2.0 * math.pi * k / 5.0
+        ang_s = ang_p + math.pi / 5.0
+        p_pts.append((cx_g + rad * math.cos(ang_p), cy_g + rad * math.sin(ang_p)))
+        s_pts.append((cx_g + (rad - 28.0) * math.cos(ang_s), cy_g + (rad - 28.0) * math.sin(ang_s)))
+    # Draw edges: S_k held by P_k (solid green), P_k waits for S_{(k+1)%5} (dashed orange)
+    for k in range(5):
+        px, py = p_pts[k]
+        sx_own, sy_own = s_pts[k]
+        sx_nxt, sy_nxt = s_pts[(k + 1) % 5]
+        dc.add_arrow(sx_own, sy_own, px, py, role="green", lw=1.8)
+        dc.add_arrow(px, py, sx_nxt, sy_nxt, role="orange", dashed=True, lw=1.8)
+    for k in range(5):
+        dc.add_circle(p_pts[k][0], p_pts[k][1], 16, label=f"P{k}", role="blue")
+        dc.add_circle(s_pts[k][0], s_pts[k][1], 13, label=f"S{k}", role="amber")
+    dc.add_text(522, 318, "haelt (gruen) / wartet (orange gestr.)", size=16.0, color="ink", ha="left")
+
+    # Bottom: C09 ZOH stepped control vs continuous tank levels h1, h2 (bild_c09_takte)
+    r09 = c09_run_benchmark()
+    tr0 = r09.transients[0]
+    ts = np.asarray(tr0.times)
+    mask = ts <= 1800.0
+    ts_sub = ts[mask] / 1000.0
+    h1_sub = np.asarray(tr0.h1)[mask]
+    h2_sub = np.asarray(tr0.h2)[mask]
+    u_sub = np.asarray(tr0.control)[mask]
+
+    ph_h = PlotHelper(
+        dc,
+        x=92,
+        y=396,
+        w=370,
+        h=190,
+        xlim=(0.0, 1.8),
+        ylim=(0.0, 0.72),
+        title="C09 Pegel h_1, h_2 zwischen Takten",
+        xlabel="Zeit t [10^3 s]",
+        ylabel="h [m]",
+        xticks=[(0.0, "0"), (0.6, "0,6"), (1.2, "1,2"), (1.8, "1,8")],
+        yticks=[(0.0, "0"), (0.3, "0,3"), (0.6, "0,6")],
+    )
+    ph_h.plot(ts_sub, h1_sub, role="blue", lw=2.2)
+    ph_h.plot(ts_sub, h2_sub, role="green", lw=2.2, dashed=True)
+    dc.add_text(350, ph_h.ty(0.56), "h_1(t)", size=16.0, bold=True, color="blue", bg="#FFFFFF")
+    dc.add_text(350, ph_h.ty(0.32), "h_2(t)", size=16.0, bold=True, color="green", bg="#FFFFFF")
+
+    ph_u = PlotHelper(
+        dc,
+        x=564,
+        y=396,
+        w=368,
+        h=190,
+        xlim=(0.0, 1.8),
+        ylim=(0.0, max(0.35, float(np.max(u_sub)) * 1.15)),
+        title="C09 ZOH-Stellspannung u(t) (Treppenform)",
+        xlabel="Zeit t [10^3 s]",
+        ylabel="u [V]",
+        xticks=[(0.0, "0"), (0.6, "0,6"), (1.2, "1,2"), (1.8, "1,8")],
+        yticks=[(0.0, "0"), (0.15, "0,15"), (0.30, "0,30")],
+    )
+    # Subsample step visualization cleanly
+    step_idx = np.linspace(0, len(ts_sub) - 1, 90, dtype=int)
+    xs_st, ys_st = [], []
+    for k in range(len(step_idx) - 1):
+        i0, i1 = step_idx[k], step_idx[k + 1]
+        xs_st.extend([float(ts_sub[i0]), float(ts_sub[i1])])
+        ys_st.extend([float(u_sub[i0]), float(u_sub[i0])])
+    ph_u.plot(xs_st, ys_st, role="orange", lw=2.2)
+    dc.add_text(748, 434, "stueckweise konstant (ZOH)", size=16.0, bold=True, color="orange", bg="#FFFFFF")
+    return dc
+
+
+def build_c19r_grid_peaceman() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_04_c19r_grid_peaceman_v11", 960, 660)
+    dc.add_header(
+        "C19R: 2D-Aquifer, Fixed Centers vs. Faces & Peaceman-Modell (ch26)",
+        "Restauriert bild_c19r_gitter & Satz III.4.1 (Dauerquelle vs. Momentanpuls)",
+        badge="DID-001 | C19R",
+        badge_role="blue",
+    )
+    # Top-left: 2D domain [-4.5, 12.5] x [-4.5, 4.5]
+    ph_d = PlotHelper(
+        dc,
+        x=82,
+        y=116,
+        w=404,
+        h=204,
+        xlim=(-4.5, 12.5),
+        ylim=(-4.5, 4.5),
+        title="2D C19R-Gebiet [-4,5; 12,5] x [-4,5; 4,5] m",
+        xlabel="x [m]",
+        ylabel="y [m]",
+        xticks=[(-4.5, "-4,5"), (0.0, "0"), (5.0, "5"), (12.5, "12,5")],
+        yticks=[(-4.5, "-4,5"), (0.0, "0"), (4.5, "4,5")],
+    )
+    # Plume ellipse + source (0,0) + well (5,0) + flow arrow
+    dc.add_circle(ph_d.tx(0.0), ph_d.ty(0.0), 7.0, role="orange")
+    dc.add_text(ph_d.tx(0.0), ph_d.ty(-1.6), "Quelle (0;0)", size=16.0, bold=True, color="orange", bg="#FFFFFF")
+    dc.add_circle(ph_d.tx(5.0), ph_d.ty(0.0), 7.0, role="green")
+    dc.add_text(ph_d.tx(5.0), ph_d.ty(-1.6), "Brunnen (5;0)", size=16.0, bold=True, color="green", bg="#FFFFFF")
+    dc.add_arrow(ph_d.tx(0.8), ph_d.ty(2.4), ph_d.tx(8.5), ph_d.ty(2.4), label="v_x = 0,864 m/d", role="blue", label_dy=-14)
+    # Center-of-mass continuous E[X]=4.32m vs instantaneous pulse v_x*t=8.64m at t=10d
+    dc.add_circle(ph_d.tx(4.32), ph_d.ty(0.0), 5.0, role="blue")
+    dc.add_text(ph_d.tx(4.1), ph_d.ty(1.1), "E[X]=4,32m", size=16.0, color="blue", bg="#FFFFFF")
+
+    # Top-right: Fixed Centers (1x1) vs Fixed Faces (4 x 1/4)
+    dc.add_lane(514, 96, 422, 260, "Verankerung: Fixed Centers vs. Fixed Faces", role="slate")
+    # Centers: odd grid, point inside cell center (1x1)
+    dc.add_text(618, 146, "Feste Zentren (ungerade)", size=16.0, bold=True, color="blue")
+    dc.add_rect(562, 166, 112, 112, fill="#EAF2F8", stroke=PALETTE["blue"], lw=1.8, rx=0.0)
+    dc.add_circle(618, 222, 6.0, role="orange")
+    dc.add_text(618, 300, "1 x 1 (monoton)", size=16.0, color="blue")
+    # Faces: even grid, point at cell corner (4 x 1/4 bilinear)
+    dc.add_text(826, 146, "Feste Kanten (gerade)", size=16.0, bold=True, color="orange")
+    for dx in (0, 56):
+        for dy in (0, 56):
+            dc.add_rect(770 + dx, 166 + dy, 56, 56, fill="#FCEEE8", stroke=PALETTE["orange"], lw=1.5, rx=0.0)
+    dc.add_circle(826, 222, 6.0, role="orange")
+    dc.add_text(826, 300, "4 x 1/4 (Oszillation)", size=16.0, color="orange")
+    dc.add_text(725, 336, "erklaert dx=2m Sprung (N_x=36 gerade)", size=16.0, color="ink")
+
+    # Bottom-left: Peaceman well radius r_e ~ 0.2 dx vs r_w
+    dc.add_lane(24, 384, 462, 220, "Peaceman-Bohrlochmodell (Gl. III.4.8)", role="green")
+    dc.add_rect(64, 426, 144, 144, fill="#EBF5F3", stroke=PALETTE["green"], lw=2.0, rx=0.0)
+    dc.add_circle(136, 498, 42.0, role="blue", filled=False, dashed=True)
+    dc.add_circle(136, 498, 9.0, role="orange")
+    dc.add_text(136, 444, "dx", size=16.0, bold=True, color="green")
+    dc.add_text(170, 520, "r_e", size=16.0, bold=True, color="blue")
+    dc.add_text(136, 586, "r_e ~ 0,2 dx", size=16.0, color="blue")
+    dc.add_box(224, 426, 246, 144, "Zell- vs. Bohrlochwert", ("dp_Well ~ ln(r_e / r_w)", "dx=2 m, r_w=0,05 m:", "r_e=0,40 m -> ln(8)=2,0794"), role="white")
+
+    # Bottom-right: Continuous injection vs instantaneous pulse (Satz III.4.1)
+    dc.add_lane(508, 384, 428, 220, "Dauerquelle vs. Momentanpuls (t = 10 d)", role="purple")
+    dc.add_box(526, 426, 190, 144, "Dauerquelle (C19R)", ("Paket-Alter a ~ U[0,t]", "E[X]=0,5v_x t = 4,32m", "sigma_y = sqrt(D_y t)", "= 0,657 m"), role="blue")
+    dc.add_box(734, 426, 184, 144, "Einzelpuls (t = 0)", ("einzelnes Paket a = t", "E[X]=v_x t = 8,64m", "sigma_y = sqrt(2D_y t)", "= 0,930 m"), role="orange", dashed=True)
+
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_cp2_stream_vorticity() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_05_cp2_stream_vorticity_v11", 960, 660)
+    dc.add_header(
+        "CP2 Kavitaet: 2D-Feld, Fehler & Wirbelanatomie",
+        "Verifizierte 17x17 D2Q9-Referenz vs. Operatorfehler (kavitaet_beispiel.npz) + Re=1000 Wirbel (atlas_strom)",
+        badge="DID-001 | CP2-FELD",
+        badge_role="blue",
+    )
+    z = np.load(LAB_CP2_DIR / "kavitaet_beispiel.npz")
+    ref_uv = z["ref"]  # (2, 17, 17)
+    new_uv = z["new"]  # (2, 17, 17)
+    speed_ref = np.hypot(ref_uv[0], ref_uv[1])
+    err_field = np.hypot(new_uv[0] - ref_uv[0], new_uv[1] - ref_uv[1])
+
+    # Okabe-Ito-compatible continuous blue ramp for speed [0..1]
+    def ramp_blue(val: float) -> str:
+        v = max(0.0, min(1.0, val))
+        r = int(round(244 - 220 * v))
+        g = int(round(248 - 134 * v))
+        b = int(round(252 - 74 * v))
+        return f"#{r:02X}{g:02X}{b:02X}"
+
+    def ramp_orange(val: float) -> str:
+        v = max(0.0, min(1.0, val))
+        r = int(round(255 - 42 * v))
+        g = int(round(246 - 152 * v))
+        b = int(round(238 - 238 * v))
+        return f"#{r:02X}{g:02X}{b:02X}"
+
+    # Left: 17x17 speed field |u| + velocity arrows
+    gx0, gy0, gw = 56.0, 134.0, 260.0
+    n = 17
+    cell = gw / n
+    smax = max(float(np.max(speed_ref)), 1e-6)
+    dc.add_text(gx0 + gw / 2.0, 88.0, "A: D2Q9-Referenz |u|/U_0 (17x17)", size=16.5, bold=True, color="navy")
+    for iy in range(n):
+        for ix in range(n):
+            cx_r = gx0 + ix * cell
+            cy_r = gy0 + (n - 1 - iy) * cell
+            dc.add_rect(cx_r, cy_r, cell + 0.3, cell + 0.3, fill=ramp_blue(float(speed_ref[iy, ix]) / smax), stroke=None, lw=0.0, rx=0.0, z=1)
+    dc.add_rect(gx0, gy0, gw, gw, fill="none", stroke=PALETTE["ink"], lw=1.6, rx=0.0, z=2)
+    # Moving lid arrow at top
+    dc.add_arrow(gx0 + 28, gy0 - 8, gx0 + gw - 28, gy0 - 8, label="Deckel U_0", role="orange", label_dy=-14, label_bg=False)
+    # Subsampled velocity arrows (step 3)
+    for iy in (2, 6, 10, 14):
+        for ix in (2, 6, 10, 14):
+            ux = float(ref_uv[0, iy, ix])
+            uy = float(ref_uv[1, iy, ix])
+            mag = math.hypot(ux, uy)
+            if mag > 0.03:
+                cx_a = gx0 + (ix + 0.5) * cell
+                cy_a = gy0 + (n - 1 - iy + 0.5) * cell
+                scale_a = min(18.0, 22.0 * mag) / mag
+                dc.add_arrow(cx_a, cy_a, cx_a + ux * scale_a, cy_a - uy * scale_a, role="ink", lw=1.4)
+    dc.add_text(gx0 + gw / 2.0, gy0 + gw + 22, "0 <= |u|/U_0 <= 1,00", size=16.0, color="blue")
+
+    # Middle: 17x17 absolute vector error |u_FNO - u_ref|
+    ex0 = 368.0
+    emax = max(float(np.max(err_field)), 1e-6)
+    dc.add_text(ex0 + gw / 2.0, 88.0, "B: Lokaler Fehler |u_FNO - u_ref|", size=16.5, bold=True, color="navy")
+    for iy in range(n):
+        for ix in range(n):
+            cx_r = ex0 + ix * cell
+            cy_r = gy0 + (n - 1 - iy) * cell
+            dc.add_rect(cx_r, cy_r, cell + 0.3, cell + 0.3, fill=ramp_orange(float(err_field[iy, ix]) / emax), stroke=None, lw=0.0, rx=0.0, z=1)
+    dc.add_rect(ex0, gy0, gw, gw, fill="none", stroke=PALETTE["ink"], lw=1.6, rx=0.0, z=2)
+    dc.add_text(ex0 + gw / 2.0, gy0 + gw + 22, f"Max. Fehler = {format_de_number(emax, 3)} U_0", size=16.0, color="orange")
+
+    # Right: Vortex anatomy & lid corner singularity schematic (Re = 1000)
+    sx0 = 674.0
+    sw = 256.0
+    dc.add_text(sx0 + sw / 2.0, 88.0, "C: Wirbelanatomie (Re = 1000)", size=16.5, bold=True, color="navy")
+    dc.add_rect(sx0, gy0, sw, gw, fill="#F5F7F8", stroke=PALETTE["ink"], lw=1.8, rx=0.0, z=1)
+    dc.add_arrow(sx0 + 24, gy0 - 8, sx0 + sw - 24, gy0 - 8, label="u_x = U_0", role="orange", label_dy=-14, label_bg=False)
+    dc.add_circle(sx0 + sw * 0.50, gy0 + gw * 0.44, 62, label="Prim\u00e4rwirbel", role="blue", filled=False)
+    dc.add_circle(sx0 + 36, gy0 + gw - 32, 20, label="S_L", role="green")
+    dc.add_circle(sx0 + sw - 36, gy0 + gw - 32, 22, label="S_R", role="green")
+    dc.add_circle(sx0 + sw - 10, gy0 + 10, 10, role="orange")
+    dc.add_text(sx0 + sw - 18, gy0 + 34, "Ecke!", size=16.0, bold=True, color="orange", ha="right")
+    dc.add_text(sx0 + sw / 2.0, gy0 + gw + 22, "Scherschicht + Eckensing.", size=16.0, color="ink")
+
+    # Bottom comparison summary box (15.77% model gap vs 0.000391% time error + Hermite 89x suppression)
+    dc.add_box(
+        24,
+        444,
+        912,
+        162,
+        "Mehrparadigmen-Einordnung & Zeit-Ueberblendung (ch27)",
+        (
+            "Modellabstand D2Q9-LBM vs. 255^2 Vorticity-MoL: 15,77 % (Mach 0,173 + Eckensingularitaet),",
+            "waehrend Gruppen-QSS4 vs. DOP853 nur 0,000391 % Zeitfehler zeigt (Faktor 40.332!).",
+            "Hankel-Blend w(s) = s^2(3-2s) drueckt 4-Tick-Sprung von 0,00740 U_0 auf 3,31e-10 U_0 (5,05x Online-Speedup).",
+        ),
+        role="green",
+        badge="CP2-FAZIT",
+    )
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_11_mpc_receding_horizon_sampling_v11", 960, 660)
+    dc.add_header(
+        "C13 Kran: Abtast-Verzug & Offset-Free MPC-Kreis (ch33)",
+        "Links-Endpunkt-Abtastung (3 s -> 2 s Verzug) & stoerungskompensierender Regelkreis",
+        badge="DID-001 | C13-MPC",
+        badge_role="purple",
+    )
+    # Top: pruefung_puls restoration (stepped wind load pulse [-800 N] on [4, 7] s vs naive 3s left-endpoint ZOH)
+    dc.add_lane(24, 82, 912, 246, "A: Abtast-Falle (pruefung_puls): identisches Integral (-2400 N*s), aber 2 s Verzug!", role="orange")
+    ph_p = PlotHelper(
+        dc,
+        x=114,
+        y=142,
+        w=548,
+        h=128,
+        xlim=(0.0, 10.0),
+        ylim=(-950.0, 120.0),
+        title="",
+        xlabel="Zeit t [s]",
+        ylabel="f_d [N]",
+        xticks=[(0.0, "0"), (3.0, "3"), (4.0, "4"), (6.0, "6"), (7.0, "7"), (9.0, "9")],
+        yticks=[(-800.0, "-800"), (-400.0, "-400"), (0.0, "0")],
+    )
+    # Exact pulse: 0 on [0,4), -800 on [4,7), 0 on [7,10]
+    t_exact = [0.0, 4.0, 4.0, 7.0, 7.0, 10.0]
+    f_exact = [0.0, 0.0, -800.0, -800.0, 0.0, 0.0]
+    ph_p.plot(t_exact, f_exact, role="blue", lw=2.4)
+    # Naive 3s left-endpoint sampling at t=0, 3, 6, 9: f(0)=0, f(3)=0, f(6)=-800 -> holds -800 on [6, 9)!
+    t_zoh = [0.0, 6.0, 6.0, 9.0, 9.0, 10.0]
+    f_zoh = [0.0, 0.0, -800.0, -800.0, 0.0, 0.0]
+    ph_p.plot(t_zoh, f_zoh, role="orange", lw=2.4, dashed=True)
+
+    dc.add_box(686, 126, 236, 140, "Phasenverzug 2 s!", ("Blau: Puls [4, 7] s", "Orange: 3s-ZOH [6, 9] s", "Links-Abtastung verfehlt", "Anstiegsflanke bei t=4 s!"), role="amber", badge="WARN")
+
+    # Bottom: Offset-free MPC + augmented disturbance observer + surrogate guard architecture
+    dc.add_lane(24, 342, 912, 266, "B: Geschlossener Regelkreis mit Stoerschaetzer d_hat & Surrogat-Residuenwaechter", role="blue")
+
+    dc.add_box(42, 390, 166, 86, "Ziel x_ref, y_ref", ("+ Zielsystem (11.9)", "-> (x_ss, u_ss)"), role="blue", badge="REF")
+    dc.add_box(246, 390, 214, 86, "QP / FISTA + Dykstra", ("N = 25, |u| <= 160 N", "|du| <= 40 N -> u_0*"), role="green", badge="MPC")
+    dc.add_box(504, 390, 200, 86, "Surrogat-Waechter", ("e_surr > tau_MPC ?", "Schatten-observe_only"), role="orange", dashed=True, badge="GUARD")
+    dc.add_box(748, 390, 170, 86, "Anlage C13 (5D)", ("nichtlin. RK4 + Wind", "y_k = (x_c, alpha)"), role="purple", badge="PLANT")
+
+    dc.add_arrow(208, 433, 246, 433, role="ink")
+    dc.add_arrow(460, 433, 504, 433, label="u_k", role="ink", label_dy=-14)
+    dc.add_arrow(704, 433, 748, 433, label="u_app", role="purple", label_dy=-14)
+
+    # Bottom observer feedback row
+    dc.add_box(340, 508, 364, 82, "Erweiterter Kalman-Beobachter (6D)", ("(x_hat_k, d_hat_k) mit A_aug, d_(k+1)=d_k", "Beseitigt Offset (0,495 m -> 0,002 m)"), role="green", badge="OBS")
+    dc.add_polyline([(833, 476), (833, 549), (704, 549)], role="purple", arrow_end=True, label="y_k", label_pos=(772, 535))
+    dc.add_polyline([(340, 549), (125, 549), (125, 476)], role="green", arrow_end=True, label="d_hat", label_pos=(220, 535))
+    dc.add_polyline([(353, 508), (353, 476)], role="green", arrow_end=True, label="x_hat", label_pos=(384, 492))
+
+    dc.add_grammar_legend(632)
+    return dc
+
+
+V11_BUILDERS = [
+    ("fig_III_08_fno_architecture_v11", "III.8", build_fno_arch),
+    ("fig_III_08_tfno_architecture_v11", "III.8", build_tfno_arch),
+    ("fig_III_08_sfno_architecture_v11", "III.8", build_sfno_arch),
+    ("fig_III_08_uno_architecture_v11", "III.8", build_uno_arch),
+    ("fig_III_08_uqno_architecture_v11", "III.8", build_uqno_arch),
+    ("fig_III_08_fnogno_architecture_v11", "III.8", build_fnogno_arch),
+    ("fig_III_08_gino_architecture_v11", "III.8", build_gino_arch),
+    ("fig_III_08_localno_architecture_v11", "III.8", build_localno_arch),
+    ("fig_III_08_codano_architecture_v11", "III.8", build_codano_arch),
+    ("fig_III_08_modal_physics_architecture_v11", "III.8", build_modal_arch),
+    ("fig_III_NO_DPOT_lit_v11", "III.8", build_dpot_lit),
+    ("fig_III_NO_PCM_lit_v11", "III.9", build_pcm_lit),
+    ("fig_III_00_band3_lesewege_v11", "III.FM", build_band3_lesewege),
+    ("fig_III_01_evidence_gates_error_budget_v11", "III.1", build_evidence_gates_error_budget),
+    ("fig_III_01_dp_policy_tree_v11", "III.1", build_dp_policy_tree),
+    ("fig_III_02_c12_gap_variants_v11", "III.2", build_c12_gap_variants),
+    ("fig_III_03_des_microsteps_waitfor_v11", "III.3", build_des_microsteps_waitfor),
+    ("fig_III_04_c19r_grid_peaceman_v11", "III.4", build_c19r_grid_peaceman),
+    ("fig_III_05_cp2_stream_vorticity_v11", "III.5", build_cp2_stream_vorticity),
+    ("fig_III_11_mpc_receding_horizon_sampling_v11", "III.11", build_mpc_receding_horizon_sampling),
+]
+
+
+def generate_all(
+    out_dir: Path = OUT_DIR,
+    only: set[str] | None = None,
+) -> list[dict[str, Any]]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results: list[dict[str, Any]] = []
+    for fig_id, chapter, builder in V11_BUILDERS:
+        if only is not None and fig_id not in only and chapter not in only:
+            continue
+        dc = builder()
+        svg_path = out_dir / f"{fig_id}.svg"
+        pdf_path = out_dir / f"{fig_id}.pdf"
+        svg_path.write_text(dc.to_svg_string(), encoding="ascii")
+        svg_stats = validate_svg_file(svg_path, fig_id)
+        pdf_stats = dc.render_pdf_and_validate(pdf_path)
+        results.append(
+            {
+                "figure_id": fig_id,
+                "chapter": chapter,
+                **svg_stats,
+                **pdf_stats,
+            }
+        )
+    return results
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    parser.add_argument("--only", nargs="*", default=None)
+    parser.add_argument("--report-json", type=Path, default=None)
+    args = parser.parse_args(argv)
+    only_set = set(args.only) if args.only else None
+    res = generate_all(args.out_dir, only=only_set)
+    if args.report_json:
+        args.report_json.parent.mkdir(parents=True, exist_ok=True)
+        args.report_json.write_text(json.dumps(res, indent=2), encoding="ascii")
+    print(f"Generated and validated {len(res)} Band III v11 figures in {args.out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

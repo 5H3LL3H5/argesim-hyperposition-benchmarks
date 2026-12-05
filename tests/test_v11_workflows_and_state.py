@@ -436,19 +436,25 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(exec_res["exit_code"], 0)
 
     def test_w05_discovers_all_114_legacy_svgs(self) -> None:
-        report = w05_figure_audit.run_w05(root=ROOT, dry_run=True)
+        report = w05_figure_audit.run_w05(
+            root=ROOT, require_v11_registry=True, dry_run=True
+        )
         with (ROOT / "book" / "figures" / "figure_registry.csv").open(
             "r", encoding="ascii", newline=""
         ) as handle:
             registry_rows = list(csv.DictReader(handle))
+        self.assertEqual(report["status"], "pass", report)
         self.assertEqual(report["legacy_svgs_count"], 114)
-        self.assertGreaterEqual(report["v10_registry_count"], 35)
+        self.assertGreaterEqual(report["v10_registry_count"], 95)
         self.assertEqual(report["v10_registry_count"], len(registry_rows))
         self.assertIn(
             "fig_I_05b_euler_phase_energy",
             {row["figure_id"] for row in registry_rows},
         )
-        self.assertEqual(report["did001_audit"]["unmapped_legacy_svgs_count"], 14)
+        self.assertEqual(report["v11_registry"]["valid_count"], 95)
+        self.assertEqual(report["v11_registry"]["error_count"], 0)
+        self.assertEqual(report["did001_audit"]["missing_traceability"], [])
+        self.assertEqual(report["did001_audit"]["unmapped_legacy_svgs_count"], 0)
 
     def test_w06_mini_experiments_contract_and_sha256sums_fixture(self) -> None:
         # Real repo dry-run confirms 20 standard labs

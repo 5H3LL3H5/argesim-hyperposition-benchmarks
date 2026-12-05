@@ -53,7 +53,7 @@ def _load_migration_legacy_figures(root: Path) -> set[str]:
     svg_re = re.compile(r"([^\s]+\.svg)")
     with mig_path.open("r", encoding="ascii", newline="") as handle:
         for row in csv.DictReader(handle):
-            if row.get("legacy_kind") == "figure":
+            if row.get("legacy_kind") in {"figure", "legacy_svg_standalone"}:
                 path_or_sec = row.get("legacy_path_or_section", "").strip()
                 match = svg_re.search(path_or_sec)
                 if match:

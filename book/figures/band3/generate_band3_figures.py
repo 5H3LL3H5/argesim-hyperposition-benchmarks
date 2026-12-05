@@ -11,7 +11,11 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
+from matplotlib.container import BarContainer
+from matplotlib.gridspec import GridSpec
 from matplotlib.patches import FancyBboxPatch
+from matplotlib.text import Text
+from matplotlib.transforms import Bbox
 
 matplotlib.use("Agg")
 
@@ -66,6 +70,7 @@ from argesim_benchmarks.solvers.control.rom import (  # noqa: E402
 from book.figures.style import (  # noqa: E402
     COLOR_CYCLE,
     PALETTE,
+    apply_book_style,
     format_de_axis,
     format_de_number,
     label_panels,
@@ -86,6 +91,235 @@ def _panel_title(ax, label: str, title: str, pad: float = 8.0) -> None:
     """Set panel label and title cleanly without cross-subplot collision."""
     ax.set_title(title, loc="left", x=0.07, pad=pad, fontsize=9.0)
     label_panels([ax], label, x=0.0, y=1.03, ha="left", fontsize=10.0)
+
+
+def _external_legend_below(
+    ax,
+    *,
+    y_anchor: float = -0.22,
+    ncol: int = 2,
+    fontsize: float = 6.4,
+    clearance_pt: float = 5.0,
+    handles: list | None = None,
+) -> object:
+    """Place a clean external legend beneath an axes with >=4pt clearance."""
+    fig = ax.figure
+    leg_kw = {
+        "loc": "upper center",
+        "bbox_to_anchor": (0.5, y_anchor),
+        "ncol": ncol,
+        "fontsize": fontsize,
+        "frameon": False,
+        "borderaxespad": 0.25,
+        "columnspacing": 1.0,
+        "handlelength": 1.8,
+        "handletextpad": 0.5,
+    }
+    if handles is not None:
+        leg_kw["handles"] = handles
+    leg = ax.legend(**leg_kw)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    px_per_pt = fig.dpi / 72.0
+    ax_box = ax.get_window_extent(renderer)
+    x_tight = ax.xaxis.get_tightbbox(renderer)
+    if x_tight is not None and ax_box.height > 1.0:
+        target_top_px = x_tight.y0 - clearance_pt * px_per_pt
+        anchor_y = (target_top_px - ax_box.y0) / ax_box.height
+        leg.set_bbox_to_anchor((0.5, min(y_anchor, anchor_y)), transform=ax.transAxes)
+    return leg
+
+
+def _bboxes_overlap(b1: Bbox, b2: Bbox, pad_px: float = 0.0) -> bool:
+    return not (
+        b1.x1 + pad_px <= b2.x0
+        or b2.x1 + pad_px <= b1.x0
+        or b1.y1 + pad_px <= b2.y0
+        or b2.y1 + pad_px <= b1.y0
+    )
+
+
+def _place_collision_free_annotations(
+    fig,
+    ax,
+    items: list[tuple[str, float, float]],
+    *,
+    ref_x: float | None = None,
+    fontsize: float = 6.2,
+    clearance_pt: float = 4.0,
+) -> bool:
+    """Deterministically place scatter annotations without label/marker/line overlap.
+
+    Returns True if all full labels fit with >=clearance_pt, or False if caller
+    should fall back to numbered markers + external keyed table.
+    """
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    px_per_pt = fig.dpi / 72.0
+    pad_px = clearance_pt * px_per_pt
+    marker_rad_px = 4.2 * px_per_pt
+
+    ax_box = ax.get_window_extent(renderer)
+    pts_disp = [ax.transData.transform((xv, yv)) for _, xv, yv in items]
+    marker_boxes = [
+        Bbox.from_bounds(px - marker_rad_px, py - marker_rad_px, 2 * marker_rad_px, 2 * marker_rad_px)
+        for px, py in pts_disp
+    ]
+    ref_x_disp = ax.transData.transform((ref_x, items[0][2]))[0] if ref_x is not None else None
+
+    base_angles = [45, -45, 135, -135, 0, 180, 90, -90, 22, -22, 158, -158, 67, -67, 113, -113]
+    radii = (10.0, 16.0, 24.0, 33.0, 44.0, 56.0, 68.0)
+
+    placed_boxes: list[Bbox] = []
+    placed_anns: list[object] = []
+    # Prioritize points with the fewest nearby free directions (most crowded first)
+    def crowd_score(idx: int) -> float:
+        px, py = pts_disp[idx]
+        return sum(
+            1.0 / max(12.0, math.hypot(px - qx, py - qy))
+            for j, (qx, qy) in enumerate(pts_disp)
+            if j != idx
+        )
+
+    order = sorted(range(len(items)), key=crowd_score, reverse=True)
+
+    for idx in order:
+        label, xv, yv = items[idx]
+        px, py = pts_disp[idx]
+        # Order candidate angles to point away from nearby points
+        best_ann = None
+        best_box = None
+        for rad in radii:
+            scored_angles = []
+            for deg in base_angles:
+                ang = math.radians(deg)
+                cx = px + rad * px_per_pt * math.cos(ang)
+                cy = py + rad * px_per_pt * math.sin(ang)
+                repulsion = sum(
+                    1.0 / max(8.0, math.hypot(cx - qx, cy - qy))
+                    for j, (qx, qy) in enumerate(pts_disp)
+                    if j != idx
+                )
+                scored_angles.append((repulsion, deg))
+            scored_angles.sort(key=lambda pair: pair[0])
+
+            for _, deg in scored_angles:
+                ang = math.radians(deg)
+                dx_pt = rad * math.cos(ang)
+                dy_pt = rad * math.sin(ang)
+                ha_val = "left" if dx_pt > 2.0 else ("right" if dx_pt < -2.0 else "center")
+                va_val = "bottom" if dy_pt > 2.0 else ("top" if dy_pt < -2.0 else "center")
+                ann = ax.annotate(
+                    label,
+                    xy=(xv, yv),
+                    xytext=(dx_pt, dy_pt),
+                    textcoords="offset points",
+                    fontsize=fontsize,
+                    ha=ha_val,
+                    va=va_val,
+                    color=PALETTE["ink"],
+                    arrowprops={
+                        "arrowstyle": "-",
+                        "color": PALETTE["slate"],
+                        "lw": 0.65,
+                        "shrinkA": 1.0,
+                        "shrinkB": 3.0,
+                    },
+                    zorder=6,
+                )
+                ann.update_positions(renderer)
+                tb = Text.get_window_extent(ann, renderer)
+                inside = (
+                    tb.x0 >= ax_box.x0 + 2.0 * px_per_pt
+                    and tb.x1 <= ax_box.x1 - 2.0 * px_per_pt
+                    and tb.y0 >= ax_box.y0 + 2.0 * px_per_pt
+                    and tb.y1 <= ax_box.y1 - 2.0 * px_per_pt
+                )
+                hit_marker = any(_bboxes_overlap(tb, mb, pad_px=1.5 * px_per_pt) for mb in marker_boxes)
+                hit_placed = any(_bboxes_overlap(tb, pb, pad_px=pad_px) for pb in placed_boxes)
+                hit_ref = (
+                    ref_x_disp is not None
+                    and (tb.x0 - 2.0 * px_per_pt <= ref_x_disp <= tb.x1 + 2.0 * px_per_pt)
+                )
+                if inside and not hit_marker and not hit_placed and not hit_ref:
+                    best_ann = ann
+                    best_box = tb
+                    break
+                ann.remove()
+            if best_ann is not None:
+                break
+
+        if best_ann is None or best_box is None:
+            for a in placed_anns:
+                a.remove()
+            return False
+        placed_boxes.append(best_box)
+        placed_anns.append(best_ann)
+    return True
+
+
+def _assert_figure_layout_clean(fig, fig_id: str) -> dict[str, int]:
+    """Verify via Agg renderer extents that text/legends/bar labels do not collide."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    px_per_pt = fig.dpi / 72.0
+    text_boxes: list[tuple[str, Bbox, object]] = []
+    bar_collisions = 0
+    text_collisions = 0
+
+    for ax in fig.axes:
+        # Collect annotations & custom texts (excluding tick labels)
+        for txt in list(ax.texts):
+            if not txt.get_visible() or not txt.get_text().strip():
+                continue
+            tb = Text.get_window_extent(txt, renderer) if isinstance(txt, Text) else txt.get_window_extent(renderer)
+            text_boxes.append((txt.get_text().strip(), tb, ax))
+        # Check axis label & title vs legend
+        leg = ax.get_legend()
+        if leg is not None and leg.get_visible():
+            lb = leg.get_window_extent(renderer)
+            xlb = ax.xaxis.label.get_window_extent(renderer)
+            if ax.xaxis.label.get_text().strip() and _bboxes_overlap(lb, xlb, pad_px=2.0 * px_per_pt):
+                text_collisions += 1
+                raise RuntimeError(f"{fig_id}: legend collides with x-axis label")
+            tb_title = ax.title.get_window_extent(renderer)
+            if ax.title.get_text().strip() and _bboxes_overlap(lb, tb_title, pad_px=2.0 * px_per_pt):
+                text_collisions += 1
+                raise RuntimeError(f"{fig_id}: legend collides with panel title")
+
+        # Check bar labels / ax.texts inside bar axes against adjacent BarContainer patches
+        bar_patches = [
+            p
+            for c in ax.containers
+            if isinstance(c, BarContainer)
+            for p in c.patches
+        ]
+        if bar_patches:
+            for txt in list(ax.texts):
+                if not txt.get_visible() or not txt.get_text().strip():
+                    continue
+                if txt.get_color() == "white":
+                    continue
+                tb = Text.get_window_extent(txt, renderer) if isinstance(txt, Text) else txt.get_window_extent(renderer)
+                for p in bar_patches:
+                    pb = p.get_window_extent(renderer)
+                    if _bboxes_overlap(tb, pb, pad_px=1.0 * px_per_pt):
+                        bar_collisions += 1
+                        raise RuntimeError(
+                            f"{fig_id}: text {txt.get_text()!r} overlaps bar patch"
+                        )
+
+    for i in range(len(text_boxes)):
+        lbl_i, bi, ax_i = text_boxes[i]
+        for j in range(i + 1, len(text_boxes)):
+            lbl_j, bj, ax_j = text_boxes[j]
+            if ax_i is not ax_j:
+                continue
+            if _bboxes_overlap(bi, bj, pad_px=1.5 * px_per_pt):
+                text_collisions += 1
+                raise RuntimeError(f"{fig_id}: overlapping labels {lbl_i!r} and {lbl_j!r}")
+
+    return {"text_collisions": text_collisions, "bar_collisions": bar_collisions}
 
 
 def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
@@ -210,6 +444,7 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
     format_de_axis(ax_b, axis="y")
     ax_b.legend(loc="upper left", fontsize=6.5)
 
+    _assert_figure_layout_clean(fig, "fig_III_01_comparison_methodology")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -222,21 +457,22 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
 
 def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
     """III.2: ARGESIM C01 (chemical), C05 (hysteresis), C07 (pendulum), C12 (collision)."""
-    fig, axes = make_figure(2, 2, width_frac=1.0, aspect=0.72)
+    fig, axes = make_figure(2, 2, width_frac=1.0, aspect=0.88)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.10)
     ax_a, ax_b, ax_c, ax_d = axes.flat
 
     # Panel A: C01 lithium-cluster kinetics
     r01 = solve_c01("esdirk32")
     t01 = np.asarray(r01.times)
     s01 = np.asarray(r01.states)
-    ax_a.plot(t01, s01[:, 0], color=PALETTE["blue"], label="r(t) (Zentren)")
+    ax_a.plot(t01, s01[:, 0], color=PALETTE["blue"], label="r(t) (Trimer)")
     ax_a.plot(t01, s01[:, 1] * 10.0, "--", color=PALETTE["orange"], label="10\u00b7m(t)")
     ax_a.plot(t01, s01[:, 2] * 10.0, ":", color=PALETTE["green"], label="10\u00b7f(t)")
     _panel_title(ax_a, "A", "C01: Lithium-Cluster-Kinetik", pad=6.0)
     ax_a.set_xlabel("Zeit t [1]")
     ax_a.set_ylabel("Konzentration [1]")
     format_de_axis(ax_a)
-    ax_a.legend(loc="upper right", fontsize=7.0)
+    _external_legend_below(ax_a, y_anchor=-0.24, ncol=3, fontsize=6.4)
 
     # Panel B: C05 two-state hysteresis phase portrait (Abb. 11.2, t in [0, 3.5] s)
     r05 = simulate_c05(t_bound=3.5, output_step=0.01)
@@ -268,7 +504,7 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
     ax_b.set_ylabel("Zustand y\u2082 [1]")
     ax_b.set_xlim(2.1, 6.2)
     format_de_axis(ax_b)
-    ax_b.legend(loc="lower center", fontsize=6.4, ncol=2)
+    _external_legend_below(ax_b, y_anchor=-0.24, ncol=3, fontsize=6.2)
 
     # Panel C: C07 constrained pin pendulum phase portrait
     r07 = c07_task_a()
@@ -286,7 +522,7 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
     ax_c.set_ylabel("Winkelgeschw. d\u03c6/dt [rad/s]")
     ax_c.set_ylim(-5.2, 4.4)
     format_de_axis(ax_c)
-    ax_c.legend(loc="lower right", fontsize=6.5)
+    _external_legend_below(ax_c, y_anchor=-0.24, ncol=3, fontsize=6.2)
 
     # Panel D: C12 4-sphere collision gaps y1, y2, y3
     r12 = c12_task_a()
@@ -294,15 +530,16 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
     t12 = np.asarray([h[0] for h in hist])
     y12 = np.asarray([h[1] for h in hist])
     for idx, (col, lbl) in enumerate(
-        ((PALETTE["blue"], "y\u2081 (Kugel 1\u20132)"), (PALETTE["orange"], "y\u2082 (Kugel 2\u20133)"), (PALETTE["green"], "y\u2083 (Kugel 3\u20134)"))
+        ((PALETTE["blue"], "y\u2081 (1\u20132)"), (PALETTE["orange"], "y\u2082 (2\u20133)"), (PALETTE["green"], "y\u2083 (3\u20134)"))
     ):
         ax_d.plot(t12, y12[:, idx], color=col, label=lbl)
     _panel_title(ax_d, "D", "C12: Sto\u00dfkette (e = 0,2)", pad=6.0)
     ax_d.set_xlabel("Zeit t [s]")
     ax_d.set_ylabel("Kugel-Abstand y\u1d62 [m]")
     format_de_axis(ax_d)
-    ax_d.legend(loc="upper right", fontsize=6.7)
+    _external_legend_below(ax_d, y_anchor=-0.24, ncol=3, fontsize=6.4)
 
+    _assert_figure_layout_clean(fig, "fig_III_02_argesim_classic_benchmarks")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -315,7 +552,8 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
 
 def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     """III.3: C02 assembly, C09 fuzzy tanks, C10 philosophers, C21 diode fold."""
-    fig, axes = make_figure(2, 2, width_frac=1.0, aspect=0.72)
+    fig, axes = make_figure(2, 2, width_frac=1.0, aspect=0.88)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.10)
     ax_a, ax_b, ax_c, ax_d = axes.flat
 
     # Panel A: C02 flexible assembly pallet sweep (10..36)
@@ -338,7 +576,7 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_a.set_xlabel("Anzahl Paletten N [1]")
     ax_a.set_ylabel("Durchsatz [Paletten]")
     format_de_axis(ax_a)
-    ax_a.legend(loc="lower left", fontsize=7.0)
+    _external_legend_below(ax_a, y_anchor=-0.24, ncol=2, fontsize=6.4)
 
     # Panel B: C09 fuzzy two-tank control
     r09 = c09_run_benchmark()
@@ -351,7 +589,7 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_b.set_xlabel("Zeit t [10\u00b3 s]")
     ax_b.set_ylabel("F\u00fcllstand h\u2082 [m]")
     format_de_axis(ax_b)
-    ax_b.legend(loc="lower right", fontsize=6.8)
+    _external_legend_below(ax_b, y_anchor=-0.24, ncol=4, fontsize=6.2)
 
     # Panel C: C10 dining philosophers chopstick utilization & phase averages
     r10 = c10_task_a()
@@ -363,12 +601,18 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_c.bar(x_idx + w, r10.avg_eating_time_per_philosopher, width=w, color=PALETTE["green"], label="Essen")
     ax_c.set_xticks(x_idx)
     ax_c.set_xticklabels(phils)
+    max_c = max(
+        max(r10.avg_thinking_time_per_philosopher),
+        max(r10.avg_waiting_time_per_philosopher),
+        max(r10.avg_eating_time_per_philosopher),
+    )
+    ax_c.set_ylim(0.0, max_c * 1.12)
     _panel_title(ax_c, "C", "C10: Philosophen (Deadlock)", pad=6.0)
     t_dl_str = f"{r10.termination_time:,}".replace(",", ".")
     ax_c.set_xlabel(f"Philosoph ($t_{{\\mathrm{{DL}}}} = {t_dl_str}$)")
     ax_c.set_ylabel("Mittlere Phasendauer [1]")
     format_de_axis(ax_c, axis="y")
-    ax_c.legend(loc="upper right", fontsize=6.7)
+    _external_legend_below(ax_c, y_anchor=-0.24, ncol=3, fontsize=6.4)
 
     # Panel D: C21 RLC + Shockley Diode Fold & Operating Trajectory (Abb. 13.2)
     params21 = C21RLCDiodeParameters()
@@ -380,15 +624,15 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     z_high = np.linspace(z_turn, z_turn + 0.055, 120)
     b_high = z_high - params21.r2 * params21.i_s * (np.exp(z_high / params21.u_t) - 1.0)
 
-    ax_d.plot(b_low, z_low, color=PALETTE["blue"], label="Physik. Ast (Klein-Strom)")
-    ax_d.plot(b_high, z_high, "--", color=PALETTE["orange"], label="Instabiler Ast (Falte)")
+    ax_d.plot(b_low, z_low, color=PALETTE["blue"], label="Physik. Ast")
+    ax_d.plot(b_high, z_high, "--", color=PALETTE["orange"], label="Instabil (Falte)")
     ax_d.plot(
         b_turn,
         z_turn,
         "D",
         ms=5.5,
         color=PALETTE["purple"],
-        label=f"Falte ({format_de_number(b_turn, 4)}; {format_de_number(z_turn, 4)} V)",
+        label=f"Falte ({format_de_number(b_turn, 3)}; {format_de_number(z_turn, 3)} V)",
     )
     res21 = simulate_c21_rlc_diode(
         C21DiodeModel.SHOCKLEY_DAE, parameters=params21, t_bound=1.5 / params21.f
@@ -406,8 +650,9 @@ def fig_03_argesim_des_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_d.set_xlim(-0.05, 0.31)
     ax_d.set_ylim(-0.05, 0.38)
     format_de_axis(ax_d)
-    ax_d.legend(loc="upper left", fontsize=6.1)
+    _external_legend_below(ax_d, y_anchor=-0.24, ncol=2, fontsize=6.0)
 
+    _assert_figure_layout_clean(fig, "fig_III_03_argesim_des_hybrid")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -472,6 +717,7 @@ def fig_04_c19r_groundwater(out_dir: Path) -> tuple[float, float]:
     ax_b.set_ylabel("Relativer Fehler zur Referenz [1]")
     ax_b.legend(loc="upper left", fontsize=6.9)
 
+    _assert_figure_layout_clean(fig, "fig_III_04_c19r_groundwater")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -536,6 +782,7 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
     format_de_axis(ax_b, axis="x")
     ax_b.legend(loc="upper right", fontsize=7.0)
 
+    _assert_figure_layout_clean(fig, "fig_III_05_cp2_cavity_study")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -630,6 +877,7 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
     ax_b.set_xlabel("RHS-Auswertungen [1]")
     ax_b.set_ylabel("Laufzeit [ms]")
 
+    _assert_figure_layout_clean(fig, "fig_III_06_parallel_studies")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -646,7 +894,8 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     sciml = json.loads(DATA_M4_SCIML.read_text(encoding="ascii"))
     c18_gap = sciml["negative_results"]["c18_identification_gap"]
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.46)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.55)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
     # Panel A: Digitized 100 Hz force signal (validation segment) & thickening
     t_val = np.arange(len(val_ds.force)) / val_ds.sampling_hz
@@ -657,9 +906,9 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     _panel_title(ax_a, "A", "C18: 100-Hz-Signale (digitalisiert)")
     ax_a.set_xlabel("Zeit t [s]")
     ax_a.set_ylabel("Normierte Amplitude [1]")
-    ax_a.set_ylim(-0.3, 5.8)
+    ax_a.set_ylim(-0.3, 5.5)
     format_de_axis(ax_a)
-    ax_a.legend(loc="upper left", fontsize=6.6)
+    _external_legend_below(ax_a, y_anchor=-0.22, ncol=2, fontsize=6.3)
 
     # Panel B: Validation correlation comparison (ARX vs Parallel ANN vs Dynamic ANN)
     models = [
@@ -675,28 +924,47 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
         c18_gap["dynamic_ann_free_run_val_corr"],
     ]
     pub_refs = [0.94, 0.98, 0.98, 0.98]
-    x_pos = np.arange(len(models))
-    w = 0.35
-    b1 = ax_b.bar(x_pos - w / 2, corrs, width=w, color=PALETTE["blue"], label="Digitalisiert (5 Hz, 100-Hz-Raster)")
-    b2 = ax_b.bar(x_pos + w / 2, pub_refs, width=w, color=PALETTE["grid"], edgecolor=PALETTE["slate"], label="Literaturwert")
-    for bar, v in zip(b1, corrs):
-        ax_b.text(
-            bar.get_x() + bar.get_width() / 2.0,
-            v + 0.02,
-            format_de_number(v, 3),
-            ha="center",
-            va="bottom",
-            fontsize=7.0,
-        )
-    _ = b2
+    x_pos = np.arange(len(models)) * 1.45
+    w = 0.34
+    b1 = ax_b.bar(
+        x_pos - w * 0.85,
+        corrs,
+        width=w,
+        color=PALETTE["blue"],
+        label="Digitalisiert (5 Hz, 100-Hz-Raster)",
+    )
+    b2 = ax_b.bar(
+        x_pos + w * 0.85,
+        pub_refs,
+        width=w,
+        color=PALETTE["grid"],
+        edgecolor=PALETTE["slate"],
+        label="Literaturwert (100 Hz)",
+    )
+    ax_b.bar_label(
+        b1,
+        labels=[format_de_number(v, 3) for v in corrs],
+        padding=5,
+        fontsize=6.0,
+        color=PALETTE["ink"],
+    )
+    ax_b.bar_label(
+        b2,
+        labels=[format_de_number(v, 3) for v in pub_refs],
+        padding=5,
+        fontsize=6.0,
+        color=PALETTE["slate"],
+    )
     ax_b.set_xticks(x_pos)
     ax_b.set_xticklabels(models, fontsize=6.8)
-    ax_b.set_ylim(0.0, 1.24)
+    ax_b.set_xlim(-0.75, x_pos[-1] + 0.75)
+    ax_b.set_ylim(0.0, 1.22)
     _panel_title(ax_b, "B", "Identifikationsl\u00fccke (Validierung)")
     ax_b.set_ylabel("Korrelationskoeffizient r [1]")
     format_de_axis(ax_b, axis="y")
-    ax_b.legend(loc="upper center", fontsize=6.2, ncol=2)
+    _external_legend_below(ax_b, y_anchor=-0.22, ncol=1, fontsize=6.2)
 
+    _assert_figure_layout_clean(fig, "fig_III_07_sciml_c18_ident")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -747,7 +1015,8 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
         res25.append(float(np.mean(r25_vals)) if r25_vals else float("nan"))
         infer_ms.append(float(np.mean([g["budget"]["inference_wall_s_per_query"] for g in grp])) * 1e3)
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.50)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.62)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
     # Panel A: Error comparison (13x13 vs 25x25 resolution transfer) + point-cloud FNOGNO/GINO
     y_pos = np.arange(len(names) + 2)
@@ -767,44 +1036,71 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_a.set_xlabel("Relativer L\u2082-Testfehler [1]")
     ax_a.set_xlim(0.0, max(full_in) * 1.15)
     format_de_axis(ax_a, axis="x")
-    ax_a.legend(loc="upper right", fontsize=6.4)
+    _external_legend_below(ax_a, y_anchor=-0.18, ncol=2, fontsize=6.2)
 
-    # Panel B: Inference time per query vs Error (log-log) showing classical Strang-FD baseline
-    offsets = {
-        "Strang-FD": (1.15, 1.0),
-        "POD-Linear": (1.18, 1.0),
-        "ModalPhysics": (1.18, 1.0),
-        "HybridCorrectedSolver": (1.15, 1.25),
-        "TFNO2d": (0.35, 1.48),
-        "SFNO2d": (0.52, 0.96),
-        "CoDANO2d": (1.40, 0.92),
-        "UNO2d": (1.35, 0.62),
-        "FNO2d": (1.45, 1.15),
-        "UQNO2d": (1.25, 1.45),
-        "LocalNO2d": (0.42, 0.58),
-    }
-    for nm, inf_t, err_v, _p_cnt in zip(names, infer_ms, in13, params):
-        col = PALETTE["green"] if "Strang" in nm or "Hybrid" in nm or "Modal" in nm else PALETTE["blue"]
-        ax_b.loglog(inf_t, err_v, "o", ms=6.0, color=col)
-        xm, ym = offsets.get(nm, (1.12, 1.0))
-        ha = "right" if xm < 1.0 else "left"
-        ax_b.annotate(
-            nm.replace("CorrectedSolver", "Solver"),
-            xy=(inf_t, err_v),
-            xytext=(inf_t * xm, err_v * ym),
-            fontsize=6.1,
-            ha=ha,
-            va="center",
-            arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.6} if abs(xm - 1.0) > 0.2 or abs(ym - 1.0) > 0.2 else None,
-        )
-
+    # Panel B: Inference time per query vs Error (log-log) with deterministic collision-free placement
+    ax_b.set_xscale("log")
+    ax_b.set_yscale("log")
+    ax_b.set_xlim(0.0035, 9.0)
+    ax_b.set_ylim(0.0035, 0.70)
     ax_b.axvline(infer_ms[0], color=PALETTE["slate"], ls=":", lw=1.0)
-    ax_b.set_xlim(0.004, 7.5)
-    ax_b.set_ylim(0.004, 0.65)
+
+    ann_items: list[tuple[str, float, float]] = []
+    keyed_handles = []
+    for idx_m, (nm, inf_t, err_v, _p_cnt) in enumerate(zip(names, infer_ms, in13, params), start=1):
+        is_phys = ("Strang" in nm) or ("Hybrid" in nm) or ("Modal" in nm) or ("POD" in nm)
+        col = PALETTE["green"] if is_phys else PALETTE["blue"]
+        marker = "s" if is_phys else "o"
+        short_nm = nm.replace("CorrectedSolver", "Solver")
+        line_h, = ax_b.loglog(
+            inf_t,
+            err_v,
+            marker,
+            ms=5.8,
+            color=col,
+            label=f"({idx_m}) {short_nm}",
+            zorder=4,
+        )
+        keyed_handles.append(line_h)
+        ann_items.append((short_nm, inf_t, err_v))
+
     _panel_title(ax_b, "B", "Inferenzzeit vs. Genauigkeit")
     ax_b.set_xlabel("Inferenzzeit je Anfrage [ms]")
     ax_b.set_ylabel("In-Distribution Rel. L\u2082-Fehler [1]")
+    leg_b = _external_legend_below(ax_b, y_anchor=-0.18, ncol=3, fontsize=5.6)
+    placed_full = _place_collision_free_annotations(
+        fig,
+        ax_b,
+        ann_items,
+        ref_x=infer_ms[0],
+        fontsize=6.0,
+        clearance_pt=4.0,
+    )
+    if not placed_full:
+        numbered_items = [(f"({idx_m})", it[1], it[2]) for idx_m, it in enumerate(ann_items, start=1)]
+        ok_num = _place_collision_free_annotations(
+            fig,
+            ax_b,
+            numbered_items,
+            ref_x=infer_ms[0],
+            fontsize=6.1,
+            clearance_pt=4.0,
+        )
+        if not ok_num:
+            raise RuntimeError("fig_III_08: even numbered point markers collided")
+    else:
+        # Full labels succeeded; simplify external legend to color/marker group key
+        leg_b.remove()
+        from matplotlib.lines import Line2D
 
+        handles = [
+            Line2D([0], [0], marker="s", ls="none", color=PALETTE["green"], ms=5.5, label="Klassisch / Physik"),
+            Line2D([0], [0], marker="o", ls="none", color=PALETTE["blue"], ms=5.5, label="Neuronale Operatoren"),
+            Line2D([0], [0], ls=":", color=PALETTE["slate"], lw=1.0, label="Strang-FD-Zeit"),
+        ]
+        _external_legend_below(ax_b, y_anchor=-0.18, ncol=3, fontsize=5.8, handles=handles)
+
+    _assert_figure_layout_clean(fig, "fig_III_08_neural_operators_compare")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -816,7 +1112,9 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
 
 
 def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
-    """III.9: Autoregressive blowup (19.69x), OOD shift, Hybrid fallback, UQ 89.9%."""
+    """III.9: OOD error, split Conformal UQ (%) & dimensionless Hybrid alpha in separate panels."""
+    import matplotlib.pyplot as plt
+
     sciml = json.loads(DATA_M4_SCIML.read_text(encoding="ascii"))
     study = sciml["coupled_diffusion_study"]
     rows = study["rows"]
@@ -824,7 +1122,14 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
     hb = study["hybrid_fallback"]
     roll = sciml["negative_results"]["autoregressive_rollout_1d"]
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.46)
+    width_in, height_in = apply_book_style(width_frac=1.0, aspect=0.60)
+    fig = plt.figure(figsize=(width_in, height_in), constrained_layout=True)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.10, wspace=0.06)
+    gs = GridSpec(2, 2, figure=fig, width_ratios=[1.10, 1.0], height_ratios=[1.0, 1.0])
+
+    ax_a = fig.add_subplot(gs[:, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_c = fig.add_subplot(gs[1, 1])
 
     # Panel A: In-Distribution vs OOD High-Frequency Error across key models
     sel_models = [
@@ -852,60 +1157,99 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_a.set_xticks(x)
     ax_a.set_xticklabels(
         [lbl.replace("ModalPhysics", "Modal") for lbl in labels],
-        fontsize=6.0,
-        rotation=36,
+        fontsize=6.2,
+        rotation=32,
         ha="right",
     )
     ax_a.set_ylabel("Relativer L\u2082-Fehler [1]")
-    ax_a.set_ylim(0.0, max(err_ood) * 1.15)
+    ax_a.set_ylim(0.0, max(err_ood) * 1.12)
     format_de_axis(ax_a, axis="y")
     _panel_title(ax_a, "A", "OOD-Fehler vs. Hybrid-Schutz")
-    ax_a.legend(loc="upper left", fontsize=6.9)
+    _external_legend_below(ax_a, y_anchor=-0.20, ncol=2, fontsize=6.4)
 
-    # Panel B: Conformal UQ Coverage + Hybrid Fallback alpha + Rollout 19.69x bar
-    metrics_lbl = [
-        "UQ-Deckung\nIn-Dist (%)",
-        "UQ-Deckung\nOOD (%)",
-        "Hybrid-\u03b1\nIn-Dist (%)",
-        "Hybrid-\u03b1\nOOD (%)",
+    # Panel B: Conformal UQ Coverage ONLY ([%], with 90% target line ONLY here)
+    uq_labels = [
+        "In-Dist\n(punktweise)",
+        "In-Dist\n(simultan)",
+        "OOD HF\n(punktweise)",
     ]
-    metrics_val = [
+    uq_vals = [
         uq["in_dist_empirical_coverage"] * 100.0,
+        uq["in_dist_simultaneous_field_coverage"] * 100.0,
         uq["ood_high_freq_empirical_coverage"] * 100.0,
-        hb["in_dist_mean_alpha"] * 100.0,
-        hb["ood_mean_alpha"] * 100.0,
     ]
-    cols_b = [PALETTE["green"], PALETTE["orange"], PALETTE["blue"], PALETTE["purple"]]
-    bars = ax_b.bar(metrics_lbl, metrics_val, color=cols_b, width=0.55)
-    ax_b.axhline(uq["target_coverage"] * 100.0, color=PALETTE["slate"], ls="--", lw=1.0, label="UQ-Ziel 90 %")
-    for bar, v in zip(bars, metrics_val):
-        ax_b.text(
-            bar.get_x() + bar.get_width() / 2.0,
-            v + 2.0,
-            f"{format_de_number(v, 3)} %",
-            ha="center",
-            va="bottom",
-            fontsize=6.8,
-        )
+    uq_cols = [PALETTE["green"], PALETTE["sky"], PALETTE["orange"]]
+    bars_b = ax_b.bar(np.arange(3), uq_vals, color=uq_cols, width=0.52)
+    target_pct = uq["target_coverage"] * 100.0
+    ax_b.axhline(
+        target_pct,
+        color=PALETTE["slate"],
+        ls="--",
+        lw=1.1,
+        label=f"UQ-Ziel {format_de_number(target_pct, 2)} %",
+    )
+    ax_b.bar_label(
+        bars_b,
+        labels=[
+            f"{format_de_number(uq_vals[0], 3)} %",
+            f"{format_de_number(uq_vals[1], 3)} %",
+            "",
+        ],
+        padding=4,
+        fontsize=6.4,
+        color=PALETTE["ink"],
+    )
     ax_b.text(
-        1.5,
-        113.0,
-        f"FNO1d-Rollout (30 Schr.): {format_de_number(roll['initial_rel_l2'], 3)} \u2192 "
+        bars_b[2].get_x() + bars_b[2].get_width() / 2.0,
+        uq_vals[2] - 6.0,
+        f"{format_de_number(uq_vals[2], 3)} %",
+        ha="center",
+        va="top",
+        fontsize=6.4,
+        fontweight="bold",
+        color="white",
+    )
+    ax_b.set_xticks(np.arange(3))
+    ax_b.set_xticklabels(uq_labels, fontsize=6.3)
+    ax_b.set_ylim(0.0, 126.0)
+    ax_b.set_ylabel("Abdeckung [%]")
+    format_de_axis(ax_b, axis="y")
+    _panel_title(ax_b, "B", "Conformal UQ-Abdeckung (sample_max)")
+    ax_b.legend(loc="upper right", fontsize=6.2, frameon=True, facecolor="white", edgecolor="none")
+
+    # Panel C: Dimensionless Hybrid Blend Weight alpha in [0, 1] ONLY (NO percent, NO 90% line)
+    alpha_labels = ["In-Dist\n(nominal)", "OOD HF\n(Hochfreq.)"]
+    alpha_vals = [hb["in_dist_mean_alpha"], hb["ood_mean_alpha"]]
+    alpha_cols = [PALETTE["blue"], PALETTE["purple"]]
+    bars_c = ax_c.bar(np.arange(2), alpha_vals, color=alpha_cols, width=0.42)
+    ax_c.bar_label(
+        bars_c,
+        labels=[format_de_number(v, 3) for v in alpha_vals],
+        padding=4,
+        fontsize=6.5,
+        color=PALETTE["ink"],
+    )
+    ax_c.text(
+        1.0,
+        0.96,
+        f"FNO1d-Rollout (30 Schr.):\n{format_de_number(roll['initial_rel_l2'], 3)} \u2192 "
         f"{format_de_number(roll['final_rel_l2'], 3)} "
         f"({format_de_number(roll['error_growth_ratio'], 4)}\u00d7)",
         ha="center",
         va="center",
-        fontsize=6.6,
+        fontsize=6.1,
         color=PALETTE["orange"],
-        bbox={"boxstyle": "round,pad=0.25", "fc": "#FCEEE8", "ec": PALETTE["orange"]},
+        bbox={"boxstyle": "round,pad=0.25", "fc": "#FCEEE8", "ec": PALETTE["orange"], "lw": 0.9},
     )
-    ax_b.set_ylim(0.0, 125.0)
-    _panel_title(ax_b, "B", "UQ, Hybrid-\u03b1 & Rollout-Anstieg")
-    ax_b.set_ylabel("Anteil / Gewicht [%]")
-    ax_b.tick_params(axis="x", labelsize=6.8)
-    format_de_axis(ax_b, axis="y")
-    ax_b.legend(loc="upper right", bbox_to_anchor=(1.0, 0.84), fontsize=6.6)
+    ax_c.set_xticks(np.arange(2))
+    ax_c.set_xticklabels(alpha_labels, fontsize=6.4)
+    ax_c.set_xlim(-0.55, 1.65)
+    ax_c.set_ylim(0.0, 1.28)
+    ax_c.set_ylabel("Mischgewicht \u03b1 [1]")
+    format_de_axis(ax_c, axis="y")
+    _panel_title(ax_c, "C", "Hybrid-Gewicht \u03b1 & 1D-Rollout")
 
+    _assert_figure_layout_clean(fig, "fig_III_09_rollout_ood_uq_hybrid")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -1012,6 +1356,7 @@ def fig_10_pod_rom_kalman(out_dir: Path) -> tuple[float, float]:
     format_de_axis(ax_b)
     ax_b.legend(loc="upper right", fontsize=6.9)
 
+    _assert_figure_layout_clean(fig, "fig_III_10_pod_rom_kalman")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -1106,6 +1451,7 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
     format_de_axis(ax_b)
     ax_b.legend(loc="upper left", fontsize=6.1)
 
+    _assert_figure_layout_clean(fig, "fig_III_11_mpc_c13_crane")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -1276,6 +1622,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
     ax_b.set_xlabel("Anfragebudget & Datenbasis")
     ax_b.set_ylabel("Generalisierung & Sicherheit")
 
+    _assert_figure_layout_clean(fig, "fig_III_12_method_selection_map")
     w_in, h_in = fig.get_size_inches()
     save_figure(
         fig,
@@ -1302,10 +1649,15 @@ GENERATORS = [
 ]
 
 
-def generate_all(out_dir: Path = OUT_DIR) -> list[dict[str, str]]:
+def generate_all(
+    out_dir: Path = OUT_DIR,
+    only: set[str] | None = None,
+) -> list[dict[str, str]]:
     out_dir.mkdir(parents=True, exist_ok=True)
     records = []
     for fig_id, chapter, fn in GENERATORS:
+        if only is not None and fig_id not in only and chapter not in only:
+            continue
         w_pt, h_pt = fn(out_dir)
         records.append(
             {
@@ -1321,8 +1673,15 @@ def generate_all(out_dir: Path = OUT_DIR) -> list[dict[str, str]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    parser.add_argument(
+        "--only",
+        nargs="*",
+        default=None,
+        help="Optional figure_id or chapter subset (e.g. III.2 III.8)",
+    )
     args = parser.parse_args(argv)
-    recs = generate_all(args.out_dir)
+    only_set = set(args.only) if args.only else None
+    recs = generate_all(args.out_dir, only=only_set)
     print(f"Generated {len(recs)} Band III figures in {args.out_dir}")
     return 0
 

@@ -10,8 +10,8 @@
   "legacy_svg_total": 114,
   "summary": {
     "total_legacy_svgs": 114,
-    "mapped_in_migration_matrix": 100,
-    "unmapped_in_migration_matrix": 14,
+    "mapped_in_migration_matrix": 114,
+    "unmapped_in_migration_matrix": 0,
     "v10_canonical_figures_in_book": 35,
     "tikz_diagrams_in_book_canonical": 0,
     "action_counts": {
@@ -56,24 +56,29 @@
       "3. Even among the 100 'mapped' SVGs in migration_matrix.csv, major conceptual/geometric diagrams were omitted when replaced by a single multi-panel plot: 4 of 5 Grundlagen SVGs in fig_I_03 (g_fuehleruhr, g_normen, g_taylor, g_nullstelle), rc_schaltung.svg, k2_pruefpfad.svg (adaptive RK flowchart), k3_kollokation.svg, k3_moden.svg, k3_stabilitaet.svg (Panel B), t1_dae.svg (tangent+projection), k5_gleiten.svg, k5_saltation.svg, atlas_essverlauf.svg, atlas_kreis.svg, atlas_gleichzeitigkeit.svg, t1_qss.svg, qss_ordnung.svg, qss_formen.svg, pdes_c19r.svg (active-cell partition map), k7_cfl.svg (CFL characteristics), t1_stern.svg (Panel B lid BC), t1_lbm.svg (Couette+cavity field), bild_c19r_gitter.svg, and atlas_strom.svg.",
       "4. Blatant false mappings exist in migration_matrix.csv: FIG-16.12 (dynamik_kerne.svg) and FIG-16.14 (cp2_voll_fehler.svg) are mapped to fig:II_09 (fig_II_09_event_calendars, which plots 7-way Python / 5-way C++20 calendar throughput and has zero relation to neural kernels or QSS cavity cost); FIG-17.2 (atlas_lesekosten.svg) is mapped to fig:III_12 (method selection map); FIG-1.2 (rc_schaltung.svg) and FIG-1.3 (steifigkeit.svg) are mapped to fig:I_01;fig:I_04;fig:I_05 rather than I.2/I.7/I.8.",
       "5. Band III Neural Operators (DID-004): 12 legacy SVGs showing spatial fields, mode truncation on triangle/Burgers kinks (t1_fno, cp2_operator_knick, fno_c19r_vergleich), physics-layer multi-step rollout (t1_fno_physik, t1_physiklayer), and space-time reflections (atlas_reflexion, fno_transfer_saite) were collapsed into fig_III_08 (2 benchmark bar/scatter plots), leaving zero conceptual architecture or field diagrams for any of the 10 Neural Operator families."
-    ]
+    ],
+    "v11_canonical_figures_in_book": 51,
+    "total_canonical_figures_in_v11": 95
   },
   "entries": [
     {
       "svg_path": "docs/lehrbuch/QSS_PDES_Rollback.svg",
       "category": "algorithm_flowchart",
       "legacy_location": "docs/lehrbuch/QSS_PDES_Studie.md:129 (Sec. 3, lazy cancellation replay)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:II_10_pdes_cmb_timewarp_lazy_v11",
       "didactic_content_lost": "omitted - 5-step Time Warp lazy cancellation replay decision flow (checkpoint restore, bag recomputation, tuple comparison, keep vs cancel+emit) completely absent from Band II",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "v10 fig_II_10 only shows runtime bars and lookahead counts; does not explain Time Warp rollback or lazy cancellation mechanics in ch20."
+      "notes": "v10 fig_II_10 only shows runtime bars and lookahead counts; does not explain Time Warp rollback or lazy cancellation mechanics in ch20.",
+      "v11_target_figures": [
+        "fig_II_10_pdes_cmb_timewarp_lazy_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/fehler.svg",
       "category": "error_visualization",
       "legacy_location": "docs/lehrbuch/01-anfangswertproblem.md:11 (Abb. 1)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_01;fig:I_05",
       "didactic_content_lost": "none - cooling curve Euler step (fig_I_01 Panel A) and log-log order plot for Euler/Midpoint/RK4 (fig_I_05 Panels A-B) cover this content",
       "recommended_action": "keep_consolidated",
       "priority": "none",
@@ -83,97 +88,126 @@
       "svg_path": "docs/lehrbuch/abbildungen/kontakte.svg",
       "category": "scientific_result_plot",
       "legacy_location": "docs/lehrbuch/08-argesim.md:7 (Abb. 9)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:III_02_c12_gap_variants_v11",
       "didactic_content_lost": "minor_detail_compressed - shifted ball positions (collision as line intersection and gap reopening) replaced by gap plot y1,y2,y3 in fig_III_02 Panel D",
       "recommended_action": "keep_consolidated",
       "priority": "P3",
-      "notes": "Same physics shown as gap curves in fig_III_02 Panel D; physical intuition is better restored via bild_c12_kugeln.svg."
+      "notes": "Same physics shown as gap curves in fig_III_02 Panel D; physical intuition is better restored via bild_c12_kugeln.svg.",
+      "v11_target_figures": [
+        "fig_III_02_c12_gap_variants_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/ladekreis.svg",
       "category": "circuit_schematic",
       "legacy_location": "docs/lehrbuch/05-dae.md:9 (Abb. 6)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_02_fbd_circuits_v11;fig:I_08_rattle_projection_v11",
       "didactic_content_lost": "omitted - RC circuit schematic (5V, 2kOhm, 1mF, sign convention i, u) and Kirchhoff loop voltage balance bars at 3 times completely absent from v10",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "No circuit schematic or Kirchhoff voltage bar diagram exists anywhere in Band I (fig_I_02 only plots RLC voltage curves; fig_I_08 only plots pendulum drift)."
+      "notes": "No circuit schematic or Kirchhoff voltage bar diagram exists anywhere in Band I (fig_I_02 only plots RLC voltage curves; fig_I_08 only plots pendulum drift).",
+      "v11_target_figures": [
+        "fig_I_02_fbd_circuits_v11",
+        "fig_I_08_rattle_projection_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/nebenbedingung.svg",
       "category": "geometric_construction",
       "legacy_location": "docs/lehrbuch/05-dae.md:21 (Abb. 7)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_08_rattle_projection_v11;fig:II_04_rattle_manifold_projection_v11",
       "didactic_content_lost": "omitted - DAE algebraic constraint manifold line u + R*i = U in (u, i) plane with valid trajectory points and inconsistent initial guess marker completely absent",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Critical DAE consistent-initialization intuition (constraint manifold vs inconsistent initial value) is missing from both fig_I_08 and fig_II_04."
+      "notes": "Critical DAE consistent-initialization intuition (constraint manifold vs inconsistent initial value) is missing from both fig_I_08 and fig_II_04.",
+      "v11_target_figures": [
+        "fig_II_04_rattle_manifold_projection_v11",
+        "fig_I_08_rattle_projection_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/oszillator.svg",
       "category": "phase_portrait",
       "legacy_location": "docs/lehrbuch/02-runge-kutta.md:48 (Abb. 3)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_05b_oszillator_phase_v11",
       "didactic_content_lost": "partial_loss - Euler spiral off unit circle is in fig_I_05b Panel A, but implicit midpoint vs RK4 phase-lag comparison on harmonic oscillator is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Adding implicit midpoint circle preservation vs phase lag next to RK4 amplitude decay deepens Band I/II geometric integration intuition."
+      "notes": "Adding implicit midpoint circle preservation vs phase lag next to RK4 amplitude decay deepens Band I/II geometric integration intuition.",
+      "v11_target_figures": [
+        "fig_I_05b_oszillator_phase_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/rk-stufen.svg",
       "category": "step_by_step_derivation",
       "legacy_location": "docs/lehrbuch/02-runge-kutta.md:20 (Abb. 2)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_05_erk_stages_butcher_v11",
       "didactic_content_lost": "omitted - visual geometry of RK4 intermediate stage evaluations (k1..k4, showing k2 and k3 at same midpoint time t+h/2 with different states) and weighted slope bars",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "v10 fig_I_05 and fig_I_06 show only final error/step plots, never how RK stages probe intermediate slopes (required by Sec. 8.4 and Sec. 9.3)."
+      "notes": "v10 fig_I_05 and fig_I_06 show only final error/step plots, never how RK stages probe intermediate slopes (required by Sec. 8.4 and Sec. 9.3).",
+      "v11_target_figures": [
+        "fig_I_05_erk_stages_butcher_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/rueckkehr.svg",
       "category": "misconception_illustration",
       "legacy_location": "docs/lehrbuch/08-argesim.md:42 (Abb. 12)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_09_hybrid_saltation_filippov_v11",
       "didactic_content_lost": "omitted - single-step post-reset root isolation hazard (guard starts at 0, rises, descends to 2nd impact; unreset continuation penetrates floor)",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "fig_I_09 Panel C shows global Zeno bounces, but not the local post-reset guard sign/direction hazard within a large integration step."
+      "notes": "fig_I_09 Panel C shows global Zeno bounces, but not the local post-reset guard sign/direction hazard within a large integration step.",
+      "v11_target_figures": [
+        "fig_I_09_hybrid_saltation_filippov_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/schaltmodell.svg",
       "category": "scientific_result_plot",
       "legacy_location": "docs/lehrbuch/08-argesim.md:17 (Abb. 10)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_07b_c05_boundary_layer_v11",
       "didactic_content_lost": "partial_loss - C05 seconds-scale switching is in fig_I_09 Panel B, but the 0.37 us initial boundary layer zoom showing stiffness is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Same microsecond boundary layer omission as k3_c05.svg and studie_c05.svg; needed to visually prove why explicit RK fails on C05."
+      "notes": "Same microsecond boundary layer omission as k3_c05.svg and studie_c05.svg; needed to visually prove why explicit RK fails on C05.",
+      "v11_target_figures": [
+        "fig_I_07b_c05_boundary_layer_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/stabilitaet.svg",
       "category": "stability_region",
       "legacy_location": "docs/lehrbuch/03-steifheit.md:7 (Abb. 4)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_07_newton_radau_bdf_v11",
       "didactic_content_lost": "partial_loss - stability regions are in fig_I_07 Panel A, but Panel B comparing A-stable Trapezoidal oscillating sign vs L-stable Backward Euler decay at z=-100 is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Crucial distinction between A-stability (spurious sign oscillations) and L-stability (strong damping) has no visual counterpart in v10."
+      "notes": "Crucial distinction between A-stability (spurious sign oscillations) and L-stability (strong damping) has no visual counterpart in v10.",
+      "v11_target_figures": [
+        "fig_I_07_newton_radau_bdf_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/titel.svg",
       "category": "cover_illustration",
       "legacy_location": "docs/lehrbuch/abbildungen/titel.svg (legacy HTML/Markdown cover)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:II_07_qss1_4_polynomial_segments_v11",
       "didactic_content_lost": "none - decorative cover graphic of continuous curve and quantized step messages",
       "recommended_action": "keep_consolidated",
       "priority": "none",
-      "notes": "Decorative cover banner from earlier Markdown edition; superseded by LaTeX book typography and Band II QSS figures."
+      "notes": "Decorative cover banner from earlier Markdown edition; superseded by LaTeX book typography and Band II QSS figures.",
+      "v11_target_figures": [
+        "fig_II_07_qss1_4_polynomial_segments_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/vergleich.svg",
       "category": "method_comparison_plot",
       "legacy_location": "docs/lehrbuch/08-argesim.md:25 (Abb. 11)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_07;fig:III_01;fig:III_06",
       "didactic_content_lost": "none - C05 score vs tolerance and C12 evals covered by fig_I_07 Panel C, fig_III_01, and fig_III_06 Panel B",
       "recommended_action": "keep_consolidated",
       "priority": "none",
@@ -183,21 +217,27 @@
       "svg_path": "docs/lehrbuch/abbildungen/waerme.svg",
       "category": "stencil_diagram",
       "legacy_location": "docs/lehrbuch/04-pde.md:11 (Abb. 5)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:I_10_mol_fvm_fem_cfl_v11",
       "didactic_content_lost": "partial_loss - Panel A heat decay is in fig_I_10 Panel A, but Panel B highlighting the 3-point spatial stencil (u_{j-1}, u_j, u_{j+1}) curvature mechanism is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "v10 fig_I_10 jumps straight to 25-node results without illustrating the 3-point FDM stencil and discrete curvature intuition."
+      "notes": "v10 fig_I_10 jumps straight to 25-node results without illustrating the 3-point FDM stencil and discrete curvature intuition.",
+      "v11_target_figures": [
+        "fig_I_10_mol_fvm_fem_cfl_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/abbildungen/zustandsquantisierung.svg",
       "category": "algorithm_execution_diagram",
       "legacy_location": "docs/lehrbuch/07-qss.md:7 (Abb. 8)",
-      "mapped_target_figure": "UNMAPPED",
+      "mapped_target_figure": "fig:II_07b_qss_coupled_cells_v11",
       "didactic_content_lost": "omitted - QSS1 continuous x vs piecewise-constant q step-by-step and external input event cancelling old prediction + intermediate root crossing at 3/8",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "v10 fig_II_07 omits both the explicit stairstep q(t) vs x(t) comparison and the external-event rescheduling mechanism."
+      "notes": "v10 fig_II_07 omits both the explicit stairstep q(t) vs x(t) comparison and the external-event rescheduling mechanism.",
+      "v11_target_figures": [
+        "fig_II_07b_qss_coupled_cells_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/atlas_abtastung.svg",
@@ -247,7 +287,10 @@
       "didactic_content_lost": "omitted - Gantt-style C04/C10 Dining Philosophers event traces comparing deadlock waiting vs atomic chopstick allocation over time",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "fig_I_09 has no DES timeline at all, fig_II_06 shows Producer-Queue-Processor HyperTime, and fig_III_03 Panel C only shows average bar durations, losing deadlock vs deadlock-free timeline."
+      "notes": "fig_I_09 has no DES timeline at all, fig_II_06 shows Producer-Queue-Processor HyperTime, and fig_III_03 Panel C only shows average bar durations, losing deadlock vs deadlock-free timeline.",
+      "v11_target_figures": [
+        "fig_II_06_pdevs_collect_confluent_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/atlas_gleichzeitigkeit.svg",
@@ -257,7 +300,10 @@
       "didactic_content_lost": "omitted - discrete state transition table of 5 philosophers immediately before and after simultaneous resource grant S2",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Important simultaneous-event tie-breaking illustration for Band II ch16/ch19 or Band III ch25 C10; absent from fig_III_03."
+      "notes": "Important simultaneous-event tie-breaking illustration for Band II ch16/ch19 or Band III ch25 C10; absent from fig_III_03.",
+      "v11_target_figures": [
+        "fig_III_03_des_microsteps_waitfor_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/atlas_kerne.svg",
@@ -277,14 +323,17 @@
       "didactic_content_lost": "omitted - Dining Philosophers resource-allocation and wait-for cycle graph (chopstick->owner solid, waiter->chopstick dashed)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Essential graph-theoretic explanation of circular deadlock in C04/C10; fig_III_03 Panel C only shows a bar chart of mean phase durations."
+      "notes": "Essential graph-theoretic explanation of circular deadlock in C04/C10; fig_III_03 Panel C only shows a bar chart of mean phase durations.",
+      "v11_target_figures": [
+        "fig_III_03_des_microsteps_waitfor_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/atlas_lesekosten.svg",
       "category": "method_comparison_plot",
       "legacy_location": "docs/lehrbuch/gesamtausgabe/kapitel/17.md:347 (FIG-17.2, p.436)",
-      "mapped_target_figure": "fig:III_12",
-      "didactic_content_lost": "false_mapping_omitted - measurement read-cost savings per benchmark (chronological vs learned vs optimal) mapped to unrelated 2x2 method selection map fig_III_12",
+      "mapped_target_figure": "fig_III_01_dp_policy_tree_v11",
+      "didactic_content_lost": "resolved_m11 - false fig:III_12 mapping corrected to Band III measurement planning fig_III_01_dp_policy_tree_v11",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P3",
       "notes": "fig_III_12 is an important new 2x2 solver/SciML selection map; atlas_lesekosten belongs to measurement planning (ch32/ch23), not ch34 selection map."
@@ -367,7 +416,10 @@
       "didactic_content_lost": "omitted - bar chart showing growing inter-event durations dt_k = Delta / |q| as state decays and termination at q=0",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Key intuition for why QSS slows down near equilibrium or halts at q=0; absent from fig_II_07."
+      "notes": "Key intuition for why QSS slows down near equilibrium or halts at q=0; absent from fig_II_07.",
+      "v11_target_figures": [
+        "fig_II_07_qss1_4_polynomial_segments_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/atlas_reflexion.svg",
@@ -387,7 +439,10 @@
       "didactic_content_lost": "omitted - 2D lid-driven cavity streamlines (Re=100, 65x65) and local spatial vector error heatmap of operator prediction",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "v10 has zero 2D velocity/streamline field visualizations of the cavity anywhere in Band II or Band III (only 1D Ghia centerline profiles in fig_III_05)."
+      "notes": "v10 has zero 2D velocity/streamline field visualizations of the cavity anywhere in Band II or Band III (only 1D Ghia centerline profiles in fig_III_05).",
+      "v11_target_figures": [
+        "fig_III_05_cp2_stream_vorticity_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/bild_abnahme.svg",
@@ -397,7 +452,11 @@
       "didactic_content_lost": "omitted - 5-stage benchmark acceptance pipeline flowchart (regular termination -> ordered events -> finite metrics -> S<=1 -> pass/fail)",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Mapped to fig_II_01 (which shows IVP/Event/Solver/Manifest architecture boxes, not the run-verification acceptance decision tree for ch23)."
+      "notes": "Mapped to fig_II_01 (which shows IVP/Event/Solver/Manifest architecture boxes, not the run-verification acceptance decision tree for ch23).",
+      "v11_target_figures": [
+        "fig_III_01_evidence_gates_error_budget_v11",
+        "fig_II_01_model_solver_value_contract_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/bild_arbeit_fehler.svg",
@@ -427,7 +486,10 @@
       "didactic_content_lost": "partial_loss - C09 h2(t) preserved in fig_III_03 Panel B, but h1(t) and ZOH stepped pump voltage vs controller output with 0.1 V disturbance are omitted",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "ZOH held actuator signal vs controller command is essential for sampled-data hybrid control pedagogy in ch25."
+      "notes": "ZOH held actuator signal vs controller command is essential for sampled-data hybrid control pedagogy in ch25.",
+      "v11_target_figures": [
+        "fig_III_03_des_microsteps_waitfor_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/bild_c12_kugeln.svg",
@@ -437,7 +499,10 @@
       "didactic_content_lost": "omitted - physical absolute sphere-center trajectories (with diameter offset) and colored momentum-transfer time bands",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "fig_III_02 Panel D only plots inter-sphere gaps y_i; the physical sphere-center trajectory + momentum-relay band gives far clearer physical intuition."
+      "notes": "fig_III_02 Panel D only plots inter-sphere gaps y_i; the physical sphere-center trajectory + momentum-relay band gives far clearer physical intuition.",
+      "v11_target_figures": [
+        "fig_III_02_c12_gap_variants_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/bild_c19r_gitter.svg",
@@ -447,7 +512,10 @@
       "didactic_content_lost": "omitted - 2D C19R domain [-4.5,12.5]x[-4.5,4.5] geometry, source/well positions, and cell-center vs cell-face grid refinement bilinear weights",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely missing from Band III ch26; students cannot visualize the 2D groundwater domain, boundary layout, or source/well interpolation weights."
+      "notes": "Completely missing from Band III ch26; students cannot visualize the 2D groundwater domain, boundary layout, or source/well interpolation weights.",
+      "v11_target_figures": [
+        "fig_III_04_c19r_grid_peaceman_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/bild_c21_diode.svg",
@@ -467,7 +535,10 @@
       "didactic_content_lost": "omitted - 2D startup velocity fields (17x17 vs 257x257) and fine-grid hybrid error maps (65x65 vs 421x421)",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Omitted from fig_III_05; should be replaced by verified 2D D2Q9 cavity velocity/vorticity field plots at Re=100/1000."
+      "notes": "Omitted from fig_III_05; should be replaced by verified 2D D2Q9 cavity velocity/vorticity field plots at Re=100/1000.",
+      "v11_target_figures": [
+        "fig_III_05_cp2_stream_vorticity_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/bild_leistungsprofile.svg",
@@ -507,7 +578,10 @@
       "didactic_content_lost": "omitted - spatial Gibbs ringing/smoothing at string kink and Burgers shock front under spectral mode truncation",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P1",
-      "notes": "Essential physical illustration of FNO spectral cutoff limitation (DID-004); fig_III_08 only shows bar/scatter error aggregates."
+      "notes": "Essential physical illustration of FNO spectral cutoff limitation (DID-004); fig_III_08 only shows bar/scatter error aggregates.",
+      "v11_target_figures": [
+        "fig_III_08_fno_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/cp2_overhead_karp_flatt.svg",
@@ -533,8 +607,8 @@
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/cp2_voll_fehler.svg",
       "category": "method_comparison_plot",
       "legacy_location": "docs/lehrbuch/gesamtausgabe/kapitel/16.md:999 (FIG-16.14, p.404)",
-      "mapped_target_figure": "fig:II_09;fig:III_06",
-      "didactic_content_lost": "false_mapping_partially_adapted - mapped to unrelated event-calendar figure fig_II_09; QSS vs classical cost concept adapted to 1D diffusion in fig_III_06 Panel B",
+      "mapped_target_figure": "fig:III_06",
+      "didactic_content_lost": "resolved_m11 - false fig:II_09 mapping removed; cost-vs-accuracy preserved in fig_III_06 Panel B",
       "recommended_action": "keep_consolidated",
       "priority": "P3",
       "notes": "Mapping to fig_II_09 (event calendars) is erroneous in migration_matrix.csv; cost-vs-accuracy concept is preserved on N=20 diffusion in fig_III_06 Panel B."
@@ -547,7 +621,10 @@
       "didactic_content_lost": "omitted - 2D D2Q9 cavity speed field and local vector discrepancy vs incompressible vorticity solver highlighting corner singularities",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Pairs with atlas_strom.svg to illustrate 2D cavity physics and boundary corner errors absent from fig_III_05."
+      "notes": "Pairs with atlas_strom.svg to illustrate 2D cavity physics and boundary corner errors absent from fig_III_05.",
+      "v11_target_figures": [
+        "fig_III_05_cp2_stream_vorticity_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/dynamik_kavitaet.svg",
@@ -557,14 +634,17 @@
       "didactic_content_lost": "omitted - transient lid-reversal cavity flow fields (t*=0.44 vs 0.55) showing counter-shear layer under lid and operator errors",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Illustrates unsteady shear-layer formation and why local errors peak near moving boundaries."
+      "notes": "Illustrates unsteady shear-layer formation and why local errors peak near moving boundaries.",
+      "v11_target_figures": [
+        "fig_III_05_cp2_stream_vorticity_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/dynamik_kerne.svg",
       "category": "method_comparison_plot",
       "legacy_location": "docs/lehrbuch/gesamtausgabe/kapitel/16.md:692 (FIG-16.12, p.389)",
-      "mapped_target_figure": "fig:II_09",
-      "didactic_content_lost": "false_mapping_omitted - 7 kernel transformations on CP1/B and cavity mapped to completely unrelated event-calendar throughput figure fig_II_09",
+      "mapped_target_figure": "fig:III_08",
+      "didactic_content_lost": "resolved_m11 - false fig:II_09 mapping corrected to Neural Operator study fig_III_08",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P3",
       "notes": "Erroneous mapping in migration_matrix.csv (16.12 -> fig_II_09); legacy kernel comparison superseded by M4 Neural Operator study in fig_III_08."
@@ -597,7 +677,10 @@
       "didactic_content_lost": "omitted - C19R FNO concentration longitudinal profile showing peak flattening and negative Gibbs undershoot when modes are truncated",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Demonstrates physical violation (negative concentration!) caused by FNO spectral truncation in Band III ch30/ch31."
+      "notes": "Demonstrates physical violation (negative concentration!) caused by FNO spectral truncation in Band III ch30/ch31.",
+      "v11_target_figures": [
+        "fig_III_08_fno_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/fno_transfer_pendel.svg",
@@ -617,7 +700,10 @@
       "didactic_content_lost": "omitted - CP1/C string space-time field and catastrophic 97% out-of-band frequency projection error at local sensor",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Concrete time-domain OOD frequency-mismatch demonstration missing from fig_III_08 and fig_III_09."
+      "notes": "Concrete time-domain OOD frequency-mismatch demonstration missing from fig_III_08 and fig_III_09.",
+      "v11_target_figures": [
+        "fig_III_08_fno_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/fno_transfer_zeit.svg",
@@ -647,7 +733,10 @@
       "didactic_content_lost": "omitted - dual-scale aligned clocks/thermometers mapping physical time t [s] & T [degC] to dimensionless s = t/tau & excess y [K]",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_03 (and fig_I_02); essential Bachelor-level visual bridge to nondimensionalization in ch02/ch03."
+      "notes": "Completely absent from fig_I_03 (and fig_I_02); essential Bachelor-level visual bridge to nondimensionalization in ch02/ch03.",
+      "v11_target_figures": [
+        "fig_I_01_pendulum_cv_principles_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/g_normen.svg",
@@ -657,7 +746,10 @@
       "didactic_content_lost": "omitted - geometric unit balls (L2 disk vs Linf square) with witness point (0.8, 0.8) showing ||x||_inf <= 1 < ||x||_2",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_03; geometric meaning of vector norms is a core Band I Ch. I.3 prerequisite."
+      "notes": "Completely absent from fig_I_03; geometric meaning of vector norms is a core Band I Ch. I.3 prerequisite.",
+      "v11_target_figures": [
+        "fig_I_03_normballs_svd_fubini_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/g_nullstelle.svg",
@@ -667,7 +759,10 @@
       "didactic_content_lost": "omitted - root bracketing on [1, 2] for sqrt(2) and geometric Newton tangent line crossing axis from s=2 to 1.5",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_03; no geometric illustration of Newton tangents exists anywhere in Band I or Band II."
+      "notes": "Completely absent from fig_I_03; no geometric illustration of Newton tangents exists anywhere in Band I or Band II.",
+      "v11_target_figures": [
+        "fig_I_03_normballs_svd_fubini_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/g_taylor.svg",
@@ -677,7 +772,10 @@
       "didactic_content_lost": "omitted - geometric comparison of linear tangent and quadratic Taylor parabola against e^{-s} showing curvature gap",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Replaced in fig_I_03 Panel A by a log-log finite-difference U-curve; geometric Taylor order visualization (Sec. 9.3 priority #1) is completely missing."
+      "notes": "Replaced in fig_I_03 Panel A by a log-log finite-difference U-curve; geometric Taylor order visualization (Sec. 9.3 priority #1) is completely missing.",
+      "v11_target_figures": [
+        "fig_I_03_normballs_svd_fubini_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/hybrid_brunnen.svg",
@@ -707,7 +805,12 @@
       "didactic_content_lost": "omitted - adaptive RK accept/reject control flowchart (stage eval -> E<=1? -> accept/dense output/PI update vs discard/keep PI memory/retry)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from both fig_I_06 and fig_II_02; required by Sec. 9.3 ('Adaptive step acceptance and rejection') and W04 algorithm reconstruction."
+      "notes": "Completely absent from both fig_I_06 and fig_II_02; required by Sec. 9.3 ('Adaptive step acceptance and rejection') and W04 algorithm reconstruction.",
+      "v11_target_figures": [
+        "fig_II_02_fsal_dense_lifecycle_v11",
+        "fig_I_06_fsal_pi_hermite_v11",
+        "fig_I_06b_pi_accept_reject_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k3_c05.svg",
@@ -717,7 +820,10 @@
       "didactic_content_lost": "omitted - C05 two-timescale plot (seconds scale + 2.5 us initial boundary-layer zoom marking tau = 1/a = 0.37037 us)",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Mapped to fig_I_07, which plots Dahlquist/C01 instead of C05; fig_I_09 Panel B shows C05 on seconds scale only without the microsecond zoom."
+      "notes": "Mapped to fig_I_07, which plots Dahlquist/C01 instead of C05; fig_I_09 Panel B shows C05 on seconds scale only without the microsecond zoom.",
+      "v11_target_figures": [
+        "fig_I_07b_c05_boundary_layer_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k3_kollokation.svg",
@@ -727,7 +833,11 @@
       "didactic_content_lost": "omitted - Radau IIA cubic collocation polynomial p(theta) across 3 stages (including negative undershoot at stage 2) and collocation defect vanishing at nodes",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_07 and fig_II_03; essential for understanding why implicit collocation works."
+      "notes": "Completely absent from fig_I_07 and fig_II_03; essential for understanding why implicit collocation works.",
+      "v11_target_figures": [
+        "fig_II_03_bdf_newton_jump_rebuild_v11",
+        "fig_I_07_newton_radau_bdf_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k3_moden.svg",
@@ -737,7 +847,11 @@
       "didactic_content_lost": "omitted - complex z-plane showing fast decaying real modes (-ha) vs undamped oscillatory modes (+/-ihw) and BDF alpha-stability wedge",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_07 and fig_II_03; explains why A(alpha)-stable BDF handles stiff real modes but has wedge limits for oscillatory modes."
+      "notes": "Completely absent from fig_I_07 and fig_II_03; explains why A(alpha)-stable BDF handles stiff real modes but has wedge limits for oscillatory modes.",
+      "v11_target_figures": [
+        "fig_II_03_bdf_newton_jump_rebuild_v11",
+        "fig_I_07_newton_radau_bdf_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k3_stabilitaet.svg",
@@ -747,7 +861,11 @@
       "didactic_content_lost": "partial_loss - forward/implicit stability regions covered in fig_I_07 Panel A, but Panel B Trapezoidal sign oscillation vs Backward Euler L-stable decay at z=-100 is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Matches stabilitaet.svg finding: A-stable vs L-stable damping behavior at large |z| is missing in v10."
+      "notes": "Matches stabilitaet.svg finding: A-stable vs L-stable damping behavior at large |z| is missing in v10.",
+      "v11_target_figures": [
+        "fig_II_03_bdf_newton_jump_rebuild_v11",
+        "fig_I_07_newton_radau_bdf_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k5_detektion.svg",
@@ -767,7 +885,10 @@
       "didactic_content_lost": "omitted - Filippov sliding mode geometry on switching surface x=0 with opposing vector fields f-, f+ and convex sliding resultant",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_09 and fig_II_05; Filippov sliding intuition cannot be understood from time-series plots alone."
+      "notes": "Completely absent from fig_I_09 and fig_II_05; Filippov sliding intuition cannot be understood from time-series plots alone.",
+      "v11_target_figures": [
+        "fig_I_09_hybrid_saltation_filippov_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k5_saltation.svg",
@@ -777,7 +898,11 @@
       "didactic_content_lost": "omitted - perturbed vs nominal bouncing ball trajectories showing event time shift dt and state/velocity jump sensitivity at fixed t=0.8s (saltation geometry)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_09 and fig_II_05; saltation matrix derivation (Sec. 8.3 priority topic) has no visual diagram in v10."
+      "notes": "Completely absent from fig_I_09 and fig_II_05; saltation matrix derivation (Sec. 8.3 priority topic) has no visual diagram in v10.",
+      "v11_target_figures": [
+        "fig_II_05_hermite_ulp_bracket_v11",
+        "fig_I_09_hybrid_saltation_filippov_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/k5_zeno.svg",
@@ -797,7 +922,11 @@
       "didactic_content_lost": "omitted - space-time characteristics diagram showing domain of dependence inside upwind stencil (sigma=0.75) vs outside (sigma=1.25)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_I_10 and fig_II_11; fig_I_10 Panel B only shows a log-log blowup curve, losing the geometric explanation of CFL."
+      "notes": "Completely absent from fig_I_10 and fig_II_11; fig_I_10 Panel B only shows a log-log blowup curve, losing the geometric explanation of CFL.",
+      "v11_target_figures": [
+        "fig_II_11b_lbm_cavity_couette_v11",
+        "fig_I_10_mol_fvm_fem_cfl_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/kavitaet_fehlerverlauf.svg",
@@ -827,7 +956,10 @@
       "didactic_content_lost": "omitted - 2D spatial temperature fields of two-plate heat exchange mode (1,1) used to introduce modal/physics operators",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Part of DID-004: Band III ch30/ch32 needs clear 2D spatial field illustrations for modal and physics-structured operators."
+      "notes": "Part of DID-004: Band III ch30/ch32 needs clear 2D spatial field illustrations for modal and physics-structured operators.",
+      "v11_target_figures": [
+        "fig_III_08_modal_physics_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/modal_lerndaten.svg",
@@ -857,7 +989,10 @@
       "didactic_content_lost": "omitted - 2D 65x33 C19R heatmap of active quantization counts per cell comparing equal-tile vs event-weighted strip partitions",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_II_10; critical visual proof (Sec. 9.3 'Partition maps') of why edge-cut count mispredicts QSS PDES communication!"
+      "notes": "Completely absent from fig_II_10; critical visual proof (Sec. 9.3 'Partition maps') of why edge-cut count mispredicts QSS PDES communication!",
+      "v11_target_figures": [
+        "fig_II_10b_pdes_c19r_partitions_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/pdes_c19r_saite_skalierung.svg",
@@ -897,7 +1032,10 @@
       "didactic_content_lost": "omitted - C13 stepped load pulse vs naive 3s left-endpoint sampling causing 2s phase delay despite identical integral",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Illustrates sampling/event-synchronization pitfall on input pulses (mapped to fig_III_11 which instead shows closed-loop MPC)."
+      "notes": "Illustrates sampling/event-synchronization pitfall on input pulses (mapped to fig_III_11 which instead shows closed-loop MPC).",
+      "v11_target_figures": [
+        "fig_III_11_mpc_receding_horizon_sampling_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/pruefung_score.svg",
@@ -907,7 +1045,10 @@
       "didactic_content_lost": "omitted - pedagogical illustration of budget score S = max_j |e_j|/L_j across 3 impact times (0, 0, 1.2 > 1)",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Helps students grasp why S = max_j fails a run when even one metric exceeds 1.0 before reading Pareto/Dolan-More plots in ch23."
+      "notes": "Helps students grasp why S = max_j fails a run when even one metric exceeds 1.0 before reading Pareto/Dolan-More plots in ch23.",
+      "v11_target_figures": [
+        "fig_III_01_evidence_gates_error_budget_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/qss_formen.svg",
@@ -917,7 +1058,10 @@
       "didactic_content_lost": "omitted - normalized quantization error shapes (x-q)/Delta for eLIQSS vs CheQSS across orders 1-3 showing Chebyshev equioscillation",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Completely absent from fig_II_08; visually explains how higher-order eLIQSS and CheQSS shape quantization error within the band."
+      "notes": "Completely absent from fig_II_08; visually explains how higher-order eLIQSS and CheQSS shape quantization error within the band.",
+      "v11_target_figures": [
+        "fig_II_08b_cheqss_eliqss_bands_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/qss_implizit.svg",
@@ -937,7 +1081,10 @@
       "didactic_content_lost": "partial_loss - transversal vs grazing is in fig_II_05 Panel A, but QSS2/QSS3 quadratic/cubic polynomial near-miss vs double-root band grazing is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Important for QSS2-4 root-finding robustness (subnormal discriminant/Sturm isolation in ch17); fig_II_05 Panel A only shows generic scalar guards."
+      "notes": "Important for QSS2-4 root-finding robustness (subnormal discriminant/Sturm isolation in ch17); fig_II_05 Panel A only shows generic scalar guards.",
+      "v11_target_figures": [
+        "fig_II_05_hermite_ulp_bracket_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/qss_ordnung.svg",
@@ -947,7 +1094,10 @@
       "didactic_content_lost": "omitted - analytical first threshold crossing time and normalized local quantization defect (t/t1)^p across QSS1-QSS4",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "fig_II_07 Panel A plots QSS1-4 trajectories over [0, 3], obscuring the polynomial local error shapes and first-crossing root geometry (Sec. 9.3)."
+      "notes": "fig_II_07 Panel A plots QSS1-4 trajectories over [0, 3], obscuring the polynomial local error shapes and first-crossing root geometry (Sec. 9.3).",
+      "v11_target_figures": [
+        "fig_II_07_qss1_4_polynomial_segments_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/qss_varianten.svg",
@@ -957,7 +1107,10 @@
       "didactic_content_lost": "omitted - relative quantum with absolute floor (Panel A) and synchronized group-QSS polynomial threshold trigger (Panel B)",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Missing from fig_II_08 and fig_II_07; explains logarithmic/relative quantization floor and group-QSS synchronization."
+      "notes": "Missing from fig_II_08 and fig_II_07; explains logarithmic/relative quantization floor and group-QSS synchronization.",
+      "v11_target_figures": [
+        "fig_II_08_liqss_mliqss_equilibria_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/qss_zelle.svg",
@@ -967,7 +1120,10 @@
       "didactic_content_lost": "omitted - CQSS1 centered cell holding vs BQSS1 backward equilibrium holding vs exact exponential",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "fig_II_07 Panel B only shows a text error-box for cqss1 zero-time cycle; lacks the visual comparison of CQSS1 cell-centering vs BQSS1."
+      "notes": "fig_II_07 Panel B only shows a text error-box for cqss1 zero-time cycle; lacks the visual comparison of CQSS1 cell-centering vs BQSS1.",
+      "v11_target_figures": [
+        "fig_II_07b_qss_coupled_cells_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/rc_schaltung.svg",
@@ -977,7 +1133,10 @@
       "didactic_content_lost": "omitted - RC circuit diagram with polarity and reference arrow conventions (U, R, C, i, R*i, u, 0V)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Mapped to fig_I_01/04/05, none of which include any circuit schematic; must be restored for Band I ch02/ch08."
+      "notes": "Mapped to fig_I_01/04/05, none of which include any circuit schematic; must be restored for Band I ch02/ch08.",
+      "v11_target_figures": [
+        "fig_I_02_fbd_circuits_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/steifigkeit.svg",
@@ -987,7 +1146,10 @@
       "didactic_content_lost": "partial_loss - fast/slow sum-difference modes s/c0, d/c0 and implicit vs unstable explicit Euler at h=3ms omitted from I.1/I.4/I.5, partially covered in fig_I_07 Panel B",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Bad mapping in migration_matrix.csv (mapped to I.1/04/05 instead of I.7); fig_I_07 Panel B covers Euler instability on a single ODE, not fast+slow two-mode separation."
+      "notes": "Bad mapping in migration_matrix.csv (mapped to I.1/04/05 instead of I.7); fig_I_07 Panel B covers Euler instability on a single ODE, not fast+slow two-mode separation.",
+      "v11_target_figures": [
+        "fig_I_07b_c05_boundary_layer_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/studie_ball.svg",
@@ -997,7 +1159,10 @@
       "didactic_content_lost": "omitted - bouncing ball post-reset guard trajectory showing ascending branch vs target descending impact and unreset floor penetration",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Duplicate/refined version of rueckkehr.svg; mapped to fig_III_03 which does not include the bouncing ball at all."
+      "notes": "Duplicate/refined version of rueckkehr.svg; mapped to fig_III_03 which does not include the bouncing ball at all.",
+      "v11_target_figures": [
+        "fig_I_09_hybrid_saltation_filippov_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/studie_c05.svg",
@@ -1007,7 +1172,10 @@
       "didactic_content_lost": "partial_loss - C05 3 switches on seconds scale covered in fig_I_09 Panel B, but 3 us initial boundary-layer zoom is omitted everywhere in v10",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Without the microsecond zoom, students cannot see the fast relaxation layer tau = 0.37 us in C05."
+      "notes": "Without the microsecond zoom, students cannot see the fast relaxation layer tau = 0.37 us in C05.",
+      "v11_target_figures": [
+        "fig_I_07b_c05_boundary_layer_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/studie_c07kurven.svg",
@@ -1037,7 +1205,10 @@
       "didactic_content_lost": "omitted - 2D 17x17 cavity velocity magnitude maps (D2Q9 vs FNO vs absolute error highlighting top-lid boundary frame)",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Part of the omitted 2D cavity field visualizations in Band III ch27."
+      "notes": "Part of the omitted 2D cavity field visualizations in Band III ch27.",
+      "v11_target_figures": [
+        "fig_III_05_cp2_stream_vorticity_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/studie_cp2seil.svg",
@@ -1057,7 +1228,10 @@
       "didactic_content_lost": "omitted - 2D signed speed-error field maps on 15x15 interior cavity cells across 3 operator variants on symlog scale",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P3",
-      "notes": "v9 specific experiment; in v11, illustrate 2D spatial error patterns on the verified M4 operators in ch30."
+      "notes": "v9 specific experiment; in v11, illustrate 2D spatial error patterns on the verified M4 operators in ch30.",
+      "v11_target_figures": [
+        "fig_III_05_cp2_stream_vorticity_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/studie_fno_kavitaet_profile.svg",
@@ -1087,7 +1261,10 @@
       "didactic_content_lost": "omitted - sensitivity of string FNO RMS error to pluck position and retained Fourier mode count",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Mode-count ablation should be restored as part of individual FNO family explanation in ch30 (DID-004)."
+      "notes": "Mode-count ablation should be restored as part of individual FNO family explanation in ch30 (DID-004).",
+      "v11_target_figures": [
+        "fig_III_08_fno_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/studie_kontakte.svg",
@@ -1107,7 +1284,11 @@
       "didactic_content_lost": "omitted - geometric single-step tangent prediction + radial normal projection onto circle manifold (Panel A) and RATTLE O(h^2) phase error (Panel B)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "fig_I_08 and fig_II_04 only show multi-step drift/energy curves and completely omit the single-step tangential-projection geometric diagram (Sec. 9.3 priority!)."
+      "notes": "fig_I_08 and fig_II_04 only show multi-step drift/energy curves and completely omit the single-step tangential-projection geometric diagram (Sec. 9.3 priority!).",
+      "v11_target_figures": [
+        "fig_II_04_rattle_manifold_projection_v11",
+        "fig_I_08_rattle_projection_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_fno.svg",
@@ -1117,7 +1298,10 @@
       "didactic_content_lost": "omitted - plucked triangle string vs 8-mode FNO truncation + smooth vs non-smooth grid-convergence plateau",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P1",
-      "notes": "Core pedagogical illustration of spectral truncation bias on non-smooth initial data; replaced in fig_III_08 by aggregate model comparison only (DID-004)."
+      "notes": "Core pedagogical illustration of spectral truncation bias on non-smooth initial data; replaced in fig_III_08 by aggregate model comparison only (DID-004).",
+      "v11_target_figures": [
+        "fig_III_08_fno_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_fno_physik.svg",
@@ -1127,7 +1311,10 @@
       "didactic_content_lost": "omitted - per-mode learned wave speed deviations and physics-informed FNO error reduction across seeds",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Should be superseded by dedicated Physics-structured / Modal operator explanation and architecture diagram in ch30 (DID-004)."
+      "notes": "Should be superseded by dedicated Physics-structured / Modal operator explanation and architecture diagram in ch30 (DID-004).",
+      "v11_target_figures": [
+        "fig_III_08_modal_physics_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_lbm.svg",
@@ -1137,7 +1324,10 @@
       "didactic_content_lost": "omitted - 2D cavity velocity-vector startup field after 500 steps (Panel A) and analytical Couette channel linear profile check (Panel B)",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "fig_II_11 Panel B only plots mass conservation error; omits both the 2D flow field and the fundamental Couette analytical verification plot!"
+      "notes": "fig_II_11 Panel B only plots mass conservation error; omits both the 2D flow field and the fundamental Couette analytical verification plot!",
+      "v11_target_figures": [
+        "fig_II_11b_lbm_cavity_couette_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_mol.svg",
@@ -1147,7 +1337,10 @@
       "didactic_content_lost": "partial_loss - 1D heat error convergence is in fig_I_10 Panel B, but Panel B periodic square-wave advection comparison (numerical diffusion vs dispersion) is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Square-wave advection illustrates finite-volume flux-limiter / upwind diffusion vs dispersion far more clearly than smooth Gaussian wave propagation alone."
+      "notes": "Square-wave advection illustrates finite-volume flux-limiter / upwind diffusion vs dispersion far more clearly than smooth Gaussian wave propagation alone.",
+      "v11_target_figures": [
+        "fig_I_10_mol_fvm_fem_cfl_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_physiklayer.svg",
@@ -1157,7 +1350,10 @@
       "didactic_content_lost": "omitted - multi-step physics-layer mode-3 evolution (preserving vs zeroing velocity) and resolution-transfer error on 113/129/241 grids",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P2",
-      "notes": "Illustrates autoregressive state-interface consistency and discretization invariance for ch30/ch31 (DID-004)."
+      "notes": "Illustrates autoregressive state-interface consistency and discretization invariance for ch30/ch31 (DID-004).",
+      "v11_target_figures": [
+        "fig_III_08_modal_physics_architecture_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_qss.svg",
@@ -1167,7 +1363,10 @@
       "didactic_content_lost": "omitted - QSS1 continuous x(t) vs piecewise-constant quantized output q(t) stairstep and scalar bound Delta*(1-e^{-t})",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "fig_II_07 Panel A plots QSS1-QSS4 curves together without showing the fundamental x(t) vs q(t) stairstep pair or the analytical error bound!"
+      "notes": "fig_II_07 Panel A plots QSS1-QSS4 curves together without showing the fundamental x(t) vs q(t) stairstep pair or the analytical error bound!",
+      "v11_target_figures": [
+        "fig_II_07_qss1_4_polynomial_segments_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_rk.svg",
@@ -1177,7 +1376,11 @@
       "didactic_content_lost": "partial_loss - adaptive step sequence is preserved in fig_I_06 Panel A and fig_II_02 Panel A, but Panel B pair-difference vs true local error (estimator zero at h=1s) is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P2",
-      "notes": "Showing how an embedded error estimator can vanish or underestimate true error at specific h is a vital didactic misconception warning."
+      "notes": "Showing how an embedded error estimator can vanish or underestimate true error at specific h is a vital didactic misconception warning.",
+      "v11_target_figures": [
+        "fig_II_02_fsal_dense_lifecycle_v11",
+        "fig_I_06a_stage_dag_blindspot_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/t1_stern.svg",
@@ -1187,7 +1390,10 @@
       "didactic_content_lost": "partial_loss - Panel A D2Q9 velocity star is preserved in fig_II_11 Panel A, but Panel B upper moving lid boundary missing incoming populations (4,7,8) is omitted",
       "recommended_action": "restore_redesign",
       "priority": "P1",
-      "notes": "Without Panel B, students cannot see which distribution functions are unknown after streaming at the moving lid (Sec. 9.3 'LBM streaming' & 'Boundary conditions')."
+      "notes": "Without Panel B, students cannot see which distribution functions are unknown after streaming at the moving lid (Sec. 9.3 'LBM streaming' & 'Boundary conditions').",
+      "v11_target_figures": [
+        "fig_II_11_d2q9_collide_stream_bc_v11"
+      ]
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/wahl_und_zeuge.svg",
