@@ -946,6 +946,44 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
         self.assertEqual(len(test[0]), 2000)
         self.assertEqual(prov["kind"], "published_figure_reconstruction")
 
+    def test_no_straight_double_quote_inside_texttt(self) -> None:
+        """Prevent ngerman babel active-quote ligatures inside \\texttt{...}."""
+        tex_paths = sorted((ROOT / "book" / "canonical").rglob("*.tex")) + sorted(
+            (ROOT / "book" / "masters").rglob("*.tex")
+        )
+        self.assertGreater(len(tex_paths), 0)
+        violations: list[str] = []
+        prefix = "\\texttt{"
+        for path in tex_paths:
+            text = path.read_text(encoding="utf-8")
+            idx = 0
+            length = len(text)
+            while True:
+                start = text.find(prefix, idx)
+                if start == -1:
+                    break
+                pos = start + len(prefix)
+                depth = 1
+                has_unescaped_quote = False
+                while pos < length and depth > 0:
+                    ch = text[pos]
+                    if ch == "\\":
+                        pos += 2
+                        continue
+                    if ch == '"':
+                        has_unescaped_quote = True
+                    elif ch == "{":
+                        depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                    pos += 1
+                if has_unescaped_quote:
+                    lineno = text[:start].count("\n") + 1
+                    snippet = text[start:pos]
+                    violations.append(f"{path.relative_to(ROOT)}:{lineno}: {snippet}")
+                idx = pos
+        self.assertEqual(violations, [], msg="Unescaped '\"' inside \\texttt{...}: " + "; ".join(violations))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -86,7 +86,7 @@ F\"ur eine gew\"unschte Fehlerquote $\alpha \in (0, 1)$ (z.\,B.\ $\alpha = 0{,}1
   \qquad\text{(Implementierung: \texttt{np.sort(scores)[k - 1]}).}
   \label{eq:III_9_conformal_q}
 \end{equation}
-\emph{Wichtig zur Quantilkonvention:} Ein pauschales \texttt{Quantile(..., k/n, method="higher")} weicht bei Standard-Arrays davon ab (etwa bei $n = 19, \alpha = 0{,}10$: $k = 18$, Index $\lceil 18 \cdot 18/19 \rceil = 18$, was f\"alschlich $s_{(19)}$ statt $s_{(18)}$ w\"ahlt!); f\"ur $n < (1-\alpha)/\alpha$ gilt zudem $k = n + 1$, weshalb der Kalibrator ohne ausreichende Stichprobengr\"o{\ss}e ablehnt oder konservativ $+\infty$ ausgibt.
+\emph{Wichtig zur Quantilkonvention:} Ein pauschales \texttt{Quantile(..., k/n, method=\textquotedbl{}higher\textquotedbl{})} weicht bei Standard-Arrays davon ab (etwa bei $n = 19, \alpha = 0{,}10$: $k = 18$, Index $\lceil 18 \cdot 18/19 \rceil = 18$, was f\"alschlich $s_{(19)}$ statt $s_{(18)}$ w\"ahlt!); f\"ur $n < (1-\alpha)/\alpha$ gilt zudem $k = n + 1$, weshalb der Kalibrator ohne ausreichende Stichprobengr\"o{\ss}e ablehnt oder konservativ $+\infty$ ausgibt.
 
 \begin{satzbox}[Endliche Stichprobengarantie bei Austauschbarkeit]
 \label{satz:III_9_conformal}
@@ -224,7 +224,7 @@ Ein Budget von $0{,}06$ wird somit \emph{vor} jeder Kontrollrechnung nachgewiese
 \end{algorithmus}
 
 \noindent
-Hinweis zur Ausf\"uhrung: Dieses Rollout-, UQ- und Hybrid-Listing erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e ".[operators]"} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
+Hinweis zur Ausf\"uhrung: Dieses Rollout-, UQ- und Hybrid-Listing erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
 
 \begin{lstlisting}[language=Python,caption={Rollout-Tracking, OOD-Shift, Split-Conformal-UQ und Hybrid-Fallback in \texttt{solvers/sciml/}.}]
 import torch
