@@ -15,11 +15,14 @@
     "m9_code_and_w07_repaired": "d4ef7b0",
     "m9_reviewer_i_synced": "bd912e3",
     "wp_m10_agy_01": "4b619b3",
-    "wp_m10_00_sys": "6a7a4a2"
+    "wp_m10_00_sys": "6a7a4a2",
+    "wp_m10_01_w07": "022a629",
+    "wp_m10_02": "bfd5b6e",
+    "wp_m10_03": "d1e773f"
   },
-  "last_updated_utc": "2026-12-05T01:49:03Z",
+  "last_updated_utc": "2026-12-05T02:06:55Z",
   "current_milestone": "M10",
-  "next_executable_task": "WP-M10-03",
+  "next_executable_task": "WP-M10-04",
   "resource_controller_snapshot": {
     "timestamp_utc": "2026-12-05T01:49:03Z",
     "effective_state": "YELLOW",
@@ -447,13 +450,13 @@
           "verification_report": "docs/quality/didactic_excellence/reviews/wp_m10_agy_01_verification.md"
         },
         "WP-M10-01": {
-          "status": "awaiting_verification",
+          "status": "awaiting_reverification",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "note": "Completed Band I (00_frontmatter, ch01-ch10, appE_band1*, appE_band1_p1*) math/didactic deepening in ea96129 (ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e); resolved all 29 non-visual Band I / appE_band1 confirmed findings (24 M8-B1* + 5 V11-CLOUD-001/012..015) plus Wave-3 pair-review fixes PAIR-I-01..10; 11 Band I visual_engineering findings remain confirmed for M11; awaiting independent verification (Reviewer A, B, H, K).",
-          "commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
+          "note": "Band I deepening (ea96129) audited in reviews/wp_m10_12_verification.md (CHANGES_REQUESTED on 2 source defects + ch05:335 precision/tests; 26/29 + PAIR-I-01..10 verified); W07 surgical repairs committed in 022a629 (ch01:298/ch09:103 \\textquotedbl{}, ch10:165 FEM sign, ch05:335 Verlet closed-form precision & 10/10 tests in tests/test_pr106_codex_energy.py); awaiting independent W07 reverification (PDF W08 gate deferred to M13).",
+          "commit": "022a629abf7a14b0d28f009fa4f282f608843ab0",
           "implementation_status": "completed",
-          "local_verification_status": "awaiting_verification",
+          "local_verification_status": "awaiting_reverification",
           "release_ready_status": false,
           "resolved_findings": [
             "M8-B1A-002",
@@ -497,16 +500,17 @@
             "PAIR-I-08",
             "PAIR-I-09",
             "PAIR-I-10"
-          ]
+          ],
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m10_12_verification.md"
         },
         "WP-M10-02": {
-          "status": "awaiting_verification",
+          "status": "verified_locally_open_pdf_gate",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "note": "Completed Band II (00_frontmatter, ch11-ch22, appE_band2*, appE_band2_p1*) math/algorithmic deepening in bfd5b6e (bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba); resolved all 32 non-visual Band II / appE_band2 confirmed findings (26 M8-B2* + 6 V11-CLOUD-009..011/016..018) plus Wave-3 pair-review fixes PAIR-II-01..11; 11 Band II visual_engineering findings remain confirmed for M11; awaiting independent verification (Reviewer A, C, D, K).",
+          "note": "Verified locally (32/32 non-visual Band II findings + PAIR-II-01..11 verified in reviews/wp_m10_12_verification.md at bfd5b6e); 11 Band II visual_engineering findings remain confirmed for M11; final PDF typography gate W08 remains open until M13 rebuild.",
           "commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
           "implementation_status": "completed",
-          "local_verification_status": "awaiting_verification",
+          "local_verification_status": "verified_locally_open_pdf_gate",
           "release_ready_status": false,
           "resolved_findings": [
             "M8-B2A-001",
@@ -554,13 +558,61 @@
             "PAIR-II-09",
             "PAIR-II-10",
             "PAIR-II-11"
-          ]
+          ],
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m10_12_verification.md",
+          "pdf_rebuild_status": "deferred_resource_orange"
         },
         "WP-M10-03": {
-          "status": "pending",
+          "status": "awaiting_verification",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "note": "Prerequisites (WP-M9-05-CTRL, WP-M10-AGY-01) satisfied; UNLOCKED on rev/m10-math-didactics."
+          "commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_verification",
+          "release_ready_status": false,
+          "resolved_findings": [
+            "M8-B1B-018",
+            "M8-B3A-001",
+            "M8-B3A-002",
+            "M8-B3A-004",
+            "M8-B3A-005",
+            "M8-B3A-007",
+            "M8-B3A-008",
+            "M8-B3A-010",
+            "M8-B3A-011",
+            "M8-B3A-012",
+            "M8-B3A-014",
+            "M8-B3A-015",
+            "M8-B3A-016",
+            "M8-B3A-017",
+            "M8-B3A-018",
+            "M8-B3A-019",
+            "M8-B3A-020",
+            "M8-B3A-024",
+            "M8-B3B-001",
+            "M8-B3B-002",
+            "M8-B3B-003",
+            "M8-B3B-004",
+            "M8-B3B-005",
+            "M8-B3B-006",
+            "M8-B3B-007",
+            "M8-B3B-012",
+            "M8-B3B-013",
+            "M8-B3B-014",
+            "V11-CLOUD-002",
+            "V11-CLOUD-003",
+            "V11-CLOUD-004",
+            "V11-CLOUD-005",
+            "V11-CLOUD-006",
+            "V11-CLOUD-007",
+            "V11-CLOUD-008",
+            "V11-CLOUD-027",
+            "V11-CLOUD-028",
+            "V11-CLOUD-029",
+            "V11-CLOUD-030",
+            "V11-CLOUD-031"
+          ],
+          "note": "Completed Band III (00_frontmatter, ch23-ch34), Appendices (appA, appC, appD, appE_band3*, appE_loesungen), and operators.py deepening in d1e773f (10 NO families DID-004, M8-B3B-007 P0 KKT, V11-CLOUD-003/005/008, V11-CLOUD-027..031, M8-B1B-018, M8-B3A-*, M8-B3B-*); 6 Band III visual_engineering findings remain confirmed for M11; M8-B3A-023 (appB:238,248 C21 RLC ODEs) and V11-CLOUD-025 (gate_laboratory M12) remain confirmed; awaiting independent verification."
         },
         "WP-M10-04": {
           "status": "pending"
@@ -652,8 +704,8 @@
       }
     }
   },
-  "implementation_status": "m9_completed_m10_unlocked",
-  "local_verification_status": "m9_verified_locally_open_pdf_gate",
+  "implementation_status": "m10_band1_2_3_implemented",
+  "local_verification_status": "m10_band2_verified_band1_w07_and_band3_awaiting_verification",
   "release_ready_status": false,
   "release_blockers": [
     {
@@ -758,9 +810,18 @@
       "implementation_status": "m9_completed_m10_unlocked",
       "local_verification_status": "m9_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T01:49:03Z",
+      "git_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
+      "current_milestone": "M10",
+      "next_executable_task": "WP-M10-03",
+      "implementation_status": "m9_completed_m10_unlocked",
+      "local_verification_status": "m9_verified_locally_open_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
+  "last_reconciled_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "awaiting_verification",
