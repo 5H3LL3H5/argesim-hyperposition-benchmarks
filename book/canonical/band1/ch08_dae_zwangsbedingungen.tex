@@ -363,7 +363,7 @@ print(f"Reversibility err: dq={math.dist(qr, q0):.3e}, dv={math.dist(vr, v0):.3e
 
 \begin{laborbox}[Rechenlabor: DAE-Bindungen, singul\"are St\"orung und RATTLE-Phase]
 Das ausf\"uhrbare Labor \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{dae\_pendel.py}} verifiziert f\"unf unabh\"angige Pr\"ufaufgaben (sowie vertiefte DAE-Tests in \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}/}, \texttt{\mbox{tests}/\allowbreak\mbox{test\_dae.py}} und \texttt{\mbox{tests}/\allowbreak\mbox{test\_verif\_m2\_solvers.py}}). Das gezielte Drift-/RATTLE-Mini-Experiment liegt unter \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me06\_dae\_constraint\_drift}/}:
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item \textbf{RC-DAE:} Exakte R\"uckw\"arts-Euler-L\"osung ($U_1 = 0{,}238095238\,\unit{V}$, $I_1 = 2{,}380952381\,\unit{mA}$) gepr\"uft bis auf wenige ULPs.
   \item \textbf{Kraftfreier Rotor (\texttt{rattle}):} Bei $\ell = 1\,\unit{m}$, $\abs{\statevec{v}} = 1\,\unit{m/s}$ bis $T = 1\,\unit{s}$ bleiben $\abs{\norm{\statevec{q}} - 1} \le 8\,\macheps$ und $\abs{\statevec{q}\transpose \statevec{v}} \le 16\,\macheps$. Der Phasenfehler betr\"agt bei $\hstep = 0{,}1\,\unit{s}$ exakt $+0{,}00167421\,\unit{rad}$ (Budget $0{,}00169198\,\unit{rad}$) und sinkt bei $\hstep = 0{,}05\,\unit{s}$ auf $+0{,}00041714\,\unit{rad}$ --- ein Verh\"altnis von $4{,}014 \approx 2^2$, das die quadratische Konvergenzordnung belegt!
   \item \textbf{Nichtlinearer Bindungsast ($z^2 + y - 1 = 0$):} Vergleich von $5$ Newton-Schritten mit der ausl\"oschungsfreien Wurzel bei $\hstep = 0{,}5$: $y = 0{,}390388203$, $z = 0{,}780776406$ gegen\"uber exaktem ODE-Ast $z(0{,}5) = 0{,}75$, $y(0{,}5) = 0{,}4375$.
@@ -377,8 +377,9 @@ Das ausf\"uhrbare Labor \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\al
 \label{sec:I_8_schluss}
 % =============================================================================
 
+\enlargethispage{1.5\baselineskip}%
 \begin{fehlerquelle}[Typische Fehlerquellen bei DAEs und Zwangsbedingungen]
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item \textbf{Naive Index-3-Diskretisierung:} Die direkte Anwendung von \texttt{RK45} oder Standard-\texttt{BDF} auf ein unreduziertes Index-$3$-System scheitert an singul\"aren Iterationsmatrizen und Ordnungsverlust.
   \item \textbf{Vergessene Geschwindigkeits- oder Beschleunigungsbindung beim Start:} Erf\"ullt ein Startpunkt nur $\norm{\statevec{q}_0} = \ell$, hat aber eine radiale Geschwindigkeitskomponente $\statevec{q}_0\transpose \statevec{v}_0 \neq 0$, bricht ein konsistenter DAE-Solver sofort bei $t_0$ ab.
   \item \textbf{Unsymplektische Projektion bei Langzeitsimulation:} Eine reine Schrittweitenreduktion eines nicht-symplektischen L\"osers verhindert auf langen Horizonten weder Phasendrift noch schleichenden Energieverlust bzw.\ -gewinn.
@@ -390,8 +391,11 @@ Das ausf\"uhrbare Labor \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\al
 Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben der exakten Einhaltung der Zwangsbedingungen die Phasenraumstruktur bewahrt und der physikalische Energiefehler unter geeigneten Voraussetzungen langfristig beschr\"ankt bleiben soll (ohne exakte Konservierung von $E$), ist die symplektische Projektion mit \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
 \end{merksatz}
 
+\enlargethispage{2.5\baselineskip}%
+{\tcbset{before skip=4pt,after skip=4pt,top=4pt,bottom=4pt}%
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}%
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item Warum kann bei einem Index-$3$-Pendel die Anfangsgeschwindigkeit nicht beliebig gew\"ahlt werden, obwohl der Ortsvektor auf dem Kreis liegt?
   \item \begin{samepage}Was unterscheidet das DAE-Newton-System $\statevec{F}_{\statevec{y}} + (\alpha_0/\hstep)\statevec{F}_{\tdot{\statevec{y}}}$ strukturell von der ODE-Matrix \mbox{$\eye - \hstep\gamma\jac$?}\end{samepage}
   \item Weshalb reicht beim RATTLE-Integrator eine reine Ortsprojektion auf den Kreis ohne zweite Geschwindigkeitsprojektion nicht aus?
@@ -402,8 +406,10 @@ Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbeding
 Ausgehend von semi-expliziten DAEs und der Residualform haben wir den Differentiationsindex definiert und am kartesischen Pendel von Index~$3$ bis auf Index~$1$ durchdifferenziert. Wir haben gesehen, warum unreduzierte Index-$1$-Formulierungen zu Constraint Drift f\"uhren, wie Baumgarte-Stabilisierung die Fehlerdynamik kritisch d\"ampft (inklusive ihres Stabilit\"ats-Jordan-Blocks) und wie das symplektische \texttt{RATTLE}-Verfahren Ort und Geschwindigkeit geometrisch exakt auf der Mannigfaltigkeit h\"alt. Im n\"achsten \kapref{ch:I_9} untersuchen wir, was geschieht, wenn Zwangsbedingungen oder Bewegungsgesetze sich w\"ahrend der Simulation schlagartig \"andern --- die hybriden Systeme.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.8]
-\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
+\setlength{\smallskipamount}{1pt}%
+\setlength{\medskipamount}{1pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
 \begin{aufgabe}[Basis]{Konsistente Anfangsbedingungen im RC-Kreis}
 \label{ex:I_8_1}
@@ -445,4 +451,4 @@ F\"ur die kritisch ged\"ampfte Baumgarte-Gleichung~\eqref{eq:I_8_baumgarte} mit 
 \loesungsverweis{sol:I_8_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}

@@ -533,22 +533,26 @@ Alle in diesem Kapitel gezeigten Verifikationsl\"aufe basieren auf \texttt{arges
 % ------------------------------------------------------------------
 % LEVEL H: Verstaendnisfragen, Zusammenfassung und Uebungen
 % ------------------------------------------------------------------
+\enlargethispage{2.2\baselineskip}%
+{\tcbset{before skip=4pt,after skip=4pt,top=4pt,bottom=4pt}%
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}%
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item Warum besitzt die D2Q9-BGK-Methode im Vergleich zu impliziten FDM/FEM-L\"osern keinen globalen Druck-Poisson-Schritt, und welche Gr\"o{\ss}e muss daf\"ur klein bleiben?
   \item Weshalb taucht in der Chapman-Enskog-Viskosit\"atsrelation $\nuL = \csound^2(\tauL - \frac{1}{2})$ der diskrete Abzug $-\frac{1}{2}$ auf, und warum widerspricht eine kontinuierliche Hilfs-ODE $\dot{f} = (G(f)-f)/\Delta t$ dieser Skalenbeziehung?
   \item Worin liegt der konzeptionelle Unterschied zwischen Pull-Streaming (\texttt{cavity\_d2q9.cpp}) und Push-Streaming (Algorithmus~\ref{alg:II_11_d2q9_step}) bez\"uglich Lese- und Schreibzugriffen im Speicher?
   \item Warum zerst\"ort eine naive \texttt{equilibrium}-Randbedingung am bewegten Deckel einer geschlossenen Kavit\"at die Massenerhaltung, w\"ahrend Halbweg-Bounce-Back mit Ladd-Korrektur die Gesamtmasse auf Maschinengenauigkeit erh\"alt?
 \end{enumerate}
 
-\needspace{8\baselineskip}
+\needspace{4\baselineskip}
 \subsection*{Zusammenfassung}\nopagebreak
 In diesem Kapitel wurden klassische PDE-Datenstrukturen (Geisterzellen, masselose Randknoten, FEM-Massenlumping, spektrale DST-I-Poisson-L\"oser mit Thom-Rand) der mesoskopischen D2Q9-Lattice-Boltzmann-Methode gegen\"ubergestellt. Aus den Isotropiebedingungen bis zur vierten Ordnung und der Chapman-Enskog-Entwicklung folgt direkt $\nuL = \frac{1}{3}(\tauL - \frac{1}{2})$ samt Bedingung positiver Gitterviskosit\"at $\tauL > \frac{1}{2}$ (was jedoch nicht allein gen\"ugt: ohne Mach-Begrenzung oder MRT/Entropic-Operator k\"onnen nahe $\tauL \to 0{,}5$ negative Populationen und Oszillationen auftreten). Entscheidend f\"ur die physikalische Konsistenz ist nicht allein die Kollision im Innern, sondern die Massen- und Impulsbilanz am Rand: W\"ahrend eine naive \texttt{equilibrium}-Vorgabe auf dem $65^2$-Gitter $9{,}23\,\%$ Masse verliert, bleibt Halbweg-Bounce-Back mit Ladd-Impulskorrektur auf $\mathcal{O}(10^{-14})$ exakt konservativ und Zou-He bis auf $\mathcal{O}(10^{-5})$--$\mathcal{O}(10^{-4})$ Eckenartefakte stabil.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.11]
-\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}%
-\setlength{\medskipamount}{3pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=1pt}%
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
+\setlength{\smallskipamount}{1pt}%
+\setlength{\medskipamount}{1pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
 \begin{aufgabe}[Basis]{Isotropiepr\"ufung der D2Q9-Gewichte}
 \label{ex:II_11_1}
@@ -576,4 +580,4 @@ Leiten Sie analog zu \glref{eq:II_11_zouhe_rho}--\glref{eq:II_11_zouhe_f8} die Z
 Beweisen Sie allgemein f\"ur eine vollst\"andig umschlossene $N \times N$-Kavit\"at mit beliebiger horizontaler Deckelgeschwindigkeit $U_{\mathrm{lid}}$ (unten/links/rechts ruhend), dass ein vollst\"andiger Kollisions- und Bounce-Back-Streaming-Zyklus nach Algorithmus~\ref{alg:II_11_d2q9_step} die Gesamtmasse $M(t) = \sum_{x,y}\sum_{k=0}^{8} f_k(x,y,t)$ exakt erh\"alt, sofern die Ecken konsistent behandelt werden. Welche Zusatzbedingung gilt am rechten/linken Eckpunkt des Deckels? \loesungsverweis[II]{sol:II_11_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}

@@ -1883,15 +1883,19 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
     dc.add_box(526, 426, 190, 144, "Dauerquelle (C19R)", ("Paket-Alter a ~ U[0,t]", "E[X]=0,5v_x t = 4,32m", "\u03c3_y \u221d \u221a(D_y t)", "= 0,657 m"), role="blue")
     dc.add_box(734, 426, 184, 144, "Einzelpuls (t = 0)", ("einzelnes Paket a = t", "E[X]=v_x t = 8,64m", "\u03c3_y = \u221a(2D_y t)", "= 0,930 m"), role="orange", dashed=True)
 
-    for x, role, lbl, dashed in (
-        (24, "blue", "Feste Zentren / Dauerquelle", False),
-        (280, "orange", "Feste Kanten / Quelle", False),
-        (510, "green", "Peaceman-Bohrloch r_e", False),
-        (726, "orange", "Einzelpuls / r_e (gestr.)", True),
+    for x, role, lbl, dashed, shape in (
+        (16, "blue", "Feste Zentren / Dauerquelle", False, "rect"),
+        (264, "orange", "Feste Kanten / Quelle", False, "rect"),
+        (470, "green", "Zelle \u0394x / Brunnen", False, "rect"),
+        (648, "blue", "Peaceman r_e", True, "circle"),
+        (786, "orange", "Einzelpuls (t = 0)", True, "rect"),
     ):
         stroke, fill = ROLE_COLORS[role]
-        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
-        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
+        if shape == "circle":
+            dc.circles.append(CircleItem(x + 10, 632, 9.0, fill="#FFFFFF", stroke=stroke, lw=2.0, dashed=dashed, z=3))
+        else:
+            dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(x + 26, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 
@@ -2024,7 +2028,18 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
         role="green",
         badge="CP2-FAZIT",
     )
-    dc.add_grammar_legend(632)
+    for x, role, lbl, kind in (
+        (18, "blue", "Referenz |u| / Prim\u00e4rwirbel", "rect"),
+        (256, "orange", "FNO-Fehler / Deckel U\u2080 / Ecke", "rect"),
+        (522, "green", "Sekund\u00e4rwirbel S_L, S_R / Fazit", "rect"),
+        (816, "ink", "Vektorpfeil", "arrow"),
+    ):
+        if kind == "arrow":
+            dc.lines.append(LineItem([(x, 632), (x + 22, 632)], color=PALETTE["ink"], lw=2.0, arrow_end=True, z=3))
+        else:
+            stroke, fill = ROLE_COLORS[role]
+            dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=False, z=3))
+        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 
@@ -2083,7 +2098,15 @@ def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
     dc.add_polyline([(340, 549), (125, 549), (125, 476)], role="green", arrow_end=True, label="d_hat", label_pos=(220, 535))
     dc.add_polyline([(353, 508), (353, 476)], role="green", arrow_end=True, label="x_hat", label_pos=(384, 492))
 
-    dc.add_grammar_legend(632)
+    for x, role, lbl, dashed in (
+        (18, "blue", "Exakter Puls / Ziel x_ref", False),
+        (238, "orange", "3s-ZOH / W\u00e4chter (gestr.)", True),
+        (480, "green", "MPC (N=25) / 6D-Beobachter", False),
+        (748, "purple", "Anlage C13 / u_app, y_k", False),
+    ):
+        stroke, fill = ROLE_COLORS[role]
+        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(x + 26, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 

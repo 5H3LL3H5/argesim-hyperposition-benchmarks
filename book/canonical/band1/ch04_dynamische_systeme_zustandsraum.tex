@@ -412,6 +412,7 @@ Um zu quantifizieren, bis zu welcher Auslenkung die lineare N\"aherung $\sin\var
 
 \begin{table}[htbp]
   \centering
+  \footnotesize\renewcommand{\arraystretch}{0.88}
   \caption{Divergenz zwischen nichtlinearem Pendel und Kleinwinkel-Linearisierung nach $\tend = 10{,}0\unit{s}$ (\texttt{solve\_c07}, $d = 0{,}2\unit{N\,s/m}$, $m = 1{,}02\unit{kg}$).}
   \label{tab:I_4_linearisierung}
   \begin{tabular}{@{}rrrr@{}}
@@ -430,8 +431,9 @@ Bei $\varphi_0 = 5^\circ$ betr\"agt die Abweichung nach zehn Sekunden nur $0{,}0
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_4_abschluss}
 
+\enlargethispage{1.5\baselineskip}%
 \begin{fehlerquelle}[Typische Fehlerquellen im Zustandsraum]
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item \textbf{Verrutschter Index bei Ordnungsreduktion:} Vertauscht man in Python \texttt{state[0]} und \texttt{state[1]}, wird pl\"otzlich der Ort nach der falschen Komponente abgeleitet. Pr\"ufen Sie \texttt{rhs} stets gegen ein einfaches Testpolynom (wie in \texttt{ordnungsreduktion.py}).
   \item \textbf{Vertrauen auf Linearisierung fern vom Gleichgewicht:} Die Jacobi-Matrix $\jac(\statevec{y}^\ast)$ beschreibt nur infinitesimale St\"orungen um $\statevec{y}^\ast$ und \"ubersieht globale Effekte wie die Separatrix oder Frequenzverschiebung.
   \item \textbf{Fehlschluss bei $\operatorname{Re}(\lambda) = 0$:} An nicht-hyperbolischen Zentren kann die Linearisierung keine Entscheidung \"uber asymptotische Stabilit\"at oder Instabilit\"at des nichtlinearen Systems treffen.
@@ -443,7 +445,7 @@ Erf\"ullt ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt,topsep=1pt]
   \item Wie verwandelt man ein nichtautonomes System $\tdot{y} = -y + \cos(t)$ in ein autonomes System zweiter Dimension?
   \item Warum versagt der Eindeutigkeitsbeweis von Picard--Lindel\"of bei $\tdot{y} = 2\sqrt{\abs{y}}$, $y(0) = 0$?
   \item Weshalb k\"onnen sich zwei L\"osungskurven im Phasenraum $(q, v)$ eines autonomen Feder-Masse-D\"ampfers nicht schneiden, obwohl derselbe Ort $q = 0$ zweimal pro Periode durchlaufen wird?
@@ -452,11 +454,14 @@ Erf\"ullt ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})
 \subsection*{Zusammenfassung}
 Durch Ordnungsreduktion (\satzref{satz:I_4_ordnungsreduktion}) wird jede aufgel\"oste Differentialgleichung $r$-ter Ordnung zu einem universellen System erster Ordnung $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$. Der Satz von Picard--Lindel\"of (\satzref{satz:I_4_picard}) sichert unter Lipschitz-Stetigkeit lokale Existenz, Eindeutigkeit und Gr\"onwall-Abh\"angigkeit. Um Gleichgewichte offenbaren die Eigenwerte der Jacobi-Matrix (oder Spur und Determinante in 2D) das lokale Phasenportr\"at --- die Grundlage f\"ur alle expliziten und impliziten Zeitintegratoren ab \kapref{ch:I_5}.
 
+\enlargethispage{1.8\baselineskip}%
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.4]
-\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
-\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}%
-\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
+\setlength{\smallskipamount}{1.5pt}%
+\setlength{\medskipamount}{1.5pt}%
+\setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}%
+\setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
 \begin{aufgabe}[Basis]{Ordnungsreduktion dritter Ordnung und Picard-Kontraktion}
 \label{ex:I_4_1}

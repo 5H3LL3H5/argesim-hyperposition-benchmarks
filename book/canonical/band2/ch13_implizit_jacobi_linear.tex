@@ -213,12 +213,13 @@ Drei Leitbeispiele pr\"ufen direkt das Zusammenspiel von Jacobimatrix, Newton-St
 
 \bookfigure[0.96]{../../figures/common/fig_LB_03_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-03 (Chemische Reaktionssysteme / ARGESIM~C01): Von der St\"ochiometrie und Zeitskalentrennung in Band~I \"uber steife Jacobimatrizen, \texttt{ESDIRK}/\texttt{Radau}/\texttt{BDF} (\kapref{ch:II_3}) und \texttt{LIQSS}/\texttt{mLIQSS} (\kapref{ch:II_8}) bis zur Verlustratenvariation in Band~III.}{fig:LB_03_map}
 
+\FloatBarrier
+\needspace{12\baselineskip}
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:II_3_handrechnung}
 % =============================================================================
 
-\FloatBarrier
 \begin{rechenbeispiel}[2$\times$2 vereinfachtes Newton-Verfahren mit 1 LU-Faktorisierung]
 \label{bsp:II_3_newton_fd}
 Wir l\"osen einen steifen R\"uckw\"arts-Euler-Schritt ($\hstep = 0{,}1\unit{s}$) f\"ur das gekoppelte System
@@ -293,7 +294,7 @@ Die implizite Referenzimplementierung von \texttt{esdirk32} inklusive \texttt{\_
 
 Das folgende Python-Skript vergleicht \texttt{esdirk32} (einmal mit analytischer Jacobi-Matrix, einmal mit automatischen zentralen finiten Differenzen) gegen explizites \texttt{rk45} auf einem steifen Folgeregler $\tdot{y} = -1000(y - \cos t) - \sin t$, $y(0) = 0$ (exakte L\"osung $y(t) = \cos t - \mathrm{e}^{-1000 t}$):
 
-\needspace{12\baselineskip}
+\needspace{5\baselineskip}
 \begin{lstlisting}[language=Python,label={lst:II_3_folgeregler},aboveskip=4pt,belowskip=4pt,lineskip=-0.6pt,caption={Steifer Folgeregler: Vergleich von rk45 und esdirk32 (FD vs. analytischer Jacobi).}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem

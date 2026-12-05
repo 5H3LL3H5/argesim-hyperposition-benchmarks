@@ -283,7 +283,7 @@ if __name__ == "__main__":
   \centering
   \caption{Spur der kausalen Mealy-Relaiskette (\texttt{length=4}, \texttt{start=2}) sowie Tie-Break-Invarianz.}
   \label{tab:II_6_experiment}
-  \scriptsize
+  \scriptsize\renewcommand{\arraystretch}{0.86}
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lllll@{}}
     \toprule
@@ -304,7 +304,7 @@ if __name__ == "__main__":
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Fehlerquellen in DES- und DEVS-Implementierungen]
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item \textbf{Gleitkomma-Zeitstempel bei engen Takten oder gro{\ss}er Uhrzeit:} Ohne \mbox{\texttt{Fraction}}-Makrozeit verschmelzen Takte bei $t_0 = 2^{30}\unit{s}$ zu identischen Werten und verletzen die Ereigniszahl.
   \item \textbf{Zeitvorschub zwischen gleichzeitigen Ausgaben:} Wenn der Koordinator bereits nach dem ersten Sender eines Zeitpunkts $t$ Teilzust\"ande zeitlich vorr\"uckt, entstehen reihenfolgeabh\"angige Scheinpulse.
   \item \textbf{Unbegrenzte Nullzeit-Schleifen (\emph{Illegitimate DEVS}):} Koppeln zwei Komponenten zyklisch mit Verz\"ogerung $+1\varepsilon$ ohne endliches $\ta > 0$, dreht der Mikroschrittz\"ahler $k \to \infty$, ohne dass die physikalische Uhr voranschreitet (Schutz: \texttt{max\_events}).
@@ -316,22 +316,26 @@ if __name__ == "__main__":
 Deterministische diskrete Simulation trennt das \emph{Wann} (Makrozeit $t \in \mathbb{Q}_{\ge 0}$) vom \emph{In welcher kausalen Reihenfolge} (Mikroschritt $k \in \N_0$): In gekoppelten DEVS-Modellen werden bei derselben Superdense-Zeit zuerst alle Ausgaben auf dem gemeinsamen Vorzustand eingesammelt und erst danach die internen, externen oder konfluenten \"Uberg\"ange ausgef\"uhrt.
 \end{merksatz}
 
+\enlargethispage{1.2\baselineskip}%
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}%
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item Warum reicht eine reine Erh\"ohung der Priorit\"at im \texttt{DesScheduler} nicht aus, um ein bereits in der Vergangenheit gelaufenes Ereignis zur\"uckzunehmen?
   \item Weshalb setzt \texttt{HyperTime.after\_finite} den Mikroschrittz\"ahler $k$ auf $0$ zur\"uck, w\"ahrend \texttt{after\_epsilon} ihn erh\"oht?
   \item Was besagt der Satz \emph{Closure under Coupling} f\"ur den Aufbau hierarchischer Simulationsmodelle?
 \end{enumerate}
 
+\enlargethispage{2.2\baselineskip}%
 \subsection*{Zusammenfassung}
 Wir haben die mathematischen und softwaretechnischen Grundlagen der ereignisdiskreten Simulation aufgebaut: Atomare und gekoppelte DEVS-Modelle samt Abschluss unter Kopplung, superdichte Zeit (\texttt{HyperTime}) auf exakten Br\"uchen, deterministische Priorit\"ats- und Sequenzordnung, Lazy Cancellation sowie kausale Relaisketten. Genau diese DEVS-Maschinerie bildet die Br\"ucke zum n\"achsten \kapref{ch:II_7}, in dem wir kontinuierliche Differentialgleichungen durch Zustandsquantisierung (QSS1--QSS4) vollst\"andig auf DEVS-Ereignisse abbilden.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.6]
-\setlength{\parskip}{2.5pt plus 0.5pt minus 0.5pt}%
-\setlength{\medskipamount}{3pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=1pt,parsep=0pt,topsep=1pt}%
+\setlength{\parskip}{0.5pt plus 0.5pt minus 0.5pt}%
+\setlength{\smallskipamount}{1pt}%
+\setlength{\medskipamount}{1pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0.5pt}%
 
-\needspace{10\baselineskip}
 \begin{aufgabe}[Basis]{\texttt{HyperTime}-Arithmetik und Bin\"araufl\"osung}
 \label{ex:II_6_1}
 Startzeitpunkt sei $t_0 = 2^{30}\unit{s}$ mit einem periodischen Reglertakt $T = 2^{-24}\unit{s}$.
@@ -378,4 +382,4 @@ Betrachten Sie zwei gekoppelte atomare DEVS-Komponenten $A$ und $B$: Immer wenn 
 \end{aufgabe}
 \end{samepage}
 
-\end{uebungsblock}
+\end{uebungsblock}}

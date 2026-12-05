@@ -396,6 +396,7 @@ OpenMP EPYC (CPU-3-Last) & $4$ & $0{,}270 \to 1{,}111$ & $2{,}542 \to 0{,}633$ &
 \bottomrule
 \end{tabularx}
 \end{table}
+\FloatBarrier
 
 Der Vergleich \emph{Zeilenstreifen gegen Spaltenstreifen} belegt eindrucksvoll das Prinzip aus \abschnref{sec:II_12_speicher}: Beide Zerlegungen senden exakt gleich viele Populationen pro Schritt ($10\,766$) zwischen exakt gleich vielen Nachbarn ($14$ Paare; im $2\times 4$-Vollversuch sind es $6140\,\mathrm{pops/step}$ zwischen $32$ Paaren, und in einer fr\"uheren Partitionsreihe erreichten Kacheln $S_8 = 1{,}06$ bzw.\ $1{,}13$). Doch beim Zeilenstreifen liegt der Halo als geschlossener Speicherblock hintereinander, w\"ahrend der Spaltenstreifen jeden Randpunkt mit Abstand $N_x$ einsammeln muss --- der gemessene Unterschied ist bei identischer Austauschmenge ($10\,766\,\mathrm{pops/step}$, $14$ Paare) mit dem Packaufwand des Datenlayouts vereinbar: Gewinn ($S_8 = 1{,}343$ gegen\"uber $S_8 = 0{,}774$). Auf dem Xeon steigt die CPU-Zeit auf das $4{,}49$-Fache ($S_4 = 0{,}396$); den Mechanismus belegt erst die kontrollierte Gegenprobe auf dem AMD~EPYC: Werden drei konkurrierende Prozesse gezielt auf CPU~$3$ gesetzt, bremst jede OpenMP-Taktbarriere das gesamte Vierer-Team von $0{,}270\,\mathrm{s}$ auf $1{,}111\,\mathrm{s}$ ($S_4$ st\"urzt von $2{,}542$ auf $0{,}633$), w\"ahrend die Affinit\"atsbindung im EPYC-Paarvergleich $S_4 = 2{,}72$ gegen\"uber $1{,}48$ liefert.
 
@@ -437,7 +438,7 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \end{fehlerquelle}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
   \item Warum erzielt SoA gegen\"uber AoS bei gro{\ss}en, speicherbandbreiten-limitierten Gittern und SIMD-Vektorisierung einen deutlichen Vorteil, w\"ahrend beide Layouts auf einem kleinen L2/L3-residenten $65^2$-Gitter nur um $1{,}8\,\%$ auseinanderliegen?
   \item Woran erkennt man anhand von $\karpflatt(p)$ im Vergleich zu einem konstanten Amdahl-$f_s$, ob wachsender Parallelisierungs-Overhead (SMT, Locks, Kommunikation) oder ein echter serieller Anteil dominiert?
   \item Warum zeigen MPI-Zeilenstreifen ($S_8 = 1{,}343$) und MPI-Spaltenstreifen ($S_8 = 0{,}774$) auf demselben $257^2$-Gitter bei exakt $10\,766$ ausgetauschten Populationen pro Schritt und $14$ Rangpaaren entgegengesetzte Speedups?
@@ -448,13 +449,15 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 Dieses Kapitel schlie{\ss}t Band~II mit der Verbindung von Hardware-Realit\"at, Skalierungsgesetzen und systematischer Softwareverifikation ab. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate), wodurch Datenlayout (AoS vs.\ SoA, Zeilen- vs.\ Spaltenstreifen) und Cache-Lokalit\"at st\"arker wirken als rohe FLOP-Zahlen. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt konstante serielle Anteile (Amdahl/\mbox{Gustafson}) sauber von wachsenden Overheads wie Python-GIL-Thrashing ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT-Effizienzverlust, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie globaler Rank-0-Kommunikation in verteilten QSS-L\"osern.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.12]
+\setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}%
+\setlength{\medskipamount}{2pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
 \begin{aufgabe}[Basis]{AoS vs.\ SoA: Speicheradressen und Strides}
 \label{ex:II_12_1}
 Ein D2Q9-Gitter habe die Gr\"o{\ss}e $N_x = 128$, $N_y = 64$.
 \begin{enumerate}
   \item[(a)] Berechnen Sie f\"ur beide Layouts \glref{eq:II_12_idx_aos}--\glref{eq:II_12_idx_soa} den linearen Index sowie die Byte-Adresse (Basis $0$, \texttt{double} $= 8\,\mathrm{B}$) von $f_5(x=10, y=3)$ und $f_5(x=11, y=3)$.
-  \needspace{4\baselineskip}
   \item[(b)] Wie viele vollst\"andige Cache-Zeilen ($64\,\mathrm{B}$) m\"ussen geladen werden, um $f_5$ entlang einer kompletten Zeile $x=0\dots 127$ zu lesen, jeweils f\"ur AoS und SoA?
 \end{enumerate}
 \loesungsverweis[II]{sol:II_12_1}

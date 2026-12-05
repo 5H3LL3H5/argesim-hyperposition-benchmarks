@@ -1884,7 +1884,7 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
 
     # Panel B: FV adjacent cells, telescopic fluxes & Minmod square wave (t1_mol.svg)
     _panel_header(fig, "B", "FVM: Teleskopfl\u00fcsse & Minmod-TVD", 494, 622, w_u, h_u)
-    ax_b = _add_rect_ax(fig, 566, 424, 364, 182, w_u, h_u, schematic=False)
+    ax_b = _add_rect_ax(fig, 584, 434, 346, 172, w_u, h_u, schematic=False)
     # Periodic square-wave advection (40 cells, CFL=0.5, 80 steps = 1 period, ch10:338)
     n_cells = 40
     cfl = 0.5
@@ -1911,14 +1911,14 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.step(xc, u_tvd, where="mid", color=GREEN, lw=2.6, label="Minmod")
     ax_b.set_xlim(0, n_cells - 1)
     ax_b.set_ylim(-0.08, 1.15)
-    ax_b.tick_params(labelsize=16.5)
-    ax_b.set_xlabel("Zelle $j$", fontsize=16.5)
-    ax_b.set_ylabel("$U_j$", fontsize=16.5)
-    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=17.0, frameon=False, columnspacing=0.5, handlelength=1.0)
+    ax_b.tick_params(labelsize=18.5)
+    ax_b.set_xlabel("Zelle $j$", fontsize=19.0)
+    ax_b.set_ylabel("$U_j$", fontsize=19.0)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.48, -0.37), ncol=3, fontsize=19.0, frameon=False, columnspacing=0.6, handlelength=1.1)
 
     # Panel C: 1D FEM hat basis functions on reference element s in [0, 1] (eq:I_10_fem)
     _panel_header(fig, "C", "FEM: Lineare Hutfunktionen $\\phi_1, \\phi_2$", 24, 290, w_u, h_u)
-    ax_c = _add_rect_ax(fig, 90, 102, 362, 174, w_u, h_u, schematic=False)
+    ax_c = _add_rect_ax(fig, 104, 110, 348, 166, w_u, h_u, schematic=False)
     xs_f = np.linspace(0.0, 1.0, 200)
     phi1 = 1.0 - xs_f
     phi2 = xs_f
@@ -1927,11 +1927,11 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.fill_between(xs_f, 0.0, np.minimum(phi1, phi2), color=LIGHT_GREEN, alpha=0.8)
     ax_c.set_xlim(0.0, 1.0)
     ax_c.set_ylim(-0.05, 1.12)
-    ax_c.tick_params(labelsize=16.5)
+    ax_c.tick_params(labelsize=18.5)
     ax_c.set_xticks([0.0, 0.5, 1.0])
-    ax_c.set_xticklabels(["$0\\,(x_1)$", "$0{,}5$", "$1\\,(x_2)$"], fontsize=16.5)
-    ax_c.set_ylabel("$\\phi_j(s)$", fontsize=16.5)
-    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=2, fontsize=17.0, frameon=False, columnspacing=0.8)
+    ax_c.set_xticklabels(["$0\\,(x_1)$", "$0{,}5$", "$1\\,(x_2)$"], fontsize=18.5)
+    ax_c.set_ylabel("$\\phi_j(s)$", fontsize=19.0)
+    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2, fontsize=19.0, frameon=False, columnspacing=0.8)
 
     # Panel D: Systematic method selection flowchart (bottom-right) (alg:I_10_selection)
     _panel_header(fig, "D", "Methodenwahl-Entscheidungsfluss", 494, 290, w_u, h_u)

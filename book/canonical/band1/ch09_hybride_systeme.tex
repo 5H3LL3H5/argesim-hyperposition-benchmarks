@@ -279,9 +279,7 @@ Das negative Vorzeichen $\partial_H q(T) < 0$ bedeutet anschaulich: Der etwas h\
 
 Das folgende Python-Listing nutzt die produktive Hybrid-Engine \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks/hybrid.py} f\"ur den springenden Ball und demonstriert sauber das Zusammenspiel von \texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold} und gerichteter Suche.
 
-\needspace{7\baselineskip}
-{\widowpenalty=10000\clubpenalty=10000
-\begin{lstlisting}[language=Python,aboveskip=4pt,caption={Springender Ball mit \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks.hybrid}.}]
+\begin{argesimlisting}[language=Python]{Springender Ball mit \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks.hybrid}.}
 from argesim_benchmarks.hybrid import HybridMode, HybridReset, StateEvent, StateThreshold, simulate_hybrid
 
 G0, RESTITUTION = 9.81, 0.85
@@ -312,8 +310,7 @@ res = simulate_hybrid(
     method="rk45",
 )
 print(f"Bounces recorded: {len(res.events)}, final time: {res.final_time:.9f} s")
-\end{lstlisting}
-}
+\end{argesimlisting}
 
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}
@@ -371,8 +368,9 @@ Saubere hybride Integration besteht aus drei strikt getrennten Schritten: ersten
 Wir haben hybride Systeme durch Modi, gerichtete W\"achter und Reset-Abbildungen formalisiert, Zeitereignisse (inklusive Gleitkomma-Taktaufl\"osung) von Zustandsereignissen abgegrenzt und mit Brent-Suche plus Extrema-Unterteilung eine robuste Ereignisdetektion aufgebaut. Die Saltationsmatrix verbindet die St\"orungsfortpflanzung \"uber Schaltschwellen hinweg, w\"ahrend Filippov-Gleiten und Zeno-Ruheschaltung hochfrequentes Chattering und unendliche Sto{\ss}h\"aufungen beherrschbar machen. Im abschlie{\ss}enden \kapref{ch:I_10} von Band~I wechseln wir von punktf\"ormigen ODE/DAE/Hybrid-Modellen zu r\"aumlich verteilten Feldern --- den partiellen Differentialgleichungen --- und entwickeln einen systematischen Wegweiser zur Auswahl des geeigneten Simulationsverfahrens.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.9]
-\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}%
+\setlength{\medskipamount}{2.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1pt,parsep=0pt,topsep=1pt}%
 
 \begin{aufgabe}[Basis]{Verlorener Flug und Teilklammer am Scheitel}
 \label{ex:I_9_1}

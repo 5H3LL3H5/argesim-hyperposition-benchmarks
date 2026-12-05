@@ -442,8 +442,8 @@ print(f"DP54: steps={res_45.stats.accepted_steps}, rej={res_45.stats.rejected_st
 Das eigenst\"andige Laborexperiment liegt unter \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{rk\_adaptiv.py}} (mit PI-Schrittweitenregler nach \glref{eq:I_6_pi_controller}) und l\"asst sich direkt mit \texttt{python3 rk\_adaptiv.py} (sowie innerhalb der Gesamtlaborpr\"ufung \texttt{python3 \mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{evaluate.py}}) ausf\"uhren.
 
 Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ mit Anfangsschritt $\hstep_0 = 0{,}8\,\unit{s}$, $\atol = 10^{-9}$ und $\rtol = 10^{-6}$ ergeben sich sowohl f\"ur das PI-gesteuerte Laborskript (\texttt{rk\_adaptiv.py}) als auch f\"ur den I-gesteuerten Paketl\"oser aus Listing~\ref{lst:I_6_rk45} (\texttt{argesim\_benchmarks.solvers}) folgende reproduzierbare Messwerte:
-\begin{center}
-{\footnotesize\setlength{\tabcolsep}{2.5pt}
+\par\smallskip{\centering
+\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.88}%
 \begin{tabularx}{\linewidth}{@{}llrr>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Implementierung} & \textbf{Verfahren} & \textbf{Akz.} & \textbf{Verw.} & \textbf{Endfehler $\abs{y_N - \mathrm{e}^{-1}}$} & \textbf{Budget / Hermite} \\
@@ -453,8 +453,7 @@ Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ m
 \texttt{argesim\_benchmarks} (I) & \texttt{rk23} & $31$ & $2$ & $\scinum{5{,}704}{-7}$ & $100$ RHS-Aufrufe \\
 \texttt{argesim\_benchmarks} (I) & \texttt{rk45} & $5$  & $1$ & $\scinum{8{,}717}{-8}$ & Hermite $\scinum{5{,}650}{-6}$ \\
 \bottomrule
-\end{tabularx}}
-\end{center}
+\end{tabularx}\par}\smallskip
 Der Unterschied bei \texttt{BS3(2)}/$38$ vs.\ \texttt{rk23}/$31$ erkl\"art sich exakt aus der Reglerstruktur: Der reine I-Regler (\glref{eq:I_6_i_controller}) vergr\"o{\ss}ert bzw.\ h\"alt die Schrittweite direkt entlang $E^{-1/3}$, w\"ahrend der ged\"ampfte PI-Regler (\glref{eq:I_6_pi_controller}) konservativer hochl\"auft und daher $7$ Schritte mehr bei entsprechend kleinerem Endfehler ben\"otigt. Die unabh\"angige Gegenprobe in \texttt{rk\_adaptiv.py} summiert die f\"uhrenden lokalen Taylor-Reste \"uber alle akzeptierten Schritte: Da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$, gilt f\"ur \texttt{BS3(2)} das globale Fehlerbudget $\sum_n \hstep_n^4 / 24$; f\"ur \texttt{DP5(4)} gilt entsprechend $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$, sodass $\sum_n \hstep_n^6 / 600$ den Gesamtfehler sicher nach oben absch\"atzt. Zus\"atzlich pr\"uft das Skript an jeder Schrittmitte die kubische Hermite-Ausgabe gegen $\mathrm{e}^{-(t_n + \hstep_n/2)}$ inklusive des Restglieds $\hstep_n^4/384$ sowie das rationale Airy-Intervall des Pr\"ufwagens aus \bspref{bsp:I_6_riccati}.
 
 \textbf{Gegenprobe (\texttt{gegenproben.py}, \texttt{midpoint()}):} Am Modell $\tdot{y} = -y$, $y(0) = 1$ liefert ein Schritt der Mittelpunktregel $y_{\mathrm{M}} = 1 - \hstep + \hstep^2/2$ gegen\"uber Vorw\"arts-Euler $y_{\mathrm{E}} = 1 - \hstep$. Die Paardifferenz $y_{\mathrm{M}} - y_{\mathrm{E}} = \hstep^2/2$ vervierfacht sich bei Verdopplung von $\hstep$ (exakt $1/32$ bei $\hstep = 1/4$ und $1/128$ bei $\hstep = 1/8$, ohne Gleitkommarundung pr\"ufbar) und belegt damit direkt den Regler-Exponenten $1/2$ eines eingebetteten $2(1)$-Paares.
@@ -467,8 +466,9 @@ Der Unterschied bei \texttt{BS3(2)}/$38$ vs.\ \texttt{rk23}/$31$ erkl\"art sich 
 \label{sec:I_6_schluss}
 % =============================================================================
 
+\enlargethispage{1.5\baselineskip}%
 \begin{fehlerquelle}[Typische Fehlerquellen bei adaptiver Schrittweitensteuerung]
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt,topsep=1pt]
   \item \textbf{Fehlende absolute Toleranz ($\atol = 0$):} Durchl\"auft eine Zustandskomponente null, erzwingt $\rtol\cdot\abs{y} \to 0$ eine unendliche Schrittverkleinerung bis zum Unterlauf der Gleitkommaarithmetik.
   \item \textbf{Dichte Ausgabe \"uber eine Unstetigkeit hinweg:} Wird ein kubisches Hermite-Polynom \"uber eine Schaltflanke oder einen Sto{\ss} hinweg gebildet, gl\"attet es den Knick k\"unstlich und verf\"alscht den zwischengespeicherten FSAL-Wert (\kapref{ch:I_9}).
   \item \textbf{Zustandsmutation bei abgelehnten Schritten:} Ver\"andert ein unvorsichtig programmierter RHS-Aufruf globale oder zustandsbehaftete Variablen schon w\"ahrend eines sp\"ater verworfenen Schrittversuchs, bricht das Wiederholen ab $(t_n, \statevec{y}_n)$ die Konsistenz (\volref[Kap.~II.1]{II}{sec:II_1_rhs}).
@@ -480,21 +480,26 @@ Der Unterschied bei \texttt{BS3(2)}/$38$ vs.\ \texttt{rk23}/$31$ erkl\"art sich 
 Ein eingebettetes Runge-Kutta-Paar misst nicht den wahren globalen Fehler, sondern die Differenz zweier Verfahren benachbarter Ordnung. Erst die skalierte Toleranz $\atol_i + \rtol\max(\abs{y_{n,i}}, \abs{y_{n+1,i}})$, der ged\"ampfte PI-Regler, eine saubere FSAL-Buchf\"uhrung bei Akzeptanz und eine unabh\"angige Gegenprobe am festen Messzeitpunkt machen aus der adaptiven Schleife einen verl\"asslichen Integrator.
 \end{merksatz}
 
+\enlargethispage{2.8\baselineskip}%
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0.5pt]
   \item Warum ben\"otigt \texttt{DP5(4)} bei fortlaufender Akzeptanz nur $6$ neue Auswertungen von $\statevec{f}$ pro Schritt, obwohl das Tableau $7$ Stufen enth\"alt? Was passiert bei einer Schrittablehnung?
   \item Warum gen\"ugt beim Abklingproblem $\tdot{y} = -y$ mit $\hstep = 1\,\unit{s}$ ein Null-Fehlersch\"atzer von \texttt{BS3(2)} nicht als Beleg f\"ur exakte Integration?
-  \needspace{3\baselineskip}
   \item Weshalb darf das kubische Hermite-Polynom zwischen zwei steigenden St\"utzstellen \mbox{dennoch} lokal fallende Teilabschnitte besitzen?
   \item Wie \"andert sich die Anzahl ben\"otigter Schritte bei \texttt{DP5(4)} gegen\"uber \texttt{BS3(2)}, wenn die Toleranz von $10^{-3}$ auf $10^{-6}$ versch\"arft wird?
 \end{enumerate}
 
+\enlargethispage{3.2\baselineskip}%
 \subsection*{Zusammenfassung}
 Aus der Taylor-Entwicklung haben wir die algebraischen Ordnungsbedingungen expliziter Runge-Kutta-Verfahren hergeleitet und gesehen, wie eingebettete Paare (\texttt{BS3(2)}, \texttt{DP5(4)}) mit einem einzigen Satz an Stufensteigungen sowohl eine L\"osung h\"oherer Ordnung als auch einen lokalen Fehlersch\"atzer bereitstellen. Die FSAL-Eigenschaft spart die letzte Auswertung beim \"Ubergang zum n\"achsten akzeptierten Schritt ein. Durch die komponentenweise Toleranzskala, die RMS-Norm, den PI-Schrittweitenregler und kubische Hermite-Interpolation entsteht ein vollst\"andiger, produktionstauglicher Zeitintegrator f\"ur nichtsteife Systeme. Wenn jedoch schnelle abklingende Moden die Schrittweite weit unter die gew\"unschte Beobachtungsaufl\"osung dr\"ucken, st\"o{\ss}t jedes explizite Verfahren an seine Stabilit\"atsgrenze --- dies motiviert die Stabilit\"atstheorie und impliziten Verfahren in \kapref{ch:I_7}.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.6]
-\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0pt}%
+\setlength{\medskipamount}{0pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{Ordnungsbedingungen und Mittelpunktregel}
 \label{ex:I_6_1}
@@ -532,4 +537,4 @@ F\"ur ein einheitsnormiertes Intervall $\theta \in [0, 1]$ besitze eine glatte Z
 \loesungsverweis{sol:I_6_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}

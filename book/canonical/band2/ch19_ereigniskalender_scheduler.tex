@@ -112,14 +112,14 @@ Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gr
 \label{sec:II_9_geometrie}
 % =============================================================================
 
+\abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($24{,}49\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}954\;\mathrm{M\,Ops/s}$ ($7\,953\,695\;\mathrm{Ops/s}$) und lediglich $5732\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
+
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=0.92\linewidth]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}
   \caption{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Cache-Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring mit Epochenpr\"ufung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}
   \label{fig:II_09_schedulers_v11}
 \end{figure}
-
-\abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($24{,}49\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}954\;\mathrm{M\,Ops/s}$ ($7\,953\,695\;\mathrm{Ops/s}$) und lediglich $5732\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
 
 \begin{figure}[!htb]
   \centering
@@ -249,17 +249,18 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte \mbox{Kaskade} naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)\par}
 \end{enumerate}
 
-\bookfigure[0.92]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
+\bookfigure[0.78]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
 
 \FloatBarrier
 % =============================================================================
-\needspace{10\baselineskip}
+\needspace{12\baselineskip}
 \section{Experimentelle Validierung und Rechenlabor}
 \label{sec:II_9_labor}
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: 7-Wege-Kalenderstudie und das Amdahl-Limit im Vollgitter]
-\textbf{1. Reale M3-Durchsatz- und Speichermessungen (\texttt{m3\_perf\_scaling\_study.json}):}
+\begin{samepage}
+\textbf{1. Reale M3-Durchsatz- und Speichermessungen (\texttt{m3\_perf\_scaling\_study.json}):}\nopagebreak
 \par\smallskip{\centering
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrr@{}}
@@ -275,6 +276,7 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \texttt{IndexedHeapCalendar}  & $220{,}50$ & $24\,489$ & $0$   & $0$  \\
   \bottomrule
 \end{tabular}\par}\smallskip
+\end{samepage}
 
 {\centering
 \footnotesize\setlength{\tabcolsep}{4pt}

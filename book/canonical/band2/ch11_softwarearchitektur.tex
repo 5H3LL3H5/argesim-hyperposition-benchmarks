@@ -71,7 +71,7 @@ Was gilt f\"ur Systeme mit echtem Ged\"achtnis oder diskreten Schaltzust\"anden 
 In \texttt{argesim\_benchmarks/ivp.py} sichert die unver\"anderliche Datenklasse \texttt{InitialValueProblem} den Eingabe- und Ausgabevertrag bei jedem Aufruf durch harte Pr\"ufungen ab:
 \begin{enumerate}
   \item \textbf{Konstruktionspr\"ufung (\texttt{\_\_post\_init\_\_}):} \texttt{rhs} muss aufrufbar sein, \texttt{t0} und \texttt{t\_bound} m\"ussen endliche reelle Zahlen (keine \texttt{bool}) mit $t_{\mathrm{bound}} > t_0$ sein, \texttt{name} muss nichtleer sein, und \texttt{y0} wird \"uber \texttt{\_finite\_vector} auf Nichtleerheit und Endlichkeit aller Komponenten gepr\"uft.
-  \item \textbf{Aufrufpr\"ufung (\texttt{evaluate(t,~y)}):} Pr\"uft Endlichkeit von $t$, Dimensions\-gleichheit $\dim(\statevec{y}) = \dim(\statevec{y}_0)$ vor dem Aufruf sowie L\"angen- und Endlichkeitstreue der zur\"uckgegebenen Ableitung (\texttt{IntegrationError} bei \texttt{NaN}/\texttt{Inf}, \texttt{ValueError} bei falscher Dimension).
+  \item {\raggedright\textbf{Aufrufpr\"ufung (\texttt{evaluate(t, y)}):} Pr\"uft Endlichkeit von $t$, Dimensions\-gleichheit $\dim(\statevec{y}) = \dim(\statevec{y}_0)$ vor dem Aufruf sowie L\"angen- und Endlichkeitstreue der zur\"uckgegebenen Ableitung (\texttt{IntegrationError} bei \texttt{NaN}/\texttt{Inf}, \texttt{ValueError} bei falscher Dimension).\par}
   \item \textbf{Ergebnisvertrag (\texttt{IntegrationResult} und \texttt{SolverStats}):} Erzwingt nichtnegative ganzzahlige Z\"ahler (\texttt{accepted\_steps}, \texttt{rejected\_steps}, \texttt{rhs\_evaluations}), monotone nichtfallende Zeitstempel und einheitliche Zustandsdimensionen \"uber alle Ausgabepunkte.
 \end{enumerate}
 

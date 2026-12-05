@@ -473,6 +473,7 @@ Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind:
 
 \begin{table}[!htbp]
   \centering
+  \footnotesize\renewcommand{\arraystretch}{0.88}
   \caption{Gemessener Fehler bei numerischer Ableitung von $\sin(x)$ an $x_0 = 1{,}0$ in \texttt{binary64}: Minimum bei $h \approx 10^{-8}$ (Vorw\"arts) bzw.\ $h \approx 10^{-5}$ (Zentral) und anschlie{\ss}ender Anstieg durch Ausl\"oschung.}
   \label{tab:I_3_fd_crossover}
   \begin{tabular}{@{}rrr@{}}
@@ -498,7 +499,7 @@ Bei $h = 10^{-16} < \macheps$ verschwindet $\mathrm{fl}(1 + 10^{-16}) - 1$ sogar
 \label{sec:I_3_abschluss}
 
 \begin{fehlerquelle}[Typische Fallstricke im wissenschaftlichen Rechnen]
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt,topsep=1pt]
   \item \textbf{Zu kleine Schrittweite bei finiten Differenzen:} Die Wahl $h = 10^{-15}$ f\"ur Ableitungen oder Jacobi-Matrizen zerst\"ort die Genauigkeit durch Ausl\"oschung; f\"ur einseitige finite Differenzen ist $h \approx \sqrt{\macheps}\cdot\max(1,\abs{x}) \approx 1{,}5\cdot 10^{-8}$ optimal (\volref[Kapitel~II.3]{II}{ch:II_3}).
   \item \textbf{Ungeklammertes Newton-Verfahren:} Ohne Vorzeichenklammer oder D\"ampfung kann \glref{eq:I_3_newton} divergieren oder in ein falsches Gebiet springen.
   \item \textbf{Verwechslung von Residuum und Fehler:} Bei gro{\ss}er Konditionszahl $\kappa(\mat{A})$ oder kleinem Singul\"arwert $\sigma_{\min}$ bedeutet ein winziges Residuum $\norm{\res}$ noch lange keinen kleinen Fehler $\norm{\errvec}$.
@@ -511,7 +512,7 @@ Die Konditionszahl $\kappa(\mat{A})$ misst die Empfindlichkeit des mathematische
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt,topsep=1pt]
   \item Warum liefert $\mathrm{fl}((1 + 2^{-54}) - 1)$ in \texttt{binary64} den Wert $0$, obwohl $2^{-54}$ als Gleitkommazahl selbst exakt darstellbar ist?
   \item An welcher Stelle der Herleitung von \satzref{satz:I_3_taylor} tritt der Faktor $(h - r)$ im Taylor-Restglied auf?
   \item Warum besitzt ein Gitter mit $N = 6$ periodischen St\"utzstellen f\"ur $k = 1$ und $k = 7$ identische Knotenwerte?
@@ -520,9 +521,14 @@ Die Konditionszahl $\kappa(\mat{A})$ misst die Empfindlichkeit des mathematische
 \subsection*{Zusammenfassung}
 Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftlichen Rechnens aus ersten Prinzipien hergeleitet: Die IEEE-754-Arithmetik begrenzt Subtraktionen durch $\macheps = 2^{-52}$ und verlangt ausl\"oschungsfreie Formulierungen; Normen, Konditionszahlen und Singul\"arwerte (via $\mat{D}\transpose\mat{D}$) trennen Residuen von wahren Fehlern; der Satz von Fubini liefert explizite Taylor-Restglieder f\"ur Diskretisierungsfehler und Quadraturregeln; und abgesicherte Klammerverfahren sowie Nyquist-Schranken sch\"utzen Nullstellensuche und Gitterdiskretisierungen vor unbemerkten Artefakten.
 
+\enlargethispage{1.8\baselineskip}%
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.3]
-\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
+\setlength{\smallskipamount}{1.5pt}%
+\setlength{\medskipamount}{1.5pt}%
+\setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}%
+\setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
 \begin{aufgabe}[Basis]{Ausl\"oschung und Taylor-Restglied}
 \label{ex:I_3_1}
