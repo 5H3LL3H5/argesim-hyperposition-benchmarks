@@ -238,8 +238,8 @@ milestones:
           - "docs/quality/didactic_excellence/leitbeispiele/LB-05.json"
           - "argesim_benchmarks/models/c13_crane.py"
         dependencies:
+          - "WP-M8-03"
           - "WP-M9-01"
-          - "WP-M9-02"
         assigned_agent: "author_band2"
         file_ownership:
           - "book/canonical/band2/ch11_architektur_datenmodelle.tex"
@@ -261,6 +261,7 @@ milestones:
           - "docs/quality/didactic_excellence/findings/m8_*.json"
         dependencies:
           - "WP-M9-01"
+          - "WP-M9-02"
           - "WP-M9-03"
         assigned_agent: "author_band3"
         file_ownership:
@@ -277,37 +278,84 @@ milestones:
           - "challenger"
           - "critic"
 
+      WP-M9-05-CTRL:
+        objective: "Consolidate M9 acceptance gates (Reviewer I M9_LOCAL_VERIFIED_OPEN_PDF_GATE + Challenger CHALLENGE_PASS_OPEN_PDF_GATE), polish LB-05.json (M9-CHAL-01, M9-CHAL-02), fix execution_plan.yaml duplicate key and DAG edges, add strict YAML/DAG validation, create AGY ACP gateway isolation decision and cloud mailbox/PDF validation CI workflow, reconcile progress.json/findings_db_v11.json/agent_registry.json, and seed initial_forecast.json."
+        inputs:
+          - "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md"
+          - "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-05.json"
+          - "docs/quality/didactic_excellence/execution_plan.yaml"
+          - "docs/quality/didactic_excellence/progress.json"
+          - "docs/quality/didactic_excellence/findings/findings_db_v11.json"
+          - "docs/quality/didactic_excellence/agent_registry.json"
+        dependencies:
+          - "WP-M9-04"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md"
+          - "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
+          - "docs/quality/didactic_excellence/leitbeispiele/LB-05.json"
+          - "docs/quality/didactic_excellence/execution_plan.yaml"
+          - "docs/quality/didactic_excellence/decisions/agy_acp_gateway_isolation.md"
+          - "docs/quality/didactic_excellence/cloud/mailbox.json"
+          - ".github/workflows/cloud-pdf-validate.yml"
+          - "tools/review_workflows/common.py"
+          - "tests/test_v11_workflows_and_state.py"
+          - "docs/quality/didactic_excellence/progress.json"
+          - "docs/quality/didactic_excellence/findings/findings_db_v11.json"
+          - "docs/quality/didactic_excellence/agent_registry.json"
+          - "docs/quality/didactic_excellence/forecast/initial_forecast.json"
+        expected_outputs:
+          - "Committed M9 Reviewer I and Challenger gate reports plus polished LB-05.json"
+          - "Duplicate-free, cycle-free execution_plan.yaml with StrictYamlLoader and DAG validator + unit tests"
+          - "AGY ACP gateway isolation decision, GitHub #107 cloud mailbox.json, and non-main cloud-pdf-validate.yml"
+          - "Reconciled progress.json, findings_db_v11.json, agent_registry.json, and seeded initial_forecast.json"
+        acceptance_criteria:
+          - "M9 Independent Gate Reviewer I (M9_LOCAL_VERIFIED_OPEN_PDF_GATE) and Challenger (CHALLENGE_PASS_OPEN_PDF_GATE) reports committed; LB-05.json M9-CHAL-01/02 resolved."
+          - "StrictYamlLoader + DAG validator pass on live execution_plan.yaml and reject synthetic duplicate keys, cycles, and missing dependencies."
+          - "progress.json distinguishes implementation_status, local_verification_status, and release_ready_status=false, records all 3 release_blockers, sets WP-M9-05-CTRL completed, current_milestone=M10, next_executable_task=WP-M10-AGY-01."
+        verification_assignment:
+          - "reviewer_i_leitbeispiel"
+          - "challenger"
+          - "auditor"
+
   M10:
     title: "Mathematical and Didactic Deepening (Papula Voice, 8 Levels, 46 Topics, 10 NO Families)"
     work_packages:
       WP-M10-AGY-01:
-        objective: "Implement Native AGY Review Workflow Integration, W09 Main Delta Orchestration, CI/Event Trigger, Resource Controller persistent hysteresis + /tmp tmpfs + disk capacity telemetry + TMPDIR propagation tests, bounded real E2E verification, and non-authoring Architecture/Reproducibility/Numerical-Didactic verification."
+        objective: "Implement Native AGY Review Workflow Integration, W09 Main Delta Orchestration, CI/Event Trigger, (i) file-backed persistent >= 120s hysteresis, /tmp tmpfs + disk capacity telemetry, and TMPDIR propagation tests in resource_controller.py/common.py, (ii) reusable YAML duplicate-key/DAG validator, authoritative single-writer durable status model, and dynamic resource-aware critical-path & remaining-work forecasting engine (tools/review_workflows/project_control.py -> docs/quality/didactic_excellence/forecast/), bounded real E2E verification, and non-authoring Architecture/Reproducibility/Numerical-Didactic verification."
         inputs:
           - "docs/quality/didactic_excellence/decisions/operational_tmpdir_and_resource_policy.md"
+          - "docs/quality/didactic_excellence/execution_plan.yaml"
+          - "docs/quality/didactic_excellence/forecast/initial_forecast.json"
           - "docs/quality/didactic_excellence/agent_registry.json"
           - "tools/review_workflows/common.py"
           - "tools/review_workflows/resource_controller.py"
           - "tools/review_workflows/w09_incremental_main_review.py"
         dependencies:
           - "WP-M8-02"
-          - "WP-M9-04"
+          - "WP-M9-05-CTRL"
         assigned_agent: "integrator"
         file_ownership:
           - "tools/review_workflows/common.py"
           - "tools/review_workflows/resource_controller.py"
+          - "tools/review_workflows/project_control.py"
           - "tools/review_workflows/w09_incremental_main_review.py"
           - ".github/workflows/*"
           - "tests/test_resource_controller.py"
           - "tests/test_v11_workflows_and_state.py"
+          - "docs/quality/didactic_excellence/forecast/**"
           - "docs/quality/didactic_excellence/decisions/operational_tmpdir_and_resource_policy.md"
         expected_outputs:
           - "Native AGY review workflow integration across W01-W10 and W09 main-delta orchestration"
           - "CI/event trigger wiring for incremental delta checks"
-          - "Persistent hysteresis state, /tmp tmpfs usage telemetry, disk capacity telemetry, and TMPDIR/TMP/TEMP propagation in resource_controller.py and common.py"
-          - "Regression tests in tests/test_resource_controller.py and bounded real E2E verification evidence"
+          - "File-backed persistent >= 120s hysteresis state, /tmp tmpfs usage telemetry, disk capacity telemetry, and TMPDIR/TMP/TEMP propagation in resource_controller.py and common.py"
+          - "Reusable YAML duplicate-key/DAG validator, authoritative single-writer durable status model, and dynamic resource-aware critical-path and remaining-work forecasting engine in tools/review_workflows/project_control.py emitting docs/quality/didactic_excellence/forecast/"
+          - "Regression tests in tests/test_resource_controller.py and tests/test_v11_workflows_and_state.py plus bounded real E2E verification evidence"
           - "Non-authoring Architecture, Reproducibility, and Numerical-Didactic verification signoffs"
         acceptance_criteria:
-          - "Persistent >= 120s hysteresis, /tmp tmpfs + disk capacity telemetry, and TMPDIR/TMP/TEMP propagation pass unit tests."
+          - "File-backed persistent >= 120s hysteresis, /tmp tmpfs + disk capacity telemetry, and TMPDIR/TMP/TEMP propagation pass unit tests."
+          - "Reusable YAML duplicate-key/DAG validator, single-writer durable status model, and dynamic resource-aware critical-path & remaining-work forecasting engine (project_control.py -> forecast/) execute deterministically and pass unit tests."
           - "Bounded real E2E verification executes cleanly under resource_controller admission without writing to RAM-backed /tmp."
           - "Independent non-authoring Reviewer F (Architecture), Reviewer L (Reproducibility), Reviewer A/C (Numerical-Didactic) sign off."
         verification_assignment:
@@ -317,14 +365,14 @@ milestones:
           - "reviewer_c_numerical"
 
       WP-M10-01:
-      WP-M10-01:
         objective: "Deepen Band I (ch01-ch10, appE_band1*) in natural Papula-inspired German prose with genesis of ideas, full derivations, RK narrative, and worked numerical examples."
         inputs:
           - "docs/quality/didactic_excellence/findings/m8_*.json"
           - "docs/quality/didactic_excellence/mission.md"
         dependencies:
           - "WP-M8-03"
-          - "WP-M9-04"
+          - "WP-M9-05-CTRL"
+          - "WP-M10-AGY-01"
         assigned_agent: "author_band1"
         file_ownership:
           - "book/canonical/band1/ch01..ch10.tex (partitioned per worker)"
@@ -345,7 +393,8 @@ milestones:
           - "docs/quality/didactic_excellence/findings/m8_*.json"
           - "docs/quality/didactic_excellence/mission.md"
         dependencies:
-          - "WP-M9-04"
+          - "WP-M9-05-CTRL"
+          - "WP-M10-AGY-01"
         assigned_agent: "author_band2"
         file_ownership:
           - "book/canonical/band2/ch11..ch22.tex (partitioned per worker)"
@@ -366,7 +415,8 @@ milestones:
           - "docs/quality/didactic_excellence/findings/m8_*.json"
           - "argesim_benchmarks/solvers/sciml/operators.py"
         dependencies:
-          - "WP-M9-04"
+          - "WP-M9-05-CTRL"
+          - "WP-M10-AGY-01"
         assigned_agent: "author_band3"
         file_ownership:
           - "book/canonical/band3/ch23..ch34.tex (partitioned per worker)"
@@ -668,3 +718,25 @@ milestones:
           - "W10 PASS; test_grand_revision_infra.py PASS; Success Auditor final authorization recorded."
         verification_assignment:
           - "success_auditor"
+
+  INFRA:
+    title: "Post-M14 Isolated Infrastructure Deliverables (Non-Blocking)"
+    work_packages:
+      WP-INFRA-ACP-01:
+        objective: "Build isolated AGY ACP gateway deliverable at /home/lstenzel/teamwork_projects/agy_acp_gateway/ with strict authorization boundaries around agy acp --stdio --dangerously-skip-permissions, dual-consumer/cursor replay safety, and security acceptance gates, strictly never attaching to 0dbe011b-0a8d-44f6-bc33-d209d252a3b0."
+        inputs:
+          - "docs/quality/didactic_excellence/decisions/agy_acp_gateway_isolation.md"
+          - "docs/quality/didactic_excellence/gates/release_verdict.json"
+        dependencies:
+          - "WP-M14-02"
+        assigned_agent: "integrator"
+        file_ownership:
+          - "/home/lstenzel/teamwork_projects/agy_acp_gateway/**"
+        expected_outputs:
+          - "Isolated gateway codebase, security policy guardrails, dual-consumer/cursor protocol tests, and acceptance report at /home/lstenzel/teamwork_projects/agy_acp_gateway/"
+        acceptance_criteria:
+          - "Strictly isolated outside argesim_hyperposition_benchmarks and strictly never attaches to session 0dbe011b-0a8d-44f6-bc33-d209d252a3b0."
+          - "Authorization boundaries for agy acp --stdio --dangerously-skip-permissions plus dual-consumer, monotonic cursor, and security acceptance tests PASS."
+        verification_assignment:
+          - "reviewer_f_architecture"
+          - "auditor"

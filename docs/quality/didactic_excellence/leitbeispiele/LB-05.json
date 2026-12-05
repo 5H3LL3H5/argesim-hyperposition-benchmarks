@@ -54,7 +54,9 @@
       "mpc_R_u": 0.01,
       "mpc_R_du": 0.05,
       "surrogate_payload_scale_mismatch": 3.0,
-      "surrogate_residual_threshold": 0.15
+      "surrogate_residual_threshold": 0.05,
+      "surrogate_residual_threshold_library_default": 0.15,
+      "surrogate_residual_threshold_note": "argesim_benchmarks/experiments/mpc_crane_study.py:138 overrides build_c13_surrogate_mpc default 0.15 with 0.05 (yielding max|alpha|=0.210 rad, 217 fallbacks); the library default 0.15 in crane_c13.py:356 yields max|alpha|=0.194 rad (216 fallbacks)."
     }
   },
   "units": {
@@ -122,7 +124,7 @@
     "Exact consistency between Euler-Lagrange analytical derivation and c13_nonlinear_rhs (residual < 1e-13)",
     "Cartesian DAE cable length conservation |sqrt((x_l - x_c)^2 + y_l^2) - r| <= 1e-12",
     "Piecewise time-event alignment at t = 4.0, 7.0, 15.0 s and 100 ms ZOH sample grid fidelity (2/57 pass in 456-matrix: RK4 and RK45 pass, 0/24 QSS pass)",
-    "Closed-loop box |u| <= 160 N, rate |Delta u| <= 40 N/step, Offset-free MPC steady-state offset <= 0.002 m under f_d = -40 N (vs 0.495 m for Standard-MPC), and residual-guard fallback bounding max|alpha| = 0.210 rad under 3x payload mismatch (vs 2.163 rad unguarded)"
+    "Closed-loop box |u| <= 160 N, rate |Delta u| <= 40 N/step, Offset-free MPC steady-state offset <= 0.002 m under f_d = -40 N (vs 0.495 m for Standard-MPC), and residual-guard fallback bounding max|alpha| = 0.210 rad (217 fallbacks) at mpc_crane_study.py:138 residual_threshold = 0.05 (vs 2.163 rad unguarded; build_c13_surrogate_mpc default 0.15 yields max|alpha| = 0.194 rad, 216 fallbacks)"
   ],
   "relevant_experiments": [
     "python3 -m argesim_benchmarks.cli run C13 A",
@@ -133,15 +135,15 @@
   ],
   "book_section_references": [
     "I.1 (ch:I_1, sec:I_1_motivation)",
-    "I.2 (ch:I_2, planned WP-M9-02 LB-05 modeling section: sketch, FBD, Lagrange, nonlinear 4D/5D ODE)",
-    "I.4 (ch:I_4, planned WP-M9-02 LB-05 linearization, equilibria, eigenfrequencies)",
-    "I.8 (ch:I_8, planned WP-M9-02 LB-05 Cartesian cable DAE and Lagrange tension)",
-    "I.9 (ch:I_9, sec:I_9_hybrid pulse event t=4,7 s)",
-    "II.1 (ch:II_1, planned WP-M9-03 stateless 5D c13_crane RHS contract)",
-    "II.4 (ch:II_4, planned WP-M9-03 Cartesian DAE index reduction for C13)",
-    "II.5 (ch:II_5, planned WP-M9-03 time events t=4,7,15s, BrakeTimeout=3s, ZOH dt=0.1s)",
-    "II.7 (ch:II_7, planned WP-M9-03 QSS failure analysis vs RK4/RK45/DOP853 on C13)",
-    "III.10 (ch:III_10, sec:III_10_estimation, planned WP-M9-04 PBH/Kalman check for C13)",
+    "I.2 (ch:I_2, subsec:I_2_c13_kran: sketch, FBD, Lagrange, nonlinear 4D/5D ODE)",
+    "I.4 (ch:I_4, subsec:I_4_c13_zustandsraum: linearization, equilibria, eigenfrequencies)",
+    "I.8 (ch:I_8, subsec:I_8_c13_dae: Cartesian cable DAE and Lagrange tension)",
+    "I.9 (ch:I_9, sec:I_9_hybrid, subsec:I_9_c13_ereignisse: pulse event t=4,7 s and brake/emergency events)",
+    "II.1 (ch:II_1, subsec:II_1_c13_rhs: stateless 5D c13_crane RHS contract)",
+    "II.4 (ch:II_4, subsec:II_4_c13_dae: Cartesian DAE index reduction and M-orthogonal projection for C13)",
+    "II.5 (ch:II_5, subsec:II_5_c13_ereignisse: time events t=4,7,15s, BrakeTimeout=3s, ZOH dt=0.1s)",
+    "II.7 (ch:II_7, subsec:II_7_c13_qss_vergleich: QSS failure analysis vs RK4/RK45/DOP853 on C13)",
+    "III.10 (ch:III_10, sec:III_10_estimation, subsec:III_10_c13_pbh: PBH/Kalman check for C13)",
     "III.11 (ch:III_11, subsec:III_11_c13_model..subsec:III_11_surrogate_mpc, fig:III_11)",
     "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese, 456-matrix synthesis)",
     "appB (sec:appB_A09)"
@@ -164,14 +166,14 @@
     {
       "variant_id": "LB-05-V3",
       "name": "6-State Disturbance-Augmented ZOH & Mismatched Surrogate MPC (crane_c13.py)",
-      "parameters": {"dt": 0.1, "horizon_mpc": 25, "f_max": 160.0, "du_max": 40.0, "payload_scale_mismatch": 3.0, "residual_threshold": 0.15},
-      "where_used": "crane_c13.py, Band III ch32, ch33 (eq:III_11_augmented, eq:III_11_surrogate_guard, fig:III_11)",
-      "rationale": "Augments 5D linearized ZOH model with integrating load disturbance d_hat for offset-free tracking; build_c13_surrogate_mpc intentionally instantiates a linear ZOH surrogate with 3x payload mismatch (ml*3.0) as a deterministic proxy for an out-of-distribution Neural Operator without enforcing MaxPos=5m state bounds in the QP."
+      "parameters": {"dt": 0.1, "horizon_mpc": 25, "f_max": 160.0, "du_max": 40.0, "payload_scale_mismatch": 3.0, "residual_threshold": 0.05, "residual_threshold_default": 0.15},
+      "where_used": "crane_c13.py, mpc_crane_study.py, Band III ch32, ch33 (eq:III_11_augmented, eq:III_11_surrogate_guard, fig:III_11)",
+      "rationale": "Augments 5D linearized ZOH model with integrating load disturbance d_hat for offset-free tracking; build_c13_surrogate_mpc intentionally instantiates a linear ZOH surrogate with 3x payload mismatch (ml*3.0) as a deterministic proxy for an out-of-distribution Neural Operator without enforcing MaxPos=5m state bounds in the QP (mpc_crane_study.py:138 uses residual_threshold=0.05 -> 0.210 rad, 217 fallbacks; crane_c13.py:356 default 0.15 -> 0.194 rad, 216 fallbacks)."
     }
   ],
   "learning_progression_14_stages": {
     "01_physical_phenomenon": "Heavy 100 kg suspended crane load swinging under 10 kg trolley acceleration and wind pulses, risking residual sway and steady-state offset (ch01, ch33).",
-    "02_physical_system_sketch": "Gantry rail, trolley m_c, cable length r = 5.0 m, payload m_l, horizontal force f_c, disturbance f_d, and free-body tension (Band I WP-M9-02, ch33).",
+    "02_physical_system_sketch": "Gantry rail, trolley m_c, cable length r = 5.0 m, payload m_l, horizontal force f_c, disturbance f_d, and free-body tension (subsec:I_2_c13_kran, ch33).",
     "03_modeling_assumptions": "Rigid inextensible massless cable, planar motion, linear viscous track/pivot damping, first-order drive lag tau_a = 0.25 s, small-angle linearization domain.",
     "04_physical_laws": "Kinetic/potential energies T, V, Euler-Lagrange equations, Newton-Euler cable tension DAE, and impulse balance (ch02, ch08).",
     "05_mathematical_model": "4-state nonlinear Lagrange ODE, Cartesian Index-3 cable DAE, 5-state actuator-augmented ODE, and ZOH discrete model (ch02, ch08, ch33 eq:III_11_c13_cont, eq:III_11_zoh).",
@@ -181,7 +183,7 @@
     "09_software_implementation": "c13_linear_rhs, c13_nonlinear_rhs, C13Controller (c13_crane.py); C13AntiSwayLQR, C13OffsetFreeMPC, build_c13_surrogate_mpc (crane_c13.py).",
     "10_numerical_verification": "Force-integral conservation (-2400 N*s), cable constraint residual, 456-matrix qualification (2/57), and closed-loop constraint satisfaction (ch17, ch33, ch34).",
     "11_experiments": "ARGESIM C13 Tasks A/B/C and m4_mpc_crane_study comparing LQR, Standard-MPC, Offset-free MPC, and guarded Surrogate-MPC under f_d = -40 N and 3x payload mismatch (ch33 fig:III_11).",
-    "12_comparison": "RK4/RK45 vs QSS (0/24 pass); Standard-MPC (0.495 m offset) vs Offset-free MPC (0.002 m); unguarded surrogate (2.163 rad) vs guarded fallback (0.210 rad) (ch17, ch33, ch34).",
+    "12_comparison": "RK4/RK45 vs QSS (0/24 pass); Standard-MPC (0.495 m offset) vs Offset-free MPC (0.002 m); unguarded surrogate (2.163 rad) vs guarded fallback at threshold 0.05 (0.210 rad, 217 fallbacks; default 0.15 yields 0.194 rad, 216 fallbacks) (ch17, ch33, ch34).",
     "13_interpretation": "Why pulse-edge misalignment shifts 2000 s steady states, why QSS struggles with coupled oscillatory modes, and why disturbance augmentation + residual guards are essential (ch15, ch17, ch33).",
     "14_application": "Industrial gantry cranes, constrained cyber-physical embedded control, and safe ML-assisted MPC deployment (ch33, ch34, appB.9)."
   }

@@ -12,10 +12,16 @@ import shutil
 import subprocess
 import tempfile
 import threading
+from collections import deque
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+
+try:
+    import yaml  # type: ignore[import-untyped]
+except ImportError:
+    yaml = None  # type: ignore[assignment]
 
 from tools.review_workflows import resource_controller
 
@@ -1116,3 +1122,329 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(65536), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+EXECUTION_PLAN_REQUIRED_FIELDS: tuple[str, ...] = (
+    "objective",
+    "inputs",
+    "dependencies",
+    "assigned_agent",
+    "file_ownership",
+    "expected_outputs",
+    "acceptance_criteria",
+    "verification_assignment",
+)
+
+
+if yaml is not None:
+
+    class StrictYamlLoader(yaml.SafeLoader):
+        """YAML SafeLoader that raises ValueError on duplicate mapping keys."""
+
+        def construct_mapping(self, node: Any, deep: bool = False) -> dict[Any, Any]:
+            mapping: dict[Any, Any] = {}
+            for key_node, value_node in node.value:
+                key = self.construct_object(key_node, deep=deep)
+                try:
+                    hash(key)
+                except TypeError as exc:
+                    raise ValueError(
+                        f"Unhashable YAML mapping key {key!r} at line "
+                        f"{key_node.start_mark.line + 1}"
+                    ) from exc
+                if key in mapping:
+                    raise ValueError(
+                        f"Duplicate YAML mapping key {key!r} at line "
+                        f"{key_node.start_mark.line + 1}"
+                    )
+                mapping[key] = self.construct_object(value_node, deep=deep)
+            return mapping
+
+else:
+
+    class StrictYamlLoader:  # type: ignore[no-redef]
+        """Fallback sentinel when PyYAML is not installed."""
+
+
+def _strip_yaml_comment(line: str) -> str:
+    in_single = False
+    in_double = False
+    escaped = False
+    for idx, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and in_double:
+            escaped = True
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif ch == "#" and not in_single and not in_double:
+            if idx == 0 or line[idx - 1].isspace():
+                return line[:idx]
+    return line
+
+
+def _parse_yaml_scalar(token: str) -> Any:
+    val = token.strip()
+    if val in {"", "null", "Null", "NULL", "~"}:
+        return None
+    if val in {"true", "True", "TRUE"}:
+        return True
+    if val in {"false", "False", "FALSE"}:
+        return False
+    if val == "[]":
+        return []
+    if val == "{}":
+        return {}
+    if val.startswith("[") and val.endswith("]"):
+        inner = val[1:-1].strip()
+        if not inner:
+            return []
+        return [_parse_yaml_scalar(part) for part in inner.split(",")]
+    if val.startswith('"') and val.endswith('"'):
+        return val[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    if val.startswith("'") and val.endswith("'"):
+        return val[1:-1].replace("''", "'")
+    if re.fullmatch(r"-?[0-9]+", val):
+        return int(val)
+    if re.fullmatch(r"-?[0-9]+\.[0-9]+", val):
+        return float(val)
+    return val
+
+
+def _parse_yaml_strict_fallback(text: str) -> Any:
+    """Minimal indentation-based YAML subset parser enforcing unique mapping keys."""
+    tokens: list[tuple[int, int, str]] = []
+    for lineno, raw in enumerate(text.splitlines(), start=1):
+        cleaned = _strip_yaml_comment(raw).rstrip()
+        if not cleaned.strip():
+            continue
+        indent = len(cleaned) - len(cleaned.lstrip(" "))
+        tokens.append((lineno, indent, cleaned.strip()))
+
+    if not tokens:
+        return {}
+
+    def parse_block(idx: int, min_indent: int) -> tuple[Any, int]:
+        _, first_indent, first_content = tokens[idx]
+        if first_content.startswith("- "):
+            items: list[Any] = []
+            while idx < len(tokens):
+                _, indent, content = tokens[idx]
+                if indent < first_indent or not content.startswith("- "):
+                    break
+                if indent > first_indent:
+                    break
+                item_text = content[2:].strip()
+                idx += 1
+                if item_text and ":" in item_text and not item_text.startswith(('"', "'")):
+                    k_part, _, v_part = item_text.partition(":")
+                    key = _parse_yaml_scalar(k_part)
+                    val = _parse_yaml_scalar(v_part) if v_part.strip() else None
+                    entry: dict[Any, Any] = {key: val}
+                    if idx < len(tokens) and tokens[idx][1] > indent:
+                        nested, idx = parse_block(idx, indent + 1)
+                        if isinstance(nested, dict):
+                            for nk, nv in nested.items():
+                                if nk in entry:
+                                    raise ValueError(
+                                        f"Duplicate YAML mapping key {nk!r}"
+                                    )
+                                entry[nk] = nv
+                    items.append(entry)
+                elif not item_text and idx < len(tokens) and tokens[idx][1] > indent:
+                    nested, idx = parse_block(idx, indent + 1)
+                    items.append(nested)
+                else:
+                    items.append(_parse_yaml_scalar(item_text))
+            return items, idx
+
+        mapping: dict[Any, Any] = {}
+        while idx < len(tokens):
+            lineno, indent, content = tokens[idx]
+            if indent < min_indent:
+                break
+            if indent > first_indent:
+                raise ValueError(
+                    f"Unexpected YAML indentation at line {lineno}: {content!r}"
+                )
+            if content.startswith("- "):
+                break
+            if ":" not in content:
+                raise ValueError(f"Expected YAML mapping entry at line {lineno}: {content!r}")
+            k_part, _, v_part = content.partition(":")
+            key = _parse_yaml_scalar(k_part)
+            if key in mapping:
+                raise ValueError(
+                    f"Duplicate YAML mapping key {key!r} at line {lineno}"
+                )
+            idx += 1
+            if v_part.strip():
+                mapping[key] = _parse_yaml_scalar(v_part)
+            elif idx < len(tokens) and tokens[idx][1] > indent:
+                nested, idx = parse_block(idx, indent + 1)
+                mapping[key] = nested
+            else:
+                mapping[key] = None
+        return mapping, idx
+
+    parsed, _ = parse_block(0, 0)
+    return parsed
+
+
+def load_yaml_strict(source: Path | str) -> Any:
+    """Load YAML from Path or string while rejecting duplicate mapping keys."""
+    if isinstance(source, Path):
+        raw = source.read_bytes()
+        text = assert_ascii_bytes(raw, label=source.as_posix())
+    else:
+        text = assert_ascii_bytes(source.encode("utf-8"), label="<yaml>")
+
+    if yaml is not None:
+        return yaml.load(text, Loader=StrictYamlLoader)
+    return _parse_yaml_strict_fallback(text)
+
+
+def extract_execution_plan_work_packages(
+    plan: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Extract flat work-package map and structural errors from parsed execution_plan."""
+    errors: list[str] = []
+    if not isinstance(plan, dict):
+        return {}, ["execution_plan root must be a YAML mapping"]
+
+    milestones = plan.get("milestones")
+    if not isinstance(milestones, dict) or not milestones:
+        return {}, ["execution_plan must contain a non-empty 'milestones' mapping"]
+
+    work_packages: dict[str, dict[str, Any]] = {}
+    for ms_id, ms_data in milestones.items():
+        if not isinstance(ms_data, dict):
+            errors.append(f"Milestone {ms_id!r} must be a mapping")
+            continue
+        wps = ms_data.get("work_packages")
+        if not isinstance(wps, dict) or not wps:
+            errors.append(f"Milestone {ms_id!r} must contain non-empty 'work_packages'")
+            continue
+        for wp_id, wp_data in wps.items():
+            if not is_nonempty_str(wp_id):
+                errors.append(f"Milestone {ms_id!r} has invalid work package id {wp_id!r}")
+                continue
+            if wp_id in work_packages:
+                errors.append(f"Duplicate work package id {wp_id!r} across milestones")
+                continue
+            if not isinstance(wp_data, dict):
+                errors.append(
+                    f"Work package {wp_id!r} must be a mapping (found {type(wp_data).__name__})"
+                )
+                continue
+            missing = [f for f in EXECUTION_PLAN_REQUIRED_FIELDS if f not in wp_data]
+            if missing:
+                errors.append(
+                    f"Work package {wp_id!r} missing required field(s): {missing}"
+                )
+            deps = wp_data.get("dependencies")
+            if not isinstance(deps, list) or not all(is_nonempty_str(d) for d in deps):
+                errors.append(
+                    f"Work package {wp_id!r} 'dependencies' must be a list of strings"
+                )
+                deps = []
+            entry = dict(wp_data)
+            entry["milestone"] = str(ms_id)
+            entry["dependencies"] = list(deps)
+            work_packages[str(wp_id)] = entry
+    return work_packages, errors
+
+
+def validate_execution_plan_dag(
+    source: Path | str | dict[str, Any],
+    *,
+    raise_on_error: bool = True,
+) -> dict[str, Any]:
+    """Validate strict YAML uniqueness, work-package fields, missing deps, and DAG acyclicity."""
+    errors: list[str] = []
+    if isinstance(source, (Path, str)):
+        try:
+            plan = load_yaml_strict(source)
+        except ValueError as exc:
+            if raise_on_error:
+                raise
+            return {
+                "status": "fail",
+                "work_package_count": 0,
+                "topological_order": [],
+                "critical_depths": {},
+                "errors": [str(exc)],
+            }
+    elif isinstance(source, dict):
+        plan = source
+    else:
+        msg = f"Unsupported execution_plan source type: {type(source).__name__}"
+        if raise_on_error:
+            raise ValueError(msg)
+        return {
+            "status": "fail",
+            "work_package_count": 0,
+            "topological_order": [],
+            "critical_depths": {},
+            "errors": [msg],
+        }
+
+    work_packages, struct_errors = extract_execution_plan_work_packages(plan)
+    errors.extend(struct_errors)
+
+    adj: dict[str, list[str]] = {wp_id: [] for wp_id in work_packages}
+    indegree: dict[str, int] = {wp_id: 0 for wp_id in work_packages}
+    edges: list[tuple[str, str]] = []
+
+    for wp_id, wp_data in work_packages.items():
+        seen_deps: set[str] = set()
+        for dep in wp_data.get("dependencies", []):
+            if dep == wp_id:
+                errors.append(f"Self-dependency detected on work package {wp_id!r}")
+                continue
+            if dep not in work_packages:
+                errors.append(
+                    f"Missing dependency {dep!r} referenced by work package {wp_id!r}"
+                )
+                continue
+            if dep in seen_deps:
+                continue
+            seen_deps.add(dep)
+            adj[dep].append(wp_id)
+            indegree[wp_id] += 1
+            edges.append((dep, wp_id))
+
+    queue = deque(sorted(wp_id for wp_id, deg in indegree.items() if deg == 0))
+    topo_order: list[str] = []
+    depth: dict[str, int] = {wp_id: 1 for wp_id in work_packages}
+
+    while queue:
+        node = queue.popleft()
+        topo_order.append(node)
+        for nxt in sorted(adj[node]):
+            depth[nxt] = max(depth[nxt], depth[node] + 1)
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                queue.append(nxt)
+
+    if len(topo_order) != len(work_packages):
+        cycle_nodes = sorted(set(work_packages) - set(topo_order))
+        errors.append(
+            f"Cycle detected in execution_plan DAG involving work packages: {cycle_nodes}"
+        )
+
+    if errors and raise_on_error:
+        raise ValueError("; ".join(errors))
+
+    return {
+        "status": "pass" if not errors else "fail",
+        "work_package_count": len(work_packages),
+        "edge_count": len(edges),
+        "topological_order": topo_order,
+        "critical_depths": depth,
+        "errors": errors,
+    }

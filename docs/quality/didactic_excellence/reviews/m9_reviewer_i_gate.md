@@ -86,3 +86,32 @@ All 6 commands were executed sequentially under disk-backed `TMPDIR` (`/home/lst
 2. Fix ARGESIM C07 (`Stiftpendel`) parameters in `book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex:146` to match `c07_constrained_pendulum.py` and `ch09:61`: `\varphi_p = -\pi/12`, `g_{\mathrm{C07}}(\varphi) = \varphi + \pi/12`, pin distance `l_p = 0{,}7\,\unit{m}`, and `L_2 = l_s = L_1 - l_p = 0{,}3\,\unit{m}`.
 3. Close `M8-GESA-011` (`LB-01`) consistency between `band3/00_frontmatter.tex:69`, `LB-01.json`, and `ch29`/`ch31` (either add a concise LB-01 harmonic-oscillator SciML/UQ link in `ch29` and `ch31` or align `band3/00_frontmatter.tex:69` and `LB-01.json` with `ch23`, `ch24`, `ch32`, `ch34`).
 4. (Optional P3 polish) Correct `0{,}5312` to `0{,}5311` in `book/canonical/band3/ch33_mpc_kranregelung_c13.tex:64`.
+
+---
+
+## W07 Re-Verification Addendum (d4ef7b0 -> bd912e3)
+
+- **Re-Verified Commits**: `d4ef7b038a07328566a187b5375fbfe0577ac770` (W07 surgical repair) and `bd912e3e96c481301ee055e0d4c95d04e9975641` (state sync)
+- **Updated Verdict**: `M9_LOCAL_VERIFIED_OPEN_PDF_GATE` (all local/text/code/math/test gates verified; Docker XeLaTeX PDF rebuild remains gated by `resource_controller` while `max_heavy_tasks=0`)
+
+### 1. Verification of All Prior Defect Fixes
+1. **LaTeX Bold Syntax (`ch08:46`, `ch10:168`, and repo-wide scan)**:
+   - `book/canonical/band1/ch08_dae_zwangsbedingungen.tex:46` now uses `\textbf{RLC-Schwingkreis mit Shockley-Diode}`.
+   - `book/canonical/band1/ch10_pde_mol_auswahl.tex:168` now uses `\textbf{Kavit\"atsstr\"omung}`.
+   - Repo-wide scan across `book/canonical/**/*.tex` (outside `lstlisting` environments and `%` comments) confirmed `0` Markdown `**...**` artifacts and `0` duplicate `\label`s. Regression guard added in `tests/test_v11_workflows_and_state.py`.
+2. **ARGESIM C07 Parameters (`ch15:146`, `M8-GESA-014`)**:
+   - `book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex:146` now states `m = 1,02 kg`, `d = 0,2 kg/s`, `g = 9,81 m/s^2`, `L_1 = 1,0 m`, `\varphi_p = -\pi/12` (`-15 deg`), `l_p = 0,7 m`, `L_2 = l_s = L_1 - l_p = 0,3 m`, `g_{C07}(\varphi) = \varphi + \pi/12`, and `\omega^+ = (L_1/L_2)\omega^- = (10/3)\omega^-`, matching `argesim_benchmarks/models/c07_constrained_pendulum.py`, `LB-04.json`, `ch09:61`, and `ch24:67`.
+3. **LB-01 Band III SciML/UQ Closure (`ch29`, `ch31`, `M8-GESA-011`)**:
+   - `book/canonical/band3/ch29_sciml_grundlagen_c18.tex` (`subsec:III_7_lb01_physikschicht`) covers `LB-01` (`m = 2,0 kg`, `c = 1,5 N*s/m`, `k = 8,0 N/m`, `\omega_0 = 2,0 rad/s`), physics layers (PINN/APHYNITY), and `eq:III_7_breakeven`.
+   - `book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex` (`subsec:III_9_lb01_uq`) covers `LB-01` (`m = 450 kg`, `k = 9000 N/m`, `c ~ U[800, 1200] N*s/m`), independent Python check `2*sqrt(450*9000) = 4024.922359 N*s/m` (`c_krit ~ 4024,9 N*s/m`), and conformal exchangeability breakdown above `c_krit` (`\zeta > 1`), aligning with `band3/00_frontmatter.tex:69` and `LB-01.json`.
+4. **LQR Pole Rounding (`ch33:64`, `M8-GESA-010`)**:
+   - `book/canonical/band3/ch33_mpc_kranregelung_c13.tex:64` now prints `0{,}5311`, matching `0.5311478972...`.
+5. **State & Findings Tracking (`bd912e3`)**:
+   - `findings_db_v11.json` records `M8-GESA-008..019` with `fixing_commit` (`43f5157`, `c455e70`, `e02b5cb`, `d4ef7b0`) and `open_gate: "pdf_rebuild_deferred_resource"`; `progress.json` records `WP-M9-04` and open PDF gate accurately.
+
+### 2. Re-Executed Gate & Test Checks (All PASS)
+1. `python3 scripts/check_ascii.py` -> **PASS** (`2323 files checked (317 legacy allowlisted)`)
+2. `python3 tools/review_workflows/w02_leitbeispiel_continuity.py --dry-run --json` -> **PASS** (`status: "pass"`, `complete_threads: 9/9`, `spec_errors: []`)
+3. `python3 tools/review_workflows/run_didactic_gates.py --gate G-DID-04 --json` -> **PASS** (`overall_status: "PASS"`, `G-DID-04: PASS`)
+4. `python3 scripts/merge_revision_state.py --check --require-synced` -> **PASS** (`findings=22 coverage=5 traceability=7 figures=4`)
+5. `python3 -m unittest tests.test_preface_pendulum_hook tests.test_pr106_codex_energy tests.test_resource_controller tests.test_v11_workflows_and_state tests.test_grand_revision_infra -v` -> **PASS** (`Ran 62 tests in 9.871s`, `OK`)

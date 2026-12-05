@@ -643,6 +643,108 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(res["status"], "pass", res)
         self.assertEqual(res["standard_labs"][0]["execution"]["exit_code"], 0)
 
+    def test_execution_plan_strict_yaml_and_dag_validation(self) -> None:
+        plan_path = (
+            ROOT / "docs" / "quality" / "didactic_excellence" / "execution_plan.yaml"
+        )
+        plan = common.load_yaml_strict(plan_path)
+        wps, struct_errs = common.extract_execution_plan_work_packages(plan)
+        self.assertEqual(struct_errs, [])
+        dag = common.validate_execution_plan_dag(plan_path)
+        self.assertEqual(dag["status"], "pass")
+        self.assertGreaterEqual(dag["work_package_count"], 30)
+
+        # Verify M9 parallel Band I/II join, M9-05-CTRL, M10-AGY-01, M10-01..03, and INFRA edges
+        self.assertIn("WP-M8-03", wps["WP-M9-02"]["dependencies"])
+        self.assertIn("WP-M9-01", wps["WP-M9-02"]["dependencies"])
+        self.assertEqual(sorted(wps["WP-M9-03"]["dependencies"]), ["WP-M8-03", "WP-M9-01"])
+        self.assertIn("WP-M9-02", wps["WP-M9-04"]["dependencies"])
+        self.assertIn("WP-M9-03", wps["WP-M9-04"]["dependencies"])
+        self.assertIn("WP-M9-04", wps["WP-M9-05-CTRL"]["dependencies"])
+        self.assertIn("WP-M9-05-CTRL", wps["WP-M10-AGY-01"]["dependencies"])
+        for wp_id in ("WP-M10-01", "WP-M10-02", "WP-M10-03"):
+            self.assertIn("WP-M9-05-CTRL", wps[wp_id]["dependencies"])
+            self.assertIn("WP-M10-AGY-01", wps[wp_id]["dependencies"])
+        self.assertIn("WP-M14-02", wps["WP-INFRA-ACP-01"]["dependencies"])
+
+        # Synthetic duplicate YAML mapping keys must fail strictly (both PyYAML & fallback)
+        dup_yaml = """
+schema_version: "1.0"
+milestones:
+  M10:
+    work_packages:
+      WP-M10-01:
+      WP-M10-01:
+        objective: "Duplicate key"
+        inputs: []
+        dependencies: []
+        assigned_agent: "author_band1"
+        file_ownership: []
+        expected_outputs: []
+        acceptance_criteria: []
+        verification_assignment: []
+"""
+        with self.assertRaisesRegex(ValueError, "Duplicate YAML mapping key"):
+            common.load_yaml_strict(dup_yaml)
+        with self.assertRaisesRegex(ValueError, "Duplicate YAML mapping key"):
+            common._parse_yaml_strict_fallback(dup_yaml)
+        with self.assertRaisesRegex(ValueError, "Duplicate YAML mapping key"):
+            common.validate_execution_plan_dag(dup_yaml)
+
+        # Synthetic missing dependency must fail
+        missing_dep_yaml = """
+schema_version: "1.0"
+milestones:
+  M9:
+    work_packages:
+      WP-A:
+        objective: "A"
+        inputs: []
+        dependencies:
+          - "WP-NONEXISTENT"
+        assigned_agent: "integrator"
+        file_ownership: []
+        expected_outputs: []
+        acceptance_criteria: []
+        verification_assignment: []
+"""
+        with self.assertRaisesRegex(ValueError, "Missing dependency 'WP-NONEXISTENT'"):
+            common.validate_execution_plan_dag(missing_dep_yaml)
+        non_raising = common.validate_execution_plan_dag(
+            missing_dep_yaml, raise_on_error=False
+        )
+        self.assertEqual(non_raising["status"], "fail")
+
+        # Synthetic DAG cycle must fail
+        cycle_yaml = """
+schema_version: "1.0"
+milestones:
+  M9:
+    work_packages:
+      WP-A:
+        objective: "A"
+        inputs: []
+        dependencies:
+          - "WP-B"
+        assigned_agent: "integrator"
+        file_ownership: []
+        expected_outputs: []
+        acceptance_criteria: []
+        verification_assignment: []
+      WP-B:
+        objective: "B"
+        inputs: []
+        dependencies:
+          - "WP-A"
+        assigned_agent: "integrator"
+        file_ownership: []
+        expected_outputs: []
+        acceptance_criteria: []
+        verification_assignment: []
+"""
+        with self.assertRaisesRegex(ValueError, "Cycle detected"):
+            common.validate_execution_plan_dag(cycle_yaml)
+
 
 if __name__ == "__main__":
     unittest.main()

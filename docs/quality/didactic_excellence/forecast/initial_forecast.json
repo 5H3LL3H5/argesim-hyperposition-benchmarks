@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-05T00:23:15Z",
+  "baseline_branch": "rev/m9-leitbeispiele",
+  "calibrated_durations": {
+    "measurement_basis": "Verified git commit timestamps (97a2016..bd912e3) and agent_registry.json execution_log",
+    "M8": {
+      "status": "completed",
+      "start_commit": "1cd18a6",
+      "accepted_commit": "2af039d",
+      "wall_clock_seconds": 18873,
+      "wall_clock_minutes": 314.55,
+      "notes": "Includes PR #106 reconciliation, W07 fixes, host OOM recovery pause, and 7-shard sequential recovery."
+    },
+    "M9": {
+      "status": "completed_locally_open_pdf_gate",
+      "start_after_commit": "2af039d",
+      "latest_verified_commit": "bd912e3",
+      "wall_clock_seconds_to_bd912e3": 3898,
+      "wall_clock_minutes_to_bd912e3": 64.97,
+      "work_package_deltas_seconds": {
+        "WP-M9-01": 588,
+        "WP-M8-03B": 327,
+        "WP-M9-01B": 347,
+        "WP-M9-02": 1485,
+        "WP-M9-03": 60,
+        "WP-M9-04": 584,
+        "WP-M9-04_W07_repair": 507
+      },
+      "notes": "Excludes deferred Docker XeLaTeX 4-volume PDF rebuilds (M9-PDF-GATE, V11-PREF-001, V11-PR106-001)."
+    }
+  },
+  "findings_summary": {
+    "total": 133,
+    "awaiting_verification_open_pdf_gate": 14,
+    "confirmed_open": 119,
+    "by_severity": {
+      "P0": 4,
+      "P1": 86,
+      "P2": 40,
+      "P3": 3
+    },
+    "release_blockers": [
+      "V11-PR106-001",
+      "V11-PREF-001",
+      "M9-PDF-GATE"
+    ]
+  },
+  "dag_summary": {
+    "work_package_count": 30,
+    "edge_count": 56,
+    "validation_status": "pass",
+    "critical_path_sequence": [
+      "WP-M10-AGY-01",
+      "Verifier (Non-Authoring Architecture/Repro/Math-Didactic)",
+      "M10 (WP-M10-01/02/03 -> WP-M10-04)",
+      "M11 (WP-M11-02/03/04 -> WP-M11-05)",
+      "M12 (WP-M12-01/02/03)",
+      "M13 (WP-M13-01 -> WP-M13-02 -> WP-M13-03)",
+      "M14 (WP-M14-01 -> WP-M14-02)",
+      "[Post-M14 WP-INFRA-ACP-01]"
+    ],
+    "critical_path_summary": "WP-M10-AGY-01 -> Verifier -> M10..M14 -> [Post-M14 WP-INFRA-ACP-01]",
+    "next_executable_task": "WP-M10-AGY-01"
+  },
+  "cloud_support_lanes": {
+    "coordination_issue": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/107",
+    "mailbox_path": "docs/quality/didactic_excellence/cloud/mailbox.json",
+    "snapshot_branch": "cloud/m9-snapshot-630c425",
+    "dispatched_read_only_tasks": [
+      "CLOUD-W03-M10-PILOT-01",
+      "CLOUD-W04-ALGO-PILOT-01",
+      "CLOUD-READONLY-BIB-NO-01"
+    ],
+    "hosted_pdf_validation_workflow": ".github/workflows/cloud-pdf-validate.yml"
+  },
+  "remaining_work_forecast": {
+    "M10_to_M14_total_duration": "unknown",
+    "M10_to_M14_per_milestone_duration": {
+      "M10": "unknown",
+      "M11": "unknown",
+      "M12": "unknown",
+      "M13": "unknown",
+      "M14": "unknown",
+      "WP-INFRA-ACP-01": "unknown"
+    },
+    "calibration_policy": "M10-M14 durations remain explicitly unknown until WP-M10-AGY-01 implements empirical forecasting in tools/review_workflows/project_control.py and M10 execution produces measured throughput.",
+    "host_resource_snapshot": {
+      "effective_state": "GREEN",
+      "limits": {
+        "max_workers": 3,
+        "max_light_tasks": 2,
+        "max_heavy_tasks": 1
+      },
+      "mem_available_gib": 3.0373
+    }
+  }
+}

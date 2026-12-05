@@ -11,19 +11,21 @@
     "pr106_merge": "28cab1c",
     "wp_m8_03_repaired_w07_verified": "a84b939",
     "wp_m8_02_resource_controller": "87fc1d9",
-    "m8_accepted": "2af039d"
+    "m8_accepted": "2af039d",
+    "m9_code_and_w07_repaired": "d4ef7b0",
+    "m9_reviewer_i_synced": "bd912e3"
   },
-  "last_updated_utc": "2026-12-05T00:12:09Z",
-  "current_milestone": "M9",
-  "next_executable_task": "M9 Gate Reverification (Reviewer I): re-verify M8-GESA-011, 012, 014, 017 (and M8-GESA-010 P3 polish) at d4ef7b0",
+  "last_updated_utc": "2026-12-05T00:23:15Z",
+  "current_milestone": "M10",
+  "next_executable_task": "WP-M10-AGY-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-04T23:21:42Z",
-    "effective_state": "ORANGE",
-    "raw_state": "ORANGE",
+    "timestamp_utc": "2026-12-05T00:23:15Z",
+    "effective_state": "GREEN",
+    "raw_state": "GREEN",
     "limits": {
-      "max_workers": 1,
-      "max_light_tasks": 1,
-      "max_heavy_tasks": 0
+      "max_workers": 3,
+      "max_light_tasks": 2,
+      "max_heavy_tasks": 1
     },
     "active_counts": {
       "workers": 0,
@@ -33,15 +35,15 @@
     "hysteresis_seconds": 120.0,
     "safer_state_elapsed_seconds": 0.0,
     "sample": {
-      "timestamp_utc": "2026-12-04T23:21:42Z",
+      "timestamp_utc": "2026-12-05T00:23:15Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 377536,
-      "mem_available_kib": 1097820,
-      "mem_available_gib": 1.047,
-      "mem_free_gib": 0.36,
+      "mem_free_kib": 825996,
+      "mem_available_kib": 3184844,
+      "mem_available_gib": 3.0373,
+      "mem_free_gib": 0.7877,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 36,
-      "swap_used_gib": 0.9541,
+      "swap_free_kib": 2132,
+      "swap_used_gib": 0.9521,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -53,13 +55,13 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7663176177.0
+            "total": 7669919465.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7203177645.0
+            "total": 7209581173.0
           }
         },
         "cpu": {
@@ -67,7 +69,7 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 8007076640.0
+            "total": 8025081296.0
           },
           "full": {
             "avg10": 0.0,
@@ -78,29 +80,29 @@
         },
         "io": {
           "some": {
-            "avg10": 0.01,
-            "avg60": 0.17,
-            "avg300": 0.25,
-            "total": 23234064269.0
+            "avg10": 0.14,
+            "avg60": 0.05,
+            "avg300": 0.4,
+            "total": 23349055562.0
           },
           "full": {
-            "avg10": 0.01,
-            "avg60": 0.17,
-            "avg300": 0.25,
-            "total": 18788169854.0
+            "avg10": 0.14,
+            "avg60": 0.05,
+            "avg300": 0.37,
+            "total": 18897776612.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 114304,
-        "pswpout": 423683,
+        "pswpin": 237186,
+        "pswpout": 522926,
         "oom_kill": 4,
         "pswpin_delta": 0,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
         "pswpin_per_s": 0.0,
         "pswpout_per_s": 0.0,
-        "interval_s": 0.1
+        "interval_s": 0.0
       },
       "active_counts": {
         "workers": 0,
@@ -109,14 +111,14 @@
       }
     },
     "evaluation": {
-      "state": "ORANGE",
+      "state": "GREEN",
       "limits": {
-        "max_workers": 1,
-        "max_light_tasks": 1,
-        "max_heavy_tasks": 0
+        "max_workers": 3,
+        "max_light_tasks": 2,
+        "max_heavy_tasks": 1
       },
       "component_states": {
-        "memory": "ORANGE",
+        "memory": "GREEN",
         "psi_memory": "GREEN",
         "psi_io": "GREEN",
         "psi_cpu": "GREEN",
@@ -124,7 +126,7 @@
         "oom": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=1.047 in [0.75, 1.5)"
+        "mem_available_gib=3.037 >= 2.5"
       ]
     }
   },
@@ -286,7 +288,7 @@
       }
     },
     "M9": {
-      "status": "in_progress",
+      "status": "completed_locally_open_pdf_gate",
       "work_packages": {
         "WP-M9-01": {
           "status": "completed",
@@ -302,21 +304,35 @@
           "note": "Locally verified (LOCAL_VERIFIED_OPEN_PDF_GATE in reviews/wp_m9_01b_verification.md): replaced Federwagen opening hook in book/canonical/band1/00_frontmatter.tex:11 with 1m nonlinear pendulum (5 deg vs 60 deg, elliptic integral K(sin(phi_0/2)), discretization, model vs discretization error, verification vs validation) while preserving LB-01 in ch02/ch05; minor frontmatter:11 ratio clarification (+7.3% vs T_0 / +6.8% vs T) polished in 43f5157. Docker XeLaTeX PDF rebuild remains open until verified."
         },
         "WP-M9-02": {
-          "status": "awaiting_verification",
+          "status": "verified_locally_open_pdf_gate",
           "commit": "43f5157",
           "finding_id": "M8-GESA-008",
           "pdf_rebuild_status": "deferred_resource_orange",
-          "note": "Implemented full LB-05 (ARGESIM C13 crane) Band I thread across ch02 (subsec:I_2_c13_kran: sketch, FBD, generalized coords, T/V, Rayleigh dissipation, full Euler-Lagrange 4D/5D ODE matching c13_nonlinear_rhs to 2.84e-14), ch04 (subsec:I_4_c13_zustandsraum: equilibrium family, analytical Jacobian Ac/Bc/Bdc matching c13_linear_rhs to 1.42e-14, rigid-body zero mode, actuator pole -4, omega_sway=4.6456 rad/s), ch08 (subsec:I_8_c13_dae: Cartesian Index-3->2->1 cable DAE, F_seil=r|lambda|, matching c13_nonlinear_rhs to 7.11e-15), and ch09 (subsec:I_9_c13_ereignisse: Task A pulses and Task B/C brake/emergency events); polished 00_frontmatter.tex:11 and tab:band1_leitbeispiele; persisted operational_tmpdir_and_resource_policy.md and WP-M10-AGY-01 in execution_plan.yaml."
+          "note": "Implemented full LB-05 (ARGESIM C13 crane) Band I thread across ch02 (subsec:I_2_c13_kran: sketch, FBD, generalized coords, T/V, Rayleigh dissipation, full Euler-Lagrange 4D/5D ODE matching c13_nonlinear_rhs to 2.84e-14), ch04 (subsec:I_4_c13_zustandsraum: equilibrium family, analytical Jacobian Ac/Bc/Bdc matching c13_linear_rhs to 1.42e-14, rigid-body zero mode, actuator pole -4, omega_sway=4.6456 rad/s), ch08 (subsec:I_8_c13_dae: Cartesian Index-3->2->1 cable DAE, F_seil=r|lambda|, matching c13_nonlinear_rhs to 7.11e-15), and ch09 (subsec:I_9_c13_ereignisse: Task A pulses and Task B/C brake/emergency events); polished 00_frontmatter.tex:11 and tab:band1_leitbeispiele; persisted operational_tmpdir_and_resource_policy.md and WP-M10-AGY-01 in execution_plan.yaml.",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
+            "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
+          ]
         },
         "WP-M9-03": {
-          "status": "awaiting_verification",
+          "status": "verified_locally_open_pdf_gate",
           "commit": "c455e70",
           "finding_id": "M8-GESA-009",
           "pdf_rebuild_status": "deferred_resource_orange",
-          "note": "Integrated LB-05 (ARGESIM C13 crane) Band II thread across ch11 (c13_nonlinear_rhs/stateless contract), ch14 (Index-3/2/1 DAE & Baumgarte Jordan block), ch15 (brentq-ULP hybrid guard & Brake/Notaus events), and ch17 (QSS2/QSS3 oscillator quantization & C13 smooth coupling)."
+          "note": "Integrated LB-05 (ARGESIM C13 crane) Band II thread across ch11 (c13_nonlinear_rhs/stateless contract), ch14 (Index-3/2/1 DAE & Baumgarte Jordan block), ch15 (brentq-ULP hybrid guard & Brake/Notaus events), and ch17 (QSS2/QSS3 oscillator quantization & C13 smooth coupling).",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
+            "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
+          ]
         },
         "WP-M9-04": {
-          "status": "awaiting_reverification",
+          "status": "verified_locally_open_pdf_gate",
           "commit": "d4ef7b0",
           "prior_commit": "e02b5cb",
           "review_report": "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
@@ -340,8 +356,45 @@
             "M8-GESA-017"
           ],
           "pdf_rebuild_status": "deferred_resource_orange",
-          "note": "W07 surgical repair (d4ef7b0) addressing M9 Reviewer I gate findings (m9_reviewer_i_gate.md): replaced Markdown bold markers in ch08:46 and ch10:168 with \\textbf{...} and added Markdown-bold guard in test_v11_workflows_and_state.py, fixed ARGESIM C07 parameters in ch15:146 to match c07_constrained_pendulum.py (phi_p=-pi/12, g(phi)=phi+pi/12, l_p=0.7 m, L_2=l_s=0.3 m, ratio 10/3), closed LB-01 Band III SciML/UQ links in ch29 (subsec:III_7_lb01_physikschicht) and ch31 (subsec:III_9_lb01_uq), and fixed ch33:64 LQR pole rounding (0.5312 -> 0.5311). M8-GESA-008, 009, 010, 013, 015, 016, 018, 019 verified locally by Reviewer I with open Docker XeLaTeX PDF rebuild gate."
+          "note": "W07 surgical repair (d4ef7b0) addressing M9 Reviewer I gate findings (m9_reviewer_i_gate.md): replaced Markdown bold markers in ch08:46 and ch10:168 with \\textbf{...} and added Markdown-bold guard in test_v11_workflows_and_state.py, fixed ARGESIM C07 parameters in ch15:146 to match c07_constrained_pendulum.py (phi_p=-pi/12, g(phi)=phi+pi/12, l_p=0.7 m, L_2=l_s=0.3 m, ratio 10/3), closed LB-01 Band III SciML/UQ links in ch29 (subsec:III_7_lb01_physikschicht) and ch31 (subsec:III_9_lb01_uq), and fixed ch33:64 LQR pole rounding (0.5312 -> 0.5311). M8-GESA-008, 009, 010, 013, 015, 016, 018, 019 verified locally by Reviewer I with open Docker XeLaTeX PDF rebuild gate.",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
+            "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
+          ]
+        },
+        "WP-M9-05-CTRL": {
+          "status": "completed",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "note": "Consolidated M9 Reviewer I (4bb2a330 M9_LOCAL_VERIFIED_OPEN_PDF_GATE) & Challenger (599ff2c2 CHALLENGE_PASS_OPEN_PDF_GATE) reports, polished LB-05.json (M9-CHAL-01/02), fixed execution_plan.yaml duplicate key & DAG edges, added StrictYamlLoader + DAG validator & tests, created decisions/agy_acp_gateway_isolation.md, cloud/mailbox.json (Issue #107), .github/workflows/cloud-pdf-validate.yml, reconciled progress/findings/agent_registry, and seeded forecast/initial_forecast.json."
         }
+      },
+      "implementation_status": "completed",
+      "local_verification_status": "verified_locally_open_pdf_gate",
+      "release_ready_status": false,
+      "gates": {
+        "reviewer_i": {
+          "agent_id": "4bb2a330",
+          "verdict": "M9_LOCAL_VERIFIED_OPEN_PDF_GATE",
+          "report": "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
+          "verified_commit": "bd912e3"
+        },
+        "challenger": {
+          "agent_id": "599ff2c2",
+          "verdict": "CHALLENGE_PASS_OPEN_PDF_GATE",
+          "report": "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md",
+          "verified_commit": "bd912e3",
+          "non_blocking_observations_resolved": [
+            "M9-CHAL-01",
+            "M9-CHAL-02"
+          ]
+        },
+        "w02_leitbeispiel_continuity": "9/9 PASS",
+        "g_did_04": "PASS"
       }
     },
     "M10": {
@@ -424,6 +477,63 @@
           "status": "pending"
         }
       }
+    },
+    "INFRA": {
+      "status": "pending",
+      "blocking_release": false,
+      "work_packages": {
+        "WP-INFRA-ACP-01": {
+          "status": "pending",
+          "dependency": "WP-M14-02",
+          "target_path": "/home/lstenzel/teamwork_projects/agy_acp_gateway/",
+          "protected_non_touch_session": "0dbe011b-0a8d-44f6-bc33-d209d252a3b0",
+          "decision_doc": "docs/quality/didactic_excellence/decisions/agy_acp_gateway_isolation.md",
+          "note": "Post-M14 isolated AGY ACP gateway deliverable; non-blocking for M10-M14."
+        }
+      }
     }
-  }
+  },
+  "implementation_status": "m9_completed_m10_pending",
+  "local_verification_status": "m9_verified_locally_open_pdf_gate",
+  "release_ready_status": false,
+  "release_blockers": [
+    {
+      "blocker_id": "V11-PR106-001",
+      "scope": "ch05 Codex P2 remote Docker PDF rebuild + docs/band1-entry-revision sync + CI + resolve PRRT_kwDOTi3Pns6_zzAh",
+      "affected_findings": [
+        "V11-PR106-001"
+      ],
+      "status": "open_deferred_pdf_and_remote_sync",
+      "blocking_release": true
+    },
+    {
+      "blocker_id": "V11-PREF-001",
+      "scope": "Band I/Gesamtausgabe PDF rebuild + W08 visual check",
+      "affected_findings": [
+        "V11-PREF-001"
+      ],
+      "status": "open_deferred_pdf_rebuild",
+      "blocking_release": true
+    },
+    {
+      "blocker_id": "M9-PDF-GATE",
+      "scope": "M8-GESA-008..019 4-book Docker PDF rebuild + W08 visual check",
+      "affected_findings": [
+        "M8-GESA-008",
+        "M8-GESA-009",
+        "M8-GESA-010",
+        "M8-GESA-011",
+        "M8-GESA-012",
+        "M8-GESA-013",
+        "M8-GESA-014",
+        "M8-GESA-015",
+        "M8-GESA-016",
+        "M8-GESA-017",
+        "M8-GESA-018",
+        "M8-GESA-019"
+      ],
+      "status": "open_deferred_pdf_rebuild",
+      "blocking_release": true
+    }
+  ]
 }

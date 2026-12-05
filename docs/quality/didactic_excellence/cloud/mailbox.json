@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "repository": "5H3LL3H5/argesim-hyperposition-benchmarks",
+  "coordination_issue": {
+    "number": 107,
+    "url": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/107",
+    "role": "Asynchronous cloud support mailbox (read-only on canonical TeX/state; local integrator reconciles)"
+  },
+  "snapshot_branch": "cloud/m9-snapshot-630c425",
+  "snapshot_commit": "630c4252557f0dd942cc3a825a1b751da4c0bf90",
+  "local_authority_branch": "rev/m9-leitbeispiele",
+  "single_writer_policy": {
+    "canonical_book_and_state": "local_integrator_only",
+    "cloud_lanes_write_scope": "read_only_reports_and_disjoint_artifacts_via_issue_107_or_non_main_pr",
+    "main_branch_mutation_forbidden": true
+  },
+  "tasks": [
+    {
+      "task_id": "CLOUD-W03-M10-PILOT-01",
+      "title": "W03 Mathematical Proof Reconstruction Pilot for M10 High-Complexity Candidates",
+      "status": "dispatched_awaiting_result",
+      "workflow": "W03",
+      "milestone_target": "M10",
+      "related_work_packages": [
+        "WP-M10-04"
+      ],
+      "snapshot_ref": "cloud/m9-snapshot-630c425",
+      "read_only": true,
+      "scope": "Execute blind/adversarial W03 mathematical proof reconstruction pilot on selected Band I-III theorems (convergence, RATTLE, QSS bounds, Kalman/MPC) against canonical TeX excerpts and emit structured JSON reconstruction records.",
+      "expected_output_format": "JSON records compatible with tools/review_workflows/w03_mathematical_reconstruction.py",
+      "issue_reference": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/107"
+    },
+    {
+      "task_id": "CLOUD-W04-ALGO-PILOT-01",
+      "title": "W04 Blind Algorithm Reconstruction Pilot (Strict Solver Isolation)",
+      "status": "dispatched_awaiting_result",
+      "workflow": "W04",
+      "milestone_target": "M12",
+      "related_work_packages": [
+        "WP-M12-03"
+      ],
+      "snapshot_ref": "cloud/m9-snapshot-630c425",
+      "read_only": true,
+      "isolation_rule": "Must NOT read argesim_benchmarks/solvers/** or labs/**/impl.* before reconstruction.",
+      "scope": "Test textbook algorithm self-containedness using W04 blind algorithm bundles extracted from canonical Band I/II chapters and identify missing step-by-step specifications prior to M10 deepening.",
+      "expected_output_format": "JSON reconstruction + gap findings compatible with tools/review_workflows/w04_algorithm_reconstruction.py",
+      "issue_reference": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/107"
+    },
+    {
+      "task_id": "CLOUD-READONLY-BIB-NO-01",
+      "title": "Read-Only Literature DOI/Citation & 10 Neural Operator Taxonomy Audit",
+      "status": "dispatched_awaiting_result",
+      "workflow": "W01 / DID-004 / Reviewer J",
+      "milestone_target": "M10",
+      "related_work_packages": [
+        "WP-M10-03"
+      ],
+      "snapshot_ref": "cloud/m9-snapshot-630c425",
+      "read_only": true,
+      "scope": "Verify DOIs, primary bibliographic metadata, and published-vs-prototype 10-axis specification gaps across all 10 Neural Operator families (FNO, TFNO, SFNO, UNO, UQNO, FNOGNO, GINO, LocalNO, CoDA-NO, Physics-structured/modal) in Band III and bib files.",
+      "expected_output_format": "Structured read-only BibTeX/DOI audit notes and DID-004 gap checklist",
+      "issue_reference": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/107"
+    }
+  ]
+}
