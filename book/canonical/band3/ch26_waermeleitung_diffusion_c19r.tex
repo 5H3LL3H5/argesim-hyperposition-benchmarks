@@ -53,7 +53,7 @@ mit longitudinalem bzw.~transversalem Dispersionskoeffizienten $D_x = \alpha_L v
 F\"ur verschwindenden Zerfall ($\lambda = 0$) gelten f\"ur die L\"osung \glref{eq:III_4_green} exakt:
 \begin{enumerate}
   \item \textbf{Globale Massenerhaltung}: $\eta b \iint_{\R^2} c(x, y, t)\,\dd x\,\dd y = \dot{m}\, t$. F\"ur das Standardszenario nach $t = 10\,\text{d}$ mit $\dot{m} = 172\,800\,\text{mg/d}$ betr\"agt die Gesamtmasse im Aquifer exakt $1\,728\,000\,\text{mg}$.
-  \item \textbf{Schwerpunktverschiebung und Querstreuung}: Bei $v_x = 0{,}864\,\text{m/d}$ wandert der Massenschwerpunkt in $10\,\text{d}$ exakt um $v_x t = 8{,}64\,\text{m}$, w\"ahrend die charakteristische Querbreite $\sigma_y = \sqrt{2 D_y t} = 0{,}930\,\text{m}$ erreicht.
+  \item \textbf{Schwerpunktverschiebung und Querstreuung der Dauerquelle}: Bei kontinuierlicher Injektion~\eqref{eq:III_4_green} ist das Paket\-alter $a$ gleichverteilt auf $[0, t]$ mit $\mathbb{E}[X \mid a] = v_x a$ und $\mathrm{Var}(Y \mid a) = 2 D_y a$. Daher liegen bei $t = 10\,\text{d}$ ($v_x = 0{,}864\,\text{m/d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$) der Massenschwerpunkt bei $\mathbb{E}[X] = \frac{1}{2} v_x t = 4{,}32\,\text{m}$ und die Querstreuung bei $\sigma_y = \sqrt{\mathrm{Var}(Y)} = \sqrt{D_y t} = \sqrt{0{,}432}\,\text{m} \approx 0{,}657\,\text{m}$ ($0{,}657267\,\text{m}$); die Werte $v_x t = 8{,}64\,\text{m}$ bzw.\ $\sqrt{2 D_y t} \approx 0{,}930\,\text{m}$ gelten f\"ur einen einzelnen Momentanpuls bei $t = 0$, nicht f\"ur eine fortlaufende Einspeisung.
   \item \textbf{Referenzpunkt $(5\,\text{m},\, 0\,\text{m})$}: Quadratur von \glref{eq:III_4_green} liefert f\"ur die Punktkonzentration exakt $c(5, 0, 10\,\text{d}) = 45\,021{,}6231\,\text{mg/m}^3$.
 \end{enumerate}
 \end{satzbox}
@@ -82,7 +82,7 @@ Zur Kombination hoher Genauigkeit in glatten Bereichen mit Monotonie an steilen 
   h \left( \frac{2 v_x}{\dx} + \frac{2 D_x}{\dx^2} + \frac{2 D_y}{\dy^2} + \lambda_{\max} \right) \le 1.
   \label{eq:III_4_positivity}
 \end{equation}
-Demgegen\"uber besitzt das klassische vierstufige Runge-Kutta-Verfahren (\texttt{rk4}) negative Butchertafel- bzw.~Zwischenschrittgewichte bei nichtlinearen Limitern (es ist nicht Strong-Stability-Preserving, SSP): In C19R erzeugt \texttt{rk4} bei zu grobem Schritt ohne SSP-Struktur einen massiven negativen Ausrei{\ss}er von $-12\,535\,\text{mg/m}^3$.
+Demgegen\"uber besitzt das klassische vierstufige Runge-Kutta-Verfahren (\texttt{rk4}) zwar nichtnegative urspr\"ungliche Butcher-Eintr\"age $\mat{A}, \statevec{b} \ge 0$ ($1/2, 1/6, 1/3$), doch f\"ur die transformierte Shu--Osher-Matrix gilt $(\mat{A}(\eye + r\mat{A})\inv)_{3,1} = -r/4 < 0$ f\"ur jedes $r > 0$ (da $A_{3,1} = 0$, $(\mat{A}^2)_{3,1} = 1/4$ und h\"ohere Potenzen dort verschwinden), sodass der Stufen-Radius absoluter Monotonie null betr\"agt (\texttt{rk4} ist nicht Strong-Stability-Preserving, SSP): In C19R erzeugt \texttt{rk4} bei zu grobem Schritt ohne SSP-Struktur einen massiven negativen Ausrei{\ss}er von $-12\,535\,\text{mg/m}^3$.
 
 \subsection{Quellskalierung, Zellverankerung und Peaceman-Bohrlochformel}
 \label{subsec:III_4_grid_peaceman}
