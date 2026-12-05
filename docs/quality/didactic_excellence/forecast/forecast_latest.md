@@ -1,20 +1,20 @@
 # ARGESIM v11.0 Dynamic Resource-Aware Project Forecast
 
-- **Generated (UTC)**: `2026-12-05T04:56:48Z`
-- **Git Commit**: `36be20ae201f442b9ebdaa31a08a139361ef7f9d`
+- **Generated (UTC)**: `2026-12-05T05:04:33Z`
+- **Git Commit**: `a35bea095a3cfcfa416dccfeeb015cfab49d5053`
 - **Host Resource State**: `YELLOW` (workers=`2`, light=`1`, heavy=`0`)
 - **Schedule Status**: `feasible_with_deferred_heavy_gates` (feasible=`True`, heavy_gate_blocked=`True`)
 
 ## Scope Progress (Implemented vs Locally Verified vs Release Ready)
 
 - Implemented: `25/31` (`80.65%`)
-- Verified Locally: `22/31` (`70.97%`)
+- Verified Locally: `25/31` (`80.65%`)
 - Release Ready: `8/31` (`25.81%`)
 
 ## Critical Path & Remaining Duration
 
-- **Remaining Critical Path (7 WPs)**: `WP-M12-01 -> WP-M13-01 -> WP-M13-02 -> WP-M13-03 -> WP-M14-01 -> WP-M14-02 -> WP-INFRA-ACP-01`
-- **Empirical Calibrations**: `35` events, active=`38375.0s`, wait/queue=`2350.0s`
+- **Remaining Critical Path (6 WPs)**: `WP-M13-01 -> WP-M13-02 -> WP-M13-03 -> WP-M14-01 -> WP-M14-02 -> WP-INFRA-ACP-01`
+- **Empirical Calibrations**: `37` events, active=`38375.0s`, wait/queue=`2573.0s`
 - **Remaining Duration Forecast**: `unknown`
 
 ## Remaining Findings & Deferred Blockers
