@@ -14,19 +14,20 @@
     "m8_accepted": "2af039d",
     "m9_code_and_w07_repaired": "d4ef7b0",
     "m9_reviewer_i_synced": "bd912e3",
-    "wp_m10_agy_01": "4b619b3"
+    "wp_m10_agy_01": "4b619b3",
+    "wp_m10_00_sys": "6a7a4a2"
   },
-  "last_updated_utc": "2026-12-05T01:11:36Z",
+  "last_updated_utc": "2026-12-05T01:23:15Z",
   "current_milestone": "M10",
   "next_executable_task": "WP-M10-01, WP-M10-02, WP-M10-03 (prerequisites satisfied & unlocked on rev/m10-math-didactics)",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T01:11:36Z",
-    "effective_state": "GREEN",
+    "timestamp_utc": "2026-12-05T01:23:15Z",
+    "effective_state": "YELLOW",
     "raw_state": "GREEN",
     "limits": {
-      "max_workers": 3,
-      "max_light_tasks": 2,
-      "max_heavy_tasks": 1
+      "max_workers": 2,
+      "max_light_tasks": 1,
+      "max_heavy_tasks": 0
     },
     "active_counts": {
       "workers": 0,
@@ -37,15 +38,15 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T01:11:36Z",
+      "timestamp_utc": "2026-12-05T01:23:15Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 504284,
-      "mem_available_kib": 2792284,
-      "mem_available_gib": 2.6629,
-      "mem_free_gib": 0.4809,
+      "mem_free_kib": 932960,
+      "mem_available_kib": 2699088,
+      "mem_available_gib": 2.5741,
+      "mem_free_gib": 0.8897,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 9760,
-      "swap_used_gib": 0.9448,
+      "swap_free_kib": 9916,
+      "swap_used_gib": 0.9446,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -57,21 +58,21 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7670861026.0
+            "total": 7670941081.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7210489372.0
+            "total": 7210569323.0
           }
         },
         "cpu": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.02,
-            "avg300": 0.02,
-            "total": 8042286848.0
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 8045403988.0
           },
           "full": {
             "avg10": 0.0,
@@ -82,27 +83,27 @@
         },
         "io": {
           "some": {
-            "avg10": 0.2,
+            "avg10": 0.16,
             "avg60": 0.22,
-            "avg300": 0.28,
-            "total": 23368927141.0
+            "avg300": 0.12,
+            "total": 23371620967.0
           },
           "full": {
-            "avg10": 0.06,
-            "avg60": 0.16,
-            "avg300": 0.24,
-            "total": 18915913811.0
+            "avg10": 0.03,
+            "avg60": 0.17,
+            "avg300": 0.1,
+            "total": 18918415746.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 240629,
+        "pswpin": 240667,
         "pswpout": 526368,
         "oom_kill": 4,
-        "pswpin_delta": 88,
+        "pswpin_delta": 0,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 17.6,
+        "pswpin_per_s": 0.0,
         "pswpout_per_s": 0.0,
         "interval_s": 5.0
       },
@@ -120,7 +121,7 @@
         "used_pct": 4.05
       },
       "tmpdir_telemetry": {
-        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_00_sync",
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_00_sys",
         "mountpoint": "/",
         "fstype": "ext4",
         "is_tmpfs": false,
@@ -128,11 +129,11 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 754775015424,
-        "avail_bytes": 177089400832,
+        "used_bytes": 754791718912,
+        "avail_bytes": 177072697344,
         "total_gib": 914.3849,
-        "used_gib": 702.939,
-        "avail_gib": 164.9274,
+        "used_gib": 702.9546,
+        "avail_gib": 164.9118,
         "used_pct": 76.88,
         "ok": true,
         "errors": []
@@ -160,7 +161,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.663 >= 2.5"
+        "mem_available_gib=2.574 >= 2.5"
       ]
     }
   },
@@ -594,6 +595,24 @@
       ],
       "status": "open_deferred_pdf_rebuild",
       "blocking_release": true
+    },
+    {
+      "blocker_id": "M10-SYS-PDF-GATE",
+      "scope": "WP-M10-00-SYS 4-book Docker XeLaTeX PDF verification + primary BibTeX PDF check",
+      "affected_findings": [
+        "M8-B1A-001",
+        "M8-B3B-008",
+        "M8-B3B-009",
+        "M8-GESA-001",
+        "M8-GESA-002",
+        "M8-GESA-003",
+        "M8-GESA-004",
+        "M8-GESA-005",
+        "M8-GESA-006",
+        "M8-GESA-007"
+      ],
+      "status": "open_deferred_pdf_rebuild",
+      "blocking_release": true
     }
   ],
   "historical_checkpoints": [
@@ -623,7 +642,37 @@
       "implementation_status": "m9_completed_m10_unlocked",
       "local_verification_status": "m9_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T01:11:36Z",
+      "git_commit": "4b619b3acbfc80669d9aeb4617a58f6db8ab6b47",
+      "current_milestone": "M10",
+      "next_executable_task": "WP-M10-01, WP-M10-02, WP-M10-03 (prerequisites satisfied & unlocked on rev/m10-math-didactics)",
+      "implementation_status": "m9_completed_m10_unlocked",
+      "local_verification_status": "m9_verified_locally_open_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "4b619b3acbfc80669d9aeb4617a58f6db8ab6b47"
+  "last_reconciled_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+  "systemic_remediations": {
+    "WP-M10-00-SYS": {
+      "status": "awaiting_verification",
+      "commit": "6a7a4a2",
+      "full_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "findings": [
+        "M8-B1A-001",
+        "M8-B3B-008",
+        "M8-B3B-009",
+        "M8-GESA-001",
+        "M8-GESA-002",
+        "M8-GESA-003",
+        "M8-GESA-004",
+        "M8-GESA-005",
+        "M8-GESA-006",
+        "M8-GESA-007"
+      ],
+      "open_gate": "pdf_rebuild_deferred_resource",
+      "note": "Fixed preamble.tex catcode-12 colon refs and tcolorbox refstepcounter/labels (M8-GESA-001/002), gesamtausgabe Part cleardoublepage and tocdepth (M8-GESA-003), appE dual numbering and band3 master consistency (M8-GESA-004), ch23-ch28 Leitfrage heading symmetry (M8-GESA-005), internal ticket/PR/ADR prose cleanup (M8-GESA-006), appF in band3_anwendungen.tex + tabularx raggedright + v10.0 cover badge cleanup (M8-GESA-007), zhou2026pcmno primary metadata & ch31:129 scope (M8-B3B-008), 10 BibTeX/appF/ch29:125 repairs (M8-B3B-009), and non-mechanical frontmatter + 115 Niveau tag removals (M8-B1A-001). Pending 4-book Docker XeLaTeX PDF verification."
+    }
+  }
 }

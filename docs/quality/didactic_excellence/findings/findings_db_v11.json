@@ -184,8 +184,8 @@
       "software": 1
     },
     "status_counts": {
-      "awaiting_verification": 14,
-      "confirmed": 150
+      "awaiting_verification": 24,
+      "confirmed": 140
     }
   },
   "findings": [
@@ -210,9 +210,10 @@
       "proposed_correction": "Revise sec:band1_didaktik to describe A-H as an underlying conceptual progression rather than a mechanical section-box schema, and remove explicit '(Niveau X)' tags from chapter box headers and figure captions while integrating geometric sketches and worked examples directly alongside derivations.",
       "acceptance_criteria": "00_frontmatter.tex and ch01-ch05 contain zero '(Niveau ...)' template labels; mathematical ideas progress organically from problem to intuition, derivation, worked example, and algorithm.",
       "verification_method": "W01+W08 PDF inspection and Reviewer B/K review",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-B1A-002",
@@ -2835,9 +2836,10 @@
       "proposed_correction": "Do NOT delete zhou2026pcmno. Revise bib_band3.bib:235-241 and appF:99 to verified primary metadata (Nannan Zhou, Guanmeng Xian, Ning Yang; 'Learning Autoregressive Neural Operators on Solver-Defined Physical Constraint Manifolds', arXiv:2611.19753, KDD 2027), verify primary record/version, and audit ch31:129 claim-to-source alignment against PCM-NO's actual affine-feasible-set / retraction scope.",
       "acceptance_criteria": "bib_band3.bib:235-241 and appF:99 match verified arXiv:2611.19753 / KDD 2027 metadata verbatim, and ch31:129 claims accurately reflect PCM-NO's solver-defined affine feasible sets and retraction scope.",
       "verification_method": "Reviewer J web/DOI/arXiv verification across all bibliography entries",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-B3B-009",
@@ -2860,9 +2862,10 @@
       "proposed_correction": "Correct all BibTeX entries in bib_band3.bib, bib_core.bib, and appF:93-103 to exact primary metadata (especially fixing rahman2024codano arXiv:2403.03542 -> arXiv:2403.12553 in bib_core.bib:486 & appF:94, shikhman2026ood -> arXiv:2601.11428 / TMLR May 2026, resolving appF:93/95/103 published-vs-preprint contradictions, retaining David Pitt in ma2024uqno), and fix the berner2026funcspace claim attribution in ch29:125.",
       "acceptance_criteria": "All cited entries in bib_band3.bib, bib_core.bib, and appF Table F.2 match primary DOI/arXiv/TMLR/SNE metadata verbatim (including rahman2024codano arXiv:2403.12553, shikhman2026ood arXiv:2601.11428, and David Pitt in ma2024uqno), and ch29:125 cites an accurate reference for cost amortization.",
       "verification_method": "Reviewer J metadata audit against primary publishers, arXiv, and SNE",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-B3B-010",
@@ -3010,9 +3013,10 @@
       "proposed_correction": "Use a catcode-12 colon (e.g. \\c_colon_str or \\tl_to_str:n / \\str_split) in \\arge_emit_ref_kind:n and \\arge_volref_resolved:nnn in book/canonical/preamble.tex; preserve explicit optional [Vorwort] labels when \\ref is empty; pass explicit [I], [II], [III] to all 118 \\loesungsverweis calls or infer band from sol:I_*/II_*/III_*; remove redundant manual 'Band X (...)' wrappers around \\volref in 00_frontmatter.tex.",
       "acceptance_criteria": "Rebuilt ARGESIM_SOLVER_STUDY.pdf contains 0 occurrences of 'Abschn. <1..34>', 'Abschn. <A..F>', 'Band I-III, Abschn.', 'Band X (Band', and 'Abschn. (S.'.",
       "verification_method": "Run pdftotext regex audit on rebuilt ARGESIM_SOLVER_STUDY.pdf and inspect PNGs page-020, page-027, page-377, page-385, page-393.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-002",
@@ -3035,9 +3039,10 @@
       "proposed_correction": "Configure tcolorbox [auto counter, number within=chapter] with \\thechapter.\\thetcbcounter in box titles and ensure tcolorbox uses \\refstepcounter (or number use) so \\label captures the exact displayed box number (e.g. 'Satz 33.1', 'Rechenbeispiel 33.1', 'Algorithmus 34.1').",
       "acceptance_criteria": "Every \\defref, \\satzref, \\bspref, and \\algref matches the exact chapter.index number printed in the corresponding tcolorbox header across ARGESIM_SOLVER_STUDY.pdf.",
       "verification_method": "Regex cross-check of box headers vs \\defref/\\satzref/\\bspref/\\algref strings in pdftotext output and PNG check on page-379, page-381, page-393.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-003",
@@ -3060,9 +3065,10 @@
       "proposed_correction": "Use openright for Parts (or explicit \\cleardoublepage before \\part) while keeping chapter opening policy consistent, and consider condensing TOC depth (tocdepth=1 or 2) in the combined edition so frontmatter does not span 30 Roman pages.",
       "acceptance_criteria": "All Part dividers (TEIL I-IV) open on recto (odd) Arabic pages in ARGESIM_SOLVER_STUDY.pdf with deliberate blank versos where needed.",
       "verification_method": "Verify Arabic page parity of all \\part and \\chapter openings in ARGESIM_SOLVER_STUDY.pdf.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-004",
@@ -3085,9 +3091,10 @@
       "proposed_correction": "Either prefix chapter headers in gesamtausgabe or add explicit dual notation in Appendix E and frontmatter tables (e.g., via a \\ifgesamtausgabe macro printing 'Kapitel 11 (II.1)'), and harmonize Appendix E section title phrasing across Bands I, II, and III.",
       "acceptance_criteria": "Appendix E headings, frontmatter tables, and chapter titles use a consistent dual or unified numbering convention across ARGESIM_SOLVER_STUDY.pdf.",
       "verification_method": "Inspect PDF TOC, chapter headers, and Appendix E headings in rebuilt ARGESIM_SOLVER_STUDY.pdf.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-005",
@@ -3110,9 +3117,10 @@
       "proposed_correction": "Move the Leitfrage box directly below \\chapter (and remove the redundant \\section{Leitfrage: ...}) in ch23..ch28, updating any internal \\abschnref references if present.",
       "acceptance_criteria": "All 34 chapters follow the uniform pattern: \\chapter -> \\begin{leitfrage} -> \\section{...} as X.1.",
       "verification_method": "Verify section numbering across ch23..ch28 in canonical TeX and rebuilt PDF TOC.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-006",
@@ -3135,9 +3143,10 @@
       "proposed_correction": "Replace internal ticket/PR/ADR IDs in student-facing prose with descriptive technical wording or references to Appendix B/F / code modules (preserving internal traceability only in YAML/docs or TeX comments).",
       "acceptance_criteria": "Zero occurrences of M0-P*, M2-SOL-*, ADR-*, R89-*, R90-*, or PR #* in rendered ARGESIM_SOLVER_STUDY.pdf text.",
       "verification_method": "Run regex search for internal IDs on pdftotext output of rebuilt ARGESIM_SOLVER_STUDY.pdf.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-007",
@@ -3160,9 +3169,10 @@
       "proposed_correction": "Add >{\\raggedright\\arraybackslash} to narrow tabularx X columns in tab:band{1,2,3}_leitbeispiele and appB; remove or formalize the 'v10.0' tag on the cover if publishing a reader edition.",
       "acceptance_criteria": "Frontmatter Leitbeispiel tables and Appendix B render without stretched word rivers or line collisions.",
       "verification_method": "Inspect rebuilt page-001.png, page-022.png, and page-403.png.",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "awaiting_verification",
+      "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "verification_commit": null,
+      "open_gate": "pdf_rebuild_deferred_resource"
     },
     {
       "finding_id": "M8-GESA-008",
