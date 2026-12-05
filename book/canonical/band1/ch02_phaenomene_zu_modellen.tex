@@ -154,7 +154,7 @@ Alternativ in kartesischen Koordinaten $\statevec{r} = (x, y)\transpose$ beschre
 \subsection{Br\"uckenkran mit pendelnder Last: Euler--Lagrange-Modell (Leitbeispiel LB-05)}
 \label{subsec:I_2_c13_kran}
 
-Verbinden wir nun den horizontal bewegten Wagen (LB-01) mit dem schwingenden Pendel (LB-04), entsteht unser zentrales mechatronisches Leitbeispiel~LB-05: der Br\"uckenkran mit pendelnder Last nach dem ARGESIM-Benchmark~C13 (\texttt{argesim\_benchmarks/models/c13\_crane.py}, Gesamt\"ubersicht in \volref[Kapitel~III.11]{III}{ch:III_11}). Eine motorisierte Laufkatze der Masse $m_c = 10{,}0\unit{kg}$ bewegt sich reibungsbehaftet entlang einer waagerechten Br\"uckenschiene (viskose Schienenreibung $d_c = 0{,}5\unit{N\,s/m}$, im Bremsfall $d_{c,\mathrm{Brake}} = 10^5\unit{N\,s/m}$). An der Katze h\"angt an einem starren, masselosen Seil konstanter L\"ange $r = 5{,}0\unit{m}$ eine Nutzlast der Masse $m_l = 100{,}0\unit{kg}$ unter der Erdbeschleunigung $g = 9{,}81\unit{m/s^2}$ mit Luft- bzw.\ Gelenkd\"ampfung $d_l = 0{,}001\unit{kg/s}$.
+Verbinden wir nun den horizontal bewegten Wagen (LB-01) mit dem schwingenden Pendel (LB-04), entsteht unser zentrales mechatronisches Leitbeispiel~LB-05: der Br\"uckenkran mit pendelnder Last nach dem ARGESIM-Benchmark~C13 (\texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c13\_\allowbreak crane.py}, Gesamt\"ubersicht in \volref[Kapitel~III.11]{III}{ch:III_11}). Eine motorisierte Laufkatze der Masse $m_c = 10{,}0\unit{kg}$ bewegt sich reibungsbehaftet entlang einer waagerechten Br\"uckenschiene (viskose Schienenreibung $d_c = 0{,}5\unit{N\,s/m}$, im Bremsfall $d_{c,\mathrm{Brake}} = 10^5\unit{N\,s/m}$). An der Katze h\"angt an einem starren, masselosen Seil konstanter L\"ange $r = 5{,}0\unit{m}$ eine Nutzlast der Masse $m_l = 100{,}0\unit{kg}$ unter der Erdbeschleunigung $g = 9{,}81\unit{m/s^2}$ mit Luft- bzw.\ Gelenkd\"ampfung $d_l = 0{,}001\unit{kg/s}$.
 
 \textbf{Systemskizze, Freischnitt und Koordinatenkonvention:} Wir legen den Ursprung in die Ruheposition der Laufkatze auf Schienenh\"ohe ($y = 0$). Die verallgemeinerten Koordinaten sind die horizontale Katzenposition $x_c(t)$ (in $\unit{m}$, positiv nach rechts) und der Seilausschlagwinkel $\alpha(t)$ (in $\unit{rad}$, gemessen im Gegenuhrzeigersinn von der abw\"arts gerichteten Vertikalen). Damit lautet die Lage der Last in der Ebene:
 \begin{equation}
@@ -369,7 +369,7 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
 \label{sec:I_2_software}
 
 \begin{laborbox}[Rechenlabor zu Kapitel~I.2]
-Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/core\_bachelor/experiments/beispiele/rc\_kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Lithium-Cluster-Dynamik (C01) liegt in \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/physik\_residual/}.
+Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/\allowbreak core\_\allowbreak bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak rc\_\allowbreak kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Lithium-Cluster-Dynamik (C01) liegt in \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/\allowbreak physik\_\allowbreak residual/}.
 \end{laborbox}
 
 Das folgende eigenst\"andige Python-Skript b\"undelt die zustandslosen Modellfunktionen f\"ur LB-01 (Feder-Masse-D\"ampfer), LB-02 (RC-Kreis in ODE- und DAE-Residualform) sowie LB-03 (ARGESIM-C01) und pr\"uft unmittelbar die Erhaltungss\"atze sowie den analytischen station\"aren Punkt.
@@ -562,7 +562,7 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 
 \begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim C01-Benchmark}
 \label{ex:I_2_4}
-Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
+Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Parameterdiagnose f\"ur konstante Bestrahlung $P = 10^4$ entsprechend C01-Aufgabe~C im Verlustraten-Raster von Aufgabe~B; die offizielle C01-Aufgabe~B integriert das transiente Abklingen bei $P = 0$).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?

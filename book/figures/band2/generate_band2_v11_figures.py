@@ -514,7 +514,7 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_a, (576, 68), (638, 68), color=ORANGE, lw=2.4)
 
     # Panel B: 5-Stage Acceptance Pipeline (bild_abnahme.svg restoration)
-    _panel_header(fig, "B", "5-stufige Benchmark-Abnahme (bild_abnahme)", 24, 296, w_u, h_u)
+    _panel_header(fig, "B", "5-stufige Benchmark-Abnahme", 24, 296, w_u, h_u)
     ax_b = _add_rect_ax(fig, 24, 28, 912, 256, w_u, h_u, schematic=True)
     stages = [
         (88, "1. Lauf\nregul\u00e4r", LIGHT_BLUE, BLUE),
@@ -690,7 +690,8 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.axhline(0.0, color=SLATE, lw=1.2, alpha=0.6)
     ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[GREEN, PURPLE, PURPLE], s=65, zorder=6)
     ax_c.text(-2.5, 0.45, "steif", fontsize=16.0, color=GREEN, ha="center", url="ignore_data_check")
-    ax_c.text(-0.55, 2.0, "oszill.", fontsize=16.0, color=PURPLE, ha="right", url="ignore_data_check")
+    ax_c.text(-1.38, 2.38, "oszill.", fontsize=16.0, color=PURPLE, ha="center", va="center", url="ignore_data_check")
+    ax_c.annotate("", xy=(-0.46, 2.22), xytext=(-1.00, 2.34), arrowprops={"arrowstyle": "->", "color": PURPLE, "lw": 1.5})
     ax_c.set_xlim(-3.4, 0.6)
     ax_c.set_ylim(-3.2, 3.2)
     ax_c.set_xlabel("$\\mathrm{Re}(z)$", fontsize=16.0)
@@ -930,7 +931,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
               fontsize=16.0, color=SLATE, ha="center", va="center")
 
     # Panel B: Dining Philosophers / Resource Grant HyperTime trace (atlas_essverlauf.svg)
-    _panel_header(fig, "B", "Kausale Ressourcen-Spuren (atlas_essverlauf)", 24, 296, w_u, h_u)
+    _panel_header(fig, "B", "Kausale Ressourcen-Spuren", 24, 296, w_u, h_u)
     ax_b = _add_rect_ax(fig, 24, 24, 912, 260, w_u, h_u, schematic=True)
     # 3 distinct horizontal lanes: Deadlock vs Atomic Grant
     ax_b.text(24, 214, "Ohne Atomik:", fontsize=16.0, fontweight="bold", color=ORANGE, ha="left", va="center")

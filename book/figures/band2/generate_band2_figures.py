@@ -1661,13 +1661,15 @@ def fig_11_lbm_d2q9(out_dir: Path) -> tuple[float, float, dict[str, Any]]:
             ax_a.plot(0.0, 0.0, "o", ms=7.0, color=PALETTE["slate"], zorder=5)
             ax_a.annotate(
                 "0 (4/9)",
-                xy=(0.0, 0.0),
-                xytext=(-18.0, -22.0),
-                textcoords="offset points",
+                xy=(0.03, -0.06),
+                xytext=(0.45, -0.86),
+                textcoords="data",
                 fontsize=6.9,
                 color=PALETTE["slate"],
-                ha="right",
-                va="top",
+                fontweight="bold",
+                ha="center",
+                va="center",
+                arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.8, "shrinkA": 2, "shrinkB": 2},
                 url="ignore_data_check",
             )
         else:

@@ -81,10 +81,10 @@
     "duplicates_collapsed": 0
   },
   "summary": {
-    "total_findings": 167,
+    "total_findings": 169,
     "severity_counts": {
       "P0": 4,
-      "P1": 99,
+      "P1": 101,
       "P2": 60,
       "P3": 4
     },
@@ -92,7 +92,7 @@
       "cross_volume_coherence": 2,
       "didactic_structure": 1,
       "didactic_sufficiency": 19,
-      "laboratory_contract": 3,
+      "laboratory_contract": 4,
       "language_editorial": 15,
       "layout_visual": 2,
       "leitbeispiel_continuity": 23,
@@ -104,7 +104,7 @@
       "reconstruction_gap": 10,
       "reproducibility_traceability": 7,
       "scientific_methodology": 5,
-      "software_architecture": 3,
+      "software_architecture": 4,
       "visual_engineering": 28
     },
     "chapter_counts": {
@@ -180,7 +180,8 @@
       "appF": 4,
       "gate_laboratory": 1,
       "lab_all_20": 6,
-      "lab_shared": 1
+      "lab_shared": 1,
+      "packaging_labs": 2
     },
     "volume_counts": {
       "appendices": 18,
@@ -191,10 +192,11 @@
       "figures": 1,
       "gesamtausgabe": 6,
       "labs": 7,
-      "software": 1
+      "software": 3
     },
     "status_counts": {
       "awaiting_verification": 80,
+      "confirmed": 2,
       "verified": 87
     }
   },
@@ -4475,6 +4477,56 @@
       "status": "verified",
       "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
       "verification_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6"
+    },
+    {
+      "finding_id": "M14-PKG-001",
+      "reviewer_id": "reviewer_f_architecture",
+      "reviewer_role": "Reviewer F - Software Architecture",
+      "reviewer_model": "claude-opus-5-5-high",
+      "reviewed_commit": "3eb2ddc",
+      "volume": "software",
+      "chapter_id": "packaging_labs",
+      "section_id": "sec:build_studienbuch_labs",
+      "pdf_page": null,
+      "source_path": "scripts/build_studienbuch.py",
+      "source_line_start": 474,
+      "source_line_end": 653,
+      "category": "laboratory_contract",
+      "severity": "P1",
+      "problem": "scripts/build_studienbuch.py core_lab() and full_lab() omit labs/_mini_experiments/ (ME01..ME18), and full_lab() risks stale/drifted entries from Laborquellen.zip.",
+      "evidence": "scripts/build_studienbuch.py:481-490 (core_lab) only passes 7 lab directories to _collect_lab_tree(entries, lab_tuple), excluding labs/_mini_experiments/. Line 596 (full_lab) filters 'not p.name.startswith(\"_\")', which omits labs/_mini_experiments/ (me01..me18), while lines 619-633 supplement entries from edition_files() and Laborquellen.zip without refreshing Laborquellen.zip from canonical labs/ or checking for stale/drifted historical files.",
+      "impact_on_learning": "Students unpacking the offline Bachelor or full laboratory ZIPs cannot access or execute any of the 18 v11.0 mini-experiments (ME01..ME18), and offline runs risk executing stale pre-v11.0 scripts from Laborquellen.zip.",
+      "proposed_correction": "Update core_lab() and full_lab() in scripts/build_studienbuch.py to package labs/_mini_experiments/ (me01..me18) cleanly, refresh or bypass stale Laborquellen.zip overlays in favor of canonical labs/, argesim_benchmarks/, and nsa_devs/, and add packaging tests verifying ME01..ME18 presence and SHA256SUMS integrity in built ZIPs.",
+      "acceptance_criteria": "Both ARGESIM_Bachelor_Rechenlabor.zip (core_lab) and full_lab() ZIP contain all 18 labs/_mini_experiments/ directories with passing SHA256SUMS and zero stale/drifted overwrites from Laborquellen.zip.",
+      "verification_method": "W06+W10 ZIP inspection and standalone execution of ME01..ME18",
+      "status": "confirmed",
+      "fixing_commit": null,
+      "verification_commit": null
+    },
+    {
+      "finding_id": "M14-PKG-002",
+      "reviewer_id": "reviewer_f_architecture",
+      "reviewer_role": "Reviewer F - Software Architecture",
+      "reviewer_model": "claude-opus-5-5-high",
+      "reviewed_commit": "3eb2ddc",
+      "volume": "software",
+      "chapter_id": "packaging_labs",
+      "section_id": "sec:build_studienbuch_field_loader",
+      "pdf_page": null,
+      "source_path": "scripts/build_studienbuch.py",
+      "source_line_start": 589,
+      "source_line_end": 653,
+      "category": "software_architecture",
+      "severity": "P1",
+      "problem": "scripts/build_studienbuch.py full_lab() and labs/_shared/field_loader.py have a field archive path mismatch when full_lab() is unpacked standalone outside the repository.",
+      "evidence": "labs/_shared/field_loader.py:22-24 resolves FELDPAKETE_INDEX at REPO_ROOT / 'docs' / 'lehrbuch' / 'gesamtausgabe' / 'pakete' / 'Feldpakete.json'. However, scripts/build_studienbuch.py:622-647 (full_lab) excludes 'pakete' (line 623: rel.parts[0] != 'pakete') and extracts field archive members directly to the ZIP root instead of providing docs/lehrbuch/gesamtausgabe/pakete/Feldpakete.json and split archive parts (or standalone unpacked resolution in field_loader.py).",
+      "impact_on_learning": "When a student unpacks the standalone full_lab archive outside the git checkout and runs any lab depending on field_loader.py (e.g., cp2_feldlabor, cp2_operatoren, codano, transferatlas), field_loader raises FileNotFoundError for Missing field archive index.",
+      "proposed_correction": "Align full_lab() packaging in scripts/build_studienbuch.py and standalone path resolution in labs/_shared/field_loader.py so unpacked labs resolve Feldpakete.json/field data cleanly without requiring a repo checkout or manual ARGESIM_FIELD_PAKETE_DIR env override.",
+      "acceptance_criteria": "Unpacking full_lab() into an isolated temporary directory outside the repository allows field_loader.verify_all() and dependent lab evaluate.py/test scripts to pass out of the box.",
+      "verification_method": "W06+W10 standalone unpacked full_lab integration test",
+      "status": "confirmed",
+      "fixing_commit": null,
+      "verification_commit": null
     }
   ]
 }

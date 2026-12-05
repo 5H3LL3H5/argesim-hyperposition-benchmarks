@@ -1139,7 +1139,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
         _draw_arrow(ax_a, (xs[i] + 36, 112), (xs[i + 1] - 36, 112), color=BLUE, lw=2.2)
     _draw_arrow(ax_a, (xs[6] + 36, 112), (xs[7] - 36, 112), color=GREEN, lw=2.6, ls="--")
     ax_a.text(817, 146, "gratis", fontsize=16.0, color=GREEN, ha="center")
-    ax_a.text(440, 34, "Sch\u00e4tzer $\\delta = y_{n+1} - \\hat{y}_{n+1} = h\\sum_{i=1}^7 (b_i^{[5]}-b_i^{[4]})k_i$ ($b_7^{[5]}=0, b_7^{[4]}=\\frac{1}{40}$)",
+    ax_a.text(440, 34, "Sch\u00e4tzer $\\delta = y_{n+1}^{[5]} - y_{n+1}^{[4]} = h\\sum_{i=1}^7 (b_i^{[5]}-b_i^{[4]})k_i$ ($b_7^{[5]}=0, b_7^{[4]}=\\frac{1}{40}$)",
               fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel B: Accept/Reject PI loop (left-bottom)
@@ -1216,7 +1216,7 @@ def build_v11_06a() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_a, (176, 250), (316, 160), color=GREEN, lw=2.0, rad=0.06)
     _draw_arrow(ax_a, (286, 250), (344, 188), color=GREEN, lw=2.2)
     _draw_box(ax_a, 34, 42, 210, 68, fc=LIGHT_AMBER, ec=AMBER, lw=2.2, pad=2)
-    ax_a.text(139, 76, "Fehler $\\delta = y^{[3]}-\\hat{y}^{[2]}$\nnutzt $k_4$ ($b_4^{[2]}=\\frac{1}{8}$)", fontsize=16.0, color=NAVY, ha="center", va="center")
+    ax_a.text(139, 76, "Fehler $\\delta = y^{[3]}-y^{[2]}$\nnutzt $k_4$ ($b_4^{[2]}=\\frac{1}{8}$)", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_a, (316, 134), (248, 86), color=ORANGE, lw=2.2)
 
     # Panel B: Estimator blindspot (t1_rk.svg & eq:I_6_bs32_blindspot)
@@ -1448,7 +1448,8 @@ def build_v11_07() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.axhline(0.0, color=SLATE, lw=1.2, alpha=0.6)
     ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[GREEN, PURPLE, PURPLE], s=70, zorder=6)
     ax_c.text(-2.6, 0.45, "steif\nreell", fontsize=16.0, color=GREEN, ha="center", va="bottom", url="ignore_data_check")
-    ax_c.text(-0.55, 2.1, "oszill.", fontsize=16.0, color=PURPLE, ha="right", va="bottom", url="ignore_data_check")
+    ax_c.text(-1.38, 2.38, "oszill.", fontsize=16.0, color=PURPLE, ha="center", va="center", url="ignore_data_check")
+    ax_c.annotate("", xy=(-0.46, 2.22), xytext=(-1.00, 2.34), arrowprops={"arrowstyle": "->", "color": PURPLE, "lw": 1.5})
     ax_c.set_xlim(-3.4, 0.6)
     ax_c.set_ylim(-3.2, 3.2)
     ax_c.set_xlabel("$\\mathrm{Re}(z)$", fontsize=16.0)
@@ -1511,14 +1512,18 @@ def build_v11_07b() -> tuple[V11FigureMeta, dict[str, Any]]:
     _panel_header(fig, "A", "C05: $\\mu\\mathrm{s}$-Grenzschicht ($\\tau=0{,}37\\,\\mu\\mathrm{s}$)", 26, 438, w_u, h_u)
     ax_a = _add_rect_ax(fig, 96, 158, 350, 262, w_u, h_u, schematic=False)
     t_us = np.linspace(0.0, 2.5, 220)
-    y2_vals = [c05_exact_step(C05_INITIAL_STATE, float(tu) * 1e-6, C05_MODE_1)[1] for tu in t_us]
+    y2_delta_1e5 = [
+        (c05_exact_step(C05_INITIAL_STATE, float(tu) * 1e-6, C05_MODE_1)[1] - C05_INITIAL_STATE[1]) * 1e5
+        for tu in t_us
+    ]
     tau_us = 1e6 / C05_C1
-    ax_a.plot(t_us, y2_vals, color=BLUE, lw=2.8, label="$y_2(t)$")
+    ax_a.plot(t_us, y2_delta_1e5, color=BLUE, lw=2.8, label="$y_2(t)$")
     ax_a.axvline(tau_us, color=GREEN, ls="--", lw=2.2, label=f"$\\tau={tau_us:.2f}\\,\\mu\\mathrm{{s}}$".replace(".", "{,}"))
     ax_a.axvline(2.0 * tau_us, color=ORANGE, ls=":", lw=2.4, label=f"$2\\tau={2*tau_us:.2f}\\,\\mu\\mathrm{{s}}$".replace(".", "{,}"))
     ax_a.set_xlim(0.0, 2.5)
+    ax_a.yaxis.get_major_formatter().set_useOffset(False)
     ax_a.set_xlabel("Zeit $t$ [$\\mu\\mathrm{s}$]", fontsize=16.0)
-    ax_a.set_ylabel("Schnelle Mode $y_2$ [-]", fontsize=16.0)
+    ax_a.set_ylabel("Mode $y_2 - 0{,}3$ [$10^{-5}$]", fontsize=16.0)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.6, handlelength=1.2)
 
     # Panel B: Two-mode chemical reaction sum/difference decoupling (steifigkeit.svg, eq:I_2_reaktion_summe)

@@ -452,6 +452,64 @@ class TextbookTests(unittest.TestCase):
                 failures.append(f"{rel}: extracted text is not NFC-normalized")
         self.assertEqual(failures, [])
 
+    def test_visual_audit_tex_and_svg_regression_guards(self):
+        # 1. \loesungsverweis in preamble.tex must not have literal spaces inside \ExplSyntaxOn
+        preamble_txt = (book.CANONICAL / "preamble.tex").read_text(encoding="ascii")
+        m_expl = re.search(
+            r"\\ExplSyntaxOn(.*?)\\ExplSyntaxOff", preamble_txt, flags=re.S
+        )
+        self.assertIsNotNone(m_expl)
+        expl_block = m_expl.group(1)
+        m_loes = re.search(
+            r"\\NewDocumentCommand\{\\loesungsverweis\}.*?\\ExplSyntaxOff",
+            preamble_txt,
+            flags=re.S,
+        )
+        self.assertIsNotNone(m_loes)
+        self.assertNotIn(
+            'Ausf\\"uhrliche Musterl\\"osung',
+            expl_block,
+            "Literal space in \\loesungsverweis is ignored inside \\ExplSyntaxOn",
+        )
+        self.assertIn('Ausf\\"uhrliche~Musterl\\"osung:~', expl_block)
+
+        # 2. Zero internal ticket/WP/gate IDs in <text> elements of book/figures/**/*.svg
+        internal_id_re = re.compile(r"(M8-|WP-M|DID-00|ex:III_)")
+        svg_text_re = re.compile(r"<text\b[^>]*>(.*?)</text>", flags=re.S)
+        svg_tag_re = re.compile(r"<[^>]+>")
+        svg_hits: list[str] = []
+        for svg_path in sorted(book.FIGURES.rglob("*.svg")):
+            raw = svg_path.read_text(encoding="utf-8", errors="replace")
+            rel = svg_path.relative_to(book.ROOT).as_posix()
+            for tm in svg_text_re.finditer(raw):
+                plain = svg_tag_re.sub("", tm.group(1))
+                if internal_id_re.search(plain):
+                    svg_hits.append(f"{rel}: {plain.strip()!r}")
+        self.assertEqual(svg_hits, [])
+
+        # 3. Zero T_1 = T_1 macro tautology in ch28_parallelisierungsstudien.tex
+        ch28_txt = (
+            book.CANONICAL / "band3" / "ch28_parallelisierungsstudien.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotRegex(
+            ch28_txt,
+            r"T_1\s*=\s*\\Tser|p\s*=\s*\\Nworkers|T_p\s*=\s*\\Tpar",
+        )
+
+        # 4. tab:III_1_messplanung must not use collapsed 12-col unwrapped \multicolumn{12}{@{}l@{}}
+        ch23_txt = (
+            book.CANONICAL / "band3" / "ch23_methodik_vergleichsstudien.tex"
+        ).read_text(encoding="ascii")
+        m_tab = re.search(
+            r"\\label\{tab:III_1_messplanung\}(.*?)\\end\{table\}",
+            ch23_txt,
+            flags=re.S,
+        )
+        self.assertIsNotNone(m_tab)
+        tab_body = m_tab.group(1)
+        self.assertNotIn("\\multicolumn{12}{@{}l@{}}", tab_body)
+        self.assertNotIn("{@{}lXrrrr|lXrrrr@{}}", tab_body)
+
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|verbatim)\}")
 _RULE_ONLY_RE = re.compile(

@@ -461,9 +461,10 @@ Die 456-Konfigurationen-Vergleichsmatrix (\volref[Kapitel~III.12]{III}{sec:III_1
 
 Zur unabh\"angigen Verifikation dient neben der exakten Matrixexponential-Referenz (\texttt{expm} auf $[0,4]$, $[4,7]$, $[7,15]\unit{s}$) die analytische Kraftsto{\ss}-Bilanz. F\"ur den Lastpuls $f_d = -800\unit{N}$ auf $[4, 7]\unit{s}$ gilt exakt
 \begin{equation}
-  \int_0^{15\unit{s}} f_d(t)\dd t = (-800\unit{N})\cdot(7 - 4)\unit{s} = -2400\unit{N\cdot s},
-  \qquad
-  \int_0^{15\unit{s}} f_c(t)\dd t = 160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) = 2360\unit{N\cdot s}.
+  \begin{aligned}
+    \int_0^{15\unit{s}} f_d(t)\dd t &= (-800\unit{N})\cdot(7 - 4)\unit{s} = -2400\unit{N\cdot s}, \\
+    \int_0^{15\unit{s}} f_c(t)\dd t &= 160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) = 2360\unit{N\cdot s}.
+  \end{aligned}
   \label{eq:II_7_c13_impulse}
 \end{equation}
 Die Summe aus Antriebs- und St\"orimpuls ($-40\unit{N\cdot s}$) liefert abz\"uglich der kleinen viskosen Reibungsintegrale exakt den Gesamthorizontalimpuls $m_c\dot{x}_c(15) + m_l(\dot{x}_c(15) + r\dot{\alpha}(15)) = -16{,}129665\unit{N\cdot s}$ bei $x_c(15) = -47{,}644422\unit{m}$, $\alpha(15) = -0{,}095794\unit{rad}$ und $f_c(15) = 160{,}0\unit{N}$. Ein adaptiver Referenzlauf mit \texttt{DOP853} ($\rtol = 10^{-12}$, $\atol = 10^{-14}$) trifft alle $15$ Referenzobservablen bei $t \in \{4, 7, 15\}\unit{s}$ mit einem normierten Maximalfehler von $\scinum{1{,}479}{-9}$ in $4434$ RHS-Auswertungen. \tabref{tab:II_7_c13_qss} stellt das vollst\"andige Vergleichsbild zwischen synchronen Verfahren und QSS zusammen.

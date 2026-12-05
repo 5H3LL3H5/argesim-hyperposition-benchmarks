@@ -60,9 +60,9 @@ Um den Fehler eines Vektors $\errvec = \statevec{x} - \widehat{\statevec{x}} \in
   \normt{\statevec{x}}{\infty} = \max_{1 \le i \le d} \abs{x_i}.
   \label{eq:I_3_vektornormen}
 \end{equation}
-F\"ur $\statevec{x} = (3, 4)\transpose$ erh\"alt man $\normt{\statevec{x}}{1} = 7$, $\normt{\statevec{x}}{2} = \sqrt{9+16} = 5$ und $\normt{\statevec{x}}{\infty} = 4$. Besitzen die Komponenten von $\statevec{y} = (q, v)\transpose$ verschiedene physikalische Einheiten (z.\,B.\ $s_q = 0{,}10\unit{m}$ und $s_v = 0{,}20\unit{m/s}$), normiert man vor der Normbildung jede Komponente durch ihre Bezugsskala mittels $\mat{D}_{\mathrm{s}} = \operatorname{diag}(1/s_q, 1/s_v)$ zu $\mat{D}_{\mathrm{s}}\statevec{y} = (q/s_q, v/s_v)\transpose$: Ein Zentimeter Ortsfehler ($0{,}01\unit{m}$) und zwei Zentimeter pro Sekunde Geschwindigkeitsfehler ($0{,}02\unit{m/s}$) liefern dann jeweils den identischen dimensionslosen Fehleranteil $0{,}1$, unabh\"angig davon, ob in Metern oder Zentimetern gerechnet wurde.
+F\"ur $\statevec{x} = (3, 4)\transpose$ erh\"alt man $\normt{\statevec{x}}{1} = 7$, $\normt{\statevec{x}}{2} = \sqrt{9+16} = 5$ und $\normt{\statevec{x}}{\infty} = 4$. Besitzen die Komponenten von $\statevec{y} = (q, v)\transpose$ verschiedene physikalische Einheiten (z.\,B.\ $s_q = 0{,}10\unit{m}$ und $s_v = 0{,}20\unit{m/s}$), normiert man vor der Normbildung jede Komponente durch ihre Bezugsskala mittels $\mat{D}_{\mathrm{s}} = \operatorname{diag}(1/s_q, 1/s_v)$ zu $\mat{D}_{\mathrm{s}}\statevec{y} = (q/s_q, v/s_v)\transpose$: Ein Zentimeter Ortsfehler ($0{,}01\unit{m}$) und zwei Zentimeter pro Sekunde Ge\-schwin\-dig\-keits\-feh\-ler ($0{,}02\unit{m/s}$) liefern dann jeweils den identischen dimensionslosen Fehleranteil $0{,}1$, unabh\"angig davon, ob in Metern oder Zentimetern gerechnet wurde.
 
-Bei mechanischen Systemen mit Zwangsbedingungen (\kapref{ch:I_8}) zerlegt man einen Geschwindigkeits- oder Kraftvektor $\statevec{v} \in \R^d$ geometrisch in einen Anteil entlang einer Einheitsnormalen $\statevec{n}$ ($\normt{\statevec{n}}{2}^2 = \inner{\statevec{n}}{\statevec{n}} = 1$) und einen dazu senkrechten Tangentialanteil: $\statevec{v} = \alpha\statevec{n} + \statevec{v}_{\mathrm{tan}}$ mit $\inner{\statevec{n}}{\statevec{v}_{\mathrm{tan}}} = 0$. Bilden des Skalarprodukts mit $\statevec{n}$ ergibt $\inner{\statevec{n}}{\statevec{v}} = \alpha\inner{\statevec{n}}{\statevec{n}} + 0 = \alpha$, also eindeutig die \textbf{orthogonale Projektion auf die Tangentialebene}:
+Bei mechanischen Systemen mit Zwangsbedingungen (\kapref{ch:I_8}) zerlegt man einen Ge\-schwin\-dig\-keits- oder Kraftvektor $\statevec{v} \in \R^d$ geometrisch in einen Anteil entlang einer Einheitsnormalen $\statevec{n}$ ($\normt{\statevec{n}}{2}^2 = \inner{\statevec{n}}{\statevec{n}} = 1$) und einen dazu senkrechten Tangentialanteil: $\statevec{v} = \alpha\statevec{n} + \statevec{v}_{\mathrm{tan}}$ mit $\inner{\statevec{n}}{\statevec{v}_{\mathrm{tan}}} = 0$. Bilden des Skalarprodukts mit $\statevec{n}$ ergibt $\inner{\statevec{n}}{\statevec{v}} = \alpha\inner{\statevec{n}}{\statevec{n}} + 0 = \alpha$, also eindeutig die \textbf{orthogonale Projektion auf die Tangentialebene}:
 \[
   \statevec{v}_{\mathrm{tan}} = \statevec{v} - \inner{\statevec{n}}{\statevec{v}}\,\statevec{n}.
 \]
@@ -385,7 +385,7 @@ bereits auf $9{,}2\cdot 10^{-5}$ genau an $\sqrt{3} \approx 1{,}73205081$.
 \section{Abgesicherte Wurzelklammerung mit ULP-Schutz}
 \label{sec:I_3_algorithmik}
 
-Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Intervallen in IEEE-754-Gleitkommaarithmetik ein subtiler Fehler auf (befundet und gel\"ost in \texttt{argesim\_benchmarks/solvers/roots.py}): Wenn ein geklammerter Mittelpunkt asymmetrisch gerundet wird, kann $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) > \mathrm{tol}$ bleiben, obwohl die halbe gesch\"atzte Intervallbreite bereits unter der Toleranz zu liegen scheint. \algref{alg:I_3_brent} zeigt die abgesicherte Brent-Dekker-Schleife mit explizitem ULP-Schutz und \texttt{EventBracket}-Diagnose.
+Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Intervallen in IEEE-754-Gleitkommaarithmetik ein subtiler Fehler auf (befundet und gel\"ost in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak roots.py}): Wenn ein geklammerter Mittelpunkt asymmetrisch gerundet wird, kann $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) > \mathrm{tol}$ bleiben, obwohl die halbe gesch\"atzte Intervallbreite bereits unter der Toleranz zu liegen scheint. \algref{alg:I_3_brent} zeigt die abgesicherte Brent-Dekker-Schleife mit explizitem ULP-Schutz und \texttt{EventBracket}-Diagnose.
 
 \begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
@@ -408,10 +408,10 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
 \label{sec:I_3_software}
 
 \begin{laborbox}[Rechenlabor zu Kapitel~I.3]
-Alle Gegenproben zu Gleitkommazahlen, Kondition, Taylorschranken, schwacher Ableitung und Aliasing sind in \texttt{labs/core\_bachelor/experiments/grundlagen.py} in exakter rationaler Arithmetik (\texttt{fractions.Fraction}) abgelegt. Die Produktionsimplementierung der abgesicherten Brent-Suche befindet sich in \texttt{argesim\_benchmarks/solvers/roots.py}; bildgebende Pr\"ufskripte finden Sie in \texttt{labs/bildpruefung/}.
+Alle Gegenproben zu Gleitkommazahlen, Kondition, Taylorschranken, schwacher Ableitung und Aliasing sind in \texttt{labs/\allowbreak core\_\allowbreak bachelor/\allowbreak experiments/\allowbreak grundlagen.py} in exakter rationaler Arithmetik (\texttt{fractions.Fraction}) abgelegt. Die Produktionsimplementierung der abgesicherten Brent-Suche befindet sich in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak roots.py}; bildgebende Pr\"ufskripte finden Sie in \texttt{labs/bildpruefung/}.
 \end{laborbox}
 
-Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"uhrbar: die Umgehung von Ausl\"oschung nach \glref{eq:I_3_konjugiert}, die Konkurrenz zwischen Abschneidefehler und Rundungsfehler bei finiten Differenzen sowie den Aufruf von \texttt{brentq} aus \texttt{argesim\_benchmarks.solvers.roots}.
+Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"uhrbar: die Umgehung von Ausl\"oschung nach \glref{eq:I_3_konjugiert}, die Konkurrenz zwischen Abschneidefehler und Rundungsfehler bei finiten Differenzen sowie den Aufruf von \texttt{brentq} aus \texttt{argesim\_\allowbreak benchmarks.\allowbreak solvers.\allowbreak roots}.
 
 \begin{lstlisting}[language=Python,caption={Python-Sonde f\"ur \texttt{binary64}-Ausl\"oschung, Differenzenquotienten und \texttt{brentq}.}]
 import math

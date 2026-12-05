@@ -129,6 +129,86 @@ def _sample_leitbeispiel(example_id: str = "LB-05") -> dict[str, Any]:
     }
 
 
+def _write_minimal_pdf(path: Path, page_count: int = 2, *, tag: str = "") -> None:
+    """Write a minimal valid multi-page PDF readable by pdfinfo and pymupdf."""
+    objects: list[bytes] = []
+    kids = " ".join(f"{3 + i} 0 R" for i in range(page_count))
+    objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
+    objects.append(
+        f"<< /Type /Pages /Kids [{kids}] /Count {page_count} >>".encode("ascii")
+    )
+    for idx in range(page_count):
+        note = f" % {tag}-p{idx + 1}" if tag else ""
+        objects.append(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>{note}".encode(
+                "ascii"
+            )
+        )
+    buf = bytearray(b"%PDF-1.4\n")
+    offsets: list[int] = [0]
+    for obj_id, body in enumerate(objects, start=1):
+        offsets.append(len(buf))
+        buf.extend(f"{obj_id} 0 obj\n".encode("ascii"))
+        buf.extend(body)
+        buf.extend(b"\nendobj\n")
+    xref_pos = len(buf)
+    buf.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+    buf.extend(b"0000000000 65535 f \n")
+    for off in offsets[1:]:
+        buf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    buf.extend(
+        (
+            f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+            f"startxref\n{xref_pos}\n%%EOF\n"
+        ).encode("ascii")
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(bytes(buf))
+
+
+def _build_complete_w08_matrix(
+    pdf_dir: Path,
+    *,
+    render_dir: Path | None = None,
+) -> dict[str, Any]:
+    editions: dict[str, Any] = {}
+    for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+        pdf_path = pdf_dir / Path(rel_pdf).name
+        pdf_sha = common.sha256_file(pdf_path)
+        page_count = w08_pdf_page_audit._count_pdf_pages_fast(pdf_path)
+        assert page_count is not None and page_count >= 1
+        pngs = w08_pdf_page_audit._scan_edition_pngs(render_dir, edition)
+        pages = []
+        for pnum in range(1, page_count + 1):
+            if pnum in pngs:
+                rsha = common.sha256_file(pngs[pnum])
+            else:
+                rsha = hashlib.sha256(f"{edition}:{pnum}:{pdf_sha}".encode("ascii")).hexdigest()
+            pages.append(
+                {
+                    "edition": edition,
+                    "page_number": pnum,
+                    "pdf_sha256": pdf_sha,
+                    "rendered_page_sha256": rsha,
+                    "inspection_mode": "direct_page_image",
+                    "reviewer_id": "reviewer_g_visual",
+                    "reviewer_model": "claude-opus-5-5-high",
+                    "review_status": "verified",
+                    "findings": [],
+                    "verification_evidence": f"Inspected {edition} page {pnum} PNG directly.",
+                }
+            )
+        editions[edition] = {
+            "edition": edition,
+            "pdf_filename": pdf_path.name,
+            "pdf_path": rel_pdf,
+            "pdf_sha256": pdf_sha,
+            "page_count": page_count,
+            "pages": pages,
+        }
+    return {"schema_version": "1.0", "workflow": "W08", "editions": editions}
+
+
 class TestSchemasAndLifecycle(unittest.TestCase):
     def test_23_field_finding_validation_and_negative_cases(self) -> None:
         valid = _sample_finding()
@@ -546,6 +626,140 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(len(report["volumes"]), 4)
         self.assertTrue(report["serialized_lock_enforced"])
 
+    def test_w08_coverage_matrix_and_gdid08_enforcement(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w08-matrix-") as tmp:
+            tpath = Path(tmp)
+            pdf_dir = tpath / "pdfs"
+            render_dir = tpath / "rendered"
+            sdir = tpath / "state"
+            (sdir / "coverage").mkdir(parents=True)
+            (sdir / "reviews").mkdir(parents=True)
+            (sdir / "reviews" / "pdf_visual_pass.json").write_text(
+                json.dumps({"status": "pass"}), encoding="ascii"
+            )
+            matrix_path = sdir / "coverage" / "w08_page_coverage_matrix.json"
+
+            for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                _write_minimal_pdf(pdf_dir / Path(rel_pdf).name, page_count=2, tag=edition)
+                ed_render = render_dir / edition
+                ed_render.mkdir(parents=True)
+                for pnum in (1, 2):
+                    (ed_render / f"page-{pnum:02d}.png").write_bytes(
+                        f"png-{edition}-{pnum}".encode("ascii")
+                    )
+
+            def eval_g8() -> dict[str, Any]:
+                return run_didactic_gates.evaluate_gate(
+                    "G-DID-08",
+                    root=ROOT,
+                    state_dir=sdir,
+                    pdf_dir=pdf_dir,
+                    w08_matrix_path=matrix_path,
+                    render_root=render_dir,
+                )
+
+            # (a) Missing coverage matrix -> FAIL
+            res_missing = eval_g8()
+            self.assertEqual(res_missing["status"], "FAIL")
+            self.assertTrue(any("Missing" in e for e in res_missing["errors"]))
+
+            # (f) Complete 100% direct_page_image matrix -> PASS
+            valid_matrix = _build_complete_w08_matrix(pdf_dir, render_dir=render_dir)
+            common.write_json_ascii(matrix_path, valid_matrix)
+            res_pass = eval_g8()
+            self.assertEqual(res_pass["status"], "PASS", res_pass)
+            self.assertEqual(res_pass["checks"]["w08_coverage_matrix"]["coverage_pct"], 100.0)
+
+            # (b) Partial coverage (e.g. 1/2 pages) -> FAIL
+            partial = json.loads(json.dumps(valid_matrix))
+            partial["editions"]["band1"]["pages"] = partial["editions"]["band1"]["pages"][:1]
+            common.write_json_ascii(matrix_path, partial)
+            res_partial = eval_g8()
+            self.assertEqual(res_partial["status"], "FAIL")
+            self.assertTrue(any("incomplete page coverage" in e for e in res_partial["errors"]))
+
+            # Missing edition -> FAIL
+            missing_ed = json.loads(json.dumps(valid_matrix))
+            del missing_ed["editions"]["gesamtausgabe"]
+            common.write_json_ascii(matrix_path, missing_ed)
+            res_missing_ed = eval_g8()
+            self.assertEqual(res_missing_ed["status"], "FAIL")
+            self.assertTrue(any("missing edition" in e for e in res_missing_ed["errors"]))
+
+            # (c) Non-direct inspection modes rejected -> FAIL
+            for bad_mode in ("contact_sheet", "sampled", "automated_only", "pending"):
+                bad_mode_mat = json.loads(json.dumps(valid_matrix))
+                bad_mode_mat["editions"]["band2"]["pages"][0]["inspection_mode"] = bad_mode
+                common.write_json_ascii(matrix_path, bad_mode_mat)
+                res_mode = eval_g8()
+                self.assertEqual(res_mode["status"], "FAIL", bad_mode)
+                self.assertTrue(any(bad_mode in e for e in res_mode["errors"]))
+
+            # (d) Stale pdf_sha256 -> FAIL
+            stale_pdf_mat = json.loads(json.dumps(valid_matrix))
+            stale_pdf_mat["editions"]["band3"]["pages"][1]["pdf_sha256"] = "0" * 64
+            common.write_json_ascii(matrix_path, stale_pdf_mat)
+            res_stale_pdf = eval_g8()
+            self.assertEqual(res_stale_pdf["status"], "FAIL")
+            self.assertTrue(any("stale pdf_sha256" in e for e in res_stale_pdf["errors"]))
+
+            # (d2) Changed rendered_page_sha256 vs render_root PNG bytes -> FAIL
+            stale_png_mat = json.loads(json.dumps(valid_matrix))
+            stale_png_mat["editions"]["band1"]["pages"][0]["rendered_page_sha256"] = "f" * 64
+            common.write_json_ascii(matrix_path, stale_png_mat)
+            res_stale_png = eval_g8()
+            self.assertEqual(res_stale_png["status"], "FAIL")
+            self.assertTrue(any("rendered_page_sha256 mismatch" in e for e in res_stale_png["errors"]))
+
+            # (e) Open P2 or P3 finding -> FAIL
+            for sev in ("P2", "P3"):
+                open_f_mat = json.loads(json.dumps(valid_matrix))
+                open_f_mat["editions"]["gesamtausgabe"]["pages"][0]["findings"] = [
+                    {
+                        "finding_id": f"VIS-{sev}-001",
+                        "severity": sev,
+                        "status": "open",
+                        "description": "Clipped margin",
+                    }
+                ]
+                common.write_json_ascii(matrix_path, open_f_mat)
+                res_finding = eval_g8()
+                self.assertEqual(res_finding["status"], "FAIL", sev)
+                self.assertTrue(any("unresolved visual finding" in e for e in res_finding["errors"]))
+
+            # Sync reuse test: rebuild band1 PDF with 3 pages; p.1 PNG unchanged, p.2 PNG changed
+            common.write_json_ascii(matrix_path, valid_matrix)
+            band1_pdf = pdf_dir / "ARGESIM_Band_I_Grundlagen.pdf"
+            old_band1_sha = common.sha256_file(band1_pdf)
+            _write_minimal_pdf(band1_pdf, page_count=3, tag="band1-rebuilt")
+            new_band1_sha = common.sha256_file(band1_pdf)
+            self.assertNotEqual(old_band1_sha, new_band1_sha)
+            (render_dir / "band1" / "page-02.png").write_bytes(b"png-band1-2-changed")
+            (render_dir / "band1" / "page-03.png").write_bytes(b"png-band1-3-new")
+
+            sync_res = w08_pdf_page_audit.sync_w08_coverage_matrix(
+                matrix_path, pdf_dir=pdf_dir, render_dir=render_dir, batch_size=25
+            )
+            self.assertEqual(sync_res["status"], "ok")
+            # band2(2) + band3(2) + gesamtausgabe(2) + band1 p.1(1) = 7 reused; band1 p.2 & p.3 = 2 pending
+            self.assertEqual(sync_res["reused_pages"], 7)
+            self.assertEqual(sync_res["pending_pages"], 2)
+            synced_mat = common.read_json_ascii(matrix_path)
+            b1_pages = synced_mat["editions"]["band1"]["pages"]
+            self.assertEqual(b1_pages[0]["review_status"], "verified")
+            self.assertEqual(b1_pages[0]["pdf_sha256"], new_band1_sha)
+            self.assertEqual(b1_pages[0]["prior_verified_from_pdf_sha256"], old_band1_sha)
+            self.assertEqual(b1_pages[1]["review_status"], "pending")
+            self.assertEqual(b1_pages[2]["review_status"], "pending")
+            self.assertEqual(len(synced_mat["pending_batches"]), 1)
+            self.assertEqual(synced_mat["pending_batches"][0]["page_numbers"], [2, 3])
+            self.assertEqual(eval_g8()["status"], "FAIL")
+
+            # Live repo G-DID-08 must currently FAIL (initialized at 0% pending)
+            live_g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT)
+            self.assertEqual(live_g8["status"], "FAIL")
+            self.assertEqual(live_g8["checks"]["w08_coverage_matrix"]["coverage_pct"], 0.0)
+
     def test_w09_incremental_diff_97a2016_to_92256ae(self) -> None:
         report = w09_incremental_main_review.run_w09(
             root=ROOT,
@@ -585,6 +799,9 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             ]
             (sdir / "coverage" / "cov.json").write_text(
                 json.dumps(cov_records), encoding="ascii"
+            )
+            (sdir / "coverage" / "w08_page_coverage_matrix.json").write_text(
+                json.dumps(_build_complete_w08_matrix(ROOT / "docs")), encoding="ascii"
             )
             (sdir / "figure_audit").mkdir(parents=True)
             (sdir / "figure_audit" / "figure_registry_v11.json").write_text(

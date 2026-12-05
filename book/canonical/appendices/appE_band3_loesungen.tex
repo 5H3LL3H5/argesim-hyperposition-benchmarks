@@ -223,11 +223,13 @@ Da $\statevec{x}_0 = (-0{,}2;\, 0)\transpose = 0{,}2\cdot(-1, 0)\transpose$ exak
 \]
 Unter der Boxgrenze $\abs{u_j} \le 0{,}5\,\unit{N}$ ist $u_0^\ast$ unzul\"assig. Da $u_0 = +0{,}50\,\unit{N}$ am oberen Rand aktiv wird, lautet das verbleibende eindimensionale Teilproblem f\"ur $u_1 \in [-0{,}5;\, 0{,}5]$:
 \[
-  \min_{\abs{u_1} \le 0{,}5} \left(\frac{1}{2} H_{22} u_1^2 + (H_{12} u_0 + g_1)\, u_1\right)
-  \implies
-  u_1^\ast = -\frac{H_{12}\cdot 0{,}50 + g_1}{H_{22}}
-  = -\frac{0{,}71875\cdot 0{,}50 - 0{,}25}{0{,}50625}
-  = -\frac{35}{162} \approx -0{,}216049\,\unit{N}.
+  \begin{aligned}
+    \min_{\abs{u_1} \le 0{,}5} \left(\frac{1}{2} H_{22} u_1^2 + (H_{12} u_0 + g_1)\, u_1\right)
+    \implies
+    u_1^\ast &= -\frac{H_{12}\cdot 0{,}50 + g_1}{H_{22}} \\
+    &= -\frac{0{,}71875\cdot 0{,}50 - 0{,}25}{0{,}50625}
+    = -\frac{35}{162} \approx -0{,}216049\,\unit{N}.
+  \end{aligned}
 \]
 Weil das Absenken von $u_0$ von $0{,}564827\,\unit{N}$ auf $0{,}50\,\unit{N}$ die positive Kopplungskraft $H_{12} u_0$ verringert, verschiebt sich das zugeh\"orige optimale $u_1^\ast = -0{,}216049\,\unit{N}$ \emph{weniger stark negativ} (n\"aher an null als $-0{,}308087\,\unit{N}$) und liegt strikt im Inneren von $[-0{,}5;\, 0{,}5]$. Zur KKT-Pr\"ufung lautet der Gradient am Optimum $\nabla \costJ(0{,}50;\, -35/162) = \mat{H}\mat{U}^\ast + \statevec{g} \approx (-0{,}074035;\, 0)\transpose$: Der zugeh\"orige obere Multiplikator $\mu_{0,\max} = +0{,}074035 > 0$ und die verschwindende zweite Gradientenkomponente best\"atigen die KKT-Optimalit\"at.
 

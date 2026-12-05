@@ -47,6 +47,8 @@ def _load_coverage_records(state_dir: Path) -> tuple[list[dict[str, Any]], list[
     if not json_files:
         return [], [f"No coverage JSON files found in {cov_dir}"]
     for jpath in json_files:
+        if jpath.name in {"coverage_index.json", "w08_page_coverage_matrix.json"}:
+            continue
         try:
             payload = common.read_json_ascii(jpath)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
@@ -100,6 +102,9 @@ def evaluate_gate(
     *,
     root: Path = REPO_ROOT,
     state_dir: Path | None = None,
+    pdf_dir: Path | None = None,
+    w08_matrix_path: Path | None = None,
+    render_root: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     sdir = state_dir or (root / common.DIDACTIC_EXCELLENCE_REL)
@@ -243,17 +248,40 @@ def evaluate_gate(
         errors.extend(rev_errs)
 
     elif gate_id == "G-DID-08":
-        w08 = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+        eff_pdf_dir = pdf_dir or (root / "docs")
+        eff_matrix_path = w08_matrix_path or (
+            sdir / "coverage" / "w08_page_coverage_matrix.json"
+        )
+        w08 = w08_pdf_page_audit.run_w08(
+            root=root, pdf_dir=eff_pdf_dir, dry_run=True
+        )
         rev_pdf, rev_errs = _load_expert_reviews(sdir, "pdf")
+        matrix_report = w08_pdf_page_audit.validate_w08_coverage_matrix(
+            eff_matrix_path,
+            pdf_dir=eff_pdf_dir,
+            render_root=render_root,
+            require_100_percent=True,
+        )
         checks["w08"] = {
             "status": w08["status"],
             "missing_pdfs": w08["missing_pdfs"],
             "volume_count": len(w08["volumes"]),
         }
         checks["pdf_visual_reviews_count"] = len(rev_pdf)
+        checks["w08_coverage_matrix"] = {
+            "status": matrix_report["status"],
+            "matrix_path": matrix_report["matrix_path"],
+            "coverage_pct": matrix_report["coverage_pct"],
+            "total_expected_pages": matrix_report["total_expected_pages"],
+            "total_covered_pages": matrix_report["total_covered_pages"],
+            "editions": matrix_report["editions"],
+            "error_count": len(matrix_report["errors"]),
+        }
         if w08["status"] != "pass":
             errors.append(f"Missing PDFs: {w08['missing_pdfs']}")
         errors.extend(rev_errs)
+        if matrix_report["status"] != "pass":
+            errors.extend(matrix_report["errors"])
 
     status = "PASS" if not errors else "FAIL"
     return {
@@ -271,6 +299,9 @@ def evaluate_all_gates(
     root: Path = REPO_ROOT,
     state_dir: Path | None = None,
     gates: list[str] | None = None,
+    pdf_dir: Path | None = None,
+    w08_matrix_path: Path | None = None,
+    render_root: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     admission = common.check_admission("light", dry_run=dry_run)
@@ -278,7 +309,13 @@ def evaluate_all_gates(
     results: dict[str, Any] = {}
     for gid in selected:
         results[gid] = evaluate_gate(
-            gid, root=root, state_dir=state_dir, dry_run=dry_run
+            gid,
+            root=root,
+            state_dir=state_dir,
+            pdf_dir=pdf_dir,
+            w08_matrix_path=w08_matrix_path,
+            render_root=render_root,
+            dry_run=dry_run,
         )
     overall = (
         "PASS"
@@ -314,11 +351,20 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--state-dir", type=Path, default=None)
+    parser.add_argument("--pdf-dir", type=Path, default=None)
+    parser.add_argument("--w08-matrix-path", type=Path, default=None)
+    parser.add_argument("--render-root", type=Path, default=None)
     parser.add_argument(
         "--gate",
         default="all",
         choices=[*ALL_DIDACTIC_GATES, "all"],
         help="Single G-DID-XX gate or 'all'",
+    )
+    parser.add_argument(
+        "--gates",
+        nargs="+",
+        default=None,
+        help="One or more G-DID-XX gates (or 'all') to evaluate",
     )
     parser.add_argument(
         "--output-dir",
@@ -341,9 +387,27 @@ def main(argv: list[str] | None = None) -> int:
         if args.state_dir
         else (root / common.DIDACTIC_EXCELLENCE_REL)
     )
-    selected = list(ALL_DIDACTIC_GATES) if args.gate == "all" else [args.gate]
+    if args.gates is not None:
+        raw_gates: list[str] = []
+        for token in args.gates:
+            raw_gates.extend(part.strip() for part in token.split(",") if part.strip())
+        if "all" in raw_gates:
+            selected = list(ALL_DIDACTIC_GATES)
+        else:
+            invalid = [g for g in raw_gates if g not in ALL_DIDACTIC_GATES]
+            if invalid:
+                parser.error(f"Unknown gate(s): {invalid}")
+            selected = raw_gates
+    else:
+        selected = list(ALL_DIDACTIC_GATES) if args.gate == "all" else [args.gate]
     report = evaluate_all_gates(
-        root=root, state_dir=sdir, gates=selected, dry_run=args.dry_run
+        root=root,
+        state_dir=sdir,
+        gates=selected,
+        pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
+        w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
+        render_root=args.render_root.resolve() if args.render_root else None,
+        dry_run=args.dry_run,
     )
 
     if args.write_reports and not args.dry_run:

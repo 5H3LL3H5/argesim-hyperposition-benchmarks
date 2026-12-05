@@ -416,29 +416,45 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
   \centering
   \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): \textbf{F.} = Fallzahl, \textbf{G/F/A} = maximale Ablesezahl im Basisvertrag (gleichm\"a{\ss}ig/fest/adaptiv), \textbf{D/H} = Zertifizierung \"uber Dualen Zeugen vs.\ Intervallh\"ulle sowie \textbf{N/G/O} = Ablesesummen Aktionsnetz/Gierig/DP-Optimum \"uber 352 endliche Szenarien.}
   \label{tab:III_1_messplanung}
-  {\scriptsize\setlength{\tabcolsep}{2pt}
-  \begin{tabularx}{\linewidth}{@{}lXrrrr|lXrrrr@{}}
+  {\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrrr@{}}
     \toprule
-    Task & Ziel (Budget) & F. & G/F/A & D/H & N/G/O & Task & Ziel (Budget) & F. & G/F/A & D/H & N/G/O \\
+    \textbf{Task} & \textbf{Ziel (Budget)} & \textbf{F.} & \textbf{G/F/A} & \textbf{D/H} & \textbf{N/G/O} \\
     \midrule
-    C01 & $m$ ($10\,\text{s}$, $0{,}08$) & 15 & offen & 0/15 & 18/18/18 & C16 & Restr.\ ($1$) & 9 & 2/1/1 & 0/9 & 14/18/14 \\
-    C02 & Ausbr.\ ($12$) & 12 & offen & 0/12 & 18/18/18 & C17R & $R$ ($60\,\text{ZE}$, $8$) & 12 & 1/1/1 & 8/4 & 12/12/12 \\
-    C03 & $u_4$ ($20\,\mu\text{s}$, $0{,}1$) & 12 & offen & 8/4 & 12/12/12 & C18 & Kraft ($0{,}04$) & 20 & 2/2/2 & 0/20 & 30/30/30 \\
-    C04 & Mahlz., Deadl. & 12 & 2/2/2 & 0/12 & 24/24/24 & C19R & Tag~10 ($1\,\%$) & 5\,101 & 14/13/13 & \multicolumn{2}{r@{}}{5\,079 M./22 I.} \\
-    C05 & 1.\ Schaltz.\ ($15\,\text{ms}$) & 12 & 0/0/0 & 12/0 & 0/0/0 & C20 & Median ($65\,\text{s}$) & 12 & 2/1/1 & 0/12 & 20/21/20 \\
-    C06 & Aufenth.\ ($3\,\text{min}$) & 16 & 1/1/1 & 0/16 & 16/16/16 & C21 & 3.\ Kont.\ ($60\,\text{ms}$) & 12 & 4/2/2 & 0/12 & 22/22/22 \\
-    C07 & Winkel ($0{,}018$) & 12 & 1/1/1 & 12/0 & 12/12/12 & C22 & Wartezeit ($0{,}4$) & 16 & 1/1/1 & 0/16 & 20/20/20 \\
-    C08 & Transit ($25\,\text{s}$) & 12 & 2/2/2 & 0/12 & 20/20/20 & CP1/A & Pos.\ ($0{,}8\,\text{mm}$) & 12 & 3/3/2 & 0/12 & 31/22/22 \\
-    C09 & 2 Pegel ($4\,\text{mm}$) & 12 & 2/2/2 & 0/12 & 18/18/18 & CP1/B & $z_2$ ($0{,}06$) & 12 & 1/1/1 & 0/12 & 12/12/12 \\
-    C10 & St\"abchen + Gew. & 20 & 5/5/4 & 0/20 & 60/60/60 & CP1/C & Saite ($12\,\text{mm}$) & 12 & 1/1/1 & 0/12 & 12/12/12 \\
-    C11 & $z$ ($0{,}45\,\text{mm}$) & 12 & 1/1/1 & 12/0 & 12/12/12 & CP2/1 & Ens.\ ($0{,}12\,\text{mm}$) & 12 & 1/1/1 & 0/12 & 19/19/19 \\
-    C12 & $v_4$ ($0{,}025$), St. & 12 & 2/2/2 & 0/12 & 21/21/20 & CP2/2 & $(13,9)$ ($0{,}0012$) & 12 & 2/1/1 & 0/12 & 29/29/29 \\
-    C13 & Last ($0{,}25\,\text{m}$) & 12 & offen & 0/12 & 12/12/12 & CP2/3 & Saite ($1{,}5\,\text{mm}$) & 12 & 2/1/1 & 8/4 & 12/12/12 \\
-    C14 & D1 Tag~30 ($6$) & 16 & 4/1/1 & 0/16 & 44/45/44 & \multicolumn{6}{@{}l@{}}{\textbf{Summe (352 F.):} 60 Dual / 292 H., \textbf{538/535/528} (chr.\ 1\,014)} \\
-    C15 & $A$ ($0{,}30$) & 12 & 2/2/2 & 0/12 & 18/18/18 & \multicolumn{6}{@{}l@{}}{\textbf{C19R:} $\varnothing\;9{,}48$ vs.\ $11{,}65$; 12er fest: $0/50\,388$} \\
-    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = Fallzahl; G/F/A = Ablesungen gleichm\"a{\ss}ig/fest/adaptiv; D/H = Dualer Zeuge/Intervallh\"ulle; N/G/O = Aktionsnetz/Gierig/DP-Optimum; M./I. = Mittelwert/Intervall ($5\,079$/$22$); Restr. = Restriktion; Mahlz. = Mahlzeit; St. = St\"o{\ss}e; Ens. = Ensemble.} \\
+    C01 & $m$ ($10\,\text{s}$, $0{,}08$) & 15 & offen & 0/15 & 18/18/18 \\
+    C02 & Ausbr.\ ($12$) & 12 & offen & 0/12 & 18/18/18 \\
+    C03 & $u_4$ ($20\,\mu\text{s}$, $0{,}1$) & 12 & offen & 8/4 & 12/12/12 \\
+    C04 & Mahlz., Deadl. & 12 & 2/2/2 & 0/12 & 24/24/24 \\
+    C05 & 1.\ Schaltz.\ ($15\,\text{ms}$) & 12 & 0/0/0 & 12/0 & 0/0/0 \\
+    C06 & Aufenth.\ ($3\,\text{min}$) & 16 & 1/1/1 & 0/16 & 16/16/16 \\
+    C07 & Winkel ($0{,}018$) & 12 & 1/1/1 & 12/0 & 12/12/12 \\
+    C08 & Transit ($25\,\text{s}$) & 12 & 2/2/2 & 0/12 & 20/20/20 \\
+    C09 & 2 Pegel ($4\,\text{mm}$) & 12 & 2/2/2 & 0/12 & 18/18/18 \\
+    C10 & St\"abchen + Gew. & 20 & 5/5/4 & 0/20 & 60/60/60 \\
+    C11 & $z$ ($0{,}45\,\text{mm}$) & 12 & 1/1/1 & 12/0 & 12/12/12 \\
+    C12 & $v_4$ ($0{,}025$), St. & 12 & 2/2/2 & 0/12 & 21/21/20 \\
+    C13 & Last ($0{,}25\,\text{m}$) & 12 & offen & 0/12 & 12/12/12 \\
+    C14 & D1 Tag~30 ($6$) & 16 & 4/1/1 & 0/16 & 44/45/44 \\
+    C15 & $A$ ($0{,}30$) & 12 & 2/2/2 & 0/12 & 18/18/18 \\
+    C16 & Restr.\ ($1$) & 9 & 2/1/1 & 0/9 & 14/18/14 \\
+    C17R & $R$ ($60\,\text{ZE}$, $8$) & 12 & 1/1/1 & 8/4 & 12/12/12 \\
+    C18 & Kraft ($0{,}04$) & 20 & 2/2/2 & 0/20 & 30/30/30 \\
+    C19R & Tag~10 ($1\,\%$) & 5\,101 & 14/13/13 & \multicolumn{2}{r@{}}{5\,079 M./22 I.} \\
+    C20 & Median ($65\,\text{s}$) & 12 & 2/1/1 & 0/12 & 20/21/20 \\
+    C21 & 3.\ Kont.\ ($60\,\text{ms}$) & 12 & 4/2/2 & 0/12 & 22/22/22 \\
+    C22 & Wartezeit ($0{,}4$) & 16 & 1/1/1 & 0/16 & 20/20/20 \\
+    CP1/A & Pos.\ ($0{,}8\,\text{mm}$) & 12 & 3/3/2 & 0/12 & 31/22/22 \\
+    CP1/B & $z_2$ ($0{,}06$) & 12 & 1/1/1 & 0/12 & 12/12/12 \\
+    CP1/C & Saite ($12\,\text{mm}$) & 12 & 1/1/1 & 0/12 & 12/12/12 \\
+    CP2/1 & Ens.\ ($0{,}12\,\text{mm}$) & 12 & 1/1/1 & 0/12 & 19/19/19 \\
+    CP2/2 & $(13,9)$ ($0{,}0012$) & 12 & 2/1/1 & 0/12 & 29/29/29 \\
+    CP2/3 & Saite ($1{,}5\,\text{mm}$) & 12 & 2/1/1 & 8/4 & 12/12/12 \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textbf{Summe (352 F\"alle, chron.\ 1\,014):}} & 60/292 & \textbf{538/535/528} \\
+    \multicolumn{6}{@{}p{\linewidth}@{}}{\textbf{C19R:} $\varnothing\;9{,}48$ vs.\ $11{,}65$; 12er fest: $0/50\,388$} \\
     \bottomrule
   \end{tabularx}}
+  \par\smallskip\noindent{\scriptsize\raggedright\emph{Abk\"urzungen:} F. = Fallzahl; G/F/A = Ablesungen gleichm\"a{\ss}ig/fest/adaptiv; D/H = Dualer Zeuge/Intervallh\"ulle; N/G/O = Aktionsnetz/Gierig/DP-Optimum; M./I. = Mittelwert/Intervall ($5\,079$/$22$); Restr. = Restriktion; Mahlz. = Mahlzeit; St. = St\"o{\ss}e; Ens. = Ensemble.\par}
 \end{table}
 
 % ----------------------------------------------------------------------------

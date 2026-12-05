@@ -58,7 +58,11 @@
   \[
     \lambda = \frac{v_x^2 + v_y^2 - g\,y_{\mathrm{p}}}{L^2} = (0{,}96^2 + 0{,}72^2) - 9{,}81(-0{,}8) = 1{,}44 + 7{,}848 = 9{,}288\unit{N/(kg\cdot m)}.
   \]
-  Damit lautet eine im $5$-Komponenten-Residuum zul\"assige Ableitung $\tdot{\statevec{y}} = (0{,}96;\; 0{,}72;\; -5{,}5728;\; -2{,}3796;\; \dot{\lambda})\transpose$, wobei $\dot{\lambda} = 0$ alle f\"unf Residuen exakt zu null macht, weil $\dot{\lambda}$ in den f\"unf DAE-Gleichungen nicht vorkommt. Entlang einer glatten differenzierbaren Bahn ist $\dot{\lambda}$ jedoch eindeutig festgelegt: Differenziert man $\lambda = (v_x^2 + v_y^2 - g\,y_{\mathrm{p}})/L^2$ unter Nutzung von $v_x\dot{v}_x + v_y\dot{v}_y = -\lambda(x v_x + y_{\mathrm{p}} v_y) - g v_y = -g v_y$, folgt
+  Damit lautet eine im $5$-Komponenten-Residuum zul\"assige Ableitung
+  \[
+    \tdot{\statevec{y}} = (0{,}96;\; 0{,}72;\; -5{,}5728;\; -2{,}3796;\; \dot{\lambda})\transpose,
+  \]
+  wobei $\dot{\lambda} = 0$ alle f\"unf Residuen exakt zu null macht, weil $\dot{\lambda}$ in den f\"unf DAE-Gleichungen nicht vorkommt. Entlang einer glatten differenzierbaren Bahn ist $\dot{\lambda}$ jedoch eindeutig festgelegt: Differenziert man $\lambda = (v_x^2 + v_y^2 - g\,y_{\mathrm{p}})/L^2$ unter Nutzung von $v_x\dot{v}_x + v_y\dot{v}_y = -\lambda(x v_x + y_{\mathrm{p}} v_y) - g v_y = -g v_y$, folgt
   \[
     \dot{\lambda} = \frac{2(v_x\dot{v}_x + v_y\dot{v}_y) - g v_y}{L^2}
     = -\frac{3\,g\,v_y}{L^2}

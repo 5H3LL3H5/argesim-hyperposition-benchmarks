@@ -144,13 +144,13 @@ Wie stark ein struktureller induktiver Bias die Daten- und Extrapolationsg\"ute 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_07_sciml_c18_ident.pdf}
-  \caption{SciML-Systemidentifikation an ARGESIM~C18. \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen aus der auf $5\,\unit{Hz}$ unterabgetasteten Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}, im Unterschied zu den $100$-Hz-Referenzl\"aufen in \tabref{tab:appD_c18}) gegen Literaturmarken (graue Balken).}
+  \caption{SciML-Systemidentifikation an ARGESIM~C18. \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen aus der auf $5\,\unit{Hz}$ unterabgetasteten Vergleichsstudie (\texttt{m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}, im Unterschied zu den $100$-Hz-Referenzl\"aufen in \tabref{tab:appD_c18}) gegen Literaturmarken (graue Balken).}
   \label{fig:III_07}
 \end{figure}
 
 \abbref{fig:III_07} illustriert den Kernbefund von C18 unmittelbar: In Teilbild~A folgt die Muskelkraft $y(t)$ der Verdickung $u(t)$ mit deutlicher Phasenverz\"ogerung und asymmetrischer Abklingflanke. Ein rein statisches Netz $f_\theta(u_n)$ ohne Ged\"achtnis kann zwei Zeitpunkte mit identischem $u_n$, aber unterschiedlicher Vorgeschichte nicht trennen; genau deshalb ben\"otigt schon das einfache ARX-Modell verz\"ogerte Terme $(y_{n-1}, y_{n-2}, u_{n-1})$.
 
-Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen das klassische lineare ARX ($r = 0{,}949$) und das parallele statische ANN ($r = 0{,}951$) auf den rekonstruierten Kurven hohe Korrelationen nahe der publizierten ARX-Marke ($0{,}94$). Zweitens bricht das dynamische ANN beim 5-Hz-Subsampling-Experiment aus \texttt{m4\_sciml\_operator\_study.json} sowohl im Ein-Schritt-Modus ($r = 0{,}507$) als auch im freien Lauf ($r = 0{,}570$) massiv gegen\"uber dem Literaturwert ($0{,}98$) ein --- und selbst auf dem vollen 100-Hz-Gitter ist ein blo{\ss}er Vektor-Trace-Reimport kein Ersatz f\"ur die verschollenen Originalmessdateien.
+Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen das klassische lineare ARX ($r = 0{,}949$) und das parallele statische ANN ($r = 0{,}951$) auf den rekonstruierten Kurven hohe Korrelationen nahe der publizierten ARX-Marke ($0{,}94$). Zweitens bricht das dynamische ANN beim 5-Hz-Subsampling-Experiment aus \texttt{m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json} sowohl im Ein-Schritt-Modus ($r = 0{,}507$) als auch im freien Lauf ($r = 0{,}570$) massiv gegen\"uber dem Literaturwert ($0{,}98$) ein --- und selbst auf dem vollen 100-Hz-Gitter ist ein blo{\ss}er Vektor-Trace-Reimport kein Ersatz f\"ur die verschollenen Originalmessdateien.
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
@@ -251,7 +251,7 @@ tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor C18: Digitale 100-Hz-Rekonstruktion vs.\ kausales FNO und SciML-Studie]
-Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_benchmarks/} und der SciML-Vergleichsstudie (\texttt{docs/quality/grand\_revision/traceability/data/m4\_sciml\_operator\_study.json}) liegen zwei komplement\"are Messreihen vor:
+Zur Pr\"ufung von \texttt{c18\_\allowbreak nonlinear\_\allowbreak identification.py}, \texttt{labs/\allowbreak fno\_\allowbreak benchmarks/} und der SciML-Vergleichsstudie (\texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak data/\allowbreak m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}) liegen zwei komplement\"are Messreihen vor:
 
 \begin{center}
 \scriptsize
@@ -267,9 +267,9 @@ Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_
   Kausales FNO (64-Punkt-Fenster, 12 Moden) & $0{,}02465$ & $0{,}04491$ & $0{,}99178$ & Anhang~D (\tabref{tab:appD_c18}) \\
   ARX + kausales Residual-FNO & $0{,}02128$ & $0{,}04833$ & $0{,}99043$ & Anhang~D (\tabref{tab:appD_c18}) \\
   \midrule
-  ARX (5-Hz-Subsampling, Diagnose) & --- & --- & $0{,}94916$ & \texttt{c18\_identification\_gap} \\
-  Paralleles ANN (5-Hz-Subsampling) & --- & --- & $0{,}95068$ & \texttt{c18\_identification\_gap} \\
-  Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz) & --- & --- & $0{,}50680$ / $0{,}57014$ & \texttt{c18\_identification\_gap} \\
+  ARX (5-Hz-Subsampling, Diagnose) & --- & --- & $0{,}94916$ & \texttt{c18\_\allowbreak identification\_\allowbreak gap} \\
+  Paralleles ANN (5-Hz-Subsampling) & --- & --- & $0{,}95068$ & \texttt{c18\_\allowbreak identification\_\allowbreak gap} \\
+  Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz) & --- & --- & $0{,}50680$ / $0{,}57014$ & \texttt{c18\_\allowbreak identification\_\allowbreak gap} \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -278,7 +278,7 @@ Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_
 \begin{enumerate}
   \item Auf dem 100-Hz-Gitter \"ubertreffen die kausalen Fourier-Fenster-Operatoren (RMSE $0{,}04491$ bzw.\ $0{,}04266$ in der Bandstudie) sowohl das neu identifizierte ARX ($0{,}11732$) als auch das rekurrente ANN ($0{,}11937$) deutlich, weil die explizite 64-Schritt-Vergangenheit ($0{,}64\,\unit{s}$) die Muskelhysterese direkt ohne Fehlerakkumulation abliest.
   \item Das rekurrente ANN f\"allt von einem niedrigen Trainings-RMSE ($0{,}03492$) auf $0{,}11937$ in der Validierung ab --- ein klares Zeichen f\"ur \"Uberanpassung auf einer einzigen Trainingskurve.
-  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz vs.\ 5-Hz-Subsampling):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} bleiben als externes Archivierungsproblem unzug\"anglich; s\"amtliche Rechnungen im oberen Tabellenblock st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten 100-Hz-Spuren (\texttt{c18\_digitized\_data(sampling\_hz=100)}, SHA-256 \texttt{af31e3a2...}), w\"ahrend \texttt{negative\_results.c18\_identification\_gap} in der SciML-Vergleichsstudie dieselben digitalisierten 100-Hz-PDF-Spuren zus\"atzlich auf \texttt{sampling\_hz=5} unterabtastet (deshalb dort $r = 0{,}507 / 0{,}570$). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
+  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz vs.\ 5-Hz-Subsampling):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} bleiben als externes Archivierungsproblem unzug\"anglich; s\"amtliche Rechnungen im oberen Tabellenblock st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten 100-Hz-Spuren (\texttt{c18\_\allowbreak digitized\_\allowbreak data(\allowbreak sampling\_\allowbreak hz=100)}, SHA-256 \texttt{af31e3a2...}), w\"ahrend \texttt{negative\_\allowbreak results.\allowbreak c18\_\allowbreak identification\_\allowbreak gap} in der SciML-Vergleichsstudie dieselben digitalisierten 100-Hz-PDF-Spuren zus\"atzlich auf \texttt{sampling\_hz=5} unterabtastet (deshalb dort $r = 0{,}507 / 0{,}570$). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
 \end{enumerate}
 
 \medskip\noindent

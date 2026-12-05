@@ -1192,11 +1192,20 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
         bars_b,
         labels=[
             f"{format_de_number(uq_vals[0], 3)} %",
-            f"{format_de_number(uq_vals[1], 3)} %",
+            "",
             "",
         ],
-        padding=4,
+        padding=3,
         fontsize=6.4,
+        color=PALETTE["ink"],
+    )
+    ax_b.text(
+        bars_b[1].get_x() + bars_b[1].get_width() / 2.0,
+        uq_vals[1] + 2.2,
+        f"{format_de_number(uq_vals[1], 3)} %",
+        ha="center",
+        va="bottom",
+        fontsize=6.2,
         color=PALETTE["ink"],
     )
     ax_b.text(

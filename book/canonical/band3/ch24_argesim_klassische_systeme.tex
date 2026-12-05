@@ -117,11 +117,13 @@ Drei weitere Klassiker vervollst\"andigen das Spektrum:
     \gamma = -\frac{c}{N}\ln(1 - \alpha), \qquad \delta = -\ln(1 - \beta).
     \label{eq:III_2_c17r_calib}
   \end{equation}
-  \item \textbf{C21 (RLC-Schwingkreis mit Shockley-Diode und H\"upfball)} \cite{stocco2024dae,lopez2024reparam}: Der Schaltkreis (\texttt{c21\_state\_events.py}) besitzt die Standardparameter $R_1 = 1{,}0\,\mathrm{k}\Omega$, $R_2 = 20\,\Omega$, $L = 25{,}3\,\mu\unit{H}$, $C = 100\,\unit{nF}$, $I_S = 10^{-8}\,\unit{A}$, $U_T = 0{,}026\,\unit{V}$ sowie Quellfrequenz $f = 150\,\unit{kHz}$. In der leitenden DAE-Form erf\"ullen Spulenstrom $i_L$, Kondensatorspannung $u_C$ und Diodenspannung $z = u_D$ mit Diodenstrom $i_D(z) = I_S(\exp(z/U_T) - 1)$ nach den Kirchhoff-Regeln (Masche $u_D = R_2(i_L + i_D(u_D)) + u_C$ mit Abk\"urzung $b = R_2 i_L + u_C$) das System
+  \item \textbf{C21 (RLC-Schwingkreis mit Shockley-Diode und H\"upfball)} \cite{stocco2024dae,lopez2024reparam}: Der Schaltkreis (\texttt{c21\_\allowbreak state\_\allowbreak events.py}) besitzt die Standardparameter $R_1 = 1{,}0\,\mathrm{k}\Omega$, $R_2 = 20\,\Omega$, $L = 25{,}3\,\mu\unit{H}$, $C = 100\,\unit{nF}$, $I_S = 10^{-8}\,\unit{A}$, $U_T = 0{,}026\,\unit{V}$ sowie Quellfrequenz $f = 150\,\unit{kHz}$. In der leitenden DAE-Form erf\"ullen Spulenstrom $i_L$, Kondensatorspannung $u_C$ und Diodenspannung $z = u_D$ mit Diodenstrom $i_D(z) = I_S(\exp(z/U_T) - 1)$ nach den Kirchhoff-Regeln (Masche $u_D = R_2(i_L + i_D(u_D)) + u_C$ mit Abk\"urzung $b = R_2 i_L + u_C$) das System
   \[
-    L\dot{i}_L = u_0(t) - R_1 i_L - R_2(i_L + i_D(z)) - u_C, \qquad
-    C\dot{u}_C = i_L + i_D(z), \qquad
-    F(b, z) = b - z + R_2 I_S (\mathrm{e}^{z / U_T} - 1) = 0.
+    \begin{aligned}
+      L\dot{i}_L &= u_0(t) - R_1 i_L - R_2(i_L + i_D(z)) - u_C, \qquad
+      C\dot{u}_C = i_L + i_D(z), \\
+      F(b, z) &= b - z + R_2 I_S (\mathrm{e}^{z / U_T} - 1) = 0.
+    \end{aligned}
   \]
   Am Faltpunkt verschwindet $\partial F/\partial z = -1 + (R_2 I_S / U_T)\exp(z / U_T) = 0$, was auf
   \begin{equation}
@@ -210,7 +212,7 @@ Die zweite Aufprallzeit betr\"agt $t_2 = t_1 (1 + 2e) = 1{,}427843 \cdot 2{,}8 =
 
 \begin{rechenbeispiel}[Faltpunkt-Bestimmung der Shockley-Diode in C21]
 \label{bsp:III_2_c21_diode}
-F\"ur die kanonische C21-Diodengleichung $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 = 20\,\Omega$, $I_S = 10^{-8}\,\text{A}$ und $U_T = 0{,}026\,\text{V}$ verschwindet am Faltpunkt die partielle Ableitung nach $z$:
+F\"ur die kanonische C21-Diodengleichung $F(b, z) =\allowbreak b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 = 20\,\Omega$, $I_S = 10^{-8}\,\text{A}$ und $U_T = 0{,}026\,\text{V}$ verschwindet am Faltpunkt die partielle Ableitung nach $z$:
 \[
   \frac{\partial F}{\partial z} = -1 + \frac{R_2 I_S}{U_T} e^{z/U_T} = 0
   \quad\Longleftrightarrow\quad
@@ -279,7 +281,7 @@ def simulate_c12_cradle(
 \end{lstlisting}
 
 \begin{laborbox}[Rechenlabore: QSS-Pr\"ufung und Revisionspr\"ufung]
-S\"amtliche Referenzmodelle (\texttt{c01\_lithium\_cluster.py}, \texttt{c03\_amplifier.py}, \texttt{c05\_two\_state.py}, \texttt{c21\_state\_events.py}) lassen sich unter \texttt{labs/qss\_pruefung/} mit exakt den publizierten Ereignislisten, LU-Z\"ahlern und Toleranzbudgets vergleichen; \texttt{labs/revisionspruefung/} dokumentiert die bereinigten 57-Konfigurationen-Trefferquoten je Benchmarkmodell.
+S\"amtliche Referenzmodelle (\texttt{c01\_\allowbreak lithium\_\allowbreak cluster.py}, \texttt{c03\_\allowbreak amplifier.py}, \texttt{c05\_\allowbreak two\_\allowbreak state.py}, \texttt{c21\_\allowbreak state\_\allowbreak events.py}) lassen sich unter \texttt{labs/\allowbreak qss\_\allowbreak pruefung/} mit exakt den publizierten Ereignislisten, LU-Z\"ahlern und Toleranzbudgets vergleichen; \texttt{labs/\allowbreak revisionspruefung/} dokumentiert die bereinigten 57-Konfigurationen-Trefferquoten je Benchmarkmodell.
 \end{laborbox}
 
 % ----------------------------------------------------------------------------
@@ -368,7 +370,7 @@ Vier gleiche Kugeln ($r = 0{,}05\,\text{m}$) liegen bei $x_0 = (0{,}0;\, 0{,}1;\
 
 \begin{aufgabe}[Transfer]{Zeno-Grenze und Shockley-Faltpunkt C21}
 \label{ex:III_2_4}
-Ein H\"upfball startet aus $y_0 = 5{,}0\,\text{m}$ mit Restitution $e = 0{,}8$ ($g = 9{,}81\,\text{m/s}^2$). Berechnen Sie $t_1$, $t_2$ und den Zeno-H\"aufungspunkt $T_\ast$. Leiten Sie zudem f\"ur eine Dioden-Zwangsgleichung $F(b,z) = b - z + 100 \cdot 10^{-8}(\exp(z/0{,}025) - 1) = 0$ den Faltpunkt $z_\ast$ und den zugeh\"origen Umkehrwert $b_{\text{turn}}$ exakt her. \loesungsverweis{sol:III_2_4}
+Ein H\"upfball startet aus $y_0 = 5{,}0\,\text{m}$ mit Restitution $e = 0{,}8$ ($g = 9{,}81\,\text{m/s}^2$). Berechnen Sie $t_1$, $t_2$ und den Zeno-H\"aufungspunkt $T_\ast$. Leiten Sie zudem f\"ur eine Dioden-Zwangsgleichung $F(b,z) =\allowbreak b - z + 100 \cdot 10^{-8}(\exp(z/0{,}025) - 1) = 0$ den Faltpunkt $z_\ast$ und den zugeh\"origen Umkehrwert $b_{\text{turn}}$ exakt her. \loesungsverweis{sol:III_2_4}
 \end{aufgabe}
 
 \begin{aufgabe}[Forschung]{Erhaltungsinvariante in C01 und steife Empfindlichkeit in C05/C21}

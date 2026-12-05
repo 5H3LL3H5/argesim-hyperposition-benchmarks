@@ -868,8 +868,8 @@ def build_fno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_fno_architecture_v11", 960, 660)
     dc.add_header(
         "1. Fourier Neural Operator (FNO2d & FNO1d)",
-        "Spektrale Faltung mit Zwei-Ecken-Indizierung, lokalem Skip & Residual-MLP (ch30:112-116)",
-        badge="DID-004 | Familie 1",
+        "Spektrale Faltung mit Zwei-Ecken-Indizierung, lokalem Skip & Residual-MLP",
+        badge="ARCHITEKTUR | Familie 1",
         badge_role="blue",
     )
     # Main 2D lane
@@ -919,8 +919,8 @@ def build_tfno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_tfno_architecture_v11", 960, 480)
     dc.add_header(
         "2. Tensorized FNO (TFNO2d): Tucker-Faktorisierung",
-        "Geteilte reelle Faktoren U + komplexe Kerne C^(1/2) -> rekonstruiertes R^(s) (ch30:118-126)",
-        badge="DID-004 | Familie 2",
+        "Geteilte reelle Faktoren U + komplexe Kerne C^(1/2) -> rekonstruiertes R^(s)",
+        badge="ARCHITEKTUR | Familie 2",
         badge_role="orange",
     )
     dc.add_box(28, 130, 178, 114, "4 geteilte Faktoren", ("U_in (c_h x r_in)", "U_out (c_h x r_out)", "U_m1, U_m2 (reell)"), role="orange", badge="TRAIN")
@@ -960,8 +960,8 @@ def build_sfno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_sfno_architecture_v11", 960, 660)
     dc.add_header(
         "3. Spherical FNO (SFNO2d): Literatur-SHT vs. lokaler Prototyp",
-        "Zugeordnete P_l^m (oben) gegen separierte P_l(cos theta) mit Trapezregel (ch30:128-132)",
-        badge="DID-004 | Familie 3",
+        "Zugeordnete P_l^m (oben) gegen separierte P_l(cos theta) mit Trapezregel",
+        badge="ARCHITEKTUR | Familie 3",
         badge_role="green",
     )
     # Upper literature lane
@@ -1021,8 +1021,8 @@ def build_uno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_uno_architecture_v11", 960, 480)
     dc.add_header(
         "4. U-shaped Neural Operator (UNO2d)",
-        "Eine Grobstufe H_c = max(4, floor(H/2)), Encoder-Skip & GELU(2y) (ch30:134-138)",
-        badge="DID-004 | Familie 4",
+        "Eine Grobstufe H_c = max(4, floor(H/2)), Encoder-Skip & GELU(2y)",
+        badge="ARCHITEKTUR | Familie 4",
         badge_role="purple",
     )
     # U-shaped node layout: (44..220, y=96), (252..448, y=282), (512..708, y=282), (740..916, y=96)
@@ -1050,8 +1050,8 @@ def build_uqno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_uqno_architecture_v11", 960, 480)
     dc.add_header(
         "5. Uncertainty-Quantifying NO (UQNO2d) + ConformalUQCalibrator",
-        "Zweikopf-FNO (mu, sigma) mit Gau\u00df-NLL & getrenntem Kalibriersplit (ch30:140-148)",
-        badge="DID-004 | Familie 5",
+        "Zweikopf-FNO (mu, sigma) mit Gau\u00df-NLL & getrenntem Kalibriersplit",
+        badge="ARCHITEKTUR | Familie 5",
         badge_role="purple",
     )
     dc.add_box(28, 166, 200, 96, "FNO2d-Rumpf", ("Eingang (B,c_in,H,W)", "-> (B, c_h, H, W)"), role="blue", badge="TRUNK")
@@ -1071,7 +1071,7 @@ def build_uqno_arch() -> DiagramCanvas:
     dc.add_polyline([(698, 283), (716, 283), (716, 238), (734, 238)], role="green", arrow_end=True, label="q_hat", label_pos=(716, 304))
     dc.add_polyline([(460, 164), (480, 164), (480, 208), (734, 208)], role="ink", arrow_end=True)
 
-    dc.add_box(28, 344, 908, 68, "Statistische Abgrenzung (ch31)", ("forward_with_uncertainty() -> (mu, sigma); In-Dist: 99,51 % pktw. / 69,57 % sim.; OOD: 85,44 %",), role="slate", dashed=True)
+    dc.add_box(28, 344, 908, 68, "Statistische Abgrenzung (Kap. III.9)", ("forward_with_uncertainty() -> (mu, sigma); In-Dist: 99,51 % pktw. / 69,57 % sim.; OOD: 85,44 %",), role="slate", dashed=True)
     dc.add_grammar_legend(448)
     return dc
 
@@ -1080,13 +1080,13 @@ def build_fnogno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_fnogno_architecture_v11", 960, 480)
     dc.add_header(
         "6. Fourier-Graph Neural Operator (FNOGNO)",
-        "Punktwolke -> dichter cdist-Radiusgraph -> latentes FNO2d -> Abfragepunkte (ch30:150-160)",
-        badge="DID-004 | Familie 6",
+        "Punktwolke -> dichter cdist-Radiusgraph -> latentes FNO2d -> Abfragepunkte",
+        badge="ARCHITEKTUR | Familie 6",
         badge_role="sky",
     )
     dc.add_box(28, 146, 174, 108, "Punktwolke", ("src_coords (B,N_s,2)", "src_feat (B,N_s,c_in)"), role="blue", badge="IN")
-    dc.add_box(242, 134, 212, 132, "RadiusGraph Encoder", ("cdist (B,N^2,N_s) + MLP", "w ~ max(0, 1 - d/r)", "Leer: N.-Nachbar-Rueckf."), role="orange", badge="GNO")
-    dc.add_box(494, 146, 186, 108, "Latentes FNO2d", ("Gitter (B, c_h, N, N)", "2 Spektralbloecke"), role="orange", badge="FNO")
+    dc.add_box(242, 134, 212, 132, "RadiusGraph Encoder", ("cdist (B,N^2,N_s) + MLP", "w ~ max(0, 1 - d/r)", "Leer: N.-Nachbar-R\u00fcckf."), role="orange", badge="GNO")
+    dc.add_box(494, 146, 186, 108, "Latentes FNO2d", ("Gitter (B, c_h, N, N)", "2 Spektralbl\u00f6cke"), role="orange", badge="FNO")
     dc.add_box(720, 146, 212, 108, "RadiusGraph Decoder", ("-> Abfrage (B,N_q,c_out)", "beliebige x_q in [0,1]^2"), role="purple", badge="OUT")
 
     dc.add_arrow(202, 200, 242, 200, role="ink")
@@ -1100,7 +1100,7 @@ def build_fnogno_arch() -> DiagramCanvas:
         110,
         "Speicher- und Quadratur-Abgrenzung des lokalen Prototyps",
         (
-            "Dichte Paar-Matrix O(B * N_t * N_s) statt spaerlicher Graph-Nachbarschaft O(E)",
+            "Dichte Paar-Matrix O(B * N_t * N_s) statt sp\u00e4rlicher Graph-Nachbarschaft O(E)",
             "Zeilennormierte Gewichte sum_s w_(t,s) = 1 ersetzen keine Dichte-Quadraturgewichtung bei Punktclustern",
         ),
         role="amber",
@@ -1115,8 +1115,8 @@ def build_gino_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_gino_architecture_v11", 960, 660)
     dc.add_header(
         "7. Geometry-Informed Neural Operator (GINO)",
-        "Quellkoordinaten + Mindestabstand d_min zu Proben vs. echte SDF (ch30:162-170)",
-        badge="DID-004 | Familie 7",
+        "Quellkoordinaten + Mindestabstand d_min zu Proben vs. echte SDF",
+        badge="ARCHITEKTUR | Familie 7",
         badge_role="green",
     )
     dc.add_lane(24, 84, 912, 128, "Publizierte GINO-Referenz (Li et al. 2023) -- nicht im lokalen Prototyp", role="slate", dashed=True)
@@ -1143,8 +1143,8 @@ def build_gino_arch() -> DiagramCanvas:
         "Berechneter Abstandskanal d_min(g_t)",
         (
             "d_min = min_s ||g_t - x_s||_2 (vorzeichenlos)",
-            "Fuer Gitterpunkt am Quellsensor (0,5; 0,5):",
-            "d_min = 0,0 (wahrer Randabstand waere 0,5!)",
+            "F\u00fcr Gitterpunkt am Quellsensor (0,5; 0,5):",
+            "d_min = 0,0 (wahrer Randabstand w\u00e4re 0,5!)",
         ),
         role="amber",
         badge="INSET",
@@ -1173,8 +1173,8 @@ def build_localno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_localno_architecture_v11", 960, 660)
     dc.add_header(
         "8. Local Neural Operator (LocalNO2d)",
-        "Spektralpfad + unskalierter 3x3-Replikationsstencil + 1x1-Skip (ch30:172-179)",
-        badge="DID-004 | Familie 8",
+        "Spektralpfad + unskalierter 3x3-Replikationsstencil + 1x1-Skip",
+        badge="ARCHITEKTUR | Familie 8",
         badge_role="orange",
     )
     dc.add_box(36, 200, 152, 92, "Eingabe h_l", ("(B, c_h, H, W)", "nach Lift P"), role="blue", badge="IN")
@@ -1236,8 +1236,8 @@ def build_codano_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_codano_architecture_v11", 960, 660)
     dc.add_header(
         "9. Codomain Attention Neural Operator (CoDANO2d)",
-        "Variablen-Token V x V Aufmerksamkeit je Gitterpunkt vs. Raum-Attention (ch30:181-190)",
-        badge="DID-004 | Familie 9",
+        "Variablen-Token V x V Aufmerksamkeit je Gitterpunkt vs. Raum-Attention",
+        badge="ARCHITEKTUR | Familie 9",
         badge_role="indigo",
     )
     dc.add_box(36, 114, 188, 96, "Mehrfeld-Eingabe", ("(B, V, H, W) ->", "reshape (B*V, 1, H, W)"), role="blue", badge="IN")
@@ -1300,8 +1300,8 @@ def build_modal_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_modal_physics_architecture_v11", 960, 480)
     dc.add_header(
         "10. Physikstrukturierter Modal-Operator (ModalPhysicsOperator)",
-        "Dirichlet-Sinusbasis (DST-I), 3 Parameter (d_u, d_v, kappa) & exp(T A_lambda) (ch30:192-196)",
-        badge="DID-004 | Familie 10",
+        "Dirichlet-Sinusbasis (DST-I), 3 Parameter (d_u, d_v, kappa) & exp(T A_lambda)",
+        badge="ARCHITEKTUR | Familie 10",
         badge_role="green",
     )
     dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "phi_k=sin(mx)sin(ny)", "Skala 4/(H-1)^2 (DST-I)"), role="green", badge="FIX")
@@ -1431,8 +1431,8 @@ def build_band3_lesewege() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_00_band3_lesewege_v11", 960, 660)
     dc.add_header(
         "Band III Lernlandkarte: 12 Kapitel & drei Lesewege",
-        "Strukturierte Orientierung ueber Teil 1 (III.1-III.6) und Teil 2 (III.7-III.12) (M8-B3A-003)",
-        badge="M8-B3A-003 | MAPS",
+        "Strukturierte Orientierung \u00fcber Teil 1 (III.1-III.6) und Teil 2 (III.7-III.12)",
+        badge="LESEWEGE | BAND III",
         badge_role="blue",
     )
 
@@ -1447,7 +1447,7 @@ def build_band3_lesewege() -> DiagramCanvas:
         ("III.5 CP2 Kavit\u00e4t", ("D2Q9 vs Vorticity", "Hankel-Blending 5x", "Voraus.: II.7, II.11"), "green"),
         ("III.6 HPC & PDES", ("Threads vs MPI", "Time Warp, QSS-N20", "Voraus.: II.9, II.10"), "green"),
         ("III.7 SciML & C18", ("Identifikation 5 Hz", "ARX vs ANN-L\u00fccke", "Voraus.: I.3, III.1"), "orange"),
-        ("III.8 10 NO-Klassen", ("FNO..Modal (DID-004)", "In-Dist vs Transfer", "Voraus.: III.4, III.5"), "orange"),
+        ("III.8 10 NO-Klassen", ("FNO..Modal (10 Kl.)", "In-Dist vs Transfer", "Voraus.: III.4, III.5"), "orange"),
         # Row 2: Sicherheit, Reduktion & Regelung (purple)
         ("III.9 OOD, UQ, Hybrid", ("Rollout 19,67x", "Conformal & alpha", "Voraus.: III.8"), "purple"),
         ("III.10 POD & Kalman", ("Galerkin-ROM", "PBH, Joseph-KF", "Voraus.: I.4, III.5"), "purple"),
@@ -1493,8 +1493,8 @@ def build_evidence_gates_error_budget() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_01_evidence_gates_error_budget_v11", 960, 660)
     dc.add_header(
         "Evidenzstufen (Evidence Gates) & Zweistufiges Fehlerbudget S",
-        "Reifegradkette (ch23:22-32) und normiertes Toleranzquadrat [-1, 1]^2 (DID-001: pruefung_score)",
-        badge="M8-B3A-006 | ch23",
+        "Reifegradkette und normiertes Toleranzquadrat [-1, 1]^2 (pruefung_score)",
+        badge="EVIDENZ & BUDGET",
         badge_role="green",
     )
     # Top lane: 5-stage Evidence Gate chain
@@ -1565,9 +1565,9 @@ def build_evidence_gates_error_budget() -> DiagramCanvas:
 def build_dp_policy_tree() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_01_dp_policy_tree_v11", 960, 480)
     dc.add_header(
-        "DP-Messplanungsbaum C(A, k): 4-Szenarien-Beispiel (ch23)",
+        "DP-Messplanungsbaum C(A, k): 4-Szenarien-Beispiel (Kap. III.1)",
         "A = {t1..t4}, Q = (1,0; 1,4; 3,4; 3,5), b = 0,15 (Stoppgrenze U - L <= 2b = 0,30)",
-        badge="M8-B3A-006 | DP-BAUM",
+        badge="DP-MESSBAUM",
         badge_role="blue",
     )
     # Root state (A, k=1)
@@ -1595,9 +1595,9 @@ def build_dp_policy_tree() -> DiagramCanvas:
 def build_c12_gap_variants() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_02_c12_gap_variants_v11", 960, 480)
     dc.add_header(
-        "C12 Kugelwiege: Task A vs. anliegende Variante (ch24:96)",
-        "Einheitlicher Spalt g_i = y_i = x_(i+1) - x_i - d (d = 2r) & Mittelpunktsbahnen (bild_c12_kugeln)",
-        badge="M8-B3A-009 | C12",
+        "C12 Kugelwiege: Task A vs. anliegende Variante (Kap. III.2)",
+        "Einheitlicher Spalt g_i = y_i = x_(i+1) - x_i - d (d = 2r) & Mittelpunktsbahnen",
+        badge="ARGESIM C12",
         badge_role="blue",
     )
     # Left panel: Geometric comparison of the two configurations
@@ -1613,14 +1613,15 @@ def build_c12_gap_variants() -> DiagramCanvas:
     dc.add_text(64, 218, "v_1(0) = 1,0 m/s", size=16.0, color="green", ha="left")
     dc.add_text(278, 218, "d = 1,0 m", size=16.0, color="blue", ha="center")
 
-    # Exercise ex:III_2_3: r = 0.05 m (d = 0.10 m), touching g_i(0) = 0
-    dc.add_text(40, 286, "Aufgabe ex:III_2_3: r = 0,05 m (d = 0,10 m), g_i(0) = 0", size=16.0, bold=True, color="purple", ha="left")
+    # Exercise III.2.3: r = 0.05 m (d = 0.10 m), touching g_i(0) = 0
+    dc.add_text(40, 272, "Aufg. 2.3: r = 0,05 m (d = 0,10 m)", size=16.0, bold=True, color="purple", ha="left")
+    dc.add_text(40, 294, "Spalt g_i(0) = 0 (anliegend)", size=16.0, color="purple", ha="left")
     for k in range(4):
         cx = 136 + k * 44
         dc.add_circle(cx, 336, 22, label=f"{k+1}", role="purple")
     dc.add_arrow(66, 336, 112, 336, label="v_1", role="green", label_dy=-18)
     dc.add_text(40, 386, "Anliegende Kugeln -> sofortige Impulskaskade", size=16.0, color="ink", ha="left")
-    dc.add_text(40, 412, "Stossgesetz: v_i+ = ((1-e)v_i^- + (1+e)v_(i+1)^-)/2", size=16.0, color="slate", ha="left")
+    dc.add_text(40, 412, "Sto\u00dfgesetz: v_i+ = ((1-e)v_i^- + (1+e)v_(i+1)^-)/2", size=16.0, color="slate", ha="left")
 
     # Right panel: Real Task A absolute center trajectories x_i(t) from c12_task_a()
     r12 = c12_task_a()
@@ -1666,8 +1667,8 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_03_des_microsteps_waitfor_v11", 960, 660)
     dc.add_header(
         "DES Superdense-Zeit (t, k), Wartegraph & C09-Abtastung",
-        "Restauriert atlas_gleichzeitigkeit, atlas_kreis & bild_c09_takte (M8-B3A-013)",
-        badge="M8-B3A-013 | DID-001",
+        "Superdense-Takte (t, k), Ressourcen-Zyklus & ZOH-Abtastung (C09)",
+        badge="DES & HYBRID",
         badge_role="orange",
     )
     # Top-left: Superdense microsteps (t, k) at t = 7 (Bsp. III.3.2)
@@ -1708,7 +1709,7 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
     for k in range(5):
         dc.add_circle(p_pts[k][0], p_pts[k][1], 16, label=f"P{k}", role="blue")
         dc.add_circle(s_pts[k][0], s_pts[k][1], 13, label=f"S{k}", role="amber")
-    dc.add_text(522, 318, "haelt (gruen) / wartet (orange gestr.)", size=16.0, color="ink", ha="left")
+    dc.add_text(522, 318, "h\u00e4lt (gr\u00fcn) / wartet (orange gestr.)", size=16.0, color="ink", ha="left")
 
     # Bottom: C09 ZOH stepped control vs continuous tank levels h1, h2 (bild_c09_takte)
     r09 = c09_run_benchmark()
@@ -1761,16 +1762,16 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         xs_st.extend([float(ts_sub[i0]), float(ts_sub[i1])])
         ys_st.extend([float(u_sub[i0]), float(u_sub[i0])])
     ph_u.plot(xs_st, ys_st, role="orange", lw=2.2)
-    dc.add_text(748, 434, "stueckweise konstant (ZOH)", size=16.0, bold=True, color="orange", bg="#FFFFFF")
+    dc.add_text(748, 434, "st\u00fcckweise konstant (ZOH)", size=16.0, bold=True, color="orange", bg="#FFFFFF")
     return dc
 
 
 def build_c19r_grid_peaceman() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_04_c19r_grid_peaceman_v11", 960, 660)
     dc.add_header(
-        "C19R: 2D-Aquifer, Fixed Centers vs. Faces & Peaceman-Modell (ch26)",
-        "Restauriert bild_c19r_gitter & Satz III.4.1 (Dauerquelle vs. Momentanpuls)",
-        badge="DID-001 | C19R",
+        "C19R: 2D-Aquifer, Fixed Centers vs. Faces & Peaceman (Kap. III.4)",
+        "Zellverankerung & Satz III.4.1 (Dauerquelle vs. Momentanpuls)",
+        badge="C19R | PEACEMAN",
         badge_role="blue",
     )
     # Top-left: 2D domain [-4.5, 12.5] x [-4.5, 4.5]
@@ -1812,7 +1813,7 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
             dc.add_rect(770 + dx, 166 + dy, 56, 56, fill="#FCEEE8", stroke=PALETTE["orange"], lw=1.5, rx=0.0)
     dc.add_circle(826, 222, 6.0, role="orange")
     dc.add_text(826, 300, "4 x 1/4 (Oszillation)", size=16.0, color="orange")
-    dc.add_text(725, 336, "erklaert dx=2m Sprung (N_x=36 gerade)", size=16.0, color="ink")
+    dc.add_text(725, 336, "erkl\u00e4rt dx=2m Sprung (N_x=36 gerade)", size=16.0, color="ink")
 
     # Bottom-left: Peaceman well radius r_e ~ 0.2 dx vs r_w
     dc.add_lane(24, 384, 462, 220, "Peaceman-Bohrlochmodell (Gl. III.4.8)", role="green")
@@ -1836,9 +1837,9 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
 def build_cp2_stream_vorticity() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_05_cp2_stream_vorticity_v11", 960, 660)
     dc.add_header(
-        "CP2 Kavitaet: 2D-Feld, Fehler & Wirbelanatomie",
-        "Verifizierte 17x17 D2Q9-Referenz vs. Operatorfehler (kavitaet_beispiel.npz) + Re=1000 Wirbel (atlas_strom)",
-        badge="DID-001 | CP2-FELD",
+        "CP2 Kavit\u00e4t: 2D-Feld, Fehler & Wirbelanatomie",
+        "Verifizierte 17x17 D2Q9-Referenz vs. Operatorfehler (kavitaet_beispiel.npz) & Re=1000 Wirbel",
+        badge="CP2 | FELDVERGLEICH",
         badge_role="blue",
     )
     z = np.load(LAB_CP2_DIR / "kavitaet_beispiel.npz")
@@ -1920,11 +1921,11 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
         444,
         912,
         162,
-        "Mehrparadigmen-Einordnung & Zeit-Ueberblendung (ch27)",
+        "Mehrparadigmen-Einordnung & Zeit-\u00dcberblendung (Kap. III.5)",
         (
-            "Modellabstand D2Q9-LBM vs. 255^2 Vorticity-MoL: 15,77 % (Mach 0,173 + Eckensingularitaet),",
-            "waehrend Gruppen-QSS4 vs. DOP853 nur 0,000391 % Zeitfehler zeigt (Faktor 40.332!).",
-            "Hankel-Blend w(s) = s^2(3-2s) drueckt 4-Tick-Sprung von 0,00740 U_0 auf 3,31e-10 U_0 (5,05x Online-Speedup).",
+            "Modellabstand D2Q9-LBM vs. 255^2 Vorticity-MoL: 15,77 % (Mach 0,173 + Eckensingularit\u00e4t),",
+            "w\u00e4hrend Gruppen-QSS4 vs. DOP853 nur 0,000391 % Zeitfehler zeigt (Faktor 40.332!).",
+            "Hankel-Blend w(s) = s^2(3-2s) dr\u00fcckt 4-Tick-Sprung von 0,00740 U_0 auf 3,31e-10 U_0 (5,05x Online-Speedup).",
         ),
         role="green",
         badge="CP2-FAZIT",
@@ -1936,9 +1937,9 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
 def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_11_mpc_receding_horizon_sampling_v11", 960, 660)
     dc.add_header(
-        "C13 Kran: Abtast-Verzug & Offset-Free MPC-Kreis (ch33)",
-        "Links-Endpunkt-Abtastung (3 s -> 2 s Verzug) & stoerungskompensierender Regelkreis",
-        badge="DID-001 | C13-MPC",
+        "C13 Kran: Abtast-Verzug & Offset-Free MPC-Kreis (Kap. III.11)",
+        "Links-Endpunkt-Abtastung (3 s -> 2 s Verzug) & st\u00f6rungskompensierender Regelkreis",
+        badge="C13 | MPC-SCHLEIFE",
         badge_role="purple",
     )
     # Top: pruefung_puls restoration (stepped wind load pulse [-800 N] on [4, 7] s vs naive 3s left-endpoint ZOH)
@@ -1969,11 +1970,11 @@ def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
     dc.add_box(686, 126, 236, 140, "Phasenverzug 2 s!", ("Blau: Puls [4, 7] s", "Orange: 3s-ZOH [6, 9] s", "Links-Abtastung verfehlt", "Anstiegsflanke bei t=4 s!"), role="amber", badge="WARN")
 
     # Bottom: Offset-free MPC + augmented disturbance observer + surrogate guard architecture
-    dc.add_lane(24, 342, 912, 266, "B: Geschlossener Regelkreis mit Stoerschaetzer d_hat & Surrogat-Residuenwaechter", role="blue")
+    dc.add_lane(24, 342, 912, 266, "B: Geschlossener Regelkreis mit St\u00f6rsch\u00e4tzer d_hat & Surrogat-Residuenw\u00e4chter", role="blue")
 
     dc.add_box(42, 390, 166, 86, "Ziel x_ref, y_ref", ("+ Zielsystem (11.9)", "-> (x_ss, u_ss)"), role="blue", badge="REF")
     dc.add_box(246, 390, 214, 86, "QP / FISTA + Dykstra", ("N = 25, |u| <= 160 N", "|du| <= 40 N -> u_0*"), role="green", badge="MPC")
-    dc.add_box(504, 390, 200, 86, "Surrogat-Waechter", ("e_surr > tau_MPC ?", "Schatten-observe_only"), role="orange", dashed=True, badge="GUARD")
+    dc.add_box(504, 390, 200, 86, "Surrogat-W\u00e4chter", ("e_surr > tau_MPC ?", "Schatten-observe_only"), role="orange", dashed=True, badge="GUARD")
     dc.add_box(748, 390, 170, 86, "Anlage C13 (5D)", ("nichtlin. RK4 + Wind", "y_k = (x_c, alpha)"), role="purple", badge="PLANT")
 
     dc.add_arrow(208, 433, 246, 433, role="ink")
@@ -1993,7 +1994,7 @@ def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
 def build_hpc_gil_smt_mp() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_06a_gil_vs_smt_multiprocessing_v11", 960, 660)
     dc.add_header(
-        "Parallelisierung: GIL vs. Prozess-Pool & SMT (ch28)",
+        "Parallelisierung: GIL vs. Prozess-Pool & SMT (Kap. III.6)",
         "Python-Thread-Serialisierung, separate Interpreter, OpenMP-Kerne & Cache-S\u00e4ttigung",
         badge="III.6 | KONKURRENZ",
         badge_role="blue",
@@ -2105,7 +2106,7 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_06b_mpi_row_vs_tile_halo_v11", 960, 660)
     dc.add_header(
         "MPI-Gebietszerlegung: 1D-Streifen vs. 2D-Kacheln",
-        "Halo-Umfang 2N vs. 4N/sqrt(P), Cache-Kontiguit\u00e4t (D2Q9) & C19R-Schnitt (ch28)",
+        "Halo-Umfang 2N vs. 4N/sqrt(P), Cache-Kontiguit\u00e4t (D2Q9) & C19R-Schnitt (Kap. III.6)",
         badge="III.6 | HALO & CACHE",
         badge_role="blue",
     )
@@ -2223,7 +2224,7 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
 def build_cmb_timewarp_parallel() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_06c_cmb_timewarp_parallel_v11", 960, 660)
     dc.add_header(
-        "PDES-Synchronisation: CMB vs. Time Warp (ch28)",
+        "PDES-Synchronisation: CMB vs. Time Warp (Kap. III.6)",
         "Konservativ (Lookahead & Null-Msgs) vs. Optimistisch (LVT, Rollback & GVT)",
         badge="III.6 | PDES-SYNC",
         badge_role="purple",
