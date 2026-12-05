@@ -1,0 +1,176 @@
+name: Cloud PDF Validate
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Exact 40-hex lowercase commit SHA on an immutable cloud/* snapshot ref
+        type: string
+        required: true
+      snapshot_ref:
+        description: Immutable cloud snapshot branch ref (cloud/<name>)
+        type: string
+        required: true
+      volume:
+        description: Textbook volume(s) to build and verify
+        type: choice
+        required: true
+        default: band1
+        options:
+          - band1
+          - band2
+          - band3
+          - gesamtausgabe
+          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-pdf-validate-${{ inputs.commit_sha }}-${{ inputs.volume }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - name: Checkout trusted validator from default branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate workflow inputs and immutable cloud snapshot ref
+        id: validate
+        env:
+          INPUT_COMMIT_SHA: ${{ inputs.commit_sha }}
+          INPUT_SNAPSHOT_REF: ${{ inputs.snapshot_ref }}
+          INPUT_VOLUME: ${{ inputs.volume }}
+        run: python3 scripts/validate_cloud_pdf_request.py
+
+      - name: Checkout validated cloud snapshot commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.validate.outputs.target_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned PDF and verification dependencies
+        run: |
+          python -m pip install \
+            numpy==2.2.6 \
+            scipy==1.17.0 \
+            pypdf==6.21.4 \
+            matplotlib==3.10.8 \
+            PyMuPDF==1.26.6
+
+      - name: Build and verify PDF(s) inside debian:trixie-slim
+        env:
+          TARGET_SHA: ${{ steps.validate.outputs.target_sha }}
+          BUILD_VOLUME: ${{ steps.validate.outputs.volume }}
+        run: |
+          set -euo pipefail
+          checked_sha="$(git rev-parse --verify "HEAD^{commit}")"
+          if [ "$checked_sha" != "$TARGET_SHA" ]; then
+            echo "ERROR: Checked out commit $checked_sha does not match validated target $TARGET_SHA" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/studienbuch"
+          docker run --rm -i \
+            --env HOST_UID="$(id -u)" \
+            --env HOST_GID="$(id -g)" \
+            --env BUILD_VOLUME="$BUILD_VOLUME" \
+            --volume "$GITHUB_WORKSPACE:/work:rw" \
+            --volume "$RUNNER_TEMP/studienbuch:/out:rw" \
+            --workdir /work \
+            debian:trixie-slim sh -se <<'BUILD'
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get -qq update
+          apt-get install -y --no-install-recommends \
+            python3-venv \
+            ca-certificates \
+            pandoc \
+            poppler-utils \
+            texlive-xetex \
+            texlive-latex-extra \
+            texlive-lang-german \
+            texlive-fonts-recommended \
+            fonts-noto-core \
+            fonts-noto-extra \
+            fonts-dejavu-core \
+            fonts-lmodern
+          python3 -m venv /tmp/python
+          /tmp/python/bin/pip -q install PyMuPDF==1.26.6
+          /tmp/python/bin/python -B scripts/build_studienbuch.py --volume "$BUILD_VOLUME" --output-dir /out
+          /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume "$BUILD_VOLUME" --output-dir /out
+          chown -R "$HOST_UID:$HOST_GID" /out
+          chmod -R a+rX /out
+          BUILD
+          if [ "$BUILD_VOLUME" = "all" ]; then
+            python -B scripts/build_studienbuch.py --check --output-dir "$RUNNER_TEMP/studienbuch"
+          fi
+
+      - name: Generate ARGESIM_Cloud_PDF_Manifest.json
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ steps.validate.outputs.workflow_sha }}
+          SOURCE_COMMIT_SHA: ${{ steps.validate.outputs.target_sha }}
+          SNAPSHOT_REF: ${{ steps.validate.outputs.snapshot_ref }}
+          BUILD_VOLUME: ${{ steps.validate.outputs.volume }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "studienbuch"
+          if not out_dir.is_dir():
+              raise SystemExit(f"Missing output directory: {out_dir}")
+
+          manifest_name = "ARGESIM_Cloud_PDF_Manifest.json"
+          outputs_sha256: dict[str, str] = {}
+          for path in sorted(out_dir.rglob("*")):
+              if path.is_file() and path.name != manifest_name:
+                  rel = path.relative_to(out_dir).as_posix()
+                  digest = hashlib.sha256()
+                  with path.open("rb") as handle:
+                      for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                          digest.update(chunk)
+                  outputs_sha256[rel] = digest.hexdigest()
+
+          if not any(name.endswith(".pdf") for name in outputs_sha256):
+              raise SystemExit("No generated PDF outputs found for manifest.")
+
+          manifest = {
+              "workflow_ref": os.environ["WORKFLOW_REF"],
+              "workflow_sha": os.environ["WORKFLOW_SHA"],
+              "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
+              "snapshot_ref": os.environ["SNAPSHOT_REF"],
+              "volume": os.environ["BUILD_VOLUME"],
+              "pdf_verification_passed": True,
+              "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+              "outputs_sha256": outputs_sha256,
+          }
+          (out_dir / manifest_name).write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload validated cloud PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARGESIM-Cloud-PDF-Validation-${{ steps.validate.outputs.target_sha }}-${{ steps.validate.outputs.volume }}
+          path: ${{ runner.temp }}/studienbuch/
+          if-no-files-found: error
+          retention-days: 30
