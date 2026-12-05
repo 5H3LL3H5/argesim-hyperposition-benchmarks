@@ -190,11 +190,16 @@ class TestProjectControl(unittest.TestCase):
         disk_base = resource_controller.resolve_disk_tmpdir()
         with tempfile.TemporaryDirectory(prefix="argesim-pc-fc-", dir=disk_base) as tmp:
             sdir = _copy_state_dir(Path(tmp) / "state")
-            # Ensure temp copy starts before WP-M10-AGY-01 completion regardless of live progress.json
+            # Ensure temp copy starts before WP-M10-AGY-01 and M10-M14/INFRA completion
+            # regardless of live progress.json progression
             prog = common.read_json_ascii(sdir / "progress.json")
-            prog["milestones"]["M10"]["work_packages"]["WP-M10-AGY-01"]["status"] = (
-                "awaiting_verification"
-            )
+            for ms_id in ("M10", "M11", "M12", "M13", "M14", "INFRA"):
+                ms_wps = prog.get("milestones", {}).get(ms_id, {}).get("work_packages", {})
+                for wp_id, wp_data in ms_wps.items():
+                    if isinstance(wp_data, dict):
+                        wp_data["status"] = (
+                            "awaiting_verification" if wp_id == "WP-M10-AGY-01" else "pending"
+                        )
             common.write_json_ascii(sdir / "progress.json", prog)
 
             # 1) RED state -> impossible schedule (max_workers == 0)
