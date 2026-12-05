@@ -533,6 +533,12 @@ class TextbookTests(unittest.TestCase):
             self.assertNotIn("*mehr*", raw, f"Markdown emphasis leaked in {tex_path}")
             self.assertNotIn("*weniger*", raw, f"Markdown emphasis leaked in {tex_path}")
             self.assertNotIn("Hoeffing", raw, f"Typo Hoeffing in {tex_path}")
+            if tex_path != book.CANONICAL / "preamble.tex":
+                self.assertNotIn(
+                    "title after break=",
+                    raw,
+                    f"Malformed tcolorbox key leaked into box title in {tex_path}",
+                )
 
         ch14_txt = (
             book.CANONICAL / "band2" / "ch14_dae_solver_zwangsbedingungen.tex"
