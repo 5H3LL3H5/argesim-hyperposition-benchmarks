@@ -125,7 +125,7 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
 \label{sec:II_1_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Schichtenarchitektur zwischen \texttt{InitialValueProblem}, reinem Solver-Kern und reproduzierbarem Ergebnis-Protokoll.}{fig:II_01_contract_v11}
+\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Abnahme-Pipeline. \textbf{A:}~Reine RHS ohne versteckte Zust\"ande gegen\"uber zustandsbehaftetem Vertragsbruch. \textbf{B:}~F\"unfstufige Benchmark-Abnahme zwischen Modell, Solver-Kern und reproduzierbarem Ergebnis-Protokoll.}{fig:II_01_contract_v11}
 
 \bookfigure{../../figures/band2/fig_II_01_software_architecture.pdf}{Schichtenarchitektur und quantitative Auswirkung eines RHS-Vertragsbruchs. \textbf{A:} Trennung von Modellvertrag (\texttt{InitialValueProblem}), Ereignisprotokoll (\texttt{HybridMode}/\texttt{StateEvent}), zustandslosem Solver-Kern und reproduzierbarem Experiment-Manifest. \textbf{B:} Harmonischer Oszillator $\tddot{y} = -y$ auf $[0, 10\unit{s}]$ mit \texttt{rk45} ($\rtol = 10^{-6}$, $\atol = 10^{-9}$): Die zustandslose Implementierung trifft $\cos(10)$ auf $1{,}24\cdot 10^{-6}$, w\"ahrend ein versteckter Auswertungsz\"ahler in der RHS die Trajektorie um $0{,}971$ verf\"alscht.}{fig:II_01}
 

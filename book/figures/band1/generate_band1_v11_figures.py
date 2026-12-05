@@ -711,8 +711,10 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_d.plot([24, 418], [218, 218], color=SLATE, lw=3.0)
     _draw_box(ax_d, 108, 198, 76, 36, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=0)
     ax_d.text(146, 216, "$m_c$", fontsize=16.5, fontweight="bold", color=NAVY, ha="center", va="center")
-    _draw_arrow(ax_d, (186, 216), (256, 216), color=ORANGE, lw=2.4)
-    ax_d.text(262, 216, "$f_c, x_c$", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    _draw_arrow(ax_d, (146, 248), (222, 248), color=INK, lw=2.2)
+    ax_d.text(228, 248, "$+x_c$", fontsize=16.0, color=INK, ha="left", va="center")
+    _draw_arrow(ax_d, (186, 204), (248, 204), color=ORANGE, lw=2.4)
+    ax_d.text(254, 202, "$f_c$", fontsize=16.0, color=ORANGE, ha="left", va="center")
     # Cable & load
     cx, cy = 146.0, 198.0
     alpha = math.radians(26.0)
@@ -969,7 +971,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot([0.0, 0.5 * h_s], [1.0, ym], ":", color=SLATE, lw=2.2)
     ax_b.plot([0.0, h_s], [1.0, 1.0 + h_s * k2m], "--", color=BLUE, lw=2.6)
     ax_b.scatter([0.5 * h_s, h_s], [ym, 1.0 + h_s * k2m], color=[SLATE, BLUE], s=55, zorder=6)
-    ax_b.text(0.24, 0.66, "$k_2$", fontsize=16.0, color=BLUE, url="ignore_data_check")
+    ax_b.text(0.24, 0.84, "$k_2$", fontsize=16.0, color=BLUE, ha="center", va="bottom", url="ignore_data_check")
 
     # Panel C: Heun
     _panel_header(fig, "C", "Heun ($2$ Stufen)", 496, 622, w_u, h_u, fontsize=16.0)
@@ -1003,28 +1005,28 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     _panel_header(fig, "E", "Butcher-Abh\u00e4ngigkeitsgraph (RK4, nur $a_{ij} \\neq 0$)", 24, 336, w_u, h_u)
     ax_e = _add_rect_ax(fig, 24, 28, 912, 296, w_u, h_u, schematic=True)
     nodes = [
-        (90.0, 156.0, "$k_1$\n$c_1=0$", INK, LIGHT_BG),
-        (300.0, 224.0, "$k_2$\n$c_2=\\frac{1}{2}$", BLUE, LIGHT_BLUE),
-        (510.0, 224.0, "$k_3$\n$c_3=\\frac{1}{2}$", ORANGE, LIGHT_ORANGE),
-        (710.0, 156.0, "$k_4$\n$c_4=1$", PURPLE, LIGHT_BG),
-        (850.0, 156.0, "$y_{n+1}$", GREEN, LIGHT_GREEN),
+        (88.0, 134.0, "$k_1$\n$c_1=0$", INK, LIGHT_BG),
+        (268.0, 224.0, "$k_2$\n$c_2=\\frac{1}{2}$", BLUE, LIGHT_BLUE),
+        (450.0, 224.0, "$k_3$\n$c_3=\\frac{1}{2}$", ORANGE, LIGHT_ORANGE),
+        (632.0, 224.0, "$k_4$\n$c_4=1$", PURPLE, LIGHT_BG),
+        (830.0, 134.0, "$y_{n+1}$", GREEN, LIGHT_GREEN),
     ]
     for nx, ny, lbl, ec, fc in nodes:
-        _draw_box(ax_e, nx - 46, ny - 36, 92, 72, fc=fc, ec=ec, lw=2.4, pad=2)
+        _draw_box(ax_e, nx - 46, ny - 34, 92, 68, fc=fc, ec=ec, lw=2.4, pad=2)
         ax_e.text(nx, ny, lbl, fontsize=16.0, color=NAVY, ha="center", va="center")
     # Nonzero a_ij edges only: a21=1/2, a32=1/2, a43=1, plus b_i = (1/6, 1/3, 1/3, 1/6)
-    _draw_arrow(ax_e, (140, 174), (250, 212), color=BLUE, lw=2.4)
-    ax_e.text(174, 214, "$a_{21}=\\frac{1}{2}$", fontsize=16.0, color=BLUE, ha="center")
-    _draw_arrow(ax_e, (350, 224), (460, 224), color=ORANGE, lw=2.4)
-    ax_e.text(405, 242, "$a_{32}=\\frac{1}{2}$", fontsize=16.0, color=ORANGE, ha="center")
-    _draw_arrow(ax_e, (560, 212), (660, 174), color=PURPLE, lw=2.4)
-    ax_e.text(632, 214, "$a_{43}=1$", fontsize=16.0, color=PURPLE, ha="center")
-    # Weights b_i -> y_{n+1}
-    _draw_arrow(ax_e, (140, 134), (800, 134), color=GREEN, lw=2.0, rad=0.14)
-    _draw_arrow(ax_e, (300, 184), (800, 148), color=GREEN, lw=2.0, rad=0.06)
-    _draw_arrow(ax_e, (510, 184), (800, 156), color=GREEN, lw=2.0, rad=0.04)
-    _draw_arrow(ax_e, (760, 156), (800, 156), color=GREEN, lw=2.4)
-    ax_e.text(470, 56, "$y_{n+1} = y_n + h\\left(\\frac{1}{6}k_1 + \\frac{1}{3}k_2 + \\frac{1}{3}k_3 + \\frac{1}{6}k_4\\right)$",
+    _draw_arrow(ax_e, (136, 156), (220, 206), color=BLUE, lw=2.4)
+    ax_e.text(158, 198, "$a_{21}=\\frac{1}{2}$", fontsize=16.0, color=BLUE, ha="center")
+    _draw_arrow(ax_e, (316, 224), (402, 224), color=ORANGE, lw=2.4)
+    ax_e.text(359, 244, "$a_{32}=\\frac{1}{2}$", fontsize=16.0, color=ORANGE, ha="center")
+    _draw_arrow(ax_e, (498, 224), (584, 224), color=PURPLE, lw=2.4)
+    ax_e.text(541, 244, "$a_{43}=1$", fontsize=16.0, color=PURPLE, ha="center")
+    # Weights b_i -> y_{n+1}: routed cleanly in open space below top row (no edge behind any box)
+    _draw_arrow(ax_e, (136, 122), (782, 122), color=GREEN, lw=2.2, rad=0.10)
+    _draw_arrow(ax_e, (282, 188), (782, 136), color=GREEN, lw=2.2, rad=0.04)
+    _draw_arrow(ax_e, (466, 188), (782, 148), color=GREEN, lw=2.2, rad=0.02)
+    _draw_arrow(ax_e, (678, 202), (782, 158), color=GREEN, lw=2.4)
+    ax_e.text(460, 48, "$y_{n+1} = y_n + h\\left(\\frac{1}{6}k_1 + \\frac{1}{3}k_2 + \\frac{1}{3}k_3 + \\frac{1}{6}k_4\\right)$",
               fontsize=16.5, color=GREEN, ha="center", va="center")
 
     meta = V11FigureMeta(
@@ -1612,8 +1614,8 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot([28, 412], [218, 218], color=SLATE, lw=2.8)
     _draw_box(ax_c, 92, 198, 70, 34, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=0)
     ax_c.text(127, 215, "$x_c$", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
-    _draw_arrow(ax_c, (164, 215), (222, 215), color=ORANGE, lw=2.2)
-    ax_c.text(226, 215, "$f_c$", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    _draw_arrow(ax_c, (164, 203), (222, 203), color=ORANGE, lw=2.2)
+    ax_c.text(228, 202, "$f_c$", fontsize=16.0, color=ORANGE, ha="left", va="center")
     lx, ly = 216.0, 96.0
     ax_c.plot([127, lx], [198, ly], color=INK, lw=2.8)
     ax_c.add_patch(Circle((lx, ly), 15, facecolor=LIGHT_GREEN, edgecolor=GREEN, lw=2.4, zorder=5))
@@ -1627,7 +1629,7 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_d = _add_rect_ax(fig, 494, 26, 442, 262, w_u, h_u, schematic=True)
     # Circle arc centered at (170, 260) radius 190
     cx, cy, rad = 170.0, 264.0, 186.0
-    th_c = np.linspace(math.radians(-115), math.radians(-30), 160)
+    th_c = np.linspace(math.radians(-115), math.radians(-38), 160)
     ax_d.plot(cx + rad * np.cos(th_c), cy + rad * np.sin(th_c), color=INK, lw=2.6)
     # Point q_n and unconstrained q_* outside circle, projected radially to q_{n+1}
     a0 = math.radians(-85)
@@ -1639,12 +1641,12 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_d, qstar, q1, color=BLUE, lw=2.6)
     # Tangent velocity vector at q1 perpendicular to radial vector
     tx, ty = -math.sin(ang_star), math.cos(ang_star)
-    _draw_arrow(ax_d, q1, (q1[0] + 74 * tx, q1[1] + 74 * ty), color=GREEN, lw=2.6)
+    _draw_arrow(ax_d, q1, (q1[0] + 68 * tx, q1[1] + 68 * ty), color=GREEN, lw=2.6)
     ax_d.scatter([q0[0], qstar[0], q1[0]], [q0[1], qstar[1], q1[1]], color=[INK, ORANGE, BLUE], s=60, zorder=6)
     ax_d.text(q0[0] - 12, q0[1] - 18, "$\\mathbf{q}_n$", fontsize=16.0, color=INK, ha="right", va="top")
     ax_d.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{q}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
-    ax_d.text(q1[0] - 16, q1[1] + 18, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=BLUE, ha="right", va="bottom")
-    ax_d.text(q1[0] + 76 * tx - 8, q1[1] + 76 * ty + 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="center", va="bottom")
+    ax_d.text(q1[0] - 20, q1[1] + 20, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=BLUE, ha="right", va="bottom")
+    ax_d.text(q1[0] + 44 * tx, q1[1] + 44 * ty + 34, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="center", va="bottom")
 
     meta = V11FigureMeta(
         figure_id="fig_I_08_rattle_projection_v11",

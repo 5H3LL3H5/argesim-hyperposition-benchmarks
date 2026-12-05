@@ -206,10 +206,21 @@ class DiagramCanvas:
         self.add_text(24, 54, subtitle, size=16, bold=False, color=PALETTE["slate"], ha="left", va="middle", group="header")
         if badge:
             stroke, fill = ROLE_COLORS[badge_role]
-            bw = max(136.0, len(badge) * 9.5 + 18.0)
+            bw = max(150.0, len(badge) * 11.6 + 26.0)
             bx = self.width - 24 - bw
-            self.rects.append(RectItem(bx, 14, bw, 30, fill=fill, stroke=stroke, lw=1.6, rx=6.0, z=2))
-            self.add_text(bx + bw / 2.0, 29, badge, size=16, bold=True, color=stroke, ha="center", va="middle", group="header")
+            self.rects.append(RectItem(bx, 14, bw, 32, fill=fill, stroke=stroke, lw=1.6, rx=6.0, z=2))
+            self.add_text(
+                bx + bw / 2.0,
+                30,
+                badge,
+                size=16,
+                bold=True,
+                color=stroke,
+                ha="center",
+                va="middle",
+                box_bounds=(bx, 14, bw, 32),
+                group="header",
+            )
         self.lines.append(LineItem([(24, 70), (self.width - 24, 70)], color=PALETTE["grid"], lw=1.5, z=1))
 
     def add_lane(
@@ -245,9 +256,24 @@ class DiagramCanvas:
         stroke, fill = ROLE_COLORS[role]
         self.rects.append(RectItem(x, y, w, h, fill=fill, stroke=stroke, lw=2.0, rx=9.0, dashed=dashed, z=2))
         if badge:
-            bw = max(54.0, len(badge) * 9.2 + 14.0)
-            self.rects.append(RectItem(x + w - bw - 6, y - 11, bw, 22, fill="#FFFFFF", stroke=stroke, lw=1.4, rx=5.0, z=4))
-            self.add_text(x + w - bw / 2.0 - 6, y, badge, size=16.0, bold=True, color=stroke, ha="center", va="middle", z=6)
+            stroke, fill = ROLE_COLORS[role]
+            bw = max(62.0, len(badge) * 12.2 + 24.0)
+            px = x + w - bw - 6
+            py = y - 12
+            ph_b = 24.0
+            self.rects.append(RectItem(px, py, bw, ph_b, fill="#FFFFFF", stroke=stroke, lw=1.4, rx=5.5, z=4))
+            self.add_text(
+                px + bw / 2.0,
+                y,
+                badge,
+                size=16.0,
+                bold=True,
+                color=stroke,
+                ha="center",
+                va="middle",
+                box_bounds=(px, py, bw, ph_b),
+                z=6,
+            )
 
         all_lines = [(title, True, title_size, PALETTE["navy"])] + [
             (ln, False, body_size, PALETTE["ink"]) for ln in lines
@@ -695,9 +721,10 @@ class DiagramCanvas:
                 bx, by, bw, bh = t.box_bounds
                 dx0, _ = inv_data.transform((tb.x0, tb.y0))
                 dx1, _ = inv_data.transform((tb.x1, tb.y1))
-                if dx0 < bx + 3.0 or dx1 > bx + bw - 3.0:
+                min_pad = 5.0 if t.z >= 6 else 3.0
+                if dx0 < bx + min_pad or dx1 > bx + bw - min_pad:
                     raise RuntimeError(
-                        f"{self.fig_id}: box text overflow ({dx1 - dx0:.1f} > {bw - 6.0:.1f}): {t.text!r}"
+                        f"{self.fig_id}: box text overflow ({dx1 - dx0:.1f} > {bw - 2 * min_pad:.1f}): {t.text!r}"
                     )
             rendered_boxes.append((t, tb))
 
