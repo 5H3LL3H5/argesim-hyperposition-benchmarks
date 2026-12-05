@@ -7,9 +7,23 @@ Each output is published atomically to an unused path. A multi-output invocation
 rolls back on a reported publication failure. After a process or system crash,
 discard any unsealed outputs and restart from the last sealed input state.
 
-The manifest records staged bytes and the local Poppler version. Direct visual
-observations come from reviewers. Release still requires the independent
+The manifest records staged bytes and their producer Poppler version. Direct
+visual observations come from reviewers. Release still requires the independent
 Mathilda G-DID-08 rerender and signed decisions.
+
+normalize-cloud-shards consumes raw extracted JSON, not Markdown. Supply each
+part in order as --cloud-part PATH SHA256 and externally pin the local state,
+shards, manifest, and --cloud-assignment JSON. The schema_version 1 assignment
+maps task_id, cloud_shard_id, and assignment_comment_id to pipeline_shard_id;
+also pin commit_sha, run_id, artifact_id, owner, reviewer_id and reviewer_model.
+Include original_shard_id and untiled_assignment_comment_id for an untiled
+replacement that declares them. Write the batch to --output and seal it
+separately before ingest. An observer version difference is not a byte mismatch
+or evidence of an independent rerender.
+
+Replan any legacy prior state before submitting a persistent or reopened finding.
+A new open observation uses the original finding ID, severity, and edition, but
+may identify a different physical page. It is not a verified closure.
 """
 
 import argparse
@@ -75,8 +89,8 @@ def fields(value, keys, label, optional=""):
     )
 
 
-def schema(value, keys, label):
-    fields(value, "schema_version " + keys, label)
+def schema(value, keys, label, optional=""):
+    fields(value, "schema_version " + keys, label, optional=optional)
     require(
         type(value["schema_version"]) is int and value["schema_version"] == 1,
         f"{label}: schema_version must be integer 1",
@@ -189,12 +203,13 @@ class Staging:
             for path, stamp in paths.items():
                 require(file_stamp(path.lstat()) == stamp, f"{path}: input changed during validation")
 
-    def artifact(self, path, anchor, label):
+    def artifact(self, path, anchor, label, *, extracted=False):
         digest(anchor, f"{label} trusted digest")
         raw = self.read(path, lambda handle: handle.read(MAX_ARTIFACT_BYTES + 1))
         require(len(raw) <= MAX_ARTIFACT_BYTES, f"{label}: JSON artifact too large")
         require(bytes_digest(raw) == anchor, f"{label}: exact bytes do not match trusted digest")
-        require(raw.startswith(b"{") and raw.endswith(b"}\n"), f"{label}: expected one final LF")
+        require(extracted or (raw.startswith(b"{") and raw.endswith(b"}\n")),
+                f"{label}: expected one final LF")
         return json.loads(
             raw.decode("utf-8"),
             object_pairs_hook=unique_object,
@@ -491,7 +506,9 @@ def live_manifest(staging, args):
 
 
 def validate_finding(finding, label):
-    fields(finding, "finding_id severity status", label, optional="verification_evidence")
+    fields(finding, "finding_id severity status", label, optional="description verification_evidence")
+    if "description" in finding:
+        nonempty(finding["description"], f"{label} description")
     identifier = nonempty(finding["finding_id"], f"{label} ID")
     require(identifier == identifier.strip(), f"{label}: finding ID has surrounding whitespace")
     severity = nonempty(finding["severity"], f"{label} severity")
@@ -505,9 +522,20 @@ def validate_finding(finding, label):
     return identifier
 
 
+def validate_cloud_evidence(evidence):
+    fields(evidence, "anchor_sha256_match part_sha256 observer_poppler_version producer_poppler_version",
+           "page cloud evidence")
+    require(evidence["anchor_sha256_match"] is True, "cloud page: anchor SHA256 must match")
+    digest(evidence["part_sha256"], "cloud part")
+    for key in ("observer_poppler_version", "producer_poppler_version"):
+        require(re.fullmatch(VERSION, nonempty(evidence[key], key)), f"invalid {key}")
+
+
 def validate_row(row, edition, pdf_sha, page, *, pending=False):
     label = f"{edition} page {page['page_number']}"
-    fields(row, ROW_KEYS, label)
+    fields(row, ROW_KEYS, label, optional="cloud_evidence")
+    if "cloud_evidence" in row:
+        validate_cloud_evidence(row["cloud_evidence"])
     require(
         row["edition"] == edition and integer(row["page_number"], label) == page["page_number"]
         and row["pdf_sha256"] == pdf_sha and row["rendered_page_sha256"] == page["rendered_page_sha256"],
@@ -518,7 +546,8 @@ def validate_row(row, edition, pdf_sha, page, *, pending=False):
     if pending and status == "pending":
         require(
             row["inspection_mode"] == "pending" and row["reviewer_id"] == ""
-            and row["reviewer_model"] == "" and row["verification_evidence"] == "" and not findings,
+            and row["reviewer_model"] == "" and row["verification_evidence"] == "" and not findings
+            and "cloud_evidence" not in row,
             f"{label}: invalid pending evidence",
         )
         return {}
@@ -573,20 +602,99 @@ def validate_closure(closure, obligation):
     nonempty(closure["verification_evidence"], "closure evidence", 8)
 
 
-def validate_ledger(ledger):
+CLOSURE_CONTEXT = (
+    "manifest_sha256 edition page_number pdf_sha256 rendered_page_sha256 reviewer_id reviewer_model"
+)
+
+
+def observation(row, finding, manifest_sha, parent_sha):
+    event = {key: row[key] for key in (
+        "edition", "page_number", "pdf_sha256", "rendered_page_sha256", "reviewer_id", "reviewer_model",
+    )}
+    return {**event, "manifest_sha256": manifest_sha, "previous_state_sha256": parent_sha,
+            "finding": finding, "page_verification_evidence": row["verification_evidence"],
+            **({"cloud_evidence": row["cloud_evidence"]} if "cloud_evidence" in row else {})}
+
+
+def observation_closure(event):
+    finding = event["finding"]
+    if finding["status"] in CLOSED:
+        return {**{key: event[key] for key in CLOSURE_CONTEXT.split()},
+                "status": finding["status"], "verification_evidence": finding["verification_evidence"]}
+    return None
+
+
+def validate_observation(event, obligation, manifest, manifest_sha):
+    label = "prior finding observation"
+    fields(event, CLOSURE_CONTEXT + " previous_state_sha256 finding page_verification_evidence",
+           label, optional="cloud_evidence")
+    finding = event["finding"]
+    validate_finding(finding, label)
+    require(event["edition"] == obligation["edition"] and all(
+        finding[key] == obligation["finding"][key] for key in ("finding_id", "severity")
+    ), f"{label}: conflicting ID, severity or edition")
+    number = integer(event["page_number"], label)
+    for key in ("manifest_sha256", "pdf_sha256", "rendered_page_sha256"):
+        digest(event[key], f"{label} {key}")
+    if event["previous_state_sha256"] is not None:
+        digest(event["previous_state_sha256"], f"{label} previous state")
+    for key in ("reviewer_id", "reviewer_model", "page_verification_evidence"):
+        nonempty(event[key], f"{label} {key}", 8 if key == "page_verification_evidence" else 1)
+    if "cloud_evidence" in event:
+        validate_cloud_evidence(event["cloud_evidence"])
+    if event["manifest_sha256"] == manifest_sha:
+        edition = manifest["editions"][event["edition"]]
+        require(number <= edition["page_count"] and event["pdf_sha256"] == edition["pdf_sha256"]
+                and event["rendered_page_sha256"] == edition["pages"][number - 1]["rendered_page_sha256"],
+                f"{label}: current manifest/PDF/PNG context mismatch")
+        if "cloud_evidence" in event:
+            require(event["cloud_evidence"]["producer_poppler_version"] == manifest["renderer"]["version"],
+                    f"{label}: producer version mismatch")
+
+
+def validate_ledger(ledger, manifest, manifest_sha, parent_sha):
     by_id = {}
     for obligation in array(ledger, "prior findings"):
-        fields(obligation, "edition page_number manifest_sha256 pdf_sha256 finding closure", "prior finding")
+        fields(obligation, "edition page_number manifest_sha256 pdf_sha256 finding closure", "prior finding",
+               optional="origin_evidence history legacy_closure" if parent_sha is not None else "")
         require(nonempty(obligation["edition"], "prior finding edition") in PDFS, "unknown prior finding edition")
         integer(obligation["page_number"], "prior finding page number")
         digest(obligation["manifest_sha256"], "prior finding manifest")
         digest(obligation["pdf_sha256"], "prior finding PDF")
         finding = obligation["finding"]
         identifier = validate_finding(finding, "prior finding")
-        require(finding["status"] not in CLOSED, "prior finding origin must record an open finding")
         require(identifier not in by_id, f"duplicate prior finding ID {identifier!r}")
         if obligation["closure"] is not None:
             validate_closure(obligation["closure"], obligation)
+        origin = obligation.get("origin_evidence")
+        if "origin_evidence" in obligation:
+            validate_observation(origin, obligation, manifest, manifest_sha)
+            require(all(origin[key] == obligation[key] for key in (
+                "edition", "page_number", "manifest_sha256", "pdf_sha256", "finding",
+            )), "prior finding: original context mismatch")
+        else:
+            require(finding["status"] not in CLOSED, "prior finding origin must record an open finding")
+        if parent_sha is not None:
+            history = array(obligation.get("history"), "prior finding history")
+            closure = observation_closure(origin) if origin is not None else None
+            if "legacy_closure" in obligation:
+                require(origin is None, "prior finding: conflicting closure origins")
+                closure = obligation["legacy_closure"]
+                validate_closure(closure, obligation)
+            epochs = {origin["previous_state_sha256"]} if origin is not None else set()
+            require(parent_sha not in epochs, "prior finding origin cannot be in the current plan")
+            for index, event in enumerate(history):
+                validate_observation(event, obligation, manifest, manifest_sha)
+                epoch = event["previous_state_sha256"]
+                require(epoch is not None and epoch not in epochs, "prior finding: duplicate or missing history epoch")
+                require(epoch != parent_sha or (index == len(history) - 1 and event["manifest_sha256"] == manifest_sha),
+                        "prior finding: inconsistent current history context")
+                epochs.add(epoch)
+                next_closure = observation_closure(event)
+                require(closure is None or event["finding"]["status"] == "open",
+                        "prior finding: a closed finding requires an explicit open observation")
+                closure = next_closure
+            require(obligation["closure"] == closure, "prior finding: closure disagrees with history")
         by_id[identifier] = obligation
     require(list(by_id) == sorted(by_id), "prior findings are out of order")
     return by_id
@@ -609,8 +717,12 @@ def validate_state(state, manifest, manifest_sha):
     schema(
         state,
         "manifest_sha256 previous_manifest_sha256 shards_sha256 editions prior_findings carried invalidated",
-        "state",
+        "state", optional="previous_state_sha256",
     )
+    parent_sha = state.get("previous_state_sha256")
+    if "previous_state_sha256" in state:
+        digest(parent_sha, "state previous state")
+        require(state["previous_manifest_sha256"] is not None, "state: missing previous manifest")
     require(state["manifest_sha256"] == manifest_sha, "state: manifest linkage mismatch")
     digest(state["shards_sha256"], "state shard snapshot")
     previous = state["previous_manifest_sha256"]
@@ -622,7 +734,7 @@ def validate_state(state, manifest, manifest_sha):
             "initial state cannot contain prior review metadata",
         )
     fields(state["editions"], " ".join(PDFS), "state editions")
-    ledger = validate_ledger(state["prior_findings"])
+    ledger = validate_ledger(state["prior_findings"], manifest, manifest_sha, parent_sha)
     rows = {}
     findings = {}
     for edition, expected in manifest["editions"].items():
@@ -638,28 +750,38 @@ def validate_state(state, manifest, manifest_sha):
                 row, edition, expected["pdf_sha256"], page, pending=True,
             ).items():
                 require(identifier not in findings, f"duplicate state finding ID {identifier!r}")
-                findings[identifier] = finding
-                if identifier in ledger:
-                    original = ledger[identifier]["finding"]
-                    closure = ledger[identifier]["closure"]
-                    require(
-                        closure is not None and finding["severity"] == original["severity"]
-                        and finding["status"] == closure["status"]
-                        and finding["verification_evidence"] == closure["verification_evidence"]
-                        and coordinate == (closure["edition"], closure["page_number"])
-                        and row["rendered_page_sha256"] == closure["rendered_page_sha256"]
-                        and row["reviewer_id"] == closure["reviewer_id"]
-                        and row["reviewer_model"] == closure["reviewer_model"],
-                        f"state finding {identifier!r} conflicts with its prior obligation",
-                    )
+                findings[identifier] = coordinate, finding
+            if "cloud_evidence" in row:
+                require(row["cloud_evidence"]["producer_poppler_version"] == manifest["renderer"]["version"],
+                        "state: cloud producer version mismatch")
             rows[coordinate] = row
 
     carried = validate_metadata(state, rows, "carried", "origin_manifest_sha256 origin_pdf_sha256")
+    for identifier, obligation in ledger.items():
+        history = obligation.get("history", [])
+        event = history[-1] if history else obligation.get("origin_evidence")
+        current = event is not None and event["previous_state_sha256"] == parent_sha
+        conflict = f"state finding {identifier!r} conflicts with its prior obligation"
+        if identifier not in findings:
+            require(not current, conflict + ": current observation lacks row")
+            continue
+        coordinate, finding = findings[identifier]
+        row = rows[coordinate]
+        origin = carried.get(coordinate)
+        if current:
+            require(origin is None and event == observation(row, finding, manifest_sha, parent_sha), conflict)
+        else:
+            closure = obligation["closure"]
+            require(closure is not None and finding["severity"] == obligation["finding"]["severity"], conflict)
+            require(origin is not None or parent_sha is None, conflict + ": missing carry origin")
+            row_manifest = origin["origin_manifest_sha256"] if origin else manifest_sha
+            row_pdf = origin["origin_pdf_sha256"] if origin else row["pdf_sha256"]
+            seen = observation({**row, "pdf_sha256": row_pdf}, finding, row_manifest,
+                               event["previous_state_sha256"] if event else None)
+            require(observation_closure(seen) == closure and (event is None or seen == event), conflict)
     invalidated = validate_metadata(state, rows, "invalidated", "reason")
     require(not carried.keys() & invalidated.keys(), "state: carried and invalidated pages overlap")
-    open_prior_pages = {
-        (item["edition"], item["page_number"]) for item in ledger.values() if item["closure"] is None
-    }
+    open_prior_pages = open_obligation_pages(ledger)
     for coordinate, origin in carried.items():
         digest(origin["origin_manifest_sha256"], "carried origin manifest")
         digest(origin["origin_pdf_sha256"], "carried origin PDF")
@@ -680,19 +802,37 @@ def page_locations(record):
     return by_digest
 
 
-def prior_ledger(old_state, old_rows, ledger):
-    for (edition, number), row in old_rows.items():
+def open_obligation_pages(ledger):
+    pages = set()
+    for obligation in ledger.values():
+        if obligation["closure"] is None:
+            history = obligation.get("history", [])
+            location = history[-1] if history else obligation
+            pages.add((location["edition"], location["page_number"]))
+    return pages
+
+
+def prior_ledger(old_state, old_rows, old_carried, ledger):
+    for obligation in ledger.values():
+        if "history" not in obligation:
+            obligation["history"] = []
+            if obligation["closure"] is not None:
+                obligation["legacy_closure"] = obligation["closure"]
+    for coordinate, row in old_rows.items():
         for finding in row["findings"]:
-            if finding["status"] in CLOSED:
-                continue
             identifier = finding["finding_id"]
+            if identifier in ledger:
+                continue
+            carried = old_carried.get(coordinate)
+            manifest_sha = carried["origin_manifest_sha256"] if carried else old_state["manifest_sha256"]
+            pdf_sha = carried["origin_pdf_sha256"] if carried else row["pdf_sha256"]
+            event = observation({**row, "pdf_sha256": pdf_sha}, finding, manifest_sha,
+                                None if carried else old_state.get("previous_state_sha256"))
             ledger[identifier] = {
-                "edition": edition,
-                "page_number": number,
-                "manifest_sha256": old_state["manifest_sha256"],
-                "pdf_sha256": row["pdf_sha256"],
-                "finding": finding,
-                "closure": None,
+                **{key: event[key] for key in ("edition", "page_number", "manifest_sha256", "pdf_sha256", "finding")},
+                "origin_evidence": event,
+                "closure": observation_closure(event),
+                "history": [],
             }
     return ledger
 
@@ -732,10 +872,8 @@ def create_plan(staging, args, manifest):
         ))
         old_state = staging.artifact(args.old_state, args.old_state_sha256, "old state")
         old_rows, old_carried, ledger = validate_state(old_state, old_manifest, args.old_manifest_sha256)
-        ledger = prior_ledger(old_state, old_rows, ledger)
-    open_prior_pages = {
-        (item["edition"], item["page_number"]) for item in ledger.values() if item["closure"] is None
-    }
+        ledger = prior_ledger(old_state, old_rows, old_carried, ledger)
+    open_prior_pages = open_obligation_pages(ledger)
     editions_with_open_prior = {edition for edition, _ in open_prior_pages}
     shards = {"schema_version": 1, "manifest_sha256": args.manifest_sha256, "shards": []}
     state = {
@@ -747,6 +885,8 @@ def create_plan(staging, args, manifest):
         "carried": [],
         "invalidated": [],
     }
+    if has_old:
+        state["previous_state_sha256"] = args.old_state_sha256
     compatible = old_manifest is not None and old_manifest["renderer"] == manifest["renderer"]
     for edition, record in manifest["editions"].items():
         old_edition = old_manifest["editions"][edition] if old_manifest else None
@@ -832,17 +972,138 @@ def verify_shards(shards, state, rows, carried):
     return assignments
 
 
-def apply_batch(batch, state, manifest, rows, ledger, assignments):
-    schema(batch, "manifest_sha256 shard_id pages", "batch")
+CLOUD_IDENTITY = "task_id assignment_comment_id commit_sha run_id artifact_id owner"
+CLOUD_REPLACEMENT = "original_shard_id untiled_assignment_comment_id"
+CLOUD_HEADER = (CLOUD_IDENTITY + " shard_id status edition pdf_sha256 poppler_version dpi tiled full_resolution "
+                "1_page_per_image_view pages_inspected open_findings_count part parts total_shard_pages claim_comment_id")
+CLOUD_OPTIONAL = CLOUD_REPLACEMENT + " confirmation_comment_id inspection_mode anchor_poppler_version"
+
+
+def cloud_batch(approval, parts, state, state_sha, manifest, rows, assignments):
+    schema(approval, CLOUD_IDENTITY + " cloud_shard_id pipeline_shard_id reviewer_id reviewer_model",
+           "cloud assignment", optional=CLOUD_REPLACEMENT + " claim_comment_id confirmation_comment_id")
+    for key in ("task_id", "cloud_shard_id", "pipeline_shard_id", "owner", "reviewer_id", "reviewer_model"):
+        nonempty(approval[key], f"cloud assignment {key}")
+    require(re.fullmatch(r"[0-9a-f]{40}", nonempty(approval["commit_sha"], "cloud commit")),
+            "cloud assignment: expected full lowercase commit SHA")
+    for key in ("assignment_comment_id", "run_id", "artifact_id", "claim_comment_id", "confirmation_comment_id"):
+        if key in approval:
+            integer(approval[key], f"cloud assignment {key}")
+    if "original_shard_id" in approval:
+        nonempty(approval["original_shard_id"], "cloud original shard")
+    if "untiled_assignment_comment_id" in approval:
+        require(re.fullmatch(r"[1-9][0-9]*", nonempty(approval["untiled_assignment_comment_id"], "untiled assignment")),
+                "cloud assignment: expected decimal untiled assignment ID")
+
+    shard = approval["pipeline_shard_id"]
+    require(shard in assignments, "cloud assignment: unknown pipeline shard")
+    expected = assignments[shard]
+    require(all(rows[key]["review_status"] == "pending" for key in expected), "cloud assignment: shard already ingested")
+    edition = expected[0][0]
+    target = manifest["editions"][edition]
+    producer = manifest["renderer"]["version"]
+    require(0 < len(parts) <= len(expected), "cloud parts: invalid part count")
+    coordinates, normalized, source_parts = [], [], []
+    part_digests = set()
+    common = None
+    for index, (part_sha, part) in enumerate(parts, 1):
+        digest(part_sha, "cloud part")
+        require(part_sha not in part_digests, "cloud parts: duplicate byte digest")
+        part_digests.add(part_sha)
+        fields(part, CLOUD_HEADER + " pages", "cloud part", optional=CLOUD_OPTIONAL)
+        label = f"cloud part {index}"
+        require(integer(part["part"], label) == index and integer(part["parts"], label) == len(parts),
+                f"{label}: incomplete or out-of-order numbered parts")
+        require(integer(part["total_shard_pages"], label) == len(expected), f"{label}: shard page count mismatch")
+        require(part["status"] == "candidate" and part["shard_id"] == approval["cloud_shard_id"],
+                f"{label}: cloud candidate or shard identity mismatch")
+        for key in CLOUD_IDENTITY.split() + CLOUD_REPLACEMENT.split():
+            require(part.get(key) == approval.get(key) and (key in part) == (key in approval),
+                    f"{label}: approved {key} mismatch")
+        for key in ("run_id", "artifact_id", "assignment_comment_id", "claim_comment_id", "confirmation_comment_id"):
+            if key in part:
+                integer(part[key], f"{label} {key}")
+            if key in approval:
+                require(part.get(key) == approval[key], f"{label}: approved {key} mismatch")
+        require(part["edition"] == edition and part["pdf_sha256"] == target["pdf_sha256"],
+                f"{label}: edition or PDF digest mismatch")
+        require(type(part["dpi"]) is int and part["dpi"] == DPI and part["tiled"] is False
+                and part["full_resolution"] is True and part["1_page_per_image_view"] is True
+                and part.get("inspection_mode", DIRECT) == DIRECT,
+                f"{label}: expected untiled full-resolution one-page direct inspection at 96 DPI")
+        require(part.get("anchor_poppler_version", producer) == producer, f"{label}: anchor producer version mismatch")
+        header = {key: value for key, value in part.items() if key != "pages"}
+        identity = {key: value for key, value in header.items()
+                    if key not in ("part", "pages_inspected", "open_findings_count")}
+        require(common is None or identity == common, f"{label}: inconsistent source metadata across parts")
+        common = identity
+        pages = array(part["pages"], f"{label} pages")
+        require(integer(part["pages_inspected"], label) == len(pages), f"{label}: inspected page count mismatch")
+        open_count = 0
+        for raw in pages:
+            fields(raw, ROW_KEYS + " anchor_sha256_match", f"{label} page")
+            number = integer(raw["page_number"], label, maximum=target["page_count"])
+            require(raw["reviewer_id"] == approval["reviewer_id"] and raw["reviewer_model"] == approval["reviewer_model"],
+                    f"{label}: reviewer ID or model mismatch")
+            row = {key: raw[key] for key in ROW_KEYS.split()}
+            row["cloud_evidence"] = {
+                "anchor_sha256_match": raw["anchor_sha256_match"], "part_sha256": part_sha,
+                "observer_poppler_version": part["poppler_version"], "producer_poppler_version": producer,
+            }
+            findings = validate_row(row, edition, target["pdf_sha256"], target["pages"][number - 1])
+            require(all(finding["status"] == "open" for finding in findings.values()),
+                    f"{label}: candidates may submit only open findings")
+            open_count += len(findings)
+            coordinates.append((edition, number))
+            normalized.append(row)
+        require(type(part["open_findings_count"]) is int and part["open_findings_count"] == open_count,
+                f"{label}: open finding count mismatch")
+        source_parts.append({"sha256": part_sha, "header": header})
+    require(coordinates == expected, "cloud parts: pages must match the exact ordered assignment without overlap")
+    return {"schema_version": 1, "manifest_sha256": state["manifest_sha256"], "shard_id": shard,
+            "pages": normalized, "cloud_source": {"assignment": approval, "parts": source_parts,
+                                                    "state_sha256": state_sha, "shards_sha256": state["shards_sha256"]}}
+
+
+def validate_cloud_batch(batch, state, state_sha, manifest, rows, assignments):
+    source = batch["cloud_source"]
+    fields(source, "assignment parts state_sha256 shards_sha256", "cloud source")
+    require(source["state_sha256"] == state_sha and source["shards_sha256"] == state["shards_sha256"],
+            "cloud source: stale state or shard mapping")
+    pages = array(batch["pages"], "batch pages")
+    parts, start = [], 0
+    for source_part in array(source["parts"], "cloud source parts"):
+        fields(source_part, "sha256 header", "cloud source part")
+        header = source_part["header"]
+        fields(header, CLOUD_HEADER, "cloud source header", optional=CLOUD_OPTIONAL)
+        length = integer(header["pages_inspected"], "cloud source part length", maximum=len(pages) - start)
+        raw = []
+        for row in pages[start:start + length]:
+            fields(row, ROW_KEYS + " cloud_evidence", "cloud batch page")
+            validate_cloud_evidence(row["cloud_evidence"])
+            raw.append({**{key: row[key] for key in ROW_KEYS.split()},
+                        "anchor_sha256_match": row["cloud_evidence"]["anchor_sha256_match"]})
+        parts.append((source_part["sha256"], {**header, "pages": raw}))
+        start += length
+    require(cloud_batch(source["assignment"], parts, state, state_sha, manifest, rows, assignments) == batch,
+            "cloud source: submitted rows or evidence do not match source metadata")
+
+
+def apply_batch(batch, state, state_sha, manifest, rows, ledger, assignments):
+    schema(batch, "manifest_sha256 shard_id pages", "batch", optional="cloud_source")
+    if "cloud_source" in batch:
+        validate_cloud_batch(batch, state, state_sha, manifest, rows, assignments)
     require(batch["manifest_sha256"] == state["manifest_sha256"], "batch: manifest linkage mismatch")
     identifier = nonempty(batch["shard_id"], "batch shard ID")
     require(identifier in assignments, f"batch: unknown shard {identifier!r}")
     expected = set(assignments[identifier])
     require(all(rows[key]["review_status"] == "pending" for key in expected), "batch: shard was already ingested")
     seen = set()
-    existing = {finding["finding_id"] for row in rows.values() for finding in row["findings"]}
+    existing = {finding["finding_id"]: (coordinate, row, finding)
+                for coordinate, row in rows.items() for finding in row["findings"]}
+    carried = {(item["edition"], item["page_number"]) for item in state["carried"]}
     for row in array(batch["pages"], "batch pages"):
-        fields(row, ROW_KEYS, "batch page")
+        fields(row, ROW_KEYS + (" cloud_evidence" if "cloud_source" in batch else ""), "batch page")
         edition = nonempty(row["edition"], "batch edition")
         number = integer(row["page_number"], "batch page number")
         coordinate = edition, number
@@ -851,30 +1112,36 @@ def apply_batch(batch, state, manifest, rows, ledger, assignments):
         record = manifest["editions"][edition]
         findings = validate_row(row, edition, record["pdf_sha256"], record["pages"][number - 1])
         for finding_id, finding in findings.items():
-            require(finding_id not in existing, f"duplicate finding ID {finding_id!r}")
-            existing.add(finding_id)
-            if finding_id in ledger:
-                prior = ledger[finding_id]
-                require(
-                    prior["closure"] is None and edition == prior["edition"]
-                    and finding["severity"] == prior["finding"]["severity"] and finding["status"] in CLOSED,
-                    f"finding {finding_id!r}: prior obligation requires explicit matching closure",
-                )
-                prior["closure"] = {
-                    **{key: row[key] for key in (
-                        "edition", "page_number", "pdf_sha256", "rendered_page_sha256",
-                        "reviewer_id", "reviewer_model",
-                    )},
-                    "manifest_sha256": state["manifest_sha256"],
-                    "status": finding["status"],
-                    "verification_evidence": finding["verification_evidence"],
-                }
+            prior = ledger.get(finding_id)
+            previous = existing.get(finding_id)
+            reopening = prior is not None and prior["closure"] is not None and finding["status"] == "open"
+            if previous is not None:
+                old_coordinate, old_row, old_finding = previous
+                require(reopening and old_coordinate in carried and old_finding["status"] in CLOSED,
+                        f"duplicate finding ID {finding_id!r}")
+                # A carried page keeps its direct review, but the previous
+                # closure of this ID belongs in history, not a second row.
+                old_row["findings"] = [item for item in old_row["findings"] if item["finding_id"] != finding_id]
+            existing[finding_id] = coordinate, row, finding
+            if prior is not None:
+                require(edition == prior["edition"] and finding["severity"] == prior["finding"]["severity"],
+                        f"finding {finding_id!r}: conflicting prior edition or severity")
+                event = observation(row, finding, state["manifest_sha256"], state.get("previous_state_sha256"))
+                closure = observation_closure(event)
+                require(prior["closure"] is None or reopening,
+                        f"finding {finding_id!r}: closed finding requires an explicit open observation")
+                if "history" in prior:
+                    prior["history"].append(event)
+                else:
+                    require(closure is not None, "legacy prior state: replan before recording an open observation")
+                prior["closure"] = closure
         state["editions"][edition]["pages"][number - 1] = row
     require(seen == expected, "batch: missing assigned pages")
 
 
 def summarize(manifest, state=None):
     editions = {}
+    open_ids = set()
     for edition, record in manifest["editions"].items():
         counts = dict(total=record["page_count"], verified=0, needs_fix=0, pending=0,
                       carried=0, invalidated=0, open_findings=0)
@@ -883,14 +1150,18 @@ def summarize(manifest, state=None):
         else:
             for row in state["editions"][edition]["pages"]:
                 counts[row["review_status"]] += 1
-                counts["open_findings"] += sum(item["status"] not in CLOSED for item in row["findings"])
+                for finding in row["findings"]:
+                    if finding["status"] not in CLOSED:
+                        open_ids.add(finding["finding_id"])
+                        counts["open_findings"] += 1
         editions[edition] = counts
     if state is not None:
         for key in ("carried", "invalidated"):
             for item in state[key]:
                 editions[item["edition"]][key] += 1
         for item in state["prior_findings"]:
-            editions[item["edition"]]["open_findings"] += item["closure"] is None
+            if item["closure"] is None and item["finding"]["finding_id"] not in open_ids:
+                editions[item["edition"]]["open_findings"] += 1
     totals = {key: sum(item[key] for item in editions.values()) for key in editions["band1"]}
     return {"schema_version": 1, "status": "ok", **totals, "editions": editions}
 
@@ -976,13 +1247,24 @@ def command(args):
 
     state = staging.artifact(args.state, args.state_sha256, "state")
     rows, carried, ledger = validate_state(state, manifest, args.manifest_sha256)
-    if args.command == "ingest-batch":
+    if args.command in {"ingest-batch", "normalize-cloud-shards"}:
         shards = staging.artifact(args.shards, args.shards_sha256, "shards")
         require(args.shards_sha256 == state["shards_sha256"], "state: shard snapshot linkage mismatch")
         assignments = verify_shards(shards, state, rows, carried)
-        batch = staging.artifact(args.batch, args.batch_sha256, "batch")
-        apply_batch(batch, state, manifest, rows, ledger, assignments)
+        if args.command == "normalize-cloud-shards":
+            approval = staging.artifact(args.cloud_assignment, args.cloud_assignment_sha256, "cloud assignment")
+            parts = [(sha, staging.artifact(path, sha, "cloud part", extracted=True)) for path, sha in args.cloud_part]
+            batch = cloud_batch(approval, parts, state, args.state_sha256, manifest, rows, assignments)
+        else:
+            batch = staging.artifact(args.batch, args.batch_sha256, "batch")
+        apply_batch(batch, state, args.state_sha256, manifest, rows, ledger, assignments)
         validate_state(state, manifest, args.manifest_sha256)
+        if args.command == "normalize-cloud-shards":
+            payload = json_bytes(batch)
+            require(len(payload) <= MAX_ARTIFACT_BYTES, "normalized batch exceeds artifact size limit")
+            batch_sha, = emit_files(staging, [(args.output, payload)])
+            return {"status": "ok", "batch_sha256": batch_sha, "shard_id": batch["shard_id"],
+                    "pages": len(batch["pages"])}
         state_sha, = emit_files(staging, [(args.state_out, json_bytes(state))])
         return {**summarize(manifest, state), "state_sha256": state_sha}
 
@@ -1034,6 +1316,7 @@ def arguments(argv):
     for name in (
         "render-manifest",
         "plan-shards",
+        "normalize-cloud-shards",
         "ingest-batch",
         "validate-release",
         "status-report",
@@ -1059,15 +1342,20 @@ def arguments(argv):
             continue
         sub.add_argument("--state", type=Path, required=True)
         sub.add_argument("--state-sha256", required=True)
-        if name == "ingest-batch":
+        if name in {"normalize-cloud-shards", "ingest-batch"}:
             sub.add_argument("--shards", type=Path, required=True)
             sub.add_argument("--shards-sha256", required=True)
+        if name == "ingest-batch":
             sub.add_argument("--batch", type=Path, required=True)
             sub.add_argument("--batch-sha256", required=True)
+        if name == "normalize-cloud-shards":
+            sub.add_argument("--cloud-assignment", type=Path, required=True)
+            sub.add_argument("--cloud-assignment-sha256", required=True)
+            sub.add_argument("--cloud-part", nargs=2, action="append", required=True, metavar=("PATH", "SHA256"))
         if name == "status-report":
             sub.add_argument("--json-out", type=Path)
             sub.add_argument("--markdown-out", type=Path)
-        if name == "export-matrix":
+        if name in {"export-matrix", "normalize-cloud-shards"}:
             sub.add_argument("--output", type=Path, required=True)
     return parser.parse_args(argv)
 

@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 import zlib
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from unittest import mock
@@ -191,7 +192,10 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         ]
         for name, value in options.items():
             flag = "--" + name.replace("_", "-")
-            if isinstance(value, Snapshot):
+            if name == "cloud_parts":
+                for part in value:
+                    argv.extend(("--cloud-part", str(part.path), part.digest))
+            elif isinstance(value, Snapshot):
                 argv.extend((flag, str(value.path), flag + "-sha256", value.digest))
             else:
                 argv.extend((flag, str(value)))
@@ -962,6 +966,279 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             ),
             blocked_matrix,
         )
+
+    def test_prior_finding_can_persist_move_close_and_recur_without_losing_history(self) -> None:
+        manifest, state, shards = self.initial_plan()
+        finding = {"finding_id": "fixture-recurrence", "severity": "P1", "status": "open",
+                   "description": "Original observation."}
+        original = self.review_all(self.inventory, manifest, state, shards, "recurrence-original", {
+            ("band1", 2): {"review_status": "needs_fix", "findings": [finding]},
+        })
+
+        def cycle(label, anchor, observed, page_updates):
+            inventory, new_manifest = anchor
+            prior_manifest, prior_state = observed
+            planned, plan_shards = self.plan(inventory, new_manifest, label, old_manifest=prior_manifest, old_state=prior_state)
+            return self.review_all(inventory, new_manifest, planned, plan_shards, label, page_updates)
+
+        def open_on(page):
+            return {("band1", page): {"review_status": "needs_fix", "findings": [{
+                **finding, "verification_evidence": f"Direct fixture observation at physical page {page}.",
+            }]}}
+
+        first = self.inventory, manifest
+        persisted = cycle("persistent", first, (manifest, original), open_on(2))
+        prior, = persisted.json()["prior_findings"]
+        origin = prior["origin_evidence"]
+        self.assertEqual(origin["page_number"], 2)
+        self.assertEqual(origin["finding"], finding)
+        self.assertEqual(self.report(*first, persisted)["open_findings"], 1)
+
+        changed = self.make_inventory("moved-finding", {**PAGES, "band1": (11, 22, 99, 44, 55, 66)})
+        changed_manifest = self.manifest(changed, "moved-finding")
+        second = changed, changed_manifest
+        moved = cycle("moved", second, (manifest, persisted), open_on(3))
+        item, = moved.json()["prior_findings"]
+        self.assertEqual(item["origin_evidence"], origin)
+        self.assertEqual([e["page_number"] for e in item["history"]], [2, 3])
+        self.assertEqual(self.report(*second, moved)["open_findings"], 1)
+
+        # Omission from a later all-verified review cannot close the obligation.
+        omitted = cycle("omitted-recurrence", second, (changed_manifest, moved), {})
+        counts = self.report(*second, omitted)
+        self.assertEqual(counts["verified"], counts["total"])
+        self.assertEqual(counts["open_findings"], 1)
+        self.assert_release(*second, omitted, "fail")
+        self.assertEqual(omitted.json()["prior_findings"][0]["history"], item["history"])
+
+        closure = {**finding, "status": "verified", "verification_evidence": "Independently confirmed fixture correction."}
+        closed = cycle("closed-recurrence", second, (changed_manifest, omitted), {("band1", 3): {"findings": [closure]}})
+        self.assert_release(*second, closed, "pass")
+        closed_history = closed.json()["prior_findings"][0]["history"]
+        self.assertEqual(closed_history[-1]["finding"], closure)
+
+        # Original v1 state had only the original location and a closure, not
+        # parent state or observation history. Keep that closure across replan.
+        legacy = closed.json()
+        del legacy["previous_state_sha256"]
+        for key in ("history", "origin_evidence"):
+            del legacy["prior_findings"][0][key]
+        legacy_state = self.seal_json("legacy-closed", legacy)
+        self.assert_release(*second, legacy_state, "pass")
+        migrated = cycle("migrated-legacy", second, (changed_manifest, legacy_state), {})
+        self.assert_release(*second, migrated, "pass")
+        self.assertEqual(migrated.json()["prior_findings"][0]["legacy_closure"], legacy["prior_findings"][0]["closure"])
+
+        relocated = self.make_inventory("reopened-finding", {**PAGES, "band1": (11, 22, 99, 84, 55, 66)})
+        relocated_manifest = self.manifest(relocated, "reopened-finding")
+        third = relocated, relocated_manifest
+        reopened = cycle("reopened", third, (changed_manifest, closed), open_on(4))
+        self.assertEqual(self.report(*third, reopened)["open_findings"], 1)
+        self.assert_release(*third, reopened, "fail")
+        document = reopened.json()
+        record, = document["prior_findings"]
+        self.assertIsNone(record["closure"])
+        self.assertEqual(record["origin_evidence"], origin)
+        self.assertEqual(record["history"][:-1], closed_history)
+        event = record["history"][-1]
+        pages = document["editions"]["band1"]["pages"]
+        self.assertFalse(pages[2]["findings"], "the carried closure must not duplicate the logical ID")
+        self.assertEqual(pages[2]["review_status"], "verified")
+        self.assertEqual(event["finding"], pages[3]["findings"][0])
+        self.assertEqual(event["manifest_sha256"], relocated_manifest.digest)
+        self.assertEqual(event["previous_state_sha256"], closed.digest)
+        for key in ("pdf_sha256", "rendered_page_sha256", "reviewer_id", "reviewer_model"):
+            self.assertEqual(event[key], pages[3][key])
+        matrix = self.root / "reopened-matrix.json"
+        self.assert_invalid(self.run_cli(
+            "export-matrix", relocated, manifest=relocated_manifest, state=reopened, output=matrix,
+        ), matrix)
+
+        for label in ("reviewer", "missing-row", "wrong-context", "forged-closure", "wrong-id", "wrong-severity"):
+            with self.subTest(label=label):
+                edited = deepcopy(document)
+                bad = edited["prior_findings"][0]
+                last = bad["history"][-1]
+                if label == "reviewer":
+                    last["reviewer_id"] = "not-the-page-reviewer"
+                elif label == "missing-row":
+                    edited["editions"]["band1"]["pages"][3].update(review_status="verified", findings=[])
+                elif label == "wrong-context":
+                    last["manifest_sha256"] = "f" * 64
+                elif label == "forged-closure":
+                    bad["closure"] = closed.json()["prior_findings"][0]["closure"]
+                else:
+                    last["finding"]["finding_id" if label == "wrong-id" else "severity"] = "P3"
+                self.assert_invalid(self.run_cli(
+                    "status-report", relocated, manifest=relocated_manifest, state=self.seal_json(label, edited),
+                ))
+
+        closed_again = cycle("closed-again", third, (relocated_manifest, reopened), {("band1", 4): {"findings": [closure]}})
+        after_carry = cycle("carry-reclosed", third, (relocated_manifest, closed_again), {})
+        self.assert_release(*third, after_carry, "pass")
+        self.assertEqual(after_carry.json()["prior_findings"], closed_again.json()["prior_findings"])
+
+    def cloud_receipts(self, manifest: Snapshot, shards: Snapshot, *, replacement: bool = False) -> tuple:
+        shard = shards.json()["shards"][0]
+        rows = self.batch_document(manifest, shard)["pages"]
+        owner = "fixture-owner"
+        if replacement:
+            for row in rows:
+                row["reviewer_id"] = owner
+        assignment = {
+            "schema_version": 1, "task_id": "fixture-board-task", "cloud_shard_id": "fixture-remote-shard",
+            "assignment_comment_id": 101, "pipeline_shard_id": shard["shard_id"],
+            "commit_sha": "a" * 40, "run_id": 102, "artifact_id": 103, "owner": owner,
+            "reviewer_id": rows[0]["reviewer_id"], "reviewer_model": rows[0]["reviewer_model"],
+        }
+        header = {key: assignment[key] for key in (
+            "task_id", "assignment_comment_id", "commit_sha", "run_id", "artifact_id", "owner",
+        )}
+        header.update({
+            "shard_id": assignment["cloud_shard_id"], "status": "candidate", "edition": shard["edition"],
+            "pdf_sha256": shard["pdf_sha256"], "poppler_version": "25.09.0", "dpi": 96,
+            "tiled": False, "full_resolution": True, "1_page_per_image_view": True,
+            "pages_inspected": 1, "parts": len(rows), "total_shard_pages": len(rows), "claim_comment_id": 104,
+        })
+        if replacement:
+            aliases = {"original_shard_id": "fixture-original-shard", "untiled_assignment_comment_id": "106"}
+            assignment.update(aliases)
+            header.update(aliases, inspection_mode="direct_page_image", anchor_poppler_version=VERSION)
+        else:
+            header["confirmation_comment_id"] = 105
+        rows[-1].update(review_status="needs_fix", findings=[{
+            "finding_id": "fixture-cloud-finding", "severity": "P2", "status": "open",
+            "description": "Fixture description with literal JSON: { page }.",
+            "verification_evidence": "Fixture: I inspected the last line of the physical page.",
+        }])
+        return assignment, [
+            {**header, "part": part, "open_findings_count": len(row["findings"]),
+             "pages": [{**row, "anchor_sha256_match": True}]}
+            for part, row in enumerate(rows, 1)
+        ]
+
+    def test_normalize_cloud_shards_preserves_both_receipt_shapes_at_exact_bytes(self) -> None:
+        manifest, state, shards = self.initial_plan()
+        for replacement in (False, True):
+            with self.subTest(replacement=replacement):
+                label = f"variant-{replacement}"
+                approval, receipts = self.cloud_receipts(manifest, shards, replacement=replacement)
+                parts = []
+                for index, document in enumerate(receipts):
+                    # Extracted JSON can omit a final LF; hash those exact bytes.
+                    raw = json.dumps(document, indent=1).encode("ascii")
+                    path = self.root / f"{label}-{index}.json"
+                    path.write_bytes(raw)
+                    parts.append(Snapshot(path, raw))
+                output = self.root / f"{label}-batch.json"
+                result = self.run_cli(
+                    "normalize-cloud-shards", self.inventory, manifest=manifest, state=state, shards=shards,
+                    cloud_assignment=self.seal_json(f"{label}-approval", approval), cloud_parts=parts, output=output,
+                )
+                self.assert_ok(result)
+                batch = self.read_snapshot(output)
+                payload = batch.json()
+                self.assertEqual(json.loads(result.stdout)["batch_sha256"], batch.digest)
+                self.assertEqual(payload["cloud_source"]["assignment"], approval)
+                for extracted, source, row, part in zip(receipts, payload["cloud_source"]["parts"], payload["pages"], parts):
+                    self.assertEqual(source, {"sha256": part.digest, "header": {
+                        key: value for key, value in extracted.items() if key != "pages"
+                    }})
+                    retained = dict(row)
+                    evidence = retained.pop("cloud_evidence")
+                    self.assertEqual(evidence, {
+                        "anchor_sha256_match": True, "part_sha256": part.digest,
+                        "observer_poppler_version": extracted["poppler_version"], "producer_poppler_version": VERSION,
+                    })
+                    self.assertEqual({**retained, "anchor_sha256_match": True}, extracted["pages"][0])
+                after = self.ingest(
+                    self.inventory, manifest, state, shards, batch, self.root / f"{label}-next.json",
+                )
+                self.assertEqual(after.json()["editions"]["band1"]["pages"][:2], payload["pages"])
+                self.assertEqual(self.report(self.inventory, manifest, after)["open_findings"], 1)
+                self.assert_release(self.inventory, manifest, after, "fail")
+
+    def test_normalize_cloud_shards_rejects_wrong_receipts_and_snapshot_links(self) -> None:
+        manifest, state, shards = self.initial_plan()
+        assignment, receipts = self.cloud_receipts(manifest, shards, replacement=True)
+        approval = self.seal_json("approved-cloud-assignment", assignment)
+
+        def normalize(label, parts, **overrides):
+            output = self.root / f"{label}-normalized.json"
+            options = dict(manifest=manifest, state=state, shards=shards, cloud_assignment=approval)
+            options.update(overrides)
+            return self.run_cli(
+                "normalize-cloud-shards", self.inventory, **options, cloud_parts=parts, output=output,
+            ), output
+
+        def seal(label, docs):
+            return [self.seal_json(f"{label}-part-{i}", doc) for i, doc in enumerate(docs)]
+
+        good = seal("good-cloud", receipts)
+        result, output = normalize("good-cloud", good)
+        self.assert_ok(result)
+        batch = self.read_snapshot(output)
+        wrong_mapping = self.seal_json("wrong-pipeline-mapping", {
+            **assignment, "pipeline_shard_id": shards.json()["shards"][1]["shard_id"],
+        })
+        for label, parts, overrides in (
+            ("wrong-pipeline-mapping", good, {"cloud_assignment": wrong_mapping}),
+            ("missing", good[:1], {}), ("unordered", good[::-1], {}), ("duplicate-part", [good[0]] * 2, {}),
+            ("manifest-pin", good, {"manifest_sha256": "0" * 64}),
+            ("state-pin", good, {"state_sha256": "0" * 64}),
+            ("shards-pin", good, {"shards_sha256": "0" * 64}),
+        ):
+            with self.subTest(label=label):
+                self.assert_invalid(*normalize(label, parts, **overrides))
+        for label, key, value in (
+            ("wrong-shard", "shard_id", "fixture-other-shard"), ("wrong-owner", "owner", "fixture-other-owner"),
+            ("wrong-task", "task_id", "fixture-other-task"), ("wrong-commit", "commit_sha", "b" * 40),
+            ("wrong-run", "run_id", 203), ("wrong-artifact", "artifact_id", 204),
+            ("wrong-assignment", "assignment_comment_id", 207), ("wrong-untiled", "untiled_assignment_comment_id", "208"),
+            ("inconsistent-claim", "claim_comment_id", 209), ("wrong-pdf", "pdf_sha256", "0" * 64),
+            ("wrong-shard-size", "total_shard_pages", 3), ("wrong-part-size", "pages_inspected", 2),
+            ("wrong-finding-count", "open_findings_count", 0), ("tiled", "tiled", True),
+            ("not-full-size", "full_resolution", False), ("not-one-per-view", "1_page_per_image_view", 1),
+            ("wrong-dpi", "dpi", 96.0), ("wrong-producer", "anchor_poppler_version", "0.1.0"),
+            ("unexpected-field", "adjudications", []),
+        ):
+            with self.subTest(label=label):
+                changed = deepcopy(receipts)
+                changed[-1][key] = value
+                self.assert_invalid(*normalize(label, seal(label, changed)))
+        for label, key, value in (
+            ("wrong-reviewer", "reviewer_id", "someone-else"), ("wrong-model", "reviewer_model", "some-other-model"),
+            ("range", "page_number", 3), ("overlap", "page_number", 1),
+            ("wrong-png", "rendered_page_sha256", "0" * 64), ("anchor-mismatch", "anchor_sha256_match", False),
+            ("no-direct-review", "inspection_mode", "contact_sheet"), ("unknown-page-field", "extra", "lost?"),
+        ):
+            with self.subTest(label=label):
+                changed = deepcopy(receipts)
+                changed[-1]["pages"][0][key] = value
+                if key == "page_number":
+                    expected = manifest.json()["editions"]["band1"]["pages"][value - 1]
+                    changed[-1]["pages"][0]["rendered_page_sha256"] = expected["rendered_page_sha256"]
+                self.assert_invalid(*normalize(label, seal(label, changed)))
+
+        changed = deepcopy(receipts)
+        page = changed[-1]["pages"][0]
+        page["review_status"] = "verified"
+        page["findings"][0]["status"] = "verified"
+        changed[-1]["open_findings_count"] = 0
+        self.assert_invalid(*normalize("self-closure", seal("self-closure", changed)))
+
+        unrelated = self.seal_json("unrelated", self.batch_document(manifest, shards.json()["shards"][1]))
+        newer = self.ingest(self.inventory, manifest, state, shards, unrelated, self.root / "newer-state.json")
+        stale_output = self.root / "stale-next.json"
+        self.assert_invalid(self.run_cli(
+            "ingest-batch", self.inventory, state=newer, shards=shards, manifest=manifest, batch=batch,
+            state_out=stale_output,
+        ), stale_output)
+        good[1].path.write_bytes(good[1].data + b" ")
+        self.assert_invalid(*normalize("corrupted-bytes", good))
+        nearby_png = self.inventory.render_root / "band1" / "page-2.png"
+        nearby_png.write_bytes(pixel_png(6))
+        self.assert_invalid(*normalize("mismatched-live-inventory", seal("pristine", receipts)))
 
     def test_export_matrix_handoff_to_gdid08_with_real_pdftoppm(self) -> None:
         real_pdftoppm = shutil.which("pdftoppm")

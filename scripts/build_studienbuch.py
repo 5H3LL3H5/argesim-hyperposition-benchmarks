@@ -5,16 +5,19 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import io
 import json
 import os
 import re
 import runpy
+import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
 from collections import Counter
-from pathlib import Path
+from contextlib import contextmanager, nullcontext
+from pathlib import Path, PurePosixPath
+from typing import BinaryIO, Iterator, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -56,6 +59,22 @@ LABORQUELLEN_ZIP = PACKAGES / "Laborquellen.zip"
 RECORD = "ARGESIM_Buchstand.json"
 REVISION = "v10.0"
 DATE = (2026, 12, 4, 0, 0, 0)
+M14_BUILD = "M14_BUILD.json"
+FIELD_INDEX = PACKAGES / "Feldpakete.json"
+MINI_EXPERIMENTS = LABS / "_mini_experiments"
+CORE_LABS = (
+    "core_bachelor",
+    "cp2_feldlabor",
+    "cp2_genauigkeit",
+    "kavitaet_verlauf",
+    "pdes_partitionierung",
+    "qss_pruefung",
+    "revisionspruefung",
+)
+RUNTIME_PACKAGES = ("argesim_benchmarks", "nsa_devs")
+RUNTIME_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
+
+Entries = dict[str, tuple[bytes | Path, int]]
 
 VOLUME_MAP: dict[str, list[str]] = {
     "1": ["band1"],
@@ -120,12 +139,72 @@ def canonical_source_files() -> list[Path]:
     return sorted(set(files))
 
 
-def edition_files() -> list[Path]:
-    return sorted(
-        p
-        for p in EDITION.rglob("*")
-        if p.is_file() and not _is_ignored(p.relative_to(EDITION).parts)
+class _PackageSnapshot:
+    """Read package inputs from an immutable Git tree, never worktree bytes."""
+
+    def __init__(
+        self, commit: str, tree: bytes, request: BinaryIO, response: BinaryIO
+    ) -> None:
+        self.commit = commit
+        self.request = request
+        self.response = response
+        self.blobs: dict[Path, bytes] = {}
+        for entry in tree.split(b"\0"):
+            if entry:
+                metadata, name = entry.split(b"\t", 1)
+                mode, _, oid = metadata.split()
+                if mode in {b"100644", b"100755"}:
+                    self.blobs[ROOT / os.fsdecode(name)] = oid
+
+    def files(self, directory: Path) -> list[Path]:
+        return sorted(p for p in self.blobs if p.is_relative_to(directory))
+
+    def blocks(self, path: Path) -> Iterator[bytes]:
+        if path not in self.blobs:
+            raise ValueError(f"Missing package input at {self.commit}: {path.relative_to(ROOT)}")
+        oid = self.blobs[path]
+        self.request.write(oid + b"\n")
+        self.request.flush()
+        header = self.response.readline().split()
+        if len(header) != 3 or header[:2] != [oid, b"blob"]:
+            raise ValueError(f"Cannot read Git blob for {path.relative_to(ROOT)}")
+        remaining = int(header[2])
+        while remaining:
+            block = self.response.read(min(remaining, 1024 * 1024))
+            if not block:
+                raise ValueError(f"Incomplete Git blob for {path.relative_to(ROOT)}")
+            yield block
+            remaining -= len(block)
+        if self.response.read(1) != b"\n":
+            raise ValueError(f"Incomplete Git blob response for {path.relative_to(ROOT)}")
+
+    def read(self, path: Path) -> bytes:
+        return b"".join(self.blocks(path))
+
+
+@contextmanager
+def _package_snapshot() -> Iterator[_PackageSnapshot]:
+    git = ["git", "--no-replace-objects", "-C", str(ROOT)]
+    try:
+        commit = subprocess.check_output([*git, "rev-parse", "--verify", "HEAD^{commit}"])
+        commit_sha = commit.decode("ascii").strip()
+        tree = subprocess.check_output([*git, "ls-tree", "-r", "-z", commit_sha])
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError("The offline package builder requires a Git checkout with HEAD.") from exc
+    with subprocess.Popen(
+        [*git, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        assert proc.stdin is not None and proc.stdout is not None
+        yield _PackageSnapshot(commit_sha, tree, proc.stdin, proc.stdout)
+
+
+def _source_files(directory: Path, snapshot: _PackageSnapshot | None = None) -> list[Path]:
+    paths = (
+        snapshot.files(directory)
+        if snapshot is not None
+        else sorted(p for p in directory.rglob("*") if p.is_file())
     )
+    return [p for p in paths if not _is_ignored(p.relative_to(directory).parts)]
 
 
 def verify_measurements() -> None:
@@ -199,6 +278,10 @@ def verify_measurements() -> None:
             raise ValueError(
                 f"Current textbook matrix differs from the replay: {suite}"
             )
+
+
+def verify_legacy_lab() -> None:
+    """Check the published checkout compatibility ZIP, not a package input."""
     if LABORQUELLEN_ZIP.is_file():
         with zipfile.ZipFile(LABORQUELLEN_ZIP) as sources:
             for name in ("_polynomial.py", "advanced_qss.py", "qss.py"):
@@ -239,11 +322,20 @@ def distribution_record(out: Path) -> dict[str, object]:
 
 def check(out: Path) -> None:
     verify_measurements()
+    if out.resolve() == DOCS.resolve():
+        verify_legacy_lab()
     record = json.loads((out / RECORD).read_text(encoding="utf-8"))
     if record != distribution_record(out):
         raise ValueError(
             "Textbook sources, PDFs or labs changed. Rebuild and commit the edition together."
         )
+
+
+def _zip_info(name: str, compression: int) -> zipfile.ZipInfo:
+    info = zipfile.ZipInfo(name, DATE)
+    info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
+    info.compress_type = compression
+    return info
 
 
 def write_entry(
@@ -252,16 +344,13 @@ def write_entry(
     data: bytes,
     compression: int = zipfile.ZIP_DEFLATED,
 ) -> None:
-    info = zipfile.ZipInfo(name, DATE)
-    info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
-    info.compress_type = compression
-    archive.writestr(info, data, compresslevel=6)
+    archive.writestr(_zip_info(name, compression), data, compresslevel=6)
 
 
 def _add_unique(
-    entries: dict[str, tuple[bytes, int]],
+    entries: Entries,
     name: str,
-    data: bytes,
+    data: bytes | Path,
     compression: int = zipfile.ZIP_DEFLATED,
 ) -> None:
     entries[name] = (data, compression)
@@ -289,13 +378,17 @@ def _adapted_core_script(name: str, data: bytes) -> bytes:
 
 
 def _collect_core_bachelor_entries(
-    entries: dict[str, tuple[bytes, int]],
+    entries: Entries, snapshot: _PackageSnapshot | None = None
 ) -> None:
+    def read(path: Path) -> bytes:
+        return snapshot.read(path) if snapshot is not None else path.read_bytes()
+
     core_exp = LABS / "core_bachelor" / "experiments"
-    _add_unique(entries, "pruefen.py", (core_exp / "pruefen.py").read_bytes())
-    for src in sorted((core_exp / "beispiele").glob("*.py")):
-        rel = f"beispiele/{src.name}"
-        _add_unique(entries, rel, _adapted_core_script(rel, src.read_bytes()))
+    _add_unique(entries, "pruefen.py", core_exp / "pruefen.py")
+    for src in _source_files(core_exp / "beispiele", snapshot):
+        if src.parent == core_exp / "beispiele" and src.suffix == ".py":
+            rel = f"beispiele/{src.name}"
+            _add_unique(entries, rel, _adapted_core_script(rel, read(src)))
     for name in (
         "auditproben.py",
         "grundlagen.py",
@@ -305,94 +398,60 @@ def _collect_core_bachelor_entries(
         "rk4_vertrag.py",
     ):
         rel = f"rechenlabor/{name}"
-        _add_unique(entries, rel, _adapted_core_script(rel, (core_exp / name).read_bytes()))
+        _add_unique(entries, rel, _adapted_core_script(rel, read(core_exp / name)))
 
     _add_unique(
         entries,
         "rechenlabor/revisionspruefung/taktkalender.py",
-        (LABS / "revisionspruefung" / "experiments" / "taktkalender.py").read_bytes(),
+        LABS / "revisionspruefung" / "experiments" / "taktkalender.py",
     )
-    _add_unique(
-        entries,
-        "rechenlabor/c21-idas.json",
-        (LABS / "core_bachelor" / "reference" / "c21-idas.json").read_bytes(),
-    )
-    _add_unique(
-        entries,
-        "rechenlabor/rhs_vertrag.cpp",
-        (LABS / "core_bachelor" / "impl.cpp").read_bytes(),
-    )
-    qss_ext = LABS / "core_bachelor" / "results" / "qss-extension.csv"
-    _add_unique(entries, "daten/qss-extension.csv", qss_ext.read_bytes())
-    qss_archive_ext = LABS / "qss_pruefung" / "results" / "messung" / "extension.csv"
-    _add_unique(
-        entries,
-        "rechenlabor/qss-extension.csv",
-        (qss_archive_ext if qss_archive_ext.is_file() else qss_ext).read_bytes(),
-    )
+    _add_unique(entries, "rechenlabor/c21-idas.json", LABS / "core_bachelor/reference/c21-idas.json")
+    _add_unique(entries, "rechenlabor/rhs_vertrag.cpp", LABS / "core_bachelor/impl.cpp")
+    qss_ext = LABS / "core_bachelor/results/qss-extension.csv"
+    _add_unique(entries, "daten/qss-extension.csv", qss_ext)
+    qss_archive_ext = LABS / "qss_pruefung/results/messung/extension.csv"
+    exists = qss_archive_ext in snapshot.blobs if snapshot is not None else qss_archive_ext.is_file()
+    _add_unique(entries, "rechenlabor/qss-extension.csv", qss_archive_ext if exists else qss_ext)
 
 
 def _collect_lab_tree(
-    entries: dict[str, tuple[bytes, int]],
+    entries: Entries,
     lab_names: tuple[str, ...],
+    snapshot: _PackageSnapshot | None = None,
 ) -> None:
-    shared_dir = LABS / "_shared"
-    if shared_dir.is_dir():
-        for path in sorted(shared_dir.rglob("*")):
-            if path.is_file() and not _is_ignored(path.relative_to(LABS).parts):
-                _add_unique(entries, path.relative_to(ROOT).as_posix(), path.read_bytes())
-    for lab_name in lab_names:
-        lab_dir = LABS / lab_name
-        if not lab_dir.is_dir():
-            continue
-        for path in sorted(lab_dir.rglob("*")):
-            if path.is_file() and not _is_ignored(path.relative_to(lab_dir).parts):
-                _add_unique(entries, path.relative_to(ROOT).as_posix(), path.read_bytes())
+    lab_dirs = (LABS / "_shared", *(LABS / name for name in lab_names))
+    if snapshot is not None:
+        lab_dirs = (*lab_dirs, MINI_EXPERIMENTS)
+    for directory in lab_dirs:
+        for path in _source_files(directory, snapshot):
+            _add_unique(entries, path.relative_to(ROOT).as_posix(), path)
 
 
 def _collect_solver_copies(
-    entries: dict[str, tuple[bytes, int]],
+    entries: Entries,
     *,
     include_package: bool = True,
+    snapshot: _PackageSnapshot | None = None,
 ) -> None:
-    if include_package:
-        for pkg_name in ("argesim_benchmarks", "nsa_devs"):
-            pkg_root = ROOT / pkg_name
-            for path in sorted(pkg_root.rglob("*")):
-                if (
-                    path.is_file()
-                    and not _is_ignored(path.relative_to(pkg_root).parts)
-                    and path.suffix in {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
-                ):
-                    _add_unique(
-                        entries, path.relative_to(ROOT).as_posix(), path.read_bytes()
-                    )
-
-    for directory in (
-        AUDIT / "quellen",
-        Path("rechenlabor/messplanung/projekt"),
-        Path("rechenlabor/kavitaet_vollgitter/basis/original"),
-        Path("rechenlabor/kavitaet_kleingitter/original"),
-    ):
-        for pkg_name in ("argesim_benchmarks", "nsa_devs"):
-            pkg_root = ROOT / pkg_name
-            for path in sorted(pkg_root.rglob("*")):
-                rel = path.relative_to(ROOT)
-                if pkg_name == "argesim_benchmarks" and rel.parts[1] == "experiments":
-                    continue
-                if (
-                    path.is_file()
-                    and not _is_ignored(path.relative_to(pkg_root).parts)
-                    and path.suffix in {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
-                ):
-                    _add_unique(entries, (directory / rel).as_posix(), path.read_bytes())
+    for pkg_name in RUNTIME_PACKAGES:
+        for path in _source_files(ROOT / pkg_name, snapshot):
+            rel = path.relative_to(ROOT)
+            if include_package and (snapshot is not None or path.suffix in RUNTIME_SUFFIXES):
+                _add_unique(entries, rel.as_posix(), path)
+            if path.suffix not in RUNTIME_SUFFIXES or rel.parts[:2] == (
+                "argesim_benchmarks", "experiments"
+            ):
+                continue
+            for directory in (
+                AUDIT / "quellen",
+                Path("rechenlabor/messplanung/projekt"),
+                Path("rechenlabor/kavitaet_vollgitter/basis/original"),
+                Path("rechenlabor/kavitaet_kleingitter/original"),
+            ):
+                _add_unique(entries, (directory / rel).as_posix(), path)
 
     regression = "test_qss_calendar_regressions.py"
-    _add_unique(
-        entries,
-        (AUDIT / "programme" / regression).as_posix(),
-        (ROOT / "tests" / regression).read_bytes(),
-    )
+    _add_unique(entries, (AUDIT / "programme" / regression).as_posix(), ROOT / "tests" / regression)
 
 
 def _publish_replace(src: Path, dest: Path) -> None:
@@ -401,7 +460,12 @@ def _publish_replace(src: Path, dest: Path) -> None:
 
 
 def _write_entries_zip(
-    path: Path, entries: dict[str, tuple[bytes, int]]
+    path: Path,
+    entries: Entries,
+    *,
+    snapshot: _PackageSnapshot | None = None,
+    fields: dict[str, _FieldRecord] | None = None,
+    expand_fields: bool = False,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
@@ -412,16 +476,109 @@ def _write_entries_zip(
         with zipfile.ZipFile(tmp_path, "w") as archive:
             for name in sorted(entries):
                 data, compression = entries[name]
-                write_entry(archive, name, data, compression=compression)
+                if isinstance(data, bytes):
+                    write_entry(archive, name, data, compression=compression)
+                else:
+                    with archive.open(_zip_info(name, compression), "w") as dest:
+                        if snapshot is None:
+                            with data.open("rb") as src:
+                                shutil.copyfileobj(src, dest, 1024 * 1024)
+                        else:
+                            for block in snapshot.blocks(data):
+                                dest.write(block)
+            if fields is not None:
+                assert snapshot is not None
+                _write_field_parts(archive, snapshot, fields, expand=expand_fields)
+        if expand_fields:
+            with zipfile.ZipFile(tmp_path) as archive:
+                if bad := archive.testzip():
+                    raise ValueError(f"Invalid full lab archive member: {bad}")
         _publish_replace(tmp_path, path)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
 
 
+class _FieldRecord(TypedDict):
+    parts: list[str]
+    sha256: str
+    size: int
+
+
+def _collect_fields(
+    entries: Entries, snapshot: _PackageSnapshot, lab_names: tuple[str, ...], *, complete: bool
+) -> dict[str, _FieldRecord]:
+    index_bytes = snapshot.read(FIELD_INDEX)
+    index: dict[str, _FieldRecord] = json.loads(index_bytes)
+    required = {
+        field
+        for lab in lab_names
+        for field in json.loads(snapshot.read(LABS / lab / "config/lab_config.json"))["field_archives"]
+    }
+    if missing := required - index.keys():
+        raise ValueError(f"Unregistered field archives: {sorted(missing)}")
+    if not complete:
+        index = {name: index[name] for name in sorted(required)}
+        index_bytes = (json.dumps(index, indent=2) + "\n").encode("ascii")
+    _add_unique(entries, FIELD_INDEX.relative_to(ROOT).as_posix(), index_bytes)
+    return index
+
+
+def _write_field_parts(
+    archive: zipfile.ZipFile,
+    snapshot: _PackageSnapshot,
+    fields: dict[str, _FieldRecord],
+    *,
+    expand: bool,
+) -> None:
+    names = set(archive.namelist())
+    for name, record in sorted(fields.items()):
+        digest = hashlib.sha256()
+        size = 0
+        # Only the full lab needs the historical expanded field paths. Stage one
+        # nested ZIP at a time on disk, not the whole field catalog in memory.
+        with (tempfile.TemporaryFile() if expand else nullcontext()) as joined:
+            for part in record["parts"]:
+                if part in {"", ".", ".."} or PurePosixPath(part).name != part or "\\" in part:
+                    raise ValueError(f"Invalid field part: {part!r}")
+                path = PACKAGES / part
+                member = path.relative_to(ROOT).as_posix()
+                if member in names:
+                    raise ValueError(f"Duplicate field part: {member}")
+                names.add(member)
+                with archive.open(_zip_info(member, zipfile.ZIP_STORED), "w") as dest:
+                    for block in snapshot.blocks(path):
+                        dest.write(block)
+                        if joined is not None:
+                            joined.write(block)
+                        digest.update(block)
+                        size += len(block)
+            if size != record["size"] or digest.hexdigest() != record["sha256"]:
+                raise ValueError(f"Field archive changed or incomplete: {name}")
+            if joined is None:
+                continue
+            with zipfile.ZipFile(joined) as source:
+                for info in source.infolist():
+                    if info.is_dir():
+                        continue
+                    member = info.filename
+                    parts = PurePosixPath(member).parts
+                    if (
+                        not member.startswith("rechenlabor/") or ".." in parts
+                        or "\\" in member or member in names
+                        or PurePosixPath(member).as_posix() != member
+                    ):
+                        raise ValueError(f"Invalid or duplicate legacy field path: {member!r}")
+                    names.add(member)
+                    dest_info = _zip_info(member, zipfile.ZIP_DEFLATED)
+                    dest_info.file_size = info.file_size
+                    with source.open(info) as src, archive.open(dest_info, "w") as dest:
+                        shutil.copyfileobj(src, dest, 1024 * 1024)
+
+
 def assemble_laborquellen(path: Path = LABORQUELLEN_ZIP) -> None:
     """Assemble Laborquellen.zip cleanly from labs/, argesim_benchmarks/, and tests/."""
-    entries: dict[str, tuple[bytes, int]] = {}
+    entries: Entries = {}
     # Legacy unpacked rechenlabor/ subtrees needed by offline PDES/cavity/QSS scripts.
     for lab_dir in sorted(LABS.iterdir()):
         if not lab_dir.is_dir() or lab_dir.name.startswith("_") or lab_dir.name == "core_bachelor":
@@ -471,75 +628,69 @@ def assemble_laborquellen(path: Path = LABORQUELLEN_ZIP) -> None:
     _write_entries_zip(path, entries)
 
 
-def core_lab(path: Path) -> None:
-    """Assemble ARGESIM_Bachelor_Rechenlabor.zip from labs/ and argesim_benchmarks/."""
-    entries: dict[str, tuple[bytes, int]] = {}
-    for source in compact.material_files():
-        _add_unique(entries, source.relative_to(MATERIAL).as_posix(), source.read_bytes())
-    _collect_core_bachelor_entries(entries)
+def _collect_legacy_lab_aliases(
+    entries: Entries, snapshot: _PackageSnapshot | None, lab_names: tuple[str, ...]
+) -> None:
+    for lab in lab_names:
+        if lab == "core_bachelor":
+            continue
+        for folder in ("experiments", "results"):
+            directory = LABS / lab / folder
+            for src in _source_files(directory, snapshot):
+                if src.name not in {"SHA256SUMS", "summary.json", "run_experiment.py"}:
+                    name = (Path("rechenlabor") / lab / src.relative_to(directory)).as_posix()
+                    entries.setdefault(name, (src, zipfile.ZIP_DEFLATED))
 
-    lab_tuple = (
-        "core_bachelor",
-        "cp2_feldlabor",
-        "cp2_genauigkeit",
-        "kavitaet_verlauf",
-        "pdes_partitionierung",
-        "qss_pruefung",
-        "revisionspruefung",
-    )
-    _collect_lab_tree(entries, lab_tuple)
-    _collect_solver_copies(entries, include_package=True)
 
-    # Include historical chapter/manuscript sources needed by rechenlabor/pdes_partitionierung/nachweis.py.
+def _collect_core_compatibility(entries: Entries, snapshot: _PackageSnapshot | None) -> None:
+    for source in _source_files(MATERIAL, snapshot):
+        if source.suffix in compact.MATERIAL_TYPES:
+            # Canonical Bachelor aliases take precedence over historical material.
+            entries.setdefault(source.relative_to(MATERIAL).as_posix(), (source, zipfile.ZIP_DEFLATED))
+
+    # Historical sources used by the standalone PDES evidence checker.
     for doc_rel, compression in (
         ("kapitel/16.md", zipfile.ZIP_DEFLATED),
         (MANUSCRIPT, zipfile.ZIP_BZIP2),
     ):
         doc_path = EDITION / doc_rel
-        if doc_path.is_file():
-            _add_unique(entries, doc_rel, doc_path.read_bytes(), compression=compression)
+        exists = doc_path in snapshot.blobs if snapshot is not None else doc_path.is_file()
+        if exists:
+            _add_unique(entries, doc_rel, doc_path, compression=compression)
 
-    # Include legacy rechenlabor/ layout for standalone cavity/PDES/QSS scripts.
-    separate_fields = {
-        "D2Q9_Prueffelder.zip",
-        "Gruppen_QSS34_Prueffelder.zip",
-        "QSS34_Fortsetzung.zip",
-    }
+    separate_fields = {"D2Q9_Prueffelder.zip", "Gruppen_QSS34_Prueffelder.zip", "QSS34_Fortsetzung.zip"}
     for sub in (AUDIT, PDES, TRAJECTORY):
-        sub_dir = EDITION / sub
-        if sub_dir.is_dir():
-            for src in sorted(sub_dir.rglob("*")):
-                if (
-                    src.is_file()
-                    and src.name not in separate_fields
-                    and not _is_ignored(src.relative_to(sub_dir).parts)
-                ):
-                    _add_unique(entries, src.relative_to(EDITION).as_posix(), src.read_bytes())
+        for src in _source_files(EDITION / sub, snapshot):
+            if src.name not in separate_fields:
+                _add_unique(entries, src.relative_to(EDITION).as_posix(), src)
 
-    for sub_lab in ("cp2_feldlabor", "cp2_genauigkeit"):
-        for folder_name in ("experiments", "results"):
-            sub_dir = LABS / sub_lab / folder_name
-            if sub_dir.is_dir():
-                for src in sorted(sub_dir.rglob("*")):
-                    if (
-                        src.is_file()
-                        and src.name not in {"SHA256SUMS", "summary.json", "run_experiment.py"}
-                        and not _is_ignored(src.relative_to(sub_dir).parts)
-                    ):
-                        rel = (Path("rechenlabor") / sub_lab / src.relative_to(sub_dir)).as_posix()
-                        _add_unique(entries, rel, src.read_bytes())
+    _collect_legacy_lab_aliases(entries, snapshot, ("cp2_feldlabor", "cp2_genauigkeit"))
+    for band in ("band1", "band2", "band3"):
+        fig_dir = FIGURES / band
+        for src in _source_files(fig_dir, snapshot):
+            if src.parent == fig_dir and src.suffix == ".svg":
+                _add_unique(entries, src.relative_to(ROOT).as_posix(), src)
 
-    for fig_dir in (FIGURES / "band1", FIGURES / "band2", FIGURES / "band3"):
-        if fig_dir.is_dir():
-            for src in sorted(fig_dir.glob("*.svg")):
-                _add_unique(entries, src.relative_to(ROOT).as_posix(), src.read_bytes())
 
+def core_lab(path: Path, *, core_all: bool = False) -> None:
+    """Assemble the Bachelor lab without requiring the textbook PDFs."""
+    _offline_lab(path, variant="core", core_all=core_all)
+
+
+def _publication_core_lab(path: Path) -> None:
+    # The historical PDF publication stages a compatibility ZIP and still runs
+    # in a typesetting container without Git. Use --core-lab for the M14 artifact.
+    entries: Entries = {}
+    _collect_core_bachelor_entries(entries)
+    _collect_lab_tree(entries, CORE_LABS)
+    _collect_solver_copies(entries)
+    _collect_core_compatibility(entries, None)
     _write_entries_zip(path, entries)
 
 
 def operator_lab(path: Path) -> None:
     """Assemble ARGESIM_Operatoren_Vergleichsstudie.zip from labs/, sciml/, and field archives."""
-    entries: dict[str, tuple[bytes, int]] = {}
+    entries: Entries = {}
     lab_names = ("modaloperator", "cp2_operatoren", "codano")
     _collect_lab_tree(entries, lab_names)
     modal_legacy = EDITION / MODAL
@@ -586,70 +737,60 @@ def operator_lab(path: Path) -> None:
     _write_entries_zip(path, entries)
 
 
-def full_lab(target: Path) -> None:
-    """Assemble the complete, self-contained offline lab from labs/, packages, and Feldpakete."""
-    target = target.resolve()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    entries: dict[str, tuple[bytes, int]] = {}
-
-    all_labs = tuple(
-        sorted(p.name for p in LABS.iterdir() if p.is_dir() and not p.name.startswith("_"))
-    )
-    _collect_lab_tree(entries, all_labs)
-    _collect_core_bachelor_entries(entries)
-    _collect_solver_copies(entries, include_package=True)
-
-    # Source rechenlabor/ from labs/ first, then supplement with retained historical edition files.
-    for lab_dir in sorted(LABS.iterdir()):
-        if not lab_dir.is_dir() or lab_dir.name.startswith("_") or lab_dir.name == "core_bachelor":
-            continue
-        for folder_name in ("experiments", "results"):
-            sub_dir = lab_dir / folder_name
-            if sub_dir.is_dir():
-                for src in sorted(sub_dir.rglob("*")):
-                    if (
-                        src.is_file()
-                        and src.name not in {"SHA256SUMS", "summary.json", "run_experiment.py"}
-                        and not _is_ignored(src.relative_to(sub_dir).parts)
-                    ):
-                        rel = (Path("rechenlabor") / lab_dir.name / src.relative_to(sub_dir)).as_posix()
-                        if rel not in entries:
-                            _add_unique(entries, rel, src.read_bytes())
-
-    for source in edition_files():
+def _collect_full_compatibility(
+    entries: Entries, snapshot: _PackageSnapshot, lab_names: tuple[str, ...]
+) -> None:
+    _collect_legacy_lab_aliases(entries, snapshot, lab_names)
+    for source in _source_files(EDITION, snapshot):
         rel = source.relative_to(EDITION)
-        rel_posix = rel.as_posix()
-        if (
-            rel.parts[0] != "pakete"
-            and rel_posix != "druck/Druckabbildungen.zip"
-            and rel_posix not in entries
-        ):
-            _add_unique(entries, rel_posix, source.read_bytes())
+        if rel.parts[0] != "pakete" and rel.as_posix() != "druck/Druckabbildungen.zip":
+            entries.setdefault(rel.as_posix(), (source, zipfile.ZIP_DEFLATED))
 
-    if LABORQUELLEN_ZIP.is_file():
-        with zipfile.ZipFile(LABORQUELLEN_ZIP) as core:
-            for name in core.namelist():
-                if name != "rechenlabor/bildpruefung/buchatlas.py" and name not in entries:
-                    _add_unique(entries, name, core.read(name))
 
-    index = json.loads((PACKAGES / "Feldpakete.json").read_text(encoding="utf-8"))
-    for name, record in sorted(index.items()):
-        data = b"".join((PACKAGES / p).read_bytes() for p in record["parts"])
-        if (
-            len(data) != record["size"]
-            or hashlib.sha256(data).hexdigest() != record["sha256"]
-        ):
-            raise ValueError(f"Field archive changed or incomplete: {name}")
-        with zipfile.ZipFile(io.BytesIO(data)) as fields:
-            for field in fields.namelist():
-                if field in entries:
-                    raise ValueError(f"Duplicate entry in the full lab: {field}")
-                _add_unique(entries, field, fields.read(field))
+def _offline_lab(path: Path, *, variant: str, core_all: bool = False) -> None:
+    with _package_snapshot() as snapshot:
+        entries: Entries = {}
+        all_labs = tuple(sorted({
+            config.relative_to(LABS).parts[0]
+            for config in _source_files(LABS, snapshot)
+            if config.relative_to(LABS).match("*/config/lab_config.json")
+            and len(config.relative_to(LABS).parts) == 3
+            and not config.relative_to(LABS).parts[0].startswith("_")
+        }))
+        if len(all_labs) != 20 or not set(CORE_LABS).issubset(all_labs):
+            raise ValueError(f"Expected 20 standardized labs including all core labs: {all_labs}")
+        mini_labs = {
+            p.relative_to(MINI_EXPERIMENTS).parts[0]
+            for p in _source_files(MINI_EXPERIMENTS, snapshot)
+            if len(p.relative_to(MINI_EXPERIMENTS).parts) > 1
+        }
+        if len(mini_labs) != 18:
+            raise ValueError(f"Expected 18 canonical mini-experiment subtrees: {sorted(mini_labs)}")
 
-    _write_entries_zip(target, entries)
-    with zipfile.ZipFile(target) as assembled:
-        if len(assembled.namelist()) != len(set(assembled.namelist())) or assembled.testzip():
-            raise ValueError("Invalid full lab archive")
+        full = variant == "full"
+        complete = full or core_all
+        lab_names = all_labs if complete else CORE_LABS
+        _collect_lab_tree(entries, lab_names, snapshot)
+        _collect_core_bachelor_entries(entries, snapshot)
+        _collect_solver_copies(entries, snapshot=snapshot)
+        if full:
+            _collect_full_compatibility(entries, snapshot, lab_names)
+        else:
+            _collect_core_compatibility(entries, snapshot)
+        fields = _collect_fields(entries, snapshot, lab_names, complete=complete)
+        metadata = {
+            "schema_version": 1,
+            "commit": snapshot.commit,
+            "variant": variant,
+            "core_all": core_all,
+        }
+        _add_unique(entries, M14_BUILD, (json.dumps(metadata, indent=2) + "\n").encode("ascii"))
+        _write_entries_zip(path, entries, snapshot=snapshot, fields=fields, expand_fields=full)
+
+
+def full_lab(target: Path) -> None:
+    """Assemble the complete offline lab from the current Git commit."""
+    _offline_lab(target, variant="full")
 
 
 def verify_navigation(book, *, volume: str = "gesamtausgabe") -> None:
@@ -846,7 +987,7 @@ def package_existing(out: Path) -> None:
 
         if out.resolve() == DOCS.resolve():
             assemble_laborquellen(LABORQUELLEN_ZIP)
-        core_lab(stage / LAB)
+        _publication_core_lab(stage / LAB)
         operator_lab(stage / OPERATOR_LAB)
         _publish_replace(stage / LAB, out / LAB)
         _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
@@ -893,7 +1034,7 @@ def build(out: Path, *, volume: str = "all") -> None:
         if volume == "all":
             if out.resolve() == DOCS.resolve():
                 assemble_laborquellen(LABORQUELLEN_ZIP)
-            core_lab(stage / LAB)
+            _publication_core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
             _publish_replace(stage / LAB, out / LAB)
             _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
@@ -935,7 +1076,18 @@ def main(argv: list[str] | None = None) -> int:
         "--full-lab",
         type=Path,
         metavar="ZIP",
-        help="assemble all programs, data, labs, and field archives",
+        help="assemble all programs, data, labs, and field archives without building PDFs",
+    )
+    mode.add_argument(
+        "--core-lab",
+        type=Path,
+        metavar="ZIP",
+        help="assemble the Bachelor lab ZIP without building PDFs",
+    )
+    parser.add_argument(
+        "--core-all",
+        action="store_true",
+        help="include all 20 standardized labs and the full split field catalog in --core-lab",
     )
     mode.add_argument(
         "--package-only",
@@ -950,11 +1102,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--output-dir", type=Path, default=DOCS)
     args = parser.parse_args(argv)
+    if args.core_all and args.core_lab is None:
+        parser.error("--core-all requires --core-lab")
     try:
         out = args.output_dir.resolve()
         if args.full_lab:
-            check(out)
+            verify_measurements()
             full_lab(args.full_lab)
+        elif args.core_lab:
+            core_lab(args.core_lab, core_all=args.core_all)
         elif args.verify_pdf:
             verify_pdf_command(out, volume=args.volume)
         elif args.package_only:

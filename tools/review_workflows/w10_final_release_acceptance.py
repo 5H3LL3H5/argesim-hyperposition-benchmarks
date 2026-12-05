@@ -17,6 +17,15 @@ if str(REPO_ROOT) not in sys.path:
 from tools.review_workflows import common  # noqa: E402
 from tools.review_workflows import run_didactic_gates  # noqa: E402
 
+REQUIRED_BUCHSTAND_OUTPUTS: tuple[str, ...] = (
+    "ARGESIM_Band_I_Grundlagen.pdf",
+    "ARGESIM_Band_II_Solvertechnik.pdf",
+    "ARGESIM_Band_III_Anwendungen.pdf",
+    "ARGESIM_SOLVER_STUDY.pdf",
+    "ARGESIM_Bachelor_Rechenlabor.zip",
+    "ARGESIM_Operatoren_Vergleichsstudie.zip",
+)
+
 REQUIRED_GATES_1_TO_5: tuple[str, ...] = (
     "fast",
     "numerical",
@@ -43,7 +52,8 @@ def _read_object(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def _check_buchstand(root: Path) -> dict[str, Any]:
-    buch_path = root / "docs" / "ARGESIM_Buchstand.json"
+    docs_dir = root / "docs"
+    buch_path = docs_dir / "ARGESIM_Buchstand.json"
     if not buch_path.is_file():
         return {"present": False, "ok": False, "errors": ["Missing ARGESIM_Buchstand.json"]}
     try:
@@ -53,7 +63,11 @@ def _check_buchstand(root: Path) -> dict[str, Any]:
             raise ValueError("expected non-empty outputs_sha256")
     except (OSError, ValueError) as exc:
         return {"present": True, "ok": False, "errors": [f"{buch_path}: {exc}"]}
-    errors: list[str] = []
+    errors = [
+        f"Missing required artifact in outputs_sha256: docs/{name}"
+        for name in REQUIRED_BUCHSTAND_OUTPUTS
+        if name not in outputs
+    ]
     verified: dict[str, str] = {}
     for name, expected_sha in outputs.items():
         if Path(name).name != name or name in ("", ".", ".."):
@@ -62,12 +76,14 @@ def _check_buchstand(root: Path) -> dict[str, Any]:
         if not isinstance(expected_sha, str) or not common.SHA256_RE.fullmatch(expected_sha):
             errors.append(f"Invalid SHA-256 for docs/{name}")
             continue
-        target = root / "docs" / name
         try:
-            if not target.resolve().is_relative_to((root / "docs").resolve()):
+            target = (docs_dir / name).resolve()
+            if not target.is_relative_to(docs_dir.resolve()):
                 raise ValueError("artifact escapes docs/")
+            if not target.is_file():
+                raise ValueError("expected a regular artifact file")
             actual_sha = common.sha256_file(target)
-        except (OSError, ValueError) as exc:
+        except (OSError, RuntimeError, ValueError) as exc:
             errors.append(f"docs/{name}: {exc}")
             continue
         verified[name] = actual_sha

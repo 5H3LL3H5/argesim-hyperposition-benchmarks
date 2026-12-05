@@ -131,6 +131,28 @@ def _sample_leitbeispiel(example_id: str = "LB-05") -> dict[str, Any]:
     }
 
 
+W10_OUTPUT_NAMES = (
+    "ARGESIM_Band_I_Grundlagen.pdf",
+    "ARGESIM_Band_II_Solvertechnik.pdf",
+    "ARGESIM_Band_III_Anwendungen.pdf",
+    "ARGESIM_SOLVER_STUDY.pdf",
+    "ARGESIM_Bachelor_Rechenlabor.zip",
+    "ARGESIM_Operatoren_Vergleichsstudie.zip",
+)
+
+
+def _write_w10_buchstand_fixture(root: Path, *extra_names: str) -> dict[str, str]:
+    docs = root / "docs"
+    docs.mkdir(parents=True)
+    outputs = {}
+    for name in (*W10_OUTPUT_NAMES, *extra_names):
+        content = f"Fixture artifact: {name}\n".encode("ascii")
+        (docs / name).write_bytes(content)
+        outputs[name] = hashlib.sha256(content).hexdigest()
+    common.write_json_ascii(docs / "ARGESIM_Buchstand.json", {"outputs_sha256": outputs})
+    return outputs
+
+
 def _write_minimal_pdf(
     path: Path, page_count: int = 2, *, tag: str = "", changed_page: int | None = None
 ) -> None:
@@ -993,6 +1015,80 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             impact["impacted_appendices"],
         )
 
+    def test_w10_buchstand_requires_all_canonical_outputs(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w10-") as tmp:
+            root = Path(tmp)
+            outputs = _write_w10_buchstand_fixture(root)
+            manifest = root / "docs" / "ARGESIM_Buchstand.json"
+            report = w10_final_release_acceptance._check_buchstand(root)
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(report["artifact_sha256"], outputs)
+            self.assertEqual(report["checked_artifacts"], 6)
+
+            for missing in W10_OUTPUT_NAMES:
+                with self.subTest(missing=missing):
+                    partial = dict(outputs)
+                    del partial[missing]
+                    common.write_json_ascii(manifest, {"outputs_sha256": partial})
+                    report = w10_final_release_acceptance._check_buchstand(root)
+                    self.assertFalse(report["ok"], report)
+                    self.assertIn(
+                        f"Missing required artifact in outputs_sha256: docs/{missing}",
+                        report["errors"],
+                    )
+                    self.assertEqual(report["artifact_sha256"], partial)
+
+    def test_w10_buchstand_validates_required_and_extra_outputs(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w10-") as tmp:
+            root = Path(tmp)
+            extra = "extra.txt"
+            outputs = _write_w10_buchstand_fixture(root, extra)
+            docs = root / "docs"
+            manifest = docs / "ARGESIM_Buchstand.json"
+            report = w10_final_release_acceptance._check_buchstand(root)
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(report["artifact_sha256"], outputs)
+            self.assertEqual(report["checked_artifacts"], 7)
+
+            for name in ("ARGESIM_Band_I_Grundlagen.pdf", "ARGESIM_Bachelor_Rechenlabor.zip", extra):
+                for invalid_sha in (None, "g" * 64):
+                    with self.subTest(name=name, invalid_sha=invalid_sha):
+                        common.write_json_ascii(
+                            manifest, {"outputs_sha256": {**outputs, name: invalid_sha}}
+                        )
+                        report = w10_final_release_acceptance._check_buchstand(root)
+                        self.assertFalse(report["ok"], report)
+                        self.assertIn(f"Invalid SHA-256 for docs/{name}", report["errors"])
+
+                with self.subTest(name=name):
+                    common.write_json_ascii(manifest, {"outputs_sha256": outputs})
+                    path = docs / name
+                    original = path.read_bytes()
+                    path.write_bytes(original.replace(b"Fixture", b"Changed", 1))
+                    report = w10_final_release_acceptance._check_buchstand(root)
+                    self.assertFalse(report["ok"], report)
+                    self.assertTrue(
+                        any(
+                            error.startswith(f"SHA-256 mismatch for docs/{name}:")
+                            for error in report["errors"]
+                        ),
+                        report,
+                    )
+
+                    path.unlink()
+                    report = w10_final_release_acceptance._check_buchstand(root)
+                    self.assertFalse(report["ok"], report)
+                    self.assertNotIn(name, report["artifact_sha256"])
+                    path.write_bytes(original)
+
+            unsafe = "subdir/extra.txt"
+            (docs / unsafe).parent.mkdir()
+            (docs / unsafe).write_bytes((docs / extra).read_bytes())
+            common.write_json_ascii(manifest, {"outputs_sha256": {**outputs, unsafe: outputs[extra]}})
+            report = w10_final_release_acceptance._check_buchstand(root)
+            self.assertFalse(report["ok"], report)
+            self.assertIn(f"Invalid artifact name: {unsafe!r}", report["errors"])
+
     def test_w10_and_run_didactic_gates_cli_and_fixtures(self) -> None:
         help_proc = subprocess.run(
             [sys.executable, "tools/review_workflows/run_didactic_gates.py", "--help"],
@@ -1134,8 +1230,31 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                     }
                 },
             }
+            candidate = Path(tmp) / "w10_candidate"
+            candidate_state = candidate / "state"
+            candidate_sha = "a" * 40
+            expected_outputs = _write_w10_buchstand_fixture(candidate)
+            shutil.copytree(sdir / "findings", candidate_state / "findings")
+            gates_dir = candidate / common.GRAND_REVISION_REL / "gates"
+            for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5:
+                common.write_json_ascii(
+                    gates_dir / f"{gate}_report.json",
+                    {"git_commit": candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"},
+                )
+            manifest_rel = "docs/ARGESIM_Buchstand.json"
+            manifest_sha = common.sha256_file(candidate / manifest_rel)
+            for role in ("critic", "challenger", "auditor", "success_auditor"):
+                common.write_json_ascii(
+                    candidate_state / "reviews" / f"{role}.json",
+                    {
+                        "reviewer_id": f"fixture-{role}", "reviewer_role": role,
+                        "commit_sha": candidate_sha, "verdict": "PASS",
+                        "evidence_sha256": {manifest_rel: manifest_sha},
+                    },
+                )
             with (
                 mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+                mock.patch.object(common, "git_rev_parse", return_value=candidate_sha),
                 mock.patch.object(
                     w10_final_release_acceptance.run_didactic_gates,
                     "evaluate_all_gates",
@@ -1143,21 +1262,25 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 ) as eval_all_mock,
             ):
                 active_verdict = w10_final_release_acceptance.run_w10(
-                    root=ROOT,
-                    state_dir=sdir,
+                    root=candidate,
+                    state_dir=candidate_state,
                     pdf_dir=pdf_dir,
                     w08_matrix_path=alt_matrix,
                     render_root=render_dir,
                     dry_run=False,
                 )
             eval_all_mock.assert_called_once_with(
-                root=ROOT,
-                state_dir=sdir,
+                root=candidate,
+                state_dir=candidate_state,
                 pdf_dir=pdf_dir,
                 w08_matrix_path=alt_matrix,
                 render_root=render_dir,
                 dry_run=False,
             )
+            self.assertTrue(active_verdict["buchstand_check"]["ok"])
+            self.assertEqual(active_verdict["buchstand_check"]["artifact_sha256"], expected_outputs)
+            self.assertTrue(active_verdict["gates_1_to_5"]["ok"])
+            self.assertTrue(active_verdict["findings_closure"]["ok"])
             self.assertEqual(active_verdict["didactic_gates_summary"]["overall_status"], "PASS")
             g8_out = active_verdict["didactic_gates_summary"]["g_did_08"]
             self.assertEqual(g8_out["render_provenance"], "verified")
@@ -1166,10 +1289,12 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(g8_out["render_dpi"], 96)
             self.assertEqual(g8_out["coverage_pct"], 100.0)
             self.assertEqual(active_verdict["w08_provenance"], g8_out)
+            signoffs = active_verdict["adversarial_signoffs"]
+            self.assertEqual(signoffs["signature_status"], "trust_configuration_missing")
             self.assertEqual(
-                active_verdict["adversarial_signoffs"]["signature_status"],
-                "trust_configuration_missing",
+                signoffs["errors"], ["Missing trust configuration for adversarial signoff signatures"]
             )
+            self.assertFalse(signoffs["ok"])
             self.assertEqual(active_verdict["release_verdict"], "FAIL")
 
             # Real W10 CLI --execute with real G-DID-08 fixture evaluation fails closed on
