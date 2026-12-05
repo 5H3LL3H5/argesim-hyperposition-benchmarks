@@ -117,7 +117,7 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 \begin{lstlisting}[language=Python,caption={Zentrale Qualit\"atsgatter, Benchmark-Suite und Nachvollziehbarkeit im Repository.}]
 # 1. Ausfuehren der ARGESIM-Benchmark-Suite (z. B. Smoke- oder Full-Profil):
 #    python3 -m argesim_benchmarks.cli run-suite --profile smoke
-# 2. Ausfuehren der M4-SciML- und MPC-Vergleichsstudien mit Traceability-Manifest:
+# 2. Ausfuehren der SciML- und MPC-Vergleichsstudien mit Traceability-Manifest:
 #    ARGESIM_SCIML_PYTHON=.venv-sciml/bin/python python3 \
 #      -m argesim_benchmarks.experiments.sciml_operator_study
 #    python3 -m argesim_benchmarks.experiments.mpc_crane_study
@@ -161,7 +161,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uf
 \begin{itemize}
   \item \textbf{456er-Archiv:} $224$ bestanden ($49{,}1\,\%$ aller begonnenen, $64{,}0\,\%$ der $350$ numerisch bewerteten L\"aufe), $126$ Budget verfehlt, $13$ falsche Beobachtungszahl, $81$ Zeitlimit, $12$ Solverfehler. Auf \textbf{C05} bestehen $0/57$ unter der regul\"aren Zeit- und Toleranzkonfiguration (erst mit $\mathrm{rtol}=10^{-5}$ bzw.\ $10^{-7}$ liefern \texttt{Radau~IIA} Score $0{,}00630$ / $5{,}07\cdot 10^{-5}$, \texttt{ESDIRK32} $0{,}0889$ / $9{,}47\cdot 10^{-4}$ und \texttt{BDF} $0{,}1755$ / $0{,}00693$ in der 138er-Steifigkeitsstudie, w\"ahrend \texttt{RK23} dreimal das Zeitlimit rei{\ss}t).
   \item \textbf{Leave-One-Model-Out (LOMO) auf 17 gemeinsamen Einstellungen:} In allen 8 Faltungen w\"ahlt die Regel \texttt{RK45} und besteht auf $7/8$ ungesehenen Modellen --- sie scheitert allein am steifen Schaltmodell C05 ($50\,300$ vs.\ $148$/$89$ RHS-Aufrufe bei \texttt{Radau}/\texttt{BDF} auf der steifen Gegenprobe!).
-  \item \textbf{\"Ubrige Reihen und Transferatlas:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden) sowie die 28-Aufgaben-Synthese in \texttt{labs/\allowbreak transferatlas/\allowbreak evaluate.py} (352 endliche Szenarien + $5\,101$ C19R-Raten, Aktionsnetz $538$ vs.\ DP-Optimum $528$ Ablesungen) --- zusammen mit den M2--M4-Verifikations-, Labor- und SciML-Suiten \"uber $1\,500$ gepr\"ufte Konfigurationen.
+  \item \textbf{\"Ubrige Reihen und Transferatlas:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden) sowie die 28-Aufgaben-Synthese in \texttt{labs/\allowbreak transferatlas/\allowbreak evaluate.py} (352 endliche Szenarien + $5\,101$ C19R-Raten, Aktionsnetz $538$ vs.\ DP-Optimum $528$ Ablesungen) --- zusammen mit den Verifikations-, Labor- und SciML-Suiten \"uber $1\,500$ gepr\"ufte Konfigurationen.
 \end{itemize}
 \end{laborbox}
 
@@ -170,7 +170,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uf
   \caption{Synthese aller neun Leitbeispiele (LB-01 bis LB-09) \"uber Band~I, Band~II und Band~III.}
   \label{tab:III_12_leitbeispiele_synthese}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}llXXX@{}}
+  \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{ID} & \textbf{System} & \textbf{Band~I (Modellierung)} & \textbf{Band~II (Solvertechnik)} & \textbf{Band~III (Studien, SciML \& Regelung)} \\
     \midrule
@@ -178,7 +178,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uf
     LB-02 & Elektr.\ Schwingkreis & RC-DAE, Dioden-Schaltgesetz & Steife \texttt{ESDIRK}/\texttt{BDF}, \texttt{LIQSS}, Ereignisklammer & C03/C21-Faltengrenzen, \texttt{Radau}/\texttt{IDAS} (\kapref{ch:III_2}, \kapref{ch:III_3}) \\
     LB-03 & Chem.\ Reaktionen (C01) & Steifigkeit, Atombilanz & Implizite L\"oser, modifiziertes Newton, \texttt{LIQSS-BDF} & Steife Zeitskalentrennung, C15 Taylor-Hybrid-Schranke (\kapref{ch:III_2}, \kapref{ch:III_9}) \\
     LB-04 & Stiftpendel (C07) & DAE Index 3, RATTLE, Saltation & Projektion, \texttt{brentq}-ULP-Schutz, Moduswechsel & C07 8-F\"alle-Matrix (\texttt{cqss1}, \texttt{rk45}), Mittelpunkts-FNO-Hybrid (\kapref{ch:III_3}, \kapref{ch:III_9}) \\
-    LB-05 & Kran mit Last (C13) & Lagrange-ODE, Linearisierung, Seil-DAE (\volref[Kap.~I.2]{I}{ch:I_2}, \volref[I.4]{I}{ch:I_4}, \volref[I.8]{I}{ch:I_8}) & Zustandsloser 5D-Vertrag, ZOH-Ereignisse, QSS-Grenze (\volref[Kap.~II.1]{II}{ch:II_1}, \volref[II.4]{II}{ch:II_4}, \volref[II.5]{II}{ch:II_5}, \volref[II.7]{II}{ch:II_7}) & PBH-Beobachtbarkeit, Kalman-St\"orbeobachter, Offset-free MPC, Fallback (\kapref{ch:III_10}, \kapref{ch:III_11}) \\
+    LB-05 & Kran mit Last (C13) & Lagrange-ODE, Linearisierung, Seil-DAE (\volref[Kap.~I.2]{I}{ch:I_2}, \volref[I.4]{I}{ch:I_4}, \volref[I.8]{I}{ch:I_8}) & Zustandsloser 5D-Vertrag, ZOH-Ereignisse, QSS-Grenze (\volref[Kap.~II.1]{II}{ch:II_1}, \volref[II.4]{II}{ch:II_4}, \volref[II.5]{II}{ch:II_5}, \volref[II.7]{II}{ch:II_7}) & PBH-Beobachtbarkeit \& Steuerbarkeit, Kalman-St\"orbeobachter, Offset-free MPC, Fallback (\kapref{ch:III_10}, \kapref{ch:III_11}) \\
     LB-06 & Sto{\ss}/Kontakt (C12/C21) & Zeno-Akkumulation, Saltation & Ereigniskalender (Ladder/Heap), PDES & C12 (\texttt{QSS2} $36$ Aufrufe), Halm--Posa-Mehrdeutigkeit (\kapref{ch:III_3}) \\
     LB-07 & W\"arme \& Diffusion & MOL, CFL, Parseval, Aliasing & D2Q5/D2Q9, PDES-Partitionierung, C++20 & C19R Brunnen, 10 Neural Operators, POD-ROM-MPC (\kapref{ch:III_4}, \kapref{ch:III_8}, \kapref{ch:III_10}) \\
     LB-08 & Kavit\"at (CP2) & Bilanzgleichungen, Randwerte & \texttt{cavity\_d2q9.cpp}, \texttt{gruppen\_qss34.cpp}, SoA & Ghia-Referenzen, OpenMP/MPI-Skalierung, Residual-FNO (\kapref{ch:III_5}, \kapref{ch:III_6}, \kapref{ch:III_9}) \\

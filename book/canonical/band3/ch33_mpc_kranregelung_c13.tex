@@ -48,7 +48,7 @@ mit
   \mat{B}_c = \begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \\ 4 \end{pmatrix},\quad
   \mat{B}_{d,c} = \begin{pmatrix} 0 \\ 0 \\ 0 \\ \frac{1}{r m_l} \\ 0 \end{pmatrix}.
 \]
-Die horizontale Lastposition betr\"agt $x_{\mathrm{Last}} = \cartx + r\sin\swayalpha \approx \cartx + r\swayalpha$. Bei st\"uckweise konstantem Eingang auf dem Abtastintervall $\dt = 0{,}1\,\unit{s}$ liefert die Blockmatrixexponentialfunktion (\emph{Zero-Order Hold}, ZOH) via Pad\'e(6,6) mit Scaling-and-Squaring exakt die zeitdiskreten Matrizen $(\mat{A}, \mat{B}, \mat{B}_d)$:
+Die horizontale Lastposition betr\"agt $x_{\mathrm{Last}} = \cartx + r\sin\swayalpha \approx \cartx + r\swayalpha$. Bei st\"uckweise konstantem Eingang auf dem Abtastintervall $\dt = 0{,}1\,\unit{s}$ liefert die Blockmatrixexponentialfunktion (\emph{Zero-Order Hold}, ZOH) der exakten Blockmatrix~\eqref{eq:III_11_zoh}, numerisch ausgewertet mittels Pad\'e(6,6)-Approximation und Scaling-and-Squaring, die zeitdiskreten Matrizen $(\mat{A}, \mat{B}, \mat{B}_d)$:
 \begin{equation}
   \exp\!\left(\begin{bmatrix} \mat{A}_c\dt & [\mat{B}_c,\, \mat{B}_{d,c}]\dt \\ \zero & \zero \end{bmatrix}\right)
   = \begin{bmatrix} \mat{A} & [\mat{B},\, \mat{B}_d] \\ \zero & \eye \end{bmatrix},
@@ -57,7 +57,15 @@ Die horizontale Lastposition betr\"agt $x_{\mathrm{Last}} = \cartx + r\sin\swaya
   \label{eq:III_11_zoh}
 \end{equation}
 
-Als lineare Vergleichsbasis vor dem beschr\"ankten MPC-Entwurf dient \texttt{C13AntiSwayLQR} (\texttt{crane\_c13.py}): Die unendliche Zustandsr\"uckf\"uhrung minimiert $\sum_{k=0}^\infty \bigl(\tilde{\statevec{x}}_k\transpose\mat{Q}_{\mathrm{LQR}}\tilde{\statevec{x}}_k + R_{\mathrm{LQR}} u_k^2\bigr)$ mit $\tilde{\statevec{x}}_k = \statevec{x}_k - (\cartx^{\mathrm{ref}}, 0, 0, 0, 0)\transpose$, $\mat{Q}_{\mathrm{LQR}} = \mathrm{diag}(450,\; 25,\; 1200,\; 150,\; 0{,}01)$ und $R_{\mathrm{LQR}} = 0{,}005$ (hohes Winkelgewicht $1200$ zur schnellen Lastpendeld\"ampfung). Die zugeh\"orige diskrete Riccati-L\"osung liefert die R\"uckf\"uhrmatrix
+Als lineare Vergleichsbasis vor dem beschr\"ankten MPC-Entwurf dient der unendlich-horizontige diskrete LQR (\texttt{C13AntiSwayLQR} in \texttt{crane\_c13.py}). F\"ur ein stabilisierbares Paar $(\mat{A}, \mat{B})$ mit Zustandsgewichtung $\mat{Q}_{\mathrm{LQR}} \succeq \zero$ und Stellgewichtung $\mat{R}_{\mathrm{LQR}} \succ \zero$ (sofern $(\mat{A}, \mat{Q}_{\mathrm{LQR}}^{1/2})$ detektierbar ist) minimiert das unbeschr\"ankte Regelgesetz $\ctrlu_k = -\mat{K}_{\mathrm{LQR}}\tilde{\statevec{x}}_k$ die Gesamtkosten $V(\tilde{\statevec{x}}_0) = \sum_{k=0}^\infty (\tilde{\statevec{x}}_k\transpose\mat{Q}_{\mathrm{LQR}}\tilde{\statevec{x}}_k + \ctrlu_k\transpose\mat{R}_{\mathrm{LQR}}\ctrlu_k)$. Nach dem Bellman-Optimalit\"atsprinzip erf\"ullt die quadratische Wertfunktion $V(\tilde{\statevec{x}}) = \tilde{\statevec{x}}\transpose\pterm\tilde{\statevec{x}}$ die \emph{diskrete algebraische Riccati-Gleichung (DARE)}:
+\begin{equation}
+  \pterm = \mat{Q}_{\mathrm{LQR}} + \mat{A}\transpose\pterm\mat{A}
+  - \mat{A}\transpose\pterm\mat{B}\bigl(\mat{R}_{\mathrm{LQR}} + \mat{B}\transpose\pterm\mat{B}\bigr)\inv \mat{B}\transpose\pterm\mat{A},
+  \qquad
+  \mat{K}_{\mathrm{LQR}} = \bigl(\mat{R}_{\mathrm{LQR}} + \mat{B}\transpose\pterm\mat{B}\bigr)\inv \mat{B}\transpose\pterm\mat{A}.
+  \label{eq:III_11_dare}
+\end{equation}
+Gleichung~\eqref{eq:III_11_dare} verbindet LQR und MPC unmittelbar: Im unbeschr\"ankten Inneren f\"allt der endliche Horizont $\horizonN$ mit Endkosten $\tilde{\statevec{x}}_{\horizonN}\transpose\pterm\tilde{\statevec{x}}_{\horizonN}$ exakt mit der unendlichen LQR-R\"uckf\"uhrung $\ctrlu_0^\ast = -\mat{K}_{\mathrm{LQR}}\tilde{\statevec{x}}_0$ zusammen, weil $\pterm$ exakt den fehlenden Restkostenbeitrag ab Schritt $\horizonN$ darstellt. Mit $\tilde{\statevec{x}}_k = \statevec{x}_k - (\cartx^{\mathrm{ref}}, 0, 0, 0, 0)\transpose$, $\mat{Q}_{\mathrm{LQR}} = \mathrm{diag}(450,\; 25,\; 1200,\; 150,\; 0{,}01)$ und $R_{\mathrm{LQR}} = 0{,}005$ (hohes Winkelgewicht $1200$ zur schnellen Lastpendeld\"ampfung) liefert~\eqref{eq:III_11_dare} die R\"uckf\"uhrmatrix
 \[
   \mat{K}_{\mathrm{LQR}} \approx \bigl[\,201{,}23,\;\; 233{,}86,\;\; 1410{,}44,\;\; 765{,}26,\;\; 1{,}5035\,\bigr],
 \]
@@ -71,7 +79,7 @@ Gegeben seien der aktuelle Zustand $\statevec{x}_0$ (bzw.\ seine Sch\"atzung $\h
   \mat{X} = \mat{\Phi}\statevec{x}_0 + \mat{\Gamma}\mat{U} + \mat{\Gamma}_c \statevec{c}_{\mathrm{aff}},
   \label{eq:III_11_stacked}
 \end{equation}
-mit den Blockzeilen $\mat{\Phi}_k = \mat{A}^k$, $\mat{\Gamma}_{k,j} = \mat{A}^{k-1-j}\mat{B}$ ($j < k$, sonst $\zero$) und $\mat{\Gamma}_{c,k} = \sum_{j=0}^{k-1} \mat{A}^j$. Mit der effektiven Zustandsgewichtung $\qmat_{\mathrm{eff}} = \qmat + \mat{C}\transpose\qmat_y\mat{C}$, der aus der diskreten algebraischen Riccati-Gleichung (DARE) bestimmten Endkostenmatrix $\pterm \succ \zero$ (die im unbeschr\"ankten Auslauf die Stabilit\"at garantiert \cite{rawlings2017mpc}), der Stellgewichtung $\rmat \succ \zero$ und der Stellratengewichtung $\rmat_{\Delta u} \succeq \zero$ (Differenzmatrix $\mat{D}\mat{U} - \mat{D}_0\ctrlu_{\mathrm{prev}}$) wird das Optimalsteuerungsproblem
+mit den Blockzeilen $\mat{\Phi}_k = \mat{A}^k$, $\mat{\Gamma}_{k,j} = \mat{A}^{k-1-j}\mat{B}$ ($j < k$, sonst $\zero$) und $\mat{\Gamma}_{c,k} = \sum_{j=0}^{k-1} \mat{A}^j$. Mit der effektiven Zustandsgewichtung $\qmat_{\mathrm{eff}} = \qmat + \mat{C}\transpose\qmat_y\mat{C}$, der aus der DARE~\eqref{eq:III_11_dare} f\"ur $(\mat{A}, \mat{B}, \qmat_{\mathrm{eff}}, \rmat + 10^{-9}\eye_m)$ bestimmten Endkostenmatrix $\pterm \succ \zero$ (die im unbeschr\"ankten Auslauf bzw.\ bei hinreichend langem Horizont mit zul\"assigem Endzustand das Restkosten-Lyapunov-Budget liefert \cite{rawlings2017mpc}), der Stellgewichtung $\rmat \succ \zero$ und der Stellratengewichtung $\rmat_{\Delta u} \succeq \zero$ (Differenzmatrix $\mat{D}\mat{U} - \mat{D}_0\ctrlu_{\mathrm{prev}}$) wird das Optimalsteuerungsproblem
 \begin{align}
   \min_{\mat{U}} \quad & \frac{1}{2}\Bigl[
     (\mat{X} - \mat{X}_{\mathrm{ref}})\transpose \bar{\qmat}(\mat{X} - \mat{X}_{\mathrm{ref}})
@@ -89,12 +97,12 @@ nach Einsetzen von~\eqref{eq:III_11_stacked} zu einem strikt konvexen QP mit sym
   \min_{\mat{U} \in \mathcal{C}_{\mathrm{adm}}} \costJ(\mat{U}) = \frac{1}{2}\mat{U}\transpose\mat{H}\mat{U} + \statevec{g}\transpose\mat{U}.
   \label{eq:III_11_condensed_qp}
 \end{equation}
-Da der Gradient $\nabla\costJ(\mat{U}) = \mat{H}\mat{U} + \statevec{g}$ Lipschitz-stetig mit Konstante $L_H = \lambda_{\max}(\mat{H})$ ist, l\"ost das beschleunigte projizierte Gradientenverfahren (FISTA mit adaptivem Gradienten-Restart) zusammen mit Dykstra-Projektion --- stets ab der urspr\"unglichen ungeklemmten Iterierten initialisiert --- auf die gekoppelten Box- und Ratenmengen $\mathcal{C}_{\mathrm{adm}}$ das QP zuverl\"assig in wenigen Iterationen mit Warmstart aus dem vorigen Takt. Die zugeh\"orige diskrete Riccati-Gleichung (DARE) f\"ur $\pterm$ l\"ost die Referenzimplementierung \"uber die strukturierte Verdopplungsiteration (SDA) samt expliziter Residuums- und Schur-Stabilit\"atspr\"ufung.
+Da der Gradient $\nabla\costJ(\mat{U}) = \mat{H}\mat{U} + \statevec{g}$ Lipschitz-stetig mit Konstante $L_H = \lambda_{\max}(\mat{H})$ ist, l\"ost ein beschleunigtes projiziertes Gradientenverfahren (FISTA) mit Schrittweite $\eta = 1/L_H$ und adaptivem Gradienten-Restart ($\langle \statevec{y}_k - \mat{U}_{k+1},\, \mat{U}_{k+1} - \mat{U}_k\rangle > 0 \implies t \leftarrow 1,\; \statevec{y}_{k+1} \leftarrow \mat{U}_{k+1}$) das kondensierte QP~\eqref{eq:III_11_condensed_qp}. Als \"au{\ss}eres Abbruchkriterium pr\"uft die Referenzimplementierung (\texttt{mpc.py}) $\normt{\mat{U}_{k+1} - \mat{U}_k}{2} \le \varepsilon_{\mathrm{QP}}\max(1, \normt{\mat{U}_{k+1}}{2})$ mit $\varepsilon_{\mathrm{QP}} = 10^{-5}$ und h\"ochstens $40$~\"au{\ss}eren FISTA-Iterationen in \texttt{C13OffsetFreeMPC} (allgemein $120$ und $10^{-7}$), w\"ahrend f\"ur unbeschr\"ankte bzw.\ nur weich ausgangsbeschr\"ankte Probleme ein semiglattes Newton-Verfahren mit Armijo-Liniensuche zum Einsatz kommt. In jedem Projektionsschritt projiziert der Dykstra-Algorithmus --- stets ab der urspr\"unglichen ungeklemmten Iterierten $\statevec{y}_k - \eta\nabla\costJ(\statevec{y}_k)$ mit Null-Dualvariablen initialisiert --- \"uber maximal $25$~innere Iterationen (Abbruch bei Dual- und Primaldifferenz $\le 10^{-9}$, bei Verbleib einer Verletzung $> 10^{-10}$ mit explizitem sequentiellem Box-/Raten-Sweep abgesichert) auf $\mathcal{C}_{\mathrm{adm}}$. Die zugeh\"orige DARE f\"ur $\pterm$ l\"ost die Referenzimplementierung \"uber die strukturierte Verdopplungsiteration (SDA) samt expliziter Residuums- und Schur-Stabilit\"atspr\"ufung.
 
 \subsection{St\"orgr\"o{\ss}ensch\"atzung und Offset-free MPC}
 \label{subsec:III_11_offset_free}
 
-Wirkt auf die reale Anlage eine unbekannte konstante St\"orung $\distvec \neq \zero$ (oder liegt ein station\"arer Modellfehler vor), f\"uhrt ein nominaler Standard-MPC um $\statevec{x}_{\mathrm{ref}} = (\cartx^{\mathrm{ref}}, 0, \dots, 0)\transpose$, $\ctrlu_{\mathrm{ref}} = \zero$ zwangsl\"aufig auf einen bleibenden Regelfehler (\emph{Steady-State Offset}). Um diesen exakt zu beseitigen, erweitert \textbf{Offset-free MPC} \cite{pannocchia2003disturbance,maeder2009offsetfree} den Modellzustand um eine integrierende St\"orgr\"o{\ss}e $\distvec_k \in \R^{n_d}$:
+Wirkt auf die reale Anlage eine unbekannte konstante St\"orung $\distvec \neq \zero$ (oder liegt ein station\"arer Modellfehler vor), f\"uhrt ein nominaler Standard-MPC um $\statevec{x}_{\mathrm{ref}} = (\cartx^{\mathrm{ref}}, 0, \dots, 0)\transpose$, $\ctrlu_{\mathrm{ref}} = \zero$ bei anregender St\"orung im Regelkanal im Allgemeinen auf einen bleibenden Regelfehler (\emph{Steady-State Offset}). Um diesen exakt zu beseitigen, erweitert \textbf{Offset-free MPC} \cite{pannocchia2003disturbance,maeder2009offsetfree} den Modellzustand um eine integrierende St\"orgr\"o{\ss}e $\distvec_k \in \R^{n_d}$:
 \begin{equation}
   \begin{bmatrix} \statevec{x}_{k+1} \\ \distvec_{k+1} \end{bmatrix}
   = \underbrace{\begin{bmatrix} \mat{A} & \mat{B}_d \\ \zero & \eye_{n_d} \end{bmatrix}}_{\mat{A}_{\mathrm{aug}}}
@@ -108,18 +116,18 @@ Wirkt auf die reale Anlage eine unbekannte konstante St\"orung $\distvec \neq \z
 
 \begin{satzbox}[Station\"are Fehlerfreiheit von Offset-free MPC]
 \label{satz:III_11_offset_free}
-Sei $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ nach dem PBH-Kriterium beobachtbar ($n_d \le p_{\mathrm{obs}}$) und besitze das station\"are Zielsystem
+Sei $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ nach dem PBH-Kriterium beobachtbar (notwendig $n_d \le p_{\mathrm{obs}}$), sei der reale station\"are Anlagenversatz durch das St\"ormodell $(\mat{B}_d, \mat{C}_d)$ darstellbar, stimme $\mat{C}_{\mathrm{track}}$ mit der real geregelten Ausgangsgr\"o{\ss}e \"uberein und besitze das station\"are Zielsystem
 \begin{equation}
   \begin{bmatrix} \eye_n - \mat{A} & -\mat{B} \\ \mat{C}_{\mathrm{track}} & \zero \end{bmatrix}
   \begin{bmatrix} \statevec{x}_{\mathrm{ss}} \\ \ctrlu_{\mathrm{ss}} \end{bmatrix}
   = \begin{bmatrix} \mat{B}_d \disthat_k \\ \statevec{y}_{\mathrm{ref}} - \mat{C}_d \disthat_k \end{bmatrix}
   \label{eq:III_11_target_calc}
 \end{equation}
-eine zul\"assige L\"osung mit $\ctrlu_{\mathrm{ss}} \in [\ctrlu_{\min}, \ctrlu_{\max}]$. Ist der geschlossene Regelkreis aus Kalman-Beobachter~\eqref{eq:III_11_augmented} und MPC~\eqref{eq:III_11_mpc_qp} um $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}}, \statevec{c}_{\mathrm{aff}} = \mat{B}_d\disthat_k)$ asymptotisch stabil, dann verschwindet im station\"aren Gleichgewicht der geregelten Ausgangsgr\"o{\ss}e jeder station\"are Versatz exakt: $\lim_{k\to\infty} \statevec{y}_{\mathrm{track}, k} = \statevec{y}_{\mathrm{ref}}$.
+eine zul\"assige L\"osung mit $\ctrlu_{\mathrm{ss}} \in [\ctrlu_{\min}, \ctrlu_{\max}]$. Ist der geschlossene Regelkreis aus Kalman-Beobachter~\eqref{eq:III_11_augmented} und MPC~\eqref{eq:III_11_mpc_qp} um $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}}, \statevec{c}_{\mathrm{aff}} = \mat{B}_d\disthat_k)$ asymptotisch stabil, dann verschwindet im rauschfreien station\"aren Gleichgewicht der geregelten Ausgangsgr\"o{\ss}e jeder station\"are Versatz exakt: $\lim_{k\to\infty} \statevec{y}_{\mathrm{track}, k} = \statevec{y}_{\mathrm{ref}}$.
 \end{satzbox}
 
 \begin{proof}
-Im station\"aren Gleichgewicht des stabilen Beobachters verschwindet die Innovation: $\hat{\statevec{y}}_k = \mat{C}_{\mathrm{obs}}\hat{\statevec{x}}_\infty + \mat{C}_d\disthat_\infty = \statevec{y}_\infty$, und der gesch\"atzte Zustand erf\"ullt $\hat{\statevec{x}}_\infty = \mat{A}\hat{\statevec{x}}_\infty + \mat{B}\ctrlu_\infty + \mat{B}_d\disthat_\infty$. Im QP werden zus\"atzlich etwaige Ausgangsschranken um den gemessenen St\"oranteil $\statevec{y}_{\mathrm{offset}} = \mat{C}_d\disthat_k$ verschoben, w\"ahrend ein semi-glattes Newton-Verfahren mit Armijo-Liniensuche auch eingangsbeschr\"ankte Zielsysteme exakt l\"ost. Da der MPC-Regler im zul\"assigen Inneren auf das Zielpaar $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$ aus~\eqref{eq:III_11_target_calc} regelt, stimmt der Fixpunkt $(\hat{\statevec{x}}_\infty, \ctrlu_\infty)$ bei eindeutiger Zielabbildung mit $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$ \"uberein; aus der zweiten Blockzeile von~\eqref{eq:III_11_target_calc} folgt unmittelbar $\mat{C}_{\mathrm{track}}\hat{\statevec{x}}_\infty + \mat{C}_d\disthat_\infty = \statevec{y}_{\mathrm{ref}}$.
+Im rauschfreien station\"aren Gleichgewicht des konvergenten Beobachters verschwindet die gemessene Innovation: $\hat{\statevec{y}}_{\mathrm{obs},\infty} = \mat{C}_{\mathrm{obs}}\hat{\statevec{x}}_\infty + \mat{C}_d\disthat_\infty = \statevec{y}_{\mathrm{obs},\infty}$, und der gesch\"atzte Zustand erf\"ullt $\hat{\statevec{x}}_\infty = \mat{A}\hat{\statevec{x}}_\infty + \mat{B}\ctrlu_\infty + \mat{B}_d\disthat_\infty$. Im QP werden zus\"atzlich etwaige Ausgangsschranken um den St\"oranteil $\statevec{y}_{\mathrm{offset}} = \mat{C}_d\disthat_k$ verschoben, w\"ahrend ein semiglattes Newton-Verfahren mit Armijo-Liniensuche auch weich ausgangsbeschr\"ankte Zielsysteme exakt l\"ost. Da der MPC-Regler im zul\"assigen Inneren auf das Zielpaar $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$ aus~\eqref{eq:III_11_target_calc} regelt, stimmt der Fixpunkt $(\hat{\statevec{x}}_\infty, \ctrlu_\infty)$ bei eindeutiger Zielabbildung mit $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$ \"uberein; weil die Anlagen- und Modell-Ausgangsabbildungen konsistent sind ($\statevec{y}_{\mathrm{track},\infty} = \mat{C}_{\mathrm{track}}\hat{\statevec{x}}_\infty + \mat{C}_d\disthat_\infty$), folgt aus der zweiten Blockzeile von~\eqref{eq:III_11_target_calc} unmittelbar $\statevec{y}_{\mathrm{track},\infty} = \statevec{y}_{\mathrm{ref}}$. Bei anhaltendem Messrauschen gilt dies analog im Erwartungswert bzw.\ bis auf station\"are Sch\"atzstreuung.
 \end{proof}
 
 \subsection{Neural Operators als Pr\"adiktionsmodelle und Mismatch-Fallback}
@@ -133,10 +141,10 @@ Wird ein gelerntes Surrogatmodell (z.\,B.\ ein kausaler Neural Operator $\mat{X}
 \end{align*}
 mittels geb\"undelter Vorw\"arts-Rollouts (\texttt{batch\_rollout\_fn}), Barzilai--Borwein-Schritt\-wei\-ten\-steu\-e\-rung, Backtracking-Liniensuche und derselben harten Box-/Ratenprojektion. Da ein Surrogat bei unbekannter Nutzlast (z.\,B.\ $3\,m_l = 300\,\unit{kg}$ statt $100\,\unit{kg}$) eine v\"ollig falsche Pendelfrequenz und Verst\"arkung pr\"adiziert, misst der Regler in jedem Takt den Ein-Schritt-Pr\"adiktionsfehler
 \begin{equation}
-  e_{\mathrm{surr}, k} = \normt{\hat{\statevec{x}}_k - \hat{\statevec{x}}_{k|k-1}^{\mathrm{surr}}}{2}.
+  e_{\mathrm{surr}, k} = \normt{\hat{\statevec{x}}_k - \hat{\statevec{x}}_{k|k-1}^{\mathrm{surr}}}{2}
   \label{eq:III_11_surrogate_guard}
 \end{equation}
-\"Uberschreitet $e_{\mathrm{surr}, k}$ eine definierte Schwelle $\tau_{\mathrm{MPC}}$, schaltet die Schutzlogik sofort und ratenbeschr\"ankt auf den verifizierten physikalischen \texttt{C13OffsetFreeMPC} um; w\"ahrend des Surrogatbetriebs verfolgt dessen Schattenbeobachter (\texttt{observe\_only(y\_meas, u\_applied)}) synchron exakt den realen Stellbefehl, sodass der R\"uckfall sto{\ss}frei mit g\"ultiger St\"orsch\"atzung $\disthat_k$ \"ubernimmt.
+(im einheitlichen SI-Zustandsma{\ss}stab von \texttt{C13}; bei allgemein skalierten Anwendungen erfordert diese Norm eine physikalische Zustandsnormierung). \"Uberschreitet $e_{\mathrm{surr}, k}$ eine definierte Schwelle $\tau_{\mathrm{MPC}}$, schaltet die Schutzlogik sofort und ratenbeschr\"ankt auf den verifizierten physikalischen \texttt{C13OffsetFreeMPC} um; w\"ahrend des Surrogatbetriebs verfolgt dessen Schattenbeobachter (\texttt{observe\_only(y\_meas, u\_applied)}) synchron exakt den realen Stellbefehl, sodass der R\"uckfall sto{\ss}frei mit g\"ultiger St\"orsch\"atzung $\disthat_k$ \"ubernimmt.
 
 Zwei methodische Abgrenzungen der Referenzimplementierung (\texttt{build\_c13\_surrogate\_mpc} in \texttt{crane\_c13.py}) sind dabei ausdr\"ucklich festzuhalten:
 \begin{itemize}
@@ -201,7 +209,13 @@ Die unbeschr\"ankte L\"osung $\mat{U}_{\mathrm{unc}} = -\mat{H}\inv\statevec{g}$
 \[
   u_0^\ast \approx +2{,}8241\,\unit{N}, \qquad u_1^\ast \approx -1{,}5404\,\unit{N}.
 \]
-Gilt nun eine harte Stellgrenze $\abs{u_j} \le 1{,}5\,\unit{N}$ und eine Ratenbeschr\"ankung $\abs{u_0 - 0} \le 1{,}0\,\unit{N}$, wird $u_0$ unmittelbar auf $u_0 = +1{,}0\,\unit{N}$ gekappt (und der n\"achste Schritt $u_1$ darf maximal $+2{,}0$ bzw.\ wegen Box $+1{,}5\,\unit{N}$ annehmen).
+Gilt nun eine harte Stellgrenze $\abs{u_j} \le 1{,}5\,\unit{N}$ und eine Ratenbeschr\"ankung $\abs{u_0 - 0} \le 1{,}0\,\unit{N}$, $\abs{u_1 - u_0} \le 1{,}0\,\unit{N}$, so erzwingt die aktive erste Ratenbeschr\"ankung $u_0 = +1{,}0\,\unit{N}$. Damit lautet der zul\"assige Bereich f\"ur den zweiten Schritt sowohl nach unten als auch nach oben $[0{,}0;\, 1{,}5]\,\unit{N}$ (Schnitt aus $u_1 \in [u_0 - 1{,}0;\, u_0 + 1{,}0] = [0{,}0;\, 2{,}0]$ und $\abs{u_1} \le 1{,}5$). Ein blo{\ss}es nachtr\"agliches Kappen der unbeschr\"ankten L\"osung $u_1^\ast = -1{,}5404\,\unit{N}$ (auf $-1{,}5$ oder $0{,}0\,\unit{N}$) w\"are falsch! Vielmehr minimiert das gekoppelte Teilproblem $\frac{1}{2} H_{22} u_1^2 + (H_{12} u_0 + g_1) u_1$ \"uber $u_1 \in [0{,}0;\, 1{,}5]$ mit
+\[
+  u_1^\ast = -\frac{H_{12} u_0 + g_1}{H_{22}}
+  = -\frac{0{,}71875\cdot 1{,}0 - 1{,}25}{0{,}50625}
+  = \frac{0{,}53125}{0{,}50625} = \frac{85}{81} \approx +1{,}049383\,\unit{N} \in [0{,}0;\, 1{,}5],
+\]
+womit sogar das Vorzeichen von $u_1^\ast$ gegen\"uber der unbeschr\"ankten L\"osung kippt! Der Gradient $\nabla\costJ(1{,}0;\, 85/81) \approx (-2{,}083256;\, 0)\transpose$ zeigt streng nach rechts gegen die obere Schranke $u_0 \le 1{,}0$ (positiver KKT-Multiplikator $\mu_{0,\max} = +2{,}083256 > 0$) und verschwindet in der zweiten Komponente --- damit ist $\mat{U}^\ast = (1{,}0;\, 85/81)\transpose$ das eindeutige globale KKT-Optimum.
 
 \medskip\noindent
 \textbf{Teil 2 (Station\"are C13-Zielverschiebung bei Windlast $f_d = -40\,\unit{N}$):} Im Gleichgewicht $\tdot{\statevec{x}} = \zero$ von~\eqref{eq:III_11_c13_cont} f\"ur $\cartx = 3{,}0\,\unit{m}$, $\dot{x}_c = 0$, $\dot{\alpha} = 0$ verschwindet zun\"achst $\dot{f}_c = 0 \implies f_c = u_{\mathrm{ss}}$. Die Winkelgleichung verlangt $\frac{1}{r}\bigl(-g(1 + \frac{m_l}{m_c})\swayalpha_{\mathrm{ss}} - \frac{u_{\mathrm{ss}}}{m_c} + \frac{f_d}{m_l}\bigr) = 0$, w\"ahrend die Katzengleichung $\frac{u_{\mathrm{ss}}}{m_c} + \frac{g m_l}{m_c}\swayalpha_{\mathrm{ss}} = 0$ liefert. Addition beider Terme eliminiert $u_{\mathrm{ss}}/m_c$:
@@ -209,7 +223,7 @@ Gilt nun eine harte Stellgrenze $\abs{u_j} \le 1{,}5\,\unit{N}$ und eine Ratenbe
   -g\,\swayalpha_{\mathrm{ss}} + \frac{f_d}{m_l} = 0
   \implies \swayalpha_{\mathrm{ss}} = \frac{f_d}{m_l g} = \frac{-40\,\unit{N}}{100\,\unit{kg}\cdot 9{,}81\,\unit{m/s^2}} \approx -0{,}040775\,\unit{rad} \; (-2{,}34^\circ),
 \]
-woraus die kompensierende Haltekraft $u_{\mathrm{ss}} = -g m_l \swayalpha_{\mathrm{ss}} = -f_d = +40{,}0\,\unit{N}$ folgt! Ohne St\"ormodell setzt Standard-MPC $u_{\mathrm{ss}} = 0$, sodass die Last den Kran dauerhaft um $0{,}495\,\unit{m}$ vom Sollwert wegzieht.
+woraus im station\"aren Gleichgewicht f\"ur \emph{jeden} stabilen Regler die kompensierende Haltekraft $u_{\mathrm{ss}} = -g m_l \swayalpha_{\mathrm{ss}} = -f_d = +40{,}0\,\unit{N}$ folgt (ohne $+40{,}0\,\unit{N}$ Antriebskraft w\"urde die Katze unter $f_d = -40\,\unit{N}$ wegdriften). Standard-MPC ohne St\"ormodell setzt jedoch die \emph{nominale Zielvorgabe} $\ctrlu_{\mathrm{ref}} = 0$ (sowie $\statevec{c}_{\mathrm{aff}} = \zero$) statt der st\"orkompensierten Vorgabe~\eqref{eq:III_11_target_calc}: Weil er jede Stellkraft $u_k \neq 0$ bestraft, erzwingt das Gleichgewicht im geschlossenen Kreis eine dauerhafte Positionsabweichung von $0{,}4954\,\unit{m}$ ($\cartx^{\mathrm{ss}} = 2{,}5046\,\unit{m}$), damit die Proportionalr\"uckf\"uhrung die physikalisch ben\"otigte Haltekraft $u(25\,\unit{s}) = +40{,}0156\,\unit{N}$ gegen das R\"uckstellgewicht aufbringt!
 \end{rechenbeispiel}
 
 % =============================================================================

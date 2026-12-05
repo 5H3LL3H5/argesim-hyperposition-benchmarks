@@ -375,7 +375,8 @@ if TORCH_AVAILABLE:
             key = (n_lat, l_eff, str(device))
             if key in self._basis_cache:
                 return self._basis_cache[key]
-            # Equispaced colatitude grid theta in (0, pi) with Clenshaw-Curtis weights
+            # Equispaced interior colatitude grid theta in (0, pi) with midpoint/rectangle weights sin(theta) * d_theta
+            # (prototype approximation; published SFNO uses Gauss-Legendre or Chebyshev Clenshaw-Curtis quadrature).
             theta = np.linspace(0.0, np.pi, n_lat + 2)[1:-1]
             cos_t = np.cos(theta)
             sin_t = np.sin(theta)

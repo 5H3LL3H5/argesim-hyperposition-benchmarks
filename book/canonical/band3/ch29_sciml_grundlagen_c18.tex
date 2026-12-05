@@ -144,7 +144,7 @@ Wie stark ein struktureller induktiver Bias die Daten- und Extrapolationsg\"ute 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_07_sciml_c18_ident.pdf}
-  \caption{SciML-Systemidentifikation an ARGESIM~C18. \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen auf dem 100-Hz- bzw.\ 5-Hz-Raster aus \texttt{m4\_sciml\_operator\_study.json} im Vergleich zu den Literaturwerten (graue Balken). Das dynamische ANN f\"allt im Vergleich zur Literatur deutlich ab.}
+  \caption{SciML-Systemidentifikation an ARGESIM~C18. \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen aus der auf $5\,\unit{Hz}$ unterabgetasteten Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}, im Unterschied zu den $100$-Hz-Referenzl\"aufen in \tabref{tab:appD_c18}) gegen Literaturmarken (graue Balken).}
   \label{fig:III_07}
 \end{figure}
 
@@ -250,8 +250,8 @@ tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
 \label{sec:III_7_labor}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor C18: Digitale 100-Hz-Rekonstruktion vs.\ kausales FNO und M4-Studie]
-Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_benchmarks/} und der M4-Studie (\texttt{docs/quality/grand\_revision/traceability/data/m4\_sciml\_operator\_study.json}) liegen zwei komplement\"are Messreihen vor:
+\begin{laborbox}[Rechenlabor C18: Digitale 100-Hz-Rekonstruktion vs.\ kausales FNO und SciML-Studie]
+Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_benchmarks/} und der SciML-Vergleichsstudie (\texttt{docs/quality/grand\_revision/traceability/data/m4\_sciml\_operator\_study.json}) liegen zwei komplement\"are Messreihen vor:
 
 \begin{center}
 \scriptsize
@@ -267,9 +267,9 @@ Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_
   Kausales FNO (64-Punkt-Fenster, 12 Moden) & $0{,}02465$ & $0{,}04491$ & $0{,}99178$ & Anhang~D (\tabref{tab:appD_c18}) \\
   ARX + kausales Residual-FNO & $0{,}02128$ & $0{,}04833$ & $0{,}99043$ & Anhang~D (\tabref{tab:appD_c18}) \\
   \midrule
-  ARX (5-Hz-Subsampling, M4-Diagnose) & --- & --- & $0{,}94916$ & M4 \texttt{c18\_identification\_gap} \\
-  Paralleles ANN (5-Hz-Subsampling, M4) & --- & --- & $0{,}95068$ & M4 \texttt{c18\_identification\_gap} \\
-  Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz, M4) & --- & --- & $0{,}50680$ / $0{,}57014$ & M4 \texttt{c18\_identification\_gap} \\
+  ARX (5-Hz-Subsampling, Diagnose) & --- & --- & $0{,}94916$ & \texttt{c18\_identification\_gap} \\
+  Paralleles ANN (5-Hz-Subsampling) & --- & --- & $0{,}95068$ & \texttt{c18\_identification\_gap} \\
+  Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz) & --- & --- & $0{,}50680$ / $0{,}57014$ & \texttt{c18\_identification\_gap} \\
   \bottomrule
 \end{tabularx}
 \end{center}
@@ -278,11 +278,11 @@ Zur Pr\"ufung von \texttt{c18\_nonlinear\_identification.py}, \texttt{labs/fno\_
 \begin{enumerate}
   \item Auf dem 100-Hz-Gitter \"ubertreffen die kausalen Fourier-Fenster-Operatoren (RMSE $0{,}04491$ bzw.\ $0{,}04266$ in der Bandstudie) sowohl das neu identifizierte ARX ($0{,}11732$) als auch das rekurrente ANN ($0{,}11937$) deutlich, weil die explizite 64-Schritt-Vergangenheit ($0{,}64\,\unit{s}$) die Muskelhysterese direkt ohne Fehlerakkumulation abliest.
   \item Das rekurrente ANN f\"allt von einem niedrigen Trainings-RMSE ($0{,}03492$) auf $0{,}11937$ in der Validierung ab --- ein klares Zeichen f\"ur \"Uberanpassung auf einer einzigen Trainingskurve.
-  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz vs.\ 5-Hz-M4-Subsampling):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} bleiben als externes Archivierungsproblem unzug\"anglich; s\"amtliche Rechnungen im oberen Tabellenblock st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten 100-Hz-Spuren (\texttt{c18\_digitized\_data(sampling\_hz=100)}, SHA-256 \texttt{af31e3a2...}), w\"ahrend \texttt{negative\_results.c18\_identification\_gap} in M4 dieselben digitalisierten 100-Hz-PDF-Spuren zus\"atzlich auf \texttt{sampling\_hz=5} unterabtastet (deshalb dort $r = 0{,}507 / 0{,}570$). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
+  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz vs.\ 5-Hz-Subsampling):} Die urspr\"unglichen bin\"aren C18-Messdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} bleiben als externes Archivierungsproblem unzug\"anglich; s\"amtliche Rechnungen im oberen Tabellenblock st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten 100-Hz-Spuren (\texttt{c18\_digitized\_data(sampling\_hz=100)}, SHA-256 \texttt{af31e3a2...}), w\"ahrend \texttt{negative\_results.c18\_identification\_gap} in der SciML-Vergleichsstudie dieselben digitalisierten 100-Hz-PDF-Spuren zus\"atzlich auf \texttt{sampling\_hz=5} unterabtastet (deshalb dort $r = 0{,}507 / 0{,}570$). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
 \end{enumerate}
 
 \medskip\noindent
-\textbf{3. Physik-Terme und Physik-Layer an der Saite (\texttt{labs/fno\_benchmarks/}):}
+\textbf{2. Physik-Terme und Physik-Layer an der Saite (\texttt{labs/fno\_benchmarks/}):}
 Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektur untersucht die Saitenstudie ($u_{tt} = s\,u_{xx}$, $L = 1\,\unit{m}$, Sollwert $c = 1{,}25\,\unit{m/s}$, $h = 0{,}025\,\unit{s}$, 129 Gitterpunkte) drei aufeinander aufbauende Evidenzschritte \cite{li2024pino,yin2021aphinity}:
 \begin{itemize}
   \item \emph{Wellengesetz-Auswahl ($\gamma_p(\kappa_k L)^p a$, $p \in \{0, 2, 4\}$) und Parameteridentifikation:} Auf ungeraden Moden angepasst und auf geraden Moden gegen gleichverteiltes Rauschen ($\pm 0{,}20\,\unit{m/s^2}$, RMS $\approx 0{,}1155\,\unit{m/s^2}$) gepr\"uft, erzielt $p = 2$ im Median $0{,}11403\,\unit{m/s^2}$ gegen\"uber $1{,}62874$ ($p=0$) und $1{,}72070\,\unit{m/s^2}$ ($p=4$). Die gemeinsame Ausgleichssteigung liefert $c_{\mathrm{fit}} \in [1{,}24443;\, 1{,}25067]\,\unit{m/s}$ und senkt am Dreiecksknick bei $t = 0{,}83\,\unit{s}$ den Fehler gegen\"uber 16 freien Modensteigungen von $1{,}2507\,\%$ auf $0{,}4763\,\%$ ($0{,}19\,\unit{s}$: $0{,}8448\,\% \to 0{,}7053\,\%$).

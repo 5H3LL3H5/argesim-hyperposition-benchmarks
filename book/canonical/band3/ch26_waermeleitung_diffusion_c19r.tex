@@ -25,7 +25,7 @@ F\"ur die reine W\"arme- oder Konzentrationsdiffusion in zwei gekoppelten Schich
   \pderiv{u_2}{t} = \kappa_2 \Delta u_2 + \alpha_c (u_1 - u_2).
   \label{eq:III_4_coupled_diff}
 \end{equation}
-Bei der r\"aumlichen Finite-Volumen-Diskretisierung auf einem gleichf\"ormigen Gitter der Weite $\dx$ verkn\"upft jede Zelle exakt die Nachbarfl\"usse; die Eigenwerte des diskreten Laplace-Operators skalieren mit $-\kappa/\dx^2$, w\"ahrend der Kopplungsterm Steifigkeit genau dann erzeugt, wenn $\alpha_c \gg \kappa / L^2$.
+Bei der r\"aumlichen Finite-Volumen-Diskretisierung auf einem gleichf\"ormigen Gitter der Weite $\dx$ verkn\"upft jede Zelle exakt die Nachbarfl\"usse; die Eigenwerte des diskreten Laplace-Operators skalieren mit $-\kappa/\dx^2$, w\"ahrend der Kopplungsterm Steifigkeit genau dann erzeugt, wenn $\alpha_c \gg \kappa / L^2$. F\"ur ein r\"aumlich homogenes Ausgangspaar $(u_1(0), u_2(0)) = (1, 0)$ verschwinden die Laplace-Terme ($\Delta u_k = 0$), sodass die Kopplung exakt gem\"a{\ss} $\frac{\mathrm{d}}{\mathrm{d}t}(u_1 - u_2) = -2\alpha_c(u_1 - u_2)$ auf den Ausgleichswert $u_1(\infty) = u_2(\infty) = \frac{1}{2}$ relaxiert (\kapref{ch:III_8} verallgemeinert dies auf 2D-Sinusmoden).
 
 \subsection{2D-Advektions-Dispersions-Gleichung und Green-Kern f\"ur C19R}
 \label{subsec:III_4_green_kern}
@@ -37,7 +37,7 @@ Im zweidimensionalen Grundwasserleiter der M\"achtigkeit $b$, effektiver Porosit
     - \eta b \lambda c + \dot{m}\, \delta(x - x_0)\delta(y - y_0),
   \label{eq:III_4_c19r_pde}
 \end{equation}
-mit longitudinalem bzw.~transversalem Dispersionskoeffizienten $D_x = \alpha_L v_x$, $D_y = \alpha_T v_x$, Abbaurate $\lambda \ge 0$ und konstanter Massenrate $\dot{m}$ am Quellort $(x_0, y_0) = (0, 0)$. Auf der unberandeten Ebene existiert f\"ur $c(x, y, 0) = 0$ die geschlossene Green-Integraldarstellung
+mit longitudinalem bzw.~transversalem Dispersionskoeffizienten $D_x = \alpha_L v_x$, $D_y = \alpha_T v_x$, Abbaurate $\lambda \ge 0$ und konstanter Massenrate $\dot{m}$ am Quellort $(x_0, y_0) = (0, 0)$. Der kanonische Parametersatz von ARGESIM~C19R (\texttt{c19\_groundwater.py}) lautet: Porosit\"at $\eta = 0{,}25$, Aquiferm\"achtigkeit $b = 10\,\unit{m}$ ($\eta b = 2{,}5\,\unit{m^3/m^2}$), Abstandsgeschwindigkeit $v_x = 10^{-5}\,\unit{m/s} = 0{,}864\,\unit{m/d}$, isotrope Dispersivit\"at $\alpha_L = \alpha_T = 0{,}05\,\unit{m}$ (also $D_x = D_y = 5\cdot 10^{-7}\,\unit{m^2/s} = 0{,}0432\,\unit{m^2/d}$), Massenrate $\dot{m} = 2{,}0\,\unit{mg/s} = 172\,800\,\unit{mg/d}$ sowie $\lambda = 10^{-6}\ln(10)\,\unit{s}^{-1}$ in der Zerfallsvariante ($\lambda = 0$ im Erhaltungssatz). Auf der unberandeten Ebene existiert f\"ur $c(x, y, 0) = 0$ die geschlossene Green-Integraldarstellung
 \begin{equation}
   c(x, y, t) = \frac{\dot{m}}{\eta b} \int_{0}^{t}
   \frac{\exp(-\lambda a)}{4\pi a \sqrt{D_x D_y}}
@@ -77,7 +77,7 @@ die drei-Punkt-Gewichte $(1 + \Pe_h/2)\, c_{i-1} - 2 c_i + (1 - \Pe_h/2)\, c_{i+
 \subsection{TVD-Flussbegrenzer, Positivit\"atsbedingung und RK4-Gegenbeispiel}
 \label{subsec:III_4_tvd}
 
-Zur Kombination hoher Genauigkeit in glatten Bereichen mit Monotonie an steilen Fronten begrenzt das Total-Variation-Diminishing-(TVD)-Verfahren \cite{leveque2002fvm,knobloch2024convex} die Zellwandrekonstruktion \"uber einen nichtlinearen Limiter $\psi(r)$ (z.~B.~Minmod oder Sweby/Van-Leer). Mit TVD-Upwind-Rekonstruktion garantiert ein expliziter Euler-Schritt der Schrittweite $h$ strikte Positivit\"at $c_i^{n+1} \ge 0$ unter der hinreichenden CFL-Diffusions-Schranke
+Zur Kombination hoher Genauigkeit in glatten Bereichen mit Monotonie an steilen Fronten begrenzt das Total-Variation-Diminishing-(TVD)-Verfahren \cite{leveque2002fvm,knobloch2024convex} die Zellwandrekonstruktion \"uber einen nichtlinearen Limiter $\psi(r) \in [0, 2]$ (f\"ur Sweby-kompatible Limiter mit $\psi(r) \le \min(2r, 2)$, z.~B.~Minmod $\psi(r) = \max(0, \min(1, r)) \in [0, 1]$). Mit $c_{i+1/2} = c_i + \frac{1}{2}\psi(r_i)(c_{i+1} - c_i) = c_i + \frac{1}{2}\frac{\psi(r_i)}{r_i}(c_i - c_{i-1})$ lautet der konservative FVM-Advektionsflussabzug $(c_{i+1/2} - c_{i-1/2})/\dx = \bigl(1 + \frac{1}{2}\frac{\psi(r_i)}{r_i} - \frac{1}{2}\psi(r_{i-1})\bigr)(c_i - c_{i-1})/\dx$. Da $\psi(r_i)/r_i \le 2$ und $\psi(r_{i-1}) \ge 0$ gelten, liegt der effektive Advektions-Koeffizient vor $c_i$ h\"ochstens bei $2 v_x/\dx$; zusammen mit der zentralen 2D-Dispersion $\frac{2 D_x}{\dx^2} + \frac{2 D_y}{\dy^2}$ und dem Zerfall $\lambda_{\max}$ bleibt jeder Koeffizient der Konvexkombination nichtnegativ ($c_i^{n+1} \ge 0$) unter der hinreichenden CFL-Diffusions-Schranke
 \begin{equation}
   h \left( \frac{2 v_x}{\dx} + \frac{2 D_x}{\dx^2} + \frac{2 D_y}{\dy^2} + \lambda_{\max} \right) \le 1.
   \label{eq:III_4_positivity}
@@ -96,7 +96,7 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \begin{enumerate}
   \item \textbf{Feste Zellmitten (\emph{fixed centers}) vs.~feste Zellkanten (\emph{fixed faces})}: Liegt der Quell- und Sensorpunkt fest in Zellzentren ($17\times 9 \to 33\times 17 \to 65\times 33$), konvergiert der Sensorwert monoton auf $45\,440{,}70\,\text{mg/m}^3$ ($0{,}931\,\%$ Restabweichung; auf erweitertem Gebiet bis $0{,}125\,\text{m}$ sogar $45\,085{,}52\,\text{mg/m}^3$ bzw.~$0{,}16\,\%$). Bei festen Zellkanten ($17\times 9 \to 34\times 18 \to 68\times 36$) liegt der Punkt bei gerader Zellzahl auf Kanten, was eine bilineare Interpolation erzwingt und zu Oszillationen ($48\,677{,}18 \to 41\,471{,}80 \to 44\,134{,}39\,\text{mg/m}^3$, $1{,}97\,\%$ Abstand) f\"uhrt.
   \item \textbf{Aufgeweiteter Quellstencil}: Verteilt man die Punktquelle mit Gewichten $(1/4,\, 1/2,\, 1/4)$ auf die Querachse, verschwinden bilineare Ausrei{\ss}er von $-1\,190{,}48\,\text{mg/m}^3$.
-  \item \textbf{Subgrid-Mittelung und Peaceman-Radius}: Mittelt man den exakten kontinuierlichen Green-Kern \glref{eq:III_4_green} direkt \"uber die Sensorzelle, erh\"alt man $44\,104{,}47\,\text{mg/m}^3$ -- die Differenz zu $45\,021{,}62\,\text{mg/m}^3$ ist somit gr\"o{\ss}tenteils ein reiner Zellmittelungs- statt eines Integrationsfehlers! F\"ur echte Bohrloch- und Quellbedingungen verkn\"upft die Peaceman-Formel \cite{peaceman1978well} den Blockwert mit dem physikalischen Brunnenradius $r_w$:
+  \item \textbf{Subgrid-Mittelung und Peaceman-Radius}: Mittelt man den exakten kontinuierlichen Green-Kern \glref{eq:III_4_green} direkt \"uber die Sensorzelle, erh\"alt man $44\,104{,}47\,\text{mg/m}^3$ -- die Differenz zu $45\,021{,}62\,\text{mg/m}^3$ ist somit gr\"o{\ss}tenteils ein reiner Zellmittelungs- statt eines Integrationsfehlers! F\"ur echte Bohrloch- und Quellbedingungen verkn\"upft die Peaceman-Formel \cite{peaceman1978well} analog den Zellblockwert mit dem physikalischen Brunnenradius $r_w$ (im Druckfeld $p$ bzw.\ entsprechend im station\"aren radialsymmetrischen Konzentrationsabfall $c_{\mathrm{Block}} - c_{\mathrm{Brunnen}} = \frac{\dot{m}}{2\pi \eta b \sqrt{D_x D_y}}\ln(r_e/r_w)$):
   \begin{equation}
     p_{\text{Block}} - p_{\text{Brunnen}} = \frac{\mu Q}{2\pi k b} \ln\!\left(\frac{r_e}{r_w}\right), \qquad
     r_e \approx 0{,}2\,\dx \;\text{(quadratisches Gitter)}.
@@ -119,7 +119,7 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \section[Geometrische Intuition: Fahne, P\'eclet und Verankerung]{Geometrische Intuition: Schadstofffahne, P\'eclet-Zahl und Gitterverankerung}
 \label{sec:III_4_intuition}
 
-\abbref{fig:III_04} veranschaulicht das Zusammenspiel von Advektion, transversaler Dispersion und r\"aumlicher Aufl\"osung am Querschnitt $x = 50\,\text{m}$. Mit zunehmender Zeit ($t = 50, 100, 150\,\text{d}$) wandert das Konzentrationsmaximum stromabw\"arts vorbei, w\"ahrend sich die glockenf\"ormige Querverteilung gem\"a{\ss} $\sigma_y = \sqrt{2 D_y t}$ symmetrisch um $y = 0$ verbreitert. In der rechten Konvergenzkurve sinken relativer $L_2$-Fehler und Scheitelfehler \"uber $\dx = 8, 4, 2\,\text{m}$ glatt ab --- solange Quelle und Sensor unter \emph{fixed centers} fest in Zellmittelpunkten liegen statt bei geraden Zellzahlen auf Kanten zu springen.
+\abbref{fig:III_04} veranschaulicht das Zusammenspiel von Advektion, transversaler Dispersion und r\"aumlicher Aufl\"osung am Querschnitt $x = 50\,\text{m}$. Mit zunehmender Zeit ($t = 50, 100, 150\,\text{d}$) wandert das Konzentrationsmaximum stromabw\"arts vorbei, w\"ahrend sich die glockenf\"ormige Querverteilung gem\"a{\ss} $\sigma_y = \sqrt{2 D_y t}$ symmetrisch um $y = 0$ verbreitert. In der rechten Konvergenzkurve (\texttt{c19\_task\_a} mit festen Vorgabegittern $10\times 6$, $19\times 11$ und $36\times 21$ f\"ur $\dx = 8, 4, 2\,\text{m}$) f\"allt der relative $L_2$- und Scheitelfehler von $\dx = 8\,\text{m}$ auf $\dx = 4\,\text{m}$ ab, steigt bei $\dx = 2\,\text{m}$ ($36\times 21$) jedoch leicht an --- genau wegen des hier erkl\"arten Quellenversatz-Artefakts, weil $(0,0)$ und $(50,0)$ bei der geraden Zellzahl $N_x = 36$ nicht mehr exakt auf Zellmitten liegen! Erst eine konsequente \emph{Fixed-Center}-Folge ungerader Gitter zeigt glatten monotonen Abfall.
 
 \bookfigure[0.96]{../../figures/band3/fig_III_04_c19r_groundwater.pdf}{ARGESIM C19R Grundwassertransport: Querprofile bei $x = 50\,\text{m}$ f\"ur $t = 50,\, 100,\, 150\,\text{d}$ (links, analytisch vs.~MoL $\dx = 4\,\text{m}$) sowie Gitterkonvergenz $\dx = 8,\, 4,\, 2\,\text{m}$ (rechts, relativer $L_2$- und Scheitelfehler).}{fig:III_04}
 
@@ -152,9 +152,9 @@ F\"ur das 1D-Randwertproblem $v_x c' = D_x c''$ auf zwei Zellen ($x_0 = 0, x_1 =
 \end{enumerate}
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}[Positivit\"ats-Schrittweite nach \glref{eq:III_4_positivity}]
+\begin{rechenbeispiel}[Positivit\"ats-Schrittweite nach \glref{eq:III_4_positivity} (anisotrope Testvariante)]
 \label{bsp:III_4_step_bound}
-Auf einem C19R-Gitter mit $\dx = \dy = 1{,}0\,\text{m}$, $v_x = 0{,}864\,\text{m/d}$, $D_x = 0{,}864\,\text{m}^2/\text{d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$ und $\lambda = 0$ lautet die Rate in \glref{eq:III_4_positivity}:
+Auf einer anisotropen 20:1-Testvariante mit $\dx = \dy = 1{,}0\,\text{m}$, $v_x = 0{,}864\,\text{m/d}$, $D_x = 0{,}864\,\text{m}^2/\text{d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$ und $\lambda = 0$ (im isotropen C19R-Standard gilt $D_x = D_y = 0{,}0432\,\text{m}^2/\text{d}$) lautet die Rate in \glref{eq:III_4_positivity}:
 \[
   R_{\max} = \frac{2 \cdot 0{,}864}{1{,}0} + \frac{2 \cdot 0{,}864}{1{,}0^2} + \frac{2 \cdot 0{,}0432}{1{,}0^2}
   = 1{,}728 + 1{,}728 + 0{,}0864 = 3{,}5424\,\text{d}^{-1}.
@@ -173,7 +173,7 @@ In einer Blockzelle der Kantenl\"ange $\dx = 2{,}0\,\text{m}$ sitzt ein Injektio
 
 Das folgende Python-Skript implementiert sowohl die hochgenaue Quadratur des analytischen Green-Kerns \glref{eq:III_4_green} als auch den 1D/2D-Minmod-TVD-Schritt f\"ur den direkten Vergleich beider Welten.
 
-\begin{lstlisting}[language=Python,caption={Analytischer Green-Kern und Minmod-TVD-Schritt fuer C19R in Python.}]
+\begin{lstlisting}[language=Python,caption={Analytischer Green-Kern und Minmod-TVD-Schritt f\"ur C19R in Python.}]
 import math
 from typing import List
 
@@ -213,18 +213,21 @@ def minmod(r: float) -> float:
 
 
 def tvd_advection_1d_rhs(c: List[float], vx: float, dx: float, disp_x: float) -> List[float]:
-    """Conservative 1D Minmod-TVD advection + central diffusion right-hand side."""
+    """Conservative 1D Minmod-TVD advection + central diffusion (zero-inflow left, zero-gradient outflow)."""
     n = len(c)
     flux = [0.0] * (n + 1)
     eps = 1.0e-15
     for i in range(1, n):
         slope_l = c[i] - c[i - 1]
-        slope_prev = (c[i - 1] - c[i - 2]) if i >= 2 else slope_l
-        r = slope_prev / (slope_l + eps) if abs(slope_l) > eps else 0.0
+        if i >= 2 and abs(slope_l) > eps:
+            r = (c[i - 1] - c[i - 2]) / (slope_l + eps)
+        else:
+            r = 0.0  # First-order upwind at inlet cell face i = 1
         c_face = c[i - 1] + 0.5 * minmod(r) * slope_l
         adv = vx * c_face
         diff = -disp_x * (c[i] - c[i - 1]) / dx
         flux[i] = adv + diff
+    flux[n] = vx * c[-1]  # Free zero-gradient outflow (prevents boundary mass pile-up)
     return [(flux[i] - flux[i + 1]) / dx for i in range(n)]
 \end{lstlisting}
 
@@ -236,7 +239,7 @@ Die 1D/2D-TVD-Referenzl\"aufe von~C19R, die exakte Green-Quadratur sowie die Sen
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_4_experimente}
 
-Die in \abbref{fig:III_04} eingef\"uhrte Task-A-Validierung auf dem Str\"omungsquerschnitt bei $x = 50\,\text{m}$ best\"atigt die r\"aumliche Konvergenz f\"ur $\dx = 8,\, 4,\, 2\,\text{m}$ sowohl im relativen $L_2$-Profilfehler als auch im Scheitelfehler bei $y = 0$.
+Die in \abbref{fig:III_04} gezeigte Task-A-Validierung auf dem Str\"omungsquerschnitt bei $x = 50\,\text{m}$ belegt in Panel~A die enge \"Ubereinstimmung von MoL ($\dx = 4\,\text{m}$) und analytischem Green-Kern f\"ur $t = 50, 100, 150\,\text{d}$; Panel~B demonstriert zugleich die Empfindlichkeit gegen\"uber gerader Zellzahlverankerung bei $\dx = 2\,\text{m}$, w\"ahrend \tabref{tab:III_4_grid_convergence} die saubere monotone Verfeinerung unter \emph{fixed centers} bis $65\times 33$ dokumentiert.
 
 F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t = 10\,\text{d}$ (analytische Punktreferenz $45\,021{,}6231\,\text{mg/m}^3$, Green-Zellmittel $44\,104{,}47\,\text{mg/m}^3$) fasst \tabref{tab:III_4_grid_convergence} die systematische Verfeinerung unter \emph{fixed centers} und \emph{fixed faces} zusammen.
 
@@ -301,7 +304,7 @@ In einem 1D-Aquifer str\"omt Wasser mit $v_x = 1{,}2\,\text{m/d}$ bei Dispersion
 
 \begin{aufgabe}[Transfer]{Explizite Positivit\"atsschranke f\"ur 2D-Transport}
 \label{ex:III_4_2}
-Gegeben sei ein quadratisches C19R-Gitter mit $\dx = \dy = 2{,}0\,\text{m}$, $v_x = 0{,}864\,\text{m/d}$, $D_x = 0{,}864\,\text{m}^2/\text{d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$ und Abbaurate $\lambda = 0{,}02\,\text{d}^{-1}$. Berechnen Sie die maximal zul\"assige Zeitschrittweite $h_{\max}$ f\"ur einen garantiert nichtnegativen Euler-TVD-Schritt nach \glref{eq:III_4_positivity}. \loesungsverweis{sol:III_4_2}
+Gegeben sei ein quadratisches Gitter mit $\dx = \dy = 2{,}0\,\text{m}$ in der anisotropen 20:1-Testvariante ($v_x = 0{,}864\,\text{m/d}$, $D_x = 0{,}864\,\text{m}^2/\text{d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$, Abbaurate $\lambda = 0{,}02\,\text{d}^{-1}$). Berechnen Sie die maximal zul\"assige Zeitschrittweite $h_{\max}$ f\"ur einen garantiert nichtnegativen Euler-TVD-Schritt nach \glref{eq:III_4_positivity}. \loesungsverweis{sol:III_4_2}
 \end{aufgabe}
 
 \begin{aufgabe}[Transfer]{Quellskalierung und Gitterverfeinerung}

@@ -28,7 +28,7 @@ Die zw\"olf Kapitel von Band~III gliedern sich in zwei klar strukturierte B\"oge
   \item \textbf{Teil~1 --- ARGESIM-Vergleichsstudien und Hochleistungssimulation (\kapref{ch:III_1}--\kapref{ch:III_6}):}
   Evidenzbasierte Vergleichsmethodik und kombinatorische Methodenwahl (\kapref{ch:III_1}), klassische kontinuierliche und unstetige ARGESIM-Benchmarks~C01--C21 (\kapref{ch:III_2}), ereignisdiskrete und hybride Regelungsmodelle~C02--C22 (\kapref{ch:III_3}), Grundwasser- und Diffusionsmodellierung~C19R (\kapref{ch:III_4}), Kavit\"atsstr\"omung~CP2 mit D2Q9-LBM, QSS und Hankel-Kopplung (\kapref{ch:III_5}) sowie systematische Mehrkern-, PDES- und Cluster-Parallelisierungsstudien (\kapref{ch:III_6}).
   \item \textbf{Teil~2 --- Lernbasierte Simulationsverfahren, Modellreduktion und Regelung (\kapref{ch:III_7}--\kapref{ch:III_12}):}
-  Scientific Machine Learning und Systemidentifikation an~C18 (\kapref{ch:III_7}), neuronale Operatoren (DeepONet, FNO, PINO) und modale Surrogate f\"ur PDEs (\kapref{ch:III_8}), Fehleranalyse, Out-of-Distribution-Robustheit, konforme Unsicherheitsquantifizierung und hybride L\"oserkopplung (\kapref{ch:III_9}), POD-/Galerkin-Modellreduktion und Kalman-/Luenberger-Zustandssch\"atzung (\kapref{ch:III_10}), Offset-free MPC am Portalkran~C13 (\kapref{ch:III_11}) sowie die Gesamtmethodenwahl samt offenen Forschungsfragen (\kapref{ch:III_12}).
+  Scientific Machine Learning und Systemidentifikation an~C18 (\kapref{ch:III_7}), alle zehn Neural-Operator-Klassen (\texttt{FNO}, \texttt{TFNO}, \texttt{SFNO}, \texttt{UNO}, \texttt{UQNO}, \texttt{FNOGNO}, \texttt{GINO}, \texttt{LocalNO}, \texttt{CoDA-NO} sowie physikstrukturierte/modale Operatoren) nebst \texttt{DeepONet}/\texttt{PINO} (\kapref{ch:III_8}), Fehleranalyse, Out-of-Distribution-Robustheit, konforme Unsicherheitsquantifizierung und hybride L\"oserkopplung (\kapref{ch:III_9}), POD-/Galerkin-Modellreduktion und Kalman-/Luenberger-Zustandssch\"atzung (\kapref{ch:III_10}), Offset-free MPC am Portalkran~C13 (\kapref{ch:III_11}) sowie die Gesamtmethodenwahl samt offenen Forschungsfragen (\kapref{ch:III_12}).
 \end{itemize}
 
 Die ausf\"uhrlichen, Schritt f\"ur Schritt nachrechenbaren Musterl\"osungen zu allen \"Ubungsaufgaben von Band~III stehen im Anhang~E (unterteilt in die Kapitel~III.1--III.6 und III.7--III.12).
@@ -66,11 +66,11 @@ Wie Band~I und Band~II verbindet jedes Kapitel in Band~III dieselbe inhaltliche 
     \toprule
     \textbf{ID} & \textbf{System} & \textbf{Schwerpunkt in Band~III} \\
     \midrule
-    LB-01 & Feder-Masse-D\"ampfer & Aktivierungsfehler-Metrik ($\text{RMSE}/\sigma_y$), Dolan--Mor\'e-Profile (\kapref{ch:III_1}), Physik-Schichten und UQ (\kapref{ch:III_7}, \kapref{ch:III_9}) \\
-    LB-02 & Schwingkreis / C21 & Dioden-Fold-Verzweigung und st\"uckweise glatte Ereignisse (\kapref{ch:III_2}), Steifheitsgrenzen (\kapref{ch:III_12}) \\
-    LB-03 & Lithium-Cluster (C01) & Steife Rekombinationsdynamik, BDF/Radau/LIQSS-Vergleich (\kapref{ch:III_2}), identifizierende Datenselektion \\
-    LB-04 & Stiftpendel (C07) & Index-2-DAE mit Lift-Off-Ereignis, Schaltkonsistenz (\kapref{ch:III_2}) und kalibrierte Residual-Schranken \\
-    LB-05 & Portalkran (C13) & Modellpr\"adiktive Regelung (MPC), QP-Struktur, Beobachter-Kopplung und Offset-free Tracking (\kapref{ch:III_11}) \\
+    LB-01 & Feder-Masse-D\"ampfer & Kalibrierungsnormal (\texttt{CP1-A}) in Dolan--Mor\'e-Profilen (\kapref{ch:III_1}, \kapref{ch:III_2}), Physik-Schichten und UQ (\kapref{ch:III_7}, \kapref{ch:III_9}) \\
+    LB-02 & Schwingkreis / C21 & Dioden-Fold-Verzweigung und st\"uckweise glatte Ereignisse (\kapref{ch:III_2}, \kapref{ch:III_3}), Steifheitsgrenzen (\kapref{ch:III_12}) \\
+    LB-03 & Lithium-Cluster (C01) & Steife Rekombinationsdynamik, BDF/Radau/LIQSS-Vergleich (\kapref{ch:III_2}), identifizierende Datenselektion (\kapref{ch:III_1}) \\
+    LB-04 & Stiftpendel (C07) & Index-3-DAE / RATTLE und Polarsprung (\kapref{ch:III_2}), kalibrierte Residual-Schranken (\kapref{ch:III_9}) \\
+    LB-05 & Portalkran (C13) & 456er-Matrix und Katalogvergleich (\kapref{ch:III_1}, Anhang~C), PBH-Beobachtbarkeit \& Steuerbarkeit (\kapref{ch:III_10}), Offset-free MPC (\kapref{ch:III_11}) \\
     LB-06 & Sto{\ss}-/Hybridsysteme & Kugelwiege~C12 (\kapref{ch:III_2}), Paletten- und Philosophen-DES C02/C10, Fuzzy-Regelung~C09 (\kapref{ch:III_3}) \\
     LB-07 & Grundwasser (C19R) & Peaceman-Singularit\"at, TVD-Limiting, DP-Aktionsauswahl, 5\,101-Raten-Studie (\kapref{ch:III_1}, \kapref{ch:III_4}), FNO-OOD (\kapref{ch:III_8}, \kapref{ch:III_9}) \\
     LB-08 & Kavit\"atsstr\"omung (CP2) & D2Q9-LBM vs.\ DOP853/QSS, Hankel-Blending (\kapref{ch:III_5}), MPI-Tile-Skalierung (\kapref{ch:III_6}), modale Operatoren (\kapref{ch:III_8}), POD-ROM (\kapref{ch:III_10}) \\

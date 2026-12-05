@@ -83,11 +83,14 @@ F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Brea
     \texttt{LNO} & $15{,}34$ & $0{,}214$ & $34{,}13$ & $0{,}270$ & $31{,}754$ & $723$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{WNO} & $14{,}74$ & $0{,}226$ & $27{,}90$ & $0{,}256$ & $27{,}537$ & $743$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{HNO} & $18{,}52$ & $0{,}345$ & $42{,}77$ & $0{,}817$ & $80{,}265$ & $770$ & $12$ & $1$ & $2$ / $0$ \\
-    \texttt{RNO} & $20{,}94$ & $0{,}300$ & $45{,}71$ & $1{,}558$ & $88{,}855$ & $738$ & $12$ & offen & $2$ / $1$ \\
+    \texttt{RNO} & $20{,}94$ & $0{,}300$ & $45{,}71$ & $1{,}558$ & $88{,}855$ & $738$ & $12$ & offen$^*$ & $2$ / $1$ \\
     \texttt{WLNO} & $17{,}87$ & $0{,}342$ & $40{,}75$ & $0{,}485$ & $37{,}200$ & $768$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{FMNO} & $18{,}86$ & $0{,}483$ & $31{,}81$ & $0{,}746$ & $25{,}446$ & $710$ & $12$ & $1$ & $2$ / $0$ \\
     \bottomrule
   \end{tabularx}
+  \begin{flushleft}
+    \footnotesize $^*$Bei \texttt{RNO} auf dem $421^2$-Gitter bleiben trotz geringer Einzelabfragezeit von $88{,}855\unit{ms}$ noch $1$ von $2$ Genauigkeits-Ankerpr\"ufungen verletzt (Spalte "`Anker"': $2$ bestandene $\mathrm{Re}=140$-Pr\"ufungen, $1$ fehlgeschlagene $421^2$-Pr\"ufung), sodass der Genauigkeitsvertrag hier als "`offen"' gef\"uhrt wird.
+  \end{flushleft}
 \end{table}
 
 % =============================================================================
@@ -170,7 +173,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 Im erg\"anzenden C19R-Breitentest (\texttt{D.18}) erreichen bereits die B\"ander $(4,2)$, $(8,4)$, $(12,8)$ vollen algebraischen Rang~$8$, verfehlen jedoch alle Budgets ($\Score = 32{,}231;\; 17{,}018;\; 11{,}222$); erst bei $(24,12)$ besteht $1/8$ ($\Score=7{,}422$) und bei voller Bandbreite $(32,16)$ alle $8/8$ ($\Score=0{,}729$).
 
 % =============================================================================
-\section{Verifizierte M4-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json})}
+\section{Verifizierte SciML-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json})}
 \label{sec:appD_m4_studie}
 % =============================================================================
 
@@ -204,14 +207,14 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
 \end{table}
 
 \noindent
-\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\texttt{target\_\allowbreak coverage} $= 0{,}90$, $\conformalq = 3{,}3302$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\%$ simultane Gesamtfeldabdeckung), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} vs.\ \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
+\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\texttt{target\_\allowbreak coverage} $= 0{,}90$, $\conformalq = 3{,}3302$ auf Seed~$2027$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\% = 16/23$ simultane Gesamtfeldabdeckung infolge endlicher Stichprobengr\"o{\ss}e $n_{\mathrm{cal}} = 19$ und des nicht-austauschbaren \texttt{ParameterHoldoutSplit}), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ \textbf{punktweise} Abdeckung ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} vs.\ \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
 
-\subsection{Dokumentierte negative Resultate (\texttt{M4-SCI-003}, \texttt{M4-SCI-004})}
+\subsection{Dokumentierte negative Resultate}
 \label{subsec:appD_negative_results}
 
 \begin{table}[htbp]
   \centering
-  \caption{Empirisch best\"atigte negative Resultate der M4-SciML-Studie (\texttt{m4\_sciml\_operator\_study.json}).}
+  \caption{Empirisch best\"atigte negative Resultate der SciML-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}).}
   \label{tab:appD_negative_results}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -219,10 +222,10 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     \toprule
     \textbf{Negatives Resultat} & \textbf{Messwerte} & \textbf{Schlussfolgerung f\"ur die Methodenwahl} \\
     \midrule
-    Autoregressiver 1D-Rollout-Blowup & Start $0{,}2176 \to$ Schritt~30: $4{,}2797$ ($19{,}67\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren akkumulieren Fehler exponentiell ab Schritt~1. \\
-    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen schl\"agt klassische Physik jedes datengetriebene Netz deutlich. \\
-    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ & Kein Break-Even ($N_{\min} = \infty$) auf kleinen Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$) schneller. \\
-    OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Reine Black-Box-Operatoren ben\"otigen zwingend OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}). \\
+    Autoregressiver 1D-Rollout-Blowup & Start $0{,}2176 \to$ Schritt~30: $4{,}2797$ ($19{,}67\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren zeigen im getesteten 30-Schritt-Rollout starkes Fehlerwachstum ($19{,}67\times$). \\
+    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen \"ubertreffen die getesteten klassischen Verfahren die evaluierten datengetriebenen Architekturen deutlich. \\
+    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ ($C_{\mathrm{Daten}} = 0{,}0431\unit{s}$) & Kein Break-Even ($N_{\min} = \infty$) auf kleinen $13^2$-Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$ als Mittelwert der Seeds $4\,516$ und $3\,844$) schneller. \\
+    OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Die evaluierten reinen Black-Box-Operatoren versagen ohne OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}); bei reinem \texttt{OOD Param} greift der Eingangs-Spektraldetektor jedoch nicht ($0{,}65851$). \\
     C18-Freilauf-L\"ucke (25 Epochen) & ARX $r = 0{,}9492$, Parallel-ANN $0{,}9507$ vs.\ Dyn.-ANN $0{,}5701$ & Kurz trainierte rekurrente Netze versagen im 5-Hz-Subsampling-Rollout der digitalisierten 100-Hz-PDF-Kurven (\texttt{sampling\_hz=5}). \\
     \bottomrule
   \end{tabularx}

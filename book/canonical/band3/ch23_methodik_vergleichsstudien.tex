@@ -72,6 +72,7 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
     C07 Stiftpendel & DOP853/RATTLE & $\phi(t_{\text{end}})$, Schaltzeiten & $10^{-3}$ & $10^{-3}$ \\
     C12 Kugelwiege & Ereignis-analytisch & Impulskaskade, Endgeschw. & $10^{-3}$ & $10^{-4}$ \\
     C19R Grundwasser & Green-Kern & Konzentrationen am Sensor & $10^{-2}$ & $10^{-2}$ \\
+    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = F\"alle; D/H = Dual/H\"ulle; N/G/O = Netz/Gierig/DP-Opt.; C19R: $5\,079$ Mittelwert / $22$ Intervall (\textbf{M./I.}).} \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -140,7 +141,7 @@ Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine kon
 \begin{enumerate}
   \item \textbf{Baseline-Suite (\texttt{qss-\allowbreak baseline.csv}, 399 L\"aufe = $7 \times 57$)}: Vergleich von \texttt{euler}, \texttt{rk4}, \texttt{rk45} und 18 QSS-/LIQSS-Varianten (\texttt{qss1--4}, \texttt{cqss1}, \texttt{cheqss1--3}, \texttt{liqss1--3}, \texttt{eliqss1--3}, \texttt{mliqss1--3}, \texttt{liqss-bdf} mit je 3 Quantenfaktoren) \"uber die sieben F\"alle \texttt{C01-A}, \texttt{C15-A}, \texttt{C17R-ODE}, \texttt{C21-ball}, \texttt{CP1-A}, \texttt{CP1-A-control} und \texttt{CP2-rope} (167~\texttt{pass}, 199 \texttt{accuracy\_\allowbreak miss}, 15~\texttt{timeout}, 18 \texttt{solver\_\allowbreak error}).
   \item \textbf{Erweiterungssuite (\texttt{qss-\allowbreak extension.csv}, 456 L\"aufe = $8 \times 57$)}: Identische 57 Konfigurationen (\texttt{euler}, \texttt{rk4}, \texttt{rk45} --- ohne \texttt{DOP853} --- sowie die genannten 18 QSS-/LIQSS-Varianten) \"uber die acht Benchmarks \texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13} und \texttt{C21} (224~\texttt{pass}, 126 \texttt{accuracy\_\allowbreak miss}, 81~\texttt{timeout}, 13 \texttt{event\_\allowbreak mismatch}, 12 \texttt{solver\_\allowbreak error}). Exakt 350~L\"aufe schlossen mit endlichen Messwerten $(T, S)$ ab und bilden den Vergleichsraum von \abbref{fig:III_01}.
-  \item \textbf{Auswahlsuite (\texttt{qss-\allowbreak selection.csv}, 520 L\"aufe)}: Konfigurationsauswahl und Parameterfeinabstimmung \"uber 17 Kernkonfigurationen, bei der \texttt{rk45} 7/8 Benchmarks besteht und nur an C05 scheitert (285~\texttt{pass}, 147 \texttt{accuracy\_\allowbreak miss}, 54~\texttt{timeout}, 34 \texttt{solver\_\allowbreak error}).
+  \item \textbf{Auswahlsuite (\texttt{qss-\allowbreak selection.csv}, 520 L\"aufe)}: Konfigurationsauswahl und Parameterfeinabstimmung \"uber $17$~Kernkonfigurationen (gestaffelt \"uber ausgew\"ahlte Modellfenster und Quanten-/Toleranzstufen), bei der \texttt{rk45} 7/8 Benchmarks besteht und nur an C05 scheitert (285~\texttt{pass}, 147 \texttt{accuracy\_\allowbreak miss}, 54~\texttt{timeout}, 34 \texttt{solver\_\allowbreak error}).
   \item \textbf{Steifigkeits- und RK23-DEVS-Studie (\texttt{rk23-\allowbreak devs.csv}, 138 L\"aufe)}: Gezielter Vergleich von \texttt{radau}, \texttt{bdf}, \texttt{esdirk32}, \texttt{rk23} und DEVS-ereignisgekoppelten Varianten speziell unter Einschluss extremer Steifigkeit (108~\texttt{pass}, 17 \texttt{accuracy\_\allowbreak miss}, 13~\texttt{timeout}).
 \end{enumerate}
 \end{sloppypar}
@@ -159,34 +160,46 @@ Als einfachstes, analytisch exakt l\"osbares Pr\"ufsystem dient der lineare \emp
 \subsection[Messplanung, DP-Auswahl und 28-Aufgaben-Katalog]{Messplanung, Entscheidungsregeln und der 28-Probleme-Katalog}
 \label{subsec:III_1_messplanung}
 
-Vergleichsstudien bleiben unvollst\"andig, wenn Parameter, Anfangszust\"ande oder Sensorablesungen selbst unsicher oder kostspielig sind. Sei $A$ die Menge aller zu bisherigen quantisierten Kanalwerten $H_i(\theta)$ passenden Referenzszenarien $\theta$ und $Q_j(\theta)$ die jeweilige Zielgr\"o{\ss}e mit Extrema $L_j = \min_{\theta \in A} Q_j(\theta)$ und $U_j = \max_{\theta \in A} Q_j(\theta)$. Dann gilt f\"ur Punkt-Sch\"atzer:
-\begin{itemize}
-  \item \textbf{Minimax-Mittelpunkt:} $\hat{Q}_j^{\text{MM}} = \frac{1}{2}(L_j + U_j)$ minimiert den gr\"o{\ss}tm\"oglichen absoluten Einzelfehler auf $\epsilon_{M,j} = \frac{1}{2}(U_j - L_j)$. F\"ur strikt positive Gr\"o{\ss}en $0 < L_j \le U_j$ unter relativem Budget minimiert das harmonische Mittel $\hat{Q}_j^{\text{rel}} = 2 L_j U_j / (L_j + U_j)$ den relativen Fehler auf $(U_j - L_j)/(U_j + L_j)$.
-  \item \textbf{Bayes-Sch\"atzer:} Unter einer bekannten A-priori-Dichte $p(\theta)$ minimiert $\hat{Q}_j^{\text{Bayes}} = \mathbb{E}[Q_j \mid \text{Daten}]$ den erwarteten quadratischen Verlust, kann jedoch bei schiefer Priori-Verteilung den Worst-Case-Fehler vergr\"o{\ss}ern.
-\end{itemize}
-In einem Mehrgr\"o{\ss}enauftrag endet die Messung, sobald alle Szenarien in $A$ dieselbe Ereigniskategorie aufweisen und die normierte halbe Spannweite
+Vergleichsstudien bleiben unvollst\"andig, wenn Parameter, Anfangszust\"ande oder Sensorablesungen selbst unsicher oder kostspielig sind. Im Folgenden leiten wir das zugeh\"orige Messplanungsmodell schrittweise her:
+
+\paragraph{1. Quantisierte Messkan\"ale und Szenario-Filterung.}
+Gegeben sei ein endlicher Katalog zul\"assiger Referenzszenarien $\theta \in \Theta$ (etwa diskretisierte Anfangs- oder Parameterkombinationen eines Benchmarks) mit Zielgr\"o{\ss}envektor $\statevec{Q}(\theta) = (Q_1(\theta), \dots, Q_m(\theta))$ und Toleranzbudgets $b_j > 0$. Jeder Messkanal~$i$ liefert einen quantisierten Ger\"atecode $H_i(\theta) \in \mathcal{V}_i$ (z.\,B.\ gerundete Sensorablesung oder Ereignisklasse). Nach Ablesung eines Werts $v$ auf Kanal~$i$ schrumpft die vertr\"agliche Szenariomenge $A \subseteq \Theta$ auf die Teilmenge
+\[
+  A_{i,v} = \{\theta \in A : H_i(\theta) = v\}.
+\]
+Auf der verbliebenen Menge $A$ seien $L_j = \min_{\theta \in A} Q_j(\theta)$ und $U_j = \max_{\theta \in A} Q_j(\theta)$ die beobachtbaren Extrema der $j$-ten Zielgr\"o{\ss}e.
+
+\paragraph{2. Herleitung der Minimax-Sch\"atzer und Abbruchschranke.}
+F\"ur jeden Einzelsch\"atzer $\hat{Q}_j \in \R$ betr\"agt der maximal m\"ogliche absolute Fehler auf~$A$:
+\[
+  \epsilon(\hat{Q}_j) = \max_{\theta \in A} \abs{Q_j(\theta) - \hat{Q}_j} = \max\bigl(\hat{Q}_j - L_j,\; U_j - \hat{Q}_j\bigr).
+\]
+Dieser konvexe Ausdruck wird genau dort minimal, wo beide Zweige gleich gro{\ss} sind ($\hat{Q}_j - L_j = U_j - \hat{Q}_j$), also beim \textbf{Minimax-Mittelpunkt} $\hat{Q}_j^{\mathrm{MM}} = \frac{1}{2}(L_j + U_j)$ mit Restfehler $\epsilon_{M,j} = \frac{1}{2}(U_j - L_j)$. F\"ur strikt positive Gr\"o{\ss}en $0 < L_j \le U_j$ unter relativem Fehlerma{\ss} minimiert analog das Ausgleichen $\frac{\hat{Q}_j - L_j}{L_j} = \frac{U_j - \hat{Q}_j}{U_j}$ den gr\"o{\ss}ten relativen Fehler: Aufl\"osen nach $\hat{Q}_j$ ergibt genau das harmonische Mittel $\hat{Q}_j^{\mathrm{rel}} = \frac{2 L_j U_j}{L_j + U_j}$ mit maximalem relativem Fehler $(U_j - L_j)/(U_j + L_j)$. Demgegen\"uber minimiert der \textbf{Bayes-Sch\"atzer} $\hat{Q}_j^{\mathrm{Bayes}} = \mathbb{E}[Q_j \mid \text{Daten}]$ unter einer bekannten Priori-Dichte $p(\theta)$ den erwarteten quadratischen Verlust, kann jedoch bei schiefer Verteilung den Worst-Case-Fehler vergr\"o{\ss}ern. Im Mehrgr\"o{\ss}enauftrag endet die Messung genau dann, wenn alle $\theta \in A$ dieselbe Ereigniskategorie besitzen und die normierte halbe Spannweite
 \begin{equation}
   S(A) = \max_{j=1,\dots,m} \frac{U_j - L_j}{2\,b_j} \le 1
   \label{eq:III_1_interval_stop}
 \end{equation}
-erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Ger\"atecodes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.~B.~bei C01 mit ausschlie{\ss}lich freien Monomermessungen $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
+erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Codes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.\,B.\ bei C01 mit ausschlie{\ss}lich freien Monomermessungen $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
 
-F\"ur endliche Kataloge mit zeitlich geordneten Kan\"alen $i \ge k$ bestimmt die dynamische Programmierung ausgehend von $A_{i,v} = \{\theta \in A : H_i(\theta) = v\}$ die minimale garantierte Restzahl an Ablesungen:
+\paragraph{3. Dynamische Programmierung, dualer Zeuge und Aktionsnetz.}
+F\"ur zeitlich geordnete Kan\"ale $i \ge k$ bestimmt die dynamische Programmierung die kleinste im Worst Case garantierte Restzahl an Ablesungen:
 \begin{equation}
   C(A, k) =
   \begin{cases}
-    0, & \text{falls Vertrag auf } A \text{ erf\"ullt}, \\[0.3em]
+    0, & \text{falls Vertrag~\eqref{eq:III_1_interval_stop} auf } A \text{ erf\"ullt}, \\[0.3em]
     +\infty, & \text{falls } k > K_{\max} \text{ und Vertrag offen}, \\[0.3em]
     \displaystyle \min_{i \ge k} \left( 1 + \max_{v :\, A_{i,v} \neq \varnothing} C(A_{i,v}, i+1) \right), & \text{sonst.}
   \end{cases}
   \label{eq:III_1_dp_recursion}
 \end{equation}
-Alternativ pr\"uft ein \emph{dualer affiner Zeuge} $c + z^T y$ \"uber gelesene Kan\"ale $S$, ob der in rationaler Arithmetik nachgepr\"ufte normierte Restfehler
+\emph{Konkretes 4-Szenarien-Beispiel:} Enth\"alt $A = \{\theta_1, \theta_2, \theta_3, \theta_4\}$ eine Zielgr\"o{\ss}e $Q = (1{,}0;\; 1{,}4;\; 3{,}4;\; 3{,}5)$ mit $b = 0{,}15$ ($2b = 0{,}30$), liefert Kanal~1 den Code $H_1 = 0$ f\"ur $A_{1,0} = \{\theta_1, \theta_2\}$ ($U-L = 0{,}4 > 0{,}30 \implies$ noch Kanal~2 n\"otig, $C(A_{1,0}, 2) = 1$) und $H_1 = 1$ f\"ur $A_{1,1} = \{\theta_3, \theta_4\}$ ($U-L = 0{,}1 \le 0{,}30 \implies$ Stopp mit $\hat{Q}^{\mathrm{MM}} = 3{,}45$, $C(A_{1,1}, 2) = 0$); damit betr\"agt $C(A, 1) = 1 + \max(1, 0) = 2$.
+
+Alternativ sucht ein \emph{dualer affiner Zeuge} $c + \statevec{z}\transpose \statevec{y}$ \"uber eine feste Kanalmenge $S$ (Matrix $\mat{H}_S$ mit den Kanalzeilen $H_i(\theta)$ f\"ur $i \in S$ und normiertem Zielvektor $q_\theta = Q(\theta)/b$) Gewichte $(c, \statevec{z})$ aus der Minimierung des Worst-Case-Residuums (LP-Dualit\"at):
 \begin{equation}
-  r = \max_{\theta \in \text{Katalog}} \abs{q_\theta - c - (H_S^T z)_\theta} \le 1
+  r = \max_{\theta \in \text{Katalog}} \abs{q_\theta - c - (\mat{H}_S\transpose \statevec{z})_\theta} \le 1
   \label{eq:III_1_dual_witness}
 \end{equation}
-zusammen mit eindeutiger Ereigniskategorie gilt; wo diese globale Linearisierung nicht reicht, entscheidet die Intervallh\"ulle $S(A) \le 1$. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
+zusammen mit eindeutiger Ereigniskategorie, nachgepr\"uft in exakter Rationalarithmetik. Wo diese globale Linearisierung nicht gen\"ugt, entscheidet die Intervallh\"ulle $S(A) \le 1$. F\"ur gro{\ss}e Kataloge n\"ahert schlie{\ss}lich ein \emph{Aktionsnetz} (eine kompakte Bewertungs-Policy, die aus den aktuellen Kanalstatistiken $(L_j, U_j, \abs{A})$ den n\"achsten Kanalindex $i$ w\"ahlt, ohne den gesamten DP-Baum zu speichern) den optimalen Baum $C(A, k)$ an. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
 
 Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{,}6\,\text{g}$ Gesamtmasse, maximale Rate $1\,\text{mg/s}$ in 20 Abschnitten zu je $90\,\text{min}$ zwischen Tag~$3{,}75$ und Tag~$5{,}0$) liegt der maximale relative Fehler ohne Ablesung bei $13{,}26\,\%$. Die st\"arkste Einzelablesung an Tag~$4{,}75$ dr\"uckt ihn auf $8{,}51\,\%$. F\"ur ein striktes $1\,\%$-Budget ben\"otigen die drei Messpl\"ane \emph{gleichm\"a{\ss}ig / fest zielgerichtet / adaptiv} (\textbf{G/F/A}) maximal $14 / 13 / 13$ Ablesungen (alle $50\,388$ festen Pl\"ane mit $12$ Ablesungen scheitern); \"uber $5\,101$ Pr\"ufraten sinkt der Mittelwert adaptiv auf $9{,}48$ gegen\"uber $11{,}65$ beim gleichm\"a{\ss}igen Plan (und bis auf $3$ Ablesungen bei einem fr\"uhen Puls).
 
@@ -197,7 +210,7 @@ Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{
   \item \textbf{F\"ur jedes Paar $(p,s)$}: Pr\"ufe Ereignisfolge $E_{p,s}$ gegen $E_p^\ast$. Falls ungleich: markiere \texttt{event\_mismatch}, setze $r_{p,s} = \infty$. Sonst berechne $S_{p,s} = \max_j \abs{Q_{p,s,j} - Q_{p,j}^\ast}/(\atol_{p,j} + \rtol_{p,j}\abs{Q_{p,j}^\ast})$. Markiere \texttt{pass} genau dann, wenn $S_{p,s} \le 1$ und $T_{p,s} \le T_{\max}$.
   \item \textbf{Bestzeiten}: F\"ur jedes Problem~$p$ bestimme $t_p^\ast = \min \{T_{p,s} : (p,s)\text{ hat Status \texttt{pass}}\}$ und setze $r_{p,s} = T_{p,s} / t_p^\ast$ f\"ur bestandene L\"aufe, sonst $r_{p,s} = \infty$.
   \item \textbf{Dolan--Mor\'e-Kurven}: Sortiere f\"ur jedes $s \in \mathcal{S}$ die endlichen Werte $r_{p,s}$ und berechne $\rho_s(\tau) = \frac{1}{\abs{\mathcal{P}}}\sum_{p \in \mathcal{P}} \mathbf{1}\{r_{p,s} \le \tau\}$.
-  \item \textbf{Pareto-Filter}: Sortiere alle abgeschlossenen Paare $(T, S)$ aufsteigend nach $T$; behalte genau jene Punkte, deren $S$-Wert echt kleiner ist als das Minimum aller vorangehenden $S$-Werte.
+  \item \textbf{Pareto-Filter}: Sortiere alle abgeschlossenen Paare $(T, S)$ lexikographisch aufsteigend ($T$ aufsteigend, bei gleichem $T$ sekund\"ar $S$ aufsteigend); behalte genau jene Punkte, deren $S$-Wert echt kleiner ist als das Minimum aller vorangehenden $S$-Werte (und f\"ur die \emph{zul\"assige} Pareto-Front zus\"atzlich $S \le 1$).
 \end{enumerate}
 \end{algorithmus}
 
@@ -281,7 +294,7 @@ F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}
 
 Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan--Mor\'e-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.
 
-\begin{lstlisting}[language=Python,caption={Berechnung von Fehlerbudget S, Pareto-Front und Dolan-More-Profilen in Python.}]
+\begin{lstlisting}[language=Python,caption={Berechnung von Fehlerbudget $S$, Pareto-Front und Dolan--Mor\'e-Profilen in Python.}]
 import math
 from typing import Dict, Iterable, List, Tuple
 
@@ -369,7 +382,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_1_experimente}
 
-\abbref{fig:III_01} fasst die Erweiterungsstudie (\texttt{qss-extension.csv}, 456~L\"aufe = $8 \times 57$ Konfigurationen) zusammen. Von den 456~L\"aufen beenden 350 den Durchlauf mit numerischen Paaren $(T, S)$ und bilden die Punktwolke im linken Teilbild. Die gestrichelte Waagerechte $S = 1$ trennt zuverl\"assige (\texttt{pass}) von unzureichenden (\texttt{accuracy\_miss}) L\"aufen; rechts unten liegt die zul\"assige Pareto-Front. Das rechte Teilbild zeigt die Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ \"uber alle $\abs{\mathcal{P}} = 8$ Probleme. Kein Verfahren erreicht $\rho_s(\tau) = 1$, weil C05 in dieser Suite $0/57$ Treffer aufweist; \texttt{rk45} dominiert ab $\tau \approx 1$ und erreicht $\rho = 7/8 = 0{,}875$, w\"ahrend \texttt{qss2(0.0002)}, \texttt{liqss-bdf(0.005)} und \texttt{cheqss2(0.001)} unterschiedliche Robustheits-Geschwindigkeits-Kompromisse belegen.
+\abbref{fig:III_01} fasst die Erweiterungsstudie (\texttt{qss-extension.csv}, 456~L\"aufe = $8 \times 57$ Konfigurationen) zusammen. Von den 456~L\"aufen beenden 350 den Durchlauf mit numerischen Paaren $(T, S)$ und bilden die Punktwolke im linken Teilbild. Die gestrichelte Waagerechte $S = 1$ trennt zuverl\"assige (\texttt{pass}) von unzureichenden (\texttt{accuracy\_miss}) L\"aufen; links unten (bei kleiner Laufzeit $T$ und kleinem Fehler $S \le 1$) liegt die zul\"assige Pareto-Front. Das rechte Teilbild zeigt die Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ \"uber alle $\abs{\mathcal{P}} = 8$ Probleme. Kein Verfahren erreicht $\rho_s(\tau) = 1$, weil C05 in dieser Suite $0/57$ Treffer aufweist; \texttt{rk45} dominiert ab $\tau \approx 1$ und erreicht $\rho = 7/8 = 0{,}875$, w\"ahrend \texttt{qss2(0.0002)}, \texttt{liqss-bdf(0.005)} und \texttt{cheqss2(0.001)} unterschiedliche Robustheits-Geschwindigkeits-Kompromisse belegen.
 
 \tabref{tab:III_1_suites} belegt die vollst\"andige Bilanz aller vier Vergleichssuiten (1\,513 L\"aufe). Besonders lehrreich ist der Kontrast zwischen der breiten Erweiterungsstudie (224/456 bestanden, 81 Zeit\"uberschreitungen) und der gezielten Steifigkeitsstudie (108/138 bestanden), die erst durch Hinzunahme von \texttt{radau}, \texttt{bdf} und \texttt{esdirk32} die L\"ucke bei C05 schlie{\ss}t.
 
@@ -388,6 +401,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
     \texttt{rk23-devs.csv} & 138 & 108 & 17 & 13 (0 \texttt{mliqss}) & 0 & 0 \\
     \midrule
     \textbf{Summe} & \textbf{1\,513} & \textbf{784} & \textbf{489} & \textbf{163} & \textbf{13} & \textbf{64} \\
+    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = F\"alle; D/H = Dual/H\"ulle; N/G/O = Netz/Gierig/DP-Opt.; C19R: $5\,079$ Mittelwert / $22$ Intervall (\textbf{M./I.}).} \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -398,7 +412,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 
 \begin{table}[htbp]
   \centering
-  \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): F\"alle, maximale Ablesezahl im Basisvertrag (\textbf{G/F/A}: gleichm\"a{\ss}ig/fest/adaptiv) sowie erweiterter Aktionsnetz-Vergleich \"uber 352 endliche Szenarien (Dual/H\"ulle und Summen der Ablesungen Netz/Gierig/Opt.).}
+  \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): \textbf{F.} = Fallzahl, \textbf{G/F/A} = maximale Ablesezahl im Basisvertrag (gleichm\"a{\ss}ig/fest/adaptiv), \textbf{D/H} = Zertifizierung \"uber Dualen Zeugen vs.\ Intervallh\"ulle sowie \textbf{N/G/O} = Ablesesummen Aktionsnetz/Gierig/DP-Optimum \"uber 352 endliche Szenarien.}
   \label{tab:III_1_messplanung}
   {\scriptsize\setlength{\tabcolsep}{2pt}
   \begin{tabularx}{\linewidth}{@{}lXrrrr|lXrrrr@{}}
@@ -420,6 +434,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
     C13 & Last ($0{,}25\,\text{m}$) & 12 & offen & 0/12 & 12/12/12 & CP2/3 & Saite ($1{,}5\,\text{mm}$) & 12 & 2/1/1 & 8/4 & 12/12/12 \\
     C14 & D1 Tag~30 ($6$) & 16 & 4/1/1 & 0/16 & 44/45/44 & \multicolumn{6}{@{}l@{}}{\textbf{Summe (352 F.):} 60 Dual / 292 H., \textbf{538/535/528} (chr.\ 1\,014)} \\
     C15 & $A$ ($0{,}30$) & 12 & 2/2/2 & 0/12 & 18/18/18 & \multicolumn{6}{@{}l@{}}{\textbf{C19R:} $\varnothing\;9{,}48$ vs.\ $11{,}65$; 12er fest: $0/50\,388$} \\
+    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = F\"alle; D/H = Dual/H\"ulle; N/G/O = Netz/Gierig/DP-Opt.; C19R: $5\,079$ Mittelwert / $22$ Intervall (\textbf{M./I.}).} \\
     \bottomrule
   \end{tabularx}}
 \end{table}

@@ -30,19 +30,19 @@ zu. Der Mikroindex $m$ legt die deterministische Kausalfolge innerhalb derselben
 \subsection[Warteschlangen, Blockaden und Logistik (C02--C22)]{Warteschlangen, Blockaden und Logistik (C02, C04, C06, C08, C10, C14, C16, C20, C22)}
 \label{subsec:III_3_des_benchmarks}
 
-Die neun reinen bzw.~agentenbasierten DES-Systeme gliedern sich in vier Strukturtypen:
+Die neun reinen bzw.~agentenbasierten DES-Systeme gliedern sich in vier Strukturtypen, deren gemeinsame Kausalit\"atsfrage lautet, wie verteilte Zustands\"uberg\"ange bei knappen Ressourcen ohne nichtdeterministische Wettlaufbedingungen (\emph{Race Conditions}) geordnet werden:
 \begin{enumerate}
   \item \textbf{Endliche Fertigungs- und Warteschlangennetze (C02, C20, C22)}:
   \begin{itemize}
-    \item \textbf{C02 (Flexible Montagelinie)}: Acht Arbeitsstationen sind \"uber kapazit\"atsbeschr\"ankte F\"orderb\"ander und Umsetzer ringf\"ormig gekoppelt. Bei Palettensweeps von $10$ bis $36$ steigt zun\"achst der Durchsatz bis zur S\"attigung, bevor ab \"Uberf\"ullung zyklische Blockaden entstehen. In historischen Werkzeugvergleichen (CSIM vs.~SimEvents) treten genau bei $13$, $14$ und $25$~Paletten elf signifikante Abweichungen auf, sobald gleichzeitige Freigabe und Aufnahme ungleich aufgel\"ost werden.
+    \item \textbf{C02 (Flexible Montagelinie)}: Acht Arbeitsstationen sind \"uber kapazit\"atsbeschr\"ankte F\"orderb\"ander und Umsetzer ringf\"ormig gekoppelt. Bei Palettensweeps von $10$ bis $36$ steigt zun\"achst der Durchsatz bis zur S\"attigung, bevor ab \"Uberf\"ullung zyklische Blockaden (Deadlocks) entstehen, weil jede besetzte Station auf einen freien Platz im Nachfolgerpuffer wartet. In historischen Werkzeugvergleichen (CSIM vs.~SimEvents) treten genau bei $13$, $14$ und $25$~Paletten elf signifikante Abweichungen auf, sobald gleichzeitige Freigabe und Aufnahme ungleich aufgel\"ost werden.
     \item \textbf{C20 (Komplexe Produktion)}: F\"unf Stationen f\"uhren sechs Operationen unter drei Auftragsb\"uchern aus ($360$~Konfigurationsl\"aufe). Durch \texttt{HyperTime}-Ablaufsteuerung (\texttt{C20Flow}) bleiben Werkst\"uck-Erhaltungss\"atze inklusive Nacharbeitsschleifen exakt gewahrt.
-    \item \textbf{C22 (Nicht-Standard-Warteschlangen)}: Vier Politiken -- \emph{basic}, \emph{jockeying} (Spurwechsel bei K\"urzungsdifferenz), \emph{reneging} (ungeduldige Abbr\"uche) und \emph{classing} (Priorit\"atsklassen) -- werden einheitlich auf einem DEVS-\texttt{AtomicModel} mit \texttt{HyperTime} abgebildet.
+    \item \textbf{C22 (Nicht-Standard-Warteschlangen)}: Vier Politiken -- \emph{basic}, \emph{jockeying} (Spurwechsel bei K\"urzungsdifferenz zwischen parallelen Schlangen), \emph{reneging} (ungeduldige Abbr\"uche nach Wartezeitlimit) und \emph{classing} (Priorit\"atsklassen) -- werden einheitlich auf einem DEVS-\texttt{AtomicModel} mit \texttt{HyperTime} abgebildet, sodass abgeleitete L\"angenpr\"ufungen stets nach prim\"aren Ankunfts- und Abfertigungsereignissen stattfinden.
   \end{itemize}
-  \item \textbf{Ressourcenkonflikte und Verklemmung (C04, C10)}: Bei den Speisenden Philosophen konkurrieren f\"unf Prozesse zyklisch um f\"unf Gabeln. Sechs Protokolle (\emph{atomic}, \emph{unprotected}, \emph{waiter}, \emph{cleaning}, \emph{requests}, \emph{put-back}) testen die Vermeidung eines geschlossenen Zyklus im Wartegraphen. In~\textbf{C10} entscheidet beim exakt gleichzeitigen Freiwerden bei $t = 7$ die deterministische Tie-Break-Regel zugunsten des rechten Nachbarn; zwanzig Priorit\"atsspuren quantifizieren Denk-, Warte- und Esszeiten sowie die Blockadedauer $t_{\text{DL}}$.
+  \item \textbf{Ressourcenkonflikte und Verklemmung (C04, C10)}: Bei den Speisenden Philosophen konkurrieren f\"unf Prozesse $P_0, \dots, P_4$ zyklisch um f\"unf St\"abchen/Gabeln $S_0, \dots, S_4$ (links $S_i$, rechts $S_{(i+1)\bmod 5}$). Sechs Protokolle (\emph{atomic}, \emph{unprotected}, \emph{waiter}, \emph{cleaning}, \emph{requests}, \emph{put-back}) testen in \textbf{C04} die Vermeidung eines geschlossenen Zyklus im Wartegraphen. In~\textbf{C10} greifen Philosophen strikt zuerst links, dann rechts zu; treffen eine Rechts-Anforderung ($P_i$ auf $S_{i+1}$) und eine Links-Anforderung ($P_{i+1}$ auf $S_{i+1}$) zeitgleich zusammen, erh\"alt der rechte Nachbar ($P_{i+1}$ f\"ur sein linkes St\"abchen $S_{i+1}$) den Vorrang (\texttt{c10\_dining\_philosophers.py}). Zwanzig Priorit\"atsspuren quantifizieren Denk-, Warte- und Esszeiten sowie die Blockadedauer $t_{\text{DL}}$.
   \item \textbf{Notaufnahme, Schleusen und Lieferketten (C06, C08, C14)}:
   \begin{itemize}
-    \item \textbf{C06 (Notaufnahme)}: Vergleicht FIFO gegen medizinische Triagierung \"uber $21$~Tageskennzahlen und $100$~stochastische Replikationen.
-    \item \textbf{C08 (Kanal und Schleuse)}: F\"unf deterministische Schiffsankunftspl\"ane unter den Schleusenpolitiken \emph{eastmax} und \emph{westmax} pr\"ufen exakte \texttt{HyperTime}-Schleusen\-taktung.
+    \item \textbf{C06 (Notaufnahme)}: Vergleicht FIFO gegen medizinische Triagierung \"uber $21$~Tageskennzahlen und $100$~stochastische Replikationen unter Hoeffding- und Konfidenzkontrolle.
+    \item \textbf{C08 (Kanal und Schleuse)}: F\"unf deterministische Schiffsankunftspl\"ane unter den Schleusenpolitiken \emph{eastmax} und \emph{westmax} pr\"ufen exakte \texttt{HyperTime}-Schleusen\-taktung bei wechselnder Einfahrtrichtung.
     \item \textbf{C14 (Lieferkette)}: Vier Fabriken beliefern vier Distributoren \"uber zw\"olf Produkte mit endlichen Transportlaufzeiten; Bestands- und Transitmassen werden streng bilanziert (Beobachtungshorizont Tag~27 gegen Bestellziel Tag~30).
   \end{itemize}
   \item \textbf{Agentenbasierte Standortdynamik (C16)}: Dreitausend G\"aste verteilen sich anfangs auf drei{\ss}ig Restaurants. Die lokale Attraktivit\"atsdichte $\rho_j = \sum_{i} d_{ij}^{-k}$ steuert Gr\"undungen und Schlie{\ss}ungen unter Steuer- und Dichtevariationen in $50$~Replikationen.
@@ -61,9 +61,14 @@ mit Kopplungskoeffizient $k_{12}$, Ausflusskoeffizient $k_a$ und Pumpenspannung 
 
 \begin{satzbox}[Abtaststabilit\"at der linearen N\"aherung von C09]
 \label{satz:III_3_c09_sampling}
-Linearisiert man die Einer-Tank-Bilanz $A_t \dot{H} = u - c\sqrt{H}$ um einen station\"aren Arbeitspunkt $H_0 > 0$, so besitzt die Abweichung $\delta H = H - H_0$ den kontinuierlichen Pol $\lambda = -c / (2 A_t \sqrt{H_0}) < 0$. F\"ur eine explizite bzw.~abgetastete P-Regelung der charakteristischen Abklingrate $\alpha = 0{,}05\,\text{s}^{-1}$ verlangt die Stabilit\"ats- und \"Uberschwingungsgrenze des abgetasteten Systems
+Linearisiert man die Einer-Tank-Bilanz $A_t \dot{H} = u - c\sqrt{H}$ um einen station\"aren Arbeitspunkt $H_0 > 0$, so erf\"ullt die Abweichung $\delta H = H - H_0$ unter einer st\"uckweise konstanten Zero-Order-Hold-P-Regelung $\delta u_k = -K\,\delta H_k$ auf dem Abtastintervall $[t_k, t_k + T_{\text{ab}})$ die lineare ODE $\delta\dot{H} = -\alpha\,\delta H - (K/A_t)\delta H_k$ mit Abklingrate $\alpha = c / (2 A_t \sqrt{H_0}) > 0$. Exakte Integration \"uber ein Abtastintervall $T_{\text{ab}}$ ergibt mit dem dimensionslosen Verst\"arkungsverh\"altnis $\gamma = K / (A_t \alpha)$ die diskrete Abbildung
 \begin{equation}
-  T_{\text{ab}} < \frac{\ln 3}{0{,}05\,\text{s}^{-1}} \approx 21{,}97\,\text{s}.
+  \delta H_{k+1} = \Bigl[\mathrm{e}^{-\alpha T_{\text{ab}}} - \gamma\bigl(1 - \mathrm{e}^{-\alpha T_{\text{ab}}}\bigr)\Bigr]\delta H_k.
+  \label{eq:III_3_c09_zoh}
+\end{equation}
+F\"ur asymptotische Stabilit\"at muss der diskrete Pol im Betrag unter~$1$ bleiben: F\"ur den Grenzfall der Verst\"arkung $\gamma = 2$ (also $K = 2 A_t \alpha$, sodass $\delta H$ um das Zweifache der offenen R\"uckstellrate gegengesteuert wird) lautet die untere Stabilit\"atsgrenze $\mathrm{e}^{-\alpha T_{\text{ab}}} - 2(1 - \mathrm{e}^{-\alpha T_{\text{ab}}}) > -1 \iff 3\,\mathrm{e}^{-\alpha T_{\text{ab}}} > 1$, also bei $\alpha = 0{,}05\,\text{s}^{-1}$:
+\begin{equation}
+  T_{\text{ab}} < \frac{\ln 3}{\alpha} = \frac{\ln 3}{0{,}05\,\text{s}^{-1}} \approx 21{,}97\,\text{s}.
   \label{eq:III_3_c09_bound}
 \end{equation}
 \end{satzbox}
@@ -110,6 +115,8 @@ Im hybriden Vergleichslauf verschmelzen die nichtlineare Elektrodynamik von \emp
   \item \textbf{Newton's Cradle C12 und h\"upfender Ball (Leitbeispiel~6):} Bei der Kugelketten-Kollision l\"ost ein Sto{\ss} zwischen benachbarten Kugeln unmittelbare Mikro-Folgest\"o{\ss}e aus, die im lokalen Ereigniskalender (\volref[Abschn.~II.9]{II}{subsec:II_9_c12_zeno}) \"uber \texttt{IndexedHeap} oder \texttt{LadderQueue} nachgeplant werden. Beim h\"upfenden Ball begrenzt ein harter Zeno-W\"achter auf Mikroebene $\nu \le \nu_{\max}$ die Kontakt-Kaskade bei abnehmender Sto{\ss}h\"ohe, sobald der Restimpuls unter die mechanische Aufl\"osungsschwelle f\"allt.
 \end{itemize}
 
+Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH- und Pulssteuerung des \textbf{Portalkrans C13} (Leitbeispiel~5) mit denselben diskreten Abtastvertr\"agen, bevor \kapref{ch:III_11} dessen geschlossene Offset-free-MPC-Regelung entwickelt.
+
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Superdense-Zeit und Abtastung]{Geometrische Intuition: Superdense-Zeit, Konfliktgraphen und Abtaststabilit\"at}
 \label{sec:III_3_intuition}
@@ -131,7 +138,7 @@ Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausfl
   \[
     \abs{\lambda} = \frac{c}{2 A_t \sqrt{H_0}} = \frac{4{,}62 \cdot 10^{-4}}{2 \cdot 0{,}0154 \cdot 0{,}30} = \frac{4{,}62 \cdot 10^{-4}}{9{,}24 \cdot 10^{-3}} = 0{,}05\,\text{s}^{-1}.
   \]
-  \item Maximales Abtastintervall gem\"a{\ss} \glref{eq:III_3_c09_bound}:
+  \item Maximales Abtastintervall gem\"a{\ss} \glref{eq:III_3_c09_bound} bei geschlossenem P-Regler-Verh\"altnis $\gamma = K / (A_t \alpha) = 2$:
   \[
     T_{\text{ab},\max} = \frac{\ln 3}{0{,}05\,\text{s}^{-1}} \approx \frac{1{,}09861}{0{,}05} = 21{,}97\,\text{s}.
   \]
@@ -141,10 +148,10 @@ Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausfl
 
 \begin{rechenbeispiel}[Gleichzeitigkeitskonflikt bei den Speisenden Philosophen C10]
 \label{bsp:III_3_c10}
-F\"unf Philosophen $P_0, \dots, P_4$ teilen sich f\"unf Gabeln $G_0, \dots, G_4$. Zum Zeitpunkt $t = 7$ beendet $P_2$ das Essen und gibt $G_2$ und $G_3$ frei; gleichzeitig endet die Denkphase von $P_3$ mit Anforderung von $G_3$ und $G_4$, w\"ahrend $P_1$ bereits seit $t = 5$ auf $G_2$ wartet.
+F\"unf Philosophen $P_0, \dots, P_4$ teilen sich f\"unf St\"abchen $S_0, \dots, S_4$ nach der C10-Regel (links $S_i$, rechts $S_{(i+1)\bmod 5}$; \texttt{c10\_dining\_philosophers.py}). Zum Zeitpunkt $t = 7$ beendet $P_0$ das Essen und gibt $S_0$ und $S_1$ frei ($S_2$ ist ebenfalls frei). Genau gleichzeitig bei $t = 7$ werden sowohl $P_1$ (greift links nach $S_1$) als auch $P_2$ (greift links nach $S_2$) hungrig.
 \begin{enumerate}
-  \item \textbf{Ohne \texttt{HyperTime}}: Werden Freigabe und neue Anforderung willk\"urlich sortiert, k\"onnte $P_3$ nach $G_3$ greifen, bevor $G_3$ freigegeben ist, oder $P_1$ verliert gegen eine gleichzeitige Anforderung von $P_2$.
-  \item \textbf{Mit \texttt{HyperTime} und Tie-Break}: Das Freigabeereignis von $P_2$ l\"auft bei $(7, 0)$ und setzt beide Gabeln frei. Die Benachrichtigung wartender Nachbarn erfolgt bei $(7, 1)$ gem\"a{\ss} Priorit\"atsregel (rechter Nachbar zuerst). Dadurch erh\"alt der bereits wartende $P_1$ sicher $G_2$, w\"ahrend der Konflikt an $G_3$ deterministisch zwischen dem fr\"uher wartenden Kandidaten und $P_3$ aufgel\"ost wird -- der Wartegraph bleibt zyklenfrei.
+  \item \textbf{Ohne \texttt{HyperTime}:} Werden Freigabe von $P_0$ und die beiden gleichzeitigen Hunger-Ereignisse von $P_1$ und $P_2$ willk\"urlich nach Speicheradresse sortiert, k\"onnte $P_1$ leer ausgehen oder sich die Reihenfolge an $S_2$ umkehren.
+  \item \textbf{Mit \texttt{HyperTime} und C10-Tie-Break:} Das Freigabeereignis von $P_0$ l\"auft bei $(7, 0)$ und setzt $S_0, S_1$ frei. Bei $(7, 1)$ erh\"alt $P_1$ sein linkes St\"abchen $S_1$ und wechselt in den Zustand \texttt{WAITING\_RIGHT} (Anforderung auf $S_2$); gleichzeitig fordert $P_2$ sein linkes St\"abchen $S_2$ an (\texttt{WAITING\_LEFT}). Am gemeinsamen St\"abchen $S_2$ greift die eindeutige C10-Vorrangregel: Der rechte Nachbar von $S_2$ ($P_2$ mit Linksforderung) erh\"alt $S_2$ zuerst, w\"ahrend $P_1$ (der links von $S_2$ sitzt und sein rechtes St\"abchen w\"unscht) deterministisch wartet.
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -165,7 +172,7 @@ Mit $R = 100$ Replikationen (wie im Katalogstandard) ist diese Worst-Case-Schran
 
 Das folgende Python-Skript demonstriert eine deterministische \texttt{HyperTime}-Ereignis\-warte\-schlange am Beispiel der C22-Warteschlange mit \emph{Jockeying} (Spurwechsel) und eindeutigem Tie-Breaking.
 
-\begin{lstlisting}[language=Python,caption={Deterministischer HyperTime-Event-Scheduler fuer C10/C22 in Python.}]
+\begin{lstlisting}[language=Python,caption={Deterministischer HyperTime-Event-Scheduler f\"ur C10/C22 in Python.}]
 import heapq
 from dataclasses import dataclass, field
 from typing import Callable, List, Tuple

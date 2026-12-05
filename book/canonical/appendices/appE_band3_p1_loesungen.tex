@@ -92,9 +92,9 @@ Startbreiten: $W^{(0)} = (12{,}0;\; 8{,}0;\; 5{,}0;\; 2{,}0)$, maximaler Halbwer
 
 \phantomsection\label{sol:III_2_1}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_2_1} (Steifigkeitsschranke und Schrittzahl bei C05)}
-Gegeben sind $\lambda_2 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$ und $T = 3{,}5\,\text{s}$.
+Gegeben sind $\lambda_1 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$ und $T = 3{,}5\,\text{s}$.
 \begin{enumerate}
-  \item \textbf{Explizites Euler-Verfahren}: Stabilit\"atsbedingung $\abs{1 + h\lambda_2} \le 1$ erfordert $h \le 2 / \abs{\lambda_2}$:
+  \item \textbf{Explizites Euler-Verfahren}: Stabilit\"atsbedingung $\abs{1 + h\lambda_1} \le 1$ erfordert $h \le 2 / \abs{\lambda_1}$:
   \[
     h_{\max}^{\text{Euler}} = \frac{2}{2{,}7 \cdot 10^6\,\text{s}^{-1}} \approx 7{,}4074 \cdot 10^{-7}\,\text{s} = 0{,}74074\,\mu\text{s}.
   \]
@@ -204,7 +204,7 @@ Gegeben: $A_t = 0{,}020\,\text{m}^2$, $c = 5{,}0 \cdot 10^{-4}\,\text{m}^{5/2}/\
   \[
     \abs{\lambda} = \frac{c}{2 A_t \sqrt{H_0}} = \frac{5{,}0 \cdot 10^{-4}}{2 \cdot 0{,}020 \cdot 0{,}40} = \frac{5{,}0 \cdot 10^{-4}}{0{,}016} = 0{,}03125\,\text{s}^{-1}.
   \]
-  \item Maximal zul\"assiges Abtastintervall gem\"a{\ss} \glref{eq:III_3_c09_bound}:
+  \item Maximal zul\"assiges Abtastintervall gem\"a{\ss} \glref{eq:III_3_c09_bound} f\"ur das Standard-Verst\"arkungsverh\"altnis $\gamma = K / (A_t \abs{\lambda}) = 2$:
   \[
     T_{\text{ab},\max} = \frac{\ln 3}{\abs{\lambda}} = \frac{1{,}0986123}{0{,}03125\,\text{s}^{-1}} \approx 35{,}1556\,\text{s}.
   \]
@@ -253,7 +253,7 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_5} (Superdense-Deadlock und gekoppelte Zweitank-Drift in C09)}
 \begin{enumerate}
   \item \textbf{Kausale \texttt{HyperTime}-Ordnung bei C02 ($P = 25$)}: Wird zum selben physikalischen Zeitpunkt $t^\ast$ zuerst die Aufnahmepr\"ufung von Station~5 ausgef\"uhrt, findet sie einen noch vollen Puffer~4 vor und geht in den Blockadezustand; wird stattdessen zuerst die Freigabe auf Puffer~4 zum Mikroindex $(t^\ast, 0)$ und danach die Aufnahme auf $(t^\ast, 1)$ verarbeitet, l\"auft der Materialfluss ohne Deadlock weiter. Zyklenfreie Priorit\"at verlangt stets: \emph{Freigabe/Abfertigung} $(t, m)$ strikt vor \emph{Neuaufnahme/Nachforderung} $(t, m+1)$ bzw.\ kleinerer \texttt{prio}-Rang im Wartegraphen.
-  \item \textbf{Zweitank-Kaskade in C09}: Durch die zweite Ausgleichszeitkonstante zwischen Tank~1 und Tank~2 wirkt die Strecke als gekoppeltes System zweiter Ordnung mit doppelter effektiver Verz\"ogerungsphase gegen\"uber dem Einer-Tank \glref{eq:III_3_c09_bound}. Im geschlossenen P-Regelkreis ($q_{\text{zu}} = q_0 - K(H_2 - H_{2,0})$) verschiebt sich die Stabilit\"atsgrenze in der $z$-Ebene um die zus\"atzliche Phasenreserve nach links, sodass $T_{\text{ab},\max}$ deutlich unterhalb der Einzeltank-Schranke $\ln(3)/\abs{\lambda}$ liegt und bei zu grober Abtastung (vgl.\ $53{,}585$ vs.\ $41{,}916\,\text{cm}$) Oszillationen anregt.
+  \item \textbf{Zweitank-Kaskade in C09}: Durch die zweite Ausgleichszeitkonstante zwischen Tank~1 und Tank~2 ($\lambda_{1,2} < 0$ als gekoppelte reelle Pole der Zweitank-Linearisierung) wirkt die Strecke als gekoppeltes System zweiter Ordnung mit doppelter effektiver Verz\"ogerungsphase gegen\"uber dem Einer-Tank \glref{eq:III_3_c09_bound}. Im geschlossenen P-Regelkreis ($q_{\text{zu}} = q_0 - K(H_2 - H_{2,0})$) verschiebt sich die Stabilit\"atsgrenze in der $z$-Ebene um die zus\"atzliche Phasenreserve nach links, sodass $T_{\text{ab},\max}$ deutlich unterhalb der Einzeltank-Schranke $\ln(3)/\abs{\lambda}$ liegt und bei zu grober Abtastung (vgl.\ $53{,}585$ vs.\ $41{,}916\,\text{cm}$) Oszillationen anregt.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -273,7 +273,7 @@ Gegeben: $v_x = 1{,}2\,\text{m/d}$, $D_x = 0{,}30\,\text{m}^2/\text{d}$.
 
 \phantomsection\label{sol:III_4_2}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_4_2} (Explizite Positivit\"atsschranke f\"ur 2D-Transport)}
-Einsetzen von $\dx = \dy = 2{,}0\,\text{m}$, $v_x = 0{,}864\,\text{m/d}$, $D_x = 0{,}864\,\text{m}^2/\text{d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$ und $\lambda = 0{,}02\,\text{d}^{-1}$ in \glref{eq:III_4_positivity}:
+Einsetzen der anisotropen Testvariante ($\dx = \dy = 2{,}0\,\text{m}$, $v_x = 0{,}864\,\text{m/d}$, $D_x = 0{,}864\,\text{m}^2/\text{d}$, $D_y = 0{,}0432\,\text{m}^2/\text{d}$ und $\lambda = 0{,}02\,\text{d}^{-1}$; im isotropen C19R-Standard gilt $D_x = D_y = 0{,}0432\,\text{m}^2/\text{d}$) in \glref{eq:III_4_positivity}:
 \[
   R_{\max} = \frac{2 \cdot 0{,}864}{2{,}0} + \frac{2 \cdot 0{,}864}{2{,}0^2} + \frac{2 \cdot 0{,}0432}{2{,}0^2} + 0{,}02
   = 0{,}864 + 0{,}432 + 0{,}0216 + 0{,}02 = 1{,}3376\,\text{d}^{-1}.
@@ -366,7 +366,7 @@ Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853
 \phantomsection\label{sol:III_5_5}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_5} (Hilfs-ODE-Diskretisierung, Verlaufs-Pr\"ufmatrix und POD-Untergrenze)}
 \begin{enumerate}
-  \item \textbf{Hilfs-ODE $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$}: Ein einziger expliziter Euler-Schritt der Schrittweite $h = \dt$ ergibt $\statevec{f}_0 + \dt\frac{G(\statevec{f}_0) - \statevec{f}_0}{\dt} = G(\statevec{f}_0)$, sodass vier Schritte exakt $G^4(\statevec{f}_0)$ reproduzieren (gemessen bis auf $2{,}6 \cdot 10^{-15}\,U_0$). F\"ur $h \to 0$ l\"ost ein enges ODE-Verfahren dagegen $\dot{\statevec{f}} = \mathcal{L}_{\dt}(\statevec{f})$ mit dem nichtlinearen Relaxationsgenerator $G(\statevec{f}) - \statevec{f}$ statt der synchronen Gitter-Verschiebung; bereits nach einem Takt entsteht ein kontinuierlicher Zwischenzustand mit $13{,}12\,\%$ Abweichung im Innenfeld.
+  \item \textbf{Hilfs-ODE $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$}: Ein einziger expliziter Euler-Schritt der Schrittweite $h = \dt$ ergibt $\statevec{f}_0 + \dt\frac{G(\statevec{f}_0) - \statevec{f}_0}{\dt} = G(\statevec{f}_0)$, sodass vier Schritte exakt $G^4(\statevec{f}_0)$ reproduzieren (gemessen bis auf $2{,}6 \cdot 10^{-15}\,U_0$). F\"ur $h \to 0$ l\"ost ein enges ODE-Verfahren dagegen $\dot{\statevec{f}} = \mathcal{L}_{\dt}(\statevec{f}) := (G(\statevec{f}) - \statevec{f})/\dt$ mit dem nichtlinearen Relaxationsgenerator statt der synchronen Gitter-Verschiebung; bereits nach einem Takt entsteht ein kontinuierlicher Zwischenzustand mit $13{,}12\,\%$ Abweichung im Innenfeld.
   \item \textbf{POD-Untergrenze und $315 + 128 - 1 = 442$}: Die Oracle-Projektion ist die bestm\"ogliche $L_2$-Approximation innerhalb des 24-Moden-Unterraums und erreicht dennoch bei $k = 4$ einen Fehler von $20{,}329\,\%$ ($> 1\,\%$ Budget, nur $102/315$ bestanden). Daher existiert in diesem Unterraum \emph{kein} Koeffizientensatz, der den Anlauf innerhalb des Budgets darstellt --- unabh\"angig von Training oder Netzarchitektur. F\"ur das Blending-Protokoll pr\"uft man $315$ regul\"are Zeiten sowie zweimal $64 = 128$ Vier-Tick-Fensterpunkte abz\"uglich eines doppelt gez\"ahlten Zeitpunkts: $315 + 128 - 1 = 442$ disjunkte Kontrollen.
 \end{enumerate}
 

@@ -61,15 +61,16 @@ Der beibehaltene relative Energieanteil des Rangs $r$ betr\"agt entsprechend
 \end{satzbox}
 
 \begin{proof}
-Da orthogonale Multiplikation die Frobenius-Norm invariant l\"asst, gilt mit $\mat{X}_c = \mat{U}\mat{\Sigma}\mat{V}\transpose$ und $\mat{P} = \mat{W}\mat{W}\transpose$:
+Setze die symmetrische Kovarianzmatrix $\mat{C} = \mat{X}_c\mat{X}_c\transpose = \mat{U}\mat{\Sigma}^2\mat{U}\transpose \in \R^{n\times n}$ (erg\"anzt zu einer vollst\"andigen Orthonormalbasis $\{\statevec{u}_1, \dots, \statevec{u}_n\}$ des $\R^n$ mit $\singval_i = 0$ f\"ur $i > p$). F\"ur jeden orthonormalen Projektor $\mat{P} = \mat{W}\mat{W}\transpose$ mit $\mat{W}\transpose\mat{W} = \eye_r$ gilt
 \[
-  \normt{\mat{X}_c - \podbasis_r\podbasis_r\transpose\mat{X}_c}{F}^2
-  = \normt{\mat{U}(\mat{\Sigma} - \mat{\Sigma}_r)\mat{V}\transpose}{F}^2
-  = \normt{\mat{\Sigma} - \mat{\Sigma}_r}{F}^2
-  = \sum_{k=r+1}^p \singval_k^2.
+  \normt{\mat{X}_c - \mat{W}\mat{W}\transpose\mat{X}_c}{F}^2
+  = \operatorname{tr}\!\bigl((\eye_n - \mat{W}\mat{W}\transpose)\mat{C}\bigr)
+  = \operatorname{tr}(\mat{C}) - \operatorname{tr}(\mat{W}\transpose\mat{C}\mat{W})
+  = \sum_{i=1}^p \singval_i^2 - \sum_{i=1}^p \singval_i^2\, a_i,
 \]
-Jede andere Rang-$r$-Matrix $\mat{B} = \mat{W}\mat{W}\transpose\mat{X}_c$ hat h\"ochstens den Rang $r$, besitzt also einen mindestens $(p-r)$-dimensionalen Nullraum im $\R^p$. Nach dem Courant--Fischer-Minimaxprinzip f\"ur Singul\"arwerte folgt daher $\singval_k(\mat{X}_c - \mat{B}) \ge \singval_{k+r}(\mat{X}_c)$ f\"ur alle $k = 1, \dots, p-r$, und Quadrieren sowie Aufsummieren ergibt $\normt{\mat{X}_c - \mat{B}}{F}^2 \ge \sum_{k=r+1}^p \singval_k^2$.
+wobei $a_i = \normt{\mat{W}\transpose\statevec{u}_i}{2}^2$. Da $\mat{W}$ orthonormale Spalten hat, gilt $0 \le a_i \le \normt{\statevec{u}_i}{2}^2 = 1$, und wegen der Vollst\"andigkeit der Basis $\{\statevec{u}_i\}_{i=1}^n$ betr\"agt die Summe $\sum_{i=1}^n a_i = \normt{\mat{W}}{F}^2 = r$. Bei absteigend sortierten $\singval_1^2 \ge \dots \ge \singval_p^2$ wird die gewichtete Summe $\sum_{i=1}^p \singval_i^2 a_i$ genau dann maximiert, wenn das Gewicht $r$ auf die $r$ gr\"o{\ss}ten Eigenwerte entf\"allt ($a_1 = \dots = a_r = 1$, $a_{r+1} = \dots = a_n = 0$), was $\mat{W} = \podbasis_r$ mit Restsumme $\sum_{k=r+1}^p \singval_k^2$ liefert (bei $\singval_r = \singval_{r+1}$ ist der optimale Unterraum entsprechend nicht eindeutig).
 \end{proof}
+Zu beachten ist: Der Quotient $\eta_r$ in~\eqref{eq:III_10_energy} ist nur f\"ur $\mat{X}_c \neq \zero$ definiert und misst die \emph{euklidische Snapshot-Energie} (bei ungleichen physikalischen Einheiten oder FEM-Massenmatrizen ist zuvor eine gewichtete Norm $\normt{\statevec{x}}{\mat{M}}^2 = \statevec{x}\transpose\mat{M}\statevec{x}$ zu w\"ahlen). Zudem liefert die Schranke~\eqref{eq:III_10_eym} keine automatische Garantie f\"ur ungesehene Zust\"ande au{\ss}erhalb des Trainingsensembles oder f\"ur den dynamischen Rollout-Fehler.
 
 \subsection{Galerkin-Projektion und modale Darstellungen}
 \label{subsec:III_10_galerkin}
@@ -121,13 +122,23 @@ Lassen sich aus $n$ rauschfreien Ausgangs\-messungen $\statevec{y}_0, \dots, \st
   \text{beobachtbar} \iff \mathrm{rang}(\obsvmat) = n.
   \label{eq:III_10_obsv}
 \end{equation}
-In der numerischen Praxis w\"achst die Konditionszahl von $\obsvmat$ durch die Potenzen $\mat{A}^{n-1}$ jedoch oft extrem schnell an. Numerisch wesentlich verl\"asslicher ist das \textbf{Popov--Belevitch--Hautus-(PBH-)Kriterium}: Das Paar $(\mat{A}, \mat{C})$ ist genau dann vollst\"andig beobachtbar, wenn f\"ur jeden Eigenwert $\lambda \in \sigma(\mat{A})$ gilt:
+In der numerischen Praxis w\"achst die Konditionszahl von $\obsvmat$ durch die Potenzen $\mat{A}^{n-1}$ jedoch oft extrem schnell an. Numerisch wesentlich verl\"asslicher (bei sauber skalierten Zustands- und Ausgangseinheiten unter gepr\"ufter SVD-Toleranz) ist das \textbf{Popov--Belevitch--Hautus-(PBH-)Kriterium}: Das Paar $(\mat{A}, \mat{C})$ ist genau dann vollst\"andig beobachtbar, wenn f\"ur jeden Eigenwert $\lambda \in \sigma(\mat{A})$ gilt:
 \begin{equation}
   \mathrm{rang}\begin{bmatrix} \lambda\eye_n - \mat{A} \\ \mat{C} \end{bmatrix} = n
   \iff \sigma_{\min,\mathrm{PBH}} = \min_{\lambda \in \sigma(\mat{A})} \sigma_{\min}\!\begin{pmatrix} \lambda\eye_n - \mat{A} \\ \mat{C} \end{pmatrix} > 0.
   \label{eq:III_10_pbh}
 \end{equation}
 Geometrisch bedeutet~\eqref{eq:III_10_pbh}, dass kein Eigenvektor $\statevec{v} \neq \zero$ von $\mat{A}$ im Kern von $\mat{C}$ liegt ($\mat{C}\statevec{v} = \zero$ w\"are f\"ur den Sensor unsichtbar).
+
+Dual zur Beobachtbarkeit bestimmt die \textbf{Steuerbarkeit} von $(\mat{A}, \mat{B})$, ob jeder beliebige Zielzustand in h\"ochstens $n$ Schritten durch eine Steuerfolge $\ctrlu_0, \dots, \ctrlu_{n-1}$ erreicht werden kann. Die \emph{Kalman-Steuerbarkeitsmatrix} und das duale PBH-Steuerbarkeitskriterium lauten:
+\begin{equation}
+  \ctrlmat = \bigl[\mat{B},\; \mat{A}\mat{B},\; \dots,\; \mat{A}^{n-1}\mat{B}\bigr] \in \R^{n \times (nm)},
+  \qquad
+  \mathrm{rang}(\ctrlmat) = n
+  \iff \forall\,\lambda \in \sigma(\mat{A}):\; \mathrm{rang}\bigl[\lambda\eye_n - \mat{A},\; \mat{B}\bigr] = n.
+  \label{eq:III_10_ctrl}
+\end{equation}
+Steuerbarkeit von $(\mat{A}, \mat{B})$ ist damit exakt \"aquivalent zur Beobachtbarkeit des dualen Paares $(\mat{A}\transpose, \mat{B}\transpose)$ und bildet die notwendige Voraussetzung f\"ur die LQR-Reglerauslegung in \kapref{ch:III_11}. Zu beachten ist, dass konkrete Zahlenwerte von $\sigma_{\min,\mathrm{PBH}}$ und $\mathrm{cond}(\obsvmat)$ bzw.\ $\mathrm{cond}(\ctrlmat)$ stark von der physikalischen Einheitenskalierung der Zustands- und Ausgangsgr\"o{\ss}en sowie von der Eigenwertgenauigkeit und der SVD-Rangtoleranz abh\"angen.
 
 \subsection{Luenberger-Beobachter und Polvorgabe}
 \label{subsec:III_10_luenberger}
@@ -147,12 +158,12 @@ Bei vollst\"andiger Beobachtbarkeit lassen sich s\"amtliche Eigenwerte von $(\ma
   \obsL = p_d(\mat{A})\, \obsvmat\inv \statevec{e}_n, \qquad \statevec{e}_n = (0, \dots, 0, 1)\transpose.
   \label{eq:III_10_ackermann}
 \end{equation}
-F\"ur Mehrgr\"o{\ss}enausg\"ange ($p > 1$) nutzt man die Dualit\"at $(\mat{A}\transpose, \mat{C}\transpose)$ zu einer LQR-Riccati-Gleichung ($\obsL = \mat{K}_{\mathrm{dual}}\transpose$). Allerdings existiert ein entscheidender Zielkonflikt: Sehr kleine Pole $\mu_i \approx 0$ ergeben zwar ein gro{\ss}es $\obsL$ und schnelles Abklingen von Startfehlern, verst\"arken im Gegenzug aber Messrauschen $\obsL\statevec{v}_k$ massiv in der Zustandssch\"atzung!
+F\"ur Mehrgr\"o{\ss}enausg\"ange ($p > 1$) nutzt man die Dualit\"at $(\mat{A}\transpose, \mat{C}\transpose)$ zu einer LQR-Riccati-Gleichung ($\obsL = \mat{K}_{\mathrm{dual}}\transpose$), um eine garantierte stabilisierende Verst\"arkung zu erhalten (im Unterschied zur Polvorgabe legt LQR keine beliebig vorgeschriebenen MIMO-Pole fest). Allerdings existiert ein entscheidender Zielkonflikt: Sehr kleine Pole $\mu_i \approx 0$ ergeben zwar ein gro{\ss}es $\obsL$ und schnelles Abklingen von Startfehlern, verst\"arken im Gegenzug aber Messrauschen $\obsL\statevec{v}_k$ massiv in der Zustandssch\"atzung!
 
 \subsection{Diskreter Kalman-Filter mit Joseph-Form und Extended Kalman Filter}
 \label{subsec:III_10_kalman}
 
-Das \emph{Kalman-Filter} \cite{kalman1960filter} l\"ost diesen Zielkonflikt optimal im Sinne des kleinsten mittleren quadratischen Fehlers ($\min \mathbb{E}[\normt{\statevec{x}_k - \hat{\statevec{x}}_k}{2}^2]$) unter unkorreliertem Prozessrauschen $\statevec{w}_k \sim (\zero, \procQ)$ und Messrauschen $\statevec{v}_k \sim (\zero, \measR)$ ($\procQ \succeq \zero$, $\measR \succ \zero$):
+Das \emph{Kalman-Filter} \cite{kalman1960filter} l\"ost diesen Zielkonflikt optimal im Sinne des kleinsten mittleren quadratischen Fehlers ($\min \mathbb{E}[\normt{\statevec{x}_k - \hat{\statevec{x}}_k}{2}^2]$): Unter gemeinsam Gau{\ss}schem wei{\ss}em Prozess- und Messrauschen $\statevec{w}_k \sim (\zero, \procQ)$, $\statevec{v}_k \sim (\zero, \measR)$ ($\procQ \succeq \zero$, $\measR \succ \zero$, unkorreliert miteinander und mit dem Anfangsfehler) liefert es das globale MMSE-Optimum (allgemein ohne Gau{\ss}-Annahme den besten \emph{linearen} MMSE-Sch\"atzer):
 \begin{enumerate}
   \item \textbf{Pr\"adiktion (Time Update):}
   \begin{equation}
@@ -167,14 +178,15 @@ Das \emph{Kalman-Filter} \cite{kalman1960filter} l\"ost diesen Zielkonflikt opti
     \hat{\statevec{x}}_{k|k} = \hat{\statevec{x}}_{k|k-1} + \kalmanK_k\bigl(\statevec{y}_k - \mat{C}\hat{\statevec{x}}_{k|k-1}\bigr).
     \label{eq:III_10_kf_update}
   \end{equation}
-  \item \textbf{Numerisch stabile Joseph-Kovarianzaktualisierung:} Die algebraisch verk\"urzte Formel $\covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}$ kann durch Gleitkomma-Ausl\"oschung ihre Symmetrie oder positive Definitheit verlieren. Einsetzen der exakten Fehlerdynamik $\errvec_{k|k} = (\eye - \kalmanK_k\mat{C})\errvec_{k|k-1} - \kalmanK_k\statevec{v}_k$ liefert die symmetrische, stets positiv semidefinite \emph{Joseph-Form}:
+  \item \textbf{Numerisch stabile Joseph-Kovarianzaktualisierung:} Die algebraisch verk\"urzte Formel $\covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}$ kann durch Gleitkomma-Ausl\"oschung ihre Symmetrie oder positive Definitheit verlieren. Einsetzen der exakten Fehlerdynamik $\errvec_{k|k} = (\eye - \kalmanK_k\mat{C})\errvec_{k|k-1} - \kalmanK_k\statevec{v}_k$ liefert die in exakter Arithmetik symmetrische und positiv semidefinite \emph{Joseph-Form}:
   \begin{equation}
     \covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}(\eye - \kalmanK_k\mat{C})\transpose + \kalmanK_k\measR\kalmanK_k\transpose.
     \label{eq:III_10_joseph}
   \end{equation}
+  In endlicher Gleitkommaarithmetik l\"ost man $\mat{S}_k \kalmanK_k\transpose = \mat{C}\covP_{k|k-1}$ als lineares System (ohne explizite Matrixinverse) und pr\"uft explizit Symmetrie $\frac{1}{2}(\covP + \covP\transpose)$ sowie positive Semidefinitheit.
 \end{enumerate}
 
-F\"ur nichtlineare Systeme $\statevec{x}_{k+1} = \statevec{f}(\statevec{x}_k, \ctrlu_k) + \statevec{w}_k$ und $\statevec{y}_k = \statevec{h}(\statevec{x}_k) + \statevec{v}_k$ linearisiert das \textbf{Extended Kalman Filter (EKF)} lokal um die aktuelle Sch\"atzung mithilfe der Jacobi-Matrizen $\mat{F}_k = \frac{\partial \statevec{f}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k-1|k-1}}$ bzw.\ $\mat{H}_k = \frac{\partial \statevec{h}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k|k-1}}$ in den Kovarianzgleichungen \eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph}, w\"ahrend die Zustandspr\"adiktion und Innovation mit den nichtlinearen Abbildungen $\statevec{f}$ und $\statevec{h}$ selbst ausgewertet werden.
+F\"ur nichtlineare Systeme $\statevec{x}_{k+1} = \statevec{f}(\statevec{x}_k, \ctrlu_k) + \statevec{w}_k$ und $\statevec{y}_k = \statevec{h}(\statevec{x}_k) + \statevec{v}_k$ linearisiert das \textbf{Extended Kalman Filter (EKF)} lokal um die aktuelle Sch\"atzung mithilfe der Jacobi-Matrizen $\mat{F}_k = \frac{\partial \statevec{f}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k-1|k-1}}$ bzw.\ $\mat{H}_k = \frac{\partial \statevec{h}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k|k-1}}$ in den Kovarianzgleichungen \eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph}, w\"ahrend die Zustandspr\"adiktion und Innovation mit den nichtlinearen Abbildungen $\statevec{f}$ und $\statevec{h}$ selbst ausgewertet werden (als lokale Linearisierung besitzt das EKF jedoch keine globale Optimalit\"ats- oder Konvergenzgarantie).
 
 \subsection{PBH-Beobachtbarkeit, Steuerbarkeit und St\"orsch\"atzer am Kranmodell C13 (LB-05)}
 \label{subsec:III_10_c13_pbh}
@@ -183,18 +195,18 @@ Das Kranmodell ARGESIM~C13 (\volref[Kapitel~I.4]{I}{subsec:I_4_c13_zustandsraum}
 \[
   \sigma(\mat{A}_c) = \bigl\{0,\; -0{,}004555,\; -0{,}022728 \pm 4{,}645565\,\mathrm{i},\; -4{,}0\bigr\}\,\unit{s}^{-1},
 \]
-und die Zero-Order-Hold-Diskretisierung mit $\dt = 0{,}1\,\unit{s}$ liefert die zeitdiskreten Matrizen $(\mat{A}, \mat{B}, \mat{B}_d)$ mit Eigenwerten $\sigma(\mat{A}) = \{1{,}0;\; 0{,}999545;\; 0{,}891991 \pm 0{,}447009\,\mathrm{i};\; 0{,}670320\}$. Vor dem Regler- und Beobachterentwurf pr\"uft \texttt{observability\_diagnostics} in \texttt{crane\_c13.py} drei strukturelle Eigenschaften:
+und die Zero-Order-Hold-Diskretisierung mit $\dt = 0{,}1\,\unit{s}$ liefert die zeitdiskreten Matrizen $(\mat{A}, \mat{B}, \mat{B}_d)$ mit Eigenwerten $\sigma(\mat{A}) = \{1{,}0;\; 0{,}999545;\; 0{,}891991 \pm 0{,}447009\,\mathrm{i};\; 0{,}670320\}$. Vor dem Regler- und Beobachterentwurf pr\"uft \texttt{observability\_diagnostics} in \texttt{crane\_c13.py} in der unskalierten SI-Zustandsrealisierung unter \texttt{binary64}-SVD-Toleranz drei strukturelle Eigenschaften:
 \begin{enumerate}
-  \item \textbf{Steuerbarkeit des 5D-Anlagenmodells $(\mat{A}, \mat{B})$:} F\"ur jeden Eigenwert $\lambda \in \sigma(\mat{A})$ besitzt die PBH-Steuerbarkeitsmatrix $[\lambda\eye_5 - \mat{A},\; \mat{B}]$ vollen Rang~$5$ (minimaler Singul\"arwert $\sigma_{\min,\mathrm{PBH}}(\mat{A}, \mat{B}) = 1{,}381\cdot 10^{-4}$). Alle Moden --- sowohl die freie Katzentranslation ($\lambda = 1$) als auch die schwach ged\"ampfte Pendelschwingung und der Aktuatorpol --- sind \"uber $u = f_{c,\mathrm{soll}}$ erreichbar ($\mathrm{rang}(\ctrlmat) = 5$, $\mathrm{cond}(\ctrlmat) = 2{,}283\cdot 10^6$).
+  \item \textbf{Steuerbarkeit des 5D-Anlagenmodells $(\mat{A}, \mat{B})$:} F\"ur jeden Eigenwert $\lambda \in \sigma(\mat{A})$ besitzt die PBH-Steuerbarkeitsmatrix~\eqref{eq:III_10_ctrl} $[\lambda\eye_5 - \mat{A},\; \mat{B}]$ vollen Rang~$5$ (minimaler Singul\"arwert $\sigma_{\min,\mathrm{PBH}}(\mat{A}, \mat{B}) = 1{,}381\cdot 10^{-4}$). Alle Moden --- sowohl die freie Katzentranslation ($\lambda = 1$) als auch die schwach ged\"ampfte Pendelschwingung und der Aktuatorpol --- sind \"uber $u = f_{c,\mathrm{soll}}$ erreichbar ($\mathrm{rang}(\ctrlmat) = 5$, $\mathrm{cond}(\ctrlmat) = 2{,}283\cdot 10^6$).
   \item \textbf{5D-Beobachtbarkeit mit einem vs.\ zwei Sensoren:} Bereits eine alleinige Messung der Katzenposition $\mat{C}_1 = (1, 0, 0, 0, 0)$ macht das Paar $(\mat{A}, \mat{C}_1)$ vollst\"andig beobachtbar ($\mathrm{rang}(\obsvmat) = 5$, PBH-Rang~$5$ an allen Eigenwerten mit $\sigma_{\min,\mathrm{PBH}} = 2{,}828\cdot 10^{-4}$), weil Seilpendeln $\alpha$ \"uber $g m_l/m_c = 98{,}1\,\unit{m/s^2}$ in $\tddot{x}_c$ zur\"uckwirkt. Allerdings ist die zugeh\"orige Kalman-Matrix mit $\mathrm{cond}(\obsvmat_1) = 7{,}166\cdot 10^5$ schlecht konditioniert. Misst man zus\"atzlich den Seilwinkel $\alpha$ \"uber $\mat{C}_2 = \begin{psmallmatrix} 1 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 \end{psmallmatrix}$, bleibt der PBH-Rang~$5$ erhalten, $\sigma_{\min,\mathrm{PBH}}$ steigt auf $8{,}005\cdot 10^{-4}$, und die Konditionszahl sinkt um mehr als das $71$-Fache auf $\mathrm{cond}(\obsvmat_2) = 1{,}001\cdot 10^4$.
-  \item \textbf{6D-St\"orgr\"o{\ss}enbeobachtbarkeit $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$:} Erweitern wir das 5D-Modell um die konstante Lastst\"orkraft $d_k = f_{d,k}$ ($\mat{A}_{\mathrm{aug}} = \begin{psmallmatrix} \mat{A} & \mat{B}_d \\ \zero & 1 \end{psmallmatrix}$, $\mat{C}_{\mathrm{aug}} = [\mat{C}_{\mathrm{obs}},\, \zero]$, vgl.\ \aufgref{ex:III_10_4} und \glref{eq:III_11_augmented}), so tritt ein zus\"atzlicher Eigenwert $\lambda = 1$ auf. F\"ur $n_d = 1 \le p_{\mathrm{obs}}$ pr\"uft der PBH-Test bei $\lambda = 1$:
+  \item \textbf{6D-St\"orgr\"o{\ss}enbeobachtbarkeit $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$:} Erweitern wir das 5D-Modell um die konstante Lastst\"orkraft $d_k = f_{d,k}$ ($\mat{A}_{\mathrm{aug}} = \begin{psmallmatrix} \mat{A} & \mat{B}_d \\ \zero & 1 \end{psmallmatrix}$, $\mat{C}_{\mathrm{aug}} = [\mat{C}_{\mathrm{obs}},\, \zero]$, vgl.\ \aufgref{ex:III_10_4} und \glref{eq:III_11_augmented}), so tritt ein zus\"atzlicher Eigenwert $\lambda = 1$ auf. F\"ur Beobachtbarkeit ist $n_d \le p_{\mathrm{obs}}$ \emph{notwendig}, f\"ur Hinl\"anglichkeit muss jedoch konkret die erweiterte PBH-Matrix bei $\lambda = 1$ vollen Spaltenrang haben (d.\,h.\ es d\"urfen keine invarianten Nullstellen bei $\lambda = 1$ die St\"or\"ubertragung ausl\"oschen). F\"ur $n_d = 1 \le p_{\mathrm{obs}}$ best\"atigt der PBH-Test:
   \[
     \mathrm{rang}\begin{bmatrix} \eye_5 - \mat{A} & -\mat{B}_d \\ \zero & 0 \\ \mat{C}_{\mathrm{obs}} & \zero \end{bmatrix} = 6
   \]
   sowohl f\"ur $\mat{C}_1$ ($\sigma_{\min,\mathrm{PBH}} = 1{,}953\cdot 10^{-4}$, $\mathrm{cond}(\obsvmat_{\mathrm{aug},1}) = 2{,}202\cdot 10^7$) als auch f\"ur $\mat{C}_2$ ($\sigma_{\min,\mathrm{PBH}} = 1{,}954\cdot 10^{-4}$, $\mathrm{cond}(\obsvmat_{\mathrm{aug},2}) = 1{,}742\cdot 10^5$ --- um Faktor~$126$ g\"unstiger konditioniert!).
 \end{enumerate}
 
-Um diese $6$ Zust\"ande im geschlossenen Regelkreis schnell und ohne numerische Asymmetrie zu sch\"atzen, setzt \texttt{C13OffsetFreeMPC} in \texttt{crane\_c13.py} den Joseph-stabilisierten Kalman-Filter~\eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph} mit $\procQ_{\mathrm{KF}} = \mathrm{diag}(10^{-4},\; 10^{-3},\; 10^{-4},\; 10^{-3},\; 10^{-4},\; 2500)$ und $\measR_{\mathrm{KF}} = 10^{-5}\,\eye_{p_{\mathrm{obs}}}$ ein. Der gro{\ss}e Prozesseintrag $Q_d = 2500\,\unit{N^2}$ auf dem St\"orkanal signalisiert dem Filter, dass eine pl\"otzliche Windlast (etwa $f_d = -40\,\unit{N}$) auftreten kann, sodass $\hat{d}_k$ binnen weniger Takte auf $-39{,}78\,\unit{N}$ nachzieht und \kapref{ch:III_11} die Zielverschiebung exakt ausregeln kann.
+Um diese $6$ Zust\"ande im geschlossenen Regelkreis schnell und ohne numerische Asymmetrie zu sch\"atzen, setzt \texttt{C13OffsetFreeMPC} in \texttt{crane\_c13.py} den Joseph-stabilisierten Kalman-Filter~\eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph} mit $\procQ_{\mathrm{KF}} = \mathrm{diag}(10^{-4},\; 10^{-3},\; 10^{-4},\; 10^{-3},\; 10^{-4},\; 2500)$ und $\measR_{\mathrm{KF}} = 10^{-5}\,\eye_{p_{\mathrm{obs}}}$ (in den jeweiligen SI-Einheiten von Zustand und Messung) ein. Der gro{\ss}e Prozesseintrag $Q_d = 2500\,\unit{N^2}$ auf dem St\"orkanal signalisiert dem Filter, dass eine pl\"otzliche Windlast (etwa $f_d = -40\,\unit{N}$) auftreten kann, sodass $\hat{d}_k$ binnen weniger Takte auf $-39{,}78\,\unit{N}$ nachzieht und \kapref{ch:III_11} die Zielverschiebung exakt ausregeln kann.
 
 % =============================================================================
 \section{Geometrische Intuition: POD-Abfall und Filter-Konvergenz}
