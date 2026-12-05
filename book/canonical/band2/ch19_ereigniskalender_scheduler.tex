@@ -192,6 +192,19 @@ for cls in sorted_calendar_classes():
           f"skips={snap['stale_skips']}, resizes={snap['resizes']}")
 \end{lstlisting}
 
+% -----------------------------------------------------------------------------
+\subsection{Leitbeispiel~6: Kugelketten-Sto{\ss}kaskade (C12) und Zeno-Abwehr im Ereigniskalender}
+\label{subsec:II_9_c12_zeno}
+% -----------------------------------------------------------------------------
+
+Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bildet den Pr\"ufstein f\"ur jede Kalenderdatenstruktur --- noch sch\"arfer als das zeitdiskrete Kran-Stellwerk (C13):
+\begin{enumerate}
+  \item \textbf{Lokales Nachbar-Rescheduling ohne globalen Neuaufbau:} Bei $N$ Kugeln ver\"andert ein elastischer Sto{\ss} zwischen Kugel~$k$ und $k+1$ ausschlie{\ss}lich deren Geschwindigkeiten und damit maximal vier m\"ogliche Folgekontakte $(k-1,k)$, $(k,k+1)$ und $(k+1,k+2)$. Sowohl \texttt{IndexedHeap} (mittels direktem Knoten-Handle in $\bigO(\log N)$ pro Update) als auch \texttt{LadderQueue} (mittels $\bigO(1)$ amortisiertem Eimer-Einsortieren) ersetzen veraltete Kontaktzeiten \emph{in situ}, statt einen verschmutzten Heap mit Stale-Eintr\"agen anzu\-h\"aufen.
+  \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Zeno-Schutz:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte Kaskade naheliegender Kontaktzeitpunkte aus. Ein fehlender Zeno-W\"achter (oder fehlender Sto{\ss}-Cooldown bei numerischem Rest\"uberlapp wie beim h\"upfenden Ball) w\"urde unendlich viele Null-Zeit-Ereignisse einreihen. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikro-Schleife $\nu \le \nu_{\max}$ f\"angt jede Sto{\ss}kaskade deterministisch ab und verkn\"upft direkt mit den hybriden Systemstudien in \volref[Kap.~III.3]{III}{ch:III_3}.
+\end{enumerate}
+
+\bookfigure[0.96]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
+
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}
 \label{sec:II_9_labor}

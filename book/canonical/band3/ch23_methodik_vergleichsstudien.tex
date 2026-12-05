@@ -153,6 +153,13 @@ Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine kon
 In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Ursache war keine mathematische Schw\"ache des modifizierten LIQSS-Prinzips, sondern eine Implementierungsengstelle im damaligen Kern: Beim Aufbau modifizierter Zustandspaare wurde bei jedem Ereignis unn\"otig ein vollst\"andiger $\bigO(N^3)$-Abgleich \"uber inaktive Zustandskomponenten ohne Zustands\"anderung ausgef\"uhrt. Nach Behebung dieses Fehlers durch gecachte Zeilenskalierung und Abbruch bei verschwindendem Delta (vgl.~\volref[Kap.~II.8]{II}{ch:II_8}) treten diese Zeit\"uberschreitungen nicht mehr auf. Die hier genannten Z\"ahlwerte werden daher strikt als \emph{historische Kampagnenergebnisse} protokolliert.
 \end{merksatz}
 
+% -----------------------------------------------------------------------------
+\subsection{Leitbeispiel~1 im Benchmark-Protokoll: Der ged\"ampfte Feder-Masse-D\"ampfer}
+\label{subsec:III_1_lb01_protokoll}
+% -----------------------------------------------------------------------------
+
+Als einfachstes, analytisch exakt l\"osbares Pr\"ufsystem dient der lineare \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, ARGESIM CP1-A; Leitbeispiel~1) als Kalibrierungsnormal f\"ur jedes neue Integrations- und Messmodul. Gerade weil seine L\"osung in geschlossener Form bekannt ist, legt die normierte Metrik $\mathrm{RMSE}/\sigma_y$ am ged\"ampften Oszillator sofort jeden systematischen Implementierungsfehler --- etwa eine fehlerhafte Schrittweiten-Normierung (vgl.~\volref[Kap.~I.6]{I}{ch:I_6}) oder einen Versatz in der dichten Ausgabetabelle (\volref[Kap.~II.2]{II}{ch:II_2}) --- ohne Verdeckung durch Nichtlinearit\"aten offen. In den Dolan--Mor\'e-Leistungsprofilen bildet der Feder-Masse-D\"ampfer zudem die Basislinie $\tau = 1$ f\"ur glatte, nichtsteife Probleme, an der sich der Overhead adaptiver und quantisierender Verfahren unmittelbar ablesen l\"asst.
+
 \subsection[Messplanung, DP-Auswahl und 28-Aufgaben-Katalog]{Messplanung, Entscheidungsregeln und der 28-Probleme-Katalog}
 \label{subsec:III_1_messplanung}
 

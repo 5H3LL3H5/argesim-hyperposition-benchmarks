@@ -298,6 +298,15 @@ Nach jedem Zustandssprung oder jeder RHS-Unstetigkeit muss die Historie eines Me
 
 \bookfigure[0.96]{../../figures/band1/fig_I_07_stiffness_stability.pdf}{Stabilit\"atsgebiete, Steifheitsgrenze und implizite Integration. \textbf{A:}~Stabilit\"atsgebiete $\abs{R(z)} \le 1$ in der komplexen $z$-Ebene f\"ur Vorw\"arts-Euler, klassisches \texttt{RK4} und L-stabiles \texttt{ESDIRK32}. \textbf{B:}~Steifheits-Instabilit\"at am Testproblem $\tdot{y} = -500(y-\cos t)-\sin t$ mit $y(0)=2$: expliziter Euler knapp innerhalb ($h\lambda = -1{,}80$) bzw.\ jenseits der Stabilit\"atsgrenze ($h\lambda = -2{,}06$) im Vergleich zu adaptivem \texttt{ESDIRK32}. \textbf{C:}~Aufwands-Genauigkeits-Vergleich am steifen chemischen Reaktionssystem ARGESIM~C01: explizites \texttt{RK45} st\"o{\ss}t an die Stabilit\"atsbarriere ($\approx 19\,000$ Auswertungen), w\"ahrend L-stabiles \texttt{ESDIRK32} frei von dieser Grenze rechnet.}{fig:I_07}
 
+\subsection{Steifheit in Reaktionskinetik (C01, LB-03) und geschalteten RLC-Schaltkreisen (LB-02)}
+\label{subsec:I_7_c01_c21_stiff}
+
+\abbref{fig:I_07} (Teilbild~C) zeigt das unmittelbare Auswirken von Steifheit an zwei unserer durchg\"angigen Leitbeispiele:
+\begin{itemize}
+  \item \textbf{Chemische Reaktionskinetik ARGESIM~C01 (LB-03):} Nach dem Abschalten des Elektronenbeschusses relaxieren Trimer $r(t)$, Dimer $m(t)$ und freie Lithium-Monomere $f(t)$ gem\"a{\ss} der St\"ochiometrie $3r + 2m + f = \mathrm{const}$ (f\"ur $P = L_{\mathrm{loss}} = 0$). Bei hoher Monomer-Verlustrate $L_{\mathrm{loss}} = 10^4\,\unit{s^{-1}}$ klingen die freien Monomere im Mikrosekundenbereich ab, w\"ahrend $r(t)$ und $m(t)$ auf einer Sekundenskala weiterlaufen. Obwohl $f(t)$ rasch verschwindet, klemmt der gro{\ss}e negative Eigenwert $-L_{\mathrm{loss}}$ explizites \texttt{RK45} \"uber das gesamte $10\,\unit{s}$-Fenster an der Stabilit\"atsgrenze ($\approx 19\,000$ RHS-Auswertungen), w\"ahrend L-stabiles \texttt{ESDIRK32} (und \texttt{BDF}/\texttt{Radau~IIA} in \volref[Kapitel~II.3]{II}{ch:II_3}) nach Abklingen der Anfangsgrenzschicht m\"uhelos gro{\ss}e Zeitschritte w\"ahlt.
+  \item \textbf{Elektrischer Schwingkreis mit Dioden- oder Schaltermodell (LB-02):} Auch in elektrischen Netzwerken wie dem RC-/RLC-Schwingkreis und dem geschalteten RLC-Dioden-Kreis (ARGESIM~C21) sowie dem Klasse-E-Verst\"arker~C03 erzeugt das Kirchhoffsche Maschengesetz bei Sperr- zu Durchlasswiderst\"anden ($R_{\mathrm{off}}/R_{\mathrm{on}} \gg 10^6$) oder steiler exponentieller Shockley-Kennlinie $i_D = I_S(\mathrm{e}^{u_D/U_T} - 1)$ lokale Eigenwerte im Bereich $-10^6$ bis $-10^8\,\unit{s^{-1}}$. Explizite Verfahren m\"ussen auf Sub-Mikrosekundenschritte drosseln, w\"ahrend implizite L\"oser mit skaliertem Newton-Verfahren die schnellen Schalt- und Sperrmoden stabil d\"ampfen.
+\end{itemize}
+
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele}
 \label{sec:I_7_beispiele}

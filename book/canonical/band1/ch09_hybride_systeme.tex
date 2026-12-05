@@ -53,6 +53,22 @@ Das Kranmodell~C13 (\abschnref{subsec:I_2_c13_kran} und \abschnref{subsec:I_4_c1
 \end{enumerate}
 Die ereignisgenaue Segmentierung dieser Unstetigkeiten und die Abtasttreue bei $100\,\unit{ms}$ vertieft \volref[Kapitel~II.5]{II}{ch:II_5}, w\"ahrend \volref[Kapitel~III.11]{III}{ch:III_11} auf derselben $100\,\unit{ms}$-ZOH-Struktur Anti-Sway-LQR und Offset-free MPC aufbaut.
 
+\subsection{Stiftpendel (C07, LB-04) und Diodenschaltung im RLC-Schwingkreis (C21, LB-02)}
+\label{subsec:I_9_c07_c21_hybrid}
+
+Zwei weitere durchg\"angige Leitbeispiele illustrieren, wie unterschiedlich sich Zustandsereignisse und Reset-Gesetze in Mechanik und Elektrotechnik \"au{\ss}ern:
+\begin{itemize}
+  \item \textbf{ARGESIM~C07 Stiftpendel (LB-04, \abbref{fig:I_09}~A):} Ein Fadenpendel der Gesamtl\"ange $L_1 = 1{,}0\,\unit{m}$ ($m = 1{,}02\,\unit{kg}$, D\"ampfung $d = 0{,}2\,\unit{kg/s}$, $g = 9{,}81\,\unit{m/s^2}$) trifft beim Durchgang durch den Stiftwinkel $\varphi_p = -\pi/12$ ($-15^\circ$) auf einen festen Stift im Abstand $l_p = 0{,}7\,\unit{m}$, sodass sich der freie Hebelarm schlagartig auf $L_2 = l_s = 0{,}3\,\unit{m}$ verk\"urzt (und beim R\"uckschwung wieder auf $L_1$ verl\"angert). Die W\"achterfunktion lautet $g(\varphi) = \varphi + \pi/12 = 0$ mit fallender Richtung beim Anlegen und steigender beim Abl\"osen. W\"ahrend $\varphi$ stetig bleibt, erzwingt die Drehimpulserhaltung um den Stiftpunkt beim Aufprall den Geschwindigkeitssprung
+  \begin{equation}
+    L_1\,\omega^- = L_2\,\omega^+
+    \qquad \Longrightarrow \qquad
+    \omega^+ = \frac{L_1}{L_2}\,\omega^- = \frac{1{,}0}{0{,}3}\,\omega^- = \frac{10}{3}\,\omega^-.
+    \label{eq:I_9_c07_jump}
+  \end{equation}
+  In der kartesischen Index-3-DAE (\kapref{ch:I_8}) bleiben Ort und Bahngeschwindigkeit $(\statevec{q}, \statevec{v})$ zwar stetig, die neue Zwangsbedingung um den Stift erfordert jedoch die konsistente Neuinitialisierung der Normalkraft $\lambda$. Jede ungenaue Nullstellenklammerung verschiebt alle nachfolgenden Umkehrzeiten.
+  \item \textbf{RLC-Schwingkreis mit Schaltdiode (ARGESIM~C21, LB-02):} Im elektrischen Schwingkreis mit $150\,\unit{kHz}$-Anregung ($T = 6{,}67\,\mu\unit{s}$, $C = 100\,\unit{nF}$, $L = 25{,}3\,\mu\unit{H}$) erzwingt eine ideale Diode einen diskreten Moduswechsel zwischen Sperrzustand ($i_D = 0$, $u_D < 0$) und Leitzustand ($u_D = 0$, $i_D > 0$) entlang der Kirchhoffschen Maschenbedingungen. Im kontinuierlichen Betrieb \"uber $500\,\mu\unit{s}$ treten genau $149$ Schalt\"uberg\"ange auf; wird stattdessen die explizite Shockley-Kennlinie~\eqref{eq:I_8_c21_diode_dae} verwendet, geht das sprunghafte Ereignis in eine extrem steife Index-1-DAE mit Faltstelle $b_{\mathrm{turn}} = 0{,}280158\,\unit{V}$ \"uber (\volref[Kapitel~II.5]{II}{ch:II_5}, \volref[Kapitel~III.2]{III}{ch:III_2}).
+\end{itemize}
+
 % =============================================================================
 \section{Nullstellen-Isolierung, Brent-Suche und Ereignisfehlerschranke}
 \label{sec:I_9_detektion}

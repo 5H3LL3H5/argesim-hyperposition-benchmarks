@@ -243,6 +243,18 @@ Man erkennt unmittelbar die exakte Gleichheit \texttt{eLIQSS1} $=$ \texttt{CheQS
 \textbf{3. Einordnung historischer CP2-Messungen (v9.22 vs.\ M2-Reparatur):} In der historischen v9.22-Vollgittertabelle auf $65\,025$ Zust\"anden ($\dq = 0{,}001$, $240\,\unit{s}$ CPU-Limit) sowie auf $24$ skalierten Galerkin-Koordinaten ($\dq = 0{,}003$) erreichten \texttt{eLIQSS3} ($t^* = 0{,}0019$) und \texttt{CheQSS3} ($t^* = 0{,}00287$) die weitesten Vorl\"aufe (bei Galerkin erreichten $9$ von $19$ Verfahren alle $7$ Ausgaben; \texttt{CheQSS2} erzielte $0{,}14\,\%$ Zeitfehler). Die historischen Eintr\"age $t^* = 0$ bei \texttt{mLIQSS1}--\texttt{mLIQSS3} auf dem Vollgitter sind ausdr\"ucklich als durch \texttt{M2-SOL-002} ($O(N^3) \to O(N)$-Korrektur) \emph{\"uberholt} gekennzeichnet.
 \end{laborbox}
 
+% -----------------------------------------------------------------------------
+\subsection{Steife Reaktions- und Schaltnetze: C01 (Lithium-Cluster) und C21 (RLC-Shockley-Diode)}
+\label{subsec:II_8_c01_c21_liqss}
+% -----------------------------------------------------------------------------
+
+Warum klassische explizite QSS2/QSS3-Verfahren auf steifen chemischen oder elektronischen Systemen versagen und woran sich LIQSS, mLIQSS und LIQSS-BDF in der Praxis messen lassen, verdeutlichen die Leitbeispiele~3 (C01) und~2 (C21):
+
+\begin{itemize}
+  \item \textbf{Steife Lithium-Cluster-Reaktion C01 (Leitbeispiel~3):} Das steife Reaktionssystem C01 besitzt einen exakten st\"ochiometrischen Erhaltungssatz $3r + 2m + f = \text{konst.}$ (vgl.~\volref[Abschn.~I.7]{I}{subsec:I_7_c01_c21_stiff} und \kapref{ch:II_3}) bei extremer Zeitskalenspreizung zwischen rascher Radikalrekombination und langsamer Cluster-Bildung. Reine skalare LIQSS1/2-Quantisierung stabilisiert zwar die schnelle Diagonale, verliert bei nichtlinearen Kreuztermen $r m$ jedoch die St\"ochiometrie-Invarianz um Gr\"o{\ss}enordnungen von $\dq$, sofern nicht mLIQSS mit Paar-Kopplung oder LIQSS-BDF mit gemeinsamer linearer L\"osung eingesetzt wird.
+  \item \textbf{RLC-Schwingkreis mit Shockley-Diode C21 (Leitbeispiel~2):} Im nichtlinearen RLC-Schwingkreis nach Kirchhoff wechselt die Shockley-Diode zwischen flachem Sperrbereich und hochsteilem Durchlassbereich. Im Sperrbereich verbraucht mLIQSS wegen geringer Diagonalsteifigkeit kaum Ereignisse; beim Durchbruch verhindert erst die implizite Diagonalabsch\"atzung von LIQSS ein Chattering entlang der schnellen Dioden-Relaxationsmode, w\"ahrend f\"ur den genauen R\"uckkipp-Punkt am DAE-Knick (vgl.~\volref[Gl.~(I.8)]{I}{eq:I_8_c21_diode_dae}) weiterhin eine explizite Ereignisschwelle oder BDF/Radau-Kontrolle n\"otig bleibt.
+\end{itemize}
+
 % =============================================================================
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:II_8_schluss}

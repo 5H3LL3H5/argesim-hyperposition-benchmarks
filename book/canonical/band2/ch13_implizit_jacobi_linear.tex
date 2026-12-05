@@ -132,6 +132,26 @@ F\"ur die L\"osung von $\mat{M}\,\Delta\statevec{Y} = \res$ stehen je nach Dimen
 
 \abbref{fig:II_03} illustriert die beiden entscheidenden Hebel der impliziten Solvertechnik: Teilbild~A zeigt an der steifen Stufengleichung $G(z) = z - 1{,}25 - 0{,}25\bigl(-100(z - \cos(0{,}25)) - z^3\bigr) = 0$ exakt die drei Konvergenzregime. Volles Newton st\"urzt von $7{,}515$ \"uber $6{,}643\cdot 10^{-2}$ und $4{,}512\cdot 10^{-6}$ in nur $4$ Schritten auf $2{,}18\cdot 10^{-14}$. Eingefrorenes Newton spart jede weitere Jacobi-Auswertung und erreicht mit derselben Faktorisierung nach $6$ Schritten $9{,}70\cdot 10^{-11}$, w\"ahrend eine veraltete Skalierung ($0{,}72 J_0$) nach $6$ Schritten noch bei $1{,}81\cdot 10^{-2}$ verharrt --- ein klares Kriterium daf\"ur, wann eine Matrix-Neufaktorisierung erforderlich ist. Teilbild~B beweist am realen C19R-Rechteckgitter ($n_x=7, n_y=5$) die schmale F\"unf-Diagonal-Struktur des 2D-Diffusions-Advektions-Operators.
 
+\subsection{Leitbeispiele im impliziten L\"oseraufbau: C01, RLC-Diode (C21) und C19R}
+\label{subsec:II_3_leitbeispiele}
+
+Drei Leitbeispiele pr\"ufen direkt das Zusammenspiel von Jacobimatrix, Newton-Steuerung und linearem L\"oser:
+\begin{enumerate}
+  \item \textbf{Lithium-Cluster ARGESIM~C01 (LB-03, \texttt{c01\_lithium\_cluster.py}):} Mit der exakten analytischen $3\times 3$-Jacobimatrix der Reaktionskinetik
+  \[
+    \jac(r, m, f) = \begin{pmatrix}
+      -\gamma_r & k_r f & k_r m \\
+      \gamma_r & -(\gamma_m + k_r f) & 2k_f f - k_r m \\
+      \gamma_r & 2\gamma_m - k_r f & -k_r m - 4k_f f - L_{\mathrm{loss}}
+    \end{pmatrix}
+  \]
+  zeigt sich bei $L_{\mathrm{loss}} = 10^4\,\unit{s^{-1}}$, warum die St\"ochiometrie $3r + 2m + f$ gewahrt bleibt: L-stabile Verfahren wie \texttt{esdirk32}, \texttt{Radau~IIA} und \texttt{BDF} nehmen nach der $10^{-4}\,\unit{s}$-Anfangsgrenzschicht gro{\ss}e Schritte und ben\"otigen Gr\"o{\ss}enordnungen weniger RHS-Auswertungen als explizites \texttt{RK45} ($\approx 19\,000$ Auswertungen), wobei \texttt{Radau~IIA} bei strengem Budget ($\rtol = 10^{-7}$) gegen\"uber \texttt{BDF} die geringere Stufenordnungsschw\"ache vermeidet.
+  \item \textbf{Elektrischer Schwingkreis mit Shockley-Diode (ARGESIM~C21, LB-02):} Im nichtlinearen RLC-Schwingkreis mit Kirchhoff-Maschengesetz und exponentieller Diodenkennlinie $i_D = I_S(\mathrm{e}^{z/U_T} - 1)$ w\"achst $\partial i_D/\partial z = (I_S/U_T)\mathrm{e}^{z/U_T}$ im Leitbereich rasch auf $10^5\,\unit{S}$. Ein unged\"ampftes Newton-Verfahren mit eingefrorener Jacobi-Matrix divergiert am Kennlinienknick oder springt nahe der Faltstelle $b_{\mathrm{turn}} = 0{,}280158\,\unit{V}$ auf den falschen Ast; ged\"ampftes Newton mit Neujacobi-Ausl\"osung und adaptiver Schrittreduktion (wie in \texttt{esdirk32} und \texttt{IDAS}) h\"alt die Konvergenzrate $\theta_k < 1$ sicher ein.
+  \item \textbf{2D-Grundwasser-Diffusion ARGESIM~C19R (LB-07, \texttt{c19\_groundwater.py}):} Auf dem offiziellen $65\times 33$-Gitter ($d = 2145$ Zellen) koppelt jede innere Zelle auf dem F\"unf-Punkt-Stencil ausschlie{\ss}lich mit vier Nachbarn. Statt $2d = 4290$ RHS-Aufrufen f\"ur dichte zentrale Finite Differenzen reichen durch Graph-F\"arbung der Bandstruktur exakt $5$ (einseitig) bzw.\ $10$ (zentral) Spaltenst\"orungen f\"ur die vollst\"andige Jacobi-Matrix, bevor eine Band-LU (Bandbreite $b = 33$) bzw.\ vorkonditioniertes \texttt{GMRES} das lineare Gleichungssystem in $\bigO(d b^2)$ statt $\bigO(d^3)$ l\"ost.
+\end{enumerate}
+
+\bookfigure[0.96]{../../figures/common/fig_LB_03_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-03 (Chemische Reaktionssysteme / ARGESIM~C01): Von der St\"ochiometrie und Zeitskalentrennung in Band~I \"uber steife Jacobimatrizen, \texttt{ESDIRK}/\texttt{Radau}/\texttt{BDF} (\kapref{ch:II_3}) und \texttt{LIQSS}/\texttt{mLIQSS} (\kapref{ch:II_8}) bis zur Verlustratenvariation in Band~III.}{fig:LB_03_map}
+
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:II_3_handrechnung}

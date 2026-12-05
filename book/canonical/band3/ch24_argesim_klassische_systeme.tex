@@ -318,6 +318,13 @@ Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, zeigt die vollst\"andige Aus
 Nichtlineare, nichtsteife Oszillatoren und Roboter (C01, C07, C11) bevorzugen hochgradige adaptive Runge--Kutta-Verfahren (\texttt{dop853}, \texttt{rk45}); Schaltnetze mit hohem Steifigkeitsverh\"altnis (C03, C05, C21) verlangen implizite L\"oser (\texttt{radau}, \texttt{bdf}, IDAS) oder analytische Matrixexponential-Stepper; diskrete Ereignisketten ohne Steifigkeit (C12) lassen sich besonders effizient per lokalem Ereigniskalender oder QSS2 l\"osen.
 \end{merksatz}
 
+% -----------------------------------------------------------------------------
+\subsection{Leitbeispiel~1 im Solver-Vergleich: Feder-Masse-D\"ampfer als nichtsteife Referenz}
+\label{subsec:III_2_lb01_cp1a}
+% -----------------------------------------------------------------------------
+
+Den Ausgangspunkt aller klassischen Solver-Vergleiche bildet der ged\"ampfte \emph{Feder-Masse-D\"ampfer} (CP1-A, harmonischer Oszillator mit $m=2{,}0\,\unit{kg}$, $c=1{,}5\,\unit{N\,s/m}$, $k=8{,}0\,\unit{N/m}$, Leitbeispiel~1). W\"ahrend die expliziten Verfahren \texttt{dop853} und \texttt{rk45} die exponentiell abklingende Energiebilanz $\dot{E} = -c v^2$ (vgl.~\volref[Kap.~I.2]{I}{ch:I_2} und \volref[Kap.~II.2]{II}{ch:II_2}) mit minimalen Funktionsauswertungen und Fehler $\mathrm{RMSE}/\sigma_y < 10^{-8}$ treffen, offenbart derselbe harmonische Oszillator bei festen expliziten Schrittweiten wie RK4 ohne Anpassung die erwartete $\bigO(h^4)$-Phasen- und Amplitudendrift (vgl.~\volref[Kap.~I.5]{I}{ch:I_5}). Damit trennt der Feder-Masse-D\"ampfer sauber die numerische Grundgenauigkeit eines Solvers von den Steifigkeits-, Zwangsbedingungs- und Sto{\ss}effekten der nachfolgenden ARGESIM-Probleme C01, C07 und C12.
+
 % ----------------------------------------------------------------------------
 \section{Zusammenfassung und gestufte \"Ubungsaufgaben}
 \label{sec:III_2_zusammenfassung}

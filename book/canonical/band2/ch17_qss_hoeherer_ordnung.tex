@@ -368,6 +368,19 @@ Auf diesem schwach ged\"ampften, glatten Diffusionsgitter durchl\"auft \texttt{q
 \textbf{3. Gegenprobe am CP2-Vollgitter ($257 \times 257$, $65\,025$ innere Wirbelst\"arken):} Im $240\,\unit{s}$-Lauf erreichen die korrigierten \texttt{QSS3}/\texttt{QSS4}-Einzelkalender mit $141$ bzw.\ $114$ Segmenten $t^* = 0{,}000895183$ bzw.\ $0{,}00185089$ bei maximalen Feldfehlern von $0{,}01775\,\%$ bzw.\ $0{,}01323\,\%$ gegen DOP853 --- und illustrieren damit zugleich, dass bei globaler Poisson-Kopplung ein einzelner Bandkontakt alle $65\,025$ Nachbarn neu planen l\"asst.
 \end{laborbox}
 
+% -----------------------------------------------------------------------------
+\subsection{Leitbeispiele unter QSS2/QSS3: Vektor-QSS bei CP2, Feder-Masse-D\"ampfer und RLC-Schwingkreis C21}
+\label{subsec:II_7_leitbeispiele_qss}
+% -----------------------------------------------------------------------------
+
+Die drei folgenden Leitbeispiel-Befunde machen die strukturelle Grenze zwischen skalarem QSS, gruppierter Vektorquantisierung und Schaltsteifigkeit konkret messbar:
+
+\begin{itemize}
+  \item \textbf{Kavit\"atsstr\"omung CP2 und Vektor-QSS (\texttt{gruppen\_qss34.cpp}):} Bei der 2D-Wirbeltransport-Gleichung (CP2, Leitbeispiel~8; vergleichend zur D2Q9-LBM-Str\"omungsreferenz nach Ghia im \volref[Kap.~III.5]{III}{ch:III_5}) f\"uhrt jede lokale Rand- oder Wirbel\"anderung \"uber den globalen Poisson-L\"oser zu $65\,025$ abh\"angigen Nachbarn. Erst eine Vektor-Zustandsgruppierung in \texttt{gruppen\_qss34.cpp} b\"undelt zusammenge\-h\"orige Gitterbl\"ocke, vermeidet das $65\,025$-fache Neuplanen und erzielt einen relativen Fehler von $0{,}000391\,\%$ gegen DOP853.
+  \item \textbf{Ged\"ampfter Feder-Masse-D\"ampfer (Leitbeispiel~1):} Am harmonischen Oszillator ($m=2\,\unit{kg}$, $c=1{,}5\,\unit{N\,s/m}$, $k=8\,\unit{N/m}$, $\omega_0 = 2\,\unit{rad/s}$) liefert QSS2 eine st\"uckweise lineare und QSS3 eine kubische H\"ullkurve \"uber die Zustandskomponenten $(x, v)$. W\"ahrend QSS1 im Schwingkreis ohne D\"ampfung bekannterma{\ss}en Zyklen zeigt, bildet QSS3 die Abklingh\"ulle glatt ab, ben\"otigt f\"ur eng gekoppelte Zwei-Komponenten-Systeme bei gleicher Toleranz $\dq$ jedoch eine sorgf\"altige Quantenbalancierung zwischen Lage $x$ und Geschwindigkeit $v$.
+  \item \textbf{RLC-Schwingkreis mit Shockley-Diode C21 (Leitbeispiel~2):} Im nichtlinearen RLC-Schwingkreis nach den Kirchhoff-Maschenregeln treibt die exponentielle Kennlinie der Shockley-Diode den Strom $i_L$ und die Diodenspannung $u_D$ an den Schaltkanten rapide auseinander. Reine explizite QSS2/QSS3-Quantisierung ohne implizite Behandlung ger\"at im steilen Durchlassbereich der Diode in hochfrequente Quanten-Oszillationen --- ein direkter \"Ubergang zu den linear-impliziten LIQSS-Verfahren des \kapref{ch:II_8}.
+\end{itemize}
+
 \subsection{Asynchrone Quantisierung vs.\ Zeitschrittverfahren am Kranmodell C13}
 \label{subsec:II_7_c13_qss_vergleich}
 

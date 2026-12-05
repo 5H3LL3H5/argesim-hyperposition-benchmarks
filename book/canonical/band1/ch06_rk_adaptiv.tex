@@ -197,7 +197,10 @@ Dormand und Prince w\"ahlten die freien Parameter dieses Tableaus so, dass die f
 \label{sec:I_6_adaptiv}
 % =============================================================================
 
-In realen Ingenieursystemen besitzen die Zustandskomponenten unterschiedliche physikalische Einheiten und Gr\"o{\ss}enordnungen: Beim Feder-Masse-Schwinger etwa eine Auslenkung von $10^{-2}\,\unit{m}$ neben einer Geschwindigkeit von $2\,\unit{m/s}$, beim elektrischen Schwingkreis eine Kondensatorspannung in Volt neben einem Strom in Milliampere. Eine unskalierte euklidische Norm $\norm{\statevec{\delta}}_2$ w\"urde die kleiner skalierten Komponenten ignorieren.
+In realen Ingenieursystemen besitzen die Zustandskomponenten unterschiedliche physikalische Einheiten und Gr\"o{\ss}enordnungen: Beim Feder-Masse-Schwinger etwa eine Auslenkung von $10^{-2}\,\unit{m}$ neben einer Geschwindigkeit von $2\,\unit{m/s}$, beim elektrischen Schwingkreis eine Kondensatorspannung in Volt neben einem Strom in Milliampere.
+F\"ur das Leitbeispiel~LB-01 (ged\"ampfter Feder-Masse-D\"ampfer mit $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, Start $q_0 = 0{,}25\,\unit{m}$, $v_0 = -0{,}50\,\unit{m/s}$) verdeutlicht diese Skalierung unmittelbar den Nutzen von $\atol_i$ und dichter Ausgabe:
+Durchl\"auft der harmonische Oszillator an seinen Umkehrpunkten $v = 0$ bzw.\ in der Ruhelage $q = 0$, verhindert $\atol_i > 0$ ein unn\"otiges Schrumpfen der Schrittweite an jedem Nulldurchgang,
+w\"ahrend die kubische Hermite-Interpolation (\glref{eq:I_6_hermite}) den ged\"ampften Schwingungsverlauf des Federwagens auch bei gro{\ss}en akzeptierten \texttt{DP5(4)}-Schritten exakt abbildet (\volref[Kapitel~II.2]{II}{ch:II_2}). Eine unskalierte euklidische Norm $\norm{\statevec{\delta}}_2$ w\"urde die kleiner skalierten Komponenten ignorieren.
 
 \begin{definitionbox}[Komponentenweise Toleranzskala und Fehlerma{\ss}]
 \label{def:I_6_error_norm}

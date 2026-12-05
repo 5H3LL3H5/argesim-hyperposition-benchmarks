@@ -132,6 +132,7 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
   \item \textbf{Zustandslose RHS:} $50$ akzeptierte, $10$ verworfene Schritte, $361$ Auswertungen, Endfehler $\abs{y_1(10) - \cos(10)} = 1{,}243\cdot 10^{-6}$.
   \item \textbf{Zustandsbehaftete Bug-RHS:} Da jeder akzeptierte und verworfene Schritt den Z\"ahler hochz\"ahlt, w\"achst der k\"unstliche D\"ampfungsterm unkontrolliert; der Solver unternimmt $1154$ akzeptierte Schritte ($6967$ Auswertungen) und endet bei $0{,}1322$ statt $\cos(10) \approx -0{,}8391$ --- ein Fehler von $0{,}9713$!
 \end{itemize}
+Dasselbe Vertragsprinzip gilt f\"ur den ged\"ampften \textbf{Feder-Masse-D\"ampfer} (Leitbeispiel~LB-01 aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, \texttt{federwagen.py}): Nur wenn die rechte Seite $\statevec{f}(t, (q, v)\transpose) = (v,\; (-kq - cv)/m)\transpose$ rein funktional und ohne Seiteneffekte ausgewertet wird, stimmt die nachlaufend gepr\"ufte Energiebilanz $E(t) + \int_0^t c v(s)^2\dd s = E(0)$ auch \"uber verworfene Adaptionsschritte hinweg bis auf die reine Diskretisierungstoleranz.
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}

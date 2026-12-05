@@ -165,7 +165,34 @@ F\"ur ein lineares Stabelement der L\"ange $\ell$, Querschnittsfl\"ache $A$, W\"
 \end{equation}
 Zusammensetzen aller Elemente f\"uhrt auf die gekoppelte ODE $\mat{M}\tdot{\statevec{T}} + \mat{K}\statevec{T} = \statevec{b}(t)$. Weil die konsistente Massenmatrix $\mat{M}$ nichtdiagonal ist, ben\"otigt selbst ein expliziter Euler-Schritt hier ein lineares Gleichungssystem $\mat{M}\statevec{d}_n = \statevec{b}_n - \mat{K}\statevec{T}_n$: F\"ur eine normierte Einzelzelle ($\rho c_p A\ell = 1$) und rechte Seite $(1, 0)\transpose$ liefert die konsistente Massenmatrix den Ratenvektor $(4, -2)\transpose$, w\"ahrend \emph{Mass-Lumping} ($\mat{M}_{\mathrm{L}} = \mathrm{diag}(\mat{M}\mathbf{1})$) auf $(2, 0)\transpose$ f\"uhrt --- bei konstanter Rate bleibt $\mat{M}_{\mathrm{L}}\mathbf{1} = \mat{M}\mathbf{1}$, doch r\"aumliche Ordnung und Stabilit\"atsgrenze ver\"andern sich.
 
-Bei mehrdimensionalen inkompressiblen Str\"omungen auf dem Einheitsquadrat $[0, 1]^2$ (ARGESIM~CP2, Deckel-Kavit\"at mit Wandgeschwindigkeit $U = 1$ bei $y = 1$) koppelt die Wirbeltransportgleichung $\tdot{z} = \mathrm{Re}^{-1}\Delta_h z - u D_x z - v D_y z$ ($z = h\omega$, zentrale Differenzen $D_x, D_y, \Delta_h$ und Thom-Deckelbedingung $z_{\mathrm{Wand}} = -2\psi_{\mathrm{innen}}/h - 2$) an die elliptische Stromfunktionsgleichung $-\Delta_h \psi = z/h$ mit $u = D_y \psi$, $v = -D_x \psi$ (\volref[Kap.~III.5]{III}{ch:III_5}).
+Bei mehrdimensionalen inkompressiblen Str\"omungen auf dem Einheitsquadrat $\Omega = [0, 1]^2$ (ARGESIM~CP2, **Kavit\"atsstr\"omung** / \emph{Lid-Driven Cavity} mit Deckelgeschwindigkeit $U_0 = 1$ bei $y = 1$ und Haftbedingung $u = v = 0$ an den drei ruhenden W\"anden, Leitbeispiel~LB-08) koppelt die Wirbel-Stromfunktions-Formulierung das Geschwindigkeitsfeld $\statevec{u} = (\partial_y\psi,\, -\partial_x\psi)\transpose$ \"uber die Wirbelst\"arke $\omega = \partial_x v - \partial_y u$:
+\begin{equation}
+  \pderiv{\omega}{t} + u\,\pderiv{\omega}{x} + v\,\pderiv{\omega}{y} = \frac{1}{\Rey}\,\Delta\omega,
+  \qquad
+  -\Delta\psi = \omega.
+  \label{eq:I_10_cp2_vorticity}
+\end{equation}
+Auf dem diskreten $257 \times 257$-Gitter ($65\,025$ innere Unbekannte $z = h\omega$) wird~\eqref{eq:I_10_cp2_vorticity} per Method of Lines mit zentralen Differenzen $D_x, D_y, \Delta_h$ und Thom-Wandbedingung $z_{\mathrm{Wand}} = -2\psi_{\mathrm{innen}}/h - 2$ am Norddeckel gel\"ost (\volref[Kap.~II.7]{II}{ch:II_7}, \volref[Kap.~III.5]{III}{ch:III_5}) und direkt gegen die kompressible \texttt{D2Q9}-Lattice-Boltzmann-Methode (\texttt{LBM}) sowie Ghia-Referenzprofile gepr\"uft.
+
+\tabref{tab:I_10_argesim_pde} ordnet s\"amtliche r\"aumlichen und gekoppelten PDE-Benchmarks der ARGESIM-Familie (LB-09) in diese Typologie ein.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Einheitliche Einordnung der r\"aumlichen ARGESIM-PDE-Benchmarks (LB-09) nach Gleichungstyp, Diskretisierung und Verortung.}
+  \label{tab:I_10_argesim_pde}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llXX@{}}
+    \toprule
+    \textbf{ID} & \textbf{PDE-Typ} & \textbf{Kernmodell \& Diskretisierung} & \textbf{Verortung Band~II / III} \\
+    \midrule
+    \texttt{C17R} & ODE / CA-Gitter & SIR-Epidemie auf FHP-I-Zellularautomat ($10\,000$ Agenten) vs.\ kalibrierte ODE & \volref[Kap.~III.2]{III}{subsec:III_2_c15_c17r_c21} \\
+    \texttt{C19R} & Parabolisch-hyperbolisch & 2D-Grundwasser-Advektion-Dispersion ($\eta b\,c_t + \eta b v_x c_x = \eta b D\,\Delta c + q\delta$), FV/MOL ($65\times 33$), Peaceman & \volref[Kap.~II.3]{II}{ch:II_3}, \volref[Kap.~II.10]{II}{ch:II_10}, \volref[Kap.~III.4]{III}{ch:III_4} \\
+    \texttt{CP1-C} & Hyperbolisch (2.\ Ordn.) & Angeregte 1D-Saite $u_{tt} = c^2 u_{xx}$ ($N_x = 800$), Teilgebiets-Kommunikation & \volref[Kap.~II.12]{II}{ch:II_12}, \volref[Kap.~III.6]{III}{ch:III_6} \\
+    \texttt{CP2-2} & Navier--Stokes / Elliptisch-Parabolisch & Lid-Driven Cavity $\Rey = 1000$: \texttt{D2Q9}-LBM ($257^2$) und Wirbel-Stromfunktion~\eqref{eq:I_10_cp2_vorticity} & \volref[Kap.~II.7]{II}{ch:II_7}, \volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5} \\
+    \texttt{CP2-3} & Hyperbolisch & Gezupfte Saite $u_{tt} = c^2 u_{xx}$ ($499$ Innenpunkte), Verlet/Newmark vs.\ d'Alembert & \volref[Kap.~III.5]{III}{subsec:III_5_string} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 % =============================================================================
 \section{\"Uberblick \"uber alternative Simulationsparadigmen und Verfahrenswahl}
@@ -181,6 +208,8 @@ Nicht jedes dynamische System l\"asst sich am besten durch zeitdiskrete ODE-/PDE
 \end{enumerate}
 
 \bookfigure[0.96]{../../figures/band1/fig_I_10_pde_mol_paradigms.pdf}{Method of Lines f\"ur parabolische und hyperbolische PDEs. \textbf{A:}~1D-W\"armeleitung mit \texttt{heat\_1d\_ivp} und \texttt{esdirk32} zu den Zeitpunkten $t = 0;\; 0{,}05;\; 0{,}15;\; 0{,}30\,\unit{s}$ im Vergleich zur exakten Sinusmode. \textbf{B:}~R\"aumliche Konvergenzordnung $\bigO(\dx^2)$ bei $t = 0{,}05\,\unit{s}$ f\"ur \texttt{esdirk32} und expliziten Euler ($r = 0{,}45 \le 0{,}5$) gegen\"uber dem explodierenden CFL-Bruch bei $r = 0{,}52 > 0{,}5$. \textbf{C:}~Raum-Zeit-Ausbreitung eines Gau{\ss}-Pulses in der 1D-Wellengleichung (\texttt{wave\_1d\_ivp} + \texttt{rk4}): Charakteristiken und Reflexion an den R\"andern.}{fig:I_10}
+
+\bookfigure[0.96]{../../figures/common/fig_LB_07_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-07 (W\"armeleitung und Diffusion / ARGESIM~C19R): Vom Abk\"uhlsensor (\kapref{ch:I_1}), Fourierscher Kontinuumsbilanz (\kapref{ch:I_2}) und Method of Lines (\kapref{ch:I_10}) \"uber gef\"arbte Band-Jacobimatrizen und PDES-Partitionierung in Band~II bis zur C19R-Grundwasserstudie, zehn Neural Operators und POD-ROM in Band~III.}{fig:LB_07_map}
 
 \begin{table}[htbp]
   \centering

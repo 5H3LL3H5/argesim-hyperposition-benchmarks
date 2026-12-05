@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -258,16 +260,106 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertGreater(bad_report["findings_validation"]["error_count"], 0)
 
     def test_w02_detects_lb05_continuity_gaps_in_main(self) -> None:
+        # 1) Synthetic fixture tree in TMPDIR verifies W02 flags missing/weak chapters
+        with tempfile.TemporaryDirectory(prefix="argesim-w02-gap-") as tmp:
+            tmp_root = Path(tmp)
+            shutil.copytree(ROOT / "book" / "canonical", tmp_root / "book" / "canonical")
+            ch02 = tmp_root / "book" / "canonical" / "band1" / "ch02_phaenomene_zu_modellen.tex"
+            ch02.write_text("\\chapter{Dummy}\n\\label{ch:I_2}\nNo crane content.\n", encoding="ascii")
+            ch08 = tmp_root / "book" / "canonical" / "band1" / "ch08_dae_zwangsbedingungen.tex"
+            ch08.write_text(
+                "\\chapter{DAE}\n\\label{ch:I_8}\nBrief mention of Portalkran.\n",
+                encoding="ascii",
+            )
+            syn_report = w02_leitbeispiel_continuity.run_w02(
+                root=tmp_root,
+                specs_dir=ROOT / "docs" / "quality" / "didactic_excellence" / "leitbeispiele",
+                dry_run=True,
+            )
+            self.assertEqual(syn_report["status"], "gap_detected")
+            syn_lb05 = syn_report["continuity_matrix"]["LB-05"]
+            self.assertIn("I.2", syn_lb05["missing_or_weak_chapters"])
+            self.assertIn("I.8", syn_lb05["missing_or_weak_chapters"])
+            self.assertFalse(
+                syn_lb05["prose_continuity_by_band"]["band1"]["I.8"]["substantive_prose"]
+            )
+
+        # 2) Live ROOT verifies LB-05 and all LB-01..LB-09 pass W02 continuity
         report = w02_leitbeispiel_continuity.run_w02(root=ROOT, dry_run=True)
         self.assertEqual(report["total_threads"], 9)
+        self.assertEqual(report["complete_threads"], 9)
+        self.assertEqual(report["status"], "pass")
         lb05 = report["continuity_matrix"]["LB-05"]
-        self.assertIn("I.2", lb05["missing_or_weak_chapters"])
-        self.assertIn("II.4", lb05["missing_or_weak_chapters"])
-        self.assertIn("II.5", lb05["missing_or_weak_chapters"])
-        # Ch I.8 has only 1 passing mention on main -> flagged as non-substantive
-        self.assertFalse(
-            lb05["prose_continuity_by_band"]["band1"]["I.8"]["substantive_prose"]
+        self.assertEqual(lb05["missing_or_weak_chapters"], [])
+        self.assertTrue(lb05["continuity_complete"])
+        for band_key, expected_ids in (
+            ("band1", ("I.2", "I.4", "I.8", "I.9")),
+            ("band2", ("II.1", "II.4", "II.5", "II.7")),
+            ("band3", ("III.10", "III.11", "III.12")),
+        ):
+            for cid in expected_ids:
+                self.assertTrue(
+                    lb05["prose_continuity_by_band"][band_key][cid]["substantive_prose"],
+                    f"Expected substantive LB-05 coverage in {band_key} {cid}",
+                )
+
+    def test_m9_learning_maps_embedded_and_findings_tracked(self) -> None:
+        canonical_tex = "\n".join(
+            p.read_text(encoding="ascii")
+            for p in sorted((ROOT / "book" / "canonical").rglob("*.tex"))
         )
+        for idx in range(1, 10):
+            fig_id = f"fig_LB_0{idx}_map"
+            pdf_path = ROOT / "book" / "figures" / "common" / f"{fig_id}.pdf"
+            self.assertTrue(pdf_path.is_file(), f"Missing map PDF: {pdf_path}")
+            pattern = re.compile(
+                rf"\\(?:bookfigure(?:\[[^\]]*\])?|includegraphics(?:\[[^\]]*\])?)\{{[^}}]*{fig_id}(?:\.pdf)?\}}"
+            )
+            self.assertRegex(
+                canonical_tex,
+                pattern,
+                f"Learning map {fig_id} is not embedded in book/canonical/*.tex",
+            )
+
+        reg = json.loads(
+            (
+                ROOT
+                / "docs"
+                / "quality"
+                / "didactic_excellence"
+                / "figure_audit"
+                / "learning_maps_registry.json"
+            ).read_text(encoding="ascii")
+        )
+        self.assertEqual(len(reg["figures"]), 9)
+        for item in reg["figures"]:
+            self.assertIn(".tex", item["book_location"])
+
+        db = json.loads(
+            (
+                ROOT
+                / "docs"
+                / "quality"
+                / "didactic_excellence"
+                / "findings"
+                / "findings_db_v11.json"
+            ).read_text(encoding="ascii")
+        )
+        by_id = {f["finding_id"]: f for f in db["findings"]}
+        for num in range(8, 20):
+            fid = f"M8-GESA-{num:03d}"
+            self.assertIn(fid, by_id, f"Missing finding {fid}")
+            entry = by_id[fid]
+            self.assertIn(
+                entry["status"],
+                {"confirmed", "awaiting_verification", "verified"},
+            )
+            if entry["status"] in {"awaiting_verification", "verified"}:
+                self.assertTrue(
+                    entry.get("fixing_commit"),
+                    f"{fid} transitioned without fixing_commit",
+                )
+        self.assertIn(by_id["M8-GESA-008"]["status"], {"awaiting_verification", "verified"})
 
     def test_w03_reconstruction_and_boost_ledger(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-w03-") as tmp:
