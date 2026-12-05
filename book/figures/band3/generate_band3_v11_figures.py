@@ -61,18 +61,18 @@ LAB_CP2_DIR = REPO_ROOT / "labs" / "cp2_genauigkeit" / "results"
 
 # Canonical role styles derived strictly from book/figures/style.py
 ROLE_COLORS: dict[str, tuple[str, str]] = {
-    "blue": (PALETTE["blue"], "#EAF2F8"),
-    "orange": (PALETTE["orange"], "#FCEEE8"),
-    "green": (PALETTE["green"], "#EBF5F3"),
-    "purple": (PALETTE["purple"], "#F4EEF7"),
+    "blue": ("#005587", "#EAF2F8"),
+    "orange": ("#9A3412", "#FCEEE8"),
+    "green": ("#065F46", "#EBF5F3"),
+    "purple": ("#9F1239", "#F9EEF2"),
     "dark_purple": ("#882255", "#F5E6F0"),
-    "amber": (PALETTE["amber"], "#FDF6E7"),
-    "sky": (PALETTE["sky"], "#EDF7FD"),
+    "amber": ("#92400E", "#FDF6E7"),
+    "sky": ("#1E40AF", "#EDF7FD"),
     "indigo": (PALETTE["indigo"], "#EEEAF8"),
-    "slate": (PALETTE["slate"], "#F3F6F7"),
+    "slate": ("#334155", "#F3F6F7"),
     "ink": (PALETTE["ink"], "#F5F7F8"),
     "navy": (PALETTE["navy"], "#EBF0F3"),
-    "white": (PALETTE["slate"], "#FFFFFF"),
+    "white": ("#334155", "#FFFFFF"),
 }
 
 
@@ -81,10 +81,10 @@ def _color_hex(token: str) -> str:
         if token.lower() == "#000000":
             raise ValueError("Raw #000000 ink is forbidden; use PALETTE['ink'] (#1D3240)")
         return token
-    if token in PALETTE:
-        return PALETTE[token]
     if token in ROLE_COLORS:
         return ROLE_COLORS[token][0]
+    if token in PALETTE:
+        return PALETTE[token]
     raise ValueError(f"Unknown color token: {token}")
 
 
@@ -235,7 +235,7 @@ class DiagramCanvas:
             box_bounds=title_bounds,
             group="header",
         )
-        self.add_text(24, 54, subtitle, size=16, bold=False, color=PALETTE["slate"], ha="left", va="middle", group="header")
+        self.add_text(24, 54, subtitle, size=16, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="header")
         self.lines.append(LineItem([(24, 70), (self.width - 24, 70)], color=PALETTE["grid"], lw=1.5, z=1))
 
     def add_lane(
@@ -251,7 +251,7 @@ class DiagramCanvas:
     ) -> None:
         stroke, fill = ROLE_COLORS[role]
         bg = fill_override if fill_override is not None else fill
-        self.rects.append(RectItem(x, y, w, h, fill=bg, stroke=stroke, lw=1.5, rx=10.0, dashed=dashed, alpha=0.55, z=1))
+        self.rects.append(RectItem(x, y, w, h, fill=bg, stroke=stroke, lw=1.6, rx=10.0, dashed=dashed, alpha=0.65, z=1))
         self.add_text(x + 12, y + 18, title, size=16, bold=True, color=stroke, ha="left", va="middle", group="lane")
 
     def add_box(
@@ -2096,14 +2096,14 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
     dc.add_rect(152, 126, 306, 108, fill="#FFF8F4", stroke=PALETTE["orange"], lw=1.3, rx=6.0, z=2)
     dc.add_text(305, 141, "Threads T1..T4 (nacheinander)", size=16.0, bold=True, color="orange")
     thread_slots = [
-        (168, 158, 60, PALETTE["blue"], "T1"),
-        (238, 158, 60, PALETTE["green"], "T2"),
-        (308, 158, 60, PALETTE["purple"], "T3"),
-        (378, 158, 60, PALETTE["amber"], "T4"),
+        (168, 158, 60, "#005587", "#FFFFFF", "T1"),
+        (238, 158, 60, "#065F46", "#FFFFFF", "T2"),
+        (308, 158, 60, "#9F1239", "#FFFFFF", "T3"),
+        (378, 158, 60, PALETTE["amber"], PALETTE["ink"], "T4"),
     ]
-    for sx, sy, sw, scol, slbl in thread_slots:
-        dc.add_rect(sx, sy, sw, 26, fill=scol, stroke=PALETTE["ink"], lw=1.0, rx=4.0, alpha=0.88, z=3)
-        dc.add_text(sx + sw / 2.0, sy + 13, slbl, size=16.0, bold=True, color="#FFFFFF", check_overlap=False)
+    for sx, sy, sw, scol, tcol, slbl in thread_slots:
+        dc.add_rect(sx, sy, sw, 26, fill=scol, stroke=PALETTE["ink"], lw=1.0, rx=4.0, alpha=0.94, z=3)
+        dc.add_text(sx + sw / 2.0, sy + 13, slbl, size=16.0, bold=True, color=tcol, check_overlap=False)
     dc.add_text(305, 204, "CP1-B p=2: S2 = 0,0603 (3,01 %)", size=16.0, bold=True, color="orange", box_bounds=(152, 126, 306, 108))
     dc.add_text(305, 223, "Karp-Flatt f_e = 32,18 (Blockade)", size=16.0, color="ink", box_bounds=(152, 126, 306, 108))
 

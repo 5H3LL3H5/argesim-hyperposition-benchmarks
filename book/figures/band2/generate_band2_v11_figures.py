@@ -74,10 +74,15 @@ NAVY = PALETTE["navy"]      # #173549
 SLATE = PALETTE["slate"]    # #49616D
 GRID = PALETTE["grid"]      # #D8E1E3
 BLUE = PALETTE["blue"]      # #0072B2
+DARK_BLUE = "#005587"       # High-contrast blue (>= 4.5:1 on light fills)
 ORANGE = PALETTE["orange"]  # #D55E00
+DARK_ORANGE = "#9A3412"     # High-contrast burnt orange (>= 4.5:1 on light fills)
 GREEN = PALETTE["green"]    # #009E73
+DARK_GREEN = "#065F46"      # High-contrast emerald (>= 4.5:1 on light fills)
 PURPLE = PALETTE["purple"]  # #CC79A7
+DARK_PURPLE = "#882255"     # High-contrast plum (>= 4.5:1 on light fills)
 AMBER = PALETTE["amber"]    # #E69F00
+DARK_AMBER = "#92400E"      # High-contrast ochre (>= 4.5:1 on light fills)
 SKY = PALETTE["sky"]        # #56B4E9
 INDIGO = PALETTE["indigo"]  # #332288
 LIGHT_BG = "#F5F8FA"
@@ -500,16 +505,16 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_a, 24, 152, 210, 88, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=2)
     ax_a.text(129, 196, "Solver-Probe\n$(t_{\\mathrm{trial}}, \\mathbf{y}_{\\mathrm{trial}})$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_a, 304, 152, 268, 88, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_a.text(438, 196, "Zustandslose RHS\n$f(t, \\mathbf{y})$ ohne Cache", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_a.text(438, 196, "Zustandslose RHS\n$f(t, \\mathbf{y})$ ohne Cache", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_a, 642, 152, 246, 88, fc=LIGHT_BG, ec=INK, lw=2.4, pad=2)
     ax_a.text(765, 196, "Stufen-Rollback\nbei $E > 1$: sauber!", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_a, (238, 196), (300, 196), color=GREEN, lw=2.4)
     _draw_arrow(ax_a, (576, 196), (638, 196), color=GREEN, lw=2.4)
 
-    _draw_box(ax_a, 304, 24, 268, 88, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.4, ls="--", pad=2)
-    ax_a.text(438, 68, "Vertragsbruch\ninterner Z\u00e4hler $n{+}{+}$", fontsize=16.0, color=ORANGE, ha="center", va="center")
-    _draw_box(ax_a, 642, 24, 246, 88, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.4, pad=2)
-    ax_a.text(765, 68, "Abgelehnte Stufen\nverf\u00e4lschen $y(t)$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    _draw_box(ax_a, 304, 24, 268, 88, fc=LIGHT_ORANGE, ec=DARK_ORANGE, lw=2.4, ls="--", pad=2)
+    ax_a.text(438, 68, "Vertragsbruch\ninterner Z\u00e4hler $n{+}{+}$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="center")
+    _draw_box(ax_a, 642, 24, 246, 88, fc=LIGHT_ORANGE, ec=DARK_ORANGE, lw=2.4, pad=2)
+    ax_a.text(765, 68, "Abgelehnte Stufen\nverf\u00e4lschen $y(t)$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_a, (129, 148), (300, 68), color=ORANGE, lw=2.2, ls="--")
     _draw_arrow(ax_a, (576, 68), (638, 68), color=ORANGE, lw=2.4)
 
@@ -565,15 +570,15 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_a, (194, 160), (228, 160), color=INK, lw=2.2)
 
     _draw_box(ax_a, 428, 134, 226, 72, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_a.text(541, 170, "Ja: Commit $t, y$\n$k_{\\mathrm{FSAL}} \\leftarrow k_s$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_a.text(541, 170, "Ja: Commit $t, y$\n$k_{\\mathrm{FSAL}} \\leftarrow k_s$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_a, 694, 134, 198, 72, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
     ax_a.text(793, 170, "PI-Regler &\nHermite-Dicht", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_a, (384, 168), (424, 168), color=GREEN, lw=2.4)
     _draw_arrow(ax_a, (658, 170), (690, 170), color=GREEN, lw=2.2)
 
-    _draw_box(ax_a, 428, 22, 464, 72, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.4, pad=2)
+    _draw_box(ax_a, 428, 22, 464, 72, fc=LIGHT_ORANGE, ec=DARK_ORANGE, lw=2.4, pad=2)
     ax_a.text(660, 58, "Nein: $t_n, y_n, k_{\\mathrm{FSAL}}, E_{\\mathrm{prev}}$ unver\u00e4ndert; $h_{\\mathrm{neu}} < h$",
-              fontsize=16.0, color=ORANGE, ha="center", va="center")
+              fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_a, (346, 118), (424, 58), color=ORANGE, lw=2.4)
 
     # Panel B: Estimator blindspot (t1_rk.svg)
@@ -586,7 +591,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.semilogy(np.abs(zs), np.maximum(np.abs(r2 - r3), 1e-6), "--", color=ORANGE, lw=2.6, label="Sch\u00e4tzer $|R_2-R_3|$")
     ax_b.axvline(1.0, color=GREEN, ls=":", lw=2.0)
     ax_b.scatter([1.0], [abs(1.0 / 3.0 - math.exp(-1.0))], color=BLUE, s=70, zorder=6)
-    ax_b.text(1.14, 5.5e-5, "Blind bei $z=-1$", fontsize=16.0, color=GREEN, ha="left", va="bottom")
+    ax_b.text(1.14, 5.5e-5, "Blind bei $z=-1$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="bottom")
     ax_b.set_xlim(0.0, 2.4)
     ax_b.set_ylim(1e-5, 1.0)
     ax_b.set_xticks([0.5, 1.0, 1.5, 2.0])
@@ -602,8 +607,8 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot(th, p_h, color=ORANGE, lw=2.8, label="Kubisch $p(\\theta)$")
     ax_c.plot([0.0, 1.0], [0.0, 1.0], "--", color=SLATE, lw=2.0, label="Linear")
     ax_c.scatter([1.0 / 3.0, 2.0 / 3.0], [5.0 / 9.0, 4.0 / 9.0], color=BLUE, s=70, zorder=6)
-    ax_c.text(0.33, 0.72, "Max $\\frac{5}{9}$", fontsize=16.0, color=BLUE, ha="center", url="ignore_data_check")
-    ax_c.text(0.67, 0.22, "Min $\\frac{4}{9}$", fontsize=16.0, color=BLUE, ha="center", url="ignore_data_check")
+    ax_c.text(0.33, 0.72, "Max $\\frac{5}{9}$", fontsize=16.0, fontweight="bold", color=DARK_BLUE, ha="center", url="ignore_data_check")
+    ax_c.text(0.67, 0.22, "Min $\\frac{4}{9}$", fontsize=16.0, fontweight="bold", color=DARK_BLUE, ha="center", url="ignore_data_check")
     ax_c.set_xlim(-0.04, 1.04)
     ax_c.set_ylim(-0.05, 1.08)
     ax_c.set_xlabel("$\\theta \\in [0, 1]$", fontsize=16.0)
@@ -839,7 +844,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     r2 = 0.5 + math.sqrt(0.16 / 1.2)
     ax_a.scatter([0.0, 0.5, 1.0, r1, r2], [0.16 - 0.3, 0.16, 0.16 - 0.3, 0.0, 0.0],
                  color=[SLATE, ORANGE, SLATE, GREEN, GREEN], s=65, zorder=6)
-    ax_a.text(0.55, 0.20, "$\\theta^*$", fontsize=16.0, color=ORANGE, ha="left", va="bottom")
+    ax_a.text(0.55, 0.20, "$\\theta^*$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="left", va="bottom")
     ax_a.set_xlim(-0.04, 1.04)
     ax_a.set_ylim(-0.22, 0.30)
     ax_a.set_xlabel("$\\theta \\in [0, 1]$", fontsize=16.0)
@@ -852,9 +857,9 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot([36, 406], [148, 148], color=INK, lw=2.6)
     for px, lbl in ((76, "$t_k$"), (218, "$t_{k+1}$"), (360, "$t_{k+2}$")):
         ax_b.plot([px, px], [134, 162], color=BLUE, lw=2.6)
-        ax_b.text(px, 174, lbl, fontsize=16.0, color=BLUE, ha="center", va="bottom")
+        ax_b.text(px, 174, lbl, fontsize=16.0, fontweight="bold", color=DARK_BLUE, ha="center", va="bottom")
     ax_b.plot([76, 218], [116, 116], color=ORANGE, lw=2.8)
-    ax_b.text(147, 102, "$1\\,\\mathrm{ULP}(10^8) \\approx 1{,}49{\\cdot}10^{-8}\\,\\mathrm{s}$", fontsize=16.0, color=ORANGE, ha="center", va="top")
+    ax_b.text(147, 102, "$1\\,\\mathrm{ULP}(10^8) \\approx 1{,}49{\\cdot}10^{-8}\\,\\mathrm{s}$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="top")
     ax_b.text(221, 36, "Mittelpunkt kollabiert $\\Rightarrow$ Abbruch mit $[t_k, t_{k+1}]$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel C: QSS2/QSS3 near-miss vs double-root grazing (qss_kontakt.svg)
@@ -875,15 +880,15 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     _panel_header(fig, "D", "Saltation: Zeitversatz $\\delta\\tau$ am Guard", 494, 294, w_u, h_u)
     ax_d = _add_rect_ax(fig, 494, 28, 442, 252, w_u, h_u, schematic=True)
     ax_d.plot([28, 414], [116, 116], color=ORANGE, lw=2.4, ls="--")
-    ax_d.text(32, 108, "$g(x)=0$", fontsize=16.0, color=ORANGE, ha="left", va="top")
+    ax_d.text(32, 108, "$g(x)=0$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="left", va="top")
     ax_d.plot([40, 200], [188, 116], color=INK, lw=2.8)
     ax_d.plot([200, 396], [116, 198], color=INK, lw=2.8)
     ax_d.plot([40, 276], [220, 116], color=BLUE, lw=2.6)
     ax_d.plot([276, 396], [116, 168], color=BLUE, lw=2.6)
     _draw_arrow(ax_d, (200, 116), (200, 150), color=GREEN, lw=2.6)
-    ax_d.text(186, 174, "$\\delta\\mathbf{x}^-$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
-    _draw_arrow(ax_d, (276, 150), (276, 116), color=PURPLE, lw=2.6)
-    ax_d.text(286, 106, "$\\delta\\mathbf{x}^+=\\mathbf{S}\\delta\\mathbf{x}^-$", fontsize=16.0, color=PURPLE, ha="left", va="top")
+    ax_d.text(186, 174, "$\\delta\\mathbf{x}^-$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="right", va="bottom")
+    _draw_arrow(ax_d, (276, 150), (276, 116), color=DARK_PURPLE, lw=2.6)
+    ax_d.text(286, 106, "$\\delta\\mathbf{x}^+=\\mathbf{S}\\delta\\mathbf{x}^-$", fontsize=16.0, fontweight="bold", color=DARK_PURPLE, ha="left", va="top")
     ax_d.text(221, 34, "$\\delta\\tau = -\\frac{\\mathbf{n}^\\top\\delta\\mathbf{x}^-}{\\mathbf{n}^\\top\\mathbf{f}^-}$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     meta = V11FigureMeta(
@@ -923,11 +928,11 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_a, (252, 192), (290, 192), color=INK, lw=2.4)
 
     _draw_box(ax_a, 594, 194, 294, 54, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
-    ax_a.text(741, 221, "nur f\u00e4llig: $\\delta_{\\mathrm{int}}(s)$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_a.text(741, 221, "nur f\u00e4llig: $\\delta_{\\mathrm{int}}(s)$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_a, 594, 114, 294, 54, fc=LIGHT_AMBER, ec=AMBER, lw=2.2, pad=2)
     ax_a.text(741, 141, "nur $X^b \\neq \\emptyset$: $\\delta_{\\mathrm{ext}}(s, e, X^b)$", fontsize=16.0, color=NAVY, ha="center", va="center")
-    _draw_box(ax_a, 594, 34, 294, 54, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.4, pad=2)
-    ax_a.text(741, 61, "beides: $\\delta_{\\mathrm{con}}(s, X^b)$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    _draw_box(ax_a, 594, 34, 294, 54, fc=LIGHT_ORANGE, ec=DARK_ORANGE, lw=2.4, pad=2)
+    ax_a.text(741, 61, "beides: $\\delta_{\\mathrm{con}}(s, X^b)$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_a, (534, 206), (590, 221), color=GREEN, lw=2.2)
     _draw_arrow(ax_a, (534, 186), (590, 141), color=AMBER, lw=2.2)
     _draw_arrow(ax_a, (534, 162), (590, 61), color=ORANGE, lw=2.4)
@@ -938,21 +943,21 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
     _panel_header(fig, "B", "Kausale Ressourcen-Spuren", 24, 296, w_u, h_u)
     ax_b = _add_rect_ax(fig, 24, 24, 912, 260, w_u, h_u, schematic=True)
     # 3 distinct horizontal lanes: Deadlock vs Atomic Grant
-    ax_b.text(24, 214, "Ohne Atomik:", fontsize=16.0, fontweight="bold", color=ORANGE, ha="left", va="center")
+    ax_b.text(24, 214, "Ohne Atomik:", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="left", va="center")
     _draw_box(ax_b, 198, 192, 164, 42, fc=LIGHT_BLUE, ec=BLUE, lw=2.0, pad=1)
     ax_b.text(280, 213, "P0 nimmt L", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_b, 392, 192, 164, 42, fc=LIGHT_BLUE, ec=BLUE, lw=2.0, pad=1)
     ax_b.text(474, 213, "P1..4 nehmen L", fontsize=16.0, color=NAVY, ha="center", va="center")
-    _draw_box(ax_b, 588, 192, 298, 42, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.4, pad=1)
-    ax_b.text(737, 213, "Deadlock ($\\sigma = \\infty$)", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    _draw_box(ax_b, 588, 192, 298, 42, fc=LIGHT_ORANGE, ec=DARK_ORANGE, lw=2.4, pad=1)
+    ax_b.text(737, 213, "Deadlock ($\\sigma = \\infty$)", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_b, (364, 213), (388, 213), color=INK, lw=2.0)
     _draw_arrow(ax_b, (558, 213), (584, 213), color=ORANGE, lw=2.0)
 
-    ax_b.text(24, 114, "Atomare Vergabe:", fontsize=16.0, fontweight="bold", color=GREEN, ha="left", va="center")
+    ax_b.text(24, 114, "Atomare Vergabe:", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
     _draw_box(ax_b, 198, 92, 206, 42, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=1)
-    ax_b.text(301, 113, "P0: (L+R) $(t,0\\varepsilon)$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_b.text(301, 113, "P0: (L+R) $(t,0\\varepsilon)$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_b, 434, 92, 206, 42, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=1)
-    ax_b.text(537, 113, "P2: (L+R) $(t,1\\varepsilon)$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_b.text(537, 113, "P2: (L+R) $(t,1\\varepsilon)$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_b, 670, 92, 216, 42, fc=LIGHT_BG, ec=INK, lw=2.2, pad=1)
     ax_b.text(778, 113, "Fertig $(t+\\Delta, 0\\varepsilon)$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_b, (406, 113), (430, 113), color=GREEN, lw=2.2)

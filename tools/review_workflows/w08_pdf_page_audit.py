@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -31,27 +33,56 @@ W08_CLOSED_FINDING_STATUSES: frozenset[str] = frozenset(
     {"verified", "rejected_with_evidence"}
 )
 PAGE_PNG_RE = re.compile(r"^page-(\d+)\.png$")
+W08_RENDER_DPI = 96
+PDFTOPPM_VERSION_RE = re.compile(
+    r"^pdftoppm version ([0-9]+(?:\.[0-9]+)+(?:[-+~][A-Za-z0-9.+_~-]+)?)[ \t]*$",
+    re.MULTILINE,
+)
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _count_pdf_pages_fast(pdf_path: Path) -> int | None:
-    pdfinfo = shutil.which("pdfinfo")
-    if pdfinfo:
+def _detect_pdftoppm_version(renderer: str | None = None) -> str | None:
+    exe = renderer or shutil.which("pdftoppm")
+    if not exe:
+        return None
+    try:
         proc = subprocess.run(
-            [pdfinfo, str(pdf_path)],
+            [exe, "-v"],
             capture_output=True,
             text=True,
             check=False,
+            timeout=15,
         )
-        if proc.returncode == 0:
-            for line in proc.stdout.splitlines():
-                if line.startswith("Pages:"):
-                    parts = line.split(":", 1)
-                    if len(parts) == 2 and parts[1].strip().isdigit():
-                        return int(parts[1].strip())
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    matches = PDFTOPPM_VERSION_RE.findall(f"{proc.stdout}\n{proc.stderr}")
+    return matches[0] if len(matches) == 1 else None
+
+
+def _count_pdf_pages_fast(pdf_path: Path) -> int | None:
+    pdfinfo = shutil.which("pdfinfo")
+    if pdfinfo:
+        try:
+            proc = subprocess.run(
+                [pdfinfo, str(pdf_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=60,
+            )
+            if proc.returncode == 0:
+                for line in proc.stdout.splitlines():
+                    if line.startswith("Pages:"):
+                        parts = line.split(":", 1)
+                        if len(parts) == 2 and parts[1].strip().isdigit():
+                            return int(parts[1].strip())
+        except (OSError, subprocess.SubprocessError):
+            pass
     try:
         import pymupdf  # type: ignore[import-not-found]
 
@@ -75,12 +106,92 @@ def _scan_edition_pngs(render_dir: Path | None, edition: str) -> dict[int, Path]
     return found
 
 
+def _is_safe_real_dir(path: Path | None) -> Path | None:
+    if path is None:
+        return None
+    if path.is_symlink():
+        return None
+    abs_path = Path(os.path.abspath(path))
+    if abs_path.is_symlink() or not abs_path.is_dir():
+        return None
+    return abs_path.resolve()
+
+
+def _strict_render_inventory(directory: Path, page_count: int) -> dict[int, Path]:
+    resolved_dir = _is_safe_real_dir(directory)
+    if resolved_dir is None:
+        raise ValueError(f"missing or unsafe render directory: {directory}")
+    pages: dict[int, Path] = {}
+    for path in sorted(resolved_dir.glob("page-*.png")):
+        match = PAGE_PNG_RE.fullmatch(path.name)
+        if not match or path.is_symlink() or not path.is_file():
+            raise ValueError(f"invalid render entry: {path}")
+        number = int(match.group(1))
+        if number in pages:
+            raise ValueError(f"duplicate rendered page number: {number}")
+        pages[number] = path
+    expected = set(range(1, page_count + 1))
+    if set(pages) != expected:
+        raise ValueError(
+            f"incomplete render inventory: missing={sorted(expected - pages.keys())}, "
+            f"unexpected={sorted(pages.keys() - expected)}"
+        )
+    return pages
+
+
+def _verify_render_provenance(
+    pdf_path: Path,
+    pdf_sha: str,
+    page_count: int,
+    render_root: Path | None,
+    edition: str,
+) -> dict[int, str]:
+    """Independently bind every reviewed PNG to the exact PDF at 96 DPI.
+
+    This checks render integrity, not whether a reviewer actually viewed a page.
+    No caller-supplied manifest is accepted as its own trust anchor.
+    """
+    resolved_render_root = _is_safe_real_dir(render_root)
+    if resolved_render_root is None:
+        raise ValueError("missing or unsafe render_root; release requires actual PNGs")
+    inventory = _strict_render_inventory(resolved_render_root / edition, page_count)
+    renderer = shutil.which("pdftoppm")
+    if renderer is None:
+        raise ValueError("pdftoppm unavailable; render provenance cannot be verified")
+    # Use a disk-backed sibling staging area; never overwrite reviewed PNGs.
+    with tempfile.TemporaryDirectory(prefix=".w08-verify-", dir=resolved_render_root) as tmp:
+        stage = Path(tmp).resolve()
+        result = common.run_serialized_command(
+            [
+                renderer, "-png", "-r", str(W08_RENDER_DPI),
+                str(pdf_path.resolve()), str(stage / "page"),
+            ],
+            cwd=stage,
+            tmpdir=stage,
+            timeout_s=900,
+        )
+        if result["returncode"] != 0:
+            raise ValueError(f"independent render failed: {result.get('stderr', '')}")
+        expected = _strict_render_inventory(stage, page_count)
+        hashes: dict[int, str] = {}
+        for number, path in inventory.items():
+            actual = common.sha256_file(path)
+            if actual != common.sha256_file(expected[number]):
+                raise ValueError(
+                    f"page {number}: rendered_page_sha256 mismatch against independent PDF render"
+                )
+            hashes[number] = actual
+        if common.sha256_file(pdf_path) != pdf_sha:
+            raise ValueError("PDF changed during independent render verification")
+    return hashes
+
+
 def _is_unresolved_finding(item: Any) -> tuple[bool, str]:
     if isinstance(item, dict):
         status = item.get("status")
         sev = item.get("severity", "unspecified")
         fid = item.get("finding_id") or item.get("id") or "unnamed"
-        if status in W08_CLOSED_FINDING_STATUSES:
+        if isinstance(status, str) and status in W08_CLOSED_FINDING_STATUSES:
             return False, ""
         return True, f"{fid} (severity={sev}, status={status!r})"
     return True, repr(item)
@@ -125,15 +236,23 @@ def validate_w08_coverage_matrix(
     render_root: Path | None = None,
     require_100_percent: bool = True,
 ) -> dict[str, Any]:
-    """Validate 100% direct-page-image visual inspection coverage across all 4 PDF editions."""
+    """Validate full visual coverage and independently re-render the release PDFs.
+
+    Draft reports may show coverage, but never authorize a release.
+    """
     eff_pdf_dir = pdf_dir or (REPO_ROOT / "docs")
     errors: list[str] = []
     editions_summary: dict[str, dict[str, Any]] = {}
+    renderer_version = _detect_pdftoppm_version()
 
-    if not matrix_path.is_file():
+    def _fail_early(err_msg: str) -> dict[str, Any]:
         return {
             "status": "fail",
             "ok": False,
+            "render_provenance": "not_verified",
+            "renderer": "pdftoppm",
+            "renderer_version": renderer_version,
+            "render_dpi": W08_RENDER_DPI,
             "matrix_path": str(matrix_path),
             "pdf_dir": str(eff_pdf_dir),
             "render_root": str(render_root) if render_root else None,
@@ -142,42 +261,21 @@ def validate_w08_coverage_matrix(
             "total_covered_pages": 0,
             "coverage_pct": 0.0,
             "editions": {},
-            "errors": [f"Missing W08 page coverage matrix: {matrix_path}"],
+            "errors": [err_msg],
         }
+
+    if not matrix_path.is_file():
+        return _fail_early(f"Missing W08 page coverage matrix: {matrix_path}")
 
     try:
         payload = common.read_json_ascii(matrix_path)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        return {
-            "status": "fail",
-            "ok": False,
-            "matrix_path": str(matrix_path),
-            "pdf_dir": str(eff_pdf_dir),
-            "render_root": str(render_root) if render_root else None,
-            "require_100_percent": require_100_percent,
-            "total_expected_pages": 0,
-            "total_covered_pages": 0,
-            "coverage_pct": 0.0,
-            "editions": {},
-            "errors": [f"Failed to load W08 page coverage matrix {matrix_path}: {exc}"],
-        }
+        return _fail_early(f"Failed to load W08 page coverage matrix {matrix_path}: {exc}")
 
     if not isinstance(payload, dict) or not isinstance(payload.get("editions"), dict):
-        return {
-            "status": "fail",
-            "ok": False,
-            "matrix_path": str(matrix_path),
-            "pdf_dir": str(eff_pdf_dir),
-            "render_root": str(render_root) if render_root else None,
-            "require_100_percent": require_100_percent,
-            "total_expected_pages": 0,
-            "total_covered_pages": 0,
-            "coverage_pct": 0.0,
-            "editions": {},
-            "errors": [
-                f"Invalid W08 coverage matrix {matrix_path}: expected top-level 'editions' object"
-            ],
-        }
+        return _fail_early(
+            f"Invalid W08 coverage matrix {matrix_path}: expected top-level 'editions' object"
+        )
 
     editions_map = payload["editions"]
     expected_editions = {ed for ed, _ in VOLUME_PDFS}
@@ -187,10 +285,27 @@ def validate_w08_coverage_matrix(
 
     total_expected_pages = 0
     total_covered_pages = 0
+    render_candidates: list[tuple[str, Path, str, int, dict[int, str]]] = []
+    resolved_render_root = _is_safe_real_dir(render_root)
+    render_root_valid = resolved_render_root is not None
+    if not render_root_valid:
+        errors.append("missing or unsafe render_root; release requires actual PNGs")
 
     for edition, rel_pdf in VOLUME_PDFS:
         pdf_path = eff_pdf_dir / Path(rel_pdf).name
-        if not pdf_path.is_file():
+        try:
+            is_pdf_file = pdf_path.is_file()
+        except OSError as exc:
+            errors.append(f"{edition}: unable to stat PDF {pdf_path}: {exc}")
+            editions_summary[edition] = {
+                "present": False,
+                "pdf_sha256": None,
+                "page_count": 0,
+                "covered_pages": 0,
+                "coverage_pct": 0.0,
+            }
+            continue
+        if not is_pdf_file:
             errors.append(f"{edition}: missing PDF {pdf_path}")
             editions_summary[edition] = {
                 "present": False,
@@ -201,8 +316,19 @@ def validate_w08_coverage_matrix(
             }
             continue
 
-        actual_sha = common.sha256_file(pdf_path)
-        actual_pages = _count_pdf_pages_fast(pdf_path)
+        try:
+            actual_sha = common.sha256_file(pdf_path)
+            actual_pages = _count_pdf_pages_fast(pdf_path)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            errors.append(f"{edition}: PDF preflight failed for {pdf_path}: {exc}")
+            editions_summary[edition] = {
+                "present": True,
+                "pdf_sha256": None,
+                "page_count": 0,
+                "covered_pages": 0,
+                "coverage_pct": 0.0,
+            }
+            continue
         if actual_pages is None or actual_pages < 1:
             errors.append(f"{edition}: unable to determine page count for {pdf_path}")
             editions_summary[edition] = {
@@ -232,7 +358,9 @@ def validate_w08_coverage_matrix(
                 f"{edition}: stale pdf_sha256 {ed_obj['pdf_sha256']!r} "
                 f"(expected {actual_sha})"
             )
-        if "page_count" in ed_obj and ed_obj["page_count"] != actual_pages:
+        if "page_count" in ed_obj and (
+            not common.is_strict_int(ed_obj["page_count"]) or ed_obj["page_count"] != actual_pages
+        ):
             errors.append(
                 f"{edition}: page_count mismatch {ed_obj['page_count']!r} "
                 f"(expected {actual_pages})"
@@ -250,7 +378,15 @@ def validate_w08_coverage_matrix(
             }
             continue
 
-        edition_pngs = _scan_edition_pngs(render_root, edition)
+        edition_pngs: dict[int, Path] = {}
+        if render_root_valid and resolved_render_root is not None:
+            try:
+                edition_pngs = _strict_render_inventory(
+                    resolved_render_root / edition, actual_pages
+                )
+            except (OSError, ValueError) as exc:
+                errors.append(f"{edition}: {exc}")
+        claimed_hashes: dict[int, str] = {}
         seen_pages: set[int] = set()
         verified_pages: set[int] = set()
         open_findings_count = 0
@@ -292,17 +428,19 @@ def validate_w08_coverage_matrix(
                     f"{p_label}: invalid rendered_page_sha256 {rsha!r} "
                     "(expected 64-char lowercase hex)"
                 )
-            elif (
-                render_root is not None
-                and common.is_strict_int(pnum)
-                and pnum in edition_pngs
-            ):
-                actual_png_sha = common.sha256_file(edition_pngs[pnum])
-                if rsha != actual_png_sha:
-                    entry_errors.append(
-                        f"{p_label}: rendered_page_sha256 mismatch against "
-                        f"{edition_pngs[pnum].name} ({rsha} != {actual_png_sha})"
-                    )
+            elif not common.is_strict_int(pnum) or pnum not in edition_pngs:
+                entry_errors.append(f"{p_label}: missing rendered page PNG")
+            else:
+                try:
+                    actual_png_sha = common.sha256_file(edition_pngs[pnum])
+                except OSError as exc:
+                    entry_errors.append(f"{p_label}: unable to read rendered PNG: {exc}")
+                else:
+                    if rsha != actual_png_sha:
+                        entry_errors.append(
+                            f"{p_label}: rendered_page_sha256 mismatch against "
+                            f"{edition_pngs[pnum].name} ({rsha} != {actual_png_sha})"
+                        )
 
             mode = entry.get("inspection_mode")
             if mode != W08_REQUIRED_INSPECTION_MODE:
@@ -318,7 +456,7 @@ def validate_w08_coverage_matrix(
                 entry_errors.append(f"{p_label}: missing non-empty reviewer_model")
 
             rstatus = entry.get("review_status")
-            if rstatus not in W08_VALID_REVIEW_STATUSES:
+            if not isinstance(rstatus, str) or rstatus not in W08_VALID_REVIEW_STATUSES:
                 entry_errors.append(
                     f"{p_label}: review_status {rstatus!r} not in "
                     f"{sorted(W08_VALID_REVIEW_STATUSES)}"
@@ -346,7 +484,12 @@ def validate_w08_coverage_matrix(
                 errors.extend(entry_errors)
             elif common.is_strict_int(pnum):
                 verified_pages.add(pnum)
+                claimed_hashes[pnum] = rsha
 
+        if len(verified_pages) == actual_pages:
+            render_candidates.append(
+                (edition, pdf_path, actual_sha, actual_pages, claimed_hashes)
+            )
         total_covered_pages += len(verified_pages)
         missing_pages = sorted(set(range(1, actual_pages + 1)) - seen_pages)
         if require_100_percent:
@@ -377,10 +520,28 @@ def validate_w08_coverage_matrix(
         if total_expected_pages > 0
         else 0.0
     )
+    # Only a complete, otherwise valid matrix can justify expensive re-rendering.
+    # This avoids re-rendering the entire book after every draft batch.
+    if not require_100_percent:
+        errors.append("draft coverage is non-authorizing; release validation required")
+    if not errors:
+        for edition, pdf_path, pdf_sha, page_count, claimed in render_candidates:
+            try:
+                observed = _verify_render_provenance(
+                    pdf_path, pdf_sha, page_count, resolved_render_root, edition
+                )
+                if observed != claimed:
+                    errors.append(f"{edition}: matrix hashes differ from independent render")
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+                errors.append(f"{edition}: render provenance: {exc}")
     ok = len(errors) == 0
     return {
         "status": "pass" if ok else "fail",
         "ok": ok,
+        "render_provenance": "verified" if ok else "not_verified",
+        "renderer": "pdftoppm",
+        "renderer_version": renderer_version,
+        "render_dpi": W08_RENDER_DPI,
         "matrix_path": str(matrix_path),
         "pdf_dir": str(eff_pdf_dir),
         "render_root": str(render_root) if render_root else None,
@@ -455,6 +616,7 @@ def sync_w08_coverage_matrix(
             reusable = False
             if (
                 prev is not None
+                and isinstance(prev.get("review_status"), str)
                 and prev.get("review_status") in W08_VALID_REVIEW_STATUSES
                 and prev.get("inspection_mode") == W08_REQUIRED_INSPECTION_MODE
                 and rendered_sha is not None
@@ -681,7 +843,7 @@ def main(argv: list[str] | None = None) -> int:
 
     root = args.root.resolve()
     eff_pdf_dir = args.pdf_dir.resolve() if args.pdf_dir else (root / "docs")
-    eff_render_dir = args.render_out_dir.resolve() if args.render_out_dir else None
+    eff_render_dir = Path(os.path.abspath(args.render_out_dir)) if args.render_out_dir else None
     eff_matrix_path = (
         args.matrix_path.resolve()
         if args.matrix_path

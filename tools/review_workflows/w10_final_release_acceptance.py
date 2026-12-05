@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,20 +26,50 @@ REQUIRED_GATES_1_TO_5: tuple[str, ...] = (
 )
 
 
+def _read_object(path: Path) -> tuple[dict[str, Any], str]:
+    def unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+
+    raw = path.read_bytes()
+    data = json.loads(common.assert_ascii_bytes(raw, str(path)), object_pairs_hook=unique_keys)
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
+    return data, hashlib.sha256(raw).hexdigest()
+
+
 def _check_buchstand(root: Path) -> dict[str, Any]:
     buch_path = root / "docs" / "ARGESIM_Buchstand.json"
     if not buch_path.is_file():
         return {"present": False, "ok": False, "errors": ["Missing ARGESIM_Buchstand.json"]}
-    data = common.read_json_ascii(buch_path)
-    outputs = data.get("outputs_sha256", {})
+    try:
+        data, digest = _read_object(buch_path)
+        outputs = data.get("outputs_sha256")
+        if not isinstance(outputs, dict) or not outputs:
+            raise ValueError("expected non-empty outputs_sha256")
+    except (OSError, ValueError) as exc:
+        return {"present": True, "ok": False, "errors": [f"{buch_path}: {exc}"]}
     errors: list[str] = []
     verified: dict[str, str] = {}
     for name, expected_sha in outputs.items():
-        target = root / "docs" / name
-        if not target.is_file():
-            errors.append(f"Missing artifact docs/{name}")
+        if Path(name).name != name or name in ("", ".", ".."):
+            errors.append(f"Invalid artifact name: {name!r}")
             continue
-        actual_sha = common.sha256_file(target)
+        if not isinstance(expected_sha, str) or not common.SHA256_RE.fullmatch(expected_sha):
+            errors.append(f"Invalid SHA-256 for docs/{name}")
+            continue
+        target = root / "docs" / name
+        try:
+            if not target.resolve().is_relative_to((root / "docs").resolve()):
+                raise ValueError("artifact escapes docs/")
+            actual_sha = common.sha256_file(target)
+        except (OSError, ValueError) as exc:
+            errors.append(f"docs/{name}: {exc}")
+            continue
         verified[name] = actual_sha
         if actual_sha != expected_sha:
             errors.append(
@@ -47,6 +79,8 @@ def _check_buchstand(root: Path) -> dict[str, Any]:
     return {
         "present": True,
         "edition": data.get("edition"),
+        "manifest_sha256": digest,
+        "artifact_sha256": verified,
         "checked_artifacts": len(verified),
         "errors": errors,
         "ok": len(errors) == 0,
@@ -62,7 +96,10 @@ def _check_findings_closure(state_dir: Path) -> dict[str, Any]:
             "open_findings": [],
             "errors": [f"Missing findings DB: {fdb_path}"],
         }
-    payload = common.read_json_ascii(fdb_path)
+    try:
+        payload, digest = _read_object(fdb_path)
+    except (OSError, ValueError) as exc:
+        return {"present": True, "ok": False, "open_findings": [], "errors": [f"{fdb_path}: {exc}"]}
     items, errs = common.validate_findings_payload(
         payload, source=fdb_path.name, allow_empty=True
     )
@@ -75,6 +112,7 @@ def _check_findings_closure(state_dir: Path) -> dict[str, Any]:
         errs.append(f"Unclosed findings remain: {open_items}")
     return {
         "present": True,
+        "findings_sha256": digest,
         "total_findings": len(items),
         "open_findings": open_items,
         "errors": errs,
@@ -82,9 +120,10 @@ def _check_findings_closure(state_dir: Path) -> dict[str, Any]:
     }
 
 
-def _check_gates_1_to_5(root: Path) -> dict[str, Any]:
+def _check_gates_1_to_5(root: Path, candidate_sha: str | None) -> dict[str, Any]:
     gates_dir = root / common.GRAND_REVISION_REL / "gates"
     statuses: dict[str, str] = {}
+    digests: dict[str, str] = {}
     errors: list[str] = []
     for gname in REQUIRED_GATES_1_TO_5:
         rpath = gates_dir / f"{gname}_report.json"
@@ -92,33 +131,96 @@ def _check_gates_1_to_5(root: Path) -> dict[str, Any]:
             statuses[gname] = "MISSING"
             errors.append(f"Missing gate report: {rpath}")
             continue
-        data = common.read_json_ascii(rpath)
+        try:
+            data, digests[gname] = _read_object(rpath)
+        except (OSError, ValueError) as exc:
+            statuses[gname] = "INVALID"
+            errors.append(f"{rpath}: {exc}")
+            continue
+        if not candidate_sha or data.get("git_commit") != candidate_sha:
+            errors.append(f"Gate {gname}: git_commit must match candidate HEAD")
+        if data.get("gate") != gname or type(data.get("exit_code")) is not int or data["exit_code"] != 0:
+            errors.append(f"Gate {gname}: expected a successful execution of this gate")
+        if data.get("dry_run", False) is not False:
+            errors.append(f"Gate {gname}: dry run does not count as execution")
         st = str(data.get("status", "UNKNOWN"))
         statuses[gname] = st
         if st != "PASS":
             errors.append(f"Gate {gname} status is {st!r} (expected 'PASS')")
-    return {"statuses": statuses, "errors": errors, "ok": len(errors) == 0}
+    return {"statuses": statuses, "report_sha256": digests, "errors": errors, "ok": not errors}
 
 
-def _check_adversarial_signoffs(state_dir: Path) -> dict[str, Any]:
+def _check_adversarial_signoffs(
+    root: Path, state_dir: Path, candidate_sha: str | None, manifest_sha: str | None,
+) -> dict[str, Any]:
     reviews_dir = state_dir / "reviews"
     required_roles = ("critic", "challenger", "auditor", "success_auditor")
-    present: dict[str, bool] = {}
+    records: dict[str, list[tuple[Path, dict[str, Any], str]]] = {
+        role: [] for role in required_roles
+    }
     errors: list[str] = []
-    for role in required_roles:
-        matches = (
-            sorted(reviews_dir.glob(f"*{role}*.json")) if reviews_dir.is_dir() else []
-        )
-        present[role] = bool(matches)
-        if not matches:
-            errors.append(f"Missing adversarial signoff JSON for {role}")
-    return {"signoffs_present": present, "errors": errors, "ok": len(errors) == 0}
+    for path in sorted(reviews_dir.glob("*.json")):
+        try:
+            data, digest = _read_object(path)
+        except (OSError, ValueError) as exc:
+            errors.append(f"{path}: {exc}")
+            continue
+        role = data.get("reviewer_role")
+        if isinstance(role, str) and role in records:
+            records[role].append((path, data, digest))
+
+    bound: dict[str, str] = {}
+    for role, matches in records.items():
+        if len(matches) != 1:
+            errors.append(f"{role}: expected one role verdict, found {len(matches)}")
+            continue
+        path, data, digest = matches[0]
+        if (data.get("verdict") != "PASS" or data.get("status", "pass") != "pass"
+                or not common.is_nonempty_str(data.get("reviewer_id"))):
+            errors.append(f"{path}: {role} requires a reviewer_id and a PASS verdict")
+            continue
+        if not candidate_sha or data.get("commit_sha") != candidate_sha:
+            errors.append(f"{path}: commit_sha must match candidate HEAD")
+            continue
+        evidence = data.get("evidence_sha256")
+        if (not isinstance(evidence, dict) or not manifest_sha
+                or evidence.get("docs/ARGESIM_Buchstand.json") != manifest_sha):
+            errors.append(f"{path}: evidence_sha256 must bind the release artifact manifest")
+            continue
+        evidence_errors = []
+        for rel, expected in evidence.items():
+            try:
+                target = (root / rel).resolve()
+                if Path(rel).is_absolute() or not target.is_relative_to(root.resolve()):
+                    raise ValueError("evidence path must be relative to the candidate root")
+                if not isinstance(expected, str) or not common.SHA256_RE.fullmatch(expected):
+                    raise ValueError("invalid evidence SHA-256")
+                if not target.is_file() or common.sha256_file(target) != expected:
+                    raise ValueError("evidence SHA-256 mismatch")
+            except (OSError, ValueError) as exc:
+                evidence_errors.append(f"{path}: {rel}: {exc}")
+        errors.extend(evidence_errors)
+        if not evidence_errors:
+            bound[role] = digest
+
+    # This checkout has no trusted release-role signature verifier or trust roots.
+    errors.append("Missing trust configuration for adversarial signoff signatures")
+    return {
+        "signoffs_present": {role: bool(matches) for role, matches in records.items()},
+        "content_bound_sha256": bound,
+        "signature_status": "trust_configuration_missing",
+        "errors": errors,
+        "ok": False,
+    }
 
 
 def run_w10(
     *,
     root: Path = REPO_ROOT,
     state_dir: Path | None = None,
+    pdf_dir: Path | None = None,
+    w08_matrix_path: Path | None = None,
+    render_root: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     admission = common.check_admission("light", dry_run=dry_run)
@@ -132,18 +234,51 @@ def run_w10(
             "admission": admission,
         }
     sdir = state_dir or (root / common.DIDACTIC_EXCELLENCE_REL)
-    head_sha = common.git_rev_parse(root, "HEAD") or ("0" * 40)
+    eff_pdf_dir = pdf_dir or (root / "docs")
+    eff_w08_matrix_path = w08_matrix_path or (
+        sdir / "coverage" / "w08_page_coverage_matrix.json"
+    )
+    head_sha = common.git_rev_parse(root, "HEAD")
 
     buchstand = _check_buchstand(root)
-    gates_1_5 = _check_gates_1_to_5(root)
-    didactic_gates = run_didactic_gates.evaluate_all_gates(
-        root=root, state_dir=sdir, dry_run=True
-    )
+    gates_1_5 = _check_gates_1_to_5(root, head_sha)
+    try:
+        didactic_gates = run_didactic_gates.evaluate_all_gates(
+            root=root,
+            state_dir=sdir,
+            pdf_dir=eff_pdf_dir,
+            w08_matrix_path=eff_w08_matrix_path,
+            render_root=render_root,
+            dry_run=dry_run,
+        )
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        didactic_gates = {"overall_status": "FAIL", "gates": {}, "error": str(exc)}
     findings_closure = _check_findings_closure(sdir)
-    signoffs = _check_adversarial_signoffs(sdir)
+    signoffs = _check_adversarial_signoffs(root, sdir, head_sha, buchstand.get("manifest_sha256"))
+
+    g8_gate = didactic_gates.get("gates", {}).get("G-DID-08", {})
+    g8_checks = g8_gate.get("checks", {}) if isinstance(g8_gate, dict) else {}
+    g8_matrix = (
+        g8_checks.get("w08_coverage_matrix", {})
+        if isinstance(g8_checks, dict)
+        else {}
+    )
+    if not isinstance(g8_matrix, dict):
+        g8_matrix = {}
+    w08_provenance = {
+        "status": g8_gate.get("status") if isinstance(g8_gate, dict) else None,
+        "render_provenance": g8_matrix.get("render_provenance", "not_verified"),
+        "renderer": g8_matrix.get("renderer"),
+        "renderer_version": g8_matrix.get("renderer_version"),
+        "render_dpi": g8_matrix.get("render_dpi"),
+        "coverage_pct": g8_matrix.get("coverage_pct", 0.0),
+        "matrix_path": g8_matrix.get("matrix_path", str(eff_w08_matrix_path)),
+    }
 
     all_ok = (
-        buchstand["ok"]
+        not dry_run
+        and bool(head_sha)
+        and buchstand["ok"]
         and gates_1_5["ok"]
         and didactic_gates["overall_status"] == "PASS"
         and findings_closure["ok"]
@@ -160,10 +295,13 @@ def run_w10(
         "gates_1_to_5": gates_1_5,
         "didactic_gates_summary": {
             "overall_status": didactic_gates["overall_status"],
+            "error": didactic_gates.get("error"),
             "gates": {
                 gid: g["status"] for gid, g in didactic_gates["gates"].items()
             },
+            "g_did_08": w08_provenance,
         },
+        "w08_provenance": w08_provenance,
         "findings_closure": findings_closure,
         "adversarial_signoffs": signoffs,
     }
@@ -174,15 +312,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--state-dir", type=Path, default=None)
+    parser.add_argument("--pdf-dir", type=Path, default=None)
+    parser.add_argument("--w08-matrix-path", type=Path, default=None)
+    parser.add_argument("--render-root", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
-    parser.add_argument("--dry-run", action="store_true")
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument("--dry-run", action="store_true")
+    mode_group.add_argument("--execute", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     verdict = run_w10(
         root=args.root.resolve(),
         state_dir=args.state_dir.resolve() if args.state_dir else None,
-        dry_run=args.dry_run,
+        pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
+        w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
+        render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,
+        dry_run=bool(args.dry_run),
     )
     if args.output:
         common.write_json_ascii(args.output, verdict)

@@ -587,16 +587,28 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
     # Early-time inset using actual RK45 samples in [0, 0.005] showing fast f(s) decay
     mask_early = t_c01 <= 0.005
     if int(np.sum(mask_early)) >= 5:
-        ax_ins = ax_c.inset_axes([0.52, 0.27, 0.44, 0.25])
+        ax_ins = ax_c.inset_axes([0.50, 0.29, 0.47, 0.23])
         ax_ins.patch.set_facecolor("white")
-        ax_ins.patch.set_alpha(0.96)
+        ax_ins.patch.set_alpha(1.0)
+        ax_ins.set_zorder(6)
         ax_ins.plot(t_c01[mask_early] * 1e3, f_vals[mask_early], color=PALETTE["orange"], lw=1.5)
-        ax_ins.set_title("Fr\u00fchtransiente $f(s)$ ($s \\leq 5\\cdot 10^{-3}$)", fontsize=7.0, pad=2.5)
-        ax_ins.set_xlabel("$s$ [$10^{-3}$]", fontsize=6.6, labelpad=1.5)
-        ax_ins.set_ylabel("$f(s)$", fontsize=6.6, labelpad=1.5)
+        ax_ins.text(
+            0.96,
+            0.92,
+            "Fr\u00fchtransiente $f(s)$ ($s \\leq 5\\cdot 10^{-3}$)",
+            transform=ax_ins.transAxes,
+            fontsize=6.5,
+            fontweight="bold",
+            color=PALETTE["navy"],
+            ha="right",
+            va="top",
+            url="ignore_data_check",
+        )
+        ax_ins.set_xlabel("$s$ [$10^{-3}$]", fontsize=6.5, labelpad=1.2)
+        ax_ins.set_ylabel("$f(s)$", fontsize=6.5, labelpad=1.2)
         ax_ins.set_xlim(0.0, 5.0)
-        ax_ins.set_ylim(0.0, 10.8)
-        ax_ins.tick_params(labelsize=6.4)
+        ax_ins.set_ylim(0.0, 12.6)
+        ax_ins.tick_params(labelsize=6.3)
         format_de_axis(ax_ins)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
@@ -913,9 +925,10 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
         vg,
         u_vec / norm_vec,
         v_vec / norm_vec,
-        color=PALETTE["grid"],
+        color=PALETTE["slate"],
+        alpha=0.58,
         scale=22,
-        width=0.004,
+        width=0.0046,
     )
     for c_val, col, label in (
         (0.8, PALETTE["blue"], "Strudel ($c=0{,}8$, $\\lambda_{1,2}=-0{,}2\\pm 1{,}99\\mathrm{i}$)"),
@@ -1953,7 +1966,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
         zorder=5,
         label="Sto\u00dfzeitpunkte $t_k \\to T_\\infty$",
     )
-    ax_c.set_title("Zeno-Ph\u00e4nomen beim elastischen Prellball ($h_0 = 2{,}0$ m)", fontsize=9.5)
+    ax_c.set_title("Zeno-Ph\u00e4nomen beim inelastischen Prellball ($h_0 = 2{,}0$ m, $e = 0{,}7$)", fontsize=9.5)
     ax_c.set_xlabel("Zeit $t$ [s]")
     ax_c.set_ylabel("H\u00f6he $y$ [m]")
     ax_c.set_xlim(0.0, 4.0)

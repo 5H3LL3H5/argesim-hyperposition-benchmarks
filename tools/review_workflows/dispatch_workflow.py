@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import uuid
@@ -144,6 +145,9 @@ def dispatch_workflow(
     base_ref: str | None = None,
     head_ref: str = "HEAD",
     gate: str = "all",
+    pdf_dir: Path | None = None,
+    w08_matrix_path: Path | None = None,
+    render_root: Path | None = None,
     resume_run_id: str | None = None,
     review_mode: str = "dry_run",
     execute: bool = False,
@@ -344,6 +348,9 @@ def dispatch_workflow(
         workflow_report = w10_final_release_acceptance.run_w10(
             root=root,
             state_dir=sdir,
+            pdf_dir=pdf_dir,
+            w08_matrix_path=w08_matrix_path,
+            render_root=render_root,
             dry_run=eff_dry_run,
         )
     else:  # G-DID
@@ -352,6 +359,9 @@ def dispatch_workflow(
             root=root,
             state_dir=sdir,
             gates=selected_gates,
+            pdf_dir=pdf_dir,
+            w08_matrix_path=w08_matrix_path,
+            render_root=render_root,
             dry_run=eff_dry_run,
         )
 
@@ -603,6 +613,9 @@ def main(argv: list[str] | None = None) -> int:
         choices=[*run_didactic_gates.ALL_DIDACTIC_GATES, "all"],
         help="Gate ID for G-DID (default: all)",
     )
+    parser.add_argument("--pdf-dir", type=Path, default=None, help="Staged PDF directory (W10/G-DID-08)")
+    parser.add_argument("--w08-matrix-path", type=Path, default=None, help="Exported W08 coverage matrix path (W10/G-DID-08)")
+    parser.add_argument("--render-root", type=Path, default=None, help="Reviewed 96-DPI PNG render root (W10/G-DID-08)")
     parser.add_argument("--resume-run", default=None, help="Resume persisted run_id")
     parser.add_argument(
         "--review-mode",
@@ -651,6 +664,9 @@ def main(argv: list[str] | None = None) -> int:
         base_ref=args.base,
         head_ref=args.head,
         gate=args.gate,
+        pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
+        w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
+        render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,
         resume_run_id=args.resume_run,
         review_mode=eff_mode,
         execute=bool(args.execute),

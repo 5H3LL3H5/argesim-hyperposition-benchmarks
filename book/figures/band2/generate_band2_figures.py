@@ -992,10 +992,10 @@ def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float, dict[s
         xytext=(16.0, ulp_val * 0.08),
         ha="center",
         va="top",
-        fontsize=7.0,
+        fontsize=7.3,
         fontweight="bold",
-        color=PALETTE["orange"],
-        arrowprops={"arrowstyle": "-|>", "color": PALETTE["orange"], "lw": 0.9},
+        color="#9A3412",
+        arrowprops={"arrowstyle": "-|>", "color": "#9A3412", "lw": 1.0},
         url="ignore_data_check",
     )
     _panel_title(ax_b, "B", "Brent-Konvergenz & ULP-Grenze")
@@ -1011,9 +1011,10 @@ def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float, dict[s
         transform=ax_b.transAxes,
         ha="center",
         va="top",
-        fontsize=6.8,
-        color=PALETTE["orange"],
-        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FCEEE8", "edgecolor": PALETTE["orange"], "lw": 0.8},
+        fontsize=7.2,
+        fontweight="bold",
+        color="#9A3412",
+        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FCEEE8", "edgecolor": "#9A3412", "lw": 0.9},
     )
 
     return _save_and_check(
@@ -1117,9 +1118,10 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float, dict[str, Any]]:
         "\u03b4_int + out \u2192 \u03b4_ext\nbei HyperTime (2; k\u03b5)",
         xy=(2.0, 1.0),
         xytext=(2.35, 1.28),
-        arrowprops={"arrowstyle": "-|>", "color": PALETTE["orange"], "lw": 1.1},
-        fontsize=6.9,
-        color=PALETTE["orange"],
+        arrowprops={"arrowstyle": "-|>", "color": "#9A3412", "lw": 1.2},
+        fontsize=7.2,
+        fontweight="bold",
+        color="#9A3412",
         va="center",
         url="ignore_data_check",
     )
@@ -1252,12 +1254,13 @@ def fig_07_qss_order_hysteresis(
         f"CQSS1-Abbruch bei t \u2248 {format_de_number(53.0 / 75.0, 3)} s\n(Nullzeit-Zyklus bei x = 0)",
         xy=(t_cq[-1], x_cq[-1]),
         xytext=(2.35, 0.48),
-        fontsize=6.6,
-        color=PALETTE["orange"],
+        fontsize=7.0,
+        fontweight="bold",
+        color="#9A3412",
         ha="center",
         va="center",
-        bbox={"boxstyle": "round,pad=0.22", "fc": "#FCEEE8", "ec": PALETTE["orange"], "lw": 0.9},
-        arrowprops={"arrowstyle": "-|>", "color": PALETTE["orange"], "lw": 1.0},
+        bbox={"boxstyle": "round,pad=0.24", "fc": "#FCEEE8", "ec": "#9A3412", "lw": 0.95},
+        arrowprops={"arrowstyle": "-|>", "color": "#9A3412", "lw": 1.1},
         url="ignore_data_check",
     )
     _panel_title(ax_b, "B", "QSS1-Hysterese vs. CQSS1")

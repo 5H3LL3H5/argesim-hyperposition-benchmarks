@@ -7,7 +7,7 @@ import csv
 import json
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -124,7 +124,9 @@ def _load_v10_figure_registry(root: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def _load_migration_legacy_figures(root: Path) -> set[str]:
+def _load_migration_legacy_figures(
+    root: Path, svg_digests: dict[str, str],
+) -> set[str]:
     mig_path = root / common.GRAND_REVISION_REL / "migration_matrix.csv"
     if not mig_path.is_file():
         return set()
@@ -137,8 +139,15 @@ def _load_migration_legacy_figures(root: Path) -> set[str]:
                 match = svg_re.search(path_or_sec)
                 if match:
                     rel_svg = match.group(1)
-                    mapped_names.add(rel_svg)
-                    mapped_names.add(Path(rel_svg).name)
+                    path = PurePosixPath(rel_svg).as_posix()
+                    digest = svg_digests.get(path)
+                    evidence = row.get("preserved_evidence_ref") or ""
+                    recorded = re.fullmatch(r"sha256_svg:([a-f0-9]{12,64})", evidence)
+                    if (digest and recorded and digest.startswith(recorded[1])
+                            and row.get("status") == "migrated"
+                            and common.is_nonempty_str(row.get("action"))
+                            and common.is_nonempty_str(row.get("target_id"))):
+                        mapped_names.add(path)
     return mapped_names
 
 
@@ -162,6 +171,46 @@ def _load_traceability_figure_ids(root: Path) -> set[str]:
     return ids
 
 
+def _check_unmapped_dispositions(
+    audit_path: Path, unmapped: dict[str, str], candidate_sha: str | None,
+) -> tuple[dict[str, str], list[str]]:
+    if not unmapped:
+        return {}, []
+    try:
+        audit = common.read_json_ascii(audit_path)
+        if not isinstance(audit, dict) or not isinstance(audit.get("entries"), list):
+            raise ValueError("expected an audit object with an entries list")
+        if not candidate_sha or audit.get("candidate_sha") != candidate_sha:
+            raise ValueError("candidate_sha must match candidate HEAD")
+    except (OSError, ValueError) as exc:
+        return {}, [f"{audit_path}: {exc}"]
+
+    decisions: dict[str, list[dict[str, Any]]] = {path: [] for path in unmapped}
+    for entry in audit["entries"]:
+        if isinstance(entry, dict) and isinstance(entry.get("svg_path"), str):
+            if entry["svg_path"] in decisions:
+                decisions[entry["svg_path"]].append(entry)
+    dispositions: dict[str, str] = {}
+    errors: list[str] = []
+    for path, entries in decisions.items():
+        if len(entries) != 1:
+            errors.append(f"{path}: expected one explicit SVG disposition, found {len(entries)}")
+            continue
+        entry = entries[0]
+        action = entry.get("recommended_action")
+        if action not in ("keep_consolidated", "restore_redesign", "supersede_with_new_v11"):
+            errors.append(f"{path}: invalid SVG disposition")
+            continue
+        if not common.is_nonempty_str(entry.get("notes")):
+            errors.append(f"{path}: disposition requires a rationale in notes")
+            continue
+        if entry.get("svg_sha256") != unmapped[path]:
+            errors.append(f"{path}: svg_sha256 does not match the SVG bytes")
+            continue
+        dispositions[path] = action
+    return dispositions, errors
+
+
 def run_w05(
     *,
     root: Path = REPO_ROOT,
@@ -181,16 +230,18 @@ def run_w05(
             "v11_registry": {"valid_count": 0, "error_count": 1, "errors": [admission["reason"]]},
             "did001_audit": {"missing_traceability": []},
         }
+    candidate_sha = common.git_rev_parse(root, "HEAD")
     book_files = discover_book_figures(root)
     legacy_svgs = discover_legacy_svgs(root)
     v10_rows = _load_v10_figure_registry(root)
-    migrated_names = _load_migration_legacy_figures(root)
+    svg_digests = {svg: common.sha256_file(root / svg) for svg in legacy_svgs}
+    migrated_names = _load_migration_legacy_figures(root, svg_digests)
     trace_fig_ids = _load_traceability_figure_ids(root)
 
     unmapped_legacy_svgs = [
         svg
         for svg in legacy_svgs
-        if svg not in migrated_names and Path(svg).name not in migrated_names
+        if svg not in migrated_names
     ]
 
     missing_traceability = [
@@ -205,12 +256,15 @@ def run_w05(
     )
     v11_valid: list[dict[str, Any]] = []
     v11_errors: list[str] = []
+    if not candidate_sha:
+        v11_errors.append("Cannot resolve candidate HEAD commit")
     if reg_path.is_file():
         try:
             payload = common.read_json_ascii(reg_path)
-            v11_valid, v11_errors = common.validate_figure_registry(
+            v11_valid, registry_errors = common.validate_figure_registry(
                 payload, source=reg_path.name
             )
+            v11_errors.extend(registry_errors)
             if v11_valid and (root / "book" / "canonical").is_dir():
                 canonical_labels = collect_canonical_labels(root)
                 v11_errors.extend(
@@ -221,22 +275,32 @@ def run_w05(
     elif require_v11_registry:
         v11_errors.append(f"Missing 12-field v11 figure registry: {reg_path}")
 
+    audit_path = reg_path.with_name("legacy_svg_audit.json")
+    dispositions, disposition_errors = _check_unmapped_dispositions(
+        audit_path, {svg: svg_digests[svg] for svg in unmapped_legacy_svgs}, candidate_sha
+    )
+    # G-DID-05 forwards registry errors to the gate result.
+    v11_errors.extend(disposition_errors)
     did001_gaps = {
         "legacy_svg_total": len(legacy_svgs),
         "v10_consolidated_figures": len(v10_rows),
         "unmapped_legacy_svgs_count": len(unmapped_legacy_svgs),
         "unmapped_legacy_svgs": unmapped_legacy_svgs,
         "missing_traceability": missing_traceability,
+        "dispositions": dispositions,
+        "disposition_errors": disposition_errors,
     }
 
     has_blockers = bool(v11_errors or missing_traceability)
-    status = "fail" if has_blockers else ("gap_detected" if unmapped_legacy_svgs else "pass")
+    status = "fail" if has_blockers else "pass"
     return {
         "workflow": "W05",
         "name": "Figure Audit & DID-001 Legacy SVG Analysis",
         "status": status,
         "dry_run": dry_run,
         "admission": admission,
+        "candidate_sha": candidate_sha,
+        "legacy_svg_sha256": svg_digests,
         "book_figures_files_count": len(book_files),
         "legacy_svgs_count": len(legacy_svgs),
         "legacy_svgs": legacy_svgs,
@@ -272,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
         common.write_json_ascii(args.output, report)
     if args.json or not args.output:
         print(json.dumps(report, indent=2, ensure_ascii=True))
-    return 0 if report["status"] in {"pass", "gap_detected"} else 1
+    return 0 if report["status"] == "pass" else 1
 
 
 if __name__ == "__main__":

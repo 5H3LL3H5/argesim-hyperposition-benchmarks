@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import hashlib
 import json
@@ -13,6 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -129,7 +131,9 @@ def _sample_leitbeispiel(example_id: str = "LB-05") -> dict[str, Any]:
     }
 
 
-def _write_minimal_pdf(path: Path, page_count: int = 2, *, tag: str = "") -> None:
+def _write_minimal_pdf(
+    path: Path, page_count: int = 2, *, tag: str = "", changed_page: int | None = None
+) -> None:
     """Write a minimal valid multi-page PDF readable by pdfinfo and pymupdf."""
     objects: list[bytes] = []
     kids = " ".join(f"{3 + i} 0 R" for i in range(page_count))
@@ -139,8 +143,9 @@ def _write_minimal_pdf(path: Path, page_count: int = 2, *, tag: str = "") -> Non
     )
     for idx in range(page_count):
         note = f" % {tag}-p{idx + 1}" if tag else ""
+        width = 250 if changed_page == idx + 1 else 200
         objects.append(
-            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>{note}".encode(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width} 200] >>{note}".encode(
                 "ascii"
             )
         )
@@ -164,6 +169,27 @@ def _write_minimal_pdf(path: Path, page_count: int = 2, *, tag: str = "") -> Non
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(bytes(buf))
+
+
+def _render_w08_fixture(pdf_path: Path, directory: Path, dpi: int = 96) -> None:
+    renderer = shutil.which("pdftoppm")
+    assert renderer is not None, "W08 acceptance tests require pdftoppm"
+    directory.mkdir(parents=True, exist_ok=True)
+    for path in directory.glob("page-*.png"):
+        path.unlink()
+    subprocess.run(
+        [renderer, "-png", "-r", str(dpi), str(pdf_path), str(directory / "page")],
+        capture_output=True, check=True, timeout=30,
+    )
+
+
+def _run_w08_fixture_command(cmd: list[str], **kwargs: Any) -> dict[str, Any]:
+    # Real pdftoppm on tiny fixtures; isolate scheduler/host admission state.
+    proc = subprocess.run(
+        cmd, cwd=kwargs["cwd"], timeout=kwargs["timeout_s"],
+        capture_output=True, text=True, check=False,
+    )
+    return {"returncode": proc.returncode, "stderr": proc.stderr}
 
 
 def _build_complete_w08_matrix(
@@ -351,6 +377,14 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 "\\chapter{DAE}\n\\label{ch:I_8}\nBrief mention of Portalkran.\n",
                 encoding="ascii",
             )
+            for git_cmd in (
+                ["git", "init"],
+                ["git", "config", "user.email", "test@example.com"],
+                ["git", "config", "user.name", "Test"],
+                ["git", "add", "book"],
+                ["git", "commit", "-m", "fixture"],
+            ):
+                subprocess.run(git_cmd, cwd=tmp_root, check=True, capture_output=True)
             syn_report = w02_leitbeispiel_continuity.run_w02(
                 root=tmp_root,
                 specs_dir=ROOT / "docs" / "quality" / "didactic_excellence" / "leitbeispiele",
@@ -454,6 +488,11 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(md_hits, [], f"Markdown bold artifacts in canonical TeX: {md_hits}")
 
     def test_w03_reconstruction_and_boost_ledger(self) -> None:
+        head_sha = common.git_rev_parse(ROOT, "HEAD")
+        ch05_scan = next(
+            c for c in w03_mathematical_reconstruction.scan_theorems_and_proofs(ROOT)
+            if c["chapter_id"] == "I.5"
+        )
         with tempfile.TemporaryDirectory(prefix="argesim-w03-") as tmp:
             rdir = Path(tmp)
             rec = {
@@ -466,6 +505,8 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 "status": "disputed",
                 "boost_escalated": True,
                 "dispute_note": "Clarify Lipschitz constant uniformity.",
+                "reviewed_commit": head_sha,
+                "source_sha256": {ch05_scan["source_path"]: ch05_scan["source_sha256"]},
             }
             (rdir / "proof_01.json").write_text(json.dumps(rec), encoding="ascii")
             report = w03_mathematical_reconstruction.run_w03(
@@ -473,6 +514,15 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             )
             self.assertEqual(len(report["boost_escalation_ledger"]), 1)
             self.assertEqual(report["boost_escalation_ledger"][0]["proof_id"], "PROOF-01")
+            self.assertEqual(report["validation_errors"], [])
+
+            rec["source_sha256"][ch05_scan["source_path"]] = "0" * 64
+            (rdir / "proof_01.json").write_text(json.dumps(rec), encoding="ascii")
+            bad_report = w03_mathematical_reconstruction.run_w03(
+                root=ROOT, reconstructions_dir=rdir, dry_run=True
+            )
+            self.assertEqual(bad_report["status"], "fail")
+            self.assertEqual(bad_report["boost_escalation_ledger"], [])
 
     def test_w04_blind_bundle_strictly_excludes_solvers_and_impl(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-w04-") as tmp:
@@ -509,9 +559,12 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 "y = 1.0 + 0.1 * (-1.0)\nassert abs(y - 0.9) < 1e-12\nprint('ok')\n",
                 encoding="ascii",
             )
-            exec_res = w04_algorithm_reconstruction.run_reconstructed_algorithm_tests(
-                bundle_dir, cand_test
-            )
+            with mock.patch.object(
+                common, "admission_guard", side_effect=lambda *a, **k: contextlib.nullcontext()
+            ):
+                exec_res = w04_algorithm_reconstruction.run_reconstructed_algorithm_tests(
+                    bundle_dir, cand_test
+                )
             self.assertEqual(exec_res["status"], "pass", exec_res)
             self.assertEqual(exec_res["exit_code"], 0)
 
@@ -577,9 +630,10 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertIn("sec:NONEXISTENT_999", joined_errors)
 
     def test_w06_mini_experiments_contract_and_sha256sums_fixture(self) -> None:
-        # Real repo dry-run confirms 20 standard labs
+        # Real repo dry-run confirms 20 standard labs (structural_only without execution)
         dry_report = w06_laboratory_audit.run_w06(root=ROOT, dry_run=True)
-        self.assertEqual(dry_report["status"], "pass")
+        self.assertEqual(dry_report["status"], "structural_only", dry_report)
+        self.assertEqual(dry_report["standard_labs_total"], 20)
         self.assertEqual(dry_report["standard_labs_audited"], 20)
 
         # Fixture test for labs/_mini_experiments/<topic_id>/ 10-element + SHA256SUMS
@@ -594,7 +648,13 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             digest = hashlib.sha256(script.read_bytes()).hexdigest()
             (mini / "SHA256SUMS").write_text(f"{digest}  run.py\n", encoding="ascii")
 
-            res_ok = w06_laboratory_audit.audit_mini_experiment(mini, dry_run=False)
+            with (
+                mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+                mock.patch.object(
+                    common, "admission_guard", side_effect=lambda *a, **k: contextlib.nullcontext()
+                ),
+            ):
+                res_ok = w06_laboratory_audit.audit_mini_experiment(mini, dry_run=False)
             self.assertEqual(res_ok["status"], "pass", res_ok)
             self.assertEqual(res_ok["execution"]["exit_code"], 0)
             self.assertIn("euler energy ok", res_ok["execution"]["stdout"])
@@ -627,7 +687,15 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertTrue(report["serialized_lock_enforced"])
 
     def test_w08_coverage_matrix_and_gdid08_enforcement(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="argesim-w08-matrix-") as tmp:
+        with (
+            tempfile.TemporaryDirectory(prefix="argesim-w08-matrix-") as tmp,
+            mock.patch.object(
+                common, "run_serialized_command", side_effect=_run_w08_fixture_command
+            ),
+            mock.patch.object(
+                common, "check_admission", return_value={"admitted": True}
+            ),
+        ):
             tpath = Path(tmp)
             pdf_dir = tpath / "pdfs"
             render_dir = tpath / "rendered"
@@ -641,21 +709,19 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
 
             for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
                 _write_minimal_pdf(pdf_dir / Path(rel_pdf).name, page_count=2, tag=edition)
-                ed_render = render_dir / edition
-                ed_render.mkdir(parents=True)
-                for pnum in (1, 2):
-                    (ed_render / f"page-{pnum:02d}.png").write_bytes(
-                        f"png-{edition}-{pnum}".encode("ascii")
-                    )
+                _render_w08_fixture(pdf_dir / Path(rel_pdf).name, render_dir / edition)
 
-            def eval_g8() -> dict[str, Any]:
+            def eval_g8(
+                root_dir: Path | None = render_dir, *, dry_run: bool = False
+            ) -> dict[str, Any]:
                 return run_didactic_gates.evaluate_gate(
                     "G-DID-08",
                     root=ROOT,
                     state_dir=sdir,
                     pdf_dir=pdf_dir,
                     w08_matrix_path=matrix_path,
-                    render_root=render_dir,
+                    render_root=root_dir,
+                    dry_run=dry_run,
                 )
 
             # (a) Missing coverage matrix -> FAIL
@@ -669,6 +735,69 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             res_pass = eval_g8()
             self.assertEqual(res_pass["status"], "PASS", res_pass)
             self.assertEqual(res_pass["checks"]["w08_coverage_matrix"]["coverage_pct"], 100.0)
+            self.assertEqual(
+                res_pass["checks"]["w08_coverage_matrix"]["render_provenance"], "verified"
+            )
+
+            # Missing/empty root and non-authorizing draft.
+            empty_root = tpath / "empty-renders"
+            empty_root.mkdir()
+            for bad_root in (None, empty_root, tpath / "does-not-exist"):
+                with self.subTest(render_root=bad_root):
+                    self.assertEqual(eval_g8(bad_root)["status"], "FAIL")
+            self.assertEqual(eval_g8(dry_run=True)["status"], "FAIL")
+
+            ed_dir = render_dir / "band1"
+            moved_dir = render_dir / "band1-moved"
+            ed_dir.rename(moved_dir)
+            self.assertEqual(eval_g8()["status"], "FAIL")
+            moved_dir.rename(ed_dir)
+            page = w08_pdf_page_audit._scan_edition_pngs(render_dir, "band1")[1]
+            original_png = page.read_bytes()
+            page.unlink()
+            self.assertEqual(eval_g8()["status"], "FAIL")
+            page.write_bytes(original_png)
+
+            alias = ed_dir / ("page-0001.png" if page.name != "page-0001.png" else "page-1.png")
+            alias.write_bytes(original_png)
+            duplicate = eval_g8()
+            self.assertEqual(duplicate["status"], "FAIL")
+            self.assertTrue(any("duplicate rendered page number" in e for e in duplicate["errors"]))
+            alias.unlink()
+
+            # An arbitrary PNG digest can match the matrix but not the PDF.
+            page.write_bytes(b"synthetic fake PNG")
+            fake = json.loads(json.dumps(valid_matrix))
+            fake["editions"]["band1"]["pages"][0]["rendered_page_sha256"] = common.sha256_file(page)
+            common.write_json_ascii(matrix_path, fake)
+            fake_result = eval_g8()
+            self.assertEqual(fake_result["status"], "FAIL")
+            self.assertTrue(any("independent PDF render" in e for e in fake_result["errors"]))
+            page.write_bytes(original_png)
+
+            # Wrong DPI with matching recorded hashes must also fail.
+            band1_pdf = pdf_dir / "ARGESIM_Band_I_Grundlagen.pdf"
+            _render_w08_fixture(band1_pdf, ed_dir, dpi=72)
+            common.write_json_ascii(matrix_path, _build_complete_w08_matrix(pdf_dir, render_dir=render_dir))
+            self.assertEqual(eval_g8()["status"], "FAIL")
+            _render_w08_fixture(band1_pdf, ed_dir)
+
+            # Wrong PDF with updated PDF hashes and stale matching PNG hashes.
+            original_pdf = band1_pdf.read_bytes()
+            _write_minimal_pdf(band1_pdf, page_count=2, changed_page=1)
+            common.write_json_ascii(matrix_path, _build_complete_w08_matrix(pdf_dir, render_dir=render_dir))
+            wrong_pdf = eval_g8()
+            self.assertEqual(wrong_pdf["status"], "FAIL")
+            self.assertTrue(any("independent PDF render" in e for e in wrong_pdf["errors"]))
+            band1_pdf.write_bytes(original_pdf)
+            common.write_json_ascii(matrix_path, valid_matrix)
+
+            # Renderer failure/resource refusal must not be a release PASS.
+            with mock.patch.object(
+                common, "run_serialized_command",
+                return_value={"returncode": 75, "stderr": "resource deferred"},
+            ):
+                self.assertEqual(eval_g8()["status"], "FAIL")
 
             # (b) Partial coverage (e.g. 1/2 pages) -> FAIL
             partial = json.loads(json.dumps(valid_matrix))
@@ -731,11 +860,12 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             common.write_json_ascii(matrix_path, valid_matrix)
             band1_pdf = pdf_dir / "ARGESIM_Band_I_Grundlagen.pdf"
             old_band1_sha = common.sha256_file(band1_pdf)
-            _write_minimal_pdf(band1_pdf, page_count=3, tag="band1-rebuilt")
+            _write_minimal_pdf(
+                band1_pdf, page_count=3, tag="band1-rebuilt", changed_page=2
+            )
             new_band1_sha = common.sha256_file(band1_pdf)
             self.assertNotEqual(old_band1_sha, new_band1_sha)
-            (render_dir / "band1" / "page-02.png").write_bytes(b"png-band1-2-changed")
-            (render_dir / "band1" / "page-03.png").write_bytes(b"png-band1-3-new")
+            _render_w08_fixture(band1_pdf, render_dir / "band1")
 
             sync_res = w08_pdf_page_audit.sync_w08_coverage_matrix(
                 matrix_path, pdf_dir=pdf_dir, render_dir=render_dir, batch_size=25
@@ -755,17 +885,104 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(synced_mat["pending_batches"][0]["page_numbers"], [2, 3])
             self.assertEqual(eval_g8()["status"], "FAIL")
 
-            # Live repo G-DID-08 must currently FAIL (initialized at 0% pending)
-            live_g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT)
-            self.assertEqual(live_g8["status"], "FAIL")
-            self.assertEqual(live_g8["checks"]["w08_coverage_matrix"]["coverage_pct"], 0.0)
+            # A missing render root cannot authorize any release, even with a
+            # syntactically complete matrix.
+            self.assertEqual(eval_g8(None)["status"], "FAIL")
+
+            # Relative render_root works across Python versions and records renderer_version.
+            import os
+
+            valid_matrix = _build_complete_w08_matrix(pdf_dir, render_dir=render_dir)
+            common.write_json_ascii(matrix_path, valid_matrix)
+            old_cwd = Path.cwd()
+            try:
+                os.chdir(tpath)
+                rel_res = w08_pdf_page_audit.validate_w08_coverage_matrix(
+                    matrix_path,
+                    pdf_dir=pdf_dir,
+                    render_root=Path("rendered"),
+                    require_100_percent=True,
+                )
+            finally:
+                os.chdir(old_cwd)
+            self.assertEqual(rel_res["status"], "pass", rel_res)
+            self.assertEqual(rel_res["render_provenance"], "verified")
+            self.assertEqual(rel_res["renderer"], "pdftoppm")
+            self.assertTrue(rel_res["renderer_version"])
+            self.assertEqual(rel_res["render_dpi"], 96)
+
+            # Symlinked render_root must be rejected before .resolve() (API and CLI).
+            symlink_root = tpath / "rendered-link"
+            symlink_root.symlink_to(render_dir)
+            sym_res = w08_pdf_page_audit.validate_w08_coverage_matrix(
+                matrix_path,
+                pdf_dir=pdf_dir,
+                render_root=symlink_root,
+                require_100_percent=True,
+            )
+            self.assertEqual(sym_res["status"], "fail")
+            self.assertEqual(sym_res["render_provenance"], "not_verified")
+            self.assertTrue(any("render_root" in e for e in sym_res["errors"]))
+
+            sym_cli = subprocess.run(
+                [
+                    sys.executable,
+                    "tools/review_workflows/w08_pdf_page_audit.py",
+                    "--pdf-dir", str(pdf_dir),
+                    "--render-out-dir", str(symlink_root),
+                    "--matrix-path", str(matrix_path),
+                    "--validate-matrix",
+                    "--json",
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertNotEqual(sym_cli.returncode, 0)
+            sym_cli_json = json.loads(sym_cli.stdout)
+            self.assertEqual(sym_cli_json["status"], "fail")
+            self.assertEqual(sym_cli_json["render_provenance"], "not_verified")
+
+            # Unhashable/malformed review_status and finding status produce structured errors, not TypeError.
+            bad_types = json.loads(json.dumps(valid_matrix))
+            bad_types["editions"]["band1"]["pages"][0]["review_status"] = ["verified"]
+            bad_types["editions"]["band1"]["pages"][1]["findings"] = [
+                {"finding_id": "VIS-BAD-TYPE", "severity": "P2", "status": {"nested": "open"}}
+            ]
+            common.write_json_ascii(matrix_path, bad_types)
+            type_res = w08_pdf_page_audit.validate_w08_coverage_matrix(
+                matrix_path,
+                pdf_dir=pdf_dir,
+                render_root=render_dir,
+                require_100_percent=True,
+            )
+            self.assertEqual(type_res["status"], "fail")
+            self.assertEqual(type_res["render_provenance"], "not_verified")
+            self.assertTrue(any("review_status" in e for e in type_res["errors"]))
+            self.assertTrue(any("VIS-BAD-TYPE" in e for e in type_res["errors"]))
+
+            # Preflight OSError/ValueError during PDF hashing / pdfinfo returns structured fail.
+            common.write_json_ascii(matrix_path, valid_matrix)
+            with mock.patch.object(common, "sha256_file", side_effect=OSError("io error")):
+                preflight_res = w08_pdf_page_audit.validate_w08_coverage_matrix(
+                    matrix_path,
+                    pdf_dir=pdf_dir,
+                    render_root=render_dir,
+                    require_100_percent=True,
+                )
+            self.assertEqual(preflight_res["status"], "fail")
+            self.assertEqual(preflight_res["render_provenance"], "not_verified")
+            self.assertTrue(any("preflight failed" in e for e in preflight_res["errors"]))
 
     def test_w09_incremental_diff_97a2016_to_92256ae(self) -> None:
-        report = w09_incremental_main_review.run_w09(
-            root=ROOT,
-            base_ref="97a2016",
-            head_ref="92256ae",
-        )
+        with mock.patch.object(common, "check_admission", return_value={"admitted": True}):
+            report = w09_incremental_main_review.run_w09(
+                root=ROOT,
+                base_ref="97a2016",
+                head_ref="92256ae",
+            )
         self.assertEqual(report["status"], "pass")
         self.assertEqual(report["changed_files_count"], 20)
         impact = report["impact"]
@@ -808,7 +1025,10 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 json.dumps({"figures": [_sample_figure()]}), encoding="ascii"
             )
             (sdir / "figure_audit" / "legacy_svg_audit.json").write_text(
-                json.dumps({"legacy_svgs": 114}), encoding="ascii"
+                json.dumps(
+                    {"candidate_sha": common.git_rev_parse(ROOT, "HEAD"), "entries": []}
+                ),
+                encoding="ascii",
             )
             (sdir / "reviews").mkdir(parents=True)
             for name in ("reviewer_k_pass.json", "pdf_visual_pass.json"):
@@ -820,36 +1040,53 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 json.dumps({"findings": []}), encoding="ascii"
             )
 
-            g1 = run_didactic_gates.evaluate_gate("G-DID-01", root=ROOT, state_dir=sdir)
-            g5 = run_didactic_gates.evaluate_gate("G-DID-05", root=ROOT, state_dir=sdir)
-            g7 = run_didactic_gates.evaluate_gate("G-DID-07", root=ROOT, state_dir=sdir)
-            g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT, state_dir=sdir)
+            with mock.patch.object(common, "check_admission", return_value={"admitted": True}):
+                g1 = run_didactic_gates.evaluate_gate("G-DID-01", root=ROOT, state_dir=sdir)
+                g5 = run_didactic_gates.evaluate_gate("G-DID-05", root=ROOT, state_dir=sdir)
+                g7 = run_didactic_gates.evaluate_gate("G-DID-07", root=ROOT, state_dir=sdir)
+                g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT, state_dir=sdir)
             self.assertEqual(g1["status"], "PASS", g1)
             self.assertEqual(g5["status"], "PASS", g5)
             self.assertEqual(g7["status"], "PASS", g7)
-            self.assertEqual(g8["status"], "PASS", g8)
+            # This fixture deliberately provides no actual rendered-page inventory.
+            self.assertEqual(g8["status"], "FAIL", g8)
 
             # Write reports explicitly to temp output_dir
             out_dir = Path(tmp) / "out_gates"
-            cli_proc = subprocess.run(
-                [
-                    sys.executable,
-                    "tools/review_workflows/run_didactic_gates.py",
-                    "--gate",
-                    "G-DID-01",
-                    "--state-dir",
-                    str(sdir),
-                    "--output-dir",
-                    str(out_dir),
-                    "--write-reports",
-                ],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
-                timeout=15,
-                check=False,
-            )
-            self.assertEqual(cli_proc.returncode, 0, cli_proc.stderr)
+            if common.check_admission("light", dry_run=False)["admitted"]:
+                cli_proc = subprocess.run(
+                    [
+                        sys.executable,
+                        "tools/review_workflows/run_didactic_gates.py",
+                        "--gate",
+                        "G-DID-01",
+                        "--state-dir",
+                        str(sdir),
+                        "--output-dir",
+                        str(out_dir),
+                        "--write-reports",
+                    ],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+                self.assertEqual(cli_proc.returncode, 0, cli_proc.stderr)
+            else:
+                with mock.patch.object(
+                    common, "check_admission", return_value={"admitted": True}
+                ):
+                    cli_rc = run_didactic_gates.main(
+                        [
+                            "--root", str(ROOT),
+                            "--gate", "G-DID-01",
+                            "--state-dir", str(sdir),
+                            "--output-dir", str(out_dir),
+                            "--write-reports",
+                        ]
+                    )
+                self.assertEqual(cli_rc, 0)
             self.assertTrue((out_dir / "G-DID-01.json").is_file())
             self.assertTrue((out_dir / "didactic_gates_summary.md").is_file())
 
@@ -859,7 +1096,147 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             )
             self.assertIn(verdict["release_verdict"], {"PASS", "FAIL"})
             self.assertIn("didactic_gates_summary", verdict)
+            self.assertIn("w08_provenance", verdict)
+            self.assertEqual(verdict["w08_provenance"]["render_provenance"], "not_verified")
             self.assertTrue(verdict["buchstand_check"]["ok"])
+
+            # W10 active non-dry mode forwards pdf_dir/w08_matrix_path/render_root and dry_run=False
+            # to evaluate_all_gates, propagates G-DID-08 provenance, and still fails closed on
+            # trust_configuration_missing.
+            pdf_dir = Path(tmp) / "pdfs"
+            render_dir = Path(tmp) / "rendered"
+            for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                _write_minimal_pdf(pdf_dir / Path(rel_pdf).name, page_count=1, tag=edition)
+                _render_w08_fixture(pdf_dir / Path(rel_pdf).name, render_dir / edition)
+            alt_matrix = Path(tmp) / "exported_matrix.json"
+            common.write_json_ascii(
+                alt_matrix, _build_complete_w08_matrix(pdf_dir, render_dir=render_dir)
+            )
+            g8_active = {
+                "overall_status": "PASS",
+                "dry_run": False,
+                "gates": {
+                    "G-DID-08": {
+                        "gate_id": "G-DID-08",
+                        "status": "PASS",
+                        "checks": {
+                            "w08_coverage_matrix": {
+                                "status": "pass",
+                                "render_provenance": "verified",
+                                "renderer": "pdftoppm",
+                                "renderer_version": "26.07.0",
+                                "render_dpi": 96,
+                                "coverage_pct": 100.0,
+                                "matrix_path": str(alt_matrix),
+                            }
+                        },
+                        "errors": [],
+                    }
+                },
+            }
+            with (
+                mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+                mock.patch.object(
+                    w10_final_release_acceptance.run_didactic_gates,
+                    "evaluate_all_gates",
+                    return_value=g8_active,
+                ) as eval_all_mock,
+            ):
+                active_verdict = w10_final_release_acceptance.run_w10(
+                    root=ROOT,
+                    state_dir=sdir,
+                    pdf_dir=pdf_dir,
+                    w08_matrix_path=alt_matrix,
+                    render_root=render_dir,
+                    dry_run=False,
+                )
+            eval_all_mock.assert_called_once_with(
+                root=ROOT,
+                state_dir=sdir,
+                pdf_dir=pdf_dir,
+                w08_matrix_path=alt_matrix,
+                render_root=render_dir,
+                dry_run=False,
+            )
+            self.assertEqual(active_verdict["didactic_gates_summary"]["overall_status"], "PASS")
+            g8_out = active_verdict["didactic_gates_summary"]["g_did_08"]
+            self.assertEqual(g8_out["render_provenance"], "verified")
+            self.assertEqual(g8_out["renderer"], "pdftoppm")
+            self.assertEqual(g8_out["renderer_version"], "26.07.0")
+            self.assertEqual(g8_out["render_dpi"], 96)
+            self.assertEqual(g8_out["coverage_pct"], 100.0)
+            self.assertEqual(active_verdict["w08_provenance"], g8_out)
+            self.assertEqual(
+                active_verdict["adversarial_signoffs"]["signature_status"],
+                "trust_configuration_missing",
+            )
+            self.assertEqual(active_verdict["release_verdict"], "FAIL")
+
+            # Real W10 CLI --execute with real G-DID-08 fixture evaluation fails closed on
+            # missing trust configuration while reporting verified G-DID-08 provenance.
+            with (
+                mock.patch.object(
+                    common, "run_serialized_command", side_effect=_run_w08_fixture_command
+                ),
+                mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+                mock.patch.object(
+                    w10_final_release_acceptance.run_didactic_gates,
+                    "evaluate_all_gates",
+                    wraps=run_didactic_gates.evaluate_all_gates,
+                ) as wrapped_eval,
+            ):
+                w10_out = Path(tmp) / "w10_verdict.json"
+                w10_code = w10_final_release_acceptance.main(
+                    [
+                        "--root", str(ROOT),
+                        "--state-dir", str(sdir),
+                        "--pdf-dir", str(pdf_dir),
+                        "--w08-matrix-path", str(alt_matrix),
+                        "--render-root", str(render_dir),
+                        "--execute",
+                        "--output", str(w10_out),
+                    ]
+                )
+            self.assertEqual(w10_code, 1)
+            self.assertEqual(wrapped_eval.call_args.kwargs["dry_run"], False)
+            self.assertEqual(wrapped_eval.call_args.kwargs["pdf_dir"], pdf_dir.resolve())
+            self.assertEqual(wrapped_eval.call_args.kwargs["w08_matrix_path"], alt_matrix.resolve())
+            w10_payload = json.loads(w10_out.read_text(encoding="ascii"))
+            self.assertEqual(w10_payload["w08_provenance"]["render_provenance"], "verified")
+            self.assertEqual(w10_payload["w08_provenance"]["coverage_pct"], 100.0)
+            self.assertEqual(
+                w10_payload["adversarial_signoffs"]["signature_status"],
+                "trust_configuration_missing",
+            )
+
+            # dispatch_workflow forwards render_root/pdf_dir/w08_matrix_path to G-DID-08.
+            from tools.review_workflows import dispatch_workflow
+
+            with (
+                mock.patch.object(
+                    common, "run_serialized_command", side_effect=_run_w08_fixture_command
+                ),
+                mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+            ):
+                disp_res = dispatch_workflow.dispatch_workflow(
+                    workflow="G-DID",
+                    root=ROOT,
+                    state_dir=sdir,
+                    runs_dir=Path(tmp) / "runs",
+                    gate="G-DID-08",
+                    pdf_dir=pdf_dir,
+                    w08_matrix_path=alt_matrix,
+                    render_root=render_dir,
+                    execute=True,
+                    review_mode="local_deterministic",
+                )
+            self.assertEqual(disp_res["status"], "pass", disp_res)
+            self.assertEqual(
+                disp_res["workflow_report"]["gates"]["G-DID-08"]["checks"][
+                    "w08_coverage_matrix"
+                ]["render_provenance"],
+                "verified",
+            )
 
     def test_hardware_lock_single_thread_env_and_agy_dispatch(self) -> None:
         env = common.single_thread_env()
@@ -900,9 +1277,32 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(dispatch["command"][add_idx + 1], str(common.REPO_ROOT))
 
     def test_w06_isolated_execution_core_bachelor(self) -> None:
-        res = w06_laboratory_audit.run_w06(
-            root=ROOT, labs_filter=["core_bachelor"], dry_run=False
-        )
+        head_sha = common.git_rev_parse(ROOT, "HEAD")
+        with (
+            mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+            mock.patch.object(
+                common, "admission_guard", side_effect=lambda *a, **k: contextlib.nullcontext()
+            ),
+        ):
+            if w06_laboratory_audit._matches_candidate(ROOT, head_sha):
+                res = w06_laboratory_audit.run_w06(
+                    root=ROOT, labs_filter=["core_bachelor"], dry_run=False
+                )
+            else:
+                dirty_res = w06_laboratory_audit.run_w06(
+                    root=ROOT, labs_filter=["core_bachelor"], dry_run=False
+                )
+                self.assertEqual(dirty_res["status"], "fail")
+                self.assertIn(
+                    "Laboratory execution requires a clean candidate checkout",
+                    dirty_res["errors"],
+                )
+                with mock.patch.object(
+                    w06_laboratory_audit, "_matches_candidate", return_value=True
+                ):
+                    res = w06_laboratory_audit.run_w06(
+                        root=ROOT, labs_filter=["core_bachelor"], dry_run=False
+                    )
         self.assertEqual(res["status"], "pass", res)
         self.assertEqual(res["standard_labs"][0]["execution"]["exit_code"], 0)
 

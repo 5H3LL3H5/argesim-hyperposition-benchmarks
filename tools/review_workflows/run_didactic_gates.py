@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -260,7 +261,7 @@ def evaluate_gate(
             eff_matrix_path,
             pdf_dir=eff_pdf_dir,
             render_root=render_root,
-            require_100_percent=True,
+            require_100_percent=not dry_run,
         )
         checks["w08"] = {
             "status": w08["status"],
@@ -270,6 +271,10 @@ def evaluate_gate(
         checks["pdf_visual_reviews_count"] = len(rev_pdf)
         checks["w08_coverage_matrix"] = {
             "status": matrix_report["status"],
+            "render_provenance": matrix_report.get("render_provenance", "not_verified"),
+            "renderer": matrix_report.get("renderer"),
+            "renderer_version": matrix_report.get("renderer_version"),
+            "render_dpi": matrix_report.get("render_dpi"),
             "matrix_path": matrix_report["matrix_path"],
             "coverage_pct": matrix_report["coverage_pct"],
             "total_expected_pages": matrix_report["total_expected_pages"],
@@ -353,7 +358,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--state-dir", type=Path, default=None)
     parser.add_argument("--pdf-dir", type=Path, default=None)
     parser.add_argument("--w08-matrix-path", type=Path, default=None)
-    parser.add_argument("--render-root", type=Path, default=None)
+    parser.add_argument(
+        "--render-root", type=Path, default=None,
+        help="Required for G-DID-08 release acceptance: reviewed 96-DPI pdftoppm PNGs",
+    )
     parser.add_argument(
         "--gate",
         default="all",
@@ -406,7 +414,7 @@ def main(argv: list[str] | None = None) -> int:
         gates=selected,
         pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
         w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
-        render_root=args.render_root.resolve() if args.render_root else None,
+        render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,
         dry_run=args.dry_run,
     )
 

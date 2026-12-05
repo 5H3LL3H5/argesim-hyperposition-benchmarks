@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -13,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tools.review_workflows import common  # noqa: E402
+from tools.review_workflows import common, w02_leitbeispiel_continuity  # noqa: E402
 
 SATZ_RE = re.compile(r"\\begin\{satzbox\}(?:\[([^\]]*)\])?")
 PROOF_RE = re.compile(r"\\begin\{proof\}")
@@ -88,13 +89,15 @@ def scan_theorems_and_proofs(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
     chapters = common.discover_canonical_chapters(root)
     extracted: list[dict[str, Any]] = []
     for ch in chapters:
-        text = (root / ch["source_path"]).read_text(encoding="utf-8")
+        raw = (root / ch["source_path"]).read_bytes()
+        text = raw.decode("utf-8")
         satz_titles = [m.strip() for m in SATZ_RE.findall(text)]
         proof_count = len(PROOF_RE.findall(text))
         extracted.append(
             {
                 "chapter_id": ch["chapter_id"],
                 "source_path": ch["source_path"],
+                "source_sha256": hashlib.sha256(raw).hexdigest(),
                 "theorem_count": len(satz_titles),
                 "proof_count": proof_count,
                 "theorem_titles": satz_titles,
@@ -126,16 +129,42 @@ def validate_reconstruction_record(record: Any, source: str = "proof") -> list[s
             errors.append(f"{source}: '{key}' must be non-empty string")
     for list_key in ("premises_used", "derived_steps"):
         val = record[list_key]
-        if not isinstance(val, list) or not val:
+        if not isinstance(val, list) or not val or not all(map(common.is_nonempty_str, val)):
             errors.append(f"{source}: '{list_key}' must be non-empty list")
-    if record["status"] not in {"reconstructed_pass", "gap_found", "disputed", "blocked"}:
+    if record["status"] not in ("reconstructed_pass", "gap_found", "disputed", "blocked"):
         errors.append(f"{source}: invalid status {record['status']!r}")
     if not isinstance(record["boost_escalated"], bool):
         errors.append(f"{source}: 'boost_escalated' must be boolean")
-    if record["status"] in {"gap_found", "disputed"} and not record["boost_escalated"]:
+    if record["status"] in ("gap_found", "disputed") and not record["boost_escalated"]:
         errors.append(
             f"{source}: status {record['status']!r} requires boost_escalated=true"
         )
+    return errors
+
+
+def _check_reconstruction_binding(
+    record: dict[str, Any],
+    candidate_sha: str | None,
+    chapter_scan: list[dict[str, Any]],
+    candidate_sources: dict[str, str],
+    source: str,
+) -> list[str]:
+    errors = []
+    if not candidate_sha or record.get("reviewed_commit") != candidate_sha:
+        errors.append(f"{source}: reviewed_commit must match candidate HEAD")
+    proof = next((p for p in CENTRAL_PROOFS if p["proof_id"] == record["proof_id"]), None)
+    chapter_ids = {cid.strip() for cid in record["chapter_id"].split(",")}
+    chapters = {ch["chapter_id"]: ch for ch in chapter_scan}
+    if not chapter_ids <= chapters.keys() or (proof and not chapter_ids <= set(proof["chapters"])):
+        errors.append(f"{source}: invalid chapter_id for {record['proof_id']}")
+    expected = {
+        ch["source_path"]: ch["source_sha256"]
+        for ch in chapter_scan if ch["chapter_id"] in chapter_ids
+    }
+    if not expected or record.get("source_sha256") != expected:
+        errors.append(f"{source}: source_sha256 must match the declared chapter bytes")
+    elif any(candidate_sources.get(path) != digest for path, digest in expected.items()):
+        errors.append(f"{source}: declared chapters differ from the candidate Git tree")
     return errors
 
 
@@ -182,26 +211,53 @@ def run_w03(
     target_dir = reconstructions_dir or (
         root / common.DIDACTIC_EXCELLENCE_REL / "mathematical_reconstruction"
     )
+    candidate_sha = common.git_rev_parse(root, "HEAD")
     chapter_scan = scan_theorems_and_proofs(root)
 
     records: list[dict[str, Any]] = []
     validation_errors: list[str] = []
+    record_digests: dict[str, str] = {}
+    if not candidate_sha:
+        validation_errors.append("Cannot resolve candidate HEAD commit")
     if target_dir.is_dir():
+        candidate_sources = (
+            w02_leitbeispiel_continuity.candidate_source_digests(
+                root, candidate_sha, [ch["source_path"] for ch in chapter_scan]
+            )
+            if candidate_sha else {}
+        )
         for jpath in sorted(target_dir.glob("*.json")):
             try:
-                payload = common.read_json_ascii(jpath)
+                raw = jpath.read_bytes()
+                payload = json.loads(common.assert_ascii_bytes(raw, str(jpath)))
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 validation_errors.append(f"{jpath}: {exc}")
                 continue
             errs = validate_reconstruction_record(payload, source=jpath.name)
+            if not errs:
+                errs = _check_reconstruction_binding(
+                    payload, candidate_sha, chapter_scan, candidate_sources, jpath.name
+                )
             validation_errors.extend(errs)
             if not errs:
                 records.append(payload)
+                record_digests[jpath.name] = hashlib.sha256(raw).hexdigest()
 
     boost_ledger = build_boost_ledger(records)
-    reconstructed_ids = {r["proof_id"] for r in records if r["status"] == "reconstructed_pass"}
+    reconstructed: dict[str, set[str]] = {}
+    unresolved: set[str] = set()
+    for record in records:
+        proof_id = record["proof_id"]
+        if record["status"] == "reconstructed_pass":
+            reconstructed.setdefault(proof_id, set()).update(
+                cid.strip() for cid in record["chapter_id"].split(",")
+            )
+        else:
+            unresolved.add(proof_id)
     pending_central = [
-        p["proof_id"] for p in CENTRAL_PROOFS if p["proof_id"] not in reconstructed_ids
+        p["proof_id"] for p in CENTRAL_PROOFS
+        if p["proof_id"] in unresolved
+        or not set(p["chapters"]) <= reconstructed.get(p["proof_id"], set())
     ]
 
     status = "pass" if (not validation_errors and not pending_central) else (
@@ -213,6 +269,8 @@ def run_w03(
         "status": status,
         "dry_run": dry_run,
         "admission": admission,
+        "candidate_sha": candidate_sha,
+        "reconstruction_sha256": record_digests,
         "central_proofs": list(CENTRAL_PROOFS),
         "boost_mandatory_topics": list(BOOST_MANDATORY_TOPICS),
         "chapter_theorem_summary": {
