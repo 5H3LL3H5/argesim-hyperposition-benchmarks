@@ -1990,6 +1990,339 @@ def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
     return dc
 
 
+def build_hpc_gil_smt_mp() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_06a_gil_vs_smt_multiprocessing_v11", 960, 660)
+    dc.add_header(
+        "Parallelisierung: GIL vs. Prozess-Pool & SMT (ch28)",
+        "Python-Thread-Serialisierung, separate Interpreter, OpenMP-Kerne & Cache-S\u00e4ttigung",
+        badge="III.6 | KONKURRENZ",
+        badge_role="blue",
+    )
+
+    # Lane A: ThreadPool (GIL) vs ProcessPool (multiprocessing)
+    dc.add_lane(24, 82, 912, 168, "A: Python ThreadPool (1 GIL-Mutex) vs. ProcessPool (eigene Interpreter)", role="orange")
+
+    # Left sub-block: GIL serialization
+    dc.add_box(
+        36,
+        126,
+        104,
+        108,
+        "GIL",
+        ("1 Mutex", "im Prozess", "blockiert"),
+        role="orange",
+        badge="ENGPASS",
+        title_size=16.5,
+        body_size=16.0,
+    )
+    # Staggered serial thread bars
+    dc.add_rect(152, 126, 306, 108, fill="#FFF8F4", stroke=PALETTE["orange"], lw=1.3, rx=6.0, z=2)
+    dc.add_text(305, 141, "Threads T1..T4 (nacheinander)", size=16.0, bold=True, color="orange")
+    thread_slots = [
+        (168, 158, 60, PALETTE["blue"], "T1"),
+        (238, 158, 60, PALETTE["green"], "T2"),
+        (308, 158, 60, PALETTE["purple"], "T3"),
+        (378, 158, 60, PALETTE["amber"], "T4"),
+    ]
+    for sx, sy, sw, scol, slbl in thread_slots:
+        dc.add_rect(sx, sy, sw, 26, fill=scol, stroke=PALETTE["ink"], lw=1.0, rx=4.0, alpha=0.88, z=3)
+        dc.add_text(sx + sw / 2.0, sy + 13, slbl, size=16.0, bold=True, color="#FFFFFF", check_overlap=False)
+    dc.add_text(305, 204, "CP1-B p=2: S2 = 0,0603 (3,01 %)", size=16.0, bold=True, color="orange", box_bounds=(152, 126, 306, 108))
+    dc.add_text(305, 223, "Karp-Flatt f_e = 32,18 (Blockade)", size=16.0, color="ink", box_bounds=(152, 126, 306, 108))
+
+    # Right sub-block: ProcessPool
+    dc.add_box(
+        474,
+        126,
+        214,
+        108,
+        "Prozess 0 (Kern 0)",
+        ("eigener GIL + Heap", "IPC nur an Grenzen"),
+        role="green",
+        badge="MP-POOL",
+        title_size=16.0,
+    )
+    dc.add_box(
+        706,
+        126,
+        214,
+        108,
+        "Prozess 1 (Kern 1)",
+        ("CP2 p=2: S2 = 1,188", "E = 59,4 %, f_e = 0,684"),
+        role="green",
+        badge="MP-POOL",
+        title_size=16.0,
+    )
+
+    # Lane B: Physical cores vs SMT siblings vs Shared L3/RAM saturation
+    dc.add_lane(24, 264, 912, 186, "B: Physische Kerne vs. SMT-Threads & Shared L3/RAM-Bus (C++ OpenMP)", role="blue")
+
+    dc.add_rect(40, 306, 260, 128, fill="#EEF6FB", stroke=PALETTE["blue"], lw=1.6, rx=8.0, z=2)
+    dc.add_text(170, 323, "Phys. Kern 0 (L1/L2 geteilt)", size=16.0, bold=True, color="navy")
+    dc.add_box(54, 344, 108, 74, "CPU 0", ("Thread 0", "Pipeline A"), role="blue", title_size=16.0)
+    dc.add_box(178, 344, 108, 74, "CPU 2", ("SMT-Sib.", "teilt ALU"), role="sky", dashed=True, title_size=16.0)
+
+    dc.add_rect(320, 306, 260, 128, fill="#EEF6FB", stroke=PALETTE["blue"], lw=1.6, rx=8.0, z=2)
+    dc.add_text(450, 323, "Phys. Kern 1 (L1/L2 geteilt)", size=16.0, bold=True, color="navy")
+    dc.add_box(334, 344, 108, 74, "CPU 1", ("Thread 1", "Pipeline B"), role="blue", title_size=16.0)
+    dc.add_box(458, 344, 108, 74, "CPU 3", ("SMT-Sib.", "Fremdlast!"), role="orange", dashed=True, title_size=16.0)
+
+    dc.add_arrow(580, 370, 616, 370, role="purple", lw=2.4)
+    dc.add_box(
+        616,
+        306,
+        304,
+        128,
+        "Shared L3 & RAM-Bus",
+        ("2 phys. / 4 log. SMT-CPUs", "CP2 p=4: S4 = 1,246 (E=31,2 %)", "EPYC: 2,542 -> 0,633 bei Last!"),
+        role="purple",
+        dashed=True,
+        badge="BANDWIDTH",
+        title_size=16.0,
+    )
+
+    # Bottom summary box: Karp-Flatt + design rules
+    dc.add_box(
+        24,
+        464,
+        912,
+        144,
+        "Diagnose-Metriken & Parallelisierungs-Regel (Gl. 28.1, Bsp. 28.1)",
+        (
+            "S(p) = T_1 / T_p,  E(p) = S(p) / p,  Karp-Flatt: f_e(p) = (1/S(p) - 1/p) / (1 - 1/p)",
+            "f_e > 1 zeigt aktive Blockade (GIL: 32,18); stabiles f_e ~0,7 zeigt Amdahl-/Speicherbus-Grenze (0,684 -> 0,736).",
+            "Praxisregel: Threads nur bei C/NumPy-GIL-Freigabe; Rechenkerne \u00fcber Prozesse/OpenMP auf freien phys. Kernen.",
+        ),
+        role="green",
+        badge="DIAGNOSE",
+    )
+
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_06b_mpi_row_vs_tile_halo_v11", 960, 660)
+    dc.add_header(
+        "MPI-Gebietszerlegung: 1D-Streifen vs. 2D-Kacheln",
+        "Halo-Umfang 2N vs. 4N/sqrt(P), Cache-Kontiguit\u00e4t (D2Q9) & C19R-Schnitt (ch28)",
+        badge="III.6 | HALO & CACHE",
+        badge_role="blue",
+    )
+
+    # Left panel: 1D row strips (1x8)
+    dc.add_lane(24, 82, 444, 346, "A: 1D-Streifen (1 x 8 Zeilen, 257 x 257 D2Q9)", role="orange")
+    gx1, gy1, gw, gh = 48.0, 134.0, 192.0, 192.0
+    strip_h = gh / 8.0
+    for idx in range(8):
+        fill_c = "#FCEEE6" if idx == 3 else ("#EEF4F8" if idx % 2 == 0 else "#F7FAFC")
+        dc.add_rect(gx1, gy1 + idx * strip_h, gw, strip_h, fill=fill_c, stroke=PALETTE["slate"], lw=0.8, rx=0.0, z=2)
+    # Highlight active strip 3 and its top/bottom halo exchanges
+    dc.add_rect(gx1, gy1 + 3 * strip_h, gw, strip_h, fill="#FDE0D0", stroke=PALETTE["orange"], lw=2.0, rx=0.0, z=3)
+    dc.add_rect(gx1, gy1 + 3 * strip_h - 6.0, gw, 6.0, fill="none", stroke=PALETTE["purple"], lw=1.4, dashed=True, rx=0.0, z=4)
+    dc.add_rect(gx1, gy1 + 4 * strip_h, gw, 6.0, fill="none", stroke=PALETTE["purple"], lw=1.4, dashed=True, rx=0.0, z=4)
+    dc.add_rect(gx1, gy1, gw, gh, fill="none", stroke=PALETTE["ink"], lw=1.8, rx=0.0, z=4)
+    dc.add_text(gx1 + gw / 2.0, gy1 + gh + 20, "7 horizontale Schnitte", size=16.0, color="orange")
+
+    dc.add_box(
+        258,
+        134,
+        194,
+        192,
+        "1D-Bilanz (1x8)",
+        (
+            "Halo: 2 N je Streifen",
+            "10.766 Pop./Takt",
+            "30,145 GB / 350k",
+            "Cache: Row-Major",
+            "1024T: S8 = 1,343",
+        ),
+        role="orange",
+        badge="ZEILEN",
+        title_size=16.0,
+    )
+    dc.add_text(246, 404, "Row-Major schnell (Kurzlauf), aber +75 % Halo!", size=16.0, bold=True, color="ink", box_bounds=(24, 82, 444, 346))
+
+    # Right panel: 2D tiles (2x4)
+    dc.add_lane(492, 82, 444, 346, "B: 2D-Kacheln (2 x 4 Kacheln, 257 x 257 D2Q9)", role="blue")
+    gx2, gy2 = 516.0, 134.0
+    tile_w = gw / 2.0
+    tile_h = gh / 4.0
+    for ry in range(4):
+        for cx in range(2):
+            is_focus = (ry == 1 and cx == 0)
+            fill_c = "#D6EAF8" if is_focus else ("#EEF4F8" if (ry + cx) % 2 == 0 else "#F7FAFC")
+            dc.add_rect(gx2 + cx * tile_w, gy2 + ry * tile_h, tile_w, tile_h, fill=fill_c, stroke=PALETTE["slate"], lw=0.8, rx=0.0, z=2)
+    # 4-sided halo around tile (row=1, col=0)
+    dc.add_rect(gx2 - 5.0, gy2 + tile_h - 5.0, tile_w + 10.0, tile_h + 10.0, fill="none", stroke=PALETTE["green"], lw=1.6, dashed=True, rx=0.0, z=4)
+    dc.add_rect(gx2, gy2 + tile_h, tile_w, tile_h, fill="none", stroke=PALETTE["blue"], lw=2.0, rx=0.0, z=4)
+    dc.add_rect(gx2, gy2, gw, gh, fill="none", stroke=PALETTE["ink"], lw=1.8, rx=0.0, z=4)
+    dc.add_text(gx2 + gw / 2.0, gy2 + gh + 20, "1 vert. + 3 hor. Schnitte", size=16.0, color="blue")
+
+    dc.add_box(
+        726,
+        134,
+        194,
+        192,
+        "2D-Bilanz (2x4)",
+        (
+            "Halo: 4 N / sqrt(P)",
+            "6.140 Pop./Takt",
+            "17,192 GB / 350k",
+            "Langlauf (350k):",
+            "S8 = 2,553 (Sieger)",
+        ),
+        role="blue",
+        badge="KACHELN",
+        title_size=16.0,
+    )
+    dc.add_text(714, 404, "-43 % MPI-Volumen; Spalten-Stride bei Kurzlauf.", size=16.0, bold=True, color="ink", box_bounds=(492, 82, 444, 346))
+
+    # Bottom lane: C19R graph partition cut edges (231 vs 164) + design decision rule
+    dc.add_lane(24, 444, 912, 164, "C: PDES-Partitionierung (C19R 8 LP): Gleichm\u00e4\u00dfige Streifen vs. Last-/Topologie-Schnitt", role="green")
+
+    dc.add_box(
+        42,
+        490,
+        262,
+        102,
+        "Naive 1D-Zerlegung",
+        ("231 Schnittkanten", "hohe LP-Fernkoppelung"),
+        role="orange",
+        badge="231 KANTEN",
+        title_size=16.0,
+    )
+    dc.add_arrow(304, 541, 352, 541, role="green", lw=2.4)
+    dc.add_box(
+        352,
+        490,
+        262,
+        102,
+        "Ereignis-Schnitt",
+        ("164 Schnittkanten (-29 %)", "reduziert Sync-Nachrichten"),
+        role="green",
+        badge="164 KANTEN",
+        title_size=16.0,
+    )
+    dc.add_box(
+        642,
+        490,
+        276,
+        102,
+        "Entwurfsregel (Bsp. 28.2)",
+        ("Langlauf: min. Halo-Fl\u00e4che", "Kurzlauf: Cache-Kontiguit\u00e4t"),
+        role="blue",
+        badge="REGEL",
+        title_size=16.0,
+    )
+
+    dc.add_grammar_legend(632)
+    return dc
+
+
+def build_cmb_timewarp_parallel() -> DiagramCanvas:
+    dc = DiagramCanvas("fig_III_06c_cmb_timewarp_parallel_v11", 960, 660)
+    dc.add_header(
+        "PDES-Synchronisation: CMB vs. Time Warp (ch28)",
+        "Konservativ (Lookahead & Null-Msgs) vs. Optimistisch (LVT, Rollback & GVT)",
+        badge="III.6 | PDES-SYNC",
+        badge_role="purple",
+    )
+
+    # Lane A: Conservative CMB (Chandy-Misra-Bryant)
+    dc.add_lane(24, 82, 912, 244, "A: Chandy-Misra-Bryant (CMB, konservativ): Sicherer Kanal-Horizont + Null-Nachrichten", role="blue")
+
+    # Timeline axes for LP1 and LP2 (positioned cleanly beneath event boxes)
+    dc.add_text(80, 152, "LP 1", size=16.5, bold=True, color="navy")
+    dc.add_text(80, 244, "LP 2", size=16.5, bold=True, color="navy")
+    dc.add_arrow(120, 170, 616, 170, role="ink", lw=1.8)
+    dc.add_arrow(120, 262, 616, 262, role="ink", lw=1.8)
+    dc.add_text(602, 279, "Zeit t", size=16.0, color="slate")
+
+    # LP1 event + Lookahead L + Null-Message arrow
+    dc.add_rect(144, 132, 114, 34, fill="#D6EAF8", stroke=PALETTE["blue"], lw=1.8, rx=6.0, z=3)
+    dc.add_text(201, 149, "Ereignis e1", size=16.0, bold=True, color="navy", box_bounds=(144, 132, 114, 34))
+    dc.add_polyline([(258, 150), (362, 150)], role="green", dashed=True, lw=2.0, arrow_end=True, label="Lookahead L", label_pos=(310, 131))
+    dc.add_polyline([(362, 170), (414, 224)], role="blue", lw=2.2, arrow_end=True, label="Null-Msg", label_pos=(438, 196))
+
+    # LP2 blocked wait interval -> release after null message
+    dc.add_rect(144, 224, 250, 34, fill="#FCEEE6", stroke=PALETTE["orange"], lw=1.6, dashed=True, rx=6.0, z=3)
+    dc.add_text(269, 241, "blockiert (warte t_link)", size=16.0, color="orange", box_bounds=(144, 224, 250, 34))
+    dc.add_rect(416, 224, 174, 34, fill="#D5EFE6", stroke=PALETTE["green"], lw=1.8, rx=6.0, z=3)
+    dc.add_text(503, 241, "Freigabe (sicher)", size=16.0, bold=True, color="green", box_bounds=(416, 224, 174, 34))
+    dc.add_text(358, 302, "Regel: verarbeite e erst wenn min_j t_link(j->i) >= t(e)", size=16.0, bold=True, color="navy")
+
+    dc.add_box(
+        640,
+        124,
+        280,
+        186,
+        "CMB-Bilanz (Bsp. 28.3)",
+        (
+            "Kein Rollback, aber",
+            "Lookahead L > 0 n\u00f6tig.",
+            "Lokal (8 LP): 640 Null-Msgs,",
+            "S = 0,841 (8,987 s vs 7,562 s)",
+            "C19R: 297.710 Probes, S8=0,098",
+        ),
+        role="blue",
+        badge="KONSERVATIV",
+        title_size=16.0,
+    )
+
+    # Lane B: Optimistic Time Warp
+    dc.add_lane(24, 340, 912, 268, "B: Time Warp (optimistisch): Spekulativer LVT-Vorlauf, Straggler-Rollback & Anti-Nachrichten", role="orange")
+
+    dc.add_text(80, 414, "LP A", size=16.5, bold=True, color="navy")
+    dc.add_text(80, 522, "LP B", size=16.5, bold=True, color="navy")
+    dc.add_arrow(120, 432, 616, 432, role="ink", lw=1.8)
+    dc.add_arrow(120, 540, 616, 540, role="ink", lw=1.8)
+    dc.add_text(602, 557, "Zeit t", size=16.0, color="slate")
+
+    # GVT vertical horizon line
+    dc.add_polyline([(232, 382), (232, 560)], role="green", dashed=True, lw=2.0, label="GVT (Fossil-Grenze)", label_pos=(232, 580))
+
+    # LP A speculative execution + Checkpoint + Rollback + Anti-Msg
+    dc.add_rect(144, 396, 86, 32, fill="#D5EFE6", stroke=PALETTE["green"], lw=1.8, rx=6.0, z=3)
+    dc.add_text(187, 412, "Sicher", size=16.0, bold=True, color="green")
+    dc.add_rect(236, 396, 174, 32, fill="#D6EAF8", stroke=PALETTE["blue"], lw=1.8, rx=6.0, z=3)
+    dc.add_text(323, 412, "Spekulation LVT", size=16.0, bold=True, color="blue")
+    dc.add_rect(424, 396, 152, 32, fill="#FCEEE6", stroke=PALETTE["orange"], lw=1.6, dashed=True, rx=6.0, z=3)
+    dc.add_text(500, 412, "verworfen!", size=16.0, bold=True, color="orange")
+
+    # Straggler from LP B (late event with t_s < LVT) arriving at x=336 on LP A
+    dc.add_rect(240, 504, 134, 32, fill="#E8EEF2", stroke=PALETTE["slate"], lw=1.5, rx=6.0, z=3)
+    dc.add_text(307, 520, "Sender-Delay", size=16.0, color="ink", box_bounds=(240, 504, 134, 32))
+    dc.add_polyline([(304, 504), (336, 434)], role="orange", lw=2.2, arrow_end=True, label="Straggler t_s<LVT", label_pos=(318, 468))
+
+    # Anti-message canceling previously emitted forward message on LP B
+    dc.add_polyline([(392, 434), (470, 504)], role="purple", dashed=True, lw=2.2, arrow_end=True, label="Anti-Msg (-)", label_pos=(498, 468))
+    dc.add_rect(448, 504, 146, 32, fill="#F5E6F0", stroke=PALETTE["purple"], lw=1.6, dashed=True, rx=6.0, z=3)
+    dc.add_text(521, 520, "storniert", size=16.0, bold=True, color="purple")
+
+    dc.add_box(
+        640,
+        388,
+        280,
+        198,
+        "Time-Warp-Bilanz (Bsp. 28.3)",
+        (
+            "State-Restore + Anti-Msg(-)",
+            "bei Straggler t_s < LVT.",
+            "Lokal: 12 Rollbacks, S=0,732.",
+            "C19R (8 LP): 726k / 792k",
+            "Rollbacks -> q_eff = 8,33 %",
+            "Speedup S8 = 0,052!",
+        ),
+        role="orange",
+        badge="OPTIMISTISCH",
+        title_size=16.0,
+    )
+
+    dc.add_grammar_legend(632)
+    return dc
+
+
 V11_BUILDERS = [
     ("fig_III_08_fno_architecture_v11", "III.8", build_fno_arch),
     ("fig_III_08_tfno_architecture_v11", "III.8", build_tfno_arch),
@@ -2010,6 +2343,9 @@ V11_BUILDERS = [
     ("fig_III_03_des_microsteps_waitfor_v11", "III.3", build_des_microsteps_waitfor),
     ("fig_III_04_c19r_grid_peaceman_v11", "III.4", build_c19r_grid_peaceman),
     ("fig_III_05_cp2_stream_vorticity_v11", "III.5", build_cp2_stream_vorticity),
+    ("fig_III_06a_gil_vs_smt_multiprocessing_v11", "III.6", build_hpc_gil_smt_mp),
+    ("fig_III_06b_mpi_row_vs_tile_halo_v11", "III.6", build_mpi_row_vs_tile_halo),
+    ("fig_III_06c_cmb_timewarp_parallel_v11", "III.6", build_cmb_timewarp_parallel),
     ("fig_III_11_mpc_receding_horizon_sampling_v11", "III.11", build_mpc_receding_horizon_sampling),
 ]
 

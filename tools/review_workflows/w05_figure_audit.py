@@ -17,6 +17,85 @@ if str(REPO_ROOT) not in sys.path:
 from tools.review_workflows import common  # noqa: E402
 
 
+_LABEL_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:eq|fig|subsubsec|subsec|sec|ch|app|alg|tab|def|satz|bsp|aufg|bm):[A-Za-z0-9_.-]+"
+)
+
+
+def _extract_bookfigure_labels(tex_text: str) -> set[str]:
+    labels: set[str] = set()
+    idx = 0
+    marker = "\\bookfigure"
+    length = len(tex_text)
+    while True:
+        pos = tex_text.find(marker, idx)
+        if pos == -1:
+            break
+        cur = pos + len(marker)
+        while cur < length and tex_text[cur].isspace():
+            cur += 1
+        if cur < length and tex_text[cur] == "[":
+            end_opt = tex_text.find("]", cur)
+            if end_opt != -1:
+                cur = end_opt + 1
+        args: list[str] = []
+        for _ in range(3):
+            while cur < length and tex_text[cur].isspace():
+                cur += 1
+            if cur >= length or tex_text[cur] != "{":
+                break
+            depth = 0
+            start = cur + 1
+            while cur < length:
+                ch = tex_text[cur]
+                if ch == "\\":
+                    cur += 2
+                    continue
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        args.append(tex_text[start:cur])
+                        cur += 1
+                        break
+                cur += 1
+        if len(args) == 3:
+            lbl = args[2].strip()
+            if lbl:
+                labels.add(lbl)
+        idx = cur
+    return labels
+
+
+def collect_canonical_labels(root: Path = REPO_ROOT) -> set[str]:
+    canonical_dir = root / "book" / "canonical"
+    if not canonical_dir.is_dir():
+        return set()
+    labels: set[str] = set()
+    for tex_path in sorted(canonical_dir.rglob("*.tex")):
+        text = tex_path.read_text(encoding="ascii")
+        labels.update(re.findall(r"\\label\{([^}]+)\}", text))
+        labels.update(_extract_bookfigure_labels(text))
+    return labels
+
+
+def validate_registry_label_targets(
+    records: list[dict[str, Any]], labels: set[str]
+) -> list[str]:
+    errors: list[str] = []
+    for rec in records:
+        fig_id = str(rec.get("figure_id", "<unknown>"))
+        for field in ("related_equation", "book_location"):
+            value = str(rec.get(field, ""))
+            for token in _LABEL_TOKEN_RE.findall(value):
+                if token not in labels:
+                    errors.append(
+                        f"{fig_id}.{field}: unresolved canonical label {token!r}"
+                    )
+    return errors
+
+
 def discover_book_figures(root: Path = REPO_ROOT) -> list[str]:
     fig_dir = root / "book" / "figures"
     if not fig_dir.is_dir():
@@ -132,6 +211,11 @@ def run_w05(
             v11_valid, v11_errors = common.validate_figure_registry(
                 payload, source=reg_path.name
             )
+            if v11_valid and (root / "book" / "canonical").is_dir():
+                canonical_labels = collect_canonical_labels(root)
+                v11_errors.extend(
+                    validate_registry_label_targets(v11_valid, canonical_labels)
+                )
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             v11_errors.append(f"{reg_path}: {exc}")
     elif require_v11_registry:

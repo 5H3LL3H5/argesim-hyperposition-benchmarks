@@ -100,9 +100,9 @@ def _sample_figure(figure_id: str = "fig_I_05b_euler_phase_energy") -> dict[str,
         "didactic_purpose": "Visualize phase-space spiral vs bounded symplectic orbit.",
         "source_code": "book/figures/band1/generate_band1_figures.py",
         "data_provenance": "docs/quality/grand_revision/traceability/manifests/m5_fig_band1.json",
-        "related_equation": "eq:I_5_energie",
+        "related_equation": "eq:I_5_euler_energie",
         "related_example": "LB-01",
-        "book_location": "Band I, Ch. I.5, sec:I_5_motivation",
+        "book_location": "Band I, Ch. I.5, sec:I_5_grundidee",
         "author": "Visual Engineering Team",
         "independent_reviewer": "Reviewer G",
         "verification_result": "pass",
@@ -451,10 +451,50 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             "fig_I_05b_euler_phase_energy",
             {row["figure_id"] for row in registry_rows},
         )
-        self.assertEqual(report["v11_registry"]["valid_count"], 95)
+        self.assertGreaterEqual(report["v11_registry"]["valid_count"], 98)
         self.assertEqual(report["v11_registry"]["error_count"], 0)
         self.assertEqual(report["did001_audit"]["missing_traceability"], [])
         self.assertEqual(report["did001_audit"]["unmapped_legacy_svgs_count"], 0)
+
+        canonical_labels = w05_figure_audit.collect_canonical_labels(ROOT)
+        reg_payload = common.read_json_ascii(
+            ROOT
+            / "docs"
+            / "quality"
+            / "didactic_excellence"
+            / "figure_audit"
+            / "figure_registry_v11.json"
+        )
+        self.assertEqual(
+            report["v11_registry"]["valid_count"], len(reg_payload["figures"])
+        )
+        self.assertEqual(
+            w05_figure_audit.validate_registry_label_targets(
+                reg_payload["figures"], canonical_labels
+            ),
+            [],
+        )
+
+        with tempfile.TemporaryDirectory(prefix="argesim-w05-bad-lbl-") as tmp:
+            bad_fig_eq = _sample_figure(figure_id="fig_bad_eq")
+            bad_fig_eq["related_equation"] = "eq:NONEXISTENT_999"
+            bad_fig_loc = _sample_figure(figure_id="fig_bad_loc")
+            bad_fig_loc["book_location"] = "Band I, Kap. I.5, sec:NONEXISTENT_999"
+            bad_reg = Path(tmp) / "figure_registry_v11.json"
+            bad_reg.write_text(
+                json.dumps({"figures": [bad_fig_eq, bad_fig_loc]}), encoding="ascii"
+            )
+            bad_report = w05_figure_audit.run_w05(
+                root=ROOT,
+                v11_registry_path=bad_reg,
+                require_v11_registry=True,
+                dry_run=True,
+            )
+            self.assertEqual(bad_report["status"], "fail")
+            self.assertEqual(bad_report["v11_registry"]["error_count"], 2)
+            joined_errors = "\n".join(bad_report["v11_registry"]["errors"])
+            self.assertIn("eq:NONEXISTENT_999", joined_errors)
+            self.assertIn("sec:NONEXISTENT_999", joined_errors)
 
     def test_w06_mini_experiments_contract_and_sha256sums_fixture(self) -> None:
         # Real repo dry-run confirms 20 standard labs
@@ -803,6 +843,14 @@ milestones:
         self.assertIn("arXiv:2403.12553", appf)
         self.assertNotIn("2403.03542", appf)
         self.assertIn("arXiv:2601.11428", appf)
+
+        bib_band2 = (canonical_dir / "bib_band2.bib").read_text(encoding="ascii")
+        self.assertIn("10.11128/sne.32.bncp2.10625", bib_band2)
+        self.assertIn("10.11128/sne.33.bncp2.10646", bib_band2)
+        self.assertIn("Jammer, David and Junglas, Peter and Pawletta, Sven", bib_band2)
+        self.assertNotIn("Jammer, Tim", bib_band2)
+        self.assertNotIn("Jammer, Dominik", bib_band3)
+        self.assertNotIn("jammer2022cp2rope", bib_band3)
 
         # ch23..ch28 must not have \section{Leitfrage: ...}
         for ch_num in range(23, 29):

@@ -984,6 +984,83 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
                 idx = pos
         self.assertEqual(violations, [], msg="Unescaped '\"' inside \\texttt{...}: " + "; ".join(violations))
 
+    def test_all_canonical_cross_references_resolve(self) -> None:
+        """Verify all book cross-reference macros resolve to defined canonical labels."""
+        tex_paths = sorted((ROOT / "book" / "canonical").rglob("*.tex"))
+        self.assertGreater(len(tex_paths), 0)
+
+        labels: set[str] = set()
+        label_re = re.compile(r"\\label\{([^}]+)\}")
+        for path in tex_paths:
+            text = path.read_text(encoding="ascii")
+            labels.update(label_re.findall(text))
+            idx = 0
+            marker = "\\bookfigure"
+            length = len(text)
+            while True:
+                pos = text.find(marker, idx)
+                if pos == -1:
+                    break
+                cur = pos + len(marker)
+                while cur < length and text[cur].isspace():
+                    cur += 1
+                if cur < length and text[cur] == "[":
+                    end_opt = text.find("]", cur)
+                    if end_opt != -1:
+                        cur = end_opt + 1
+                args: list[str] = []
+                for _ in range(3):
+                    while cur < length and text[cur].isspace():
+                        cur += 1
+                    if cur >= length or text[cur] != "{":
+                        break
+                    depth = 0
+                    start = cur + 1
+                    while cur < length:
+                        ch = text[cur]
+                        if ch == "\\":
+                            cur += 2
+                            continue
+                        if ch == "{":
+                            depth += 1
+                        elif ch == "}":
+                            depth -= 1
+                            if depth == 0:
+                                args.append(text[start:cur])
+                                cur += 1
+                                break
+                        cur += 1
+                if len(args) == 3 and args[2].strip():
+                    labels.add(args[2].strip())
+                idx = cur
+
+        ref_macros = (
+            "glref",
+            "abbref",
+            "tabref",
+            "kapref",
+            "abschnref",
+            "defref",
+            "satzref",
+            "bspref",
+            "algref",
+            "aufgref",
+        )
+        ref_re = re.compile(r"\\(" + "|".join(ref_macros) + r")\{([^}]+)\}")
+        unresolved: list[str] = []
+        for path in tex_paths:
+            rel = path.relative_to(ROOT).as_posix()
+            for lineno, line in enumerate(path.read_text(encoding="ascii").splitlines(), 1):
+                if line.lstrip().startswith("%"):
+                    continue
+                for match in ref_re.finditer(line):
+                    macro, target = match.group(1), match.group(2).strip()
+                    if target.startswith("#"):
+                        continue
+                    if target not in labels:
+                        unresolved.append(f"{rel}:{lineno}: \\{macro}{{{target}}}")
+        self.assertEqual(unresolved, [], msg="Unresolved cross-references: " + "; ".join(unresolved))
+
 
 if __name__ == "__main__":
     unittest.main()
