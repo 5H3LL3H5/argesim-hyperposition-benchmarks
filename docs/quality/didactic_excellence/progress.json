@@ -26,13 +26,15 @@
     "wp_m10_w03b": "82de958",
     "wp_m10_gate_audited": "39cfa02",
     "wp_m11_figs": "ea15063",
-    "wp_m11_tex": "025fe69"
+    "wp_m11_tex": "025fe69",
+    "wp_m11_fix": "f7cef6e",
+    "wp_m11_gate_audited": "f7cef6e"
   },
-  "last_updated_utc": "2026-12-05T04:21:45Z",
+  "last_updated_utc": "2026-12-05T04:26:45Z",
   "current_milestone": "M12",
   "next_executable_task": "WP-M12-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T04:21:45Z",
+    "timestamp_utc": "2026-12-05T04:26:45Z",
     "effective_state": "YELLOW",
     "raw_state": "YELLOW",
     "limits": {
@@ -49,15 +51,15 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T04:21:45Z",
+      "timestamp_utc": "2026-12-05T04:26:45Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 886212,
-      "mem_available_kib": 2234040,
-      "mem_available_gib": 2.1305,
-      "mem_free_gib": 0.8452,
+      "mem_free_kib": 880280,
+      "mem_available_kib": 2114756,
+      "mem_available_gib": 2.0168,
+      "mem_free_gib": 0.8395,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 244,
-      "swap_used_gib": 0.9539,
+      "swap_free_kib": 16,
+      "swap_used_gib": 0.9541,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -67,23 +69,23 @@
         "memory": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.0,
-            "avg300": 0.0,
-            "total": 7672479681.0
+            "avg60": 0.01,
+            "avg300": 0.01,
+            "total": 7672677465.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7212047088.0
+            "total": 7212225810.0
           }
         },
         "cpu": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.0,
-            "avg300": 0.01,
-            "total": 8096341687.0
+            "avg60": 0.06,
+            "avg300": 0.09,
+            "total": 8098090630.0
           },
           "full": {
             "avg10": 0.0,
@@ -94,29 +96,29 @@
         },
         "io": {
           "some": {
-            "avg10": 0.1,
-            "avg60": 0.09,
-            "avg300": 0.11,
-            "total": 23425646006.0
+            "avg10": 0.03,
+            "avg60": 0.13,
+            "avg300": 0.19,
+            "total": 23427532569.0
           },
           "full": {
-            "avg10": 0.1,
-            "avg60": 0.07,
-            "avg300": 0.1,
-            "total": 18967788272.0
+            "avg10": 0.03,
+            "avg60": 0.12,
+            "avg300": 0.17,
+            "total": 18969507471.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 244012,
-        "pswpout": 532038,
+        "pswpin": 244025,
+        "pswpout": 532103,
         "oom_kill": 4,
-        "pswpin_delta": 0,
+        "pswpin_delta": 1,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.0,
+        "pswpin_per_s": 0.2,
         "pswpout_per_s": 0.0,
-        "interval_s": 0.4103
+        "interval_s": 5.0
       },
       "tmp_tmpfs_usage": {
         "path": "/tmp",
@@ -140,11 +142,11 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 755163185152,
-        "avail_bytes": 176701231104,
+        "used_bytes": 755164213248,
+        "avail_bytes": 176700203008,
         "total_gib": 914.3849,
-        "used_gib": 703.3005,
-        "avail_gib": 164.5658,
+        "used_gib": 703.3015,
+        "avail_gib": 164.5649,
         "used_pct": 76.92,
         "ok": true,
         "errors": []
@@ -172,7 +174,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.131 in [1.5, 2.5)"
+        "mem_available_gib=2.017 in [1.5, 2.5)"
       ]
     }
   },
@@ -709,37 +711,114 @@
       }
     },
     "M11": {
-      "status": "awaiting_verification",
+      "status": "completed_locally_open_pdf_gate",
+      "implementation_status": "completed",
+      "local_verification_status": "verified_locally_open_pdf_gate",
+      "release_ready_status": false,
       "work_packages": {
         "WP-M11-01": {
-          "status": "awaiting_verification",
+          "status": "verified_locally_open_pdf_gate",
           "commit": "ea15063",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
           "open_gate": "pdf_rebuild_deferred_resource",
-          "note": "DID-001 audit of all 114 legacy SVGs reconciled (0 unmapped, 3 false mappings fixed)."
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+            "docs/quality/didactic_excellence/reviews/m11_reviewer_g.json"
+          ],
+          "note": "DID-001 audit of all 114 legacy SVGs reconciled (0 unmapped, 3 false mappings fixed); verified locally with open W08 PDF gate."
         },
         "WP-M11-02": {
-          "status": "awaiting_verification",
-          "commit": "ea15063",
+          "status": "verified_locally_open_pdf_gate",
+          "commit": "853bef7",
+          "prior_commit": "ea15063",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
           "open_gate": "pdf_rebuild_deferred_resource",
-          "note": "11 Band I v10 figures regenerated + 15 new Band I v11 vector figures generated."
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+            "docs/quality/didactic_excellence/reviews/m11_reviewer_g.json"
+          ],
+          "note": "11 Band I v10 figures regenerated + 15 new Band I v11 vector figures generated (fig_I_02/05/08_v11 polished in 853bef7); verified locally with open W08 PDF gate."
         },
         "WP-M11-03": {
-          "status": "awaiting_verification",
+          "status": "verified_locally_open_pdf_gate",
           "commit": "ea15063",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
           "open_gate": "pdf_rebuild_deferred_resource",
-          "note": "12 Band II v10 figures regenerated + 16 new Band II v11 vector figures generated + telemetry synced."
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+            "docs/quality/didactic_excellence/reviews/m11_reviewer_g.json"
+          ],
+          "note": "12 Band II v10 figures regenerated + 16 new Band II v11 vector figures generated + telemetry synced; verified locally with open W08 PDF gate."
         },
         "WP-M11-04": {
-          "status": "awaiting_verification",
-          "commit": "ea15063",
+          "status": "verified_locally_open_pdf_gate",
+          "commit": "853bef7",
+          "prior_commit": "ea15063",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
           "open_gate": "pdf_rebuild_deferred_resource",
-          "note": "12 Band III v10 figures regenerated + 20 new Band III v11 vector figures (10 NO + 2 lit + 8 Band III) generated."
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+            "docs/quality/didactic_excellence/reviews/m11_reviewer_g.json"
+          ],
+          "note": "12 Band III v10 figures regenerated + 20 new Band III v11 vector figures (10 NO + 2 lit + 8 Band III; widened badge pills in 853bef7) generated; verified locally with open W08 PDF gate."
         },
         "WP-M11-05": {
-          "status": "awaiting_verification",
-          "commit": "025fe69",
+          "status": "verified_locally_open_pdf_gate",
+          "commit": "f7cef6e",
+          "prior_commit": "025fe69",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
           "open_gate": "pdf_rebuild_deferred_resource",
-          "note": "95-figure 12-field figure_registry_v11.json, CSV registries, traceability manifests, all 51 v11 TeX figure embeds, preamble dark-header link contrast, and 28 visual_engineering findings transitioned -> awaiting_verification; W05 & G-DID-05 PASS; W08 PDF inspection open until M13."
+          "verification_report": "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+            "docs/quality/didactic_excellence/reviews/m11_reviewer_g.json"
+          ],
+          "note": "95-figure 12-field figure_registry_v11.json, CSV registries, traceability manifests, all 51 v11 TeX figure embeds, caption/prose panel alignment across Band I-III (f7cef6e), preamble dark-header link contrast, and 28 visual_engineering findings verified locally (W05 & G-DID-05 PASS); W08 PDF inspection remains open until M13."
+        }
+      },
+      "gates": {
+        "gate_verifier": {
+          "agent_id": "c4c8f657",
+          "role": "WP-M11-GATE-VERIFIER (Reviewers G+L+E)",
+          "verdict": "M11_LOCAL_VERIFIED_OPEN_PDF_GATE",
+          "report": "docs/quality/didactic_excellence/reviews/wp_m11_gate_verification.md",
+          "reviewer_g_report": "docs/quality/didactic_excellence/reviews/m11_reviewer_g.json",
+          "verified_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5"
+        },
+        "gate1_tester": {
+          "agent_id": "adb40dc5",
+          "role": "WP-M11-GATE1-TESTER",
+          "verdict": "PASS_M11_NON_PDF",
+          "verified_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5"
+        },
+        "g_did_01": "PASS",
+        "g_did_02": "PASS",
+        "g_did_04": "PASS",
+        "g_did_05": "PASS",
+        "g_did_07": "PASS",
+        "deferred_gates": {
+          "G-DID-03": "FAIL_PENDING_M12_W04",
+          "G-DID-06": "FAIL_PENDING_M12_W06",
+          "G-DID-08": "FAIL_PENDING_M13_W08_PDF"
         }
       }
     },
@@ -808,8 +887,8 @@
       }
     }
   },
-  "implementation_status": "m11_visual_engineering_and_integration_complete",
-  "local_verification_status": "m11_w05_gdid05_pass_open_w08_pdf_gate",
+  "implementation_status": "m11_completed_m12_unlocked",
+  "local_verification_status": "m11_verified_locally_open_pdf_gate",
   "release_ready_status": false,
   "release_blockers": [
     {
@@ -864,6 +943,42 @@
         "M8-GESA-005",
         "M8-GESA-006",
         "M8-GESA-007"
+      ],
+      "status": "open_deferred_pdf_rebuild",
+      "blocking_release": true
+    },
+    {
+      "blocker_id": "M11-PDF-GATE",
+      "scope": "M11 28 visual_engineering findings, 4-book Docker XeLaTeX PDF rebuild, W08 reading-size visual check, and figure_registry_v11.json independent_reviewer signoff",
+      "affected_findings": [
+        "M8-B1A-005",
+        "M8-B1A-006",
+        "M8-B1A-010",
+        "M8-B1A-013",
+        "M8-B1A-015",
+        "M8-B1B-003",
+        "M8-B1B-004",
+        "M8-B1B-005",
+        "M8-B1B-006",
+        "M8-B1B-007",
+        "M8-B1B-016",
+        "M8-B2A-008",
+        "M8-B2A-009",
+        "M8-B2A-010",
+        "M8-B2A-016",
+        "M8-B2B-003",
+        "M8-B2B-006",
+        "M8-B2B-010",
+        "M8-B2B-011",
+        "M8-B2B-014",
+        "M8-B2B-016",
+        "M8-B2B-019",
+        "M8-B3A-003",
+        "M8-B3A-006",
+        "M8-B3A-009",
+        "M8-B3A-013",
+        "M8-B3A-021",
+        "M8-B3B-010"
       ],
       "status": "open_deferred_pdf_rebuild",
       "blocking_release": true
@@ -986,9 +1101,18 @@
       "implementation_status": "m11_visual_engineering_and_integration_complete",
       "local_verification_status": "m11_w05_gdid05_pass_open_w08_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T04:21:45Z",
+      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
+      "current_milestone": "M12",
+      "next_executable_task": "WP-M12-01",
+      "implementation_status": "m11_completed_m12_unlocked",
+      "local_verification_status": "m11_verified_locally_open_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
+  "last_reconciled_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified_locally_open_pdf_gate",

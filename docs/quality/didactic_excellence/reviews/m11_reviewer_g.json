@@ -1,0 +1,213 @@
+{
+  "reviewer_id": "wp_m11_gate_verifier_g_l_e",
+  "reviewer_role": "reviewer_g_visual_engineering_plus_l_e",
+  "status": "verified",
+  "verdict": "M11_LOCAL_VERIFIED_OPEN_PDF_GATE",
+  "commit_sha": "f7cef6e6e178040d568373e08a90d365b7c889a5",
+  "prior_reviewed_sha": "853bef74a838a04c47993d69805b5800ef42fb9b",
+  "integration_commits": [
+    "ea1506307dcb3dc9486de4c9547a1f4169294cc9",
+    "025fe69c84d308367b9f77286ffbbd6691cd54f4",
+    "853bef74a838a04c47993d69805b5800ef42fb9b",
+    "f7cef6e6e178040d568373e08a90d365b7c889a5"
+  ],
+  "automated_checks": {
+    "check_ascii": {
+      "status": "pass",
+      "files_checked": 2366,
+      "legacy_allowlisted": 317
+    },
+    "verify_traceability": {
+      "status": "pass",
+      "records": 99,
+      "files": 8,
+      "dim_diffs": 0
+    },
+    "w05_figure_audit": {
+      "status": "pass",
+      "legacy_svgs_count": 114,
+      "unmapped_legacy_svgs_count": 0,
+      "v11_registry_valid_count": 95,
+      "v11_registry_error_count": 0
+    },
+    "merge_revision_state": {
+      "status": "pass",
+      "findings": 22,
+      "coverage": 5,
+      "traceability": 8,
+      "figures": 7
+    },
+    "unit_tests_light": {
+      "status": "pass",
+      "command": "python3 -m pytest tests/test_v11_workflows_and_state.py tests/test_grand_revision_infra.py",
+      "passed": 47,
+      "subtests": 83
+    },
+    "svg_xml_style_audit": {
+      "v11_svg_count": 51,
+      "v10_svg_count": 34,
+      "map_svg_count": 9,
+      "v11_zero_black_000000": true,
+      "v11_style_ink_1d3240_present_all": true,
+      "v11_viewbox_valid_960x480_or_960x660": true,
+      "v11_text_elements_below_16": 0,
+      "v11_duplicate_ids": 0,
+      "v11_oob_texts": 0
+    },
+    "registry_pdf_embedding_audit": {
+      "registry_total": 95,
+      "pdfs_on_disk": 95,
+      "embedded_in_canonical_tex": 95,
+      "unused_registered": 0,
+      "duplicate_fig_labels": 0
+    }
+  },
+  "findings_28_disposition": {
+    "M8-B1A-005": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_I_01_pendulum_cv_principles_v11.pdf integrated at ch01:219; fig_I_01_motivation_tank_pendulum.pdf verified via PNG (Panel B external legend, Panel A Delta t = 0,5 s, Panel C Dimensionslose Zeit s [-] + Fruehtransiente f(s) inset)."
+    },
+    "M8-B1A-006": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch02:300 caption to match all 4 panels (A Kontrollvolumen B(t), B LB-01 F_F=-kq, C LB-02 RC-Kreis, D LB-05 Brueckenkran C13 with no LB-04 claim) and re-rendered fig_I_02_fbd_circuits_v11.pdf PNG confirms Panel D +x_c/f_c cleanly clear the rail line; fig_I_02_balance_leitbeispiele.pdf Panel C verified clean in PNG."
+    },
+    "M8-B1A-010": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch03:341 caption to label all 5 panels A..E (A Normballs, B SVD, C Fubini-Dreieck, D Taylor, E Newton-Tangente), matching fig_I_03_normballs_svd_fubini_v11.pdf PNG."
+    },
+    "M8-B1A-013": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_I_04_picard_contraction_v11.pdf added at ch04:233; fig_I_04_state_space_phase.pdf PNG verified (Auslenkung q [m], external legends); eq:I_4_linearisierung ch04:126 fixed to \\delta\\tdot{\\statevec{y}}; alg:I_4_zustandsraum ch04:314-316 central-FD converted to display math. Pagination check open for M13 W08."
+    },
+    "M8-B1A-015": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch05:255 (fig_I_05_erk_stages_butcher_v11.pdf A..E) and ch05:272 (fig_I_05b_oszillator_phase_v11.pdf A..B); re-rendered fig_I_05_erk_stages_butcher_v11.pdf PNG confirms Panel B k_2 clear above dashed line and Panel E k_3->y_{n+1} arc cleanly routed below box k_4; fig_I_05 and fig_I_05b verified clean in PNG."
+    },
+    "M8-B1B-003": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "ch06 integrates and registers fig_I_06_fsal_pi_hermite_v11.pdf, fig_I_06a_stage_dag_blindspot_v11.pdf, fig_I_06b_pi_accept_reject_v11.pdf, and fig_I_06c_hermite_overshoot_v11.pdf."
+    },
+    "M8-B1B-004": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch07:303 caption to match all 4 panels of fig_I_07_newton_radau_bdf_v11.pdf (A Newton vs vereinfachtes Newton, B Radau IIA z=-10, C BDF-A(alpha), D A- vs L-stabil z=-100; bogus BDF2 history jump removed); fig_I_07_stiffness_stability.pdf pocket and fig_I_07b_c05_boundary_layer_v11.pdf verified."
+    },
+    "M8-B1B-005": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch08:252 caption to label all 4 panels A..D (A RC-DAE, B Kartesisches Pendel, C LB-05 Seil-DAE, D RATTLE projection) and re-rendered fig_I_08_rattle_projection_v11.pdf PNG confirms Panel D q_{n+1}^T v_{n+1}=0 cleanly separated above green arrowhead tip."
+    },
+    "M8-B1B-006": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch09:205 caption to match all 4 panels A..D of fig_I_09_hybrid_saltation_filippov_v11.pdf (A Hybrider Automat, B Wurzel-Fallen, C Saltationsmatrix, D Filippov-Gleiten)."
+    },
+    "M8-B1B-007": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch10:185 caption to match all 4 panels A..D of fig_I_10_mol_fvm_fem_cfl_v11.pdf (A MOL-Stern/CFL, B FVM Minmod, C FEM Hutfunktionen, D Methodenwahl-Entscheidungsfluss)."
+    },
+    "M8-B1B-016": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "preamble.tex:207,570,589 adds \\nopagebreak in \\loesungsverweis, widow/club penalty 10000 in uebungsblock, and \\@nobreaktrue in aufgabe. Runtime pagination check open for M13 W08."
+    },
+    "M8-B2A-008": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "ch11..ch16 each embed and register dedicated v11 principle diagrams (fig_II_01..06*_v11) with captions aligned in f7cef6e."
+    },
+    "M8-B2A-009": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_01, fig_II_02, fig_II_06 verified clean in rendered PNGs: value-semantics note separated from arrows, 6 horizontal lanes in II_06A, external legends on all panels."
+    },
+    "M8-B2A-010": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_03, fig_II_04, fig_II_05 verified clean in rendered PNGs: external legends below all panels, ULP note [1] moved below legend in II_05B."
+    },
+    "M8-B2A-016": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "preamble.tex dark tcolorbox headers scope white linkcolor/citecolor/urlcolor; ch15:55-61 splits eq:II_5_iqi with align; preamble.tex:570,589 guards exercise headers. Runtime PDF check open for M13 W08."
+    },
+    "M8-B2B-003": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_07_qss_order_hysteresis.pdf verified in PNG (QSS1=12, QSS2=4, QSS3=5, QSS4=4; CQSS1 2 E. down to t approx 0,707 s at x=0) matching ch17:272-274; fig_II_07_qss1_4_polynomial_segments_v11 and fig_II_07b_qss_coupled_cells_v11 added, registered, and caption-aligned in f7cef6e."
+    },
+    "M8-B2B-006": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "ch17:412-413 bounds second Laborbox table with \\footnotesize\\setlength{\\tabcolsep}{3pt} inside \\linewidth; preamble.tex:493 scopes white links in rechenbeispiel. Runtime PDF check open for M13 W08."
+    },
+    "M8-B2B-010": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_08_liqss_stiff_qss.pdf verified in PNG (QSS1 103, LIQSS1 102, mLIQSS1 102, LIQSS-BDF 1773 BDF + 4 QSS) matching ch18:163-165 honestly; fig_II_08_liqss_mliqss_equilibria_v11 and fig_II_08b_cheqss_eliqss_bands_v11 added, registered, and caption-aligned in f7cef6e."
+    },
+    "M8-B2B-011": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_09_event_calendars.pdf verified in PNG (full names BucketCalendar, CalendarQueue, etc.; Panel B bounds clean); fig_II_09_scheduler_heap_calendar_ladder_v11.pdf verified clean in PNG and caption-aligned in f7cef6e."
+    },
+    "M8-B2B-014": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_10_pdes_cmb_timewarp_lazy_v11.pdf (verified in PNG) and fig_II_10b_pdes_c19r_partitions_v11.pdf added, registered, and caption-aligned in ch20 (f7cef6e)."
+    },
+    "M8-B2B-016": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch21:303 fig:II_11 caption to match the exact 2 panels of fig_II_11_lbm_d2q9.pdf (A: D2Q9-Stern, B: Massenerhaltung; Ghia Panel B removed) and updated ch21:299 fig_II_11_d2q9_collide_stream_bc_v11.pdf caption to list all 3 panels A, B, C (incl. Zou-He)."
+    },
+    "M8-B2B-019": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_II_12_hpc_scaling_aos_soa.pdf verified in PNG (split into A Scaling, B Karp-Flatt f_e, C AoS vs SoA MLUPS with external legend and clean bar labels); fig_II_12_roofline_aos_soa_false_sharing_v11.pdf verified clean in PNG and caption-aligned in f7cef6e."
+    },
+    "M8-B3A-003": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_III_00_band3_lesewege_v11.pdf added at band3/00_frontmatter.tex:94 and verified in PNG; closing merksatz wrapped in minipage (lines 103-107). Runtime PDF check open for M13 W08."
+    },
+    "M8-B3A-006": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_III_01_evidence_gates_error_budget_v11.pdf (verified in PNG) and fig_III_01_dp_policy_tree_v11.pdf added in ch23; ch23:144 explains 520-run matrix; tab:III_1_messplanung (ch23:418,440) spells out abbreviations."
+    },
+    "M8-B3A-009": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_III_02_c12_gap_variants_v11.pdf added at ch24:164; fig_III_02_argesim_classic_benchmarks.pdf Panel A legend fixed to 'r(t) (Trimer)' (verified in PNG); ch24:96 reconciles g_i = y_i = x_{i+1}-x_i-d and Task A vs ex:III_2_3 variants."
+    },
+    "M8-B3A-013": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "fig_III_03_des_microsteps_waitfor_v11.pdf added in ch25 (caption-aligned in f7cef6e); fig_III_03_argesim_des_hybrid.pdf external legends verified clean in PNG. Blank verso PDF check open for M13 W08."
+    },
+    "M8-B3A-021": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "preamble.tex scopes white links inside dark tcolorbox titles; ch23..ch27 listing captions use proper LaTeX accents/umlauts (Mor\\'e, f\\\"ur, \\\"Uberblendung) with 0 ASCII substitutions."
+    },
+    "M8-B3B-010": {
+      "status": "verified_locally",
+      "pdf_gate_open": true,
+      "evidence": "f7cef6e updated ch31:161 caption and ch31:167 prose to reference Panel C / Teilbild C for Hybrid-Mischgewicht alpha and 19,67x FNO1d rollout; re-rendered PNGs for fig_III_08_codano_architecture_v11 (CODOM), fig_III_NO_DPOT_lit_v11 (DOWNSTR.), and fig_III_NO_PCM_lit_v11 (M-NORM) confirm comfortably widened badge pills with zero clipping."
+    }
+  },
+  "open_pdf_gate_items": [
+    "M13 W08 full PDF rebuild and reading-size visual page inspection for Band I, Band II, Band III, and Gesamtausgabe",
+    "W08 runtime verification of ch04/ch08/ch09/ch10/ch12/ch14/ch15/ch16/band3-frontmatter/ch25 pagination and blank-page fixes",
+    "W08 runtime verification of white-on-dark tcolorbox header link contrast and ch17 tabularx / ch15 eq:II_5_iqi line fitting",
+    "Update figure_registry_v11.json independent_reviewer and verification_result fields once M13 W08 full-book PDF inspection completes"
+  ]
+}
