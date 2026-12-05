@@ -167,6 +167,8 @@ class CloudPdfWorkflowYamlTests(unittest.TestCase):
         self.assertIn("permissions:\n  contents: read", text)
         self.assertIn("permissions:\n      contents: read", text)
         self.assertIn("persist-credentials: false", text)
+        self.assertIn("fetch-depth: 0", text)
+        self.assertIn("filter: blob:none", text)
         self.assertIn("timeout-minutes: 45", text)
         self.assertIn(
             "group: cloud-pdf-validate-${{ inputs.commit_sha }}-${{ inputs.volume }}",
@@ -254,11 +256,12 @@ class CloudPdfWorkflowYamlTests(unittest.TestCase):
         self.assertEqual(len(checkout_steps), 2)
         for step in checkout_steps:
             self.assertIs(step["with"]["persist-credentials"], False)
+            self.assertEqual(step["with"]["fetch-depth"], 0)
+        self.assertEqual(checkout_steps[0]["with"]["filter"], "blob:none")
         self.assertEqual(
             checkout_steps[1]["with"]["ref"],
             "${{ steps.validate.outputs.target_sha }}",
         )
-        self.assertEqual(checkout_steps[1]["with"]["fetch-depth"], 0)
 
         for step in job["steps"]:
             if "run" in step:
@@ -435,7 +438,39 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
                     check=False,
                 )
 
-            # Positive case: valid cloud snapshot commit.
+            # Prove a fresh --depth=1 checkout (never previously fetched) unshallows
+            # and rejects a strict ancestor of origin/main on the first call.
+            shallow_anc_checkout = tmp_path / "shallow_anc_checkout"
+            self._git(
+                tmp_path,
+                "clone",
+                "--depth=1",
+                "--branch",
+                "main",
+                f"file://{bare_remote}",
+                str(shallow_anc_checkout),
+            )
+            anc_res = subprocess.run(
+                [
+                    sys.executable,
+                    str(VALIDATOR_PATH),
+                    "--repo-root",
+                    str(shallow_anc_checkout),
+                ],
+                env={
+                    **base_env,
+                    "INPUT_COMMIT_SHA": ancestor_sha,
+                    "INPUT_SNAPSHOT_REF": "cloud/points-to-ancestor",
+                    "INPUT_VOLUME": "band1",
+                },
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(anc_res.returncode, 0)
+            self.assertIn("ancestor of origin/main", anc_res.stderr)
+
+            # Positive case: valid cloud snapshot commit on --depth=1 checkout.
             ok = run_cli(snap_sha, "cloud/m9-snapshot-c147dc6", "band1")
             self.assertEqual(ok.returncode, 0, msg=ok.stderr)
             out_map = dict(
@@ -449,13 +484,21 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
             self.assertEqual(out_map["volume"], "band1")
             self.assertEqual(out_map["workflow_sha"], main_sha)
 
-            # Negative cases on --depth=1 Step 1 checkout.
+            # Negative cases starting from a --depth=1 shallow Step 1 checkout:
+            # verify_git_snapshot() must unshallow/fetch full DAG and reject
+            # origin/main and strict ancestors of origin/main.
             for label, sha_arg, ref_arg, vol_arg in (
                 ("rejects_main_name", "main", "cloud/m9-snapshot-c147dc6", "band1"),
                 (
                     "rejects_origin_main_sha",
                     main_sha,
                     "cloud/points-to-main",
+                    "band1",
+                ),
+                (
+                    "rejects_ancestor_of_main_on_shallow_checkout",
+                    ancestor_sha,
+                    "cloud/points-to-ancestor",
                     "band1",
                 ),
                 ("rejects_rev_branch", rev_sha, "rev/m9-leitbeispiele", "band1"),
@@ -483,44 +526,6 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
                 with self.subTest(label=label):
                     res = run_cli(sha_arg, ref_arg, vol_arg)
                     self.assertNotEqual(res.returncode, 0)
-
-            # Full-history checkout also rejects strict ancestors of origin/main.
-            full_checkout = tmp_path / "full_checkout"
-            self._git(
-                tmp_path,
-                "clone",
-                "--branch",
-                "main",
-                f"file://{bare_remote}",
-                str(full_checkout),
-            )
-            self._git(
-                full_checkout,
-                "fetch",
-                "--no-tags",
-                "origin",
-                "+refs/heads/cloud/points-to-ancestor:"
-                "refs/remotes/origin/cloud/points-to-ancestor",
-            )
-            anc_res = subprocess.run(
-                [
-                    sys.executable,
-                    str(VALIDATOR_PATH),
-                    "--repo-root",
-                    str(full_checkout),
-                    "--no-fetch",
-                ],
-                env={
-                    **base_env,
-                    "INPUT_COMMIT_SHA": ancestor_sha,
-                    "INPUT_SNAPSHOT_REF": "cloud/points-to-ancestor",
-                    "INPUT_VOLUME": "band1",
-                },
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertNotEqual(anc_res.returncode, 0)
 
 
 class BuildStudienbuchCliCompatibilityTests(unittest.TestCase):

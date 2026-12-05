@@ -47,7 +47,8 @@ Inputs:
   - strict 40-hex lowercase `commit_sha`,
   - strict `cloud/*` `snapshot_ref` without `..`, `//`, `@{`, `.lock`, or
     metacharacters,
-  - `git fetch --no-tags --depth=1` of `main` and the requested `cloud/*` ref,
+  - `git fetch --no-tags --filter=blob:none` (unshallowing if shallow) of
+    `main` and the requested `cloud/*` ref so full commit ancestry is checked,
   - rejection if `commit_sha` equals or is an ancestor of `origin/main`,
   - exact match between `origin/<snapshot_ref>^{commit}` and `commit_sha`.
 - Bounded execution: `timeout-minutes: 45` and `concurrency` grouped per

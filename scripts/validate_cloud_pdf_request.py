@@ -91,6 +91,13 @@ def _rev_parse_commit(repo_root: Path, rev: str) -> str:
     return proc.stdout.strip()
 
 
+def _is_shallow_repo(repo_root: Path) -> bool:
+    if (repo_root / ".git" / "shallow").exists():
+        return True
+    proc = _run_git(repo_root, ["rev-parse", "--is-shallow-repository"])
+    return proc.returncode == 0 and proc.stdout.strip() == "true"
+
+
 def verify_git_snapshot(
     repo_root: Path,
     commit_sha: str,
@@ -113,10 +120,11 @@ def verify_git_snapshot(
         main_spec = "+refs/heads/main:refs/remotes/origin/main"
         snap_spec = f"+refs/heads/{clean_ref}:refs/remotes/origin/{clean_ref}"
         for spec in (main_spec, snap_spec):
-            fetch_proc = _run_git(
-                repo_root,
-                ["fetch", "--no-tags", "--depth=1", remote, spec],
-            )
+            fetch_cmd = ["fetch", "--no-tags", "--filter=blob:none"]
+            if _is_shallow_repo(repo_root):
+                fetch_cmd.append("--unshallow")
+            fetch_cmd.extend([remote, spec])
+            fetch_proc = _run_git(repo_root, fetch_cmd)
             if fetch_proc.returncode != 0:
                 detail = (
                     fetch_proc.stderr.strip()
