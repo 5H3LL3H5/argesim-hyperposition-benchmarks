@@ -319,6 +319,54 @@ class TestPR106CodexEnergy(unittest.TestCase):
         self.assertLess(microstep, 1e-12)
         self.assertAlmostEqual(microstep, 1.6875e-13, delta=5e-14)
 
+    def test_rk4_analytical_energy_factor_and_500_step_signed_error(self) -> None:
+        # Exact rational/complex identity: |R_4(i*s)|^2 = 1 - s^6/72 + s^8/576
+        for s_frac in (
+            Fraction(1, 10),
+            Fraction(1, 5),
+            Fraction(1),
+            Fraction(2),
+            Fraction(14, 5),
+            Fraction(29, 10),
+        ):
+            re_part = 1 - s_frac**2 / 2 + s_frac**4 / 24
+            im_part = s_frac - s_frac**3 / 6
+            mod2_frac = re_part**2 + im_part**2
+            expected_frac = 1 - s_frac**6 / 72 + s_frac**8 / 576
+            self.assertEqual(mod2_frac, expected_frac)
+
+            z = 1j * float(s_frac)
+            r_complex = 1.0 + z + z**2 / 2.0 + z**3 / 6.0 + z**4 / 24.0
+            self.assertAlmostEqual(abs(r_complex) ** 2, float(expected_frac), places=14)
+
+        # Strict artificial damping for 0 < s < 2*sqrt(2)
+        for s_val in (0.1, 0.2, 1.0, 2.0, 2.8):
+            factor = 1.0 - s_val**6 / 72.0 + s_val**8 / 576.0
+            self.assertLess(factor, 1.0)
+
+        # Exact unity at s = 2*sqrt(2) (s^2 = 8)
+        s_crit = 2.0 * math.sqrt(2.0)
+        z_crit = 1j * s_crit
+        r_crit = 1.0 + z_crit + z_crit**2 / 2.0 + z_crit**3 / 6.0 + z_crit**4 / 24.0
+        self.assertAlmostEqual(abs(r_crit) ** 2, 1.0, places=14)
+
+        # Growth above 2*sqrt(2)
+        s_above = 2.9
+        factor_above = 1.0 - s_above**6 / 72.0 + s_above**8 / 576.0
+        self.assertGreater(factor_above, 1.0)
+
+        # 500-step signed terminal relative physical energy error at s = 0.2
+        q_frac, v_frac = Fraction(1), Fraction(0)
+        h_frac = Fraction(1, 5)
+        e0_frac = _physical_energy(q_frac, v_frac, Fraction(1), Fraction(1))
+        for _ in range(500):
+            q_frac, v_frac = _rk4_step_linear_oscillator(q_frac, v_frac, Fraction(1), h_frac)
+        e500_frac = _physical_energy(q_frac, v_frac, Fraction(1), Fraction(1))
+        rel_500 = float((e500_frac - e0_frac) / e0_frac)
+        self.assertLess(rel_500, 0.0)
+        self.assertAlmostEqual(rel_500, -4.42124652e-4, delta=1e-9)
+        self.assertAlmostEqual(rel_500, -4.42125e-4, delta=1e-9)
+
 
 if __name__ == "__main__":
     unittest.main()

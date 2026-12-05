@@ -348,7 +348,19 @@ if TORCH_AVAILABLE:
             return self.proj(h)
 
     class SphericalHarmonicConv2d(nn.Module):
-        """Pure-PyTorch spherical-harmonic / Legendre-Fourier spectral convolution."""
+        """Pure-PyTorch prototype separated Legendre-Fourier spectral convolution.
+
+        Prototype approximation notes:
+        - Uses m-independent ordinary Legendre polynomials P_ell(cos(theta)) rather than
+          associated Legendre polynomials P_ell^m(cos(theta)).
+        - Uses an equispaced interior-node composite trapezoidal rule on theta_j = j*pi/(H+1)
+          with zero endpoint weights (sin(0) = sin(pi) = 0), yielding e.g.
+          2*pi*sum(w) = 12.150207593466057 != 4*pi at H=4 (NOT Gauss-Legendre or Clenshaw-Curtis).
+        - Because basis rows are not mutually orthogonal under this quadrature and lack P_ell^m
+          coupling, the layer is not exact SHT and is NOT rotationally equivariant on S^2; in
+          multi-layer blocks, pointwise activations also re-excite higher modes so anti-aliasing
+          is not unconditionally guaranteed.
+        """
 
         def __init__(
             self,
@@ -375,8 +387,9 @@ if TORCH_AVAILABLE:
             key = (n_lat, l_eff, str(device))
             if key in self._basis_cache:
                 return self._basis_cache[key]
-            # Equispaced interior colatitude grid theta in (0, pi) with midpoint/rectangle weights sin(theta) * d_theta
-            # (prototype approximation; published SFNO uses Gauss-Legendre or Chebyshev Clenshaw-Curtis quadrature).
+            # Equispaced interior-node composite trapezoidal rule on theta_j = j*pi/(n_lat + 1)
+            # with zero endpoint weights (sin(0) = sin(pi) = 0), NOT Gauss-Legendre or Chebyshev
+            # Clenshaw-Curtis quadrature (at n_lat=4: 2*pi*sum(w) = 12.150207593466057 != 4*pi).
             theta = np.linspace(0.0, np.pi, n_lat + 2)[1:-1]
             cos_t = np.cos(theta)
             sin_t = np.sin(theta)
@@ -390,7 +403,7 @@ if TORCH_AVAILABLE:
                 polys[ell + 1] = (
                     (2 * ell + 1) * cos_t * polys[ell] - ell * polys[ell - 1]
                 ) / (ell + 1)
-            # Orthonormalize with respect to weighted L2 inner product on [0, pi]
+            # Normalize each row in weighted L2; rows are generally not mutually orthogonal
             norms = np.sqrt(np.maximum(np.sum((polys**2) * w_quad[None, :], axis=1), 1e-12))
             polys_norm = polys / norms[:, None]
             fwd = torch.tensor(polys_norm * w_quad[None, :], dtype=torch.float32, device=device)
@@ -423,7 +436,12 @@ if TORCH_AVAILABLE:
             return torch.fft.irfft(y_lon, n=n_lon, dim=-1, norm="ortho")
 
     class SFNO2d(nn.Module):
-        """Spherical/Harmonic Neural Operator reference (pure PyTorch)."""
+        """Pure-PyTorch prototype Spherical-like Neural Operator using SphericalHarmonicConv2d.
+
+        Uses separated ordinary Legendre projection on the interior-node composite trapezoidal
+        rule with zero endpoint weights; neither exact S^2 rotational equivariance nor
+        unconditional anti-aliasing across pointwise GELU activations holds.
+        """
 
         def __init__(
             self,
