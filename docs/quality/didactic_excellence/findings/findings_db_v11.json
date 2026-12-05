@@ -176,8 +176,8 @@
       "gesamtausgabe": 6
     },
     "status_counts": {
-      "awaiting_verification": 3,
-      "confirmed": 130
+      "awaiting_verification": 14,
+      "confirmed": 119
     }
   },
   "findings": [
@@ -3202,8 +3202,8 @@
       "proposed_correction": "Author substantive LB-05 Band II sections in ch11 (c13_crane.py stateless RHS & 5D vector), ch14 (Cartesian crane DAE index reduction), ch15 (C13 pulse flanks t=4,7,15s, brake event & 100ms sampling/ZOH), and ch17/ch12 (explicit/implicit vs QSS failure analysis, DOP853 reference, energy/constraint verification).",
       "acceptance_criteria": "Reviewer I verifies all Band II LB-05 items in mission.md 7.3 are present with code, solver comparison, event handling, ZOH, and verification.",
       "verification_method": "Read updated Band II ch11, ch14, ch15, ch17 prose and rerun w02_leitbeispiel_continuity.py.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "c455e70f6a3522eaedca282c9a2cbe9afe38514a",
       "verification_commit": null
     },
     {
@@ -3227,8 +3227,8 @@
       "proposed_correction": "Add C13 PBH observability/controllability & Kalman design example to ch32; derive C13AntiSwayLQR weights and current-estimator structure in ch33; reconcile Eq. (33.1) with c13_nonlinear_rhs and ARGESIM Tasks A/B/C (brake, MaxPos=5m); document the linear-mismatch surrogate proxy and state-constraint limitations in ch33.",
       "acceptance_criteria": "Every Band III LB-05 item in mission.md 7.3 (observability, controllability, Kalman, LQR, MPC constraints/horizons, disturbance, offset-free, NO+fallback, closed-loop, robustness, limitations) is verified in ch32/ch33 prose.",
       "verification_method": "Audit updated ch32 and ch33 prose against crane_c13.py and c13_crane.py.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3252,8 +3252,8 @@
       "proposed_correction": "Add concrete LB-01 RMSE/sigma_y and Dolan-More walkthrough in ch23, a QSS/DAE oscillator bridge in ch17/ch14, and a spring-mass-damper rollout/PINN/UQ contrast in ch29/ch31 (or revise frontmatter/ch34 claims to match actual chapters).",
       "acceptance_criteria": "LB-01 maintains substantive 14-stage prose across all promised chapters in Band I, Band II, and Band III.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and read updated Band III LB-01 sections.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3277,8 +3277,8 @@
       "proposed_correction": "Add a stiff RC/diode-switching example in ch07/ch09 and an implicit Newton-Krylov / hybrid mode-switch walkthrough for the RLC-Shockley circuit in ch13/ch15.",
       "acceptance_criteria": "LB-02 exhibits substantive prose across ch02, ch07, ch08, ch09, ch13, ch14, ch15, ch18, ch24, ch25.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect updated ch07/ch09/ch13/ch15 prose.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3302,8 +3302,8 @@
       "proposed_correction": "Include an explicit C01 stiff Jacobian / BDF-vs-Radau comparison in ch13 and a C01 LIQSS/mLIQSS conservation-and-stiffness study in ch18.",
       "acceptance_criteria": "ch13 and ch18 contain substantive C01 Jacobian, implicit solver, and LIQSS prose matching band2/00_frontmatter.tex:65.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch13/ch18.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3327,8 +3327,8 @@
       "proposed_correction": "Add C07 pin-contact event function g(phi) = phi + pi/12, brentq-ULP localization, and impulse transition L1*omega- = L2*omega+ to ch09 and ch15.",
       "acceptance_criteria": "ch09 and ch15 substantively cover LB-04 pin-contact event detection and state reinitialization.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and verify ch09/ch15 prose.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3352,8 +3352,8 @@
       "proposed_correction": "Add a C12 Newton's Cradle neighbor-reschedule example to ch19 (showing how IndexedHeap/LadderQueue handles O(1) neighbor collision updates) and cross-link C12/C21 contact chains in ch25.",
       "acceptance_criteria": "ch19 includes substantive C12/C21 contact event scheduling prose and code.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch19/ch25.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3377,8 +3377,8 @@
       "proposed_correction": "Add a concise Fourier-law continuum balance subsection in ch02 bridging to ch10, and add a C19R banded/sparse Jacobian coloring example in ch13.",
       "acceptance_criteria": "ch02 and ch13 provide substantive Band I->II continuity for LB-07.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch02/ch13.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3402,8 +3402,8 @@
       "proposed_correction": "Add vorticity-streamfunction / cavity PDE formulation to Band I (ch10) and a grouped-QSS3/4 vector-state section to ch17.",
       "acceptance_criteria": "ch10 and ch17 contain substantive LB-08 vorticity-MOL and grouped-QSS3/4 prose.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch10/ch17.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3427,8 +3427,8 @@
       "proposed_correction": "Add a Band I/II/III chapter-link column to Appendix B's catalog table (using fixed \\kapref / \\abschnref) and add a brief ARGESIM PDE classification note in ch10.",
       "acceptance_criteria": "Every entry A.1..A.24 in Appendix B links cleanly to its canonical chapter(s), and ch10 classifies ARGESIM PDEs.",
       "verification_method": "Inspect rebuilt Appendix B and ch10.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
@@ -3452,8 +3452,8 @@
       "proposed_correction": "Create the 9 validated 15-field JSON specs (LB-01.json..LB-09.json) in docs/quality/didactic_excellence/leitbeispiele/ and generate/embed the 9 cross-volume learning map figures in the frontmatter or chapter syntheses.",
       "acceptance_criteria": "All 9 LB-01..LB-09 15-field JSON files and 9 visual learning maps exist, pass schema validation, and match actual Band I-III chapter prose.",
       "verification_method": "Check docs/quality/didactic_excellence/leitbeispiele/*.json and embedded map figures in rebuilt PDFs.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
       "verification_commit": null
     },
     {
