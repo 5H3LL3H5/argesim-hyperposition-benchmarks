@@ -8,7 +8,7 @@
 \label{app:A}
 
 \noindent
-Eine konsistente mathematische und physikalische Notation verhindert Verwechslungen \"uber alle drei B\"ande hinweg. Dieser Anhang b\"undelt die verbindlichen Schreibweisen, das zentrale Symbolverzeichnis mit SI-Einheiten, ein kompaktes Fachglossar sowie das Abk\"urzungsverzeichnis. Erweiterungen f\"ur Band~II (\texttt{notation\_band2.tex}) und Band~III (\texttt{notation\_band3.tex}) werden je nach Bandkontext sowie in der Gesamtausgabe automatisch eingebunden.
+Eine konsistente mathematische und physikalische Notation verhindert Verwechslungen \"uber alle drei B\"ande hinweg. Dieser Anhang b\"undelt die verbindlichen Schreibweisen, das zentrale Symbolverzeichnis mit SI-Einheiten, ein kompaktes Fachglossar sowie das Abk\"urzungsverzeichnis. Die erweiterten Symboltabellen werden in Band~II bzw.\ Band~III und in der Gesamtausgabe angezeigt (Band~III zeigt auch die Erweiterung f\"ur Band~II); die Makrodateien l\"adt \texttt{notation.tex}, soweit vorhanden.
 
 \makeatletter
 \newif\ifshowbandtwo
@@ -91,7 +91,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \symbolrow{$\hypertime{\macrot}{\microk}$}{Superdichte Zeit (\texttt{HyperTime})}{$\unit{s} \times \N_0$}{Lexikographische Ordnung bei gleichzeitigen Ereignissen}
   \symbolrow{$\ulp(x), \evbracket{a}{b}$}{Unit in the Last Place, Ereignisklammer}{$\unit{s}$}{Maschinenaufl\"osungs-Schutz in \texttt{brentq}}
   \symbolrow{$\newtontol$}{Newton-Residuumstoleranz}{modellabh.}{Abbruchkriterium der impliziten Stufengleichung}
-  \symbolrow{$\dq, \dqrel, \dqmin$}{Absolutes, relatives und minimales Quantum}{Zustandseinh.}{QSS-Schwellwert $\max(\dqrel\abs{x_i}, \dqmin)$}
+  \symbolrow{$\dq, \dqrel, \dqmin$}{Absolutes, relatives und minimales Quantum}{Zustandseinh.\ / $1$ / Zustandseinh.}{QSS-Schwellwert $\max(\dqrel\abs{x_i}, \dqmin)$}
   \symbolrow{$\hyshyst$}{Hysteresebreite des Quantisierers}{Zustandseinh.}{Schutz gegen Zeno-Chattering bei QSS1--QSS4}
   \symbolrow{$\xpoly{i}(s), \qpoly{i}(s)$}{Zustands- und quantisiertes Ausgangspolynom}{Zustandseinh.}{Polynomielle Segmente in lokaler Zeit $s = t - t_k$}
   \symbolrow{$\qssorder, \horizon$}{QSS-Verfahrensordnung, Ereignishorizont}{$1$ / $\unit{s}$}{N\"achste Quantenschwelle $t + \horizon$}
@@ -102,7 +102,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \symbolrow{$\nullmsg, \antimsg$}{Nullnachricht und Anti-Nachricht}{---}{Deadlock-Vermeidung bzw.\ Time-Warp-Rollback}
   \symbolrow{$f_i, \feq{i}, \fpost{i}$}{D2Q9-Populationen, Gleichgewicht, Post-Koll.}{---}{Lattice-Boltzmann-Stern ($i = 0,\dots,8$), Gegenrichtung $\revdir{i}$}
   \symbolrow{$\csound, \tauL, \nuL, \bgkomega$}{Gitter-Schallgeschwindigkeit, Relaxationszeit, Viskosit\"at}{Gittereinh.}{$\csound^2 = 1/3$, $\nuL = \csound^2(\tauL - 1/2)$}
-  \symbolrow{$\mlups$}{Million Lattice Updates Per Second}{$\scinum{10}{6}\,\unit{s}^{-1}$}{Durchsatzma{\ss} f\"ur LBM-Kernels}
+  \symbolrow{$\mlups$}{Million Lattice Updates Per Second}{$10^6\,\unit{s}^{-1}$}{Durchsatzma{\ss} f\"ur LBM-Kernels}
   \symbolrow{$\Nworkers, \Speedup, \Efficiency$}{Workerzahl, Speedup $\Tser/\Tpar$, Effizienz $\Speedup/\Nworkers$}{$1$}{Getrennt nach physischen Kernen und SMT}
   \symbolrow{$\karpflatt, \overheadp, \cacheline, \arithint$}{Karp--Flatt-Anteil, Overhead, Cachezeile, Arith.\ Intensit\"at}{$1$, $\unit{s}$, $\unit{B}$, $\unit{FLOP/B}$}{Skalierungs- und Roofline-Analyse}
   \symbolrow{$\pobs$}{Beobachtete Konvergenzordnung}{---}{$\log_2(\norm{e_h}/\norm{e_{h/2}})$}
@@ -113,6 +113,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \ifshowbandthree
 \IfFileExists{book/canonical/notation_band3.tex}{\def\hasbandthreenotation{1}}{\IfFileExists{notation_band3.tex}{\def\hasbandthreenotation{1}}{\def\hasbandthreenotation{0}}}
 \ifnum\hasbandthreenotation=1
+\needspace{6\baselineskip}
 % =============================================================================
 \section{Erg\"anzende Symbole f\"ur Band~III (Anwendungen, SciML und Regelung)}
 \label{sec:appA_symbole_band3}
@@ -120,7 +121,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 
 \begin{notationtable}
   \symbolrow{$\Score, \budget_j$}{Normierter Benchmark-Score und Zielbudget}{$1$ / Zielgr.}{$\Score = \max_j \abs{Q_j - Q_j^\star}/\budget_j \le 1$}
-  \symbolrow{$\dolanmore, \breakeven$}{Dolan--Mor\'e-Leistungsprofil, Break-Even-Anfragezahl}{$1$}{Amortisationsgrenze $\breakeven = \lfloor \Tamort / (\tstep - \tovh)\rfloor + 1$}
+  \symbolrow{$\dolanmore, \breakeven$}{Dolan--Mor\'e-Leistungsprofil, Break-Even-Anfragezahl}{$1$}{Bei $\tstep > \tovh$: kleinste positive Anfragezahl $\breakeven = \max\{1,\, \lfloor \Tamort / (\tstep - \tovh)\rfloor + 1\}$; sonst keine Schwelle aus positiver marginaler Einsparung.}
   \symbolrow{$\regress, \paramvec, \lossfn, \corrpearson$}{Regressionsvektor, Parameter, Verlustfunktion, Korrelation}{---}{ARX-Identifikation und Trainingsziel}
   \symbolrow{$\opG, \opGhat, \kernelop_\ell$}{Wahrer L\"osungsoperator, Neural Operator, Integralkern}{Abb.}{Abbildung zwischen Banach-R\"aumen $\banachU \to \banachV$}
   \symbolrow{$\fourier, \invfourier, \kmax$}{Fourier-Transformation und Modengrenze}{---}{Spektralkonvolution mit Gewicht $\speckern_{\ell,\statevec{k}}$ im FNO/TFNO}
@@ -128,7 +129,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \symbolrow{$\oodscore, \blendalpha, \conformalq, \resbound$}{OOD-Kennzahl, Mischgewicht, Konform-Quantil, Residuum}{$1$ / norm.}{Fehlergesicherte Surrogat-R\"uckkopplung}
   \symbolrow{$\podbasis, \podmean, \podcoord, \singval_i$}{POD-Basis, Mittelwert, reduzierte Koordinate, Singul\"arwert}{modellabh.}{Galerkin-Projektion und SVD-Energiema{\ss}}
   \symbolrow{$\obsvmat, \ctrlmat, \obsL, \kalmanK$}{Beobachtbarkeits-, Steuerbarkeitsmatrix, Beobachter-/Kalman-Gain}{modellabh.}{PBH-Test und Luenberger-/Kalman-Sch\"atzung}
-  \symbolrow{$\covP, \procQ, \measR, \innov$}{Zustands-, Prozess-, Messkovarianz, Innovation}{quadr. Einh.}{Joseph-stabilisiertes Kalman-Update}
+  \symbolrow{$\covP, \procQ, \measR, \innov$}{Zustands-, Prozess-, Messkovarianz, Innovation}{jeweilige Kovarianzeinheiten / Messeinheit}{Joseph-stabilisiertes Kalman-Update}
   \symbolrow{$\horizonN, \costJ, \qmat, \rmat, \pterm$}{Pr\"adiktionshorizont, Kostenfunktional, Gewichtsmatrizen}{$1$ / gew.}{Eingeschr\"anktes QP in MPC}
   \symbolrow{$\distvec, \disthat, \ctrlu, \deltau$}{St\"orgr\"o{\ss}e, St\"orsch\"atzung, Stellgr\"o{\ss}e, Stell\"anderung}{modellabh.}{Offset-free MPC-Erweiterung}
   \symbolrow{$\cartx, \swayalpha$}{Katzposition und Lastpendelwinkel}{$\unit{m}, \unit{rad}$}{Portalkran ARGESIM~C13 (LB-05)}
@@ -170,7 +171,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \ifshowbandtwo
   \item[Bounce-Back (Halbweg-Ladd)] Massenerhaltende Wandrandbedingung im Lattice-Boltzmann-Verfahren (\texttt{D2Q9}), bei der ankommende Populationen in entgegengesetzter Richtung reflektiert und bei bewegtem Deckel um den Impulsterm $2 w_i \rho_0 (\statevec{c}_i \cdot \statevec{u}_w)/\csound^2$ verschoben werden.
   \item[Calendar Queue / Ladder Queue] Bucket-basierte Ereigniskalender f\"ur gro{\ss}e DES/QSS-Systeme mit amortisiert konstantem Zugriff $\bigO(1)$ bei gleichm\"a{\ss}iger Ereignisdichte bzw.\ adaptiver Stufenhierarchie bei schiefen Zeitverteilungen.
-  \item[Global Virtual Time (GVT)] Untere Schranke aller unverarbeiteten Ereignisse und Transit-Nachrichten in einer optimistischen PDES-Ausf\"uhrung (Time Warp), bis zu der Speicher freigegeben (\emph{Fossil Collection}) werden kann.
+  \item[Global Virtual Time (GVT)] Minimum aus den lokalen virtuellen Zeiten und den Zeitstempeln aller Transit-Nachrichten (auch Anti-Nachrichten); Fossil Collection gibt Eintr\"age strikt vor diesem Zeitpunkt frei.
   \item[HyperTime (Superdense Time)] Lexikographisch geordnetes Zeitpaar $(t, k) \in \R_{\ge 0} \times \N_0$, das gleichzeitige Ereignisse am selben Makrozeitpunkt $t$ kausal und deterministisch sortiert.
   \item[Lookahead] Mindestzeitspanne $\lookahead > 0$, f\"ur die ein logischer Prozess in konservativer PDES garantieren kann, keine fr\"uheren externen Ereignisse an Nachbarn auszusenden.
   \item[QSS / LIQSS] Quantisierte Zustandsintegration (DEVS-basiert), bei der nicht die Zeit, sondern der Zustand in Quanten $\dq$ diskretisiert wird; \texttt{LIQSS} l\"ost steife Selbstkopplungen lokal implizit.

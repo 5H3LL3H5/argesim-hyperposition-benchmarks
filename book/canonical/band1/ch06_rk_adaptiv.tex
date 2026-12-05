@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
 % =============================================================================
 
-\chapter{Runge-Kutta-Verfahren, Fehleranalyse und adaptive Schrittweitensteuerung}
+\chapter[Runge-Kutta und adaptive Schrittweite]{Runge-Kutta-Verfahren, Fehleranalyse und adaptive Schrittweitensteuerung}
 \label{ch:I_6}
 
 \begin{leitfrage}[Leitfrage dieses Kapitels]
@@ -14,7 +14,7 @@ Ein thermischer Sensor k\"uhlt nach einem Sprung zun\"achst rasant ab und ver\"a
 \noindent
 Im vorangegangenen \kapref{ch:I_5} haben wir gesehen, wie explizite Einschrittverfahren wie Vorw\"arts-Euler, Heun und das klassische Runge-Kutta-Verfahren vierter Ordnung (\texttt{RK4}) eine gew\"ohnliche Differentialgleichung mit fester Schrittweite $\hstep$ integrieren. Eine feste Schrittweite zwingt uns jedoch in ein unbefriedigendes Dilemma: W\"ahlen wir $\hstep$ klein genug f\"ur die steilste Stelle der gesamten Trajektorie, verschwenden wir auf ruhigen Teilabschnitten enorme Rechenzeit; w\"ahlen wir $\hstep$ gro{\ss}, zerst\"ort der lokale Diskretisierungsfehler die Genauigkeit genau dort, wo die L\"osung starke Kr\"ummung zeigt.
 
-Dieses Kapitel f\"uhrt Schritt f\"ur Schritt in die Theorie und Praxis moderner adaptiver Runge-Kutta-Verfahren ein. Wir leiten allgemeine Butcher-Tableaus und ihre Ordnungsbedingungen aus der Taylor-Entwicklung her, konstruieren eingebettete Verfahrenspaare (\texttt{BS3(2)} nach Bogacki--Shampine und \texttt{DP5(4)} nach Dormand--Prince) inklusive der \emph{First-Same-As-Last}-Eigenschaft (FSAL), analysieren Komponenten-Skalierung sowie I- und PI-Schrittweitenregler, untersuchen kubische Hermite-Interpolation f\"ur die dichte Ausgabe und schlie{\ss}en mit einer unabh\"angigen analytischen Fehlerschranke auf Basis der Riccati-Airy-Transformation. Alle zentralen Beispiele schlie{\ss}en direkt an unsere Leitbeispiele --- den abk\"uhlenden F\"uhler, den ged\"ampften Schwinger und den beschleunigten Pr\"ufwagen --- an.
+Dieses Kapitel f\"uhrt Schritt f\"ur Schritt in die Theorie und Praxis moderner adaptiver Runge-Kutta-Verfahren ein. Wir leiten allgemeine Butcher-Tableaus und ihre Ordnungsbedingungen aus der Taylor-Entwicklung her, konstruieren eingebettete Verfahrenspaare (\texttt{BS3(2)} nach Bogacki--Shampine und \texttt{DP5(4)} nach Dormand--Prince) inklusive der \emph{First-Same-As-Last}-Eigenschaft (FSAL), analysieren Komponenten-Skalierung sowie I- und PI-Schrittweitenregler, untersuchen kubische Hermite-Interpolation f\"ur die dichte Ausgabe und schlie{\ss}en mit einer unabh\"angigen analytischen Fehlerschranke auf Basis der Riccati-Airy-Transformation. Alle zentralen Beispiele schlie{\ss}en direkt an unsere Leitbeispiele --- den abk\"uhlenden F\"uhler, den ged\"ampften Schwinger und den beschleunigten Pr\"ufwagen --- gemeinsam an.
 
 % =============================================================================
 \section{Allgemeine Runge-Kutta-Verfahren und Butcher-Tableaus}
@@ -90,10 +90,12 @@ wobei wir $c_i = \sum_{j<i} a_{ij}$ verwendet haben. Einsetzen in die Taylor-Rei
 \end{align*}
 Setzen wir diese Entwicklung in die Update-Formel $y_{n+1} = y_n + \hstep \sum_{i=1}^s b_i k_i$ ein, erhalten wir
 \begin{equation}
-  y_{n+1} = y_n + \hstep \Bigl(\sum_{i=1}^s b_i\Bigr) f
-            + \hstep^2 \Bigl(\sum_{i=1}^s b_i c_i\Bigr) f_y f
-            + \hstep^3 \left[\frac{1}{2}\Bigl(\sum_{i=1}^s b_i c_i^2\Bigr) f_{yy} f^2
-            + \Bigl(\sum_{i=1}^s \sum_{j=1}^{i-1} b_i a_{ij} c_j\Bigr) f_y^2 f\right] + \bigO(\hstep^4).
+  \begin{aligned}
+    y_{n+1} &= y_n + \hstep \Bigl(\sum_{i=1}^s b_i\Bigr) f
+              + \hstep^2 \Bigl(\sum_{i=1}^s b_i c_i\Bigr) f_y f \\
+            &\quad + \hstep^3 \left[\frac{1}{2}\Bigl(\sum_{i=1}^s b_i c_i^2\Bigr) f_{yy} f^2
+              + \Bigl(\sum_{i=1}^s \sum_{j=1}^{i-1} b_i a_{ij} c_j\Bigr) f_y^2 f\right] + \bigO(\hstep^4).
+  \end{aligned}
   \label{eq:I_6_taylor_rk}
 \end{equation}
 Der direkte Koeffizientenvergleich von \glref{eq:I_6_taylor_rk} mit \glref{eq:I_6_taylor_exact} liefert den folgenden Satz, der f\"ur beliebige Dimension $d \ge 1$ g\"ultig bleibt (da die nichtlinearen Elementardifferentiale $f$, $f_y f$, $f_{yy}(f,f)$ und $f_y^2 f$ linear unabh\"angig sind \cite{hairer1993nonstiff}).
@@ -175,7 +177,8 @@ F\"ur die eingebettete Regel $\statevec{b}^{[2]}$ ergibt sich $\sum b_i^{[2]} = 
 
 Das Standardverfahren f\"ur glatte, nichtsteife Probleme ist das vielfach bew\"ahrte siebenstufige Paar \texttt{DP5(4)} \cite{dormand1980dp54}, das in \texttt{argesim\_benchmarks/solvers/explicit.py} als \texttt{rk45} (und in SciPy als \texttt{RK45}) implementiert ist. Es verwendet sieben Stufen bei FSAL ($6$ effektive Auswertungen pro akzeptiertem Schritt, Ersparnis $1/7 \approx 14{,}3\,\%$ gegen\"uber $7N$):
 \begin{equation}
-  \renewcommand{\arraystretch}{1.15}
+  \setlength{\arraycolsep}{2.5pt}
+  \renewcommand{\arraystretch}{1.25}
   \begin{array}{c|rrrrrrr}
     0 & 0 & & & & & & \\
     1/5 & 1/5 & & & & & & \\
@@ -271,7 +274,7 @@ Um den Unterschied zwischen lokalem Schrittfehler und globalem Endfehler an eine
 \end{equation}
 w\"ahrend ein neutraler Verst\"arkungsfaktor $1{,}0$ bereits $10\cdot 10^{-4} = 10^{-3}$ erg\"abe. Bei wechselnden Vorzeichen k\"onnen sich Beitr\"age teilweise aufheben; das eingestellte Toleranzbudget $\atol, \rtol$ steuert stets nur den lokalen Sch\"atzer, nicht unmittelbar die akkumulierte Summe~\eqref{eq:I_6_ten_steps}.
 
-Ebenso wichtig ist die Kenntnis des reellen Stabilit\"atsintervalls der fortgeschriebenen Komponente. F\"ur eine abklingende Mode $\tdot{y} = -a y$ ($a > 0$) bleibt $R_3(-x)$ mit $x = a\hstep$ genau dann im Betrag unter $1$, wenn $x^3 - 3x^2 + 6x - 12 \le 0$, also f\"ur $0 \le a\hstep \le x_3 \approx 2{,}512745$. F\"ur \texttt{RK4} lautet das Polynom $R_4(z) = 1 + z + z^2/2 + z^3/6 + z^4/24$; aus $R_4(-x) - 1 = \frac{x}{24}(x^3 - 4x^2 + 12x - 24) = 0$ folgt die Grenze $x_4 \approx 2{,}785294$ (und auf der imagin\"aren Achse $\abs{R_4(\mathrm{i}\eta)}^2 - 1 = \eta^6(\eta^2-8)/576 \le 0$ f\"ur $\abs{\angfreq \hstep} \le 2\sqrt{2}$). F\"ur \texttt{DP5(4)} gilt entsprechend $x_5 \approx 3{,}306568$.
+Ebenso wichtig ist die Kenntnis des reellen Stabilit\"atsintervalls der fortgeschriebenen Komponente. F\"ur eine abklingende Mode $\tdot{y} = -a y$ ($a > 0$) bleibt $R_3(-x)$ mit $x = a\hstep$ genau dann im Betrag h\"ochstens $1$, wenn $x^3 - 3x^2 + 6x - 12 \le 0$, also f\"ur $0 \le a\hstep \le x_3 \approx 2{,}512745$. F\"ur \texttt{RK4} lautet das Polynom $R_4(z) = 1 + z + z^2/2 + z^3/6 + z^4/24$; aus $R_4(-x) - 1 = \frac{x}{24}(x^3 - 4x^2 + 12x - 24) = 0$ folgt die Grenze $x_4 \approx 2{,}785294$ (und auf der imagin\"aren Achse $\abs{R_4(\mathrm{i}\eta)}^2 - 1 = \eta^6(\eta^2-8)/576 \le 0$ f\"ur $\abs{\angfreq \hstep} \le 2\sqrt{2}$). F\"ur \texttt{DP5(4)} gilt entsprechend $x_5 \approx 3{,}306568$.
 
 Zwischen den akzeptierten Schrittgrenzen $t_n$ und $t_{n+1} = t_n + \hstep$ erzeugt ein Solver eine \emph{dichte Ausgabe} (\emph{dense output}), damit Ereignisse lokalisiert oder Messgitter ohne Neuberechnung bedient werden k\"onnen. Mit der normierten Zeitkoordinate $\theta = (t - t_n)/\hstep \in [0, 1]$ konstruieren wir aus den Randwerten $\statevec{y}_n, \statevec{y}_{n+1}$ und den Randsteigungen $\statevec{f}_n = \statevec{f}(t_n, \statevec{y}_n)$, $\statevec{f}_{n+1} = \statevec{f}(t_{n+1}, \statevec{y}_{n+1})$ das kubische Hermite-Polynom:
 \begin{equation}
@@ -288,13 +291,15 @@ mit den kubischen Basispolynomen
 \]
 Bei exakten Randdaten gilt f\"ur den maximalen Interpolationsrest einer viermal stetig differenzierbaren Bahn $\norm{\statevec{y}(t) - \statevec{p}(\theta)}_\infty \le \frac{\hstep^4}{384}\max_{[t_n,t_{n+1}]}\norm{\statevec{y}^{(4)}}_\infty$. F\"ur \texttt{DP5(4)} nutzt SciPys \texttt{RK45} stattdessen eine eigene kontinuierliche Erweiterung vierten Grades. Beachten wir jedoch auch die geometrische Warnung: Selbst ein lokal kubisches Hermite-Polynom kann zwischen monoton steigenden Randwerten durchh\"angen oder \"uberschwingen! W\"ahlen wir etwa $y_0 = 0, y_1 = 1$ mit den Randsteigungen $\hstep f_0 = 4, \hstep f_1 = 4$, ergibt \glref{eq:I_6_hermite} $p(\theta) = 4\theta - 9\theta^2 + 6\theta^3$, was in der Mitte die negative Steigung $\sprime{p}(1/2) = -1/2$ erzeugt.
 
-\bookfigure[0.96]{../../figures/band1/fig_I_06c_hermite_overshoot_v11.pdf}{Kubische Hermite-Interpolation (\glref{eq:I_6_hermite}) und nicht-monotones \"Uberschwingen. \textbf{A:}~Kubische Hermite-Basisfunktionen $H_{00}, H_{10}, H_{01}, H_{11}$. \textbf{B:}~Nichtmonotonie trotz steigender R\"ander bei steilen Randsteigungen $\hstep f_0 = \hstep f_1 = 4$ ($y_0 = 0, y_1 = 1$, Sattel mit $\sprime{p}(1/2) = -1/2$).}{fig:I_06c_hermite_v11}
+\bookfigure[0.96]{../../figures/band1/fig_I_06c_hermite_overshoot_v11.pdf}{Kubische Hermite-Interpolation (\glref{eq:I_6_hermite}) und nicht-monotones \"Uberschwingen. \textbf{A:}~Kubische Hermite-Basisfunktionen $H_{00}, H_{10}, H_{01}, H_{11}$. \textbf{B:}~Nichtmonotonie trotz steigender R\"ander bei steilen Randsteigungen $\hstep f_0 = \hstep f_1 = 4$ ($y_0 = 0, y_1 = 1$, Wendepunkt mit $\sprime{p}(1/2) = -1/2$).}{fig:I_06c_hermite_v11}
 
-\bookfigure[0.96]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Basispolynome $H_{00}, H_{10}, H_{01}, H_{11}$ f\"ur dichte Ausgabe.}{fig:I_06_principles_v11}
+\bookfigure[0.96]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Interpolation $p(\theta)$ samt Sekante und Mittensteigung f\"ur dichte Ausgabe.}{fig:I_06_principles_v11}
 
 \bookfigure[0.96]{../../figures/band1/fig_I_06_adaptive_rk.pdf}{Geometrie, Schrittweitenregelung und Work-Precision adaptiver Runge-Kutta-Verfahren am exzentrischen Kepler-Orbit ($e = 0{,}65$, Periode $T = 2\pi$). \textbf{A:}~Logarithmischer Verlauf der akzeptierten Schrittweiten $h_k$ f\"ur \texttt{RK23} (\texttt{BS3(2)}) und \texttt{RK45} (\texttt{DP5(4)}). \textbf{B:}~Konfigurationsraum $(q_x, q_y)$ mit automatischer Verdichtung der \texttt{RK45}-St\"utzstellen am kr\"ummungsreichen Perihel und weiten Schritten am Aphel. \textbf{C:}~Aufwands-Genauigkeits-Vergleich (RHS-Auswertungen gegen Perioden-Endfehler $\normt{\statevec{y}(2\pi)-\statevec{y}(0)}{2}$) zwischen \texttt{RK4} mit fester Schrittweite und den adaptiven Verfahren \texttt{RK23} sowie \texttt{RK45} mit FSAL.}{fig:I_06}
 
 % =============================================================================
+\FloatBarrier
+\needspace{5\baselineskip}
 \section{Durchgerechnete Zahlenbeispiele}
 \label{sec:I_6_beispiele}
 % =============================================================================
@@ -316,7 +321,7 @@ Die Paardifferenz betr\"agt $\delta = y^{[3]} - y^{[2]} = 0{,}00213333$. Die Tol
 \[
   s = 10^{-3} + 10^{-3}\cdot\max(1{,}0;\; 0{,}43466667) = 0{,}002.
 \]
-Damit erhalten wir das normierte Fehlerma{\ss} $E_0 = \abs{\delta}/s = 0{,}00213333 / 0{,}002 = 1{,}066667 > 1$. Der Schrittvorschlag wird \emph{verworfen}; $(t_0, y_0, k_1)$ bleiben unver\"andert! Die neue Versuchsschrittweite folgt aus dem I-R\"uckzug ($q = 3$):
+Damit erhalten wir das normierte Fehlerma{\ss} \mbox{$E_0 = \abs{\delta}/s = 0{,}00213333 / 0{,}002 = 1{,}066667 > 1$}. Der Schrittvorschlag wird \emph{verworfen}; $(t_0, y_0, k_1)$ bleiben unver\"andert! Die neue Versuchsschrittweite folgt aus dem I-R\"uckzug ($q = 3$):
 \[
   \hstep_{\mathrm{neu}} = 0{,}4\,\unit{s}\cdot\max\!\Bigl(0{,}2,\;\min\bigl(0{,}9,\; 0{,}9\cdot 1{,}066667^{-1/3}\bigr)\Bigr)
   = 0{,}4\cdot 0{,}880845\,\unit{s} \approx 0{,}352338\,\unit{s}.
@@ -341,7 +346,7 @@ und die FSAL-Steigung $k_1^{\mathrm{neu}} = k_4 = -1{,}33866667\,\unit{s}^{-1}$ 
 gegen\"uber exakt $\mathrm{e}^{-0{,}2} \approx 0{,}81873075$ (Abweichung $\scinum{5{,}97}{-4}$ --- getragen vom Gitterfehler am Endpunkt $t_1 = 0{,}2\,\unit{s}$, w\"ahrend der reine Interpolationsrest $\frac{\hstep^4}{384}\cdot 16 = \scinum{6{,}67}{-5}$ um eine Gr\"o{\ss}enordnung kleiner ist).
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}[Unabh\"angige Fehlerschranke ohne geschlossene Formel (Riccati-Airy-Pr\"ufwagen)]
+\begin{rechenbeispiel}[Unabh\"angige Fehlerschranke ohne geschlossene Formel \mbox{(Riccati-Airy-Pr\"ufwagen)}]
 \label{bsp:I_6_riccati}
 Ein Pr\"ufwagen der Masse $1\,\unit{kg}$ f\"ahrt aus der Ruhe ($v(0)=0$) an. Seine Zugkraft steigt linear mit $1\,\unit{N/s}$, der quadratische Luftwiderstand betr\"agt $c v\abs{v}$ mit $c = 1\,\unit{kg/m}$. Nach einer Sekunde soll eine Freigabe erfolgen, falls $v(1) > 0{,}48\,\unit{m/s}$. Ohne Widerstand erg\"abe die Dreiecksfl\"ache unter $t$ eine Geschwindigkeit von $0{,}5\,\unit{m/s}$ und w\"urde den Schalter f\"alschlich bet\"atigen.
 
@@ -349,7 +354,7 @@ In SI-Ma{\ss}zahlen gilt f\"ur nichtnegatives $v$: $\tdot{v} = t - v^2$, $v(0) =
 \[
   a_0 = 1, \qquad a_k = \frac{a_{k-1}}{3k(3k-1)} \qquad (k \ge 1),
 \]
-also $a_1 = 1/6$, $a_2 = 1/180$, $a_3 = 1/12960$ usw. Summieren wir die Partialsummen bei $t=1$ exakt bis $K=6$ ($W = \sum_{k=0}^6 a_k$, $D = \sum_{k=1}^6 3k a_k$), so ist jeder folgende Quotient $a_{k+1}/a_k < 1/2$ und die Restsumme durch eine geometrische Reihe mit Faktor $1/2$ beschr\"ankt:
+also $a_1 = 1/6$, $a_2 = 1/180$, $a_3 = 1/12960$ usw. Summieren wir die Partialsummen bei $t=1$ exakt bis $K=6$ ($W = \sum_{k=0}^6 a_k$, $D = \sum_{k=1}^6 3k a_k$), so ist jeder folgende Quotient \mbox{$a_{k+1}/a_k < 1/2$} und die Restsumme durch eine geometrische Reihe mit Faktor $1/2$ beschr\"ankt:
 \[
   \frac{D}{W + 2a_7} \le v(1) \le \frac{D + 42 a_7}{W}.
 \]
@@ -376,13 +381,14 @@ Die exakte Bruchrechnung liefert $0{,}455544526\ldots\,\unit{m/s}$ auf besser al
           Setze $t_{\mathrm{alt}} \leftarrow t$, $\statevec{y}_{\mathrm{alt}} \leftarrow \statevec{y}$, $t \leftarrow \min(\tend, t + \hstep)$, $\statevec{y} \leftarrow \statevec{y}_{\mathrm{neu}}$, $n_{\mathrm{acc}} \leftarrow n_{\mathrm{acc}} + 1$.
           Setze $\statevec{k}_{\mathrm{end}} \leftarrow \statevec{k}_s$ (falls FSAL) bzw.\ $\statevec{k}_{\mathrm{end}} \leftarrow \statevec{f}(t, \statevec{y})$ (falls nicht-FSAL), protokolliere $(t_{\mathrm{alt}}, \hstep, \statevec{y}_{\mathrm{alt}}, \statevec{y}, \statevec{k}_1, \statevec{k}_{\mathrm{end}})$ f\"ur dichte Ausgabe und \"ubernimm $\statevec{k}_1 \leftarrow \statevec{k}_{\mathrm{end}}$.
           Aktualisiere $\hstep$ nach PI-Regel~\eqref{eq:I_6_pi_controller} und $E_{\mathrm{alt}} \leftarrow \max(E, 10^{-14})$.
+    \needspace{4\baselineskip}
     \item \textbf{Sonst ($E > 1$, Schritt abgelehnt):}
-          Erh\"ohe Ablehnungsz\"ahler $n_{\mathrm{rej}} \leftarrow n_{\mathrm{rej}} + 1$; belasse $t, \statevec{y}, \statevec{k}_1, E_{\mathrm{alt}}$ unver\"andert und verkleinere $\hstep \leftarrow \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E^{-1/q}))$.
+          Erh\"ohe Ablehnungsz\"ahler $n_{\mathrm{rej}} \leftarrow n_{\mathrm{rej}} + 1$; belasse $t, \statevec{y}, \statevec{k}_1, E_{\mathrm{alt}}$ unver\"andert und verkleinere \mbox{$\hstep \leftarrow \hstep \cdot \max\bigl(0{,}2,\; \min\bigl(0{,}9,\; 0{,}9\,E^{-1/q}\bigr)\bigr)$}.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
 
-Das folgende Python-Listing zeigt den praktischen Einsatz der adaptiven Verfahren \texttt{rk23} und \texttt{rk45} aus \texttt{argesim\_benchmarks} (\texttt{solvers/explicit.py} bzw.\ \texttt{embedded23.py}, die eine robuste I-Schrittweitenregelung nach \glref{eq:I_6_i_controller} verwenden) inklusive Auswertung und Pr\"ufung der kubischen Hermite-Ausgabe~\eqref{eq:I_6_hermite} an jeder Schrittmitte.
+Das folgende Python-Listing zeigt den praktischen Einsatz der adaptiven Verfahren \texttt{rk23} und \texttt{rk45} aus \texttt{argesim\_benchmarks} (\texttt{solvers/embedded23.py} f\"ur \texttt{rk23} bzw.\ \texttt{solvers/explicit.py} f\"ur \texttt{rk45}, die eine robuste I-Schrittweitenregelung nach \glref{eq:I_6_i_controller} verwenden) inklusive Auswertung und Pr\"ufung der kubischen Hermite-Ausgabe~\eqref{eq:I_6_hermite} an jeder Schrittmitte.
 
 \begin{lstlisting}[language=Python,caption={Aufruf von \texttt{rk45} und \texttt{rk23} aus \texttt{argesim\_benchmarks} sowie Pr\"ufung der kubischen Hermite-Ausgabe.}]
 from math import exp
@@ -423,7 +429,7 @@ print(f"DP54: steps={res_45.stats.accepted_steps}, rej={res_45.stats.rejected_st
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: Adaptive Paare und Taylor-Budgetpr\"ufung]
-Das eigenst\"andige Laborexperiment liegt unter \texttt{labs/core\_bachelor/experiments/beispiele/rk\_adaptiv.py} (mit PI-Schrittweitenregler nach \glref{eq:I_6_pi_controller}) und l\"asst sich direkt mit \texttt{python3 rk\_adaptiv.py} (sowie innerhalb der Gesamtlaborpr\"ufung \texttt{python3 labs/core\_bachelor/evaluate.py}) ausf\"uhren.
+Das eigenst\"andige Laborexperiment liegt unter \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{rk\_adaptiv.py}} (mit PI-Schrittweitenregler nach \glref{eq:I_6_pi_controller}) und l\"asst sich direkt mit \texttt{python3 rk\_adaptiv.py} (sowie innerhalb der Gesamtlaborpr\"ufung \texttt{python3 \mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{evaluate.py}}) ausf\"uhren.
 
 Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ mit Anfangsschritt $\hstep_0 = 0{,}8\,\unit{s}$, $\atol = 10^{-9}$ und $\rtol = 10^{-6}$ ergeben sich sowohl f\"ur das PI-gesteuerte Laborskript (\texttt{rk\_adaptiv.py}) als auch f\"ur den I-gesteuerten Paketl\"oser aus Listing~6.1 (\texttt{argesim\_benchmarks.solvers}) folgende reproduzierbare Messwerte:
 \begin{center}

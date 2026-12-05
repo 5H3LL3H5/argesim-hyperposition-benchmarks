@@ -587,7 +587,7 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
     # Early-time inset using actual RK45 samples in [0, 0.005] showing fast f(s) decay
     mask_early = t_c01 <= 0.005
     if int(np.sum(mask_early)) >= 5:
-        ax_ins = ax_c.inset_axes([0.52, 0.17, 0.44, 0.31])
+        ax_ins = ax_c.inset_axes([0.52, 0.27, 0.44, 0.25])
         ax_ins.patch.set_facecolor("white")
         ax_ins.patch.set_alpha(0.96)
         ax_ins.plot(t_c01[mask_early] * 1e3, f_vals[mask_early], color=PALETTE["orange"], lw=1.5)
@@ -713,23 +713,32 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     f_c = np.array([s[2] for s in res_default.states])
     total_li = 3.0 * r_c + 2.0 * m_c + f_c
 
-    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(s)$ (R-Zentren, 3-atomig)")
-    ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\cdot m(s)$ (Dimere)")
-    ax_c.plot(t_c, 10.0 * f_c, color=PALETTE["orange"], lw=1.6, ls="-.", label="$10\\cdot f(s)$ (F-Zentren, $\\to 0$)")
+    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(s)$ (3-atomig)")
+    ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\,m(s)$ (Dimere)")
+    ax_c.plot(t_c, 10.0 * f_c, color=PALETTE["orange"], lw=1.6, ls="-.", label="$10\\,f(s) \\to 0$")
     ax_c.plot(
         t_c,
         total_li,
         color=PALETTE["ink"],
         ls="--",
         lw=1.5,
-        label="Bilanzsumme $3r + 2m + f$ (ohne Strahlung)",
+        label="$3r + 2m + f$ (ohne Bestr.)",
     )
+    ax_c.axhline(
+        0.0,
+        color=PALETTE["slate"],
+        ls=":",
+        lw=1.4,
+        zorder=2,
+        label="Stat. Gleichgewicht ($P=0$): $0$",
+    )
+    ax_c.scatter([10.0], [0.0], color=PALETTE["slate"], marker="D", s=26, zorder=5, clip_on=False)
     ax_c.set_title("LB-03: Stoffmengenbilanz im Lithium-Cluster ohne Bestrahlung (ARGESIM C01)", fontsize=9.5)
     ax_c.set_xlabel("Dimensionslose Zeit $s$ [-]")
     ax_c.set_ylabel("Teilchenzahl / skalierte Gr\u00f6\u00dfe [-]")
     ax_c.set_xlim(0.0, 10.0)
-    ax_c.set_ylim(0.0, 315.0)
-    _place_external_legend(ax_c, ncol=2, fontsize=7.2, y_anchor=-0.31)
+    ax_c.set_ylim(-6.0, 315.0)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.0, y_anchor=-0.31)
     format_de_axis(ax_c)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
@@ -842,12 +851,14 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
         color=PALETTE["navy"],
         s=36,
         zorder=5,
+        clip_on=False,
         label="Abtastpunkte ($f_{\\mathrm{s}} = 10$ Hz $< 2f$)",
     )
     ax_c.set_title("Abtasttheorem nach Nyquist-Shannon: Aliasing-Effekt", fontsize=9.5)
     ax_c.set_xlabel("Zeit $t$ [s]")
     ax_c.set_ylabel("Amplitude $y$ [-]")
-    ax_c.set_xlim(0.0, 1.0)
+    ax_c.set_xlim(-0.03, 1.03)
+    ax_c.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax_c.set_ylim(-1.25, 1.25)
     _place_external_legend(ax_c, ncol=3, fontsize=7.2, y_anchor=-0.31)
     format_de_axis(ax_c)
@@ -950,12 +961,14 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
     )
     ax_b.plot(np.degrees(phi_grid), -sep, color=PALETTE["orange"], lw=1.6, ls="--")
 
-    for idx, (phi_init, v_init) in enumerate(((0.9, 0.0), (2.2, 0.0), (-4.4, 7.2), (4.4, -7.2))):
+    for idx, (phi_init, v_init, t_end) in enumerate(
+        ((0.9, 0.0, 2.13), (2.2, 0.0, 2.89), (-4.4, 7.2, 2.4), (4.4, -7.2, 2.4))
+    ):
         ivp = InitialValueProblem(
             lambda _t, s: (s[1], -(g_acc / length) * math.sin(s[0])),
             0.0,
             (phi_init, v_init),
-            2.4,
+            t_end,
             name="pend-phase",
             autonomous=True,
         )

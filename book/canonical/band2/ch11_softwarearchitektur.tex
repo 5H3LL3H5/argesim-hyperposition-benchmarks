@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
+\chapter[Softwarearchitektur und Schnittstellen]{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
 \label{ch:II_1}
 
 \begin{leitfrage}[Leitfrage des Kapitels]
@@ -342,13 +342,13 @@ Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als 
     Python \texttt{rk45} (zustandslos) & $50$ & $10$ & $361$ & $1{,}243\cdot 10^{-6}$ & \texttt{PASS} \\
     Python \texttt{rk45} (Bug-Z\"ahler) & $1154$ & $7$ & $6967$ & $9{,}713\cdot 10^{-1}$ & Vertragsbruch \\
     Python \texttt{rk4} ($\hstep=0{,}01$, Anh.~C) & $100$ & $0$ & $400$ & $3{,}67\cdot 10^{-10}$ & $\le 2{,}67\cdot 10^{-9}$ \\
-    C++20 \texttt{rhs\_vertrag --self-check} & $3$ Tests & --- & --- & $0$ Heap-Allocs & \texttt{ode\_ok=1 dae\_ok=1} \\
-    C++20 \texttt{rhs\_vertrag --bench} & $10^6$ & --- & $10^6$ & $0$ Heap-Allocs & $3{,}52\cdot 10^{8}\unit{Eval/s}$ \\
+    C++20 \texttt{rhs\_vertrag --self-check} & $3$ Tests & --- & --- & $0$ erfasste \texttt{new}-Aufrufe & \texttt{ode\_ok=1 dae\_ok=1} \\
+    C++20 \texttt{rhs\_vertrag --bench} & $10^6$ & --- & $10^6$ & $0$ erfasste \texttt{new}-Aufrufe & $3{,}52\cdot 10^{8}\unit{Eval/s}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Das C++20-Benchmark erreicht bei vollst\"andig gepr\"ufter Null-Allokation \"uber $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) --- ein direkter Beleg daf\"ur, dass strenge Schnittstellenvertr\"age nicht bremsen, sondern durch \texttt{std::span} und fehlende Heap-Allokationen maximale Leistung erst erm\"oglichen.
+Der dokumentierte Lauf erreicht rund $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) bei $0$ erfassten \texttt{new}-Aufrufen --- ein direkter Beleg daf\"ur, dass strenge \texttt{std::span}-Schnittstellenvertr\"age ohne gew\"ohnliche \texttt{new}-Allokationen im Messbereich arbeiten.
 
 % =============================================================================
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}

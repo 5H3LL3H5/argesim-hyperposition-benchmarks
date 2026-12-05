@@ -32,7 +32,7 @@ f\"ur alle beobachteten Zielgr\"o{\ss}en $Q_j$ mit unabh\"angiger Referenz $Q_j^
 \begin{satzbox}[Budget- und Gewichtsumkehr von Solver-Ranglisten]
 \label{satz:III_12_ranking_reversal}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Nenner-Effekt durch Abbr\"uche:} Scheiden L\"aufe durch Zeitlimits oder Solverabbr\"uche aus, liefern Erfolgsquoten bez\"uglich \emph{begonnener} L\"aufe ($224/456 = 49{,}1\,\%$) und bez\"uglich \emph{numerisch abgeschlossener} L\"aufe ($224/350 = 64{,}0\,\%$) grundverschiedene Aussagen; beide Nenner geh\"oren ins Protokoll.
+  \item \textbf{Nenner-Effekt durch Abbr\"uche:} Scheiden L\"aufe durch Zeitlimits oder Solverabbr\"uche aus, liefern Erfolgsquoten bez\"uglich \emph{begonnener} L\"aufe ($224/456 = 49{,}1\,\%$) und bez\"uglich \emph{nach dem Fehlerbudget bewerteter} L\"aufe ($224/350 = 64{,}0\,\%$) grundverschiedene Aussagen; beide Nenner geh\"oren ins Protokoll.
   \item \textbf{Aufgabengewichte:} Bewerten zwei qualifizierte Solver $A$ und $B$ zwei Aufgaben mit relativen Kostenfaktoren $(1, 3)$ bzw.\ $(2, 1)$ bei Aufgabengewichten $p \in [0, 1]$ und $1 - p$, betragen die gewichteten Kostenfaktoren $C_A(p) = 3 - 2p$ und $C_B(p) = 1 + p$. Bei identischer Trefferzahl schl\"agt $A$ genau dann $B$, wenn $p > 2/3$ gilt; f\"ur $p < 2/3$ kehrt sich die Rangliste um.
 \end{enumerate}
 \end{satzbox}
@@ -49,7 +49,7 @@ Um feste Solverkonfigurationen $s$ \"uber eine ganze Aufgabenmenge $P$ ($|P| = 8
   \dolanmore = \frac{1}{\abs{P}} \sum_{p \in P} \mathbf{1}\{r_{p,s} \le \tau\}, \qquad \tau \ge 1.
   \label{eq:III_12_dolan_more}
 \end{equation}
-Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schnellsten (inklusive Gleichstand) ist; f\"ur $\tau \to \infty$ misst $\rho_s(\infty)$ die gesamte Zuverl\"assigkeit. Erg\"anzend identifizieren Arbeits-Fehler-Diagramme (\emph{Work-Precision Diagrams}) die nichtdominierten Punkte der Pareto-Front: Eine Konfiguration liegt auf der Pareto-Front, wenn keine andere zugleich h\"ochstens ebenso gro{\ss}en Fehler und h\"ochstens ebenso gro{\ss}e Laufzeit bei strikter Verbesserung in mindestens einer der beiden Gr\"o{\ss}en besitzt.
+Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schnellsten (inklusive Gleichstand) ist; f\"ur $\tau \to \infty$ misst $\lim_{\tau\to\infty}\rho_s(\tau)$ die gesamte Zuverl\"assigkeit. Erg\"anzend identifizieren Arbeits-Fehler-Diagramme (\emph{Work-Precision Diagrams}) die nichtdominierten Punkte der Pareto-Front: Eine Konfiguration liegt auf der Pareto-Front, wenn keine andere zugleich h\"ochstens ebenso gro{\ss}en Fehler und h\"ochstens ebenso gro{\ss}e Laufzeit bei strikter Verbesserung in mindestens einer der beiden Gr\"o{\ss}en besitzt.
 
 % =============================================================================
 \section{Geometrische Intuition: Die Methodenwahl-Landkarte}
@@ -69,6 +69,8 @@ Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schne
   \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, Kalman-Beobachter und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
 \end{itemize}
 
+\FloatBarrier
+\needspace{12\baselineskip}
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_12_handrechnung}
@@ -85,11 +87,10 @@ $A = (0{,}3;\, 0{,}018;\, 90)$, $B = (0{,}6;\, 0{,}002;\, 40)$, $C = (0{,}4;\, 0
 
 \medskip\noindent
 \textbf{2. Leistungsprofil~\eqref{eq:III_12_dolan_more} auf vier Aufgaben:} Verfahren~$X$ habe die Laufzeiten $(1,\, 2,\, \text{Ausfall},\, 3)$, Verfahren~$Y$ die Laufzeiten $(2,\, 2,\, 4,\, 6)$. Die besten erfolgreichen Zeiten je Spalte sind $m = (1, 2, 4, 3)$. Damit ergeben sich die Verh\"altnisse $r_{\cdot, X} = (1,\, 1,\, \infty,\, 1)$ und $r_{\cdot, Y} = (2,\, 1,\, 1,\, 2)$:
-\[
-  \rho_X(1) = \frac{3}{4} = 0{,}75, \quad \rho_X(1{,}5) = 0{,}75, \quad \rho_X(\infty) = 0{,}75;
-  \qquad
-  \rho_Y(1) = \frac{2}{4} = 0{,}50, \quad \rho_Y(2) = \frac{4}{4} = 1{,}00.
-\]
+\begin{align*}
+  \rho_X(1) &= \frac{3}{4} = 0{,}75, & \rho_X(1{,}5) &= 0{,}75, & \lim_{\tau\to\infty}\rho_X(\tau) &= 0{,}75, \\
+  \rho_Y(1) &= \frac{2}{4} = 0{,}50, & \rho_Y(2) &= \frac{4}{4} = 1{,}00.
+\end{align*}
 Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsichtlich Gesamtzuverl\"assigkeit l\"ost jedoch $Y$ $100\,\%$ aller Aufgaben, w\"ahrend $X$ bei $75\,\%$ verharrt.
 
 \medskip\noindent
@@ -121,7 +122,7 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 #    ARGESIM_SCIML_PYTHON=.venv-sciml/bin/python python3 \
 #      -m argesim_benchmarks.experiments.sciml_operator_study
 #    python3 -m argesim_benchmarks.experiments.mpc_crane_study
-# 3. Pruefen der 6 Qualitaetsgatter (fast, numerical, laboratory, scientific, publication):
+# 3. Pruefen der 6 Qualitaetsgatter (fast, numerical, laboratory, scientific, publication, extended_research):
 #    python3 scripts/run_quality_gates.py --gate fast
 #    python3 scripts/verify_traceability.py
 # 4. Transferatlas und Entscheidungsmatrix ueber 28 Aufgaben & 7 Kerne:
@@ -134,12 +135,12 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 % =============================================================================
 
 \begin{laborbox}[Synthese 1: Die vollst\"andige Acht-F\"alle-Matrix (456 Konfigurationen), 138/520-Studien und Transferatlas]
-Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uft $18$ QSS-Verfahren ($3$ Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$) sowie $3$ zeitgesteuerte Kontrollen (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) auf acht definierten Modellfenstern ($8 \times 57 = 456$ L\"aufe; \texttt{extension.csv}):
+Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uft $18$ QSS-Verfahren ($3$ Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$) sowie $3$ zeitgesteuerte Kontrollen (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) auf acht definierten Modellfenstern ($8 \times 57 = 456$ L\"aufe; \texttt{kontakt\_v919/extension.csv}, Bucharchiv SHA-256 \texttt{56d65b536115...}, in \texttt{labs/\allowbreak qss\_pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}):
 
 \begin{center}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\linewidth}{@{}lrrrrrrrrX@{}}
+\begin{tabularx}{\linewidth}{@{}lrrrrrrrr>{\raggedright\arraybackslash}X@{}}
   \toprule
   \textbf{Verfahren} & \textbf{C03} & \textbf{C05} & \textbf{C07} & \textbf{C09} & \textbf{C11} & \textbf{C12} & \textbf{C13} & \textbf{C21} & \textbf{Summe / Hinweis} \\
   \midrule
@@ -157,7 +158,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uf
 \end{tabularx}
 \end{center}
 
-\textbf{Gesamtbilanz der vier Studienreihen und des Transferatlas (\texttt{labs/transferatlas/}):}
+\noindent\textbf{Gesamtbilanz der vier Studienreihen und des Transferatlas\\(\texttt{labs/transferatlas/}):}
 \begin{itemize}
   \item \textbf{456er-Archiv:} $224$ bestanden ($49{,}1\,\%$ aller begonnenen, $64{,}0\,\%$ der $350$ numerisch bewerteten L\"aufe), $126$ Budget verfehlt, $13$ falsche Beobachtungszahl, $81$ Zeitlimit, $12$ Solverfehler. Auf \textbf{C05} bestehen $0/57$ unter der regul\"aren Zeit- und Toleranzkonfiguration (erst mit $\mathrm{rtol}=10^{-5}$ bzw.\ $10^{-7}$ liefern \texttt{Radau~IIA} Score $0{,}00630$ / $5{,}07\cdot 10^{-5}$, \texttt{ESDIRK32} $0{,}0889$ / $9{,}47\cdot 10^{-4}$ und \texttt{BDF} $0{,}1755$ / $0{,}00693$ in der 138er-Steifigkeitsstudie, w\"ahrend \texttt{RK23} dreimal das Zeitlimit rei{\ss}t).
   \item \textbf{Leave-One-Model-Out (LOMO) auf 17 gemeinsamen Einstellungen:} In allen 8 Faltungen w\"ahlt die Regel \texttt{RK45} und besteht auf $7/8$ ungesehenen Modellen --- sie scheitert allein am steifen Schaltmodell C05 ($50\,300$ vs.\ $148$/$89$ RHS-Aufrufe bei \texttt{Radau}/\texttt{BDF} auf der steifen Gegenprobe!).

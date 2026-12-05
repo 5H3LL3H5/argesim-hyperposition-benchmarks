@@ -24,7 +24,7 @@ Band~II dieses Lehrwerks macht diese unsichtbare Schicht zwischen Mathematik und
 
 Die zw\"olf Kapitel von Band~II gliedern sich in zwei eng verzahnte Schwerpunkte:
 \begin{enumerate}
-  \item \textbf{Kontinuierliche, algebraische und hybride Zeitintegrationskerne (\kapref{ch:II_1}--\kapref{ch:II_6}):}
+  \item \textbf{Kontinuierliche, algebraische und hybride Zeitintegrationskerne (\mbox{\kapref{ch:II_1}--\kapref{ch:II_6}}):}
   \begin{itemize}
     \item \emph{\kapref{ch:II_1}:} Softwarearchitektur, \emph{Separation of Concerns}, zustandslose vs.\ zustandsbehaftete RHS-Vertr\"age in Python und C++20 (\texttt{rhs\_vertrag.cpp}), Null-Allokations-Pr\"ufung und Event-Protokolle.
     \item \emph{\kapref{ch:II_2}:} Implementierung klassischer und adaptiver ODE-Solver, FSAL-Stufen\-wieder\-ver\-wen\-dung, Toleranzskalierung, Schrittablehnung, PI-Schritt\-weiten\-regler sowie kubische Hermite-Ausgabe inklusive Intervall- und Taylor-Rest\-schranken.
@@ -33,11 +33,11 @@ Die zw\"olf Kapitel von Band~II gliedern sich in zwei eng verzahnte Schwerpunkte
     \item \emph{\kapref{ch:II_5}:} Ereignislokalisierung, Vorzeichenwechsel-Isolierung, gesch\"utzte Brent--Dekker-Suche mit asymmetrischer ULP-Grenze (\texttt{EventBracket}), Zustandsspr\"unge, Saltation und Dimensionswechsel zwischen Modi.
     \item \emph{\kapref{ch:II_6}:} Grundlagen ereignisdiskreter Simulation (DES), atomare und gekoppelte DEVS-Formalismen, Abschluss unter Kopplung, superdichte Zeit (\texttt{HyperTime}) und deterministische Kausalketten.
   \end{itemize}
-  \item \textbf{Quantisierte Systeme, Kalender, PDES, LBM und HPC (\kapref{ch:II_7}--\kapref{ch:II_12}):}
+  \item \textbf{Quantisierte Systeme, Kalender, PDES, LBM und HPC (\mbox{\kapref{ch:II_7}--\kapref{ch:II_12}}):}
   \begin{itemize}
     \item \emph{\kapref{ch:II_7}--\kapref{ch:II_8}:} Quantized State Systems (\texttt{QSS1}--\texttt{QSS4}) mit Hysterese und DEVS-Abbildung sowie steife Varianten (\texttt{BQSS}, \texttt{CQSS}, \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{eLIQSS}, \texttt{CheQSS}, hybrides \texttt{LIQSS-BDF}).
     \item \emph{\kapref{ch:II_9}--\kapref{ch:II_10}:} Ereigniskalender (bin\"are, indizierte und $d$-\"are Heaps, Calendar/Ladder Queues, Versionierung/Lazy Cancellation) sowie parallele und verteilte Simulation (PDES) mit konservativer Lookahead- und optimistischer Time-Warp-Synchronisation.
-    \item \emph{\kapref{ch:II_11}--\kapref{ch:II_12}:} R\"aumliche PDE-\allowbreak Daten\-strukturen, Lattice-\allowbreak Boltzmann-\allowbreak Verfahren (\texttt{D2Q9}, BGK, Bounce-\allowbreak Back, Zou--He) sowie Speicherlayouts (AoS/SoA), Cache-Lokalit\"at, Vektorisierung, physische Kerne vs.\ SMT, Amdahl/Gustafson/Karp--Flatt und systematische Softwareverifikation.
+    \item \emph{\kapref{ch:II_11}--\kapref{ch:II_12}:} R\"aumliche PDE-\allowbreak Daten\-strukturen, Lattice-\allowbreak Boltzmann-\allowbreak Verfahren (\texttt{D2Q9}, BGK, Bounce-Back, Zou--He) sowie Speicherlayouts (AoS/SoA), Cache-Lokalit\"at, Vektorisierung, physische Kerne vs.\ SMT, Amdahl/Gustafson/Karp--Flatt und systematische Softwareverifikation.
   \end{itemize}
 \end{enumerate}
 
@@ -72,15 +72,19 @@ Auch Band~II verbindet organisch die aus Band~I vertraute Progression vom physik
     \bottomrule
   \end{tabularx}
 \end{table}
+\FloatBarrier
 
+\needspace{5\baselineskip}
 \section*{Lesewege, C++20-Kernels und Rechenlabore}
 \label{sec:band2_lesewege}
 
+\begin{samepage}
 Alle in Band~II gezeigten Python-Verfahren sind direkt im reinen Standardbibliothek-Kern von \texttt{argesim\_benchmarks} und \texttt{nsa\_devs} ausf\"uhrbar; zeitkritische Referenzkerne liegen zudem als eigenst\"andig kompilierbare C++20-Programme in \texttt{argesim\_benchmarks/kernels/} (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) vor. F\"ur das Studium empfehlen sich zwei Einstiege:
 \begin{itemize}
   \item \textbf{Zeitintegrator-Pfad:} \kapref{ch:II_1} $\to$ \kapref{ch:II_2} $\to$ \kapref{ch:II_3} $\to$ \kapref{ch:II_4} $\to$ \kapref{ch:II_5} vertieft die gesamte klassische ODE-, DAE- und Hybrid-Solvertechnik bis auf Produktivniveau.
   \item \textbf{Ereignis-, QSS- und HPC-Pfad:} Nach \kapref{ch:II_1} f\"uhren \kapref{ch:II_6} $\to$ \kapref{ch:II_7} $\to$ \kapref{ch:II_8} $\to$ \kapref{ch:II_9} $\to$ \kapref{ch:II_10} $\to$ \kapref{ch:II_11} $\to$ \kapref{ch:II_12} von der superdichten DEVS-Kausalit\"at \"uber QSS, Ereigniskalender und PDES bis zum parallelen D2Q9-LBM-Kernel.
 \end{itemize}
+\end{samepage}
 
 \section*{Notationskonventionen f\"ur Band~II}
 \label{sec:band2_konventionen}

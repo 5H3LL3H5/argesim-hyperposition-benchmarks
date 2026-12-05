@@ -65,6 +65,7 @@ BLUE = PALETTE["blue"]      # #0072B2
 ORANGE = PALETTE["orange"]  # #D55E00
 GREEN = PALETTE["green"]    # #009E73
 PURPLE = PALETTE["purple"]  # #CC79A7
+DARK_PURPLE = "#882255"     # High-contrast purple for small labels on light/blue backgrounds
 AMBER = PALETTE["amber"]    # #E69F00
 SKY = PALETTE["sky"]        # #56B4E9
 INDIGO = PALETTE["indigo"]  # #332288
@@ -541,7 +542,7 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.plot([95, 215], [242, 242], color=INK, lw=3.0)
     for hx in range(105, 215, 18):
         ax_a.plot([hx, hx - 10], [242, 254], color=SLATE, lw=1.6)
-    ax_a.plot([piv[0], piv[0]], [piv[1], 56.0], color=SLATE, lw=1.8, ls="--")
+    ax_a.plot([piv[0], piv[0]], [piv[1], 100.0], color=SLATE, lw=1.8, ls="--")
     # Rod and bob
     ax_a.plot([piv[0], bob[0]], [piv[1], bob[1]], color=INK, lw=3.0, zorder=4)
     ax_a.add_patch(Circle(piv, 5.5, facecolor=NAVY, edgecolor=INK, lw=1.8, zorder=5))
@@ -553,25 +554,25 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.text(piv[0] + 54, piv[1] - 58, "$\\ell$", fontsize=16.5, color=INK, ha="left", va="center")
     # Forces on bob: mg down, S along rod toward pivot, tangential -mg sin(phi)
     _draw_arrow(ax_a, bob, (bob[0], bob[1] - 68.0), color=ORANGE, lw=2.6)
-    ax_a.text(bob[0] + 10, bob[1] - 58.0, "$mg$", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    ax_a.text(bob[0] + 10, bob[1] - 42.0, "$mg$", fontsize=16.0, color=ORANGE, ha="left", va="bottom")
     ux, uy = -math.sin(phi), math.cos(phi)
     _draw_arrow(ax_a, bob, (bob[0] + 62.0 * ux, bob[1] + 62.0 * uy), color=GREEN, lw=2.6)
     ax_a.text(bob[0] + 62.0 * ux - 14, bob[1] + 62.0 * uy + 14, "$S$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
     tx, ty = -math.cos(phi), -math.sin(phi)
     _draw_arrow(ax_a, bob, (bob[0] + 58.0 * tx, bob[1] + 58.0 * ty), color=PURPLE, lw=2.6)
-    ax_a.text(bob[0] + 62.0 * tx - 6, bob[1] + 62.0 * ty - 8, "$-mg\\sin\\varphi$", fontsize=16.0, color=PURPLE, ha="right", va="top")
+    ax_a.text(bob[0] - 12.0, 46.0, "$-mg\\sin\\varphi$", fontsize=16.0, color=DARK_PURPLE, ha="right", va="top")
     ax_a.text(350, 175, "$m\\ell\\ddot{\\varphi} = -mg\\sin\\varphi$\n$\\ddot{\\varphi} + \\frac{g}{\\ell}\\sin\\varphi = 0$", fontsize=16.0, color=NAVY, ha="center", va="center",
               bbox={"boxstyle": "round,pad=0.3", "facecolor": LIGHT_BG, "edgecolor": GRID, "lw": 1.6})
 
     # Panel B: Cooling Sensor CV & Dual-Scale Clocks (g_fuehleruhr) (top-right)
     _panel_header(fig, "B", "Abk\u00fchlsensor: KV & Skalenuhren", 492, 616, w_u, h_u)
     ax_b = _add_rect_ax(fig, 492, 336, 442, 272, w_u, h_u, schematic=True)
-    _draw_box(ax_b, 16, 146, 174, 96, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, ls="--", pad=4)
-    ax_b.text(103, 212, "Sensor-KV ($C_{\\mathrm{th}}$)", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
-    ax_b.text(103, 174, "$T(t) > T_{\\mathrm{Umg}}$", fontsize=16.0, color=INK, ha="center", va="center")
-    _draw_arrow(ax_b, (194, 194), (262, 194), color=ORANGE, lw=2.8)
-    ax_b.text(270, 212, "$\\dot{Q}_{\\mathrm{aus}} = hA\\Delta T$", fontsize=16.0, color=ORANGE, ha="left", va="center")
-    ax_b.text(270, 172, "$C_{\\mathrm{th}}\\,\\mathrm{d}T/\\mathrm{d}t = -\\dot{Q}_{\\mathrm{aus}}$", fontsize=16.0, color=INK, ha="left", va="center")
+    _draw_box(ax_b, 14, 146, 152, 96, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, ls="--", pad=4)
+    ax_b.text(90, 212, "Sensor-KV ($C_{\\mathrm{th}}$)", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
+    ax_b.text(90, 174, "$T(t) > T_{\\mathrm{Umg}}$", fontsize=16.0, color=INK, ha="center", va="center")
+    _draw_arrow(ax_b, (170, 194), (218, 194), color=ORANGE, lw=2.8)
+    ax_b.text(224, 212, "$-\\dot{Q}_{\\mathrm{konv}} = \\alpha A(T - T_{\\mathrm{Umg}})$", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    ax_b.text(224, 172, "$C_{\\mathrm{th}}\\,\\mathrm{d}T/\\mathrm{d}t = \\dot{Q}_{\\mathrm{konv}}$", fontsize=16.0, color=INK, ha="left", va="center")
     # g_fuehleruhr dual-scale aligned bars (physical t, T vs dimensionless s, y)
     ax_b.text(18, 114, "Physik:", fontsize=16.0, fontweight="bold", color=INK, ha="left", va="center")
     ax_b.plot([102, 404], [114, 114], color=BLUE, lw=2.6)
@@ -594,14 +595,14 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     f0 = -0.5 * (y0_v - 20.0)
     y_eu1 = y0_v + h_step * f0
     y_ex1 = 40.0 * np.exp(-0.5 * h_step) + 20.0
-    ax_c.plot(t_grid, y_curve, color=INK, lw=2.8, label="Exakte L\u00f6sung $y(t)$")
-    ax_c.plot([0.0, h_step], [y0_v, y_eu1], "--", color=ORANGE, lw=2.8, label="Tangente: Steigung $f(t_n, y_n)$")
+    ax_c.plot(t_grid, y_curve, color=INK, lw=2.8, label="Exakte L\u00f6sung $T(t)$")
+    ax_c.plot([0.0, h_step], [y0_v, y_eu1], "--", color=ORANGE, lw=2.8, label="Tangente: Steigung $\\dot{T}(t_n)$")
     ax_c.plot([h_step, h_step], [y_eu1, y_ex1], color=BLUE, lw=3.0)
     ax_c.scatter([0.0, h_step, h_step], [y0_v, y_eu1, y_ex1], s=70, color=[INK, ORANGE, GREEN], zorder=6)
-    ax_c.text(0.02, 60.8, "$(t_n, y_n)$", fontsize=16.0, color=INK, ha="left", va="bottom")
-    ax_c.text(1.03, y_eu1 - 0.6, "$(t_{n+1}, y_{n+1})$", fontsize=16.0, color=ORANGE, ha="left", va="top")
-    ax_c.text(1.03, y_ex1 + 0.6, "$(t_{n+1}, y(t_{n+1}))$", fontsize=16.0, color=GREEN, ha="left", va="bottom")
-    ax_c.text(0.84, 36.5, "$e_{\\mathrm{lok}} = y(t_{n+1}) - y_{n+1}$", fontsize=16.0, color=BLUE, ha="center", va="top", url="ignore_data_check")
+    ax_c.text(0.02, 60.8, "$(t_n, T_n)$", fontsize=16.0, color=INK, ha="left", va="bottom")
+    ax_c.text(1.03, y_eu1 - 0.6, "$(t_{n+1}, T_{n+1})$", fontsize=16.0, color=ORANGE, ha="left", va="top")
+    ax_c.text(1.03, y_ex1 + 0.6, "$(t_{n+1}, T(t_{n+1}))$", fontsize=16.0, color=GREEN, ha="left", va="bottom")
+    ax_c.text(0.84, 36.5, "$e_{\\mathrm{lok}} = T(t_{n+1}) - T_{n+1}$", fontsize=16.0, color=BLUE, ha="center", va="top", url="ignore_data_check")
     ax_c.set_xlim(-0.08, 1.50)
     ax_c.set_ylim(31.0, 64.0)
     ax_c.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
@@ -637,7 +638,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a = _add_rect_ax(fig, 26, 360, 436, 248, w_u, h_u, schematic=True)
     _draw_box(ax_a, 118, 56, 200, 140, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, ls="--", pad=4)
     ax_a.text(218, 144, "Speicher $B(t)$", fontsize=17.0, fontweight="bold", color=NAVY, ha="center", va="center")
-    ax_a.text(218, 102, "Quelle $\\Sigma_B$", fontsize=16.5, color=PURPLE, ha="center", va="center")
+    ax_a.text(218, 102, "Quelle $\\Sigma_B$", fontsize=16.5, color=DARK_PURPLE, ha="center", va="center")
     _draw_arrow(ax_a, (24, 126), (110, 126), color=GREEN, lw=2.8)
     ax_a.text(64, 150, "$\\dot{B}_{\\mathrm{ein}}$", fontsize=17.0, color=GREEN, ha="center", va="bottom")
     _draw_arrow(ax_a, (326, 126), (414, 126), color=ORANGE, lw=2.8)
@@ -715,23 +716,31 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_d.text(228, 248, "$+x_c$", fontsize=16.0, color=INK, ha="left", va="center")
     _draw_arrow(ax_d, (186, 204), (248, 204), color=ORANGE, lw=2.4)
     ax_d.text(254, 202, "$f_c$", fontsize=16.0, color=ORANGE, ha="left", va="center")
-    # Cable & load
+    # Cable, tension F_S, & load
     cx, cy = 146.0, 198.0
     alpha = math.radians(26.0)
     rl = 132.0
     lx, ly = cx + rl * math.sin(alpha), cy - rl * math.cos(alpha)
     ax_d.plot([cx, cx], [cy, 58], color=SLATE, lw=1.6, ls="--")
     ax_d.plot([cx, lx], [cy, ly], color=INK, lw=2.8)
+    _draw_arrow(
+        ax_d,
+        (lx - 17.0 * math.sin(alpha), ly + 17.0 * math.cos(alpha)),
+        (lx - 72.0 * math.sin(alpha), ly + 72.0 * math.cos(alpha)),
+        color=GREEN,
+        lw=2.6,
+    )
+    ax_d.text(lx - 38.0 * math.sin(alpha) + 12.0, ly + 38.0 * math.cos(alpha) + 2.0, "Seilkraft $F_S$", fontsize=16.0, color=GREEN, ha="left", va="center")
     ax_d.add_patch(Arc((cx, cy), 92, 92, angle=0, theta1=270, theta2=270 + 26, color=BLUE, lw=2.0))
     ax_d.text(cx + 16, cy - 64, "$\\alpha$", fontsize=16.5, color=BLUE, ha="left", va="center")
-    ax_d.text(cx + 42, cy - 38, "$r$", fontsize=16.5, color=INK, ha="left", va="center")
+    ax_d.text(cx + 38, cy - 34, "$r$", fontsize=16.5, color=INK, ha="left", va="center")
     ax_d.add_patch(Circle((lx, ly), 16, facecolor=LIGHT_GREEN, edgecolor=GREEN, lw=2.4, zorder=5))
     ax_d.text(lx, ly, "$m_l$", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center", zorder=6)
     _draw_arrow(ax_d, (lx, ly - 16), (lx, ly - 64), color=ORANGE, lw=2.4)
     ax_d.text(lx + 10, ly - 52, "$m_l g$", fontsize=16.0, color=ORANGE, ha="left", va="center")
-    _draw_arrow(ax_d, (lx + 16, ly), (lx + 74, ly), color=PURPLE, lw=2.4)
-    ax_d.text(lx + 78, ly, "$f_d$", fontsize=16.0, color=PURPLE, ha="left", va="center")
-    ax_d.text(334, 152, "Zustand:\n$(x_c, \\mathrm{d}x_c/\\mathrm{d}t, \\alpha,$\n$\\mathrm{d}\\alpha/\\mathrm{d}t, f_c)$", fontsize=16.0, color=NAVY, ha="center", va="center",
+    _draw_arrow(ax_d, (lx + 16, ly), (lx + 74, ly), color=DARK_PURPLE, lw=2.4)
+    ax_d.text(lx + 78, ly, "$f_d$", fontsize=16.0, color=DARK_PURPLE, ha="left", va="center")
+    ax_d.text(350, 158, "Zustand:\n$(x_c, \\mathrm{d}x_c/\\mathrm{d}t, \\alpha,$\n$\\mathrm{d}\\alpha/\\mathrm{d}t, f_c)$", fontsize=16.0, color=NAVY, ha="center", va="center",
               bbox={"boxstyle": "round,pad=0.3", "facecolor": LIGHT_BG, "edgecolor": GRID, "lw": 1.6})
 
     meta = V11FigureMeta(
@@ -766,10 +775,10 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.plot([-1, 1, 1, -1, -1], [-1, -1, 1, 1, -1], color=BLUE, lw=2.4, label="$\\ell_\\infty$")
     ax_a.plot(np.cos(th), np.sin(th), color=GREEN, lw=2.4, ls="--", label="$\\ell_2$")
     ax_a.plot([1, 0, -1, 0, 1], [0, 1, 0, -1, 0], color=ORANGE, lw=2.4, ls=":", label="$\\ell_1$")
-    ax_a.scatter([0.8], [0.8], color=PURPLE, s=75, zorder=6)
-    ax_a.text(1.08, 0.80, "$(0{,}8;0{,}8)$", fontsize=16.0, color=PURPLE, ha="left", va="center", url="ignore_data_check")
-    _draw_arrow(ax_a, (1.06, 0.80), (0.84, 0.80), color=PURPLE, lw=1.8, ms=12.0)
-    ax_a.set_xlim(-1.25, 2.05)
+    ax_a.scatter([0.8], [0.8], color=DARK_PURPLE, s=75, zorder=6)
+    ax_a.text(1.18, 0.88, "$(0{,}8;0{,}8)$", fontsize=16.0, color=DARK_PURPLE, ha="left", va="center")
+    _draw_arrow(ax_a, (1.15, 0.86), (0.85, 0.81), color=DARK_PURPLE, lw=1.8, ms=12.0)
+    ax_a.set_xlim(-1.25, 2.25)
     ax_a.set_ylim(-1.25, 1.25)
     ax_a.set_aspect("equal", adjustable="box")
     ax_a.set_xticks([-1, 0, 1])
@@ -789,10 +798,10 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot(ex, ey, color=BLUE, lw=2.6, label="$\\mathbf{A}\\mathcal{S}^1$")
     _draw_arrow(ax_b, (0.0, 0.0), (s1 * math.cos(rot), s1 * math.sin(rot)), color=ORANGE, lw=2.4)
     _draw_arrow(ax_b, (0.0, 0.0), (-s2 * math.sin(rot), s2 * math.cos(rot)), color=GREEN, lw=2.4)
-    ax_b.text(1.38, 0.92, "$\\sigma_1\\mathbf{u}_1$", fontsize=16.0, color=ORANGE, ha="center", va="bottom", url="ignore_data_check")
-    ax_b.text(-0.55, 0.72, "$\\sigma_2\\mathbf{u}_2$", fontsize=16.0, color=GREEN, ha="right", va="bottom", url="ignore_data_check")
-    ax_b.set_xlim(-1.85, 1.85)
-    ax_b.set_ylim(-1.35, 1.35)
+    ax_b.text(1.56, 0.84, "$\\sigma_1\\mathbf{u}_1$", fontsize=16.0, color=ORANGE, ha="left", va="bottom")
+    ax_b.text(-0.56, 1.02, "$\\sigma_2\\mathbf{u}_2$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
+    ax_b.set_xlim(-1.85, 2.25)
+    ax_b.set_ylim(-1.35, 1.45)
     ax_b.set_aspect("equal", adjustable="box")
     ax_b.set_xticks([-1, 0, 1])
     ax_b.set_yticks([-1, 0, 1])
@@ -807,9 +816,9 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.add_patch(tri)
     ax_c.plot([0.55, 0.55], [0.0, 0.55], color=ORANGE, lw=2.8)
     ax_c.plot([0.35, 1.0], [0.35, 0.35], color=GREEN, lw=2.8, ls="--")
-    ax_c.text(0.55, 0.72, "$0\\leq r\\leq s\\leq h$", fontsize=16.0, color=NAVY, ha="center", va="bottom", url="ignore_data_check")
+    ax_c.text(-0.02, 0.92, "$0\\leq r\\leq s\\leq h$", fontsize=16.0, color=NAVY, ha="left", va="bottom")
     ax_c.set_xlim(-0.1, 1.15)
-    ax_c.set_ylim(-0.1, 1.15)
+    ax_c.set_ylim(-0.1, 1.22)
     ax_c.set_xticks([0, 1])
     ax_c.set_xticklabels(["$0$", "$h$"], fontsize=16.0)
     ax_c.set_yticks([0, 1])
@@ -877,7 +886,7 @@ def build_v11_04() -> tuple[V11FigureMeta, dict[str, Any]]:
 
     # Panel A: Picard contraction u_0..u_3 -> exp(-2t) on [0, 0.4]
     _panel_header(fig, "A", "Picard-Kontraktion ($\\rho = hL < 1$)", 26, 438, w_u, h_u)
-    ax_a = _add_rect_ax(fig, 96, 134, 356, 288, w_u, h_u, schematic=False)
+    ax_a = _add_rect_ax(fig, 96, 152, 356, 270, w_u, h_u, schematic=False)
     ts = np.linspace(0.0, 0.4, 120)
     lam = 2.0
     u0 = np.ones_like(ts)
@@ -896,12 +905,15 @@ def build_v11_04() -> tuple[V11FigureMeta, dict[str, Any]]:
 
     # Panel B: Non-Lipschitz Peano branching vs finite-time blowup
     _panel_header(fig, "B", "Ohne globale Lipschitz-Konstante", 502, 438, w_u, h_u)
-    ax_b = _add_rect_ax(fig, 574, 134, 356, 288, w_u, h_u, schematic=False)
+    ax_b = _add_rect_ax(fig, 574, 152, 356, 270, w_u, h_u, schematic=False)
     t_b = np.linspace(0.0, 1.0, 150)
     ax_b.plot(t_b, np.zeros_like(t_b), color=INK, lw=2.8, label="$y\\equiv 0$")
-    for tau, ls, col in ((0.0, "--", ORANGE), (0.3, "-.", BLUE), (0.6, ":", GREEN)):
+    for tau, ls, col, lbl in (
+        (0.0, "--", ORANGE, "$y_0$ ($\\tau=0$)"),
+        (0.3, "-.", BLUE, "$y_{0{,}3}$ ($\\tau=0{,}3$)"),
+        (0.6, ":", GREEN, "$y_{0{,}6}$ ($\\tau=0{,}6$)"),
+    ):
         yb = np.where(t_b > tau, (t_b - tau) ** 2, 0.0)
-        lbl = "$y_\\tau=(t-\\tau)_+^2$" if tau == 0.0 else None
         ax_b.plot(t_b, yb, ls=ls, color=col, lw=2.4, label=lbl)
     ax_b.text(0.45, 0.72, "$\\dot{y}=2\\sqrt{|y|},\\ y(0)=0$\n(nicht eindeutig!)", fontsize=16.0, color=NAVY, ha="center", va="center",
               bbox={"boxstyle": "round,pad=0.3", "facecolor": LIGHT_BG, "edgecolor": GRID, "lw": 1.4})
@@ -909,7 +921,7 @@ def build_v11_04() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.set_ylim(-0.08, 1.08)
     ax_b.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
     ax_b.set_ylabel("L\u00f6sungszweige $y_\\tau(t)$", fontsize=16.0)
-    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.26), ncol=2, fontsize=16.0, frameon=False, columnspacing=1.0)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.26), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.8)
 
     meta = V11FigureMeta(
         figure_id="fig_I_04_picard_contraction_v11",
@@ -953,18 +965,19 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
         ax.set_yticks([0.2, 0.6, 1.0])
 
     # Panel A: Euler
-    _panel_header(fig, "A", "Euler ($1$ Stufe)", 24, 622, w_u, h_u, fontsize=16.0)
-    ax_a = _add_rect_ax(fig, 68, 412, 180, 198, w_u, h_u, schematic=False)
+    _panel_header(fig, "A", "Euler ($1$ Stufe)", 24, 624, w_u, h_u, fontsize=16.0)
+    ax_a = _add_rect_ax(fig, 68, 428, 180, 184, w_u, h_u, schematic=False)
     setup_slope_panel(ax_a)
     k1 = -2.0 * 1.0
     ax_a.plot([0.0, h_s], [1.0, 1.0 + h_s * k1], "--", color=ORANGE, lw=2.6)
     ax_a.scatter([0.0, h_s], [1.0, 1.0 + h_s * k1], color=ORANGE, s=55, zorder=6)
     ax_a.text(0.18, 0.86, "$k_1$", fontsize=16.0, color=ORANGE, url="ignore_data_check")
+    ax_a.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
     ax_a.set_ylabel("$y$", fontsize=16.0)
 
     # Panel B: Midpoint
-    _panel_header(fig, "B", "Mittelpunkt ($2$)", 260, 622, w_u, h_u, fontsize=16.0)
-    ax_b = _add_rect_ax(fig, 294, 412, 180, 198, w_u, h_u, schematic=False)
+    _panel_header(fig, "B", "Mittelpunkt ($2$)", 260, 624, w_u, h_u, fontsize=16.0)
+    ax_b = _add_rect_ax(fig, 294, 428, 180, 184, w_u, h_u, schematic=False)
     setup_slope_panel(ax_b)
     ym = 1.0 + 0.5 * h_s * k1
     k2m = -2.0 * ym
@@ -972,10 +985,11 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot([0.0, h_s], [1.0, 1.0 + h_s * k2m], "--", color=BLUE, lw=2.6)
     ax_b.scatter([0.5 * h_s, h_s], [ym, 1.0 + h_s * k2m], color=[SLATE, BLUE], s=55, zorder=6)
     ax_b.text(0.24, 0.84, "$k_2$", fontsize=16.0, color=BLUE, ha="center", va="bottom", url="ignore_data_check")
+    ax_b.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
 
     # Panel C: Heun
-    _panel_header(fig, "C", "Heun ($2$ Stufen)", 496, 622, w_u, h_u, fontsize=16.0)
-    ax_c = _add_rect_ax(fig, 526, 412, 180, 198, w_u, h_u, schematic=False)
+    _panel_header(fig, "C", "Heun ($2$ Stufen)", 496, 624, w_u, h_u, fontsize=16.0)
+    ax_c = _add_rect_ax(fig, 526, 428, 180, 184, w_u, h_u, schematic=False)
     setup_slope_panel(ax_c)
     yp = 1.0 + h_s * k1
     k2h = -2.0 * yp
@@ -984,10 +998,11 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot([0.0, h_s], [1.0, y1h], "--", color=GREEN, lw=2.6)
     ax_c.scatter([h_s, h_s], [yp, y1h], color=[SLATE, GREEN], s=55, zorder=6)
     ax_c.text(0.18, 0.86, "$\\frac{k_1+k_2}{2}$", fontsize=16.0, color=GREEN, url="ignore_data_check")
+    ax_c.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
 
     # Panel D: RK4 (rk-stufen.svg restoration)
-    _panel_header(fig, "D", "RK4 ($k_2,k_3$ Mitte)", 724, 622, w_u, h_u, fontsize=16.0)
-    ax_d = _add_rect_ax(fig, 756, 412, 180, 198, w_u, h_u, schematic=False)
+    _panel_header(fig, "D", "RK4 ($k_2,k_3$ Mitte)", 724, 624, w_u, h_u, fontsize=16.0)
+    ax_d = _add_rect_ax(fig, 756, 428, 180, 184, w_u, h_u, schematic=False)
     setup_slope_panel(ax_d)
     y2_rk = 1.0 + 0.5 * h_s * k1
     k2_rk = -2.0 * y2_rk
@@ -1000,6 +1015,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
                  color=[INK, BLUE, ORANGE, PURPLE, GREEN], s=50, zorder=6)
     ax_d.text(0.24, 0.86, "$k_2,k_3$", fontsize=16.0, color=BLUE, url="ignore_data_check")
     ax_d.text(0.30, 0.24, "$k_4$", fontsize=16.0, color=PURPLE, url="ignore_data_check")
+    ax_d.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
 
     # Panel E: Butcher dependency DAG (bottom full width, nonzero a_ij edges only)
     _panel_header(fig, "E", "Butcher-Abh\u00e4ngigkeitsgraph (RK4, nur $a_{ij} \\neq 0$)", 24, 336, w_u, h_u)
@@ -1087,19 +1103,35 @@ def build_v11_05b() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.8)
 
     # Panel B: Phase lag & radius conservation comparison over 5 periods
-    _panel_header(fig, "B", "Phasenfehler $\\Delta\\theta(t)$ vs. Radiusfehler", 500, 438, w_u, h_u)
-    ax_b = _add_rect_ax(fig, 574, 146, 356, 276, w_u, h_u, schematic=False)
+    _panel_header(fig, "B", "Phasenfehler $\\Delta\\theta(t)$ vs. Radiusfehler", 492, 438, w_u, h_u)
+    ax_b = _add_rect_ax(fig, 558, 178, 286, 244, w_u, h_u, schematic=False)
     t_steps = np.arange(n_osc + 1) * h_osc
     ang_ex = -t_steps
     ang_mp = np.unwrap(np.arctan2(vm, qm))
     t_rk = np.array(res_rk4.times)
     ang_rk = np.unwrap(np.arctan2([s[1] for s in res_rk4.states], [s[0] for s in res_rk4.states]))
-    ax_b.plot(t_steps, np.abs(ang_mp - ang_ex) * 1e3, color=GREEN, lw=2.6, label="Impl. Mittelp. (Kreistreue)")
-    ax_b.plot(t_rk, np.abs(ang_rk + t_rk) * 1e3, "--", color=BLUE, lw=2.6, label="RK4 (Amplitude sinkt)")
+    r_rk = np.hypot([s[0] for s in res_rk4.states], [s[1] for s in res_rk4.states])
+    l1, = ax_b.plot(t_steps, np.abs(ang_mp - ang_ex) * 1e3, color=GREEN, lw=2.6, label="Impl. Mittelp.: $|\\Delta\\theta|$ ($|r-1|=0$)")
+    l2, = ax_b.plot(t_rk, np.abs(ang_rk + t_rk) * 1e3, "--", color=BLUE, lw=2.6, label="RK4: Phasenfehler $|\\Delta\\theta|$")
     ax_b.set_xlim(0.0, t_steps[-1])
-    ax_b.set_xlabel("Zeit $t$ [-]", fontsize=16.0)
-    ax_b.set_ylabel("Phasenfehler [$10^{-3}$ rad]", fontsize=16.0)
-    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=1, fontsize=16.0, frameon=False)
+    ax_b.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
+    ax_b.set_ylabel("Phasenfehler [$10^{-3}$ rad]", fontsize=16.0, color=NAVY)
+    ax_b2 = ax_b.twinx()
+    ax_b2.tick_params(axis="x", bottom=False, top=False, labelbottom=False, labeltop=False)
+    for lbl in ax_b2.xaxis.get_ticklabels():
+        lbl.set_visible(False)
+    l3, = ax_b2.plot(t_rk, np.abs(r_rk - 1.0) * 1e3, ":", color=ORANGE, lw=2.6, label="RK4: Radiusfehler $|r-1|$ (rechts)")
+    ax_b2.set_ylabel("Radiusfehler $|r-1|$ [$10^{-3}$]", fontsize=16.0, color=ORANGE, labelpad=10.0)
+    ax_b2.tick_params(axis="y", labelsize=16.0, colors=ORANGE, pad=6.0, width=1.4, length=5.0)
+    ax_b2.set_ylim(0.0, 0.55)
+    ax_b.legend(
+        handles=[l1, l2, l3],
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.29),
+        ncol=1,
+        fontsize=16.0,
+        frameon=False,
+    )
 
     meta = V11FigureMeta(
         figure_id="fig_I_05b_oszillator_phase_v11",
@@ -1156,7 +1188,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.text(332, 132, "Nein: Rollback\n$h_{\\mathrm{neu}} < h$, PI fest", fontsize=16.0, color=ORANGE, ha="center", va="center")
     _draw_arrow(ax_b, (268, 222), (146, 172), color=GREEN, lw=2.4)
     _draw_arrow(ax_b, (324, 222), (332, 172), color=ORANGE, lw=2.4)
-    ax_b.text(224, 34, "$h_{\\mathrm{neu}} = S\\,h\\,E^{-\\alpha_{\\mathrm{PI}}} E_{\\mathrm{prev}}^{\\beta_{\\mathrm{PI}}}$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    ax_b.text(224, 34, "$h_{\\mathrm{neu}} = h\\cdot\\mathrm{clip}(\\eta\\,E^{-\\alpha/q} E_{\\mathrm{prev}}^{\\beta/q})$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel C: Hermite overshoot (right-bottom)
     _panel_header(fig, "C", "Kubischer Hermite-\u00dcberschwinger", 500, 346, w_u, h_u)
@@ -1224,13 +1256,26 @@ def build_v11_06a() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b = _add_rect_ax(fig, 586, 158, 344, 264, w_u, h_u, schematic=False)
     zs = np.linspace(-2.4, -0.05, 240)
     r3 = 1.0 + zs + 0.5 * zs**2 + (1.0 / 6.0) * zs**3
-    r2 = r3 + (zs**3 * (1.0 + zs)) / 48.0
-    est_err = np.abs(r2 - r3)
     true_err = np.abs(r3 - np.exp(zs))
+    z_left = np.linspace(-2.4, -1.0005, 140)
+    z_right = np.linspace(-0.9995, -0.05, 140)
+    zs_est = np.concatenate([z_left, [np.nan], z_right])
+    est_err = np.abs((zs_est**3 * (1.0 + zs_est)) / 48.0)
     ax_b.semilogy(np.abs(zs), np.maximum(true_err, 1e-6), color=BLUE, lw=2.8, label="Wahrer Fehler $|R_3-e^z|$")
-    ax_b.semilogy(np.abs(zs), np.maximum(est_err, 1e-6), "--", color=ORANGE, lw=2.8, label="Sch\u00e4tzer $|R_2-R_3|$")
+    ax_b.semilogy(np.abs(zs_est), est_err, "--", color=ORANGE, lw=2.8, label="Sch\u00e4tzer $|R_2-R_3|$")
     ax_b.axvline(1.0, color=GREEN, ls=":", lw=2.2)
     ax_b.scatter([1.0], [abs(1.0 / 3.0 - math.exp(-1.0))], color=BLUE, s=75, zorder=6)
+    ax_b.annotate(
+        "$= 0$",
+        xy=(1.0, 1.05e-5),
+        xytext=(0.74, 4.2e-5),
+        fontsize=16.0,
+        color=ORANGE,
+        ha="center",
+        va="bottom",
+        arrowprops={"arrowstyle": "-|>", "color": ORANGE, "lw": 2.2, "mutation_scale": 14.0},
+        url="ignore_data_check",
+    )
     ax_b.text(1.08, 0.045, "Blindstelle $z=-1$:\nSch\u00e4tzer $=0$,\nwahrer Fehler $0{,}035$", fontsize=16.0, color=NAVY, ha="left", va="bottom",
               bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": GRID, "lw": 1.4}, url="ignore_data_check")
     ax_b.set_xlim(0.0, 2.4)
@@ -1287,18 +1332,18 @@ def build_v11_06b() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax.text(683, 344, "Ja", fontsize=16.0, fontweight="bold", color=GREEN, ha="center", va="bottom")
 
     _draw_box(ax, 560, 120, 336, 92, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
-    ax.text(728, 166, "Dichte Ausgabe & PI-Update:\n$h_{\\mathrm{neu}} = h\\cdot\\mathrm{clip}(S\\,E^{-\\alpha} E_{\\mathrm{prev}}^{\\beta})$,\n$E_{\\mathrm{prev}} \\leftarrow \\max(E, 10^{-4})$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    ax.text(728, 166, "Dichte Ausgabe & PI-Update:\n$h_{\\mathrm{neu}} = h\\cdot\\mathrm{clip}(\\eta\\,E^{-\\alpha/q} E_{\\mathrm{prev}}^{\\beta/q})$,\n$E_{\\mathrm{prev}} \\leftarrow \\max(E, 10^{-14})$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax, (802, 272), (802, 216), color=GREEN, lw=2.4)
 
     # Reject branch (down-left)
-    _draw_box(ax, 194, 120, 304, 92, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.6, pad=2)
-    ax.text(346, 166, "ABGELEHNT (kein Commit!)\n$t_n, y_n, E_{\\mathrm{prev}}$ unver\u00e4ndert,\n$h_{\\mathrm{neu}} = h\\cdot\\max(f_{\\min}, S\\,E^{-1/q})$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    _draw_box(ax, 198, 120, 304, 92, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.6, pad=2)
+    ax.text(350, 166, "ABGELEHNT (kein Commit!)\n$t_n, y_n, E_{\\mathrm{prev}}$ unver\u00e4ndert,\n$h_{\\mathrm{neu}} = h\\cdot\\max(f_{\\min}, \\eta\\,E^{-1/q})$", fontsize=16.0, color=ORANGE, ha="center", va="center")
     _draw_arrow(ax, (544, 288), (420, 216), color=ORANGE, lw=2.6)
     ax.text(460, 256, "Nein", fontsize=16.0, fontweight="bold", color=ORANGE, ha="right", va="bottom")
 
     # Loop back arrow to Stage eval
-    _draw_arrow(ax, (190, 166), (114, 288), color=ORANGE, lw=2.4, rad=-0.22)
-    ax.text(98, 198, "Wiederholen\nmit $h_{\\mathrm{neu}}$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    _draw_arrow(ax, (194, 178), (146, 288), color=ORANGE, lw=2.4, rad=-0.12)
+    ax.text(70, 224, "Wiederholen\nmit $h_{\\mathrm{neu}}$", fontsize=16.0, color=ORANGE, ha="center", va="center")
 
     # Bottom invariant strip
     ax.text(456, 38, "Wichtig: Nach Ablehnung startet der I-R\u00fcckzug ohne FSAL-Weiterschaltung und ohne \u00dcberschreiben von $E_{\\mathrm{prev}}$.",
@@ -1512,18 +1557,19 @@ def build_v11_07b() -> tuple[V11FigureMeta, dict[str, Any]]:
     _panel_header(fig, "A", "C05: $\\mu\\mathrm{s}$-Grenzschicht ($\\tau=0{,}37\\,\\mu\\mathrm{s}$)", 26, 438, w_u, h_u)
     ax_a = _add_rect_ax(fig, 96, 158, 350, 262, w_u, h_u, schematic=False)
     t_us = np.linspace(0.0, 2.5, 220)
-    y2_delta_1e5 = [
-        (c05_exact_step(C05_INITIAL_STATE, float(tu) * 1e-6, C05_MODE_1)[1] - C05_INITIAL_STATE[1]) * 1e5
+    y1_fast = [
+        c05_exact_step(C05_INITIAL_STATE, float(tu) * 1e-6, C05_MODE_1)[0]
         for tu in t_us
     ]
     tau_us = 1e6 / C05_C1
-    ax_a.plot(t_us, y2_delta_1e5, color=BLUE, lw=2.8, label="$y_2(t)$")
+    ax_a.plot(t_us, y1_fast, color=BLUE, lw=2.8, label="$y_1(t)$")
     ax_a.axvline(tau_us, color=GREEN, ls="--", lw=2.2, label=f"$\\tau={tau_us:.2f}\\,\\mu\\mathrm{{s}}$".replace(".", "{,}"))
     ax_a.axvline(2.0 * tau_us, color=ORANGE, ls=":", lw=2.4, label=f"$2\\tau={2*tau_us:.2f}\\,\\mu\\mathrm{{s}}$".replace(".", "{,}"))
     ax_a.set_xlim(0.0, 2.5)
+    ax_a.set_ylim(0.4, 4.5)
     ax_a.yaxis.get_major_formatter().set_useOffset(False)
     ax_a.set_xlabel("Zeit $t$ [$\\mu\\mathrm{s}$]", fontsize=16.0)
-    ax_a.set_ylabel("Mode $y_2 - 0{,}3$ [$10^{-5}$]", fontsize=16.0)
+    ax_a.set_ylabel("$y_1(t)$ [-]", fontsize=16.0)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.6, handlelength=1.2)
 
     # Panel B: Two-mode chemical reaction sum/difference decoupling (steifigkeit.svg, eq:I_2_reaktion_summe)
@@ -1540,10 +1586,11 @@ def build_v11_07b() -> tuple[V11FigureMeta, dict[str, Any]]:
     d_ie = (0.25) ** n_s
     ax_b.plot(t_ms, s_ex, color=BLUE, lw=2.6, label="$s(t)/s_0$")
     ax_b.plot(t_ms, d_ex, color=INK, lw=2.2, ls="--", label="$d(t)/d_0$")
-    ax_b.plot(t_steps_ms[:4], np.clip(d_eu[:4], -2.2, 2.2), "^:", color=ORANGE, lw=2.2, ms=6.0, label="Expl. Euler")
+    ax_b.plot(t_steps_ms[:4], d_eu[:4], "^:", color=ORANGE, lw=2.2, ms=6.0, label="Expl. Euler")
     ax_b.plot(t_steps_ms, d_ie, "s-", color=GREEN, lw=2.2, ms=5.5, label="Impl. Euler")
     ax_b.set_xlim(0.0, 18.0)
-    ax_b.set_ylim(-1.6, 1.6)
+    ax_b.set_ylim(-8.8, 4.8)
+    ax_b.set_yticks([-8.0, -4.0, 0.0, 4.0])
     ax_b.set_xlabel("Zeit $t$ [ms]", fontsize=16.0)
     ax_b.set_ylabel("Normierte Mode [-]", fontsize=16.0)
     ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.6, handlelength=1.2)
@@ -1626,7 +1673,7 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.add_patch(Circle((lx, ly), 15, facecolor=LIGHT_GREEN, edgecolor=GREEN, lw=2.4, zorder=5))
     ax_c.text(lx, ly, "$m_l$", fontsize=16.0, color=NAVY, ha="center", va="center", zorder=6)
     _draw_arrow(ax_c, (lx, ly), (127 + 0.42 * (lx - 127), 198 + 0.42 * (ly - 198)), color=GREEN, lw=2.4)
-    ax_c.text(204, 152, "$\\lambda\\,(x_l-x_c, y_l)^\\top$", fontsize=16.0, color=GREEN, ha="left", va="center")
+    ax_c.text(204, 152, "$-\\lambda\\,(x_l-x_c, y_l)^\\top$", fontsize=16.0, color=GREEN, ha="left", va="center")
     ax_c.text(221, 34, "$\\frac{1}{2}((x_l-x_c)^2+y_l^2-r^2)=0$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel D: RATTLE two-step circle & tangent velocity projection q^T v = 0 (t1_dae.svg)
@@ -1638,10 +1685,14 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_d.plot(cx + rad * np.cos(th_c), cy + rad * np.sin(th_c), color=INK, lw=2.6)
     # Point q_n and unconstrained q_* outside circle, projected radially to q_{n+1}
     a0 = math.radians(-85)
-    q0 = (cx + rad * math.cos(a0), cy + rad * np.sin(a0))
-    qstar = (q0[0] + 104.0, q0[1] + 10.0)
-    ang_star = math.atan2(qstar[1] - cy, qstar[0] - cx)
-    q1 = (cx + rad * math.cos(ang_star), cy + rad * np.sin(ang_star))
+    n0x, n0y = math.cos(a0), math.sin(a0)
+    t0x, t0y = -n0y, n0x
+    q0 = (cx + rad * n0x, cy + rad * n0y)
+    b_len = 104.0
+    qstar = (q0[0] + b_len * t0x + 8.0 * n0x, q0[1] + b_len * t0y + 8.0 * n0y)
+    alpha_r = math.sqrt(rad ** 2 - b_len ** 2)
+    q1 = (cx + b_len * t0x + alpha_r * n0x, cy + b_len * t0y + alpha_r * n0y)
+    ang_star = math.atan2(q1[1] - cy, q1[0] - cx)
     ax_d.plot([q0[0], qstar[0]], [q0[1], qstar[1]], "--", color=ORANGE, lw=2.4)
     _draw_arrow(ax_d, qstar, q1, color=BLUE, lw=2.6)
     # Tangent velocity vector at q1 perpendicular to radial vector
@@ -1649,9 +1700,9 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_d, q1, (q1[0] + 68 * tx, q1[1] + 68 * ty), color=GREEN, lw=2.6)
     ax_d.scatter([q0[0], qstar[0], q1[0]], [q0[1], qstar[1], q1[1]], color=[INK, ORANGE, BLUE], s=60, zorder=6)
     ax_d.text(q0[0] - 12, q0[1] - 18, "$\\mathbf{q}_n$", fontsize=16.0, color=INK, ha="right", va="top")
-    ax_d.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{q}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
+    ax_d.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{a}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
     ax_d.text(q1[0] - 20, q1[1] + 20, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=BLUE, ha="right", va="bottom")
-    ax_d.text(q1[0] + 44 * tx, q1[1] + 44 * ty + 34, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="center", va="bottom")
+    ax_d.text(q1[0] + 72 * tx - 2, q1[1] + 72 * ty - 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="left", va="top")
 
     meta = V11FigureMeta(
         figure_id="fig_I_08_rattle_projection_v11",
@@ -1694,21 +1745,24 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.text(219, 44, "R\u00fcck\u00fcbergang $g'=0$", fontsize=16.0, color=SLATE, ha="center", va="center")
 
     # Panel B: Double-crossing, grazing & lift-off pitfalls (top-right) (rueckkehr / studie_ball)
-    _panel_header(fig, "B", "Wurzel-Fallen: Doppel/Streifen/Lift", 494, 622, w_u, h_u)
+    _panel_header(fig, "B", "Wurzel-Fallen: Kreuzung/Streifen", 494, 622, w_u, h_u)
     ax_b = _add_rect_ax(fig, 566, 424, 364, 182, w_u, h_u, schematic=False)
     ts = np.linspace(0.0, 1.0, 160)
     g_dbl = 0.35 - 1.8 * (ts - 0.5) ** 2
     g_grz = 0.45 * (ts - 0.5) ** 2
     g_rst = np.where(ts < 0.72, 2.2 * ts * (0.72 - ts), -0.8 * (ts - 0.72))
+    r_dbl = math.sqrt(0.35 / 1.8)
     ax_b.plot(ts, g_dbl, color=ORANGE, lw=2.4, label="Doppelkreuzung")
-    ax_b.plot(ts, g_grz, "--", color=BLUE, lw=2.4, label="Streifen")
+    ax_b.plot(ts, g_grz, "--", color=BLUE, lw=2.4, label="Doppelwurzel")
     ax_b.plot(ts, g_rst, "-.", color=GREEN, lw=2.4, label="Lift-off")
+    ax_b.scatter([0.5 - r_dbl, 0.5 + r_dbl], [0.0, 0.0], color=ORANGE, s=55, zorder=6)
+    ax_b.scatter([0.5], [0.0], facecolor="white", edgecolor=BLUE, lw=2.2, s=65, zorder=7)
     ax_b.axhline(0.0, color=INK, lw=1.6)
     ax_b.set_xlim(0.0, 1.0)
     ax_b.set_ylim(-0.32, 0.50)
     ax_b.set_xlabel("$\\theta \\in [0, 1]$", fontsize=16.0)
     ax_b.set_ylabel("$g(\\theta)$", fontsize=16.0)
-    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=16.0, frameon=False, columnspacing=0.5, handlelength=1.0)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.48, -0.32), ncol=3, fontsize=16.0, frameon=False, columnspacing=0.4, handlelength=1.0)
 
     # Panel C: Saltation matrix trajectory shift geometry (bottom-left) (k5_saltation.svg)
     _panel_header(fig, "C", "Saltationsmatrix $\\mathbf{S}$: Zeitversatz $\\delta\\tau$", 24, 290, w_u, h_u)

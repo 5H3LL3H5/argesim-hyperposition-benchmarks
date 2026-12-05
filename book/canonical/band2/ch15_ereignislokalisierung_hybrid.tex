@@ -68,7 +68,7 @@ In naiven Lehrbuchimplementierungen lauert am Gleitkommagitter ein schwerwiegend
 \[
   \mathrm{ulp}(10^8) = 2^{26 - 52} = 2^{-26} \approx 1{,}490116\cdot 10^{-8}\unit{s} \gg 10^{-12}\unit{s}!
 \]
-Zwei benachbarte Gleitkommazahlen $\mathrm{lo}$ und $\mathrm{hi}$ k\"onnen also niemals einen Abstand $\le \mathrm{tol}$ haben, und die naive Pr\"ufung $\abs{\mathrm{hi} - \mathrm{lo}} \le \mathrm{tol}$ bleibt unerf\"ullbar. Zudem kann an einer Zweierpotenz-Grenze $2^k$ der Abstand zwischen $\mathrm{lo}$ und $\mathrm{mid}$ doppelt so gro{\ss} sein wie zwischen $\mathrm{mid}$ und $\mathrm{hi}$ (\emph{asymmetrisches ULP-Spacing}): Eine blo{\ss}e Toleranzpr\"ufung auf einer Seite \"ubersieht die gr\"o{\ss}ere Halbkante!
+Zwei benachbarte Gleitkommazahlen $\mathrm{lo}$ und $\mathrm{hi}$ k\"onnen also niemals einen Abstand $\le \mathrm{tol}$ haben, und die naive Pr\"ufung $\abs{\mathrm{hi} - \mathrm{lo}} \le \mathrm{tol}$ bleibt unerf\"ullbar. Zudem kann an einer positiven Binadengrenze $\mathrm{mid} = 2^k$ (mit direkten Nachbarn $\mathrm{lo}, \mathrm{hi}$) der Abstand zwischen $\mathrm{mid}$ und $\mathrm{hi}$ doppelt so gro{\ss} sein wie zwischen $\mathrm{lo}$ und $\mathrm{mid}$ (\emph{asymmetrisches ULP-Spacing}): Eine blo{\ss}e Toleranzpr\"ufung auf einer Seite \"ubersieht die gr\"o{\ss}ere Halbkante!
 
 \texttt{argesim\_benchmarks/solvers/roots.py} l\"ost beide Defekte durch drei Ma{\ss}nahmen:
 \begin{enumerate}
@@ -204,7 +204,7 @@ Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$.
   \]
   Der Punkt liegt zwischen $b = 1{,}5$ und $g_{\mathrm{guard}} = 1{,}5 + 0{,}75(0{,}2 - 1{,}5) = 0{,}525$ und verk\"urzt den Schritt deutlich; er wird akzeptiert! Neues Bracket: $a = 1{,}5$, $b = 1{,}100759$, $c = 1{,}5$.
   \item \emph{Iteration 2 (Sekante):} $s_2 = 1{,}208272$ mit $g(s_2) = +4{,}6353\cdot 10^{-3}$ (Abstand zu $t_*$ nur noch $4{,}95\cdot 10^{-3}\unit{s}$). Nun sind alle drei St\"utzstellen $a = 1{,}5$, $b = 1{,}208272$, $c = 1{,}100759$ verschieden!
-  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Bereits nach f\"unf Auswertungen ist $1{,}213225223$ auf $2{,}11\cdot 10^{-13}\unit{s}$ erreicht --- gegen\"uber rund $40$ Schritten bei reiner Bisektion!
+  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Nach f\"unf Funktionsauswertungen betr\"agt der Abstand zur exakten Nullstelle noch $3{,}49\cdot 10^{-5}\unit{s}$ (gegen\"uber rund $40$ Schritten bei reiner Bisektion bis Maschinenpr\"azision).
 \end{itemize}
 
 \medskip\noindent
@@ -346,7 +346,7 @@ if __name__ == "__main__":
     $1$  & $0{,}638550857$ & $0{,}638550857$ & $-6{,}264183905$ & $-6{,}264183905$ & \texttt{flight} ($2$D) \\
     $2$  & $1{,}724087313$ & $1{,}724087313$ & $-5{,}324556320$ & $-5{,}324556313$ & \texttt{flight} ($2$D) \\
     $3$  & $2{,}646793301$ & $2{,}646793301$ & $-4{,}525872872$ & $-4{,}525872865$ & \texttt{flight} ($2$D) \\
-    $56$ & $7{,}874510851$ & $7{,}874510841$ & $-0{,}000831257$ & $-0{,}000831253$ & \texttt{rest} ($1$D) \\
+    $56$ & $7{,}874510851$ & $7{,}874510841$ & $-0{,}000822064$ & --- & \texttt{rest} ($1$D) \\
     \bottomrule
   \end{tabular}
 \end{table}

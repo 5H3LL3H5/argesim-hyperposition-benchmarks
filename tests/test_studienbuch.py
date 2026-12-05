@@ -373,6 +373,9 @@ class TextbookTests(unittest.TestCase):
             r"\\(?:ref|eqref|pageref|glref|abbref|tabref|kapref|abschnref|algref|bspref|defref|satzref|aufgref)\{([^}]+)\}"
         )
         volref_re = re.compile(r"\\volref(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}\s*\{([^}]+)\}")
+        volrefrange_re = re.compile(
+            r"\\volrefrange(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}\s*\{([^}]+)\}\s*\{([^}]+)\}"
+        )
         loes_re = re.compile(r"\\loesungsverweis(?:\s*\[([^\]]*)\])?\s*\{([^}]+)\}")
         band_ids = {"band1": "I", "band2": "II", "band3": "III", "gesamtausgabe": "ALL"}
 
@@ -406,6 +409,14 @@ class TextbookTests(unittest.TestCase):
                             ref_errors.append(f"[{vname}] missing volref {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
                     elif tgt not in all_labels:
                         ref_errors.append(f"[{vname}] missing external volref {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+                for m in volrefrange_re.finditer(txt):
+                    b, start_tgt, end_tgt = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+                    for tgt in (start_tgt, end_tgt):
+                        if vname == "gesamtausgabe" or b == bid or tgt in ("app:A", "app:E"):
+                            if tgt not in labels:
+                                ref_errors.append(f"[{vname}] missing volrefrange {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+                        elif tgt not in all_labels:
+                            ref_errors.append(f"[{vname}] missing external volrefrange {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
                 for m in loes_re.finditer(txt):
                     opt_b, tgt = m.group(1), m.group(2).strip()
                     if opt_b is not None:
@@ -509,6 +520,157 @@ class TextbookTests(unittest.TestCase):
         tab_body = m_tab.group(1)
         self.assertNotIn("\\multicolumn{12}{@{}l@{}}", tab_body)
         self.assertNotIn("{@{}lXrrrr|lXrrrr@{}}", tab_body)
+
+    def test_w08_tex_regression_guards(self):
+        preamble_txt = (book.CANONICAL / "preamble.tex").read_text(encoding="ascii")
+        self.assertIn(r"\everymath{\color{white}}", preamble_txt)
+        self.assertIn(r"\@tocrmarg", preamble_txt)
+        self.assertIn(r"\usepackage{placeins}", preamble_txt)
+        self.assertIn(r"\usepackage{needspace}", preamble_txt)
+
+        for tex_path in sorted(book.CANONICAL.rglob("*.tex")):
+            raw = tex_path.read_text(encoding="ascii")
+            self.assertNotIn("*mehr*", raw, f"Markdown emphasis leaked in {tex_path}")
+            self.assertNotIn("*weniger*", raw, f"Markdown emphasis leaked in {tex_path}")
+            self.assertNotIn("Hoeffing", raw, f"Typo Hoeffing in {tex_path}")
+
+        ch14_txt = (
+            book.CANONICAL / "band2" / "ch14_dae_solver_zwangsbedingungen.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"\partial\tdot{\statevec{x}}", ch14_txt)
+
+        app_a_txt = (
+            book.CANONICAL / "appendices" / "appA_notation_glossar.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"{$10^6\,\unit{s}^{-1}$}", app_a_txt)
+        self.assertNotIn(r"\scinum{10}{6}", app_a_txt)
+
+        app_c_txt = (
+            book.CANONICAL / "appendices" / "appC_beweise_vertraege.tex"
+        ).read_text(encoding="ascii")
+        intro_c = app_c_txt.split(r"\section{", 1)[0]
+        self.assertNotIn(r"(\texttt{B.2}", intro_c)
+        self.assertNotIn(r"(\texttt{B.3}", intro_c)
+        self.assertNotIn(r"(\texttt{B.4}", intro_c)
+
+        app_e_b2 = (
+            book.CANONICAL / "appendices" / "appE_band2_loesungen.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn("noch nicht < 7", app_e_b2)
+
+        app_e_b2_p1 = (
+            book.CANONICAL / "appendices" / "appE_band2_p1_loesungen.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn("operator  new", app_e_b2_p1)
+
+        self.assertIn(r"\newtcolorbox{laborstartbox}", preamble_txt)
+        ch02_txt = (
+            book.CANONICAL / "band1" / "ch02_phaenomene_zu_modellen.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("3r+2m+f", ch02_txt)
+        ch25_txt = (
+            book.CANONICAL / "band3" / "ch25_argesim_hybride_des_systeme.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("R = 119", ch25_txt)
+        ch27_txt = (
+            book.CANONICAL / "band3" / "ch27_stroemung_kavitaet_cp2.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("firstnumber=26", ch27_txt)
+        ch30_txt = (
+            book.CANONICAL / "band3" / "ch30_neural_operators.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("allow\\_insufficient=False", ch30_txt)
+        self.assertIn("333{,}98", ch30_txt)
+        ch32_txt = (
+            book.CANONICAL / "band3" / "ch32_modellreduktion_zustandsschaetzung.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("0{,}626\\,\\%", ch32_txt)
+        self.assertIn("5{,}5$-mal", ch32_txt)
+        ch33_txt = (
+            book.CANONICAL / "band3" / "ch33_mpc_kranregelung_c13.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"\mat{C}_{d,\mathrm{track}}", ch33_txt)
+        self.assertIn("eq:III_11_target_calc", ch33_txt)
+
+        # Boost Mathematical/Code Pass & M13 Gates TeX regression guards
+        self.assertIn(r"\NewDocumentCommand{\volrefrange}{O{} m m m}", preamble_txt)
+        self.assertIn(r"\thispagestyle{empty}", preamble_txt)
+
+        ch05_txt = (
+            book.CANONICAL / "band1" / "ch05_ode_explizit.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"E(\statevec{y}_{\mathrm{exakt}}(t))", ch05_txt)
+
+        ch07_txt = (
+            book.CANONICAL / "band1" / "ch07_stabilitaet_steifheit_implizit.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("1, -2, 4, -8", ch07_txt)
+
+        ch08_txt = (
+            book.CANONICAL / "band1" / "ch08_dae_zwangsbedingungen.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("RATTLE", ch08_txt)
+        self.assertIn("0{,}00646", ch08_txt)
+
+        ch09_txt = (
+            book.CANONICAL / "band1" / "ch09_hybride_systeme.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("Doppelkreuzung", ch09_txt)
+        self.assertIn("fc\\_desired", ch09_txt)
+
+        ch13_txt = (
+            book.CANONICAL / "band2" / "ch13_implizit_jacobi_linear.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("b = n_x = 65", ch13_txt)
+
+        ch18_txt = (
+            book.CANONICAL / "band2" / "ch18_liqss_stiff_qss.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn(r"\texttt{LIQSS-BDF} (2\,234)", ch18_txt)
+
+        ch21_txt = (
+            book.CANONICAL / "band2" / "ch21_pde_lbm_solver.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("Half-Way Bounce-Back mit Ladd-Korrektur", ch21_txt)
+
+        ch23_txt = (
+            book.CANONICAL / "band3" / "ch23_methodik_vergleichsstudien.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("Aufenth. = Aufenthaltsdauer", ch23_txt)
+        self.assertIn("Zul.\\ Pareto-Front", ch23_txt)
+
+        ch26_txt = (
+            book.CANONICAL / "band3" / "ch26_waermeleitung_diffusion_c19r.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn("bei der geraden Zellzahl $N_x = 36$ nicht mehr exakt auf Zellmitten", ch26_txt)
+
+        ch28_txt = (
+            book.CANONICAL / "band3" / "ch28_parallelisierungsstudien.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn("(keine Verlangsamung im Weak Scaling)", ch28_txt)
+
+        ch29_txt = (
+            book.CANONICAL / "band3" / "ch29_sciml_grundlagen_c18.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"Beli\v{c}", ch29_txt)
+
+        ch34_txt = (
+            book.CANONICAL / "band3" / "ch34_methodenwahl_forschungsfragen.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r">{\raggedright\arraybackslash}X", ch34_txt)
+        self.assertIn("56d65b536115", ch34_txt)
+
+        app_b_txt = (
+            book.CANONICAL / "appendices" / "appB_argesim_katalog_migration.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"\volrefrange", app_b_txt)
+        self.assertIn("use\\_digitized", app_b_txt)
+
+        app_f_txt = (
+            book.CANONICAL / "appendices" / "appF_literatur_und_rechenstand.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("kossaifi2024tfno", app_f_txt)
+        self.assertIn("cao2024lno", app_f_txt)
 
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|verbatim)\}")

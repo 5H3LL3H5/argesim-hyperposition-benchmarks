@@ -3,7 +3,7 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Von physikalischen Ph\"anomenen zu mathematischen Modellen}
+\chapter[Von Ph\"anomenen zu Modellen]{Von physikalischen Ph\"anomenen zu mathematischen Modellen}
 \label{ch:I_2}
 
 \begin{leitfrage}[Leitfrage des Kapitels]
@@ -65,7 +65,7 @@ Der innere Energieaustauschterm $kqv$ zwischen Feder und Masse hebt sich exakt h
 \subsection{Elektrischer RC-Kreis als Br\"ucke zu DAEs (Leitbeispiel LB-02)}
 \label{subsec:I_2_lb02}
 
-In der Elektrotechnik \"ubernimmt die elektrische Ladung $Q_{\mathrm{el}}$ die Rolle der Bilanzgr\"o{\ss}e. Eine ideale Spannungsquelle mit Quellspannung $\Usrc(t)$ l\"adt \"uber einen ohmschen Widerstand $\Rres > 0$ einen Kondensator der Kapazit\"at $\Ccap > 0$. Der Strom $i(t)$ wird positiv vom Pluspol der Quelle durch $\Rres$ zur oberen Platte des Kondensators gez\"ahlt; $u(t)$ ist die Kondensatorspannung gegen das Bezugspotential $0\unit{V}$.
+In der Elektrotechnik \"ubernimmt die elektrische Ladung $Q_{\mathrm{el}}$ die Rolle der Bilanzgr\"o{\ss}e. Eine ideale Spannungsquelle mit Quellspannung $\Usrc(t)$ l\"adt \"uber einen ohmschen Widerstand \mbox{$\Rres > 0$} einen Kondensator der Kapazit\"at $\Ccap > 0$. Der Strom $i(t)$ wird positiv vom Pluspol der Quelle durch $\Rres$ zur oberen Platte des Kondensators gez\"ahlt; $u(t)$ ist die Kondensatorspannung gegen das Bezugspotential $0\unit{V}$.
 
 Die Ladungsbilanz am Kondensator lautet $\tdot{Q}_{\mathrm{el}} = i$. Zusammen mit dem konstitutiven Kondensatorgesetz $Q_{\mathrm{el}} = \Ccap u$ folgt die Differentialgleichung
 \begin{equation}
@@ -275,7 +275,7 @@ Geht man von konzentrierten Speichern zu einem eindimensionalen Rohr $[a, b]$ mi
 \end{equation}
 F\"ur benachbarte Zellen in einer Finite-Volumen-Diskretisierung (\kapref{ch:I_10}) hebt sich derselbe Grenzfluss zwischen rechter Fl\"ache der Zelle~$k$ und linker Fl\"ache der Zelle~$k+1$ bei Summation \"uber alle Zellen exakt weg, sodass die Gesamtmasse bis auf Randfl\"usse und Rundung streng erhalten bleibt.
 
-Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwischen einer \textbf{impliziten ODE} und einer \textbf{DAE} unterschieden werden: In $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \zero$ entscheidet nach dem Satz \"uber implizite Funktionen die Invertierbarkeit der partiellen Jacobi-Matrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ dar\"uber, ob lokal $\tdot{\statevec{y}} = \statevec{f}(t, \statevec{y})$ aufgel\"ost werden kann (wie bei $(1+y^2)\tdot{y} + y = 0$, wo $1+y^2 > 0$). Eine singul\"are Ableitungsmatrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ allein beweist allerdings noch keine echte Zwangsbedingung: $(w+y)^3 = 0$ besitzt Ableitung $0$ nach $w$, legt aber reell eindeutig $w = -y$ fest. Sind dagegen mehrere Beschleunigungen \"uber eine regul\"are Massenmatrix $\mat{M}$ gekoppelt (etwa $\mat{M}\dot{\statevec{v}} = \statevec{b}$ mit $\mat{M} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$, $\statevec{b} = (3, 0)\transpose \implies \dot{\statevec{v}} = (2, -1)\transpose$), gen\"ugt ein lineares Gleichungssystem ohne Bildung von $\mat{M}\inv$ (\tabref{tab:I_2_vertraege}).
+Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwischen einer \textbf{impliziten ODE} und einer \textbf{DAE} unterschieden werden: In $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \zero$ entscheidet nach dem Satz \"uber implizite Funktionen die Invertierbarkeit der partiellen Jacobi-Matrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ dar\"uber, ob lokal $\tdot{\statevec{y}} = \statevec{f}(t, \statevec{y})$ aufgel\"ost werden kann (wie bei $(1+y^2)\tdot{y} + y = 0$, wo $1+y^2 > 0$). Eine singul\"are Ableitungsmatrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ allein beweist allerdings noch keine echte Zwangsbedingung: $(w+y)^3 = 0$ (mit $w := \tdot{y}$) besitzt Ableitung $0$ nach $w$ an der L\"osungsstelle $w = -y$, legt aber reell eindeutig $\tdot{y} = -y$ fest. Sind dagegen mehrere Beschleunigungen \"uber eine regul\"are Massenmatrix $\mat{M}$ gekoppelt (etwa $\mat{M}\dot{\statevec{v}} = \statevec{b}$ mit $\mat{M} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$, $\statevec{b} = (3, 0)\transpose \implies \dot{\statevec{v}} = (2, -1)\transpose$), gen\"ugt ein lineares Gleichungssystem ohne Bildung von $\mat{M}\inv$ (\tabref{tab:I_2_vertraege}).
 
 \begin{table}[htbp]
   \centering
@@ -297,12 +297,12 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 \section{Geometrische Intuition: Kontrollvolumina, Freischnitt und Schaltzeichen}
 \label{sec:I_2_geometrie}
 
-\bookfigure[0.96]{../../figures/band1/fig_I_02_fbd_circuits_v11.pdf}{Kontrollvolumina, Freischnitte und Schaltzeichen der Leitbeispiele. \textbf{A:}~Kontrollvolumen $\Omega$ mit Bilanzgr\"o{\ss}e $B(t)$ gem\"a{\ss} \glref{eq:I_2_allg_bilanz}. \textbf{B:}~LB-01 Freischnitt des Federwagens mit Auslenkung $q$, Geschwindigkeit $v$ und r\"ucktreibender Federkraft $F_{\mathrm{F}} = -k q$. \textbf{C:}~LB-02 RC-Kreis im Verbraucherz\"ahlpfeilsystem ($u$, $i$, Quellspannung $\Usrc$). \textbf{D:}~LB-05 Br\"uckenkran~C13 mit Katzenposition $x_c$, Pendelwinkel $\alpha$ und Seilkraft.}{fig:I_02_fbd_circuits_v11}
+\bookfigure[0.96]{../../figures/band1/fig_I_02_fbd_circuits_v11.pdf}{Kontrollvolumina, Freischnitte und Schaltzeichen der Leitbeispiele. \textbf{A:}~Kontrollvolumen $\Omega$ mit Bilanzgr\"o{\ss}e $B(t)$ gem\"a{\ss} \glref{eq:I_2_allg_bilanz}. \textbf{B:}~LB-01 Freischnitt des Federwagens mit Auslenkung $q$, Geschwindigkeit $v$ und r\"ucktreibender Federkraft $F_{\mathrm{F}} = -k q$. \textbf{C:}~LB-02 RC-Kreis im Verbraucherz\"ahlpfeilsystem ($u$, $i$, Quellspannung $\Usrc$). \textbf{D:}~LB-05 Br\"uckenkran~C13 mit Katzenposition $x_c$, Pendelwinkel $\alpha$ und angreifenden Kr\"aften.}{fig:I_02_fbd_circuits_v11}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_02_balance_leitbeispiele.pdf}
-  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen. \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und station\"arem Gleichgewichtswert.}
+  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen. \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und Ann\"aherung an das station\"are Gleichgewicht ($0$ f\"ur $P=0$; bei $t=10\unit{s}$ noch $3r+2m+f \approx 102{,}2$).}
   \label{fig:I_02}
 \end{figure}
 
@@ -310,6 +310,8 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 
 \abbref{fig:I_02} zeigt, wie sich die abstrakten Erhaltungss\"atze unmittelbar in pr\"ufbaren Zeitverl\"aufen der drei Leitbeispiele niederschlagen. In Teilbild~A wandelt der Feder-Masse-D\"ampfer (LB-01) potenzielle und kinetische Energie abwechselnd ineinander um, w\"ahrend der D\"ampfer Energie in W\"arme $E_{\mathrm{diss}}(t) = \int_0^t c v(s)^2\dd s$ umsetzt; ihre Summe $E_{\mathrm{ges}}$ bildet eine waagerechte Kontrolllinie. Teilbild~B vergleicht die drei D\"ampfungsregime des elektrischen RLC-Kreises (LB-02) unter identischer Ladungs- und Maschenbilanz: Je nach Widerstand $\Rres$ schwingt die Kondensatorspannung $u_C$, kehrt aperiodisch ohne \"Uberschwingen zur\"uck oder kriecht langsam gegen null. Teilbild~C illustriert am chemischen Modell~C01 (LB-03), wie die gewichtete Summe der Lithium-Zentren die Systembilanz nach au{\ss}en abbildet, w\"ahrend die Einzelkonzentrationen stark unterschiedliche Skalen durchlaufen. Im gesamten Aufbau gilt konsequent das Verbraucherz\"ahlpfeilsystem, sodass Energie- bzw.\ Stoffabgaben mit klarem Vorzeichen erkennbar bleiben.
 
+\FloatBarrier
+\needspace{5\baselineskip}
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_2_handrechnung}
 
@@ -374,7 +376,7 @@ Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{
 
 Das folgende eigenst\"andige Python-Skript b\"undelt die zustandslosen Modellfunktionen f\"ur LB-01 (Feder-Masse-D\"ampfer), LB-02 (RC-Kreis in ODE- und DAE-Residualform) sowie LB-03 (ARGESIM-C01) und pr\"uft unmittelbar die Erhaltungss\"atze sowie den analytischen station\"aren Punkt.
 
-\begin{lstlisting}[language=Python,caption={Zustandslose Python-Modellfunktionen f\"ur LB-01, LB-02 und LB-03 mit Bilanzpr\"ufung.}]
+\begin{lstlisting}[language=Python,caption={Python-Modellfunktionen f\"ur LB-01, LB-02 und LB-03 mit Bilanzpr\"ufung.}]
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.models.c01_lithium_cluster import (
     C01Parameters,
@@ -484,7 +486,7 @@ F\"uhrt man die Bilanz- und Residuenpr\"ufung f\"ur den ged\"ampften Federwagen 
 
 \begin{table}[htbp]
   \centering
-  \caption{Bilanz- und Modellvertragspr\"ufung an den drei Leitbeispielen LB-01, LB-02 und LB-03.}
+  \caption{Modellvertragspr\"ufung f\"ur die Leitbeispiele LB-01, LB-02 und LB-03.}
   \label{tab:I_2_energie}
   \footnotesize
   \begin{tabular}{@{}llrr@{}}
@@ -540,6 +542,7 @@ Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\
 \loesungsverweis{sol:I_2_1}
 \end{aufgabe}
 
+\needspace{8\baselineskip}
 \begin{aufgabe}[Transfer]{Gekoppelter W\"armeaustausch zweier K\"orper}
 \label{ex:I_2_2}
 Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K}$ und $C_2 = 1{,}0\unit{J/K}$ sind \"uber einen Leitwert $G = 1{,}0\unit{W/K}$ miteinander gekoppelt; W\"armeverluste an die Au{\ss}enwelt treten nicht auf. Der W\"armefluss von K\"orper~1 nach K\"orper~2 betr\"agt $Q_{12} = G(\Ttemp_1 - \Ttemp_2)$.
@@ -560,9 +563,9 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \loesungsverweis{sol:I_2_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim C01-Benchmark}
+\begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim \mbox{C01-Benchmark}}
 \label{ex:I_2_4}
-Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
+Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Parameterdiagnose f\"ur konstante Bestrahlung $P = 10^4$ entsprechend C01-Aufgabe~C im Verlustraten-Raster von Aufgabe~B; die offizielle C01-Aufgabe~B integriert das transiente Abklingen bei $P = 0$).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?

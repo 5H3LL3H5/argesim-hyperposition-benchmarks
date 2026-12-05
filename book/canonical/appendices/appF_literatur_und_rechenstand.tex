@@ -7,7 +7,7 @@
 \label{app:F}
 
 \noindent
-Jede quantitative Aussage, Tabelle und Abbildung dieser dreib\"andigen Ausgabe (kanonische Einzelquellenbasis unter \texttt{book/canonical/}) ist \"uber eindeutige Traceability-Manifeste mit Git-Revision, Zufallszahlenkeim (\texttt{seed}), Konfigurationsdatei, Daten-SHA-256 und Hardware-Umgebung verkn\"upft. Dieser Anhang ersetzt die fr\"uhere unvollst\"andige Sektion \emph{Quellen und Rechenstand} (v9.22, S.~538--543) und verankert s\"amtliche Literaturangaben inklusive einer expliziten Preprint-Kennzeichnung im gepr\"uften BibTeX-Verbund.
+Die empirischen Katalogstudien, Tabellen und datengest\"utzten Abbildungen dieser dreib\"andigen Ausgabe (kanonische Einzelquellenbasis unter \texttt{book/canonical/}) sind \"uber Traceability-Manifeste mit Git-Revision, Zufallszahlenkeim (\texttt{seed}), Konfigurationsdatei, Daten-SHA-256 und Hardware-Umgebung verkn\"upft (w\"ahrend rein analytische Handrechnungen unmittelbar im Text hergeleitet werden). Dieser Anhang ersetzt die fr\"uhere unvollst\"andige Sektion \emph{Quellen und Rechenstand} (v9.22, S.~538--543) und verankert s\"amtliche Literaturangaben inklusive einer expliziten Preprint-Kennzeichnung im gepr\"uften BibTeX-Verbund.
 
 % =============================================================================
 \section{Hardware-, Software- und Container-Rechenstand}
@@ -17,7 +17,7 @@ Jede quantitative Aussage, Tabelle und Abbildung dieser dreib\"andigen Ausgabe (
 \subsection{Referenzhardware und Kerntopologie}
 \label{subsec:appF_hardware}
 
-Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden reproduzierbar auf der dokumentierten Referenzmaschine ausgef\"uhrt:
+Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden reproduzierbar auf der dokumentierten Referenzmaschine ausgef\"uhrt (erg\"anzt um die beiden in \kapref{ch:III_6} getrennt ausgewiesenen externen Cluster-Kampagnen):
 \begin{itemize}
   \item \textbf{Prozessor:} Intel Core i5-3340M @ $2{,}70\,\unit{GHz}$ (\textbf{2 physische Kerne}, \textbf{4 logische CPUs / SMT}).
   \item \textbf{Arbeitsspeicher:} $7{,}6\,\unit{GiB}$ RAM (ca.\ $1{,}9\,\unit{GiB}$ verf\"ugbar im Leerlauf) und $976\,\unit{MiB}$ Swap.
@@ -36,9 +36,9 @@ Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden re
     \toprule
     \textbf{Komponente} & \textbf{Version / Umgebung} & \textbf{Verantwortung und Vertrag} \\
     \midrule
-    Kernpaket (\texttt{argesim\_benchmarks}, \texttt{nsa\_devs}) & Python~3.14.7 (Stdlib) & Null Drittanbieter-Laufzeitabh\"angigkeiten; optionale \texttt{numpy 2.4.6} / \texttt{scipy 1.17.1}-Erweiterungen gekapselt \\
+    Kernpaket (\texttt{argesim\_benchmarks}, \texttt{nsa\_devs}) & Python~$\ge 3{,}10$ (Stdlib; gepr\"uft unter 3.14.7) & Null Drittanbieter-Laufzeitabh\"angigkeiten; optionale \texttt{numpy 2.4.6} / \texttt{scipy 1.17.1}-Erweiterungen gekapselt \\
     SciML-Umgebung (\texttt{ops-venv312}) & Python~3.12.12, \texttt{torch 2.8.0+cpu}, \texttt{neuralop 2.0.0} & Gate~4 (\texttt{scientific}); reine PyTorch-Referenzen f\"ur \texttt{SFNO}, \texttt{LocalNO}, \texttt{UQNO}, \texttt{CoDA-NO} \\
-    C++20-Kernels & \texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror} & \texttt{cavity\_d2q9.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp} \\
+    C++20-Kernels & \texttt{g++ -std=c++20 -O2 -Wall \mbox{-Wextra} -Werror} & \texttt{cavity\_d2q9.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp} \\
     Buch-Container & \texttt{argesim-book-toolchain:trixie} & XeLaTeX, BibTeX, \texttt{xdvipdfmx}, Noto Serif / Sans Display, DejaVu Sans Mono, Latin Modern Math, \texttt{PyMuPDF 1.26.6} \\
     Publikationspr\"ufung & \texttt{book/build/build\_books.py} & 0 XeLaTeX-/BibTeX-Warnungen, 0 fehlende Zeichen, NFC-Textpr\"ufung, MediaBox-Grenzen, deterministische PDF-IDs \\
     \bottomrule
@@ -51,8 +51,8 @@ Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{script
 \begin{enumerate}
   \item \textbf{Gate~1 (\texttt{fast}):} \texttt{compileall}, \texttt{ruff}, strenge 7-Bit-ASCII-Pr\"ufung (\texttt{scripts/\allowbreak check\_\allowbreak ascii.py}), Smoke-Suite und Konsistenz der Revisionsfragmente (\texttt{merge\_\allowbreak revision\_\allowbreak state.py}).
   \item \textbf{Gate~2 (\texttt{numerical}):} Analytische Konvergenzordnungen, Method of Manufactured Solutions (MMS), DAE-/Hamilton-Invarianten, Differentialtests gegen SciPy sowie C++20-Kernel-Parit\"at.
-  \item \textbf{Gate~3 (\texttt{laboratory}):} Entpackte 11-Teil-Labore unter \texttt{labs/*} (\texttt{evaluate.py}, \texttt{SHA256SUMS}, Feldarchive via \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py} gegen \texttt{Feldpakete.json}) sowie die 18 studentischen Mini-Experimente unter \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me01..me18} (\texttt{contract.json}, \texttt{run.py}, \texttt{SHA256SUMS}).
-  \item \textbf{Gate~4 (\texttt{scientific}):} ARGESIM-Observablen (C01--C22, CP1, CP2), leckagefreie SciML-/Neural-Operator-Splits (\texttt{m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}), MPC-Stabilit\"at (\texttt{m4\_\allowbreak mpc\_\allowbreak crane\_\allowbreak study.json}) und physische vs.\ SMT-Skalierung (\texttt{m3\_\allowbreak perf\_\allowbreak scaling\_\allowbreak study.json}).
+  \item \textbf{Gate~3 (\texttt{laboratory}):} Entpackte 11-Teil-Labore unter \texttt{labs/*} (\texttt{evaluate.py}, \texttt{SHA256SUMS}, Labor-Unittests sowie Feldarchive via \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gegen \texttt{Feldpakete.json}; davon getrennt und mit eigenem Vertrag unter \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me01..me18} die 18 studentischen Mini-Experimente mit \texttt{contract.json}, \texttt{run.py}, \texttt{SHA256SUMS}).
+  \item \textbf{Gate~4 (\texttt{scientific}):} Wissenschaftliche Kern- und Operatorpr\"ufungen (\texttt{test\_cp2\_accuracy.py}, \texttt{test\_cp2\_operators.py}, \texttt{test\_sciml\_*.py}, \texttt{test\_mpc\_*.py} f\"ur ARGESIM-Observablen, SciML-/Neural-Operator-Splits und MPC-Stabilit\"at), Traceability-Pr\"ufung (\texttt{verify\_traceability.py}) sowie Revisionskonsistenz (\texttt{merge\_revision\_state.py --check}), unter Verifizierung der zugeh\"origen Datenstudien (\texttt{m3\_*}, \texttt{m4\_*}).
   \item \textbf{Gate~5 (\texttt{publication}):} Bau aller vier kanonischen PDFs (\emph{Band~I}, \emph{Band~II}, \emph{Band~III}, \emph{Gesamtausgabe}) mit Raster- und Textschichtpr\"ufung.
   \item \textbf{Gate~6 (\texttt{extended\_\allowbreak research}):} Nicht-blockierender Langzeitlauf f\"ur Vollgitter-QSS3/4, gro{\ss}e PDES-Netze und erweiterte Operator-Sweeps mit explizitem Ressourcenbudget.
 \end{enumerate}
@@ -67,7 +67,7 @@ Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{script
 \begin{itemize}
   \item \textbf{Zentrales Messregister:} \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak daten/\allowbreak messregister.csv} (117 Eintr\"age) sowie die neuen Traceability-Manifeste unter \texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak manifest\_\allowbreak index.json}.
   \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{labs/\allowbreak qss\_\allowbreak pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_\allowbreak v919/\allowbreak extension.csv} (224/456 bestanden, SHA-256 \texttt{56d65b536115...}). Alle historischen \texttt{mLIQSS}-Zeit\"uberschreitungen vor der Beseitigung des $\bigO(N^3)$-Engpasses im Referenz-Solver sind ausdr\"ucklich als Archivwerte markiert.
-  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gepr\"uft.
+  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MiB}$ / $263\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gepr\"uft.
   \item \textbf{C18-Datenprovenienz:} Die originalen 100-Hz-Muskelmessdateien stehen in den externen ARGESIM-Archiven weiterhin aus; alle C18-Rechnungen im Buch verwenden nachvollziehbar die aus Abbildung~1 der Originaldefinition digitalisierten Vektorverl\"aufe (PDF-SHA-256 \texttt{af31e3a2...}).
 \end{itemize}
 \end{sloppypar}
@@ -85,19 +85,21 @@ Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe wird je
   \caption{Register aller im Werk zitierten Preprints und begutachteter Arbeiten mit \texttt{arXiv}-Vorabdruck.}
   \label{tab:appF_preprints}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}p{2.9cm}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\linewidth}{@{}p{2.9cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{BibTeX-Schl\"ussel} & \textbf{Status / Kennung} & \textbf{Einordnung und Verwendungszweck} \\
     \midrule
-    \texttt{li2020gno} & Preprint, \texttt{arXiv:2003.03485} & Graph-Kernel-Vorl\"aufer f\"ur \texttt{FNOGNO} (\kapref{ch:III_8}, Anhang~D) \\
-    \texttt{alvez2026fmno} & Preprint, \texttt{arXiv:2601.14810} & Skaleninvariante Prozesse / Fourier--Mellin-Schichten (\texttt{FMNO}, Anhang~D) \\
-    \texttt{abid2026wlno} & Preprint, \texttt{arXiv:2605.24658} & Wavelet--Laplace Neural Operator (\texttt{WLNO}, Anhang~D) \\
-    \texttt{barman2026hno} & Preprint, \texttt{arXiv:2611.13989} & Hankel Neural Operator f\"ur Differentialgleichungen (\texttt{HNO}, Anhang~D) \\
-    \texttt{zhou2026pcmno} & Preprint, \texttt{arXiv:2611.19753} & Autoregressive Neural Operators auf l\"oserdefinierten Constraint-Mannigfaltigkeiten (\kapref{ch:III_9}) \\
+    \texttt{li2020gno} & Preprint, \texttt{\mbox{arXiv:2003.03485}} & Graph-Kernel-Vorl\"aufer f\"ur \texttt{FNOGNO} (\kapref{ch:III_8}, Anhang~D) \\
+    \texttt{alvez2026fmno} & Preprint, \texttt{\mbox{arXiv:2601.14810}} & Skaleninvariante Prozesse / Fourier--Mellin-Schichten (\texttt{FMNO}, Anhang~D) \\
+    \texttt{abid2026wlno} & Preprint, \texttt{\mbox{arXiv:2605.24658}} & Wavelet--Laplace Neural Operator (\texttt{WLNO}, Anhang~D) \\
+    \texttt{barman2026hno} & Preprint, \texttt{\mbox{arXiv:2611.13989}} & Hankel Neural Operator f\"ur Differentialgleichungen (\texttt{HNO}, Anhang~D) \\
+    \texttt{zhou2026pcmno} & Preprint, \texttt{\mbox{arXiv:2611.19753}} & Autoregressive Neural Operators auf l\"oserdefinierten Constraint-Mannigfaltigkeiten (\kapref{ch:III_9}) \\
     \midrule
-    \texttt{ma2024uqno} & TMLR~2024 (\texttt{arXiv:2402.01960}) & Begutachtet; konforme Unsicherheitsquantifizierung (\texttt{UQNO2d}, \kapref{ch:III_8}--\kapref{ch:III_9}) \\
-    \texttt{rahman2024codano} & NeurIPS~37 (2024), \texttt{arXiv:2403.12553} & Begutachtet; Codomain Attention Neural Operator (\texttt{CoDANO2d}, \kapref{ch:III_8}) \\
-    \texttt{shikhman2026ood} & TMLR~05/2026, \texttt{arXiv:2601.11428} & Begutachtet; OOD-Fehlermodi \"uber PDE-Familien (\kapref{ch:III_9}, Anhang~D) \\
+    \texttt{kossaifi2024tfno} & TMLR~2024 (\texttt{\mbox{arXiv:2310.00120}}) & Begutachtet; Multi-Grid Tensorized FNO (\texttt{TFNO}, \kapref{ch:III_8}) \\
+    \texttt{cao2024lno} & Nat.\ Mach.\ Intell.~6 (2024), \texttt{\mbox{arXiv:2303.10528}} & Begutachtet; Laplace Neural Operator (\texttt{LNO}, \kapref{ch:III_8}, Anhang~D) \\
+    \texttt{ma2024uqno} & TMLR~2024 (\texttt{\mbox{arXiv:2402.01960}}) & Begutachtet; konforme Unsicherheitsquantifizierung (\texttt{UQNO2d}, \kapref{ch:III_8}--\kapref{ch:III_9}) \\
+    \texttt{rahman2024codano} & NeurIPS~37 (2024), \texttt{\mbox{arXiv:2403.12553}} & Begutachtet; Codomain Attention Neural Operator (\texttt{CoDANO2d}, \kapref{ch:III_8}) \\
+    \texttt{shikhman2026ood} & TMLR~05/2026, \texttt{\mbox{arXiv:2601.11428}} & Begutachtet; OOD-Fehlermodi \"uber PDE-Familien (\kapref{ch:III_9}, Anhang~D) \\
     \bottomrule
   \end{tabularx}
 \end{table}

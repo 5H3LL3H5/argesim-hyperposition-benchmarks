@@ -1633,7 +1633,7 @@ def fig_10_pdes_conservative_timewarp(out_dir: Path) -> tuple[float, float, dict
         label="Time Warp: Rollbacks (ident. Checksum)",
     )
     _panel_title(ax_b, "B", "Lookahead-Synchronisationslast")
-    ax_b.set_xlabel("Lookahead \u0394t_L [s]")
+    ax_b.set_xlabel("Lookahead $\\Delta t_L$ [s]")
     ax_b.set_ylabel("Zusatzereignisse [1]")
     format_de_axis(ax_b)
     _place_external_legend(ax_b, ncol=1, fontsize=6.9, y_anchor=-0.26)
@@ -1651,8 +1651,8 @@ def fig_11_lbm_d2q9(out_dir: Path) -> tuple[float, float, dict[str, Any]]:
     fig, (ax_a, ax_b) = _make_band2_figure(1, 2, aspect=0.54)
 
     # Panel A: D2Q9 discrete velocity vectors & weights (>=8pt beyond arrow tips)
-    ax_a.set_xlim(-1.88, 1.88)
-    ax_a.set_ylim(-1.88, 1.88)
+    ax_a.set_xlim(-2.35, 2.35)
+    ax_a.set_ylim(-2.15, 2.15)
     ax_a.set_aspect("equal")
     ax_a.set_xticks([-1, 0, 1])
     ax_a.set_yticks([-1, 0, 1])

@@ -69,7 +69,7 @@
     = -\frac{3\cdot 9{,}81\cdot 0{,}72}{1^2}
     = -21{,}1896\unit{s^{-3}}.
   \]
-  \item \textbf{Tats\"achliche Reichweite von \texttt{std::span<const double>} und \texttt{AllocGuard}:} \texttt{std::span<const double>} verhindert zur Compilezeit ausschlie{\ss}lich Schreibzugriffe \emph{\"uber diese Sicht} auf $\statevec{y}$ ohne Kopierkosten --- garantiert aber weder Aliasfreiheit gegen\"uber \texttt{res}, noch Objektlebensdauer oder allgemeine Speichersicherheit. Ebenso f\"angt \texttt{AllocGuard} lediglich Aufrufe des globalen gew\"ohnlichen \texttt{operator new} ab, nicht jedoch direktes \texttt{malloc}, ausgerichtete Allokationen (\texttt{aligned\_alloc}) oder andere Seiteneffekte; er liefert damit eine n\"utzliche operative Laufzeitdiagnose, aber keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
+  \item \textbf{Tats\"achliche Reichweite von \texttt{std::span<const double>} und \texttt{AllocGuard}:} \texttt{std::span<const double>} verhindert zur Compilezeit ausschlie{\ss}lich Schreibzugriffe \emph{\"uber diese Sicht} auf $\statevec{y}$ ohne Kopierkosten --- garantiert aber weder Aliasfreiheit gegen\"uber \texttt{res}, noch Objektlebensdauer oder allgemeine Speichersicherheit. Ebenso f\"angt \texttt{AllocGuard} lediglich Aufrufe des globalen gew\"ohnlichen \texttt{\mbox{operator new}} ab, nicht jedoch direktes \texttt{malloc}, ausgerichtete Allokationen (\texttt{aligned\_alloc}) oder andere Seiteneffekte; er liefert damit eine n\"utzliche operative Laufzeitdiagnose, aber keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_1_4}: Entwurf eines deterministischen Logging- und Manifest-Wrappers}

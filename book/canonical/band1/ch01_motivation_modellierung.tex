@@ -3,7 +3,7 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Motivation und Bedeutung numerischer Simulation in Ingenieurwissenschaften und Informatik}
+\chapter[Motivation und Modellierung]{Motivation und Bedeutung numerischer Simulation in Ingenieurwissenschaften und Informatik}
 \label{ch:I_1}
 
 \begin{leitfrage}[Leitfrage des Kapitels]
@@ -34,6 +34,7 @@ Betrachten wir zum Einstieg das bereits im Vorwort eingef\"uhrte reibungsfreie E
   \end{tabular}
 \end{table}
 
+\needspace{4\baselineskip}
 Dieses einzelne Zahlenbeispiel macht bereits die drei Ebenen sichtbar, die Sie im gesamten Werk sauber auseinanderhalten m\"ussen:
 \begin{enumerate}
   \item \textbf{Modellierungsfehler (Vergleich zweier Modelle):} Vergleicht man den Modellwert der Kleinwinkeln\"aherung ($2{,}006\unit{s}$) mit dem Referenzwert des nichtlinearen Modells ($2{,}007\unit{s}$ bei $5^\circ$, $2{,}153\unit{s}$ bei $60^\circ$), misst man den \emph{Modellierungsfehler}, den die Vereinfachung $\sin\varphi \approx \varphi$ bei gro{\ss}en Winkeln verursacht.
@@ -47,7 +48,7 @@ Sobald weitere Effekte hinzukommen, verschwinden selbst nicht-elementare geschlo
   $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, Eigenfrequenz $\angfreq_0 = 2{,}0\unit{rad/s}$ und Lehrschem D\"ampfungsma{\ss} $\zeta = 0{,}1875$)
   trennt eine Energie- und Dissipationsbilanz (\kapref{ch:I_2}, \kapref{ch:I_5}) im geschlossenen Vergleich von harmonischer Schwingung und viskoser D\"ampfung sauber zwischen physikalischer Reibung am Federwagen und k\"unstlicher numerischer Drift.
   \item \textbf{Kopplung und Zeitskalentrennung:} In chemischen Reaktionsketten wie der Lithium-Cluster-Dynamik des ARGESIM-Benchmarks~C01 \cite{argesim_benchmarks} laufen Reaktionen auf Millisekunden- und Sekundenskalen gleichzeitig ab. Selbst f\"ur nur drei gekoppelte nichtlineare Gleichungen existiert im Allgemeinen keine geschlossene Zeitformel.
-  \item \textbf{Unstetige Schaltvorg\"ange:} Sobald ein mechanisches Bauteil auf einen Anschlag prallt, ein Thermostat schaltet oder ein Pendel an einen Stift st\"o{\ss}t (wie im ARGESIM-Benchmark~C07), wechseln die Differentialgleichungen an ereignisabh\"angigen Zeitpunkten.
+  \item \textbf{Unstetige Schaltvorg\"ange:} Sobald ein mechanisches Bauteil auf einen Anschlag prallt, ein Thermostat schaltet oder ein Pendel an einen Stift st\"o{\ss}t (wie im ARGESIM-Benchmark~C07), wechseln die Differentialgleichungen an ereignisabh\"angigen \mbox{Zeitpunkten}.
   \item \textbf{R\"aumliche Verteilung und Str\"omungsfelder:} Bei W\"armeleitung oder Fluidstr\"omungen --- insbesondere bei der deckelgetriebenen \textbf{Kavit\"atsstr\"omung} (\emph{Lid-Driven Cavity}, ARGESIM-Benchmark~CP2, Leitbeispiel~LB-08) --- h\"angen Temperatur, Wirbelst\"arke oder Geschwindigkeit nicht nur von der Zeit, sondern zus\"atzlich von zwei oder drei Raumkoordinaten ab.
   In der CP2-Kavit\"at treibt ein bewegter Norddeckel bei Reynolds-Zahl $\Rey = 1000$ eine station\"are Wirbelzirkulation gegen klassische Ghia-Referenzprofile:
   Sowohl \kapref{ch:I_10} (Wirbel-Stromfunktions-PDE der Kavit\"at) als auch Band~II (\texttt{D2Q9}-Lattice-Boltzmann-Methode, \texttt{LBM}) und Band~III (Parallelisierung von CP2 und Residual-Operatoren) kehren wiederholt zu genau dieser Kavit\"atsstr\"omung zur\"uck.
@@ -128,7 +129,7 @@ Unser Pendelbeispiel hat bereits zwei grundlegende Pr\"uffragen getrennt, die im
 
 Eine Simulation kann perfekt verifiziert sein --- das hei{\ss}t das gew\"ahlte Gleichungssystem auf zw\"olf Nachkommastellen genau l\"osen --- und dennoch an der Realit\"at vorbeilaufen, wenn im Modell etwa Luftwiderstand, W\"armestrahlung oder die Kleinwinkeln\"aherung unzul\"assig waren. Umgekehrt d\"urfen unplausible Abweichungen von Messdaten niemals voreilig der Physik zugeschrieben werden, solange die numerische Verifikation nicht bestanden ist.
 
-Ebenso zeigt eine kurze Rechnung an realen Sensordaten, weshalb Messungen allein Simulation und Analysis nicht ersetzen: Besitzen zwei Ortsmessungen $\tilde{q}(t) = q(t) + \delta_1$ und $\tilde{q}(t - h) = q(t - h) + \delta_0$ im Abstand $h > 0$ jeweils einen maximalen Messfehler $\abs{\delta_k} \le \varepsilon$ bei beschr\"ankter Beschleunigung $\abs{\tddot{q}} \le M$, so zerf\"allt der Gesamtfehler des r\"uckw\"arts gebildeten Differenzenquotienten gegen\"uber $\tdot{q}(t)$ in den Taylor-Abschneidefehler und das Messrauschen. Nach der Taylor-Entwicklung $q(t - h) = q(t) - h\tdot{q}(t) + \frac{h^2}{2}\tddot{q}(\xi)$ (f\"ur ein $\xi \in (t-h, t)$) gilt $\frac{q(t) - q(t-h)}{h} - \tdot{q}(t) = \frac{h}{2}\tddot{q}(\xi)$, w\"ahrend sich die beiden Messfehler zu $\abs{\delta_1 - \delta_0}/h \le 2\varepsilon/h$ addieren k\"onnen. Mit der Dreiecksungleichung entsteht die obere Fehlerschranke
+Ebenso zeigt eine kurze Rechnung an realen Sensordaten, weshalb Messungen allein Simulation und Analysis nicht ersetzen: Besitzen zwei Ortsmessungen $\tilde{q}(t) = q(t) + \delta_1$ und $\tilde{q}(t - h) = q(t - h) + \delta_0$ im Abstand $h > 0$ jeweils einen maximalen Messfehler $\abs{\delta_k} \le \varepsilon$ bei beschr\"ankter Beschleunigung $\abs{\tddot{q}} \le M$, so zerf\"allt der Gesamtfehler des r\"uckw\"arts gebildeten Differenzenquotienten gegen\"uber $\tdot{q}(t)$ in den Taylor-Abschneidefehler und das Messrauschen. Nach der \mbox{Taylor-Entwicklung} $q(t - h) = q(t) - h\tdot{q}(t) + \frac{h^2}{2}\tddot{q}(\xi)$ (f\"ur ein $\xi \in (t-h, t)$) gilt $\frac{q(t) - q(t-h)}{h} - \tdot{q}(t) = -\frac{h}{2}\tddot{q}(\xi)$, w\"ahrend sich die beiden Messfehler zu $\abs{\delta_1 - \delta_0}/h \le 2\varepsilon/h$ addieren k\"onnen. Mit der Dreiecksungleichung entsteht die obere Fehlerschranke
 \[
   E(h) := \frac{Mh}{2} + \frac{2\varepsilon}{h}.
 \]
@@ -143,7 +144,7 @@ Sei $t \in [\tzero, \tend]$ die Zeit und $\statevec{y}(t) \in \R^d$ der Zustands
   \item \textbf{Gew\"ohnliche Differentialgleichung (ODE):} $\tdot{\statevec{y}}(t) = \statevec{f}(t, \statevec{y}(t))$ mit $\statevec{y}(\tzero) = \statevec{y}_0$. Der Zustand bestimmt die momentane \"Anderungsrate explizit (Band~I, \kapref{ch:I_5}--\kapref{ch:I_7}).
   \item \textbf{Differential-algebraische Gleichung (DAE):} $\statevec{F}(t, \statevec{y}(t), \tdot{\statevec{y}}(t)) = \zero$ mit singul\"arer Ableitungsmatrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$. Zeitliche Evolution ist an algebraische Zwangsbedingungen (wie eine feste Pendell\"ange oder Kirchhoffsche Maschens\"atze) gekoppelt (\kapref{ch:I_8}).
   \item \textbf{Partielle Differentialgleichung (PDE):} Das Feld $u(t, \statevec{x})$ h\"angt zus\"atzlich von Ortskoordinaten $\statevec{x} \in \Omega \subset \R^m$ ab, und die Gleichung verkn\"upft zeitliche mit r\"aumlichen Ableitungen wie $u_t = \alpha u_{xx}$ (\kapref{ch:I_10}).
-  \item \textbf{Ereignisdiskrete Systeme (DES):} Zustands\"anderungen treten nicht kontinuierlich, sondern nur an abz\"ahlbar vielen diskreten Ereigniszeitpunkten auf, etwa in Warteschlangen oder quantisierten Zustandsverfahren (\volref[Kapitel~II.6--II.9]{II}{ch:II_6}).
+  \item \textbf{Ereignisdiskrete Systeme (DES):} Zustands\"anderungen treten nicht kontinuierlich, sondern nur an abz\"ahlbar vielen diskreten Ereigniszeitpunkten auf, etwa in Warteschlangen oder quantisierten Zustandsverfahren (\volrefrange[Kapitel~II.6--II.9]{II}{ch:II_6}{ch:II_9}).
   \item \textbf{Hybride dynamische Systeme:} Kontinuierliche ODE/DAE-Phasen wechseln an ereignisgesteuerten Schaltschwellen $g(t,\statevec{y})=0$ die Gleichung oder erfahren Spr\"unge im Zustand, etwa bei St\"o{\ss}en oder Schaltern (\kapref{ch:I_9}).
 \end{enumerate}
 \end{definitionbox}
@@ -216,7 +217,7 @@ Bei $t = \tau = 2\unit{s}$ ($s = 1$) betr\"agt der exakte \"Uberschuss $y(2\unit
 \section{Geometrische Intuition: Modellunterschied, Diskretisierungsfehler und Mehrskaligkeit}
 \label{sec:I_1_geometrie}
 
-\bookfigure[0.96]{../../figures/band1/fig_I_01_pendulum_cv_principles_v11.pdf}{Prinzipskizzen zu Modellannahmen und Diskretisierung (\textbf{A}--\textbf{C}). \textbf{A:}~Fadenpendel mit Auslenkungswinkel $\varphi$, L\"ange $\ell$ und R\"uckstellkomponente $mg\sin\varphi$ gegen\"uber der Kleinwinkeln\"aherung $\sin\varphi \approx \varphi$. \textbf{B:}~Thermische Kontrollvolumengrenze des Abk\"uhlsensors mit Umgebungstemperatur $\Ttemp_{\mathrm{Umg}}$ und konvektivem W\"armestrom $\dot{Q}_{\mathrm{konv}} = -\alpha A(\Ttemp - \Ttemp_{\mathrm{Umg}})$. \textbf{C:}~Geometrische Ursache des expliziten Euler-Fehlers entlang der konvexen Abk\"uhlkurve: Der Tangentenschritt $y_1 = y_0 + \hstep f(y_0)$ unterschreitet die exakte L\"osung \glref{eq:I_1_temp_exakt} um den lokalen Abschneidefehler.}{fig:I_01_principles_v11}
+\bookfigure[0.96]{../../figures/band1/fig_I_01_pendulum_cv_principles_v11.pdf}{Prinzipskizzen zu Modellannahmen und Diskretisierung (\textbf{A}--\textbf{C}). \textbf{A:}~Fadenpendel mit Auslenkungswinkel $\varphi$, L\"ange $\ell$ und R\"uckstellkomponente $mg\sin\varphi$ gegen\"uber der Kleinwinkeln\"aherung $\sin\varphi \approx \varphi$. \textbf{B:}~Thermische Kontrollvolumengrenze des Abk\"uhlsensors mit Umgebungstemperatur $\Ttemp_{\mathrm{Umg}}$ und konvektivem W\"armestrom $\dot{Q}_{\mathrm{aus}} = h A \Delta \Ttemp$ ($\Delta \Ttemp = \Ttemp - \Ttemp_{\mathrm{Umg}}$, W\"arme\"ubergangskoeffizient $h$). \textbf{C:}~Geometrische Ursache des expliziten Euler-Fehlers entlang der konvexen Abk\"uhlkurve: Mit $y = \Ttemp - \Ttemp_{\mathrm{Umg}}$ unterschreitet der Tangentenschritt $\Ttemp_{n+1} = \Ttemp_n + \hstep \tdot{\Ttemp}_n$ die exakte L\"osung \glref{eq:I_1_temp_exakt} um den lokalen Abschneidefehler.}{fig:I_01_principles_v11}
 
 \begin{figure}[htbp]
   \centering
@@ -283,7 +284,7 @@ In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordn
 \textbf{Ausgabe:} Verifizierte und validierte Simulationsergebnisse samt Reproduzierbarkeitsprotokoll.
 \begin{enumerate}
   \item \textbf{Modellformulierung und Skalierung:} Zustandsvektor $\statevec{y}$ festlegen, Erhaltungss\"atze und konstitutive Gesetze aufstellen, Einheiten konsistent machen und charakteristische Zeitskalen (z.\,B.\ $\tau$) bestimmen.
-  \item \textbf{Problemklassifikation:} Nach \defref{def:I_1_klassen} pr\"ufen, ob eine nicht-steife ODE, eine steife ODE, eine DAE, ein hybrides System (Ereignisse) oder eine PDE vorliegt.
+  \item \textbf{Problemklassifikation:} Nach \defref{def:I_1_klassen} pr\"ufen, ob eine nicht-steife ODE, eine steife ODE, eine DAE, ein hybrides System (Ereignisse), ein rein ereignisdiskretes System (DES) oder eine PDE vorliegt.
   \item \textbf{Diskretisierung und Solverwahl:} Passendes Verfahren (z.\,B.\ explizites RK, implizites ESDIRK/Radau, RATTLE, ereignisgesteuerter Solver) sowie Schrittweite oder Toleranzen $(\rtol, \atol)$ w\"ahlen.
   \item \textbf{Numerische Verifikation:}
     \begin{itemize}
@@ -297,15 +298,15 @@ In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordn
 \section{Softwareumsetzung im ARGESIM-Rechenlabor}
 \label{sec:I_1_software}
 
-In diesem Buch sind mathematische Modelle und numerische L\"oser konsequent voneinander getrennt (\emph{Separation of Concerns}, ausf\"uhrlich in \volref[Kapitel~II.1]{II}{ch:II_1}). Im Paket \texttt{argesim\_benchmarks} beschreibt die Datenklasse \texttt{InitialValueProblem} (definiert in \texttt{argesim\_benchmarks/ivp.py}) ausschlie{\ss}lich das Anfangswertproblem $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$ auf $[\tzero, t_{\mathrm{bound}}]$ samt Anfangswert $\statevec{y}_0$. Der einheitliche Aufruf \texttt{solve\_ivp(problem, method, options=...)} in \texttt{argesim\_benchmarks/runtime.py} \"ubergibt dieses Modell unver\"andert an austauschbare L\"oser wie \texttt{\textquotedbl{}euler\textquotedbl{}}, \texttt{\textquotedbl{}rk4\textquotedbl{}} oder \texttt{\textquotedbl{}rk45\textquotedbl{}}.
+In diesem Buch sind mathematische Modelle und numerische L\"oser konsequent voneinander getrennt (\emph{Separation of Concerns}, ausf\"uhrlich in \volref[Kapitel~II.1]{II}{ch:II_1}). Im Paket \texttt{\mbox{argesim\_benchmarks}} beschreibt die Datenklasse \texttt{InitialValueProblem} (definiert in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{ivp.py}}) ausschlie{\ss}lich das Anfangswertproblem $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$ auf $[\tzero, t_{\mathrm{bound}}]$ samt Anfangswert $\statevec{y}_0$. Der einheitliche Aufruf \texttt{solve\_ivp(problem, method, options=...)} in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{runtime.py}} \"ubergibt dieses Modell unver\"andert an austauschbare L\"oser wie \texttt{\textquotedbl{}euler\textquotedbl{}}, \texttt{\textquotedbl{}rk4\textquotedbl{}} oder \texttt{\textquotedbl{}rk45\textquotedbl{}}.
 
 \begin{laborbox}[Rechenlabor zu Kapitel~I.1]
-Die ersten handrechenbaren Proben aus diesem Kapitel und der Einheitenvergleich stehen im Repository unter \texttt{labs/core\_bachelor/experiments/grundlagen.py} sowie in \texttt{labs/core\_bachelor/experiments/beispiele/federwagen.py} ausf\"uhrbar bereit. Die Pr\"ufung von Schrittz\"ahlern und Ereignisbudgets f\"ur Zeitintegratoren vertieft das Labor \texttt{labs/qss\_pruefung/} (\texttt{python3 evaluate.py}).
+Die ersten handrechenbaren Proben aus diesem Kapitel und der Einheitenvergleich stehen im Repository unter \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{grundlagen.py}} sowie in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{federwagen.py}} ausf\"uhrbar bereit. Die Pr\"ufung von Schrittz\"ahlern und Ereignisbudgets f\"ur Zeitintegratoren vertieft das Labor \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/} (\texttt{python3 evaluate.py}).
 \end{laborbox}
 
 Das folgende eigenst\"andige Python-Skript setzt die Abk\"uhlprobe aus \bspref{bsp:I_1_abkuehlung} direkt \"uber die Repository-Schnittstelle um und vergleicht das explizite Euler-Verfahren bei drei Schrittweiten mit dem klassischen Runge-Kutta-Verfahren vierter Ordnung (\texttt{rk4}).
 
-\begin{lstlisting}[language=Python,caption={Eigenst\"andiges Python-Referenzskript zur Abk\"uhlung des Sensors \"uber \texttt{argesim\_benchmarks}.}]
+\begin{lstlisting}[language=Python,caption={Eigenst\"andiges Python-Referenzskript zur Abk\"uhlung des Sensors \"uber \texttt{\mbox{argesim\_benchmarks}}.}]
 import json
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
@@ -393,7 +394,7 @@ Diese kleine Versuchsreihe enth\"alt bereits zwei zentrale Einsichten der gesamt
 Zwei weitere kompakte Experimente aus dem Grundlagenteil verfestigen den Zusammenhang zwischen Schrittweite, Endzeit und Solver-Schnittstelle:
 \begin{enumerate}
   \item \textbf{Halbierung der Schrittweite bei fester Endzeit ($\tdot{x} = -2x$, $x(0)=1$, $\tend = 1{,}0\unit{s}$):} Mit $N = 4$ expliziten Euler-Schritten der L\"ange $\hstep = 0{,}25\unit{s}$ wird $x$ in jedem Schritt halbiert: $0{,}5 \to 0{,}25 \to 0{,}125 \to 0{,}0625$ (gegen\"uber exakt $e^{-2} \approx 0{,}135335$). Halbiert man nun auf $\hstep = 0{,}125\unit{s}$, muss die Schrittzahl auf $N = 8$ verdoppelt werden, damit derselbe Endzeitpunkt $\tend = 1{,}0\unit{s}$ gepr\"uft wird; dies liefert $(1 - 0{,}25)^8 = 0{,}75^8 \approx 0{,}100113$.
-  \item \textbf{Drei Solver auf derselben Heizstab-Bilanz:} Ein Heizstab mit W\"armekapazit\"at $C_{\mathrm{th}} = 120\unit{J/K}$, Heizleistung $P = 10\unit{W}$ und W\"armewiderstand $R_{\mathrm{th}} = 4\unit{K/W}$ erf\"ullt f\"ur den Temperatur\"uberschuss $\tdot{\theta} = (10 - \theta/4)/120 = (40 - \theta)/480$, $\theta(0) = 0$. Um diese inhomogene lineare Gleichung auf die bereits gel\"oste homogene Form \glref{eq:I_1_exp_loesung} zur\"uckzuf\"uhren, verschieben wir die Koordinate um den station\"aren Gleichgewichtswert $\theta^\ast = P R_{\mathrm{th}} = 40\unit{K}$: Setzt man $z(t) := \theta(t) - 40\unit{K}$, so gilt $\tdot{z} = \tdot{\theta} = -z/480$ mit $z(0) = -40\unit{K}$. Nach \glref{eq:I_1_exp_loesung} folgt $z(t) = -40\,e^{-t/480}\unit{K}$, also die exakte Referenz $\theta(t) = 40(1 - e^{-t/480})\unit{K}$. Nach $t = 60\unit{s}$ erh\"alt man exakt $4{,}700123897\unit{K}$ (gespeicherte Energie $C_{\mathrm{th}}\theta = 564{,}015\unit{J}$, momentane Speicherleistung $10\unit{W} - \theta/R_{\mathrm{th}} = 8{,}82497\unit{W}$). Ein einziger Schritt mit \texttt{InitialValueProblem} und \texttt{solve\_ivp} ($h = 60\unit{s}$) ergibt f\"ur \texttt{euler} $5{,}000000\unit{K}$, f\"ur \texttt{rk4} $4{,}700114\unit{K}$ und f\"ur adaptives \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) $4{,}700124\unit{K}$.
+  \item \textbf{Drei Solver auf derselben Heizstab-Bilanz:} Ein Heizstab mit W\"armekapazit\"at $C_{\mathrm{th}} = 120\unit{J/K}$, Heizleistung $P = 10\unit{W}$ und W\"armewiderstand $R_{\mathrm{th}} = 4\unit{K/W}$ erf\"ullt f\"ur den Temperatur\"uberschuss $\tdot{\theta} = (10 - \theta/4)/120 = (40 - \theta)/480$, $\theta(0) = 0$. Um diese inhomogene lineare Gleichung auf die bereits gel\"oste homogene Form \glref{eq:I_1_exp_loesung} zur\"uckzuf\"uhren, verschieben wir die Koordinate um den station\"aren Gleichgewichtswert $\theta^\ast = P R_{\mathrm{th}} = 40\unit{K}$: Setzt man $z(t) := \theta(t) - 40\unit{K}$, so gilt $\tdot{z} = \tdot{\theta} = -z/480$ mit $z(0) = -40\unit{K}$. Nach \glref{eq:I_1_exp_loesung} folgt $z(t) = -40\,e^{-t/480}\unit{K}$, also die exakte Referenz $\theta(t) = 40(1 - e^{-t/480})\unit{K}$. Nach $t = 60\unit{s}$ erh\"alt man exakt $4{,}700123897\unit{K}$ (gespeicherte Energie $C_{\mathrm{th}}\theta = 564{,}015\unit{J}$, momentane Speicherleistung $10\unit{W} - \theta/R_{\mathrm{th}} = 8{,}82497\unit{W}$). Auf $[0, 60\unit{s}]$ ergibt ein fester Schritt ($h = 60\unit{s}$) mit \texttt{InitialValueProblem} und \texttt{solve\_ivp} f\"ur \texttt{euler} $5{,}000000\unit{K}$ und f\"ur \texttt{rk4} $4{,}700114\unit{K}$; der adaptive L\"oser \texttt{rk45} (Startvorschlag $h_0 = 60\unit{s}$, $\rtol=10^{-8}, \atol=10^{-10}$, mit Schrittunterteilung) liefert $4{,}700124\unit{K}$.
 \end{enumerate}
 
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
@@ -450,14 +451,16 @@ Ein unged\"ampftes mathematisches Pendel der L\"ange $\ell = 1\unit{m}$ ($g = 9{
 \loesungsverweis{sol:I_1_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Entwurf eines Verifikations- und Validierungsplans f\"ur Benchmark~C01}
 \label{ex:I_1_4}
-Betrachten Sie das chemische Reaktionssystem der Lithium-Cluster-Dynamik (ARGESIM-Benchmark~C01, Implementierung in \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py}). Im Dokument \texttt{c01\_lithium\_cluster.py} existieren die Zust\"ande $(r, m, f)$ sowie der analytische station\"are Zustand \texttt{c01\_steady\_state} f\"ur konstante Bestrahlungsrate $P > 0$.
+Betrachten Sie das chemische Reaktionssystem der Lithium-Cluster-Dynamik (ARGESIM-Benchmark~C01, Implementierung in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}}). Im Dokument \texttt{\mbox{c01\_lithium\_cluster.py}} existieren die Zust\"ande $(r, m, f)$ sowie der analytische station\"are Zustand \texttt{\mbox{c01\_steady\_state}} f\"ur konstante Bestrahlungsrate $P > 0$.
 \begin{enumerate}[label=\alph*)]
   \item Formulieren Sie zwei konkrete, quantifizierbare Verifikationspr\"ufungen f\"ur einen ODE-Solver auf C01, die ohne Kenntnis einer geschlossenen zeitabh\"angigen L\"osung auskommen.
   \item Wie unterscheidet sich eine solche Verifikation von der Validierung des Modells an realen Bestrahlungsexperimenten an einem Festk\"orper? Nennen Sie eine m\"ogliche Modellannahme von C01, die bei einer Validierung falsifiziert werden k\"onnte.
 \end{enumerate}
 \loesungsverweis{sol:I_1_4}
 \end{aufgabe}
+\end{samepage}
 
 \end{uebungsblock}

@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{DAE-Solver, konsistente Initialisierung und Zwangsbedingungen}
+\chapter[DAE-Solver und Zwangsbedingungen]{DAE-Solver, konsistente Initialisierung und Zwangsbedingungen}
 \label{ch:II_4}
 
 \begin{leitfrage}[Leitfrage des Kapitels]
@@ -37,8 +37,8 @@ Diskretisiert man $\tdot{\statevec{x}}$ am Schrittende $t_{n+1} = t_n + \hstep$ 
 \begin{equation}
   \mat{M}_{\mathrm{DAE}}
   = \begin{pmatrix}
-      \pderiv{\statevec{F}}{\statevec{x}} + \alpha\,\pderiv{\statevec{F}}{\tdot{\statevec{x}}}
-      & \pderiv{\statevec{F}}{\statevec{z}}
+      \dfrac{\partial\statevec{F}}{\partial\statevec{x}} + \alpha\,\dfrac{\partial\statevec{F}}{\partial\tdot{\statevec{x}}}
+      & \dfrac{\partial\statevec{F}}{\partial\statevec{z}}
     \end{pmatrix}
   \quad\text{bzw.\ mit }\statevec{y}=(\statevec{x},\statevec{z}),\; \statevec{F}_{\tdot{\statevec{y}}} = \bigl[\statevec{F}_{\tdot{\statevec{x}}},\;\zero\bigr]:\quad
   \mat{G}_{\statevec{y}} = \statevec{F}_{\statevec{y}} + \alpha\,\statevec{F}_{\tdot{\statevec{y}}}.
@@ -63,7 +63,7 @@ regul\"ar ($\det \mat{J}_{\mathrm{aux}} \neq 0$) ist. Wichtig ist die genaue Auf
 Drei strukturelle Ph\"anomene erfordern besondere Sorgfalt:
 \begin{enumerate}
   \item \textbf{Faltstellen und Astwahl (einschlie{\ss}lich Dioden in C21, LB-02):} Bei $\tdot{y} = z$, $0 = z^2 + y - 1$ mit Start $(y_0, z_0) = (0, 1)$ sind beide \"Aste $z = \pm 1$ algebraisch zul\"assig; im Implizit-Euler-Schritt folgt $H(Z) = Z^2 + \hstep Z + y_n - 1 = 0$ mit ausl\"oschungsfreier Wurzel $Z = 2(1 - y_n)/\bigl(\hstep + \sqrt{\hstep^2 + 4(1 - y_n)}\bigr)$ (f\"ur $\hstep = 0{,}5$: $Z = 0{,}780776406$, $Y = 0{,}390388203$ gegen\"uber exaktem Ast $z(0{,}5)=0{,}75, y(0{,}5)=0{,}4375$). N\"ahert sich die Bahn $z \to 0$, verschwindet $g_z = 2z$, sodass die Regularit\"at bricht und eine rein engere Newton-Toleranz allein keine physikalische Astwahl ersetzt. Genau dieses Verhalten tritt im elektrischen Schwingkreis ARGESIM~C21 (Leitbeispiel~LB-02, \texttt{c21\_\allowbreak state\_\allowbreak events.py}) auf: In der expliziten Shockley-DAE $F(b, u_d) = R_2 i + u_c - u_d + R_2 I_S(\mathrm{e}^{u_d/U_T} - 1) = 0$ verschwindet $\partial F/\partial u_d = -1 + R_2(I_S/U_T)\mathrm{e}^{u_d/U_T}$ an der Faltstelle $u_{d,*} = U_T\ln(U_T/(R_2 I_S)) = 0{,}306158\unit{V}$ ($b_{\mathrm{turn}} = 0{,}280158\unit{V}$); nur ged\"ampfte Newton-Iteration mit sauberem Aststart h\"alt die Bahn auf dem physikalischen Zweig.
-  \item \textbf{Singul\"are St\"orung ($\epsilon\to 0$):} F\"ur das schnelle Sensor-Modell $\epsilon\tdot{z} = 1 - z$, $\tdot{u} = -u + z$ mit $(z(0), u(0)) = (0, 0)$ liefert $\epsilon > 0$ die exakte L\"osung $z_\epsilon(s) = 1 - \mathrm{e}^{-s/\epsilon}$ und $u_\epsilon(s) = 1 - \mathrm{e}^{-s} - \frac{\mathrm{e}^{-s} - \mathrm{e}^{-s/\epsilon}}{1/\epsilon - 1}$. Der DAE-Grenzwert $\epsilon = 0$ erzwingt sofort $z_* \equiv 1$ und $u_*(s) = 1 - \mathrm{e}^{-s}$ ($\abs{u_\epsilon - u_*} \le \epsilon/(1-\epsilon)$), erkl\"art aber den Startwert $z(0) = 0$ f\"ur \emph{inkonsistent} und entfernt die Anfangsschicht aus dem Modell.
+  \item \textbf{Singul\"are St\"orung ($\epsilon\to 0$):} F\"ur das schnelle Sensor-Modell $\epsilon\tdot{z} = 1 - z$, $\tdot{u} = -u + z$ mit $(z(0), u(0)) = (0, 0)$ liefert $0 < \epsilon < 1$ die exakte L\"osung $z_\epsilon(s) = 1 - \mathrm{e}^{-s/\epsilon}$ und $u_\epsilon(s) = 1 - \mathrm{e}^{-s} - \frac{\mathrm{e}^{-s} - \mathrm{e}^{-s/\epsilon}}{1/\epsilon - 1}$. Der DAE-Grenzwert $\epsilon = 0$ erzwingt sofort $z_* \equiv 1$ und $u_*(s) = 1 - \mathrm{e}^{-s}$ ($\abs{u_\epsilon - u_*} \le \epsilon/(1-\epsilon)$), erkl\"art aber den Startwert $z(0) = 0$ f\"ur \emph{inkonsistent} und entfernt die Anfangsschicht aus dem Modell.
   \item \textbf{Strukturelles Besetzungsmuster vs.\ numerischer Rang:} Das System $\tdot{x} = z_1$, $x + z_1 + z_2 = 0$, $z_1 + z_2 = 0$ hat in beiden algebraischen Zeilen Eintr\"age f\"ur $(z_1, z_2)$, aber die partielle Jacobi-Matrix $\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$ hat nur Rang~$1$! Erst Subtraktion legt $x = 0$ und Differenzieren $z_1 = \tdot{x} = 0$, $z_2 = 0$ frei. Eine strukturelle Indexanalyse (Pantelides) liefert nur Kandidaten --- im Arbeitsbereich ist stets der echte numerische Rang zu pr\"ufen.
 \end{enumerate}
 
@@ -225,8 +225,8 @@ Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\
   Pr\"ufung: $\statevec{q}_0\transpose\statevec{q}_0 = \tfrac{1}{2} + \tfrac{1}{2} = 1\unit{m^2}$ und $\statevec{q}_0\transpose\statevec{v}_0 = \tfrac{1}{2} - \tfrac{1}{2} = 0$. Aus \glref{eq:II_4_pendel_acc} folgt der konsistente Multiplikator $\lambda_0$ und damit die Startbeschleunigung:
   \begin{align*}
     \tilde{\lambda}_0 &= \frac{\lambda_0}{m} = \frac{1}{\ell^2}\bigl(\statevec{v}_0\transpose\statevec{v}_0 + \statevec{q}_0\transpose\statevec{a}\bigr)
-    = 1{,}0^2 + \left(-\frac{\sqrt{2}}{2}\right)(-9{,}81)
-    = 1 + 6{,}936718 = 7{,}936718\unit{N/(kg\cdot m)}, \\
+    = 1{,}0^2 + \left(-\frac{\sqrt{2}}{2}\right)(-9{,}81) \\
+    &= 1 + 6{,}936718 = 7{,}936718\unit{N/(kg\cdot m)}, \\
     \tdot{\statevec{v}}_0 &= \statevec{a} - \tilde{\lambda}_0\statevec{q}_0
     = \begin{pmatrix} 0 \\ -9{,}81 \end{pmatrix} - 7{,}936718 \begin{pmatrix} 0{,}707107 \\ -0{,}707107 \end{pmatrix}
     = \begin{pmatrix} -5{,}612107 \\ -4{,}197893 \end{pmatrix}\unit{m/s^2}.

@@ -8,7 +8,7 @@
 \label{app:C}
 
 \noindent
-Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix aus \texttt{Anhang~B.1} der Vorauflage samt aktualisiertem \texttt{mLIQSS}-Hinweis, die analytischen Nullstellen-, DAE-Astfortsetzungs-, Stabilit\"ats- und Sobolev-Spursatz-Beweise (\texttt{B.2}, Grundlagen~\texttt{G.7.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\texttt{B.3}, \texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III.
+Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix (\abschnref{sec:appC_456_matrix}, historische \texttt{Anhang~B.1} samt aktualisiertem \texttt{mLIQSS}-Hinweis), die analytischen Nullstellen-, DAE-Astfortsetzungs-, Stabilit\"ats- und Sobolev-Spursatz-Beweise (\abschnref{sec:appC_ereignis_dae}, fr\"uher \texttt{B.2} und \texttt{G.7.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\abschnref{sec:appC_intervall_gronwall}, fr\"uher \texttt{B.3}/\texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\abschnref{sec:appC_vertraege}, fr\"uher \texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III (\abschnref{sec:appC_konvergenz}).
 
 % =============================================================================
 \section{Die 456 Einzelkonfigurationen (Archivmatrix \texttt{kontakt\_v919})}
@@ -341,7 +341,7 @@ Am Beispiel aus \volref[Kap.~I.3]{I}{subsec:I_3_fourier} wird der Unterschied un
 \subsection{Intervall-Horner-Schema f\"ur dichte Polynomausgaben}
 \label{subsec:appC_horner}
 
-In \texttt{Radau}, \texttt{RK45} (quartisch) und \texttt{BDF} (Differenzenhistorie) wird ein Ausgabepolynom auf normierter Schrittkoordinate $s = (t - t_n)/h \in [0, 1]$ in Horner-Form $p(s) = \sum_{k=0}^{d} a_k s^k$ mit nach au{\ss}en gerundeten Intervalloperationen ausgewertet. Am Beispiel $p(s) = s^2 - s + \frac{3}{16} = (s - \frac{1}{4})(s - \frac{3}{4})$ liefert naives Intervall-Horner auf $[0, 1]$ die grobe H\"ulle $[-\frac{13}{16}, \frac{3}{16}]$. Unterteilung auf $[1/8, 3/8]$ ergibt an den R\"andern $p(1/8) = +\frac{5}{64} > 0$ und $p(3/8) = -\frac{3}{64} < 0$, w\"ahrend das Ableitungsintervall $2[1/8, 3/8] - 1 = [-3/4, -1/4] < 0$ strikt negativ bleibt --- damit ist die erste Nullstelle $s_1 = 1/4$ eindeutig isoliert (Analogie auf $[5/8, 7/8]$ f\"ur $s_2 = 3/4$, pr\"ufbar mit exakter Rationalarithmetik in \texttt{labs/core\_bachelor}).
+In \texttt{Radau} (Kollokationspolynom), \texttt{RK45} (quartische dichte Ausgabe) und \texttt{BDF} (skalierte Differenzenhistorie, f\"ur die Intervallpr\"ufung in Horner-Basis dargestellt) wird ein Ausgabepolynom auf normierter Schrittkoordinate $s = (t - t_n)/h \in [0, 1]$ in Horner-Form $p(s) = \sum_{k=0}^{d} a_k s^k$ mit nach au{\ss}en gerundeten Intervalloperationen ausgewertet. Am Beispiel $p(s) = s^2 - s + \frac{3}{16} = (s - \frac{1}{4})(s - \frac{3}{4})$ liefert naives Intervall-Horner auf $[0, 1]$ die grobe H\"ulle $[-\frac{13}{16}, \frac{3}{16}]$. Unterteilung auf $[1/8, 3/8]$ ergibt an den R\"andern $p(1/8) = +\frac{5}{64} > 0$ und $p(3/8) = -\frac{3}{64} < 0$, w\"ahrend das Ableitungsintervall $2[1/8, 3/8] - 1 = [-3/4, -1/4] < 0$ strikt negativ bleibt --- damit ist die erste Nullstelle $s_1 = 1/4$ eindeutig isoliert (Analogie auf $[5/8, 7/8]$ f\"ur $s_2 = 3/4$, pr\"ufbar mit exakter Rationalarithmetik in \texttt{labs/core\_bachelor}).
 
 \subsection{Vollst\"andiger Beweis der Gronwall-Defektschranke}
 \label{subsec:appC_gronwall}
@@ -384,7 +384,7 @@ Einsetzen in $\norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ k\"urzt $-dt + dt = 
 % =============================================================================
 
 \noindent
-Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>} und pr\"uft per \texttt{AllocGuard} sowie \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null Heap-Allokationen und null Zustandsmutationen auftreten:
+Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>}, \"uberlagert den globalen C++-\texttt{operator new} mittels \texttt{AllocGuard} und pr\"uft per \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null \texttt{operator new}-Heap-Allokationen und null Zustandsmutationen auftreten:
 
 \begin{lstlisting}[language=C++,caption={Verifizierter C++20-RHS-Vertrag (\texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp}).}]
 void linear_decay_rhs(double /*t*/, std::span<const double> y,
@@ -413,10 +413,15 @@ void check_const_invariance_and_zero_alloc(
 \noindent
 Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen \texttt{cavity\_d2q9.cpp} (D2Q9-BGK mit Halbweg-Bounce-Back), \texttt{gruppen\_qss34.cpp} (gruppiertes QSS3/4 f\"ur gekoppelte Felder) sowie \texttt{calendar\_bench.cpp} (Heap- und Calendar-Queue-Laufzeitvergleiche), jeweils \"ubersetzt mit \texttt{-std=c++20 -O2 -Wall -Wextra -Werror}.
 
+\FloatBarrier
+\needspace{12\baselineskip}
 % =============================================================================
 \section{Stabilit\"ats- und Konvergenztabelle \"uber Band~I--III}
 \label{sec:appC_konvergenz}
 % =============================================================================
+
+\noindent
+\tabref{tab:appC_stabilitaet_konvergenz} stellt die Stabilit\"atsfunktionen, Konsistenzordnungen und typischen Einsatzgrenzen aller kanonischen Zeit- und Raumverfahren \"uber Band~I--III zusammen.
 
 \begin{table}[htbp]
   \centering
@@ -427,9 +432,9 @@ Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen
     \toprule
     \textbf{Verfahren} & \textbf{Ordnung} & \textbf{Stabilit\"at / Eigenschaft} & \textbf{Einsatzgebiet \& typische Grenze} \\
     \midrule
-    Expliziter Euler & $p = 1$ & $R(z) = 1 + z$, $\abs{z+1} \le 1$ & Didaktische Basis; $+4\,\%$ Energiedrift beim Oszillator \\
+    Expliziter Euler & $p = 1$ & $R(z) = 1 + z$, $\abs{z+1} \le 1$ & Didaktische Basis; $+4{,}08\,\%$ Energiedrift bei $h = 0{,}01\unit{s}$, $T = 1\unit{s}$ ($\angfreq = 2\unit{rad/s}$) \\
     Klassisches RK4 & $p = 4$ & $R(z) = \sum_{k=0}^{4} z^k/k!$ & Glatte, nichtsteife ODEs; feste Schrittweite ohne Fehlersch\"atzer \\
-    \texttt{BS3(2)} / \texttt{DP5(4)} (\texttt{RK45}) & $3(2)$ / $5(4)$ & FSAL, PI-Regler, Hermite-Ausgabe & Standard-AWPs; \texttt{BS3(2)} hat Blindstelle $R_2(-1) = R_3(-1)$ \\
+    \texttt{BS3(2)} / \texttt{DP5(4)} (\texttt{RK45}) & $3(2)$ / $5(4)$ & FSAL, PI-Regler, kub.\ (\texttt{BS3(2)}) / quart.\ (\texttt{DP5(4)}) dichte Ausgabe & Standard-AWPs; \texttt{BS3(2)} hat Blindstelle $R_2(-1) = R_3(-1)$ \\
     Impliziter Euler & $p = 1$ & $R(z) = (1 - z)^{-1}$, A-/L-stabil & Stark ged\"ampfte steife Systeme; hohe numerische D\"ampfung \\
     Trapezregel & $p = 2$ & $R(z) = \frac{1+z/2}{1-z/2}$, A-stabil & Nicht L-stabil ($R(-\infty) = -1$: schwingende steife Moden) \\
     \texttt{ESDIRK32} / \texttt{Radau~IIA} & $3(2)$ / $5(3)$ & L-stabil ($R(\infty) = 0$) & Steife ODEs und Index-1-DAEs (\texttt{C01}, \texttt{C05}, \texttt{C21}) \\

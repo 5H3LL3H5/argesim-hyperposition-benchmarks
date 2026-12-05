@@ -81,7 +81,7 @@ Startbreiten: $W^{(0)} = (12{,}0;\; 8{,}0;\; 5{,}0;\; 2{,}0)$, maximaler Halbwer
 \phantomsection\label{sol:III_1_5}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_1_5} (Dynamische Messbaum-Rekursion, dualer Zeuge und Hoeffding-Schranke)}
 \begin{enumerate}
-  \item \textbf{DP-Rekursion \glref{eq:III_1_dp_recursion}}: Mit doppeltem Budget $2 b = 0{,}30$ gen\"ugt Kanal~1 allein noch nicht ($3{,}5 - 1{,}0 = 2{,}5 > 0{,}30$). Nach Ablesung von Kanal~1 ($k = 1$) teilt sich der Szenariokegel in $A_{1,0} = \{\theta_1, \theta_2\}$ (Spannweite $1{,}4 - 1{,}0 = 0{,}4 > 0{,}30$, ben\"otigt Kanal~2 $\implies C(A_{1,0}, 2) = 1$) und $A_{1,1} = \{\theta_3, \theta_4\}$ (Spannweite $3{,}5 - 3{,}4 = 0{,}1 \le 0{,}30$, Vertrag bereits erf\"ullt $\implies C(A_{1,1}, 2) = 0$). Daher gilt $C(A, 1) = 1 + \max(1, 0) = 2$ im Worst-Case bei einem adaptiven Mittel von $(2 + 2 + 1 + 1)/4 = 1{,}5$ Ablesungen; w\"ahle man im festen Plan stets $\{1, 2\}$, sinkt das Mittel nicht unter $2{,}0$ (ohne Kanal~1 w\"aren f\"ur eine feste Folge sogar alle drei Kan\"ale n\"otig).
+  \item \textbf{DP-Rekursion \glref{eq:III_1_dp_recursion}}: Bei einheitlicher Ereigniskategorie gen\"ugt mit doppeltem Budget $2 b = 0{,}30$ Kanal~1 allein noch nicht ($3{,}5 - 1{,}0 = 2{,}5 > 0{,}30$). Nach Ablesung von Kanal~1 ($k = 1$) teilt sich der Szenariokegel in $A_{1,0} = \{\theta_1, \theta_2\}$ (Spannweite $1{,}4 - 1{,}0 = 0{,}4 > 0{,}30$, ben\"otigt Kanal~2 $\implies C(A_{1,0}, 2) = 1$) und $A_{1,1} = \{\theta_3, \theta_4\}$ (Spannweite $3{,}5 - 3{,}4 = 0{,}1 \le 0{,}30$, Vertrag bereits erf\"ullt $\implies C(A_{1,1}, 2) = 0$). Daher gilt $C(A, 1) = 1 + \max(1, 0) = 2$ im Worst-Case bei einem adaptiven Mittel von $(2 + 2 + 1 + 1)/4 = 1{,}5$ Ablesungen; w\"ahlt man im festen Plan $\{1, 2\}$, sinkt das Mittel nicht unter $2{,}0$ (ohne Kanal~1 ist der Vertrag nicht erf\"ullbar, da in einem kausal geordneten Plan ohne Kanal~1 $\theta_1$ und $\theta_3$ ununterscheidbar bleiben).
   \item \textbf{Vorzeitiger Stopp auf $A_{1,1}$}: Weil $U - L = 3{,}5 - 3{,}4 = 0{,}1 \le 2b = 0{,}30$ erf\"ullt ist, stoppt der Pr\"ufer sofort nach Kanal~1 und gibt den Intervallmittelpunkt $\widehat{Q}^{\text{MM}} = (3{,}4 + 3{,}5)/2 = 3{,}45$ aus (Maximalfehler $0{,}05 \le 0{,}15$; auch jeder duale affine Zeuge $c + z_1 \cdot 1 = 3{,}45$ h\"alt $r = 0{,}05 / 0{,}15 = 1/3 \le 1$ auf diesem Ast ein).
   \item \textbf{Hoeffding-Schranke}: $2 \mathrm{e}^{-2 n (0{,}05)^2} \le 0{,}05 \implies n \ge \frac{\ln(40)}{2 \cdot 0{,}0025} = 200 \cdot 3{,}688879 \approx 737{,}78$, also mindestens $n = 738$ unabh\"angige Wiederholungen.
 \end{enumerate}
@@ -186,8 +186,8 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
   \item \textbf{C21-Newton-Zweige bei $b = 0{,}20\,\text{V}$} ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$):
   Mit $F(z) = 0{,}20 - z + 2\cdot 10^{-7}(e^{z/0{,}026} - 1)$ und $F'(z) = -1 + \frac{2\cdot 10^{-7}}{0{,}026}e^{z/0{,}026}$:
   \begin{itemize}
-    \item Start $z^{(0)} = 0{,}20\,\text{V}$: $F(0{,}20) = +4{,}382\cdot 10^{-4}$, $F'(0{,}20) = -0{,}9831 \implies z^{(1)} = 0{,}200446\,\text{V}$, $z^{(2)} = 0{,}200446\,\text{V}$ (Durchlass-Hauptast).
-    \item Start $z^{(0)} = 0{,}36\,\text{V}$: $F(0{,}36) = +0{,}04623$, $F'(0{,}36) = +6{,}9317 \implies z^{(1)} = 0{,}353332\,\text{V}$, $z^{(2)} = 0{,}352117\,\text{V}$ (Grenzkonvergenz gegen $0{,}352082\,\text{V}$).
+    \item Start $z^{(0)} = 0{,}20\,\text{V}$: $F(0{,}20) = +4{,}382\cdot 10^{-4}$, $F'(0{,}20) = -0{,}9831 \implies z^{(1)} = 0{,}200446\,\text{V}$, $z^{(2)} = 0{,}200446\,\text{V}$ (unterer Spannungszweig).
+    \item Start $z^{(0)} = 0{,}36\,\text{V}$: $F(0{,}36) = +0{,}04623$, $F'(0{,}36) = +6{,}9317 \implies z^{(1)} = 0{,}353332\,\text{V}$, $z^{(2)} = 0{,}352117\,\text{V}$ (Grenzkonvergenz gegen $0{,}352082\,\text{V}$, oberer Spannungszweig).
   \end{itemize}
   Nahe $b_{\text{turn}} = 0{,}280158\,\text{V}$ gilt $F'(z_\ast) = 0$, die Konditionszahl $\abs{F'(z)}^{-1}$ divergiert wie $\bigO(\abs{b_{\text{turn}} - b}^{-1/2})$ und verursacht ohne Schrittl\"angenkontrolle Zweigspr\"unge.
 \end{enumerate}
@@ -228,8 +228,8 @@ Unter gleichf\"ormiger Versandtaktung an geraden Tagen $t \in \{2, 4, \dots, 26\
   \item \textbf{Produktion (Tage $1 \dots 27$)}: $27 \cdot 30 = 810$~Einheiten. Gesamtsystemmasse (Start + Produktion) $= 500 + 810 = 1\,310$~Einheiten.
   \item \textbf{Fabrikbestand am Ende von Tag~27}: $500 + 810 - 650 = 660$~Einheiten.
   \item \textbf{Transit am Ende von Tag~27}: Bei $3$~Tagen Laufzeit treffen die Sendungen der Tage $2, 4, \dots, 24$ (d.~h.~$12$ Sendungen $= 600$~Einheiten) sp\"atestens an Tag~$24 + 3 = 27$ beim Distributor ein. Die Sendung von Tag~$26$ ($50$~Einheiten) kommt erst an Tag~$29$ an und befindet sich am Ende von Tag~$27$ im Transit.
-  \item \textbf{Distributorbestand}: Erhaltene Ware $600$~Einheiten minus Auslieferungen an Tagen $4 \dots 27$ ($24 \cdot 22 = 528$~Einheiten) ergeben einen Restbestand von $600 - 528 = 72$~Einheiten.
-  \item \textbf{Invariante}: $660\text{ (Fabrik)} + 50\text{ (Transit)} + 72\text{ (Distributor)} + 528\text{ (geliefert)} = 1\,310$ -- exakt geschlossen! (Erfolgen die Sendungen an ungeraden Tagen $1, 3, \dots, 27$, liegen stattdessen $100$~Einheiten von Tag~$25$ und~$27$ im Transit bei gleicher Gesamtsumme $1\,310$.)
+  \item \textbf{Distributorbestand}: Erhaltene Ware $600$~Einheiten minus Auslieferungen an Tagen $5 \dots 27$ ($23 \cdot 22 = 506$~Einheiten) ergeben einen Restbestand von $600 - 506 = 94$~Einheiten.
+  \item \textbf{Invariante}: $660\text{ (Fabrik)} + 50\text{ (Transit)} + 94\text{ (Distributor)} + 506\text{ (geliefert)} = 1\,310$ -- exakt geschlossen!
 \end{enumerate}
 
 \phantomsection\label{sol:III_3_4}
@@ -238,7 +238,7 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
 \begin{enumerate}
   \item \textbf{Hoeffding-Schranke \glref{eq:III_3_hoeffding}}:
   \[
-    R_{\text{Hoeffding}} \ge \frac{160^2}{2 \cdot 10^2} \ln\!\left(\frac{2}{0{,}01}\right)
+    R_{\mathrm{Hoeffding}} \ge \frac{160^2}{2 \cdot 10^2} \ln\!\left(\frac{2}{0{,}01}\right)
     = 128 \cdot \ln(200) \approx 128 \cdot 5{,}298317 = 678{,}18 \implies 679\text{ L\"aufe}.
   \]
   \item \textbf{Zentraler Grenzwertsatz} mit $\sigma = 25\,\text{min}$ und $z_{0{,}995} = 2{,}576$:
@@ -253,7 +253,7 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_5} (Superdense-Deadlock und gekoppelte Zweitank-Drift in C09)}
 \begin{enumerate}
   \item \textbf{Kausale \texttt{HyperTime}-Ordnung bei C02 ($P = 25$)}: Wird zum selben physikalischen Zeitpunkt $t^\ast$ zuerst die Aufnahmepr\"ufung von Station~5 ausgef\"uhrt, findet sie einen noch vollen Puffer~4 vor und geht in den Blockadezustand; wird stattdessen zuerst die Freigabe auf Puffer~4 zum Mikroindex $(t^\ast, 0)$ und danach die Aufnahme auf $(t^\ast, 1)$ verarbeitet, l\"auft der Materialfluss ohne Deadlock weiter. Zyklenfreie Priorit\"at verlangt stets: \emph{Freigabe/Abfertigung} $(t, m)$ strikt vor \emph{Neuaufnahme/Nachforderung} $(t, m+1)$ bzw.\ kleinerer \texttt{prio}-Rang im Wartegraphen.
-  \item \textbf{Zweitank-Kaskade in C09}: Durch die zweite Ausgleichszeitkonstante zwischen Tank~1 und Tank~2 ($\lambda_{1,2} < 0$ als gekoppelte reelle Pole der Zweitank-Linearisierung) wirkt die Strecke als gekoppeltes System zweiter Ordnung mit doppelter effektiver Verz\"ogerungsphase gegen\"uber dem Einer-Tank \glref{eq:III_3_c09_bound}. Im geschlossenen P-Regelkreis ($q_{\text{zu}} = q_0 - K(H_2 - H_{2,0})$) verschiebt sich die Stabilit\"atsgrenze in der $z$-Ebene um die zus\"atzliche Phasenreserve nach links, sodass $T_{\text{ab},\max}$ deutlich unterhalb der Einzeltank-Schranke $\ln(3)/\abs{\lambda}$ liegt und bei zu grober Abtastung (vgl.\ $53{,}585$ vs.\ $41{,}916\,\text{cm}$) Oszillationen anregt.
+  \item \textbf{Zweitank-Kaskade in C09}: Um einen station\"aren Arbeitspunkt mit $H_{1,0} \neq H_{2,0}$ und $H_{2,0} > 0$ liefert die Linearisierung von~\eqref{eq:III_3_c09_tanks} mit $a = k_{12}/(2\sqrt{\abs{H_{1,0} - H_{2,0}}})$ und $b = k_a/(2\sqrt{H_{2,0}})$ die Matrizen $\mat{A} = A_t^{-1}\bigl(\begin{smallmatrix} -a & a \\ a & -a - b \end{smallmatrix}\bigr)$ und $\mat{B} = A_t^{-1}(1, 0)\transpose$. Unter P-Regelung $q_{\mathrm{zu}} = q_0 - K(H_2 - H_{2,0})$, die \"uber jedes Abtastintervall $T$ konstant gehalten wird (Zero-Order Hold), ist der geschlossene Kreis genau dann stabil, wenn der Spektralradius $\rho\bigl(\mathrm{e}^{\mat{A} T} - K(\int_0^T \mathrm{e}^{\mat{A} s}\mat{B}\dd s)(0, 1)\bigr) < 1$ erf\"ullt ist; f\"ur einen konkreten Vergleich mit der Ein-Tank-Schranke m\"ussen der Arbeitspunkt $(H_{1,0}, H_{2,0})$, die Parameter $(k_{12}, k_a, A_t)$ und die Reglerverst\"arkung $K$ vorgegeben sein.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -341,7 +341,7 @@ Aus \tabref{tab:III_5_ghia} entnimmt man $e_1 = 0{,}04440$ ($65^2$), $e_2 = 0{,}
   p_{12} &= \log_2\!\left(\frac{0{,}04440}{0{,}01986}\right) = \log_2(2{,}23565) \approx 1{,}161, \\
   p_{23} &= \log_2\!\left(\frac{0{,}01986}{0{,}00961}\right) = \log_2(2{,}06660) \approx 1{,}047.
 \end{align*}
-Obwohl der D2Q9-Sto{\ss}-Str\"omungs-Kern im Inneren formal zweiter Ordnung ist, reduziert die Geschwindigkeitsunstetigkeit in den oberen Ecken zwischen bewegtem Deckel und stehender Seitenwand (zusammen mit der erstordentlichen Gleichgewichtswandbehandlung) die globale beobachtete Konvergenzordnung gegen Ghia auf etwa $1{,}05$ bis $1{,}16$.
+Obwohl der D2Q9-Sto{\ss}-Str\"omungs-Kern im Inneren formal zweiter Ordnung ist, sind diese Randeffekte (zusammen mit der erstordentlichen Gleichgewichtswandbehandlung) m\"ogliche Beitr\"age zur beobachteten Konvergenzordnung von rund $1{,}05$ bis $1{,}16$; die drei RMS-Werte allein trennen sie nicht.
 
 \phantomsection\label{sol:III_5_3}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_3} (Hermite-Feld\"uberblendung und Vier-Tick-Sprungunterdr\"uckung)}
@@ -351,17 +351,16 @@ Mit $K_1 = 32\,768$, $K_2 = 65\,536$, $\Delta K = 32\,768$ und $w(s) = s^2(3 - 2
   \[
     w(32\,772) = 3 s^2 - 2 s^3 \approx 4{,}4700 \cdot 10^{-8}.
   \]
-  Bei einer abrupten Felddifferenz von $0{,}00739746\,U_0$ sinkt der verbleibende Vier-Tick-Zuwachsfehler auf
+  Unter der Annahme einer lokalen Felddifferenz von $0{,}00739746\,U_0$ am Ende des ersten Vier-Tick-Fensters gilt f\"ur den verbleibenden Vier-Tick-Zuwachsfehler
   \[
-    w(32\,772) \cdot 0{,}00739746\,U_0 \approx 4{,}4700 \cdot 10^{-8} \cdot 0{,}00739746\,U_0 \approx 3{,}31 \cdot 10^{-10}\,U_0
+    w(32\,772) \cdot 0{,}00739746\,U_0 = 4{,}46998456 \cdot 10^{-8} \cdot 0{,}00739746\,U_0 \approx 3{,}31 \cdot 10^{-10}\,U_0.
   \]
-  --- eine Unterdr\"uckung des abrupten Umschalt-Rucks um mehr als sieben Gr\"o{\ss}enordnungen!
   \item Bei $n = 49\,152$ (Fenstermitte): $s = 16\,384 / 32\,768 = 0{,}5$, $w(0{,}5) = 0{,}5$, also tragen Feingitter- und Hankel-Grobfeld zu gleichen Anteilen ($\frac{1}{2}\statevec{u}_{\text{fein}} + \frac{1}{2}\statevec{u}_{\text{Hankel}}$) bei maximaler \"Ubergangssteigung $w'(0{,}5) = 1{,}5$ bei.
 \end{enumerate}
 
 \phantomsection\label{sol:III_5_4}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_4} (Fehlerzerlegung in Mehrparadigmen-Studien)}
-Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853} abweicht, beweist dies, dass die QSS4-Zeitintegration nahezu exakt ist. Die $18{,}26\,\%$ Abweichung beim Rank-24-Galerkin-ROM entstammen daher fast ausschlie{\ss}lich der r\"aumlichen Projektionsabschneidung ($r = 24$ POD-Moden k\"onnen feinskalige Eckwirbel bei $\Rey = 1000$ nicht aufl\"osen). Kontroll-Experiment: (1) Integriere dasselbe Rank-24-ROM mit \texttt{dop853} und pr\"ufe, ob derselbe $\approx 18{,}26\,\%$-Fehler gegen die Vollgitterreferenz auftritt; (2) erh\"ohe den POD-Rang sukzessive auf $r = 48, 96, 192$ bei konstantem QSS-Quantum. Eine Verkleinerung von $\dq$ kann den r\"aumlichen Projektionsfehler nicht verringern.
+Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853} abweicht, spricht dies stark f\"ur die folgende Arbeitshypothese (vorbehaltlich eines expliziten Cross-Checks): Die QSS4-Zeitintegration ist nahezu exakt, sodass die $18{,}26\,\%$ Abweichung beim Rank-24-Galerkin-ROM voraussichtlich der r\"aumlichen Projektionsabschneidung entstammen ($r = 24$ POD-Moden k\"onnen feinskalige Eckwirbel bei $\Rey = 1000$ nicht aufl\"osen). Kontroll-Experiment zur Pr\"ufung dieser Hypothese: (1) Integriere dasselbe Rank-24-ROM mit \texttt{dop853} und pr\"ufe, ob derselbe $\approx 18{,}26\,\%$-Fehler gegen die Vollgitterreferenz auftritt; (2) erh\"ohe den POD-Rang sukzessive auf $r = 48, 96, 192$ bei konstantem QSS-Quantum. Eine Verkleinerung von $\dq$ kann den r\"aumlichen Projektionsfehler nicht verringern.
 
 \phantomsection\label{sol:III_5_5}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_5} (Hilfs-ODE-Diskretisierung, Verlaufs-Pr\"ufmatrix und POD-Untergrenze)}
@@ -371,6 +370,7 @@ Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
+\needspace{6\baselineskip}
 \section{Musterl\"osungen zu \kapitelbez{28}{III.6}}
 \label{sec:sol_III_6}
 

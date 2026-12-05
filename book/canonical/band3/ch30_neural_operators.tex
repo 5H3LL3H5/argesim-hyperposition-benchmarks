@@ -52,7 +52,7 @@ Beim \textbf{Fourier Neural Operator (FNO)} \cite{li2021fno} geht die r\"aumlich
   \qquad \speckern_{\ell, \statevec{k}} \in \Cset^{c_h \times c_h}, \quad \abs{k_j} \le k_{\max,j}.
   \label{eq:III_8_fno_spectral}
 \end{equation}
-F\"ur ein reelles 1D-Feld auf $N$ periodischen Knoten $x_j = jL/N$ liefert die orthonormierte diskrete Fourier-Transformation (\texttt{norm=\textquotedbl{}ortho\textquotedbl{}}) $\hat{v}_k = \frac{1}{\sqrt{N}}\sum_{j=0}^{N-1} v_j \mathrm{e}^{-2\pi\mathrm{i} k j / N}$ konjugierte Symmetrie $\hat{v}_{N-k} = \overline{\hat{v}_k}$, sodass die reelle \texttt{rfft} nur $N_f = \lfloor N/2 \rfloor + 1$ nichtredundante komplexe Koeffizienten speichert. Im zweidimensionalen Fall (\texttt{FNO2d}) f\"uhrt \texttt{rfft2} einen reellen Tensor $(B, c_h, H, W)$ auf einen komplexen Halbraumtensor $(B, c_h, H, W_f)$ mit $W_f = \lfloor W/2 \rfloor + 1$: Entlang der letzten Achse gen\"ugen nichtnegative Frequenzen $0 \le k_2 < m_2 = \min(k_{\max,2}, W_f)$, w\"ahrend entlang der ersten Achse sowohl positive niedrige Moden $0 \le k_1 < m_1$ (\texttt{weights1} der Form $(c_h, c_h, m_1, m_2, 2)$) als auch negative niedrige Moden $H - m_1 \le k_1 < H$ (\texttt{weights2} der Form $(c_h, c_h, m_1, m_2, 2)$) ben\"otigt werden ($m_1 = \min(k_{\max,1}, \lfloor H/2 \rfloor)$ f\"ur $H > 2$, bei $H \le 2$ \"uberlappen beide Scheiben). Alle h\"oheren Moden werden vor \texttt{irfft2} auf null gesetzt, bevor der Block in \texttt{operators.py} $\mathbf{y} = \kernelop_\ell(\mathbf{x}) + \mat{W}_\ell(\mathbf{x})$ bildet und ein zweischichtiges $1\times 1$-MLP mit Residualverbindung $\mathrm{GELU}(\mathrm{MLP}(\mathbf{y}) + \mathbf{y})$ anwendet (\texttt{FNO1d} nutzt direkt $\mathrm{GELU}(\kernelop_\ell(\mathbf{x}) + \mat{W}_\ell(\mathbf{x}))$).
+F\"ur ein reelles 1D-Feld auf $N$ periodischen Knoten $x_j = jL/N$ liefert die orthonormierte diskrete Fourier-Transformation (\texttt{norm=\textquotedbl{}ortho\textquotedbl{}}) $\hat{v}_k = \frac{1}{\sqrt{N}}\sum_{j=0}^{N-1} v_j \mathrm{e}^{-2\pi\mathrm{i} k j / N}$ konjugierte Symmetrie $\hat{v}_{N-k} = \overline{\hat{v}_k}$, sodass die reelle \texttt{rfft} nur $N_f = \lfloor N/2 \rfloor + 1$ nichtredundante komplexe Koeffizienten speichert. Im zweidimensionalen Fall (\texttt{FNO2d}) f\"uhrt \texttt{rfft2} einen reellen Tensor $(B, c_h, H, W)$ auf einen komplexen Halbraumtensor $(B, c_h, H, W_f)$ mit $W_f = \lfloor W/2 \rfloor + 1$: Entlang der letzten Achse gen\"ugen nichtnegative Frequenzen $0 \le k_2 < m_2 = \min(k_{\max,2}, W_f)$, w\"ahrend entlang der ersten Achse sowohl positive niedrige Moden $0 \le k_1 < m_1$ (\texttt{weights1} der Form $(c_h, c_h, m_1, m_2, 2)$) als auch negative niedrige Moden $H - m_1 \le k_1 < H$ (\texttt{weights2} der Form $(c_h, c_h, m_1, m_2, 2)$) ben\"otigt werden ($m_1 = \min(k_{\max,1}, \lfloor H/2 \rfloor)$ sorgt daf\"ur, dass positive Moden $0 \le k_1 < m_1$ und negative Moden $H - m_1 \le k_1 < H$ f\"ur alle $H \ge 2$ disjunkt bleiben; f\"ur $H = 1$ ist $m_1 = 0$). Alle h\"oheren Moden werden vor \texttt{irfft2} auf null gesetzt, bevor der Block in \texttt{operators.py} $\mathbf{y} = \kernelop_\ell(\mathbf{x}) + \mat{W}_\ell(\mathbf{x})$ bildet und ein zweischichtiges $1\times 1$-MLP mit Residualverbindung $\mathrm{GELU}(\mathrm{MLP}(\mathbf{y}) + \mathbf{y})$ anwendet (\texttt{FNO1d} nutzt direkt $\mathrm{GELU}(\kernelop_\ell(\mathbf{x}) + \mat{W}_\ell(\mathbf{x}))$).
 
 \begin{rechenbeispiel}[2D-FNO-Tensordurchlauf mit Zwei-Ecken-Indizierung]
 \label{bsp:III_8_2d_tensor}
@@ -61,7 +61,7 @@ F\"ur einen Stapel der Gr\"o{\ss}e $B = 2$, $c_{\mathrm{in}} = 2$ Kan\"ale, $H =
   \item \textbf{Lifting $\liftP$ (\texttt{Conv2d}, Kern $1\times 1$):} $(2, 2, 13, 13) \to (2, 10, 13, 13)$ ($2\cdot 10 + 10 = 30$ Parameter).
   \item \textbf{2D-Reell-FFT (\texttt{rfft2}):} $(2, 10, 13, 13) \to (2, 10, 13, 7)$ komplex ($W_f = \lfloor 13/2 \rfloor + 1 = 7$).
   \item \textbf{Zwei-Ecken-Modenkontraktion:} $m_1 = \min(6, 6) = 6$, $m_2 = \min(6, 7) = 6$. Die obere Ecke \texttt{[:6, :6]} wird mit \texttt{weights1} $(10, 10, 6, 6)$ und die untere Ecke \texttt{[-6:, :6]} mit \texttt{weights2} $(10, 10, 6, 6)$ per \texttt{einsum(\textquotedbl{}bixy,ioxy->boxy\textquotedbl{})} kontrahiert; Zeile $k_1 = 6$ und Spalte $k_2 = 6$ bleiben null ($10\cdot 10\cdot 6\cdot 6\cdot 2 \cdot 2 = 14\,400$ reelle Parameter pro \texttt{SpectralConv2d}-Schicht).
-  \item \textbf{R\"ucktransformation, Skip und MLP:} \texttt{irfft2} liefert $(2, 10, 13, 13)$ reell, addiert den $1\times 1$-Skip $(2, 10, 13, 13)$, durchl\"auft das Residual-MLP und wird durch $\projQ$ ($10 \to 20 \to 2$) auf $(2, 2, 13, 13)$ projiziert. Mit $2$~Schichten betr\"agt die exakte Gesamtzahl reeller Parameter $29\,752$.
+  \item \textbf{R\"ucktransformation, Skip und MLP:} \texttt{irfft2} liefert $(2, 10, 13, 13)$ reell, addiert den $1\times 1$-Skip $(2, 10, 13, 13)$, durchl\"auft das Residual-MLP und wird durch $\projQ$ ($10 \to 20 \to 2$) auf $(2, 2, 13, 13)$ projiziert. Mit $2$~Schichten betr\"agt die exakte Gesamtzahl reeller \mbox{Parameter $29\,752$}.
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -69,10 +69,12 @@ F\"ur einen Stapel der Gr\"o{\ss}e $B = 2$, $c_{\mathrm{in}} = 2$ Kan\"ale, $H =
 \label{satz:III_8_parseval}
 Sei $G$ der (im Allgemeinen nichtlineare) L\"osungsoperator, $G_\theta$ ein gelerntes Surrogatmodell, $P_K$ die orthogonale Projektion auf die ersten $K$ Orthonormalmoden (z.\,B.\ $\sin(k\pi x/L)$ bei der Saite) und $P_{N,K}$ deren diskrete Abtastsch\"atzung aus $N+1$ Gitterpunkten. Dann gilt f\"ur jedes Eingangsprofil $a$ exakt die nichtlineare Teleskopzerlegung
 \begin{equation}
+\begin{aligned}
   G(a) - G_\theta(P_{N,K} a)
-  = \underbrace{\bigl(G(a) - G(P_K a)\bigr)}_{\text{Modenabbruch}}
-  + \underbrace{\bigl(G(P_K a) - G_\theta(P_K a)\bigr)}_{\text{Lernfehler auf Moden}}
-  + \underbrace{\bigl(G_\theta(P_K a) - G_\theta(P_{N,K} a)\bigr)}_{\text{Abtast-/Aliasingfehler}}.
+  &= \underbrace{\bigl(G(a) - G(P_K a)\bigr)}_{\text{Modenabbruch}}
+  + \underbrace{\bigl(G(P_K a) - G_\theta(P_K a)\bigr)}_{\text{Lernfehler auf Moden}} \\
+  &\quad + \underbrace{\bigl(G_\theta(P_K a) - G_\theta(P_{N,K} a)\bigr)}_{\text{Abtast-/Aliasingfehler}}.
+\end{aligned}
   \label{eq:III_8_error_split}
 \end{equation}
 Sind $G$ bzw.\ $G_\theta$ auf dem betrachteten Bereich Lipschitz-stetig mit Konstanten $L_G$ bzw.\ $L_\theta$ (im linearen Spezialfall gelten $G(a) - G(P_K a) = G(\eye - P_K)a$ sowie entsprechend f\"ur $G_\theta$), so folgt durch Dreiecksungleichung $\normt{G(a) - G_\theta(P_{N,K} a)}{L^2} \le L_G\normt{(\eye - P_K)a}{L^2} + \normt{(G - G_\theta)(P_K a)}{L^2} + L_\theta\normt{(P_K - P_{N,K})a}{L^2}$. In einer orthonormalen Basis liefert der Satz von Parseval f\"ur den Eingangs-Abbruchterm exakt
@@ -93,7 +95,7 @@ Diese Zerlegung erkl\"art zwei h\"aufige Fehlurteile bei \emph{Zero-Shot}-Gitter
 
 Warum reicht ein einzelner Fourier Neural Operator nicht f\"ur alle Simulationsprobleme? Je nach Geometrie (periodischer Torus, Kugel, unregelm\"a{\ss}ige Punktwolke), Speicherbudget, scharfen lokalen Gradienten, Mehrfeldkopplung oder geforderter Unsicherheits- und Erhaltungsgarantie ben\"otigt man angepasste Integraloperatoren. \defref{def:III_8_families} gibt die Kurz\"ubersicht aller zehn Familien; anschlie{\ss}end entwickeln wir jede Familie in einem eigenen Unterabschnitt mit Motivation, Gleichungen, explizitem Tensordurchlauf, Prototypeigenschaften und zehndimensionaler Bewertung.
 
-\begin{definitionbox}[Kurz\"ubersicht der zehn Operatorfamilien in Band~III und \texttt{solvers/sciml/operators.py}]
+\begin{definitionbox}[Kurz\"ubersicht der zehn Operatorfamilien in Band~III (\texttt{solvers/sciml/operators.py})]
 \label{def:III_8_families}
 \begin{enumerate}
   \item \textbf{FNO (\texttt{FNO1d}, \texttt{FNO2d}) \cite{li2021fno}:} Punktweises Lifting, komplexe Spektralmultiplikation $\speckern_{\ell,\statevec{k}}$ bis $(k_{\max,1}, k_{\max,2})$ plus $1\times 1$-Skip und MLP-Block. Standardbasis f\"ur regelm\"a{\ss}ige Rechteckgitter.
@@ -119,7 +121,7 @@ Warum reicht ein einzelner Fourier Neural Operator nicht f\"ur alle Simulationsp
 
 \subsubsection{Familie 2: Tensorized Fourier Neural Operator (\texttt{TFNO2d})}
 \label{subsubsec:III_8_fam_tfno}
-\textbf{Motivation und Mathematik:} Eine unkomprimierte 2D-Spektralschicht ben\"otigt $4\,c_h^2\, k_{\max,1}\, k_{\max,2}$ reelle Gewichte und skaliert quadratisch in der Kanalbreite $c_h$. \texttt{TFNO2d} \cite{kossaifi2024tfno} reduziert diese Parameterzahl drastisch durch eine vierdimensionale Tucker-Zerlegung der beiden Spektralecken $\speckern^{(1)}, \speckern^{(2)}$ \"uber zwei komplexe Kerntensoren $\mathcal{C}^{(1)}, \mathcal{C}^{(2)} \in\allowbreak \Cset^{r_{\mathrm{in}}\times r_{\mathrm{out}}\times r_1 \times r_2}$ und vier \emph{gemeinsam genutzte reelle} Faktormatrizen $\mat{U}^{\mathrm{in}} \in \R^{c_h\times r_{\mathrm{in}}}$, $\mat{U}^{\mathrm{out}} \in \R^{c_h\times r_{\mathrm{out}}}$, $\mat{U}^{(1)} \in \R^{k_{\max,1}\times r_1}$, $\mat{U}^{(2)} \in \R^{k_{\max,2}\times r_2}$:
+\textbf{Motivation und Mathematik:} F\"ur eine unkomprimierte 2D-Spektralschicht mit zwei komplexen Ecken der Form $(c_h, c_h, k_{\max,1}, k_{\max,2})$ w\"achst die Anzahl reeller Gewichte gem\"a{\ss} \mbox{$P_{\mathrm{Spektral}} = 4\,c_h^2\, k_{\max,1}\, k_{\max,2}$} quadratisch in der Kanalbreite $c_h$. \texttt{TFNO2d} \cite{kossaifi2024tfno} reduziert diese Parameterzahl drastisch durch eine vierdimensionale Tucker-Zerlegung der beiden Spektralecken $\speckern^{(1)}, \speckern^{(2)}$ \"uber zwei komplexe Kerntensoren $\mathcal{C}^{(1)}, \mathcal{C}^{(2)} \in\allowbreak \Cset^{r_{\mathrm{in}}\times r_{\mathrm{out}}\times r_1 \times r_2}$ und vier \emph{gemeinsam genutzte reelle} Faktormatrizen $\mat{U}^{\mathrm{in}} \in \R^{c_h\times r_{\mathrm{in}}}$, $\mat{U}^{\mathrm{out}} \in \R^{c_h\times r_{\mathrm{out}}}$, $\mat{U}^{(1)} \in \R^{k_{\max,1}\times r_1}$, $\mat{U}^{(2)} \in \R^{k_{\max,2}\times r_2}$:
 \begin{equation}
   R^{(s)}_{i,o,x,y} = \sum_{a,b,c,d} \mathcal{C}^{(s)}_{a,b,c,d}\, U^{\mathrm{in}}_{i,a}\, U^{\mathrm{out}}_{o,b}\, U^{(1)}_{x,c}\, U^{(2)}_{y,d}, \qquad s \in \{1, 2\}.
   \label{eq:III_8_tucker}
@@ -127,7 +129,7 @@ Warum reicht ein einzelner Fourier Neural Operator nicht f\"ur alle Simulationsp
 \textbf{Tensordurchlauf und Parameterrechnung:} Im Prototyp rekonstruiert \texttt{TuckerSpectralConv2d} vor der spektralen Multiplikation den vollst\"andigen Gewichtstensor $\mat{R}^{(s)}$ der Form $(c_h, c_h, m_1, m_2)$ komplex per \texttt{einsum(\textquotedbl{}abcd,ia,ob,xc,yd->ioxy\textquotedbl{})}. Bei $c_h = 16$, $k_{\max,1}=k_{\max,2}=8$ und R\"angen $(8, 8, 4, 4)$ sinken die reellen Schichtparameter von $65\,536$ (\texttt{FNO}) auf $2\cdot(8\cdot 8\cdot 4\cdot 4\cdot 2) + 16\cdot 8 + 16\cdot 8 + 8\cdot 4 + 8\cdot 4 = 4\,416$ ($6{,}74\,\%$); im Vergleichsmodell fallen sie von $29\,752$ auf $3\,024$ (Standardprofil $7\,714$).
 \textbf{Eigenschaften und Grenzen:} Erh\"alt das Aufl\"osungsverhalten von \texttt{FNO2d} ($0{,}2224 \to 0{,}2243$) bei $90\,\%$ weniger Gewichten, ben\"otigt aber durch die explizite Tensor-Rekonstruktion zur Laufzeit denselben Spitzen-Speicher f\"ur $\mat{R}^{(s)}$ und trainiert mit $6{,}37\,\unit{s}$ sogar langsamer als \texttt{FNO2d} ($4{,}36\,\unit{s}$).
 
-\bookfigure[0.92]{../../figures/band3/fig_III_08_tfno_architecture_v11.pdf}{Architektur des Tensorized Fourier Neural Operator (\texttt{TFNO2d}, \glref{eq:III_8_tucker}): Vierdimensionale Tucker-Zerlegung der Spektralkerne $\mathcal{C}^{(s)}$ mit geteilten Faktormatrizen.}{fig:III_08_tfno_arch_v11}
+\bookfigure[0.92]{../../figures/band3/fig_III_08_tfno_architecture_v11.pdf}{Architektur des Tensorized Fourier Neural Operator (\texttt{TFNO2d}, \glref{eq:III_8_tucker}): Vierdimensionale Tucker-Zerlegung der Spektralkerne $\mat{R}^{(s)}$ \"uber Kerntensoren $\mathcal{C}^{(s)}$ mit geteilten Faktormatrizen.}{fig:III_08_tfno_arch_v11}
 
 \subsubsection{Familie 3: Spherical Fourier Neural Operator (\texttt{SFNO2d})}
 \label{subsubsec:III_8_fam_sfno}
@@ -137,6 +139,7 @@ Warum reicht ein einzelner Fourier Neural Operator nicht f\"ur alle Simulationsp
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_sfno_architecture_v11.pdf}{Architektur des Spherical Fourier Neural Operator (\texttt{SFNO2d}): L\"angen-FFT entlang $\varphi$, Legendre-Breitenprojektion $\mat{F}_{\mathrm{lat}}$ und Spektralkern im Kugelfl\"achen-Unterraum.}{fig:III_08_sfno_arch_v11}
 
+\FloatBarrier
 \subsubsection{Familie 4: U-shaped Neural Operator (\texttt{UNO2d})}
 \label{subsubsec:III_8_fam_uno}
 \textbf{Motivation und Mathematik:} Flache FNO-Schichten verarbeiten s\"amtliche Skalen auf derselben vollen Kanalbreite und Gitteraufl\"osung. \texttt{UNO2d} \cite{rahman2023uno} kombiniert nach dem U-Net-Prinzip Kontraktions- und Expansionspfade mit Spektralkonvolutionen, um breite niederfrequente Kopplungen auf einem vergr\"oberten Gitter ($2 c_h$ Kan\"ale) zu lernen und feinskalige Details \"uber einen Skip-Pfad zu erhalten.
@@ -152,7 +155,7 @@ Warum reicht ein einzelner Fourier Neural Operator nicht f\"ur alle Simulationsp
   \lossfn_{\mathrm{NLL}} = \frac{1}{2}\left(\frac{y - \hat{\mu}_\theta}{\hat{\sigma}_\theta}\right)^2 + \log \hat{\sigma}_\theta.
   \label{eq:III_8_uqno}
 \end{equation}
-\textbf{Tensordurchlauf und Kalibrierung:} Im Unterschied zu \texttt{forward(x)} (liefert nur $\hat{\mu}_\theta$) gibt \texttt{forward\_with\_uncertainty(x)} das Paar $(\hat{\mu}_\theta, \hat{\sigma}_\theta)$ je der Form $(B, c_{\mathrm{out}}, H, W)$ aus ($29\,964$ Parameter bei $c_h = 10$, $200\,244$ standardm\"a{\ss}ig). Anschlie{\ss}end bestimmt \texttt{ConformalUQCalibrator} auf einem streng getrennten Kalibriersplit (\texttt{conformal\_cal}) mit identischer Skalenuntergrenze $\max(\hat{\sigma}, 10^{-6})$ das direkte Rangquantil $s_{(k)}$, $k = \lceil (n+1)(1-\alpha)\rceil$ (\kapref{ch:III_9}).
+\textbf{Tensordurchlauf und Kalibrierung:} Im Unterschied zu \texttt{forward(x)} (liefert nur $\hat{\mu}_\theta$) gibt \texttt{forward\_with\_uncertainty(x)} das Paar $(\hat{\mu}_\theta, \hat{\sigma}_\theta)$ je der Form $(B, c_{\mathrm{out}}, H, W)$ aus ($29\,964$ Parameter bei $c_h = 10$, $200\,244$ standardm\"a{\ss}ig). Anschlie{\ss}end bestimmt \texttt{ConformalUQCalibrator} auf einem streng getrennten Kalibriersplit (\texttt{conformal\_cal}) mit identischer Skalenuntergrenze $\max(\hat{\sigma}, 10^{-6})$ das direkte Rangquantil $s_{(k)}$ mit $k = \lceil (n+1)(1-\alpha)\rceil$ (zul\"assig f\"ur $\alpha \ge 1/(n+1)$, sodass $k \le n$; bei $k = n+1$ lehnt der Kalibrator im Standardmodus \texttt{allow\_insufficient=False} mit einem \texttt{ValueError} ab und liefert erst bei explizitem \texttt{allow\_insufficient=True} konservativ $+\infty$, vgl.~\abschnref{subsec:III_9_uq}).
 \textbf{Eigenschaften und Grenzen:} Liefert bei Austauschbarkeit kalibrierte Intervalle ($99{,}51\,\%$ punktweise, $69{,}57\,\%$ simultan auf $N_{\mathrm{test}}=23$); bei einem Trade-off zwischen Likelihood- und MSE-Ziel steigt der Punkt-Testfehler leicht ($0{,}2261$), und unter OOD-Shift bricht die Abdeckung ein ($85{,}44\,\%$).
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_uqno_architecture_v11.pdf}{Architektur des Uncertainty-Quantifying Neural Operator (\texttt{UQNO2d}, \glref{eq:III_8_uqno}): Geteilter Rumpf mit Erwartungswertkopf $\hat{\mu}_\theta$, Skalenkopf $\hat{\sigma}_\theta$ und getrenntem \texttt{ConformalUQCalibrator}.}{fig:III_08_uqno_arch_v11}
@@ -165,7 +168,7 @@ Warum reicht ein einzelner Fourier Neural Operator nicht f\"ur alle Simulationsp
   \qquad w_{t,s} \propto \max\!\left(0,\, 1 - \frac{\normt{\statevec{x}_t - \statevec{x}_s}{2}}{r}\right)
   \label{eq:III_8_fnogno}
 \end{equation}
-(mit N\"achste-Nachbar-R\"uckfall bei leerer $r$-Umgebung und Zeilennormierung $\sum_s w_{t,s} = 1$).
+(mit N\"achste-Nachbar-R\"uckfall bei leerer $r$-Umgebung und Zeilennormierung \mbox{$\sum_s w_{t,s} = 1$}).
 \textbf{Tensordurchlauf des Prototyps:} Eingaben \texttt{src\_coords} $(B, N_s, 2)$ und \texttt{src\_features} $(B, N_s, c_{\mathrm{in}})$ werden paarweise per \texttt{torch.cdist} auf $(B, N^2, N_s)$ vermessen; das Kanten-MLP verarbeitet $(B, N^2, N_s, 4 + c_{\mathrm{in}}) \to (B, N^2, N_s, c_h)$ und aggregiert zu $(B, N^2, c_h) \to (B, c_h, N, N)$, durchl\"auft zwei \texttt{FNO2d}-Bl\"ocke und dekodiert auf $(B, N_q, c_{\mathrm{out}})$ ($21\,428$ Parameter im Vergleichsprofil, $78\,276$ standardm\"a{\ss}ig).
 \textbf{Eigenschaften und Grenzen:} Erlaubt beliebige Sensor- und Abfragepunkte im Einheitsquadrat ($0{,}6149$ Rel-$L_2$ bei $N_s = 48$); allerdings berechnet der lokale Prototyp alle $N_t \times N_s$-Paare dicht (Speicher $\bigO(B N_t N_s)$ statt sp\"arlicher Graph-Nachbarschaft $\bigO(E)$), und eine reine Zeilennormierung ersetzt bei ungleichm\"a{\ss}igen Punktwolken keine echte Dichte-Quadraturgewichtung.
 
@@ -194,15 +197,16 @@ an, sodass das latente \texttt{FNO2d} den Tensor $(B, c_h + 1, N, N)$ erh\"alt (
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_localno_architecture_v11.pdf}{Architektur des Local Neural Operator (\texttt{LocalNO2d}, \glref{eq:III_8_localno}): Parallele Kombination aus globaler Spektralkonvolution, lokalem $3\times 3$-Faltungszweig mit Replikationsrand und $1\times 1$-Skip.}{fig:III_08_localno_arch_v11}
 
+\FloatBarrier
 \subsubsection{Familie 9: Codomain Attention Neural Operator (\texttt{CoDANO2d})}
 \label{subsubsec:III_8_fam_codano}
-\textbf{Motivation und Mathematik:} Bei gekoppelten Mehrfeldproblemen (z.\,B.\ Temperatur und Konzentration $(u, v)$ oder Geschwindigkeit und Druck) mischen gew\"ohnliche FNOs alle Felder sofort durch ein starres gemeinsames Lifting. \texttt{CoDA-NO} \cite{rahman2024codano} hebt jedes physikalische Feld $v \in \{1, \dots, V\}$ getrennt per geteiltem $1\times 1$-Lifting in einen Codomain-Raum $\R^{d_c}$, addiert ein gelernte Variablen-Einbettung $\statevec{e}_v \in \R^{d_c}$ und koppelt die $V$ Variablen an jedem Gitterpunkt durch \emph{Multi-Head Self-Attention}:
+\textbf{Motivation und Mathematik:} Bei gekoppelten Mehrfeldproblemen (z.\,B.\ Temperatur und Konzentration $(u, v)$ oder Geschwindigkeit und Druck) mischen gew\"ohnliche FNOs alle Felder sofort durch ein starres gemeinsames Lifting. \texttt{CoDA-NO} \cite{rahman2024codano} hebt jedes physikalische Feld \mbox{$v \in \{1, \dots, V\}$} getrennt per geteiltem $1\times 1$-Lifting in einen Codomain-Raum $\R^{d_c}$, addiert ein gelernte Variablen-Einbettung $\statevec{e}_v \in \R^{d_c}$ und koppelt die $V$ Variablen an jedem Gitterpunkt durch \emph{Multi-Head Self-Attention}:
 \begin{equation}
   \mathrm{Attn}(\mat{Q}, \mat{K}, \mat{V}) = \mathrm{softmax}\!\left(\frac{\mat{Q}\mat{K}\transpose}{\sqrt{d_k}}\right)\mat{V}, \qquad d_k = \frac{d_c}{n_{\mathrm{heads}}},
   \label{eq:III_8_codano}
 \end{equation}
 wobei sich die Softmax-Normierung \"uber den physikalischen Feldindex $v = 1, \dots, V$ statt \"uber Raumkoordinaten erstreckt.
-\textbf{Tensordurchlauf des Prototyps:} $(B, V, H, W) \xrightarrow{\text{reshape}} (BV, 1, H, W) \xrightarrow{\text{lift}} (B, V, d_c, H, W) \xrightarrow{\text{permute}} (BHW, V, d_c) \xrightarrow{\text{MHA + LN}} (B, V, d_c, H, W) \xrightarrow{\text{FNO-Schicht}} (BV, d_c, H, W) \to (B, V, H, W)$ ($19\,153$ Parameter bei $d_c = 8$, $2$ K\"opfe, $2$ Schichten; $33\,489$ standardm\"a{\ss}ig).
+\textbf{Tensordurchlauf des Prototyps:} $(B, V, H, W) \xrightarrow{\text{reshape}} (BV, 1, H, W) \xrightarrow{\text{lift}} (BV, d_c, H, W) \xrightarrow{\text{reshape/perm.}} (BHW, V, d_c) \xrightarrow{\text{MHA + LN}} (BV, d_c, H, W) \xrightarrow{\text{FNO-Schicht}} (BV, d_c, H, W) \xrightarrow{\text{proj./reshape}} (B, V, H, W)$ ($19\,153$ Parameter bei $d_c = 8$, $2$ K\"opfe, $2$ Schichten; $33\,489$ standardm\"a{\ss}ig).
 \textbf{Eigenschaften und Grenzen:} Erreicht den kleinsten In-Distribution-Fehler aller reinen Black-Box-Netze ($0{,}16963$) und den niedrigsten OOD-Hochfrequenzfehler unter diesen ($1{,}7125$), ben\"otigt mit $10{,}98\,\unit{s}$ Training und $0{,}911\,\unit{ms}$ Abfrage aber den h\"ochsten Rechenaufwand. Im Prototyp ist $V$ durch \texttt{var\_embed} fest vorgegeben (keine variable Feldanzahl zur Laufzeit) und wirkt punktweise statt als Funktionenraum-Attention.
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_codano_architecture_v11.pdf}{Architektur des Codomain Attention Neural Operator (\texttt{CoDANO2d}, \glref{eq:III_8_codano}): Getrenntes Variablen-Lifting, Codomain-Multi-Head-Attention \"uber den Feldindex $v$ und nachgeschaltete FNO-Schichten.}{fig:III_08_codano_arch_v11}
@@ -210,16 +214,16 @@ wobei sich die Softmax-Normierung \"uber den physikalischen Feldindex $v = 1, \d
 \subsubsection{Familie 10: Physikstrukturierte und modale Operatoren (\texttt{ModalPhysicsOperator} u.\,a.)}
 \label{subsubsec:III_8_fam_modal}
 \textbf{Motivation und Mathematik:} Sind Geometrie, Randbedingungen und physikalische Gleichungsstruktur bekannt --- wie bei der homogenen Dirichlet-Diffusion~\eqref{eq:III_8_coupled_diff} --- ben\"otigt das Modell keine tausenden freien Spektralgewichte. \texttt{ModalPhysicsOperator} projiziert ein quadratisches Gitterfeld $(B, C, H, H)$ ($H \ge 3$ f\"ur nichttriviale Moden) auf eine feste Dirichlet-Sinusbasis $\modalphi_k(x, y) = \sin(m_k\pi x)\sin(n_k\pi y)$ mit Vorprojektionsnormierung $4/(H-1)^2$, sch\"atzt nur noch die drei physikalischen Parameter $(d_u, d_v, \kappa)$ des Modalgenerators $\mat{A}_{\lambda_k}$ aus~\eqref{eq:III_8_modal_2x2} und propagiert exakt im Unterraum mittels $\exp(T \mat{A}_{\lambda_k})$ (\texttt{torch.linalg.matrix\_exp}).
-\textbf{Tensordurchlauf und Vertrag:} $(B, C, H, H) \xrightarrow{\text{DST-I}} (B, C, K) \xrightarrow{\exp(T\mat{A}_{\lambda_k})} (B, C, K) \xrightarrow{\text{Rekonstr.}} (B, C, H, H)$ mit nur \textbf{$3$~Parametern}! Zwei Implementierungsdetails verdienen Beachtung: Die Zweifeld-Kopplung wird nur f\"ur $C = 2$ aufgebaut (sonst rein diagonale Diffusion), und die im Prototyp gew\"ahlte Positivit\"atsabfrage ($p$ f\"ur $p \ge 0$, $\mathrm{softplus}(p)$ f\"ur $p < 0$) besitzt an $p = 0$ einen Sprung von $\ln 2 \approx 0{,}6931$ auf $0$, weshalb Initialisierungen strikt positiv bleiben sollten. Auf bekannter PDE erzielt er $3{,}20\,\%$ Testfehler in $0{,}029\,\unit{ms}$ ($N_{\min} = 4\,180$) und bei $N_{\mathrm{train}} = 8$ sogar $6{,}08\,\%$; bei r\"aumlich variablen Koeffizienten oder ungesehenen Moden ($y_\parallel = 0 \implies 100\,\%$) endet sein Unterraum, weshalb er mit \texttt{HybridCorrectedSolver} und \texttt{Strang-FD} kombiniert wird. Erg\"anzend testen die Vorstudien in Anhang~D sechs alternative Transformationskerne neben dem Fourier-Basismodell (\textbf{LNO}, \textbf{WNO}, \textbf{HNO}, \textbf{RNO}, \textbf{WLNO}, \textbf{FMNO}).
+\textbf{Tensordurchlauf und Vertrag:} $(B, C, H, H) \xrightarrow{\text{DST-I}} (B, C, K) \xrightarrow{\exp(T\mat{A}_{\lambda_k})} (B, C, K) \xrightarrow{\text{Rekonstr.}} (B, C, H, H)$ mit nur \textbf{$3$~Parametern}! Zwei Implementierungsdetails verdienen Beachtung: Die Zweifeld-Kopplung wird nur f\"ur $C = 2$ aufgebaut (sonst rein diagonale Diffusion), und die im Prototyp gew\"ahlte Positivit\"atsabfrage ($p$ f\"ur $p \ge 0$, $\mathrm{softplus}(p)$ f\"ur $p < 0$) besitzt an $p = 0$ einen Sprung von $\ln 2 \approx 0{,}6931$ auf $0$, weshalb Initialisierungen strikt positiv bleiben sollten. Auf bekannter PDE erzielt er $3{,}20\,\%$ Testfehler in $0{,}029\,\unit{ms}$ ($m_{\mathrm{BE}} = 4\,180$ Abfragen) und bei $N_{\mathrm{train}} = 8$ sogar $6{,}08\,\%$; bei r\"aumlich variablen Koeffizienten oder ungesehenen Moden ($y_\parallel = 0 \implies 100\,\%$) endet sein Unterraum, weshalb er mit \texttt{HybridCorrectedSolver} und \texttt{Strang-FD} kombiniert wird. Erg\"anzend testen die Vorstudien in Anhang~D sechs alternative Transformationskerne neben dem Fourier-Basismodell (\textbf{LNO}, \textbf{WNO}, \textbf{HNO}, \textbf{RNO}, \textbf{WLNO}, \textbf{FMNO}).
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_modal_physics_architecture_v11.pdf}{Architektur des physikstrukturierten \texttt{ModalPhysicsOperator} (\glref{eq:III_8_modal_2x2}): DST-I-Projektion auf Dirichlet-Sinusmoden, exakte Unterraum-Propagation $\exp(T\mat{A}_{\lambda_k})$ mit nur $3$~Parametern und R\"ucktransformation.}{fig:III_08_modal_arch_v11}
 
 \subsection{Publizierte Architekturen vs.\ lokale PyTorch-Prototypen und \texttt{neuralop}-Referenz}
 \label{subsec:III_8_proto_vs_pub}
 
-Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktionen auszuschlie{\ss}en, trennt \tabref{tab:III_8_proto_vs_pub} jede Vereinfachung der lokalen Pure-PyTorch-Prototypen in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak sciml/\allowbreak operators.py} sauber von den Originalver\"offentlichungen sowie den optionalen \texttt{neuralop 2.0.0}-Referenzh\"ullen (\texttt{build\_neuralop\_reference}, verf\"ugbar f\"ur \texttt{FNO}, \texttt{TFNO} und \texttt{UNO}). Als erg\"anzende Literatur-Referenz zeigt \abbref{fig:III_NO_DPOT_lit_v11} zudem den allgemeinen mehrskaligen Transformer-Aufbau nach Hao et\,al.\ (ICML~2024) ausdr\"ucklich als externes Literaturschema ohne eigene lokale Benchmark-Implementierung.
+Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktionen auszuschlie{\ss}en, trennt \tabref{tab:III_8_proto_vs_pub} jede Vereinfachung der lokalen Pure-PyTorch-Prototypen in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{sciml}/\allowbreak\mbox{operators.py}} sauber von den Originalver\"offentlichungen sowie den optionalen \texttt{\mbox{neuralop}~2.0.0}-Referenzh\"ullen (\texttt{build\_neuralop\_reference}, verf\"ugbar f\"ur \texttt{FNO}, \texttt{TFNO} und \texttt{UNO}). Als erg\"anzende Literatur-Referenz zeigt \abbref{fig:III_NO_DPOT_lit_v11} zudem den allgemeinen mehrskaligen Transformer-Aufbau nach Hao et\,al.\ (ICML~2024) ausdr\"ucklich als externes Literaturschema ohne eigene lokale Benchmark-Implementierung.
 
-\bookfigure[0.92]{../../figures/band3/fig_III_NO_DPOT_lit_v11.pdf}{\textbf{Externes Literaturschema (kein lokaler implementierter Benchmark):} Prinzipdarstellung der DPOT-Architektur (Denoising Pre-training of Operator Transformers, Hao et\,al., ICML~2024) mit Patch-Embedding, temporal-spektralen Attention-Bl\"ocken und autoregressiver Vortrainingsmaskierung zur Einordnung in die aktuelle Literatur.}{fig:III_NO_DPOT_lit_v11}
+\bookfigure[0.92]{../../figures/band3/fig_III_NO_DPOT_lit_v11.pdf}{\textbf{Externes Literaturschema (kein lokaler implementierter Benchmark):} Prinzipdarstellung der DPOT-Architektur (Denoising Pre-training of Operator Transformers, Hao et\,al., ICML~2024) mit Patch-Embedding, temporal-spektralen Attention-Bl\"ocken, Multi-Frame-Kontext und autoregressivem Denoising-Vortraining (vier Architekturstufen) zur Einordnung in die aktuelle Literatur.}{fig:III_NO_DPOT_lit_v11}
 
 \begin{table}[htbp]
   \centering
@@ -227,6 +231,7 @@ Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktione
   \label{tab:III_8_proto_vs_pub}
   \scriptsize
   \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.22}
   \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Familie} & \textbf{Publiziertes Original / \texttt{neuralop}} & \textbf{Lokaler Prototyp (\texttt{operators.py})} \\
@@ -247,36 +252,41 @@ Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktione
 
 \begin{table}[htbp]
   \centering
-  \caption{Zehn-Achsen-Bewertung der zehn Neural-Operator-Familien (Approximation, Transfer, Training, Generalisierung, Stabilit\"at, Rollout, OOD, Kosten, Physiktreue, Hauptgrenze).}
+  \caption{Zehn-Achsen-Bewertung der zehn Operatorfamilien (Genauigkeit, Transfer, Training, Generalisierung, Stabilit\"at, Rollout, OOD, Kosten, Physiktreue, Hauptgrenze).}
   \label{tab:III_8_10axis}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
-  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X@{}}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Familie} & \textbf{Approximation \& Transfer} & \textbf{Training \& Kosten} & \textbf{Rollout \& OOD} & \textbf{Physiktreue \& Hauptgrenze} \\
     \midrule
     \texttt{FNO} & Glatte Felder; stabil $13^2 \to 25^2$ & Schnell ($4{,}36\,\unit{s}$), teuer vs.\ FD & $19{,}67\times$ Blowup; OOD $2{,}27$ & Periodisch; Aliasing- und Randabbruch \\
     \texttt{TFNO} & $90\,\%$ weniger Gewichte; stabil $25^2$ & Langsamer ($6{,}37\,\unit{s}$) trotz Kompression & OOD $2{,}50$; \"ahnlich FNO & Keine Laufzeiterleichterung durch Entfaltung \\
-    \texttt{SFNO} & Kugel-/Breitengeometrie; stabil $25^2$ & $5{,}26\,\unit{s}$, $0{,}417\,\unit{ms}$ & OOD $2{,}54$; hohe Varianz & Prototyp nicht rotations\"aquivariant \\
+    \texttt{SFNO} & Kugel- und Breitengeometrie; stabil $25^2$ & $5{,}26\,\unit{s}$, $0{,}417\,\unit{ms}$ & OOD $2{,}54$; hohe Varianz & Prototyp nicht rotations\"aquivariant \\
     \texttt{UNO} & Stark bei Mehrfachskalen; $18\,\%$ ($25^2$) & $4{,}74\,\unit{s}$, $0{,}485\,\unit{ms}$ & OOD $2{,}06$; Grob-Skala & Bilineare Unterabtastung ohne Anti-Alias \\
     \texttt{UQNO} & Punkt-MSE leicht h\"oher ($0{,}226$) & $4{,}63\,\unit{s}$ + Konform-Split & ID $99{,}5\,\%$ (ptw.) $\to$ OOD $85{,}4\,\%$ & Garantie erlischt bei Nichtaustauschbarkeit \\
     \texttt{FNOGNO} & Beliebige Punktwolken $[0,1]^2$ & $6{,}27\,\unit{s}$; $\bigO(B N_t N_s)$ Speicher & Empfindlich gegen Dichtewechsel & Kein sp\"arlicher Graph; hohe Latenz \\
-    \texttt{GINO} & Punktwolken + Abstandsmerkmal & $7{,}03\,\unit{s}$; h\"ochster Graphaufwand & Keine echte Rand-Extrapolation & $d_{\min}$ zu Proben statt echtem Rand $\partial\Omega$ \\
+    \texttt{GINO} & Punktwolken + \mbox{Abstandsmerkmal} & $7{,}03\,\unit{s}$; h\"ochster Graphaufwand & Keine echte \mbox{Rand-Extrapolation} & $d_{\min}$ zu Proben statt echtem Rand $\partial\Omega$ \\
     \texttt{LocalNO} & Lokal scharf, Transfer bricht ($0{,}234$) & $4{,}88\,\unit{s}$, $0{,}452\,\unit{ms}$ & OOD $2{,}07$; Stencil-Drift & Unskaliertes $3\times 3$-Falten bricht Gitterinvarianz \\
     \texttt{CoDA-NO} & Bester reiner Black-Box ($0{,}170$) & Langsam ($10{,}98\,\unit{s}$, $0{,}911\,\unit{ms}$) & Bester Black-Box-OOD ($1{,}71$) & Feste Kanalzahl $V$; punktweise Attention \\
-    \texttt{Modal} & Exakt im Unterraum ($3{,}20\,\%$); $N=8$ stark & $0{,}52\,\unit{s}$, $0{,}029\,\unit{ms}$ ($N_{\min}=4\,180$) & OOD $1{,}00$ bei $y_\parallel=0$ & Nur bekannte konstante PDE \& Eigenbasis \\
+    \texttt{Modal} & Exakt im Unterraum ($3{,}20\,\%$); $N=8$ stark & $0{,}52\,\unit{s}$, $0{,}029\,\unit{ms}$ ($m_{\mathrm{BE}}=4\,180$) & OOD $1{,}00$ bei $y_\parallel=0$ & Nur bekannte konstante PDE \& Eigenbasis \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \subsection{Herleitung des gekoppelten Zweifeld-Diffusionsoperators (Leitbeispiel LB-07)}
 \label{subsec:III_8_coupled_diffusion}
 
 Als neutraler Pr\"ufstand f\"ur Mehrfeld-Operatoren (\texttt{CoDA-NO}, \texttt{FNO}, \texttt{UNO}, \texttt{ModalPhysicsOperator}, \texttt{Strang}) dient das gekoppelte Diffusions-Austausch-Problem aus \cite{rahman2024codano} auf dem Einheitsquadrat $\Omega = (0, 1)^2$ mit homogenen Dirichlet-R\"andern $u = v = 0$ auf $\partial\Omega$:
 \begin{equation}
-  \partial_t u = d_u \Delta u + \kappa(v - u), \qquad
-  \partial_t v = d_v \Delta v + \kappa(u - v), \qquad
-  d_u = 0{,}03,\ d_v = 0{,}06,\ \kappa = 1{,}25,\ T = 0{,}4.
+\begin{aligned}
+  \partial_t u &= d_u \Delta u + \kappa(v - u), &
+  \partial_t v &= d_v \Delta v + \kappa(u - v), \\
+  d_u &= 0{,}03,\quad d_v = 0{,}06, &
+  \kappa &= 1{,}25,\quad T = 0{,}4.
+\end{aligned}
   \label{eq:III_8_coupled_diff}
 \end{equation}
 Testen wir mit $u$ bzw.\ $v$ und integrieren partiell, verschwinden die Randterme, und es gilt die strikte Energiedissipation:
@@ -318,7 +328,7 @@ mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_08_neural_operators_compare.pdf}
-  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}165\,\unit{ms}$).}
+  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler (nur Gittermodelle mit gemessener Inferenzlatenz, ohne Punktwolkenmodelle \texttt{FNOGNO}/\texttt{GINO}) mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}165\,\unit{ms}$).}
   \label{fig:III_08}
 \end{figure}
 
@@ -335,7 +345,7 @@ Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter 
 \label{bsp:III_8_dft_modal}
 \textbf{Teil 1 (1D-Spektralkonvolution auf 4 Punkten):} Eine eingespannte Saite mit Grundmode $a(x) = \sin(\pi x/L)$ wird bei $x \in \{0, L/2, L\}$ mit $(0, 1, 0)$ abgetastet. Ungerade Fortsetzung auf die Periode $2L$ liefert den 4-Punkt-Vektor $\statevec{a} = (0,\, 1,\, 0,\, -1)\transpose$.
 \begin{enumerate}
-  \item \emph{Vorw\"arts-DFT ($\hat{a}_k = \sum_{j=0}^{3} a_j \mathrm{e}^{-2\pi\mathrm{i} k j / 4}$, unnormierte Konvention; bei orthonormierter Konvention \texttt{norm=\textquotedbl{}ortho\textquotedbl{}} mit $1/\sqrt{4} = 1/2$ lauten die Koeffizienten entsprechend $-\mathrm{i}$ und $+\mathrm{i}$):}
+  \item \emph{Vorw\"arts-DFT ($\hat{a}_k = \sum_{j=0}^{3} a_j \mathrm{e}^{-2\pi\mathrm{i} k j / 4}$, unnormierte Konvention; bei \texttt{norm=\textquotedbl{}ortho\textquotedbl{}} mit $1/\sqrt{4} = 1/2$ sind die beiden einzigen von null verschiedenen Koeffizienten \mbox{$-\mathrm{i}$ und $+\mathrm{i}$}):}
   \begin{align*}
     \hat{a}_0 &= 0 + 1 + 0 - 1 = 0, &
     \hat{a}_1 &= 1\cdot (-\mathrm{i}) + (-1)\cdot (\mathrm{i}) = -2\mathrm{i}, \\
@@ -366,7 +376,7 @@ Bei $T = 0{,}4$ betr\"agt $\mathrm{e}^{-sT} = \mathrm{e}^{-0{,}855306} \approx 0
   E_{22} &\approx 0{,}4299266, \qquad
   E_{12} = E_{21} \approx 0{,}2220552.
 \end{align*}
-Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt die obere Platte in der Mitte bei $T = 0{,}4$ exakt auf $+0{,}2220552$.
+Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt die obere Platte in der Mitte bei $T = 0{,}4$ nach der exakten L\"osung auf ungef\"ahr $+0{,}2220552$.
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -374,21 +384,22 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 \label{sec:III_8_algo_code}
 % =============================================================================
 
+\needspace{14\baselineskip}
 \begin{algorithmus}[Einheitliche Operator-Trainings- und Kostenpipeline]
 \label{alg:III_8_pipeline}
 \textbf{Eingabe:} Datensatz $\{(\statevec{x}_i, \statevec{y}_i)\}$ mit Parameter- oder Seed-Schl\"usseln; Operatorfamilie $\mathcal{M}$; Epochenbudget; klassische Referenzzeit $t_{\mathrm{klass}}$.
 \begin{enumerate}
   \item \textbf{Schl\"ussel- und Hash-Split:} Teile mittels \texttt{ParameterHoldoutSplit} in Training, Validierung und Test; pr\"ufe per SHA-256 (\texttt{array\_row\_hashes}), dass identische Eingangsproben nicht mehrfach \"uber Splits gestreut sind.
-  \item \textbf{Modellaufbau und Parameterbuchf\"uhrung:} Z\"ahle \emph{reelle} skalare Parameter (komplexe Gewichte z\"ahlen doppelt: \texttt{count\_parameters}) sowie theoretische Vorw\"arts-FLOPs.
+  \item \textbf{Modellaufbau und Parameterbuchf\"uhrung:} Z\"ahle \emph{reelle} skalare Parameter (komplexe Gewichte z\"ahlen doppelt: \texttt{count\_parameters}) sowie eine heuristische Vorw\"arts-FLOP-N\"aherung (\texttt{estimate\_forward\_flops}, Parameter mal halbe Gitterpunkte ohne explizite FFT-, Graph- oder Aufmerksamkeitskosten, vgl.~Rechenlabor).
   \item \textbf{Validierungsgesteuerte Auswahl:} Trainiere mit deterministischem Seed und Adam; sichere ausschlie{\ss}lich den Zustand mit kleinstem Validierungs-MSE (kein Blick auf Test- oder OOD-Daten!).
   \item \textbf{Mehrskaliger Test und Amortisation:} Werte Testfehler ($13\times 13$), Aufl\"osungstransfer ($25\times 25$), OOD-Shift und warme Abfragezeit aus; berechne Break-Even~\eqref{eq:III_7_breakeven} \"uber \texttt{ComputeBudgetRecord}.
 \end{enumerate}
 \end{algorithmus}
 
 \noindent
-Hinweis zur Ausf\"uhrung: Das folgende Operator-Listing erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
+Hinweis zur Ausf\"uhrung: Das folgende Operator-Listing erfordert die optionalen \texttt{\mbox{[operators]}}-Abh\"angigkeiten (\texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
 
-\begin{lstlisting}[language=Python,caption={Einheitliche Konstruktion aller Operatorklassen und Referenzabgleich mit \texttt{neuralop 2.0.0}.}]
+\begin{lstlisting}[language=Python,caption={Einheitliche Konstruktion aller Operatorklassen und Referenzabgleich mit \texttt{\mbox{neuralop}~2.0.0}.}]
 import torch
 from argesim_benchmarks.solvers.sciml.operators import (
     NEURALOP_AVAILABLE,
@@ -423,7 +434,7 @@ if NEURALOP_AVAILABLE:
 \label{sec:III_8_labor}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor: Mehrseed-Operatorvergleich und Modalstudie]
+\begin{laborstartbox}[Rechenlabor: Mehrseed-Operatorvergleich und Modalstudie]
 \textbf{1. Mehrseed-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}, Seeds 2027 und 73, 35~Epochen, disjunkter 75/19/19/23-Split, Mittelwerte):}
 \begin{center}
 \scriptsize
@@ -450,15 +461,17 @@ if NEURALOP_AVAILABLE:
 \end{tabularx}
 \end{center}
 \noindent
-{\footnotesize\emph{Hinweise zur Break-Even-Berechnung~\eqref{eq:III_7_breakeven}:} Die Einmalkosten im Z\"ahler enthalten neben der Trainingszeit $C_{\mathrm{Train}}$ stets auch die einmaligen Datenerzeugungskosten $C_{\mathrm{Daten}} = \texttt{data\_gen\_wall\_s} = 0{,}0431\,\unit{s}$ ($75$~Trainingspaare). Damit ergibt sich f\"ur \texttt{Classical-POD-Linear} $(0{,}04309 + 0{,}01008)/(0{,}16468 - 0{,}00548)\,\unit{ms} \approx 334$. F\"ur \texttt{ModalPhysicsOperator} entsteht der ausgewiesene Wert $4\,180$ als arithmetisches Mittel der je Seed berechneten Break-Even-Zahlen ($4\,516$ f\"ur Seed~$2027$ und $3\,844$ f\"ur Seed~$73$). \texttt{estimate\_forward\_flops} dient nur als heuristischer Parameter-Mal-Gitter-N\"aherungsz\"ahler ohne explizite FFT-, Graph- oder Aufmerksamkeitskosten.}
+{\footnotesize\emph{Hinweise zur Break-Even-Berechnung~\eqref{eq:III_7_breakeven}:} Die Einmalkosten im Z\"ahler enthalten neben der Trainingszeit $C_{\mathrm{Train}}$ stets auch die einmaligen Datenerzeugungskosten $C_{\mathrm{Daten}} = \texttt{data\_gen\_wall\_s} = 0{,}0431\,\unit{s}$ ($75$~Trainingspaare). Damit ergibt sich f\"ur \texttt{Classical-POD-Linear} $(0{,}04309\,\unit{s} + 0{,}01008\,\unit{s})/\bigl((0{,}16468 - 0{,}00548)\cdot 10^{-3}\,\unit{s}\bigr) \approx 333{,}98 \implies 334~\text{Abfragen}$. F\"ur \texttt{ModalPhysicsOperator} entsteht der ausgewiesene Wert $4\,180$ als arithmetisches Mittel der je Seed berechneten Break-Even-Zahlen ($4\,516$ f\"ur Seed~$2027$ und $3\,844$ f\"ur Seed~$73$). \texttt{estimate\_forward\_flops} dient nur als heuristischer Parameter-Mal-Gitter-N\"aherungsz\"ahler ohne explizite FFT-, Graph- oder Aufmerksamkeitskosten.}
+\end{laborstartbox}
 
+\begin{laborbox}[Rechenlabor (Fortsetzung): Legacy-Modalstudie, Kavit\"at und Kleinstichprobe]
 \textbf{2. Legacy-Modalstudie gegen C++20 D2Q5-LBM (\texttt{labs/modaloperator/}, 32 Testpaare auf $25^2$):}
-Die r\"aumliche Konvergenzprobe des zweifeldrigen D2Q5-LBM-Kerns (mit Strang-Reaktionssplitting) best\"atigt \"uber $n \in \{13, 25, 49, 97\}$ Knoten je Achse ($21, 83, 332, 1\,328$ Takte) exakt quadratischen Fehlerabfall im Kanal~$u$ ($1{,}961 \to 0{,}487 \to 0{,}122 \to 0{,}030\,\%$) und Kanal~$v$ ($1{,}073 \to 0{,}264 \to 0{,}066 \to 0{,}016\,\%$). Bei festem Material auf $25^2$ ($T = 0{,}4$, $83$ Takte, 32 Paare) erreichen \texttt{FNO}, \texttt{UNO} und \texttt{CoDA-NO} relative Feldfehler von $55{,}835\,\%$, $18{,}036\,\%$ und $61{,}727\,\%$ (in der kleineren Vorstudie mit $\approx 1\,034$ Gewichten Kopplungsfehler $e_\Delta$ von $38{,}11\,\%, 38{,}05\,\%, 132{,}04\,\%$), w\"ahrend \texttt{Modal24}, \texttt{Generator3} und \texttt{Strang + R24} jeweils $2{,}54\cdot 10^{-6}\,\%$ erzielen (\texttt{Strang} $1{,}381\,\%$, \texttt{Strang + FNO} $0{,}906\,\%$). Gegen\"uber dem C++20-D2Q5-Kern ($12{,}60\,\unit{ms}$ warm f\"ur 32 Paare, $0{,}345\,\%$ Fehler) ist \texttt{Modal24} mit $0{,}34\,\unit{ms}$ warm schneller und amortisiert sich ab $N > 890$ Auftr\"agen (Zeitvorteil $0{,}383\,\unit{ms}$/Paar), w\"ahrend \texttt{FNO} ($41{,}02\,\unit{ms}$), \texttt{UNO} ($53{,}12\,\unit{ms}$) und \texttt{CoDA-NO} ($726{,}89\,\unit{ms}$) langsamer bleiben. Variieren pro Auftrag Diffusivit\"aten, Kopplung und Endzeit (32 Auftr\"age), f\"allt das parameterkonditionierte \texttt{FNO kond.} auf $\mathbf{65{,}413\,\%}$ Fehler ($46{,}81\,\unit{ms}$ warm), w\"ahrend \texttt{D2Q5} $\mathbf{0{,}335\,\%}$ in $15{,}00\,\unit{ms}$ warm h\"alt (\texttt{Strang}: $1{,}257\,\%$ in $3{,}33\,\unit{ms}$).
+Die r\"aumliche Konvergenzprobe des zweifeldrigen D2Q5-LBM-Kerns (mit Strang-Reaktionssplitting) best\"atigt \"uber $n \in \{13, 25, 49, 97\}$ Knoten je Achse ($21, 83, 332, 1\,328$ Takte) exakt quadratischen Fehlerabfall im Kanal~$u$ ($1{,}961 \to 0{,}487 \to 0{,}122 \to 0{,}030\,\%$) und Kanal~$v$ ($1{,}073 \to 0{,}264 \to 0{,}066 \to 0{,}016\,\%$). Bei festem Material auf $25^2$ ($T = 0{,}4$, $83$ Takte, 32 Paare) erreichen \texttt{FNO}, \texttt{UNO} und \texttt{CoDA-NO} relative Feldfehler von $55{,}835\,\%$, $18{,}036\,\%$ und $61{,}727\,\%$ (in der kleineren Vorstudie mit $1\,034$--$1\,051$ Gewichten Kopplungsfehler $e_\Delta$ von $38{,}11\,\%, 38{,}05\,\%, 132{,}04\,\%$), w\"ahrend \texttt{Modal24}, \texttt{Generator3} und \texttt{Strang + R24} jeweils $2{,}54\cdot 10^{-6}\,\%$ erzielen (\texttt{Strang} $1{,}381\,\%$, \texttt{Strang + FNO} $0{,}906\,\%$). Gegen\"uber dem C++20-D2Q5-Kern ($12{,}60\,\unit{ms}$ warm je 32-Paar-Block, $0{,}345\,\%$ Fehler) ist \texttt{Modal24} mit $0{,}34\,\unit{ms}$ warm je 32-Paar-Block schneller (Zeitvorteil $0{,}38309\,\unit{ms}$/Paar) und amortisiert sich bei zus\"atzlichen Einmal-Vorbereitungskosten von $0{,}34078226\,\unit{s}$ (\texttt{break\_even.csv}) ab $N > 889$ (d.\,h.\ $890$ Auftr\"agen), w\"ahrend \texttt{FNO} ($41{,}02\,\unit{ms}$), \texttt{UNO} ($53{,}12\,\unit{ms}$) und \texttt{CoDA-NO} ($726{,}89\,\unit{ms}$) langsamer bleiben. Variieren pro Auftrag Diffusivit\"aten, Kopplung und Endzeit (32 Auftr\"age), f\"allt das parameterkonditionierte \texttt{FNO kond.} auf $\mathbf{65{,}413\,\%}$ Fehler ($46{,}81\,\unit{ms}$ warm), w\"ahrend \texttt{D2Q5} $\mathbf{0{,}335\,\%}$ in $15{,}00\,\unit{ms}$ warm h\"alt (\texttt{Strang}: $1{,}257\,\%$ in $3{,}33\,\unit{ms}$).
 
 \textbf{3. Kavit\"ats-Kleinversuch ($17\times 17$, 16 Takte) gegen Vollgitter ($257^2$):}
 Im trainierten Einsatzpunkt ($\Rey = 1000$, $17\times 17$, 16 Takte, 24 Testdichten) arbeitet der C++20-D2Q9-Kern warm in $\mathbf{2{,}41\,\unit{ms}}$ ($2{,}29\cdot 10^{-6}\,\%$ Fehler; NumPy $43{,}28\,\unit{ms}$), w\"ahrend der geladene \texttt{Residual-FNO} $\mathbf{57{,}87\,\unit{ms}}$ ben\"otigt ($0{,}070\,\%$ Fehler) --- der klassische C++-L\"oser ist warm um Faktor $\mathbf{23{,}98\times}$ schneller! F\"ur das Vollgitter ($257^2$) existiert kein validierter \texttt{Residual-FNO}-Lauf; eine 2D-Fourierschicht erzeugt dort lokale Spitzenfehler von $66{,}9\,\%$ (direkt, $0{,}238\,\unit{CPU-s}$) bzw.\ $51{,}7\,\%$ (mit Grobgitterkorrektur, $6{,}511\,\unit{CPU-s}$).
 
-\textbf{4. Kleinstichproben-Negativbefund ($N_{\mathrm{train}} = 8$) \& Mini-Experimente:} Stehen nur acht Trainingsfelder zur Verf\"ugung, f\"allt \texttt{FNO2d} auf $0{,}3650$ relativen $L_2$-Fehler, w\"ahrend \texttt{ModalPhysicsOperator} bereits $0{,}0608$ und \texttt{Classical-Strang-FD} $0{,}0089$ liefern --- bei kleinem Datenbudget gewinnen physikalische Struktur und klassische Diskretisierung haushoch. Spektralabbruch, Gibbs-Ph\"anomen und eine elementare 1D-FNO-Schicht vertiefen die Mini-Experimente \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me14\_\allowbreak fourier\_\allowbreak spectral\_\allowbreak truncation/} und \texttt{me15\_\allowbreak elementary\_\allowbreak neural\_\allowbreak operator/}.
+\textbf{4. Kleinstichproben-Negativbefund ($N_{\mathrm{train}} = 8$) \& Mini-Experimente:} Stehen nur acht Trainingsfelder zur Verf\"ugung, steigt der relative $L_2$-Fehler von \texttt{FNO2d} auf $0{,}3650$, w\"ahrend \texttt{ModalPhysicsOperator} bereits $0{,}0608$ und \texttt{Classical-Strang-FD} $0{,}0089$ liefern --- bei kleinem Datenbudget gewinnen physikalische Struktur und klassische Diskretisierung haushoch. Spektralabbruch, Gibbs-Ph\"anomen und eine elementare 1D-FNO-Schicht vertiefen die Mini-Experimente \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me14\_\allowbreak fourier\_\allowbreak spectral\_\allowbreak truncation/} und \texttt{me15\_\allowbreak elementary\_\allowbreak neural\_\allowbreak operator/}.
 \end{laborbox}
 
 % =============================================================================
@@ -468,9 +481,9 @@ Im trainierten Einsatzpunkt ($\Rey = 1000$, $17\times 17$, 16 Takte, 24 Testdich
 
 \begin{fehlerquelle}[Typische Fehlerquellen beim Einsatz von Neural Operators]
 \begin{enumerate}
-  \item \textbf{Unreflektierte Periodizit\"at:} Eine Standard-FFT erzwingt periodische R\"ander; auf einer Kavit\"at oder einem Dirichlet-Problem ohne ungerade Fortsetzung oder explizite Randprojektion entstehen k\"unstliche Wandspr\"unge und Gibbs-Wellen.
+  \item \textbf{Unreflektierte Periodizit\"at:} Eine ungepolsterte Standard-FFT setzt ihr Eingabefeld periodisch fort und kann auf nichtperiodischen Proben (z.\,B.\ einer Kavit\"at oder bei Dirichlet-R\"andern ohne ungerade Spiegelung bzw.\ explizite Randprojektion) k\"unstliche Nahtspr\"unge und Gibbs-Wellen erzeugen.
   \item \textbf{Parameterersparnis mit Laufzeitgewinn verwechseln:} \texttt{TFNO2d} spart gegen\"uber \texttt{FNO2d} rund $90\,\%$ der Gewichte ($3\,024$ vs.\ $29\,752$), trainiert jedoch mit $6{,}37\,\unit{s}$ vs.\ $4{,}36\,\unit{s}$ im Mittel je Seed nicht schneller.
-  \item \textbf{Unfaire Kapazit\"ats- oder Aufgabenvergleiche:} Ein Vergleich von \texttt{CoDA-NO} mit $1\,051$ Parametern gegen ein zehnfach breiteres \texttt{FNO} oder das Mischen von C19R-Quellrankings mit Saiten-Fehlern f\"uhrt zu falschen Architekturschl\"ussen.
+  \item \textbf{Unfaire Kapazit\"ats- oder Aufgabenvergleiche:} Ein Vergleich der kleinen \texttt{CoDA-NO}-Konfiguration aus der Vorstudie (\texttt{labs/modaloperator/}, $1\,051$ Parameter statt $19\,153$ im Hauptvergleich) gegen ein zehnfach gr\"o{\ss}eres \texttt{FNO} oder das Mischen von Grundwasser-Quellrankings (\texttt{C19R}) mit 1D-Saitenfehlern (\kapref{ch:III_9}) f\"uhrt zu falschen Architekturschl\"ussen.
   \item \textbf{Null-Shot-Gittertest ohne kontinuierliche Neuauswertung:} Das blo{\ss}e Hochinterpolieren grober Eingabedaten pr\"uft nur die Schnittstelle, nicht aber echte h\"ohermodige Aufl\"osungsinvarianz.
 \end{enumerate}
 \end{fehlerquelle}
@@ -481,7 +494,7 @@ Je st\"arker die physikalische Struktur eines Systems bekannt ist (Eigenbasis, E
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
-  \item Warum kann eine spektrale FNO-Schicht mit $\kmax = 8$ eine glatte Sinusmode $a(x) = \sin(32\pi x/L)$ auf einem $33$-Knoten-Gitter nicht von der Nullfunktion unterscheiden?
+  \item Warum verschwindet die glatte Sinusmode $a(x) = \sin(32\pi x/L)$ auf dem $33$-Knoten-Dirichlet-Gitter $x_j = jL/32$ ($j = 0,\dots,32$) bereits bei der Abtastung an den Knoten, und wie unterscheidet sich dieser Abtastverlust vom spektralen Modenabbruch bei $\kmax = 8$ auf einem endpunktfreien periodischen $33$-Punkte-Gitter?
   \item Worin unterscheiden sich \texttt{FNOGNO} und \texttt{GINO} architektonisch von einem reinen \texttt{FNO2d}, und f\"ur welche Probleme lohnt sich ihr h\"oherer Graph-Aufwand?
   \item Warum versagt die unabh\"angige $2\times 2$-Modenregression von \texttt{ModalPhysicsOperator}, sobald der Diffusionskoeffizient $d_u(x, y)$ r\"aumlich variiert?
   \item Wie l\"asst sich an einem gekoppelten Zweifeld-Problem sauber pr\"ufen, ob ein Modell die physikalische Verkopplung tats\"achlich gelernt hat, statt nur die Randwerte auf null zu setzen?
@@ -492,12 +505,12 @@ Wir haben zehn Neural-Operator-Architekturen mathematisch hergeleitet, auf Gitte
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.8]
 
-\begin{aufgabe}[Basis]{Parameterzahl einer 2D-Spektralschicht und Tucker-Kompression}
+\begin{aufgabe}[Basis]{Parameterzahl einer 2D-Spektralschicht und \mbox{Tucker-Kompression}}
 \label{ex:III_8_1}
 Eine komplexe 2D-FNO-Schicht besitze $c_h = 16$ Kan\"ale und behalte $k_{\max,1} = k_{\max,2} = 8$ Moden in beiden Halbebenen (zwei komplexe Gewichtstensoren \texttt{weights1} und \texttt{weights2}).
 \begin{enumerate}[label=\alph*)]
   \item Wie viele \emph{reelle} skalare Parameter besitzt allein diese Spektralkonvolution?
-  \item Wie viele reelle Parameter ben\"otigt im Vergleich dazu eine Tucker-faktorisierte Schicht \texttt{TuckerSpectralConv2d} mit \texttt{rank\_ratio} $= 0{,}5$ ($r_{\mathrm{in}} = r_{\mathrm{out}} = 8$, $r_{m_1} = r_{m_2} = 4$) einschlie{\ss}lich der vier reellen Faktor-Matrizen?
+  \item Wie viele reelle Parameter ben\"otigt im Vergleich dazu eine Tucker-faktorisierte Schicht \texttt{TuckerSpectralConv2d} mit \texttt{rank\_ratio} $= 0{,}5$ ($r_{\mathrm{in}} = r_{\mathrm{out}} = 8$, $r_{m_1} = r_{m_2} = 4$) einschlie{\ss}lich der vier gemeinsam genutzten reellen Faktor-Matrizen sowie zweier getrennter komplexer Kerntensoren (mit je $2$ reellen Komponenten pro komplexem Eintrag f\"ur beide Halbebenen)?
 \end{enumerate}
 \loesungsverweis{sol:III_8_1}
 \end{aufgabe}
@@ -510,7 +523,7 @@ Eine symmetrisch in der Mitte gezupfte Saite auf $[0, 1]$ hat f\"ur ungerade Mod
 
 \begin{aufgabe}[Transfer]{Strang-Splitting-Fehler vs.\ exakte Zweifeld-Modenmatrix}
 \label{ex:III_8_3}
-Berechnen Sie f\"ur Mode $(1,1)$ ($\lambda = 2\pi^2$), $d_u = 0{,}03$, $d_v = 0{,}06$, $\kappa = 1{,}25$ und $T = 0{,}4$ den ersten Zeitschritt mit dem Strang-Splitting~\eqref{eq:III_8_strang}. Vergleichen Sie den berechneten Kopplungseintrag $S_{12}$ mit dem exakten Wert $E_{12} \approx 0{,}2220552$ aus \bspref{bsp:III_8_dft_modal}. Warum bleibt der Fehler bei kleinen Moden gering, w\"achst aber f\"ur gro{\ss}e $\lambda$?
+Berechnen Sie f\"ur Mode $(1,1)$ ($\lambda = 2\pi^2$), $d_u = 0{,}03$, $d_v = 0{,}06$, $\kappa = 1{,}25$ und $T = 0{,}4$ den ersten Zeitschritt mit dem Strang-Splitting~\eqref{eq:III_8_strang}. Vergleichen Sie den berechneten Kopplungseintrag $S_{12}$ mit dem exakten Wert $E_{12} \approx 0{,}2220552$ aus \bspref{bsp:III_8_dft_modal}. Warum bleibt der Fehler bei moderaten Moden im Kleinschritt-Kommutatorregime ($\lambda T \ll 1$) nach Baker--Campbell--Hausdorff mit wachsendem $\lambda$ zun\"achst klein ($\bigO(T^3 [\mat{D}, \mat{K}])$) und steigt dort mit $\lambda$, w\"ahrend f\"ur festes $T > 0$ und $\lambda \to \infty$ die starke Diffusion beide Eintr\"age $S_{12}, E_{12}$ --- und damit auch ihren absoluten Abstand --- exponentiell gegen null d\"ampft?
 \loesungsverweis{sol:III_8_3}
 \end{aufgabe}
 

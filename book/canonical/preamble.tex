@@ -59,6 +59,9 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{longtable}
+\usepackage{placeins}
+\usepackage{needspace}
+\usepackage[justification=raggedright,singlelinecheck=true]{caption}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
@@ -81,6 +84,9 @@
   urlcolor=argeblue
 ]{hyperref}
 \usepackage{bookmark}
+\def\UrlNoBreaks{\do\:\do\(}
+\def\UrlBreaks{\do\/\do\-\do\.\do\_}
+\def\UrlBigBreaks{\do\/}
 
 % --- Volume Mode & Cross-Volume Reference Macros -----------------------------
 \ifdefined\ifgesamtausgabe\else
@@ -194,6 +200,25 @@
     { \arge_volref_resolved:nnn { #1 } { #2 } { #3 } }
     { \arge_volref_external:nnn { #1 } { #2 } { #3 } }%
 }
+\cs_new_protected:Npn \arge_volrefrange_resolved:nnnn #1#2#3#4
+  {
+    \ifgesamtausgabe
+      Band\nobreakspace{}#2,~\arge_emit_ref_kind:n { #3 }--\ref{#4}~(ab~S.\nobreakspace{}\pageref{#3})
+    \else
+      \arge_emit_ref_kind:n { #3 }--\ref{#4}~(ab~S.\nobreakspace{}\pageref{#3})
+    \fi
+  }
+\NewDocumentCommand{\volrefrange}{O{} m m m}{%
+  \bool_set_false:N \l_tmpb_bool
+  \ifgesamtausgabe
+    \bool_set_true:N \l_tmpb_bool
+  \else
+    \str_if_eq:eeT { #2 } { \argesimband } { \bool_set_true:N \l_tmpb_bool }
+  \fi
+  \bool_if:NTF \l_tmpb_bool
+    { \arge_volrefrange_resolved:nnnn { #1 } { #2 } { #3 } { #4 } }
+    { \arge_volref_external:nnn { #1 } { #2 } { #3 } }%
+}
 \NewDocumentCommand{\kapref}{m}{%
   \arge_emit_ref_kind:n { #1 }%
 }
@@ -260,12 +285,22 @@
 \fancyhf{}
 \renewcommand{\chaptermark}[1]{\markboth{\thechapter\ \ #1}{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ \ #1}}
-\fancyhead[LE,LO]{{\sffamily\fontsize{8.5}{10}\selectfont\color{argeslate}\argesimbandtitle}}
-\fancyhead[RE,RO]{{\sffamily\fontsize{8.5}{10}\selectfont\color{argesea}\nouppercase{\leftmark}}}
+\fancyhead[LE,LO]{{\sffamily\fontsize{8}{9.5}\selectfont\color{argeslate}\argesimbandtitle}}
+\fancyhead[RE,RO]{{\sffamily\fontsize{8}{9.5}\selectfont\color{argesea}\nouppercase{\leftmark}}}
 \fancyfoot[LE,LO]{{\sffamily\fontsize{8.5}{10}\selectfont\color{argeslate}\argesimbooktitle}}
 \fancyfoot[RE,RO]{{\sffamily\bfseries\small\color{argesea}\thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{argerule}\leaders\hrule height \headrulewidth\hfill}}
+
+\makeatletter
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage
+    \if@twocolumn\hbox{}\thispagestyle{empty}\newpage\fi
+  \fi\fi
+}
+\makeatother
 
 \fancypagestyle{plain}{%
   \fancyhf{}%
@@ -279,6 +314,46 @@
 \setcounter{tocdepth}{2}
 
 \makeatletter
+\renewcommand{\@pnumwidth}{2.4em}
+\renewcommand{\@tocrmarg}{4.8em plus1fil}
+\renewcommand*\l@part[2]{%
+  \ifnum \c@tocdepth >-2\relax
+    \addpenalty{-\@highpenalty}%
+    \addvspace{2.25em \@plus\p@}%
+    \setlength\@tempdima{2.2em}%
+    \begingroup
+      \parindent \z@
+      \rightskip \@tocrmarg
+      \parfillskip -\rightskip
+      \hangindent \@tempdima
+      \hangafter \@ne
+      \hyphenpenalty 10000\relax
+      \exhyphenpenalty 2000\relax
+      {\leavevmode
+       \large \bfseries #1\hfil \hb@xt@\@pnumwidth{\hss #2}}\par
+      \nobreak
+      \global\@nobreaktrue
+      \everypar{\global\@nobreakfalse\everypar{}}%
+    \endgroup
+  \fi}
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 1.0em \@plus\p@
+    \setlength\@tempdima{1.8em}%
+    \begingroup
+      \parindent \z@
+      \rightskip \@tocrmarg
+      \parfillskip -\rightskip
+      \hyphenpenalty 10000\relax
+      \exhyphenpenalty 2000\relax
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{3.1em}}
 \renewcommand*\l@subsection{\@dottedtocline{2}{4.6em}{3.9em}}
 \renewcommand*\l@subsubsection{\@dottedtocline{3}{8.5em}{4.5em}}
@@ -373,9 +448,10 @@
   colframe=argesea,
   coltitle=white,
   colbacktitle=argesea,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={#1},
+  title after break={#1\ (Fortsetzung)},
   boxrule=0pt,
   leftrule=3pt,
   toprule=0.5pt,
@@ -398,8 +474,8 @@
   colframe=argenavy,
   coltitle=white,
   colbacktitle=argenavy,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={Definition~\theargedef\if\relax\detokenize{#1}\relax\else: #1\fi},
   boxrule=0.6pt,
   arc=2pt,
@@ -425,8 +501,8 @@
   colframe=argeblue,
   coltitle=white,
   colbacktitle=argeblue,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={Satz~\theargesatz\if\relax\detokenize{#1}\relax\else: #1\fi},
   boxrule=0.6pt,
   leftrule=3pt,
@@ -448,11 +524,12 @@
 % 4. Merksatz (Key Takeaway)
 \newtcolorbox{merksatz}[1][Merksatz]{%
   enhanced,
-  breakable,
+  unbreakable,
   colback=argelightamber,
   colframe=argeamber,
   coltitle=argeink,
   colbacktitle=argeamber!30!white,
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small,
   title={#1},
   boxrule=0.5pt,
@@ -474,9 +551,11 @@
   colframe=argeorange,
   coltitle=white,
   colbacktitle=argeorange,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\interlinepenalty=10000\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={#1},
+  title after break={#1\ (Fortsetzung)},
   boxrule=0.5pt,
   leftrule=3pt,
   arc=2pt,
@@ -496,9 +575,10 @@
   colframe=argeslate,
   coltitle=white,
   colbacktitle=argeslate,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={Rechenbeispiel~\theargebsp\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Rechenbeispiel~\theargebsp\ (Fortsetzung)},
   boxrule=0.5pt,
   leftrule=3pt,
   arc=2pt,
@@ -526,6 +606,7 @@
   colbacktitle=argerule!45!white,
   fonttitle=\sffamily\bfseries\small,
   title={Algorithmus~\theargealg\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Algorithmus~\theargealg\ (Fortsetzung)},
   boxrule=0.7pt,
   arc=2pt,
   left=8pt,
@@ -543,25 +624,37 @@
 }
 
 % 8. Laborbox (Executable Lab & Verification Link)
+\tcbset{
+  argelabor/.style={
+    enhanced,
+    colback=argelightsea,
+    colframe=argegreen,
+    coltitle=white,
+    colbacktitle=argegreen,
+    before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+    before upper={\raggedright},
+    fonttitle=\sffamily\bfseries\small\color{white},
+    boxrule=0.6pt,
+    leftrule=3pt,
+    arc=2pt,
+    left=8pt,
+    right=8pt,
+    top=6pt,
+    bottom=6pt,
+    before skip=8pt,
+    after skip=8pt
+  }
+}
 \newtcolorbox{laborbox}[1][Rechenlabor und Reproduzierbarkeit]{%
-  enhanced,
+  argelabor,
   breakable,
-  colback=argelightsea,
-  colframe=argegreen,
-  coltitle=white,
-  colbacktitle=argegreen,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
-  fonttitle=\sffamily\bfseries\small,
   title={#1},
-  boxrule=0.6pt,
-  leftrule=3pt,
-  arc=2pt,
-  left=8pt,
-  right=8pt,
-  top=6pt,
-  bottom=6pt,
-  before skip=8pt,
-  after skip=8pt
+  title after break={#1\ (Fortsetzung)}
+}
+\newtcolorbox{laborstartbox}[1][Rechenlabor und Reproduzierbarkeit]{%
+  argelabor,
+  unbreakable,
+  title={#1}
 }
 
 % 9. Uebungsblock, Aufgabe & Loesungsverweis
@@ -572,10 +665,11 @@
   colframe=argenavy,
   coltitle=white,
   colbacktitle=argenavy,
-  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
   before upper={\widowpenalty=10000\clubpenalty=10000},
-  fonttitle=\sffamily\bfseries\small,
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={#1},
+  title after break={#1\ (Fortsetzung)},
   boxrule=0.6pt,
   arc=2pt,
   left=8pt,
@@ -590,9 +684,9 @@
 \newenvironment{aufgabe}[2][Basis]{%
   \refstepcounter{argeaufg}%
   \par\medskip\noindent
-  {\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)}%
+  {\raggedright\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)%
   \if\relax\detokenize{#2}\relax\else\ {\sffamily\bfseries\color{argesea}--- #2}\fi
-  \par\nopagebreak\smallskip\@nobreaktrue
+  \par}\nopagebreak\smallskip\@nobreaktrue
 }{%
   \par\medskip
 }

@@ -65,6 +65,7 @@ ROLE_COLORS: dict[str, tuple[str, str]] = {
     "orange": (PALETTE["orange"], "#FCEEE8"),
     "green": (PALETTE["green"], "#EBF5F3"),
     "purple": (PALETTE["purple"], "#F4EEF7"),
+    "dark_purple": ("#882255", "#F5E6F0"),
     "amber": (PALETTE["amber"], "#FDF6E7"),
     "sky": (PALETTE["sky"], "#EDF7FD"),
     "indigo": (PALETTE["indigo"], "#EEEAF8"),
@@ -201,13 +202,11 @@ class DiagramCanvas:
         badge: str | None = None,
         badge_role: str = "slate",
     ) -> None:
-        title_size = 18.5 if (badge and len(title) > 48) else 20.0
-        self.add_text(24, 30, title, size=title_size, bold=True, color=PALETTE["navy"], ha="left", va="middle", group="header")
-        self.add_text(24, 54, subtitle, size=16, bold=False, color=PALETTE["slate"], ha="left", va="middle", group="header")
         if badge:
             stroke, fill = ROLE_COLORS[badge_role]
             bw = max(150.0, len(badge) * 11.6 + 26.0)
             bx = self.width - 24 - bw
+            title_bounds: tuple[float, float, float, float] | None = (18.0, 12.0, bx - 26.0, 36.0)
             self.rects.append(RectItem(bx, 14, bw, 32, fill=fill, stroke=stroke, lw=1.6, rx=6.0, z=2))
             self.add_text(
                 bx + bw / 2.0,
@@ -221,6 +220,22 @@ class DiagramCanvas:
                 box_bounds=(bx, 14, bw, 32),
                 group="header",
             )
+        else:
+            title_bounds = None
+        title_size = 18.5 if (badge and len(title) > 48) else 20.0
+        self.add_text(
+            24,
+            30,
+            title,
+            size=title_size,
+            bold=True,
+            color=PALETTE["navy"],
+            ha="left",
+            va="middle",
+            box_bounds=title_bounds,
+            group="header",
+        )
+        self.add_text(24, 54, subtitle, size=16, bold=False, color=PALETTE["slate"], ha="left", va="middle", group="header")
         self.lines.append(LineItem([(24, 70), (self.width - 24, 70)], color=PALETTE["grid"], lw=1.5, z=1))
 
     def add_lane(
@@ -873,7 +888,7 @@ def build_fno_arch() -> DiagramCanvas:
         badge_role="blue",
     )
     # Main 2D lane
-    dc.add_lane(24, 82, 912, 348, "FNO2d-Schichtpipeline (Beispiel Bsp. III.8: B=2, c_h=10, H=W=13, m1=m2=6)", role="blue")
+    dc.add_lane(24, 82, 912, 348, "FNO2d-Schichtpipeline (FNO-Spektralschicht: B=2, c_h=10, H=W=13, m1=m2=6)", role="blue")
     dc.add_box(40, 184, 140, 86, "Eingabe a(x)", ("(B, c_in, H, W)", "z.B. (2, 2, 13, 13)"), role="blue", badge="IN")
     dc.add_box(212, 184, 136, 86, "Lifting P", ("1x1 Conv2d", "(B, c_h, H, W)"), role="orange", badge="TRAIN")
     dc.add_arrow(180, 227, 212, 227, role="ink")
@@ -898,7 +913,7 @@ def build_fno_arch() -> DiagramCanvas:
     dc.add_box(40, 340, 248, 80, "2D-Halbraum W_f = 7", ("m1=6, m2=6 (14.400 Param.)", "Konjugiert-Symmetrie"), role="amber", badge="INSET")
     dc.add_box(314, 340, 166, 80, "1x1 MLP + Res.", ("GELU(MLP(y)+y)", "nur FNO2d"), role="orange", badge="TRAIN")
     dc.add_box(714, 340, 206, 80, "Projektion Q", ("c_h -> 2c_h -> c_out", "(2, 2, 13, 13)"), role="purple", badge="OUT")
-    dc.add_polyline([(896, 250), (896, 312), (397, 312), (397, 340)], role="ink", arrow_end=True, label="y", label_pos=(646, 300))
+    dc.add_polyline([(896, 250), (896, 320), (397, 320), (397, 340)], role="ink", arrow_end=True, label="y", label_pos=(736, 320))
     dc.add_polyline([(480, 380), (714, 380)], role="purple", arrow_end=True)
 
     # Lower lane: FNO1d variant
@@ -926,15 +941,15 @@ def build_tfno_arch() -> DiagramCanvas:
     dc.add_box(28, 130, 178, 114, "4 geteilte Faktoren", ("U_in (c_h x r_in)", "U_out (c_h x r_out)", "U_m1, U_m2 (reell)"), role="orange", badge="TRAIN")
     dc.add_box(28, 266, 178, 94, "2 komplexe Kerne", ("C^(1), C^(2)", "(r_in,r_out,r1,r2,2)"), role="orange", badge="TRAIN")
 
-    dc.add_box(252, 190, 210, 110, "Tucker-Kontraktion", ("einsum('abcd,ia,ob,", "xc,yd->ioxy')", "baut R^(1), R^(2)"), role="amber", badge="REKONSTR.")
-    dc.add_polyline([(206, 187), (228, 187), (228, 228), (252, 228)], role="orange", arrow_end=True)
-    dc.add_polyline([(206, 313), (228, 313), (228, 264), (252, 264)], role="orange", arrow_end=True)
+    dc.add_box(236, 190, 204, 110, "Tucker-Kontraktion", ("einsum('abcd,ia,ob,", "xc,yd->ioxy')", "baut R^(1), R^(2)"), role="amber", badge="REKONSTR.")
+    dc.add_polyline([(206, 187), (220, 187), (220, 228), (236, 228)], role="orange", arrow_end=True)
+    dc.add_polyline([(206, 313), (220, 313), (220, 264), (236, 264)], role="orange", arrow_end=True)
 
-    dc.add_box(506, 148, 206, 108, "FNO2d-Spektralpfad", ("rfft2 -> R^(s) * x_ft", "-> irfft2 + Skip/MLP"), role="green", badge="PIPELINE")
-    dc.add_arrow(462, 245, 506, 202, label="R^(s)", role="ink", label_dx=-10, label_dy=-14)
+    dc.add_box(518, 148, 202, 108, "FNO2d-Spektralpfad", ("rfft2 -> R^(s) * x_ft", "-> irfft2 + Skip/MLP"), role="green", badge="PIPELINE")
+    dc.add_arrow(440, 245, 518, 202, label="R^(s)", role="ink", label_dx=-4, label_dy=-24)
 
     dc.add_box(752, 148, 184, 108, "Ausgabe u_theta", ("(B, c_out, H, W)", "Transfer: 0,224"), role="purple", badge="OUT")
-    dc.add_arrow(712, 202, 752, 202, role="purple")
+    dc.add_arrow(720, 202, 752, 202, role="purple")
 
     # Parameter savings + Peak memory warning boxes
     dc.add_box(
@@ -1049,8 +1064,8 @@ def build_uno_arch() -> DiagramCanvas:
 def build_uqno_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_uqno_architecture_v11", 960, 480)
     dc.add_header(
-        "5. Uncertainty-Quantifying NO (UQNO2d) + ConformalUQCalibrator",
-        "Zweikopf-FNO (mu, sigma) mit Gau\u00df-NLL & getrenntem Kalibriersplit",
+        "5. Uncertainty-Quantifying NO (UQNO2d)",
+        "Zweikopf-FNO (mu, sigma) mit Gau\u00df-NLL & ConformalUQCalibrator",
         badge="ARCHITEKTUR | Familie 5",
         badge_role="purple",
     )
@@ -1064,14 +1079,17 @@ def build_uqno_arch() -> DiagramCanvas:
     dc.add_box(498, 98, 200, 86, "Training: Gau\u00df-NLL", ("0,5((y-mu)/sigma)^2", "+ log(sigma)"), role="amber", dashed=True, badge="TRAIN")
     dc.add_box(498, 240, 200, 86, "Kalibriersplit (N_cal)", ("s_i = |y-mu|/sigma_eff", "k = ceil((n+1)(1-a))"), role="green", badge="CAL")
 
-    dc.add_arrow(460, 141, 498, 141, role="orange", dashed=True)
-    dc.add_arrow(460, 283, 498, 283, role="green")
+    dc.add_arrow(460, 128, 498, 128, role="orange", dashed=True)
+    dc.add_polyline([(460, 260), (484, 260), (484, 156), (498, 156)], role="orange", dashed=True, arrow_end=True)
+    dc.add_polyline([(460, 152), (472, 152), (472, 266), (498, 266)], role="green", arrow_end=True)
+    dc.add_arrow(460, 286, 498, 286, role="green")
 
     dc.add_box(734, 166, 202, 114, "Konformes Intervall", ("mu +/- q_hat * sigma", "sample_max / pixel_wise", "Austauschbarkeit n\u00f6tig"), role="purple", badge="OUT")
-    dc.add_polyline([(698, 283), (716, 283), (716, 238), (734, 238)], role="green", arrow_end=True, label="q_hat", label_pos=(716, 304))
-    dc.add_polyline([(460, 164), (480, 164), (480, 208), (734, 208)], role="ink", arrow_end=True)
+    dc.add_polyline([(698, 283), (716, 283), (716, 242), (734, 242)], role="green", arrow_end=True, label="q_hat", label_pos=(716, 304))
+    dc.add_polyline([(460, 170), (480, 170), (480, 204), (734, 204)], role="ink", arrow_end=True, label="mu", label_pos=(598, 204))
+    dc.add_polyline([(460, 310), (478, 310), (478, 338), (835, 338), (835, 280)], role="orange", arrow_end=True, label="sigma", label_pos=(640, 338))
 
-    dc.add_box(28, 344, 908, 68, "Statistische Abgrenzung (Kap. III.9)", ("forward_with_uncertainty() -> (mu, sigma); In-Dist: 99,51 % pktw. / 69,57 % sim.; OOD: 85,44 %",), role="slate", dashed=True)
+    dc.add_box(28, 360, 908, 62, "Statistische Abgrenzung (Kap. III.9)", ("forward_with_uncertainty() -> (mu, sigma); In-Dist: 99,51 % pktw. / 69,57 % sim.; OOD: 85,44 %",), role="slate", dashed=True)
     dc.add_grammar_legend(448)
     return dc
 
@@ -1142,7 +1160,7 @@ def build_gino_arch() -> DiagramCanvas:
         148,
         "Berechneter Abstandskanal d_min(g_t)",
         (
-            "d_min = min_s ||g_t - x_s||_2 (vorzeichenlos)",
+            "d_min = min_s \u2016g_t \u2212 x_s\u2016\u2082 (vorzeichenlos)",
             "F\u00fcr Gitterpunkt am Quellsensor (0,5; 0,5):",
             "d_min = 0,0 (wahrer Randabstand w\u00e4re 0,5!)",
         ),
@@ -1156,9 +1174,9 @@ def build_gino_arch() -> DiagramCanvas:
         148,
         "Geometrie-Vertrag des Prototyps",
         (
-            "Keine echte SDF gegen unbekannten Rand dOmega",
+            "Keine echte SDF gegen unbekannten Rand \u2202\u03a9",
             "Randgeometrie erfordert explizite Randpunkte",
-            "oder externes SDF-Merkmal (Testfehler: 0,624)",
+            "oder externes SDF-Merkmal (Testfehler: 0,649)",
         ),
         role="green",
         dashed=True,
@@ -1182,16 +1200,16 @@ def build_localno_arch() -> DiagramCanvas:
     # 3 parallel branches
     dc.add_box(252, 94, 240, 82, "Globaler Spektralpfad", ("SpectralConv2d", "niedrige Moden (m1, m2)"), role="orange", badge="SPEC")
     dc.add_box(252, 206, 240, 82, "Lokaler 3x3-Stencil", ("Conv2d(3x3, replicate)", "OHNE h^-2-Skalierung!"), role="amber", badge="LOCAL")
-    dc.add_box(252, 318, 240, 82, "Punktweiser Skip W_l", ("Conv2d(1x1)", "Kanalmischung"), role="green", dashed=True, badge="SKIP")
+    dc.add_box(252, 318, 240, 82, "Punktweiser Skip W_l", ("Conv2d(1x1) (lernbar)", "Kanalmischung"), role="orange", dashed=True, badge="SKIP")
 
     dc.add_polyline([(188, 232), (218, 232), (218, 135), (252, 135)], role="ink", arrow_end=True)
     dc.add_arrow(188, 247, 252, 247, role="ink")
-    dc.add_polyline([(188, 262), (218, 262), (218, 359), (252, 359)], role="green", dashed=True, arrow_end=True)
+    dc.add_polyline([(188, 262), (218, 262), (218, 359), (252, 359)], role="orange", dashed=True, arrow_end=True)
 
     dc.add_circle(556, 247, 22, label="+", role="green")
     dc.add_polyline([(492, 135), (556, 135), (556, 225)], role="ink", arrow_end=True)
     dc.add_arrow(492, 247, 534, 247, role="ink")
-    dc.add_polyline([(492, 359), (556, 359), (556, 269)], role="green", dashed=True, arrow_end=True)
+    dc.add_polyline([(492, 359), (556, 359), (556, 269)], role="orange", dashed=True, arrow_end=True)
 
     dc.add_box(614, 201, 136, 92, "Aktivierung", ("GELU(...)", "-> h_(l+1)"), role="orange")
     dc.add_box(784, 201, 148, 92, "Projektion Q", ("-> (B,c_out,H,W)", "scharf lokal"), role="purple", badge="OUT")
@@ -1204,11 +1222,11 @@ def build_localno_arch() -> DiagramCanvas:
         432,
         438,
         166,
-        "Diskretisierungsfalle: u(x,y) = x^2 + y^2",
+        "Diskretisierungsfalle: u(x,y) = x\u00b2 + y\u00b2",
         (
-            "Exakter Laplace: Delta u = 4 (gitterunabh\u00e4ngig)",
-            "Unskalierter 3x3-Stencil [1, -4, 1] liefert 4 * h^2!",
-            "Bei h -> h/2 sinkt der Wert auf 1/4 statt konstant 4",
+            "Exakter Laplace: \u0394u = 4 (gitterunabh\u00e4ngig)",
+            "Unskalierter 3\u00d73-Stencil [1, -4, 1] liefert 4\u00b7h\u00b2!",
+            "Bei h \u2192 h/2: ein Viertel des alten Stencil-Werts",
         ),
         role="amber",
         badge="INSET",
@@ -1218,10 +1236,10 @@ def build_localno_arch() -> DiagramCanvas:
         432,
         436,
         166,
-        "Empirischer Effekt im Transfer 13^2 -> 25^2",
+        "Empirischer Effekt im Transfer 13\u00b2 \u2192 25\u00b2",
         (
-            "In-Distribution (13x13): 0,1887 (scharfe Gradienten)",
-            "Aufl\u00f6sungstransfer (25x25): 0,2339 (+24 % Verlust)",
+            "In-Distribution (13\u00d713): 0,1887 (scharfe Gradienten)",
+            "Transfer (25\u00d725): 0,2339 (+24 % Fehleranstieg)",
             "Gelerntes Conv2d ist kein konsistenter Laplace",
         ),
         role="orange",
@@ -1242,12 +1260,12 @@ def build_codano_arch() -> DiagramCanvas:
     )
     dc.add_box(36, 114, 188, 96, "Mehrfeld-Eingabe", ("(B, V, H, W) ->", "reshape (B*V, 1, H, W)"), role="blue", badge="IN")
     dc.add_box(264, 114, 214, 96, "Lifting + var_embed", ("Conv(1->d_c)+var_emb", "(B, V, d_c, H, W)"), role="orange", badge="CODOM")
-    dc.add_box(512, 114, 212, 96, "MHA \u00fcber Variablen V", ("permute (B*H*W, V, d_c)", "Attn: V x V + LN"), role="indigo", badge="ATTN")
-    dc.add_box(758, 114, 174, 96, "Spektral + Proj.", ("SpectralConv je Feld", "-> (B, V, H, W)"), role="purple", badge="OUT")
+    dc.add_box(504, 114, 218, 96, "MHA (V\u00d7V) + Res. + LN", ("(BHW, V, d_c): Attn+LN", "\u2192 (BV, d_c, H, W)"), role="indigo", badge="ATTN")
+    dc.add_box(750, 114, 184, 96, "FNO + Proj. Q", ("SpectralConv je Feld", "\u2192 (B, V, H, W)"), role="purple", badge="OUT")
 
     dc.add_arrow(224, 162, 264, 162, role="ink")
-    dc.add_arrow(478, 162, 512, 162, role="ink")
-    dc.add_arrow(724, 162, 758, 162, role="purple")
+    dc.add_arrow(478, 162, 504, 162, role="ink")
+    dc.add_arrow(722, 162, 750, 162, role="purple")
 
     # Comparison inset: V x V vs HW x HW & CoDA-NO vs DPOT
     dc.add_box(
@@ -1299,18 +1317,18 @@ def build_codano_arch() -> DiagramCanvas:
 def build_modal_arch() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_08_modal_physics_architecture_v11", 960, 480)
     dc.add_header(
-        "10. Physikstrukturierter Modal-Operator (ModalPhysicsOperator)",
-        "Dirichlet-Sinusbasis (DST-I), 3 Parameter (d_u, d_v, kappa) & exp(T A_lambda)",
+        "10. Modaler Operator (ModalPhysicsOperator)",
+        "Dirichlet-Sinusbasis (DST-I), 3 Parameter (d_u, d_v, \u03ba) & exp(T A_\u03bb)",
         badge="ARCHITEKTUR | Familie 10",
         badge_role="green",
     )
-    dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "phi_k=sin(mx)sin(ny)", "Skala 4/(H-1)^2 (DST-I)"), role="green", badge="FIX")
-    dc.add_box(260, 126, 204, 108, "Generator A_lambda", ("nur 3 Param: (d_u,d_v,k)", "A_k: -lambda*d - kappa", "(K, C, C) f\u00fcr C=2"), role="orange", badge="3 PAR")
-    dc.add_box(496, 126, 204, 108, "Matrixexponential", ("torch.linalg.matrix_exp", "E_k = exp(T * A_lambda)", "exakt im Unterraum K"), role="green", badge="EXAKT")
+    dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "phi_k=sin(mx)sin(ny)", "Skala 4/(H-1)\u00b2 (DST-I)"), role="green", badge="FIX")
+    dc.add_box(256, 126, 216, 108, "Generator A_\u03bb", ("3 Parameter: (d_u, d_v, \u03ba)", "Diagonal: -\u03bbd_u,v - \u03ba", "Nebendiagonalen: +\u03ba"), role="orange", badge="3 PAR")
+    dc.add_box(500, 126, 200, 108, "Matrixexponential", ("torch.linalg.matrix_exp", "E_k = exp(T * A_lambda)", "exakt im Unterraum K"), role="green", badge="EXAKT")
     dc.add_box(732, 126, 204, 108, "Rekonstruktion", ("(B, C, K) -> (B,C,H,H)", "In-Dist: 3,20% (0,029 ms)"), role="purple", badge="OUT")
 
-    dc.add_arrow(228, 180, 260, 180, role="ink")
-    dc.add_arrow(464, 180, 496, 180, role="ink")
+    dc.add_arrow(228, 180, 256, 180, role="ink")
+    dc.add_arrow(472, 180, 500, 180, role="ink")
     dc.add_arrow(700, 180, 732, 180, role="purple")
 
     dc.add_box(
@@ -1360,7 +1378,7 @@ def build_dpot_lit() -> DiagramCanvas:
         badge_role="slate",
     )
     dc.add_lane(24, 84, 912, 232, "Schematischer Ablauf (keine lokale Implementierung in operators.py)", role="slate", dashed=True)
-    dc.add_box(40, 140, 206, 102, "Verrauschter Kontext", ("Trajektorie + Rauschen", "Zeitfenster [t-K..t]"), role="blue", dashed=True, badge="PRETRAIN")
+    dc.add_box(40, 140, 206, 102, "Verrauschter Kontext", ("Patch-Embed + Rauschen", "Maskierung [t\u2212K..t]"), role="blue", dashed=True, badge="PRETRAIN")
     dc.add_box(278, 140, 212, 102, "Fourier-Attention", ("Transformer + FFT-Mix", "raum-zeitliche Token"), role="orange", dashed=True, badge="LIT")
     dc.add_box(522, 140, 188, 102, "Entrauschter Stand", ("Rekonstruktion u_(t+1)", "Denoising-Ziel"), role="green", dashed=True)
     dc.add_box(742, 140, 178, 102, "Fine-Tuning Rollout", ("Ziel-PDE-Anpassung", "autoregressiv"), role="purple", dashed=True, badge="DOWNSTR.")
@@ -1389,16 +1407,16 @@ def build_pcm_lit() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_NO_PCM_lit_v11", 960, 480)
     dc.add_header(
         "Externe Literatur: PCM-NO (arXiv:2611.19753 Preprint 2026)",
-        "Projektion auf Tangentialraum & metrische Retraktion (Gl. 5) -- KEIN lokaler Benchmark",
+        "Projektion auf Tangentialraum & metrische Retraktion (Gl. III.9.9) -- KEIN lokaler Benchmark",
         badge="PREPRINT 2026 | LIT.",
         badge_role="amber",
     )
     dc.add_lane(24, 84, 912, 224, "Affiner Nebenbedingungsraum C_h u = b_h (nicht in operators.py implementiert)", role="slate", dashed=True)
-    dc.add_box(38, 140, 148, 98, "Zul\u00e4ssig u_k", ("C_h u_k = b_h", "(Ausgangspunkt)"), role="blue", dashed=True)
-    dc.add_box(212, 140, 168, 98, "Lern-Residuum", ("K_theta(u_k)", "freier Schritt"), role="orange", dashed=True)
-    dc.add_box(404, 140, 224, 98, "Tangentialprojektion P_h", ("u_k + dt * P_h K_theta", "C_h P_h = 0"), role="green", dashed=True, badge="FIX")
-    dc.add_box(652, 140, 148, 98, "Retraktion R_h", ("metrische KKT-", "R\u00fcckf\u00fchrung"), role="green", dashed=True, badge="M-NORM")
-    dc.add_box(824, 140, 98, 98, "u_(k+1)", ("auf b_h", "projiz."), role="purple", dashed=True)
+    dc.add_box(38, 140, 148, 98, "Zul\u00e4ssig u_k", ("C_h u_k = b_h", "(Ausgangspunkt)"), role="blue", dashed=True, title_size=16.5, body_size=16.5)
+    dc.add_box(212, 140, 168, 98, "Lern-Residuum", ("K_theta(u_k)", "freier Schritt"), role="orange", dashed=True, title_size=16.5, body_size=16.5)
+    dc.add_box(404, 140, 224, 98, "Tangentialprojektion P_h", ("u_k + dt\u00b7P_h K_theta", "C_h P_h = 0"), role="green", dashed=True, badge="FIX", title_size=16.5, body_size=16.5)
+    dc.add_box(652, 140, 148, 98, "Retraktion R_h", ("metrische KKT-", "R\u00fcckf\u00fchrung"), role="green", dashed=True, badge="M-NORM", title_size=16.5, body_size=16.5)
+    dc.add_box(824, 140, 98, 98, "u_(k+1)", ("auf b_h", "projiz."), role="purple", dashed=True, title_size=16.5, body_size=16.5)
 
     dc.add_arrow(186, 189, 212, 189, role="slate", dashed=True)
     dc.add_arrow(380, 189, 404, 189, role="slate", dashed=True)
@@ -1522,13 +1540,13 @@ def build_evidence_gates_error_budget() -> DiagramCanvas:
     dc.add_box(260, 344, 174, 74, "event_mismatch", ("sofort verworfen", "r_(p,s) = inf"), role="orange", dashed=True)
     dc.add_arrow(224, 381, 260, 381, label="Nein", role="orange", dashed=True, label_dy=-14)
 
-    dc.add_box(40, 466, 184, 88, "2. Budget S <= 1", ("S = max|Q_j-Q*|/b_j", "b_j = atol_j + rtol|Q*|"), role="green")
+    dc.add_box(36, 466, 204, 88, "2. Budget S <= 1", ("S = max_j (|Q_j-Q_j*|/b_j)", "b_j = atol_j + rtol_j |Q_j*|"), role="green")
     dc.add_arrow(132, 418, 132, 466, label="Ja", role="green", label_dx=18, label_dy=0)
 
-    dc.add_box(260, 444, 174, 62, "pass (S <= 1)", ("in Pareto/Dolan-More",), role="green")
-    dc.add_box(260, 522, 174, 62, "accuracy_miss", ("S > 1 -> verworfen",), role="orange", dashed=True)
-    dc.add_polyline([(224, 494), (242, 494), (242, 475), (260, 475)], role="green", arrow_end=True)
-    dc.add_polyline([(224, 520), (242, 520), (242, 553), (260, 553)], role="orange", dashed=True, arrow_end=True)
+    dc.add_box(264, 444, 174, 62, "pass (S <= 1)", ("in Pareto/Dolan-Mor\u00e9",), role="green")
+    dc.add_box(264, 522, 174, 62, "accuracy_miss", ("S > 1 -> verworfen",), role="orange", dashed=True)
+    dc.add_polyline([(240, 494), (252, 494), (252, 475), (264, 475)], role="green", arrow_end=True)
+    dc.add_polyline([(240, 520), (252, 520), (252, 553), (264, 553)], role="orange", dashed=True, arrow_end=True)
 
     # Bottom-right: Normalized error square [-1, 1]^2
     dc.add_lane(468, 298, 468, 306, "Fehlerquadrat z_j = (Q_j - Q_j*) / b_j", role="green")
@@ -1571,7 +1589,7 @@ def build_dp_policy_tree() -> DiagramCanvas:
         badge_role="blue",
     )
     # Root state (A, k=1)
-    dc.add_box(342, 92, 276, 80, "Wurzel (A, k=1): {t1,t2,t3,t4}", ("U - L = 2,50 > 0,30", "W\u00e4hle Kanal 1 -> C(A,1) = 2"), role="blue", badge="ROOT")
+    dc.add_box(318, 92, 324, 80, "Wurzel (A, k=1): {t1,t2,t3,t4}", ("U - L = 2,50 > 0,30", "W\u00e4hle Kanal 1 -> C(A,1) = 2"), role="blue", badge="ROOT")
 
     # Chosen channel 1 split: A_{1,0} and A_{1,1}
     dc.add_box(84, 238, 280, 86, "A_(1,0) = {t1, t2} (H_1 = 0)", ("Q = (1,0; 1,4), U - L = 0,40", "> 0,30 -> C(A_(1,0), 2) = 1"), role="amber", badge="WEITER")
@@ -1586,9 +1604,10 @@ def build_dp_policy_tree() -> DiagramCanvas:
     dc.add_arrow(196, 324, 125, 366, label="H_2=0", role="ink", label_dx=-20, label_dy=-6)
     dc.add_arrow(252, 324, 327, 366, label="H_2=1", role="ink", label_dx=20, label_dy=-6)
 
-    # Suboptimal / rejected alternative action (dashed)
-    dc.add_box(540, 358, 384, 82, "Verworfene Politik (Kanal 2, gestr.)", ("C = 1 + max_v C(A_(i,v), i+1) > 2", "oder i < k (kausal unzul\u00e4ssig)"), role="orange", dashed=True, badge="ABGELEHNT")
-    dc.add_polyline([(618, 132), (880, 132), (880, 358)], role="orange", dashed=True, arrow_end=True, label="suboptimal", label_pos=(822, 118))
+    # Suboptimal / infeasible alternative action (dashed)
+    dc.add_box(534, 344, 396, 78, "Verworfene Politik (Kanal 2, gestr.)", ("Kosten = unendlich: t1 und t3", "bleiben nach Kanal 2 ununterscheidbar"), role="orange", dashed=True, badge="ABGELEHNT")
+    dc.add_polyline([(642, 132), (880, 132), (880, 344)], role="orange", dashed=True, arrow_end=True, label="nicht erf\u00fcllbar", label_pos=(800, 118))
+    dc.add_text(732, 444, "Kausalit\u00e4tsregel allgemein: nur i >= k zul\u00e4ssig", size=16.0, color="slate")
     return dc
 
 
@@ -1656,23 +1675,23 @@ def build_c12_gap_variants() -> DiagramCanvas:
     ph.plot(ts, x2_vals, role="orange", lw=2.2, dashed=True)
     ph.plot(ts, x3_vals, role="green", lw=2.2)
     ph.plot(ts, x4_vals, role="purple", lw=2.2, dotted=True)
-    dc.add_text(594, ph.ty(x4_vals[-1]) - 14, "K4", size=16.0, bold=True, color="purple", bg="#FFFFFF")
-    dc.add_text(672, ph.ty(x3_vals[-1]) + 18, "K3", size=16.0, bold=True, color="green", bg="#FFFFFF")
-    dc.add_text(746, ph.ty(x2_vals[4]) - 16, "K2", size=16.0, bold=True, color="orange", bg="#FFFFFF")
-    dc.add_text(868, ph.ty(x1_vals[-1]) - 16, "K1-K4 Cluster", size=16.0, bold=True, color="blue", bg="#FFFFFF")
+    dc.add_text(590, ph.ty(6.55), "K4", size=16.0, bold=True, color="purple", bg="#FFFFFF")
+    dc.add_text(590, ph.ty(4.55), "K3", size=16.0, bold=True, color="green", bg="#FFFFFF")
+    dc.add_text(572, ph.ty(2.50), "K2", size=16.0, bold=True, color="orange", bg="#FFFFFF")
+    dc.add_text(606, ph.ty(1.05), "K1", size=16.0, bold=True, color="blue", bg="#FFFFFF")
     return dc
 
 
 def build_des_microsteps_waitfor() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_03_des_microsteps_waitfor_v11", 960, 660)
     dc.add_header(
-        "DES Superdense-Zeit (t, k), Wartegraph & C09-Abtastung",
-        "Superdense-Takte (t, k), Ressourcen-Zyklus & ZOH-Abtastung (C09)",
+        "DES Superdense-Zeit (t, m), Wartegraph & C09-Abtastung",
+        "Superdense-Takte (t, m), Ressourcen-Zyklus & ZOH-Abtastung (C09)",
         badge="DES & HYBRID",
         badge_role="orange",
     )
-    # Top-left: Superdense microsteps (t, k) at t = 7 (Bsp. III.3.2)
-    dc.add_lane(24, 84, 468, 256, "Superdense-Takte t=7 (k logisch, keine Dauer)", role="blue")
+    # Top-left: Superdense microsteps (t, m) at t = 7 (Bsp. III.3.2)
+    dc.add_lane(24, 84, 468, 256, "Superdense-Takte t=7 (m logisch, keine Dauer)", role="blue")
     # Vertical timeline lanes for P0, P1, P2
     for row_i, (pname, py) in enumerate((("P0", 148), ("P1", 206), ("P2", 264))):
         dc.add_text(44, py, pname, size=16.0, bold=True, color="navy", ha="left")
@@ -1690,26 +1709,46 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
     dc.add_box(340, 244, 134, 40, "P2 erh\u00e4lt S2!", (), role="green", title_size=16.0)
 
     # Top-right: Resource wait-for graph (C04 / C10)
-    dc.add_lane(508, 84, 428, 256, "Wartegraph (P_i -> S_j): Zyklus = Deadlock", role="orange")
-    cx_g, cy_g, rad = 722.0, 214.0, 82.0
+    dc.add_lane(508, 84, 428, 256, "Wartegraph (P_i \u2192 S_j): Zyklus = Deadlock", role="orange")
+    cx_g, cy_g, rad = 722.0, 212.0, 84.0
+    r_p, r_s = 18.0, 15.0
     p_pts: list[tuple[float, float]] = []
     s_pts: list[tuple[float, float]] = []
     for k in range(5):
         ang_p = -math.pi / 2.0 + 2.0 * math.pi * k / 5.0
         ang_s = ang_p + math.pi / 5.0
         p_pts.append((cx_g + rad * math.cos(ang_p), cy_g + rad * math.sin(ang_p)))
-        s_pts.append((cx_g + (rad - 28.0) * math.cos(ang_s), cy_g + (rad - 28.0) * math.sin(ang_s)))
-    # Draw edges: S_k held by P_k (solid green), P_k waits for S_{(k+1)%5} (dashed orange)
+        s_pts.append((cx_g + (rad - 30.0) * math.cos(ang_s), cy_g + (rad - 30.0) * math.sin(ang_s)))
+    # Draw edges trimmed to node boundaries: S_k -> P_k (held, green), P_k -> S_{(k+1)%5} (waits, dashed orange)
     for k in range(5):
         px, py = p_pts[k]
         sx_own, sy_own = s_pts[k]
+        dx1, dy1 = px - sx_own, py - sy_own
+        d1 = max(math.hypot(dx1, dy1), 1e-6)
+        dc.add_arrow(
+            sx_own + (r_s + 1.0) * dx1 / d1,
+            sy_own + (r_s + 1.0) * dy1 / d1,
+            px - (r_p + 1.0) * dx1 / d1,
+            py - (r_p + 1.0) * dy1 / d1,
+            role="green",
+            lw=2.0,
+        )
         sx_nxt, sy_nxt = s_pts[(k + 1) % 5]
-        dc.add_arrow(sx_own, sy_own, px, py, role="green", lw=1.8)
-        dc.add_arrow(px, py, sx_nxt, sy_nxt, role="orange", dashed=True, lw=1.8)
+        dx2, dy2 = sx_nxt - px, sy_nxt - py
+        d2 = max(math.hypot(dx2, dy2), 1e-6)
+        dc.add_arrow(
+            px + (r_p + 1.0) * dx2 / d2,
+            py + (r_p + 1.0) * dy2 / d2,
+            sx_nxt - (r_s + 1.0) * dx2 / d2,
+            sy_nxt - (r_s + 1.0) * dy2 / d2,
+            role="orange",
+            dashed=True,
+            lw=2.0,
+        )
     for k in range(5):
-        dc.add_circle(p_pts[k][0], p_pts[k][1], 16, label=f"P{k}", role="blue")
-        dc.add_circle(s_pts[k][0], s_pts[k][1], 13, label=f"S{k}", role="amber")
-    dc.add_text(522, 318, "h\u00e4lt (gr\u00fcn) / wartet (orange gestr.)", size=16.0, color="ink", ha="left")
+        dc.add_circle(p_pts[k][0], p_pts[k][1], r_p, label=f"P{k}", role="blue", font_size=16.5)
+        dc.add_circle(s_pts[k][0], s_pts[k][1], r_s, label=f"S{k}", role="amber", font_size=16.0)
+    dc.add_text(520, 322, "S\u2192P h\u00e4lt (gr\u00fcn) | P\u2192S wartet (orange gestr.)", size=16.0, color="ink", ha="left")
 
     # Bottom: C09 ZOH stepped control vs continuous tank levels h1, h2 (bild_c09_takte)
     r09 = c09_run_benchmark()
@@ -1729,16 +1768,16 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         h=190,
         xlim=(0.0, 1.8),
         ylim=(0.0, 0.72),
-        title="C09 Pegel h_1, h_2 zwischen Takten",
-        xlabel="Zeit t [10^3 s]",
+        title="C09 Pegel h\u2081, h\u2082 zwischen Takten",
+        xlabel="Zeit t [10\u00b3 s]",
         ylabel="h [m]",
         xticks=[(0.0, "0"), (0.6, "0,6"), (1.2, "1,2"), (1.8, "1,8")],
         yticks=[(0.0, "0"), (0.3, "0,3"), (0.6, "0,6")],
     )
     ph_h.plot(ts_sub, h1_sub, role="blue", lw=2.2)
     ph_h.plot(ts_sub, h2_sub, role="green", lw=2.2, dashed=True)
-    dc.add_text(350, ph_h.ty(0.56), "h_1(t)", size=16.0, bold=True, color="blue", bg="#FFFFFF")
-    dc.add_text(350, ph_h.ty(0.32), "h_2(t)", size=16.0, bold=True, color="green", bg="#FFFFFF")
+    dc.add_text(340, ph_h.ty(0.58), "h\u2081(t)", size=16.0, bold=True, color="blue", bg="#FFFFFF")
+    dc.add_text(340, ph_h.ty(0.14), "h\u2082(t)", size=16.0, bold=True, color="green", bg="#FFFFFF")
 
     ph_u = PlotHelper(
         dc,
@@ -1749,7 +1788,7 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         xlim=(0.0, 1.8),
         ylim=(0.0, max(0.35, float(np.max(u_sub)) * 1.15)),
         title="C09 ZOH-Stellspannung u(t) (Treppenform)",
-        xlabel="Zeit t [10^3 s]",
+        xlabel="Zeit t [10\u00b3 s]",
         ylabel="u [V]",
         xticks=[(0.0, "0"), (0.6, "0,6"), (1.2, "1,2"), (1.8, "1,8")],
         yticks=[(0.0, "0"), (0.15, "0,15"), (0.30, "0,30")],
@@ -1802,33 +1841,35 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
     # Top-right: Fixed Centers (1x1) vs Fixed Faces (4 x 1/4)
     dc.add_lane(514, 96, 422, 260, "Verankerung: Fixed Centers vs. Fixed Faces", role="slate")
     # Centers: odd grid, point inside cell center (1x1)
-    dc.add_text(618, 146, "Feste Zentren (ungerade)", size=16.0, bold=True, color="blue")
-    dc.add_rect(562, 166, 112, 112, fill="#EAF2F8", stroke=PALETTE["blue"], lw=1.8, rx=0.0)
-    dc.add_circle(618, 222, 6.0, role="orange")
-    dc.add_text(618, 300, "1 x 1 (monoton)", size=16.0, color="blue")
+    dc.add_text(618, 134, "Feste Zentren", size=16.0, bold=True, color="blue")
+    dc.add_text(618, 152, "(ungerade)", size=16.0, color="blue")
+    dc.add_rect(562, 170, 112, 108, fill="#EAF2F8", stroke=PALETTE["blue"], lw=1.8, rx=0.0)
+    dc.add_circle(618, 224, 6.0, role="orange")
+    dc.add_text(618, 298, "1\u00d71 (monoton)", size=16.0, color="blue")
     # Faces: even grid, point at cell corner (4 x 1/4 bilinear)
-    dc.add_text(826, 146, "Feste Kanten (gerade)", size=16.0, bold=True, color="orange")
+    dc.add_text(826, 134, "Feste Kanten", size=16.0, bold=True, color="orange")
+    dc.add_text(826, 152, "(gerade)", size=16.0, color="orange")
     for dx in (0, 56):
-        for dy in (0, 56):
-            dc.add_rect(770 + dx, 166 + dy, 56, 56, fill="#FCEEE8", stroke=PALETTE["orange"], lw=1.5, rx=0.0)
-    dc.add_circle(826, 222, 6.0, role="orange")
-    dc.add_text(826, 300, "4 x 1/4 (Oszillation)", size=16.0, color="orange")
-    dc.add_text(725, 336, "erkl\u00e4rt dx=2m Sprung (N_x=36 gerade)", size=16.0, color="ink")
+        for dy in (0, 54):
+            dc.add_rect(770 + dx, 170 + dy, 56, 54, fill="#FCEEE8", stroke=PALETTE["orange"], lw=1.5, rx=0.0)
+    dc.add_circle(826, 224, 6.0, role="orange")
+    dc.add_text(826, 298, "4\u00d71/4 (Oszillation)", size=16.0, color="orange")
+    dc.add_text(725, 336, "N_x=36 gerade (x); 4\u00d71/4 bei 2 geraden Achsen", size=16.0, color="ink")
 
     # Bottom-left: Peaceman well radius r_e ~ 0.2 dx vs r_w
-    dc.add_lane(24, 384, 462, 220, "Peaceman-Bohrlochmodell (Gl. III.4.8)", role="green")
+    dc.add_lane(24, 384, 462, 220, "Peaceman-Bohrlochmodell (Gl. III.4.7)", role="green")
     dc.add_rect(64, 426, 144, 144, fill="#EBF5F3", stroke=PALETTE["green"], lw=2.0, rx=0.0)
     dc.add_circle(136, 498, 42.0, role="blue", filled=False, dashed=True)
     dc.add_circle(136, 498, 9.0, role="orange")
-    dc.add_text(136, 444, "dx", size=16.0, bold=True, color="green")
-    dc.add_text(170, 520, "r_e", size=16.0, bold=True, color="blue")
-    dc.add_text(136, 586, "r_e ~ 0,2 dx", size=16.0, color="blue")
-    dc.add_box(224, 426, 246, 144, "Zell- vs. Bohrlochwert", ("dp_Well ~ ln(r_e / r_w)", "dx=2 m, r_w=0,05 m:", "r_e=0,40 m -> ln(8)=2,0794"), role="white")
+    dc.add_text(136, 444, "\u0394x", size=16.0, bold=True, color="green")
+    dc.add_text(158, 480, "r_e", size=16.0, bold=True, color="blue")
+    dc.add_text(136, 586, "r_e \u2248 0,2 \u0394x", size=16.0, color="blue")
+    dc.add_box(224, 426, 246, 144, "Zell- vs. Bohrlochwert", ("\u0394p_Well ~ ln(r_e / r_w)", "\u0394x=2 m, r_w=0,05 m:", "r_e=0,40 m \u2192 ln(8)=2,0794"), role="white")
 
     # Bottom-right: Continuous injection vs instantaneous pulse (Satz III.4.1)
     dc.add_lane(508, 384, 428, 220, "Dauerquelle vs. Momentanpuls (t = 10 d)", role="purple")
-    dc.add_box(526, 426, 190, 144, "Dauerquelle (C19R)", ("Paket-Alter a ~ U[0,t]", "E[X]=0,5v_x t = 4,32m", "sigma_y = sqrt(D_y t)", "= 0,657 m"), role="blue")
-    dc.add_box(734, 426, 184, 144, "Einzelpuls (t = 0)", ("einzelnes Paket a = t", "E[X]=v_x t = 8,64m", "sigma_y = sqrt(2D_y t)", "= 0,930 m"), role="orange", dashed=True)
+    dc.add_box(526, 426, 190, 144, "Dauerquelle (C19R)", ("Paket-Alter a ~ U[0,t]", "E[X]=0,5v_x t = 4,32m", "\u03c3_y \u221d \u221a(D_y t)", "= 0,657 m"), role="blue")
+    dc.add_box(734, 426, 184, 144, "Einzelpuls (t = 0)", ("einzelnes Paket a = t", "E[X]=v_x t = 8,64m", "\u03c3_y = \u221a(2D_y t)", "= 0,930 m"), role="orange", dashed=True)
 
     dc.add_grammar_legend(632)
     return dc
@@ -1868,7 +1909,7 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
     n = 17
     cell = gw / n
     smax = max(float(np.max(speed_ref)), 1e-6)
-    dc.add_text(gx0 + gw / 2.0, 88.0, "A: D2Q9-Referenz |u|/U_0 (17x17)", size=16.5, bold=True, color="navy")
+    dc.add_text(gx0 + gw / 2.0, 88.0, "A: D2Q9-Referenz |u|/U\u2080 (17\u00d717)", size=16.5, bold=True, color="navy")
     for iy in range(n):
         for ix in range(n):
             cx_r = gx0 + ix * cell
@@ -1876,7 +1917,7 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
             dc.add_rect(cx_r, cy_r, cell + 0.3, cell + 0.3, fill=ramp_blue(float(speed_ref[iy, ix]) / smax), stroke=None, lw=0.0, rx=0.0, z=1)
     dc.add_rect(gx0, gy0, gw, gw, fill="none", stroke=PALETTE["ink"], lw=1.6, rx=0.0, z=2)
     # Moving lid arrow at top
-    dc.add_arrow(gx0 + 28, gy0 - 8, gx0 + gw - 28, gy0 - 8, label="Deckel U_0", role="orange", label_dy=-14, label_bg=False)
+    dc.add_arrow(gx0 + 28, gy0 - 8, gx0 + gw - 28, gy0 - 8, label="Deckel U\u2080", role="orange", label_dy=-14, label_bg=False)
     # Subsampled velocity arrows (step 3)
     for iy in (2, 6, 10, 14):
         for ix in (2, 6, 10, 14):
@@ -1888,26 +1929,59 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
                 cy_a = gy0 + (n - 1 - iy + 0.5) * cell
                 scale_a = min(18.0, 22.0 * mag) / mag
                 dc.add_arrow(cx_a, cy_a, cx_a + ux * scale_a, cy_a - uy * scale_a, role="ink", lw=1.4)
-    dc.add_text(gx0 + gw / 2.0, gy0 + gw + 22, "0 <= |u|/U_0 <= 1,00", size=16.0, color="blue")
+    dc.add_text(gx0 + gw / 2.0, gy0 + gw + 22, "0 \u2264 |u|/U\u2080 \u2264 1,00", size=16.0, color="blue")
 
-    # Middle: 17x17 absolute vector error |u_FNO - u_ref|
+    # Middle: 17x17 Euclidean vector error |u_FNO - u_ref|
     ex0 = 368.0
-    emax = max(float(np.max(err_field)), 1e-6)
-    dc.add_text(ex0 + gw / 2.0, 88.0, "B: Lokaler Fehler |u_FNO - u_ref|", size=16.5, bold=True, color="navy")
+    emax = float(np.max(err_field))
+    color_scale = emax if emax > 0.0 else 1.0
+    dc.add_text(ex0 + gw / 2.0, 88.0, "B: Lokaler Fehler |u_FNO \u2212 u_ref|", size=16.5, bold=True, color="navy")
     for iy in range(n):
         for ix in range(n):
             cx_r = ex0 + ix * cell
             cy_r = gy0 + (n - 1 - iy) * cell
-            dc.add_rect(cx_r, cy_r, cell + 0.3, cell + 0.3, fill=ramp_orange(float(err_field[iy, ix]) / emax), stroke=None, lw=0.0, rx=0.0, z=1)
+            dc.add_rect(
+                cx_r,
+                cy_r,
+                cell + 0.3,
+                cell + 0.3,
+                fill=ramp_orange(float(err_field[iy, ix]) / color_scale),
+                stroke=None,
+                lw=0.0,
+                rx=0.0,
+                z=1,
+            )
     dc.add_rect(ex0, gy0, gw, gw, fill="none", stroke=PALETTE["ink"], lw=1.6, rx=0.0, z=2)
-    dc.add_text(ex0 + gw / 2.0, gy0 + gw + 22, f"Max. Fehler = {format_de_number(emax, 3)} U_0", size=16.0, color="orange")
+    # Explicit color ramp key from 0 to actual emax (no unverified U_0 unit suffix)
+    if emax > 0.0:
+        bar_x, bar_y, bar_w, bar_h = ex0 + 44.0, gy0 + gw + 10.0, gw - 88.0, 12.0
+        n_swatches = 16
+        sw_w = bar_w / n_swatches
+        for k_sw in range(n_swatches):
+            dc.add_rect(
+                bar_x + k_sw * sw_w,
+                bar_y,
+                sw_w + 0.4,
+                bar_h,
+                fill=ramp_orange((k_sw + 0.5) / n_swatches),
+                stroke=None,
+                lw=0.0,
+                rx=0.0,
+                z=2,
+            )
+        dc.add_rect(bar_x, bar_y, bar_w, bar_h, fill="none", stroke=PALETTE["ink"], lw=1.0, rx=0.0, z=3)
+        dc.add_text(bar_x - 6.0, bar_y + bar_h / 2.0, "0", size=16.0, color="ink", ha="right")
+        dc.add_text(bar_x + bar_w + 6.0, bar_y + bar_h / 2.0, format_de_number(emax, 3), size=16.0, color="orange", ha="left")
+    else:
+        dc.add_rect(ex0 + gw / 2.0 - 16.0, gy0 + gw + 10.0, 32.0, 12.0, fill=ramp_orange(0.0), stroke=PALETTE["ink"], lw=1.0, rx=0.0, z=2)
+        dc.add_text(ex0 + gw / 2.0, gy0 + gw + 32.0, "Max. = 0", size=16.0, color="ink")
 
     # Right: Vortex anatomy & lid corner singularity schematic (Re = 1000)
     sx0 = 674.0
     sw = 256.0
     dc.add_text(sx0 + sw / 2.0, 88.0, "C: Wirbelanatomie (Re = 1000)", size=16.5, bold=True, color="navy")
     dc.add_rect(sx0, gy0, sw, gw, fill="#F5F7F8", stroke=PALETTE["ink"], lw=1.8, rx=0.0, z=1)
-    dc.add_arrow(sx0 + 24, gy0 - 8, sx0 + sw - 24, gy0 - 8, label="u_x = U_0", role="orange", label_dy=-14, label_bg=False)
+    dc.add_arrow(sx0 + 24, gy0 - 8, sx0 + sw - 24, gy0 - 8, label="u_x = U\u2080", role="orange", label_dy=-14, label_bg=False)
     dc.add_circle(sx0 + sw * 0.50, gy0 + gw * 0.44, 62, label="Prim\u00e4rwirbel", role="blue", filled=False)
     dc.add_circle(sx0 + 36, gy0 + gw - 32, 20, label="S_L", role="green")
     dc.add_circle(sx0 + sw - 36, gy0 + gw - 32, 22, label="S_R", role="green")
@@ -1923,9 +1997,9 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
         162,
         "Mehrparadigmen-Einordnung & Zeit-\u00dcberblendung (Kap. III.5)",
         (
-            "Modellabstand D2Q9-LBM vs. 255^2 Vorticity-MoL: 15,77 % (Mach 0,173 + Eckensingularit\u00e4t),",
+            "Modellabstand D2Q9-LBM vs. 255\u00b2 Vorticity-MoL: 15,77 % (Mach 0,173 + Eckensingularit\u00e4t),",
             "w\u00e4hrend Gruppen-QSS4 vs. DOP853 nur 0,000391 % Zeitfehler zeigt (Faktor 40.332!).",
-            "Hankel-Blend w(s) = s^2(3-2s) dr\u00fcckt 4-Tick-Sprung von 0,00740 U_0 auf 3,31e-10 U_0 (5,05x Online-Speedup).",
+            "Hankel-Blend w(s) = s\u00b2(3\u22122s) dr\u00fcckt 4-Tick-Sprung von 0,00740 U\u2080 auf 3,31\u00b710\u207b\u00b9\u2070 U\u2080 (5,05\u00d7 Speedup).",
         ),
         role="green",
         badge="CP2-FAZIT",
@@ -1972,18 +2046,20 @@ def build_mpc_receding_horizon_sampling() -> DiagramCanvas:
     # Bottom: Offset-free MPC + augmented disturbance observer + surrogate guard architecture
     dc.add_lane(24, 342, 912, 266, "B: Geschlossener Regelkreis mit St\u00f6rsch\u00e4tzer d_hat & Surrogat-Residuenw\u00e4chter", role="blue")
 
-    dc.add_box(42, 390, 166, 86, "Ziel x_ref, y_ref", ("+ Zielsystem (11.9)", "-> (x_ss, u_ss)"), role="blue", badge="REF")
-    dc.add_box(246, 390, 214, 86, "QP / FISTA + Dykstra", ("N = 25, |u| <= 160 N", "|du| <= 40 N -> u_0*"), role="green", badge="MPC")
+    dc.add_box(40, 390, 184, 86, "Ziel x_ref, y_ref", ("Zielsystem", "-> (x_ss, u_ss)"), role="blue", badge="REF")
+    dc.add_box(254, 390, 206, 86, "QP / FISTA + Dykstra", ("N = 25, |u| <= 160 N", "|du| <= 40 N -> u_0*"), role="green", badge="MPC")
     dc.add_box(504, 390, 200, 86, "Surrogat-W\u00e4chter", ("e_surr > tau_MPC ?", "Schatten-observe_only"), role="orange", dashed=True, badge="GUARD")
     dc.add_box(748, 390, 170, 86, "Anlage C13 (5D)", ("nichtlin. RK4 + Wind", "y_k = (x_c, alpha)"), role="purple", badge="PLANT")
 
-    dc.add_arrow(208, 433, 246, 433, role="ink")
+    dc.add_arrow(224, 433, 254, 433, role="ink")
     dc.add_arrow(460, 433, 504, 433, label="u_k", role="ink", label_dy=-14)
     dc.add_arrow(704, 433, 748, 433, label="u_app", role="purple", label_dy=-14)
 
     # Bottom observer feedback row
     dc.add_box(340, 508, 364, 82, "Erweiterter Kalman-Beobachter (6D)", ("(x_hat_k, d_hat_k) mit A_aug, d_(k+1)=d_k", "Beseitigt Offset (0,495 m -> 0,002 m)"), role="green", badge="OBS")
-    dc.add_polyline([(833, 476), (833, 549), (704, 549)], role="purple", arrow_end=True, label="y_k", label_pos=(772, 535))
+    dc.add_circle(726, 433, 3.0, role="purple")
+    dc.add_polyline([(726, 433), (726, 492), (612, 492), (612, 508)], role="purple", arrow_end=True, label="u_app", label_pos=(756, 492))
+    dc.add_polyline([(833, 476), (833, 566), (704, 566)], role="purple", arrow_end=True, label="y_k", label_pos=(772, 552))
     dc.add_polyline([(340, 549), (125, 549), (125, 476)], role="green", arrow_end=True, label="d_hat", label_pos=(220, 535))
     dc.add_polyline([(353, 508), (353, 476)], role="green", arrow_end=True, label="x_hat", label_pos=(384, 492))
 
@@ -2088,7 +2164,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         464,
         912,
         144,
-        "Diagnose-Metriken & Parallelisierungs-Regel (Gl. 28.1, Bsp. 28.1)",
+        "Diagnose-Metriken & Parallelisierungs-Regel (Gl. III.6.1, Bsp. III.6.1)",
         (
             "S(p) = T_1 / T_p,  E(p) = S(p) / p,  Karp-Flatt: f_e(p) = (1/S(p) - 1/p) / (1 - 1/p)",
             "f_e > 1 zeigt aktive Blockade (GIL: 32,18); stabiles f_e ~0,7 zeigt Amdahl-/Speicherbus-Grenze (0,684 -> 0,736).",
@@ -2098,7 +2174,15 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         badge="DIAGNOSE",
     )
 
-    dc.add_grammar_legend(632)
+    for x, role, lbl, dashed in (
+        (36, "orange", "GIL-Engpass / SMT-Last", False),
+        (274, "green", "Skalierte Prozesse / Regel", False),
+        (542, "blue", "Physische Kerne", False),
+        (730, "purple", "Shared L3 / RAM-Bus", True),
+    ):
+        stroke, fill = ROLE_COLORS[role]
+        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 
@@ -2132,7 +2216,7 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
         192,
         "1D-Bilanz (1x8)",
         (
-            "Halo: 2 N je Streifen",
+            "Halo: 2 N / Streifen",
             "10.766 Pop./Takt",
             "30,145 GB / 350k",
             "Cache: Row-Major",
@@ -2140,7 +2224,8 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
         ),
         role="orange",
         badge="ZEILEN",
-        title_size=16.0,
+        title_size=16.5,
+        body_size=16.5,
     )
     dc.add_text(246, 404, "Row-Major schnell (Kurzlauf), aber +75 % Halo!", size=16.0, bold=True, color="ink", box_bounds=(24, 82, 444, 346))
 
@@ -2175,7 +2260,8 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
         ),
         role="blue",
         badge="KACHELN",
-        title_size=16.0,
+        title_size=16.5,
+        body_size=16.5,
     )
     dc.add_text(714, 404, "-43 % MPI-Volumen; Spalten-Stride bei Kurzlauf.", size=16.0, bold=True, color="ink", box_bounds=(492, 82, 444, 346))
 
@@ -2210,14 +2296,22 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
         490,
         276,
         102,
-        "Entwurfsregel (Bsp. 28.2)",
+        "Entwurfsregel (Bsp. III.6.2)",
         ("Langlauf: min. Halo-Fl\u00e4che", "Kurzlauf: Cache-Kontiguit\u00e4t"),
         role="blue",
         badge="REGEL",
         title_size=16.0,
     )
 
-    dc.add_grammar_legend(632)
+    for x, role, lbl, dashed in (
+        (36, "orange", "1D-Streifen / hoher Schnitt", False),
+        (288, "blue", "2D-Kacheln / Regel", False),
+        (492, "green", "Optimierter Schnitt / Halo", False),
+        (742, "purple", "1D-Halo-Austausch", True),
+    ):
+        stroke, fill = ROLE_COLORS[role]
+        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 
@@ -2258,7 +2352,7 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
         124,
         280,
         186,
-        "CMB-Bilanz (Bsp. 28.3)",
+        "CMB-Bilanz (Bsp. III.6.3)",
         (
             "Kein Rollback, aber",
             "Lookahead L > 0 n\u00f6tig.",
@@ -2297,22 +2391,22 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
     dc.add_polyline([(304, 504), (336, 434)], role="orange", lw=2.2, arrow_end=True, label="Straggler t_s<LVT", label_pos=(318, 468))
 
     # Anti-message canceling previously emitted forward message on LP B
-    dc.add_polyline([(392, 434), (470, 504)], role="purple", dashed=True, lw=2.2, arrow_end=True, label="Anti-Msg (-)", label_pos=(498, 468))
-    dc.add_rect(448, 504, 146, 32, fill="#F5E6F0", stroke=PALETTE["purple"], lw=1.6, dashed=True, rx=6.0, z=3)
-    dc.add_text(521, 520, "storniert", size=16.0, bold=True, color="purple")
+    dc.add_polyline([(392, 434), (470, 504)], role="dark_purple", dashed=True, lw=2.2, arrow_end=True, label="Anti-Msg (-)", label_pos=(498, 468))
+    dc.add_rect(448, 504, 146, 32, fill="#F5E6F0", stroke="#882255", lw=1.6, dashed=True, rx=6.0, z=3)
+    dc.add_text(521, 520, "storniert", size=16.0, bold=True, color="#882255")
 
     dc.add_box(
         640,
         388,
         280,
         198,
-        "Time-Warp-Bilanz (Bsp. 28.3)",
+        "Time-Warp-Bilanz (Bsp. III.6.3)",
         (
             "State-Restore + Anti-Msg(-)",
             "bei Straggler t_s < LVT.",
             "Lokal: 12 Rollbacks, S=0,732.",
-            "C19R (8 LP): 726k / 792k",
-            "Rollbacks -> q_eff = 8,33 %",
+            "C19R: 726.381 / 791.673 verw.",
+            "2.284 Rollb., q_eff = 8,33 %",
             "Speedup S8 = 0,052!",
         ),
         role="orange",
@@ -2320,7 +2414,15 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
         title_size=16.0,
     )
 
-    dc.add_grammar_legend(632)
+    for x, role, lbl, dashed in (
+        (36, "green", "Sicher / GVT-Horizont", False),
+        (256, "blue", "Spekulation / Null-Msg", False),
+        (490, "orange", "Blockiert / Straggler", False),
+        (726, "dark_purple", "Anti-Msg / storniert", True),
+    ):
+        stroke, fill = ROLE_COLORS[role]
+        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 

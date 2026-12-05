@@ -50,16 +50,16 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
   \small
   \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $P$: Partitionen).}
   \label{tab:II_9_calendars}
-  \begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}p{0.19\linewidth}p{0.21\linewidth}X@{}}
+  \begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Architektur} & \textbf{Push / Pop} & \textbf{Cancel / Reschedule} & \textbf{Charakteristik \& Grenzf\"alle} \\
+    \textbf{Architektur} & \textbf{Push / Pop} & \textbf{Cancel / Reschedule} & \textbf{Charakteristik \& \mbox{Grenzf\"alle}} \\
     \midrule
-    \texttt{BinaryHeapCalendar} (Versionierung) & $O(\log M)$ (+ $z$ Stale-Skips) & $O(1)$ / $O(\log M)$ + Tombstone & Amortisiert bei $M > 2N$-Kompaktifizierung; Einzel-\texttt{pop} nicht $O(\log N)$ bei $z$ Stale-K\"opfen. \\
+    \texttt{BinaryHeapCalendar} (Versionierung) & $O(\log M)$ (+ $z$ Stale-Skips) & $O(1)$ / $O(\log M)$ + Tombstone & Amortisiert bei $M > \max(64,\, 2N + 32)$-Kompaktifizierung; Einzel-\texttt{pop} nicht $O(\log N)$ bei $z$ Stale-K\"opfen. \\
     \texttt{IndexedHeapCalendar} (intrusiv, $d=2$) & $O(\log N)$ & $O(\log N)$ in-place & Null veraltete Eintr\"age (\texttt{stale\_skips = 0}); ben\"otigt Positions-Index. \\
     \texttt{DaryHeapCalendar} (intrusiv, $d=4$) & $O(\log_d N)$ / $O(d\log_d N)$ & $O(d\log_d N)$ in-place & Halbe Baumh\"ohe gegen\"uber $d=2$; bei festem $d$ logarithmisch, vorteilhaft bei kompakter Cache-Nutzung. \\
     \texttt{CalendarQueue} (Brown 1988) & amort.\ $O(1)$ (beschr.\ Belegung) & $O(1)$ + Bucket-Heap $O(\log K)$ & Zyklischer Zeitring; bei $K$ geballten/gleichen Zeiten $O(\log K)$ im Bucket, sonst $O(N)$-Resizes. \\
     \texttt{LadderQueue} (Tang et al.\ 2005) & amort.\ $O(1)$ (beschr.\ Belegung) & $O(1)$ + Tombstones & 3 Ebenen (\texttt{Top}/\texttt{Rungs}/\texttt{Bottom}); keine globalen Resizes, aber $O(\log K)$ bei $K$ zeitgleichen Eintr\"agen im Bucket. \\
-    \texttt{BucketCalendar} (fester Horizont) & $O(1)$ im Fenster & $O(1)$ + Tombstones & Direktindizierung auf $[t_0, t_0+Bw)$ plus Under-/Overflow-Heaps. \\
+    \texttt{BucketCalendar} (fester Horizont) & $O(1)$ (beschr.\ Bucket-Belegung, kurze Scans) & $O(1)$ + Tombstones & Direktindizierung auf $[t_0, t_0+Bw)$ plus Under-/Overflow-Heaps. \\
     \texttt{HierarchicalCalendar} ($P$ Partitionen) & $O(\log M_p + \log P)$ & $O(\log M_p)$ lokal, Verzeichnis $O(\log P)$ & Verzeichnis-Update entf\"allt, wenn Partitionsminimum stabil bleibt. \\
     \bottomrule
   \end{tabularx}
@@ -102,7 +102,7 @@ Unter einem positiven endlichen mittleren Priorit\"atszuwachs \emph{und beschr\"
 
 Der \textbf{\texttt{BucketCalendar}} verzichtet auf zyklisches Wrap-Around und teilt ein bekanntes Simulationsfenster $[t_{\mathrm{start}},\, t_{\mathrm{start}} + \nbuckets\calwidth)$ in $\nbuckets$ feste F\"acher; Ereignisse vor oder nach dem Fenster landen in einem \texttt{underflow}- bzw.\ \texttt{overflow}-Min-Heap. Dies ist besonders schnell, wenn der Zeithorizont (wie in einem begrenzten PDES-Fenster) vorab bekannt ist.
 
-Der \textbf{\texttt{HierarchicalCalendar}} (sowie das zweistufige \"Aquivalent \texttt{PartitionedCalendar} in \texttt{argesim\_benchmarks/qss\_pdes\_calendar.py}) unterteilt die Ereignisse nach groben Epochen bzw.\ $P$ Modellpartitionen. Jede Partition pflegt einen eigenen lokalen Heap der Gr\"o{\ss}e $M_p$, w\"ahrend ein kleines oberes Verzeichnis genau ein g\"ultiges Minimum je aktiver Partition f\"uhrt. \"Andert ein lokales Ereignis das Partitionsminimum nicht, entf\"allt jeder Zugriff auf das Verzeichnis; andernfalls betragen die Verzeichniskosten nur $O(k\log(2+P))$ f\"ur $k$ ge\"anderte Minima.
+Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gruppiert nach Epochen-IDs in einem oberen Heap, w\"ahrend der zweistufige \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_benchmarks/qss\_pdes\_calendar.py} die Ereignisse auf $P$ Modellpartitionen aufteilt: Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$, w\"ahrend ein versioniertes oberes Verzeichnis genau ein g\"ultiges Minimum je aktiver Partition f\"uhrt. \"Andert ein lokales Ereignis in \texttt{PartitionedCalendar} das Partitionsminimum nicht, entf\"allt jeder Zugriff auf das Verzeichnis; andernfalls betragen die Verzeichniskosten amortisiert $O(k\log(2+P))$ f\"ur $k$ ge\"anderte Minima (exklusive gestaffelter Stale-Verzeichnis-Pops/Rebuilds).
 
 % =============================================================================
 \section{Geometrische Anschauung und Laufzeitvergleich}
@@ -228,7 +228,7 @@ for cls in sorted_calendar_classes():
 
 Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bildet den Pr\"ufstein f\"ur jede Kalenderdatenstruktur --- noch sch\"arfer als das zeitdiskrete Kran-Stellwerk (C13):
 \begin{enumerate}
-  \item \textbf{Lokales Nachbar-Rescheduling ohne globalen Neuaufbau:} Bei $N$ Kugeln ver\"andert ein elastischer Sto{\ss} zwischen Kugel~$k$ und $k+1$ ausschlie{\ss}lich deren Geschwindigkeiten und damit maximal vier m\"ogliche Folgekontakte $(k-1,k)$, $(k,k+1)$ und $(k+1,k+2)$. Sowohl \texttt{IndexedHeap} (mittels direktem Knoten-Handle in $\bigO(\log N)$ pro Update) als auch \texttt{LadderQueue} (mittels $\bigO(1)$ amortisiertem Eimer-Einsortieren) ersetzen veraltete Kontaktzeiten \emph{in situ}, statt einen verschmutzten Heap mit Stale-Eintr\"agen anzu\-h\"aufen.
+  \item \textbf{Lokales Nachbar-Rescheduling ohne globalen Neuaufbau:} Bei $N$ Kugeln ver\"andert ein elastischer Sto{\ss} zwischen Kugel~$k$ und $k+1$ ausschlie{\ss}lich deren Geschwindigkeiten und damit h\"ochstens drei m\"ogliche Folgekontakte $(k-1,k)$, $(k,k+1)$ und $(k+1,k+2)$. \texttt{IndexedHeap} aktualisiert veraltete Kontaktzeiten \emph{in situ} (mittels direktem Knoten-Handle in $\bigO(\log N)$ pro Update); \texttt{LadderQueue} versioniert den alten Slot, f\"ugt in $\bigO(1)$ amortisiert einen neuen ein und kompaktiert bei Bedarf.
   \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte Kaskade naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)
 \end{enumerate}
 

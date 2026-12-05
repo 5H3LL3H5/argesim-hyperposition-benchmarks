@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Grundlagen ereignisdiskreter Simulation (DES), DEVS und hierarchische Modellkopplung}
+\chapter[DES, DEVS und Modellkopplung]{Grundlagen ereignisdiskreter Simulation (DES), DEVS und hierarchische Modellkopplung}
 \label{ch:II_6}
 
 \begin{leitfrage}[Leitfrage des Kapitels]
@@ -138,7 +138,7 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
   \[
     \bigl(\mathrm{time}: \texttt{HyperTime},\; \mathrm{priority}: \texttt{int},\; \mathrm{sequence}: \texttt{int}\bigr).
   \]
-  Bei exakt gleicher Makrozeit und identischem Mikroschritt laufen niedrigere Priorit\"atszahlen zuerst; bei identischer Priorit\"at entscheidet die streng monotone Einf\"ugesequenz (\emph{FIFO tie-breaking}), sodass das Verhalten zwischen Python-L\"aufen $100\,\%$ reproduzierbar bleibt.
+  Bei exakt gleicher Makrozeit und identischem Mikroschritt laufen unter den noch ausstehenden Ereignissen niedrigere Priorit\"atszahlen zuerst; bei identischer Priorit\"at entscheidet die streng monotone Einf\"ugesequenz (\emph{FIFO tie-breaking}) bei gleicher deterministischer Einf\"ugefolge.
   \item \textbf{Kausale Vergangenheitspr\"ufung:} \texttt{schedule\_at(time, ...)} erzwingt \texttt{time >= self.time}; Ereignisse in der Vergangenheit werden sofort mit \texttt{ValueError} abgewiesen.
   \item \textbf{Idempotente Lazy Cancellation:} \texttt{Des\allowbreak Scheduler.\allowbreak cancel(\allowbreak event)} markiert nur \texttt{event.\allowbreak cancelled = True} in $\bigO(1)$ statt den bin\"aren Min-Heap zu durchsuchen. Abgesagte Eintr\"age am Kopf des Heaps werden in \texttt{\_discard\_\allowbreak cancelled} und \texttt{\_process\_\allowbreak next} effizient verworfen.
   \item \textbf{Makro-Horizont inklusive Kaskaden (\texttt{run(until)}):} Ein Aufruf von \texttt{run(until)} verarbeitet \emph{alle} Ereignisse mit $\mathrm{time.macro} \le \mathrm{until}$, einschlie{\ss}lich s\"amtlicher bei $t = \mathrm{until}$ ausgel\"osten Mikroschritt-Kaskaden $(t, k > 0)$, bevor die Uhr bis \texttt{until} aufschlie{\ss}t.

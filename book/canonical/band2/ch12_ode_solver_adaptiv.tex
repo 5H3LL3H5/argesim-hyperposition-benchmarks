@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Implementierung klassischer ODE-Solver und adaptiver Integrationsalgorithmen}
+\chapter[Adaptive ODE-Solver-Implementierung]{Implementierung klassischer ODE-Solver und adaptiver Integrationsalgorithmen}
 \label{ch:II_2}
 
 \begin{leitfrage}[Leitfrage des Kapitels]
@@ -51,7 +51,7 @@ Damit ein Student beide Kernverfahren unabh\"angig implementieren kann, geben wi
 \end{equation}
 F\"ur \texttt{DP5(4)} ($p = 5$, $\hat{p} = 4$) lauten die sieben Stufen samt beiden Ausgabereihungen:
 \begin{equation}
-  \renewcommand{\arraystretch}{1.15}
+  \renewcommand{\arraystretch}{1.48}
   \scriptsize
   \begin{array}{c|ccccccc}
     0 & & & & & & & \\
@@ -324,7 +324,7 @@ if __name__ == "__main__":
   \end{tabular}
 \end{table}
 
-Auf dem normierten Zerfall erf\"ullt die gemessene Auswertungszahl in jedem Lauf exakt die FSAL-Formel $1 + (s-1)(n_{\mathrm{acc}} + n_{\mathrm{rej}})$. Zudem lassen sich die Fehler des PI-Labors unabh\"angig durch Aufsummieren der lokalen Taylor-Reste $\sum \hstep_n^4/24$ (f\"ur \texttt{BS3(2)}, da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$) bzw.\ $\sum \hstep_n^6/600$ (f\"ur \texttt{DP5(4)}, da $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$) von oben absch\"atzen.
+Auf dem normierten Zerfall erf\"ullt die gemessene Auswertungszahl bei den beiden FSAL-Kernsolverl\"aufen exakt die FSAL-Formel $1 + (s-1)(n_{\mathrm{acc}} + n_{\mathrm{rej}})$. Zudem lassen sich die Fehler des PI-Labors unabh\"angig durch Aufsummieren der lokalen Taylor-Reste $\sum \hstep_n^4/24$ (f\"ur \texttt{BS3(2)}, da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$) bzw.\ $\sum \hstep_n^6/600$ (f\"ur \texttt{DP5(4)}, da $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$) von oben absch\"atzen.
 
 % =============================================================================
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}

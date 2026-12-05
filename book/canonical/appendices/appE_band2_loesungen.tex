@@ -13,6 +13,7 @@
 % Loesungen zu Band II, Teil 2 (Kapitel II.7 bis II.12)
 % ==========================================================================
 
+\needspace{6\baselineskip}
 \section{Musterl\"osungen zu \kapitelbez{17}{II.7}}
 \label{sec:appE_II_7}
 
@@ -162,13 +163,13 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     \quad\Longleftrightarrow\quad
     \tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x} - 2 q_2.
   \]
-  Am Endpunkt $t = H$ verlangt die Kollokation $p(H) = \pm \dq$ bzw.\ die Minimierung der $L_\infty$-Abweichung auf $[0, H]$ mit verschwindender Anfangsdifferenz $p(0) = 0$.
+  Am Endpunkt $t = H$ verlangt die Kollokation $p(H) = \pm \dq$ bzw.\ die Minimierung der $L_\infty$-Abweichung auf $[0, H]$ mit Anfangsdifferenz $p(0) = \sigma\,\dq$ ($\sigma = 0$ nach exaktem Neustart $q(0) = x(0)$ bzw.\ $\sigma \in \{-1, +1\}$ unmittelbar nach einer Quantenschwellen-Aktualisierung).
   \item F\"ur die Vergleichspolynome auf $s \in [0, 1]$ gilt:
   \begin{itemize}
     \item $T_2(2s-1) = 8s^2 - 8s + 1$: bei $s=0$ ist der Wert $+1$, bei $s=1/2$ ist der Wert $-1$ und bei $s=1$ wieder $+1$ (gleichm\"a{\ss}iges Oszillieren in $[-1, +1]$).
     \item $(2s-1)^2 = 4s^2 - 4s + 1$: bei $s=0$ ist $+1$, bei $s=1/2$ ist $0$ und bei $s=1$ ist $+1$ (einseitiges Verweilen in $[0, +1]$).
   \end{itemize}
-  Im Fall $a_{11} = 0$ (reiner Integrator / nichtsteifer Fall) gilt $x(s) = x_0 + \dot{x}_0 H s + \frac{1}{2}\ddot{x}_0 H^2 s^2$. Bei einseitigem \texttt{eLIQSS2} wird nur die volle Spannweite $0 \dots +\dq$ ausgenutzt, sodass $\frac{1}{2}|\ddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ gilt; bei \texttt{CheQSS2} schwingt $q$ dagegen \"uber die gesamte Bandbreite $-\dq$ bis $+\dq$ ($2\dq$ Peak-to-Peak): Die maximale Abweichung einer Quadratik von ihrem bestapproximierenden Tschebyscheff-Polynom halbiert sich, genauer $\frac{1}{8}|\ddot{x}_0| H_{\mathrm{Che}}^2$ gegen $\frac{1}{2}|\ddot{x}_0| H_{\mathrm{e}}^2$ bei gleicher Fehlertoleranz bzw.\ im linearen Anteil ergibt sich bei voller Bandausnutzung der Faktor $2$ im Vergleich zur einseitigen H\"alfte (Verh\"altnis der Spannweiten $2\dq$ zu $\dq$ bzw.\ Faktor $\sqrt{4} = 2$ beim Horizont).
+  Im Fall $a_{11} = 0$ ($\tdot{x} = u_0$) ist $x(t)$ affin-linear ($\tddot{x} \equiv 0$), sodass bereits eine affine N\"aherung exakt bleibt und keine endliche Horizontgrenze auftritt. Betrachtet man den quadratischen Leitfall mit konstantem $\tddot{x}_0 \neq 0$, nutzt einseitiges \texttt{eLIQSS2} nur ein Intervall der Spannweite $\dq$ ($\frac{1}{4}|\tddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ bei zentrierter quadratischer Bestapproximation bzw.\ $\frac{1}{2}|\tddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ bei rein einseitiger Startsetzung), w\"ahrend \texttt{CheQSS2} die volle Bandbreite $-\dq$ bis $+\dq$ ($2\dq$ Peak-to-Peak) mit halbierter Maximalabweichung $\frac{1}{8}|\tddot{x}_0| H_{\mathrm{Che}}^2 \le \dq$ ausnutzt --- das ergibt ein Horizontverh\"altnis von $H_{\mathrm{Che}}/H_{\mathrm{e}} = \sqrt{2}$ (gegen\"uber dem zentrierten $[0,\dq]$-Halbband) bzw.\ $2$ (gegen\"uber dem unzentrierten Endpunktabgleich).
 \end{enumerate}
 
 % ==========================================================================
@@ -236,7 +237,7 @@ Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookah
   Danach: $\LBTS_0 = 4 > 3$ $\implies$ \textbf{LP~0 darf Ereignis $t = 3$ sicher ausf\"uhren!} $\LBTS_1 = 2 < 7$ (LP~1 wartet noch).
   \item \emph{Runde 2 (nach Ausf\"uhrung von $t=3$ auf LP~0, Queue$_0$ nun leer / $\infty$):}
   LP~0 sendet neues $\EOT_0 = \min(4, \infty) + 2 = 6 \implies C_{01} \gets 6$.
-  LP~1 hat weiterhin $\LBTS_1 = 6 < 7$ (noch nicht $< 7$!). Erst nach der folgenden Antwort von LP~1 ($C_{10} \gets \min(6, 7) + 4 = 10$) und einem weiteren Update von LP~0 ($C_{01} \gets 10 + 2 = 12 > 7$) wird Ereignis $t = 7$ auf LP~1 freigegeben.
+  LP~1 hat weiterhin $\LBTS_1 = 6 < 7$: Ereignis $t = 7$ ist noch \textbf{nicht} freigegeben! Erst nach der folgenden Antwort von LP~1 ($C_{10} \gets \min(6, 7) + 4 = 10$) und einem weiteren Update von LP~0 ($C_{01} \gets 10 + 2 = 12 > 7$) wird Ereignis $t = 7$ auf LP~1 freigegeben.
   \item Gilt $\lookahead_{01} = \lookahead_{10} = 0$, verharren beide Kan\"ale dauerhaft bei $C_{01} = C_{10} = 0$: Der Ring bildet einen echten Null-Lookahead-Zyklus und ger\"at in einen \textbf{Deadlock}.
 \end{enumerate}
 

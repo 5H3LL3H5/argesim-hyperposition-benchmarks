@@ -17,7 +17,7 @@ Dieser Anhang dokumentiert s\"amtliche $24$ offiziellen ARGESIM-Vergleichsaufgab
 \subsection{Normierter Benchmark-Score und Software-Einstieg}
 \label{subsec:appB_score_cli}
 
-F\"ur jede skalare oder vektorielle Zielgr\"o{\ss}e $Q_j$ mit unabh\"angiger Referenz $Q_j^\star$ und vorab fixiertem Budget $\budget_j > 0$ bildet die Pr\"ufsuite den normierten Benchmark-Score~\cite{argesim_benchmarks}:
+Die Ausf\"uhrungssuite (\texttt{python3 -m argesim\_benchmarks.cli run-suite}) pr\"uft zun\"achst nur die lauff\"ahige Ausf\"uhrung der registrierten Aufgaben; die anschlie{\ss}ende Validierung in den Qualit\"atsgattern bildet f\"ur jede skalare oder vektorielle Zielgr\"o{\ss}e $Q_j$ mit unabh\"angiger Referenz $Q_j^\star$ und vorab fixiertem Budget $\budget_j > 0$ den normierten Benchmark-Score~\cite{argesim_benchmarks}:
 \begin{equation}
   \Score = \max_{j} \frac{\abs{Q_j - Q_j^\star}}{\budget_j} \le 1.
   \label{eq:appB_score}
@@ -28,6 +28,9 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
 
 \subsection{Gesamt\"ubersicht der 24 ARGESIM-Benchmarks}
 \label{subsec:appB_katalog_tabelle}
+
+\noindent
+\tabref{tab:appB_24_katalog} und \tabref{tab:appB_24_katalog_b} fassen alle $24$ offiziellen ARGESIM-Referenzaufgaben mit Modellklasse, Pr\"ufstatus, Verortung im Gesamtwerk und ihrer Bestehensbilanz in der 456-Matrix zusammen.
 
 \begin{table}[htbp]
   \centering
@@ -82,10 +85,12 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
   \end{tabularx}
 \end{table}
 
+\FloatBarrier
+\needspace{8\baselineskip}
 \subsection{Alt-Neu-Migrations\"ubersicht (v9.22 Gesamtausgabe nach Band~I--III)}
 \label{subsec:appB_migration}
 
-Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbreak simulation.md}, $12\,218$~Zeilen, 23~Kapiteldateien, 20~Studienbuch-\mbox{\LaTeX}-Dateien, 13~Entw\"urfe unter \texttt{docs/lehrbuch/}, 100~Abbildungen und 20~Rechenlabore) wurde vollst\"andig in die dreib\"andige Einzelquellenstruktur \texttt{book/canonical/} sowie die 11-teiligen Testlabore \texttt{labs/*} \"uberf\"uhrt. Die vollst\"andige Maschinenmatrix auf Kapitel-, Unterabschnitts- (alle 374 H2-Sektionen), Abbildungs-, Benchmark- und Laborebene liegt in \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak migration\_matrix.csv}. \tabref{tab:appB_migration_overview} zeigt die Kapitelabbildung im \"Uberblick.
+Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbreak simulation.md}, $12\,218$~Zeilen, 23~Kapiteldateien, 20~Studienbuch-\mbox{LaTeX}-Dateien, 13~Entw\"urfe unter \texttt{docs/lehrbuch/}, 100~Abbildungen und 20~Rechenlabore) wurde vollst\"andig in die dreib\"andige Einzelquellenstruktur \texttt{book/canonical/} sowie die 11-teiligen Testlabore \texttt{labs/*} \"uberf\"uhrt. Die vollst\"andige Maschinenmatrix auf Kapitel-, Unterabschnitts- (alle 374 H2-Sektionen), Abbildungs-, Benchmark- und Laborebene liegt in \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak migration\_matrix.csv}. \tabref{tab:appB_migration_overview} zeigt die Kapitelabbildung im \"Uberblick.
 
 \begin{table}[htbp]
   \centering
@@ -96,19 +101,19 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
     \toprule
     \textbf{Quelle (v9.22)} & \textbf{Alter Inhalt} & \textbf{Ziel in Band~I--III \& Anh\"angen} \\
     \midrule
-    \texttt{Grundlagen.md} & Mathematische Grundlagen (G.1--G.9) & \volref[I.2--I.3]{I}{ch:I_2} (\texttt{ch02}, \texttt{ch03}) + \volref[Anhang~A]{I}{app:A} \\
-    \texttt{01.md} & Dynamische Systeme \& Steifigkeit & \volref[I.1, I.4, I.5]{I}{ch:I_1} (\texttt{ch01}, \texttt{ch04}, \texttt{ch05}) \\
+    \texttt{Grundlagen.md} & Mathematische Grundlagen (G.1--G.9) & \volrefrange[I.2--I.3]{I}{ch:I_2}{ch:I_3} (\texttt{ch02}, \texttt{ch03}) + \volref[Anhang~A]{I}{app:A} \\
+    \texttt{01.md} & Dynamische Systeme \& Steifigkeit & \volref[I.1]{I}{ch:I_1}, \volref[I.4]{I}{ch:I_4}, \volref[I.5]{I}{ch:I_5} (\texttt{ch01}, \texttt{ch04}, \texttt{ch05}) \\
     \texttt{02.md} & Explizite Einschrittverfahren \& Adaption & \volref[I.6]{I}{ch:I_6} (Theorie) + \volref[II.2]{II}{ch:II_2} (Solverbau) \\
     \texttt{03.md} & Implizite Integratoren, Radau IIA, BDF & \volref[I.7]{I}{ch:I_7} (Stabilit\"at) + \volref[II.3]{II}{ch:II_3} (Jacobi/Linearl\"oser) \\
     \texttt{04.md} & DAEs und Zwangsbedingungen & \volref[I.8]{I}{ch:I_8} (Index/RATTLE) + \volref[II.4]{II}{ch:II_4} (IDAS/Init) \\
     \texttt{05.md} & Hybride Systeme \& Ereignisse & \volref[I.9]{I}{ch:I_9} (Saltation/Zeno) + \volref[II.5]{II}{ch:II_5} (Brent-ULP) \\
-    \texttt{06.md} & QSS, DEVS und PDES & \volref[I.10]{I}{ch:I_10} + \volref[II.6--II.10]{II}{ch:II_6} (DEVS, QSS1--4, LIQSS, Kalender, PDES) \\
+    \texttt{06.md} & QSS, DEVS und PDES & \volref[I.10]{I}{ch:I_10} + \volrefrange[II.6--II.10]{II}{ch:II_6}{ch:II_10} (DEVS, QSS1--4, LIQSS, Kalender, PDES) \\
     \texttt{07.md} & R\"aumliche Diskretisierung \& MOL & \volref[I.10]{I}{ch:I_10} (Grundlagen) + \volref[II.11]{II}{ch:II_11} (Gitterdatenstrukturen) \\
     \texttt{08.md} & Mesoskopische LBM-Str\"omung & \volref[I.10]{I}{ch:I_10} (Ausblick) + \volref[II.11]{II}{ch:II_11} (D2Q9, BGK, Bounce-Back) \\
-    \texttt{09.md} (1\,676 Z.) & SciML \& Operator Learning (Monolith) & \volref[III.7--III.9]{III}{ch:III_7} (\texttt{ch29} C18, \texttt{ch30} 10 Operatoren, \texttt{ch31} OOD/UQ) \\
+    \texttt{09.md} (1\,676 Z.) & SciML \& Operator Learning (Monolith) & \volrefrange[III.7--III.9]{III}{ch:III_7}{ch:III_9} (\texttt{ch29} C18, \texttt{ch30} 10 Operatoren, \texttt{ch31} OOD/UQ) \\
     \texttt{10.md} & ARGESIM-Methodik & \volref[III.1]{III}{ch:III_1} (\texttt{ch23} Evidence Gates \& Profile) \\
-    \texttt{11.md}--\texttt{15.md} & C05, C12/C21, C07/C21, C09/C13, C19R & \volref[III.2--III.4]{III}{ch:III_2} + \volref[III.11]{III}{ch:III_11} (C13 MPC) \\
-    \texttt{16.md} (1\,346 Z.) & CP2 Kavit\"at, Saite, HPC, Operatoren & \volref[II.12]{II}{ch:II_12} (HPC/AoS/SoA) + \volref[III.5--III.6]{III}{ch:III_5} (CP2 \& Scaling) \\
+    \texttt{11.md}--\texttt{15.md} & C05, C12/C21, C07/C21, C09/C13, C19R & \volrefrange[III.2--III.4]{III}{ch:III_2}{ch:III_4} + \volref[III.11]{III}{ch:III_11} (C13 MPC) \\
+    \texttt{16.md} (1\,346 Z.) & CP2 Kavit\"at, Saite, HPC, Operatoren & \volref[II.12]{II}{ch:II_12} (HPC/AoS/SoA) + \volrefrange[III.5--III.6]{III}{ch:III_5}{ch:III_6} (CP2 \& Scaling) \\
     \texttt{17.md} & Zielgerichtete Messplanung & \volref[III.1]{III}{ch:III_1} (Planung) + \volref[III.10]{III}{ch:III_10} (POD-ROM \& Kalman) \\
     \texttt{18.md} & Synthese der 456 Konfigurationen & \volref[III.12]{III}{ch:III_12} (\texttt{ch34} Methodenwahl \& offene Fragen) \\
     \texttt{A.md} & Anhang~A (24 Referenzbl\"atter) & \textbf{Anhang~B} (\kapref{app:B}, Gleichungen, CLI, korrigierte Counts) \\
@@ -119,6 +124,8 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \end{tabularx}
 \end{table}
 
+\FloatBarrier
+\needspace{8\baselineskip}
 % =============================================================================
 \section{Die 24 ARGESIM-Referenzbl\"atter (A.1 bis A.24)}
 \label{sec:appB_katalog}
@@ -222,7 +229,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Ein Portalkran bewegt eine h\"angende Last unter einem begrenzten Lastpuls ($-800\unit{N}$ zwischen $t=4\unit{s}$ und $t=7\unit{s}$) sowie unter geschlossenen Regelungs- und Bremsmodi.
   \item \textbf{Gleichungen und Parameter:} F\"unf Zust\"ande (Katzposition $\cartx$, Katzgeschwindigkeit $v_c = \dderiv{\cartx}{t}$, Lastpendelwinkel $\swayalpha$, Winkelgeschwindigkeit $\tdot{\swayalpha}$, Regler-/Antriebszustand) in st\"uckweise affiner bzw.\ nichtlinearer Kopplung (\volref[Kap.~III.11]{III}{subsec:III_11_c13_model}).
   \item \textbf{H\"artefall und Methodenvergleich:} Jede Ungenauigkeit an den Pulsgrenzen ($4\unit{s}$, $7\unit{s}$) verschiebt den gesamten Auslauf bis $15\unit{s}$ bzw.\ $2000\unit{s}$. Kontrolle durch affinen Matrixexponential-Propagator und \texttt{DOP853}.
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C13 A}). Im Matrixraster ($-800\unit{N}$ bei $4, 7, 15\unit{s}$) bestehen \textbf{2 von 57} Einstellungen (\texttt{RK4}, \texttt{RK45}).
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C13 A}). Im Matrixraster ($-800\unit{N}$ von $4$ bis $7\unit{s}$, Horizont $15\unit{s}$) bestehen \textbf{2 von 57} Einstellungen (\texttt{RK4}, \texttt{RK45}).
 \end{itemize}
 
 \subsection{A.10 \textperiodcentered\ C15 \textperiodcentered\ Clearance-Identifikation}
@@ -343,7 +350,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Aus der normierten Muskelverdickung $u_n$ soll die Kraft $y_n$ auf einem $100$-Hz-Raster ($2\,000$ Werte, $t \in [0;\, 19{,}99]\unit{s}$) frei vorhergesagt werden.
   \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO (\texttt{c18\_\allowbreak nonlinear\_\allowbreak identification.py}). \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
-  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C18 all}). Status: \texttt{specified}.
+  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C18 all \mbox{--kwargs-json} '\{"use\_digitized":true\}'}). Status: \texttt{specified}.
 \end{itemize}
 
 \subsection{A.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}

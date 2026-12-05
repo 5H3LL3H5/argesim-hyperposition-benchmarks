@@ -85,25 +85,23 @@ Wie Band~I und Band~II verbindet jedes Kapitel in Band~III dieselbe inhaltliche 
 \nopagebreak
 
 Je nach Studienziel empfehlen sich drei Lesewege durch Band~III (\abbref{fig:III_00_lesewege_v11}):
-\begin{itemize}
-  \item \textbf{Benchmark- und Methodenvergleich:} \kapref{ch:III_1} $\to$ \kapref{ch:III_2} $\to$ \kapref{ch:III_3} $\to$ \kapref{ch:III_4} $\to$ \kapref{ch:III_5} f\"uhrt von den strengen Vergleichskriterien und der dynamischen Programmierung direkt in die klassischen, hybriden und r\"aumlichen Referenzstudien (Labore \texttt{labs/\allowbreak messplanung/}, \texttt{labs/\allowbreak qss\_\allowbreak pruefung/}, \texttt{labs/\allowbreak cp2\_\allowbreak feldlabor/}, \texttt{labs/\allowbreak cp2\_\allowbreak genauigkeit/}).
-  \item \textbf{Hochleistungsrechnen und Parallelsimulation:} Aufbauend auf den r\"aumlichen Diskretisierungen in \kapref{ch:III_4} und \kapref{ch:III_5} untersucht \kapref{ch:III_6} Threading-, MPI- und Time-Warp-Engp\"asse bis auf Cache-Line- und Rollback-Ebene (Labore \texttt{labs/\allowbreak pdes\_\allowbreak partitionierung/}, \texttt{labs/\allowbreak cp\_\allowbreak dynamik/}).
-  \item \textbf{SciML, Modellreduktion und Regelung:} \kapref{ch:III_7} bis \kapref{ch:III_12} schlagen den Bogen von datengetriebener Identifikation und Neural Operators \"uber konforme Kalibrierung, hybride Korrektur und Kalman--POD-Reduktion bis zur Kranregelung~C13 (Labore \texttt{labs/\allowbreak fno\_\allowbreak benchmarks/}, \texttt{labs/\allowbreak transferatlas/}).
+\begin{itemize}\raggedright
+  \item \textbf{Benchmark- und Methodenvergleich:} \kapref{ch:III_1} $\to$ \kapref{ch:III_2} $\to$ \kapref{ch:III_3} $\to$ \kapref{ch:III_4} $\to$ \kapref{ch:III_5} f\"uhrt von den strengen Vergleichskriterien und der dynamischen Programmierung direkt in die klassischen, hybriden und r\"aumlichen Referenzstudien (Labore \texttt{labs/\allowbreak messplanung/}, \texttt{labs/\allowbreak qss\_pruefung/}, \texttt{labs/\allowbreak cp2\_feldlabor/}, \texttt{labs/\allowbreak cp2\_genauigkeit/}).
+  \item \textbf{Hochleistungsrechnen und Parallelsimulation:} Aufbauend auf den r\"aumlichen Diskretisierungen in \kapref{ch:III_4} und \kapref{ch:III_5} untersucht \kapref{ch:III_6} Threading-, MPI- und Time-Warp-Engp\"asse bis auf Cache-Line- und Rollback-Ebene (Labore \texttt{labs/\allowbreak pdes\_partitionierung/}, \texttt{labs/\allowbreak cp\_dynamik/}).
+  \item \textbf{SciML, Modellreduktion und Regelung:} \kapref{ch:III_7} bis \kapref{ch:III_12} schlagen den Bogen von datengetriebener Identifikation und Neural Operators \"uber konforme Kalibrierung, hybride Korrektur und Kalman--POD-Reduktion bis zur Kranregelung~C13 (Labore \texttt{labs/\allowbreak fno\_benchmarks/}, \texttt{labs/\allowbreak transferatlas/}).
 \end{itemize}
 
-\bookfigure[0.96]{../../figures/band3/fig_III_00_band3_lesewege_v11.pdf}{\"Ubersicht der drei Lesewege durch Band~III sowie Einbindung der neun durchg\"angigen Leitbeispiele (LB-01 bis LB-09) in die zw\"olf Kapitel und Rechenlabore.}{fig:III_00_lesewege_v11}
+\bookfigure[0.96]{../../figures/band3/fig_III_00_band3_lesewege_v11.pdf}{\"Ubersicht der drei Lesewege durch Band~III sowie Einbindung der neun durchg\"angigen Leitbeispiele (LB-01 bis LB-09) in die zw\"olf Kapitel und Rechenlabore (\tabref{tab:band3_leitbeispiele}).}{fig:III_00_lesewege_v11}
 
 % ----------------------------------------------------------------------------
-\filbreak
+\FloatBarrier
+\needspace{12\baselineskip}
 \section*{\texorpdfstring{Notation, Quelltreue und historische mLIQSS-Korrektur}{Notation, Quelltreue und historische mLIQSS-Korrektur}}
 \label{sec:band3_konventionen}
 \nopagebreak
 
-Alle Kapitel von Band~III verwenden die vereinheitlichte Notation aus \volref[Anhang~A]{I}{app:A} sowie erg\"anzende Band-III-Symbole f\"ur Leistungsprofile, Fehlerbudgets und Skalierungsgr\"o{\ss}en. Die Quellcode-Beispiele nutzen reines 7-Bit-ASCII und sind unter festgelegten Zufallszahlenkeimen sowie Einzelfaden-Umgebungsvariablen (\texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1}, \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1}) reproduzierbar.
+Alle Kapitel von Band~III verwenden die vereinheitlichte Notation aus \volref[Anhang~A]{I}{app:A} sowie erg\"anzende Band-III-Symbole f\"ur Leistungsprofile, Fehlerbudgets und Skalierungsgr\"o{\ss}en. Die Quellcode-Beispiele nutzen reines 7-Bit-ASCII und sind unter festgelegten Zufallszahlenkeimen sowie Einzelfaden-Umgebungsvariablen (\texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1}) reproduzierbar.
 
-\begingroup
-\tcbset{unbreakable}
 \begin{merksatz}[Umgang mit historischen Laufzeit- und mLIQSS-Messwerten]
 Die in \kapref{ch:III_1}, \kapref{ch:III_2} und \kapref{ch:III_5} zitierten Vergleichsmatrizen mit 399, 456, 520 und 138 L\"aufen dokumentieren reale Messl\"aufe der zugrunde liegenden Benchmarkkampagnen. In diesen historischen Kampagnen traten bei \texttt{mliqss} Zeit\"uberschreitungen (4 von 63 in der Baseline-, 15 von 72 in der Erweiterungs- und 9 von 45 in der Auswahlstudie sowie Abbr\"uche bei der 65\,025-Knoten-Wirbeldichte) aufgrund eines quadratisch-kubischen Suchaufwands $\bigO(N^3)$ beim Initialisieren inaktiver Zustandspaare auf. Nachdem diese Engstelle im Referenz-Solver beseitigt wurde (Abk\"urzung bei verschwindender Zustands\"anderung und gecachte Zeilenskalierung), sind jene Zeit\"uberschreitungen behoben. Wo historische Z\"ahlwerte zitiert werden, werden sie daher ausdr\"ucklich als \emph{historische Kampagnendaten vor dem mLIQSS-Fix} gekennzeichnet und gegen aktuelle Skalierungsl\"aufe abgegrenzt.
 \end{merksatz}
-\endgroup

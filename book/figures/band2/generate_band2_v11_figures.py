@@ -586,7 +586,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.semilogy(np.abs(zs), np.maximum(np.abs(r2 - r3), 1e-6), "--", color=ORANGE, lw=2.6, label="Sch\u00e4tzer $|R_2-R_3|$")
     ax_b.axvline(1.0, color=GREEN, ls=":", lw=2.0)
     ax_b.scatter([1.0], [abs(1.0 / 3.0 - math.exp(-1.0))], color=BLUE, s=70, zorder=6)
-    ax_b.text(1.08, 0.06, "Blind bei $z=-1$", fontsize=16.0, color=GREEN, ha="left", va="bottom", url="ignore_data_check")
+    ax_b.text(1.14, 5.5e-5, "Blind bei $z=-1$", fontsize=16.0, color=GREEN, ha="left", va="bottom")
     ax_b.set_xlim(0.0, 2.4)
     ax_b.set_ylim(1e-5, 1.0)
     ax_b.set_xticks([0.5, 1.0, 1.5, 2.0])
@@ -755,26 +755,30 @@ def build_v11_04() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.set_ylabel("Strom $i$ [mA]", fontsize=16.0)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.35), ncol=3, fontsize=16.0, frameon=False, columnspacing=0.5, handlelength=1.0)
 
-    # Panel B: RATTLE 2-stage manifold + tangent projection (t1_dae.svg Panel A)
+    # Panel B: RATTLE 2-stage n_0-normal position + tangent velocity projection (eq:I_8_rattle_q..v)
     _panel_header(fig, "B", "RATTLE: Kreis- & Tangentialprojektion", 494, 622, w_u, h_u)
     ax_b = _add_rect_ax(fig, 494, 360, 442, 250, w_u, h_u, schematic=True)
     cx, cy, rad = 166.0, 250.0, 178.0
     th_c = np.linspace(math.radians(-115), math.radians(-28), 160)
     ax_b.plot(cx + rad * np.cos(th_c), cy + rad * np.sin(th_c), color=INK, lw=2.6)
     a0 = math.radians(-85)
-    q0 = (cx + rad * math.cos(a0), cy + rad * math.sin(a0))
-    qstar = (q0[0] + 104.0, q0[1] + 10.0)
-    ang_s = math.atan2(qstar[1] - cy, qstar[0] - cx)
-    q1 = (cx + rad * math.cos(ang_s), cy + rad * math.sin(ang_s))
+    n0x, n0y = math.cos(a0), math.sin(a0)
+    t0x, t0y = -n0y, n0x
+    q0 = (cx + rad * n0x, cy + rad * n0y)
+    b_len = 104.0
+    qstar = (q0[0] + b_len * t0x + 8.0 * n0x, q0[1] + b_len * t0y + 8.0 * n0y)
+    alpha_r = math.sqrt(rad ** 2 - b_len ** 2)
+    q1 = (cx + b_len * t0x + alpha_r * n0x, cy + b_len * t0y + alpha_r * n0y)
+    ang_s = math.atan2(q1[1] - cy, q1[0] - cx)
     ax_b.plot([q0[0], qstar[0]], [q0[1], qstar[1]], "--", color=ORANGE, lw=2.4)
     _draw_arrow(ax_b, qstar, q1, color=BLUE, lw=2.6)
     tx, ty = -math.sin(ang_s), math.cos(ang_s)
     _draw_arrow(ax_b, q1, (q1[0] + 72.0 * tx, q1[1] + 72.0 * ty), color=GREEN, lw=2.6)
     ax_b.scatter([q0[0], qstar[0], q1[0]], [q0[1], qstar[1], q1[1]], color=[INK, ORANGE, BLUE], s=60, zorder=6)
     ax_b.text(q0[0] - 12, q0[1] - 18, "$\\mathbf{q}_n$", fontsize=16.0, color=INK, ha="right", va="top")
-    ax_b.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{q}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
+    ax_b.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{a}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
     ax_b.text(q1[0] - 16, q1[1] + 18, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=BLUE, ha="right", va="bottom")
-    ax_b.text(q1[0] + 76 * tx - 8, q1[1] + 76 * ty + 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="center", va="bottom")
+    ax_b.text(q1[0] + 74 * tx - 4, q1[1] + 74 * ty - 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="left", va="top")
 
     # Panel C: RATTLE O(h^2) phase/energy boundedness vs Index-1 drift (t1_dae.svg Panel B)
     _panel_header(fig, "C", "RATTLE: Exakte Mannigfaltigkeit & $O(h^2)$", 24, 286, w_u, h_u)
@@ -835,7 +839,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     r2 = 0.5 + math.sqrt(0.16 / 1.2)
     ax_a.scatter([0.0, 0.5, 1.0, r1, r2], [0.16 - 0.3, 0.16, 0.16 - 0.3, 0.0, 0.0],
                  color=[SLATE, ORANGE, SLATE, GREEN, GREEN], s=65, zorder=6)
-    ax_a.text(0.50, 0.21, "$\\theta^*$", fontsize=16.0, color=ORANGE, ha="center", url="ignore_data_check")
+    ax_a.text(0.55, 0.20, "$\\theta^*$", fontsize=16.0, color=ORANGE, ha="left", va="bottom")
     ax_a.set_xlim(-0.04, 1.04)
     ax_a.set_ylim(-0.22, 0.30)
     ax_a.set_xlabel("$\\theta \\in [0, 1]$", fontsize=16.0)
@@ -1520,7 +1524,7 @@ def build_v11_11() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.text(302, 146, "$f_i^*(t)$\n$\\to f_{\\bar{\\imath}}$", fontsize=16.0, color=GREEN, ha="left", va="center")
     ax_b.text(221, 36, "$+6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, color=GREEN, ha="center")
 
-    _panel_header(fig, "C", "Zou-He am Deckel (t1_stern B)", 494, 296, w_u, h_u)
+    _panel_header(fig, "C", "Zou-He am Deckel", 494, 296, w_u, h_u)
     ax_c = _add_rect_ax(fig, 494, 26, 442, 256, w_u, h_u, schematic=True)
     ax_c.plot([36, 406], [128, 128], color=INK, lw=3.0)
     node_c = (221.0, 128.0)
@@ -1630,7 +1634,7 @@ def build_v11_12() -> tuple[V11FigureMeta, dict[str, Any]]:
         ec = ORANGE if k in (0, 4) else SLATE
         _draw_box(ax_a, 24 + k * 66, 146, 56, 42, fc=fc, ec=ec, lw=2.0, pad=1)
         ax_a.text(52 + k * 66, 167, lbl, fontsize=16.0, color=NAVY, ha="center", va="center")
-    ax_a.text(24, 102, "SoA (Stride $8\\,\\mathrm{B}$, AVX2 $4\\times$):", fontsize=16.0, color=GREEN, ha="left", va="center")
+    ax_a.text(24, 102, "SoA (Stride $8\\,\\mathrm{B}$, AVX2 $4\\times\\mathrm{float64}$):", fontsize=16.0, color=GREEN, ha="left", va="center")
     for k, lbl in enumerate(("x0", "x1", "x2", "x3", "x4", "x5")):
         fc = LIGHT_GREEN if k < 4 else LIGHT_BG
         ec = GREEN if k < 4 else SLATE

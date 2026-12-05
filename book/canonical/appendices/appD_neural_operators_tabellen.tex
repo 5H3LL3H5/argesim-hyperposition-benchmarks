@@ -66,7 +66,7 @@ F\"ur die zeitlich in acht Abschnitte zu je $1{,}25\unit{d}$ unterteilte Schadst
 \label{subsec:appD_cp2_kosten}
 
 \noindent
-F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Break-Even-Abfragezahl $N_{\min} = \lfloor T_A/(t_S - t_O)\rfloor + 1$. An der Saite kosten d'Alembert $0{,}031\unit{ms}$, Verlet $0{,}183\unit{ms}$ und Newmark $2{,}977\unit{ms}$ (Datenerzeugung $0{,}495\unit{s}$). In der Kavit\"at stammen zw\"olf D2Q9-Trainingsl\"aufe aus $35{,}47\unit{s}$ Rechenzeit; der nominale $65^2$-Lauf kostet $3{,}00\unit{s}$, der $421^2$-Lauf $248{,}9\unit{s}$ (\tabref{tab:appD_cp2_kosten}).
+F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Break-Even-Abfragezahl $N_{\min} = \lfloor T_A/(t_S - t_O)\rfloor + 1$. An der Saite kosten d'Alembert $0{,}031\unit{ms}$, Verlet $0{,}183\unit{ms}$ und Newmark $2{,}977\unit{ms}$ (Datenerzeugung $0{,}495\unit{s}$). In der Kavit\"at stammen zw\"olf D2Q9-Trainingsl\"aufe aus $35{,}47\unit{s}$ Rechenzeit; der nominale $65^2$-Lauf kostet $3{,}00\unit{s}$, und die beiden $421^2$-Referenzl\"aufe kosten $245{,}9$ bzw.\ $251{,}1\unit{s}$ (\tabref{tab:appD_cp2_kosten}).
 
 \begin{table}[htbp]
   \centering
@@ -76,20 +76,20 @@ F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Brea
   \setlength{\tabcolsep}{2.5pt}
   \begin{tabularx}{\linewidth}{@{}Xrrrrrrrrr@{}}
     \toprule
-    \textbf{Variante} & \textbf{Saite Fit} & \textbf{Saite Abfr.} & \textbf{Kav.\ Fit} & \textbf{$65^2$} & \textbf{$421^2$} & \textbf{RSS} & \textbf{$N_{\min}(65^2)$} & \textbf{$N_{\min}(421^2)$} & \textbf{Anker} \\
-     & [ms] & [ms] & [ms] & [ms] & [ms] & [MiB] &  &  & (Re=140/$421^2$) \\
+    \textbf{Variante} & \textbf{Saite Fit} & \textbf{Saite Abfr.} & \textbf{Kav.\ Fit} & \textbf{$65^2$} & \textbf{$421^2$} & \textbf{RSS} & \textbf{$N_{\min}(65^2)$} & \textbf{$N_{\min}(421^2)$} & \textbf{Anker / Fehlschl.} \\
+     & [ms] & [ms] & [ms] & [ms] & [ms] & [MiB] & arithm. & arithm. & (Re=140; $421^2$ o.\,A.) \\
     \midrule
     \texttt{FNO} & $24{,}80$ & $0{,}426$ & $197{,}68$ & $0{,}418$ & $53{,}623$ & $608$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{LNO} & $15{,}34$ & $0{,}214$ & $34{,}13$ & $0{,}270$ & $31{,}754$ & $723$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{WNO} & $14{,}74$ & $0{,}226$ & $27{,}90$ & $0{,}256$ & $27{,}537$ & $743$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{HNO} & $18{,}52$ & $0{,}345$ & $42{,}77$ & $0{,}817$ & $80{,}265$ & $770$ & $12$ & $1$ & $2$ / $0$ \\
-    \texttt{RNO} & $20{,}94$ & $0{,}300$ & $45{,}71$ & $1{,}558$ & $88{,}855$ & $738$ & $12$ & offen$^*$ & $2$ / $1$ \\
+    \texttt{RNO} & $20{,}94$ & $0{,}300$ & $45{,}71$ & $1{,}558$ & $88{,}855$ & $738$ & $12$ & $1^*$ & $2$ / $1$ \\
     \texttt{WLNO} & $17{,}87$ & $0{,}342$ & $40{,}75$ & $0{,}485$ & $37{,}200$ & $768$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{FMNO} & $18{,}86$ & $0{,}483$ & $31{,}81$ & $0{,}746$ & $25{,}446$ & $710$ & $12$ & $1$ & $2$ / $0$ \\
     \bottomrule
   \end{tabularx}
   \begin{flushleft}
-    \footnotesize $^*$Bei \texttt{RNO} auf dem $421^2$-Gitter bleiben trotz geringer Einzelabfragezeit von $88{,}855\unit{ms}$ noch $1$ von $2$ Genauigkeits-Ankerpr\"ufungen verletzt (Spalte "`Anker"': $2$ bestandene $\mathrm{Re}=140$-Pr\"ufungen, $1$ fehlgeschlagene $421^2$-Pr\"ufung), sodass der Genauigkeitsvertrag hier als "`offen"' gef\"uhrt wird.
+    \footnotesize $^*$Arithmetisch $N_{\min} = 1$; ohne Anker besteht \texttt{RNO} auf dem $421^2$-Gitter nur $1/2$ Pr\"ufungen ($\Score_{\max} = 1{,}006$). Ein kalibrierter Anker gen\"ugt im archivierten Ankerversuch (Spalte \enquote{Anker / Fehlschl.}: minimale Schusszahl bei $\mathrm{Re}=140$ bis zur Vollannahme; Fehlschl\"age bei $421^2$ ohne Anker).
   \end{flushleft}
 \end{table}
 
@@ -104,9 +104,12 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 \subsection{\"Ubertragbarkeits-Pr\"ufkatalog aller 28 ARGESIM-Teilaufgaben}
 \label{subsec:appD_28_katalog}
 
+\noindent
+\tabref{tab:appD_28_katalog} ordnet alle 28 ARGESIM-Teilaufgaben (Einzel-FNO: \texttt{labs/fno\_transfer}/) ihrem jeweiligen Pr\"ufumfang (\texttt{Klassisch}, \texttt{Versuch} oder detaillierte Buchauswertung) sowie den zugeh\"origen Grenzbefunden zu.
+
 \begin{table}[htbp]
   \centering
-  \caption{Pr\"ufkatalog aller 28 ARGESIM-Eintr\"age (\texttt{Klassisch} vs.\ \texttt{Versuch} vs.\ \texttt{Im Buch}, \texttt{labs/transferatlas/}).}
+  \caption{Pr\"ufkatalog aller 28 ARGESIM-Eintr\"age (\texttt{Klassisch} vs.\ \texttt{Versuch} vs.\ \texttt{Im Buch}, \texttt{\mbox{labs/transferatlas}/}).}
   \label{tab:appD_28_katalog}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -128,17 +131,29 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
   \end{tabularx}
 \end{table}
 
+\FloatBarrier
+\needspace{6\baselineskip}
 \subsection{Herleitungen zu den sechs Transferstudien}
 \label{subsec:appD_herleitungen}
 
 \begin{enumerate}
-  \item \textbf{Erzwungene Modalantwort in \texttt{CP1/C} (\texttt{D.7}):} F\"ur die diskrete Sinusmode $q_j(t)$ mit Eigenfrequenz $\Omega_j$ und rechter Randanregung $\propto \mathrm{e}^{\lambda t}$ ($\lambda = -0{,}2 + \mathrm{i}\omega$) erf\"ullt die erzwungene Mode die lineare ODE $\tddot{q}_j + \Omega_j^2 q_j = A_j \mathrm{e}^{\lambda t}$ mit $q_j(0) = \tdot{q}_j(0) = 0$. Der partikul\"are Ansatz $q_{j,\mathrm{p}}(t) = C_j \mathrm{e}^{\lambda t}$ liefert $C_j = A_j / (\lambda^2 + \Omega_j^2)$. Die homogene L\"osung $c_1\cos(\Omega_j t) + c_2\sin(\Omega_j t)$ gleicht die Anfangsbedingungen $q_j(0) = c_1 + C_j = 0 \implies c_1 = -C_j$ und $\tdot{q}_j(0) = \Omega_j c_2 + \lambda C_j = 0 \implies c_2 = -(\lambda/\Omega_j)C_j$ aus und ergibt exakt $\bigl(\mathrm{e}^{\lambda t} - \cos(\Omega_j t) - (\lambda/\Omega_j)\sin(\Omega_j t)\bigr)/(\lambda^2 + \Omega_j^2)$.
+  \item \textbf{Erzwungene Modalantwort in \texttt{CP1/C} (\texttt{D.7}):} F\"ur die diskrete Sinusmode $q_j(t)$ mit Eigenfrequenz $\Omega_j$ und rechter Randanregung $\propto \mathrm{e}^{\lambda t}$ ($\lambda = -0{,}2 + \mathrm{i}\omega$) erf\"ullt die erzwungene Mode die lineare ODE $\tddot{q}_j + \Omega_j^2 q_j = A_j \mathrm{e}^{\lambda t}$ mit $q_j(0) = \tdot{q}_j(0) = 0$. Der partikul\"are Ansatz $q_{j,\mathrm{p}}(t) = C_j \mathrm{e}^{\lambda t}$ liefert $C_j = A_j / (\lambda^2 + \Omega_j^2)$. Die homogene L\"osung $c_1\cos(\Omega_j t) + c_2\sin(\Omega_j t)$ gleicht die Anfangsbedingungen $q_j(0) = c_1 + C_j = 0 \implies c_1 = -C_j$ und $\tdot{q}_j(0) = \Omega_j c_2 + \lambda C_j = 0 \implies c_2 = -(\lambda/\Omega_j)C_j$ aus und ergibt exakt $A_j\bigl(\mathrm{e}^{\lambda t} - \cos(\Omega_j t) - (\lambda/\Omega_j)\sin(\Omega_j t)\bigr)/(\lambda^2 + \Omega_j^2)$.
   \item \textbf{Langsame Verz\"ogerung in \texttt{C05} (\texttt{D.10}):} Innerhalb einer Phase gilt $\tdot{y}_1 = -a(y_1 - y_2 - c_2)$ und $\tdot{y}_2 = -b(y_2 - c_4)$ mit $y_2(s) = c_4 + d\mathrm{e}^{-bs}$. F\"ur die Abweichung $\eta(s) = y_1(s) - y_2(s) - c_2$ folgt durch Ableiten $\tdot{\eta} = \tdot{y}_1 - \tdot{y}_2 = -a\eta + b(y_2 - c_4)$. Mit $\tdot{y}_2 = -b(y_2 - c_4)$ lautet die partikul\"are quasi-station\"are L\"osung $\eta_{\mathrm{qs}}(s) = \frac{b}{a - b}(y_2(s) - c_4)$, da $\tdot{\eta}_{\mathrm{qs}} = -\frac{b^2}{a - b}(y_2 - c_4) = -a\eta_{\mathrm{qs}} + b(y_2 - c_4)$ identisch erf\"ullt ist; f\"ur $a \gg b$ betr\"agt der Faktor $b/(a-b) = 1{,}32042\cdot 10^{-6}$.
   \item \textbf{Integrierender-Faktor-Schranke f\"ur das Pendel \texttt{C07} (\texttt{D.11}):} Aus $\tdot{\omega} = -(g/L)\sin\phi - \gamma\omega$ ($\gamma = d/m \ge 0$) folgt nach Multiplikation mit $\mathrm{e}^{\gamma t}$:
   \[
     \abs{\dderiv{}{t}\bigl(\mathrm{e}^{\gamma t}\omega(t)\bigr)} = \mathrm{e}^{\gamma t}\frac{g}{L}\abs{\sin\phi(t)} \le \frac{g}{L}\mathrm{e}^{\gamma t}.
   \]
-  Integration \"uber $[0, t]$ gibt $\mathrm{e}^{\gamma t}\abs{\omega(t)} \le \abs{\omega(0)} + \frac{g}{\gamma L}(\mathrm{e}^{\gamma t} - 1) \implies \abs{\omega(t)} \le \mathrm{e}^{-\gamma t}\abs{\omega(0)} + \frac{g}{L}\frac{1 - \mathrm{e}^{-\gamma t}}{\gamma} \le \abs{\omega(0)} + \frac{gt}{L}$ (da $\mathrm{e}^{-\gamma t} \le 1$ und $1 - \mathrm{e}^{-\gamma t} \le \gamma t$). Nochmalige Integration \"uber $[0, h]$ beweist $\abs{\phi(h) - \phi(0)} \le \int_0^h (\abs{\omega(0)} + gt/L)\dd t = h\abs{\omega(0)} + \frac{g h^2}{2L}$.
+  Integration \"uber $[0, t]$ ergibt mit $\mathrm{e}^{-\gamma t} \le 1$ und $1 - \mathrm{e}^{-\gamma t} \le \gamma t$:
+  \begin{align*}
+    \mathrm{e}^{\gamma t}\abs{\omega(t)} &\le \abs{\omega(0)} + \frac{g}{\gamma L}\bigl(\mathrm{e}^{\gamma t} - 1\bigr), \\
+    \abs{\omega(t)} &\le \mathrm{e}^{-\gamma t}\abs{\omega(0)} + \frac{g}{L}\,\frac{1 - \mathrm{e}^{-\gamma t}}{\gamma}
+    \le \abs{\omega(0)} + \frac{gt}{L}.
+  \end{align*}
+  Nochmalige Integration \"uber $[0, h]$ beweist schlie{\ss}lich die Einschrittschranke:
+  \[
+    \abs{\phi(h) - \phi(0)} \le \int_0^h \left(\abs{\omega(0)} + \frac{gt}{L}\right)\dd t
+    = h\abs{\omega(0)} + \frac{g h^2}{2L}.
+  \]
 \end{enumerate}
 
 \subsection{Die 70er-Messmatrix (sieben Kerne $\times$ zehn Aufgaben)}
@@ -146,7 +161,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 
 \begin{table}[htbp]
   \centering
-  \caption{Messmatrix der sieben Transformationskerne auf den zehn ARGESIM-Aufgaben (\volref[Kap.~III.8--III.9]{III}{ch:III_8}, \texttt{labs/transferatlas/}).}
+  \caption{Messmatrix der sieben Transformationskerne auf den zehn ARGESIM-Aufgaben (\volrefrange[Kap.~III.8--III.9]{III}{ch:III_8}{ch:III_9}, \texttt{labs/operator\_vergleich/}).}
   \label{tab:appD_70er_matrix}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
