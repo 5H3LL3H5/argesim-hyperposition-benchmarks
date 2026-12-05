@@ -17,11 +17,11 @@
     "wp_m10_agy_01": "4b619b3",
     "wp_m10_00_sys": "6a7a4a2"
   },
-  "last_updated_utc": "2026-12-05T01:23:15Z",
+  "last_updated_utc": "2026-12-05T01:49:03Z",
   "current_milestone": "M10",
-  "next_executable_task": "WP-M10-01, WP-M10-02, WP-M10-03 (prerequisites satisfied & unlocked on rev/m10-math-didactics)",
+  "next_executable_task": "WP-M10-03",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T01:23:15Z",
+    "timestamp_utc": "2026-12-05T01:49:03Z",
     "effective_state": "YELLOW",
     "raw_state": "GREEN",
     "limits": {
@@ -35,18 +35,18 @@
       "heavy_tasks": 0
     },
     "hysteresis_seconds": 120.0,
-    "safer_state_elapsed_seconds": 0.0,
+    "safer_state_elapsed_seconds": 61.028,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T01:23:15Z",
+      "timestamp_utc": "2026-12-05T01:49:03Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 932960,
-      "mem_available_kib": 2699088,
-      "mem_available_gib": 2.5741,
-      "mem_free_gib": 0.8897,
+      "mem_free_kib": 865560,
+      "mem_available_kib": 2730324,
+      "mem_available_gib": 2.6038,
+      "mem_free_gib": 0.8255,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 9916,
-      "swap_used_gib": 0.9446,
+      "swap_free_kib": 13348,
+      "swap_used_gib": 0.9414,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -58,21 +58,21 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7670941081.0
+            "total": 7670989421.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7210569323.0
+            "total": 7210617407.0
           }
         },
         "cpu": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.0,
+            "avg60": 0.01,
             "avg300": 0.0,
-            "total": 8045403988.0
+            "total": 8052108962.0
           },
           "full": {
             "avg10": 0.0,
@@ -83,27 +83,27 @@
         },
         "io": {
           "some": {
-            "avg10": 0.16,
-            "avg60": 0.22,
-            "avg300": 0.12,
-            "total": 23371620967.0
+            "avg10": 0.02,
+            "avg60": 0.12,
+            "avg300": 0.13,
+            "total": 23377748808.0
           },
           "full": {
-            "avg10": 0.03,
-            "avg60": 0.17,
-            "avg300": 0.1,
-            "total": 18918415746.0
+            "avg10": 0.02,
+            "avg60": 0.12,
+            "avg300": 0.13,
+            "total": 18923925817.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 240667,
+        "pswpin": 241556,
         "pswpout": 526368,
         "oom_kill": 4,
-        "pswpin_delta": 0,
+        "pswpin_delta": 1,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.0,
+        "pswpin_per_s": 0.2,
         "pswpout_per_s": 0.0,
         "interval_s": 5.0
       },
@@ -121,7 +121,7 @@
         "used_pct": 4.05
       },
       "tmpdir_telemetry": {
-        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_00_sys",
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_12_commit",
         "mountpoint": "/",
         "fstype": "ext4",
         "is_tmpfs": false,
@@ -129,11 +129,11 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 754791718912,
-        "avail_bytes": 177072697344,
+        "used_bytes": 754842955776,
+        "avail_bytes": 177021460480,
         "total_gib": 914.3849,
-        "used_gib": 702.9546,
-        "avail_gib": 164.9118,
+        "used_gib": 703.0023,
+        "avail_gib": 164.8641,
         "used_pct": 76.88,
         "ok": true,
         "errors": []
@@ -161,7 +161,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.574 >= 2.5"
+        "mem_available_gib=2.604 >= 2.5"
       ]
     }
   },
@@ -447,16 +447,114 @@
           "verification_report": "docs/quality/didactic_excellence/reviews/wp_m10_agy_01_verification.md"
         },
         "WP-M10-01": {
-          "status": "pending",
+          "status": "awaiting_verification",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "note": "Prerequisites (WP-M8-03, WP-M9-05-CTRL, WP-M10-AGY-01) satisfied; UNLOCKED on rev/m10-math-didactics."
+          "note": "Completed Band I (00_frontmatter, ch01-ch10, appE_band1*, appE_band1_p1*) math/didactic deepening in ea96129 (ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e); resolved all 29 non-visual Band I / appE_band1 confirmed findings (24 M8-B1* + 5 V11-CLOUD-001/012..015) plus Wave-3 pair-review fixes PAIR-I-01..10; 11 Band I visual_engineering findings remain confirmed for M11; awaiting independent verification (Reviewer A, B, H, K).",
+          "commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_verification",
+          "release_ready_status": false,
+          "resolved_findings": [
+            "M8-B1A-002",
+            "M8-B1A-003",
+            "M8-B1A-004",
+            "M8-B1A-007",
+            "M8-B1A-008",
+            "M8-B1A-009",
+            "M8-B1A-011",
+            "M8-B1A-012",
+            "M8-B1A-014",
+            "M8-B1A-016",
+            "M8-B1A-017",
+            "M8-B1A-018",
+            "M8-B1B-001",
+            "M8-B1B-002",
+            "M8-B1B-008",
+            "M8-B1B-009",
+            "M8-B1B-010",
+            "M8-B1B-011",
+            "M8-B1B-012",
+            "M8-B1B-013",
+            "M8-B1B-014",
+            "M8-B1B-015",
+            "M8-B1B-017",
+            "M8-B1B-019",
+            "V11-CLOUD-001",
+            "V11-CLOUD-012",
+            "V11-CLOUD-013",
+            "V11-CLOUD-014",
+            "V11-CLOUD-015"
+          ],
+          "wave3_pair_resolutions": [
+            "PAIR-I-01",
+            "PAIR-I-02",
+            "PAIR-I-03",
+            "PAIR-I-04",
+            "PAIR-I-05",
+            "PAIR-I-06",
+            "PAIR-I-07",
+            "PAIR-I-08",
+            "PAIR-I-09",
+            "PAIR-I-10"
+          ]
         },
         "WP-M10-02": {
-          "status": "pending",
+          "status": "awaiting_verification",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "note": "Prerequisites (WP-M9-05-CTRL, WP-M10-AGY-01) satisfied; UNLOCKED on rev/m10-math-didactics."
+          "note": "Completed Band II (00_frontmatter, ch11-ch22, appE_band2*, appE_band2_p1*) math/algorithmic deepening in bfd5b6e (bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba); resolved all 32 non-visual Band II / appE_band2 confirmed findings (26 M8-B2* + 6 V11-CLOUD-009..011/016..018) plus Wave-3 pair-review fixes PAIR-II-01..11; 11 Band II visual_engineering findings remain confirmed for M11; awaiting independent verification (Reviewer A, C, D, K).",
+          "commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_verification",
+          "release_ready_status": false,
+          "resolved_findings": [
+            "M8-B2A-001",
+            "M8-B2A-002",
+            "M8-B2A-003",
+            "M8-B2A-004",
+            "M8-B2A-005",
+            "M8-B2A-006",
+            "M8-B2A-007",
+            "M8-B2A-011",
+            "M8-B2A-012",
+            "M8-B2A-013",
+            "M8-B2A-014",
+            "M8-B2A-015",
+            "M8-B2A-017",
+            "M8-B2B-001",
+            "M8-B2B-002",
+            "M8-B2B-004",
+            "M8-B2B-005",
+            "M8-B2B-007",
+            "M8-B2B-008",
+            "M8-B2B-009",
+            "M8-B2B-012",
+            "M8-B2B-013",
+            "M8-B2B-015",
+            "M8-B2B-017",
+            "M8-B2B-018",
+            "M8-B2B-020",
+            "V11-CLOUD-009",
+            "V11-CLOUD-010",
+            "V11-CLOUD-011",
+            "V11-CLOUD-016",
+            "V11-CLOUD-017",
+            "V11-CLOUD-018"
+          ],
+          "wave3_pair_resolutions": [
+            "PAIR-II-01",
+            "PAIR-II-02",
+            "PAIR-II-03",
+            "PAIR-II-04",
+            "PAIR-II-05",
+            "PAIR-II-06",
+            "PAIR-II-07",
+            "PAIR-II-08",
+            "PAIR-II-09",
+            "PAIR-II-10",
+            "PAIR-II-11"
+          ]
         },
         "WP-M10-03": {
           "status": "pending",
@@ -651,9 +749,18 @@
       "implementation_status": "m9_completed_m10_unlocked",
       "local_verification_status": "m9_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T01:23:15Z",
+      "git_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+      "current_milestone": "M10",
+      "next_executable_task": "WP-M10-01, WP-M10-02, WP-M10-03 (prerequisites satisfied & unlocked on rev/m10-math-didactics)",
+      "implementation_status": "m9_completed_m10_unlocked",
+      "local_verification_status": "m9_verified_locally_open_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
+  "last_reconciled_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "awaiting_verification",
