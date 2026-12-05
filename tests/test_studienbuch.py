@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 import shutil
 import tempfile
 import unittest
@@ -150,3 +151,624 @@ class TextbookTests(unittest.TestCase):
             out_zip = Path(tmp) / "sample.zip"
             book._write_entries_zip(out_zip, {"hello.txt": (b"world\n", 8)})
             self.assertEqual(stat.S_IMODE(out_zip.stat().st_mode), 0o644)
+
+    def test_latex_static_tabular_and_macro_guards(self):
+        tex_files = sorted(book.BOOK.rglob("*.tex"))
+        self.assertGreater(len(tex_files), 0)
+        cleaned = {tf: _strip_tex_comments_and_verbatim(tf.read_text(encoding="ascii")) for tf in tex_files}
+
+        # 1. Macros whose expansion starts with ^ or _ must never follow ^ or _
+        sup_sub_macros: set[str] = set()
+        macro_def_re = re.compile(
+            r"\\(?:providecommand|newcommand|renewcommand)\*?\{\\([a-zA-Z]+)\}"
+        )
+        for tf in tex_files:
+            txt = cleaned[tf]
+            for m in macro_def_re.finditer(txt):
+                p = m.end()
+                while p < len(txt) and txt[p] == "[":
+                    eb = txt.find("]", p)
+                    if eb == -1:
+                        break
+                    p = eb + 1
+                p = _skip_ws(txt, p)
+                body, _ = _read_braced(txt, p)
+                if body is not None and body.strip().startswith(("^", "_")):
+                    sup_sub_macros.add(m.group(1))
+        self.assertIn("transpose", sup_sub_macros)
+
+        macro_clashes: list[str] = []
+        sup_sub_use_re = re.compile(r"(?<!\\)([\^_])\s*\\([a-zA-Z]+)")
+        double_sup_re = re.compile(r"\\(?:transpose|inv)\s*[\^_']")
+        for tf in tex_files:
+            txt = cleaned[tf]
+            rel = tf.relative_to(book.ROOT).as_posix()
+            for m in sup_sub_use_re.finditer(txt):
+                if m.group(2) in sup_sub_macros:
+                    macro_clashes.append(f"{rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+            for m in double_sup_re.finditer(txt):
+                macro_clashes.append(f"{rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+        self.assertEqual(macro_clashes, [])
+
+        # 2. Tabular / tabularx / longtable / array column bounds & row termination
+        table_begin_re = re.compile(r"\\begin\{(tabular|tabularx|longtable|array)\}")
+        table_errors: list[str] = []
+        for tf in tex_files:
+            if tf == book.CANONICAL / "preamble.tex":
+                continue
+            txt = cleaned[tf]
+            rel = tf.relative_to(book.ROOT).as_posix()
+            for m in table_begin_re.finditer(txt):
+                env = m.group(1)
+                p = _skip_ws(txt, m.end())
+                if p < len(txt) and txt[p] == "[":
+                    eb = txt.find("]", p)
+                    if eb != -1:
+                        p = _skip_ws(txt, eb + 1)
+                if env == "tabularx":
+                    _, p = _read_braced(txt, p)
+                    p = _skip_ws(txt, p)
+                    if p < len(txt) and txt[p] == "[":
+                        eb = txt.find("]", p)
+                        if eb != -1:
+                            p = _skip_ws(txt, eb + 1)
+                spec, body_start = _read_braced(txt, p)
+                if spec is None:
+                    table_errors.append(f"{rel}:{_line_of(txt, m.start())}: unparsed {env} spec")
+                    continue
+                ncols = _parse_colspec(spec)
+                body_end = _find_matching_env_end(txt, env, body_start)
+                if body_end == -1:
+                    table_errors.append(f"{rel}:{_line_of(txt, m.start())}: unclosed {env}")
+                    continue
+                body = txt[body_start:body_end]
+                base_line = _line_of(txt, body_start) - 1
+                for row_str, end_off in _split_table_rows(body):
+                    r_stripped = row_str.strip()
+                    if not r_stripped or _RULE_ONLY_RE.match(r_stripped):
+                        continue
+                    ln = base_line + body[:end_off].count("\n") + 1
+                    stripped_lead = re.sub(
+                        r"^(?:\\(?:toprule|midrule|bottomrule|hline|cline\{[^}]*\}|"
+                        r"cmidrule(?:\([^)]*\))?\{[^}]*\}|addlinespace(?:\[[^\]]*\])?|"
+                        r"endfirsthead|endhead|endfoot|endlastfoot)\s*)+",
+                        "",
+                        r_stripped,
+                    )
+                    if re.search(r"\\(?:bottomrule|midrule|hline|cline|cmidrule)\b", stripped_lead):
+                        table_errors.append(f"{rel}:{ln}: missing \\\\ before table rule")
+                    span, mc_spans = _count_row_cells(r_stripped)
+                    if any(s < 1 or s > ncols for s in mc_spans) or span > ncols:
+                        table_errors.append(
+                            f"{rel}:{ln}: {env} overflow ncols={ncols} span={span} mc={mc_spans}"
+                        )
+        self.assertEqual(table_errors, [])
+
+        # 3. Balanced \begin/\end environments and { } braces
+        env_tag_re = re.compile(r"\\(begin|end)\{([^}]+)\}")
+        balance_errors: list[str] = []
+        for tf in tex_files:
+            txt = cleaned[tf]
+            rel = tf.relative_to(book.ROOT).as_posix()
+            stack: list[tuple[str, int]] = []
+            for m in env_tag_re.finditer(txt):
+                kind, env = m.group(1), m.group(2)
+                ln = _line_of(txt, m.start())
+                if kind == "begin":
+                    stack.append((env, ln))
+                elif not stack:
+                    balance_errors.append(f"{rel}:{ln}: extra \\end{{{env}}}")
+                elif stack[-1][0] != env:
+                    balance_errors.append(
+                        f"{rel}:{ln}: \\end{{{env}}} does not match \\begin{{{stack[-1][0]}}} at {stack[-1][1]}"
+                    )
+                    break
+                else:
+                    stack.pop()
+            for env, ln in stack:
+                balance_errors.append(f"{rel}:{ln}: unclosed \\begin{{{env}}}")
+
+            depth = 0
+            i = 0
+            n = len(txt)
+            while i < n:
+                ch = txt[i]
+                if ch == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth < 0:
+                        balance_errors.append(f"{rel}:{_line_of(txt, i)}: extra '}}'")
+                        break
+                i += 1
+            if depth > 0:
+                balance_errors.append(f"{rel}: {depth} unclosed '{{'")
+        self.assertEqual(balance_errors, [])
+
+    def test_latex_static_assets_citations_and_crossrefs(self):
+        tex_files = sorted(book.BOOK.rglob("*.tex"))
+        cleaned = {tf: _strip_tex_comments_and_verbatim(tf.read_text(encoding="ascii")) for tf in tex_files}
+
+        # 1. Every \includegraphics and \bookfigure target exists on disk
+        fig_dirs = [
+            book.ROOT,
+            book.BOOK,
+            book.CANONICAL / "band1",
+            book.CANONICAL / "band2",
+            book.CANONICAL / "band3",
+            book.FIGURES / "band1",
+            book.FIGURES / "band2",
+            book.FIGURES / "band3",
+            book.FIGURES / "common",
+        ]
+        inc_re = re.compile(r"\\includegraphics(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}")
+        bookfig_re = re.compile(r"\\bookfigure(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}")
+        missing_assets: list[str] = []
+        for tf in tex_files:
+            if tf == book.CANONICAL / "preamble.tex":
+                continue
+            txt = cleaned[tf]
+            rel = tf.relative_to(book.ROOT).as_posix()
+            for pat in (inc_re, bookfig_re):
+                for m in pat.finditer(txt):
+                    target = m.group(1).strip()
+                    if not _figure_asset_exists(fig_dirs, target):
+                        missing_assets.append(f"{rel}:{_line_of(txt, m.start())}: {target}")
+        self.assertEqual(missing_assets, [])
+
+        # 2. BibTeX keys per volume master
+        bib_keys: dict[str, set[str]] = {}
+        bib_entry_re = re.compile(r"^\s*@[a-zA-Z]+\s*\{\s*([^,\s]+)\s*,", re.MULTILINE)
+        for bf in sorted(book.CANONICAL.glob("bib_*.bib")):
+            btxt = bf.read_text(encoding="ascii")
+            bib_keys[bf.name] = set(bib_entry_re.findall(btxt))
+
+        volumes = _canonical_volume_inputs()
+        volume_bibs = {
+            "band1": bib_keys["bib_core.bib"],
+            "band2": bib_keys["bib_core.bib"] | bib_keys["bib_band2.bib"],
+            "band3": bib_keys["bib_core.bib"] | bib_keys["bib_band2.bib"] | bib_keys["bib_band3.bib"],
+            "gesamtausgabe": bib_keys["bib_core.bib"] | bib_keys["bib_band2.bib"] | bib_keys["bib_band3.bib"],
+        }
+        cite_re = re.compile(
+            r"\\(?:cite|citep|citet|citealt|citealp|citeauthor|citeyear|nocite)\*?(?:\s*\[[^\]]*\])*\s*\{([^}]+)\}"
+        )
+        missing_cites: list[str] = []
+        for vname, vfiles in volumes.items():
+            vbib = volume_bibs[vname]
+            for vf in vfiles:
+                txt = cleaned[vf]
+                rel = vf.relative_to(book.ROOT).as_posix()
+                for m in cite_re.finditer(txt):
+                    for key in m.group(1).split(","):
+                        k = key.strip()
+                        if k and k not in vbib:
+                            missing_cites.append(f"[{vname}] {rel}:{_line_of(txt, m.start())}: {k}")
+        self.assertEqual(missing_cites, [])
+
+        # 3. Cross-references and duplicate labels per volume master
+        all_labels: set[str] = set()
+        for tf in tex_files:
+            if tf == book.CANONICAL / "preamble.tex":
+                continue
+            for lbl, _ in _extract_tex_labels(cleaned[tf]):
+                all_labels.add(lbl)
+
+        ref_re = re.compile(
+            r"\\(?:ref|eqref|pageref|glref|abbref|tabref|kapref|abschnref|algref|bspref|defref|satzref|aufgref)\{([^}]+)\}"
+        )
+        volref_re = re.compile(r"\\volref(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}\s*\{([^}]+)\}")
+        loes_re = re.compile(r"\\loesungsverweis(?:\s*\[([^\]]*)\])?\s*\{([^}]+)\}")
+        band_ids = {"band1": "I", "band2": "II", "band3": "III", "gesamtausgabe": "ALL"}
+
+        ref_errors: list[str] = []
+        for vname, vfiles in volumes.items():
+            labels: dict[str, str] = {}
+            for vf in vfiles:
+                if vf == book.CANONICAL / "preamble.tex":
+                    continue
+                rel = vf.relative_to(book.ROOT).as_posix()
+                for lbl, ln in _extract_tex_labels(cleaned[vf]):
+                    if lbl in labels:
+                        ref_errors.append(f"[{vname}] duplicate \\label{{{lbl}}} at {labels[lbl]} and {rel}:{ln}")
+                    else:
+                        labels[lbl] = f"{rel}:{ln}"
+
+            bid = band_ids[vname]
+            for vf in vfiles:
+                if vf == book.CANONICAL / "preamble.tex":
+                    continue
+                txt = cleaned[vf]
+                rel = vf.relative_to(book.ROOT).as_posix()
+                for m in ref_re.finditer(txt):
+                    tgt = m.group(1).strip()
+                    if not tgt.startswith("#") and tgt not in labels:
+                        ref_errors.append(f"[{vname}] missing ref {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+                for m in volref_re.finditer(txt):
+                    b, tgt = m.group(1).strip(), m.group(2).strip()
+                    if vname == "gesamtausgabe" or b == bid or tgt in ("app:A", "app:E"):
+                        if tgt not in labels:
+                            ref_errors.append(f"[{vname}] missing volref {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+                    elif tgt not in all_labels:
+                        ref_errors.append(f"[{vname}] missing external volref {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+                for m in loes_re.finditer(txt):
+                    opt_b, tgt = m.group(1), m.group(2).strip()
+                    if opt_b is not None:
+                        tb = opt_b.strip()
+                    elif "sol:III_" in tgt:
+                        tb = "III"
+                    elif "sol:II_" in tgt:
+                        tb = "II"
+                    elif "sol:I_" in tgt:
+                        tb = "I"
+                    else:
+                        tb = bid
+                    if vname == "gesamtausgabe" or tb == bid:
+                        if tgt not in labels:
+                            ref_errors.append(f"[{vname}] missing loesungsverweis {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+                    elif tgt not in all_labels:
+                        ref_errors.append(f"[{vname}] missing external loesungsverweis {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+        self.assertEqual(ref_errors, [])
+
+
+_BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|verbatim)\}")
+_RULE_ONLY_RE = re.compile(
+    r"^(?:\s|\\toprule|\\midrule|\\bottomrule|\\hline|\\cline\{[^}]*\}|"
+    r"\\cmidrule(?:\([^)]*\))?\{[^}]*\}|\\addlinespace(?:\[[^\]]*\])?|"
+    r"\\endfirsthead|\\endhead|\\endfoot|\\endlastfoot|\\kill|"
+    r"\\pagebreak(?:\[\d+\])?|\\newpage)*$"
+)
+_NESTED_ENV_RE = re.compile(r"\\(begin|end)\{([a-zA-Z*]+)\}")
+_MC_RE = re.compile(r"\\multicolumn\s*\{(\d+)\}")
+_LEADING_RULES_MC_RE = re.compile(
+    r"^(?:\\(?:toprule|midrule|bottomrule|hline|cline\{[^}]*\}|"
+    r"cmidrule(?:\([^)]*\))?\{[^}]*\}|endfirsthead|endhead|endfoot|endlastfoot)\s*)*\\multicolumn"
+)
+
+
+def _line_of(text: str, pos: int) -> int:
+    return text.count("\n", 0, pos) + 1
+
+
+def _skip_ws(text: str, pos: int) -> int:
+    n = len(text)
+    while pos < n and text[pos] in " \t\r\n":
+        pos += 1
+    return pos
+
+
+def _read_braced(text: str, pos: int) -> tuple[str | None, int]:
+    if pos >= len(text) or text[pos] != "{":
+        return None, pos
+    depth = 1
+    i = pos + 1
+    n = len(text)
+    while i < n and depth > 0:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[pos + 1 : i], i + 1
+        i += 1
+    return None, pos
+
+
+def _strip_tex_comments_and_verbatim(text: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    in_env: str | None = None
+    while i < n:
+        if in_env is not None:
+            end_tag = f"\\end{{{in_env}}}"
+            pos = text.find(end_tag, i)
+            if pos == -1:
+                out.append("".join("\n" if c == "\n" else " " for c in text[i:]))
+                break
+            out.append("".join("\n" if c == "\n" else " " for c in text[i:pos]))
+            out.append(" " * len(end_tag))
+            i = pos + len(end_tag)
+            in_env = None
+            continue
+        ch = text[i]
+        if ch == "\\":
+            m = _BEGIN_VERB_RE.match(text, i)
+            if m:
+                in_env = m.group(1)
+                out.append(" " * (m.end() - i))
+                i = m.end()
+                continue
+            if text.startswith("\\verb", i) and i + 5 < n and not text[i + 5].isalpha():
+                j = i + 5
+                if j < n and text[j] == "*":
+                    j += 1
+                if j < n:
+                    delim = text[j]
+                    j += 1
+                    end = text.find(delim, j)
+                    nl = text.find("\n", j)
+                    if end != -1 and (nl == -1 or end < nl):
+                        j = end + 1
+                    else:
+                        j = nl if nl != -1 else n
+                    out.append(" " * (j - i))
+                    i = j
+                    continue
+            if i + 1 < n:
+                out.append(text[i : i + 2])
+                i += 2
+                continue
+        if ch == "%":
+            nl = text.find("\n", i)
+            if nl == -1:
+                out.append(" " * (n - i))
+                break
+            out.append(" " * (nl - i))
+            i = nl
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _parse_colspec(spec: str) -> int:
+    count = 0
+    i = 0
+    n = len(spec)
+    while i < n:
+        ch = spec[i]
+        if ch in " \t\r\n|":
+            i += 1
+        elif ch in "@!><":
+            i = _skip_ws(spec, i + 1)
+            if i < n and spec[i] == "{":
+                _, i = _read_braced(spec, i)
+        elif ch == "*":
+            i = _skip_ws(spec, i + 1)
+            rep_s, i = _read_braced(spec, i)
+            i = _skip_ws(spec, i)
+            sub_s, i = _read_braced(spec, i)
+            if rep_s is not None and sub_s is not None:
+                count += int(rep_s.strip()) * _parse_colspec(sub_s)
+        elif ch in "pmb":
+            i = _skip_ws(spec, i + 1)
+            if i < n and spec[i] == "{":
+                _, i = _read_braced(spec, i)
+            count += 1
+        elif ch in "lcrX":
+            count += 1
+            i += 1
+        elif ch == "{":
+            _, i = _read_braced(spec, i)
+        else:
+            i += 1
+    return count
+
+
+def _find_matching_env_end(text: str, env: str, start_pos: int) -> int:
+    pat = re.compile(rf"\\(begin|end)\{{{re.escape(env)}\}}")
+    depth = 1
+    for m in pat.finditer(text, start_pos):
+        depth += 1 if m.group(1) == "begin" else -1
+        if depth == 0:
+            return m.start()
+    return -1
+
+
+def _split_table_rows(body: str) -> list[tuple[str, int]]:
+    rows: list[tuple[str, int]] = []
+    cur: list[str] = []
+    i = 0
+    n = len(body)
+    brace_depth = 0
+    env_depth = 0
+    while i < n:
+        ch = body[i]
+        if ch == "\\" and i + 1 < n:
+            if body[i + 1] == "\\":
+                if brace_depth == 0 and env_depth == 0:
+                    j = i + 2
+                    j_ws = _skip_ws(body, j)
+                    if j_ws < n and body[j_ws] == "[":
+                        eb = body.find("]", j_ws)
+                        if eb != -1:
+                            j = eb + 1
+                    rows.append(("".join(cur), i))
+                    cur = []
+                    i = j
+                    continue
+                cur.append("\\\\")
+                i += 2
+                continue
+            m_env = _NESTED_ENV_RE.match(body, i)
+            if m_env:
+                if m_env.group(1) == "begin":
+                    env_depth += 1
+                else:
+                    env_depth = max(0, env_depth - 1)
+                cur.append(m_env.group(0))
+                i = m_env.end()
+                continue
+            cur.append(body[i : i + 2])
+            i += 2
+            continue
+        if ch == "{":
+            brace_depth += 1
+        elif ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+        cur.append(ch)
+        i += 1
+    if "".join(cur).strip():
+        rows.append(("".join(cur), n))
+    return rows
+
+
+def _count_row_cells(row_str: str) -> tuple[int, list[int]]:
+    cells: list[str] = []
+    cur: list[str] = []
+    i = 0
+    n = len(row_str)
+    brace_depth = 0
+    env_depth = 0
+    while i < n:
+        ch = row_str[i]
+        if ch == "\\" and i + 1 < n:
+            m_env = _NESTED_ENV_RE.match(row_str, i)
+            if m_env:
+                if m_env.group(1) == "begin":
+                    env_depth += 1
+                else:
+                    env_depth = max(0, env_depth - 1)
+                cur.append(m_env.group(0))
+                i = m_env.end()
+                continue
+            cur.append(row_str[i : i + 2])
+            i += 2
+            continue
+        if ch == "{":
+            brace_depth += 1
+        elif ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+        elif ch == "&" and brace_depth == 0 and env_depth == 0:
+            cells.append("".join(cur))
+            cur = []
+            i += 1
+            continue
+        cur.append(ch)
+        i += 1
+    cells.append("".join(cur))
+    total_span = 0
+    mc_spans: list[int] = []
+    for cell in cells:
+        cs = cell.strip()
+        m_mc = _MC_RE.search(cs)
+        if m_mc and (cs.startswith("\\multicolumn") or _LEADING_RULES_MC_RE.match(cs)):
+            span = int(m_mc.group(1))
+            mc_spans.append(span)
+            total_span += span
+        else:
+            total_span += 1
+    return total_span, mc_spans
+
+
+def _figure_asset_exists(fig_dirs: list[Path], target: str) -> bool:
+    for d in fig_dirs:
+        cand = d / target
+        if cand.is_file():
+            return True
+        if not cand.suffix:
+            for ext in (".pdf", ".png", ".jpg", ".jpeg", ".eps"):
+                if (d / (target + ext)).is_file():
+                    return True
+    return False
+
+
+def _extract_tex_labels(txt: str) -> list[tuple[str, int]]:
+    labels: list[tuple[str, int]] = []
+    for m in re.finditer(r"\\label\{([^}]+)\}", txt):
+        labels.append((m.group(1).strip(), _line_of(txt, m.start())))
+    for m in re.finditer(r"\\bookfigure\b", txt):
+        p = _skip_ws(txt, m.end())
+        if p < len(txt) and txt[p] == "[":
+            depth = 1
+            p += 1
+            while p < len(txt) and depth > 0:
+                if txt[p] == "[":
+                    depth += 1
+                elif txt[p] == "]":
+                    depth -= 1
+                p += 1
+        lbl = None
+        for _ in range(3):
+            p = _skip_ws(txt, p)
+            lbl, p = _read_braced(txt, p)
+        if lbl is not None:
+            labels.append((lbl.strip(), _line_of(txt, m.start())))
+    return labels
+
+
+def _canonical_volume_inputs() -> dict[str, list[Path]]:
+    canon = book.CANONICAL
+    masters = book.MASTERS
+    app = canon / "appendices"
+    common = [canon / "preamble.tex", canon / "notation.tex", canon / "notation_core.tex"]
+    band1 = (
+        [masters / "band1_grundlagen.tex", *common, canon / "band1" / "00_frontmatter.tex"]
+        + sorted((canon / "band1").glob("ch*.tex"))
+        + [
+            app / "appA_notation_glossar.tex",
+            app / "appE_loesungen.tex",
+            app / "appE_band1_loesungen.tex",
+            app / "appE_band1_p1_loesungen.tex",
+        ]
+    )
+    band2 = (
+        [
+            masters / "band2_solvertechnik.tex",
+            *common,
+            canon / "notation_band2.tex",
+            canon / "band2" / "00_frontmatter.tex",
+        ]
+        + sorted((canon / "band2").glob("ch*.tex"))
+        + [
+            app / "appA_notation_glossar.tex",
+            app / "appE_band2_loesungen.tex",
+            app / "appE_band2_p1_loesungen.tex",
+        ]
+    )
+    band3 = (
+        [
+            masters / "band3_anwendungen.tex",
+            *common,
+            canon / "notation_band2.tex",
+            canon / "notation_band3.tex",
+            canon / "band3" / "00_frontmatter.tex",
+        ]
+        + sorted((canon / "band3").glob("ch*.tex"))
+        + [
+            app / "appA_notation_glossar.tex",
+            app / "appB_argesim_katalog_migration.tex",
+            app / "appC_beweise_vertraege.tex",
+            app / "appD_neural_operators_tabellen.tex",
+            app / "appE_band3_loesungen.tex",
+            app / "appE_band3_p1_loesungen.tex",
+            app / "appF_literatur_und_rechenstand.tex",
+        ]
+    )
+    gesamt = (
+        [
+            masters / "gesamtausgabe.tex",
+            *common,
+            canon / "notation_band2.tex",
+            canon / "notation_band3.tex",
+            canon / "band1" / "00_frontmatter.tex",
+            canon / "band2" / "00_frontmatter.tex",
+            canon / "band3" / "00_frontmatter.tex",
+        ]
+        + sorted((canon / "band1").glob("ch*.tex"))
+        + sorted((canon / "band2").glob("ch*.tex"))
+        + sorted((canon / "band3").glob("ch*.tex"))
+        + [
+            app / "appA_notation_glossar.tex",
+            app / "appB_argesim_katalog_migration.tex",
+            app / "appC_beweise_vertraege.tex",
+            app / "appD_neural_operators_tabellen.tex",
+            app / "appE_loesungen.tex",
+            app / "appE_band1_loesungen.tex",
+            app / "appE_band1_p1_loesungen.tex",
+            app / "appE_band2_loesungen.tex",
+            app / "appE_band2_p1_loesungen.tex",
+            app / "appE_band3_loesungen.tex",
+            app / "appE_band3_p1_loesungen.tex",
+            app / "appF_literatur_und_rechenstand.tex",
+        ]
+    )
+    return {"band1": band1, "band2": band2, "band3": band3, "gesamtausgabe": gesamt}
