@@ -5,10 +5,10 @@
   "admission": {
     "admitted": true,
     "task_kind": "light",
-    "effective_state": "ORANGE",
-    "raw_state": "ORANGE",
+    "effective_state": "YELLOW",
+    "raw_state": "YELLOW",
     "limits": {
-      "max_workers": 1,
+      "max_workers": 2,
       "max_light_tasks": 1,
       "max_heavy_tasks": 0
     },
@@ -17,8 +17,9 @@
       "light_tasks": 0,
       "heavy_tasks": 0
     },
-    "reason": "admitted light (0/1 active in ORANGE)",
+    "reason": "admitted light (0/1 active in YELLOW)",
     "safer_state_elapsed_seconds": 0.0,
+    "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "dry_run": false,
     "would_admit": true
   },
@@ -30,10 +31,10 @@
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -42,8 +43,9 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
@@ -61,14 +63,14 @@
     "G-DID-02": {
       "gate_id": "G-DID-02",
       "title": "Mathematical Reconstruction (W03 + /boost)",
-      "status": "FAIL",
+      "status": "PASS",
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -77,29 +79,20 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
       "checks": {
         "w03": {
-          "status": "pending_reconstruction",
-          "reconstructions_loaded": 0,
-          "pending_central_proofs": [
-            "PROOF-01",
-            "PROOF-02",
-            "PROOF-03",
-            "PROOF-04",
-            "PROOF-05",
-            "PROOF-06",
-            "PROOF-07"
-          ]
+          "status": "pass",
+          "reconstructions_loaded": 7,
+          "pending_central_proofs": []
         }
       },
-      "errors": [
-        "W03 status=pending_reconstruction pending=['PROOF-01', 'PROOF-02', 'PROOF-03', 'PROOF-04', 'PROOF-05', 'PROOF-06', 'PROOF-07']"
-      ]
+      "errors": []
     },
     "G-DID-03": {
       "gate_id": "G-DID-03",
@@ -108,10 +101,10 @@
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -120,8 +113,9 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
@@ -136,14 +130,14 @@
     "G-DID-04": {
       "gate_id": "G-DID-04",
       "title": "Leitbeispiel Continuity (W02 across LB-01..LB-09)",
-      "status": "FAIL",
+      "status": "PASS",
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -152,22 +146,30 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
       "checks": {
         "w02": {
-          "status": "gap_detected",
-          "complete_threads": 1,
-          "specs_loaded": []
+          "status": "pass",
+          "complete_threads": 9,
+          "specs_loaded": [
+            "LB-01",
+            "LB-02",
+            "LB-03",
+            "LB-04",
+            "LB-05",
+            "LB-06",
+            "LB-07",
+            "LB-08",
+            "LB-09"
+          ]
         }
       },
-      "errors": [
-        "Missing canonical 15-field specs for: ['LB-01', 'LB-02', 'LB-03', 'LB-04', 'LB-05', 'LB-06', 'LB-07', 'LB-08', 'LB-09']",
-        "Leitbeispiel continuity incomplete: 1/9"
-      ]
+      "errors": []
     },
     "G-DID-05": {
       "gate_id": "G-DID-05",
@@ -176,10 +178,10 @@
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -188,8 +190,9 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
@@ -211,10 +214,10 @@
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -223,8 +226,9 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
@@ -257,10 +261,10 @@
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -269,8 +273,9 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },
@@ -300,10 +305,10 @@
       "admission": {
         "admitted": true,
         "task_kind": "light",
-        "effective_state": "ORANGE",
-        "raw_state": "ORANGE",
+        "effective_state": "YELLOW",
+        "raw_state": "YELLOW",
         "limits": {
-          "max_workers": 1,
+          "max_workers": 2,
           "max_light_tasks": 1,
           "max_heavy_tasks": 0
         },
@@ -312,8 +317,9 @@
           "light_tasks": 0,
           "heavy_tasks": 0
         },
-        "reason": "admitted light (0/1 active in ORANGE)",
+        "reason": "admitted light (0/1 active in YELLOW)",
         "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
         "dry_run": false,
         "would_admit": true
       },

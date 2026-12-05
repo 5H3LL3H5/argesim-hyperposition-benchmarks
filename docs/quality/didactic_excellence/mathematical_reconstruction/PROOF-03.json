@@ -1,0 +1,60 @@
+{
+  "proof_id": "PROOF-03",
+  "chapter_id": "I.8, II.4",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "claude-opus-5-5-high",
+  "premises_used": [
+    "Pendulum (I.8 L90-98, II.4 L92-100): M=mI, constraint force -lambda q, g(q)=(q^Tq-l^2)/2, G=q^T, lambda in N/m, lambda~=lambda/m in s^-2.",
+    "General RATTLE (I.8 L214-219, II.4 L127-134): regular M, holonomic g(q)=0 in R^m, G=dg/dq, position multiplier lambda_{n+1/2}, velocity multiplier mu_{n+1}.",
+    "Consistent step input g(q_n)=0, G(q_n)v_n=0 (Satz I.8 L226); branch alpha=+sqrt(l^2-b^Tb) requires l^2-b^Tb>0 (I.8 L228, L324; II.4 L147, L352).",
+    "Baumgarte with critical damping alpha_B=beta_B=1/T_B>0 (I.8 L132-137, II.4 L114-121); RK stability polynomial R(z)=sum c_k z^k.",
+    "Free rotor a=0, l=1, |v|=1 for the phase analysis (I.8 L242-248, II.4 L147); C07 pin data L1=1.0 m, L2=0.3 m (II.4 L150).",
+    "Symplecticity and global order 2 of RATTLE are cited (andersen1983rattle, hairer1996stiff), not proven in the text."
+  ],
+  "derived_steps": [
+    "Index: gdot=q^Tv; gddot=v^Tv+q^Ta-(lambda/m)q^Tq; d(gddot)/dlambda=-l^2/m!=0, so lambdadot needs a 3rd derivative: index 3. C13 Schur G M^-1 G^T=(xl-xc)^2/mc+r^2/ml>=r^2/ml; static lambda=m_l g/r=196.2 OK.",
+    "Baumgarte: roots -a+-sqrt(a^2-b^2); critical g=(g0+(gd0+g0/T)t)e^(-t/T); T e'=(-I+N)e, N^2=0; R(xB)=R(-x)I+xR'(-x)N exact; R^n has term n R^(n-1) x R' N, so linear growth at |R|=1; x4 solves x^3-4x^2+12x-24=0, about 2.7853.",
+    "RATTLE elimination: q_{n+1}=a*-(h^2/2)M^-1 G_n^T lambda; v_{n+1}=w-(h/2)M^-1 G_{n+1}^T mu. Pendulum: q_{n+1}=b+alpha n, b perp n, so |q|^2=b^Tb+alpha^2=l^2 exactly; mu enters linearly, so q^Tv=0 exactly.",
+    "Reversibility: start from (q_{n+1},v_{n+1}) with step -h. lambda'=mu reproduces v_{n+1/2} and q'=q_n; mu'=lambda gives v_n. The + branch is consistent because q_{n+1}^Tq_n>0 (step angle <pi/2). Needs a consistent (q_n,v_n).",
+    "Rotor: q_n=(1,0), v_n=(0,s), z=hs, c=sqrt(1-z^2); q1=(c,z), t=(-z,c), t^Tw=-s(c-1)+cs=s. So speed is preserved exactly and each step advances arcsin z. The text asserts |b|=h|v| per step without this check.",
+    "Phase bound: arcsin z - z = int_0^z((1-u^2)^-1/2 - 1)du <= z^3/(6(1-z^2)^1.5) via MVT on (1-s)^-1/2 with sigma<z^2. n=10, z=0.1: 1.674212e-3 <= 1.69198e-3; n=20, z=0.05: 4.17137e-4; ratio 4.0136, i.e. O(h^2).",
+    "Worked steps recomputed: I.8 L267-297 a*=(1,0.15095), q1x=0.98854140, w=(-0.11458601,1.019), q1^Tw=0.04054504, v1=(-0.15466646,1.01287973). II.4 L223-246: lambda~0=7.936718, q1, w, v1=(0.187546,0.213818). All match.",
+    "C07: at pin contact v is continuous and perpendicular to the string, so L1*om-=L2*om+, om+=(10/3)om-. Under the new g, q_rel^Tv+=0 holds automatically; lambda~+=(v^Tv+q_rel^Ta)/L2^2. Baumgarte lambda formula (II.4 L118) verified."
+  ],
+  "edge_cases_checked": [
+    "Singular G M^-1 G^T: pendulum gives l^2/m, C13 gives >=r^2/m_l; neither is ever singular. P2: general RATTLE (I.8 L214, II.4 L127) does not state that G must have full row rank or that M must be SPD; a regular but indefinite M can make G M^-1 G^T singular.",
+    "P2: for general g the position equation g(a*-(h^2/2)M^-1 G_n^T lambda)=0 needs Newton with the Schur matrix G(q_{n+1})M^-1 G(q_n)^T. The text does not give it (II.4 L135 elides it as '...') and does not state the IFT solvability condition for small h.",
+    "P2: Satz I.8 L239 and Merksatz II.4 L357 claim machine-precision constraints. True for the closed-form pendulum (re-projected every step, no accumulation). Iterative RATTLE only reaches Newton tolerance, so symplecticity and reversibility hold only up to tol.",
+    "P2: non-constant M(q) not covered. The velocity form with a=M^-1F is symplectic only for constant M; M(q) needs the momentum form (implicit generalized leapfrog). The constant-M assumption should be stated explicitly.",
+    "P2: II.4 L135 derives symplecticity from the symmetric half-step structure. That is a non sequitur (symmetry does not imply symplecticity); the real reason is composition of constrained symplectic Euler with its adjoint. The conclusion is still true.",
+    "Discriminant l^2-b^Tb<=0 is handled by abort (I.8 L324, II.4 L352). Rotor gives h_max=l/|v|; start from rest at (l,0) gives h_max=sqrt(2l/g) (Ex II.4.4b), consistent. The reversal branch stays valid.",
+    "P3: I.8 L139 calls e=(g,T_B gdot) dimensionless, but both components are in m^2. I.8 L115 uses l^2 instead of q^Tq (inconsistent off the manifold; II.4 L118 uses q^Tq). I.8 L250 says 'many revolutions' but 38 steps of 0.08 s is about 3 s.",
+    "P3 notation: a_* is a position but clashes with acceleration a(q); g means both constraint and gravity (II.4 L215, L292); multipliers lambda_n,mu_n (II.4) vs lambda_{n+1/2},mu_{n+1} (I.8); Leitfrage I.8 L12 overstates exact energy preservation."
+  ],
+  "citations": [
+    "book/canonical/band1/ch08_dae_zwangsbedingungen.tex L90-117 (index-3 pendulum, eq:I_8_pend_acc_constraint), L126-156 (drift, Baumgarte, eq:I_8_baumgarte_jordan)",
+    "book/canonical/band1/ch08_dae_zwangsbedingungen.tex L161-195 (C13 cable DAE, eq:I_8_c13_lambda, static lambda=196.2 N/m)",
+    "book/canonical/band1/ch08_dae_zwangsbedingungen.tex L200-248 (Stoermer-Verlet, general RATTLE, satz:I_8_rattle, phase bound)",
+    "book/canonical/band1/ch08_dae_zwangsbedingungen.tex L261-298 (bsp:I_8_rattle_hand), L315-330 (alg:I_8_rattle), L421-439 (Ex I.8.3, I.8.4)",
+    "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex L92-148 (eq:II_4_pendel_index3 to eq:II_4_rattle_v, eq:II_4_baumgarte, eq:II_4_baumgarte_jordan)",
+    "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex L150 (C07 pin reset), L152-195 (C13 Schur complement, eq:II_4_c13_invariant)",
+    "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex L213-248 (bsp:II_4_init_rattle), L347-358 (Fehlerquellen, Merksatz)",
+    "book/canonical/notation_core.tex L84-90 (convec, conjac, lagmul, baumgartealpha/beta). No git commit hash is available in the blind workspace."
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": true,
+  "boost_resolution_status": "resolved",
+  "dispute_note": "No P0/P1 errors found. The index 3->2->1 reduction, the Baumgarte Jordan-block expansion, RATTLE exact constraint satisfaction, time symmetry and the O(h^2) rotor phase bound were all reconstructed and hold, and every number in both worked examples matched. Symplecticity and order 2 are cited, not proven (acceptable). There are five P2 findings: unstated SPD-M/full-rank-G and constant-M assumptions, no Newton-Schur system for general g, the machine-precision claim generalized to iterative RATTLE, and the symmetry-implies-symplecticity non sequitur in II.4 L135. P3 notation, unit and wording remarks are listed in edge_cases_checked.",
+  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
+  "agy_conversation_id": "af1195d6-ed97-43d5-9186-b941aa46277a",
+  "agy_duration_seconds": 202.505844641,
+  "agy_usage": {
+    "input_tokens": 84236,
+    "output_tokens": 22205,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 80678,
+    "total_tokens": 106441
+  },
+  "substantive_evidence_verified": true,
+  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-03"
+}

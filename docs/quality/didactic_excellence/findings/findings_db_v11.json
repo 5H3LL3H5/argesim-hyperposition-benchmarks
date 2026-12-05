@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "db_version": "v11.0-m10-cloud-adjudicated",
-  "generated_utc": "2026-12-05T01:49:02Z",
+  "generated_utc": "2026-12-05T02:50:53Z",
   "reviewed_commit": "a84b939e0b9598293468337d9d98c9029248ac9a",
   "source_shards": {
     "m8_band1_p1": {
@@ -184,8 +184,8 @@
       "software": 1
     },
     "status_counts": {
-      "awaiting_verification": 127,
-      "confirmed": 37
+      "awaiting_verification": 128,
+      "confirmed": 36
     }
   },
   "findings": [
@@ -2606,13 +2606,13 @@
       "category": "mathematical_rigor",
       "severity": "P1",
       "problem": "Cross-document specification discrepancies in Appendix B reference sheets: C07 (line 168) includes damping -(d/m)*omega absent from ch24; C12 (line 197) uses diameter d=1.0 m vs ch24 radius r=0.05 m; C19R (line 238) uses isotropic D=5e-7 m^2/s and 65x33 (dx=0.25 m) vs ch26:161 anisotropic D_x and fig:III_04 dx=8,4,2 m; C21 (line 248) omits the RLC ODEs; and page 150 is blank.",
-      "evidence": "appB:167-168 (page-144.png) specifies C07 with d=0.2 and -(d/m)*omega (missing in ch24:69); appB:197 uses d=1.0 m, a=1.0 m vs ch24:93,348 r=0.05 m; appB:238 (page-146.png) specifies isotropic D=5e-7 m^2/s and 65x33 (dx=0.25 m) vs ch26:161 anisotropic D_x=0.864 m^2/d and c19_task_a default 71x41 (dx=1.0 m); appB:248 omits C21's RLC circuit differential equations and R_2, I_S, U_T values. page-150.png is blank.",
+      "evidence": "appB:167-168 (page-144.png) specifies C07 with d=0.2 and -(d/m)*omega (missing in ch24:69); appB:197 uses d=1.0 m, a=1.0 m vs ch24:93,348 r=0.05 m; appB:238 (page-146.png) specifies isotropic D=5e-7 m^2/s and 65x33 (dx=0.25 m) vs ch26:161 anisotropic D_x=0.864 m^2/d and c19_task_a default 71x41 (dx=1.0 m); appB:248 omits C21's RLC circuit differential equations and R_2, I_S, U_T values. page-150.png is blank. [Fixed at 0689c75 in appB_argesim_katalog_migration.tex:167,197,238,248: reconciled C07 d=0.2 kg/s + d=0 jump variant, C12 catalog vs ex:III_2_3 compact radius variant, C19R isotropic standard vs bsp:III_4_step_bound 20:1 anisotropic variant + 65x33/71x41/{8,4,2}m grids, and added full C21 RLC-diode ODEs/parameters/initial values (i_L(0), u_C(0))=(0,0) and u_0(t)=-sin(2*pi*f*t); page-150 blank PDF layout check deferred to M13 W08 PDF rebuild gate.]",
       "impact_on_learning": "Students using Appendix B as a 'self-contained machine-checkable reference sheet' (appB:10) cannot implement C21 or reconcile parameter variants for C07, C12, and C19R against chapters and Python models.",
       "proposed_correction": "Reconcile C07, C12, and C19R parameters across appB, ch24, ch26, and Python modules (explicitly marking Task variants where grids differ), and add the complete C21 RLC-diode ODEs and parameters to bm:C21.",
       "acceptance_criteria": "Every reference sheet in appB is mathematically self-contained and consistent with its canonical chapter and argesim_benchmarks/models/ module.",
       "verification_method": "W01 + W02 cross-check against argesim_benchmarks/models/*.py.",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
       "verification_commit": null
     },
     {

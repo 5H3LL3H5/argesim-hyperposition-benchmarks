@@ -1,0 +1,61 @@
+{
+  "proof_id": "PROOF-05",
+  "chapter_id": "I.10, III.8",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "claude-opus-5-5-high",
+  "premises_used": [
+    "eq:III_8_coupled_diff (L257-263): constant d_u=0.03, d_v=0.06, kappa=1.25, T=0.4 on (0,1)^2. Both u and v have homogeneous Dirichlet BCs.",
+    "-Delta phi_mn = pi^2(m^2+n^2) phi_mn (L269). Both fields share this eigenbasis, so the PDE splits exactly into 2x2 blocks A_lam (eq:III_8_modal_2x2).",
+    "eq:III_8_strang uses the split D/2-K-D/2 with D=diag(-lam d_u,-lam d_v) and K=kappa[[-1,1],[1,-1]]. The text never defines D or K; I inferred them from H and b (L293).",
+    "satz:III_8_parseval (L70): G is linear, P_K is the orthogonal projection onto K sine modes and P_{N,K} is its estimate from N+1 samples. G_theta is applied on the subspace.",
+    "Parseval (L78-82) needs an orthonormal and complete sine basis of L^2(0,L).",
+    "I.10 (L52-93): 3-point FD Laplacian with homogeneous Dirichlet BCs, discrete sine modes sin(j*theta_m), explicit Euler with r=alpha*h/dx^2.",
+    "Standard symmetric BCH: a time-symmetric composition has only odd powers of h in its logarithm."
+  ],
+  "derived_steps": [
+    "BCH: log(e^{hD/2}e^{hK}e^{hD/2}) = h(D+K) + h^3(-[D,[D,K]]/24 + [K,[K,D]]/12) + O(h^5). Hence S-E = h^3 R + O(h^4), matching L293.",
+    "Commutators: [D,[D,K]] = kappa*lam^2*(d_v-d_u)^2*J and [K,[K,D]] = 2*kappa^2*lam*(d_v-d_u)*diag(1,-1). [D,K]=0 iff d_u=d_v; then delta=0, e^{-kT}cosh(kT)=1-b and Strang is exact.",
+    "e^{TK}=[[1-b,b],[b,1-b]] with b=(1-e^{-2kT})/2, from eigenpairs (1,1)->0 and (1,-1)->-2kappa. With H=e^{TD/2} this confirms eq:III_8_strang.",
+    "A=-sI+B and B^2=omega^2 I give eq:III_8_exact_propagator; -s+/-delta = -kappa-lam*d_u / -kappa-lam*d_v checks out. Reproduced E11=0.535123, E22=0.429927, E12=0.222055 (L341-350).",
+    "ex:III_8_3: S12 = 0.888303*0.316060*0.789081 = 0.22154 (error -5.2e-4). S11=0.53968 (+4.6e-3), S22=0.42586 (-4.1e-3). Signs match R11=kappa^2*lam*dd/6 = -R22 and R12<0.",
+    "Global error: e^{hD/2} and e^{hK} are symmetric NSD, so their 2-norms are <=1. A_lam has s>=omega because s^2-omega^2 = 2*kappa*lam*dbar + lam^2*d_u*d_v >= 0. Telescoping then gives O(T h^2) for fixed lam.",
+    "eq:III_8_error_split is an exact add-subtract identity. Its 3rd term holds as written only for linear G_theta. Kink case: coefficients O(k^-2), tail sum k^-4 ~ K^-3/3, so error O(K^-3/2) (L93) is correct.",
+    "I.10: stencil gives -4 sin^2(theta/2); eigs, r<=1/(2cos^2(pi/2N)) and N=4 bound 0.5858 hold. Space bound t*pi^4/(12N^2) at N=8 times e^{-pi^2/32} = 2.91e-3, vs reported 2.902e-3. FD sine eigvecs keep Strang-FD 2x2-decoupled."
+  ],
+  "edge_cases_checked": [
+    "Large lam: the BCH coefficient grows like kappa*lam^2*dd^2, but the expansion needs T*lam*d_max << 1. True |S-E| decays exponentially and S12/E12 -> 0. ex:III_8_3 'Fehler waechst' should say absolute vs relative error (P2).",
+    "Mode (1,1), T=0.4 is outside the asymptotic regime (T*s=0.86). The leading term T^3*R12 = -1.17e-3 is about 2x the actual -5.2e-4 (P3).",
+    "Commuting case d_u=d_v (Strang exact) is true but never stated. The text does not explicitly say Strang is 2nd order or how local error accumulates into global error (P2 didactic).",
+    "Spatially varying d_u(x): d_u(x)*Delta is not diagonal in the sine basis, so modes couple and the 2x2 decoupling fails. The text says so qualitatively (L199, L468) but gives no estimate (P3).",
+    "Nonlinear G_theta (FNO with GELU): G_theta(P_K-P_{N,K})a must read G_theta(P_K a)-G_theta(P_{N,K} a), bounded by Lip(G_theta)*||(P_K-P_{N,K})a||. The linearity assumption is unstated (P2).",
+    "The Parseval proof uses only orthogonality (Pythagoras). Equality with the tail sum also needs completeness of the sine basis (P3). In ex:III_8_2 the coefficients are in the unnormalized basis; the relative error is unaffected.",
+    "Stiff semidiscrete case: discrete lam_h goes up to 8/dx^2, so the naive global constant scales like dx^-4. Possible order reduction and parabolic smoothing are not discussed (P2).",
+    "DFT example verified (a_hat=(0,-2i,0,2i), y=(1,0,-1,0)). Weight R1=i turns the odd sine into an even cosine and breaks Dirichlet y(0)=0; this fits the FNO boundary warning (P3)."
+  ],
+  "citations": [
+    "book/canonical/band3/ch30_neural_operators.tex L254-293: eq:III_8_coupled_diff, eq:III_8_modal_2x2, eq:III_8_exact_propagator, eq:III_8_strang (D, K undefined; commutator at L293).",
+    "book/canonical/band3/ch30_neural_operators.tex L68-93: satz:III_8_parseval, eq:III_8_error_split, eq:III_8_parseval, proof, O(K^-3/2) kink claim.",
+    "book/canonical/band3/ch30_neural_operators.tex L316-352: bsp:III_8_dft_modal (4-point DFT, mode (1,1) propagator numbers).",
+    "book/canonical/band3/ch30_neural_operators.tex L487-497: ex:III_8_2, ex:III_8_3. Label ex:III_8_strang_modal does not exist; the Strang modal exercise is ex:III_8_3.",
+    "book/canonical/band3/ch30_neural_operators.tex L196-199, L468: ModalPhysicsOperator limits under variable coefficients.",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L52-94: eq:I_10_fd_laplacian, eq:I_10_heat_mol, eq:I_10_heat_eigs, eq:I_10_heat_cfl.",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L243-251, L305-307, L324-336: bsp:I_10_mol_heat, lam_1 listing, space/time error bounds.",
+    "book/canonical/notation_core.tex L24-67: notation macros. No git commit is available in the blind workspace, so none is cited."
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": true,
+  "boost_resolution_status": "resolved",
+  "dispute_note": "No P0/P1 errors. I verified the Strang BCH leading term, the closed-form exp(T*A_lam), all numbers, the exact error-split identity and the I.10 FD eigen/stability results. P2: D,K undefined; unstated G_theta linearity; no global order/commuting case; ex:III_8_3 large-lam wording ambiguous. P3: completeness in Parseval proof.",
+  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
+  "agy_conversation_id": "5d664440-601d-474a-bf5b-035568e9b060",
+  "agy_duration_seconds": 166.656235072,
+  "agy_usage": {
+    "input_tokens": 136144,
+    "output_tokens": 17407,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 152945,
+    "total_tokens": 153551
+  },
+  "substantive_evidence_verified": true,
+  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-05"
+}

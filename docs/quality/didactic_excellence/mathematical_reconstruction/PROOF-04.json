@@ -1,0 +1,62 @@
+{
+  "proof_id": "PROOF-04",
+  "chapter_id": "II.7, II.8",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "claude-opus-5-5-high",
+  "premises_used": [
+    "ch17 L43-55 def:II_7_qss1: q is held until |x-q|=dQ, then q:=x; t_next=t+(q+sgn(v)dQ-x)/v; x is piecewise linear (eq:II_7_qss1_linear).",
+    "ch17 L90-106 satz:II_7_hysterese_4a: xdot=-a q, a>0; (a) memoryless mid-rise relay -> Filippov sliding/Zeno; (b) with hysteresis T(r)=1/(a r(1-r))>=4/a, equality iff r=1/2.",
+    "ch17 L137-152 satz:II_7_global_error (no label global_bound; no K=|V||V^-1| or ||A^-1|| form): ||q-x||<=dQ, ||e^{At}||<=M e^{-g t}, g>0 => ||e||<=M e^{-g t}||e0||+M||A||dQ(1-e^{-g t})/g.",
+    "ch17 L185-206: QSSp q is a Taylor poly of degree p-1, x of degree p (eq:II_7_state_taylor); s*=(1/a)(p! dQ/|x_k|)^{1/p} (eq:II_7_qssp_step); L261 group step s=(dQ/||a_p||inf)^{1/p}.",
+    "ch17 L63-67 eq:II_7_rel_quantum dQ_i=max(dQmin,r|x_i(t_k)|); hand examples L277-330 (bsp:II_7_hand, bsp:II_7_coupled_qss1_calendar, bsp:II_7_matrix).",
+    "ch18 L56-84 def:II_8_liqss: xdot=a_ii q+u, eq:II_8_dfut, sign test d0*dfut<=0, recursion eq:II_8_liqss_poly, band |q0-x|<=dQ, deviation <=2dQ.",
+    "ch18 L88-112 eq:II_8_rotated, eq:II_8_mliqss_matching, eq:II_8_mliqss1_system (I-HA)q=x0+Hu0; L124-143 eLIQSS/CheQSS defects eq:II_8_eliqss_poly, eq:II_8_cheqss_poly.",
+    "notation_core.tex L69-82: QSS macros (dQ, dqrel, dqmin, hyst, ta). Notation only; adds no hypotheses."
+  ],
+  "derived_steps": [
+    "4/a: x(0)=q=r dQ, slope -a r dQ reaches (r-1)dQ after 1/(ar); slope a(1-r)dQ returns after 1/(a(1-r)); T=1/(a r(1-r)), r(1-r)=1/4-(r-1/2)^2. |x|<=dQ. From large x0, r=frac(x0/dQ); r=0 -> rest. VALID.",
+    "Zeno: memoryless relay q=+-dQ/2 gives xdot=-+a dQ/2, pointing into x=0 from both sides. Sign flips at the same instant -> infinite switching at one t. VALID. ch18 L172 stiff case r=0.7, a=1000 -> T=1/210 s, matches T(r).",
+    "Bound: x=q-delta gives edot=-ae-a delta / edot=Ae+A delta; VoC e=e^{At}e0+int e^{A(t-s)}A delta ds; norm <=M e^{-g(t-s)}||A||dQ; int=(1-e^{-gt})/g. Scalar M=1,g=a,||A||=a recovers (a). VALID; Hurwitz is implicit in g>0.",
+    "bsp:II_7_matrix: e^{At}=[[e^-t,0],[e^-t-e^-2t,e^-2t]] is nonneg with row sums e^-t, so M=g=1, ||A||inf=3, 3/16(1-e^-2)=0.1621. ex II_7_3: max row 2e^-2t-e^-3t<=2e^-2t, so M=2,g=2; M=1 fails. VALID.",
+    "QSSp: q=x_k sum_{m<p}(-as)^m/m!; integrating xdot=-aq gives x=x_k sum_{m<=p}; x-q=x_k(-as)^p/p! -> s*. 0.0100/0.1414/0.3915/0.6999 reproduced; lab L397-400 counts 316/12/3/2 at dQ=0.002 reproduced analytically.",
+    "Calendar recomputed: events at 1/4,7/12,13/12,25/12,9/4; states (3/4,1/4),(1/2,1/3),(1/4,1/3),(0,1/12),(0,0); stale 5/4,29/12 dropped. Also verified copysign-Vieta, binomial shift, 1000(s-1/5)^2(s-7/10), CD stencils.",
+    "LIQSS: with chained q-derivs, x^(p)=a^p q0+sum_k a^(p-1-k) k! u_k = eq:II_8_dfut. Matching coefficients of xdot==qdot gives eq:II_8_liqss_poly, so x-q stays constant in the band. LIQSS1 q=0.03 and LIQSS2 q=0.1+s, xdot=1 verified.",
+    "R45: offdiag cs(d1-d2)=+499.5, diag -500.5. mLIQSS1 (I-HA)q=x0+Hu0, det 1.206, q=(0.914179,0.080846), fast mode 1/1.2. eLIQSS1 2/H=|d0|/dQ+a; CheQSS2 -16+8aH+(|x''|/dQ-a^2)H^2=0 rederived. VALID."
+  ],
+  "edge_cases_checked": [
+    "P2 ch17 L501: a=1e4 -> T=4e-4 s = 2500 cycles/s but 5000 Meldungen/s (2 crossings per cycle). Inconsistent with ch18 L172 (210 cycles = 420 events). ex II_7_4a (a=500) must give 500/s.",
+    "P2 ch18 L66: premise 'q(s)==q_fut constant' contradicts xddot=a xdot+u'(0) (constant q gives xddot=u'(0)). eq:II_8_dfut holds only with chained q-derivs (q^(m)=x^(m)); LIQSS2 example L193 mixes conventions (q11=0).",
+    "P2 ex II_8_4b (ch18 L367): for a_11=0 and fixed x'', eLIQSS2 p''=8dQ/H^2 vs CheQSS2 p''=16dQ/H^2 -> H ratio sqrt(2), not 2 (consistent with table L276: 6 vs 4 events).",
+    "P3 ex II_7_4b (ch17 L554): near s=0.2, p=-500(s-0.2)^2. +1e-14 splits the double root (first event stays ~0.2); only -1e-14 removes the tangency and jumps the event to 0.7.",
+    "P3 ch17 L94 cites CQSS1 for mid-tread, but eq:II_8_cqss levels (k+1/2)dQ are mid-rise (case a). ch18 L15 and ch17 L270 state period 4/a generally; the theorem gives 1/(a r(1-r))>=4/a.",
+    "P3 fig:II_07 (ch17 L268-270): eq:II_7_qssp_step at dQ=0.08 gives QSS4 events at t~1.18 and ~2.74 (2, not 1) and 12 QSS1 events on [0,3] (caption says 13). Check figure data/counting.",
+    "P3 global bound: mixed-unit states need a scaled norm, dQ=||(dQ_i)||; non-Zeno global QSS existence is implicit; LIQSS needs 2dQ, CheQSS the 1.001dQ guard, relative quanta sup_t dQ_i(t) in place of dQ.",
+    "P3 ch18 L96: diagonal-LIQSS oscillation on rotated A is asserted without derivation. L112 bisection finds a feasible, not provably largest, H. eLIQSS needs |d0|/dQ+a_ii>0 (unstated). ex II_8_4 uses degree-2 q for p=2."
+  ],
+  "citations": [
+    "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex L88-128 satz:II_7_hysterese_4a, eq:II_7_4a_period, proof",
+    "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex L131-177 satz:II_7_global_error, eq:II_7_err_scalar, eq:II_7_err_vector, proof, fehlerquelle",
+    "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex L184-261 eq:II_7_poly_segment, eq:II_7_state_taylor, eq:II_7_qssp_step, eq:II_7_shift, eq:II_7_vieta, stencils",
+    "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex L268-330, L397-400, L501, L544-554 (fig:II_07, hand examples, lab table, exercises)",
+    "book/canonical/band2/ch18_liqss_stiff_qss.tex L56-84 def:II_8_liqss, eq:II_8_dfut, eq:II_8_liqss_poly",
+    "book/canonical/band2/ch18_liqss_stiff_qss.tex L86-112 eq:II_8_rotated, eq:II_8_mliqss_matching, eq:II_8_mliqss1_system",
+    "book/canonical/band2/ch18_liqss_stiff_qss.tex L122-143, L168-214, L352-367 (eLIQSS/CheQSS, bsp:II_8_stiff_hand, bsp:II_8_mliqss_liqss2_hand, exercises)",
+    "book/canonical/notation_core.tex L69-82. Git commit not cited: blind read_file-only workspace, no git access used."
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": true,
+  "boost_resolution_status": "resolved",
+  "dispute_note": "No P0/P1. Core proofs (4/a period, Zeno, bound M||A||dQ/g, QSSp step, LIQSS recursion, mLIQSS BE pair) reconstruct exactly. Label is satz:II_7_global_error; prompt's K=|V||V^-1| form is not in the text. 3 P2 + 5 P3 remarks are in edge_cases_checked.",
+  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
+  "agy_conversation_id": "741a77db-4a74-415e-890c-ca375ffbfca6",
+  "agy_duration_seconds": 306.76346458,
+  "agy_usage": {
+    "input_tokens": 93961,
+    "output_tokens": 34706,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 80218,
+    "total_tokens": 128667
+  },
+  "substantive_evidence_verified": true,
+  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-04"
+}

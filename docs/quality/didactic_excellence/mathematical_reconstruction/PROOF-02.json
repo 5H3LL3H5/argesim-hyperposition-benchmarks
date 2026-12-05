@@ -1,0 +1,61 @@
+{
+  "proof_id": "PROOF-02",
+  "chapter_id": "I.5, I.7, I.10",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "claude-opus-5-5-high",
+  "premises_used": [
+    "I.5 L16-30, L149-168: f is globally Lipschitz (L) on [t0,tend]; one-step map y_{n+1}=y_n+h*Phi; consistency ||tau_{n+1}||<=C h^{p+1} with C uniform in n (implicit); Phi Lipschitz in y with L_Phi for h<=h_max (L170-182).",
+    "I.7 L38-53: Dahlquist test y'=lambda*y, z=h*lambda, S={|R(z)|<=1}; A-stable: closed C^- in S; L-stable: A-stable and R(z)->0 as |z|->inf; A(alpha): sector |arg(-z)|<=alpha in S.",
+    "I.7 L112-131: Radau IIA = 3-stage collocation, deg p<=3, p(0)=y_n, p'(c_i)=h f(t_n+c_i h, p(c_i)), c_3=1 (stiffly accurate); inner nodes from orthogonality of w(s)=(s-1)(s^2+us+v) to P_1 on [0,1].",
+    "I.7 L260-276: BDFk sum alpha_j y_{n+1-j}=h f_{n+1}; LMM A-stability means all roots of sum alpha_j xi^(k-j) - z xi^k satisfy |xi|<=1 (simple on |xi|=1) on closed C^-; stiff decay means all roots ->0 as |z|->inf.",
+    "I.7 L304-327: variable-step BDF2 with r=h/h_alt, nodes s=0,-1,-1-1/r; jump model v_{-h}=v^-+g0*h_alt, exact v1*=v^+-g0*h.",
+    "I.10 L52-93: MOL heat equation, homogeneous Dirichlet, central 3-point Laplacian; A_MOL is symmetric tridiagonal (normal), so the spectral bound equals the 2-norm bound; r=alpha*h/dx^2 dimensionless.",
+    "I.10 L101-157: FV form, linear advection a>0, CFL=|a|h/dx; von Neumann mode e^{ij theta} (periodic, constant coefficients); modified PDE via Taylor with u_tt=a^2 u_xx and u_ttt=-a^3 u_xxx."
+  ],
+  "derived_steps": [
+    "I.5 L200-228: e_{n+1}=tau_{n+1}+e_n+h[Phi(t_n,y(t_n))-Phi(t_n,y_n)] => ||e_{n+1}||<=(1+hL_Phi)||e_n||+Ch^{p+1}; geometric sum (q^n-1)/(hL_Phi) and (1+x)^n<=e^{nx} give eq I_5_konvergenz (both cases). Heun L_Phi=L(1+hL/2) ok.",
+    "I.7 L28-62: |1-z/2|^2-|1+z/2|^2=-2Re z>=0 => trapezoid A-stable; R->-1, so not L-stable. |1-z|>=1 on C^- => implicit Euler A- and L-stable. R_T(-10)=-2/3, R_T(-100)=-49/51, C05 2/a=0.741 us all checked.",
+    "I.7 L137-161: int w=-1/12-u/6-v/2, int s*w=-1/20-u/12-v/6 => 2u+6v=-1, 5u+10v=-3 => v=1/10, u=-4/5, c_{1,2}=(4-+sqrt6)/10; w=t^3-9t^2/5+9t/10-1/10. Tableau L155-159 matches standard Radau IIA (order 5, stage order 3).",
+    "I.7 L171-205: defect p'-zp=kappa*w (deg<=3, 3 roots); p=-kappa z^-4 (z^3 w+z^2 w'+z w''+w'''); w..w''' at 0 and 1 rechecked; R=(1+2z/5+z^2/20)/(1-3z/5+3z^2/20-z^3/60), the (2,3)-Pade; R(-10)=3/58 and Y_2(-10)=-0.060736 ok.",
+    "I.7 L207-226: |60N|^2 and |60D|^2 expanded using Re(z conj z^2)=w Re z, Re(z conj z^3)=w Re z^2; difference = w^3+18xw^2+144x(x+3)w+480x(x^2+3x+15) > 0 on C^- minus {0}. So D!=0 there; deg D>deg N => L-stable. All coefficients confirmed.",
+    "I.7 L265-302: BDF2 l'_j(0)=(3/2,-2,1/2); char. poly (3-2z)xi^2-4xi+1 has roots 1 and 1/3 at z=0; Re z(phi)=(1-cos phi)^2>=0, zero only at z=0; roots->0 as |z|->inf. Table coeffs k=3..6 and A(alpha) 86.03/73.35/51.84/17.84 deg match literature.",
+    "I.7 L304-327: alpha0=(1+2r)/(1+r), alpha1=-(1+r), alpha2=r^2/(1+r) re-derived; xi2=r^2/(1+2r)>1 iff r>1+sqrt2; d_n=(alpha2/alpha0) d_{n-1}. Jump: alpha0*E=alpha2*J+g0*h*(alpha0-alpha2/r-1); bracket=0 => E=r^2 J/(1+2r).",
+    "I.10 L77-157: lambda_m=-4alpha/dx^2 sin^2(m pi/2N), stiffness ratio cot^2(pi/2N)~4N^2/pi^2; r<=1/(2cos^2(pi/2N))->1/2; |G|^2=1-4C(1-C)sin^2(theta/2); upwind kappa_num=a dx(1-C)/2; LW -(a dx^2/6)(1-C^2)u_xxx; adv-diff C+2r<=1 is necessary and sufficient."
+  ],
+  "edge_cases_checked": [
+    "P2 I.10 L83-157: no explicit Lax equivalence theorem for the fully discrete schemes. Consistency (eq I_10_fd_laplacian, modified PDE) and stability (r<=1/2, CFL<=1) are never combined into an error bound; the scope of von Neumann (periodic, const. coeff.) is not stated.",
+    "P2 I.7 L66-69 (Kreiss): the B example is correct (B^n off-diagonal 4n*2^(1-n)), but B is a step operator, not M. Upwind MOL with inflow BC is non-normal bidiagonal: eigenvalues suggest CFL<=2, but the true bound is CFL<=1; I.10 gives no such warning.",
+    "P2 I.7 L296-302: a boundary locus in Re z>=0 does not by itself prove A-stability. It also needs connectedness of open C^- (locus meets iR only at z=0) plus one interior check (roots->0 as z->-inf). The ingredients are present; the argument is left implicit.",
+    "P3 I.7 L302: BDF7 zero-instability (spurious root |xi|>1 at z=0) and the second Dahlquist barrier are stated without proof or a specific citation (Cryer 1972; Dahlquist 1963; Hairer-Wanner V). Both claims are correct.",
+    "P3 I.5 L159 vs L186: consistency holds only for h<=h0 with C uniform in n, but the theorem asserts the bound for every h=(tend-t0)/N>0. Also, 'Lax-Richtmyer-Prinzip' is only the sufficiency direction (the Lax theorem is linear and iff).",
+    "P3 I.7 L317-327: the fixed-ratio r analysis is a frozen-coefficient heuristic (constant r>1 means geometric step growth); variable-step zero-stability needs bounded products of step-ratio matrices. The restart rule and the J/3, J/8, 4J/5 values are verified.",
+    "P3 I.10 L135, L149: LW 'hebt sich exakt auf' holds only to leading order (checked via modified-eq substitution up to O(h dx^2)). The minmod TVD/positivity claim needs 0<=CFL<=1, which is not stated at L149.",
+    "P3 notation: in I.7, w is both the node polynomial (L171) and |z|^2 (L207); alpha is both the BDF coeffs and the A(alpha) angle; M is both the Newton matrix (L89) and the system matrix (L68). L230 'Mittelfehler h^4/320' is the midpoint error (the mean error is 0)."
+  ],
+  "citations": [
+    "book/canonical/band1/ch05_ode_explizit.tex L149-168 (def:I_5_fehler), L170-182 (Lipschitz Phi), L184-229 (satz:I_5_konvergenz, eq:I_5_fehlerrekursion, proof)",
+    "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex L26-69 (def:I_7_stability, trapezoid/implicit Euler A/L proof, err:I_7_nonnormal)",
+    "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex L112-226 (eq:I_7_radau_nodes, eq:I_7_radau_tableau, eq:I_7_radau_defect, eq:I_7_radau_R, eq:I_7_radau_lstab)",
+    "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex L260-327 (eq:I_7_bdf2, tab:I_7_bdf, Dahlquist barrier/BDF7 L302, eq:I_7_var_bdf2, eq:I_7_bdf_jump)",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L52-94 (eq:I_10_fd_laplacian, eq:I_10_heat_mol, eq:I_10_heat_eigs, eq:I_10_heat_cfl)",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L101-157 (eq:I_10_cfl_def, von Neumann L113-119, modified PDE L123-139, minmod L141-149, eq:I_10_adv_diff)",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L243-258 (N=4 example, r<=0.5858 ok), L336 (bound t*pi^4/(12N^2)=3.96e-3 >= measured 2.90e-3 ok)",
+    "book/canonical/notation_core.tex L50-67, L104-105 (h, dx, errvec, bigO, CFL, Pe macros); in-text refs: hairer1993nonstiff, hairer1996stiff, leveque2002fvm, leveque2007fdm"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": true,
+  "boost_resolution_status": "resolved",
+  "dispute_note": "No P0/P1 defect found. I rebuilt and confirmed every core derivation: the I.5 discrete Gronwall convergence proof; Radau IIA nodes, tableau, R(z) and the L-stability polynomial; the BDF2 boundary locus and stiff decay; the variable-step BDF2 coefficients, zero-stability bound r<1+sqrt2 and jump error; the MOL heat spectrum and r<=1/2; upwind von Neumann; the upwind and LW modified PDEs; and adv-diff C+2r<=1. Remaining items are P2 didactic gaps: I.10 has no explicit Lax equivalence statement; the topological step in the BDF2 A-stability proof is implicit; and no warning that eigenvalue analysis misleads for non-normal advection MOL. The classical facts on BDF7 zero-instability, the second Dahlquist barrier and the A(alpha) angles are correct but rest on citation, not proof. Git commit not determinable: read_file only, no shell or VCS access in this blind workspace.",
+  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
+  "agy_conversation_id": "32934a29-145f-4422-819d-c91666d4f59d",
+  "agy_duration_seconds": 273.851625883,
+  "agy_usage": {
+    "input_tokens": 110558,
+    "output_tokens": 31073,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 211330,
+    "total_tokens": 141631
+  },
+  "substantive_evidence_verified": true,
+  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-02"
+}

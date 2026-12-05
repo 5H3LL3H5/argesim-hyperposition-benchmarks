@@ -1,0 +1,60 @@
+{
+  "proof_id": "PROOF-07",
+  "chapter_id": "III.11",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "claude-opus-5-5-high",
+  "premises_used": [
+    "ch33 L34-50: linearized 5D C13 model (A_c,B_c,B_dc) matches m_c*xdd=F+m_l*g*alpha and m_l*(xdd+r*add)=-m_l*g*alpha+f_d plus damping terms. Units checked row by row (rad/s^2 per N etc.).",
+    "L51-58: ZOH Van Loan block exponential. I-A=-Psi*A_c, B=Psi*B_c, B_d=Psi*B_dc, Psi=int_0^dt e^{A_c s}ds. Psi is invertible because pendulum omega*dt=4.65*0.1<<2*pi.",
+    "L60-67: DARE and K_LQR are in standard form. A unique stabilizing P needs (A,B) stabilizable and (A,Q^1/2) detectable, and both are stated.",
+    "L77-99: Phi_k=A^k, Gamma_kj=A^(k-1-j)B, Gamma_c,k=sum_{j<k}A^j. H=Gamma'QbarGamma+Rbar+D'RduD is positive definite because Rbar>0. Lipschitz constant L_H=lambda_max(H).",
+    "L105-115: augmented integrating disturbance model A_aug=[A B_d;0 I], C_aug=[C_obs C_d]. For C13: n=5, n_d=1 (d=f_d), p_obs=2 (x_c, alpha), C_d=0 implied.",
+    "L117-127 Satz hypotheses: PBH observability, steady-state offset representable by (B_d,C_d), C_track equals the true controlled output, feasible target (eq L120-125), closed loop asymptotically stable about the target.",
+    "L178-227 example: double integrator, dt=0.5, N=2, Q=P=diag(10,1), R=0.1, |u|<=1.5, |du|<=1. Part 2: C13 equilibrium under f_d=-40 N."
+  ],
+  "derived_steps": [
+    "PBH at z=1 for C13: rank[I-A,-B_d;C_obs,C_d]=rank[A_c,B_dc;C,0]=6. Kernel: v1=v3=0 => v2=v4=v5=0 => d=0. (A_c,C_obs) is observable, so (A_aug,C_aug) is observable and n_d=1<=p=2.",
+    "Target system L121-124 rederived from x=Ax+Bu+B_d*d and C_track*x+C_d*d=r. C13 is square 6x6 and nonsingular (no zero at s=0). Unique x_ss=(3,0,f_d/(m_l g),0,-f_d), u_ss=40 N, inside the box.",
+    "Zero innovation (asserted at L130) reconstructed: the observer fixed point solves (I-A_aug+L*C_aug)xa=B_aug*u+L*y, invertible since A_aug-L*C_aug is Schur. Representability gives a solution with e=0, so the unique fixed point has e=0.",
+    "Fixed point equals target: in the interior, MPC law u=u_ss-K(xhat-x_ss)-Ku(uprev-u_ss), so dx=(A-BK)dx. No eigenvalue 1 => xhat=x_ss. Then y_track=H*y=C_track*xhat+H*C_d*dhat=r. Satz holds under its hypotheses.",
+    "DARE/LQR equivalence (L68) holds for a stage cost without Delta-u penalty, since the Riccati recursion is stationary at P. Current estimator L_curr=A^-1*L_pred is correct because A=e^{A_c dt} is invertible.",
+    "Example QP recomputed: H11=2.1625, H12=0.71875, H22=0.50625, g=(-5,-1.25), det=0.5781640625, U_unc=(2.82413,-1.54044). Constrained: u0=1, u1=85/81, grad=(-2.083256,0), mu=2.083256>0. KKT verified.",
+    "C13 equilibrium: adding the cart and angle rows gives -g*alpha+f_d/m_l=0, so alpha_ss=-0.040775 rad and u_ss=+40 N. Exact nonlinear: tan(alpha)=f_d/(m_l g), alpha=-0.040752, u_ss=-f_d. Consistent with table values 0.04076/0.04077.",
+    "Recursive feasibility is trivial: only input box and rate constraints, and the held sequence u_j=u_prev is always feasible. Stability is supported only by citing rawlings2017mpc, but the Satz assumes it, so the argument is not circular."
+  ],
+  "edge_cases_checked": [
+    "n_d>p: the rank matrix has n+p rows but needs rank n+n_d, so necessity is correct. P3: L315 'driftet unkontrolliert' is imprecise; without noise the error stays constant, and it random-walks only with process noise on d.",
+    "n_d<p (C13: 1<2): L_d*e=0 alone does not force e=0, so the Satz relies on representability, which nonlinear C13/POD plants need not satisfy. P2: not explained. May cause the 0.002 m residual and POD offset 0.01247 (L305).",
+    "Infeasible target (|f_d|>160 N gives u_ss outside the box) or active constraints at equilibrium: the Satz correctly excludes these, and an offset is then unavoidable. No windup, since dhat uses applied u (L147, observe_only u_applied).",
+    "Proof L130 uses 'eindeutige Zielabbildung', which is not a hypothesis. The real reason xhat=x_ss is that A-BK has no eigenvalue 1. P2 proof-completeness gap; the conclusion remains valid.",
+    "Dimension issue: L123 uses C_d (p_obs x n_d) in the tracked-output row. It should be H*C_d with C_track=H*C_obs, i.e. tracked outputs must be functions of measured outputs. Harmless for C13 (x_c measured, C_d=0). P2.",
+    "R_du>0: the DARE P for (A,B,Q_eff,R) is neither the exact cost-to-go nor a Lyapunov decrease for the rate-penalized cost, which needs (x,u_prev) augmentation. 'exakt' at L68/L82 holds only for R_du=0. P2.",
+    "Kalman d-block: zero process noise on d gives L_d->0 and a frozen dhat; the covariance must be >0 (unstated, P3). 25-iteration Dykstra and 40 FISTA iterations give no optimality certificate (P3). Guard norm mixes N and m (L147, P3).",
+    "Leitfrage L12 says LQR also stays 0.5 m short, but full-state steady state with the given K_LQR gives dx=(-40+57.51-60.14)/201.23=-0.212 m. Observer bias may differ (P3). L218: -grad, not grad, points right (P3)."
+  ],
+  "citations": [
+    "book/canonical/band3/ch33_mpc_kranregelung_c13.tex L117-131: satz:III_11_offset_free, eq:III_11_target_calc, proof",
+    "ch33 L105-115 eq:III_11_augmented; L51-58 eq:III_11_zoh; L60-72 eq:III_11_dare, K_LQR, poles",
+    "ch33 L77-100 eq:III_11_stacked, eq:III_11_mpc_qp, eq:III_11_condensed_qp, FISTA/Dykstra description",
+    "ch33 L178-227 bsp:III_11_qp_hand; L283-306 laborbox; L313-320 fehlerquelle; L12 leitfrage; L339-361 exercises",
+    "book/canonical/notation_core.tex L13-31, L57, L128: macro definitions only, no mathematical claims",
+    "Bibliography keys cited in the text, not checked here: pannocchia2003disturbance, maeder2009offsetfree, rawlings2017mpc",
+    "ch33 has no eq:III_11_pbh_aug; the PBH condition is delegated to subsec:III_10_c13_pbh (outside the blind set). Git commit unknown: read-only blind workspace, no shell."
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": true,
+  "boost_resolution_status": "resolved",
+  "dispute_note": "No P0/P1 error found. The Satz is true under its hypotheses: zero innovation follows from invertibility of I-A_aug+L*C_aug plus representability, and xhat=x_ss follows from A-BK having no eigenvalue 1. The proof skips both steps. P2 remarks: uniqueness is used but not assumed; C_d/H dimension mismatch; the n_d<p caveat is missing for the nonlinear C13 (n_d=1, p=2); DARE 'exakt' holds only for R_du=0; the residual POD offset is unexplained. I did not recompute the numeric K_LQR, the closed-loop poles, the 0.4954 m offset or the simulation results.",
+  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
+  "agy_conversation_id": "14bbe9eb-6c81-4be4-87ee-08ef26a73565",
+  "agy_duration_seconds": 259.263659508,
+  "agy_usage": {
+    "input_tokens": 48255,
+    "output_tokens": 27773,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 6175,
+    "total_tokens": 76028
+  },
+  "substantive_evidence_verified": true,
+  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-07"
+}
