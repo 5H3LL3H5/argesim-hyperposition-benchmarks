@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "db_version": "v11.0-m10-cloud-adjudicated",
-  "generated_utc": "2026-12-05T04:58:00Z",
-  "reviewed_commit": "a84b939e0b9598293468337d9d98c9029248ac9a",
+  "db_version": "v11.0-m13-pass2-synced",
+  "generated_utc": "2026-12-05T05:20:48Z",
+  "reviewed_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
   "source_shards": {
     "m8_band1_p1": {
       "shard_file": "docs/quality/didactic_excellence/findings/m8_band1_p1_findings.json",
@@ -64,6 +64,14 @@
         "P2": 5,
         "P3": 1
       }
+    },
+    "m13_pass1_part2": {
+      "shard_file": "docs/quality/didactic_excellence/findings/m13_pass1_part2_findings.json",
+      "count": 3,
+      "severity_counts": {
+        "P1": 2,
+        "P2": 1
+      }
     }
   },
   "deduplication_stats": {
@@ -73,11 +81,11 @@
     "duplicates_collapsed": 0
   },
   "summary": {
-    "total_findings": 164,
+    "total_findings": 167,
     "severity_counts": {
       "P0": 4,
-      "P1": 97,
-      "P2": 59,
+      "P1": 99,
+      "P2": 60,
       "P3": 4
     },
     "category_counts": {
@@ -85,16 +93,16 @@
       "didactic_structure": 1,
       "didactic_sufficiency": 19,
       "laboratory_contract": 3,
-      "language_editorial": 14,
+      "language_editorial": 15,
       "layout_visual": 2,
       "leitbeispiel_continuity": 23,
-      "literature_integrity": 2,
+      "literature_integrity": 3,
       "mathematical_rigor": 33,
       "neural_operator_depth": 1,
       "numerical_correctness": 10,
       "performance_hpc": 2,
       "reconstruction_gap": 10,
-      "reproducibility_traceability": 6,
+      "reproducibility_traceability": 7,
       "scientific_methodology": 5,
       "software_architecture": 3,
       "visual_engineering": 28
@@ -184,7 +192,8 @@
       "software": 1
     },
     "status_counts": {
-      "awaiting_verification": 164
+      "awaiting_verification": 83,
+      "verified": 84
     }
   },
   "findings": [
@@ -235,9 +244,9 @@
       "proposed_correction": "Update Table 1 to match verified chapter anchors and implement substantive LB-05 modeling content in Band I (coordinate conventions, free-body/Lagrange setup, nonlinear ODE/DAE, and linearization) synchronized with LB-05.json.",
       "acceptance_criteria": "Every chapter listed in tab:band1_leitbeispiele contains substantive prose, equations, and figures for the corresponding LB-01..LB-09 thread verified by W02.",
       "verification_method": "W02+Reviewer I continuity audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-003",
@@ -285,9 +294,9 @@
       "proposed_correction": "Expand subsec:I_1_pendelperiode into step-by-step displayed equations with explicit symmetry justification (T = 4*T_quarter) and algebraic cancellation of cos(psi); derive the backward-difference bound via Taylor's theorem and differentiate to obtain h_opt; and show the steady-state shift z = theta - 40 for the heater ODE.",
       "acceptance_criteria": "Every step in eq:I_1_elliptisch, the noise-vs-truncation bound, and the heater reference solution is explicitly displayed and independently reconstructible in W03.",
       "verification_method": "W01+W03 mathematical reconstruction",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-005",
@@ -387,9 +396,9 @@
       "proposed_correction": "Add a dedicated LB-05 crane subsection in ch02 (physical sketch, FBD, generalized coordinates (x_c, phi), T, V, external force F, Euler-Lagrange derivation of nonlinear coupled equations) and an LB-05 state-space, equilibrium, and linearization worked derivation in ch04 consistent with argesim_benchmarks/models/c13_crane.py.",
       "acceptance_criteria": "ch02 and ch04 contain complete, unit-checked LB-05 derivations and worked examples matching LB-05.json and C13 parameter conventions.",
       "verification_method": "W02+W03+Reviewer I/A verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-009",
@@ -412,9 +421,9 @@
       "proposed_correction": "Give each priority topic dedicated motivating subsections with full intermediate steps: derive orthogonal projection geometrically; complete full 2x2 and rectangular SVD construction and prove ||K^{-1}||_2 = 1/sigma_min(K); motivate Peano kernels via integration by parts from the endpoint error; explicitly prove |q''(s)| <= 2 on [0,1] and explain the Liouville/rational-function ODE reduction clearly (or move to an enrichment box); define weak derivatives cleanly with C_c^infinity test functions and separate least-squares regression into its own subsection.",
       "acceptance_criteria": "Every topic in ch03 satisfies all 15 didactic sufficiency criteria without single-paragraph multi-concept dumps, verified by W01 and W03.",
       "verification_method": "W01+W03 audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-010",
@@ -463,9 +472,9 @@
       "proposed_correction": "Correct the n=32 bound to 0,162760 ml (or state 0,1628 ml / <= 0,162761 ml clearly as upper ceiling) and write 1000 ml * G(1) = 746,8241328124 ml explicitly.",
       "acceptance_criteria": "Both numbers and their units match exact rational arithmetic to all printed digits.",
       "verification_method": "W03 numerical recalculation",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-012",
@@ -488,9 +497,9 @@
       "proposed_correction": "Derive the 3rd-order cascade solution explicitly, show d/dt(e^{tA} v_i) = lambda_i e^{tA} v_i and the real-form transformation for complex eigenvalues, state Lyapunov's stability theorem clearly with geometric level-set intuition, and derive the damped oscillator general solution and peak decay ratio e^{-gamma T}.",
       "acceptance_criteria": "All formulas in sec:I_4_linearisierung, subsec:I_4_ljapunow, and subsec:I_4_global_picard are derived step by step and independently reconstructible in W03.",
       "verification_method": "W01+W03 audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-013",
@@ -539,9 +548,9 @@
       "proposed_correction": "Follow SPEC Sec. 8.4 progression: motivate 2nd slope geometrically (Midpoint vs Heun), derive 2nd-order conditions directly from weighted slopes, introduce Butcher tableaux as compact notation with Euler/Midpoint/Heun/Kutta3/RK4 examples, list the 8 order-4 conditions and verify RK4 explicitly, fix b = \\frac{1}{6}(1,4,1)^T, and fully derive the Riccati-to-Airy transformation, W, D, and geometric-series tail bounds.",
       "acceptance_criteria": "Runge-Kutta progression follows SPEC Sec. 8.4, all 8 RK4 order conditions and Airy enclosure bounds are explicitly derived, and W03 reconstruction succeeds.",
       "verification_method": "W01+W03 audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-015",
@@ -590,9 +599,9 @@
       "proposed_correction": "Either explain the binary64 extra micro-step explicitly as a didactic note linking back to ch03 (and/or clamp near t_bound in solver or use binary-exact step h = 1/128 s in the table).",
       "acceptance_criteria": "Step count in tab:I_5_energie matches N = T/h or is explicitly explained via IEEE-754 floating-point rounding.",
       "verification_method": "W01+W03+solver log check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-017",
@@ -615,9 +624,9 @@
       "proposed_correction": "Add a Stoermer-Verlet row (at h = 0,05 s) to tab:I_5_energie (or an explicit cross-referenced comparison note) using the exact same LB-01 oscillator (m=2, k=8, q0=0.25, v0=0) so bounded oscillation vs small secular drift is directly visible.",
       "acceptance_criteria": "tab:I_5_energie or accompanying comparison table includes reproducible Stoermer-Verlet data on the same LB-01 parameters.",
       "verification_method": "W01+W06 numerical verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1A-018",
@@ -845,9 +854,9 @@
       "proposed_correction": "Restructure sec:I_6_butcher to build progressively: Euler's missing curvature -> midpoint vs Heun 2-stage geometry -> weighted slope combinations -> Taylor order conditions -> Butcher tableau notation -> RK4/DP5(4) design rationale -> embedded local extrapolation justification -> PI step-control intuition (why P-term damps sawtooth oscillations) and initial E_alt=1 explanation.",
       "acceptance_criteria": "Progressive RK narrative matches Sec. 8.4 didactic genesis; PI exponents and local extrapolation are motivated; at least one dense-output / DP5(4) worked check is included.",
       "verification_method": "W01 + W03 inspection by Reviewer B and H",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-009",
@@ -870,9 +879,9 @@
       "proposed_correction": "Either align Listing 6.1 to include the cubic Hermite check and clearly distinguish the standalone lab implementation (rk_adaptiv.py) from argesim_benchmarks.solvers (rk23/rk45), or report both measured outputs transparently with exact controller differences explained.",
       "acceptance_criteria": "Listing 6.1 code matches its caption (including Hermite check), and every number in the Laborbox table is explicitly attributed to its exact script/solver with zero unexplained discrepancy.",
       "verification_method": "Isolated execution of Listing 6.1 and rk_adaptiv.py + Reviewer A/C/L verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-010",
@@ -895,9 +904,9 @@
       "proposed_correction": "Include the complete 4-stage Butcher tableau (c, A, b^[3], b^[2]) of Kvaerno's ESDIRK 3/2a in sec:I_7_esdirk_bdf, verify its stiffly-accurate and L-stability properties briefly, and align alg:I_7_esdirk symbols directly with the tableau.",
       "acceptance_criteria": "Full ESDIRK 3/2a tableau is present in ch07, verified against embedded23.py, and W04 blind reconstruction passes without solver source access.",
       "verification_method": "W04 blind implementation test + Reviewer A/C/H check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-011",
@@ -920,9 +929,9 @@
       "proposed_correction": "Explain the finite polynomial integration-by-parts / recursion trick behind eq:I_7_radau_defect without unexplained operator jargon (or derive the telescoping sum explicitly), show the 3-line Lagrange derivation of eq:I_7_var_bdf2, clarify how root-locus z(phi) defines A(alpha) and why BDF7 violates zero-stability, and fix 'vier' -> 'sechs' at ch07:397.",
       "acceptance_criteria": "All derivation steps in sec:I_7_radau_nd and sec:I_7_esdirk_bdf are self-contained for Bachelor prerequisites, and ch07:397 matches the exact file count.",
       "verification_method": "W03 mathematical reconstruction + Reviewer A/H/K check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-012",
@@ -945,9 +954,9 @@
       "proposed_correction": "Derive RATTLE step-by-step from the constrained Stormer-Verlet equations (explicitly eliminating lambda_{n+1/2} and mu_{n+1}, proving reversibility, and stating the general holonomic RATTLE formulation with constraint Jacobian G(q)), briefly introduce structural index analysis before err:I_8_pantelides, and insert the 1-line MVT bound in line 187.",
       "acceptance_criteria": "Every step of RATTLE (circle specialization and general holonomic form) and the phase bound is derived without gaps, and Pantelides is properly introduced before its pitfall box.",
       "verification_method": "W03 proof reconstruction (/boost) + Reviewer A/H review",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-013",
@@ -970,9 +979,9 @@
       "proposed_correction": "Add the explicit inverse quadratic interpolation / secant / bisection rules (or compact Algorithm box) for Brent-Dekker, derive the (1 + h/4) Hermite perturbation bound from H_{10}, H_{11} Lipschitz terms, and state the hybrid variational composition rule F(T-t_*)*S*F(t_*) before bsp:I_9_saltation.",
       "acceptance_criteria": "Student can implement bracketed Brent root-finding from ch09 prose/pseudocode (W04 pass) and follow both the Hermite error bound and Saltation chain rule without external hints.",
       "verification_method": "W03 + W04 blind reconstruction + Reviewer A/H check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-014",
@@ -995,9 +1004,9 @@
       "proposed_correction": "Distinguish hyperbolic CFL number from parabolic diffusion/Neumann number r consistently in ch10 text, label, and fig_I_10 Panel B; show the explicit modified-PDE algebra and FEM integration-by-parts/hat integrals; define units/density cleanly in eq:I_10_fvm; and expand the paradigm comparison prose. [W07 repair in 022a629: corrected off-diagonal 1D FEM hat-function integral sign at ch10:165 to explicit diagonal +1/l and off-diagonal -1/l.]",
       "acceptance_criteria": "ch10 and fig_I_10 clearly separate parabolic r <= 1/2 from hyperbolic CFL <= 1; modified-PDE and FEM derivations show intermediate steps; unit consistency in sec:I_10_fvm is explicit.",
       "verification_method": "W01 + W03 + Reviewer A/B/G inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "022a629abf7a14b0d28f009fa4f282f608843ab0",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-015",
@@ -1096,9 +1105,9 @@
       "proposed_correction": "Add an explicit disambiguation note or distinct subscripts/symbols (e.g., d_trans or d_tr for transversality rate, m_low for bound) and add nu, mathcal{S}, gamma, eta, and Ma to Appendix A.",
       "acceptance_criteria": "Every core symbol and abbreviation used in ch06-ch10 is listed unambiguously in appA with units and conventions.",
       "verification_method": "W01 + Reviewer A/K audit of appA vs ch06-ch10",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B1B-019",
@@ -1121,9 +1130,9 @@
       "proposed_correction": "Resolve the shared box-reference numbering (linked to M8-B1B-015), add one clarifying step each in sol:I_6_4 and sol:I_7_4, and add a brief quantitative justification for rtol << (dx)^2 in sol:I_10_4.",
       "acceptance_criteria": "All cross-references in appE match box numbers and intermediate steps in sol:I_6_4, sol:I_7_4, and sol:I_10_4 are explicit.",
       "verification_method": "W01 + W06 + Reviewer B/H verification of appE",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-001",
@@ -1221,9 +1230,9 @@
       "proposed_correction": "Include complete verified Butcher tableaus for BS3(2) and DP5(4) (or cross-reference exact equations with self-contained summary), harmonize order exponent notation (p vs q = min(p, p_hat)+1), specify initial-step selection, document exact I vs PI controller implementations and lab provenance, and explain 4th-order dense output for DP5(4) vs cubic Hermite for BS3(2).",
       "acceptance_criteria": "Independent W04 blind student implementation of rk23, rk45, PI step control, and dense Hermite output succeeds using ch12 text alone.",
       "verification_method": "W04 blind algorithm reconstruction + W01",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-005",
@@ -1246,9 +1255,9 @@
       "proposed_correction": "Provide the full ESDIRK 3/2a tableau (_ROWS) and explain the embedded endpoint c_3=c_4=1; align Alg. 3.1 step-by-step with embedded23.py; provide the 3-stage Radau IIA tableau and solver structure (or explicit lab reference with path), variable-step BDF1-BDF5 overview, and concise step-by-step algorithms for greedy graph coloring, banded LU/Cholesky, and Arnoldi-GMRES/JFNK.",
       "acceptance_criteria": "Independent W04 reconstruction of esdirk32, dense LU, colored FD, and basic GMRES/JFNK succeeds from ch13 text alone, with exact agreement on ESDIRK 3/2a coefficients and stopping criterion.",
       "verification_method": "W04 blind algorithm reconstruction + W01 + W03",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-006",
@@ -1271,9 +1280,9 @@
       "proposed_correction": "Explicitly state F_{\\dot{z}}=0 in eq. (4.3), clarify solve_dae's pre-check vs IDACalcIC, expand Alg. 4.1 step 3 with BDF predictor/history and scaling, derive general RATTLE from Stormer-Verlet + Lagrange multipliers (position projection + tangent velocity projection) before specializing to rattle_circle_step, and harmonize the lambda mass convention between ch11, ch14, and appE.",
       "acceptance_criteria": "1. RATTLE is derived for general g(q)=0 and specialized cleanly to rattle_circle_step. 2. DAE BDF notation and solve_dae IC contract match dae.py. 3. Multiplier lambda units are consistent across ch11, ch14, and appE.",
       "verification_method": "W03 proof reconstruction + W04 + W01",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-007",
@@ -1296,9 +1305,9 @@
       "proposed_correction": "Complete Alg. 5.1 with exact definitions of previous = |b-c| if bisected else |c-d|, previous > tol, bisected update, and bracket updates; add a full algorithm box for _locate_event and simulate_hybrid; add a worked numerical/algorithmic subsection on saltation matrices across mode transitions; and document 0.00073575 = g_0(1-e)eps_t/2 in Listing 5.1.",
       "acceptance_criteria": "1. W04 blind implementation of brentq + EventBracket and simulate_hybrid matches roots.py and hybrid.py on all edge cases. 2. Saltation matrix computation/verification is worked in ch15.",
       "verification_method": "W04 blind algorithm reconstruction + W01",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-008",
@@ -1449,9 +1458,9 @@
       "proposed_correction": "Explain the Mealy relay chain contract (ProcessedEvent, input_delay_microsteps, payload increment, checksum motivation) in sec:II_6_kopplung or sec:II_6_software, and expand Alg. 6.1 step 3(e) into an explicit coupled Parallel-DEVS coordinator loop with EIC/EOC/IC routing.",
       "acceptance_criteria": "All symbols and API parameters tested in Exercise 6.3 are introduced in ch16 main text, and a student can implement a coupled Parallel-DEVS coordinator from Alg. 6.1.",
       "verification_method": "W01 + W04 reconstruction check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-014",
@@ -1474,9 +1483,9 @@
       "proposed_correction": "Remove visible '(Niveau X)' rubric labels from student-facing headings, box titles, and captions across ch11-ch16 while preserving rich conceptual progression (problem -> motivation -> derivation -> intuition -> worked example -> algorithm -> code -> validation -> pitfalls/exercises).",
       "acceptance_criteria": "Zero literal '(Niveau A..H)' rubric tags remain in ch11-ch16 headings/captions, and concepts are developed via problem-driven genesis rather than formulaic summaries.",
       "verification_method": "W01 + Reviewer B/K editorial & didactic pass",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-015",
@@ -1499,9 +1508,9 @@
       "proposed_correction": "Cite exact repository-relative script paths and full solver configurations (atol, rtol, initial_step) for Table 2.1, Table 3.1, radau_iia.py, and ball.py.",
       "acceptance_criteria": "Every file reference and empirical table in ch11-ch16 names an existing repo-relative script/module path and complete tolerance/step parameters.",
       "verification_method": "W01 + W06 provenance check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2A-016",
@@ -1550,9 +1559,9 @@
       "proposed_correction": "Show the explicit Lagrange/alternating-series remainder e^{-2h} - R_4(-2h) = sum_{k=5}^infty (-2h)^k/k! <= (2h)^5/120 (for 0 < 2h <= 6) and explain the conservative floating-point rounding allowance 32 eps_mach per step.",
       "acceptance_criteria": "A Bachelor student can independently verify both the truncation term (2h)^5/120 and the telescoping factor <= 1 from ch11 text alone.",
       "verification_method": "W03 mathematical proof reconstruction + W01",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-001",
@@ -1600,9 +1609,9 @@
       "proposed_correction": "Add a substantive subsection or worked analysis in ch17 (and link to ch18) applying QSS2/QSS3 to LB-01 (Feder-Masse-Daempfer) and explicitly analyzing QSS suitability for LB-05 (C13 crane: smooth pendulum vs piecewise-constant trolley/cable switching events and hybrid DEVS reset compatibility).",
       "acceptance_criteria": "ch17 contains substantive mathematical and algorithmic treatment of LB-01 and an explicit QSS suitability analysis for LB-05 (C13) consistent with LB-01.json and LB-05.json.",
       "verification_method": "W02 (Reviewer I cross-volume check) + G-DID-04",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-003",
@@ -1651,9 +1660,9 @@
       "proposed_correction": "Derive the Sturm sequence and root-counting theorem for degree <= 4 difference polynomials, write out the central finite-difference stencils and the explicit bootstrap loop turning a black-box f(t,y) into q(s) and x(s) coefficients, and illustrate with a concrete QSS2/QSS3 nonlinear/coupled polynomial calculation.",
       "acceptance_criteria": "An independent reviewer can reconstruct QSS2-QSS4 polynomial propagation, stencil/bootstrap differentiation, and Sturm root isolation solely from ch17 prose and equations (W03+W04 PASS).",
       "verification_method": "W01+W03+W04",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-005",
@@ -1676,9 +1685,9 @@
       "proposed_correction": "Either extend Listing 7.1 to actually include a coupled decay-and-oscillator InitialValueProblem (matching the text) or update the introductory prose accurately while adding a dedicated coupled example.",
       "acceptance_criteria": "Listing 7.1 prose and executable Python code match 100% and execute cleanly.",
       "verification_method": "W01+W06",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-006",
@@ -1727,9 +1736,9 @@
       "proposed_correction": "Derive d_hat_fut and eq:II_8_liqss_poly step-by-step from the local linear ODE; write out the explicit 2x2 mLIQSS1 system and H-bisection rule; derive how eLIQSS/CheQSS determine H from the local linear model; and add complete hand-worked examples for LIQSS2 and coupled 2-state mLIQSS1.",
       "acceptance_criteria": "All nontrivial derivation steps for LIQSSp, mLIQSS, eLIQSS, and CheQSS are explicit, and sec:II_8_beispiele includes hand-worked LIQSS2 and mLIQSS examples verified against advanced_qss.py (W03+W04 PASS).",
       "verification_method": "W01+W03+W04",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-008",
@@ -1777,9 +1786,9 @@
       "proposed_correction": "Integrate substantive worked/experimental subsections in ch18 applying LIQSS/mLIQSS/LIQSS-BDF to LB-03 (C01 stiff reaction kinetics) and LB-02 (stiff electrical RLC/diode circuit).",
       "acceptance_criteria": "ch18 substantively develops LB-02 and LB-03 consistent with LB-02.json and LB-03.json (W02 PASS).",
       "verification_method": "W02 + G-DID-04",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-010",
@@ -1854,9 +1863,9 @@
       "proposed_correction": "Provide explicit step-by-step pseudocode (or compact algorithm blocks) for CalendarQueue width re-estimation/resize and LadderQueue rung creation/promotion, plus a small numerical trace of rung splitting.",
       "acceptance_criteria": "An independent reviewer can implement CalendarQueue and LadderQueue from ch19 descriptions without reading nsa_devs/calendars.py (W04 PASS).",
       "verification_method": "W01+W04 (blind algorithm reconstruction)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-013",
@@ -1879,9 +1888,9 @@
       "proposed_correction": "Fix floor(0/2) to floor((1-1)/2) = 0 and add a concrete LB-09 benchmark workload comparison (e.g., C02/C20/C22 event traces) alongside the synthetic exponential benchmark.",
       "acceptance_criteria": "Parent formula at index 1 is exact and ch19 includes substantive LB-09 calendar benchmark integration (W02 PASS).",
       "verification_method": "W01+W02",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-014",
@@ -1930,9 +1939,9 @@
       "proposed_correction": "Explicitly define z(t) = x_new(t) - x_old(t), w(s), and eta_y(s) in eq:II_10_local_rollback; show the 3-line Lagrange derivative derivation of eq:II_10_lagrange_bands; and add a short physical explanation of the C19R groundwater front linking LB-07.",
       "acceptance_criteria": "All symbols and derivation steps in eq:II_10_qss_envelope through eq:II_10_lagrange_bands are self-contained and verifiable in W03.",
       "verification_method": "W01+W02+W03",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-016",
@@ -2006,9 +2015,9 @@
       "proposed_correction": "Align Algorithmus 1 with the actual ScalingMetrics dataclass contract (or explicitly distinguish a simplified pedagogical pseudocode from the full argesim_benchmarks/parallel.py API with topology and ScalingMetrics return object).",
       "acceptance_criteria": "Algorithmus 1 and the ch22 listing match argesim_benchmarks/parallel.py 100%, and code written from Algorithmus 1 runs with the listing.",
       "verification_method": "W01+W04+W06",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B2B-019",
@@ -2107,9 +2116,9 @@
       "proposed_correction": "Synchronize tab:band3_leitbeispiele with actual chapter content and establish genuine substantive LB-01 (CP1-A spring-mass-damper in Dolan-More / error budget worked context) and LB-05 (C13 in benchmark methodology / catalog comparison) links in ch23-ch25.",
       "acceptance_criteria": "Every entry in tab:band3_leitbeispiele maps to verifiable substantive prose and equations in the referenced chapters; LB-01..LB-09 pass W02 continuity audit.",
       "verification_method": "W02 Leitbeispiel continuity audit across 00_frontmatter.tex and ch23-ch28.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-003",
@@ -2158,9 +2167,9 @@
       "proposed_correction": "Expand subsec:III_1_messplanung into patient step-by-step subsections: derive the absolute and relative minimax estimators, walk through a concrete 4-scenario quantized channel example H_i(theta) -> A_{i,v} -> C(A,k) in ch23, define q_theta and H_S and explain LP/affine duality for eq:III_1_dual_witness, and explain the Aktionsnetz policy structure.",
       "acceptance_criteria": "All 6 concepts have explicit variable definitions, nontrivial derivation steps, a worked numerical example inside ch23, and pass W03 mathematical reconstruction.",
       "verification_method": "W01+W03 independent proof/derivation reconstruction and Reviewer H student check.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-005",
@@ -2259,9 +2268,9 @@
       "proposed_correction": "Include the damping term -(d/m)*omega (with d = 0.2 kg*m^2/s or explicit C07 units) in eq:III_2_c07_ode and explicitly label bsp:III_2_c07_c21 / ex:III_2_2 as the undamped conservative limiting case (d = 0) used to isolate the angular-velocity jump.",
       "acceptance_criteria": "C07 ODE in ch24 matches appB and c07_constrained_pendulum.py; damped vs undamped worked-example idealization is explicitly stated.",
       "verification_method": "W01 + W02 consistency check across ch24, fig:III_02, appB, and c07_constrained_pendulum.py.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-009",
@@ -2310,9 +2319,9 @@
       "proposed_correction": "Add physical system sketches (circuit diagrams for C03/C21, geometry for C07/C12), write out the C03 affine propagator and C21 RLC-diode DAE system explicitly, and add worked examples or guided derivations for C03/C11/C15.",
       "acceptance_criteria": "All 9 classical benchmarks in ch24 have complete self-contained equations, parameter references, and physical sketches where helpful for geometry/circuit topology.",
       "verification_method": "W01 + W04 blind reconstruction check on C03 and C21.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-011",
@@ -2335,9 +2344,9 @@
       "proposed_correction": "Derive the exact ZOH discrete-time closed-loop map delta_H_{k+1} = [e^{-alpha T} - gamma(1 - e^{-alpha T})] delta_H_k in satz:III_3_c09_sampling, explicitly state the gain condition gamma = K/(A_t * alpha) = 2 yielding ln(3), and update bsp:III_3_c09 accordingly.",
       "acceptance_criteria": "Satz 1 includes full ZOH derivation, states gain K / gamma = 2 explicitly, and Verstaendnisfrage 2 is directly answerable from the text.",
       "verification_method": "W01 + W03 proof reconstruction of satz:III_3_c09_sampling.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-012",
@@ -2360,9 +2369,9 @@
       "proposed_correction": "Fix the scenario in bsp:III_3_c10 (e.g. specify which philosopher holds/waits on G_2 vs G_3 using the exact left-then-right rule from c10_dining_philosophers.py) and align notation with appB bm:C10.",
       "acceptance_criteria": "Every philosopher's state and chopstick ownership before and at (7,0)/(7,1) is unambiguous and consistent with c10_dining_philosophers.py.",
       "verification_method": "W01 + Reviewer H hand-trace verification.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-013",
@@ -2386,7 +2395,7 @@
       "acceptance_criteria": "fig:III_03 has zero legend-data overlaps; DES concepts include event-timeline/graph diagrams.",
       "verification_method": "W05 + W08 visual inspection of page-040.png and new figures.",
       "status": "awaiting_verification",
-      "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
+      "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
       "verification_commit": null,
       "open_gate": "pdf_rebuild_deferred_resource"
     },
@@ -2436,9 +2445,9 @@
       "proposed_correction": "Add a complete C19R nominal parameter specification table in sec:III_4_modelle matching c19_groundwater.py and appB, and either use isotropic D_x = D_y = 0.0432 m^2/d in bsp:III_4_step_bound / ex:III_4_2 or explicitly mark D_x = 0.864 m^2/d as an anisotropic test variant.",
       "acceptance_criteria": "Every C19R parameter in ch26, appB, appE, and c19_groundwater.py is consistent and explicitly reconciled.",
       "verification_method": "W01 + W02 consistency audit across ch26, appB, appE, and c19_groundwater.py.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-016",
@@ -2461,9 +2470,9 @@
       "proposed_correction": "Fix outflow boundary flux in tvd_advection_1d_rhs (zero-gradient outflow flux[n] = vx * c[-1]); derive eq:III_4_positivity from the discrete FVM update with TVD slope ratio; connect Peaceman well-block model to radial near-source concentration/potential; add a coupled-diffusion worked example; and add fixed-centers vs fixed-faces and Peaceman diagrams.",
       "acceptance_criteria": "Python TVD routine preserves open outflow without pile-up; positivity bound and Peaceman link are derived; principle diagrams added.",
       "verification_method": "W03 proof reconstruction + W04/W05 checks.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-017",
@@ -2486,9 +2495,9 @@
       "proposed_correction": "Make corner-node bounce-back handling explicit (and use bounce-back without periodic wrap-around leakage across walls) in Listing 5.1, and explicitly state the L=N vs L=N-1 convention in subsec:III_5_d2q9 and subsec:III_5_bc.",
       "acceptance_criteria": "Listing 5.1 handles corners consistently without periodic wrap contamination, and L=N vs L=N-1 matches appB and cp2 labs.",
       "verification_method": "W04 + W06 lab comparison against labs/cp2_feldlabor/.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-018",
@@ -2511,9 +2520,9 @@
       "proposed_correction": "Give a self-contained mathematical definition (or clean forward-linked primer) of the 24-mode POD-Hankel correction u_Hankel and Galerkin projection, clarify the 315+128-1 evaluation protocol in prose, expand CP2/3 with its PDE and integrators, and add D2Q9/bounce-back/cavity/Hermite diagrams.",
       "acceptance_criteria": "A reader of Band III Part 1 can understand u_Hankel, POD truncation, and D2Q9 bounce-back without reading ch32 first; 4 principle diagrams added.",
       "verification_method": "W01 + W05 + Reviewer H reconstruction audit.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-019",
@@ -2562,7 +2571,7 @@
       "acceptance_criteria": "Karp-Flatt derived; weak-scaling interpretation and spawn overhead separated; topology status explicit in tab:III_6_summary; interface band allocation defined; 3+ HPC principle diagrams added.",
       "verification_method": "W01 + W05 + Reviewer D HPC audit.",
       "status": "awaiting_verification",
-      "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
+      "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
       "verification_commit": null
     },
     {
@@ -2637,9 +2646,9 @@
       "proposed_correction": "Reconcile C07, C12, and C19R parameters across appB, ch24, ch26, and Python modules (explicitly marking Task variants where grids differ), and add the complete C21 RLC-diode ODEs and parameters to bm:C21.",
       "acceptance_criteria": "Every reference sheet in appB is mathematically self-contained and consistent with its canonical chapter and argesim_benchmarks/models/ module.",
       "verification_method": "W01 + W02 cross-check against argesim_benchmarks/models/*.py.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3A-024",
@@ -2687,9 +2696,9 @@
       "proposed_correction": "Expand Section 8.1.2 into dedicated subsections for each of the 10 families with: (1) motivating PDE limitation, (2) mathematical formulation and explicit tensor shape trace, (3) dedicated architectural data-flow diagram, (4) small hand-worked numerical/shape example, and (5) structured 10-axis summary (approximation, discretization transfer, training, generalization, stability, error accumulation, OOD, cost, constraints, limitations).",
       "acceptance_criteria": "Each of the 10 NO families in ch30 has an individual conceptual explanation, explicit tensor dimension trace, dedicated architectural diagram registered in figure_registry_v11, worked small example, and explicit 10-axis assessment.",
       "verification_method": "W01+W04+W05 independent review by Reviewers A, B, G, H",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-002",
@@ -2712,9 +2721,9 @@
       "proposed_correction": "Add an explicit 'Published Architecture vs. Local Reference Prototype' comparison subsection and table in ch30 detailing every mathematical simplification in operators.py vs. the original papers (and neuralop 2.0.0 wrappers).",
       "acceptance_criteria": "All 10 families explicitly contrast published mathematical definitions against operators.py implementations, and experimental conclusions in ch30/appD qualify prototype-specific artifacts such as LocalNO2d's 3x3 Conv2d grid dependence.",
       "verification_method": "W01+W05 cross-check of ch30 against operators.py by Reviewers C, E, J",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-003",
@@ -2737,9 +2746,9 @@
       "proposed_correction": "Insert a progressive 5-step conceptual bridge at the start of Section 8.1.1 and add a step-by-step 2D FNO tensor-flow diagram and worked 4x4/6x6 rfft2 corner-indexing example covering Lifting, SpectralConv2d (weights1/weights2), 1x1 skip, GELU, and Projection.",
       "acceptance_criteria": "Blind W04 reconstruction agent can implement SpectralConv2d and FNO2d from ch30 prose alone without consulting operators.py and match reference forward-pass shape and symmetry contracts.",
       "verification_method": "W04 blind algorithm reconstruction + W01 review by Reviewers B, H",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-004",
@@ -2787,9 +2796,9 @@
       "proposed_correction": "Add a substantive controllability subsection (Kalman controllability matrix + PBH rank test for (A, B)) and a dedicated LB-05 C13 crane observability/controllability/Kalman worked example and diagram in ch32, and update ch34 Table 12.1 to link LB-05 to both ch32 and ch33.",
       "acceptance_criteria": "ch32 rigorously derives controllability alongside observability, applies PBH + Kalman filter to the 5-state C13 crane (LB-05), and ch34 Table 12.1 references both ch32 and ch33.",
       "verification_method": "W01+W02 (Reviewer I)+W03 reconstruction check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-006",
@@ -2812,9 +2821,9 @@
       "proposed_correction": "Add a concise derivation of discrete-time LQR and DARE before Section 11.1.2, show how K_LQR emerges as the unconstrained infinite-horizon limit of MPC, and connect P_f in eq. (11.4) directly to DARE stability.",
       "acceptance_criteria": "ch33 contains complete LQR + DARE equations, explains anti-sway Q/R design and unconstrained LQR failure under bounds/disturbance, and connects P_f explicitly to LQR terminal cost.",
       "verification_method": "W01+W04 reconstruction check by Reviewers A, B, H",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-007",
@@ -2837,9 +2846,9 @@
       "proposed_correction": "In appE:224, compute and state the exact constrained optimum u_0=+0.500000 N, u_1*=-0.216049 N (less negative because reducing u_0 lowers H_12*u_0). In ch33:184, solve the constrained 1D subproblem at u_0=+1.0 to show u_1* flips to +1.0494 N, contrasting it with naive post-hoc clipping. Also explicitly state the lower rate-induced bound u_1 >= 0 alongside u_1 <= 1.5 at ch33:204.",
       "acceptance_criteria": "Both appE:224 and ch33:184 report exact KKT-verified constrained 2-step QP solutions (u_1*=-0.216049 N and u_1*=+1.049383 N respectively) verified by numerical check.",
       "verification_method": "W01+W03 independent recalculation by Reviewer A",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-008",
@@ -2965,9 +2974,9 @@
       "proposed_correction": "Write the explicit sup_{x in Omega_h} in eq:III_9_conformal_score for sample_max vs. pixel_wise, explicitly diagnose the 69.57% vs 90% gap (checking ParameterHoldoutSplit exchangeability in sciml_operator_study.py), derive eq:III_9_lagrange_proj via KKT and eq:III_9_dual_cert via e^T l = z_hat^T r + d^T K^{-1} r, and align ex:III_9_3's title or add an OOD-blend subtask.",
       "acceptance_criteria": "eq:III_9_conformal_score distinguishes sample_max vs pixel_wise, 69.57% vs 90% coverage discrepancy is mathematically explained, KKT/dual derivations are complete, and ex:III_9_3 title matches its prompt.",
       "verification_method": "W01+W03 mathematical and empirical consistency review",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "M8-B3B-013",
@@ -3636,9 +3645,9 @@
       "proposed_correction": "State the exact hanging-branch equilibrium tan(alpha_ss) = f_d/(m_l*g) alongside the small-angle approximation alpha_ss approx sin(alpha_ss) approx f_d/(m_l*g) in ch04:185, and clearly distinguish linearized vs nonlinear arctan equilibrium in appE sol:III_11_1 and sol:III_11_3.",
       "acceptance_criteria": "ch04:185 displays exact tan(alpha_ss) = f_d/(m_l*g) and small-angle scope; appE sol:III_11_1 and sol:III_11_3 label linearized vs nonlinear balance consistently.",
       "verification_method": "W03 analytical check + symbolic equilibrium check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-002",
@@ -3661,9 +3670,9 @@
       "proposed_correction": "State explicitly in ch32:124-129 and 188-194 that singular values and condition numbers apply to the unscaled SI state/output realization under standard double-precision SVD tolerance, note sensor noise covariance scaling, and clarify that n_d <= p_obs is necessary while full rank of the augmented PBH matrix at lambda=1 (and no invariant zeros cancelling) is required for sufficiency.",
       "acceptance_criteria": "ch32 explicitly states coordinate scaling, rank-tolerance dependence, and necessary-vs-sufficient augmented PBH conditions.",
       "verification_method": "W01+W03 audit of ch32",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-003",
@@ -3686,9 +3695,9 @@
       "proposed_correction": "Correct ch33:212 to distinguish nominal target reference u_ref = 0 (and missing disturbance feed c_aff = 0) from actual closed-loop steady-state equilibrium force u_ss = +40.0 N: because Standard-MPC penalizes u_k around u_ref = 0 without disturbance compensation, the closed-loop equilibrium must sustain a 0.495 m position offset so that feedback generates the required u_ss = +40 N.",
       "acceptance_criteria": "ch33:212 accurately distinguishes u_ref = 0 from closed-loop equilibrium u_ss = +40 N and explains the 0.495 m offset from the closed-loop optimality balance.",
       "verification_method": "W03+W04 analytical check and crane_c13.py simulation verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-004",
@@ -3711,9 +3720,9 @@
       "proposed_correction": "Document the exact FISTA adaptive gradient-restart criterion, step size 1/L_H, outer stopping tolerance/iteration budget, and Dykstra projection inner stopping criterion/iteration cap in ch33:92 (or alg:III_11_mpc) matching argesim_benchmarks/solvers/control/mpc.py.",
       "acceptance_criteria": "ch33 specifies complete FISTA+Dykstra termination and restart criteria enabling independent W04 reproduction against mpc.py.",
       "verification_method": "W04 blind implementation check against mpc.py",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-005",
@@ -3736,9 +3745,9 @@
       "proposed_correction": "Correct both ch30:88 and the comment in operators.py:378 to label w_theta = sin(theta)*Delta_theta accurately as an equispaced midpoint/rectangle quadrature rule in the local prototype, contrasting it with true Chebyshev Clenshaw-Curtis or Gauss-Legendre nodes/weights used in published SFNO (bonev2023sfno).",
       "acceptance_criteria": "ch30:88 and operators.py:378 accurately name the equispaced rectangle rule and distinguish it from published Clenshaw-Curtis / Gauss-Legendre SHT quadrature.",
       "verification_method": "W01+W03 quadrature node/weight verification against operators.py",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-006",
@@ -3761,9 +3770,9 @@
       "proposed_correction": "Rephrase ch30:157 to state 'Indiz fuer stabilen Aufloesungstransfer zwischen den geprueften Gittern 13x13 und 25x25 bei glatten Feldern' and cross-reference Parseval truncation limits and LocalNO2d's fixed 3x3 kernel degradation.",
       "acceptance_criteria": "ch30:157 qualifies the 13x13->25x25 result without overclaiming universal grid invariance.",
       "verification_method": "W01 Reviewer E scientific methodology check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-007",
@@ -3786,9 +3795,9 @@
       "proposed_correction": "Clarify in ch30:100 as 'sechs ergaenzende Transformationskerne neben dem Fourier-Basismodell (insgesamt sieben Kerne in Anhang D): LNO, WNO, HNO, RNO, WLNO und FMNO'.",
       "acceptance_criteria": "Count and enumerated list in ch30:100 match appD Table D.3 (7 kernels including FNO/Fourier).",
       "verification_method": "W01 editorial cross-check of ch30:100 vs appD:152",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-008",
@@ -3811,9 +3820,9 @@
       "proposed_correction": "Document C_Daten = 0.0431 s (data_gen_wall_s) and per-seed break-even averaging in ch30:265-269 and appD:224 (do NOT alter the verified 334/4180 values), and add a footnote in appD:86 explaining that RNO 421^2 is 'offen' due to failing the accuracy/anchor gate (1/2) rather than inference time.",
       "acceptance_criteria": "Readers can exactly reproduce 334 and 4180 from printed inputs and formula, and appD:86 states the accuracy condition for RNO 421^2.",
       "verification_method": "W01+W06 cross-check of ch30 and appD against m4_sciml_operator_study.json",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-009",
@@ -3836,9 +3845,9 @@
       "proposed_correction": "Restrict the exact 4/a period to the symmetric cycle q in {-DeltaQ/2, +DeltaQ/2}, derive the general period (1/a)*(1/r + 1/(1-r)) >= 4/a for 0 < r < 1 (and note q=0 stationary case), and distinguish mid-rise two-sided relay from mid-tread nearest rounding in ch17:88-94.",
       "acceptance_criteria": "satz:II_7_hysterese_4a states exact conditions for T_QSS = 4/a, general asymmetric cycle formula, and separates mid-rise vs mid-tread rounding.",
       "verification_method": "W03 analytical proof + counterexample simulation in qss.py",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-010",
@@ -3861,9 +3870,9 @@
       "proposed_correction": "Correct ch18:157 to '210 Zyklen pro Sekunde, also 420 Quantisierungsereignisse je Sekunde (zwei Schwellenuebergaenge je Zyklus)' and verify against qss1 over [0, 1 s].",
       "acceptance_criteria": "ch18:157 reports 210 cycles/s and 420 events/s, matching qss1 event logs and appE_band2_loesungen.tex:109.",
       "verification_method": "W03 arithmetic check + qss1 event-count run",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-011",
@@ -3886,9 +3895,9 @@
       "proposed_correction": "Align bsp:II_8_rules with eq:II_8_cqss (e.g., use an interior start x(0)=105 in [100, 110) or explicitly treat the immediate boundary crossing at x(0)=100 into [90, 100) with q=95) without introducing an undocumented half-shifted grid.",
       "acceptance_criteria": "bsp:II_8_rules strictly obeys eq:II_8_cqss and matches cqss1 in argesim_benchmarks/solvers/qss.py.",
       "verification_method": "W03 hand check + cqss1 trace comparison (linked to M8-B2B-020)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-012",
@@ -3911,9 +3920,9 @@
       "proposed_correction": "Replace 'exakt abbildet' at ch06:203 with 'glatt und mit kubischer Hermite-Genauigkeit O(h^4) (exakt fuer Polynome bis Grad 3) nachbildet' and link explicitly to the remainder bound at ch06:285.",
       "acceptance_criteria": "ch06:203 accurately states O(h^4) dense-output approximation order and polynomial-degree-3 exactness without claiming exact representation of damped sinusoids.",
       "verification_method": "W01+W03 audit of ch06",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-013",
@@ -3936,9 +3945,9 @@
       "proposed_correction": "Clarify at ch06:193 that Dormand-Prince minimizes the leading O(h^6) local truncation error coefficients of the order-5 method while the embedded order-4 pair estimates O(h^5) error; in alg:I_6_adaptive_rk declare h_0, initialize n_acc=n_rej=0, increment n_acc on accept, and compute k_end = k_s (if FSAL) else f(t,y) before logging dense output.",
       "acceptance_criteria": "ch06:193 distinguishes O(h^6) vs O(h^5) LTE orders cleanly, and alg:I_6_adaptive_rk passes W04 pseudocode completeness for both FSAL and non-FSAL pairs.",
       "verification_method": "W01+W04 audit of ch06",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-014",
@@ -3961,9 +3970,9 @@
       "proposed_correction": "State explicitly in ch03:215 and ch07:93 that quadratic convergence requires g'(s*) != 0 (nonsingular Jacobian), locally Lipschitz g' / J (e.g., C^2 near s*), sufficiently close s_0, and exact (or sufficiently accurate) linear solves; include the integral Taylor remainder proof sketch.",
       "acceptance_criteria": "Both ch03:210-215 and ch07:93 state the full hypotheses for quadratic Newton convergence.",
       "verification_method": "W03 proof verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-015",
@@ -3986,9 +3995,9 @@
       "proposed_correction": "Define the multistep stiff-decay / companion-root analogue explicitly where BDF1/BDF2 are called L-stable (ch07:270, appA:159, appE:297), and state the sufficient uniform step-ratio restriction r <= r_max < 1 + sqrt(2) (and solver clamp) for variable-step BDF2 zero-stability at ch07:287-291.",
       "acceptance_criteria": "L-stability for multistep BDF and variable-step BDF2 step-ratio zero-stability bounds are explicitly stated.",
       "verification_method": "W03 companion-matrix & zero-stability check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-016",
@@ -4011,9 +4020,9 @@
       "proposed_correction": "Restrict the equilibrium wording at ch18:72 to p=1 (explaining the frozen polynomial p-th derivative sign test for p>1), state explicitly how |q_i - x_i| is bounded (or up to 2*DeltaQ_i via triangle inequality), and note that global error bounds must replace DeltaQ with the actual certified guard (e.g., 1.001*DeltaQ) plus polynomial approximation/event-localization residuals.",
       "acceptance_criteria": "ch18:66-81 and 128 state exact p=1 vs p>1 semantics and actual certified quantization bounds.",
       "verification_method": "W03 mathematical rigor audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-017",
@@ -4036,9 +4045,9 @@
       "proposed_correction": "Qualify ch18:105 as O(|due|*N) per global event timestamp (i.e., O(N) per processed due component, or O(1) per component under sparse Jacobian adjacency).",
       "acceptance_criteria": "ch18:105 accurately states O(|due|*N) per global timestamp and O(N) per processed component.",
       "verification_method": "W01 complexity check against advanced_qss.py",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-018",
@@ -4061,9 +4070,9 @@
       "proposed_correction": "Add explicit hypotheses linking local DeltaQ^(1/p) segment length to global error (nonzero leading derivative, band invariance, Gronwall/stability with polynomial-approximation residual) in ch17:194-202, and document interior extremum checks and bisection fallback safeguards in ch18:96-102 (coordinated with M8-B2B-004 and M8-B2B-007).",
       "acceptance_criteria": "Local-to-global QSSp scaling assumptions and mLIQSS interior band / bisection conditions are explicitly stated.",
       "verification_method": "W03 mathematical rigor audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-019",
@@ -4086,9 +4095,9 @@
       "proposed_correction": "Key cache entries by (archive_sha256, member_name), enforce safe relative-path confinement inside cache_dir, validate member size/SHA-256 on cache hit (at least when verify=True) with atomic cache writes, and fall back to verified archive on miss or mismatch; add negative tests for corrupt cache, archive-name collision, and path traversal.",
       "acceptance_criteria": "read_field_member verifies archive-keyed cache provenance, rejects path traversal, and passes corrupt-cache/collision negative tests.",
       "verification_method": "W06+unittest negative provenance tests",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-020",
@@ -4111,9 +4120,9 @@
       "proposed_correction": "Update all 20 labs/*/exercises.md (and model.py / config where helpful) with lab-specific mathematical models or exact experiment links, effective parameter locations/ranges, bounded executable commands, expected behaviors/tolerances, typical failure modes, and German solution guidance.",
       "acceptance_criteria": "Every one of the 20 labs has accurate, executable student instructions aligned with actual model/experiment parameters and expected reference tolerances.",
       "verification_method": "W06 isolated lab audit by Reviewers B, H, L",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-021",
@@ -4136,9 +4145,9 @@
       "proposed_correction": "Aggregate checks and unittest counts explicitly in evaluate.py and run_quality_gates.py using explicit PASS/FAIL/ENV_BLOCKER/SKIPPED_EXTENDED statuses, require testsRun >= min_required and lab_id consistency, fail or mark ENV_BLOCKER when mandatory C++20/domain checks skip, and add negative unit tests.",
       "acceptance_criteria": "evaluate.py and run_laboratory_gate reject empty/all-skipped suites, flag missing mandatory toolchains as ENV_BLOCKER/FAIL, and pass negative contract tests.",
       "verification_method": "W06 + negative contract tests",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-022",
@@ -4161,9 +4170,9 @@
       "proposed_correction": "Explicitly define results-only vs full-artifact manifest scope, enforce non-empty manifests with no duplicate/absolute/'..' paths and streaming SHA-256 verification, and lock lab code/configs in the global release traceability manifest.",
       "acceptance_criteria": "Release traceability explicitly documents per-lab SHA256SUMS coverage and enforces path/uniqueness invariants across all 20 labs.",
       "verification_method": "W06 + W10 traceability audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-023",
@@ -4186,9 +4195,9 @@
       "proposed_correction": "Add bounded, deterministic numerical/invariant domain tests directly in each of the 14 local tests/test_lab.py suites mapped to the lab's learning objective (or link explicit shared numerical test assertions executed by evaluate.py).",
       "acceptance_criteria": "All 20 labs/*/tests/test_lab.py execute at least one bounded mathematical/numerical invariant verification test beyond metadata and SHA-256.",
       "verification_method": "W06 standalone evaluate.py execution across all 20 labs",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-024",
@@ -4211,9 +4220,9 @@
       "proposed_correction": "Either remove the unused --write flag or implement an explicit safe output mode writing to a specified scratch/output path while keeping default execution strictly read-only.",
       "acceptance_criteria": "--write either performs documented regeneration cleanly or is removed so CLI flags match actual behavior.",
       "verification_method": "W06 CLI contract test",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-025",
@@ -4236,9 +4245,9 @@
       "proposed_correction": "Update run_laboratory_gate (and lab documentation) to run Python with -I -B and cleared PYTHONPATH/PYTHONHOME (mission.md Sec. 11), and add bounded compile timeout + clean temp/process-group handling in lab helpers.",
       "acceptance_criteria": "Lab gate runs in isolated Python (-I -B, unset PYTHONPATH/PYTHONHOME) and C++ compile steps enforce explicit timeouts.",
       "verification_method": "W06 Gate 3 isolated execution check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-026",
@@ -4261,9 +4270,9 @@
       "proposed_correction": "Reconcile optional_dependencies and required dependencies against actual imports in each lab, and ensure experiment entrypoints consume (or clearly document) lab_config.json settings.",
       "acceptance_criteria": "All 20 lab_config.json files accurately match experiment dependencies and consumed configuration parameters.",
       "verification_method": "W06 config-to-experiment cross-check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-027",
@@ -4286,9 +4295,9 @@
       "proposed_correction": "Add an explicit LaTeX \\PackageError/\\errmessage fallback when an expected appE_band* file is absent during release builds, and add an automated check in Gate 5 / W08 verifying 1-to-1 ex: <-> sol: pairing, uniqueness, and aux hyperlink destinations across all 142 exercises.",
       "acceptance_criteria": "Missing appE files trigger explicit build error and automated pairing check passes 142/142 exercises and solutions.",
       "verification_method": "Gate 5 build script check + Wave-3 CLOUD-APP-PAIRING-01 audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-028",
@@ -4311,9 +4320,9 @@
       "proposed_correction": "State explicitly in satz:appC_gronwall that p(t) is continuous and piecewise C^1 on a finite partition (or absolutely continuous on [0,T]) with defect bound a.e., explain how jumps at hybrid resets enter with exp(L(t-t_j)) amplification (or segment restart), and specify a priori/bootstrap domain containment so the Lipschitz region contains x(t).",
       "acceptance_criteria": "satz:appC_gronwall explicitly requires AC / continuous piecewise C^1 p(t) and valid Lipschitz domain containment.",
       "verification_method": "W03 proof verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-029",
@@ -4336,9 +4345,9 @@
       "proposed_correction": "Complete the proof in appC:315-331 by proving the uniform C([0,L]) bound at arbitrary x in [0,L], constructing F(x)=int_0^x v(s)ds as the AC representative (via weak derivative of u-F = 0 => constant a.e.), and proving ker(gamma_0) = closure(C_c^inf) via zero-extension and interior cutoff/mollification.",
       "acceptance_criteria": "Every assertion in satz:appC_spursatz is proved in appC:315-331 without skipped steps.",
       "verification_method": "W03 proof verification",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-030",
@@ -4361,9 +4370,9 @@
       "proposed_correction": "Qualify J_ij units as [y_i]/([y_j]*s) (1/s for uniform/dimensionless states), mark Lagrange multiplier interpretation/units as model-dependent (e.g., constraint force in mechanics), scope CFL<=1 to standard explicit nearest-neighbor stencils, align line 165 symplectic wording with V11-PR106-001, and add feasibility/stability/detectability hypotheses to line 181.",
       "acceptance_criteria": "All five glossary/symbol rows in appA state accurate units and mathematical hypotheses consistent with Bands I-III.",
       "verification_method": "W01 Reviewer A/K audit of appA",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
     },
     {
       "finding_id": "V11-CLOUD-031",
@@ -4386,8 +4395,83 @@
       "proposed_correction": "Specify clearly in appD:207 that 85.44% is pointwise OOD coverage (and show per-seed simultaneous denominators alongside M8-B3B-012), report 19.67x growth over 30 steps in line 222 without universal 'exponential from step 1' claim unless step-wise fit is shown, and scope lines 223/225 to the tested architectures/datasets while cross-referencing the OOD-Param detector failure.",
       "acceptance_criteria": "appD:207-226 accurately separates pointwise vs simultaneous coverage and states scientific conclusions strictly within tested experimental evidence.",
       "verification_method": "W01+W06 audit against m4_sciml_operator_study.json (linked to M8-B3B-012)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
+      "verification_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c"
+    },
+    {
+      "finding_id": "M13-P1-K-001",
+      "reviewer_id": "reviewer_k_editorial",
+      "reviewer_role": "Reviewer K - Language and Editorial Quality",
+      "reviewer_model": "claude-opus-5-5-high",
+      "reviewed_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "volume": "band3",
+      "chapter_id": "III.3",
+      "section_id": "sec:III_3_geometrie",
+      "pdf_page": null,
+      "source_path": "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex",
+      "source_line_start": 126,
+      "source_line_end": 126,
+      "category": "language_editorial",
+      "severity": "P1",
+      "problem": "Unresolved equation cross-reference \\glref{eq:III_3_pdevs_des} in the caption of fig:III_03_des_v11 (fig_III_03_des_microsteps_waitfor_v11.pdf), introduced in 025fe69 and preserved in f7cef6e.",
+      "evidence": "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex:126 writes '(\\kapref{ch:III_3}, \\glref{eq:III_3_pdevs_des})'. Label scan across all 1,565 canonical \\label and \\bookfigure targets confirms eq:III_3_pdevs_des is not defined anywhere in book/canonical/** (ch25 defines eq:III_3_hypertime, eq:III_3_c09_tanks, eq:III_3_c09_zoh, eq:III_3_c09_bound, and eq:III_3_hoeffding). When compiled via XeLaTeX, this renders 'Gl. (??)'.",
+      "impact_on_learning": "Students reading Figure 3.1 (fig:III_03_des_v11) see a broken 'Gl. (??)' reference instead of the governing HyperTime/ZOH equation, and the PDF build fails the zero-undefined-reference publication gate (G-DID-08).",
+      "proposed_correction": "Replace \\glref{eq:III_3_pdevs_des} in ch25_argesim_hybride_des_systeme.tex:126 with \\glref{eq:III_3_hypertime}, \\glref{eq:III_3_c09_zoh} (matching Panels A-B and C of fig_III_03_des_microsteps_waitfor_v11.pdf), and extend tests/test_grand_revision_infra.py to verify all \\glref/\\abbref/\\tabref/\\kapref/\\defref/\\satzref/\\bspref/\\algref/\\aufgref targets.",
+      "acceptance_criteria": "0 unresolved cross-reference targets across all macro families in book/canonical/**; ch25:126 resolves cleanly in both standalone Band III and Gesamtausgabe PDFs without 'Gl. (??)' or XeLaTeX undefined-reference warnings.",
+      "verification_method": "W01 cross-reference scan + W08 PDF inspection of ch25 in Band III and Gesamtausgabe",
+      "status": "awaiting_verification",
+      "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "verification_commit": null
+    },
+    {
+      "finding_id": "M13-P1-J-001",
+      "reviewer_id": "reviewer_j_literature",
+      "reviewer_role": "Reviewer J - Literature and Research Integrity",
+      "reviewer_model": "claude-opus-5-5-high",
+      "reviewed_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "volume": "appendices",
+      "chapter_id": "appF",
+      "section_id": "sec:appF_preprints",
+      "pdf_page": null,
+      "source_path": "book/canonical/bib_band2.bib",
+      "source_line_start": 140,
+      "source_line_end": 157,
+      "category": "literature_integrity",
+      "severity": "P1",
+      "problem": "Three ARGESIM CP2 bibliography entries across bib_band2.bib (jammer2022cp2, jammer2023cp2mpi) and bib_band3.bib (jammer2022cp2rope) misstate author given names and alter titles/page ranges relative to primary Simulation Notes Europe (SNE) DOI records.",
+      "evidence": "Primary SNE DOI records: (1) DOI 10.11128/sne.32.bncp2.10625 (SNE 32(4), 2022, pp. 211-220) is authored by David Jammer, Peter Junglas, and Sven Pawletta with title 'Solving ARGESIM Benchmark CP2 \"Parallel and Distributed Simulation\" with Open MPI/GSL and Matlab PCT - Monte Carlo and PDE Case Studies'. However, bib_band2.bib:140-148 (jammer2022cp2) prints 'Jammer, Tim and Junglas, Peter and Pawletta, Thorsten', title 'Solution of ARGESIM Benchmark CP2 \"Parallel and Distributed Simulation\" using MATLAB and Julia', and pages 215--222; bib_band3.bib:42-50 (jammer2022cp2rope) cites Article ID sne.32.4.10625.bncp2 under 'Jammer, Dominik and Junglas, Peter and Pawletta, Thorsten' and title 'Updated Reference Solutions for ARGESIM Benchmark CP2 (Case Study 3: Vibrating String)'. (2) DOI 10.11128/sne.33.bncp2.10646 (SNE 33(2), 2023, pp. 93-100) is authored by David Jammer, Peter Junglas, and Sven Pawletta with title 'Solving ARGESIM Benchmark CP2 with Open MPI and Matlab PCT -- Lattice Boltzmann Simulation', whereas bib_band2.bib:150-157 (jammer2023cp2mpi) prints 'Jammer, Tim and Junglas, Peter and Pawletta, Thorsten' and title 'Parallel Lattice-Boltzmann cavity simulation for ARGESIM CP2 with MPI'. Cited at ch22:351, ch27:13,114, and ch28:46.",
+      "impact_on_learning": "Incorrect author names (Tim/Dominik Jammer, Thorsten Pawletta instead of David Jammer, Sven Pawletta) and altered titles/page ranges prevent readers from verifying or locating the primary SNE CP2 benchmark reference publications.",
+      "proposed_correction": "Update jammer2022cp2 and jammer2023cp2mpi in book/canonical/bib_band2.bib and reconcile jammer2022cp2rope in book/canonical/bib_band3.bib against primary SNE DOIs 10.11128/sne.32.bncp2.10625 and 10.11128/sne.33.bncp2.10646 (exact authors David Jammer, Peter Junglas, Sven Pawletta, exact titles, pages, and DOIs; confirm whether ch27:13,114 should cite jammer2022cp2/breitenecker2007cp2 or a separately verified SNE record).",
+      "acceptance_criteria": "All CP2 SNE BibTeX entries in bib_band2.bib and bib_band3.bib match primary SNE journal metadata (authors, titles, volume/number, pages, DOIs) verbatim.",
+      "verification_method": "Reviewer J primary DOI/SNE metadata check + W08 rendered bibliography check in appF",
+      "status": "awaiting_verification",
+      "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "verification_commit": null
+    },
+    {
+      "finding_id": "M13-P1-L-001",
+      "reviewer_id": "reviewer_l_repro",
+      "reviewer_role": "Reviewer L - Reproducibility and Traceability",
+      "reviewer_model": "claude-opus-5-5-high",
+      "reviewed_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "volume": "figures",
+      "chapter_id": "FIGURES",
+      "section_id": "sec:figure_registry_v11",
+      "pdf_page": null,
+      "source_path": "docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json",
+      "source_line_start": 1,
+      "source_line_end": 1343,
+      "category": "reproducibility_traceability",
+      "severity": "P2",
+      "problem": "Eight related_equation fields in figure_registry_v11.json reference non-existent LaTeX equation labels not defined anywhere in book/canonical/**.",
+      "evidence": "Cross-check of all 95 records in docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json against all 1,565 canonical \\label and \\bookfigure labels found 8 missing equation targets: fig_I_07_stiffness_stability -> eq:I_7_stab_funktion (ch07 defines eq:I_7_radau_R, eq:I_7_radau_lstab); fig_II_03_implicit_newton_jacobian -> eq:II_3_newton (ch13 defines eq:II_3_stage_matrix, eq:II_3_esdirk_res); fig_II_07_qss_order_hysteresis -> eq:II_7_hysteresis (ch17 defines eq:II_7_qss1_next, eq:II_7_qssp_step); fig_II_09_event_calendars -> eq:II_9_heap_complexity (ch19 defines eq:II_9_sort_key, eq:II_9_bag_cost); fig_III_03_argesim_des_hybrid -> eq:III_3_pdevs_des (ch25 defines eq:III_3_hypertime, eq:III_3_c09_zoh); fig_III_06_parallel_studies -> eq:III_6_karp_flatt (ch28 defines eq:III_6_scaling_metrics); fig_III_07_sciml_c18_ident -> eq:III_7_sindy (ch29 defines eq:III_7_arx, eq:III_7_c18_arx, eq:III_7_dynamic_ann); fig_III_10_pod_rom_kalman -> eq:III_10_kalman_joseph (ch32 defines eq:III_10_joseph).",
+      "impact_on_learning": "Breaks automated figure-to-equation traceability in the 12-field v11 figure registry and misdirects readers or downstream verification scripts looking up the referenced equation IDs.",
+      "proposed_correction": "Update the 8 related_equation entries in figure_registry_v11.json (and any synced CSV/manifest tables if mirrored) to point to verified existing canonical \\label{eq:...} targets, and add a label-existence validation in w05_figure_audit.py / test_v11_workflows_and_state.py.",
+      "acceptance_criteria": "Every label token in figure_registry_v11.json related_equation and book_location fields exists in book/canonical/**/*.tex (0 missing targets).",
+      "verification_method": "Programmatic cross-check of figure_registry_v11.json against book/canonical/**/*.tex + W05",
+      "status": "awaiting_verification",
+      "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
       "verification_commit": null
     }
   ]

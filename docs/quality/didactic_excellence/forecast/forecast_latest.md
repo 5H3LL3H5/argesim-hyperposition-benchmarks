@@ -1,7 +1,7 @@
 # ARGESIM v11.0 Dynamic Resource-Aware Project Forecast
 
-- **Generated (UTC)**: `2026-12-05T05:04:33Z`
-- **Git Commit**: `a35bea095a3cfcfa416dccfeeb015cfab49d5053`
+- **Generated (UTC)**: `2026-12-05T05:21:38Z`
+- **Git Commit**: `8ef903875fd054554758d0fd2b4e6bf34c93cdae`
 - **Host Resource State**: `YELLOW` (workers=`2`, light=`1`, heavy=`0`)
 - **Schedule Status**: `feasible_with_deferred_heavy_gates` (feasible=`True`, heavy_gate_blocked=`True`)
 
@@ -19,6 +19,6 @@
 
 ## Remaining Findings & Deferred Blockers
 
-- **Remaining Findings (164)**: P0=`4`, P1=`97`, P2=`59`, P3=`4`
+- **Remaining Findings (83)**: P0=`3`, P1=`52`, P2=`26`, P3=`2`
 - **Deferred Release Blockers**: `['V11-PR106-001', 'V11-PREF-001', 'M9-PDF-GATE', 'M10-SYS-PDF-GATE', 'M11-PDF-GATE']`
 - **Status Drift Check**: `clean` (drift_count=`0`)
