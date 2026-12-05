@@ -4,7 +4,7 @@ Diese Seite dokumentiert die historische Gesamtausgabe v9.22 und ihre Messreihen
 
 Die Studie zu zwei Diffusionsfeldern vergleicht Modaloperator, FNO, UNO, CoDA-NO, Hybridmodelle und D2Q5-LBM. [Kapitel 9.44](kapitel/09.md#druck-modal-studie) / [Studienlabor, Trainingszustaende und Laufbefehle](rechenlabor/modaloperator/README.md) / [Gemessene Gesamtzeiten mit LBM](rechenlabor/modaloperator/results/runtime/total_jobs.csv) / [Eigenstaendig ausfuehrbares Operatorenlabor als ZIP](../../ARGESIM_Operatoren_Vergleichsstudie.zip?raw=true)
 
-Das Operatoren-ZIP enthaelt die vollstaendige Studie mit 42 Netzzustaenden und beiden LBM-Kernen. Nach dem Entpacken beginnt der Versuch in `rechenlabor/modaloperator/README.md`. Wer mit dem Bachelor-Rechenlabor arbeitet, entpackt beide ZIP-Dateien in dasselbe Verzeichnis. Das vollstaendige Offline-Labor enthaelt bereits beide Teile.
+Das Operatoren-ZIP enthaelt die vollstaendige Studie mit 42 Netzzustaenden und beiden LBM-Kernen. Nach dem Entpacken beginnt der Versuch in `rechenlabor/modaloperator/README.md`. Fuer die historische Kombination mit dem Bachelor-Rechenlabor beide ZIP-Dateien in dasselbe Verzeichnis entpacken.
 
 Im entpackten Operatoren-ZIP im Verzeichnis `rechenlabor/modaloperator/` ausfuehren. Die Python-Abhaengigkeiten stehen in der [Versuchsanleitung](rechenlabor/modaloperator/README.md). Die Laufzeitmessung benoetigt zusaetzlich einen C++17-Compiler.
 
@@ -41,6 +41,15 @@ python3 pruefen.py
 [Laborquellen.zip](pakete/Laborquellen.zip?raw=true) liefert Bausteine fuer dieses Offline-Labor. Seine eingebettete Datei `rechenlabor/modaloperator/SHA256SUMS` stammt aus der eigenstaendigen Operatorenstudie. In `Laborquellen.zip` fehlen einige der gelisteten Pfade oder enthalten andere Daten. Fuer die Pruefung der 143 Eintraege das eigenstaendige Operatoren-ZIP entpacken und in `rechenlabor/modaloperator/` den Befehl `sha256sum -c SHA256SUMS` ausfuehren.
 
 Die zehn Feldarchive liegen im Repository unter `pakete/` in nummerierten Teilen. Der Aufbau prueft den SHA-256-Wert jedes zusammengesetzten Archivs. Die Tabellen, Abbildungen und Programme behalten im entpackten Labor ihre urspruenglichen relativen Pfade. Die Python- und C++-Programme, die optionale Bibliotheken oder einen Compiler benoetigen, sind in den jeweiligen Versuchsanleitungen beschrieben.
+
+### Git-Pakete des v11.0-Kandidaten
+
+Die obigen v10.0-Befehle gelten nicht fuer die Kandidatenpakete. Core und Full
+verwenden Paketquellen aus `HEAD` und nennen den Quellcommit in `M14_BUILD.json`.
+
+- Core (`--core-lab ZIP`): 7 Standardlabore + 18 Mini-Experimente, mit den benoetigten Feldarchivteilen.
+- Full (`--full-lab ZIP`): 20 Standardlabore + 18 Mini-Experimente, mit allen Feldarchivteilen und entpackten historischen Feldpfaden.
+- Das Operatoren-ZIP ist die eigenstaendige Vergleichsstudie, weder Core noch Full.
 
 ## Kalenderfehler nachvollziehen
 

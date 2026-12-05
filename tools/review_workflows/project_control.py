@@ -29,6 +29,9 @@ HEAVY_WORK_PACKAGES: frozenset[str] = frozenset(
     {"WP-M13-01", "WP-M14-01", "WP-M14-02"}
 )
 
+# Only the isolated ACP deliverable is outside the v11 release inventory.
+POST_RELEASE_WORK_PACKAGES = frozenset({"WP-INFRA-ACP-01"})
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -507,6 +510,7 @@ def generate_forecast(
     findings_by_severity: dict[str, int] = {"P0": 0, "P1": 0, "P2": 0, "P3": 0}
     findings_by_status: dict[str, int] = {}
     remaining_findings_by_severity: dict[str, int] = {"P0": 0, "P1": 0, "P2": 0, "P3": 0}
+    remaining_findings_by_status: dict[str, int] = {}
     if fdb_path.is_file():
         fdb = common.read_json_ascii(fdb_path)
         for item in fdb.get("findings", []):
@@ -517,6 +521,7 @@ def generate_forecast(
             findings_by_severity[sev] = findings_by_severity.get(sev, 0) + 1
             findings_by_status[st] = findings_by_status.get(st, 0) + 1
             if st not in {"verified", "rejected_with_evidence", "blocked"}:
+                remaining_findings_by_status[st] = remaining_findings_by_status.get(st, 0) + 1
                 remaining_findings_by_severity[sev] = (
                     remaining_findings_by_severity.get(sev, 0) + 1
                 )
@@ -579,6 +584,10 @@ def generate_forecast(
         }
 
     total_wps = len(plan_wps)
+    post_release_wps = sorted(POST_RELEASE_WORK_PACKAGES.intersection(plan_wps))
+    release_scope_records = [
+        record for wp_id, record in wp_records.items() if wp_id not in POST_RELEASE_WORK_PACKAGES
+    ]
     deps_map = {wp_id: plan_wps[wp_id]["dependencies"] for wp_id in plan_wps}
     unit_weights = {
         wp_id: (
@@ -719,6 +728,14 @@ def generate_forecast(
             "verified_locally_pct": round((verified_locally_count / total_wps) * 100.0, 2) if total_wps else 0.0,
             "release_ready_pct": round((release_ready_count / total_wps) * 100.0, 2) if total_wps else 0.0,
         },
+        "release_scope_progress": {
+            "total_work_packages": total_wps - len(post_release_wps),
+            "accounted_work_packages": len(release_scope_records),
+            "implemented_count": sum(w["implemented"] for w in release_scope_records),
+            "verified_locally_count": sum(w["verified_locally"] for w in release_scope_records),
+            "release_ready_count": sum(w["release_ready"] for w in release_scope_records),
+            "excluded_post_release_work_packages": post_release_wps,
+        },
         "resource_constrained_schedule": {
             "effective_state": eff_state,
             "limits": limits,
@@ -733,6 +750,7 @@ def generate_forecast(
             "by_severity": findings_by_severity,
             "by_status": findings_by_status,
             "remaining_by_severity": remaining_findings_by_severity,
+            "remaining_by_status": remaining_findings_by_status,
             "total_remaining": sum(remaining_findings_by_severity.values()),
         },
         "deferred_blockers": release_blockers,
@@ -753,6 +771,9 @@ def generate_forecast(
 
 def render_forecast_markdown(forecast: dict[str, Any]) -> str:
     sp = forecast["scope_progress"]
+    release_scope = forecast["release_scope_progress"]
+    release_total = release_scope["total_work_packages"]
+    post_release = ", ".join(release_scope["excluded_post_release_work_packages"]) or "none"
     rcs = forecast["resource_constrained_schedule"]
     fs = forecast["findings_summary"]
     cal = forecast["empirical_calibrations"]
@@ -769,7 +790,16 @@ def render_forecast_markdown(forecast: dict[str, Any]) -> str:
         f"- **Schedule Status**: `{rcs['schedule_status']}` "
         f"(feasible=`{rcs['schedule_feasible']}`, heavy_gate_blocked=`{rcs['heavy_gate_blocked']}`)",
         "",
-        "## Scope Progress (Implemented vs Locally Verified vs Release Ready)",
+        "## Work Package Scope and Progress",
+        "",
+        f"- Release-scope inventory: `{release_scope['accounted_work_packages']}/{release_total}` WPs accounted for; "
+        f"`{sp['total_work_packages']}` global WPs (inventory, not completion).",
+        f"- Post-release/non-blocking (global only): `{post_release}`.",
+        f"- Release-scope progress: implemented `{release_scope['implemented_count']}/{release_total}`, "
+        f"verified locally `{release_scope['verified_locally_count']}/{release_total}`, "
+        f"release ready `{release_scope['release_ready_count']}/{release_total}`.",
+        "",
+        "### Global progress",
         "",
         f"- Implemented: `{sp['implemented_count']}/{sp['total_work_packages']}` (`{sp['implemented_pct']}%`)",
         f"- Verified Locally: `{sp['verified_locally_count']}/{sp['total_work_packages']}` (`{sp['verified_locally_pct']}%`)",
@@ -790,6 +820,8 @@ def render_forecast_markdown(forecast: dict[str, Any]) -> str:
         f"P1=`{fs['remaining_by_severity'].get('P1', 0)}`, "
         f"P2=`{fs['remaining_by_severity'].get('P2', 0)}`, "
         f"P3=`{fs['remaining_by_severity'].get('P3', 0)}`",
+        "- **Remaining Findings by Status**: "
+        + (", ".join(f"{status}=`{count}`" for status, count in sorted(fs["remaining_by_status"].items())) or "none"),
         f"- **Deferred Release Blockers**: `{[b.get('blocker_id') for b in forecast['deferred_blockers']]}`",
         f"- **Status Drift Check**: `{forecast['status_drift']['status']}` "
         f"(drift_count=`{forecast['status_drift']['drift_count']}`)",

@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import hashlib
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +40,20 @@ REQUIRED_GATES_1_TO_5: tuple[str, ...] = (
     "scientific",
     "publication",
 )
+
+REQUIRED_ADVERSARIAL_ROLES: tuple[str, ...] = (
+    "critic",
+    "challenger",
+    "auditor",
+    "success_auditor",
+)
+
+ED25519_SPKI_PREFIX: bytes = bytes.fromhex("302a300506032b6570032100")
+ED25519_SPKI_LEN: int = 44
+ED25519_SIG_LEN: int = 64
+_PEM_BEGIN: str = "-----BEGIN PUBLIC KEY-----"
+_PEM_END: str = "-----END PUBLIC KEY-----"
+_ASCII_WS_RE = re.compile(r"[ \t\r\n\f\v]+")
 
 
 def _read_object(path: Path) -> tuple[dict[str, Any], str]:
@@ -219,11 +239,258 @@ def _check_gates_1_to_5(root: Path, candidate_sha: str | None) -> dict[str, Any]
     return {"statuses": statuses, "report_sha256": digests, "errors": errors, "ok": not errors}
 
 
+def _normalize_ed25519_spki_pem(pem: Any) -> str:
+    if not common.is_nonempty_str(pem):
+        raise ValueError("public_key_pem must be a non-empty string")
+    if not pem.isascii():
+        raise ValueError("public_key_pem must be strict ASCII")
+    stripped = pem.strip()
+    if not stripped.startswith(_PEM_BEGIN) or not stripped.endswith(_PEM_END):
+        raise ValueError("public_key_pem must have single BEGIN/END PUBLIC KEY markers")
+    if stripped.count(_PEM_BEGIN) != 1 or stripped.count(_PEM_END) != 1:
+        raise ValueError("public_key_pem must contain exactly one PUBLIC KEY block")
+    if "PRIVATE KEY" in stripped.upper():
+        raise ValueError("public_key_pem must not contain PRIVATE KEY material")
+    body = stripped[len(_PEM_BEGIN) : -len(_PEM_END)]
+    if "-----" in body:
+        raise ValueError("public_key_pem must contain only a single PEM block")
+    compact_b64 = _ASCII_WS_RE.sub("", body)
+    if not compact_b64:
+        raise ValueError("public_key_pem has empty base64 body")
+    try:
+        der = base64.b64decode(compact_b64.encode("ascii"), validate=True)
+    except (UnicodeEncodeError, binascii.Error, ValueError) as exc:
+        raise ValueError(f"public_key_pem invalid base64: {exc}") from exc
+    if len(der) != ED25519_SPKI_LEN or not der.startswith(ED25519_SPKI_PREFIX):
+        raise ValueError(
+            "public_key_pem must be a valid 44-byte RFC 8410 Ed25519 SubjectPublicKeyInfo DER"
+        )
+    b64_norm = base64.b64encode(der).decode("ascii")
+    lines = [b64_norm[idx : idx + 64] for idx in range(0, len(b64_norm), 64)]
+    return f"{_PEM_BEGIN}\n" + "\n".join(lines) + f"\n{_PEM_END}\n"
+
+
+def _validate_key_spec(
+    key_id: Any,
+    spec: Any,
+    *,
+    source: Path,
+    expected_role: str | None = None,
+) -> tuple[dict[str, Any] | None, bool, list[str]]:
+    errors: list[str] = []
+    if not common.is_nonempty_str(key_id):
+        return None, False, [f"{source}: trust key_id must be a non-empty string"]
+    if not isinstance(spec, dict):
+        return None, False, [f"{source}: key {key_id!r} entry must be a JSON object"]
+
+    role = spec.get("role", expected_role)
+    if expected_role is not None and spec.get("role") not in (None, expected_role):
+        errors.append(
+            f"{source}: key {key_id!r} role {spec.get('role')!r} does not match {expected_role!r}"
+        )
+    if not isinstance(role, str) or role not in REQUIRED_ADVERSARIAL_ROLES:
+        errors.append(
+            f"{source}: key {key_id!r} has invalid role {role!r} "
+            f"(expected one of {REQUIRED_ADVERSARIAL_ROLES})"
+        )
+
+    reviewer_id = spec.get("reviewer_id")
+    if not common.is_nonempty_str(reviewer_id):
+        errors.append(f"{source}: key {key_id!r} requires a non-empty reviewer_id")
+
+    algorithm = spec.get("algorithm")
+    if algorithm != "ed25519":
+        errors.append(
+            f"{source}: key {key_id!r} algorithm must be 'ed25519', got {algorithm!r}"
+        )
+
+    normalized_pem: str | None = None
+    try:
+        normalized_pem = _normalize_ed25519_spki_pem(spec.get("public_key_pem"))
+    except ValueError as exc:
+        errors.append(f"{source}: key {key_id!r} invalid public_key_pem: {exc}")
+
+    active = True
+    if "active" in spec:
+        if not isinstance(spec["active"], bool):
+            errors.append(f"{source}: key {key_id!r} 'active' must be a boolean")
+        else:
+            active = spec["active"]
+    if "status" in spec:
+        if not isinstance(spec["status"], str):
+            errors.append(f"{source}: key {key_id!r} 'status' must be a string")
+        elif spec["status"] != "active":
+            active = False
+
+    if errors or normalized_pem is None:
+        return None, False, errors
+    normalized = {
+        "key_id": key_id,
+        "role": role,
+        "reviewer_id": reviewer_id,
+        "algorithm": algorithm,
+        "public_key_pem": normalized_pem,
+        "active": active,
+    }
+    return normalized, active, []
+
+
+def _load_and_validate_trust_roots(
+    trust_roots: Path,
+) -> tuple[dict[str, dict[str, Any]], str | None, list[str]]:
+    if not trust_roots.is_file():
+        return {}, None, [f"Missing or invalid trust roots file: {trust_roots}"]
+    try:
+        data, digest = _read_object(trust_roots)
+    except (OSError, ValueError) as exc:
+        return {}, None, [f"{trust_roots}: {exc}"]
+
+    errors: list[str] = []
+    schema_version = data.get("schema_version")
+    if schema_version is not None and schema_version != "1.0":
+        errors.append(
+            f"{trust_roots}: unsupported trust roots schema_version {schema_version!r}"
+        )
+
+    raw_keys = data.get("keys")
+    raw_roles = data.get("roles")
+    if raw_keys is None and raw_roles is None:
+        errors.append(f"{trust_roots}: trust roots must define 'keys' or 'roles'")
+        return {}, digest, errors
+
+    all_keys: dict[str, dict[str, Any]] = {}
+    active_keys: dict[str, dict[str, Any]] = {}
+
+    if raw_keys is not None:
+        if not isinstance(raw_keys, dict) or not raw_keys:
+            errors.append(f"{trust_roots}: 'keys' must be a non-empty JSON object")
+        else:
+            for key_id, spec in raw_keys.items():
+                norm, is_active, kerrs = _validate_key_spec(
+                    key_id, spec, source=trust_roots
+                )
+                errors.extend(kerrs)
+                if norm is not None:
+                    all_keys[key_id] = norm
+                    if is_active:
+                        active_keys[key_id] = norm
+
+    if raw_roles is not None:
+        if not isinstance(raw_roles, dict) or not raw_roles:
+            errors.append(f"{trust_roots}: 'roles' must be a non-empty JSON object")
+        else:
+            for role_name, entry in raw_roles.items():
+                if role_name not in REQUIRED_ADVERSARIAL_ROLES:
+                    errors.append(
+                        f"{trust_roots}: unknown role {role_name!r} in 'roles'"
+                    )
+                    continue
+                if isinstance(entry, str):
+                    spec = active_keys.get(entry)
+                    if spec is None:
+                        errors.append(
+                            f"{trust_roots}: role {role_name!r} references unknown or inactive key_id {entry!r}"
+                        )
+                    elif spec["role"] != role_name:
+                        errors.append(
+                            f"{trust_roots}: role {role_name!r} references key_id {entry!r} "
+                            f"bound to role {spec['role']!r}"
+                        )
+                elif isinstance(entry, dict):
+                    key_id = entry.get("key_id")
+                    norm, is_active, kerrs = _validate_key_spec(
+                        key_id, entry, source=trust_roots, expected_role=role_name
+                    )
+                    errors.extend(kerrs)
+                    if norm is not None:
+                        existing = all_keys.get(norm["key_id"])
+                        if existing is not None and existing != norm:
+                            errors.append(
+                                f"{trust_roots}: conflicting definitions for key_id {norm['key_id']!r}"
+                            )
+                        else:
+                            all_keys[norm["key_id"]] = norm
+                            if is_active:
+                                active_keys[norm["key_id"]] = norm
+                else:
+                    errors.append(
+                        f"{trust_roots}: role {role_name!r} mapping must be a key_id string or object"
+                    )
+
+    active_roles = {spec["role"] for spec in active_keys.values()}
+    for role in REQUIRED_ADVERSARIAL_ROLES:
+        if role not in active_roles:
+            errors.append(
+                f"{trust_roots}: missing active ed25519 public key for role {role!r}"
+            )
+
+    return active_keys, digest, errors
+
+
+def _canonical_signoff_payload_bytes(data: dict[str, Any]) -> bytes:
+    payload = {
+        "commit_sha": data["commit_sha"],
+        "evidence_sha256": data["evidence_sha256"],
+        "reviewer_id": data["reviewer_id"],
+        "reviewer_role": data["reviewer_role"],
+        "verdict": data["verdict"],
+    }
+    return json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=True,
+    ).encode("ascii")
+
+
+def _verify_ed25519_signature(
+    openssl_bin: str,
+    public_key_pem: str,
+    canonical_bytes: bytes,
+    sig_bytes: bytes,
+) -> tuple[bool, str | None]:
+    with tempfile.TemporaryDirectory(prefix="argesim-w10-sig-") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        pub_path = tmp_path / "pub.pem"
+        msg_path = tmp_path / "msg.json"
+        sig_path = tmp_path / "msg.sig"
+        pub_path.write_bytes((public_key_pem.rstrip("\r\n") + "\n").encode("ascii"))
+        msg_path.write_bytes(canonical_bytes)
+        sig_path.write_bytes(sig_bytes)
+        proc = subprocess.run(
+            [
+                openssl_bin,
+                "pkeyutl",
+                "-verify",
+                "-pubin",
+                "-inkey",
+                str(pub_path),
+                "-rawin",
+                "-in",
+                str(msg_path),
+                "-sigfile",
+                str(sig_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    if proc.returncode == 0:
+        return True, None
+    detail = (proc.stderr or proc.stdout or f"exit code {proc.returncode}").strip()
+    return False, detail
+
+
 def _check_adversarial_signoffs(
-    root: Path, state_dir: Path, candidate_sha: str | None, manifest_sha: str | None,
+    root: Path,
+    state_dir: Path,
+    candidate_sha: str | None,
+    manifest_sha: str | None,
+    trust_roots: Path | None = None,
 ) -> dict[str, Any]:
     reviews_dir = state_dir / "reviews"
-    required_roles = ("critic", "challenger", "auditor", "success_auditor")
+    required_roles = REQUIRED_ADVERSARIAL_ROLES
     records: dict[str, list[tuple[Path, dict[str, Any], str]]] = {
         role: [] for role in required_roles
     }
@@ -272,14 +539,121 @@ def _check_adversarial_signoffs(
         if not evidence_errors:
             bound[role] = digest
 
-    # This checkout has no trusted release-role signature verifier or trust roots.
-    errors.append("Missing trust configuration for adversarial signoff signatures")
+    if trust_roots is None:
+        # This checkout has no trusted release-role signature verifier or trust roots.
+        errors.append("Missing trust configuration for adversarial signoff signatures")
+        return {
+            "signoffs_present": {role: bool(matches) for role, matches in records.items()},
+            "content_bound_sha256": bound,
+            "signature_status": "trust_configuration_missing",
+            "errors": errors,
+            "ok": False,
+        }
+
+    active_keys, trust_roots_sha256, trust_errors = _load_and_validate_trust_roots(
+        trust_roots
+    )
+    errors.extend(trust_errors)
+    openssl_bin = shutil.which("openssl")
+    if openssl_bin is None:
+        errors.append("Missing openssl binary for Ed25519 signature verification")
+
+    verified_key_ids: dict[str, str] = {}
+    if not trust_errors and openssl_bin is not None:
+        for role in required_roles:
+            matches = records[role]
+            if len(matches) != 1:
+                continue
+            path, data, _ = matches[0]
+            sig_obj = data.get("signature")
+            if not isinstance(sig_obj, dict):
+                errors.append(f"{path}: {role} missing 'signature' object")
+                continue
+            if sig_obj.get("algorithm") != "ed25519":
+                errors.append(f"{path}: {role} signature algorithm must be 'ed25519'")
+                continue
+            key_id = sig_obj.get("key_id")
+            sig_b64 = sig_obj.get("signature_b64")
+            if not common.is_nonempty_str(key_id) or not common.is_nonempty_str(sig_b64):
+                errors.append(
+                    f"{path}: {role} signature requires non-empty key_id and signature_b64"
+                )
+                continue
+            key_spec = active_keys.get(key_id)
+            if key_spec is None:
+                errors.append(
+                    f"{path}: {role} references unknown or inactive key_id {key_id!r}"
+                )
+                continue
+            if key_spec["role"] != role:
+                errors.append(
+                    f"{path}: key_id {key_id!r} is bound to role {key_spec['role']!r}, "
+                    f"not {role!r}"
+                )
+                continue
+            if key_spec["reviewer_id"] != data.get("reviewer_id"):
+                errors.append(
+                    f"{path}: key_id {key_id!r} reviewer_id mismatch "
+                    f"(expected {key_spec['reviewer_id']!r}, got {data.get('reviewer_id')!r})"
+                )
+                continue
+            try:
+                sig_bytes = base64.b64decode(sig_b64.encode("ascii"), validate=True)
+            except (UnicodeEncodeError, binascii.Error, ValueError) as exc:
+                errors.append(f"{path}: {role} invalid base64 signature: {exc}")
+                continue
+            if len(sig_bytes) != ED25519_SIG_LEN:
+                errors.append(
+                    f"{path}: {role} Ed25519 signature must be {ED25519_SIG_LEN} bytes, "
+                    f"got {len(sig_bytes)}"
+                )
+                continue
+            required_payload_keys = (
+                "commit_sha",
+                "evidence_sha256",
+                "reviewer_id",
+                "reviewer_role",
+                "verdict",
+            )
+            if any(k not in data for k in required_payload_keys):
+                errors.append(
+                    f"{path}: {role} missing canonical payload field for signature verification"
+                )
+                continue
+            try:
+                canonical_bytes = _canonical_signoff_payload_bytes(data)
+            except (TypeError, ValueError) as exc:
+                errors.append(f"{path}: {role} canonical payload serialization error: {exc}")
+                continue
+            sig_ok, detail = _verify_ed25519_signature(
+                openssl_bin,
+                key_spec["public_key_pem"],
+                canonical_bytes,
+                sig_bytes,
+            )
+            if not sig_ok:
+                errors.append(
+                    f"{path}: {role} Ed25519 signature verification failed for key_id "
+                    f"{key_id!r}: {detail}"
+                )
+                continue
+            if role in bound:
+                verified_key_ids[role] = key_id
+
+    all_verified = (
+        not errors
+        and not trust_errors
+        and len(bound) == len(required_roles)
+        and len(verified_key_ids) == len(required_roles)
+    )
     return {
         "signoffs_present": {role: bool(matches) for role, matches in records.items()},
         "content_bound_sha256": bound,
-        "signature_status": "trust_configuration_missing",
+        "signature_status": "verified" if all_verified else "verification_failed",
+        "verified_key_ids": verified_key_ids,
+        "trust_roots_sha256": trust_roots_sha256,
         "errors": errors,
-        "ok": False,
+        "ok": all_verified,
     }
 
 
@@ -290,6 +664,7 @@ def run_w10(
     pdf_dir: Path | None = None,
     w08_matrix_path: Path | None = None,
     render_root: Path | None = None,
+    trust_roots: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     admission = common.check_admission("light", dry_run=dry_run)
@@ -307,6 +682,11 @@ def run_w10(
     eff_w08_matrix_path = w08_matrix_path or (
         sdir / "coverage" / "w08_page_coverage_matrix.json"
     )
+    eff_trust_roots = trust_roots
+    if eff_trust_roots is None:
+        env_trust_roots = os.environ.get("ARGESIM_RELEASE_TRUST_ROOTS", "").strip()
+        if env_trust_roots:
+            eff_trust_roots = Path(env_trust_roots)
     head_sha = common.git_rev_parse(root, "HEAD")
 
     buchstand = _check_buchstand(root)
@@ -324,7 +704,13 @@ def run_w10(
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         didactic_gates = {"overall_status": "FAIL", "gates": {}, "error": str(exc)}
     findings_closure = _check_findings_closure(sdir)
-    signoffs = _check_adversarial_signoffs(root, sdir, head_sha, buchstand.get("manifest_sha256"))
+    signoffs = _check_adversarial_signoffs(
+        root,
+        sdir,
+        head_sha,
+        buchstand.get("manifest_sha256"),
+        trust_roots=eff_trust_roots,
+    )
 
     g8_gate = didactic_gates.get("gates", {}).get("G-DID-08", {})
     g8_checks = g8_gate.get("checks", {}) if isinstance(g8_gate, dict) else {}
@@ -389,6 +775,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pdf-dir", type=Path, default=None)
     parser.add_argument("--w08-matrix-path", type=Path, default=None)
     parser.add_argument("--render-root", type=Path, default=None)
+    parser.add_argument("--trust-roots", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("--dry-run", action="store_true")
@@ -402,6 +789,7 @@ def main(argv: list[str] | None = None) -> int:
         pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
         w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
         render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,
+        trust_roots=args.trust_roots.resolve() if args.trust_roots else None,
         dry_run=bool(args.dry_run),
     )
     if args.output:

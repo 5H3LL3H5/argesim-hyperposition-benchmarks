@@ -276,6 +276,41 @@ class TestProjectControl(unittest.TestCase):
             self.assertTrue((sdir / "forecast" / "forecast_latest.json").is_file())
             self.assertTrue((sdir / "forecast" / "forecast_latest.md").is_file())
 
+    def test_forecast_reports_unresolved_statuses_and_release_inventory(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-pc-scope-") as tmp:
+            sdir = _copy_state_dir(Path(tmp) / "state")
+            statuses = ["awaiting_verification"] * 80 + [
+                "confirmed", "confirmed", "verified", "rejected_with_evidence", "blocked"
+            ]
+            common.write_json_ascii(
+                sdir / "findings" / "findings_db_v11.json",
+                {"findings": [{"status": status, "severity": "P2"} for status in statuses]},
+            )
+            ctrl = resource_controller.AdmissionController(sampler=lambda: _sample_rc_sample())
+            fc = project_control.generate_forecast(root=ROOT, state_dir=sdir, controller=ctrl)
+
+        self.assertEqual(fc["findings_summary"]["total_remaining"], 82)
+        self.assertEqual(
+            fc["findings_summary"]["remaining_by_status"], {"awaiting_verification": 80, "confirmed": 2}
+        )
+        acp = "WP-INFRA-ACP-01"
+        self.assertEqual(fc["work_packages"][acp]["dependencies"], ["WP-M14-02"])
+        release_scope = fc["release_scope_progress"]
+        self.assertEqual(release_scope["excluded_post_release_work_packages"], [acp])
+        global_total = fc["scope_progress"]["total_work_packages"]
+        release_total = global_total - 1
+        self.assertEqual(release_scope["total_work_packages"], release_total)
+        self.assertEqual(release_scope["accounted_work_packages"], release_total)
+        for key in ("implemented", "verified_locally", "release_ready"):
+            self.assertEqual(
+                release_scope[f"{key}_count"], fc["scope_progress"][f"{key}_count"] - fc["work_packages"][acp][key]
+            )
+        md = project_control.render_forecast_markdown(fc)
+        self.assertIn("Remaining Findings (82)", md)
+        self.assertIn("awaiting_verification=`80`, confirmed=`2`", md)
+        self.assertIn(f"`{release_total}/{release_total}` WPs accounted for; `{global_total}` global WPs", md)
+        self.assertIn(f"Post-release/non-blocking (global only): `{acp}`", md)
+
     def test_cli_validate_dag_and_forecast_json_ascii(self) -> None:
         env = resource_controller.build_controlled_env()
         proc = subprocess.run(

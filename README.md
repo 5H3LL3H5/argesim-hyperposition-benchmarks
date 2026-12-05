@@ -69,9 +69,19 @@ python3 scripts/build_studienbuch.py --volume all --output-dir /tmp/argesim-book
 python3 scripts/build_studienbuch.py --verify-pdf --output-dir /tmp/argesim-book-candidate
 ```
 
+For the v11.0 candidate, Git-backed Core and Full package inputs come from
+`HEAD`. Both modes record that source commit in `M14_BUILD.json`.
+
+- **Core** (`--core-lab ZIP`): 7 standard labs + 18 mini-experiments, with the required split field archives.
+- **Full** (`--full-lab ZIP`): 20 standard labs + 18 mini-experiments, with all split field archives and expanded legacy field paths.
+- `--core-all` extends Core to 20 + 18 and the full split field catalog, without Full's expanded field paths.
+
+The repository downloads below are historical v10.0 ZIPs or compatibility
+material, not candidate Core/Full artifacts.
+
 - [Bachelor lab ZIP](docs/ARGESIM_Bachelor_Rechenlabor.zip?raw=true) contains core exercises, `pruefen.py`, and QSS, PDES, and cavity labs.
-- [Operator comparison ZIP](docs/ARGESIM_Operatoren_Vergleichsstudie.zip?raw=true) contains the standalone Modaloperator and SciML comparison study.
-- [Laborquellen.zip](docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip?raw=true) supplies legacy files during full lab assembly. See the [lab notes](docs/lehrbuch/gesamtausgabe/Labor.md#das-vollstaendige-labor-oeffnen) for checksum scope and run commands.
+- [Operator comparison ZIP](docs/ARGESIM_Operatoren_Vergleichsstudie.zip?raw=true) contains the standalone Modaloperator and SciML comparison study. It is neither Core nor Full.
+- [Laborquellen.zip](docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip?raw=true) is a historical compatibility bundle, not an input to Git-backed Core or Full. See the [lab notes](docs/lehrbuch/gesamtausgabe/Labor.md#das-vollstaendige-labor-oeffnen) for checksum scope and run commands.
 
 ## Repository Architecture & Verified Components
 
