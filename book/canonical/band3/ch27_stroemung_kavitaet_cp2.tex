@@ -109,12 +109,11 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 
 \begin{algorithmus}[D2Q9-Kavit\"atsl\"oser mit gleitender Grob-Fein-Hankel-\"Uberblendung]
 \label{alg:III_5_d2q9_hermite}
-\begin{enumerate}
+\begin{enumerate}[itemsep=2pt]
   \item \textbf{Initialisierung}: Setze auf Feingitter ($257^2$) und Grobgitter ($65^2$) jeweils Ruhedichte $\rho_0 = 1{,}0$, $\statevec{u} = \statevec{0}$, $f_i = w_i$, berechne $\tau_{\text{fein}}, \tau_{\text{grob}}$ nach \glref{eq:III_5_reynolds_scaling} f\"ur dieselbe Deckelgeschwindigkeit $U_0 = 0{,}1$ und lade das externe vortrainierte 24-Moden-POD-Hankel-Paket (Basis $\mat{\Phi}_{24}$, feines Mittelwertfeld $\bar{\statevec{u}}$ und Hankel-Gewichte).
   \item \textbf{Kollision, Str\"omen und Half-Way Bounce-Back}: F\"uhre bis $n \le K_2 = 65\,536$ den D2Q9-BGK-Schritt auf dem $257^2$-Netz (mit bewegtem Bounce-Back $-6 w_{\bar{i}} \rho_w c_{\bar{i},x} U_0$ am Norddeckel) und parallel die entsprechenden Zeitschritte auf dem $65^2$-Netz plus Hankel-Korrektur $\statevec{u}_{\text{Hankel}}$ aus; f\"ur $n > K_2$ l\"auft ausschlie{\ss}lich das $65^2$-Grobgitter weiter bis $87\,500$ Grobticks ($t^\ast = 136{,}71875$).
-  \item \textbf{Hermite-Feld\"uberblendung}: F\"ur $n \in [K_1, K_2]$ berechne $w(s_n) = s_n^2(3 - 2 s_n)$ und mische $\statevec{u}(n) = (1 - w)\statevec{u}_{\text{fein}}(n) + w\,\statevec{u}_{\text{Hankel}}(n)$ gem\"a{\ss} \glref{eq:III_5_hermite_blend}.
-  \needspace{3\baselineskip}
-  \item \textbf{Verifikationskontrolle}: Pr\"ufe sowohl das $255^2$-Innenfeld ($L_2 \le 1\,\%$, $L_\infty \le 0{,}01\,U_0$) als auch die Vier-Tick-Inkremente $\Delta_4 \statevec{u}$ und Mittellinien gegen Ghia~\cite{ghia1982cavity}.
+  \keepnextitem\item \textbf{Hermite-Feld\"uberblendung}: F\"ur $n \in [K_1, K_2]$ berechne $w(s_n) = s_n^2(3 - 2 s_n)$ und mische $\statevec{u}(n) = (1 - w)\statevec{u}_{\text{fein}}(n) + w\,\statevec{u}_{\text{Hankel}}(n)$ gem\"a{\ss} \glref{eq:III_5_hermite_blend}.
+  \resetitembreak\item \textbf{Verifikationskontrolle}: Pr\"ufe sowohl das $255^2$-Innenfeld ($L_2 \le 1\,\%$, $L_\infty \le 0{,}01\,U_0$) als auch die Vier-Tick-Inkremente $\Delta_4 \statevec{u}$ und Mittellinien gegen Ghia~\cite{ghia1982cavity}.
 \end{enumerate}
 \end{algorithmus}
 
@@ -123,17 +122,19 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 
 Als zweiter Zweig des erweiterten~CP2-Pakets vergleicht die eindimensionale Wellengleichung einer gezupften Saite $\partial_{tt} u = c^2 \partial_{xx} u$ auf $[0, L]$ ($u(0, t) = u(L, t) = 0$) \cite{jammer2022cp2,breitenecker2007cp2} die exakte d'Alembert-L\"osung gegen implizite und symplektische Zeitschrittverfahren. Dabei erreicht Newmark-$\beta$ ($\beta = 1/4, \gamma = 1/2$, implizit trapezf\"ormig) relative Energie-/Profilfehler von $0{,}374\,\%$ (grob) bzw.~$0{,}152\,\%$ (verfeinert), w\"ahrend das explizite symplektische St\"ormer-Verlet-Verfahren auf demselben Gitter $0{,}231\,\%$ bzw.~$0{,}095\,\%$ liefert und die Bedeutung symplektischer Langzeiterhaltung unterstreicht.
 
-\bookfigure[0.96]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{Str\"omungs- und Fehleranatomie der ARGESIM-CP2-Kavit\"at (\mbox{\texttt{kavitaet\_beispiel.npz}}). \textbf{A:}~D2Q9-Referenz $\abs{\vec{u}}/U_0$ ($17\times 17$). \textbf{B:}~Erstes Testfeld ($17\times 17$ nach $16$ Takten, auf $U_0 = 1{,}0$ normierte Referenz): lokaler euklidischer Vektorfehler $\abs{\vec{u}_{\mathrm{FNO}} - \vec{u}_{\mathrm{ref}}}$ des Residual-FNO mit Farbskala $0$ bis $0{,}000217$. \textbf{C:}~Wirbelanatomie bei $\Rey = 1000$ mit Prim\"arwirbel, Ecken-Sekund\"arwirbeln, Scherschicht und Eckensingularit\"at.}{fig:III_05_stream_v11}
+\bookfigure[0.88]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{Str\"omungs- und Fehleranatomie der ARGESIM-CP2-Kavit\"at (\mbox{\texttt{kavitaet\_beispiel.npz}}). \textbf{A:}~D2Q9-Referenz $\abs{\vec{u}}/U_0$ ($17\times 17$). \textbf{B:}~Erstes Testfeld ($17\times 17$ nach $16$ Takten, auf $U_0 = 1{,}0$ normierte Referenz): lokaler euklidischer Vektorfehler $\abs{\vec{u}_{\mathrm{FNO}} - \vec{u}_{\mathrm{ref}}}$ des Residual-FNO mit Farbskala $0$ bis $0{,}000217$. \textbf{C:}~Wirbelanatomie bei $\Rey = 1000$ mit Prim\"arwirbel, Ecken-Sekund\"arwirbeln, Scherschicht und Eckensingularit\"at.}{fig:III_05_stream_v11}
 
+\FloatBarrier
+\needspace{12\baselineskip}
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Wirbel, Scherschicht und Blending]{Geometrische Intuition: Prim\"arwirbel, Scherschichten und Feld\"uberblendung}
 \label{sec:III_5_intuition}
 
 Teilbild~C in \abbref{fig:III_05_stream_v11} zeigt die physikalische Anatomie der Kavit\"atsstr\"omung bei $\Rey = 1000$: Der nach rechts ziehende Norddeckel schleppt eine extrem d\"unne Scherschicht mit und erzwingt in der rechten oberen Ecke eine lokale Singularit\"at, w\"ahrend sich im Inneren ein symmetrierter Prim\"arwirbel samt schw\"acheren Sekund\"arwirbeln in den unteren Ecken aufbaut. Entlang der horizontalen und vertikalen Mittellinien $u(0{,}5, y)$ und $v(x, 0{,}5)$ bilden sich S-f\"ormige Inflexionsprofile, deren Scheitelst\"arke empfindlich auf numerische Viskosit\"at und Wandbehandlung reagiert. Teilbild~A in \abbref{fig:III_05} zeigt diese Mittellinienprofile gegen Ghia~\cite{ghia1982cavity}; Teilbild~B dokumentiert die relative Differenz zum Endfeld \"uber $t^\ast$. Die Hermite-\"Uberblendung ist ein separater Vergleich (\glref{eq:III_5_hermite_blend}).
 
-\bookfigure[0.96]{../../figures/band3/fig_III_05_cp2_cavity_study.pdf}{Lid-Driven Cavity CP2 bei $\Rey = 1000$: Mittelliniengeschwindigkeiten $u(0{,}5, y)$ f\"ur $65^2$, $129^2$ und $257^2$ sowie $v(x, 0{,}5)$ nur f\"ur $257^2$, jeweils gegen Ghia~\cite{ghia1982cavity} (links), sowie transiente relative Differenz zum Endfeld \"uber $t^\ast$ (rechts).}{fig:III_05}
+\bookfigure[0.90]{../../figures/band3/fig_III_05_cp2_cavity_study.pdf}{Lid-Driven Cavity CP2 bei $\Rey = 1000$: Mittelliniengeschwindigkeiten $u(0{,}5, y)$ f\"ur $65^2$, $129^2$ und $257^2$ sowie $v(x, 0{,}5)$ nur f\"ur $257^2$, jeweils gegen Ghia~\cite{ghia1982cavity} (links), sowie transiente relative Differenz zum Endfeld \"uber $t^\ast$ (rechts).}{fig:III_05}
 
-\bookfigure[0.96]{../../figures/common/fig_LB_08_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-08 (Kavit\"atsstr\"omung / \mbox{ARGESIM~CP2}): Von Bilanz- und Wirbel-Stromfunktionsgleichungen in Band~I \"uber gruppierte QSS3/4-Kerne, D2Q9-LBM und AoS/SoA-Skalierung in Band~II bis zu Ghia-Validierung, Hankel-Blending, MPI-Skalierung und Residual-FNO in Band~III.}{fig:LB_08_map}
+\bookfigure[0.88]{../../figures/common/fig_LB_08_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-08 (Kavit\"atsstr\"omung / \mbox{ARGESIM~CP2}): Von Bilanz- und Wirbel-Stromfunktionsgleichungen in Band~I \"uber gruppierte QSS3/4-Kerne, D2Q9-LBM und AoS/SoA-Skalierung in Band~II bis zu Ghia-Validierung, Hankel-Blending, MPI-Skalierung und Residual-FNO in Band~III.}{fig:LB_08_map}
 
 \FloatBarrier
 % ----------------------------------------------------------------------------
@@ -148,8 +149,8 @@ F\"ur die Referenzsimulation von~CP2 gelte $N = 257$, $\Rey = 1000$, $U_0 = 0{,}
   \[
     \kinvisc = \frac{U_0 (N - 1)}{\Rey} = \frac{0{,}1 \cdot 256}{1000} = 0{,}0256, \qquad
     \tau = \frac{1}{2} + 3 \kinvisc = 0{,}5 + 0{,}0768 = 0{,}5768.
-  \]
-  Da $\tau > 0{,}5$ ist, ergibt sich hier eine positive Gitterviskosit\"at und $1/\tau \approx 1{,}7337 < 2$; daraus allein folgt jedoch keine Schwingungs- oder Positivit\"atsgarantie.
+  \]\nopagebreak
+  Damit liegt bei $\tau > 0{,}5$ eine positive Gitterviskosit\"at mit $1/\tau \approx 1{,}7337 < 2$ vor. Eine Schwingungs- oder Positivit\"atsgarantie folgt daraus jedoch nicht.
   \item Mach-Zahl: $\Ma = \sqrt{3} \cdot 0{,}1 \approx 0{,}1732$, somit $\Ma^2 \approx 0{,}030$ (die Skalierung $\bigO(\Ma^2)$ gibt die erwartete Kompressibilit\"atsordnung an, ist aber keine gemessene Fehlerquote).
   \item Dimensionlose Konvektionszeit: $t^\ast = 350\,000 \cdot 0{,}1 / 256 = 136{,}71875$ Durchlaufzeiten.
 \end{enumerate}
@@ -214,7 +215,7 @@ def blend_hankel_field(
     return (1.0 - w) * u_fine + w * u_hankel
 \end{lstlisting}
 
-\par\noindent\begin{minipage}{\linewidth}
+\needspace{11\baselineskip}
 \begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,firstnumber=26,caption={Fortsetzung: D2Q9-Half-Way-Bounce-Back-Schritt f\"ur CP2 (\mbox{Python}).}]
 def lbm_step_cavity(f: np.ndarray, tau: float, u_lid: float) -> np.ndarray:
     """One D2Q9 BGK collision + non-periodic streaming + link-wise half-way bounce-back tick."""
@@ -253,7 +254,6 @@ def lbm_step_cavity(f: np.ndarray, tau: float, u_lid: float) -> np.ndarray:
         f_next[i, -1, :] = f_post[OPP[i], -1, :] - 6.0 * W[OPP[i]] * rho_north * CX[OPP[i]] * u_lid
     return f_next
 \end{lstlisting}
-\end{minipage}\par
 
 \begin{laborbox}[Rechenlabore: CP2-Feldlabor, CP2-Genauigkeit und QSS-Pr\"ufung]
 Die kompletten D2Q9-Vollgitterl\"aufe ($257^2$, $350\,000$~Ticks), die station\"aren Ghia-Protokolle und die Hankel-\"Uberblendungsreihen f\"ur $\Rey \in \{975, 1000, 1025\}$ liegen unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_feldlabor}/} und \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_genauigkeit}/}. Die 19-L\"oser-QSS- und Rank-24-ROM-Vergleiche auf den $65\,025$~Vorticity-Knoten stehen unter \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/}, die Operator-Varianten unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_operatoren}/}; den direkten Vergleich von D2Q9-Randbedingungen im Poiseuille-Kanal bietet \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me13\_\allowbreak lbm\_\allowbreak d2q9\_\allowbreak boundary\_\allowbreak conditions/}.
@@ -265,7 +265,7 @@ Die kompletten D2Q9-Vollgitterl\"aufe ($257^2$, $350\,000$~Ticks), die station\"
 
 Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x, 0{,}5)$ best\"atigen die monotone Gitterkonvergenz (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$) gegen Ghia~\cite{ghia1982cavity} sowie das Abklingen der station\"aren Fensterdifferenz bis $t^\ast = 136{,}71875$ ($1{,}35 \cdot 10^{-6}$). Die quantitativen Kennwerte von Gitterkonvergenz und L\"oserfamilie fassen \tabref{tab:III_5_ghia} und \tabref{tab:III_5_solvers} zusammen.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{D2Q9-Gitterkonvergenz bei $\Rey = 1000$ gegen Ghia~\cite{ghia1982cavity} (\texttt{kavitaet\_stationaer.json}).}
   \label{tab:III_5_ghia}
@@ -281,7 +281,7 @@ Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x
   \end{tabularx}}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Verfahrensvergleich auf der $255 \times 255$-Kavit\"at ($65\,025$ innere Knoten, $\Rey = 1000$).}
   \label{tab:III_5_solvers}
@@ -302,16 +302,18 @@ Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x
   \end{tabularx}}
 \end{table}
 
+\FloatBarrier
 \subsection{Negative Verlaufs- und Modal-Reduktions-Befunde im Zeittransfer}
 \label{subsec:III_5_negative_transfer}
 
 Ein strenges Endbild-Kriterium t\"auscht h\"aufig vollst\"andige Verlaufs\-treue vor (\tabref{tab:III_5_hankel_neg}):
 \begin{itemize}
-  \item \textbf{Zeittransfer-Versagen ($0/14$ Varianten)}: Obwohl $8$ von $14$ archivierten 24-Moden-Zeitkernen beide Fehlerschranken im Endzustand bestehen (z.~B.~Fourier-Zeitkern $0{,}58\,\%$, ungemischtes Grobgitter+Hankel $0{,}13\,\%$ und zeitgewichtetes $L_2 = 0{,}354\,\%$), scheitert \textbf{jede einzelne der 14~Varianten ($0/14$)} \"uber alle $315$~Ausgabezeiten: Beim Fourier-Zeitkern steigt der Fehler bei $k = 28$ auf $601{,}86\,\%$ ($0{,}91\,U_0$ lokal; nur $51/315$ bestanden), bei ungemischtem Grobgitter+Hankel auf $115{,}00\,\%$ bei $k = 4$ ($88/315$ bestanden). Ein frei r\"uckgekoppelter 24-Moden-Zeitschrittoperator (64~$\tanh$-Neuronen, Ridge-Regression auf $\tau(k)=\ln(1+k/16)$) explodiert auf $809{,}10\,\%$ am Ende bzw.\ $1\,210{,}69\,\%$ bei $k = 896$ ($0/315$; scheinbare $0{,}49\,\%$ entstehen nur bei unzul\"assiger Einspeisung des projizierten wahren D2Q9-Zustands vor jedem Schritt). Selbst die bestm\"ogliche Oracle-$L_2$-Projektion auf die direkte 24-Moden-POD-Basis verletzt bei $k = 4$ das Limit mit $20{,}329\,\%$ ($102/315$). Erst das gleitende Hermite-Blending nach \glref{eq:III_5_hermite_blend} besteht alle $442/442$~Innenfeldkontrollen.
+  {\clubpenalty=10000
+  \item \textbf{Zeittransfer-Versagen ($0/14$ Varianten)}: Obwohl $8$ von $14$ archivierten 24-Moden-Zeitkernen beide Fehlerschranken im Endzustand bestehen (z.~B.~Fourier-Zeitkern $0{,}58\,\%$, ungemischtes Grobgitter+Hankel $0{,}13\,\%$ und zeitgewichtetes $L_2 = 0{,}354\,\%$), scheitert \textbf{jede einzelne der 14~Varianten ($0/14$)} \"uber alle $315$~Ausgabezeiten: Beim Fourier-Zeitkern steigt der Fehler bei $k = 28$ auf $601{,}86\,\%$ ($0{,}91\,U_0$ lokal; nur $51/315$ bestanden), bei ungemischtem Grobgitter+Hankel auf $115{,}00\,\%$ bei $k = 4$ ($88/315$ bestanden). Ein frei r\"uckgekoppelter 24-Moden-Zeitschrittoperator (64~$\tanh$-Neuronen, Ridge-Regression auf $\tau(k)=\ln(1+k/16)$) explodiert auf $809{,}10\,\%$ am Ende bzw.\ $1\,210{,}69\,\%$ bei $k = 896$ ($0/315$; scheinbare $0{,}49\,\%$ entstehen nur bei unzul\"assiger Einspeisung des projizierten wahren D2Q9-Zustands vor jedem Schritt). Selbst die bestm\"ogliche Oracle-$L_2$-Projektion auf die direkte 24-Moden-POD-Basis verletzt bei $k = 4$ das Limit mit $20{,}329\,\%$ ($102/315$). Erst das gleitende Hermite-Blending nach \glref{eq:III_5_hermite_blend} besteht alle $442/442$~Innenfeldkontrollen.}
   \item \textbf{Eindimensionale Moden-Phasen-ROM ($26{,}64\,\%$)}: Auf einer einzelnen r\"aumlichen Korrekturmode mit Phasenzustand vollenden zwar $18/19$~QSS-Verfahren extrem schnell (\texttt{QSS2}: $0{,}0103\,\text{CPU-s}$), zahlen jedoch einen maximalen relativen Abstand von \textbf{$26{,}64\,\%$} zur vollen Wirbelreferenz (schlechter als das unkorrigierte Grundfeld mit $0{,}70\,\%$), w\"ahrend \texttt{CQSS1} unter Quantenraster-Verschiebungen schwankt ($-0{,}25\Delta: 5/7$, $0\Delta: 7/7$, $+0{,}25\Delta: 4/7$, $+0{,}75\Delta: 5/7$).
 \end{itemize}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Negative Verlaufs- und Blending-Ergebnisse der Kavit\"at bei $\Rey \in \{975, 1000, 1025\}$ ($315$ bzw.\ $442$ Kontrollen im $255^2$-Innenfeld).}
   \label{tab:III_5_hankel_neg}
@@ -388,10 +390,12 @@ Zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$ Ticks wird ein $257^2$-Feinfeld $\s
 Ein Projektteam misst zwischen Rank-24-Galerkin-ROM (gel\"ost mit QSS4) und \texttt{dop853} eine Abweichung von $18{,}26\,\%$, w\"ahrend Vollgitter-Gruppen-QSS4 nur $0{,}000391\,\%$ abweicht. Lokalisieren Sie die dominante Fehlerquelle, entwerfen Sie ein zweistufiges Kontroll-Experiment zur Isolierung des Abschneidefehlers und begr\"unden Sie, warum ein kleineres Quantum $\dq$ die $18{,}26\,\%$ nicht senkt. \loesungsverweis{sol:III_5_4}
 \end{aufgabe}
 
+\needspace{12\baselineskip}
 \begin{aufgabe}[Forschung]{Hilfs-ODE-Diskretisierung, Verlaufs-Pr\"ufmatrix und POD-Untergrenze ($315 + 128 - 1$)}
 \label{ex:III_5_5}
 \begin{enumerate}
-  \item Zeigen Sie an \glref{eq:III_5_lbm_aux_ode}, warum ein kontinuierlicher Zeitschrittintegrator auf $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$ nicht auf die diskrete D2Q9-BGK-L\"osung konvergiert (obwohl vier Euler-Schritte der L\"ange $\dt$ mit $G^4(\statevec{f})$ bis auf $2{,}6 \cdot 10^{-15}\,U_0$ \"ubereinstimmen), und berechnen Sie den Relativabstand bei bekanntem 1-Tick-Defizit von $13{,}12\,\%$.
+  {\clubpenalty=10000\interlinepenalty=10000
+  \item Zeigen Sie an \glref{eq:III_5_lbm_aux_ode}, warum ein kontinuierlicher Zeitschrittintegrator auf $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$ nicht auf die diskrete D2Q9-BGK-L\"osung konvergiert (obwohl vier Euler-Schritte der L\"ange $\dt$ mit $G^4(\statevec{f})$ bis auf $2{,}6 \cdot 10^{-15}\,U_0$ \"ubereinstimmen), und berechnen Sie den Relativabstand bei bekanntem 1-Tick-Defizit von $13{,}12\,\%$.}
   \item Begr\"unden Sie anhand der Bestanden-Quote $102/315$ ($20{,}329\,\%$ Fehler bei $k = 4$) der exakten Oracle-POD-Projektion, weshalb \emph{kein} freier Zeitschrittoperator im direkten 24-Moden-Unterraum alle $315$~Zeitpunkte bestehen kann, und pr\"ufen Sie die Anzahl $315 + 128 - 1 = 442$ disjunkter Kontrollen im Hankel-Blending-Protokoll. \loesungsverweis{sol:III_5_5}
 \end{enumerate}
 \end{aufgabe}

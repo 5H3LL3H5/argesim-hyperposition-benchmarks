@@ -1001,7 +1001,17 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot([0.0, h_s], [1.0, yp], ":", color=SLATE, lw=2.0)
     ax_c.plot([0.0, h_s], [1.0, y1h], "--", color=GREEN, lw=2.6)
     ax_c.scatter([h_s, h_s], [yp, y1h], color=[SLATE, DARK_GREEN], edgecolors=INK, linewidths=0.8, s=64, zorder=6)
-    ax_c.text(0.18, 0.86, "$\\frac{k_1+k_2}{2}$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, url="ignore_data_check")
+    ax_c.text(
+        0.18,
+        0.86,
+        "$\\frac{k_1+k_2}{2}$",
+        fontsize=16.0,
+        fontweight="bold",
+        color=DARK_GREEN,
+        bbox={"boxstyle": "round,pad=0.14", "facecolor": "white", "edgecolor": "none", "alpha": 0.96},
+        zorder=7,
+        url="ignore_data_check",
+    )
     ax_c.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
 
     # Panel D: RK4 (rk-stufen.svg restoration)

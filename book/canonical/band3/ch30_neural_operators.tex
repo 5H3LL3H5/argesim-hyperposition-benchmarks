@@ -61,7 +61,8 @@ F\"ur einen Stapel der Gr\"o{\ss}e $B = 2$, $c_{\mathrm{in}} = 2$ Kan\"ale, $H =
   \item \textbf{Lifting $\liftP$ (\texttt{Conv2d}, Kern $1\times 1$):} $(2, 2, 13, 13) \to (2, 10, 13, 13)$ ($2\cdot 10 + 10 = 30$ Parameter).
   \item \textbf{2D-Reell-FFT (\texttt{rfft2}):} $(2, 10, 13, 13) \to (2, 10, 13, 7)$ komplex ($W_f = \lfloor 13/2 \rfloor + 1 = 7$).
   \item \textbf{Zwei-Ecken-Modenkontraktion:} $m_1 = \min(6, 6) = 6$, $m_2 = \min(6, 7) = 6$. Die obere Ecke \texttt{[:6, :6]} wird mit \texttt{weights1} $(10, 10, 6, 6)$ und die untere Ecke \texttt{[-6:, :6]} mit \texttt{weights2} $(10, 10, 6, 6)$ per \texttt{einsum(\textquotedbl{}bixy,ioxy->boxy\textquotedbl{})} kontrahiert; Zeile $k_1 = 6$ und Spalte $k_2 = 6$ bleiben null ($10\cdot 10\cdot 6\cdot 6\cdot 2 \cdot 2 = 14\,400$ reelle Parameter pro \texttt{SpectralConv2d}-Schicht).
-  \item \textbf{R\"ucktransformation, Skip und MLP:} \texttt{irfft2} liefert $(2, 10, 13, 13)$ reell, addiert den $1\times 1$-Skip $(2, 10, 13, 13)$, durchl\"auft das Residual-MLP und wird durch $\projQ$ (\mbox{$10 \to 20 \to 2$}) auf $(2, 2, 13, 13)$ projiziert. Mit $2$~Schichten betr\"agt die exakte Gesamtzahl reeller \mbox{Parameter $29\,752$}.
+  {\interlinepenalty=10000
+  \item \textbf{R\"ucktransformation, Skip und MLP:} \texttt{irfft2} liefert $(2, 10, 13, 13)$ reell, addiert den $1\times 1$-Skip $(2, 10, 13, 13)$, durchl\"auft das Residual-MLP und wird durch $\projQ$ (\mbox{$10 \to 20 \to 2$}) auf $(2, 2, 13, 13)$ projiziert; bei $2$~Schichten ergeben sich exakt $29\,752$~reelle Parameter.}
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -127,7 +128,15 @@ Die nachfolgende \"Ubersicht ordnet alle zehn in \texttt{solvers/\allowbreak sci
   R^{(s)}_{i,o,x,y} = \sum_{a,b,c,d} \mathcal{C}^{(s)}_{a,b,c,d}\, U^{\mathrm{in}}_{i,a}\, U^{\mathrm{out}}_{o,b}\, U^{(1)}_{x,c}\, U^{(2)}_{y,d}, \qquad s \in \{1, 2\}.
   \label{eq:III_8_tucker}
 \end{equation}
-\textbf{Tensordurchlauf und Parameterrechnung:} Im Prototyp rekonstruiert \texttt{TuckerSpectralConv2d} vor der spektralen Multiplikation den vollst\"andigen Gewichtstensor $\mat{R}^{(s)}$ der Form $(c_h, c_h, m_1, m_2)$ komplex per \texttt{einsum(\textquotedbl{}abcd,ia,ob,xc,yd->ioxy\textquotedbl{})}. Bei $c_h = 16$, $k_{\max,1}=k_{\max,2}=8$ und R\"angen $(8, 8, 4, 4)$ sinken die reellen Schichtparameter von $65\,536$ (\texttt{FNO}) auf $2\cdot(8\cdot 8\cdot 4\cdot 4\cdot 2) + 16\cdot 8 + 16\cdot 8 + 8\cdot 4 + 8\cdot 4 = 4\,416$ ($6{,}74\,\%$); im Vergleichsmodell fallen sie von $29\,752$ auf $3\,024$ (Standardprofil $7\,714$).
+\textbf{Tensordurchlauf und Parameter:} Im Prototyp rekonstruiert \texttt{TuckerSpectralConv2d} vor der spektralen Multiplikation den komplexen Gewichtstensor $\mat{R}^{(s)}$ der Form $(c_h, c_h, m_1, m_2)$ mittels:
+\[
+  \text{\texttt{einsum(\textquotedbl{}abcd,ia,ob,xc,yd->ioxy\textquotedbl{})}}.
+\]
+Bei $c_h = 16$, $k_{\max,1}=k_{\max,2}=8$ und den R\"angen $(8, 8, 4, 4)$ sinken die reellen Schichtparameter von $65\,536$ (\texttt{FNO}) auf
+\[
+  2\cdot(8\cdot 8\cdot 4\cdot 4\cdot 2) + 16\cdot 8 + 16\cdot 8 + 8\cdot 4 + 8\cdot 4 = 4\,416 \quad (6{,}74\,\%);
+\]
+im Vergleichsmodell fallen sie von $29\,752$ auf $3\,024$ (Standardprofil $7\,714$).
 \textbf{Eigenschaften und Grenzen:} Erh\"alt das Aufl\"osungsverhalten von \texttt{FNO2d} ($0{,}2224 \to 0{,}2243$) bei $90\,\%$ weniger Gewichten, ben\"otigt aber durch die explizite Tensor-Rekonstruktion zur Laufzeit denselben Spitzen-Speicher f\"ur $\mat{R}^{(s)}$ und trainiert mit $6{,}37\,\unit{s}$ sogar langsamer als \texttt{FNO2d} ($4{,}36\,\unit{s}$).
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_tfno_architecture_v11.pdf}{Architektur des Tensorized Fourier Neural Operator (\texttt{TFNO2d}, \glref{eq:III_8_tucker}): Vierdimensionale Tucker-Zerlegung der Spektralkerne $\mat{R}^{(s)}$ \"uber Kerntensoren $\mathcal{C}^{(s)}$ mit geteilten Faktormatrizen.}{fig:III_08_tfno_arch_v11}
@@ -153,7 +162,11 @@ Die nachfolgende \"Ubersicht ordnet alle zehn in \texttt{solvers/\allowbreak sci
 \needspace{10\baselineskip}
 \subsubsection{Familie 5: Uncertainty-Quantifying Neural Operator (\texttt{UQNO2d})}
 \label{subsubsec:III_8_fam_uqno}
-\textbf{Motivation und Mathematik:} Ein deterministisches Surrogat liefert keine Fehlerabsch\"atzung f\"ur unbekannte Eing\"ange. \texttt{UQNO2d} \cite{ma2024uqno} teilt das Rumpfnetz eines \texttt{FNO2d} am Ausgang in einen Erwartungswertkopf $\hat{\mu}_\theta(x)$ und einen strikt positiven Skalenkopf \mbox{$\hat{\sigma}_\theta(x) = \mathrm{softplus}(h_\theta(x)) + 10^{-4}$} und minimiert beim Training die heteroskedastische negative Gau{\ss}-Log-Likelihood:
+\textbf{Motivation und Mathematik:} Ein deterministisches Surrogat liefert keine Fehlerabsch\"atzung f\"ur unbekannte Eing\"ange. \texttt{UQNO2d} \cite{ma2024uqno} teilt das Rumpfnetz eines \texttt{FNO2d} am Ausgang in einen Erwartungswertkopf $\hat{\mu}_\theta(x)$ und einen strikt positiven Skalenkopf
+\[
+  \hat{\sigma}_\theta(x) = \mathrm{softplus}\bigl(h_\theta(x)\bigr) + 10^{-4}
+\]
+und minimiert beim Training die heteroskedastische negative Gau{\ss}-Log-Likelihood:
 \begin{equation}
   \lossfn_{\mathrm{NLL}} = \frac{1}{2}\left(\frac{y - \hat{\mu}_\theta}{\hat{\sigma}_\theta}\right)^2 + \log \hat{\sigma}_\theta.
   \label{eq:III_8_uqno}
@@ -163,6 +176,8 @@ Die nachfolgende \"Ubersicht ordnet alle zehn in \texttt{solvers/\allowbreak sci
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_uqno_architecture_v11.pdf}{Architektur des Uncertainty-Quantifying Neural Operator (\texttt{UQNO2d}, \glref{eq:III_8_uqno}): Geteilter Rumpf mit Erwartungswertkopf $\hat{\mu}_\theta$, Skalenkopf $\hat{\sigma}_\theta$ und getrenntem \texttt{ConformalUQCalibrator}.}{fig:III_08_uqno_arch_v11}
 
+\FloatBarrier
+\needspace{14\baselineskip}
 \subsubsection{Familie 6: Fourier-Graph Neural Operator (\texttt{FNOGNO})}
 \label{subsubsec:III_8_fam_fnogno}
 \textbf{Motivation und Mathematik:} Klassische FFT-Operatoren verlangen kartesische Produktgitter und scheitern an unregelm\"a{\ss}igen Sensor- oder Messpunktwolken $\{\statevec{x}_s\}_{s=1}^{N_s} \subset [0, 1]^2$. \texttt{FNOGNO} \cite{li2020gno} bettet die Punktwolke mittels Radius-Graph-Integralkern auf ein festes regul\"ares latentes $N\times N$-Gitter $\{\statevec{g}_t\}$ ein, wendet dort ein \texttt{FNO2d} an und dekodiert zur\"uck auf beliebige Abfragepunkte $\{\statevec{x}_q\}_{q=1}^{N_q}$:
@@ -229,7 +244,7 @@ wobei sich die Softmax-Normierung \"uber den physikalischen Feldindex $v = 1, \d
 
 \subsubsection{Familie 10: Physikstrukturierte und modale Operatoren (\texttt{ModalPhysicsOperator} u.\,a.)}
 \label{subsubsec:III_8_fam_modal}
-\textbf{Motivation und Mathematik:} Sind Geometrie, Randbedingungen und physikalische Gleichungsstruktur bekannt --- wie bei der homogenen Dirichlet-Diffusion~\eqref{eq:III_8_coupled_diff} --- ben\"otigt das Modell keine tausenden freien Spektralgewichte. \texttt{ModalPhysicsOperator} projiziert ein quadratisches Gitterfeld $(B, C, H, H)$ ($H \ge 3$ f\"ur nichttriviale Moden) auf eine feste Dirichlet-Sinusbasis $\modalphi_k(x, y) = \sin(m_k\pi x)\sin(n_k\pi y)$ mit Vorprojektionsnormierung $4/(H-1)^2$, sch\"atzt nur noch die drei physikalischen Parameter $(d_u, d_v, \kappa)$ des Modalgenerators $\mat{A}_{\lambda_k}$ aus~\eqref{eq:III_8_modal_2x2} und propagiert exakt im Unterraum mittels $\exp(T \mat{A}_{\lambda_k})$ (\texttt{torch.linalg.matrix\_exp}).
+\textbf{Motivation und Mathematik:} Sind Geometrie, Randbedingungen und physikalische Gleichungsstruktur bekannt, gen\"ugen wenige physikalische Parameter statt tausender freier Spektralgewichte. Bei der homogenen Dirichlet-Diffusion~\eqref{eq:III_8_coupled_diff} etwa projiziert \texttt{ModalPhysicsOperator} ein quadratisches Gitterfeld $(B, C, H, H)$ ($H \ge 3$ f\"ur nichttriviale Moden) auf eine feste Dirichlet-Sinusbasis $\modalphi_k(x, y) = \sin(m_k\pi x)\sin(n_k\pi y)$ mit Vorprojektionsnormierung $4/(H-1)^2$, sch\"atzt nur noch die drei physikalischen Parameter $(d_u, d_v, \kappa)$ des Modalgenerators $\mat{A}_{\lambda_k}$ aus~\eqref{eq:III_8_modal_2x2} und propagiert exakt im Unterraum mittels $\exp(T \mat{A}_{\lambda_k})$ (\texttt{torch.linalg.matrix\_exp}).
 \textbf{Tensordurchlauf und Vertrag:} $(B, C, H, H) \xrightarrow{\text{DST-I}} (B, C, K) \xrightarrow{\exp(T\mat{A}_{\lambda_k})} (B, C, K) \xrightarrow{\text{Rekonstr.}} (B, C, H, H)$ mit nur \textbf{$3$~Parametern}! Zwei Implementierungsdetails verdienen Beachtung: Die Zweifeld-Kopplung wird nur f\"ur $C = 2$ aufgebaut (sonst rein diagonale Diffusion), und die im Prototyp gew\"ahlte Positivit\"atsabfrage ($p$ f\"ur $p \ge 0$, $\mathrm{softplus}(p)$ f\"ur $p < 0$) besitzt an $p = 0$ einen Sprung von $\ln 2 \approx 0{,}6931$ auf $0$, weshalb Initialisierungen strikt positiv bleiben sollten. Auf bekannter PDE erzielt er $3{,}20\,\%$ Testfehler in $0{,}029\,\unit{ms}$ ($m_{\mathrm{BE}} = 4\,180$ Abfragen) und bei $N_{\mathrm{train}} = 8$ sogar $6{,}08\,\%$; bei r\"aumlich variablen Koeffizienten oder ungesehenen Moden ($y_\parallel = 0 \implies 100\,\%$) endet sein Unterraum, weshalb er mit \texttt{HybridCorrectedSolver} und \texttt{Strang-FD} kombiniert wird. Erg\"anzend testen die Vorstudien in Anhang~D sechs alternative Transformationskerne neben dem Fourier-Basismodell (\textbf{LNO}, \textbf{WNO}, \textbf{HNO}, \textbf{RNO}, \textbf{WLNO}, \textbf{FMNO}).
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_modal_physics_architecture_v11.pdf}{Architektur des physikstrukturierten \texttt{ModalPhysicsOperator} (\glref{eq:III_8_modal_2x2}): DST-I-Projektion auf Dirichlet-Sinusmoden, exakte Unterraum-Propagation $\exp(T\mat{A}_{\lambda_k})$ mit nur $3$~Parametern und R\"ucktransformation.}{fig:III_08_modal_arch_v11}
@@ -345,10 +360,10 @@ mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda
 
 Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter ist der klassische spektrale \texttt{Strang-FD}-L\"oser mit $0{,}165\,\unit{ms}$ pro Anfrage \emph{schneller} als s\"amtliche sieben tiefen Neural-Operator-Architekturen ($0{,}380$--$0{,}911\,\unit{ms}$)! Nur \texttt{POD-Linear} ($0{,}005\,\unit{ms}$) und \texttt{ModalPhysicsOperator} ($0{,}029\,\unit{ms}$) unterbieten die klassische Referenz in der Abfragezeit.
 
-\begin{figure}[tbp]
+\begin{figure}[hbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_08_neural_operators_compare.pdf}
-  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler (nur Gittermodelle mit gemessener Inferenzlatenz, ohne Punktwolkenmodelle \texttt{FNOGNO}/\texttt{GINO}) mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}165\,\unit{ms}$).}
+  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler (Gittermodelle mit gemessener Inferenzlatenz ohne \texttt{FNOGNO}/\texttt{GINO}, mit Detailausschnitt f\"ur das Cluster der Operatoren~(5)--(11) und gestrichelter klassischer \texttt{Strang-FD}-Linie bei $0{,}165\,\unit{ms}$).}
   \label{fig:III_08}
 \end{figure}
 
@@ -378,7 +393,7 @@ Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter 
     y_2 = \tfrac{1}{4}(-2 - 2) = -1,\quad
     y_3 = \tfrac{1}{4}(-2\mathrm{i} + 2\mathrm{i}) = 0.
   \]
-  Aus der Sinusmode $(0, 1, 0, -1)$ entsteht exakt das um $\pi/2$ phasenverschobene Kosinusprofil $(1, 0, -1, 0)$ --- eine einzige falsche Vorzeichenkonvention in $\hat{y}_{N-k} = \overline{\hat{y}_k}$ w\"urde hier sofort einen Imagin\"arteil oder eine umgekehrte Phase erzeugen.
+  Aus der Sinusmode $(0, 1, 0, -1)$ entsteht genau das um $\pi/2$ phasenverschobene Kosinusprofil $(1, 0, -1, 0)$; eine einzige falsche Vorzeichenkonvention in $\hat{y}_{N-k} = \overline{\hat{y}_k}$ w\"urde hier sofort einen Imagin\"arteil oder eine umgekehrte Phase erzeugen.
 \end{enumerate}
 
 \medskip\noindent
@@ -414,6 +429,7 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 \end{enumerate}
 \end{algorithmus}
 
+\needspace{15\baselineskip}
 \noindent
 Hinweis zur Ausf\"uhrung: Das folgende Operator-Listing erfordert die optionalen \texttt{\mbox{[operators]}}-Abh\"angigkeiten (\texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
 
@@ -522,6 +538,7 @@ Je st\"arker die physikalische Struktur eines Systems bekannt ist (Eigenbasis, E
 \subsection*{Zusammenfassung}
 Wir haben zehn Neural-Operator-Architekturen mathematisch hergeleitet, auf Gitterinvarianz, Parameterkompression, Punktwolken und Mehrfeldkopplung untersucht und an reproduzierbaren Benchmarkstudien gemessen. Reine Black-Box-Operatoren liefern wertvolle gitterinvariante Approximationen, stehen jedoch im Genauigkeits- und Laufzeitvergleich bei bekannter PDE klar hinter physikstrukturierten und klassischen L\"osern zur\"uck. Wie sich Fehlerakkumulation, Out-of-Distribution-Versagen und konforme Unsicherheitsschranken mit hybriden R\"uckfall-Solvern beherrschen lassen, untersucht \kapref{ch:III_9}.
 
+\needspace{14\baselineskip}
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.8]
 
 \begin{aufgabe}[Basis]{Parameterzahl einer 2D-Spektralschicht und \mbox{Tucker-Kompression}}

@@ -140,9 +140,9 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Gleichungen und Parameter:}
     \emph{Teil~A (Oszillator-Sweep):} $m\tddot{x} + d\tdot{x} + kx = 0$ mit $m=1\unit{kg}$, $k=100\unit{N/m}$, $x(0)=1\unit{m}$, $\tdot{x}(0)=0$, Variation $d \in [0{,}1;\, 5]\unit{kg/s}$.
     \emph{Teil~B (10-Zustands-R\"auber-Beute-Kette):} F\"unf gekoppelte Lotka--Volterra-Paare $(x_i, z_i)$ auf $t \in [0, 100]$, Auswertung der 10 Endwerte bei $t=100$.
-    \emph{Teil~C (angeregte Saite):} $\partial_{tt} u = c^2 \partial_{xx} u$ auf $x \in [0, L]$ ($L = 10\unit{m}$, $N_x = 800$ Intervalle), fest bei $x=0$, Randantrieb $u(L,t) = \mathrm{e}^{-0{,}2t}\sin(t)$, Sensoren bei $0{,}1L \dots 0{,}9L$ bis $T = 30\unit{s}$.
+    \emph{Teil~C (angeregte Saite):} $\partial_{tt} u = c^2 \partial_{xx} u$ auf $x \in [0, L]$ ($L = 10\unit{m}$, \mbox{$N_x = 800$~Intervalle}), fest bei $x=0$, Randantrieb $u(L,t) = \mathrm{e}^{-0{,}2t}\sin(t)$, Sensoren bei $0{,}1L \dots 0{,}9L$ bis $T = 30\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Bei Teil~A sind L\"aufe unabh\"angig; bei Teil~C erzeugen Teilgebietsgrenzen Datenaustausch und Gleitkomma-Assoziativit\"atsdifferenzen. Vergleich von seriellem RK4 gegen zerlegte Rechnung sowie \texttt{DOP853} f\"ur Teil~B.
-  \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C}\\ (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} describe CP1};\\ \texttt{python3 -m \mbox{argesim\_benchmarks.cli} run CP1 B-validate}).\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
+  \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C} (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} describe CP1};\\ \texttt{python3 -m \mbox{argesim\_benchmarks.cli} run CP1 B-validate}).\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
 \end{itemize}
 
 \subsection{A.2 \textperiodcentered\ C01 \textperiodcentered\ Lithiumcluster unter Elektronenbeschuss}
@@ -176,7 +176,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \label{bm:C05}\label{sec:appB_A04}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Ein schneller Zustand $y_1$ relaxiert mit Zeitkonstante $1/a \approx 0{,}370\,\mu\unit{s}$ gegen das bewegte Ziel des langsamen Zustands $y_2$ und l\"ost gerichtete Hystereseschaltungen aus.
+  \item \textbf{Ph\"anomen und Leitfrage:} Ein schneller Zustand $y_1$ relaxiert mit Zeitkonstante $1/a \approx 0{,}370\,\mu\unit{s}$ gegen das bewegte Ziel von $y_2$ und l\"ost gerichtete Schaltungen mit Hysterese aus.
   \item \textbf{Gleichungen und Parameter:} $\tdot{y}_1 = a(y_2 + c_2 - y_1)$, $\tdot{y}_2 = b(c_4 - y_2)$ (\glref{eq:III_2_c05}) mit $a = 2{,}7\cdot 10^6\unit{s}^{-1}$, $b = 3{,}5651205\unit{s}^{-1}$, Anfangszustand $(4{,}2;\, 0{,}3)$, Schwellen $5{,}8 / 2{,}5$ sowie Moduspaaren $(c_2, c_4) = (0{,}4;\, 5{,}5)$ bzw.\ $(-0{,}3;\, 2{,}73)$ in \texttt{c05\_\allowbreak two\_\allowbreak state.py} (\volref[Kap.~III.2]{III}{subsec:III_2_c05}).
   \item \textbf{H\"artefall und Methodenvergleich:} Explizites Euler ist auf $h \le 2/a = 0{,}7407\,\mu\unit{s}$ begrenzt, \texttt{dop54} ben\"otigt $2{,}86\cdot 10^6$ Schritte \"uber $3{,}5\unit{s}$. Exakte st\"uckweise L\"osung plus Bisektion liefert Referenzschaltzeiten ($t_1 = 1{,}108306\unit{s}$, $t_2 = 2{,}129685\unit{s}$, $t_3 = 3{,}054153\unit{s}$).
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{C}, \texttt{D}, \texttt{simulate}, \texttt{validate} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C05 validate}). Standardreferenz: 5~Schaltungen (Aufgabe~D: 62~Schaltungen; $3{,}5$-s-Fenster: 3~Schaltungen). \textbf{456-Matrix:} \textbf{0 von 57} Einstellungen bestehen; erst implizite L\"oser (\texttt{Radau}, \texttt{ESDIRK32}, \texttt{BDF}) mit Ereignissteuerung bestehen in der 138er-Steifigkeitsstudie.
@@ -246,7 +246,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \label{bm:C17R}\label{sec:appB_A11}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen \mbox{Kontaktregeln aus.}
+  \item \textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen Kontaktregeln aus.
   \item \textbf{Gleichungen und Parameter:} Kontinuierliches SIR-System \glref{eq:III_2_c17r} ($S + I + R = N = 10\,000$) mit exakter Kalibrierung $\gamma = -(c/N)\ln(1 - \alpha)$ und $\delta = -\ln(1 - \beta)$ gem\"a{\ss} \glref{eq:III_2_c17r_calib} gegen den diskreten Automaten.
   \item \textbf{H\"artefall und Methodenvergleich:} Einzelne CA-Realisierungen streuen stark und zeigen r\"aumliche Clusterbildung trotz identischer Gesamtinfektionsspitze.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{ca}, \texttt{compare}, \texttt{ode}, \texttt{task1} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C17R compare}). Status: \texttt{validated}.
@@ -331,7 +331,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Vier Fabriken und vier Verteiler steuern zw\"olf Produkte unter Transportverz\"ogerungen; wie wirken Bestellpolitiken auf Bestand und 30-Tage-Kosten?
-  \item \textbf{Modell und H\"artefall:} Zeitdiskrete Bestands- und Transitrekursion (\mbox{\texttt{c14\_supply\_chain.py}}); Bestellungen ohne Ber\"ucksichtigung unterwegs befindlicher Ware f\"uhren zum Aufschaukeln (\emph{Bullwhip}). Tagesendbestand $=$ Anfangsbestand $+$ Wareneingang $-$ Versand.
+  \item \textbf{Modell und H\"artefall:} Zeitdiskrete Bestands- und Transitrekursion (\texttt{c14\_\allowbreak supply\_chain.py}); Bestellungen ohne Ber\"ucksichtigung unterwegs befindlicher Ware f\"uhren zum Aufschaukeln (\emph{Bullwhip}). Tagesendbestand $=$ Anfangsbestand $+$ Wareneingang $-$ Versand.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A1}, \texttt{A2}, \texttt{B1}, \texttt{B2}, \texttt{C1}, \texttt{C2} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C14 A1}). Status: \texttt{implemented}.
 \end{itemize}
 
@@ -340,7 +340,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Wie entsteht aus Standortwahl, Steuersatz und G\"astestrom von $3\,000$ Akteuren \"uber 1, 5 und 10 Jahre die Zahl \"uberlebender Restaurants?
-  \item \textbf{Modell und H\"artefall:} Agentenbasiertes stochastisches Modell mit lokaler Attraktivit\"atsdichte $\rho_j = \sum_i d_{ij}^{-k}$ (\texttt{c16\_\allowbreak restaurant\_\allowbreak business.py}); 50~Replikationen unter Variation von Steuersatz (Aufgabe~B) und Dichteparameter (Aufgabe~C).
+  \item \textbf{Modell und H\"artefall:} Stochastisches Agentenmodell mit lokaler Attraktivit\"atsdichte $\rho_j = \sum_i d_{ij}^{-k}$ (\texttt{c16\_\allowbreak restaurant\_\allowbreak business.py}); 50~Replikationen unter Variation von Steuersatz (Aufgabe~B) und Dichteparameter (Aufgabe~C).
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C16 A}). Status: \texttt{validated}.
 \end{itemize}
 
@@ -349,8 +349,8 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Aus der normierten Muskelverdickung $u_n$ soll die Kraft $y_n$ auf einem $100$-Hz-Raster ($2\,000$ Werte, $t \in [0;\, 19{,}99]\unit{s}$) frei vorhergesagt werden.
-  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO (\texttt{c18\_\allowbreak nonlinear\_\allowbreak identification.py}). \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
-  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C18 all \mbox{--kwargs-json} '\{"use\_digitized":true\}'}). Status: \texttt{specified}.
+  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO. Die Referenz liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}. \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
+  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C18 all \mbox{--kwargs-json}} \verb|'{"use_digitized":true}'|). Status: \texttt{specified}.
 \end{itemize}
 
 \subsection{A.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}

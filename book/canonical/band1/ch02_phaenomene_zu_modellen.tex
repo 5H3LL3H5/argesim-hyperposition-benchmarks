@@ -502,7 +502,7 @@ F\"uhrt man die Bilanz- und Residuenpr\"ufung f\"ur den ged\"ampften Federwagen 
   \end{tabular}
 \end{table}
 
-Am ged\"ampften Federwagen wandert w\"ahrend der zehn Sekunden praktisch die gesamte Anfangsenergie in den D\"ampfer ($E_{\mathrm{diss}}(10\unit{s}) \approx 0{,}499768\unit{J}$), w\"ahrend $E_{\mathrm{pot}} + E_{\mathrm{kin}} + E_{\mathrm{diss}} = 0{,}4999999996\unit{J}$ konstant bleibt --- genau wie in Teilbild~A von \abbref{fig:I_02}. Gleichzeitig best\"atigt die Probe f\"ur C01 bei $P = 10^4$: Die analytische Formel \texttt{c01\_steady\_state} liefert $(r^\ast, m^\ast, f^\ast) = (1000{,}0;\; 10{,}0;\; 10{,}0)$, und das Einsetzen in \texttt{c01\_rhs} ergibt exakt $(0{,}0;\; 0{,}0;\; 0{,}0)$. Wie dagegen ein konkretes Zeitschrittverfahren wie das explizite Euler-Verfahren die Energieerhaltung des \emph{unged\"ampften} Federwagens prinzipbedingt verletzt und weshalb die numerische Energie bei festem Schritt $h > 0$ systematisch anw\"achst, leiten wir geometrisch und algebraisch in \volref[Kapitel~I.5]{I}{subsec:I_5_stabilitaet_ausblick} her, sobald die Integrationsverfahren eingef\"uhrt sind.
+Am ged\"ampften Federwagen wandert w\"ahrend der zehn Sekunden praktisch die gesamte Anfangsenergie in den D\"ampfer ($E_{\mathrm{diss}}(10\unit{s}) \approx 0{,}499768\unit{J}$), w\"ahrend $E_{\mathrm{pot}} + E_{\mathrm{kin}} + E_{\mathrm{diss}} = 0{,}4999999996\unit{J}$ konstant bleibt --- genau wie in Teilbild~A von \abbref{fig:I_02}. Gleichzeitig best\"atigt die Probe f\"ur C01 bei $P = 10^4$: Die analytische Formel \texttt{c01\_steady\_state} liefert $(r^\ast, m^\ast, f^\ast) = (1000{,}0;\; 10{,}0;\; 10{,}0)$, und das Einsetzen in \texttt{c01\_rhs} ergibt exakt $(0{,}0;\; 0{,}0;\; 0{,}0)$. Wie dagegen ein konkretes Zeitschrittverfahren wie das explizite Euler-Verfahren die Energieerhaltung des \emph{unged\"ampften} Federwagens prinzipbedingt verletzt und warum seine numerische Energie bei festem Schritt $h > 0$ systematisch w\"achst, leiten wir geometrisch und algebraisch in \volref[Kapitel~I.5]{I}{subsec:I_5_stabilitaet_ausblick} her.
 
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_2_abschluss}
@@ -533,7 +533,7 @@ Physikalische Modelle aus Mechanik, Elektrotechnik, Chemie und Thermodynamik ent
 
 \begin{aufgabe}[Basis]{Thermische Energiebilanz eines Heizstabs}
 \label{ex:I_2_1}
-Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\unit{J/K}$, einen W\"arme\"ubergangswiderstand zur Umgebung von $R_{\mathrm{th}} = 2{,}0\unit{K/W}$ und wird ab $t = 0\unit{s}$ mit konstanter elektrischer Leistung $P_{\mathrm{zu}} = 15\unit{W}$ geheizt. Zu Beginn herrscht Umgebungstemperatur ($\theta(0) = \Ttemp(0) - \Ttemp_{\mathrm{Umg}} = 0\unit{K}$).
+Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\unit{J/K}$ und einen W\"arme\"ubergangswiderstand $R_{\mathrm{th}} = 2{,}0\unit{K/W}$ zur Umgebung. Ab $t = 0\unit{s}$ wird er bei Umgebungstemperatur ($\theta(0) = \Ttemp(0) - \Ttemp_{\mathrm{Umg}} = 0\unit{K}$) mit konstanter elektrischer Leistung $P_{\mathrm{zu}} = 15\unit{W}$ beheizt.
 \begin{enumerate}[label=\alph*)]
   \item Stellen Sie die Differentialgleichung f\"ur den Temperatur\"uberschuss $\theta(t)$ auf und pr\"ufen Sie alle Einheiten.
   \item Berechnen Sie ohne Integration der ODE die anf\"angliche Aufheizrate $\tdot{\theta}(0)$, die thermische Zeitkonstante $\tau_{\mathrm{th}}$ und den station\"aren End\"uberschuss $\theta^\ast$ f\"ur $t \to \infty$.
@@ -563,11 +563,12 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \loesungsverweis{sol:I_2_3}
 \end{aufgabe}
 
+\needspace{12\baselineskip}
 \begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim \mbox{C01-Benchmark}}
 \label{ex:I_2_4}
 Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
-  \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Parameterdiagnose f\"ur konstante Bestrahlung $P = 10^4$ entsprechend C01-Aufgabe~C im Verlustraten-Raster von Aufgabe~B; die offizielle C01-Aufgabe~B integriert das transiente Abklingen bei $P = 0$).
+  \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Diagnose f\"ur konstante Bestrahlung $P = 10^4$, entsprechend C01-Aufgabe~C im Raster von Aufgabe~B; Aufgabe~B integriert das Abklingen bei $P = 0$).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?
   \item Pr\"ufen Sie anhand von \glref{eq:I_2_c01_atom_bilanz}, welche Gr\"o{\ss}e bei $P = 0$ monoton abnehmen muss, solange $f(t) > 0$ gilt.
 \end{enumerate}

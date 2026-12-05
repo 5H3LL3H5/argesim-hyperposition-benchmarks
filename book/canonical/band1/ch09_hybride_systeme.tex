@@ -279,7 +279,8 @@ Das negative Vorzeichen $\partial_H q(T) < 0$ bedeutet anschaulich: Der etwas h\
 Das folgende Python-Listing nutzt die produktive Hybrid-Engine \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks/hybrid.py} f\"ur den springenden Ball und demonstriert sauber das Zusammenspiel von \texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold} und gerichteter Suche.
 
 \needspace{12\baselineskip}
-\begin{lstlisting}[language=Python,caption={Springender Ball mit \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks.hybrid}.}]
+{\widowpenalty=10000\clubpenalty=10000
+\begin{lstlisting}[language=Python,aboveskip=4pt,caption={Springender Ball mit \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks.hybrid}.}]
 from argesim_benchmarks.hybrid import HybridMode, HybridReset, StateEvent, StateThreshold, simulate_hybrid
 
 G0, RESTITUTION = 9.81, 0.85
@@ -311,6 +312,7 @@ res = simulate_hybrid(
 )
 print(f"Bounces recorded: {len(res.events)}, final time: {res.final_time:.9f} s")
 \end{lstlisting}
+}
 
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}

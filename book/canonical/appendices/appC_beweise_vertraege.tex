@@ -181,7 +181,7 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 \subsection{C12 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C12}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{456er-Archivmatrix f\"ur C12 (51 bestanden, 0 \"uber Budget, 6 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
   \label{tab:appC_c12}
@@ -207,10 +207,11 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 \textbf{Klassische Kontrollen (C12):} \texttt{EULER} \textbf{B~2e-11}; \texttt{RK4} \textbf{B~2e-11}; \texttt{RK45} \textbf{B~0}.
 \FloatBarrier
 
+\needspace{15\baselineskip}
 \subsection{C13 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C13}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{456er-Archivmatrix f\"ur C13 (2 bestanden, 38 \"uber Budget, 13 Zeitlimit, 0 Beobachtungsfehler, 4 Solverfehler).}
   \label{tab:appC_c13}
@@ -235,10 +236,13 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 \noindent
 \textbf{Klassische Kontrollen (C13):} \texttt{EULER} G~85,7; \texttt{RK4} \textbf{B~2,61e-5}; \texttt{RK45} \textbf{B~2,06e-5}. (\emph{Tabellenhinweis:} In \tabref{tab:appC_c13} tr\"agt \texttt{ELIQSS2(0,0002)} den gespeicherten Timeout-Vorlaufwert \texttt{T~5,52}, w\"ahrend \texttt{CHEQSS1(0,001)} ein reines \texttt{T} ohne Vorlaufwert aufweist.)
 
+\FloatBarrier
+
+\needspace{15\baselineskip}
 \subsection{C21 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C21}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{456er-Archivmatrix f\"ur C21-H\"upfball (46 bestanden, 7 \"uber Budget, 4 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
   \label{tab:appC_c21}
@@ -398,6 +402,7 @@ Einsetzen in $\norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ k\"urzt $-dt + dt = 
 \noindent
 Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>}, \"uberlagert den globalen C++-\texttt{operator new} mittels \texttt{AllocGuard} und pr\"uft per \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null \texttt{operator new}-Heap-Allokationen und null Zustandsmutationen auftreten:
 
+\needspace{11\baselineskip}
 \begin{lstlisting}[language=C++,caption={Verifizierter C++20-RHS-Vertrag (\texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp}).}]
 void linear_decay_rhs(double /*t*/, std::span<const double> y,
                       std::span<double> rate) {
@@ -440,7 +445,7 @@ Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen
   \caption{Zusammenfassung der Stabilit\"atsfunktionen, Ordnungen und Einsatzgrenzen aller kanonischen Verfahren (Band~I--III).}
   \label{tab:appC_stabilitaet_konvergenz}
   \scriptsize\setlength{\tabcolsep}{3.5pt}
-  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{3.85cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{3.55cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Verfahren} & \textbf{Ordnung} & \textbf{Stabilit\"at / Eigenschaft} & \textbf{Einsatzgebiet \& typische Grenze} \\
     \midrule
@@ -454,7 +459,7 @@ Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen
     St\"ormer--Verlet / \texttt{RATTLE} & $p = 2$ & Symplektisch, zeitreversibel & Hamiltonsche Langzeitbahnen und Index-3-Mechanik (\texttt{C07}) \\
     \texttt{QSS1}--\texttt{QSS4} & $1$--$4$ & Ereignisgetrieben ($\dq$, Hysterese) & D\"unn gekoppelte Systeme (\texttt{C09}, \texttt{C12}); nicht f\"ur steife Ringe \\
     \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle im Referenz-Solver behoben \\
-    \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2, \Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
+    \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2,$ $\Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
     \bottomrule
   \end{tabularx}
 \end{table}

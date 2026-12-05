@@ -55,9 +55,9 @@ Im AoS-Layout betr\"agt der Schrittabstand (Stride) zwischen benachbarten Zellen
 \subsection{Cache-Verhalten, Zeilenschritt vs.\ Spaltenschritt und False Sharing}
 Beim Pull-Streaming in Zeilen-Hauptordnung (\texttt{for y ... for x ...}) liest der SoA-Kernel in innerer \texttt{x}-Schleife aus neun je zusammenh\"angenden Teilfeldern $f_k[y N_x + x - c_{kx}]$. Auf einem 256-bit-AVX2-Prozessor passen $4$ \texttt{double}-Werte in ein Vektorregister: SoA erlaubt direktes Vektorladen (\texttt{vmovupd}) und FMA-Berechnung auf $4$ Gitterpunkten gleichzeitig. AoS hingegen erzwingt entweder das Laden aller $9$ Populationen eines Knotens in gemischter Form (ideal f\"ur punktweise Kollision bei kleinem Arbeitssatz im L1-Cache, z.\,B.\ $65^2 \cdot 9 \cdot 8\,\mathrm{B} \approx 304\,\mathrm{kB}$ im L2/L3) oder einen Scatter/Gather-\"Uberschuss beim Richtungsstreaming.
 
-Ein subtiler Hardware-Defekt bei Mehrthread-Programmen ist \textbf{False Sharing}: Schreiben Thread~$0$ in \texttt{counter[0]} und Thread~$1$ in \texttt{counter[1]} am selben $64$-Byte-Cacheblock, muss das MESI/MOESI-Koh\"arenzprotokoll die Cache-Zeile bei jedem Schreibzugriff zwischen den L1-Caches invalidieren und hin- und herschieben --- obwohl logisch keine Daten geteilt werden. Abhilfe schafft die explizite Ausrichtung auf Cache-Zeilengrenzen (\texttt{alignas(64)} in C++20 bzw.\ lokales Akkumulieren in Thread-Registern).
+Ein subtiler Hardware-Defekt bei Mehrthread-Programmen ist \textbf{False Sharing}: Schreiben \mbox{Thread~0} in \texttt{counter[0]} und \mbox{Thread~1} in \texttt{counter[1]} am selben $64$-Byte-Cacheblock, muss das MESI/MOESI-Koh\"arenzprotokoll die Cache-Zeile bei jedem Schreibzugriff zwischen den L1-Caches invalidieren und hin- und herschieben --- obwohl logisch keine Daten geteilt werden. Abhilfe schafft die explizite Ausrichtung auf Cache-Zeilengrenzen (\texttt{alignas(64)} in C++20 bzw.\ lokales Akkumulieren in Thread-Registern).
 
-Auf Mehr-Sockel-Maschinen (NUMA, \emph{Non-Uniform Memory Access}) gilt zus\"atzlich die \textbf{First-Touch-Regel}: Das Betriebssystem weist Speicherseiten ($4\,\mathrm{kB}$) jenem NUMA-Knoten zu, dessen Thread die Seite \emph{zuerst beschreibt}. Initialisiert Thread~$0$ ein gro{\ss}es Feld seriell im Hauptprogramm und greifen danach vier oder acht Worker auf ihre Teilbereiche zu, liegt der gesamte Arbeitsspeicher auf Knoten~$0$ und erzeugt eine halbe Speicherbandbreite \"uber die Inter-Socket-Verbindung. Paralleles Initialisieren mit derselben Gebietszerlegung wie in der Rechenschleife vermeidet diesen Flaschenhals vollst\"andig.
+Auf Mehr-Sockel-Maschinen (NUMA, \emph{Non-Uniform Memory Access}) gilt zus\"atzlich die \textbf{First-Touch-Regel}: Das Betriebssystem weist Speicherseiten ($4\,\mathrm{kB}$) jenem NUMA-Knoten zu, dessen Thread die Seite \emph{zuerst beschreibt}. Initialisiert \mbox{Thread~0} ein gro{\ss}es Feld seriell im Hauptprogramm und greifen danach vier oder acht Worker auf ihre Teilbereiche zu, liegt der gesamte Arbeitsspeicher auf Knoten~$0$ und erzeugt eine halbe Speicherbandbreite \"uber die Inter-Socket-Verbindung. Paralleles Initialisieren mit derselben Gebietszerlegung vermeidet diesen Flaschenhals vollst\"andig.
 
 \subsection{Arithmetische Intensit\"at und das Roofline-Modell}
 \needspace{6\baselineskip}
@@ -155,7 +155,7 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
   \item \textbf{Method of Manufactured Solutions (MMS, \cite{roache2002mms}):} Man w\"ahlt eine glatte Testfunktion $u_{\mathrm{ex}}(\vec{x},t)$, setzt sie analytisch in den Differentialoperator $\mathcal{L}[u]$ ein, erh\"alt den exakten Quellterm $q(\vec{x},t) = \mathcal{L}[u_{\mathrm{ex}}]$ und pr\"uft unter Gitterverfeinerung $h \to h/2$, ob der Fehler $\|u_h - u_{\mathrm{ex}}\|$ exakt mit Ordnung $h^p$ f\"allt.
   \item \textbf{Differentielles Orakel und Invarianztests:} Ein komplexer Solver (z.\,B.\ SoA-LBM oder paralleles Time Warp) wird gegen einen einfachen, nachvollziehbaren Referenzsolver (AoS-LBM oder sequentieller Event-Loop) verglichen: Ereignisketten m\"ussen bis auf Null-Tiebreak bitgleich bzw.\ Zust\"ande bis $\le 10^{-12}$ identisch sein.
   \item \textbf{Physikalische Erhaltungsgesetze (Property-Based Testing):} Gesamtmasse $\sum \rho$, Gesamtenergie, Symmetrie einer symmetrischen Kavit\"at sowie Nichtnegativit\"at von Konzentrationen oder Dichten werden automatisiert als Invarianten \"uberwacht.
-  \item \textbf{Sauberes Benchmark-Protokoll:} Pinnen der Thread-Zahl (\texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1}, \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1} bei Prozess-Skalierung, um unkontrolliertes Oversubscribing zu verhindern), Warmup vor der Messung, Median und Interquartilsabstand aus mehreren Wiederholungen sowie explizite Angabe von $N_{\mathrm{phys}}$, $N_{\mathrm{log}}$, Taktfixierung und Compilerflags.
+  \item \textbf{Sauberes Benchmark-Protokoll:} Pinnen der Thread-Zahl bei Prozess-Skalierung (gegen ungewolltes Oversubscribing dienen \mbox{\texttt{OMP\_NUM\_THREADS=1}} und \mbox{\texttt{OPENBLAS\_NUM\_THREADS=1}}), Warmup vor der Messung, Median und Interquartilsabstand aus mehreren Wiederholungen sowie explizite Angabe von $N_{\mathrm{phys}}$, $N_{\mathrm{log}}$, Taktfixierung und Compilerflags.
 \end{enumerate}
 
 \bookfigure[0.96]{../../figures/band2/fig_II_12_roofline_aos_soa_false_sharing_v11.pdf}{Speicherlayout, Cache-Line-Konflikte und Roofline-Analyse (\kapref{ch:II_12}, \glref{eq:II_12_roofline}). \textbf{A:}~Array-of-Structures (AoS) gegen Structure-of-Arrays (SoA) f\"ur D2Q9-Vektorisierung. \textbf{B:}~False Sharing zweier Threads auf derselben 64-Byte-Cache-Line. \textbf{C:}~Roofline-Modell ($B = 30\,\unit{GB/s}$, $P_{\mathrm{peak}} = 240\,\unit{GFLOP/s}$): D2Q9-LBM ist speicherbandbreiten-limitiert.}{fig:II_12_roofline_v11}
@@ -163,13 +163,13 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
 \bookfigure[0.96]{../../figures/band2/fig_II_12_hpc_scaling_aos_soa.pdf}{Vergleich von Strong- und Weak-Scaling (Prozesse vs.\ Threads, physische Kerne vs.\ SMT), Karp-Flatt-Faktor $\karpflatt$ sowie AoS- gegen SoA-Durchsatz (MLUPS) der M3-Hardware-Studie.}{fig:II_12}
 
 \FloatBarrier
+\needspace{16\baselineskip}
 % ------------------------------------------------------------------
 % LEVEL D: Algorithmen (Mess- und Auswertungs-Pipeline)
 % ------------------------------------------------------------------
 \section{Algorithmische Umsetzung der Skalierungsauswertung}
 \label{sec:II_12_algorithmus}
 
-\needspace{16\baselineskip}
 \begin{algorithmus}[Skalierungsmetriken aus Laufzeitmessungen (Vertrags-API)]
 \label{alg:II_12_scaling_metrics}
 \begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, style=argesimcodewrap]
@@ -218,6 +218,7 @@ def compute_scaling_metrics(
 \noindent
 Die Vertragsdatenklasse \mbox{\texttt{HostTopology}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak parallel.py} stellt die Attribute \texttt{physical\_cores} und \texttt{logical\_cpus} bereit; \texttt{classify\_worker\_mode(worker\_count, topology)} unterscheidet anhand dieser Kerngrenzen zwischen physischen Kernen, SMT-Auslastung und SMT-\"Uberbelegung. Die Klasse \mbox{\texttt{ScalingMetrics}} b\"undelt die neun zur\"uckgegebenen Felder (\texttt{workers}, \texttt{worker\_mode}, \texttt{scaling\_type}, \mbox{\texttt{serial\_seconds}}, \texttt{parallel\_seconds}, \texttt{speedup}, \texttt{efficiency}, \texttt{karp\_flatt\_fe}, \texttt{negative\_speedup}).
 
+\needspace{14\baselineskip}
 % ------------------------------------------------------------------
 % LEVEL E: Handrechenbeispiele
 % ------------------------------------------------------------------
@@ -277,7 +278,7 @@ Ein C++-D2Q9-Solver aktualisiere ein $257 \times 257$-Gitter \"uber $350\,000$ Z
     I_{\mathrm{WA}} = \frac{170}{216} \approx 0{,}79\,\mathrm{FLOP/Byte}.
   \]
   \item \emph{Roofline-Grenze:}
-  Da $I \cdot B_{\mathrm{mem}} \le 1{,}18 \cdot 40 \approx 47{,}2\,\mathrm{GFlop/s} \ll 400\,\mathrm{GFlop/s}$, ist das Programm strikt speicherbandbreiten-limitiert. F\"ur den Durchsatz folgt:
+  Da $I \cdot B_{\mathrm{mem}} \le 1{,}18 \cdot 40 \approx 47{,}2\,\mathrm{GFlop/s} \ll 400\,\mathrm{GFlop/s}$, begrenzt strikt die Speicherbandbreite den Durchsatz. F\"ur diesen folgt:
   \begin{align*}
     \mlups_{\max,\mathrm{DRAM}}
       &= \frac{40 \cdot 10^9}{216 \cdot 10^6} \approx 185\,\mathrm{MLUPS}\;(\text{Write-Allocate}), \\
@@ -357,12 +358,12 @@ CP2 Weak & Prozess & $4$ & $0{,}05040$ & $1{,}2424$ & $0{,}3106$ & $0{,}7398$ & 
 \subsection{Legacy-HPC-Studien: MPI-D2Q9, Zeilen-/Spaltenstreifen, QSS-Pr\"afixe und Xeon/EPYC}
 Die in \cite{jammer2022cp2,jammer2023cp2mpi,argesim_benchmarks} durchgef\"uhrten C++/MPI/OpenMP- und Python-MPI-Messungen auf gr\"o{\ss}eren Serverknoten vertiefen diese Beobachtungen:
 
-\begin{table}[htbp]
+\begin{table}[hbp]
 \centering
 \caption{Legacy-HPC-Messungen f\"ur D2Q9-Kavit\"at ($257^2$, $350\,000$ Schritte in MPI) sowie Gebietszerlegungs- und Architekturvergleich (OpenMP Xeon vs.\ EPYC).}
 \label{tab:II_12_legacy_hpc}
 \scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}lrrrr>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}lrr@{\hspace{8pt}}rr>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Versuch / Zerlegung & $p$ & Zeit $[\mathrm{s}]$ & Speedup & Effizienz & Kommunikation / Metrik & Deutung \\
 \midrule
@@ -383,7 +384,10 @@ OpenMP EPYC (CPU-3-Last) & $4$ & $0{,}270 \to 1{,}111$ & $2{,}542 \to 0{,}633$ &
 
 Der Vergleich \emph{Zeilenstreifen gegen Spaltenstreifen} belegt eindrucksvoll das Prinzip aus \abschnref{sec:II_12_speicher}: Beide Zerlegungen senden exakt gleich viele Populationen pro Schritt ($10\,766$) zwischen exakt gleich vielen Nachbarn ($14$ Paare; im $2\times 4$-Vollversuch sind es $6140\,\mathrm{pops/step}$ zwischen $32$ Paaren, und in einer fr\"uheren Partitionsreihe erreichten Kacheln $S_8 = 1{,}06$ bzw.\ $1{,}13$). Doch beim Zeilenstreifen liegt der Halo als geschlossener Speicherblock hintereinander, w\"ahrend der Spaltenstreifen jeden Randpunkt mit Abstand $N_x$ einsammeln muss --- der gemessene Unterschied ist bei identischer Austauschmenge ($10\,766\,\mathrm{pops/step}$, $14$ Paare) mit dem Packaufwand des Datenlayouts vereinbar: Gewinn ($S_8 = 1{,}343$ gegen\"uber $S_8 = 0{,}774$). Auf dem Xeon steigt die CPU-Zeit auf das $4{,}49$-Fache ($S_4 = 0{,}396$); den Mechanismus belegt erst die kontrollierte Gegenprobe auf dem AMD~EPYC: Werden drei konkurrierende Prozesse gezielt auf CPU~$3$ gesetzt, bremst jede OpenMP-Taktbarriere das gesamte Vierer-Team von $0{,}270\,\mathrm{s}$ auf $1{,}111\,\mathrm{s}$ ($S_4$ st\"urzt von $2{,}542$ auf $0{,}633$), w\"ahrend die Affinit\"atsbindung im EPYC-Paarvergleich $S_4 = 2{,}72$ gegen\"uber $1{,}48$ liefert.
 
+\FloatBarrier
+{\clubpenalty=10000
 Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Komponentweise QSS3/QSS4 wurden lediglich \"uber kurze $8$-Intervall-Pr\"afixe ($t^* = 0{,}000894$ bzw.\ $0{,}001850$, serielle Fortsetzungen $111{,}29/42{,}88\,\mathrm{s}$ bzw.\ $258{,}34/103{,}17\,\mathrm{s}$) vermessen und d\"urfen nicht auf volle $350\,000$ Schritte extrapoliert werden. Zwar zeigt $p=2$ leichte Cache-Effekte (\"uberlineare $\karpflatt(2) = -1{,}59\,\%$ bzw.\ $-4{,}86\,\%$), doch stagniert QSS4 zwischen $p=4$ und $p=8$ auf einem Plateau ($S_4 = 3{,}750 \to S_8 = 3{,}805$), w\"ahrend das globale Poisson-Teilfeld auf Rang~$0$ die Kommunikationslast von $42{,}86$ auf $50{,}04\,\mathrm{MB}$ (QSS3) bzw.\ $65{,}37$ auf $76{,}38\,\mathrm{MB}$ (QSS4) treibt. Gleichzeitig konzentriert die Deckelbewegung alle $8$ Bandkontakte auf den letzten Zeilenstreifen (QSS3) bzw.\ im Verh\"altnis $4:3:1$ auf die LPs~$4,5,7$ (QSS4), in $32$-Intervall-L\"aufen entstehen $31/96/224$ bzw.\ $0/96/224$ Rollbacks, und ungebundene Container-L\"aufe mit \texttt{--oversubscribe --bind-to none} liefern keine saubere Kernbindung.
+\par}
 
 % ------------------------------------------------------------------
 % LEVEL G: Anwendungsleitfaden und Grenzen
@@ -426,7 +430,7 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Dieses Kapitel schlie{\ss}t Band~II mit der Verbindung von Hardware-Realit\"at, Skalierungsgesetzen und systematischer Softwareverifikation ab. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate), wodurch Datenlayout (AoS vs.\ SoA, Zeilen- vs.\ Spaltenstreifen) und Cache-Lokalit\"at st\"arker wirken als rohe FLOP-Zahlen. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt konstante serielle Anteile (Amdahl/Gustafson) sauber von wachsenden Overheads wie Python-GIL-Thrashing ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT-Effizienzverlust, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie globaler Rank-0-Kommunikation in verteilten QSS-L\"osern.
+Dieses Kapitel schlie{\ss}t Band~II mit der Verbindung von Hardware-Realit\"at, Skalierungsgesetzen und systematischer Softwareverifikation ab. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate), wodurch Datenlayout (AoS vs.\ SoA, Zeilen- vs.\ Spaltenstreifen) und Cache-Lokalit\"at st\"arker wirken als rohe FLOP-Zahlen. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt konstante serielle Anteile (Amdahl/\mbox{Gustafson}) sauber von wachsenden Overheads wie Python-GIL-Thrashing ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT-Effizienzverlust, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie globaler Rank-0-Kommunikation in verteilten QSS-L\"osern.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.12]
 
@@ -463,10 +467,10 @@ Um einen 1D-W\"armeleitungsl\"oser $\partial_t u = \alpha \partial_{xx} u + q(x,
 
 \begin{aufgabe}[Forschung]{MPI-Streifenzerlegung, Halo-Kostenmodell und Layout-Synthese}
 \label{ex:II_12_4}
-Ein $N\times N$-D2Q9-Gitter werde einmal in horizontale Zeilenstreifen (je $(N/p) \times N$) und einmal in quadratische 2D-Kacheln (je $(N/\sqrt{p}) \times (N/\sqrt{p})$) zerlegt. Es gelte $p = m^2$ mit ganzzahligem $m \ge 2$, und $N$ sei durch $p$ teilbar. Die Au{\ss}enr\"ander sind nichtperiodisch. Z\"ahlen Sie gesendete Populationen in beiden Richtungen getrennt, f\"ur Nachbarschaftspaare aber jedes ungeordnete Rangpaar nur einmal.
-\begin{enumerate}
-  \item[(a)] Wie viele Gitter-Populationen m\"ussen pro Zeitschritt insgesamt bidirektional \"uber alle gerichteten Nachbarschaftskanten versendet werden (ohne Ecken bzw.\ mit Diagonalecken)? Jede D2Q9-Population wird direkt und genau einmal an den Zielrang ihrer Verschiebung gesendet; ohne Ecken z\"ahlen Sie nur Sendungen an fl\"achenbenachbarte R\"ange. Ab welchem $p$ tauscht die 2D-Kachelzerlegung weniger Daten aus als die 1D-Streifenzerlegung?
-  \item[(b)] Vergleichen Sie zus\"atzlich die Anzahl der Nachbarn ($2$ gegen bis zu $8$) bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und erkl\"aren Sie unter R\"uckgriff auf \tabref{tab:II_12_legacy_hpc}, warum trotz gleicher Datenvolumenzahl Zeilenstreifen und Spaltenstreifen drastisch unterschiedliche Speedups zeigen.
+Ein $N\times N$-D2Q9-Gitter werde einmal in horizontale Zeilenstreifen (je $(N/p) \times N$) und einmal in quadratische 2D-Kacheln (je $(N/\sqrt{p}) \times (N/\sqrt{p})$) zerlegt ($p = m^2$ mit $m \ge 2$, $p \mid N$, nichtperiodische Au{\ss}enr\"ander). Z\"ahlen Sie gesendete Populationen in beiden Richtungen getrennt, ungeordnete Nachbar-Rangpaare aber jeweils nur einmal.
+\begin{enumerate}[itemsep=2pt]
+  \item[(a)] Wie viele Gitter-Populationen werden pro Zeitschritt insgesamt bidirektional \"uber alle gerichteten Nachbarschaftskanten gesendet (ohne Ecken bzw.\ mit Diagonalecken, jede D2Q9-Population einmal direkt an ihren Zielrang)? Ab welchem $p$ tauscht die 2D-Kachelzerlegung weniger Daten aus als die 1D-Streifenzerlegung?
+  \item[(b)] Vergleichen Sie zudem die Nachbaranzahl ($2$ vs.\ bis zu $8$) bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und erkl\"aren Sie anhand von \tabref{tab:II_12_legacy_hpc}, warum Zeilen- und Spaltenstreifen trotz identischen Datenvolumens drastisch verschiedene Speedups zeigen.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_12_4}
 \end{aufgabe}

@@ -295,13 +295,11 @@ Bei exakten Randdaten gilt f\"ur den maximalen Interpolationsrest einer viermal 
 
 \bookfigure[0.96]{../../figures/band1/fig_I_06c_hermite_overshoot_v11.pdf}{Kubische Hermite-Interpolation (\glref{eq:I_6_hermite}) und nicht-monotones \"Uberschwingen. \textbf{A:}~Kubische Hermite-Basisfunktionen $H_{00}, H_{10}, H_{01}, H_{11}$. \textbf{B:}~Nichtmonotonie trotz steigender R\"ander bei steilen Randsteigungen $\hstep f_0 = \hstep f_1 = 4$ ($y_0 = 0, y_1 = 1$, Wendepunkt mit $\sprime{p}(1/2) = -1/2$).}{fig:I_06c_hermite_v11}
 
-\bookfigure[0.96]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Interpolation $p(\theta)$ samt Sekante und Mittensteigung f\"ur dichte Ausgabe.}{fig:I_06_principles_v11}
-
 \bookfigure[0.96]{../../figures/band1/fig_I_06_adaptive_rk.pdf}{Geometrie, Schrittweitenregelung und Work-Precision adaptiver Runge-Kutta-Verfahren am exzentrischen Kepler-Orbit ($e = 0{,}65$, Periode $T = 2\pi$). \textbf{A:}~Logarithmischer Verlauf der akzeptierten Schrittweiten $h_k$ f\"ur \texttt{RK23} (\texttt{BS3(2)}) und \texttt{RK45} (\texttt{DP5(4)}). \textbf{B:}~Konfigurationsraum $(q_x, q_y)$ mit automatischer Verdichtung der \texttt{RK45}-St\"utzstellen am kr\"ummungsreichen Perihel und weiten Schritten am Aphel. \textbf{C:}~Aufwands-Genauigkeits-Vergleich (RHS-Auswertungen gegen Perioden-Endfehler $\normt{\statevec{y}(2\pi)-\statevec{y}(0)}{2}$) zwischen \texttt{RK4} mit fester Schrittweite und den adaptiven Verfahren \texttt{RK23} sowie \texttt{RK45} mit FSAL.}{fig:I_06}
 
 % =============================================================================
 \FloatBarrier
-\needspace{12\baselineskip}
+\needspace{22\baselineskip}
 \section{Durchgerechnete Zahlenbeispiele}
 \label{sec:I_6_beispiele}
 % =============================================================================
@@ -323,7 +321,11 @@ Die Paardifferenz betr\"agt $\delta = y^{[3]} - y^{[2]} = 0{,}00213333$. Die Tol
 \[
   s = 10^{-3} + 10^{-3}\cdot\max(1{,}0;\; 0{,}43466667) = 0{,}002.
 \]
-Damit erhalten wir das normierte Fehlerma{\ss} \mbox{$E_0 = \abs{\delta}/s = 0{,}00213333 / 0{,}002 = 1{,}066667 > 1$}. Der Schrittvorschlag wird \emph{verworfen}; $(t_0, y_0, k_1)$ bleiben unver\"andert! Die neue Versuchsschrittweite folgt aus dem I-R\"uckzug ($q = 3$):
+Damit erhalten wir das normierte Fehlerma{\ss}:
+\[
+  E_0 = \frac{\abs{\delta}}{s} = \frac{0{,}00213333}{0{,}002} = 1{,}066667 > 1.
+\]
+Der Schrittvorschlag wird \emph{verworfen}; $(t_0, y_0, k_1)$ bleiben unver\"andert! Die neue Versuchsschrittweite folgt aus dem I-R\"uckzug ($q = 3$):
 \[
   \hstep_{\mathrm{neu}} = 0{,}4\,\unit{s}\cdot\max\!\Bigl(0{,}2,\;\min\bigl(0{,}9,\; 0{,}9\cdot 1{,}066667^{-1/3}\bigr)\Bigr)
   = 0{,}4\cdot 0{,}880845\,\unit{s} \approx 0{,}352338\,\unit{s}.
@@ -395,7 +397,9 @@ Die exakte Bruchrechnung liefert $0{,}455544526\ldots\,\unit{m/s}$ auf besser al
 
 Das folgende Python-Listing zeigt den praktischen Einsatz der adaptiven Verfahren \texttt{rk23} und \texttt{rk45} aus \texttt{argesim\_benchmarks} (\texttt{solvers/embedded23.py} f\"ur \texttt{rk23} bzw.\ \texttt{solvers/explicit.py} f\"ur \texttt{rk45}, die eine robuste I-Schrittweitenregelung nach \glref{eq:I_6_i_controller} verwenden) inklusive Auswertung und Pr\"ufung der kubischen Hermite-Ausgabe~\eqref{eq:I_6_hermite} an jeder Schrittmitte.
 
-\begin{lstlisting}[language=Python,caption={Aufruf von \texttt{rk45} und \texttt{rk23} aus \texttt{argesim\_benchmarks} sowie Pr\"ufung der kubischen Hermite-Ausgabe.}]
+\bookfigure[0.92]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Interpolation $p(\theta)$ samt Sekante und Mittensteigung f\"ur dichte Ausgabe.}{fig:I_06_principles_v11}
+
+\begin{lstlisting}[language=Python,label={lst:I_6_rk45},caption={Aufruf von \texttt{rk45} und \texttt{rk23} aus \texttt{argesim\_benchmarks} sowie Pr\"ufung der kubischen Hermite-Ausgabe.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import rk23, rk45
@@ -436,7 +440,7 @@ print(f"DP54: steps={res_45.stats.accepted_steps}, rej={res_45.stats.rejected_st
 \begin{laborbox}[Rechenlabor: Adaptive Paare und Taylor-Budgetpr\"ufung]
 Das eigenst\"andige Laborexperiment liegt unter \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{rk\_adaptiv.py}} (mit PI-Schrittweitenregler nach \glref{eq:I_6_pi_controller}) und l\"asst sich direkt mit \texttt{python3 rk\_adaptiv.py} (sowie innerhalb der Gesamtlaborpr\"ufung \texttt{python3 \mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{evaluate.py}}) ausf\"uhren.
 
-Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ mit Anfangsschritt $\hstep_0 = 0{,}8\,\unit{s}$, $\atol = 10^{-9}$ und $\rtol = 10^{-6}$ ergeben sich sowohl f\"ur das PI-gesteuerte Laborskript (\texttt{rk\_adaptiv.py}) als auch f\"ur den I-gesteuerten Paketl\"oser aus Listing~6.1 (\texttt{argesim\_benchmarks.solvers}) folgende reproduzierbare Messwerte:
+Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ mit Anfangsschritt $\hstep_0 = 0{,}8\,\unit{s}$, $\atol = 10^{-9}$ und $\rtol = 10^{-6}$ ergeben sich sowohl f\"ur das PI-gesteuerte Laborskript (\texttt{rk\_adaptiv.py}) als auch f\"ur den I-gesteuerten Paketl\"oser aus Listing~\ref{lst:I_6_rk45} (\texttt{argesim\_benchmarks.solvers}) folgende reproduzierbare Messwerte:
 \begin{center}
 {\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\linewidth}{@{}llrr>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
@@ -490,7 +494,7 @@ Aus der Taylor-Entwicklung haben wir die algebraischen Ordnungsbedingungen expli
 
 \begin{aufgabe}[Basis]{Ordnungsbedingungen und Mittelpunktregel}
 \label{ex:I_6_1}
-Pr\"ufen Sie f\"ur das zweistufige explizite Mittelpunktverfahren ($c = (0, 1/2)\transpose$, $a_{21} = 1/2$, $b = (0, 1)\transpose$) alle Ordnungsbedingungen aus \satzref{satz:I_6_ordnung} bis einschlie{\ss}lich $p = 3$. Welche Ordnung erreicht das Verfahren? Berechnen Sie anschlie{\ss}end f\"ur $\tdot{y} = -y/(1\,\unit{s})$, $y(0) = 1$ einen Schritt mit $\hstep = 1/4\,\unit{s}$ und vergleichen Sie ihn mit dem exakten Wert $\mathrm{e}^{-1/4}$.
+Pr\"ufen Sie f\"ur das zweistufige explizite Mittelpunktverfahren ($c = (0, 1/2)\transpose$, $a_{21} = 1/2$, $b = (0, 1)\transpose$) alle Ordnungsbedingungen aus \satzref{satz:I_6_ordnung} bis einschlie{\ss}lich $p = 3$ und bestimmen Sie die erreichte Verfahrensordnung. Berechnen Sie anschlie{\ss}end f\"ur $\tdot{y} = -y/(1\,\unit{s})$, $y(0) = 1$ einen Schritt mit $\hstep = 1/4\,\unit{s}$ und vergleichen Sie ihn mit dem exakten Wert $\mathrm{e}^{-1/4}$.
 \loesungsverweis{sol:I_6_1}
 \end{aufgabe}
 

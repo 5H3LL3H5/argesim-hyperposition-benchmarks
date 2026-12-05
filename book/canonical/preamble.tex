@@ -422,8 +422,8 @@
   frame=leftline,
   framerule=2pt,
   rulecolor=\color{argesea},
-  xleftmargin=12pt,
-  framesep=6pt,
+  xleftmargin=26pt,
+  framesep=22pt,
   aboveskip=8pt,
   belowskip=8pt,
   breaklines=true,
@@ -462,8 +462,10 @@
     after skip=8pt,
     title={Listing~\thelstlisting: #2},
     title after break={Listing~\thelstlisting\ (Fortsetzung)},
-    listing options={style=argesimcode,frame=none,backgroundcolor={},xleftmargin=4pt,#1}%
+    listing options={style=argesimcode,frame=none,backgroundcolor={},xleftmargin=20pt,#1}%
   }%
+  \csname @addtoreset\endcsname{lstlisting}{chapter}%
+  \renewcommand{\thelstlisting}{\ifnum\value{chapter}>0 \thechapter.\fi\arabic{lstlisting}}%
 }
 
 % --- Papula-Style Didactic Environments --------------------------------------
@@ -517,6 +519,7 @@
   coltitle=white,
   colbacktitle=argenavy,
   before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Definition~\theargedef\if\relax\detokenize{#1}\relax\else: #1\fi},
   title after break={Definition~\theargedef\ (Fortsetzung)},
@@ -545,6 +548,7 @@
   coltitle=white,
   colbacktitle=argeblue,
   before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Satz~\theargesatz\if\relax\detokenize{#1}\relax\else: #1\fi},
   title after break={Satz~\theargesatz\ (Fortsetzung)},
@@ -620,6 +624,7 @@
   coltitle=white,
   colbacktitle=argeslate,
   before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Rechenbeispiel~\theargebsp\if\relax\detokenize{#1}\relax\else: #1\fi},
   title after break={Rechenbeispiel~\theargebsp\ (Fortsetzung)},
@@ -648,6 +653,7 @@
   colframe=argenavy,
   coltitle=argenavy,
   colbacktitle=argerule!45!white,
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small\raggedright,
   title={Algorithmus~\theargealg\if\relax\detokenize{#1}\relax\else: #1\fi},
   title after break={Algorithmus~\theargealg\ (Fortsetzung)},
@@ -676,7 +682,7 @@
     coltitle=white,
     colbacktitle=argegreen,
     before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
-    before upper={\raggedright},
+    before upper={\raggedright\widowpenalty=10000\clubpenalty=10000},
     fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
     boxrule=0.6pt,
     leftrule=3pt,
@@ -725,6 +731,9 @@
 }
 
 \makeatletter
+\newcommand{\keepnextitem}{\@itempenalty=10000\relax}
+\newcommand{\resetitembreak}{\@itempenalty=-51\relax}
+\newcommand{\keepnestedlist}{\par\nopagebreak\@beginparpenalty=10000\relax}
 \newenvironment{aufgabe}[2][Basis]{%
   \refstepcounter{argeaufg}%
   \@endparpenalty=10000\relax

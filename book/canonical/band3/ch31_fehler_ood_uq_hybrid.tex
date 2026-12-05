@@ -218,18 +218,17 @@ Ein Budget von $0{,}06$ wird somit \emph{vor} jeder Kontrollrechnung nachgewiese
 \label{sec:III_9_algo_code}
 % =============================================================================
 
-\par\noindent\begin{minipage}{\linewidth}
+\needspace{16\baselineskip}
 \begin{algorithmus}[Fehlergesicherter Hybrid-Solver mit OOD-Monitor und UQ]
 \label{alg:III_9_hybrid}
 \textbf{Eingabe:} Trainiertes Basis- und Residualmodell $(\opG_{\mathrm{phys}}, \mathcal{R}_\theta)$, kalibriertes Konformquantil $\conformalq$, OOD-Schwellen $(\tau_1, \tau_2)$, Pr\"ufeingabe $\statevec{x}$, physikalisches Budget $b_{\mathrm{tol}}$.
-\begin{enumerate}
+\begin{enumerate}[itemsep=2pt]
   \item \textbf{OOD-Bewertung:} Berechne $\oodscore(\statevec{x})$ gem\"a{\ss}~\eqref{eq:III_9_ood_score} gegen Trainingsenergie und \mbox{-spektrum}; bestimme Mischgewicht $\blendalpha(\oodscore)$ nach~\eqref{eq:III_9_blend}.
   \item \textbf{Harter R\"uckfall:} Falls $\blendalpha = 0$ oder $\blendalpha$ nicht-finit (\texttt{NaN}/\texttt{Inf}) ist, f\"uhre ausschlie{\ss}lich den verifizierten klassischen L\"oser $\opG_{\mathrm{fb}}(\statevec{x})$ aus und protokolliere das R\"uckfallereignis.
   \item \textbf{Hybride Auswertung, Finitheits- und Projektionspr\"ufung:} Berechne $\hat{\statevec{u}}_{\mathrm{hyb}} = \opG_{\mathrm{phys}}(\statevec{x}) + \gamma_{\mathrm{res}}\mathcal{R}_\theta(\statevec{x})$. Ist $\hat{\statevec{u}}_{\mathrm{hyb}}$ nicht-finit (\texttt{NaN}/\texttt{Inf}), greife hart gem\"a{\ss}~\eqref{eq:III_9_blend} auf $\opG_{\mathrm{fb}}(\statevec{x})$ zur\"uck; andernfalls projiziere bei Nebenbedingungen $\mat{A}\statevec{u}=\statevec{d}$ per~\eqref{eq:III_9_lagrange_proj}, mische nach~\eqref{eq:III_9_blend} und pr\"ufe gegebenenfalls das Residuum bzw.\ das Konformintervall $\hat{\mu} \pm \conformalq\hat{\sigma}_{\mathrm{eff}}$ (Radius $\conformalq\hat{\sigma}_{\mathrm{eff}}$ bei am selben Pr\"adiktor kalibriertem Quantil).
   \item \textbf{Budget-Entscheidung:} Verletzt der projizierte Vorschlag das Budget oder die Ereigniskonsistenz, verwirf ihn und setze im letzten gesicherten Zustand mit $\opG_{\mathrm{fb}}$ fort.
 \end{enumerate}
 \end{algorithmus}
-\end{minipage}\par
 
 \noindent
 Hinweis zur Ausf\"uhrung: Dieses Rollout-, UQ- und Hybrid-Listing erfordert die optionalen \texttt{[operators]}-Abh\"angigkeiten (\texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).
@@ -287,7 +286,8 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
   \item \textbf{C07-Stiftpendel und C09-Tanks:} Mit explizitem Euler-Grundschritt versagt das FNO-Hybrid bei C07 in allen L\"aufen ($0/12$); mit Mittelpunktsbasis und klassischem Kontakt-Reset bestehen alle zw\"olf Bahnen ($\max S = 0{,}0696$). Bei C09 \"ubernimmt das Hybrid $134/160$ Takte ($83{,}75\,\%$) und greift in $26/160$ Takten (z.\,B.\ au{\ss}erhalb des Trainingsbereichs) auf DOP853 zur\"uck; dennoch ist ein reiner RK4-Stapel mit $0{,}891\,\unit{ms}$ fast achtmal schneller als der Hybridstapel ($6{,}656\,\unit{ms}$).
   \item \textbf{CP1/C-Saite und C19R-Grundwasser:} Au{\ss}erhalb der 6 Trainingsfrequenzen ($\omega = 2{,}6\,\unit{rad/s}$) erzeugt CP1/C $97\,\%$ Eingangsprojektionsfehler und $703{,}826\,\unit{mm}$ Sensorfehler; bei C19R f\"uhren alle 7 kompakten Korrekturen zu $0/8$ Erfolgen (bestes $S = 15{,}12$), erst die volle spektrale Breite $(32,16)$ besteht $8/8$ ($S = 0{,}729$). Im unsicheren Brunnenversuch ben\"otigt ein $25\,\unit{cm}$ versetzter Brunnen ($5{,}25\,\unit{m}$) in $288/297$ F\"allen eine zweite Feinmessung.
   \item \textbf{Rauschstudie (\texttt{tab-modal-12/13}):} Bei $5\,\%$ Pixelrauschen auf den Zielen sinkt der Fehler von \texttt{Modal24} dank r\"aumlicher Mittelung $\sigma^2/\normt{\phi}{2}^2 = 4\sigma^2/(n-1)^2$ auf $0{,}27\,\%$, bei modal konzentriertem Rauschen bleibt $1{,}11\,\%$. Verrauschtes Training am \emph{Eingang} f\"uhrt zus\"atzlich zur systematischen D\"ampfungsverzerrung $L = M\Sigma_x(\Sigma_x + \Sigma_\eta)\inv$.
-  \item \textbf{Kavit\"atsecken-Unvertr\"aglichkeit:} Naives Gleichsetzen von Divergenz und linearer Wandextrapolation direkt an der Deckelecke liefert $A\transpose w = 0$, aber $w\transpose d = 6$ ($0 = 6$ unl\"osbar); erst die konsistente Geisterzellenregel senkt das Wandresiduum auf $4{,}4\cdot 10^{-16}$.
+  {\widowpenalty=10000\clubpenalty=10000\interlinepenalty=10000
+  \item \textbf{Kavit\"atsecken-Unvertr\"aglichkeit:} Naives Gleichsetzen von Divergenz und Wandextrapolation an der Deckelecke liefert $A\transpose w = 0$, aber $w\transpose d = 6$ ($0 = 6$); erst die Geisterzellenregel senkt das Wandresiduum auf $4{,}4\cdot 10^{-16}$.}
 \end{itemize}
 \end{laborbox}
 
@@ -321,7 +321,9 @@ Ein neuronales Surrogat ist ohne OOD-Detektor, physikalische Residualpr\"ufung u
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben Rollout-Divergenz, OOD-Unterrauml\"ucken, Split-Conformal-UQ und fehlergesicherte Hybrid-Solver theoretisch hergeleitet und empirisch belegt. Damit sind die Grenzen rein datengetriebener Operatoren klar abgesteckt. Im n\"achsten \kapref{ch:III_10} wenden wir uns der klassischen strukturierten Modellreduktion (POD/Galerkin) und der Zustandssch\"atzung (Beobachtbarkeit, Luenberger, Kalman) zu, die gemeinsam mit den Hybridkonzepten die Basis f\"ur die modellpr\"adiktive Regelung (\kapref{ch:III_11}) bilden.
+Wir haben Rollout-Divergenz, OOD-Unterrauml\"ucken, Split-Conformal-UQ und fehlergesicherte Hybrid-Solver theoretisch hergeleitet und empirisch belegt; damit sind die Grenzen rein datengetriebener Operatoren klar abgesteckt.
+
+Im n\"achsten \kapref{ch:III_10} wenden wir uns der klassischen strukturierten Modellreduktion (POD/Galerkin) und der Zustandssch\"atzung (Beobachtbarkeit, Luenberger, Kalman) zu, die gemeinsam mit den Hybridkonzepten die Basis f\"ur die modellpr\"adiktive Regelung (\kapref{ch:III_11}) bilden.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.9]
 

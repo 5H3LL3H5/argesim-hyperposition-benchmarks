@@ -29,6 +29,7 @@ Ein Lauf qualifiziert sich nur dann als zul\"assig, wenn s\"amtliche vorgeschrie
 \end{equation}
 f\"ur alle beobachteten Zielgr\"o{\ss}en $Q_j$ mit unabh\"angiger Referenz $Q_j^\star$ und vorab fixiertem physikalischem Budget $\budget_j > 0$ eingehalten wird. Erst innerhalb der qualifizierten L\"aufe entscheidet der definierte Rechenaufwand (Laufzeit, RHS-Auswertungen, LU-Faktorisierungen oder Trainings- plus Inferenzkosten).
 
+\needspace{9\baselineskip}
 \begin{satzbox}[Budget- und Gewichtsumkehr von Solver-Ranglisten]
 \label{satz:III_12_ranking_reversal}
 \begin{enumerate}[label=\alph*)]
@@ -94,7 +95,8 @@ $A = (0{,}3;\, 0{,}018;\, 90)$, $B = (0{,}6;\, 0{,}002;\, 40)$, $C = (0{,}4;\, 0
 Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsichtlich Gesamtzuverl\"assigkeit l\"ost jedoch $Y$ $100\,\%$ aller Aufgaben, w\"ahrend $X$ bei $75\,\%$ verharrt.
 
 \medskip\noindent
-\textbf{3. Gegen\"uberstellung zweier Kostenmodelle:} Ein expliziter Lauf ben\"otigt $300$ RHS-Aufrufe ($c_{\mathrm{RHS}} = 1$), ein impliziter $90$ RHS-Aufrufe plus $15$ Matrixfaktorisierungen ($c_{\mathrm{LU}}$). Bei $c_{\mathrm{LU}} = 5$ betr\"agt der implizite Aufwand $90 + 15\cdot 5 = 165 < 300$ (implizit gewinnt); bei $c_{\mathrm{LU}} = 20$ (dichtes gr\"o{\ss}eres System) steigt er auf $90 + 15\cdot 20 = 390 > 300$ (explizit gewinnt). Z\"ahler allein reichen ohne Architekturmessung nicht!
+{\clubpenalty=10000
+\textbf{3. Vergleich zweier Kostenmodelle:} Ein expliziter Lauf ben\"otigt $300$ RHS-Aufrufe ($c_{\mathrm{RHS}} = 1$), ein impliziter $90$ RHS-Aufrufe plus $15$ Matrixfaktorisierungen ($c_{\mathrm{LU}}$). Bei $c_{\mathrm{LU}} = 5$ betr\"agt der implizite Aufwand $90 + 15\cdot 5 = 165 < 300$ (implizit gewinnt); bei $c_{\mathrm{LU}} = 20$ (dichtes gr\"o{\ss}eres System) steigt er auf $90 + 15\cdot 20 = 390 > 300$ (explizit gewinnt). Z\"ahler allein reichen ohne Architekturmessung nicht!\par}
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -199,6 +201,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 \bookfigure[0.96]{../../figures/common/fig_LB_09_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-09 (ARGESIM-Benchmarkfamilie~C01--C22, CP1--CP2): Durchg\"angige Taxonomie von den Modellklassen und Verifikationsvertr\"agen in Band~I \"uber einheitliche Solver-Schnittstellen und Kalenderbenchmarks in Band~II bis zu 456er-/1\,513-Matrixstudien, Dolan--Mor\'e-Profilen und dem 7-Schritte-Protokoll in Band~III sowie Anhang~B.}{fig:LB_09_map}
 
 \FloatBarrier
+\needspace{9\baselineskip}
 % =============================================================================
 \section[Methodengrenzen und offene Forschungsfragen]{Grenzen gegenw\"artiger Methoden und offene Forschungsfragen}
 \label{sec:III_12_offene_fragen}
@@ -206,8 +209,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 
 Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlschl\"age noch dokumentierte Blocker:
 \begin{enumerate}
-  \needspace{4\baselineskip}
-  \item \textbf{Hochindex-DAEs und QSS/PDES-Kopplung:} W\"ahrend explizite und implizite QSS-Verfahren bei d\"unn gekoppelten ODEs (C09, C11, C12) brillieren, existieren f\"ur allgemeine hybride Index-2/3-DAEs (z.\,B.\ mechanische Kontakte mit simultaner Reibung \cite{halm2024impacts} oder FMI-3.0-Uhren \cite{vanommeslaeghe2025fmi}) bislang keine allgemein bewiesenen \mbox{quantisierten Ereignisgarantien}.
+  \item \textbf{Hochindex-DAEs und QSS/PDES-Kopplung:} W\"ahrend explizite und implizite QSS-Verfahren bei d\"unn gekoppelten ODEs (C09, C11, C12) brillieren, existieren f\"ur allgemeine hybride Index-2/3-DAEs (z.\,B.\ mechanische Kontakte mit simultaner Reibung \cite{halm2024impacts} oder FMI-3.0-Uhren \cite{vanommeslaeghe2025fmi}) bislang keine allgemein bewiesenen quantisierten Ereignisgarantien.
   \item \textbf{Langzeit- und OOD-Garantien f\"ur Neural Operators:} Trotz formaler universeller Approximationss\"atze auf Funktionenr\"aumen~\cite{kovachki2023neuralop,berner2026funcspace} zeigen unsere Experimente ($19{,}67\times$ Rollout-Blowup, $160\,\%+$ OOD-Fehler, Verlust der Konformabdeckung von $99{,}51\,\%$ auf $85{,}44\,\%$), dass a-posteriori-Fehlerschranken ohne Austauschbarkeitsannahme~\cite{qiu2026residual,shikhman2026ood} f\"ur nichtlineare Zeit-PDEs offen bleiben.
   \item \textbf{R\"aumlich variable Materialgesetze in hybriden Operatoren:} Wie in \kapref{ch:III_8} gezeigt, zerf\"allt die Entkopplung von \texttt{ModalPhysicsOperator}, sobald Koeffizienten wie $d_u(x,y)$ ortsabh\"angig sind; ob gelernte duale Zeugen (\kapref{ch:III_9}) dort die Kosten klassischer Mehrgitterl\"oser dauerhaft unterbieten, ist eine offene Frage.
   \item \textbf{Automatische Lookahead-Bestimmung in PDES und Mixed-Precision-Hardware:} Wie Dravins u.\,a.~\cite{dravins2026mixed} belegen, h\"angen Laufzeit-Pareto-Fronten empfindlich von Speicherbandbreite, Cache-Hierarchie und Rechengenauigkeit der Zielplattform ab; zudem ist auf 2-Kern-/4-SMT-Systemen der Overhead feink\"orniger QSS-Migration rasch dominant.
@@ -231,7 +233,8 @@ Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern
   \item Warum kann eine einzige nicht bewertete Timeout-Zeile den scheinbaren Erfolgsanteil einer Vergleichsstudie systematisch verzerren?
   \item Weshalb reicht ein hohes $\rho_s(1)$ in einem Dolan--Mor\'e-Profil nicht aus, um einen allgemeinen Produktiv-Standardsolver auszuw\"ahlen?
   \item Wann verdient ein hybrider physikstrukturierter L\"oser den Vorzug gegen\"uber sowohl einem rein klassischen L\"oser als auch einem reinen Neural Operator?
-  \item Welche drei Gegenproben w\"urden Sie als Gutachter verlangen, bevor Sie ein neues SciML-Surrogat f\"ur eine sicherheitskritische Regelstrecke freigeben?
+  {\widowpenalty=10000\clubpenalty=10000\interlinepenalty=10000
+  \item Welche drei Gegenproben w\"urden Sie als Gutachter verlangen, bevor Sie ein neues SciML-Surrogat f\"ur eine sicherheitskritische Regelstrecke freigeben?}
 \end{enumerate}
 
 \subsection*{Zusammenfassung}

@@ -318,7 +318,7 @@ Die systematische Analyse solcher Stabilit\"atsgebiete sowie Abhilfen durch adap
 \subsubsection*{Zehn kleine Fehler und Stabilit\"at vs.\ Positivit\"at}
 \label{subsubsec:I_5_zehn_schritte}
 
-Zur Veranschaulichung der Fehlerakkumulation \glref{eq:I_5_fehlerrekursion} schrumpfe an einer abklingenden Mode ein vorhandener Fehler pro Schritt auf das $0{,}9$-Fache, w\"ahrend jeder neue Schritt h\"ochstens $\tau = 10^{-4}$ hinzuf\"ugt. Bei gleichem Vorzeichen liefert die geometrische Summe nach $10$ Schritten:
+Zur Veranschaulichung von \glref{eq:I_5_fehlerrekursion} schrumpfe an einer abklingenden Mode jeder Altfehler pro Schritt auf das $0{,}9$-Fache, w\"ahrend jeder neue Schritt h\"ochstens $\tau = 10^{-4}$ beitr\"agt. Bei gleichem Vorzeichen ergibt sich nach \mbox{$10$~Schritten}:
 \[
   \abs{e_{10}} \le 10^{-4} \sum_{j=0}^{9} 0{,}9^j = 10^{-4}\,\frac{1 - 0{,}9^{10}}{1 - 0{,}9} \approx 6{,}51\cdot 10^{-4},
 \]
@@ -364,7 +364,7 @@ Die Stufenkonstruktion expliziter Einschrittverfahren im Richtungsfeld (\abbref{
 \end{figure}
 
 \FloatBarrier
-\abbref{fig:I_05} stellt Zeitverlauf, Konvergenzordnung und Rechenaufwand unmittelbar nebeneinander. In Teilbild~A f\"ahrt das explizite Euler-Verfahren bei $\hstep = 0{,}25\unit{s}$ entlang der steilen Anfangssteigung $k_1 = -2$ zu tief hinab ($y_1 = 0{,}50$); das Heun-Verfahren korrigiert diese \"Ubertreibung mithilfe der flacheren Steigung am Zielpunkt nach oben ($y_1 = 0{,}625$), w\"ahrend RK4 durch seine vier gewichteten Stufen bereits optisch mit der exakten Exponentialkurve \mbox{zusammenf\"allt}. In Teilbild~B wird aus der Ordnung $p$ im doppelt-logarithmischen Diagramm $\log\norm{\errvec_N} \approx \log C + p\log\hstep$ eine Gerade mit der exakten Steigung $p$: Euler f\"allt mit Steigung $1$, Heun mit Steigung $2$ und RK4 mit Steigung $4$ (bei weiter verkleinerter Schrittweite unterhalb des geplotteten Bereichs bis an den Rundungsboden bei ca.\ $10^{-15}$). Teilbild~C ber\"ucksichtigt zus\"atzlich die unterschiedlichen Stufenzahlen ($1$, $2$ bzw.\ $4$ Auswertungen je Schritt) und zeigt eindrucksvoll, dass RK4 bereits ab moderaten Genauigkeitsanforderungen f\"ur denselben Rechenaufwand Gr\"o{\ss}enordnungen pr\"aziser arbeitet als Euler oder Heun.
+\abbref{fig:I_05} stellt Zeitverlauf, Konvergenzordnung und Rechenaufwand unmittelbar nebeneinander. In Teilbild~A f\"ahrt das explizite Euler-Verfahren bei $\hstep = 0{,}25\unit{s}$ entlang der steilen Anfangssteigung $k_1 = -2$ zu tief hinab ($y_1 = 0{,}50$); das Heun-Verfahren korrigiert diese \"Ubertreibung mithilfe der flacheren Steigung am Zielpunkt nach oben ($y_1 = 0{,}625$), w\"ahrend RK4 durch seine vier gewichteten Stufen bereits optisch mit der exakten Exponentialkurve \mbox{zusammenf\"allt}. In Teilbild~B wird aus der Ordnung $p$ im doppelt-logarithmischen Diagramm $\log\norm{\errvec_N} \approx \log C + p\log\hstep$ eine Gerade mit der exakten Steigung $p$: Euler f\"allt mit Steigung $1$, Heun mit Steigung $2$ und RK4 mit Steigung $4$ (bei weiter verkleinerter Schrittweite unterhalb des geplotteten Bereichs bis an den Rundungsboden bei ca.\ $10^{-15}$). Teilbild~C ber\"ucksichtigt die Stufenzahlen ($1$, $2$ bzw.\ $4$ Auswertungen je Schritt) und zeigt, dass \texttt{RK4} bei gleichem Rechenaufwand Gr\"o{\ss}enordnungen pr\"aziser arbeitet als Euler oder Heun.
 
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_5_handrechnung}
@@ -456,8 +456,8 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
     \item F\"ur $i = 1, \dots, s$:
       $\statevec{u}_i \leftarrow \statevec{y} + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$; \quad
       $\statevec{k}_i \leftarrow \statevec{f}(t + c_i \hstep, \statevec{u}_i)$; \quad $\mathrm{evals} \leftarrow \mathrm{evals} + 1$.
-    \item $\statevec{y} \leftarrow \statevec{y} + \hstep \sum_{i=1}^s b_i \statevec{k}_i$; pr\"ufe Endlichkeit jeder Komponente.
-    \item $t \leftarrow \min(\tend, t + \hstep)$; $n \leftarrow n + 1$; speichere $(t, \statevec{y})$.
+    \keepnextitem\item $\statevec{y} \leftarrow \statevec{y} + \hstep \sum_{i=1}^s b_i \statevec{k}_i$; pr\"ufe Endlichkeit jeder Komponente.
+    \resetitembreak\item $t \leftarrow \min(\tend, t + \hstep)$; $n \leftarrow n + 1$; speichere $(t, \statevec{y})$.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}

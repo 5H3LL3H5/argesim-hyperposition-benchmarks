@@ -91,7 +91,7 @@ Die hybride Laufzeitumgebung \texttt{simulate\_hybrid} in \texttt{argesim\_bench
   \item \textbf{Segmentintegration:} F\"ur den aktuellen Modus $\sigma$ wird ein \texttt{InitialValueProblem} bis $\min(t_{\mathrm{bound}},\, t + \text{segment\_span})$ an den gew\"ahlten Kernsolver (\texttt{rk45}, \texttt{rk23}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4} und weitere) \"ubergeben.
   \item \textbf{Schrittweises Abfragen erst nach Akzeptanz:} \"Uber \texttt{\_stop\_\allowbreak after\_\allowbreak step} pr\"uft \texttt{\_step\_\allowbreak event} jeden akzeptierten Schritt sofort auf alle aktiven \texttt{StateEvent}-W\"achter. Im ersten Schritt mit Treffer bricht der Kernsolver das laufende Segment ab; bei mehreren gleichzeitigen Kandidaten im selben Schritt gewinnt der fr\"uheste lokalisierte Zeitpunkt $\min_{\mathrm{hit}} t_{\mathrm{hit}}$.
   \item \textbf{Auswertung von $\statevec{x}^-$ und Reset zu $\statevec{x}^+$:} Am lokalisierten Zeitpunkt $t_*$ wertet der Interpolator den linksseitigen Zustand $\statevec{x}^- = \statevec{p}(t_*)$ aus (niemals den ungest\"ort \"uberschossenen Schrittendpunkt!). Erst darauf wendet \texttt{simulate\_hybrid} die Reset-Funktion an, was insbesondere bei C21 den fatalen R\"uckprall-H\"ohenfehler vermeidet (am falschen Endpunkt $v = -1{,}5$ statt $-1{,}0$ w\"uchse die n\"achste Gipfelh\"ohe um den Faktor $(0{,}75/0{,}5)^2 = 2{,}25$!).
-  \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Abschalten in einen $1$D-Ruhemodus mit \mbox{\texttt{terminate=True}}.
+  \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Wechsel in einen $1$D-Ruhemodus mit \texttt{terminate=True}.
   \item \textbf{Superdichte Zeitprotokollierung und Fortschrittsinvariante:} Jedes Ereignis erh\"alt in \texttt{HybridEventRecord} einen \texttt{HyperTime}-Zeitstempel $(t_*, k)$ mit wachsendem Mikroschritt $k$ bei identischer Makrozeit. Bleiben $t_{\mathrm{neu}} \le t_{\mathrm{alt}}$, Zustand und Modus identisch, bricht der Solver mit \texttt{IntegrationError(\textquotedbl{}hybrid transition made no progress\textquotedbl{})} ab.
   \item \textbf{Zeno-Schwellen und Sto{\ss}ketten (C12/C21):} Beim springenden Ball schaltet ein physikalisch kalibriertes Kriterium aus H\"ohen-, Geschwindigkeits- und Restzeitbudget ($\varepsilon_q, \varepsilon_v, \varepsilon_t$),
   \[
@@ -145,7 +145,9 @@ Neben dem geregelten Laufkran (C13) pr\"agen zwei komplement\"are Schaltmechanik
 
 Beim \emph{Stiftpendel} C07 (vgl.~\volref[Abschn.~I.9]{I}{subsec:I_9_c07_c21_hybrid}) schwingt die Punktmasse ($m = 1{,}02\,\unit{kg}$, D\"ampfung $d = 0{,}2\,\unit{kg/s}$, $g = 9{,}81\,\unit{m/s^2}$) um den Aufh\"angepunkt $(0, 0)$ auf der Seill\"ange $L_1 = 1{,}0\,\unit{m}$, bis der Kontaktwinkel $\varphi_p = -\pi/12$ ($-15^\circ$) den Kontakt mit dem festen Stift im Abstand $l_p = 0{,}7\,\unit{m}$ ausl\"ost und die freie Pendell\"ange auf $L_2 = l_s = L_1 - l_p = 0{,}3\,\unit{m}$ verk\"urzt. Die W\"achterfunktion $g_{\mathrm{C07}}(\varphi) = \varphi + \pi/12$ besitzt einen regul\"aren, transversalen Nulldurchgang, den \texttt{brentq} bis auf das ULP-Pr\"azisionsfenster (\algref{alg:II_5_brent_ulp}) lokalisiert. Anschlie{\ss}end erfordert der Drehimpulserhalt $L_1 \omega^- = L_2 \omega^+$ die sofortige Reinitialisierung $\omega^+ = (L_1/L_2)\omega^- = \frac{10}{3}\omega^-$ sowie --- bei geschlossener kinematischer Formulierung --- die Wiederherstellung der Zwangsbedingungen per RATTLE (vgl.~\kapref{ch:II_4}). Das Stiftpendel C07 belegt damit unmittelbar, warum ein reines Schrittweiterunterschreiten ohne ULP-Wurzelsuche bei $\omega^+$ einen phasenverschobenen Energie- und Periodenfehler hinterl\"asst.
 
-Im \emph{RLC-Schwingkreis mit Shockley-Diode} (C21) nach den Kirchhoff-Regeln koppelt das Umschalten der Diode die Ereignisdetektion direkt an eine Steifigkeits\"anderung: Sobald die Kondensator- oder Diodenspannung $u_D$ die Durchbruchsschwelle bzw.\ die R\"uckfall-Sattel-Kante ($z_\ast = 0{,}306158\,\unit{V}$, $b_{\mathrm{turn}} = 0{,}280158\,\unit{V}$, vgl.~\volref[Gl.~(I.8)]{I}{eq:I_8_c21_diode_dae}) kreuzt, springt der differentielle Leitwert der Shockley-Diode um mehrere Gr\"o{\ss}enordnungen. Ohne exakte Nulldurchgangslokalisierung der Dioden-Ereignisfunktion mit \texttt{brentq} und anschlie{\ss}endem Zur\"ucksetzen des Schrittweitenreglers verliert der L\"oser die konsistente Initialisierung am Schaltzeitpunkt --- innerhalb eines kurzen Laufs treten bis zu $149$ Schalt\"uberg\"ange am Schwingkreis auf, bei denen jeder ungenau getroffene Schaltpunkt die Folgeperiode messbar verf\"alscht.
+{\clubpenalty=10000
+Im \emph{RLC-Schwingkreis mit Diode} (C21) koppelt nach den Kirchhoff-Regeln das Dioden-Umschalten die Ereignisdetektion direkt an eine Steifigkeits\"anderung: Sobald die Kondensator- oder Diodenspannung $u_D$ die Durchbruchsschwelle bzw.\ die R\"uckfall-Sattel-Kante ($z_\ast = 0{,}306158\,\unit{V}$, $b_{\mathrm{turn}} = 0{,}280158\,\unit{V}$, vgl.~\volref[Gl.~(I.8)]{I}{eq:I_8_c21_diode_dae}) kreuzt, springt der differentielle Leitwert der Shockley-Diode um mehrere Gr\"o{\ss}enordnungen. Ohne exakte Nulldurchgangslokalisierung der Dioden-Ereignisfunktion mit \texttt{brentq} und anschlie{\ss}endem Zur\"ucksetzen des Schrittweitenreglers verliert der L\"oser die konsistente Initialisierung am Schaltzeitpunkt --- innerhalb eines kurzen Laufs treten bis zu $149$ Schalt\"uberg\"ange am Schwingkreis auf, bei denen jeder ungenau getroffene Schaltpunkt die Folgeperiode messbar verf\"alscht.
+\par}
 
 \subsection{Saltationsmatrizen \"uber Modus- und Zustandswechsel}
 \label{subsec:II_5_saltation}
@@ -181,11 +183,21 @@ Zwei im Lehrlabor \texttt{labs/core\_bachelor/experiments/beispiele/saltation.py
 \label{sec:II_5_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_05_hermite_ulp_bracket_v11.pdf}{Ereignislokalisierung auf kubischer Hermite-Ausgabe und ULP-Schutz (\glref{eq:II_5_saltation}). \textbf{A:}~Hermite-Extrema-Teilung bei \texttt{StateThreshold}. \textbf{B:}~Asymmetrische IEEE-754-ULP-Schranke bei $t = 10^8\,\unit{s}$. \textbf{C:}~QSS-Polynom: Fast-Treffer vs.\ Streifkontakt. \textbf{D:}~Saltation durch Schaltzeitversatz $\delta\tau$ am Guard.}{fig:II_05_hermite_ulp_v11}
+\begin{figure}[hbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../../figures/band2/fig_II_05_hermite_ulp_bracket_v11.pdf}
+  \caption{Ereignislokalisierung auf kubischer Hermite-Ausgabe und ULP-Schutz (\glref{eq:II_5_saltation}). \textbf{A:}~Hermite-Extrema-Teilung bei \texttt{StateThreshold}. \textbf{B:}~Asymmetrische IEEE-754-ULP-Schranke bei $t = 10^8\,\unit{s}$. \textbf{C:}~QSS-Polynom: Fast-Treffer vs.\ Streifkontakt. \textbf{D:}~Saltation durch Schaltzeitversatz $\delta\tau$ am Guard.}
+  \label{fig:II_05_hermite_ulp_v11}
+\end{figure}
 
 \abbref{fig:II_05} veranschaulicht beide Gefahrenklassen: Teilbild~A trennt den transversalen Durchgang mit striktem Vorzeichenwechsel sauber vom tangentialen Streifkontakt, w\"ahrend Teilbild~B die superlineare Brent-Konvergenz bis zur physikalischen bzw.\ maschinellen Aufl\"osungsgrenze $\mathrm{ulp}(10^8\unit{s}) = 1{,}49\cdot 10^{-8}\unit{s}$ zeigt.
 
-\bookfigure[0.96]{../../figures/band2/fig_II_05_event_localization_brent.pdf}{Ereignislokalisierung, Streifkontakt und ULP-Schutz. \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}{fig:II_05}
+\begin{figure}[hbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../../figures/band2/fig_II_05_event_localization_brent.pdf}
+  \caption{Ereignislokalisierung, Streifkontakt und ULP-Schutz. \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}
+  \label{fig:II_05}
+\end{figure}
 
 \FloatBarrier
 % =============================================================================
@@ -205,7 +217,7 @@ Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$.
   \]
   Der Punkt liegt zwischen $b = 1{,}5$ und $g_{\mathrm{guard}} = 1{,}5 + 0{,}75(0{,}2 - 1{,}5) = 0{,}525$ und verk\"urzt den Schritt deutlich; er wird akzeptiert! Neues Bracket: $a = 1{,}5$, $b = 1{,}100759$, $c = 1{,}5$.
   \item \emph{Iteration 2 (Sekante):} $s_2 = 1{,}208272$ mit $g(s_2) = +4{,}6353\cdot 10^{-3}$ (Abstand zu $t_*$ nur noch $4{,}95\cdot 10^{-3}\unit{s}$). Nun sind alle drei St\"utzstellen $a = 1{,}5$, $b = 1{,}208272$, $c = 1{,}100759$ verschieden!
-  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Nach f\"unf Funktionsauswertungen betr\"agt der Abstand zur exakten Nullstelle noch $3{,}49\cdot 10^{-5}\unit{s}$ (gegen\"uber rund $40$ Schritten bei reiner Bisektion bis Maschinenpr\"azision).
+  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Nach f\"unf Auswertungen sinkt der Restfehler auf $3{,}49\cdot 10^{-5}\unit{s}$ (gegen rund $40$ Bisektionsschritte).
 \end{itemize}
 
 \medskip\noindent
@@ -377,7 +389,8 @@ Eine zuverl\"assige hybride Ereigniserkennung teilt dichte Bahnen an inneren Ext
 \begin{enumerate}
   \item Warum scheitert der Test $g(a)\cdot g(b) < 0$ sowohl bei einem Ballstart genau auf dem Boden als auch bei winzigen Funktionswerten $\sim 10^{-200}$?
   \item Weshalb pr\"uft \texttt{brentq} in \texttt{roots.py} die Abbruchbedingung $\max(\abs{\mathrm{mid}-\mathrm{lo}}, \abs{\mathrm{hi}-\mathrm{mid}}) \le \mathrm{tol}$ zus\"atzlich mit exakter \texttt{Fraction}-Arithmetik?
-  \item Wie bestimmt man die zul\"assige Zeno-Abbruchgeschwindigkeit $u_{\max}$, wenn gleichzeitig $\varepsilon_q$, $\varepsilon_v$ und $\varepsilon_t$ eingehalten werden sollen?
+  {\widowpenalty=10000\clubpenalty=10000\interlinepenalty=10000
+  \item Wie bestimmt man die zul\"assige Zeno-Abbruchgeschwindigkeit $u_{\max}$, wenn gleichzeitig $\varepsilon_q$, $\varepsilon_v$ und $\varepsilon_t$ eingehalten werden sollen?\par}
 \end{enumerate}
 
 \subsection*{Zusammenfassung}

@@ -73,7 +73,7 @@ Approximiert man im station\"aren 1D-Schnitt $v_x c_x = D_x c_{xx}$ die Advektio
   \Pe_h = \frac{v_x \dx}{D_x}
   \label{eq:III_4_peclet}
 \end{equation}
-die drei-Punkt-Gewichte $(1 + \Pe_h/2)\, c_{i-1} - 2 c_i + (1 - \Pe_h/2)\, c_{i+1} = 0$. F\"ur $\Pe_h > 2$ wechselt der stromabw\"artige Koeffizient sein Vorzeichen; die L\"osung verliert das diskrete Maximumprinzip und schwingt alternierend. Bei $\Pe_h = 4$ mit Randwerten $c_0 = 0, c_2 = 1$ liefert zentrale Differenzierung $c_1 = -1/2$ (unphysikalisch negativ!), w\"ahrend reine Aufwind-Diskretisierung stets $c_1 = 1/6 \in (0, 1)$ bewahrt.
+die drei-Punkt-Gewichte $(1 + \Pe_h/2)\, c_{i-1} - 2 c_i + (1 - \Pe_h/2)\, c_{i+1} = 0$. F\"ur $\Pe_h > 2$ wechselt der stromabw\"artige Koeffizient sein Vorzeichen. Das diskrete Maximumprinzip gilt nicht mehr, sodass die L\"osung alternierend schwingt. Bei $\Pe_h = 4$ mit Randwerten $c_0 = 0, c_2 = 1$ liefert zentrale Differenzierung $c_1 = -1/2$ (unphysikalisch negativ!), w\"ahrend reine Aufwind-Diskretisierung stets $c_1 = 1/6 \in (0, 1)$ bewahrt.
 
 \subsection{TVD-Flussbegrenzer, Positivit\"atsbedingung und RK4-Gegenbeispiel}
 \label{subsec:III_4_tvd}
@@ -260,7 +260,7 @@ Die in \abbref{fig:III_04} gezeigte Task-A-Validierung auf dem Str\"omungsquersc
 
 F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t = 10\,\text{d}$ (analytische Punktreferenz $45\,021{,}6231\,\text{mg/m}^3$, Green-Zellmittel $44\,104{,}47\,\text{mg/m}^3$) fasst \tabref{tab:III_4_grid_convergence} die systematische Verfeinerung unter \emph{fixed centers} und \emph{fixed faces} zusammen.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Nahfeld-Gitterkonvergenz von C19R am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $10\,\text{d}$ (Referenz: $45\,021{,}6231\,\text{mg/m}^3$).}
   \label{tab:III_4_grid_convergence}

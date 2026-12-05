@@ -46,25 +46,19 @@ Die zw\"olf Kapitel von Band~II gliedern sich in zwei eng verzahnte Schwerpunkte
 
 Auch Band~II verbindet organisch die aus Band~I vertraute Progression vom physikalischen oder softwaretechnischen Problem zur verifizierten Umsetzung: Jedes Kapitel er\"offnet mit einer motivierenden \textbf{Leitfrage}, leitet S\"atze, Fehlerschranken und Schnittstellenvertr\"age l\"uckenlos her, veranschaulicht sie in mehrteiligen Vektor- und Architekturdiagrammen, rechnet kritische Schritt-, Newton-, RATTLE-, Brent- oder DEVS-\"Uberg\"ange in einem \textbf{Rechenbeispiel} vollst\"andig von Hand durch, verdichtet die Logik zu pr\"azisen \textbf{Algorithmen} mit Randf\"allen, stellt lauff\"ahige Python- und C++20-Referenzen im \textbf{Rechenlabor} bereit, pr\"uft diese in reproduzierbaren \textbf{Experimenten} und schlie{\ss}t mit typischen \textbf{Fehlerquellen}, \textbf{Merks\"atzen}, Verst\"andnisfragen, Zusammenfassung sowie gestuften \textbf{\"Ubungsaufgaben} (Basis, Transfer, Forschung) samt vollst\"andigen Musterl\"osungen in \volref[Anhang~E]{II}{app:E}.
 
-\needspace{14\baselineskip}
+\needspace{24\baselineskip}
 \section*{Die neun Leitbeispiele in Band~II}
 \label{sec:band2_leitbeispiele}
 
 \tabref{tab:band2_leitbeispiele} zeigt, wie die neun durchg\"angigen Leitbeispiele (LB-01 bis LB-09) in Band~II als Pr\"ufstand f\"ur echte Solver-Implementierungen dienen.
 
-{\footnotesize
-\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{\dimexpr\linewidth-5.0cm-16pt\relax}@{}}
-  \caption{Verankerung der neun durchg\"angigen Leitbeispiele in Band~II (Solvertechnik).}
-  \label{tab:band2_leitbeispiele} \\
+\begin{center}
+\footnotesize
+\captionof{table}{Verankerung der neun durchg\"angigen Leitbeispiele in Band~II (Solvertechnik).}\label{tab:band2_leitbeispiele}%
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
   \toprule
   \textbf{ID} & \textbf{System} & \textbf{Schwerpunkt in Band~II} \\
-  \midrule\endfirsthead
-  \toprule
-  \textbf{ID} & \textbf{System} & \textbf{Schwerpunkt in Band~II} \\
-  \midrule\endhead
-  \midrule\multicolumn{3}{r}{\footnotesize\itshape Fortsetzung auf der n\"achsten Seite} \\
-  \endfoot
-  \bottomrule\endlastfoot
+  \midrule
   LB-01 & Feder-Masse-D\"ampfer & Zustandsmutations-Vertragsbruch (\kapref{ch:II_1}), adaptive Puls-Schrittsteuerung und Hermite-Ausgabe (\kapref{ch:II_2}), QSS1--QSS4 (\kapref{ch:II_7}) \\ \addlinespace[2pt]
   LB-02 & Elektrischer Schwingkreis / C21 & Modifizierte Newton-Konvergenz und ESDIRK32 (\kapref{ch:II_3}), Dioden-Astfortsetzung (\kapref{ch:II_4}), steifes LIQSS (\kapref{ch:II_8}) \\ \addlinespace[2pt]
   LB-03 & Chemische Reaktionen (C01) & Steife Jacobians, BDF/Radau-Vergleich (\kapref{ch:II_3}), steife QSS-Verfahren (\kapref{ch:II_8}) \\ \addlinespace[2pt]
@@ -74,8 +68,9 @@ Auch Band~II verbindet organisch die aus Band~I vertraute Progression vom physik
   LB-07 & W\"armeleitung \& Diffusion (C19R) & Band- und Sparse-Jacobi-Sparsity (\kapref{ch:II_3}), PDES-Partitionierung und Rollback-Analyse (\kapref{ch:II_10}) \\ \addlinespace[2pt]
   LB-08 & Kavit\"atsstr\"omung (CP2) & Gruppierte QSS3/4-Kerne (\kapref{ch:II_7}, \kapref{ch:II_10}), D2Q9-LBM-Str\"omungsl\"oser (\kapref{ch:II_11}), AoS/SoA-Skalierung (\kapref{ch:II_12}) \\ \addlinespace[2pt]
   LB-09 & ARGESIM-Benchmarkfamilie & Einheitlicher \texttt{solve\_ivp}- und \texttt{DesScheduler}-Vertrag (\kapref{ch:II_1}, \kapref{ch:II_6}), Kalender-Benchmarks (\kapref{ch:II_9}) \\
-\end{longtable}}
-\FloatBarrier
+  \bottomrule
+\end{tabularx}
+\end{center}
 
 \needspace{5\baselineskip}
 \section*{Lesewege, C++20-Kernels und Rechenlabore}
@@ -89,11 +84,12 @@ Alle in Band~II gezeigten Python-Verfahren sind direkt im reinen Standardbibliot
 \end{itemize}
 \end{samepage}
 
+\needspace{11\baselineskip}
 \section*{Notationskonventionen f\"ur Band~II}
 \label{sec:band2_konventionen}
 
 Band~II \"ubernimmt s\"amtliche mathematischen Konventionen aus \volref[Anhang~A]{I}{app:A}. Zus\"atzlich gelten in den Algorithmen und Softwarevertr\"agen:
-\begin{itemize}
+\begin{itemize}[itemsep=2pt]
   \item \textbf{Zeiger- und Vektornotation:} Zustandsvektoren $\statevec{y} \in \R^d$ und Residuen $\res$ stehen fett-kursiv, Jacobi- und Iterationsmatrizen $\jac, \mat{M}$ fett-aufrecht.
   \item \textbf{Superdichte Zeit:} Ereigniszeitpunkte in DEVS und hybriden Systemen tragen das Paar $(t, k) \in \mathbb{Q}_{\ge 0} \times \N_0$ mit Makrozeit $t$ und ganzzahligem Mikroschritt $k$ (\texttt{HyperTime}).
   \item \textbf{Quellcode vs.\ Flie{\ss}text:} Im deutschen Flie{\ss}text trennt das Komma die Dezimalstellen ($1{,}49\cdot 10^{-8}\unit{s}$); in nichtproportionaler Schreibmaschinenschrift (Monospace) und Programmlistings stehen ausschlie{\ss}lich exakte ASCII-Bezeichner und englische Punktnotation (\texttt{1.49e-8}).

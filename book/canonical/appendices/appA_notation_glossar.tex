@@ -101,11 +101,11 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \symbolrow{$\calwidth, \calepoch, \nbuckets, \heapd, \calver$}{Bucket-Breite, Epoche, Buckets, Heap-Grad, Version}{$\unit{s}$ / $1$}{Ereigniskalender (\texttt{CalendarQueue}, $d$-Heap, Lazy)}
   \symbolrow{$\LVT, \GVT, \LBTS, \lookahead$}{Lokale/Globale Virtuelle Zeit, Schranke, Lookahead}{$\unit{s}$}{Konservative (\texttt{CMB}) und optimistische PDES}
   \symbolrow{$\nullmsg, \antimsg$}{Nullnachricht und Anti-Nachricht}{---}{Deadlock-Vermeidung bzw.\ Time-Warp-Rollback}
-  \symbolrow{$f_i, \feq{i}, \fpost{i}$}{D2Q9-Populationen, Gleichgewicht, Post-Koll.}{---}{Lattice-Boltzmann-Stern ($i = 0,\dots,8$), Gegenrichtung $\revdir{i}$}
-  \symbolrow{$\csound, \tauL, \nuL, \bgkomega$}{Gitter-Schallgeschwindigkeit, Relaxationszeit, Viskosit\"at}{Gittereinh.}{$\csound^2 = 1/3$, $\nuL = \csound^2(\tauL - 1/2)$}
+  \symbolrow{$f_i, \feq{i}, \fpost{i}$}{D2Q9-Populationen, Gleichgew., Post-Koll.}{---}{Lattice-Boltzmann-Stern ($i = 0,\dots,8$), Gegenrichtung $\revdir{i}$}
+  \symbolrow{$\csound, \tauL, \nuL, \bgkomega$}{Schallgeschwindigkeit, Relaxationszeit, Viskosit\"at}{Gittereinh.}{$\csound^2 = 1/3$, $\nuL = \csound^2(\tauL - 1/2)$}
   \symbolrow{$\mlups$}{Million Lattice Updates Per Second}{$10^6\,\unit{s}^{-1}$}{Durchsatzma{\ss} f\"ur LBM-Kernels}
   \symbolrow{$\Nworkers, \Speedup, \Efficiency$}{Workerzahl, Speedup $\Tser/\Tpar$, Effizienz $\Speedup/\Nworkers$}{$1$}{Getrennt nach physischen Kernen und SMT}
-  \symbolrow{$\karpflatt, \overheadp, \cacheline, \arithint$}{Karp--Flatt-Anteil, Overhead, Cachezeile, Arith.\ Intensit\"at}{$1$, $\unit{s}$, $\unit{B}$, $\unit{FLOP/B}$}{Skalierungs- und Roofline-Analyse}
+  \symbolrow{$\karpflatt, \overheadp, \cacheline, \arithint$}{Karp--Flatt-Anteil, Overhead, Cachezeile, Arith.\ Intensit\"at}{$1$, $\unit{s}$, $\unit{B}$, $\unit{FLOP/B}$}{Skalierungs-/Roofline-Analyse}
   \symbolrow{$\pobs$}{Beobachtete Konvergenzordnung}{---}{$\log_2(\norm{e_h}/\norm{e_{h/2}})$}
 \end{notationtable}
 \fi
@@ -210,8 +210,8 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   CFL & Courant--Friedrichs--Lewy (Stabilit\"atszahl) \\
   DAE & Differential-algebraische Gleichung (\emph{Differential-Algebraic Equation}) \\
   DES / DEVS & Ereignisdiskrete Simulation (\emph{Discrete Event System Specification}) \\
-  DOP853 & Dormand--Prince-Runge-Kutta-Verfahren 8.\ Ordnung mit eingebetteten Sch\"atzern 5./3.\ Ordnung \\
-  DP5(4) & Eingebettetes Dormand--Prince-Runge-Kutta-Paar (Ordnung 5/4, \texttt{RK45}) \\
+  DOP853 & Dormand--Prince-RK-Verfahren 8.\ Ordnung (Sch\"atzer 5./3.\ Ordn.) \\
+  DP5(4) & Eingebettetes Dormand--Prince-RK-Paar (5/4, \texttt{RK45}) \\
   ESDIRK & Explicit Singly Diagonally Implicit Runge-Kutta \\
   FD / FV / FEM & Finite Differenzen / Finite Volumen / Finite Elemente \\
   FNO & Fourier Neural Operator \\

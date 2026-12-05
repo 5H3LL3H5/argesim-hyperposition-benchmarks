@@ -11,9 +11,9 @@
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Vertragsgerechte Ausnahmen in \texttt{ivp.py}:}
   \begin{enumerate}
-    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}y0 must contain only finite values\textquotedbl{}}) ab.
-    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \texttt{ValueError}(\texttt{\textquotedbl{}t\_\allowbreak bound must be greater than t0\textquotedbl{}}) aus.
-    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}rhs result dimension does not match y0\textquotedbl{}}) (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
+    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor ab mit\\ \texttt{ValueError(\textquotedbl{}y0 must contain only finite values\textquotedbl{})}.
+    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost aus:\\ \texttt{ValueError(\textquotedbl{}t\_bound must be greater than t0\textquotedbl{})}.
+    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft\\ \texttt{ValueError(\textquotedbl{}rhs result dimension does not match y0\textquotedbl{})} (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
   \end{enumerate}
   \item \textbf{Theoretische RK4-Fehlerschranke f\"ur $\hstep = 0{,}02\unit{s}$, $N = 50$:}
   Mit $\macheps = 2^{-52} \approx 2{,}220446\cdot 10^{-16}$ und $(2\hstep)^5 = (0{,}04)^5 = 1{,}024\cdot 10^{-7}$ folgt:
@@ -76,7 +76,7 @@
 \label{sol:II_1_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Warum direktes Logging in \texttt{rhs}, blo{\ss}e \texttt{(t, state)}-Hooks und nachtr\"agliche Auswertung scheitern:} Ein adaptiver Integrator ruft \texttt{rhs} f\"ur Zwischenstufen $k_2\dots k_6$, f\"ur verworfene Schrittversuche und f\"ur FSAL auf; eine globale Liste in \texttt{rhs} vermischt daher verworfene Probeauswertungen mit akzeptierten Schritten und bricht die Zustandslosigkeit. Umgekehrt reicht ein Hook nur mit \texttt{(t, state)} nicht aus, weil er weder die zwischengespeicherte Endpunktableitung noch den solverinternen eingebetteten Fehlersch\"atzer kennt --- und eine nachtr\"agliche Neuauswertung von \texttt{rhs} ver\"andert den Aufrufz\"ahler \texttt{rhs\_evaluations}, verf\"alscht also genau die interne RHS-Sequenzprotokollierung.
-  \item \textbf{Saubere Observer-Architektur \"uber akzeptierte Schrittdatens\"atze:} Man bel\"asst \texttt{rhs} streng zustandslos und l\"asst den Integrator nach jedem akzeptierten Schritt einen unver\"anderlichen Diagnose-Datensatz \texttt{AcceptedStepRecord(t\_prev, t\_curr, y\_curr, rhs\_curr, err\_est, h)} an einen externen Observer \"ubergeben, der den ohnehin berechneten FSAL-Endpunkt $\statevec{f}(t_n, \statevec{y}_n)$ sowie den lokalen Fehlersch\"atzer ohne Zusatzaufrufe von \texttt{rhs} zwischenspeichert (sauber getrennt von einer optionalen reinen Lese-Protokollierung abgelehnter Schrittversuche). Unter deterministischen Laufbedingungen (gleiche Schrittfolge, keine Callback-Seiteneffekte auf den L\"oserzustand) bleiben alle RHS-Auswertungen bitgenau identisch, und alle Diagnose-Datens\"atze werden gemeinsam mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme im \texttt{TraceabilityManifest} abgelegt.
+  \item \textbf{Saubere Observer-Architektur \"uber akzeptierte Schrittdatens\"atze:} Man bel\"asst \texttt{rhs} streng zustandslos und l\"asst den Integrator nach jedem akzeptierten Schritt einen unver\"anderlichen Diagnose-Datensatz\\ \mbox{\texttt{AcceptedStepRecord(t\_prev, t\_curr, y\_curr, rhs\_curr, err\_est, h)}}\\ an einen externen Observer \"ubergeben, der den ohnehin berechneten FSAL-Endpunkt $\statevec{f}(t_n, \statevec{y}_n)$ sowie den lokalen Fehlersch\"atzer ohne Zusatzaufrufe von \texttt{rhs} zwischenspeichert (sauber getrennt von einer optionalen reinen Lese-Protokollierung abgelehnter Schrittversuche). Unter deterministischen Laufbedingungen (gleiche Schrittfolge, keine Callback-Seiteneffekte auf den L\"oserzustand) bleiben alle RHS-Auswertungen bitgenau identisch, und alle Diagnose-Datens\"atze werden gemeinsam mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme im \texttt{TraceabilityManifest} abgelegt.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -172,6 +172,7 @@
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
+\needspace{12\baselineskip}
 \section{Musterl\"osungen zu \kapitelbez{13}{II.3}}
 \label{sec:appE_II_3}
 

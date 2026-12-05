@@ -471,7 +471,7 @@ Bei der numerischen Differentiation von $f(x) = \sin(x)$ an der Stelle $x_0 = 1{
 
 Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind: $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} dokumentiert exakt diesen Umschlagpunkt anhand der real ausgef\"uhrten Python-Messung.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Gemessener Fehler bei numerischer Ableitung von $\sin(x)$ an $x_0 = 1{,}0$ in \texttt{binary64}: Minimum bei $h \approx 10^{-8}$ (Vorw\"arts) bzw.\ $h \approx 10^{-5}$ (Zentral) und anschlie{\ss}ender Anstieg durch Ausl\"oschung.}
   \label{tab:I_3_fd_crossover}
@@ -553,7 +553,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \begin{aufgabe}[Forschung]{Optimaler Differenzenabstand und Aliasing-Schutz}
 \label{ex:I_3_4}
 \begin{enumerate}[label=\alph*)]
-  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (unter Vernachl\"assigung der abschlie{\ss}enden Subtraktions- und Divisionsrundung $\bigO(u\abs{f'(x)})$), die allgemeine Gesamtfehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (bzw.\ lokal $E(h) \le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, und asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Bestimmen Sie durch Ableiten des asymptotischen Ausdrucks nach $h$ die optimale Schrittweite $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ sowohl mit globalem $M_3 = 1$ als auch mit lokalem $M_3 = \abs{\cos(1)}$ gegen \tabref{tab:I_3_fd_crossover}.
+  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (ohne abschlie{\ss}ende Rundung $\bigO(u\abs{f'(x)})$), die allgemeine Fehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (lokal $\le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Bestimmen Sie durch Ableiten des asymptotischen Ausdrucks nach $h$ das optimale $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ sowohl mit globalem $M_3 = 1$ als auch mit lokalem $M_3 = \abs{\cos(1)}$ gegen \tabref{tab:I_3_fd_crossover}.
   \item Auf einem periodischen Gitter mit $N = 8$ Knoten wird eine Welle $u(x) = \sin(2\pi k x / L)$ abgetastet. F\"ur welche Wellenzahlen $k \in \{1, \dots, 15\}$ erzeugt das Gitter genau dieselbe oder nur im Vorzeichen gespiegelte Knotenfolge wie f\"ur $k = 2$?
 \end{enumerate}
 \loesungsverweis{sol:I_3_4}

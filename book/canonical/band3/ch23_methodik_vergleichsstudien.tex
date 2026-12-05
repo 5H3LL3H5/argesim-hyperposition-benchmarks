@@ -58,7 +58,7 @@ Sei $Q^\ast = (Q_1^\ast, \dots, Q_m^\ast)$ der Referenzvektor und $Q = (Q_1, \do
 
 Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlich versch\"arfte relative Anforderungen in der N\"ahe von Nulldurchg\"angen (etwa beim Nulldurchgang einer Geschwindigkeitskomponente oder beim Ausgleich einer Massendifferenz). Typische Benchmark-Budgets der ARGESIM-Suiten sind in \tabref{tab:III_1_budgets} zusammengestellt.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Exemplarische Genauigkeitsbudgets in den ARGESIM-Vergleichssuiten (Ereignis-Schaltzeitfenster und additiv-relative Zahlentoleranzen haben getrennte Rollen).}
   \label{tab:III_1_budgets}
@@ -77,13 +77,15 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
   \end{tabularx}}
 \end{table}
 
+\FloatBarrier
 \subsection{Fairness-Protokoll f\"ur Laufzeitmessungen}
 \label{subsec:III_1_fairness}
 
 Ein Laufzeitvergleich zwischen Verfahren verschiedener Bibliotheken ist nur aussagekr\"aftig, wenn folgende vier St\"orgr\"o{\ss}en eliminiert sind:
 \begin{itemize}
   \item \textbf{Ein-Thread-Konfiguration der Bibliotheken}: Bei seriellen Vergleichen werden versteckte BLAS/OpenMP-Threads explizit durch \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1}, \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1} und \texttt{MKL\_\allowbreak NUM\_\allowbreak THREADS=1} unterbunden.
-  \item \textbf{Einheitliche Laufzeitmessung}: Gemessen wird stets reine Simulationszeit (ohne Einlesen der Eingabedateien und ohne Plot-Ausgabe) als Median mehrerer Aufrufe nach einem Warm-up-Lauf.
+  {\interlinepenalty=10000
+  \item \textbf{Einheitliche Laufzeitmessung}: Gemessen wird stets reine Simulationszeit (ohne Einlesen der Eingabedateien und ohne Plot-Ausgabe) als Median mehrerer Aufrufe nach einem Warm-up-Lauf.}
   \item \textbf{Gleiche Modell-Auswertung}: Alle ODE- und QSS-L\"oser greifen auf dieselben Vektorfeld-Funktionen zu; Abweichungen im Rechenaufwand pro Zeitschritt spiegeln dann echte Algorithmusunterschiede wider.
   \item \textbf{Harte Zeitgrenze (\texttt{timeout})}: Jeder Lauf erh\"alt ein einheitliches Zeitbudget (z.~B.~$5\,\text{s}$ oder $30\,\text{s}$ f\"ur ODE-Konfigurationen, $240\,\text{s}$ f\"ur hochdimensionale PDE-L\"aufe).
 \end{itemize}
@@ -114,7 +116,7 @@ Um mehrere feste L\"oser-Konfigurationen $s \in \mathcal{S}$ gemeinsam \"uber ei
 
 \begin{satzbox}[Dolan--Mor\'e-Leistungsprofil]
 \label{satz:III_1_dolan_more}
-Sei $t_{p,s} > 0$ das gew\"ahlte Kostenma{\ss} (z.~B.~Median-Laufzeit in Millisekunden) von L\"oser~$s$ auf Problem~$p \in \mathcal{P}$, sofern $s$ das Problem~$p$ \emph{besteht} (Ereignistor bestanden, $S \le 1$ und $T_{p,s} \le T_{\max}$). Die beste Zeit auf Problem~$p$ ist $t_p^\ast = \min \{t_{p,s'} : s' \in \mathcal{S} \text{ besteht Problem } p\}$ (existiert kein erfolgreicher L\"oser auf $p$, entfallen Bestzeitbildung und endliche Quotienten, sodass $r_{p,s} = +\infty$ f\"ur alle $s \in \mathcal{S}$ gilt). Das Leistungsverh\"altnis lautet
+Sei $t_{p,s} > 0$ das gew\"ahlte Kostenma{\ss} (z.~B.~Median-Laufzeit in Millisekunden) von L\"oser~$s$ auf Problem~$p \in \mathcal{P}$, sofern $s$ das Problem~$p$ \emph{besteht} (Ereignistor bestanden, $S \le 1$ und $T_{p,s} \le T_{\max}$). Die beste Zeit auf Problem~$p$ ist $t_p^\ast = \min \{t_{p,s'} : s' \in \mathcal{S} \text{ besteht Problem } p\}$ (existiert kein erfolgreicher L\"oser auf $p$, entfallen Bestzeit und endliche \mbox{Quotienten}, sodass $r_{p,s} = +\infty$ f\"ur alle $s \in \mathcal{S}$ gilt). Das Leistungsverh\"altnis lautet
 \begin{equation}
   r_{p,s} =
   \begin{cases}
@@ -220,14 +222,15 @@ Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{
 
 Geometrisch definieren zwei Ma{\ss}e den Vergleichsraum von \abbref{fig:III_01}. Erstens spannt das Budget~$S \le 1$ um jeden Referenzpunkt $Q^\ast$ ein gewichtetes Rechteck auf, dessen Halbachsen $b_j = \atol_j + \rtol_j \abs{Q_j^\ast}$ an den R\"andern exakt $S = 1$ erreichen; erst wenn zugleich die diskrete Ereigniskategorie stimmt, liegt eine Trajektorie im zul\"assigen Korridor. Zweitens ist bei einem nichtdominierten Punkt der Bereich mit $T' \le T$ und $S' \le S$ bis auf den Punkt selbst frei; er dominiert seinerseits Punkte mit $T' \ge T$, $S' \ge S$ und mindestens einer strikten Ungleichung. Die zul\"assige Front (\enquote{Zul.\ Pareto-Front}) wird nur unter bestandenen L\"aufen bestimmt, einschlie{\ss}lich der $36$ bestandenen L\"aufe mit $S = 0$ (im logarithmischen Streudiagramm auf $S = 10^{-12}$ geklemmt).
 
-Im Leistungsprofil $\rho_s(\tau)$ verschieben h\"ohere Verh\"altnisse $\tau \ge 1$ das Laufzeitfenster horizontal: Die H\"ohe bei $\tau = 1$ misst den Anteil der Probleme, auf denen ein L\"oser die Bestzeit erreicht (gegebenenfalls gemeinsam mit anderen), w\"ahrend die rechte Asymptote durch den festen Nenner $\abs{\mathcal{P}}$ auf das Niveau der gel\"osten Probleme gedeckelt bleibt --- im linken und rechten Teilbild von \abbref{fig:III_01} sichtbar an der Decke bei $7/8 = 0{,}875$ infolge des gemeinsamen Scheiterns an~C05. Im Messbaum nach \glref{eq:III_1_dp_recursion} schlie{\ss}lich verzweigt jede Kanalablesung den verbliebenen Szenario-Kegel $A$ in disjunkte Teilmengen $A_{i,v}$, bis auf jedem erfolgreichen Blatt $S(A) \le 1$ gilt und die Ereigniskategorie eindeutig ist (nicht erf\"ullbare Pl\"ane liefern $+\infty$).
+Im Leistungsprofil $\rho_s(\tau)$ verschieben h\"ohere Verh\"altnisse $\tau \ge 1$ das Laufzeitfenster horizontal: Die H\"ohe bei $\tau = 1$ misst den Anteil der Probleme mit Bestzeit (inklusive Gleichst\"anden), w\"ahrend die rechte Asymptote durch den festen Nenner $\abs{\mathcal{P}}$ auf das Niveau der gel\"osten Probleme gedeckelt bleibt --- im linken und rechten Teilbild von \abbref{fig:III_01} sichtbar an der Decke bei $7/8 = 0{,}875$ infolge des gemeinsamen Scheiterns an~C05. Im Messbaum nach \glref{eq:III_1_dp_recursion} schlie{\ss}lich verzweigt jede Kanalablesung den verbliebenen Szenario-Kegel $A$ in disjunkte Teilmengen $A_{i,v}$, bis auf jedem erfolgreichen Blatt $S(A) \le 1$ gilt und die Ereigniskategorie eindeutig ist (nicht erf\"ullbare Pl\"ane liefern $+\infty$).
 
-\bookfigure[0.96]{../../figures/band3/fig_III_01_evidence_gates_error_budget_v11.pdf}{F\"unfstufige Evidenz-Pipeline (\abschnref{sec:III_1_evidenz}) und zweistufiges Validierungskriterium mit Ereignistor vor der normierten Toleranzbox $b_j = \atol_j + \rtol_j \abs{Q_j^\ast}$ (\glref{eq:III_1_budget_bound}--\glref{eq:III_1_score_S}).}{fig:III_01_gates_v11}
+\bookfigure[0.88]{../../figures/band3/fig_III_01_evidence_gates_error_budget_v11.pdf}{F\"unfstufige Evidenz-Pipeline (\abschnref{sec:III_1_evidenz}) und zweistufiges Validierungskriterium mit Ereignistor vor der normierten Toleranzbox $b_j = \atol_j + \rtol_j \abs{Q_j^\ast}$ (\glref{eq:III_1_budget_bound}--\glref{eq:III_1_score_S}).}{fig:III_01_gates_v11}
 
-\bookfigure[0.96]{../../figures/band3/fig_III_01_dp_policy_tree_v11.pdf}{Dynamische Programmierung der Messplanung (\glref{eq:III_1_dp_recursion}): Verzweigung der Szenariomenge $A$ entlang beobachteter Kan\"ale $A \to A_{i,v}$ bis zur Erf\"ullung des Intervall-Stoppkriteriums $S(A) \le 1$; ohne Kanal~1 ist der Vertrag nicht erf\"ullbar ($\theta_1$ und $\theta_3$ bleiben nach Kanal~2 ununterscheidbar).}{fig:III_01_dp_tree_v11}
+\bookfigure[0.88]{../../figures/band3/fig_III_01_dp_policy_tree_v11.pdf}{Dynamische Programmierung der Messplanung (\glref{eq:III_1_dp_recursion}): Verzweigung der Szenariomenge $A$ entlang beobachteter Kan\"ale $A \to A_{i,v}$ bis zur Erf\"ullung des Intervall-Stoppkriteriums $S(A) \le 1$; ohne Kanal~1 ist der Vertrag nicht erf\"ullbar ($\theta_1$ und $\theta_3$ bleiben nach Kanal~2 ununterscheidbar).}{fig:III_01_dp_tree_v11}
 
-\bookfigure[0.96]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$, $36$ auf $10^{-12}$ geklemmten $S=0$-F\"allen und zul\"assiger Front (\enquote{Zul.\ Pareto-Front}). Rechts: Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
+\bookfigure[0.90]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$, $36$ auf $10^{-12}$ geklemmten $S=0$-F\"allen und zul\"assiger Front (\enquote{Zul.\ Pareto-Front}). Rechts: Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
 
+\FloatBarrier
 % ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_1_beispiele}
@@ -300,7 +303,7 @@ F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}
 
 Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan--Mor\'e-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.\nopagebreak
 
-\needspace{16\baselineskip}
+\needspace{11\baselineskip}
 \begin{lstlisting}[language=Python,caption={Fehlerbudget $S$, Pareto-Front und Dolan--Mor\'e-Profile in Python.}]
 import math
 from typing import Dict, Iterable, List, Tuple
@@ -398,7 +401,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 
 \tabref{tab:III_1_suites} belegt die vollst\"andige Bilanz aller vier Vergleichssuiten (1\,513 L\"aufe). Besonders lehrreich ist der Kontrast zwischen der breiten Erweiterungsstudie (224/456 bestanden, 81 Zeit\"uberschreitungen) und der gezielten Steifigkeitsstudie (108/138 bestanden), die erst durch Hinzunahme von \texttt{radau}, \texttt{bdf} und \texttt{esdirk32} die L\"ucke bei C05 schlie{\ss}t.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Statusbilanz der vier dokumentierten Benchmarksuiten (insgesamt 1\,513 L\"aufe; \texttt{mliqss}-Timeouts stammen aus historischen Kampagnen vor Behebung des $\bigO(N^3)$-Initialisierungsengpasses).}
   \label{tab:III_1_suites}
@@ -417,11 +420,12 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
   \end{tabularx}}
 \end{table}
 
+\FloatBarrier
 \begin{sloppypar}
 \tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Mit der Basis\-kanalliste besteht der Vertrag in $24/28$ Aufgaben; vier F\"alle (C01, C02, C03, C13) bleiben bis zur Freigabe der Zusatz\-kan\"ale \emph{offen} (unentscheidbare Szenario\-paare). Mit den vier Zusatz\-kan\"alen sind alle $28/28$ Auftr\"age erf\"ullbar; \"uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (DP-Optimum nach \glref{eq:III_1_dp_recursion}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
 \end{sloppypar}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): \textbf{F.} = Fallzahl, \textbf{G/F/A} = maximale Ablesezahl im Basisvertrag (gleichm\"a{\ss}ig/fest/adaptiv), \textbf{D/H} = Zertifizierung \"uber Dualen Zeugen vs.\ Intervallh\"ulle sowie \textbf{N/G/O} = Ablesesummen Aktionsnetz/Gierig/DP-Optimum \"uber 352 endliche Szenarien.}
   \label{tab:III_1_messplanung}
@@ -477,11 +481,11 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 \label{sec:III_1_grenzen}
 
 \begin{fehlerquelle}[Vier klassische Verzerrungen bei Methodenvergleichen]
-\begin{enumerate}
+\begin{enumerate}[itemsep=2pt]
   \item \textbf{Verzerrter Dolan--Mor\'e-Nenner}: Wird $\rho_s(\tau)$ nur \"uber gel\"oste Aufgaben statt \"uber $\abs{\mathcal{P}}$ berechnet, verdeckt man komplettes Verfahrensversagen (wie $0/57$ bei C05).
   \item \textbf{Fehlendes Ereignistor}: Wer nur Endwerte vergleicht, \"ubersieht falsche Schaltreihenfolgen (\texttt{event\_mismatch}) mit zuf\"allig \"ahnlichem Endwert.
-  \item \textbf{Nachtr\"agliches Ausw\"ahlen von Toleranzen}: Nur fest definierte Konfigurationen ohne nachtr\"agliches problemspezifisches Finetuning geh\"oren in ein gemeinsames Dolan--Mor\'e-Profil.
-  \item \textbf{Vermischung von Implementierungs-Bug und Verfahrensgrenze}: Historische Timeouts (wie der alte $\bigO(N^3)$-Engpass bei \texttt{mliqss}) d\"urfen nach Bugfix nicht als prinzipielles algorithmisches Unverm\"ogen fortgeschrieben werden.
+  \item \textbf{Nachtr\"agliches Ausw\"ahlen von Toleranzen}: Nur fest definierte Konfigurationen ohne problemspezifisches Finetuning geh\"oren in ein gemeinsames Dolan--Mor\'e-Profil.
+  \item \textbf{Vermischung von Implementierungs-Bug und Verfahrensgrenze}: Historische Timeouts (wie der $\bigO(N^3)$-Engpass bei \texttt{mliqss}) d\"urfen nach Bugfix nicht als prinzipielle Grenze fortgeschrieben werden.
 \end{enumerate}
 \end{fehlerquelle}
 
@@ -511,7 +515,7 @@ Ein Referenzlauf liefert die drei Zielgr\"o{\ss}en $Q^\ast = (2{,}50,\; 0{,}00,\
 
 \begin{aufgabe}[Transfer]{Dolan--Mor\'e-Profil mit Fehlerstrafe}
 \label{ex:III_1_2}
-Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$ sowie $\rho_s(1)$, $\rho_s(2)$ und die Robustheitsgrenze $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz geteilter h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
+Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$, $\rho_s(1)$, $\rho_s(2)$ sowie die \mbox{Robustheitsgrenze} $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz geteilter h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
 \end{aufgabe}
 
 \begin{samepage}

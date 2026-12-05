@@ -41,11 +41,14 @@ Betrachten wir ein System aus $d$ Zustandskomponenten, deren struktureller Abh\"
 Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im Worst Case \emph{nicht} $O(\log N)$, wenn davor beliebig viele ($z \gg 1$) veraltete Tombstones am Heap-Kopf \"ubersprungen werden m\"ussen; erst durch die explizite Kompaktifizierungs-Schwelle ($M > \max(64, 2N+32)$) werden sowohl die $z$ Stale-Entnahmen als auch die $O(M)$-Rebuilds auf die zuvor ausgef\"uhrten \texttt{cancel}/\texttt{reschedule}-Aufrufe amortisiert. Diese Zerlegung aus unserer PDES-Grundlagenstudie verdeutlicht zwei Dinge: Erstens verhindert ein sp\"arlicher Graph ($u, a \ll d$) nicht automatisch das Anwachsen von $M$, wenn h\"aufig umgeplant wird, ohne alte Eintr\"age zu bereinigen. Zweitens sind die Kosten der rechten Seite und der Polynom-Wurzelsuche stets getrennt von den reinen Kalenderkosten zu messen.
 
 % =============================================================================
+\needspace{18\baselineskip}
 \section{Die sieben Kalenderarchitekturen im Detail}
 \label{sec:II_9_architekturen}
 % =============================================================================
 
-\begin{table}[htbp]
+\tabref{tab:II_9_calendars} stellt Laufzeitkomplexit\"at, Speicherbedarf und Randverhalten der sieben untersuchten Ereigniskalender gegen\"uber.
+
+\begin{table}[hbp]
   \centering
   \small
   \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $P$: Partitionen).}
@@ -72,7 +75,7 @@ Der klassische bin\"are Min-Heap speichert Knoten in einem kompakten Array (Inde
 
 \subsection{Intrusiver indizierter Heap und $d$-\"arer Heap (\texttt{IndexedHeap}, \texttt{DaryHeap})}
 
-Um \emph{jede} Speicherung veralteter Kopien zu vermeiden, pflegt der intrusive \texttt{IndexedHeapCalendar} eine Positionsabbildung \texttt{\_pos} vom Objekt-Handle auf den aktuellen Array-Index. Bei jedem Tausch in \texttt{sift\_up} oder \texttt{sift\_down} werden beide Eintr\"age in \texttt{\_pos} mitgef\"uhrt. Dadurch werden \texttt{cancel} (Ersetzen durch letztes Array-Element, danach \texttt{sift\_up} + \texttt{sift\_down}) und \texttt{reschedule} echte In-Place-Operationen in $O(\log N)$ Zeit mit konstantem Speicherbedarf von genau $N$ Knoten (\texttt{stale\_skips = 0}).
+\texttt{IndexedHeapCalendar} (intrusiv) vermeidet \emph{jede} Speicherung veralteter Kopien, indem er eine Positionsabbildung \texttt{\_pos} vom Objekt-Handle auf den aktuellen Array-Index pflegt. Bei jedem Tausch in \texttt{sift\_up} oder \texttt{sift\_down} werden beide Eintr\"age in \texttt{\_pos} mitgef\"uhrt. Dadurch werden \texttt{cancel} (Ersetzen durch letztes Array-Element, danach \texttt{sift\_up} + \texttt{sift\_down}) und \texttt{reschedule} echte In-Place-Operationen in $O(\log N)$ Zeit mit konstantem Speicherbedarf von genau $N$ Knoten (\texttt{stale\_skips = 0}).
 
 Beim \textbf{$d$-\"aren Heap} besitzt jeder Knoten bis zu $d$ Kinder an den Indizes $d\cdot i + 1, \dots, d\cdot i + d$ und den Elternknoten $\lfloor (i-1)/d \rfloor$. F\"ur $d = 4$ halbiert sich die Baumtiefe auf $\log_4 N = \frac{1}{2}\log_2 N$:
 \begin{itemize}
@@ -235,8 +238,9 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte Kaskade naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)
 \end{enumerate}
 
-\bookfigure[0.96]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
+\bookfigure[0.92]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
 
+\FloatBarrier
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}
 \label{sec:II_9_labor}
@@ -318,7 +322,7 @@ Wir haben die sieben zentralen Ereigniskalender-Architekturen mathematisch analy
 Ein \texttt{BinaryHeapCalendar} startet mit $N = 1000$ aktiven Ereignissen ($M = 1000$). In einer Schleife werden nacheinander $1200$-mal das fr\"uheste Ereignis nicht entnommen, sondern durch eine Nachbar\"anderung per \texttt{reschedule} verschoben (wodurch $N$ konstant bei $1000$ bleibt).
 \begin{enumerate}[label=\alph*)]
   \item Wie gro{\ss} wird $M$ unmittelbar vor dem Ausl\"osen der Kompaktifizierungsschwelle $M > \max(64,\, 2N + 32)$?
-  \item Wie viele veraltete Slots werden bei dieser Kompaktifizierung entfernt, und wie verhalten sich \texttt{stale\_skips} im Vergleich zu einem \texttt{IndexedHeapCalendar} bei derselben Befehlsfolge?
+  \item Wie viele veraltete Slots werden bei dieser Kompaktifizierung entfernt? Vergleichen Sie zudem das Verhalten von \texttt{stale\_skips} mit einem \texttt{IndexedHeapCalendar} bei derselben Befehlsfolge.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_9_1}
 \end{aufgabe}

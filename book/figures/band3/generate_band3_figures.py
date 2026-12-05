@@ -945,7 +945,7 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     # Panel B: Validation correlation comparison (ARX vs Parallel ANN vs Dynamic ANN)
     models = [
         "ARX\n(linear)",
-        "Stat.\nANN",
+        "Par.\nANN",
         "Dyn. ANN\n(1-Schritt)",
         "Dyn. ANN\n(Freilauf)",
     ]
@@ -1077,60 +1077,135 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_b.set_ylim(0.0028, 0.90)
     ax_b.axvline(infer_ms[0], color=PALETTE["slate"], ls=":", lw=1.0)
 
-    ann_items: list[tuple[str, float, float]] = []
+    model_styles = {
+        "Strang-FD": ("s", PALETTE["green"], PALETTE["green"], 5.8),
+        "POD-Linear": ("D", PALETTE["green"], "white", 5.5),
+        "ModalPhysics": ("^", "#006B52", "#006B52", 6.2),
+        "HybridCorrectedSolver": ("P", PALETTE["green"], PALETTE["green"], 6.4),
+        "TFNO2d": ("o", PALETTE["blue"], PALETTE["blue"], 5.8),
+        "SFNO2d": ("^", PALETTE["orange"], PALETTE["orange"], 6.2),
+        "CoDANO2d": ("v", PALETTE["purple"], PALETTE["purple"], 6.2),
+        "UNO2d": ("D", PALETTE["amber"], PALETTE["amber"], 5.4),
+        "FNO2d": ("s", PALETTE["sky"], PALETTE["sky"], 5.6),
+        "UQNO2d": ("P", PALETTE["indigo"], PALETTE["indigo"], 6.4),
+        "LocalNO2d": ("*", "#882255", "#882255", 7.8),
+    }
+
+    phys_items: list[tuple[str, float, float]] = []
+    neural_items: list[tuple[str, float, float]] = []
     keyed_handles = []
+
+    from matplotlib.patches import Rectangle
+    from matplotlib.ticker import FixedFormatter, FixedLocator, NullLocator
+
+    ax_ins = ax_b.inset_axes([0.13, 0.56, 0.43, 0.40])
+    ax_ins.set_xscale("log")
+    ax_ins.set_yscale("log")
+    ax_ins.set_xlim(0.28, 1.25)
+    ax_ins.set_ylim(0.148, 0.265)
+    ax_ins.set_facecolor("#FAFBFD")
+    for sp in ax_ins.spines.values():
+        sp.set_edgecolor(PALETTE["slate"])
+        sp.set_linewidth(0.8)
+
     for idx_m, (nm, inf_t, err_v, _p_cnt) in enumerate(zip(names, infer_ms, in13, params), start=1):
         is_phys = ("Strang" in nm) or ("Hybrid" in nm) or ("Modal" in nm) or ("POD" in nm)
-        col = PALETTE["green"] if is_phys else PALETTE["blue"]
-        marker = "s" if is_phys else "o"
+        marker, col, mfc, msize = model_styles.get(nm, ("o", PALETTE["blue"], PALETTE["blue"], 5.8))
         short_nm = nm
         line_h, = ax_b.loglog(
             inf_t,
             err_v,
-            marker,
-            ms=5.8,
+            marker=marker,
+            ls="none",
+            ms=msize,
             color=col,
+            mfc=mfc,
+            mec=PALETTE["ink"],
+            mew=0.65,
             label=f"({idx_m}) {short_nm}",
             zorder=4,
         )
         keyed_handles.append(line_h)
-        ann_items.append((short_nm, inf_t, err_v))
+        if is_phys:
+            phys_items.append((f"({idx_m})", inf_t, err_v))
+        else:
+            ax_ins.loglog(
+                inf_t,
+                err_v,
+                marker=marker,
+                ls="none",
+                ms=msize + 0.4,
+                color=col,
+                mfc=mfc,
+                mec=PALETTE["ink"],
+                mew=0.70,
+                zorder=4,
+            )
+            neural_items.append((f"({idx_m})", inf_t, err_v))
+
+    # Configure inset locators/formatters AFTER loglog() calls so Matplotlib does not reset them
+    ax_ins.minorticks_off()
+    ax_ins.xaxis.set_minor_locator(NullLocator())
+    ax_ins.yaxis.set_minor_locator(NullLocator())
+    ax_ins.xaxis.set_major_locator(FixedLocator([0.4, 0.6, 1.0]))
+    ax_ins.xaxis.set_major_formatter(FixedFormatter(["0,4", "0,6", "1,0"]))
+    ax_ins.yaxis.set_major_locator(FixedLocator([0.16, 0.20, 0.24]))
+    ax_ins.yaxis.set_major_formatter(FixedFormatter(["0,16", "0,20", "0,24"]))
+    ax_ins.tick_params(labelsize=5.5, pad=1.5, length=2.5, width=0.6)
+    ax_ins.grid(True, which="major", color=PALETTE["grid"], lw=0.5)
+
+    zoom_box = Rectangle(
+        (0.28, 0.148),
+        1.25 - 0.28,
+        0.265 - 0.148,
+        fill=False,
+        edgecolor=PALETTE["slate"],
+        linestyle="--",
+        linewidth=0.8,
+        zorder=3,
+    )
+    ax_b.add_patch(zoom_box)
+    ax_b.annotate(
+        "",
+        xy=(0.28, 0.265),
+        xytext=(0.13 + 0.43, 0.56 + 0.40),
+        xycoords="data",
+        textcoords=ax_b.transAxes,
+        arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.65, "ls": ":"},
+        zorder=2,
+    )
+    ax_b.annotate(
+        "",
+        xy=(0.28, 0.148),
+        xytext=(0.13 + 0.43, 0.56),
+        xycoords="data",
+        textcoords=ax_b.transAxes,
+        arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.65, "ls": ":"},
+        zorder=2,
+    )
 
     _panel_title(ax_b, "B", "Inferenzzeit vs. Genauigkeit")
     ax_b.set_xlabel("Inferenzzeit je Anfrage [ms]")
     ax_b.set_ylabel("In-Distribution Rel. L\u2082-Fehler [1]")
-    leg_b = _external_legend_below(ax_b, y_anchor=-0.19, ncol=2, fontsize=6.6)
-    placed_full = _place_collision_free_annotations(
+    _external_legend_below(ax_b, y_anchor=-0.19, ncol=2, fontsize=6.6)
+    ok_phys = _place_collision_free_annotations(
         fig,
         ax_b,
-        ann_items,
+        phys_items,
         ref_x=infer_ms[0],
-        fontsize=6.4,
+        fontsize=6.8,
         clearance_pt=4.5,
     )
-    if not placed_full:
-        numbered_items = [(f"({idx_m})", it[1], it[2]) for idx_m, it in enumerate(ann_items, start=1)]
-        ok_num = _place_collision_free_annotations(
-            fig,
-            ax_b,
-            numbered_items,
-            ref_x=infer_ms[0],
-            fontsize=6.8,
-            clearance_pt=4.5,
-        )
-        if not ok_num:
-            raise RuntimeError("fig_III_08: even numbered point markers collided")
-    else:
-        # Full labels succeeded; simplify external legend to color/marker group key
-        leg_b.remove()
-        from matplotlib.lines import Line2D
-
-        handles = [
-            Line2D([0], [0], marker="s", ls="none", color=PALETTE["green"], ms=5.5, label="Klassisch / Physik"),
-            Line2D([0], [0], marker="o", ls="none", color=PALETTE["blue"], ms=5.5, label="Neuronale Operatoren"),
-            Line2D([0], [0], ls=":", color=PALETTE["slate"], lw=1.0, label="Strang-FD-Zeit"),
-        ]
-        _external_legend_below(ax_b, y_anchor=-0.19, ncol=3, fontsize=6.5, handles=handles)
+    ok_ins = _place_collision_free_annotations(
+        fig,
+        ax_ins,
+        neural_items,
+        ref_x=None,
+        fontsize=5.8,
+        clearance_pt=2.5,
+    )
+    if not ok_phys or not ok_ins:
+        raise RuntimeError("fig_III_08: numbered point markers collided")
 
     _assert_figure_layout_clean(fig, "fig_III_08_neural_operators_compare")
     w_in, h_in = fig.get_size_inches()
@@ -1551,23 +1626,24 @@ def _draw_zone(
     ax.add_patch(box)
     ax.text(
         x + w / 2.0,
-        y + h * 0.76,
+        y + h * 0.75,
         title,
         ha="center",
         va="center",
-        fontsize=7.1,
+        fontsize=6.6,
         fontweight="bold",
         color=PALETTE["navy"],
+        linespacing=1.12,
     )
     ax.text(
         x + w / 2.0,
-        y + h * 0.36,
+        y + h * 0.30,
         detail,
         ha="center",
         va="center",
-        fontsize=6.4,
+        fontsize=6.2,
         color=PALETTE["ink"],
-        linespacing=1.18,
+        linespacing=1.15,
     )
 
 
@@ -1587,9 +1663,9 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
 
     _draw_zone(
         ax_a,
-        0.03,
+        0.025,
         0.05,
-        0.44,
+        0.45,
         0.40,
         "Explizite RK",
         "rk23, rk45, FSAL\n+ Brent-Events",
@@ -1598,9 +1674,9 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
     )
     _draw_zone(
         ax_a,
-        0.53,
+        0.525,
         0.05,
-        0.44,
+        0.45,
         0.40,
         "Implizit & DAE",
         "esdirk32, Radau,\nBDF, RATTLE,\nIDAS",
@@ -1609,22 +1685,22 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
     )
     _draw_zone(
         ax_a,
-        0.03,
+        0.025,
         0.54,
-        0.44,
+        0.45,
         0.40,
-        "Explizite QSS1\u20134",
+        "Explizite\nQSS1\u20134",
         "Quantisierung,\nDEVS, HyperTime,\nD2Q9-LBM",
         "#EBF5F3",
         PALETTE["green"],
     )
     _draw_zone(
         ax_a,
-        0.53,
+        0.525,
         0.54,
-        0.44,
+        0.45,
         0.40,
-        "Steife QSS / PDES",
+        "Steife QSS /\nPDES",
         "LIQSS, mLIQSS,\nLIQSS-BDF,\nCMB / TW",
         "#FDF6E7",
         PALETTE["amber"],
@@ -1644,31 +1720,31 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
 
     _draw_zone(
         ax_b,
-        0.03,
+        0.025,
         0.05,
-        0.44,
+        0.45,
         0.40,
-        "Klassisch / POD",
+        "Klassisch /\nPOD",
         "Strang-FD,\nPOD-ROM\n(0 Training)",
         "#EAF2F8",
         PALETTE["blue"],
     )
     _draw_zone(
         ax_b,
-        0.53,
+        0.525,
         0.05,
-        0.44,
+        0.45,
         0.40,
-        "Neural Operators",
+        "Neural\nOperators",
         "FNO, TFNO,\nUNO, CoDA-NO,\nModal",
         "#F4EEF7",
         PALETTE["purple"],
     )
     _draw_zone(
         ax_b,
-        0.03,
+        0.025,
         0.54,
-        0.44,
+        0.45,
         0.40,
         "Kalman / MPC",
         "Offset-Free MPC,\nLuenberger /\nKalman",
@@ -1677,9 +1753,9 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
     )
     _draw_zone(
         ax_b,
-        0.53,
+        0.525,
         0.54,
-        0.44,
+        0.45,
         0.40,
         "Hybrid + UQ",
         "HybridSolver (\u03b1),\nConformal UQ,\n+ MPC",

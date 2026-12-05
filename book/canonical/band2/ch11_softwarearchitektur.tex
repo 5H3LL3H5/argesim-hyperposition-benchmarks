@@ -24,7 +24,7 @@ Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwort
   \item \textbf{Modellschicht (\texttt{argesim\_benchmarks/\allowbreak models/}):} Beschreibt ausschlie{\ss}lich physikalische und mathematische Gesetze: Parameter, Anfangsbedingungen, Zeitintervall, Rechte-Seite-Funktionen $\statevec{f}(t, \statevec{y})$, algebraische Residuen $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}})$ sowie W\"achter- und Reset-Funktionen. Ein Modell kennt weder Schrittweiten noch Butcher-Tableaus oder Event-Heaps.
   \item \textbf{Solver-Kern (\texttt{argesim\_benchmarks/\allowbreak solvers/} und \texttt{nsa\_devs/}):} Stellt austauschbare numerische L\"oser (\texttt{euler}, \texttt{rk4}, \texttt{rk23}, \texttt{rk45}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4}, \texttt{liqss}, \texttt{rattle\_circle\_step}, \texttt{solve\_rattle\_pendulum}, \texttt{DesScheduler}) ohne Abh\"angigkeit von konkreten Anwendungsmodellen bereit. Im Kernpaket sind Null Drittanbieter-Bibliotheken erforderlich (reine Python-Standardbibliothek).
   \item \textbf{Hochleistungskerne (\texttt{argesim\_benchmarks/\allowbreak kernels/}):} Kapseln speicher- und laufzeitkritische C++20-Referenzkerne (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) hinter strikten Speicher- und Invarianzvertr\"agen.
-  \item \textbf{Experiment- und Verifikationsschicht\\(\texttt{argesim\_\allowbreak benchmarks/\allowbreak experiments/}, \texttt{labs/}, \texttt{tests/}):} Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren Messl\"aufen mit SHA-256-Spurverfolgung.
+  \item \textbf{Experiment- und Verifikationsschicht} (\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{experiments}/}, \texttt{labs/}, \texttt{tests/}): Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren Messl\"aufen mit SHA-256-Spurverfolgung.
 \end{enumerate}
 
 Der einheitliche Einstiegspunkt \texttt{solve\_ivp(problem, method, options=..., defaults=...)} in \texttt{argesim\_benchmarks/runtime.py} entkoppelt beide Welten: \texttt{normalise\_solver\_name} l\"ost kanonische Namen und Aliase auf (z.\,B.\ \texttt{\textquotedbl{}eqss\textquotedbl{}} $\to$ \texttt{\textquotedbl{}eliqss1\textquotedbl{}}, \texttt{\textquotedbl{}liqss\_bdf\textquotedbl{}} $\to$ \texttt{\textquotedbl{}liqss-bdf\textquotedbl{}}), w\"ahrend \texttt{\_configured\_options} erlaubte Optionen streng pr\"uft und Tippfehler sofort mit \texttt{TypeError} abweist statt sie stillschweigend zu ignorieren. Kontinuierliche Segmentl\"aufe lassen sich \"uber \texttt{merge\_integration\_results} st\"uckweise zusammenf\"ugen, ohne Grenzpunkte doppelt zu z\"ahlen.
@@ -86,7 +86,7 @@ In leistungskritischen C++20-Kernels (\texttt{argesim\_benchmarks/\allowbreak ke
     \texttt{void rhs(double t, std::span<const double> y, std::span<double> rate);}
   \]
   Damit verhindert das Typsystem zur Compilezeit Schreibzugriffe \emph{\"uber diese konkrete Sicht} auf \texttt{y} --- garantiert jedoch weder Aliasfreiheit (falls \texttt{rate} mit \texttt{y} \"uberlappt), noch Objektlebensdauer oder vollst\"andige Speichersicherheit au{\ss}erhalb der Sichtgrenzen.
-  \item \textbf{Operative Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen gew\"ohnlichen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit diagnostisch, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ gew\"ohnliche C++-\texttt{new}-Allokationen stattfinden. Direktes \texttt{malloc}, explizit ausgerichtete Allokationen (\texttt{std::aligned\_alloc}/\texttt{operator new(size\_t, std::align\_val\_t)}) oder sonstige Speicher- und Seiteneffekte f\"angt \texttt{AllocGuard} nicht ab; er liefert daher eine praxisnahe Laufzeitdiagnose, keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
+  \item \textbf{Operative Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen gew\"ohnlichen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit diagnostisch, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ gew\"ohnliche C++-\texttt{new}-Allokationen stattfinden. \texttt{AllocGuard} f\"angt direktes \texttt{malloc}, explizit ausgerichtete Allokationen (\texttt{std::aligned\_\allowbreak alloc}/\allowbreak\texttt{operator new(\allowbreak size\_t, std::align\_\allowbreak val\_t)}) oder sonstige Speicher- und Seiteneffekte nicht ab; er liefert daher eine praxisnahe Laufzeitdiagnose, keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
 \end{itemize}
 
 \subsection{Praxisvertrag am Kranmodell C13: Zustandslose 5-Zustands-RHS vs.\ Reglerzustand}
@@ -216,7 +216,7 @@ Die vollst\"andigen Vertragsimplementierungen liegen im Repository unter:
 Das erste Listing zeigt das eigenst\"andige Pr\"ufskript f\"ur den Python-Modellvertrag (inklusive Negativproben nach \volref[Anhang~C]{III}{sec:appC_vertraege} und Zustandslosigkeitspr\"ufung):
 
 \needspace{30\baselineskip}
-\begin{lstlisting}[language=Python,caption={Pruefung des Python-RHS-Vertrags inklusive Negativproben.}]
+\begin{lstlisting}[language=Python,caption={Pr\"ufung des Python-RHS-Vertrags inklusive Negativproben.}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
 from argesim_benchmarks.runtime import solve_ivp
@@ -265,6 +265,7 @@ if __name__ == "__main__":
 
 Das zweite Listing gibt die Kernkomponenten des C++20-Vertragskernels \texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak rhs\_vertrag.cpp} wieder: unver\"anderliche \texttt{std::span<const double>}-Eing\"ange, \texttt{AllocGuard} auf Basis des globalen \texttt{operator new} sowie ODE- und Index-2/3-DAE-Residuen:
 
+\needspace{11\baselineskip}
 \begin{lstlisting}[language=C++,caption={Auszug aus argesim\_benchmarks/kernels/rhs\_vertrag.cpp: Null-Allokation und const-Invarianz.}]
 #include <array>
 #include <atomic>
@@ -329,9 +330,9 @@ void check_const_invariance_and_zero_alloc(
 \label{sec:II_1_experiment}
 % =============================================================================
 
-Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als auch des kompilierten C++20-Kernels (\texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror}) liefert die in \tabref{tab:II_1_experiment} dokumentierten Messwerte.
+Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als auch des kompilierten C++20-Kernels (\texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror}) liefert die in \tabref{tab:II_1_experiment} dokumentierten Messwerte. Der dokumentierte Lauf erreicht rund $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) bei $0$ erfassten \texttt{new}-Aufrufen --- ein direkter Beleg daf\"ur, dass strenge \texttt{std::span}-Schnittstellenvertr\"age ohne gew\"ohnliche \texttt{new}-Allokationen im Messbereich arbeiten.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Verifikation der Python- und C++20-Schnittstellenvertr\"age (Seed~0, Laptop Intel Core i5-3340M).}
   \label{tab:II_1_experiment}
@@ -350,8 +351,7 @@ Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als 
   \end{tabularx}
 \end{table}
 
-Der dokumentierte Lauf erreicht rund $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) bei $0$ erfassten \texttt{new}-Aufrufen --- ein direkter Beleg daf\"ur, dass strenge \texttt{std::span}-Schnittstellenvertr\"age ohne gew\"ohnliche \texttt{new}-Allokationen im Messbereich arbeiten.
-
+\FloatBarrier
 % =============================================================================
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:II_1_abschluss}

@@ -124,15 +124,21 @@ Im hybriden Vergleichslauf verschmelzen die nichtlineare Elektrodynamik von \emp
 
 Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH- und Pulssteuerung des \textbf{Portalkrans C13} (Leitbeispiel~5) mit denselben diskreten Abtastvertr\"agen, bevor \kapref{ch:III_11} dessen geschlossene Offset-free-MPC-Regelung entwickelt.
 
-\bookfigure[0.96]{../../figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf}{Ereignisdiskrete Konflikt- und Abtastordnung (\kapref{ch:III_3}, \glref{eq:III_3_hypertime}, \glref{eq:III_3_c09_zoh}): \texttt{HyperTime}-Mikroschrittfolge $(t, m)$ mit Ressourcen-Wartegraph der speisenden Philosophen (C10) sowie C09-Tankpegel $h_1, h_2$ unter st\"uckweise konstanter ZOH-Stellspannung $u(t)$.}{fig:III_03_des_v11}
+\bookfigure[0.92]{../../figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf}{Ereignisdiskrete Konflikt- und Abtastordnung (\kapref{ch:III_3}, \glref{eq:III_3_hypertime}, \glref{eq:III_3_c09_zoh}): \texttt{HyperTime}-Mikroschrittfolge $(t, m)$ mit Ressourcen-Wartegraph der speisenden Philosophen (C10) sowie C09-Tankpegel $h_1, h_2$ unter st\"uckweise konstanter ZOH-Stellspannung $u(t)$.}{fig:III_03_des_v11}
 
+\FloatBarrier
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Superdense-Zeit und Abtastung]{Geometrische Intuition: Superdense-Zeit, Konfliktgraphen und Abtaststabilit\"at}
 \label{sec:III_3_intuition}
 
 \abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Bei~C10 l\"asst sich diese Gleichzeitigkeit als gerichteter Ressourcen-Wartegraph \"uber $(t, m)$ denken: Nur solange der Mikroschritt $m$ Freigaben vor neuen Anforderungen anordnet, bleibt der Graph zyklenfrei. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
 
-\bookfigure[0.96]{../../figures/band3/fig_III_03_argesim_des_hybrid.pdf}{Ereignisdiskrete und hybride Vergleichsergebnisse: C02: produktive L\"aufe auf geraden Palettenzahlen im dargestellten Sweep (oben links), C09 Fuzzy-Zweitankregelung (oben rechts), C10 Speisende Philosophen $P_0 \dots P_4$ (unten links) und C21 Dioden-Faltpunkt im hybriden DAE-Kontext (unten rechts).}{fig:III_03}
+\begin{figure}[hbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../../figures/band3/fig_III_03_argesim_des_hybrid.pdf}
+  \caption{Ereignisdiskrete und hybride Vergleichsergebnisse: C02: produktive L\"aufe auf geraden Palettenzahlen im dargestellten Sweep (oben links), C09 Fuzzy-Zweitankregelung (oben rechts), C10 Speisende Philosophen $P_0 \dots P_4$ (unten links) und C21 Dioden-Faltpunkt im hybriden DAE-Kontext (unten rechts).}
+  \label{fig:III_03}
+\end{figure}
 
 \FloatBarrier
 \needspace{12\baselineskip}
@@ -152,7 +158,7 @@ Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausfl
   \item Maximales Abtastintervall gem\"a{\ss} \glref{eq:III_3_c09_bound} bei geschlossenem P-Regler-Verh\"altnis $\gamma = K / (A_t \alpha) = 2$:
   \[
     T_{\text{ab},\max} = \frac{\ln 3}{0{,}05\,\text{s}^{-1}} \approx \frac{1{,}09861}{0{,}05} = 21{,}97\,\text{s}.
-  \]
+  \]\nopagebreak
   Bei kleineren Abtastzeiten ($T_{\text{ab}} \le 1\,\text{s}$) bleibt der Regler weit innerhalb der Stabilit\"atsgrenze; bei $T_{\text{ab}} > 21{,}97\,\text{s}$ \"ubersteuert jeder Schaltzyklus.
 \end{enumerate}
 \end{rechenbeispiel}
@@ -275,11 +281,11 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
 \label{sec:III_3_grenzen}
 
 \begin{fehlerquelle}[Vier verbreitete Fehlermuster in DES- und Hybridmodellen]
-\begin{enumerate}
+\begin{enumerate}[itemsep=2pt]
   \item \textbf{Unbestimmte Gleichzeitigkeit}: Fehlt ein expliziter Mikrozeit-Index $m$ in $(t, m)$, h\"angt das Ergebnis bei C02, C08 oder C10 von zuf\"alligen Einf\"ugereihenfolgen der Heap-Datenstruktur ab.
   \item \textbf{Zu wenige stochastische Replikationen}: Einzelne L\"aufe bei C06 oder C16 t\"auschen Scheinkorrelationen vor; erst definierte Konfidenzintervalle oder Hoeffding-Schranken trennen Signale von Rauschen.
-  \item \textbf{Versteckte Abtastinstabilit\"at in Hybridreglern}: Wird die Abtastzeit $T_{\text{ab}}$ in C09 ohne Bezug zur schnellsten Streckenzeitkonstante gew\"ahlt, schaukelt sich der \mbox{Fuzzy-Regler} auf; im lokalen P/ZOH-Modell kann ein zu gro{\ss}es $T_{\text{ab}}$ selbst bei exakter ODE-Integration Instabilit\"at ausl\"osen.
-  \item \textbf{Fehlende Konservierungspr\"ufung}: In C14 und C20 bleiben Programmierfehler in Pufferabg\"angen unentdeckt, wenn keine Gesamtzahl-Invariante nach jedem Ereignis mitl\"auft.
+  \item \textbf{Versteckte Abtastinstabilit\"at in Hybridreglern}: Wird $T_{\text{ab}}$ in C09 ohne Bezug zur Streckenzeitkonstante gew\"ahlt, schaukelt sich der Regler im P/ZOH-Modell selbst bei exakter ODE-Integration auf.
+  \item \textbf{Fehlende Konservierungspr\"ufung}: In C14 und C20 bleiben Fehler in Pufferabg\"angen unentdeckt, wenn keine Gesamtzahl-Invariante nach jedem Ereignis mitl\"auft.
 \end{enumerate}
 \end{fehlerquelle}
 

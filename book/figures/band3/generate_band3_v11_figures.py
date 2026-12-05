@@ -267,19 +267,21 @@ class DiagramCanvas:
         badge: str | None = None,
         title_size: float = 16.5,
         body_size: float = 16.0,
+        badge_dx: float = 0.0,
+        badge_dy: float = 0.0,
     ) -> tuple[float, float, float, float]:
         stroke, fill = ROLE_COLORS[role]
         self.rects.append(RectItem(x, y, w, h, fill=fill, stroke=stroke, lw=2.0, rx=9.0, dashed=dashed, z=2))
         if badge:
             stroke, fill = ROLE_COLORS[role]
             bw = max(62.0, len(badge) * 12.2 + 24.0)
-            px = x + w - bw - 6
-            py = y - 12
+            px = x + w - bw - 6 + badge_dx
+            py = y - 12 + badge_dy
             ph_b = 24.0
             self.rects.append(RectItem(px, py, bw, ph_b, fill="#FFFFFF", stroke=stroke, lw=1.4, rx=5.5, z=4))
             self.add_text(
                 px + bw / 2.0,
-                y,
+                y + badge_dy,
                 badge,
                 size=16.0,
                 bold=True,
@@ -894,20 +896,20 @@ def build_fno_arch() -> DiagramCanvas:
     dc.add_arrow(180, 227, 212, 227, role="ink")
 
     # Spectral branch (top) + 1x1 Skip branch (middle-right, clear of row 2)
-    dc.add_box(384, 126, 132, 74, "2D rfft2", ("(B, c_h, H, W_f)", "W_f = 7"), role="green", badge="FIX")
-    dc.add_box(544, 126, 174, 74, "Zwei-Ecken R1, R2", ("[:6,:6] & [-6:,:6]", "k1=6, k2=6: Null"), role="orange", badge="TRAIN")
-    dc.add_box(746, 126, 126, 74, "irfft2", ("(B, c_h, H, W)", "reell"), role="green", badge="FIX")
-    dc.add_box(494, 218, 196, 78, "Lokaler Skip W_l", ("1x1 Conv2d", "Gleichanteil / Rand"), role="orange", dashed=True, badge="SKIP")
+    dc.add_box(384, 134, 132, 78, "2D rfft2", ("(B, c_h, H, W_f)", "W_f = 7"), role="green", badge="FIX", badge_dx=2.0, badge_dy=-8.0)
+    dc.add_box(544, 134, 174, 78, "Zwei-Ecken R1, R2", ("[:6,:6] & [-6:,:6]", "k1=6, k2=6: Null"), role="orange", badge="TRAIN", badge_dx=2.0, badge_dy=-8.0)
+    dc.add_box(746, 134, 126, 78, "irfft2", ("(B, c_h, H, W)", "reell"), role="green", badge="FIX", badge_dx=2.0, badge_dy=-8.0)
+    dc.add_box(494, 222, 196, 76, "Lokaler Skip W_l", ("1x1 Conv2d", "Gleichanteil / Rand"), role="orange", dashed=True, badge="SKIP")
 
-    dc.add_polyline([(348, 212), (366, 212), (366, 163), (384, 163)], role="ink", arrow_end=True)
-    dc.add_arrow(516, 163, 544, 163, role="ink")
-    dc.add_arrow(718, 163, 746, 163, role="ink")
-    dc.add_polyline([(348, 244), (366, 244), (366, 257), (494, 257)], role="orange", dashed=True, arrow_end=True)
+    dc.add_polyline([(348, 212), (366, 212), (366, 173), (384, 173)], role="ink", arrow_end=True)
+    dc.add_arrow(516, 173, 544, 173, role="ink")
+    dc.add_arrow(718, 173, 746, 173, role="ink")
+    dc.add_polyline([(348, 244), (366, 244), (366, 260), (494, 260)], role="orange", dashed=True, arrow_end=True)
 
     # Sum + MLP + Residual + GELU + Projection
     dc.add_circle(896, 228, 22, label="+", role="green")
-    dc.add_polyline([(872, 163), (896, 163), (896, 206)], role="ink", arrow_end=True)
-    dc.add_polyline([(690, 257), (896, 257), (896, 250)], role="orange", dashed=True, arrow_end=True)
+    dc.add_polyline([(872, 173), (896, 173), (896, 206)], role="ink", arrow_end=True)
+    dc.add_polyline([(690, 260), (896, 260), (896, 250)], role="orange", dashed=True, arrow_end=True)
 
     # Second row inside main lane: MLP+Residual GELU -> Proj Q & Spectral corner inset
     dc.add_box(40, 340, 248, 80, "2D-Halbraum W_f = 7", ("m1=6, m2=6 (14.400 Param.)", "Konjugiert-Symmetrie"), role="amber", badge="INSET")

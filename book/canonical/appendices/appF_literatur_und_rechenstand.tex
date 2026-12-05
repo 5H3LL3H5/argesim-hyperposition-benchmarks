@@ -32,14 +32,14 @@ Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden re
   \caption{Verbindliche Software- und Publikations-Toolchains der kanonischen Ausgabe.}
   \label{tab:appF_toolchains}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}p{3.4cm}p{4.3cm}X@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Komponente} & \textbf{Version / Umgebung} & \textbf{Verantwortung und Vertrag} \\
     \midrule
     Kernpaket (\texttt{argesim\_benchmarks}, \texttt{nsa\_devs}) & Python~$\ge 3{,}10$ (Stdlib; gepr\"uft unter 3.14.7) & Null Drittanbieter-Laufzeitabh\"angigkeiten; optionale \texttt{numpy 2.4.6} / \texttt{scipy 1.17.1}-Erweiterungen gekapselt \\
     SciML-Umgebung (\texttt{ops-venv312}) & Python~3.12.12, \texttt{torch 2.8.0+cpu}, \texttt{neuralop 2.0.0} & Gate~4 (\texttt{scientific}); reine PyTorch-Referenzen f\"ur \texttt{SFNO}, \texttt{LocalNO}, \texttt{UQNO}, \texttt{CoDA-NO} \\
     C++20-Kernels & \texttt{g++ -std=c++20 -O2 -Wall \mbox{-Wextra} -Werror} & \texttt{cavity\_d2q9.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp} \\
-    Buch-Container & \texttt{argesim-book-toolchain:trixie} & XeLaTeX, BibTeX, \texttt{xdvipdfmx}, Noto Serif / Sans Display, DejaVu Sans Mono, Latin Modern Math, \texttt{PyMuPDF 1.26.6} \\
+    Buch-Container & \texttt{argesim-book-toolchain:\allowbreak trixie} & XeLaTeX, BibTeX, \texttt{xdvipdfmx}, Noto Serif / Sans Display, DejaVu Sans Mono, Latin Modern Math, \texttt{PyMuPDF 1.26.6} \\
     Publikationspr\"ufung & \texttt{book/build/build\_books.py} & 0 XeLaTeX-/BibTeX-Warnungen, 0 fehlende Zeichen, NFC-Textpr\"ufung, MediaBox-Grenzen, deterministische PDF-IDs \\
     \bottomrule
   \end{tabularx}

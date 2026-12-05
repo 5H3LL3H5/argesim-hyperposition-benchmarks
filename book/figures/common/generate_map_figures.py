@@ -14,6 +14,7 @@ The script also writes:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -533,7 +534,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     columns = (
         {
             "x": 0.008,
-            "w": 0.296,
+            "w": 0.288,
             "header": "Band I: Physik & Mathe",
             "sub": "Stufen 1-6 | Modell & Analysis",
             "color": PALETTE["blue"],
@@ -544,8 +545,8 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             "cards": spec.band1_cards,
         },
         {
-            "x": 0.352,
-            "w": 0.296,
+            "x": 0.356,
+            "w": 0.288,
             "header": "Band II: Algorithmen & Code",
             "sub": "Stufen 7-10 | Solver & Tests",
             "color": PALETTE["orange"],
@@ -556,8 +557,8 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             "cards": spec.band2_cards,
         },
         {
-            "x": 0.696,
-            "w": 0.296,
+            "x": 0.704,
+            "w": 0.288,
             "header": "Band III: Studien & Praxis",
             "sub": "Stufen 11-14 | Vergleich & Ziel",
             "color": PALETTE["green"],
@@ -640,7 +641,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             rounding=0.007,
             zorder=3,
         )
-        anchor_wrapped = textwrap.fill(col["anchors"], width=25, break_long_words=False, break_on_hyphens=False)
+        anchor_wrapped = textwrap.fill(col["anchors"], width=24, break_long_words=False, break_on_hyphens=False)
         ax.text(
             x0 + w / 2.0,
             anchor_y + anchor_h / 2.0,
@@ -678,14 +679,14 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
                 cy + card_h - 0.011,
                 card_title,
                 transform=ax.transAxes,
-                fontsize=7.9,
+                fontsize=7.5,
                 fontweight="bold",
                 color=col["text_color"],
                 ha="left",
                 va="top",
                 zorder=4,
             )
-            wrapped = textwrap.fill(card_body, width=26, break_long_words=False, break_on_hyphens=False)
+            wrapped = textwrap.fill(card_body, width=25, break_long_words=False, break_on_hyphens=False)
             ax.text(
                 x0 + 0.018,
                 cy + card_h - 0.038,
@@ -701,8 +702,8 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
 
     # 3. Inter-volume transition arrows (clean horizontal pills in gap)
     transitions = (
-        (0.305, 0.351, spec.transition_12),
-        (0.649, 0.695, spec.transition_23),
+        (0.298, 0.354, spec.transition_12),
+        (0.646, 0.702, spec.transition_23),
     )
     for x_start, x_end, label in transitions:
         arrow = FancyArrowPatch(
@@ -716,11 +717,12 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         )
         ax.add_patch(arrow)
         xm = 0.5 * (x_start + x_end)
+        pill_w = min(0.056, max(0.044, 0.0076 * len(label) + 0.011))
         _draw_box(
             ax,
-            xm - 0.0245,
+            xm - pill_w / 2.0,
             0.585,
-            0.049,
+            pill_w,
             0.036,
             facecolor="#FFFFFF",
             edgecolor=PALETTE["navy"],
@@ -733,7 +735,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             0.603,
             label,
             transform=ax.transAxes,
-            fontsize=6.5,
+            fontsize=6.2,
             fontweight="bold",
             color=PALETTE["navy"],
             ha="center",
@@ -829,7 +831,26 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         rounding=0.009,
         zorder=2,
     )
-    wrapped_variant = textwrap.fill(spec.variants_note, width=88, break_long_words=False, break_on_hyphens=False)
+    def _visual_len(token: str) -> int:
+        # Mathtext delimiters ($...$) and braces do not occupy glyph width.
+        return len(re.sub(r"[$^{}\\]", "", token))
+
+    lines_var: list[str] = []
+    cur_words: list[str] = []
+    cur_len = 0
+    for word in spec.variants_note.split():
+        wlen = _visual_len(word)
+        add_len = wlen if not cur_words else wlen + 1
+        if cur_words and cur_len + add_len > 90:
+            lines_var.append(" ".join(cur_words))
+            cur_words = [word]
+            cur_len = wlen
+        else:
+            cur_words.append(word)
+            cur_len += add_len
+    if cur_words:
+        lines_var.append(" ".join(cur_words))
+    wrapped_variant = "\n".join(lines_var)
     ax.text(
         0.018,
         0.065,
@@ -864,7 +885,22 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--figures-only",
+        action="store_true",
+        help="Regenerate SVG/PDF figures only without modifying CSV registry or manifest/registry JSON.",
+    )
+    parser.add_argument(
+        "--only",
+        nargs="*",
+        default=None,
+        help="Optional subset of figure_id or example_id (e.g. fig_LB_03_map LB-05).",
+    )
+    args = parser.parse_args(argv)
+    only_set = set(args.only) if args.only else None
+
     git_commit = _git_commit()
     csv_rows: list[dict[str, str]] = []
     manifest_records: list[dict[str, Any]] = []
@@ -872,6 +908,8 @@ def main() -> int:
     summaries: dict[str, Any] = {}
 
     for spec in MAP_SPECS:
+        if only_set is not None and spec.figure_id not in only_set and spec.example_id not in only_set:
+            continue
         lb_json = LEITBEISPIEL_DIR / f"{spec.example_id}.json"
         lb_payload = common.read_json_ascii(lb_json)
         lb_errs = common.validate_leitbeispiel_spec(lb_payload, source=lb_json.name)
@@ -950,47 +988,48 @@ def main() -> int:
             "pdf_sha256": rendered["pdf_sha256"],
         }
 
-    csv_columns = [
-        "figure_id",
-        "generator_script",
-        "input_data_paths",
-        "traceability_id",
-        "band",
-        "chapter",
-        "print_width_pt",
-        "print_height_pt",
-        "visual_check_status",
-        "legacy_migrated_ids",
-        "superseded_note",
-    ]
-    with BAND0_CSV_PATH.open("w", encoding="ascii", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=csv_columns, lineterminator="\n")
-        writer.writeheader()
-        for row in csv_rows:
-            writer.writerow(row)
+    if not args.figures_only:
+        csv_columns = [
+            "figure_id",
+            "generator_script",
+            "input_data_paths",
+            "traceability_id",
+            "band",
+            "chapter",
+            "print_width_pt",
+            "print_height_pt",
+            "visual_check_status",
+            "legacy_migrated_ids",
+            "superseded_note",
+        ]
+        with BAND0_CSV_PATH.open("w", encoding="ascii", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=csv_columns, lineterminator="\n")
+            writer.writeheader()
+            for row in csv_rows:
+                writer.writerow(row)
 
-    manifest_payload = {
-        "schema_version": "1.0",
-        "generated_utc": VERIFIED_UTC,
-        "records": manifest_records,
-    }
-    common.write_json_ascii(MANIFEST_PATH, manifest_payload)
-
-    valid_recs, reg_errs = common.validate_figure_registry(
-        {"figures": v11_records},
-        source="learning_maps_registry.json",
-    )
-    if reg_errs or len(valid_recs) != 9:
-        raise RuntimeError(f"Invalid 12-field learning_maps_registry: {reg_errs}")
-    common.write_json_ascii(
-        LEARNING_MAPS_REGISTRY_PATH,
-        {
+        manifest_payload = {
             "schema_version": "1.0",
             "generated_utc": VERIFIED_UTC,
-            "work_package": "WP-M9-01",
-            "figures": v11_records,
-        },
-    )
+            "records": manifest_records,
+        }
+        common.write_json_ascii(MANIFEST_PATH, manifest_payload)
+
+        valid_recs, reg_errs = common.validate_figure_registry(
+            {"figures": v11_records},
+            source="learning_maps_registry.json",
+        )
+        if reg_errs or len(valid_recs) != 9:
+            raise RuntimeError(f"Invalid 12-field learning_maps_registry: {reg_errs}")
+        common.write_json_ascii(
+            LEARNING_MAPS_REGISTRY_PATH,
+            {
+                "schema_version": "1.0",
+                "generated_utc": VERIFIED_UTC,
+                "work_package": "WP-M9-01",
+                "figures": v11_records,
+            },
+        )
 
     print(json.dumps(summaries, indent=2, sort_keys=True))
     return 0

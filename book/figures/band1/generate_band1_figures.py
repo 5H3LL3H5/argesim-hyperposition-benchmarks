@@ -1784,16 +1784,19 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
 
     # Panel B: Energy drift relative to m*g*l (E0 = 0 J)
     e_scale = g_acc * length
+    rel_e_rk4 = e_rk4 / e_scale
+    rel_e_baum = e_baum / e_scale
+    rel_e_rat = e_rat / e_scale
     ax_b.plot(
         res_rk4.times,
-        e_rk4 / e_scale,
+        rel_e_rk4,
         color=PALETTE["blue"],
         lw=1.5,
-        label="Index-1 RK4 (Dissipation)",
+        label="Index-1 RK4 (Energiedrift)",
     )
     ax_b.plot(
         res_baum.times,
-        e_baum / e_scale,
+        rel_e_baum,
         color=PALETTE["amber"],
         lw=1.5,
         ls="--",
@@ -1801,7 +1804,7 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     )
     ax_b.plot(
         res_rattle.times,
-        e_rat / e_scale,
+        rel_e_rat,
         color=PALETTE["green"],
         lw=1.4,
         label="RATTLE (keine s\u00e4kulare Drift)",
@@ -1811,7 +1814,8 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_xlabel("Zeit $t$ [s]")
     ax_b.set_ylabel("Normierte Energiedrift [-]")
     ax_b.set_xlim(0.0, t_end)
-    ax_b.set_ylim(-0.025, 0.012)
+    e_max = max(float(np.max(rel_e_rk4)), float(np.max(rel_e_baum)), float(np.max(rel_e_rat)))
+    ax_b.set_ylim(-0.025, max(0.016, round(e_max * 1.25, 3)))
     _place_external_legend(ax_b, ncol=1, fontsize=6.8, y_anchor=-0.34)
     format_de_axis(ax_b)
 

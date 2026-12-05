@@ -236,7 +236,7 @@ folgt mit den beiden $\mathcal{O}(\varepsilon^1)$-Euler-Relationen bei kleinem $
     + \partial_{1,\gamma}\bigl(\csound^2\rho(u_\alpha\delta_{\beta\gamma} + u_\beta\delta_{\alpha\gamma} + u_\gamma\delta_{\alpha\beta})\bigr)\Bigr] \\
   &= -\tauL \csound^2 \rho \left(\partial_{1,\alpha} u_\beta + \partial_{1,\beta} u_\alpha\right),
 \end{align*}
-da sich $-\csound^2\delta_{\alpha\beta}\partial_{1,\gamma}(\rho u_\gamma)$ sowie die quadratischen Advektionsterme aus $\partial_{t_1}(\rho u_\alpha u_\beta) = u_\alpha\partial_{t_1}(\rho u_\beta) + u_\beta\partial_{t_1}(\rho u_\alpha) - u_\alpha u_\beta\partial_{t_1}\rho$ exakt gegen die Produkt- und Druckgradiententerme der r\"aumlichen Divergenz wegheben.
+da sich $-\csound^2\delta_{\alpha\beta}\partial_{1,\gamma}(\rho u_\gamma)$ sowie die Advektionsterme aus $\partial_{t_1}(\rho u_\alpha u_\beta) = u_\alpha\partial_{t_1}(\rho u_\beta) + u_\beta\partial_{t_1}(\rho u_\alpha) - u_\alpha u_\beta\partial_{t_1}\rho$ gegen die Produkt- und Druckterme der r\"aumlichen Divergenz wegheben.
 Multiplikation mit dem Vorfaktor $-(1 - \frac{1}{2\tauL})$ liefert im Impulssatz den viskosen Spannungstensor
 \[
   \sigma'_{\alpha\beta} = \rho \csound^2 \left(\tauL - \frac{1}{2}\right)\left(\partial_\alpha u_\beta + \partial_\beta u_\alpha\right),
@@ -306,7 +306,7 @@ Ein historisch verbreiteter Lehrbuch- und Benchmark-Fehler setzt am oberen Decke
 
 \bookfigure[0.96]{../../figures/band2/fig_II_11_d2q9_collide_stream_bc_v11.pdf}{D2Q9-BGK-Zyklus und Wandrandbedingungen (\glref{eq:II_11_bgk_collision}, \glref{eq:II_11_ladd_bb}, \glref{eq:II_11_zouhe_f4}--\glref{eq:II_11_zouhe_f8}). \textbf{A:}~Lokale Kollision mit anschlie{\ss}endem Streaming-Zyklus entlang der neun Gitterrichtungen. \textbf{B:}~Halbweg-Bounce-Back mit Ladd-Korrektur an ruhender bzw.\ bewegter Wand. \textbf{C:}~Knotenzentrierte Zou--He-Schlie{\ss}ung der unbekannten Populationen am bewegten Norddeckel.}{fig:II_11_cycle_bc_v11}
 
-\bookfigure[0.96]{../../figures/band2/fig_II_11b_lbm_cavity_couette_v11.pdf}{Str\"omungsfelder des D2Q9-LBM-Solvers (\texttt{cp2\_task2\_lid\_driven\_cavity}, $\Rey=100$, Bounce-Back). \textbf{A:}~2D-Kavit\"atsstr\"omung $\abs{\vec{u}}/U_0$ ($N=21$, $400$~Schritte). \textbf{B:}~Lineares Couette-Profil und Gittercharakteristik als analytische Referenzpr\"ufung.}{fig:II_11b_cavity_v11}
+\bookfigure[0.96]{../../figures/band2/fig_II_11b_lbm_cavity_couette_v11.pdf}{Str\"omungsfelder des D2Q9-LBM-Solvers (\texttt{cp2\_task2\_lid\_driven\_cavity}, $\Rey=100$, Bounce-Back). \textbf{A:}~2D-Kavit\"atsstr\"omung mit normierter Farbskala $\abs{\vec{u}}/U_0$ ($N=21$, $400$~Schritte). \textbf{B:}~Lineares Couette-Profil und Gittercharakteristik als analytische Referenzpr\"ufung.}{fig:II_11b_cavity_v11}
 
 \bookfigure[0.96]{../../figures/band2/fig_II_11_lbm_d2q9.pdf}{D2Q9-Diskretisierungsstern und Massenerhaltung\\(\texttt{cp2\_parallel\_and\_distributed.py}). \textbf{A:}~Neun diskrete Geschwindigkeitsrichtungen $\vec{c}_0 \dots \vec{c}_8$ mit Gittergewichten $w_i$. \textbf{B:}~Massenbilanz einer geschlossenen Kavit\"at ($N = 21$, $\Rey = 100$) unter konservativer Bounce-Back-Behandlung (Half-Way Bounce-Back mit Ladd-Korrektur) gegen\"uber der fehlerhaften Gleichgewichtsrandbedingung.}{fig:II_11}
 
@@ -384,7 +384,7 @@ Eine Mikrofluidik-Kavit\"at der Kantenl\"ange $H = 10\,\mathrm{mm}$ sei mit Wass
     \mathrm{Ma} = \frac{U_L}{\csound} = \sqrt{3}\cdot 0{,}05 \approx 0{,}0866 \ll 0{,}3.
   \]
   Die Inkompressibilit\"atsbedingung $\mathcal{O}(\mathrm{Ma}^2) \approx 0{,}75\,\%$ ist sicher erf\"ullt.
-  \needspace{11\baselineskip}
+  \needspace{6\baselineskip}
   \item \emph{Gitterviskosit\"at und Relaxationsparameter} (mit $L = N = 100$):
   \[
     \nuL = \frac{U_L \, L}{\mathrm{Re}} = \frac{0{,}05 \cdot 100}{100} = 0{,}05,
