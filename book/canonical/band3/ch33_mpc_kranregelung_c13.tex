@@ -304,7 +304,7 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
   \bottomrule
 \end{tabularx}
 \end{center}
-Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\max\abs{u} \le 160{,}0\,\unit{N}$, $\max\abs{\Delta u} \le 40{,}0\,\unit{N/Takt}$). Zudem best\"atigt das \textbf{thermische 1D-POD-Galerkin-MPC} (\texttt{n\_int=15} $\to$ \texttt{r=4}, $99{,}959\,\%$ Energie) trotz unbekannter innerer W\"armequelle einen Endwert von $0{,}61247$ gegen\"uber dem Zielwert $0{,}60$ (End-Offset $0{,}01247$) bei exakter Einhaltung von $u \in [0, 2]$.
+Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\max\abs{u} \le 160{,}0\,\unit{N}$, $\max\abs{\Delta u} \le 40{,}0\,\unit{N/Takt}$). Zudem best\"atigt das \textbf{thermische 1D-POD-Galerkin-MPC} (\texttt{n\_int=15} $\to$ \texttt{r=4}, $99{,}959\,\%$ Energie) trotz unbekannter innerer W\"armequelle einen Endwert von $0{,}61247$ gegen\"uber dem Zielwert $0{,}60$ (End-Offset $0{,}01247$) bei exakter Einhaltung von $u \in [0, 2]$. Die schrittweise Erarbeitung von ZOH-Pr\"adiktion, KKT-Kondensierung und gleitendem Horizont vertieft das Mini-Experiment \texttt{labs/\_mini\_experiments/me18\_mpc\_receding\_horizon/}.
 \end{laborbox}
 
 % =============================================================================

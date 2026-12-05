@@ -209,6 +209,9 @@ def compute_scaling_metrics(
 \end{lstlisting}
 \end{algorithmus}
 
+\noindent
+Die Vertragsdatenklasse \texttt{HostTopology} stellt die Attribute \texttt{physical\_cores} und \texttt{logical\_cpus} bereit; \texttt{classify\_worker\_mode(worker\_count, topology)} unterscheidet anhand dieser Kerngrenzen zwischen physischen Kernen und SMT-\"Uberbelegung, und \texttt{ScalingMetrics} b\"undelt die neun zur\"uckgegebenen Felder (\texttt{workers}, \texttt{worker\_mode}, \texttt{scaling\_type}, \texttt{serial\_seconds}, \texttt{parallel\_seconds}, \texttt{speedup}, \texttt{efficiency}, \texttt{karp\_flatt\_fe}, \texttt{negative\_speedup}).
+
 % ------------------------------------------------------------------
 % LEVEL E: Handrechenbeispiele
 % ------------------------------------------------------------------
@@ -390,7 +393,7 @@ Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Ko
 \end{enumerate}
 
 \begin{laborbox}[Skalierungs- und Revisionspr\"ufung (\texttt{m3\_perf\_scaling\_study.json}, \texttt{labs/messplanung}, \texttt{labs/revisionspruefung})]
-Alle in \tabref{tab:II_12_m3_scaling} dargestellten Hardware-L\"aufe stammen unmittelbar aus \texttt{argesim\_\allowbreak benchmarks/\allowbreak experiments/\allowbreak perf\_\allowbreak scaling.py} und \texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak data/\allowbreak m3\_\allowbreak perf\_\allowbreak scaling\_\allowbreak study.json} (Regressionstests in \texttt{tests/\allowbreak test\_\allowbreak labs\_\allowbreak contract.py} [\texttt{Scaling\allowbreak And\allowbreak Topology\allowbreak Tests}], \texttt{tests/\allowbreak test\_\allowbreak parallel\_\allowbreak runtime.py}, \texttt{tests/\allowbreak test\_\allowbreak performance.py} und \texttt{tests/\allowbreak test\_\allowbreak verif\_\allowbreak calendars\_\allowbreak pdes.py}). Die Praktika \texttt{labs/\allowbreak messplanung} und \texttt{labs/\allowbreak revisionspruefung} (\volref[Kap.~III.1]{III}{ch:III_1}, \volref[Abschn.~III.5]{III}{ch:III_5}) dienen zur eigenst\"andigen Wiederholung dieser Strong-/Weak-Scaling- und AoS/SoA-Protokolle.
+Alle in \tabref{tab:II_12_m3_scaling} dargestellten Hardware-L\"aufe stammen unmittelbar aus \texttt{argesim\_\allowbreak benchmarks/\allowbreak experiments/\allowbreak perf\_\allowbreak scaling.py} und \texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak data/\allowbreak m3\_\allowbreak perf\_\allowbreak scaling\_\allowbreak study.json} (Regressionstests in \texttt{tests/\allowbreak test\_\allowbreak labs\_\allowbreak contract.py} [\texttt{Scaling\allowbreak And\allowbreak Topology\allowbreak Tests}], \texttt{tests/\allowbreak test\_\allowbreak parallel\_\allowbreak runtime.py}, \texttt{tests/\allowbreak test\_\allowbreak performance.py} und \texttt{tests/\allowbreak test\_\allowbreak verif\_\allowbreak calendars\_\allowbreak pdes.py}). Die Praktika \texttt{labs/\allowbreak messplanung} und \texttt{labs/\allowbreak revisionspruefung} (\volref[Kap.~III.1]{III}{ch:III_1}, \volref[Abschn.~III.5]{III}{ch:III_5}) dienen zur eigenst\"andigen Wiederholung dieser Strong-/Weak-Scaling- und AoS/SoA-Protokolle; negative Speedups und Cacheline-False-Sharing demonstriert kompakt \texttt{labs/\allowbreak \_mini\_experiments/\allowbreak me11\_negative\_speedups\_false\_sharing/}.
 \end{laborbox}
 
 % ------------------------------------------------------------------

@@ -460,7 +460,7 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
 \label{sec:I_5_software}
 
 \begin{laborbox}[Rechenlabor zu Kapitel~I.5]
-Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{argesim\_benchmarks/solvers/explicit.py}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{labs/core\_bachelor/experiments/rk4\_vertrag.py}.
+Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{argesim\_benchmarks/solvers/explicit.py}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{labs/core\_bachelor/experiments/rk4\_vertrag.py}; kompakte Einzelversuche zum Energiewachstum des Euler-Verfahrens sowie zur Konvergenzordnung von Runge--Kutta-Verfahren bieten die Mini-Experimente \texttt{labs/\_mini\_experiments/me01\_euler\_energy\_growth/} und \texttt{labs/\_mini\_experiments/me02\_rk\_convergence\_order/}.
 \end{laborbox}
 
 Das folgende eigenst\"andige Skript stellt eine reine Standardbibliothek-Implementierung von Heun bereit und nutzt \texttt{solve\_ivp} aus \texttt{argesim\_benchmarks.runtime} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.

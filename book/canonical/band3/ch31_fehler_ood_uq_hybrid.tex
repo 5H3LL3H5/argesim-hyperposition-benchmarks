@@ -114,9 +114,9 @@ Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bl
 \begin{enumerate}
   \item \textbf{Physikalische Basis plus lernbares Residuum:}
   $\hat{u}_{\mathrm{hyb}}(x) = \opG_{\mathrm{phys}}(x) + \gamma_{\mathrm{res}}\,\mathcal{R}_\theta(x)$, sodass bei $\mathcal{R}_\theta = 0$ stets das gepr\"ufte Grundmodell (\texttt{Strang-FD} oder exakter Wellenschritt) reproduziert wird.
-  \item \textbf{Spektral-energetischer OOD-Detektor und gewichtete \"Uberblendung ($0 < \tau_1 < \tau_2$):} Aus Energieverschiebung $\Delta E$ und Hochfrequenzverschiebung $\Delta \mathrm{HF}$ gegen\"uber dem kalibrierten Trainingsmittel bildet der L\"oser den Score
+  \item \textbf{Spektral-energetischer OOD-Detektor und gewichtete \"Uberblendung ($0 < \tau_1 < \tau_2$):} Aus Energieverschiebung $\Delta E$ und dem Hochfrequenzenergie-Anteil $\mathrm{HF}(x; k_{\mathrm{cut}})$ oberhalb der parametrischen Modengrenze $k_{\mathrm{cut}}$ (kalibriert am Trainingsband) gegen\"uber dem Trainingsmittel bildet der L\"oser den Score
   \begin{equation}
-    \oodscore(x) = \frac{\abs{\mathrm{RMS}(x) - \bar{e}_{\mathrm{tr}}}}{\max(\bar{e}_{\mathrm{tr}}, 10^{-6})} + 4\,\abs{\mathrm{HF}(x) - \mathrm{HF}_{\mathrm{tr}}},
+    \oodscore(x; k_{\mathrm{cut}}) = \frac{\abs{\mathrm{RMS}(x) - \bar{e}_{\mathrm{tr}}}}{\max(\bar{e}_{\mathrm{tr}}, 10^{-6})} + 4\,\abs{\mathrm{HF}(x; k_{\mathrm{cut}}) - \mathrm{HF}_{\mathrm{tr}}},
     \label{eq:III_9_ood_score}
   \end{equation}
   und mischt das Hybridergebnis \"uber ein Gewicht $\blendalpha(\oodscore) \in [0, 1]$ mit dem zuverl\"assigen R\"uckfall-Solver $\opG_{\mathrm{fb}}(x)$:

@@ -121,7 +121,7 @@ Im geregelten Betrieb (\texttt{C13Controller} und \texttt{c13\_controlled\_study
 
 \begin{algorithmus}[Hybride ZOH-Taktung mit Brems-Timer und Randereignis (\texttt{C13Controller})]
 \label{alg:II_5_c13_zoh}
-\textbf{Eingabe:} Anfangszustand $\statevec{y}_0$, Taktzeit $\dt = 0{,}1\unit{s}$, Horizont $\tend = 60\unit{s}$, Schranken $\texttt{ForceMax} = 160\unit{N}$, $[\texttt{MinPos}, \texttt{MaxPos}] = [-5{,}0;\, 5{,}0]\unit{m}$, $\texttt{BrakeCondition} = 0{,}01\unit{N}$, $\texttt{BrakeTimeout} = 3{,}0\unit{s}$, Option \texttt{continuous\_guard}.\\
+\textbf{Eingabe:} Anfangszustand $\statevec{y}_0$, Taktzeit $\dt = 0{,}1\unit{s}$, Horizont $\tend = 60\unit{s}$, Schranken $\texttt{ForceMax} = 160\unit{N}$, $[\texttt{MinPos}, \texttt{MaxPos}] = [-5{,}0;\, 5{,}0]\unit{m}$, $\texttt{BrakeCondition} = 0{,}01\unit{N}$, $\texttt{BrakeTimeout} = 3{,}0\unit{s}$, diskrete Beobachter-/Reglerparameter $(\mat{M}_{\mathrm{obs}}, \statevec{D}, \statevec{B}, \statevec{H}, V)$ samt Vorgabeprofilen $(x_{\mathrm{soll}}, f_d)$ (symbolisch \"ubergeben), Option \texttt{continuous\_guard}.\\
 \textbf{Ausgabe:} St\"uckweise glatte Bahn $\statevec{y}(t_k)$ sowie Schaltprotokolle (\texttt{brake\_active}, \texttt{emergency\_mode}).
 \begin{enumerate}
   \item Initialisiere $\statevec{y} \leftarrow \statevec{y}_0$, Beobachter $\statevec{q} \leftarrow \zero$, $f_{c,\mathrm{soll}} \leftarrow 0$, $n_{\mathrm{small}} \leftarrow 0$, $\texttt{brake} \leftarrow \mathrm{false}$, $\texttt{emerg} \leftarrow \mathrm{false}$.

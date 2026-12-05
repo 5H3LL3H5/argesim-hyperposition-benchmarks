@@ -360,7 +360,7 @@ print(f"Reversibility err: dq={math.dist(qr, q0):.3e}, dv={math.dist(vr, v0):.3e
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: DAE-Bindungen, singul\"are St\"orung und RATTLE-Phase]
-Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_pendel.py} verifiziert vier unabh\"angige Pr\"ufaufgaben (sowie vertiefte DAE-Tests in \texttt{labs/revisionspruefung/}, \texttt{tests/test\_dae.py} und \texttt{tests/test\_verif\_m2\_solvers.py}):
+Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_pendel.py} verifiziert vier unabh\"angige Pr\"ufaufgaben (sowie vertiefte DAE-Tests in \texttt{labs/revisionspruefung/}, \texttt{tests/test\_dae.py}, \texttt{tests/test\_verif\_m2\_solvers.py} und das gezielte Drift-/RATTLE-Mini-Experiment \texttt{labs/\_mini\_experiments/me06\_dae\_constraint\_drift/}):
 \begin{enumerate}
   \item \textbf{RC-DAE:} Exakte R\"uckw\"arts-Euler-L\"osung ($U_1 = 0{,}238095238\,\unit{V}$, $I_1 = 2{,}380952381\,\unit{mA}$) gepr\"uft bis auf wenige ULPs.
   \item \textbf{Kraftfreier Rotor (\texttt{rattle}):} Bei $\ell = 1\,\unit{m}$, $\abs{\statevec{v}} = 1\,\unit{m/s}$ bis $T = 1\,\unit{s}$ bleiben $\abs{\norm{\statevec{q}} - 1} \le 8\,\macheps$ und $\abs{\statevec{q}\transpose \statevec{v}} \le 16\,\macheps$. Der Phasenfehler betr\"agt bei $\hstep = 0{,}1\,\unit{s}$ exakt $+0{,}00167421\,\unit{rad}$ (Budget $0{,}00169198\,\unit{rad}$) und sinkt bei $\hstep = 0{,}05\,\unit{s}$ auf $+0{,}00041714\,\unit{rad}$ --- ein Verh\"altnis von $4{,}014 \approx 2^2$, das die quadratische Konvergenzordnung belegt!
