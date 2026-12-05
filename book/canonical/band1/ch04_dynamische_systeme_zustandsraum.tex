@@ -123,7 +123,7 @@ Existiert die L\"osung f\"ur ein autonomes System $\tdot{\statevec{y}} = \statev
 
 Ein Zustand $\statevec{y}^\ast \in \Statespace$ hei{\ss}t \textbf{Gleichgewichtspunkt} (Ruhelage) eines autonomen Systems $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})$, wenn dort das Vektorfeld verschwindet: $\statevec{f}(\statevec{y}^\ast) = \zero$. Um das Verhalten kleiner St\"orungen $\delta\statevec{y}(t) = \statevec{y}(t) - \statevec{y}^\ast$ zu verstehen, entwickeln wir $\statevec{f}$ um $\statevec{y}^\ast$ nach Taylor:
 \begin{equation}
-  \tdot{\delta\statevec{y}} = \statevec{f}(\statevec{y}^\ast + \delta\statevec{y})
+  \delta\tdot{\statevec{y}} = \statevec{f}(\statevec{y}^\ast + \delta\statevec{y})
   = \underbrace{\statevec{f}(\statevec{y}^\ast)}_{=\zero} + \jac(\statevec{y}^\ast)\,\delta\statevec{y} + \bigO\bigl(\norm{\delta\statevec{y}}^2\bigr),
   \qquad
   \jac(\statevec{y}^\ast) = \left.\pderiv{\statevec{f}}{\statevec{y}}\right|_{\statevec{y}=\statevec{y}^\ast} \in \R^{d\times d}.
@@ -230,10 +230,12 @@ F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\uni
 \section{Geometrische Intuition: Phasenportr\"ats und Richtungsfelder}
 \label{sec:I_4_geometrie}
 
+\bookfigure[0.96]{../../figures/band1/fig_I_04_picard_contraction_v11.pdf}{Picard--Lindel\"of-Kontraktion und Eindeutigkeitsgrenze (\kapref{ch:I_4}). \textbf{A:}~Folge der Picard-Iterierten $u_0(t), \dots, u_5(t)$ an $\tdot{u} = -\lambda u$ auf $[0, 0{,}1\unit{s}]$ mit Schrumpfungsfaktor $\rho = h\lambda = 0{,}2 < 1$ gem\"a{\ss} Lipschitz-Schranke \glref{eq:I_4_lipschitz}. \textbf{B:}~Nicht-eindeutiges Gegenbeispiel $\tdot{y} = \sqrt{\abs{y}}$ ab $y(0) = 0$ (Verletzung der Lipschitz-Stetigkeit an $y = 0$ erlaubt beliebig sp\"ates Abzweigen auf die quadratische L\"osungsfamilie).}{fig:I_04_picard_v11}
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_04_state_space_phase.pdf}
-  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
+  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$, Auslenkung $q\,[\unit{m}]$ gegen Geschwindigkeit $v\,[\unit{m/s}]$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
   \label{fig:I_04}
 \end{figure}
 
@@ -308,7 +310,10 @@ Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvekto
 \begin{enumerate}
   \item \textbf{Ordnungsreduktion:} Ordne $\statevec{y} = (y_1,\dots,y_r)$ mit $y_j = q^{(j-1)}$ und liefere $\tdot{\statevec{y}} = (y_2,\dots,y_r, G(t, y_1,\dots,y_r))$.
   \item \textbf{Gleichgewichtssuche (autonomes $\statevec{f}$):} Suche $\statevec{f}(\statevec{y}^\ast) = \zero$ mittels ged\"ampftem Newton-Verfahren $\statevec{y}^{(k+1)} = \statevec{y}^{(k)} - \jac(\statevec{y}^{(k)})\inv \statevec{f}(\statevec{y}^{(k)})$ bis $\norm{\statevec{f}(\statevec{y}^{(k)})}_\infty \le \mathrm{tol}$.
-  \item \textbf{Jacobi-Approximation:} Berechne Spalte $j$ durch zentrale Differenzen $\frac{\statevec{f}(\statevec{y}^\ast + h_{\mathrm{FD}}\statevec{e}_j) - \statevec{f}(\statevec{y}^\ast - h_{\mathrm{FD}}\statevec{e}_j)}{2h_{\mathrm{FD}}}$ (unter Beachtung der Rundungsgrenze aus \kapref{ch:I_3}) oder analytisch.
+  \item \textbf{Jacobi-Approximation:} Berechne Spalte $j$ durch zentrale Differenzen (unter Beachtung der Rundungsgrenze aus \kapref{ch:I_3}) oder analytisch:
+  \[
+    \jac_{:,j}(\statevec{y}^\ast) \approx \frac{\statevec{f}(\statevec{y}^\ast + h_{\mathrm{FD}}\statevec{e}_j) - \statevec{f}(\statevec{y}^\ast - h_{\mathrm{FD}}\statevec{e}_j)}{2h_{\mathrm{FD}}}.
+  \]
   \item \textbf{Spektralklassifikation:} Bestimme Eigenwerte $\lambda_i$ von $\jac$ (f\"ur $d = 2$ direkt \"uber \glref{eq:I_4_spur_det}). Falls $\max_i \operatorname{Re}(\lambda_i) < 0$: asymptotisch stabil; falls $\exists i: \operatorname{Re}(\lambda_i) > 0$: instabil; falls $\max_i \operatorname{Re}(\lambda_i) = 0$: Grenzfall (nichtlinear pr\"ufen!).
 \end{enumerate}
 \end{algorithmus}

@@ -222,6 +222,10 @@ Geometrisch definieren zwei Ma{\ss}e den Vergleichsraum von \abbref{fig:III_01}.
 
 Im Leistungsprofil $\rho_s(\tau)$ verschieben h\"ohere Verh\"altnisse $\tau \ge 1$ das Laufzeitfenster horizontal: Die H\"ohe bei $\tau = 1$ misst den Anteil der Probleme, auf denen ein L\"oser unangefochten f\"uhrt, w\"ahrend die rechte Asymptote durch den festen Nenner $\abs{\mathcal{P}}$ auf das Niveau der gel\"osten Probleme gedeckelt bleibt --- im linken und rechten Teilbild von \abbref{fig:III_01} sichtbar an der Decke bei $7/8 = 0{,}875$ infolge des gemeinsamen Scheiterns an~C05. Im Messbaum nach \glref{eq:III_1_dp_recursion} schlie{\ss}lich verzweigt jede Kanalablesung den verbliebenen Szenario-Kegel $A$ in disjunkte Teilmengen $A_{i,v}$, bis jede Endklasse vollst\"andig im Intervallkorridor $S(A) \le 1$ liegt.
 
+\bookfigure[0.96]{../../figures/band3/fig_III_01_evidence_gates_error_budget_v11.pdf}{F\"unfstufige Evidenz-Pipeline (\abschnref{sec:III_1_evidenz}) und zweistufiges Validierungskriterium mit Ereignistor vor der normierten Toleranzbox $b_j = \atol_j + \rtol_j \abs{Q_j^\ast}$ (\glref{eq:III_1_budget_bound}--\glref{eq:III_1_score_S}).}{fig:III_01_gates_v11}
+
+\bookfigure[0.96]{../../figures/band3/fig_III_01_dp_policy_tree_v11.pdf}{Dynamische Programmierung der Messplanung (\glref{eq:III_1_dp_recursion}): Verzweigung der Szenariomenge $A$ entlang beobachteter Kan\"ale $A \to A_{i,v}$ bis zur Erf\"ullung des Intervall-Stoppkriteriums $S(A) \le 1$.}{fig:III_01_dp_tree_v11}
+
 \bookfigure[0.96]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$. Rechts: Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
 
 % ----------------------------------------------------------------------------
@@ -401,7 +405,6 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
     \texttt{rk23-devs.csv} & 138 & 108 & 17 & 13 (0 \texttt{mliqss}) & 0 & 0 \\
     \midrule
     \textbf{Summe} & \textbf{1\,513} & \textbf{784} & \textbf{489} & \textbf{163} & \textbf{13} & \textbf{64} \\
-    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = F\"alle; D/H = Dual/H\"ulle; N/G/O = Netz/Gierig/DP-Opt.; C19R: $5\,079$ Mittelwert / $22$ Intervall (\textbf{M./I.}).} \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -434,7 +437,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
     C13 & Last ($0{,}25\,\text{m}$) & 12 & offen & 0/12 & 12/12/12 & CP2/3 & Saite ($1{,}5\,\text{mm}$) & 12 & 2/1/1 & 8/4 & 12/12/12 \\
     C14 & D1 Tag~30 ($6$) & 16 & 4/1/1 & 0/16 & 44/45/44 & \multicolumn{6}{@{}l@{}}{\textbf{Summe (352 F.):} 60 Dual / 292 H., \textbf{538/535/528} (chr.\ 1\,014)} \\
     C15 & $A$ ($0{,}30$) & 12 & 2/2/2 & 0/12 & 18/18/18 & \multicolumn{6}{@{}l@{}}{\textbf{C19R:} $\varnothing\;9{,}48$ vs.\ $11{,}65$; 12er fest: $0/50\,388$} \\
-    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = F\"alle; D/H = Dual/H\"ulle; N/G/O = Netz/Gierig/DP-Opt.; C19R: $5\,079$ Mittelwert / $22$ Intervall (\textbf{M./I.}).} \\
+    \multicolumn{12}{@{}l@{}}{\scriptsize\emph{Abk\"urzungen:} F. = Fallzahl; G/F/A = Ablesungen gleichm\"a{\ss}ig/fest/adaptiv; D/H = Dualer Zeuge/Intervallh\"ulle; N/G/O = Aktionsnetz/Gierig/DP-Optimum; M./I. = Mittelwert/Intervall ($5\,079$/$22$); Restr. = Restriktion; Mahlz. = Mahlzeit; St. = St\"o{\ss}e; Ens. = Ensemble.} \\
     \bottomrule
   \end{tabularx}}
 \end{table}

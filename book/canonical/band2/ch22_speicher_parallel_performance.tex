@@ -154,6 +154,8 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
   \item \textbf{Sauberes Benchmark-Protokoll:} Pinnen der Thread-Zahl (\texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1} bei Prozess-Skalierung, um unkontrolliertes Oversubscribing zu verhindern), Warmup vor der Messung, Median und Interquartilsabstand aus mehreren Wiederholungen sowie explizite Angabe von $N_{\mathrm{phys}}$, $N_{\mathrm{log}}$, Taktfixierung und Compilerflags.
 \end{enumerate}
 
+\bookfigure[0.96]{../../figures/band2/fig_II_12_roofline_aos_soa_false_sharing_v11.pdf}{Speicherlayout, Cache-Line-Konflikte und Roofline-Analyse (\kapref{ch:II_12}, \glref{eq:II_12_roofline}): \textbf{A:}~Array-of-Structures (AoS) gegen Structure-of-Arrays (SoA) f\"ur D2Q9-Vektorisierung. \textbf{B:}~False Sharing zweier Threads auf derselben 64-Byte-Cache-Line. \textbf{C:}~Roofline-Diagramm ($B = 30\,\unit{GB/s}$, $P_{\mathrm{peak}} = 240\,\unit{GFLOP/s}$) mit Speicherbandbreitengrenze f\"ur LBM.}{fig:II_12_roofline_v11}
+
 \bookfigure[0.96]{../../figures/band2/fig_II_12_hpc_scaling_aos_soa.pdf}{Vergleich von Strong- und Weak-Scaling (Prozesse vs.\ Threads, physische Kerne vs.\ SMT), Karp-Flatt-Faktor $\karpflatt$ sowie AoS- gegen SoA-Durchsatz (MLUPS) der M3-Hardware-Studie.}{fig:II_12}
 
 % ------------------------------------------------------------------

@@ -22,7 +22,7 @@ Dieses Kapitel entwickelt das vollst\"andige mathematische und algorithmische We
 \label{sec:I_9_hybrid}
 % =============================================================================
 
-Bei einem Thermostaten reicht die momentane Temperatur $T = 20\,\unit{^\circ C}$ nicht aus, um $\tdot{T}$ festzulegen: Je nachdem, ob die Heizung gerade eingeschaltet oder ausgeschaltet ist, gilt eine andere Differentialgleichung. Der Zustand des Schalters ist eine diskrete Gr\"o{\ss}e --- der \emph{Modus} $\sigma$.
+Bei einem Thermostaten reicht die momentane Temperatur $T = 20\,\unit{^\circ C}$ nicht aus, um $\tdot{T}$ festzulegen: Je nachdem, ob die Heizung gerade eingeschaltet oder ausgeschaltet ist, gilt eine andere Differentialgleichung. Der Zustand des Schalters ist eine diskrete Gr\"o{\ss}e --- der \emph{Modus}~$\sigma$.
 
 \begin{definitionbox}[Hybrides dynamisches System (St\"uckweise glattes Modell)]
 \label{def:I_9_hybrid}
@@ -201,6 +201,8 @@ Ein ereignisverfolgender Solver kann $T_\infty$ nicht durch schrittweises Abz\"a
   u \le \min\!\left(\sqrt{2 g_0 \varepsilon_q},\;\; \varepsilon_v,\;\; \frac{g_0(1 - e)\,\varepsilon_t}{2}\right).
   \label{eq:I_9_zeno_cutoff}
 \end{equation}
+
+\bookfigure[0.96]{../../figures/band1/fig_I_09_hybrid_saltation_filippov_v11.pdf}{Geometrische Mechanismen hybrider Systeme (\kapref{ch:I_9}). \textbf{A:}~Gefahr fehlender Post-Reset-R\"ucksetzpr\"ufung: Nach einem Abprall durchl\"auft der W\"achter innerhalb eines groben Schritts erneut die Schwelle. \textbf{B:}~Geometrie der Saltationsmatrix (\glref{eq:I_9_saltation}): Zeitversatz $\delta t_*$ erzeugt den Sprungterm $(\statevec{f}^+ - D_{\statevec{x}}\statevec{R}\,\statevec{f}^-)\statevec{n}\transpose/d$. \textbf{C:}~Filippov-Konvexkombination (\glref{eq:I_9_filippov}) f\"ur Gleitbewegungen auf der Schaltfl\"ache.}{fig:I_09_hybrid_v11}
 
 \bookfigure[0.96]{../../figures/band1/fig_I_09_hybrid_events.pdf}{Hybride dynamische Systeme, Ereignislokalisierung und Zeno-H\"aufung. \textbf{A:}~ARGESIM~C07 Stiftpendel $\varphi(t)$ mit Zustandsereignis am Stiftwinkel $\varphi_p = -15^\circ$ (verk\"urztes Pendel $\ell_s = 0{,}3\,\unit{m}$). \textbf{B:}~Steifes Schaltmodell ARGESIM~C05 mit gerichteten Durchg\"angen von $y_1(t)$ durch die Schwellen $2{,}5$ und $5{,}8$. \textbf{C:}~Zeno-Ph\"anomen beim elastischen Prellball ($h_0 = 2{,}0\,\unit{m}$, $e = 0{,}7$) mit per \texttt{brentq} lokalisierten Sto{\ss}zeitpunkten $t_k \to T_\infty$.}{fig:I_09}
 

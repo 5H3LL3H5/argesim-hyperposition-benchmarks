@@ -265,9 +265,13 @@ Im sogenannten \emph{Gruppen-QSS} (implementiert in C++20 in \texttt{argesim\_be
 \label{sec:II_7_geometrie}
 % =============================================================================
 
-\bookfigure[0.96]{../../figures/band2/fig_II_07_qss_order_hysteresis.pdf}{Verhalten der expliziten QSS-Ordnungen und Notwendigkeit der Hysterese. \textbf{A:}~Integration des skalaren Abklingmodells $\tdot{y}=-y$, $y(0)=1$ auf $[0, 3\,\unit{s}]$ mit $\dq = 0{,}08$: Mit steigender Ordnung von \texttt{QSS1} bis \texttt{QSS4} sinkt die Ereigniszahl von $13$ auf $1$ bei gleichzeitig h\"oherer Genauigkeit. \textbf{B:}~Hysterese-Band $\pm\dq$ ($\dq = 0{,}25$, $a = 4\,\unit{s}^{-1}$): \texttt{QSS1} bleibt beschr\"ankt und schwingt mit Periode $T \ge 4/a = 1{,}00\,\unit{s}$, w\"ahrend speicherloses \texttt{CQSS1} beim Erreichen von $x=0$ in einen Nullzeit-Zyklus l\"auft und kontrolliert abbricht.}{fig:II_07}
+\bookfigure[0.96]{../../figures/band2/fig_II_07_qss1_4_polynomial_segments_v11.pdf}{Polynomsegmente der expliziten Quantisierungsordnungen \texttt{QSS1}--\texttt{QSS4} (\glref{eq:II_7_qss1_next}, \glref{eq:II_7_poly_segment}): st\"uckweise konstante, lineare, quadratische und kubische Zustandsverl\"aufe samt zugeh\"origem Quanten-Schaltband $\pm\dq$.}{fig:II_07_poly_v11}
 
-\abbref{fig:II_07} verdeutlicht beide geometrischen Kernph\"anomene direkt anhand ausf\"uhrbarer Solverl\"aufe aus \texttt{qss.py} und \texttt{advanced\_qss.py}. In Teilbild~A folgt \texttt{QSS1} der Exponentialkurve mit einer st\"uckweise linearen S\"agezahn-Trajektorie, da $\qstate{}$ jeweils konstant bleibt; \texttt{QSS2} schmiegt sich quadratisch an, und \texttt{QSS4} durchl\"auft bei $\dq = 0{,}08$ das gesamte Drei-Sekunden-Intervall mit einer einzigen kubischen Meldung bei maximalem Fehler deutlich unterhalb des Quantums. Teilbild~B illustriert \satzref{satz:II_7_hysterese_4a}: Sobald die ged\"ampfte Bahn in das Band $[-\dq, +\dq]$ eintritt, pendelt \texttt{QSS1} stabil mit der Periode $4/a = 1{,}00\,\unit{s}$, w\"ahrend das hysteresefreie \texttt{CQSS1} am Nullpunkt an der Zellgrenze wechselseitig hin- und herspringt und von unserer Zykluserkennung sauber abgefangen wird.
+\bookfigure[0.96]{../../figures/band2/fig_II_07b_qss_coupled_cells_v11.pdf}{Gekoppeltes QSS-Zellennetz (\bspref{bsp:II_7_hand}, \bspref{bsp:II_7_coupled_qss1_calendar}): Zeitverl\"aufe von \texttt{CQSS1} und \texttt{BQSS1} auf $\tdot{y}=-y$ sowie Asynchron-Ereigniskaskade und Lazy Cancellation zwischen gekoppelten Integratoren.}{fig:II_07b_coupled_v11}
+
+\bookfigure[0.96]{../../figures/band2/fig_II_07_qss_order_hysteresis.pdf}{Verhalten der expliziten QSS-Ordnungen und Notwendigkeit der Hysterese. \textbf{A:}~Integration des skalaren Abklingmodells $\tdot{y}=-y$, $y(0)=1$ auf $[0, 3\,\unit{s}]$ mit $\dq = 0{,}08$: Die Zahl akzeptierter Ereignisse sinkt von $12$ (\texttt{QSS1}, $13$~RHS) \"uber $4$ (\texttt{QSS2}, $15$~RHS) und $5$ (\texttt{QSS3}, $45$~RHS) auf $4$ (\texttt{QSS4}, $63$~RHS) bei abnehmendem Maximalfehler. \textbf{B:}~Hysterese-Band $\pm\dq$ ($\dq = 0{,}25$, $a = 4\,\unit{s}^{-1}$): \texttt{QSS1} bleibt mit $8$~akzeptierten Ereignissen beschr\"ankt und schwingt mit Periode $T \ge 4/a = 1{,}00\,\unit{s}$, w\"ahrend speicherloses \texttt{CQSS1} nach $2$~Segmenten bis $t = 53/75\,\unit{s} \approx 0{,}707\,\unit{s}$ am Nulldurchgang $x=0$ in einen Nullzeit-Zyklus l\"auft und kontrolliert abbricht.}{fig:II_07}
+
+\abbref{fig:II_07} verdeutlicht beide geometrischen Kernph\"anomene direkt anhand ausf\"uhrbarer Solverl\"aufe aus \texttt{qss.py} und \texttt{advanced\_qss.py}. In Teilbild~A folgt \texttt{QSS1} der Exponentialkurve mit einer st\"uckweise linearen S\"agezahn-Trajektorie ($12$~akzeptierte Ereignisse), da $\qstate{}$ jeweils konstant bleibt; \texttt{QSS2} schmiegt sich mit $4$~Ereignissen quadratisch an, \texttt{QSS3} ben\"otigt $5$~Ereignisse, und \texttt{QSS4} durchl\"auft $[0, 3\,\unit{s}]$ mit $4$~kubischen Segmenten bei kleinem Maximalfehler ($0{,}0157 < \dq = 0{,}08$). Teilbild~B illustriert \satzref{satz:II_7_hysterese_4a}: Sobald die ged\"ampfte Bahn in das Band $[-\dq, +\dq]$ eintritt, pendelt \texttt{QSS1} stabil mit $8$~Ereignissen und Periode $4/a = 1{,}00\,\unit{s}$, w\"ahrend das hysteresefreie \texttt{CQSS1} die Teiltrajektorie bis $t = 53/75\,\unit{s}$ ($2$~Ereignisse) verfolgt, am Nullpunkt an der Zellgrenze wechselseitig hin- und herspringt und von unserer Zykluserkennung sauber abgefangen wird.
 
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele von Hand}
@@ -405,16 +409,17 @@ Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\
 
 \textbf{2. Gekoppelte 1D-W\"armeleitung (M3-Studie, $N_{\mathrm{int}} = 20$ Innenknoten, $\tend = 0{,}25\,\unit{s}$, $\alpha = 1$):}
 \begin{center}
-\begin{tabular}{@{}lrrrr@{}}
+{\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
   \toprule
-  \textbf{Solver} & \textbf{Ereignisse / Schritte} & \textbf{RHS-Aufrufe} & \textbf{Rel.\ $L^2$-Fehler} & \textbf{Laufzeit [$\unit{ms}$]} \\
+  \textbf{Solver} & \textbf{Ereign./Schr.} & \textbf{RHS-Aufrufe} & \textbf{Rel.\ $L^2$-Fehler} & \textbf{Zeit [$\unit{ms}$]} \\
   \midrule
   \texttt{rk45} (Referenz) & $3$    & $19$  & $\scinum{2{,}299}{-4}$ & $0{,}821$ \\
   \texttt{qss1}            & $1536$ & $769$ & $\scinum{2{,}614}{-4}$ & $28{,}03$ \\
   \texttt{qss2}            & $78$   & $237$ & $\scinum{3{,}512}{-4}$ & $14{,}69$ \\
   \texttt{qss3}            & $0$    & $20$  & $\scinum{2{,}194}{-4}$ & $2{,}35$  \\
   \bottomrule
-\end{tabular}
+\end{tabularx}}
 \end{center}
 Auf diesem schwach ged\"ampften, glatten Diffusionsgitter durchl\"auft \texttt{qss3} das gesamte Intervall $[0;\, 0{,}25\,\unit{s}]$ mit seinem durch Bootstrap aufgebauten kubischen Segment ohne ein einziges Zwischenereignis (\texttt{accepted\_steps = 0}) und erzielt dabei einen kleineren Fehler als \texttt{qss1} nach $1536$ Meldungen. Zugleich zeigt der Vergleich mit \texttt{rk45}, dass der dichte Python-Referenzsolver (\texttt{qss.py}/\texttt{advanced\_qss.py}) bei globaler RHS-Auswertung f\"ur rein dichte oder stark gekoppelte Systeme deutlich teurer als ein klassischer adaptiver RK-Integrator sein kann.
 

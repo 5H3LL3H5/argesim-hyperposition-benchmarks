@@ -204,7 +204,7 @@
 \str_const:Nn \c_arge_sol_ii_str { sol:II_ }
 \str_const:Nn \c_arge_sol_iii_str { sol:III_ }
 \NewDocumentCommand{\loesungsverweis}{o m}{%
-  \par\smallskip\noindent
+  \par\nopagebreak\smallskip\noindent
   \IfNoValueTF{#1}
     {
       \str_set:Nn \l_tmpb_str { #2 }
@@ -367,6 +367,7 @@
   colframe=argesea,
   coltitle=white,
   colbacktitle=argesea,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
   fonttitle=\sffamily\bfseries\small,
   title={#1},
   boxrule=0pt,
@@ -391,6 +392,7 @@
   colframe=argenavy,
   coltitle=white,
   colbacktitle=argenavy,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
   fonttitle=\sffamily\bfseries\small,
   title={Definition~\theargedef\if\relax\detokenize{#1}\relax\else: #1\fi},
   boxrule=0.6pt,
@@ -417,6 +419,7 @@
   colframe=argeblue,
   coltitle=white,
   colbacktitle=argeblue,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
   fonttitle=\sffamily\bfseries\small,
   title={Satz~\theargesatz\if\relax\detokenize{#1}\relax\else: #1\fi},
   boxrule=0.6pt,
@@ -465,6 +468,7 @@
   colframe=argeorange,
   coltitle=white,
   colbacktitle=argeorange,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
   fonttitle=\sffamily\bfseries\small,
   title={#1},
   boxrule=0.5pt,
@@ -486,6 +490,7 @@
   colframe=argeslate,
   coltitle=white,
   colbacktitle=argeslate,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
   fonttitle=\sffamily\bfseries\small,
   title={Rechenbeispiel~\theargebsp\if\relax\detokenize{#1}\relax\else: #1\fi},
   boxrule=0.5pt,
@@ -539,6 +544,7 @@
   colframe=argegreen,
   coltitle=white,
   colbacktitle=argegreen,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
   fonttitle=\sffamily\bfseries\small,
   title={#1},
   boxrule=0.6pt,
@@ -560,6 +566,8 @@
   colframe=argenavy,
   coltitle=white,
   colbacktitle=argenavy,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small,
   title={#1},
   boxrule=0.6pt,
@@ -572,15 +580,17 @@
   after skip=8pt
 }
 
+\makeatletter
 \newenvironment{aufgabe}[2][Basis]{%
   \refstepcounter{argeaufg}%
   \par\medskip\noindent
   {\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)}%
   \if\relax\detokenize{#2}\relax\else\ {\sffamily\bfseries\color{argesea}--- #2}\fi
-  \par\nopagebreak\smallskip
+  \par\nopagebreak\smallskip\@nobreaktrue
 }{%
   \par\medskip
 }
+\makeatother
 
 % \loesungsverweis is defined in the ExplSyntaxOn cross-reference block above.
 
