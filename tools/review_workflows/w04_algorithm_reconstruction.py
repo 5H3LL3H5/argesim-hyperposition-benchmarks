@@ -157,8 +157,12 @@ def run_reconstructed_algorithm_tests(
             "error": "Isolation violation before execution",
             "violations": leaks,
         }
+    controlled = resource_controller.build_controlled_env(create=True, ensure_disk_backed=True)
     clean_env = {
         "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "TMPDIR": controlled["TMPDIR"],
+        "TMP": controlled["TMP"],
+        "TEMP": controlled["TEMP"],
         **common.SINGLE_THREAD_ENV,
     }
     cmd = ["python3", "-I", "-B", str(test_script)]

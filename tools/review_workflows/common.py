@@ -10,7 +10,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import threading
 from collections import deque
 from collections.abc import Iterator
@@ -28,7 +27,31 @@ from tools.review_workflows import resource_controller
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DIDACTIC_EXCELLENCE_REL = Path("docs/quality/didactic_excellence")
 GRAND_REVISION_REL = Path("docs/quality/grand_revision")
-DEFAULT_LOCK_PATH = Path(tempfile.gettempdir()) / "argesim_v11_heavy_workload.lock"
+DEFAULT_LOCK_PATH = (
+    resource_controller.default_tmpdir_root() / "argesim_v11_heavy_workload.lock"
+)
+
+SPECIALIST_REVIEWER_AGENTS: tuple[str, ...] = (
+    "reviewer_a_math",
+    "reviewer_b_didactic",
+    "reviewer_c_numerical",
+    "reviewer_d_performance",
+    "reviewer_e_science",
+    "reviewer_f_architecture",
+    "reviewer_g_visual",
+    "reviewer_h_student",
+    "reviewer_i_leitbeispiel",
+    "reviewer_j_literature",
+    "reviewer_k_editorial",
+    "reviewer_l_repro",
+)
+ADVERSARIAL_AGENTS: tuple[str, ...] = (
+    "critic",
+    "challenger",
+    "auditor",
+    "success_auditor",
+)
+READ_ONLY_SETTINGS_JSON = '{"permissions":{"allow":["read_file(*)"]}}'
 
 GIT_COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -737,11 +760,18 @@ def validate_leitbeispiel_spec(record: Any, source: str = "leitbeispiel") -> lis
     return errors
 
 
-def single_thread_env(extra: dict[str, str] | None = None) -> dict[str, str]:
-    merged = {**os.environ, **SINGLE_THREAD_ENV}
-    if extra:
-        merged.update(extra)
-    return merged
+def single_thread_env(
+    extra: dict[str, str] | None = None,
+    *,
+    tmpdir: Path | str | None = None,
+    ensure_disk_backed: bool = True,
+) -> dict[str, str]:
+    return resource_controller.build_controlled_env(
+        tmpdir=tmpdir,
+        extra_env=extra,
+        create=True,
+        ensure_disk_backed=ensure_disk_backed,
+    )
 
 
 def detect_hardware_profile() -> dict[str, Any]:
@@ -785,7 +815,9 @@ def get_admission_controller() -> resource_controller.AdmissionController:
     global _DEFAULT_CONTROLLER
     with _CONTROLLER_LOCK:
         if _DEFAULT_CONTROLLER is None:
-            _DEFAULT_CONTROLLER = resource_controller.AdmissionController()
+            _DEFAULT_CONTROLLER = resource_controller.AdmissionController(
+                state_path=resource_controller.default_state_path()
+            )
         return _DEFAULT_CONTROLLER
 
 
@@ -866,6 +898,7 @@ def run_serialized_command(
     timeout_s: int = 300,
     lock_path: Path | None = None,
     extra_env: dict[str, str] | None = None,
+    tmpdir: Path | str | None = None,
     task_kind: str = "heavy",
     controller: resource_controller.AdmissionController | None = None,
     sample: dict[str, Any] | None = None,
@@ -884,11 +917,26 @@ def run_serialized_command(
             "admission": admission,
         }
     try:
+        try:
+            child_env = single_thread_env(extra_env, tmpdir=tmpdir)
+        except resource_controller.AdmissionDeniedError as exc:
+            return {
+                "command": cmd,
+                "returncode": 75,
+                "stdout": "",
+                "stderr": str(exc),
+                "status": "resource_deferred",
+                "admission": {
+                    "admitted": False,
+                    "task_kind": task_kind,
+                    "reason": str(exc),
+                },
+            }
         with serialized_heavy_lock(lock_path):
             proc = subprocess.run(
                 cmd,
                 cwd=cwd,
-                env=single_thread_env(extra_env),
+                env=child_env,
                 capture_output=True,
                 text=True,
                 timeout=timeout_s,
@@ -901,6 +949,7 @@ def run_serialized_command(
         "returncode": proc.returncode,
         "stdout": proc.stdout,
         "stderr": proc.stderr,
+        "tmpdir": child_env.get("TMPDIR"),
         "status": "executed",
     }
 
@@ -924,6 +973,9 @@ def build_agy_command(
     model: str | None = None,
     effort: str | None = None,
     read_only: bool = True,
+    allow_read_file: bool = True,
+    settings_json: str | None = None,
+    print_timeout: str | None = None,
     output_format: str = "json",
     add_dirs: list[Path] | None = None,
 ) -> list[str]:
@@ -931,10 +983,17 @@ def build_agy_command(
     cmd: list[str] = [binary, "-p", prompt, "--agent", agent]
     if read_only:
         cmd.extend(["--sandbox", "--mode", "plan"])
+        eff_settings = settings_json or (READ_ONLY_SETTINGS_JSON if allow_read_file else None)
+    else:
+        eff_settings = settings_json
+    if eff_settings:
+        cmd.extend(["--settings", eff_settings])
     if model:
         cmd.extend(["--model", model])
     if effort:
         cmd.extend(["--effort", effort])
+    if print_timeout:
+        cmd.extend(["--print-timeout", print_timeout])
     if json_schema_path is not None:
         cmd.extend(["--json-schema", str(json_schema_path)])
     if output_format:
@@ -943,6 +1002,84 @@ def build_agy_command(
         for d in add_dirs:
             cmd.extend(["--add-dir", str(d)])
     return cmd
+
+
+def parse_agy_json_output(stdout: str) -> dict[str, Any] | None:
+    """Parse final JSON object from agy --output-format json stdout."""
+    stripped = stdout.strip()
+    if not stripped:
+        return None
+    try:
+        parsed = json.loads(stripped)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    for line in reversed(stripped.splitlines()):
+        cand = line.strip()
+        if cand.startswith("{") and cand.endswith("}"):
+            try:
+                parsed = json.loads(cand)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                continue
+    return None
+
+
+def verify_review_substantive_evidence(
+    review_result: dict[str, Any],
+    *,
+    min_response_chars: int = 40,
+) -> tuple[bool, list[str]]:
+    """Reject script-exit-0-only, denied-action, empty, or metadata-only reviews."""
+    reasons: list[str] = []
+    if not isinstance(review_result, dict):
+        return False, ["Review payload must be a JSON object"]
+
+    mode = str(review_result.get("mode", ""))
+    if mode in {"dry_run", "resource_deferred", "env_blocker"}:
+        reasons.append(f"Non-executed mode {mode!r} cannot satisfy review acceptance")
+        return False, reasons
+
+    if review_result.get("returncode") not in (0, None):
+        reasons.append(f"Non-zero returncode: {review_result.get('returncode')}")
+
+    parsed = review_result.get("parsed_output")
+    if parsed is None and isinstance(review_result.get("stdout"), str):
+        parsed = parse_agy_json_output(review_result["stdout"])
+
+    if isinstance(parsed, dict):
+        if parsed.get("status") not in (None, "SUCCESS", "success", "pass", "PASS"):
+            reasons.append(f"Agent execution status={parsed.get('status')!r}")
+        if parsed.get("denied_actions"):
+            reasons.append(f"Denied tool actions: {parsed.get('denied_actions')}")
+        resp_text = str(parsed.get("response", "")).strip()
+        if not resp_text:
+            reasons.append("Empty agent response text (metadata-only execution rejected)")
+        elif len(resp_text) < min_response_chars and not review_result.get("findings"):
+            reasons.append(
+                f"Response too brief ({len(resp_text)} chars < {min_response_chars}) without structured findings"
+            )
+    else:
+        findings = review_result.get("findings")
+        coverage = review_result.get("coverage_records")
+        evidence_text = str(
+            review_result.get("substantive_evidence")
+            or review_result.get("response")
+            or ""
+        ).strip()
+        has_findings = isinstance(findings, list) and len(findings) > 0
+        has_coverage = isinstance(coverage, list) and len(coverage) > 0
+        if not has_findings and not has_coverage and len(evidence_text) < min_response_chars:
+            reasons.append(
+                "Missing substantive evidence, findings, or coverage records (exit-0-only/metadata-only rejected)"
+            )
+
+    if review_result.get("metadata_only") is True:
+        reasons.append("Explicit metadata_only=True review rejected")
+
+    return len(reasons) == 0, reasons
 
 
 def dispatch_agy_review(
@@ -954,7 +1091,11 @@ def dispatch_agy_review(
     model: str | None = None,
     effort: str | None = None,
     read_only: bool = True,
+    allow_read_file: bool = True,
+    settings_json: str | None = None,
+    print_timeout: str | None = None,
     add_dirs: list[Path] | None = None,
+    tmpdir: Path | str | None = None,
     dry_run: bool = True,
     timeout_s: int = 300,
     controller: resource_controller.AdmissionController | None = None,
@@ -969,6 +1110,9 @@ def dispatch_agy_review(
         model=model,
         effort=effort,
         read_only=read_only,
+        allow_read_file=allow_read_file,
+        settings_json=settings_json,
+        print_timeout=print_timeout,
         add_dirs=add_dirs if add_dirs is not None else [cwd],
     )
     if dry_run or agy_bin is None:
@@ -977,9 +1121,11 @@ def dispatch_agy_review(
         )
         return {
             "mode": "dry_run" if dry_run else "env_blocker",
+            "agent": agent,
             "agy_available": agy_bin is not None,
             "command": cmd,
             "read_only_enforced": read_only,
+            "substantive_evidence_verified": False,
             "admission": admission,
         }
     ctrl = controller or get_admission_controller()
@@ -990,16 +1136,34 @@ def dispatch_agy_review(
         )
         return {
             "mode": "resource_deferred",
+            "agent": agent,
             "agy_available": True,
             "command": cmd,
             "read_only_enforced": read_only,
+            "substantive_evidence_verified": False,
             "admission": admission,
         }
     try:
+        try:
+            child_env = single_thread_env(tmpdir=tmpdir)
+        except resource_controller.AdmissionDeniedError as exc:
+            return {
+                "mode": "resource_deferred",
+                "agent": agent,
+                "agy_available": True,
+                "command": cmd,
+                "read_only_enforced": read_only,
+                "substantive_evidence_verified": False,
+                "admission": {
+                    "admitted": False,
+                    "task_kind": "worker",
+                    "reason": str(exc),
+                },
+            }
         proc = subprocess.run(
             cmd,
             cwd=cwd,
-            env=single_thread_env(),
+            env=child_env,
             capture_output=True,
             text=True,
             timeout=timeout_s,
@@ -1007,13 +1171,18 @@ def dispatch_agy_review(
         )
     finally:
         ctrl.release_slot(lease)
-    return {
+
+    parsed_output = parse_agy_json_output(proc.stdout)
+    result: dict[str, Any] = {
         "mode": "executed",
+        "agent": agent,
         "agy_available": True,
         "command": cmd,
         "returncode": proc.returncode,
         "stdout": proc.stdout,
         "stderr": proc.stderr,
+        "parsed_output": parsed_output,
+        "tmpdir": child_env.get("TMPDIR"),
         "read_only_enforced": read_only,
         "admission": {
             "admitted": True,
@@ -1022,6 +1191,10 @@ def dispatch_agy_review(
             "slot_id": lease.slot_id,
         },
     }
+    ev_ok, ev_reasons = verify_review_substantive_evidence(result)
+    result["substantive_evidence_verified"] = ev_ok
+    result["evidence_verification_errors"] = ev_reasons
+    return result
 
 
 def discover_canonical_chapters(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
@@ -1074,7 +1247,7 @@ def discover_frontmatter_and_appendices(root: Path = REPO_ROOT) -> dict[str, lis
 def git_rev_parse(root: Path = REPO_ROOT, ref: str = "HEAD") -> str | None:
     try:
         proc = subprocess.run(
-            ["git", "rev-parse", ref],
+            ["git", "rev-parse", "--verify", f"{ref}^{{commit}}"],
             cwd=root,
             capture_output=True,
             text=True,
@@ -1087,11 +1260,33 @@ def git_rev_parse(root: Path = REPO_ROOT, ref: str = "HEAD") -> str | None:
     return None
 
 
+def git_is_ancestor(root: Path, base_ref: str, head_ref: str) -> bool:
+    try:
+        proc = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", base_ref, head_ref],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return proc.returncode == 0
+    except OSError:
+        return False
+
+
 def git_diff_name_status(
-    root: Path, base_ref: str, head_ref: str
+    root: Path,
+    base_ref: str,
+    head_ref: str,
+    *,
+    detect_renames: bool = True,
 ) -> list[dict[str, str]]:
+    cmd = ["git", "diff"]
+    if detect_renames:
+        cmd.append("-M")
+    cmd.extend(["--name-status", f"{base_ref}..{head_ref}"])
     proc = subprocess.run(
-        ["git", "diff", "--name-status", f"{base_ref}..{head_ref}"],
+        cmd,
         cwd=root,
         capture_output=True,
         text=True,

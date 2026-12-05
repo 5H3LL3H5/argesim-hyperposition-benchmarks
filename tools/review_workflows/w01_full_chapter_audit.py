@@ -158,6 +158,8 @@ def run_w01(
     *,
     root: Path = REPO_ROOT,
     finding_files: list[Path] | None = None,
+    chapter_filter: list[str] | None = None,
+    role_filter: list[str] | None = None,
     reviewed_commit: str | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
@@ -174,11 +176,20 @@ def run_w01(
     fm_app = common.discover_frontmatter_and_appendices(root)
     commit = reviewed_commit or common.git_rev_parse(root, "HEAD") or ("0" * 40)
 
+    selected_chapters = (
+        [ch for ch in chapters if ch["chapter_id"] in set(chapter_filter)]
+        if chapter_filter
+        else chapters
+    )
+    normalized_roles = {r.strip() for r in role_filter} if role_filter else None
+
     units: list[dict[str, Any]] = []
-    for ch in chapters:
+    for ch in selected_chapters:
         src = root / ch["source_path"]
         sections = _extract_sections(src.read_text(encoding="utf-8"), ch["chapter_id"])
         reviewers = _chapter_reviewer_matrix(ch["chapter_id"])
+        if normalized_roles is not None:
+            reviewers = [r for r in reviewers if r in normalized_roles]
         units.append(
             {
                 "unit_id": ch["chapter_id"],
@@ -193,35 +204,42 @@ def run_w01(
             }
         )
 
-    for idx, fm_path in enumerate(fm_app["frontmatter"], start=1):
-        units.append(
-            {
-                "unit_id": f"FM-{idx}",
-                "unit_kind": "frontmatter",
-                "volume": Path(fm_path).parent.name,
-                "source_path": fm_path,
-                "line_count": len((root / fm_path).read_text(encoding="utf-8").splitlines()),
-                "assigned_reviewers": ["Reviewer B", "Reviewer I", "Reviewer K"],
-            }
-        )
+    if not chapter_filter:
+        for idx, fm_path in enumerate(fm_app["frontmatter"], start=1):
+            reviewers = ["Reviewer B", "Reviewer I", "Reviewer K"]
+            if normalized_roles is not None:
+                reviewers = [r for r in reviewers if r in normalized_roles]
+            units.append(
+                {
+                    "unit_id": f"FM-{idx}",
+                    "unit_kind": "frontmatter",
+                    "volume": Path(fm_path).parent.name,
+                    "source_path": fm_path,
+                    "line_count": len((root / fm_path).read_text(encoding="utf-8").splitlines()),
+                    "assigned_reviewers": reviewers,
+                }
+            )
 
-    for app_path in fm_app["appendices"]:
-        app_id = Path(app_path).stem
-        units.append(
-            {
-                "unit_id": app_id,
-                "unit_kind": "appendix",
-                "volume": "appendices",
-                "source_path": app_path,
-                "line_count": len((root / app_path).read_text(encoding="utf-8").splitlines()),
-                "assigned_reviewers": [
-                    "Reviewer A",
-                    "Reviewer B",
-                    "Reviewer J",
-                    "Reviewer K",
-                ],
-            }
-        )
+        for app_path in fm_app["appendices"]:
+            app_id = Path(app_path).stem
+            reviewers = [
+                "Reviewer A",
+                "Reviewer B",
+                "Reviewer J",
+                "Reviewer K",
+            ]
+            if normalized_roles is not None:
+                reviewers = [r for r in reviewers if r in normalized_roles]
+            units.append(
+                {
+                    "unit_id": app_id,
+                    "unit_kind": "appendix",
+                    "volume": "appendices",
+                    "source_path": app_path,
+                    "line_count": len((root / app_path).read_text(encoding="utf-8").splitlines()),
+                    "assigned_reviewers": reviewers,
+                }
+            )
 
     exercise_alignment = check_exercise_alignment(root)
     citation_integrity = check_citation_integrity(root)
@@ -252,6 +270,7 @@ def run_w01(
     status = "pass"
     if (
         len(chapters) != 34
+        or (chapter_filter and not selected_chapters)
         or not exercise_alignment["aligned"]
         or not citation_integrity["integrity_ok"]
         or finding_errors
@@ -294,6 +313,18 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         help="Optional finding JSON files to validate and deduplicate",
     )
+    parser.add_argument(
+        "--chapter",
+        nargs="*",
+        default=None,
+        help="Optional chapter IDs to filter (e.g. I.5 II.7)",
+    )
+    parser.add_argument(
+        "--role",
+        nargs="*",
+        default=None,
+        help="Optional reviewer roles to filter (e.g. 'Reviewer A')",
+    )
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--json", action="store_true")
@@ -302,6 +333,8 @@ def main(argv: list[str] | None = None) -> int:
     report = run_w01(
         root=args.root.resolve(),
         finding_files=list(args.findings),
+        chapter_filter=list(args.chapter) if args.chapter else None,
+        role_filter=list(args.role) if args.role else None,
         dry_run=args.dry_run,
     )
     if args.output:

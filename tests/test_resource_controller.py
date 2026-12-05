@@ -6,8 +6,10 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -376,7 +378,220 @@ class TestWorkflowIntegrationAndCLI(unittest.TestCase):
         self.assertIn("limits", payload)
         self.assertIn("sample", payload)
         self.assertIn("mem_available_gib", payload["sample"])
+        self.assertIn("tmp_tmpfs_usage", payload["sample"])
+        self.assertIn("tmpdir_telemetry", payload["sample"])
         self.assertIn("evaluation", payload)
+
+
+class TestPersistentHysteresisAndTmpdirTelemetry(unittest.TestCase):
+    def tearDown(self) -> None:
+        common.reset_admission_controller()
+
+    def test_file_backed_cross_process_hysteresis_120s(self) -> None:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-rc-hyst-", dir=disk_base) as tmp:
+            state_file = Path(tmp) / "rc_state.json"
+            clock = _FakeClock(time.time() - 135.0)
+
+            # Process 1 observes RED
+            c1 = resource_controller.AdmissionController(
+                hysteresis_seconds=120.0,
+                wall_clock=clock,
+                state_path=state_file,
+                sampler=lambda: _make_sample(mem_available_gib=0.5),
+            )
+            self.assertEqual(c1.status()["effective_state"], "RED")
+            self.assertTrue(state_file.is_file())
+
+            # Process 2 (fresh instance) observes GREEN at t=1010 -> starts safer timer, stays RED
+            clock.advance(10.0)
+            c2 = resource_controller.AdmissionController(
+                hysteresis_seconds=120.0,
+                wall_clock=clock,
+                state_path=state_file,
+                sampler=lambda: _make_sample(mem_available_gib=4.0),
+            )
+            snap2 = c2.status()
+            self.assertEqual(snap2["raw_state"], "GREEN")
+            self.assertEqual(snap2["effective_state"], "RED")
+
+            # Process 3 at t=1129.0 (119s < 120s) -> still RED across restart
+            clock.advance(119.0)
+            c3 = resource_controller.AdmissionController(
+                hysteresis_seconds=120.0,
+                wall_clock=clock,
+                state_path=state_file,
+                sampler=lambda: _make_sample(mem_available_gib=4.0),
+            )
+            self.assertEqual(c3.status()["effective_state"], "RED")
+
+            # Process 4 at t=1130.5 (120.5s >= 120s) -> steps up +1 tier only: RED -> ORANGE
+            clock.advance(1.5)
+            c4 = resource_controller.AdmissionController(
+                hysteresis_seconds=120.0,
+                wall_clock=clock,
+                state_path=state_file,
+                sampler=lambda: _make_sample(mem_available_gib=4.0),
+            )
+            snap4 = c4.status()
+            self.assertEqual(snap4["effective_state"], "ORANGE")
+            self.assertEqual(snap4["limits"]["max_heavy_tasks"], 0)
+
+            # Separate real Python subprocess reads persisted ORANGE state and keeps hysteresis active
+            env = resource_controller.build_controlled_env(
+                tmpdir=Path(tmp) / "sub_tmp",
+                extra_env={"ARGESIM_RESOURCE_STATE_FILE": str(state_file)},
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "tools/review_workflows/resource_controller.py",
+                    "--status",
+                    "--json",
+                    "--interval",
+                    "0.0",
+                    "--state-file",
+                    str(state_file),
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            sub_payload = json.loads(proc.stdout)
+            self.assertEqual(sub_payload["state_path"], state_file.as_posix())
+            self.assertEqual(sub_payload["effective_state"], "ORANGE")
+
+    def test_tmp_tmpfs_and_tmpdir_capacity_telemetry_and_refusal(self) -> None:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-mounts-", dir=disk_base) as tmp:
+            tpath = Path(tmp)
+            mounts_file = tpath / "mounts"
+            mounts_file.write_text(
+                "sysfs /sys sysfs rw 0 0\n"
+                "/dev/sda2 / ext4 rw 0 0\n"
+                "tmpfs /tmp tmpfs rw,nosuid,nodev 0 0\n",
+                encoding="ascii",
+            )
+
+            def fake_statvfs(path: Path) -> Any:
+                if path.as_posix().startswith("/tmp"):
+                    return SimpleNamespace(
+                        f_frsize=4096,
+                        f_blocks=1000000,
+                        f_bavail=200000,
+                        f_bfree=200000,
+                    )
+                return SimpleNamespace(
+                    f_frsize=4096,
+                    f_blocks=10000000,
+                    f_bavail=5000000,
+                    f_bfree=5000000,
+                )
+
+            tmp_usage = resource_controller.sample_tmp_tmpfs_usage(
+                tmp_path=Path("/tmp"),
+                mounts_path=mounts_file,
+                statvfs_fn=fake_statvfs,
+            )
+            self.assertTrue(tmp_usage["is_tmpfs"])
+            self.assertEqual(tmp_usage["fstype"], "tmpfs")
+            self.assertAlmostEqual(tmp_usage["used_pct"], 80.0, places=1)
+
+            # TMPDIR on tmpfs must be rejected
+            bad_tmp = resource_controller.validate_tmpdir(
+                Path("/tmp/bad_scratch"),
+                mounts_path=mounts_file,
+                statvfs_fn=fake_statvfs,
+                min_avail_gib=1.0,
+            )
+            self.assertFalse(bad_tmp["ok"])
+            self.assertTrue(bad_tmp["is_tmpfs"])
+
+            # TMPDIR on disk with low capacity must be rejected
+            def low_disk_statvfs(_path: Path) -> Any:
+                return SimpleNamespace(
+                    f_frsize=4096,
+                    f_blocks=1000000,
+                    f_bavail=50000,  # ~0.19 GiB < 1.0 GiB
+                    f_bfree=50000,
+                )
+
+            low_disk = resource_controller.validate_tmpdir(
+                tpath,
+                mounts_path=mounts_file,
+                statvfs_fn=low_disk_statvfs,
+                min_avail_gib=1.0,
+            )
+            self.assertFalse(low_disk["ok"])
+            self.assertLess(low_disk["avail_gib"], 1.0)
+
+            # AdmissionController refuses heavy tasks if TMPDIR telemetry is unsafe
+            sample_bad_tmp = _make_sample(mem_available_gib=4.0)
+            sample_bad_tmp["tmpdir_telemetry"] = bad_tmp
+            ctrl = resource_controller.AdmissionController(
+                sampler=lambda: sample_bad_tmp
+            )
+            heavy_decision = ctrl.check_admission("heavy")
+            self.assertFalse(heavy_decision["admitted"])
+            self.assertIn("unsafe TMPDIR", heavy_decision["reason"])
+
+            # Valid disk-backed TMPDIR succeeds
+            good_tmp = resource_controller.validate_tmpdir(
+                tpath,
+                mounts_path=mounts_file,
+                statvfs_fn=fake_statvfs,
+                min_avail_gib=1.0,
+            )
+            self.assertTrue(good_tmp["ok"])
+            self.assertEqual(good_tmp["fstype"], "ext4")
+
+    def test_build_controlled_env_and_subprocess_tmpdir_propagation(self) -> None:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-env-", dir=disk_base) as tmp:
+            target_tmp = Path(tmp) / "worker_scratch"
+            env = resource_controller.build_controlled_env(target_tmp)
+            self.assertEqual(env["TMPDIR"], str(target_tmp))
+            self.assertEqual(env["TMP"], str(target_tmp))
+            self.assertEqual(env["TEMP"], str(target_tmp))
+            self.assertEqual(env["OMP_NUM_THREADS"], "1")
+            self.assertEqual(env["OPENBLAS_NUM_THREADS"], "1")
+            self.assertEqual(env["MKL_NUM_THREADS"], "1")
+            self.assertEqual(
+                resource_controller.pytest_basetemp_arg(target_tmp),
+                f"--basetemp={(target_tmp / 'pytest').as_posix()}",
+            )
+
+            # Explicitly passing /tmp tmpfs target fails closed when /tmp is tmpfs
+            tmp_usage = resource_controller.sample_tmp_tmpfs_usage()
+            if tmp_usage["is_tmpfs"]:
+                with self.assertRaises(resource_controller.AdmissionDeniedError):
+                    resource_controller.build_controlled_env(
+                        "/tmp/forbidden_tmpfs", ensure_disk_backed=True
+                    )
+
+            # Propagates into run_serialized_command subprocesses
+            green_ctrl = resource_controller.AdmissionController(
+                sampler=lambda: _make_sample(mem_available_gib=4.0)
+            )
+            common.reset_admission_controller(green_ctrl)
+            res = common.run_serialized_command(
+                [
+                    sys.executable,
+                    "-c",
+                    "import os, tempfile; print(os.environ['TMPDIR'], os.environ['TMP'], os.environ['TEMP'], tempfile.gettempdir())",
+                ],
+                tmpdir=target_tmp,
+                task_kind="light",
+            )
+            self.assertEqual(res["status"], "executed")
+            self.assertEqual(res["returncode"], 0)
+            parts = res["stdout"].strip().split()
+            self.assertEqual(parts, [str(target_tmp)] * 4)
+            self.assertFalse(parts[0].startswith("/tmp"))
 
 
 if __name__ == "__main__":

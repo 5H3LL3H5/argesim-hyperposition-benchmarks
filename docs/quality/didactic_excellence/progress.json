@@ -15,17 +15,17 @@
     "m9_code_and_w07_repaired": "d4ef7b0",
     "m9_reviewer_i_synced": "bd912e3"
   },
-  "last_updated_utc": "2026-12-05T00:23:15Z",
+  "last_updated_utc": "2026-12-05T00:54:14Z",
   "current_milestone": "M10",
-  "next_executable_task": "WP-M10-AGY-01",
+  "next_executable_task": "WP-M10-AGY-01 (independent non-authoring Reviewer F, Reviewer L, Reviewer A/C verification)",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T00:23:15Z",
-    "effective_state": "GREEN",
+    "timestamp_utc": "2026-12-05T00:54:14Z",
+    "effective_state": "ORANGE",
     "raw_state": "GREEN",
     "limits": {
-      "max_workers": 3,
-      "max_light_tasks": 2,
-      "max_heavy_tasks": 1
+      "max_workers": 1,
+      "max_light_tasks": 1,
+      "max_heavy_tasks": 0
     },
     "active_counts": {
       "workers": 0,
@@ -33,17 +33,18 @@
       "heavy_tasks": 0
     },
     "hysteresis_seconds": 120.0,
-    "safer_state_elapsed_seconds": 0.0,
+    "safer_state_elapsed_seconds": 117.049,
+    "state_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/rc_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T00:23:15Z",
+      "timestamp_utc": "2026-12-05T00:54:14Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 825996,
-      "mem_available_kib": 3184844,
-      "mem_available_gib": 3.0373,
-      "mem_free_gib": 0.7877,
+      "mem_free_kib": 327724,
+      "mem_available_kib": 2709924,
+      "mem_available_gib": 2.5844,
+      "mem_free_gib": 0.3125,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 2132,
-      "swap_used_gib": 0.9521,
+      "swap_free_kib": 3056,
+      "swap_used_gib": 0.9512,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -53,23 +54,23 @@
         "memory": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.0,
+            "avg60": 0.02,
             "avg300": 0.0,
-            "total": 7669919465.0
+            "total": 7670477221.0
           },
           "full": {
             "avg10": 0.0,
-            "avg60": 0.0,
+            "avg60": 0.02,
             "avg300": 0.0,
-            "total": 7209581173.0
+            "total": 7210116746.0
           }
         },
         "cpu": {
           "some": {
-            "avg10": 0.0,
-            "avg60": 0.0,
-            "avg300": 0.0,
-            "total": 8025081296.0
+            "avg10": 0.13,
+            "avg60": 0.12,
+            "avg300": 0.08,
+            "total": 8036714620.0
           },
           "full": {
             "avg10": 0.0,
@@ -80,29 +81,60 @@
         },
         "io": {
           "some": {
-            "avg10": 0.14,
-            "avg60": 0.05,
-            "avg300": 0.4,
-            "total": 23349055562.0
+            "avg10": 0.27,
+            "avg60": 0.35,
+            "avg300": 0.2,
+            "total": 23361527999.0
           },
           "full": {
-            "avg10": 0.14,
-            "avg60": 0.05,
-            "avg300": 0.37,
-            "total": 18897776612.0
+            "avg10": 0.27,
+            "avg60": 0.34,
+            "avg300": 0.17,
+            "total": 18909064563.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 237186,
-        "pswpout": 522926,
+        "pswpin": 239795,
+        "pswpout": 525213,
         "oom_kill": 4,
         "pswpin_delta": 0,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
         "pswpin_per_s": 0.0,
         "pswpout_per_s": 0.0,
-        "interval_s": 0.0
+        "interval_s": 5.0
+      },
+      "tmp_tmpfs_usage": {
+        "path": "/tmp",
+        "mountpoint": "/tmp",
+        "fstype": "tmpfs",
+        "is_tmpfs": true,
+        "total_bytes": 4091932672,
+        "used_bytes": 165724160,
+        "avail_bytes": 3926208512,
+        "total_gib": 3.8109,
+        "used_gib": 0.1543,
+        "avail_gib": 3.6566,
+        "used_pct": 4.05
+      },
+      "tmpdir_telemetry": {
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01",
+        "mountpoint": "/",
+        "fstype": "ext4",
+        "is_tmpfs": false,
+        "exists": true,
+        "writable": true,
+        "min_avail_gib": 1.0,
+        "total_bytes": 981813280768,
+        "used_bytes": 754758733824,
+        "avail_bytes": 177105682432,
+        "total_gib": 914.3849,
+        "used_gib": 702.9238,
+        "avail_gib": 164.9425,
+        "used_pct": 76.87,
+        "ok": true,
+        "errors": []
       },
       "active_counts": {
         "workers": 0,
@@ -123,10 +155,11 @@
         "psi_io": "GREEN",
         "psi_cpu": "GREEN",
         "swap_thrashing": "GREEN",
-        "oom": "GREEN"
+        "oom": "GREEN",
+        "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=3.037 >= 2.5"
+        "mem_available_gib=2.584 >= 2.5"
       ]
     }
   },
@@ -401,9 +434,13 @@
       "status": "pending",
       "work_packages": {
         "WP-M10-AGY-01": {
-          "status": "pending",
+          "status": "awaiting_verification",
           "queue_position": 9,
-          "note": "Native AGY review workflow integration, W09 main-delta orchestration, CI/event trigger, resource_controller persistent >= 120s hysteresis + /tmp tmpfs + disk capacity telemetry + TMPDIR propagation tests, bounded real E2E verification, and non-authoring Architecture/Reproducibility/Numerical-Didactic verification."
+          "note": "Native AGY review workflow integration, W09 main-delta orchestration, CI/event trigger, resource_controller persistent >= 120s hysteresis + /tmp tmpfs + disk capacity telemetry + TMPDIR propagation tests, bounded real E2E verification, and non-authoring Architecture/Reproducibility/Numerical-Didactic verification.",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_non_authoring_verification",
+          "evidence_dir": "docs/quality/didactic_excellence/evidence/wp_m10_agy_01",
+          "inspection_doc": "docs/quality/didactic_excellence/decisions/agy_workflow_inspection.md"
         },
         "WP-M10-01": {
           "status": "pending"
@@ -535,5 +572,17 @@
       "status": "open_deferred_pdf_rebuild",
       "blocking_release": true
     }
-  ]
+  ],
+  "historical_checkpoints": [
+    {
+      "timestamp_utc": "2026-12-05T00:23:15Z",
+      "git_commit": null,
+      "current_milestone": "M10",
+      "next_executable_task": "WP-M10-AGY-01",
+      "implementation_status": "m9_completed_m10_pending",
+      "local_verification_status": "m9_verified_locally_open_pdf_gate",
+      "release_ready_status": false
+    }
+  ],
+  "last_reconciled_commit": "c147dc63648b22917aa69596dae333eb1797b476"
 }

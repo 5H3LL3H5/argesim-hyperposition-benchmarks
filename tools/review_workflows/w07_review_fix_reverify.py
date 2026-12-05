@@ -36,8 +36,11 @@ def check_disjoint_file_ownership(
 def build_fix_work_packages(
     findings: list[dict[str, Any]],
     *,
-    worktree_base: Path = Path("/tmp/argesim_w07_worktrees"),
+    worktree_base: Path | None = None,
 ) -> list[dict[str, Any]]:
+    from tools.review_workflows import resource_controller
+
+    wt_base = worktree_base or (resource_controller.default_tmpdir_root() / "w07_worktrees")
     by_source: dict[str, list[dict[str, Any]]] = {}
     for f in findings:
         if f.get("status") in {"confirmed", "assigned", "in_progress", "rejected_with_evidence"}:
@@ -47,7 +50,7 @@ def build_fix_work_packages(
     for idx, (src_path, items) in enumerate(sorted(by_source.items()), start=1):
         wp_id = f"WP-FIX-{idx:03d}"
         branch = f"fix/{wp_id.lower()}"
-        wt_path = (worktree_base / wp_id.lower()).as_posix()
+        wt_path = (wt_base / wp_id.lower()).as_posix()
         affected_tests = _infer_affected_tests(src_path)
         packages.append(
             {

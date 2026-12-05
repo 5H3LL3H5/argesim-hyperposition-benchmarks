@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
+import tempfile
 import threading
 import time
 import uuid
@@ -16,7 +18,11 @@ from pathlib import Path
 from typing import Any
 
 KIB_PER_GIB = 1024 * 1024
+BYTES_PER_GIB = 1024 * 1024 * 1024
 DEFAULT_HYSTERESIS_SECONDS = 120.0
+DEFAULT_TMPDIR_MIN_AVAIL_GIB = 1.0
+DEFAULT_TMPDIR_ROOT = Path("/home/lstenzel/.cache/argesim-tmp")
+DEFAULT_STATE_FILENAME = "resource_controller_state.json"
 
 STATE_ORDER: tuple[str, ...] = ("GREEN", "YELLOW", "ORANGE", "RED")
 STATE_RANK: dict[str, int] = {name: idx for idx, name in enumerate(STATE_ORDER)}
@@ -26,6 +32,12 @@ STATE_LIMITS: dict[str, dict[str, int]] = {
     "YELLOW": {"max_workers": 2, "max_light_tasks": 1, "max_heavy_tasks": 0},
     "ORANGE": {"max_workers": 1, "max_light_tasks": 1, "max_heavy_tasks": 0},
     "RED": {"max_workers": 0, "max_light_tasks": 0, "max_heavy_tasks": 0},
+}
+
+SINGLE_THREAD_ENV: dict[str, str] = {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
 }
 
 MEM_GREEN_MIN_GIB = 2.5
@@ -74,6 +86,286 @@ def normalize_task_kind(task_kind: str) -> str:
 
 def _more_restrictive(state_a: str, state_b: str) -> str:
     return state_a if STATE_RANK[state_a] >= STATE_RANK[state_b] else state_b
+
+
+def default_tmpdir_root() -> Path:
+    env_root = os.environ.get("ARGESIM_TMPDIR_ROOT", "").strip()
+    if env_root:
+        return Path(env_root)
+    if DEFAULT_TMPDIR_ROOT.parent.exists():
+        return DEFAULT_TMPDIR_ROOT
+    return Path.home() / ".cache" / "argesim-tmp"
+
+
+def default_state_path() -> Path:
+    env_state = os.environ.get("ARGESIM_RESOURCE_STATE_FILE", "").strip()
+    if env_state:
+        return Path(env_state)
+    return default_tmpdir_root() / DEFAULT_STATE_FILENAME
+
+
+def _unescape_mount_path(raw: str) -> str:
+    return (
+        raw.replace("\\040", " ")
+        .replace("\\011", "\t")
+        .replace("\\012", "\n")
+        .replace("\\134", "\\")
+    )
+
+
+def _lookup_mount_fstype(
+    target_path: Path,
+    *,
+    mounts_path: Path = Path("/proc/mounts"),
+) -> tuple[str, str]:
+    """Return (mountpoint, fstype) for target_path by longest prefix in mounts_path."""
+    if not mounts_path.is_file():
+        return "/", "unknown"
+    try:
+        resolved = target_path.resolve()
+    except OSError:
+        resolved = target_path
+    resolved_str = resolved.as_posix()
+    best_mp = "/"
+    best_fs = "unknown"
+    best_len = -1
+    for line in mounts_path.read_text(encoding="ascii", errors="replace").splitlines():
+        parts = line.split()
+        if len(parts) < 3:
+            continue
+        mp = _unescape_mount_path(parts[1])
+        fs = parts[2]
+        if mp == "/":
+            matches = resolved_str.startswith("/")
+        else:
+            matches = resolved_str == mp or resolved_str.startswith(mp.rstrip("/") + "/")
+        if matches and len(mp) >= best_len:
+            best_len = len(mp)
+            best_mp = mp
+            best_fs = fs
+    return best_mp, best_fs
+
+
+def _statvfs_metrics(
+    target_path: Path,
+    *,
+    statvfs_fn: Callable[[Path], Any] | None = None,
+) -> dict[str, Any]:
+    probe = target_path
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    fn = statvfs_fn or os.statvfs
+    st = fn(probe)
+    frsize = int(getattr(st, "f_frsize", 0) or getattr(st, "f_bsize", 4096))
+    total_bytes = int(st.f_blocks) * frsize
+    avail_bytes = int(st.f_bavail) * frsize
+    free_bytes = int(st.f_bfree) * frsize
+    used_bytes = max(0, total_bytes - free_bytes)
+    used_pct = round((used_bytes / total_bytes) * 100.0, 2) if total_bytes > 0 else 0.0
+    return {
+        "total_bytes": total_bytes,
+        "used_bytes": used_bytes,
+        "avail_bytes": avail_bytes,
+        "total_gib": round(total_bytes / BYTES_PER_GIB, 4),
+        "used_gib": round(used_bytes / BYTES_PER_GIB, 4),
+        "avail_gib": round(avail_bytes / BYTES_PER_GIB, 4),
+        "used_pct": used_pct,
+    }
+
+
+def sample_tmp_tmpfs_usage(
+    *,
+    tmp_path: Path = Path("/tmp"),
+    mounts_path: Path = Path("/proc/mounts"),
+    statvfs_fn: Callable[[Path], Any] | None = None,
+) -> dict[str, Any]:
+    """Collect filesystem type and capacity usage telemetry for /tmp."""
+    mountpoint, fstype = _lookup_mount_fstype(tmp_path, mounts_path=mounts_path)
+    metrics: dict[str, Any] = {
+        "path": tmp_path.as_posix(),
+        "mountpoint": mountpoint,
+        "fstype": fstype,
+        "is_tmpfs": fstype == "tmpfs",
+    }
+    try:
+        metrics.update(_statvfs_metrics(tmp_path, statvfs_fn=statvfs_fn))
+    except OSError as exc:
+        metrics.update(
+            {
+                "total_bytes": 0,
+                "used_bytes": 0,
+                "avail_bytes": 0,
+                "total_gib": 0.0,
+                "used_gib": 0.0,
+                "avail_gib": 0.0,
+                "used_pct": 0.0,
+                "error": str(exc),
+            }
+        )
+    return metrics
+
+
+def validate_tmpdir(
+    tmpdir: Path | str | None = None,
+    *,
+    mounts_path: Path = Path("/proc/mounts"),
+    statvfs_fn: Callable[[Path], Any] | None = None,
+    min_avail_gib: float = DEFAULT_TMPDIR_MIN_AVAIL_GIB,
+    allow_tmpfs: bool = False,
+) -> dict[str, Any]:
+    """Validate that TMPDIR resides on disk-backed storage with sufficient free space."""
+    if tmpdir is not None:
+        target = Path(tmpdir)
+    else:
+        env_tmp = os.environ.get("TMPDIR", "").strip()
+        target = Path(env_tmp) if env_tmp else default_tmpdir_root()
+
+    mountpoint, fstype = _lookup_mount_fstype(target, mounts_path=mounts_path)
+    is_tmpfs = fstype == "tmpfs"
+    errors: list[str] = []
+    metrics: dict[str, Any] = {
+        "total_bytes": 0,
+        "used_bytes": 0,
+        "avail_bytes": 0,
+        "total_gib": 0.0,
+        "used_gib": 0.0,
+        "avail_gib": 0.0,
+        "used_pct": 0.0,
+    }
+    try:
+        metrics = _statvfs_metrics(target, statvfs_fn=statvfs_fn)
+    except OSError as exc:
+        errors.append(f"statvfs failed for {target}: {exc}")
+
+    if is_tmpfs and not allow_tmpfs:
+        errors.append(
+            f"TMPDIR {target.as_posix()} is on RAM-backed tmpfs (mountpoint={mountpoint}); "
+            "disk-backed storage required"
+        )
+    if float(metrics["avail_gib"]) < float(min_avail_gib):
+        errors.append(
+            f"TMPDIR {target.as_posix()} free space {metrics['avail_gib']:.3f} GiB "
+            f"< minimum {float(min_avail_gib):.3f} GiB"
+        )
+
+    writable = False
+    if target.exists():
+        writable = os.access(target, os.W_OK | os.X_OK)
+    else:
+        parent = target.parent
+        while not parent.exists() and parent != parent.parent:
+            parent = parent.parent
+        writable = parent.exists() and os.access(parent, os.W_OK | os.X_OK)
+    if not writable:
+        errors.append(f"TMPDIR {target.as_posix()} is not writable")
+
+    return {
+        "path": target.as_posix(),
+        "mountpoint": mountpoint,
+        "fstype": fstype,
+        "is_tmpfs": is_tmpfs,
+        "exists": target.exists(),
+        "writable": writable,
+        "min_avail_gib": float(min_avail_gib),
+        **metrics,
+        "ok": len(errors) == 0,
+        "errors": errors,
+    }
+
+
+def resolve_disk_tmpdir(
+    tmpdir: Path | str | None = None,
+    *,
+    create: bool = True,
+    ensure_disk_backed: bool = True,
+    min_avail_gib: float = DEFAULT_TMPDIR_MIN_AVAIL_GIB,
+    mounts_path: Path = Path("/proc/mounts"),
+    statvfs_fn: Callable[[Path], Any] | None = None,
+) -> Path:
+    """Resolve and optionally create an owner-only disk-backed TMPDIR."""
+    if tmpdir is not None:
+        candidate = Path(tmpdir)
+    else:
+        env_tmp = os.environ.get("TMPDIR", "").strip()
+        if env_tmp:
+            cand = Path(env_tmp)
+            _, fstype = _lookup_mount_fstype(cand, mounts_path=mounts_path)
+            if ensure_disk_backed and fstype == "tmpfs":
+                candidate = default_tmpdir_root() / "default"
+            else:
+                candidate = cand
+        else:
+            candidate = default_tmpdir_root() / "default"
+
+    if create:
+        candidate.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(candidate, 0o700)
+        except OSError:
+            pass
+
+    if ensure_disk_backed:
+        telemetry = validate_tmpdir(
+            candidate,
+            mounts_path=mounts_path,
+            statvfs_fn=statvfs_fn,
+            min_avail_gib=min_avail_gib,
+            allow_tmpfs=False,
+        )
+        if not telemetry["ok"]:
+            raise AdmissionDeniedError("; ".join(telemetry["errors"]))
+
+    return candidate
+
+
+def build_controlled_env(
+    tmpdir: Path | str | None = None,
+    *,
+    base_env: dict[str, str] | None = None,
+    extra_env: dict[str, str] | None = None,
+    create: bool = True,
+    ensure_disk_backed: bool = True,
+    min_avail_gib: float = DEFAULT_TMPDIR_MIN_AVAIL_GIB,
+    mounts_path: Path = Path("/proc/mounts"),
+    statvfs_fn: Callable[[Path], Any] | None = None,
+) -> dict[str, str]:
+    """Build subprocess environment enforcing disk-backed TMPDIR/TMP/TEMP and single-thread BLAS."""
+    resolved_tmp = resolve_disk_tmpdir(
+        tmpdir,
+        create=create,
+        ensure_disk_backed=ensure_disk_backed,
+        min_avail_gib=min_avail_gib,
+        mounts_path=mounts_path,
+        statvfs_fn=statvfs_fn,
+    )
+    tmp_str = str(resolved_tmp)
+    env = dict(base_env if base_env is not None else os.environ)
+    env.update(SINGLE_THREAD_ENV)
+    env["TMPDIR"] = tmp_str
+    env["TMP"] = tmp_str
+    env["TEMP"] = tmp_str
+    if extra_env:
+        env.update(extra_env)
+        if ensure_disk_backed:
+            for key in ("TMPDIR", "TMP", "TEMP"):
+                val = env.get(key, "")
+                if val:
+                    check = validate_tmpdir(
+                        val,
+                        mounts_path=mounts_path,
+                        statvfs_fn=statvfs_fn,
+                        min_avail_gib=min_avail_gib,
+                        allow_tmpfs=False,
+                    )
+                    if not check["ok"]:
+                        raise AdmissionDeniedError("; ".join(check["errors"]))
+    return env
+
+
+def pytest_basetemp_arg(tmpdir: Path | str | None = None) -> str:
+    """Return --basetemp=<disk-backed-tmpdir>/pytest argument for pytest invocations."""
+    base = resolve_disk_tmpdir(tmpdir, create=True, ensure_disk_backed=True)
+    return f"--basetemp={(base / 'pytest').as_posix()}"
 
 
 def _read_meminfo(proc_root: Path) -> dict[str, int]:
@@ -170,8 +462,13 @@ def sample_host_resources(
     active_workers: int = 0,
     active_light_tasks: int = 0,
     active_heavy_tasks: int = 0,
+    tmp_path: Path = Path("/tmp"),
+    tmpdir: Path | str | None = None,
+    mounts_path: Path | None = None,
+    statvfs_fn: Callable[[Path], Any] | None = None,
+    min_tmpdir_avail_gib: float = DEFAULT_TMPDIR_MIN_AVAIL_GIB,
 ) -> dict[str, Any]:
-    """Sample live host memory, PSI, vmstat deltas, CPU topology, and active counts."""
+    """Sample live host memory, PSI, vmstat deltas, CPU topology, /tmp tmpfs, and TMPDIR."""
     measured_interval_s = max(0.0, float(interval_s))
     baseline_vmstat = prev_vmstat
     if baseline_vmstat is None and measured_interval_s > 0.0:
@@ -211,6 +508,21 @@ def sample_host_resources(
         pswpout_per_s = 0.0
 
     cpu_info = _read_cpu_topology(proc_root)
+    eff_mounts = mounts_path or (
+        proc_root / "mounts" if (proc_root / "mounts").is_file() else Path("/proc/mounts")
+    )
+    tmp_tmpfs_usage = sample_tmp_tmpfs_usage(
+        tmp_path=tmp_path,
+        mounts_path=eff_mounts,
+        statvfs_fn=statvfs_fn,
+    )
+    tmpdir_telemetry = validate_tmpdir(
+        tmpdir,
+        mounts_path=eff_mounts,
+        statvfs_fn=statvfs_fn,
+        min_avail_gib=min_tmpdir_avail_gib,
+        allow_tmpfs=False,
+    )
 
     return {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -236,6 +548,8 @@ def sample_host_resources(
             "pswpout_per_s": round(pswpout_per_s, 3),
             "interval_s": round(measured_interval_s, 4),
         },
+        "tmp_tmpfs_usage": tmp_tmpfs_usage,
+        "tmpdir_telemetry": tmpdir_telemetry,
         "active_counts": {
             "workers": int(active_workers),
             "light_tasks": int(active_light_tasks),
@@ -332,8 +646,28 @@ def _evaluate_swap_thrashing(vmstat: dict[str, Any]) -> tuple[str, str | None]:
     return "GREEN", None
 
 
+def _evaluate_tmpdir_and_tmpfs(sample: dict[str, Any]) -> tuple[str, str | None]:
+    tmpdir_tel = sample.get("tmpdir_telemetry")
+    if isinstance(tmpdir_tel, dict) and not tmpdir_tel.get("ok", True):
+        errs = "; ".join(str(e) for e in tmpdir_tel.get("errors", []))
+        avail = float(tmpdir_tel.get("avail_gib", 0.0))
+        if avail < 0.25 or tmpdir_tel.get("is_tmpfs"):
+            return "ORANGE", f"tmpdir unsafe: {errs or 'tmpfs or low disk capacity'}"
+        return "YELLOW", f"tmpdir capacity warning: {errs}"
+    tmp_usage = sample.get("tmp_tmpfs_usage")
+    if isinstance(tmp_usage, dict) and tmp_usage.get("is_tmpfs"):
+        used_pct = float(tmp_usage.get("used_pct", 0.0))
+        if used_pct >= 90.0:
+            return "RED", f"/tmp tmpfs critical usage={used_pct:.1f}%"
+        if used_pct >= 75.0:
+            return "ORANGE", f"/tmp tmpfs high usage={used_pct:.1f}%"
+        if used_pct >= 50.0:
+            return "YELLOW", f"/tmp tmpfs elevated usage={used_pct:.1f}%"
+    return "GREEN", None
+
+
 def evaluate_resource_state(sample: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate 4-tier state machine taking most restrictive signal across MemAvailable, PSI, swap, OOM."""
+    """Evaluate 4-tier state machine taking most restrictive signal across MemAvailable, PSI, swap, OOM, tmpdir."""
     if "mem_available_gib" in sample:
         mem_avail_gib = float(sample["mem_available_gib"])
     elif "mem_available_kib" in sample:
@@ -349,6 +683,7 @@ def evaluate_resource_state(sample: dict[str, Any]) -> dict[str, Any]:
     psi_io_state, psi_io_reason = _evaluate_psi_io(pressure.get("io"))
     psi_cpu_state, psi_cpu_reason = _evaluate_psi_cpu(pressure.get("cpu"))
     swap_state, swap_reason = _evaluate_swap_thrashing(vmstat)
+    tmpdir_state, tmpdir_reason = _evaluate_tmpdir_and_tmpfs(sample)
 
     oom_delta = int(vmstat.get("oom_kill_delta", 0))
     if oom_delta > 0:
@@ -365,6 +700,7 @@ def evaluate_resource_state(sample: dict[str, Any]) -> dict[str, Any]:
         "psi_cpu": psi_cpu_state,
         "swap_thrashing": swap_state,
         "oom": oom_state,
+        "tmpdir": tmpdir_state,
     }
 
     overall = "GREEN"
@@ -373,7 +709,15 @@ def evaluate_resource_state(sample: dict[str, Any]) -> dict[str, Any]:
 
     reasons = [
         r
-        for r in (mem_reason, psi_mem_reason, psi_io_reason, psi_cpu_reason, swap_reason, oom_reason)
+        for r in (
+            mem_reason,
+            psi_mem_reason,
+            psi_io_reason,
+            psi_cpu_reason,
+            swap_reason,
+            oom_reason,
+            tmpdir_reason,
+        )
         if r is not None
     ]
 
@@ -393,14 +737,20 @@ class AdmissionController:
         *,
         hysteresis_seconds: float = DEFAULT_HYSTERESIS_SECONDS,
         clock: Callable[[], float] | None = None,
+        wall_clock: Callable[[], float] | None = None,
         sampler: Callable[[], dict[str, Any]] | None = None,
         proc_root: Path = Path("/proc"),
+        state_path: Path | None = None,
         initial_sample: dict[str, Any] | None = None,
     ) -> None:
         if hysteresis_seconds < 0.0:
             raise ValueError("hysteresis_seconds must be >= 0.0")
         self.hysteresis_seconds = float(hysteresis_seconds)
-        self._clock: Callable[[], float] = clock or time.monotonic
+        self.state_path = Path(state_path) if state_path is not None else None
+        if self.state_path is not None:
+            self._clock: Callable[[], float] = wall_clock or clock or time.time
+        else:
+            self._clock = clock or wall_clock or time.monotonic
         self._sampler = sampler
         self._proc_root = proc_root
         self._lock = threading.RLock()
@@ -415,8 +765,94 @@ class AdmissionController:
         self._last_vmstat: dict[str, int] | None = None
         self._last_sample_time: float | None = None
 
+        if self.state_path is not None:
+            self._load_persisted_state_locked()
+
         if initial_sample is not None:
             self.update(sample=initial_sample)
+
+    @contextmanager
+    def _state_file_lock(self) -> Iterator[None]:
+        if self.state_path is None:
+            yield
+            return
+        self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_file = self.state_path.with_name(self.state_path.name + ".lock")
+        with lock_file.open("a+", encoding="ascii") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+    def _apply_persisted_payload(self, data: Any) -> None:
+        if not isinstance(data, dict):
+            return
+        eff = data.get("effective_state")
+        if eff in STATE_RANK:
+            self._effective_state = eff
+        raw = data.get("raw_state")
+        if raw in STATE_RANK:
+            self._raw_state = raw
+        lraw = data.get("last_raw_state")
+        if lraw in STATE_RANK:
+            self._last_raw_state = lraw
+        safer_since = data.get("safer_since")
+        self._safer_since = float(safer_since) if isinstance(safer_since, (int, float)) else None
+        last_time = data.get("last_sample_time")
+        self._last_sample_time = float(last_time) if isinstance(last_time, (int, float)) else None
+        vm = data.get("last_vmstat")
+        if isinstance(vm, dict) and {"pswpin", "pswpout", "oom_kill"}.issubset(vm):
+            self._last_vmstat = {
+                "pswpin": int(vm["pswpin"]),
+                "pswpout": int(vm["pswpout"]),
+                "oom_kill": int(vm["oom_kill"]),
+            }
+
+    def _load_persisted_state_locked(self) -> None:
+        if self.state_path is None or not self.state_path.is_file():
+            return
+        try:
+            raw_bytes = self.state_path.read_bytes()
+            if any(b > 0x7F for b in raw_bytes):
+                return
+            data = json.loads(raw_bytes.decode("ascii"))
+            self._apply_persisted_payload(data)
+        except (OSError, ValueError, json.JSONDecodeError):
+            return
+
+    def _save_persisted_state_locked(self, now: float) -> None:
+        if self.state_path is None:
+            return
+        payload = {
+            "schema_version": "1.0",
+            "updated_at_epoch": now,
+            "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "hysteresis_seconds": self.hysteresis_seconds,
+            "effective_state": self._effective_state,
+            "raw_state": self._raw_state,
+            "last_raw_state": self._last_raw_state,
+            "safer_since": self._safer_since,
+            "last_sample_time": self._last_sample_time,
+            "last_vmstat": self._last_vmstat,
+        }
+        encoded = (json.dumps(payload, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+        self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=".rc_state_", suffix=".tmp", dir=str(self.state_path.parent)
+        )
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(encoded)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_name, self.state_path)
+        finally:
+            if os.path.exists(tmp_name):
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
 
     def _active_counts_locked(self) -> dict[str, int]:
         counts = {"workers": 0, "light_tasks": 0, "heavy_tasks": 0}
@@ -440,14 +876,14 @@ class AdmissionController:
             sampled["active_counts"] = dict(counts)
             return sampled
         elapsed = (
-            max(0.0, now - self._last_sample_time)
+            max(0.0, min(5.0, now - self._last_sample_time))
             if self._last_sample_time is not None
             else 0.0
         )
         return sample_host_resources(
             proc_root=self._proc_root,
             prev_vmstat=self._last_vmstat,
-            interval_s=elapsed,
+            interval_s=0.0 if self._last_vmstat is None else elapsed,
             active_workers=counts["workers"],
             active_light_tasks=counts["light_tasks"],
             active_heavy_tasks=counts["heavy_tasks"],
@@ -456,55 +892,64 @@ class AdmissionController:
     def update(self, *, sample: dict[str, Any] | None = None) -> dict[str, Any]:
         """Sample host resources, evaluate raw state, and apply backpressure/hysteresis."""
         with self._lock:
-            now = float(self._clock())
-            current_sample = self._obtain_sample_locked(now, sample)
-            vmstat = current_sample.get("vmstat")
-            if isinstance(vmstat, dict) and {"pswpin", "pswpout", "oom_kill"}.issubset(vmstat):
-                self._last_vmstat = {
-                    "pswpin": int(vmstat["pswpin"]),
-                    "pswpout": int(vmstat["pswpout"]),
-                    "oom_kill": int(vmstat["oom_kill"]),
-                }
-            self._last_sample_time = now
-            self._last_sample = current_sample
+            with self._state_file_lock():
+                if self.state_path is not None:
+                    self._load_persisted_state_locked()
 
-            evaluation = evaluate_resource_state(current_sample)
-            self._last_evaluation = evaluation
-            raw_state = evaluation["state"]
-            self._raw_state = raw_state
+                now = float(self._clock())
+                current_sample = self._obtain_sample_locked(now, sample)
+                vmstat = current_sample.get("vmstat")
+                if isinstance(vmstat, dict) and {"pswpin", "pswpout", "oom_kill"}.issubset(vmstat):
+                    self._last_vmstat = {
+                        "pswpin": int(vmstat["pswpin"]),
+                        "pswpout": int(vmstat["pswpout"]),
+                        "oom_kill": int(vmstat["oom_kill"]),
+                    }
+                self._last_sample_time = now
+                self._last_sample = current_sample
 
-            if self._effective_state is None:
-                self._effective_state = raw_state
-                self._last_raw_state = raw_state
-                self._safer_since = None
-            else:
-                raw_rank = STATE_RANK[raw_state]
-                eff_rank = STATE_RANK[self._effective_state]
-                if raw_rank > eff_rank:
-                    # Immediate downgrade on worsening pressure; active tasks are never killed.
+                evaluation = evaluate_resource_state(current_sample)
+                self._last_evaluation = evaluation
+                raw_state = evaluation["state"]
+                self._raw_state = raw_state
+
+                if self._effective_state is None:
                     self._effective_state = raw_state
-                    self._safer_since = None
-                elif raw_rank == eff_rank:
+                    self._last_raw_state = raw_state
                     self._safer_since = None
                 else:
-                    # Strictly safer than current effective state.
-                    prev_raw_rank = (
-                        STATE_RANK[self._last_raw_state]
-                        if self._last_raw_state is not None
-                        else raw_rank
-                    )
-                    if self._safer_since is None or raw_rank > prev_raw_rank:
+                    if self._safer_since is not None and now < self._safer_since:
                         self._safer_since = now
-                    elif (now - self._safer_since) >= self.hysteresis_seconds:
-                        # Step concurrency up by +1 tier (at most +1 slot per dimension).
-                        self._effective_state = STATE_ORDER[eff_rank - 1]
-                        if STATE_RANK[self._effective_state] > raw_rank:
+                    raw_rank = STATE_RANK[raw_state]
+                    eff_rank = STATE_RANK[self._effective_state]
+                    if raw_rank > eff_rank:
+                        # Immediate downgrade on worsening pressure; active tasks are never killed.
+                        self._effective_state = raw_state
+                        self._safer_since = None
+                    elif raw_rank == eff_rank:
+                        self._safer_since = None
+                    else:
+                        # Strictly safer than current effective state.
+                        prev_raw_rank = (
+                            STATE_RANK[self._last_raw_state]
+                            if self._last_raw_state is not None
+                            else raw_rank
+                        )
+                        if self._safer_since is None or raw_rank > prev_raw_rank:
                             self._safer_since = now
-                        else:
-                            self._safer_since = None
-                self._last_raw_state = raw_state
+                        elif (now - self._safer_since) >= self.hysteresis_seconds:
+                            # Step concurrency up by +1 tier (at most +1 slot per dimension).
+                            self._effective_state = STATE_ORDER[eff_rank - 1]
+                            if STATE_RANK[self._effective_state] > raw_rank:
+                                self._safer_since = now
+                            else:
+                                self._safer_since = None
+                    self._last_raw_state = raw_state
 
-            return self._snapshot_locked(now)
+                if self.state_path is not None:
+                    self._save_persisted_state_locked(now)
+
+                return self._snapshot_locked(now)
 
     def _snapshot_locked(self, now: float) -> dict[str, Any]:
         eff_state = self._effective_state or "RED"
@@ -523,6 +968,7 @@ class AdmissionController:
             "active_counts": counts,
             "hysteresis_seconds": self.hysteresis_seconds,
             "safer_state_elapsed_seconds": safer_elapsed,
+            "state_path": self.state_path.as_posix() if self.state_path else None,
             "sample": self._last_sample,
             "evaluation": self._last_evaluation,
         }
@@ -551,11 +997,24 @@ class AdmissionController:
             limit = int(limits[limit_key])
             active = int(counts[count_key])
             admitted = active < limit
-            reason = (
-                f"admitted {norm_kind} ({active}/{limit} active in {eff_state})"
-                if admitted
-                else f"denied {norm_kind} ({active}/{limit} active in {eff_state})"
-            )
+
+            tmpdir_tel = (snap.get("sample") or {}).get("tmpdir_telemetry")
+            tmpdir_ok = True
+            tmpdir_err = ""
+            if isinstance(tmpdir_tel, dict) and not tmpdir_tel.get("ok", True):
+                if norm_kind == "heavy" or tmpdir_tel.get("is_tmpfs"):
+                    tmpdir_ok = False
+                    tmpdir_err = "; ".join(str(e) for e in tmpdir_tel.get("errors", []))
+
+            if not tmpdir_ok:
+                admitted = False
+                reason = f"denied {norm_kind} due to unsafe TMPDIR: {tmpdir_err}"
+            else:
+                reason = (
+                    f"admitted {norm_kind} ({active}/{limit} active in {eff_state})"
+                    if admitted
+                    else f"denied {norm_kind} ({active}/{limit} active in {eff_state})"
+                )
             return {
                 "admitted": admitted,
                 "task_kind": norm_kind,
@@ -565,6 +1024,7 @@ class AdmissionController:
                 "active_counts": counts,
                 "reason": reason,
                 "safer_state_elapsed_seconds": snap["safer_state_elapsed_seconds"],
+                "state_path": snap.get("state_path"),
             }
 
     def can_admit(
@@ -633,13 +1093,31 @@ def main(argv: list[str] | None = None) -> int:
         help="Sampling window in seconds for vmstat swap/oom rate calculation",
     )
     parser.add_argument("--proc-root", type=Path, default=Path("/proc"))
+    parser.add_argument(
+        "--state-file",
+        type=Path,
+        default=None,
+        help="Persistent hysteresis state JSON path (defaults to ARGESIM_RESOURCE_STATE_FILE or ~/.cache/argesim-tmp/resource_controller_state.json)",
+    )
+    parser.add_argument(
+        "--tmpdir",
+        type=Path,
+        default=None,
+        help="Explicit TMPDIR path to validate in telemetry",
+    )
     args = parser.parse_args(argv)
 
     sample = sample_host_resources(
         proc_root=args.proc_root.resolve(),
         interval_s=max(0.0, args.interval),
+        tmpdir=args.tmpdir,
     )
-    controller = AdmissionController(proc_root=args.proc_root.resolve(), initial_sample=sample)
+    state_path = args.state_file.resolve() if args.state_file else default_state_path()
+    controller = AdmissionController(
+        proc_root=args.proc_root.resolve(),
+        state_path=state_path,
+        initial_sample=sample,
+    )
     report = controller.status(refresh=False)
 
     if args.json or not args.status:
@@ -647,10 +1125,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         lim = report["limits"]
         mem_gib = report["sample"]["mem_available_gib"]
+        tmp_usage = report["sample"].get("tmp_tmpfs_usage", {})
+        tmpdir_tel = report["sample"].get("tmpdir_telemetry", {})
         print(
             f"state={report['effective_state']} mem_available={mem_gib:.3f}GiB "
             f"workers={lim['max_workers']} light={lim['max_light_tasks']} "
-            f"heavy={lim['max_heavy_tasks']}"
+            f"heavy={lim['max_heavy_tasks']} "
+            f"/tmp={tmp_usage.get('fstype', '?')}({tmp_usage.get('used_pct', 0.0):.1f}%) "
+            f"tmpdir={tmpdir_tel.get('fstype', '?')}({tmpdir_tel.get('avail_gib', 0.0):.1f}GiB)"
         )
     return 0
 

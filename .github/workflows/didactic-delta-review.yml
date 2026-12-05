@@ -1,0 +1,160 @@
+name: Didactic Delta Review (W09)
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/quality/didactic_excellence/evidence/**'
+      - 'docs/quality/didactic_excellence/reviews/**'
+      - 'docs/quality/didactic_excellence/forecast/**'
+      - 'docs/quality/didactic_excellence/runs/**'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/quality/didactic_excellence/evidence/**'
+      - 'docs/quality/didactic_excellence/reviews/**'
+      - 'docs/quality/didactic_excellence/forecast/**'
+      - 'docs/quality/didactic_excellence/runs/**'
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Optional base commit SHA (defaults to last_reviewed_revision or event base)
+        type: string
+        required: false
+        default: ''
+      head_sha:
+        description: Optional head commit SHA (defaults to current GITHUB_SHA)
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: didactic-delta-review-${{ github.ref }}-${{ inputs.base_sha || github.event.pull_request.base.sha || github.event.before || 'auto' }}-${{ inputs.head_sha || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  didactic-delta-hosted:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository with history for W09 diff
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install lightweight YAML validator dependency
+        run: python -m pip install PyYAML==6.0.3
+
+      - name: Configure disk-backed runner TMPDIR
+        run: |
+          mkdir -p -m 0700 "$RUNNER_TEMP/argesim_w09_tmp"
+          echo "TMPDIR=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
+          echo "TMP=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
+          echo "TEMP=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
+          echo "ARGESIM_TMPDIR_ROOT=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
+          echo "ARGESIM_RESOURCE_STATE_FILE=$RUNNER_TEMP/argesim_w09_tmp/rc_state.json" >> "$GITHUB_ENV"
+
+      - name: Verify strict ASCII, revision state sync, and traceability
+        run: |
+          python scripts/check_ascii.py
+          python scripts/merge_revision_state.py --check --require-synced
+          python scripts/verify_traceability.py --check-files
+
+      - name: Validate execution_plan.yaml strict YAML and DAG
+        run: python tools/review_workflows/project_control.py validate-dag --json
+
+      - name: Run W09 delta impact analysis and bounded unit tests
+        env:
+          INPUT_BASE_SHA: ${{ inputs.base_sha }}
+          INPUT_HEAD_SHA: ${{ inputs.head_sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          head_sha = os.environ.get("INPUT_HEAD_SHA", "").strip() or os.environ["GITHUB_SHA"]
+          base_sha = os.environ.get("INPUT_BASE_SHA", "").strip()
+          marker = Path("docs/quality/didactic_excellence/runs/w09_last_reviewed.json")
+          if not base_sha and marker.is_file():
+              data = json.loads(marker.read_text(encoding="ascii"))
+              cand = str(data.get("last_reviewed_revision", "")).strip()
+              if cand:
+                  base_sha = cand
+          if not base_sha:
+              base_sha = (
+                  os.environ.get("PR_BASE_SHA", "").strip()
+                  or os.environ.get("PUSH_BEFORE_SHA", "").strip()
+              )
+          if not base_sha or set(base_sha) == {"0"}:
+              base_sha = "HEAD~1"
+
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "didactic_delta_report"
+          out_dir.mkdir(parents=True, exist_ok=True)
+          impact_path = out_dir / "w09_impact.json"
+          cmd = [
+              sys.executable,
+              "tools/review_workflows/w09_main_delta_review.py",
+              "--base",
+              base_sha,
+              "--head",
+              head_sha,
+              "--output",
+              str(impact_path),
+              "--json",
+          ]
+          proc = subprocess.run(cmd, check=True, text=True, capture_output=True)
+          report = json.loads(proc.stdout)
+
+          heavy_needed = bool(
+              report.get("applicable_roles")
+              or "W08" in report.get("applicable_workflows", [])
+          )
+          hosted_status = {
+              "schema_version": "1.0",
+              "base_commit": report.get("base_commit"),
+              "head_commit": report.get("head_commit"),
+              "review_status": report.get("review_status"),
+              "local_heavy_or_agy_workloads": "resource_deferred" if heavy_needed else "not_required",
+              "deferred_workflows": [
+                  w for w in report.get("applicable_workflows", []) if w in {"W03", "W04", "W08"}
+              ],
+              "deferred_roles": report.get("applicable_roles", []),
+              "note": (
+                  "Hosted CI runs lightweight impact, DAG, ASCII, and bounded unit checks only. "
+                  "Local agy specialist reviews and Docker PDF builds remain resource_deferred for local execution."
+              ),
+          }
+          (out_dir / "hosted_delta_summary.json").write_text(
+              json.dumps(hosted_status, indent=2, ensure_ascii=True) + "\n",
+              encoding="ascii",
+          )
+          print(json.dumps(hosted_status, indent=2, ensure_ascii=True))
+          PY
+
+      - name: Run bounded workflow, resource controller, and project-control tests
+        run: |
+          python -m unittest \
+            tests.test_resource_controller \
+            tests.test_project_control \
+            tests.test_agy_workflow_integration \
+            tests.test_v11_workflows_and_state -v
+
+      - name: Upload W09 hosted delta impact and deferral marker
+        uses: actions/upload-artifact@v4
+        with:
+          name: didactic-delta-impact-report
+          path: ${{ runner.temp }}/didactic_delta_report/
+          if-no-files-found: error
