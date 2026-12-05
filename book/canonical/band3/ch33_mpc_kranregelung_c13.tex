@@ -8,7 +8,7 @@
 \chapter{Model Predictive Control und Kranregelung (C13)}
 \label{ch:III_11}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein Br\"uckenkran (ARGESIM-Benchmark~C13 \cite{breitenecker1997c13}, Leitbeispiel~LB-05) soll eine $100\,\unit{kg}$ schwere Last an einem $5\,\unit{m}$ langen Seil rasch zur Zielposition $x_{\mathrm{ref}} = 3{,}0\,\unit{m}$ verfahren, ohne dass die Last pendelt oder die Antriebskraft ($\abs{u} \le 160\,\unit{N}$) sowie ihre Stellrate ($\abs{\Delta u} \le 40\,\unit{N/Takt}$) \"uberschritten werden. Pl\"otzlich greift eine unbekannte konstante Windlast $f_d = -40\,\unit{N}$ an der Last an: Ein klassischer LQR- oder Standard-MPC-Regler bleibt dauerhaft $0{,}5\,\unit{m}$ vor dem Ziel stehen, und ein fehl angepasstes neuronales Surrogatmodell l\"asst den Pendelwinkel auf \"uber $2{,}1\,\unit{rad}$ aufschaukeln. \textbf{Wie garantiert Offset-free MPC unter Stellgr\"o{\ss}en- und Ratenbeschr\"ankungen station\"are Genauigkeit trotz unbekannter St\"orungen, und wie sch\"utzt ein Residuen-W\"achter Surrogat-MPC zuverl\"assig vor Modellfehlanpassungen?}
 \end{leitfrage}
 
@@ -145,7 +145,7 @@ Zwei methodische Abgrenzungen der Referenzimplementierung (\texttt{build\_c13\_s
 \end{itemize}
 
 % =============================================================================
-\section{Geometrische Intuition: St\"orkompensation und Mismatch-Rettung (Niveau~C)}
+\section{Geometrische Intuition: St\"orkompensation und Mismatch-Rettung}
 \label{sec:III_11_geometrie}
 % =============================================================================
 
@@ -163,7 +163,7 @@ Zwei methodische Abgrenzungen der Referenzimplementierung (\texttt{build\_c13\_s
 Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrogatregelung: Erh\"alt ein Surrogat-MPC ein falsches Lastmodell ($3\times m_l$), regt seine Fehlanpassung zusammen mit dem Lastpuls bei $t \in [12, 13]\,\unit{s}$ den Pendelwinkel bis zum \"Uberschwingen auf $2{,}163\,\unit{rad}$ ($124^\circ$!) und einen Positionsversatz von $6{,}601\,\unit{m}$ an. Die Residuenschwelle~\eqref{eq:III_11_surrogate_guard} erkennt die Abweichung sofort, schaltet mittels $217$ R\"uckfallschritten auf \texttt{C13OffsetFreeMPC} um und begrenzt das maximale Pendeln sicher auf $0{,}210\,\unit{rad}$ ($0{,}01006\,\unit{m}$ Offset).
 
 % =============================================================================
-\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_11_handrechnung}
 % =============================================================================
 
@@ -217,7 +217,7 @@ woraus die kompensierende Haltekraft $u_{\mathrm{ss}} = -g m_l \swayalpha_{\math
 \label{sec:III_11_algo_code}
 % =============================================================================
 
-\begin{algorithmus}[Offset-free MPC mit Surrogat-Residuenw\"achter (Niveau~E)]
+\begin{algorithmus}[Offset-free MPC mit Surrogat-Residuenw\"achter]
 \label{alg:III_11_mpc}
 \textbf{Eingabe:} Diskrete Matrizen $(\mat{A}, \mat{B}, \mat{B}_d, \mat{C}_{\mathrm{obs}}, \mat{C}_{\mathrm{track}})$, Schranken $(\ctrlu_{\min}, \ctrlu_{\max}, \Delta\ctrlu_{\min}, \Delta\ctrlu_{\max})$, optionales Surrogat mit Schwelle $\tau_{\mathrm{MPC}}$.
 \begin{enumerate}
@@ -262,7 +262,7 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
 \end{lstlisting}
 
 % =============================================================================
-\section{Experimentelle Validierung und negative Resultate (Niveau~G)}
+\section{Experimentelle Validierung und negative Resultate}
 \label{sec:III_11_labor}
 % =============================================================================
 
@@ -292,7 +292,7 @@ Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\
 \end{laborbox}
 
 % =============================================================================
-\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:III_11_schluss}
 % =============================================================================
 

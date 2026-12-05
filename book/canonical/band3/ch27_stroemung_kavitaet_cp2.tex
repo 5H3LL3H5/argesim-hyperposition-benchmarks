@@ -6,10 +6,6 @@
 \chapter{\texorpdfstring{Str\"omungssimulation und Lid-Driven Cavity CP2}{Stroemungssimulation und Lid-Driven Cavity CP2}}
 \label{ch:III_5}
 
-% ----------------------------------------------------------------------------
-\section[Leitfrage: 15{,}77\,\% Modellabstand vs.\ 0{,}00039\,\% Zeitfehler]{\texorpdfstring{Leitfrage: Warum trennt eine Str\"omung 15{,}77\,\% von der anderen -- bei 0{,}00039\,\% Zeitfehler?}{Leitfrage: Warum trennt eine Stroemung 15,77 Prozent von der anderen -- bei 0,00039 Prozent Zeitfehler?}}
-\label{sec:III_5_leitfrage}
-
 \begin{leitfrage}[Warum weichen D2Q9-Gitter-Boltzmann und Vorticity-Linienmethode auf demselben $257 \times 257$-Gitter um 15{,}77\,\% ab, w\"ahrend Gruppen-QSS4 und DOP853 auf 0{,}000391\,\% \"ubereinstimmen?]
 Am klassischen Str\"omungsbenchmark der deckelgetriebenen Kavit\"at (\emph{Lid-Driven Cavity}, ARGESIM~CP2 bei $\Rey = 1000$) prallen drei Welten aufeinander: mesoskopische D2Q9-Gitter-Boltzmann-Automaten, hochgenaue Vorticity-Streamfunction-Zeitintegratoren (DOP853, Gruppen-QSS, Komponenten-QSS) und spektrale Galerkin- bzw.~Hankel-Reduktionen. Gleichzeitig verliert das klassische Gleichgewichtswandmodell auf $257^2$-Knoten $1{,}9\,\%$ seiner Masse, und beim abrupten Umschalten vom $257^2$-Feingitter auf ein $65^2$-Grobgitter mit eingefrorener Hankel-Korrektur entsteht ein k\"unstlicher Vier-Tick-Sprung von $0{,}00739746\,U_0$, den erst eine kubische Hermite-Feld\"uberblendung auf $3{,}31 \cdot 10^{-10}\,U_0$ dr\"uckt. Wie trennt man hier sauber zwischen Modell-, Gitter-, Rand-, Reduktions- und Zeitintegrationsfehler?
 \end{leitfrage}
@@ -73,18 +69,18 @@ Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia198
 
 Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Gitter $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei der reine Zeitintegrationsabstand von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende \emph{Modellabstand} zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$), unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel und Wandviskosit\"at.
 
-\subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und M2-Korrektur}
+\subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und Laufzeitkorrektur}
 \label{subsec:III_5_komponenten_qss}
 
 Testet man 19 klassische und steife Komponenten-QSS-L\"oser innerhalb eines $240\,\text{s}$-Budgets auf dem $65\,025$-Knoten-Vorticity-Netz, prallen hohe Ereigniszahlen und Initialisierungskosten aufeinander:
 \begin{itemize}
   \item \textbf{Ohne Reduktion}: QSS3 und QSS4 erzielen auf dem Pr\"afix-Fenster extrem geringe Fehler ($0{,}01776\,\%$ bzw.~$0{,}01323\,\%$ gegen die Vorticity-Referenz), ben\"otigen f\"ur vollst\"andige $t^\ast$-Horizonte jedoch deutlich mehr Wandzeit als Gruppen-QSS oder Vektor-Zeitschrittl\"oser.
-  \item \textbf{Historische \texttt{mliqss}-Ausf\"alle ($t^\ast = 0$)}: In der historischen Gesamtkampagne blieben \texttt{mliqss1}, \texttt{mliqss2} und \texttt{mliqss3} bei $65\,025$~Knoten aufgrund eines quadratisch-kubischen $\bigO(N^3)$-Abgleichs inaktiver Paarungen im Startlauf h\"angen. Durch die im Projekt-Meilenstein~M2 umgesetzte Kerntrennung mit gecachter Zeilenskalierung und Abbruch bei verschwindender Zustands\"anderung (\texttt{ADR-002}) ist dieser Engpass behoben.
+  \item \textbf{Historische \texttt{mliqss}-Ausf\"alle ($t^\ast = 0$)}: In der historischen Gesamtkampagne blieben \texttt{mliqss1}, \texttt{mliqss2} und \texttt{mliqss3} bei $65\,025$~Knoten aufgrund eines quadratisch-kubischen $\bigO(N^3)$-Abgleichs inaktiver Paarungen im Startlauf h\"angen. Durch die saubere Kerntrennung mit gecachter Zeilenskalierung und Abbruch bei verschwindender Zustands\"anderung in \texttt{advanced\_qss.py} ist dieser Engpass behoben.
   \item \textbf{Rank-24-Galerkin-ROM}: Reduziert man die $65\,025$~Knoten mittels POD auf $24$~Moden, vollenden $9$ der $19$~QSS-L\"oser das volle Intervall bequem im Zeitlimit, bezahlen jedoch einen festen Galerkin-Abschneidefehler von $18{,}26\,\%$.
 \end{itemize}
 Erg\"anzend zeigen $14$~Operatorvarianten f\"ur $\Rey = 100$ bis zu $421^2$-Gittern konsistente Skalierung sowie bei $\Rey = 1000$ eine Beschleunigung durch Grobvorlauf plus Hankel-\"Uberblendung.
 
-\subsection{\texorpdfstring{Zeit-Transfer, Grob-Fein-Kopplung (PR \#96/\#97) und gleitendes Hankel-Blending}{Zeit-Transfer, Grob-Fein-Kopplung (PR 96/97) und gleitendes Hankel-Blending}}
+\subsection{\texorpdfstring{Zeit-Transfer, Grob-Fein-Kopplung und gleitendes Hankel-Blending}{Zeit-Transfer, Grob-Fein-Kopplung und gleitendes Hankel-Blending}}
 \label{subsec:III_5_transient_hankel}
 
 Im Anlauf der Kavit\"at aus Ruhezustand $\statevec{u}(0) = \statevec{0}$ bei konstanter Deckelgeschwindigkeit $U_0 = 0{,}1$ muss das feine $257^2$-Gitter zun\"achst die d\"unne Scherschicht am Deckel aufl\"osen; zu sp\"ateren Zeiten erreicht dagegen ein viel g\"unstigeres $65^2$-D2Q9-Grobgitter (mit $87\,500$ Grobticks bis zum identischen Horizont $t^\ast = 136{,}71875$) zusammen mit einer eingefrorenen 24-Moden-POD-Hankel-Korrektur $\statevec{u}_{\text{Hankel}}$ ohne sp\"atere Feingittermessungen das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).

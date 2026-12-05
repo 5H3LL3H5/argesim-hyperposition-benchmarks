@@ -745,6 +745,87 @@ milestones:
         with self.assertRaisesRegex(ValueError, "Cycle detected"):
             common.validate_execution_plan_dag(cycle_yaml)
 
+    def test_m10_systemic_tex_bib_masters_and_prose_hygiene(self) -> None:
+        canonical_dir = ROOT / "book" / "canonical"
+        preamble = (canonical_dir / "preamble.tex").read_text(encoding="ascii")
+        self.assertIn("\\c_colon_str", preamble)
+        self.assertNotIn("\\seq_set_split:Nnn \\l_tmpa_seq { : }", preamble)
+        for env, ctr in (
+            ("definitionbox", "argedef"),
+            ("satzbox", "argesatz"),
+            ("rechenbeispiel", "argebsp"),
+            ("algorithmus", "argealg"),
+        ):
+            self.assertNotIn(f"[use counter={ctr}]", preamble)
+            self.assertIn(f"\\refstepcounter{{{ctr}}}", preamble)
+            self.assertIn(f"\\newenvironment{{{env}}}", preamble)
+
+        # Masters: appF in band3_anwendungen.tex and \cleardoublepage before Parts in gesamtausgabe.tex
+        band3_master = (ROOT / "book" / "masters" / "band3_anwendungen.tex").read_text(
+            encoding="ascii"
+        )
+        self.assertIn("appF_literatur_und_rechenstand.tex", band3_master)
+        self.assertEqual(band3_master.count("\\bibliography{"), 0)
+
+        gesa_master = (ROOT / "book" / "masters" / "gesamtausgabe.tex").read_text(
+            encoding="ascii"
+        )
+        self.assertNotIn("(v10.0)", gesa_master)
+        parts = list(re.finditer(r"\\part\{", gesa_master))
+        self.assertEqual(len(parts), 4)
+        for m in parts:
+            preceding = gesa_master[max(0, m.start() - 40) : m.start()]
+            self.assertIn("\\cleardoublepage", preceding)
+
+        # BibTeX & appF bibliographic integrity (M8-B3B-008 & M8-B3B-009)
+        bib_core = (canonical_dir / "bib_core.bib").read_text(encoding="ascii")
+        self.assertIn("arXiv:2403.12553", bib_core)
+        self.assertNotIn("2403.03542", bib_core)
+        self.assertIn("Robert Joseph", bib_core)
+
+        bib_band3 = (canonical_dir / "bib_band3.bib").read_text(encoding="ascii")
+        self.assertIn("arXiv:2601.11428", bib_band3)
+        self.assertNotIn("2609.23529", bib_band3)
+        self.assertIn("Zhou, Nannan", bib_band3)
+        self.assertIn("arXiv:2611.19753", bib_band3)
+        self.assertIn("Pitt, David", bib_band3)
+        self.assertIn("Schiftner, Alexander", bib_band3)
+
+        appf = (canonical_dir / "appendices" / "appF_literatur_und_rechenstand.tex").read_text(
+            encoding="ascii"
+        )
+        self.assertIn("arXiv:2403.12553", appf)
+        self.assertNotIn("2403.03542", appf)
+        self.assertIn("arXiv:2601.11428", appf)
+
+        # ch23..ch28 must not have \section{Leitfrage: ...}
+        for ch_num in range(23, 29):
+            matches = list((canonical_dir / "band3").glob(f"ch{ch_num}_*.tex"))
+            self.assertEqual(len(matches), 1)
+            ch_text = matches[0].read_text(encoding="ascii")
+            self.assertIsNone(
+                re.search(r"\\section(?:\[[^\]]*\])?\{(?:\\texorpdfstring\{)?Leitfrage", ch_text),
+                f"{matches[0].name} still contains \\section{{Leitfrage:...}}",
+            )
+
+        # Zero mechanical (Niveau ...) tags and zero internal ticket/PR/ADR IDs in canonical prose
+        niveau_re = re.compile(r"\(Niveau~[A-H0-9]")
+        ticket_re = re.compile(
+            r"\b(M0-P\d+-\d+|M2-SOL-\d+|M6-BOOK-\d+|M8-[A-Z0-9]+-\d+|WP-[A-Z0-9-]+|DID-\d+|ADR-\d+|R\d+-[A-Z]-\d+|BEF-\d+)\b|PR[\s~]*\\?#\d+"
+        )
+        for tex_path in sorted(canonical_dir.rglob("*.tex")):
+            for line_no, line in enumerate(tex_path.read_text(encoding="ascii").splitlines(), 1):
+                if line.lstrip().startswith("%"):
+                    continue
+                self.assertIsNone(
+                    niveau_re.search(line),
+                    f"Mechanical Niveau tag at {tex_path.relative_to(ROOT)}:{line_no}: {line}",
+                )
+                self.assertIsNone(
+                    ticket_re.search(line),
+                    f"Internal ticket ID in prose at {tex_path.relative_to(ROOT)}:{line_no}: {line}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

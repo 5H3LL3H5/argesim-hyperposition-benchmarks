@@ -30,27 +30,27 @@ Das Gesamtwerk \enquote{\argesimbooktitle} gliedert sich in drei aufeinander auf
   \item \textbf{Band~I --- Grundlagen (Mathematische Modellierung und numerische L\"osungsverfahren):}
     Kapitel~I.1 bis~I.5 legen das Fundament von der Motivation und physikalischen Bilanzierung (\kapref{ch:I_1}--\kapref{ch:I_2}) \"uber das wissenschaftliche Rechnen (\kapref{ch:I_3}) und die Zustandsraumdarstellung (\kapref{ch:I_4}) bis zu expliziten Einschrittverfahren mit strengem Konvergenzbeweis (\kapref{ch:I_5}). Die Kapitel~I.6 bis~I.10 (\kapref{ch:I_6}--\kapref{ch:I_10}) erweitern dieses Fundament auf adaptive Fehlersteuerung, Steifigkeit und implizite Verfahren, differential-algebraische Gleichungen (DAEs) mit geometrischer Integration, hybride Systeme mit Ereignissen sowie partielle Differentialgleichungen (PDEs) und eine systematische Taxonomie zur Methodenwahl.
   \item \textbf{Band~II --- Solvertechnik (Simulationsalgorithmen, Solverarchitekturen und Hochleistungsrechnen):}
-    Aufbauend auf Band~I behandelt Band~II (\volref[Kapitel~II.1--II.12]{II}{ch:II_1}) die saubere Trennung von Modell und L\"oser (\emph{Separation of Concerns}), die produktionsreife Implementierung adaptiver, impliziter, DAE- und hybrider Solver, ereignisdiskrete Simulation (DEVS) und quantisierte Zustandsverfahren (QSS1--QSS4, LIQSS, mLIQSS, CheQSS), Ereigniskalender und parallele/verteilte Simulation (PDES) sowie Lattice-Boltzmann-Verfahren und Performance Engineering in Python und C++20.
+    Aufbauend auf Band~I behandelt \volref[Kapitel~II.1--II.12]{II}{ch:II_1} die saubere Trennung von Modell und L\"oser (\emph{Separation of Concerns}), die produktionsreife Implementierung adaptiver, impliziter, DAE- und hybrider Solver, ereignisdiskrete Simulation (DEVS) und quantisierte Zustandsverfahren (QSS1--QSS4, LIQSS, mLIQSS, CheQSS), Ereigniskalender und parallele/verteilte Simulation (PDES) sowie Lattice-Boltzmann-Verfahren und Performance Engineering in Python und C++20.
   \item \textbf{Band~III --- Anwendungen (Vergleichsstudien, Scientific Machine Learning und Regelung):}
-    Band~III (\volref[Kapitel~III.1--III.12]{III}{ch:III_1}) \"ubertr\"agt diese Werkzeuge auf das vollst\"andige ARGESIM-Benchmark-Framework (C01--C22, CP1, CP2) \cite{argesim_benchmarks}, f\"uhrt evidenzbasierte Vergleichsstudien durch und untersucht neutral --- einschlie{\ss}lich negativer Resultate und klar dokumentierter Grenzen --- den Einsatz von Neural Operators, Modellreduktion (POD/Galerkin), Zustandsbeobachtern und modellpr\"adiktiver Regelung (MPC).
+    \volref[Kapitel~III.1--III.12]{III}{ch:III_1} \"ubertr\"agt diese Werkzeuge auf das vollst\"andige ARGESIM-Benchmark-Framework (C01--C22, CP1, CP2) \cite{argesim_benchmarks}, f\"uhrt evidenzbasierte Vergleichsstudien durch und untersucht neutral --- einschlie{\ss}lich negativer Resultate und klar dokumentierter Grenzen --- den Einsatz von Neural Operators, Modellreduktion (POD/Galerkin), Zustandsbeobachtern und modellpr\"adiktiver Regelung (MPC).
   \item \textbf{Anh\"ange~A--F:}
     \volref[Anhang~A]{I}{app:A} b\"undelt das ein\-heit\-li\-che Sym\-bol-, Ein\-hei\-ten- und Ab\-k\"ur\-zungs\-ver\-zeich\-nis; Anhang~B enth\"alt den voll\-st\"an\-di\-gen ARGESIM-Bench\-mark\-ka\-ta\-log; Anhang~C ver\-sam\-melt ver\-tie\-fen\-de Be\-wei\-se und Soft\-ware\-ver\-tr\"a\-ge; Anhang~D do\-ku\-men\-tiert Neural-Ope\-ra\-tor-Ver\-gleichs\-ta\-bel\-len; \volref[Anhang~E]{I}{app:E} bietet zu \emph{jeder} \"Ubungs\-auf\-ga\-be aus allen Ka\-pi\-teln eine voll\-st\"an\-dig aus\-for\-mu\-lier\-te Mus\-ter\-l\"o\-sung; Anhang~F schlie{\ss}t mit dem ge\-pr\"uf\-ten Li\-te\-ra\-tur\-ver\-zeich\-nis ab.
 \end{itemize}
 }
 
-\section*{Das 8-Ebenen-Didaktikmodell (Ebenen~A--H)}
+\section*{Didaktischer Leitfaden und achtstufige Progression}
 \label{sec:band1_didaktik}
 
-Um einen durchg\"angigen roten Faden f\"ur Selbststudium und Vorlesung zu gew\"ahrleisten, folgt jedes Fachkapitel verbindlich demselben achtstufigen Aufbau (Ebenen~A bis~H):
+Um Selbststudium und Vorlesung einen klaren roten Faden zu geben, verbindet jedes Fachkapitel acht inhaltliche Stufen (vom physikalischen Ph\"anomen bis zur gepr\"uften \"Ubung) als konzeptionelle Progression, ohne sie in starre Schablonen zu zw\"angen --- Abbildungen, Herleitungen und durchgerechnete Beispiele erscheinen genau dort, wo die jeweilige mathematische Idee sie erfordert:
 \begin{enumerate}
-  \item[\textbf{A}] \textbf{Motivation und Leitfrage:} Jedes Kapitel beginnt mit einem konkreten physikalisch-technischen Ph\"anomen und einer hervorgehobenen \emph{Leitfrage}.
-  \item[\textbf{B}] \textbf{Mathematische Herleitung:} S\"atze und Definitionen werden Schritt f\"ur Schritt aus Erhaltungsgr\"o{\ss}en und Axiomen abgeleitet --- ohne unbewiesene Zwischenbehauptungen.
-  \item[\textbf{C}] \textbf{Geometrische Intuition:} Mehrteilige, einheitlich gestaltete Vektordiagramme (\abbref{fig:I_01} ff.) machen Richtungsfelder, Normkugeln, Phasenportr\"ats und Fehlerkurven unmittelbar anschaulich.
-  \item[\textbf{D}] \textbf{Handrechnung (\emph{Rechenbeispiel}):} Jedes Verfahren wird an einem vollst\"andigen Zahlenbeispiel mit expliziten Einheiten und allen Zwischenschritten auf Papier vorgerechnet.
-  \item[\textbf{E}] \textbf{Algorithmik (\emph{Algorithmus}):} Strukturierte Pseudocode-K\"asten halten Schrittschleifen, Abbruchkriterien und Randf\"alle unabh\"angig von der Programmiersprache fest.
-  \item[\textbf{F}] \textbf{Softwareimplementierung (\emph{Rechenlabor}):} Eigenst\"andige, direkt lauff\"ahige Python-Referenzskripte zeigen die Umsetzung hinter den Schnittstellen von \texttt{argesim\_benchmarks} und \texttt{labs/}.
-  \item[\textbf{G}] \textbf{Experiment und Validierung:} Reproduzierbare numerische Experimente best\"atigen Konvergenzordnungen, Stabilit\"atsgrenzen und Erhaltungss\"atze gegen unabh\"angige Referenzen.
-  \item[\textbf{H}] \textbf{Grenzen, Fehlerquellen und \"Ubungen:} Jedes Kapitel schlie{\ss}t mit typischen Fehlerquellen, einem kompakten Merksatz, Verst\"andnisfragen, einer Zusammenfassung sowie gestuften \"Ubungsaufgaben (Basis, Transfer, Forschung) samt Verweis auf die Musterl\"osung in Anhang~E.
+  \item \textbf{Motivation und Leitfrage:} Jedes Kapitel er\"offnet mit einem konkreten physikalisch-technischen Ph\"anomen und einer hervorgehobenen \emph{Leitfrage}.
+  \item \textbf{Mathematische Herleitung:} S\"atze und Definitionen werden Schritt f\"ur Schritt aus Erhaltungsgr\"o{\ss}en und Axiomen abgeleitet --- ohne unbewiesene Zwischenbehauptungen.
+  \item \textbf{Geometrische Intuition:} Mehrteilige, einheitlich gestaltete Vektordiagramme (\abbref{fig:I_01} ff.) machen Richtungsfelder, Normkugeln, Phasenportr\"ats und Fehlerkurven unmittelbar anschaulich.
+  \item \textbf{Handrechnung (\emph{Rechenbeispiel}):} Jedes Verfahren wird an einem vollst\"andigen Zahlenbeispiel mit expliziten Einheiten und allen Zwischenschritten auf Papier vorgerechnet.
+  \item \textbf{Algorithmik (\emph{Algorithmus}):} Strukturierte Pseudocode-K\"asten halten Schrittschleifen, Abbruchkriterien und Randf\"alle unabh\"angig von der Programmiersprache fest.
+  \item \textbf{Softwareimplementierung (\emph{Rechenlabor}):} Eigenst\"andige, direkt lauff\"ahige Python-Referenzskripte zeigen die Umsetzung hinter den Schnittstellen von \texttt{argesim\_benchmarks} und \texttt{labs/}.
+  \item \textbf{Experiment und Validierung:} Reproduzierbare numerische Experimente best\"atigen Konvergenzordnungen, Stabilit\"atsgrenzen und Erhaltungss\"atze gegen unabh\"angige Referenzen.
+  \item \textbf{Grenzen, Fehlerquellen und \"Ubungen:} Jedes Kapitel schlie{\ss}t mit typischen Fehlerquellen, einem kompakten Merksatz, Verst\"andnisfragen, einer Zusammenfassung sowie gestuften \"Ubungsaufgaben (Basis, Transfer, Forschung) samt Verweis auf die Musterl\"osung in Anhang~E.
 \end{enumerate}
 
 Zur schnellen Orientierung sind die didaktischen Boxen im gesamten Werk farblich und typografisch einheitlich gekennzeichnet:
@@ -71,7 +71,7 @@ Neun durchg\"angige \textbf{Leitbeispiele} (LB-01 bis LB-09) ziehen sich als gem
   \caption{Die neun durchg\"angigen Leitbeispiele und ihre Verankerung in Band~I sowie den Folgeb\"anden.}
   \label{tab:band1_leitbeispiele}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}llXX@{}}
+  \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{ID} & \textbf{System} & \textbf{Einstieg in Band~I} & \textbf{Vertiefung in Band~II und~III} \\
     \midrule

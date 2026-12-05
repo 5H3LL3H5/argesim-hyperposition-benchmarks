@@ -7,10 +7,10 @@
 \label{app:F}
 
 \noindent
-Jede quantitative Aussage, Tabelle und Abbildung dieser dreib\"andigen Ausgabe (v10.0, kanonische Einzelquellenbasis unter \texttt{book/canonical/}) ist \"uber eindeutige Traceability-Manifeste mit Git-Revision, Zufallszahlenkeim (\texttt{seed}), Konfigurationsdatei, Daten-SHA-256 und Hardware-Umgebung verkn\"upft. Dieser Anhang ersetzt die fr\"uhere unvollst\"andige Sektion \emph{Quellen und Rechenstand} (v9.22, S.~538--543) und verankert s\"amtliche Literaturangaben inklusive einer expliziten Preprint-Kennzeichnung im gepr\"uften BibTeX-Verbund.
+Jede quantitative Aussage, Tabelle und Abbildung dieser dreib\"andigen Ausgabe (kanonische Einzelquellenbasis unter \texttt{book/canonical/}) ist \"uber eindeutige Traceability-Manifeste mit Git-Revision, Zufallszahlenkeim (\texttt{seed}), Konfigurationsdatei, Daten-SHA-256 und Hardware-Umgebung verkn\"upft. Dieser Anhang ersetzt die fr\"uhere unvollst\"andige Sektion \emph{Quellen und Rechenstand} (v9.22, S.~538--543) und verankert s\"amtliche Literaturangaben inklusive einer expliziten Preprint-Kennzeichnung im gepr\"uften BibTeX-Verbund.
 
 % =============================================================================
-\section{Hardware-, Software- und Container-Rechenstand (v10.0)}
+\section{Hardware-, Software- und Container-Rechenstand}
 \label{sec:appF_rechenstand}
 % =============================================================================
 
@@ -29,7 +29,7 @@ Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden re
 
 \begin{table}[htbp]
   \centering
-  \caption{Verbindliche Software- und Publikations-Toolchains der Ausgabe~v10.0.}
+  \caption{Verbindliche Software- und Publikations-Toolchains der kanonischen Ausgabe.}
   \label{tab:appF_toolchains}
   \footnotesize
   \begin{tabularx}{\linewidth}{@{}p{3.4cm}p{4.3cm}X@{}}
@@ -66,7 +66,7 @@ Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{script
 \begin{sloppypar}
 \begin{itemize}
   \item \textbf{Zentrales Messregister:} \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak daten/\allowbreak messregister.csv} (117 Eintr\"age) sowie die neuen Traceability-Manifeste unter \texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak manifest\_\allowbreak index.json}.
-  \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{labs/\allowbreak qss\_\allowbreak pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_\allowbreak v919/\allowbreak extension.csv} (224/456 bestanden, SHA-256 \texttt{56d65b536115...}). Alle historischen \texttt{mLIQSS}-Zeit\"uberschreitungen vor dem $\bigO(N^3)$-Fix (\texttt{M2-SOL-002}) sind ausdr\"ucklich als Archivwerte markiert.
+  \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{labs/\allowbreak qss\_\allowbreak pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_\allowbreak v919/\allowbreak extension.csv} (224/456 bestanden, SHA-256 \texttt{56d65b536115...}). Alle historischen \texttt{mLIQSS}-Zeit\"uberschreitungen vor der Beseitigung des $\bigO(N^3)$-Engpasses im Referenz-Solver sind ausdr\"ucklich als Archivwerte markiert.
   \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gepr\"uft.
   \item \textbf{C18-Datenprovenienz:} Die originalen 100-Hz-Muskelmessdateien stehen in den externen ARGESIM-Archiven weiterhin aus; alle C18-Rechnungen im Buch verwenden nachvollziehbar die aus Abbildung~1 der Originaldefinition digitalisierten Vektorverl\"aufe (PDF-SHA-256 \texttt{af31e3a2...}).
 \end{itemize}
@@ -78,38 +78,52 @@ Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{script
 % =============================================================================
 
 \noindent
-Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe (\texttt{M0-P3-014}, \texttt{M0-P3-015}) wird jeder zitierte Vorabdruck (\emph{Preprint}, \texttt{arXiv} oder offener Begutachtungsstand ohne abschlie{\ss}enden Journaldruck) ausdr\"ucklich als \textbf{Preprint} gekennzeichnet und von peer-reviewten Journal- und Buchver\"offentlichungen getrennt ausgewiesen. \tabref{tab:appF_preprints} dokumentiert s\"amtliche im BibTeX-Verbund gef\"uhrten Preprints.
+Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe wird jeder zitierte Vorabdruck (\emph{Preprint}, \texttt{arXiv} ohne abschlie{\ss}enden Journal- oder Konferenzdruck) ausdr\"ucklich als \textbf{Preprint} gekennzeichnet und von begutachteten Journal- und Konferenzver\"offentlichungen getrennt ausgewiesen. \tabref{tab:appF_preprints} dokumentiert alle reinen Preprints sowie jene begutachteten Fachartikel, f\"ur die im Text zus\"atzlich eine \texttt{arXiv}-Kennung nachgef\"uhrt wird.
 
 \begin{table}[htbp]
   \centering
-  \caption{Register aller im Werk zitierten Preprints mit ausdr\"ucklicher Statuskennzeichnung.}
+  \caption{Register aller im Werk zitierten Preprints und begutachteter Arbeiten mit \texttt{arXiv}-Vorabdruck.}
   \label{tab:appF_preprints}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}p{2.9cm}p{4.4cm}X@{}}
+  \begin{tabularx}{\linewidth}{@{}p{2.9cm}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{BibTeX-Schl\"ussel} & \textbf{Kennung / Ort} & \textbf{Einordnung und Verwendungszweck} \\
+    \textbf{BibTeX-Schl\"ussel} & \textbf{Status / Kennung} & \textbf{Einordnung und Verwendungszweck} \\
     \midrule
     \texttt{li2020gno} & Preprint, \texttt{arXiv:2003.03485} & Graph-Kernel-Vorl\"aufer f\"ur \texttt{FNOGNO} (\kapref{ch:III_8}, Anhang~D) \\
-    \texttt{ma2024uqno} & Preprint, \texttt{arXiv:2402.01960} (TMLR) & Konforme Unsicherheitsquantifizierung (\texttt{UQNO2d}, \kapref{ch:III_8}--\kapref{ch:III_9}) \\
-    \texttt{rahman2024codano} & NeurIPS 2024 / Preprint \texttt{arXiv:2403.03542} & Codomain Attention Neural Operator (\texttt{CoDANO2d}, \kapref{ch:III_8}) \\
-    \texttt{shikhman2026ood} & Preprint, OpenReview / TMLR 2026 & OOD-Generalisierung \"uber R\"ander, Aufl\"osungen und Horizonte (\kapref{ch:III_9}, Anhang~D) \\
-    \texttt{alvez2026fmno} & Preprint, \texttt{arXiv:2601.14810} & Fourier--Mellin Neural Operator (\texttt{FMNO}, Anhang~D) \\
+    \texttt{alvez2026fmno} & Preprint, \texttt{arXiv:2601.14810} & Skaleninvariante Prozesse / Fourier--Mellin-Schichten (\texttt{FMNO}, Anhang~D) \\
     \texttt{abid2026wlno} & Preprint, \texttt{arXiv:2605.24658} & Wavelet--Laplace Neural Operator (\texttt{WLNO}, Anhang~D) \\
-    \texttt{barman2026hno} & Preprint, \texttt{arXiv:2611.13989} & Hankel Neural Operator f\"ur Randwertprobleme (\texttt{HNO}, Anhang~D) \\
-    \texttt{zhou2026pcmno} & Preprint, \texttt{arXiv:2611.19753} & Projektionsbeschr\"ankter Manifold Neural Operator f\"ur Str\"omungen (\kapref{ch:III_9}) \\
+    \texttt{barman2026hno} & Preprint, \texttt{arXiv:2611.13989} & Hankel Neural Operator f\"ur Differentialgleichungen (\texttt{HNO}, Anhang~D) \\
+    \texttt{zhou2026pcmno} & Preprint, \texttt{arXiv:2611.19753} (KDD~2027) & Autoregressive Neural Operators auf l\"oserdefinierten Constraint-Mannigfaltigkeiten (\kapref{ch:III_9}) \\
+    \midrule
+    \texttt{ma2024uqno} & TMLR~2024 (\texttt{arXiv:2402.01960}) & Begutachtet; konforme Unsicherheitsquantifizierung (\texttt{UQNO2d}, \kapref{ch:III_8}--\kapref{ch:III_9}) \\
+    \texttt{rahman2024codano} & NeurIPS~37 (2024), \texttt{arXiv:2403.12553} & Begutachtet; Codomain Attention Neural Operator (\texttt{CoDANO2d}, \kapref{ch:III_8}) \\
+    \texttt{shikhman2026ood} & TMLR~05/2026, \texttt{arXiv:2601.11428} & Begutachtet; OOD-Fehlermodi \"uber PDE-Familien (\kapref{ch:III_9}, Anhang~D) \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \noindent
-\emph{Hinweis:} Peer-reviewte Journal-Artikel mit zus\"atzlicher \texttt{arXiv}-Archivkennung wie \cite{kossaifi2024tfno} (TMLR~2024, \texttt{arXiv:2310.00120}) und \cite{cao2024lno} (Nature Machine Intelligence~2024, \texttt{arXiv:2303.10528}) sind regul\"ar begutachtete Ver\"offentlichungen ohne \texttt{Preprint}-Vermerk in der Bibliographie.
+\emph{Hinweis:} Peer-reviewte Journal- und Konferenzartikel mit zus\"atzlicher \texttt{arXiv}-Archivkennung wie \cite{kossaifi2024tfno} (TMLR~2024, \texttt{arXiv:2310.00120}), \cite{cao2024lno} (Nature Machine Intelligence~2024, \texttt{arXiv:2303.10528}), \cite{ma2024uqno} (TMLR~2024), \cite{rahman2024codano} (NeurIPS~37, 2024) und \cite{shikhman2026ood} (TMLR~2026) sind regul\"ar begutachtete Ver\"offentlichungen ohne \texttt{Preprint}-Vermerk in der Bibliographie.
 
 % =============================================================================
 % Literaturverzeichnis (einheitlicher BibTeX-Verbund ohne Mehrfachaufruf)
 % =============================================================================
 \backmatter
 \bibliographystyle{plainnat}
+\makeatletter
+\newif\ifargefullbib
+\argefullbibfalse
 \ifgesamtausgabe
+  \argefullbibtrue
+\else
+  \edef\@appFcurband{\argesimband}%
+  \def\@appFbandthree{III}%
+  \ifx\@appFcurband\@appFbandthree
+    \argefullbibtrue
+  \fi
+\fi
+\makeatother
+\ifargefullbib
   \IfFileExists{book/canonical/bib_band3.bib}{%
     \bibliography{book/canonical/bib_core,book/canonical/bib_band2,book/canonical/bib_band3}%
   }{%

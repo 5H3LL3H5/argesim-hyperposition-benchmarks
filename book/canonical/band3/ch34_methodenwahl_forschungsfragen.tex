@@ -7,8 +7,8 @@
 \chapter[Methodenwahl, Synthese und Forschungsfragen]{Systematische Methodenwahl, Synthese und Forschungsfragen}
 \label{ch:III_12}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
-Zu Beginn von Band~I (\volref[Vorwort]{I}{sec:band1_vorwort}) trennte das nichtlineare Ein-Meter-Pendel zwischen Modellfehler, Diskretisierungsfehler, Verifikation und Validierung, bevor der Federwagen in \volref[Kapitel~I.5]{I}{subsec:I_5_stabilitaet_ausblick} den k\"unstlichen Energiezuwachs expliziter Zeitschrittverfahren offenlegte. Am Ende von Band~III stehen nun klassische ODE-/DAE-/Hybride Integratoren, QSS- und PDES-Kalender, D2Q9-LBM, zehn Neural-Operator-Klassen, POD-Galerkin-ROM, Kalman-Filter und Offset-free MPC nebeneinander. \textbf{Wie begr\"unden wir f\"ur ein beliebiges neues technisches System --- von steifen Schaltkreisen bis zu geregelten Kranen oder Str\"omungsfeldern --- eine belastbare, reproduzierbare Methodenwahl, was lehren uns die gro{\ss}en Benchmark-Synthesen, und wo liegen die echten Grenzen gegenw\"artiger Verfahren?}
+\begin{leitfrage}[Leitfrage des Kapitels]
+Zu Beginn von \volref[Vorwort]{I}{sec:band1_vorwort} trennte das nichtlineare Ein-Meter-Pendel zwischen Modellfehler, Diskretisierungsfehler, Verifikation und Validierung, bevor der Federwagen in \volref[Kapitel~I.5]{I}{subsec:I_5_stabilitaet_ausblick} den k\"unstlichen Energiezuwachs expliziter Zeitschrittverfahren offenlegte. Am Ende von Band~III stehen nun klassische ODE-/DAE-/Hybride Integratoren, QSS- und PDES-Kalender, D2Q9-LBM, zehn Neural-Operator-Klassen, POD-Galerkin-ROM, Kalman-Filter und Offset-free MPC nebeneinander. \textbf{Wie begr\"unden wir f\"ur ein beliebiges neues technisches System --- von steifen Schaltkreisen bis zu geregelten Kranen oder Str\"omungsfeldern --- eine belastbare, reproduzierbare Methodenwahl, was lehren uns die gro{\ss}en Benchmark-Synthesen, und wo liegen die echten Grenzen gegenw\"artiger Verfahren?}
 \end{leitfrage}
 
 \noindent
@@ -52,14 +52,14 @@ Um feste Solverkonfigurationen $s$ \"uber eine ganze Aufgabenmenge $P$ ($|P| = 8
 Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schnellsten (inklusive Gleichstand) ist; f\"ur $\tau \to \infty$ misst $\rho_s(\infty)$ die gesamte Zuverl\"assigkeit. Erg\"anzend identifizieren Arbeits-Fehler-Diagramme (\emph{Work-Precision Diagrams}) die nichtdominierten Punkte der Pareto-Front: Eine Konfiguration liegt auf der Pareto-Front, wenn keine andere zugleich h\"ochstens ebenso gro{\ss}en Fehler und h\"ochstens ebenso gro{\ss}e Laufzeit bei strikter Verbesserung in mindestens einer der beiden Gr\"o{\ss}en besitzt.
 
 % =============================================================================
-\section{Geometrische Intuition: Die Methodenwahl-Landkarte (Niveau~C)}
+\section{Geometrische Intuition: Die Methodenwahl-Landkarte}
 \label{sec:III_12_geometrie}
 % =============================================================================
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_12_method_selection_map.pdf}
-  \caption{Systematische Methodenwahl-Landkarte \"uber Band~I--III (Niveau~C). \textbf{A:} Klassische Simulationsverfahren nach Steifigkeit/Bindungen ($\kappa$, DAE-Index) vs.\ Kopplungsdichte und Ereignisstruktur. \textbf{B:} Modellreduktion, SciML und Regelung nach Anfragebudget ($\breakeven$) vs.\ OOD-Risiko und harten Sicherheitsanforderungen.}
+  \caption{Systematische Methodenwahl-Landkarte \"uber Band~I--III. \textbf{A:} Klassische Simulationsverfahren nach Steifigkeit/Bindungen ($\kappa$, DAE-Index) vs.\ Kopplungsdichte und Ereignisstruktur. \textbf{B:} Modellreduktion, SciML und Regelung nach Anfragebudget ($\breakeven$) vs.\ OOD-Risiko und harten Sicherheitsanforderungen.}
   \label{fig:III_12}
 \end{figure}
 
@@ -70,7 +70,7 @@ Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schne
 \end{itemize}
 
 % =============================================================================
-\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_12_handrechnung}
 % =============================================================================
 
@@ -101,7 +101,7 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 \label{sec:III_12_algo_code}
 % =============================================================================
 
-\begin{algorithmus}[Das 7-Schritte-Verifikationsprotokoll f\"ur neue Simulationsprojekte (Niveau~E)]
+\begin{algorithmus}[Das 7-Schritte-Verifikationsprotokoll f\"ur neue Simulationsprojekte]
 \label{alg:III_12_protocol}
 \begin{enumerate}
   \item \textbf{Auftrag und Budget fixieren:} Bevor ein Solver gew\"ahlt wird, lege Observablen, SI-Einheiten, unabh\"angige Referenz, Toleranzbudgets $\budget_j > 0$ und zul\"assige Ereignisfolgen schriftlich fest.
@@ -129,7 +129,7 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 \end{lstlisting}
 
 % =============================================================================
-\section[Synthese der Leitbeispiele und Benchmark-Matrizen]{Synthese der Leitbeispiele und Benchmark-Matrizen (Niveau~G)}
+\section[Synthese der Leitbeispiele und Benchmark-Matrizen]{Synthese der Leitbeispiele und Benchmark-Matrizen}
 \label{sec:III_12_synthese}
 % =============================================================================
 
@@ -190,7 +190,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie pr\"uf
 \bookfigure[0.96]{../../figures/common/fig_LB_09_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-09 (ARGESIM-Benchmarkfamilie~C01--C22, CP1--CP2): Durchg\"angige Taxonomie von den Modellklassen und Verifikationsvertr\"agen in Band~I \"uber einheitliche Solver-Schnittstellen und Kalenderbenchmarks in Band~II bis zu 456er-/1\,513-Matrixstudien, Dolan--Mor\'e-Profilen und dem 7-Schritte-Protokoll in Band~III sowie Anhang~B.}{fig:LB_09_map}
 
 % =============================================================================
-\section[Methodengrenzen und offene Forschungsfragen]{Grenzen gegenw\"artiger Methoden und offene Forschungsfragen (Niveau~H)}
+\section[Methodengrenzen und offene Forschungsfragen]{Grenzen gegenw\"artiger Methoden und offene Forschungsfragen}
 \label{sec:III_12_offene_fragen}
 % =============================================================================
 

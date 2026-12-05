@@ -7,7 +7,7 @@
 \chapter{DAE-Solver, konsistente Initialisierung und Zwangsbedingungen}
 \label{ch:II_4}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 In \volref[Kapitel~I.8]{I}{ch:I_8} haben wir Differential-algebraische Gleichungen (DAEs) vom Index~$1$ bis~$3$ kennengelernt. In der Softwarepraxis gen\"ugt ein blo{\ss}es Aufschreiben von $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}})=\zero$ jedoch nicht: Startwerte verletzen versteckte Ableitungsbindungen, ein zweideutiger Wurzelast kippt auf die unphysikalische Seite, eine unstabilisierte Index-1-Reduktion driftet bei groben Schritten merklich ab, und selbst eine korrekte Projektion zerst\"ort ohne Geschwindigkeits- und Phasenkontrolle die Energiebilanz. \textbf{Wie implementiert man einen DAE-Residualsolver nach dem IDAS-Vertrag, wie berechnet man konsistente Anfangswerte mit ged\"ampftem Newton-Verfahren und wann ersetzt eine Baumgarte-Stabilisierung oder das symplektische \texttt{RATTLE}-Verfahren die Indexreduktion?}
 \end{leitfrage}
 
@@ -198,7 +198,7 @@ Ein numerischer Vergleich auf dem C13-Lastpulsintervall $[0, 15\unit{s}]$ ($f_{c
 \label{sec:II_4_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[Konsistente Initialisierung bei $\theta_0 = \pi/4$ und ein RATTLE-Schritt (Niveau~D)]
+\begin{rechenbeispiel}[Konsistente Initialisierung bei $\theta_0 = \pi/4$ und ein RATTLE-Schritt]
 \label{bsp:II_4_init_rattle}
 Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\unit{m/s^2}$, $\statevec{a} = (0, -g)\transpose$) beim Auslenkwinkel $\theta_0 = \pi/4$ aus der unteren Ruhelage mit Winkelgeschwindigkeit $\tdot{\theta}_0 = 1{,}0\unit{rad/s}$.
 \begin{enumerate}
@@ -240,7 +240,7 @@ Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\
 \label{sec:II_4_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Konsistente Initialisierung und IDAS-Residualschritt (Niveau~E)]
+\begin{algorithmus}[Konsistente Initialisierung und IDAS-Residualschritt]
 \label{alg:II_4_dae_init}
 \textbf{Eingabe:} Residuum $\statevec{F}(t, \statevec{x}, \tdot{\statevec{x}}, \statevec{z}) = \zero$, Startzeit $t_0$, vorgegebene differenzielle Werte $\statevec{x}_0$, Sch\"atzwerte $\statevec{w}^{(0)} = (\statevec{z}^{(0)}, \tdot{\statevec{x}}^{(0)})$, Toleranz $\varepsilon_{\mathrm{IC}}$, maximale Line-Search-Schritte $L_{\max}$.\\
 \textbf{Ausgabe:} Konsistentes Starttupel $(t_0, \statevec{x}_0, \tdot{\statevec{x}}_0, \statevec{z}_0)$ oder Diagnosefehler.
@@ -263,7 +263,7 @@ Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\
 \label{sec:II_4_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.4 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.4]
 In \texttt{argesim\_benchmarks/\allowbreak solvers/\allowbreak dae.py} stehen sowohl die reine Standardbibliothek-Implementierung des symplektischen Index-3-L\"osers (\texttt{rattle\_circle\_step}, \texttt{solve\_rattle\_pendulum}) als auch die optionale CasADi/IDAS-Residualschnittstelle (\texttt{solve\_dae}). Die Laborpr\"ufungen finden sich in \texttt{labs/\allowbreak revisionspruefung/} sowie in \texttt{tests/\allowbreak test\_verif\_solvers.py}, \texttt{tests/\allowbreak test\_verif\_m2\_solvers.py} und \texttt{tests/\allowbreak test\_dae.py}.
 \end{laborbox}
 
@@ -311,7 +311,7 @@ if __name__ == "__main__":
 
 \begin{table}[htbp]
   \centering
-  \caption{Vergleich von Index-1-RK4, Baumgarte-Stabilisierung und \texttt{RATTLE} am Pendel ($h=0{,}04\unit{s}$, $T=10\unit{s}$, Niveau~G).}
+  \caption{Vergleich von Index-1-RK4, Baumgarte-Stabilisierung und \texttt{RATTLE} am Pendel ($h=0{,}04\unit{s}$, $T=10\unit{s}$).}
   \label{tab:II_4_experiment}
   \scriptsize
   \setlength{\tabcolsep}{3.5pt}
@@ -355,7 +355,7 @@ Allgemeine Index-1-DAEs verlangen die vollst\"andige Newton-Matrix $\statevec{F}
 \subsection*{Zusammenfassung}
 Wir haben die vollst\"andige DAE-Solvertechnik umgesetzt: von der IDAS-Residualform und korrekter Einheitenskalierung \"uber ged\"ampftes Newton-Line-Search f\"ur konsistente Startwerte, singul\"are St\"orungen und Faltstellen bis zur Baumgarte-Stabilisierung (samt Jordan-Stabilit\"atsgrenze) und dem reinen Python-\texttt{RATTLE}-Algorithmus. Im n\"achsten \kapref{ch:II_5} behandeln wir Ereignisse, an denen sich Gleichungen, Bindungen oder sogar die Zustandsdimension abrupt \"andern --- inklusive des Brent-ULP-Schutzes.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.4 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.4]
 
 \begin{aufgabe}[Basis]{RC-Residuum und konsistente Initialisierung}
 \label{ex:II_4_1}

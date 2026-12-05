@@ -18,12 +18,12 @@ Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament de
 \noindent
 Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13}, \texttt{C21}) umfasst $57$~Konfigurationen ($18$~Quantisierungsverfahren $\times 3$~Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$ sowie die $3$~klassischen Kontrollen \texttt{EULER}, \texttt{RK4}, \texttt{RK45}, Zeitlimit $2\unit{s}$). Je Zelle stehen Statuskennung (\textbf{B}: bestanden, \textbf{G}: Budget \"uberschritten, \textbf{T}: Zeitlimit, \textbf{E}: abweichende Beobachtungszahl, \textbf{F}: Solverfehler) und ggf.\ der auf drei signifikante Stellen gerundete Score $\Score$ (\texttt{labs/\allowbreak qss\_pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}).
 
-\begin{fehlerquelle}[Hinweis zu \texttt{mLIQSS}, \texttt{CQSS1} und Verfahrens\"aquivalenzen (v10.0)]
+\begin{fehlerquelle}[Hinweis zu \texttt{mLIQSS}, \texttt{CQSS1} und Verfahrens\"aquivalenzen]
 \label{note:appC_mliqss_superseded}
 \begin{enumerate}
-  \item \textbf{\"Uberholte \texttt{mLIQSS}-Zeitlimits (\texttt{M2-SOL-002}):} Die nachfolgenden Tabellen dokumentieren unverf\"alscht die historische Kampagne \texttt{kontakt\_v919}. Dort enthielten \texttt{mliqss1--3} noch eine $\bigO(N^3)$-Engstelle bei verschwindender Zustands\"anderung, weshalb die damaligen Zeitlimits (\textbf{T}) auf gro{\ss}en oder gekoppelten Problemen (einschlie{\ss}lich des CP2-Kavit\"atsabbruchs bei $t^\ast = 0$) durch die Korrektur in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak advanced\_qss.py} \emph{\"uberholt} sind.
-  \item \textbf{\texttt{CQSS1}-Zyklen (\texttt{M2-SOL-003}):} Zentriertes QSS (\texttt{cqss1}) besitzt konstruktionsbedingt keine Hysterese; auf dissipativen/steifen ODEs (\texttt{C03}, \texttt{C05}, \texttt{C13}) schwingen Trajektorien an einer anziehenden Zellwand mit $\Delta t = 0$ (Fehler~\textbf{F}).
-  \item \textbf{Mathematische Identit\"aten (\texttt{M2-SOL-004}):} Bei Ordnung~1 fallen \texttt{CHEQSS1} und \texttt{ELIQSS1} exakt zusammen; auf dreieckigen bzw.\ nicht-oszillatorischen Phasen ohne $2\times 2$-Paarkopplung stimmen \texttt{MLIQSS1/3} mit \texttt{LIQSS1/3} \"uberein.
+  \item \textbf{\"Uberholte \texttt{mLIQSS}-Zeitlimits:} Die nachfolgenden Tabellen dokumentieren unverf\"alscht die historische Kampagne \texttt{kontakt\_v919}. Dort enthielten \texttt{mliqss1--3} noch eine $\bigO(N^3)$-Engstelle bei verschwindender Zustands\"anderung, weshalb die damaligen Zeitlimits (\textbf{T}) auf gro{\ss}en oder gekoppelten Problemen (einschlie{\ss}lich des CP2-Kavit\"atsabbruchs bei $t^\ast = 0$) durch die Korrektur in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak advanced\_qss.py} \emph{\"uberholt} sind.
+  \item \textbf{\texttt{CQSS1}-Zyklen:} Zentriertes QSS (\texttt{cqss1}) besitzt konstruktionsbedingt keine Hysterese; auf dissipativen/steifen ODEs (\texttt{C03}, \texttt{C05}, \texttt{C13}) schwingen Trajektorien an einer anziehenden Zellwand mit $\Delta t = 0$ (Fehler~\textbf{F}).
+  \item \textbf{Mathematische Identit\"aten:} Bei Ordnung~1 fallen \texttt{CHEQSS1} und \texttt{ELIQSS1} exakt zusammen; auf dreieckigen bzw.\ nicht-oszillatorischen Phasen ohne $2\times 2$-Paarkopplung stimmen \texttt{MLIQSS1/3} mit \texttt{LIQSS1/3} \"uberein.
 \end{enumerate}
 \end{fehlerquelle}
 
@@ -221,7 +221,7 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 \end{table}
 
 \noindent
-\textbf{Klassische Kontrollen (C13):} \texttt{EULER} G~85,7; \texttt{RK4} \textbf{B~2,61e-5}; \texttt{RK45} \textbf{B~2,06e-5}. (\emph{Korrektur gem\"a{\ss} \texttt{M0-P3-006}:} In \tabref{tab:appC_c13} tr\"agt \texttt{ELIQSS2(0,0002)} den gespeicherten Timeout-Vorlaufwert \texttt{T~5,52}, w\"ahrend \texttt{CHEQSS1(0,001)} ein reines \texttt{T} ohne Vorlaufwert aufweist.)
+\textbf{Klassische Kontrollen (C13):} \texttt{EULER} G~85,7; \texttt{RK4} \textbf{B~2,61e-5}; \texttt{RK45} \textbf{B~2,06e-5}. (\emph{Tabellenhinweis:} In \tabref{tab:appC_c13} tr\"agt \texttt{ELIQSS2(0,0002)} den gespeicherten Timeout-Vorlaufwert \texttt{T~5,52}, w\"ahrend \texttt{CHEQSS1(0,001)} ein reines \texttt{T} ohne Vorlaufwert aufweist.)
 
 \subsection{C21 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C21}
@@ -282,7 +282,7 @@ Sei $g(t, \statevec{x}, \statevec{z}) = \zero$ stetig differenzierbar mit invert
 \end{equation}
 wobei $g_{\statevec{x}}\tdot{\statevec{x}}$ das Matrix-Vektor-Produkt von $g_{\statevec{x}}$ mit $\tdot{\statevec{x}}$ bezeichnet. Eine uniforme Schranke an $\norm{g_{\statevec{z}}^{-1}}$ erlaubt die schrittweise Astfortsetzung. F\"ur die Faltengleichung $g(x, z) = z^2 - x = 0$ gilt $g_z = 2z$, sodass an $x = z = 0$ die Regularit\"at zusammenbricht.
 
-\textbf{Warum der Astparameter z\"ahlt (Verortung nach \texttt{M0-P3-008}):} Beim Beispiel $z^2 - x = 0$ w\"achst $\abs{\mathrm{d}z/\mathrm{d}x} = 1/(2\abs{z})$ auf beiden offenen \"Asten unbeschr\"ankt, w\"ahrend die geometrische Kurve durch $(x(s), z(s)) = (s^2, s)$ glatt parametrisiert ist. Ob eine physikalische, in der Zeit $t$ orientierte DAE-L\"osung (wie bei der Shockley-Diode in \texttt{C21}, \volref[Kap.~III.2]{III}{subsec:III_2_c15_c17r_c21}) die Falte erreicht, entscheidet erst die gekoppelte Differentialgleichung f\"ur $x(t)$.
+\textbf{Warum der Astparameter z\"ahlt:} Beim Beispiel $z^2 - x = 0$ w\"achst $\abs{\mathrm{d}z/\mathrm{d}x} = 1/(2\abs{z})$ auf beiden offenen \"Asten unbeschr\"ankt, w\"ahrend die geometrische Kurve durch $(x(s), z(s)) = (s^2, s)$ glatt parametrisiert ist. Ob eine physikalische, in der Zeit $t$ orientierte DAE-L\"osung (wie bei der Shockley-Diode in \texttt{C21}, \volref[Kap.~III.2]{III}{subsec:III_2_c15_c17r_c21}) die Falte erreicht, entscheidet erst die gekoppelte Differentialgleichung f\"ur $x(t)$.
 
 \subsection{Schnelle St\"orungen und lineare Stabilit\"at \"uber viele Schritte}
 \label{subsec:appC_stabilitaet}
@@ -342,7 +342,7 @@ Am Beispiel aus \volref[Kap.~I.3]{I}{subsec:I_3_fourier} wird der Unterschied un
 
 In \texttt{Radau}, \texttt{RK45} (quartisch) und \texttt{BDF} (Differenzenhistorie) wird ein Ausgabepolynom auf normierter Schrittkoordinate $s = (t - t_n)/h \in [0, 1]$ in Horner-Form $p(s) = \sum_{k=0}^{d} a_k s^k$ mit nach au{\ss}en gerundeten Intervalloperationen ausgewertet. Am Beispiel $p(s) = s^2 - s + \frac{3}{16} = (s - \frac{1}{4})(s - \frac{3}{4})$ liefert naives Intervall-Horner auf $[0, 1]$ die grobe H\"ulle $[-\frac{13}{16}, \frac{3}{16}]$. Unterteilung auf $[1/8, 3/8]$ ergibt an den R\"andern $p(1/8) = +\frac{5}{64} > 0$ und $p(3/8) = -\frac{3}{64} < 0$, w\"ahrend das Ableitungsintervall $2[1/8, 3/8] - 1 = [-3/4, -1/4] < 0$ strikt negativ bleibt --- damit ist die erste Nullstelle $s_1 = 1/4$ eindeutig isoliert (Analogie auf $[5/8, 7/8]$ f\"ur $s_2 = 3/4$, pr\"ufbar mit exakter Rationalarithmetik in \texttt{labs/core\_bachelor}).
 
-\subsection{Vollst\"andiger Beweis der Gronwall-Defektschranke (\texttt{M0-P3-010})}
+\subsection{Vollst\"andiger Beweis der Gronwall-Defektschranke}
 \label{subsec:appC_gronwall}
 
 \begin{satzbox}[A-posteriori-Bahnfehlerschranke f\"ur dichte Ausgabepolynome]
@@ -434,7 +434,7 @@ Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen
     \texttt{BDF(1..5)} / \texttt{IDAS} & $1$--$5$ & $A(\alpha)$-stabil ($\alpha \approx 51{,}8^\circ$ bei $k=5$) & Steife ODEs/DAEs gro{\ss}er Dimension; Historie bei Reset neu starten \\
     St\"ormer--Verlet / \texttt{RATTLE} & $p = 2$ & Symplektisch, zeitreversibel & Hamiltonsche Langzeitbahnen und Index-3-Mechanik (\texttt{C07}) \\
     \texttt{QSS1}--\texttt{QSS4} & $1$--$4$ & Ereignisgetrieben ($\dq$, Hysterese) & D\"unn gekoppelte Systeme (\texttt{C09}, \texttt{C12}); nicht f\"ur steife Ringe \\
-    \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle in v10.0 behoben \\
+    \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle im Referenz-Solver behoben \\
     \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2, \Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
     \bottomrule
   \end{tabularx}

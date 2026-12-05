@@ -6,7 +6,7 @@
 \chapter{Motivation und Bedeutung numerischer Simulation in Ingenieurwissenschaften und Informatik}
 \label{ch:I_1}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 \textbf{Braucht ein Pendel bei $60^\circ$ Startauslenkung l\"anger f\"ur eine Schwingung als bei $5^\circ$?} F\"ur ein ideales Ein-Meter-Pendel sagt die Kleinwinkelformel f\"ur beide Winkel denselben Modellwert von rund $2{,}006\unit{s}$ voraus; das nichtlineare Modell liefert dagegen rund $2{,}007\unit{s}$ bzw.\ $2{,}153\unit{s}$. \textbf{Warum gen\"ugen einfache Standardformeln oft nicht mehr, und wie pr\"ufen wir sauber, ob eine Abweichung vom Modell, vom L\"osungsalgorithmus oder von der realen Welt stammt?}
 \end{leitfrage}
 
@@ -188,7 +188,7 @@ Bei $t = \tau = 2\unit{s}$ ($s = 1$) betr\"agt der exakte \"Uberschuss $y(2\unit
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_01_motivation_tank_pendulum.pdf}
-  \caption{Motivation und Pr\"ufebenen an drei Grundproblemen (Niveau~C; alle Kurven sind Modell- bzw.\ Rechenwerte, keine Messungen). \textbf{A:} Diskretisierungsfehler beim abk\"uhlenden Temperatursensor ($\Ttemp_0 = 60\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$, $\tau = 2\unit{s}$): exakte Exponentialreferenz \glref{eq:I_1_temp_exakt}, RK4 ($\dt = 0{,}5\unit{s}$) sowie expliziter Euler ($\dt = 0{,}5\unit{s}$ und $1{,}0\unit{s}$). \textbf{B:} Modellierungsfehler am Ein-Meter-Pendel ($\ell = 1{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$, normiert auf $\varphi(t)/\varphi_0$): Kleinwinkel-Modell ($T_0 \approx 2{,}006\unit{s}$) gegen nichtlineares Modell bei $\varphi_0 = 5^\circ$ ($T \approx 2{,}007\unit{s}$) und $\varphi_0 = 60^\circ$ ($T \approx 2{,}153\unit{s}$). \textbf{C:} Mehrskalen-Dynamik im ARGESIM-Benchmark~C01 (Lithium-Cluster) ohne geschlossene Zeitformel.}
+  \caption{Motivation und Pr\"ufebenen an drei Grundproblemen (alle Kurven sind Modell- bzw.\ Rechenwerte, keine Messungen). \textbf{A:} Diskretisierungsfehler beim abk\"uhlenden Temperatursensor ($\Ttemp_0 = 60\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$, $\tau = 2\unit{s}$): exakte Exponentialreferenz \glref{eq:I_1_temp_exakt}, RK4 ($\dt = 0{,}5\unit{s}$) sowie expliziter Euler ($\dt = 0{,}5\unit{s}$ und $1{,}0\unit{s}$). \textbf{B:} Modellierungsfehler am Ein-Meter-Pendel ($\ell = 1{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$, normiert auf $\varphi(t)/\varphi_0$): Kleinwinkel-Modell ($T_0 \approx 2{,}006\unit{s}$) gegen nichtlineares Modell bei $\varphi_0 = 5^\circ$ ($T \approx 2{,}007\unit{s}$) und $\varphi_0 = 60^\circ$ ($T \approx 2{,}153\unit{s}$). \textbf{C:} Mehrskalen-Dynamik im ARGESIM-Benchmark~C01 (Lithium-Cluster) ohne geschlossene Zeitformel.}
   \label{fig:I_01}
 \end{figure}
 
@@ -197,7 +197,7 @@ In \abbref{fig:I_01} liegen die drei Kernmotive unmittelbar nebeneinander. Teilb
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_1_handrechnung}
 
-\begin{rechenbeispiel}[Explizite Euler-Schritte am Newtonschen Abk\"uhlgesetz (Niveau~D)]
+\begin{rechenbeispiel}[Explizite Euler-Schritte am Newtonschen Abk\"uhlgesetz]
 \label{bsp:I_1_abkuehlung}
 Gegeben sei der Temperatursensor aus \glref{eq:I_1_newton_cooling} mit Anfangstemperatur $\Ttemp_0 = 60\,^\circ\mathrm{C}$, Umgebungstemperatur $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$ und Zeitkonstante $\tau = 2\unit{s}$. Der Anfangs\"uberschuss betr\"agt $y_0 = 40\unit{K}$. Wir f\"uhren zwei explizite Euler-Schritte mit der Schrittweite $\dt = 0{,}5\unit{s}$ bis $t_2 = 1{,}0\unit{s}$ von Hand aus und vergleichen jeden Wert mit der exakten L\"osung \glref{eq:I_1_temp_exakt}.
 
@@ -244,7 +244,7 @@ Der globale Fehler bei $t = 1{,}0\unit{s}$ betr\"agt $\abs{y_2 - y(1{,}0\unit{s}
 
 In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordneten Kette. \algref{alg:I_1_workflow} fasst den f\"unfstufigen Simulationsprozess zusammen, der in Band~I und Band~II f\"ur alle Modelle verbindlich zugrunde gelegt wird.
 
-\begin{algorithmus}[F\"unfstufiger Simulationsworkflow (Niveau~E)]
+\begin{algorithmus}[F\"unfstufiger Simulationsworkflow]
 \label{alg:I_1_workflow}
 \textbf{Eingabe:} Physikalisches System, Beobachtungsgr\"o{\ss}en (Observablen), Toleranzbudget $\mathrm{tol}$, Zeitintervall $[\tzero, \tend]$.\\
 \textbf{Ausgabe:} Verifizierte und validierte Simulationsergebnisse samt Reproduzierbarkeitsprotokoll.
@@ -266,7 +266,7 @@ In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordn
 
 In diesem Buch sind mathematische Modelle und numerische L\"oser konsequent voneinander getrennt (\emph{Separation of Concerns}, ausf\"uhrlich in \volref[Kapitel~II.1]{II}{ch:II_1}). Im Paket \texttt{argesim\_benchmarks} beschreibt die Datenklasse \texttt{InitialValueProblem} (definiert in \texttt{argesim\_benchmarks/ivp.py}) ausschlie{\ss}lich das Anfangswertproblem $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$ auf $[\tzero, t_{\mathrm{bound}}]$ samt Anfangswert $\statevec{y}_0$. Der einheitliche Aufruf \texttt{solve\_ivp(problem, method, options=...)} in \texttt{argesim\_benchmarks/runtime.py} \"ubergibt dieses Modell unver\"andert an austauschbare L\"oser wie \texttt{"euler"}, \texttt{"rk4"} oder \texttt{"rk45"}.
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.1 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~I.1]
 Die ersten handrechenbaren Proben aus diesem Kapitel und der Einheitenvergleich stehen im Repository unter \texttt{labs/core\_bachelor/experiments/grundlagen.py} sowie in \texttt{labs/core\_bachelor/experiments/beispiele/federwagen.py} ausf\"uhrbar bereit. Die Pr\"ufung von Schrittz\"ahlern und Ereignisbudgets f\"ur Zeitintegratoren vertieft das Labor \texttt{labs/qss\_pruefung/} (\texttt{python3 evaluate.py}).
 \end{laborbox}
 
@@ -384,7 +384,7 @@ Zwei weitere kompakte Experimente aus dem Grundlagenteil verfestigen den Zusamme
 \subsection*{Zusammenfassung}
 Numerische Simulation verbindet physikalische Modellbildung, mathematische Fehlerkontrolle und reproduzierbare Softwareausf\"uhrung. Das Ein-Meter-Pendel zeigt unmittelbar die drei Pr\"ufebenen: Der Vergleich zwischen Kleinwinkelformel ($2{,}006\unit{s}$) und nichtlinearem Modell ($2{,}007\unit{s}$ bei $5^\circ$, $2{,}153\unit{s}$ bei $60^\circ$) misst den \emph{Modellierungsfehler}; der Vergleich einer numerischen L\"osung mit dem exakten elliptischen Integral (\glref{eq:I_1_elliptisch}) oder der Exponentialreferenz (\glref{eq:I_1_temp_exakt}) desselben Modells misst den \emph{Diskretisierungsfehler} (Verifikation); erst unabh\"angige Experimente pr\"ufen das Modell gegen die Realit\"at (Validierung). Dimensionslose Skalierung (\glref{eq:I_1_skalierung}) macht Parameterfehler sichtbar, und das Temperatursensor-Handbeispiel best\"atigt experimentell, dass Verfahren h\"oherer Ordnung (RK4) bei gleichem Rechenaufwand Gr\"o{\ss}enordnungen genauer arbeiten als das explizite Euler-Verfahren.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.1 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.1]
 
 \begin{aufgabe}[Basis]{Skalierung eines zweiten Temperatursensors}
 \label{ex:I_1_1}

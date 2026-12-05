@@ -6,7 +6,7 @@
 \chapter{Ereignislokalisierung und hybride Solver}
 \label{ch:II_5}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein hybrider Integrator erkennt innerhalb eines akzeptierten Zeitschritts einen Vorzeichenwechsel der W\"achterfunktion $g(t, \statevec{p}(t))$, muss den Schaltzeitpunkt bis auf die gew\"unschte Toleranz einklammern, am exakten Treffpunkt einen diskreten Zustands- oder sogar Dimensionswechsel ausf\"uhren und einen neuen glatten Abschnitt starten. \textbf{Wie isoliert man Ereignisse auf der dichten Ausgabe ohne Streifkontakte oder Abflugpunkte zu \"ubersehen, warum versagt eine naive Brent-Abbruchbedingung bei gro{\ss}er Simulationszeit an der IEEE-754-ULP-Grenze (\texttt{EventBracket}) --- und wie baut man eine sichere hybride Laufzeitumgebung?}
 \end{leitfrage}
 
@@ -61,7 +61,7 @@ Aus drei St\"utzpaaren $(a, f_a), (b, f_b), (c, f_c)$ mit aktueller bester N\"ah
 \end{equation}
 Der schnelle Vorschlag $s$ wird genau dann akzeptiert, wenn er streng zwischen $b$ und der Dreiviertel-Schutzmarke $g_{\mathrm{guard}} = b + \frac{3}{4}(a - b)$ liegt und mindestens doppelt so schnell schrumpft wie der vorletzte Schritt ($\abs{s - b} < \frac{1}{2}\text{previous}$); anderenfalls erzwingt der Algorithmus einen sicheren Bisektionsschritt $s = \mathrm{mid}$.
 
-\subsection{Das ULP-Problem und der \texttt{EventBracket}-Vertrag (\texttt{R89-K-01} / \texttt{R90-K-01})}
+\subsection{Das ULP-Problem und der \texttt{EventBracket}-Vertrag}
 \label{subsec:II_5_ulp_guard}
 
 In naiven Lehrbuchimplementierungen lauert am Gleitkommagitter ein schwerwiegender Bug: Fordert ein Nutzer die Toleranz $\mathrm{tol} = 10^{-12}\unit{s}$ bei einer gro{\ss}en Simulationszeit $t_0 = 10^8\unit{s}$, so betr\"agt der Abstand benachbarter IEEE-754-\texttt{binary64}-Zahlen bereits
@@ -152,7 +152,7 @@ Im \emph{RLC-Schwingkreis mit Shockley-Diode} (C21) nach den Kirchhoff-Regeln ko
 \label{sec:II_5_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_05_event_localization_brent.pdf}{Ereignislokalisierung, Streifkontakt und ULP-Schutz (Niveau~C). \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}{fig:II_05}
+\bookfigure{../../figures/band2/fig_II_05_event_localization_brent.pdf}{Ereignislokalisierung, Streifkontakt und ULP-Schutz. \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}{fig:II_05}
 
 \abbref{fig:II_05} veranschaulicht beide Gefahrenklassen: Teilbild~A trennt den transversalen Durchgang mit striktem Vorzeichenwechsel sauber vom tangentialen Streifkontakt, w\"ahrend Teilbild~B die superlineare Brent-Konvergenz bis zur physikalischen bzw.\ maschinellen Aufl\"osungsgrenze $\mathrm{ulp}(10^8\unit{s}) = 1{,}49\cdot 10^{-8}\unit{s}$ zeigt.
 
@@ -161,7 +161,7 @@ Im \emph{RLC-Schwingkreis mit Shockley-Diode} (C21) nach den Kirchhoff-Regeln ko
 \label{sec:II_5_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[Brent--Dekker-Spur und IEEE-754-\texttt{EventBracket} bei $t = 10^8\unit{s}$ (Niveau~D)]
+\begin{rechenbeispiel}[Brent--Dekker-Spur und IEEE-754-\texttt{EventBracket} bei $t = 10^8\unit{s}$]
 \label{bsp:II_5_brent_ulp}
 \textbf{Teil 1 --- Erste drei Iterationen von \texttt{brentq} auf $g(t) = \cos(t) - 0{,}35$ \"uber $[0{,}2;\, 1{,}5]$:}
 Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$.
@@ -190,7 +190,7 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
 \label{sec:II_5_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Gesch\"utzte Brent--Dekker-Suche mit ULP-Schutz (Niveau~E)]
+\begin{algorithmus}[Gesch\"utzte Brent--Dekker-Suche mit ULP-Schutz]
 \label{alg:II_5_brent_ulp}
 \textbf{Eingabe:} Stetige Funktion $f$, Klammer $[a, b]$ mit entgegengesetzten Vorzeichen, Toleranz $\mathrm{tol} > 0$, Budget $N_{\max}$, Flag \texttt{return\_bracket}.\\
 \textbf{Ausgabe:} Nullstelle $t_*$ oder \texttt{EventBracket} an der IEEE-754-Grenze.
@@ -216,11 +216,11 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
 \label{sec:II_5_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.5 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.5]
 Die gesch\"utzte Wurzelfindung liegt in \texttt{argesim\_benchmarks/\allowbreak solvers/\allowbreak roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}), die hybride Ereignislaufzeit in \texttt{argesim\_benchmarks/\allowbreak hybrid.py} (\texttt{simulate\_hybrid}, \texttt{StateThreshold}). Das Ball- und Sto{\ss}kettenlabor findet sich in \texttt{labs/\allowbreak core\_bachelor/} sowie in \texttt{tests/\allowbreak test\_verif\_m2\_solvers.py}, \texttt{tests/\allowbreak test\_root\_solver.py} und \texttt{tests/\allowbreak test\_hybrid\_runtime.py}.
 \end{laborbox}
 
-\begin{lstlisting}[language=Python,caption={Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball (Niveau~F).}]
+\begin{lstlisting}[language=Python,caption={Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball.}]
 import math
 from argesim_benchmarks.hybrid import (
     HybridMode,
@@ -283,7 +283,7 @@ if __name__ == "__main__":
 
 \begin{table}[htbp]
   \centering
-  \caption{Verifikation der ersten drei Kontakte sowie des Zeno-Ruhewechsels ($56$.~Sto{\ss}) mit \texttt{simulate\_hybrid} (Niveau~G).}
+  \caption{Verifikation der ersten drei Kontakte sowie des Zeno-Ruhewechsels ($56$.~Sto{\ss}) mit \texttt{simulate\_hybrid}.}
   \label{tab:II_5_experiment}
   \footnotesize
   \begin{tabular}{@{}rlllll@{}}
@@ -328,7 +328,7 @@ Eine zuverl\"assige hybride Ereigniserkennung teilt dichte Bahnen an inneren Ext
 \subsection*{Zusammenfassung}
 Wir haben die vollst\"andige Algorithmik und Implementierung der Ereignislokalisierung und hybriden Simulation entwickelt: Extrema-Spaltung auf Hermite-Bahnen, Vorzeichenisolierung auf $(t_n, t_{n+1}]$, gesch\"utztes Brent--Dekker mit Skalierung und asymmetrischer ULP-Grenze (\texttt{EventBracket}), zeitrichtige Resets, Dimensionswechsel zwischen Modi sowie Zeno-Schutz. Wenn mehrere diskrete Komponenten zur exakt selben Modellzeit kausal interagieren, reicht eine rein reelle Uhr nicht mehr aus --- dies f\"uhrt im n\"achsten \kapref{ch:II_6} zur ereignisdiskreten Simulation (DES), dem DEVS-Formalismus und superdichter Zeit (\texttt{HyperTime}).
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.5 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.5]
 
 \begin{aufgabe}[Basis]{Verlorener Flug und Ereignis-Zeitbudget}
 \label{ex:II_5_1}

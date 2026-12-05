@@ -13,7 +13,7 @@
 }
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.7}
+\section{Musterl\"osungen zu \kapitelbez{29}{III.7}}
 \label{sec:sol_III_7}
 % =============================================================================
 
@@ -72,7 +72,7 @@ Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollo
 \textbf{Leckagefreier Plan:} Chronologische Teilung mittels \texttt{ChronologicalGroupSplit} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; Auswertung aller Modelle im freien geschlossenen Rollout auf dem Testblock und Bericht von Laufzeit plus Datenprovenienz.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.8}
+\section{Musterl\"osungen zu \kapitelbez{30}{III.8}}
 \label{sec:sol_III_8}
 % =============================================================================
 
@@ -121,7 +121,7 @@ Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}
 \end{enumerate}
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.9}
+\section{Musterl\"osungen zu \kapitelbez{31}{III.9}}
 \label{sec:sol_III_9}
 % =============================================================================
 
@@ -157,7 +157,7 @@ und die Schranke $\normt{\statevec{d}}{1}\normt{\res}{\infty} = 0 \cdot 0{,}3 = 
 (1) Kalibrierung eines spektral-energetischen OOD-Detektors~\eqref{eq:III_9_ood_score} auf den glatten Trainingspulsen, der steile Hochfrequenzkanten sofort erkennt und $\blendalpha$ gegen $0$ senkt; (2) harte Lagrange-Projektion~\eqref{eq:III_9_lagrange_proj} bzw.\ Positivit\"ats- und Massenprojektion auf alle Zwischenausgaben; (3) Umschalten auf den verifizierten konservativen TVD-FV-L\"oser, sobald $\oodscore > \tau_2$ oder das Massen-/Positivit\"atsresiduum verletzt ist. Im Labor werden In-Distribution- und OOD-Fehler getrennt gegen die feine FV-Referenz, die Ausl\"osequote des Fallbacks sowie das gemeinsame Kostenbudget (inklusive Pr\"uf- und R\"uckfallzeit) gemessen.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.10}
+\section{Musterl\"osungen zu \kapitelbez{32}{III.10}}
 \label{sec:sol_III_10}
 % =============================================================================
 
@@ -201,7 +201,7 @@ Auswertung der PBH-Matrix~\eqref{eq:III_10_pbh} bei $\lambda = 1$ f\"ur $(\mat{A
 Die mittleren $n_d$ Blockzeilen sind identisch null; damit bleiben h\"ochstens $n + p$ nichttriviale Zeilen \"ubrig. F\"ur vollen Spaltenrang $n + n_d$ muss daher zwingend $n + n_d \le n + p \implies n_d \le p$ gelten. Bei $p = 1$ Ausgangssensor l\"asst sich h\"ochstens eine unabh\"angige konstante St\"orgr\"o{\ss}e beobachtbar rekonstruieren.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.11}
+\section{Musterl\"osungen zu \kapitelbez{33}{III.11}}
 \label{sec:sol_III_11}
 % =============================================================================
 
@@ -232,7 +232,7 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
 (1) Erzeuge Temperatur-Snapshots f\"ur charakteristische Heizprofile und konstruiere per SVD eine Rang-$r$-POD-Basis ($\eta_r \ge 0{,}999$) samt Galerkin-ROM $(\mat{A}_r, \mat{B}_r)$ und ZOH-Diskretisierung auf $\dt = 0{,}05\,\unit{s}$. (2) Projiziere die zwei Thermistor-Sensoren $\mat{C}_{\mathrm{rom}} = \mat{C}_{\mathrm{full}}\podbasis_r$, pr\"ufe die PBH-Beobachtbarkeit f\"ur $n_d \le 2$ konstante St\"orgr\"o{\ss}en und sch\"atze $(\hat{\podcoord}_k, \disthat_k)$ mittels Joseph-Kalman-Filter. (3) L\"ose das beschr\"ankte Offset-free MPC-QP um $(\podcoord_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$. Liegt die reale K\"uhlungsst\"orung jedoch stark im abgeschnittenen orthogonalen Komplement $(\eye - \podbasis_r\podbasis_r\transpose)$, sieht die Projektion $\podbasis_r\transpose\statevec{d}$ nur einen Bruchteil oder die falsche r\"aumliche Verteilung; der Regler zwingt dann zwar die gemessenen Thermistoren auf den Sollwert, kann aber entfernte ungemessene Knoten thermisch verfehlen.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.12}
+\section{Musterl\"osungen zu \kapitelbez{34}{III.12}}
 \label{sec:sol_III_12}
 % =============================================================================
 

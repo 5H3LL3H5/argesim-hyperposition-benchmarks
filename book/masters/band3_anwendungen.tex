@@ -54,7 +54,7 @@
     bottom=8pt
   ]
     {\sffamily\bfseries\color{argenavy}Kanonische Einzelausgabe (Band~III)}\\[4pt]
-    {\small Diese Ausgabe umfasst die zw\"olf Anwendungs- und Vergleichskapitel~III.1--III.12 einschlie{\ss}lich aller ARGESIM-Benchmarkstudien (C01--C22, CP1, CP2), der neutralen Evaluation von Neural Operators, Unsicherheitsquantifizierung, POD-Modellreduktion, Kalman-Zustandssch\"atzung und Offset-free MPC, des einheitlichen Symbolverzeichnisses (Anhang~A), der vollst\"andigen Musterl\"osungen (Anhang~E) sowie des gepr\"uften Literaturverzeichnisses. Verweise auf Band~I (Grundlagen) und Band~II (Solvertechnik) sind \"uber eindeutige Band- und Abschnittskennungen ausgewiesen.}
+    {\small Diese Ausgabe umfasst die zw\"olf Anwendungs- und Vergleichskapitel~III.1--III.12 einschlie{\ss}lich aller ARGESIM-Benchmarkstudien (C01--C22, CP1, CP2), der neutralen Evaluation von Neural Operators, Unsicherheitsquantifizierung, POD-Modellreduktion, Kalman-Zustandssch\"atzung und Offset-free MPC sowie die Anh\"ange~A--F: Symbolverzeichnis~(A), ARGESIM-Referenzkatalog~(B), Beweise und Vertr\"age~(C), Neural-Operator-Tabellen~(D), vollst\"andige Musterl\"osungen~(E) sowie Rechenstand und gepr\"uftes Literaturverzeichnis~(F). Verweise auf Band~I (Grundlagen) und Band~II (Solvertechnik) sind \"uber eindeutige Band- und Abschnittskennungen ausgewiesen.}
   \end{tcolorbox}
 
   \vfill
@@ -136,7 +136,7 @@
   \input{ch34_methodenwahl_forschungsfragen.tex}%
 }
 
-% --- Anhaenge (A, optional B-D, sowie Band-III-Musterloesungen als E) --------
+% --- Anhaenge (A--F inklusive Band-III-Musterloesungen als E) ----------------
 \appendix
 
 \IfFileExists{book/canonical/appendices/appA_notation_glossar.tex}{%
@@ -184,13 +184,10 @@ Dieser Anhang enth\"alt zu jeder \"Ubungsaufgabe aus Band~III (Kapitel~III.1--II
   \input{appE_band3_loesungen.tex}%
 }
 
-% --- Literaturverzeichnis ----------------------------------------------------
-\backmatter
-\bibliographystyle{plainnat}
-\IfFileExists{book/canonical/bib_core.bib}{%
-  \bibliography{book/canonical/bib_core,book/canonical/bib_band2,book/canonical/bib_band3}%
+\IfFileExists{book/canonical/appendices/appF_literatur_und_rechenstand.tex}{%
+  \input{book/canonical/appendices/appF_literatur_und_rechenstand.tex}%
 }{%
-  \bibliography{bib_core,bib_band2,bib_band3}%
+  \input{appF_literatur_und_rechenstand.tex}%
 }
 
 \end{document}

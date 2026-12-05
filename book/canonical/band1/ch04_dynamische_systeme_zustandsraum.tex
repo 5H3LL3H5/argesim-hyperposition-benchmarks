@@ -6,7 +6,7 @@
 \chapter{Dynamische Systeme und Zustandsraumdarstellung}
 \label{ch:I_4}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Eine Lichtschranke in der Mitte einer horizontalen Schiene registriert denselben Ort zweimal --- einmal f\"ahrt der Federwagen nach rechts, einmal nach links. Allein aus dem gemessenen Ort l\"asst sich die Bewegungsrichtung nicht ablesen, sodass der Ort allein nicht gen\"ugt, um die n\"achste Millisekunde vorherzusagen. \textbf{Wie fasst man Differentialgleichungen beliebiger Ordnung in eine einheitliche Zustandsraumform erster Ordnung zusammen, wann besitzt ein solches System eine eindeutige Bahn, und wie verraten Linearisierung und Eigenwerte die Geometrie des Phasenportr\"ats?}
 \end{leitfrage}
 
@@ -220,7 +220,7 @@ F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\uni
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_04_state_space_phase.pdf}
-  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung (Niveau~C). \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
+  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
   \label{fig:I_04}
 \end{figure}
 
@@ -229,7 +229,7 @@ F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\uni
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_4_handrechnung}
 
-\begin{rechenbeispiel}[Gleichgewichte und Eigenwerte des ged\"ampften Pendels (Niveau~D)]
+\begin{rechenbeispiel}[Gleichgewichte und Eigenwerte des ged\"ampften Pendels]
 \label{bsp:I_4_pendel}
 Betrachten wir das ged\"ampfte mathematische Pendel aus \glref{eq:I_2_pendel_winkel} mit $g = 9{,}81\unit{m/s^2}$, $\ell = 1{,}0\unit{m}$ und spezifischer D\"ampfung $\gamma = d/m = 1{,}0\unit{s^{-1}}$:
 \[
@@ -288,7 +288,7 @@ Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvekto
 \section{Algorithmik: Zustandsreduktion und Spektralklassifikation}
 \label{sec:I_4_algorithmik}
 
-\begin{algorithmus}[Zustandsreduktion und Gleichgewichtsanalyse (Niveau~E)]
+\begin{algorithmus}[Zustandsreduktion und Gleichgewichtsanalyse]
 \label{alg:I_4_zustandsraum}
 \textbf{Eingabe:} Skalar- oder Vektorgleichung $q^{(r)} = G(t, q, \dots, q^{(r-1)})$, Sch\"atzwert $\statevec{y}_{\mathrm{guess}}$, St\"orung $h_{\mathrm{FD}} \approx 1{,}5\cdot 10^{-8}$.\\
 \textbf{Ausgabe:} Zustands-RHS $\statevec{f}(t,\statevec{y})$, Gleichgewicht $\statevec{y}^\ast$, Jacobi-Matrix $\jac$ und Stabilit\"atstyp.
@@ -303,7 +303,7 @@ Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvekto
 \section{Softwareumsetzung im Zustandsraum}
 \label{sec:I_4_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.4 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~I.4]
 Die generische Python-Ordnungsreduktion inklusive Indextest steht in \texttt{labs/core\_bachelor/experiments/beispiele/ordnungsreduktion.py}. Das vollst\"andige nichtlineare und lineare Pendelmodell finden Sie in \texttt{argesim\_benchmarks/models/c07\_constrained\_pendulum.py}, und dynamische Gleichgewichtsuntersuchungen vertieft das Labor \texttt{labs/cp\_dynamik/}.
 \end{laborbox}
 
@@ -424,7 +424,7 @@ Erf\"ullt ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})
 \subsection*{Zusammenfassung}
 Durch Ordnungsreduktion (\satzref{satz:I_4_ordnungsreduktion}) wird jede aufgel\"oste Differentialgleichung $r$-ter Ordnung zu einem universellen System erster Ordnung $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$. Der Satz von Picard--Lindel\"of (\satzref{satz:I_4_picard}) sichert unter Lipschitz-Stetigkeit lokale Existenz, Eindeutigkeit und Gr\"onwall-Abh\"angigkeit. Um Gleichgewichte offenbaren die Eigenwerte der Jacobi-Matrix (oder Spur und Determinante in 2D) das lokale Phasenportr\"at --- die Grundlage f\"ur alle expliziten und impliziten Zeitintegratoren ab \kapref{ch:I_5}.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.4 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.4]
 
 \begin{aufgabe}[Basis]{Ordnungsreduktion dritter Ordnung und Picard-Kontraktion}
 \label{ex:I_4_1}

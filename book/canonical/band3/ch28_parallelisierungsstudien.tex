@@ -6,10 +6,6 @@
 \chapter{\texorpdfstring{Parallelisierungsstudien: Threads, Prozesse, QSS, PDES und LBM}{Parallelisierungsstudien: Threads, Prozesse, QSS, PDES und LBM}}
 \label{ch:III_6}
 
-% ----------------------------------------------------------------------------
-\section{Leitfrage: Warum bremst Parallelisierung ein Programm auf ein Zwanzigstel?}
-\label{sec:III_6_leitfrage}
-
 \begin{leitfrage}[Warum senkt Python-Threading bei CP1-B den Speedup auf $0{,}0603$, w\"ahrend Prozesse bei $p = 2$ skalieren und in PDES Rollbacks dominieren?]
 Wer naiv von einem Mehr-Thread- oder Acht-Prozess-Lauf automatisch eine Beschleunigung erwartet, erlebt in realen Simulationsstudien \"uberraschende R\"uckschl\"age: Bei~CP1-B bremst das Python-\emph{Global Interpreter Lock} (GIL) auf zwei Threads von $0{,}03119\,\text{s}$ auf $0{,}51750\,\text{s}$ ($S_2 = 0{,}0603$, Effizienz $3{,}01\,\%$); bei~CP2 steigern zwei Prozesse auf zwei physischen Kernen den Durchsatz auf $S_2 = 1{,}188$, w\"ahrend vier Prozesse unter SMT-Teilung auf $S_4 = 1{,}246$ stagnieren (Effizienz sinkt von $59{,}4\,\%$ auf $31{,}2\,\%$); und in optimistischen PDES-L\"aufen auf~C19R werden $726\,381$ von $791\,673$~Ereignissen verworfen ($S_8 = 0{,}052$). Welche Gesetze bestimmen diese Grenzen?
 \end{leitfrage}

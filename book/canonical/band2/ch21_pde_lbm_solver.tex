@@ -286,10 +286,10 @@ Durch Annahme eines Bounce-Back des \emph{Nichtgleichgewichtsanteils} normal zur
 Summiert man $f_4 + f_7 + f_8$, ergibt sich $f_2 + f_5 + f_6$ und die Summe aller neun Populationen stimmt exakt mit \glref{eq:II_11_zouhe_rho} \"uberein. Lediglich durch die Kopplung an den lokalen Druck an Ecken treten sehr kleine Randeffekte von $\mathcal{O}(10^{-4})$ auf.
 
 \begin{fehlerquelle}[Gleichgewichts-Randbedingung am Deckel (\texttt{equilibrium}-Falle)]
-Ein historisch verbreiteter Lehrbuch- und Benchmark-Fehler (M2-Befund \texttt{M2-SOL-006}) setzt am oberen Deckel schlicht alle neun Populationen auf $f_i \gets \feq{i}(\rho_{\mathrm{loc}}, U_{\mathrm{lid}}, 0)$ oder verwendet eine feste Referenzdichte $\rho_0=1$ ohne Korrektur des durch $f_2, f_5, f_6$ einlaufenden vertikalen Impulses. Damit ist der vertikale Fluss $f_2 + f_5 + f_6 - (f_4 + f_7 + f_8)$ nicht mehr null: Bei $\mathrm{Re} = 100$ verliert die geschlossene Kavit\"at systematisch Masse --- im Projektbenchmark $-0{,}86\,\%$ bei $9^2$, $-9{,}23\,\%$ bei $65^2$ und $-1{,}90\,\%$ bei $257^2$ Knoten! Nur Half-Way Bounce-Back + Ladd oder sauber geschlossene Zou-He-Ecken bleiben physikalisch konsistent.
+Ein historisch verbreiteter Lehrbuch- und Benchmark-Fehler setzt am oberen Deckel schlicht alle neun Populationen auf $f_i \gets \feq{i}(\rho_{\mathrm{loc}}, U_{\mathrm{lid}}, 0)$ oder verwendet eine feste Referenzdichte $\rho_0=1$ ohne Korrektur des durch $f_2, f_5, f_6$ einlaufenden vertikalen Impulses. Damit ist der vertikale Fluss $f_2 + f_5 + f_6 - (f_4 + f_7 + f_8)$ nicht mehr null: Bei $\mathrm{Re} = 100$ verliert die geschlossene Kavit\"at systematisch Masse --- im Projektbenchmark $-0{,}86\,\%$ bei $9^2$, $-9{,}23\,\%$ bei $65^2$ und $-1{,}90\,\%$ bei $257^2$ Knoten! Nur Half-Way Bounce-Back + Ladd oder sauber geschlossene Zou-He-Ecken bleiben physikalisch konsistent.
 \end{fehlerquelle}
 
-\bookfigure[0.96]{../../figures/band2/fig_II_11_lbm_d2q9.pdf}{D2Q9-Gittergeometrie, BGK-Kollisions- und Streaming-Zyklus, Wandbehandlungen (Halbweg-Bounce-Back/Ladd vs.\ Zou-He) sowie resultierende Massenbilanz einer geschlossenen Kavit\"at (nach M2/M3-Laufdaten).}{fig:II_11}
+\bookfigure[0.96]{../../figures/band2/fig_II_11_lbm_d2q9.pdf}{D2Q9-Gittergeometrie, BGK-Kollisions- und Streaming-Zyklus, Wandbehandlungen (Halbweg-Bounce-Back/Ladd vs.\ Zou-He) sowie resultierende Massenbilanz einer geschlossenen Kavit\"at (aus den Referenzlaufdaten).}{fig:II_11}
 
 % ------------------------------------------------------------------
 % LEVEL D: Algorithmen
@@ -438,12 +438,12 @@ Eine periodische Scherwelle $u_x(y,0) = u_0 \sin(2\pi y / N)$ im $N\times N$-Tor
 \end{itemize}
 Im ebenen Couette-Kanal ($N = 8$, $U = 0{,}04$, $\nuL = 0{,}1$, $704$ Zeitschritte) erreicht die Halbweg-Bounce-Back-Wand exakt die analytische Gerade bis auf $1{,}12 \cdot 10^{-5}\,U$ Residuum.
 
-\subsection{Angetriebene Kavit\"at: M2/M3-Massenerhaltung vs.\ Zou-He und CEA-Wismar}
+\subsection{Angetriebene Kavit\"at: Massenerhaltung im Referenzvergleich vs.\ Zou-He und CEA-Wismar}
 \tabref{tab:II_11_cavity_mass} stellt die Projektmessungen f\"ur die angetriebene Kavit\"at bei $\mathrm{Re} = 100$ zusammen:
 
 \begin{table}[htbp]
 \centering
-\caption{Massenbilanz und Zentrumsfeld der D2Q9-Kavit\"at ($\mathrm{Re}=100$) unter verschiedenen Randbedingungen (Legacy-Studie $48^2$ sowie M2/M3-L\"aufe \texttt{M2-SOL-006} und \texttt{m3\_perf\_scaling\_study.json}).}
+\caption{Massenbilanz und Zentrumsfeld der D2Q9-Kavit\"at ($\mathrm{Re}=100$) unter verschiedenen Randbedingungen (Legacy-Studie $48^2$ sowie reproduzierbare Referenzl\"aufe aus \texttt{m3\_perf\_scaling\_study.json}).}
 \label{tab:II_11_cavity_mass}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrl@{}}

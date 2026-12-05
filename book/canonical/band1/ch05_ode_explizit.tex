@@ -6,7 +6,7 @@
 \chapter{Gew\"ohnliche Differentialgleichungen und explizite Einschrittverfahren}
 \label{ch:I_5}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein Integrator kennt an einem Zeitschritt zun\"achst nur den aktuellen Zustand $\statevec{y}_n$ und die momentane Tangentensteigung $\statevec{f}(t_n, \statevec{y}_n)$ --- die exakte L\"osungskurve kennt er nicht. \textbf{Wie lassen sich durch geschicktes Abfragen mehrerer Zwischensteigungen im Schrittverfahren zweiter und vierter Ordnung konstruieren, und warum garantiert erst das Zusammenspiel aus lokaler Konsistenz und Stabilit\"at, dass sich der globale Gesamtfehler beim Verfeinern von $h$ kontrolliert mit $\bigO(h^p)$ verringert?}
 \end{leitfrage}
 
@@ -243,7 +243,7 @@ Dieselbe Identit\"at best\"atigt auch die algebraische Probe direkt in $(q_n, v_
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_05b_euler_phase_energy.pdf}
-  \caption{Geometrie des Energiezuwachses und Trennung von Konvergenz und Langzeitdrift am unged\"ampften Federwagen LB-01 ($m = 2{,}0\unit{kg}$, $k = 8{,}0\unit{N/m}$, $\angfreq = 2\unit{rad/s}$, Niveau~C). \textbf{A:} In normierten Phasenkoordinaten $(\xi, \eta)$ liegt die exakte L\"osung auf dem Einheitskreis; jeder explizite Euler-Schritt f\"ahrt entlang der orthogonalen Tangente um $(\hstep\angfreq)$ nach au{\ss}en (hier vergr\"o{\ss}ert gezeichnet f\"ur $\hstep\angfreq = 0{,}45$). \textbf{B:} Energiewachstum $E(t)/E_0$ \"uber $[0, 10\unit{s}]$: Auf festem Intervall $[0, 1\unit{s}]$ sinkt der Fehler mit kleinerem $\hstep$, w\"ahrend f\"ur lange L\"aufe bei festem $\hstep$ exponentielle Drift eintritt.}
+  \caption{Geometrie des Energiezuwachses und Trennung von Konvergenz und Langzeitdrift am unged\"ampften Federwagen LB-01 ($m = 2{,}0\unit{kg}$, $k = 8{,}0\unit{N/m}$, $\angfreq = 2\unit{rad/s}$). \textbf{A:} In normierten Phasenkoordinaten $(\xi, \eta)$ liegt die exakte L\"osung auf dem Einheitskreis; jeder explizite Euler-Schritt f\"ahrt entlang der orthogonalen Tangente um $(\hstep\angfreq)$ nach au{\ss}en (hier vergr\"o{\ss}ert gezeichnet f\"ur $\hstep\angfreq = 0{,}45$). \textbf{B:} Energiewachstum $E(t)/E_0$ \"uber $[0, 10\unit{s}]$: Auf festem Intervall $[0, 1\unit{s}]$ sinkt der Fehler mit kleinerem $\hstep$, w\"ahrend f\"ur lange L\"aufe bei festem $\hstep$ exponentielle Drift eintritt.}
   \label{fig:I_05b}
 \end{figure}
 
@@ -307,7 +307,7 @@ Anders f\"allt der Vergleich bei Langzeitintegrationen konservativer Schwinger a
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_05_explicit_ode_convergence.pdf}
-  \caption{Vergleich und Konvergenz expliziter Einschrittverfahren an $\tdot{y} = -2y$, $y(0) = 1$ (Niveau~C). \textbf{A:} Grobschrittvergleich bei $\hstep = 0{,}25\unit{s}$ zwischen exakter L\"osung, Euler ($p=1$), Heun ($p=2$) und RK4 ($p=4$). \textbf{B:} Doppelt-logarithmischer Konvergenzplot des globalen Endfehlers $|e(1{,}0)|$ \"uber der Schrittweite $\hstep$ mit theoretischen Referenzsteigungen $1$, $2$ und $4$. \textbf{C:} Aufwands-Genauigkeits-Diagramm (\emph{Work-Precision}) \"uber der Anzahl der Funktionsauswertungen.}
+  \caption{Vergleich und Konvergenz expliziter Einschrittverfahren an $\tdot{y} = -2y$, $y(0) = 1$. \textbf{A:} Grobschrittvergleich bei $\hstep = 0{,}25\unit{s}$ zwischen exakter L\"osung, Euler ($p=1$), Heun ($p=2$) und RK4 ($p=4$). \textbf{B:} Doppelt-logarithmischer Konvergenzplot des globalen Endfehlers $|e(1{,}0)|$ \"uber der Schrittweite $\hstep$ mit theoretischen Referenzsteigungen $1$, $2$ und $4$. \textbf{C:} Aufwands-Genauigkeits-Diagramm (\emph{Work-Precision}) \"uber der Anzahl der Funktionsauswertungen.}
   \label{fig:I_05}
 \end{figure}
 
@@ -316,7 +316,7 @@ Anders f\"allt der Vergleich bei Langzeitintegrationen konservativer Schwinger a
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_5_handrechnung}
 
-\begin{rechenbeispiel}[Zwei Schritte von Euler, Heun und RK4 von Hand (Niveau~D)]
+\begin{rechenbeispiel}[Zwei Schritte von Euler, Heun und RK4 von Hand]
 \label{bsp:I_5_vergleich}
 Gegeben sei das skalare Testproblem $\tdot{y} = -2y$, $y(0) = 1$, auf $[0, 0{,}5\unit{s}]$ mit Schrittweite $\hstep = 0{,}25\unit{s}$ (zwei Schritte, Einheit von $y$ dimensionslos, Einheit der Rate $\unit{s^{-1}}$). Exakte Referenzwerte: $y(0{,}25\unit{s}) = e^{-0{,}5} \approx 0{,}606530660$ und $y(0{,}50\unit{s}) = e^{-1} \approx 0{,}367879441$.
 
@@ -376,7 +376,7 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
 \section{Algorithmik: Generischer Butcher-Tableau-Stepper}
 \label{sec:I_5_algorithmik}
 
-\begin{algorithmus}[Generischer expliziter Runge--Kutta-Integrator (Niveau~E)]
+\begin{algorithmus}[Generischer expliziter Runge--Kutta-Integrator]
 \label{alg:I_5_erk}
 \textbf{Eingabe:} $\statevec{f}(t,\statevec{y})$, $[\tzero, \tend]$, $\statevec{y}_0$, nominale Schrittweite $\hstep_{\mathrm{nom}} > 0$, Butcher-Tableau $(\mat{A}, \statevec{b}, \statevec{c})$ der Stufenzahl $s$, Maximalzahl Schritte $N_{\max}$.\\
 \textbf{Ausgabe:} Zeitgitter $(t_n)$, Zustandsfolge $(\statevec{y}_n)$, Z\"ahler $(\mathrm{accepted\_steps}, \mathrm{rhs\_evals})$.
@@ -399,7 +399,7 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
 \section{Softwareumsetzung und Konvergenzpr\"ufung}
 \label{sec:I_5_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.5 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~I.5]
 Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{argesim\_benchmarks/solvers/explicit.py}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{labs/core\_bachelor/experiments/rk4\_vertrag.py}.
 \end{laborbox}
 
@@ -521,7 +521,7 @@ Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ f\"uhrt bei hinreich
 \subsection*{Zusammenfassung}
 Explizite Einschrittverfahren approximieren die Integralform von Anfangswertproblemen durch eine endliche Zahl expliziter Steigungsauswertungen (\defref{def:I_5_erk}). Durch Taylor-Abgleich ergeben sich die Ordnungsbedingungen f\"ur Euler ($p=1$), Heun/Mittelpunkt ($p=2$) und klassisches RK4 ($p=4$). Der strenge Konvergenzbeweis (\satzref{satz:I_5_konvergenz}) erfordert neben hinreichender Regularit\"at und lokaler Konsistenz zwingend Stabilit\"at (Lipschitz-Stetigkeit der Inkrementfunktion / Nullstabilit\"at) und liefert damit globale Ordnung $p$ auf einem festen endlichen Intervall $[\tzero, \tend]$ f\"ur $\hstep \to 0$. Bei festem $\hstep > 0$ \"uber lange Horizonte scheidet diese Konvergenzaussage zwischen exponentiellem Energiewachstum (Euler), kleiner s\"akularer Drift (RK4/RK45), beschr\"ankter $\bigO(\hstep^2)$-Energieoszillation symplektischer Verfahren (exakte quadratische modifizierte Energie am linearen Oszillator f\"ur $0 < \hstep\angfreq < 2$ bzw.\ endliche Langzeiterhaltung formaler modifizierter Hamilton-Funktionen im nichtlinearen Fall) und exakter Energieerhaltung (implizite Mittelpunktregel f\"ur quadratische Invarianten sowie diskrete Gradienten-, AVF- oder Projektionsverfahren allgemein) --- und motiviert im n\"achsten Kapitel (\kapref{ch:I_6}) zun\"achst die automatische Schrittweitensteuerung anhand eingebetteter Paare.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.5 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.5]
 
 \begin{aufgabe}[Basis]{Handrechnung und empirische Ordnung}
 \label{ex:I_5_1}

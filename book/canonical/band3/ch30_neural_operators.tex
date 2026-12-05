@@ -7,7 +7,7 @@
 \chapter{Neural Operators im Vergleich}
 \label{ch:III_8}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Eine fest eingespannte Saite wird einmal in der Mitte und einmal am Rand gezupft; zwei \"ubereinanderliegende Platten tauschen W\"arme aus. In beiden F\"allen bildet der physikalische L\"osungsoperator $\opG$ eine ganze Anfangsfunktion auf ein sp\"ateres Feld ab --- unabh\"angig davon, ob wir das Feld auf $13\times 13$, $25\times 25$ oder $257\times 257$ Punkten abtasten. \textbf{Wie lassen sich solche Operatoren zwischen unendlichdimensionalen Funktionenr\"aumen durch Fourier-, Tucker-, Kugel-, Multiskalen-, Graphen-, Aufmerksamkeits- oder Modalarchitekturen parametrisieren, wo versagen rein datengetriebene Netze gegen\"uber klassischen Verfahren wie Strang-Splitting oder Lattice-Boltzmann, und wann lohnt sich der Wechsel?}
 \end{leitfrage}
 
@@ -143,14 +143,14 @@ Ein \emph{Strang-Splitting}~\cite{strang1968splitting} approximiert denselben Sc
 mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda d_v T/2})$ und $b = \frac{1}{2}(1 - \mathrm{e}^{-2\kappa T})$. Die Differenz $\strangop_\lambda - \mat{E}_\lambda$ beginnt bei Ordnung $T^3$ mit Kommutatortensor $T^3(-[\mat{D}, [\mat{D}, \mat{K}]]/24 + [\mat{K}, [\mat{K}, \mat{D}]]/12)$ und liefert ein physikalisch sauberes Grundmodell mit bekanntem Splittingfehler.
 
 % =============================================================================
-\section{Geometrische Intuition und Gesamtvergleich (Niveau~C)}
+\section{Geometrische Intuition und Gesamtvergleich}
 \label{sec:III_8_geometrie}
 % =============================================================================
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_08_neural_operators_compare.pdf}
-  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}165\,\unit{ms}$).}
+  \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler mit gestrichelter klassischer \texttt{Strang-FD}-Linie ($0{,}165\,\unit{ms}$).}
   \label{fig:III_08}
 \end{figure}
 
@@ -159,7 +159,7 @@ mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda
 Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter ist der klassische spektrale \texttt{Strang-FD}-L\"oser mit $0{,}165\,\unit{ms}$ pro Anfrage \emph{schneller} als s\"amtliche sieben tiefen Neural-Operator-Architekturen ($0{,}380$--$0{,}911\,\unit{ms}$)! Nur \texttt{POD-Linear} ($0{,}005\,\unit{ms}$) und \texttt{ModalPhysicsOperator} ($0{,}029\,\unit{ms}$) unterbieten die klassische Referenz in der Abfragezeit.
 
 % =============================================================================
-\section{Vollst\"andig durchgerechnete Handbeispiele (Niveau~D)}
+\section{Vollst\"andig durchgerechnete Handbeispiele}
 \label{sec:III_8_handrechnung}
 % =============================================================================
 
@@ -206,7 +206,7 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 \label{sec:III_8_algo_code}
 % =============================================================================
 
-\begin{algorithmus}[Einheitliche Operator-Trainings- und Kostenpipeline (Niveau~E)]
+\begin{algorithmus}[Einheitliche Operator-Trainings- und Kostenpipeline]
 \label{alg:III_8_pipeline}
 \textbf{Eingabe:} Datensatz $\{(\statevec{x}_i, \statevec{y}_i)\}$ mit Parameter- oder Seed-Schl\"usseln; Operatorfamilie $\mathcal{M}$; Epochenbudget; klassische Referenzzeit $t_{\mathrm{klass}}$.
 \begin{enumerate}
@@ -251,7 +251,7 @@ if NEURALOP_AVAILABLE:
 \end{lstlisting}
 
 % =============================================================================
-\section{Experimentelle Validierung und negative Resultate (Niveau~G)}
+\section{Experimentelle Validierung und negative Resultate}
 \label{sec:III_8_labor}
 % =============================================================================
 
@@ -292,7 +292,7 @@ Im trainierten Einsatzpunkt ($\Rey = 1000$, $17\times 17$, 16 Takte, 24 Testdich
 \end{laborbox}
 
 % =============================================================================
-\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:III_8_schluss}
 % =============================================================================
 

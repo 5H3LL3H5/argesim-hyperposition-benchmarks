@@ -7,7 +7,7 @@
 \chapter{Fehlerakkumulation, OOD, UQ und hybride Solver}
 \label{ch:III_9}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit rund $21{,}8\,\%$ Fehler voraus --- doch sobald er seine eigene Ausgabe $30$-mal hintereinander als n\"achsten Eingang einliest, schie{\ss}t der relative Fehler auf $428{,}0\,\%$ (Faktor $19{,}67$). Ebenso verliert ein konform kalibriertes Vorhersageband bei einer ungesehenen hochfrequenten St\"orung rund $14$~Prozentpunkte seiner empirischen Abdeckung. \textbf{Warum brechen gelernte Operatoren im Langzeit-Rollout und unter Out-of-Distribution-(OOD-)Verschiebungen zusammen, welche Grenzen setzen konforme Unsicherheitsma{\ss}e, und wie garantieren fehlergesicherte hybride Solver dennoch belastbare Ergebnisse?}
 \end{leitfrage}
 
@@ -126,7 +126,7 @@ Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bl
     \label{eq:III_9_blend}
   \end{align}
   (harter \texttt{torch.where}-Schalter bei nicht-finiten Netzausgaben, da IEEE-754-\texttt{0 * NaN} sonst \texttt{NaN} liefert!).
-  \item \textbf{Konforme Nebenbedingungsprojektion und duale Fehlerzertifikate:} F\"ur lineare Erhaltungs- und Randbedingungen $\mat{A}\statevec{u} = \statevec{d}$ (z.\,B.\ diskrete Divergenz $\mat{D}_h\statevec{u} = \zero$ und Wandwerte $\mat{B}_h\statevec{u} = \statevec{g}_h$ bei der Kavit\"at \cite{zhou2026pcmno} sowie konservative Flussnetze bei Transportproblemen \cite{lan2026fluxnet}) liefert die gewichtete $M$-Norm-Projektion den n\"achstgelegenen zul\"assigen Zustand:
+  \item \textbf{Konforme Nebenbedingungsprojektion und duale Fehlerzertifikate:} F\"ur l\"oserdefinierte affine Nebenbedingungen $\mat{A}\statevec{u} = \statevec{d}$ (z.\,B.\ diskrete Divergenz- und Randbedingungen $\mat{D}_h\statevec{u} = \zero$, $\mat{B}_h\statevec{u} = \statevec{g}_h$ in autoregressiven Rollouts mittels Tangentialprojektion und metrischer Retraktion~\cite{zhou2026pcmno} sowie kapazit\"atsbeschr\"ankte konservative Transportoperatoren~\cite{lan2026fluxnet}) liefert die gewichtete $M$-Norm-Projektion den n\"achstgelegenen zul\"assigen Zustand:
   \begin{equation}
     \statevec{u}^\star = \tilde{\statevec{u}} - \mat{M}\inv\mat{A}\transpose\bigl(\mat{A}\mat{M}\inv\mat{A}\transpose\bigr)^\dagger(\mat{A}\tilde{\statevec{u}} - \statevec{d}).
     \label{eq:III_9_lagrange_proj}
@@ -142,14 +142,14 @@ Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bl
 \end{enumerate}
 
 % =============================================================================
-\section{Geometrische Intuition: Rollout-Explosion, UQ und Hybrid-Schutz (Niveau~C)}
+\section{Geometrische Intuition: Rollout-Explosion, UQ und Hybrid-Schutz}
 \label{sec:III_9_geometrie}
 % =============================================================================
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_09_rollout_ood_uq_hybrid.pdf}
-  \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json} (Niveau~C). \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf $160\,\%$--$270\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}87$--$4{,}26\,\%$ bleibt. \textbf{B:} Empirische UQ-Abdeckung von \texttt{UQNO2d} ($99{,}51\,\%$ In-Dist.\ punktweise bzw.\ $69{,}57\,\%$ simultan vs.\ $85{,}44\,\%$ bei OOD), Hybrid-Mischgewicht $\blendalpha$ ($87{,}21\,\% \to 21{,}42\,\%$) und der $19{,}67$-fache Rollout-Anstieg von \texttt{FNO1d}.}
+  \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf $160\,\%$--$270\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}87$--$4{,}26\,\%$ bleibt. \textbf{B:} Empirische UQ-Abdeckung von \texttt{UQNO2d} ($99{,}51\,\%$ In-Dist.\ punktweise bzw.\ $69{,}57\,\%$ simultan vs.\ $85{,}44\,\%$ bei OOD), Hybrid-Mischgewicht $\blendalpha$ ($87{,}21\,\% \to 21{,}42\,\%$) und der $19{,}67$-fache Rollout-Anstieg von \texttt{FNO1d}.}
   \label{fig:III_09}
 \end{figure}
 
@@ -158,7 +158,7 @@ Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bl
 In Teilbild~B erreicht \texttt{UQNO2d} auf dem disjunkten, austauschbaren Testsplit (\texttt{train=75}, \texttt{select\_\allowbreak val=19}, \texttt{conformal\_\allowbreak cal=19}, \texttt{test=23}, 35~Epochen) im \texttt{sample\_\allowbreak max}-Modus mit $\conformalq = 3{,}3302$ punktweise $99{,}51\,\%$ In-Distribution-Abdeckung ($69{,}57\,\%$ simultane Gesamtfeldabdeckung \"uber alle $13^2$-Knoten), f\"allt unter OOD jedoch auf $85{,}44\,\%$ zur\"uck. Gleichzeitig senkt der OOD-Monitor in \texttt{HybridCorrectedSolver} das Surrogatgewicht $\blendalpha$ automatisch von $87{,}21\,\%$ ($0{,}8721$) auf $21{,}42\,\%$ ($0{,}2142$) --- bei tr\"agem (\emph{lazy}) R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} gegen\"uber \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) --- und f\"angt zudem nicht-finite Ausgaben hart per \texttt{torch.where} ab.
 
 % =============================================================================
-\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_9_handrechnung}
 % =============================================================================
 
@@ -205,7 +205,7 @@ Ein Budget von $0{,}06$ wird somit \emph{vor} jeder Kontrollrechnung nachgewiese
 \label{sec:III_9_algo_code}
 % =============================================================================
 
-\begin{algorithmus}[Fehlergesicherter Hybrid-Solver mit OOD-Monitor und UQ (Niveau~E)]
+\begin{algorithmus}[Fehlergesicherter Hybrid-Solver mit OOD-Monitor und UQ]
 \label{alg:III_9_hybrid}
 \textbf{Eingabe:} Trainiertes Basis- und Residualmodell $(\opG_{\mathrm{phys}}, \mathcal{R}_\theta)$, kalibriertes Konformquantil $\conformalq$, OOD-Schwellen $(\tau_1, \tau_2)$, Pr\"ufeingabe $\statevec{x}$, physikalisches Budget $b_{\mathrm{tol}}$.
 \begin{enumerate}
@@ -250,7 +250,7 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 \end{lstlisting}
 
 % =============================================================================
-\section{Experimentelle Validierung und negative Resultate (Niveau~G)}
+\section{Experimentelle Validierung und negative Resultate}
 \label{sec:III_9_labor}
 % =============================================================================
 
@@ -276,7 +276,7 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 \end{laborbox}
 
 % =============================================================================
-\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:III_9_schluss}
 % =============================================================================
 

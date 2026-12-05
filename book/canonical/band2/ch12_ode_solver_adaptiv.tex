@@ -7,7 +7,7 @@
 \chapter{Implementierung klassischer ODE-Solver und adaptiver Integrationsalgorithmen}
 \label{ch:II_2}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Auf dem Papier gen\"ugen f\"ur ein eingebettetes Runge--Kutta-Verfahren wenige Zeilen Koeffizienten in einem Butcher-Tableau. Im produktiven Code hingegen drohen Gleitkomma-Stillstand am Intervallende, verlorene FSAL-Auswertungen bei verworfenen Schritten, schwingende Schrittweitenregler und nichtmonotone Ausreisser bei der Zwischenwert-Interpolation. \textbf{Wie verwandelt man ein Butcher-Tableau in eine robuste, schnelle adaptive Schrittschleife mit FSAL-Wiederverwendung, verlustfreier Schrittablehnung und kubischer Hermite-Ausgabe --- und wo liegen die blinden Flecken eingebetteter Sch\"atzer?}
 \end{leitfrage}
 
@@ -140,7 +140,7 @@ Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{II
 \label{sec:II_2_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe (Niveau~C). \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
+\bookfigure{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe. \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
 
 \abbref{fig:II_02} verdeutlicht beide Kernmechanismen in Aktion: In Teilbild~A startet der Integrator am ged\"ampften Schwinger $\tddot{y} + 0{,}5\tdot{y} + 4y = 18\,\mathrm{e}^{-((t-3)/0{,}16)^2}$ mit grobem Vorschlag $\hstep_0 = 0{,}45\unit{s}$. Beim scharfen Puls um $t = 3\unit{s}$ f\"angt die Fehlerkontrolle die pl\"otzliche Kr\"ummung durch gezielte Ablehnungen ab (\texttt{rk23}: $126$ akzeptiert, $27$ verworfen, $460$ RHS-Aufrufe, $\hstep_{\min} = 0{,}01328\unit{s}$; \texttt{rk45}: $43$ akzeptiert, $11$ verworfen, $325$ RHS-Aufrufe, $\hstep_{\min} = 0{,}00519\unit{s}$). In Teilbild~B zeigt sich, warum dichte Ausgabe f\"ur gro{\ss}e adaptive Schritte unverzichtbar ist: Selbst bei $\hstep = 1{,}2\unit{s}$ bleibt der Hermite-Interpolationsfehler auf $\cos(t)$ unter $0{,}0044$, w\"ahrend eine lineare Verbindungskante um $0{,}145$ abirrt.
 
@@ -151,7 +151,7 @@ Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{II
 \label{sec:II_2_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[BS3(2)-Schrittschleife mit Ablehnung, FSAL und Hermite-Mittelpunkt (Niveau~D)]
+\begin{rechenbeispiel}[BS3(2)-Schrittschleife mit Ablehnung, FSAL und Hermite-Mittelpunkt]
 \label{bsp:II_2_fsal_hermite}
 F\"ur das System $\tdot{y} = -y$, $y(0) = 1$, seien $\atol = 5\cdot 10^{-4}$, $\rtol = 5\cdot 10^{-4}$ und die Anfangsschrittweite $\hstep_0 = 0{,}5\unit{s}$ gew\"ahlt (alle Zahlenwerte dimensionslos bzw.\ Zeit in $\unit{s}$). Wir verfolgen einen abgelehnten und zwei akzeptierte Schritte von \texttt{BS3(2)} mit I-Regler~\eqref{eq:II_2_i_regler}:
 \begin{enumerate}
@@ -187,7 +187,7 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
 \label{sec:II_2_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Adaptive eingebettete FSAL-Schrittschleife mit Dichter Ausgabe (Niveau~E)]
+\begin{algorithmus}[Adaptive eingebettete FSAL-Schrittschleife mit Dichter Ausgabe]
 \label{alg:II_2_adaptive_fsal}
 \textbf{Eingabe:} Problem $(\statevec{f}, \tzero, \statevec{y}_0, \tend)$, Butcher-Paar $(\mat{A}, \statevec{b}^{[p]}, \statevec{b}^{[p-1]}, \statevec{c})$ der Ordnung $p$ mit FSAL ($c_s = 1$), Toleranzen $(\atol, \rtol)$, Grenzen $(\hmin, \hmax, N_{\max})$, optionales Schrittweiten-Startma{\ss} $\hstep_0$.\\
 \textbf{Ausgabe:} Akzeptierte St\"utzpunkte $(t_n, \statevec{y}_n)$, Hermite-Segmente $(t_n, \hstep_n, \statevec{y}_n, \statevec{y}_{n+1}, \statevec{f}_n, \statevec{f}_{n+1})$, Z\"ahler.
@@ -214,11 +214,11 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
 \label{sec:II_2_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.2 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.2]
 Die vollst\"andigen adaptiven L\"oser stehen in \texttt{argesim\_benchmarks/solvers/explicit.py} (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) und \texttt{argesim\_benchmarks/solvers/embedded23.py} (\texttt{rk23}). Das folgende eigenst\"andige Skript demonstriert das kubische Hermite-Polynom auf dem \texttt{rk23}/\texttt{rk45}-Ergebnis und misst die FSAL-Bilanz direkt nach.
 \end{laborbox}
 
-\begin{lstlisting}[language=Python,caption={Adaptive FSAL-Laufbilanz und kubische Hermite-Ausgabe in Python (Niveau~F).}]
+\begin{lstlisting}[language=Python,caption={Adaptive FSAL-Laufbilanz und kubische Hermite-Ausgabe in Python.}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import rk23, rk45
@@ -266,7 +266,7 @@ if __name__ == "__main__":
 
 \begin{table}[htbp]
   \centering
-  \caption{FSAL-Auswertungsbilanz und Fehlervergleich von \texttt{rk23} und \texttt{rk45} (Niveau~G).}
+  \caption{FSAL-Auswertungsbilanz und Fehlervergleich von \texttt{rk23} und \texttt{rk45}.}
   \label{tab:II_2_experiment}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
@@ -314,7 +314,7 @@ Ein produktionstauglicher adaptiver Integrator ver\"andert Zeit, Zustand, FSAL-S
 \subsection*{Zusammenfassung}
 Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Python nachvollzogen: exakte Intervallklemmung, IEEE-754-Unterlaufschutz, FSAL-Stufen\-wieder\-ver\-wen\-dung, komponentenweise Toleranzskalierung, I- und PI-Schrittweitenregler, robuste Ablehnungslogik sowie kubische Hermite-Interpolation inklusive Intervall- und Gronwall-Schranken. F\"ur steife Gleichungssysteme reicht die geschickteste explizite Schrittweitensteuerung jedoch nicht aus --- sie motiviert die impliziten L\"oser, Jacobi-Matrizen und linearen Gleichungssysteml\"oser im folgenden \kapref{ch:II_3}.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.2 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.2]
 
 \begin{aufgabe}[Basis]{FSAL-Bilanz und blinder Fleck von \texttt{BS3(2)}}
 \label{ex:II_2_1}

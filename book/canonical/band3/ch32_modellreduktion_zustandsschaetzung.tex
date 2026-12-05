@@ -7,7 +7,7 @@
 \chapter{Modellreduktion und Zustandssch\"atzung}
 \label{ch:III_10}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein r\"aumlich diskretisiertes W\"armeleitungs- oder Str\"omungsmodell besitzt leicht tausend oder hunderttausend Zustandsgr\"o{\ss}en --- viel zu viele f\"ur eine schnelle modellpr\"adiktive Regelung im Millisekundentakt. Gleichzeitig misst ein realer Kran oder ein thermischer Pr\"ufstand nur ein oder zwei verrauschte Ausgangssignale statt des gesamten Zustandsvektors. \textbf{Wie komprimiert die Proper Orthogonal Decomposition (POD) samt Galerkin-Projektion hochdimensionale Dynamik auf wenige optimale Moden, und wie rekonstruieren Luenberger-Beobachter sowie Kalman-Filter den vollst\"andigen Zustand zuverl\"assig aus partiellen, verrauschten Messungen?}
 \end{leitfrage}
 
@@ -197,21 +197,21 @@ und die Zero-Order-Hold-Diskretisierung mit $\dt = 0{,}1\,\unit{s}$ liefert die 
 Um diese $6$ Zust\"ande im geschlossenen Regelkreis schnell und ohne numerische Asymmetrie zu sch\"atzen, setzt \texttt{C13OffsetFreeMPC} in \texttt{crane\_c13.py} den Joseph-stabilisierten Kalman-Filter~\eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph} mit $\procQ_{\mathrm{KF}} = \mathrm{diag}(10^{-4},\; 10^{-3},\; 10^{-4},\; 10^{-3},\; 10^{-4},\; 2500)$ und $\measR_{\mathrm{KF}} = 10^{-5}\,\eye_{p_{\mathrm{obs}}}$ ein. Der gro{\ss}e Prozesseintrag $Q_d = 2500\,\unit{N^2}$ auf dem St\"orkanal signalisiert dem Filter, dass eine pl\"otzliche Windlast (etwa $f_d = -40\,\unit{N}$) auftreten kann, sodass $\hat{d}_k$ binnen weniger Takte auf $-39{,}78\,\unit{N}$ nachzieht und \kapref{ch:III_11} die Zielverschiebung exakt ausregeln kann.
 
 % =============================================================================
-\section{Geometrische Intuition: POD-Abfall und Filter-Konvergenz (Niveau~C)}
+\section{Geometrische Intuition: POD-Abfall und Filter-Konvergenz}
 \label{sec:III_10_geometrie}
 % =============================================================================
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_10_pod_rom_kalman.pdf}
-  \caption{POD-Modellreduktion und verrauschte Zustandssch\"atzung aus \texttt{solvers/control/} (Niveau~C). \textbf{A:} Exponentieller Zerfall der normierten Singul\"arwerte $\singval_k/\singval_1$ der 1D-W\"armeleitung ($N = 24$ Innenknoten) sowie zugeh\"origer relativer Trajektorienfehler des Galerkin-ROM f\"ur $r \in \{1, 2, 4, 6, 8\}$. \textbf{B:} Sch\"atzfehler $\normt{\hat{\statevec{x}} - \statevec{x}}{2}$ am ged\"ampften Oszillator unter Prozess- und Messrauschen: Ein zu schneller Luenberger-Beobachter (Pole $0{,}35; 0{,}40$, orange) verst\"arkt Sensorrauschen stark, w\"ahrend das Kalman-Filter (gr\"un) optimal gl\"attet.}
+  \caption{POD-Modellreduktion und verrauschte Zustandssch\"atzung aus \texttt{solvers/control/}. \textbf{A:} Exponentieller Zerfall der normierten Singul\"arwerte $\singval_k/\singval_1$ der 1D-W\"armeleitung ($N = 24$ Innenknoten) sowie zugeh\"origer relativer Trajektorienfehler des Galerkin-ROM f\"ur $r \in \{1, 2, 4, 6, 8\}$. \textbf{B:} Sch\"atzfehler $\normt{\hat{\statevec{x}} - \statevec{x}}{2}$ am ged\"ampften Oszillator unter Prozess- und Messrauschen: Ein zu schneller Luenberger-Beobachter (Pole $0{,}35; 0{,}40$, orange) verst\"arkt Sensorrauschen stark, w\"ahrend das Kalman-Filter (gr\"un) optimal gl\"attet.}
   \label{fig:III_10}
 \end{figure}
 
 \abbref{fig:III_10} verdeutlicht die Kernmechanismen beider Teilgebiete: In Teilbild~A fallen die Singul\"arwerte des parabolischen W\"armeleitungsproblems um mehr als zw\"olf Gr\"o{\ss}enordnungen ab; bereits $r = 4$ bis $r = 6$ POD-Moden dr\"ucken den Trajektorienfehler des Galerkin-ROM unter $1\,\%$ bzw.\ $0{,}1\,\%$, weil das System diffusionsdominiert ist. In Teilbild~B zeigt der direkte Vergleich am verrauschten Zweizustands-Oszillator, weshalb naive Polvorgabe gef\"ahrlich ist: Die schnellen Pole $(0{,}35;\, 0{,}40)$ dr\"ucken zwar einen Anfangsfehler rasch weg, erzeugen danach aber einen dauerhaft dreifach h\"oheren Rauschpegel als das Kalman-Filter, das Prozess- ($\procQ$) und Messunsicherheit ($\measR$) optimal gegeneinander abw\"agt.
 
 % =============================================================================
-\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_10_handrechnung}
 % =============================================================================
 
@@ -260,7 +260,7 @@ Um diese $6$ Zust\"ande im geschlossenen Regelkreis schnell und ohne numerische 
 \label{sec:III_10_algo_code}
 % =============================================================================
 
-\begin{algorithmus}[POD-Galerkin-ROM-Aufbau und Joseph-Kalman-Filter (Niveau~E)]
+\begin{algorithmus}[POD-Galerkin-ROM-Aufbau und Joseph-Kalman-Filter]
 \label{alg:III_10_rom_kf}
 \textbf{Teil~A (POD-Galerkin-ROM):}
 \begin{enumerate}
@@ -314,7 +314,7 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \end{lstlisting}
 
 % =============================================================================
-\section{Experimentelle Validierung und Grenzen (Niveau~G)}
+\section{Experimentelle Validierung und Grenzen}
 \label{sec:III_10_labor}
 % =============================================================================
 
@@ -327,7 +327,7 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \end{laborbox}
 
 % =============================================================================
-\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:III_10_schluss}
 % =============================================================================
 

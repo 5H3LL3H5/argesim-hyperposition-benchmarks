@@ -7,7 +7,7 @@
 \label{app:B}
 
 \noindent
-Dieser Anhang dokumentiert s\"amtliche $24$ offiziellen ARGESIM-Vergleichsaufgaben (\texttt{CP1}, \texttt{C01}--\texttt{C22}, \texttt{CP2}) als selbstst\"andige, maschinen- und pr\"ufbare Referenzbl\"atter mit Bewegungsgleichungen, Parametern, Anfangsbedingungen, registrierten Teilaufgaben, ausf\"uhrbaren \texttt{argesim}-CLI-Aufrufen und verifizierten Bestehensbilanzen. Damit behebt diese kanonische Fassung sowohl die fehlenden Gleichungen und CLI-Befehle der Vorauflage (\texttt{M0-P3-013}) als auch die veralteten Trefferzahlen in A.3, A.7, A.8 und A.13 (\texttt{M0-P3-004}).
+Dieser Anhang dokumentiert s\"amtliche $24$ offiziellen ARGESIM-Vergleichsaufgaben (\texttt{CP1}, \texttt{C01}--\texttt{C22}, \texttt{CP2}) als selbstst\"andige, maschinen- und pr\"ufbare Referenzbl\"atter mit Bewegungsgleichungen, Parametern, Anfangsbedingungen, registrierten Teilaufgaben, ausf\"uhrbaren \texttt{argesim}-CLI-Aufrufen und verifizierten Bestehensbilanzen. Damit erg\"anzt diese kanonische Fassung die in der Vorauflage fehlenden Gleichungen und CLI-Befehle und berichtigt die veralteten Trefferzahlen in A.3, A.7, A.8 und A.13.
 
 % =============================================================================
 \section{Bewertungsma{\ss}stab, Katalog\"ubersicht und Alt-Neu-Migration}
@@ -34,7 +34,7 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
   \caption{Die 24 offiziellen ARGESIM-Referenzaufgaben mit Modellklasse, Verortung im dreib\"andigen Werk und Pr\"ufstatus.}
   \label{tab:appB_24_katalog}
   \scriptsize
-  \begin{tabularx}{\linewidth}{@{}llXp{4.2cm}l@{}}
+  \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}Xp{4.2cm}l@{}}
     \toprule
     \textbf{Blatt / ID} & \textbf{Modellklasse} & \textbf{Thema \& Katalogstatus} & \textbf{Verortung (Band I--III)} & \textbf{456-Matrix} \\
     \midrule
@@ -70,16 +70,16 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
 \subsection{Alt-Neu-Migrations\"ubersicht (v9.22 Gesamtausgabe nach Band~I--III)}
 \label{subsec:appB_migration}
 
-Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbreak simulation.md}, $12\,218$~Zeilen, 23~Kapiteldateien, 20~Studienbuch-\LaTeX-Dateien, 13~Entw\"urfe unter \texttt{docs/lehrbuch/}, 100~Abbildungen und 20~Rechenlabore) wurde vollst\"andig in die dreib\"andige Einzelquellenstruktur \texttt{book/canonical/} sowie die 11-teiligen Testlabore \texttt{labs/*} \"uberf\"uhrt. Die vollst\"andige Maschinenmatrix auf Kapitel-, Unterabschnitts- (alle 374 H2-Sektionen), Abbildungs-, Benchmark- und Laborebene liegt in \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak migration\_matrix.csv}. \tabref{tab:appB_migration_overview} zeigt die Kapitelabbildung im \"Uberblick.
+Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbreak simulation.md}, $12\,218$~Zeilen, 23~Kapiteldateien, 20~Studienbuch-\mbox{\LaTeX}-Dateien, 13~Entw\"urfe unter \texttt{docs/lehrbuch/}, 100~Abbildungen und 20~Rechenlabore) wurde vollst\"andig in die dreib\"andige Einzelquellenstruktur \texttt{book/canonical/} sowie die 11-teiligen Testlabore \texttt{labs/*} \"uberf\"uhrt. Die vollst\"andige Maschinenmatrix auf Kapitel-, Unterabschnitts- (alle 374 H2-Sektionen), Abbildungs-, Benchmark- und Laborebene liegt in \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak migration\_matrix.csv}. \tabref{tab:appB_migration_overview} zeigt die Kapitelabbildung im \"Uberblick.
 
 \begin{table}[htbp]
   \centering
-  \caption{Alt-Neu-Kapitelmigration von v9.22 in die dreib\"andige kanonische Ausgabe v10.0.}
+  \caption{Alt-Neu-Kapitelmigration von v9.22 in die dreib\"andige kanonische Ausgabe.}
   \label{tab:appB_migration_overview}
   \scriptsize
-  \begin{tabularx}{\linewidth}{@{}llX@{}}
+  \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Quelle (v9.22)} & \textbf{Alter Inhalt} & \textbf{Ziel in Band~I--III \& Anh\"angen (v10.0)} \\
+    \textbf{Quelle (v9.22)} & \textbf{Alter Inhalt} & \textbf{Ziel in Band~I--III \& Anh\"angen} \\
     \midrule
     \texttt{Grundlagen.md} & Mathematische Grundlagen (G.1--G.9) & \volref[I.2--I.3]{I}{ch:I_2} (\texttt{ch02}, \texttt{ch03}) + \volref[Anhang~A]{I}{app:A} \\
     \texttt{01.md} & Dynamische Systeme \& Steifigkeit & \volref[I.1, I.4, I.5]{I}{ch:I_1} (\texttt{ch01}, \texttt{ch04}, \texttt{ch05}) \\
@@ -99,7 +99,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
     \texttt{A.md} & Anhang~A (24 Referenzbl\"atter) & \textbf{Anhang~B} (\kapref{app:B}, Gleichungen, CLI, korrigierte Counts) \\
     \texttt{B.md} & Anhang~B (Beweise, 456-Matrix, Vertr\"age) & \textbf{Anhang~C} (\kapref{app:C}, vollst\"andig inklusive Gronwall-Beweis) \\
     \texttt{C.md}, \texttt{D.md} & Anhang~C/D (Operatortabellen \& 70-Matrix) & \textbf{Anhang~D} (\kapref{app:D}, erg\"anzt um M4-\texttt{sciml\_operator\_study}) \\
-    \emph{Quellen} & Quellen und Rechenstand & \textbf{Anhang~F} (\ifgesamtausgabe\kapref{app:F}\else Anhang~F\fi\ + \texttt{bib\_core/band2/band3.bib}) \\
+    \emph{Quellen} & Quellen und Rechenstand & \textbf{Anhang~F} (\kapref{app:F}\ + \texttt{bib\_core/band2/band3.bib}) \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -147,7 +147,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Ein periodisch gesteuerter Halbleiterschalter mit $T = 10\,\mu\unit{s}$ ($100\unit{kHz}$) und Duty Cycle $D = 0{,}5$ schaltet die Netzwerktopologie zwischen $R_{\mathrm{on}} = 0{,}05\,\Omega$ und $R_{\mathrm{off}} = 5\cdot 10^6\,\Omega$.
   \item \textbf{Gleichungen und Parameter:} Vier Zust\"ande $\statevec{x} = (i_{L_1}, u_{C_2}, i_{L_3}, u_{C_4})\transpose$ erf\"ullen st\"uckweise affine Gleichungen $\tdot{\statevec{x}} = \mat{A}_\sigma \statevec{x} + \statevec{b}_\sigma$ (\glref{eq:III_2_c03}) mit $U_{\mathrm{dc}} = 5{,}0\unit{V}$, $L_1 = 79{,}9\,\mu\unit{H}$, $C_2 = 17{,}9\unit{nF}$, $L_3 = 232{,}0\,\mu\unit{H}$, $C_4 = 9{,}66\unit{nF}$, $R_L = 52{,}4\,\Omega$, $\statevec{x}(0) = \zero$.
   \item \textbf{H\"artefall und Methodenvergleich:} Ein Widerstandskontrast $R_{\mathrm{off}}/R_{\mathrm{on}} = 10^8$ macht das System im EIN/AUS-Wechsel extrem steif; Einheitenverwechslung ($\mu\unit{s}$ vs.\ $\unit{s}$) zerst\"ort die Skalierung. Exakter Matrixexponential-Propagator kontrolliert klassische und QSS-Solver.
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C03 A}). Beobachtungsfenster $5$ und $10\,\mu\unit{s}$, Budget $0{,}001\times\text{Komponentenskala}$. \textbf{456-Matrix:} \textbf{4 von 57} Einstellungen bestehen (\texttt{ELIQSS1(2e-4)} $\Score=0{,}199$, \texttt{ELIQSS3(2e-4)} $\Score=0{,}692$, \texttt{RK4} $\Score=4{,}58\cdot 10^{-11}$, \texttt{RK45} $\Score=1{,}06\cdot 10^{-6}$; Korrektur des veralteten Vorauflagenwerts $5/57$ gem\"a{\ss} \texttt{M0-P3-004}).
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C03 A}). Beobachtungsfenster $5$ und $10\,\mu\unit{s}$, Budget $0{,}001\times\text{Komponentenskala}$. \textbf{456-Matrix:} \textbf{4 von 57} Einstellungen bestehen (\texttt{ELIQSS1(2e-4)} $\Score=0{,}199$, \texttt{ELIQSS3(2e-4)} $\Score=0{,}692$, \texttt{RK4} $\Score=4{,}58\cdot 10^{-11}$, \texttt{RK45} $\Score=1{,}06\cdot 10^{-6}$; Korrektur des veralteten Vorauflagenwerts $5/57$).
 \end{itemize}
 
 \subsection{A.4 \textperiodcentered\ C05 \textperiodcentered\ Steifes Zweizustandsmodell mit Hysterese}
@@ -187,7 +187,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Ein dreiachsiger SCARA-Manipulator wird durch strombegrenzte Antriebe gef\"uhrt; wann greift die S\"attigung $\sat(\statevec{u})$ in die Gelenkbewegung ein?
   \item \textbf{Gleichungen und Parameter:} Neun Zust\"ande (Gelenkwinkel $\statevec{q} \in \R^3$, Geschwindigkeiten $\tdot{\statevec{q}} \in \R^3$, Antriebsstr\"ome bzw.\ Reglerzust\"ande $\statevec{i} \in \R^3$) gem\"a{\ss} \glref{eq:III_2_c11} mit nichtlinearer Tr\"agheitsmatrix $\mat{M}(\statevec{q})$ und Motorkonstanten $L_{\mathrm{mot}}, R_{\mathrm{mot}}, \mat{K}_e$.
   \item \textbf{H\"artefall und Methodenvergleich:} Ein zul\"assiger Endstrom garantiert noch keine korrekte S\"attigungsflanke im Intervall. Gegenprobe mit SciPy \texttt{Radau} auf identischer rechter Seite.
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C}, \texttt{main} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C11 main}). Im $0{,}1$-ms-Matrixtest bestehen \textbf{49 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $52/57$ gem\"a{\ss} \texttt{M0-P3-004}).
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C}, \texttt{main} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C11 main}). Im $0{,}1$-ms-Matrixtest bestehen \textbf{49 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $52/57$).
 \end{itemize}
 
 \subsection{A.8 \textperiodcentered\ C12 \textperiodcentered\ Sto{\ss}prozesse in einer Kugelreihe}
@@ -197,7 +197,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Vier gleiche Kugeln ($d = 1{,}0\unit{m}$, Startabstand $a = 1{,}0\unit{m}$, $v_0 = 1{,}0\unit{m/s}$) sto{\ss}en eindimensional entlang einer Achse aufeinander; wie breitet sich der Impuls f\"ur elastische ($e = 1$) und inelastische ($e = 0{,}2$, $e = 0{,}5$) St\"o{\ss}e aus?
   \item \textbf{Gleichungen und Parameter:} Freie Drift $\ddot{x}_i = 0$ zwischen Nachbarabst\"anden $g_i = x_{i+1} - x_i - d \ge 0$ und Paarsto{\ss}gesetz \glref{eq:III_2_c12} mit Restitutionskoeffizient $e \in [0, 1]$ (\texttt{c12\_\allowbreak collision\_\allowbreak processes.py}).
   \item \textbf{H\"artefall und Methodenvergleich:} Mehrfachkontakte und geometrische Sto{\ss}h\"aufungen ($e < 1$) erfordern geordnete Einzelereignisse. Im elastischen Test ($e=1$) ben\"otigt \texttt{QSS2} nur 36 RHS-Auswertungen gegen\"uber 148 bei \texttt{RK45}.
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C12 A}). Matrix-Zielgr\"o{\ss}en $(1, 2, 3)\unit{s}$ und $(0, 0, 0, 1)\unit{m/s}$: \textbf{51 von 57} Einstellungen bestehen (Korrektur des veralteten Vorauflagenwerts $53/57$ gem\"a{\ss} \texttt{M0-P3-004}).
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C12 A}). Matrix-Zielgr\"o{\ss}en $(1, 2, 3)\unit{s}$ und $(0, 0, 0, 1)\unit{m/s}$: \textbf{51 von 57} Einstellungen bestehen (Korrektur des veralteten Vorauflagenwerts $53/57$).
 \end{itemize}
 
 \subsection{A.9 \textperiodcentered\ C13 \textperiodcentered\ Portalkran mit eingebetteter Regelung}
@@ -247,7 +247,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Ein springender Ball akkumuliert Sto{\ss}ereignisse bis zum Zeno-Punkt, w\"ahrend ein RLC-Kreis mit Shockley-Diode an einer algebraischen Faltstelle umschaltet.
   \item \textbf{Gleichungen und Parameter:} \emph{H\"upfball:} $\ddot{y} = -g$ ($g = 9{,}81\unit{m/s^2}$, $y_0 = 10\unit{m}$, $e = 0{,}9$), $t_1 = 1{,}427843\unit{s}$, $t_2 = 3{,}997961\unit{s}$, Zeno-Grenze $T_\ast = 19 t_1 = 27{,}129019\unit{s}$. \emph{Dioden-DAE:} $F(b, z) = b - z + R_2 I_S(\mathrm{e}^{z/U_T} - 1) = 0$ (\glref{eq:III_2_c21_fold}) mit Faltpunkt $z_\ast \approx 0{,}306158\unit{V}$, $b_{\mathrm{turn}} \approx 0{,}280158\unit{V}$ (zwei \"Aste f\"ur $0 < b < b_{\mathrm{turn}}$) und $149$ geschalteten \"Uberg\"angen in $500\,\mu\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Tangentiale Nulldurchg\"ange werden bei zu groben Schritten \"ubersehen; nahe der Diodenfalte konvergieren ungesch\"utzte Newton-Verfahren auf den falschen Ast. Kontrolle durch analytische Ballzeiten und \texttt{IDAS}-Residualform.
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{dynamic-\allowbreak contact}, \texttt{event-\allowbreak contact}, \texttt{pendulum-\allowbreak basic}, \texttt{pendulum-\allowbreak kick}, \texttt{rlc-\allowbreak diode} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C21 event-\allowbreak contact}). Im Ballfenster der 456-Matrix bestehen \textbf{46 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $36/57$ gem\"a{\ss} \texttt{M0-P3-004}).
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{dynamic-\allowbreak contact}, \texttt{event-\allowbreak contact}, \texttt{pendulum-\allowbreak basic}, \texttt{pendulum-\allowbreak kick}, \texttt{rlc-\allowbreak diode} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C21 event-\allowbreak contact}). Im Ballfenster der 456-Matrix bestehen \textbf{46 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $36/57$).
 \end{itemize}
 
 \subsection{A.14 \textperiodcentered\ CP2 \textperiodcentered\ Parallele und verteilte Simulation}
@@ -255,7 +255,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Drei rechenintensive Probleme --- Monte-Carlo-Oszillatoren, die deckelgetriebene Kavit\"at (\emph{Lid-Driven Cavity}) und eine gezupfte Saite --- pr\"ufen Genauigkeit, Massenerhaltung und Parallelskalierung.
-  \item \textbf{Gleichungen und Parameter:} \emph{Fall~1 (Monte Carlo):} Feder-Masse-D\"ampfer mit $m=250$, $k=9000$, $d=1000$ unter stochastischen St\"orungen. \emph{Fall~2 (Kavit\"at):} Inkompressible Navier--Stokes-Str\"omung auf $[0, 1]^2$ bei $\Rey = 100$ bzw.\ $\Rey = 1000$ mit \texttt{D2Q9}-BGK-LBM ($\csound^2 = 1/3$, massenerhaltendem Bounce-Back mit $L=N$ vs.\ Equilibrium-Deckel mit $L=N-1$ gem\"a{\ss} \texttt{M2-SOL-006}) sowie Wirbel-Stromfunktion (\texttt{DOP853}, \texttt{Gruppen-QSS}). \emph{Fall~3 (Saite):} 1D-Wellengleichung $\partial_{tt}u = c^2\partial_{xx}u$ mit St\"ormer--Verlet, Newmark und d'Alembert-Referenz (\volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5}).
+  \item \textbf{Gleichungen und Parameter:} \emph{Fall~1 (Monte Carlo):} Feder-Masse-D\"ampfer mit $m=250$, $k=9000$, $d=1000$ unter stochastischen St\"orungen. \emph{Fall~2 (Kavit\"at):} Inkompressible Navier--Stokes-Str\"omung auf $[0, 1]^2$ bei $\Rey = 100$ bzw.\ $\Rey = 1000$ mit \texttt{D2Q9}-BGK-LBM ($\csound^2 = 1/3$, massenerhaltendem Bounce-Back mit $L=N$ vs.\ inkonsistenter Equilibrium-Deckelbedingung mit $L=N-1$) sowie Wirbel-Stromfunktion (\texttt{DOP853}, \texttt{Gruppen-QSS}). \emph{Fall~3 (Saite):} 1D-Wellengleichung $\partial_{tt}u = c^2\partial_{xx}u$ mit St\"ormer--Verlet, Newmark und d'Alembert-Referenz (\volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5}).
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{1}, \texttt{2}, \texttt{3} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP2 2}). Status: \texttt{validated}.
 \end{itemize}
 

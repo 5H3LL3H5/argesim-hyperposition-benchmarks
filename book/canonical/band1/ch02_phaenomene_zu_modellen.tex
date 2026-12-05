@@ -6,7 +6,7 @@
 \chapter{Von physikalischen Ph\"anomenen zu mathematischen Modellen}
 \label{ch:I_2}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein schwingender Federwagen, ein elektrischer RC-Schaltkreis, eine chemische Reaktionskette und ein beheizter K\"orper erscheinen auf den ersten Blick als v\"ollig verschiedene Welten. \textbf{Welches gemeinsame Bilanzprinzip verbindet Mechanik, Elektrotechnik, Chemie und Thermodynamik --- und wie entstehen aus Erhaltungss\"atzen und konstitutiven Gesetzen abgeschlossene Zustandsgleichungen, die sich f\"ur alle Leitbeispiele einheitlich pr\"ufen lassen?}
 \end{leitfrage}
 
@@ -290,7 +290,7 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_2_handrechnung}
 
-\begin{rechenbeispiel}[Parametrierung von Feder-Masse-D\"ampfer und RC-Schaltkreis (Niveau~D)]
+\begin{rechenbeispiel}[Parametrierung von Feder-Masse-D\"ampfer und RC-Schaltkreis]
 \label{bsp:I_2_hand}
 \textbf{Teil~1 (LB-01, Feder-Masse-D\"ampfer):} Ein Wagen habe Masse $m = 2{,}0\unit{kg}$, D\"ampfungskonstante $c = 1{,}5\unit{N\,s/m}$, Federsteifigkeit $k = 8{,}0\unit{N/m}$ und keine \"au{\ss}ere Kraft ($F = 0$). Zum Zeitpunkt $t_0 = 0\unit{s}$ betragen Auslenkung $q_0 = 0{,}25\unit{m}$ und Geschwindigkeit $v_0 = -0{,}50\unit{m/s}$.
 \begin{enumerate}
@@ -328,7 +328,7 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 
 Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residualfunktion zu gelangen, empfiehlt sich die feste Abfolge in \algref{alg:I_2_modellierung}.
 
-\begin{algorithmus}[Systematische Modellbildung aus Bilanzen (Niveau~E)]
+\begin{algorithmus}[Systematische Modellbildung aus Bilanzen]
 \label{alg:I_2_modellierung}
 \textbf{Eingabe:} Physikalisches System und Zielgr\"o{\ss}en.\\
 \textbf{Ausgabe:} Konsistente Modellgleichung (\texttt{rhs} oder \texttt{res}), Anfangsbedingungen und Einheitenvertrag.
@@ -345,7 +345,7 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
 \section{Softwareumsetzung der Leitbeispiele}
 \label{sec:I_2_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.2 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~I.2]
 Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/core\_bachelor/experiments/beispiele/rc\_kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Lithium-Cluster-Dynamik (C01) liegt in \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/physik\_residual/}.
 \end{laborbox}
 
@@ -504,7 +504,7 @@ Jedes dynamische Modell entsteht aus zwei sauber getrennten Bausteinen: einer un
 \subsection*{Zusammenfassung}
 Physikalische Modelle aus Mechanik, Elektrotechnik, Chemie und Thermodynamik entstehen nach einem einheitlichen Bauplan aus Erhaltungsgleichungen (\glref{eq:I_2_allg_bilanz}) und konstitutiven Gesetzen. Je nachdem, ob algebraische Nebenbedingungen aufgel\"ost werden k\"onnen, f\"uhrt dies auf ODEs oder DAEs. Erhaltungsgr\"o{\ss}en (wie $E$ bei LB-01 oder die Atombilanz bei C01) sowie station\"are Gleichgewichte liefern scharfe, vom Solver unabh\"angige Verifikationsproben.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.2 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.2]
 
 \begin{aufgabe}[Basis]{Thermische Energiebilanz eines Heizstabs}
 \label{ex:I_2_1}

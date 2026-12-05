@@ -6,7 +6,7 @@
 \chapter{Mathematische Grundlagen des wissenschaftlichen Rechnens}
 \label{ch:I_3}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Eine mathematisch exakte Formel wie $\sqrt{1+x}-1$ liefert auf dem Rechner f\"ur $x = 2^{-54}$ den falschen Wert null, eine kleine Rundung in der rechten Seite eines Gleichungssystems kann die L\"osung um $100\,\%$ verschieben, und zwei v\"ollig verschiedene Sinuswellen sehen auf demselben Abtastgitter identisch aus. \textbf{Wie lassen sich Rundungsfehler, Problemkondition, Diskretisierungsreste und Abtastgrenzen so beherrschen, dass numerische Algorithmen verl\"assliche Ergebnisse mit beweisbaren Schranken liefern?}
 \end{leitfrage}
 
@@ -288,7 +288,7 @@ F\"ur die Paare $(1, 2)$ und $(2, 3)$ ergibt sich $a = (2 + 6)/(1 + 4) = 8/5 = 1
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_03_numerics_foundations.pdf}
-  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen (Niveau~C). \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
+  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen. \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
   \label{fig:I_03}
 \end{figure}
 
@@ -297,7 +297,7 @@ F\"ur die Paare $(1, 2)$ und $(2, 3)$ ergibt sich $a = (2 + 6)/(1 + 4) = 8/5 = 1
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_3_handrechnung}
 
-\begin{rechenbeispiel}[Kondition, Taylor-Restschranke und Nullstellenklammerung (Niveau~D)]
+\begin{rechenbeispiel}[Kondition, Taylor-Restschranke und Nullstellenklammerung]
 \label{bsp:I_3_hand}
 \textbf{1. Schlechte Kondition:} Betrachten wir das $2\times 2$-System $x_1 + x_2 = 2$ und $x_1 + (1 + \epsilon)x_2 = 2 + \epsilon$ mit $\epsilon = 0{,}01$. Exakte L\"osung ist $\statevec{x} = (1, 1)\transpose$. Erh\"ohen wir allein die zweite rechte Seite um $\delta = 0{,}002$ (relative \"Anderung in der Maximumsnorm: $0{,}002 / 2{,}01 \approx 0{,}10\,\%$), liefert Subtraktion der ersten von der zweiten Zeile:
 \[
@@ -332,7 +332,7 @@ bereits auf $9{,}2\cdot 10^{-5}$ genau an $\sqrt{3} \approx 1{,}73205081$.
 
 Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Intervallen in IEEE-754-Gleitkommaarithmetik ein subtiler Fehler auf (befundet und gel\"ost in \texttt{argesim\_benchmarks/solvers/roots.py}): Wenn ein geklammerter Mittelpunkt asymmetrisch gerundet wird, kann $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) > \mathrm{tol}$ bleiben, obwohl die halbe gesch\"atzte Intervallbreite bereits unter der Toleranz zu liegen scheint. \algref{alg:I_3_brent} zeigt die abgesicherte Brent-Dekker-Schleife mit explizitem ULP-Schutz und \texttt{EventBracket}-Diagnose.
 
-\begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz (Niveau~E)]
+\begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
 \textbf{Eingabe:} Funktion $g$, Klammer $[a, b]$ mit $g(a)\cdot g(b) < 0$, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
 \textbf{Ausgabe:} Wurzel $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
@@ -352,7 +352,7 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
 \section{Softwareumsetzung: IEEE-754-Sonde und Wurzelklammerung}
 \label{sec:I_3_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.3 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~I.3]
 Alle Gegenproben zu Gleitkommazahlen, Kondition, Taylorschranken, schwacher Ableitung und Aliasing sind in \texttt{labs/core\_bachelor/experiments/grundlagen.py} in exakter rationaler Arithmetik (\texttt{fractions.Fraction}) abgelegt. Die Produktionsimplementierung der abgesicherten Brent-Suche befindet sich in \texttt{argesim\_benchmarks/solvers/roots.py}; bildgebende Pr\"ufskripte finden Sie in \texttt{labs/bildpruefung/}.
 \end{laborbox}
 
@@ -454,7 +454,7 @@ Die Konditionszahl $\kappa(\mat{A})$ misst die Empfindlichkeit des mathematische
 \subsection*{Zusammenfassung}
 Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftlichen Rechnens aus ersten Prinzipien hergeleitet: Die IEEE-754-Arithmetik begrenzt Subtraktionen durch $\macheps = 2^{-52}$ und verlangt ausl\"oschungsfreie Formulierungen; Normen, Konditionszahlen und Singul\"arwerte (via $\mat{D}\transpose\mat{D}$) trennen Residuen von wahren Fehlern; der Satz von Fubini liefert explizite Taylor-Restglieder f\"ur Diskretisierungsfehler und Quadraturregeln; und abgesicherte Klammerverfahren sowie Nyquist-Schranken sch\"utzen Nullstellensuche und Gitterdiskretisierungen vor unbemerkten Artefakten.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.3 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.3]
 
 \begin{aufgabe}[Basis]{Ausl\"oschung und Taylor-Restglied}
 \label{ex:I_3_1}

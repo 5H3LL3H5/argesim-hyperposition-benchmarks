@@ -7,7 +7,7 @@
 \chapter{Grundlagen des Scientific Machine Learning und Systemidentifikation (C18)}
 \label{ch:III_7}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein Muskel verdickt sich unter elektrischer Reizung um wenige Millimeter und entwickelt dabei eine messbare Kraft. Bei genau demselben Verdickungswert $u(t)$ wirkt w\"ahrend des Kraftanstiegs eine andere Kraft $y(t)$ als w\"ahrend des Abklingens --- die Vorgeschichte entscheidet mit. Im ARGESIM-Benchmark~C18 \cite{belic2002c18} treten lineare Systemidentifikation (ARX), statische neuronale Netze, rekurrente Netze und kausale Fourier-Schichten gegeneinander an. \textbf{Wann schlagen datengetriebene neuronale Modelle klassische Identifikationsverfahren, warum t\"auscht ein niedriger Ein-Schritt-Trainingsfehler im freien geschlossenen Rollout, und welche Beweiskraft besitzen rekonstruierte 100-Hz-Kurven gegen\"uber verschollenen Originalmessungen?}
 \end{leitfrage}
 
@@ -119,10 +119,10 @@ Welche Vorannahmen (\emph{Inductive Biases}) bringt ein Modell bereits durch sei
   \item \textbf{Volles MLP:} Universeller Funktionsapproximator auf $\R^d$, aber ohne Zeitstruktur, Kausalit\"at oder Erhaltungss\"atze; hohe Datenhungrigkeit und unkontrolliertes Extrapolationsverhalten.
   \item \textbf{ARX / Zustandsraum:} Lineare Superposition und zeitinvariante Kausalit\"at; bereits wenige Dutzend Messpunkte gen\"ugen f\"ur stabile Parametersch\"atzung.
   \item \textbf{PINN (\emph{Physics-Informed Neural Network}) und PINO:} Ein PINN repr\"asentiert eine einzelne L\"osung $u_\theta(x, t)$ als Koordinatennetz und bestraft neben Randwerten das PDE-Residuum an Kollokationspunkten \cite{raissi2019pinn}; physikinformierte neuronale Operatoren (PINO \cite{li2024pino}) und additive Physik-Restnetz-Zerlegungen wie APHYNITY \cite{yin2021aphinity} \"ubertragen diesen Gedanken auf ganze L\"osungsoperatoren, wobei ein kleines Residuum allein ohne Stabilit\"atsschranke noch keinen kleinen Feldfehler garantiert.
-  \item \textbf{DeepONet und Neural Operators:} Lernen ganze Abbildungen $\opGhat: \banachU \to \banachV$ zwischen Funktionenr\"aumen (\emph{Branch-Trunk-Netz} \cite{lu2021deeponet} bzw.\ spektrale Integralkerne \cite{li2021fno,kovachki2023neuralop}), sodass neue Eingangsprofile ohne Neutraining ausgewertet werden k\"onnen (\kapref{ch:III_8}).
+  \item \textbf{DeepONet und Neural Operators:} Lernen ganze Abbildungen $\opGhat: \banachU \to \banachV$ zwischen Funktionenr\"aumen (\emph{Branch-Trunk-Netz}~\cite{lu2021deeponet} bzw.\ spektrale Integralkerne und diskretisierungsunabh\"angige Funktionenraum-Architekturen~\cite{li2021fno,kovachki2023neuralop,berner2026funcspace}), sodass neue Eingangsprofile ohne Neutraining ausgewertet werden k\"onnen (\kapref{ch:III_8}).
 \end{itemize}
 
-Ob sich der Trainingsaufwand eines SciML-Modells gegen\"uber einer klassischen Referenzrechnung wirtschaftlich rechnet, entscheidet allein die vollst\"andige Kostenbilanz \cite{kovachki2023neuralop,berner2026funcspace}:
+Ob sich der Trainingsaufwand eines SciML-Modells gegen\"uber einer klassischen Referenzrechnung wirtschaftlich rechnet, entscheidet allein die vollst\"andige Kostenbilanz~\cite{kovachki2023neuralop}:
 \begin{equation}
   C_{\mathrm{Daten}} + C_{\mathrm{Train}} + m\, C_{\mathrm{Inf}} < m\, C_{\mathrm{Ref}}
   \iff
@@ -137,14 +137,14 @@ sofern $C_{\mathrm{Inf}} < C_{\mathrm{Ref}}$ bei identischem Genauigkeitsbudget 
 Wie stark ein struktureller induktiver Bias die Daten- und Extrapolationsg\"ute bestimmt, l\"asst sich unmittelbar am linearen \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, Leitbeispiel~LB-01 mit $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, vgl.~\volref[Kap.~I.2]{I}{ch:I_2}) pr\"ufen. Ein rein datengetriebenes MLP ohne mechanische Struktur muss Eigenfrequenz $\angfreq_0 = 2{,}0\,\unit{rad/s}$, Phasenbeziehung $(q, \dot{q})$ und viskose Energiedissipation $\dot{E} = -c v^2$ allein aus Trajektorien lernen und versagt bei Startamplituden au{\ss}erhalb des Trainingsbereichs. Verankert man hingegen eine \emph{Physik-Schicht} (wie beim PINN oder einer additiven Physik-Restnetz-Zerlegung vom Typ APHYNITY \cite{yin2021aphinity}), die den bekannten Feder- und Tr\"agheitsoperator $\ddot{q} = -(k/m)q + \mathcal{R}_\theta(q, \dot{q})$ exakt vorgibt, verbleibt f\"ur das neuronale Teilnetz $\mathcal{R}_\theta$ nur noch die unbekannte D\"ampfung oder Reibungsnichtlinearit\"at. Zugleich warnt das Amortisationsgesetz~\eqref{eq:III_7_breakeven} vor blindem Surrogat-Einsatz: Da ein klassischer RK-Schritt am zweidimensionalen Federwagen in Mikrosekunden l\"auft ($C_{\mathrm{Inf}} \ge C_{\mathrm{Ref}}$), dient LB-01 als klares Nullmodell, an dem Physik-Schichten konzeptionell kalibriert werden, w\"ahrend sich neuronale Operatoren erst bei hochdimensionalen PDE-Familien (\kapref{ch:III_8}) wirtschaftlich amortisieren.
 
 % =============================================================================
-\section{Geometrische Intuition und C18-Identifikationsl\"ucke (Niveau~C)}
+\section{Geometrische Intuition und C18-Identifikationsl\"ucke}
 \label{sec:III_7_geometrie}
 % =============================================================================
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_07_sciml_c18_ident.pdf}
-  \caption{SciML-Systemidentifikation an ARGESIM~C18 (Niveau~C). \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen auf dem 100-Hz- bzw.\ 5-Hz-Raster aus \texttt{m4\_sciml\_operator\_study.json} im Vergleich zu den Literaturwerten (graue Balken). Das dynamische ANN f\"allt im Vergleich zur Literatur deutlich ab.}
+  \caption{SciML-Systemidentifikation an ARGESIM~C18. \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen auf dem 100-Hz- bzw.\ 5-Hz-Raster aus \texttt{m4\_sciml\_operator\_study.json} im Vergleich zu den Literaturwerten (graue Balken). Das dynamische ANN f\"allt im Vergleich zur Literatur deutlich ab.}
   \label{fig:III_07}
 \end{figure}
 
@@ -153,7 +153,7 @@ Wie stark ein struktureller induktiver Bias die Daten- und Extrapolationsg\"ute 
 Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen das klassische lineare ARX ($r = 0{,}949$) und das parallele statische ANN ($r = 0{,}951$) auf den rekonstruierten Kurven hohe Korrelationen nahe der publizierten ARX-Marke ($0{,}94$). Zweitens bricht das dynamische ANN beim 5-Hz-Subsampling-Experiment aus \texttt{m4\_sciml\_operator\_study.json} sowohl im Ein-Schritt-Modus ($r = 0{,}507$) als auch im freien Lauf ($r = 0{,}570$) massiv gegen\"uber dem Literaturwert ($0{,}98$) ein --- und selbst auf dem vollen 100-Hz-Gitter ist ein blo{\ss}er Vektor-Trace-Reimport kein Ersatz f\"ur die verschollenen Originalmessdateien.
 
 % =============================================================================
-\section{Vollst\"andig durchgerechnetes Handbeispiel (Niveau~D)}
+\section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_7_handrechnung}
 % =============================================================================
 
@@ -210,7 +210,7 @@ Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen 
 
 Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckage zwischen Training, Modellauswahl (Validierung) und abschlie{\ss}endem Test. \algref{alg:III_7_ident} beschreibt dieses verbindliche Protokoll einschlie{\ss}lich der Trennung von \emph{Teacher Forcing} und freiem Rollout.
 
-\begin{algorithmus}[Leckagefreie Systemidentifikation und Rollout-Pr\"ufung (Niveau~E)]
+\begin{algorithmus}[Leckagefreie Systemidentifikation und Rollout-Pr\"ufung]
 \label{alg:III_7_ident}
 \textbf{Eingabe:} Zeitreihen $\{(u_n, y_n)\}_{n=0}^{N-1}$ oder getrennte Versuchsreihen; Embargo-L\"ange $E \ge \max(n_a, n_b)$; Modellfamilie.\\
 \textbf{Ausgabe:} Identifizierte Parameter $\paramvec$, getrennte Ein-Schritt- und Freilauf-Metriken, Kostenbilanz.
@@ -246,7 +246,7 @@ tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
 \end{lstlisting}
 
 % =============================================================================
-\section{Experimentelle Validierung und negative Resultate (Niveau~G)}
+\section{Experimentelle Validierung und negative Resultate}
 \label{sec:III_7_labor}
 % =============================================================================
 
@@ -292,7 +292,7 @@ Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektu
 \end{laborbox}
 
 % =============================================================================
-\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen (Niveau~H)}
+\section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:III_7_schluss}
 % =============================================================================
 

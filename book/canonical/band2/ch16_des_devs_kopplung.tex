@@ -7,7 +7,7 @@
 \chapter{Grundlagen ereignisdiskreter Simulation (DES), DEVS und hierarchische Modellkopplung}
 \label{ch:II_6}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 In einer Warteschlange, einer Produktionslinie oder einem gekoppelten Quantized-State-Netzwerk passieren viele Zustands\"anderungen augenblicklich ohne kontinuierliche Zwischenzeit: Ein Generator st\"o{\ss}t genau bei $t = 2{,}0\unit{s}$ einen Auftrag aus, ein Puffer reicht ihn bei $t = 2{,}0\unit{s}$ weiter, ein Prozessor startet sofort die Bearbeitung und ein Monitor erh\"oht den Z\"ahler. \textbf{Warum zerst\"ort eine rein reelle Simulationsuhr bei gleichzeitigen Ereignissen und gro{\ss}en Zeitstempeln die Kausalit\"at --- und wie sichern der formale DEVS-Formalismus (\emph{Closure under Coupling}) sowie superdichte \texttt{HyperTime} $(t, k)$ deterministische Abl\"aufe?}
 \end{leitfrage}
 
@@ -128,7 +128,7 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 \label{sec:II_6_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten (Niveau~C). \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime} bei $t = 2\unit{s}$: Generator-Ausgabe $(2, 0)$ $\to$ Puffer-Aufnahme $(2, 1\varepsilon)$ $\to$ Puffer-Weiterleitung $(2, 2\varepsilon)$ $\to$ Prozessor-Start $(2, 3\varepsilon)$ $\to$ Monitor-Z\"ahler $(2, 4\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8, 0)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
+\bookfigure{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime} bei $t = 2\unit{s}$: Generator-Ausgabe $(2, 0)$ $\to$ Puffer-Aufnahme $(2, 1\varepsilon)$ $\to$ Puffer-Weiterleitung $(2, 2\varepsilon)$ $\to$ Prozessor-Start $(2, 3\varepsilon)$ $\to$ Monitor-Z\"ahler $(2, 4\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8, 0)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
 
 \abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie f\"unf streng kausal geordnete \"Uberg\"ange ohne Verstreichen physikalischer Zeit ablaufen. Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle f\"unf Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
 
@@ -137,7 +137,7 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 \label{sec:II_6_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[Gekoppelte DEVS-Kaskade in \texttt{HyperTime} und Tie-Breaking-Probe (Niveau~D)]
+\begin{rechenbeispiel}[Gekoppelte DEVS-Kaskade in \texttt{HyperTime} und Tie-Breaking-Probe]
 \label{bsp:II_6_devs_hypertime}
 \textbf{Teil 1 --- Gekoppelte Kaskade Generator $\to$ Puffer $\to$ Prozessor $\to$ Monitor:}
 Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$), ein Puffer leite empfangene Auftr\"age mit $\sigma = 0$ (Mikroschritt-Verz\"ogerung $+1\varepsilon$) weiter, ein Prozessor ben\"otige $\tau_{\mathrm{proc}} = 0{,}8\unit{s}$ Bediendauer, und ein Monitor z\"ahle jede Aufnahme. Wir verfolgen den zweiten Takt ab $t = 1{,}0\unit{s}$:
@@ -164,7 +164,7 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
 \label{sec:II_6_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Deterministischer \texttt{HyperTime}-DEVS-Scheduler (Niveau~E)]
+\begin{algorithmus}[Deterministischer \texttt{HyperTime}-DEVS-Scheduler]
 \label{alg:II_6_devs_scheduler}
 \textbf{Eingabe:} Anfangszeit $t_{\mathrm{init}} \in \mathcal{T}_{\mathrm{HT}}$, Min-Heap $H = \emptyset$, Sequenzz\"ahler $s \leftarrow 0$, Horizont $t_{\mathrm{end}} \in \mathbb{Q}_{\ge 0}$, Limit $N_{\max}$.\\
 \textbf{Ausgabe:} Kausal geordnete Ereignisspur und verarbeitete Ereignisanzahl $n_{\mathrm{proc}}$.
@@ -189,11 +189,11 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
 \label{sec:II_6_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.6 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.6]
 Die reine Python-Referenzimplementierung von \texttt{HyperTime} liegt in \texttt{nsa\_devs/\allowbreak hypertime.py}, der deterministische Ereignis-Scheduler \texttt{DesScheduler} und die Relaiskette \texttt{run\_relay\_chain} stehen in \texttt{nsa\_devs/\allowbreak scheduler.py}. Begleitende Tests finden sich in \texttt{labs/\allowbreak revisionspruefung/} sowie in \texttt{tests/\allowbreak test\_verif\_calendars\_pdes.py}, \texttt{tests/\allowbreak test\_hypertime.py}, \texttt{tests/\allowbreak test\_des\_scheduler.py} und \texttt{tests/\allowbreak test\_relay\_chain.py}.
 \end{laborbox}
 
-\begin{lstlisting}[language=Python,caption={HyperTime-Aufloesung, DesScheduler-Tie-Breaking und Mealy-Relaiskette (Niveau~F).}]
+\begin{lstlisting}[language=Python,caption={HyperTime-Aufloesung, DesScheduler-Tie-Breaking und Mealy-Relaiskette.}]
 from fractions import Fraction
 from nsa_devs.hypertime import HyperTime
 from nsa_devs.scheduler import DesScheduler, run_relay_chain
@@ -248,7 +248,7 @@ if __name__ == "__main__":
 
 \begin{table}[htbp]
   \centering
-  \caption{Spur der kausalen Mealy-Relaiskette (\texttt{length=4}, \texttt{start=2}) sowie Tie-Break-Invarianz (Niveau~G).}
+  \caption{Spur der kausalen Mealy-Relaiskette (\texttt{length=4}, \texttt{start=2}) sowie Tie-Break-Invarianz.}
   \label{tab:II_6_experiment}
   \scriptsize
   \setlength{\tabcolsep}{3.5pt}
@@ -293,7 +293,7 @@ Deterministische diskrete Simulation trennt das \emph{Wann} (Makrozeit $t \in \m
 \subsection*{Zusammenfassung}
 Wir haben die mathematischen und softwaretechnischen Grundlagen der ereignisdiskreten Simulation aufgebaut: Atomare und gekoppelte DEVS-Modelle samt Abschluss unter Kopplung, superdichte Zeit (\texttt{HyperTime}) auf exakten Br\"uchen, deterministische Priorit\"ats- und Sequenzordnung, Lazy Cancellation sowie kausale Relaisketten. Genau diese DEVS-Maschinerie bildet die Br\"ucke zum n\"achsten \kapref{ch:II_7}, in dem wir kontinuierliche Differentialgleichungen durch Zustandsquantisierung (QSS1--QSS4) vollst\"andig auf DEVS-Ereignisse abbilden.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.6 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.6]
 
 \begin{aufgabe}[Basis]{\texttt{HyperTime}-Arithmetik und Bin\"araufl\"osung}
 \label{ex:II_6_1}

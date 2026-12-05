@@ -7,7 +7,7 @@
 \chapter{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
 \label{ch:II_1}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein adaptiver Runge--Kutta-Solver verwirft einen Schrittversuch, eine Newton-Iteration ruft die rechte Seite mit gest\"orten Zwischenwerten auf, und ein C++20-Hochleistungskern pr\"uft mehrere Millionen Auswertungen pro Sekunde. \textbf{Warum zerst\"ort jede Vermischung von physikalischen Gleichungen mit verstecktem Solver-Zustand oder dynamischer Speicherallokation sofort die Konvergenzordnung --- und wie trennt eine saubere Architektur (\emph{Separation of Concerns}) Modelle, L\"oser, Ereignisprotokolle und Experimente vertragssicher voneinander?}
 \end{leitfrage}
 
@@ -19,7 +19,7 @@ In \volref[Band~I]{I}{ch:I_1} haben wir Differentialgleichungen aufgestellt und 
 \label{sec:II_1_architektur}
 % =============================================================================
 
-Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwortlichkeiten (\emph{Separation of Concerns}, vgl.\ ADR-002):
+Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwortlichkeiten (\emph{Separation of Concerns}):
 \begin{enumerate}
   \item \textbf{Modellschicht (\texttt{argesim\_benchmarks/\allowbreak models/}):} Beschreibt ausschlie{\ss}lich physikalische und mathematische Gesetze: Parameter, Anfangsbedingungen, Zeitintervall, Rechte-Seite-Funktionen $\statevec{f}(t, \statevec{y})$, algebraische Residuen $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}})$ sowie W\"achter- und Reset-Funktionen. Ein Modell kennt weder Schrittweiten noch Butcher-Tableaus oder Event-Heaps.
   \item \textbf{Solver-Kern (\texttt{argesim\_benchmarks/\allowbreak solvers/} und \texttt{nsa\_devs/}):} Stellt austauschbare numerische L\"oser (\texttt{euler}, \texttt{rk4}, \texttt{rk23}, \texttt{rk45}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4}, \texttt{liqss}, \texttt{rattle\_circle\_step}, \texttt{solve\_rattle\_pendulum}, \texttt{DesScheduler}) ohne Abh\"angigkeit von konkreten Anwendungsmodellen bereit. Im Kernpaket sind Null Drittanbieter-Bibliotheken erforderlich (reine Python-Standardbibliothek).
@@ -125,7 +125,7 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
 \label{sec:II_1_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_01_software_architecture.pdf}{Schichtenarchitektur und quantitative Auswirkung eines RHS-Vertragsbruchs (Niveau~C). \textbf{A:} Trennung von Modellvertrag (\texttt{InitialValueProblem}), Ereignisprotokoll (\texttt{HybridMode}/\texttt{StateEvent}), zustandslosem Solver-Kern und reproduzierbarem Experiment-Manifest. \textbf{B:} Harmonischer Oszillator $\tddot{y} = -y$ auf $[0, 10\unit{s}]$ mit \texttt{rk45} ($\rtol = 10^{-6}$, $\atol = 10^{-9}$): Die zustandslose Implementierung trifft $\cos(10)$ auf $1{,}24\cdot 10^{-6}$, w\"ahrend ein versteckter Auswertungsz\"ahler in der RHS die Trajektorie um $0{,}971$ verf\"alscht.}{fig:II_01}
+\bookfigure{../../figures/band2/fig_II_01_software_architecture.pdf}{Schichtenarchitektur und quantitative Auswirkung eines RHS-Vertragsbruchs. \textbf{A:} Trennung von Modellvertrag (\texttt{InitialValueProblem}), Ereignisprotokoll (\texttt{HybridMode}/\texttt{StateEvent}), zustandslosem Solver-Kern und reproduzierbarem Experiment-Manifest. \textbf{B:} Harmonischer Oszillator $\tddot{y} = -y$ auf $[0, 10\unit{s}]$ mit \texttt{rk45} ($\rtol = 10^{-6}$, $\atol = 10^{-9}$): Die zustandslose Implementierung trifft $\cos(10)$ auf $1{,}24\cdot 10^{-6}$, w\"ahrend ein versteckter Auswertungsz\"ahler in der RHS die Trajektorie um $0{,}971$ verf\"alscht.}{fig:II_01}
 
 \abbref{fig:II_01} zeigt in Teilbild~A die klare Abh\"angigkeitsrichtung der Schichten: Daten und Aufrufe flie{\ss}en abw\"arts zum zustandslosen Solver-Kern bzw.\ in die Experimentprotokollierung, ohne dass der Solver globale Modellzust\"ande ber\"uhrt. Teilbild~B demonstriert quantitativ am harmonischen Oszillator ($y_1(0)=1$, $y_2(0)=0$, $\tend = 10\unit{s}$), was passiert, wenn eine fehlerhafte RHS einen internen Z\"ahler $n$ mitf\"uhrt und einen kleinen Driftterm $-0{,}0025\,n\,y_2$ addiert:
 \begin{itemize}
@@ -139,7 +139,7 @@ Dasselbe Vertragsprinzip gilt f\"ur den ged\"ampften \textbf{Feder-Masse-D\"ampf
 \label{sec:II_1_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[Handtrace eines Vertragsbruchs und RK4-Endwertbudget (Niveau~D)]
+\begin{rechenbeispiel}[Handtrace eines Vertragsbruchs und RK4-Endwertbudget]
 \label{bsp:II_1_vertrag}
 Wir pr\"ufen zwei grundlegende Vertragssituationen von Hand:
 
@@ -173,7 +173,7 @@ Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \appr
 \label{sec:II_1_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Vertrags- und Invarianzpr\"ufung einer RHS-Schnittstelle (Niveau~E)]
+\begin{algorithmus}[Vertrags- und Invarianzpr\"ufung einer RHS-Schnittstelle]
 \label{alg:II_1_rhs_guard}
 \textbf{Eingabe:} Modellproblem $P = (\statevec{f}, \tzero, \statevec{y}_0, \tend)$ mit Dimension $d$, Pr\"ufpunkte $\{(t_m, \statevec{u}_m)\}_{m=1}^M$, Toleranz $\varepsilon_{\mathrm{rep}} = 0$ (bitgenau) bzw.\ Allokationsz\"ahler $A$.\\
 \textbf{Ausgabe:} \texttt{PASS} oder diagnostischer Vertragsfehler.
@@ -195,7 +195,7 @@ Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \appr
 \label{sec:II_1_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.1 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.1]
 Die vollst\"andigen Vertragsimplementierungen liegen im Repository unter:
 \begin{itemize}
   \item \texttt{argesim\_benchmarks/ivp.py} (\texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult}),
@@ -207,7 +207,7 @@ Die vollst\"andigen Vertragsimplementierungen liegen im Repository unter:
 
 Das erste Listing zeigt das eigenst\"andige Pr\"ufskript f\"ur den Python-Modellvertrag (inklusive Negativproben nach \volref[Anhang~C]{III}{sec:appC_vertraege} und Zustandslosigkeitspr\"ufung):
 
-\begin{lstlisting}[language=Python,caption={Pruefung des Python-RHS-Vertrags inklusive Negativproben (Niveau~F).}]
+\begin{lstlisting}[language=Python,caption={Pruefung des Python-RHS-Vertrags inklusive Negativproben.}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
 from argesim_benchmarks.runtime import solve_ivp
@@ -371,7 +371,7 @@ Eine Simulationsarchitektur trennt mathematisches Gesetz, numerischen L\"oser un
 \subsection*{Zusammenfassung}
 Wir haben das Architekturprinzip \emph{Separation of Concerns} zwischen Modell, Solver, Hochleistungskernel und Experiment auf verbindliche Softwarevertr\"age abgebildet. Auf Python-Seite erzwingen \texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult} und \texttt{solve\_ivp} strikte Endlichkeits-, Dimensions- und Wertsemantik inklusive Negativproben; auf C++20-Seite garantiert \texttt{rhs\_vertrag.cpp} mit \texttt{std::span<const double>} und \texttt{AllocGuard} Null-Allokation bei \"uber $3{,}5\cdot 10^8$ Auswertungen pro Sekunde. Damit ist das Fundament gelegt, um im n\"achsten \kapref{ch:II_2} produktionstaugliche adaptive ODE-Schrittschleifen zu konstruieren.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.1 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.1]
 
 \begin{aufgabe}[Basis]{Vertragspr\"ufung und Negativproben an \texttt{InitialValueProblem}}
 \label{ex:II_1_1}

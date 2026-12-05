@@ -428,7 +428,7 @@ Die unabh\"angige Gegenprobe summiert die f\"uhrenden lokalen Taylor-Reste \"ube
 \begin{enumerate}
   \item \textbf{Fehlende absolute Toleranz ($\atol = 0$):} Durchl\"auft eine Zustandskomponente null, erzwingt $\rtol\cdot\abs{y} \to 0$ eine unendliche Schrittverkleinerung bis zum Unterlauf der Gleitkommaarithmetik.
   \item \textbf{Dichte Ausgabe \"uber eine Unstetigkeit hinweg:} Wird ein kubisches Hermite-Polynom \"uber eine Schaltflanke oder einen Sto{\ss} hinweg gebildet, gl\"attet es den Knick k\"unstlich und verf\"alscht den zwischengespeicherten FSAL-Wert (\kapref{ch:I_9}).
-  \item \textbf{Zustandsmutation bei abgelehnten Schritten:} Ver\"andert ein unvorsichtig programmierter RHS-Aufruf globale oder zustandsbehaftete Variablen schon w\"ahrend eines sp\"ater verworfenen Schrittversuchs, bricht das Wiederholen ab $(t_n, \statevec{y}_n)$ die Konsistenz (\volref[Kap.~II.1]{II}{sec:II_1_rhs} im Band~II).
+  \item \textbf{Zustandsmutation bei abgelehnten Schritten:} Ver\"andert ein unvorsichtig programmierter RHS-Aufruf globale oder zustandsbehaftete Variablen schon w\"ahrend eines sp\"ater verworfenen Schrittversuchs, bricht das Wiederholen ab $(t_n, \statevec{y}_n)$ die Konsistenz (\volref[Kap.~II.1]{II}{sec:II_1_rhs}).
   \item \textbf{Explizite Adaptivit\"at auf steifen Problemen:} Auch der beste Schrittweitenregler zwingt ein explizites Verfahren bei stark unterschiedlichen Zeitskalen an die Stabilit\"atsgrenze --- dort hilft nur der Wechsel auf implizite L\"oser (\kapref{ch:I_7}).
 \end{enumerate}
 \end{fehlerquelle}
