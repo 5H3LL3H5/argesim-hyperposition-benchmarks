@@ -619,6 +619,45 @@
       "full_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
       "status": "awaiting_verification",
       "note": "Committed WP-M10-03 Band III (00_frontmatter, ch23-ch34), Appendices (appA, appC, appD, appE_band3*, appE_loesungen), and argesim_benchmarks/solvers/sciml/operators.py deepening in d1e773f; transitioned 40 non-visual Band III/Appendices findings (incl. M8-B3B-007 P0 KKT, V11-CLOUD-003/005/008, V11-CLOUD-027..031) to awaiting_verification."
+    },
+    {
+      "event_id": "ACT-M10-008",
+      "timestamp_utc": "2026-12-05T03:14:40Z",
+      "work_package": "WP-M10-04 + W03B",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "reviewer_a_math + integrator",
+      "model_id": "claude-opus-5-5-high / inherit",
+      "base_commit": "0fc7efc",
+      "commit": "82de958",
+      "full_commit": "82de9589088b9711557b47c4b06f730e8b63c722",
+      "status": "completed",
+      "note": "Executed blind W03 mathematical proof reconstruction PROOF-01..07 (0689c75, G-DID-02 PASS), fixed appB M8-B3A-023, committed surgical RK4/SFNO/KDD-2027 fixes (0f8dc8c), Band III \\texttt quotes (0ed2b36), and W03B ch18/ch19/ch26/ch27/appC repairs (82de958) + mailbox sync (39cfa02)."
+    },
+    {
+      "event_id": "ACT-M10-009",
+      "timestamp_utc": "2026-12-05T03:14:40Z",
+      "work_package": "WP-M10-SIGNOFF (Gate Verifier)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "554f3d95 (WP-M10-GATE-VERIFIER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "0ed2b36",
+      "commit": "39cfa02",
+      "full_commit": "39cfa029ed262b1f8d7b4effc9d25b110ad9e94a",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 2 verification (Reviewers A+B+C+E+J+K) issued M10_LOCAL_VERIFIED_OPEN_PDF_GATE at 39cfa02 (reviews/wp_m10_gate_verification.md + reviews/m10_reviewer_k.json): 0 non-visual confirmed findings in band1..3/appendices, 59/59 + 15/15 tests PASS, G-DID-01/02/04/07 PASS; PDF W08 and PR #106 remote sync remain open for M13/M14."
+    },
+    {
+      "event_id": "ACT-M10-010",
+      "timestamp_utc": "2026-12-05T03:14:40Z",
+      "work_package": "WP-M10-SIGNOFF (Challenger)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "55b2086b (WP-M10-GATE-CHALLENGER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "0f8dc8c",
+      "commit": "fe1df73",
+      "full_commit": "fe1df7330c22101437b247d2166e4ffb89d5d657",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 2 adversarial Challenger issued CHALLENGE_PASS_OPEN_PDF_GATE at fe1df73 (reviews/wp_m10_gate_challenge.md): symbolic Fraction, differential ODE/MPC/SFNO/appB probes, 55/55 pytest, W01/W02/W03, traceability, and check-drift PASS."
     }
   ],
   "observed_runtime_models": [

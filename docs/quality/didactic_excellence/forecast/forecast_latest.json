@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T03:10:21Z",
-  "git_commit": "82de9589088b9711557b47c4b06f730e8b63c722",
+  "generated_utc": "2026-12-05T03:14:46Z",
+  "git_commit": "39cfa029ed262b1f8d7b4effc9d25b110ad9e94a",
   "dag_summary": {
     "status": "pass",
     "work_package_count": 31,
@@ -28,7 +28,7 @@
       "WP-INFRA-ACP-01"
     ],
     "remaining_critical_path": [
-      "WP-M10-01",
+      "WP-M11-01",
       "WP-M11-02",
       "WP-M11-05",
       "WP-M12-03",
@@ -43,12 +43,12 @@
   },
   "scope_progress": {
     "total_work_packages": 31,
-    "implemented_count": 16,
-    "verified_locally_count": 14,
+    "implemented_count": 17,
+    "verified_locally_count": 17,
     "release_ready_count": 8,
-    "remaining_count": 17,
-    "implemented_pct": 51.61,
-    "verified_locally_pct": 45.16,
+    "remaining_count": 14,
+    "implemented_pct": 54.84,
+    "verified_locally_pct": 54.84,
     "release_ready_pct": 25.81
   },
   "resource_constrained_schedule": {
@@ -65,23 +65,14 @@
       {
         "wave": 1,
         "admitted_work_packages": [
-          "WP-M10-01",
-          "WP-M10-03"
+          "WP-M11-01",
+          "WP-M12-01"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
       },
       {
         "wave": 2,
-        "admitted_work_packages": [
-          "WP-M10-04",
-          "WP-M11-01"
-        ],
-        "deferred_heavy_work_packages": [],
-        "status": "scheduled"
-      },
-      {
-        "wave": 3,
         "admitted_work_packages": [
           "WP-M11-02",
           "WP-M11-03"
@@ -90,10 +81,18 @@
         "status": "scheduled"
       },
       {
-        "wave": 4,
+        "wave": 3,
         "admitted_work_packages": [
           "WP-M11-04",
-          "WP-M12-01"
+          "WP-M12-02"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 4,
+        "admitted_work_packages": [
+          "WP-M11-05"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -101,22 +100,13 @@
       {
         "wave": 5,
         "admitted_work_packages": [
-          "WP-M11-05",
-          "WP-M12-02"
-        ],
-        "deferred_heavy_work_packages": [],
-        "status": "scheduled"
-      },
-      {
-        "wave": 6,
-        "admitted_work_packages": [
           "WP-M12-03"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
       },
       {
-        "wave": 7,
+        "wave": 6,
         "admitted_work_packages": [],
         "deferred_heavy_work_packages": [
           "WP-M13-01"
@@ -126,11 +116,11 @@
     ]
   },
   "empirical_calibrations": {
-    "events_analyzed": 26,
-    "observed_active_total_seconds": 28185.0,
-    "observed_wait_queue_total_seconds": 1368.0,
-    "mean_observed_active_seconds": 1879.0,
-    "mean_observed_wait_seconds": 57.0,
+    "events_analyzed": 29,
+    "observed_active_total_seconds": 32336.0,
+    "observed_wait_queue_total_seconds": 1535.0,
+    "mean_observed_active_seconds": 1796.44,
+    "mean_observed_wait_seconds": 61.4,
     "per_event": [
       {
         "event_id": "ACT-M8-001",
@@ -313,6 +303,27 @@
         "status": "awaiting_verification",
         "observed_active_seconds": 3.0,
         "observed_wait_or_queue_seconds": 0.0
+      },
+      {
+        "event_id": "ACT-M10-008",
+        "work_package": "WP-M10-04 + W03B",
+        "status": "completed",
+        "observed_active_seconds": 3784.0,
+        "observed_wait_or_queue_seconds": 167.0
+      },
+      {
+        "event_id": "ACT-M10-009",
+        "work_package": "WP-M10-SIGNOFF (Gate Verifier)",
+        "status": "verified_locally_open_pdf_gate",
+        "observed_active_seconds": 281.0,
+        "observed_wait_or_queue_seconds": "unknown"
+      },
+      {
+        "event_id": "ACT-M10-010",
+        "work_package": "WP-M10-SIGNOFF (Challenger)",
+        "status": "verified_locally_open_pdf_gate",
+        "observed_active_seconds": 86.0,
+        "observed_wait_or_queue_seconds": "unknown"
       }
     ]
   },
@@ -321,11 +332,8 @@
     "reason": "Remaining M10-M14 content work packages lack empirical per-WP throughput calibration; no fabricated estimates emitted.",
     "uncalibrated_work_packages": [
       "WP-M11-01",
-      "WP-M10-01",
-      "WP-M10-03",
       "WP-M11-02",
       "WP-M11-03",
-      "WP-M10-04",
       "WP-M11-04",
       "WP-M12-01",
       "WP-M12-02",
@@ -416,7 +424,7 @@
       "blocking_release": true
     }
   ],
-  "open_verifications_count": 17,
+  "open_verifications_count": 14,
   "open_verifications": [
     {
       "work_package": "WP-M11-01",
@@ -424,26 +432,6 @@
       "verification_assignment": [
         "reviewer_g_visual",
         "auditor"
-      ]
-    },
-    {
-      "work_package": "WP-M10-01",
-      "status": "awaiting_reverification",
-      "verification_assignment": [
-        "reviewer_a_math",
-        "reviewer_b_didactic",
-        "reviewer_h_student",
-        "reviewer_k_editorial"
-      ]
-    },
-    {
-      "work_package": "WP-M10-03",
-      "status": "awaiting_verification",
-      "verification_assignment": [
-        "reviewer_a_math",
-        "reviewer_e_science",
-        "reviewer_j_literature",
-        "reviewer_k_editorial"
       ]
     },
     {
@@ -460,14 +448,6 @@
       "verification_assignment": [
         "reviewer_g_visual",
         "reviewer_l_repro"
-      ]
-    },
-    {
-      "work_package": "WP-M10-04",
-      "status": "awaiting_verification",
-      "verification_assignment": [
-        "challenger",
-        "critic"
       ]
     },
     {
@@ -880,9 +860,9 @@
     },
     "WP-M10-01": {
       "milestone": "M10",
-      "status": "awaiting_reverification",
-      "implemented": false,
-      "verified_locally": false,
+      "status": "verified_locally_open_pdf_gate",
+      "implemented": true,
+      "verified_locally": true,
       "release_ready": false,
       "dependencies": [
         "WP-M8-03",
@@ -919,9 +899,9 @@
     },
     "WP-M10-03": {
       "milestone": "M10",
-      "status": "awaiting_verification",
+      "status": "verified_locally_open_pdf_gate",
       "implemented": true,
-      "verified_locally": false,
+      "verified_locally": true,
       "release_ready": false,
       "dependencies": [
         "WP-M9-05-CTRL",
@@ -972,9 +952,9 @@
     },
     "WP-M10-04": {
       "milestone": "M10",
-      "status": "awaiting_verification",
+      "status": "verified_locally_open_pdf_gate",
       "implemented": true,
-      "verified_locally": false,
+      "verified_locally": true,
       "release_ready": false,
       "dependencies": [
         "WP-M10-01",
