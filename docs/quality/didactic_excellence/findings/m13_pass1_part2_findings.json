@@ -24,9 +24,9 @@
       "proposed_correction": "Replace \\glref{eq:III_3_pdevs_des} in ch25_argesim_hybride_des_systeme.tex:126 with \\glref{eq:III_3_hypertime}, \\glref{eq:III_3_c09_zoh} (matching Panels A-B and C of fig_III_03_des_microsteps_waitfor_v11.pdf), and extend tests/test_grand_revision_infra.py to verify all \\glref/\\abbref/\\tabref/\\kapref/\\defref/\\satzref/\\bspref/\\algref/\\aufgref targets.",
       "acceptance_criteria": "0 unresolved cross-reference targets across all macro families in book/canonical/**; ch25:126 resolves cleanly in both standalone Band III and Gesamtausgabe PDFs without 'Gl. (??)' or XeLaTeX undefined-reference warnings.",
       "verification_method": "W01 cross-reference scan + W08 PDF inspection of ch25 in Band III and Gesamtausgabe",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
-      "verification_commit": null
+      "verification_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6"
     },
     {
       "finding_id": "M13-P1-J-001",
@@ -49,9 +49,9 @@
       "proposed_correction": "Update jammer2022cp2 and jammer2023cp2mpi in book/canonical/bib_band2.bib and reconcile jammer2022cp2rope in book/canonical/bib_band3.bib against primary SNE DOIs 10.11128/sne.32.bncp2.10625 and 10.11128/sne.33.bncp2.10646 (exact authors David Jammer, Peter Junglas, Sven Pawletta, exact titles, pages, and DOIs; confirm whether ch27:13,114 should cite jammer2022cp2/breitenecker2007cp2 or a separately verified SNE record).",
       "acceptance_criteria": "All CP2 SNE BibTeX entries in bib_band2.bib and bib_band3.bib match primary SNE journal metadata (authors, titles, volume/number, pages, DOIs) verbatim.",
       "verification_method": "Reviewer J primary DOI/SNE metadata check + W08 rendered bibliography check in appF",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
-      "verification_commit": null
+      "verification_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6"
     },
     {
       "finding_id": "M13-P1-L-001",
@@ -74,9 +74,9 @@
       "proposed_correction": "Update the 8 related_equation entries in figure_registry_v11.json (and any synced CSV/manifest tables if mirrored) to point to verified existing canonical \\label{eq:...} targets, and add a label-existence validation in w05_figure_audit.py / test_v11_workflows_and_state.py.",
       "acceptance_criteria": "Every label token in figure_registry_v11.json related_equation and book_location fields exists in book/canonical/**/*.tex (0 missing targets).",
       "verification_method": "Programmatic cross-check of figure_registry_v11.json against book/canonical/**/*.tex + W05",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
-      "verification_commit": null
+      "verification_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6"
     }
   ]
 }

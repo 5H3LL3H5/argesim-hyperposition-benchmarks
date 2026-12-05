@@ -33,13 +33,15 @@
     "wp_m12_02": "77b9ea3",
     "wp_m12_03": "8ef79c5",
     "wp_m12_tex": "36be20a",
-    "wp_m12_gate_audited": "a35bea0"
+    "wp_m12_gate_audited": "a35bea0",
+    "wp_m13_02_fixes": "8ef9038",
+    "wp_m13_02_sync": "ca4af1f"
   },
-  "last_updated_utc": "2026-12-05T05:21:37Z",
+  "last_updated_utc": "2026-12-05T05:30:23Z",
   "current_milestone": "M13",
-  "next_executable_task": "WP-M13-01",
+  "next_executable_task": "WP-M13-03",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T05:21:37Z",
+    "timestamp_utc": "2026-12-05T05:30:23Z",
     "effective_state": "YELLOW",
     "raw_state": "YELLOW",
     "limits": {
@@ -56,15 +58,15 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T05:21:37Z",
+      "timestamp_utc": "2026-12-05T05:30:23Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 392464,
-      "mem_available_kib": 2133680,
-      "mem_available_gib": 2.0348,
-      "mem_free_gib": 0.3743,
+      "mem_free_kib": 596268,
+      "mem_available_kib": 2107676,
+      "mem_available_gib": 2.01,
+      "mem_free_gib": 0.5686,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 12,
-      "swap_used_gib": 0.9541,
+      "swap_free_kib": 128,
+      "swap_used_gib": 0.954,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -76,21 +78,21 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7675215892.0
+            "total": 7675356729.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7213690039.0
+            "total": 7213828384.0
           }
         },
         "cpu": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.0,
+            "avg60": 0.03,
             "avg300": 0.09,
-            "total": 8133797392.0
+            "total": 8136715044.0
           },
           "full": {
             "avg10": 0.0,
@@ -101,21 +103,21 @@
         },
         "io": {
           "some": {
-            "avg10": 0.33,
-            "avg60": 0.24,
-            "avg300": 0.32,
-            "total": 23448007298.0
+            "avg10": 0.04,
+            "avg60": 0.09,
+            "avg300": 0.29,
+            "total": 23452125373.0
           },
           "full": {
-            "avg10": 0.15,
-            "avg60": 0.19,
-            "avg300": 0.27,
-            "total": 18986901171.0
+            "avg10": 0.04,
+            "avg60": 0.07,
+            "avg300": 0.25,
+            "total": 18990670741.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 244330,
+        "pswpin": 244358,
         "pswpout": 532462,
         "oom_kill": 4,
         "pswpin_delta": 0,
@@ -123,7 +125,7 @@
         "oom_kill_delta": 0,
         "pswpin_per_s": 0.0,
         "pswpout_per_s": 0.0,
-        "interval_s": 0.6693
+        "interval_s": 5.0
       },
       "tmp_tmpfs_usage": {
         "path": "/tmp",
@@ -139,7 +141,7 @@
         "used_pct": 4.05
       },
       "tmpdir_telemetry": {
-        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m13_02_int",
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m13_signoff_local",
         "mountpoint": "/",
         "fstype": "ext4",
         "is_tmpfs": false,
@@ -147,11 +149,11 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 755290206208,
-        "avail_bytes": 176574210048,
+        "used_bytes": 755289284608,
+        "avail_bytes": 176575131648,
         "total_gib": 914.3849,
-        "used_gib": 703.4188,
-        "avail_gib": 164.4475,
+        "used_gib": 703.418,
+        "avail_gib": 164.4484,
         "used_pct": 76.93,
         "ok": true,
         "errors": []
@@ -179,7 +181,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.035 in [1.5, 2.5)"
+        "mem_available_gib=2.010 in [1.5, 2.5)"
       ]
     }
   },
@@ -925,17 +927,81 @@
       }
     },
     "M13": {
-      "status": "pending",
+      "status": "awaiting_verification",
       "work_packages": {
         "WP-M13-01": {
-          "status": "pending"
+          "status": "verified_locally_open_pdf_gate",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+          "implementation_status": "completed_non_pdf",
+          "local_verification_status": "verified_locally",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/pass1_part1.json",
+            "docs/quality/didactic_excellence/reviews/pass1_part2.json",
+            "docs/quality/didactic_excellence/findings/m13_pass1_part1_findings.json",
+            "docs/quality/didactic_excellence/findings/m13_pass1_part2_findings.json"
+          ],
+          "note": "Pass 1 independent read-only review across all 12 Reviewers A-L completed in two shards (WP-M13-01-A 614cf6bf, WP-M13-01-B dbf667ac): 84 findings verified locally, 3 new findings (M13-P1-K-001, M13-P1-J-001, M13-P1-L-001) + 2 reopened (M8-B3A-013, M8-B3A-020) routed to Pass 2, 78 PDF-dependent findings retained in awaiting_verification; W08 4-PDF visual page inspection deferred to M13 PDF rebuild."
         },
         "WP-M13-02": {
-          "status": "pending"
+          "status": "verified_locally_open_pdf_gate",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+          "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+          "implementation_status": "completed",
+          "local_verification_status": "verified_locally_open_pdf_gate",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "verification_report": "docs/quality/didactic_excellence/reviews/pass2_verification.md",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/pass2_verification.md",
+            "docs/quality/didactic_excellence/reviews/pass2_verification.json"
+          ],
+          "note": "Pass 2 fixes (8ef9038) & state sync (ca4af1f) independently re-verified by WP-M13-02-VERIFIER (8d439cb0, PASS2_LOCAL_VERIFIED_OPEN_PDF_GATE): M13-P1-K-001, M13-P1-J-001, M13-P1-L-001 transitioned to verified (87 verified total); M8-B3A-013, M8-B3A-020 + 78 PDF-gated findings remain awaiting_verification until W08 rebuilt-PDF verification."
         },
         "WP-M13-03": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+          "implementation_status": "partial_local_challenger_pass_open_pdf_gate",
+          "local_verification_status": "awaiting_pdf_build_and_w08_and_success_auditor",
+          "release_ready_status": false,
+          "pdf_rebuild_status": "deferred_resource_orange",
+          "open_gate": "M13-PDF-BUILD-W08",
+          "review_reports": [
+            "docs/quality/didactic_excellence/reviews/pass3_challenger.md",
+            "docs/quality/didactic_excellence/reviews/pass3_challenger.json"
+          ],
+          "note": "Independent Pass 3+ Adversarial Challenger (3244e817) issued PASS3_CHALLENGE_PASS_OPEN_PDF_GATE at ca4af1f4 (188/188 pytest across 16 suites, G-DID-01..07 PASS, 0 non-PDF defects); awaiting heavy 4-book Docker XeLaTeX PDF rebuild, W08 visual/pdftotext inspection (G-DID-08), closing of 80 PDF-gated awaiting_verification findings, and Success Auditor Section 20 DoD signoff."
         }
+      },
+      "implementation_status": "in_progress_awaiting_pdf_w08",
+      "local_verification_status": "pass2_pass3_verified_locally_open_pdf_gate",
+      "release_ready_status": false,
+      "gates": {
+        "pass2_verifier": {
+          "agent_id": "8d439cb0",
+          "role": "WP-M13-02-VERIFIER",
+          "verdict": "PASS2_LOCAL_VERIFIED_OPEN_PDF_GATE",
+          "report": "docs/quality/didactic_excellence/reviews/pass2_verification.md",
+          "verified_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6"
+        },
+        "pass3_challenger": {
+          "agent_id": "3244e817",
+          "role": "WP-M13-03-CHALLENGER",
+          "verdict": "PASS3_CHALLENGE_PASS_OPEN_PDF_GATE",
+          "report": "docs/quality/didactic_excellence/reviews/pass3_challenger.md",
+          "verified_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6"
+        },
+        "g_did_01_to_07": "PASS",
+        "g_did_08": "FAIL_PENDING_M13_PDF_BUILD_W08"
       }
     },
     "M14": {
@@ -975,8 +1041,8 @@
       }
     }
   },
-  "implementation_status": "m12_completed_m13_unlocked",
-  "local_verification_status": "m12_verified_locally_open_pdf_gate",
+  "implementation_status": "m13_pass2_repaired_pass3_challenged_locally",
+  "local_verification_status": "m13_pass2_pass3_verified_locally_open_pdf_gate",
   "release_ready_status": false,
   "release_blockers": [
     {
@@ -1068,6 +1134,13 @@
         "M8-B3A-021",
         "M8-B3B-010"
       ],
+      "status": "open_deferred_pdf_rebuild",
+      "blocking_release": true
+    },
+    {
+      "blocker_id": "M13-PDF-BUILD-W08",
+      "scope": "Full 4-book Docker XeLaTeX PDF rebuild, W08 visual + pdftotext inspection (G-DID-08), closing 80 PDF-gated awaiting_verification findings, and Success Auditor Section 20 DoD signoff",
+      "affected_findings_count": 80,
       "status": "open_deferred_pdf_rebuild",
       "blocking_release": true
     }
@@ -1225,9 +1298,18 @@
       "implementation_status": "m12_completed_m13_unlocked",
       "local_verification_status": "m12_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T05:21:37Z",
+      "git_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "current_milestone": "M13",
+      "next_executable_task": "WP-M13-03",
+      "implementation_status": "m13_pass2_repaired_pass3_challenged_locally",
+      "local_verification_status": "m13_pass2_pass3_verified_locally_open_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+  "last_reconciled_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified_locally_open_pdf_gate",

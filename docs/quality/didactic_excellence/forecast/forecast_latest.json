@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T05:21:38Z",
-  "git_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+  "generated_utc": "2026-12-05T05:30:24Z",
+  "git_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
   "dag_summary": {
     "status": "pass",
     "work_package_count": 31,
@@ -28,23 +28,21 @@
       "WP-INFRA-ACP-01"
     ],
     "remaining_critical_path": [
-      "WP-M13-01",
-      "WP-M13-02",
       "WP-M13-03",
       "WP-M14-01",
       "WP-M14-02",
       "WP-INFRA-ACP-01"
     ],
-    "remaining_critical_path_steps": 6
+    "remaining_critical_path_steps": 4
   },
   "scope_progress": {
     "total_work_packages": 31,
-    "implemented_count": 25,
-    "verified_locally_count": 25,
+    "implemented_count": 28,
+    "verified_locally_count": 27,
     "release_ready_count": 8,
-    "remaining_count": 6,
-    "implemented_pct": 80.65,
-    "verified_locally_pct": 80.65,
+    "remaining_count": 4,
+    "implemented_pct": 90.32,
+    "verified_locally_pct": 87.1,
     "release_ready_pct": 25.81
   },
   "resource_constrained_schedule": {
@@ -60,20 +58,28 @@
     "waves": [
       {
         "wave": 1,
+        "admitted_work_packages": [
+          "WP-M13-03"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 2,
         "admitted_work_packages": [],
         "deferred_heavy_work_packages": [
-          "WP-M13-01"
+          "WP-M14-01"
         ],
         "status": "blocked_by_heavy_gate"
       }
     ]
   },
   "empirical_calibrations": {
-    "events_analyzed": 37,
-    "observed_active_total_seconds": 38375.0,
-    "observed_wait_queue_total_seconds": 2573.0,
-    "mean_observed_active_seconds": 1668.48,
-    "mean_observed_wait_seconds": 77.97,
+    "events_analyzed": 42,
+    "observed_active_total_seconds": 39413.0,
+    "observed_wait_queue_total_seconds": 3045.0,
+    "mean_observed_active_seconds": 1642.21,
+    "mean_observed_wait_seconds": 80.13,
     "per_event": [
       {
         "event_id": "ACT-M8-001",
@@ -333,6 +339,41 @@
         "status": "verified_locally_open_pdf_gate",
         "observed_active_seconds": 0.0,
         "observed_wait_or_queue_seconds": 0.0
+      },
+      {
+        "event_id": "ACT-M13-001",
+        "work_package": "WP-M13-01 (Pass 1 Part 1)",
+        "status": "verified_locally",
+        "observed_active_seconds": 0.0,
+        "observed_wait_or_queue_seconds": 472.0
+      },
+      {
+        "event_id": "ACT-M13-002",
+        "work_package": "WP-M13-01 (Pass 1 Part 2)",
+        "status": "verified_locally",
+        "observed_active_seconds": 0.0,
+        "observed_wait_or_queue_seconds": 0.0
+      },
+      {
+        "event_id": "ACT-M13-003",
+        "work_package": "WP-M13-02",
+        "status": "verified_locally_open_pdf_gate",
+        "observed_active_seconds": 1038.0,
+        "observed_wait_or_queue_seconds": 0.0
+      },
+      {
+        "event_id": "ACT-M13-004",
+        "work_package": "WP-M13-02 (Pass 2 Verifier)",
+        "status": "verified_locally_open_pdf_gate",
+        "observed_active_seconds": 0.0,
+        "observed_wait_or_queue_seconds": 0.0
+      },
+      {
+        "event_id": "ACT-M13-005",
+        "work_package": "WP-M13-03 (Pass 3+ Challenger)",
+        "status": "awaiting_verification",
+        "observed_active_seconds": 0.0,
+        "observed_wait_or_queue_seconds": 0.0
       }
     ]
   },
@@ -340,8 +381,6 @@
     "status": "unknown",
     "reason": "Remaining M10-M14 content work packages lack empirical per-WP throughput calibration; no fabricated estimates emitted.",
     "uncalibrated_work_packages": [
-      "WP-M13-01",
-      "WP-M13-02",
       "WP-M13-03",
       "WP-M14-01",
       "WP-M14-02",
@@ -356,16 +395,16 @@
       "P3": 4
     },
     "by_status": {
-      "awaiting_verification": 83,
-      "verified": 84
+      "awaiting_verification": 80,
+      "verified": 87
     },
     "remaining_by_severity": {
       "P0": 3,
-      "P1": 52,
-      "P2": 26,
+      "P1": 50,
+      "P2": 25,
       "P3": 2
     },
-    "total_remaining": 83
+    "total_remaining": 80
   },
   "deferred_blockers": [
     {
@@ -459,28 +498,20 @@
       ],
       "status": "open_deferred_pdf_rebuild",
       "blocking_release": true
+    },
+    {
+      "blocker_id": "M13-PDF-BUILD-W08",
+      "scope": "Full 4-book Docker XeLaTeX PDF rebuild, W08 visual + pdftotext inspection (G-DID-08), closing 80 PDF-gated awaiting_verification findings, and Success Auditor Section 20 DoD signoff",
+      "affected_findings_count": 80,
+      "status": "open_deferred_pdf_rebuild",
+      "blocking_release": true
     }
   ],
-  "open_verifications_count": 6,
+  "open_verifications_count": 4,
   "open_verifications": [
     {
-      "work_package": "WP-M13-01",
-      "status": "pending",
-      "verification_assignment": [
-        "auditor"
-      ]
-    },
-    {
-      "work_package": "WP-M13-02",
-      "status": "pending",
-      "verification_assignment": [
-        "reviewer_a_math .. reviewer_l_repro",
-        "auditor"
-      ]
-    },
-    {
       "work_package": "WP-M13-03",
-      "status": "pending",
+      "status": "awaiting_verification",
       "verification_assignment": [
         "success_auditor"
       ]
@@ -1030,9 +1061,9 @@
     },
     "WP-M13-01": {
       "milestone": "M13",
-      "status": "pending",
-      "implemented": false,
-      "verified_locally": false,
+      "status": "verified_locally_open_pdf_gate",
+      "implemented": true,
+      "verified_locally": true,
       "release_ready": false,
       "dependencies": [
         "WP-M12-01",
@@ -1047,9 +1078,9 @@
     },
     "WP-M13-02": {
       "milestone": "M13",
-      "status": "pending",
-      "implemented": false,
-      "verified_locally": false,
+      "status": "verified_locally_open_pdf_gate",
+      "implemented": true,
+      "verified_locally": true,
       "release_ready": false,
       "dependencies": [
         "WP-M13-01"
@@ -1063,8 +1094,8 @@
     },
     "WP-M13-03": {
       "milestone": "M13",
-      "status": "pending",
-      "implemented": false,
+      "status": "awaiting_verification",
+      "implemented": true,
       "verified_locally": false,
       "release_ready": false,
       "dependencies": [
