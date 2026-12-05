@@ -618,3 +618,103 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
             signoffs_trav["errors"],
         )
         self.assertEqual(verdict_trav["release_verdict"], "FAIL")
+
+    def test_shared_ed25519_public_key_across_roles_rejected(self) -> None:
+        # Even if auditor.json is validly signed by critic's private key and uses a
+        # distinct key_id/reviewer_id, sharing normalized Ed25519 SPKI DER bytes across
+        # two roles must fail trust root validation.
+        critic_pem = self.trust_keys[self.key_ids["critic"]]["public_key_pem"]
+        b64_body = "".join(critic_pem.strip().splitlines()[1:-1])
+        reformatted_pem = (
+            "-----BEGIN PUBLIC KEY-----\n"
+            f"  {b64_body[:20]} \n {b64_body[20:]} \n"
+            "-----END PUBLIC KEY-----"
+        )
+        shared_keys = {k: dict(v) for k, v in self.trust_keys.items()}
+        shared_keys[self.key_ids["auditor"]]["public_key_pem"] = reformatted_pem
+        shared_roots = self.scratch / "trust_roots_shared_pubkey.json"
+        w10.common.write_json_ascii(
+            shared_roots, {"schema_version": "1.0", "keys": shared_keys}
+        )
+
+        auditor_path = self.state_dir / "reviews" / "auditor.json"
+        adata = json.loads(auditor_path.read_text(encoding="ascii"))
+        resigned = self._sign_payload(
+            "auditor",
+            {k: v for k, v in adata.items() if k != "signature"},
+            priv_role="critic",
+            key_id=self.key_ids["auditor"],
+        )
+        w10.common.write_json_ascii(auditor_path, resigned)
+
+        verdict = self._run_fixture(trust_roots=shared_roots)
+        signoffs = verdict["adversarial_signoffs"]
+        self.assertEqual(signoffs["signature_status"], "verification_failed")
+        self.assertFalse(signoffs["ok"])
+        self.assertTrue(
+            any("shared across multiple roles" in err for err in signoffs["errors"]),
+            signoffs["errors"],
+        )
+        self.assertEqual(verdict["release_verdict"], "FAIL")
+
+    def test_shared_reviewer_id_and_key_id_across_roles_rejected(self) -> None:
+        # 1. Shared reviewer_id across two roles (even with distinct valid Ed25519 keys).
+        shared_keys = {k: dict(v) for k, v in self.trust_keys.items()}
+        shared_keys[self.key_ids["auditor"]]["reviewer_id"] = "reviewer-critic"
+        shared_rev_roots = self.scratch / "trust_roots_shared_reviewer.json"
+        w10.common.write_json_ascii(
+            shared_rev_roots, {"schema_version": "1.0", "keys": shared_keys}
+        )
+
+        auditor_path = self.state_dir / "reviews" / "auditor.json"
+        adata = json.loads(auditor_path.read_text(encoding="ascii"))
+        unsigned = {k: v for k, v in adata.items() if k != "signature"}
+        unsigned["reviewer_id"] = "reviewer-critic"
+        w10.common.write_json_ascii(
+            auditor_path,
+            self._sign_payload("auditor", unsigned, priv_role="auditor"),
+        )
+
+        verdict = self._run_fixture(trust_roots=shared_rev_roots)
+        signoffs = verdict["adversarial_signoffs"]
+        self.assertEqual(signoffs["signature_status"], "verification_failed")
+        self.assertFalse(signoffs["ok"])
+        self.assertTrue(
+            any("reviewer_id" in err and "shared" in err for err in signoffs["errors"]),
+            signoffs["errors"],
+        )
+        self.assertEqual(verdict["release_verdict"], "FAIL")
+
+        # 2. Shared key_id across two roles via roles mapping is rejected.
+        self._write_signed_reviews()
+        roles_map = {role: self.key_ids[role] for role in self.ROLES}
+        roles_map["auditor"] = self.key_ids["critic"]
+        shared_keyid_roots = self.scratch / "trust_roots_shared_keyid.json"
+        w10.common.write_json_ascii(
+            shared_keyid_roots,
+            {"schema_version": "1.0", "keys": self.trust_keys, "roles": roles_map},
+        )
+        verdict_kid = self._run_fixture(trust_roots=shared_keyid_roots)
+        signoffs_kid = verdict_kid["adversarial_signoffs"]
+        self.assertEqual(signoffs_kid["signature_status"], "verification_failed")
+        self.assertFalse(signoffs_kid["ok"])
+        self.assertEqual(verdict_kid["release_verdict"], "FAIL")
+
+    def test_openssl_timeout_and_oserror_fail_cleanly(self) -> None:
+        cases = (
+            ("timeout", subprocess.TimeoutExpired(cmd=["openssl", "pkeyutl"], timeout=15)),
+            ("file_not_found", FileNotFoundError("openssl binary missing")),
+            ("oserror", OSError("exec failure")),
+        )
+        for label, exc in cases:
+            with self.subTest(openssl_error=label):
+                with mock.patch.object(w10.subprocess, "run", side_effect=exc):
+                    verdict = self._run_fixture(trust_roots=self.trust_roots_path)
+                signoffs = verdict["adversarial_signoffs"]
+                self.assertEqual(signoffs["signature_status"], "verification_failed")
+                self.assertFalse(signoffs["ok"])
+                self.assertTrue(
+                    any("openssl verify failed:" in err for err in signoffs["errors"]),
+                    signoffs["errors"],
+                )
+                self.assertEqual(verdict["release_verdict"], "FAIL")

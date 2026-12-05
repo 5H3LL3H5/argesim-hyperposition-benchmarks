@@ -239,7 +239,7 @@ def _check_gates_1_to_5(root: Path, candidate_sha: str | None) -> dict[str, Any]
     return {"statuses": statuses, "report_sha256": digests, "errors": errors, "ok": not errors}
 
 
-def _normalize_ed25519_spki_pem(pem: Any) -> str:
+def _ed25519_spki_der(pem: Any) -> bytes:
     if not common.is_nonempty_str(pem):
         raise ValueError("public_key_pem must be a non-empty string")
     if not pem.isascii():
@@ -265,6 +265,11 @@ def _normalize_ed25519_spki_pem(pem: Any) -> str:
         raise ValueError(
             "public_key_pem must be a valid 44-byte RFC 8410 Ed25519 SubjectPublicKeyInfo DER"
         )
+    return der
+
+
+def _normalize_ed25519_spki_pem(pem: Any) -> str:
+    der = _ed25519_spki_der(pem)
     b64_norm = base64.b64encode(der).decode("ascii")
     lines = [b64_norm[idx : idx + 64] for idx in range(0, len(b64_norm), 64)]
     return f"{_PEM_BEGIN}\n" + "\n".join(lines) + f"\n{_PEM_END}\n"
@@ -424,6 +429,26 @@ def _load_and_validate_trust_roots(
                 f"{trust_roots}: missing active ed25519 public key for role {role!r}"
             )
 
+    pub_der_to_roles: dict[bytes, set[str]] = {}
+    reviewer_to_roles: dict[str, set[str]] = {}
+    for spec in active_keys.values():
+        pub_der = _ed25519_spki_der(spec["public_key_pem"])
+        pub_der_to_roles.setdefault(pub_der, set()).add(spec["role"])
+        reviewer_to_roles.setdefault(spec["reviewer_id"], set()).add(spec["role"])
+
+    for roles_set in pub_der_to_roles.values():
+        if len(roles_set) > 1:
+            errors.append(
+                f"{trust_roots}: Ed25519 public key is shared across multiple roles "
+                f"{sorted(roles_set)}"
+            )
+    for reviewer_id, roles_set in reviewer_to_roles.items():
+        if len(roles_set) > 1:
+            errors.append(
+                f"{trust_roots}: reviewer_id {reviewer_id!r} is shared across multiple roles "
+                f"{sorted(roles_set)}"
+            )
+
     return active_keys, digest, errors
 
 
@@ -457,25 +482,28 @@ def _verify_ed25519_signature(
         pub_path.write_bytes((public_key_pem.rstrip("\r\n") + "\n").encode("ascii"))
         msg_path.write_bytes(canonical_bytes)
         sig_path.write_bytes(sig_bytes)
-        proc = subprocess.run(
-            [
-                openssl_bin,
-                "pkeyutl",
-                "-verify",
-                "-pubin",
-                "-inkey",
-                str(pub_path),
-                "-rawin",
-                "-in",
-                str(msg_path),
-                "-sigfile",
-                str(sig_path),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                [
+                    openssl_bin,
+                    "pkeyutl",
+                    "-verify",
+                    "-pubin",
+                    "-inkey",
+                    str(pub_path),
+                    "-rawin",
+                    "-in",
+                    str(msg_path),
+                    "-sigfile",
+                    str(sig_path),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return False, f"openssl verify failed: {exc}"
     if proc.returncode == 0:
         return True, None
     detail = (proc.stderr or proc.stdout or f"exit code {proc.returncode}").strip()
@@ -559,6 +587,8 @@ def _check_adversarial_signoffs(
         errors.append("Missing openssl binary for Ed25519 signature verification")
 
     verified_key_ids: dict[str, str] = {}
+    verified_pub_ders: dict[str, bytes] = {}
+    verified_reviewer_ids: dict[str, str] = {}
     if not trust_errors and openssl_bin is not None:
         for role in required_roles:
             matches = records[role]
@@ -639,12 +669,31 @@ def _check_adversarial_signoffs(
                 continue
             if role in bound:
                 verified_key_ids[role] = key_id
+                verified_pub_ders[role] = _ed25519_spki_der(key_spec["public_key_pem"])
+                verified_reviewer_ids[role] = data["reviewer_id"]
+
+    if len(verified_key_ids) == len(required_roles):
+        if len(set(verified_key_ids.values())) != len(required_roles):
+            errors.append(
+                "Adversarial signoffs require 4 distinct key_ids across roles"
+            )
+        if len(set(verified_pub_ders.values())) != len(required_roles):
+            errors.append(
+                "Adversarial signoffs require 4 distinct Ed25519 public keys across roles"
+            )
+        if len(set(verified_reviewer_ids.values())) != len(required_roles):
+            errors.append(
+                "Adversarial signoffs require 4 distinct reviewer_ids across roles"
+            )
 
     all_verified = (
         not errors
         and not trust_errors
         and len(bound) == len(required_roles)
         and len(verified_key_ids) == len(required_roles)
+        and len(set(verified_key_ids.values())) == len(required_roles)
+        and len(set(verified_pub_ders.values())) == len(required_roles)
+        and len(set(verified_reviewer_ids.values())) == len(required_roles)
     )
     return {
         "signoffs_present": {role: bool(matches) for role, matches in records.items()},
