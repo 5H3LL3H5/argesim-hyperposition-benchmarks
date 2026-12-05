@@ -33,14 +33,14 @@ Im einfachsten Fall eines seriellen RC-Glieds ($\Usrc, \Rres, \Ccap$) stehen bei
 \end{equation}
 Jede Residuums- und Fehlerkomponente erfordert daher eine eigene Toleranz- bzw.\ Gleichungsskalierung, damit Ampere- und Volt-Defekte nicht mit derselben Rohschwelle verglichen werden.
 
-Diskretisiert man $\tdot{\statevec{x}}$ am Schrittende $t_{n+1} = t_n + \hstep$ durch R\"uckw\"arts-Euler $\tdot{\statevec{x}}_{n+1} = (\statevec{X} - \statevec{x}_n)/\hstep$ oder allgemeiner durch eine BDF-Formel mit f\"uhrendem Koeffizienten $\alpha = \alpha_0/\hstep$ (wobei $\alpha\,\statevec{X} + \statevec{\beta}_n \approx \tdot{\statevec{x}}_{n+1}$), so entsteht das nichtlineare System $\statevec{G}(\statevec{X}, \statevec{Z}) = \statevec{F}(t_{n+1}, \statevec{X}, \alpha\statevec{X} + \statevec{\beta}_n, \statevec{Z}) = \zero$. Nach der Kettenregel lautet die exakt ben\"otigte Newton-Iterationsmatrix:
+Diskretisiert man $\tdot{\statevec{x}}$ am Schrittende $t_{n+1} = t_n + \hstep$ durch R\"uckw\"arts-Euler $\tdot{\statevec{x}}_{n+1} = (\statevec{X} - \statevec{x}_n)/\hstep$ oder allgemeiner durch eine BDF-$k$-Formel mit f\"uhrendem Koeffizienten $\alpha = \alpha_0/\hstep$ und Vergangenheitsanteil $\statevec{\beta}_n = \sum_{j=1}^k \frac{\alpha_j}{\hstep}\statevec{x}_{n+1-j}$ (sodass $\alpha\,\statevec{X} + \statevec{\beta}_n \approx \tdot{\statevec{x}}_{n+1}$), so entsteht das nichtlineare System $\statevec{G}(\statevec{X}, \statevec{Z}) = \statevec{F}(t_{n+1}, \statevec{X}, \alpha\statevec{X} + \statevec{\beta}_n, \statevec{Z}) = \zero$. Weil die algebraischen Variablen $\statevec{z}$ nicht differenziert auftreten, gilt identisch $\partial\statevec{F}/\partial\tdot{\statevec{z}} = \zero$; nach der Kettenregel lautet die exakt ben\"otigte Newton-Iterationsmatrix:
 \begin{equation}
   \mat{M}_{\mathrm{DAE}}
   = \begin{pmatrix}
       \pderiv{\statevec{F}}{\statevec{x}} + \alpha\,\pderiv{\statevec{F}}{\tdot{\statevec{x}}}
       & \pderiv{\statevec{F}}{\statevec{z}}
     \end{pmatrix}
-  \quad\text{bzw.\ in Gesamtkoordinaten }\statevec{y}=(\statevec{x},\statevec{z}):\quad
+  \quad\text{bzw.\ mit }\statevec{y}=(\statevec{x},\statevec{z}),\; \statevec{F}_{\tdot{\statevec{y}}} = \bigl[\statevec{F}_{\tdot{\statevec{x}}},\;\zero\bigr]:\quad
   \mat{G}_{\statevec{y}} = \statevec{F}_{\statevec{y}} + \alpha\,\statevec{F}_{\tdot{\statevec{y}}}.
   \label{eq:II_4_dae_newton_mat}
 \end{equation}
@@ -58,11 +58,11 @@ F\"ur die lokale L\"osbarkeit eines Index-1-Systems verlangen wir nach dem Satz 
   \mat{J}_{\mathrm{aux}} := \pderiv{\statevec{F}}{(\statevec{z}, \tdot{\statevec{x}})}
   \label{eq:II_4_aux_jac}
 \end{equation}
-regul\"ar ($\det \mat{J}_{\mathrm{aux}} \neq 0$) ist. Genau dies erzwingt \texttt{solve\_dae} in \texttt{dae.py} vor dem Start von IDAS durch \texttt{np.linalg.slogdet(matrix)[0] != 0}.
+regul\"ar ($\det \mat{J}_{\mathrm{aux}} \neq 0$) ist. Wichtig ist die genaue Aufgabenteilung in \texttt{dae.py:solve\_dae}: Noch \emph{vor} dem Aufruf von \texttt{IDAS} pr\"uft \texttt{solve\_dae} selbst, dass das gelieferte Starttupel das Residuum bereits bis auf \texttt{initial\_residual\_tolerance} erf\"ullt und \texttt{np.linalg.slogdet(matrix)[0] != 0} gilt --- inkonsistente Benutzereingaben $(\statevec{x}_0, \statevec{z}_0, \tdot{\statevec{x}}_0)$ werden also hart mit \texttt{ValueError} abgewiesen. Erst nach dieser Vorpr\"ufung verfeinert \texttt{IDAS} mit aktiviertem \texttt{calc\_ic=True} die Startwerte innerhalb der Zieltoleranzen.
 
 Drei strukturelle Ph\"anomene erfordern besondere Sorgfalt:
 \begin{enumerate}
-  \item \textbf{Faltstellen und Astwahl:} Bei $\tdot{y} = z$, $0 = z^2 + y - 1$ mit Start $(y_0, z_0) = (0, 1)$ sind beide \"Aste $z = \pm 1$ algebraisch zul\"assig; im Implizit-Euler-Schritt folgt $H(Z) = Z^2 + \hstep Z + y_n - 1 = 0$ mit ausl\"oschungsfreier Wurzel $Z = 2(1 - y_n)/\bigl(\hstep + \sqrt{\hstep^2 + 4(1 - y_n)}\bigr)$ (f\"ur $\hstep = 0{,}5$: $Z = 0{,}780776406$, $Y = 0{,}390388203$ gegen\"uber exaktem Ast $z(0{,}5)=0{,}75, y(0{,}5)=0{,}4375$). N\"ahert sich die Bahn $z \to 0$, verschwindet $g_z = 2z$, sodass die Regularit\"at bricht und eine rein engere Newton-Toleranz allein keine physikalische Astwahl ersetzt (wichtig f\"ur Kennlinienfalten wie bei Dioden in C21).
+  \item \textbf{Faltstellen und Astwahl (einschlie{\ss}lich Dioden in C21, LB-02):} Bei $\tdot{y} = z$, $0 = z^2 + y - 1$ mit Start $(y_0, z_0) = (0, 1)$ sind beide \"Aste $z = \pm 1$ algebraisch zul\"assig; im Implizit-Euler-Schritt folgt $H(Z) = Z^2 + \hstep Z + y_n - 1 = 0$ mit ausl\"oschungsfreier Wurzel $Z = 2(1 - y_n)/\bigl(\hstep + \sqrt{\hstep^2 + 4(1 - y_n)}\bigr)$ (f\"ur $\hstep = 0{,}5$: $Z = 0{,}780776406$, $Y = 0{,}390388203$ gegen\"uber exaktem Ast $z(0{,}5)=0{,}75, y(0{,}5)=0{,}4375$). N\"ahert sich die Bahn $z \to 0$, verschwindet $g_z = 2z$, sodass die Regularit\"at bricht und eine rein engere Newton-Toleranz allein keine physikalische Astwahl ersetzt. Genau dieses Verhalten tritt im elektrischen Schwingkreis ARGESIM~C21 (Leitbeispiel~LB-02, \texttt{c21\_state\_events.py}) auf: In der expliziten Shockley-DAE $F(b, u_d) = R_2 i + u_c - u_d + R_2 I_S(\mathrm{e}^{u_d/U_T} - 1) = 0$ verschwindet $\partial F/\partial u_d = -1 + R_2(I_S/U_T)\mathrm{e}^{u_d/U_T}$ an der Faltstelle $u_{d,*} = U_T\ln(U_T/(R_2 I_S)) = 0{,}306158\unit{V}$ ($b_{\mathrm{turn}} = 0{,}280158\unit{V}$); nur ged\"ampfte Newton-Iteration mit sauberem Aststart h\"alt die Bahn auf dem physikalischen Zweig.
   \item \textbf{Singul\"are St\"orung ($\epsilon\to 0$):} F\"ur das schnelle Sensor-Modell $\epsilon\tdot{z} = 1 - z$, $\tdot{u} = -u + z$ mit $(z(0), u(0)) = (0, 0)$ liefert $\epsilon > 0$ die exakte L\"osung $z_\epsilon(s) = 1 - \mathrm{e}^{-s/\epsilon}$ und $u_\epsilon(s) = 1 - \mathrm{e}^{-s} - \frac{\mathrm{e}^{-s} - \mathrm{e}^{-s/\epsilon}}{1/\epsilon - 1}$. Der DAE-Grenzwert $\epsilon = 0$ erzwingt sofort $z_* \equiv 1$ und $u_*(s) = 1 - \mathrm{e}^{-s}$ ($\abs{u_\epsilon - u_*} \le \epsilon/(1-\epsilon)$), erkl\"art aber den Startwert $z(0) = 0$ f\"ur \emph{inkonsistent} und entfernt die Anfangsschicht aus dem Modell.
   \item \textbf{Strukturelles Besetzungsmuster vs.\ numerischer Rang:} Das System $\tdot{x} = z_1$, $x + z_1 + z_2 = 0$, $z_1 + z_2 = 0$ hat in beiden algebraischen Zeilen Eintr\"age f\"ur $(z_1, z_2)$, aber die partielle Jacobi-Matrix $\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$ hat nur Rang~$1$! Erst Subtraktion legt $x = 0$ und Differenzieren $z_1 = \tdot{x} = 0$, $z_2 = 0$ frei. Eine strukturelle Indexanalyse (Pantelides) liefert nur Kandidaten --- im Arbeitsbereich ist stets der echte numerische Rang zu pr\"ufen.
 \end{enumerate}
@@ -74,7 +74,7 @@ Drei strukturelle Ph\"anomene erfordern besondere Sorgfalt:
 
 In einer ODE darf $\statevec{y}_0 \in \R^d$ beliebig gew\"ahlt werden. In einer DAE dagegen muss das Starttupel $(t_0, \statevec{x}_0, \tdot{\statevec{x}}_0, \statevec{z}_0)$ nicht nur $\statevec{F} = \zero$, sondern bei h\"oherem Index auch alle versteckten differenzierten Bindungen erf\"ullen. So fordert beim RC-Glied~\eqref{eq:II_4_rc_res} die Vorgabe $u_0 = 3\unit{V}$ ($\Usrc = 6\unit{V}, \Rres = 3\unit{k}\Omega, \Ccap = 2\unit{mF}$) zwingend $i_0 = (6 - 3)/3000 = 1\unit{mA}$ und $\tdot{u}_0 = i_0/\Ccap = 0{,}5\unit{V/s}$; ein willk\"urlich mitangegebener Strom $i_0 = 2\unit{mA}$ macht das Startproblem widerspr\"uchlich.
 
-Zur Berechnung konsistenter Startwerte $(\statevec{z}_0, \tdot{\statevec{x}}_0)$ bei fest vorgegebenen differenziellen Zust\"anden $\statevec{x}_0$ (entsprechend \texttt{IDACalcIC} in SUNDIALS \cite{hindmarsh2005sundials}) nutzt man ein \textbf{ged\"ampftes Newton-Verfahren mit Line Search}:
+Zur Berechnung konsistenter Startwerte $(\statevec{z}_0, \tdot{\statevec{x}}_0)$ bei fest vorgegebenen differenziellen Zust\"anden $\statevec{x}_0$ --- sei es im Vorlauf vor dem Aufruf von \texttt{solve\_dae} oder innerhalb eines \texttt{IDACalcIC}-Initialisierers \cite{hindmarsh2005sundials} --- nutzt man ein \textbf{ged\"ampftes Newton-Verfahren mit Line Search}:
 \begin{equation}
   \mat{J}_{\mathrm{aux}}(\statevec{w}^{(k)})\,\Delta\statevec{w}^{(k)} = -\statevec{F}\bigl(t_0, \statevec{x}_0, \statevec{w}^{(k)}\bigr), \qquad
   \statevec{w}^{(k+1)} = \statevec{w}^{(k)} + \sigma_k\,\Delta\statevec{w}^{(k)},
@@ -89,10 +89,12 @@ wobei $\statevec{w} = (\statevec{z}, \tdot{\statevec{x}})$ und der D\"ampfungsfa
 
 \label{sec:II_4_baumgarte_rattle}
 
-Ein starres ebenes Pendel der L\"ange $\ell$ und Masse $m$ in kartesischen Koordinaten $\statevec{q} = (x, y)\transpose$, $\statevec{v} = (v_x, v_y)\transpose$ lautet mit Multiplikator $\lambda$ (Einheit $\unit{N/m}$, Stabkraft $\abs{\lambda}\ell$):
+Ein starres ebenes Pendel der L\"ange $\ell$ und Masse $m$ in kartesischen Koordinaten $\statevec{q} = (x, y)\transpose$, $\statevec{v} = (v_x, v_y)\transpose$ lautet mit kraftskaliertem Multiplikator $\lambda$ (Einheit $\unit{N/m}$, Stabkraft $\abs{\lambda}\ell$) bzw.\ massennormiertem Multiplikator $\tilde{\lambda} = \lambda/m$ (Einheit $\unit{N/(kg\cdot m)} = \unit{s^{-2}}$, wie in \texttt{dae.py}, \texttt{rhs\_vertrag.cpp} und \aufgref{ex:II_1_3}):
 \begin{equation}
   \tdot{\statevec{q}} = \statevec{v}, \qquad
-  m\tdot{\statevec{v}} = m\statevec{a} - \lambda\statevec{q}, \qquad
+  m\tdot{\statevec{v}} = m\statevec{a} - \lambda\statevec{q}
+  \;\Longleftrightarrow\;
+  \tdot{\statevec{v}} = \statevec{a} - \tilde{\lambda}\statevec{q}, \qquad
   0 = g(\statevec{q}) := \tfrac{1}{2}\bigl(\statevec{q}\transpose\statevec{q} - \ell^2\bigr).
   \label{eq:II_4_pendel_index3}
 \end{equation}
@@ -100,11 +102,11 @@ Zweimaliges Differenzieren legt die versteckten Bindungen frei:
 \begin{align}
   \tdot{g} &= \statevec{q}\transpose\statevec{v} = 0
     &&\text{(Index~2: Geschwindigkeit tangential)}, \label{eq:II_4_pendel_vel}\\
-  \tddot{g} &= \statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a} - \frac{\lambda}{m}\,\statevec{q}\transpose\statevec{q} = 0
-    &&\text{(Index~1: bestimmt }\lambda = \frac{m}{\ell^2}(\statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a})\text{)}.
+  \tddot{g} &= \statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a} - \tilde{\lambda}\,\statevec{q}\transpose\statevec{q} = 0
+    &&\text{(Index~1: }\tilde{\lambda} = \frac{\lambda}{m} = \frac{\statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a}}{\ell^2}\text{)}.
   \label{eq:II_4_pendel_acc}
 \end{align}
-Nochmaliges Differenzieren liefert $\tdot{\lambda}$ (Differentiationsindex~$3$).
+Nochmaliges Differenzieren liefert $\tdot{\lambda}$ bzw.\ $\tdot{\tilde{\lambda}}$ (Differentiationsindex~$3$).
 
 Integriert man jedoch nur die Index-1-Gleichung $\tddot{g} = 0$, wachsen numerische Fehler an $g$ und $\tdot{g}$ ungebremst an (\emph{Constraint Drift}). Drei Verfahren beheben dies auf unterschiedliche Weise:
 \begin{enumerate}
@@ -122,7 +124,17 @@ Integriert man jedoch nur die Index-1-Gleichung $\tddot{g} = 0$, wachsen numeris
     \label{eq:II_4_baumgarte_jordan}
   \end{equation}
   Am Stabilit\"atsrand $\abs{R(-x)} = 1$ (f\"ur Vorw\"arts-Euler $x = 2$, f\"ur \texttt{RK4} $x_4 = 2{,}785293563\dots$) w\"achst der Jordan-Nebendiagonalterm $n\,x\,R'(-x)$ linear mit der Schrittzahl $n$! Man muss $T_{\mathrm{B}}$ daher fest und physikalisch passend (so dass $\hstep/T_{\mathrm{B}}$ klar im Inneren des Stabilit\"atsgebiets liegt) w\"ahlen --- niemals $T_{\mathrm{B}} = \hstep$ nach jedem adaptiven Schritt neu koppeln.
-  \item \textbf{Symplektisches \texttt{RATTLE}-Verfahren \cite{andersen1983rattle} (\texttt{dae.py:rattle\_circle\_step}):} Kombiniert St\"ormer--Verlet mit exakter geometrischer Projektion auf Positions- und Geschwindigkeitsebene. Ausgehend von einem zul\"assigen $(\statevec{q}_n, \statevec{v}_n)$ mit Einheitsnormale $\statevec{n} = \statevec{q}_n/\ell$:
+  \item \textbf{Symplektisches \texttt{RATTLE}-Verfahren \cite{andersen1983rattle} (\texttt{dae.py:rattle\_circle\_step}):} F\"ur ein allgemeines holonomes Mehrk\"orpersystem $\tdot{\statevec{q}} = \statevec{v}$, $\mat{M}\tdot{\statevec{v}} = \statevec{F}(\statevec{q}) - \conjac(\statevec{q})\transpose\statevec{\lambda}$ unter der Zwangsbedingung $\convec(\statevec{q}) = \zero$ ($\conjac = \partial\convec/\partial\statevec{q}$) entsteht \texttt{RATTLE} durch geschachtelte Komposition zweier symplektischer Euler-Halbschritte (St\"ormer--Verlet auf der Mannigfaltigkeit):
+  \begin{align}
+    \statevec{v}_{n+1/2} &= \statevec{v}_n + \frac{\hstep}{2}\mat{M}\inv\bigl(\statevec{F}(\statevec{q}_n) - \conjac(\statevec{q}_n)\transpose\statevec{\lambda}_n\bigr), &
+    \statevec{q}_{n+1} &= \statevec{q}_n + \hstep\,\statevec{v}_{n+1/2}, &
+    \convec(\statevec{q}_{n+1}) &= \zero, \label{eq:II_4_rattle_gen_q} \\
+    \statevec{v}_{n+1} &= \statevec{v}_{n+1/2} + \frac{\hstep}{2}\mat{M}\inv\bigl(\statevec{F}(\statevec{q}_{n+1}) - \conjac(\statevec{q}_{n+1})\transpose\statevec{\mu}_n\bigr), &
+    \conjac(\statevec{q}_{n+1})\,\statevec{v}_{n+1} &= \zero. \label{eq:II_4_rattle_gen_v}
+  \end{align}
+  Hierbei bestimmt die erste (nichtlineare) Gleichung~\eqref{eq:II_4_rattle_gen_q} den Positions-Multiplikator $\statevec{\lambda}_n$, sodass $\statevec{q}_{n+1}$ auf $\convec = \zero$ landet; die zweite Gleichung~\eqref{eq:II_4_rattle_gen_v} ist linear in $\statevec{\mu}_n$ und projiziert den Geschwindigkeitsvektor exakt in den Tangentialraum bei $\statevec{q}_{n+1}$ ($\conjac\mat{M}\inv\conjac\transpose\statevec{\mu}_n = \dots$). Durch die symmetrische Halbschritt-Struktur $(\statevec{q}_n, \statevec{v}_n) \mapsto (\statevec{q}_{n+1}, \statevec{v}_{n+1})$ ist die Schrittabbildung auf dem Kotangentialb\"undel $T^*\mathcal{M}$ exakt \textbf{symplektisch}, \textbf{zeitreversibel} (Negation von $\hstep$ f\"uhrt auf $(\statevec{q}_n, \statevec{v}_n)$ zur\"uck) und global von \textbf{zweiter Ordnung} $\bigO(\hstep^2)$.
+
+  F\"ur das ebene Pendel~\eqref{eq:II_4_pendel_index3} mit $\mat{M} = m\eye$, $\convec(\statevec{q}) = \frac{1}{2}(\statevec{q}\transpose\statevec{q} - \ell^2)$ und $\conjac(\statevec{q}) = \statevec{q}\transpose$ vereinfacht sich \glref{eq:II_4_rattle_gen_q} mit der Abk\"urzung $\statevec{a}_* = \statevec{q}_n + \hstep\statevec{v}_n + \frac{\hstep^2}{2}\statevec{a}_n$ und $\statevec{n} = \statevec{q}_n/\ell$ zu einer einzigen Quadratwurzel entlang $\statevec{n}$ (\texttt{rattle\_circle\_step}):
   \begin{align}
     \statevec{a}_* &= \statevec{q}_n + \hstep\statevec{v}_n + \frac{\hstep^2}{2}\statevec{a}_n, \qquad
     \statevec{b} = \statevec{a}_* - (\statevec{n}\transpose\statevec{a}_*)\statevec{n}, \qquad
@@ -132,10 +144,10 @@ Integriert man jedoch nur die Index-1-Gleichung $\tddot{g} = 0$, wachsen numeris
     \statevec{v}_{n+1} = \statevec{w} - \statevec{q}_{n+1}\,\frac{\statevec{q}_{n+1}\transpose\statevec{w}}{\statevec{q}_{n+1}\transpose\statevec{q}_{n+1}}.
     \label{eq:II_4_rattle_v}
   \end{align}
-  Hierbei h\"alt \glref{eq:II_4_rattle_q} den Ort bis auf Maschinenrundung auf dem Kreis (sofern der lokale Wurzelradikand $\ell^2 - \statevec{b}\transpose\statevec{b} > 0$ positiv bleibt, was in \texttt{rattle\_circle\_step} explizit gepr\"uft wird!), und \glref{eq:II_4_rattle_v} erzwingt exakt $\statevec{q}_{n+1}\transpose\statevec{v}_{n+1} = 0$. Gleichzeitig ist das Verfahren zeitreversibel (Vorw\"arts-R\"uckw\"arts-Test $+\hstep$ gefolgt von $-\hstep$) und symplektisch ohne s\"akularen Energiedrift. F\"ur den kraftfreien Rotor ($\abs{\statevec{v}}=\ell=1$) betr\"agt der akkumulierte Phasenfehler nach $n$ Schritten exakt $n\arcsin(\hstep) - n\hstep \le n\,\hstep^3/[6(1-\hstep^2)^{3/2}]$ ($0{,}00167421\unit{rad}$ bei $\hstep = 0{,}1\unit{s}$, $0{,}00041714\unit{rad}$ bei $\hstep = 0{,}05\unit{s}$).
+  Hierbei h\"alt \glref{eq:II_4_rattle_q} den Ort bis auf Maschinenrundung auf dem Kreis (sofern der lokale Wurzelradikand $\ell^2 - \statevec{b}\transpose\statevec{b} > 0$ positiv bleibt, was in \texttt{rattle\_circle\_step} explizit gepr\"uft wird!), und \glref{eq:II_4_rattle_v} erzwingt exakt $\statevec{q}_{n+1}\transpose\statevec{v}_{n+1} = 0$. F\"ur den kraftfreien Rotor ($\abs{\statevec{v}}=\ell=1$) betr\"agt der akkumulierte Phasenfehler nach $n$ Schritten exakt $n\arcsin(\hstep) - n\hstep \le n\,\hstep^3/[6(1-\hstep^2)^{3/2}]$ ($0{,}00167421\unit{rad}$ bei $\hstep = 0{,}1\unit{s}$, $0{,}00041714\unit{rad}$ bei $\hstep = 0{,}05\unit{s}$).
 \end{enumerate}
 
-Beim ARGESIM-Stiftpendel (\textbf{C07}) wechselt beim Kontakt mit dem Stift schlagartig die wirksame Fadenl\"ange $\ell$: Dies ist ein hybrides Ereignis (\kapref{ch:II_5}), bei dem der Ort stetig bleibt, die neue Tangentialgeschwindigkeit und konsistente Anfangsbeschleunigung (wie die Tiefpunktkontrolle $\tddot{g} = \statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\statevec{a}$ am Beispiel $a_y = -9{,}81$ mit Defekt $0{,}36 + 9{,}81 = 10{,}17\unit{m^2/s^2}$) aber neu berechnet werden m\"ussen.
+Beim ARGESIM-Stiftpendel (\textbf{C07}, Leitbeispiel~LB-04, \texttt{c07\_constrained\_pendulum.py}) wechselt beim Kontakt mit dem Stift bei $\varphi_p = -\pi/12$ schlagartig die wirksame Fadenl\"ange von $L_1 = 1{,}0\unit{m}$ auf $L_2 = L_1 - l_p = 0{,}3\unit{m}$: Dies ist ein hybrides Ereignis (\kapref{ch:II_5}), bei dem der Ort stetig bleibt, w\"ahrend f\"ur das verk\"urzte Pendel sofort die neue tangentiale Winkelgeschwindigkeit $\omega^+ = (L_1/L_2)\omega^- = \frac{10}{3}\omega^-$ (Drehimpulserhalt um den Stift) sowie der neue konsistente Multiplikator $\tilde{\lambda}^+ = (\statevec{v}^+\cdot\statevec{v}^+ + \statevec{q}_{\mathrm{rel}}\cdot\statevec{a})/L_2^2$ (so liefert am Tiefpunkt $v_x = 0{,}6\unit{m/s}$, $a_y = -9{,}81\unit{m/s^2}$ auf $L_1 = 1\unit{m}$ direkt $\tilde{\lambda} = 0{,}36 + 9{,}81 = 10{,}17\unit{s^{-2}}$) neu initialisiert werden m\"ussen, bevor \texttt{RATTLE} oder \texttt{solve\_dae} im neuen Modus fortf\"ahrt.
 
 \subsection{Kartesische Seil-DAE am Kranmodell C13: Indexreduktion, Projektion und Invariante}
 \label{subsec:II_4_c13_dae}
@@ -210,10 +222,10 @@ Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\
   \]
   Pr\"ufung: $\statevec{q}_0\transpose\statevec{q}_0 = \tfrac{1}{2} + \tfrac{1}{2} = 1\unit{m^2}$ und $\statevec{q}_0\transpose\statevec{v}_0 = \tfrac{1}{2} - \tfrac{1}{2} = 0$. Aus \glref{eq:II_4_pendel_acc} folgt der konsistente Multiplikator $\lambda_0$ und damit die Startbeschleunigung:
   \begin{align*}
-    \lambda_0 &= \frac{1}{\ell^2}\bigl(\statevec{v}_0\transpose\statevec{v}_0 + \statevec{q}_0\transpose\statevec{a}\bigr)
+    \tilde{\lambda}_0 &= \frac{\lambda_0}{m} = \frac{1}{\ell^2}\bigl(\statevec{v}_0\transpose\statevec{v}_0 + \statevec{q}_0\transpose\statevec{a}\bigr)
     = 1{,}0^2 + \left(-\frac{\sqrt{2}}{2}\right)(-9{,}81)
-    = 1 + 6{,}936718 = 7{,}936718\unit{N/m}, \\
-    \tdot{\statevec{v}}_0 &= \statevec{a} - \lambda_0\statevec{q}_0
+    = 1 + 6{,}936718 = 7{,}936718\unit{N/(kg\cdot m)}, \\
+    \tdot{\statevec{v}}_0 &= \statevec{a} - \tilde{\lambda}_0\statevec{q}_0
     = \begin{pmatrix} 0 \\ -9{,}81 \end{pmatrix} - 7{,}936718 \begin{pmatrix} 0{,}707107 \\ -0{,}707107 \end{pmatrix}
     = \begin{pmatrix} -5{,}612107 \\ -4{,}197893 \end{pmatrix}\unit{m/s^2}.
   \end{align*}
@@ -254,7 +266,7 @@ Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\
     \item \textbf{Ged\"ampfte Line Search:} Setze $\sigma \leftarrow 1$; f\"ur $m = 0, \dots, L_{\max}$: pr\"ufe $\statevec{w}_{\mathrm{cand}} = \statevec{w} + \sigma\,\Delta\statevec{w}$; falls $\normt{\statevec{F}(t_0, \statevec{x}_0, \statevec{w}_{\mathrm{cand}})}{\infty} < (1 - 10^{-4}\sigma)\normt{\res}{\infty}$: akzeptiere $\statevec{w} \leftarrow \statevec{w}_{\mathrm{cand}}$ und beende Line Search; sonst $\sigma \leftarrow \sigma/2$.
     \item Falls keine D\"ampfung gen\"ugt: Abbruch (inkonsistente Vorgabe $\statevec{x}_0$).
   \end{enumerate}
-  \item \textbf{Zeitschritt (BDF/IDAS):} Auf Gitter $t_{n+1} = t_n + \hstep$ ersetze $\tdot{\statevec{x}} = \alpha\statevec{x} + \statevec{\beta}_n$, l\"ose $\statevec{F}(t_{n+1}, \statevec{x}, \alpha\statevec{x}+\statevec{\beta}_n, \statevec{z}) = \zero$ mittels Newton-Matrix $\statevec{F}_{\statevec{y}} + \alpha\statevec{F}_{\tdot{\statevec{y}}}$.
+  \item \textbf{Zeitschritt (BDF-$k$/IDAS):} Auf Gitter $t_{n+1} = t_n + \hstep$ bilde den Extrapolationspr\"adiktor $\statevec{x}^{(0)} = \statevec{x}^{\mathrm{pred}}$, $\statevec{z}^{(0)} = \statevec{z}^{\mathrm{pred}}$ und den BDF-Verlaufsterm $\statevec{\beta}_n = \sum_{j=1}^k (\alpha_j/\hstep)\statevec{x}_{n+1-j}$, sodass $\tdot{\statevec{x}} = \alpha\statevec{x} + \statevec{\beta}_n$ ($\alpha = \alpha_0/\hstep$). L\"ose $\statevec{F}(t_{n+1}, \statevec{x}, \alpha\statevec{x}+\statevec{\beta}_n, \statevec{z}) = \zero$ mittels vereinfachter Newton-Iteration~\eqref{eq:II_4_dae_newton_mat} ($\statevec{F}_{\statevec{y}} + \alpha\statevec{F}_{\tdot{\statevec{y}}}$) und pr\"ufe den mit $(\atol, \rtol)$ gewichteten RMS-Schrittfehler gegen~$1$.
 \end{enumerate}
 \end{algorithmus}
 
@@ -368,12 +380,12 @@ F\"ur das RC-Glied~\eqref{eq:II_4_rc_res} mit $\Usrc = 5\unit{V}$, $\Rres = 2000
 \loesungsverweis{sol:II_4_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Ged\"ampftes Newton-Verfahren an einer Faltstelle}
+\begin{aufgabe}[Basis]{Ged\"ampftes Newton-Verfahren und singul\"arer Startpunkt}
 \label{ex:II_4_2}
 Zur Initialisierung des algebraischen Zweigs $g(z) = z^2 - 1 = 0$ (positiver Ast $z_* = +1$) starte der L\"oser bei $z^{(0)} = 0{,}25$.
 \begin{enumerate}[label=\alph*)]
-  \item F\"uhren Sie einen unged\"ampften Newton-Schritt ($\sigma = 1$) sowie eine Armijo-Halbierung ($\sigma = 0{,}5$) von Hand durch und vergleichen Sie die Betr\"age $\abs{g(z^{(1)})}$.
-  \item Warum scheitert das Newton-Verfahren bei Startwert $z^{(0)} = 0$?
+  \item F\"uhren Sie einen unged\"ampften Newton-Schritt ($\sigma = 1$) sowie eine Armijo-Halbierung ($\sigma = 0{,}5$) bez\"uglich der G\"utefunktion $\phi(z) = \abs{g(z)}$ (Anforderung $\abs{g(z^{(1)})} < (1 - 10^{-4}\sigma)\abs{g(z^{(0)})}$) von Hand durch und vergleichen Sie die Residuen.
+  \item Warum scheitert das Newton-Verfahren bei Startwert $z^{(0)} = 0$, und weshalb handelt es sich bei $g(z) = z^2 - 1 = 0$ dort nicht um eine Faltbifurkation?
 \end{enumerate}
 \loesungsverweis{sol:II_4_2}
 \end{aufgabe}

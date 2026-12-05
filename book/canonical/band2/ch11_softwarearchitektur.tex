@@ -27,7 +27,7 @@ Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwort
   \item \textbf{Experiment- und Verifikationsschicht (\texttt{argesim\_benchmarks/\allowbreak experiments/}, \texttt{labs/}, \texttt{tests/}):} Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren Messl\"aufen mit SHA-256-Spurverfolgung.
 \end{enumerate}
 
-Der einheitliche Einstiegspunkt \texttt{solve\_ivp(problem, method, options=..., defaults=...)} in \texttt{argesim\_benchmarks/runtime.py} entkoppelt beide Welten: \texttt{normalise\_solver\_name} l\"ost kanonische Namen und Aliase auf (z.\,B.\ \texttt{"eqss"} $\to$ \texttt{"eliqss1"}, \texttt{"liqss\_bdf"} $\to$ \texttt{"liqss-bdf"}), w\"ahrend \texttt{\_configured\_options} erlaubte Optionen streng pr\"uft und Tippfehler sofort mit \texttt{TypeError} abweist statt sie stillschweigend zu ignorieren. Kontinuierliche Segmentl\"aufe lassen sich \"uber \texttt{merge\_integration\_results} st\"uckweise zusammenf\"ugen, ohne Grenzpunkte doppelt zu z\"ahlen.
+Der einheitliche Einstiegspunkt \texttt{solve\_ivp(problem, method, options=..., defaults=...)} in \texttt{argesim\_benchmarks/runtime.py} entkoppelt beide Welten: \texttt{normalise\_solver\_name} l\"ost kanonische Namen und Aliase auf (z.\,B.\ \texttt{\textquotedbl{}eqss\textquotedbl{}} $\to$ \texttt{\textquotedbl{}eliqss1\textquotedbl{}}, \texttt{\textquotedbl{}liqss\_bdf\textquotedbl{}} $\to$ \texttt{\textquotedbl{}liqss-bdf\textquotedbl{}}), w\"ahrend \texttt{\_configured\_options} erlaubte Optionen streng pr\"uft und Tippfehler sofort mit \texttt{TypeError} abweist statt sie stillschweigend zu ignorieren. Kontinuierliche Segmentl\"aufe lassen sich \"uber \texttt{merge\_integration\_results} st\"uckweise zusammenf\"ugen, ohne Grenzpunkte doppelt zu z\"ahlen.
 
 % =============================================================================
 \section{Zustandslose vs.\ zustandsbehaftete RHS-Vertr\"age}
@@ -85,8 +85,8 @@ In leistungskritischen C++20-Kernels (\texttt{argesim\_benchmarks/\allowbreak ke
   \[
     \texttt{void rhs(double t, std::span<const double> y, std::span<double> rate);}
   \]
-  Damit verhindert das Typsystem zur Compilezeit jede Ver\"anderung von \texttt{y}.
-  \item \textbf{Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ Heap-Allokationen stattfinden.
+  Damit verhindert das Typsystem zur Compilezeit Schreibzugriffe \emph{\"uber diese konkrete Sicht} auf \texttt{y} --- garantiert jedoch weder Aliasfreiheit (falls \texttt{rate} mit \texttt{y} \"uberlappt), noch Objektlebensdauer oder vollst\"andige Speichersicherheit au{\ss}erhalb der Sichtgrenzen.
+  \item \textbf{Operative Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen gew\"ohnlichen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit diagnostisch, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ gew\"ohnliche C++-\texttt{new}-Allokationen stattfinden. Direktes \texttt{malloc}, explizit ausgerichtete Allokationen (\texttt{std::aligned\_alloc}/\texttt{operator new(size\_t, std::align\_val\_t)}) oder sonstige Speicher- und Seiteneffekte f\"angt \texttt{AllocGuard} nicht ab; er liefert daher eine praxisnahe Laufzeitdiagnose, keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
 \end{itemize}
 
 \subsection{Praxisvertrag am Kranmodell C13: Zustandslose 5-Zustands-RHS vs.\ Reglerzustand}
@@ -132,7 +132,7 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
   \item \textbf{Zustandslose RHS:} $50$ akzeptierte, $10$ verworfene Schritte, $361$ Auswertungen, Endfehler $\abs{y_1(10) - \cos(10)} = 1{,}243\cdot 10^{-6}$.
   \item \textbf{Zustandsbehaftete Bug-RHS:} Da jeder akzeptierte und verworfene Schritt den Z\"ahler hochz\"ahlt, w\"achst der k\"unstliche D\"ampfungsterm unkontrolliert; der Solver unternimmt $1154$ akzeptierte Schritte ($6967$ Auswertungen) und endet bei $0{,}1322$ statt $\cos(10) \approx -0{,}8391$ --- ein Fehler von $0{,}9713$!
 \end{itemize}
-Dasselbe Vertragsprinzip gilt f\"ur den ged\"ampften \textbf{Feder-Masse-D\"ampfer} (Leitbeispiel~LB-01 aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, \texttt{federwagen.py}): Nur wenn die rechte Seite $\statevec{f}(t, (q, v)\transpose) = (v,\; (-kq - cv)/m)\transpose$ rein funktional und ohne Seiteneffekte ausgewertet wird, stimmt die nachlaufend gepr\"ufte Energiebilanz $E(t) + \int_0^t c v(s)^2\dd s = E(0)$ auch \"uber verworfene Adaptionsschritte hinweg bis auf die reine Diskretisierungstoleranz.
+Dasselbe Vertragsprinzip gilt f\"ur den \textbf{Feder-Masse-D\"ampfer} (Leitbeispiel~LB-01 aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}): F\"ur die ged\"ampfte Nominalvariante ($m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, Start $q_0 = 0{,}25\,\unit{m}$, $v_0 = -0{,}50\,\unit{m/s}$) ebenso wie f\"ur das unged\"ampfte Referenzmodell aus \texttt{labs/core\_bachelor/experiments/beispiele/federwagen.py} ($m = 1{,}0\,\unit{kg}$, $c = 0$, $k = 4{,}0\,\unit{N/m}$) liefert die zustandslose Rechte Seite $\statevec{f}(t, (q, v)\transpose) = (v,\; (-kq - cv)/m)\transpose$ bei jeder Wiederholung identische Steigungen, sodass die nachlaufend gepr\"ufte Energiebilanz $E(t) + \int_0^t c v(s)^2\dd s = E(0)$ auch \"uber verworfene Adaptionsschritte hinweg bis auf die reine Diskretisierungstoleranz erf\"ullt bleibt.
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
@@ -158,14 +158,19 @@ Betrachten wir $\tdot{y} = -y$, $y(0) = 1$ mit einem Zwei-Stufen-Heun-Versuch. D
 
 \medskip\noindent
 \textbf{Teil 2 --- Analytisches Endwertbudget f\"ur den Python/C++20-Vertragstest:}
-F\"ur das Referenzproblem $\tdot{y} = -2y$, $y(0) = 1$, $\tend = 1{,}0\unit{s}$ mit klassischem \texttt{rk4} und $\hstep = 0{,}01\unit{s}$ ($N = 100$ Schritte) lautet der Schrittfaktor $R_4(-2\hstep) = \sum_{j=0}^4 (-2\hstep)^j/j!$. Da $0 < R_4(-2\hstep) < e^{-2\hstep} < 1$, betr\"agt der Einzelschrittrest nach Taylor h\"ochstens $(2\hstep)^5 / 120$. Durch Teleskopieren von $a^N - b^N = \sum_{k=0}^{N-1} a^k b^{N-1-k}(a-b)$ mit $a,b \in (0,1)$ folgt die scharfe globale Fehlerschranke (zuz\"uglich $32\,\macheps$ Rundungsreserve je Schritt):
+F\"ur das Referenzproblem $\tdot{y} = -2y$, $y(0) = 1$, $\tend = 1{,}0\unit{s}$ mit klassischem \texttt{rk4} und $\hstep = 0{,}01\unit{s}$ ($N = 100$ Schritte) lautet der exakte Verst\"arkungsfaktor $a = \mathrm{e}^{-2\hstep}$ und der \texttt{RK4}-Schrittfaktor $b = R_4(-2\hstep) = \sum_{j=0}^4 (-2\hstep)^j/j!$. Warum d\"urfen wir den Einzelschrittrest direkt durch $(2\hstep)^5/120$ nach oben absch\"atzen? Die Potenzreihendifferenz lautet
 \[
-  \abs{y_N - e^{-2}} \le N\,\frac{(2\hstep)^5}{120} + 32 N\,\macheps
+  a - b = \mathrm{e}^{-2\hstep} - R_4(-2\hstep) = \sum_{k=5}^{\infty} \frac{(-2\hstep)^k}{k!}
+  = -\frac{(2\hstep)^5}{5!} + \frac{(2\hstep)^6}{6!} - \frac{(2\hstep)^7}{7!} + \cdots.
+\]
+F\"ur negative Abklingrate ($\lambda = -2 < 0$) und $0 < 2\hstep \le 6$ fallen die Betr\"age der Reihenglieder monoton (da $(2\hstep)/(k+1) \le 6/6 = 1$ f\"ur alle $k \ge 5$). Nach dem Leibniz-Kriterium f\"ur alternierende Reihen liegt die Summe zwischen ihrem ersten Glied und null --- hier wegen des Minuszeichens gilt $-{(2\hstep)^5}/{120} \le a - b < 0$ (also $b > a$, konkret $0 < a < b < 1$ f\"ur $2\hstep = 0{,}02$, mit Lagrangeschem Restglied $\abs{a - b} = \mathrm{e}^{-\xi}(2\hstep)^5/120 \le (2\hstep)^5/120$ f\"ur $\xi \in (0, 2\hstep)$). (Bei einer \emph{wachsenden} L\"osung mit $\lambda > 0$ w\"aren die Glieder alle positiv und die Schranke w\"urde verletzt.) Da $a, b \in (0, 1)$, ergibt das Teleskopieren der Differenz $a^N - b^N = \sum_{k=0}^{N-1} a^k b^{N-1-k}(a - b)$ mit $\abs{a^k b^{N-1-k}} < 1$ die Akkumulationsschranke $N\abs{a - b} \le N(2\hstep)^5/120$. F\"ur die unvermeidliche IEEE-754-Rundung in vier RK4-Stufen samt gewichteter Linearkombination und Restfehlerreserve setzen wir konservativ $32\,\macheps$ pro Schritt an (wobei pro Schritt h\"ochstens rund $15$--$20$ Grundoperationen anfallen und die Kontraktion $b < 1$ keine Verst\"arkung zul\"asst):
+\[
+  \abs{y_N - \mathrm{e}^{-2}} \le N\,\frac{(2\hstep)^5}{120} + 32 N\,\macheps
   = 100\,\frac{(0{,}02)^5}{120} + 3200\cdot 2^{-52}
   = \frac{3{,}2\cdot 10^{-7}}{120} + 7{,}11\cdot 10^{-13}
   \approx 2{,}67\cdot 10^{-9}.
 \]
-Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \approx 3{,}67\cdot 10^{-10} < 2{,}67\cdot 10^{-9}$) streng unterhalb des hergeleiteten Vertragsbudgets.
+Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - \mathrm{e}^{-2}| \approx 3{,}67\cdot 10^{-10} < 2{,}67\cdot 10^{-9}$) streng unterhalb des hergeleiteten Vertragsbudgets.
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -369,7 +374,7 @@ Eine Simulationsarchitektur trennt mathematisches Gesetz, numerischen L\"oser un
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben das Architekturprinzip \emph{Separation of Concerns} zwischen Modell, Solver, Hochleistungskernel und Experiment auf verbindliche Softwarevertr\"age abgebildet. Auf Python-Seite erzwingen \texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult} und \texttt{solve\_ivp} strikte Endlichkeits-, Dimensions- und Wertsemantik inklusive Negativproben; auf C++20-Seite garantiert \texttt{rhs\_vertrag.cpp} mit \texttt{std::span<const double>} und \texttt{AllocGuard} Null-Allokation bei \"uber $3{,}5\cdot 10^8$ Auswertungen pro Sekunde. Damit ist das Fundament gelegt, um im n\"achsten \kapref{ch:II_2} produktionstaugliche adaptive ODE-Schrittschleifen zu konstruieren.
+Wir haben das Architekturprinzip \emph{Separation of Concerns} zwischen Modell, Solver, Hochleistungskernel und Experiment auf verbindliche Softwarevertr\"age abgebildet. Auf Python-Seite erzwingen \texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult} und \texttt{solve\_ivp} strikte Endlichkeits-, Dimensions- und Wertsemantik inklusive Negativproben; auf C++20-Seite pr\"uft \texttt{rhs\_vertrag.cpp} mit \texttt{std::span<const double>} und der \texttt{AllocGuard}-Diagnose auf gew\"ohnliches \texttt{new} bei \"uber $3{,}5\cdot 10^8$ Auswertungen pro Sekunde. Damit ist das Fundament gelegt, um im n\"achsten \kapref{ch:II_2} produktionstaugliche adaptive ODE-Schrittschleifen zu konstruieren.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.1]
 
@@ -398,8 +403,8 @@ Ein unvorsichtiger Entwickler implementiert ein ged\"ampftes Federpendel mit ein
 In \texttt{rhs\_vertrag.cpp} lautet die Signatur des kartesischen Pendel-Residuums:
 \texttt{pendulum\_dae\_residual(double t, span<const double> y, span<const double> ydot, span<double> res)} mit $\statevec{y} = (x, y_{\mathrm{p}}, v_x, v_y, \lambda)\transpose$, $L = 1\unit{m}$, $g = 9{,}81\unit{m/s^2}$.
 \begin{enumerate}[label=\alph*)]
-  \item Bestimmen Sie f\"ur den Punkt $x = 0{,}6\unit{m}$, $y_{\mathrm{p}} = -0{,}8\unit{m}$ und Winkelgeschwindigkeit $\omega = 1{,}2\unit{rad/s}$ die konsistenten Komponenten $(v_x, v_y, \lambda)$ sowie $\tdot{\statevec{y}}$, sodass alle f\"unf Residuen verschwinden.
-  \item Erkl\"aren Sie, warum die \"Ubergabe von \texttt{std::span<const double>} zusammen mit \texttt{AllocGuard} sowohl \emph{const}-Invarianz als auch Echtzeit-Speichersicherheit garantiert.
+  \item Bestimmen Sie f\"ur den Punkt $x = 0{,}6\unit{m}$, $y_{\mathrm{p}} = -0{,}8\unit{m}$ und Winkelgeschwindigkeit $\omega = 1{,}2\unit{rad/s}$ die konsistenten Komponenten $(v_x, v_y, \lambda)$, zeigen Sie den Unterschied zwischen beliebigem $\dot{\lambda}$ im $5$-Komponenten-Residuum und dem differenzierten Konsistenzwert $\dot{\lambda}$ entlang einer glatten Bahn, und pr\"ufen Sie alle f\"unf Residuen.
+  \item Erkl\"aren Sie, welche Garantien die \"Ubergabe von \texttt{std::span<const double>} zusammen mit \texttt{AllocGuard} tats\"achlich liefert (Schreibschutz \"uber die Sicht, diagnostische Pr\"ufung gew\"ohnlicher \texttt{new}-Allokationen) --- und welche nicht (Aliasfreiheit, Lebensdauer, \texttt{malloc}/ausgerichtete Allokation oder harte WCET-/Speichersicherheit).
 \end{enumerate}
 \loesungsverweis{sol:II_1_3}
 \end{aufgabe}
@@ -408,8 +413,8 @@ In \texttt{rhs\_vertrag.cpp} lautet die Signatur des kartesischen Pendel-Residuu
 \label{ex:II_1_4}
 Ein Forschungsteam m\"ochte bei jedem akzeptierten \texttt{rk45}-Schritt das vollst\"andige Vektorfeld $\statevec{f}(t_n, \statevec{y}_n)$ und den lokalen Fehlersch\"atzer protokollieren, ohne den zustandslosen RHS-Vertrag zu verletzen.
 \begin{enumerate}[label=\alph*)]
-  \item Warum scheitert das direkte Anh\"angen an eine globale Liste innerhalb von \texttt{rhs(t, y)} bei einem adaptiven Solver?
-  \item Entwerfen Sie eine saubere Dekorator-/Observer-Architektur unter Nutzung des \texttt{\_stop\_after\_step}- bzw.\ Nachlauf-Musters, die bitgenau dieselbe RHS-Folge garantiert und zus\"atzlich deterministische Reproduzierbarkeit (\texttt{TraceabilityManifest}) sicherstellt.
+  \item Warum scheitert das direkte Anh\"angen an eine globale Liste innerhalb von \texttt{rhs(t, y)} bei einem adaptiven Solver, und weshalb gen\"ugen weder ein blo{\ss}er \texttt{(t, state)}-Observer noch eine nachtr\"agliche Neuauswertung?
+  \item Entwerfen Sie eine saubere Observer-/Diagnose-Architektur \"uber einen unver\"anderlichen Datensatz akzeptierter Schritte (mit zwischengespeicherter Endpunktableitung und eingebettetem Fehlersch\"atzer, sauber getrennt von reiner Lese-Protokollierung von Schrittversuchen), die bitgenau dieselbe RHS-Folge garantiert und deterministische Reproduzierbarkeit (\texttt{TraceabilityManifest}) sicherstellt.
 \end{enumerate}
 \loesungsverweis{sol:II_1_4}
 \end{aufgabe}

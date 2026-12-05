@@ -216,12 +216,19 @@ Die Taylor-Entwicklung der diskreten Evolutionsgleichung $f_i(\vec{x}+\vec{c}_i,
   \mathcal{O}(\varepsilon^1):\quad & (\partial_{t_1} + \vec{c}_i\cdot\nabla_1) f_i^{(0)} = -\frac{1}{\tauL} f_i^{(1)}, \\
   \mathcal{O}(\varepsilon^2):\quad & \partial_{t_2} f_i^{(0)} + \left(1 - \frac{1}{2\tauL}\right)(\partial_{t_1} + \vec{c}_i\cdot\nabla_1) f_i^{(1)} = -\frac{1}{\tauL} f_i^{(2)}.
 \end{align*}
-Der entscheidende Faktor $(1 - \frac{1}{2\tauL})$ entsteht durch Einsetzen von $-\frac{1}{\tauL}f_i^{(1)} = (\partial_{t_1}+\vec{c}_i\cdot\nabla_1)f_i^{(0)}$ in die quadratischen Terme $\frac{1}{2}(\partial_{t_1}+\vec{c}_i\cdot\nabla_1)^2 f_i^{(0)}$ der Taylor-Reihe. Summieren der $\mathcal{O}(\varepsilon^2)$-Gleichung gegen $c_{i\alpha}$ bringt wegen $\sum_i f_i^{(k)} c_{i\alpha} = 0$ ($k\ge 1$) den Nichtgleichgewichts-Spannungstensor $\Pi_{\alpha\beta}^{(1)} = \sum_i f_i^{(1)} c_{i\alpha} c_{i\beta}$ ins Spiel. Aus der $\mathcal{O}(\varepsilon^1)$-Gleichung erh\"alt man mit \glref{eq:II_11_iso4} bei kleinem $\mathrm{Ma}$ ($\mathcal{O}(u^3)$ vernachl\"assigt):
-\[
+Der entscheidende Faktor $(1 - \frac{1}{2\tauL})$ entsteht durch Einsetzen von $-\frac{1}{\tauL}f_i^{(1)} = (\partial_{t_1}+\vec{c}_i\cdot\nabla_1)f_i^{(0)}$ in die quadratischen Terme $\frac{1}{2}(\partial_{t_1}+\vec{c}_i\cdot\nabla_1)^2 f_i^{(0)}$ der Taylor-Reihe. Summieren der $\mathcal{O}(\varepsilon^1)$-Gleichung gegen $1$ und $c_{i\alpha}$ unter Ausnutzung von $\sum_i f_i^{(1)} = 0$, $\sum_i f_i^{(1)} c_{i\alpha} = 0$ sowie der Isotropie-Identit\"aten~\eqref{eq:II_11_iso4} liefert zun\"achst die Kontinuit\"ats- und Euler-Impulsgleichung auf der Zeitskala $t_1$:
+\begin{align*}
+  \partial_{t_1}\rho + \partial_{1,\gamma}(\rho u_\gamma) &= 0, \\
+  \partial_{t_1}(\rho u_\alpha) + \partial_{1,\gamma}\bigl(\rho u_\alpha u_\gamma + \csound^2\rho\,\delta_{\alpha\gamma}\bigr) &= 0.
+\end{align*}
+Summieren der $\mathcal{O}(\varepsilon^2)$-Gleichung gegen $c_{i\alpha}$ bringt den Nichtgleichgewichts-Spannungstensor $\Pi_{\alpha\beta}^{(1)} = \sum_i f_i^{(1)} c_{i\alpha} c_{i\beta}$ ins Spiel. Aus $\sum_i \feq{i} c_{i\alpha}c_{i\beta} = \csound^2\rho\,\delta_{\alpha\beta} + \rho u_\alpha u_\beta$ und dem dritten Gleichgewichtsmoment $\sum_i \feq{i} c_{i\alpha}c_{i\beta}c_{i\gamma} = \csound^2\rho(u_\alpha\delta_{\beta\gamma} + u_\beta\delta_{\alpha\gamma} + u_\gamma\delta_{\alpha\beta})$ folgt mit den beiden $\mathcal{O}(\varepsilon^1)$-Euler-Relationen bei kleinem $\mathrm{Ma}$ ($\mathcal{O}(u^3)$ vernachl\"assigt):
+\begin{align*}
   \Pi_{\alpha\beta}^{(1)}
-  = -\tauL \sum_i c_{i\alpha}c_{i\beta}(\partial_{t_1} + c_{i\gamma}\partial_{1,\gamma})\feq{i}
-  = -\tauL \csound^2 \rho \left(\partial_{1,\alpha} u_\beta + \partial_{1,\beta} u_\alpha\right).
-\]
+  &= -\tauL\Bigl[\partial_{t_1}\bigl(\csound^2\rho\,\delta_{\alpha\beta} + \rho u_\alpha u_\beta\bigr)
+    + \partial_{1,\gamma}\bigl(\csound^2\rho(u_\alpha\delta_{\beta\gamma} + u_\beta\delta_{\alpha\gamma} + u_\gamma\delta_{\alpha\beta})\bigr)\Bigr] \\
+  &= -\tauL \csound^2 \rho \left(\partial_{1,\alpha} u_\beta + \partial_{1,\beta} u_\alpha\right),
+\end{align*}
+da sich $-\csound^2\delta_{\alpha\beta}\partial_{1,\gamma}(\rho u_\gamma)$ sowie die quadratischen Advektionsterme aus $\partial_{t_1}(\rho u_\alpha u_\beta) = u_\alpha\partial_{t_1}(\rho u_\beta) + u_\beta\partial_{t_1}(\rho u_\alpha) - u_\alpha u_\beta\partial_{t_1}\rho$ exakt gegen die Produkt- und Druckgradiententerme der r\"aumlichen Divergenz wegheben.
 Multiplikation mit dem Vorfaktor $-(1 - \frac{1}{2\tauL})$ liefert im Impulssatz den viskosen Spannungstensor
 \[
   \sigma'_{\alpha\beta} = \rho \csound^2 \left(\tauL - \frac{1}{2}\right)\left(\partial_\alpha u_\beta + \partial_\beta u_\alpha\right),
@@ -277,7 +284,7 @@ Alternativ sitzen bei Zou-He die physikalischen R\"ander exakt auf den Randknote
   \rho = f_0 + f_1 + f_3 + 2\bigl(f_2 + f_5 + f_6\bigr).
   \label{eq:II_11_zouhe_rho}
 \end{equation}
-Durch Annahme eines Bounce-Back des \emph{Nichtgleichgewichtsanteils} normal zur Wand ($f_4 - \feq{4} = f_2 - \feq{2} \Rightarrow f_4 = f_2$ bei $u_y = 0$) sowie Abgleich der $x$-Impulsbilanz erh\"alt man nach \texttt{cavity\_d2q9.cpp}:
+Durch Annahme eines Bounce-Back des \emph{Nichtgleichgewichtsanteils} normal zur Wand ($f_4 - \feq{4} = f_2 - \feq{2} \Rightarrow f_4 = f_2$ bei $u_y = 0$) reduziert sich die $y$-Impulsbilanz $0 = (f_2 + f_5 + f_6) - (f_4 + f_7 + f_8)$ auf $f_7 + f_8 = f_5 + f_6$. Die $x$-Impulsbilanz $\rho\,U_{\mathrm{lid}} = (f_1 + f_5 + f_8) - (f_3 + f_6 + f_7)$ ergibt umgestellt $f_8 - f_7 = \rho\,U_{\mathrm{lid}} - (f_1 - f_3) - (f_5 - f_6)$; Addition bzw.\ Subtraktion mit $f_7 + f_8 = f_5 + f_6$ l\"ost die drei Unbekannten nach \texttt{cavity\_d2q9.cpp}:
 \begin{align}
   f_4 &= f_2, \label{eq:II_11_zouhe_f4} \\
   f_7 &= f_5 + \frac{1}{2}(f_1 - f_3) - \frac{1}{2}\,\rho\,U_{\mathrm{lid}}, \label{eq:II_11_zouhe_f7} \\

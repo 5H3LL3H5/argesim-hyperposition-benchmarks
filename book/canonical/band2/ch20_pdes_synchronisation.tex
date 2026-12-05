@@ -64,7 +64,13 @@ Darf ein QSS-LP seine vorausberechnete n\"achste Bandkontaktzeit $s_*$ direkt al
 \]
 \"andert, bleibt $d_{\mathrm{neu}}$ bei $s = 1/8$ im Band, \"uberschreitet aber bereits bei $s = 1/4$ f\"ur jedes $p \in \{1,2,3\}$ die Grenze~$1$ (f\"ur $p=3$ gilt $1/64 + 1 = 65/64 > 1$)! Ein Nachbar, dem zuvor $s = 1$ als sichere Pause versprochen wurde, h\"atte ein g\"ultiges Ereignis vor $s = 1/4$ \"ubersprungen.
 
-Ein strenger konservativer Lookahead muss also \emph{jeden} zul\"assigen unbekannten Eingang auf $[t, t+H]$ einh\"ullen. Sei $d_i = x_i - q_i$, die aktuelle Reserve $r_i = \dq_i - \abs{d_i(t^+)} > 0$ und gelte auf einem abgesicherten Horizont $H$ f\"ur alle zul\"assigen Eing\"ange fast \"uberall $\abs{d_i^{(p)}} \le B_p$. Taylor mit Integralrest liefert dann die garantierte H\"ulle
+Ein strenger konservativer Lookahead muss also \emph{jeden} zul\"assigen unbekannten Eingang auf $[t, t+H]$ einh\"ullen. Sei $d_i = x_i - q_i$, die aktuelle Reserve $r_i = \dq_i - \abs{d_i(t^+)} > 0$ und gelte auf einem abgesicherten Horizont $H$ f\"ur alle zul\"assigen Eing\"ange fast \"uberall $\abs{d_i^{(p)}} \le B_p$. Aus dem Satz von Taylor mit Integralrestglied
+\[
+  d_i(t + h) - d_i(t^+)
+  = \sum_{k=1}^{p-1}\frac{d_i^{(k)}(t^+)}{k!}\,h^k
+  + \int_t^{t+h} \frac{(t + h - s)^{p-1}}{(p - 1)!}\,d_i^{(p)}(s)\,\mathrm{d}s
+\]
+folgt unmittelbar die Restgliedabsch\"atzung $\abs{\int_t^{t+h}\cdots\,\mathrm{d}s} \le B_p \int_0^h \frac{u^{p-1}}{(p-1)!}\,\mathrm{d}u = \frac{B_p}{p!}\,h^p$ und per Dreiecksungleichung die garantierte H\"ulle:
 \begin{equation}
   \abs{d_i(t + h) - d_i(t)}
   \le E_p(h)
@@ -106,13 +112,14 @@ Kommt eine Anti-Nachricht $\antimsg$ bei einem Ziel-LP an (Methode \texttt{deliv
 
 Bei \emph{Aggressive Cancellation} sendet der LP alle Anti-Nachrichten zu abgerollten Ausgaben sofort beim Rollback. Bei \emph{Lazy Cancellation} \cite{lin1991lazy} h\"alt er sie in \texttt{lazy\_pending} zur\"uck und vergleicht beim Replay die neu erzeugten Ausgaben mit den alten (Ziel, Port, \texttt{HyperTime} inkl.\ Mikroschritt, Kausal-ID, Payload): Stimmen sie exakt \"uberein, wird die alte Nachricht weiterverwendet (\texttt{lazy\_hits}) und eine unn\"otige Rollback-Kaskade auf Nachbar-LPs vermieden! (Nur ge\"anderte oder entfallene Ausgaben senden beim Erreichen ihrer alten Zeit ihre Anti-Nachricht.)
 
-Wann bleibt eine kleine Randst\"orung $w(s)$ beim Replay eines QSS-Teilgebiets rein lokal, ohne Ausgangsw\"achter zu ver\"andern? Aus unserer QSS-PDES-Studie folgt f\"ur ein lineares Segment mit Eingangsmatrix $\mat{B}$ und $\norm{\mathrm{e}^{\mat{A}s}} \le K\,\mathrm{e}^{-\gamma s}$ per Variation der Konstanten:
+Wann bleibt eine kleine Randst\"orung $\statevec{w}(s)$ beim Replay eines QSS-Teilgebiets rein lokal, ohne Ausgangsw\"achter zu ver\"andern? Sei $\statevec{z}(t) = \statevec{x}_{\mathrm{neu}}(t) - \statevec{x}_{\mathrm{alt}}(t)$ die Differenz zwischen neu gerechneter und zuvor gespeicherter Teilgebiets-Trajektorie ab dem Straggler-Zeitpunkt $\tau$, und sei $\statevec{w}(s)$ die durch den nachgereichten Straggler verursachte Eingangs- bzw.\ Randst\"orung. F\"ur ein lineares Segment mit Eingangsmatrix $\mat{B}$ und $\norm{\mathrm{e}^{\mat{A}s}} \le K\,\mathrm{e}^{-\gamma s}$ ($\gamma > 0$) liefert die Variation der Konstanten $\statevec{z}(t) = \mathrm{e}^{\mat{A}(t-\tau)}\statevec{z}(\tau) + \int_\tau^t \mathrm{e}^{\mat{A}(t-s)}\mat{B}\statevec{w}(s)\,\mathrm{d}s$ die a-priori-Schranke
 \begin{equation}
   \norm{\statevec{z}(t)} \le K\,\mathrm{e}^{-\gamma(t-\tau)}\norm{\statevec{z}(\tau)}
-  + K\norm{\mat{B}}\frac{1 - \mathrm{e}^{-\gamma(t-\tau)}}{\gamma}\sup_s \norm{\statevec{w}(s)}.
+  + K\norm{\mat{B}}\frac{1 - \mathrm{e}^{-\gamma(t-\tau)}}{\gamma}\sup_{s \in [\tau, t]} \norm{\statevec{w}(s)}
+  =: \eta_y(t).
   \label{eq:II_10_local_rollback}
 \end{equation}
-Bleibt f\"ur jeden ausgabewirksamen W\"achter $g_\ell$ mit Abstand $m_\ell(s) = \abs{g_\ell(\statevec{y}_{\mathrm{alt}}(s))}$ die Schranke $\mathrm{Lip}(g_\ell)\,\eta_y(s) < m_\ell(s)$ erf\"ullt, wechselt kein W\"achter das Vorzeichen --- ein pauschales Verwerfen kleiner Randmeldungen unterhalb $\dq$ w\"are jedoch kausal falsch! Steht etwa ein Zustand nur $0{,}01\,\dq$ vor der Bandgrenze und eine versp\"atete Steigungs\"anderung von $0{,}2\,\dq/\unit{s}$ wirkt $0{,}1\,\unit{s}$ lang, betr\"agt die \"Anderung zwar nur $0{,}02\,\dq$, l\"ost aber dennoch einen zuvor fehlenden Schwellendurchtritt aus.
+Bezeichnet $\eta_y(s) \ge \norm{\statevec{z}(s)}$ diese obere Bahnschranke und bleibt f\"ur jeden ausgabewirksamen W\"achter $g_\ell$ mit Abstand $m_\ell(s) = \abs{g_\ell(\statevec{y}_{\mathrm{alt}}(s))}$ die Bedingung $\mathrm{Lip}(g_\ell)\,\eta_y(s) < m_\ell(s)$ erf\"ullt, wechselt kein W\"achter das Vorzeichen --- ein pauschales Verwerfen kleiner Randmeldungen unterhalb $\dq$ w\"are jedoch kausal falsch! Steht etwa ein Zustand nur $0{,}01\,\dq$ vor der Bandgrenze und eine versp\"atete Steigungs\"anderung von $0{,}2\,\dq/\unit{s}$ wirkt $0{,}1\,\unit{s}$ lang, betr\"agt die \"Anderung zwar nur $0{,}02\,\dq$, l\"ost aber dennoch einen zuvor fehlenden Schwellendurchtritt aus.
 
 F\"ur ein skalares lineares Messziel $Q_k = \mat{C}_k \statevec{x}$ folgt mit den \"Ubertragungsgewichten
 \begin{equation}
@@ -120,7 +127,15 @@ F\"ur ein skalares lineares Messziel $Q_k = \mat{C}_k \statevec{x}$ folgt mit de
   \abs{\Delta Q_k} \le \sum_j B_{kj}(T)\,d_j + E_{k,\text{\"ubrige}},
   \label{eq:II_10_band_budget}
 \end{equation}
-wie viel Bandbreite $d_j$ eine Schnittstelle maximal verbrauchen darf. Minimiert man die Gesamtzahl erwarteter Schwellenmeldungen $\sum_j V_j / d_j$ (mit Signal-Gesamtvariation $V_j > 0$) unter einer bindenden Zielreserve $\sum_j w_j d_j = b$ ($w_j = B_{kj}$), liefert der Lagrange-Ansatz
+wie viel Bandbreite $d_j$ eine Schnittstelle maximal verbrauchen darf. Minimiert man die Gesamtzahl erwarteter Schwellenmeldungen $\sum_j V_j / d_j$ (mit Signal-Gesamtvariation $V_j > 0$) unter einer bindenden Zielreserve $\sum_j w_j d_j = b$ ($w_j = B_{kj}$), bildet man die Lagrange-Funktion
+\[
+  \mathcal{L}(\statevec{d}, \mu) = \sum_j \frac{V_j}{d_j} + \mu\left(\sum_j w_j d_j - b\right),
+  \qquad
+  \pderiv{\mathcal{L}}{d_j} = -\frac{V_j}{d_j^2} + \mu w_j = 0
+  \;\Longrightarrow\;
+  d_j = \sqrt{\frac{V_j}{\mu w_j}}.
+\]
+Einsetzen in die Nebenbedingung $\sum_\ell w_\ell d_\ell = b$ liefert $\mu^{-1/2} = b / \sum_\ell \sqrt{V_\ell w_\ell}$ und damit die optimale Bandaufteilung
 \begin{equation}
   d_j = \frac{b\sqrt{V_j/w_j}}{\sum_\ell \sqrt{V_\ell w_\ell}},
   \label{eq:II_10_lagrange_bands}
@@ -250,6 +265,7 @@ print(f"Parity checksum={r_seq.checksum}, events={r_seq.telemetry.committed_even
 Man erkennt ehrlich den Preis des reinen Python-Referenzdesigns: Durch \texttt{copy.deepcopy} der Zustandscheckpoints und Historien kostet Time Warp im Einprozess-Testrahmen rund das $1{,}37$- bis $1{,}43$-Fache der sequenziellen L\"osung --- ein bewusstes Verifikationsdesign f\"ur Kausalit\"atspr\"ufungen in \texttt{labs/pdes\_partitionierung/}.
 
 \textbf{2. Reale C19R-Grundwasser- und CP1/C-Saiten-PDES-Studie (MPI, $65\times 33$ FV-Zellen, $65\,292$ QSS1-Ereignisse):}
+Im Leitbeispiel~7 (\texttt{c19\_groundwater.py}) injiziert eine Punktquelle bei $(0, 0)$ kontinuierlich Schadstoff in ein langsam str\"omendes Grundwasserfeld ($v_x = 10^{-5}\unit{m/s}$, isotrope Dispersion $D_x = D_y = 5\cdot 10^{-7}\unit{m^2/s}$). W\"ahrend die vom Rand weit entfernten Zellen vor der Ausbreitungsfront praktisch ruhen (hohe Ereignisersparnis durch QSS), wandert die steile Konzentrationsfahne exakt quer \"uber die vertikalen Schnittkanten der $p$ Gebietsstreifen, sodass Grenz-LPs hochfrequent miteinander koppeln:
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}rrrrrr@{}}

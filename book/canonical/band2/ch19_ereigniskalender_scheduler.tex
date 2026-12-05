@@ -84,13 +84,13 @@ Beim \textbf{$d$-\"aren Heap} besitzt jeder Knoten bis zu $d$ Kinder an den Indi
 Die \emph{Calendar Queue} nach Brown \cite{brown1988calendar} ahmt einen Schreibtischkalender mit $\nbuckets$ zyklischen Zeitf\"achern der Breite $\calwidth$ nach. Ein Ereignis zur Zeit $t$ f\"allt in die Epoche $\calepoch(t) = \lfloor t / \calwidth \rfloor$ und damit in den Ring-Bucket $\calepoch(t) \bmod \nbuckets$.
 \begin{itemize}
   \item Sind die Ereignisse gleichm\"a{\ss}ig mit mittlerer Belegung $\approx 1$ pro Bucket verteilt, treffen \texttt{push} und \texttt{pop} ihr Fach in $O(1)$.
-  \item Bei Abweichungen ($N > 2\nbuckets$ oder $N < \nbuckets/2$) verdoppelt bzw.\ halbiert \texttt{CalendarQueue} die Bucket-Zahl und sch\"atzt $\calwidth$ neu aus den mittleren Abst\"anden der n\"achsten $25$ Ereignisse (wobei Ausrei{\ss}er $> 3\times$ Mittelwert gefiltert werden, vgl.\ Dynamic Calendar Queue nach Oh und Ahn \cite{oh1999dcq}).
+  \item Bei Abweichungen ($N > 2\nbuckets$ oder $N < \nbuckets/2$) verdoppelt bzw.\ halbiert \texttt{CalendarQueue} die Bucket-Zahl und sch\"atzt $\calwidth$ neu aus den mittleren Abst\"anden der n\"achsten $25$ Ereignisse (wobei Ausrei{\ss}er $> 3\times$ Mittelwert gefiltert werden, vgl.\ Dynamic Calendar Queue nach Oh und Ahn \cite{oh1999dcq} sowie \algref{alg:II_9_calendar_resize}).
   \item \textbf{Die Gefahr bei multimodalen oder QSS-Verteilungen:} Springt der Zeitma{\ss}stab durch einen Quellsprung oder liegen viele Ereignisse auf einer Epoche und ein einzelnes weit in der Zukunft, scannt \texttt{\_find\_next\_slot} bis zu $\nbuckets$ leere F\"acher oder l\"ost ganze Serien von $O(N)$-Rehashes (\texttt{resizes}) aus. Zudem k\"onnen bei ung\"unstiger Fachbreite viele Eintr\"age im selben Bucket landen; deshalb verwaltet unsere Implementierung jeden Bucket als eigenen kleinen Min-Heap.
 \end{itemize}
 
 \subsection{\texttt{LadderQueue} nach Tang, Goh und Thng}
 
-Um die teuren globalen Umverteilungen der Calendar Queue zu vermeiden, f\"uhrten Tang, Goh und Thng \cite{tang2005ladder} die dreistufige \emph{Ladder Queue} ein:
+Um die teuren globalen Umverteilungen der Calendar Queue zu vermeiden, f\"uhrten Tang, Goh und Thng \cite{tang2005ladder} die dreistufige \emph{Ladder Queue} (\algref{alg:II_9_ladder_rung}) ein:
 \begin{enumerate}
   \item \textbf{\texttt{Top}:} Ein unsortierter \"Uberlaufbereich nimmt sp\"ate Ereignisse oberhalb des aktuellen Horizonts \texttt{\_top\_start} in $O(1)$ auf.
   \item \textbf{\texttt{Rungs} (Leitersprossen):} Eine Hierarchie lokaler Bucket-Arrays zerlegt nur das jeweils aktuell anstehende Zeitfenster rekursiv feiner, sobald ein Bucket mehr als \texttt{threshold} (Standard $32$) Ereignisse enth\"alt (begrenzt durch \texttt{max\_rungs = 8}).
@@ -127,7 +127,7 @@ Wir f\"ugen sechs Ereignisse $(t, \mathrm{ID})$ ein: $(0{,}4;\, A)$, $(0{,}8;\, 
 \]
 mit den gespeicherten Positionen $\mathrm{pos}[A]=0$, $\mathrm{pos}[B]=1$, $\mathrm{pos}[C]=2$, $\mathrm{pos}[D]=3$, $\mathrm{pos}[E]=4$, $\mathrm{pos}[F]=5$. (Pr\"ufung: Kinder von Index~$0$ sind $1,2$ mit $0{,}8, 0{,}5 \ge 0{,}4$; Kinder von $1$ sind $3,4$ mit $1{,}2, 0{,}9 \ge 0{,}8$; Kind von $2$ ist $5$ mit $0{,}7 \ge 0{,}5$.)
 \begin{itemize}
-  \item \emph{Vorziehen (\texttt{reschedule(D, 0.3)}):} Direktzugriff \"uber $\mathrm{pos}[D] = 3$ setzt Zeit von $D$ auf $0{,}3$. \texttt{sift\_up(3)} vergleicht mit Elternknoten $\lfloor (3-1)/2\rfloor = 1$ ($(0{,}8;B)$): Tausch, jetzt $\mathrm{pos}[D]=1, \mathrm{pos}[B]=3$. N\"achster Elternknoten $\lfloor 0/2 \rfloor = 0$ ($(0{,}4;A)$): Tausch, jetzt $\mathrm{pos}[D]=0, \mathrm{pos}[A]=1$. Ergebnis: $(0{,}3;D)$ steht an der Spitze nach nur $2$ Vergleichen, null Tombstones!
+  \item \emph{Vorziehen (\texttt{reschedule(D, 0.3)}):} Direktzugriff \"uber $\mathrm{pos}[D] = 3$ setzt Zeit von $D$ auf $0{,}3$. \texttt{sift\_up(3)} vergleicht mit Elternknoten $\lfloor (3-1)/2\rfloor = 1$ ($(0{,}8;B)$): Tausch, jetzt $\mathrm{pos}[D]=1, \mathrm{pos}[B]=3$. N\"achster Elternknoten $\lfloor (1-1)/2 \rfloor = 0$ ($(0{,}4;A)$): Tausch, jetzt $\mathrm{pos}[D]=0, \mathrm{pos}[A]=1$. Ergebnis: $(0{,}3;D)$ steht an der Spitze nach nur $2$ Vergleichen, null Tombstones!
   \item \emph{Stornieren (\texttt{cancel(C)}):} Direktzugriff $\mathrm{pos}[C] = 2$. Das letzte Element $(0{,}7;F)$ an Index~$5$ r\"uckt auf Index~$2$ ($\mathrm{pos}[F] \leftarrow 2$), die Array-L\"ange schrumpft auf $5$. Vergleich mit Elternknoten $0$ ($0{,}3 \le 0{,}7$) und einzigem Kind $5$ (nicht mehr vorhanden) bel\"asst $(0{,}7;F)$ an Index~$2$.
 \end{itemize}
 
@@ -140,6 +140,9 @@ Seien $\nbuckets = 4$ F\"acher mit Fachbreite $\calwidth = 0{,}5\,\unit{s}$ und 
   \item $t = 2{,}2$: $\calepoch = \lfloor 2{,}2/0{,}5 \rfloor = 4 \implies \mathrm{Bucket}\; 4 \bmod 4 = 0$!
 \end{itemize}
 Man erkennt den entscheidenden Epochen-Check: In Bucket~$0$ liegen sowohl $0{,}1$ ($\calepoch = 0$) als auch $2{,}2$ ($\calepoch = 4$). Bei $\calepoch_{\mathrm{cur}} = 0$ wird $0{,}1$ sofort entnommen (da $\calepoch(0{,}1) \le 0$), danach r\"uckt der Zeiger \"uber Bucket~$1$ ($0{,}7$) und Bucket~$2$ ($1{,}3$) vor. In Bucket~$3$ (leer) springt $\calepoch_{\mathrm{cur}}$ auf $4$, findet in Bucket~$0$ jetzt $2{,}2$ mit $\calepoch = 4 \le 4$ und entnimmt es im zweiten Umlauf!
+
+\textbf{3. Sprossen-Aufspaltung (\emph{Rung Spawning}) in der \texttt{LadderQueue}:}
+Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;\; 0{,}9;\; 1{,}0;\; 4{,}0\}$ in \texttt{Top}. Beim ersten \texttt{pop()} bildet \texttt{\_refill\_bottom} Sprosse~$1$ auf $[\mathrm{lo}, \mathrm{hi}] = [0{,}1;\, 4{,}0]$ mit $\mathrm{span} = 3{,}9$, $\nbuckets = 6$ und Breite $\calwidth_1 = 3{,}9/(6-1) = 0{,}78$ (oberer Horizont $\mathrm{top\_start} = 0{,}1 + 6\cdot 0{,}78 = 4{,}78$). Bucket~$0$ ($[0{,}1;\, 0{,}88)$) enth\"alt drei Eintr\"age $\{0{,}1;\, 0{,}2;\, 0{,}8\} > \mathrm{threshold}$, Bucket~$1$ ($[0{,}88;\, 1{,}66)$) h\"alt $\{0{,}9;\, 1{,}0\}$ und Bucket~$5$ h\"alt $\{4{,}0\}$. Statt die fernen Eintr\"age anzufassen, teilt \texttt{LadderQueue} nur Bucket~$0$ in Sprosse~$2$ auf $[0{,}1;\, 0{,}8]$ mit $\nbuckets = \max(4, 3) = 4$ und $\calwidth_2 = 0{,}7/3 \approx 0{,}233333$: Sub-Bucket~$0$ ($[0{,}1;\, 0{,}3333)$) erh\"alt $\{0{,}1;\, 0{,}2\} \le 2$, wird direkt als \texttt{Bottom}-Min-Heap geordnet und liefert $0{,}1$ (w\"ahrend $\{4{,}0\}$ unangetastet auf Sprosse~$1$ verbleibt; $\mathrm{resizes} = 2$).
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -155,6 +158,30 @@ Man erkennt den entscheidenden Epochen-Check: In Bucket~$0$ liegen sowohl $0{,}1
   \item \textbf{Schl\"ussel-Update:} Setze $\mathrm{node}[h].\mathrm{time} \leftarrow t_{\mathrm{neu}}$, $\mathrm{node}[h].\mathrm{prio} \leftarrow p_{\mathrm{neu}}$, $\mathrm{node}[h].\mathrm{seq} \leftarrow \mathrm{next\_seq}()$.
   \item \textbf{Aufstieg (\texttt{sift\_up}):} Lese $i \leftarrow \mathrm{pos}[h]$. Solange $i > 0$ und $\mathrm{key}(i) < \mathrm{key}(\lfloor(i-1)/d\rfloor)$, tausche mit Elternknoten, aktualisiere $\mathrm{pos}$ beider Handles und setze $i \leftarrow \lfloor(i-1)/d\rfloor$.
   \item \textbf{Abstieg (\texttt{sift\_down}):} Lese $i \leftarrow \mathrm{pos}[h]$. Solange erstes Kind $c_0 = d\cdot i + 1 < N$, bestimme kleinstes Kind $c_* = \arg\min_{c_0 \le c < \min(N, c_0+d)} \mathrm{key}(c)$. Falls $\mathrm{key}(c_*) < \mathrm{key}(i)$, tausche $i \leftrightarrow c_*$, aktualisiere $\mathrm{pos}$ und setze $i \leftarrow c_*$; sonst brich ab.
+\end{enumerate}
+\end{algorithmus}
+
+\begin{algorithmus}[Breitensch\"atzung und Re-Sizing in \texttt{CalendarQueue}]
+\label{alg:II_9_calendar_resize}
+\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, neue Bucketzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ (nach $N > 2\nbuckets \Rightarrow 2\nbuckets$, $N < \nbuckets/2 \Rightarrow \nbuckets/2$ oder Tombstone-Kompaktifizierung).
+\begin{enumerate}
+  \item \textbf{Stichprobe:} Extrahiere die $m = \min(N, 25)$ kleinsten Makrozeiten $t_{(0)} \le \dots \le t_{(m-1)}$ aus $\mathcal{A}$.
+  \item \textbf{Ausrei{\ss}er-Filter:} Bilde positive Abst\"ande $\mathcal{D} = \{d_k = t_{(k+1)} - t_{(k)} > 0\}$. Falls $\mathcal{D} \neq \emptyset$, berechne $\bar{d} = \mathrm{mean}(\mathcal{D})$ und setze die neue Fachbreite $\calwidth' = \mathrm{mean}\{d \in \mathcal{D} : d \le 3\bar{d}\}$ (sonst $\calwidth' \leftarrow \bar{d}$ bzw.\ $1{,}0$).
+  \item \textbf{Re-Hashing:} Allokiere $\nbuckets'$ leere Bucket-Heaps, f\"uge jeden aktiven Eintrag $e \in \mathcal{A}$ in Bucket $\lfloor t_e / \calwidth' \rfloor \bmod \nbuckets'$ ein und setze $\calepoch_{\mathrm{cur}} \leftarrow \min_{e \in \mathcal{A}} \lfloor t_e / \calwidth' \rfloor$.
+\end{enumerate}
+\end{algorithmus}
+
+\begin{algorithmus}[Sprossenerzeugung und Promotion in \texttt{LadderQueue}]
+\label{alg:II_9_ladder_rung}
+\textbf{Eingabe:} \texttt{Top}-Liste, Sprossen-Stapel $\mathrm{Rungs}$, \texttt{Bottom}-Min-Heap, Schwelle $\mathrm{threshold}$, Max-Sprossen $R_{\max}$.
+\begin{enumerate}
+  \item \textbf{\texttt{push(e)}:} Liegt $t_e \ge \mathrm{top\_start}$, h\"ange $e$ in $O(1)$ an \texttt{Top} an. Sonst suche die erste Sprosse $r$ mit $t_e \ge r.\mathrm{start}$ und Bucket-Index $b \ge r.\mathrm{cur}$ und schiebe $e$ dort ein; liegt $t_e$ vor allen Sprossen, f\"uge in \texttt{Bottom} ein (und spalte \texttt{Bottom} bei Gr\"o{\ss}e $\ge 2\,\mathrm{threshold}$ in eine neue Untersprosse bzw.\ nach \texttt{Top}).
+  \item \textbf{\texttt{\_refill\_bottom()} bei leerem \texttt{Bottom}:} Solange \texttt{Rungs} nicht leer ist, nimm den n\"achsten nichtleeren Bucket $B$ der obersten Sprosse (und verwerfe Tombstones):
+  \begin{enumerate}
+    \item Ist $\abs{B} \le \mathrm{threshold}$ oder $\abs{\mathrm{Rungs}} \ge R_{\max}$, wende \texttt{heapify(B)} an und setze $\texttt{Bottom} \leftarrow B$.
+    \item Sonst bilde eine neue Untersprosse mit $[\mathrm{lo}, \mathrm{hi}] = [\min B, \max B]$, $\nbuckets = \max(4, \min(\nbuckets_{\max}, \abs{B}))$ und $\calwidth = (\mathrm{hi} - \mathrm{lo})/(\nbuckets - 1)$, verteile $B$ darauf und iteriere.
+  \end{enumerate}
+  \item \textbf{Promotion aus \texttt{Top}:} Ist \texttt{Rungs} ersch\"opft, \"uberf\"uhre alle lebenden Eintr\"age aus \texttt{Top} bei $\abs{\mathrm{Top}} \le \mathrm{threshold}$ direkt in \texttt{Bottom}, sonst erzeuge daraus die erste Sprosse und setze $\mathrm{top\_start} \leftarrow \mathrm{lo} + \nbuckets\cdot\calwidth$.
 \end{enumerate}
 \end{algorithmus}
 
@@ -246,6 +273,8 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
 \noindent{\footnotesize Exakte C++20-Durchs\"atze in $\unit{Ops/s}$: \texttt{DaryHeap4} $7\,953\,695$, \texttt{BucketCalendar} $7\,773\,604$, \texttt{IndexedHeap} $7\,161\,231$, \texttt{BinaryHeap} $6\,080\,184$, \texttt{CalendarQueue} $5\,180\,226$.}
 
 \textbf{2. Profil-Realit\"atscheck aus der CP2-Kavit\"at ($257 \times 257$):} In einem vollst\"andigen \texttt{QSS3}/\texttt{QSS4}-Anlaufprofil entfallen lediglich $0{,}029\text{--}0{,}037\,\%$ (rund $0{,}04\,\%$) der gesamten CPU-Zeit auf das Herausziehen des Kalenderminimums, w\"ahrend $25\text{--}27\,\%$ in der Kandidatenberechnung, $25\text{--}28\,\%$ in Polynom-Verschiebungen und $37\text{--}43\,\%$ in den Taylor-Koeffizienten (inkl.\ Poisson-L\"osung) verbraucht werden. Selbst ein unendlich schneller $O(0)$-Kalender k\"onnte diese Rechnung nach Amdahl h\"ochstens um $1 / (1 - 0{,}0004) = 1{,}0004$ beschleunigen! Erst bei extrem sp\"arlich gekoppelten Systemen mit sehr billigen lokalen \"Uberg\"angen (DES-Warteschlangennetze wie C02/C20/C22) dominiert der Kalender direkt.
+
+\textbf{3. Leitbeispiel~9 (ARGESIM-DES-Benchmarks C02, C20 und C22):} Im Gegensatz zur Kavit\"at ohne nennenswerten Kalenderanteil schlagen reale diskrete Warteschlangen- und Fertigungsmodelle unmittelbar auf den Scheduler durch. So verarbeitet etwa das mehrserverige Warteschlangenmodell \texttt{c22\_queuing\_policies.py} im gro{\ss}en stochastischen Grundlauf (\texttt{BaseDevsSystem}, $5000$ Entit\"aten) exakt $15\,000$ kausal geordnete Ank\"unfte, Bedienstarts und Abg\"ange ($1{,}15\,\unit{s}$ im reinen Python-\texttt{DesScheduler}); im Ungeduldsszenario \texttt{RenegingSystem} ($100$ Entit\"aten) fallen durch abbrechende Geduldstimer bereits $1874$ geordnete Ereignisse inkl.\ zahlreicher Stornierungen an, w\"ahrend das gerichtete F\"ordernetz \texttt{c20\_complex\_production.py} ($5000$ Auftr\"age, \texttt{wip\_limit = 30}) und der flexible Transport C02 s\"amtliche Transfers \"uber einen gemeinsamen Kausalkalender synchronisieren. Genau f\"ur solche DES-Lasten mit hoher Stornierungs- und Umplanungsrate entscheidet die Wahl zwischen \texttt{LadderQueue} (Python), \texttt{IndexedHeap} (Stornierungsfreiheit) und \texttt{DaryHeap4} (C++20-Durchsatz) unmittelbar \"uber die Laufzeit (vgl.~\volref[Abschn.~III.3]{III}{subsec:III_3_des_benchmarks}).
 \end{laborbox}
 
 % =============================================================================

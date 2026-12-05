@@ -128,7 +128,7 @@
 F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \begin{enumerate}[label=\alph*)]
   \item \emph{Relatives \texttt{QSS1}:} $\dq = \max(0{,}1,\, 0{,}1\cdot 50) = 5$. Start mit $q_0 = 50$, Steigung $v_0 = -2\cdot 50 = -100$. Schwelle bei $x = 45$ nach $t_1 = 5/100 = 0{,}05\,\unit{s}$ mit $x(t_1) = 45$.
-  \item \emph{\texttt{CQSS1} (zentrierte Gitterzellen $[45, 50)$ und $[50, 55)$):} Der Startpunkt $x(0) = 50$ l\"auft wegen $\tdot{x} < 0$ in das untere Intervall $[45, 50)$ ein; als erster quantisierter Zellwert wird dessen unterer Rand bzw.\ Intervallzentrum gew\"ahlt --- bei unterer Schwelle $45$ gilt $q_0 = 47{,}5$ (Zellmitte $[45,50)$) bzw.\ $45$ (unterer Rand): mit Zellmitte $q_0 = 47{,}5$ ist $v_0 = -95$, Rand $45$ bei $t_1 = 5/95 \approx 0{,}05263\,\unit{s}$, $x(t_1) = 45$; mit unterem Rand $q_0 = 45$ ist $v_0 = -90$, Rand $45$ bei $t_1 = 5/90 \approx 0{,}05556\,\unit{s}$.
+  \item \emph{\texttt{CQSS1} (halboffene Gitterzellen $[k\,\dq,\, (k+1)\,\dq)$ nach \glref{eq:II_8_cqss}):} Bei $x(0) = 50$ liefert $k = \lfloor 50/5 \rfloor = 10$ zun\"achst das Intervall $[50, 55)$ mit Mittelpunkt $q = 52{,}5$; wegen $\tdot{x} < 0$ \"uberschreitet die Bahn jedoch unmittelbar bei $t = 0^+$ die Zellwand $50$ in die Zelle $[45, 50)$ mit eindeutig bestimmter Zellmitte $q_0 = 47{,}5$. Mit Steigung $v_0 = -2\cdot 47{,}5 = -95$ erreicht $x$ den unteren Rand $45$ bei $t_1 = 5/95 \approx 0{,}05263\,\unit{s}$ ($x(t_1) = 45$).
   \item \emph{\texttt{BQSS1} mit unterem Gitterziel $q_0 = 45$:} Hier wird $q_0 = 45$ vorgegriffen ($|45 - 50| = 5 \le \dq$), was $\tdot{x} = -2\cdot 45 = -90$ ergibt. Der Zustand erreicht das Ziel $x(t_1) = 45$ zum Zeitpunkt $t_1 = (50 - 45)/90 = 1/18\,\unit{s} \approx 0{,}05556\,\unit{s}$.
 \end{enumerate}
 

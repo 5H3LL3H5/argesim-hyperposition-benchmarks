@@ -63,8 +63,8 @@ Auch Band~II verbindet organisch die aus Band~I vertraute Progression vom physik
     LB-01 & Feder-Masse-D\"ampfer & Zustandsmutations-Vertragsbruch (\kapref{ch:II_1}), adaptive Puls-Schrittsteuerung und Hermite-Ausgabe (\kapref{ch:II_2}), QSS1--QSS4 (\kapref{ch:II_7}) \\
     LB-02 & Elektrischer Schwingkreis / C21 & Modifizierte Newton-Konvergenz und ESDIRK32 (\kapref{ch:II_3}), Dioden-Astfortsetzung (\kapref{ch:II_4}), steifes LIQSS (\kapref{ch:II_8}) \\
     LB-03 & Chemische Reaktionen (C01) & Steife Jacobians, BDF/Radau-Vergleich (\kapref{ch:II_3}), steife QSS-Verfahren (\kapref{ch:II_8}) \\
-    LB-04 & Mechanisches / Stiftpendel & Konsistente DAE-Initialisierung, Baumgarte-Jordan-Block und RATTLE (\kapref{ch:II_4}), Stiftkontakt-Ereignis \\
-    LB-05 & Kran mit pendelnder Last (C13) & Lastflanken-Zeitereignisse und Taktindex-Treue (\kapref{ch:II_5}), DAE-Kopplung (\kapref{ch:II_4}) \\
+    LB-04 & Mechanisches / Stiftpendel (C07) & Konsistente DAE-Initialisierung, Baumgarte-Jordan-Block und RATTLE (\kapref{ch:II_4}), Stiftkontakt-Ereignis (\kapref{ch:II_4}, \kapref{ch:II_5}) \\
+    LB-05 & Kran mit pendelnder Last (C13) & Zustandsloser 5D-RHS-Vertrag (\kapref{ch:II_1}), DAE-Kopplung (\kapref{ch:II_4}), Lastflanken-Zeitereignisse und ZOH-Taktindex-Treue (\kapref{ch:II_5}), QSS-Eignung (\kapref{ch:II_7}) \\
     LB-06 & Sto{\ss}- und Kontaktprobleme & Brent-ULP-Schutz (\texttt{EventBracket}), Hybrid-Runtime C12/C21 (\kapref{ch:II_5}), DEVS-Kausalit\"at (\kapref{ch:II_6}) \\
     LB-07 & W\"armeleitung \& Diffusion (C19R) & Band- und Sparse-Jacobi-Sparsity (\kapref{ch:II_3}), PDES-Partitionierung und Rollback-Analyse (\kapref{ch:II_10}) \\
     LB-08 & Kavit\"atsstr\"omung (CP2) & Gruppierte QSS3/4-Kerne (\kapref{ch:II_7}, \kapref{ch:II_10}), D2Q9-LBM-Str\"omungsl\"oser (\kapref{ch:II_11}), AoS/SoA-Skalierung (\kapref{ch:II_12}) \\
@@ -89,5 +89,5 @@ Band~II \"ubernimmt s\"amtliche mathematischen Konventionen aus \volref[Anhang~A
 \begin{itemize}
   \item \textbf{Zeiger- und Vektornotation:} Zustandsvektoren $\statevec{y} \in \R^d$ und Residuen $\res$ stehen fett-kursiv, Jacobi- und Iterationsmatrizen $\jac, \mat{M}$ fett-aufrecht.
   \item \textbf{Superdichte Zeit:} Ereigniszeitpunkte in DEVS und hybriden Systemen tragen das Paar $(t, k) \in \mathbb{Q}_{\ge 0} \times \N_0$ mit Makrozeit $t$ und ganzzahligem Mikroschritt $k$ (\texttt{HyperTime}).
-  \item \textbf{Quellcode vs.\ Flie{\ss}text:} Im deutschen Flie{\ss}text trennt das Komma die Dezimalstellen ($1{,}49\cdot 10^{-8}\unit{s}$); innerhalb von \texttt{\textbackslash texttt\{...\}} und Programmlistings stehen ausschlie{\ss}lich exakte ASCII-Bezeichner und englische Punktnotation (\texttt{1.49e-8}).
+  \item \textbf{Quellcode vs.\ Flie{\ss}text:} Im deutschen Flie{\ss}text trennt das Komma die Dezimalstellen ($1{,}49\cdot 10^{-8}\unit{s}$); in nichtproportionaler Schreibmaschinenschrift (Monospace) und Programmlistings stehen ausschlie{\ss}lich exakte ASCII-Bezeichner und englische Punktnotation (\texttt{1.49e-8}).
 \end{itemize}

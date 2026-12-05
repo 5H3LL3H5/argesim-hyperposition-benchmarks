@@ -78,7 +78,7 @@ Zwei benachbarte Gleitkommazahlen $\mathrm{lo}$ und $\mathrm{hi}$ k\"onnen also 
   \]
   auch nach exakter rationaler Pr\"ufung (\texttt{Fraction(mid) - Fraction(lo) <= Fraction(tol)} und \texttt{Fraction(hi) - Fraction(mid) <= Fraction(tol)}) erf\"ullt ist.
   \item \textbf{Nachbar-Erkennung (\texttt{mid == lo or mid == hi}):} Sobald zwischen $\mathrm{lo}$ und $\mathrm{hi}$ keine darstellbare Gleitkommazahl mehr liegt, bricht die Schleife sofort und deterministisch ab --- Endlosschleifen sind ausgeschlossen.
-  \item \textbf{Strukturierte R\"uckgabe \texttt{EventBracket}:} Mit \texttt{return\_bracket=True} (bzw.\ \texttt{brent\_bracketed}) liefert der Solver die vorzeichenwechselnde Maschinenklammer \texttt{EventBracket(lo, hi, flo, fhi, diagnosis="time\_resolution")} zur\"uck (bei \texttt{return\_bracket=False} den Randpunkt mit kleinerem Betrag $\abs{f}$).
+  \item \textbf{Strukturierte R\"uckgabe \texttt{EventBracket}:} Mit \texttt{return\_bracket=True} (bzw.\ \texttt{brent\_bracketed}) liefert der Solver die vorzeichenwechselnde Maschinenklammer \texttt{EventBracket(lo, hi, flo, fhi, diagnosis=\textquotedbl{}time\_resolution\textquotedbl{})} zur\"uck (bei \texttt{return\_bracket=False} den Randpunkt mit kleinerem Betrag $\abs{f}$).
 \end{enumerate}
 
 % =============================================================================
@@ -92,7 +92,7 @@ Die hybride Laufzeitumgebung \texttt{simulate\_hybrid} in \texttt{argesim\_bench
   \item \textbf{Schrittweises Abfragen erst nach Akzeptanz:} \"Uber \texttt{\_stop\_\allowbreak after\_\allowbreak step} pr\"uft \texttt{\_step\_\allowbreak event} jeden akzeptierten Schritt sofort auf alle aktiven \texttt{StateEvent}-W\"achter. Im ersten Schritt mit Treffer bricht der Kernsolver das laufende Segment ab; bei mehreren gleichzeitigen Kandidaten im selben Schritt gewinnt der fr\"uheste lokalisierte Zeitpunkt $\min_{\mathrm{hit}} t_{\mathrm{hit}}$.
   \item \textbf{Auswertung von $\statevec{x}^-$ und Reset zu $\statevec{x}^+$:} Am lokalisierten Zeitpunkt $t_*$ wertet der Interpolator den linksseitigen Zustand $\statevec{x}^- = \statevec{p}(t_*)$ aus (niemals den ungest\"ort \"uberschossenen Schrittendpunkt!). Erst darauf wendet \texttt{simulate\_hybrid} die Reset-Funktion an, was insbesondere bei C21 den fatalen R\"uckprall-H\"ohenfehler vermeidet (am falschen Endpunkt $v = -1{,}5$ statt $-1{,}0$ w\"uchse die n\"achste Gipfelh\"ohe um den Faktor $(0{,}75/0{,}5)^2 = 2{,}25$!).
   \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Abschalten in einen $1$D-Ruhemodus mit \texttt{terminate=True}.
-  \item \textbf{Superdichte Zeitprotokollierung und Fortschrittsinvariante:} Jedes Ereignis erh\"alt in \texttt{HybridEventRecord} einen \texttt{HyperTime}-Zeitstempel $(t_*, k)$ mit wachsendem Mikroschritt $k$ bei identischer Makrozeit. Bleiben $t_{\mathrm{neu}} \le t_{\mathrm{alt}}$, Zustand und Modus identisch, bricht der Solver mit \texttt{IntegrationError("hybrid transition made no progress")} ab.
+  \item \textbf{Superdichte Zeitprotokollierung und Fortschrittsinvariante:} Jedes Ereignis erh\"alt in \texttt{HybridEventRecord} einen \texttt{HyperTime}-Zeitstempel $(t_*, k)$ mit wachsendem Mikroschritt $k$ bei identischer Makrozeit. Bleiben $t_{\mathrm{neu}} \le t_{\mathrm{alt}}$, Zustand und Modus identisch, bricht der Solver mit \texttt{IntegrationError(\textquotedbl{}hybrid transition made no progress\textquotedbl{})} ab.
   \item \textbf{Zeno-Schwellen und Sto{\ss}ketten (C12/C21):} Beim springenden Ball schaltet ein physikalisch kalibriertes Kriterium aus H\"ohen-, Geschwindigkeits- und Restzeitbudget ($\varepsilon_q, \varepsilon_v, \varepsilon_t$),
   \[
     u \le \min\!\left(\sqrt{2g_0\varepsilon_q},\; \varepsilon_v,\; \frac{g_0(1-e)\varepsilon_t}{2}\right),
@@ -108,7 +108,7 @@ Das Kranmodell ARGESIM~C13 (\texttt{argesim\_benchmarks/models/c13\_crane.py}) v
 \textbf{1. St\"uckweise konstante Zeitereignisse in Task~A ($t = 4{,}0;\; 7{,}0;\; 15{,}0\unit{s}$):}
 W\"ahrend des offenen Anfahr- und Auslaufversuchs auf $[0, 2000\unit{s}]$ springen sowohl die Sollantriebskraft ($f_{c,\mathrm{soll}} = 160\unit{N}$ auf $[0, 15\unit{s})$, danach $0\unit{N}$) als auch die Lastst\"orkraft ($f_d \in \{-750, -800, -850\}\unit{N}$ auf $[4{,}0;\, 7{,}0)\unit{s}$, sonst $0\unit{N}$). Weil die Laufkatze keine R\"uckstellfeder besitzt ($\lambda_1 = 0$), wandert jeder Impulsfehler $\Delta I$ aus dem Bereich $[4, 15]\unit{s}$ unmittelbar als dauerhafter Endpositionsversatz $\Delta x_l(\infty) \approx \Delta I / d_c$ bis $t = 2000\unit{s}$ durch! Integriert man naiv \"uber die Sprungstellen hinweg (\emph{Step Straddling}), treffen einzelne Runge--Kutta-Stufen auf verschiedene Kraftflanken, zerst\"oren die lokale Fehlerkontrolle und verf\"alschen das Pulsintegral:
 \begin{itemize}
-  \item \textbf{Exakte Segmentteilung (\texttt{solve\_c13\_task\_a}):} Die vier glatten Teilintervalle $[0, 4]$, $[4, 7]$, $[7, 15]$ und $[15, 2000]\unit{s}$ liefern mit \texttt{rk45} konsistente station\"are Lastpositionen $x_l(2000\unit{s}) = 299{,}362\unit{m}$ ($f_d = -750\unit{N}$), $-0{,}00571\unit{m}$ ($-800\unit{N}$) und $-299{,}373\unit{m}$ ($-850\unit{N}$) im linearen Modell (bzw.\ $299{,}361\unit{m}$, $-0{,}00600\unit{m}$ und $-299{,}373\unit{m}$ nichtlinear).
+  \item \textbf{Exakte Segmentteilung (\texttt{solve\_c13\_task\_a}):} Die vier glatten Teilintervalle $[0, 4]$, $[4, 7]$, $[7, 15]$ und $[15, 2000]\unit{s}$ liefern mit \texttt{rk45} konsistente station\"are Lastpositionen $x_l(2000\unit{s}) = 299{,}3615\unit{m}$ ($f_d = -750\unit{N}$), $-0{,}00571\unit{m}$ ($-800\unit{N}$) und $-299{,}3729\unit{m}$ ($-850\unit{N}$) im linearen Modell (bzw.\ $299{,}3612\unit{m}$, $-0{,}00600\unit{m}$ und $-299{,}3732\unit{m}$ nichtlinear), best\"atigt gegen eine \texttt{DOP853}-Referenz ($\rtol=10^{-11}, \atol=10^{-13}$) sowie Schrittweitenhalbierung bis auf $< 10^{-6}\unit{m}$.
   \item \textbf{Ohne Segmentteilung ($f_d = -800\unit{N}$):} Selbst adaptives \texttt{rk45} ($\hmax = 10\unit{s}$) verliert $2827$ verworfene Schritte an den Flanken und driftet auf $x_l(2000\unit{s}) = +0{,}03030\unit{m}$; ein festes \texttt{rk4}-Gitter mit $\hstep = 0{,}13\unit{s}$ \"uberspringt die Flanken asynchron und verfehlt das Gleichgewicht sogar um fast $7\unit{m}$ ($x_l(2000\unit{s}) = +6{,}913\unit{m}$).
 \end{itemize}
 
@@ -147,6 +147,35 @@ Beim \emph{Stiftpendel} C07 (vgl.~\volref[Abschn.~I.9]{I}{subsec:I_9_c07_c21_hyb
 
 Im \emph{RLC-Schwingkreis mit Shockley-Diode} (C21) nach den Kirchhoff-Regeln koppelt das Umschalten der Diode die Ereignisdetektion direkt an eine Steifigkeits\"anderung: Sobald die Kondensator- oder Diodenspannung $u_D$ die Durchbruchsschwelle bzw.\ die R\"uckfall-Sattel-Kante ($z_\ast = 0{,}306158\,\unit{V}$, $b_{\mathrm{turn}} = 0{,}280158\,\unit{V}$, vgl.~\volref[Gl.~(I.8)]{I}{eq:I_8_c21_diode_dae}) kreuzt, springt der differentielle Leitwert der Shockley-Diode um mehrere Gr\"o{\ss}enordnungen. Ohne exakte Nulldurchgangslokalisierung der Dioden-Ereignisfunktion mit \texttt{brentq} und anschlie{\ss}endem Zur\"ucksetzen des Schrittweitenreglers verliert der L\"oser die konsistente Initialisierung am Schaltzeitpunkt --- innerhalb eines kurzen Laufs treten bis zu $149$ Schalt\"uberg\"ange am Schwingkreis auf, bei denen jeder ungenau getroffene Schaltpunkt die Folgeperiode messbar verf\"alscht.
 
+\subsection{Saltationsmatrizen \"uber Modus- und Zustandswechsel}
+\label{subsec:II_5_saltation}
+
+F\"ur Empfindlichkeitsanalysen, Variationsgleichungen und Gradientenverfahren in hybriden Systemen gen\"ugt die Ableitung $\partial\statevec{x}/\partial\statevec{x}_0$ innerhalb der glatten Modi allein nicht: Eine St\"orung $\delta\statevec{x}^-$ unmittelbar vor dem Schaltpunkt $t_*$ verschiebt n\"amlich \emph{auch} die Treffzeit um $\delta t_*$. Differenziert man die W\"achterbedingung $g(t_* + \delta t_*,\, \statevec{x}^- + \delta\statevec{x}^- + \statevec{f}^-\delta t_*) = 0$ bis erster Ordnung, so folgt die Schaltzeitverschiebung
+\[
+  \delta t_* = -\frac{\nabla_{\statevec{x}} g\transpose\,\delta\statevec{x}^-}{\partial_t g + \nabla_{\statevec{x}} g\transpose\,\statevec{f}^-}
+  \qquad (\text{Transversalit\"at } \partial_t g + \nabla_{\statevec{x}} g\transpose\,\statevec{f}^- \neq 0).
+\]
+Nach dem Reset $\statevec{x}^+(t_* + \delta t_*) = \statevec{\Phi}(t_* + \delta t_*,\, \statevec{x}^-(t_* + \delta t_*))$ und Weiterlauf im neuen Vektorfeld $\statevec{f}^+$ um $-\delta t_*$ zur\"uck auf die unver\"anderte Zeit $t_*$ verkn\"upft die \textbf{Saltationsmatrix} $\mat{S}$ (\volref[Kapitel~I.9]{I}{ch:I_9}) die gest\"orten Zust\"ande direkt vor und nach dem Sprung:
+\begin{equation}
+  \delta\statevec{x}^+ = \mat{S}\,\delta\statevec{x}^-, \qquad
+  \mat{S} := \pderiv{\statevec{\Phi}}{\statevec{x}} + \left(\statevec{f}^+ - \pderiv{\statevec{\Phi}}{\statevec{x}}\statevec{f}^- - \pderiv{\statevec{\Phi}}{t}\right)
+  \frac{\nabla_{\statevec{x}} g\transpose}{\partial_t g + \nabla_{\statevec{x}} g\transpose\,\statevec{f}^-}.
+  \label{eq:II_5_saltation}
+\end{equation}
+Zwei im Lehrlabor \texttt{labs/core\_bachelor/experiments/beispiele/saltation.py} gepr\"ufte Rechenf\"alle illustrieren jeden Term von \glref{eq:II_5_saltation}:
+\begin{enumerate}
+  \item \textbf{Springender Ball ($H = 2\unit{m}$, $e = 0{,}85$, $g = 9{,}81\unit{m/s^2}$, $T = 0{,}8\unit{s}$):} Mit $\tau = \sqrt{2H/g} \approx 0{,}638551\unit{s}$ gilt vor dem Bodenkontakt ($g_{\mathrm{w}} = q$) $v^- = -g\tau = -6{,}264184\unit{m/s}$, $\statevec{f}^- = (v^-, -g)\transpose$, und nach $\statevec{\Phi}(q, v) = (q, -ev)$ ist $\statevec{f}^+ = (-ev^-, -g)\transpose$. Da $\partial\statevec{\Phi}/\partial\statevec{x} = \mathrm{diag}(1, -e)$ und $\nabla g_{\mathrm{w}}\transpose = (1, 0)$, ergibt $f_1^+ - f_1^- = (-e-1)v^-$ unmittelbar $S_{11} = 1 + \frac{(-e-1)v^-}{v^-} = -e$ und
+  \[
+    S_{21} = \frac{-g - (-e)(-g)}{v^-} = -\frac{(1+e)g}{v^-} = \frac{1{,}85\cdot 9{,}81}{6{,}264184} = 2{,}897185\unit{s^{-1}},
+  \]
+  also $\mat{S} = \bigl(\begin{smallmatrix} -e & 0 \\ S_{21} & -e \end{smallmatrix}\bigr)$. F\"ur eine Startst\"orung $\delta q(0) = \delta H$, $\delta v(0) = 0$ bleibt die Anfangsgeschwindigkeit unber\"uhrt ($\delta\statevec{x}^- = (1, 0)\transpose\,\delta H$), und nach Weiterintegration bis $T = 0{,}8\unit{s}$ folgt exakt $\partial (q, v)/\partial H = (-e + (T-\tau)S_{21},\; S_{21})\transpose = (-0{,}382252;\; 2{,}897185)\transpose$ --- symmetrische Differenzenquotienten in \texttt{saltation.py} best\"atigen dies auf $9$ Stellen!
+  \item \textbf{Bewegte Schaltfl\"ache mit explizit zeitabh\"angigem Reset:} F\"ur $\tdot{x} = 3$ ($x^-$), W\"achter $g(t, x) = x - t - 1$, zeitabh\"angigen Reset $\Phi(t, x) = \frac{1}{2}x + t$ und anschlie{\ss}endes $\tdot{x} = -1$ liefert \glref{eq:II_5_saltation} mit $\partial_x\Phi = 0{,}5$, $\partial_t\Phi = 1$, $\nabla g = 1$, $\partial_t g = -1$:
+  \[
+    S = 0{,}5 + \frac{-1 - 0{,}5\cdot 3 - 1}{-1 + 1\cdot 3} = 0{,}5 - \frac{3{,}5}{2} = -1{,}25,
+  \]
+  was die Ableitung $(x(T; +\delta) - x(T; -\delta))/(2\delta) = -1{,}25$ exakt wiedergibt.
+\end{enumerate}
+
 % =============================================================================
 \section{Geometrische Intuition: Durchgang, Streifkontakt und ULP-Grenze}
 \label{sec:II_5_geometrie}
@@ -182,7 +211,7 @@ Da $2^{26} = 67\,108\,864 \le 10^8 < 2^{27}$, betr\"agt der Gleitkommaabstand be
 \[
   \mathrm{lo} = 10^8, \qquad \mathrm{hi} = 10^8 + 2^{-26} = 100\,000\,000{,}0000000149\dots
 \]
-Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$, w\"ahrend $\abs{\mathrm{hi} - \mathrm{lo}} = 1{,}49\cdot 10^{-8} > 10^{-12}$. Statt endlos zu schleifen, erkennt \texttt{brentq} exakt \texttt{mid == lo or mid == hi} und gibt mit \texttt{return\_bracket=True} sofort \texttt{EventBracket(lo, hi, -7.45e-9, +7.45e-9, "time\_resolution")} zur\"uck.
+Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$, w\"ahrend $\abs{\mathrm{hi} - \mathrm{lo}} = 1{,}49\cdot 10^{-8} > 10^{-12}$. Statt endlos zu schleifen, erkennt \texttt{brentq} exakt \texttt{mid == lo or mid == hi} und gibt mit \texttt{return\_bracket=True} sofort \texttt{EventBracket(lo, hi, -7.45e-9, +7.45e-9, \textquotedbl{}time\_resolution\textquotedbl{})} zur\"uck.
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -190,24 +219,45 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
 \label{sec:II_5_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Gesch\"utzte Brent--Dekker-Suche mit ULP-Schutz]
+\begin{algorithmus}[Gesch\"utzte Brent--Dekker-Suche mit ULP-Schutz (\texttt{roots.py})]
 \label{alg:II_5_brent_ulp}
 \textbf{Eingabe:} Stetige Funktion $f$, Klammer $[a, b]$ mit entgegengesetzten Vorzeichen, Toleranz $\mathrm{tol} > 0$, Budget $N_{\max}$, Flag \texttt{return\_bracket}.\\
 \textbf{Ausgabe:} Nullstelle $t_*$ oder \texttt{EventBracket} an der IEEE-754-Grenze.
 \begin{enumerate}
   \item Werte $f_a \leftarrow f(a)$, $f_b \leftarrow f(b)$ aus. Falls $f_a = 0$ gib $a$, falls $f_b = 0$ gib $b$ zur\"uck. Pr\"ufe $(f_a > 0) \neq (f_b > 0)$.
-  \item Ordne so um, dass $\abs{f_b} \le \abs{f_a}$; setze $c \leftarrow a$, $f_c \leftarrow f_a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
+  \item Falls $\abs{f_a} < \abs{f_b}$: tausche $(a, f_a) \leftrightarrow (b, f_b)$. Setze $c \leftarrow a$, $f_c \leftarrow f_a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, N_{\max}$:
   \begin{enumerate}
-    \item Ordne R\"ander $(\mathrm{lo}, \mathrm{hi})$ und bilde sicheren Mittelpunkt $\mathrm{mid} \leftarrow \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$.
+    \item Ordne R\"ander $(\mathrm{lo}, f_{\mathrm{lo}}, \mathrm{hi}, f_{\mathrm{hi}}) \leftarrow (a, f_a, b, f_b)$ falls $a < b$, sonst $(b, f_b, a, f_a)$; bilde $\mathrm{mid} \leftarrow \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$.
     \item \textbf{Asymmetrische Toleranzpr\"ufung:} Falls $\max(\abs{\mathrm{mid}-\mathrm{lo}}, \abs{\mathrm{hi}-\mathrm{mid}}) \le \mathrm{tol}$ und exakte \texttt{Fraction}-Halbkanten $\le \mathrm{tol}$: gib $\mathrm{mid}$ zur\"uck.
     \item \textbf{IEEE-754-ULP-Schutz:} Falls $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$:
-      gib \texttt{EventBracket(lo, hi, flo, fhi, "time\_resolution")} zur\"uck (falls \texttt{return\_bracket}), sonst den Rand mit kleinerem $\abs{f}$.
-    \item Skaliere $u, v, w$ durch $\max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ und berechne $s$ via IQI (falls $u, v, w$ paarweise verschieden) oder Sekante~\eqref{eq:II_5_iqi}.
-    \item Pr\"ufe Sicherheitsfenster $s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}}))$ und Kontraktion $\abs{s - b} < 0{,}5\,\mathrm{previous}$; sonst setze $s \leftarrow \mathrm{mid}$.
-    \item Werte $f_s \leftarrow f(s)$ aus; falls $f_s = 0$ gib $s$ zur\"uck. Aktualisiere $(d, c)$ und ersetze die gleichsinnige Seite $(a$ oder $b)$, sodass das Vorzeichen eingeschlossen bleibt und $\abs{f_b} \le \abs{f_a}$.
+      gib \texttt{EventBracket(lo, hi, flo, fhi, \textquotedbl{}time\_resolution\textquotedbl{})} zur\"uck (falls \texttt{return\_bracket}), sonst den Rand mit kleinerem $\abs{f}$.
+    \item Skaliere $u, v, w$ durch $S = \max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ und berechne $s$ via IQI (falls $u, v, w$ paarweise verschieden) oder Sekante~\eqref{eq:II_5_iqi} (bei Division durch null: $s \leftarrow \mathrm{mid}$).
+    \item Setze $\mathrm{previous} \leftarrow \abs{b - c}$ falls $\mathrm{bisected}$, sonst $\abs{c - d}$, und $g_{\mathrm{guard}} \leftarrow b + 0{,}75(a - b)$. Pr\"ufe $\mathrm{safe} := \mathrm{finite}(s) \land \mathrm{finite}(\mathrm{previous}) \land s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}})) \land \abs{s - b} < 0{,}5\,\mathrm{previous} \land \mathrm{previous} > \mathrm{tol}$. Setze $\mathrm{bisected} \leftarrow \neg\mathrm{safe}$; falls $\mathrm{bisected}$: $s \leftarrow \mathrm{mid}$.
+    \item Werte $f_s \leftarrow f(s)$ aus; falls $f_s = 0$ gib $s$ zur\"uck. Aktualisiere Vorg\"anger $d \leftarrow c$, $c \leftarrow b$, $f_c \leftarrow f_b$. Falls $(f_a > 0) \neq (f_s > 0)$: setze $b \leftarrow s, f_b \leftarrow f_s$; sonst $a \leftarrow s, f_a \leftarrow f_s$. Falls $\abs{f_a} < \abs{f_b}$: tausche $(a, f_a) \leftrightarrow (b, f_b)$.
   \end{enumerate}
   \item Nach $N_{\max}$ Schritten: Fehler (\texttt{IntegrationError}).
+\end{enumerate}
+\end{algorithmus}
+
+\begin{algorithmus}[Hybride Ereignislokalisierung und Laufzeitschleife (\texttt{hybrid.py})]
+\label{alg:II_5_simulate_hybrid}
+\textbf{Eingabe:} Modi $\{M_\sigma\}$, Startmodus $\sigma_0$, Startzustand $\statevec{x}_0$, Horizont $[\tzero, \tend]$, Solver, Ereignistoleranz $\varepsilon_{\mathrm{tol}}$, Budget $E_{\max}$.\\
+\textbf{Ausgabe:} St\"uckweise Trajektorie und superdichte Ereignisliste \texttt{HybridEventRecord}.
+\begin{enumerate}
+  \item Setze $t \leftarrow \tzero$, $\statevec{x} \leftarrow \statevec{x}_0$, $\sigma \leftarrow \sigma_0$. Solange $t < \tend$ und nicht terminiert:
+  \begin{enumerate}
+    \item Integriere im Modus $M_\sigma$ ab $(t, \statevec{x})$ bis $\tend$ (oder $t + \mathrm{segment\_span}$) und rufe nach \emph{jedem akzeptierten Schritt} $[t_L, t_R]$ (\texttt{\_stop\_after\_step}) die Ereignispr\"ufung \texttt{\_step\_event} auf.
+    \item \textbf{\texttt{\_locate\_event} auf einem Schritt $[t_L, t_R]$ ($\Delta t = t_R - t_L$):}
+      Bilde auf $\theta \in [0, 1]$ das kubische Hermite-Polynom $\statevec{p}(\theta)$ aus $(\statevec{x}_L, \statevec{f}_L, \statevec{x}_R, \statevec{f}_R)$ (bzw.\ lineare Interpolation f\"ur \texttt{bqss1}). F\"ur jeden aktiven W\"achter $g$:
+      \begin{itemize}
+        \item Ist $g$ ein Koordinatenschwellwert $y_i - L$ (\texttt{StateThreshold}), bestimme mit $c_i = x_{R,i} - x_{L,i}$, $a_i = \Delta t\,f_{L,i}$, $b_i = \Delta t\,f_{R,i}$ die inneren Extrema als Wurzeln des quadratischen Ableitungspolynoms $[a_i,\; 2(3c_i - 2a_i - b_i),\; 3(a_i + b_i - 2c_i)]$ auf $(0, 1)$ (\texttt{\_unit\_interval\_roots}) und teile $[0, 1]$ dort in monotone Teilintervalle.
+        \item Sonst, falls $\abs{g(t_L, \statevec{x}_L)} \le \varepsilon_{\mathrm{tol}}$ (R\"uckkehr von Schaltfl\"ache), halbiere $\mathrm{probe} \leftarrow 0{,}5, 0{,}25, \dots \ge 2^{-48}$ bis zum scharfen Vorzeichenwechsel gegen $t_R$.
+        \item Auf dem fr\"uhesten Teilintervall mit gerichtetem Kreuzen (\texttt{\_crosses}) bestimme $\theta_*$ via \algref{alg:II_5_brent_ulp} mit $\mathrm{tol} = \max(10^{-14}, \varepsilon_{\mathrm{tol}})$ und melde $(t_* = t_L + \theta_*\Delta t,\, \statevec{p}(\theta_*))$.
+      \end{itemize}
+    \item W\"ahle aus allen Treffern den fr\"uhesten Zeitpunkt $t_*$ mit linksseitigem Zustand $\statevec{x}^- = \statevec{p}(\theta_*)$.
+    \item F\"uhre $\mathrm{res} \leftarrow \mathrm{reset}(t_*, \statevec{x}^-)$ aus (erlaubt Dimensionswechsel $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$), bestimme neuen Modus $\sigma'$, inkrementiere den \texttt{HyperTime}-Mikroschritt $k$ bei gleicher Makrozeit $t_*$ (sonst $k = 1$), pr\"ufe Fortschritt ($t_* > t \lor \statevec{x}^+ \neq \statevec{x} \lor \sigma' \neq \sigma$) und starte ab $(t_*, \statevec{x}^+, \sigma')$ neu.
+  \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
 
@@ -251,6 +301,7 @@ def verify_brent_ulp_and_hybrid() -> None:
 
     def on_impact(_t: float, state: tuple[float, ...]) -> HybridReset:
         v_plus = -e_rest * state[1]
+        # Zeno-Ruheschwelle u_t = g_0 * (1 - e) * eps_t / 2 = 9.81 * 0.15 * 1e-3 / 2
         if v_plus <= 0.00073575:
             return HybridReset(state=(0.0,), mode="rest", terminate=True)
         return HybridReset(state=(0.0, v_plus), mode="flight")
@@ -362,7 +413,7 @@ Ein Langzeitexperiment l\"auft bei $t_0 = 2^{30}\unit{s} \approx 1{,}074\cdot 10
 \label{ex:II_5_4}
 \begin{enumerate}[label=\alph*)]
   \item Ein springender Ball ($g_0 = 9{,}81\unit{m/s^2}$, $e = 0{,}85$) soll in den Ruhemodus wechseln, sobald die maximale verbliebene H\"ohe h\"ochstens $\varepsilon_q = 1\,\mu\mathrm{m}$ und die verbliebene Gesamtflugzeit h\"ochstens $\varepsilon_t = 1\unit{ms}$ betragen. Berechnen Sie die zugeh\"origen Geschwindigkeitsschwellen und pr\"ufen Sie, ob ein Programm, das starr bei $u \le 0{,}01\unit{m/s}$ abschaltet, diese Budgets einh\"alt.
-  \item In einer Ballintegration mit Hermite-Suche weicht die lokalisierte Sto{\ss}zeit um $\delta t = 2\cdot 10^{-14}\unit{s}$ vom exakten Treffer ab ($g_0 = 2\unit{m/s^2}$, $e = 0{,}5$, $v_{\mathrm{ref}}^+ = 0{,}5\unit{m/s}$). Stellen Sie gem\"a{\ss} \texttt{ball.py} das vollst\"andige Reset-Geschwindigkeitsbudget $e g_0\,\delta t + 4\,\mathrm{ulp}(0{,}5)$ auf und vergleichen Sie die beiden Beitr\"age gr\"o{\ss}enordnungsm\"a{\ss}ig.
+  \item In einer Ballintegration mit Hermite-Suche weicht die lokalisierte Sto{\ss}zeit um $\delta t = 2\cdot 10^{-14}\unit{s}$ vom exakten Treffer ab ($g_0 = 2\unit{m/s^2}$, $e = 0{,}5$, $v_{\mathrm{ref}}^+ = 0{,}5\unit{m/s}$). Stellen Sie gem\"a{\ss} \texttt{labs/core\_bachelor/experiments/beispiele/ball.py} das vollst\"andige Reset-Geschwindigkeitsbudget $e g_0\,\delta t + 4\,\mathrm{ulp}(0{,}5)$ auf und vergleichen Sie die beiden Beitr\"age gr\"o{\ss}enordnungsm\"a{\ss}ig.
 \end{enumerate}
 \loesungsverweis{sol:II_5_4}
 \end{aufgabe}

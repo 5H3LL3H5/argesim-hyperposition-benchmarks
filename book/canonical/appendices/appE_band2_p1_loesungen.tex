@@ -11,9 +11,9 @@
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Vertragsgerechte Ausnahmen in \texttt{ivp.py}:}
   \begin{enumerate}
-    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \texttt{ValueError("y0 must contain only finite values")} ab.
-    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \texttt{ValueError("t\_bound must be greater than t0")} aus.
-    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \texttt{ValueError("rhs result dimension does not match y0")} (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
+    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \texttt{ValueError(\textquotedbl{}y0 must contain only finite values\textquotedbl{})} ab.
+    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \texttt{ValueError(\textquotedbl{}t\_bound must be greater than t0\textquotedbl{})} aus.
+    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \texttt{ValueError(\textquotedbl{}rhs result dimension does not match y0\textquotedbl{})} (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
   \end{enumerate}
   \item \textbf{Theoretische RK4-Fehlerschranke f\"ur $\hstep = 0{,}02\unit{s}$, $N = 50$:}
   Mit $\macheps = 2^{-52} \approx 2{,}220446\cdot 10^{-16}$ und $(2\hstep)^5 = (0{,}04)^5 = 1{,}024\cdot 10^{-7}$ folgt:
@@ -58,15 +58,21 @@
   \[
     \lambda = \frac{v_x^2 + v_y^2 - g\,y_{\mathrm{p}}}{L^2} = (0{,}96^2 + 0{,}72^2) - 9{,}81(-0{,}8) = 1{,}44 + 7{,}848 = 9{,}288\unit{N/(kg\cdot m)}.
   \]
-  Damit lautet $\tdot{\statevec{y}} = (0{,}96;\; 0{,}72;\; -\lambda x;\; -\lambda y_{\mathrm{p}} - g;\; 0)\transpose = (0{,}96;\; 0{,}72;\; -5{,}5728;\; -2{,}3796;\; 0)\transpose$, was alle f\"unf Residuen exakt zu null macht.
-  \item \textbf{Vorteil von \texttt{std::span<const double>} und \texttt{AllocGuard}:} \texttt{std::span<const double>} erzwingt zur Compilezeit Schreibschutz auf $\statevec{y}$ ohne Kopierkosten, w\"ahrend \texttt{AllocGuard} zur Laufzeit beweist, dass keine versteckten Heap-Allokationen (etwa durch tempor\"are Vektoren) die Echtzeit- und Cache-Leistung beeintr\"achtigen.
+  Damit lautet eine im $5$-Komponenten-Residuum zul\"assige Ableitung $\tdot{\statevec{y}} = (0{,}96;\; 0{,}72;\; -5{,}5728;\; -2{,}3796;\; \dot{\lambda})\transpose$, wobei $\dot{\lambda} = 0$ alle f\"unf Residuen exakt zu null macht, weil $\dot{\lambda}$ in den f\"unf DAE-Gleichungen nicht vorkommt. Entlang einer glatten differenzierbaren Bahn ist $\dot{\lambda}$ jedoch eindeutig festgelegt: Differenziert man $\lambda = (v_x^2 + v_y^2 - g\,y_{\mathrm{p}})/L^2$ unter Nutzung von $v_x\dot{v}_x + v_y\dot{v}_y = -\lambda(x v_x + y_{\mathrm{p}} v_y) - g v_y = -g v_y$, folgt
+  \[
+    \dot{\lambda} = \frac{2(v_x\dot{v}_x + v_y\dot{v}_y) - g v_y}{L^2}
+    = -\frac{3\,g\,v_y}{L^2}
+    = -\frac{3\cdot 9{,}81\cdot 0{,}72}{1^2}
+    = -21{,}1896\unit{s^{-3}}.
+  \]
+  \item \textbf{Tats\"achliche Reichweite von \texttt{std::span<const double>} und \texttt{AllocGuard}:} \texttt{std::span<const double>} verhindert zur Compilezeit ausschlie{\ss}lich Schreibzugriffe \emph{\"uber diese Sicht} auf $\statevec{y}$ ohne Kopierkosten --- garantiert aber weder Aliasfreiheit gegen\"uber \texttt{res}, noch Objektlebensdauer oder allgemeine Speichersicherheit. Ebenso f\"angt \texttt{AllocGuard} lediglich Aufrufe des globalen gew\"ohnlichen \texttt{operator new} ab, nicht jedoch direktes \texttt{malloc}, ausgerichtete Allokationen (\texttt{aligned\_alloc}) oder andere Seiteneffekte; er liefert damit eine n\"utzliche operative Laufzeitdiagnose, aber keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_1_4}: Entwurf eines deterministischen Logging- und Manifest-Wrappers}
 \label{sol:II_1_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Warum direktes Logging in \texttt{rhs} scheitert:} Ein adaptiver Integrator ruft \texttt{rhs} f\"ur Zwischenstufen $k_2\dots k_6$, f\"ur verworfene Schritte und ggf.\ f\"ur FSAL auf. Eine globale Liste in \texttt{rhs} enthielte daher verworfene und ungeordnete Probeauswertungen und ver\"anderte Programmzustand bei Wiederholung.
-  \item \textbf{Saubere Observer-Architektur:} Man bel\"asst \texttt{rhs} streng zustandslos und nutzt den nach Akzeptanz aufgerufenen Hook \texttt{\_stop\_after\_step(t\_prev, y\_prev, t\_curr, y\_curr)} (oder wertet $\statevec{f}(t_n, \statevec{y}_n)$ nach Abschluss \"uber \texttt{IntegrationResult.times/states} aus). Da \texttt{evaluate} rein funktional ist, bleiben alle Auswertungen im Solver bitgenau identisch, und alle beobachteten Paare $(t_n, \statevec{y}_n, \statevec{f}(t_n, \statevec{y}_n))$ lassen sich zusammen mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme in einem \texttt{TraceabilityManifest} protokollieren.
+  \item \textbf{Warum direktes Logging in \texttt{rhs}, blo{\ss}e \texttt{(t, state)}-Hooks und nachtr\"agliche Auswertung scheitern:} Ein adaptiver Integrator ruft \texttt{rhs} f\"ur Zwischenstufen $k_2\dots k_6$, f\"ur verworfene Schrittversuche und f\"ur FSAL auf; eine globale Liste in \texttt{rhs} vermischt daher verworfene Probeauswertungen mit akzeptierten Schritten und bricht die Zustandslosigkeit. Umgekehrt reicht ein Hook nur mit \texttt{(t, state)} nicht aus, weil er weder die zwischengespeicherte Endpunktableitung noch den solverinternen eingebetteten Fehlersch\"atzer kennt --- und eine nachtr\"agliche Neuauswertung von \texttt{rhs} ver\"andert den Aufrufz\"ahler \texttt{rhs\_evaluations}, verf\"alscht also genau die interne RHS-Sequenzprotokollierung.
+  \item \textbf{Saubere Observer-Architektur \"uber akzeptierte Schrittdatens\"atze:} Man bel\"asst \texttt{rhs} streng zustandslos und l\"asst den Integrator nach jedem akzeptierten Schritt einen unver\"anderlichen Diagnose-Datensatz \texttt{AcceptedStepRecord(t\_prev, t\_curr, y\_curr, rhs\_curr, err\_est, h)} an einen externen Observer \"ubergeben, der den ohnehin berechneten FSAL-Endpunkt $\statevec{f}(t_n, \statevec{y}_n)$ sowie den lokalen Fehlersch\"atzer ohne Zusatzaufrufe von \texttt{rhs} zwischenspeichert (sauber getrennt von einer optionalen reinen Lese-Protokollierung abgelehnter Schrittversuche). Unter deterministischen Laufbedingungen (gleiche Schrittfolge, keine Callback-Seiteneffekte auf den L\"oserzustand) bleiben alle RHS-Auswertungen bitgenau identisch, und alle Diagnose-Datens\"atze werden gemeinsam mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme im \texttt{TraceabilityManifest} abgelegt.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -77,7 +83,7 @@
 \label{sol:II_2_1}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{FSAL-Bilanz f\"ur \texttt{DP5(4)} ($s = 7$, $N_{\mathrm{acc}} = 42$, $N_{\mathrm{rej}} = 6$):}
-  Am Start einmal $\statevec{k}_1$ ($1$ Aufruf); jeder der $42 + 6 = 48$ Schrittversuche ben\"otigt nur $6$ neue Stufen ($\statevec{k}_2\dots\statevec{k}_7$, da bei Ablehnung $\statevec{k}_1$ am unver\"anderten Start g\"ultig bleibt):
+  Unter der Annahme ohne zus\"atzliche Startschritt-Proben, Neustarts oder doppelte Endpunktauswertungen wird am Start einmal $\statevec{k}_1$ ($1$ Aufruf) berechnet; jeder der $42 + 6 = 48$ Schrittversuche ben\"otigt nur $6$ neue Stufen ($\statevec{k}_2\dots\statevec{k}_7$, da bei Ablehnung $\statevec{k}_1$ am unver\"anderten Start g\"ultig bleibt):
   \[
     N_{\mathrm{RHS, FSAL}} = 1 + 6\cdot (42 + 6) = 289 \quad\text{gegen\"uber}\quad 7\cdot 48 = 336 \text{ ohne FSAL}
   \]
@@ -127,7 +133,7 @@
   \item \textbf{Intervall-Einschlie{\ss}ung von $q(s) = s^2 - s + 3/16$ (\volref[Anhang~C]{III}{subsec:appC_horner}):}
   \begin{itemize}
     \item Auf $I_0 = [0, 1]$ gilt $I_0^2 - I_0 + 3/16 = [0, 1] - [0, 1] + 3/16 = [-13/16,\, 19/16]$ (bzw.\ im Horner-Schema $I_0(I_0 - 1) + 3/16 = [0,1]\cdot[-1,0] + 3/16 = [-13/16,\, 3/16]$): Da $0$ enthalten ist, bleibt die Aussage unentschieden.
-    \item Auf $I_1 = [1/8, 3/8]$ liefern die R\"ander $q(1/8) = 1/64 - 1/8 + 12/64 = +5/64 > 0$ und $q(3/8) = 9/64 - 24/64 + 12/64 = -3/64 < 0$ (Vorzeichenwechsel $\implies$ Existenz). Gleichzeitig ist die Ableitungs-Intervalleinschlie{\ss}ung $q'(I_1) = 2\,[1/8, 3/8] - 1 = [-3/4,\, -1/4] < 0$ strikt negativ $\implies$ strenge Monotonie und damit Eindeutigkeit der Nullstelle $s_* = 1/4$ in $I_1$.
+    \item Auf $I_1 = [1/8, 3/8]$ liefert die nat\"urliche Intervallauswertung $I_1^2 - I_1 + \tfrac{3}{16} = [\tfrac{1}{64}, \tfrac{9}{64}] - [\tfrac{1}{8}, \tfrac{3}{8}] + \tfrac{3}{16} = [-\tfrac{11}{64},\, \tfrac{13}{64}]$ und das Horner-Schema $I_1(I_1 - 1) + \tfrac{3}{16} = [\tfrac{1}{8}, \tfrac{3}{8}]\cdot[-\tfrac{7}{8}, -\tfrac{5}{8}] + \tfrac{3}{16} = [-\tfrac{21}{64}, -\tfrac{5}{64}] + \tfrac{12}{64} = [-\tfrac{9}{64},\, \tfrac{7}{64}]$ (beide noch vorzeichenbehaftet, aber deutlich enger im Horner-Schema). Die Randwerte $q(1/8) = 1/64 - 1/8 + 12/64 = +5/64 > 0$ und $q(3/8) = 9/64 - 24/64 + 12/64 = -3/64 < 0$ belegen per Vorzeichenwechsel die Existenz; gleichzeitig ist die Ableitungs-Intervalleinschlie{\ss}ung $q'(I_1) = 2\,[1/8, 3/8] - 1 = [-3/4,\, -1/4] < 0$ strikt negativ $\implies$ strenge Monotonie und damit Eindeutigkeit der Nullstelle $s_* = 1/4$ in $I_1$.
   \end{itemize}
 \end{enumerate}
 
@@ -159,7 +165,7 @@
 \label{sol:II_3_1}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Zwei Iterationen ab $Y_0 = 1$ f\"ur $G(Y) = Y^2 + Y - 1 = 0$ ($G'(Y) = 2Y + 1$):}
-  Startdefekt: $G(1) = 1$, $G'(1) = 3$. Beide Verfahren starten mit $Y_1 = 1 - 1/3 = 2/3 \approx 0{,}666667$ und $G(2/3) = 4/9 + 2/3 - 1 = 1/9 \approx 0{,}111111$.
+  Startdefekt: $G(1) = 1$, $G'(1) = 3$. Wegen $\abs{G(Y_0)} = 1$ f\"allt das relative Residuum $\abs{G(Y_k)}/\abs{G(Y_0)}$ zahlenm\"a{\ss}ig mit dem absoluten Residuum $\abs{G(Y_k)}$ zusammen (im Unterschied zum skalierten Newton-Korrekturma{\ss} $\abs{\Delta Y_k}$). Beide Verfahren starten mit $Y_1 = 1 - 1/3 = 2/3 \approx 0{,}666667$ und $G(2/3) = 4/9 + 2/3 - 1 = 1/9 \approx 0{,}111111$.
   \begin{itemize}
     \item \emph{Volles Newton:} Neue Ableitung $G'(2/3) = 4/3 + 1 = 7/3$, damit
     \[
@@ -193,26 +199,26 @@
     = \frac{1{,}5}{0{,}5} = 3{,}0 = \tdot{y}(1{,}5)!
   \]
   \item \textbf{BDF2-Sprungfehler und BDF1-Neustart ($v^- = -2{,}0\unit{m/s}$, $e = 0{,}75$, $\hstep = 0{,}05\unit{s}$):}
-  Nach dem Sto{\ss} gilt $v^+ = -0{,}75(-2{,}0) = +1{,}50\unit{m/s}$. Eine unbereinigte BDF2-Historie erzeugt den von $\hstep$ unabh\"angigen Fehler $(v^+ - v^-)/3 = (1{,}5 - (-2{,}0))/3 = 3{,}5/3 \approx +1{,}166667\unit{m/s}$. Nach Neustart mit BDF1 ergibt der erste Schritt $v_1 = v^+ - g\hstep = 1{,}50 - 9{,}81\cdot 0{,}05 = 1{,}0095\unit{m/s}$ (exakt f\"ur konstante Schwerebeschleunigung!).
+  Nach dem Sto{\ss} gilt $v^+ = -0{,}75(-2{,}0) = +1{,}50\unit{m/s}$. Bei konstanten Schrittweiten ($r = 1$, $\alpha_2/\alpha_0 = 1/3$) erzeugt eine unbereinigte BDF2-Historie den von $\hstep$ unabh\"angigen Sprungfehler $(v^+ - v^-)/3 = (1{,}5 - (-2{,}0))/3 = 3{,}5/3 \approx +1{,}166667\unit{m/s}$ (allgemein f\"ur Schrittweitenverh\"altnis $r = \hstep/\hstep_{\mathrm{alt}}$ betr\"agt der Vorfaktor $\frac{\alpha_2}{\alpha_0} = \frac{r^2}{1 + 2r}$, also $1/3$ f\"ur $r=1$). Nach Neustart mit BDF1 ergibt der erste Schritt $v_1 = v^+ - g\hstep = 1{,}50 - 9{,}81\cdot 0{,}05 = 1{,}0095\unit{m/s}$ (exakt f\"ur konstante Schwerebeschleunigung!).
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_3_3}: Gef\"arbte finite Differenzen und Band-Aufwand am 2D-W\"armeleiter}
 \label{sol:II_3_3}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{F\"arbung $c(i, j) = (i + 2j) \bmod 5$:}
-  Zwei Knoten $(i, j)$ und $(i', j')$ beeinflussen dieselbe Zeile $(p, q)$ der Jacobi-Matrix nur, wenn beide Nachbarn von $(p, q)$ sind --- ihr Manhattan-Abstand betr\"agt dann h\"ochstens $2$. F\"ur alle Verschiebungen $(\Delta i, \Delta j) \neq (0, 0)$ mit $\abs{\Delta i} + \abs{\Delta j} \le 2$ nimmt $\Delta i + 2\Delta j$ die Werte $\{\pm 1, \pm 2, \pm 3, \pm 4\}$ an --- keiner davon ist durch $5$ teilbar! Daher haben je zwei Knoten derselben Farbe mindestens Abstand~$3$ und \"uberlappen in keiner Zeile: $5$ einseitige (bzw.\ $10$ zentrale) FD-Auswertungen gen\"ugen unabh\"angig von $n_x, n_y$.
-  \item \textbf{Aufwandsquotient f\"ur $d = 2145$, $b = 33$:}
+  Zwei Knoten $(i, j)$ und $(i', j')$ beeinflussen auf einem nichtperiodischen Gitter mit $5$-Punkte-Stern dieselbe Zeile $(p, q)$ der Jacobi-Matrix nur, wenn beide innerhalb der $1$-Nachbarschaft von $(p, q)$ liegen --- ihr Manhattan-Abstand betr\"agt dann h\"ochstens $2$. F\"ur alle Verschiebungen $(\Delta i, \Delta j) \neq (0, 0)$ mit $\abs{\Delta i} + \abs{\Delta j} \le 2$ nimmt $\Delta i + 2\Delta j$ die Werte $\{\pm 1, \pm 2, \pm 3, \pm 4\}$ an --- keiner davon ist durch $5$ teilbar! Daher haben je zwei Knoten derselben Farbe mindestens Abstand~$3$ und \"uberlappen in keiner Zeile: $5$ gest\"orte einseitige FD-Auswertungen zuz\"uglich $1$ Basisauswertung $\statevec{f}(\statevec{y}_0)$ (sofern nicht ohnehin wiederverwendet; bei zentralen Differenzen $10$ Auswertungen) gen\"ugen unabh\"angig von $n_x, n_y$.
+  \item \textbf{Asymptotischer Operationsquotient f\"ur $d = 2145$, $b = 33$:}
   \[
     \frac{d^3}{d\,b^2} = \left(\frac{d}{b}\right)^2 = \left(\frac{2145}{33}\right)^2 = 65^2 = 4225.
   \]
-  Die Band-LU reduziert den Faktorisierungsaufwand auf diesem Gitter um mehr als den Faktor~$4200$.
+  Die Band-LU reduziert die f\"uhrende Flop-Ordnung der Matrixfaktorisierung um den asymptotischen Faktor~$4225$ (wobei der tats\"achliche Laufzeitgewinn je nach Fill-in, Pivotisierung, Cache-Hierarchie und RHS-Kosten kleiner ausf\"allt).
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_3_4}: Radau-IIA-Innenfehler und nichtnormale Fehlerverst\"arkung}
 \label{sol:II_3_4}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Innenfehler von Radau~IIA an $\tdot{y} = t^3$, $y(0) = 0$:}
-  Auf der normierten Koordinate $s = t/\hstep \in [0, 1]$ gilt $\sprime{y}_{\mathrm{ex}}(s) = \hstep^4 s^3$ und $y_{\mathrm{ex}}(\theta\hstep) = \hstep^4\theta^4/4$. Da $p'(s)/\hstep$ das eindeutige quadratische Interpolationspolynom zu $\hstep^3 s^3$ an den Radau-Knoten $(c_1, c_2, 1)$ ist, stimmt die Differenz der Ableitungen exakt mit dem normierten Knotenpolynom $w(s) = (s - 1)(s^2 - \frac{4}{5}s + \frac{1}{10}) = s^3 - \frac{9}{5}s^2 + \frac{9}{10}s - \frac{1}{10}$ mal $\hstep^4$ \"uberein: $y_{\mathrm{ex}}'(\theta\hstep) - p'(\theta) = \hstep^4 w(\theta)$. Integration von $0$ bis $\theta = 1/2$ liefert:
+  Auf der normierten Koordinate $\theta = t/\hstep \in [0, 1]$ gilt mit der normierten Ableitung nach $\theta$ (im Unterschied zur physikalischen Zeitableitung $\mathrm{d}/\mathrm{d}t = \hstep^{-1}\mathrm{d}/\mathrm{d}\theta$): $\tfrac{\mathrm{d}}{\mathrm{d}\theta} y_{\mathrm{ex}}(\theta\hstep) = \hstep\,y'_{\mathrm{ex}}(\theta\hstep) = \hstep^4 \theta^3$ und $y_{\mathrm{ex}}(\theta\hstep) = \hstep^4\theta^4/4$. Da $p'(\theta) = \mathrm{d}p/\mathrm{d}\theta$ das eindeutige quadratische Interpolationspolynom zu $\hstep^4 \theta^3$ an den Radau-Knoten $(c_1, c_2, 1)$ ist, stimmt die Differenz der $\theta$-Ableitungen exakt mit dem normierten Knotenpolynom $w(\theta) = (\theta - 1)(\theta^2 - \frac{4}{5}\theta + \frac{1}{10}) = \theta^3 - \frac{9}{5}\theta^2 + \frac{9}{10}\theta - \frac{1}{10}$ mal $\hstep^4$ \"uberein: $\tfrac{\mathrm{d}}{\mathrm{d}\theta}\bigl(y_{\mathrm{ex}}(\theta\hstep) - p(\theta)\bigr) = \hstep^4 w(\theta)$. Integration von $0$ bis $\theta = 1/2$ liefert:
   \[
     y_{\mathrm{ex}}(\hstep/2) - p(1/2)
     = \hstep^4 \left[\frac{s^4}{4} - \frac{3}{5}s^3 + \frac{9}{20}s^2 - \frac{1}{10}s\right]_0^{1/2}
@@ -221,7 +227,7 @@
   \]
   Bei $\theta = 1$ gilt hingegen $\int_0^1 w(s)\dd s = \frac{1}{4} - \frac{3}{5} + \frac{9}{20} - \frac{1}{10} = 0$, der Endwert ist also exakt!
   \item \textbf{Nichtnormale Verst\"arkung von $\mat{B} = \tfrac{1}{2}\eye + 4\mat{E}_{12}$:}
-  Wegen $\mat{E}_{12}^2 = \zero$ liefert der binomische Lehrsatz $\mat{B}^n = \left(\frac{1}{2}\right)^n \eye + n\left(\frac{1}{2}\right)^{n-1}\cdot 4\mat{E}_{12} = \begin{pmatrix} 2^{-n} & 4n\,2^{-(n-1)} \\ 0 & 2^{-n} \end{pmatrix}$. Auf $\statevec{v}_0 = (0, 1)\transpose$ entsteht $\normt{\mat{B}^n \statevec{v}_0}{2} = \sqrt{(8n)^2 + 1}\cdot 2^{-n}$. Der dominante Term $f(n) = n\,2^{-n}$ w\"achst zun\"achst an und erreicht sein Maximum bei $f'(n) = 2^{-n}(1 - n\ln 2) = 0 \implies n \approx 1/\ln 2 \approx 1{,}44$: Pr\"ufung der Nachbarn zeigt $8\cdot 1\cdot 2^{-1} = 4{,}00$ ($n=1$, Norm $\sqrt{16{,}25} \approx 4{,}031$) und $8\cdot 2\cdot 2^{-2} = 4{,}00$ ($n=2$, Norm $\sqrt{16{,}0625} \approx 4{,}008$), also Maximum $\sqrt{65}/2 \approx 4{,}0311$ bereits nach $n = 1$ Schritt trotz Spektralradius $1/2$.
+  Wegen $\mat{E}_{12}^2 = \zero$ liefert der binomische Lehrsatz $\mat{B}^n = \left(\frac{1}{2}\right)^n \eye + n\left(\frac{1}{2}\right)^{n-1}\cdot 4\mat{E}_{12} = \begin{pmatrix} 2^{-n} & 8n\,2^{-n} \\ 0 & 2^{-n} \end{pmatrix}$. Auf $\statevec{v}_0 = (0, 1)\transpose$ entsteht $\normt{\mat{B}^n \statevec{v}_0}{2} = \sqrt{(8n)^2 + 1}\cdot 2^{-n}$. F\"ur die erste Komponente $8n\,2^{-n}$ gilt bei $n=1$ und $n=2$ Gleichstand $8\cdot 1\cdot 2^{-1} = 8\cdot 2\cdot 2^{-2} = 4{,}00$, w\"ahrend f\"ur jede ganze Zahl $n \ge 2$ der Quotient $\frac{(n+1)2^{-(n+1)}}{n\,2^{-n}} = \frac{n+1}{2n} \le \frac{3}{4} < 1$ ist --- die Folge $n\,2^{-n}$ f\"allt also f\"ur $n \ge 2$ streng monoton. Da auch die zweite Komponente $2^{-n}$ f\"ur alle $n \ge 1$ streng monoton abnimmt, erreicht die Gesamtnorm $\sqrt{64n^2 + 1}\cdot 2^{-n}$ ihr eindeutiges Maximum $\sqrt{16{,}25} = \sqrt{65}/2 \approx 4{,}0311$ bereits nach $n = 1$ Schritt (bei $n=2$ nur $\sqrt{257}/4 \approx 4{,}0078$) trotz Spektralradius $1/2$.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -246,15 +252,15 @@
   \end{align*}
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:II_4_2}: Ged\"ampftes Newton-Verfahren an einer Faltstelle}
+\subsection*{L\"osung zu \aufgref{ex:II_4_2}: Ged\"ampftes Newton-Verfahren und singul\"arer Startpunkt}
 \label{sol:II_4_2}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Schritt ab $z^{(0)} = 0{,}25$:} Es ist $g(0{,}25) = 0{,}0625 - 1 = -0{,}9375$ und $g'(0{,}25) = 0{,}5$, also $\Delta z = +0{,}9375 / 0{,}5 = +1{,}875$.
+  \item \textbf{Schritt ab $z^{(0)} = 0{,}25$ mit Armijo-G\"utefunktion $\phi(z) = \abs{g(z)}$:} Es ist $g(0{,}25) = 0{,}0625 - 1 = -0{,}9375$ und $g'(0{,}25) = 0{,}5$, also $\Delta z = +0{,}9375 / 0{,}5 = +1{,}875$.
   \begin{itemize}
     \item Unged\"ampft ($\sigma = 1$): $z^{(1)} = 2{,}125$, $\abs{g(2{,}125)} = 3{,}515625 > 0{,}9375$ (Residuum w\"achst um Faktor $3{,}75$!).
-    \item Halbiert ($\sigma = 0{,}5$): $z^{(1)} = 0{,}25 + 0{,}9375 = 1{,}1875$, $\abs{g(1{,}1875)} = 0{,}410156 < 0{,}9375$ (akzeptiert!).
+    \item Halbiert ($\sigma = 0{,}5$): $z^{(1)} = 0{,}25 + 0{,}9375 = 1{,}1875$, $\abs{g(1{,}1875)} = 0{,}410156 < (1 - 10^{-4}\cdot 0{,}5)\cdot 0{,}9375 \approx 0{,}937453$ (Armijo-Abfallbedingung erf\"ullt, akzeptiert!).
   \end{itemize}
-  \item \textbf{Start bei $z^{(0)} = 0$:} Hier ist $g'(0) = 2\cdot 0 = 0$ (Faltstelle zwischen den \"Asten $+1$ und $-1$); die Jacobi-Matrix ist singul\"ar.
+  \item \textbf{Start bei $z^{(0)} = 0$:} Hier ist $g'(0) = 2\cdot 0 = 0$ bei $g(0) = -1 \neq 0$; die Jacobi-Matrix ist daher am Startwert singul\"ar (Division durch null). Es handelt sich um einen singul\"aren Newton-Startpunkt der festen Gleichung $g(z) = z^2 - 1 = 0$ (deren zwei Nullstellen $\pm 1$ jeweils regul\"ar sind), \emph{nicht} um eine parametrierte Faltbifurkation (wie bei $z^2 + y - 1 = 0$ am Verzweigungspunkt $y = 1, z = 0$).
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_4_3}: Baumgarte-Jordan-Matrix und RK4-Stabilit\"atsgrenze}
@@ -292,7 +298,7 @@
 \label{sol:II_5_2}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Maschinenaufl\"osung bei $t_0 = 2^{30}\unit{s}$:} In \texttt{binary64} ($52$ Mantissenbits) ist $\mathrm{ulp}(2^{30}) = 2^{30 - 52} = 2^{-22} \approx 2{,}384186\cdot 10^{-7}\unit{s}$. Da jeder echte Schritt mindestens $1\unit{ULP} \approx 238\unit{ns} > 1\unit{ns} = \mathrm{tol}$ betr\"agt, existiert keine Zwischenzahl, die $\abs{\mathrm{hi} - \mathrm{lo}} \le 10^{-9}\unit{s}$ erf\"ullt.
-  \item \textbf{Verhalten von \texttt{brent\_bracketed} und Abhilfe:} Nach zwei Halbierungen liegt die Nullstelle zwischen $t_0$ und $t_0 + 2^{-22}$; die Pr\"ufung \texttt{mid == lo or mid == hi} greift und gibt \texttt{EventBracket(t0, t0 + 2**-22, -0.5*2**-22, +0.5*2**-22, "time\_resolution")} zur\"uck. Integriert man stattdessen auf relativer Zeit $\tau = t - t_0 \approx 0$, bleibt $\mathrm{ulp}(\tau)$ im Bereich von $10^{-16}\unit{s}$, sodass $10^{-9}\unit{s}$ problemlos aufgel\"ost wird.
+  \item \textbf{Erwartetes Verhalten von \texttt{brent\_bracketed} und Abhilfe:} Gem\"a{\ss} \algref{alg:II_5_brent_ulp} liegt die Nullstelle nach zwei Halbierungen zwischen $t_0$ und $t_0 + 2^{-22}$; die Pr\"ufung \texttt{mid == lo or mid == hi} greift und gibt \texttt{EventBracket(t0, t0 + 2**-22, -0.5*2**-22, +0.5*2**-22, \textquotedbl{}time\_resolution\textquotedbl{})} zur\"uck. Integriert man stattdessen direkt in relativer Zeit $\tau = t - t_0$, schrumpft die Maschinenaufl\"osung an der relativen Wurzel $\tau = 2^{-23}\unit{s}$ auf $\mathrm{ulp}(2^{-23}) = 2^{-23 - 52} = 2^{-75} \approx 2{,}646978\cdot 10^{-23}\unit{s}$ (was jedoch nur dann hilft, wenn die W\"achterauswertung unmittelbar auf $\tau$ arbeitet, ohne zuvor wieder die absolute Zeit $t = t_0 + \tau$ zu rekonstruieren).
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_5_3}: Sekanten- und IQI-Schritt von Hand sowie C12-Sto{\ss}kette}
@@ -375,5 +381,5 @@
     (t_0, 0) \xrightarrow{A\to B} (t_0, 1\varepsilon) \xrightarrow{B\to A} (t_0, 2\varepsilon) \xrightarrow{A\to B} (t_0, 3\varepsilon) \xrightarrow{B\to A} (t_0, 4\varepsilon) \xrightarrow{A\to B} (t_0, 5\varepsilon) \dots
   \]
   Obwohl die \texttt{HyperTime}-Ordnung $(t_0, k) < (t_0, k+1)$ streng erf\"ullt ist, bleibt die Makrozeit $t_0$ dauerhaft eingefroren (\emph{Illegitimate DEVS}): In $\mathcal{T}_{\mathrm{HT}}$ erreicht eine unendliche Folge von $+1\varepsilon$-Schritten niemals eine endliche Zeit $t_0 + \delta > t_0$.
-  \item \textbf{Laufzeit- und statischer Schutz:} \texttt{DesScheduler.run} bricht beim Erreichen des Ereignisbudgets \texttt{max\_events} mit \texttt{RuntimeError("scheduler exceeded max\_events")} deterministisch ab. Strukturell schlie{\ss}t man solche Zyklen bereits beim Modellbau aus, indem man verlangt, dass jeder gerichtete Zyklus im Kopplungsgraphen $\mathrm{IC}$ mindestens eine Komponente mit streng positivem endlichem Zeitfortschritt $\ta(s) \ge \tau_{\min} > 0$ durchl\"auft (keine reinen Nullzeit-Zyklen im Kopplungsgraphen).
+  \item \textbf{Operativer und struktureller Schutz:} \texttt{DesScheduler.run} bricht beim Erreichen des Ereignisbudgets \texttt{max\_events} mit \texttt{RuntimeError(\textquotedbl{}scheduler exceeded max\_events\textquotedbl{})} deterministisch ab --- das ist ein operativer Not-Aus-W\"achter, kein mathematischer Lebendigkeitsbeweis. Strukturell gen\"ugt als \emph{hinreichende} (jedoch nicht notwendige, da auch endlich terminierende Nullzeit-Zyklen denkbar sind) Bedingung beim Modellbau, dass jeder gerichtete Zyklus im Kopplungsgraphen $\mathrm{IC}$ mindestens eine Komponente mit streng positivem endlichem Zeitfortschritt $\ta(s) \ge \tau_{\min} > 0$ durchl\"auft. Dadurch werden unendliche Nullzeit-Schleifen entlang dieser Kopplungskanten ausgeschlossen --- nicht jedoch interne Nullzeit-Schleifen innerhalb einer einzelnen Komponente oder allgemeine Zenon-H\"aufungspunkte in endlicher Makrozeit.
 \end{enumerate}
