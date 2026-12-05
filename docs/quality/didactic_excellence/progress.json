@@ -28,13 +28,17 @@
     "wp_m11_figs": "ea15063",
     "wp_m11_tex": "025fe69",
     "wp_m11_fix": "f7cef6e",
-    "wp_m11_gate_audited": "f7cef6e"
+    "wp_m11_gate_audited": "f7cef6e",
+    "wp_m12_01": "0a15dd8",
+    "wp_m12_02": "77b9ea3",
+    "wp_m12_03": "8ef79c5",
+    "wp_m12_tex": "36be20a"
   },
-  "last_updated_utc": "2026-12-05T04:26:45Z",
+  "last_updated_utc": "2026-12-05T04:56:47Z",
   "current_milestone": "M12",
-  "next_executable_task": "WP-M12-01",
+  "next_executable_task": "WP-M12-01..03 independent verification -> WP-M13-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T04:26:45Z",
+    "timestamp_utc": "2026-12-05T04:56:47Z",
     "effective_state": "YELLOW",
     "raw_state": "YELLOW",
     "limits": {
@@ -51,14 +55,14 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T04:26:45Z",
+      "timestamp_utc": "2026-12-05T04:56:47Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 880280,
-      "mem_available_kib": 2114756,
-      "mem_available_gib": 2.0168,
-      "mem_free_gib": 0.8395,
+      "mem_free_kib": 970524,
+      "mem_available_kib": 2172752,
+      "mem_available_gib": 2.0721,
+      "mem_free_gib": 0.9256,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 16,
+      "swap_free_kib": 48,
       "swap_used_gib": 0.9541,
       "swap_total_gib": 0.9541,
       "cpu": {
@@ -68,24 +72,24 @@
       "pressure": {
         "memory": {
           "some": {
-            "avg10": 0.0,
-            "avg60": 0.01,
+            "avg10": 0.16,
+            "avg60": 0.05,
             "avg300": 0.01,
-            "total": 7672677465.0
+            "total": 7673443009.0
           },
           "full": {
-            "avg10": 0.0,
-            "avg60": 0.0,
-            "avg300": 0.0,
-            "total": 7212225810.0
+            "avg10": 0.16,
+            "avg60": 0.05,
+            "avg300": 0.01,
+            "total": 7212980320.0
           }
         },
         "cpu": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.06,
-            "avg300": 0.09,
-            "total": 8098090630.0
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 8106090830.0
           },
           "full": {
             "avg10": 0.0,
@@ -96,27 +100,27 @@
         },
         "io": {
           "some": {
-            "avg10": 0.03,
-            "avg60": 0.13,
-            "avg300": 0.19,
-            "total": 23427532569.0
+            "avg10": 0.39,
+            "avg60": 0.18,
+            "avg300": 0.1,
+            "total": 23434272043.0
           },
           "full": {
-            "avg10": 0.03,
-            "avg60": 0.12,
-            "avg300": 0.17,
-            "total": 18969507471.0
+            "avg10": 0.32,
+            "avg60": 0.15,
+            "avg300": 0.09,
+            "total": 18975485985.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 244025,
-        "pswpout": 532103,
+        "pswpin": 244123,
+        "pswpout": 532198,
         "oom_kill": 4,
-        "pswpin_delta": 1,
+        "pswpin_delta": 0,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.2,
+        "pswpin_per_s": 0.0,
         "pswpout_per_s": 0.0,
         "interval_s": 5.0
       },
@@ -134,7 +138,7 @@
         "used_pct": 4.05
       },
       "tmpdir_telemetry": {
-        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m11_05",
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m12_int",
         "mountpoint": "/",
         "fstype": "ext4",
         "is_tmpfs": false,
@@ -142,11 +146,11 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 755164213248,
-        "avail_bytes": 176700203008,
+        "used_bytes": 755204247552,
+        "avail_bytes": 176660168704,
         "total_gib": 914.3849,
-        "used_gib": 703.3015,
-        "avail_gib": 164.5649,
+        "used_gib": 703.3388,
+        "avail_gib": 164.5276,
         "used_pct": 76.92,
         "ok": true,
         "errors": []
@@ -174,7 +178,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.017 in [1.5, 2.5)"
+        "mem_available_gib=2.072 in [1.5, 2.5)"
       ]
     }
   },
@@ -823,18 +827,54 @@
       }
     },
     "M12": {
-      "status": "pending",
+      "status": "awaiting_verification",
       "work_packages": {
         "WP-M12-01": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_verification",
+          "release_ready_status": false,
+          "resolved_findings": [
+            "V11-CLOUD-019",
+            "V11-CLOUD-020",
+            "V11-CLOUD-021",
+            "V11-CLOUD-022",
+            "V11-CLOUD-023",
+            "V11-CLOUD-024",
+            "V11-CLOUD-025",
+            "V11-CLOUD-026"
+          ],
+          "note": "Audited and repaired all 20 standard 11-part labs (labs/_shared/lab_runtime.py, field_loader.py, SHA256SUMS, isolated -I -B execution, g++ compile timeouts in scripts/run_quality_gates.py, tests/test_labs_contract.py, and 20 W06 records under docs/quality/didactic_excellence/laboratory_audit/*.json) in 0a15dd8; transitioned V11-CLOUD-019..026 to awaiting_verification."
         },
         "WP-M12-02": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "77b9ea3cc859f2158d55c55a1b77c6d2b8b77a15",
+          "tex_commit": "36be20ae201f442b9ebdaa31a08a139361ef7f9d",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_verification",
+          "release_ready_status": false,
+          "note": "Created 18 student 10-element mini-experiments under labs/_mini_experiments/me01..me18 with contract.json, README.md, run.py, and SHA256SUMS (77b9ea3), plus canonical textbook cross-links in ch05/07/08/17/19/20/22/26/27/30/32/33 and appF (36be20a)."
         },
         "WP-M12-03": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "8ef79c58befdb6866a78ce921a44ec00783bfdfa",
+          "tex_commit": "36be20ae201f442b9ebdaa31a08a139361ef7f9d",
+          "implementation_status": "completed",
+          "local_verification_status": "awaiting_verification",
+          "release_ready_status": false,
+          "note": "Executed blind W04 algorithm reconstruction across all 34 chapters I_1..III_12 under docs/quality/didactic_excellence/algorithm_reconstruction/ (8ef79c5), and integrated the 5 minor W04 spec clarifications in ch04/15/22/27/31 (36be20a)."
         }
-      }
+      },
+      "implementation_status": "completed",
+      "local_verification_status": "awaiting_verification",
+      "release_ready_status": false
     },
     "M13": {
       "status": "pending",
@@ -887,8 +927,8 @@
       }
     }
   },
-  "implementation_status": "m11_completed_m12_unlocked",
-  "local_verification_status": "m11_verified_locally_open_pdf_gate",
+  "implementation_status": "m12_labs_mini_w04_implemented",
+  "local_verification_status": "m12_awaiting_independent_verification",
   "release_ready_status": false,
   "release_blockers": [
     {
@@ -1110,9 +1150,18 @@
       "implementation_status": "m11_completed_m12_unlocked",
       "local_verification_status": "m11_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T04:26:45Z",
+      "git_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5",
+      "current_milestone": "M12",
+      "next_executable_task": "WP-M12-01..03 independent verification -> WP-M13-01",
+      "implementation_status": "m12_labs_mini_w04_implemented",
+      "local_verification_status": "m12_awaiting_independent_verification",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5",
+  "last_reconciled_commit": "36be20ae201f442b9ebdaa31a08a139361ef7f9d",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified_locally_open_pdf_gate",

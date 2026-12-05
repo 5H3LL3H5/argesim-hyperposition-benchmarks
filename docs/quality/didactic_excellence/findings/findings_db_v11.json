@@ -184,8 +184,7 @@
       "software": 1
     },
     "status_counts": {
-      "awaiting_verification": 156,
-      "confirmed": 8
+      "awaiting_verification": 164
     }
   },
   "findings": [
@@ -4087,8 +4086,8 @@
       "proposed_correction": "Key cache entries by (archive_sha256, member_name), enforce safe relative-path confinement inside cache_dir, validate member size/SHA-256 on cache hit (at least when verify=True) with atomic cache writes, and fall back to verified archive on miss or mismatch; add negative tests for corrupt cache, archive-name collision, and path traversal.",
       "acceptance_criteria": "read_field_member verifies archive-keyed cache provenance, rejects path traversal, and passes corrupt-cache/collision negative tests.",
       "verification_method": "W06+unittest negative provenance tests",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4112,8 +4111,8 @@
       "proposed_correction": "Update all 20 labs/*/exercises.md (and model.py / config where helpful) with lab-specific mathematical models or exact experiment links, effective parameter locations/ranges, bounded executable commands, expected behaviors/tolerances, typical failure modes, and German solution guidance.",
       "acceptance_criteria": "Every one of the 20 labs has accurate, executable student instructions aligned with actual model/experiment parameters and expected reference tolerances.",
       "verification_method": "W06 isolated lab audit by Reviewers B, H, L",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4137,8 +4136,8 @@
       "proposed_correction": "Aggregate checks and unittest counts explicitly in evaluate.py and run_quality_gates.py using explicit PASS/FAIL/ENV_BLOCKER/SKIPPED_EXTENDED statuses, require testsRun >= min_required and lab_id consistency, fail or mark ENV_BLOCKER when mandatory C++20/domain checks skip, and add negative unit tests.",
       "acceptance_criteria": "evaluate.py and run_laboratory_gate reject empty/all-skipped suites, flag missing mandatory toolchains as ENV_BLOCKER/FAIL, and pass negative contract tests.",
       "verification_method": "W06 + negative contract tests",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4162,8 +4161,8 @@
       "proposed_correction": "Explicitly define results-only vs full-artifact manifest scope, enforce non-empty manifests with no duplicate/absolute/'..' paths and streaming SHA-256 verification, and lock lab code/configs in the global release traceability manifest.",
       "acceptance_criteria": "Release traceability explicitly documents per-lab SHA256SUMS coverage and enforces path/uniqueness invariants across all 20 labs.",
       "verification_method": "W06 + W10 traceability audit",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4187,8 +4186,8 @@
       "proposed_correction": "Add bounded, deterministic numerical/invariant domain tests directly in each of the 14 local tests/test_lab.py suites mapped to the lab's learning objective (or link explicit shared numerical test assertions executed by evaluate.py).",
       "acceptance_criteria": "All 20 labs/*/tests/test_lab.py execute at least one bounded mathematical/numerical invariant verification test beyond metadata and SHA-256.",
       "verification_method": "W06 standalone evaluate.py execution across all 20 labs",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4212,8 +4211,8 @@
       "proposed_correction": "Either remove the unused --write flag or implement an explicit safe output mode writing to a specified scratch/output path while keeping default execution strictly read-only.",
       "acceptance_criteria": "--write either performs documented regeneration cleanly or is removed so CLI flags match actual behavior.",
       "verification_method": "W06 CLI contract test",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4237,8 +4236,8 @@
       "proposed_correction": "Update run_laboratory_gate (and lab documentation) to run Python with -I -B and cleared PYTHONPATH/PYTHONHOME (mission.md Sec. 11), and add bounded compile timeout + clean temp/process-group handling in lab helpers.",
       "acceptance_criteria": "Lab gate runs in isolated Python (-I -B, unset PYTHONPATH/PYTHONHOME) and C++ compile steps enforce explicit timeouts.",
       "verification_method": "W06 Gate 3 isolated execution check",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
@@ -4262,8 +4261,8 @@
       "proposed_correction": "Reconcile optional_dependencies and required dependencies against actual imports in each lab, and ensure experiment entrypoints consume (or clearly document) lab_config.json settings.",
       "acceptance_criteria": "All 20 lab_config.json files accurately match experiment dependencies and consumed configuration parameters.",
       "verification_method": "W06 config-to-experiment cross-check",
-      "status": "confirmed",
-      "fixing_commit": null,
+      "status": "awaiting_verification",
+      "fixing_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
       "verification_commit": null
     },
     {
