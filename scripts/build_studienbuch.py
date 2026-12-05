@@ -129,13 +129,46 @@ def canonical_source_files() -> list[Path]:
     for pkg_dir in (ROOT / "argesim_benchmarks", ROOT / "nsa_devs"):
         if pkg_dir.is_dir():
             for path in pkg_dir.rglob("*"):
-                if (
-                    path.is_file()
-                    and not _is_ignored(path.relative_to(pkg_dir).parts)
-                    and path.suffix in {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
-                ):
+                if path.is_file() and not _is_ignored(path.relative_to(pkg_dir).parts):
                     files.append(path)
-    files.append(Path(__file__).resolve())
+    if MATERIAL.is_dir():
+        for path in MATERIAL.rglob("*"):
+            if (
+                path.is_file()
+                and not _is_ignored(path.relative_to(MATERIAL).parts)
+                and path.suffix in compact.MATERIAL_TYPES
+            ):
+                files.append(path)
+    for folder in (EDITION / "daten", EDITION / "rechenlabor"):
+        if folder.is_dir():
+            for path in folder.rglob("*"):
+                if path.is_file() and not _is_ignored(path.relative_to(folder).parts):
+                    files.append(path)
+    if FIELD_INDEX.is_file():
+        files.append(FIELD_INDEX)
+        try:
+            field_index = json.loads(FIELD_INDEX.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            field_index = {}
+        if isinstance(field_index, dict):
+            for record in field_index.values():
+                if not isinstance(record, dict):
+                    continue
+                for part in record.get("parts") or ():
+                    if isinstance(part, str) and PurePosixPath(part).name == part:
+                        part_path = PACKAGES / part
+                        if part_path.is_file():
+                            files.append(part_path)
+    for extra in (
+        DOCS / "evidence" / "cp2-operators.json",
+        EDITION / "kapitel" / "16.md",
+        EDITION / MANUSCRIPT,
+        ROOT / "tests" / "test_qss_calendar_regressions.py",
+        ROOT / "scripts" / "build_studienbuch_kompakt.py",
+        Path(__file__).resolve(),
+    ):
+        if extra.is_file():
+            files.append(extra)
     return sorted(set(files))
 
 
@@ -450,7 +483,7 @@ def _collect_solver_copies(
     for pkg_name in RUNTIME_PACKAGES:
         for path in _source_files(ROOT / pkg_name, snapshot):
             rel = path.relative_to(ROOT)
-            if include_package and (snapshot is not None or path.suffix in RUNTIME_SUFFIXES):
+            if include_package:
                 _add_unique(entries, rel.as_posix(), path)
             if path.suffix not in RUNTIME_SUFFIXES or rel.parts[:2] == (
                 "argesim_benchmarks", "experiments"

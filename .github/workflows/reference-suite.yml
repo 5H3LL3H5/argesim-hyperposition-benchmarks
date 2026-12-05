@@ -23,8 +23,12 @@ jobs:
         run: python -m compileall -q .
       - name: Check strict 7-bit ASCII on new/rewritten files
         run: python scripts/check_ascii.py
-      - name: Install CP2 laboratory test dependency
-        run: python -m pip install numpy==2.2.6
+      - name: Install Poppler utilities for PDF page-audit tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Install CP2 laboratory and YAML test dependencies
+        run: python -m pip install numpy==2.2.6 PyYAML==6.0.3
       - name: Install IDAS and stiff-solver comparison dependencies
         if: matrix.python-version == '3.12'
         run: python -m pip install ".[dae]" scipy==1.17.0

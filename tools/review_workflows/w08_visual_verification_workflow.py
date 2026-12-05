@@ -7,9 +7,11 @@ Each output is published atomically to an unused path. A multi-output invocation
 rolls back on a reported publication failure. After a process or system crash,
 discard any unsealed outputs and restart from the last sealed input state.
 
-The manifest records staged bytes and their producer Poppler version. Direct
-visual observations come from reviewers. Release still requires the independent
-Mathilda G-DID-08 rerender and signed decisions.
+The manifest records staged bytes. Without a coordinator-pinned producer
+receipt, renderer.version is a local observation (legacy manifests are also
+unverified for producer). Direct visual observations come from reviewers.
+Neither an import nor a producer receipt is an independent rerender. Release
+still requires the independent Mathilda G-DID-08 rerender and signed decisions.
 
 normalize-cloud-shards consumes raw extracted JSON, not Markdown. Supply each
 part in order as --cloud-part PATH SHA256 and externally pin the local state,
@@ -467,8 +469,30 @@ def scan_inventory(staging, pdf_dir, render_root, renderer, expected_editions=No
     return {"schema_version": 1, "renderer": renderer, "editions": editions}
 
 
-def validate_manifest(manifest):
-    schema(manifest, "renderer editions", "manifest")
+UNVERIFIED_IMPORT = "unverified_import"
+PINNED_PRODUCER = "coordinator_pinned_producer_receipt"
+
+
+def render_provenance(manifest):
+    # Historical manifests called the local probe a producer version. It was not.
+    return manifest.get("render_provenance", {"kind": UNVERIFIED_IMPORT})
+
+
+def producer_version(manifest):
+    if render_provenance(manifest)["kind"] == PINNED_PRODUCER:
+        return manifest["renderer"]["version"]
+    return None
+
+
+def validate_manifest(manifest, *, producer_receipt=False):
+    label = "producer receipt" if producer_receipt else "manifest"
+    schema(manifest, "renderer editions", label, optional="" if producer_receipt else "render_provenance")
+    provenance = render_provenance(manifest)
+    fields(provenance, "kind", "render provenance", optional="receipt_sha256")
+    if provenance["kind"] == PINNED_PRODUCER:
+        digest(provenance.get("receipt_sha256"), "producer receipt")
+    else:
+        require(provenance == {"kind": UNVERIFIED_IMPORT}, "invalid render provenance")
     renderer = manifest["renderer"]
     fields(renderer, "tool version dpi args", "renderer")
     require(
@@ -524,18 +548,38 @@ def validate_finding(finding, label):
 
 def validate_cloud_evidence(evidence):
     fields(evidence, "anchor_sha256_match part_sha256 observer_poppler_version producer_poppler_version",
-           "page cloud evidence")
+           "page cloud evidence", optional="severity_aliases")
     require(evidence["anchor_sha256_match"] is True, "cloud page: anchor SHA256 must match")
     digest(evidence["part_sha256"], "cloud part")
-    for key in ("observer_poppler_version", "producer_poppler_version"):
-        require(re.fullmatch(VERSION, nonempty(evidence[key], key)), f"invalid {key}")
+    require(re.fullmatch(VERSION, nonempty(evidence["observer_poppler_version"], "observer Poppler version")),
+            "invalid observer Poppler version")
+    producer = evidence["producer_poppler_version"]
+    require(producer is None or re.fullmatch(VERSION, nonempty(producer, "producer Poppler version")),
+            "invalid producer Poppler version")
+    aliases = {}
+    if "severity_aliases" in evidence:
+        entries = array(evidence["severity_aliases"], "cloud severity aliases")
+        require(entries, "cloud severity aliases: empty mapping")
+        for entry in entries:
+            fields(entry, "finding_id original_severity", "cloud severity alias")
+            identifier = nonempty(entry["finding_id"], "cloud severity alias finding ID")
+            require(entry["original_severity"] == "Polish" and identifier not in aliases,
+                    "cloud severity alias: unsupported label or duplicate finding ID")
+            aliases[identifier] = entry["original_severity"]
+    return aliases
+
+
+def validate_cloud_producer(evidence, manifest):
+    # A producer string in legacy evidence is historical metadata, not proof.
+    if "render_provenance" in manifest:
+        require(evidence["producer_poppler_version"] == producer_version(manifest),
+                "cloud evidence: producer version does not match manifest provenance")
 
 
 def validate_row(row, edition, pdf_sha, page, *, pending=False):
     label = f"{edition} page {page['page_number']}"
     fields(row, ROW_KEYS, label, optional="cloud_evidence")
-    if "cloud_evidence" in row:
-        validate_cloud_evidence(row["cloud_evidence"])
+    aliases = validate_cloud_evidence(row["cloud_evidence"]) if "cloud_evidence" in row else {}
     require(
         row["edition"] == edition and integer(row["page_number"], label) == page["page_number"]
         and row["pdf_sha256"] == pdf_sha and row["rendered_page_sha256"] == page["rendered_page_sha256"],
@@ -562,6 +606,9 @@ def validate_row(row, edition, pdf_sha, page, *, pending=False):
         identifier = validate_finding(finding, f"{label} finding")
         require(identifier not in by_id, f"{label}: duplicate finding ID {identifier!r}")
         by_id[identifier] = finding
+    require(all(identifier in by_id and by_id[identifier]["severity"] == "P3"
+                and by_id[identifier]["status"] == "open" for identifier in aliases),
+            f"{label}: cloud severity alias must identify an open P3 finding")
     has_open = any(finding["status"] not in CLOSED for finding in findings)
     require(
         has_open == (status == "needs_fix"),
@@ -648,8 +695,7 @@ def validate_observation(event, obligation, manifest, manifest_sha):
                 and event["rendered_page_sha256"] == edition["pages"][number - 1]["rendered_page_sha256"],
                 f"{label}: current manifest/PDF/PNG context mismatch")
         if "cloud_evidence" in event:
-            require(event["cloud_evidence"]["producer_poppler_version"] == manifest["renderer"]["version"],
-                    f"{label}: producer version mismatch")
+            validate_cloud_producer(event["cloud_evidence"], manifest)
 
 
 def validate_ledger(ledger, manifest, manifest_sha, parent_sha):
@@ -751,12 +797,13 @@ def validate_state(state, manifest, manifest_sha):
             ).items():
                 require(identifier not in findings, f"duplicate state finding ID {identifier!r}")
                 findings[identifier] = coordinate, finding
-            if "cloud_evidence" in row:
-                require(row["cloud_evidence"]["producer_poppler_version"] == manifest["renderer"]["version"],
-                        "state: cloud producer version mismatch")
             rows[coordinate] = row
 
     carried = validate_metadata(state, rows, "carried", "origin_manifest_sha256 origin_pdf_sha256")
+    for coordinate, row in rows.items():
+        # A carried observation retains its origin manifest's provenance.
+        if "cloud_evidence" in row and coordinate not in carried:
+            validate_cloud_producer(row["cloud_evidence"], manifest)
     for identifier, obligation in ledger.items():
         history = obligation.get("history", [])
         event = history[-1] if history else obligation.get("origin_evidence")
@@ -887,7 +934,13 @@ def create_plan(staging, args, manifest):
     }
     if has_old:
         state["previous_state_sha256"] = args.old_state_sha256
-    compatible = old_manifest is not None and old_manifest["renderer"] == manifest["renderer"]
+    # The tool, DPI and arguments are fixed by manifest validation. Only
+    # independently pinned producer versions can establish a profile change.
+    old_producer = producer_version(old_manifest) if old_manifest is not None else None
+    new_producer = producer_version(manifest)
+    compatible = old_manifest is not None and (
+        old_producer is None or new_producer is None or old_producer == new_producer
+    )
     for edition, record in manifest["editions"].items():
         old_edition = old_manifest["editions"][edition] if old_manifest else None
         pdf_changed = old_edition is not None and old_edition["pdf_sha256"] != record["pdf_sha256"]
@@ -1001,7 +1054,7 @@ def cloud_batch(approval, parts, state, state_sha, manifest, rows, assignments):
     require(all(rows[key]["review_status"] == "pending" for key in expected), "cloud assignment: shard already ingested")
     edition = expected[0][0]
     target = manifest["editions"][edition]
-    producer = manifest["renderer"]["version"]
+    producer = producer_version(manifest)
     require(0 < len(parts) <= len(expected), "cloud parts: invalid part count")
     coordinates, normalized, source_parts = [], [], []
     part_digests = set()
@@ -1031,10 +1084,14 @@ def cloud_batch(approval, parts, state, state_sha, manifest, rows, assignments):
                 and part["full_resolution"] is True and part["1_page_per_image_view"] is True
                 and part.get("inspection_mode", DIRECT) == DIRECT,
                 f"{label}: expected untiled full-resolution one-page direct inspection at 96 DPI")
-        require(part.get("anchor_poppler_version", producer) == producer, f"{label}: anchor producer version mismatch")
+        if "anchor_poppler_version" in part:
+            anchor_version = nonempty(part["anchor_poppler_version"], f"{label} anchor Poppler version")
+            require(re.fullmatch(VERSION, anchor_version), f"{label}: invalid anchor Poppler version")
+            require(producer is None or anchor_version == producer, f"{label}: anchor producer version mismatch")
         header = {key: value for key, value in part.items() if key != "pages"}
         identity = {key: value for key, value in header.items()
-                    if key not in ("part", "pages_inspected", "open_findings_count")}
+                    if key not in ("part", "pages_inspected", "open_findings_count",
+                                   "poppler_version", "anchor_poppler_version")}
         require(common is None or identity == common, f"{label}: inconsistent source metadata across parts")
         common = identity
         pages = array(part["pages"], f"{label} pages")
@@ -1050,6 +1107,15 @@ def cloud_batch(approval, parts, state, state_sha, manifest, rows, assignments):
                 "anchor_sha256_match": raw["anchor_sha256_match"], "part_sha256": part_sha,
                 "observer_poppler_version": part["poppler_version"], "producer_poppler_version": producer,
             }
+            aliases, normalized_findings = [], []
+            for finding in array(row["findings"], f"{label} findings"):
+                if isinstance(finding, dict) and finding.get("severity") == "Polish":
+                    aliases.append({"finding_id": finding.get("finding_id"), "original_severity": "Polish"})
+                    finding = {**finding, "severity": "P3"}
+                normalized_findings.append(finding)
+            row["findings"] = normalized_findings
+            if aliases:
+                row["cloud_evidence"]["severity_aliases"] = aliases
             findings = validate_row(row, edition, target["pdf_sha256"], target["pages"][number - 1])
             require(all(finding["status"] == "open" for finding in findings.values()),
                     f"{label}: candidates may submit only open findings")
@@ -1080,13 +1146,42 @@ def validate_cloud_batch(batch, state, state_sha, manifest, rows, assignments):
         raw = []
         for row in pages[start:start + length]:
             fields(row, ROW_KEYS + " cloud_evidence", "cloud batch page")
-            validate_cloud_evidence(row["cloud_evidence"])
-            raw.append({**{key: row[key] for key in ROW_KEYS.split()},
-                        "anchor_sha256_match": row["cloud_evidence"]["anchor_sha256_match"]})
+            evidence = row["cloud_evidence"]
+            aliases = validate_cloud_evidence(evidence)
+            findings = []
+            for finding in array(row["findings"], "cloud batch findings"):
+                identifier = validate_finding(finding, "cloud batch finding")
+                findings.append({**finding, "severity": aliases[identifier]} if identifier in aliases else finding)
+            raw.append({**{key: row[key] for key in ROW_KEYS.split()}, "findings": findings,
+                        "anchor_sha256_match": evidence["anchor_sha256_match"]})
         parts.append((source_part["sha256"], {**header, "pages": raw}))
         start += length
     require(cloud_batch(source["assignment"], parts, state, state_sha, manifest, rows, assignments) == batch,
             "cloud source: submitted rows or evidence do not match source metadata")
+
+
+def validate_batch_approval(approval, batch, args):
+    pins = ("batch_sha256", "manifest_sha256", "state_sha256", "shards_sha256")
+    schema(approval, " ".join(pins) + " approved shard_id reviewer_id reviewer_model", "batch approval")
+    require(approval["approved"] is True, "batch approval: explicit coordinator approval required")
+    for key in pins:
+        require(digest(approval[key], f"batch approval {key}") == getattr(args, key),
+                f"batch approval: {key} mismatch")
+    schema(batch, "manifest_sha256 shard_id pages", "batch", optional="cloud_source")
+    require(nonempty(approval["shard_id"], "approved shard ID") == batch["shard_id"],
+            "batch approval: shard ID mismatch")
+    keys = ("reviewer_id", "reviewer_model")
+    for key in keys:
+        nonempty(approval[key], f"batch approval {key}")
+    if "cloud_source" in batch:
+        source = batch["cloud_source"]
+        fields(source, "assignment parts state_sha256 shards_sha256", "cloud source")
+        assignment = source["assignment"]
+        require(isinstance(assignment, dict) and all(assignment.get(key) == approval[key] for key in keys),
+                "batch approval: cloud assignment reviewer ID or model mismatch")
+    for row in array(batch["pages"], "batch pages"):
+        require(isinstance(row, dict) and all(row.get(key) == approval[key] for key in keys),
+                "batch approval: page reviewer ID or model mismatch")
 
 
 def apply_batch(batch, state, state_sha, manifest, rows, ledger, assignments):
@@ -1219,6 +1314,7 @@ def export_matrix_payload(manifest, state, manifest_sha, state_sha):
         "manifest_sha256": manifest_sha,
         "state_sha256": state_sha,
         "renderer": dict(manifest["renderer"]),
+        "render_provenance": dict(render_provenance(manifest)),
         "editions": editions,
     }
 
@@ -1226,9 +1322,18 @@ def export_matrix_payload(manifest, state, manifest_sha, state_sha):
 def command(args):
     staging = Staging()
     if args.command == "render-manifest":
-        manifest = scan_inventory(staging, args.pdf_dir, args.render_root, local_renderer())
+        receipt_path, receipt_sha = args.producer_receipt, args.producer_receipt_sha256
+        require((receipt_path is None) == (receipt_sha is None), "producer receipt path and pin are all-or-none")
+        if receipt_path is None:
+            manifest = scan_inventory(staging, args.pdf_dir, args.render_root, local_renderer())
+            manifest["render_provenance"] = {"kind": UNVERIFIED_IMPORT}
+        else:
+            receipt = validate_manifest(staging.artifact(receipt_path, receipt_sha, "producer receipt"),
+                                        producer_receipt=True)
+            manifest = scan_inventory(staging, args.pdf_dir, args.render_root, receipt["renderer"], receipt["editions"])
+            manifest["render_provenance"] = {"kind": PINNED_PRODUCER, "receipt_sha256": receipt_sha}
         manifest_sha, = emit_files(staging, [(args.output, json_bytes(manifest))])
-        return {**summarize(manifest), "manifest_sha256": manifest_sha}
+        return {**summarize(manifest), "manifest_sha256": manifest_sha, "render_provenance": manifest["render_provenance"]}
 
     manifest = live_manifest(staging, args)
     if args.command == "plan-shards":
@@ -1257,6 +1362,8 @@ def command(args):
             batch = cloud_batch(approval, parts, state, args.state_sha256, manifest, rows, assignments)
         else:
             batch = staging.artifact(args.batch, args.batch_sha256, "batch")
+            approval = staging.artifact(args.batch_approval, args.batch_approval_sha256, "batch approval")
+            validate_batch_approval(approval, batch, args)
         apply_batch(batch, state, args.state_sha256, manifest, rows, ledger, assignments)
         validate_state(state, manifest, args.manifest_sha256)
         if args.command == "normalize-cloud-shards":
@@ -1326,6 +1433,15 @@ def arguments(argv):
         sub.add_argument("--pdf-dir", type=Path, required=True)
         sub.add_argument("--render-root", type=Path, required=True)
         if name == "render-manifest":
+            sub.description = (
+                "Import exact staged PDFs and PNGs; never rerender. By default renderer.version is a local "
+                "observation, not producer provenance. A separately coordinator-pinned schema_version 1 "
+                "producer receipt contains renderer (tool, version, dpi, args) and editions (PDF filename, "
+                "SHA-256, page count and ordered page_number/path/PNG SHA-256 entries as in a manifest). "
+                "A matching receipt records only coordinator-attested provenance, not an independent rerender."
+            )
+            sub.add_argument("--producer-receipt", type=Path, help="coordinator-attested producer receipt JSON")
+            sub.add_argument("--producer-receipt-sha256", help="receipt digest from the coordinator, out of band")
             sub.add_argument("--output", type=Path, required=True)
             continue
         sub.add_argument("--manifest", type=Path, required=True)
@@ -1346,9 +1462,23 @@ def arguments(argv):
             sub.add_argument("--shards", type=Path, required=True)
             sub.add_argument("--shards-sha256", required=True)
         if name == "ingest-batch":
+            sub.description = (
+                "Advance state only with a separate coordinator-pinned approval for native or cloud batches. "
+                "Approval JSON contains schema_version=1, approved=true, batch_sha256, manifest_sha256, "
+                "state_sha256, shards_sha256, shard_id, reviewer_id and reviewer_model. The coordinator "
+                "must verify the submission and assigned reviewer/model outside this CLI. SHA-256 binds "
+                "exact bytes; it does not independently authenticate the reviewer."
+            )
             sub.add_argument("--batch", type=Path, required=True)
             sub.add_argument("--batch-sha256", required=True)
+            sub.add_argument("--batch-approval", type=Path, required=True, help="separate coordinator approval JSON")
+            sub.add_argument("--batch-approval-sha256", required=True, help="approval digest from the coordinator, out of band")
         if name == "normalize-cloud-shards":
+            sub.description = (
+                "Validate and normalize cloud candidates without advancing state. Exact cloud severity Polish maps "
+                "to P3; the original label, evidence, and exact source part digest remain recoverable. "
+                "Ingestion still requires a separate coordinator-pinned batch approval."
+            )
             sub.add_argument("--cloud-assignment", type=Path, required=True)
             sub.add_argument("--cloud-assignment-sha256", required=True)
             sub.add_argument("--cloud-part", nargs=2, action="append", required=True, metavar=("PATH", "SHA256"))

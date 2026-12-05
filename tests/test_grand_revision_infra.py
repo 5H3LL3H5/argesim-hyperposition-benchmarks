@@ -914,6 +914,28 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
         self.assertTrue(any(r.startswith("book/figures/") and r.endswith(".pdf") for r in rels))
         self.assertTrue(any(r.startswith("book/figures/") and r.endswith(".svg") for r in rels))
 
+    def test_canonical_source_files_covers_packaging_and_verification_inputs(self) -> None:
+        rels = {
+            p.relative_to(ROOT).as_posix()
+            for p in build_studienbuch.canonical_source_files()
+        }
+        for required in (
+            "scripts/build_studienbuch.py",
+            "scripts/build_studienbuch_kompakt.py",
+            "docs/evidence/cp2-operators.json",
+            "docs/lehrbuch/studienbuch/material/qss-extension.csv",
+            "docs/lehrbuch/gesamtausgabe/pakete/Feldpakete.json",
+            "docs/lehrbuch/gesamtausgabe/pakete/CP2_Operatorfelder.zip.001",
+            "docs/lehrbuch/gesamtausgabe/daten/qss-extension.csv",
+            "docs/lehrbuch/gesamtausgabe/kapitel/16.md",
+            "docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md",
+            "argesim_benchmarks/kernels/Makefile",
+            "argesim_benchmarks/models/c10_validation.md",
+            "tests/test_qss_calendar_regressions.py",
+        ):
+            self.assertIn(required, rels)
+        self.assertNotIn("docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip", rels)
+
     def test_pr104_1_operator_lab_zip_includes_cp2_field_archives(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-oplab-") as tmp:
             zip_path = Path(tmp) / "op.zip"

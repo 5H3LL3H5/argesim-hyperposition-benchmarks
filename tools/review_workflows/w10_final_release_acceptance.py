@@ -16,6 +16,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from tools.review_workflows import common  # noqa: E402
 from tools.review_workflows import run_didactic_gates  # noqa: E402
+from tools.review_workflows import w08_pdf_page_audit  # noqa: E402
 
 REQUIRED_BUCHSTAND_OUTPUTS: tuple[str, ...] = (
     "ARGESIM_Band_I_Grundlagen.pdf",
@@ -101,6 +102,58 @@ def _check_buchstand(root: Path) -> dict[str, Any]:
         "errors": errors,
         "ok": len(errors) == 0,
     }
+
+
+def _check_g_did_08_pdf_binding(pdf_dir: Path, buchstand: dict[str, Any]) -> dict[str, Any]:
+    """Bind the effective G-DID-08 PDF files to the validated release manifest."""
+    errors: list[str] = []
+    actual_hashes: dict[str, str] = {}
+    if not buchstand["ok"]:
+        errors.append("Cannot bind G-DID-08 PDFs without a valid docs/ARGESIM_Buchstand.json")
+    else:
+        expected_hashes = buchstand["artifact_sha256"]
+        for _, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+            name = Path(rel_pdf).name
+            expected_sha = expected_hashes.get(name)
+            if expected_sha is None:
+                errors.append(f"Missing validated SHA-256 for {rel_pdf}")
+                continue
+            path = pdf_dir / name
+            try:
+                if not path.is_file():
+                    raise ValueError("missing or not a regular PDF file")
+                actual_sha = common.sha256_file(path)
+            except (OSError, ValueError) as exc:
+                errors.append(f"{name}: {exc}")
+                continue
+            actual_hashes[name] = actual_sha
+            if actual_sha != expected_sha:
+                errors.append(
+                    f"SHA-256 mismatch for {name}: "
+                    f"expected {expected_sha[:12]}, got {actual_sha[:12]}"
+                )
+    return {
+        "pdf_dir": str(pdf_dir),
+        "artifact_sha256": actual_hashes,
+        "errors": errors,
+        "ok": not errors,
+    }
+
+
+def _bind_g_did_08_review_digests(
+    binding: dict[str, Any], matrix: dict[str, Any]
+) -> None:
+    """Join the gate's observed byte identities, not just files checked before it."""
+    editions = matrix.get("editions")
+    if not isinstance(editions, dict):
+        editions = {}
+    hashes = binding["artifact_sha256"]
+    for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+        name = Path(rel_pdf).name
+        record = editions.get(edition)
+        if not isinstance(record, dict) or record.get("pdf_sha256") != hashes[name]:
+            binding["errors"].append(f"G-DID-08 did not verify the Buchstand PDF digest for {name}")
+    binding["ok"] = not binding["errors"]
 
 
 def _check_findings_closure(state_dir: Path) -> dict[str, Any]:
@@ -257,6 +310,7 @@ def run_w10(
     head_sha = common.git_rev_parse(root, "HEAD")
 
     buchstand = _check_buchstand(root)
+    pdf_binding = _check_g_did_08_pdf_binding(eff_pdf_dir, buchstand)
     gates_1_5 = _check_gates_1_to_5(root, head_sha)
     try:
         didactic_gates = run_didactic_gates.evaluate_all_gates(
@@ -281,6 +335,8 @@ def run_w10(
     )
     if not isinstance(g8_matrix, dict):
         g8_matrix = {}
+    if not dry_run and pdf_binding["ok"]:
+        _bind_g_did_08_review_digests(pdf_binding, g8_matrix)
     w08_provenance = {
         "status": g8_gate.get("status") if isinstance(g8_gate, dict) else None,
         "render_provenance": g8_matrix.get("render_provenance", "not_verified"),
@@ -295,6 +351,7 @@ def run_w10(
         not dry_run
         and bool(head_sha)
         and buchstand["ok"]
+        and pdf_binding["ok"]
         and gates_1_5["ok"]
         and didactic_gates["overall_status"] == "PASS"
         and findings_closure["ok"]
@@ -308,6 +365,7 @@ def run_w10(
         "admission": admission,
         "commit_sha": head_sha,
         "buchstand_check": buchstand,
+        "g_did_08_pdf_binding": pdf_binding,
         "gates_1_to_5": gates_1_5,
         "didactic_gates_summary": {
             "overall_status": didactic_gates["overall_status"],

@@ -179,6 +179,9 @@ def analyze_delta_impact(
     impacted_figures: set[str] = set()
     impacted_solvers: set[str] = set()
     impacted_labs: set[str] = set()
+    impacted_mini_experiments: set[str] = set()
+    mini_experiments_changed = False
+    shared_lab_inputs_changed = False
     impacted_appendices: set[str] = set()
     macro_or_frontmatter_changes: list[str] = []
     unmapped_changes: list[str] = []
@@ -248,12 +251,18 @@ def analyze_delta_impact(
 
         if path.startswith("labs/"):
             parts = Path(path).parts
-            if len(parts) >= 2:
+            if len(parts) >= 2 and parts[1] == "_mini_experiments":
+                mini_experiments_changed = True
+                if len(parts) >= 4:
+                    impacted_mini_experiments.add("/".join(parts[:3]))
+            elif len(parts) >= 3 and not parts[1].startswith("_"):
                 lab_id = f"labs/{parts[1]}"
                 impacted_labs.add(lab_id)
                 for cid, ch in by_cid.items():
                     if lab_id in ch.get("linked_labs", []):
                         immediate_downstream.add(cid)
+            else:
+                shared_lab_inputs_changed = True
             mapped = True
 
         if path.startswith("docs/quality/"):
@@ -354,7 +363,7 @@ def analyze_delta_impact(
         applicable_roles.append("reviewer_g_visual")
     if all_impacted_chapters or macro_or_frontmatter_changes:
         applicable_roles.append("reviewer_i_leitbeispiel")
-    if impacted_labs or conservative_fallback:
+    if "W06" in applicable_workflows or conservative_fallback:
         applicable_roles.append("reviewer_l_repro")
     if unmapped_changes:
         applicable_roles.append("reviewer_f_architecture")
@@ -392,6 +401,9 @@ def analyze_delta_impact(
             "impacted_figures": sorted(impacted_figures),
             "impacted_solvers": sorted(impacted_solvers),
             "impacted_labs": sorted(impacted_labs),
+            "impacted_mini_experiments": sorted(impacted_mini_experiments),
+            "mini_experiments_changed": mini_experiments_changed,
+            "shared_lab_inputs_changed": shared_lab_inputs_changed,
             "unmapped_changes": sorted(unmapped_changes),
             "conservative_fallback_triggered": conservative_fallback,
         },
@@ -459,6 +471,23 @@ def _build_specialist_prompt(
         "files directly (focusing on the highest-risk chapters/findings for your specialist role). "
         "Cite exact file paths, line numbers, equations, and parameters you verified, and immediately "
         "output a concise pure-ASCII structured verdict (PASS or FINDING) with concrete evidence."
+    )
+
+
+def _run_w06_for_impact(root: Path, impact: dict[str, Any]) -> dict[str, Any]:
+    # W06 always verifies the mini inventory separately from the standard filter.
+    # Shared inputs may affect any lab; use the unfiltered structural audit then.
+    names = set()
+    if not impact["shared_lab_inputs_changed"]:
+        for lab in impact["impacted_labs"]:
+            parts = Path(lab).parts
+            if len(parts) == 2 and parts[0] == "labs" and not parts[1].startswith("_"):
+                names.add(parts[1])
+    return w06_laboratory_audit.run_w06(
+        root=root,
+        labs_filter=sorted(names) or None,
+        require_mini_experiments=impact["mini_experiments_changed"],
+        dry_run=True,
     )
 
 
@@ -714,14 +743,7 @@ def run_w09(
         elif wf == "W05":
             res = w05_figure_audit.run_w05(root=root, dry_run=False)
         elif wf == "W06":
-            lab_names = [
-                Path(lp).name for lp in impact_bundle["impact"]["impacted_labs"]
-            ] or None
-            res = w06_laboratory_audit.run_w06(
-                root=root,
-                labs_filter=lab_names,
-                dry_run=True,  # light structural + SHA256 verification without heavy full-lab batch
-            )
+            res = _run_w06_for_impact(root, impact_bundle["impact"])
         elif wf == "W08":
             res = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
         elif wf == "W07":

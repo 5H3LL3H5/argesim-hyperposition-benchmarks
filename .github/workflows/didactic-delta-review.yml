@@ -82,6 +82,11 @@ jobs:
       - name: Install lightweight YAML validator dependency
         run: python -m pip install PyYAML==6.0.3
 
+      - name: Install Poppler utilities for bounded W08/W10 PDF tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+
       - name: Configure disk-backed runner TMPDIR
         run: |
           mkdir -p -m 0700 "$RUNNER_TEMP/argesim_w09_tmp"
@@ -194,7 +199,11 @@ jobs:
             tests.test_resource_controller \
             tests.test_project_control \
             tests.test_agy_workflow_integration \
-            tests.test_v11_workflows_and_state -v
+            tests.test_v11_workflows_and_state \
+            tests.test_w10_pdf_binding \
+            tests.test_w08_visual_verification_workflow \
+            tests.test_m14_offline_acceptance \
+            tests.test_cloud_pdf_validate_workflow -v
 
       - name: Upload W09 hosted delta impact and deferral marker
         uses: actions/upload-artifact@v4

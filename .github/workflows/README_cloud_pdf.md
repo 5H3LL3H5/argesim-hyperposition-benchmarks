@@ -1,0 +1,66 @@
+# Cloud PDF Validation Workflow (`cloud-pdf-validate.yml`)
+
+This workflow provides an isolated, read-only cloud validation build for
+ARGESIM textbook volumes (`band1`, `band2`, `band3`, `gesamtausgabe`, or `all`)
+from immutable `cloud/*` snapshot branches without modifying `main` or running
+long-running CP2 simulation jobs.
+
+## Trigger and Inputs
+
+Trigger: `workflow_dispatch` only (PR checks on these infrastructure files run
+automatically via `reference-suite.yml`).
+
+Inputs:
+- `commit_sha` (required string): Exact 40-character lowercase hexadecimal commit
+  SHA to validate.
+- `snapshot_ref` (required string): Immutable snapshot branch matching
+  `^cloud/[A-Za-z0-9._/-]+$`.
+- `volume` (choice, default `band1`): One of `band1`, `band2`, `band3`,
+  `gesamtausgabe`, `all`.
+
+## Usage
+
+1. Push the exact commit to an immutable `cloud/<name>` branch:
+   ```bash
+   git push origin <commit_sha>:refs/heads/cloud/<snapshot-name>
+   ```
+2. Dispatch the workflow from `main`:
+   ```bash
+   gh workflow run cloud-pdf-validate.yml --ref main \
+     -f commit_sha=<40-hex-sha> \
+     -f snapshot_ref=cloud/<snapshot-name> \
+     -f volume=band1
+   ```
+3. Download the artifact `ARGESIM-Cloud-PDF-Validation-<commit_sha>-<volume>`
+   and verify `ARGESIM_Cloud_PDF_Manifest.json`.
+
+## Security Controls
+
+- Least-privilege token scope: `permissions: contents: read` at both workflow
+  and job level, and `persist-credentials: false` on all `actions/checkout@v4`
+  steps.
+- Zero shell interpolation of dispatch inputs: `${{ inputs.* }}` is never placed
+  inside `run:` scripts. Inputs pass only via `env:` into
+  `scripts/validate_cloud_pdf_request.py`.
+- Trusted-branch preflight: `scripts/validate_cloud_pdf_request.py` runs on the
+  default branch (`main`) before checking out `commit_sha`. It enforces:
+  - strict 40-hex lowercase `commit_sha`,
+  - strict `cloud/*` `snapshot_ref` without `..`, `//`, `@{`, `.lock`, or
+    metacharacters,
+  - `git fetch --no-tags --filter=blob:none` (unshallowing if shallow) of
+    `main` and the requested `cloud/*` ref so full commit ancestry is checked,
+  - rejection if `commit_sha` equals or is an ancestor of `origin/main`,
+  - exact match between `origin/<snapshot_ref>^{commit}` and `commit_sha`.
+- Bounded execution: `timeout-minutes: 45` and `concurrency` grouped per
+  `commit_sha` and `volume` (`cancel-in-progress: false`).
+
+## Outputs and Pinning
+
+- Host Python 3.12 dependencies are pinned to `numpy==2.2.6`, `scipy==1.17.0`,
+  `pypdf==6.21.4`, `matplotlib==3.10.8`, and `PyMuPDF==1.26.6`.
+- PDF compilation runs inside `debian:trixie-slim` with XeLaTeX and
+  `PyMuPDF==1.26.6` via `scripts/build_studienbuch.py --volume <vol> --output-dir /out`
+  followed by `--verify-pdf` (and `--check` when `volume=all`).
+- `ARGESIM_Cloud_PDF_Manifest.json` records `workflow_ref`, `workflow_sha`,
+  `source_commit_sha`, `snapshot_ref`, `volume`, `pdf_verification_passed`,
+  `generated_at_utc`, and `outputs_sha256`.

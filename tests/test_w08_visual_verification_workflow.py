@@ -240,9 +240,9 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         path.write_bytes(data)
         return Snapshot(path, data)
 
-    def manifest(self, inventory: Inventory, label: str) -> Snapshot:
+    def manifest(self, inventory: Inventory, label: str, **options: Snapshot) -> Snapshot:
         output = self.root / f"{label}-manifest.json"
-        result = self.run_cli("render-manifest", inventory, output=output)
+        result = self.run_cli("render-manifest", inventory, output=output, **options)
         self.assert_ok(result)
         manifest = self.read_snapshot(output)
         self.assertIn(manifest.digest, result.stdout)
@@ -290,6 +290,24 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             ],
         }
 
+    def batch_approval(
+        self, manifest: Snapshot, state: Snapshot, shards: Snapshot, batch: Snapshot,
+        **overrides: object,
+    ) -> Snapshot:
+        document = batch.json()
+        shard_id = document["shard_id"]
+        shard = next(item for item in shards.json()["shards"] if item["shard_id"] == shard_id)
+        assigned = document.get("cloud_source", {}).get("assignment", {})
+        return self.seal_json(f"{batch.path.stem}-ingest-approval", {
+            "schema_version": 1, "approved": True,
+            "manifest_sha256": manifest.digest, "state_sha256": state.digest,
+            "shards_sha256": shards.digest, "batch_sha256": batch.digest,
+            "shard_id": shard_id,
+            "reviewer_id": assigned.get("reviewer_id", f"fixture-reviewer-{shard['edition']}"),
+            "reviewer_model": assigned.get("reviewer_model", "fixture-reviewer-model"),
+            **overrides,
+        })
+
     def ingest(
         self,
         inventory: Inventory,
@@ -307,6 +325,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                 state=state,
                 shards=shards,
                 batch=batch,
+                batch_approval=self.batch_approval(manifest, state, shards, batch),
                 state_out=output,
             )
         )
@@ -376,6 +395,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         self.assertEqual(repeat_shards.data, shards.data)
         data = manifest.json()
         self.assertEqual(data["schema_version"], 1)
+        self.assertEqual(data["render_provenance"], {"kind": "unverified_import"})
         renderer = data["renderer"]
         self.assertEqual(renderer["tool"], "pdftoppm")
         self.assertIn(VERSION, renderer["version"])
@@ -526,6 +546,51 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             pending_matrix_out,
         )
 
+    def producer_receipt(self, imported: Snapshot, label: str, version: str) -> Snapshot:
+        document = imported.json()
+        document.pop("render_provenance")
+        document["renderer"]["version"] = version
+        return self.seal_json(f"{label}-producer-receipt", document)
+
+    def test_producer_receipt_requires_exact_ordered_inventory_and_an_external_pin(self) -> None:
+        imported = self.manifest(self.inventory, "imported")
+        receipt = self.producer_receipt(imported, "approved", "22.12.0")
+        pinned = self.manifest(self.inventory, "pinned", producer_receipt=receipt)
+        self.assertEqual(pinned.json()["editions"], imported.json()["editions"])
+        self.assertEqual(pinned.json()["renderer"], receipt.json()["renderer"])
+        self.assertEqual(pinned.json()["render_provenance"], {
+            "kind": "coordinator_pinned_producer_receipt", "receipt_sha256": receipt.digest,
+        })
+        self.install_tool("pdftoppm", "raise SystemExit('no local version needed for a pinned receipt')")
+        self.assertEqual(self.manifest(self.inventory, "no-probe", producer_receipt=receipt).data, pinned.data)
+        self.plan(self.inventory, pinned, "validated")
+
+        output = self.root / "rejected-manifest.json"
+        out_of_order = receipt.json()
+        out_of_order["editions"]["band1"]["pages"].reverse()
+        wrong_profile = receipt.json()
+        wrong_profile["renderer"]["dpi"] = 300
+        for opts, message in (
+            ({"producer_receipt": receipt.path}, "all-or-none"),
+            ({"producer_receipt_sha256": receipt.digest}, "all-or-none"),
+            ({"producer_receipt": receipt.path, "producer_receipt_sha256": "0" * 64}, "trusted digest"),
+            ({"producer_receipt": self.seal_json("reordered", out_of_order)}, "page order mismatch"),
+            ({"producer_receipt": self.seal_json("wrong-profile", wrong_profile)}, "renderer configuration"),
+        ):
+            result = self.run_cli("render-manifest", self.inventory, output=output, **opts)
+            self.assert_invalid(result, output)
+            self.assertIn(message, result.stderr)
+        png = self.inventory.render_root / "band1" / "page-1.png"
+        png.write_bytes(pixel_png(211))
+        result = self.run_cli("render-manifest", self.inventory, output=output, producer_receipt=receipt)
+        self.assert_invalid(result, output)
+        self.assertIn("PNG digest", result.stderr)
+        png.write_bytes(pixel_png(PAGES["band1"][0]))
+        self.inventory.pdf("band1").write_bytes(blank_pdf(len(PAGES["band1"]), "new-fixture"))
+        result = self.run_cli("render-manifest", self.inventory, output=output, producer_receipt=receipt)
+        self.assert_invalid(result, output)
+        self.assertIn("PDF digest", result.stderr)
+
     def test_manifest_accepts_poppler_zero_padding(self) -> None:
         values = tuple(range(1, 11))
         inventory = self.make_inventory("padded", {**PAGES, "band1": values})
@@ -613,7 +678,8 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         shard = shards.json()["shards"][0]
         batch = self.seal_json("batch", self.batch_document(manifest, shard))
         sealed = {
-            "manifest": manifest, "state": state, "shards": shards, "batch": batch
+            "manifest": manifest, "state": state, "shards": shards, "batch": batch,
+            "batch_approval": self.batch_approval(manifest, state, shards, batch),
         }
         output = self.root / "rejected-state.json"
         for name, snapshot in sealed.items():
@@ -626,6 +692,49 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                 )
                 self.assert_invalid(result, output)
                 self.assertEqual(state.path.read_bytes(), state.data)
+
+    def test_ingest_requires_separate_current_approval_for_plain_and_cloud(self) -> None:
+        manifest, state, shards = self.initial_plan()
+        first, second, *_ = shards.json()["shards"]
+        native = self.seal_json("native-candidate", self.batch_document(manifest, first))
+        assignment, receipts = self.cloud_receipts(manifest, shards, replacement=True)
+        normalized = self.root / "cloud-candidate.json"
+        self.assert_ok(self.run_cli(
+            "normalize-cloud-shards", self.inventory, manifest=manifest, state=state, shards=shards,
+            cloud_assignment=self.seal_json("cloud-assignment", assignment),
+            cloud_parts=[self.seal_json(f"cloud-receipt-{n}", part) for n, part in enumerate(receipts)],
+            output=normalized,
+        ))
+        cloud = self.read_snapshot(normalized)
+        other = self.seal_json("other-approved", self.batch_document(manifest, second))
+        newer = self.ingest(self.inventory, manifest, state, shards, other, self.root / "later-state.json")
+        for name, batch in (("native", native), ("cloud", cloud)):
+            with self.subTest(batch=name):
+                approval = self.batch_approval(manifest, state, shards, batch)
+                output = self.root / f"{name}-not-approved.json"
+                base = dict(manifest=manifest, state=state, shards=shards, batch=batch, state_out=output)
+
+                def reject(message, **overrides):
+                    result = self.run_cli("ingest-batch", self.inventory, **{**base, **overrides})
+                    self.assert_invalid(result, output)
+                    self.assertIn(message, result.stderr)
+
+                reject("--batch-approval")
+                reject("--batch-approval-sha256", batch_approval=approval.path)
+                reject("trusted digest", batch_approval=approval.path, batch_approval_sha256=batch.digest)
+                reject("state_sha256 mismatch", batch_approval=approval, state=newer)
+                for key, value, expected in (
+                    ("approved", False, "explicit coordinator approval required"),
+                    ("batch_sha256", other.digest, "batch_sha256 mismatch"),
+                    ("manifest_sha256", "0" * 64, "manifest_sha256 mismatch"),
+                    ("shards_sha256", "0" * 64, "shards_sha256 mismatch"),
+                    ("shard_id", second["shard_id"], "shard ID mismatch"),
+                    ("reviewer_id", "another-assigned-fixture", "reviewer ID or model mismatch"),
+                    ("reviewer_model", "another-fixture-model", "reviewer ID or model mismatch"),
+                ):
+                    rejected = self.seal_json(f"{name}-wrong-{key}", {**approval.json(), key: value})
+                    reject(expected, batch_approval=rejected)
+                self.ingest(self.inventory, manifest, state, shards, batch, self.root / f"{name}-accepted.json")
 
     def test_ingest_rejects_invalid_rows_and_preserves_previous_state(self) -> None:
         manifest, state, shards = self.initial_plan()
@@ -651,6 +760,10 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                 "review_status": "needs_fix",
                 "findings": [{**open_finding, "severity": "P4"}],
             },
+            "native-polish": {
+                "review_status": "needs_fix",
+                "findings": [{**open_finding, "severity": "Polish"}],
+            },
             "duplicate-findings": {
                 "review_status": "needs_fix", "findings": [open_finding, open_finding],
             },
@@ -672,6 +785,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                 result = self.run_cli(
                     "ingest-batch", self.inventory,
                     manifest=manifest, state=state, shards=shards, batch=batch,
+                    batch_approval=self.batch_approval(manifest, state, shards, batch),
                     state_out=output,
                 )
                 self.assert_invalid(result, output)
@@ -697,6 +811,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             self.run_cli(
                 "ingest-batch", self.inventory,
                 manifest=manifest, state=state, shards=shards, batch=batch,
+                batch_approval=self.batch_approval(manifest, state, shards, batch),
                 state_out=state.path,
             )
         )
@@ -708,17 +823,15 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         report = self.report(self.inventory, manifest, reviewed)
         self.assertEqual(report["verified"], len(shard["page_numbers"]))
         self.assertGreater(report["pending"], 0)
-        document["pages"][0]["reviewer_id"] = "other-fixture-reviewer"
-        conflict = self.seal_json("conflict", document)
         output = self.root / "rejected-state.json"
-        self.assert_invalid(
-            self.run_cli(
-                "ingest-batch", self.inventory,
-                manifest=manifest, state=reviewed, shards=shards, batch=conflict,
-                state_out=output,
-            ),
-            output,
+        result = self.run_cli(
+            "ingest-batch", self.inventory,
+            manifest=manifest, state=reviewed, shards=shards, batch=batch,
+            batch_approval=self.batch_approval(manifest, reviewed, shards, batch),
+            state_out=output,
         )
+        self.assert_invalid(result, output)
+        self.assertIn("shard was already ingested", result.stderr)
         self.assertEqual(reviewed.path.read_bytes(), reviewed.data)
 
     def test_reports_and_ingest_recheck_live_inventory(self) -> None:
@@ -735,6 +848,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             self.run_cli(
                 "ingest-batch", self.inventory,
                 manifest=manifest, state=state, shards=shards, batch=batch,
+                batch_approval=self.batch_approval(manifest, state, shards, batch),
                 state_out=state_out,
             ),
             state_out,
@@ -843,8 +957,12 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             [("band1", number) for number in range(1, 5)],
         )
 
-    def test_carry_requires_trusted_old_snapshot_pair_and_same_renderer(self) -> None:
-        manifest, state, shards = self.initial_plan()
+    def test_carry_accepts_legacy_manifest_and_ignores_local_version_changes(self) -> None:
+        imported = self.manifest(self.inventory, "before")
+        legacy = imported.json()
+        legacy.pop("render_provenance")
+        manifest = self.seal_json("legacy-manifest", legacy)
+        state, shards = self.plan(self.inventory, manifest, "legacy")
         complete = self.review_all(self.inventory, manifest, state, shards, "verified")
         self.install_tool("pdftoppm", PDFTOPPM.format(version="24.03.0"))
         revised_manifest = self.manifest(self.inventory, "new-version")
@@ -873,8 +991,8 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             old_manifest=manifest, old_state=complete,
         )
         report = self.report(self.inventory, revised_manifest, revised_state)
-        self.assertEqual(report["carried"], 0)
-        self.assertEqual(report["pending"], report["total"])
+        self.assertEqual(report["carried"], report["total"])
+        self.assertEqual(report["pending"], 0)
 
     def test_prior_findings_survive_changed_and_removed_pages(self) -> None:
         manifest, state, shards = self.initial_plan()
@@ -927,7 +1045,8 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         result = self.run_cli(
             "ingest-batch", revised,
             manifest=revised_manifest, state=next_state, shards=next_shards,
-            batch=batch, state_out=output,
+            batch=batch, batch_approval=self.batch_approval(revised_manifest, next_state, next_shards, batch),
+            state_out=output,
         )
         if result.returncode:
             self.assert_invalid(result, output)
@@ -1123,6 +1242,10 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             with self.subTest(replacement=replacement):
                 label = f"variant-{replacement}"
                 approval, receipts = self.cloud_receipts(manifest, shards, replacement=replacement)
+                if replacement:
+                    receipts[-1]["pages"][0]["findings"][0]["severity"] = "Polish"
+                    receipts[-1]["poppler_version"] = "26.07.0"
+                    receipts[-1]["anchor_poppler_version"] = "22.12.0"
                 parts = []
                 for index, document in enumerate(receipts):
                     # Extracted JSON can omit a final LF; hash those exact bytes.
@@ -1145,11 +1268,20 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                         key: value for key, value in extracted.items() if key != "pages"
                     }})
                     retained = dict(row)
-                    evidence = retained.pop("cloud_evidence")
+                    evidence = dict(retained.pop("cloud_evidence"))
+                    aliases = evidence.pop("severity_aliases", [])
                     self.assertEqual(evidence, {
                         "anchor_sha256_match": True, "part_sha256": part.digest,
-                        "observer_poppler_version": extracted["poppler_version"], "producer_poppler_version": VERSION,
+                        "observer_poppler_version": extracted["poppler_version"], "producer_poppler_version": None,
                     })
+                    if replacement and row["findings"]:
+                        self.assertEqual(len(row["findings"]), 1)
+                        finding, = row["findings"]
+                        self.assertEqual(finding["severity"], "P3")
+                        self.assertEqual(aliases, [{"finding_id": finding["finding_id"], "original_severity": "Polish"}])
+                        retained["findings"] = [{**finding, "severity": aliases[0]["original_severity"]}]
+                    else:
+                        self.assertEqual(aliases, [])
                     self.assertEqual({**retained, "anchor_sha256_match": True}, extracted["pages"][0])
                 after = self.ingest(
                     self.inventory, manifest, state, shards, batch, self.root / f"{label}-next.json",
@@ -1157,6 +1289,56 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                 self.assertEqual(after.json()["editions"]["band1"]["pages"][:2], payload["pages"])
                 self.assertEqual(self.report(self.inventory, manifest, after)["open_findings"], 1)
                 self.assert_release(self.inventory, manifest, after, "fail")
+
+    def test_cloud_carry_and_ledger_retain_source_provenance_across_attestation_changes(self) -> None:
+        imported = self.manifest(self.inventory, "unverified")
+        receipt = self.producer_receipt(imported, "trusted", "22.12.0")
+        pinned = self.manifest(self.inventory, "trusted", producer_receipt=receipt)
+        alternate = self.producer_receipt(imported, "alternate", "23.01.0")
+        changed_producer = self.manifest(self.inventory, "changed-producer", producer_receipt=alternate)
+        for label, original, revised, producer in (
+            ("to-pinned", imported, pinned, None), ("from-pinned", pinned, imported, "22.12.0"),
+        ):
+            with self.subTest(transition=label):
+                state, shards = self.plan(self.inventory, original, label)
+                approval, receipts = self.cloud_receipts(original, shards, replacement=True)
+                if producer is not None:
+                    # A conflicting producer claim is checked only against a pinned producer receipt.
+                    wrong = self.root / f"{label}-wrong.json"
+                    assignment = self.seal_json(f"{label}-assignment", approval)
+                    result = self.run_cli(
+                        "normalize-cloud-shards", self.inventory, manifest=original, state=state, shards=shards,
+                        cloud_assignment=assignment, output=wrong,
+                        cloud_parts=[self.seal_json(f"{label}-wrong-{n}", p) for n, p in enumerate(receipts)],
+                    )
+                    self.assert_invalid(result, wrong)
+                    self.assertIn("anchor producer version mismatch", result.stderr)
+                    for part in receipts:
+                        part["anchor_poppler_version"] = producer
+                output = self.root / f"{label}-batch.json"
+                self.assert_ok(self.run_cli(
+                    "normalize-cloud-shards", self.inventory, manifest=original, state=state, shards=shards,
+                    cloud_assignment=self.seal_json(f"{label}-assignment", approval), output=output,
+                    cloud_parts=[self.seal_json(f"{label}-part-{n}", p) for n, p in enumerate(receipts)],
+                ))
+                after = self.ingest(self.inventory, original, state, shards, self.read_snapshot(output),
+                                    self.root / f"{label}-reviewed.json")
+                clean, finding_page = after.json()["editions"]["band1"]["pages"][:2]
+                self.assertEqual(clean["cloud_evidence"]["producer_poppler_version"], producer)
+                self.assertEqual(clean["cloud_evidence"]["observer_poppler_version"], "25.09.0")
+                next_state, _ = self.plan(self.inventory, revised, f"{label}-replan",
+                                          old_manifest=original, old_state=after)
+                snapshot = next_state.json()
+                self.assertEqual(snapshot["editions"]["band1"]["pages"][0], clean)
+                origin = snapshot["prior_findings"][0]["origin_evidence"]
+                self.assertEqual(origin["cloud_evidence"], finding_page["cloud_evidence"])
+                self.assertEqual(origin["manifest_sha256"], original.digest)
+                self.assertEqual(self.report(self.inventory, revised, next_state)["open_findings"], 1)
+                if producer is not None:
+                    reinspection, _ = self.plan(self.inventory, changed_producer, "reinspection",
+                                                old_manifest=original, old_state=after)
+                    self.assertIn({"edition": "band1", "page_number": 1, "reason": "renderer_changed"},
+                                  reinspection.json()["invalidated"])
 
     def test_normalize_cloud_shards_rejects_wrong_receipts_and_snapshot_links(self) -> None:
         manifest, state, shards = self.initial_plan()
@@ -1199,7 +1381,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             ("wrong-shard-size", "total_shard_pages", 3), ("wrong-part-size", "pages_inspected", 2),
             ("wrong-finding-count", "open_findings_count", 0), ("tiled", "tiled", True),
             ("not-full-size", "full_resolution", False), ("not-one-per-view", "1_page_per_image_view", 1),
-            ("wrong-dpi", "dpi", 96.0), ("wrong-producer", "anchor_poppler_version", "0.1.0"),
+            ("wrong-dpi", "dpi", 96.0), ("invalid-anchor-version", "anchor_poppler_version", "unknown"),
             ("unexpected-field", "adjudications", []),
         ):
             with self.subTest(label=label):
@@ -1220,6 +1402,14 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
                     changed[-1]["pages"][0]["rendered_page_sha256"] = expected["rendered_page_sha256"]
                 self.assert_invalid(*normalize(label, seal(label, changed)))
 
+        for label, extra in (("lowercase-polish", {"severity": "polish"}),
+                             ("spaced-polish", {"severity": "Polish "}),
+                             ("extra-finding-field", {"severity": "Polish", "adjudication": "fixture"})):
+            with self.subTest(label=label):
+                changed = deepcopy(receipts)
+                changed[-1]["pages"][0]["findings"][0].update(extra)
+                self.assert_invalid(*normalize(label, seal(label, changed)))
+
         changed = deepcopy(receipts)
         page = changed[-1]["pages"][0]
         page["review_status"] = "verified"
@@ -1232,7 +1422,7 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
         stale_output = self.root / "stale-next.json"
         self.assert_invalid(self.run_cli(
             "ingest-batch", self.inventory, state=newer, shards=shards, manifest=manifest, batch=batch,
-            state_out=stale_output,
+            batch_approval=self.batch_approval(manifest, newer, shards, batch), state_out=stale_output,
         ), stale_output)
         good[1].path.write_bytes(good[1].data + b" ")
         self.assert_invalid(*normalize("corrupted-bytes", good))
@@ -1313,8 +1503,8 @@ class W08VisualVerificationWorkflowTests(unittest.TestCase):
             next_state = real_root / f"state-{idx + 1}.json"
             self.assert_ok(
                 run_real_cli(
-                    "ingest-batch", manifest=manifest, state=state,
-                    shards=shards, batch=batch, state_out=next_state,
+                    "ingest-batch", manifest=manifest, state=state, shards=shards, batch=batch,
+                    batch_approval=self.batch_approval(manifest, state, shards, batch), state_out=next_state,
                 )
             )
             state = self.read_snapshot(next_state)

@@ -32,6 +32,7 @@ from tools.review_workflows import (  # noqa: E402
     w07_review_fix_reverify,
     w08_pdf_page_audit,
     w09_incremental_main_review,
+    w09_main_delta_review,
     w10_final_release_acceptance,
 )
 
@@ -998,22 +999,89 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(preflight_res["render_provenance"], "not_verified")
             self.assertTrue(any("preflight failed" in e for e in preflight_res["errors"]))
 
-    def test_w09_incremental_diff_97a2016_to_92256ae(self) -> None:
-        with mock.patch.object(common, "check_admission", return_value={"admitted": True}):
-            report = w09_incremental_main_review.run_w09(
-                root=ROOT,
-                base_ref="97a2016",
-                head_ref="92256ae",
+    def test_w09_incremental_diff_in_local_git_fixture(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w09-history-") as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> str:
+                result = subprocess.run(
+                    ["git", "-c", "user.name=ARGESIM Fixture", "-c", "user.email=fixture@example.invalid",
+                     "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                    cwd=root, capture_output=True, text=True, check=True, timeout=10,
+                )
+                return result.stdout.strip()
+
+            git("init", "--quiet", "--template=")
+            chapters = {
+                "I.1": "book/canonical/band1/ch01_fixture.tex",
+                "I.2": "book/canonical/band1/ch02_fixture.tex",
+                "I.5": "book/canonical/band1/ch05_fixture.tex",
+            }
+            appendix = "book/canonical/appendices/appE_band1_fixture.tex"
+            changed = [*chapters.values(), appendix]
+            common.write_json_ascii(
+                root / common.GRAND_REVISION_REL / "didactic_graph.json",
+                {"chapters": [
+                    {"chapter_id": chapter, "canonical_file": path, "band": "I"}
+                    for chapter, path in chapters.items()
+                ]},
             )
-        self.assertEqual(report["status"], "pass")
-        self.assertEqual(report["changed_files_count"], 20)
+            for name in changed:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("% Synthetic baseline\n", encoding="ascii")
+            git("add", ".")
+            git("commit", "--quiet", "-m", "Fixture base")
+            base = git("rev-parse", "HEAD")
+            for name in changed:
+                (root / name).write_text("% Synthetic revision\n", encoding="ascii")
+            git("commit", "--quiet", "-am", "Fixture head")
+            head = git("rev-parse", "HEAD")
+
+            with mock.patch.object(common, "check_admission", return_value={"admitted": True}):
+                report = w09_incremental_main_review.run_w09(
+                    root=root, base_ref=base, head_ref=head, dry_run=True,
+                )
+        self.assertEqual(report["status"], "pass", report)
+        self.assertEqual(report["review_status"], "impact_analyzed_review_pending")
+        self.assertEqual((report["base_commit"], report["head_commit"]), (base, head))
+        self.assertEqual(report["changed_files_count"], len(changed))
+        self.assertEqual({item["path"] for item in report["changed_files"]}, set(changed))
         impact = report["impact"]
-        for expected_cid in ("I.1", "I.2", "I.5"):
-            self.assertIn(expected_cid, impact["directly_impacted_chapters"])
-        self.assertIn(
-            "book/canonical/appendices/appE_band1_p1_loesungen.tex",
-            impact["impacted_appendices"],
+        self.assertEqual(impact["directly_impacted_chapters"], sorted(chapters))
+        self.assertEqual(impact["impacted_appendices"], [appendix])
+
+    def test_w09_routes_mini_changes_without_standard_lab_alias(self) -> None:
+        mini = "labs/_mini_experiments/ME01/run.py"
+        std = "labs/lab_fixture/README.md"
+        cases = (
+            ([mini], None, True, ["labs/_mini_experiments/ME01"]),
+            (["labs/_mini_experiments/README.md"], None, True, []),
+            ([std], ["lab_fixture"], False, []),
+            ([mini, std], ["lab_fixture"], True, ["labs/_mini_experiments/ME01"]),
+            (["labs/_shared/loader.py", std], None, False, []),
+            (["labs/README.md", std, mini], None, True, ["labs/_mini_experiments/ME01"]),
         )
+        with tempfile.TemporaryDirectory(prefix="argesim-w09-lab-route-") as tmp:
+            root = Path(tmp)
+            for paths, lab_names, mini_changed, mini_ids in cases:
+                with self.subTest(paths=paths):
+                    delta = [{"status": "M", "path": path} for path in paths]
+                    with mock.patch.object(common, "git_diff_name_status", return_value=delta):
+                        report = w09_main_delta_review.analyze_delta_impact(
+                            root=root, base_sha="a" * 40, head_sha="b" * 40,
+                        )
+                    self.assertIn("W06", report["applicable_workflows"])
+                    self.assertIn("G-DID-06", report["applicable_gates"])
+                    impact = report["impact"]
+                    self.assertEqual(impact["impacted_mini_experiments"], mini_ids)
+                    self.assertEqual(impact["impacted_labs"], ["labs/lab_fixture"] if std in paths else [])
+                    with mock.patch.object(w06_laboratory_audit, "run_w06") as audit:
+                        w09_main_delta_review._run_w06_for_impact(root, impact)
+                    audit.assert_called_once_with(
+                        root=root, labs_filter=lab_names,
+                        require_mini_experiments=mini_changed, dry_run=True,
+                    )
 
     def test_w10_buchstand_requires_all_canonical_outputs(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-w10-") as tmp:
@@ -1234,6 +1302,17 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             candidate_state = candidate / "state"
             candidate_sha = "a" * 40
             expected_outputs = _write_w10_buchstand_fixture(candidate)
+            for _, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                name = Path(rel_pdf).name
+                shutil.copyfile(pdf_dir / name, candidate / "docs" / name)
+                expected_outputs[name] = common.sha256_file(pdf_dir / name)
+            common.write_json_ascii(candidate / "docs" / "ARGESIM_Buchstand.json", {
+                "outputs_sha256": expected_outputs,
+            })
+            g8_active["gates"]["G-DID-08"]["checks"]["w08_coverage_matrix"]["editions"] = {
+                edition: {"pdf_sha256": expected_outputs[Path(rel_pdf).name]}
+                for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS
+            }
             shutil.copytree(sdir / "findings", candidate_state / "findings")
             gates_dir = candidate / common.GRAND_REVISION_REL / "gates"
             for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5:
@@ -1278,6 +1357,7 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 dry_run=False,
             )
             self.assertTrue(active_verdict["buchstand_check"]["ok"])
+            self.assertTrue(active_verdict["g_did_08_pdf_binding"]["ok"])
             self.assertEqual(active_verdict["buchstand_check"]["artifact_sha256"], expected_outputs)
             self.assertTrue(active_verdict["gates_1_to_5"]["ok"])
             self.assertTrue(active_verdict["findings_closure"]["ok"])
