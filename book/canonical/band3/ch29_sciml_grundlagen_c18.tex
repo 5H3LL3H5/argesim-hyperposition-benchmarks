@@ -131,6 +131,11 @@ Ob sich der Trainingsaufwand eines SciML-Modells gegen\"uber einer klassischen R
 \end{equation}
 sofern $C_{\mathrm{Inf}} < C_{\mathrm{Ref}}$ bei identischem Genauigkeitsbudget erf\"ullt ist! Ist hingegen $C_{\mathrm{Inf}} \ge C_{\mathrm{Ref}}$, existiert \emph{kein} Break-Even-Punkt, und das klassische Verfahren bleibt unabh\"angig von der Anfragezahl $m$ schneller.
 
+\subsection{Physik-Schichten am Leitbeispiel~LB-01 (Feder-Masse-D\"ampfer)}
+\label{subsec:III_7_lb01_physikschicht}
+
+Wie stark ein struktureller induktiver Bias die Daten- und Extrapolationsg\"ute bestimmt, l\"asst sich unmittelbar am linearen \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, Leitbeispiel~LB-01 mit $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, vgl.~\volref[Kap.~I.2]{I}{ch:I_2}) pr\"ufen. Ein rein datengetriebenes MLP ohne mechanische Struktur muss Eigenfrequenz $\angfreq_0 = 2{,}0\,\unit{rad/s}$, Phasenbeziehung $(q, \dot{q})$ und viskose Energiedissipation $\dot{E} = -c v^2$ allein aus Trajektorien lernen und versagt bei Startamplituden au{\ss}erhalb des Trainingsbereichs. Verankert man hingegen eine \emph{Physik-Schicht} (wie beim PINN oder einer additiven Physik-Restnetz-Zerlegung vom Typ APHYNITY \cite{yin2021aphinity}), die den bekannten Feder- und Tr\"agheitsoperator $\ddot{q} = -(k/m)q + \mathcal{R}_\theta(q, \dot{q})$ exakt vorgibt, verbleibt f\"ur das neuronale Teilnetz $\mathcal{R}_\theta$ nur noch die unbekannte D\"ampfung oder Reibungsnichtlinearit\"at. Zugleich warnt das Amortisationsgesetz~\eqref{eq:III_7_breakeven} vor blindem Surrogat-Einsatz: Da ein klassischer RK-Schritt am zweidimensionalen Federwagen in Mikrosekunden l\"auft ($C_{\mathrm{Inf}} \ge C_{\mathrm{Ref}}$), dient LB-01 als klares Nullmodell, an dem Physik-Schichten konzeptionell kalibriert werden, w\"ahrend sich neuronale Operatoren erst bei hochdimensionalen PDE-Familien (\kapref{ch:III_8}) wirtschaftlich amortisieren.
+
 % =============================================================================
 \section{Geometrische Intuition und C18-Identifikationsl\"ucke (Niveau~C)}
 \label{sec:III_7_geometrie}

@@ -95,6 +95,11 @@ sofern keine Bindungen der Scores auftreten. Unter einer OOD-Verteilungsverschie
 Da die Scores $S_1, \dots, S_n, S_{n+1}$ unter Vertauschung der Indizes dieselbe gemeinsame Verteilung besitzen, nimmt der Testscore $S_{n+1}$ jeden der $(n+1)$ R\"ange $\{1, \dots, n+1\}$ mit gleicher Wahrscheinlichkeit $1/(n+1)$ an. Das Ereignis $Y_{n+1} \in C(X_{n+1})$ ist \"aquivalent zu $S_{n+1} \le \conformalq$, also zum Rang von $S_{n+1}$ unterhalb von $\lceil (n+1)(1-\alpha)\rceil$, was mindestens $\frac{\lceil (n+1)(1-\alpha)\rceil}{n+1} \ge 1 - \alpha$ Wahrscheinlichkeit besitzt.
 \end{proof}
 
+\subsection{Austauschbarkeit und Regime-OOD am Leitbeispiel~LB-01 (Feder-Masse-D\"ampfer)}
+\label{subsec:III_9_lb01_uq}
+
+Satz~\ref{satz:III_9_conformal} l\"asst sich unmittelbar am Monte-Carlo-Ensemble des \emph{Feder-Masse-D\"ampfers} (Leitbeispiel~LB-01, ARGESIM~CP1-A / CP2-1 mit $m = 450\,\unit{kg}$, $k = 9000\,\unit{N/m}$ und gleichverteilter D\"ampfung $c \sim \mathcal{U}[800,\, 1200]\,\unit{N\,s/m}$, vgl.~\kapref{ch:III_1} und \kapref{ch:III_2}) verdeutlichen. Solange neue Pr\"ufl\"aufe des harmonischen Oszillators aus demselben Parameterintervall $c \in [800, 1200]\,\unit{N\,s/m}$ stammen, bleibt das System gleichm\"a{\ss}ig unterkritisch ged\"ampft ($\zeta < 1$), die Kalibrier- und Testscores sind austauschbar, und die Split-Conformal-B\"ander halten ihre nominelle $(1 - \alpha)$-Abdeckung exakt ein. Verschiebt sich die D\"ampfung hingegen au{\ss}erhalb der Trainingsverteilung bis \"uber die aperiodische Grenze $c_{\mathrm{krit}} = 2\sqrt{mk} \approx 4024{,}9\,\unit{N\,s/m}$ ($\zeta > 1$), bricht die Austauschbarkeit zusammen --- genau dort muss der hybride R\"uckfall auf das physikalische Grundmodell (\abschnref{subsec:III_9_hybrid}) \"ubernehmen.
+
 \subsection{Fehlergesicherte hybride Solver, Projektion und duale Zertifikate}
 \label{subsec:III_9_hybrid}
 

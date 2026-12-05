@@ -361,6 +361,18 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 )
         self.assertIn(by_id["M8-GESA-008"]["status"], {"awaiting_verification", "verified"})
 
+        listing_re = re.compile(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}", re.DOTALL)
+        md_bold_re = re.compile(r"(^|[\s(])\*\*[^\s*][^*]*?\*\*")
+        md_hits: list[tuple[str, str]] = []
+        for tex_path in sorted((ROOT / "book" / "canonical").rglob("*.tex")):
+            stripped = listing_re.sub("", tex_path.read_text(encoding="ascii"))
+            for line in stripped.splitlines():
+                if line.lstrip().startswith("%"):
+                    continue
+                if md_bold_re.search(line):
+                    md_hits.append((str(tex_path.relative_to(ROOT)), line.strip()[:80]))
+        self.assertEqual(md_hits, [], f"Markdown bold artifacts in canonical TeX: {md_hits}")
+
     def test_w03_reconstruction_and_boost_ledger(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-w03-") as tmp:
             rdir = Path(tmp)
