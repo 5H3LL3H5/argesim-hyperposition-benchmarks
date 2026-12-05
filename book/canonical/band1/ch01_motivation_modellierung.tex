@@ -74,9 +74,36 @@ Am Beispiel des reibungsfreien mathematischen Pendels ($\tddot{\varphi} + (g/\el
 \]
 Da das Pendel bei $t = 0$ mit $\varphi(0) = \varphi_0$ und $\tdot{\varphi}(0) = 0$ startet, bleibt die Gesamtenergie zu jedem Zeitpunkt gleich ihrem Anfangswert:
 \[
-  \frac{1}{2}\ell^2 \tdot{\varphi}^2 + g\ell(1 - \cos\varphi) = g\ell(1 - \cos\varphi_0).
+  \frac{1}{2}\ell^2 \tdot{\varphi}^2 + g\ell(1 - \cos\varphi) = g\ell(1 - \cos\varphi_0),
+  \qquad\text{also}\qquad
+  \tdot{\varphi}^2 = \frac{2g}{\ell}(\cos\varphi - \cos\varphi_0).
 \]
-Auf der ersten Viertelschwingung vom Start $\varphi_0$ bis zur tiefsten Lage $\varphi = 0$ nimmt der Winkel ab, sodass die negative Wurzel gilt: $\tdot{\varphi} = -\sqrt{(2g/\ell)(\cos\varphi - \cos\varphi_0)}$. Trennen von $\mathrm{d}t = \mathrm{d}\varphi / \tdot{\varphi}$, Nutzen der Halbwinkelidentit\"at $\cos\varphi = 1 - 2\sin^2(\varphi/2)$ sowie die Substitution $\sin(\varphi/2) = \sin(\varphi_0/2)\sin\psi$ (mit $\frac{1}{2}\cos(\varphi/2)\,\dd\varphi = \sin(\varphi_0/2)\cos\psi\,\dd\psi$) f\"uhren die variablen Grenzen $[0, \varphi_0]$ auf das feste Intervall $[0, \pi/2]$:
+Warum d\"urfen wir die volle Schwingungsdauer $T(\varphi_0)$ in vier gleich lange Viertelschwingungen zerlegen? Aus der Energiebilanz folgt, dass der Betrag $\abs{\tdot{\varphi}}$ allein vom aktuellen Winkel $\varphi$ abh\"angt. Da die Gleichung $\tddot{\varphi} = -(g/\ell)\sin\varphi$ zudem invariant unter Zeitumkehr ($t \mapsto -t$) und Winkelspiegelung ($\varphi \mapsto -\varphi$) ist, ben\"otigt das Pendel vom rechten Umkehrpunkt $\varphi_0$ bis zum Tiefpunkt $\varphi = 0$ genau dieselbe Zeitspanne $T_{\mathrm{Viertel}}$ wie von $0$ nach $-\varphi_0$ sowie auf dem gesamten R\"uckweg --- insgesamt also $T(\varphi_0) = 4\,T_{\mathrm{Viertel}}$.
+
+Auf der ersten Viertelschwingung von $\varphi = \varphi_0$ bis $\varphi = 0$ nimmt der Winkel monoton ab, sodass die negative Wurzel gilt: $\tdot{\varphi} = -\sqrt{\frac{2g}{\ell}(\cos\varphi - \cos\varphi_0)}$. Trennung der Ver\"anderlichen $\dd t = \dd\varphi / \tdot{\varphi}$ und Umdrehen der Integrationsgrenzen (das Minuszeichen f\"angt die Richtung $\varphi_0 \to 0$ ab) liefern:
+\[
+  \frac{T(\varphi_0)}{4}
+  = -\sqrt{\frac{\ell}{2g}} \int_{\varphi_0}^{0} \frac{\dd\varphi}{\sqrt{\cos\varphi - \cos\varphi_0}}
+  = \sqrt{\frac{\ell}{2g}} \int_{0}^{\varphi_0} \frac{\dd\varphi}{\sqrt{\cos\varphi - \cos\varphi_0}}.
+\]
+Um die winkelabh\"angige obere Grenze $\varphi_0$ auf ein festes Standardintervall zu bringen, nutzen wir die trigonometrische Halbwinkelidentit\"at $\cos x = 1 - 2\sin^2(x/2)$ im Nenner:
+\[
+  \cos\varphi - \cos\varphi_0
+  = \bigl(1 - 2\sin^2(\varphi/2)\bigr) - \bigl(1 - 2\sin^2(\varphi_0/2)\bigr)
+  = 2\Bigl(\sin^2(\varphi_0/2) - \sin^2(\varphi/2)\Bigr).
+\]
+Jetzt f\"uhren wir die neue Winkelvariable $\psi \in [0, \pi/2]$ durch die Substitution $\sin(\varphi/2) = \sin(\varphi_0/2)\sin\psi$ ein (am Tiefpunkt $\varphi = 0$ gilt $\psi = 0$, am Umkehrpunkt $\varphi = \varphi_0$ gilt $\sin\psi = 1$, also $\psi = \pi/2$). Damit vereinfacht sich der Radikand im Nenner mittels $1 - \sin^2\psi = \cos^2\psi \ge 0$ unmittelbar zu:
+\[
+  \sqrt{\cos\varphi - \cos\varphi_0}
+  = \sqrt{2}\,\sin(\varphi_0/2)\,\cos\psi.
+\]
+Differenzieren der Substitutionsgleichung liefert $\frac{1}{2}\cos(\varphi/2)\dd\varphi = \sin(\varphi_0/2)\cos\psi\dd\psi$, also
+\[
+  \dd\varphi = \frac{2\sin(\varphi_0/2)\cos\psi}{\cos(\varphi/2)}\,\dd\psi
+  = \frac{2\sin(\varphi_0/2)\cos\psi}{\sqrt{1 - \mu\sin^2\psi}}\,\dd\psi,
+  \qquad \mu := \sin^2\!\left(\frac{\varphi_0}{2}\right) < 1.
+\]
+Beim Einsetzen in das Integral k\"urzen sich sowohl $\sin(\varphi_0/2)\cos\psi$ als auch $\sqrt{2}/2 = 1/\sqrt{2}$ mit dem Vorfaktor $\sqrt{\ell/(2g)}$ exakt heraus, und wir erhalten die exakte Darstellung:
 \begin{equation}
   \frac{T(\varphi_0)}{4}
   = \sqrt{\frac{\ell}{2g}} \int_0^{\varphi_0} \frac{\dd\varphi}{\sqrt{\cos\varphi - \cos\varphi_0}}
@@ -84,7 +111,7 @@ Auf der ersten Viertelschwingung vom Start $\varphi_0$ bis zur tiefsten Lage $\v
   \qquad \mu = \sin^2\!\left(\frac{\varphi_0}{2}\right).
   \label{eq:I_1_elliptisch}
 \end{equation}
-Dieses vollst\"andige elliptische Integral erster Art $K(\mu)$ (in der klassischen Modulschreibweise $K\bigl(\sin(\varphi_0/2)\bigr)$ mit $\mu = \sin^2(\varphi_0/2)$) ist durchaus eine exakte analytische Referenz des nichtlinearen Pendelmodells --- es l\"asst sich f\"ur $\varphi_0 > 0$ nur nicht mehr als endlicher Ausdruck aus Polynomen, Wurzeln oder trigonometrischen Funktionen schreiben (und auch der volle Zeitverlauf $\varphi(t)$ f\"uhrt auf nicht-elementare Jacobi-elliptische Funktionen). F\"ur $\ell = 1{,}0\unit{m}$ und $g = 9{,}81\unit{m/s^2}$ liefert die lineare Kleinwinkeln\"aherung konstant $T_0 = 2\pi\sqrt{\ell/g} \approx 2{,}006067\unit{s}$, w\"ahrend \glref{eq:I_1_elliptisch} streng mit $\varphi_0$ w\"achst (\tabref{tab:I_1_pendelperiode}): Bei $\varphi_0 \approx 22{,}93^\circ$ \"uberschreitet der Modellunterschied $(T - T_0)/T$ die Einprozentmarke, bei $\varphi_0 = 60^\circ$ betr\"agt er bereits $6{,}819\,\%$.
+Dieses vollst\"andige elliptische Integral erster Art $K(\mu)$ (in der klassischen Modulschreibweise $K\bigl(\sin(\varphi_0/2)\bigr)$ mit $\mu = \sin^2(\varphi_0/2)$) ist durchaus eine exakte analytische Referenz des nichtlinearen Pendelmodells --- es l\"asst sich f\"ur $\varphi_0 > 0$ nur nicht mehr als endlicher Ausdruck aus Polynomen, Wurzeln oder trigonometrischen Funktionen schreiben (und auch der volle Zeitverlauf $\varphi(t)$ f\"uhrt auf nicht-elementare Jacobi-elliptische Funktionen). Entwickelt man $(1 - \mu\sin^2\psi)^{-1/2} = 1 + \frac{1}{2}\mu\sin^2\psi + \bigO(\mu^2)$ und integriert gliedweise ($\int_0^{\pi/2}\sin^2\psi\dd\psi = \pi/4$), folgt $T(\varphi_0) = T_0\bigl(1 + \frac{1}{4}\mu + \bigO(\mu^2)\bigr) \approx T_0\bigl(1 + \frac{\varphi_0^2}{16}\bigr)$ mit $T_0 = 2\pi\sqrt{\ell/g}$. F\"ur $\ell = 1{,}0\unit{m}$ und $g = 9{,}81\unit{m/s^2}$ betr\"agt $T_0 \approx 2{,}006067\unit{s}$, w\"ahrend \glref{eq:I_1_elliptisch} streng mit $\varphi_0$ w\"achst (\tabref{tab:I_1_pendelperiode}): Aus $\frac{\varphi_0^2}{16} \approx 0{,}01$ liest man bereits die Schwelle $\varphi_0 \approx 0{,}4\unit{rad} \approx 22{,}9^\circ$ ab (exakt \"uberschreitet $(T - T_0)/T$ bei $\varphi_0 \approx 22{,}93^\circ$ die Einprozentmarke, und bei $\varphi_0 = 60^\circ$ betr\"agt der Unterschied bereits $6{,}819\,\%$).
 
 \subsection{Verifikation gegen Validierung sowie Modellklassen}
 \label{subsec:I_1_taxonomie}
@@ -101,7 +128,11 @@ Unser Pendelbeispiel hat bereits zwei grundlegende Pr\"uffragen getrennt, die im
 
 Eine Simulation kann perfekt verifiziert sein --- das hei{\ss}t das gew\"ahlte Gleichungssystem auf zw\"olf Nachkommastellen genau l\"osen --- und dennoch an der Realit\"at vorbeilaufen, wenn im Modell etwa Luftwiderstand, W\"armestrahlung oder die Kleinwinkeln\"aherung unzul\"assig waren. Umgekehrt d\"urfen unplausible Abweichungen von Messdaten niemals voreilig der Physik zugeschrieben werden, solange die numerische Verifikation nicht bestanden ist.
 
-Ebenso zeigt ein kurzer Blick auf reale Sensordaten, weshalb Messungen allein Simulation und Analysis nicht ersetzen: Besitzen zwei Ortsmessungen im Abstand $h$ jeweils einen maximalen Messfehler $\varepsilon$ bei beschr\"ankter Beschleunigung $\abs{\tddot{q}} \le M$, so hat der r\"uckw\"arts gebildete Differenzenquotient gegen\"uber der momentanen Geschwindigkeit den Gesamtfehler h\"ochstens $\frac{Mh}{2} + \frac{2\varepsilon}{h}$, weil sich im Z\"ahler beide Messfehler auf $2\varepsilon$ addieren k\"onnen. Diese Schranke wird minimal bei $h = 2\sqrt{\varepsilon/M}$ --- zu kleine Messabst\"ande verst\"arken Messrauschen unbegrenzt.
+Ebenso zeigt eine kurze Rechnung an realen Sensordaten, weshalb Messungen allein Simulation und Analysis nicht ersetzen: Besitzen zwei Ortsmessungen $\tilde{q}(t) = q(t) + \delta_1$ und $\tilde{q}(t - h) = q(t - h) + \delta_0$ im Abstand $h > 0$ jeweils einen maximalen Messfehler $\abs{\delta_k} \le \varepsilon$ bei beschr\"ankter Beschleunigung $\abs{\tddot{q}} \le M$, so zerf\"allt der Gesamtfehler des r\"uckw\"arts gebildeten Differenzenquotienten gegen\"uber $\tdot{q}(t)$ in den Taylor-Abschneidefehler und das Messrauschen. Nach der Taylor-Entwicklung $q(t - h) = q(t) - h\tdot{q}(t) + \frac{h^2}{2}\tddot{q}(\xi)$ (f\"ur ein $\xi \in (t-h, t)$) gilt $\frac{q(t) - q(t-h)}{h} - \tdot{q}(t) = \frac{h}{2}\tddot{q}(\xi)$, w\"ahrend sich die beiden Messfehler zu $\abs{\delta_1 - \delta_0}/h \le 2\varepsilon/h$ addieren k\"onnen. Mit der Dreiecksungleichung entsteht die obere Fehlerschranke
+\[
+  E(h) := \frac{Mh}{2} + \frac{2\varepsilon}{h}.
+\]
+Ableiten nach $h$ und Nullsetzen liefern $E'(h) = \frac{M}{2} - \frac{2\varepsilon}{h^2} = 0$ (und wegen $E''(h) = \frac{4\varepsilon}{h^3} > 0$ ein eindeutiges Minimum) beim optimalen Messabstand $h_{\mathrm{opt}} = 2\sqrt{\varepsilon/M}$ --- zu kleine Messabst\"ande verst\"arken Messrauschen unbegrenzt (ausf\"uhrlich in \kapref{ch:I_3}).
 
 Je nach physikalischer Struktur f\"uhrt die Modellbildung realer Systeme auf f\"unf mathematische Problemklassen, die dieses dreib\"andige Werk systematisch erschlie{\ss}t:
 
@@ -272,7 +303,7 @@ Die ersten handrechenbaren Proben aus diesem Kapitel und der Einheitenvergleich 
 
 Das folgende eigenst\"andige Python-Skript setzt die Abk\"uhlprobe aus \bspref{bsp:I_1_abkuehlung} direkt \"uber die Repository-Schnittstelle um und vergleicht das explizite Euler-Verfahren bei drei Schrittweiten mit dem klassischen Runge-Kutta-Verfahren vierter Ordnung (\texttt{rk4}).
 
-\begin{lstlisting}[language=Python,caption={Eigenstaendiges Python-Referenzskript zur Abkuehlung des Sensors ueber argesim\_benchmarks.}]
+\begin{lstlisting}[language=Python,caption={Eigenst\"andiges Python-Referenzskript zur Abk\"uhlung des Sensors \"uber \texttt{argesim\_benchmarks}.}]
 import json
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
@@ -360,7 +391,7 @@ Diese kleine Versuchsreihe enth\"alt bereits zwei zentrale Einsichten der gesamt
 Zwei weitere kompakte Experimente aus dem Grundlagenteil verfestigen den Zusammenhang zwischen Schrittweite, Endzeit und Solver-Schnittstelle:
 \begin{enumerate}
   \item \textbf{Halbierung der Schrittweite bei fester Endzeit ($\tdot{x} = -2x$, $x(0)=1$, $\tend = 1{,}0\unit{s}$):} Mit $N = 4$ expliziten Euler-Schritten der L\"ange $\hstep = 0{,}25\unit{s}$ wird $x$ in jedem Schritt halbiert: $0{,}5 \to 0{,}25 \to 0{,}125 \to 0{,}0625$ (gegen\"uber exakt $e^{-2} \approx 0{,}135335$). Halbiert man nun auf $\hstep = 0{,}125\unit{s}$, muss die Schrittzahl auf $N = 8$ verdoppelt werden, damit derselbe Endzeitpunkt $\tend = 1{,}0\unit{s}$ gepr\"uft wird; dies liefert $(1 - 0{,}25)^8 = 0{,}75^8 \approx 0{,}100113$.
-  \item \textbf{Drei Solver auf derselben Heizstab-Bilanz:} Ein Heizstab mit W\"armekapazit\"at $C_{\mathrm{th}} = 120\unit{J/K}$, Heizleistung $P = 10\unit{W}$ und W\"armewiderstand $R_{\mathrm{th}} = 4\unit{K/W}$ erf\"ullt f\"ur den Temperatur\"uberschuss $\tdot{\theta} = (10 - \theta/4)/120 = (40 - \theta)/480$, $\theta(0) = 0$. Mit der exakten Referenz $\theta(t) = 40(1 - e^{-t/480})\unit{K}$ erh\"alt man nach $t = 60\unit{s}$ exakt $4{,}700123897\unit{K}$ (gespeicherte Energie $C_{\mathrm{th}}\theta = 564{,}015\unit{J}$, momentane Speicherleistung $10\unit{W} - \theta/R_{\mathrm{th}} = 8{,}82497\unit{W}$). Ein einziger Schritt mit \texttt{InitialValueProblem} und \texttt{solve\_ivp} ($h = 60\unit{s}$) ergibt f\"ur \texttt{euler} $5{,}000000\unit{K}$, f\"ur \texttt{rk4} $4{,}700114\unit{K}$ und f\"ur adaptives \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) $4{,}700124\unit{K}$.
+  \item \textbf{Drei Solver auf derselben Heizstab-Bilanz:} Ein Heizstab mit W\"armekapazit\"at $C_{\mathrm{th}} = 120\unit{J/K}$, Heizleistung $P = 10\unit{W}$ und W\"armewiderstand $R_{\mathrm{th}} = 4\unit{K/W}$ erf\"ullt f\"ur den Temperatur\"uberschuss $\tdot{\theta} = (10 - \theta/4)/120 = (40 - \theta)/480$, $\theta(0) = 0$. Um diese inhomogene lineare Gleichung auf die bereits gel\"oste homogene Form \glref{eq:I_1_exp_loesung} zur\"uckzuf\"uhren, verschieben wir die Koordinate um den station\"aren Gleichgewichtswert $\theta^\ast = P R_{\mathrm{th}} = 40\unit{K}$: Setzt man $z(t) := \theta(t) - 40\unit{K}$, so gilt $\tdot{z} = \tdot{\theta} = -z/480$ mit $z(0) = -40\unit{K}$. Nach \glref{eq:I_1_exp_loesung} folgt $z(t) = -40\,e^{-t/480}\unit{K}$, also die exakte Referenz $\theta(t) = 40(1 - e^{-t/480})\unit{K}$. Nach $t = 60\unit{s}$ erh\"alt man exakt $4{,}700123897\unit{K}$ (gespeicherte Energie $C_{\mathrm{th}}\theta = 564{,}015\unit{J}$, momentane Speicherleistung $10\unit{W} - \theta/R_{\mathrm{th}} = 8{,}82497\unit{W}$). Ein einziger Schritt mit \texttt{InitialValueProblem} und \texttt{solve\_ivp} ($h = 60\unit{s}$) ergibt f\"ur \texttt{euler} $5{,}000000\unit{K}$, f\"ur \texttt{rk4} $4{,}700114\unit{K}$ und f\"ur adaptives \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) $4{,}700124\unit{K}$.
 \end{enumerate}
 
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
@@ -392,7 +423,7 @@ Ein zweiter Temperatursensor beginnt bei $\Ttemp_0 = 50\,^\circ\mathrm{C}$ in ei
 \begin{enumerate}[label=\alph*)]
   \item Welcher dimensionslose Zeitpunkt $s = t/\tau$ geh\"ort zur Messzeit $t = 2\unit{s}$?
   \item Berechnen Sie den exakten Temperatur\"uberschuss $y(2\unit{s})$ sowie die Temperatur $\Ttemp(2\unit{s})$ mithilfe der normierten L\"osung $u(s) = e^{-s}$.
-  \item F\"uhren Sie einen expliziten Euler-Schritt der L\"ange $\dt = 2\unit{s}$ ausgehend von $t_0 = 0\unit{s}$ durch und berechnen Sie den relativen Fehler bei $t = 2\unit{s}$. Welcher Fehler w\"are entstanden, wenn versehentlich $\tau = 4\unit{ms}$ statt $4\unit{s}$ im Programm gestanden h\"atte?
+  \item F\"uhren Sie einen expliziten Euler-Schritt der L\"ange $\dt = 2\unit{s}$ ausgehend von $t_0 = 0\unit{s}$ durch und berechnen Sie den relativen Fehler bei $t = 2\unit{s}$. Welchen Wert $y_1^{\mathrm{falsch}}$ h\"atte derselbe Euler-Schritt im fehlerhaften Programm ergeben (und was w\"are die exakte L\"osung des falsch skalierten Modells), wenn versehentlich $\tau = 4\unit{ms}$ statt $4\unit{s}$ im Code gestanden h\"atte?
 \end{enumerate}
 \loesungsverweis{sol:I_1_1}
 \end{aufgabe}

@@ -59,7 +59,33 @@ Um die Kr\"ummung der Kurve innerhalb des Schritts besser einzufangen, stehen zw
 \subsection{Allgemeine explizite Runge--Kutta-Verfahren und Ordnungsbedingungen}
 \label{subsec:I_5_rk}
 
-Alle genannten Regeln sind Spezialf\"alle einer einheitlichen Verfahrensklasse, deren Koeffizienten kompakt im \textbf{Butcher-Tableau} notiert werden.
+Warum erreichen sowohl die Mittelpunktregel als auch Heuns Verfahren eine h\"ohere Genauigkeit als Euler? Beide schlagen denselben Weg ein: Sie werten innerhalb des Intervalls $[t_n, t_n + \hstep]$ eine zweite Steigung aus und kombinieren beide Steigungen mit Gewichten $b_1, b_2$:
+\[
+  \statevec{k}_1 = \statevec{f}(t_n, \statevec{y}_n), \qquad
+  \statevec{k}_2 = \statevec{f}(t_n + c_2 \hstep,\; \statevec{y}_n + a_{21}\hstep \statevec{k}_1), \qquad
+  \statevec{y}_{n+1} = \statevec{y}_n + \hstep(b_1 \statevec{k}_1 + b_2 \statevec{k}_2).
+\]
+Um die Parameter $(c_2, a_{21}, b_1, b_2)$ systematisch so zu w\"ahlen, dass m\"oglichst viele Potenzen von $\hstep$ mit der exakten Taylor-Reihe \"ubereinstimmen, berechnen wir f\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ zun\"achst die exakte zweite Zeitableitung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Nach \satzref{satz:I_3_taylor} lautet die exakte Entwicklung:
+\begin{equation}
+  y(t_n + \hstep) = y(t_n) + \hstep f + \frac{\hstep^2}{2}(f_t + f_y f) + \bigO(\hstep^3).
+  \label{eq:I_5_exakt_taylor2}
+\end{equation}
+Andererseits entwickeln wir $k_2 = f(t_n + c_2\hstep,\, y_n + a_{21}\hstep f)$ um $(t_n, y_n)$ bis zur ersten Ordnung in $\hstep$ (alle Ableitungen an $(t_n, y_n)$ ausgewertet):
+\[
+  k_2 = f + \hstep\bigl(c_2 f_t + a_{21} f_y f\bigr) + \bigO(\hstep^2).
+\]
+Einsetzen in die zweistufige Fortschrittsformel $y_{n+1} = y_n + \hstep(b_1 k_1 + b_2 k_2)$ ergibt:
+\begin{equation}
+  y_{n+1} = y_n + \hstep(b_1 + b_2)f + \hstep^2\bigl(b_2 c_2 f_t + b_2 a_{21} f_y f\bigr) + \bigO(\hstep^3).
+  \label{eq:I_5_rk_taylor2}
+\end{equation}
+Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert die exakten Bedingungen zweiter Ordnung:
+\[
+  b_1 + b_2 = 1, \qquad b_2 c_2 = \frac{1}{2}, \qquad b_2 a_{21} = \frac{1}{2} \quad (\text{also } a_{21} = c_2).
+\]
+F\"ur Heun ($b_1 = b_2 = 1/2$, $c_2 = a_{21} = 1$) und f\"ur die Mittelpunktregel ($b_1 = 0$, $b_2 = 1$, $c_2 = a_{21} = 1/2$) sind alle drei Gleichungen exakt erf\"ullt: Beide erreichen Konsistenzordnung $p = 2$.
+
+Erst nachdem diese Struktur f\"ur zwei Stufen sichtbar geworden ist, lohnt sich eine kompakte Buchhaltung f\"ur beliebig viele Stufen $s$ --- das \textbf{Butcher-Tableau}: In einem Schema $\begin{array}{c|c} \statevec{c} & \mat{A} \\ \hline & \statevec{b}\transpose \end{array}$ fasst der Spaltenvektor $\statevec{c}$ die Stufenzeitpunkte $c_i$, die strenge untere Dreiecksmatrix $\mat{A} = (a_{ij})$ die inneren Mischgewichte und die untere Zeile $\statevec{b}\transpose$ die Endgewichte zusammen.
 
 \begin{definitionbox}[Explizites $s$-stufiges Runge--Kutta-Verfahren]
 \label{def:I_5_erk}
@@ -73,30 +99,26 @@ Ein $s$-stufiges explizites Runge--Kutta-Verfahren (ERK) mit Knoten $c_i$, Koppl
 Man setzt voraus, dass $\sum_{j=1}^{i-1} a_{ij} = c_i$ f\"ur alle $i$ gilt (Zeilensummenbedingung; insbesondere $c_1 = 0$).
 \end{definitionbox}
 
-Wann stimmt ein solches Verfahren bis auf $\bigO(\hstep^3)$ mit der exakten Taylor-Entwicklung \"uberein? F\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ lautet die exakte zweite Zeitableitung entlang der L\"osung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Daher gilt nach \satzref{satz:I_3_taylor}:
-\begin{equation}
-  y(t_n + \hstep) = y(t_n) + \hstep f + \frac{\hstep^2}{2}(f_t + f_y f) + \bigO(\hstep^3).
-  \label{eq:I_5_exakt_taylor2}
-\end{equation}
-Andererseits entwickeln wir jede Stufe $k_i$ um $(t_n, y_n)$ bis zur ersten Ordnung in $\hstep$ (wobei alle partiellen Ableitungen an $(t_n, y_n)$ ausgewertet sind):
+Im Butcher-Tableau notieren sich die drei bisher behandelten Verfahren unmittelbar als
 \[
-  k_i = f\!\left(t_n + c_i \hstep,\; y_n + \hstep\sum_{j=1}^{i-1} a_{ij} k_j\right)
-  = f + \hstep\left(c_i f_t + f_y \sum_{j=1}^{i-1} a_{ij} f\right) + \bigO(\hstep^2)
-  = f + \hstep c_i (f_t + f_y f) + \bigO(\hstep^2),
+  \underbrace{\begin{array}{c|c} 0 & 0 \\ \hline & 1 \end{array}}_{\text{Euler } (p=1)},
+  \qquad
+  \underbrace{\begin{array}{c|cc} 0 & 0 & 0 \\ 1/2 & 1/2 & 0 \\ \hline & 0 & 1 \end{array}}_{\text{Mittelpunkt } (p=2)},
+  \qquad
+  \underbrace{\begin{array}{c|cc} 0 & 0 & 0 \\ 1 & 1 & 0 \\ \hline & 1/2 & 1/2 \end{array}}_{\text{Heun } (p=2)}.
 \]
-weil $\sum_{j<i} a_{ij} = c_i$ gilt und $k_j = f + \bigO(\hstep)$ eingesetzt wird. Einsetzen in die Fortschrittsformel \glref{eq:I_5_erk} ergibt:
-\begin{equation}
-  y_{n+1} = y_n + \hstep\left(\sum_{i=1}^{s} b_i\right) f + \hstep^2\left(\sum_{i=1}^{s} b_i c_i\right)(f_t + f_y f) + \bigO(\hstep^3).
-  \label{eq:I_5_rk_taylor2}
-\end{equation}
-Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert unmittelbar die exakten \textbf{Ordnungsbedingungen}:
-\begin{itemize}
-  \item \textbf{Ordnung $p \ge 1$ (Konsistenz):} $\sum_{i=1}^s b_i = 1$.
-  \item \textbf{Ordnung $p \ge 2$:} $\sum_{i=1}^s b_i = 1$ \textbf{und} $\sum_{i=1}^s b_i c_i = \frac{1}{2}$.
-\end{itemize}
-F\"ur Heun ($b_1 = b_2 = 1/2$, $c_1 = 0$, $c_2 = 1$) gelten $b_1 + b_2 = 1$ und $b_1 c_1 + b_2 c_2 = 0 + \tfrac{1}{2}\cdot 1 = \tfrac{1}{2}$; f\"ur die Mittelpunktregel ($b_1 = 0, b_2 = 1, c_2 = 1/2$) gelten $b_1 + b_2 = 1$ und $b_2 c_2 = \tfrac{1}{2}$. Beide erreichen somit Ordnung $p = 2$.
-
-Durch Fortsetzen dieses Taylor-Abgleichs auf die dritte und vierte Potenz von $\hstep$ entstehen f\"ur Ordnung $4$ insgesamt acht Bedingungsgleichungen, die vom ber\"uhmten \textbf{klassischen Runge--Kutta-Verfahren vierter Ordnung (RK4)} mit $s = 4$ Stufen erf\"ullt werden:
+Entwickelt man beliebige $s$-stufige Verfahren analog zu \glref{eq:I_5_rk_taylor2} bis $\hstep^4$, entstehen f\"ur allgemeine autonome Systeme $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})$ unter der Zeilensummenbedingung $c_i = \sum_{j<i} a_{ij}$ insgesamt \textbf{acht algebraische Ordnungsbedingungen} f\"ur Ordnung $p = 4$ \cite{hairer1993nonstiff}:
+\begin{align*}
+  p \ge 1:\;& \sum_i b_i = 1, &
+  p \ge 2:\;& \sum_i b_i c_i = \frac{1}{2}, \\
+  p \ge 3:\;& \sum_i b_i c_i^2 = \frac{1}{3}, &
+  &\sum_{i,j} b_i a_{ij} c_j = \frac{1}{6}, \\
+  p \ge 4:\;& \sum_i b_i c_i^3 = \frac{1}{4}, &
+  &\sum_{i,j} b_i c_i a_{ij} c_j = \frac{1}{8}, \\
+  &\sum_{i,j} b_i a_{ij} c_j^2 = \frac{1}{12}, &
+  &\sum_{i,j,k} b_i a_{ij} a_{jk} c_k = \frac{1}{24}.
+\end{align*}
+Das ber\"uhmte \textbf{klassische Runge--Kutta-Verfahren vierter Ordnung (RK4)} mit $s = 4$ Stufen erf\"ullt alle acht Gleichungen simultan:
 \begin{equation}
   \begin{array}{c|cccc}
     0   & 0   & 0   & 0 & 0 \\
@@ -110,7 +132,14 @@ Durch Fortsetzen dieses Taylor-Abgleichs auf die dritte und vierte Potenz von $\
   \statevec{y}_{n+1} = \statevec{y}_n + \frac{\hstep}{6}(\statevec{k}_1 + 2\statevec{k}_2 + 2\statevec{k}_3 + \statevec{k}_4).
   \label{eq:I_5_rk4_tableau}
 \end{equation}
-F\"ur eine rein zeitabh\"angige Funktion $\statevec{f}(t)$ reduziert sich RK4 genau auf die klassische Simpson-Quadraturregel mit Gewichten $(1/6, 4/6, 1/6)$. Zwischen zweiter und vierter Ordnung liegt zudem das dreistufige \textbf{Verfahren von Kutta dritter Ordnung} mit $c = (0, 1/2, 1)\transpose$, den von null verschiedenen Matrixeintr\"agen $a_{21} = 1/2$, $a_{31} = -1$, $a_{32} = 2$ und Gewichten $b = (1, 4, 1)/6\transpose$: Es erf\"ullt zus\"atzlich die beiden Ordnungsbedingungen dritter Ordnung $\sum b_i c_i^2 = \frac{4}{6}\cdot\frac{1}{4} + \frac{1}{6}\cdot 1 = \frac{1}{3}$ sowie $\sum_{i,j} b_i a_{ij} c_j = \frac{1}{6}\cdot 2\cdot\frac{1}{2} = \frac{1}{6}$, wodurch Zeitkr\"ummung und geschachtelte R\"uckkopplung getrennt abgedeckt werden.
+Rechnen wir alle vier neuen Bedingungen f\"ur $p = 4$ am Tableau~\eqref{eq:I_5_rk4_tableau} direkt nach:
+\begin{align*}
+  \sum b_i c_i^3 &= \frac{1}{3}\cdot\frac{1}{8} + \frac{1}{3}\cdot\frac{1}{8} + \frac{1}{6}\cdot 1 = \frac{1}{12} + \frac{1}{6} = \frac{1}{4}, \\
+  \sum b_i c_i a_{ij} c_j &= b_3 c_3 a_{32} c_2 + b_4 c_4 a_{43} c_3 = \frac{1}{3}\cdot\frac{1}{2}\cdot\frac{1}{2}\cdot\frac{1}{2} + \frac{1}{6}\cdot 1\cdot 1\cdot\frac{1}{2} = \frac{1}{24} + \frac{1}{12} = \frac{1}{8}, \\
+  \sum b_i a_{ij} c_j^2 &= b_3 a_{32} c_2^2 + b_4 a_{43} c_3^2 = \frac{1}{3}\cdot\frac{1}{2}\cdot\frac{1}{4} + \frac{1}{6}\cdot 1\cdot\frac{1}{4} = \frac{1}{24} + \frac{1}{24} = \frac{1}{12}, \\
+  \sum b_i a_{ij} a_{jk} c_k &= b_4 a_{43} a_{32} c_2 = \frac{1}{6}\cdot 1\cdot\frac{1}{2}\cdot\frac{1}{2} = \frac{1}{24}.
+\end{align*}
+F\"ur eine rein zeitabh\"angige Funktion $\statevec{f}(t)$ reduziert sich RK4 genau auf die klassische Simpson-Quadraturregel mit Gewichten $(1/6, 4/6, 1/6)$. Zwischen zweiter und vierter Ordnung liegt zudem das dreistufige \textbf{Verfahren von Kutta dritter Ordnung} mit $\statevec{c} = (0, 1/2, 1)\transpose$, den von null verschiedenen Matrixeintr\"agen $a_{21} = 1/2$, $a_{31} = -1$, $a_{32} = 2$ und Gewichten $\statevec{b} = \frac{1}{6}(1, 4, 1)\transpose$: Es erf\"ullt neben $p \ge 2$ auch die beiden Ordnungsbedingungen dritter Ordnung $\sum b_i c_i^2 = \frac{4}{6}\cdot\frac{1}{4} + \frac{1}{6}\cdot 1 = \frac{1}{3}$ sowie $\sum_{i,j} b_i a_{ij} c_j = \frac{1}{6}\cdot 2\cdot\frac{1}{2} = \frac{1}{6}$, wodurch Zeitkr\"ummung und geschachtelte R\"uckkopplung getrennt abgedeckt werden.
 
 \section{Konsistenz, Stabilit\"at und strenger Konvergenzbeweis}
 \label{sec:I_5_konvergenz}
@@ -270,11 +299,15 @@ Aus \glref{eq:I_5_euler_energie} folgt eine entscheidende Unterscheidung, die h\
     \texttt{euler} ($h = 0{,}05\unit{s}$) & $0{,}3050475100$ & $+22{,}02\,\%$ & $1{,}8290044630$ & $+631{,}60\,\%$ & $200$ \\
     \texttt{euler} ($h = 0{,}01\unit{s}$) & $0{,}2602006125$ & $+4{,}08\,\%$ & $0{,}3729263471$ & $+49{,}17\,\%$ & $1001$ \\
     \texttt{rk4} ($h = 0{,}05\unit{s}$) & $0{,}2499999306$ & $-0{,}00003\,\%$ & $0{,}2499993064$ & $-0{,}0003\,\%$ & $200$ \\
+    St\"ormer--Verlet ($h = 0{,}05\unit{s}$) & $0{,}2494836313$ & $-0{,}21\,\%$ & $0{,}2494752259$ & $-0{,}21\,\%$ & $200$ \\
     \texttt{rk45} ($\rtol=10^{-4}, \atol=10^{-7}$) & $0{,}2499935938$ & $-0{,}00256\,\%$ & $0{,}2499013393$ & $-0{,}0395\,\%$ & $37$ \\
     \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) & $0{,}2499999989$ & $-4{,}6\cdot 10^{-7}\,\%$ & $0{,}2499999867$ & $-0{,}000005\,\%$ & $242$ \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\noindent
+Zwei Details in \tabref{tab:I_5_energie} verdienen besondere Aufmerksamkeit: Erstens oszilliert die Energie bei St\"ormer--Verlet \"uber alle $200$ Schritte dauerhaft innerhalb des engen Bandes $[0{,}249375;\; 0{,}250000]\,\unit{J}$ (kein s\"akularer Trend von $1\unit{s}$ auf $10\unit{s}$), w\"ahrend \texttt{rk4} und \texttt{rk45} zwischen $1\unit{s}$ und $10\unit{s}$ jeweils eine zehnfach wachsende s\"akulare Verlustdrift zeigen. Zweitens meldet \texttt{euler} ($h = 0{,}01\unit{s}$) in \texttt{explicit.py} exakt $1001$ statt $N = T/h = 1000$ Schritte: Da $0{,}01$ keine endliche Bin\"arzahl in \texttt{binary64} ist (\kapref{ch:I_3}), bleibt die tausendfach aufaddierte Zeit $t_{1000} \approx 9{,}999999999999831\unit{s}$ knapp unter $10{,}0\unit{s}$, sodass die Schleife in \algref{alg:I_5_erk} noch einen winzigen Restschritt der L\"ange $1{,}69\cdot 10^{-13}\unit{s}$ bis $\tend = 10{,}0\unit{s}$ anh\"angt.
 
 Die systematische Analyse solcher Stabilit\"atsgebiete sowie Abhilfen durch adaptive Schrittweitensteuerung und implizite Verfahren folgen in \volref[Kapitel~I.6]{I}{ch:I_6} und \volref[Kapitel~I.7]{I}{sec:I_7_stabilitaet}.
 
@@ -364,9 +397,21 @@ Gegeben sei das skalare Testproblem $\tdot{y} = -2y$, $y(0) = 1$, auf $[0, 0{,}5
 Die gesamte Genauigkeitssteigerung von RK4 ($2{,}91\cdot 10^{-4}$) gegen\"uber Euler ($1{,}18\cdot 10^{-1}$) betr\"agt bereits bei $\hstep = 0{,}25\unit{s}$ mehr als den Faktor $400$.
 
 \medskip\noindent
-\textbf{Zusatzbeispiel (Pr\"ufwagen mit quadratischem Luftwiderstand):} Ein Pr\"ufwagen ($m = 1\unit{kg}$) f\"ahrt aus der Ruhe ($v(0)=0$) unter der linear wachsenden Antriebskraft $F(t) = (1\unit{N/s})\,t$ und dem quadratischen Luftwiderstand $c v\abs{v}$ ($c = 1\unit{kg/m}$) an, was auf $\tdot{v} = t - v^2$ ($t \ge 0$, in SI-Zahlenwerten) f\"uhrt. Nach $t = 1\unit{s}$ soll ein Schalter ausl\"osen, falls $v(1) > 0{,}48\unit{m/s}$. Ohne Widerstand (linearisiert um $v=0$) erh\"alt man $v_{\mathrm{lin}}(t) = t^2/2 \implies v_{\mathrm{lin}}(1) = 0{,}50\unit{m/s}$, was den Schalter f\"alschlich freigeben w\"urde. Da diese Riccati-Gleichung nach einem Satz von Hubbard und Lundell keine elementare Stammfunktion besitzt, transformiert man $v = \tdot{w}/w \implies \tddot{w} = t w$ ($w(0)=1, \tdot{w}(0)=0$, Airy-Gleichung). Die Potenzreihe $w(t) = \sum_{k\ge 0} a_k t^{3k}$ mit $a_0 = 1$, $a_k = a_{k-1}/(3k(3k-1))$ liefert bis $k=6$ die exakten rationalen Teilsummen $W, D$ und schlie{\ss}t den wahren Wert streng ein:
+\textbf{Zusatzbeispiel (Pr\"ufwagen mit quadratischem Luftwiderstand):} Ein Pr\"ufwagen ($m = 1\unit{kg}$) f\"ahrt aus der Ruhe ($v(0)=0$) unter der linear wachsenden Antriebskraft $F(t) = (1\unit{N/s})\,t$ und dem quadratischen Luftwiderstand $c v\abs{v}$ ($c = 1\unit{kg/m}$) an, was f\"ur $v \ge 0$ auf die Riccati-Gleichung $\tdot{v} = t - v^2$ ($t \ge 0$, in SI-Zahlenwerten) f\"uhrt. Nach $t = 1\unit{s}$ soll ein Schalter ausl\"osen, falls $v(1) > 0{,}48\unit{m/s}$. Ohne Widerstand (linearisiert um $v=0$) erh\"alt man $v_{\mathrm{lin}}(t) = t^2/2 \implies v_{\mathrm{lin}}(1) = 0{,}50\unit{m/s}$, was den Schalter f\"alschlich freigeben w\"urde. Da diese Riccati-Gleichung nach einem Satz von Hubbard und Lundell keine elementare Stammfunktion besitzt, setzen wir $v(t) = \tdot{w}(t)/w(t)$ mit $w(0) = 1$, $\tdot{w}(0) = 0$: Die Quotientenregel liefert
 \[
-  \frac{D}{W + 2a_7} \le v(1) \le \frac{D + 42a_7}{W}
+  \tdot{v} = \frac{\tddot{w}\,w - \tdot{w}^2}{w^2} = \frac{\tddot{w}}{w} - v^2
+  \quad\Longrightarrow\quad
+  \tdot{v} + v^2 = \frac{\tddot{w}}{w} = t
+  \quad\Longleftrightarrow\quad
+  \tddot{w} = t\,w, \qquad w(0) = 1,\; \tdot{w}(0) = 0.
+\]
+Der Potenzreihenansatz $w(t) = \sum_{k=0}^\infty a_k t^{3k}$ ergibt durch Koeffizientenvergleich $a_0 = 1$, $a_k = a_{k-1}/(3k(3k-1))$ ($k \ge 1$). Bei $t = 1$ definieren wir die exakten rationalen Teilsummen bis $k = 6$:
+\[
+  W := \sum_{k=0}^6 a_k, \qquad D := \sum_{k=1}^6 3k\,a_k,
+\]
+sodass $w(1) = W + \sum_{k=7}^\infty a_k$ und $\tdot{w}(1) = D + \sum_{k=7}^\infty 3k\,a_k$. F\"ur alle $k \ge 7$ gilt sowohl $a_{k+1}/a_k = \frac{1}{3(k+1)(3k+2)} < \frac{1}{2}$ als auch $\frac{3(k+1)a_{k+1}}{3k\,a_k} = \frac{1}{3k(3k+2)} < \frac{1}{2}$. Absch\"atzen der Restreihen durch die geometrische Reihe $\sum_{j=0}^\infty (1/2)^j = 2$ (mit Anfangsglied $a_7$ bzw.\ $3\cdot 7\,a_7 = 21 a_7$) liefert $0 < \sum_{k=7}^\infty a_k \le 2a_7$ und $0 < \sum_{k=7}^\infty 3k\,a_k \le 42a_7$, also die strenge Einschlie{\ss}ung:
+\[
+  \frac{D}{W + 2a_7} \le v(1) = \frac{\tdot{w}(1)}{w(1)} \le \frac{D + 42a_7}{W}
   \quad\Longrightarrow\quad
   v(1) \in [0{,}455544526081;\; 0{,}455544526082]\unit{m/s}.
 \]
@@ -405,7 +450,7 @@ Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt n
 
 Das folgende eigenst\"andige Skript stellt eine reine Standardbibliothek-Implementierung von Heun bereit und nutzt \texttt{solve\_ivp} aus \texttt{argesim\_benchmarks.runtime} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
 
-\begin{lstlisting}[language=Python,caption={Empirische Konvergenzstudie fuer Euler, Heun und RK4 in Python.}]
+\begin{lstlisting}[language=Python,caption={Empirische Konvergenzstudie f\"ur Euler, Heun und RK4 in Python.}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.runtime import solve_ivp

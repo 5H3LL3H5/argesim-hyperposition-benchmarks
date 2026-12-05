@@ -49,9 +49,14 @@ Auch scheinbar harmlose Zeitereignisse bergen ein Gleitkommarisiko: Liegt der St
 Das Kranmodell~C13 (\abschnref{subsec:I_2_c13_kran} und \abschnref{subsec:I_4_c13_zustandsraum}) vereint Zeit-, Abtast- und Zustandsereignisse in einem einzigen industrienahen Benchmark (\texttt{argesim\_benchmarks/models/c13\_crane.py}):
 \begin{enumerate}
   \item \textbf{Zeitereignisse in Aufgabe~A (Lastpuls und Antriebsabschaltung):} Im offenen Lauf treibt der Sollwert $f_{c,\mathrm{soll}} = 160\,\unit{N}$ die Katze auf $t \in [0, 15)\,\unit{s}$ an und springt bei $t = 15\,\unit{s}$ auf $0\,\unit{N}$. Zwischendurch wirkt auf $[4, 7)\,\unit{s}$ ein rechteckiger Windpuls $f_d \in \{-750, -800, -850\}\,\unit{N}$. Weil jede der drei Flanken $\tau_k \in \{4{,}0;\; 7{,}0;\; 15{,}0\}\,\unit{s}$ die rechte Seite~\eqref{eq:I_2_c13_ode}--\eqref{eq:I_2_c13_actuator} sprunghaft \"andert, muss der Integrator die Intervallgrenzen exakt ansteuern, um das Impulsintegral $\int_0^{15} f_d(t)\dd t = -2400\,\unit{N\,s}$ nicht durch Schritt\"ubergriff zu verf\"alschen.
-  \item \textbf{Abtast-, Brems- und Not-Halt-Ereignisse in Aufgabe~B und~C:} Im geschlossenen Kreis arbeitet \texttt{C13Controller} im festen $100\,\unit{ms}$-Takt ($\dt = 0{,}1\,\unit{s}$, \emph{Zero-Order Hold}) auf der Stellgrenze $\abs{f_{c,\mathrm{soll}}} \le 160\,\unit{N}$. Unterschreitet der Sollkraftbetrag die Schwelle $\texttt{BrakeCondition} = 0{,}01\,\unit{N}$ ununterbrochen l\"anger als $\texttt{BrakeTimeout} = 3{,}0\,\unit{s}$, schaltet die Haltebremse die Schienenreibung unstetig von $d_c = 0{,}5\,\unit{N\,s/m}$ auf $d_{c,\mathrm{Brake}} = 10^5\,\unit{N\,s/m}$ um --- wodurch der Katzeneigenwert schlagartig auf $-d_{c,\mathrm{Brake}}/m_c = -10^4\,\unit{s^{-1}}$ springt und extreme Steifigkeit erzeugt. In Aufgabe~C erzwingt zudem das Ortsereignis $\abs{x_c} > 5{,}0\,\unit{m}$ (\texttt{MinPos = -5.0 m}, \texttt{MaxPos = 5.0 m}) eine bleibende Notabschaltung (\texttt{emergency\_mode}) mit angezogener Bremse und $f_{c,\mathrm{soll}} = 0\,\unit{N}$.
+  \item \textbf{Hybrider Automat in Aufgabe~B und~C (Abtastung, Haltebremse und Not-Halt):} Im geschlossenen Kreis arbeitet \texttt{C13Controller} im festen $100\,\unit{ms}$-Takt ($\dt = 0{,}1\,\unit{s}$, \emph{Zero-Order Hold}) auf der Stellgrenze $\abs{f_{c,\mathrm{soll}}} \le 160\,\unit{N}$ und wechselt zwischen drei diskreten Modi $\Sigma = \{\texttt{normal},\; \texttt{brake\_active},\; \texttt{emergency\_stop}\}$:
+  \begin{itemize}
+    \item Im Modus \texttt{normal} gilt die geringe Schienenreibung $d_c = 0{,}5\,\unit{N\,s/m}$ bei aktivem Sollwert $f_{c,\mathrm{soll}}$. Ein Z\"ahler misst die ununterbrochene Dauer $T_{\mathrm{klein}} = n_{\mathrm{klein}}\,\dt$, w\"ahrend der sowohl aktuelle als auch angeforderte Stellkraft unter $\texttt{BrakeCondition} = 0{,}01\,\unit{N}$ bleiben.
+    \item \emph{W\"achter und Reset nach \texttt{brake\_active}:} \"Uberschreitet $T_{\mathrm{klein}}$ die Schwelle $\texttt{BrakeTimeout} = 3{,}0\,\unit{s}$, schaltet die Haltebremse unstetig auf $d_c \leftarrow d_{c,\mathrm{Brake}} = 10^5\,\unit{N\,s/m}$ und $f_{c,\mathrm{soll}} \leftarrow 0\,\unit{N}$ um (wobei der physikalische Zustand $(x_c, \dot{x}_c, \alpha, \dot{\alpha}, f_c)$ stetig bleibt). Dadurch springt der Katzeneigenwert schlagartig auf $-d_{c,\mathrm{Brake}}/m_c = -10^4\,\unit{s^{-1}}$ und erzwingt extreme Steifigkeit. Sobald ein neuer Fahrauftrag $\abs{f_{\mathrm{req}}} \ge 0{,}01\,\unit{N}$ anliegt, wird $T_{\mathrm{klein}}$ auf null zur\"uckgesetzt und die Bremse kehrt nach \texttt{normal} zur\"uck.
+    \item \emph{W\"achter und Reset nach \texttt{emergency\_stop}:} In Aufgabe~C erzwingt das Ortsereignis $\abs{x_c} > 5{,}0\,\unit{m}$ (\texttt{MinPos = -5.0 m}, \texttt{MaxPos = 5.0 m}) den endg\"ultigen \"Ubergang in den verriegelten Not-Halt mit dauerhaft angezogener Bremse ($d_c = 10^5\,\unit{N\,s/m}$) und $f_{c,\mathrm{soll}} \leftarrow 0\,\unit{N}$.
+  \end{itemize}
 \end{enumerate}
-Die ereignisgenaue Segmentierung dieser Unstetigkeiten und die Abtasttreue bei $100\,\unit{ms}$ vertieft \volref[Kapitel~II.5]{II}{ch:II_5}, w\"ahrend \volref[Kapitel~III.11]{III}{ch:III_11} auf derselben $100\,\unit{ms}$-ZOH-Struktur Anti-Sway-LQR und Offset-free MPC aufbaut.
+Die ereignisgenaue Segmentierung dieser Unstetigkeiten und die Abtasttreue bei $100\,\unit{ms}$ vertieft \volref[Kapitel~II.5]{II}{ch:II_5} (sowie die Ereignisplanung in \volref[Kapitel~II.6]{II}{ch:II_6}), w\"ahrend \volref[Kapitel~III.11]{III}{ch:III_11} auf derselben $100\,\unit{ms}$-ZOH-Struktur Anti-Sway-LQR und Offset-free MPC aufbaut.
 
 \subsection{Stiftpendel (C07, LB-04) und Diodenschaltung im RLC-Schwingkreis (C21, LB-02)}
 \label{subsec:I_9_c07_c21_hybrid}
@@ -83,7 +88,19 @@ Warum gen\"ugt es \emph{nicht}, allein die Vorzeichen an den beiden Schrittenden
   \item \textbf{Tangentiale Ber\"uhrung (\emph{Grazing}):} F\"ur $g(s) = (s - 0{,}5)^2$ ber\"uhrt die Kurve die Schwelle bei $s = 0{,}5$ ohne Vorzeichenwechsel. Eine kleine numerische St\"orung $+\eta$ l\"asst die Nullstelle ganz verschwinden; $-\eta$ spaltet sie in zwei Treffer $0{,}5 \pm \sqrt{\eta}$ auf! Tangentiale Ber\"uhrungen erfordern daher einen eigenen Extremwert-W\"achter ($\sprime{\phi}_h = 0$).
 \end{enumerate}
 
-Hat man eine echte Vorzeichenklammer $[a, b] \subseteq (t_n, t_{n+1}]$ isoliert, findet das \emph{Brent-Dekker-Verfahren} \cite{brent1973algorithms} (\texttt{brentq} in \texttt{argesim\_benchmarks/solvers/roots.py}) die Nullstelle durch Kombination aus Bisektion, Sekantenverfahren und inverser quadratischer Interpolation (bei der die Zeit als Parabel \"uber drei Paaren $(\phi_i, t_i)$ bei $\phi = 0$ ausgewertet wird). F\"allt der Schritt zu nahe an einen Rand oder konvergiert er nicht mindestens halbierend, schaltet der Algorithmus sicher auf Bisektion zur\"uck. Trifft die Klammerbreite die IEEE-754-Aufl\"osung benachbarter Gleitkommazahlen oberhalb von $\mathrm{tol}$, meldet \texttt{brent\_bracketed} dies sauber als \texttt{EventBracket(..., diagnosis="time\_resolution")}.
+Hat man eine echte Vorzeichenklammer $[a, b] \subseteq (t_n, t_{n+1}]$ ($\phi(a)\phi(b) < 0$, geordnet mit $\abs{\phi(b)} \le \abs{\phi(a)}$ und Vorpunkt $c$, anfangs $c = a$, $d = c$) isoliert, bestimmt das \emph{Brent-Dekker-Verfahren} \cite{brent1973algorithms} (\texttt{brentq} in \texttt{argesim\_benchmarks/solvers/roots.py}, vgl.\ \algref{alg:I_3_brent}) die Nullstelle durch eine streng abgesicherte Kombination zweier schneller Vorschl\"age mit Bisektion am Mittelpunkt $m = \frac{a+b}{2}$:
+\begin{itemize}
+  \item \textbf{Inverse quadratische Interpolation (wenn $\phi_a, \phi_b, \phi_c$ paarweise verschieden):} Man legt durch die drei Punkte $(\phi_a, a)$, $(\phi_b, b)$, $(\phi_c, c)$ eine Parabel $t(\phi)$ und wertet sie bei $\phi = 0$ aus:
+  \[
+    s_{\mathrm{IQI}}
+    = a\,\frac{\phi_b \phi_c}{(\phi_a - \phi_b)(\phi_a - \phi_c)}
+    + b\,\frac{\phi_a \phi_c}{(\phi_b - \phi_a)(\phi_b - \phi_c)}
+    + c\,\frac{\phi_a \phi_b}{(\phi_c - \phi_a)(\phi_c - \phi_b)}.
+  \]
+  \item \textbf{Sekantenschritt (sonst):} $s_{\mathrm{Sek}} = b - \phi_b\,\frac{b - a}{\phi_b - \phi_a}$.
+  \item \textbf{R\"uckfallkriterium auf Bisektion:} Der schnelle Kandidat $s$ wird nur akzeptiert, falls er streng im inneren Drei-Viertel-Bereich zwischen $b$ und $b + 0{,}75(a-b)$ liegt \emph{und} sein Schritt $\abs{s - b}$ kleiner als die H\"alfte des vorangegangenen Schrittabstands ($\abs{b - c}$ nach Bisektion bzw.\ $\abs{c - d}$ nach Interpolation) bleibt; andernfalls erzwingt der Algorithmus den sicheren Bisektionsschritt $s \leftarrow m$.
+\end{itemize}
+Trifft die Klammerbreite die IEEE-754-Aufl\"osung benachbarter Gleitkommazahlen oberhalb von $\mathrm{tol}$, meldet \texttt{brentq(..., return\_bracket=True)} dies sauber als \texttt{EventBracket(..., diagnosis="time\_resolution")}.
 
 Wie genau ist nun der berechnete Ereigniszeitpunkt $\hat{t}$ gegen\"uber der wahren Nullstelle $t_*$ von $\phi(t) = g(t, \statevec{x}(t))$? Sei $t_h$ die exakte Nullstelle von $\phi_h$ und in einer gemeinsamen Umgebung gelte die Transversalit\"atsbedingung
 \[
@@ -96,7 +113,7 @@ Weicht $\phi_h$ auf dem Intervall h\"ochstens um $\eta \le L_g \norm{\statevec{p
 \end{equation}
 Ein Bahnfehler von nur $0{,}1\,\unit{mm}$ verschiebt einen Durchgang bei $m = 2\,\unit{m/s}$ um $50\,\mu\mathrm{s}$, bei flachem Schleifen mit $m = 0{,}02\,\unit{m/s}$ bereits um $5\,\unit{ms}$ --- unabh\"angig davon, wie winzig $\varepsilon_{\mathrm{B}}$ gew\"ahlt wurde!
 
-F\"ur die Wachstumsgleichung $\tdot{y} = y$ (normierte Zeit, $y(0)=1$, Schwelle $y = 2$ bei $t_* = \ln 2$) mit \texttt{RK4} und kubischer Hermite-Ausgabe zeigt sich genau dieses Zusammenspiel: Da $0 \le \mathrm{e}^h - P_4(h) \le \mathrm{e}^h \hstep^5/120$ gilt, erf\"ullt der Gitterfehler auf $[0, 1]$ die Schranke $E_{\mathrm{grid}} \le \mathrm{e}^1 \hstep^4/120$, und die gewichtete Hermite-Schranke lautet
+F\"ur die Wachstumsgleichung $\tdot{y} = y$ (normierte Zeit, $y(0)=1$, Schwelle $y = 2$ bei $t_* = \ln 2$) mit \texttt{RK4} und kubischer Hermite-Ausgabe zeigt sich genau dieses Zusammenspiel: Da $0 \le \mathrm{e}^h - P_4(h) \le \mathrm{e}^h \hstep^5/120$ gilt, erf\"ullt der Gitterfehler auf $[0, 1]$ die Schranke $E_{\mathrm{grid}} \le \mathrm{e}^1 \hstep^4/120$. F\"ur die St\"orung der kubischen Hermite-Ausgabe~\eqref{eq:I_6_hermite} durch die Gitterfehler $\abs{y_j - y(t_j)} \le E_{\mathrm{grid}}$ und die zugeh\"origen Steigungsfehler $\abs{f(t_j, y_j) - y'(t_j)} = \abs{y_j - y(t_j)} \le E_{\mathrm{grid}}$ (Lipschitz-Konstante $L_f = 1$) gilt wegen $H_{00}(\theta) + H_{01}(\theta) \equiv 1$ sowie $\abs{H_{10}(\theta)} + \abs{H_{11}(\theta)} = \theta(1-\theta)^2 + \theta^2(1-\theta) = \theta(1-\theta) \le \frac{1}{4}$ auf $\theta \in [0, 1]$ die St\"orungsabsch\"atzung $(1 + \frac{\hstep}{4})E_{\mathrm{grid}}$. Addieren wir den Interpolationsrest $\frac{\hstep^4}{384}\max_{[0,1]}\abs{y^{(4)}} \le \frac{\mathrm{e}^1 \hstep^4}{384}$ bei exakten Daten, lautet die gesamte gewichtete Hermite-Schranke
 \[
   E_{\mathrm{dicht}} \le \left(1 + \frac{\hstep}{4}\right) E_{\mathrm{grid}} + \frac{\mathrm{e}^1\,\hstep^4}{384}.
 \]
@@ -119,28 +136,36 @@ Am nominellen transversalen Ereignis $(t_*, \statevec{x}^-)$ seien $g$, $\statev
 \end{satzbox}
 
 \begin{proof}
-Wir f\"uhren die Herleitung in drei klaren Schritten aus:
+Wir f\"uhren die Herleitung bis auf quadratische Restterme $\bigO(\norm{\delta\statevec{x}^-}^2)$ in drei klaren Schritten aus:
 \begin{enumerate}
-  \item \textbf{Zeitversatz $\delta\tau$:} Zum verschobenen Schaltzeitpunkt $t_* + \delta\tau$ hat sich die gest\"orte einlaufende Bahn entlang des Felds $\statevec{f}^-$ bis zum Zustand $\statevec{x}_{\mathrm{gest}}^- = \statevec{x}^- + \delta\statevec{x}^- + \statevec{f}^- \delta\tau + \bigO(\delta\tau^2)$ weiterbewegt. Da dort die W\"achterbedingung $g(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-) = 0$ gelten muss, ergibt Taylor-Entwicklung erster Ordnung um $g(t_*, \statevec{x}^-) = 0$:
+  \item \textbf{Zeitversatz $\delta\tau$:} Zum verschobenen Schaltzeitpunkt $t_* + \delta\tau$ hat sich die gest\"orte einlaufende Bahn entlang des Felds $\statevec{f}^-$ bis zum Zustand $\statevec{x}_{\mathrm{gest}}^- = \statevec{x}^- + \delta\statevec{x}^- + \statevec{f}^- \delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2)$ weiterbewegt. Da dort die W\"achterbedingung $g(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-) = 0$ gelten muss, ergibt Taylor-Entwicklung erster Ordnung um $g(t_*, \statevec{x}^-) = 0$:
   \[
-    0 = \partial_t g\,\delta\tau + \statevec{n}\transpose\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr)
-      = \statevec{n}\transpose\delta\statevec{x}^- + d\,\delta\tau
+    0 = \partial_t g\,\delta\tau + \statevec{n}\transpose\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr) + \bigO(\norm{\delta\statevec{x}^-}^2)
+      = \statevec{n}\transpose\delta\statevec{x}^- + d\,\delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2)
     \implies
-    \delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d}.
+    \delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d} + \bigO(\norm{\delta\statevec{x}^-}^2).
   \]
   \item \textbf{Zustand nach dem verschobenen Reset:} Anwendung von $\statevec{R}$ bei $(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-)$ liefert in erster Ordnung um $\statevec{x}^+ = \statevec{R}(t_*, \statevec{x}^-)$:
   \[
     \statevec{x}_{\mathrm{gest}}^+(t_* + \delta\tau)
-    = \statevec{x}^+ + \partial_t \statevec{R}\,\delta\tau + D_{\statevec{x}}\statevec{R}\,\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr).
+    = \statevec{x}^+ + \partial_t \statevec{R}\,\delta\tau + D_{\statevec{x}}\statevec{R}\,\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr) + \bigO(\norm{\delta\statevec{x}^-}^2).
   \]
   \item \textbf{R\"ucktransport auf gemeinsame Laborzeit $t_*$:} Um die gest\"orte und die ungest\"orte Bahn bei derselben Uhrzeit $t_*$ zu vergleichen, integrieren wir auf dem neuen Feld $\statevec{f}^+$ um $-\delta\tau$ zur\"uck:
   \[
-    \statevec{x}^+ + \delta\statevec{x}^+ = \statevec{x}_{\mathrm{gest}}^+(t_* + \delta\tau) - \statevec{f}^+\,\delta\tau
-    \implies \delta\statevec{x}^+ = D_{\statevec{x}}\statevec{R}\,\delta\statevec{x}^- + \bigl(D_{\statevec{x}}\statevec{R}\,\statevec{f}^- + \partial_t\statevec{R} - \statevec{f}^+\bigr)\delta\tau.
+    \statevec{x}^+ + \delta\statevec{x}^+ = \statevec{x}_{\mathrm{gest}}^+(t_* + \delta\tau) - \statevec{f}^+\,\delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2)
+    \implies \delta\statevec{x}^+ = D_{\statevec{x}}\statevec{R}\,\delta\statevec{x}^- + \bigl(D_{\statevec{x}}\statevec{R}\,\statevec{f}^- + \partial_t\statevec{R} - \statevec{f}^+\bigr)\delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2).
   \]
 \end{enumerate}
-Einsetzen von $\delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d}$ und Ausklammern von $\delta\statevec{x}^-$ rechts ergibt unmittelbar \glref{eq:I_9_saltation}.
+Einsetzen von $\delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d}$ und Vernachl\"assigen von $\bigO(\norm{\delta\statevec{x}^-}^2)$ ergeben unmittelbar die Linearisierung $\delta\statevec{x}^+ = \mat{S}\,\delta\statevec{x}^-$ mit \glref{eq:I_9_saltation}.
 \end{proof}
+
+Um schlie{\ss}lich die Sensitivit\"at $\partial\statevec{x}(T)/\partial\statevec{x}(0)$ \"uber ein gesamtes Zeitintervall $[0, T]$ mit einem isolierten Schaltzeitpunkt $t_* \in (0, T)$ zu bestimmen, verkn\"upft man die klassischen Variationsmatrizen (Fundamentalmatrizen) der beiden glatten Teilphasen $\mat{F}_1(t_*, 0)$ vor dem Ereignis und $\mat{F}_2(T, t_*)$ nach dem Ereignis mittels der \textbf{hybriden Kettenregel}:
+\begin{equation}
+  \mat{\Phi}(T, 0) = \mat{F}_2(T, t_*)\,\mat{S}\,\mat{F}_1(t_*, 0)
+  \qquad\bigl(\text{bei mehreren Ereignissen entsprechend als Produkt } \mat{F}_{k+1}\mat{S}_k\cdots\mat{S}_1\mat{F}_1\bigr).
+  \label{eq:I_9_hybrid_chain}
+\end{equation}
+Erst diese Multiplikation erlaubt es, eine Anfangsst\"orung $\delta\statevec{x}_0$ vollst\"andig \"uber mehrere glatte Flugphasen und St\"o{\ss}e hinweg bis zum Endzeitpunkt $T$ fortzupflanzen.
 
 Ist der Zustand am \"Ubergang stetig ($\statevec{R}(t,\statevec{x}) = \statevec{x}$, also $D_{\statevec{x}}\statevec{R} = \eye$, $\partial_t\statevec{R} = \zero$), so bleibt trotzdem ein nichttrivialer Rang-$1$-Korrekturterm $\mat{S} = \eye + \frac{(\statevec{f}^+ - \statevec{f}^-)\statevec{n}\transpose}{d}$ stehen, sobald das Vektorfeld springt! Intuitiv l\"asst sich dies in 1D bei einer Schwelle $x = 0$ mit Einlaufgeschwindigkeit $v^- = 2\,\unit{m/s}$ und Auslaufgeschwindigkeit $v^+ = 1\,\unit{m/s}$ ablesen: Ein Vorsprung von $2\,\unit{mm}$ vor der Schwelle f\"uhrt $1\,\unit{ms}$ fr\"uher zum Wechsel; danach legt die fr\"uhere Bahn in derselben Millisekunde nur $1\,\unit{mm}$ zur\"uck, sodass der Gesamtfaktor exakt $v^+/v^- = 1/2$ betr\"agt. N\"ahert sich eine Bahn hingegen einem streifenden Kontakt ($d \to 0$), divergiert der Nenner von $\mat{S}$: Die Sensitivit\"at verliert dort ihre Differenzierbarkeit. Bei der numerischen Gegenprobe mittels zentralem Differenzenquotienten $(q(H+\delta) - q(H-\delta))/(2\delta)$ balanciert man zudem den Abschneidefehler $\delta^2\max\abs{F'''}/6$ gegen Rundungsrauschen $\propto 1/\delta$.
 

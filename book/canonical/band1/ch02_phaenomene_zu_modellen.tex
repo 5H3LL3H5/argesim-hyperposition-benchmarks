@@ -142,7 +142,7 @@ F\"ur ein r\"aumlich konzentriertes thermisches Bauteil mit W\"armekapazit\"at $
   C_{\mathrm{th}}\tdot{\Ttemp} = P_{\mathrm{zu}}(t) - \frac{\Ttemp - \Ttemp_{\mathrm{Umg}}}{R_{\mathrm{th}}}.
   \label{eq:I_2_waerme_bilanz}
 \end{equation}
-F\"ur das mechanische Pendel (LB-04, Grundlage von ARGESIM~C07) mit Punktmasse $m$ an einer masselosen Stange der L\"ange $\ell$ und Winkel $\varphi$ gegen die abw\"arts gerichtete Vertikale liefert die Drehimpulsbilanz um den Aufh\"angepunkt das Drehmomentengleichgewicht
+F\"ur das mechanische Pendel (LB-04, Grundlage von ARGESIM~C07) betrachten wir eine Punktmasse $m$ an einer masselosen Stange der L\"ange $\ell$, die um einen festen Aufh\"angepunkt mit Winkel $\varphi$ gegen die abw\"arts gerichtete Vertikale schwingt. Das Massentr\"agheitsmoment einer Punktmasse im Abstand $\ell$ betr\"agt $J = m\ell^2$. Zerlegt man die abw\"arts wirkende Gewichtskraft $mg$ am Pendelk\"orper in die radiale Zugkomponente $mg\cos\varphi$ (vom Stab aufgenommen) und die r\"ucktreibende Tangentialkomponente $F_{\mathrm{tan}} = -mg\sin\varphi$, wirkt zusammen mit der tangentialen D\"ampfungskraft $-d(\ell\tdot{\varphi})$ am Hebelarm $\ell$ das Gesamtdrehmoment $M = \ell(-mg\sin\varphi - d\ell\tdot{\varphi})$. Die Drehimpulsbilanz $J\tddot{\varphi} = M$ liefert damit unmittelbar die Bewegungsgleichung
 \begin{equation}
   m\ell^2\tddot{\varphi} = -mg\ell\sin\varphi - d\ell^2\tdot{\varphi}
   \quad\Longleftrightarrow\quad
@@ -224,17 +224,28 @@ Am realen Metallstab ($L = 0{,}05\unit{m}$, Querschnitt $A = 10^{-3}\unit{m^2}$,
   \end{tabularx}
 \end{table}
 
-Teilt man den K\"orper in zwei thermisch gekoppelte Bl\"ocke gleicher Kapazit\"at $C_b = 60\unit{J/K}$ mit Umweltleitwert $G_e = 0{,}125\unit{W/K}$ und innerer Kopplung $G_c = 2\unit{W/K}$ (Heizung $P$ nur auf Block~1), entsteht das Zweizustandsmodell
+Teilt man den K\"orper in zwei thermisch gekoppelte Bl\"ocke gleicher Kapazit\"at $C_b = 60\unit{J/K}$ mit Umweltleitwert $G_e = 0{,}125\unit{W/K}$ und innerer Kopplung $G_c = 2\unit{W/K}$ (Heizung $P$ nur auf Block~1), so lauten die beiden Bilanzen $C_b\tdot{\theta}_1 = -G_e\theta_1 - G_c(\theta_1 - \theta_2) + P$ und $C_b\tdot{\theta}_2 = -G_e\theta_2 + G_c(\theta_1 - \theta_2)$, also in Matrixform $\tdot{\statevec{x}} = \mat{A}\statevec{x} + \mat{B} P$:
 \[
-  \tdot{\statevec{x}} = \begin{pmatrix} -(a+b) & b \\ b & -(a+b) \end{pmatrix}\statevec{x} + \begin{pmatrix} 1/C_b \\ 0 \end{pmatrix} P,
-  \qquad a = \frac{G_e}{C_b}, \quad b = \frac{G_c}{C_b}.
+  \tdot{\statevec{x}} = \underbrace{\begin{pmatrix} -(a+b) & b \\ b & -(a+b) \end{pmatrix}}_{\mat{A}}\statevec{x} + \begin{pmatrix} 1/C_b \\ 0 \end{pmatrix} P,
+  \qquad a = \frac{G_e}{C_b} = \frac{0{,}125}{60} = \frac{1}{480}\unit{s^{-1}}, \quad b = \frac{G_c}{C_b} = \frac{2}{60} = \frac{1}{30}\unit{s^{-1}}.
 \]
-Die beiden Eigenvektoren $(1,1)\transpose$ (gemeinsame Erw\"armung, Zeitkonstante $1/a = 480\unit{s}$) und $(1,-1)\transpose$ (Temperaturdifferenz, Zeitkonstante $1/(a+2b) \approx 14{,}55\unit{s}$) entsprechen der chemischen Summen- und Differenzmode in \glref{eq:I_2_reaktion_summe}--\glref{eq:I_2_reaktion_diff}. Ein Mittelwertsensor $y = \tfrac{1}{2}(\theta_1 + \theta_2)$ mit Messzeile $\mat{H} = (1/2, 1/2)$ erf\"ullt $\mat{H}\mat{A} = -a\mat{H}$; die Zeilen der Beobachtbarkeitsmatrix sind linear abh\"angig, der Mittelwertsensor ist f\"ur die schnelle innere Mode vollst\"andig blind.
+Aus dem charakteristischen Polynom $(\lambda + a + b)^2 - b^2 = (\lambda + a)(\lambda + a + 2b) = 0$ liest man unmittelbar die beiden Eigenwerte und zugeh\"origen Eigenvektoren ab:
+\[
+  \mat{A}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} -a \\ -a \end{pmatrix} = -a\begin{pmatrix} 1 \\ 1 \end{pmatrix},
+  \qquad
+  \mat{A}\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} -(a+2b) \\ +(a+2b) \end{pmatrix} = -(a+2b)\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+\]
+Die symmetrische Mode $\statevec{v}_1 = (1,1)\transpose$ beschreibt eine gemeinsame Erw\"armung mit der langsamen Zeitkonstante $\tau_1 = 1/a = 480\unit{s}$; die antisymmetrische Mode $\statevec{v}_2 = (1,-1)\transpose$ beschreibt den inneren Temperaturausgleich mit $\lambda_2 = -(\frac{1}{480} + \frac{2}{30}) = -\frac{33}{480} = -\frac{11}{160}\unit{s^{-1}}$, also der schnellen Zeitkonstante $\tau_2 = 160/11 \approx 14{,}55\unit{s}$ --- v\"ollig analog zur chemischen Summen- und Differenzmode in \glref{eq:I_2_reaktion_summe}--\glref{eq:I_2_reaktion_diff}. Misst nun ein einzelner Mittelwertsensor $y = \mat{H}\statevec{x} = \tfrac{1}{2}(\theta_1 + \theta_2)$ mit $\mat{H} = (\tfrac{1}{2},\, \tfrac{1}{2})$, gilt $\mat{H}\mat{A} = \bigl(-\tfrac{a}{2},\, -\tfrac{a}{2}\bigr) = -a\mat{H}$. Die Kalmansche Beobachtbarkeitsmatrix
+\[
+  \mathcal{O} = \begin{pmatrix} \mat{H} \\ \mat{H}\mat{A} \end{pmatrix}
+  = \begin{pmatrix} 1/2 & 1/2 \\ -a/2 & -a/2 \end{pmatrix}
+\]
+besitzt daher linear abh\"angige Zeilen ($\det\mathcal{O} = 0$, $\operatorname{rang}\mathcal{O} = 1 < 2$). Wegen $\mat{H}\statevec{v}_2 = 0$ verschwindet jeder Beitrag der Differenzmode in $y(t)$ und allen seinen Zeitableitungen: Der Mittelwertsensor ist f\"ur die schnelle innere Ausgleichsmode vollst\"andig blind.
 
 \subsection{Vom Heizstab zur Kontinuums-W\"armeleitung und Diffusion (Leitbeispiel LB-07)}
 \label{subsec:I_2_lb07_waermeleitung}
 
-Teilt man den beheizten Metallstab nicht nur in zwei Bl\"ocke, sondern in beliebig schmale Scheiben der L\"ange $\dx$ und verbindet die Energiebilanz~\eqref{eq:I_2_kontinuum} mit dem Fourierschen W\"armeleitungsgesetz $q = -k\,\partial_x \Ttemp$ (W\"armeflussdichte in $\unit{W/m^2}$ entgegen dem Temperaturgradienten), verschwindet die konzentrierte N\"aherung und es entsteht die eindimensionale W\"armeleitungs- und Diffusionsgleichung:
+Teilt man den beheizten Metallstab nicht nur in zwei Bl\"ocke, sondern in beliebig schmale Scheiben $[x, x+\dx]$ der L\"ange $\dx$ und Querschnittsfl\"ache $A$, so gilt f\"ur die gespeicherte Energie in der Scheibe $\rho c A\dx\,\partial_t\Ttemp \approx A(q(x) - q(x+\dx)) + A s\,\dx$. Division durch $A\dx$, Grenz\"ubergang $\dx \to 0$ (analog zur Kontinuumsbilanz~\eqref{eq:I_2_kontinuum}) und Einsetzen des Fourierschen W\"armeleitungsgesetzes $q = -k\,\partial_x \Ttemp$ (W\"armeflussdichte in $\unit{W/m^2}$ entgegen dem Temperaturgradienten) ergeben die eindimensionale W\"armeleitungs- und Diffusionsgleichung:
 \begin{equation}
   \pderiv{\Ttemp}{t} = \alpha\,\ppderiv{\Ttemp}{x} + \frac{s(x,t)}{\rho c},
   \qquad \alpha = \frac{k}{\rho c} \;\unit{[m^2/s]}.
@@ -245,7 +256,17 @@ Dieselbe strukturelle Erhaltungsform --- Akkumulation gleich Divergenz aus Advek
 \subsection{Tankmodell mit nichtlinearem Ausfluss, Kontinuumsbilanz und Solver-Vertr\"age}
 \label{subsec:I_2_tank_vertraege}
 
-Auch ein Vorratsbeh\"alter mit konstantem Zulauf und quadratischem Auslaufgesetz f\"uhrt in normierter Pegelskala $H$ und Zeit $s$ (in Minuten) auf ein einfaches nichtlineares Modell: $\sprime{H} = (1 - H^2)/2$ mit Arbeitspunkt $H^\ast = 1$. Durch Einsetzen von $H = 1 + x$ entsteht exakt $\sprime{x} = -x - x^2/2$; Weglassen von $x^2/2$ liefert die Linearisierung $\sprime{x} = -x$. Bei vollem Abstand vom Arbeitspunkt (leerer Tank $H(0) = 0$) liefert die exakte L\"osung $H(s) = (e^s - 1)/(e^s + 1)$ nach einer Minute $H(1) \approx 0{,}46212$, die Linearisierung jedoch $H_{\mathrm{lin}}(1) = 1 - e^{-1} \approx 0{,}63212$ (sie w\"urde eine $0{,}5$-Schwelle f\"alschlich freigeben!). Startet man hingegen nahe am Arbeitspunkt ($H(0) = 0{,}98$), liegen exakte Formel $H(s) = (e^s - k)/(e^s + k)$ mit $k = (1-H(0))/(1+H(0))$ ($0{,}992596$) und Linearisierung ($0{,}992642$) auf unter $5\cdot 10^{-5}$ beisammen.
+Auch ein Vorratsbeh\"alter mit konstantem Zulauf und quadratischem Auslaufgesetz f\"uhrt in normierter Pegelskala $H$ und Zeit $s$ (in Minuten) auf ein einfaches nichtlineares Modell: $\sprime{H} = (1 - H^2)/2$ mit Arbeitspunkt $H^\ast = 1$. Durch Einsetzen von $H = 1 + x$ entsteht exakt $\sprime{x} = -x - x^2/2$; Weglassen von $x^2/2$ liefert die Linearisierung $\sprime{x} = -x$. Die exakte nichtlineare L\"osung f\"ur $\abs{H(0)} < 1$ gewinnt man durch Trennung der Ver\"anderlichen und Partialbruchzerlegung:
+\[
+  \frac{2\,\dd H}{1 - H^2} = \left(\frac{1}{1 + H} + \frac{1}{1 - H}\right)\dd H = \dd s
+  \quad\Longrightarrow\quad
+  \ln\left(\frac{1 + H(s)}{1 - H(s)}\right) - \ln\left(\frac{1 + H(0)}{1 - H(0)}\right) = s.
+\]
+Exponentiation ergibt $\frac{1 + H(s)}{1 - H(s)} = \frac{1}{k}e^s$ mit der Integrationskonstante $k = \frac{1 - H(0)}{1 + H(0)}$, und Aufl\"osen nach $H(s)$ liefert geschlossen
+\[
+  H(s) = \frac{e^s - k}{e^s + k}, \qquad k = \frac{1 - H(0)}{1 + H(0)}.
+\]
+Bei vollem Abstand vom Arbeitspunkt (leerer Tank $H(0) = 0 \implies k = 1$) liefert die exakte L\"osung $H(s) = (e^s - 1)/(e^s + 1)$ nach einer Minute $H(1) \approx 0{,}46212$, die Linearisierung hingegen $H_{\mathrm{lin}}(1) = 1 - e^{-1} \approx 0{,}63212$ (sie w\"urde eine $0{,}5$-Schwelle f\"alschlich freigeben!). Startet man nahe am Arbeitspunkt ($H(0) = 0{,}98 \implies k = 0{,}02/1{,}98 = 1/99$), liegen exakte Formel ($0{,}992596$) und Linearisierung ($1 - 0{,}02\,e^{-1} \approx 0{,}992642$) auf unter $5\cdot 10^{-5}$ beisammen.
 
 Geht man von konzentrierten Speichern zu einem eindimensionalen Rohr $[a, b]$ mit Stoffkonzentration $u(t, x)$ und Fluss $j(t, x)$ \"uber, verallgemeinert sich \glref{eq:I_2_allg_bilanz} zur \textbf{Kontinuumsbilanz}:
 \begin{equation}
@@ -254,7 +275,7 @@ Geht man von konzentrierten Speichern zu einem eindimensionalen Rohr $[a, b]$ mi
 \end{equation}
 F\"ur benachbarte Zellen in einer Finite-Volumen-Diskretisierung (\kapref{ch:I_10}) hebt sich derselbe Grenzfluss zwischen rechter Fl\"ache der Zelle~$k$ und linker Fl\"ache der Zelle~$k+1$ bei Summation \"uber alle Zellen exakt weg, sodass die Gesamtmasse bis auf Randfl\"usse und Rundung streng erhalten bleibt.
 
-Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwischen einer \textbf{impliziten ODE} und einer \textbf{DAE} unterschieden werden: In $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \zero$ entscheidet nach dem Satz \"uber implizite Funktionen die Invertierbarkeit von $\jac_{\tdot{\statevec{y}}} = \partial\statevec{F}/\partial\tdot{\statevec{y}}$ dar\"uber, ob lokal $\tdot{\statevec{y}} = \statevec{f}(t, \statevec{y})$ aufgel\"ost werden kann (wie bei $(1+y^2)\tdot{y} + y = 0$, wo $1+y^2 > 0$). Eine singul\"are Matrix $\jac_{\tdot{\statevec{y}}}$ allein beweist allerdings noch keine echte Zwangsbedingung: $(w+y)^3 = 0$ besitzt Ableitung $0$ nach $w$, legt aber reell eindeutig $w = -y$ fest. Sind dagegen mehrere Beschleunigungen \"uber eine regul\"are Massenmatrix $\mat{M}$ gekoppelt (etwa $\mat{M}\dot{\statevec{v}} = \statevec{b}$ mit $\mat{M} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$, $\statevec{b} = (3, 0)\transpose \implies \dot{\statevec{v}} = (2, -1)\transpose$), gen\"ugt ein lineares Gleichungssystem ohne Bildung von $\mat{M}\inv$ (\tabref{tab:I_2_vertraege}).
+Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwischen einer \textbf{impliziten ODE} und einer \textbf{DAE} unterschieden werden: In $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \zero$ entscheidet nach dem Satz \"uber implizite Funktionen die Invertierbarkeit der partiellen Jacobi-Matrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ dar\"uber, ob lokal $\tdot{\statevec{y}} = \statevec{f}(t, \statevec{y})$ aufgel\"ost werden kann (wie bei $(1+y^2)\tdot{y} + y = 0$, wo $1+y^2 > 0$). Eine singul\"are Ableitungsmatrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ allein beweist allerdings noch keine echte Zwangsbedingung: $(w+y)^3 = 0$ besitzt Ableitung $0$ nach $w$, legt aber reell eindeutig $w = -y$ fest. Sind dagegen mehrere Beschleunigungen \"uber eine regul\"are Massenmatrix $\mat{M}$ gekoppelt (etwa $\mat{M}\dot{\statevec{v}} = \statevec{b}$ mit $\mat{M} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$, $\statevec{b} = (3, 0)\transpose \implies \dot{\statevec{v}} = (2, -1)\transpose$), gen\"ugt ein lineares Gleichungssystem ohne Bildung von $\mat{M}\inv$ (\tabref{tab:I_2_vertraege}).
 
 \begin{table}[htbp]
   \centering
@@ -351,7 +372,7 @@ Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{
 
 Das folgende eigenst\"andige Python-Skript b\"undelt die zustandslosen Modellfunktionen f\"ur LB-01 (Feder-Masse-D\"ampfer), LB-02 (RC-Kreis in ODE- und DAE-Residualform) sowie LB-03 (ARGESIM-C01) und pr\"uft unmittelbar die Erhaltungss\"atze sowie den analytischen station\"aren Punkt.
 
-\begin{lstlisting}[language=Python,caption={Zustandslose Python-Modellfunktionen fuer LB-01, LB-02 und LB-03 mit Bilanzpruefung.}]
+\begin{lstlisting}[language=Python,caption={Zustandslose Python-Modellfunktionen f\"ur LB-01, LB-02 und LB-03 mit Bilanzpr\"ufung.}]
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.models.c01_lithium_cluster import (
     C01Parameters,
@@ -541,7 +562,7 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \label{ex:I_2_4}
 Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
-  \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (Aufgabe~B des C01-Benchmarks).
+  \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Parameterdiagnose f\"ur konstante Bestrahlung $P = 10^4$ entsprechend C01-Aufgabe~C im Verlustraten-Raster von Aufgabe~B; die offizielle C01-Aufgabe~B integriert das transiente Abklingen bei $P = 0$).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?
   \item Pr\"ufen Sie anhand von \glref{eq:I_2_c01_atom_bilanz}, welche Gr\"o{\ss}e bei $P = 0$ monoton abnehmen muss, solange $f(t) > 0$ gilt.
 \end{enumerate}
