@@ -571,7 +571,7 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.text(103, 174, "$T(t) > T_{\\mathrm{Umg}}$", fontsize=16.0, color=INK, ha="center", va="center")
     _draw_arrow(ax_b, (194, 194), (262, 194), color=ORANGE, lw=2.8)
     ax_b.text(270, 212, "$\\dot{Q}_{\\mathrm{aus}} = hA\\Delta T$", fontsize=16.0, color=ORANGE, ha="left", va="center")
-    ax_b.text(270, 172, "$C_{\\mathrm{th}}\\dot{T} = -\\dot{Q}_{\\mathrm{aus}}$", fontsize=16.0, color=INK, ha="left", va="center")
+    ax_b.text(270, 172, "$C_{\\mathrm{th}}\\,\\mathrm{d}T/\\mathrm{d}t = -\\dot{Q}_{\\mathrm{aus}}$", fontsize=16.0, color=INK, ha="left", va="center")
     # g_fuehleruhr dual-scale aligned bars (physical t, T vs dimensionless s, y)
     ax_b.text(18, 114, "Physik:", fontsize=16.0, fontweight="bold", color=INK, ha="left", va="center")
     ax_b.plot([102, 404], [114, 114], color=BLUE, lw=2.6)
@@ -642,7 +642,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.text(64, 150, "$\\dot{B}_{\\mathrm{ein}}$", fontsize=17.0, color=GREEN, ha="center", va="bottom")
     _draw_arrow(ax_a, (326, 126), (414, 126), color=ORANGE, lw=2.8)
     ax_a.text(372, 150, "$\\dot{B}_{\\mathrm{aus}}$", fontsize=17.0, color=ORANGE, ha="center", va="bottom")
-    ax_a.text(218, 22, "$\\dot{B} = \\dot{B}_{\\mathrm{ein}} - \\dot{B}_{\\mathrm{aus}} + \\Sigma_B$", fontsize=16.5, color=NAVY, ha="center", va="center")
+    ax_a.text(218, 22, "$\\mathrm{d}B/\\mathrm{d}t = \\dot{B}_{\\mathrm{ein}} - \\dot{B}_{\\mathrm{aus}} + \\Sigma_B$", fontsize=16.5, color=NAVY, ha="center", va="center")
 
     # Panel B: LB-01 FBD (+q right, -kq, -cv signed)
     _panel_header(fig, "B", "LB-01: Freischnitt (Wagen)", 492, 616, w_u, h_u)
@@ -702,7 +702,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.text(292, 98, "$-$", fontsize=16.0, color=BLUE, ha="right", va="center")
     _draw_arrow(ax_c, (268, 164), (268, 96), color=BLUE, lw=2.0)
     ax_c.text(256, 130, "$u$", fontsize=16.0, color=BLUE, ha="right", va="center")
-    ax_c.text(180, 22, "$u + Ri = U_{\\mathrm{s}}, \\quad C\\dot{u} = i$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    ax_c.text(180, 22, "$u + Ri = U_{\\mathrm{s}}, \\quad C\\,\\mathrm{d}u/\\mathrm{d}t = i$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel D: LB-05 Crane physical sketch & FBD
     _panel_header(fig, "D", "LB-05: Br\u00fcckenkran C13", 492, 306, w_u, h_u)
@@ -731,7 +731,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_d.text(lx + 10, ly - 52, "$m_l g$", fontsize=16.0, color=ORANGE, ha="left", va="center")
     _draw_arrow(ax_d, (lx + 16, ly), (lx + 74, ly), color=PURPLE, lw=2.4)
     ax_d.text(lx + 78, ly, "$f_d$", fontsize=16.0, color=PURPLE, ha="left", va="center")
-    ax_d.text(334, 152, "Zustand:\n$(x_c, \\dot{x}_c, \\alpha, \\dot{\\alpha}, f_c)$", fontsize=16.0, color=NAVY, ha="center", va="center",
+    ax_d.text(334, 152, "Zustand:\n$(x_c, \\mathrm{d}x_c/\\mathrm{d}t, \\alpha,$\n$\\mathrm{d}\\alpha/\\mathrm{d}t, f_c)$", fontsize=16.0, color=NAVY, ha="center", va="center",
               bbox={"boxstyle": "round,pad=0.3", "facecolor": LIGHT_BG, "edgecolor": GRID, "lw": 1.6})
 
     meta = V11FigureMeta(
@@ -1679,14 +1679,14 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     # Panel A: Hybrid automaton state graph (top-left)
     _panel_header(fig, "A", "Hybrider Automat: Modus, Guard & Reset", 24, 622, w_u, h_u)
     ax_a = _add_rect_ax(fig, 24, 366, 438, 244, w_u, h_u, schematic=True)
-    _draw_box(ax_a, 24, 96, 152, 86, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=2)
-    ax_a.text(100, 139, "Modus $\\sigma$\n$\\dot{\\mathbf{x}}=\\mathbf{f}_\\sigma(\\mathbf{x})$", fontsize=16.0, color=NAVY, ha="center", va="center")
-    _draw_box(ax_a, 260, 96, 152, 86, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_a.text(336, 139, "Modus $\\sigma'$\n$\\dot{\\mathbf{x}}=\\mathbf{f}_{\\sigma'}(\\mathbf{x})$", fontsize=16.0, color=NAVY, ha="center", va="center")
-    _draw_arrow(ax_a, (180, 156), (256, 156), color=ORANGE, lw=2.4, rad=-0.25)
-    ax_a.text(218, 212, "Guard $g=0$\n$\\mathbf{x}^+=\\mathbf{R}(\\mathbf{x}^-)$", fontsize=16.0, color=ORANGE, ha="center", va="center")
-    _draw_arrow(ax_a, (256, 118), (180, 118), color=SLATE, lw=2.0, ls="--", rad=-0.25)
-    ax_a.text(218, 44, "R\u00fcck\u00fcbergang $g'=0$", fontsize=16.0, color=SLATE, ha="center", va="center")
+    _draw_box(ax_a, 14, 96, 170, 86, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=2)
+    ax_a.text(99, 139, "Modus $\\sigma$\n$\\mathrm{d}\\mathbf{x}/\\mathrm{d}t = \\mathbf{f}_\\sigma(\\mathbf{x})$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    _draw_box(ax_a, 254, 96, 170, 86, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
+    ax_a.text(339, 139, "Modus $\\sigma'$\n$\\mathrm{d}\\mathbf{x}/\\mathrm{d}t = \\mathbf{f}_{\\sigma'}(\\mathbf{x})$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    _draw_arrow(ax_a, (188, 156), (250, 156), color=ORANGE, lw=2.4, rad=-0.25)
+    ax_a.text(219, 212, "Guard $g=0$\n$\\mathbf{x}^+=\\mathbf{R}(\\mathbf{x}^-)$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    _draw_arrow(ax_a, (250, 118), (188, 118), color=SLATE, lw=2.0, ls="--", rad=-0.25)
+    ax_a.text(219, 44, "R\u00fcck\u00fcbergang $g'=0$", fontsize=16.0, color=SLATE, ha="center", va="center")
 
     # Panel B: Double-crossing, grazing & lift-off pitfalls (top-right) (rueckkehr / studie_ball)
     _panel_header(fig, "B", "Wurzel-Fallen: Doppel/Streifen/Lift", 494, 622, w_u, h_u)

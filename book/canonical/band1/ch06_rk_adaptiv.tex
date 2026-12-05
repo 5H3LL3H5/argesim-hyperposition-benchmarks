@@ -427,6 +427,7 @@ Das eigenst\"andige Laborexperiment liegt unter \texttt{labs/core\_bachelor/expe
 
 Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ mit Anfangsschritt $\hstep_0 = 0{,}8\,\unit{s}$, $\atol = 10^{-9}$ und $\rtol = 10^{-6}$ ergeben sich sowohl f\"ur das PI-gesteuerte Laborskript (\texttt{rk\_adaptiv.py}) als auch f\"ur den I-gesteuerten Paketl\"oser aus Listing~6.1 (\texttt{argesim\_benchmarks.solvers}) folgende reproduzierbare Messwerte:
 \begin{center}
+{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 \textbf{Implementierung} & \textbf{Verfahren} & \textbf{Akzeptiert} & \textbf{Verworfen} & \textbf{Endfehler $\abs{y_N - \mathrm{e}^{-1}}$} & \textbf{Budget / Hermite} \\
@@ -436,7 +437,7 @@ Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ m
 \texttt{argesim\_benchmarks} (I) & \texttt{rk23} & $31$ & $2$ & $\scinum{5{,}704}{-7}$ & $100$ RHS-Aufrufe \\
 \texttt{argesim\_benchmarks} (I) & \texttt{rk45} & $5$  & $1$ & $\scinum{8{,}717}{-8}$ & Hermite $\scinum{5{,}650}{-6}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{center}
 Der Unterschied bei \texttt{BS3(2)}/$38$ vs.\ \texttt{rk23}/$31$ erkl\"art sich exakt aus der Reglerstruktur: Der reine I-Regler (\glref{eq:I_6_i_controller}) vergr\"o{\ss}ert bzw.\ h\"alt die Schrittweite direkt entlang $E^{-1/3}$, w\"ahrend der ged\"ampfte PI-Regler (\glref{eq:I_6_pi_controller}) konservativer hochl\"auft und daher $7$ Schritte mehr bei entsprechend kleinerem Endfehler ben\"otigt. Die unabh\"angige Gegenprobe in \texttt{rk\_adaptiv.py} summiert die f\"uhrenden lokalen Taylor-Reste \"uber alle akzeptierten Schritte: Da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$, gilt f\"ur \texttt{BS3(2)} das globale Fehlerbudget $\sum_n \hstep_n^4 / 24$; f\"ur \texttt{DP5(4)} gilt entsprechend $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$, sodass $\sum_n \hstep_n^6 / 600$ den Gesamtfehler sicher nach oben absch\"atzt. Zus\"atzlich pr\"uft das Skript an jeder Schrittmitte die kubische Hermite-Ausgabe gegen $\mathrm{e}^{-(t_n + \hstep_n/2)}$ inklusive des Restglieds $\hstep_n^4/384$ sowie das rationale Airy-Intervall des Pr\"ufwagens aus \bspref{bsp:I_6_riccati}.
 

@@ -4,7 +4,9 @@ import json
 import math
 import re
 import shutil
+import subprocess
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from runpy import run_path
@@ -189,6 +191,16 @@ class TextbookTests(unittest.TestCase):
             for m in double_sup_re.finditer(txt):
                 macro_clashes.append(f"{rel}:{_line_of(txt, m.start())}: {m.group(0)}")
         self.assertEqual(macro_clashes, [])
+
+        # 1b. Forbid \Omega inside \unit{...}, \mathrm{...}, or \text{...} (emits missing U+1D6FA)
+        omega_unit_re = re.compile(r"\\(?:unit|mathrm|text)\{[^}]*\\Omega")
+        omega_errors: list[str] = []
+        for tf in tex_files:
+            txt = cleaned[tf]
+            rel = tf.relative_to(book.ROOT).as_posix()
+            for m in omega_unit_re.finditer(txt):
+                omega_errors.append(f"{rel}:{_line_of(txt, m.start())}: {m.group(0)}")
+        self.assertEqual(omega_errors, [])
 
         # 2. Tabular / tabularx / longtable / array column bounds & row termination
         table_begin_re = re.compile(r"\\begin\{(tabular|tabularx|longtable|array)\}")
@@ -412,6 +424,33 @@ class TextbookTests(unittest.TestCase):
                     elif tgt not in all_labels:
                         ref_errors.append(f"[{vname}] missing external loesungsverweis {rel}:{_line_of(txt, m.start())}: {m.group(0)}")
         self.assertEqual(ref_errors, [])
+
+    def test_figure_pdfs_are_nfc_and_without_replacement_chars(self):
+        pdftotext_bin = shutil.which("pdftotext")
+        if pdftotext_bin is None:
+            self.skipTest("pdftotext not available")
+        fig_pdfs = sorted(book.FIGURES.rglob("*.pdf"))
+        self.assertGreater(len(fig_pdfs), 0)
+        failures: list[str] = []
+        for pdf_path in fig_pdfs:
+            proc = subprocess.run(
+                [pdftotext_bin, str(pdf_path), "-"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            rel = pdf_path.relative_to(book.ROOT).as_posix()
+            if proc.returncode != 0:
+                failures.append(f"{rel}: pdftotext rc={proc.returncode}")
+                continue
+            text = proc.stdout
+            if "\ufffd" in text:
+                failures.append(f"{rel}: contains {text.count(chr(0xFFFD))} U+FFFD chars")
+            if text != unicodedata.normalize("NFC", text):
+                failures.append(f"{rel}: extracted text is not NFC-normalized")
+        self.assertEqual(failures, [])
 
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|verbatim)\}")

@@ -117,7 +117,7 @@ Drei weitere Klassiker vervollst\"andigen das Spektrum:
     \gamma = -\frac{c}{N}\ln(1 - \alpha), \qquad \delta = -\ln(1 - \beta).
     \label{eq:III_2_c17r_calib}
   \end{equation}
-  \item \textbf{C21 (RLC-Schwingkreis mit Shockley-Diode und H\"upfball)} \cite{stocco2024dae,lopez2024reparam}: Der Schaltkreis (\texttt{c21\_state\_events.py}) besitzt die Standardparameter $R_1 = 1{,}0\,\unit{k\Omega}$, $R_2 = 20\,\Omega$, $L = 25{,}3\,\mu\unit{H}$, $C = 100\,\unit{nF}$, $I_S = 10^{-8}\,\unit{A}$, $U_T = 0{,}026\,\unit{V}$ sowie Quellfrequenz $f = 150\,\unit{kHz}$. In der leitenden DAE-Form erf\"ullen Spulenstrom $i_L$, Kondensatorspannung $u_C$ und Diodenspannung $z = u_D$ mit Diodenstrom $i_D(z) = I_S(\exp(z/U_T) - 1)$ nach den Kirchhoff-Regeln (Masche $u_D = R_2(i_L + i_D(u_D)) + u_C$ mit Abk\"urzung $b = R_2 i_L + u_C$) das System
+  \item \textbf{C21 (RLC-Schwingkreis mit Shockley-Diode und H\"upfball)} \cite{stocco2024dae,lopez2024reparam}: Der Schaltkreis (\texttt{c21\_state\_events.py}) besitzt die Standardparameter $R_1 = 1{,}0\,\mathrm{k}\Omega$, $R_2 = 20\,\Omega$, $L = 25{,}3\,\mu\unit{H}$, $C = 100\,\unit{nF}$, $I_S = 10^{-8}\,\unit{A}$, $U_T = 0{,}026\,\unit{V}$ sowie Quellfrequenz $f = 150\,\unit{kHz}$. In der leitenden DAE-Form erf\"ullen Spulenstrom $i_L$, Kondensatorspannung $u_C$ und Diodenspannung $z = u_D$ mit Diodenstrom $i_D(z) = I_S(\exp(z/U_T) - 1)$ nach den Kirchhoff-Regeln (Masche $u_D = R_2(i_L + i_D(u_D)) + u_C$ mit Abk\"urzung $b = R_2 i_L + u_C$) das System
   \[
     L\dot{i}_L = u_0(t) - R_1 i_L - R_2(i_L + i_D(z)) - u_C, \qquad
     C\dot{u}_C = i_L + i_D(z), \qquad
