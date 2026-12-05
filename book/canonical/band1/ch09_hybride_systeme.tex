@@ -100,7 +100,7 @@ Hat man eine echte Vorzeichenklammer $[a, b] \subseteq (t_n, t_{n+1}]$ ($\phi(a)
   \item \textbf{Sekantenschritt (sonst):} $s_{\mathrm{Sek}} = b - \phi_b\,\frac{b - a}{\phi_b - \phi_a}$.
   \item \textbf{R\"uckfallkriterium auf Bisektion:} Der schnelle Kandidat $s$ wird nur akzeptiert, falls er streng im inneren Drei-Viertel-Bereich zwischen $b$ und $b + 0{,}75(a-b)$ liegt \emph{und} sein Schritt $\abs{s - b}$ kleiner als die H\"alfte des vorangegangenen Schrittabstands ($\abs{b - c}$ nach Bisektion bzw.\ $\abs{c - d}$ nach Interpolation) bleibt; andernfalls erzwingt der Algorithmus den sicheren Bisektionsschritt $s \leftarrow m$.
 \end{itemize}
-Trifft die Klammerbreite die IEEE-754-Aufl\"osung benachbarter Gleitkommazahlen oberhalb von $\mathrm{tol}$, meldet \texttt{brentq(..., return\_bracket=True)} dies sauber als \texttt{EventBracket(..., diagnosis="time\_resolution")}.
+Trifft die Klammerbreite die IEEE-754-Aufl\"osung benachbarter Gleitkommazahlen oberhalb von $\mathrm{tol}$, meldet \texttt{brentq(..., return\_bracket=True)} dies sauber als \texttt{EventBracket(..., diagnosis=\textquotedbl{}time\_resolution\textquotedbl{})}.
 
 Wie genau ist nun der berechnete Ereigniszeitpunkt $\hat{t}$ gegen\"uber der wahren Nullstelle $t_*$ von $\phi(t) = g(t, \statevec{x}(t))$? Sei $t_h$ die exakte Nullstelle von $\phi_h$ und in einer gemeinsamen Umgebung gelte die Transversalit\"atsbedingung
 \[

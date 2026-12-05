@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 import unittest
 from fractions import Fraction
@@ -12,7 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from argesim_benchmarks.ivp import InitialValueProblem  # noqa: E402
-from argesim_benchmarks.solvers.explicit import rk4  # noqa: E402
+from argesim_benchmarks.solvers.explicit import euler, rk4  # noqa: E402
 
 
 def _physical_energy(
@@ -209,6 +210,114 @@ class TestPR106CodexEnergy(unittest.TestCase):
         e_solver_10s = _physical_energy(q_end, v_end, 2.0, 8.0)
         self.assertLess(e_solver_10s, 0.25)
         self.assertAlmostEqual(e_solver_10s, float(e_10s), places=14)
+
+    def test_euler_exact_energy_multiplier_and_fixed_horizon_convergence(self) -> None:
+        m_frac = Fraction(2)
+        k_frac = Fraction(8)
+        omega2_frac = k_frac / m_frac
+        q, v = Fraction(1, 4), Fraction(3, 10)
+        h_frac = Fraction(1, 20)
+        s2_frac = h_frac * h_frac * omega2_frac
+
+        e_curr = _physical_energy(q, v, m_frac, k_frac)
+        for _ in range(50):
+            q_next = q + h_frac * v
+            v_next = v - h_frac * omega2_frac * q
+            e_next = _physical_energy(q_next, v_next, m_frac, k_frac)
+            self.assertEqual(e_next, (1 + s2_frac) * e_curr)
+            q, v, e_curr = q_next, v_next, e_next
+
+        # Fixed T=1.0 s convergence: (T/h) * ln(1 + h^2 * omega^2) = O(h) -> 0
+        t_horizon = 1.0
+        omega = 2.0
+        prev_log = None
+        for n_steps in (20, 40, 80, 160):
+            h = t_horizon / n_steps
+            log_ratio = (t_horizon / h) * math.log1p((h * omega) ** 2)
+            self.assertAlmostEqual(log_ratio, t_horizon * omega * omega * h, delta=0.05 * h)
+            if prev_log is not None:
+                self.assertAlmostEqual(prev_log / log_ratio, 2.0, delta=0.02)
+            prev_log = log_ratio
+
+    def test_verlet_closed_form_physical_energy_error(self) -> None:
+        s = 0.2
+        theta = math.asin(s / 2.0)
+        e0_frac = Fraction(1, 2)
+        q_frac, v_frac = Fraction(1), Fraction(0)
+        h_frac = Fraction(1, 5)
+        for n in range(1, 61):
+            q_frac, v_frac = _stoermer_verlet_step(q_frac, v_frac, Fraction(1), h_frac)
+            en_frac = _physical_energy(q_frac, v_frac, Fraction(1), Fraction(1))
+            rel_num = float((en_frac - e0_frac) / e0_frac)
+            rel_closed = -0.25 * s * s * math.sin(2 * n * theta) ** 2
+            self.assertAlmostEqual(rel_num, rel_closed, places=14)
+
+    def test_normalized_oscillator_500_steps_euler_and_verlet(self) -> None:
+        h = 0.2
+        s = 0.2
+        theta = math.asin(s / 2.0)
+        q, v = 1.0, 0.0
+        e0 = 0.5
+        rel_errors = [0.0]
+        for step_idx in range(1, 501):
+            q, v = _stoermer_verlet_step(q, v, 1.0, h)
+            en = _physical_energy(q, v, 1.0, 1.0)
+            if step_idx == 1:
+                self.assertAlmostEqual(q, 0.98, places=15)
+                self.assertAlmostEqual(v, -0.198, places=15)
+                self.assertAlmostEqual(en, 0.499802, places=15)
+            rel = (en - e0) / e0
+            self.assertAlmostEqual(rel, -0.25 * s * s * math.sin(2 * step_idx * theta) ** 2, places=12)
+            rel_errors.append(rel)
+
+        theoretical_bound = 0.25 * s * s
+        obs_max = max(abs(val) for val in rel_errors)
+        signed_terminal = rel_errors[-1]
+        self.assertAlmostEqual(theoretical_bound, 0.01, places=15)
+        self.assertAlmostEqual(obs_max, 0.00999982, places=8)
+        self.assertLessEqual(obs_max, theoretical_bound)
+        self.assertAlmostEqual(signed_terminal, -0.00126443, places=8)
+
+        euler_rel = (1.0 + s * s) ** 500 - 1.0
+        self.assertAlmostEqual(euler_rel, 3.286016e8, delta=1e3)
+
+    def test_verlet_critical_stability_boundary_s_equal_2(self) -> None:
+        # At s = h*omega = 2, modified invariant denominator b = 1 - s^2/4 = 0 degenerates
+        b_crit = 1.0 - (2.0**2) / 4.0
+        self.assertEqual(b_crit, 0.0)
+        with self.assertRaises(ZeroDivisionError):
+            _modified_energy_verlet(Fraction(1), Fraction(0), Fraction(1), Fraction(1), Fraction(2))
+
+        # At s = 2 with v0 != 0, q_n = (-1)^n (q0 - 2*n*v0) grows linearly (unbounded E_n)
+        q_res, v_res = Fraction(1), Fraction(1, 2)
+        e0_res = _physical_energy(q_res, v_res, Fraction(1), Fraction(1))
+        for step_idx in range(1, 41):
+            q_res, v_res = _stoermer_verlet_step(q_res, v_res, Fraction(1), Fraction(2))
+            self.assertEqual(q_res, (-1) ** step_idx * (Fraction(1) - step_idx))
+        self.assertGreater(_physical_energy(q_res, v_res, Fraction(1), Fraction(1)), 1000 * e0_res)
+
+        # Outside stability window (s > 2): exponential divergence
+        q, v = Fraction(1), Fraction(1, 2)
+        e0 = _physical_energy(q, v, Fraction(1), Fraction(1))
+        for _ in range(30):
+            q, v = _stoermer_verlet_step(q, v, Fraction(1), Fraction(21, 10))
+        self.assertGreater(_physical_energy(q, v, Fraction(1), Fraction(1)), 100 * e0)
+
+    def test_explicit_euler_binary64_1001_steps_on_lb01(self) -> None:
+        problem = InitialValueProblem(
+            rhs=lambda _t, y: (y[1], -4.0 * y[0]),
+            t0=0.0,
+            y0=(0.25, 0.0),
+            t_bound=10.0,
+            autonomous=True,
+        )
+        res = euler(problem, step=0.01)
+        self.assertEqual(res.stats.accepted_steps, 1001)
+        self.assertEqual(res.times[-1], 10.0)
+        microstep = res.times[-1] - res.times[-2]
+        self.assertGreater(microstep, 0.0)
+        self.assertLess(microstep, 1e-12)
+        self.assertAlmostEqual(microstep, 1.6875e-13, delta=5e-14)
 
 
 if __name__ == "__main__":
