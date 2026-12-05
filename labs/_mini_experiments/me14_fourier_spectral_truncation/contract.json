@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me14_fourier_spectral_truncation",
+  "topic": "Fourier transformations & spectral truncation",
+  "band": "Band III",
+  "chapter_ref": "Band III, Kapitel III.7-III.8 (ch29_sciml_grundlagen_c18.tex, ch30_neural_operators.tex)",
+  "leitbeispiel": "Spektralkonvergenz, Gibbs-Phaenomen & Aliasing",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Parseval-Identitaet der DFT, exponentielle Spektralkonvergenz glatter Funktionen gegenueber dem Gibbs-Ueberschwinger an Unstetigkeiten sowie spektrales Aliasing bei Unterabtastung mathematisch und numerisch verstehen.",
+  "mathematical_model": "Diskrete Fourier-Transformation auf [0, 2*pi) mit N = 64 Stuetzstellen: (A) glatte periodische Testfunktion f_smooth(x) = exp(cos(x)), (B) Rechteckschwingung f_step(x) = sign(sin(x)) mit Sprunghoehe 2, (C) Aliasing von cos(20*x) bei Unterabtastung N = 32 (Nyquist-Grenze k_nyq = 16 -> Alias-Mode k = 12).",
+  "setup": "Moden-Abschneidung bei K in {4, 8, 16, 24} fuer f_smooth und f_step sowie Nyquist-Unterabtastung von cos(20*x) auf N = 32.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Die Parseval-Energie bleibt bis auf < 1e-12 erhalten. Bei f_smooth sinkt der L2- und L_inf-Fehler exponentiell auf < 1e-10 bei K = 16. Bei f_step bleibt ein Gibbs-Ueberschwinger (> 0.16, ca. 8.9 % des Sprungs) ueber alle K bestehen. cos(20*x) auf N = 32 erzeugt einen exakten Alias-Peak bei k = 12.",
+  "tasks": [
+    "1. Verifizieren Sie aus den ausgegebenen Spektralnormen die Parseval-Gleichung sum |f_j|^2 = (1/N)*sum |f_hat_k|^2.",
+    "2. Bestimmen Sie das Abklingverhalten |f_hat_k| fuer f_step (~ O(1/k)) vs. f_smooth (schneller als jedes Polynom).",
+    "3. Berechnen Sie die Alias-Frequenz k_alias = |k_true mod N| fuer k_true = 20, N = 32 und pruefen Sie cos(20*x_j) == cos(12*x_j)."
+  ],
+  "independent_reference": "Exakte Parseval-Identitaet (< 1e-12), exponentielle Konvergenz < 1e-10 bei K=16 fuer exp(cos(x)), Wilbraham-Gibbs-Konstante (~ 0.0895 * Sprung) sowie exakte Alias-Spiegelung k_alias = N - k_true = 12.",
+  "interpretation": "Spektrale Operatoren wie FNO funktionieren hervorragend auf glatten Loesungsfeldern, weil hohe Moden exponentiell abfallen und ein kleines k_max genuegt. Unstetige Schocks oder unterabgetastete Gitter verletzen diese Annahme durch Gibbs-Ringing und Aliasing.",
+  "typical_errors": [
+    "Verwendung der Normierungskonvention 1/N bei Hin- und Ruecktransformation durcheinander (Parseval-Faktor falsch!).",
+    "Annahme, das Gibbs-Ueberschwingen verschwinde bei Erhoehung der Modenzahl K (es wandert nur naeher an den Sprung).",
+    "Training eines spektral abgeschnittenen FNO auf hochfrequenten Gitterfeldern ohne Anti-Aliasing-Filterung."
+  ],
+  "solution_guidance": "Fuer x_j = 2*pi*j/N gilt cos(20*x_j) = cos((32 - 12)*2*pi*j/32) = cos(2*pi*j - 12*x_j) = cos(12*x_j). Auf dem Gitter N = 32 sind Mode 20 und Mode 12 algebraisch ununterscheidbar."
+}

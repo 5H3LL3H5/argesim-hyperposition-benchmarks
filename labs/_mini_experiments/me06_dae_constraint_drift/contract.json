@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me06_dae_constraint_drift",
+  "topic": "DAE constraint drift / RATTLE",
+  "band": "Band I / II",
+  "chapter_ref": "Band I, Kapitel I.8 & Band II, Kapitel II.4 (ch08_dae_zwangsbedingungen.tex, ch14_dae_solver_zwangsbedingungen.tex)",
+  "leitbeispiel": "LB-04 (Mechanisches Pendel in kartesischen Koordinaten)",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Verstehen, warum naives Abdifferenzieren einer Index-3-DAE auf Index 1 zu quadratischem Zwangsbedingungs-Drift fuehrt, und wie der symplektische RATTLE-Integrator sowohl Positions- als auch Geschwindigkeitszwangsbedingungen exakt erhaelt.",
+  "mathematical_model": "Ebenes mathematisches Pendel (LB-04) mit Seillaenge L = 1.0 m in kartesischen Koordinaten q = (x, y), v = (vx, vy): Zwangsbedingung Phi(q) = 0.5*(||q||^2 - L^2) = 0, versteckte Geschwindigkeitsbedingung q . v = 0, Bewegungsgleichung q'' = -lambda * q + (0, -g).",
+  "setup": "(A) Kraeftefreier Kreis-Umkehrtest (g = 0): q0 = (1, 0), v0 = (0, 0.5), 64 Vorwaerts- und 64 Rueckwaertsschritte mit h = 1/64 s. (B) Schwerpendel (g = 9.81 m/s^2) auf [0, 4] s mit h = 0.02 s im Vergleich: unprojizierte Index-1-Integration vs. Baumgarte-Stabilisierung vs. RATTLE.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Die unprojizierte Index-1-ODE driftet sichtbar von der Kreisbahn ab (| ||q|| - 1 | > 1e-2). RATTLE haelt ||q|| - 1 und q . v unter 5e-12, kehrt beim Vorwaerts-Rueckwaerts-Test auf < 2e-10 zum Startzustand zurueck und bewahrt beim Schwerpendel die Gesamtenergie beschraenkt.",
+  "tasks": [
+    "1. Leiten Sie den exakten Lagrange-Multiplikator lambda(q, v) der Index-1-Reduktion her.",
+    "2. Pruefen Sie mit run.py, wie die Drift der Index-1-ODE mit groesserem h oder laengerer Zeit T anwaechst.",
+    "3. Erklaeren Sie die Rolle der beiden Lagrange-Multiplikatoren in SHAKE (Position) und RATTLE (Geschwindigkeit)."
+  ],
+  "independent_reference": "Geometrische Mannigfaltigkeit ||q|| = 1, Orthogonalitaet q . v = 0 (< 5e-12), Zeitreversibilitaet beim Kreis-Test (< 2e-10) sowie Energieerhaltung beim Schwerpendel.",
+  "interpretation": "Bei der Indexreduktion geht die Bindung an Phi(q) = 0 verloren, weil nur noch Phi''(q) = 0 erzwungen wird. RATTLE loest die diskreten Lagrange-Gleichungen auf der Zwangsmannigfaltigkeit direkt, ist zeitsymmetrisch, symplektisch und driftfrei.",
+  "typical_errors": [
+    "Integration der Index-1-Gleichungen mit explizitem RK4 ohne Projektion in der Annahme, q . v = 0 genuege.",
+    "Verwendung zu grosser Baumgarte-Parameter alpha, beta, die das System kuenstlich steif machen.",
+    "Vergessen der zweiten Geschwindigkeitsprojektion (v_{n+1} . q_{n+1} = 0) nach dem SHAKE-Schritt."
+  ],
+  "solution_guidance": "Aus d^2/dt^2 (0.5*(q.q - 1)) = q.q'' + v.v = 0 folgt mit q'' = -lambda*q + f_ext der Index-1-Multiplikator lambda = (q.f_ext + v.v) / (q.q). RATTLE berechnet stattdessen lambda_q so, dass ||q_{n+1}||^2 = 1 exakt gilt, und projiziert danach v_{n+1} orthogonal auf q_{n+1}."
+}

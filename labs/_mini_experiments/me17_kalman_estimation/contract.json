@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me17_kalman_estimation",
+  "topic": "Kalman estimation",
+  "band": "Band III",
+  "chapter_ref": "Band III, Kapitel III.10-III.11 (ch32_modellreduktion_zustandsschaetzung.tex, ch33_mpc_kranregelung_c13.tex)",
+  "leitbeispiel": "LB-01 (Zustandsschaetzung des gedaempften Schwingers)",
+  "seed": 42,
+  "rng_used": true,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Beobachtbarkeit, zeitdiskreten Kalman-Filter (Praediktion, Innovation, Kalman-Gain, Riccati-Kovarianzkonvergenz) und statistische Konsistenz (NEES) verstehen sowie Filter-Divergenz durch zu klein geschaetztes Prozessrauschen Q nachweisen.",
+  "mathematical_model": "Diskretisierter gedaempfter Schwinger (LB-01: m = 2.0 kg, c = 1.5 Ns/m, k = 8.0 N/m, h = 0.05 s) x_{k+1} = A_d x_k + w_k mit reiner Positionsmessung y_k = C x_k + v_k (C = [1, 0], Messrauschen R = sigma_v^2 = 0.01, Prozessrauschen Q = diag(1e-5, 1e-3)).",
+  "setup": "120-Schritt-Simulation (T = 6.0 s) mit deterministischem Seed (--seed 42), Startfehler x_hat_0 = (0, 0)^T gegen wahren Start x_0 = (1.0, 0)^T, sowie Negativkontrolle mit unterschaetztem Q_smug = 1e-12*I unter Modellfehlanpassung (k_true = 8.8 statt 8.0).",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Die Beobachtbarkeitsmatrix O = [C; C*A_d] hat vollen Rang 2. Die Filterkovarianz P_k konvergiert gegen die stationaere Riccati-Loesung (< 1e-6). Der Positions-RMSE sinkt deutlich unter das rohe Messrauschen (RMSE_q < 0.06 < 0.10), die nicht gemessene Geschwindigkeit wird rekonstruiert (RMSE_v < 0.16), und der mittlere NEES bleibt konsistent in [0.4, 4.5]. Bei Q_smug = 1e-12*I unter Fehlanpassung explodiert der NEES (> 25).",
+  "tasks": [
+    "1. Begruenden Sie anhand der Beobachtbarkeitsmatrix O = [C; C*A_d], warum allein die Positionsmessung y_k = q_k die Geschwindigkeit v_k rekonstruierbar macht.",
+    "2. Pruefen Sie die Rolle des Kalman-Gains K_k im Gleichgewicht zwischen Modellvertrauen (Q) und Messvertrauen (R).",
+    "3. Testen Sie unterschiedliche Seeds (--seed 42, --seed 7) und beobachten Sie die Stabilitaet von RMSE und NEES."
+  ],
+  "independent_reference": "Volle Beobachtbarkeit |det(O)| > 0.04, stationaere Riccati-Differenz ||P_N - P_{N-1}|| < 1e-6, Positions-RMSE < Messrauschen sigma_v = 0.1, NEES-Konsistenzbereich [0.4, 4.5] sowie Filter-Divergenz-Gegentest NEES_smug > 25.",
+  "interpretation": "Der Kalman-Filter verbindet physikalische Systemdynamik (Modell) und verrauschte Sensordaten optimal bezueglich der Kovarianz. Wird Q gegen Null gesetzt (Selbstueberschaetzung des Modells), faellt der Gain K_k gegen Null, neue Messungen werden ignoriert und kleinste Modellfehler fuehren zur Divergenz.",
+  "typical_errors": [
+    "Vergessen von Q > 0 bei vereinfachten physikalischen Modellen (fuehrt zum Kovarianzkollaps / Filter-Smugness).",
+    "Asymmetrische Kovarianz-Updateformel P = (I - K C) P statt Joseph-Form (kann numerisch indefinit werden).",
+    "Auswertung des NEES ohne Abzug des Anfangstransienten oder auf nicht-kalibrierter Wahrheitsreferenz."
+  ],
+  "solution_guidance": "Aus x_k = [q_k, v_k]^T und C = [1, 0] folgt O = [[1, 0], [A_00, A_01]], also det(O) = A_01 ~ h > 0 fuer jedes kleine h > 0. Das Joseph-Update P = (I - KC) P_pred (I - KC)^T + K R K^T garantiert Symmetrie und positive Definitheit."
+}

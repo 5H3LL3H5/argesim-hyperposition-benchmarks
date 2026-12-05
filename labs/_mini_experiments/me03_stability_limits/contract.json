@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me03_stability_limits",
+  "topic": "Stability limits",
+  "band": "Band I",
+  "chapter_ref": "Band I, Kapitel I.7 (ch07_stabilitaet_steifheit_implizit.tex)",
+  "leitbeispiel": "Dahlquist-Testgleichung",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Numerische Stabilitaetsgrenzen entlang der reellen und imaginaeren Achse anhand des Dahlquist-Testproblems verstehen und explizite Stabilitaetsgebiete von A-Stabilitaet abgrenzen.",
+  "mathematical_model": "Dahlquist-Testgleichung y'(t) = lambda * y(t), y(0) = 1.0 fuer reelles lambda = -10.0 s^-1 (Stabilitaetsgrenze expliziter Euler h_max = 2/|lambda| = 0.20 s; RK4 reelle Grenze h_max ~ 2.78529/|lambda| = 0.2785 s) sowie rein imaginaeres lambda = 2i.",
+  "setup": "Schrittweiten-Sweep h in {0.15, 0.19, 0.20, 0.21, 0.25, 0.30} ueber N = 40 Schritte fuer expliziten Euler, RK4 und impliziten Euler sowie Auswertung der exakten Stabilitaetsfunktionen R(z).",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Expliziter Euler klingt fuer h < 0.20 ab, oszilliert exakt mit |y_n| = 1 bei h = 0.20 und divergiert exponentiell fuer h > 0.20. RK4 bleibt bei h = 0.25 stabil, divergiert jedoch bei h = 0.30. Impliziter Euler bleibt fuer alle getesteten h > 0 streng kontraktiv.",
+  "tasks": [
+    "1. Berechnen Sie |R(z)| fuer expliziten Euler (1+z), RK4 (Taylor-Polynom 4. Grades) und impliziten Euler (1/(1-z)).",
+    "2. Bestimmen Sie die exakte Vorzeichenwechsel-Schwelle bei z = -1 (h = 0.10) und die Stabilitaetsgrenze z = -2 (h = 0.20).",
+    "3. Pruefen Sie das Verhalten auf der imaginaeren Achse z = i*2*h fuer beide Euler-Verfahren und RK4."
+  ],
+  "independent_reference": "Exakte Stabilitaetsfunktionen R_Euler(z) = 1 + z, R_RK4(z) = 1 + z + z^2/2 + z^3/6 + z^4/24 und R_IE(z) = 1 / (1 - z) mit y_n = R(h*lambda)^n (Toleranz < 1e-13).",
+  "interpretation": "Stabilitaet ist eine Eigenschaft von Verfahren und Schrittweite relativ zum Eigenwert z = h*lambda. Ein Verfahren hoher Ordnung (RK4) hat nicht automatisch ein unbeschraenktes Stabilitaetsgebiet; nur implizite A-stabile Verfahren beherrschen beliebig grosse negative Realteile.",
+  "typical_errors": [
+    "Verwechslung von Fehlerordnung mit Stabilitaetsgebiet.",
+    "Annahme, h = 0.15 fuer lambda = -10 liefere zwar oszillierende, aber korrekte Werte (bei z = -1.5 alterniert bereits das Vorzeichen!).",
+    "Uebersehen, dass impliziter Euler fuer grosse rein imaginaere z stark ueberdaempft."
+  ],
+  "solution_guidance": "Aus |1 + h*lambda| <= 1 fuer reelles lambda < 0 folgt -2 <= h*lambda <= 0, also h <= 2/|lambda|. Fuer RK4 liefert die reelle Nullstelle von 1 + z + z^2/2 + z^3/6 + z^4/24 = -1 die Grenze z_min ~ -2.78529356."
+}
