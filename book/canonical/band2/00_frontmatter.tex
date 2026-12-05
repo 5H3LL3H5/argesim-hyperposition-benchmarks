@@ -52,25 +52,24 @@ Auch Band~II verbindet organisch die aus Band~I vertraute Progression vom physik
 
 \tabref{tab:band2_leitbeispiele} zeigt, wie die neun durchg\"angigen Leitbeispiele (LB-01 bis LB-09) in Band~II als Pr\"ufstand f\"ur echte Solver-Implementierungen dienen.
 
-\begin{center}
-\footnotesize\renewcommand{\arraystretch}{0.96}
+\par\smallskip{\centering
+\footnotesize\renewcommand{\arraystretch}{0.90}
 \captionof{table}{Verankerung der neun durchg\"angigen Leitbeispiele in Band~II (Solvertechnik).}\label{tab:band2_leitbeispiele}%
 \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
   \toprule
   \textbf{ID} & \textbf{System} & \textbf{Schwerpunkt in Band~II} \\
   \midrule
-  LB-01 & Feder-Masse-D\"ampfer & Zustandsmutations-Vertragsbruch (\kapref{ch:II_1}), adaptive Puls-Schrittsteuerung und Hermite-Ausgabe (\kapref{ch:II_2}), QSS1--QSS4 (\kapref{ch:II_7}) \\ \addlinespace[1.5pt]
-  LB-02 & Elektrischer Schwingkreis / C21 & Modifizierte Newton-Konvergenz und ESDIRK32 (\kapref{ch:II_3}), Dioden-Astfortsetzung (\kapref{ch:II_4}), steifes LIQSS (\kapref{ch:II_8}) \\ \addlinespace[1.5pt]
-  LB-03 & Chemische Reaktionen (C01) & Steife Jacobians, BDF/Radau-Vergleich (\kapref{ch:II_3}), steife QSS-Verfahren (\kapref{ch:II_8}) \\ \addlinespace[1.5pt]
-  LB-04 & Mechanisches / Stiftpendel (C07) & Konsistente DAE-Initialisierung, Baumgarte-Jordan-Block und RATTLE (\kapref{ch:II_4}), Stiftkontakt-Ereignis (\kapref{ch:II_4}, \kapref{ch:II_5}) \\ \addlinespace[1.5pt]
-  LB-05 & Kran mit pendelnder Last (C13) & Zustandsloser 5D-RHS-Vertrag (\kapref{ch:II_1}), DAE-Kopplung (\kapref{ch:II_4}), Lastflanken-Zeitereignisse und ZOH-Taktindex-Treue (\kapref{ch:II_5}), QSS-Eignung (\kapref{ch:II_7}) \\ \addlinespace[1.5pt]
-  LB-06 & Sto{\ss}- und Kontaktprobleme & Brent-ULP-Schutz (\texttt{EventBracket}), Hybrid-Runtime C12/C21 (\kapref{ch:II_5}), DEVS-Kausalit\"at (\kapref{ch:II_6}) \\ \addlinespace[1.5pt]
-  LB-07 & W\"armeleitung \& Diffusion (C19R) & Band- und Sparse-Jacobi-Sparsity (\kapref{ch:II_3}), PDES-Partitionierung und Rollback-Analyse (\kapref{ch:II_10}) \\ \addlinespace[1.5pt]
-  LB-08 & Kavit\"atsstr\"omung (CP2) & Gruppierte QSS3/4-Kerne (\kapref{ch:II_7}, \kapref{ch:II_10}), D2Q9-LBM-Str\"omungsl\"oser (\kapref{ch:II_11}), AoS/SoA-Skalierung (\kapref{ch:II_12}) \\ \addlinespace[1.5pt]
+  LB-01 & Feder-Masse-D\"ampfer & Zustandsmutations-Vertragsbruch (\kapref{ch:II_1}), adaptive Puls-Schrittsteuerung und Hermite-Ausgabe (\kapref{ch:II_2}), QSS1--QSS4 (\kapref{ch:II_7}) \\ \addlinespace[0.5pt]
+  LB-02 & Elektrischer Schwingkreis / C21 & Modifizierte Newton-Konvergenz und ESDIRK32 (\kapref{ch:II_3}), Dioden-Astfortsetzung (\kapref{ch:II_4}), steifes LIQSS (\kapref{ch:II_8}) \\ \addlinespace[0.5pt]
+  LB-03 & Chemische Reaktionen (C01) & Steife Jacobians, BDF/Radau-Vergleich (\kapref{ch:II_3}), steife QSS-Verfahren (\kapref{ch:II_8}) \\ \addlinespace[0.5pt]
+  LB-04 & Mechanisches / Stiftpendel (C07) & Konsistente DAE-Initialisierung, Baumgarte-Jordan-Block und RATTLE (\kapref{ch:II_4}), Stiftkontakt-Ereignis (\kapref{ch:II_4}, \kapref{ch:II_5}) \\ \addlinespace[0.5pt]
+  LB-05 & Kran mit pendelnder Last (C13) & Zustandsloser 5D-RHS-Vertrag (\kapref{ch:II_1}), DAE-Kopplung (\kapref{ch:II_4}), Lastflanken-Zeitereignisse und ZOH-Taktindex-Treue (\kapref{ch:II_5}), QSS-Eignung (\kapref{ch:II_7}) \\ \addlinespace[0.5pt]
+  LB-06 & Sto{\ss}- und Kontaktprobleme & Brent-ULP-Schutz (\texttt{EventBracket}), Hybrid-Runtime C12/C21 (\kapref{ch:II_5}), DEVS-Kausalit\"at (\kapref{ch:II_6}) \\ \addlinespace[0.5pt]
+  LB-07 & W\"armeleitung \& Diffusion (C19R) & Band- und Sparse-Jacobi-Sparsity (\kapref{ch:II_3}), PDES-Partitionierung und Rollback-Analyse (\kapref{ch:II_10}) \\ \addlinespace[0.5pt]
+  LB-08 & Kavit\"atsstr\"omung (CP2) & Gruppierte QSS3/4-Kerne (\kapref{ch:II_7}, \kapref{ch:II_10}), D2Q9-LBM-Str\"omungsl\"oser (\kapref{ch:II_11}), AoS/SoA-Skalierung (\kapref{ch:II_12}) \\ \addlinespace[0.5pt]
   LB-09 & ARGESIM-Benchmarkfamilie & Einheitlicher \texttt{solve\_ivp}- und \texttt{DesScheduler}-Vertrag (\kapref{ch:II_1}, \kapref{ch:II_6}), Kalender-Benchmarks (\kapref{ch:II_9}) \\
   \bottomrule
-\end{tabularx}
-\end{center}
+\end{tabularx}\par}\smallskip
 
 \needspace{5\baselineskip}
 \section*{Lesewege, C++20-Kernels und Rechenlabore}
@@ -78,7 +77,7 @@ Auch Band~II verbindet organisch die aus Band~I vertraute Progression vom physik
 
 \begin{samepage}
 Alle in Band~II gezeigten Python-Verfahren sind direkt im reinen Standardbibliothek-Kern von \texttt{argesim\_benchmarks} und \texttt{nsa\_devs} ausf\"uhrbar; zeitkritische Referenzkerne liegen zudem als eigenst\"andig kompilierbare C++20-Programme in \texttt{argesim\_benchmarks/kernels/} (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) vor. F\"ur das Studium empfehlen sich zwei Einstiege:
-\begin{itemize}
+\begin{itemize}[itemsep=1pt,topsep=1pt]
   \item \textbf{Zeitintegrator-Pfad:} \kapref{ch:II_1} $\to$ \kapref{ch:II_2} $\to$ \kapref{ch:II_3} $\to$ \kapref{ch:II_4} $\to$ \kapref{ch:II_5} vertieft die gesamte klassische ODE-, DAE- und Hybrid-Solvertechnik bis auf Produktivniveau.
   \item \textbf{Ereignis-, QSS- und HPC-Pfad:} Nach \kapref{ch:II_1} f\"uhren \kapref{ch:II_6} $\to$ \kapref{ch:II_7} $\to$ \kapref{ch:II_8} $\to$ \kapref{ch:II_9} $\to$ \kapref{ch:II_10} $\to$ \kapref{ch:II_11} $\to$ \kapref{ch:II_12} von der superdichten DEVS-Kausalit\"at \"uber QSS, Ereigniskalender und PDES bis zum parallelen D2Q9-LBM-Kernel.
 \end{itemize}
@@ -89,7 +88,7 @@ Alle in Band~II gezeigten Python-Verfahren sind direkt im reinen Standardbibliot
 \label{sec:band2_konventionen}
 
 Band~II \"ubernimmt s\"amtliche mathematischen Konventionen aus \volref[Anhang~A]{I}{app:A}. Zus\"atzlich gelten in den Algorithmen und Softwarevertr\"agen:
-\begin{itemize}[itemsep=2pt]
+\begin{itemize}[itemsep=1pt,topsep=1pt]
   \item \textbf{Zeiger- und Vektornotation:} Zustandsvektoren $\statevec{y} \in \R^d$ und Residuen $\res$ stehen fett-kursiv, Jacobi- und Iterationsmatrizen $\jac, \mat{M}$ fett-aufrecht.
   \item \textbf{Superdichte Zeit:} Ereigniszeitpunkte in DEVS und hybriden Systemen tragen das Paar $(t, k) \in \mathbb{Q}_{\ge 0} \times \N_0$ mit Makrozeit $t$ und ganzzahligem Mikroschritt $k$ (\texttt{HyperTime}).
   \item \textbf{Quellcode vs.\ Flie{\ss}text:} Im deutschen Flie{\ss}text trennt das Komma die Dezimalstellen ($1{,}49\cdot 10^{-8}\unit{s}$); in nichtproportionaler Schreibmaschinenschrift (Monospace) und Programmlistings stehen ausschlie{\ss}lich exakte ASCII-Bezeichner und englische Punktnotation (\texttt{1.49e-8}).

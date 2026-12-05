@@ -128,6 +128,7 @@ Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gr
   \label{fig:II_09}
 \end{figure}
 
+\FloatBarrier
 \needspace{5\baselineskip}
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele von Hand}
@@ -244,23 +245,23 @@ for cls in sorted_calendar_classes():
 Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bildet den Pr\"ufstein f\"ur jede Kalenderdatenstruktur --- noch sch\"arfer als das zeitdiskrete Kran-Stellwerk (C13):
 \begin{enumerate}
   \item \textbf{Lokales Nachbar-Rescheduling ohne globalen Neuaufbau:} Bei $N$ Kugeln ver\"andert ein elastischer Sto{\ss} zwischen Kugel~$k$ und $k+1$ ausschlie{\ss}lich deren Geschwindigkeiten und damit h\"ochstens drei m\"ogliche Folgekontakte $(k-1,k)$, $(k,k+1)$ und $(k+1,k+2)$. \texttt{IndexedHeap} aktualisiert veraltete Kontaktzeiten \emph{in situ} (mittels direktem Knoten-Handle in $\bigO(\log N)$ pro Update); \texttt{LadderQueue} versioniert den alten Slot, f\"ugt in $\bigO(1)$ amortisiert einen neuen ein und kompaktiert bei Bedarf.
-  \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte Kaskade naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)
+  {\brokenpenalty=10000
+  \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte \mbox{Kaskade} naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)\par}
 \end{enumerate}
 
 \bookfigure[0.92]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
 
 \FloatBarrier
 % =============================================================================
-\needspace{16\baselineskip}
+\needspace{10\baselineskip}
 \section{Experimentelle Validierung und Rechenlabor}
 \label{sec:II_9_labor}
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: 7-Wege-Kalenderstudie und das Amdahl-Limit im Vollgitter]
-\noindent\begin{minipage}{\linewidth}
 \textbf{1. Reale M3-Durchsatz- und Speichermessungen (\texttt{m3\_perf\_scaling\_study.json}):}
-\begin{center}
-\small
+\par\smallskip{\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrr@{}}
   \toprule
   \textbf{Python-Kalender ($N = 3000$)} & \textbf{Zeit [$\unit{ms}$]} & \textbf{Durchsatz [$\unit{Ops/s}$]} & \textbf{\texttt{stale\_skips}} & \textbf{\texttt{resizes}} \\
@@ -273,11 +274,9 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \texttt{DaryHeapCalendar}     & $216{,}22$ & $24\,975$ & $0$   & $0$  \\
   \texttt{IndexedHeapCalendar}  & $220{,}50$ & $24\,489$ & $0$   & $0$  \\
   \bottomrule
-\end{tabular}
-\end{center}
-\end{minipage}\par\medskip
-\medskip
-\begin{center}
+\end{tabular}\par}\smallskip
+
+{\centering
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
   \toprule
@@ -289,8 +288,7 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \texttt{BinaryHeap}     & $8{,}772$  & $6{,}080$ & $685\,823$ & $4501$ & $6012$ \\
   \texttt{CalendarQueue}  & $10{,}295$ & $5{,}180$ & $515\,228$ & $4021$ & $7416$ \\
   \bottomrule
-\end{tabular}
-\end{center}
+\end{tabular}\par}\smallskip
 \noindent{\footnotesize Exakte C++20-Durchs\"atze in $\unit{Ops/s}$: \texttt{DaryHeap4} $7\,953\,695$, \texttt{BucketCalendar} $7\,773\,604$, \texttt{IndexedHeap} $7\,161\,231$, \texttt{BinaryHeap} $6\,080\,184$, \texttt{CalendarQueue} $5\,180\,226$.}
 
 \textbf{2. Profil-Realit\"atscheck aus der CP2-Kavit\"at ($257 \times 257$):} In einem vollst\"andigen \texttt{QSS3}/\texttt{QSS4}-Anlaufprofil entfallen lediglich $0{,}029\text{--}0{,}037\,\%$ (rund $0{,}04\,\%$) der gesamten CPU-Zeit auf das Herausziehen des Kalenderminimums, w\"ahrend $25\text{--}27\,\%$ in der Kandidatenberechnung, $25\text{--}28\,\%$ in Polynom-Verschiebungen und $37\text{--}43\,\%$ in den Taylor-Koeffizienten (inkl.\ Poisson-L\"osung) verbraucht werden. Selbst ein unendlich schneller $O(0)$-Kalender k\"onnte diese Rechnung nach Amdahl h\"ochstens um $1 / (1 - 0{,}0004) = 1{,}0004$ beschleunigen! Erst bei extrem sp\"arlich gekoppelten Systemen mit sehr billigen lokalen \"Uberg\"angen (DES-Warteschlangennetze wie C02/C20/C22) dominiert der Kalender direkt.

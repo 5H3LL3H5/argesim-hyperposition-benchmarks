@@ -366,9 +366,9 @@ mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda
 
 Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter ist der klassische spektrale \texttt{Strang-FD}-L\"oser mit $0{,}165\,\unit{ms}$ pro Anfrage \emph{schneller} als s\"amtliche sieben tiefen Neural-Operator-Architekturen ($0{,}380$--$0{,}911\,\unit{ms}$)! Nur \texttt{POD-Linear} ($0{,}005\,\unit{ms}$) und \texttt{ModalPhysicsOperator} ($0{,}029\,\unit{ms}$) unterbieten die klassische Referenz in der Abfragezeit.
 
-\begin{figure}[hbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_08_neural_operators_compare.pdf}
+  \includegraphics[width=0.88\linewidth]{../../figures/band3/fig_III_08_neural_operators_compare.pdf}
   \caption{Vergleich klassischer Verfahren und zehn Neural-Operator-Klassen auf dem gekoppelten Diffusionsproblem und dem Punktwolkentest aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Mittlerer relativer $L_2$-Testfehler auf dem Trainingsgitter ($13\times 13$) und beim Null-Shot-Aufl\"osungstransfer ($25\times 25$) sowie f\"ur \texttt{FNOGNO}/\texttt{GINO} auf unregelm\"a{\ss}igen Punktwolken. \textbf{B:} Inferenzzeit je Anfrage gegen In-Distribution-Fehler (Gittermodelle mit gemessener Inferenzlatenz ohne \texttt{FNOGNO}/\texttt{GINO}, mit Detailausschnitt f\"ur das Cluster der Operatoren~(5)--(11) und gestrichelter klassischer \texttt{Strang-FD}-Linie bei $0{,}165\,\unit{ms}$).}
   \label{fig:III_08}
 \end{figure}

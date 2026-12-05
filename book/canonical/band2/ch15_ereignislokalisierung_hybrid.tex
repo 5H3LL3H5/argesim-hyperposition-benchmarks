@@ -283,9 +283,8 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
 
 \begin{laborbox}[Rechenlabor zu Kapitel~II.5]
 Die gesch\"utzte Wurzelfindung liegt in \texttt{argesim\_benchmarks/\allowbreak solvers/\allowbreak roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}), die hybride Ereignislaufzeit in \texttt{argesim\_benchmarks/\allowbreak hybrid.py} (\texttt{simulate\_hybrid}, \texttt{StateThreshold}). Das Ball- und Sto{\ss}kettenlabor findet sich in \texttt{labs/\allowbreak core\_bachelor/} sowie in \texttt{tests/\allowbreak test\_verif\_m2\_solvers.py}, \texttt{tests/\allowbreak test\_root\_solver.py} und \texttt{tests/\allowbreak test\_hybrid\_runtime.py}.
-\end{laborbox}
+\end{laborbox}\nopagebreak
 
-\needspace{12\baselineskip}
 \begin{lstlisting}[language=Python,caption={Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball.}]
 import math
 from argesim_benchmarks.hybrid import (
@@ -397,6 +396,8 @@ Eine zuverl\"assige hybride Ereigniserkennung teilt dichte Bahnen an inneren Ext
 Wir haben die vollst\"andige Algorithmik und Implementierung der Ereignislokalisierung und hybriden Simulation entwickelt: Extrema-Spaltung auf Hermite-Bahnen, Vorzeichenisolierung auf $(t_n, t_{n+1}]$, gesch\"utztes Brent--Dekker mit Skalierung und asymmetrischer ULP-Grenze (\texttt{EventBracket}), zeitrichtige Resets, Dimensionswechsel zwischen Modi sowie Zeno-Schutz. Wenn mehrere diskrete Komponenten zur exakt selben Modellzeit kausal interagieren, reicht eine rein reelle Uhr nicht mehr aus --- dies f\"uhrt im n\"achsten \kapref{ch:II_6} zur ereignisdiskreten Simulation (DES), dem DEVS-Formalismus und superdichter Zeit (\texttt{HyperTime}).
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.5]
+\setlength{\parskip}{3pt plus 0.5pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1pt,parsep=0pt,topsep=1pt}%
 
 \begin{aufgabe}[Basis]{Verlorener Flug und Ereignis-Zeitbudget}
 \label{ex:II_5_1}

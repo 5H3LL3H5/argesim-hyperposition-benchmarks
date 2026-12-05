@@ -176,6 +176,7 @@ Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrog
 
 \bookfigure[0.88]{../../figures/common/fig_LB_05_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-05 (Kran mit pendelnder Last / ARGESIM~C13): Von der Euler--Lagrange-Herleitung, Linearisierung und Seil-DAE in Band~I \"uber zustandslose 5D-Vertr\"age, ZOH-Ereignisse und QSS-Pr\"ufung in Band~II bis zur PBH-Beobachtbarkeit (\kapref{ch:III_10}) und Offset-free MPC (\kapref{ch:III_11}).}{fig:LB_05_map}
 
+\FloatBarrier
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_11_handrechnung}
@@ -190,7 +191,6 @@ Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrog
   \statevec{x}_0 = \begin{pmatrix} -1 \\ 0 \end{pmatrix}, \qquad
   \statevec{x}_{\mathrm{ref}} = \zero.
 \]
-\FloatBarrier
 Mit $\horizonN = 2$, $\qmat = \mathrm{diag}(10, 1)$, $\pterm = \qmat$ und $\rmat = 0{,}1$ berechnen wir $\mat{\Phi}$ und $\mat{\Gamma}$ nach~\eqref{eq:III_11_stacked}:
 \[
   \mat{\Phi} = \begin{pmatrix} \mat{A} \\ \mat{A}^2 \end{pmatrix}
@@ -249,6 +249,7 @@ woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero
 \end{enumerate}
 \end{algorithmus}
 
+\needspace{14\baselineskip}
 \begin{lstlisting}[language=Python,lineskip=-0.5pt,aboveskip=4pt,belowskip=4pt,caption={Geschlossener C13-Vergleich von LQR, Standard-MPC, Offset-free MPC und Surrogat-Fallback.}]
 from argesim_benchmarks.solvers.control.crane_c13 import (
     C13AntiSwayLQR,
@@ -343,6 +344,9 @@ Offset-free MPC vereint Zustandssch\"atzung, St\"orgr\"o{\ss}enbeobachtung und b
 Wir haben das nichtlineare und linearisierte C13-Kranmodell, kondensierte QPs mit Box-/Ratenprojektion, Offset-free MPC mit Kalman-St\"orsch\"atzer sowie Surrogat-MPC mit Residuenw\"achter vollst\"andig hergeleitet und verifiziert. Im abschlie{\ss}enden \kapref{ch:III_12} f\"uhren wir s\"amtliche Ergebnisse aus den B\"anden~I--III in einer systematischen Methodenwahl, der Synthese aller neun Leitbeispiele und den offenen Forschungsfragen zusammen.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.11]
+\setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{1.8pt plus 0.5pt minus 0.5pt}
+\setlength{\smallskipamount}{1pt plus 0.5pt minus 0.5pt}
 
 \begin{aufgabe}[Basis]{Station\"ares Gleichgewicht und Pendelwinkel unter Windlast}
 \label{ex:III_11_1}

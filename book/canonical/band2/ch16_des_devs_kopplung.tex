@@ -327,6 +327,9 @@ Deterministische diskrete Simulation trennt das \emph{Wann} (Makrozeit $t \in \m
 Wir haben die mathematischen und softwaretechnischen Grundlagen der ereignisdiskreten Simulation aufgebaut: Atomare und gekoppelte DEVS-Modelle samt Abschluss unter Kopplung, superdichte Zeit (\texttt{HyperTime}) auf exakten Br\"uchen, deterministische Priorit\"ats- und Sequenzordnung, Lazy Cancellation sowie kausale Relaisketten. Genau diese DEVS-Maschinerie bildet die Br\"ucke zum n\"achsten \kapref{ch:II_7}, in dem wir kontinuierliche Differentialgleichungen durch Zustandsquantisierung (QSS1--QSS4) vollst\"andig auf DEVS-Ereignisse abbilden.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.6]
+\setlength{\parskip}{2.5pt plus 0.5pt minus 0.5pt}%
+\setlength{\medskipamount}{3pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1pt,parsep=0pt,topsep=1pt}%
 
 \needspace{10\baselineskip}
 \begin{aufgabe}[Basis]{\texttt{HyperTime}-Arithmetik und Bin\"araufl\"osung}
@@ -355,14 +358,15 @@ Eine Mealy-Relaiskette aus $L = 3$ Komponenten ($c \in \{0, 1, 2\}$) starte bei 
 \begin{enumerate}[label=\alph*)]
   \item Geben Sie alle drei \texttt{ProcessedEvent}-Eintr\"age $(c, t_{\mathrm{in}}, t_{\mathrm{out}}, p_{\mathrm{in}}, p_{\mathrm{out}})$ sowie \texttt{final\_payload} an.
   \item Berechnen Sie die arithmetische Pr\"ufsumme \texttt{RelayResult.checksum} gem\"a{\ss}
-  \[
+  {\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}\[
     v_{k+1} = \bigl(v_k \cdot 1\,000\,003 + c_k \cdot 97 + t_{\mathrm{out}, k}.\mathrm{micro}\cdot 31 + p_{\mathrm{out}, k}\bigr) \bmod 2\,147\,483\,647
-  \]
+  \]}%
   ausgehend von $v_0 = 0$ exakt von Hand.
 \end{enumerate}
 \loesungsverweis{sol:II_6_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Abschluss unter Kopplung und Erkennung illegitimer DEVS-Zyklen}
 \label{ex:II_6_4}
 Betrachten Sie zwei gekoppelte atomare DEVS-Komponenten $A$ und $B$: Immer wenn $A$ ein Paket empf\"angt, plant $A$ eine Ausgabe an $B$ nach Verz\"ogerung $\sigma_A = 0$ (also $+1\varepsilon$); umgekehrt antwortet $B$ auf jedes Paket von $A$ sofort nach $+1\varepsilon$ zur\"uck an $A$.
@@ -372,5 +376,6 @@ Betrachten Sie zwei gekoppelte atomare DEVS-Komponenten $A$ und $B$: Immer wenn 
 \end{enumerate}
 \loesungsverweis{sol:II_6_4}
 \end{aufgabe}
+\end{samepage}
 
 \end{uebungsblock}

@@ -122,6 +122,8 @@ In PDES trennt \abbref{fig:III_06c_cmb_timewarp_parallel_v11} schlie{\ss}lich di
 \bookfigure[0.88]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
 
 % ----------------------------------------------------------------------------
+\FloatBarrier
+\needspace{12\baselineskip}
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_6_beispiele}
 
@@ -303,6 +305,9 @@ Mit diesem Kapitel endet der erste, benchmarkorientierte Teil von Band~III: Nach
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.6]
+\setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{1.8pt plus 0.5pt minus 0.5pt}
+\setlength{\smallskipamount}{1pt plus 0.5pt minus 0.5pt}
 \begin{aufgabe}[Basis]{Amdahl, Speedup und Karp-Flatt bei Threading}
 \label{ex:III_6_1}
 F\"ur CP1-B wurden in der st\"orungsfreien Lokalstudie $T_1 = 0{,}03119\,\text{s}$ und mit $p = 2$ Threads $T_2 = 0{,}51750\,\text{s}$ gemessen. Bestimmen Sie $\Speedup(2)$, $\Efficiency(2)$, den Overhead $\overhead(2)$ und $\karpflatt(2)$. Warum darf man ein Ergebnis $\karpflatt > 1$ nicht als \enquote{seriellen Codeanteil $> 100\,\%$} im Sinne Amdahls deuten? \loesungsverweis{sol:III_6_1}
@@ -325,7 +330,7 @@ Ein $513 \times 513$-D2Q9-Feld werde auf $p = 16$ Prozesse verteilt. Vergleichen
 
 \begin{aufgabe}[Forschung]{Rank-0-Poisson-IPC und MPI-Kacheln vs.~Streifen}
 \label{ex:III_6_5}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,topsep=1pt]
   \item Pr\"ufen Sie die Rank-0-Poisson-Nutzlastformel $V_{\text{IPC}} = 16\,(65\,025 - n_0)\,R$ Byte f\"ur QSS4 auf Kacheln ($n_0 = 8\,192$, $R = 84$~Aufrufe \"uber 8~Intervalle) sowie QSS3 auf Zeilen ($n_0 = 8\,160$, $R = 55$) und ordnen Sie die Werte in die Bandbreite von $50{,}04$--$76{,}38\,\text{MB}$ ein.
   \item Zeigen Sie f\"ur CP2 ($257 \times 257$, $350\,000$~Ticks), dass $2\times 4$-Kacheln ($6\,140$~Populationen pro Takt) $17{,}192\,\text{GB}$ gegen\"uber $30{,}145\,\text{GB}$ bei $1\times 8$-Zeilenstreifen versenden, und erkl\"aren Sie mittels Schnittstellenband-Belegung und Row-Major-Lokalit\"at, warum Zeilenstreifen bei $1\,024$~Ticks dennoch schneller als Kacheln sein k\"onnen. \loesungsverweis{sol:III_6_5}
 \end{enumerate}

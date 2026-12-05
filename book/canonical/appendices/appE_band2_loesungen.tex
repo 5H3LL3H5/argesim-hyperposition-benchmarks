@@ -1,6 +1,11 @@
 % !TEX root = ../../masters/band2_solvertechnik.tex
 % Pure 7-bit ASCII; German umlauts as \"a, \"o, \"u, \"A, \"O, \"U and {\ss} in prose only.
 
+\begingroup
+\setlength{\parskip}{3.5pt plus 1pt minus 0.5pt}
+\setlength{\abovedisplayskip}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{5.5pt plus 1.5pt minus 1.5pt}
+
 \IfFileExists{book/canonical/appendices/appE_band2_p1_loesungen.tex}{%
   \input{book/canonical/appendices/appE_band2_p1_loesungen.tex}%
 }{%
@@ -248,6 +253,7 @@ Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookah
 \label{sol:II_10_2}
 \begin{enumerate}[label=\alph*)]
   \item Beim Eintreffen des Stragglers $\tau = 60 < \LVT_1 = 90$ rollt LP~1 alle verarbeiteten Ereignisse mit Zeitstempel $> 60$ zur\"uck --- also insbesondere die beiden Ereignisse bei $t = 65$ und $t = 85$ --- und stellt den Zustand auf den j\"ungsten Checkpoint mit $t_{\mathrm{cp}} \le 60$ wieder her ($\LVT_1 \gets 60$). Unter \emph{Aggressive Cancellation} sendet LP~1 sofort f\"ur jede im Intervall $(60, 90]$ versandte Nachricht aus der Output-Queue eine Anti-Nachricht: $\overline{m}_a$ (an LP~2, Zeit $80$) und $\overline{m}_b$ (an LP~0, Zeit $95$).
+  \needspace{4\baselineskip}
   \item \emph{Reaktion:}
   \begin{itemize}
     \item LP~2 findet $m_a$ noch unverarbeitet in \texttt{unprocessed}: Beide vernichten sich direkt (\emph{Annihilation in Queue}), \textbf{kein Rollback auf LP~2} ($\LVT_2 = 75$ bleibt).
@@ -438,3 +444,4 @@ Mit $T(1) = 1{,}20\,\mathrm{s}$ und \glref{eq:II_12_strong}, \glref{eq:II_12_kar
   \end{itemize}
   \item Obwohl die 2D-Kachel ab $p > 4$ weniger Volumen \"ubertr\"agt, erh\"oht sie die Anzahl der Kommunikationspartner pro Prozess von $2$ auf bis zu $8$ (4 Kanten + 4 Ecken). Bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und kleinen Gittern ($N = 257$) k\"onnen die $4$-fachen Nachrichten-Startkosten die Bandbreitenersparnis auffressen. Und wie \tabref{tab:II_12_legacy_hpc} beim Vergleich Zeilenstreifen ($S_8 = 1{,}343$) vs.\ Spaltenstreifen ($S_8 = 0{,}774$) zeigt, ist bei gleicher Datenvolumenzahl ($10\,766\,\mathrm{pops/step}$) und gleicher Partnerzahl ($14$) das \emph{Speicherlayout beim Packen des Halos} ausschlaggebend: Zeilenstreifen kopieren zusammenh\"angende Speicherbl\"ocke mit \texttt{memcpy}, Spaltenstreifen m\"ussen jeden Randwert mit Stride $N_x$ einzeln einsammeln.
 \end{enumerate}
+\endgroup

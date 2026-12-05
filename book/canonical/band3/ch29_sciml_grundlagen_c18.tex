@@ -300,7 +300,7 @@ Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektu
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei SciML-Systemidentifikation]
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,topsep=1pt,parsep=0pt]
   \item \textbf{Verwechslung von Teacher Forcing und Freilauf:} Ein neuronales Netz mit $R^2 > 0{,}99$ auf Ein-Schritt-Vorhersagen kann im freien geschlossenen Rollout schon nach wenigen Zeitschritten divergieren (\satzref{satz:III_7_rollout}).
   \item \textbf{Datenleckage \"uber \"uberlappende Zeitfenster:} Wer aus einer Zeitreihe \"uberlappende Fenster schneidet und diese zuf\"allig auf Training und Test verteilt, misst reine Interpolation zwischen Nachbarsamples statt zeitlicher Generalisierung.
   \item \textbf{Verschweigen der Datenprovenienz:} Rekonstruierte PDF-Vektorkurven d\"urfen niemals als authentische Original-Labormessungen ausgegeben werden; Pr\"ufsummen und Abtastraten geh\"oren ins Ergebnisprotokoll.
@@ -313,10 +313,9 @@ Jede datengetriebene Systemidentifikation beginnt mit einer leckagefreien Trennu
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[nosep]
   \item Warum quadriert die Bildung von $\mat{\Phi}\transpose\mat{\Phi}$ in den Normalgleichungen die Konditionszahl, und wie umgeht die Householder-QR-Zerlegung dieses Problem?
   \item Weshalb kann ein rein statisches MLP $\hat{y}_n = f_\theta(u_n)$ ohne Ged\"achtnis oder R\"uckkopplung die Kraft-Verdickungs-Kurve eines Muskels (C18) prinzipiell nicht exakt abbilden?
-  \needspace{4\baselineskip}
   \item Warum kann ein Ein-Schritt-Fehler von nur $\delta = 10^{-3}$ bei einer lokalen Lipschitz-Konstante $L_{\mathrm{r}} = 1{,}05$ nach $N = 100$ Schritten gem\"a{\ss} Schranke~\eqref{eq:III_7_rollout_bound} zu einem drastischen Rollout-Fehler f\"uhren?
   \item Unter welcher Bedingung existiert f\"ur ein trainiertes neuronales Ersatzmodell \emph{kein} Amortisationspunkt $\breakeven$?
 \end{enumerate}
@@ -325,8 +324,10 @@ Jede datengetriebene Systemidentifikation beginnt mit einer leckagefreien Trennu
 In diesem Kapitel haben wir klassische ARX-Identifikation mit Householder-QR, statische Residual-MLPs, rekurrente Netze sowie PINN- und Operator-Konzepte gegen\"ubergestellt. Die Fehlerfortpflanzungsungleichung~\eqref{eq:III_7_rollout_bound} erkl\"art den Absturz von Teacher-Forced-Modellen im freien Lauf, w\"ahrend der Benchmark~C18 zeigt, dass kausale Zeitfenster-Operatoren die Muskelhysterese deutlich besser erfassen als punktweise MLPs, jedoch stets vor dem Hintergrund der fehlenden Original-100-Hz-Messdaten bewertet werden m\"ussen. Im folgenden \kapref{ch:III_8} erweitern wir diese Sicht von skalaren Zeitreihen auf vollst\"andige r\"aumliche Feldoperatoren.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.7]
+\setlength{\parskip}{0.5pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{0.8pt plus 0.5pt minus 0.5pt}
+\setlength{\smallskipamount}{0.5pt plus 0.5pt}
 
-\needspace{5\baselineskip}
 \begin{aufgabe}[Basis]{ARX-Normalgleichung und Ridge-Regularisierung}
 \label{ex:III_7_1}
 {\interlinepenalty=10000
@@ -343,7 +344,7 @@ Ein autoregressives Modell besitzt einen Ein-Schritt-Fehler $\delta = 0{,}01$ un
 \begin{aufgabe}[Transfer]{Amortisation und Break-Even-Analyse}
 \label{ex:III_7_3}
 F\"ur ein dynamisches Feldproblem ben\"otigt ein klassischer Referenzl\"oser $C_{\mathrm{Ref}} = 12\,\unit{ms}$ je Anfrage. Ein Surrogatmodell erfordert $C_{\mathrm{Daten}} = 35{,}5\,\unit{s}$ Datenerzeugung und $C_{\mathrm{Train}} = 18{,}5\,\unit{s}$ Training.
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item Wie gro{\ss} ist der Break-Even-Punkt $\breakeven$, wenn die Vorw\"artsabfrage $C_{\mathrm{Inf}} = 1{,}2\,\unit{ms}$ kostet?
   \item Was geschieht, wenn sich die Abfrage inklusive Vorprojektion und Residualpr\"ufung auf $C_{\mathrm{Inf}} = 15\,\unit{ms}$ verlangsamt?
 \end{enumerate}

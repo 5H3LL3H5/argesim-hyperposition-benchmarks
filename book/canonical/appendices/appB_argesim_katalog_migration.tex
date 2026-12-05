@@ -238,7 +238,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Ein Zweikompartiment-Pharmakokinetikmodell erh\"alt eine feste Dosis $D = 2500$ \"uber verschiedene Infusionsdauern $\tau \in \{0{,}5;\, 3;\, 240\}$; wie lassen sich die Transferraten aus verrauschten Konzentrationskurven identifizieren?
   \item \textbf{Gleichungen und Parameter:} Lineares Zweikompartiment-ODE-System $\tdot{c}_1 = -(k_{10}+k_{12})c_1 + k_{21}c_2 + u(t)/V_1$, $\tdot{c}_2 = k_{12}c_1 - k_{21}c_2$ mit Rechteckpuls der H\"ohe $D/\tau$ auf $[0, \tau]$ (Fl\"ache $D = 2500$) bis $t = 240$.
-  \item \textbf{H\"artefall und Methodenvergleich:} Schlecht konditionierte Parameteranpassung verst\"arkt Messrauschen; Aufspaltung an $t = \tau$ sichert die exakte st\"uckweise analytische L\"osung. Aufgabe~C f\"uhrt $1000$ Monte-Carlo-Sch\"atzungen aus.
+  \item \textbf{H\"artefall und Methodenvergleich:} Schlecht konditionierte Parameteranpassung \mbox{verst\"arkt} Messrauschen; Aufspaltung an $t = \tau$ sichert die exakte st\"uckweise analytische L\"osung. Aufgabe~C f\"uhrt $1000$ Monte-Carlo-Sch\"atzungen aus.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C15 A}). Status: \texttt{validated} (au{\ss}erhalb der 456-Matrix).
 \end{itemize}
 
@@ -249,7 +249,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item {\interlinepenalty=10000\textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen \mbox{Kontaktregeln}~aus.\par}
   \item \textbf{Gleichungen und Parameter:} Kontinuierliches SIR-System \glref{eq:III_2_c17r} ($S + I + R = N = 10\,000$) mit exakter Kalibrierung $\gamma = -(c/N)\ln(1 - \alpha)$ und $\delta = -\ln(1 - \beta)$ gem\"a{\ss} \glref{eq:III_2_c17r_calib} gegen den diskreten Automaten.
   \item \textbf{H\"artefall und Methodenvergleich:} Einzelne CA-Realisierungen streuen stark und zeigen r\"aumliche Clusterbildung trotz identischer Gesamtinfektionsspitze.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{ca}, \texttt{compare}, \texttt{ode}, \texttt{task1} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C17R compare}). Status: \texttt{validated}.
+  \item {\raggedright\textbf{CLI und Validierung:} Aufgaben \texttt{ca}, \texttt{compare}, \texttt{ode}, \texttt{task1} (\mbox{\texttt{python3 -m argesim\_benchmarks.cli}} \texttt{run C17R compare}). Status: \texttt{validated}.\par}
 \end{itemize}
 
 \subsection{A.12 \textperiodcentered\ C19R \textperiodcentered\ Transport im Grundwasser}
@@ -304,7 +304,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Wiederkehrende Patienten koppeln Erstversorgung und Nachbehandlung an geteilten Ressourcen; wie beeinflussen \texttt{FIFO} und medizinische Priorit\"at (\texttt{PRIORITY}) die 21 Tageskennzahlen?
-  \item \textbf{Modell und H\"artefall:} Stochastisches DES-Netzwerk auf \texttt{DesScheduler} (\texttt{c06\_\allowbreak emergency\_\allowbreak department.py}), 100 unabh\"angige Tagesreplikationen zur Eingrenzung nach Hoeffding \glref{eq:III_3_hoeffding} gegen publizierte STROBOSCOPE-Referenzen.
+  \item {\raggedright\textbf{Modell und H\"artefall:} Stochastisches DES-Netzwerk auf \texttt{DesScheduler} (\mbox{\texttt{c06\_emergency\_department.py}}), 100 unabh\"angige Tagesreplikationen zur Eingrenzung nach Hoeffding \glref{eq:III_3_hoeffding} gegen publizierte STROBOSCOPE-Referenzen.\par}
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C06 A}). Gegenprobe: Patientenbilanz pro Tagesfenster exakt geschlossen.
 \end{itemize}
 
@@ -350,7 +350,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Aus der normierten Muskelverdickung $u_n$ soll die Kraft $y_n$ auf einem $100$-Hz-Raster ($2\,000$ Werte, $t \in [0;\, 19{,}99]\unit{s}$) frei vorhergesagt werden.
   \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
-  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C18 all --kwargs-json}}\nobreak\ \verb|'{"use_digitized":true}'|.\\ Status: \texttt{specified}.
+  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all}:\\ {\raggedright\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C18 all --kwargs-json} \verb|'{"use_digitized":true}'|.\par} Status: \texttt{specified}.
 \end{itemize}
 
 \subsection{A.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}

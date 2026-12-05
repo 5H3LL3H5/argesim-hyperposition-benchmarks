@@ -1874,7 +1874,7 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
     dc.add_circle(136, 498, 42.0, role="blue", filled=False, dashed=True)
     dc.add_circle(136, 498, 9.0, role="orange")
     dc.add_text(136, 444, "\u0394x", size=16.0, bold=True, color="green")
-    dc.add_text(158, 480, "r_e", size=16.0, bold=True, color="blue")
+    dc.add_text(150, 478, "r_e", size=16.0, bold=True, color="blue")
     dc.add_text(136, 586, "r_e \u2248 0,2 \u0394x", size=16.0, color="blue")
     dc.add_box(224, 426, 246, 144, "Zell- vs. Bohrlochwert", ("\u0394p_Well ~ ln(r_e / r_w)", "\u0394x=2 m, r_w=0,05 m:", "r_e=0,40 m \u2192 ln(8)=2,0794"), role="white")
 
@@ -1883,7 +1883,15 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
     dc.add_box(526, 426, 190, 144, "Dauerquelle (C19R)", ("Paket-Alter a ~ U[0,t]", "E[X]=0,5v_x t = 4,32m", "\u03c3_y \u221d \u221a(D_y t)", "= 0,657 m"), role="blue")
     dc.add_box(734, 426, 184, 144, "Einzelpuls (t = 0)", ("einzelnes Paket a = t", "E[X]=v_x t = 8,64m", "\u03c3_y = \u221a(2D_y t)", "= 0,930 m"), role="orange", dashed=True)
 
-    dc.add_grammar_legend(632)
+    for x, role, lbl, dashed in (
+        (24, "blue", "Feste Zentren / Dauerquelle", False),
+        (280, "orange", "Feste Kanten / Quelle", False),
+        (510, "green", "Peaceman-Bohrloch r_e", False),
+        (726, "orange", "Einzelpuls / r_e (gestr.)", True),
+    ):
+        stroke, fill = ROLE_COLORS[role]
+        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 
