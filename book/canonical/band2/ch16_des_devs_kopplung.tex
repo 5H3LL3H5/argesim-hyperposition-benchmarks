@@ -154,9 +154,9 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 
 \bookfigure[0.88]{../../figures/band2/fig_II_06_pdevs_collect_confluent_v11.pdf}{Parallel-DEVS-Ausgabesammlung und kausale Spuren (\glref{eq:II_6_atomic_devs}--\glref{eq:II_6_hyper_order}). \textbf{A:}~Collect-Phase und konfluenter \"Ubergang $\delta_{\mathrm{con}}$ bei $(t, k\varepsilon)$ im superdichten Zeitmodell \texttt{HyperTime}. \textbf{B:}~Kausale Ressourcen-Spuren \"uber gekoppelte Komponenten.}{fig:II_06_pdevs_v11}
 
-\abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie f\"unf streng kausal geordnete \"Uberg\"ange ohne Verstreichen physikalischer Zeit ablaufen. Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle f\"unf Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
+\abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie vier streng kausal geordnete \"Uberg\"ange bei $t = 2\unit{s}$ ohne Verstreichen physikalischer Zeit ablaufen (eingerahmt vom ersten Generator-Takt bei $t = 1\unit{s}$ und der Fertigmeldung bei $t = 2{,}8\unit{s}$). Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle vier Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
 
-\bookfigure[0.88]{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime} bei $t = 2\unit{s}$: Generator-Ausgabe $(2, 0)$ $\to$ Puffer-Aufnahme $(2, 1\varepsilon)$ $\to$ Puffer-Weiterleitung $(2, 2\varepsilon)$ $\to$ Prozessor-Start $(2, 3\varepsilon)$ $\to$ Monitor-Z\"ahler $(2, 4\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8, 0)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
+\bookfigure[0.88]{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime}: Generator-Ausgabe $(1;\; 0\varepsilon)$ $\to$ Puffer-Aufnahme $(2;\; 0\varepsilon)$ $\to$ Puffer-Weiterleitung $(2;\; 1\varepsilon)$ $\to$ Server-Start $(2;\; 2\varepsilon)$ $\to$ Monitor-Z\"ahler $(2;\; 3\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8;\; 0\varepsilon)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
 
 \FloatBarrier
 % =============================================================================
@@ -177,9 +177,10 @@ Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$
   \item $t^{(5)} = 2{,}8 + 0\varepsilon$: Prozessor schlie{\ss}t Auftrag ab (\texttt{busy = 0}); der Mikroschrittz\"ahler startet durch \texttt{after\_finite} wieder bei $0$.
 \end{enumerate}
 
-\medskip\noindent
+\medskip\needspace{5\baselineskip}\noindent
+{\interlinepenalty=10000\widowpenalty=10000\clubpenalty=10000
 \textbf{Teil 2 --- Exaktheitsprobe des Zwei-Geber-Differenzintegrators ($\tdot{x}_3 = q_1 - q_2$):}
-Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum $\dq = 1/4$. F\"ur $k = 1, 2, 3, 4$ werden beide bei $t_k = k/4$ gleichzeitig f\"allig:
+Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum $\dq = 1/4$. F\"ur $k = 1, 2, 3, 4$ werden beide bei $t_k = k/4$ gleichzeitig f\"allig:\par}
 \begin{itemize}
   \item \emph{Falsch (sequentiell ohne Koinzidenz-Sammeln):} R\"uckt der Koordinator nach Meldung~1 ($q_1 = 1/4$) bereits bis zum n\"achsten Ereignis oder einem k\"unstlichen $\dt$ vor, entsteht $x_3 \neq 0$.
   \item \emph{Richtig (Parallel DEVS / konfluent bei $t_k + 0\varepsilon$):} Beide Ausgaben $\{q_1 \leftarrow k/4,\, q_2 \leftarrow k/4\}$ werden am Vorzustand $t_k$ eingesammelt; die Differenz $q_1 - q_2 = 0$ bleibt zu jedem Zeitpunkt exakt null, unabh\"angig davon, ob Geber~1 oder Geber~2 im Speicher zuerst steht. Bei $t = 1{,}0\unit{s}$ lautet der Zustand exakt $\statevec{x}(1) = (1, 1, 0)\transpose$.
@@ -224,7 +225,7 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
 Die reine Python-Referenzimplementierung von \texttt{HyperTime} liegt in \texttt{nsa\_devs/\allowbreak hypertime.py}, der deterministische Ereignis-Scheduler \texttt{DesScheduler} und die Relaiskette \texttt{run\_relay\_chain} stehen in \texttt{nsa\_devs/\allowbreak scheduler.py}. Begleitende Tests finden sich in \texttt{labs/\allowbreak revisionspruefung/} sowie in \texttt{tests/\allowbreak test\_verif\_calendars\_pdes.py}, \texttt{tests/\allowbreak test\_hypertime.py}, \texttt{tests/\allowbreak test\_des\_scheduler.py} und \texttt{tests/\allowbreak test\_relay\_chain.py}.
 \end{laborbox}
 
-\needspace{15\baselineskip}
+\needspace{9\baselineskip}
 \begin{lstlisting}[language=Python,caption={HyperTime-Aufl\"osung, DesScheduler-Tie-Breaking und Mealy-Relaiskette.}]
 from fractions import Fraction
 from nsa_devs.hypertime import HyperTime

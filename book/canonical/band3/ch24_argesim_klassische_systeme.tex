@@ -296,7 +296,7 @@ Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, zeigt die vollst\"andige Aus
 
 \tabref{tab:III_2_matrix} fasst die empirische Bew\"ahrung aller neun Systeme zusammen. Am sch\"arfsten tritt die Spaltung bei~C03 (nur $4/57$ erfolgreiche Standardkonfigurationen; \texttt{rk45} erzielt $S$-Fehler von $1{,}06 \cdot 10^{-6}$, w\"ahrend unskaliertes QSS2 auf $7{,}738$ abf\"allt) und bei~C05 ($0/57$ in der Standardauswahl, erst $100\,\%$ durch implizite Radau/BDF-Steifigkeitsl\"oser in der 138-Studie) hervor. Bei C07 weichen eigene Polarkoordinaten-Referenzl\"aufe \"uber alle acht Schaltzeiten h\"ochstens um $0{,}611\,\text{ms}$ von Grujic \cite{grujic2021c07} ab, w\"ahrend eine unzul\"assige Linearisierung von $\sin\phi$ zu Phasenfehlern von $11{,}44$ bis $116{,}65\,\text{ms}$ f\"uhrt.
 
-\begin{table}[hbp]
+\begin{table}[!htbp]
   \centering
   \caption{Bew\"ahrungs\"ubersicht der neun klassischen ARGESIM-Systeme (Erweiterungssuite mit 57 Konfigurationen und Spezialstudien).}
   \label{tab:III_2_matrix}
@@ -342,11 +342,12 @@ Adaptive Runge--Kutta-Verfahren eignen sich f\"ur nichtsteife Abschnitte von Osz
 
 Den Ausgangspunkt aller klassischen Solver-Vergleiche bildet der ged\"ampfte \emph{Feder-Masse-D\"ampfer} (CP1-A, harmonischer Oszillator mit $m=2{,}0\,\unit{kg}$, $c=1{,}5\,\unit{N\,s/m}$, $k=8{,}0\,\unit{N/m}$, Leitbeispiel~1). W\"ahrend die expliziten Verfahren \texttt{dop853} und \texttt{rk45} die exponentiell abklingende Energiebilanz $\dot{E} = -c v^2$ (vgl.~\volref[Kap.~I.2]{I}{ch:I_2} und \volref[Kap.~II.2]{II}{ch:II_2}) mit minimalen Funktionsauswertungen und Fehler $\mathrm{RMSE}/\sigma_y < 10^{-8}$ treffen, offenbart derselbe harmonische Oszillator bei festen expliziten Schrittweiten wie RK4 ohne Anpassung die erwartete $\bigO(h^4)$-Phasen- und Amplitudendrift (vgl.~\volref[Kap.~I.5]{I}{ch:I_5}). Damit trennt der Feder-Masse-D\"ampfer sauber die numerische Grundgenauigkeit eines Solvers von den Steifigkeits-, Zwangsbedingungs- und Sto{\ss}effekten der nachfolgenden ARGESIM-Probleme C01, C07 und C12.
 
+\FloatBarrier
 % ----------------------------------------------------------------------------
 \section{Zusammenfassung und gestufte \"Ubungsaufgaben}
 \label{sec:III_2_zusammenfassung}
 
-Die neun klassischen ARGESIM-Benchmarks decken das volle Spektrum kontinuierlicher und st\"uckweise glatter Dynamiken ab: Reaktionsgleichgewichte (C01), steife Schalter (C03, C05), nichtglatte Impulsspr\"unge und DAE-Zwangsbedingungen (C07, C11), Ereignis-Kaskaden (C12), phasengetrennte Verz\"ogerungen (C15), diskret-kontinuierliche Br\"ucken (C17R) sowie Dioden-Faltpunkte und Zeno-Reihen (C21). Damit ist das Fundament gelegt f\"ur rein ereignisdiskrete und geregelte Hybridsysteme im n\"achsten \kapref{ch:III_3}.
+Die neun klassischen ARGESIM-Benchmarks decken das volle Spektrum kontinuierlicher und st\"uckweise glatter Dynamiken ab: Reaktionsgleichgewichte (C01), steife Schalter (C03, C05), nichtglatte Impulsspr\"unge und DAE-Zwangsbedingungen (C07, C11), Ereignis-Kaskaden~(C12), phasengetrennte Verz\"ogerungen (C15), diskret-kontinuierliche Br\"ucken (C17R) sowie Dioden-Faltpunkte und Zeno-Reihen (C21). Damit ist das Fundament gelegt f\"ur rein ereignisdiskrete und geregelte Hybridsysteme im n\"achsten \kapref{ch:III_3}.
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
@@ -357,6 +358,9 @@ Die neun klassischen ARGESIM-Benchmarks decken das volle Spektrum kontinuierlich
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu \kapitelbez{24}{III.2}]
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{2.5pt plus 1pt minus 0.5pt}
+\setlength{\smallskipamount}{1.5pt plus 0.5pt minus 0.5pt}
 \begin{aufgabe}[Basis]{Steifigkeitsschranke und Schrittzahl bei C05}
 \label{ex:III_2_1}
 Der Hystereseschalter~C05 besitzt den schnellen Eigenwert $\lambda_1 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$. Berechnen Sie die maximale Schrittweite f\"ur das explizite Euler-Verfahren und f\"ur \texttt{dop54} (Stabilit\"atsgrenze $x_5 = 3{,}306568$) sowie die jeweils mindestens erforderliche Schrittzahl \"uber das Integrationsintervall $[0;\, 3{,}5]\,\text{s}$. \loesungsverweis{sol:III_2_1}
@@ -377,7 +381,7 @@ Vier gleiche Kugeln ($r = 0{,}05\,\text{m}$) liegen bei $x_0 = (0{,}0;\, 0{,}1;\
 Ein H\"upfball startet aus $y_0 = 5{,}0\,\text{m}$ mit Restitution $e = 0{,}8$ ($g = 9{,}81\,\text{m/s}^2$). Berechnen Sie $t_1$, $t_2$ und den Zeno-H\"aufungspunkt $T_\ast$. Leiten Sie zudem f\"ur eine Dioden-Zwangsgleichung $F(b,z) =\allowbreak b - z + 100 \cdot 10^{-8}(\exp(z/0{,}025) - 1) = 0$ den Faltpunkt $z_\ast$ und den zugeh\"origen Umkehrwert $b_{\text{turn}}$ exakt her. \loesungsverweis{sol:III_2_4}
 \end{aufgabe}
 
-\needspace{11\baselineskip}
+\needspace{6\baselineskip}
 \begin{aufgabe}[Forschung]{Erhaltungsinvariante in C01 und Zweigempfindlichkeit in C21}
 \label{ex:III_2_5}
 \begin{enumerate}

@@ -69,7 +69,7 @@ Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollo
 \subsection*{L\"osung zu \aufgref{ex:III_7_4} (Leckagefreier Versuchsplan)}
 \label{sol:III_7_4}
 \textbf{Zwei Ursachen der T\"auschung:} (1) Durch zuf\"alliges Mischen \"uberlappender 64-Schritt-Fenster liegen nahezu identische Nachbarsamples im Training und im Test (massive zeitliche Datenleckage); (2) Teacher-Forcing misst nur den Ein-Schritt-Fehler statt des geschlossenen Langzeit-Rollouts.
-\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \mbox{\texttt{ChronologicalGroupSplit}} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; Auswertung aller Modelle im freien geschlossenen Rollout auf dem Testblock und Bericht von Laufzeit plus Datenprovenienz.
+\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \mbox{\texttt{ChronologicalGroupSplit}} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; alle Modelle im freien geschlossenen Rollout auf dem Testblock auswerten. Laufzeit und \mbox{Datenprovenienz} angeben.
 
 % =============================================================================
 \section{Musterl\"osungen zu \kapitelbez{30}{III.8}}
@@ -157,6 +157,7 @@ und die Schranke $\normt{\statevec{d}}{1}\normt{\res}{\infty} = 0 \cdot 0{,}3 = 
 (1) Kalibrierung eines spektral-energetischen OOD-Detektors~\eqref{eq:III_9_ood_score} auf den glatten Trainingspulsen, der steile Hochfrequenzkanten sofort erkennt und $\blendalpha$ gegen $0$ senkt; (2) harte Lagrange-Projektion~\eqref{eq:III_9_lagrange_proj} bzw.\ Positivit\"ats- und Massenprojektion auf alle Zwischenausgaben; (3) Umschalten auf den verifizierten konservativen TVD-FV-L\"oser, sobald $\oodscore > \tau_2$ oder das Massen-/Positivit\"atsresiduum verletzt ist. Im Labor werden In-Distribution- und OOD-Fehler getrennt gegen die feine FV-Referenz, die Ausl\"osequote des Fallbacks sowie das gemeinsame Kostenbudget (inklusive Pr\"uf- und R\"uckfallzeit) gemessen.
 
 % =============================================================================
+\needspace{7\baselineskip}
 \section{Musterl\"osungen zu \kapitelbez{32}{III.10}}
 \label{sec:sol_III_10}
 % =============================================================================
@@ -204,6 +205,7 @@ Auswertung der PBH-Matrix~\eqref{eq:III_10_pbh} bei $\lambda = 1$ f\"ur $(\mat{A
 Die mittleren $n_d$ Blockzeilen sind identisch null; damit bleiben h\"ochstens $n + p$ nichttriviale Zeilen \"ubrig. F\"ur vollen Spaltenrang $n + n_d$ muss daher zwingend $n + n_d \le n + p \implies n_d \le p$ gelten. Bei $p = 1$ Ausgangssensor l\"asst sich h\"ochstens eine unabh\"angige konstante St\"orgr\"o{\ss}e beobachtbar rekonstruieren.
 
 % =============================================================================
+\needspace{7\baselineskip}
 \section{Musterl\"osungen zu \kapitelbez{33}{III.11}}
 \label{sec:sol_III_11}
 % =============================================================================
@@ -273,9 +275,12 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
 \label{sol:III_12_3}
 Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSplit} mit Hash-Pr\"ufung gegen Datenleckage; (2) vollst\"andige Kostenbilanz~\eqref{eq:III_7_breakeven} inklusive Datenerzeugung, Training und Vor-/Nachprojektion gegen den optimierten C++20-L\"oser mit identischer Thread-Pinning-Einstellung (\texttt{OMP\_NUM\_THREADS=1}); (3) identische Genauigkeitsbudgets $\Score \le 1$ auf einer unabh\"angigen gitterkonvergierten Referenz (nicht nur auf dem groben Trainingsgitter); (4) Pr\"ufung physikalischer Invarianten (Divergenzfreiheit, Wandhaftung, Massen-/Energieerhaltung); (5) OOD-Stresstests au{\ss}erhalb der Trainingsparameter inklusive R\"uckfallnachweis und Signierung \"uber Git-Commit, Seed und Daten-SHA-256.
 
+\needspace{12\baselineskip}
 \subsection*{L\"osung zu \aufgref{ex:III_12_4} (Kombinierter Nachweisvertrag: Messplanung, Break-Even und OOD)}
 \label{sol:III_12_4}
-\begin{enumerate}[label=\alph*)]
+{\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\begin{enumerate}[label=\alph*),itemsep=2pt,topsep=2pt]
   \item \textbf{Break-Even-Berechnung nach \glref{eq:III_7_breakeven}}:
   F\"ur das modale Ersatzmodell gilt $C_{\mathrm{Inf}} = 0{,}34\,\unit{ms} < C_{\mathrm{Ref}} = 12{,}6\,\unit{ms}$ mit Gewinn pro Anfrage $\Delta C = 12{,}26\,\unit{ms}$:
   \[
@@ -285,4 +290,4 @@ Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSp
   \]
   F\"ur den parameterkonditionierten \texttt{FNO} gilt dagegen $C_{\mathrm{Inf}} = 46{,}8\,\unit{ms} > C_{\mathrm{Ref}} = 12{,}6\,\unit{ms}$ (und zus\"atzlich $65{,}4\,\%$ OOD-Fehler) --- der Nenner $C_{\mathrm{Ref}} - C_{\mathrm{Inf}}$ ist negativ, sodass \emph{kein} endlicher Break-Even existiert ($\breakeven = \infty$).
   \item \textbf{Gekoppelter Nachweisvertrag}: (1) \emph{Messplanung (\kapref{ch:III_1})}: Pr\"ufe vorab die Szenariomenge per DP-Plan $C(A, k)$ oder Hoeffding-Schranke und zertifiziere, ob das aktuelle Ableseprofil ein eindeutiges Intervall $S(A) \le 1$ oder einen dualen Zeugen $r \le 1$ erreicht; (2) \emph{OOD- und Residuenw\"achter (\kapref{ch:III_9})}: Da ein reiner Eingangs-Spektraldetektor Parameterdrift (\texttt{OOD Param}) bei glattem Anfangsfeld \"ubersehen kann, muss zus\"atzlich ein physikalischer Residuen- oder dualer Defektcheck $\normt{\res}{2}$ greifen; (3) \emph{Protokollierung (\algref{alg:III_12_protocol})}: Bei Schwellenverletzung erfolgt der harte, deterministische R\"uckfall auf den verifizierten klassischen L\"oser inklusive SHA-256- und Seed-Protokoll.
-\end{enumerate}
+\end{enumerate}}

@@ -1290,8 +1290,18 @@ def build_v11_06a() -> tuple[V11FigureMeta, dict[str, Any]]:
         arrowprops={"arrowstyle": "-|>", "color": ORANGE, "lw": 2.2, "mutation_scale": 14.0},
         url="ignore_data_check",
     )
-    ax_b.text(1.08, 0.045, "Blindstelle $z=-1$:\nSch\u00e4tzer $=0$,\nwahrer Fehler $0{,}035$", fontsize=16.0, color=NAVY, ha="left", va="bottom",
-              bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": GRID, "lw": 1.4}, url="ignore_data_check")
+    ax_b.annotate(
+        "$z=-1$ (blind):\nSch\u00e4tzer $=0$,\nwahrer Fehler\n$0{,}035$",
+        xy=(0.98, 0.036),
+        xytext=(0.06, 0.78),
+        fontsize=16.0,
+        color=NAVY,
+        ha="left",
+        va="top",
+        bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": GRID, "lw": 1.4},
+        arrowprops={"arrowstyle": "-|>", "color": BLUE, "lw": 2.0, "mutation_scale": 14.0, "shrinkB": 4.0},
+        url="ignore_data_check",
+    )
     ax_b.set_xlim(0.0, 2.4)
     ax_b.set_ylim(1e-5, 1.0)
     ax_b.set_xticks([0.5, 1.0, 1.5, 2.0])
@@ -1508,9 +1518,9 @@ def build_v11_07() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[DARK_GREEN, DARK_PURPLE, DARK_PURPLE], s=70, zorder=6)
     ax_c.text(-2.6, 0.50, "steif\nreell", fontsize=16.5, fontweight="bold", color=DARK_GREEN, ha="center", va="bottom",
               bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
-    ax_c.text(-1.55, 2.40, "oszill.", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="center", va="center",
+    ax_c.text(-1.38, 2.70, "oszill.", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="center", va="center",
               bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
-    ax_c.annotate("", xy=(-0.47, 2.22), xytext=(-1.12, 2.36), arrowprops={"arrowstyle": "->", "color": DARK_PURPLE, "lw": 2.0})
+    ax_c.annotate("", xy=(-0.47, 2.22), xytext=(-1.02, 2.64), arrowprops={"arrowstyle": "->", "color": DARK_PURPLE, "lw": 2.0})
     ax_c.set_xlim(-3.4, 0.6)
     ax_c.set_ylim(-3.2, 3.2)
     ax_c.set_xlabel("$\\mathrm{Re}(z)$", fontsize=16.0)

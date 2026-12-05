@@ -183,7 +183,7 @@ In einer Blockzelle der Kantenl\"ange $\dx = 2{,}0\,\text{m}$ sitzt ein Injektio
 
 Das folgende Python-Skript implementiert sowohl die hochgenaue Quadratur des analytischen Green-Kerns \glref{eq:III_4_green} als auch eine r\"aumliche 1D-Minmod-TVD-Rechte-Seite (f\"ur $v_x > 0$; vollst\"andige Zeitschritt- und 2D-Implementierungen liegen in \texttt{labs/messplanung/}).
 
-\needspace{35\baselineskip}
+\needspace{10\baselineskip}
 \begin{lstlisting}[language=Python,caption={Analytischer Green-Kern und 1D-Minmod-TVD-RHS f\"ur C19R in Python.}]
 import math
 from typing import List
@@ -222,7 +222,7 @@ def green_c19r(
     return pref * acc
 \end{lstlisting}
 
-\needspace{12\baselineskip}
+\needspace{8\baselineskip}
 \begin{lstlisting}[language=Python,firstnumber=37,caption={Fortsetzung: Konservative 1D-Minmod-TVD-RHS f\"ur C19R ($v_x > 0$) in Python.}]
 def minmod(r: float) -> float:
     return max(0.0, min(1.0, r))
@@ -315,6 +315,9 @@ Der Grundwasserbenchmark~C19R vereint nahezu alle Konfliktfelder der numerischen
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.4]
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{2.5pt plus 1pt minus 0.5pt}
+\setlength{\smallskipamount}{1.5pt plus 0.5pt minus 0.5pt}
 \begin{aufgabe}[Basis]{Zell-P\'eclet-Zahl und Positivit\"at}
 \label{ex:III_4_1}
 In einem 1D-Aquifer str\"omt Wasser mit $v_x = 1{,}2\,\text{m/d}$ bei Dispersion $D_x = 0{,}30\,\text{m}^2/\text{d}$. Berechnen Sie die gr\"o{\ss}te Gitterweite $\dx_{\max}$, f\"ur die zentrale Differenzen schwingungsfrei bleiben ($\Pe_h \le 2$), sowie den Wert $c_1$ der Drei-Punkt-L\"osung ($c_0 = 0, c_2 = 1$) bei $\dx = 1{,}0\,\text{m}$ mit zentralen und mit Upwind-Differenzen. \loesungsverweis{sol:III_4_1}
@@ -335,10 +338,10 @@ Eine Punktquelle injiziert $\dot{m} = 172\,800\,\text{mg/d}$ in einen Aquifer mi
 Vergleichen Sie den exakten Punktwert $45\,021{,}62\,\text{mg/m}^3$ am Sensor $(5,0)$ mit dem auf dem $65 \times 33$-Gitter berechneten Wert $45\,440{,}70\,\text{mg/m}^3$ und dem Green-Zellmittelwert $44\,104{,}47\,\text{mg/m}^3$. Berechnen Sie beide relativen Abweichungen und beurteilen Sie unter Einbeziehung des Peaceman-Modells, warum eine Punkt-Sensor-Bewertung ohne Subgrid-Korrektur zu Verzerrungen f\"uhrt. \loesungsverweis{sol:III_4_4}
 \end{aufgabe}
 
-\needspace{10\baselineskip}
+\needspace{6\baselineskip}
 \begin{aufgabe}[Forschung]{Quellstencil-Gl\"attung und Subgrid-Fehlertrennung am Green-Kern}
 \label{ex:III_4_5}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,topsep=1pt]
   \item Zerlegen Sie am Sensor $(5,0)$ f\"ur das $65 \times 33$-\emph{Fixed-Center}-Gitter den gesamten Punktfehler $\Delta_{\text{ges}} = c_{\text{MoL}} - c_{\text{Punkt}} = (45\,440{,}70 - 45\,021{,}62)\,\text{mg/m}^3$ in den r\"aumlich-zeitlichen Diskretisierungsfehler gegen\"uber dem Green-Zellmittel ($c_{\text{Zell}} = 44\,104{,}47\,\text{mg/m}^3$) und den reinen Subgrid-Mittelungsanteil ($c_{\text{Zell}} - c_{\text{Punkt}}$).
   \item Pr\"ufen Sie anhand des Quer-Quellstencils $(1/4, 1/2, 1/4)$ mit Massenbilanzgewichtung, dass die globale Einspeisung $\dot{m}$ exakt erhalten bleibt und erkl\"aren Sie, warum damit ein zweiter Fehlerbeitrag (starke Nahfeldkr\"ummung in $y$-Richtung) ged\"ampft wird.
 \end{enumerate}

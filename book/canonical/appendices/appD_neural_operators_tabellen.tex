@@ -114,7 +114,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
   \label{tab:appD_28_katalog}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}p{2.9cm}lX@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}lX@{}}
     \toprule
     \textbf{Aufgabe} & \textbf{Umfang} & \textbf{Begr\"undung und Pr\"ufgegenstand} \\
     \midrule
@@ -123,10 +123,10 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
     \texttt{C17R}, \texttt{CP1/A}, \texttt{CP1/B}, \texttt{CP2/1} & Klassisch & R\"aumliche CA-Muster (\texttt{C17R}) und direkte ODE-/Monte-Carlo-Studien besitzen keine surrogierten Zielgr\"o{\ss}en. \\
     \texttt{C05} (Hysterese) & Versuch & FNO sch\"atzt langsamen Verz\"ogerungsfaktor ($8/8$, $\Score_{\max}=0{,}003229$); Schaltung durch Nullstellensuche gepr\"uft. \\
     \texttt{C07} (Stiftpendel) & Versuch & Mittelpunkts-FNO-Hybrid ($12/12$, $\Score_{\max}=0{,}0696$); \texttt{Euler}-FNO scheitert ($0/12$); Stiftkontakt bleibt klassisch. \\
-    \texttt{C09} (Zweitankregelung) & Versuch & Hybrid korrigiert Euler-Takt ($10/10$, $\Score_{\max}=0{,}005211$, $134/160$ direkt, $26/160$ R\"uckfall); RK4 bleibt schneller ($0{,}891\unit{ms}$ vs.\ $6{,}656\unit{ms}$). \\
+    \texttt{C09}\newline(Zweitankregelung) & Versuch & Hybrid korrigiert Euler-Takt ($10/10$, $\Score_{\max}=0{,}005211$, $134/160$ direkt, $26/160$ R\"uckfall); RK4 bleibt schneller ($0{,}891\unit{ms}$ vs.\ $6{,}656\unit{ms}$). \\
     \texttt{C13} (Kranpuls) & Versuch & Kausales FNO auf linearer Pulsphase ($8/8$, $\Score_{\max}=1{,}04\cdot 10^{-7}$); gek\"urzter Kern f\"allt durch. \\
     \texttt{C15} (Clearance) & Versuch & Kausales FNO f\"ur Aufgabe~A ($6/6$, $\Score_{\max}=5{,}06\cdot 10^{-11}$); Parameteridentifikation~B bleibt klassisch. \\
-    \texttt{CP1/C} (Angeregte Saite) & Versuch & Volle Schicht besteht auf $8/8$ bekannten Mischungen ($\Score_{\max}=6{,}66\cdot 10^{-13}$); neue Frequenz $\omega=2{,}6\unit{rad/s}$ verfehlt mit $703{,}8\unit{mm}$ Sensorfehler ($96\,\%$ Feldfehler). \\
+    \texttt{CP1/C}\newline(Angeregte Saite) & Versuch & Volle Schicht besteht auf $8/8$ bekannten Mischungen ($\Score_{\max}=6{,}66\cdot 10^{-13}$); neue Frequenz $\omega=2{,}6\unit{rad/s}$ verfehlt mit $703{,}8\unit{mm}$ Sensorfehler ($96\,\%$ Feldfehler). \\
     \texttt{C18, C19R, CP2/2, CP2/3} & Im Buch & Detaillierte Auswertungen in Abschn.~\ref{sec:appD_c19r_c18} sowie \volref[Kap.~III.5]{III}{ch:III_5}, \volref[Kap.~III.7]{III}{ch:III_7} und \volref[Kap.~III.8]{III}{ch:III_8}. \\
     \bottomrule
   \end{tabularx}
@@ -226,10 +226,12 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
 \noindent
 \textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\texttt{target\_\allowbreak coverage} $= 0{,}90$, $\conformalq = 3{,}3302$ auf Seed~$2027$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\% = 16/23$ simultane Gesamtfeldabdeckung infolge endlicher Stichprobengr\"o{\ss}e $n_{\mathrm{cal}} = 19$ und des nicht-austauschbaren \texttt{ParameterHoldoutSplit}), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ \textbf{punktweise} Abdeckung ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} vs.\ \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
 
+\FloatBarrier
+\needspace{14\baselineskip}
 \subsection{Dokumentierte negative Resultate}
 \label{subsec:appD_negative_results}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
   \caption{Empirisch best\"atigte negative Resultate der SciML-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}).}
   \label{tab:appD_negative_results}
@@ -247,3 +249,4 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     \bottomrule
   \end{tabularx}
 \end{table}
+\FloatBarrier

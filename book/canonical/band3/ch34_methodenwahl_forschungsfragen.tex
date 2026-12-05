@@ -63,14 +63,14 @@ Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schne
   \caption{Systematische Methodenwahl-Landkarte \"uber Band~I--III. \textbf{A:} Klassische Simulationsverfahren nach Steifigkeit/Bindungen ($\kappa$, DAE-Index) vs.\ Kopplungsdichte und Ereignisstruktur. \textbf{B:} Modellreduktion, SciML und Regelung nach Anfragebudget ($\breakeven$) vs.\ OOD-Risiko und harten Sicherheitsanforderungen.}
   \label{fig:III_12}
 \end{figure}
+\FloatBarrier
 
 \abbref{fig:III_12} b\"undelt die gesamte Taxonomie des dreib\"andigen Werkes in zwei orthogonalen Entwurfsr\"aumen:
 \begin{itemize}
   \item \textbf{Teilbild~A (Klassische Solver):} Nichtsteife, dicht gekoppelte ODEs geh\"oren zu expliziten eingebetteten Runge--Kutta-Verfahren (\texttt{rk23}, \texttt{rk45} mit FSAL und \texttt{brentq}-Ereignis\-suche). Steife Systeme ($\kappa \gg 10^2$) und algebraische Bindungen verlangen L-stabile implizite L\"oser (\texttt{esdirk32}, \texttt{Radau~IIA}, \texttt{BDF}) oder geometrische Projektion (\texttt{RATTLE}, \texttt{IDAS}). Bei d\"unner Kopplung oder lokalen Zustandsereignissen treten explizite QSS1--4, DEVS/HyperTime bzw.\ \texttt{D2Q9-LBM} sowie bei gleichzeitiger Steifigkeit \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{LIQSS-BDF} und konservative/optimistische PDES-Kalender auf den Plan.
-  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, Kalman-Beobachter und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
+  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, \mbox{Kalman-Beobachter} und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
 \end{itemize}
 
-\FloatBarrier
 \needspace{12\baselineskip}
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
@@ -211,6 +211,7 @@ Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlsc
 \begin{enumerate}
   \item \textbf{Hochindex-DAEs und QSS/PDES-Kopplung:} W\"ahrend explizite und implizite QSS-Verfahren bei d\"unn gekoppelten ODEs (C09, C11, C12) brillieren, existieren f\"ur allgemeine hybride Index-2/3-DAEs (z.\,B.\ mechanische Kontakte mit simultaner Reibung \cite{halm2024impacts} oder FMI-3.0-Uhren \cite{vanommeslaeghe2025fmi}) bislang keine allgemein bewiesenen quantisierten Ereignisgarantien.
   \item \textbf{Langzeit- und OOD-Garantien f\"ur Neural Operators:} Trotz formaler universeller Approximationss\"atze auf Funktionenr\"aumen~\cite{kovachki2023neuralop,berner2026funcspace} zeigen unsere Experimente ($19{,}67\times$ Rollout-Blowup, $160\,\%+$ OOD-Fehler, Verlust der Konformabdeckung von $99{,}51\,\%$ auf $85{,}44\,\%$), dass a-posteriori-Fehlerschranken ohne Austauschbarkeitsannahme~\cite{qiu2026residual,shikhman2026ood} f\"ur nichtlineare Zeit-PDEs offen bleiben.
+  \needspace{4\baselineskip}
   \item \textbf{R\"aumlich variable Materialgesetze in hybriden Operatoren:} Wie in \kapref{ch:III_8} gezeigt, zerf\"allt die Entkopplung von \texttt{ModalPhysicsOperator}, sobald Koeffizienten wie $d_u(x,y)$ ortsabh\"angig sind; ob gelernte duale Zeugen (\kapref{ch:III_9}) dort die Kosten klassischer Mehrgitterl\"oser dauerhaft unterbieten, ist eine offene Frage.
   \item \textbf{Automatische Lookahead-Bestimmung in PDES und Mixed-Precision-Hardware:} Wie Dravins u.\,a.~\cite{dravins2026mixed} belegen, h\"angen Laufzeit-Pareto-Fronten empfindlich von Speicherbandbreite, Cache-Hierarchie und Rechengenauigkeit der Zielplattform ab; zudem ist auf 2-Kern-/4-SMT-Systemen der Overhead feink\"orniger QSS-Migration rasch dominant.
   \item \textbf{Authentizit\"atsl\"ucken historischer Daten:} Bei ARGESIM~C18 (\kapref{ch:III_7}) bleiben die originalen 100-Hz-Rohdaten verschollen; eine Re-Validierung auf Prim\"ardaten bleibt ausdr\"ucklich vorbehalten.
@@ -238,7 +239,7 @@ Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Mit diesem Kapitel schlie{\ss}t Band~III --- Anwendungen, Vergleichsstudien, Scientific Machine Learning und Regelung --- sowie das dreib\"andige Gesamtwerk. Von den Erhaltungss\"atzen und Einschrittverfahren (Band~I) \"uber die saubere Solverarchitektur, Ereigniskalender, QSS/PDES und Hochleistungsimplementierung (Band~II) bis zu den ARGESIM-Benchmarks, Neural Operators, POD-ROM, Kalman-Sch\"atzern und Offset-free MPC (Band~III) liegt ein durchg\"angig verifizierter, reproduzierbarer Methodenkasten vor.
+Mit diesem Kapitel schlie{\ss}t Band~III --- Anwendungen, Vergleichsstudien, Scientific Machine Learning und Regelung --- sowie das dreib\"andige Gesamtwerk. Von den Erhaltungss\"atzen und Einschrittverfahren (Band~I) \"uber die saubere Solverarchitektur, Ereigniskalender, \mbox{QSS}/PDES und Hochleistungsimplementierung (Band~II) bis zu den ARGESIM-Benchmarks, Neural Operators, POD-ROM, Kalman-Sch\"atzern und Offset-free MPC (Band~III) liegt ein durchg\"angig verifizierter, reproduzierbarer Methodenkasten vor.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
 

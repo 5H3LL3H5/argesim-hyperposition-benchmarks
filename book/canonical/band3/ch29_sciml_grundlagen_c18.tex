@@ -222,10 +222,10 @@ Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckag
 \end{enumerate}
 \end{algorithmus}
 
-\needspace{15\baselineskip}
+\Needspace{8\baselineskip}
 Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{argesim\_\allowbreak benchmarks} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden. Die Ausf\"uhrung ben\"otigt \texttt{numpy} und \texttt{torch} (via \texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312}); w\"ahrend \texttt{run\_c18\_tasks} Muskel~1 und Muskel~2 trennt, illustriert der zweite Teil \texttt{ChronologicalGroupSplit} f\"ur einzelne Zeitreihen.\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Leckagefreie C18-Identifikation (Muskel~1 vs.\ Muskel~2) und eigenst\"andige Split-Diagnose (\texttt{argesim\_benchmarks}).}]
+\begin{lstlisting}[language=Python,lineskip=-0.6pt,aboveskip=4pt,belowskip=4pt,caption={Leckagefreie C18-Identifikation (Muskel~1 vs.\ Muskel~2) und eigenst\"andige Split-Diagnose (\texttt{argesim\_benchmarks}).}]
 from argesim_benchmarks.models.c18_nonlinear_identification import (
     c18_digitized_data,
     run_c18_tasks,
@@ -326,9 +326,11 @@ In diesem Kapitel haben wir klassische ARX-Identifikation mit Householder-QR, st
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.7]
 
+\needspace{5\baselineskip}
 \begin{aufgabe}[Basis]{ARX-Normalgleichung und Ridge-Regularisierung}
 \label{ex:III_7_1}
-F\"ur ein System liegen f\"ur $n = 0, 1, 2, 3$ die Messwerte $u = (0,\, 1,\, 1,\, 2)$ und $y = (0,\, 0{,}5,\, 1{,}2,\, 2{,}1)$ vor. Stellen Sie f\"ur das Modell $\hat{y}_n = a_1 y_{n-1} + b_0 u_n$ ($n = 1, 2, 3$) die Designmatrix $\mat{\Phi}$, das System $\mat{\Phi}\transpose\mat{\Phi}\paramvec = \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}$ sowie die L\"osung $\paramvec = (a_1, b_0)\transpose$ f\"ur $\lambda = 0$ exakt auf. Berechnen Sie anschlie{\ss}end den freien Rollout $\hat{y}_1, \hat{y}_2, \hat{y}_3$ ausgehend von $\hat{y}_0 = 0$.
+{\interlinepenalty=10000
+F\"ur ein System liegen f\"ur $n = 0, 1, 2, 3$ die Messwerte $u = (0,\, 1,\, 1,\, 2)$ und $y = (0,\, 0{,}5,\, 1{,}2,\, 2{,}1)$ vor. Stellen Sie f\"ur das Modell $\hat{y}_n = a_1 y_{n-1} + b_0 u_n$ ($n = 1, 2, 3$) die \mbox{Designmatrix} $\mat{\Phi}$, das System $\mat{\Phi}\transpose\mat{\Phi}\paramvec = \mat{\Phi}\transpose\statevec{y}_{\mathrm{tgt}}$ sowie die L\"osung $\paramvec = (a_1, b_0)\transpose$ f\"ur $\lambda = 0$ exakt auf. Berechnen Sie anschlie{\ss}end den freien Rollout $\hat{y}_1, \hat{y}_2, \hat{y}_3$ ausgehend von $\hat{y}_0 = 0$.\par}
 \loesungsverweis{sol:III_7_1}
 \end{aufgabe}
 

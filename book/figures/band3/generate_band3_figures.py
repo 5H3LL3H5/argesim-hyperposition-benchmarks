@@ -1098,7 +1098,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     from matplotlib.patches import Rectangle
     from matplotlib.ticker import FixedFormatter, FixedLocator, NullLocator
 
-    ax_ins = ax_b.inset_axes([0.13, 0.56, 0.43, 0.40])
+    ax_ins = ax_b.inset_axes([0.18, 0.56, 0.35, 0.40])
     ax_ins.set_xscale("log")
     ax_ins.set_yscale("log")
     ax_ins.set_xlim(0.28, 1.25)
@@ -1168,7 +1168,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_b.annotate(
         "",
         xy=(0.28, 0.265),
-        xytext=(0.13 + 0.43, 0.56 + 0.40),
+        xytext=(0.18 + 0.35, 0.56 + 0.40),
         xycoords="data",
         textcoords=ax_b.transAxes,
         arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.65, "ls": ":"},
@@ -1177,7 +1177,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_b.annotate(
         "",
         xy=(0.28, 0.148),
-        xytext=(0.13 + 0.43, 0.56),
+        xytext=(0.18 + 0.35, 0.56),
         xycoords="data",
         textcoords=ax_b.transAxes,
         arrowprops={"arrowstyle": "-", "color": PALETTE["slate"], "lw": 0.65, "ls": ":"},

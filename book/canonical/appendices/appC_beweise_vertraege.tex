@@ -377,11 +377,12 @@ Bei Unstetigkeiten von $\statevec{p}$ an hybriden Reset-Zeiten $t_j$ mit stetige
 \end{satzbox}
 
 \begin{proof}
-Setze die absolut stetige Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$ fast \"uberall. Da $\statevec{p}$ stetig und st\"uckweise $C^1$-glatt (bzw.\ absolut stetig) ist, entfallen innere Sprungterme an den Knoten $t_j$, sodass der Hauptsatz der Differential- und Integralrechnung f\"ur absolut stetige Funktionen gilt: Integration von $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt (da die Verbindungsstrecke zwischen $\statevec{p}(s)$ und $\statevec{x}(s)$ nach Konvexit\"at in $\Omega$ liegt) mit Dreiecks- und Lipschitz-Ungleichung die Integralgleichung
+{\widowpenalty=10000\predisplaypenalty=10000
+Setze die absolut stetige Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$ fast \"uberall. Da $\statevec{p}$ stetig und st\"uckweise $C^1$-glatt (bzw.\ absolut stetig) ist, entfallen innere Sprungterme an den Knoten $t_j$, sodass der Hauptsatz der Differential- und Integralrechnung f\"ur absolut stetige Funktionen gilt: Integration von $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt (da die Verbindungsstrecke zwischen $\statevec{p}(s)$ und $\statevec{x}(s)$ nach \mbox{Konvexit\"at} in $\Omega$ liegt) mit Dreiecks- und Lipschitz-Ungleichung die Integralgleichung
 \[
   \norm{\statevec{e}(t)} \le \norm{\statevec{e}(0)} + \int_0^t \bigl(L\norm{\statevec{e}(s)} + d\bigr)\dd s
   \le e_0 + d t + L\int_0^t \norm{\statevec{e}(s)}\dd s.
-\]
+\]}
 F\"ur $L = 0$ entf\"allt der Integralterm und es steht sofort $\norm{\statevec{e}(t)} \le e_0 + dt$. F\"ur $L > 0$ setze $u(t) = \int_0^t \norm{\statevec{e}(s)}\dd s$, sodass $u'(t) = \norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ mit $u(0) = 0$ gilt. Multiplikation mit dem integrierenden Faktor $\mathrm{e}^{-Lt}$ ergibt
 \[
   \dderiv{}{t}\bigl(\mathrm{e}^{-Lt} u(t)\bigr) = \mathrm{e}^{-Lt}\bigl(u'(t) - L u(t)\bigr) \le \mathrm{e}^{-Lt}(e_0 + dt).

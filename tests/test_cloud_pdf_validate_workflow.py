@@ -271,6 +271,16 @@ class CloudPdfWorkflowYamlTests(unittest.TestCase):
             if "run" in step:
                 self.assertNotIn("${{ inputs.", step["run"])
                 self.assertNotIn("${{ github.event.inputs.", step["run"])
+        wf_text = WORKFLOW_PATH.read_text(encoding="ascii")
+        for token in (
+            "INPUT_GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}",
+            "GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}",
+            "VALIDATOR_CHECKOUT_SHA: ${{ steps.validate.outputs.validator_checkout_sha }}",
+            "MAIN_SHA: ${{ steps.validate.outputs.main_sha }}",
+            "GITHUB_RUN_ID: ${{ github.run_id }}",
+            "GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}",
+        ):
+            self.assertIn(token, wf_text)
 
 
 class ValidateCloudPdfRequestUnitTests(unittest.TestCase):
@@ -487,6 +497,39 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
             self.assertEqual(out_map["build_volume"], "band1")
             self.assertEqual(out_map["volume"], "band1")
             self.assertEqual(out_map["workflow_sha"], main_sha)
+            self.assertEqual(out_map["validator_checkout_sha"], main_sha)
+            self.assertEqual(out_map["main_sha"], main_sha)
+
+            # Matching INPUT_GITHUB_WORKFLOW_SHA succeeds; mismatching fails closed.
+            env_match = {
+                **base_env,
+                "INPUT_COMMIT_SHA": snap_sha,
+                "INPUT_SNAPSHOT_REF": "cloud/m9-snapshot-c147dc6",
+                "INPUT_VOLUME": "band1",
+                "INPUT_GITHUB_WORKFLOW_SHA": main_sha,
+            }
+            ok_wf = subprocess.run(
+                [sys.executable, str(VALIDATOR_PATH), "--repo-root", str(checkout)],
+                env=env_match,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(ok_wf.returncode, 0, msg=ok_wf.stderr)
+
+            env_mismatch = {
+                **env_match,
+                "INPUT_GITHUB_WORKFLOW_SHA": ancestor_sha,
+            }
+            bad_wf = subprocess.run(
+                [sys.executable, str(VALIDATOR_PATH), "--repo-root", str(checkout)],
+                env=env_mismatch,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(bad_wf.returncode, 0)
+            self.assertIn("GitHub workflow_sha", bad_wf.stderr)
 
             # Negative cases starting from a --depth=1 shallow Step 1 checkout:
             # verify_git_snapshot() must unshallow/fetch full DAG and reject

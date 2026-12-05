@@ -241,7 +241,7 @@ Betrachten wir eine schnelle R\"uckf\"uhrung $\tdot{x} = 1000\,(0{,}03 - q)\,\un
 
 Das folgende Python-Listing wendet \texttt{mliqss2}, \texttt{cheqss2} und die gemischte Partitionierung \texttt{liqss\_bdf} auf ein gekoppeltes steifes Zweizustandssystem mit explizitem Jacobi-Vertrag an.
 
-\needspace{16\baselineskip}
+\needspace{8\baselineskip}
 \begin{lstlisting}[language=Python,caption={Steife gekoppelte Integration mit \texttt{mliqss2}, \texttt{cheqss2} und \texttt{liqss\_bdf}.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
@@ -335,6 +335,8 @@ Steife R\"uckkopplungen erfordern implizite Quantisierung: \texttt{LIQSS} vermei
 Mit den Verfahren \texttt{CQSS1}, \texttt{BQSS1}, \texttt{LIQSS1}--\texttt{3}, \texttt{mLIQSS1}--\texttt{3}, \texttt{eLIQSS1}--\texttt{3}, \texttt{CheQSS1}--\texttt{3} sowie \texttt{LIQSS-BDF} steht nun das vollst\"andige Spektrum der $19$ quantisierten L\"oser im Repository samt ihren mathematischen G\"ultigkeitsgrenzen bereit. In allen bisher betrachteten QSS- und DES-Algorithmen entscheidet jedoch eine zentrale Datenstruktur \"uber den Verwaltungsaufwand pro Ereignis: der \emph{Ereigniskalender}. Ihm widmet sich das folgende \kapref{ch:II_9}.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.8]
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
 
 \begin{aufgabe}[Basis]{\texttt{QSS1} vs.\ \texttt{LIQSS1} am steifen R\"uckkopplungsglied}
 \label{ex:II_8_1}
@@ -346,7 +348,7 @@ Betrachten Sie $\tdot{x} = 500\,(0{,}02 - q)$ mit $x(0) = q(0) = 0$ und Quantum 
 \loesungsverweis[II]{sol:II_8_1}
 \end{aufgabe}
 
-\needspace{11\baselineskip}
+\needspace{7\baselineskip}
 \begin{aufgabe}[Basis]{Zellwahl-Vergleich f\"ur \texttt{CQSS1}, \texttt{BQSS1} und relatives \texttt{QSS1}}
 \label{ex:II_8_2}
 F\"ur $\tdot{x} = -2\,q$ mit Startwert $x(0) = 50$ und Quantum $\dq = 5$ bestimmen Sie jeweils den ersten gemeldeten Wert $q_0$ sowie den ersten Ereigniszeitpunkt $t_1$ und Zustand $x(t_1)$ f\"ur:
@@ -373,6 +375,7 @@ Betrachten Sie das gedrehte System $\tdot{\statevec{x}} = \mat{A}\statevec{x}$ m
 F\"ur $\tdot{x} = a_{11}\,q + u_0$ ($a_{11} \le 0$, konstantes $u_0$) mit Differenzpolynom $p(t) = x(t) - q(t)$ soll im positiven Fall ($d_0 = a_{11} x_0 + u_0 > 0$) eine N\"aherung zweiter Ordnung ($p = 2$) mit \texttt{eLIQSS2} bzw.\ \texttt{CheQSS2} (mit Polynom $q(t) = q_0 + q_1 t$ vom Grad h\"ochstens~$1$) konstruiert werden.
 \begin{enumerate}[label=\alph*)]
   \item Zeigen Sie durch zweimaliges Ableiten von $p(t) = x(t) - q(t)$ und Einsetzen von $\tdot{x} = a_{11} q + u_0$, dass das Differenzpolynom wegen $q'' \equiv 0$ die Gleichung $\tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x}$ bzw.\ am Endpunkt die quadratische Horizontgleichung aus \texttt{advanced\_qss.py} erf\"ullt.
+  \needspace{5\baselineskip}
   \item Pr\"ufen Sie f\"ur $\chebpoly{2}(2s-1) = 8s^2 - 8s + 1$ und $(2s-1)^2 = 4s^2 - 4s + 1$ die Randwerte $s \in \{0, 1/2, 1\}$ und erkl\"aren Sie, warum bei $a_{11} = 0$ und konstantem $u_0$ ($x'' = 0$) kein endlicher Kr\"ummungshorizont existiert, w\"ahrend f\"ur eine lokal quadratische Bahn mit $a_{11} = 0$ und $x'' \neq 0$ \texttt{CheQSS2} einen um den Faktor $\sqrt{2}$ l\"angeren Segmenthorizont als \texttt{eLIQSS2} erreicht.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_8_4}

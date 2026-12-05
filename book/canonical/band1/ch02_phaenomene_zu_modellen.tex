@@ -361,7 +361,7 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
   \item \textbf{Systemgrenze und Kontrollvolumen festlegen:} Innenraum und Umgebung sauber trennen; positive Koordinaten- und Z\"ahlpfeilrichtungen eindeutig zeichnen.
   \item \textbf{Bilanzgr\"o{\ss}en identifizieren:} Alle Speichergr\"o{\ss}en (Masse, Impuls, Ladung, Stoffmenge, Energie) benennen und \glref{eq:I_2_allg_bilanz} anschreiben.
   \item \textbf{Konstitutive Gesetze einsetzen:} Fl\"usse und Kr\"afte durch Zustandsgr\"o{\ss}en ausdr\"ucken; Vorzeichen anhand r\"ucktreibender oder dissipativer Wirkung pr\"ufen.
-  \item \textbf{Gleichungsstruktur pr\"ufen:} Lassen sich alle algebraischen Bindungen eindeutig aufl\"osen? Falls ja: explizite ODE $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$; falls nein: DAE-Residualform $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero$ beibehalten.
+  \item \textbf{Gleichungsstruktur pr\"ufen:} Lassen sich alle algebraischen Bindungen eindeutig aufl\"osen? Falls ja: explizite ODE $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$; falls nein: DAE-Residualform ${\relpenalty=10000 \statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero}$ beibehalten.
   \item \textbf{Anfangs- und Randbedingungen bestimmen:} Bei DAEs algebraische Konsistenz am Start und nach Schaltvorg\"angen (\glref{eq:I_2_rc_stromsprung}) erzwingen.
   \item \textbf{Dimensions- und Vorzeichenprobe:} Jeden Term auf identische SI-Einheit pr\"ufen und ein Gleichgewicht ($\tdot{\statevec{y}} = \zero$) durch Einsetzen verifizieren.
 \end{enumerate}
@@ -529,11 +529,15 @@ Jedes dynamische Modell entsteht aus zwei sauber getrennten Bausteinen: einer un
 \subsection*{Zusammenfassung}
 Physikalische Modelle aus Mechanik, Elektrotechnik, Chemie und Thermodynamik entstehen nach einem einheitlichen Bauplan aus Erhaltungsgleichungen (\glref{eq:I_2_allg_bilanz}) und konstitutiven Gesetzen. Je nachdem, ob algebraische Nebenbedingungen aufgel\"ost werden k\"onnen, f\"uhrt dies auf ODEs oder DAEs. Erhaltungsgr\"o{\ss}en (wie $E$ bei LB-01 oder die Atombilanz bei C01) sowie station\"are Gleichgewichte liefern scharfe, vom Solver unabh\"angige Verifikationsproben.
 
+\needspace{6\baselineskip}
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.2]
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
 
+\needspace{5\baselineskip}
 \begin{aufgabe}[Basis]{Thermische Energiebilanz eines Heizstabs}
 \label{ex:I_2_1}
-Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\unit{J/K}$ und einen W\"arme\"ubergangswiderstand $R_{\mathrm{th}} = 2{,}0\unit{K/W}$ zur Umgebung. Ab $t = 0\unit{s}$ wird er bei Umgebungstemperatur ($\theta(0) = \Ttemp(0) - \Ttemp_{\mathrm{Umg}} = 0\unit{K}$) mit konstanter elektrischer Leistung $P_{\mathrm{zu}} = 15\unit{W}$ beheizt.
+Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\unit{J/K}$ und einen W\"arme\"ubergangswiderstand $R_{\mathrm{th}} = 2{,}0\unit{K/W}$ zur Umgebung. Ab $t = 0\unit{s}$ wird er bei \mbox{Umgebungstemperatur} ($\theta(0) = \Ttemp(0) - \Ttemp_{\mathrm{Umg}} = 0\unit{K}$) mit konstanter elektrischer Leistung $P_{\mathrm{zu}} = 15\unit{W}$ beheizt.
 \begin{enumerate}[label=\alph*)]
   \item Stellen Sie die Differentialgleichung f\"ur den Temperatur\"uberschuss $\theta(t)$ auf und pr\"ufen Sie alle Einheiten.
   \item Berechnen Sie ohne Integration der ODE die anf\"angliche Aufheizrate $\tdot{\theta}(0)$, die thermische Zeitkonstante $\tau_{\mathrm{th}}$ und den station\"aren End\"uberschuss $\theta^\ast$ f\"ur $t \to \infty$.
@@ -563,7 +567,7 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \loesungsverweis{sol:I_2_3}
 \end{aufgabe}
 
-\needspace{12\baselineskip}
+\needspace{8\baselineskip}
 \begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim \mbox{C01-Benchmark}}
 \label{ex:I_2_4}
 Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).

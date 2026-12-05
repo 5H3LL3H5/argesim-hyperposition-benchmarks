@@ -696,9 +696,9 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[DARK_GREEN, DARK_PURPLE, DARK_PURPLE], s=65, zorder=6)
     ax_c.text(-2.5, 0.45, "steif", fontsize=16.5, fontweight="bold", color=DARK_GREEN, ha="center",
               bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
-    ax_c.text(-1.55, 2.40, "oszill.", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="center", va="center",
+    ax_c.text(-1.38, 2.70, "oszill.", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="center", va="center",
               bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
-    ax_c.annotate("", xy=(-0.47, 2.22), xytext=(-1.12, 2.36), arrowprops={"arrowstyle": "->", "color": DARK_PURPLE, "lw": 2.0})
+    ax_c.annotate("", xy=(-0.47, 2.22), xytext=(-1.02, 2.64), arrowprops={"arrowstyle": "->", "color": DARK_PURPLE, "lw": 2.0})
     ax_c.set_xlim(-3.4, 0.6)
     ax_c.set_ylim(-3.2, 3.2)
     ax_c.set_xlabel("$\\mathrm{Re}(z)$", fontsize=16.0)

@@ -142,7 +142,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
     \emph{Teil~B (10-Zustands-R\"auber-Beute-Kette):} F\"unf gekoppelte Lotka--Volterra-Paare $(x_i, z_i)$ auf $t \in [0, 100]$, Auswertung der 10 Endwerte bei $t=100$.
     \emph{Teil~C (angeregte Saite):} $\partial_{tt} u = c^2 \partial_{xx} u$ auf $x \in [0, L]$ ($L = 10\unit{m}$, \mbox{$N_x = 800$~Intervalle}), fest bei $x=0$, Randantrieb $u(L,t) = \mathrm{e}^{-0{,}2t}\sin(t)$, Sensoren bei $0{,}1L \dots 0{,}9L$ bis $T = 30\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Bei Teil~A sind L\"aufe unabh\"angig; bei Teil~C erzeugen Teilgebietsgrenzen Datenaustausch und Gleitkomma-Assoziativit\"atsdifferenzen. Vergleich von seriellem RK4 gegen zerlegte Rechnung sowie \texttt{DOP853} f\"ur Teil~B.
-  \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C} (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} describe CP1};\\ \texttt{python3 -m \mbox{argesim\_benchmarks.cli} run CP1 B-validate}).\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
+  \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli describe CP1}};\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run CP1 B-validate}}.\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
 \end{itemize}
 
 \subsection{A.2 \textperiodcentered\ C01 \textperiodcentered\ Lithiumcluster unter Elektronenbeschuss}
@@ -179,7 +179,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Ein schneller Zustand $y_1$ relaxiert mit Zeitkonstante $1/a \approx 0{,}370\,\mu\unit{s}$ gegen das bewegte Ziel von $y_2$ und l\"ost gerichtete Schaltungen mit Hysterese aus.
   \item \textbf{Gleichungen und Parameter:} $\tdot{y}_1 = a(y_2 + c_2 - y_1)$, $\tdot{y}_2 = b(c_4 - y_2)$ (\glref{eq:III_2_c05}) mit $a = 2{,}7\cdot 10^6\unit{s}^{-1}$, $b = 3{,}5651205\unit{s}^{-1}$, Anfangszustand $(4{,}2;\, 0{,}3)$, Schwellen $5{,}8 / 2{,}5$ sowie Moduspaaren $(c_2, c_4) = (0{,}4;\, 5{,}5)$ bzw.\ $(-0{,}3;\, 2{,}73)$ in \texttt{c05\_\allowbreak two\_\allowbreak state.py} (\volref[Kap.~III.2]{III}{subsec:III_2_c05}).
   \item \textbf{H\"artefall und Methodenvergleich:} Explizites Euler ist auf $h \le 2/a = 0{,}7407\,\mu\unit{s}$ begrenzt, \texttt{dop54} ben\"otigt $2{,}86\cdot 10^6$ Schritte \"uber $3{,}5\unit{s}$. Exakte st\"uckweise L\"osung plus Bisektion liefert Referenzschaltzeiten ($t_1 = 1{,}108306\unit{s}$, $t_2 = 2{,}129685\unit{s}$, $t_3 = 3{,}054153\unit{s}$).
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{C}, \texttt{D}, \texttt{simulate}, \texttt{validate} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C05 validate}). Standardreferenz: 5~Schaltungen (Aufgabe~D: 62~Schaltungen; $3{,}5$-s-Fenster: 3~Schaltungen). \textbf{456-Matrix:} \textbf{0 von 57} Einstellungen bestehen; erst implizite L\"oser (\texttt{Radau}, \texttt{ESDIRK32}, \texttt{BDF}) mit Ereignissteuerung bestehen in der 138er-Steifigkeitsstudie.
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{C}, \texttt{D}, \texttt{simulate}, \texttt{validate}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C05 validate}}. Standardreferenz: 5~Schaltungen (Aufgabe~D: 62~Schaltungen; $3{,}5$-s-Fenster: 3~Schaltungen). \textbf{456-Matrix:} \textbf{0 von 57} Einstellungen bestehen; erst implizite L\"oser (\texttt{Radau}, \texttt{ESDIRK32}, \texttt{BDF}) mit Ereignissteuerung bestehen in der 138er-Steifigkeitsstudie.
 \end{itemize}
 
 \subsection{A.5 \textperiodcentered\ C07 \textperiodcentered\ Stiftpendel}
@@ -199,7 +199,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Ph\"anomen und Leitfrage:} Zwei gekoppelte zylindrische Tanks werden \"uber einen zeitdiskreten Fuzzy-Regler (Sample-and-Hold im Takt $T_{\mathrm{ab}}$) auf Sollpegel geregelt.
   \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t = 0{,}0154\unit{m^2}$, Ausflusskonstanten $k_{12}, k_a$, Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}) und Linearisierungs-Abtastgrenze $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Taktverz\"ogerung, Fehlervorzeichen und Einheitenwechsel ($\unit{cm}$ vs.\ $\unit{m}$) verzerren das Langzeitplateau ($53{,}585\unit{cm}$ vs.\ $41{,}916\unit{cm}$ im Fenster $54\,000$--$56\,000\unit{s}$). Kontrolle durch \texttt{DOP853} mit identisch \mbox{abgetastetem Regler.}
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{run}, \texttt{validate} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C09 validate}). Im 16-Takt-Fenster bestehen \textbf{46 von 57} Einstellungen.
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{run}, \texttt{validate} (\texttt{python3}~\texttt{-m} \mbox{\texttt{argesim\_benchmarks.cli}} \texttt{run C09 validate}). Im 16-Takt-Fenster bestehen \textbf{46 von 57} Einstellungen.
 \end{itemize}
 
 \subsection{A.7 \textperiodcentered\ C11 \textperiodcentered\ SCARA-Roboter mit strombegrenzten Antrieben}
@@ -208,7 +208,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Ein dreiachsiger SCARA-Manipulator wird durch strombegrenzte Antriebe gef\"uhrt; wann greift die S\"attigung $\sat(\statevec{u})$ in die Gelenkbewegung ein?
   \item \textbf{Gleichungen und Parameter:} Neun Zust\"ande (Gelenkwinkel $\statevec{q} \in \R^3$, Geschwindigkeiten $\tdot{\statevec{q}} \in \R^3$, Antriebsstr\"ome bzw.\ Reglerzust\"ande $\statevec{i} \in \R^3$) gem\"a{\ss} \glref{eq:III_2_c11} mit nichtlinearer Tr\"agheitsmatrix $\mat{M}(\statevec{q})$ und Motorkonstanten $L_{\mathrm{mot}}, R_{\mathrm{mot}}, \mat{K}_e$.
-  \item \textbf{H\"artefall und Methodenvergleich:} Ein zul\"assiger Endstrom garantiert noch keine korrekte S\"attigungsflanke im Intervall. Gegenprobe mit SciPy \texttt{Radau} auf identischer rechter Seite.
+  \item {\widowpenalty=10000\textbf{H\"artefall und Methodenvergleich:} Ein zul\"assiger Endstrom garantiert noch keine korrekte S\"attigungsflanke im Intervall. Gegenprobe mit SciPy \texttt{Radau} auf identischer rechter~Seite.\par}
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C}, \texttt{main} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C11 main}). Im $0{,}1$-ms-Matrixtest bestehen \textbf{49 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $52/57$).
 \end{itemize}
 
@@ -246,7 +246,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \label{bm:C17R}\label{sec:appB_A11}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen Kontaktregeln aus.
+  \item {\interlinepenalty=10000\textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen \mbox{Kontaktregeln}~aus.\par}
   \item \textbf{Gleichungen und Parameter:} Kontinuierliches SIR-System \glref{eq:III_2_c17r} ($S + I + R = N = 10\,000$) mit exakter Kalibrierung $\gamma = -(c/N)\ln(1 - \alpha)$ und $\delta = -\ln(1 - \beta)$ gem\"a{\ss} \glref{eq:III_2_c17r_calib} gegen den diskreten Automaten.
   \item \textbf{H\"artefall und Methodenvergleich:} Einzelne CA-Realisierungen streuen stark und zeigen r\"aumliche Clusterbildung trotz identischer Gesamtinfektionsspitze.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{ca}, \texttt{compare}, \texttt{ode}, \texttt{task1} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C17R compare}). Status: \texttt{validated}.
@@ -349,8 +349,8 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Aus der normierten Muskelverdickung $u_n$ soll die Kraft $y_n$ auf einem $100$-Hz-Raster ($2\,000$ Werte, $t \in [0;\, 19{,}99]\unit{s}$) frei vorhergesagt werden.
-  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO. Die Referenz liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}. \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
-  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C18 all \mbox{--kwargs-json}} \verb|'{"use_digitized":true}'|). Status: \texttt{specified}.
+  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
+  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C18 all --kwargs-json}}\nobreak\ \verb|'{"use_digitized":true}'|.\\ Status: \texttt{specified}.
 \end{itemize}
 
 \subsection{A.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}
@@ -359,7 +359,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} F\"unf Stationen mit begrenzten Puffern, Transportstrecken und Nacharbeitsschleifen fertigen sechs Operationen; wie verteilen sich Durchlaufzeit und Auslastung?
   \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-Anlage (\texttt{c20\_\allowbreak complex\_\allowbreak production.py}), 360~L\"aufe \"uber drei Auftragsb\"ucher mit 36~Replay-Gegenproben. Werkst\"ucke in Nacharbeit bleiben im Systembestand und d\"urfen nicht doppelt gez\"ahlt werden.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{experiment}, \texttt{replication} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C20 replication}). Status: \texttt{implemented}.
+  \item \textbf{CLI und Validierung:} Aufgaben \texttt{experiment}, \texttt{replication}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C20 replication}}. Status: \texttt{implemented}.
 \end{itemize}
 
 \subsection{A.24 \textperiodcentered\ C22 \textperiodcentered\ Warteschlangen mit Sonderregeln}
@@ -368,6 +368,6 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Wartende Kunden wechseln zwischen Schlangen (\emph{jockeying}), brechen ab (\emph{reneging}) oder folgen Priorit\"atsklassen (\emph{classing}).
   \item \textbf{Modell und H\"artefall:} DEVS-Warteschlangensystem (\texttt{c22\_\allowbreak queuing\_\allowbreak policies.py}); Kundenidentit\"at und kumulierte Wartezeit m\"ussen beim Schlangenwechsel erhalten bleiben, abgebrochene Kunden erhalten ein eigenes Abgangskonto.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{basic}, \texttt{classing}, \texttt{jockeying}, \texttt{reneging} (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} run C22 jockeying}). Status: \texttt{validated}.
+  \item \textbf{CLI und Validierung:} Aufgaben \texttt{basic}, \texttt{classing}, \texttt{jockeying}, \texttt{reneging}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C22 jockeying}}. Status: \texttt{validated}.
 \end{itemize}
 \endgroup

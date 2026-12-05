@@ -402,7 +402,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         title_de="LB-09: ARGESIM-Benchmarkfamilie (C01-C22, CP1-CP2 Gesamt\u00fcbersicht)",
         subtitle_de="24 Benchmarks: 15 validated, 8 implemented, 1 specified | Score S<=1 & Evidenzgatter",
         related_equation="eq:III_12_score",
-        band1_anchors="Kap. I.1, I.2, I.10, Anh. A",
+        band1_anchors="Kap. I.1, I.2, I.10, Anh.\u00a0A",
         band1_cards=(
             ("1-2 Ph\u00e4nomen & Skizze", "Alle 24 Probleme (ODE, DAE, Hybrid, PDE, DES, Stochastik, SciML)."),
             ("3-4 Annahmen & Gesetze", "Verifikation vs Validierung, Erhaltungs- & Ressourcenbilanzen."),
@@ -717,7 +717,8 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         )
         ax.add_patch(arrow)
         xm = 0.5 * (x_start + x_end)
-        pill_w = min(0.056, max(0.044, 0.0076 * len(label) + 0.011))
+        pill_fs = 5.4 if len(label) >= 5 else 6.2
+        pill_w = min(0.058, max(0.046, 0.0068 * len(label) + 0.015))
         _draw_box(
             ax,
             xm - pill_w / 2.0,
@@ -735,7 +736,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             0.603,
             label,
             transform=ax.transAxes,
-            fontsize=6.2,
+            fontsize=pill_fs,
             fontweight="bold",
             color=PALETTE["navy"],
             ha="center",
@@ -841,7 +842,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     for word in spec.variants_note.split():
         wlen = _visual_len(word)
         add_len = wlen if not cur_words else wlen + 1
-        if cur_words and cur_len + add_len > 90:
+        if cur_words and cur_len + add_len > 100:
             lines_var.append(" ".join(cur_words))
             cur_words = [word]
             cur_len = wlen

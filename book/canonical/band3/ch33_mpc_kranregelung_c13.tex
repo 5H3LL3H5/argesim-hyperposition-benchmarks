@@ -167,7 +167,7 @@ Zwei methodische Abgrenzungen der Referenzimplementierung (\texttt{build\_\allow
 
 Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrogatregelung: Erh\"alt ein Surrogat-MPC ein falsches Lastmodell ($3\times m_l$), regt seine Fehlanpassung zusammen mit dem Lastpuls bei $t \in [12, 13]\,\unit{s}$ den Pendelwinkel bis zum \"Uberschwingen auf $2{,}163\,\unit{rad}$ ($124^\circ$!) und einen Positionsversatz von $6{,}601\,\unit{m}$ an. Die Residuenschwelle~\eqref{eq:III_11_surrogate_guard} l\"ost im gezeigten Lauf die Umschaltung auf \texttt{C13OffsetFreeMPC} aus ($217$ Fallback-Takte im R\"uckfallbetrieb einschlie{\ss}lich des Umschalttakts); der beobachtete maximale Pendelwinkel betr\"agt $0{,}210\,\unit{rad}$ ($0{,}01006\,\unit{m}$ Offset).
 
-\begin{figure}[hbp]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=0.92\linewidth]{../../figures/band3/fig_III_11_mpc_c13_crane.pdf}
   \caption{Geschlossene Kranregelung an ARGESIM~C13 aus \texttt{m4\_mpc\_crane\_study.json}. \textbf{A:} Katzenposition $\cartx(t)$ unter konstanter St\"orkraft $f_d = -40\,\unit{N}$ ab $t = 8\,\unit{s}$: Standard-MPC verharrt mit $0{,}495\,\unit{m}$ bleibender Regelabweichung, w\"ahrend Offset-free MPC auf $0{,}002\,\unit{m}$ ausregelt. \textbf{B:} Lastpendelwinkel $\swayalpha(t)$ bei $3\times$-Lastfehlanpassung: Ungesichertes Surrogat-MPC destabilisiert das Pendel bis $2{,}163\,\unit{rad}$, mit Residuen-W\"achter betr\"agt das beobachtete Maximum $\max\abs{\swayalpha} = 0{,}210\,\unit{rad}$ (gegen\"uber \texttt{LQR-AntiSway} mit $\max\abs{\swayalpha} = 0{,}228\,\unit{rad}$ und Positions-RMSE $0{,}721\,\unit{m}$). Die gr\"une Schattierung markiert den Lastpuls $f_d = -120\,\unit{N}$ f\"ur $12 \le t < 13\,\unit{s}$.}
@@ -175,7 +175,6 @@ Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrog
 \end{figure}
 
 \bookfigure[0.88]{../../figures/common/fig_LB_05_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-05 (Kran mit pendelnder Last / ARGESIM~C13): Von der Euler--Lagrange-Herleitung, Linearisierung und Seil-DAE in Band~I \"uber zustandslose 5D-Vertr\"age, ZOH-Ereignisse und QSS-Pr\"ufung in Band~II bis zur PBH-Beobachtbarkeit (\kapref{ch:III_10}) und Offset-free MPC (\kapref{ch:III_11}).}{fig:LB_05_map}
-\FloatBarrier
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
@@ -191,6 +190,7 @@ Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrog
   \statevec{x}_0 = \begin{pmatrix} -1 \\ 0 \end{pmatrix}, \qquad
   \statevec{x}_{\mathrm{ref}} = \zero.
 \]
+\FloatBarrier
 Mit $\horizonN = 2$, $\qmat = \mathrm{diag}(10, 1)$, $\pterm = \qmat$ und $\rmat = 0{,}1$ berechnen wir $\mat{\Phi}$ und $\mat{\Gamma}$ nach~\eqref{eq:III_11_stacked}:
 \[
   \mat{\Phi} = \begin{pmatrix} \mat{A} \\ \mat{A}^2 \end{pmatrix}
@@ -249,7 +249,7 @@ woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero
 \end{enumerate}
 \end{algorithmus}
 
-\begin{lstlisting}[language=Python,caption={Geschlossener C13-Vergleich von LQR, Standard-MPC, Offset-free MPC und Surrogat-Fallback.}]
+\begin{lstlisting}[language=Python,lineskip=-0.5pt,aboveskip=4pt,belowskip=4pt,caption={Geschlossener C13-Vergleich von LQR, Standard-MPC, Offset-free MPC und Surrogat-Fallback.}]
 from argesim_benchmarks.solvers.control.crane_c13 import (
     C13AntiSwayLQR,
     C13OffsetFreeMPC,
@@ -283,7 +283,7 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
 \end{lstlisting}
 
 % =============================================================================
-\needspace{9\baselineskip}
+\needspace{6\baselineskip}
 \section{Experimentelle Validierung und negative Resultate}
 \label{sec:III_11_labor}
 % =============================================================================

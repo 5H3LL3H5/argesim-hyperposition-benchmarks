@@ -133,15 +133,13 @@ Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH-
 
 \abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Bei~C10 l\"asst sich diese Gleichzeitigkeit als gerichteter Ressourcen-Wartegraph \"uber $(t, m)$ denken: Nur solange der Mikroschritt $m$ Freigaben vor neuen Anforderungen anordnet, bleibt der Graph zyklenfrei. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
 
-\begin{figure}[hbp]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.92\linewidth]{../../figures/band3/fig_III_03_argesim_des_hybrid.pdf}
+  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_03_argesim_des_hybrid.pdf}
   \caption{Ereignisdiskrete und hybride Vergleichsergebnisse: C02: produktive L\"aufe auf geraden Palettenzahlen im dargestellten Sweep (oben links), C09 Fuzzy-Zweitankregelung (oben rechts), C10 Speisende Philosophen $P_0 \dots P_4$ (unten links) und C21 Dioden-Faltpunkt im hybriden DAE-Kontext (unten rechts).}
   \label{fig:III_03}
 \end{figure}
 
-\FloatBarrier
-\needspace{12\baselineskip}
 % ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_3_beispiele}
@@ -162,6 +160,7 @@ Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausfl
   Bei kleineren Abtastzeiten ($T_{\text{ab}} \le 1\,\text{s}$) bleibt der Regler weit innerhalb der Stabilit\"atsgrenze; bei $T_{\text{ab}} > 21{,}97\,\text{s}$ \"ubersteuert jeder Schaltzyklus.
 \end{enumerate}
 \end{rechenbeispiel}
+\FloatBarrier
 
 \begin{rechenbeispiel}[Gleichzeitigkeitskonflikt bei den Speisenden Philosophen C10]
 \label{bsp:III_3_c10}

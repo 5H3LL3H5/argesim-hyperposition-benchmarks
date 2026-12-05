@@ -24,7 +24,8 @@ Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwort
   \item \textbf{Modellschicht (\texttt{argesim\_benchmarks/\allowbreak models/}):} Beschreibt ausschlie{\ss}lich physikalische und mathematische Gesetze: Parameter, Anfangsbedingungen, Zeitintervall, Rechte-Seite-Funktionen $\statevec{f}(t, \statevec{y})$, algebraische Residuen $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}})$ sowie W\"achter- und Reset-Funktionen. Ein Modell kennt weder Schrittweiten noch Butcher-Tableaus oder Event-Heaps.
   \item \textbf{Solver-Kern (\texttt{argesim\_benchmarks/\allowbreak solvers/} und \texttt{nsa\_devs/}):} Stellt austauschbare numerische L\"oser (\texttt{euler}, \texttt{rk4}, \texttt{rk23}, \texttt{rk45}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4}, \texttt{liqss}, \texttt{rattle\_circle\_step}, \texttt{solve\_rattle\_pendulum}, \texttt{DesScheduler}) ohne Abh\"angigkeit von konkreten Anwendungsmodellen bereit. Im Kernpaket sind Null Drittanbieter-Bibliotheken erforderlich (reine Python-Standardbibliothek).
   \item \textbf{Hochleistungskerne (\texttt{argesim\_benchmarks/\allowbreak kernels/}):} Kapseln speicher- und laufzeitkritische C++20-Referenzkerne (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) hinter strikten Speicher- und Invarianzvertr\"agen.
-  \item \textbf{Experiment- und Verifikationsschicht} (\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{experiments}/}, \texttt{labs/}, \texttt{tests/}): Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren Messl\"aufen mit SHA-256-Spurverfolgung.
+  {\widowpenalty=10000\clubpenalty=10000
+  \item \textbf{Experiment- und Verifikationsschicht} (\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{experiments}/}, \texttt{labs/}, \texttt{tests/}): Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren \mbox{Messl\"aufen} mit SHA-256-Spurverfolgung.\par}
 \end{enumerate}
 
 Der einheitliche Einstiegspunkt \texttt{solve\_ivp(problem, method, options=..., defaults=...)} in \texttt{argesim\_benchmarks/runtime.py} entkoppelt beide Welten: \texttt{normalise\_solver\_name} l\"ost kanonische Namen und Aliase auf (z.\,B.\ \texttt{\textquotedbl{}eqss\textquotedbl{}} $\to$ \texttt{\textquotedbl{}eliqss1\textquotedbl{}}, \texttt{\textquotedbl{}liqss\_bdf\textquotedbl{}} $\to$ \texttt{\textquotedbl{}liqss-bdf\textquotedbl{}}), w\"ahrend \texttt{\_configured\_options} erlaubte Optionen streng pr\"uft und Tippfehler sofort mit \texttt{TypeError} abweist statt sie stillschweigend zu ignorieren. Kontinuierliche Segmentl\"aufe lassen sich \"uber \texttt{merge\_integration\_results} st\"uckweise zusammenf\"ugen, ohne Grenzpunkte doppelt zu z\"ahlen.
@@ -373,6 +374,7 @@ Eine Simulationsarchitektur trennt mathematisches Gesetz, numerischen L\"oser un
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum reicht es beim zustandslosen RHS-Vertrag nicht aus, nur die Zustandsdimensionen zu pr\"ufen, ohne die Invarianz unter abgelehnten Schritten zu verifizieren?
+  \needspace{3\baselineskip}
   \item Weshalb akzeptiert \texttt{InitialValueProblem.\_record\_step} einen Schritt erst, nachdem Fehlerkontrolle und Endlichkeitspr\"ufung bestanden sind, statt den Hybrid-Beobachter innerhalb der Stufenberechnung aufzurufen?
   \item Welchen technischen Zweck erf\"ullt das globale \"Uberladen von \texttt{operator new} innerhalb von \texttt{rhs\_vertrag.cpp}?
 \end{enumerate}

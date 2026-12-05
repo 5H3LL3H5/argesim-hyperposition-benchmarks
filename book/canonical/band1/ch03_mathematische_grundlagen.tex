@@ -334,7 +334,7 @@ Zwei physikalisch v\"ollig verschiedene Wellen (etwa $k = 1$ und $k = 5$ auf ein
 \subsection{Messdaten, Fehlerma{\ss}e und lineare Regression (Kleinste Quadrate)}
 \label{subsubsec:I_3_kleinste_quadrate}
 
-Liegen mehrere Einzelabweichungen vor (etwa $1, 2, 2, 7, 8\,\mu\mathrm{m}$ in f\"unf L\"aufen), trennt man vier Kennzahlen: das arithmetische Mittel ($4{,}0\,\mu\mathrm{m}$), den Median ($2{,}0\,\mu\mathrm{m}$), das \textbf{quadratische Mittel (RMS)} $\sqrt{\frac{1}{5}(1^2+2^2+2^2+7^2+8^2)} = \sqrt{24{,}4} \approx 4{,}94\,\mu\mathrm{m}$ sowie das Maximum ($8\,\mu\mathrm{m}$). Soll ein Proportionalit\"atsfaktor $a$ in $y \approx a x$ an Datenpaare $(x_i, y_i)$ angepasst werden, minimiert man die Fehlerquadratsumme $J(a) = \sum_i (a x_i - y_i)^2$. Nullsetzen der Ableitung $J'(a) = 2\sum_i x_i(a x_i - y_i) = 0$ (bei $J''(a) = 2\sum_i x_i^2 > 0$) liefert eindeutig die Normalengleichung
+Liegen mehrere Einzelabweichungen vor (etwa $1, 2, 2, 7, 8\,\mu\mathrm{m}$ in f\"unf L\"aufen), trennt man vier Kennzahlen: das arithmetische Mittel ($4{,}0\,\mu\mathrm{m}$), den Median ($2{,}0\,\mu\mathrm{m}$), das \textbf{quadratische Mittel (RMS)} $\sqrt{\frac{1}{5}(1^2+2^2+2^2+7^2+8^2)} = \sqrt{24{,}4} \approx 4{,}94\,\mu\mathrm{m}$ sowie das Maximum ($8\,\mu\mathrm{m}$). Soll ein Proportionalit\"atsfaktor $a$ in $y \approx a x$ an Datenpaare $(x_i, y_i)$ angepasst werden, minimiert man die Fehlerquadratsumme $J(a) = \sum_i (a x_i - y_i)^2$. Nullsetzen der Ableitung ${\relpenalty=10000 J'(a) = 2\sum_i x_i(a x_i - y_i) = 0}$ (bei $J''(a) = 2\sum_i x_i^2 > 0$) liefert eindeutig die Normalengleichung
 \begin{equation}
   a = \frac{\sum_i x_i y_i}{\sum_i x_i^2}.
   \label{eq:I_3_least_squares}
@@ -471,7 +471,7 @@ Bei der numerischen Differentiation von $f(x) = \sin(x)$ an der Stelle $x_0 = 1{
 
 Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind: $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} dokumentiert exakt diesen Umschlagpunkt anhand der real ausgef\"uhrten Python-Messung.
 
-\begin{table}[hbp]
+\begin{table}[!htbp]
   \centering
   \caption{Gemessener Fehler bei numerischer Ableitung von $\sin(x)$ an $x_0 = 1{,}0$ in \texttt{binary64}: Minimum bei $h \approx 10^{-8}$ (Vorw\"arts) bzw.\ $h \approx 10^{-5}$ (Zentral) und anschlie{\ss}ender Anstieg durch Ausl\"oschung.}
   \label{tab:I_3_fd_crossover}
@@ -493,6 +493,7 @@ Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind:
 
 Bei $h = 10^{-16} < \macheps$ verschwindet $\mathrm{fl}(1 + 10^{-16}) - 1$ sogar vollst\"andig, sodass der Vorw\"artsquotient den Wert $0$ statt $\cos(1) \approx 0{,}5403$ liefert! Eine naive Verkleinerung von $h$ ohne Ber\"ucksichtigung von $\macheps$ zerst\"ort also jedes Ergebnis.
 
+\FloatBarrier
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_3_abschluss}
 
@@ -520,6 +521,8 @@ Die Konditionszahl $\kappa(\mat{A})$ misst die Empfindlichkeit des mathematische
 Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftlichen Rechnens aus ersten Prinzipien hergeleitet: Die IEEE-754-Arithmetik begrenzt Subtraktionen durch $\macheps = 2^{-52}$ und verlangt ausl\"oschungsfreie Formulierungen; Normen, Konditionszahlen und Singul\"arwerte (via $\mat{D}\transpose\mat{D}$) trennen Residuen von wahren Fehlern; der Satz von Fubini liefert explizite Taylor-Restglieder f\"ur Diskretisierungsfehler und Quadraturregeln; und abgesicherte Klammerverfahren sowie Nyquist-Schranken sch\"utzen Nullstellensuche und Gitterdiskretisierungen vor unbemerkten Artefakten.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.3]
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
 
 \begin{aufgabe}[Basis]{Ausl\"oschung und Taylor-Restglied}
 \label{ex:I_3_1}

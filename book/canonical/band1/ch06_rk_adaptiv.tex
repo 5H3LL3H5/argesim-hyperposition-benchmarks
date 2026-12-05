@@ -399,6 +399,7 @@ Das folgende Python-Listing zeigt den praktischen Einsatz der adaptiven Verfahre
 
 \bookfigure[0.92]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Interpolation $p(\theta)$ samt Sekante und Mittensteigung f\"ur dichte Ausgabe.}{fig:I_06_principles_v11}
 
+\needspace{14\baselineskip}
 \begin{lstlisting}[language=Python,label={lst:I_6_rk45},caption={Aufruf von \texttt{rk45} und \texttt{rk23} aus \texttt{argesim\_benchmarks} sowie Pr\"ufung der kubischen Hermite-Ausgabe.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
@@ -483,7 +484,8 @@ Ein eingebettetes Runge-Kutta-Paar misst nicht den wahren globalen Fehler, sonde
 \begin{enumerate}
   \item Warum ben\"otigt \texttt{DP5(4)} bei fortlaufender Akzeptanz nur $6$ neue Auswertungen von $\statevec{f}$ pro Schritt, obwohl das Tableau $7$ Stufen enth\"alt? Was passiert bei einer Schrittablehnung?
   \item Warum gen\"ugt beim Abklingproblem $\tdot{y} = -y$ mit $\hstep = 1\,\unit{s}$ ein Null-Fehlersch\"atzer von \texttt{BS3(2)} nicht als Beleg f\"ur exakte Integration?
-  \item Weshalb darf das kubische Hermite-Polynom zwischen zwei steigenden St\"utzstellen dennoch lokal fallende Teilabschnitte besitzen?
+  \needspace{3\baselineskip}
+  \item Weshalb darf das kubische Hermite-Polynom zwischen zwei steigenden St\"utzstellen \mbox{dennoch} lokal fallende Teilabschnitte besitzen?
   \item Wie \"andert sich die Anzahl ben\"otigter Schritte bei \texttt{DP5(4)} gegen\"uber \texttt{BS3(2)}, wenn die Toleranz von $10^{-3}$ auf $10^{-6}$ versch\"arft wird?
 \end{enumerate}
 
@@ -491,6 +493,8 @@ Ein eingebettetes Runge-Kutta-Paar misst nicht den wahren globalen Fehler, sonde
 Aus der Taylor-Entwicklung haben wir die algebraischen Ordnungsbedingungen expliziter Runge-Kutta-Verfahren hergeleitet und gesehen, wie eingebettete Paare (\texttt{BS3(2)}, \texttt{DP5(4)}) mit einem einzigen Satz an Stufensteigungen sowohl eine L\"osung h\"oherer Ordnung als auch einen lokalen Fehlersch\"atzer bereitstellen. Die FSAL-Eigenschaft spart die letzte Auswertung beim \"Ubergang zum n\"achsten akzeptierten Schritt ein. Durch die komponentenweise Toleranzskala, die RMS-Norm, den PI-Schrittweitenregler und kubische Hermite-Interpolation entsteht ein vollst\"andiger, produktionstauglicher Zeitintegrator f\"ur nichtsteife Systeme. Wenn jedoch schnelle abklingende Moden die Schrittweite weit unter die gew\"unschte Beobachtungsaufl\"osung dr\"ucken, st\"o{\ss}t jedes explizite Verfahren an seine Stabilit\"atsgrenze --- dies motiviert die Stabilit\"atstheorie und impliziten Verfahren in \kapref{ch:I_7}.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.6]
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
 
 \begin{aufgabe}[Basis]{Ordnungsbedingungen und Mittelpunktregel}
 \label{ex:I_6_1}

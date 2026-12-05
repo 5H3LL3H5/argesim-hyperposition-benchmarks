@@ -56,6 +56,7 @@ jobs:
           INPUT_COMMIT_SHA: ${{ inputs.commit_sha }}
           INPUT_SNAPSHOT_REF: ${{ inputs.snapshot_ref }}
           INPUT_VOLUME: ${{ inputs.volume }}
+          INPUT_GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: python3 scripts/validate_cloud_pdf_request.py
 
       - name: Checkout validated cloud snapshot commit
@@ -124,7 +125,11 @@ jobs:
       - name: Generate ARGESIM_Cloud_PDF_Manifest.json
         env:
           WORKFLOW_REF: ${{ github.workflow_ref }}
-          WORKFLOW_SHA: ${{ steps.validate.outputs.workflow_sha }}
+          GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
+          VALIDATOR_CHECKOUT_SHA: ${{ steps.validate.outputs.validator_checkout_sha }}
+          MAIN_SHA: ${{ steps.validate.outputs.main_sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           SOURCE_COMMIT_SHA: ${{ steps.validate.outputs.target_sha }}
           SNAPSHOT_REF: ${{ steps.validate.outputs.snapshot_ref }}
           BUILD_VOLUME: ${{ steps.validate.outputs.volume }}
@@ -139,6 +144,15 @@ jobs:
           out_dir = Path(os.environ["RUNNER_TEMP"]) / "studienbuch"
           if not out_dir.is_dir():
               raise SystemExit(f"Missing output directory: {out_dir}")
+
+          gh_wf_sha = os.environ["GITHUB_WORKFLOW_SHA"].strip()
+          val_sha = os.environ["VALIDATOR_CHECKOUT_SHA"].strip()
+          main_sha = os.environ["MAIN_SHA"].strip()
+          if gh_wf_sha and (gh_wf_sha != val_sha or gh_wf_sha != main_sha):
+              raise SystemExit(
+                  f"Workflow SHA mismatch: github_workflow_sha={gh_wf_sha}, "
+                  f"validator_checkout_sha={val_sha}, main_sha={main_sha}"
+              )
 
           manifest_name = "ARGESIM_Cloud_PDF_Manifest.json"
           outputs_sha256: dict[str, str] = {}
@@ -155,8 +169,14 @@ jobs:
               raise SystemExit("No generated PDF outputs found for manifest.")
 
           manifest = {
+              "schema_version": 2,
               "workflow_ref": os.environ["WORKFLOW_REF"],
-              "workflow_sha": os.environ["WORKFLOW_SHA"],
+              "workflow_sha": gh_wf_sha or val_sha,
+              "github_workflow_sha": gh_wf_sha,
+              "validator_checkout_sha": val_sha,
+              "main_sha": main_sha,
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
               "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
               "snapshot_ref": os.environ["SNAPSHOT_REF"],
               "volume": os.environ["BUILD_VOLUME"],

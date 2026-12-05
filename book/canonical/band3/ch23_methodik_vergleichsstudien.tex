@@ -58,7 +58,7 @@ Sei $Q^\ast = (Q_1^\ast, \dots, Q_m^\ast)$ der Referenzvektor und $Q = (Q_1, \do
 
 Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlich versch\"arfte relative Anforderungen in der N\"ahe von Nulldurchg\"angen (etwa beim Nulldurchgang einer Geschwindigkeitskomponente oder beim Ausgleich einer Massendifferenz). Typische Benchmark-Budgets der ARGESIM-Suiten sind in \tabref{tab:III_1_budgets} zusammengestellt.
 
-\begin{table}[hbp]
+\begin{table}[!htb]
   \centering
   \caption{Exemplarische Genauigkeitsbudgets in den ARGESIM-Vergleichssuiten (Ereignis-Schaltzeitfenster und additiv-relative Zahlentoleranzen haben getrennte Rollen).}
   \label{tab:III_1_budgets}
@@ -77,7 +77,6 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
   \end{tabularx}}
 \end{table}
 
-\FloatBarrier
 \subsection{Fairness-Protokoll f\"ur Laufzeitmessungen}
 \label{subsec:III_1_fairness}
 
@@ -89,6 +88,8 @@ Ein Laufzeitvergleich zwischen Verfahren verschiedener Bibliotheken ist nur auss
   \item \textbf{Gleiche Modell-Auswertung}: Alle ODE- und QSS-L\"oser greifen auf dieselben Vektorfeld-Funktionen zu; Abweichungen im Rechenaufwand pro Zeitschritt spiegeln dann echte Algorithmusunterschiede wider.
   \item \textbf{Harte Zeitgrenze (\texttt{timeout})}: Jeder Lauf erh\"alt ein einheitliches Zeitbudget (z.~B.~$5\,\text{s}$ oder $30\,\text{s}$ f\"ur ODE-Konfigurationen, $240\,\text{s}$ f\"ur hochdimensionale PDE-L\"aufe).
 \end{itemize}
+
+\FloatBarrier
 
 % ----------------------------------------------------------------------------
 \section[Pareto-Front, Dolan--Mor\'e-Profile und 1\,513-Matrix]{\texorpdfstring{Pareto-Front, Dolan--Mor\'e-Profile und die 1\,513-Matrix}{Pareto-Front, Dolan-More-Profile und die 1513-Matrix}}
@@ -401,7 +402,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 
 \tabref{tab:III_1_suites} belegt die vollst\"andige Bilanz aller vier Vergleichssuiten (1\,513 L\"aufe). Besonders lehrreich ist der Kontrast zwischen der breiten Erweiterungsstudie (224/456 bestanden, 81 Zeit\"uberschreitungen) und der gezielten Steifigkeitsstudie (108/138 bestanden), die erst durch Hinzunahme von \texttt{radau}, \texttt{bdf} und \texttt{esdirk32} die L\"ucke bei C05 schlie{\ss}t.
 
-\begin{table}[hbp]
+\begin{table}[!htb]
   \centering
   \caption{Statusbilanz der vier dokumentierten Benchmarksuiten (insgesamt 1\,513 L\"aufe; \texttt{mliqss}-Timeouts stammen aus historischen Kampagnen vor Behebung des $\bigO(N^3)$-Initialisierungsengpasses).}
   \label{tab:III_1_suites}
@@ -420,10 +421,11 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
   \end{tabularx}}
 \end{table}
 
-\FloatBarrier
 \begin{sloppypar}
 \tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Mit der Basis\-kanalliste besteht der Vertrag in $24/28$ Aufgaben; vier F\"alle (C01, C02, C03, C13) bleiben bis zur Freigabe der Zusatz\-kan\"ale \emph{offen} (unentscheidbare Szenario\-paare). Mit den vier Zusatz\-kan\"alen sind alle $28/28$ Auftr\"age erf\"ullbar; \"uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (DP-Optimum nach \glref{eq:III_1_dp_recursion}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
 \end{sloppypar}
+
+\FloatBarrier
 
 \begin{table}[hbp]
   \centering

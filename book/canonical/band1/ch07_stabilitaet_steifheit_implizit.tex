@@ -510,6 +510,8 @@ Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den explizite
 Anhand der Dahlquist-Testgleichung haben wir A- und L-Stabilit\"at pr\"azisiert und die Stabilit\"atsfunktion von \texttt{Radau~IIA} l\"uckenlos hergeleitet sowie ihre L-Stabilit\"at bewiesen. Mit \texttt{ESDIRK~3/2a} und der \texttt{BDF}-Familie stehen zwei weitere zentrale Solverklassen bereit, die gemeinsam mit dem vereinfachten Newton-Verfahren das Fundament f\"ur effiziente Steif-Integratoren legen. Im n\"achsten \kapref{ch:I_8} erweitern wir diese impliziten L\"oser auf Systeme mit expliziten algebraischen Zwangsbedingungen --- die Differential-algebraischen Gleichungen (DAEs).
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.7]
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1.5pt,parsep=0pt,topsep=1.5pt}%
 
 \begin{aufgabe}[Basis]{D\"ampfungsfaktoren bei $z = -100$}
 \label{ex:I_7_1}
@@ -527,7 +529,8 @@ Betrachten Sie f\"ur $\hstep = 1\,\unit{s}$, $y_n = 1$ die nichtlineare Schrittg
 \label{ex:I_7_3}
 \begin{enumerate}[label=\alph*)]
   \item Bestimmen Sie die variablen \texttt{BDF2}-Gewichte $\alpha_0, \alpha_1, \alpha_2$ nach \glref{eq:I_7_var_bdf2} f\"ur $\hstep_{\mathrm{alt}} = 0{,}25\,\unit{s}$ und $\hstep = 0{,}5\,\unit{s}$ und verifizieren Sie $\sum \alpha_j = 0$.
-  \item Ein Ball prallt mit $v^- = -2\,\unit{m/s}$ auf den Boden und springt mit $e = 0{,}75$ ab ($v^+ = 1{,}5\,\unit{m/s}$, $g_0 = 9{,}81\,\unit{m/s}^2$). Zeigen Sie anhand von \glref{eq:I_7_bdf_jump} bei gleichbleibender \mbox{Schrittweite} ($\hstep = \hstep_{\mathrm{alt}}$, $r = 1$) --- sowie f\"ur allgemeines festes Schrittverh\"altnis $r \in \{0{,}5;\; 2\}$ ---, dass eine gemeinsame Halbierung von $\hstep$ und $\hstep_{\mathrm{alt}}$ den Fehler einer unbereinigten \texttt{BDF2}-Fortsetzung nicht senkt, und berechnen Sie den korrekten ersten Schritt nach Neustart mit \texttt{BDF1} f\"ur $\hstep = 0{,}05\,\unit{s}$.
+  \needspace{4\baselineskip}
+  \item Ein Ball prallt mit $v^- = -2\,\unit{m/s}$ auf den Boden und springt mit $e = 0{,}75$ ab ($v^+ = 1{,}5\,\unit{m/s}$, $g_0 = 9{,}81\,\unit{m/s}^2$). Zeigen Sie anhand von \glref{eq:I_7_bdf_jump} bei \mbox{gleichbleibender} \mbox{Schrittweite} ($\hstep = \hstep_{\mathrm{alt}}$, $r = 1$) --- sowie f\"ur allgemeines festes Schrittverh\"altnis $r \in \{0{,}5;\; 2\}$ ---, dass eine gemeinsame Halbierung von $\hstep$ und $\hstep_{\mathrm{alt}}$ den Fehler einer unbereinigten \texttt{BDF2}-Fortsetzung nicht senkt, und berechnen Sie den korrekten ersten Schritt nach Neustart mit \texttt{BDF1} f\"ur $\hstep = 0{,}05\,\unit{s}$.
 \end{enumerate}
 \loesungsverweis{sol:I_7_3}
 \end{aufgabe}

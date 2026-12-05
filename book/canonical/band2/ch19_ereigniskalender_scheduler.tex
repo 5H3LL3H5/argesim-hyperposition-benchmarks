@@ -41,14 +41,14 @@ Betrachten wir ein System aus $d$ Zustandskomponenten, deren struktureller Abh\"
 Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im Worst Case \emph{nicht} $O(\log N)$, wenn davor beliebig viele ($z \gg 1$) veraltete Tombstones am Heap-Kopf \"ubersprungen werden m\"ussen; erst durch die explizite Kompaktifizierungs-Schwelle ($M > \max(64, 2N+32)$) werden sowohl die $z$ Stale-Entnahmen als auch die $O(M)$-Rebuilds auf die zuvor ausgef\"uhrten \texttt{cancel}/\texttt{reschedule}-Aufrufe amortisiert. Diese Zerlegung aus unserer PDES-Grundlagenstudie verdeutlicht zwei Dinge: Erstens verhindert ein sp\"arlicher Graph ($u, a \ll d$) nicht automatisch das Anwachsen von $M$, wenn h\"aufig umgeplant wird, ohne alte Eintr\"age zu bereinigen. Zweitens sind die Kosten der rechten Seite und der Polynom-Wurzelsuche stets getrennt von den reinen Kalenderkosten zu messen.
 
 % =============================================================================
-\needspace{18\baselineskip}
+\needspace{6\baselineskip}
 \section{Die sieben Kalenderarchitekturen im Detail}
 \label{sec:II_9_architekturen}
 % =============================================================================
 
 \tabref{tab:II_9_calendars} stellt Laufzeitkomplexit\"at, Speicherbedarf und Randverhalten der sieben untersuchten Ereigniskalender gegen\"uber.
 
-\begin{table}[hbp]
+\begin{table}[!htbp]
   \centering
   \small
   \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $P$: Partitionen).}
@@ -68,7 +68,6 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
   \end{tabularx}
 \end{table}
 
-\FloatBarrier
 \subsection{Bin\"arer Heap mit versionierten Tombstones (\texttt{BinaryHeapCalendar})}
 
 Der klassische bin\"are Min-Heap speichert Knoten in einem kompakten Array (Index des linken Kinds $2i + 1$, rechtes Kind $2i + 2$, Elternknoten $\lfloor(i-1)/2\rfloor$). Da die Standardbibliothek (\texttt{heapq} in Python, \texttt{std::priority\_queue} in C++) kein L\"oschen an beliebiger Position unterst\"utzt, nutzt \texttt{BinaryHeapCalendar} \emph{Lazy Tombstone Cancellation}: Jedes Handle \texttt{entry} tr\"agt einen Versionsz\"ahler $\calver$. Beim Stornieren wird \texttt{entry.cancelled = True} gesetzt; beim Umplanen wird $\calver \leftarrow \calver + 1$ inkrementiert und ein neuer \texttt{\_Slot} eingereiht. Beim \texttt{peek}/\texttt{pop} \"uberspringt \texttt{\_skip\_stale} abgelaufene K\"opfe ($\calver_{\mathrm{slot}} \neq \calver_{\mathrm{entry}}$). Sinkt das Verh\"altnis lebender zu gespeicherten Slots unter $1/2$ ($M > \max(64,\, 2N + 32)$), baut \texttt{heapify} den Heap in $O(M)$ neu auf, was \"uber die ausl\"osenden Stornierungen zu $O(1)$ pro Operation amortisiert wird.
@@ -113,14 +112,23 @@ Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gr
 \label{sec:II_9_geometrie}
 % =============================================================================
 
-\bookfigure[0.96]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Cache-Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring mit Epochenpr\"ufung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}{fig:II_09_schedulers_v11}
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}
+  \caption{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Cache-Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring mit Epochenpr\"ufung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}
+  \label{fig:II_09_schedulers_v11}
+\end{figure}
 
 \abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($24{,}49\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}954\;\mathrm{M\,Ops/s}$ ($7\,953\,695\;\mathrm{Ops/s}$) und lediglich $5732\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
 
-\bookfigure[0.96]{../../figures/band2/fig_II_09_event_calendars.pdf}{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}{fig:II_09}
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../../figures/band2/fig_II_09_event_calendars.pdf}
+  \caption{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}
+  \label{fig:II_09}
+\end{figure}
 
-\FloatBarrier
-\needspace{12\baselineskip}
+\needspace{5\baselineskip}
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele von Hand}
 \label{sec:II_9_beispiele}
@@ -153,6 +161,7 @@ Man erkennt den entscheidenden Epochen-Check: In Bucket~$0$ liegen sowohl $0{,}1
 Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;\; 0{,}9;\; 1{,}0;\; 4{,}0\}$ in \texttt{Top}. Beim ersten \texttt{pop()} bildet \texttt{\_refill\_bottom} Sprosse~$1$ auf $[\mathrm{lo}, \mathrm{hi}] = [0{,}1;\, 4{,}0]$ mit $\mathrm{span} = 3{,}9$, $\nbuckets = 6$ und Breite $\calwidth_1 = 3{,}9/(6-1) = 0{,}78$ (oberer Horizont $\mathrm{top\_start} = 0{,}1 + 6\cdot 0{,}78 = 4{,}78$). Bucket~$0$ ($[0{,}1;\, 0{,}88)$) enth\"alt drei Eintr\"age $\{0{,}1;\, 0{,}2;\, 0{,}8\} > \mathrm{threshold}$, Bucket~$1$ ($[0{,}88;\, 1{,}66)$) h\"alt $\{0{,}9;\, 1{,}0\}$ und Bucket~$5$ h\"alt $\{4{,}0\}$. Statt die fernen Eintr\"age anzufassen, teilt \texttt{LadderQueue} nur Bucket~$0$ in Sprosse~$2$ auf $[0{,}1;\, 0{,}8]$ mit $\nbuckets = \max(4, 3) = 4$ und $\calwidth_2 = 0{,}7/3 \approx 0{,}233333$: Sub-Bucket~$0$ ($[0{,}1;\, 0{,}3333)$) erh\"alt $\{0{,}1;\, 0{,}2\} \le 2$, wird direkt als \texttt{Bottom}-Min-Heap geordnet und liefert $0{,}1$ (w\"ahrend $\{4{,}0\}$ unangetastet auf Sprosse~$1$ verbleibt; $\mathrm{resizes} = 2$).
 \end{rechenbeispiel}
 
+\FloatBarrier
 % =============================================================================
 \section{Algorithmik und Softwareimplementierung}
 \label{sec:II_9_algo}
@@ -242,11 +251,13 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
 
 \FloatBarrier
 % =============================================================================
+\needspace{16\baselineskip}
 \section{Experimentelle Validierung und Rechenlabor}
 \label{sec:II_9_labor}
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: 7-Wege-Kalenderstudie und das Amdahl-Limit im Vollgitter]
+\noindent\begin{minipage}{\linewidth}
 \textbf{1. Reale M3-Durchsatz- und Speichermessungen (\texttt{m3\_perf\_scaling\_study.json}):}
 \begin{center}
 \small
@@ -264,6 +275,7 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \bottomrule
 \end{tabular}
 \end{center}
+\end{minipage}\par\medskip
 \medskip
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{4pt}

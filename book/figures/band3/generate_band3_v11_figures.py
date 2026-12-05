@@ -1537,18 +1537,19 @@ def build_evidence_gates_error_budget() -> DiagramCanvas:
     dc.add_text(480, 262, "Abbruch / R\u00fcckweisung bei fehlendem Vertrag, event_mismatch, timeout oder S > 1", size=16.0, bold=True, color="orange")
 
     # Bottom-left: Two-stage validation flowchart (bild_abnahme restoration)
-    dc.add_lane(24, 298, 428, 306, "Zweistufiges Abnahmeprotokoll (Gl. 1.1-1.2)", role="slate")
-    dc.add_box(40, 344, 184, 74, "1. Ereignistor", ("Anzahl, Typ, Ordnung", "E_cand == E_ref ?"), role="blue")
-    dc.add_box(260, 344, 174, 74, "event_mismatch", ("sofort verworfen", "r_(p,s) = inf"), role="orange", dashed=True)
-    dc.add_arrow(224, 381, 260, 381, label="Nein", role="orange", dashed=True, label_dy=-14)
+    dc.add_lane(24, 298, 428, 306, "Zweistufiges Abnahmeprotokoll", role="slate")
+    dc.add_text(36, 334, "(Ereignistor & S <= 1)", size=16.0, bold=True, color="slate", ha="left", va="middle", group="lane")
+    dc.add_box(40, 352, 184, 74, "1. Ereignistor", ("Anzahl, Typ, Ordnung", "E_cand == E_ref ?"), role="blue")
+    dc.add_box(260, 352, 174, 74, "event_mismatch", ("sofort verworfen", "r_(p,s) = inf"), role="orange", dashed=True)
+    dc.add_arrow(224, 389, 260, 389, label="Nein", role="orange", dashed=True, label_dy=-14)
 
-    dc.add_box(36, 466, 204, 88, "2. Budget S <= 1", ("S = max_j (|Q_j-Q_j*|/b_j)", "b_j = atol_j + rtol_j |Q_j*|"), role="green")
-    dc.add_arrow(132, 418, 132, 466, label="Ja", role="green", label_dx=18, label_dy=0)
+    dc.add_box(36, 474, 204, 88, "2. Budget S <= 1", ("S = max_j (|Q_j-Q_j*|/b_j)", "b_j = atol_j + rtol_j |Q_j*|"), role="green")
+    dc.add_arrow(132, 426, 132, 474, label="Ja", role="green", label_dx=18, label_dy=0)
 
-    dc.add_box(264, 444, 174, 62, "pass (S <= 1)", ("in Pareto/Dolan-Mor\u00e9",), role="green")
-    dc.add_box(264, 522, 174, 62, "accuracy_miss", ("S > 1 -> verworfen",), role="orange", dashed=True)
-    dc.add_polyline([(240, 494), (252, 494), (252, 475), (264, 475)], role="green", arrow_end=True)
-    dc.add_polyline([(240, 520), (252, 520), (252, 553), (264, 553)], role="orange", dashed=True, arrow_end=True)
+    dc.add_box(264, 452, 174, 62, "pass (S <= 1)", ("in Pareto/Dolan-Mor\u00e9",), role="green")
+    dc.add_box(264, 530, 174, 62, "accuracy_miss", ("S > 1 -> verworfen",), role="orange", dashed=True)
+    dc.add_polyline([(240, 502), (252, 502), (252, 483), (264, 483)], role="green", arrow_end=True)
+    dc.add_polyline([(240, 528), (252, 528), (252, 561), (264, 561)], role="orange", dashed=True, arrow_end=True)
 
     # Bottom-right: Normalized error square [-1, 1]^2
     dc.add_lane(468, 298, 468, 306, "Fehlerquadrat z_j = (Q_j - Q_j*) / b_j", role="green")
@@ -1579,7 +1580,15 @@ def build_evidence_gates_error_budget() -> DiagramCanvas:
     dc.add_text(858, 418, "(pass)", size=16.0, color="green")
     dc.add_text(858, 472, "S = 1,28 > 1", size=16.0, bold=True, color="orange")
     dc.add_text(858, 498, "(miss)", size=16.0, color="orange")
-    dc.add_grammar_legend(632)
+    legend_items = [
+        (56, "blue", "Gate 1-3 / Ereignistor", False),
+        (332, "green", "Validiert / S <= 1 (pass)", False),
+        (646, "orange", "Verworfen / S > 1 (miss)", True),
+    ]
+    for lx, role, lbl, dashed in legend_items:
+        stroke, fill = ROLE_COLORS[role]
+        dc.rects.append(RectItem(lx, 632 - 9, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
+        dc.add_text(lx + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
     return dc
 
 
