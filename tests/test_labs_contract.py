@@ -189,7 +189,9 @@ class LabsContractTests(unittest.TestCase):
 
         for lab_name in (
             "core_bachelor",
+            "cp2_operatoren",
             "kavitaet_verlauf",
+            "kavitaet_vollgitter",
             "modaloperator",
             "pdes_partitionierung",
             "physik_residual",
@@ -197,6 +199,235 @@ class LabsContractTests(unittest.TestCase):
             with self.subTest(lab=lab_name):
                 res = run_cpp_self_check(LABS_DIR / lab_name / "impl.cpp")
                 self.assertIn(res["status"], {"ok", "compiled_ok"})
+
+    def test_field_loader_cache_verification_and_security(self) -> None:
+        import hashlib
+        import io
+        import zipfile
+        from labs._shared.field_loader import load_field_index, read_field_member
+
+        with tempfile.TemporaryDirectory(prefix="argesim-field-sec-") as tmp:
+            root = Path(tmp)
+            pakete = root / "pakete"
+            cache = root / "cache"
+            pakete.mkdir()
+            cache.mkdir()
+
+            def _make_zip_bytes(member_name: str, payload: bytes) -> bytes:
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                    zf.writestr(member_name, payload)
+                return buf.getvalue()
+
+            bytes_a = _make_zip_bytes("field.txt", b"archive-A-payload")
+            bytes_b = _make_zip_bytes("field.txt", b"archive-B-payload")
+            (pakete / "A.zip.001").write_bytes(bytes_a)
+            (pakete / "B.zip.001").write_bytes(bytes_b)
+            sha_a = hashlib.sha256(bytes_a).hexdigest()
+            sha_b = hashlib.sha256(bytes_b).hexdigest()
+            index_path = pakete / "Feldpakete.json"
+            index_path.write_text(
+                json.dumps(
+                    {
+                        "A.zip": {"parts": ["A.zip.001"], "sha256": sha_a, "size": len(bytes_a)},
+                        "B.zip": {"parts": ["B.zip.001"], "sha256": sha_b, "size": len(bytes_b)},
+                    }
+                ),
+                encoding="ascii",
+            )
+            self.assertEqual(sorted(load_field_index(index_path)), ["A.zip", "B.zip"])
+
+            backup_cache = os.environ.get("ARGESIM_FIELD_CACHE")
+            backup_pakete = os.environ.get("ARGESIM_FIELD_PAKETE_DIR")
+            try:
+                os.environ["ARGESIM_FIELD_CACHE"] = str(cache)
+                os.environ["ARGESIM_FIELD_PAKETE_DIR"] = str(pakete)
+
+                # Cache miss populates archive-keyed cache + sidecar; collision prevented
+                got_a = read_field_member("A.zip", "field.txt", index_path=index_path)
+                got_b = read_field_member("B.zip", "field.txt", index_path=index_path)
+                self.assertEqual(got_a, b"archive-A-payload")
+                self.assertEqual(got_b, b"archive-B-payload")
+                self.assertEqual(
+                    read_field_member("A.zip", "field.txt", index_path=index_path),
+                    b"archive-A-payload",
+                )
+
+                # Path traversal must be rejected
+                for bad_member in ("../escape.txt", "/etc/passwd", "dir\\file.txt", ""):
+                    with self.subTest(bad_member=bad_member):
+                        with self.assertRaises(ValueError):
+                            read_field_member("A.zip", bad_member, index_path=index_path)
+
+                # Corrupt cached file must fail explicitly on SHA-256 mismatch
+                cached_a = cache / sha_a / "field.txt"
+                cached_a.write_bytes(b"corrupted-bytes!!")
+                with self.assertRaises(ValueError):
+                    read_field_member("A.zip", "field.txt", index_path=index_path)
+
+                # Remove sidecar so unverified cache file is checked against archive -> still fails
+                sidecar_a = cached_a.with_name("field.txt.sha256.json")
+                sidecar_a.unlink()
+                with self.assertRaises(ValueError):
+                    read_field_member("A.zip", "field.txt", index_path=index_path)
+            finally:
+                if backup_cache is None:
+                    os.environ.pop("ARGESIM_FIELD_CACHE", None)
+                else:
+                    os.environ["ARGESIM_FIELD_CACHE"] = backup_cache
+                if backup_pakete is None:
+                    os.environ.pop("ARGESIM_FIELD_PAKETE_DIR", None)
+                else:
+                    os.environ["ARGESIM_FIELD_PAKETE_DIR"] = backup_pakete
+
+    def test_all_twenty_labs_integrity_manifests_and_config_runtime(self) -> None:
+        from labs._shared.lab_runtime import verify_integrity_manifests
+        from tools.review_workflows.w06_laboratory_audit import verify_sha256sums_file
+
+        for lab_name in EXPECTED_LABS:
+            lab = LABS_DIR / lab_name
+            with self.subTest(lab=lab_name):
+                res_check = verify_sha256sums_file(lab, lab / "results" / "SHA256SUMS")
+                src_check = verify_sha256sums_file(lab, lab / "SHA256SUMS")
+                self.assertTrue(res_check["ok"], res_check["errors"])
+                self.assertTrue(src_check["ok"], src_check["errors"])
+                full = verify_integrity_manifests(lab)
+                self.assertEqual(full["status"], "ok", full)
+                self.assertEqual(full["uncovered_files"], [])
+
+                cfg = json.loads((lab / "config" / "lab_config.json").read_text(encoding="ascii"))
+                self.assertIn("deterministic_seed", cfg)
+                self.assertIn("thread_env", cfg)
+                self.assertEqual(cfg["thread_env"].get("OMP_NUM_THREADS"), "1")
+                self.assertIn("parameters", cfg)
+                self.assertIn("tolerances", cfg)
+                self.assertIn("required_dependencies", cfg)
+
+                exercises = (lab / "exercises.md").read_text(encoding="ascii")
+                self.assertIn("State Variables & Governing Equations", exercises)
+                self.assertIn("Loesungshinweis", exercises)
+
+    def test_evaluate_write_mode_and_negative_contracts(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-eval-neg-") as tmp:
+            tmp_root = Path(tmp)
+            labs_copy = tmp_root / "labs"
+            labs_copy.mkdir()
+            shutil.copytree(LABS_DIR / "_shared", labs_copy / "_shared")
+            lab = labs_copy / "core_bachelor"
+            shutil.copytree(LABS_DIR / "core_bachelor", lab)
+
+            # 1. Default read-only mode writes nothing; --write persists ASCII manifests
+            out_dir = tmp_root / "written"
+            proc_ro = subprocess.run(
+                ["env", "-u", "PYTHONPATH", "-u", "PYTHONHOME", sys.executable, "-I", "-B", str(lab / "evaluate.py")],
+                cwd=lab,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(proc_ro.returncode, 0, proc_ro.stderr)
+            rep_ro = json.loads(proc_ro.stdout)
+            self.assertEqual(rep_ro["written_files"], [])
+            self.assertFalse((lab / "results" / "evaluation_summary.json").exists())
+
+            proc_wr = subprocess.run(
+                [
+                    "env",
+                    "-u",
+                    "PYTHONPATH",
+                    "-u",
+                    "PYTHONHOME",
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(lab / "evaluate.py"),
+                    "--write",
+                    "--output-dir",
+                    str(out_dir),
+                ],
+                cwd=lab,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(proc_wr.returncode, 0, proc_wr.stderr)
+            rep_wr = json.loads(proc_wr.stdout)
+            self.assertTrue(rep_wr["write_mode"])
+            self.assertEqual(len(rep_wr["written_files"]), 2)
+            self.assertTrue((out_dir / "evaluation_summary.json").is_file())
+            self.assertTrue((out_dir / "artifact_manifest.json").is_file())
+
+            # 2. Missing g++ when has_cpp20_impl=true must return env_blocker (exit 2), not pass
+            env_no_gxx = os.environ.copy()
+            env_no_gxx.pop("PYTHONPATH", None)
+            env_no_gxx.pop("PYTHONHOME", None)
+            env_no_gxx["PATH"] = str(tmp_root / "empty_bin")
+            (tmp_root / "empty_bin").mkdir()
+            proc_nogxx = subprocess.run(
+                [sys.executable, "-I", "-B", str(lab / "evaluate.py")],
+                cwd=lab,
+                env=env_no_gxx,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(proc_nogxx.returncode, 2, proc_nogxx.stdout)
+            self.assertEqual(json.loads(proc_nogxx.stdout)["status"], "env_blocker")
+
+            # 3. Empty or all-skipped test suite must fail (exit 1)
+            test_file = lab / "tests" / "test_lab.py"
+            orig_test = test_file.read_bytes()
+            test_file.write_text(
+                'import unittest\nclass Empty(unittest.TestCase):\n    pass\n',
+                encoding="ascii",
+            )
+            proc_empty = subprocess.run(
+                ["env", "-u", "PYTHONPATH", "-u", "PYTHONHOME", sys.executable, "-I", "-B", str(lab / "evaluate.py")],
+                cwd=lab,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(proc_empty.returncode, 1)
+            self.assertEqual(json.loads(proc_empty.stdout)["status"], "fail")
+
+            test_file.write_text(
+                'import unittest\nclass Skipped(unittest.TestCase):\n'
+                '    @unittest.skip("forced skip")\n'
+                '    def test_one(self): pass\n',
+                encoding="ascii",
+            )
+            proc_skip = subprocess.run(
+                ["env", "-u", "PYTHONPATH", "-u", "PYTHONHOME", sys.executable, "-I", "-B", str(lab / "evaluate.py")],
+                cwd=lab,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(proc_skip.returncode, 1)
+            self.assertEqual(json.loads(proc_skip.stdout)["status"], "fail")
+
+            # 4. Tampered source file caught by SHA256SUMS integrity check
+            test_file.write_bytes(orig_test)
+            (lab / "model.py").write_text(
+                (lab / "model.py").read_text(encoding="ascii") + "\n# tampered\n",
+                encoding="ascii",
+            )
+            proc_tamper = subprocess.run(
+                ["env", "-u", "PYTHONPATH", "-u", "PYTHONHOME", sys.executable, "-I", "-B", str(lab / "evaluate.py")],
+                cwd=lab,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(proc_tamper.returncode, 1)
+            self.assertEqual(json.loads(proc_tamper.stdout)["status"], "fail")
 
 
 class ScalingAndTopologyTests(unittest.TestCase):

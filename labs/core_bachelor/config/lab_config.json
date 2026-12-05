@@ -5,10 +5,22 @@
   "has_cpp20_impl": true,
   "lab_id": "core_bachelor",
   "optional_dependencies": [],
+  "parameters": {
+    "brent_tol": 1e-12,
+    "d2q9_omega": 1.2,
+    "rk4_steps": 100,
+    "t_end": 1.0
+  },
+  "required_dependencies": [],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Core Bachelor Computational Laboratory (Chapters 1-18 Examples & Contracts)"
+  "title": "Core Bachelor Computational Laboratory (Chapters 1-18 Examples & Contracts)",
+  "tolerances": {
+    "brent_ulp_slack": 1,
+    "rk4_budget_max": 2.667e-09,
+    "rk4_endpoint_atol": 1e-09
+  }
 }

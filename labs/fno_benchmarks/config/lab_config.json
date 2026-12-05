@@ -9,10 +9,26 @@
   "optional_dependencies": [
     "matplotlib"
   ],
+  "parameters": {
+    "hidden_channels": 8,
+    "ridge_lambda": 0.0005,
+    "sampling_hz": 100.0,
+    "spectral_modes": 12,
+    "window_size": 64
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Neural Operator Benchmarks on C18 & C19R"
+  "title": "Neural Operator Benchmarks on C18 & C19R",
+  "tolerances": {
+    "c18_corr_min": 0.9,
+    "c18_val_rmse_max": 0.15,
+    "c19r_score_budget_max": 1.0
+  }
 }

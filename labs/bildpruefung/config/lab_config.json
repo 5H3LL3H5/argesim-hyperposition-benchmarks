@@ -10,10 +10,28 @@
     "matplotlib",
     "pymupdf"
   ],
+  "parameters": {
+    "benchmark_cases_count": 8,
+    "c05_lower_threshold": 2.5,
+    "c05_upper_threshold": 5.8,
+    "c09_control_steps": 16,
+    "c19r_grid_h": 0.5,
+    "solver_configs_per_case": 57
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Figure Atlas & Quantitative Plot Verification Laboratory"
+  "title": "Figure Atlas & Quantitative Plot Verification Laboratory",
+  "tolerances": {
+    "c05_phase_continuity_atol": 1e-10,
+    "c05_threshold_atol": 1e-07,
+    "c19r_weight_sum_atol": 1e-12,
+    "score_budget_max": 1.0
+  }
 }

@@ -14,8 +14,10 @@ import json
 import os
 import sys
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
+import re
+import tempfile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PAKETE_DIR = REPO_ROOT / "docs" / "lehrbuch" / "gesamtausgabe" / "pakete"
@@ -183,21 +185,182 @@ def list_field_members(
         return [info.filename for info in zf.infolist() if not info.is_dir()]
 
 
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _sanitize_relative_member_path(member_name: str) -> PurePosixPath:
+    if not isinstance(member_name, str) or not member_name.strip():
+        raise ValueError(f"Unsafe field member path: {member_name!r}")
+    if "\x00" in member_name or "\\" in member_name or member_name.startswith("/"):
+        raise ValueError(f"Unsafe field member path: {member_name!r}")
+    posix_path = PurePosixPath(member_name)
+    if posix_path.is_absolute():
+        raise ValueError(f"Unsafe field member path: {member_name!r}")
+    parts = posix_path.parts
+    if not parts or any(part in {"", ".", ".."} for part in parts) or ":" in parts[0]:
+        raise ValueError(f"Unsafe field member path: {member_name!r}")
+    return posix_path
+
+
+def _atomic_write_bytes(dest: Path, data: bytes) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        dir=dest.parent, prefix=f".{dest.name}.", suffix=".tmp", delete=False
+    ) as tmp:
+        tmp.write(data)
+        tmp.flush()
+        tmp_path = Path(tmp.name)
+    try:
+        os.replace(tmp_path, dest)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _validate_cached_file(
+    cached: Path,
+    sidecar: Path,
+    *,
+    archive_name: str,
+    archive_sha256: str,
+    rel_posix: str,
+    index_path: Path,
+    verify: bool,
+    expected_sha256: str | None,
+) -> bytes:
+    data = cached.read_bytes()
+    actual_sha = hashlib.sha256(data).hexdigest()
+    if expected_sha256 is not None and actual_sha != expected_sha256:
+        raise ValueError(
+            f"Cached field member SHA-256 mismatch for {archive_name}:{rel_posix}: "
+            f"{actual_sha} != {expected_sha256}"
+        )
+    if not verify:
+        return data
+
+    if sidecar.is_file():
+        try:
+            meta = json.loads(sidecar.read_text(encoding="ascii"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(
+                f"Corrupt cache metadata for {archive_name}:{rel_posix}: {exc}"
+            ) from exc
+        pinned_sha = str(meta.get("sha256", "")).lower()
+        if (
+            meta.get("archive_sha256") != archive_sha256
+            or meta.get("member_name") != rel_posix
+            or meta.get("size") != len(data)
+            or not _SHA256_RE.fullmatch(pinned_sha)
+            or actual_sha != pinned_sha
+        ):
+            raise ValueError(
+                f"Cached field member SHA-256 mismatch for {archive_name}:{rel_posix}: "
+                f"got {actual_sha}, expected {pinned_sha or '<invalid>'}"
+            )
+        return data
+
+    # No pinned sidecar metadata: verify cached bytes against the verified archive.
+    with open_field_archive(archive_name, index_path=index_path, verify=True) as zf:
+        canonical = zf.read(rel_posix)
+    canonical_sha = hashlib.sha256(canonical).hexdigest()
+    if len(data) != len(canonical) or actual_sha != canonical_sha:
+        raise ValueError(
+            f"Unverified cache file SHA-256 mismatch for {archive_name}:{rel_posix}: "
+            f"{actual_sha} != {canonical_sha}"
+        )
+    meta_bytes = (
+        json.dumps(
+            {
+                "archive": archive_name,
+                "archive_sha256": archive_sha256,
+                "member_name": rel_posix,
+                "size": len(data),
+                "sha256": canonical_sha,
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    ).encode("ascii")
+    _atomic_write_bytes(sidecar, meta_bytes)
+    return data
+
+
 def read_field_member(
     archive_name: str,
     member_name: str,
     *,
     index_path: Path = FELDPAKETE_INDEX,
     verify: bool = True,
+    expected_sha256: str | None = None,
 ) -> bytes:
-    """Read a single member from an unpacked cache or verified field archive."""
-    cache_dir = os.environ.get("ARGESIM_FIELD_CACHE")
+    """Read a single member from an archive-keyed verified cache or field archive."""
+    safe_rel = _sanitize_relative_member_path(member_name)
+    rel_posix = safe_rel.as_posix()
+
+    index = load_field_index(index_path)
+    if archive_name not in index:
+        raise KeyError(f"Unknown field archive {archive_name!r}; known: {sorted(index)}")
+    archive_sha256 = str(index[archive_name]["sha256"]).lower()
+    if not _SHA256_RE.fullmatch(archive_sha256):
+        raise ValueError(f"Invalid archive sha256 in {index_path} for {archive_name}")
+
+    norm_expected: str | None = None
+    if expected_sha256 is not None:
+        norm_expected = str(expected_sha256).strip().lower()
+        if not _SHA256_RE.fullmatch(norm_expected):
+            raise ValueError(f"Invalid expected_sha256: {expected_sha256!r}")
+
+    cache_dir = os.environ.get("ARGESIM_FIELD_CACHE", "").strip()
+    cached_path: Path | None = None
+    sidecar_path: Path | None = None
     if cache_dir:
-        cached = Path(cache_dir) / member_name
-        if cached.is_file():
-            return cached.read_bytes()
+        cache_root = Path(cache_dir).resolve()
+        archive_cache_dir = (cache_root / archive_sha256).resolve()
+        if not archive_cache_dir.is_relative_to(cache_root):
+            raise ValueError(f"Cache path escapes ARGESIM_FIELD_CACHE: {archive_cache_dir}")
+        cached_path = (archive_cache_dir / rel_posix).resolve()
+        if not cached_path.is_relative_to(archive_cache_dir):
+            raise ValueError(f"Member path escapes archive cache directory: {rel_posix!r}")
+        sidecar_path = cached_path.with_name(cached_path.name + ".sha256.json")
+        if cached_path.is_file():
+            return _validate_cached_file(
+                cached_path,
+                sidecar_path,
+                archive_name=archive_name,
+                archive_sha256=archive_sha256,
+                rel_posix=rel_posix,
+                index_path=index_path,
+                verify=verify,
+                expected_sha256=norm_expected,
+            )
+
     with open_field_archive(archive_name, index_path=index_path, verify=verify) as zf:
-        return zf.read(member_name)
+        data = zf.read(rel_posix)
+    actual_sha = hashlib.sha256(data).hexdigest()
+    if norm_expected is not None and actual_sha != norm_expected:
+        raise ValueError(
+            f"Field member SHA-256 mismatch for {archive_name}:{rel_posix}: "
+            f"{actual_sha} != {norm_expected}"
+        )
+    if cached_path is not None and sidecar_path is not None:
+        _atomic_write_bytes(cached_path, data)
+        meta_bytes = (
+            json.dumps(
+                {
+                    "archive": archive_name,
+                    "archive_sha256": archive_sha256,
+                    "member_name": rel_posix,
+                    "size": len(data),
+                    "sha256": actual_sha,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("ascii")
+        _atomic_write_bytes(sidecar_path, meta_bytes)
+    return data
 
 
 def find_archive_for_member(

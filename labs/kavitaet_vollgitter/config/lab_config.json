@@ -14,10 +14,35 @@
   "optional_dependencies": [
     "matplotlib"
   ],
+  "parameters": {
+    "fit_reynolds": [
+      850,
+      1150
+    ],
+    "full_grid_n": 257,
+    "rom_ranks": [
+      6,
+      10,
+      14,
+      18,
+      24
+    ],
+    "target_reynolds": 1000,
+    "val_reynolds": 950
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "CP2 Full-Grid (257x257, Re=1000) QSS, Group-QSS & D2Q9 Laboratory"
+  "title": "CP2 Full-Grid (257x257, Re=1000) QSS, Group-QSS & D2Q9 Laboratory",
+  "tolerances": {
+    "d2q9_density_min": 0.5,
+    "galerkin_jacobian_rel_max": 1e-06,
+    "galerkin_projection_abs_max": 1e-07
+  }
 }

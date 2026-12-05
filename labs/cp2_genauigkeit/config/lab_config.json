@@ -5,10 +5,25 @@
   "has_cpp20_impl": false,
   "lab_id": "cp2_genauigkeit",
   "optional_dependencies": [],
+  "parameters": {
+    "cavity_profile_n": 257,
+    "eval_step_dt": 0.025,
+    "modal_cutoff_M": 192,
+    "string_length_L": 0.5,
+    "wave_speed_c": 0.06
+  },
+  "required_dependencies": [
+    "numpy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "CP2 Modal & Spectral Accuracy Verification Laboratory"
+  "title": "CP2 Modal & Spectral Accuracy Verification Laboratory",
+  "tolerances": {
+    "modal_truncation_rtol": 1e-12,
+    "profile_u_over_U_max": 0.01,
+    "profile_v_over_U_max": 0.01
+  }
 }

@@ -9,10 +9,24 @@
   "optional_dependencies": [
     "matplotlib"
   ],
+  "parameters": {
+    "catalog_families": 24,
+    "catalog_tasks": 28,
+    "transfer_cases": 6,
+    "window_samples": 64
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Cross-Benchmark Operator Transfer & Hybrid Event Laboratory"
+  "title": "Cross-Benchmark Operator Transfer & Hybrid Event Laboratory",
+  "tolerances": {
+    "causal_future_leakage_max": 1e-14,
+    "transfer_score_budget_max": 1.0
+  }
 }
