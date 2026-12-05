@@ -15,17 +15,17 @@
     "m9_code_and_w07_repaired": "d4ef7b0",
     "m9_reviewer_i_synced": "bd912e3"
   },
-  "last_updated_utc": "2026-12-05T00:54:14Z",
+  "last_updated_utc": "2026-12-05T01:03:01Z",
   "current_milestone": "M10",
   "next_executable_task": "WP-M10-AGY-01 (independent non-authoring Reviewer F, Reviewer L, Reviewer A/C verification)",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T00:54:14Z",
-    "effective_state": "ORANGE",
+    "timestamp_utc": "2026-12-05T01:03:01Z",
+    "effective_state": "GREEN",
     "raw_state": "GREEN",
     "limits": {
-      "max_workers": 1,
-      "max_light_tasks": 1,
-      "max_heavy_tasks": 0
+      "max_workers": 3,
+      "max_light_tasks": 2,
+      "max_heavy_tasks": 1
     },
     "active_counts": {
       "workers": 0,
@@ -33,18 +33,18 @@
       "heavy_tasks": 0
     },
     "hysteresis_seconds": 120.0,
-    "safer_state_elapsed_seconds": 117.049,
+    "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/rc_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T00:54:14Z",
+      "timestamp_utc": "2026-12-05T01:03:01Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 327724,
-      "mem_available_kib": 2709924,
-      "mem_available_gib": 2.5844,
-      "mem_free_gib": 0.3125,
+      "mem_free_kib": 373288,
+      "mem_available_kib": 2722132,
+      "mem_available_gib": 2.596,
+      "mem_free_gib": 0.356,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 3056,
-      "swap_used_gib": 0.9512,
+      "swap_free_kib": 436,
+      "swap_used_gib": 0.9537,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -54,23 +54,23 @@
         "memory": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.02,
+            "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7670477221.0
+            "total": 7670755384.0
           },
           "full": {
             "avg10": 0.0,
-            "avg60": 0.02,
+            "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7210116746.0
+            "total": 7210386647.0
           }
         },
         "cpu": {
           "some": {
-            "avg10": 0.13,
-            "avg60": 0.12,
-            "avg300": 0.08,
-            "total": 8036714620.0
+            "avg10": 0.22,
+            "avg60": 0.15,
+            "avg300": 0.11,
+            "total": 8039991994.0
           },
           "full": {
             "avg10": 0.0,
@@ -81,28 +81,28 @@
         },
         "io": {
           "some": {
-            "avg10": 0.27,
-            "avg60": 0.35,
-            "avg300": 0.2,
-            "total": 23361527999.0
+            "avg10": 0.24,
+            "avg60": 0.26,
+            "avg300": 0.29,
+            "total": 23365686078.0
           },
           "full": {
-            "avg10": 0.27,
-            "avg60": 0.34,
-            "avg300": 0.17,
-            "total": 18909064563.0
+            "avg10": 0.24,
+            "avg60": 0.24,
+            "avg300": 0.25,
+            "total": 18912908814.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 239795,
-        "pswpout": 525213,
+        "pswpin": 240286,
+        "pswpout": 526261,
         "oom_kill": 4,
-        "pswpin_delta": 0,
-        "pswpout_delta": 0,
+        "pswpin_delta": 31,
+        "pswpout_delta": 18,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.0,
-        "pswpout_per_s": 0.0,
+        "pswpin_per_s": 6.2,
+        "pswpout_per_s": 3.6,
         "interval_s": 5.0
       },
       "tmp_tmpfs_usage": {
@@ -127,12 +127,12 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 754758733824,
-        "avail_bytes": 177105682432,
+        "used_bytes": 754811105280,
+        "avail_bytes": 177053310976,
         "total_gib": 914.3849,
-        "used_gib": 702.9238,
-        "avail_gib": 164.9425,
-        "used_pct": 76.87,
+        "used_gib": 702.9726,
+        "avail_gib": 164.8937,
+        "used_pct": 76.88,
         "ok": true,
         "errors": []
       },
@@ -159,7 +159,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.584 >= 2.5"
+        "mem_available_gib=2.596 >= 2.5"
       ]
     }
   },
@@ -582,7 +582,16 @@
       "implementation_status": "m9_completed_m10_pending",
       "local_verification_status": "m9_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T00:54:14Z",
+      "git_commit": "c147dc63648b22917aa69596dae333eb1797b476",
+      "current_milestone": "M10",
+      "next_executable_task": "WP-M10-AGY-01 (independent non-authoring Reviewer F, Reviewer L, Reviewer A/C verification)",
+      "implementation_status": "m9_completed_m10_pending",
+      "local_verification_status": "m9_verified_locally_open_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "c147dc63648b22917aa69596dae333eb1797b476"
+  "last_reconciled_commit": "2a89180ed563d4221c633b98c28ffc72ebbe6142"
 }

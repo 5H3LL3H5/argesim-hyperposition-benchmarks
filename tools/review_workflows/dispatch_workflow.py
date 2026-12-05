@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import uuid
 from collections.abc import Callable
@@ -96,6 +97,7 @@ def _default_specialist_prompt(
     chapter_paths: list[str] | None,
     head_sha: str,
     blind_bundle_dir: Path | None = None,
+    blind_bundle_dirs: list[Path] | None = None,
 ) -> str:
     chap_str = ", ".join(chapters) if chapters else "relevant canonical chapters"
     path_hint = (
@@ -103,11 +105,14 @@ def _default_specialist_prompt(
         if chapter_paths
         else ""
     )
-    if workflow == "W04" and blind_bundle_dir is not None:
+    bundle_dirs = list(blind_bundle_dirs or ([] if blind_bundle_dir is None else [blind_bundle_dir]))
+    if workflow == "W04" and bundle_dirs:
+        bundle_list = ", ".join(p.as_posix() for p in bundle_dirs)
         return (
             f"Execute blind W04 algorithm reconstruction review as {role} at commit {head_sha[:12]}.\n"
-            f"Read ONLY files under {blind_bundle_dir.as_posix()} (algorithm_spec.md and prerequisites.md). "
-            "Do NOT read or reference argesim_benchmarks/solvers/** or labs/**/impl.*. "
+            "Do NOT create plan artifacts, write files, or ask user questions.\n"
+            f"Read ONLY files under {bundle_list} (algorithm_spec.md and prerequisites.md). "
+            "Do NOT read or reference repository solvers or implementation files. "
             "Identify any missing algorithmic details, parameters, boundary cases, or equations needed "
             "for independent implementation, and return concrete pure-ASCII findings or PASS with evidence."
         )
@@ -164,9 +169,10 @@ def dispatch_workflow(
         prev_cp = common.read_json_ascii(cp_path)
         workflow = workflow or prev_cp.get("workflow")
         chapters = chapters if chapters is not None else prev_cp.get("chapters")
-        roles = roles if roles is not None else prev_cp.get("roles")
-        base_ref = base_ref or prev_cp.get("base_ref")
-        head_ref = prev_cp.get("head_ref") or head_ref
+        if roles is None:
+            roles = prev_cp["roles"] if "roles" in prev_cp else prev_cp.get("roles_filter")
+        base_ref = base_ref or prev_cp.get("base_commit") or prev_cp.get("base_ref")
+        head_ref = prev_cp.get("head_commit") or prev_cp.get("head_ref") or head_ref
         gate = prev_cp.get("gate") or gate
         if review_mode == "dry_run" and prev_cp.get("review_mode"):
             review_mode = str(prev_cp["review_mode"])
@@ -284,7 +290,8 @@ def dispatch_workflow(
             dry_run=eff_dry_run,
         )
     elif workflow == "W04":
-        bundle_out = (controlled_tmp / "blind_bundles") if not eff_dry_run else None
+        blind_ws = (controlled_tmp / "blind_workspace") if not eff_dry_run else None
+        bundle_out = (blind_ws / "bundles") if blind_ws is not None else None
         workflow_report = w04_algorithm_reconstruction.run_w04(
             root=root,
             bundle_out_dir=bundle_out,
@@ -352,12 +359,35 @@ def dispatch_workflow(
     specialist_reviews: dict[str, Any] = dict(prev_cp.get("specialist_reviews", {}))
     evidence_errors: list[str] = []
     if roles and workflow != "W09":
-        blind_dir: Path | None = None
+        blind_workspace: Path | None = None
+        blind_bundle_dirs: list[Path] = []
         if workflow == "W04" and not eff_dry_run:
+            blind_workspace = controlled_tmp / "blind_workspace"
+            bundles_root = blind_workspace / "bundles"
             gen = workflow_report.get("generated_bundles", [])
-            if gen:
-                blind_dir = Path(gen[0]["bundle_dir"])
-        add_dirs = [blind_dir] if blind_dir is not None else [root]
+            blind_bundle_dirs = [Path(item["bundle_dir"]) for item in gen if item.get("bundle_dir")]
+            if not blind_bundle_dirs:
+                evidence_errors.append("W04 produced no blind bundles for specialist review")
+            else:
+                iso_violations = w04_algorithm_reconstruction.verify_blind_bundle_isolation(
+                    bundles_root
+                )
+                if iso_violations:
+                    evidence_errors.append(
+                        f"W04 blind isolation violation(s) in {bundles_root}: {iso_violations}"
+                    )
+                unexpected_entries = sorted(
+                    p.name
+                    for p in blind_workspace.iterdir()
+                    if p.name not in {"bundles", ".agents"}
+                )
+                if unexpected_entries:
+                    evidence_errors.append(
+                        f"W04 blind workspace contains unexpected entries: {unexpected_entries}"
+                    )
+
+        exec_cwd = blind_workspace if blind_workspace is not None else root
+        add_dirs = [blind_workspace] if blind_workspace is not None else [root]
 
         chapter_paths = _resolve_chapter_paths(root, chapters)
         for role in roles:
@@ -366,19 +396,34 @@ def dispatch_workflow(
                 and specialist_reviews[role].get("substantive_evidence_verified") is True
             ):
                 continue
+            if evidence_errors and workflow == "W04":
+                break
+            if blind_workspace is not None:
+                agents_dst = blind_workspace / ".agents" / "agents"
+                if agents_dst.exists():
+                    shutil.rmtree(agents_dst)
+                agents_dst.mkdir(parents=True, exist_ok=True)
+                src_agent = root / ".agents" / "agents" / f"{role}.md"
+                if not src_agent.is_file():
+                    evidence_errors.append(
+                        f"Missing specialist agent definition for blind workspace: {src_agent}"
+                    )
+                    break
+                shutil.copy2(src_agent, agents_dst / f"{role}.md")
+
             prompt = _default_specialist_prompt(
                 workflow=workflow,
                 role=role,
                 chapters=chapters,
                 chapter_paths=chapter_paths,
                 head_sha=head_sha,
-                blind_bundle_dir=blind_dir,
+                blind_bundle_dirs=blind_bundle_dirs or None,
             )
             if eff_dry_run or review_mode == "local_deterministic":
                 rev = common.dispatch_agy_review(
                     role,
                     prompt,
-                    cwd=root,
+                    cwd=exec_cwd,
                     model=model,
                     effort=effort,
                     read_only=True,
@@ -393,6 +438,9 @@ def dispatch_workflow(
                     role=role,
                     prompt=prompt,
                     root=root,
+                    cwd=exec_cwd,
+                    add_dirs=add_dirs,
+                    blind_bundle_dirs=[p.as_posix() for p in blind_bundle_dirs],
                     tmpdir=controlled_tmp,
                     model=model,
                     effort=effort,
@@ -403,7 +451,7 @@ def dispatch_workflow(
                 rev = common.dispatch_agy_review(
                     role,
                     prompt,
-                    cwd=blind_dir if blind_dir is not None else root,
+                    cwd=exec_cwd,
                     model=model,
                     effort=effort,
                     read_only=True,
@@ -447,7 +495,7 @@ def dispatch_workflow(
                 for r in roles
             )
         elif review_mode == "local_deterministic":
-            substantive_verified = wf_status in {"pass", "gap_detected"}
+            substantive_verified = (not roles) and (wf_status in {"pass", "gap_detected"})
 
     overall_status = wf_status
     if any(

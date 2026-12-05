@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T00:54:24Z",
-  "git_commit": "c147dc63648b22917aa69596dae333eb1797b476",
+  "generated_utc": "2026-12-05T01:03:01Z",
+  "git_commit": "2a89180ed563d4221c633b98c28ffc72ebbe6142",
   "dag_summary": {
     "status": "pass",
     "work_package_count": 30,
@@ -53,15 +53,15 @@
     "release_ready_pct": 20.0
   },
   "resource_constrained_schedule": {
-    "effective_state": "YELLOW",
+    "effective_state": "GREEN",
     "limits": {
-      "max_workers": 2,
-      "max_light_tasks": 1,
-      "max_heavy_tasks": 0
+      "max_workers": 3,
+      "max_light_tasks": 2,
+      "max_heavy_tasks": 1
     },
     "schedule_feasible": true,
-    "schedule_status": "feasible_with_deferred_heavy_gates",
-    "heavy_gate_blocked": true,
+    "schedule_status": "feasible",
+    "heavy_gate_blocked": false,
     "waves": [
       {
         "wave": 1,
@@ -76,7 +76,8 @@
         "wave": 2,
         "admitted_work_packages": [
           "WP-M10-01",
-          "WP-M10-02"
+          "WP-M10-02",
+          "WP-M10-03"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -84,8 +85,9 @@
       {
         "wave": 3,
         "admitted_work_packages": [
-          "WP-M10-03",
-          "WP-M11-02"
+          "WP-M10-04",
+          "WP-M11-02",
+          "WP-M11-03"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -93,8 +95,9 @@
       {
         "wave": 4,
         "admitted_work_packages": [
-          "WP-M10-04",
-          "WP-M11-03"
+          "WP-M11-04",
+          "WP-M12-01",
+          "WP-M12-02"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -102,8 +105,7 @@
       {
         "wave": 5,
         "admitted_work_packages": [
-          "WP-M11-04",
-          "WP-M12-01"
+          "WP-M11-05"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -111,8 +113,7 @@
       {
         "wave": 6,
         "admitted_work_packages": [
-          "WP-M11-05",
-          "WP-M12-02"
+          "WP-M12-03"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -120,18 +121,50 @@
       {
         "wave": 7,
         "admitted_work_packages": [
-          "WP-M12-03"
+          "WP-M13-01"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
       },
       {
         "wave": 8,
-        "admitted_work_packages": [],
-        "deferred_heavy_work_packages": [
-          "WP-M13-01"
+        "admitted_work_packages": [
+          "WP-M13-02"
         ],
-        "status": "blocked_by_heavy_gate"
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 9,
+        "admitted_work_packages": [
+          "WP-M13-03"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 10,
+        "admitted_work_packages": [
+          "WP-M14-01"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 11,
+        "admitted_work_packages": [
+          "WP-M14-02"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 12,
+        "admitted_work_packages": [
+          "WP-INFRA-ACP-01"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
       }
     ]
   },

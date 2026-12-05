@@ -1,9 +1,9 @@
 # ARGESIM v11.0 Dynamic Resource-Aware Project Forecast
 
-- **Generated (UTC)**: `2026-12-05T00:54:24Z`
-- **Git Commit**: `c147dc63648b22917aa69596dae333eb1797b476`
-- **Host Resource State**: `YELLOW` (workers=`2`, light=`1`, heavy=`0`)
-- **Schedule Status**: `feasible_with_deferred_heavy_gates` (feasible=`True`, heavy_gate_blocked=`True`)
+- **Generated (UTC)**: `2026-12-05T01:03:01Z`
+- **Git Commit**: `2a89180ed563d4221c633b98c28ffc72ebbe6142`
+- **Host Resource State**: `GREEN` (workers=`3`, light=`2`, heavy=`1`)
+- **Schedule Status**: `feasible` (feasible=`True`, heavy_gate_blocked=`False`)
 
 ## Scope Progress (Implemented vs Locally Verified vs Release Ready)
 

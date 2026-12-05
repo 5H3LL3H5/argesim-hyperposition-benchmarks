@@ -399,6 +399,95 @@ class TestNativeSkillsAndDispatcher(unittest.TestCase):
             self.assertIn("plan", rev["command"])
             self.assertTrue((runs_dir / deferred["run_id"] / "specialist_reviewer_a_math.json").is_file())
 
+    def test_local_deterministic_with_roles_never_reports_substantive_verified(self) -> None:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-locdet-", dir=disk_base) as tmp:
+            tpath = Path(tmp)
+            green_ctrl = resource_controller.AdmissionController(
+                sampler=lambda: _sample_rc(3.5)
+            )
+            res = dispatch_workflow.dispatch_workflow(
+                workflow="W01",
+                root=ROOT,
+                runs_dir=tpath / "runs",
+                chapters=["I.5"],
+                roles=["reviewer_a_math"],
+                review_mode="local_deterministic",
+                execute=True,
+                tmpdir=tpath / "scratch",
+                controller=green_ctrl,
+            )
+            self.assertEqual(res["status"], "pass")
+            self.assertFalse(res["substantive_evidence_verified"])
+            self.assertEqual(
+                res["specialist_reviews"]["reviewer_a_math"]["mode"],
+                "dry_run",
+            )
+
+    def test_w04_blind_workspace_stages_only_requested_agent_and_all_bundles(self) -> None:
+        from tools.review_workflows import w04_algorithm_reconstruction
+
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-w04blind-", dir=disk_base) as tmp:
+            tpath = Path(tmp)
+            green_ctrl = resource_controller.AdmissionController(
+                sampler=lambda: _sample_rc(3.5)
+            )
+            observed: dict[str, Any] = {}
+
+            def inspect_exec(**kwargs: Any) -> dict[str, Any]:
+                cwd = Path(kwargs["cwd"]).resolve()
+                add_dirs = [Path(d).resolve() for d in kwargs["add_dirs"]]
+                observed["cwd"] = cwd
+                observed["add_dirs"] = add_dirs
+                observed["blind_bundle_dirs"] = list(kwargs.get("blind_bundle_dirs", []))
+                observed["prompt"] = kwargs["prompt"]
+                observed["staged_agents"] = sorted(
+                    p.name for p in (cwd / ".agents" / "agents").iterdir()
+                )
+                observed["top_entries"] = sorted(p.name for p in cwd.iterdir())
+                observed["iso_violations"] = w04_algorithm_reconstruction.verify_blind_bundle_isolation(
+                    cwd / "bundles"
+                )
+                return {
+                    "mode": "executed",
+                    "agent": kwargs["role"],
+                    "returncode": 0,
+                    "stdout": json.dumps(
+                        {
+                            "status": "SUCCESS",
+                            "response": (
+                                "Verified blind bundles ch05_ode_explizit and ch06_steife_ode "
+                                "algorithm_spec.md and prerequisites.md: PASS."
+                            ),
+                        }
+                    ),
+                }
+
+            res = dispatch_workflow.dispatch_workflow(
+                workflow="W04",
+                root=ROOT,
+                runs_dir=tpath / "runs",
+                chapters=["I.5", "I.6"],
+                roles=["reviewer_h_student"],
+                review_mode="agy_headless",
+                execute=True,
+                tmpdir=tpath / "scratch",
+                controller=green_ctrl,
+                specialist_executor=inspect_exec,
+            )
+            self.assertEqual(res["status"], "pass", res)
+            self.assertTrue(res["substantive_evidence_verified"])
+            self.assertEqual(len(observed["add_dirs"]), 1)
+            self.assertEqual(observed["cwd"], observed["add_dirs"][0])
+            self.assertNotIn(ROOT.resolve(), observed["add_dirs"])
+            self.assertEqual(observed["staged_agents"], ["reviewer_h_student.md"])
+            self.assertTrue(set(observed["top_entries"]).issubset({"bundles", ".agents"}))
+            self.assertEqual(len(observed["blind_bundle_dirs"]), 2)
+            for bdir in observed["blind_bundle_dirs"]:
+                self.assertIn(bdir, observed["prompt"])
+            self.assertEqual(observed["iso_violations"], [])
+
 
 class TestW09MainDeltaOrchestration(unittest.TestCase):
     def test_transitive_rename_deletion_macro_fallback_and_non_ancestor(self) -> None:
@@ -616,6 +705,138 @@ class TestW09MainDeltaOrchestration(unittest.TestCase):
             )
             self.assertEqual(wf_fail["status"], "fail")
             self.assertEqual(wf_fail["review_status"], "failed")
+
+    def test_standalone_w09_resume_restores_checkpoint_without_repeating_args(self) -> None:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-w09-res-", dir=disk_base) as tmp:
+            repo = Path(tmp) / "repo"
+            shas = _init_mini_repo(repo)
+            runs_dir = Path(tmp) / "runs"
+            green_ctrl = resource_controller.AdmissionController(
+                sampler=lambda: _sample_rc(3.5)
+            )
+            calls: list[str] = []
+
+            def partial_exec(**kwargs: Any) -> dict[str, Any]:
+                role = kwargs["role"]
+                calls.append(role)
+                if role == "reviewer_a_math":
+                    return {
+                        "mode": "executed",
+                        "agent": role,
+                        "returncode": 0,
+                        "stdout": json.dumps(
+                            {
+                                "status": "SUCCESS",
+                                "response": "reviewer_a_math verified ch01_a.tex line 1: PASS.",
+                            }
+                        ),
+                    }
+                return {
+                    "mode": "resource_deferred",
+                    "agent": role,
+                    "reason": "Simulated RED deferral",
+                }
+
+            interrupted = w09_main_delta_review.run_w09(
+                root=repo,
+                base_ref=shas["base"],
+                head_ref=shas["edit"],
+                runs_dir=runs_dir,
+                roles_filter=["reviewer_a_math", "reviewer_b_didactic"],
+                workflows_filter=[],
+                evaluate_gates=False,
+                execute_reviews=True,
+                tmpdir=Path(tmp) / "scratch",
+                controller=green_ctrl,
+                specialist_executor=partial_exec,
+            )
+            self.assertEqual(interrupted["status"], "resource_deferred")
+            cp_data = common.read_json_ascii(Path(interrupted["checkpoint_path"]))
+            self.assertEqual(cp_data["roles_filter"], ["reviewer_a_math", "reviewer_b_didactic"])
+            self.assertEqual(cp_data["workflows_filter"], [])
+            self.assertFalse(cp_data["evaluate_gates"])
+
+            # Move HEAD forward on an unrelated file so omitting --head proves checkpoint head_commit wins
+            (repo / "unrelated_note.txt").write_text("later\n", encoding="ascii")
+            _git(repo, "add", "unrelated_note.txt")
+            _git(repo, "commit", "-m", "later")
+
+            calls.clear()
+
+            def ok_exec(**kwargs: Any) -> dict[str, Any]:
+                role = kwargs["role"]
+                calls.append(role)
+                return {
+                    "mode": "executed",
+                    "agent": role,
+                    "returncode": 0,
+                    "stdout": json.dumps(
+                        {
+                            "status": "SUCCESS",
+                            "response": f"{role} verified ch01_a.tex line 1: PASS.",
+                        }
+                    ),
+                }
+
+            # Resume WITHOUT passing base_ref, head_ref, roles_filter, or workflows_filter
+            resumed = w09_main_delta_review.run_w09(
+                root=repo,
+                runs_dir=runs_dir,
+                resume_run_id=interrupted["run_id"],
+                execute_reviews=True,
+                tmpdir=Path(tmp) / "scratch",
+                controller=green_ctrl,
+                specialist_executor=ok_exec,
+            )
+            self.assertEqual(resumed["status"], "pass", resumed)
+            self.assertEqual(resumed["review_status"], "completed")
+            self.assertEqual(resumed["base_commit"], shas["base"])
+            self.assertEqual(resumed["head_commit"], shas["edit"])
+            self.assertEqual(resumed["selected_roles"], ["reviewer_a_math", "reviewer_b_didactic"])
+            self.assertEqual(resumed["selected_workflows"], [])
+            self.assertEqual(calls, ["reviewer_b_didactic"])
+
+            # Also verify evaluate_gates=True is persisted & restored when omitted on resume
+            gated_interrupted = w09_main_delta_review.run_w09(
+                root=repo,
+                base_ref=shas["base"],
+                head_ref=shas["edit"],
+                runs_dir=runs_dir,
+                roles_filter=["reviewer_a_math", "reviewer_b_didactic"],
+                workflows_filter=[],
+                evaluate_gates=True,
+                execute_reviews=True,
+                tmpdir=Path(tmp) / "scratch",
+                controller=green_ctrl,
+                specialist_executor=partial_exec,
+            )
+            self.assertEqual(gated_interrupted["status"], "resource_deferred")
+            resumed_gated = w09_main_delta_review.run_w09(
+                root=repo,
+                runs_dir=runs_dir,
+                resume_run_id=gated_interrupted["run_id"],
+                execute_reviews=True,
+                tmpdir=Path(tmp) / "scratch",
+                controller=green_ctrl,
+                specialist_executor=ok_exec,
+            )
+            self.assertTrue(resumed_gated["gate_results"])
+
+            # Missing checkpoint id must fail explicitly
+            missing_rc = w09_main_delta_review.main(
+                [
+                    "--root",
+                    str(repo),
+                    "--runs-dir",
+                    str(runs_dir),
+                    "--resume-run",
+                    "w09_missing_id",
+                    "--tmpdir",
+                    str(Path(tmp) / "scratch"),
+                ]
+            )
+            self.assertNotEqual(missing_rc, 0)
 
 
 if __name__ == "__main__":

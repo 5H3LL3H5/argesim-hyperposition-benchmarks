@@ -466,7 +466,7 @@ def run_w09(
     *,
     root: Path = REPO_ROOT,
     base_ref: str | None = None,
-    head_ref: str = "HEAD",
+    head_ref: str | None = None,
     findings_path: Path | None = None,
     state_dir: Path | None = None,
     runs_dir: Path | None = None,
@@ -488,7 +488,34 @@ def run_w09(
     sdir = state_dir or (root / common.DIDACTIC_EXCELLENCE_REL)
     rdir = runs_dir or _default_runs_dir(sdir)
     ctrl = controller or common.get_admission_controller()
+    checkpoint: dict[str, Any] = {}
+    if resume_run_id:
+        cp_path = rdir / resume_run_id / "checkpoint.json"
+        if not cp_path.is_file():
+            return {
+                "workflow": "W09",
+                "name": "Incremental Commit-Diff Review",
+                "status": "fail",
+                "review_status": "invalid_checkpoint",
+                "substantive_evidence_verified": False,
+                "dry_run": dry_run,
+                "run_id": resume_run_id,
+                "errors": [f"Missing checkpoint for resume_run_id={resume_run_id!r}: {cp_path}"],
+            }
+        checkpoint = common.read_json_ascii(cp_path)
+        if base_ref is None:
+            base_ref = checkpoint.get("base_commit") or checkpoint.get("base_ref")
+        if head_ref is None:
+            head_ref = checkpoint.get("head_commit") or checkpoint.get("head_ref")
+        if roles_filter is None and "roles_filter" in checkpoint:
+            roles_filter = checkpoint["roles_filter"]
+        if workflows_filter is None and "workflows_filter" in checkpoint:
+            workflows_filter = checkpoint["workflows_filter"]
+        if not evaluate_gates and "evaluate_gates" in checkpoint:
+            evaluate_gates = bool(checkpoint["evaluate_gates"])
+
     eff_base_ref = base_ref or resolve_default_base_ref(root, sdir)
+    eff_head_ref = head_ref or "HEAD"
 
     admission = common.check_admission("light", dry_run=dry_run, controller=ctrl)
     if not dry_run and not admission["admitted"]:
@@ -501,11 +528,11 @@ def run_w09(
             "dry_run": dry_run,
             "admission": admission,
             "base_ref": eff_base_ref,
-            "head_ref": head_ref,
+            "head_ref": eff_head_ref,
         }
 
     base_sha = common.git_rev_parse(root, eff_base_ref)
-    head_sha = common.git_rev_parse(root, head_ref)
+    head_sha = common.git_rev_parse(root, eff_head_ref)
     if not base_sha or not head_sha:
         return {
             "workflow": "W09",
@@ -516,12 +543,12 @@ def run_w09(
             "dry_run": dry_run,
             "admission": admission,
             "base_ref": eff_base_ref,
-            "head_ref": head_ref,
+            "head_ref": eff_head_ref,
             "base_commit": base_sha,
             "head_commit": head_sha,
             "errors": [
                 f"Invalid git revision reference: base={eff_base_ref!r} ({base_sha}), "
-                f"head={head_ref!r} ({head_sha})"
+                f"head={eff_head_ref!r} ({head_sha})"
             ],
         }
 
@@ -535,12 +562,12 @@ def run_w09(
             "dry_run": dry_run,
             "admission": admission,
             "base_ref": eff_base_ref,
-            "head_ref": head_ref,
+            "head_ref": eff_head_ref,
             "base_commit": base_sha,
             "head_commit": head_sha,
             "errors": [
                 f"Base commit {base_sha} ({eff_base_ref}) is NOT an ancestor of "
-                f"head commit {head_sha} ({head_ref})"
+                f"head commit {head_sha} ({eff_head_ref})"
             ],
         }
 
@@ -584,7 +611,7 @@ def run_w09(
             "dedup_key": dedup_key,
             "admission": admission,
             "base_ref": eff_base_ref,
-            "head_ref": head_ref,
+            "head_ref": eff_head_ref,
             "base_commit": base_sha,
             "head_commit": head_sha,
             **impact_bundle,
@@ -607,7 +634,7 @@ def run_w09(
                 "dedup_key": dedup_key,
                 "admission": admission,
                 "base_ref": eff_base_ref,
-                "head_ref": head_ref,
+                "head_ref": eff_head_ref,
                 "base_commit": base_sha,
                 "head_commit": head_sha,
                 **impact_bundle,
@@ -620,9 +647,6 @@ def run_w09(
     eff_run_id = resume_run_id or run_id or f"w09_{head_sha[:8]}_{uuid.uuid4().hex[:8]}"
     run_dir = rdir / eff_run_id
     cp_path = run_dir / "checkpoint.json"
-    checkpoint: dict[str, Any] = {}
-    if resume_run_id and cp_path.is_file():
-        checkpoint = common.read_json_ascii(cp_path)
 
     controlled_tmp = resource_controller.resolve_disk_tmpdir(
         tmpdir or (resource_controller.default_tmpdir_root() / eff_run_id),
@@ -645,9 +669,12 @@ def run_w09(
             "dedup_key": dedup_key,
             "updated_at_utc": _utc_now(),
             "base_ref": eff_base_ref,
-            "head_ref": head_ref,
+            "head_ref": eff_head_ref,
             "base_commit": base_sha,
             "head_commit": head_sha,
+            "roles_filter": list(roles_filter) if roles_filter is not None else None,
+            "workflows_filter": list(workflows_filter) if workflows_filter is not None else None,
+            "evaluate_gates": bool(evaluate_gates),
             "tmpdir": controlled_tmp.as_posix(),
             "review_status": rstatus,
             "substantive_evidence_verified": subst_ok,
@@ -770,7 +797,7 @@ def run_w09(
                 "dedup_key": dedup_key,
                 "admission": rev_out.get("admission", admission),
                 "base_ref": eff_base_ref,
-                "head_ref": head_ref,
+                "head_ref": eff_head_ref,
                 "base_commit": base_sha,
                 "head_commit": head_sha,
                 **impact_bundle,
@@ -887,11 +914,13 @@ def run_w09(
         "dedup_key": dedup_key,
         "admission": admission,
         "base_ref": eff_base_ref,
-        "head_ref": head_ref,
+        "head_ref": eff_head_ref,
         "base_commit": base_sha,
         "head_commit": head_sha,
         "tmpdir": controlled_tmp.as_posix(),
         **impact_bundle,
+        "selected_roles": selected_roles,
+        "selected_workflows": selected_workflows,
         "workflow_results": workflow_results,
         "specialist_reviews": specialist_reviews,
         "w07_routing": w07_routing,
@@ -908,7 +937,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Base git ref/SHA (defaults to durable last_reviewed_revision or baseline_commit)",
     )
-    parser.add_argument("--head", default="HEAD", help="Head git ref/SHA (default: HEAD)")
+    parser.add_argument(
+        "--head",
+        default=None,
+        help="Head git ref/SHA (default: HEAD, or checkpoint head on --resume-run)",
+    )
     parser.add_argument("--findings", type=Path, default=None)
     parser.add_argument("--state-dir", type=Path, default=None)
     parser.add_argument("--runs-dir", type=Path, default=None)
