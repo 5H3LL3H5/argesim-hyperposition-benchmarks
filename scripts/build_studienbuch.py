@@ -684,7 +684,7 @@ def verify_navigation(book, *, volume: str = "gesamtausgabe") -> None:
     expected_appendices = {
         "band1": ["A", "E"],
         "band2": ["A", "E"],
-        "band3": ["A", "B", "C", "D", "E"],
+        "band3": ["A", "B", "C", "D", "E", "F"],
         "gesamtausgabe": ["A", "B", "C", "D", "E", "F"],
     }
     if chapters != expected_chapters[volume]:
@@ -776,7 +776,7 @@ def verify_published_pdf(
             "band2": tuple(f"chapter.{i}" for i in range(1, 13))
             + ("appendix.A", "appendix.E"),
             "band3": tuple(f"chapter.{i}" for i in range(1, 13))
-            + ("appendix.A", "appendix.B", "appendix.C", "appendix.D", "appendix.E"),
+            + ("appendix.A", "appendix.B", "appendix.C", "appendix.D", "appendix.E", "appendix.F"),
             "gesamtausgabe": tuple(f"chapter.{i}" for i in range(1, 35))
             + (
                 "appendix.A",
