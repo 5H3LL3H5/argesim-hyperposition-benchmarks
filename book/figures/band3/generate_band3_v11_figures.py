@@ -25,7 +25,7 @@ import math
 import os
 import sys
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,6 @@ from argesim_benchmarks.models.c09_fuzzy_tanks import c09_run_benchmark  # noqa:
 from argesim_benchmarks.models.c12_collision import c12_task_a  # noqa: E402
 from book.figures.style import (  # noqa: E402
     CREATOR_NAME,
-    DETERMINISTIC_EPOCH,
     PALETTE,
     TEXTWIDTH_IN,
     apply_book_style,

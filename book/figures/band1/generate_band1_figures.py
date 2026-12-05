@@ -33,9 +33,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PathCollection
-from matplotlib.lines import Line2D
-from matplotlib.text import Annotation, Text
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+from matplotlib.text import Text
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -45,7 +43,6 @@ if str(REPO_ROOT) not in sys.path:
 from argesim_benchmarks.ivp import InitialValueProblem  # noqa: E402
 from argesim_benchmarks.models.c01_lithium_cluster import (  # noqa: E402
     c01_problem,
-    c01_task_c,
     solve_c01,
 )
 from argesim_benchmarks.models.c05_two_state import (  # noqa: E402

@@ -32,7 +32,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PathCollection
-from matplotlib.patches import Arc, Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import Arc, Circle, FancyArrowPatch, FancyBboxPatch, Polygon
 from matplotlib.text import Text
 import numpy as np
 
@@ -41,7 +41,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from argesim_benchmarks.ivp import InitialValueProblem  # noqa: E402
-from argesim_benchmarks.solvers.explicit import euler, rk4  # noqa: E402
+from argesim_benchmarks.solvers.explicit import rk4  # noqa: E402
 from book.figures.style import (  # noqa: E402
     CREATOR_NAME,
     DETERMINISTIC_EPOCH,

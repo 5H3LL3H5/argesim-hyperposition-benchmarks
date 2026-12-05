@@ -24,13 +24,15 @@
     "wp_m10_04": "0689c75",
     "wp_m10_03_texttt": "0ed2b36",
     "wp_m10_w03b": "82de958",
-    "wp_m10_gate_audited": "39cfa02"
+    "wp_m10_gate_audited": "39cfa02",
+    "wp_m11_figs": "ea15063",
+    "wp_m11_tex": "025fe69"
   },
-  "last_updated_utc": "2026-12-05T03:14:45Z",
-  "current_milestone": "M11",
-  "next_executable_task": "WP-M11-01",
+  "last_updated_utc": "2026-12-05T04:07:38Z",
+  "current_milestone": "M12",
+  "next_executable_task": "WP-M12-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-05T03:14:45Z",
+    "timestamp_utc": "2026-12-05T04:07:38Z",
     "effective_state": "YELLOW",
     "raw_state": "YELLOW",
     "limits": {
@@ -47,15 +49,15 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-05T03:14:45Z",
+      "timestamp_utc": "2026-12-05T04:07:38Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 1113468,
-      "mem_available_kib": 2388424,
-      "mem_available_gib": 2.2778,
-      "mem_free_gib": 1.0619,
+      "mem_free_kib": 928544,
+      "mem_available_kib": 2270932,
+      "mem_available_gib": 2.1657,
+      "mem_free_gib": 0.8855,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 40,
-      "swap_used_gib": 0.9541,
+      "swap_free_kib": 144,
+      "swap_used_gib": 0.954,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -67,21 +69,21 @@
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7672005836.0
+            "total": 7672361947.0
           },
           "full": {
             "avg10": 0.0,
             "avg60": 0.0,
             "avg300": 0.0,
-            "total": 7211587070.0
+            "total": 7211933979.0
           }
         },
         "cpu": {
           "some": {
-            "avg10": 0.01,
-            "avg60": 0.06,
-            "avg300": 0.09,
-            "total": 8078742877.0
+            "avg10": 0.0,
+            "avg60": 0.01,
+            "avg300": 0.0,
+            "total": 8092433456.0
           },
           "full": {
             "avg10": 0.0,
@@ -92,22 +94,22 @@
         },
         "io": {
           "some": {
-            "avg10": 0.03,
-            "avg60": 0.21,
-            "avg300": 0.34,
-            "total": 23411708032.0
+            "avg10": 0.02,
+            "avg60": 0.12,
+            "avg300": 0.08,
+            "total": 23421832289.0
           },
           "full": {
-            "avg10": 0.02,
-            "avg60": 0.18,
-            "avg300": 0.3,
-            "total": 18955545740.0
+            "avg10": 0.01,
+            "avg60": 0.09,
+            "avg300": 0.07,
+            "total": 18964320211.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 243893,
-        "pswpout": 531974,
+        "pswpin": 243991,
+        "pswpout": 532038,
         "oom_kill": 4,
         "pswpin_delta": 0,
         "pswpout_delta": 0,
@@ -130,7 +132,7 @@
         "used_pct": 4.05
       },
       "tmpdir_telemetry": {
-        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_signoff",
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m11_05",
         "mountpoint": "/",
         "fstype": "ext4",
         "is_tmpfs": false,
@@ -138,12 +140,12 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 755022348288,
-        "avail_bytes": 176842067968,
+        "used_bytes": 755126112256,
+        "avail_bytes": 176738304000,
         "total_gib": 914.3849,
-        "used_gib": 703.1694,
-        "avail_gib": 164.697,
-        "used_pct": 76.9,
+        "used_gib": 703.266,
+        "avail_gib": 164.6004,
+        "used_pct": 76.91,
         "ok": true,
         "errors": []
       },
@@ -170,7 +172,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=2.278 in [1.5, 2.5)"
+        "mem_available_gib=2.166 in [1.5, 2.5)"
       ]
     }
   },
@@ -707,22 +709,37 @@
       }
     },
     "M11": {
-      "status": "pending",
+      "status": "awaiting_verification",
       "work_packages": {
         "WP-M11-01": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "commit": "ea15063",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "note": "DID-001 audit of all 114 legacy SVGs reconciled (0 unmapped, 3 false mappings fixed)."
         },
         "WP-M11-02": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "commit": "ea15063",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "note": "11 Band I v10 figures regenerated + 15 new Band I v11 vector figures generated."
         },
         "WP-M11-03": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "commit": "ea15063",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "note": "12 Band II v10 figures regenerated + 16 new Band II v11 vector figures generated + telemetry synced."
         },
         "WP-M11-04": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "commit": "ea15063",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "note": "12 Band III v10 figures regenerated + 20 new Band III v11 vector figures (10 NO + 2 lit + 8 Band III) generated."
         },
         "WP-M11-05": {
-          "status": "pending"
+          "status": "awaiting_verification",
+          "commit": "025fe69",
+          "open_gate": "pdf_rebuild_deferred_resource",
+          "note": "95-figure 12-field figure_registry_v11.json, CSV registries, traceability manifests, all 51 v11 TeX figure embeds, preamble dark-header link contrast, and 28 visual_engineering findings transitioned -> awaiting_verification; W05 & G-DID-05 PASS; W08 PDF inspection open until M13."
         }
       }
     },
@@ -791,8 +808,8 @@
       }
     }
   },
-  "implementation_status": "m10_completed_m11_unlocked",
-  "local_verification_status": "m10_verified_locally_open_pdf_gate",
+  "implementation_status": "m11_visual_engineering_and_integration_complete",
+  "local_verification_status": "m11_w05_gdid05_pass_open_w08_pdf_gate",
   "release_ready_status": false,
   "release_blockers": [
     {
@@ -942,9 +959,27 @@
       "implementation_status": "m10_completed_m11_unlocked",
       "local_verification_status": "m10_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T03:14:45Z",
+      "git_commit": "39cfa029ed262b1f8d7b4effc9d25b110ad9e94a",
+      "current_milestone": "M11",
+      "next_executable_task": "WP-M11-01",
+      "implementation_status": "m10_completed_m11_unlocked",
+      "local_verification_status": "m10_verified_locally_open_pdf_gate",
+      "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-05T04:07:24Z",
+      "git_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
+      "current_milestone": "M12",
+      "next_executable_task": "WP-M12-01",
+      "implementation_status": "m11_visual_engineering_and_integration_complete",
+      "local_verification_status": "m11_w05_gdid05_pass_open_w08_pdf_gate",
+      "release_ready_status": false
     }
   ],
-  "last_reconciled_commit": "39cfa029ed262b1f8d7b4effc9d25b110ad9e94a",
+  "last_reconciled_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified_locally_open_pdf_gate",

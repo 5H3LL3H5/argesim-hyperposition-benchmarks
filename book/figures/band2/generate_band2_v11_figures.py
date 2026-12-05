@@ -33,7 +33,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import PathCollection
-from matplotlib.patches import Arc, Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
 from matplotlib.text import Text
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -52,9 +52,6 @@ from argesim_benchmarks.solvers import (  # noqa: E402
     bqss1,
     cqss1,
     qss1,
-    qss2,
-    qss3,
-    qss4,
     solve_rattle_pendulum,
 )
 from book.figures.style import (  # noqa: E402

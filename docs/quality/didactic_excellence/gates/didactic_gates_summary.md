@@ -8,7 +8,7 @@
 | `G-DID-02` | Mathematical Reconstruction (W03 + /boost) | **PASS** | none |
 | `G-DID-03` | Algorithm Reconstruction (W04 blind isolation) | **FAIL** | No algorithm reconstruction_result.json found under /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/docs/quality/didactic_excellence/algorithm_reconstruction |
 | `G-DID-04` | Leitbeispiel Continuity (W02 across LB-01..LB-09) | **PASS** | none |
-| `G-DID-05` | Visual Explanation (W05 12-field registry + DID-001) | **FAIL** | Missing 12-field v11 figure registry: /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json |
+| `G-DID-05` | Visual Explanation (W05 12-field registry + DID-001) | **PASS** | none |
 | `G-DID-06` | Learning Transfer (W06 20 labs + mini-experiments + appE) | **FAIL** | Expected >= 18 student mini-experiments under labs/_mini_experiments/, found 0; W06 laboratory/mini-experiment audit failed |
 | `G-DID-07` | Editorial Consistency (Reviewer K + ASCII + citations) | **PASS** | none |
 | `G-DID-08` | Independent PDF Inspection (W08 all 4 PDFs) | **FAIL** | No expert review JSON matching *pdf*.json in /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/docs/quality/didactic_excellence/reviews |
