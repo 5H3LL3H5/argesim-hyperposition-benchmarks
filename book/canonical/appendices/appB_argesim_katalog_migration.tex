@@ -24,7 +24,7 @@ Die Ausf\"uhrungssuite (\texttt{python3 -m argesim\_benchmarks.cli run-suite}) p
 \end{equation}
 Ein Lauf besteht genau dann, wenn alle diskreten Ereigniskennungen und -reihenfolgen sowie Erhaltungsinvarianten eingehalten sind und $\Score \le 1$ gilt. Bei stochastischen Modellen geh\"oren Replikationszahl $R$, Streuung und Konfidenzregel verbindlich zum Protokoll.
 
-Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}lich die Python-Standardbibliothek (\texttt{python3 -m argesim\_\allowbreak benchmarks.cli list}, \texttt{describe <ID>}, \texttt{run <ID> <TASK>}, \texttt{run-suite --profile smoke|definition}). Erweiterte Experimente nutzen optional \texttt{numpy}/\texttt{scipy} (\texttt{C19R}, \texttt{CP1}, \texttt{CP2}), \texttt{torch}/\texttt{neuralop} (Band~III) oder einen C++20-Compiler (\texttt{argesim\_\allowbreak benchmarks/\allowbreak kernels/}).
+Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}lich die Python-Standardbibliothek (\texttt{python3 -m argesim\_\allowbreak benchmarks.cli list}, \texttt{describe <ID>}, \texttt{run <ID> <TASK>}, \texttt{run-suite \mbox{--profile} smoke|definition}). Erweiterte Experimente nutzen optional \texttt{numpy}/\texttt{scipy} (\texttt{C19R}, \texttt{CP1}, \texttt{CP2}), \texttt{torch}/\texttt{neuralop} (Band~III) oder einen C++20-Compiler (\texttt{argesim\_\allowbreak benchmarks/\allowbreak kernels/}).
 
 \subsection{Gesamt\"ubersicht der 24 ARGESIM-Benchmarks}
 \label{subsec:appB_katalog_tabelle}
@@ -142,7 +142,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
     \emph{Teil~B (10-Zustands-R\"auber-Beute-Kette):} F\"unf gekoppelte Lotka--Volterra-Paare $(x_i, z_i)$ auf $t \in [0, 100]$, Auswertung der 10 Endwerte bei $t=100$.
     \emph{Teil~C (angeregte Saite):} $\partial_{tt} u = c^2 \partial_{xx} u$ auf $x \in [0, L]$ ($L = 10\unit{m}$, $N_x = 800$ Intervalle), fest bei $x=0$, Randantrieb $u(L,t) = \mathrm{e}^{-0{,}2t}\sin(t)$, Sensoren bei $0{,}1L \dots 0{,}9L$ bis $T = 30\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Bei Teil~A sind L\"aufe unabh\"angig; bei Teil~C erzeugen Teilgebietsgrenzen Datenaustausch und Gleitkomma-Assoziativit\"atsdifferenzen. Vergleich von seriellem RK4 gegen zerlegte Rechnung sowie \texttt{DOP853} f\"ur Teil~B.
-  \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli describe CP1}; \texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP1 B-validate}). Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
+  \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C}\\ (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} describe CP1};\\ \texttt{python3 -m \mbox{argesim\_benchmarks.cli} run CP1 B-validate}).\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
 \end{itemize}
 
 \subsection{A.2 \textperiodcentered\ C01 \textperiodcentered\ Lithiumcluster unter Elektronenbeschuss}
@@ -198,7 +198,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Zwei gekoppelte zylindrische Tanks werden \"uber einen zeitdiskreten Fuzzy-Regler (Sample-and-Hold im Takt $T_{\mathrm{ab}}$) auf Sollpegel geregelt.
   \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t = 0{,}0154\unit{m^2}$, Ausflusskonstanten $k_{12}, k_a$, Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}) und Linearisierungs-Abtastgrenze $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
-  \item \textbf{H\"artefall und Methodenvergleich:} Taktverz\"ogerung, Fehlervorzeichen und Einheitenwechsel ($\unit{cm}$ vs.\ $\unit{m}$) verzerren das Langzeitplateau ($53{,}585\unit{cm}$ vs.\ $41{,}916\unit{cm}$ im Fenster $54\,000$--$56\,000\unit{s}$). Kontrolle durch \texttt{DOP853} mit identisch abgetastetem Regler.
+  \item \textbf{H\"artefall und Methodenvergleich:} Taktverz\"ogerung, Fehlervorzeichen und Einheitenwechsel ($\unit{cm}$ vs.\ $\unit{m}$) verzerren das Langzeitplateau ($53{,}585\unit{cm}$ vs.\ $41{,}916\unit{cm}$ im Fenster $54\,000$--$56\,000\unit{s}$). Kontrolle durch \texttt{DOP853} mit identisch \mbox{abgetastetem Regler.}
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{run}, \texttt{validate} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C09 validate}). Im 16-Takt-Fenster bestehen \textbf{46 von 57} Einstellungen.
 \end{itemize}
 
@@ -246,7 +246,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \label{bm:C17R}\label{sec:appB_A11}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen Kontaktregeln aus.
+  \item \textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen \mbox{Kontaktregeln aus.}
   \item \textbf{Gleichungen und Parameter:} Kontinuierliches SIR-System \glref{eq:III_2_c17r} ($S + I + R = N = 10\,000$) mit exakter Kalibrierung $\gamma = -(c/N)\ln(1 - \alpha)$ und $\delta = -\ln(1 - \beta)$ gem\"a{\ss} \glref{eq:III_2_c17r_calib} gegen den diskreten Automaten.
   \item \textbf{H\"artefall und Methodenvergleich:} Einzelne CA-Realisierungen streuen stark und zeigen r\"aumliche Clusterbildung trotz identischer Gesamtinfektionsspitze.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{ca}, \texttt{compare}, \texttt{ode}, \texttt{task1} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C17R compare}). Status: \texttt{validated}.
@@ -296,7 +296,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} F\"unf Philosophen konkurrieren um f\"unf geteilte Gabeln; welche Konfliktstrategien schlie{\ss}en einen Verklemmungszyklus aus?
   \item \textbf{Modell und H\"artefall:} Sechs Strategien in \texttt{c04\_\allowbreak dining\_\allowbreak philosophers.py}: \texttt{atomic}, \texttt{unprotected}, \texttt{waiter}, \texttt{cleaning}, \texttt{requests}, \texttt{put-back}. Ein zyklischer Wartegraphen-Ring legt das Gesamtsystem lahm; Erhaltung des Gabelbestands ($\sum \text{frei} + \text{belegt} = 5$) entlarvt Doppelvergaben.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{compare}, \texttt{refinements}, \texttt{run} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C04 compare}). Status: \texttt{implemented}.
+  \item \textbf{CLI und Validierung:} Aufgaben \texttt{compare}, \texttt{refinements}, \texttt{run}\\ (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} run C04 compare}). Status: \texttt{implemented}.
 \end{itemize}
 
 \subsection{A.17 \textperiodcentered\ C06 \textperiodcentered\ Notaufnahme und Folgebehandlung}
@@ -331,7 +331,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Vier Fabriken und vier Verteiler steuern zw\"olf Produkte unter Transportverz\"ogerungen; wie wirken Bestellpolitiken auf Bestand und 30-Tage-Kosten?
-  \item \textbf{Modell und H\"artefall:} Zeitdiskrete Bestands- und Transitrekursion (\texttt{c14\_\allowbreak supply\_\allowbreak chain.py}); Bestellungen ohne Ber\"ucksichtigung unterwegs befindlicher Ware f\"uhren zum Aufschaukeln (\emph{Bullwhip}). Tagesendbestand $=$ Anfangsbestand $+$ Wareneingang $-$ Versand.
+  \item \textbf{Modell und H\"artefall:} Zeitdiskrete Bestands- und Transitrekursion (\mbox{\texttt{c14\_supply\_chain.py}}); Bestellungen ohne Ber\"ucksichtigung unterwegs befindlicher Ware f\"uhren zum Aufschaukeln (\emph{Bullwhip}). Tagesendbestand $=$ Anfangsbestand $+$ Wareneingang $-$ Versand.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A1}, \texttt{A2}, \texttt{B1}, \texttt{B2}, \texttt{C1}, \texttt{C2} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C14 A1}). Status: \texttt{implemented}.
 \end{itemize}
 
@@ -368,6 +368,6 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Wartende Kunden wechseln zwischen Schlangen (\emph{jockeying}), brechen ab (\emph{reneging}) oder folgen Priorit\"atsklassen (\emph{classing}).
   \item \textbf{Modell und H\"artefall:} DEVS-Warteschlangensystem (\texttt{c22\_\allowbreak queuing\_\allowbreak policies.py}); Kundenidentit\"at und kumulierte Wartezeit m\"ussen beim Schlangenwechsel erhalten bleiben, abgebrochene Kunden erhalten ein eigenes Abgangskonto.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{basic}, \texttt{classing}, \texttt{jockeying}, \texttt{reneging} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C22 jockeying}). Status: \texttt{validated}.
+  \item \textbf{CLI und Validierung:} Aufgaben \texttt{basic}, \texttt{classing}, \texttt{jockeying}, \texttt{reneging} (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} run C22 jockeying}). Status: \texttt{validated}.
 \end{itemize}
 \endgroup

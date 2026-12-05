@@ -46,6 +46,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \end{itemize}
 
 % =============================================================================
+\needspace{12\baselineskip}
 \section{Zentrales Symbolverzeichnis (Band~I)}
 \label{sec:appA_symbole}
 % =============================================================================
@@ -113,7 +114,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \ifshowbandthree
 \IfFileExists{book/canonical/notation_band3.tex}{\def\hasbandthreenotation{1}}{\IfFileExists{notation_band3.tex}{\def\hasbandthreenotation{1}}{\def\hasbandthreenotation{0}}}
 \ifnum\hasbandthreenotation=1
-\needspace{6\baselineskip}
+\needspace{12\baselineskip}
 % =============================================================================
 \section{Erg\"anzende Symbole f\"ur Band~III (Anwendungen, SciML und Regelung)}
 \label{sec:appA_symbole_band3}
@@ -145,6 +146,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \begin{description}[leftmargin=1.8em,style=nextline]
   \item[Anfangswertproblem (AWP)] Differentialgleichung zusammen mit einem vollst\"andigen Zustand $\statevec{y}(t_0) = \statevec{y}_0$ zum Startzeitpunkt $t_0$.
   \item[A-Stabilit\"at] Eigenschaft eines Integrationsverfahrens, bei dem die gesamte linke komplexe Halbebene ($\mathrm{Re}(z) \le 0$) im Stabilit\"atsgebiet $\abs{R(z)} \le 1$ liegt.
+  \needspace{5\baselineskip}
   \item[Baumgarte-Stabilisierung] Ersetzen der zweifach differenzierten Zwangsbedingung $\tddot{g} = 0$ durch den ged\"ampften Fehleroszillator $\tddot{g} + 2\baumgartealpha\tdot{g} + \baumgartebeta^2 g = 0$ zur Begrenzung des Constraint Drifts.
   \item[Butcher-Tableau] Kompakte Matrixdarstellung $(\statevec{c}, \mat{A}, \statevec{b})$ der Knoten, Stufenkopplungen und Ausgabengewichte eines Runge-Kutta-Verfahrens.
   \item[CFL-Bedingung] Notwendige Stabilit\"atsbedingung expliziter N\"achste-Nachbarn-Gitterverfahren f\"ur hyperbolische PDEs ($\CFL = \abs{a}\hstep/\dx \le 1$ auf gleichf\"ormigen Gittern), wonach der physikalische Abh\"angigkeitsbereich im numerischen Stencil liegen muss.
@@ -165,13 +167,13 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \item[RATTLE] Zeitsymmetrisches, symplektisches Projektionsverfahren zweiter Ordnung f\"ur mechanische Systeme mit holonomen Zwangsbedingungen auf Position und Geschwindigkeit.
   \item[Saltationsmatrix] Linearer Operator $\mat{S}$, der eine kleine Zustandsst\"orung vor einer Unstetigkeit unter Ber\"ucksichtigung des verschobenen Ereigniszeitpunkts auf die St\"orung nach dem Reset bei gemeinsamer Laborzeit abbildet.
   \item[Steifigkeit] Eigenschaft eines dynamischen Systems, bei der schnelle abgeklungene Moden die Zeitschrittweite expliziter Verfahren aus Stabilit\"atsgr\"unden massiv unter die Genauigkeitsanforderung dr\"ucken.
-  \item[Symplektisches Verfahren] Geometrischer Integrator f\"ur glatte Hamiltonsche Systeme, der die kanonische Zweiform exakt erh\"alt und bei hinreichend kleiner fester Schrittweite $\hstep$ eine modifizierte Hamilton-Funktion \"uber exponentiell lange, jedoch endliche Zeithorizonte ohne s\"akularen Energiedrift bewahrt.
+  \item[Symplektisches Verfahren] Geometrischer Integrator f\"ur analytische Hamiltonsche Systeme auf einem kompakten Phasenraumgebiet, der die kanonische Zweiform exakt erh\"alt und bei hinreichend kleiner fester Schrittweite $\hstep$ eine modifizierte Hamilton-Funktion \"uber exponentiell lange, jedoch endliche Zeithorizonte ohne s\"akularen Energiedrift bewahrt (die physikalische Energie selbst bleibt nur n\"aherungsweise beschr\"ankt, nicht exakt erhalten).
   \item[TVD-Limiter] Nichtlineare Flussbegrenzer (z.\,B.\ Minmod) in Finite-Volumen-Verfahren, die die Gesamtvariation $TV(U)$ nicht erh\"ohen und damit Oszillationen an Unstetigkeiten unterdr\"ucken.
-  \item[Zeno-Ph\"anomen] H\"aufung unendlich vieler diskreter Ereignisse in endlicher Zeit $T_\infty$ (z.\,B.\ beim elastisch-inelastisch prellenden Ball f\"ur $0 < e < 1$).
+  \item[Zeno-Ph\"anomen] H\"aufung unendlich vieler diskreter Ereignisse in endlicher Zeit $T_\infty$ (z.\,B.\ beim inelastischen, dissipativ prellenden Ball f\"ur $0 < e < 1$).
 \ifshowbandtwo
   \item[Bounce-Back (Halbweg-Ladd)] Massenerhaltende Wandrandbedingung im Lattice-Boltzmann-Verfahren (\texttt{D2Q9}), bei der ankommende Populationen in entgegengesetzter Richtung reflektiert und bei bewegtem Deckel um den Impulsterm $2 w_i \rho_0 (\statevec{c}_i \cdot \statevec{u}_w)/\csound^2$ verschoben werden.
   \item[Calendar Queue / Ladder Queue] Bucket-basierte Ereigniskalender f\"ur gro{\ss}e DES/QSS-Systeme mit amortisiert konstantem Zugriff $\bigO(1)$ bei gleichm\"a{\ss}iger Ereignisdichte bzw.\ adaptiver Stufenhierarchie bei schiefen Zeitverteilungen.
-  \item[Global Virtual Time (GVT)] Minimum aus den lokalen virtuellen Zeiten und den Zeitstempeln aller Transit-Nachrichten (auch Anti-Nachrichten); Fossil Collection gibt Eintr\"age strikt vor diesem Zeitpunkt frei.
+  \item[Global Virtual Time (GVT)] Minimum der lokalen virtuellen Zeiten sowie der Zeitstempel aller Transit-\allowbreak Nachrichten (einschlie{\ss}lich Anti-Nachrichten); Fossil Collection gibt Eintr\"age strikt vor diesem Zeitpunkt frei.
   \item[HyperTime (Superdense Time)] Lexikographisch geordnetes Zeitpaar $(t, k) \in \R_{\ge 0} \times \N_0$, das gleichzeitige Ereignisse am selben Makrozeitpunkt $t$ kausal und deterministisch sortiert.
   \item[Lookahead] Mindestzeitspanne $\lookahead > 0$, f\"ur die ein logischer Prozess in konservativer PDES garantieren kann, keine fr\"uheren externen Ereignisse an Nachbarn auszusenden.
   \item[QSS / LIQSS] Quantisierte Zustandsintegration (DEVS-basiert), bei der nicht die Zeit, sondern der Zustand in Quanten $\dq$ diskretisiert wird; \texttt{LIQSS} l\"ost steife Selbstkopplungen lokal implizit.
@@ -191,7 +193,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \label{sec:appA_abkuerzungen}
 % =============================================================================
 
-\begin{longtable}{@{}p{0.18\linewidth}p{0.78\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.76\linewidth}@{}}
   \toprule
   \textbf{K\"urzel} & \textbf{Bedeutung} \\
   \midrule\endfirsthead

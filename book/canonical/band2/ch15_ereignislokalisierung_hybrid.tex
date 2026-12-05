@@ -91,7 +91,7 @@ Die hybride Laufzeitumgebung \texttt{simulate\_hybrid} in \texttt{argesim\_bench
   \item \textbf{Segmentintegration:} F\"ur den aktuellen Modus $\sigma$ wird ein \texttt{InitialValueProblem} bis $\min(t_{\mathrm{bound}},\, t + \text{segment\_span})$ an den gew\"ahlten Kernsolver (\texttt{rk45}, \texttt{rk23}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4} und weitere) \"ubergeben.
   \item \textbf{Schrittweises Abfragen erst nach Akzeptanz:} \"Uber \texttt{\_stop\_\allowbreak after\_\allowbreak step} pr\"uft \texttt{\_step\_\allowbreak event} jeden akzeptierten Schritt sofort auf alle aktiven \texttt{StateEvent}-W\"achter. Im ersten Schritt mit Treffer bricht der Kernsolver das laufende Segment ab; bei mehreren gleichzeitigen Kandidaten im selben Schritt gewinnt der fr\"uheste lokalisierte Zeitpunkt $\min_{\mathrm{hit}} t_{\mathrm{hit}}$.
   \item \textbf{Auswertung von $\statevec{x}^-$ und Reset zu $\statevec{x}^+$:} Am lokalisierten Zeitpunkt $t_*$ wertet der Interpolator den linksseitigen Zustand $\statevec{x}^- = \statevec{p}(t_*)$ aus (niemals den ungest\"ort \"uberschossenen Schrittendpunkt!). Erst darauf wendet \texttt{simulate\_hybrid} die Reset-Funktion an, was insbesondere bei C21 den fatalen R\"uckprall-H\"ohenfehler vermeidet (am falschen Endpunkt $v = -1{,}5$ statt $-1{,}0$ w\"uchse die n\"achste Gipfelh\"ohe um den Faktor $(0{,}75/0{,}5)^2 = 2{,}25$!).
-  \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Abschalten in einen $1$D-Ruhemodus mit \texttt{terminate=True}.
+  \item \textbf{Zustands-Dimensionswechsel zwischen Modi:} \texttt{HybridResult} und \texttt{HybridReset} erlauben explizit, dass $\dim(\statevec{x}^+) \neq \dim(\statevec{x}^-)$ gilt --- etwa beim Wechsel eines $4$D-Freiflugmodells in ein $2$D-Kontaktmodell oder beim Abschalten in einen $1$D-Ruhemodus mit \mbox{\texttt{terminate=True}}.
   \item \textbf{Superdichte Zeitprotokollierung und Fortschrittsinvariante:} Jedes Ereignis erh\"alt in \texttt{HybridEventRecord} einen \texttt{HyperTime}-Zeitstempel $(t_*, k)$ mit wachsendem Mikroschritt $k$ bei identischer Makrozeit. Bleiben $t_{\mathrm{neu}} \le t_{\mathrm{alt}}$, Zustand und Modus identisch, bricht der Solver mit \texttt{IntegrationError(\textquotedbl{}hybrid transition made no progress\textquotedbl{})} ab.
   \item \textbf{Zeno-Schwellen und Sto{\ss}ketten (C12/C21):} Beim springenden Ball schaltet ein physikalisch kalibriertes Kriterium aus H\"ohen-, Geschwindigkeits- und Restzeitbudget ($\varepsilon_q, \varepsilon_v, \varepsilon_t$),
   \[
@@ -122,7 +122,7 @@ Im geregelten Betrieb (\texttt{C13Controller} und \texttt{c13\_\allowbreak contr
 \begin{algorithmus}[Hybride ZOH-Taktung mit Brems-Timer und Randereignis (\texttt{C13Controller})]
 \label{alg:II_5_c13_zoh}
 \textbf{Eingabe:} Anfangszustand $\statevec{y}_0$, Taktzeit $\dt = 0{,}1\unit{s}$, Horizont $\tend = 60\unit{s}$, Schranken $\texttt{ForceMax} = 160\unit{N}$, $[\texttt{MinPos}, \texttt{MaxPos}] = [-5{,}0;\, 5{,}0]\unit{m}$, $\texttt{BrakeCondition} = 0{,}01\unit{N}$, $\texttt{BrakeTimeout} = 3{,}0\unit{s}$, diskrete Beobachter-/Reglerparameter $(\mat{M}_{\mathrm{obs}}, \statevec{D}, \statevec{B}, \statevec{H}, V)$ samt Vorgabeprofilen $(x_{\mathrm{soll}}, f_d)$ (symbolisch \"ubergeben), Option \texttt{continuous\_guard}.\\
-\textbf{Ausgabe:} St\"uckweise glatte Bahn $\statevec{y}(t_k)$ sowie Schaltprotokolle (\texttt{brake\_active}, \texttt{emergency\_mode}).
+\textbf{Ausgabe:} St\"uckweise glatte Bahn $\statevec{y}(t_k)$ sowie Schaltprotokolle (\texttt{brake\_active}, \mbox{\texttt{emergency\_mode}}).
 \begin{enumerate}
   \item Initialisiere $\statevec{y} \leftarrow \statevec{y}_0$, Beobachter $\statevec{q} \leftarrow \zero$, $f_{c,\mathrm{soll}} \leftarrow 0$, $n_{\mathrm{small}} \leftarrow 0$, $\texttt{brake} \leftarrow \mathrm{false}$, $\texttt{emerg} \leftarrow \mathrm{false}$.
   \item F\"ur jeden ZOH-Takt $k = 0, 1, \dots, \tend/\dt - 1$ ($t_k = k\dt$, $t_{k+1} = (k+1)\dt$):
@@ -183,10 +183,11 @@ Zwei im Lehrlabor \texttt{labs/core\_bachelor/experiments/beispiele/saltation.py
 
 \bookfigure{../../figures/band2/fig_II_05_hermite_ulp_bracket_v11.pdf}{Ereignislokalisierung auf kubischer Hermite-Ausgabe und ULP-Schutz (\glref{eq:II_5_saltation}). \textbf{A:}~Hermite-Extrema-Teilung bei \texttt{StateThreshold}. \textbf{B:}~Asymmetrische IEEE-754-ULP-Schranke bei $t = 10^8\,\unit{s}$. \textbf{C:}~QSS-Polynom: Fast-Treffer vs.\ Streifkontakt. \textbf{D:}~Saltation durch Schaltzeitversatz $\delta\tau$ am Guard.}{fig:II_05_hermite_ulp_v11}
 
-\bookfigure{../../figures/band2/fig_II_05_event_localization_brent.pdf}{Ereignislokalisierung, Streifkontakt und ULP-Schutz. \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}{fig:II_05}
-
 \abbref{fig:II_05} veranschaulicht beide Gefahrenklassen: Teilbild~A trennt den transversalen Durchgang mit striktem Vorzeichenwechsel sauber vom tangentialen Streifkontakt, w\"ahrend Teilbild~B die superlineare Brent-Konvergenz bis zur physikalischen bzw.\ maschinellen Aufl\"osungsgrenze $\mathrm{ulp}(10^8\unit{s}) = 1{,}49\cdot 10^{-8}\unit{s}$ zeigt.
 
+\bookfigure[0.96]{../../figures/band2/fig_II_05_event_localization_brent.pdf}{Ereignislokalisierung, Streifkontakt und ULP-Schutz. \textbf{A:} Transversaler Nulldurchgang mit echtem Vorzeichenwechsel (blauer Kreis) gegen\"uber einem Streifkontakt $g(t) = (t - 0{,}68)^2 \ge 0$ (orange Raute), den kein Vorzeichenwechsel jemals findet. \textbf{B:} Konvergenzvergleich an $g(t) = \cos(t) - 0{,}35$ auf $[0{,}2;\, 1{,}5]$: Bisektion schrumpft gleichm\"a{\ss}ig mit Faktor~$1/2$, w\"ahrend \texttt{brentq} in nur wenigen Auswertungen auf $10^{-13}$ st\"urzt. Die orange Linie markiert die echte IEEE-754-ULP-Grenze bei $t = 10^8\unit{s}$ ($1{,}49\cdot 10^{-8}\unit{s}$), an der \texttt{EventBracket} greift.}{fig:II_05}
+
+\FloatBarrier
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:II_5_handrechnung}
@@ -235,7 +236,7 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
     \item \textbf{IEEE-754-ULP-Schutz:} Falls $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$:
       gib \texttt{EventBracket(lo, hi, flo, fhi, \textquotedbl{}time\_resolution\textquotedbl{})} zur\"uck (falls \texttt{return\_bracket}), sonst den Rand mit kleinerem $\abs{f}$.
     \item Skaliere $u, v, w$ durch $S = \max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ und berechne $s$ via IQI (falls $u, v, w$ paarweise verschieden) oder Sekante~\eqref{eq:II_5_iqi} (bei Division durch null: $s \leftarrow \mathrm{mid}$).
-    \item Setze $\mathrm{previous} \leftarrow \abs{b - c}$ falls $\mathrm{bisected}$, sonst $\abs{c - d}$, und $g_{\mathrm{guard}} \leftarrow b + 0{,}75(a - b)$. Pr\"ufe $\mathrm{safe} := \mathrm{finite}(s) \land \mathrm{finite}(\mathrm{previous}) \land s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}})) \land \abs{s - b} < 0{,}5\,\mathrm{previous} \land \mathrm{previous} > \mathrm{tol}$. Setze $\mathrm{bisected} \leftarrow \neg\mathrm{safe}$; falls $\mathrm{bisected}$: $s \leftarrow \mathrm{mid}$.
+    \item Setze $\mathrm{previous} \leftarrow \abs{b - c}$ falls $\mathrm{bisected}$, sonst $\abs{c - d}$, und $g_{\mathrm{guard}} \leftarrow b + 0{,}75(a - b)$. Pr\"ufe $\mathrm{safe} := \mathrm{finite}(s) \land \mathrm{finite}(\mathrm{previous}) \land s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}})) \land \abs{s - b} < 0{,}5\,\mathrm{previous} \land \mathrm{previous} > \mathrm{tol}$.\\ Setze $\mathrm{bisected} \leftarrow \neg\mathrm{safe}$; \mbox{falls $\mathrm{bisected}$: $s \leftarrow \mathrm{mid}$}.
     \item Werte $f_s \leftarrow f(s)$ aus; falls $f_s = 0$ gib $s$ zur\"uck. Aktualisiere Vorg\"anger $d \leftarrow c$, $c \leftarrow b$, $f_c \leftarrow f_b$. Falls $(f_a > 0) \neq (f_s > 0)$: setze $b \leftarrow s, f_b \leftarrow f_s$; sonst $a \leftarrow s, f_a \leftarrow f_s$. Falls $\abs{f_a} < \abs{f_b}$: tausche $(a, f_a) \leftrightarrow (b, f_b)$.
   \end{enumerate}
   \item Nach $N_{\max}$ Schritten: Fehler (\texttt{IntegrationError}).
@@ -272,6 +273,7 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
 Die gesch\"utzte Wurzelfindung liegt in \texttt{argesim\_benchmarks/\allowbreak solvers/\allowbreak roots.py} (\texttt{brentq}, \texttt{brent\_bracketed}, \texttt{EventBracket}), die hybride Ereignislaufzeit in \texttt{argesim\_benchmarks/\allowbreak hybrid.py} (\texttt{simulate\_hybrid}, \texttt{StateThreshold}). Das Ball- und Sto{\ss}kettenlabor findet sich in \texttt{labs/\allowbreak core\_bachelor/} sowie in \texttt{tests/\allowbreak test\_verif\_m2\_solvers.py}, \texttt{tests/\allowbreak test\_root\_solver.py} und \texttt{tests/\allowbreak test\_hybrid\_runtime.py}.
 \end{laborbox}
 
+\needspace{12\baselineskip}
 \begin{lstlisting}[language=Python,caption={Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball.}]
 import math
 from argesim_benchmarks.hybrid import (
@@ -332,7 +334,7 @@ if __name__ == "__main__":
 \section{Experimentelle Ergebnisse: Kontakte, Zeno-Bilanz und ULP-Test}
 \label{sec:II_5_experiment}
 
-\tabref{tab:II_5_experiment} best\"atigt die hybride Ereignislokalisierung anhand des springenden Balls ($H = 2\unit{m}$, $e = 0{,}85$, $g_0 = 9{,}81\unit{m/s^2}$) gegen die analytischen Referenzformeln $t_k = \tau_1\bigl(1 + 2\sum_{j=1}^{k-1} e^j\bigr)$, $v_k^- = -g_0\tau_1 e^{k-1}$ und $T_\infty = \tau_1\frac{1+e}{1-e} = 7{,}875460567\unit{s}$ ($\tau_1 = \sqrt{2H/g_0} \approx 0{,}638550857\unit{s}$).
+\tabref{tab:II_5_experiment} best\"atigt die hybride Ereignislokalisierung anhand des springenden Balls ($H = 2\unit{m}$, $e = 0{,}85$, $g_0 = 9{,}81\unit{m/s^2}$) gegen die analytischen Referenzformeln $t_k = \tau_1\bigl(1 + 2\sum_{j=1}^{k-1} e^j\bigr)$, \mbox{$v_k^- = -g_0\tau_1 e^{k-1}$} und $T_\infty = \tau_1\frac{1+e}{1-e} = 7{,}875460567\unit{s}$ ($\tau_1 = \sqrt{2H/g_0} \approx 0{,}638550857\unit{s}$).
 
 \begin{table}[htbp]
   \centering
@@ -411,6 +413,7 @@ Ein Langzeitexperiment l\"auft bei $t_0 = 2^{30}\unit{s} \approx 1{,}074\cdot 10
 \loesungsverweis{sol:II_5_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Zeno-Kalibrierung und Fehlerbudget am Reset}
 \label{ex:II_5_4}
 \begin{enumerate}[label=\alph*)]
@@ -419,5 +422,6 @@ Ein Langzeitexperiment l\"auft bei $t_0 = 2^{30}\unit{s} \approx 1{,}074\cdot 10
 \end{enumerate}
 \loesungsverweis{sol:II_5_4}
 \end{aufgabe}
+\end{samepage}
 
 \end{uebungsblock}

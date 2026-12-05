@@ -1571,26 +1571,27 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.axhline(0.0, color=PALETTE["slate"], lw=0.7, alpha=0.6)
     ax_a.axvline(0.0, color=PALETTE["slate"], lw=0.7, alpha=0.6)
     ax_a.text(
-        2.15,
+        2.10,
         -1.65,
         "Nullstellen-Insel\n$|R(z)| \\leq 1$\n($\\mathrm{Re}(z) \\approx 1{,}5$)",
-        fontsize=6.5,
-        color=PALETTE["green"],
+        fontsize=7.3,
+        fontweight="bold",
+        color="#065F46",
         ha="left",
         va="center",
     )
     ax_a.annotate(
         "",
         xy=(1.50, -0.05),
-        xytext=(2.12, -1.25),
-        arrowprops={"arrowstyle": "->", "color": PALETTE["green"], "lw": 0.9},
+        xytext=(2.08, -1.25),
+        arrowprops={"arrowstyle": "->", "color": "#065F46", "lw": 1.1},
     )
     ax_a.set_title("Stabilit\u00e4tsgebiete $|R(z)| \\leq 1$", fontsize=9.2)
     ax_a.set_xlabel("$\\mathrm{Re}(z) = \\mathrm{Re}(h\\lambda)$ [-]")
     ax_a.set_ylabel("$\\mathrm{Im}(z) = \\mathrm{Im}(h\\lambda)$ [-]")
     ax_a.set_xlim(-4.2, 4.4)
     ax_a.set_ylim(-3.2, 3.2)
-    _place_external_legend(ax_a, ncol=3, fontsize=6.6, y_anchor=-0.34)
+    _place_external_legend(ax_a, ncol=3, fontsize=7.1, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: Stiff test ODE y' = -500*(y - cos(t)) - sin(t), y(0)=2
@@ -1638,7 +1639,7 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_ylabel("Zustand $y(t)$ [-]")
     ax_b.set_xlim(0.0, 50.0)
     ax_b.set_ylim(-1.15, 5.25)
-    _place_external_legend(ax_b, ncol=2, fontsize=6.2, y_anchor=-0.34)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.7, y_anchor=-0.34)
     format_de_axis(ax_b)
 
     # Panel C: ARGESIM C01 stiffness comparison rk45 vs esdirk32 across rtol
@@ -1803,7 +1804,7 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
         e_rat / e_scale,
         color=PALETTE["green"],
         lw=1.4,
-        label="RATTLE (keine sekul\u00e4re Drift)",
+        label="RATTLE (keine s\u00e4kulare Drift)",
     )
     ax_b.axhline(0.0, color=PALETTE["slate"], lw=0.7)
     ax_b.set_title("Energiedrift $(E-E_0)/(mgl)$", fontsize=9.2)
@@ -1835,13 +1836,14 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_title("Konfigurationsraum: Mannigfaltigkeits-Treue", fontsize=9.5)
     ax_c.set_xlabel("Position $x$ [m]")
     ax_c.set_ylabel("Position $y$ [m]")
-    ax_c.set_xlim(-1.55, 3.65)
-    ax_c.set_ylim(-1.45, 0.35)
+    ax_c.set_xlim(-2.25, 2.25)
+    ax_c.set_ylim(-1.90, 0.80)
     ax_c.set_aspect("equal", adjustable="box")
     _place_external_legend(ax_c, ncol=3, fontsize=6.9, y_anchor=-0.34)
     format_de_axis(ax_c)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
+    ax_c.set_title("Konfigurationsraum: Mannigfaltigkeits-Treue", loc="left", x=0.075, fontsize=9.5, pad=6.0)
 
     fig_id = "fig_I_08_dae_geometric"
     layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)

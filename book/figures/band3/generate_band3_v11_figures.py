@@ -290,7 +290,7 @@ class DiagramCanvas:
                 z=6,
             )
 
-        all_lines = [(title, True, title_size, PALETTE["navy"])] + [
+        all_lines = [(tln, True, title_size, PALETTE["navy"]) for tln in title.split("\n")] + [
             (ln, False, body_size, PALETTE["ink"]) for ln in lines
         ]
         n = len(all_lines)
@@ -1412,16 +1412,16 @@ def build_pcm_lit() -> DiagramCanvas:
         badge_role="amber",
     )
     dc.add_lane(24, 84, 912, 224, "Affiner Nebenbedingungsraum C_h u = b_h (nicht in operators.py implementiert)", role="slate", dashed=True)
-    dc.add_box(38, 140, 148, 98, "Zul\u00e4ssig u_k", ("C_h u_k = b_h", "(Ausgangspunkt)"), role="blue", dashed=True, title_size=16.5, body_size=16.5)
-    dc.add_box(212, 140, 168, 98, "Lern-Residuum", ("K_theta(u_k)", "freier Schritt"), role="orange", dashed=True, title_size=16.5, body_size=16.5)
-    dc.add_box(404, 140, 224, 98, "Tangentialprojektion P_h", ("u_k + dt\u00b7P_h K_theta", "C_h P_h = 0"), role="green", dashed=True, badge="FIX", title_size=16.5, body_size=16.5)
-    dc.add_box(652, 140, 148, 98, "Retraktion R_h", ("metrische KKT-", "R\u00fcckf\u00fchrung"), role="green", dashed=True, badge="M-NORM", title_size=16.5, body_size=16.5)
-    dc.add_box(824, 140, 98, 98, "u_(k+1)", ("auf b_h", "projiz."), role="purple", dashed=True, title_size=16.5, body_size=16.5)
+    dc.add_box(36, 140, 146, 98, "Zul\u00e4ssig u_k", ("C_h u_k = b_h", "(Ausgangspunkt)"), role="blue", dashed=True, title_size=16.5, body_size=16.5)
+    dc.add_box(202, 140, 156, 98, "Lern-Residuum", ("K_theta(u_k)", "freier Schritt"), role="orange", dashed=True, title_size=16.5, body_size=16.5)
+    dc.add_box(378, 132, 228, 114, "Tangential-\nprojektion P_h", ("u_k + dt\u00b7P_h K_theta", "C_h P_h = 0"), role="green", dashed=True, badge="FIX", title_size=16.5, body_size=16.5)
+    dc.add_box(628, 140, 152, 98, "Retraktion R_h", ("metrische KKT-", "R\u00fcckf\u00fchrung"), role="green", dashed=True, badge="M-NORM", title_size=16.5, body_size=16.5)
+    dc.add_box(802, 140, 116, 98, "u_(k+1)", ("auf b_h", "projiz."), role="purple", dashed=True, title_size=16.5, body_size=16.5)
 
-    dc.add_arrow(186, 189, 212, 189, role="slate", dashed=True)
-    dc.add_arrow(380, 189, 404, 189, role="slate", dashed=True)
-    dc.add_arrow(628, 189, 652, 189, role="slate", dashed=True)
-    dc.add_arrow(800, 189, 824, 189, role="slate", dashed=True)
+    dc.add_arrow(182, 189, 202, 189, role="slate", dashed=True)
+    dc.add_arrow(358, 189, 378, 189, role="slate", dashed=True)
+    dc.add_arrow(606, 189, 628, 189, role="slate", dashed=True)
+    dc.add_arrow(780, 189, 802, 189, role="slate", dashed=True)
 
     dc.add_box(
         24,
@@ -1568,9 +1568,10 @@ def build_evidence_gates_error_budget() -> DiagramCanvas:
     x0_s, y0_s = ph.tx(-1.0), ph.ty(1.0)
     x1_s, y1_s = ph.tx(1.0), ph.ty(-1.0)
     dc.add_rect(x0_s, y0_s, x1_s - x0_s, y1_s - y0_s, fill="#EBF5F3", stroke=PALETTE["green"], lw=2.0, rx=0.0, alpha=0.85, z=2)
-    # Example points: Bsp III.1.1 (0.800, 0.784) PASS; vs miss (0.4, 1.25)
+    # Example points: Bsp III.1.1 (0.800, 0.784) PASS; vs miss (-0.35, 1.28)
     dc.add_circle(ph.tx(0.80), ph.ty(0.784), 6.0, role="blue")
-    dc.add_text(ph.tx(0.75), ph.ty(0.42), "Bsp: S=0,80", size=16.0, bold=True, color="blue", ha="center", bg="#EBF5F3")
+    dc.add_text(ph.tx(0.0), ph.ty(-0.18), "Bsp: S=0,80", size=16.0, bold=True, color="blue", ha="center", bg="#EBF5F3")
+    dc.add_arrow(ph.tx(0.18), ph.ty(0.02), ph.tx(0.74), ph.ty(0.70), role="blue", lw=1.6)
     dc.add_circle(ph.tx(-0.35), ph.ty(1.28), 6.0, role="orange", dashed=True)
     dc.add_text(858, 392, "S <= 1", size=16.0, bold=True, color="green")
     dc.add_text(858, 418, "(pass)", size=16.0, color="green")

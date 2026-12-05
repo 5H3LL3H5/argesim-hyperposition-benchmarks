@@ -397,19 +397,21 @@ def _draw_box(
         linewidth=1.3,
     )
     ax.add_patch(box)
+    has_ml_title = "\n" in title
     ax.text(
         x + w / 2.0,
-        y + h * 0.66,
+        y + h * (0.69 if has_ml_title else 0.66),
         title,
         ha="center",
         va="center",
         fontsize=7.6,
         fontweight="bold",
         color=PALETTE["navy"],
+        linespacing=1.10,
     )
     ax.text(
         x + w / 2.0,
-        y + h * 0.28,
+        y + h * (0.25 if has_ml_title else 0.28),
         subtitle,
         ha="center",
         va="center",
@@ -461,9 +463,9 @@ def fig_01_software_architecture(out_dir: Path) -> tuple[float, float, dict[str,
     _draw_box(
         ax_a,
         0.02,
-        0.07,
+        0.03,
         0.42,
-        0.26,
+        0.30,
         "Solver-Kern (stdlib)",
         "euler, rk4, rk23, rk45\nesdirk32, qss1..4, liqss",
         "#FDF6E7",
@@ -472,10 +474,10 @@ def fig_01_software_architecture(out_dir: Path) -> tuple[float, float, dict[str,
     _draw_box(
         ax_a,
         0.56,
-        0.07,
+        0.03,
         0.42,
-        0.26,
-        "Experiment & Manifest",
+        0.30,
+        "Experiment &\nManifest",
         "Seed, JSON-Manifest\nSHA-256, Konvergenztest",
         "#F4EEF7",
         PALETTE["purple"],
@@ -547,7 +549,7 @@ def fig_01_software_architecture(out_dir: Path) -> tuple[float, float, dict[str,
     )
     _panel_title(ax_b, "B", "Vertragsbruch (Zustandsmutation)")
     ax_b.set_xlabel("Zeit t [s]")
-    ax_b.set_ylabel("Auslenkung y [1]")
+    ax_b.set_ylabel("Auslenkung y [1]", labelpad=6.0)
     ax_b.set_ylim(-1.18, 1.22)
     format_de_axis(ax_b)
     _place_external_legend(ax_b, ncol=1, fontsize=6.9, y_anchor=-0.26)
@@ -1321,29 +1323,42 @@ def fig_08_liqss_stiff_qss(
         lw=1.1,
         label=f"QSS1 ({r_qss1.stats.accepted_steps} QSS-Ereignisse)",
     )
+    step_liq = max(1, len(r_liq1.times) // 16)
+    step_mliq = max(1, len(r_mliq1.times) // 16)
+    step_lbdf = max(1, len(r_lbdf.times) // 16)
     ax_a.plot(
-        r_liq1.times,
-        [s[0] for s in r_liq1.states],
-        "o-",
-        ms=2.8,
-        color=PALETTE["blue"],
-        label=f"LIQSS1 ({r_liq1.stats.accepted_steps} QSS-Ereignisse)",
+        r_lbdf.times,
+        [s[0] for s in r_lbdf.states],
+        "^:",
+        markevery=(2, step_lbdf),
+        ms=4.0,
+        markerfacecolor="none",
+        lw=1.1,
+        color=PALETTE["purple"],
+        zorder=2,
+        label=f"LIQSS-BDF ({n_bdf_macro} BDF-Schr. + {n_qss_sub} QSS-E.)",
     )
     ax_a.plot(
         r_mliq1.times,
         [s[0] for s in r_mliq1.states],
         "s--",
-        ms=2.8,
+        markevery=(max(1, step_mliq // 2), step_mliq),
+        ms=3.2,
+        lw=1.25,
         color=PALETTE["green"],
+        zorder=3,
         label=f"mLIQSS1 ({r_mliq1.stats.accepted_steps} QSS-Ereignisse)",
     )
     ax_a.plot(
-        r_lbdf.times,
-        [s[0] for s in r_lbdf.states],
-        "^:",
-        ms=2.8,
-        color=PALETTE["purple"],
-        label=f"LIQSS-BDF ({n_bdf_macro} BDF-Schr. + {n_qss_sub} QSS-E.)",
+        r_liq1.times,
+        [s[0] for s in r_liq1.states],
+        "o-",
+        markevery=(0, step_liq),
+        ms=3.2,
+        lw=1.35,
+        color=PALETTE["blue"],
+        zorder=4,
+        label=f"LIQSS1 ({r_liq1.stats.accepted_steps} QSS-Ereignisse)",
     )
     _panel_title(ax_a, "A", "Zweiskalen-System (Ereignisse)")
     ax_a.set_xlabel("Zeit t [s]")

@@ -37,7 +37,7 @@ wobei $u$ die \textbf{Rundungseinheit} (\emph{unit roundoff}) bezeichnet.
 
 Weil der Abstand benachbarter Zahlen um $1{,}0$ genau $2^{-52}$ betr\"agt, liegt $1 + 2^{-54}$ n\"aher an $1$ als an $1 + 2^{-52}$ (der halbe Abstand betr\"agt $2^{-53}$). Daher gilt in \texttt{binary64} exakt $\mathrm{fl}(1 + 2^{-54}) = 1{,}0$ und folglich $\mathrm{fl}((1 + 2^{-54}) - 1) = 0{,}0$.
 
-Gef\"ahrlicher als diese einzelne Rundung ist die \textbf{Ausl\"oschung} (\emph{catastrophic cancellation}) bei der Subtraktion zweier fast gleich gro{\ss}er, bereits gerundeter Zahlen. Betrachtet man $g(x) = \sqrt{1+x} - 1$ bei $x = 2^{-54}$, so liefert die direkte Auswertung $\sqrt{\mathrm{fl}(1+x)} - 1 = 1 - 1 = 0$, also $100\,\%$ relativen Fehler! Multipliziert man in exakter Arithmetik mit dem konjugierten \mbox{Ausdruck} $\sqrt{1+x} + 1$, entsteht eine algebraisch identische, aber numerisch stabile Formel ohne Subtraktion fast gleicher Zahlen:
+Gef\"ahrlicher als diese einzelne Rundung ist die \textbf{Ausl\"oschung} (\emph{catastrophic cancellation}) bei der Subtraktion zweier fast gleich gro{\ss}er, bereits gerundeter Zahlen. Betrachtet man \mbox{$g(x) = \sqrt{1+x} - 1$} bei $x = 2^{-54}$, so liefert die direkte Auswertung $\sqrt{\mathstrut\mathrm{fl}(1+x)} - 1 = 1 - 1 = 0$, also $100\,\%$ relativen Fehler! Multipliziert man in exakter Arithmetik mit dem konjugierten Ausdruck $\sqrt{1+x} + 1$, entsteht eine algebraisch identische, aber numerisch stabile Formel ohne Subtraktion fast gleicher Zahlen:
 \begin{equation}
   \sqrt{1+x} - 1
   = \bigl(\sqrt{1+x} - 1\bigr)\,\frac{\sqrt{1+x} + 1}{\sqrt{1+x} + 1}
@@ -197,8 +197,10 @@ Wenden wir denselben Hauptsatz auf die Ableitung $\tdot{y}$ \"uber dem Teilinter
 \]
 Einsetzen dieses Ausdrucks in die erste Gleichung liefert eine Summe aus dem linearen Term und einem expliziten Doppelintegral:
 \begin{equation}
-  y(t+h) = y(t) + \int_0^h \tdot{y}(t)\dd s + \int_{s=0}^{h}\left(\int_{r=0}^{s} \tddot{y}(t+r)\dd r\right)\dd s
-  = y(t) + h\,\tdot{y}(t) + \iint_{\Delta} \tddot{y}(t+r)\dd r\dd s.
+  \begin{aligned}
+    y(t+h) &= y(t) + \int_0^h \tdot{y}(t)\dd s + \int_{s=0}^{h}\left(\int_{r=0}^{s} \tddot{y}(t+r)\dd r\right)\dd s \\
+    &= y(t) + h\,\tdot{y}(t) + \iint_{\Delta} \tddot{y}(t+r)\dd r\dd s.
+  \end{aligned}
   \label{eq:I_3_fubini_1}
 \end{equation}
 Das Integrationsgebiet ist das ebene Dreieck $\Delta = \{(r, s) \in \R^2 : 0 \le r \le s \le h\}$. Da $\tddot{y}$ auf $[t, t+h]$ stetig ist, d\"urfen wir nach dem Satz von Fubini die Integrationsreihenfolge vertauschen. F\"ur festes $r \in [0, h]$ l\"auft $s$ nun von $r$ bis $h$:
@@ -224,7 +226,7 @@ Das erste Integral ist elementar: $\int_0^h (h-r)\dd r = \bigl[-\tfrac{1}{2}(h-r
 Dies beweist \glref{eq:I_3_taylor3}.
 \end{proof}
 
-Gilt $\abs{\tddot{y}(t+r)} \le M_2$ auf $[0, h]$, so folgt aus \glref{eq:I_3_taylor2} unmittelbar die handliche Restschranke \mbox{$\abs{R_2(h)} \le M_2 \int_0^h (h-r)\dd r = \frac{M_2 h^2}{2}$}; entsprechend folgt aus $\abs{y^{(3)}} \le M_3$ die Schranke \mbox{$\abs{R_3(h)} \le \frac{M_3 h^3}{6}$}. Zur kompakten Beschreibung solcher Abklingraten schreiben wir $f(h) = \bigO(h^p)$ f\"ur \mbox{$h \to 0$}, wenn es Konstanten $C > 0$ und $h_0 > 0$ gibt, sodass $\abs{f(h)} \le C\,\abs{h}^p$ f\"ur alle $0 < \abs{h} \le h_0$ gilt.
+Gilt $\abs{\tddot{y}(t+r)} \le M_2$ auf $[0, h]$, so folgt aus \glref{eq:I_3_taylor2} unmittelbar die handliche Restschranke $\abs{R_2(h)} \le M_2 \int_0^h (h-r)\dd r = \frac{M_2 h^2}{2}$; entsprechend folgt aus $\abs{y^{(3)}} \le M_3$ die Schranke $\abs{R_3(h)} \le \frac{M_3 h^3}{6}$. Zur kompakten Beschreibung solcher Abklingraten schreiben wir $f(h) = \bigO(h^p)$ f\"ur \mbox{$h \to 0$}, wenn es Konstanten $C > 0$ und $h_0 > 0$ gibt, sodass $\abs{f(h)} \le C\,\abs{h}^p$ f\"ur alle $0 < \abs{h} \le h_0$ gilt.
 
 \section{Nullstellen, Fixpunkte, Quadratur und Abtastung}
 \label{sec:I_3_nullstellen_quadratur_fourier}
@@ -314,7 +316,7 @@ Bei geknickten Profilen in Diffusions- ($u_t = D u_{xx}$ mit Diffusionskoeffizie
 \[
   \int_0^L u(x)\,\varphi'(x)\dd x = -\int_0^L w(x)\,\varphi(x)\dd x.
 \]
-Auf diese Weise wird in der schwachen Diffusionsform $\int_0^L u_t \varphi\dd x = -D\int_0^L u_x \varphi_x\dd x$ nur noch die erste (schwache) Ableitung ben\"otigt. Betrachten wir das geknickte Dreieck $u(x) = 2x$ auf $[0, 1/2]$ und $u(x) = 2(1-x)$ auf $[1/2, 1]$: An der Spitze $x = 1/2$ existiert keine klassische Ableitung. Teilen wir das Testintegral bei $1/2$, entsteht durch partielle Integration auf beiden Teilintervallen
+Auf diese Weise wird in der schwachen Diffusionsform $\int_0^L u_t \varphi\dd x = -D\int_0^L u_x \varphi_x\dd x$ nur noch die erste (schwache) Ableitung ben\"otigt. Betrachten wir das geknickte Dreieck $u(x) = 2x$ auf $[0, 1/2]$ und $u(x) = 2(1-x)$ auf $[1/2, 1]$: An der Spitze $x = 1/2$ existiert keine klassische Ableitung. Teilen wir das Testintegral bei $1/2$, entsteht durch partielle Integration auf beiden Teilintervallen:\nopagebreak
 \[
   \int_0^1 u(x)\varphi'(x)\dd x
   = \Bigl[2x\,\varphi(x)\Bigr]_0^{1/2} - \int_0^{1/2} 2\,\varphi(x)\dd x
@@ -393,6 +395,7 @@ bereits auf $9{,}2\cdot 10^{-5}$ genau an $\sqrt{3} \approx 1{,}73205081$.
 
 Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Intervallen in IEEE-754-Gleitkommaarithmetik ein subtiler Fehler auf (befundet und gel\"ost in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{roots.py}}): Wenn ein geklammerter Mittelpunkt asymmetrisch gerundet wird, kann $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) > \mathrm{tol}$ bleiben, obwohl die halbe gesch\"atzte Intervallbreite bereits unter der Toleranz zu liegen scheint. \algref{alg:I_3_brent} zeigt die abgesicherte Brent-Dekker-Schleife mit explizitem ULP-Schutz und \texttt{EventBracket}-Diagnose.
 
+\needspace{7\baselineskip}
 \begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
 \raggedright
@@ -420,7 +423,7 @@ Alle Gegenproben zu Gleitkommazahlen, Kondition, Taylorschranken, schwacher Able
 
 Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"uhrbar: die Umgehung von Ausl\"oschung nach \glref{eq:I_3_konjugiert}, die Konkurrenz zwischen Abschneidefehler und Rundungsfehler bei finiten Differenzen sowie den Aufruf von \texttt{brentq} aus \texttt{\mbox{argesim\_benchmarks.solvers.roots}}.
 
-\begin{lstlisting}[language=Python,caption={Python-Sonde f\"ur \texttt{binary64}-Ausl\"oschung, Differenzenquotienten und \texttt{brentq}.}]
+\begin{argesimlisting}[language=Python]{Python-Sonde f\"ur \texttt{binary64}-Ausl\"oschung, Differenzenquotienten und \texttt{brentq}.}
 import math
 from argesim_benchmarks.solvers.roots import EventBracket, brentq
 
@@ -459,7 +462,7 @@ if __name__ == "__main__":
     for h, e_fwd, e_cen in fd_crossover_study():
         print(f"h={h:.0e}: err_fwd={e_fwd:.3e}, err_cen={e_cen:.3e}")
     print("brentq:", probe_roots())
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation: Rundung vs.\ Abschneidefehler}
 \label{sec:I_3_experiment}

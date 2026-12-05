@@ -558,10 +558,10 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.text(piv[0] + 54, piv[1] - 58, "$\\ell$", fontsize=16.5, color=INK, ha="left", va="center")
     # Forces on bob: mg down, S along rod toward pivot, tangential -mg sin(phi)
     _draw_arrow(ax_a, bob, (bob[0], bob[1] - 68.0), color=ORANGE, lw=2.6)
-    ax_a.text(bob[0] + 10, bob[1] - 42.0, "$mg$", fontsize=16.0, color=ORANGE, ha="left", va="bottom")
+    ax_a.text(bob[0] + 10, bob[1] - 42.0, "$mg$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="bottom")
     ux, uy = -math.sin(phi), math.cos(phi)
     _draw_arrow(ax_a, bob, (bob[0] + 62.0 * ux, bob[1] + 62.0 * uy), color=GREEN, lw=2.6)
-    ax_a.text(bob[0] + 62.0 * ux - 14, bob[1] + 62.0 * uy + 14, "$S$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
+    ax_a.text(bob[0] + 62.0 * ux - 14, bob[1] + 62.0 * uy + 14, "$S$", fontsize=16.0, color=DARK_GREEN, ha="right", va="bottom")
     tx, ty = -math.cos(phi), -math.sin(phi)
     _draw_arrow(ax_a, bob, (bob[0] + 58.0 * tx, bob[1] + 58.0 * ty), color=PURPLE, lw=2.6)
     ax_a.text(bob[0] - 12.0, 46.0, "$-mg\\sin\\varphi$", fontsize=16.0, color=DARK_PURPLE, ha="right", va="top")
@@ -582,12 +582,12 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot([102, 404], [114, 114], color=BLUE, lw=2.6)
     for px, lbl in ((102, "$t=0$ s\n$60\\,^\\circ$C"), (253, "$t=\\tau=2$ s\n$34{,}7\\,^\\circ$C"), (404, "$t=4$ s\n$25{,}4\\,^\\circ$C")):
         ax_b.plot([px, px], [105, 123], color=BLUE, lw=2.4)
-        ax_b.text(px, 95, lbl, fontsize=16.0, color=BLUE, ha="center", va="top")
+        ax_b.text(px, 95, lbl, fontsize=16.0, color=DARK_BLUE, ha="center", va="top")
     ax_b.text(18, 38, "Skaliert:", fontsize=16.0, fontweight="bold", color=INK, ha="left", va="center")
     ax_b.plot([102, 404], [38, 38], color=GREEN, lw=2.6)
     for px, lbl in ((102, "$s=0, y=1$"), (253, "$s=1, e^{-1}$"), (404, "$s=2, e^{-2}$")):
         ax_b.plot([px, px], [29, 47], color=GREEN, lw=2.4)
-        ax_b.text(px, 19, lbl, fontsize=16.0, color=GREEN, ha="center", va="top")
+        ax_b.text(px, 19, lbl, fontsize=16.0, color=DARK_GREEN, ha="center", va="top")
 
     # Panel C: Euler tangent step geometry (bottom full width)
     _panel_header(fig, "C", "Geometrie des expliziten Euler-Tangentenschritts", 26, 294, w_u, h_u)
@@ -604,9 +604,9 @@ def build_v11_01() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot([h_step, h_step], [y_eu1, y_ex1], color=BLUE, lw=3.0)
     ax_c.scatter([0.0, h_step, h_step], [y0_v, y_eu1, y_ex1], s=70, color=[INK, ORANGE, GREEN], zorder=6)
     ax_c.text(0.02, 60.8, "$(t_n, T_n)$", fontsize=16.0, color=INK, ha="left", va="bottom")
-    ax_c.text(1.03, y_eu1 - 0.6, "$(t_{n+1}, T_{n+1})$", fontsize=16.0, color=ORANGE, ha="left", va="top")
-    ax_c.text(1.03, y_ex1 + 0.6, "$(t_{n+1}, T(t_{n+1}))$", fontsize=16.0, color=GREEN, ha="left", va="bottom")
-    ax_c.text(0.84, 36.5, "$e_{\\mathrm{lok}} = T(t_{n+1}) - T_{n+1}$", fontsize=16.0, color=BLUE, ha="center", va="top", url="ignore_data_check")
+    ax_c.text(1.03, y_eu1 - 0.6, "$(t_{n+1}, T_{n+1})$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="top")
+    ax_c.text(1.03, y_ex1 + 0.6, "$(t_{n+1}, T(t_{n+1}))$", fontsize=16.0, color=DARK_GREEN, ha="left", va="bottom")
+    ax_c.text(0.84, 36.5, "$e_{\\mathrm{lok}} = T(t_{n+1}) - T_{n+1}$", fontsize=16.0, color=DARK_BLUE, ha="center", va="top", url="ignore_data_check")
     ax_c.set_xlim(-0.08, 1.50)
     ax_c.set_ylim(31.0, 64.0)
     ax_c.set_xlabel("Zeit $t$ [s]", fontsize=16.0)
@@ -644,7 +644,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.text(218, 144, "Speicher $B(t)$", fontsize=17.0, fontweight="bold", color=NAVY, ha="center", va="center")
     ax_a.text(218, 102, "Quelle $\\Sigma_B$", fontsize=16.5, color=DARK_PURPLE, ha="center", va="center")
     _draw_arrow(ax_a, (24, 126), (110, 126), color=GREEN, lw=2.8)
-    ax_a.text(64, 150, "$\\dot{B}_{\\mathrm{ein}}$", fontsize=17.0, color=DARK_GREEN, ha="center", va="bottom")
+    ax_a.text(64, 150, "$\\dot{B}_{\\mathrm{ein}}$", fontsize=17.5, color=DARK_GREEN, ha="center", va="bottom")
     _draw_arrow(ax_a, (326, 126), (414, 126), color=ORANGE, lw=2.8)
     ax_a.text(372, 150, "$\\dot{B}_{\\mathrm{aus}}$", fontsize=17.0, color=DARK_ORANGE, ha="center", va="bottom")
     ax_a.text(218, 22, "$\\mathrm{d}B/\\mathrm{d}t = \\dot{B}_{\\mathrm{ein}} - \\dot{B}_{\\mathrm{aus}} + \\Sigma_B$", fontsize=16.5, color=NAVY, ha="center", va="center")
@@ -659,7 +659,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_spring(ax_b, 24, 146, 174, coils=4, amp=11, color=BLUE, lw=2.2)
     ax_b.text(85, 198, "$k$", fontsize=16.0, color=DARK_BLUE, ha="center", va="bottom")
     _draw_damper(ax_b, 24, 146, 114, h=20, color=GREEN, lw=2.2)
-    ax_b.text(85, 82, "$c$", fontsize=16.0, color=DARK_GREEN, ha="center", va="top")
+    ax_b.text(85, 82, "$c$", fontsize=17.0, color=DARK_GREEN, ha="center", va="top")
     _draw_box(ax_b, 150, 96, 84, 96, fc=LIGHT_BG, ec=INK, lw=2.6, pad=2)
     ax_b.text(192, 144, "$m$", fontsize=17.5, fontweight="bold", color=NAVY, ha="center", va="center")
     # Coordinate +q right
@@ -687,7 +687,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot([54, 306], [50, 50], color=INK, lw=2.4)
     # Voltage source U_s
     ax_c.add_patch(Circle((54, 132), 26, facecolor="white", edgecolor=INK, lw=2.4))
-    ax_c.text(54, 145, "$+$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    ax_c.text(54, 145, "$+$", fontsize=16.0, color=DARK_ORANGE, ha="center", va="center")
     ax_c.text(54, 117, "$-$", fontsize=16.0, color=INK, ha="center", va="center")
     ax_c.text(22, 132, "$U_{\\mathrm{s}}$", fontsize=16.0, color=INK, ha="right", va="center")
     # Resistor R
@@ -734,7 +734,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
         color=GREEN,
         lw=2.6,
     )
-    ax_d.text(lx - 38.0 * math.sin(alpha) + 12.0, ly + 38.0 * math.cos(alpha) + 2.0, "Seilkraft $F_S$", fontsize=16.0, color=DARK_GREEN, ha="left", va="center")
+    ax_d.text(lx - 38.0 * math.sin(alpha) + 6.0, ly + 38.0 * math.cos(alpha) + 5.0, "Seilkraft $F_S$", fontsize=16.5, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
     ax_d.add_patch(Arc((cx, cy), 120, 120, angle=0, theta1=270, theta2=270 + 26, color=DARK_BLUE, lw=2.0))
     ax_d.text(cx + 21.0, cy - 82.0, "$\\alpha$", fontsize=16.5, fontweight="bold", color=DARK_BLUE, ha="center", va="center")
     ax_d.text(cx + 38, cy - 34, "$r$", fontsize=16.5, color=INK, ha="left", va="center")
@@ -744,7 +744,7 @@ def build_v11_02() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_d.text(lx + 10, ly - 52, "$m_l g$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="center")
     _draw_arrow(ax_d, (lx + 16, ly), (lx + 74, ly), color=DARK_PURPLE, lw=2.4)
     ax_d.text(lx + 78, ly, "$f_d$", fontsize=16.0, color=DARK_PURPLE, ha="left", va="center")
-    ax_d.text(350, 158, "Zustand:\n$(x_c, \\mathrm{d}x_c/\\mathrm{d}t, \\alpha,$\n$\\mathrm{d}\\alpha/\\mathrm{d}t, f_c)$", fontsize=16.0, color=NAVY, ha="center", va="center",
+    ax_d.text(360, 158, "Zustand:\n$(x_c, \\mathrm{d}x_c/\\mathrm{d}t, \\alpha,$\n$\\mathrm{d}\\alpha/\\mathrm{d}t, f_c)$", fontsize=16.0, color=NAVY, ha="center", va="center",
               bbox={"boxstyle": "round,pad=0.3", "facecolor": LIGHT_BG, "edgecolor": GRID, "lw": 1.6})
 
     meta = V11FigureMeta(
@@ -802,8 +802,8 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot(ex, ey, color=BLUE, lw=2.6, label="$\\mathbf{A}\\mathcal{S}^1$")
     _draw_arrow(ax_b, (0.0, 0.0), (s1 * math.cos(rot), s1 * math.sin(rot)), color=ORANGE, lw=2.4)
     _draw_arrow(ax_b, (0.0, 0.0), (-s2 * math.sin(rot), s2 * math.cos(rot)), color=GREEN, lw=2.4)
-    ax_b.text(1.56, 0.84, "$\\sigma_1\\mathbf{u}_1$", fontsize=16.0, color=ORANGE, ha="left", va="bottom")
-    ax_b.text(-0.56, 1.02, "$\\sigma_2\\mathbf{u}_2$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
+    ax_b.text(1.56, 0.84, "$\\sigma_1\\mathbf{u}_1$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="bottom")
+    ax_b.text(-0.56, 1.02, "$\\sigma_2\\mathbf{u}_2$", fontsize=16.0, color=DARK_GREEN, ha="right", va="bottom")
     ax_b.set_xlim(-1.85, 2.25)
     ax_b.set_ylim(-1.35, 1.45)
     ax_b.set_aspect("equal", adjustable="box")
@@ -852,8 +852,8 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_e.axhline(0.0, color=SLATE, lw=1.4, alpha=0.6)
     ax_e.plot([1.4, 2.0], [-0.2, 2.0], "--", color=ORANGE, lw=2.4, label="Tangente $s_0=2$")
     ax_e.scatter([1.0, 2.0, 1.5, math.sqrt(2.0)], [-1.0, 2.0, 0.0, 0.0], s=65, color=[BLUE, BLUE, ORANGE, GREEN], zorder=6)
-    ax_e.text(1.52, -0.65, "$s_1=1{,}5$", fontsize=16.0, color=ORANGE, ha="left", va="top", url="ignore_data_check")
-    ax_e.text(1.02, -1.25, "$[1,2]$", fontsize=16.0, color=BLUE, ha="left", va="center", url="ignore_data_check")
+    ax_e.text(1.52, -0.65, "$s_1=1{,}5$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="top", url="ignore_data_check")
+    ax_e.text(1.02, -1.25, "$[1,2]$", fontsize=16.0, color=DARK_BLUE, ha="left", va="center", url="ignore_data_check")
     ax_e.set_xlim(0.85, 2.18)
     ax_e.set_ylim(-1.6, 2.6)
     ax_e.set_xlabel("$s$", fontsize=16.0)
@@ -961,7 +961,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     nrm = np.hypot(dtg, dyg)
 
     def setup_slope_panel(ax: matplotlib.axes.Axes) -> None:
-        ax.quiver(tg, yg, dtg / nrm, dyg / nrm, color=SLATE, alpha=0.55, angles="xy", scale=14, width=0.0085)
+        ax.quiver(tg, yg, dtg / nrm, dyg / nrm, color=SLATE, alpha=0.62, angles="xy", scale=14, width=0.0085)
         ax.plot(t_ex, y_ex, color=INK, lw=2.2)
         ax.set_xlim(-0.04, 0.48)
         ax.set_ylim(0.12, 1.12)
@@ -1174,7 +1174,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
     for i in range(6):
         _draw_arrow(ax_a, (xs[i] + 36, 112), (xs[i + 1] - 36, 112), color=BLUE, lw=2.2)
     _draw_arrow(ax_a, (xs[6] + 36, 112), (xs[7] - 36, 112), color=GREEN, lw=2.6, ls="--")
-    ax_a.text(817, 146, "gratis", fontsize=16.0, color=GREEN, ha="center")
+    ax_a.text(817, 146, "gratis", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center")
     ax_a.text(440, 34, "Sch\u00e4tzer $\\delta = y_{n+1}^{[5]} - y_{n+1}^{[4]} = h\\sum_{i=1}^7 (b_i^{[5]}-b_i^{[4]})k_i$ ($b_7^{[5]}=0, b_7^{[4]}=\\frac{1}{40}$)",
               fontsize=16.0, color=NAVY, ha="center", va="center")
 
@@ -1187,9 +1187,9 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.text(297, 252, "$E \\leq 1$?", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
     _draw_arrow(ax_b, (176, 252), (220, 252), color=INK, lw=2.2)
     _draw_box(ax_b, 24, 96, 184, 72, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
-    ax_b.text(116, 132, "Ja: Commit $t,y,k_7$\nPI-Update $h_{\\mathrm{neu}}$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_b.text(116, 132, "Ja: Commit $t,y,k_7$\nPI-Update $h_{\\mathrm{neu}}$", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_b, 236, 96, 192, 72, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.2, pad=2)
-    ax_b.text(332, 132, "Nein: Rollback\n$h_{\\mathrm{neu}} < h$, PI fest", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    ax_b.text(332, 132, "Nein: Rollback\n$h_{\\mathrm{neu}} < h$, PI fest", fontsize=16.0, color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_b, (268, 222), (146, 172), color=GREEN, lw=2.4)
     _draw_arrow(ax_b, (324, 222), (332, 172), color=ORANGE, lw=2.4)
     ax_b.text(224, 34, "$h_{\\mathrm{neu}} = h\\cdot\\mathrm{clip}(\\eta\\,E^{-\\alpha/q} E_{\\mathrm{prev}}^{\\beta/q})$", fontsize=16.0, color=NAVY, ha="center", va="center")
@@ -1202,7 +1202,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot(th_h, p_h, color=ORANGE, lw=2.8, label="$p(\\theta)$")
     ax_c.plot([0.0, 1.0], [0.0, 1.0], "--", color=SLATE, lw=2.0, label="Sehne")
     ax_c.scatter([0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0], [0.0, 5.0 / 9.0, 4.0 / 9.0, 1.0], color=[INK, BLUE, BLUE, INK], s=65, zorder=6)
-    ax_c.text(0.50, 0.22, "$p'(1/2)=-\\frac{1}{2}$", fontsize=16.0, color=ORANGE, ha="center", url="ignore_data_check")
+    ax_c.text(0.50, 0.22, "$p'(1/2)=-\\frac{1}{2}$", fontsize=16.0, color=DARK_ORANGE, ha="center", url="ignore_data_check")
     ax_c.set_xlim(-0.04, 1.04)
     ax_c.set_ylim(-0.05, 1.08)
     ax_c.set_xlabel("$\\theta = (t-t_n)/h$", fontsize=16.0)
@@ -1331,9 +1331,9 @@ def build_v11_06b() -> tuple[V11FigureMeta, dict[str, Any]]:
 
     # Accept branch (right & lower-left)
     _draw_box(ax, 706, 276, 192, 102, fc=LIGHT_GREEN, ec=GREEN, lw=2.6, pad=2)
-    ax.text(802, 327, "AKZEPTIERT\n$t_{n+1} = t_n + h$\n$y_{n+1},\\ k_{\\mathrm{FSAL}} = k_s$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax.text(802, 327, "AKZEPTIERT\n$t_{n+1} = t_n + h$\n$y_{n+1},\\ k_{\\mathrm{FSAL}} = k_s$", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_arrow(ax, (664, 329), (702, 329), color=GREEN, lw=2.6)
-    ax.text(683, 344, "Ja", fontsize=16.0, fontweight="bold", color=GREEN, ha="center", va="bottom")
+    ax.text(683, 344, "Ja", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="bottom")
 
     _draw_box(ax, 560, 120, 336, 92, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
     ax.text(728, 166, "Dichte Ausgabe & PI-Update:\n$h_{\\mathrm{neu}} = h\\cdot\\mathrm{clip}(\\eta\\,E^{-\\alpha/q} E_{\\mathrm{prev}}^{\\beta/q})$,\n$E_{\\mathrm{prev}} \\leftarrow \\max(E, 10^{-14})$", fontsize=16.0, color=NAVY, ha="center", va="center")
@@ -1341,17 +1341,17 @@ def build_v11_06b() -> tuple[V11FigureMeta, dict[str, Any]]:
 
     # Reject branch (down-left)
     _draw_box(ax, 198, 120, 304, 92, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.6, pad=2)
-    ax.text(350, 166, "ABGELEHNT (kein Commit!)\n$t_n, y_n, E_{\\mathrm{prev}}$ unver\u00e4ndert,\n$h_{\\mathrm{neu}} = h\\cdot\\max(f_{\\min}, \\eta\\,E^{-1/q})$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    ax.text(350, 166, "ABGELEHNT (kein Commit!)\n$t_n, y_n, E_{\\mathrm{prev}}$ unver\u00e4ndert,\n$h_{\\mathrm{neu}} = h\\cdot\\max(f_{\\min}, \\eta\\,E^{-1/q})$", fontsize=16.0, color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax, (544, 288), (420, 216), color=ORANGE, lw=2.6)
-    ax.text(460, 256, "Nein", fontsize=16.0, fontweight="bold", color=ORANGE, ha="right", va="bottom")
+    ax.text(460, 256, "Nein", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="right", va="bottom")
 
     # Loop back arrow to Stage eval
     _draw_arrow(ax, (194, 178), (146, 288), color=ORANGE, lw=2.4, rad=-0.12)
-    ax.text(70, 224, "Wiederholen\nmit $h_{\\mathrm{neu}}$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    ax.text(70, 224, "Wiederholen\nmit $h_{\\mathrm{neu}}$", fontsize=16.0, color=DARK_ORANGE, ha="center", va="center")
 
     # Bottom invariant strip
     ax.text(456, 38, "Wichtig: Nach Ablehnung startet der I-R\u00fcckzug ohne FSAL-Weiterschaltung und ohne \u00dcberschreiben von $E_{\\mathrm{prev}}$.",
-            fontsize=16.0, color=SLATE, ha="center", va="center")
+            fontsize=16.0, color=INK, ha="center", va="center")
 
     meta = V11FigureMeta(
         figure_id="fig_I_06b_pi_accept_reject_v11",
@@ -1409,8 +1409,8 @@ def build_v11_06c() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.plot(th, p_val, color=ORANGE, lw=2.8, label="$p(\\theta)$")
     ax_b.plot([0.0, 1.0], [0.0, 1.0], "--", color=SLATE, lw=2.0, label="Sehne")
     ax_b.scatter([0.0, th_ext[0], th_ext[1], 1.0], [0.0, p_ext[0], p_ext[1], 1.0], color=[INK, BLUE, GREEN, INK], s=75, zorder=6)
-    ax_b.text(th_ext[0], p_ext[0] + 0.08, "Max ($\\frac{1}{3},\\frac{5}{9}$)", fontsize=16.0, color=BLUE, ha="center", va="bottom", url="ignore_data_check")
-    ax_b.text(th_ext[1] + 0.04, p_ext[1] - 0.14, "Min ($\\frac{2}{3},\\frac{4}{9}$)", fontsize=16.0, color=GREEN, ha="center", va="top", url="ignore_data_check")
+    ax_b.text(th_ext[0], p_ext[0] + 0.08, "Max ($\\frac{1}{3},\\frac{5}{9}$)", fontsize=16.0, color=DARK_BLUE, ha="center", va="bottom", url="ignore_data_check")
+    ax_b.text(th_ext[1] + 0.04, p_ext[1] - 0.14, "Min ($\\frac{2}{3},\\frac{4}{9}$)", fontsize=16.0, color=DARK_GREEN, ha="center", va="top", url="ignore_data_check")
     ax_b.set_xlim(-0.04, 1.04)
     ax_b.set_ylim(-0.08, 1.08)
     ax_b.set_xlabel("$\\theta$", fontsize=16.0)
@@ -1495,10 +1495,12 @@ def build_v11_07() -> tuple[V11FigureMeta, dict[str, Any]]:
         ax_c.plot(xs_w, ys_w, color=col, lw=2.4, label=lbl)
     ax_c.axvline(0.0, color=INK, lw=1.8)
     ax_c.axhline(0.0, color=SLATE, lw=1.2, alpha=0.6)
-    ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[GREEN, PURPLE, PURPLE], s=70, zorder=6)
-    ax_c.text(-2.6, 0.45, "steif\nreell", fontsize=16.0, color=GREEN, ha="center", va="bottom", url="ignore_data_check")
-    ax_c.text(-1.38, 2.38, "oszill.", fontsize=16.0, color=PURPLE, ha="center", va="center", url="ignore_data_check")
-    ax_c.annotate("", xy=(-0.46, 2.22), xytext=(-1.00, 2.34), arrowprops={"arrowstyle": "->", "color": PURPLE, "lw": 1.5})
+    ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[DARK_GREEN, DARK_PURPLE, DARK_PURPLE], s=70, zorder=6)
+    ax_c.text(-2.6, 0.50, "steif\nreell", fontsize=16.5, fontweight="bold", color=DARK_GREEN, ha="center", va="bottom",
+              bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
+    ax_c.text(-1.55, 2.40, "oszill.", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="center", va="center",
+              bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
+    ax_c.annotate("", xy=(-0.47, 2.22), xytext=(-1.12, 2.36), arrowprops={"arrowstyle": "->", "color": DARK_PURPLE, "lw": 2.0})
     ax_c.set_xlim(-3.4, 0.6)
     ax_c.set_ylim(-3.2, 3.2)
     ax_c.set_xlabel("$\\mathrm{Re}(z)$", fontsize=16.0)
@@ -1656,10 +1658,10 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.add_patch(Circle(bob, 16, facecolor=LIGHT_BLUE, edgecolor=BLUE, lw=2.4, zorder=5))
     ax_b.text(bob[0], bob[1], "$m$", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center", zorder=6)
     _draw_arrow(ax_b, bob, (bob[0], bob[1] - 60), color=ORANGE, lw=2.4)
-    ax_b.text(bob[0] + 10, bob[1] - 50, "$(0,-mg)^\\top$", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    ax_b.text(bob[0] + 10, bob[1] - 50, "$(0,-mg)^\\top$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="center")
     ux, uy = -math.sin(ang), math.cos(ang)
     _draw_arrow(ax_b, bob, (bob[0] + 64 * ux, bob[1] + 64 * uy), color=GREEN, lw=2.6)
-    ax_b.text(bob[0] + 66 * ux - 10, bob[1] + 66 * uy, "$-\\lambda\\mathbf{q}$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
+    ax_b.text(bob[0] + 66 * ux - 10, bob[1] + 66 * uy, "$-\\lambda\\mathbf{q}$", fontsize=16.0, color=DARK_GREEN, ha="right", va="bottom")
     ax_b.text(348, 174, "$g(\\mathbf{q})=\\frac{1}{2}(\\|\\mathbf{q}\\|^2-\\ell^2)=0$\n$m\\ddot{\\mathbf{q}}=m\\mathbf{g}-\\lambda\\mathbf{q}$",
               fontsize=16.0, color=NAVY, ha="center", va="center",
               bbox={"boxstyle": "round,pad=0.3", "facecolor": LIGHT_BG, "edgecolor": GRID, "lw": 1.4})
@@ -1671,13 +1673,13 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_c, 92, 198, 70, 34, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=0)
     ax_c.text(127, 215, "$x_c$", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
     _draw_arrow(ax_c, (164, 203), (222, 203), color=ORANGE, lw=2.2)
-    ax_c.text(228, 202, "$f_c$", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    ax_c.text(228, 202, "$f_c$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="center")
     lx, ly = 216.0, 96.0
     ax_c.plot([127, lx], [198, ly], color=INK, lw=2.8)
     ax_c.add_patch(Circle((lx, ly), 15, facecolor=LIGHT_GREEN, edgecolor=GREEN, lw=2.4, zorder=5))
     ax_c.text(lx, ly, "$m_l$", fontsize=16.0, color=NAVY, ha="center", va="center", zorder=6)
     _draw_arrow(ax_c, (lx, ly), (127 + 0.42 * (lx - 127), 198 + 0.42 * (ly - 198)), color=GREEN, lw=2.4)
-    ax_c.text(204, 152, "$-\\lambda\\,(x_l-x_c, y_l)^\\top$", fontsize=16.0, color=GREEN, ha="left", va="center")
+    ax_c.text(204, 152, "$-\\lambda\\,(x_l-x_c, y_l)^\\top$", fontsize=16.5, color=DARK_GREEN, ha="left", va="center")
     ax_c.text(221, 34, "$\\frac{1}{2}((x_l-x_c)^2+y_l^2-r^2)=0$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel D: RATTLE two-step circle & tangent velocity projection q^T v = 0 (t1_dae.svg)
@@ -1704,9 +1706,9 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_d, q1, (q1[0] + 68 * tx, q1[1] + 68 * ty), color=GREEN, lw=2.6)
     ax_d.scatter([q0[0], qstar[0], q1[0]], [q0[1], qstar[1], q1[1]], color=[INK, ORANGE, BLUE], s=60, zorder=6)
     ax_d.text(q0[0] - 12, q0[1] - 18, "$\\mathbf{q}_n$", fontsize=16.0, color=INK, ha="right", va="top")
-    ax_d.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{a}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
-    ax_d.text(q1[0] - 20, q1[1] + 20, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=BLUE, ha="right", va="bottom")
-    ax_d.text(q1[0] + 72 * tx - 2, q1[1] + 72 * ty - 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="left", va="top")
+    ax_d.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{a}_*$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="top")
+    ax_d.text(q1[0] - 20, q1[1] + 20, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=DARK_BLUE, ha="right", va="bottom")
+    ax_d.text(q1[0] + 72 * tx - 2, q1[1] + 72 * ty - 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.5, color=DARK_GREEN, ha="left", va="top")
 
     meta = V11FigureMeta(
         figure_id="fig_I_08_rattle_projection_v11",
@@ -1744,9 +1746,9 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_a, 254, 96, 170, 86, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
     ax_a.text(339, 139, "Modus $\\sigma'$\n$\\mathrm{d}\\mathbf{x}/\\mathrm{d}t = \\mathbf{f}_{\\sigma'}(\\mathbf{x})$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_a, (188, 156), (250, 156), color=ORANGE, lw=2.4, rad=-0.25)
-    ax_a.text(219, 212, "Guard $g=0$\n$\\mathbf{x}^+=\\mathbf{R}(\\mathbf{x}^-)$", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    ax_a.text(219, 212, "Guard $g=0$\n$\\mathbf{x}^+=\\mathbf{R}(\\mathbf{x}^-)$", fontsize=16.0, color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_a, (250, 118), (188, 118), color=SLATE, lw=2.0, ls="--", rad=-0.25)
-    ax_a.text(219, 44, "R\u00fcck\u00fcbergang $g'=0$", fontsize=16.0, color=SLATE, ha="center", va="center")
+    ax_a.text(219, 44, "R\u00fcck\u00fcbergang $g'=0$", fontsize=16.0, color=INK, ha="center", va="center")
 
     # Panel B: Double-crossing, grazing & lift-off pitfalls (top-right) (rueckkehr / studie_ball)
     _panel_header(fig, "B", "Wurzel-Fallen: Kreuzung/Streifen", 494, 622, w_u, h_u)
@@ -1773,9 +1775,9 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c = _add_rect_ax(fig, 24, 24, 438, 256, w_u, h_u, schematic=True)
     # Horizontal guard surface g(x)=0 at y=126 and vertical time slice t_* at x=210
     ax_c.plot([28, 412], [126, 126], color=ORANGE, lw=2.4, ls="--")
-    ax_c.text(32, 118, "$g(x)=0$", fontsize=16.0, color=ORANGE, ha="left", va="top")
+    ax_c.text(32, 116, "$g(x)=0$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="top")
     ax_c.plot([210, 210], [34, 232], color=SLATE, lw=1.6, ls=":")
-    ax_c.text(210, 20, "$t_*$", fontsize=16.0, color=SLATE, ha="center", va="bottom")
+    ax_c.text(210, 20, "$t_*$", fontsize=16.0, color=INK, ha="center", va="bottom")
     # Nominal trajectory: descends to (210, 126) with slope f^-, resets/kinks upward with slope f^+
     ax_c.plot([36, 210], [186, 126], color=INK, lw=2.8)
     ax_c.plot([210, 396], [126, 206], color=INK, lw=2.8)
@@ -1783,10 +1785,10 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.plot([36, 274], [218, 126], color=BLUE, lw=2.6)
     ax_c.plot([274, 396], [126, 178], color=BLUE, lw=2.6)
     _draw_arrow(ax_c, (210, 126), (210, 151), color=GREEN, lw=2.6)
-    ax_c.text(198, 174, "$\\delta\\mathbf{x}^-$", fontsize=16.0, color=GREEN, ha="right", va="bottom")
-    _draw_arrow(ax_c, (274, 154), (274, 126), color=PURPLE, lw=2.6)
-    ax_c.text(286, 114, "$\\delta\\mathbf{x}^+=\\mathbf{S}\\delta\\mathbf{x}^-$", fontsize=16.0, color=PURPLE, ha="left", va="top")
-    ax_c.text(324, 54, "$\\delta\\tau = -\\frac{\\mathbf{n}^\\top \\delta\\mathbf{x}^-}{\\mathbf{n}^\\top \\mathbf{f}^-}$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    ax_c.text(196, 178, "$\\delta\\mathbf{x}^-$", fontsize=16.5, fontweight="bold", color=DARK_GREEN, ha="right", va="bottom")
+    _draw_arrow(ax_c, (274, 154), (274, 126), color="#9F1239", lw=2.6)
+    ax_c.text(286, 110, "$\\delta\\mathbf{x}^+=\\mathbf{S}\\delta\\mathbf{x}^-$", fontsize=16.5, fontweight="bold", color="#9F1239", ha="left", va="top")
+    ax_c.text(324, 52, "$\\delta\\tau = -\\frac{\\mathbf{n}^\\top \\delta\\mathbf{x}^-}{\\mathbf{n}^\\top \\mathbf{f}^-}$", fontsize=16.0, color=NAVY, ha="center", va="center")
 
     # Panel D: Attracting Filippov sliding mode (bottom-right) (k5_gleiten.svg)
     _panel_header(fig, "D", "Filippov-Gleiten ($\\mathbf{n}^\\top\\mathbf{f}^- > 0,\\ \\mathbf{n}^\\top\\mathbf{f}^+ < 0$)", 494, 290, w_u, h_u, fontsize=16.0)
@@ -1797,15 +1799,15 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     pt = (164.0, 128.0)
     # f^+ pointing down-right from upper side toward surface
     _draw_arrow(ax_d, pt, (254.0, 62.0), color=ORANGE, lw=2.6)
-    ax_d.text(258.0, 56.0, "$\\mathbf{f}^+$", fontsize=16.5, color=ORANGE, ha="left", va="top")
+    ax_d.text(258.0, 56.0, "$\\mathbf{f}^+$", fontsize=16.5, color=DARK_ORANGE, ha="left", va="top")
     # f^- pointing up-right from lower side toward surface
     _draw_arrow(ax_d, pt, (292.0, 208.0), color=BLUE, lw=2.6)
-    ax_d.text(296.0, 212.0, "$\\mathbf{f}^-$", fontsize=16.5, color=BLUE, ha="left", va="bottom")
+    ax_d.text(296.0, 212.0, "$\\mathbf{f}^-$", fontsize=16.5, color=DARK_BLUE, ha="left", va="bottom")
     # Convex hull dashed segment & resultant sliding vector f_F along Sigma
     ax_d.plot([254.0, 292.0], [62.0, 208.0], ":", color=SLATE, lw=2.0)
     _draw_arrow(ax_d, pt, (271.0, 128.0), color=GREEN, lw=3.2)
-    ax_d.text(278.0, 146.0, "$\\mathbf{f}_{\\mathrm{F}}$", fontsize=17.0, fontweight="bold", color=GREEN, ha="left", va="bottom")
-    ax_d.text(102, 204, "anziehendes\nGleiten", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_d.text(278.0, 146.0, "$\\mathbf{f}_{\\mathrm{F}}$", fontsize=17.0, fontweight="bold", color=DARK_GREEN, ha="left", va="bottom")
+    ax_d.text(102, 204, "anziehendes\nGleiten", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
 
     meta = V11FigureMeta(
         figure_id="fig_I_09_hybrid_saltation_filippov_v11",
@@ -1850,9 +1852,9 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.plot([90, 415], [178, 178], color=INK, lw=2.0)
     # Characteristic inside stencil (sigma = 0.75) vs outside (sigma = 1.25)
     _draw_arrow(ax_a, (165, 74), (270, 178), color=GREEN, lw=2.8)
-    ax_a.text(278, 124, "$\\sigma\\leq 1$", fontsize=16.0, fontweight="bold", color=GREEN, ha="left", va="center")
+    ax_a.text(278, 124, "$\\sigma\\leq 1$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
     _draw_arrow(ax_a, (95, 74), (270, 178), color=ORANGE, lw=2.6, ls="--")
-    ax_a.text(142, 152, "$\\sigma>1$", fontsize=16.0, fontweight="bold", color=ORANGE, ha="right", va="bottom")
+    ax_a.text(142, 152, "$\\sigma>1$", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="right", va="bottom")
     ax_a.text(130, 44, "$j-1$", fontsize=16.0, color=INK, ha="center")
     ax_a.text(270, 44, "$j$", fontsize=16.0, color=INK, ha="center")
     ax_a.text(390, 44, "$j+1$", fontsize=16.0, color=INK, ha="center")
@@ -1893,23 +1895,21 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.set_ylabel("$U_j$", fontsize=16.0)
     ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=16.0, frameon=False, columnspacing=0.5, handlelength=1.0)
 
-    # Panel C: 1D FEM hat basis functions (bottom-left) (eq:I_10_fem)
+    # Panel C: 1D FEM hat basis functions on reference element s in [0, 1] (eq:I_10_fem)
     _panel_header(fig, "C", "FEM: Lineare Hutfunktionen $\\phi_1, \\phi_2$", 24, 290, w_u, h_u)
     ax_c = _add_rect_ax(fig, 90, 102, 362, 174, w_u, h_u, schematic=False)
-    xs_f = np.linspace(0.0, 2.0, 200)
-    phi0 = np.maximum(0.0, 1.0 - np.abs(xs_f - 0.0))
-    phi1 = np.maximum(0.0, 1.0 - np.abs(xs_f - 1.0))
-    phi2 = np.maximum(0.0, 1.0 - np.abs(xs_f - 2.0))
-    ax_c.plot(xs_f, phi0, "--", color=SLATE, lw=2.2, label="$\\phi_0$")
-    ax_c.plot(xs_f, phi1, color=BLUE, lw=2.8, label="$\\phi_1$")
-    ax_c.plot(xs_f, phi2, "-.", color=ORANGE, lw=2.4, label="$\\phi_2$")
+    xs_f = np.linspace(0.0, 1.0, 200)
+    phi1 = 1.0 - xs_f
+    phi2 = xs_f
+    ax_c.plot(xs_f, phi1, color=BLUE, lw=2.8, label="$\\phi_1(s) = 1 - s$")
+    ax_c.plot(xs_f, phi2, "-.", color=ORANGE, lw=2.6, label="$\\phi_2(s) = s$")
     ax_c.fill_between(xs_f, 0.0, np.minimum(phi1, phi2), color=LIGHT_GREEN, alpha=0.8)
-    ax_c.set_xlim(0.0, 2.0)
+    ax_c.set_xlim(0.0, 1.0)
     ax_c.set_ylim(-0.05, 1.12)
-    ax_c.set_xticks([0.0, 1.0, 2.0])
-    ax_c.set_xticklabels(["$x_0$", "$x_1$", "$x_2$"], fontsize=16.0)
-    ax_c.set_ylabel("$\\phi_j(x)$", fontsize=16.0)
-    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=3, fontsize=16.0, frameon=False, columnspacing=0.8)
+    ax_c.set_xticks([0.0, 0.5, 1.0])
+    ax_c.set_xticklabels(["$0\\,(x_1)$", "$0{,}5$", "$1\\,(x_2)$"], fontsize=16.0)
+    ax_c.set_ylabel("$\\phi_j(s)$", fontsize=16.0)
+    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.8)
 
     # Panel D: Systematic method selection flowchart (bottom-right) (alg:I_10_selection)
     _panel_header(fig, "D", "Methodenwahl-Entscheidungsfluss", 494, 290, w_u, h_u)
@@ -1934,12 +1934,12 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_d, (91, 142), (91, 122), color=INK, lw=2.0)
     _draw_arrow(ax_d, (166, 101), (196, 101), color=DARK_ORANGE, lw=2.2)
 
-    _draw_box(ax_d, 18, 20, 146, 38, fc=LIGHT_BG, ec=DARK_PURPLE, lw=2.2, pad=2)
-    ax_d.text(91, 39, "Events $g=0$?", fontsize=16.0, color=NAVY, ha="center", va="center")
-    _draw_box(ax_d, 200, 20, 224, 38, fc=LIGHT_BG, ec=DARK_PURPLE, lw=2.2, pad=2)
-    ax_d.text(312, 39, "brentq (Root)", fontsize=16.0, fontweight="bold", color=DARK_PURPLE, ha="center", va="center")
-    _draw_arrow(ax_d, (91, 80), (91, 60), color=INK, lw=2.0)
-    _draw_arrow(ax_d, (166, 39), (196, 39), color=DARK_PURPLE, lw=2.2)
+    _draw_box(ax_d, 18, 12, 146, 48, fc=LIGHT_BG, ec=DARK_PURPLE, lw=2.2, pad=2)
+    ax_d.text(91, 36, "Events $g=0$?", fontsize=16.0, color=NAVY, ha="center", va="center")
+    _draw_box(ax_d, 200, 12, 224, 48, fc=LIGHT_BG, ec=DARK_PURPLE, lw=2.2, pad=2)
+    ax_d.text(312, 36, "Hermite + brentq\n(Bracket $\\to$ Restart)", fontsize=16.0, fontweight="bold", color=DARK_PURPLE, ha="center", va="center")
+    _draw_arrow(ax_d, (91, 80), (91, 62), color=INK, lw=2.0)
+    _draw_arrow(ax_d, (166, 36), (196, 36), color=DARK_PURPLE, lw=2.2)
 
     meta = V11FigureMeta(
         figure_id="fig_I_10_mol_fvm_fem_cfl_v11",

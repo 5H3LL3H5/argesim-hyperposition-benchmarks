@@ -52,18 +52,18 @@ Damit ein Student beide Kernverfahren unabh\"angig implementieren kann, geben wi
 F\"ur \texttt{DP5(4)} ($p = 5$, $\hat{p} = 4$) lauten die sieben Stufen samt beiden Ausgabereihungen:
 \begin{equation}
   \renewcommand{\arraystretch}{1.48}
-  \scriptsize
+  \setlength{\arraycolsep}{3.2pt}
   \begin{array}{c|ccccccc}
     0 & & & & & & & \\
-    \tfrac{1}{5} & \tfrac{1}{5} & & & & & & \\
-    \tfrac{3}{10} & \tfrac{3}{40} & \tfrac{9}{40} & & & & & \\
-    \tfrac{4}{5} & \tfrac{44}{45} & -\tfrac{56}{15} & \tfrac{32}{9} & & & & \\
-    \tfrac{8}{9} & \tfrac{19372}{6561} & -\tfrac{25360}{2187} & \tfrac{64448}{6561} & -\tfrac{212}{729} & & & \\
-    1 & \tfrac{9017}{3168} & -\tfrac{355}{33} & \tfrac{46732}{5247} & \tfrac{49}{176} & -\tfrac{5103}{18656} & & \\
-    1 & \tfrac{35}{384} & 0 & \tfrac{500}{1113} & \tfrac{125}{192} & -\tfrac{2187}{6784} & \tfrac{11}{84} & \\
+    \frac{1}{5} & \frac{1}{5} & & & & & & \\
+    \frac{3}{10} & \frac{3}{40} & \frac{9}{40} & & & & & \\
+    \frac{4}{5} & \frac{44}{45} & -\frac{56}{15} & \frac{32}{9} & & & & \\
+    \frac{8}{9} & \frac{19372}{6561} & -\frac{25360}{2187} & \frac{64448}{6561} & -\frac{212}{729} & & & \\
+    1 & \frac{9017}{3168} & -\frac{355}{33} & \frac{46732}{5247} & \frac{49}{176} & -\frac{5103}{18656} & & \\
+    1 & \frac{35}{384} & 0 & \frac{500}{1113} & \frac{125}{192} & -\frac{2187}{6784} & \frac{11}{84} & \\
     \hline
-    \statevec{b}^{[5]} & \tfrac{35}{384} & 0 & \tfrac{500}{1113} & \tfrac{125}{192} & -\tfrac{2187}{6784} & \tfrac{11}{84} & 0 \\
-    \statevec{b}^{[4]} & \tfrac{5179}{57600} & 0 & \tfrac{7571}{16695} & \tfrac{393}{640} & -\tfrac{92097}{339200} & \tfrac{187}{2100} & \tfrac{1}{40}
+    \statevec{b}^{[5]} & \frac{35}{384} & 0 & \frac{500}{1113} & \frac{125}{192} & -\frac{2187}{6784} & \frac{11}{84} & 0 \\
+    \statevec{b}^{[4]} & \frac{5179}{57600} & 0 & \frac{7571}{16695} & \frac{393}{640} & -\frac{92097}{339200} & \frac{187}{2100} & \frac{1}{40}
   \end{array}
   \label{eq:II_2_tableau_dp54}
 \end{equation}
@@ -88,7 +88,7 @@ Bei einer \textbf{Schrittablehnung} bleiben $(t_n, \statevec{y}_n)$ und der zwis
 \subsection{Toleranzskalierung, Fehlerma{\ss} und Reglertypen (I vs.\ PI)}
 \label{subsec:II_2_regler}
 
-Um physikalische Gr\"o{\ss}en unterschiedlicher Einheiten (etwa Temperatur in Kelvin und Weg in Metern) gemeinsam zu bewerten, skaliert \texttt{\_rms\_error} in \texttt{explicit.py} jede Komponente $i = 1, \dots, d$ durch eine Mischung aus positivem Absolutboden $\atol_i > 0$ und relativem Anteil $\rtol > 0$:
+Um physikalische Gr\"o{\ss}en unterschiedlicher Einheiten (etwa Temperatur in Kelvin und Weg in Metern) gemeinsam zu bewerten, skaliert \texttt{\_rms\_error} in \texttt{explicit.py} jede Komponente $i = 1, \dots, d$ durch eine Mischung aus positivem Absolutboden $\atol_i > 0$ und relativem Anteil \mbox{$\rtol > 0$:}
 \begin{equation}
   s_i = \atol_i + \rtol\,\max\bigl(\abs{y_{n,i}},\, \abs{y_{n+1,i}}\bigr), \qquad
   E_n = \sqrt{\frac{1}{d}\sum_{i=1}^d \left(\frac{\delta_i}{s_i}\right)^2},
@@ -180,9 +180,9 @@ Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{II
 
 \bookfigure{../../figures/band2/fig_II_02_fsal_dense_lifecycle_v11.pdf}{Lebenszyklus des FSAL-Puffers und der dichten Hermite-Ausgabe (\glref{eq:II_2_pi_regler}, \glref{eq:II_2_bs32_diff}, \glref{eq:II_2_hermite}). \textbf{A:}~FSAL-Lebenszyklus bei Schrittakzeptanz gegen\"uber Verwerfung. \textbf{B:}~Sch\"atzer-Blindstelle von \texttt{BS3(2)} bei $z = -1$. \textbf{C:}~Kubische Hermite-Ausgabe und Extrema im Schrittinneren.}{fig:II_02_lifecycle_v11}
 
-\bookfigure{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe. \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
-
 \abbref{fig:II_02} verdeutlicht beide Kernmechanismen in Aktion (Skript \texttt{book/\allowbreak figures/\allowbreak band2/\allowbreak generate\_\allowbreak band2\_\allowbreak figures.py}): In Teilbild~A startet der Integrator am ged\"ampften Schwinger $\tddot{y} + 0{,}5\tdot{y} + 4y = 18\,\mathrm{e}^{-((t-3)/0{,}16)^2}$ auf $t \in [0, 6\unit{s}]$ mit $\statevec{y}_0 = (0{,}2;\, 0)\transpose$ und grobem Vorschlag $\hstep_0 = 0{,}45\unit{s}$ (\texttt{rk23} mit $\rtol = 10^{-4}, \atol = 10^{-7}$; \texttt{rk45} mit $\rtol = 10^{-5}, \atol = 10^{-8}$). Beim scharfen Puls um $t = 3\unit{s}$ f\"angt die Fehlerkontrolle die pl\"otzliche Kr\"ummung durch gezielte Ablehnungen ab (\texttt{rk23}: $126$ akzeptiert, $27$ verworfen, $460$ RHS-Aufrufe, $\hstep_{\min} = 0{,}01328\unit{s}$; \texttt{rk45}: $43$ akzeptiert, $11$ verworfen, $325$ RHS-Aufrufe, $\hstep_{\min} = 0{,}00519\unit{s}$). In Teilbild~B zeigt sich, warum dichte Ausgabe f\"ur gro{\ss}e adaptive Schritte unverzichtbar ist: Selbst bei $\hstep = 1{,}2\unit{s}$ bleibt der Hermite-Interpolationsfehler auf $\cos(t)$ unter $0{,}0044$, w\"ahrend eine lineare Verbindungskante um $0{,}145$ abirrt.
+
+\bookfigure{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe. \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
 
 Der gepulste Schwinger entspricht strukturell exakt unserem Leitbeispiel~LB-01 (\textbf{Feder-Masse-D\"ampfer} aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}, $\tddot{q} + \frac{c}{m}\tdot{q} + \frac{k}{m}q = \frac{F(t)}{m}$) mit normierten Parametern $c/m = 0{,}5\unit{s^{-1}}$ und $k/m = 4{,}0\unit{s^{-2}}$. \"Ubertr\"agt man denselben Schrittweitenregler mit FSAL auf die ungest\"orte Nominalvariante von LB-01 ($m = 2{,}0\unit{kg}$, $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, $\angfreq_0 = 2{,}0\unit{rad/s}$, $\zeta = 0{,}1875$, Start $q_0 = 0{,}25\unit{m}$, $v_0 = -0{,}50\unit{m/s}$), schrumpft der harmonische Oszillator bei fester Toleranz ($\rtol = 10^{-6}$, $\atol = 10^{-9}$) von der anf\"anglichen Auslenkung abklingend zusammen, w\"ahrend $\atol$ ein Steckenbleiben an den Nulldurchg\"angen von $q$ und $v$ verhindert und die dichte Hermite-Ausgabe s\"amtliche Umkehr- und Nulldurchgangszeiten ohne Schrittverkleinerung mit voller Ordnung nachliefert.
 
@@ -385,6 +385,7 @@ Auf dem Normintervall $\theta \in [0, 1]$ ($\hstep = 1$) seien die Zust\"ande $y
 \loesungsverweis{sol:II_2_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Gronwall-H\"ulle f\"ur dichte Ausgabe und globale Fehlerakkumulation}
 \label{ex:II_2_4}
 F\"ur das normierte Abklingmodell $\tdot{x} = -x$, $x(0) = 1$, integriere \texttt{BS3(2)} mit exaktem Startfehler $e_0 = 0$ auf einem Einzelschritt $[0, \hstep]$ mit $\hstep = 0{,}2\unit{s}$ ($x(\hstep) = e^{-0{,}2}$).
@@ -394,5 +395,6 @@ F\"ur das normierte Abklingmodell $\tdot{x} = -x$, $x(0) = 1$, integriere \textt
 \end{enumerate}
 \loesungsverweis{sol:II_2_4}
 \end{aufgabe}
+\end{samepage}
 
 \end{uebungsblock}

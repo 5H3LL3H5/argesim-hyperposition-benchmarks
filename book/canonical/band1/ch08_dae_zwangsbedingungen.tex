@@ -9,7 +9,7 @@
 \label{ch:I_8}
 
 \begin{leitfrage}[Leitfrage dieses Kapitels]
-Ein starres Pendel der L\"ange $\ell$ wird in kartesischen Koordinaten $(x, y)$ modelliert. Wenn wir Startort und Startgeschwindigkeit unabh\"angig vorgeben, widerspricht sich das Gleichungssystem bereits zum Zeitpunkt $t_0$ --- und selbst bei g\"ultigem Start driften viele Standard-Integratoren langsam vom Kreis weg. \emph{Wie erkennt man zul\"assige Anfangszust\"ande, warum erschwert der Differentiationsindex~3 die numerische Integration und wie bewahrt das symplektische \texttt{RATTLE}-Verfahren sowohl Kreisbahn als auch Energie dauerhaft?}
+Ein starres Pendel der L\"ange $\ell$ wird in kartesischen Koordinaten $(x, y)$ modelliert. Wenn wir Startort und Startgeschwindigkeit unabh\"angig vorgeben, widerspricht sich das Gleichungssystem bereits zum Zeitpunkt $t_0$ --- und selbst bei g\"ultigem Start driften viele Standard-Integratoren langsam vom Kreis weg. \emph{Wie erkennt man zul\"assige Anfangszust\"ande, warum erschwert der Differentiationsindex~3 die numerische Integration und wie bewahrt das symplektische \texttt{RATTLE}-Verfahren die Kreisbahn exakt sowie den Energiefehler langfristig beschr\"ankt?}
 \end{leitfrage}
 
 \noindent
@@ -83,7 +83,7 @@ Wie integriert man Index-$1$-DAEs in Residualform $\statevec{F}(t, \statevec{y},
 Auch \emph{stiffly accurate} implizite Runge-Kutta-Verfahren wie \texttt{Radau~IIA} k\"onnen Index-$1$-Systeme direkt integrieren, weil $a_{3j} = b_j$ garantiert, dass der Endwert $\statevec{y}_{n+1} = \statevec{Y}_3$ selbst auf der algebraischen Mannigfaltigkeit liegt.
 
 % =============================================================================
-\section{Das kartesische Pendel: Index~3, Indexreduktion und Constraint Drift}
+\section[Das kartesische Pendel: Index~3, Indexreduktion und Constraint Drift]{\texorpdfstring{Das kartesische Pendel: Index~3, Indexreduktion\\und Constraint~Drift}{Das kartesische Pendel: Index 3, Indexreduktion und Constraint Drift}}
 \label{sec:I_8_index}
 % =============================================================================
 
@@ -236,7 +236,7 @@ Ausgehend von einem konsistenten Zustand $(\statevec{q}_n, \statevec{v}_n)$ mit 
     \label{eq:I_8_rattle_v}
   \end{equation}
 \end{enumerate}
-Das Verfahren~\eqref{eq:I_8_rattle_q}--\eqref{eq:I_8_rattle_v} ist symplektisch auf der Zwangsbedingungen-Mannigfaltigkeit, zeitsymmetrisch ($\hstep \mapsto -\hstep$) und besitzt globale Konvergenzordnung~$2$ bei exakter Einhaltung von Position und Geschwindigkeit auf Maschinengenauigkeit.
+Das Verfahren~\eqref{eq:I_8_rattle_q}--\eqref{eq:I_8_rattle_v} ist auf der Zwangsbedingungen-Mannigfaltigkeit symplektisch und zeitsymmetrisch ($\hstep \mapsto -\hstep$). Es besitzt globale Konvergenzordnung~$2$ und h\"alt Position sowie Geschwindigkeit bis auf Maschinengenauigkeit exakt.
 \end{satzbox}
 
 Beachten wir eine tiefgr\"undige Einsicht aus \satzref{satz:I_8_rattle}: \emph{Auf dem Kreis zu bleiben beweist noch keine exakte Phase!} Betrachten wir einen kraftfreien Rotor ($\statevec{a} = \statevec{0}$) auf dem Einheitskreis $\ell = 1$ mit konstanter Bahngeschwindigkeit $\abs{\statevec{v}} = 1$. In jedem \texttt{RATTLE}-Schritt hat der Queranteil $\statevec{b}$ im alten Tangentialraum exakt die L\"ange $\hstep \abs{\statevec{v}}$; geometrisch legt der neue Punkt also den Bogenwinkel $\Delta\varphi = \arcsin(\hstep\abs{\statevec{v}}/\ell)$ zur\"uck, w\"ahrend der exakte Winkel $\hstep\abs{\statevec{v}}/\ell$ betr\"agt. Wenden wir auf die Funktion $\psi(s) = (1 - s)^{-1/2}$ mit $s = u^2 \in [0, z^2]$ ($z = \hstep\abs{\statevec{v}}/\ell < 1$) den Mittelwertsatz der Differentialrechnung an, gibt es ein $\sigma \in (0, u^2)$ mit $\psi(u^2) - \psi(0) = \sprime{\psi}(\sigma)\,u^2 = \frac{u^2}{2(1 - \sigma)^{3/2}} \le \frac{u^2}{2(1 - z^2)^{3/2}}$. Integration \"uber $[0, z]$ liefert f\"ur den Phasenfehler nach $n$ Schritten:
@@ -297,6 +297,8 @@ Abziehen dieses Anteils nach \glref{eq:I_8_rattle_v} liefert die neue Geschwindi
   = \begin{pmatrix} -0{,}15466646 \\ 1{,}01287973 \end{pmatrix}\,\unit{m/s}.
 \]
 Probe: $\statevec{q}_1\transpose \statevec{v}_1 = 0{,}98854140\cdot(-0{,}15466646) + 0{,}15095\cdot 1{,}01287973 \approx 0\,\unit{m^2/s}$.
+
+Ein Vergleich der spezifischen Gesamtenergie $E_{\mathrm{spez}} = \tfrac{1}{2}\norm{\statevec{v}}^2 + 9{,}81\,y$ (mit Nullniveau bei $y_0 = 0$) ergibt zu Beginn $\tfrac{1}{2}\cdot 2^2 + 0 = 2{,}000000\,\unit{J/kg}$ und nach diesem Einzelschritt $\tfrac{1}{2}((-0{,}15466646)^2 + 1{,}01287973^2) + 9{,}81\cdot 0{,}15095000 \approx 2{,}005743\,\unit{J/kg}$: Der Einzelschritt erf\"ullt die algebraischen Zwangsbedingungen auf Maschinengenauigkeit, konserviert die physikalische Energie jedoch nicht exakt (und belegt f\"ur sich allein noch kein Langzeitverhalten).
 \end{rechenbeispiel}
 
 \begin{rechenbeispiel}[RC-DAE und konsistente Initialisierung am nichtlinearen Ast]
@@ -385,13 +387,13 @@ Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_p
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu DAEs und geometrischer Integration]
-Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben den Zwangsbedingungen auch Energie- und Phasenraumstruktur erhalten bleiben sollen, ist symplektische Projektion wie \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
+Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben der exakten Einhaltung der Zwangsbedingungen die Phasenraumstruktur bewahrt und der physikalische Energiefehler unter geeigneten Voraussetzungen langfristig beschr\"ankt bleiben soll (ohne exakte Konservierung von $E$), ist die symplektische Projektion mit \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum kann bei einem Index-$3$-Pendel die Anfangsgeschwindigkeit nicht beliebig gew\"ahlt werden, obwohl der Ortsvektor auf dem Kreis liegt?
-  \item Was unterscheidet das DAE-Newton-System $\statevec{F}_{\statevec{y}} + (\alpha_0/\hstep)\statevec{F}_{\tdot{\statevec{y}}}$ strukturell von der ODE-Matrix $\eye - \hstep\gamma\jac$?
+  \item \begin{samepage}Was unterscheidet das DAE-Newton-System $\statevec{F}_{\statevec{y}} + (\alpha_0/\hstep)\statevec{F}_{\tdot{\statevec{y}}}$ strukturell von der \mbox{ODE-Matrix $\eye - \hstep\gamma\jac$?}\end{samepage}
   \item Weshalb reicht beim RATTLE-Integrator eine reine Ortsprojektion auf den Kreis ohne zweite Geschwindigkeitsprojektion nicht aus?
   \item Warum w\"achst der Jordan-Anteil der Baumgarte-Stabilisierung am Stabilit\"atsrand trotz Eigenwertbetrag~$1$?
 \end{enumerate}

@@ -70,9 +70,9 @@ mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke: $\vorticity_{\text{Wand}}
 \subsection{Station\"are Konvergenz gegen Ghia (1982) und Modellabstand}
 \label{subsec:III_5_ghia}
 
-Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung $1{,}35 \cdot 10^{-6}$). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
+Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
 
-Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$), unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel (inklusive Halb-Zellen- vs.\ Knotenrandlage) und Wandviskosit\"at.
+Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$). Hinzu kommen die unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel (inklusive Halb-Zellen- vs.\ Knotenrandlage) sowie Einfl\"usse der \mbox{Wandviskosit\"at}.
 
 \subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und Laufzeitkorrektur}
 \label{subsec:III_5_komponenten_qss}
@@ -93,7 +93,7 @@ Im Anlauf der Kavit\"at aus Ruhezustand $\statevec{u}(0) = \statevec{0}$ bei kon
 \[
   \statevec{u}_{\mathrm{Hankel}}(n) = \bar{\statevec{u}}_{\mathrm{fein}} + \mathcal{I}_{65 \to 257}\!\bigl(\statevec{u}_{65}(n_{65})\bigr) + \mat{\Phi}_{24}\,\hat{\podcoord}_{\mathrm{Hankel}}(n),
 \]
-wobei $\mathcal{I}_{65\to 257}$ auf das $257^2$-Gitter interpoliert und $\hat{\podcoord}_{\mathrm{Hankel}}$ ein aus \mbox{Zeitverz\"ogerungs-(Hankel-)Snapshots} gesch\"atztes $24$-Moden-Residuum liefert (ohne sp\"atere Feingittermessungen!), das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).
+wobei $\mathcal{I}_{65\to 257}$ auf das $257^2$-Gitter interpoliert und $\hat{\podcoord}_{\mathrm{Hankel}}$ ein aus Zeitverz\"ogerungs-\allowbreak (Hankel-)Snapshots gesch\"atztes $24$-Moden-Residuum liefert (ohne sp\"atere Feingittermessungen!), das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).
 \end{samepage}
 
 Schaltet man jedoch bei $k = 32\,768$ abrupt von $\statevec{u}_{\text{fein}}$ auf $\statevec{u}_{\text{Hankel}}$ um, entsteht im ersten Vier-Tick-Intervall bei $\Rey = 975$ ein abrupter Vier-Tick-Zuwachs $\norm{\Delta_4\statevec{u}_{\text{hart}}}_\infty = 0{,}00739792\,U_0$ bzw.\ ein Vier-Tick-Zuwachsfehler $\norm{\Delta_4\statevec{u}_{\text{hart}} - \Delta_4\statevec{u}_{\text{ref}}}_\infty = 0{,}00739746\,U_0$ gegen\"uber der Referenz\"anderung $0{,}00008282\,U_0$ (Faktor~$\approx 89$). Die kubische Hermite-\"Uberblendung zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$ ($t^\ast = 12{,}8$ bis $25{,}6$) mischt beide L\"osungsfelder glatt nach
@@ -113,6 +113,7 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
   \item \textbf{Initialisierung}: Setze auf Feingitter ($257^2$) und Grobgitter ($65^2$) jeweils Ruhedichte $\rho_0 = 1{,}0$, $\statevec{u} = \statevec{0}$, $f_i = w_i$, berechne $\tau_{\text{fein}}, \tau_{\text{grob}}$ nach \glref{eq:III_5_reynolds_scaling} f\"ur dieselbe Deckelgeschwindigkeit $U_0 = 0{,}1$ und lade das externe vortrainierte 24-Moden-POD-Hankel-Paket (Basis $\mat{\Phi}_{24}$, feines Mittelwertfeld $\bar{\statevec{u}}$ und Hankel-Gewichte).
   \item \textbf{Kollision, Str\"omen und Half-Way Bounce-Back}: F\"uhre bis $n \le K_2 = 65\,536$ den D2Q9-BGK-Schritt auf dem $257^2$-Netz (mit bewegtem Bounce-Back $-6 w_{\bar{i}} \rho_w c_{\bar{i},x} U_0$ am Norddeckel) und parallel die entsprechenden Zeitschritte auf dem $65^2$-Netz plus Hankel-Korrektur $\statevec{u}_{\text{Hankel}}$ aus; f\"ur $n > K_2$ l\"auft ausschlie{\ss}lich das $65^2$-Grobgitter weiter bis $87\,500$ Grobticks ($t^\ast = 136{,}71875$).
   \item \textbf{Hermite-Feld\"uberblendung}: F\"ur $n \in [K_1, K_2]$ berechne $w(s_n) = s_n^2(3 - 2 s_n)$ und mische $\statevec{u}(n) = (1 - w)\statevec{u}_{\text{fein}}(n) + w\,\statevec{u}_{\text{Hankel}}(n)$ gem\"a{\ss} \glref{eq:III_5_hermite_blend}.
+  \needspace{3\baselineskip}
   \item \textbf{Verifikationskontrolle}: Pr\"ufe sowohl das $255^2$-Innenfeld ($L_2 \le 1\,\%$, $L_\infty \le 0{,}01\,U_0$) als auch die Vier-Tick-Inkremente $\Delta_4 \statevec{u}$ und Mittellinien gegen Ghia~\cite{ghia1982cavity}.
 \end{enumerate}
 \end{algorithmus}
@@ -122,18 +123,19 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 
 Als zweiter Zweig des erweiterten~CP2-Pakets vergleicht die eindimensionale Wellengleichung einer gezupften Saite $\partial_{tt} u = c^2 \partial_{xx} u$ auf $[0, L]$ ($u(0, t) = u(L, t) = 0$) \cite{jammer2022cp2,breitenecker2007cp2} die exakte d'Alembert-L\"osung gegen implizite und symplektische Zeitschrittverfahren. Dabei erreicht Newmark-$\beta$ ($\beta = 1/4, \gamma = 1/2$, implizit trapezf\"ormig) relative Energie-/Profilfehler von $0{,}374\,\%$ (grob) bzw.~$0{,}152\,\%$ (verfeinert), w\"ahrend das explizite symplektische St\"ormer-Verlet-Verfahren auf demselben Gitter $0{,}231\,\%$ bzw.~$0{,}095\,\%$ liefert und die Bedeutung symplektischer Langzeiterhaltung unterstreicht.
 
+\bookfigure[0.96]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{Str\"omungs- und Fehleranatomie der ARGESIM-CP2-Kavit\"at (\mbox{\texttt{kavitaet\_beispiel.npz}}). \textbf{A:}~D2Q9-Referenz $\abs{\vec{u}}/U_0$ ($17\times 17$). \textbf{B:}~Erstes Testfeld ($17\times 17$ nach $16$ Takten, auf $U_0 = 1{,}0$ normierte Referenz): lokaler euklidischer Vektorfehler $\abs{\vec{u}_{\mathrm{FNO}} - \vec{u}_{\mathrm{ref}}}$ des Residual-FNO mit Farbskala $0$ bis $0{,}000217$. \textbf{C:}~Wirbelanatomie bei $\Rey = 1000$ mit Prim\"arwirbel, Ecken-Sekund\"arwirbeln, Scherschicht und Eckensingularit\"at.}{fig:III_05_stream_v11}
+
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Wirbel, Scherschicht und Blending]{Geometrische Intuition: Prim\"arwirbel, Scherschichten und Feld\"uberblendung}
 \label{sec:III_5_intuition}
 
 Teilbild~C in \abbref{fig:III_05_stream_v11} zeigt die physikalische Anatomie der Kavit\"atsstr\"omung bei $\Rey = 1000$: Der nach rechts ziehende Norddeckel schleppt eine extrem d\"unne Scherschicht mit und erzwingt in der rechten oberen Ecke eine lokale Singularit\"at, w\"ahrend sich im Inneren ein symmetrierter Prim\"arwirbel samt schw\"acheren Sekund\"arwirbeln in den unteren Ecken aufbaut. Entlang der horizontalen und vertikalen Mittellinien $u(0{,}5, y)$ und $v(x, 0{,}5)$ bilden sich S-f\"ormige Inflexionsprofile, deren Scheitelst\"arke empfindlich auf numerische Viskosit\"at und Wandbehandlung reagiert. Teilbild~A in \abbref{fig:III_05} zeigt diese Mittellinienprofile gegen Ghia~\cite{ghia1982cavity}; Teilbild~B dokumentiert die relative Differenz zum Endfeld \"uber $t^\ast$. Die Hermite-\"Uberblendung ist ein separater Vergleich (\glref{eq:III_5_hermite_blend}).
 
-\bookfigure[0.96]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{Str\"omungs- und Fehleranatomie der ARGESIM-CP2-Kavit\"at (\mbox{\texttt{kavitaet\_beispiel.npz}}). \textbf{A:}~D2Q9-Referenz $\abs{\vec{u}}/U_0$ ($17\times 17$). \textbf{B:}~Erstes Testfeld ($17\times 17$ nach $16$ Takten, auf $U_0 = 1{,}0$ normierte Referenz): lokaler euklidischer Vektorfehler $\abs{\vec{u}_{\mathrm{FNO}} - \vec{u}_{\mathrm{ref}}}$ des Residual-FNO mit Farbskala $0$ bis $0{,}000217$. \textbf{C:}~Wirbelanatomie bei $\Rey = 1000$ mit Prim\"arwirbel, Ecken-Sekund\"arwirbeln, Scherschicht und Eckensingularit\"at.}{fig:III_05_stream_v11}
-
 \bookfigure[0.96]{../../figures/band3/fig_III_05_cp2_cavity_study.pdf}{Lid-Driven Cavity CP2 bei $\Rey = 1000$: Mittelliniengeschwindigkeiten $u(0{,}5, y)$ f\"ur $65^2$, $129^2$ und $257^2$ sowie $v(x, 0{,}5)$ nur f\"ur $257^2$, jeweils gegen Ghia~\cite{ghia1982cavity} (links), sowie transiente relative Differenz zum Endfeld \"uber $t^\ast$ (rechts).}{fig:III_05}
 
 \bookfigure[0.96]{../../figures/common/fig_LB_08_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-08 (Kavit\"atsstr\"omung / \mbox{ARGESIM~CP2}): Von Bilanz- und Wirbel-Stromfunktionsgleichungen in Band~I \"uber gruppierte QSS3/4-Kerne, D2Q9-LBM und AoS/SoA-Skalierung in Band~II bis zu Ghia-Validierung, Hankel-Blending, MPI-Skalierung und Residual-FNO in Band~III.}{fig:LB_08_map}
 
+\FloatBarrier
 % ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_5_beispiele}
@@ -162,7 +164,11 @@ Pr\"ufen Sie die kubische Hermite-Gewichtung $w(s) = s^2 (3 - 2s) = 3s^2 - 2s^3$
   \[
     w(s) = 3 s^2 - 2 s^3 \approx 4{,}4700 \cdot 10^{-8}.
   \]
-  Multipliziert mit dem abrupten Vier-Tick-Zuwachsfehler bei $\Rey = 975$ ($0{,}00739746\,U_0$) sinkt der verbleibende Zuwachsfehler n\"aherungsweise auf $4{,}4700 \cdot 10^{-8} \cdot 0{,}00739746\,U_0 \approx 3{,}31 \cdot 10^{-10}\,U_0$ (Unterdr\"uckung um \"uber sieben Gr\"o{\ss}enordnungen).
+  Multipliziert mit dem abrupten Vier-Tick-Zuwachsfehler bei $\Rey = 975$ ($0{,}00739746\,U_0$) sinkt der verbleibende Zuwachsfehler n\"aherungsweise auf\nopagebreak
+  \[
+    4{,}4700 \cdot 10^{-8} \cdot 0{,}00739746\,U_0 \approx 3{,}31 \cdot 10^{-10}\,U_0
+  \]
+  (Unterdr\"uckung um \"uber sieben Gr\"o{\ss}enordnungen).
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -176,12 +182,12 @@ Eine Versch\"arfung des Zeitquants $\dq$ um den Faktor $10$ \"andert im dargeste
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
+\needspace{14\baselineskip}
 \section{Implementierung in Python}
 \label{sec:III_5_python}
 
-Das folgende Python-Skript implementiert die kubische Grob-Fein-Feld\"uberblendung \glref{eq:III_5_hermite_blend} sowie einen D2Q9-BGK-Kollisions- und Half-Way-Bounce-Back-Schritt f\"ur die Lid-Driven Cavity.
+Das folgende Python-Skript implementiert die kubische Grob-Fein-Feld\"uberblendung \glref{eq:III_5_hermite_blend} sowie einen D2Q9-BGK-Kollisions- und Half-Way-Bounce-Back-Schritt f\"ur die Lid-Driven Cavity.\nopagebreak
 
-\needspace{35\baselineskip}
 \begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,caption={D2Q9-Half-Way-Bounce-Back und Hermite-Hankel-\"Uberblendung f\"ur CP2 (\mbox{Python}).}]
 import numpy as np
 

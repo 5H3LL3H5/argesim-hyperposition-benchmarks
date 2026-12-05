@@ -3,7 +3,7 @@
 Run the ARGESIM benchmarks (`C01`-`C22`, `CP1`, `CP2`), execute the 20
 standardized calculation laboratories (`labs/`), verify numerical solvers and
 C++20 kernels, evaluate Neural Operators and MPC studies, or build the canonical
-three-volume textbook ("Numerische Simulation dynamischer Systeme", v10.0).
+three-volume textbook ("Numerische Simulation dynamischer Systeme").
 Python 3.10 or later is required. The core packages (`argesim_benchmarks` and
 `nsa_devs`) depend solely on the Python standard library; optional extras unlock
 SciPy/IDAS differential checks, PyTorch/`neuralop` SciML studies, and XeLaTeX
@@ -34,11 +34,17 @@ calculation. For C18, supply training and validation CSVs to `run C18 all`; its
 smoke task selects the digitized Figure 1 trace reconstruction
 ([C18 provenance](docs/C18_FIGURE_RECONSTRUCTION.md)).
 
-## Three-Volume + Gesamtausgabe Book Architecture (`v10.0`)
+## Three-Volume Textbook and Gesamtausgabe
 
-All four published PDFs are compiled from a single pure-ASCII LaTeX source tree
-under `book/canonical/` and `book/masters/` via `book/build/build_books.py` (or
-`scripts/build_studienbuch.py`) inside `argesim-book-toolchain:trixie`:
+This checkout contains the v11.0 textbook revision candidate. The four published
+PDFs and two release lab ZIPs below are v10.0 artifacts recorded in the
+[publication manifest](docs/ARGESIM_Buchstand.json). The
+[v9.22 Gesamtausgabe and lab notes](docs/lehrbuch/gesamtausgabe/Labor.md)
+document the earlier single-volume edition.
+
+The canonical LaTeX sources are under `book/canonical/` and `book/masters/`.
+Build them with `book/build/build_books.py` or `scripts/build_studienbuch.py`
+inside `argesim-book-toolchain:trixie`.
 
 | Volume | Scope | Canonical Source | Output PDF |
 |---|---|---|---|
@@ -47,19 +53,25 @@ under `book/canonical/` and `book/masters/` via `book/build/build_books.py` (or
 | **Band III -- Anwendungen** | Chapters `III.1`..`III.12`: benchmark methodology, C01-C22/CP1/CP2 studies, SciML & 10 Neural Operators, OOD/UQ/hybrid solvers, POD-ROM, Kalman, Offset-free MPC | `book/masters/band3_anwendungen.tex` | [Band III PDF](docs/ARGESIM_Band_III_Anwendungen.pdf) |
 | **Gesamtausgabe** | All 34 chapters (`I.1`..`III.12`), Appendices `A`..`F`, verified BibTeX, and embedded lab attachments | `book/masters/gesamtausgabe.tex` | [Gesamtausgabe PDF](docs/ARGESIM_SOLVER_STUDY.pdf) |
 
-Build and verification commands:
+Use a checkout of the v10.0 publication revision to check its recorded source
+and artifact hashes.
 
 ```sh
 python3 scripts/build_studienbuch.py --check
-python3 scripts/build_studienbuch.py --volume all
-python3 scripts/build_studienbuch.py --verify-pdf
 python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v10_0.zip
 ```
 
-Distribution packages assembled from `labs/` and `argesim_benchmarks/`:
-- `docs/ARGESIM_Bachelor_Rechenlabor.zip` (core exercises, `pruefen.py`, QSS/PDES/cavity labs)
-- `docs/ARGESIM_Operatoren_Vergleichsstudie.zip` (modal operator and SciML comparison study)
-- `docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip` (full unpacked source mirror for offline labs)
+Build and verify the candidate sources in a separate output directory. The
+current build script still writes v10.0 in its manifest.
+
+```sh
+python3 scripts/build_studienbuch.py --volume all --output-dir /tmp/argesim-book-candidate
+python3 scripts/build_studienbuch.py --verify-pdf --output-dir /tmp/argesim-book-candidate
+```
+
+- [Bachelor lab ZIP](docs/ARGESIM_Bachelor_Rechenlabor.zip?raw=true) contains core exercises, `pruefen.py`, and QSS, PDES, and cavity labs.
+- [Operator comparison ZIP](docs/ARGESIM_Operatoren_Vergleichsstudie.zip?raw=true) contains the standalone Modaloperator and SciML comparison study.
+- [Laborquellen.zip](docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip?raw=true) supplies legacy files during full lab assembly. See the [lab notes](docs/lehrbuch/gesamtausgabe/Labor.md#das-vollstaendige-labor-oeffnen) for checksum scope and run commands.
 
 ## Repository Architecture & Verified Components
 

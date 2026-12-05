@@ -24,6 +24,7 @@ Dieses Kapitel entwickelt das vollst\"andige mathematische und algorithmische We
 
 Bei einem Thermostaten reicht die momentane Temperatur $T = 20\,\unit{^\circ C}$ nicht aus, um $\tdot{T}$ festzulegen: Je nachdem, ob die Heizung gerade eingeschaltet oder ausgeschaltet ist, gilt eine andere Differentialgleichung. Der Zustand des Schalters ist eine diskrete Gr\"o{\ss}e --- der \emph{Modus}~$\sigma$.
 
+\needspace{12\baselineskip}
 \begin{definitionbox}[Hybrides dynamisches System (St\"uckweise glattes Modell)]
 \label{def:I_9_hybrid}
 Ein hybrides System besteht aus einer endlichen Menge diskreter Modi $\sigma \in \Sigma$, einem kontinuierlichen Zustandsvektor $\statevec{x}(t) \in \R^{d_\sigma}$ sowie f\"ur jeden Modus:
@@ -58,7 +59,7 @@ Das Kranmodell~C13 (\abschnref{subsec:I_2_c13_kran} und \abschnref{subsec:I_4_c1
 \end{enumerate}
 Die ereignisgenaue Segmentierung dieser Unstetigkeiten und die Abtasttreue bei $100\,\unit{ms}$ vertieft \volref[Kapitel~II.5]{II}{ch:II_5} (sowie die Ereignisplanung in \volref[Kapitel~II.6]{II}{ch:II_6}), w\"ahrend \volref[Kapitel~III.11]{III}{ch:III_11} auf derselben $100\,\unit{ms}$-ZOH-Struktur Anti-Sway-LQR und Offset-free MPC aufbaut.
 
-\subsection{Stiftpendel (C07, LB-04) und Diodenschaltung im RLC-Schwingkreis (C21, LB-02)}
+\subsection[Stiftpendel (C07) und Diodenschaltung im RLC-Kreis (C21)]{\texorpdfstring{Stiftpendel (C07, LB-04) und\\Diodenschaltung im RLC-Schwingkreis (C21, LB-02)}{Stiftpendel (C07, LB-04) und Diodenschaltung im RLC-Schwingkreis (C21, LB-02)}}
 \label{subsec:I_9_c07_c21_hybrid}
 
 Zwei weitere durchg\"angige Leitbeispiele illustrieren, wie unterschiedlich sich Zustandsereignisse und Reset-Gesetze in Mechanik und Elektrotechnik \"au{\ss}ern:
@@ -140,10 +141,11 @@ Wir f\"uhren die Herleitung bis auf quadratische Restterme $\bigO(\norm{\delta\s
 \begin{enumerate}
   \item \textbf{Zeitversatz $\delta\tau$:} Zum verschobenen Schaltzeitpunkt $t_* + \delta\tau$ hat sich die gest\"orte einlaufende Bahn entlang des Felds $\statevec{f}^-$ bis zum Zustand $\statevec{x}_{\mathrm{gest}}^- = \statevec{x}^- + \delta\statevec{x}^- + \statevec{f}^- \delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2)$ weiterbewegt. Da dort die W\"achterbedingung $g(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-) = 0$ gelten muss, ergibt Taylor-Entwicklung erster Ordnung um $g(t_*, \statevec{x}^-) = 0$:
   \[
-    0 = \partial_t g\,\delta\tau + \statevec{n}\transpose\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr) + \bigO(\norm{\delta\statevec{x}^-}^2)
-      = \statevec{n}\transpose\delta\statevec{x}^- + d\,\delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2)
-    \implies
-    \delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d} + \bigO(\norm{\delta\statevec{x}^-}^2).
+    \begin{aligned}
+      0 &= \partial_t g\,\delta\tau + \statevec{n}\transpose\bigl(\delta\statevec{x}^- + \statevec{f}^-\,\delta\tau\bigr) + \bigO(\norm{\delta\statevec{x}^-}^2)
+         = \statevec{n}\transpose\delta\statevec{x}^- + d\,\delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2) \\
+      &\implies \delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d} + \bigO(\norm{\delta\statevec{x}^-}^2).
+    \end{aligned}
   \]
   \item \textbf{Zustand nach dem verschobenen Reset:} Anwendung von $\statevec{R}$ bei $(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-)$ liefert in erster Ordnung um $\statevec{x}^+ = \statevec{R}(t_*, \statevec{x}^-)$:
   \[
@@ -208,8 +210,9 @@ Ein ereignisverfolgender Solver kann $T_\infty$ nicht durch schrittweises Abz\"a
 
 \bookfigure[0.96]{../../figures/band1/fig_I_09_hybrid_saltation_filippov_v11.pdf}{Geometrische Mechanismen hybrider Systeme (\kapref{ch:I_9}). \textbf{A:}~Hybrider Automat mit diskretem Modus, Guard und Reset. \textbf{B:}~Wurzel-Fallen (orange Doppelkreuzung mit zwei einfachen Nullstellen, blaue Doppelwurzel/Streifkontakt und Lift). \textbf{C:}~Saltationsmatrix $\mat{S}$ (\glref{eq:I_9_saltation}) durch den Schaltzeitversatz $\delta\tau$. \textbf{D:}~Filippov-Gleiten (\glref{eq:I_9_filippov}) bei $\statevec{n}\transpose\statevec{f}^- > 0$ und $\statevec{n}\transpose\statevec{f}^+ < 0$.}{fig:I_09_hybrid_v11}
 
-\bookfigure[0.96]{../../figures/band1/fig_I_09_hybrid_events.pdf}{Hybride dynamische Systeme, Ereignislokalisierung und Zeno-H\"aufung. \textbf{A:}~ARGESIM~C07 Stiftpendel $\varphi(t)$ mit Zustandsereignis am Stiftwinkel $\varphi_p = -15^\circ$ (verk\"urztes Pendel $\ell_s = 0{,}3\,\unit{m}$). \textbf{B:}~Steifes Schaltmodell ARGESIM~C05 mit gerichteten Durchg\"angen von $y_1(t)$ durch die Schwellen $2{,}5$ und $5{,}8$. \textbf{C:}~Zeno-Ph\"anomen beim elastischen Prellball ($h_0 = 2{,}0\,\unit{m}$, $e = 0{,}7$) mit per \texttt{brentq} lokalisierten Sto{\ss}zeitpunkten $t_k \to T_\infty$.}{fig:I_09}
+\bookfigure[0.96]{../../figures/band1/fig_I_09_hybrid_events.pdf}{Hybride dynamische Systeme, Ereignislokalisierung und Zeno-H\"aufung. \textbf{A:}~ARGESIM~C07 Stiftpendel $\varphi(t)$ mit Zustandsereignis am Stiftwinkel $\varphi_p = -15^\circ$ (verk\"urztes Pendel $\ell_s = 0{,}3\,\unit{m}$). \textbf{B:}~Steifes Schaltmodell ARGESIM~C05 mit gerichteten Durchg\"angen von $y_1(t)$ durch die Schwellen $2{,}5$ und $5{,}8$. \textbf{C:}~Zeno-Ph\"anomen beim inelastischen Prellball ($h_0 = 2{,}0\,\unit{m}$, $e = 0{,}7$) mit per \texttt{brentq} lokalisierten Sto{\ss}zeitpunkten $t_k \to T_\infty$.}{fig:I_09}
 
+\FloatBarrier
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele}
 \label{sec:I_9_beispiele}
@@ -275,6 +278,7 @@ Das negative Vorzeichen $\partial_H q(T) < 0$ bedeutet anschaulich: Der etwas h\
 
 Das folgende Python-Listing nutzt die produktive Hybrid-Engine \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks/hybrid.py} f\"ur den springenden Ball und demonstriert sauber das Zusammenspiel von \texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold} und gerichteter Suche.
 
+\needspace{12\baselineskip}
 \begin{lstlisting}[language=Python,caption={Springender Ball mit \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks.hybrid}.}]
 from argesim_benchmarks.hybrid import HybridMode, HybridReset, StateEvent, StateThreshold, simulate_hybrid
 
@@ -343,7 +347,7 @@ Die f\"unf eigenst\"andigen Laborskripte in \texttt{labs/core\_bachelor/experime
 \begin{enumerate}
   \item \textbf{Reset mit der Endgeschwindigkeit des Probeschritts:} Spiegelt man am Ball die Geschwindigkeit $\statevec{x}_1$ am Ende eines ungeschnittenen Schritts statt $\statevec{p}(t_*)$ exakt zur Trefferzeit, entsteht ein grober Energiefehler (bei $v_0=1\,\unit{m/s}$, $\hstep = 1{,}25\,\unit{s}$ w\"achst die n\"achste Gipfelh\"ohe um Faktor $2{,}25$!).
   \item \textbf{Ignorieren des linken Startpunkts auf dem W\"achter:} Ein ungerichteter Test $g(t_n)\cdot g(t_{n+1}) \le 0$ h\"angt nach einem Abflug sofort in einer Endlosschleife am selben Bodenkontakt fest.
-  \item \textbf{Umgang mit Zeno ohne Ruhemodus oder Schalthysterese:} Ohne Zeno-Abschaltung l\"auft jeder exakte Ereignisdetektor in unendlich kleine Zeitschritte bis zur Maschinenaufl\"osung.
+  \item \textbf{Zeno ohne Ruhemodus oder Hysterese:} Ohne Zeno-Abschaltung l\"auft jeder exakte Ereignisdetektor in unendlich kleine Zeitschritte bis zur Maschinenaufl\"osung.
   \item \textbf{Naives Differenzieren \"uber einen streifenden Kontakt:} Bei $d \to 0$ verliert die Saltationsmatrix ihre G\"ultigkeit; Finite Differenzen von Trajektorien springen zwischen unterschiedlichen Modusfolgen.
 \end{enumerate}
 \end{fehlerquelle}
@@ -391,10 +395,12 @@ Betrachten Sie den Schlitten aus \bspref{bsp:I_9_saltation} mit $\tdot{x} = 3\,\
 \loesungsverweis{sol:I_9_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Zeno-Abbruchschwelle beurteilen}
 \label{ex:I_9_4}
 Ein Programmierer schaltet den springenden Ball ($g_0 = 9{,}81\,\unit{m/s}^2$, $e = 0{,}85$) bereits dann in den Ruhemodus, wenn die Abfluggeschwindigkeit $u \le 0{,}01\,\unit{m/s}$ unterschreitet, und verspricht dem Auftraggeber eine Restgenauigkeit von $\varepsilon_q = 1\,\mu\mathrm{m}$ in der H\"ohe sowie $\varepsilon_t = 1\,\unit{ms}$ in der Restflugzeit. Pr\"ufen Sie beide Versprechen rechnerisch anhand von \glref{eq:I_9_zeno_rest} und korrigieren Sie die Schaltschwelle.
 \loesungsverweis{sol:I_9_4}
 \end{aufgabe}
+\end{samepage}
 
 \end{uebungsblock}

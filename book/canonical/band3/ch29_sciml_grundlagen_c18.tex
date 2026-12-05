@@ -80,7 +80,7 @@ Der entscheidende Unterschied zwischen den beiden Trainings- und Auswertungsarte
 
 \begin{satzbox}[Ein-Schritt-T\"auschung vs.\ freie Simulation (Rollout-Stabilit\"at)]
 \label{satz:III_7_rollout}
-Sei $y_n = g(y_{n-1}, u_n)$ ein dynamisches System erster Ordnung (analog als Zustandsform des Zwei-Lag-Modells~\eqref{eq:III_7_c18_arx}) und $\hat{g}_\theta$ ein mit Ein-Schritt-Paaren (\mbox{Teacher} Forcing) trainiertes Modell mit gleichm\"a{\ss}igem lokalem Approximationsfehler $\sup_{(y,u)\in\mathcal{D}} \abs{\hat{g}_\theta(y, u) - g(y, u)} \le \delta$ und gleichm\"a{\ss}iger Lipschitz-Konstante $L_{\mathrm{r}} = \sup_{(y,u)\in\mathcal{D}} \abs{\partial \hat{g}_\theta / \partial y}$ auf einem geeigneten invarianten Gebiet $\mathcal{D}$ (das s\"amtliche wahren und pr\"adizierten Zust\"ande $(y_n, u_n)$ bzw.\ $(\hat{y}_n, u_n)$ umfasst). Im freien geschlossenen Rollout $\hat{y}_n = \hat{g}_\theta(\hat{y}_{n-1}, u_n)$ gen\"ugt der Fehler $e_n = \abs{\hat{y}_n - y_n}$ der Absch\"atzung
+Sei $y_n = g(y_{n-1}, u_n)$ ein dynamisches System erster Ordnung (analog als Zustandsform des Zwei-Lag-Modells~\eqref{eq:III_7_c18_arx}) und $\hat{g}_\theta$ ein mit Ein-Schritt-Paaren (Teacher Forcing) trainiertes Modell mit gleichm\"a{\ss}igem lokalem Approximationsfehler $\sup_{(y,u)\in\mathcal{D}} \abs{\hat{g}_\theta(y, u) - g(y, u)} \le\allowbreak \delta$ und gleichm\"a{\ss}iger Lipschitz-Konstante $L_{\mathrm{r}} =\allowbreak \sup_{(y,u)\in\mathcal{D}} \abs{\partial \hat{g}_\theta / \partial y}$ auf einem geeigneten invarianten Gebiet $\mathcal{D}$ (das s\"amtliche wahren und pr\"adizierten Zust\"ande $(y_n, u_n)$ bzw.\ $(\hat{y}_n, u_n)$ umfasst). Im freien geschlossenen Rollout $\hat{y}_n =\allowbreak \hat{g}_\theta(\hat{y}_{n-1}, u_n)$ gen\"ugt der Fehler $e_n = \abs{\hat{y}_n - y_n}$ der Absch\"atzung
 \begin{equation}
   e_n \le L_{\mathrm{r}}\, e_{n-1} + \delta
   \implies e_n \le L_{\mathrm{r}}^n e_0 + \delta \sum_{k=0}^{n-1} L_{\mathrm{r}}^k
@@ -222,8 +222,9 @@ Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckag
 \end{enumerate}
 \end{algorithmus}
 
-Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{\mbox{argesim\_benchmarks}} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden. Die Ausf\"uhrung ben\"otigt \texttt{numpy} und \texttt{torch} (via \texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312}); w\"ahrend \texttt{run\_c18\_tasks} Muskel~1 und Muskel~2 trennt, illustriert der zweite Teil \texttt{ChronologicalGroupSplit} f\"ur einzelne Zeitreihen.
+Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{argesim\_\allowbreak benchmarks} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden. Die Ausf\"uhrung ben\"otigt \texttt{numpy} und \texttt{torch} (via \texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312}); w\"ahrend \texttt{run\_c18\_tasks} Muskel~1 und Muskel~2 trennt, illustriert der zweite Teil \texttt{ChronologicalGroupSplit} f\"ur einzelne Zeitreihen.\nopagebreak
 
+\needspace{12\baselineskip}
 \begin{lstlisting}[language=Python,caption={Leckagefreie C18-Identifikation (Muskel~1 vs.\ Muskel~2) und eigenst\"andige Split-Diagnose (\texttt{argesim\_benchmarks}).}]
 from argesim_benchmarks.models.c18_nonlinear_identification import (
     c18_digitized_data,
@@ -251,7 +252,7 @@ tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
 \label{sec:III_7_labor}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor C18: Digitale 100-Hz-Rekonstruktion vs.\ kausales FNO und SciML-Studie]
+\begin{laborbox}[Rechenlabor C18: 100-Hz-Rekonstruktion und FNO-Studie]
 Zur Pr\"ufung von \texttt{c18\_\allowbreak nonlinear\_\allowbreak identification.py}, \texttt{labs/\allowbreak fno\_\allowbreak benchmarks/} und der SciML-Vergleichsstudie (\texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak data/\allowbreak m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}) liegen zwei komplement\"are Messreihen vor:
 
 \begin{center}
@@ -275,7 +276,7 @@ Zur Pr\"ufung von \texttt{c18\_\allowbreak nonlinear\_\allowbreak identification
 \end{tabularx}
 \end{center}
 
-\textbf{Auswertung der Befunde:}
+\textbf{Teil 1: Auswertung der C18-Befunde:}
 \begin{enumerate}
   \item Auf dem 100-Hz-Gitter \"ubertreffen die kausalen Fourier-Fenster-Operatoren (\mbox{RMSE}~$0{,}04491$ in \tabref{tab:appD_c18} bzw.\ $0{,}04266$ f\"ur die Variante \texttt{C18 mit ARX} in der Operatormatrix \tabref{tab:appD_70er_matrix}) sowohl das neu identifizierte ARX ($0{,}11732$) als auch das rekurrente ANN ($0{,}11937$) deutlich, weil die explizite 64-Schritt-Vergangenheit ($0{,}64\,\unit{s}$) die Muskelhysterese direkt ohne Fehlerakkumulation abliest.
   \item Das rekurrente ANN f\"allt von einem niedrigen Trainings-RMSE ($0{,}03492$) auf $0{,}11937$ in der Validierung ab --- ein klares Zeichen f\"ur \"Uberanpassung auf einer einzigen Trainingskurve.
@@ -284,7 +285,7 @@ Zur Pr\"ufung von \texttt{c18\_\allowbreak nonlinear\_\allowbreak identification
 \end{enumerate}
 
 \medskip\noindent
-\textbf{2. Physik-Terme und Physik-Layer an der Saite (\texttt{labs/fno\_benchmarks/}):}
+\textbf{Teil 2: Physik-Terme und Physik-Layer an der Saite (\texttt{labs/fno\_benchmarks/}):}
 Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektur untersucht die Saitenstudie ($u_{tt} = s\,u_{xx}$, $L = 1\,\unit{m}$, Sollwert $c = 1{,}25\,\unit{m/s}$, $h = 0{,}025\,\unit{s}$, 129 Gitterpunkte) drei aufeinander aufbauende Evidenzschritte \cite{li2024pino,yin2021aphinity}:
 \begin{itemize}
   \item \emph{Wellengesetz-Auswahl ($\gamma_p(\kappa_k L)^p a$, $p \in \{0, 2, 4\}$) und Parameteridentifikation:} Auf ungeraden Moden angepasst und auf geraden Moden gegen gleichverteiltes Rauschen ($\pm 0{,}20\,\unit{m/s^2}$, RMS $\approx 0{,}1155\,\unit{m/s^2}$) gepr\"uft, erzielt $p = 2$ im Median $0{,}11403\,\unit{m/s^2}$ gegen\"uber $1{,}62874$ ($p=0$) und $1{,}72070\,\unit{m/s^2}$ ($p=4$). Die gemeinsame Ausgleichssteigung liefert $c_{\mathrm{fit}} \in [1{,}24443;\, 1{,}25067]\,\unit{m/s}$ und senkt am Dreiecksknick bei $t = 0{,}83\,\unit{s}$ den Fehler gegen\"uber 16 freien Modensteigungen von $1{,}2507\,\%$ auf $0{,}4763\,\%$ ($0{,}19\,\unit{s}$: $0{,}8448\,\% \to 0{,}7053\,\%$).
@@ -315,6 +316,7 @@ Jede datengetriebene Systemidentifikation beginnt mit einer leckagefreien Trennu
 \begin{enumerate}
   \item Warum quadriert die Bildung von $\mat{\Phi}\transpose\mat{\Phi}$ in den Normalgleichungen die Konditionszahl, und wie umgeht die Householder-QR-Zerlegung dieses Problem?
   \item Weshalb kann ein rein statisches MLP $\hat{y}_n = f_\theta(u_n)$ ohne Ged\"achtnis oder R\"uckkopplung die Kraft-Verdickungs-Kurve eines Muskels (C18) prinzipiell nicht exakt abbilden?
+  \needspace{4\baselineskip}
   \item Warum kann ein Ein-Schritt-Fehler von nur $\delta = 10^{-3}$ bei einer lokalen Lipschitz-Konstante $L_{\mathrm{r}} = 1{,}05$ nach $N = 100$ Schritten gem\"a{\ss} Schranke~\eqref{eq:III_7_rollout_bound} zu einem drastischen Rollout-Fehler f\"uhren?
   \item Unter welcher Bedingung existiert f\"ur ein trainiertes neuronales Ersatzmodell \emph{kein} Amortisationspunkt $\breakeven$?
 \end{enumerate}

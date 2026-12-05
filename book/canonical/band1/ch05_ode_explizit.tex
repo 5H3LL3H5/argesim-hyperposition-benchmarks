@@ -295,9 +295,10 @@ Aus \glref{eq:I_5_euler_energie} folgt eine entscheidende Unterscheidung, die h\
   \caption{Energieentwicklung am unged\"ampften Federwagen LB-01 ($m=2{,}0\unit{kg}$, $k=8{,}0\unit{N/m}$, $q_0=0{,}25\unit{m}$, $v_0=0$, $E_0 = 0{,}25\unit{J}$): Vergleich zwischen festem Intervall $T = 1{,}0\unit{s}$ und Langzeitlauf $T = 10{,}0\unit{s}$.}
   \label{tab:I_5_energie}
   \footnotesize
+  \setlength{\tabcolsep}{3.8pt}
   \begin{tabular}{@{}lrrrrr@{}}
     \toprule
-    \textbf{Verfahren (Optionen)} & $E(1\unit{s})$ [$\unit{J}$] & \textbf{Drift ($1\unit{s}$)} & $E(10\unit{s})$ [$\unit{J}$] & \textbf{Drift ($10\unit{s}$)} & \textbf{Schritte ($10\unit{s}$)} \\
+    \textbf{Verfahren (Optionen)} & $E(1\unit{s})$ $[\mathrm{J}]$ & \textbf{Drift ($1\unit{s}$)} & $E(10\unit{s})$ $[\mathrm{J}]$ & \textbf{Drift ($10\unit{s}$)} & \textbf{Schritte ($10\unit{s}$)} \\
     \midrule
     \texttt{euler} ($h = 0{,}05\unit{s}$) & $0{,}3050475100$ & $+22{,}02\,\%$ & $1{,}8290044630$ & $+631{,}60\,\%$ & $200$ \\
     \texttt{euler} ($h = 0{,}01\unit{s}$) & $0{,}2602006125$ & $+4{,}08\,\%$ & $0{,}3729263471$ & $+49{,}17\,\%$ & $1001$ \\
@@ -350,6 +351,8 @@ Dabei muss sauber zwischen drei Gr\"o{\ss}en unterschieden werden: (i)~der theor
 
 \section{Geometrische Intuition: Richtungsfelder und Konvergenzgeraden}
 \label{sec:I_5_geometrie}
+
+Die Stufenkonstruktion expliziter Einschrittverfahren im Richtungsfeld (\abbref{fig:I_05_stages_v11}) sowie der direkte Vergleich von Zeitverlauf, Konvergenzordnung und Rechenaufwand (\abbref{fig:I_05}) veranschaulichen den Nutzen h\"oherer Verfahrensordnungen unmittelbar geometrisch.
 
 \bookfigure[0.96]{../../figures/band1/fig_I_05_erk_stages_butcher_v11.pdf}{Geometrische Stufenkonstruktion expliziter Einschrittverfahren im Richtungsfeld von $\tdot{y} = -2y$ ($y(0)=1$, $\hstep = 0{,}4\unit{s}$) und Butcher-Abh\"angigkeitsgraph. \textbf{A:}~Euler ($1$~Stufe). \textbf{B:}~Mittelpunkt ($2$~Stufen). \textbf{C:}~Heun ($2$~Stufen). \textbf{D:}~\texttt{RK4} ($k_2, k_3$ bei Schrittmitte). \textbf{E:}~Butcher-Abh\"angigkeitsgraph des klassischen \texttt{RK4}-Tableaus (\glref{eq:I_5_rk4_tableau}, nur $a_{ij} \neq 0$).}{fig:I_05_stages_v11}
 
@@ -435,10 +438,10 @@ sodass $w(1) = W + \sum_{k=7}^\infty a_k$ und $\tdot{w}(1) = D + \sum_{k=7}^\inf
 Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ den Wert $0{,}46239\unit{m/s}$ und mit $\hstep = 0{,}25\unit{s}$ den Wert $0{,}45604\unit{m/s}$ --- beide best\"atigen ebenso wie die exakte Airy-Schranke, dass der Schalter gesperrt bleibt.
 \end{rechenbeispiel}
 
+\needspace{12\baselineskip}
 \section{Algorithmik: Generischer Butcher-Tableau-Stepper}
 \label{sec:I_5_algorithmik}
 
-\needspace{16\baselineskip}
 \begin{algorithmus}[Generischer expliziter Runge--Kutta-Integrator]
 \label{alg:I_5_erk}
 \textbf{Eingabe:} $\statevec{f}(t,\statevec{y})$, $[\tzero, \tend]$, $\statevec{y}_0$, nominale Schrittweite $\hstep_{\mathrm{nom}} > 0$, Butcher-Tableau $(\mat{A}, \statevec{b}, \statevec{c})$ der Stufenzahl $s$, Maximalzahl Schritte $N_{\max}$.\\
@@ -468,7 +471,7 @@ Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt n
 
 Das folgende eigenst\"andige Skript stellt eine reine Standardbibliothek-Implementierung von Heun bereit und nutzt \texttt{solve\_ivp} aus \texttt{\mbox{argesim\_benchmarks.runtime}} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
 
-\begin{lstlisting}[language=Python,caption={Empirische Konvergenzstudie f\"ur Euler, Heun und RK4 in Python.}]
+\begin{argesimlisting}[language=Python]{Empirische Konvergenzstudie f\"ur Euler, Heun und RK4 in Python.}
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.runtime import solve_ivp
@@ -519,7 +522,7 @@ def run_convergence_study() -> None:
 
 if __name__ == "__main__":
     run_convergence_study()
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation der Konvergenzordnungen}
 \label{sec:I_5_experiment}
@@ -566,7 +569,9 @@ Alle drei Verfahren streben sauber gegen ihre theoretischen Ordnungen $1$, $2$ u
   \item \textbf{Vernachl\"assigung der Stufenzahl im Aufwandsvergleich:} RK4 kostet pro Schritt viermal so viele RHS-Auswertungen wie Euler. Ein fairer Vergleich misst den Fehler stets \"uber der Anzahl der RHS-Auswertungen (Work-Precision), nicht allein \"uber $\hstep$.
   \item \textbf{Versteckte Rundungsb\"oden bei winzigem $\hstep$:} Reduziert man $\hstep$ bei RK4 immer weiter (z.\,B.\ $\hstep < 10^{-4}$), st\"o{\ss}t der Diskretisierungsfehler $\sim \hstep^4$ an das Maschinenrauschen $\sim N\macheps$, sodass der Gesamtfehler wieder leicht ansteigt.
   \item \textbf{Blindes Vertrauen auf kleine $\hstep$ bei steifen Systemen oder Unstetigkeiten:} Bei Schaltvorg\"angen (\kapref{ch:I_9}) f\"allt selbst RK4 auf Ordnung $1$ zur\"uck, wenn man \"uber eine Unstetigkeit hinwegintegriert!
-  \item \textbf{Verwechslung von Intervallkonvergenz, Langzeitdrift und Energieerhaltung:} Auf einem festen endlichen Intervall $[0, T]$ konvergiert eine glatte Gr\"o{\ss}e $E(\statevec{y}(t))$ bei hinreichender Regularit\"at der Differentialgleichung f\"ur $\hstep \to 0$ f\"ur jedes konsistente und stabile Einschrittverfahren (im Sinne von \satzref{satz:I_5_konvergenz}) gegen den exakten L\"osungswert $E(\statevec{y}_{\mathrm{exakt}}(t))$ --- und nur dann gegen $E_0$, wenn $E$ eine exakte Invariante der Differentialgleichung ist. Bei festem $\hstep > 0$ auf langen Horizonten w\"achst sie beim expliziten Euler am unged\"ampften Oszillator jedoch in jedem Schritt um $1 + (\hstep\angfreq)^2$, und im dortigen Messfall (\tabref{tab:I_5_energie}) zeigen auch \texttt{rk4} und \texttt{rk45} eine kleine s\"akulare Energiedrift. Symplektische Integratoren wie St\"ormer--Verlet (\kapref{ch:I_8}) erhalten die physikalische Energie $E$ ebenfalls \emph{nicht} exakt (z.\,B.\ f\"allt $E$ in \tabref{tab:I_5_energie} beim ersten Schritt mit $\hstep = 0{,}05\unit{s}$ von $0{,}25\unit{J}$ auf $0{,}249993765625\unit{J}$): Am linearen harmonischen Oszillator bewahrt St\"ormer--Verlet f\"ur $0 < \hstep\angfreq < 2$ exakt eine quadratische modifizierte Energie $\tilde{H}_{\hstep}$ und h\"alt den physikalischen Energiefehler dadurch in einer beschr\"ankten $\bigO(\hstep^2)$-Oszillation ohne s\"akulare Drift; f\"ur allgemeine nichtlineare Hamilton-Systeme sichert die R\"uckw\"artsfehleranalyse bei Glattheit bzw.\ Analytizit\"at, kleinem festem $\hstep$ und kompaktem Phasenraum eine formale, n\"aherungsweise erhaltene modifizierte Hamilton-Funktion auf endlichen (bei Analytizit\"at exponentiell langen) Horizonten --- jedoch keine bedingungslose zeitlich unbegrenzte Erhaltung. Exakte Energieerhaltung leisten bei quadratischen Hamilton-Funktionen bereits die implizite Mittelpunktregel und f\"ur allgemeine Hamilton-Funktionen diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren.
+  \item \textbf{Verwechslung von Intervallkonvergenz, Langzeitdrift und Energieerhaltung:} Auf einem festen endlichen Intervall $[0, T]$ konvergiert eine glatte Gr\"o{\ss}e $E(\statevec{y}(t))$ bei hinreichender Regularit\"at der Differentialgleichung f\"ur $\hstep \to 0$ f\"ur jedes konsistente und stabile Einschrittverfahren (im Sinne von \satzref{satz:I_5_konvergenz}) gegen den exakten L\"osungswert $E(\statevec{y}_{\mathrm{exakt}}(t))$ --- und nur dann gegen $E_0$, wenn $E$ eine exakte Invariante der Differentialgleichung ist.\par
+  Bei festem $\hstep > 0$ auf langen Horizonten w\"achst sie beim expliziten Euler am unged\"ampften Oszillator jedoch in jedem Schritt um $1 + (\hstep\angfreq)^2$, und im dortigen Messfall (\tabref{tab:I_5_energie}) zeigen auch \texttt{rk4} und \texttt{rk45} eine kleine s\"akulare Energiedrift. Symplektische Integratoren wie St\"ormer--Verlet (\kapref{ch:I_8}) erhalten die physikalische Energie $E$ ebenfalls \emph{nicht} exakt (z.\,B.\ f\"allt $E$ in \tabref{tab:I_5_energie} beim ersten Schritt mit $\hstep = 0{,}05\unit{s}$ von $0{,}25\unit{J}$ auf $0{,}249993765625\unit{J}$).\par
+  Am linearen harmonischen Oszillator bewahrt St\"ormer--Verlet f\"ur $0 < \hstep\angfreq < 2$ exakt eine quadratische modifizierte Energie $\tilde{H}_{\hstep}$ und h\"alt den physikalischen Energiefehler dadurch in einer beschr\"ankten $\bigO(\hstep^2)$-Oszillation ohne s\"akulare Drift; f\"ur allgemeine nichtlineare Hamilton-Systeme sichert die R\"uckw\"artsfehleranalyse bei Glattheit bzw.\ Analytizit\"at, kleinem festem $\hstep$ und kompaktem Phasenraum eine formale, n\"aherungsweise erhaltene modifizierte Hamilton-Funktion auf endlichen (bei Analytizit\"at exponentiell langen) Horizonten --- jedoch keine bedingungslose zeitlich unbegrenzte Erhaltung. Exakte Energieerhaltung leisten bei quadratischen Hamilton-Funktionen bereits die implizite Mittelpunktregel und f\"ur allgemeine Hamilton-Funktionen diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren.
 \end{enumerate}
 \end{fehlerquelle}
 
@@ -579,7 +584,7 @@ Auf langen Horizonten bei festem $\hstep > 0$ behalten im unged\"ampften Oszilla
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum f\"allt im Beweis von \satzref{satz:I_5_konvergenz} der Exponent des Fehlers von $\hstep^{p+1}$ auf $\hstep^p$?
-  \item Erf\"ullt das Verfahren $\statevec{y}_{n+1} = \statevec{y}_n + \hstep\,\statevec{f}(t_n + \tfrac{\hstep}{3}, \statevec{y}_n + \tfrac{\hstep}{3}\statevec{k}_1)$ die Ordnungsbedingung zweiter Ordnung?
+  \item Erf\"ullt das Verfahren $\statevec{y}_{n+1} = \statevec{y}_n + \hstep\,\statevec{f}(t_n + \tfrac{\hstep}{3}, \statevec{y}_n + \tfrac{\hstep}{3}\statevec{k}_1)$ die \mbox{Ordnungsbedingung} zweiter~Ordnung?
   \item Warum w\"achst die numerische Energie des unged\"ampften Federwagens beim expliziten Euler-Verfahren f\"ur \emph{jeden} Schritt $\hstep > 0$ entlang der Kreistangente nach au{\ss}en, und warum widerspricht das exponentielle Langzeitwachstum nicht der Konvergenz auf festem $[0, T]$?
 \end{enumerate}
 

@@ -31,7 +31,7 @@
 \setsansfont{Noto Sans Display}[
   Ligatures=TeX
 ]
-\setmonofont[Scale=0.86]{DejaVu Sans Mono}
+\setmonofont[Scale=0.86,HyphenChar=None]{DejaVu Sans Mono}
 \setmathfont{Latin Modern Math}
 
 % --- Color Palette (aligned with ARGESIM print & Okabe-Ito accents) ----------
@@ -66,7 +66,7 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{tcolorbox}
-\tcbuselibrary{skins,breakable}
+\tcbuselibrary{skins,breakable,listings}
 \usepackage{listings}
 \usepackage[numbers,sort&compress]{natbib}
 
@@ -87,6 +87,7 @@
 \def\UrlNoBreaks{\do\:\do\(}
 \def\UrlBreaks{\do\/\do\-\do\.\do\_}
 \def\UrlBigBreaks{\do\/}
+\newcommand{\doi}[1]{\mbox{doi:\,}\begingroup\def\UrlBreaks{\do\/\do\.\do\_}\href{https://doi.org/#1}{\nolinkurl{#1}}\endgroup}
 
 % --- Volume Mode & Cross-Volume Reference Macros -----------------------------
 \ifdefined\ifgesamtausgabe\else
@@ -272,6 +273,16 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt plus 1pt minus 1pt}
 \linespread{1.05}
+\raggedbottom
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
 \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
 \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
 \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}
@@ -422,7 +433,38 @@
   keepspaces=true,
   tabsize=4
 }
+\lstdefinestyle{argesimcodewrap}{%
+  style=argesimcode,
+  breakindent=14pt,
+  postbreak=\mbox{\textcolor{argeslate}{$\hookrightarrow$}\space}
+}
 \lstset{style=argesimcode}
+
+\AtBeginDocument{%
+  \newtcblisting[use counter=lstlisting]{argesimlisting}[2][]{%
+    enhanced,
+    breakable,
+    listing only,
+    colback=argecodebg,
+    colframe=argesea,
+    coltitle=white,
+    colbacktitle=argesea,
+    before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+    fonttitle=\sffamily\bfseries\small\color{white},
+    boxrule=0.5pt,
+    leftrule=2.5pt,
+    arc=2pt,
+    left=6pt,
+    right=6pt,
+    top=4pt,
+    bottom=4pt,
+    before skip=8pt,
+    after skip=8pt,
+    title={Listing~\thelstlisting: #2},
+    title after break={Listing~\thelstlisting\ (Fortsetzung)},
+    listing options={style=argesimcode,frame=none,backgroundcolor={},xleftmargin=4pt,#1}%
+  }%
+}
 
 % --- Papula-Style Didactic Environments --------------------------------------
 \newcounter{argedef}[chapter]
@@ -475,8 +517,9 @@
   coltitle=white,
   colbacktitle=argenavy,
   before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
-  fonttitle=\sffamily\bfseries\small\color{white},
+  fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Definition~\theargedef\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Definition~\theargedef\ (Fortsetzung)},
   boxrule=0.6pt,
   arc=2pt,
   left=8pt,
@@ -502,8 +545,9 @@
   coltitle=white,
   colbacktitle=argeblue,
   before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
-  fonttitle=\sffamily\bfseries\small\color{white},
+  fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Satz~\theargesatz\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Satz~\theargesatz\ (Fortsetzung)},
   boxrule=0.6pt,
   leftrule=3pt,
   arc=2pt,
@@ -576,7 +620,7 @@
   coltitle=white,
   colbacktitle=argeslate,
   before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
-  fonttitle=\sffamily\bfseries\small\color{white},
+  fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Rechenbeispiel~\theargebsp\if\relax\detokenize{#1}\relax\else: #1\fi},
   title after break={Rechenbeispiel~\theargebsp\ (Fortsetzung)},
   boxrule=0.5pt,
@@ -604,7 +648,7 @@
   colframe=argenavy,
   coltitle=argenavy,
   colbacktitle=argerule!45!white,
-  fonttitle=\sffamily\bfseries\small,
+  fonttitle=\sffamily\bfseries\small\raggedright,
   title={Algorithmus~\theargealg\if\relax\detokenize{#1}\relax\else: #1\fi},
   title after break={Algorithmus~\theargealg\ (Fortsetzung)},
   boxrule=0.7pt,
@@ -633,7 +677,7 @@
     colbacktitle=argegreen,
     before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
     before upper={\raggedright},
-    fonttitle=\sffamily\bfseries\small\color{white},
+    fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
     boxrule=0.6pt,
     leftrule=3pt,
     arc=2pt,
@@ -683,6 +727,7 @@
 \makeatletter
 \newenvironment{aufgabe}[2][Basis]{%
   \refstepcounter{argeaufg}%
+  \@endparpenalty=10000\relax
   \par\medskip\noindent
   {\raggedright\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)%
   \if\relax\detokenize{#2}\relax\else\ {\sffamily\bfseries\color{argesea}--- #2}\fi

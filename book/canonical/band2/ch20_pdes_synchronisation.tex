@@ -105,7 +105,7 @@ Kommt eine Anti-Nachricht $\antimsg$ bei einem Ziel-LP an (Methode \texttt{deliv
 \begin{itemize}
   \item \textbf{Fall 1 (Noch nicht verarbeitet):} Das passende positive Original $m$ liegt in \texttt{unprocessed} $\implies$ beide Nachrichten l\"oschen sich paarweise aus (\emph{Annihilation}), kein Rollback n\"otig!
   \item \textbf{Fall 2 (Bereits verarbeitet):} Das Original $m$ liegt in \texttt{processed} $\implies$ inklusiver Rollback bis vor $m$ (was rekursiv weitere Anti-Nachrichten kaskadieren kann!), anschlie{\ss}end Paar-Ausl\"oschung von $m$ und $\antimsg$ in \texttt{unprocessed}.
-  \item \textbf{Fall 3 (Anti-Nachricht \"uberholt Original):} $m$ ist noch im Transit $\implies$ $\antimsg$ wartet in \texttt{pending\_anti} und vernichtet $m$ sofort bei Ankunft.
+  \item \textbf{Fall 3 (Anti-Nachricht \"uberholt Original):} $m$ ist noch im Transit $\implies$ $\antimsg$ wartet in \mbox{\texttt{pending\_anti}} und vernichtet $m$ sofort bei Ankunft.
 \end{itemize}
 
 \subsection{Aggressive vs.\ Lazy Cancellation und lokale Eind\"ammung}
@@ -169,9 +169,11 @@ Entscheidend ist der zweite Term: Auch alle noch unterwegs befindlichen positive
 \label{sec:II_10_beispiele}
 % =============================================================================
 
+\FloatBarrier
+\needspace{14\baselineskip}
 \begin{rechenbeispiel}[2-LP-CMB-Nullnachrichten, Time-Warp-Rollback und QSS2-Reserve]
 \label{bsp:II_10_hand}
-\textbf{1. Konservativer CMB-Ablauf auf zwei LPs:}
+\textbf{1. Konservativer CMB-Ablauf auf zwei LPs:}\nopagebreak
 Seien LP~0 und LP~1 wechselseitig mit $\lookahead_{01} = 3\,\unit{s}$ und $\lookahead_{10} = 2\,\unit{s}$ gekoppelt. Anfangs gelte $C_{10} = C_{01} = 0\,\unit{s}$; LP~0 hat das Initialereignis $e_A$ bei $t = 1\,\unit{s}$, LP~1 das Initialereignis $e_B$ bei $t = 5\,\unit{s}$.
 \begin{itemize}
   \item \emph{Start ($\LBTS_0 = 0, \LBTS_1 = 0$):} Keines der Ereignisse liegt strikt unter $\LBTS$. Beide LPs senden Nullnachrichten nach \glref{eq:II_10_eot}:
@@ -208,7 +210,8 @@ Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1
 \end{enumerate}
 \end{algorithmus}
 
-Das folgende Python-Listing nutzt \texttt{nsa\_devs.pdes} direkt und vergleicht Trace-Pr\"ufsummen sowie Ereigniszahlen zwischen sequenzieller Referenz, konservativem CMB sowie aggressivem und verz\"ogertem Time Warp.
+\needspace{12\baselineskip}
+Das folgende Python-Listing nutzt \texttt{nsa\_devs.pdes} direkt und vergleicht Trace-Pr\"ufsummen \mbox{sowie} Ereigniszahlen zwischen sequenzieller Referenz, konservativem CMB sowie aggressivem und verz\"ogertem Time Warp.\nopagebreak
 
 \begin{lstlisting}[language=Python,caption={Kausalit\"ats-Parit\"atspr\"ufung in \texttt{nsa\_devs.pdes}.}]
 from nsa_devs.hypertime import HyperTime

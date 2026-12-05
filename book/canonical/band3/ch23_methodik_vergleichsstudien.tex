@@ -17,7 +17,7 @@ Die Antwort verlangt eine verbindliche Methodik f\"ur numerische und ereignisdis
 \label{sec:III_1_evidenz}
 \label{subsec:III_1_evidenzstufen}
 
-Jede Benchmark-Aussage durchl\"auft in der Referenzarchitektur des Katalogs eine f\"unfstufige Reifegradkette. Erst das Bestehen aller f\"unf Tore berechtigt zu belastbaren Methodenvergleichen.
+Jede Benchmark-Aussage durchl\"auft in der Referenzarchitektur des Katalogs eine f\"unfstufige Reifegradkette. Erst wenn alle f\"unf Tore bestanden sind, sind belastbare Methodenvergleiche zul\"assig.
 
 \begin{definitionbox}[F\"unfstufige Evidenzstufen (Evidence Gates)]
 \label{def:III_1_evidence_gates}
@@ -63,9 +63,9 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
   \caption{Exemplarische Genauigkeitsbudgets in den ARGESIM-Vergleichssuiten (Ereignis-Schaltzeitfenster und additiv-relative Zahlentoleranzen haben getrennte Rollen).}
   \label{tab:III_1_budgets}
   {\footnotesize\setlength{\tabcolsep}{3.5pt}
-  \begin{tabularx}{\linewidth}{@{}llXlll@{}}
+  \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}Xlll@{}}
     \toprule
-    Benchmark & Referenztyp & Zielgr\"o{\ss}en $Q_j^\ast$ & $\rtol$ bzw.\ Fenster & $\atol$ \\
+    Benchmark & Referenztyp & Zielgr\"o{\ss}en $Q_j^\ast$ & $\rtol$ & Fenster & $\atol$ \\
     \midrule
     C01 Lithium & Analytisch/DOP853 & Konzentrationen $r, m, f$ & $10^{-3}$--$10^{-2}$ & --- & $10^{-4}$ \\
     C03 Verst\"arker & Exakte Matrixexp. & Schaltzeitpunkte & --- & Fenster: $0{,}1\,\mu\text{s}$ & $10^{-7}\,\text{s}$ \\
@@ -186,7 +186,7 @@ F\"ur zeitlich geordnete Kan\"ale $k \le i \le K_{\max}$ bestimmt die dynamische
 \begin{equation}
   C(A, k) =
   \begin{cases}
-    0, & \parbox[t]{4.6cm}{\raggedright falls Ereigniskategorie einheitlich und \glref{eq:III_1_interval_stop} auf $A$ erf\"ullt}, \\[0.3em]
+    0, & \parbox[t]{4.6cm}{\raggedright falls Ereigniskategorie einheitlich und \glref{eq:III_1_interval_stop} auf $A$ erf\"ullt,} \\[0.3em]
     +\infty, & \text{falls } k > K_{\max} \text{ und Vertrag offen}, \\[0.3em]
     \displaystyle \min_{k \le i \le K_{\max}} \bigl( 1 + \max_{v :\, A_{i,v} \neq \varnothing} C(A_{i,v}, i+1) \bigr), & \text{sonst.}
   \end{cases}
@@ -206,7 +206,7 @@ Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{
 \begin{algorithmus}[Auswertung von Fehlerbudget, Pareto-Front und Dolan--Mor\'e-Profil]
 \label{alg:III_1_evaluation}
 \begin{enumerate}
-  \item \textbf{Eingabe}: Kandidatenl\"aufe $\{(p, s, T_{p,s}, Q_{p,s}, E_{p,s})\}$ und Referenzdaten $\{(p, Q_p^\ast, E_p^\ast, \atol_p, \rtol_p)\}$ sowie Zeitlimit $T_{\max}$ und ggf.\ deklariertes Ereignisfenster.
+  \item \textbf{Eingabe}: Kandidatenl\"aufe $\{(p, s, T_{p,s}, Q_{p,s}, E_{p,s})\}$,\\ Referenzdaten $\{(p, Q_p^\ast, E_p^\ast, \atol_p, \rtol_p)\}$ sowie Zeitlimit $T_{\max}$ und ggf.\ deklariertes Ereignisfenster.
   \item \textbf{F\"ur jedes Paar $(p,s)$}: Pr\"ufe das Ereignistor gegen $E_p^\ast$ einschlie{\ss}lich des gegebenenfalls deklarierten Schaltzeitfensters. Falls nicht bestanden: markiere \texttt{event\_mismatch}, setze $r_{p,s} = \infty$. Sonst berechne $S_{p,s} = \max_j \abs{Q_{p,s,j} - Q_{p,j}^\ast}/(\atol_{p,j} + \rtol_{p,j}\abs{Q_{p,j}^\ast})$. Markiere \texttt{pass} genau dann, wenn $S_{p,s} \le 1$ und $T_{p,s} \le T_{\max}$.
   \item \textbf{Bestzeiten}: F\"ur jedes Problem~$p$ bestimme $t_p^\ast = \min \{T_{p,s} : (p,s)\text{ hat Status \texttt{pass}}\}$ und setze $r_{p,s} = T_{p,s} / t_p^\ast$ f\"ur bestandene L\"aufe, sonst $r_{p,s} = \infty$ (ohne bestandenen Lauf wird kein Minimum gebildet; alle Verh\"altnisse auf $p$ sind dann $\infty$).
   \item \textbf{Dolan--Mor\'e-Kurven}: Sortiere f\"ur jedes $s \in \mathcal{S}$ die endlichen Werte $r_{p,s}$ und berechne $\rho_s(\tau) = \frac{1}{\abs{\mathcal{P}}}\sum_{p \in \mathcal{P}} \mathbf{1}\{r_{p,s} < \infty,\; r_{p,s} \le \tau\}$ f\"ur endliche $\tau \ge 1$.
@@ -250,9 +250,10 @@ F\"ur ein gekoppeltes mechanisches System liegen zwei Zielgr\"o{\ss}en vor: die 
 \end{enumerate}
 \end{rechenbeispiel}
 
+\needspace{12\baselineskip}
 \begin{rechenbeispiel}[Dolan--Mor\'e-Leistungsprofil von Hand f\"ur drei L\"oser und vier Probleme]
 \label{bsp:III_1_dolan_more}
-Gegeben sei eine Suite aus $\abs{\mathcal{P}} = 4$ Benchmarks ($P_1, P_2, P_3, P_4$) und drei L\"osern ($A, B, C$). Ein Eintrag $\times$ bedeute \texttt{accuracy\_miss} oder \texttt{timeout}; Zeiten sind in Millisekunden angegeben:
+Gegeben sei eine Suite aus $\abs{\mathcal{P}} = 4$ Benchmarks ($P_1, P_2, P_3, P_4$) und drei L\"osern ($A, B, C$). Ein Eintrag $\times$ bedeute \texttt{accuracy\_miss} oder \texttt{timeout}; Zeiten sind in Millisekunden angegeben:\nopagebreak
 \[
 \begin{array}{c|ccc}
 \text{Problem} & T_A & T_B & T_C \\
@@ -297,8 +298,9 @@ F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}
 \section{Implementierung in Python}
 \label{sec:III_1_python}
 
-Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan--Mor\'e-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.
+Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan--Mor\'e-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.\nopagebreak
 
+\needspace{16\baselineskip}
 \begin{lstlisting}[language=Python,caption={Fehlerbudget $S$, Pareto-Front und Dolan--Mor\'e-Profile in Python.}]
 import math
 from typing import Dict, Iterable, List, Tuple
@@ -424,7 +426,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
   \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): \textbf{F.} = Fallzahl, \textbf{G/F/A} = maximale Ablesezahl im Basisvertrag (gleichm\"a{\ss}ig/fest/adaptiv), \textbf{D/H} = Zertifizierung \"uber Dualen Zeugen vs.\ Intervallh\"ulle sowie \textbf{N/G/O} = Ablesesummen Aktionsnetz/Gierig/DP-Optimum \"uber 352 endliche Szenarien.}
   \label{tab:III_1_messplanung}
   {\footnotesize\setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrrr@{}}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}rrrr@{}}
     \toprule
     \textbf{Task} & \textbf{Ziel (Budget)} & \textbf{F.} & \textbf{G/F/A} & \textbf{D/H} & \textbf{N/G/O} \\
     \midrule
@@ -433,21 +435,25 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
     C03 & $u_4$ ($20\,\mu\text{s}$, $0{,}1$) & 12 & offen & 8/4 & 12/12/12 \\
     C04 & Mahlz., Deadl. & 12 & 2/2/2 & 0/12 & 24/24/24 \\
     C05 & 1.\ Schaltz.\ ($15\,\text{ms}$) & 12 & 0/0/0 & 12/0 & 0/0/0 \\
+    \addlinespace[2pt]
     C06 & Aufenth.\ ($3\,\text{min}$) & 16 & 1/1/1 & 0/16 & 16/16/16 \\
     C07 & Winkel ($0{,}018$) & 12 & 1/1/1 & 12/0 & 12/12/12 \\
     C08 & Transit ($25\,\text{s}$) & 12 & 2/2/2 & 0/12 & 20/20/20 \\
     C09 & 2 Pegel ($4\,\text{mm}$) & 12 & 2/2/2 & 0/12 & 18/18/18 \\
     C10 & St\"abchen + Gew. & 20 & 5/5/4 & 0/20 & 60/60/60 \\
+    \addlinespace[2pt]
     C11 & $z$ ($0{,}45\,\text{mm}$) & 12 & 1/1/1 & 12/0 & 12/12/12 \\
     C12 & $v_4$ ($0{,}025$), St. & 12 & 2/2/2 & 0/12 & 21/21/20 \\
     C13 & Last ($0{,}25\,\text{m}$) & 12 & offen & 0/12 & 12/12/12 \\
     C14 & D1 Tag~30 ($6$) & 16 & 4/1/1 & 0/16 & 44/45/44 \\
     C15 & $A$ ($0{,}30$) & 12 & 2/2/2 & 0/12 & 18/18/18 \\
+    \addlinespace[2pt]
     C16 & Restr.\ ($1$) & 9 & 2/1/1 & 0/9 & 14/18/14 \\
     C17R & $R$ ($60\,\text{ZE}$, $8$) & 12 & 1/1/1 & 8/4 & 12/12/12 \\
     C18 & Kraft ($0{,}04$) & 20 & 2/2/2 & 0/20 & 30/30/30 \\
     C19R & Tag~10 ($1\,\%$) & --- & 14/13/13 & --- & --- \\
     C20 & Median ($65\,\text{s}$) & 12 & 2/1/1 & 0/12 & 20/21/20 \\
+    \addlinespace[2pt]
     C21 & 3.\ Kont.\ ($60\,\text{ms}$) & 12 & 4/2/2 & 0/12 & 22/22/22 \\
     C22 & Wartezeit ($0{,}4$) & 16 & 1/1/1 & 0/16 & 20/20/20 \\
     CP1/A & Pos.\ ($0{,}8\,\text{mm}$) & 12 & 3/3/2 & 0/12 & 31/22/22 \\
@@ -458,9 +464,9 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
     CP2/3 & Saite ($1{,}5\,\text{mm}$) & 12 & 2/1/1 & 8/4 & 12/12/12 \\
     \midrule
     \multicolumn{4}{@{}l}{\textbf{Summe (352 F\"alle, chron.\ 1\,014):}} & 60/292 & \textbf{538/535/528} \\
-    \multicolumn{6}{@{}p{\linewidth}@{}}{\textbf{C19R (nicht in der Summe):} $5\,101$ Pr\"ufraten ($5\,079$ Mittelwert-/22 Intervall-Zertifizierungen); im Mittel $9{,}48$ adaptiv vs.\ $11{,}65$ gleichm\"a{\ss}ig; 12er fest: $0/50\,388$.} \\
+    \multicolumn{6}{@{}p{10.2cm}@{}}{\textbf{C19R (nicht in der Summe):} $5\,101$ Pr\"ufraten ($5\,079$ Mittelwert-/22 Intervall-Zertifizierungen); im Mittel $9{,}48$ adaptiv vs.\ $11{,}65$ gleichm\"a{\ss}ig; 12er fest: $0/50\,388$.} \\
     \bottomrule
-  \end{tabularx}}
+  \end{tabular}}
   \par\smallskip\noindent{\scriptsize\raggedright\emph{Abk\"urzungen:} F. = Fallzahl; G/F/A = Ablesungen gleichm\"a{\ss}ig/fest/adaptiv; D/H = Dualer Zeuge/Intervallh\"ulle; N/G/O = Aktionsnetz/Gierig/DP-Optimum; Ausbr. = Ausbreitung; Schaltz. = Schaltzeit; Aufenth. = Aufenthaltsdauer; Restr. = Restriktion; Mahlz. = Mahlzeit; St. = St\"o{\ss}e; Ens. = Ensemble.\par}
 \end{table}
 
@@ -526,7 +532,8 @@ Ein endlicher Katalog enthalte vier Szenarien $\theta_1, \dots, \theta_4$ mit ei
 \begin{enumerate}
   \item Berechnen Sie die DP-Kosten $C(A, 1)$ nach \glref{eq:III_1_dp_recursion} f\"ur den adaptiven Plan und vergleichen Sie mit dem k\"urzesten festen Plan ohne Kanalreihenfolge-Adaptivit\"at.
   \item Begr\"unden Sie anhand der Differenz $3{,}5 - 3{,}4 = 0{,}1 \le 2b$, an welcher Stelle die Messung vorzeitig abbrechen darf und welchen Sch\"atzer $c + z^T y$ oder Intervallmittelpunkt der Pr\"ufer ausgibt.
-  \item Wie viele unabh\"angige Monte-Carlo-L\"aufe fordert Hoeffdings Ungleichung f\"ur eine Verklemmungswahrscheinlichkeit bei $\abs{\hat{p}-p} \le 0{,}05$ und $95\,\%$ Konfidenz? \loesungsverweis{sol:III_1_5}
+  \item Wie viele unabh\"angige Monte-Carlo-L\"aufe fordert Hoeffdings Ungleichung f\"ur eine Verklemmungswahrscheinlichkeit bei $\abs{\hat{p}-p} \le 0{,}05$ und $95\,\%$ Konfidenz?
 \end{enumerate}
+\loesungsverweis{sol:III_1_5}
 \end{aufgabe}
 \end{uebungsblock}

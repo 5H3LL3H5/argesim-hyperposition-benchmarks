@@ -168,7 +168,7 @@ def _place_collision_free_annotations(
     ref_x_disp = ax.transData.transform((ref_x, items[0][2]))[0] if ref_x is not None else None
 
     base_angles = [45, -45, 135, -135, 0, 180, 90, -90, 22, -22, 158, -158, 67, -67, 113, -113]
-    radii = (10.0, 16.0, 24.0, 33.0, 44.0, 56.0, 68.0)
+    radii = (10.0, 17.0, 25.0, 35.0, 46.0, 58.0, 72.0)
 
     placed_boxes: list[Bbox] = []
     placed_anns: list[object] = []
@@ -407,7 +407,7 @@ def fig_01_comparison_methodology(out_dir: Path) -> tuple[float, float]:
     _panel_title(ax_a, "A", "Pareto: 350 Paare (aus 456 L\u00e4ufen)")
     ax_a.set_xlabel("Mediane Laufzeit [ms]")
     ax_a.set_ylabel("Normierter Fehler S = e / Limit [1]")
-    _external_legend_below(ax_a, y_anchor=-0.24, ncol=2, fontsize=7.0)
+    _external_legend_below(ax_a, y_anchor=-0.24, ncol=2, fontsize=7.2)
 
     # Panel B: Dolan-More performance profile across all 57 fixed configs x 8 benchmarks
     cases = sorted({r["case"] for r in ext_rows})
@@ -764,7 +764,8 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
     prof = np.load(LAB_CP2_DIR / "kavitaet_profile.npz")
     stat = json.loads((LAB_CP2_DIR / "kavitaet_stationaer.json").read_text(encoding="ascii"))
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.52)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.58)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
     # Panel A: Centerlines u(y) and v(x) vs Ghia 1982
     ghia_u = prof["ghia_u"]
@@ -787,7 +788,7 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
     ax_a.set_ylabel("Normierte Geschwindigkeit u/U\u2080, v/U\u2080 [1]")
     ax_a.set_ylim(-0.62, 1.25)
     format_de_axis(ax_a)
-    ax_a.legend(loc="upper left", fontsize=6.0, ncol=2)
+    _external_legend_below(ax_a, y_anchor=-0.22, ncol=2, fontsize=6.9)
 
     # Panel B: Transient approach to steady state from kavitaet_stationaer.json
     for grid_info, col, marker in zip(
@@ -811,7 +812,7 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
     ax_b.set_xlabel("Konvektive Zeit t* = n\u00b7U\u2080/(N\u22121) [1]")
     ax_b.set_ylabel("Rel. Differenz zum Endfeld [1]")
     format_de_axis(ax_b, axis="x")
-    ax_b.legend(loc="upper right", fontsize=7.0)
+    ax_b.legend(loc="upper right", fontsize=7.2)
 
     _assert_figure_layout_clean(fig, "fig_III_05_cp2_cavity_study")
     w_in, h_in = fig.get_size_inches()
@@ -830,7 +831,7 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
     scaling = payload["benchmarks"]["cp1_cp2_worker_scaling"]
     qss_sc = payload["benchmarks"]["qss_vs_classical_scaling"]
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.52)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.56)
 
     # Panel A: CP1 & CP2 speedup bar/line summary at physical (p=2) vs SMT (p=4)
     categories = [
@@ -864,10 +865,10 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
             format_de_number(v, 3),
             ha="center",
             va="bottom",
-            fontsize=6.8,
+            fontsize=7.2,
         )
     ax_a.set_xticks(range(len(categories)))
-    ax_a.set_xticklabels(categories, fontsize=6.4)
+    ax_a.set_xticklabels(categories, fontsize=7.2)
     ax_a.set_ylim(0.0, max(vals) * 1.18)
     _panel_title(ax_a, "A", "CP1/CP2: Threads vs. Prozesse")
     ax_a.set_ylabel("Speedup S(p) [1]")
@@ -896,7 +897,7 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
             f"{m}\n(L\u2082={format_de_number(row['rel_l2_error'], 2)})",
             xy=(rhs, wall_ms),
             xytext=(rhs * xm, wall_ms * ym),
-            fontsize=6.5,
+            fontsize=7.0,
             ha=ha_val,
             va="center",
             color=PALETTE["ink"],
@@ -925,7 +926,7 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     sciml = json.loads(DATA_M4_SCIML.read_text(encoding="ascii"))
     c18_gap = sciml["negative_results"]["c18_identification_gap"]
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.55)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.58)
     fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
     # Panel A: Digitized 100 Hz force signal (validation segment) & thickening
@@ -939,7 +940,7 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     ax_a.set_ylabel("Normierte Amplitude [1]")
     ax_a.set_ylim(-0.3, 5.5)
     format_de_axis(ax_a)
-    _external_legend_below(ax_a, y_anchor=-0.24, ncol=2, fontsize=7.0)
+    _external_legend_below(ax_a, y_anchor=-0.24, ncol=2, fontsize=7.2)
 
     # Panel B: Validation correlation comparison (ARX vs Parallel ANN vs Dynamic ANN)
     models = [
@@ -955,17 +956,17 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
         c18_gap["dynamic_ann_free_run_val_corr"],
     ]
     pub_refs = [0.94, 0.98, 0.98, 0.98]
-    x_pos = np.arange(len(models)) * 1.45
-    w = 0.34
+    x_pos = np.arange(len(models)) * 1.75
+    w = 0.36
     b1 = ax_b.bar(
-        x_pos - w * 0.85,
+        x_pos - w * 1.12,
         corrs,
         width=w,
         color=PALETTE["blue"],
         label="5-Hz-Unterabtastung (Rekonstr.)",
     )
     b2 = ax_b.bar(
-        x_pos + w * 0.85,
+        x_pos + w * 1.12,
         pub_refs,
         width=w,
         color=PALETTE["grid"],
@@ -975,25 +976,25 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
     ax_b.bar_label(
         b1,
         labels=[format_de_number(v, 3) for v in corrs],
-        padding=5,
-        fontsize=6.0,
+        padding=4,
+        fontsize=6.2,
         color=PALETTE["ink"],
     )
     ax_b.bar_label(
         b2,
         labels=[format_de_number(v, 3) for v in pub_refs],
-        padding=5,
-        fontsize=6.0,
+        padding=4,
+        fontsize=6.2,
         color=PALETTE["slate"],
     )
     ax_b.set_xticks(x_pos)
-    ax_b.set_xticklabels(models, fontsize=6.8)
-    ax_b.set_xlim(-0.75, x_pos[-1] + 0.75)
+    ax_b.set_xticklabels(models, fontsize=7.2)
+    ax_b.set_xlim(-0.88, x_pos[-1] + 0.88)
     ax_b.set_ylim(0.0, 1.22)
     _panel_title(ax_b, "B", "Identifikationsl\u00fccke (Validierung)")
     ax_b.set_ylabel("Korrelationskoeffizient r [1]")
     format_de_axis(ax_b, axis="y")
-    _external_legend_below(ax_b, y_anchor=-0.22, ncol=1, fontsize=6.2)
+    _external_legend_below(ax_b, y_anchor=-0.24, ncol=1, fontsize=7.2)
 
     _assert_figure_layout_clean(fig, "fig_III_07_sciml_c18_ident")
     w_in, h_in = fig.get_size_inches()
@@ -1046,7 +1047,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
         res25.append(float(np.mean(r25_vals)) if r25_vals else float("nan"))
         infer_ms.append(float(np.mean([g["budget"]["inference_wall_s_per_query"] for g in grp])) * 1e3)
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.62)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.68)
     fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
     # Panel A: Error comparison (13x13 vs 25x25 resolution transfer) + point-cloud FNOGNO/GINO
@@ -1067,7 +1068,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_a.set_xlabel("Relativer L\u2082-Testfehler [1]")
     ax_a.set_xlim(0.0, max(full_in) * 1.15)
     format_de_axis(ax_a, axis="x")
-    _external_legend_below(ax_a, y_anchor=-0.18, ncol=2, fontsize=6.2)
+    _external_legend_below(ax_a, y_anchor=-0.18, ncol=2, fontsize=6.8)
 
     # Panel B: Inference time per query vs Error (log-log) with deterministic collision-free placement
     ax_b.set_xscale("log")
@@ -1098,13 +1099,13 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     _panel_title(ax_b, "B", "Inferenzzeit vs. Genauigkeit")
     ax_b.set_xlabel("Inferenzzeit je Anfrage [ms]")
     ax_b.set_ylabel("In-Distribution Rel. L\u2082-Fehler [1]")
-    leg_b = _external_legend_below(ax_b, y_anchor=-0.18, ncol=3, fontsize=5.6)
+    leg_b = _external_legend_below(ax_b, y_anchor=-0.19, ncol=2, fontsize=6.6)
     placed_full = _place_collision_free_annotations(
         fig,
         ax_b,
         ann_items,
         ref_x=infer_ms[0],
-        fontsize=6.0,
+        fontsize=6.4,
         clearance_pt=4.5,
     )
     if not placed_full:
@@ -1114,8 +1115,8 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
             ax_b,
             numbered_items,
             ref_x=infer_ms[0],
-            fontsize=6.1,
-            clearance_pt=4.0,
+            fontsize=6.8,
+            clearance_pt=4.5,
         )
         if not ok_num:
             raise RuntimeError("fig_III_08: even numbered point markers collided")
@@ -1129,7 +1130,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
             Line2D([0], [0], marker="o", ls="none", color=PALETTE["blue"], ms=5.5, label="Neuronale Operatoren"),
             Line2D([0], [0], ls=":", color=PALETTE["slate"], lw=1.0, label="Strang-FD-Zeit"),
         ]
-        _external_legend_below(ax_b, y_anchor=-0.18, ncol=3, fontsize=5.8, handles=handles)
+        _external_legend_below(ax_b, y_anchor=-0.19, ncol=3, fontsize=6.5, handles=handles)
 
     _assert_figure_layout_clean(fig, "fig_III_08_neural_operators_compare")
     w_in, h_in = fig.get_size_inches()
@@ -1413,7 +1414,8 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
     s1 = mpc_data["c13_nominal_pulse_disturbance"]
     s2 = mpc_data["c13_constant_disturbance_offset_test"]
 
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.52)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.62)
+    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
     # Panel A: Live Scenario 2 constant disturbance fd = -40 N (t >= 8s)
     const_dist = lambda t: -40.0 if t >= 8.0 else 0.0  # noqa: E731
@@ -1440,12 +1442,12 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
     ax_a.plot(res_std.times, res_std.states[:, 0], "--", color=PALETTE["orange"], label=f"Standard-MPC (Offset {off_std} m)")
     ax_a.plot(res_off.times, res_off.states[:, 0], color=PALETTE["blue"], label=f"Offset-Free MPC (Offset {off_free} m)")
     ax_a.axvline(8.0, color=PALETTE["green"], ls="-.", lw=1.0)
-    ax_a.text(8.3, 1.55, "St\u00f6rkraft\n$f_d = -40$ N", fontsize=6.9, color=PALETTE["green"])
+    ax_a.text(8.3, 1.55, "St\u00f6rkraft\n$f_d = -40$ N", fontsize=7.2, fontweight="bold", color="#065F46")
     _panel_title(ax_a, "A", "C13 Kran: St\u00f6rgr\u00f6\u00dfenkomp.")
     ax_a.set_xlabel("Zeit t [s]")
     ax_a.set_ylabel("Katzenposition $x_c(t)$ [m]")
     format_de_axis(ax_a)
-    ax_a.legend(loc="lower right", fontsize=6.5)
+    _external_legend_below(ax_a, y_anchor=-0.22, ncol=1, fontsize=7.0)
 
     # Panel B: Scenario 1 tracking RMSE & max sway comparison from m4_mpc_crane_study.json
     # Also run live guarded fallback vs no-fallback or bar chart from verified M4 dataset
@@ -1507,13 +1509,13 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
             + f"{s1['Surrogate-MPC-Mismatch-GuardedFallback']['fallback_count']} Fallback-Takte)"
         ),
     )
-    ax_b.text(13.3, -1.75, "Lastpuls\n12\u201313 s", fontsize=6.6, color=PALETTE["green"], ha="left", va="center")
+    ax_b.text(13.3, -1.75, "Lastpuls\n12\u201313 s", fontsize=7.2, fontweight="bold", color="#065F46", ha="left", va="center")
     _panel_title(ax_b, "B", "Lastpendelwinkel bei Fehlanpassung")
     ax_b.set_xlabel("Zeit t [s]")
     ax_b.set_ylabel("Pendelwinkel \u03b1(t) [rad]")
     ax_b.set_ylim(-2.45, 2.75)
     format_de_axis(ax_b)
-    ax_b.legend(loc="upper left", fontsize=6.1)
+    _external_legend_below(ax_b, y_anchor=-0.22, ncol=1, fontsize=6.8)
 
     _assert_figure_layout_clean(fig, "fig_III_11_mpc_c13_crane")
     w_in, h_in = fig.get_size_inches()
@@ -1549,28 +1551,30 @@ def _draw_zone(
     ax.add_patch(box)
     ax.text(
         x + w / 2.0,
-        y + h * 0.68,
+        y + h * 0.76,
         title,
         ha="center",
         va="center",
-        fontsize=6.5,
+        fontsize=7.1,
         fontweight="bold",
         color=PALETTE["navy"],
     )
     ax.text(
         x + w / 2.0,
-        y + h * 0.30,
+        y + h * 0.36,
         detail,
         ha="center",
         va="center",
-        fontsize=5.8,
+        fontsize=6.4,
         color=PALETTE["ink"],
+        linespacing=1.18,
     )
 
 
 def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
     """III.12: Systematic decision map across stiffness, sparsity, events, constraints & OOD."""
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.56)
+    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.62)
+    fig.set_constrained_layout_pads(w_pad=0.06, wspace=0.08)
 
     # Panel A: Classical Solver Selection Map (Stiffness vs Event/Coupling Sparsity)
     ax_a.set_xlim(0.0, 1.0)
@@ -1599,7 +1603,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Implizit & DAE",
-        "esdirk32, Radau, BDF\nRATTLE / IDAS",
+        "esdirk32, Radau,\nBDF, RATTLE,\nIDAS",
         "#FCEEE8",
         PALETTE["orange"],
     )
@@ -1610,7 +1614,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Explizite QSS1\u20134",
-        "Quantisierung, DEVS,\nHyperTime, D2Q9-LBM",
+        "Quantisierung,\nDEVS, HyperTime,\nD2Q9-LBM",
         "#EBF5F3",
         PALETTE["green"],
     )
@@ -1621,7 +1625,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Steife QSS / PDES",
-        "LIQSS, mLIQSS,\nLIQSS-BDF, CMB/TW",
+        "LIQSS, mLIQSS,\nLIQSS-BDF,\nCMB / TW",
         "#FDF6E7",
         PALETTE["amber"],
     )
@@ -1645,7 +1649,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Klassisch / POD",
-        "Strang-FD, POD-ROM\n(0 Training)",
+        "Strang-FD,\nPOD-ROM\n(0 Training)",
         "#EAF2F8",
         PALETTE["blue"],
     )
@@ -1656,7 +1660,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Neural Operators",
-        "FNO, TFNO, UNO,\nCoDA-NO, Modal",
+        "FNO, TFNO,\nUNO, CoDA-NO,\nModal",
         "#F4EEF7",
         PALETTE["purple"],
     )
@@ -1667,7 +1671,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Kalman / MPC",
-        "Offset-Free MPC,\nLuenberger / Kalman",
+        "Offset-Free MPC,\nLuenberger /\nKalman",
         "#EBF5F3",
         PALETTE["green"],
     )
@@ -1678,7 +1682,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.44,
         0.40,
         "Hybrid + UQ",
-        "HybridSolver (\u03b1),\nConformal UQ + MPC",
+        "HybridSolver (\u03b1),\nConformal UQ,\n+ MPC",
         "#FDF6E7",
         PALETTE["amber"],
     )

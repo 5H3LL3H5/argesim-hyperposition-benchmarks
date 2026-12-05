@@ -157,13 +157,12 @@ Da weder reine Surrogate noch reine Konformb\"ander bei OOD-Spr\"ungen sicher bl
 
 \bookfigure[0.96]{../../figures/band3/fig_III_NO_PCM_lit_v11.pdf}{\textbf{Externes Literaturschema (kein lokaler implementierter Benchmark):} Prinzipdarstellung der Physical Constraint Manifolds (PCM, \cite{zhou2026pcmno}) mit Tangentialprojektion und metrischer Retraktion auf die l\"oserdefinierte Nebenbedingungsmannigfaltigkeit zur Einordnung neben \glref{eq:III_9_lagrange_proj}.}{fig:III_NO_PCM_lit_v11}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_09_rollout_ood_uq_hybrid.pdf}
   \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf $160\,\%$--$270\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}87$--$4{,}26\,\%$ bleibt. \textbf{B:} Conformal UQ-Abdeckung von \texttt{UQNO2d} im \texttt{sample\_max}-Modus ($99{,}51\,\%$ In-Dist.\ punktweise bzw.\ $69{,}57\,\%$ simultan gegen das $90\,\%$-Ziel vs.\ $85{,}44\,\%$ bei OOD). \textbf{C:} Hybrid-Mischgewicht $\blendalpha$ ($87{,}21\,\% \to 21{,}42\,\%$) und der $19{,}67$-fache 1D-Rollout-Anstieg von \texttt{FNO1d}.}
   \label{fig:III_09}
 \end{figure}
-\FloatBarrier
 
 \abbref{fig:III_09} zeigt alle vier Risikoebenen auf einen Blick: In Teilbild~A klettern die ungesicherten Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{CoDANO2d}) beim Wechsel auf h\"ohere ungesehene Moden $(3,2),(2,3),(4,1)$ im Mittel auf relative $L_2$-Fehler von $171\,\%$ bis $254\,\%$ (einzelne Seeds $160\,\%$--$270\,\%$), und der feste Unterraum \texttt{ModalPhysicsOperator} f\"allt genau auf die nach \glref{eq:III_9_subspace_bound} erwarteten $100{,}0\,\%$. Einzig das klassische \texttt{Strang-FD} ($6{,}31\,\%$) und der fehlergesicherte \texttt{HybridCorrectedSolver} ($3{,}87$--$4{,}26\,\%$, nach In-Distribution $0{,}41$--$0{,}80\,\%$) bleiben zuverl\"assig.
 
@@ -278,7 +277,7 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 \end{itemize}
 \end{laborstartbox}
 
-\begin{laborbox}[Rechenlabor: SciML-Stresstests und ARGESIM-Hybridstudien (Forts.)]
+\begin{laborbox}[Rechenlabor: SciML-Stresstests und ARGESIM-Hybridstudien (Teil~2)]
 \textbf{2. Legacy-Hybrid-, Zeugen- und Aktionsnetzstudien (\texttt{\mbox{labs/physik\_residual}/}, \texttt{\mbox{labs/fno\_transfer}/}, \texttt{\mbox{labs/modaloperator}/}):}
 \begin{itemize}
   \item \textbf{Duales Saitenzertifikat, Chebyshev-Kontrolle und C++20/GMP (\texttt{9.29}--\texttt{9.32}):} Gegen\"uber $K = I + \mu L$ im Newmark-Schritt liefert die erzeugende Funktion der Chebyshev-Polynome mit $s = \sqrt{1 + 4\mu}$ und $\rho = 2\mu / (1 + 2\mu + s)$ die geschlossenen dualen Filtergewichte $1/s$ sowie $2\rho^j / s$ ($j \ge 1$). In der exakten rationalen Arithmetik (Gitter $10^{-9}$) stimmen Python und eine unabh\"angige C++20/GMP-Referenz \"uber alle $\mathbf{481}$ Eingaben (480 F\"alle plus $>50$-stelliger Testfall) bitgenau \"uberein. Auf $\mathbf{432}$ neuen Saitenauftr\"agen ($81, 161, 501$ Knoten) erzielt der gelernte Zeuge $130$ sofortige Freigaben mit $106$ Bandl\"osungen (Nullzeuge $0$ sofort / $420$ Bandl\"osungen), w\"ahrend der analytische Chebyshev-Zeuge $171$ sofortige Freigaben mit nur $33$ Bandl\"osungen ben\"otigt. In der Wandzeit auf $26$ Saitenauftr\"agen liegt der Hybrid bei $1{,}985\,\unit{ms}$ gegen\"uber $0{,}567\,\unit{ms}$ f\"ur die direkte Bandl\"osung ($29$ Brunnenauftr\"age: $0{,}219$ vs.\ $0{,}083\,\unit{ms}$; Trainingsvorlauf $4{,}05\,\unit{s}$) --- ohne Amortisationspunkt. Im versch\"arften Brunnentest ($\sigma_2 = 0{,}04$) bleiben $\mathbf{121/162}$ Auftr\"age wegen mehrdeutiger Pulsverl\"aufe offen.
@@ -316,6 +315,7 @@ Ein neuronales Surrogat ist ohne OOD-Detektor, physikalische Residualpr\"ufung u
 \begin{enumerate}
   \item Warum w\"achst der Rollout-Fehler von \texttt{FNO1d} auf der 1D-W\"armeleitung trotz stabiler Diffusionsphysik \"uber $30$ Schritte um den Faktor $19{,}67$?
   \item Welche mathematische Voraussetzung von \satzref{satz:III_9_conformal} wird bei ungesehenen Moden $(3,2),(2,3),(4,1)$ verletzt?
+  \needspace{4\baselineskip}
   \item Warum kann ein Feld mit exakt erhaltener Gesamtmasse ($1{,}32\cdot 10^{-15}$ Defekt) am Brunnen dennoch um $9{,}32\,\%$ bzw.\ $15{,}12\,\%$ falsch liegen?
   \item Weshalb reduziert Eingangsrauschen im Population-Fit die gesch\"atzte Steigung systematisch um $\Sigma_x(\Sigma_x + \Sigma_\eta)\inv$, w\"ahrend mittelwertfreies Zielrauschen die Steigung unverzerrt l\"asst?
 \end{enumerate}

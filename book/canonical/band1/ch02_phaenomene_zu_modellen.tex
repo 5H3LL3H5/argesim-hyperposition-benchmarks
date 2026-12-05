@@ -302,7 +302,7 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_02_balance_leitbeispiele.pdf}
-  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen. \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und Ann\"aherung an das station\"are Gleichgewicht ($0$ f\"ur $P=0$; bei $t=10\unit{s}$ noch $3r+2m+f \approx 102{,}2$).}
+  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen. \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und Ann\"aherung an das station\"are Gleichgewicht ($0$ f\"ur $P=0$; bei $s=10$ noch $3r+2m+f \approx 102{,}2$).}
   \label{fig:I_02}
 \end{figure}
 
@@ -376,7 +376,7 @@ Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{
 
 Das folgende eigenst\"andige Python-Skript b\"undelt die zustandslosen Modellfunktionen f\"ur LB-01 (Feder-Masse-D\"ampfer), LB-02 (RC-Kreis in ODE- und DAE-Residualform) sowie LB-03 (ARGESIM-C01) und pr\"uft unmittelbar die Erhaltungss\"atze sowie den analytischen station\"aren Punkt.
 
-\begin{lstlisting}[language=Python,caption={Python-Modellfunktionen f\"ur LB-01, LB-02 und LB-03 mit Bilanzpr\"ufung.}]
+\begin{argesimlisting}[language=Python]{Python-Modellfunktionen f\"ur LB-01, LB-02 und LB-03 mit Bilanzpr\"ufung.}
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.models.c01_lithium_cluster import (
     C01Parameters,
@@ -477,7 +477,7 @@ def verify_conservation_and_residuals() -> dict[str, object]:
 
 if __name__ == "__main__":
     print(verify_conservation_and_residuals())
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Pr\"ufung der Modellbilanzen}
 \label{sec:I_2_experiment}

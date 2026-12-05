@@ -655,7 +655,7 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.plot(t_bad, 0.3 + 0.65 * (t_bad - 1.0) + 0.45 * (t_bad - 1.0)**2, "--", color=ORANGE, lw=2.4, label="Alt-Historie")
     ax_a.plot([1.0, 1.35, 1.7, 2.0], [0.85, 0.798, 0.745, 0.70], "s-", ms=5.5, color=GREEN, lw=2.4, label="BDF1-Start")
     ax_a.scatter([1.0, 1.0], [0.3, 0.85], color=[INK, ORANGE], s=65, zorder=6)
-    ax_a.text(0.95, 0.56, "$y^-\\to y^+$", fontsize=16.0, color=ORANGE, ha="right", url="ignore_data_check")
+    ax_a.text(0.95, 0.56, "$y^-\\to y^+$", fontsize=16.0, color=DARK_ORANGE, ha="right", url="ignore_data_check")
     ax_a.set_xlim(0.0, 2.0)
     ax_a.set_ylim(0.0, 1.18)
     ax_a.set_xlabel("$t$ [s]", fontsize=16.0)
@@ -693,10 +693,12 @@ def build_v11_03() -> tuple[V11FigureMeta, dict[str, Any]]:
         ax_c.plot([-3.2, 0.0, -3.2], [3.2 * math.tan(rad), 0.0, -3.2 * math.tan(rad)], color=col, lw=2.4, label=lbl)
     ax_c.axvline(0.0, color=INK, lw=1.8)
     ax_c.axhline(0.0, color=SLATE, lw=1.2, alpha=0.6)
-    ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[GREEN, PURPLE, PURPLE], s=65, zorder=6)
-    ax_c.text(-2.5, 0.45, "steif", fontsize=16.0, color=GREEN, ha="center", url="ignore_data_check")
-    ax_c.text(-1.38, 2.38, "oszill.", fontsize=16.0, color=PURPLE, ha="center", va="center", url="ignore_data_check")
-    ax_c.annotate("", xy=(-0.46, 2.22), xytext=(-1.00, 2.34), arrowprops={"arrowstyle": "->", "color": PURPLE, "lw": 1.5})
+    ax_c.scatter([-2.6, -0.35, -0.35], [0.0, 2.2, -2.2], color=[DARK_GREEN, DARK_PURPLE, DARK_PURPLE], s=65, zorder=6)
+    ax_c.text(-2.5, 0.45, "steif", fontsize=16.5, fontweight="bold", color=DARK_GREEN, ha="center",
+              bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
+    ax_c.text(-1.55, 2.40, "oszill.", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="center", va="center",
+              bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.85}, url="ignore_data_check")
+    ax_c.annotate("", xy=(-0.47, 2.22), xytext=(-1.12, 2.36), arrowprops={"arrowstyle": "->", "color": DARK_PURPLE, "lw": 2.0})
     ax_c.set_xlim(-3.4, 0.6)
     ax_c.set_ylim(-3.2, 3.2)
     ax_c.set_xlabel("$\\mathrm{Re}(z)$", fontsize=16.0)
@@ -781,9 +783,9 @@ def build_v11_04() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_b, q1, (q1[0] + 72.0 * tx, q1[1] + 72.0 * ty), color=GREEN, lw=2.6)
     ax_b.scatter([q0[0], qstar[0], q1[0]], [q0[1], qstar[1], q1[1]], color=[INK, ORANGE, BLUE], s=60, zorder=6)
     ax_b.text(q0[0] - 12, q0[1] - 18, "$\\mathbf{q}_n$", fontsize=16.0, color=INK, ha="right", va="top")
-    ax_b.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{a}_*$", fontsize=16.0, color=ORANGE, ha="left", va="top")
-    ax_b.text(q1[0] - 16, q1[1] + 18, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=BLUE, ha="right", va="bottom")
-    ax_b.text(q1[0] + 74 * tx - 4, q1[1] + 74 * ty - 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=GREEN, ha="left", va="top")
+    ax_b.text(qstar[0] + 10, qstar[1] - 6, "$\\mathbf{a}_*$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="top")
+    ax_b.text(q1[0] - 16, q1[1] + 18, "$\\mathbf{q}_{n+1}$", fontsize=16.0, color=DARK_BLUE, ha="right", va="bottom")
+    ax_b.text(q1[0] + 74 * tx - 4, q1[1] + 74 * ty - 14, "$\\mathbf{q}_{n+1}^\\top\\mathbf{v}_{n+1}=0$", fontsize=16.0, color=DARK_GREEN, ha="left", va="top")
 
     # Panel C: RATTLE O(h^2) phase/energy boundedness vs Index-1 drift (t1_dae.svg Panel B)
     _panel_header(fig, "C", "RATTLE: Exakte Mannigfaltigkeit & $O(h^2)$", 24, 286, w_u, h_u)
@@ -1160,7 +1162,7 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_b, 20, 140, 174, 86, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=2)
     ax_b.text(107, 183, "Vorzeichenwechsel\nbei $q_1, q_2$?", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_b, 236, 140, 190, 86, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_b.text(331, 183, "$(\\mathbf{I}_2 - H\\mathbf{A})\\mathbf{q} = \\mathbf{x}_0$\n(exakt 2$\\times$2)", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_b.text(331, 183, "$(\\mathbf{I}_2 - H\\mathbf{A})\\mathbf{q} = \\mathbf{x}_0$\n(exakt 2$\\times$2)", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_arrow(ax_b, (198, 183), (232, 183), color=GREEN, lw=2.4)
     ax_b.text(221, 74, "Diagonal-LIQSS verfehlt Kopplung $a_{12}, a_{21}$;\nmLIQSS klemmt das gesamte Paar ins Band.",
               fontsize=16.0, color=INK, ha="center", va="center")
@@ -1248,7 +1250,7 @@ def build_v11_08b() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_d, 20, 136, 186, 86, fc=LIGHT_BLUE, ec=BLUE, lw=2.2, pad=2)
     ax_d.text(113, 179, "Selbst-Horizont $H$\n$T_p(2s-1)=\\pm 1$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_d, 236, 136, 186, 86, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
-    ax_d.text(329, 179, "Sicherheitsw\u00e4chter\n$|x-q| = 1{,}001\\,\\Delta Q$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_d.text(329, 179, "Sicherheitsw\u00e4chter\n$|x-q| = 1{,}001\\,\\Delta Q$", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_arrow(ax_d, (210, 179), (232, 179), color=INK, lw=2.2)
     ax_d.text(221, 60, "Innere Ber\u00fchrungen an $\\pm\\Delta Q$ bleiben zul\u00e4ssig;\nnur St\u00f6rungen $> 1{,}001\\,\\Delta Q$ l\u00f6sen vorzeitig aus.",
               fontsize=16.0, color=INK, ha="center", va="center")
@@ -1285,7 +1287,7 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.text(221, 212, "Slot $0$ (Min)", fontsize=16.0, color=NAVY, ha="center", va="center")
     for idx, cx in enumerate((56, 166, 276, 386), start=1):
         _draw_box(ax_a, cx - 44, 86, 88, 50, fc=LIGHT_GREEN, ec=GREEN, lw=2.0, pad=2)
-        ax_a.text(cx, 111, f"K{idx}", fontsize=16.0, color=GREEN, ha="center", va="center")
+        ax_a.text(cx, 111, f"K{idx}", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
         _draw_arrow(ax_a, (221, 182), (cx, 140), color=INK, lw=2.0)
     _draw_box(ax_a, 24, 14, 394, 46, fc=LIGHT_AMBER, ec=AMBER, lw=2.0, pad=2)
     ax_a.text(221, 37, "_pos[handle] = idx ($0$ Stale-Skips, $\\log_4 N$)", fontsize=16.0, color=NAVY, ha="center", va="center")
@@ -1299,7 +1301,7 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
         _draw_box(ax_b, bx, 138, 86, 68, fc=fc, ec=ec, lw=2.2, pad=2)
         ax_b.text(bx + 43, 172, f"B{b_idx}", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_b, (375, 210), (69, 210), color=BLUE, lw=2.2, rad=0.20)
-    ax_b.text(221, 242, "Ring $\\lfloor t/w \\rfloor\\ \\mathrm{mod}\\ B$", fontsize=16.0, color=BLUE, ha="center")
+    ax_b.text(221, 242, "Ring $\\lfloor t/w \\rfloor\\ \\mathrm{mod}\\ B$", fontsize=16.0, color=DARK_BLUE, ha="center")
     ax_b.text(221, 66, "Epochenpr\u00fcfung: nur Eintr\u00e4ge mit\n$t < (E+1)w$ im aktuellen Durchlauf!",
               fontsize=16.0, color=INK, ha="center", va="center")
 
@@ -1311,7 +1313,7 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_c, 336, 118, 252, 96, fc=LIGHT_AMBER, ec=AMBER, lw=2.4, pad=2)
     ax_c.text(462, 166, "2. Rungs\nlokale Buckets", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_c, 672, 118, 214, 96, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_c.text(779, 166, "3. Bottom\nMin-Heap ($\\leq 32$)", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_c.text(779, 166, "3. Bottom\nMin-Heap ($\\leq 32$)", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_arrow(ax_c, (254, 166), (332, 166), color=INK, lw=2.4)
     _draw_arrow(ax_c, (592, 166), (668, 166), color=INK, lw=2.4)
     ax_c.text(456, 44, "Bei $K$ zeitgleichen Ereignissen im selben Bucket skaliert der lokale Heap mit $O(\\log K)$.",
@@ -1346,30 +1348,30 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a = _add_rect_ax(fig, 24, 344, 442, 266, w_u, h_u, schematic=True)
     ax_a.plot([64, 418], [194, 194], color=BLUE, lw=2.8)
     ax_a.plot([64, 418], [94, 94], color=GREEN, lw=2.8)
-    ax_a.text(24, 194, "LP0", fontsize=16.0, fontweight="bold", color=BLUE, ha="left", va="center")
-    ax_a.text(24, 94, "LP1", fontsize=16.0, fontweight="bold", color=GREEN, ha="left", va="center")
+    ax_a.text(24, 194, "LP0", fontsize=16.0, fontweight="bold", color=DARK_BLUE, ha="left", va="center")
+    ax_a.text(24, 94, "LP1", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
     ax_a.scatter([142, 346], [194, 94], color=[BLUE, GREEN], s=70, zorder=6)
-    ax_a.text(142, 214, "$e_A(1)$", fontsize=16.0, color=BLUE, ha="center")
-    ax_a.text(346, 56, "$e_B(5)$", fontsize=16.0, color=GREEN, ha="center")
+    ax_a.text(142, 214, "$e_A(1)$", fontsize=16.0, color=DARK_BLUE, ha="center")
+    ax_a.text(346, 56, "$e_B(5)$", fontsize=16.0, color=DARK_GREEN, ha="center")
     _draw_arrow(ax_a, (86, 190), (192, 98), color=BLUE, lw=2.2, ls="--")
     _draw_arrow(ax_a, (86, 98), (192, 190), color=GREEN, lw=2.2, ls="--")
     ax_a.text(294, 144, "$\\mathrm{EOT} = \\min + \\Lambda$", fontsize=16.0, color=NAVY, ha="center", va="center")
-    ax_a.text(221, 24, "$t_{\\mathrm{ev}} < \\mathrm{LBTS}_i \\Rightarrow$ sicher!", fontsize=16.0, color=SLATE, ha="center")
+    ax_a.text(221, 24, "$t_{\\mathrm{ev}} < \\mathrm{LBTS}_i \\Rightarrow$ sicher!", fontsize=16.0, color=INK, ha="center")
 
     # Panel B: Optimistic Time Warp timeline, straggler, anti-msg & GVT
     _panel_header(fig, "B", "Time Warp: Straggler, Rollback & GVT", 494, 622, w_u, h_u)
     ax_b = _add_rect_ax(fig, 494, 344, 442, 266, w_u, h_u, schematic=True)
     ax_b.plot([64, 418], [194, 194], color=BLUE, lw=2.8)
     ax_b.plot([64, 418], [94, 94], color=GREEN, lw=2.8)
-    ax_b.text(24, 194, "LP1", fontsize=16.0, fontweight="bold", color=BLUE, ha="left", va="center")
-    ax_b.text(24, 94, "LP2", fontsize=16.0, fontweight="bold", color=GREEN, ha="left", va="center")
+    ax_b.text(24, 194, "LP1", fontsize=16.0, fontweight="bold", color=DARK_BLUE, ha="left", va="center")
+    ax_b.text(24, 94, "LP2", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
     ax_b.scatter([126, 266, 356], [194, 194, 94], color=[INK, ORANGE, GREEN], s=70, zorder=6)
     ax_b.text(126, 216, "CP($80$)", fontsize=16.0, color=INK, ha="center")
-    ax_b.text(266, 216, "LVT $110$", fontsize=16.0, color=ORANGE, ha="center")
+    ax_b.text(266, 216, "LVT $110$", fontsize=16.0, color=DARK_ORANGE, ha="center")
     _draw_arrow(ax_b, (206, 134), (176, 190), color=ORANGE, lw=2.6)
-    ax_b.text(144, 136, "Straggler $80$", fontsize=16.0, color=ORANGE, ha="center")
-    _draw_arrow(ax_b, (266, 190), (356, 98), color=PURPLE, lw=2.4, ls="--")
-    ax_b.text(358, 152, "$\\bar{m}_{1}$", fontsize=16.0, color=PURPLE, ha="left")
+    ax_b.text(144, 136, "Straggler $80$", fontsize=16.0, color=DARK_ORANGE, ha="center")
+    _draw_arrow(ax_b, (266, 190), (356, 98), color=DARK_PURPLE, lw=2.4, ls="--")
+    ax_b.text(358, 152, "$\\bar{m}_{1}$", fontsize=16.5, fontweight="bold", color=DARK_PURPLE, ha="left")
     ax_b.text(221, 24, "$\\mathrm{GVT} = \\min(\\mathrm{LVT}_i, t_{\\mathrm{Transit}})$", fontsize=16.0, color=NAVY, ha="center")
 
     # Panel C: Lazy Cancellation 5-step replay decision flow (QSS_PDES_Rollback.svg)
@@ -1385,13 +1387,13 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_arrow(ax_c, (450, 178), (482, 178), color=INK, lw=2.2)
 
     _draw_box(ax_c, 706, 176, 188, 62, fc=LIGHT_GREEN, ec=GREEN, lw=2.2, pad=2)
-    ax_c.text(800, 207, "Ja: behalten!", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_c.text(800, 207, "Ja: behalten!", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_c, 706, 86, 188, 62, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.2, pad=2)
-    ax_c.text(800, 117, "Nein: $\\bar{m}$ + neu", fontsize=16.0, color=ORANGE, ha="center", va="center")
+    ax_c.text(800, 117, "Nein: $\\bar{m}$ + neu", fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="center")
     _draw_arrow(ax_c, (666, 192), (702, 207), color=GREEN, lw=2.2)
     _draw_arrow(ax_c, (666, 160), (702, 117), color=ORANGE, lw=2.2)
     ax_c.text(456, 32, "Aggressive Cancellation sendet $\\bar{m}$ sofort; Lazy vermeidet Folgerollbacks bei identischem Output.",
-              fontsize=16.0, color=SLATE, ha="center", va="center")
+              fontsize=16.0, color=INK, ha="center", va="center")
 
     meta = V11FigureMeta(
         figure_id="fig_II_10_pdes_cmb_timewarp_lazy_v11",
@@ -1508,13 +1510,13 @@ def build_v11_11() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_a, 24, 134, 232, 92, fc=LIGHT_BLUE, ec=BLUE, lw=2.4, pad=2)
     ax_a.text(140, 180, "1. Momente\n$\\rho = \\sum f_i,\\ \\rho\\mathbf{u} = \\sum f_i\\mathbf{c}_i$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_a, 308, 134, 276, 92, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_a.text(446, 180, "2. BGK-Kollision (lokal)\n$f_i^* = f_i + \\omega(f_i^{\\mathrm{eq}} - f_i)$", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_a.text(446, 180, "2. BGK-Kollision (lokal)\n$f_i^* = f_i + \\omega(f_i^{\\mathrm{eq}} - f_i)$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="center")
     _draw_box(ax_a, 636, 134, 252, 92, fc=LIGHT_AMBER, ec=AMBER, lw=2.4, pad=2)
     ax_a.text(762, 180, "3. Streaming (exakt)\n$f_i(\\mathbf{x}+\\mathbf{c}_i, t+1) = f_i^*$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_a, (260, 180), (304, 180), color=INK, lw=2.4)
     _draw_arrow(ax_a, (588, 180), (632, 180), color=INK, lw=2.4)
     ax_a.text(456, 54, "Push-Streaming schreibt nach $(\\mathbf{x}+\\mathbf{c}_i)$; Pull-Streaming liest von $(\\mathbf{x}-\\mathbf{c}_i)$ in separaten Puffern.",
-              fontsize=16.0, color=SLATE, ha="center", va="center")
+              fontsize=16.0, color=INK, ha="center", va="center")
 
     # Panel B: Half-way Bounce-Back + Ladd vs Zou-He (t1_stern.svg Panel B)
     _panel_header(fig, "B", "Halbweg-Bounce-Back + Ladd", 24, 296, w_u, h_u)
@@ -1526,8 +1528,8 @@ def build_v11_11() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.add_patch(Circle(node_b, 9.0, facecolor=BLUE, edgecolor=NAVY, lw=2.0, zorder=5))
     _draw_arrow(ax_b, node_b, (272.0, 182.0), color=ORANGE, lw=2.4)
     _draw_arrow(ax_b, (272.0, 182.0), (221.0, 122.0), color=GREEN, lw=2.4, ls="--")
-    ax_b.text(302, 146, "$f_i^*(t)$\n$\\to f_{\\bar{\\imath}}$", fontsize=16.0, color=GREEN, ha="left", va="center")
-    ax_b.text(221, 36, "$+6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, color=GREEN, ha="center")
+    ax_b.text(302, 146, "$f_i^*(t)$\n$\\to f_{\\bar{\\imath}}$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
+    ax_b.text(221, 36, "$+6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center")
 
     _panel_header(fig, "C", "Zou-He am Deckel", 494, 296, w_u, h_u)
     ax_c = _add_rect_ax(fig, 494, 26, 442, 256, w_u, h_u, schematic=True)
@@ -1540,9 +1542,9 @@ def build_v11_11() -> tuple[V11FigureMeta, dict[str, Any]]:
     # Unknown incoming populations from missing upper ghost cells (4,7,8 pointing DOWN into node_c)
     for sx, sy, lbl in ((0, 50, "$4$"), (50, 50, "$7$"), (-50, 50, "$8$")):
         _draw_arrow(ax_c, (node_c[0] + sx, node_c[1] + sy), node_c, color=ORANGE, lw=2.6, ls="--")
-        ax_c.text(node_c[0] + sx * 1.32, node_c[1] + sy + 6, lbl, fontsize=16.0, fontweight="bold", color=ORANGE, ha="center", va="bottom")
-    ax_c.text(221, 226, "gesucht (aus Wand): $f_4, f_7, f_8$", fontsize=16.0, color=ORANGE, ha="center")
-    ax_c.text(221, 24, "bekannt (aus Fluid): $f_0, f_1, f_2, f_3, f_5, f_6$", fontsize=16.0, color=BLUE, ha="center")
+        ax_c.text(node_c[0] + sx * 1.32, node_c[1] + sy + 6, lbl, fontsize=16.0, fontweight="bold", color=DARK_ORANGE, ha="center", va="bottom")
+    ax_c.text(221, 226, "gesucht (aus Wand): $f_4, f_7, f_8$", fontsize=16.0, color=DARK_ORANGE, ha="center")
+    ax_c.text(221, 24, "bekannt (aus Fluid): $f_0, f_1, f_2, f_3, f_5, f_6$", fontsize=16.0, color=DARK_BLUE, ha="center")
 
     meta = V11FigureMeta(
         figure_id="fig_II_11_d2q9_collide_stream_bc_v11",
@@ -1633,13 +1635,13 @@ def build_v11_12() -> tuple[V11FigureMeta, dict[str, Any]]:
     # Panel A: AoS (72B stride) vs SoA (8B stride, AVX2 4-double load)
     _panel_header(fig, "A", "AoS vs. SoA Speicherlayout", 24, 622, w_u, h_u)
     ax_a = _add_rect_ax(fig, 24, 344, 442, 266, w_u, h_u, schematic=True)
-    ax_a.text(24, 214, "AoS (Stride $9 \\cdot 8 = 72\\,\\mathrm{B}$):", fontsize=16.0, color=ORANGE, ha="left", va="center")
+    ax_a.text(24, 214, "AoS (Stride $9 \\cdot 8 = 72\\,\\mathrm{B}$):", fontsize=16.0, color=DARK_ORANGE, ha="left", va="center")
     for k, lbl in enumerate(("f0", "f1", "...", "f8", "f0'", "f1'")):
         fc = LIGHT_ORANGE if k in (0, 4) else LIGHT_BG
         ec = ORANGE if k in (0, 4) else SLATE
         _draw_box(ax_a, 24 + k * 66, 146, 56, 42, fc=fc, ec=ec, lw=2.0, pad=1)
         ax_a.text(52 + k * 66, 167, lbl, fontsize=16.0, color=NAVY, ha="center", va="center")
-    ax_a.text(24, 102, "SoA (Stride $8\\,\\mathrm{B}$, AVX2 $4\\times\\mathrm{float64}$):", fontsize=16.0, color=GREEN, ha="left", va="center")
+    ax_a.text(24, 102, "SoA (Stride $8\\,\\mathrm{B}$, AVX2 $4\\times\\mathrm{float64}$):", fontsize=16.0, color=DARK_GREEN, ha="left", va="center")
     for k, lbl in enumerate(("x0", "x1", "x2", "x3", "x4", "x5")):
         fc = LIGHT_GREEN if k < 4 else LIGHT_BG
         ec = GREEN if k < 4 else SLATE
@@ -1651,12 +1653,12 @@ def build_v11_12() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b = _add_rect_ax(fig, 494, 344, 442, 266, w_u, h_u, schematic=True)
     _draw_box(ax_b, 40, 128, 362, 68, fc=LIGHT_ORANGE, ec=ORANGE, lw=2.4, pad=2)
     ax_b.plot([221, 221], [128, 196], color=ORANGE, lw=2.0, ls="--")
-    ax_b.text(130, 162, "cnt[0] ($8\\,\\mathrm{B}$)", fontsize=16.0, color=BLUE, ha="center", va="center")
-    ax_b.text(312, 162, "cnt[1] ($8\\,\\mathrm{B}$)", fontsize=16.0, color=GREEN, ha="center", va="center")
+    ax_b.text(130, 162, "cnt[0] ($8\\,\\mathrm{B}$)", fontsize=16.0, color=DARK_BLUE, ha="center", va="center")
+    ax_b.text(312, 162, "cnt[1] ($8\\,\\mathrm{B}$)", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_arrow(ax_b, (130, 228), (130, 200), color=BLUE, lw=2.4)
     _draw_arrow(ax_b, (312, 228), (312, 200), color=GREEN, lw=2.4)
-    ax_b.text(130, 234, "Thread 0", fontsize=16.0, color=BLUE, ha="center", va="bottom")
-    ax_b.text(312, 234, "Thread 1", fontsize=16.0, color=GREEN, ha="center", va="bottom")
+    ax_b.text(130, 234, "Thread 0", fontsize=16.0, fontweight="bold", color=DARK_BLUE, ha="center", va="bottom")
+    ax_b.text(312, 234, "Thread 1", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center", va="bottom")
     ax_b.text(221, 60, "MESI-Ping-Pong auf derselben $64\\,\\mathrm{B}$-Zeile!\nAbhilfe: alignas(64) / Register-Summe",
               fontsize=16.0, color=NAVY, ha="center", va="center")
 
@@ -1670,7 +1672,7 @@ def build_v11_12() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_c.loglog(intens, roof, color=INK, lw=3.0, label="$\\min(P_{\\mathrm{peak}}, B_{\\mathrm{mem}}\\cdot I)$")
     ax_c.axvspan(0.7, 1.4, color=LIGHT_BLUE, alpha=0.75, label="D2Q9-LBM ($I \\approx 0{,}7\\text{ bis }1{,}4$)")
     ax_c.scatter([1.0, 8.0], [bw * 1.0, p_peak], color=[BLUE, ORANGE], s=75, zorder=6)
-    ax_c.text(8.5, p_peak * 0.72, "Ridge $P_{\\mathrm{peak}}/B_{\\mathrm{mem}}$", fontsize=16.0, color=ORANGE, ha="left", va="top", url="ignore_data_check")
+    ax_c.text(8.5, p_peak * 0.72, "Ridge $P_{\\mathrm{peak}}/B_{\\mathrm{mem}}$", fontsize=16.0, color=DARK_ORANGE, ha="left", va="top", url="ignore_data_check")
     ax_c.set_xlim(0.1, 100.0)
     ax_c.set_ylim(2.0, 420.0)
     ax_c.set_xlabel("Arithmetische Intensit\u00e4t $I$ [FLOP/Byte]", fontsize=16.0)

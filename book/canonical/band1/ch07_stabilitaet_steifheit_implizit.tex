@@ -12,7 +12,7 @@ Ein Temperatursensor reagiert innerhalb einer Millisekunde, w\"ahrend der angesc
 \end{leitfrage}
 
 \noindent
-Im vorangegangenen \kapref{ch:I_6} haben wir beobachtet, dass selbst eine hochentwickelte adaptive Schrittweitensteuerung wie \texttt{DP5(4)} bei steifen Systemen winzige Zeitschritte erzwingt, obwohl die physikalische L\"osungskurve scheinbar glatt und langsam verl\"auft. Dieses Ph\"anomen hei{\ss}t \emph{Steifigkeit} und bildet eine der wichtigsten Trennlinien der numerischen Simulation.
+Im vorangegangenen \kapref{ch:I_6} haben wir beobachtet, dass selbst eine hochentwickelte adaptive Schrittweitensteuerung wie \texttt{DP5(4)} bei steifen Systemen winzige Zeitschritte erzwingt, obwohl die physikalische L\"osungskurve scheinbar glatt und langsam verl\"auft. Dieses Ph\"anomen hei{\ss}t \emph{Steifigkeit} und bildet eine zentrale Trennlinie in der numerischen~Simulation.
 
 In diesem Kapitel analysieren wir zun\"achst das Stabilit\"atsverhalten anhand der Dahlquist-Testgleichung $\tdot{y} = \lambda y$ und unterscheiden sauber zwischen A-Stabilit\"at, L-Stabilit\"at und $A(\alpha)$-Stabilit\"at --- einschlie{\ss}lich der Warnung vor nichtnormalem transienten Wachstum. Danach leiten wir f\"ur nichtlineare implizite Gleichungen das Newton-Verfahren und das vereinfachte Newton-Verfahren mit eingefrorener Jacobi-Matrix $\mat{M} = \eye - \hstep\gamma\jac$ her. Im Zentrum steht die l\"uckenlose Herleitung des dreistufigen Kollokationsverfahrens \texttt{Radau~IIA} f\"unfter Ordnung --- von den Quadraturknoten \"uber das Tableau und die Stabilit\"atsfunktion $R(z) = N(z)/D(z)$ bis zum expliziten algebraischen Nachweis der L-Stabilit\"at. Abschlie{\ss}end behandeln wir das diagonal-implizite Verfahren \texttt{ESDIRK~3/2a} sowie die Mehrschrittfamilie \texttt{BDF} (mit variabler Schrittweite und Neustartvertrag bei Unstetigkeiten) und erproben alle Verfahren im Rechenlabor am steifen Folgeregler und am ARGESIM-Benchmark~C05.
 
@@ -26,7 +26,7 @@ Betrachten wir einen schnellen F\"uhler, dessen normierte Temperaturabweichung $
 Wenden wir hingegen drei elementare Einschrittverfahren auf dieselbe Testgleichung $\tdot{y} = \lambda y$ ($\lambda \in \Cset$ mit $\mathrm{Re}(\lambda) \le 0$) an und setzen $z = \hstep \lambda$ (dimensionslose Schrittweite):
 \begin{enumerate}
   \item \textbf{Expliziter (Vorw\"arts-)Euler:} $y_{n+1} = y_n + \hstep\lambda y_n = (1 + z)\,y_n$. F\"ur $z = -10$ liefert das $y_1 = -9\,y_0$ --- das Vorzeichen kippt und der Betrag w\"achst um den Faktor $9$ pro Schritt!
-  \item \textbf{Impliziter (R\"uckw\"arts-)Euler:} Die Steigung wird am noch unbekannten Endwert ausgewertet: $y_{n+1} = y_n + \hstep\lambda y_{n+1}$, also $(1 - z)y_{n+1} = y_n$ bzw.\ $y_{n+1} = \frac{1}{1-z}\,y_n$. F\"ur $z = -10$ folgt $y_1 = \frac{1}{11}\,y_0 \approx 0{,}0909\,y_0$.
+  \item \begin{samepage}\textbf{Impliziter (R\"uckw\"arts-)Euler:} Die Steigung wird am noch unbekannten Endwert ausgewertet: $y_{n+1} = y_n + \hstep\lambda y_{n+1}$, also $(1 - z)y_{n+1} = y_n$ bzw.\ $y_{n+1} = \frac{1}{1-z}\,y_n$. F\"ur $z = -10$ folgt $y_1 = \frac{1}{11}\,y_0 \approx 0{,}0909\,y_0$.\end{samepage}
   \item \textbf{Trapezregel (Crank--Nicolson):} Sie mittelt Anfangs- und Endsteigung:
   \[
     y_{n+1} = y_n + \frac{\hstep}{2}\bigl(\lambda y_n + \lambda y_{n+1}\bigr)
@@ -65,7 +65,7 @@ Wann nennen wir nun ein Problem \emph{steif}? Bei einem System $\tdot{\statevec{
 
 \begin{fehlerquelle}[Nichtnormale Matrizen und transientes Wachstum]
 \label{err:I_7_nonnormal}
-Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}$ lautet der Schrittoperator $\statevec{y}_{n+1} = R(\hstep\mat{M})\,\statevec{y}_n$. Ist der Spektralradius $\rho(R(\hstep\mat{M})) < 1$, klingt $\norm{R(\hstep\mat{M})^n}$ f\"ur $n \to \infty$ ab. Dennoch kann die Norm eines Fehlers \emph{vor\"ubergehend stark anwachsen}, wenn $\mat{M}$ stark nichtnormal ist! So bildet die Matrix $\mat{B} = \begin{pmatrix} 1/2 & 4 \\ 0 & 1/2 \end{pmatrix}$ (beide Eigenwerte $1/2$) den Einheitsvektor $(0, 1)\transpose$ im ersten Schritt auf $(4, 1/2)\transpose$ ab, und $\mat{B}^n$ tr\"agt den Nebendiagonaleintrag $4n(1/2)^{n-1}$. Bei stark gekoppelten Systemen reicht der blo{\ss}e Blick auf die Eigenwerte daher nicht aus; erst die Norm des Fehlers oder das Pseudospektrum sichert die Aussage ab.
+Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}$ lautet der Schrittoperator $\statevec{y}_{n+1} = R(\hstep\mat{M})\,\statevec{y}_n$. Ist der Spektralradius $\rho(R(\hstep\mat{M})) < 1$, klingt $\norm{R(\hstep\mat{M})^n}$ f\"ur $n \to \infty$ ab. Dennoch kann die Norm eines Fehlers \emph{vor\"ubergehend stark anwachsen}, wenn $\mat{M}$ stark nichtnormal ist! So bildet die Matrix $\mat{B} = \begin{pmatrix} 1/2 & 4 \\ 0 & 1/2 \end{pmatrix}$ (beide Eigenwerte $1/2$) den Einheitsvektor $(0, 1)\transpose$ im ersten Schritt auf $(4, 1/2)\transpose$ ab, und $\mat{B}^n$ tr\"agt den Nebendiagonaleintrag $4n(1/2)^{n-1}$. Bei stark gekoppelten Systemen reicht der blo{\ss}e Blick auf die Eigenwerte nicht aus; erst die Fehlernorm oder das Pseudospektrum liefert eine belastbare Aussage.
 \end{fehlerquelle}
 
 % =============================================================================
@@ -73,7 +73,7 @@ Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}
 \label{sec:I_7_newton}
 % =============================================================================
 
-Die Stabilit\"at impliziter Verfahren hat einen klaren Preis: In jedem Zeitschritt muss ein im Allgemeinen nichtlineares Gleichungssystem gel\"ost werden. F\"ur den impliziten Euler lautet es
+Die Stabilit\"at impliziter Verfahren hat einen klaren Preis: In jedem Zeitschritt muss ein im Allgemeinen nichtlineares Gleichungssystem gel\"ost werden. F\"ur das implizite Euler-Verfahren lautet diese nichtlineare Gleichung:\nopagebreak
 \begin{equation}
   \statevec{G}(\statevec{Y}) = \statevec{Y} - \statevec{y}_n - \hstep\,\statevec{f}(t_{n+1}, \statevec{Y}) = \statevec{0}.
   \label{eq:I_7_ie_res}
@@ -244,7 +244,8 @@ Wer die gekoppelte $3d\times 3d$-Blockmatrix von voll-implizitem Radau~IIA verme
 und alle Stufen teilen sich exakt dieselbe LU-Zerlegung der nur $d\times d$-gro{\ss}en Iterationsmatrix $\mat{M} = \eye - \hstep \gamma \jac$! Im Repository ist \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}, nach Kv{\ae}rn{\o}~2004 \cite{kvaerno2004esdirk}) mit $4$ Stufen (Ordnung~$3$, eingebettet~$2$, \emph{stiffly accurate} und L-stabil) als Referenz-Stiff-Solver implementiert. Der Diagonalparameter $\gamma \approx 0{,}435866521508459$ ist die mittlere reelle Wurzel des L-Stabilit\"atspolynoms $\gamma^3 - 3\gamma^2 + \frac{3}{2}\gamma - \frac{1}{6} = 0$, und das vollst\"andige Butcher-Tableau lautet (Koeffizienten auf $15$ Nachkommastellen entsprechend \texttt{embedded23.py}):
 \begin{equation}
   \renewcommand{\arraystretch}{1.15}
-  \begin{array}{c|rrrr}
+  \setlength{\arraycolsep}{7pt}
+  \begin{array}{@{}c|rrrr@{}}
     0                 & 0                 & 0                 & 0                  & 0 \\
     2\gamma           & 0{,}435866521508459 & 0{,}435866521508459 & 0                  & 0 \\
     1                 & 0{,}490563388421781 & 0{,}073570090069760 & 0{,}435866521508459 & 0 \\
@@ -333,6 +334,7 @@ Auch bei feinerem Zeitschritt bleibt dieser Fehler also unver\"andert gro{\ss}, 
 
 \bookfigure[0.96]{../../figures/band1/fig_I_07_stiffness_stability.pdf}{Stabilit\"atsgebiete, Steifheitsgrenze und implizite Integration. \textbf{A:}~Stabilit\"atsgebiete $\abs{R(z)} \le 1$ in der komplexen $z$-Ebene f\"ur Vorw\"arts-Euler, klassisches \texttt{RK4} und L-stabiles \texttt{ESDIRK32}. \textbf{B:}~Steifheits-Instabilit\"at am Testproblem $\tdot{y} = -500(y-\cos t)-\sin t$ mit $y(0)=2$: expliziter Euler knapp innerhalb ($h\lambda = -1{,}80$) bzw.\ jenseits der Stabilit\"atsgrenze ($h\lambda = -2{,}06$) im Vergleich zu adaptivem \texttt{ESDIRK32}. \textbf{C:}~Aufwands-Genauigkeits-Vergleich am steifen chemischen Reaktionssystem ARGESIM~C01: explizites \texttt{RK45} st\"o{\ss}t an die Stabilit\"atsbarriere ($\approx 19\,000$ Auswertungen), w\"ahrend L-stabiles \texttt{ESDIRK32} frei von dieser Grenze rechnet.}{fig:I_07}
 
+\FloatBarrier
 \subsection{Steifheit in Reaktionskinetik (C01, LB-03) und geschalteten RLC-Schaltkreisen (LB-02)}
 \label{subsec:I_7_c01_c21_stiff}
 
@@ -375,7 +377,7 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
     R_{\mathrm{Radau}}(-10) = \frac{1 - 4 + 5}{1 + 6 + 15 + 100/6} = \frac{2}{22 + 50/3} = \frac{6}{116} = \frac{3}{58} \approx 0{,}051724.
   \]
   Bei $z = -100$ ergibt sich $\abs{R_{\mathrm{Radau}}(-100)} = \abs{\frac{1 - 40 + 500}{1 + 60 + 1500 + 50000/3}} = \frac{461}{18227{,}67} \approx 0{,}025291$ (w\"ahrend R\"uckw\"arts-Euler $1/101 \approx 0{,}009901$ und Trapezregel $-49/51 \approx -0{,}960784$ liefern).
-  \item \textbf{Variable BDF2-Gewichte:} War der letzte Schritt $\hstep_{\mathrm{alt}} = 0{,}25\,\unit{s}$ und der aktuelle $\hstep = 0{,}5\,\unit{s}$, so ist $r = 2$. Einsetzen in \glref{eq:I_7_var_bdf2} liefert $\alpha_0 = \frac{5}{3}$, $\alpha_1 = -3$, $\alpha_2 = \frac{4}{3}$. Test an $y(t) = t^2$ bei $t_{n-1} = 0{,}75$, $t_n = 1{,}0$, $t_{n+1} = 1{,}5$:
+  \item \textbf{Variable BDF2-Gewichte:} War der letzte Schritt $\hstep_{\mathrm{alt}} = 0{,}25\,\unit{s}$ und der aktuelle \mbox{$\hstep = 0{,}5\,\unit{s}$}, so ist $r = 2$. Einsetzen in \glref{eq:I_7_var_bdf2} liefert $\alpha_0 = \frac{5}{3}$, $\alpha_1 = -3$, $\alpha_2 = \frac{4}{3}$. Test an $y(t) = t^2$ bei $t_{n-1} = 0{,}75$, $t_n = 1{,}0$, $t_{n+1} = 1{,}5$:
   \[
     \frac{\frac{5}{3}(2{,}25) - 3(1) + \frac{4}{3}(0{,}5625)}{0{,}5}
     = \frac{3{,}75 - 3 + 0{,}75}{0{,}5} = \frac{1{,}5}{0{,}5} = 3 = \tdot{y}(1{,}5).
@@ -408,6 +410,7 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
 
 Das folgende Python-Listing wendet \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}) gegen\"uber \texttt{rk45} auf ein zweidimensionales steifes System ($\lambda_1 = -1000\,\unit{s}^{-1}$, $\lambda_2 = -1\,\unit{s}^{-1}$) an und macht den massiven Effizienzvorteil unmittelbar messbar.
 
+\needspace{24\baselineskip}
 \begin{lstlisting}[language=Python,caption={Steifer Vergleich zwischen \texttt{rk45} und \texttt{esdirk32} aus \texttt{argesim\_benchmarks}.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem

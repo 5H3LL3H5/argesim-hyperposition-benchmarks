@@ -69,7 +69,7 @@ Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollo
 \subsection*{L\"osung zu \aufgref{ex:III_7_4} (Leckagefreier Versuchsplan)}
 \label{sol:III_7_4}
 \textbf{Zwei Ursachen der T\"auschung:} (1) Durch zuf\"alliges Mischen \"uberlappender 64-Schritt-Fenster liegen nahezu identische Nachbarsamples im Training und im Test (massive zeitliche Datenleckage); (2) Teacher-Forcing misst nur den Ein-Schritt-Fehler statt des geschlossenen Langzeit-Rollouts.
-\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \texttt{ChronologicalGroupSplit} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; Auswertung aller Modelle im freien geschlossenen Rollout auf dem Testblock und Bericht von Laufzeit plus Datenprovenienz.
+\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \mbox{\texttt{ChronologicalGroupSplit}} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; Auswertung aller Modelle im freien geschlossenen Rollout auf dem Testblock und Bericht von Laufzeit plus Datenprovenienz.
 
 % =============================================================================
 \section{Musterl\"osungen zu \kapitelbez{30}{III.8}}
@@ -179,7 +179,10 @@ Nach \glref{eq:III_10_galerkin_rom} mit $\podbasis_1 = \frac{1}{\sqrt{2}}(1, 1)\
   \implies A_1 = \podbasis_1\transpose\mat{A}\podbasis_1 = -1,\qquad
   B_1 = \podbasis_1\transpose\mat{B} = \frac{1}{\sqrt{2}} \approx 0{,}707107.
 \]
-Der Eigenwert des reduzierten Systems ist $\lambda_r = -1 < 0$ (stabil). Da $\podbasis_1$ exakt ein Eigenvektor von $\mat{A}$ ist, betr\"agt das volle Residuum bei $z = 1, u = 0$: $\res_{\mathrm{FOM}} = \podbasis_1(A_1\cdot 1) - \mat{A}\podbasis_1 = -\podbasis_1 - (-\podbasis_1) = \zero$.
+Der Eigenwert des reduzierten Systems ist $\lambda_r = -1 < 0$ (stabil). Da $\podbasis_1$ exakt ein Eigenvektor von $\mat{A}$ ist, betr\"agt das volle Residuum bei $z = 1, u = 0$ identisch null:\nopagebreak
+\[
+  \res_{\mathrm{FOM}} = \podbasis_1(A_1\cdot 1) - \mat{A}\podbasis_1 = -\podbasis_1 - (-\podbasis_1) = \zero.
+\]
 
 \subsection*{L\"osung zu \aufgref{ex:III_10_3} (PBH-Test und station\"ares Kalman-Filter)}
 \label{sol:III_10_3}

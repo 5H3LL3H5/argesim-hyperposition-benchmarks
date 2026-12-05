@@ -129,10 +129,12 @@ Deutlich effizienter arbeiten \emph{eingebettete Runge-Kutta-Paare} $p(\hat{p})$
 \end{equation}
 Subtrahieren wir beide Ergebnisse, f\"allt der exakte Zustand $\statevec{y}(t_n+\hstep)$ heraus und die Differenz
 \begin{equation}
-  \statevec{\delta}_{n+1} = \statevec{y}_{n+1} - \hat{\statevec{y}}_{n+1}
-  = \hstep \sum_{i=1}^s (b_i - \hat{b}_i)\,\statevec{k}_i
-  = \bigl(\statevec{y}(t_n+\hstep) - \hat{\statevec{y}}_{n+1}\bigr) - \bigl(\statevec{y}(t_n+\hstep) - \statevec{y}_{n+1}\bigr)
-  = \bigO(\hstep^{\hat{p}+1})
+  \begin{aligned}
+    \statevec{\delta}_{n+1} &= \statevec{y}_{n+1} - \hat{\statevec{y}}_{n+1}
+    = \hstep \sum_{i=1}^s (b_i - \hat{b}_i)\,\statevec{k}_i \\
+    &= \bigl(\statevec{y}(t_n+\hstep) - \hat{\statevec{y}}_{n+1}\bigr) - \bigl(\statevec{y}(t_n+\hstep) - \statevec{y}_{n+1}\bigr)
+    = \bigO(\hstep^{\hat{p}+1})
+  \end{aligned}
   \label{eq:I_6_delta}
 \end{equation}
 sch\"atzt den f\"uhrenden lokalen Fehler des Verfahrens niedrigerer Ordnung $\hat{p}$. Bei der sogenannten \emph{lokalen Extrapolation} wird dennoch der genauere Wert $\statevec{y}_{n+1}$ (Ordnung $p$) als neuer Startpunkt weitergef\"uhrt, da er bei hinreichend glatter L\"osung um eine Ordnung $\hstep$ genauer ist als die Fehlerschranke selbst.
@@ -299,7 +301,7 @@ Bei exakten Randdaten gilt f\"ur den maximalen Interpolationsrest einer viermal 
 
 % =============================================================================
 \FloatBarrier
-\needspace{5\baselineskip}
+\needspace{12\baselineskip}
 \section{Durchgerechnete Zahlenbeispiele}
 \label{sec:I_6_beispiele}
 % =============================================================================
@@ -382,8 +384,11 @@ Die exakte Bruchrechnung liefert $0{,}455544526\ldots\,\unit{m/s}$ auf besser al
           Setze $\statevec{k}_{\mathrm{end}} \leftarrow \statevec{k}_s$ (falls FSAL) bzw.\ $\statevec{k}_{\mathrm{end}} \leftarrow \statevec{f}(t, \statevec{y})$ (falls nicht-FSAL), protokolliere $(t_{\mathrm{alt}}, \hstep, \statevec{y}_{\mathrm{alt}}, \statevec{y}, \statevec{k}_1, \statevec{k}_{\mathrm{end}})$ f\"ur dichte Ausgabe und \"ubernimm $\statevec{k}_1 \leftarrow \statevec{k}_{\mathrm{end}}$.
           Aktualisiere $\hstep$ nach PI-Regel~\eqref{eq:I_6_pi_controller} und $E_{\mathrm{alt}} \leftarrow \max(E, 10^{-14})$.
     \needspace{4\baselineskip}
-    \item \textbf{Sonst ($E > 1$, Schritt abgelehnt):}
-          Erh\"ohe Ablehnungsz\"ahler $n_{\mathrm{rej}} \leftarrow n_{\mathrm{rej}} + 1$; belasse $t, \statevec{y}, \statevec{k}_1, E_{\mathrm{alt}}$ unver\"andert und verkleinere \mbox{$\hstep \leftarrow \hstep \cdot \max\bigl(0{,}2,\; \min\bigl(0{,}9,\; 0{,}9\,E^{-1/q}\bigr)\bigr)$}.
+    \item \textbf{Sonst (\mbox{$E > 1$}, Schritt abgelehnt):}\\
+          Erh\"ohe Ablehnungsz\"ahler $n_{\mathrm{rej}} \leftarrow n_{\mathrm{rej}} + 1$; belasse $t, \statevec{y}, \statevec{k}_1, E_{\mathrm{alt}}$ unver\"andert und verkleinere:\nopagebreak
+          \[
+            \hstep \leftarrow \hstep \cdot \max\bigl(0{,}2,\; \min\bigl(0{,}9,\; 0{,}9\,E^{-1/q}\bigr)\bigr).
+          \]
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
@@ -433,17 +438,17 @@ Das eigenst\"andige Laborexperiment liegt unter \texttt{\mbox{labs}/\allowbreak\
 
 Am normierten Abklingmodell $\tdot{y} = -y$, $y(0) = 1$ auf $[0, 1]\,\unit{s}$ mit Anfangsschritt $\hstep_0 = 0{,}8\,\unit{s}$, $\atol = 10^{-9}$ und $\rtol = 10^{-6}$ ergeben sich sowohl f\"ur das PI-gesteuerte Laborskript (\texttt{rk\_adaptiv.py}) als auch f\"ur den I-gesteuerten Paketl\"oser aus Listing~6.1 (\texttt{argesim\_benchmarks.solvers}) folgende reproduzierbare Messwerte:
 \begin{center}
-{\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrr@{}}
+{\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}llrr>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Implementierung} & \textbf{Verfahren} & \textbf{Akzeptiert} & \textbf{Verworfen} & \textbf{Endfehler $\abs{y_N - \mathrm{e}^{-1}}$} & \textbf{Budget / Hermite} \\
+\textbf{Implementierung} & \textbf{Verfahren} & \textbf{Akz.} & \textbf{Verw.} & \textbf{Endfehler $\abs{y_N - \mathrm{e}^{-1}}$} & \textbf{Budget / Hermite} \\
 \midrule
 \texttt{rk\_adaptiv.py} (PI) & \texttt{BS3(2)} & $38$ & $2$ & $\scinum{3{,}167}{-7}$ & Budget $\scinum{8{,}419}{-7}$ \\
 \texttt{rk\_adaptiv.py} (PI) & \texttt{DP5(4)} & $5$  & $1$ & $\scinum{5{,}890}{-8}$ & Budget $\scinum{6{,}744}{-7}$ \\
 \texttt{argesim\_benchmarks} (I) & \texttt{rk23} & $31$ & $2$ & $\scinum{5{,}704}{-7}$ & $100$ RHS-Aufrufe \\
 \texttt{argesim\_benchmarks} (I) & \texttt{rk45} & $5$  & $1$ & $\scinum{8{,}717}{-8}$ & Hermite $\scinum{5{,}650}{-6}$ \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}}
 \end{center}
 Der Unterschied bei \texttt{BS3(2)}/$38$ vs.\ \texttt{rk23}/$31$ erkl\"art sich exakt aus der Reglerstruktur: Der reine I-Regler (\glref{eq:I_6_i_controller}) vergr\"o{\ss}ert bzw.\ h\"alt die Schrittweite direkt entlang $E^{-1/3}$, w\"ahrend der ged\"ampfte PI-Regler (\glref{eq:I_6_pi_controller}) konservativer hochl\"auft und daher $7$ Schritte mehr bei entsprechend kleinerem Endfehler ben\"otigt. Die unabh\"angige Gegenprobe in \texttt{rk\_adaptiv.py} summiert die f\"uhrenden lokalen Taylor-Reste \"uber alle akzeptierten Schritte: Da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$, gilt f\"ur \texttt{BS3(2)} das globale Fehlerbudget $\sum_n \hstep_n^4 / 24$; f\"ur \texttt{DP5(4)} gilt entsprechend $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$, sodass $\sum_n \hstep_n^6 / 600$ den Gesamtfehler sicher nach oben absch\"atzt. Zus\"atzlich pr\"uft das Skript an jeder Schrittmitte die kubische Hermite-Ausgabe gegen $\mathrm{e}^{-(t_n + \hstep_n/2)}$ inklusive des Restglieds $\hstep_n^4/384$ sowie das rationale Airy-Intervall des Pr\"ufwagens aus \bspref{bsp:I_6_riccati}.
 

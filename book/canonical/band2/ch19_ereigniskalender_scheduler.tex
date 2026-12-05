@@ -65,6 +65,7 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
   \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \subsection{Bin\"arer Heap mit versionierten Tombstones (\texttt{BinaryHeapCalendar})}
 
 Der klassische bin\"are Min-Heap speichert Knoten in einem kompakten Array (Index des linken Kinds $2i + 1$, rechtes Kind $2i + 2$, Elternknoten $\lfloor(i-1)/2\rfloor$). Da die Standardbibliothek (\texttt{heapq} in Python, \texttt{std::priority\_queue} in C++) kein L\"oschen an beliebiger Position unterst\"utzt, nutzt \texttt{BinaryHeapCalendar} \emph{Lazy Tombstone Cancellation}: Jedes Handle \texttt{entry} tr\"agt einen Versionsz\"ahler $\calver$. Beim Stornieren wird \texttt{entry.cancelled = True} gesetzt; beim Umplanen wird $\calver \leftarrow \calver + 1$ inkrementiert und ein neuer \texttt{\_Slot} eingereiht. Beim \texttt{peek}/\texttt{pop} \"uberspringt \texttt{\_skip\_stale} abgelaufene K\"opfe ($\calver_{\mathrm{slot}} \neq \calver_{\mathrm{entry}}$). Sinkt das Verh\"altnis lebender zu gespeicherten Slots unter $1/2$ ($M > \max(64,\, 2N + 32)$), baut \texttt{heapify} den Heap in $O(M)$ neu auf, was \"uber die ausl\"osenden Stornierungen zu $O(1)$ pro Operation amortisiert wird.
@@ -102,7 +103,7 @@ Unter einem positiven endlichen mittleren Priorit\"atszuwachs \emph{und beschr\"
 
 Der \textbf{\texttt{BucketCalendar}} verzichtet auf zyklisches Wrap-Around und teilt ein bekanntes Simulationsfenster $[t_{\mathrm{start}},\, t_{\mathrm{start}} + \nbuckets\calwidth)$ in $\nbuckets$ feste F\"acher; Ereignisse vor oder nach dem Fenster landen in einem \texttt{underflow}- bzw.\ \texttt{overflow}-Min-Heap. Dies ist besonders schnell, wenn der Zeithorizont (wie in einem begrenzten PDES-Fenster) vorab bekannt ist.
 
-Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gruppiert nach Epochen-IDs in einem oberen Heap, w\"ahrend der zweistufige \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_benchmarks/qss\_pdes\_calendar.py} die Ereignisse auf $P$ Modellpartitionen aufteilt: Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$, w\"ahrend ein versioniertes oberes Verzeichnis genau ein g\"ultiges Minimum je aktiver Partition f\"uhrt. \"Andert ein lokales Ereignis in \texttt{PartitionedCalendar} das Partitionsminimum nicht, entf\"allt jeder Zugriff auf das Verzeichnis; andernfalls betragen die Verzeichniskosten amortisiert $O(k\log(2+P))$ f\"ur $k$ ge\"anderte Minima (exklusive gestaffelter Stale-Verzeichnis-Pops/Rebuilds).
+Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gruppiert nach Epochen-IDs in einem oberen Heap, w\"ahrend der zweistufige \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak qss\_\allowbreak pdes\_\allowbreak calendar.py} die Ereignisse auf $P$ Modellpartitionen aufteilt: Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$, w\"ahrend ein versioniertes oberes Verzeichnis genau ein g\"ultiges Minimum je aktiver Partition f\"uhrt. \"Andert ein lokales Ereignis in \texttt{PartitionedCalendar} das Partitionsminimum nicht, entf\"allt jeder Zugriff auf das Verzeichnis; andernfalls betragen die Verzeichniskosten amortisiert $O(k\log(2+P))$ f\"ur $k$ ge\"anderte Minima (exklusive gestaffelter Stale-Verzeichnis-Pops/Rebuilds).
 
 % =============================================================================
 \section{Geometrische Anschauung und Laufzeitvergleich}
@@ -111,10 +112,12 @@ Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gr
 
 \bookfigure[0.96]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Cache-Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring mit Epochenpr\"ufung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}{fig:II_09_schedulers_v11}
 
-\bookfigure[0.96]{../../figures/band2/fig_II_09_event_calendars.pdf}{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}{fig:II_09}
-
 \abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($24{,}49\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}954\;\mathrm{M\,Ops/s}$ ($7\,953\,695\;\mathrm{Ops/s}$) und lediglich $5732\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
 
+\bookfigure[0.96]{../../figures/band2/fig_II_09_event_calendars.pdf}{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}{fig:II_09}
+
+\FloatBarrier
+\needspace{12\baselineskip}
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele von Hand}
 \label{sec:II_9_beispiele}
@@ -180,8 +183,8 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
   \item \textbf{\texttt{push(e)}:} Liegt $t_e \ge \mathrm{top\_start}$, h\"ange $e$ in $O(1)$ an \texttt{Top} an. Sonst suche die erste Sprosse $r$ mit $t_e \ge r.\mathrm{start}$ und Bucket-Index $b \ge r.\mathrm{cur}$ und schiebe $e$ dort ein; liegt $t_e$ vor allen Sprossen, f\"uge in \texttt{Bottom} ein (und spalte \texttt{Bottom} bei Gr\"o{\ss}e $\ge 2\,\mathrm{threshold}$ in eine neue Untersprosse bzw.\ nach \texttt{Top}).
   \item \textbf{\texttt{\_refill\_bottom()} bei leerem \texttt{Bottom}:} Solange \texttt{Rungs} nicht leer ist, nimm den n\"achsten nichtleeren Bucket $B$ der obersten Sprosse (und verwerfe Tombstones):
   \begin{enumerate}
-    \item Ist $\abs{B} \le \mathrm{threshold}$ oder $\abs{\mathrm{Rungs}} \ge R_{\max}$, wende \texttt{heapify(B)} an und setze $\texttt{Bottom} \leftarrow B$.
-    \item Sonst bilde eine neue Untersprosse mit $[\mathrm{lo}, \mathrm{hi}] = [\min B, \max B]$, $\nbuckets = \max(4, \min(\nbuckets_{\max}, \abs{B}))$ und $\calwidth = (\mathrm{hi} - \mathrm{lo})/(\nbuckets - 1)$, verteile $B$ darauf und iteriere.
+    \item Ist $\abs{B} \le \mathrm{threshold}$ oder $\abs{\mathrm{Rungs}} \ge R_{\max}$, wende \texttt{heapify(B)} an und setze \mbox{$\texttt{Bottom} \leftarrow B$}.
+    \item Sonst bilde eine neue Untersprosse:\\ $[\mathrm{lo}, \mathrm{hi}] = [\min B, \max B]$, $\nbuckets = \max(4, \min(\nbuckets_{\max}, \abs{B}))$ und $\calwidth = (\mathrm{hi} - \mathrm{lo})/(\nbuckets - 1)$, verteile $B$ darauf und iteriere.
   \end{enumerate}
   \item \textbf{Promotion aus \texttt{Top}:} Ist \texttt{Rungs} ersch\"opft, \"uberf\"uhre alle lebenden Eintr\"age aus \texttt{Top} bei $\abs{\mathrm{Top}} \le \mathrm{threshold}$ direkt in \texttt{Bottom}, sonst erzeuge daraus die erste Sprosse und setze $\mathrm{top\_start} \leftarrow \mathrm{lo} + \nbuckets\cdot\calwidth$.
 \end{enumerate}
@@ -299,9 +302,9 @@ Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heap
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
-  \item Warum ben\"otigt \texttt{BinaryHeapCalendar} eine periodische Kompaktifizierung, w\"ahrend \texttt{IndexedHeapCalendar} ohne sie auskommt?
+  \item Warum ben\"otigt \texttt{BinaryHeapCalendar} eine periodische Kompaktifizierung, w\"ahrend \mbox{\texttt{IndexedHeapCalendar}} ohne sie auskommt?
   \item Weshalb schneidet \texttt{DaryHeap4} in C++20 bei $20\,000$ Ereignissen schneller ab als \texttt{IndexedHeap} ($d=2$), obwohl pro Abstiegsstufe doppelt so viele Kind-Vergleiche anfallen?
-  \item Wie vermeidet die \texttt{LadderQueue} die $O(N)$-Resize-Einbr\"uche der klassischen \texttt{CalendarQueue}?
+  \item Wie vermeidet die \texttt{LadderQueue} die $O(N)$-Resize-Einbr\"uche der klassischen \mbox{\texttt{CalendarQueue}}?
   \item Wann sinkt der Verzeichnisaufwand eines zweistufigen \texttt{HierarchicalCalendar} bei einem lokalen Ereignis auf null?
 \end{enumerate}
 
@@ -344,7 +347,7 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 Betrachten Sie ein Gitter mit $d = 10\,000$ Knoten, in dem jedes Ereignis im Mittel genau $5$ Nachbarn beeinflusst ($b = 1, u = 6, a = 5$).
 \begin{enumerate}[label=\alph*)]
   \item Vergleichen Sie die asymptotische Arbeit pro Ereignis gem\"a{\ss} \glref{eq:II_9_bag_cost} f\"ur (i) einen naiven linearen Kandidatenscan ($\Theta(d)$), (ii) einen sp\"arlichen \texttt{IndexedHeapCalendar} und (iii) eine zweistufige Partitionierung in $P = 100$ Teilgebiete (Annahme: $5/6$ aller Nachbarn liegen in derselben Partition und \"andern das dortige Minimum in $20\,\%$ der F\"alle).
-  \item Erkl\"aren Sie anhand der gemessenen M3-Zahlen aus \abschnref{sec:II_9_labor}, warum \texttt{HierarchicalCalendar} bei rein zuf\"alligen Einzel-Pushes/Pops in Python langsamer als \texttt{LadderQueue} war, obwohl er asymptotisch bei lokalen Partitionen skaliert.
+  \item Erkl\"aren Sie anhand der gemessenen M3-Zahlen aus \abschnref{sec:II_9_labor}, warum \mbox{\texttt{HierarchicalCalendar}} bei rein zuf\"alligen Einzel-Pushes/Pops in Python langsamer als \mbox{\texttt{LadderQueue}} war, obwohl er asymptotisch bei lokalen Partitionen skaliert.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_9_4}
 \end{aufgabe}

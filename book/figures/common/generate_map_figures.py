@@ -120,7 +120,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         figure_id="fig_LB_01_map",
         traceability_id="m9:fig:LB_01_map",
         title_de="LB-01: Feder-Masse-D\u00e4mpfer (Lineare Schwingung & Energie)",
-        subtitle_de="Mechanischer Oszillator | CP1-A / CP2-1 | Zustandsvektor y = (q, v)^T",
+        subtitle_de="Mechanischer Oszillator | CP1-A / CP2-1 | Zustandsvektor $y = (q, v)^T$",
         related_equation="eq:I_2_oscillator_ode",
         band1_anchors="Kap. I.2, I.4, I.5, I.6 (Folgefaden)",
         band1_cards=(
@@ -173,7 +173,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band3_cards=(
             ("11 Experimente & Labore", "CLI run C21 rlc-diode (149 Schalter / 500 us), qss_pruefung."),
             ("12-13 Vergleich & Deutung", "Explizite Reduktion bricht an Falte (0,280 V); IDAS/Radau stabil."),
-            ("14 Anwendung", "Leistungselektronik (C03 Klasse-E, 10^8 R-Kontrast) & Schaltnetze."),
+            ("14 Anwendung", "Leistungselektronik (C03 Klasse-E, $10^8$ R-Kontrast) & Schaltnetze."),
         ),
         transition_12="DAE",
         transition_23="Takt",
@@ -206,7 +206,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         ),
         band3_anchors="Kap. III.1, III.2, III.9, III.12, Anh. B.2",
         band3_cards=(
-            ("11 Experimente & Labore", "CLI run C01 A/B/C (L_loss = 10^2..10^4), labs/core_bachelor."),
+            ("11 Experimente & Labore", "CLI run C01 A/B/C (L_loss = $10^2$..$10^4$), labs/core_bachelor."),
             ("12-13 Vergleich & Deutung", "RK45-Schrittexplosion vs implizite L\u00f6ser; schnelle Mode begrenzt h."),
             ("14 Anwendung", "Steife Reaktionskinetik, Pharmakokinetik (C15) & Identifikation."),
         ),
@@ -214,7 +214,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         transition_23="Skala",
         variants_note=(
             "Varianten: I.2 Didaktisches 2-Spezies-Isomer-Modell (a,b -> s,d, k=499,5, gamma=1) vs "
-            "C01 3-Spezies-Lithium-Cluster (k_r=1, k_f=0,1, L_loss in [10^2, 10^4], P=0 bzw. 10^4)."
+            "C01 3-Spezies-Lithium-Cluster (k_r=1, k_f=0,1, L_loss in [$10^2$, $10^4$], P=0 bzw. $10^4$)."
         ),
         description_ascii="Cross-volume 14-stage learning map for LB-03 Chemische Reaktionssysteme C01",
         input_data_paths="docs/quality/didactic_excellence/leitbeispiele/LB-03.json",
@@ -231,7 +231,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band1_cards=(
             ("1-2 Ph\u00e4nomen & Skizze", "1m-Pendel (5 vs 60 deg, +6,8 %); DAE-Drift; Stift bei phi_p=-pi/12."),
             ("3-4 Annahmen & Gesetze", "Punktmasse, starres Seil; Drehimpuls, Zwang g=0, v=L*omega stetig."),
-            ("5-6 Modell & Analysis", "Elliptisches Integral K(mu); Index-3-DAE; Sprung omega^+=(10/3)omega^-."),
+            ("5-6 Modell & Analysis", "Elliptisches Integral K(mu); Index-3-DAE; Sprung $\\omega^+=(10/3)\\omega^-$."),
         ),
         band2_anchors="Kap. II.4, II.5",
         band2_cards=(
@@ -336,7 +336,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band1_cards=(
             ("1-2 Ph\u00e4nomen & Skizze", "Abk\u00fchlsensor, Metallstab & 2D-Grundwasserfahne mit Brunnen (5,0) m."),
             ("3-4 Annahmen & Gesetze", "Fourier- & Fick-Gesetz, Advektion-Dispersion, FVM-Flussbilanz."),
-            ("5-6 Modell & Analysis", "1D-MOL (~N^2), Green-Kern (45021,6 mg/m^3), Pe_h<=2 & Peaceman-r_e."),
+            ("5-6 Modell & Analysis", "1D-MOL (~$N^2$), Green-Kern (45021,6 mg/$\\mathrm{m}^3$), Pe_h<=2 & Peaceman-r_e."),
         ),
         band2_anchors="Kap. II.3, II.10, II.11",
         band2_cards=(
@@ -369,7 +369,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         related_equation="eq:III_5_lbm_bgk",
         band1_anchors="Kap. I.1, I.10",
         band1_cards=(
-            ("1-2 Ph\u00e4nomen & Skizze", "Wirbelbildung in [0,1]^2 bei Deckelzug U0=0,1; D/W/F & D2Q9-Stern."),
+            ("1-2 Ph\u00e4nomen & Skizze", "Wirbelbildung in $[0,1]^2$ bei Deckelzug U0=0,1; D/W/F & D2Q9-Stern."),
             ("3-4 Annahmen & Gesetze", "Schwach kompressibles BGK (Ma=0,173) vs inkompressible Navier-Stokes."),
             ("5-6 Modell & Analysis", "D2Q9-BGK + tau(Re), Vorticity-MOL, Hermite-Blend w(0)=w'(0)=0."),
         ),
@@ -377,7 +377,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band2_cards=(
             ("7-8 Methode & Algorithmus", "D2Q9, Gruppen-QSS1-4, DOP853, POD-24, AoS->SoA & OpenMP/MPI."),
             ("9 Software & Vertr\u00e4ge", "D2Q9- und Gruppen-QSS-Kerne."),
-            ("10 Verifikation", "Ghia (0,00961 bei 257^2), Masse exakt (BB), QSS4 vs DOP853 0,000391 %."),
+            ("10 Verifikation", "Ghia (0,00961 bei $257^2$), Masse exakt (BB), QSS4 vs DOP853 0,000391 %."),
         ),
         band3_anchors="Kap. III.5, III.6, III.8, III.9, III.10, III.12",
         band3_cards=(
@@ -485,7 +485,7 @@ def _draw_box(
 
 
 def render_learning_map(spec: MapSpec) -> dict[str, Any]:
-    width_in, height_in = apply_book_style(width_frac=1.0, aspect=0.77)
+    width_in, height_in = apply_book_style(width_frac=1.0, aspect=1.02)
     fig = plt.figure(figsize=(width_in, height_in))
     ax = fig.add_axes([0.004, 0.004, 0.992, 0.992])
     ax.set_xlim(0.0, 1.0)
@@ -496,9 +496,9 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     _draw_box(
         ax,
         0.008,
-        0.900,
+        0.908,
         0.984,
-        0.092,
+        0.084,
         facecolor=PALETTE["navy"],
         edgecolor=PALETTE["navy"],
         lw=1.0,
@@ -507,10 +507,10 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     )
     ax.text(
         0.020,
-        0.960,
+        0.964,
         spec.title_de,
         transform=ax.transAxes,
-        fontsize=9.6,
+        fontsize=10.5,
         fontweight="bold",
         color="white",
         ha="left",
@@ -519,10 +519,10 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     )
     ax.text(
         0.020,
-        0.922,
+        0.928,
         spec.subtitle_de,
         transform=ax.transAxes,
-        fontsize=7.4,
+        fontsize=8.2,
         color="#DCE7EE",
         ha="left",
         va="center",
@@ -569,7 +569,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         },
     )
 
-    col_top = 0.888
+    col_top = 0.896
     col_bottom = 0.258
     col_h = col_top - col_bottom
 
@@ -592,9 +592,9 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         _draw_box(
             ax,
             x0,
-            col_top - 0.078,
+            col_top - 0.074,
             w,
-            0.078,
+            0.074,
             facecolor=c,
             edgecolor=c,
             lw=1.0,
@@ -603,10 +603,10 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         )
         ax.text(
             x0 + w / 2.0,
-            col_top - 0.026,
+            col_top - 0.024,
             col["header"],
             transform=ax.transAxes,
-            fontsize=8.2,
+            fontsize=8.1,
             fontweight="bold",
             color="white",
             ha="center",
@@ -615,10 +615,10 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         )
         ax.text(
             x0 + w / 2.0,
-            col_top - 0.056,
+            col_top - 0.054,
             col["sub"],
             transform=ax.transAxes,
-            fontsize=6.6,
+            fontsize=7.1,
             color="#F5F8FA",
             ha="center",
             va="center",
@@ -626,8 +626,8 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         )
 
         # Anchor pill (2-line wrap if long)
-        anchor_y = col_top - 0.146
-        anchor_h = 0.058
+        anchor_y = col_top - 0.142
+        anchor_h = 0.060
         _draw_box(
             ax,
             x0 + 0.010,
@@ -640,13 +640,13 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             rounding=0.007,
             zorder=3,
         )
-        anchor_wrapped = textwrap.fill(col["anchors"], width=28)
+        anchor_wrapped = textwrap.fill(col["anchors"], width=25, break_long_words=False, break_on_hyphens=False)
         ax.text(
             x0 + w / 2.0,
             anchor_y + anchor_h / 2.0,
             anchor_wrapped,
             transform=ax.transAxes,
-            fontsize=6.5,
+            fontsize=7.2,
             fontweight="bold",
             color=col["text_color"],
             ha="center",
@@ -675,27 +675,27 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             )
             ax.text(
                 x0 + 0.018,
-                cy + card_h - 0.012,
+                cy + card_h - 0.011,
                 card_title,
                 transform=ax.transAxes,
-                fontsize=7.0,
+                fontsize=7.9,
                 fontweight="bold",
                 color=col["text_color"],
                 ha="left",
                 va="top",
                 zorder=4,
             )
-            wrapped = textwrap.fill(card_body, width=30)
+            wrapped = textwrap.fill(card_body, width=26, break_long_words=False, break_on_hyphens=False)
             ax.text(
                 x0 + 0.018,
-                cy + card_h - 0.041,
+                cy + card_h - 0.038,
                 wrapped,
                 transform=ax.transAxes,
-                fontsize=6.45,
+                fontsize=7.2,
                 color=PALETTE["ink"],
                 ha="left",
                 va="top",
-                linespacing=1.15,
+                linespacing=1.16,
                 zorder=4,
             )
 
@@ -733,7 +733,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             0.603,
             label,
             transform=ax.transAxes,
-            fontsize=5.8,
+            fontsize=6.5,
             fontweight="bold",
             color=PALETTE["navy"],
             ha="center",
@@ -745,9 +745,9 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     _draw_box(
         ax,
         0.008,
-        0.122,
+        0.130,
         0.984,
-        0.124,
+        0.118,
         facecolor="#F7F9FA",
         edgecolor="#C2CED4",
         lw=0.85,
@@ -756,10 +756,10 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     )
     ax.text(
         0.018,
-        0.226,
+        0.228,
         "14-Stufen-Lernprogression (durchg\u00e4ngiger Faden ohne Leerstellen):",
         transform=ax.transAxes,
-        fontsize=7.2,
+        fontsize=7.9,
         fontweight="bold",
         color=PALETTE["navy"],
         ha="left",
@@ -775,7 +775,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
     pill_gap = 0.0040
     n_pills = len(STAGES_14)
     pill_w = (1.0 - 2 * pill_margin - (n_pills - 1) * pill_gap) / n_pills
-    pill_y = 0.132
+    pill_y = 0.138
     pill_h = 0.072
     for idx, (num, label, band_key) in enumerate(STAGES_14):
         px = pill_margin + idx * (pill_w + pill_gap)
@@ -797,7 +797,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             pill_y + pill_h * 0.68,
             f"{num}",
             transform=ax.transAxes,
-            fontsize=7.2,
+            fontsize=8.0,
             fontweight="bold",
             color="white",
             ha="center",
@@ -809,7 +809,7 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
             pill_y + pill_h * 0.27,
             label,
             transform=ax.transAxes,
-            fontsize=6.15,
+            fontsize=6.8,
             color="#FFFFFF",
             ha="center",
             va="center",
@@ -822,20 +822,20 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         0.008,
         0.008,
         0.984,
-        0.104,
+        0.114,
         facecolor="#FAF4F8",
         edgecolor="#9F1239",
         lw=1.0,
         rounding=0.009,
         zorder=2,
     )
-    wrapped_variant = textwrap.fill(spec.variants_note, width=102)
+    wrapped_variant = textwrap.fill(spec.variants_note, width=88, break_long_words=False, break_on_hyphens=False)
     ax.text(
         0.018,
-        0.060,
+        0.065,
         wrapped_variant,
         transform=ax.transAxes,
-        fontsize=6.75,
+        fontsize=7.35,
         color=PALETTE["ink"],
         ha="left",
         va="center",

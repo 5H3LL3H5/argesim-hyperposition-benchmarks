@@ -62,6 +62,7 @@ F\"ur die zeitlich in acht Abschnitte zu je $1{,}25\unit{d}$ unterteilte Schadst
   \end{tabular}
 \end{table}
 
+\FloatBarrier
 \subsection{CP2: CPU-Laufzeiten, Speicher und Amortisation (\texttt{labs/cp2\_operatoren})}
 \label{subsec:appD_cp2_kosten}
 
@@ -73,8 +74,8 @@ F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Brea
   \caption{CP2-Operatorlaufzeiten, RSS-Speicher und Amortisationsschwellen auf der CPU.}
   \label{tab:appD_cp2_kosten}
   \scriptsize
-  \setlength{\tabcolsep}{1.8pt}
-  \begin{tabularx}{\linewidth}{@{}lrrrrrrrr>{\raggedleft\arraybackslash}X@{}}
+  \setlength{\tabcolsep}{1.5pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr>{\raggedleft\arraybackslash}p{2.1cm}@{}}
     \toprule
     \textbf{Var.} & \textbf{Saite Fit} & \textbf{Saite Abfr.} & \textbf{Kav.\ Fit} & \textbf{$65^2$} & \textbf{$421^2$} & \textbf{RSS} & \textbf{$N_{\min}(65^2)$} & \textbf{$N_{\min}(421^2)$} & \textbf{Anker / Fehlschl.} \\
      & [ms] & [ms] & [ms] & [ms] & [ms] & [MiB] & arithm. & arithm. & {\tiny($\mathrm{Re}=140$; $421^2$ o.\,A.)} \\
@@ -87,7 +88,7 @@ F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Brea
     \texttt{WLNO} & $17{,}87$ & $0{,}342$ & $40{,}75$ & $0{,}485$ & $37{,}200$ & $768$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{FMNO} & $18{,}86$ & $0{,}483$ & $31{,}81$ & $0{,}746$ & $25{,}446$ & $710$ & $12$ & $1$ & $2$ / $0$ \\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
   \begin{flushleft}
     \footnotesize $^*$Arithmetisch $N_{\min} = 1$; ohne Anker besteht \texttt{RNO} auf dem $421^2$-Gitter nur $1/2$ Pr\"ufungen ($\Score_{\max} = 1{,}006$). Ein kalibrierter Anker gen\"ugt im archivierten Ankerversuch (Spalte \enquote{Anker / Fehlschl.}: minimale Schusszahl bei $\mathrm{Re}=140$ bis zur Vollannahme; Fehlschl\"age bei $421^2$ ohne Anker).
   \end{flushleft}
@@ -200,10 +201,11 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
   \caption{Leckagefreier Multi-Seed-Vergleich auf dem gekoppelten Diffusionsproblem (\texttt{m4\_sciml\_operator\_study.json}, Mittelwert \"uber Seeds $2027$ und $73$).}
   \label{tab:appD_m4_diffusion}
   \scriptsize
-  \setlength{\tabcolsep}{2.2pt}
+  \setlength{\tabcolsep}{4.0pt}
   \begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
     \toprule
-    \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$ Rel-$L_2$} & \textbf{$25^2$ Transf.} & \textbf{OOD HighFreq} & \textbf{OOD Param} & \textbf{Train [s]} & \textbf{Abfr.\ [ms]} \\
+    \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$} & \textbf{$25^2$} & \textbf{OOD} & \textbf{OOD} & \textbf{Train} & \textbf{Abfr.} \\
+     & & \textbf{Rel-$L_2$} & \textbf{Transf.} & \textbf{HighFreq} & \textbf{Param} & \textbf{[s]} & \textbf{[ms]} \\
     \midrule
     \texttt{Classical-Strang-FD} & $0$ & $0{,}01276$ & $0{,}01287$ & $0{,}06313$ & --- & $0{,}00$ & $0{,}165$ \\
     \texttt{Classical-POD-Linear} & $132$ & $0{,}00750$ & --- & $1{,}00004$ & --- & $0{,}01$ & $0{,}005$ \\

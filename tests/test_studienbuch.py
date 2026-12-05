@@ -678,8 +678,73 @@ class TextbookTests(unittest.TestCase):
         self.assertIn("kossaifi2024tfno", app_f_txt)
         self.assertIn("cao2024lno", app_f_txt)
 
+    def test_w08_wave2_tex_regression_guards(self) -> None:
+        preamble_txt = (book.CANONICAL / "preamble.tex").read_text(encoding="ascii")
+        self.assertIn("HyphenChar=None", preamble_txt)
+        self.assertIn(r"\raggedbottom", preamble_txt)
+        self.assertIn(r"\setlength{\@fptop}{0pt}", preamble_txt)
+        self.assertIn(r"\newcommand{\doi}", preamble_txt)
+        self.assertIn("argesimlisting", preamble_txt)
+        self.assertIn("argesimcodewrap", preamble_txt)
 
-_BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|verbatim)\}")
+        ch02_txt = (
+            book.CANONICAL / "band1" / "ch02_phaenomene_zu_modellen.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"bei $s=10$", ch02_txt)
+
+        ch04_txt = (
+            book.CANONICAL / "band1" / "ch04_dynamische_systeme_zustandsraum.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"Zentrum (nicht-hyperbolisch) & stabil (linear)", ch04_txt)
+
+        ch09_txt = (
+            book.CANONICAL / "band1" / "ch09_hybride_systeme.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("inelastischen Prellball", ch09_txt)
+
+        ch19_txt = (
+            book.CANONICAL / "band2" / "ch19_ereigniskalender_scheduler.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(
+            r"argesim\_\allowbreak benchmarks/\allowbreak qss\_\allowbreak pdes\_\allowbreak calendar.py",
+            ch19_txt,
+        )
+
+        ch23_txt = (
+            book.CANONICAL / "band3" / "ch23_methodik_vergleichsstudien.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"& $\rtol$ & Fenster & $\atol$ \\", ch23_txt)
+        self.assertIn(r"auf $A$ erf\"ullt,}", ch23_txt)
+
+        ch30_txt = (
+            book.CANONICAL / "band3" / "ch30_neural_operators.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn(r"\begin{laborbox}[Rechenlabor (Fortsetzung):", ch30_txt)
+
+        ch31_txt = (
+            book.CANONICAL / "band3" / "ch31_fehler_ood_uq_hybrid.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn("(Forts.)", ch31_txt)
+
+        ch33_txt = (
+            book.CANONICAL / "band3" / "ch33_mpc_kranregelung_c13.tex"
+        ).read_text(encoding="ascii")
+        self.assertNotIn(".; station", ch33_txt)
+
+        gesamt_txt = (book.MASTERS / "gesamtausgabe.tex").read_text(encoding="ascii")
+        self.assertNotIn(r"\mbox{Regelung~(Band~III)}", gesamt_txt)
+
+        app_a_txt = (
+            book.CANONICAL / "appendices" / "appA_notation_glossar.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn("analytische Hamiltonsche Systeme", app_a_txt)
+        self.assertIn("inelastischen, dissipativ prellenden Ball", app_a_txt)
+
+        bib2_txt = (book.CANONICAL / "bib_band2.bib").read_text(encoding="ascii")
+        self.assertIn(r"{\mbox{with}}", bib2_txt)
+
+
+_BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|argesimlisting|verbatim)\}")
 _RULE_ONLY_RE = re.compile(
     r"^(?:\s|\\toprule|\\midrule|\\bottomrule|\\hline|\\cline\{[^}]*\}|"
     r"\\cmidrule(?:\([^)]*\))?\{[^}]*\}|\\addlinespace(?:\[[^\]]*\])?|"

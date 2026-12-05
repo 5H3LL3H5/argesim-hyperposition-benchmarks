@@ -161,7 +161,7 @@ Daraus liest man die lokale Geometrie um $\statevec{y}^\ast$ direkt ab (\tabref{
     $\Delta > 0,\; \tau^2 = 4\Delta,\; \tau \neq 0$ & reell, doppelt ($\lambda = \tau/2$) & entarteter Knoten & stabil ($\tau < 0$) / instabil ($\tau > 0$) \\
     $\Delta > 0,\; \tau < 0,\; \tau^2 < 4\Delta$ & komplex, $\operatorname{Re}(\lambda) < 0$ & stabiler Strudel & asymptotisch stabil \\
     $\Delta > 0,\; \tau > 0,\; \tau^2 < 4\Delta$ & komplex, $\operatorname{Re}(\lambda) > 0$ & instabiler Strudel & instabil \\
-    $\Delta > 0,\; \tau = 0$ & rein imagin\"ar $\pm\mathrm{i}\sqrt{\Delta}$ & Zentrum\\(nicht-hyperbolisch) & stabil (linear) \\
+    $\Delta > 0,\; \tau = 0$ & rein imagin\"ar $\pm\mathrm{i}\sqrt{\Delta}$ & Zentrum (nicht-hyperbolisch) & stabil (linear) \\
     $\Delta = 0$ & mind.\ ein $\lambda_i = 0$ & nicht-hyperbolischer Grenzfall & instabil ($\tau > 0$) / nichtlinear pr\"ufen \\
     \bottomrule
   \end{tabularx}
@@ -239,7 +239,7 @@ F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\uni
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_04_state_space_phase.pdf}
-  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$, Auslenkung $q\,[\unit{m}]$ gegen Geschwindigkeit $v\,[\unit{m/s}]$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
+  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$, Auslenkung $q$ $[\mathrm{m}]$ gegen Geschwindigkeit $v$ $[\mathrm{m/s}]$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
   \label{fig:I_04}
 \end{figure}
 
@@ -333,7 +333,7 @@ Die generische Python-Ordnungsreduktion inklusive Indextest steht in \texttt{\mb
 
 Das folgende Python-Skript implementiert den Zustandsreduktor aus \satzref{satz:I_4_ordnungsreduktion}, berechnet die zentrale Differenzen-Jacobi-Matrix sowie die $2\times 2$-Klassifikation f\"ur \bspref{bsp:I_4_pendel} und vergleicht das nichtlineare Pendel mit seiner Linearisierung \"uber \texttt{solve\_c07}.
 
-\begin{lstlisting}[language=Python,caption={Zustandsreduktion, Jacobi-Klassifikation und Modellvergleich am Pendel.}]
+\begin{argesimlisting}[language=Python]{Zustandsreduktion, Jacobi-Klassifikation und Modellvergleich am Pendel.}
 import math
 from argesim_benchmarks.models.c07_constrained_pendulum import (
     C07Parameters,
@@ -403,7 +403,7 @@ if __name__ == "__main__":
         )
         diff = abs(res_nl.final_state[0] - res_lin.final_state[0])
         print(f"phi0={deg:4.1f} deg: |phi_nl(10) - phi_lin(10)| = {diff:.6e} rad")
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation: G\"ultigkeitsbereich der Linearisierung}
 \label{sec:I_4_experiment}
@@ -416,7 +416,7 @@ Um zu quantifizieren, bis zu welcher Auslenkung die lineare N\"aherung $\sin\var
   \label{tab:I_4_linearisierung}
   \begin{tabular}{@{}rrrr@{}}
     \toprule
-    \textbf{Startwinkel $\varphi_0$} & $\varphi_{\mathrm{nl}}(10\unit{s})$ [$\unit{rad}$] & $\varphi_{\mathrm{lin}}(10\unit{s})$ [$\unit{rad}$] & $\abs{\varphi_{\mathrm{nl}} - \varphi_{\mathrm{lin}}}$ [$\unit{rad}$] \\
+    \textbf{Startwinkel $\varphi_0$} & $\varphi_{\mathrm{nl}}(10\unit{s})$ $[\mathrm{rad}]$ & $\varphi_{\mathrm{lin}}(10\unit{s})$ $[\mathrm{rad}]$ & $\abs{\varphi_{\mathrm{nl}} - \varphi_{\mathrm{lin}}}$ $[\mathrm{rad}]$ \\
     \midrule
     $5^\circ$ ($0{,}08727\unit{rad}$) & $0{,}032391$ & $0{,}032427$ & $3{,}66\cdot 10^{-5}$ \\
     $30^\circ$ ($0{,}52360\unit{rad}$) & $0{,}181637$ & $0{,}194563$ & $1{,}29\cdot 10^{-2}$ \\

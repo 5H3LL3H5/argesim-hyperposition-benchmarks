@@ -18,12 +18,12 @@ on:
   workflow_dispatch:
     inputs:
       base_sha:
-        description: Optional base commit SHA (defaults to last_reviewed_revision or event base)
+        description: Optional full base commit SHA (defaults to last_reviewed_revision or event base)
         type: string
         required: false
         default: ''
       head_sha:
-        description: Optional head commit SHA (defaults to current GITHUB_SHA)
+        description: Optional full head commit SHA (defaults to current GITHUB_SHA)
         type: string
         required: false
         default: ''
@@ -39,11 +39,40 @@ jobs:
   didactic-delta-hosted:
     runs-on: ubuntu-24.04
     steps:
+      - name: Resolve immutable review commits
+        id: review-refs
+        shell: bash
+        env:
+          INPUT_HEAD_SHA: ${{ inputs.head_sha }}
+          INPUT_BASE_SHA: ${{ inputs.base_sha }}
+        run: |
+          head_sha="${INPUT_HEAD_SHA:-$GITHUB_SHA}"
+          if [[ ! "$head_sha" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "W09 requires a full 40-digit hexadecimal head commit SHA." >&2
+            exit 1
+          fi
+          if [[ -n "$INPUT_BASE_SHA" && ( ! "$INPUT_BASE_SHA" =~ ^[0-9a-fA-F]{40}$ || "$INPUT_BASE_SHA" =~ ^0+$ ) ]]; then
+            echo "W09 requires a full 40-digit hexadecimal base commit SHA when supplied." >&2
+            exit 1
+          fi
+          printf 'head_sha=%s\n' "${head_sha,,}" >> "$GITHUB_OUTPUT"
+
       - name: Check out repository with history for W09 diff
         uses: actions/checkout@v4
         with:
+          ref: ${{ steps.review-refs.outputs.head_sha }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Verify checked-out HEAD before running repository code
+        env:
+          EXPECTED_HEAD_SHA: ${{ steps.review-refs.outputs.head_sha }}
+        run: |
+          checked_out_head="$(git rev-parse --verify HEAD)"
+          if [[ "$checked_out_head" != "$EXPECTED_HEAD_SHA" ]]; then
+            echo "W09 checkout does not match the requested head commit." >&2
+            exit 1
+          fi
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -71,10 +100,10 @@ jobs:
       - name: Validate execution_plan.yaml strict YAML and DAG
         run: python tools/review_workflows/project_control.py validate-dag --json
 
-      - name: Run W09 delta impact analysis and bounded unit tests
+      - name: Run W09 delta impact analysis
         env:
           INPUT_BASE_SHA: ${{ inputs.base_sha }}
-          INPUT_HEAD_SHA: ${{ inputs.head_sha }}
+          EXPECTED_HEAD_SHA: ${{ steps.review-refs.outputs.head_sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
@@ -85,7 +114,12 @@ jobs:
           import sys
           from pathlib import Path
 
-          head_sha = os.environ.get("INPUT_HEAD_SHA", "").strip() or os.environ["GITHUB_SHA"]
+          head_sha = os.environ["EXPECTED_HEAD_SHA"]
+          checked_out_head = subprocess.check_output(
+              ["git", "rev-parse", "--verify", "HEAD"], text=True
+          ).strip()
+          if checked_out_head != head_sha:
+              raise SystemExit("W09 checkout does not match the requested head commit.")
           base_sha = os.environ.get("INPUT_BASE_SHA", "").strip()
           marker = Path("docs/quality/didactic_excellence/runs/w09_last_reviewed.json")
           if not base_sha and marker.is_file():
@@ -117,6 +151,8 @@ jobs:
           ]
           proc = subprocess.run(cmd, check=True, text=True, capture_output=True)
           report = json.loads(proc.stdout)
+          if report.get("head_commit") != checked_out_head:
+              raise SystemExit("W09 impact report does not match the checked-out head commit.")
 
           heavy_needed = bool(
               report.get("applicable_roles")
@@ -125,7 +161,8 @@ jobs:
           hosted_status = {
               "schema_version": "1.0",
               "base_commit": report.get("base_commit"),
-              "head_commit": report.get("head_commit"),
+              "head_commit": head_sha,
+              "checked_out_head_commit": checked_out_head,
               "review_status": report.get("review_status"),
               "local_heavy_or_agy_workloads": "resource_deferred" if heavy_needed else "not_required",
               "deferred_workflows": [
@@ -145,7 +182,14 @@ jobs:
           PY
 
       - name: Run bounded workflow, resource controller, and project-control tests
+        env:
+          EXPECTED_HEAD_SHA: ${{ steps.review-refs.outputs.head_sha }}
         run: |
+          checked_out_head="$(git rev-parse --verify HEAD)"
+          if [[ "$checked_out_head" != "$EXPECTED_HEAD_SHA" ]]; then
+            echo "W09 test checkout does not match the requested head commit." >&2
+            exit 1
+          fi
           python -m unittest \
             tests.test_resource_controller \
             tests.test_project_control \

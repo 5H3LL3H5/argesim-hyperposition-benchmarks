@@ -34,7 +34,7 @@ Die neun reinen bzw.~agentenbasierten DES-Systeme gliedern sich in vier Struktur
 \begin{enumerate}
   \item \textbf{Endliche Fertigungs- und Warteschlangennetze (C02, C20, C22)}:
   \begin{itemize}
-    \item \textbf{C02 (Flexible Montagelinie)}: Acht Arbeitsstationen sind \"uber kapazit\"atsbeschr\"ankte F\"orderb\"ander und Umsetzer ringf\"ormig gekoppelt. Bei Palettensweeps mit \mbox{$10\text{--}36$}~Paletten steigt zun\"achst der Durchsatz bis zur S\"attigung, bevor ab \"Uberf\"ullung zyklische Blockaden (Deadlocks) entstehen, weil jede besetzte Station auf einen freien Platz im Nachfolgerpuffer wartet. In historischen Werkzeugvergleichen (CSIM vs.~SimEvents) treten genau bei $13$, $14$ und $25$~Paletten elf signifikante Abweichungen auf, sobald gleichzeitige Freigabe und Aufnahme ungleich aufgel\"ost werden.
+    \item \textbf{C02 (Flexible Montagelinie)}: Acht Arbeitsstationen sind \"uber kapazit\"atsbeschr\"ankte F\"orderb\"ander und Umsetzer ringf\"ormig gekoppelt. Bei Sweeps \"uber \mbox{$10\text{--}36$}~Paletten steigt zun\"achst der Durchsatz bis zur S\"attigung, bevor ab \"Uberf\"ullung zyklische Blockaden (Deadlocks) entstehen, weil jede besetzte Station auf einen freien Platz im Nachfolgerpuffer wartet. In historischen Werkzeugvergleichen (CSIM vs.~SimEvents) treten genau bei $13$, $14$ und $25$~Paletten elf signifikante Abweichungen auf, sobald gleichzeitige Freigabe und Aufnahme ungleich aufgel\"ost werden.
     \item \textbf{C20 (Komplexe Produktion)}: F\"unf Stationen f\"uhren sechs Operationen unter drei Auftragsb\"uchern aus ($360$~Konfigurationsl\"aufe). Durch \texttt{HyperTime}-Ablaufsteuerung (\texttt{C20Flow}) bleiben Werkst\"uck-Erhaltungss\"atze inklusive Nacharbeitsschleifen exakt gewahrt.
     \item \textbf{C22 (Nicht-Standard-Warteschlangen)}: Vier Politiken -- \emph{basic}, \emph{jockeying} (Spurwechsel bei K\"urzungsdifferenz zwischen parallelen Schlangen), \emph{reneging} (ungeduldige Abbr\"uche nach Wartezeitlimit) und \emph{classing} (Priorit\"atsklassen) -- werden einheitlich auf einem DEVS-\texttt{AtomicModel} mit \texttt{HyperTime} abgebildet, sodass abgeleitete L\"angenpr\"ufungen stets nach prim\"aren Ankunfts- und Abfertigungsereignissen stattfinden.
   \end{itemize}
@@ -82,20 +82,24 @@ F\"ur asymptotische Stabilit\"at muss der diskrete Pol im Betrag unter~$1$ bleib
 F\"ur hybride und stochastische DES-Benchmarks sichern drei algorithmische Werkzeuge Reproduzierbarkeit:
 \begin{enumerate}
   \item \textbf{Deterministische \texttt{HyperTime}-Warteschlange}: Die Zeitpaare $(t, m)$ und der vollst\"andige Heap-Schl\"ussel $(t, m, \text{prio}, \text{seq})$ ordnen gleichzeitige Zustands\"uberg\"ange in C08, C10, C20 und C22 eindeutig, sodass Plattformwechsel keine Spurverschiebungen ausl\"osen.
-  \item \textbf{Konservative Erhaltungspr\"ufung in Netzen (C02, C14, C20)}: Zu jedem Zeitpunkt muss gelten
+  \needspace{6\baselineskip}
+  \item \textbf{Konservative Erhaltungspr\"ufung in Netzen (C02, C14, C20)}: Zu jedem Zeitpunkt muss gelten\nopagebreak
+  {\setlength{\abovedisplayskip}{5pt plus 1pt}\setlength{\belowdisplayskip}{5pt plus 1pt}
   \[
     \text{Gesamtbestand} = \text{Startbestand} + \sum \text{Zug\"ange} - \sum \text{Abg\"ange},
-  \]
+  \]}%
   insbesondere getrennt nach Puffer-, Bearbeitungs-, Nacharbeits- und Transitmengen.
-  \item \textbf{Hoeffding- und Konfidenzschranke f\"ur Replikationen (C06, C16, C20)}: F\"ur $R$ unabh\"angige L\"aufe einer auf $[a, b]$ beschr\"ankten Zielgr\"o{\ss}e $Y$ garantiert die Hoeffding-Ungleichung
+  \needspace{7\baselineskip}
+  \item \textbf{Hoeffding- und Konfidenzschranke f\"ur Replikationen (C06, C16, C20)}: F\"ur $R$ unabh\"angige L\"aufe einer auf $[a, b]$ beschr\"ankten Zielgr\"o{\ss}e $Y$ garantiert die Hoeffding-Ungleichung\nopagebreak
+  {\setlength{\abovedisplayskip}{5pt plus 1pt}\setlength{\belowdisplayskip}{5pt plus 1pt}
   \begin{equation}
     \mathbb{P}\!\left(\abs{\bar{Y}_R - \mathbb{E}[Y]} \ge \varepsilon\right) \le 2 \exp\!\left(-\frac{2 R \varepsilon^2}{(b - a)^2}\right), \qquad
     R \ge \frac{(b - a)^2}{2 \varepsilon^2}\ln\!\left(\frac{2}{\delta}\right).
     \label{eq:III_3_hoeffding}
-  \end{equation}
+  \end{equation}}%
 \end{enumerate}
 
-\par\noindent\begin{minipage}{\linewidth}
+\needspace{16\baselineskip}
 \begin{algorithmus}[Deterministischer \texttt{HyperTime}-DES-Kern mit Tie-Break-Regel]
 \label{alg:III_3_hypertime_des}
 \begin{enumerate}
@@ -106,7 +110,6 @@ F\"ur hybride und stochastische DES-Benchmarks sichern drei algorithmische Werkz
   \item \textbf{Hybride Kopplung (C09)}: Periodische Abtastereignisse $(k T_{\text{ab}}, 0)$ lesen den kontinuierlichen Integratorzustand exakt am Gitterpunkt aus und aktualisieren die konstante Stellgr\"o{\ss}e f\"ur das n\"achste Intervall.
 \end{enumerate}
 \end{algorithmus}
-\end{minipage}\par
 
 % ----------------------------------------------------------------------------
 \subsection{Leitbeispiele~2 und~6: RLC-Shockley-Diode C21 und Sto{\ss}kaskade C12 in HyperTime}
@@ -121,16 +124,18 @@ Im hybriden Vergleichslauf verschmelzen die nichtlineare Elektrodynamik von \emp
 
 Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH- und Pulssteuerung des \textbf{Portalkrans C13} (Leitbeispiel~5) mit denselben diskreten Abtastvertr\"agen, bevor \kapref{ch:III_11} dessen geschlossene Offset-free-MPC-Regelung entwickelt.
 
+\bookfigure[0.96]{../../figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf}{Ereignisdiskrete Konflikt- und Abtastordnung (\kapref{ch:III_3}, \glref{eq:III_3_hypertime}, \glref{eq:III_3_c09_zoh}): \texttt{HyperTime}-Mikroschrittfolge $(t, m)$ mit Ressourcen-Wartegraph der speisenden Philosophen (C10) sowie C09-Tankpegel $h_1, h_2$ unter st\"uckweise konstanter ZOH-Stellspannung $u(t)$.}{fig:III_03_des_v11}
+
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Superdense-Zeit und Abtastung]{Geometrische Intuition: Superdense-Zeit, Konfliktgraphen und Abtaststabilit\"at}
 \label{sec:III_3_intuition}
 
 \abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Bei~C10 l\"asst sich diese Gleichzeitigkeit als gerichteter Ressourcen-Wartegraph \"uber $(t, m)$ denken: Nur solange der Mikroschritt $m$ Freigaben vor neuen Anforderungen anordnet, bleibt der Graph zyklenfrei. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
 
-\bookfigure[0.96]{../../figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf}{Ereignisdiskrete Konflikt- und Abtastordnung (\kapref{ch:III_3}, \glref{eq:III_3_hypertime}, \glref{eq:III_3_c09_zoh}): \texttt{HyperTime}-Mikroschrittfolge $(t, m)$ mit Ressourcen-Wartegraph der speisenden Philosophen (C10) sowie C09-Tankpegel $h_1, h_2$ unter st\"uckweise konstanter ZOH-Stellspannung $u(t)$.}{fig:III_03_des_v11}
-
 \bookfigure[0.96]{../../figures/band3/fig_III_03_argesim_des_hybrid.pdf}{Ereignisdiskrete und hybride Vergleichsergebnisse: C02: produktive L\"aufe auf geraden Palettenzahlen im dargestellten Sweep (oben links), C09 Fuzzy-Zweitankregelung (oben rechts), C10 Speisende Philosophen $P_0 \dots P_4$ (unten links) und C21 Dioden-Faltpunkt im hybriden DAE-Kontext (unten rechts).}{fig:III_03}
 
+\FloatBarrier
+\needspace{12\baselineskip}
 % ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_3_beispiele}
@@ -176,9 +181,10 @@ Die kleinste ganzzahlige Stichprobe ist $R = 119$. Bei $R = 100$ garantiert dies
 \section{Implementierung in Python}
 \label{sec:III_3_python}
 
-Das folgende Python-Skript implementiert den generischen, deterministischen \texttt{HyperTime}-Ereigniskalender (\texttt{HyperTimeScheduler}), wie er u.\,a.\ den C10- und C22-Modellen zugrunde liegt.
+Das folgende Python-Skript implementiert f\"ur die C10- und C22-Modelle den generischen, deterministischen \texttt{HyperTime}-Ereigniskalender (\texttt{HyperTimeScheduler}).\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Generischer deterministischer HyperTime-Event-Scheduler f\"ur C10/C22 in Python.}]
+\needspace{15\baselineskip}
+\begin{lstlisting}[language=Python,caption={Deterministischer HyperTime-Event-Scheduler f\"ur C10/C22 \mbox{in Python}.}]
 import heapq
 from dataclasses import dataclass, field
 from typing import Callable, List, Tuple
@@ -323,7 +329,8 @@ In C06 streut eine t\"agliche Aufenthaltskennzahl innerhalb $[20;\, 180]\,\text{
 \label{ex:III_3_5}
 \begin{enumerate}
   \item Begr\"unden Sie f\"ur eine Montagezelle~C02 mit $P = 25$ Paletten, weshalb ein Vertauschen zweier gleichzeitig zum Zeitpunkt $t^\ast$ stattfindender Ereignisse (Freigabe von Puffer~4 vs.\ Blockadeabfrage auf Station~5) einen dauerhaften Durchsatzsprung \mbox{hervorruft.} Nennen Sie eine konfliktfreie Ereignisreihenfolge f\"ur diesen Fall.
-  \item Zeigen Sie f\"ur zwei gekoppelte Torricelli-Tanks \glref{eq:III_3_c09_tanks} um einen station\"aren Arbeitspunkt mit $H_{1,0} \neq H_{2,0}$ und $H_{2,0} > 0$, wie sich die ZOH-Stabilit\"atsbedingung bei \"uber jedes Abtastintervall konstant gehaltenem P-Regler ergibt. Welche Parameter werden f\"ur einen Vergleich mit der Ein-Tank-Schranke ben\"otigt? \loesungsverweis{sol:III_3_5}
+  \item Zeigen Sie f\"ur zwei gekoppelte Torricelli-Tanks \glref{eq:III_3_c09_tanks} um einen station\"aren Arbeitspunkt mit $H_{1,0} \neq H_{2,0}$ und $H_{2,0} > 0$, wie sich die ZOH-Stabilit\"atsbedingung bei \"uber jedes Abtastintervall konstant gehaltenem P-Regler ergibt. Welche Parameter werden f\"ur einen Vergleich mit der Ein-Tank-Schranke ben\"otigt?
 \end{enumerate}
+\loesungsverweis{sol:III_3_5}
 \end{aufgabe}
 \end{uebungsblock}

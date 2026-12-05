@@ -11,9 +11,9 @@
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Vertragsgerechte Ausnahmen in \texttt{ivp.py}:}
   \begin{enumerate}
-    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \texttt{ValueError(\textquotedbl{}y0 must contain only finite values\textquotedbl{})} ab.
-    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \texttt{ValueError(\textquotedbl{}t\_bound must be greater than t0\textquotedbl{})} aus.
-    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \texttt{ValueError(\textquotedbl{}rhs result dimension does not match y0\textquotedbl{})} (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
+    \item $y_0 = (\mathrm{NaN},)$: \texttt{\_finite\_vector} weist nichtendliche Eintr\"age im Konstruktor mit \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}y0 must contain only finite values\textquotedbl{}}) ab.
+    \item $t_{\mathrm{bound}} = t_0$: \texttt{InitialValueProblem.\_\_post\_init\_\_} fordert $t_{\mathrm{bound}} > t_0$ und l\"ost \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}t\_bound must be greater than t0\textquotedbl{}}) aus.
+    \item R\"uckgabe $(-2y_0, 0)$ statt $(-2y_0,)$: \texttt{evaluate} pr\"uft $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ und wirft \mbox{\texttt{ValueError}}(\texttt{\textquotedbl{}rhs result dimension does not match y0\textquotedbl{}}) (w\"ahrend ein \texttt{NaN}-R\"uckgabewert bei richtiger L\"ange \texttt{IntegrationError} ausl\"ost).
   \end{enumerate}
   \item \textbf{Theoretische RK4-Fehlerschranke f\"ur $\hstep = 0{,}02\unit{s}$, $N = 50$:}
   Mit $\macheps = 2^{-52} \approx 2{,}220446\cdot 10^{-16}$ und $(2\hstep)^5 = (0{,}04)^5 = 1{,}024\cdot 10^{-7}$ folgt:
@@ -137,7 +137,17 @@
   \item \textbf{Intervall-Einschlie{\ss}ung von $q(s) = s^2 - s + 3/16$ (\volref[Anhang~C]{III}{subsec:appC_horner}):}
   \begin{itemize}
     \item Auf $I_0 = [0, 1]$ gilt $I_0^2 - I_0 + 3/16 = [0, 1] - [0, 1] + 3/16 = [-13/16,\, 19/16]$ (bzw.\ im Horner-Schema $I_0(I_0 - 1) + 3/16 = [0,1]\cdot[-1,0] + 3/16 = [-13/16,\, 3/16]$): Da $0$ enthalten ist, bleibt die Aussage unentschieden.
-    \item Auf $I_1 = [1/8, 3/8]$ liefert die nat\"urliche Intervallauswertung $I_1^2 - I_1 + \tfrac{3}{16} = [\tfrac{1}{64}, \tfrac{9}{64}] - [\tfrac{1}{8}, \tfrac{3}{8}] + \tfrac{3}{16} = [-\tfrac{11}{64},\, \tfrac{13}{64}]$ und das Horner-Schema $I_1(I_1 - 1) + \tfrac{3}{16} = [\tfrac{1}{8}, \tfrac{3}{8}]\cdot[-\tfrac{7}{8}, -\tfrac{5}{8}] + \tfrac{3}{16} = [-\tfrac{21}{64}, -\tfrac{5}{64}] + \tfrac{12}{64} = [-\tfrac{9}{64},\, \tfrac{7}{64}]$ (beide noch vorzeichenbehaftet, aber deutlich enger im Horner-Schema). Die Randwerte $q(1/8) = 1/64 - 1/8 + 12/64 = +5/64 > 0$ und $q(3/8) = 9/64 - 24/64 + 12/64 = -3/64 < 0$ belegen per Vorzeichenwechsel die Existenz; gleichzeitig ist die Ableitungs-Intervalleinschlie{\ss}ung $q'(I_1) = 2\,[1/8, 3/8] - 1 = [-3/4,\, -1/4] < 0$ strikt negativ $\implies$ strenge Monotonie und damit Eindeutigkeit der Nullstelle $s_* = 1/4$ in $I_1$.
+    \item Auf $I_1 = [1/8, 3/8]$ liefert die nat\"urliche Intervallauswertung bzw.\ das Horner-Schema:\nopagebreak
+    \begin{align*}
+      I_1^2 - I_1 + \frac{3}{16}
+      &= \left[\frac{1}{64},\, \frac{9}{64}\right] - \left[\frac{1}{8},\, \frac{3}{8}\right] + \frac{3}{16}
+       = \left[-\frac{11}{64},\, \frac{13}{64}\right], \\
+      I_1(I_1 - 1) + \frac{3}{16}
+      &= \left[\frac{1}{8},\, \frac{3}{8}\right]\cdot\left[-\frac{7}{8},\, -\frac{5}{8}\right] + \frac{3}{16}
+       = \left[-\frac{21}{64},\, -\frac{5}{64}\right] + \frac{12}{64}
+       = \left[-\frac{9}{64},\, \frac{7}{64}\right]
+    \end{align*}
+    (beide noch vorzeichenbehaftet, aber deutlich enger im Horner-Schema). Die Randwerte $q(1/8) = 1/64 - 1/8 + 12/64 = +5/64 > 0$ und $q(3/8) = 9/64 - 24/64 + 12/64 = -3/64 < 0$ belegen per Vorzeichenwechsel die Existenz; gleichzeitig ist die Ableitungs-Intervalleinschlie{\ss}ung $q'(I_1) = 2\,[1/8, 3/8] - 1 = [-3/4,\, -1/4] < 0$ strikt negativ $\implies$ strenge Monotonie und damit Eindeutigkeit der Nullstelle $s_* = 1/4$ in $I_1$.
   \end{itemize}
 \end{enumerate}
 

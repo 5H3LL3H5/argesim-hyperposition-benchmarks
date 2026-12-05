@@ -76,19 +76,20 @@ Wir konstruieren s\"amtliche acht Komponenten von $\mathcal{M}_{\mathcal{N}} = \
   \item \emph{Ausgabefunktion $\lambda_{\mathcal{N}}$:} F\"ur $s_{\mathcal{N}} \in S_{\mathcal{N}}$ erzeugen alle $d \in I_{\min}(s_{\mathcal{N}})$ zuerst ihre Ausgaben $\lambda_d(s_d)$ auf dem gemeinsamen Vorzustand; durch Weiterleiten entlang $\mathrm{EOC}$ entsteht das Ausgangs-Bag $\lambda_{\mathcal{N}}(s_{\mathcal{N}}) = \biguplus_{d\in I_{\min}}\mathrm{EOC}(\lambda_d(s_d)) \in Y^b$.
   \item \emph{Interner \"Ubergang $\delta_{\mathrm{int},\mathcal{N}}$:} Die Ausgaben $\lambda_d(s_d)$ ($d \in I_{\min}$) werden \"uber $\mathrm{IC}$ in komponentenweise Eingangs-Bags $x_j^{\mathrm{int}} = \biguplus_{d\in I_{\min}} \mathrm{IC}_{d\to j}(\lambda_d(s_d))$ abgebildet. Danach erh\"alt jede Komponente $j \in D$ ihren neuen Gesamtzustand $(s_j', e_j')$:
   \[
-    s_j' =
-    \begin{cases}
-      \delta_{\mathrm{int},j}(s_j), & j \in I_{\min},\; x_j^{\mathrm{int}} = \emptyset, \\
-      \delta_{\mathrm{con},j}(s_j, x_j^{\mathrm{int}}), & j \in I_{\min},\; x_j^{\mathrm{int}} \neq \emptyset, \\
-      \delta_{\mathrm{ext},j}\bigl((s_j, e_j + \Delta_{\min}),\, x_j^{\mathrm{int}}\bigr), & j \notin I_{\min},\; x_j^{\mathrm{int}} \neq \emptyset, \\
-      s_j, & j \notin I_{\min},\; x_j^{\mathrm{int}} = \emptyset,
-    \end{cases}
-    \qquad
-    e_j' =
-    \begin{cases}
-      0, & j \in I_{\min} \lor x_j^{\mathrm{int}} \neq \emptyset, \\
-      e_j + \Delta_{\min}, & \text{sonst.}
-    \end{cases}
+    \begin{aligned}
+      s_j' &=
+      \begin{cases}
+        \delta_{\mathrm{int},j}(s_j), & j \in I_{\min},\; x_j^{\mathrm{int}} = \emptyset, \\
+        \delta_{\mathrm{con},j}(s_j, x_j^{\mathrm{int}}), & j \in I_{\min},\; x_j^{\mathrm{int}} \neq \emptyset, \\
+        \delta_{\mathrm{ext},j}\bigl((s_j, e_j + \Delta_{\min}),\, x_j^{\mathrm{int}}\bigr), & j \notin I_{\min},\; x_j^{\mathrm{int}} \neq \emptyset, \\
+        s_j, & j \notin I_{\min},\; x_j^{\mathrm{int}} = \emptyset,
+      \end{cases} \\
+      e_j' &=
+      \begin{cases}
+        0, & j \in I_{\min} \lor x_j^{\mathrm{int}} \neq \emptyset, \\
+        e_j + \Delta_{\min}, & \text{sonst.}
+      \end{cases}
+    \end{aligned}
   \]
   \item \emph{Externer und konfluenter \"Ubergang $\delta_{\mathrm{ext},\mathcal{N}}, \delta_{\mathrm{con},\mathcal{N}}$:} Bei einem externen Bag $x^b \in X^b$ zur verstrichenen Zeit $e_{\mathcal{N}} < \Delta_{\min}$ verteilt $\mathrm{EIC}$ den Eingang auf $x_j^{\mathrm{ext}} = \mathrm{EIC}_j(x^b)$: Komponenten mit $x_j^{\mathrm{ext}} \neq \emptyset$ f\"uhren $\delta_{\mathrm{ext},j}((s_j, e_j + e_{\mathcal{N}}), x_j^{\mathrm{ext}})$ aus (mit $e_j' = 0$), alle \"ubrigen r\"ucken lediglich auf $e_j' = e_j + e_{\mathcal{N}}$ vor. Tritt $e_{\mathcal{N}} = \Delta_{\min}$ zusammen mit $x^b \neq \emptyset$ auf ($\delta_{\mathrm{con},\mathcal{N}}$), vereinigt man f\"ur jedes $j \in D$ das interne Routing-Bag und das externe Bag zu $x_j^b = x_j^{\mathrm{int}} \uplus x_j^{\mathrm{ext}}$ und wendet dieselbe Fallunterscheidung ($\delta_{\mathrm{int},j}$, $\delta_{\mathrm{con},j}$, $\delta_{\mathrm{ext},j}$ oder Vorr\"ucken um $\Delta_{\min}$) an.
 \end{enumerate}
@@ -119,7 +120,7 @@ wobei die Makrozeit $t$ als exakter rationaler Bruch (\texttt{fractions.Fraction
 \end{equation}
 Zwei elementare Fortschrittsoperationen erhalten die Kausalit\"at:
 \begin{itemize}
-  \item \textbf{Infinitesimaler Mikroschritt (\texttt{after\_epsilon(m)}):} $(t, k) \mapsto (t,\, k + m)$ f\"ur $m \in \N$ ($m \ge 1$).
+  \item \textbf{Infinitesimaler Mikroschritt (\texttt{after\_epsilon(m)}):} $(t, k) \mapsto (t,\, k + m)$ f\"ur $m \in \N$ \mbox{($m \ge 1$).}
   \item \textbf{Endliche Verz\"ogerung (\texttt{after\_finite(delta)}):} $(t, k) \mapsto (t + \delta,\, 0)$ f\"ur $\delta \in \mathbb{Q}_{>0}$ --- ein endlicher Makroschritt setzt den Mikroschrittz\"ahler wieder auf null zur\"uck!
 \end{itemize}
 \end{definitionbox}
@@ -153,9 +154,9 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 
 \bookfigure{../../figures/band2/fig_II_06_pdevs_collect_confluent_v11.pdf}{Parallel-DEVS-Ausgabesammlung und kausale Spuren (\glref{eq:II_6_atomic_devs}--\glref{eq:II_6_hyper_order}). \textbf{A:}~Collect-Phase und konfluenter \"Ubergang $\delta_{\mathrm{con}}$ bei $(t, k\varepsilon)$ im superdichten Zeitmodell \texttt{HyperTime}. \textbf{B:}~Kausale Ressourcen-Spuren \"uber gekoppelte Komponenten.}{fig:II_06_pdevs_v11}
 
-\bookfigure{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime} bei $t = 2\unit{s}$: Generator-Ausgabe $(2, 0)$ $\to$ Puffer-Aufnahme $(2, 1\varepsilon)$ $\to$ Puffer-Weiterleitung $(2, 2\varepsilon)$ $\to$ Prozessor-Start $(2, 3\varepsilon)$ $\to$ Monitor-Z\"ahler $(2, 4\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8, 0)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
-
 \abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie f\"unf streng kausal geordnete \"Uberg\"ange ohne Verstreichen physikalischer Zeit ablaufen. Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle f\"unf Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
+
+\bookfigure[0.96]{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime} bei $t = 2\unit{s}$: Generator-Ausgabe $(2, 0)$ $\to$ Puffer-Aufnahme $(2, 1\varepsilon)$ $\to$ Puffer-Weiterleitung $(2, 2\varepsilon)$ $\to$ Prozessor-Start $(2, 3\varepsilon)$ $\to$ Monitor-Z\"ahler $(2, 4\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8, 0)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
@@ -206,7 +207,7 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
     \item \emph{Gekoppelte Parallel-DEVS-Koordinatorschleife (Phase 1 \& 2):} Sollen gleichzeitige Ausgaben kausal gekoppelt werden, entnimmt der Koordinator zu $t_{\mathrm{akt}} = H[0].t$ zuerst \emph{alle} f\"alligen internen Komponenten $I_{\min}$ (gleiches $t_{\mathrm{akt}}$):
       \begin{itemize}
         \item \emph{Phase 1 (Ausgaben \& Routing):} Werte f\"ur jedes $d \in I_{\min}$ die Ausgabefunktion $y_d^b \leftarrow \lambda_d(s_d)$ auf dem gemeinsamen Vorzustand aus; leite Ausgaben entlang $\mathrm{EOC}$ nach au{\ss}en und entlang $\mathrm{IC}$ in komponentenweise Eingangs-Bags $x_j^b \leftarrow x_j^b \uplus \mathrm{IC}_{d\to j}(y_d^b)$ (sowie externe Eing\"ange via $\mathrm{EIC}$).
-        \item \emph{Phase 2 (\"Uberg\"ange \& Neuplanung):} F\"ur jede betroffene Komponente $j \in I_{\min} \cup \{k : x_k^b \neq \emptyset\}$ aktualisiere den Zustand per $\tint$ ($j \in I_{\min}, x_j^b = \emptyset$), $\tcon$ ($j \in I_{\min}, x_j^b \neq \emptyset$) oder $\textfn$ ($j \notin I_{\min}, x_j^b \neq \emptyset$) mit $e_j \leftarrow t_{\mathrm{akt}} - t_{\mathrm{last},j}$, sage deren alten Heap-Eintrag per \texttt{cancel} ab und plane den neuen Termin $t_{\mathrm{akt}} + \ta_j(s_j')$ (bzw.\ $t_{\mathrm{akt}}.\mathrm{after\_epsilon}(1)$ bei $\ta_j = 0$).
+        \item \emph{Phase 2 (\"Uberg\"ange \& Neuplanung):}\\ F\"ur jede betroffene Komponente \mbox{$j \in I_{\min} \cup \{k : x_k^b \neq \emptyset\}$} aktualisiere den Zustand per $\tint$ ($j \in I_{\min}, x_j^b = \emptyset$), $\tcon$ ($j \in I_{\min}, x_j^b \neq \emptyset$) oder $\textfn$ ($j \notin I_{\min}, x_j^b \neq \emptyset$) mit $e_j \leftarrow t_{\mathrm{akt}} - t_{\mathrm{last},j}$, sage deren alten Heap-Eintrag per \texttt{cancel} ab und plane den neuen Termin $t_{\mathrm{akt}} + \ta_j(s_j')$ (bzw.\ $t_{\mathrm{akt}}.\mathrm{after\_epsilon}(1)$ bei $\ta_j = 0$).
       \end{itemize}
   \end{enumerate}
   \item Falls $t_{\mathrm{akt}}.\mathrm{macro} < t_{\mathrm{end}}$: setze $t_{\mathrm{akt}} \leftarrow (t_{\mathrm{end}}, 0)$.
@@ -301,7 +302,7 @@ if __name__ == "__main__":
 
 \begin{fehlerquelle}[Typische Fehlerquellen in DES- und DEVS-Implementierungen]
 \begin{enumerate}
-  \item \textbf{Gleitkomma-Zeitstempel bei engen Takten oder gro{\ss}er Uhrzeit:} Ohne \texttt{Fraction}-Makrozeit verschmelzen Takte bei $t_0 = 2^{30}\unit{s}$ zu identischen Werten und verletzen die Ereigniszahl.
+  \item \textbf{Gleitkomma-Zeitstempel bei engen Takten oder gro{\ss}er Uhrzeit:} Ohne \mbox{\texttt{Fraction}}-Makrozeit verschmelzen Takte bei $t_0 = 2^{30}\unit{s}$ zu identischen Werten und verletzen die Ereigniszahl.
   \item \textbf{Zeitvorschub zwischen gleichzeitigen Ausgaben:} Wenn der Koordinator bereits nach dem ersten Sender eines Zeitpunkts $t$ Teilzust\"ande zeitlich vorr\"uckt, entstehen reihenfolgeabh\"angige Scheinpulse.
   \item \textbf{Unbegrenzte Nullzeit-Schleifen (\emph{Illegitimate DEVS}):} Koppeln zwei Komponenten zyklisch mit Verz\"ogerung $+1\varepsilon$ ohne endliches $\ta > 0$, dreht der Mikroschrittz\"ahler $k \to \infty$, ohne dass die physikalische Uhr voranschreitet (Schutz: \texttt{max\_events}).
   \item \textbf{Fehlendes R\"ucksetzen von $k$ bei endlichem Fortschritt:} Ein neuer Makrozeitpunkt $t + \delta$ ($\delta > 0$) muss den Mikroschritt auf $0$ zur\"ucksetzen (\texttt{after\_finite}), nicht beibehalten.

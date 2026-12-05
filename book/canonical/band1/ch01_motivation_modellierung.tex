@@ -306,7 +306,7 @@ Die ersten handrechenbaren Proben aus diesem Kapitel und der Einheitenvergleich 
 
 Das folgende eigenst\"andige Python-Skript setzt die Abk\"uhlprobe aus \bspref{bsp:I_1_abkuehlung} direkt \"uber die Repository-Schnittstelle um und vergleicht das explizite Euler-Verfahren bei drei Schrittweiten mit dem klassischen Runge-Kutta-Verfahren vierter Ordnung (\texttt{rk4}).
 
-\begin{lstlisting}[language=Python,caption={Eigenst\"andiges Python-Referenzskript zur Abk\"uhlung des Sensors \"uber \texttt{\mbox{argesim\_benchmarks}}.}]
+\begin{argesimlisting}[language=Python]{Eigenst\"andiges Python-Referenzskript zur Abk\"uhlung des Sensors \"uber \texttt{\mbox{argesim\_benchmarks}}.}
 import json
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
@@ -359,7 +359,7 @@ def run_cooling_experiment() -> list[dict[str, float | int | str]]:
 
 if __name__ == "__main__":
     print(json.dumps(run_cooling_experiment(), indent=2))
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation und Fehlervergleich}
 \label{sec:I_1_experiment}

@@ -63,8 +63,8 @@ verwendet und somit nur \emph{einmal} pro Schrittversuch LU-faktorisiert wird! W
 
 F\"ur h\"ochste Genauigkeit auf sehr steifen Systemen l\"ost das dreistufige \textbf{Radau-IIA}-Verfahren (\cite{hairer1996stiff}, Lehrimplementierung in \texttt{labs/core\_bachelor/experiments/beispiele/radau\_iia.py}) die drei gekoppelten Stufen $\statevec{Y}_1, \statevec{Y}_2, \statevec{Y}_3$ an den Knoten $c_{1,2} = (4 \mp \sqrt{6})/10$, $c_3 = 1$ simultan. Mit $r = \sqrt{6}$ lautet sein vollst\"andiges Butcher-Tableau:
 \begin{equation}
-  \renewcommand{\arraystretch}{1.2}
-  \small
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\arraycolsep}{6pt}
   \begin{array}{c|ccc}
     \frac{4-r}{10} & \frac{88 - 7r}{360} & \frac{296 - 169r}{1800} & \frac{-2 + 3r}{225} \\[3pt]
     \frac{4+r}{10} & \frac{296 + 169r}{1800} & \frac{88 + 7r}{360} & \frac{-2 - 3r}{225} \\[3pt]
@@ -106,7 +106,7 @@ Bei $v^- = -2\unit{m/s}$, $e = 0{,}75$ ($v^+ = 1{,}5\unit{m/s}$) betr\"agt diese
 
 Beim vollen Newton-Verfahren wird $\jac(\statevec{Y}^{(k)})$ in jeder Korrektur $k$ neu ausgewertet und $\mat{M}^{(k)} = \eye - \hstep\gamma\jac(\statevec{Y}^{(k)})$ neu zerlegt. Dies liefert lokal quadratische Konvergenz, kostet aber pro Iteration eine vollst\"andige Jacobi-Aufstellung und eine $\bigO(d^3)$-Faktorisierung (bei dichter Matrix).
 
-Beim \textbf{vereinfachten (modifizierten) Newton-Verfahren} h\"alt man $\mat{M}_0 = \eye - \hstep\gamma\jac(t_n, \statevec{y}_n)$ \"uber mehrere Iterationen und alle Stufen des Schritts eingefroren. Die Konvergenz sinkt von quadratisch auf linear mit Kontraktionsrate $\theta_k \approx \norm{\eye - \mat{M}_0\inv \mat{M}(\statevec{Y}^{(k)})}$, jede Korrektur kostet aber nur noch ein schnelles Vorw\"arts-/R\"uckw\"artseinsetzen in $\bigO(d^2)$ (bzw.\ $\bigO(db)$ bei Bandbreite $b$).
+Beim \textbf{vereinfachten (modifizierten) Newton-Verfahren} h\"alt man $\mat{M}_0 = \eye - \hstep\gamma\jac(t_n, \statevec{y}_n)$ \"uber mehrere Iterationen und alle Stufen des Schritts eingefroren. Die Konvergenz sinkt von quadratisch auf linear mit Kontraktionsrate $\theta_k \approx \norm{\eye - \mat{M}_0\inv \mat{M}(\statevec{Y}^{(k)})}$, jede Korrektur kostet aber nur ein schnelles Vorw\"arts-/R\"uckw\"artseinsetzen in $\bigO(d^2)$ (bzw.\ $\bigO(db)$ bei \mbox{Bandbreite~$b$}).
 
 Entscheidend f\"ur die Zuverl\"assigkeit von \texttt{esdirk32} in \texttt{embedded23.py} (\texttt{\_implicit\_stage}) ist die zweistufige skalierte Abbruchpr\"ufung:
 \begin{enumerate}
@@ -146,7 +146,7 @@ Die G\"ute und Geschwindigkeit von $\mat{M} = \eye - \hstep\gamma\jac$ stehen un
 
 F\"ur die L\"osung von $\mat{M}\,\Delta\statevec{Y} = \res$ stehen je nach Dimension $d$ und Matrixstruktur drei Klassen linearer L\"oser bereit:
 \begin{itemize}
-  \item \textbf{Dichte LU-Zerlegung mit Teilpivotisierung ($\mat{P}\mat{M} = \mat{L}\mat{U}$):} Implementiert in \texttt{\_StageMatrix} (\texttt{embedded23.py}) und \texttt{faktorisiere}/\texttt{einsetzloesen} (\texttt{radau\_iia.py}). Faktorisierung kostet $\approx \frac{2}{3}d^3$ Operationen, jede Wiederverwendung (\emph{Solve}) nur $2d^2$. F\"ur kleine bis mittlere Systeme ($d \le 100$) ist dichte LU ideal.
+  \item \textbf{Dichte LU-Zerlegung mit Teilpivotisierung ($\mat{P}\mat{M} = \mat{L}\mat{U}$):} Implementiert in \mbox{\texttt{\_StageMatrix}} (\texttt{embedded23.py}) und \texttt{faktorisiere}/\texttt{einsetzloesen} (\texttt{radau\_iia.py}). Faktorisierung kostet $\approx \frac{2}{3}d^3$ Operationen, jede Wiederverwendung (\emph{Solve}) nur $2d^2$. F\"ur kleine bis mittlere Systeme ($d \le 100$) ist dichte LU ideal.
   \item \textbf{Cholesky-Zerlegung ($\mat{M} = \mat{L}\mat{L}\transpose$):} Ist $\jac$ symmetrisch negativ definit (z.\,B.\ reine Diffusion $\Delta_h$), ist $\mat{M} = \eye - \hstep\gamma\jac$ symmetrisch positiv definit (SPD). Cholesky halbiert Rechenaufwand ($\approx \frac{1}{3}d^3$) und Speicher gegen\"uber LU und kommt ohne Pivotisierung aus.
   \item \textbf{Band-/Sparse-LU und Krylov-Verfahren (CG / GMRES):} Bei der 2D-Grundwasser-PDE ARGESIM~C19R auf einem $7\times 5$-Gitter ($d = 35$) enth\"alt $\jac$ lediglich $176$ von $1225$ Eintr\"agen ($14{,}37\,\%$, \abbref{fig:II_03}B); bei $65\times 33$ ($d = 2145$) w\"aren es weniger als $0{,}25\,\%$! Eine Band-LU mit Bandbreite $b \approx n_y$ kostet nur $\bigO(d b^2)$ statt $\bigO(d^3)$. F\"ur gro{\ss}e 3D-Netze vermeiden vorkonditionierte Krylov-Verfahren (\textbf{CG} f\"ur SPD, \textbf{GMRES} f\"ur nichtsymmetrische Advektion-Diffusion) selbst das Aufstellen von $\jac$, indem sie im \textbf{Jacobian-free Newton-Krylov}-Ansatz (JFNK) ben\"otigte Matrix-Vektor-Produkte direkt \"uber $\jac\statevec{v} \approx \frac{1}{\varepsilon}(\statevec{f}(\statevec{y}+\varepsilon\statevec{v}) - \statevec{f}(\statevec{y}))$ (mit normangepasstem $\varepsilon = \sqrt{\macheps}(1 + \norm{\statevec{y}}_2)/\norm{\statevec{v}}_2$) oder AD berechnen.
 \end{itemize}
@@ -188,9 +188,9 @@ Die folgenden beiden kompakten Algorithmen machen sowohl die gef\"arbte FD-Jacob
 
 \bookfigure{../../figures/band2/fig_II_03_bdf_newton_jump_rebuild_v11.pdf}{BDF-Neustart und Stabilit\"atsprinzipien impliziter L\"oser (\kapref{ch:II_3}). \textbf{A:}~Neuaufbau der BDF-Historie nach einem Zustandssprung bei $t_*$. \textbf{B:}~Radau-IIA-Kollokation ($z = -10$). \textbf{C:}~BDF-$A(\alpha)$-Stabilit\"atssektoren und Begleitmoden. \textbf{D:}~A- vs.\ L-Stabilit\"at bei $z = -100$.}{fig:II_03_bdf_rebuild_v11}
 
-\bookfigure{../../figures/band2/fig_II_03_implicit_newton_jacobian.pdf}{Konvergenz des vereinfachten Newton-Verfahrens und Besetzungsmuster r\"aumlicher Jacobis. \textbf{A:} Defektabbau $\abs{G(z^{(k)})}$ am steifen R\"uckw\"arts-Euler-Schritt ($h = 0{,}25$, Steifheit $100$): Volles Newton konvergiert quadratisch in $4$ Iterationen bis auf Maschinenrauschen; vereinfachtes Newton mit eingefrorener Steigung $J(z_0)$ ben\"otigt nur $1$~LU-Zerlegung bei sauberer linearer Rate; ein zu stark gealterter Faktor ($0{,}72\,J(z_0)$) konvergiert sichtbar tr\"age. \textbf{B:} Gemessenes Besetzungsmuster des ARGESIM-C19R-Grundwassermodells ($7\times 5$-Gitter, $35\times 35$-Matrix): Nur $176$ von $1225$ Eintr\"agen ($14{,}367\,\%$) sind von null verschieden und konzentrieren sich entlang von f\"unf Banddiagonalen.}{fig:II_03}
-
 \abbref{fig:II_03} illustriert die beiden entscheidenden Hebel der impliziten Solvertechnik: Teilbild~A zeigt an der steifen Stufengleichung $G(z) = z - 1{,}25 - 0{,}25\bigl(-100(z - \cos(0{,}25)) - z^3\bigr) = 0$ exakt die drei Konvergenzregime. Volles Newton st\"urzt von $7{,}515$ \"uber $6{,}643\cdot 10^{-2}$ und $4{,}512\cdot 10^{-6}$ in nur $4$ Schritten auf $2{,}18\cdot 10^{-14}$. Eingefrorenes Newton spart jede weitere Jacobi-Auswertung und erreicht mit derselben Faktorisierung nach $6$ Schritten $9{,}70\cdot 10^{-11}$, w\"ahrend eine veraltete Skalierung ($0{,}72 J_0$) nach $6$ Schritten noch bei $1{,}81\cdot 10^{-2}$ verharrt --- ein klares Kriterium daf\"ur, wann eine Matrix-Neufaktorisierung erforderlich ist. Teilbild~B beweist am realen C19R-Rechteckgitter ($n_x=7, n_y=5$) die schmale F\"unf-Diagonal-Struktur des 2D-Diffusions-Advektions-Operators.
+
+\bookfigure[0.96]{../../figures/band2/fig_II_03_implicit_newton_jacobian.pdf}{Konvergenz des vereinfachten Newton-Verfahrens und Besetzungsmuster r\"aumlicher Jacobis. \textbf{A:} Defektabbau $\abs{G(z^{(k)})}$ am steifen R\"uckw\"arts-Euler-Schritt ($h = 0{,}25$, Steifheit $100$): Volles Newton konvergiert quadratisch in $4$ Iterationen bis auf Maschinenrauschen; vereinfachtes Newton mit eingefrorener Steigung $J(z_0)$ ben\"otigt nur $1$~LU-Zerlegung bei sauberer linearer Rate; ein zu stark gealterter Faktor ($0{,}72\,J(z_0)$) konvergiert sichtbar tr\"age. \textbf{B:} Gemessenes Besetzungsmuster des ARGESIM-C19R-Grundwassermodells ($7\times 5$-Gitter, $35\times 35$-Matrix): Nur $176$ von $1225$ Eintr\"agen ($14{,}367\,\%$) sind von null verschieden und konzentrieren sich entlang von f\"unf Banddiagonalen.}{fig:II_03}
 
 \subsection{Leitbeispiele im impliziten L\"oseraufbau: C01, RLC-Diode (C21) und C19R}
 \label{subsec:II_3_leitbeispiele}
@@ -270,7 +270,7 @@ Das Stufenresiduum $\statevec{G}(\statevec{z}) = \statevec{z} - \statevec{y}_0 -
         \item Berechne Defekt $\statevec{d} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y} + \hstep\gamma\,\statevec{r}$. Falls alle Komponenten von $\statevec{d}$ null sind (\texttt{not any(d)}): sofortige R\"uckgabe von $(\statevec{Y}, \statevec{r})$ ohne L\"osen von $\mat{M}$.
         \item L\"ose $\mat{L}\mat{U}\,\Delta\statevec{Y} = \mat{P}\statevec{d}$ und setze $\statevec{Y}_{\mathrm{neu}} \leftarrow \statevec{Y} + \Delta\statevec{Y}$ (Abbruch per \texttt{RetryStep} bei nichtendlichen Werten).
         \item Werte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y}_{\mathrm{neu}})$ aus; pr\"ufe bez\"uglich $(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})$ skaliert $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})} \le 0{,}01$.
-        \item Falls erf\"ullt: berechne neuen Defekt $\statevec{d}_{\mathrm{neu}} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y}_{\mathrm{neu}} + \hstep\gamma\,\statevec{r}$ und pr\"ufe $\norm{\mat{M}\inv\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})} \le 0{,}01$; bei Erfolg akzeptiere Stufe $(\statevec{Y}_{\mathrm{neu}}, \statevec{r})$.
+        \item Falls erf\"ullt: berechne neuen Defekt $\statevec{d}_{\mathrm{neu}} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y}_{\mathrm{neu}} + \hstep\gamma\,\statevec{r}$.\\ Pr\"ufe $\norm{\mat{M}\inv\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})} \le 0{,}01$; bei Erfolg akzeptiere $(\statevec{Y}_{\mathrm{neu}}, \statevec{r})$.
         \item Sonst $\statevec{Y} \leftarrow \statevec{Y}_{\mathrm{neu}}$.
       \end{itemize}
     \item Falls $K_{\max}$ erreicht: melde \texttt{RetryStep} ($\hstep \leftarrow 0{,}5\hstep$ im \"au{\ss}eren $q=3$-Regler).
@@ -332,7 +332,7 @@ if __name__ == "__main__":
   \label{tab:II_3_experiment}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
-  \begin{tabular}{@{}llrrrrr@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.0cm}@{\hspace{8pt}}lrrrrr@{}}
     \toprule
     \textbf{Serie / Skript} & \textbf{Verfahren ($\atol,\rtol,\hstep_0$)} & \textbf{Schritte} & \textbf{Abgel.} & \textbf{RHS} & \textbf{LU} & \textbf{Fehler} \\
     \midrule
@@ -345,7 +345,7 @@ if __name__ == "__main__":
     $[0, 2\unit{s}]$, SciPy~1.17.0 (\volref[Kap.~I.7]{I}{ch:I_7}) & \texttt{Radau} (an.\ $J$, $10^{-8}, 10^{-6}$) & $56$ & --- & $410$ & $50$ & $2{,}12\cdot 10^{-5}$ \\
     $[0, 2\unit{s}]$, SciPy~1.17.0 (\volref[Kap.~I.7]{I}{ch:I_7}) & \texttt{BDF} (an.\ $J$, $10^{-8}, 10^{-6}$) & $125$ & --- & $256$ & $28$ & $1{,}07\cdot 10^{-6}$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 Drei Beobachtungen sind f\"ur die Praxis zentral: Erstens ben\"otigt \texttt{esdirk32} auf dem steifen Folgeregler bei \emph{zwei Gr\"o{\ss}enordnungen h\"oherer Genauigkeit} nur noch ein Siebtel der Schritte von \texttt{rk45} ($43$ statt $311$). Zweitens offenbart der Vergleich auf $[0, 20\unit{ms}]$ bei $\hstep = 1\unit{ms}$, dass der Endpunktfehler von \texttt{Radau~IIA} ($4{,}51\cdot 10^{-5}$) das Budget $10^{-4}$ zwar einh\"alt, die interpolierte L\"osung auf dem $2001$-Punkt-Messgitter ($5{,}79\cdot 10^{-4}$) es aber fast um das Sechsfache verfehlt --- erst bei $\hstep = 0{,}1\unit{ms}$ f\"allt auch das Messgitter auf $9{,}89\cdot 10^{-8}$. Drittens f\"uhrt im steifen Zweizonensystem ARGESIM~C05 ($a = 2{,}7\cdot 10^6\unit{s^{-1}}$, $b = 3{,}5651205\unit{s^{-1}}$) ein explizites Euler-Verfahren zur Stabilit\"atsgrenze $\hstep < 2/a \approx 0{,}741\,\mu\mathrm{s}$, w\"ahrend ein L-stabiles Verfahren lange ruhige Phasen \"uberbr\"uckt und die Schaltzeiten $1{,}108306168\unit{s}$, $2{,}129685355\unit{s}$ und $3{,}054152907\unit{s}$ pr\"azise triggert.
@@ -371,7 +371,7 @@ Ein leistungsf\"ahiger impliziter Solver spart Rechenzeit durch Wiederverwendung
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum ben\"otigt \texttt{esdirk32} innerhalb eines Schrittversuchs unabh\"angig von der Zahl der Newton-Korrekturen nur eine einzige LU-Zerlegung?
-  \item Weshalb pr\"uft \texttt{\_implicit\_stage} nach $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$ noch einmal $\norm{\mat{M}_0\inv \res(\statevec{Y}_{\mathrm{neu}})}_{\mathrm{RMS}} \le 0{,}01$?
+  \item Weshalb pr\"uft \texttt{\_implicit\_stage} nach $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$ noch einmal \mbox{$\norm{\mat{M}_0\inv \res(\statevec{Y}_{\mathrm{neu}})}_{\mathrm{RMS}} \le 0{,}01$?}
   \item Wie viele RHS-Auswertungen ben\"otigt eine gef\"arbte einseitige FD-Jacobi-Matrix f\"ur das 2D-5-Punkt-Stencil auf einem $100\times 100$-Gitter ($d = 10\,000$)?
 \end{enumerate}
 

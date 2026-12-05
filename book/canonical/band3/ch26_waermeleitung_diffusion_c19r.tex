@@ -27,10 +27,10 @@ F\"ur die reine W\"arme- oder Konzentrationsdiffusion in zwei gekoppelten Schich
 \end{equation}
 Bei der r\"aumlichen Finite-Volumen-Diskretisierung auf einem gleichf\"ormigen Gitter der Weite $\dx$ verkn\"upft jede Zelle exakt die Nachbarfl\"usse; die Eigenwerte des diskreten Laplace-Operators skalieren mit $-\kappa/\dx^2$, w\"ahrend der Kopplungsterm Steifigkeit genau dann erzeugt, wenn $\alpha_c \gg \kappa / L^2$. F\"ur ein r\"aumlich homogenes Ausgangspaar $(u_1(0), u_2(0)) = (1, 0)$ verschwinden die Laplace-Terme ($\Delta u_k = 0$), sodass die Kopplung exakt gem\"a{\ss} $\frac{\mathrm{d}}{\mathrm{d}t}(u_1 - u_2) = -2\alpha_c(u_1 - u_2)$ auf den Ausgleichswert $u_1(\infty) = u_2(\infty) = \frac{1}{2}$ relaxiert (\kapref{ch:III_8} verallgemeinert dies auf 2D-Sinusmoden).
 
+\needspace{10\baselineskip}
 \subsection{2D-Advektions-Dispersions-Gleichung und Green-Kern f\"ur C19R}
 \label{subsec:III_4_green_kern}
 
-\needspace{9\baselineskip}
 Im zweidimensionalen Grundwasserleiter der M\"achtigkeit $b$, effektiver Porosit\"at $\eta$ und Abstandsgeschwindigkeit $\statevec{v} = (v_x, 0)^\top$ gilt f\"ur $c(x, y, t)$ die Bilanz:
 \begin{equation}
   \eta b \pderiv{c}{t} + \eta b v_x \pderiv{c}{x}
@@ -102,12 +102,13 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \begin{enumerate}
   \item \textbf{Feste Zellmitten (\emph{fixed centers}) vs.~feste Zellkanten (\emph{fixed faces})}: Liegt der Quell- und Sensorpunkt fest in Zellzentren ($17\times 9 \to 33\times 17 \to 65\times 33$), konvergiert der Sensorwert monoton auf $45\,440{,}70\,\text{mg/m}^3$ ($0{,}931\,\%$ Restabweichung; auf erweitertem Gebiet bis $0{,}125\,\text{m}$ sogar $45\,085{,}52\,\text{mg/m}^3$ bzw.~$0{,}16\,\%$). Bei festen Zellkanten ($17\times 9 \to 34\times 18 \to 68\times 36$) liegt der Punkt bei gerader Zellzahl auf Kanten, was eine bilineare Interpolation erzwingt und zu Oszillationen ($48\,677{,}18 \to 41\,471{,}80 \to 44\,134{,}39\,\text{mg/m}^3$, $1{,}97\,\%$ Abstand) f\"uhrt.
   \item \textbf{Aufgeweiteter Quellstencil}: Verteilt man die Punktquelle mit Gewichten $(1/4,\, 1/2,\, 1/4)$ auf die Querachse, verschwinden bilineare Ausrei{\ss}er von $-1\,190{,}48\,\text{mg/m}^3$.
-  \item \textbf{Subgrid-Mittelung und Peaceman-Radius}: Mittelt man den exakten kontinuierlichen Green-Kern \glref{eq:III_4_green} direkt \"uber die Sensorzelle, erh\"alt man $44\,104{,}47\,\text{mg/m}^3$ -- die Differenz zu $45\,021{,}62\,\text{mg/m}^3$ ist somit ein eigener, vorzeichenbehafteter Zellmittelungsanteil; der Vergleich mit MoL zeigt eine teilweise Fehlerausl\"oschung (\aufgref{ex:III_4_5})! F\"ur echte Bohrloch- und Quellbedingungen verkn\"upft die Peaceman-Formel \cite{peaceman1978well} bei positiver Injektionsrate $Q > 0$ und station\"arer Transportn\"aherung (bzw.\ F\"orderrate $Q < 0$ mit umgekehrtem Vorzeichen) den Zellblockwert mit dem physikalischen Brunnenradius $r_w$ (im Druckfeld $p$ bzw.\ entsprechend im station\"aren radialsymmetrischen Konzentrationsanstieg $c_{\mathrm{Brunnen}} - c_{\mathrm{Block}} = \frac{\dot{m}}{2\pi \eta b \sqrt{D_x D_y}}\ln(r_e/r_w)$):
+  \item \textbf{Subgrid-Mittelung und Peaceman-Radius}: Mittelt man den exakten kontinuierlichen Green-Kern \glref{eq:III_4_green} direkt \"uber die Sensorzelle, erh\"alt man $44\,104{,}47\,\text{mg/m}^3$ -- die Differenz zu $45\,021{,}62\,\text{mg/m}^3$ ist somit ein eigener, vorzeichenbehafteter Zellmittelungsanteil; der Vergleich mit MoL zeigt eine teilweise Fehlerausl\"oschung (\aufgref{ex:III_4_5})! F\"ur echte Bohrloch- und Quellbedingungen verkn\"upft die Peaceman-Formel \cite{peaceman1978well} bei positiver Injektionsrate $Q > 0$ und station\"arer Transportn\"aherung (bzw.\ F\"orderrate $Q < 0$ mit umgekehrtem Vorzeichen) den Zellblockwert mit dem physikalischen Brunnenradius $r_w$ (im Druckfeld $p$ bzw.\ entsprechend im station\"aren radialsymmetrischen Konzentrationsanstieg $c_{\mathrm{Brunnen}} - c_{\mathrm{Block}} = \frac{\dot{m}}{2\pi \eta b \sqrt{D_x D_y}}\ln(r_e/r_w)$):\nopagebreak
+  {\setlength{\abovedisplayskip}{5pt plus 1pt}\setlength{\belowdisplayskip}{5pt plus 1pt}
   \begin{equation}
     p_{\text{Brunnen}} - p_{\text{Block}} = \frac{\mu Q}{2\pi k b} \ln\!\left(\frac{r_e}{r_w}\right), \qquad
     r_e \approx 0{,}2\,\dx \;\text{(quadratisches Gitter)}.
     \label{eq:III_4_peaceman}
-  \end{equation}
+  \end{equation}}%
   Hier ist $Q > 0$ die volumetrische Injektionsrate; bei Produktion gilt $Q < 0$ in derselben Konvention.
 \end{enumerate}
 
@@ -201,7 +202,8 @@ def green_c19r(
     decay: float = 0.0,
     n_quad: int = 400,
 ) -> float:
-    """Midpoint quadrature with a = s^2, off the continuous point source; requires t > 0 and (x, y) != (0, 0)."""
+    """Midpoint quadrature with a = s^2, off the continuous point source;
+    requires t > 0 and (x, y) != (0, 0)."""
     if t <= 0.0:
         return 0.0
     if x == 0.0 and y == 0.0:
@@ -220,7 +222,7 @@ def green_c19r(
     return pref * acc
 \end{lstlisting}
 
-\par\noindent\begin{minipage}{\linewidth}
+\needspace{12\baselineskip}
 \begin{lstlisting}[language=Python,firstnumber=37,caption={Fortsetzung: Konservative 1D-Minmod-TVD-RHS f\"ur C19R ($v_x > 0$) in Python.}]
 def minmod(r: float) -> float:
     return max(0.0, min(1.0, r))
@@ -244,13 +246,13 @@ def tvd_advection_1d_rhs(c: List[float], vx: float, dx: float, disp_x: float) ->
     flux[n] = vx * c[-1]  # Free zero-gradient outflow (prevents boundary mass pile-up)
     return [(flux[i] - flux[i + 1]) / dx for i in range(n)]
 \end{lstlisting}
-\end{minipage}\par
 
 \begin{laborbox}[Rechenlabore: Messplanung, FNO-Benchmarks und Revisionspr\"ufung]
 Die 1D/2D-TVD-Referenzl\"aufe von~C19R, die exakte Green-Quadratur sowie die Sensorplatzierung bei unsicherer Quellrate stehen in \texttt{\mbox{labs}/\allowbreak\mbox{messplanung}/} und \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}/} bereit. Dar\"uber hinaus bildet C19R die physikalische Referenzstrecke f\"ur die 2D-Diffusions- und Operator-Benchmarks in \texttt{\mbox{labs}/\allowbreak\mbox{fno\_benchmarks}/} (\kapref{ch:III_8}, \kapref{ch:III_9}); die Gitterkonvergenz von MoL und TVD-Transport vertieft kompakt \path{labs/_mini_experiments/me12_pde_grid_convergence_mol/}.
 \end{laborbox}
 
 % ----------------------------------------------------------------------------
+\needspace{8\baselineskip}
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_4_experimente}
 
@@ -304,8 +306,9 @@ Pr\"ufen Sie erstens im geschlossenen System ohne Zerfall und Netto-Randfluss ($
 
 Der Grundwasserbenchmark~C19R vereint nahezu alle Konfliktfelder der numerischen Transportmodellierung: Beim betrachteten zentralen Advektionsstencil sch\"utzt die Zell-P\'eclet-Schranke ($\Pe_h \le 2$) vor r\"aumlichen Oszillationen, TVD-Flussbegrenzer mit SSP-Zeitintegratoren sichern unter der CFL-Diffusions-Schranke~\eqref{eq:III_4_positivity} Positivit\"at, ungerade \emph{fixed-center}-Gitter gew\"ahrleisten saubere Konvergenz, und das Peaceman- sowie Subgrid-Zellmittelmodell erkl\"aren Abweichungen nahe singul\"arer Punktquellen. Im folgenden \kapref{ch:III_5} \"ubertragen wir diese Gitter-, Rand- und Erhaltungsprinzipien auf nichtlineare Str\"omungsfelder in der Lid-Driven Cavity~CP2.
 
-\subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\needspace{8\baselineskip}
+\subsection*{Verst\"andnisfragen}\nopagebreak
+\begin{enumerate}\setlength{\itemsep}{3pt plus 1pt}\setlength{\parskip}{0pt}
   \item Warum f\"uhrt zentrale Advektionsdifferenzierung oberhalb von $\Pe_h = 2$ zum Verlust des diskreten Maximumprinzips?
   \item Weshalb darf das klassische \texttt{rk4}-Verfahren bei steilen Fronten mit TVD-Limiter nicht ohne Weiteres als positivit\"atserhaltend gelten?
   \item Wie zerlegt man $c_{\mathrm{MoL}} - c_{\mathrm{Punkt}}$ zwischen $45\,440{,}70$ ($65 \times 33$-MoL) und $45\,021{,}62\,\text{mg/m}^3$ (Green-Punkt) in den vorzeichenbehafteten Zellmittelungsanteil ($c_{\mathrm{Zell}} = 44\,104{,}47\,\text{mg/m}^3$) und die verbleibende r\"aumlich-zeitliche Diskretisierungsabweichung? Warum trennt diese Rechnung Raum- und Zeitfehler nicht?
@@ -332,13 +335,13 @@ Eine Punktquelle injiziert $\dot{m} = 172\,800\,\text{mg/d}$ in einen Aquifer mi
 Vergleichen Sie den exakten Punktwert $45\,021{,}62\,\text{mg/m}^3$ am Sensor $(5,0)$ mit dem auf dem $65 \times 33$-Gitter berechneten Wert $45\,440{,}70\,\text{mg/m}^3$ und dem Green-Zellmittelwert $44\,104{,}47\,\text{mg/m}^3$. Berechnen Sie beide relativen Abweichungen und beurteilen Sie unter Einbeziehung des Peaceman-Modells, warum eine Punkt-Sensor-Bewertung ohne Subgrid-Korrektur zu Verzerrungen f\"uhrt. \loesungsverweis{sol:III_4_4}
 \end{aufgabe}
 
-\par\noindent\begin{minipage}{\linewidth}
+\needspace{10\baselineskip}
 \begin{aufgabe}[Forschung]{Quellstencil-Gl\"attung und Subgrid-Fehlertrennung am Green-Kern}
 \label{ex:III_4_5}
 \begin{enumerate}
   \item Zerlegen Sie am Sensor $(5,0)$ f\"ur das $65 \times 33$-\emph{Fixed-Center}-Gitter den gesamten Punktfehler $\Delta_{\text{ges}} = c_{\text{MoL}} - c_{\text{Punkt}} = (45\,440{,}70 - 45\,021{,}62)\,\text{mg/m}^3$ in den r\"aumlich-zeitlichen Diskretisierungsfehler gegen\"uber dem Green-Zellmittel ($c_{\text{Zell}} = 44\,104{,}47\,\text{mg/m}^3$) und den reinen Subgrid-Mittelungsanteil ($c_{\text{Zell}} - c_{\text{Punkt}}$).
-  \item Pr\"ufen Sie anhand des Quer-Quellstencils $(1/4, 1/2, 1/4)$ mit Massenbilanzgewichtung, dass die globale Einspeisung $\dot{m}$ exakt erhalten bleibt und erkl\"aren Sie, warum damit ein zweiter Fehlerbeitrag (starke Nahfeldkr\"ummung in $y$-Richtung) ged\"ampft wird. \loesungsverweis{sol:III_4_5}
+  \item Pr\"ufen Sie anhand des Quer-Quellstencils $(1/4, 1/2, 1/4)$ mit Massenbilanzgewichtung, dass die globale Einspeisung $\dot{m}$ exakt erhalten bleibt und erkl\"aren Sie, warum damit ein zweiter Fehlerbeitrag (starke Nahfeldkr\"ummung in $y$-Richtung) ged\"ampft wird.
 \end{enumerate}
+\loesungsverweis{sol:III_4_5}
 \end{aufgabe}
-\end{minipage}\par
 \end{uebungsblock}
