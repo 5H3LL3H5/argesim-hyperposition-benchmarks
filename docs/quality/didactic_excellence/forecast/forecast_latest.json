@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T01:03:01Z",
-  "git_commit": "2a89180ed563d4221c633b98c28ffc72ebbe6142",
+  "generated_utc": "2026-12-05T01:11:36Z",
+  "git_commit": "4b619b3acbfc80669d9aeb4617a58f6db8ab6b47",
   "dag_summary": {
     "status": "pass",
-    "work_package_count": 30,
-    "edge_count": 56,
+    "work_package_count": 31,
+    "edge_count": 57,
     "full_critical_path": [
       "WP-M8-01",
       "WP-M8-02",
@@ -28,7 +28,6 @@
       "WP-INFRA-ACP-01"
     ],
     "remaining_critical_path": [
-      "WP-M10-AGY-01",
       "WP-M10-01",
       "WP-M11-02",
       "WP-M11-05",
@@ -40,17 +39,17 @@
       "WP-M14-02",
       "WP-INFRA-ACP-01"
     ],
-    "remaining_critical_path_steps": 11
+    "remaining_critical_path_steps": 10
   },
   "scope_progress": {
-    "total_work_packages": 30,
-    "implemented_count": 12,
-    "verified_locally_count": 11,
-    "release_ready_count": 6,
-    "remaining_count": 19,
-    "implemented_pct": 40.0,
-    "verified_locally_pct": 36.67,
-    "release_ready_pct": 20.0
+    "total_work_packages": 31,
+    "implemented_count": 13,
+    "verified_locally_count": 13,
+    "release_ready_count": 8,
+    "remaining_count": 18,
+    "implemented_pct": 41.94,
+    "verified_locally_pct": 41.94,
+    "release_ready_pct": 25.81
   },
   "resource_constrained_schedule": {
     "effective_state": "GREEN",
@@ -66,15 +65,6 @@
       {
         "wave": 1,
         "admitted_work_packages": [
-          "WP-M10-AGY-01",
-          "WP-M11-01"
-        ],
-        "deferred_heavy_work_packages": [],
-        "status": "scheduled"
-      },
-      {
-        "wave": 2,
-        "admitted_work_packages": [
           "WP-M10-01",
           "WP-M10-02",
           "WP-M10-03"
@@ -83,11 +73,21 @@
         "status": "scheduled"
       },
       {
-        "wave": 3,
+        "wave": 2,
         "admitted_work_packages": [
           "WP-M10-04",
+          "WP-M11-01",
+          "WP-M12-01"
+        ],
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
+      },
+      {
+        "wave": 3,
+        "admitted_work_packages": [
           "WP-M11-02",
-          "WP-M11-03"
+          "WP-M11-03",
+          "WP-M11-04"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -95,8 +95,7 @@
       {
         "wave": 4,
         "admitted_work_packages": [
-          "WP-M11-04",
-          "WP-M12-01",
+          "WP-M11-05",
           "WP-M12-02"
         ],
         "deferred_heavy_work_packages": [],
@@ -105,7 +104,7 @@
       {
         "wave": 5,
         "admitted_work_packages": [
-          "WP-M11-05"
+          "WP-M12-03"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -113,7 +112,7 @@
       {
         "wave": 6,
         "admitted_work_packages": [
-          "WP-M12-03"
+          "WP-M13-01"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -121,7 +120,7 @@
       {
         "wave": 7,
         "admitted_work_packages": [
-          "WP-M13-01"
+          "WP-M13-02"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -129,7 +128,7 @@
       {
         "wave": 8,
         "admitted_work_packages": [
-          "WP-M13-02"
+          "WP-M13-03"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -137,7 +136,7 @@
       {
         "wave": 9,
         "admitted_work_packages": [
-          "WP-M13-03"
+          "WP-M14-01"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
@@ -145,21 +144,13 @@
       {
         "wave": 10,
         "admitted_work_packages": [
-          "WP-M14-01"
-        ],
-        "deferred_heavy_work_packages": [],
-        "status": "scheduled"
-      },
-      {
-        "wave": 11,
-        "admitted_work_packages": [
           "WP-M14-02"
         ],
         "deferred_heavy_work_packages": [],
         "status": "scheduled"
       },
       {
-        "wave": 12,
+        "wave": 11,
         "admitted_work_packages": [
           "WP-INFRA-ACP-01"
         ],
@@ -169,11 +160,11 @@
     ]
   },
   "empirical_calibrations": {
-    "events_analyzed": 20,
-    "observed_active_total_seconds": 24098.0,
+    "events_analyzed": 21,
+    "observed_active_total_seconds": 25118.0,
     "observed_wait_queue_total_seconds": 1299.0,
-    "mean_observed_active_seconds": 2409.8,
-    "mean_observed_wait_seconds": 72.17,
+    "mean_observed_active_seconds": 2283.45,
+    "mean_observed_wait_seconds": 68.37,
     "per_event": [
       {
         "event_id": "ACT-M8-001",
@@ -311,9 +302,16 @@
       {
         "event_id": "ACT-M10-001",
         "work_package": "WP-M10-AGY-01",
-        "status": "awaiting_verification",
-        "observed_active_seconds": 1856.0,
+        "status": "completed",
+        "observed_active_seconds": 2348.0,
         "observed_wait_or_queue_seconds": 49.0
+      },
+      {
+        "event_id": "ACT-M10-002",
+        "work_package": "WP-M10-00-SYNC",
+        "status": "completed",
+        "observed_active_seconds": 528.0,
+        "observed_wait_or_queue_seconds": 0.0
       }
     ]
   },
@@ -322,7 +320,6 @@
     "reason": "Remaining M10-M14 content work packages lack empirical per-WP throughput calibration; no fabricated estimates emitted.",
     "uncalibrated_work_packages": [
       "WP-M11-01",
-      "WP-M10-AGY-01",
       "WP-M10-01",
       "WP-M10-02",
       "WP-M10-03",
@@ -345,21 +342,21 @@
   "findings_summary": {
     "by_severity": {
       "P0": 4,
-      "P1": 86,
-      "P2": 40,
-      "P3": 3
+      "P1": 97,
+      "P2": 59,
+      "P3": 4
     },
     "by_status": {
-      "confirmed": 119,
+      "confirmed": 150,
       "awaiting_verification": 14
     },
     "remaining_by_severity": {
       "P0": 4,
-      "P1": 86,
-      "P2": 40,
-      "P3": 3
+      "P1": 97,
+      "P2": 59,
+      "P3": 4
     },
-    "total_remaining": 133
+    "total_remaining": 164
   },
   "deferred_blockers": [
     {
@@ -401,7 +398,7 @@
       "blocking_release": true
     }
   ],
-  "open_verifications_count": 19,
+  "open_verifications_count": 18,
   "open_verifications": [
     {
       "work_package": "WP-M11-01",
@@ -409,16 +406,6 @@
       "verification_assignment": [
         "reviewer_g_visual",
         "auditor"
-      ]
-    },
-    {
-      "work_package": "WP-M10-AGY-01",
-      "status": "awaiting_verification",
-      "verification_assignment": [
-        "reviewer_f_architecture",
-        "reviewer_l_repro",
-        "reviewer_a_math",
-        "reviewer_c_numerical"
       ]
     },
     {
@@ -570,8 +557,8 @@
     "drift_items": [],
     "dag_validation": {
       "status": "pass",
-      "work_package_count": 30,
-      "edge_count": 56,
+      "work_package_count": 31,
+      "edge_count": 57,
       "topological_order": [
         "WP-M8-01",
         "WP-M8-02",
@@ -585,6 +572,7 @@
         "WP-M9-02",
         "WP-M9-04",
         "WP-M9-05-CTRL",
+        "WP-INFRA-CI-01",
         "WP-M10-AGY-01",
         "WP-M10-01",
         "WP-M10-02",
@@ -634,6 +622,7 @@
         "WP-M13-03": 16,
         "WP-M14-01": 17,
         "WP-M14-02": 18,
+        "WP-INFRA-CI-01": 9,
         "WP-INFRA-ACP-01": 19
       },
       "errors": []
@@ -846,12 +835,28 @@
       ],
       "pert_duration": "unknown"
     },
+    "WP-INFRA-CI-01": {
+      "milestone": "INFRA",
+      "status": "completed",
+      "implemented": true,
+      "verified_locally": true,
+      "release_ready": true,
+      "dependencies": [
+        "WP-M9-05-CTRL"
+      ],
+      "requires_heavy_slot": false,
+      "verification_assignment": [
+        "reviewer_l_repro",
+        "auditor"
+      ],
+      "pert_duration": "unknown"
+    },
     "WP-M10-AGY-01": {
       "milestone": "M10",
-      "status": "awaiting_verification",
+      "status": "completed",
       "implemented": true,
-      "verified_locally": false,
-      "release_ready": false,
+      "verified_locally": true,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-02",
         "WP-M9-05-CTRL"

@@ -722,6 +722,27 @@ milestones:
   INFRA:
     title: "Post-M14 Isolated Infrastructure Deliverables (Non-Blocking)"
     work_packages:
+      WP-INFRA-CI-01:
+        objective: "Harden cloud-pdf-validate.yml (PR #108) and execute bounded Band I PDF validation pilot run with strict quota guardrail holding further GitHub Actions dispatches pending explicit user approval."
+        inputs:
+          - ".github/workflows/cloud-pdf-validate.yml"
+          - "docs/quality/didactic_excellence/cloud/mailbox.json"
+        dependencies:
+          - "WP-M9-05-CTRL"
+        assigned_agent: "integrator"
+        file_ownership:
+          - ".github/workflows/cloud-pdf-validate.yml"
+          - "docs/quality/didactic_excellence/cloud/mailbox.json"
+        expected_outputs:
+          - "Merged PR #108 (b2f393a3) and succeeded Band I pilot run 47458146708 @ c147dc6"
+          - "Quota guardrail holding further CI dispatches pending explicit user approval (4-book PDF gates remain OPEN)"
+        acceptance_criteria:
+          - "PR #108 merged cleanly and pilot run 47458146708 succeeded on Band I without mutating canonical branches."
+          - "GitHub Actions quota guardrail enforced across mailbox.json and Issue #107."
+        verification_assignment:
+          - "reviewer_l_repro"
+          - "auditor"
+
       WP-INFRA-ACP-01:
         objective: "Build isolated AGY ACP gateway deliverable at /home/lstenzel/teamwork_projects/agy_acp_gateway/ with strict authorization boundaries around agy acp --stdio --dangerously-skip-permissions, dual-consumer/cursor replay safety, and security acceptance gates, strictly never attaching to 0dbe011b-0a8d-44f6-bc33-d209d252a3b0."
         inputs:

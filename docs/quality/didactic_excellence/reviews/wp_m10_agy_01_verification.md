@@ -112,3 +112,36 @@ One additional **non-blocking observation** was noted in `dispatch_workflow.py` 
 3. **Minor Recommended Cleanups (Non-Blocking)**:
    - In `dispatch_workflow.py` (lines 449-450), if `roles` is non-empty under `local_deterministic`, do not set `substantive_evidence_verified=True` while specialist reviews were only dry-run.
    - In `docs/quality/didactic_excellence/evidence/wp_m10_agy_01/README.md` line 19, remove `W05` from the list of workflows executed in `real_w09_c455e70_bd912e3.json` (which executed `W01`/`W02`/`W04`/`W06`/`W08`).
+
+---
+
+## Re-Verification Addendum (4b619b3)
+
+- **Re-Verification Verdict**: `VERIFIED_ACCEPTED`
+- **Inspected Fix Commit**: `4b619b3acbfc80669d9aeb4617a58f6db8ab6b47` on `rev/m9-leitbeispiele`
+- **Re-Verification Date (UTC)**: `2026-12-05`
+
+### 1. Verification of Resolved Defects
+
+1. **`W04` Blind Workspace Isolation & `agy` Agent Discovery (`tools/review_workflows/dispatch_workflow.py`)**:
+   - Verified lines 293-299, 362-421, 437-465: `dispatch_workflow` stages extracted chapter bundles under `<controlled_tmp>/blind_workspace/bundles/` and copies only `<role>.md` into `<controlled_tmp>/blind_workspace/.agents/agents/` (cleaning `.agents/agents` per role), passing `cwd=blind_workspace` and `add_dirs=[blind_workspace]`.
+   - Verified `REPO_ROOT`, `argesim_benchmarks/solvers/**`, `labs/**/impl.*`, and `tests/` are strictly excluded from `cwd` and `--add-dir`; `verify_blind_bundle_isolation` runs on `bundles_root`, and `unexpected_entries` rejects anything outside `{"bundles", ".agents"}`.
+   - Verified multi-bundle `W04` runs pass all `blind_bundle_dirs` into `_default_specialist_prompt` and `specialist_executor`.
+   - Regression test `test_w04_blind_workspace_stages_only_requested_agent_and_all_bundles` (`tests/test_agy_workflow_integration.py:427-490`) passes.
+2. **Real Bounded `W04` E2E Evidence (`docs/quality/didactic_excellence/evidence/wp_m10_agy_01/`)**:
+   - Inspected `real_w04_ch05_blind_review.json` (`run_id="w04_2a89180e_d24f5999"`, `status="pass"`, `isolation_clean=true`, `substantive_evidence_verified=true`) and `real_agy_w04_reviewer_h.json` (`agy 1.5.24`, `claude-sonnet-5-5-medium`, `duration_seconds=18.24`, `returncode=0`).
+   - Confirmed genuine `agy` discovery of `reviewer_h_student` inside `blind_workspace` and 9 substantive blind student-reconstruction findings (`H-I5-001`..`H-I5-009`: Butcher tableau shape/row-sum contract, `t_end - t` clamping tolerance, `k_i` finiteness/error contract, `max_steps` boundary, `t0 = t_end` / `h_nom <= 0` handling, `accepted_steps = n` naming, undefined `\glref` / missing `Phi = sum b_i*k_i` link in `prerequisites.md`, missing concrete Butcher tableau/worked example, empty-sum `i=1` and `f` dtype contract) directly matching `alg:I_5_erk` (`ch05_ode_explizit.tex:379-397`) with zero solver leakage.
+3. **`W09` Standalone `--resume-run` Restoration (`tools/review_workflows/w09_main_delta_review.py`)**:
+   - Verified lines 491-518, 675-677, 940-944: `run_w09` loads `checkpoint.json` before resolving `eff_base_ref`, `eff_head_ref`, `impact_bundle`, `selected_roles`, `selected_workflows`, and `dedup_key`, restores `base_ref`, `head_ref`, `roles_filter`, `workflows_filter`, and `evaluate_gates` when omitted, and persists them in `_checkpoint_now`; CLI `--head` defaults to `None` so `--resume-run` preserves checkpoint `head_commit`.
+   - Regression test `test_standalone_w09_resume_restores_checkpoint_without_repeating_args` (`tests/test_agy_workflow_integration.py:709-840`) passes after advancing `HEAD`.
+4. **Non-Blocking Cleanups Verified**:
+   - `dispatch_workflow.py:498` sets `substantive_verified = (not roles) and (wf_status in {"pass", "gap_detected"})` under `local_deterministic` (covered by `test_local_deterministic_with_roles_never_reports_substantive_verified`).
+   - `docs/quality/didactic_excellence/evidence/wp_m10_agy_01/README.md` corrected (`W05` removed from W09 summary; `W04` E2E evidence documented).
+
+### 2. Re-Run Automated Verification Results (`4b619b3`)
+
+- `python3 scripts/check_ascii.py`: `PASS` (`2344 files checked (317 legacy allowlisted)`).
+- `~/.local/bin/ruff check --no-fix tests/ tools/`: `PASS` (`All checks passed!`).
+- `python3 scripts/merge_revision_state.py --check --require-synced`: `PASS` (`findings=22 coverage=5 traceability=7 figures=4`).
+- `python3 scripts/verify_traceability.py --check-files`: `PASS` (`48 record(s) across 7 file(s)`).
+- `python3 -m unittest tests.test_agy_workflow_integration tests.test_project_control tests.test_resource_controller tests.test_v11_workflows_and_state tests.test_preface_pendulum_hook tests.test_pr106_codex_energy tests.test_grand_revision_infra -v`: `Ran 79 tests in 13.669s -> OK`.
