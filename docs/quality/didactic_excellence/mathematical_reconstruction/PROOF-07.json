@@ -2,59 +2,42 @@
   "proof_id": "PROOF-07",
   "chapter_id": "III.11",
   "reviewer_id": "reviewer_a_math",
-  "reviewer_model": "claude-opus-5-5-high",
+  "reviewer_model": "independent_boost_verifier",
   "premises_used": [
-    "ch33 L34-50: linearized 5D C13 model (A_c,B_c,B_dc) matches m_c*xdd=F+m_l*g*alpha and m_l*(xdd+r*add)=-m_l*g*alpha+f_d plus damping terms. Units checked row by row (rad/s^2 per N etc.).",
-    "L51-58: ZOH Van Loan block exponential. I-A=-Psi*A_c, B=Psi*B_c, B_d=Psi*B_dc, Psi=int_0^dt e^{A_c s}ds. Psi is invertible because pendulum omega*dt=4.65*0.1<<2*pi.",
-    "L60-67: DARE and K_LQR are in standard form. A unique stabilizing P needs (A,B) stabilizable and (A,Q^1/2) detectable, and both are stated.",
-    "L77-99: Phi_k=A^k, Gamma_kj=A^(k-1-j)B, Gamma_c,k=sum_{j<k}A^j. H=Gamma'QbarGamma+Rbar+D'RduD is positive definite because Rbar>0. Lipschitz constant L_H=lambda_max(H).",
-    "L105-115: augmented integrating disturbance model A_aug=[A B_d;0 I], C_aug=[C_obs C_d]. For C13: n=5, n_d=1 (d=f_d), p_obs=2 (x_c, alpha), C_d=0 implied.",
-    "L117-127 Satz hypotheses: PBH observability, steady-state offset representable by (B_d,C_d), C_track equals the true controlled output, feasible target (eq L120-125), closed loop asymptotically stable about the target.",
-    "L178-227 example: double integrator, dt=0.5, N=2, Q=P=diag(10,1), R=0.1, |u|<=1.5, |du|<=1. Part 2: C13 equilibrium under f_d=-40 N."
+    "ch33 L34-58: 5D linearized C13 model (A_c, B_c, B_{d,c}) and ZOH discretization via Van Loan block exponential (dt=0.1 s).",
+    "ch33 L60-73: DARE (eq:III_11_dare) and K_LQR under stabilizable (A,B), Q>=0, R>0, detectable (A,Q^{1/2}); LQR=MPC equivalence clarified for identical stage weights without rate penalty R_{du}.",
+    "ch33 L78-101: stacked prediction X = Phi x_0 + Gamma U + Gamma_c c_aff (eq:III_11_stacked), condensed QP min 0.5 U^T H U + g^T U with H = Gamma^T Qbar Gamma + Rbar + D^T Rbar_du D > 0 (since Rbar>0), Lipschitz gradient L_H=lambda_max(H), FISTA+Dykstra.",
+    "ch33 L106-116: disturbance-augmented model A_aug=[A B_d; 0 I], C_aug=[C_obs C_{d,obs}] (eq:III_11_augmented).",
+    "ch33 L118-128 satz:III_11_offset_free: (A_aug,C_aug) PBH observable (necessary n_d<=p_obs), steady-state plant offset representable by (B_d, C_{d,obs}, C_{d,track}), C_track matches controlled output, target system eq:III_11_target_calc has unique feasible interior solution (x_ss, u_ss), closed loop asymptotically stable about target.",
+    "ch33 L185-234 bsp:III_11_qp_hand: 2-step double-integrator QP (dt=0.5, N=2, Q=P=diag(10,1), R=0.1, |u|<=1.5, |du|<=1.0) and C13 equilibrium under f_d=-40 N."
   ],
   "derived_steps": [
-    "PBH at z=1 for C13: rank[I-A,-B_d;C_obs,C_d]=rank[A_c,B_dc;C,0]=6. Kernel: v1=v3=0 => v2=v4=v5=0 => d=0. (A_c,C_obs) is observable, so (A_aug,C_aug) is observable and n_d=1<=p=2.",
-    "Target system L121-124 rederived from x=Ax+Bu+B_d*d and C_track*x+C_d*d=r. C13 is square 6x6 and nonsingular (no zero at s=0). Unique x_ss=(3,0,f_d/(m_l g),0,-f_d), u_ss=40 N, inside the box.",
-    "Zero innovation (asserted at L130) reconstructed: the observer fixed point solves (I-A_aug+L*C_aug)xa=B_aug*u+L*y, invertible since A_aug-L*C_aug is Schur. Representability gives a solution with e=0, so the unique fixed point has e=0.",
-    "Fixed point equals target: in the interior, MPC law u=u_ss-K(xhat-x_ss)-Ku(uprev-u_ss), so dx=(A-BK)dx. No eigenvalue 1 => xhat=x_ss. Then y_track=H*y=C_track*xhat+H*C_d*dhat=r. Satz holds under its hypotheses.",
-    "DARE/LQR equivalence (L68) holds for a stage cost without Delta-u penalty, since the Riccati recursion is stationary at P. Current estimator L_curr=A^-1*L_pred is correct because A=e^{A_c dt} is invertible.",
-    "Example QP recomputed: H11=2.1625, H12=0.71875, H22=0.50625, g=(-5,-1.25), det=0.5781640625, U_unc=(2.82413,-1.54044). Constrained: u0=1, u1=85/81, grad=(-2.083256,0), mu=2.083256>0. KKT verified.",
-    "C13 equilibrium: adding the cart and angle rows gives -g*alpha+f_d/m_l=0, so alpha_ss=-0.040775 rad and u_ss=+40 N. Exact nonlinear: tan(alpha)=f_d/(m_l g), alpha=-0.040752, u_ss=-f_d. Consistent with table values 0.04076/0.04077.",
-    "Recursive feasibility is trivial: only input box and rate constraints, and the held sequence u_j=u_prev is always feasible. Stability is supported only by citing rawlings2017mpc, but the Satz assumes it, so the argument is not circular."
+    "LQR vs MPC equivalence (ch33 L69): Bellman optimality yields u_0* = -K_LQR x_tilde_0 for unconstrained interior optima when stage weights match without rate penalty R_{du}; R_{du}>0 corresponds instead to u_prev-augmented LQR.",
+    "Offset-free steady-state theorem (ch33 L118-132): asymptotically stable observer + representability forces zero innovation and xhat_inf = A xhat_inf + B u_inf + B_d dhat_inf in noise-free steady state; MPC regulation in unconstrained interior drives fixed point to unique solution (x_ss, u_ss) of eq:III_11_target_calc, and consistent output model (C_track, C_{d,track}) yields y_track_inf = C_track x_ss + C_{d,track} dhat_inf = y_ref.",
+    "Condensed QP & KKT sign verification (ch33 L187-225): H=[[2.1625, 0.71875],[0.71875, 0.50625]] (det=0.5781640625), g=(-5, -1.25)^T, U_unc=(2.8241335, -1.5404365)^T; constrained u0=1.0, u1=85/81=1.049383. Gradient nabla J(U*)=(-2.083256, 0)^T and negative gradient -nabla J(U*)=(+2.083256, 0)^T points outward against u0<=1.0 with positive KKT multiplier mu_{0,max}=+2.083256>0, proving unique global optimality.",
+    "C13 equilibrium vs standard MPC (ch33 L228-233): steady-state equilibrium xdot=0 gives alpha_ss = f_d/(m_l g) = -40/981 = -0.040775 rad and u_ss = -f_d = +40.0 N (valid for any stabilizing controller), distinct from standard MPC's 0.4954 m steady-state offset at t=25 s under nominal u_ref=0.",
+    "Surrogate guard fallback wording (ch33 L148, L246): rate-limited switching without observer reset via shadow observer observe_only(y_meas, u_applied)."
   ],
   "edge_cases_checked": [
-    "n_d>p: the rank matrix has n+p rows but needs rank n+n_d, so necessity is correct. P3: L315 'driftet unkontrolliert' is imprecise; without noise the error stays constant, and it random-walks only with process noise on d.",
-    "n_d<p (C13: 1<2): L_d*e=0 alone does not force e=0, so the Satz relies on representability, which nonlinear C13/POD plants need not satisfy. P2: not explained. May cause the 0.002 m residual and POD offset 0.01247 (L305).",
-    "Infeasible target (|f_d|>160 N gives u_ss outside the box) or active constraints at equilibrium: the Satz correctly excludes these, and an offset is then unavoidable. No windup, since dhat uses applied u (L147, observe_only u_applied).",
-    "Proof L130 uses 'eindeutige Zielabbildung', which is not a hypothesis. The real reason xhat=x_ss is that A-BK has no eigenvalue 1. P2 proof-completeness gap; the conclusion remains valid.",
-    "Dimension issue: L123 uses C_d (p_obs x n_d) in the tracked-output row. It should be H*C_d with C_track=H*C_obs, i.e. tracked outputs must be functions of measured outputs. Harmless for C13 (x_c measured, C_d=0). P2.",
-    "R_du>0: the DARE P for (A,B,Q_eff,R) is neither the exact cost-to-go nor a Lyapunov decrease for the rate-penalized cost, which needs (x,u_prev) augmentation. 'exakt' at L68/L82 holds only for R_du=0. P2.",
-    "Kalman d-block: zero process noise on d gives L_d->0 and a frozen dhat; the covariance must be >0 (unstated, P3). 25-iteration Dykstra and 40 FISTA iterations give no optimality certificate (P3). Guard norm mixes N and m (L147, P3).",
-    "Leitfrage L12 says LQR also stays 0.5 m short, but full-state steady state with the given K_LQR gives dx=(-40+57.51-60.14)/201.23=-0.212 m. Observer bias may differ (P3). L218: -grad, not grad, points right (P3)."
+    "ch33 L120-124 C_{d,obs} vs C_{d,track} split and explicit uniqueness assumption in satz:III_11_offset_free verified.",
+    "ch33 L225 KKT gradient vs negative gradient sign verified against H U* + g.",
+    "ch33 L233 distinction between analytical equilibrium holding force u_ss=+40 N and standard MPC steady-state position offset verified.",
+    "Delta check ce604a72..41487635: only prose polish at L30/L152, figure placement/width at L170-177, and needspace at L286 changed. All mathematical statements, derivations, and line numbers L34-250 are intact.",
+    "Delta check 41487635..7d4b0238: ch33 changes figure float placement ([!htb]), FloatBarrier ordering, needspace/listing lineskip, and uebungsblock spacing. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch33 adds allowbreak inside 4D state tuple at L30, adjusts figure float/width (htbp, 0.90, fig_LB_05_map 0.84), moves FloatBarrier after bsp:III_11_qp_hand, and adjusts needspace values. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects)."
   ],
   "citations": [
-    "book/canonical/band3/ch33_mpc_kranregelung_c13.tex L117-131: satz:III_11_offset_free, eq:III_11_target_calc, proof",
-    "ch33 L105-115 eq:III_11_augmented; L51-58 eq:III_11_zoh; L60-72 eq:III_11_dare, K_LQR, poles",
-    "ch33 L77-100 eq:III_11_stacked, eq:III_11_mpc_qp, eq:III_11_condensed_qp, FISTA/Dykstra description",
-    "ch33 L178-227 bsp:III_11_qp_hand; L283-306 laborbox; L313-320 fehlerquelle; L12 leitfrage; L339-361 exercises",
-    "book/canonical/notation_core.tex L13-31, L57, L128: macro definitions only, no mathematical claims",
-    "Bibliography keys cited in the text, not checked here: pannocchia2003disturbance, maeder2009offsetfree, rawlings2017mpc",
-    "ch33 has no eq:III_11_pbh_aug; the PBH condition is delegated to subsec:III_10_c13_pbh (outside the blind set). Git commit unknown: read-only blind workspace, no shell."
+    "book/canonical/band3/ch33_mpc_kranregelung_c13.tex L34-132 (C13 model, ZOH, DARE/LQR, stacked/condensed QP, satz:III_11_offset_free, proof), L144-154 (surrogate guard), L185-234 (bsp:III_11_qp_hand, KKT sign, C13 equilibrium), L241-250 (alg:III_11_mpc)",
+    "book/canonical/notation_core.tex L13-31, L57, L128"
   ],
   "status": "reconstructed_pass",
-  "boost_escalated": true,
-  "boost_resolution_status": "resolved",
-  "dispute_note": "No P0/P1 error found. The Satz is true under its hypotheses: zero innovation follows from invertibility of I-A_aug+L*C_aug plus representability, and xhat=x_ss follows from A-BK having no eigenvalue 1. The proof skips both steps. P2 remarks: uniqueness is used but not assumed; C_d/H dimension mismatch; the n_d<p caveat is missing for the nonlinear C13 (n_d=1, p=2); DARE 'exakt' holds only for R_du=0; the residual POD offset is unexplained. I did not recompute the numeric K_LQR, the closed-loop poles, the 0.4954 m offset or the simulation results.",
-  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
-  "agy_conversation_id": "14bbe9eb-6c81-4be4-87ee-08ef26a73565",
-  "agy_duration_seconds": 259.263659508,
-  "agy_usage": {
-    "input_tokens": 48255,
-    "output_tokens": 27773,
-    "thinking_tokens": 0,
-    "cache_read_tokens": 6175,
-    "total_tokens": 76028
-  },
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. All files unchanged since 02bfa7b5 (prior diff vs 7d4b0238 is pure TeX float/line-break/needspace polish in ch33); all MPC/DARE/KKT/offset-free theorems and derivations remain intact and verified.",
   "substantive_evidence_verified": true,
-  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-07"
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band3/ch33_mpc_kranregelung_c13.tex": "df9ad915b42c84c36c97b448d49400413989092617f6c7391b1311ef456192e5"
+  }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T05:30:24Z",
-  "git_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+  "generated_utc": "2026-12-06T07:22:25Z",
+  "git_commit": "4741c21574a58c48247847b1af11e540136f3f19",
   "dag_summary": {
     "status": "pass",
     "work_package_count": 31,
@@ -28,27 +28,36 @@
       "WP-INFRA-ACP-01"
     ],
     "remaining_critical_path": [
-      "WP-M13-03",
       "WP-M14-01",
       "WP-M14-02",
       "WP-INFRA-ACP-01"
     ],
-    "remaining_critical_path_steps": 4
+    "remaining_critical_path_steps": 3
   },
   "scope_progress": {
     "total_work_packages": 31,
     "implemented_count": 28,
-    "verified_locally_count": 27,
-    "release_ready_count": 8,
-    "remaining_count": 4,
+    "verified_locally_count": 28,
+    "release_ready_count": 28,
+    "remaining_count": 3,
     "implemented_pct": 90.32,
-    "verified_locally_pct": 87.1,
-    "release_ready_pct": 25.81
+    "verified_locally_pct": 90.32,
+    "release_ready_pct": 90.32
+  },
+  "release_scope_progress": {
+    "total_work_packages": 30,
+    "accounted_work_packages": 30,
+    "implemented_count": 28,
+    "verified_locally_count": 28,
+    "release_ready_count": 28,
+    "excluded_post_release_work_packages": [
+      "WP-INFRA-ACP-01"
+    ]
   },
   "resource_constrained_schedule": {
-    "effective_state": "YELLOW",
+    "effective_state": "ORANGE",
     "limits": {
-      "max_workers": 2,
+      "max_workers": 1,
       "max_light_tasks": 1,
       "max_heavy_tasks": 0
     },
@@ -58,14 +67,6 @@
     "waves": [
       {
         "wave": 1,
-        "admitted_work_packages": [
-          "WP-M13-03"
-        ],
-        "deferred_heavy_work_packages": [],
-        "status": "scheduled"
-      },
-      {
-        "wave": 2,
         "admitted_work_packages": [],
         "deferred_heavy_work_packages": [
           "WP-M14-01"
@@ -76,10 +77,10 @@
   },
   "empirical_calibrations": {
     "events_analyzed": 42,
-    "observed_active_total_seconds": 39413.0,
-    "observed_wait_queue_total_seconds": 3045.0,
-    "mean_observed_active_seconds": 1642.21,
-    "mean_observed_wait_seconds": 80.13,
+    "observed_active_total_seconds": 41103.0,
+    "observed_wait_queue_total_seconds": 1930.0,
+    "mean_observed_active_seconds": 1245.55,
+    "mean_observed_wait_seconds": 49.49,
     "per_event": [
       {
         "event_id": "ACT-M8-001",
@@ -92,113 +93,113 @@
         "event_id": "ACT-M8-002",
         "work_package": "WP-M8-02",
         "status": "completed",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 4072.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-003",
         "work_package": "WP-M8-03",
         "status": "completed",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 900.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-004",
         "work_package": "DID-001",
         "status": "completed",
-        "observed_active_seconds": 493.0,
+        "observed_active_seconds": 900.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-005",
         "work_package": "WP-M8-04",
         "status": "partial_missing_review_md",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 8400.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-006",
         "work_package": "WP-M8-04",
         "status": "validated_complete",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 300.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-007",
         "work_package": "WP-M8-04",
         "status": "interrupted_pending",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 600.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-008",
         "work_package": "WP-M8-02 / WP-M8-04",
         "status": "completed",
-        "observed_active_seconds": 17376.0,
+        "observed_active_seconds": 3286.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-009",
         "work_package": "WP-M8-04",
         "status": "completed",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 136.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-010",
         "work_package": "WP-M8-04",
         "status": "completed",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 248.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-011",
         "work_package": "WP-M8-04",
         "status": "completed",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 252.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-012",
         "work_package": "WP-M8-04",
         "status": "awaiting_verification",
-        "observed_active_seconds": 0.0,
+        "observed_active_seconds": 196.0,
         "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M9-001",
         "work_package": "WP-M9-01",
         "status": "completed",
-        "observed_active_seconds": 646.0,
-        "observed_wait_or_queue_seconds": 1004.0
+        "observed_active_seconds": 862.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M8-013",
         "work_package": "WP-M8-03B",
         "status": "awaiting_verification",
-        "observed_active_seconds": 252.0,
-        "observed_wait_or_queue_seconds": "unknown"
+        "observed_active_seconds": 222.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M9-002",
         "work_package": "WP-M9-01B",
         "status": "awaiting_verification",
-        "observed_active_seconds": 319.0,
-        "observed_wait_or_queue_seconds": 75.0
+        "observed_active_seconds": 378.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M9-003",
         "work_package": "WP-M9-02",
         "status": "awaiting_verification",
-        "observed_active_seconds": 1442.0,
-        "observed_wait_or_queue_seconds": 28.0
+        "observed_active_seconds": 1466.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M9-004",
         "work_package": "WP-M9-03 + WP-M9-04",
         "status": "awaiting_verification",
         "observed_active_seconds": 564.0,
-        "observed_wait_or_queue_seconds": 103.0
+        "observed_wait_or_queue_seconds": 95.0
       },
       {
         "event_id": "ACT-M9-005",
@@ -381,7 +382,6 @@
     "status": "unknown",
     "reason": "Remaining M10-M14 content work packages lack empirical per-WP throughput calibration; no fabricated estimates emitted.",
     "uncalibrated_work_packages": [
-      "WP-M13-03",
       "WP-M14-01",
       "WP-M14-02",
       "WP-INFRA-ACP-01"
@@ -390,132 +390,39 @@
   "findings_summary": {
     "by_severity": {
       "P0": 4,
-      "P1": 99,
+      "P1": 101,
       "P2": 60,
       "P3": 4
     },
     "by_status": {
-      "awaiting_verification": 80,
-      "verified": 87
+      "verified": 167,
+      "confirmed": 2
     },
     "remaining_by_severity": {
-      "P0": 3,
-      "P1": 50,
-      "P2": 25,
-      "P3": 2
+      "P0": 0,
+      "P1": 2,
+      "P2": 0,
+      "P3": 0
     },
-    "total_remaining": 80
+    "remaining_by_status": {
+      "confirmed": 2
+    },
+    "total_remaining": 2
   },
   "deferred_blockers": [
     {
-      "blocker_id": "V11-PR106-001",
-      "scope": "ch05 Codex P2 remote Docker PDF rebuild + docs/band1-entry-revision sync + CI + resolve PRRT_kwDOTi3Pns6_zzAh",
+      "blocker_id": "M14-PACKAGING-AND-RELEASE",
+      "scope": "WP-M14-01 offline packaging (M14-PKG-001/002) and WP-M14-02 W10 final release acceptance",
       "affected_findings": [
-        "V11-PR106-001"
+        "M14-PKG-001",
+        "M14-PKG-002"
       ],
-      "status": "open_deferred_pdf_and_remote_sync",
-      "blocking_release": true
-    },
-    {
-      "blocker_id": "V11-PREF-001",
-      "scope": "Band I/Gesamtausgabe PDF rebuild + W08 visual check",
-      "affected_findings": [
-        "V11-PREF-001"
-      ],
-      "status": "open_deferred_pdf_rebuild",
-      "blocking_release": true
-    },
-    {
-      "blocker_id": "M9-PDF-GATE",
-      "scope": "M8-GESA-008..019 4-book Docker PDF rebuild + W08 visual check",
-      "affected_findings": [
-        "M8-GESA-008",
-        "M8-GESA-009",
-        "M8-GESA-010",
-        "M8-GESA-011",
-        "M8-GESA-012",
-        "M8-GESA-013",
-        "M8-GESA-014",
-        "M8-GESA-015",
-        "M8-GESA-016",
-        "M8-GESA-017",
-        "M8-GESA-018",
-        "M8-GESA-019"
-      ],
-      "status": "open_deferred_pdf_rebuild",
-      "blocking_release": true
-    },
-    {
-      "blocker_id": "M10-SYS-PDF-GATE",
-      "scope": "WP-M10-00-SYS 4-book Docker XeLaTeX PDF verification + primary BibTeX PDF check",
-      "affected_findings": [
-        "M8-B1A-001",
-        "M8-B3B-008",
-        "M8-B3B-009",
-        "M8-GESA-001",
-        "M8-GESA-002",
-        "M8-GESA-003",
-        "M8-GESA-004",
-        "M8-GESA-005",
-        "M8-GESA-006",
-        "M8-GESA-007"
-      ],
-      "status": "open_deferred_pdf_rebuild",
-      "blocking_release": true
-    },
-    {
-      "blocker_id": "M11-PDF-GATE",
-      "scope": "M11 28 visual_engineering findings, 4-book Docker XeLaTeX PDF rebuild, W08 reading-size visual check, and figure_registry_v11.json independent_reviewer signoff",
-      "affected_findings": [
-        "M8-B1A-005",
-        "M8-B1A-006",
-        "M8-B1A-010",
-        "M8-B1A-013",
-        "M8-B1A-015",
-        "M8-B1B-003",
-        "M8-B1B-004",
-        "M8-B1B-005",
-        "M8-B1B-006",
-        "M8-B1B-007",
-        "M8-B1B-016",
-        "M8-B2A-008",
-        "M8-B2A-009",
-        "M8-B2A-010",
-        "M8-B2A-016",
-        "M8-B2B-003",
-        "M8-B2B-006",
-        "M8-B2B-010",
-        "M8-B2B-011",
-        "M8-B2B-014",
-        "M8-B2B-016",
-        "M8-B2B-019",
-        "M8-B3A-003",
-        "M8-B3A-006",
-        "M8-B3A-009",
-        "M8-B3A-013",
-        "M8-B3A-021",
-        "M8-B3B-010"
-      ],
-      "status": "open_deferred_pdf_rebuild",
-      "blocking_release": true
-    },
-    {
-      "blocker_id": "M13-PDF-BUILD-W08",
-      "scope": "Full 4-book Docker XeLaTeX PDF rebuild, W08 visual + pdftotext inspection (G-DID-08), closing 80 PDF-gated awaiting_verification findings, and Success Auditor Section 20 DoD signoff",
-      "affected_findings_count": 80,
-      "status": "open_deferred_pdf_rebuild",
+      "status": "in_progress",
       "blocking_release": true
     }
   ],
-  "open_verifications_count": 4,
+  "open_verifications_count": 3,
   "open_verifications": [
-    {
-      "work_package": "WP-M13-03",
-      "status": "awaiting_verification",
-      "verification_assignment": [
-        "success_auditor"
-      ]
-    },
     {
       "work_package": "WP-M14-01",
       "status": "pending",
@@ -686,10 +593,10 @@
     },
     "WP-M8-03B": {
       "milestone": "M8",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-03"
       ],
@@ -703,10 +610,10 @@
     },
     "WP-M11-01": {
       "milestone": "M11",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-04"
       ],
@@ -736,10 +643,10 @@
     },
     "WP-M9-01B": {
       "milestone": "M9",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-03B",
         "WP-M9-01"
@@ -754,10 +661,10 @@
     },
     "WP-M9-03": {
       "milestone": "M9",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-03",
         "WP-M9-01"
@@ -771,10 +678,10 @@
     },
     "WP-M9-02": {
       "milestone": "M9",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-03",
         "WP-M9-01",
@@ -790,10 +697,10 @@
     },
     "WP-M9-04": {
       "milestone": "M9",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M9-01",
         "WP-M9-02",
@@ -861,10 +768,10 @@
     },
     "WP-M10-01": {
       "milestone": "M10",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-03",
         "WP-M9-05-CTRL",
@@ -881,10 +788,10 @@
     },
     "WP-M10-02": {
       "milestone": "M10",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M9-05-CTRL",
         "WP-M10-AGY-01"
@@ -900,10 +807,10 @@
     },
     "WP-M10-03": {
       "milestone": "M10",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M9-05-CTRL",
         "WP-M10-AGY-01"
@@ -919,10 +826,10 @@
     },
     "WP-M11-02": {
       "milestone": "M11",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M10-01",
         "WP-M11-01"
@@ -936,10 +843,10 @@
     },
     "WP-M11-03": {
       "milestone": "M11",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M10-02",
         "WP-M11-01"
@@ -953,10 +860,10 @@
     },
     "WP-M10-04": {
       "milestone": "M10",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M10-01",
         "WP-M10-02",
@@ -971,10 +878,10 @@
     },
     "WP-M11-04": {
       "milestone": "M11",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M10-03",
         "WP-M11-01"
@@ -989,10 +896,10 @@
     },
     "WP-M12-01": {
       "milestone": "M12",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M8-02",
         "WP-M10-03"
@@ -1006,10 +913,10 @@
     },
     "WP-M12-02": {
       "milestone": "M12",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M10-01",
         "WP-M10-02",
@@ -1025,10 +932,10 @@
     },
     "WP-M11-05": {
       "milestone": "M11",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M11-02",
         "WP-M11-03",
@@ -1044,10 +951,10 @@
     },
     "WP-M12-03": {
       "milestone": "M12",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M10-04",
         "WP-M11-05"
@@ -1061,10 +968,10 @@
     },
     "WP-M13-01": {
       "milestone": "M13",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M12-01",
         "WP-M12-02",
@@ -1078,10 +985,10 @@
     },
     "WP-M13-02": {
       "milestone": "M13",
-      "status": "verified_locally_open_pdf_gate",
+      "status": "completed",
       "implemented": true,
       "verified_locally": true,
-      "release_ready": false,
+      "release_ready": true,
       "dependencies": [
         "WP-M13-01"
       ],
@@ -1094,10 +1001,10 @@
     },
     "WP-M13-03": {
       "milestone": "M13",
-      "status": "awaiting_verification",
+      "status": "completed",
       "implemented": true,
-      "verified_locally": false,
-      "release_ready": false,
+      "verified_locally": true,
+      "release_ready": true,
       "dependencies": [
         "WP-M13-02"
       ],

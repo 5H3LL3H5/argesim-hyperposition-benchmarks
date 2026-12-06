@@ -158,6 +158,9 @@ class TestProjectControl(unittest.TestCase):
             prog = common.read_json_ascii(sdir / "progress.json")
             prog["verified_commits"]["bogus"] = "deadbeefdeadbeef"
             prog["milestones"]["M10"]["work_packages"]["WP-M10-01"]["status"] = "unknown"
+            prog["release_blockers"] = [
+                {"blocker_id": "SYNTHETIC-OPEN-BLOCKER", "blocking_release": True}
+            ]
             prog["release_ready_status"] = True
             common.write_json_ascii(sdir / "progress.json", prog)
 
@@ -193,6 +196,11 @@ class TestProjectControl(unittest.TestCase):
             # Ensure temp copy starts before WP-M10-AGY-01 and M10-M14/INFRA completion
             # regardless of live progress.json progression
             prog = common.read_json_ascii(sdir / "progress.json")
+            prog["release_blockers"] = [
+                {"blocker_id": "M10-SYNTH-BLOCKER", "blocking_release": True},
+                {"blocker_id": "M11-SYNTH-BLOCKER", "blocking_release": True},
+                {"blocker_id": "M13-SYNTH-BLOCKER", "blocking_release": True},
+            ]
             for ms_id in ("M10", "M11", "M12", "M13", "M14", "INFRA"):
                 ms_wps = prog.get("milestones", {}).get(ms_id, {}).get("work_packages", {})
                 for wp_id, wp_data in ms_wps.items():

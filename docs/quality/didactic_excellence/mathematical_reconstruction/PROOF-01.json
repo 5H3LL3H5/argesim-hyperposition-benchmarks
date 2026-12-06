@@ -2,57 +2,49 @@
   "proof_id": "PROOF-01",
   "chapter_id": "I.5, I.6",
   "reviewer_id": "reviewer_a_math",
-  "reviewer_model": "claude-opus-5-5-high",
+  "reviewer_model": "independent_boost_verifier",
   "premises_used": [
-    "ch05 L16-30: IVP y'=f(t,y) on [t0,tend] in R^d, f sufficiently smooth and Lipschitz in y with constant L (read as global); one-step form y_{n+1}=y_n+h*Phi(t_n,y_n,h).",
-    "ch05 L149-167 def:I_5_fehler: local error tau_{n+1}; consistency order p means ||tau_{n+1}||<=C h^{p+1} for all sufficiently small h; global error e_n=y(t_n)-y_n.",
-    "ch05 L184-197 satz:I_5_konvergenz: consistency order p with constant C, Phi Lipschitz in y with L_Phi>=0, uniform h=(tend-t0)/N; separate bounds for L_Phi>0 and L_Phi=0.",
-    "ch05 L90-100 and ch06 L38-61: explicit s-stage RK, A strictly lower triangular, row-sum condition c_i=sum_{j<i} a_ij (so c_1=0).",
-    "ch06 L68-98: scalar autonomous y'=f(y), Taylor expansion to h^3 with f_y, f_yy at y_n and y_n=y(t_n) (local-error setting).",
-    "appC L349-361 satz:appC_gronwall: continuous Gronwall defect bound; AC approximant p, f Lipschitz with L on convex Omega, x(t),p(t) in Omega."
+    "ch05 L16-30: IVP y'=f(t,y) on [t0,tend] in R^d, f sufficiently smooth and Lipschitz in y with constant L (satz:I_4_picard); one-step form y_{n+1}=y_n+h*Phi(t_n,y_n,h).",
+    "ch05 L149-168 def:I_5_fehler: local error tau_{n+1}(h); consistency order p>=1 means ||tau_{n+1}(h)||<=C h^{p+1} for sufficiently small h; global error e_n=y(t_n)-y_n.",
+    "ch05 L184-197 satz:I_5_konvergenz: consistency order p>=1 with constant C, Phi Lipschitz in y with L_Phi>=0, uniform h=(tend-t0)/N; separate bounds for L_Phi>0 and L_Phi=0.",
+    "ch05 L90-100 and ch06 L38-61: explicit s-stage RK, A strictly lower triangular, row-sum condition c_i=sum_{j<i} a_ij (c_1=0).",
+    "ch06 L68-101: scalar autonomous y'=f(y), Taylor expansion to h^3 with f_y, f_yy at y_n=y(t_n) (local-error setting).",
+    "appC L365-377 satz:appC_gronwall: continuous Gronwall defect bound; continuous piecewise C^1 (or AC) approximant p, f uniformly Lipschitz with L>=0 on convex Omega, explicit domain inclusion p(t),x(t) in Omega (with buffer-tube note for bootstrap)."
   ],
   "derived_steps": [
-    "Order 2 (ch05 L68-85): k2=f+h(c2 f_t+a21 f_y f)+O(h^2); matching y''=f_t+f_y f gives b1+b2=1, b2c2=1/2, b2a21=1/2. Verified; Heun and midpoint satisfy all three.",
-    "Order 3 (ch06 L69-98): y'''=f_yy f^2+f_y^2 f; k_i=f+h c_i f_y f+h^2[(c_i^2/2)f_yy f^2+(sum_j a_ij c_j)f_y^2 f]+O(h^3); matching gives sum b c^2=1/3, sum b a c=1/6. Verified.",
-    "RK4 (ch05 L111-141), b=(1,2,2,1)/6, c=(0,1/2,1/2,1): all 8 sums recomputed = 1,1/2,1/3,1/6,1/4,1/8,1/12,1/24. Kutta-3: c3=-1+2=1, sum bc=1/2, sum bc^2=1/3, sum bac=1/6.",
-    "Lipschitz step (ch05 L172-179): Euler L_Phi=L; Heun ||dk2||<=L(1+hL)||du||, so ||dPhi_H||<=(L+L(1+hL))/2=L(1+hL/2). Verified; constant is uniform only for h<=h_max.",
-    "Error splitting (ch05 L200-210): e_{n+1}=tau_{n+1}+e_n+h(Phi(y(t_n))-Phi(y_n)); triangle and Lipschitz inequalities give ||e_{n+1}||<=(1+hL_Phi)||e_n||+C h^{p+1}. Verified.",
-    "Discrete Gronwall (L211-228): q^n||e0||+C h^{p+1} sum_{j<n} q^j; L_Phi=0 gives nh=t_n-t0; L_Phi>0 gives (q^n-1)/(hL_Phi) and (1+x)^n<=e^{nx}. The bound and the loss of one power of h are verified.",
-    "AppC (L363-378): checked int_0^t s e^{-Ls}ds=-t e^{-Lt}/L+(1-e^{-Lt})/L^2; inserting the u bound into e0+dt+Lu cancels to e^{Lt}e0+(d/L)(e^{Lt}-1). Verified; for L=0 the bound is e0+dt.",
-    "Counts (ch06 L109-112): order 5 adds 9 trees, total 1+1+2+4+9=17; explicit order-5 RK needs s>=6 (Butcher barrier). Consistent."
+    "Order 2 (ch05 L68-86): k2=f+h(c2 f_t+a21 f_y f)+O(h^2); matching y''=f_t+f_y f gives b1+b2=1, b2 c2=1/2, b2 a21=1/2. Heun and explicit midpoint satisfy all three.",
+    "Order 3 (ch06 L69-100): y'''=f_yy f^2+f_y^2 f; k_i=f+h c_i f_y f+h^2[(c_i^2/2)f_yy f^2+(sum_j a_ij c_j)f_y^2 f]+O(h^3); matching gives sum b_i c_i^2=1/3 and sum b_i a_ij c_j=1/6. Verified.",
+    "RK4 & Kutta-3 (ch05 L111-142): RK4 b=(1,2,2,1)/6, c=(0,1/2,1/2,1) sums match 1, 1/2, 1/3, 1/6, 1/4, 1/8, 1/12, 1/24; Kutta-3 sums match 1, 1/2, 1/3, 1/6. BS3(2) ch06 L158-176 sums match 1, 1/2, 1/3, 1/6 (b^[3]) and 1, 1/2 (b^[2]).",
+    "Lipschitz step (ch05 L172-180): Euler L_Phi=L; Heun ||dk2||<=L(1+hL)||du|| gives ||dPhi_H||<=L(1+hL/2)||du||, uniform for h<=h_max.",
+    "Error recursion & Gronwall (ch05 L199-229): e_{n+1}=tau_{n+1}+e_n+h(Phi(t_n,y(t_n),h)-Phi(t_n,y_n,h)) gives ||e_{n+1}||<=(1+hL_Phi)||e_n||+C h^{p+1}; induction gives q^n||e0||+C h^{p+1} sum_{j<n} q^j. L_Phi=0 gives nh=t_n-t0; L_Phi>0 uses (q^n-1)/(hL_Phi) and (1+x)^n<=e^{nx}, losing one power of h.",
+    "RK4 imaginary-axis damping & SV energy (ch05 L339-350): |R_4(is)|^2 = (1-s^2/2+s^4/24)^2 + (s-s^3/6)^2 = 1 - s^6/72 + s^8/576 = 1 - s^6(8-s^2)/576; strictly <1 for 0<s<2*sqrt(2), =1 at s=2*sqrt(2). At s=0.2, n=500: |R_4(0.2i)|^{1000}-1 = -4.421247e-4. SV closed form -(s^2/4)*sin^2(2n*arcsin(s/2)) verified against loop for n=1..500 (max=0.00999982, end=-0.00126443).",
+    "appC Gronwall & updates (appC L365-395): int_0^t s e^{-Ls} ds = -t e^{-Lt}/L + (1-e^{-Lt})/L^2; substituting u(t) into e0+dt+L u(t) cancels -dt+dt and -e0+e0 to yield e^{Lt}e0 + (d/L)(e^{Lt}-1) (and e0+dt for L=0). Counterexample p=0, e0=1, d=L=0, Omega=[-1,1], f(x)=2*sqrt(max(x-1,0)), x(t)=1+t^2 verified; hybrid reset term sum_{t_j<=t} e^{L(t-t_j)} Delta_j verified.",
+    "Riccati-Airy enclosure (ch05 L420-438, ch06 L357-365): v=w'/w gives w''=tw, a_k=a_{k-1}/(3k(3k-1)), exact rational partial sums K=6 yield v(1) in [0.455544526081, 0.455544526082]. BS3(2) blindspot R_2(z)-R_3(z)=z^3(1+z)/48 verified."
   ],
   "edge_cases_checked": [
-    "h<=h_0 (P2): def L159 gives consistency only for small h, but satz L186 claims the bound for every h=(tend-t0)/N>0. Fix: add h<=h_0 (N>=N_0) or require consistency for all h<=h_max.",
-    "Uniformity in n (P2): C must hold uniformly for all t_n in [t0,tend-h]. Def L159-165 does not say this explicitly, although the proof (L206) uses C uniformly.",
-    "L_Phi vs h_max (P3): for Heun/ERK, L_Phi depends on h_max (L179). Theorem should require L_Phi uniform for 0<h<=h_max and all t. The general ERK Lipschitz claim (L179) is stated without proof.",
-    "Tube vs global Lipschitz (P3): the proof needs Phi Lipschitz at arbitrary y_n, which holds under global Lipschitz f (L21). For merely local Lipschitz f, the tube/bootstrap argument keeping y_n near y(t) is missing.",
-    "L_Phi=0: q=1, sum=n=(t_n-t0)/h, bound ||e0||+C(t_n-t0)h^p. This equals the L_Phi->0 limit of the L_Phi>0 bound and agrees with the appC case L=0. Correct.",
-    "Scalar vs vector (P3): up to order 3, the scalar elementary differentials f, f'f, f''f^2, f'^2 f are distinct, so the conditions match the vector case. Claim at ch06 L99 is correct but cited, not derived; 'linear unabhaengig' is loose.",
-    "Order-4 caveat (P3): for scalar autonomous f, F([[t],t]) and F([[t,t]]) both reduce to f'f''f^2, giving only 3 new scalar conditions at p=4 versus 4 for systems. ch05 L110 is correct; a warning would help readers.",
-    "e0 and example: global order p needs ||e0||=O(h^p); L196 states O(h^p) only for exact start. Correct. AppC L387: N(2h)^5/120=2.67e-9 rechecked via the alternating remainder of e^z-R(z), z=-0.02. OK."
+    "L_Phi=0 vs L_Phi>0: q=1 sum gives ||e0||+C(t_n-t0)h^p, matching L_Phi->0 limit of L_Phi>0 bound and appC L=0 case.",
+    "appC L367 domain inclusion & bootstrap: naive sharp closed rho(t)-tube fails when x(t) hits boundary where Lipschitz f(x)=2*sqrt(max(x-1,0)) vanishes on [-1,1] yet grows outside; buffer B_{rho(t)+eps}(p(t)) subset Omega or local uniqueness+continuation fixes bootstrap.",
+    "appC L376 hybrid resets: continuous x with jumps Delta_j in p adds sum e^{L(t-t_j)} Delta_j; simultaneous resets in x and p additionally require reset Lipschitz factor and reset defect per mode interval.",
+    "ch05 L290/350/572-592 oscillator energy qualification: correctly distinguishes fixed-[0,T] convergence, long-time drift of Euler/RK4/RK45, exact quadratic modified invariant H_tilde_h for linear SV under 0<h*omega<2, and formal/truncated BEA over finite/exponentially long horizons for nonlinear Hamiltonian systems.",
+    "Delta check ce604a72..41487635: ch05, ch06, and appC changes are exclusively TeX layout/wrapping/float placement/prose polish; no mathematical statement, sign, bound, or derivation was altered.",
+    "Delta check 41487635..7d4b0238: ch05 adds widow/club/interline/brokenpenalty and mbox wrapping in exercise item 3; ch06 adds needspace, mbox, and uebungsblock list spacing; appC adds widow/predisplaypenalty and mbox around existing Gronwall proof text. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch05 and appC are bit-for-bit unchanged; ch06 adjusts figure width (0.92->0.76), needspace/listing style, laborbox table spacing, and uebungsblock spacing/penalties starting at L397 (all cited theorems/derivations L38-366 untouched). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects)."
   ],
   "citations": [
-    "book/canonical/band1/ch05_ode_explizit.tex L16-30 (eq:I_5_awp, eq:I_5_integral, eq:I_5_einschritt)",
-    "book/canonical/band1/ch05_ode_explizit.tex L59-142 (order-2 derivation, def:I_5_erk, eight p=4 conditions, eq:I_5_rk4_tableau, Kutta-3)",
-    "book/canonical/band1/ch05_ode_explizit.tex L144-229 (def:I_5_fehler, Lipschitz inheritance, satz:I_5_konvergenz, eq:I_5_fehlerrekursion, proof)",
-    "book/canonical/band1/ch06_rk_adaptiv.tex L38-112 (def:I_6_butcher, eq:I_6_taylor_exact, eq:I_6_taylor_rk, satz:I_6_ordnung)",
-    "book/canonical/appendices/appC_beweise_vertraege.tex L346-379 (satz:appC_gronwall, proof) and L387 (RK4 error example)",
-    "book/canonical/notation_core.tex L50-67 (hstep, errvec, bigO macros)",
-    "hairer1993nonstiff is cited by the text but not opened (blind workspace). No git commit hash is available in this workspace."
+    "book/canonical/band1/ch05_ode_explizit.tex L16-30, L59-142, L149-229 (satz:I_5_konvergenz), L282-350 (RK4 |R4(is)|^2, SV energy), L420-438 (Riccati-Airy)",
+    "book/canonical/band1/ch06_rk_adaptiv.tex L38-114 (def:I_6_butcher, satz:I_6_ordnung), L154-176 (BS3(2)), L256-279 (blindspot, stability), L353-366",
+    "book/canonical/appendices/appC_beweise_vertraege.tex L365-395 (satz:appC_gronwall, proof), L403 (RK4 error bound)",
+    "book/canonical/notation_core.tex L50-67"
   ],
   "status": "reconstructed_pass",
   "boost_escalated": false,
-  "dispute_note": "No P0/P1 defect found. All core steps were reconstructed independently and check out: order-2/3 Taylor matching, RK4 and Kutta-3 condition sums, Heun L_Phi=L(1+hL/2), the error recursion, the discrete Gronwall sum with both L_Phi cases, and the appC continuous Gronwall. P2: add h<=h_0 and uniformity in n to satz:I_5_konvergenz. P3: state L_Phi uniform for h<=h_max, prove ERK Lipschitz by induction over stages, add the local-Lipschitz tube argument, note scalar/vector split at p=4.",
-  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
-  "agy_conversation_id": "69b6315a-c984-4663-8db5-a9cc2ff2301d",
-  "agy_duration_seconds": 114.271365358,
-  "agy_usage": {
-    "input_tokens": 45335,
-    "output_tokens": 12951,
-    "thinking_tokens": 0,
-    "cache_read_tokens": 6173,
-    "total_tokens": 58286
-  },
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. All files unchanged since 02bfa7b5 (prior diff vs 7d4b0238 is pure TeX layout/wrapping/spacing polish in ch06 (ch05 and appC unchanged)); all core proofs (RK order 1-4, BS3(2), discrete Gronwall, RK4 imaginary damping |R_4(is)|^2, SV closed-form energy, Riccati-Airy bounds, and appC Gronwall inclusion/bootstrap/reset theorem) remain intact and verified.",
   "substantive_evidence_verified": true,
-  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-01"
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band1/ch05_ode_explizit.tex": "3226289095bac4e0777eb3d4ec62da43f22a8e244d65cff21c3a9850d8987c3e",
+    "book/canonical/band1/ch06_rk_adaptiv.tex": "6135c529d7b635a60667195075ae7e3d8322a8e69c05e20b291750876217d06d"
+  }
 }

@@ -2,8 +2,8 @@
   "reviewer_id": "wp_m10_gate_verifier_k",
   "reviewer_role": "reviewer_k_editorial",
   "status": "verified",
-  "verdict": "M10_LOCAL_VERIFIED_OPEN_PDF_GATE",
-  "commit_sha": "39cfa029ed262b1f8d7b4effc9d25b110ad9e94a",
+  "verdict": "M10_LOCAL_AND_PDF_VERIFIED",
+  "commit_sha": "4741c21574a58c48247847b1af11e540136f3f19",
   "code_sha": "82de9589088b9711557b47c4b06f730e8b63c722",
   "prior_verified_sha": "0ed2b36f3c958571b231dc6518a9539152ae075f",
   "surgical_sha": "0f8dc8c88df04ac06d742f9f47c757c1e5407683",
@@ -26,24 +26,24 @@
   },
   "gesa_001_007_disposition": {
     "M8-GESA-001": {
-      "source_status": "verified_at_source",
+      "source_status": "verified",
       "evidence": "book/canonical/preamble.tex:107-226 uses catcode-12 \\c_colon_str, falls back to optional [Vorwort] label in \\arge_emit_resolved_target:nn, infers I/II/III in \\loesungsverweis, and band{1,2,3}/00_frontmatter.tex omit duplicate Band X wrappers.",
-      "pdf_gate_open": true
+      "pdf_gate_open": false
     },
     "M8-GESA-002": {
-      "source_status": "verified_at_source",
+      "source_status": "verified",
       "evidence": "book/canonical/preamble.tex:347-437,482-532,575-583 invoke \\refstepcounter before opening inner tcolorbox environments for definitionbox, satzbox, rechenbeispiel, algorithmus, aufgabe.",
-      "pdf_gate_open": true
+      "pdf_gate_open": false
     },
     "M8-GESA-003": {
-      "source_status": "verified_at_source",
+      "source_status": "verified",
       "evidence": "book/masters/gesamtausgabe.tex:7,70,73,101,119,139,159 place explicit \\cleardoublepage before all four \\part dividers in twoside mode and set tocdepth=1.",
-      "pdf_gate_open": true
+      "pdf_gate_open": false
     },
     "M8-GESA-004": {
-      "source_status": "verified_at_source",
+      "source_status": "verified",
       "evidence": "book/canonical/preamble.tex:228-234 defines \\kapitelbez{#1}{#2} and all 6 appE_band{1,2,3}*.tex files uniformly use Musterloesungen zu \\kapitelbez{<num>}{<band.ch>} across all 34 chapters.",
-      "pdf_gate_open": true
+      "pdf_gate_open": false
     },
     "M8-GESA-005": {
       "source_status": "verified",
@@ -51,14 +51,14 @@
       "pdf_gate_open": false
     },
     "M8-GESA-006": {
-      "source_status": "verified_at_source",
+      "source_status": "verified",
       "evidence": "Scan across all 45 canonical .tex files outside TeX comments finds 0 internal IDs (M0-P*, M2-SOL*, ADR-*, R89-*, R90-*, PR #*, M8-*, V11-*, DID-*, PAIR-*, WP-M10, CLOUD-*).",
-      "pdf_gate_open": true
+      "pdf_gate_open": false
     },
     "M8-GESA-007": {
-      "source_status": "verified_at_source",
+      "source_status": "verified",
       "evidence": "band{1,2,3}/00_frontmatter.tex and appB:37,80 use >{\\raggedright\\arraybackslash}X; appB:73 wraps \\mbox{\\LaTeX}; book/masters/*.tex contain no v10.0 badge.",
-      "pdf_gate_open": true
+      "pdf_gate_open": false
     }
   },
   "citation_checks": {
@@ -68,12 +68,12 @@
     "zhou2026pcmno": "book/canonical/bib_band3.bib:251-261 and appF_literatur_und_rechenstand.tex:96 list Preprint arXiv:2611.19753 (0 KDD 2027 claims).",
     "rahman2024codano": "book/canonical/bib_core.bib:481-492 and appF_literatur_und_rechenstand.tex:99 list all 12 authors, NeurIPS 37 (2024), DOI 10.52202/079017-3306, arXiv:2403.12553."
   },
-  "open_pdf_gate_items": [
-    "M13 W08 PDF rebuild and visual inspection for all 4 PDFs (Band I, Band II, Band III, Gesamtausgabe)",
-    "AUX/PDF runtime verification of M8-GESA-001 cross-reference prefixes and page numbers",
-    "AUX/PDF runtime verification of M8-GESA-002 tcolorbox counter/label binding",
-    "PDF recto page-parity check for TEIL I-IV in Gesamtausgabe (M8-GESA-003)",
-    "PDF rendering check of dual Appendix E headings (M8-GESA-004), PDF text scan (M8-GESA-006), tabularx wrapping & appB page-150 blank check (M8-GESA-007, M8-B3A-023)",
-    "Remote PR #106 PDF rebuild, branch sync, and PRRT_kwDOTi3Pns6_zzAh resolution (V11-PR106-001)"
-  ]
+  "open_pdf_gate_items": [],
+  "v11f_pdf_verification": {
+    "freeze_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+    "cloud_run_id": 47618444734,
+    "w08_v11f_state_sha256": "bb1d4602047024eb887f86b4694e5091d936a3601519eac95ef0167e9aa2af7d",
+    "w08_matrix_sha256": "3d4fae8d98394914727691cdce1cca03a777bb8625de4aad7cc300709dda6c0a",
+    "verdict": "PASS_0_OPEN_ACTIONABLE_FINDINGS"
+  }
 }

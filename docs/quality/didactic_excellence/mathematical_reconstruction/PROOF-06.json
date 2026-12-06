@@ -2,58 +2,43 @@
   "proof_id": "PROOF-06",
   "chapter_id": "III.10",
   "reviewer_id": "reviewer_a_math",
-  "reviewer_model": "claude-opus-5-5-high",
+  "reviewer_model": "independent_boost_verifier",
   "premises_used": [
-    "Model L111-115: x_{k+1}=Ax_k+Bu_k+w_k, y_k=Cx_k+v_k. L166: w~(0,Q), v~(0,R), Q>=0, R>0. The noises are mutually uncorrelated and uncorrelated with the initial error. P_{k-1|k-1} is symmetric PSD.",
-    "Prediction L170-171: xhat_{k|k-1}=A xhat_{k-1|k-1}+B u_{k-1} and P_{k|k-1}=A P A^T+Q. This is symmetric PSD because it is a congruence of a PSD matrix plus Q>=0.",
-    "Update L176-178: S_k=C P C^T+R is SPD because R>0. K_k=P C^T S^{-1} and xhat_{k|k}=xhat_{k|k-1}+K(y-C xhat_{k|k-1}).",
-    "Joseph form eq:III_10_joseph (L183) is derived from the error recursion e_{k|k}=(I-KC)e_{k|k-1}-K v_k (L181).",
-    "POD: thin SVD X_c=U Sigma V^T (L33-39). EYM statement eq:III_10_eym (L51-53), proof L63-72. Galerkin ROM eq:III_10_galerkin_rom (L91-98).",
-    "Observability: O (L120), PBH eq:III_10_pbh (L127-128), Ackermann eq:III_10_ackermann (L158), worked example bsp:III_10_obsv_kf (L230-268)."
+    "ch32 L32-61: snapshot matrix X_c = U Sigma V^T (p=min(n,m)), POD basis Phi_r = U_{:,1:r} for r<=p, satz:III_10_eckart_young and energy ratio eta_r (defined for X_c!=0).",
+    "ch32 L78-98: linear/affine FOM and Galerkin ROM A_r=Phi_r^T A Phi_r, B_r=Phi_r^T B, c_r=Phi_r^T(A mu+c).",
+    "ch32 L110-142: discrete LTI model x_{k+1}=A x_k+B u_k+w_k, y_k=C x_k+v_k; Kalman observability matrix O (eq:III_10_obsv), PBH rank/singular-value criterion (eq:III_10_pbh), controllability duality (eq:III_10_ctrl).",
+    "ch32 L147-162: Luenberger observer and SISO Ackermann pole placement L = p_d(A) O^{-1} e_n (eq:III_10_ackermann).",
+    "ch32 L166-188: jointly Gaussian white noises w~(0,Q), v~(0,R) with Q>=0, R>0 and Gaussian/known initial state (best affine MMSE fallback without Gaussianity); prediction (eq:III_10_kf_predict), Kalman gain K_k = P C^T S_k^{-1} (eq:III_10_kf_update), Joseph form (eq:III_10_joseph).",
+    "ch32 L195-210: 5D C13 ZOH controllability/observability and 6D disturbance-augmented PBH observability rank=6."
   ],
   "derived_steps": [
-    "Error: e_{k|k}=x-xhat_{k|k-1}-K(Cx+v-C xhat_{k|k-1})=(I-KC)e_{k|k-1}-Kv. With E[e v^T]=0 this gives P_{k|k}=(I-KC)P(I-KC)^T+KRK^T for ANY K. Matches L181-183.",
-    "Gain: d/dK tr[(I-KC)P(I-KC)^T+KRK^T]=-2(I-KC)PC^T+2KR=0, so K(CPC^T+R)=PC^T and K=PC^T S^{-1}. The Hessian is 2S>0, so the minimum is unique. Matches L177, but the text does not derive it.",
-    "Equivalence: expanding Joseph gives (I-KC)P-PC^TK^T+KSK^T. With K=PC^TS^{-1}, KSK^T=PC^TK^T cancels the middle term and leaves (I-KC)P. This holds ONLY at the optimal gain.",
-    "Symmetry/PSD: for any z, z^T P_{k|k} z=||P^{1/2}(I-KC)^T z||^2+||R^{1/2}K^T z||^2>=0, and the form is symmetric by construction. Holds for arbitrary or suboptimal K whenever P_{k|k-1} and R are PSD.",
-    "Sensitivity: J(K)=Joseph is stationary at K*, so a gain error dK gives only an O(||dK||^2) error in P. The naive form (I-KC)P has a first-order error -dK C P and is nonsymmetric when K!=K*.",
-    "Linear solve L186/L286: since S and P are symmetric, K^T=S^{-1}CP, i.e. S K^T=CP. Correct, and avoids forming an explicit inverse.",
-    "Scalar example L255-266 recomputed: p10=0.82, K1=0.953488, p11=pr/(p+r)=0.038140, p21=0.040893, K2=0.505520, x22=0.828749, p22=0.020221. All match; Joseph equals naive here because K is optimal.",
-    "Ackermann/PBH L238-251: O^{-1}=[[1,0],[-2,2]], p_d(A)=[[0.3,0.45],[0,0.12]], L=(0.9,0.24), tr=0.9, det=0.2. PBH minor is 0.5 at both eigenvalues. EYM proof (a_i in [0,1], sum a_i=r, Ky Fan argument) is valid."
+    "EYM proof & Streumatrix extension (ch32 L63-72): C = X_c X_c^T = U Sigma^2 U^T in R^{n x n} with {u_1..u_p} extended to a complete orthonormal basis {u_1..u_n} of R^n (sigma_i=0 for i>p). Then ||X_c - W W^T X_c||_F^2 = tr((I-W W^T)C) = sum_{i=1}^p sigma_i^2 (1 - a_i) with a_i = ||W^T u_i||_2^2 in [0,1] and sum_{i=1}^n a_i = ||W||_F^2 = r. Maximizing sum sigma_i^2 a_i gives a_1=...=a_r=1, a_{r+1}=...=a_n=0, unique subspace im(Phi_r) when sigma_r > sigma_{r+1} (W = Phi_r Q, Q orthogonal). Verified.",
+    "Galerkin stability preservation (ch32 L98): for A=A^T<0, z^T A_r z = (Phi_r z)^T A (Phi_r z) < 0 for all z!=0 since Phi_r has full column rank r.",
+    "Error recursion & Joseph form (ch32 L182-186): e_{k|k} = (I-KC)e_{k|k-1} - K v_k with E[e v^T]=0 gives P_{k|k} = (I-KC)P_{k|k-1}(I-KC)^T + K R K^T for any gain K, symmetric and PSD in exact arithmetic when P_{k|k-1}>=0, R>=0.",
+    "Optimal gain & algebraic equivalence: minimizing tr(P_{k|k}) over K sets -2(I-KC)PC^T + 2KR = 0 => K = P C^T S^{-1} (unique minimum since S=C P C^T+R>0); at optimal K, K S K^T = P C^T K^T reduces Joseph form to (I-KC)P. Linear solve S_k K_k^T = C P_{k|k-1} plus symmetrization P<-0.5(P+P^T) and explicit PSD check (L187) verified.",
+    "C13 6D PBH observability (ch32 L203-207): clearly states n_d <= p_obs is necessary while sufficiency requires full column rank of [I-A, -B_d; C_obs, 0] at lambda=1 (no invariant zeros blocking disturbance).",
+    "Worked examples (ch32 L231-269): Ackermann L=(0.90, 0.24)^T gives eig(A-LC)={0.4, 0.5}; two scalar Joseph KF steps match K1=0.953488, p11=0.038140, K2=0.505520, x22=0.828749, p22=0.020221."
   ],
   "edge_cases_checked": [
-    "Suboptimal or rounded K: Joseph stays the exact covariance of that filter and stays PSD. The naive form is then not a covariance (nonsymmetric, can be indefinite). The text implies this but never states it or the equivalence condition (P2).",
-    "Singular R: S=CPC^T+R can be singular when CPC^T is rank-deficient, and K is then undefined (needs a pseudo-inverse). Text assumes R>0 (L166), which is consistent, but gives no edge-case remark (P3).",
-    "Ill-conditioned P_{k|k-1}: the naive subtraction P-KCP cancels when posterior<<prior (precise sensors, e.g. R=1e-5 at L209), while Joseph adds PSD terms. L348 'vermeidet dies konstruktiv' overstates it: Joseph in fl is only near-PSD (P3).",
-    "Joseph in floating point: (I-KC)P(I-KC)^T is not bitwise symmetric, so the symmetrization at L186/L286 is needed, and it is present. Square-root/UD filters (guaranteed PSD) are not mentioned (P3).",
-    "The global MMSE claim at L166 also needs a Gaussian initial state, which is stated only for the noises. The 'best linear' fallback statement is correct (P3).",
-    "Notation clash: proof L64 uses C for X_c X_c^T and P for a projector, colliding with the measurement matrix C and covariance P in the same chapter (P3).",
-    "EYM L71: the minimizer is any W=Phi_r Q with Q orthogonal; the subspace is unique only if sigma_r>sigma_{r+1}. The text notes the tie case but should say span(W)=span(Phi_r) (P3).",
-    "Spot-checked C13 ZOH eigenvalues L198: exp(-0.4)=0.670320, exp(0.1*(-0.022728+-4.645565i))=0.891991+-0.447009i. OK. Ex. III_10_4 bound n_d<=p via PBH at lambda=1 verified (rank<=n+p)."
+    "ch32 L64-72 Streumatrix & basis completion verified.",
+    "ch32 L167 Gaussian initial prior / affine MMSE fallback verified.",
+    "ch32 L187 & L357 symmetrization + explicit PSD check verified.",
+    "Delta check ce604a72..41487635: only L395-397 clubpenalty/widowpenalty formatting in exercise ex:III_10_3 changed. All theorems, proofs, and line numbers L32-362 are bit-for-bit identical.",
+    "Delta check 41487635..7d4b0238: ch32 adds uebungsblock spacing and needspace/nopagebreak/interlinepenalty in ex:III_10_3 only. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch32 adjusts vspace/parskip/nosep/enlargethispage in labor and schluss sections starting at L336 and removes nopagebreak/penalty wrapping around ex:III_10_3 (fehlerquelle now L354-362; all theorems and derivations L32-293 unchanged). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects)."
   ],
   "citations": [
-    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L166-187 (eq:III_10_kf_predict, eq:III_10_kf_update, eq:III_10_joseph, L181 error dynamics)",
-    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L17 (claim 'lueckenlos her'), L189 (EKF Jacobians F_k, H_k)",
-    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L47-73 (satz:III_10_eckart_young, eq:III_10_eym, proof), L91-98 (Galerkin stability)",
-    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L119-141 (eq:III_10_obsv, eq:III_10_pbh, eq:III_10_ctrl), L156-160 (eq:III_10_ackermann)",
-    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L230-268 (bsp:III_10_obsv_kf), L283-287 (alg:III_10_rom_kf), L346-348 (fehlerquelle on the naive form)",
-    "book/canonical/notation_core.tex L24-27 (transpose, inv, eye, zero macros)",
-    "kalman1960filter (L166) and eckart1936approximation (L49) are cited in the text but were not independently checked; no git commit is available in the blind workspace"
+    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L32-73 (satz:III_10_eckart_young, proof), L78-98 (Galerkin ROM), L110-162 (obsv, PBH, ctrl, Ackermann), L166-210 (KF, Joseph form, C13 PBH), L231-293 (worked examples, algorithm), L354-367",
+    "book/canonical/notation_core.tex L24-27"
   ],
   "status": "reconstructed_pass",
-  "boost_escalated": true,
-  "boost_resolution_status": "resolved",
-  "dispute_note": "No P0/P1 errors found. I re-derived the KF predict/update, the Joseph form from the error recursion, PSD/symmetry for arbitrary K, the Joseph=(I-KC)P equivalence at optimal K, the EYM proof, PBH, Ackermann and all worked numbers, and all are correct. P2: L17 claims a complete derivation ('lueckenlos'), but K_k is stated without the trace minimization, and the text never states that (I-KC)P equals Joseph only at the optimal K while Joseph holds for any K. It also omits the second-order gain-error insensitivity. P3 items are listed in edge_cases_checked.",
-  "reviewed_commit": "0689c75f1841a23b6486a4bab7d712b976550b0d",
-  "agy_conversation_id": "cbe6c27a-8da6-440f-8c3d-74234b2bbd53",
-  "agy_duration_seconds": 102.404429813,
-  "agy_usage": {
-    "input_tokens": 45303,
-    "output_tokens": 11373,
-    "thinking_tokens": 0,
-    "cache_read_tokens": 6176,
-    "total_tokens": 56676
-  },
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. All files unchanged since 02bfa7b5 (prior diff vs 7d4b0238 touches only spacing/penalty formatting in ch32); all proofs (EYM with ONB completion, Galerkin stability, PBH observability/controllability, Ackermann, Joseph covariance form, and worked examples) are unchanged and verified.",
   "substantive_evidence_verified": true,
-  "blind_isolation_tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_04/w03_blind/PROOF-06"
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex": "63a056d0f0d844e5517b7dde8bb5fb0b02c48dacab16b2c730588e33505a788b"
+  }
 }

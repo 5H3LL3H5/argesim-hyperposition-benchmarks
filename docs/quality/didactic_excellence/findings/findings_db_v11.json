@@ -195,9 +195,8 @@
       "software": 3
     },
     "status_counts": {
-      "awaiting_verification": 80,
       "confirmed": 2,
-      "verified": 87
+      "verified": 167
     }
   },
   "findings": [
@@ -222,10 +221,9 @@
       "proposed_correction": "Revise sec:band1_didaktik to describe A-H as an underlying conceptual progression rather than a mechanical section-box schema, and remove explicit '(Niveau X)' tags from chapter box headers and figure captions while integrating geometric sketches and worked examples directly alongside derivations.",
       "acceptance_criteria": "00_frontmatter.tex and ch01-ch05 contain zero '(Niveau ...)' template labels; mathematical ideas progress organically from problem to intuition, derivation, worked example, and algorithm.",
       "verification_method": "W01+W08 PDF inspection and Reviewer B/K review",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-002",
@@ -273,9 +271,9 @@
       "proposed_correction": "Coordinate with integrator on preamble.tex (fix \\arge_emit_ref_kind:n token matching, bind tcolorbox \\label to box counters with chapter prefix, use \\raggedright in tabularx X-columns, and suppress running headers on blank cleardoublepage versos) and convert all Band I listing captions to proper LaTeX umlaut escapes. [W07 repair in 022a629: replaced straight ASCII quotes inside \\texttt{...} with \\textquotedbl{} at ch01:298 and ch09:103; open PDF/W08 gate remains for M13.]",
       "acceptance_criteria": "Rendered Band I PDF shows 'Kap.'/'Anhang' where intended, exact match between printed box titles and \\satzref/\\defref/\\bspref/\\algref numbers, zero ASCII transliterations in listing captions, and clean blank verso pages.",
       "verification_method": "W08 PDF visual page inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "022a629abf7a14b0d28f009fa4f282f608843ab0",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-004",
@@ -323,10 +321,9 @@
       "proposed_correction": "Add dedicated vector schematic figures (pendulum geometry with phi, l, mg*sin(phi); cooling sensor energy boundary; tangent-step error geometry) and regenerate fig:I_01 with non-overlapping legends, consistent Delta t / h notation, and accurate Panel C axis/legend (or early-time inset showing fast f(t) transient).",
       "acceptance_criteria": "New physical/geometric figures exist in ch01; fig:I_01 has zero legend-curve overlap and consistent symbol/unit labels verified in W05+W08.",
       "verification_method": "W05+W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-006",
@@ -349,10 +346,9 @@
       "proposed_correction": "Create dedicated vector schematics for control volume (eq:I_2_allg_bilanz), LB-01 free-body diagram (q, v, F_Feder, F_Daempf), LB-02 RC circuit with Verbraucherzaehlpfeilsystem (u, i, U_s), LB-04 pendulum FBD, and LB-05 crane sketch; clarify or remove the t=0 orange dot in fig:I_02 Panel C (show horizontal steady-state asymptote or separate P>0 panel).",
       "acceptance_criteria": "Section 2.3 displays genuine control-volume, free-body, and circuit schematics matching every sign convention in ch02, and fig:I_02 Panel C accurately depicts steady-state behavior.",
       "verification_method": "W05+W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-007",
@@ -375,9 +371,9 @@
       "proposed_correction": "Decompress subsec:I_2_therm_pendel..subsec:I_2_tank_vertraege: derive pendulum angular momentum balance explicitly, work out the 2x2 heater eigenvalues and observability matrix step by step, show the partial-fraction integration of dH/(1-H^2) = ds/2, and replace \\jac_{\\tdot{\\statevec{y}}} with a legible subscript notation (e.g., \\partial\\statevec{F}/\\partial\\tdot{\\statevec{y}}).",
       "acceptance_criteria": "Each derivation (pendulum torque, two-block modes/observability, tank analytical solution, continuum balance) includes all nontrivial algebraic steps and passes W03 reconstruction and W08 visual inspection.",
       "verification_method": "W01+W03+W08 audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-008",
@@ -450,10 +446,9 @@
       "proposed_correction": "Create dedicated geometric construction diagrams in Band I for unit norm balls (l_1, l_2, l_infinity) and conditioning ellipses, SVD unit-circle-to-ellipse mapping, Fubini integration triangle Delta, Taylor linear/quadratic approximations with remainder, and Newton tangent vs Brent bracketing.",
       "acceptance_criteria": "Every concept promised in sec:I_3_geometrie and SPEC Sec. 9.3 for ch03 has a dedicated, print-legible vector geometric illustration.",
       "verification_method": "W05+W08 PDF inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-011",
@@ -526,10 +521,9 @@
       "proposed_correction": "Fix fig:I_04 axis label (q [m]) and place legends cleanly outside or in clear regions; add dedicated Picard/Lipschitz geometric figures; write \\delta\\tdot{\\statevec{y}} in eq:I_4_linearisierung; make the central-difference formula in alg:I_4_zustandsraum a display equation or inline (f(...)-f(...))/(2h_FD); and tune breakable box/page flow to eliminate the near-empty p. 44.",
       "acceptance_criteria": "fig:I_04 has zero curve-legend overlaps and consistent q notation; p. 44 orphan gap is resolved; eq:I_4_linearisierung and alg:I_4_zustandsraum render cleanly in W08.",
       "verification_method": "W05+W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-014",
@@ -577,10 +571,9 @@
       "proposed_correction": "Add dedicated geometric step-construction figures on a direction field for Euler, Midpoint, Heun, and RK4 stages plus Butcher dependency DAG; fix label placements in fig:I_05b and change fig:I_05 Panel A x-axis to 'Zeit t [s]'.",
       "acceptance_criteria": "ch05 includes geometric slope-field/stage construction figures; fig:I_05b and fig:I_05 have zero text-curve collisions and consistent SI units in W05+W08.",
       "verification_method": "W05+W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1A-016",
@@ -653,9 +646,9 @@
       "proposed_correction": "Include explicit units in sol:I_2_2 c) intermediate quotients, verify the integer step N=402 bound in sol:I_5_2 c), and resolve cross-reference macros via preamble fix.",
       "acceptance_criteria": "Appendix E Part 1 cross-references match chapter/box numbers, and sol:I_2_2 and sol:I_5_2 show complete unit-checked verification.",
       "verification_method": "W01+W03+W08 audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-001",
@@ -678,9 +671,9 @@
       "proposed_correction": "Add a substantive worked LB-05 crane section/subsection in ch08 (and align with ch02/ch04) featuring: physical crane sketch, free-body diagrams for trolley and load, generalized coordinates (x_c, alpha), kinetic and potential energies, external/damping forces, Lagrange equations, complete nonlinear ODE and equivalent Cartesian index-3 DAE formulation, state-space form, equilibrium, linearization matching c13_linear_rhs, and analytical eigenfrequency.",
       "acceptance_criteria": "ch08 includes all required Band I LB-05 modeling stages in substantive prose, consistent with argesim_benchmarks/models/c13_crane.py notation (x_c, alpha, m_c, m_l, r, g, d_c, d_l, F_c, F_d) and verified by Reviewer A, B, and I.",
       "verification_method": "W02 + Reviewer A/B/I inspection of updated ch08 source and rendered Band I PDF",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-002",
@@ -703,9 +696,9 @@
       "proposed_correction": "Develop LB-05 in ch09 as a concrete hybrid automaton example linking continuous crane dynamics to time events (pulse at t=4 s, 7 s, 15 s and 0.1 s ZOH sampling) and mode transitions (normal, brake_active with d_c=dcBrake, emergency_stop at |x_c|>5 m).",
       "acceptance_criteria": "ch09 presents the complete hybrid mode/guard/reset specification for LB-05 (C13) consistent with c13_crane.py and links directly to Band II Ch. II.5/II.6.",
       "verification_method": "W02 + Reviewer B/I inspection of updated ch09 source and rendered Band I PDF",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-003",
@@ -728,10 +721,9 @@
       "proposed_correction": "Add dedicated vector explanatory figures in Ch. I.6 covering: (1) RK stage slope geometry & Butcher dependency diagram, (2) adaptive step acceptance/rejection & PI feedback control diagram, and (3) cubic Hermite basis / overshoot misconception illustration.",
       "acceptance_criteria": "At least 3 distinct explanatory/geometric figures added to ch06 and registered in the 12-field v11 figure registry, visually verified in rendered PDF.",
       "verification_method": "W05 + W08 PDF inspection by Reviewer G and B",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-004",
@@ -754,10 +746,9 @@
       "proposed_correction": "Fix the ESDIRK32 right-half-plane contour artifact in Panel A of fig_I_07 (focus on stability boundary or annotate pocket cleanly) and add geometric/explanatory figures for: (1) full vs simplified Newton iteration, (2) Radau IIA collocation polynomial defect, and (3) BDF A(alpha) stability sectors.",
       "acceptance_criteria": "fig_I_07 Panel A has no unexplained contour artifact, and ch07 includes verified geometric/explanatory figures for Newton, Radau collocation, and BDF sectors.",
       "verification_method": "W05 + W08 PDF inspection by Reviewer G and A",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-005",
@@ -780,10 +771,9 @@
       "proposed_correction": "Add vector diagrams in ch08 for: (1) RC-DAE circuit schematic, (2) Cartesian pendulum & LB-05 crane physical sketches and free-body diagrams, and (3) geometric RATTLE manifold/tangent-drift/projection construction.",
       "acceptance_criteria": "All physical sketches/FBDs and geometric DAE/RATTLE projection diagrams are integrated in ch08, registered in figure_registry_v11.json, and inspected in PDF.",
       "verification_method": "W05 + W08 PDF inspection by Reviewer G and B",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-006",
@@ -806,10 +796,9 @@
       "proposed_correction": "Add explanatory vector figures in ch09 for: (1) hybrid automaton mode/guard/reset state graph, (2) double-crossing, lift-off, and grazing root geometry, (3) Saltation matrix trajectory-shift geometry, and (4) Filippov sliding-mode vector-field construction.",
       "acceptance_criteria": "Explanatory figures for hybrid automata, root edge cases, Saltation geometry, and Filippov sliding added to ch09 and verified in rendered PDF.",
       "verification_method": "W05 + W08 PDF inspection by Reviewer G and B",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-007",
@@ -832,10 +821,9 @@
       "proposed_correction": "Add explanatory figures in ch10 illustrating: (1) MOL grid-to-ODE lines & CFL characteristic cone of dependence, (2) FV control volumes, telescopic fluxes & Minmod reconstruction, (3) 1D FEM hat basis functions, and (4) systematic method-selection flowchart.",
       "acceptance_criteria": "Explanatory figures for MOL/CFL, FVM/Minmod, FEM basis, and solver-selection taxonomy added to ch10 and verified in rendered PDF.",
       "verification_method": "W05 + W08 PDF inspection by Reviewer G and B",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-008",
@@ -1033,9 +1021,9 @@
       "proposed_correction": "Fix the shared reference/tcolorbox counter-label mechanism in preamble.tex (integrator scope) so \\satzref/\\defref/\\bspref/\\algref match the box header numbers (e.g., 6.1, 7.1) and \\kapref prints 'Kap.' (while \\volref[Anhang E] prints 'Anhang E.6'), and remove the redundant 'im Band II' in ch06_rk_adaptiv.tex:428.",
       "acceptance_criteria": "In rebuilt Band I and Gesamtausgabe PDFs, every box header number equals its \\satzref/\\defref/\\bspref/\\algref target, every \\kapref{ch:...} prints 'Kap.', and ch06:428 contains no duplicated 'Band II'.",
       "verification_method": "W08 PDF visual inspection across Band I Part 2 and Appendix E + Reviewer K/L check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-016",
@@ -1058,10 +1046,9 @@
       "proposed_correction": "Keep each aufgabe + \\loesungsverweis unbreakable (e.g., wrap in minipage/samepage or adjust spacing) and prevent single-symbol line orphans before tcolorbox environments.",
       "acceptance_criteria": "No exercise pointer or 1-2 line tail spills alone onto a trailing page, and no single-symbol line precedes Definition 1 in ch09.",
       "verification_method": "W08 PDF visual inspection of ch08-ch10 page boundaries",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-017",
@@ -1084,9 +1071,9 @@
       "proposed_correction": "Replace 'siebzigfach bewaehrte' with 'vielfach bewaehrte siebenstufige' (or 'vielfach bewaehrte'), fix 'fuenfster' -> 'fuenfter', and render BDF1--5 as '\\texttt{BDF1}--\\texttt{BDF5}' or '\\texttt{BDF1-5}'.",
       "acceptance_criteria": "All three editorial defects resolved and verified in rebuilt PDF.",
       "verification_method": "W01 + W08 inspection by Reviewer K",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B1B-018",
@@ -1159,9 +1146,9 @@
       "proposed_correction": "Integrate substantive LB-05 (C13) crane content into ch11 (model function contract and 5D state vector), ch14 (constrained load-cable DAE formulation and constraint/energy verification), and ch15 (load-step/emergency-brake time events, sampling, ZOH piecewise-constant input handling, independent reference, and convergence check), matching Band I and Band III (ch33) conventions.",
       "acceptance_criteria": "1. ch11, ch14, and ch15 contain explicit LB-05/C13 crane sections or worked examples covering model fn, state vector, solvers, events, sampling, ZOH, independent reference, convergence, and energy/constraint checks. 2. Parameters/coordinates match argesim_benchmarks/models/c13_crane.py and ch33.",
       "verification_method": "W02 Leitbeispiel continuity audit + W01 + W08 PDF inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-002",
@@ -1184,9 +1171,9 @@
       "proposed_correction": "Align nominal parameters and explicit LB-01..LB-09 tags in ch11-ch16, add an explicit RLC-diode/Schwingkreis stiff/branch example for LB-02 in ch13/ch14, disambiguate ARGESIM C21's three case studies (bouncing ball, RLC diode, rotating pendulum), and expand C07 pin-contact handling for LB-04.",
       "acceptance_criteria": "Every LB-01..LB-09 entry announced in band2/00_frontmatter.tex for ch11-ch16 corresponds to explicit, parameter-consistent worked content in the referenced chapters.",
       "verification_method": "W02 Leitbeispiel continuity audit + W01 + W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-003",
@@ -1209,9 +1196,9 @@
       "proposed_correction": "Use a pure 7-tuple Coupled Parallel-DEVS definition <X, Y, D, {M_d}, EIC, EOC, IC> (explicitly noting that Classic DEVS adds Select instead of delta_con and bags), separate S from Q = {(s, e) : s in S, 0 <= e <= ta(s)}, explicitly define bag notation Y^b/X^b and absence of algebraic/self-loops, construct lambda_N, delta_int,N, delta_ext,N, delta_con,N explicitly in the proof, and fix the reference to Def. 6.1 (def:II_6_atomic_devs) plus the \\defref numbering bug.",
       "acceptance_criteria": "1. Def. 6.1, Def. 6.2, and Satz 6.1 are mathematically consistent within Parallel DEVS (and clearly distinguish Classic DEVS). 2. Closure proof explicitly constructs all resultant atomic components and cites Def. 6.1 with correct theorem numbering.",
       "verification_method": "W03 mathematical proof reconstruction + W01 + W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-004",
@@ -1334,10 +1321,9 @@
       "proposed_correction": "Add dedicated vector principle/algorithm-execution diagrams in ch11-ch16 covering FSAL rejection flow, Butcher dependencies, BDF post-event reset, RATTLE two-stage manifold/tangent projection, Hermite extremum splitting & asymmetric ULP bracket, and DEVS coupled bag collection.",
       "acceptance_criteria": "Each chapter ch11-ch16 supplements empirical result plots with dedicated geometric/algorithmic principle diagrams registered in the 12-field v11 figure registry.",
       "verification_method": "W05 figure audit + W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-009",
@@ -1360,10 +1346,9 @@
       "proposed_correction": "Reposition labels/legends outside data regions (or increase figure spacing/y-range) in the figure generator scripts for fig:II_01, fig:II_02, and fig:II_06, and re-verify via W08 rendered PNG inspection.",
       "acceptance_criteria": "Zero text-on-text, text-on-arrow, or legend-on-curve overlaps in fig:II_01, fig:II_02, and fig:II_06 in rendered Band II PDF.",
       "verification_method": "W05 + W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-010",
@@ -1386,10 +1371,9 @@
       "proposed_correction": "Adjust legend placements (e.g., upper-right/external legend strips or expanded axes) and annotation coordinates in the generator scripts for fig:II_03, fig:II_04, and fig:II_05 so no text intersects curves.",
       "acceptance_criteria": "Rendered PNG inspection confirms clean whitespace separation between all legends/annotations and plotted curves in fig:II_03, fig:II_04, and fig:II_05.",
       "verification_method": "W05 + W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-011",
@@ -1412,9 +1396,9 @@
       "proposed_correction": "Replace straight '\"' inside \\texttt{...} with \\textquotedbl{} (or disable babel shorthands inside \\texttt / use \\shorthandoff{\"'} or \\verb) across all Band II and Appendix E .tex sources.",
       "acceptance_criteria": "Rendered PDF pages 14, 23, and 159 (and all other \\texttt string literals) display straight ASCII double quotes with zero '[e-diaeresis]' or '[sharp-s]' corruption.",
       "verification_method": "W08 PDF visual inspection + grep for '\"[A-Za-z]' inside .tex",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-012",
@@ -1437,9 +1421,9 @@
       "proposed_correction": "In 00_frontmatter.tex:92 describe inline code styling in prose ('in nichtproportionaler Schreibmaschinenschrift (Monospace)') without raw '\\texttt{...}'; coordinate with Integration team on preamble.tex \\arge_emit_ref_kind:n and \\volref{I}{app:A} so chapters render as 'Kap.' and appendices as 'Anhang'.",
       "acceptance_criteria": "No raw LaTeX control sequences appear in Band II frontmatter PDF text, and chapter/appendix cross-references render as 'Kap.' and 'Anhang'.",
       "verification_method": "W08 PDF visual inspection + W01",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-013",
@@ -1537,10 +1521,9 @@
       "proposed_correction": "Use \\texorpdfstring or white math color in dark tcolorbox titles (or adjust preamble rechenbeispiel title style), break eq. (5.2) across two lines (align), and prevent orphan exercise headings/single-line box breaks via \\nopagebreak or spacing adjustments.",
       "acceptance_criteria": "W08 visual inspection of Band II Part 1 shows high-contrast box header math, properly aligned eq. (5.2), and zero orphaned headings or 1-line trailing pages.",
       "verification_method": "W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2A-017",
@@ -1588,9 +1571,9 @@
       "proposed_correction": "Add a complete step-by-step hand-worked coupled two-state QSS1 (and/or QSS2) example over at least 4-5 events (e.g., on the triangular system from Rechenbeispiel 2 or a 2-state oscillator) explicitly tabulating t, x_1, x_2, q_1, q_2, slopes, version numbers, next scheduled times, and the full event calendar contents (active + stale entries) after every step.",
       "acceptance_criteria": "Section sec:II_7_beispiele contains a verified coupled 2-state QSS hand calculation with explicit state/polynomial updates and the complete event calendar contents at every step, independently recalculated against argesim_benchmarks.solvers.qss.",
       "verification_method": "W01+W03+W08 (hand recalculation vs qss.py trace + PDF inspection)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-002",
@@ -1638,10 +1621,9 @@
       "proposed_correction": "Reconcile the figure script and caption/prose so event counts match exact solver output (and distinguish internal updates from endpoint/sample markers if applicable), plot the initial CQSS1 steps down to x=0 in Panel B, and add dedicated geometric figures for QSS1-QSS4 polynomial segments and a coupled QSS event sequence (SPEC Sec 9.2).",
       "acceptance_criteria": "fig:II_07 caption, prose, legend, and plotted markers agree 100%; Panel B visibly depicts CQSS1 up to the zero-time cycle; accompanying geometric figures satisfy SPEC 9.2.",
       "verification_method": "W05+W08 (figure provenance + PDF visual inspection)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-004",
@@ -1714,10 +1696,9 @@
       "proposed_correction": "Reduce font size or \\tabcolsep / column widths in the ch17 Laborbox table so it fits comfortably inside the box margins, and avoid colored hyperref links inside dark tcolorbox titles (or override linkcolor to white inside box titles).",
       "acceptance_criteria": "Zero table/border overlaps on PDF p. 82 and crisp white/high-contrast header text on PDF p. 81 verified via W08.",
       "verification_method": "W08 (PDF visual inspection)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-007",
@@ -1765,9 +1746,9 @@
       "proposed_correction": "Provide a concise short title in \\chapter[Steife und spezialisierte QSS-Varianten]{...} so the running header fits within the right half of the header.",
       "acceptance_criteria": "PDF pages 88-95 display clean, non-overlapping running headers verified via W08.",
       "verification_method": "W08 (PDF visual inspection)",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-009",
@@ -1815,10 +1796,9 @@
       "proposed_correction": "Choose a stiff regime/plot for fig:II_08 Panel A where LIQSS/mLIQSS/LIQSS-BDF genuinely demonstrate event reduction (or separate fast/slow zoom panels and reconcile the caption), and add dedicated conceptual diagrams for LIQSS equilibrium selection, mLIQSS coupled pair update, and CheQSS2/eLIQSS2 band trajectories.",
       "acceptance_criteria": "fig:II_08 caption/prose match plotted event/step counts without contradiction; conceptual diagrams for LIQSS/mLIQSS/CheQSS are added and verified via W05+W08.",
       "verification_method": "W05+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-011",
@@ -1841,10 +1821,9 @@
       "proposed_correction": "Add conceptual data-structure/operation diagrams for intrusive Indexed/DaryHeap4, CalendarQueue cyclic buckets + epoch check, and LadderQueue Top/Rungs/Bottom; fix fig:II_09 Panel A y-axis labels to full names and widen Panel B x-limit.",
       "acceptance_criteria": "ch19 includes clear structural diagrams for heap, ring, and ladder schedulers, and fig:II_09 labels are untruncated and cleanly bounded (W05+W08 PASS).",
       "verification_method": "W05+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-012",
@@ -1917,10 +1896,9 @@
       "proposed_correction": "Create dedicated vector diagrams for: (1) Conservative CMB space-time timeline with LBTS and null messages; (2) Time Warp rollback timeline with checkpoints, straggler, anti-message cases 1-3, and GVT; (3) C19R partition map contrasting 164-edge tiles vs 231-edge activity-weighted strips.",
       "acceptance_criteria": "All four SPEC 9.2 PDES visual concepts are present in ch20 with high print legibility (W05+W08 PASS).",
       "verification_method": "W05+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-015",
@@ -1968,10 +1946,9 @@
       "proposed_correction": "Create dedicated conceptual figures for (1) LBM collision + streaming cycle (pull vs push), and (2) wall boundary geometry (half-way bounce-back + Ladd vs node-centered Zou-He unknown populations), and fix fig:II_11 caption and Panel A label placement.",
       "acceptance_criteria": "D2Q9 stencil, collision/streaming cycle, and boundary conditions each have accurate, legible diagrams and fig:II_11 caption matches its panels 100% (W05+W08 PASS).",
       "verification_method": "W05+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-017",
@@ -1994,9 +1971,9 @@
       "proposed_correction": "Show the O(eps^1) mass and momentum equations explicitly to eliminate d_{t_1} rho and d_{t_1} u in Pi^(1), write the 2-line Zou-He x-momentum solve, and fix the algorithmus/box counter-label binding in preamble.tex.",
       "acceptance_criteria": "Chapman-Enskog proof and Zou-He derivation are self-contained (W03 PASS), and algorithm cross-references match displayed box numbers.",
       "verification_method": "W01+W03+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-018",
@@ -2044,10 +2021,9 @@
       "proposed_correction": "Fix fig:II_12 legend placement and label/grid clearance (or split f_e and MLUPS clearly) and add conceptual diagrams for AoS vs SoA cache-line layout, false sharing, and the D2Q9 Roofline diagram.",
       "acceptance_criteria": "fig:II_12 has zero overlapping text/lines and ch22 includes clear AoS/SoA and Roofline diagrams verified via W05+W08.",
       "verification_method": "W05+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B2B-020",
@@ -2070,9 +2046,9 @@
       "proposed_correction": "Remove the erroneous 'unterer Rand q_0 = 45' branch in sol:II_8_2 (retain only cell midpoint q_0 = 47,5 for [45,50)), and ask Integration Team to fix \\kapref and tcolorbox counter/label binding in preamble.tex.",
       "acceptance_criteria": "sol:II_8_2 uses strictly the CQSS1 midpoint formula eq:II_8_cqss, and all \\kapref/\\satzref/\\defref/\\algref labels resolve to matching chapter/box numbers in PDF.",
       "verification_method": "W01+W07+W08",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-001",
@@ -2095,9 +2071,9 @@
       "proposed_correction": "Fix \\arge_emit_ref_kind:n in book/canonical/preamble.tex so ch:* emits 'Kap.' and app:*/sol:* emits 'Anhang', and verify Band III standalone and Gesamtausgabe PDF outputs via W08.",
       "acceptance_criteria": "In rebuilt Band III PDF, all \\kapref{ch:*} render as 'Kap. <n>' and \\volref for app:A renders as 'Anhang A (S. ...)'.",
       "verification_method": "W08 PDF page inspection on page-011.png and page-013.png.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-002",
@@ -2145,10 +2121,9 @@
       "proposed_correction": "Integrate the Band III visual learning map overview in M11 and adjust frontmatter spacing/box placement so no orphaned 6-line box spills onto an otherwise empty page.",
       "acceptance_criteria": "Cross-volume visual learning maps are present and page-014.png no longer contains an orphaned trailing box fragment.",
       "verification_method": "W05 figure audit and W08 PDF page inspection.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-004",
@@ -2196,9 +2171,9 @@
       "proposed_correction": "Add explicit tie-breaking '(T ascending, S ascending)' in Alg. 1 Step 5; restrict the highlighted admissible Pareto front in fig:III_01 to S <= 1 (handled consistently at exact zero floor); and align line 369 prose ('links unten') with the log-log axes.",
       "acceptance_criteria": "Alg. 1 matches def:III_1_pareto under ties; fig:III_01 Panel A cleanly distinguishes admissible Pareto front (S <= 1) from clamped zero-error points; prose and plot directions match.",
       "verification_method": "W04 blind algorithm reconstruction + W05/W08 inspection of fig:III_01.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-006",
@@ -2221,10 +2196,9 @@
       "proposed_correction": "Add principle diagrams for Evidence Gates + error box + DP measurement tree; document the exact problem/config structure of the 520-run selection suite; and spell out all column headers and footnotes in tab:III_1_messplanung.",
       "acceptance_criteria": "Three new explanatory diagrams integrated; 520-run suite count explained; tab:III_1_messplanung self-contained without cryptic abbreviations.",
       "verification_method": "W05 figure audit + W08 PDF inspection.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-007",
@@ -2247,9 +2221,9 @@
       "proposed_correction": "Align sec:III_2_intuition prose with fig:III_02 Panel B: state (y_1, y_2) axes, vertical switching thresholds y_{1,min}=2.5 and y_{1,max}=5.8, and rapid horizontal relaxation of y_1 onto the quasi-equilibrium diagonal.",
       "acceptance_criteria": "Prose coordinate order and orientation match fig:III_02 Panel B exactly.",
       "verification_method": "W01 + W08 visual inspection of page-031.png.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-008",
@@ -2297,10 +2271,9 @@
       "proposed_correction": "Fix legend in generate_band3_figures.py:232 to 'r(t) (Trimer)'; unify C12 gap notation (g_i vs y_i) and document the two C12 parameter sets (Task A gap 1.0 m vs touching spheres in ex:III_2_3).",
       "acceptance_criteria": "Abb. 2.1A legend reads 'r(t) (Trimer)'; C12 symbol and parameter variants are explicitly reconciled.",
       "verification_method": "W05 + W08 PDF inspection of page-031.png.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-010",
@@ -2398,10 +2371,9 @@
       "proposed_correction": "Add HyperTime event-timeline and wait-for-graph diagrams; deepen DES conceptual explanations; relocate legends in generate_band3_figures.py (fig_03 Panels B & C) outside data/bars; and review chapter-end blank verso pages.",
       "acceptance_criteria": "fig:III_03 has zero legend-data overlaps; DES concepts include event-timeline/graph diagrams.",
       "verification_method": "W05 + W08 visual inspection of page-040.png and new figures.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-014",
@@ -2424,9 +2396,9 @@
       "proposed_correction": "Use consistent odd fixed-center grids containing both (0,0) and (50,0) (e.g., x_offset=-16 or dx in {4, 2, 1} with source centered at x=0 and y=0 on grid centers) in generate_band3_figures.py, or honestly explain the source-offset artifact if comparing c19_task_a defaults.",
       "acceptance_criteria": "fig:III_04 Panel B and ch26:126,243 agree numerically and visually on monotonic spatial convergence rates.",
       "verification_method": "W05 + W08 + numerical re-execution of fig_04_c19r_groundwater.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-015",
@@ -2549,9 +2521,9 @@
       "proposed_correction": "Write '\\Tser' and '\\Tpar' directly without '= T_1' / '= T_p' (or use \\text{ser}/\\text{par}), and split eq:III_6_scaling_metrics across two aligned lines so tag (6.1) fits cleanly.",
       "acceptance_criteria": "Zero tautological equalities in rendered PDF page-065.png and no equation-tag line wrapping on eq. (6.1).",
       "verification_method": "W08 visual inspection of ch28 first page.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-020",
@@ -2574,9 +2546,9 @@
       "proposed_correction": "Show the 2-step derivation of f_e(p) from Amdahl's law; clarify weak-scaling efficiency vs Gustafson speedup and isolate process-spawn cost; explicitly tag cluster rows in tab:III_6_summary as unpinned/virtualized vs pinned local baselines; define R_j, E_p(h), r_i; and add GIL/SMT, MPI row-vs-tile halo, and CMB/Time-Warp timeline diagrams.",
       "acceptance_criteria": "Karp-Flatt derived; weak-scaling interpretation and spawn overhead separated; topology status explicit in tab:III_6_summary; interface band allocation defined; 3+ HPC principle diagrams added.",
       "verification_method": "W01 + W05 + Reviewer D HPC audit.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-021",
@@ -2599,10 +2571,9 @@
       "proposed_correction": "Override hyperref linkcolor to white inside dark-header tcolorbox titles (rechenbeispiel/definitionbox/satzbox) in preamble.tex, and convert all listing captions in ch23-ch27 to proper LaTeX umlauts/accents (f\\\"ur, \\\"Uberblendung, Mor\\'e).",
       "acceptance_criteria": "All box-header equation links render in crisp white-on-dark contrast, and zero 'ue'/'fuer'/'More' ASCII substitutions remain in listing captions.",
       "verification_method": "W08 PDF visual inspection of page-051.png, page-059.png, page-060.png.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-022",
@@ -2625,9 +2596,9 @@
       "proposed_correction": "Fix preamble.tex \\arge_emit_ref_kind:n and \\arge_volref_resolved:nnn (and split dual-band references like 'I.2, III.2' into separate Band I and Band III \\volref calls) so Band I/II references are never dropped.",
       "acceptance_criteria": "Every entry in Tab. B.1 and Tab. B.2 displays all referenced bands, chapters, and appendices accurately in Band III standalone and Gesamtausgabe PDFs.",
       "verification_method": "W08 inspection of page-142.png in both Band III and Gesamtausgabe PDFs.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3A-023",
@@ -2675,9 +2646,9 @@
       "proposed_correction": "Align C05 eigenvalue index (lambda_1) and German decimal comma (0{,}74074) in sol:III_2_1; state gamma=2 and two-tank poles explicitly in sol:III_3_1/5; align D_x note in sol:III_4_2; and write '(G(f)-f)/dt' in sol:III_5_5.",
       "acceptance_criteria": "100% notation, unit, and formatting consistency between ch23-ch28 and appE_band3_p1_loesungen.tex.",
       "verification_method": "W01 + W08 inspection of page-165.png..page-173.png.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-001",
@@ -2775,9 +2746,9 @@
       "proposed_correction": "Replace \\kmax,1, \\kmax,2, \\kmax,j with explicit subscripted notation k_{\\max,1}, k_{\\max,2}, k_{\\max,j} (or add an optional argument macro) in ch30:43,81,327 and appE_band3_loesungen.tex:82.",
       "acceptance_criteria": "Rendered PDF pages for eq. (8.3), Def. 8.1.2, Exercise 8.1, and Solution E.8 display properly subscripted k_{\\max,1}, k_{\\max,2}, k_{\\max,j} with zero stray commas.",
       "verification_method": "W01+W08 PDF visual inspection",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-005",
@@ -2875,10 +2846,9 @@
       "proposed_correction": "Do NOT delete zhou2026pcmno. Revise bib_band3.bib:235-241 and appF:99 to verified primary metadata (Nannan Zhou, Guanmeng Xian, Ning Yang; 'Learning Autoregressive Neural Operators on Solver-Defined Physical Constraint Manifolds', arXiv:2611.19753, KDD 2027), verify primary record/version, and audit ch31:129 claim-to-source alignment against PCM-NO's actual affine-feasible-set / retraction scope.",
       "acceptance_criteria": "bib_band3.bib:235-241 and appF:99 match verified arXiv:2611.19753 / KDD 2027 metadata verbatim, and ch31:129 claims accurately reflect PCM-NO's solver-defined affine feasible sets and retraction scope.",
       "verification_method": "Reviewer J web/DOI/arXiv verification across all bibliography entries",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-009",
@@ -2901,10 +2871,9 @@
       "proposed_correction": "Correct all BibTeX entries in bib_band3.bib, bib_core.bib, and appF:93-103 to exact primary metadata (especially fixing rahman2024codano arXiv:2403.03542 -> arXiv:2403.12553 in bib_core.bib:486 & appF:94, shikhman2026ood -> arXiv:2601.11428 / TMLR May 2026, resolving appF:93/95/103 published-vs-preprint contradictions, retaining David Pitt in ma2024uqno), and fix the berner2026funcspace claim attribution in ch29:125.",
       "acceptance_criteria": "All cited entries in bib_band3.bib, bib_core.bib, and appF Table F.2 match primary DOI/arXiv/TMLR/SNE metadata verbatim (including rahman2024codano arXiv:2403.12553, shikhman2026ood arXiv:2601.11428, and David Pitt in ma2024uqno), and ch29:125 cites an accurate reference for cost amortization.",
       "verification_method": "Reviewer J metadata audit against primary publishers, arXiv, and SNE",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-010",
@@ -2927,10 +2896,9 @@
       "proposed_correction": "Reposition scatter annotations in fig_III_08B, offset bar labels/threshold text in fig_III_09B and fig_III_07B, and override hyperref linkcolor to white inside dark tcolorbox headers in preamble.tex.",
       "acceptance_criteria": "Zero overlapping labels in fig_III_07B, fig_III_08B, fig_III_09B and white/high-contrast cross-reference links inside all dark tcolorbox titles verified on rendered PNGs.",
       "verification_method": "W05+W08 PNG visual inspection at reading size",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "025fe69c84d308367b9f77286ffbbd6691cd54f4",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-011",
@@ -2953,9 +2921,9 @@
       "proposed_correction": "Bind proper LaTeX counters (use=counter=... or \\tcbset{auto counter}) inside satzbox, definitionbox, rechenbeispiel, and algorithmus in preamble.tex (or use label=... option on tcolorbox), and make \\kapref emit 'Kap.' for chapter labels.",
       "acceptance_criteria": "Every \\satzref, \\bspref, \\algref, \\defref in band3.pdf and gesamtausgabe.pdf matches the exact title counter displayed on the target box, and \\kapref prints 'Kap.' for chapters.",
       "verification_method": "W01+W08 cross-reference and rendered PDF check",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-012",
@@ -3003,9 +2971,9 @@
       "proposed_correction": "Label Fig. 7.1B clearly as 5-Hz subsampled M4 experiment (and optionally plot 100-Hz Table D.2 bars separately for direct contrast), and fix the duplicate '3.' numbering at ch29:280.",
       "acceptance_criteria": "Fig. 7.1B unambiguously separates 5-Hz subsampled results from 100-Hz Table D.2 results, and ch29 laborbox uses sequential section numbering.",
       "verification_method": "W01+W05+W08 review",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-B3B-014",
@@ -3028,9 +2996,9 @@
       "proposed_correction": "Include appF (with appropriate band3 adaptation) in band3_anwendungen.tex, remove internal QA ticket codes from student-facing prose/headings (keeping traceability in JSON manifests), update v10.0 labels to v11.0 at release, and apply >{\\raggedright\\arraybackslash} to narrow tabularx columns in ch34 and appF.",
       "acceptance_criteria": "Standalone Band III PDF includes Appendix F, zero internal ticket codes (M0-P3-*, M2-SOL-*, M4-SCI-*) remain in textbook prose/captions, and narrow tabularx columns use raggedright.",
       "verification_method": "W01+W08 PDF visual inspection of band3.pdf and gesamtausgabe.pdf",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-001",
@@ -3053,10 +3021,9 @@
       "proposed_correction": "Use a catcode-12 colon (e.g. \\c_colon_str or \\tl_to_str:n / \\str_split) in \\arge_emit_ref_kind:n and \\arge_volref_resolved:nnn in book/canonical/preamble.tex; preserve explicit optional [Vorwort] labels when \\ref is empty; pass explicit [I], [II], [III] to all 118 \\loesungsverweis calls or infer band from sol:I_*/II_*/III_*; remove redundant manual 'Band X (...)' wrappers around \\volref in 00_frontmatter.tex.",
       "acceptance_criteria": "Rebuilt ARGESIM_SOLVER_STUDY.pdf contains 0 occurrences of 'Abschn. <1..34>', 'Abschn. <A..F>', 'Band I-III, Abschn.', 'Band X (Band', and 'Abschn. (S.'.",
       "verification_method": "Run pdftotext regex audit on rebuilt ARGESIM_SOLVER_STUDY.pdf and inspect PNGs page-020, page-027, page-377, page-385, page-393.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-002",
@@ -3079,10 +3046,9 @@
       "proposed_correction": "Configure tcolorbox [auto counter, number within=chapter] with \\thechapter.\\thetcbcounter in box titles and ensure tcolorbox uses \\refstepcounter (or number use) so \\label captures the exact displayed box number (e.g. 'Satz 33.1', 'Rechenbeispiel 33.1', 'Algorithmus 34.1').",
       "acceptance_criteria": "Every \\defref, \\satzref, \\bspref, and \\algref matches the exact chapter.index number printed in the corresponding tcolorbox header across ARGESIM_SOLVER_STUDY.pdf.",
       "verification_method": "Regex cross-check of box headers vs \\defref/\\satzref/\\bspref/\\algref strings in pdftotext output and PNG check on page-379, page-381, page-393.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-003",
@@ -3105,10 +3071,9 @@
       "proposed_correction": "Use openright for Parts (or explicit \\cleardoublepage before \\part) while keeping chapter opening policy consistent, and consider condensing TOC depth (tocdepth=1 or 2) in the combined edition so frontmatter does not span 30 Roman pages.",
       "acceptance_criteria": "All Part dividers (TEIL I-IV) open on recto (odd) Arabic pages in ARGESIM_SOLVER_STUDY.pdf with deliberate blank versos where needed.",
       "verification_method": "Verify Arabic page parity of all \\part and \\chapter openings in ARGESIM_SOLVER_STUDY.pdf.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-004",
@@ -3131,10 +3096,9 @@
       "proposed_correction": "Either prefix chapter headers in gesamtausgabe or add explicit dual notation in Appendix E and frontmatter tables (e.g., via a \\ifgesamtausgabe macro printing 'Kapitel 11 (II.1)'), and harmonize Appendix E section title phrasing across Bands I, II, and III.",
       "acceptance_criteria": "Appendix E headings, frontmatter tables, and chapter titles use a consistent dual or unified numbering convention across ARGESIM_SOLVER_STUDY.pdf.",
       "verification_method": "Inspect PDF TOC, chapter headers, and Appendix E headings in rebuilt ARGESIM_SOLVER_STUDY.pdf.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-005",
@@ -3157,10 +3121,9 @@
       "proposed_correction": "Move the Leitfrage box directly below \\chapter (and remove the redundant \\section{Leitfrage: ...}) in ch23..ch28, updating any internal \\abschnref references if present.",
       "acceptance_criteria": "All 34 chapters follow the uniform pattern: \\chapter -> \\begin{leitfrage} -> \\section{...} as X.1.",
       "verification_method": "Verify section numbering across ch23..ch28 in canonical TeX and rebuilt PDF TOC.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-006",
@@ -3183,10 +3146,9 @@
       "proposed_correction": "Replace internal ticket/PR/ADR IDs in student-facing prose with descriptive technical wording or references to Appendix B/F / code modules (preserving internal traceability only in YAML/docs or TeX comments).",
       "acceptance_criteria": "Zero occurrences of M0-P*, M2-SOL-*, ADR-*, R89-*, R90-*, or PR #* in rendered ARGESIM_SOLVER_STUDY.pdf text.",
       "verification_method": "Run regex search for internal IDs on pdftotext output of rebuilt ARGESIM_SOLVER_STUDY.pdf.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-007",
@@ -3209,10 +3171,9 @@
       "proposed_correction": "Add >{\\raggedright\\arraybackslash} to narrow tabularx X columns in tab:band{1,2,3}_leitbeispiele and appB; remove or formalize the 'v10.0' tag on the cover if publishing a reader edition.",
       "acceptance_criteria": "Frontmatter Leitbeispiel tables and Appendix B render without stretched word rivers or line collisions.",
       "verification_method": "Inspect rebuilt page-001.png, page-022.png, and page-403.png.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource"
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "M8-GESA-008",
@@ -3235,10 +3196,9 @@
       "proposed_correction": "Author a complete Band I LB-05 modeling thread across ch02 (physical sketch, FBD, generalized coordinates, energies, Euler-Lagrange nonlinear ODE & 5D state space), ch04 (equilibria, linearization around (0,0), eigenfrequencies), and ch08 (Cartesian cable DAE formulation and Lagrange multiplier tension).",
       "acceptance_criteria": "Reviewer I verifies all Band I LB-05 items in mission.md 7.3 (sketch, FBD, Lagrange, nonlinear ODE/DAE, 5D state space, linearization, eigenfrequencies, equilibria) are substantively derived in Band I prose.",
       "verification_method": "Read updated Band I ch02, ch04, ch08, ch09 prose and rerun w02_leitbeispiel_continuity.py.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "43f51578a19830b91457253d3531982a72e0afa1",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3265,10 +3225,9 @@
       "proposed_correction": "Author substantive LB-05 Band II sections in ch11 (c13_crane.py stateless RHS & 5D vector), ch14 (Cartesian crane DAE index reduction), ch15 (C13 pulse flanks t=4,7,15s, brake event & 100ms sampling/ZOH), and ch17/ch12 (explicit/implicit vs QSS failure analysis, DOP853 reference, energy/constraint verification).",
       "acceptance_criteria": "Reviewer I verifies all Band II LB-05 items in mission.md 7.3 are present with code, solver comparison, event handling, ZOH, and verification.",
       "verification_method": "Read updated Band II ch11, ch14, ch15, ch17 prose and rerun w02_leitbeispiel_continuity.py.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "c455e70f6a3522eaedca282c9a2cbe9afe38514a",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3295,10 +3254,9 @@
       "proposed_correction": "Add C13 PBH observability/controllability & Kalman design example to ch32; derive C13AntiSwayLQR weights and current-estimator structure in ch33; reconcile Eq. (33.1) with c13_nonlinear_rhs and ARGESIM Tasks A/B/C (brake, MaxPos=5m); document the linear-mismatch surrogate proxy and state-constraint limitations in ch33.",
       "acceptance_criteria": "Every Band III LB-05 item in mission.md 7.3 (observability, controllability, Kalman, LQR, MPC constraints/horizons, disturbance, offset-free, NO+fallback, closed-loop, robustness, limitations) is verified in ch32/ch33 prose.",
       "verification_method": "Audit updated ch32 and ch33 prose against crane_c13.py and c13_crane.py.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3325,10 +3283,9 @@
       "proposed_correction": "Add concrete LB-01 RMSE/sigma_y and Dolan-More walkthrough in ch23, a QSS/DAE oscillator bridge in ch17/ch14, and a spring-mass-damper rollout/PINN/UQ contrast in ch29/ch31 (or revise frontmatter/ch34 claims to match actual chapters).",
       "acceptance_criteria": "LB-01 maintains substantive 14-stage prose across all promised chapters in Band I, Band II, and Band III.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and read updated Band III LB-01 sections.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d4ef7b038a07328566a187b5375fbfe0577ac770",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3355,10 +3312,9 @@
       "proposed_correction": "Add a stiff RC/diode-switching example in ch07/ch09 and an implicit Newton-Krylov / hybrid mode-switch walkthrough for the RLC-Shockley circuit in ch13/ch15.",
       "acceptance_criteria": "LB-02 exhibits substantive prose across ch02, ch07, ch08, ch09, ch13, ch14, ch15, ch18, ch24, ch25.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect updated ch07/ch09/ch13/ch15 prose.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d4ef7b038a07328566a187b5375fbfe0577ac770",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3385,10 +3341,9 @@
       "proposed_correction": "Include an explicit C01 stiff Jacobian / BDF-vs-Radau comparison in ch13 and a C01 LIQSS/mLIQSS conservation-and-stiffness study in ch18.",
       "acceptance_criteria": "ch13 and ch18 contain substantive C01 Jacobian, implicit solver, and LIQSS prose matching band2/00_frontmatter.tex:65.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch13/ch18.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3415,10 +3370,9 @@
       "proposed_correction": "Add C07 pin-contact event function g(phi) = phi + pi/12, brentq-ULP localization, and impulse transition L1*omega- = L2*omega+ to ch09 and ch15.",
       "acceptance_criteria": "ch09 and ch15 substantively cover LB-04 pin-contact event detection and state reinitialization.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and verify ch09/ch15 prose.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d4ef7b038a07328566a187b5375fbfe0577ac770",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3445,10 +3399,9 @@
       "proposed_correction": "Add a C12 Newton's Cradle neighbor-reschedule example to ch19 (showing how IndexedHeap/LadderQueue handles O(1) neighbor collision updates) and cross-link C12/C21 contact chains in ch25.",
       "acceptance_criteria": "ch19 includes substantive C12/C21 contact event scheduling prose and code.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch19/ch25.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3475,10 +3428,9 @@
       "proposed_correction": "Add a concise Fourier-law continuum balance subsection in ch02 bridging to ch10, and add a C19R banded/sparse Jacobian coloring example in ch13.",
       "acceptance_criteria": "ch02 and ch13 provide substantive Band I->II continuity for LB-07.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch02/ch13.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3505,10 +3457,9 @@
       "proposed_correction": "Add vorticity-streamfunction / cavity PDE formulation to Band I (ch10) and a grouped-QSS3/4 vector-state section to ch17.",
       "acceptance_criteria": "ch10 and ch17 contain substantive LB-08 vorticity-MOL and grouped-QSS3/4 prose.",
       "verification_method": "Rerun w02_leitbeispiel_continuity.py and inspect ch10/ch17.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "d4ef7b038a07328566a187b5375fbfe0577ac770",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3535,10 +3486,9 @@
       "proposed_correction": "Add a Band I/II/III chapter-link column to Appendix B's catalog table (using fixed \\kapref / \\abschnref) and add a brief ARGESIM PDE classification note in ch10.",
       "acceptance_criteria": "Every entry A.1..A.24 in Appendix B links cleanly to its canonical chapter(s), and ch10 classifies ARGESIM PDEs.",
       "verification_method": "Inspect rebuilt Appendix B and ch10.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3565,10 +3515,9 @@
       "proposed_correction": "Create the 9 validated 15-field JSON specs (LB-01.json..LB-09.json) in docs/quality/didactic_excellence/leitbeispiele/ and generate/embed the 9 cross-volume learning map figures in the frontmatter or chapter syntheses.",
       "acceptance_criteria": "All 9 LB-01..LB-09 15-field JSON files and 9 visual learning maps exist, pass schema validation, and match actual Band I-III chapter prose.",
       "verification_method": "Check docs/quality/didactic_excellence/leitbeispiele/*.json and embedded map figures in rebuilt PDFs.",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "e02b5cb457f56c195638a24d6901f1a10e2c3235",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/m9_reviewer_i_gate.md",
         "docs/quality/didactic_excellence/reviews/m9_challenger_gate.md"
@@ -3595,10 +3544,9 @@
       "proposed_correction": "Execute WP-M9-01B (Queue Position 3) to completely replace line 11 of book/canonical/band1/00_frontmatter.tex with the pendulum/nonlinear introductory hook while preserving Papula voice, three guiding questions, and pure 7-bit ASCII.",
       "acceptance_criteria": "00_frontmatter.tex line 11 no longer uses Federwagen as the primary introductory hook, passes pure 7-bit ASCII check, and receives Reviewer A/B/K approval.",
       "verification_method": "W01+W08+PDF inspection after WP-M9-01B",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "ba2550f67fe0983df9180ff9732d88df657f85af",
-      "verification_commit": null,
-      "open_gate": "pdf_rebuild_deferred_resource",
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19",
       "evidence_links": [
         "docs/quality/didactic_excellence/reviews/wp_m9_01b_verification.md"
       ]
@@ -3624,9 +3572,9 @@
       "proposed_correction": "Tighten ch05_ode_explizit.tex lines 258, 302, 506, 511, 522, add numerical regression tests in tests/test_pr106_codex_energy.py, and once max_heavy_tasks >= 1 permits Docker XeLaTeX PDF rebuild, rebuild/verify PDFs, push synced branch to docs/band1-entry-revision, and resolve PRRT_kwDOTi3Pns6_zzAh. [Pos 10B CLOUD-W03-PREC-01 verification note: during verification, confirm ch05:511 explicitly states E is an exact ODE invariant (conservative case) for E(y_n)->E_0 and that secular-drift phrasing at ch05:258,511,522 does not overclaim universal behavior.] [W07 repair in 022a629: tightened ch05:335 Stoermer-Verlet precision with exact closed-form -(s^2/4)*sin^2(2n*asin(s/2)), bound 0.01 / observed max 0.00999982 / terminal -0.00126443, and Euler 1.04^500-1=3.2860e8; added 4 analytical tests in tests/test_pr106_codex_energy.py (10/10 PASS); open PDF/PR #106 gate remains.]",
       "acceptance_criteria": "ch05_ode_explizit.tex tightened cleanly, tests/test_pr106_codex_energy.py passes, PDFs rebuilt and verified without mismatch, remote PR #106 updated, and PRRT_kwDOTi3Pns6_zzAh resolved. ch05:511 explicitly qualifies E(y_n)->E_0 under exact ODE invariance without overclaiming universal secular drift.",
       "verification_method": "unittest test_pr106_codex_energy + W08 PDF rebuild + Reviewer A/C + gh thread audit",
-      "status": "awaiting_verification",
+      "status": "verified",
       "fixing_commit": "022a629abf7a14b0d28f009fa4f282f608843ab0",
-      "verification_commit": null
+      "verification_commit": "4741c21574a58c48247847b1af11e540136f3f19"
     },
     {
       "finding_id": "V11-CLOUD-001",
