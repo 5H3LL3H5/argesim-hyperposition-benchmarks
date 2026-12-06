@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "mission": "ARGESIM v11.0 (M8-M14) Didactic Excellence, Scientific Depth and Visual Engineering Revision",
+  "verified_at_utc": "2026-12-04T17:42:00Z",
+  "git": {
+    "main_head": "97a2016bbbf13f758e0ccdfeb949046bf82ff0ab",
+    "main_tag": "book-v10.0",
+    "working_branch": "rev/m8-didactic-audit",
+    "prior_baseline_note": "PR #105 merge of rev/m7-reviews-and-release; clean working tree at baseline verification"
+  },
+  "hardware_profile": {
+    "cpu_model": "Intel(R) Core(TM) i5-3340M CPU @ 2.70GHz",
+    "physical_cores": 2,
+    "logical_cpus": 4,
+    "ram_gib": 7.62,
+    "compute_safeguard": "Serialize heavy Docker XeLaTeX, gate, C++20, and PyTorch workloads; set OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1; cap concurrent compute processes at 2 physical cores."
+  },
+  "pdfs": {
+    "docs/ARGESIM_Band_I_Grundlagen.pdf": {
+      "pages": 164,
+      "page_size": "595.28 x 841.89 pts (A4)",
+      "size_bytes": 1748120,
+      "sha256": "3cbf713dc9809141256de5c0074fc4597d14f07f4f1bba320a1ddb988c2e3c1d"
+    },
+    "docs/ARGESIM_Band_II_Solvertechnik.pdf": {
+      "pages": 172,
+      "page_size": "595.28 x 841.89 pts (A4)",
+      "size_bytes": 1730176,
+      "sha256": "c385448e86109e6ebfa085358400a3ec163383a8670a7cc13257461e2326c023"
+    },
+    "docs/ARGESIM_Band_III_Anwendungen.pdf": {
+      "pages": 185,
+      "page_size": "595.28 x 841.89 pts (A4)",
+      "size_bytes": 1861128,
+      "sha256": "9d6dc9116351b0068bd859ad99184b0ebb76bd733ab57967d67857d1958c478b"
+    },
+    "docs/ARGESIM_SOLVER_STUDY.pdf": {
+      "pages": 482,
+      "page_size": "595.28 x 841.89 pts (A4)",
+      "size_bytes": 7362814,
+      "sha256": "386b8d8330100b6c9087f4aa3c0395ada405fffd19ab5e5e7afd26ac53ba9571",
+      "discrepancy_note": "v10.0 final_report.md historically mentioned 098ccf1d..., whereas actual disk PDF and docs/ARGESIM_Buchstand.json both verify 386b8d8330100b6c9087f4aa3c0395ada405fffd19ab5e5e7afd26ac53ba9571."
+    },
+    "total_compiled_pages": 1003
+  },
+  "buchstand_v10": {
+    "edition": "v10.0",
+    "sources_sha256": "fa505b876eaecd9b0c7dbe820e5481a4052a6e04e0dc976a7914ccb7cf611780",
+    "outputs_sha256": {
+      "ARGESIM_Band_I_Grundlagen.pdf": "3cbf713dc9809141256de5c0074fc4597d14f07f4f1bba320a1ddb988c2e3c1d",
+      "ARGESIM_Band_II_Solvertechnik.pdf": "c385448e86109e6ebfa085358400a3ec163383a8670a7cc13257461e2326c023",
+      "ARGESIM_Band_III_Anwendungen.pdf": "9d6dc9116351b0068bd859ad99184b0ebb76bd733ab57967d67857d1958c478b",
+      "ARGESIM_SOLVER_STUDY.pdf": "386b8d8330100b6c9087f4aa3c0395ada405fffd19ab5e5e7afd26ac53ba9571",
+      "ARGESIM_Bachelor_Rechenlabor.zip": "3761d4b8d34b8e21e16d668a0bb902108a804d915e3e445969d9feb2d8dca2e0",
+      "ARGESIM_Operatoren_Vergleichsstudie.zip": "67ee5cbab9968fc094dca9a5bc6c85bdfb1f442f5f6d17cf796ac1c53aeaff13"
+    }
+  },
+  "book_counts": {
+    "canonical_chapters_total": 34,
+    "chapters_by_band": {
+      "band1": 10,
+      "band2": 12,
+      "band3": 12
+    },
+    "frontmatter_files": 3,
+    "appendix_files": 12,
+    "appendix_e_files": 7,
+    "canonical_tex_lines_total": 17037,
+    "exercises_total": 142,
+    "appendix_e_solutions_total": 142,
+    "exercises_by_band": {
+      "band1": 40,
+      "band2": 48,
+      "band3": 54
+    },
+    "didactic_graph_chapters": 34,
+    "leitbeispiele_total": 9
+  },
+  "figures": {
+    "registered_figures_total": 34,
+    "registered_by_band": {
+      "band1": 10,
+      "band2": 12,
+      "band3": 12
+    },
+    "legacy_svgs_on_disk_docs_lehrbuch": 114,
+    "migration_matrix_rows": 574,
+    "did_001_note": "114 legacy SVGs exist on disk under docs/lehrbuch/ vs ~100 mapped in v10.0 migration summaries; all 114 must be audited in M11."
+  },
+  "laboratories": {
+    "standardized_labs_total": 20,
+    "shared_dir": "labs/_shared",
+    "lab_names": [
+      "bildpruefung",
+      "codano",
+      "core_bachelor",
+      "cp2_feldlabor",
+      "cp2_genauigkeit",
+      "cp2_operatoren",
+      "cp_dynamik",
+      "fno_benchmarks",
+      "fno_transfer",
+      "kavitaet_kleingitter",
+      "kavitaet_verlauf",
+      "kavitaet_vollgitter",
+      "messplanung",
+      "modaloperator",
+      "operator_vergleich",
+      "pdes_partitionierung",
+      "physik_residual",
+      "qss_pruefung",
+      "revisionspruefung",
+      "transferatlas"
+    ],
+    "sha256sums_entries_verified": 733
+  },
+  "tests_and_quality_gates": {
+    "test_modules_count": 77,
+    "automated_gates_total": 6,
+    "baseline_gate_results": {
+      "fast": {
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_s": 64.915,
+        "timestamp_utc": "2026-12-04T17:33:03Z",
+        "details": "compileall, ruff_check, check_ascii, merge_revision_state_check, build_studienbuch_check, fast_core_unit_tests (81 tests), fast_smoke_benchmarks (C01, C02, C04, C06, C08, C22)"
+      },
+      "numerical": {
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_s": 33.009,
+        "timestamp_utc": "2026-12-04T17:34:14Z",
+        "details": "numerical_verification_unittest (143 tests), cpp20_kernels_build_and_test (g++); dae_has_casadi=False in default ARGESIM_DAE_PYTHON"
+      },
+      "laboratory": {
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_s": 63.543,
+        "timestamp_utc": "2026-12-04T17:34:52Z",
+        "details": "field_archives_verify, lab_unittest_suite (33 tests), lab_sha256sums_verify (733 entries across 20 labs), 20/20 per-lab evaluate.py PASS"
+      },
+      "scientific": {
+        "status": "PASS",
+        "exit_code": 0,
+        "timestamp_utc": "2026-12-04T17:36:09Z",
+        "duration_s": 22.473,
+        "details": "scientific_sciml_mpc_tests (sciml_has_torch=True, 33 tests), traceability_manifests_verify, revision_state_consistency"
+      },
+      "publication": {
+        "status": "NOT_EXECUTED_IN_M8_GATE1_BASELINE",
+        "note": "Historical v10.0 PASS; must be executed on rebuilt v11.0 PDFs/artifacts in M8/M13/M14."
+      },
+      "extended_research": {
+        "status": "SKIPPED_EXTENDED",
+        "exit_code": 3,
+        "note": "Isolated behind --run-extended; skipped by default per hardware/CI safeguards."
+      }
+    }
+  },
+  "prior_v10_findings_and_scorecard": {
+    "grand_revision_findings_total": 225,
+    "grand_revision_findings_verified": 224,
+    "grand_revision_findings_blocked": 1,
+    "blocked_findings": [
+      {
+        "finding_id": "M6-BOOK-004",
+        "legacy_id": "M4-SCI-004",
+        "severity": "P2",
+        "location": "book/canonical/band3/ch29_sciml_grundlagen_c18.tex; appB; appD; appF",
+        "status": "blocked",
+        "reason": "C18 original 100 Hz raw measurement recordings remain unavailable in upstream ARGESIM archives; chapters/appendices transparently use digitized Figure 1 vector traces."
+      }
+    ],
+    "historical_scorecard_13d": {
+      "mean_final_score": 9.68,
+      "min_final_score": 9.5,
+      "max_final_score": 10.0,
+      "v11_policy": "NON-NEGOTIABLE (DID-005): Do NOT adopt 9.68/10 as established fact for v11.0; replace presence-based scoring with full reading, 15-criterion sufficiency audit, and W03/W04 reconstruction-based evaluation."
+    }
+  },
+  "preliminary_m8_spot_checks_on_main": {
+    "DID-002_lb05_crane": "CONFIRMED on 97a2016: LB-05 is announced in band1/00_frontmatter.tex:82 (ch02, ch08) and band2/00_frontmatter.tex:67 (ch14, ch15), yet ch02, ch14, ch15 contain zero LB-05/Kran/C13 mentions and ch08:16 contains only a one-line mention.",
+    "DID-004_neural_operators": "CONFIRMED on 97a2016: ch30_neural_operators.tex:78-102 places all 10 NO families inside a single 24-line enumerate list (def:III_8_families)."
+  },
+  "pr106_pending_reconciliation": {
+    "pr_number": 106,
+    "branch": "origin/docs/band1-entry-revision",
+    "commit": "92256aef15b7c61366984834970d7fbbd776f316",
+    "base_commit": "97a2016bbbf13f758e0ccdfeb949046bf82ff0ab",
+    "files_changed": 20,
+    "insertions": 3632,
+    "deletions": 2047,
+    "unresolved_codex_p2": {
+      "file": "book/canonical/band1/ch05_ode_explizit.tex",
+      "lines": [511, 258, 506],
+      "issue": "Claims symplectic integrators achieve exact energy conservation / higher-order methods avoid drift on long horizons, whereas finite-h symplectic integrators (Stoermer-Verlet) conserve a modified Hamiltonian with bounded non-drifting energy oscillation (as line 302 empirically shows: 1.00e-2 bounded oscillation) and non-symplectic RK4 still shows small secular drift."
+    },
+    "reconciliation_policy": "Preserve all valid PR #106 work; reconcile and fix Codex P2 finding on v11/reconcile-pr106 before M9/M10 Band I edits."
+  }
+}

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ class LabModelSpec:
     book_section: str
     summary: str
     field_archives: tuple[str, ...]
+    state_variables: tuple[str, ...] = field(default_factory=tuple)
+    governing_equations: tuple[str, ...] = field(default_factory=tuple)
 
 
 MODEL_SPEC = LabModelSpec(
@@ -26,6 +28,8 @@ MODEL_SPEC = LabModelSpec(
     book_section=BOOK_SECTION,
     summary='Systematic evaluation of 19 quantized-state methods and 9 classical ODE solvers plus IDAS DAE on 9x9 and 17x17 lid-driven cavity vorticity/D2Q9 systems.',
     field_archives=('Kavitaet_Kleingitter_Felder.zip',),
+    state_variables=('omega(t, x, y): 2D vorticity field on 17x17 grid (225 interior DOFs)', 'psi(t, x, y): streamfunction solving -Laplacian(psi) = omega via 2D DST'),
+    governing_equations=('Vorticity-streamfunction Navier-Stokes: d(omega)/dt = (1/Re)*Laplacian(omega) - u*omega_x - v*omega_y', 'Poisson streamfunction equation: -Laplacian(psi) = omega with no-slip wall boundary vorticity'),
 )
 
 
@@ -35,12 +39,17 @@ def load_config() -> dict[str, object]:
 
 
 def describe_model() -> dict[str, object]:
-    """Return a JSON-serializable model descriptor."""
+    """Return a JSON-serializable model descriptor including equations and tolerances."""
+    cfg = load_config()
     return {
         "lab_id": MODEL_SPEC.lab_id,
         "title": MODEL_SPEC.title,
         "book_section": MODEL_SPEC.book_section,
         "summary": MODEL_SPEC.summary,
         "field_archives": list(MODEL_SPEC.field_archives),
-        "config": load_config(),
+        "state_variables": list(MODEL_SPEC.state_variables),
+        "governing_equations": list(MODEL_SPEC.governing_equations),
+        "parameters": dict(cfg.get("parameters") or {}),
+        "tolerances": dict(cfg.get("tolerances") or {}),
+        "config": cfg,
     }

@@ -746,6 +746,10 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
         for cmd in docker_render_cmds:
             self.assertIn("--pymupdf", cmd)
             self.assertNotIn("--docker-pymupdf", cmd)
+            if any(arg.endswith("ARGESIM_SOLVER_STUDY.pdf") for arg in cmd):
+                self.assertNotIn("--allow-even-blank-pages", cmd)
+            else:
+                self.assertIn("--allow-even-blank-pages", cmd)
 
     def test_pr99_2_run_step_preserves_env_blocker_exit_2(self) -> None:
         blocked = run_quality_gates._run_step(
@@ -914,6 +918,28 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
         self.assertTrue(any(r.startswith("book/figures/") and r.endswith(".pdf") for r in rels))
         self.assertTrue(any(r.startswith("book/figures/") and r.endswith(".svg") for r in rels))
 
+    def test_canonical_source_files_covers_packaging_and_verification_inputs(self) -> None:
+        rels = {
+            p.relative_to(ROOT).as_posix()
+            for p in build_studienbuch.canonical_source_files()
+        }
+        for required in (
+            "scripts/build_studienbuch.py",
+            "scripts/build_studienbuch_kompakt.py",
+            "docs/evidence/cp2-operators.json",
+            "docs/lehrbuch/studienbuch/material/qss-extension.csv",
+            "docs/lehrbuch/gesamtausgabe/pakete/Feldpakete.json",
+            "docs/lehrbuch/gesamtausgabe/pakete/CP2_Operatorfelder.zip.001",
+            "docs/lehrbuch/gesamtausgabe/daten/qss-extension.csv",
+            "docs/lehrbuch/gesamtausgabe/kapitel/16.md",
+            "docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md",
+            "argesim_benchmarks/kernels/Makefile",
+            "argesim_benchmarks/models/c10_validation.md",
+            "tests/test_qss_calendar_regressions.py",
+        ):
+            self.assertIn(required, rels)
+        self.assertNotIn("docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip", rels)
+
     def test_pr104_1_operator_lab_zip_includes_cp2_field_archives(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-oplab-") as tmp:
             zip_path = Path(tmp) / "op.zip"
@@ -945,6 +971,121 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
         self.assertEqual(len(train[0]), 2000)
         self.assertEqual(len(test[0]), 2000)
         self.assertEqual(prov["kind"], "published_figure_reconstruction")
+
+    def test_no_straight_double_quote_inside_texttt(self) -> None:
+        """Prevent ngerman babel active-quote ligatures inside \\texttt{...}."""
+        tex_paths = sorted((ROOT / "book" / "canonical").rglob("*.tex")) + sorted(
+            (ROOT / "book" / "masters").rglob("*.tex")
+        )
+        self.assertGreater(len(tex_paths), 0)
+        violations: list[str] = []
+        prefix = "\\texttt{"
+        for path in tex_paths:
+            text = path.read_text(encoding="utf-8")
+            idx = 0
+            length = len(text)
+            while True:
+                start = text.find(prefix, idx)
+                if start == -1:
+                    break
+                pos = start + len(prefix)
+                depth = 1
+                has_unescaped_quote = False
+                while pos < length and depth > 0:
+                    ch = text[pos]
+                    if ch == "\\":
+                        pos += 2
+                        continue
+                    if ch == '"':
+                        has_unescaped_quote = True
+                    elif ch == "{":
+                        depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                    pos += 1
+                if has_unescaped_quote:
+                    lineno = text[:start].count("\n") + 1
+                    snippet = text[start:pos]
+                    violations.append(f"{path.relative_to(ROOT)}:{lineno}: {snippet}")
+                idx = pos
+        self.assertEqual(violations, [], msg="Unescaped '\"' inside \\texttt{...}: " + "; ".join(violations))
+
+    def test_all_canonical_cross_references_resolve(self) -> None:
+        """Verify all book cross-reference macros resolve to defined canonical labels."""
+        tex_paths = sorted((ROOT / "book" / "canonical").rglob("*.tex"))
+        self.assertGreater(len(tex_paths), 0)
+
+        labels: set[str] = set()
+        label_re = re.compile(r"\\label\{([^}]+)\}")
+        for path in tex_paths:
+            text = path.read_text(encoding="ascii")
+            labels.update(label_re.findall(text))
+            idx = 0
+            marker = "\\bookfigure"
+            length = len(text)
+            while True:
+                pos = text.find(marker, idx)
+                if pos == -1:
+                    break
+                cur = pos + len(marker)
+                while cur < length and text[cur].isspace():
+                    cur += 1
+                if cur < length and text[cur] == "[":
+                    end_opt = text.find("]", cur)
+                    if end_opt != -1:
+                        cur = end_opt + 1
+                args: list[str] = []
+                for _ in range(3):
+                    while cur < length and text[cur].isspace():
+                        cur += 1
+                    if cur >= length or text[cur] != "{":
+                        break
+                    depth = 0
+                    start = cur + 1
+                    while cur < length:
+                        ch = text[cur]
+                        if ch == "\\":
+                            cur += 2
+                            continue
+                        if ch == "{":
+                            depth += 1
+                        elif ch == "}":
+                            depth -= 1
+                            if depth == 0:
+                                args.append(text[start:cur])
+                                cur += 1
+                                break
+                        cur += 1
+                if len(args) == 3 and args[2].strip():
+                    labels.add(args[2].strip())
+                idx = cur
+
+        ref_macros = (
+            "glref",
+            "abbref",
+            "tabref",
+            "kapref",
+            "abschnref",
+            "defref",
+            "satzref",
+            "bspref",
+            "algref",
+            "aufgref",
+        )
+        ref_re = re.compile(r"\\(" + "|".join(ref_macros) + r")\{([^}]+)\}")
+        unresolved: list[str] = []
+        for path in tex_paths:
+            rel = path.relative_to(ROOT).as_posix()
+            for lineno, line in enumerate(path.read_text(encoding="ascii").splitlines(), 1):
+                if line.lstrip().startswith("%"):
+                    continue
+                for match in ref_re.finditer(line):
+                    macro, target = match.group(1), match.group(2).strip()
+                    if target.startswith("#"):
+                        continue
+                    if target not in labels:
+                        unresolved.append(f"{rel}:{lineno}: \\{macro}{{{target}}}")
+        self.assertEqual(unresolved, [], msg="Unresolved cross-references: " + "; ".join(unresolved))
 
 
 if __name__ == "__main__":

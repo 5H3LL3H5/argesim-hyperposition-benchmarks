@@ -3,17 +3,17 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Mathematische Grundlagen des wissenschaftlichen Rechnens}
+\chapter[Mathematische Grundlagen]{Mathematische Grundlagen des wissenschaftlichen Rechnens}
 \label{ch:I_3}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Eine mathematisch exakte Formel wie $\sqrt{1+x}-1$ liefert auf dem Rechner f\"ur $x = 2^{-54}$ den falschen Wert null, eine kleine Rundung in der rechten Seite eines Gleichungssystems kann die L\"osung um $100\,\%$ verschieben, und zwei v\"ollig verschiedene Sinuswellen sehen auf demselben Abtastgitter identisch aus. \textbf{Wie lassen sich Rundungsfehler, Problemkondition, Diskretisierungsreste und Abtastgrenzen so beherrschen, dass numerische Algorithmen verl\"assliche Ergebnisse mit beweisbaren Schranken liefern?}
 \end{leitfrage}
 
 \section{Gleitkommaarithmetik und Ausl\"oschung}
 \label{sec:I_3_gleitkomma}
 
-Auf einem Digitalrechner werden reelle Zahlen fast immer im IEEE-754-Format \texttt{binary64} (doppelte Genauigkeit, $64\unit{Bit}$) gespeichert \cite{driscoll2017fnc,golub2013matrix}. Jede normalisierte Zahl besitzt die Darstellung
+Auf einem Digitalrechner werden reelle Zahlen fast immer im IEEE-754-Format \texttt{binary64} (doppelte Genauigkeit, $64\unit{Bit}$) gespeichert \cite{driscoll2017fnc,golub2013matrix}. Jede normalisierte Zahl besitzt folgende Form
 \begin{equation}
   x = (-1)^s \cdot (1 + f) \cdot 2^{e - 1023}, \qquad f = \sum_{k=1}^{52} b_k 2^{-k}, \quad b_k \in \{0,1\},
   \label{eq:I_3_ieee754}
@@ -27,7 +27,7 @@ Der Abstand zwischen $1{,}0$ und der n\"achstgr\"o{\ss}eren in \texttt{binary64}
   \macheps = 2^{-52} \approx 2{,}220446049 \cdot 10^{-16}.
   \label{eq:I_3_macheps}
 \end{equation}
-Bei Rundung zur n\"achsten Gleitkommazahl gilt f\"ur jede Grundrechenart $\circ \in \{+, -, \cdot, /\}$ auf nicht-\"uberlaufenden Operanden das Standard-Rundungsmodell
+Bei Rundung zur n\"achsten Gleitkommazahl gilt f\"ur jede wohldefinierte Grundrechenart $\circ \in \{+, -, \cdot, /\}$ auf endlichen Operanden, deren exaktes Ergebnis im normalisierten Gleitkommabereich liegt (exakte Nullwerte werden direkt dargestellt), das Standard-Rundungsmodell
 \begin{equation}
   \mathrm{fl}(a \circ b) = (a \circ b)(1 + \delta), \qquad \abs{\delta} \le u = \frac{\macheps}{2} = 2^{-53} \approx 1{,}11 \cdot 10^{-16},
   \label{eq:I_3_rundung}
@@ -37,7 +37,7 @@ wobei $u$ die \textbf{Rundungseinheit} (\emph{unit roundoff}) bezeichnet.
 
 Weil der Abstand benachbarter Zahlen um $1{,}0$ genau $2^{-52}$ betr\"agt, liegt $1 + 2^{-54}$ n\"aher an $1$ als an $1 + 2^{-52}$ (der halbe Abstand betr\"agt $2^{-53}$). Daher gilt in \texttt{binary64} exakt $\mathrm{fl}(1 + 2^{-54}) = 1{,}0$ und folglich $\mathrm{fl}((1 + 2^{-54}) - 1) = 0{,}0$.
 
-Gef\"ahrlicher als diese einzelne Rundung ist die \textbf{Ausl\"oschung} (\emph{catastrophic cancellation}) bei der Subtraktion zweier fast gleich gro{\ss}er, bereits gerundeter Zahlen. Betrachtet man $g(x) = \sqrt{1+x} - 1$ bei $x = 2^{-54}$, so liefert die direkte Auswertung $\sqrt{\mathrm{fl}(1+x)} - 1 = 1 - 1 = 0$, also $100\,\%$ relativen Fehler! Multipliziert man in exakter Arithmetik mit dem konjugierten Ausdruck $\sqrt{1+x} + 1$, entsteht eine algebraisch identische, aber numerisch stabile Formel ohne Subtraktion fast gleicher Zahlen:
+Gef\"ahrlicher als diese einzelne Rundung ist die \textbf{Ausl\"oschung} (\emph{catastrophic cancellation}) bei der Subtraktion zweier fast gleich gro{\ss}er, bereits gerundeter Zahlen. Betrachtet man \mbox{$g(x) = \sqrt{1+x} - 1$} bei $x = 2^{-54}$, so liefert die direkte Auswertung $\sqrt{\mathstrut\mathrm{fl}(1+x)} - 1 = 1 - 1 = 0$, also $100\,\%$ relativen Fehler! Multipliziert man in exakter Arithmetik mit dem konjugierten Ausdruck $\sqrt{1+x} + 1$, entsteht eine algebraisch identische, aber numerisch stabile Formel ohne Subtraktion fast gleicher Zahlen:
 \begin{equation}
   \sqrt{1+x} - 1
   = \bigl(\sqrt{1+x} - 1\bigr)\,\frac{\sqrt{1+x} + 1}{\sqrt{1+x} + 1}
@@ -60,7 +60,13 @@ Um den Fehler eines Vektors $\errvec = \statevec{x} - \widehat{\statevec{x}} \in
   \normt{\statevec{x}}{\infty} = \max_{1 \le i \le d} \abs{x_i}.
   \label{eq:I_3_vektornormen}
 \end{equation}
-F\"ur $\statevec{x} = (3, 4)\transpose$ erh\"alt man $\normt{\statevec{x}}{1} = 7$, $\normt{\statevec{x}}{2} = \sqrt{9+16} = 5$ und $\normt{\statevec{x}}{\infty} = 4$. Besitzen die Komponenten von $\statevec{y} = (q, v)\transpose$ verschiedene physikalische Einheiten (z.\,B.\ $s_q = 0{,}10\unit{m}$ und $s_v = 0{,}20\unit{m/s}$), normiert man vor der Normbildung jede Komponente durch ihre Bezugsskala mittels $\mat{D}_{\mathrm{s}} = \operatorname{diag}(1/s_q, 1/s_v)$ zu $\mat{D}_{\mathrm{s}}\statevec{y} = (q/s_q, v/s_v)\transpose$: Ein Zentimeter Ortsfehler ($0{,}01\unit{m}$) und zwei Zentimeter pro Sekunde Geschwindigkeitsfehler ($0{,}02\unit{m/s}$) liefern dann jeweils den identischen dimensionslosen Fehleranteil $0{,}1$, unabh\"angig davon, ob in Metern oder Zentimetern gerechnet wurde. Zur Bereinigung von Zwangskr\"aften (\kapref{ch:I_8}) dient zudem die \textbf{orthogonale Projektion auf eine Tangente}: Ist $\statevec{n}$ ein Einheitsnormalenvektor ($\inner{\statevec{n}}{\statevec{n}} = 1$, z.\,B.\ $\statevec{n} = (0, 1)\transpose$) und $\statevec{v} = (3, 4)\transpose$, so betr\"agt der Normalanteil $\inner{\statevec{n}}{\statevec{v}} = 4$, und $\statevec{v}_{\mathrm{tan}} = \statevec{v} - \statevec{n}(\inner{\statevec{n}}{\statevec{v}}) = (3, 0)\transpose$ steht wegen $\inner{\statevec{n}}{\statevec{v}_{\mathrm{tan}}} = \inner{\statevec{n}}{\statevec{v}} - (\inner{\statevec{n}}{\statevec{n}})(\inner{\statevec{n}}{\statevec{v}}) = 0$ exakt senkrecht auf $\statevec{n}$.
+F\"ur $\statevec{x} = (3, 4)\transpose$ erh\"alt man $\normt{\statevec{x}}{1} = 7$, $\normt{\statevec{x}}{2} = \sqrt{9+16} = 5$ und $\normt{\statevec{x}}{\infty} = 4$. Besitzen die Komponenten von $\statevec{y} = (q, v)\transpose$ verschiedene physikalische Einheiten (z.\,B.\ $s_q = 0{,}10\unit{m}$ und $s_v = 0{,}20\unit{m/s}$), normiert man vor der Normbildung jede Komponente durch ihre Bezugsskala mittels $\mat{D}_{\mathrm{s}} = \operatorname{diag}(1/s_q, 1/s_v)$ zu $\mat{D}_{\mathrm{s}}\statevec{y} = (q/s_q, v/s_v)\transpose$: Ein Zentimeter Ortsfehler ($0{,}01\unit{m}$) und zwei Zentimeter pro Sekunde Ge\-schwin\-dig\-keits\-feh\-ler ($0{,}02\unit{m/s}$) liefern dann jeweils den identischen dimensionslosen Fehleranteil $0{,}1$, unabh\"angig davon, ob in Metern oder Zentimetern gerechnet wurde.
+
+Bei mechanischen Systemen mit Zwangsbedingungen (\kapref{ch:I_8}) zerlegt man einen Ge\-schwin\-dig\-keits- oder Kraftvektor $\statevec{v} \in \R^d$ geometrisch in einen Anteil entlang einer Einheitsnormalen $\statevec{n}$ ($\normt{\statevec{n}}{2}^2 = \inner{\statevec{n}}{\statevec{n}} = 1$) und einen dazu senkrechten Tangentialanteil: $\statevec{v} = \alpha\statevec{n} + \statevec{v}_{\mathrm{tan}}$ mit $\inner{\statevec{n}}{\statevec{v}_{\mathrm{tan}}} = 0$. Bilden des Skalarprodukts mit $\statevec{n}$ ergibt $\inner{\statevec{n}}{\statevec{v}} = \alpha\inner{\statevec{n}}{\statevec{n}} + 0 = \alpha$, also eindeutig die \textbf{orthogonale Projektion auf die Tangentialebene}:
+\[
+  \statevec{v}_{\mathrm{tan}} = \statevec{v} - \inner{\statevec{n}}{\statevec{v}}\,\statevec{n}.
+\]
+F\"ur $\statevec{n} = (0, 1)\transpose$ und $\statevec{v} = (3, 4)\transpose$ betr\"agt der Normalanteil $\inner{\statevec{n}}{\statevec{v}} = 4$, und $\statevec{v}_{\mathrm{tan}} = (3, 4)\transpose - 4(0, 1)\transpose = (3, 0)\transpose$ erf\"ullt $\inner{\statevec{n}}{\statevec{v}_{\mathrm{tan}}} = 0$.
 
 Zu jeder Vektornorm geh\"ort eine \textbf{induzierte Matrixnorm}, die die maximale Streckung eines Einheitsvektors misst:
 \begin{equation}
@@ -132,15 +138,36 @@ Die beiden Eigenwerte lauten also $\mu_1 = 10$ und $\mu_2 = 0$. Daraus folgen di
 \[
   s_1(\mat{D}) = \sqrt{10}, \qquad s_2(\mat{D}) = 0.
 \]
-Der zugeh\"orige normierte rechte Singul\"arvektor zu $\mu_1 = 10$ erf\"ullt $(\mat{D}\transpose\mat{D} - 10\eye_2)\statevec{v}_1 = \zero$, also $-5 v_{1,1} - 5 v_{1,2} = 0$, was nach Normierung $\statevec{v}_1 = \frac{1}{\sqrt{2}}(1, -1)\transpose$ ergibt. Der linke Singul\"arvektor folgt aus $\mat{D}\statevec{v}_1 = s_1 \statevec{u}_1$:
+Der zugeh\"orige normierte rechte Singul\"arvektor zu $\mu_1 = 10$ erf\"ullt $(\mat{D}\transpose\mat{D} - 10\eye_2)\statevec{v}_1 = \zero$, also $-5 v_{1,1} - 5 v_{1,2} = 0$, was nach Normierung $\statevec{v}_1 = \frac{1}{\sqrt{2}}(1, -1)\transpose$ ergibt; der dazu orthogonale Eigenvektor zu $\mu_2 = 0$ lautet $\statevec{v}_2 = \frac{1}{\sqrt{2}}(1, 1)\transpose$. Der erste linke Singul\"arvektor folgt aus $\mat{D}\statevec{v}_1 = s_1 \statevec{u}_1$:
 \[
   \mat{D}\statevec{v}_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 - (-1) \\ 2 - (-2) \end{pmatrix} = \frac{1}{\sqrt{2}}\begin{pmatrix} 2 \\ 4 \end{pmatrix} = \sqrt{10}\cdot\frac{1}{\sqrt{5}}\begin{pmatrix} 1 \\ 2 \end{pmatrix}
   \quad\Longrightarrow\quad
   \statevec{u}_1 = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 \\ 2 \end{pmatrix}.
 \]
-Weil $s_2(\mat{D}) = 0$ gilt, spannt eine einzige Richtung $\statevec{u}_1$ bereits beide Datenspuren exakt auf --- die mathematische Basis der Modellreduktion (POD) in \volref[Kapitel~III.10]{III}{ch:III_10}. Umgekehrt misst bei einer quadratischen Systemmatrix $\mat{K}$ der kleinste Singul\"arwert $\sigma_{\min}(\mat{K}) = \min_{\normt{\statevec{z}}{2}=1} \normt{\mat{K}\statevec{z}}{2}$ die schw\"achste Reaktion des Systems: Bei $\normt{\mat{K}\inv}{2} = 1/\sigma_{\min}(\mat{K})$ kann ein Residuum der L\"ange $\normt{\res}{2}$ einen Fehler bis zu $\normt{\res}{2}/\sigma_{\min}(\mat{K})$ verbergen.
+Da $s_2 = 0$ gilt, vervollst\"andigen wir $\statevec{u}_1$ durch einen beliebigen zu $\statevec{u}_1$ orthogonalen Einheitsvektor $\statevec{u}_2 = \frac{1}{\sqrt{5}}(-2, 1)\transpose$ zur orthogonalen Matrix $\mat{U} = [\statevec{u}_1, \statevec{u}_2]$. Probe durch Ausmultiplizieren:
+\[
+  \mat{U}\mat{\Sigma}\mat{V}\transpose
+  = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & -2 \\ 2 & 1 \end{pmatrix}
+    \begin{pmatrix} \sqrt{10} & 0 \\ 0 & 0 \end{pmatrix}
+    \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}
+  = \frac{\sqrt{10}}{\sqrt{10}}\begin{pmatrix} 1 \\ 2 \end{pmatrix}\begin{pmatrix} 1 & -1 \end{pmatrix}
+  = \begin{pmatrix} 1 & -1 \\ 2 & -2 \end{pmatrix} = \mat{D}.
+\]
+Weil $s_2(\mat{D}) = 0$ gilt, spannt eine einzige Richtung $\statevec{u}_1$ bereits beide Datenspuren exakt auf --- die mathematische Basis der Modellreduktion (POD) in \volref[Kapitel~III.10]{III}{ch:III_10}.
 
-\section{Taylor-Entwicklung mit Integralrestglied \"uber den Satz von Fubini}
+Im allgemeinen rechteckigen Fall $\mat{B} \in \R^{m \times n}$ mit $m > n$ liefert $\mat{B}\transpose\mat{B}$ bis zu $n$ positive Singul\"arwerte $s_k > 0$ und linke Richtungen $\statevec{u}_k = \mat{B}\statevec{v}_k/s_k \in \R^m$; die fehlenden $m - \operatorname{rang}(\mat{B})$ Spalten von $\mat{U}$ erg\"anzt man z.\,B.\ per Gram--Schmidt zu einer Orthonormalbasis von $\R^m$. So besitzt die $3\times 2$-Matrix $\mat{B} = \left(\begin{smallmatrix} 3 & 1 \\ 1 & 3 \\ 0 & 0 \end{smallmatrix}\right)$ die Normalmatrix $\mat{B}\transpose\mat{B} = \left(\begin{smallmatrix} 10 & 6 \\ 6 & 10 \end{smallmatrix}\right)$ mit Eigenwerten $16$ und $4$, also $s_1 = 4$, $s_2 = 2$, rechten Singul\"arvektoren $\statevec{v}_{1,2} = \frac{1}{\sqrt{2}}(1, \pm 1)\transpose$ und linken Singul\"arvektoren $\statevec{u}_{1,2} = \frac{1}{\sqrt{2}}(1, \pm 1, 0)\transpose$, erg\"anzt um $\statevec{u}_3 = (0, 0, 1)\transpose$.
+
+Schlie{\ss}lich erkl\"art die SVD unmittelbar den Zusammenhang zwischen dem kleinsten Singul\"arwert $\sigma_{\min}(\mat{K}) = s_d(\mat{K}) > 0$ einer regul\"aren quadratischen Matrix $\mat{K} \in \R^{d \times d}$ und ihrer Inversennorm $\normt{\mat{K}\inv}{2}$: Weil orthogonale Matrizen $\mat{Q}$ die euklidische L\"ange nicht ver\"andern ($\normt{\mat{Q}\statevec{x}}{2}^2 = \statevec{x}\transpose\mat{Q}\transpose\mat{Q}\statevec{x} = \normt{\statevec{x}}{2}^2$), gilt f\"ur $\mat{K} = \mat{U}\mat{\Sigma}\mat{V}\transpose$ bzw.\ $\mat{K}\inv = \mat{V}\mat{\Sigma}\inv\mat{U}\transpose$:
+\[
+  \normt{\mat{K}\inv}{2}
+  = \max_{\normt{\statevec{x}}{2}=1} \normt{\mat{V}\mat{\Sigma}\inv\mat{U}\transpose\statevec{x}}{2}
+  = \max_{\normt{\statevec{z}}{2}=1} \normt{\mat{\Sigma}\inv\statevec{z}}{2}
+  = \max_{1 \le k \le d} \frac{1}{s_k(\mat{K})}
+  = \frac{1}{\sigma_{\min}(\mat{K})}.
+\]
+Ein beobachtetes Residuum der L\"ange $\normt{\res}{2}$ kann daher bei $\mat{K}\errvec = \res$ einen L\"osungsfehler bis zu $\normt{\errvec}{2} \le \normt{\res}{2}/\sigma_{\min}(\mat{K})$ verbergen, und f\"ur die euklidische Konditionszahl folgt $\kappa_2(\mat{K}) = s_1(\mat{K})/\sigma_{\min}(\mat{K})$.
+
+\section[Taylor-Entwicklung mit Integralrestglied \"uber den Satz von Fubini]{Taylor-Entwicklung mit Integralrestglied \mbox{\"uber den Satz von Fubini}}
 \label{sec:I_3_taylor}
 
 Die Genauigkeitsanalyse fast aller Integrations- und Differenzenverfahren st\"utzt sich auf die Taylor-Entwicklung mit exaktem Integralrestglied. Wir leiten diese Formel f\"ur jede Funktion $y \in C^2([t, t+h])$ streng her, indem wir den Hauptsatz der Differential- und Integralrechnung zweimal anwenden und die Integrationsreihenfolge nach dem Satz von Fubini vertauschen.
@@ -170,8 +197,10 @@ Wenden wir denselben Hauptsatz auf die Ableitung $\tdot{y}$ \"uber dem Teilinter
 \]
 Einsetzen dieses Ausdrucks in die erste Gleichung liefert eine Summe aus dem linearen Term und einem expliziten Doppelintegral:
 \begin{equation}
-  y(t+h) = y(t) + \int_0^h \tdot{y}(t)\dd s + \int_{s=0}^{h}\left(\int_{r=0}^{s} \tddot{y}(t+r)\dd r\right)\dd s
-  = y(t) + h\,\tdot{y}(t) + \iint_{\Delta} \tddot{y}(t+r)\dd r\dd s.
+  \begin{aligned}
+    y(t+h) &= y(t) + \int_0^h \tdot{y}(t)\dd s + \int_{s=0}^{h}\left(\int_{r=0}^{s} \tddot{y}(t+r)\dd r\right)\dd s \\
+    &= y(t) + h\,\tdot{y}(t) + \iint_{\Delta} \tddot{y}(t+r)\dd r\dd s.
+  \end{aligned}
   \label{eq:I_3_fubini_1}
 \end{equation}
 Das Integrationsgebiet ist das ebene Dreieck $\Delta = \{(r, s) \in \R^2 : 0 \le r \le s \le h\}$. Da $\tddot{y}$ auf $[t, t+h]$ stetig ist, d\"urfen wir nach dem Satz von Fubini die Integrationsreihenfolge vertauschen. F\"ur festes $r \in [0, h]$ l\"auft $s$ nun von $r$ bis $h$:
@@ -197,7 +226,7 @@ Das erste Integral ist elementar: $\int_0^h (h-r)\dd r = \bigl[-\tfrac{1}{2}(h-r
 Dies beweist \glref{eq:I_3_taylor3}.
 \end{proof}
 
-Gilt $\abs{\tddot{y}(t+r)} \le M_2$ auf $[0, h]$, so folgt aus \glref{eq:I_3_taylor2} unmittelbar die handliche Restschranke $\abs{R_2(h)} \le M_2 \int_0^h (h-r)\dd r = \frac{M_2 h^2}{2}$; entsprechend folgt aus $\abs{y^{(3)}} \le M_3$ die Schranke $\abs{R_3(h)} \le \frac{M_3 h^3}{6}$. Zur kompakten Beschreibung solcher Abklingraten schreiben wir $f(h) = \bigO(h^p)$ f\"ur $h \to 0$, wenn es Konstanten $C > 0$ und $h_0 > 0$ gibt, sodass $\abs{f(h)} \le C\,\abs{h}^p$ f\"ur alle $0 < \abs{h} \le h_0$ gilt.
+Gilt $\abs{\tddot{y}(t+r)} \le M_2$ auf $[0, h]$, so folgt aus \glref{eq:I_3_taylor2} unmittelbar die handliche Restschranke $\abs{R_2(h)} \le M_2 \int_0^h (h-r)\dd r = \frac{M_2 h^2}{2}$; entsprechend folgt aus $\abs{y^{(3)}} \le M_3$ die Schranke $\abs{R_3(h)} \le \frac{M_3 h^3}{6}$. Zur kompakten Beschreibung solcher Abklingraten schreiben wir $f(h) = \bigO(h^p)$ f\"ur \mbox{$h \to 0$}, wenn es Konstanten $C > 0$ und $h_0 > 0$ gibt, sodass $\abs{f(h)} \le C\,\abs{h}^p$ f\"ur alle $0 < \abs{h} \le h_0$ gilt.
 
 \section{Nullstellen, Fixpunkte, Quadratur und Abtastung}
 \label{sec:I_3_nullstellen_quadratur_fourier}
@@ -212,7 +241,13 @@ Wesentlich schneller konvergiert in der N\"ahe einer einfachen Nullstelle ($g'(s
   s_{k+1} = s_k - \frac{g(s_k)}{g'(s_k)}.
   \label{eq:I_3_newton}
 \end{equation}
-Aus der Taylor-Entwicklung um $s^\ast$ folgt f\"ur einfache Nullstellen quadratische Konvergenz ($\abs{s_{k+1} - s^\ast} \approx C\abs{s_k - s^\ast}^2$), an einer doppelten Nullstelle wie $g(s) = (s - s^\ast)^2$ jedoch nur lineare Konvergenz mit Faktor $1/2$ pro Schritt. Au{\ss}erdem kann ein reines Newton-Verfahren ohne Klammerung bei flacher Tangente aus dem Suchbereich herausspringen. Deshalb kombiniert das abgesicherte \textbf{Brent-Dekker-Verfahren} \cite{brent1973algorithms} inverse quadratische Interpolation bzw.\ Sekantenschritte mit einer stetigen Vorzeichenklammerung und f\"allt automatisch auf Bisektion zur\"uck, sobald ein Interpolationsschritt die Klammer verfehlt oder zu langsam schrumpft.
+F\"ur die quadratische Konvergenz ($\abs{s_{k+1} - s^\ast} \le C\abs{s_k - s^\ast}^2$) gen\"ugt allerdings nicht allein eine einfache Nullstelle $g'(s^\ast) \neq 0$: Zus\"atzlich m\"ussen $g'$ lokal Lipschitz-stetig sein (etwa $g \in C^2$ in einer Umgebung von $s^\ast$), der Startwert $s_0$ hinreichend nahe an $s^\ast$ liegen und im mehrdimensionalen Fall das jeweilige lineare Newton-System exakt (bzw.\ hinreichend genau) gel\"ost werden. Unter diesen Annahmen liefert \glref{eq:I_3_taylor2} um $s_k$: $0 = g(s^\ast) = g(s_k) + g'(s_k)(s^\ast - s_k) + \int_{s_k}^{s^\ast}(s^\ast - \xi)g''(\xi)\dd\xi$, woraus nach Division durch $g'(s_k)$ sofort
+\[
+  s_{k+1} - s^\ast = s_k - s^\ast - \frac{g(s_k)}{g'(s_k)} = \frac{1}{g'(s_k)}\int_{s_k}^{s^\ast}(s^\ast - \xi)g''(\xi)\dd\xi
+  \quad\Longrightarrow\quad
+  \abs{s_{k+1} - s^\ast} \le \frac{M_2}{2\,m_1}\abs{s_k - s^\ast}^2
+\]
+folgt ($\abs{g''} \le M_2$, $\abs{g'} \ge m_1 > 0$). Fehlt die Lipschitz-Glattheit von $g'$ --- wie bei der $C^1$-Funktion $g(s) = s + \abs{s}^{3/2}$ mit einfacher Nullstelle $s^\ast = 0$ und $g'(0) = 1 \neq 0$ ---, sinkt die Konvergenzordnung auf $1{,}5$ (ab $s_0 = 10^{-4}$ ergibt sich $s_1 \approx 4{,}93\cdot 10^{-7}$ statt $\bigO(10^{-8})$); an einer doppelten Nullstelle wie $g(s) = (s - s^\ast)^2$ f\"allt sie sogar auf lineare Konvergenz mit Faktor $1/2$. Au{\ss}erdem kann ein reines Newton-Verfahren ohne Klammerung bei flacher Tangente aus dem Suchbereich herausspringen. Deshalb kombiniert das abgesicherte \textbf{Brent-Dekker-Verfahren} \cite{brent1973algorithms} inverse quadratische Interpolation bzw.\ Sekantenschritte mit einer stetigen Vorzeichenklammerung und f\"allt automatisch auf Bisektion zur\"uck, sobald ein Interpolationsschritt die Klammer verfehlt oder zu langsam schrumpft.
 
 Viele implizite Integrationsschritte und Existenzbeweise (wie Picard--Lindel\"of in \kapref{ch:I_4}) beruhen auf dem \textbf{Banachschen Fixpunktsatz}: Bildet eine Abbildung $P$ einen abgeschlossenen vollst\"andigen Raum $X$ in sich ab und erf\"ullt sie die Kontraktionsbedingung $\norm{P(u) - P(v)} \le q\norm{u - v}$ mit $0 \le q < 1$, dann konvergiert $x_{k+1} = P(x_k)$ von jedem Startwert $x_0 \in X$ aus gegen den eindeutigen Fixpunkt $x^\ast = P(x^\ast)$. Summiert man alle zuk\"unftigen Korrekturen mittels Dreiecksungleichung und geometrischer Reihe auf, erh\"alt man die wichtige a-posteriori-Fehlerschranke:
 \begin{equation}
@@ -226,12 +261,20 @@ Viele implizite Integrationsschritte und Existenzbeweise (wie Picard--Lindel\"of
 \subsection{Polynomielle Quadratur und Radau-Knoten}
 \label{subsec:I_3_quadratur}
 
-Zur Berechnung des Integrals $I(v) = \int_0^1 v(s)\dd s$ an $n$ paarweise verschiedenen Knoten $0 \le c_1 < c_2 < \dots < c_n \le 1$ legt man durch $(c_i, v(c_i))$ das eindeutige Interpolationspolynom $P_{n-1}(s) = \sum_{i=1}^n v(c_i)\ell_i(s)$ mit den Lagrange-Basispolynomen
+Zur Berechnung des Integrals $I(v) = \int_0^1 v(s)\dd s$ an $n$ paarweise verschiedenen Knoten $0 \le c_1 < c_2 < \dots < c_n \le 1$ legt man durch $(c_i, v(c_i))$ das eindeutige Interpolationspolynom
+\[
+  P_{n-1}(s) = \sum_{i=1}^n v(c_i)\,\ell_i(s)
+\]
+mit den Lagrange-Basispolynomen
 \begin{equation}
   \ell_i(s) = \prod_{\substack{j=1 \\ j \neq i}}^n \frac{s - c_j}{c_i - c_j}, \qquad \ell_i(c_k) = \delta_{ik}.
   \label{eq:I_3_lagrange}
 \end{equation}
-Integrieren liefert die Quadraturformel $\sum_{i=1}^n b_i v(c_i)$ mit den Gewichten $b_i = \int_0^1 \ell_i(s)\dd s$, die jedes Polynom bis zum Grad $n-1$ exakt integriert. W\"ahlt man die Knoten geschickt, steigt der Exaktheitsgrad weiter: Sei $w(s) = \prod_{i=1}^n (s - c_i)$ das Knotenpolynom. Jedes Polynom $p$ vom Grad h\"ochstens $n + m - 1$ l\"asst sich mit Rest teilen als $p(s) = w(s)q(s) + r(s)$ mit $\deg q < m$ und $\deg r < n$. An allen Knoten verschwindet $w(c_i) = 0$, also stimmt die Quadratur auf $r$ exakt und liefert $\int_0^1 p(s)\dd s$ genau dann exakt, wenn $\int_0^1 w(s)q(s)\dd s = 0$ f\"ur alle $q$ mit $\deg q < m$ gilt (Orthogonalit\"at von $w$).
+Integrieren liefert die interpolatorische Quadraturformel $Q_n(v) = \sum_{i=1}^n b_i v(c_i)$ mit den Gewichten $b_i = \int_0^1 \ell_i(s)\dd s$, die jedes Polynom vom Grad h\"ochstens $n - 1$ exakt integriert. W\"ahlt man die Knoten geschickt, steigt der Exaktheitsgrad weiter bis auf $n + m - 1$ ($m \le n$): Sei $w(s) = \prod_{i=1}^n (s - c_i)$ das normierte Knotenpolynom vom Grad $n$. Jedes Polynom $p$ vom Grad h\"ochstens $n + m - 1$ l\"asst sich per Polynomdivision mit Rest zerlegen als
+\[
+  p(s) = w(s)\,q(s) + r(s), \qquad \deg q \le m - 1, \quad \deg r \le n - 1.
+\]
+Weil $w(c_i) = 0$ an allen Quadraturknoten gilt, stimmen die Knotenwerte $p(c_i) = r(c_i)$ \"uberein; damit liefert die Quadraturformel $Q_n(p) = Q_n(r) = \int_0^1 r(s)\dd s$, da $r$ h\"ochstens Grad $n - 1$ besitzt. Auf der anderen Seite ist $\int_0^1 p(s)\dd s = \int_0^1 w(s)q(s)\dd s + \int_0^1 r(s)\dd s$. Folglich ist die Quadratur auf allen Polynomen bis Grad $n + m - 1$ genau dann exakt, wenn das Knotenpolynom $w$ zu allen Polynomen $q$ mit $\deg q \le m - 1$ orthogonal ist: $\int_0^1 w(s)q(s)\dd s = 0$.
 
 Sind alle $n$ Knoten frei, erlaubt dies $m = n$ Testbedingungen und damit Exaktheit bis zum Grad $2n - 1$ (\textbf{Gau{\ss}-Quadratur}). H\"alt man f\"ur implizite L-stabile Integratoren (\volref[Kapitel~I.7]{I}{sec:I_7_radau}) den rechten Randknoten $c_n = 1$ fest, erreicht die \textbf{Radau-IIA-Quadratur} mit $m = n - 1$ Bedingungen den Exaktheitsgrad $2n - 2$ (f\"ur $n \ge 2$). F\"ur $n = 2$ mit $c_2 = 1$ lautet die einzige Orthogonalit\"atsbedingung ($q = 1$):
 \[
@@ -246,14 +289,20 @@ Aus den Testfunktionen $1$ und $s$ folgen $b_1 + b_2 = 1$ und $\tfrac{1}{3} b_1 
 \subsubsection*{Zusammengesetzte Trapezregel und fehlende elementare Stammfunktion}
 \label{subsubsec:I_3_trapez_liouville}
 
-F\"ur ein Teilintervall $[a, b]$ der Breite $h = b - a$ liefert die Trapezregel $T_{ab} = \frac{h}{2}(q(a) + q(b))$. Definiert man den Peano-Kern $K(s) = \frac{1}{2}(s-a)(b-s) \ge 0$, so gelten $K(a) = K(b) = 0$, $K'(s) = \frac{a+b}{2} - s$ (also $K'(a) = \frac{h}{2}$, $K'(b) = -\frac{h}{2}$) und $K''(s) = -1$. Zweimalige partielle Integration ergibt exakt:
+F\"ur ein Teilintervall $[a, b]$ der Breite $h = b - a$ ersetzt die Trapezregel $T_{ab} = \frac{h}{2}(q(a) + q(b))$ eine zweimal stetig differenzierbare Funktion $q \in C^2([a, b])$ durch ihre Sehne. Um den Quadraturfehler $T_{ab} - \int_a^b q(s)\dd s$ exakt durch die zweite Ableitung $q''$ auszudr\"ucken, w\"ahlen wir als Gewichtsfunktion den quadratischen \textbf{Peano-Kern} $K(s) = \frac{1}{2}(s-a)(b-s) \ge 0$ auf $[a, b]$. Er erf\"ullt an den R\"andern $K(a) = K(b) = 0$, besitzt die Ableitung $K'(s) = \frac{a+b}{2} - s$ (also $K'(a) = \frac{h}{2}$ und $K'(b) = -\frac{h}{2}$) sowie konstante zweite Ableitung $K''(s) = -1$. Zweimalige partielle Integration ergibt nun ohne jedes Raten:
 \begin{equation}
-  \int_a^b K(s)\,q''(s)\dd s
-  = \bigl[K q'\bigr]_a^b - \bigl[K' q\bigr]_a^b + \int_a^b K''(s)\,q(s)\dd s
-  = T_{ab} - \int_a^b q(s)\dd s.
+  \begin{aligned}
+    \int_a^b K(s)\,q''(s)\dd s
+    &= \underbrace{\bigl[K(s)\,q'(s)\bigr]_a^b}_{= 0} - \int_a^b K'(s)\,q'(s)\dd s \\
+    &= -\Bigl[K'(s)\,q(s)\Bigr]_a^b + \int_a^b K''(s)\,q(s)\dd s \\
+    &= \frac{h}{2}\bigl(q(b) + q(a)\bigr) - \int_a^b q(s)\dd s
+    = T_{ab} - \int_a^b q(s)\dd s.
+  \end{aligned}
   \label{eq:I_3_trapez_peano}
 \end{equation}
-Wegen $\int_a^b K(s)\dd s = \frac{h^3}{12}$ folgt bei $\abs{q''(s)} \le M$ der Einzelfehler h\"ochstens $\frac{Mh^3}{12}$ und bei $n$ gleichen Teilintervallen auf $[0, 1]$ ($h = 1/n$) der Gesamtfehler h\"ochstens $n\cdot\frac{Mh^3}{12} = \frac{M}{12n^2}$. F\"ur das Pumpenintegral $1000\unit{ml}\int_0^1 e^{-s^2}\dd s$ gilt $q''(s) = (4s^2 - 2)e^{-s^2}$ mit $\abs{q''} \le M = 2$, also gen\"ugen f\"ur $\frac{1000}{6n^2} \le 0{,}1\unit{ml}$ genau $n = 41$ Trapeze (w\"ahrend $n = 32$ bereits die Schranke $0{,}162761\unit{ml}$ einh\"alt). Obwohl nach dem Satz von Liouville keine elementare Stammfunktion von $e^{-s^2}$ existiert (weil eine rationale L\"osung $R'-2sR = 1$ auf einen Gradwiderspruch f\"uhrt), liefert die gliedweise integrierte alternierende Reihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ unabh\"angig exakt $746{,}8241328124\unit{ml}$.
+Da $K(s) \ge 0$ mit $\int_a^b K(s)\dd s = \frac{h^3}{12}$ gilt, folgt bei $\abs{q''(s)} \le M$ der Einzelfehler h\"ochstens $\frac{Mh^3}{12}$ und bei $n$ gleichen Teilintervallen auf $[0, 1]$ ($h = 1/n$) der Gesamtfehler h\"ochstens $n\cdot\frac{Mh^3}{12} = \frac{M}{12n^2}$.
+
+Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. F\"ur ein Fehlerbudget von $\frac{1000\cdot 2}{12n^2} = \frac{1000}{6n^2} \le 0{,}1\unit{ml}$ ben\"otigt man $n^2 \ge 10000/6 \approx 1666{,}7$, also mindestens $n = 41$ Trapeze (w\"ahrend $n = 32$ mit $\frac{2000}{12\cdot 32^2} = \frac{125}{768} \approx 0{,}162760\unit{ml}$ das Budget noch knapp verfehlt). Nach einem Satz von Liouville existiert zu $e^{-s^2}$ keine elementare Stammfunktion: Schon ein rein algebraisch-rationaler Ansatz $\int e^{-s^2}\dd s = R(s)e^{-s^2}$ mit rationaler Funktion $R$ w\"urde nach Produktregel $R'(s) - 2s R(s) = 1$ verlangen; da ein Pol von $R$ in $R'$ die doppelte Polordnung h\"atte, m\"usste $R$ ein Polynom sein, doch f\"uhrt $\deg(R' - 2s R) = \deg R + 1 \ge 1 \neq 0 = \deg 1$ auf einen sofortigen Widerspruch. Die gliedweise integrierte alternierende Potenzreihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ liefert dennoch unabh\"angig den exakten Wert $1000\unit{ml}\cdot G(1) = 746{,}8241328124\unit{ml}$.
 
 \subsection{Fourier-Moden, Projektion, schwache Ableitung und Kleinste Quadrate}
 \label{subsec:I_3_fourier}
@@ -263,7 +312,17 @@ Auf einem Intervall $[0, L]$ bildet das Skalarprodukt $\inner{u}{v}_{L^2} = \int
   \normt{u}{2}^2 = \normt{P_K u}{2}^2 + \normt{u - P_K u}{2}^2.
   \label{eq:I_3_parseval}
 \end{equation}
-F\"ur geknickte Profile in Diffusions- und Saitenmodellen (\kapref{ch:I_10}) verschiebt partielle Integration mit glatten Testfunktionen $v$ ($v(0)=v(L)=0$) eine r\"aumliche Ableitung: $\int_0^1 u_t v\dd x = -D\int_0^1 u_x v_x\dd x$. So besitzt das Dreieck $u(x) = 2x$ auf $[0, 1/2]$ und $2(1-x)$ auf $[1/2, 1]$ an der Spitze keine klassische Ableitung, wohl aber die st\"uckweise \textbf{schwache Ableitung} $w = +2$ links und $w = -2$ rechts mit $\normt{w}{2} = \sqrt{\frac{1}{2}\cdot 4 + \frac{1}{2}\cdot 4} = 2$. (Vertiefende Details zu Sobolev-R\"aumen $H_0^1(0,L)$ und dem Spursatz sind in \volref[Anhang~C]{III}{sec:appC_sobolev_spur} zusammengestellt.)
+Bei geknickten Profilen in Diffusions- ($u_t = D u_{xx}$ mit Diffusionskoeffizient $D > 0$) und Saitenmodellen (\kapref{ch:I_10}) existieren klassische zweite Ableitungen oft nicht \"uberall. Eine Funktion $u \in L^2(0, L)$ besitzt eine \textbf{schwache Ableitung} $w \in L^2(0, L)$, wenn f\"ur jede glatte, an den R\"andern verschwindende Testfunktion $\varphi \in C_c^\infty((0, L))$ die partielle Integrationsidentit\"at ohne Randterme gilt:
+\[
+  \int_0^L u(x)\,\varphi'(x)\dd x = -\int_0^L w(x)\,\varphi(x)\dd x.
+\]
+Auf diese Weise wird in der schwachen Diffusionsform $\int_0^L u_t \varphi\dd x = -D\int_0^L u_x \varphi_x\dd x$ nur noch die erste (schwache) Ableitung ben\"otigt. Betrachten wir das geknickte Dreieck $u(x) = 2x$ auf $[0, 1/2]$ und $u(x) = 2(1-x)$ auf $[1/2, 1]$: An der Spitze $x = 1/2$ existiert keine klassische Ableitung. Teilen wir das Testintegral bei $1/2$, entsteht durch partielle Integration auf beiden Teilintervallen:\nopagebreak
+\[
+  \int_0^1 u(x)\varphi'(x)\dd x
+  = \Bigl[2x\,\varphi(x)\Bigr]_0^{1/2} - \int_0^{1/2} 2\,\varphi(x)\dd x
+  + \Bigl[2(1-x)\,\varphi(x)\Bigr]_{1/2}^{1} - \int_{1/2}^1 (-2)\,\varphi(x)\dd x.
+\]
+Weil $u$ bei $x = 1/2$ stetig ist ($\varphi(1/2) - \varphi(1/2) = 0$) und $\varphi(0) = \varphi(1) = 0$ gilt, heben sich alle Randterme exakt weg! Die st\"uckweise konstante Funktion $w(x) = +2$ ($x < 1/2$) und $w(x) = -2$ ($x > 1/2$) ist also exakt die schwache Ableitung mit $\normt{w}{2} = \sqrt{\frac{1}{2}\cdot 4 + \frac{1}{2}\cdot 4} = 2$. (Vertiefende Details zu Sobolev-R\"aumen $H_0^1(0,L)$ und dem Spursatz sind in \volref[Anhang~C]{III}{sec:appC_sobolev_spur} zusammengestellt.)
 
 Betrachtet man ein periodisches Feld auf $[0, L]$ und tastet es an $N$ \"aquidistanten Gitterknoten $x_j = j L / N$ ($j = 0, \dots, N-1$) ab, so nimmt die komplexe Fourier-Welle $w_k(x) = e^{2\pi\mathrm{i} k x / L}$ zur Wellenzahl $k \in \Z$ an den Knoten die Werte $w_k(x_j) = e^{2\pi\mathrm{i} k j / N}$ an. Erh\"oht man die Wellenzahl um ein ganzes Vielfaches von $N$, etwa auf $k + N$, erh\"alt man wegen $e^{2\pi\mathrm{i} j} = 1$ f\"ur alle $j \in \{0, \dots, N-1\}$:
 \begin{equation}
@@ -272,32 +331,36 @@ Betrachtet man ein periodisches Feld auf $[0, L]$ und tastet es an $N$ \"aquidis
 \end{equation}
 Zwei physikalisch v\"ollig verschiedene Wellen (etwa $k = 1$ und $k = 5$ auf einem $N=4$-Punkt-Gitter) erzeugen dieselben Abtastwerte $(0, 1, 0, -1)$ beim Imagin\"arteil $\sin(2\pi k x_j / L)$. Dieses Ph\"anomen hei{\ss}t \textbf{Aliasing}: Ein Gitter mit $N$ Knoten kann reelle Schwingungen nur bis zur \textbf{Nyquist-Grenze} $\abs{k} < N/2$ eindeutig aufl\"osen.
 
-\subsubsection*{Messdaten, Fehlerma{\ss}e und lineare Regression (Kleinste Quadrate)}
+\subsection{Messdaten, Fehlerma{\ss}e und lineare Regression (Kleinste Quadrate)}
 \label{subsubsec:I_3_kleinste_quadrate}
 
-Liegen mehrere Einzelabweichungen vor (etwa $1, 2, 2, 7, 8\,\mu\mathrm{m}$ in f\"unf L\"aufen), trennt man vier Kennzahlen: das arithmetische Mittel ($4{,}0\,\mu\mathrm{m}$), den Median ($2{,}0\,\mu\mathrm{m}$), das \textbf{quadratische Mittel (RMS)} $\sqrt{\frac{1}{5}(1^2+2^2+2^2+7^2+8^2)} = \sqrt{24{,}4} \approx 4{,}94\,\mu\mathrm{m}$ sowie das Maximum ($8\,\mu\mathrm{m}$). Soll ein Proportionalit\"atsfaktor $a$ in $y \approx a x$ an Datenpaare $(x_i, y_i)$ angepasst werden, minimiert man die Fehlerquadratsumme $J(a) = \sum_i (a x_i - y_i)^2$. Nullsetzen der Ableitung $J'(a) = 2\sum_i x_i(a x_i - y_i) = 0$ (bei $J''(a) = 2\sum_i x_i^2 > 0$) liefert eindeutig die Normalengleichung
+Liegen mehrere Einzelabweichungen vor (etwa $1, 2, 2, 7, 8\,\mu\mathrm{m}$ in f\"unf L\"aufen), trennt man vier Kennzahlen: das arithmetische Mittel ($4{,}0\,\mu\mathrm{m}$), den Median ($2{,}0\,\mu\mathrm{m}$), das \textbf{quadratische Mittel (RMS)} $\sqrt{\frac{1}{5}(1^2+2^2+2^2+7^2+8^2)} = \sqrt{24{,}4} \approx 4{,}94\,\mu\mathrm{m}$ sowie das Maximum ($8\,\mu\mathrm{m}$). Soll ein Proportionalit\"atsfaktor $a$ in $y \approx a x$ an Datenpaare $(x_i, y_i)$ angepasst werden, minimiert man die Fehlerquadratsumme $J(a) = \sum_i (a x_i - y_i)^2$. Nullsetzen der Ableitung ${\relpenalty=10000 J'(a) = 2\sum_i x_i(a x_i - y_i) = 0}$ (bei $J''(a) = 2\sum_i x_i^2 > 0$) liefert eindeutig die Normalengleichung
 \begin{equation}
   a = \frac{\sum_i x_i y_i}{\sum_i x_i^2}.
   \label{eq:I_3_least_squares}
 \end{equation}
 F\"ur die Paare $(1, 2)$ und $(2, 3)$ ergibt sich $a = (2 + 6)/(1 + 4) = 8/5 = 1{,}6$, mit Residuen $-0{,}4$ und $+0{,}2$, deren gewichtete Summe $1\cdot(-0{,}4) + 2\cdot 0{,}2 = 0$ verschwindet (Orthogonalit\"at der Residuen zum Eingabevektor).
 
-\section{Geometrische Intuition: Normkugeln, Taylor-Parabel und Aliasing}
+\section{Geometrische Intuition: Normkugeln, \mbox{Taylor-Parabel und Aliasing}}
 \label{sec:I_3_geometrie}
+
+\bookfigure[0.96]{../../figures/band1/fig_I_03_normballs_svd_fubini_v11.pdf}{Geometrische Konstruktionen zu Normen, SVD, Fubini-Restglied, Taylor und Nullstellensuche. \textbf{A:}~Einheitskugeln der $\ell_1$-, $\ell_2$- und $\ell_\infty$-Norm. \textbf{B:}~Singul\"arwertzerlegung $\mat{A} = \mat{U}\mat{\Sigma}\mat{V}\transpose$ (Bildellipse des Einheitskreises). \textbf{C:}~Fubini-Integrationsdreieck $\Delta$ zu \glref{eq:I_3_fubini_1}. \textbf{D:}~Taylor-Approximationen $T_1, T_2$ und Rest an $e^{-s}$ (\glref{eq:I_3_taylor2}). \textbf{E:}~Newton-Tangente (\glref{eq:I_3_newton}) gegen\"uber dem Suchintervall $[1, 2]$.}{fig:I_03_geom_v11}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_03_numerics_foundations.pdf}
-  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen (Niveau~C). \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
+  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen. \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
   \label{fig:I_03}
 \end{figure}
 
 \abbref{fig:I_03} f\"uhrt die drei zentralen Fehlerschranken dieses Kapitels grafisch zusammen. In Teilbild~A erkennt man die charakteristische V- bzw.\ U-Kurve der numerischen Differentiation: Rechts dominiert der Taylor-Abschneidefehler (Steigung $1$ bzw.\ $2$ im doppelt-logarithmischen Diagramm), links treibt die Ausl\"oschung den Fehler entlang der gestrichelten Geraden $\macheps/h$ nach oben, sodass genau im Schnittpunkt das optimale $h$ liegt. Teilbild~B belegt die Wirkung algebraischer Umformung: W\"ahrend $1 - \cos(x)$ f\"ur $x < 10^{-8}$ durch Ausl\"oschung $100\,\%$ relativen Fehler liefert, bleibt $2\sin^2(x/2)$ bis an die Maschinengenauigkeit stabil. Teilbild~C zeigt schlie{\ss}lich das Abtast-Aliasing an einem konkreten Beispiel: Tastet man eine $9\unit{Hz}$-Schwingung nur mit $10\unit{Hz}$ ab, verbinden die Messpunkte scheinbar eine langsame $1\unit{Hz}$-Welle.
 
+\FloatBarrier
+\needspace{5\baselineskip}
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_3_handrechnung}
 
-\begin{rechenbeispiel}[Kondition, Taylor-Restschranke und Nullstellenklammerung (Niveau~D)]
+\begin{rechenbeispiel}[Kondition, Taylor-Restschranke und Nullstellenklammerung]
 \label{bsp:I_3_hand}
 \textbf{1. Schlechte Kondition:} Betrachten wir das $2\times 2$-System $x_1 + x_2 = 2$ und $x_1 + (1 + \epsilon)x_2 = 2 + \epsilon$ mit $\epsilon = 0{,}01$. Exakte L\"osung ist $\statevec{x} = (1, 1)\transpose$. Erh\"ohen wir allein die zweite rechte Seite um $\delta = 0{,}002$ (relative \"Anderung in der Maximumsnorm: $0{,}002 / 2{,}01 \approx 0{,}10\,\%$), liefert Subtraktion der ersten von der zweiten Zeile:
 \[
@@ -319,7 +382,7 @@ Der Referenzwert betr\"agt $e^{-1/4} \approx 0{,}77880078$, die Abweichung der q
   \item $m_1 = 1{,}5$: $g(1{,}5) = 2{,}25 - 3 = -0{,}75 < 0 \implies$ neue Klammer $[1{,}5;\; 2{,}0]$.
   \item $m_2 = 1{,}75$: $g(1{,}75) = 3{,}0625 - 3 = +0{,}0625 > 0 \implies$ neue Klammer $[1{,}5;\; 1{,}75]$ (Mittelpunkt $1{,}625$, Restfehler $\le 0{,}125$).
 \end{itemize}
-Ein einzelner Newton-Schritt vom rechten Rand $s_0 = 2$ mit $g'(s) = 2s$ ergibt dagegen sofort
+Zwei Newton-Schritte vom rechten Rand $s_0 = 2$ mit $g'(s) = 2s$ ergeben dagegen sofort
 \[
   s_1 = 2 - \frac{2^2 - 3}{2\cdot 2} = 2 - \frac{1}{4} = 1{,}75, \qquad
   s_2 = 1{,}75 - \frac{0{,}0625}{3{,}5} = \frac{97}{56} \approx 1{,}73214286,
@@ -330,10 +393,12 @@ bereits auf $9{,}2\cdot 10^{-5}$ genau an $\sqrt{3} \approx 1{,}73205081$.
 \section{Abgesicherte Wurzelklammerung mit ULP-Schutz}
 \label{sec:I_3_algorithmik}
 
-Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Intervallen in IEEE-754-Gleitkommaarithmetik ein subtiler Fehler auf (befundet und gel\"ost in \texttt{argesim\_benchmarks/solvers/roots.py}): Wenn ein geklammerter Mittelpunkt asymmetrisch gerundet wird, kann $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) > \mathrm{tol}$ bleiben, obwohl die halbe gesch\"atzte Intervallbreite bereits unter der Toleranz zu liegen scheint. \algref{alg:I_3_brent} zeigt die abgesicherte Brent-Dekker-Schleife mit explizitem ULP-Schutz und \texttt{EventBracket}-Diagnose.
+Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Intervallen in IEEE-754-Gleitkommaarithmetik ein subtiler Fehler auf (befundet und gel\"ost in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{roots.py}}): Wenn ein geklammerter Mittelpunkt asymmetrisch gerundet wird, kann $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) > \mathrm{tol}$ bleiben, obwohl die halbe gesch\"atzte Intervallbreite bereits unter der Toleranz zu liegen scheint. \algref{alg:I_3_brent} zeigt die abgesicherte Brent-Dekker-Schleife mit explizitem ULP-Schutz und \texttt{EventBracket}-Diagnose.
 
-\begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz (Niveau~E)]
+\needspace{7\baselineskip}
+\begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
+\raggedright
 \textbf{Eingabe:} Funktion $g$, Klammer $[a, b]$ mit $g(a)\cdot g(b) < 0$, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
 \textbf{Ausgabe:} Wurzel $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
 \begin{enumerate}
@@ -352,13 +417,13 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
 \section{Softwareumsetzung: IEEE-754-Sonde und Wurzelklammerung}
 \label{sec:I_3_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.3 (Niveau~F)]
-Alle Gegenproben zu Gleitkommazahlen, Kondition, Taylorschranken, schwacher Ableitung und Aliasing sind in \texttt{labs/core\_bachelor/experiments/grundlagen.py} in exakter rationaler Arithmetik (\texttt{fractions.Fraction}) abgelegt. Die Produktionsimplementierung der abgesicherten Brent-Suche befindet sich in \texttt{argesim\_benchmarks/solvers/roots.py}; bildgebende Pr\"ufskripte finden Sie in \texttt{labs/bildpruefung/}.
+\begin{laborbox}[Rechenlabor zu Kapitel~I.3]
+Alle Gegenproben zu Gleitkommazahlen, Kondition, Taylorschranken, schwacher Ableitung und Aliasing sind in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{grundlagen.py}} in exakter rationaler Arithmetik (\texttt{fractions.Fraction}) abgelegt. Die Produktionsimplementierung der abgesicherten Brent-Suche befindet sich in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{roots.py}}; bildgebende Pr\"ufskripte finden Sie in \texttt{\mbox{labs}/\allowbreak\mbox{bildpruefung}/}.
 \end{laborbox}
 
-Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"uhrbar: die Umgehung von Ausl\"oschung nach \glref{eq:I_3_konjugiert}, die Konkurrenz zwischen Abschneidefehler und Rundungsfehler bei finiten Differenzen sowie den Aufruf von \texttt{brentq} aus \texttt{argesim\_benchmarks.solvers.roots}.
+Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"uhrbar: die Umgehung von Ausl\"oschung nach \glref{eq:I_3_konjugiert}, die Konkurrenz zwischen Abschneidefehler und Rundungsfehler bei finiten Differenzen sowie den Aufruf von \texttt{brentq} aus \texttt{\mbox{argesim\_benchmarks.solvers.roots}}.
 
-\begin{lstlisting}[language=Python,caption={Python-Sonde fuer binary64-Ausloeschung, Differenzenquotienten und brentq.}]
+\begin{argesimlisting}[language=Python]{Python-Sonde f\"ur \texttt{binary64}-Ausl\"oschung, Differenzenquotienten und \texttt{brentq}.}
 import math
 from argesim_benchmarks.solvers.roots import EventBracket, brentq
 
@@ -397,7 +462,7 @@ if __name__ == "__main__":
     for h, e_fwd, e_cen in fd_crossover_study():
         print(f"h={h:.0e}: err_fwd={e_fwd:.3e}, err_cen={e_cen:.3e}")
     print("brentq:", probe_roots())
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation: Rundung vs.\ Abschneidefehler}
 \label{sec:I_3_experiment}
@@ -406,8 +471,9 @@ Bei der numerischen Differentiation von $f(x) = \sin(x)$ an der Stelle $x_0 = 1{
 
 Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind: $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} dokumentiert exakt diesen Umschlagpunkt anhand der real ausgef\"uhrten Python-Messung.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
+  \footnotesize\renewcommand{\arraystretch}{0.88}
   \caption{Gemessener Fehler bei numerischer Ableitung von $\sin(x)$ an $x_0 = 1{,}0$ in \texttt{binary64}: Minimum bei $h \approx 10^{-8}$ (Vorw\"arts) bzw.\ $h \approx 10^{-5}$ (Zentral) und anschlie{\ss}ender Anstieg durch Ausl\"oschung.}
   \label{tab:I_3_fd_crossover}
   \begin{tabular}{@{}rrr@{}}
@@ -428,11 +494,12 @@ Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind:
 
 Bei $h = 10^{-16} < \macheps$ verschwindet $\mathrm{fl}(1 + 10^{-16}) - 1$ sogar vollst\"andig, sodass der Vorw\"artsquotient den Wert $0$ statt $\cos(1) \approx 0{,}5403$ liefert! Eine naive Verkleinerung von $h$ ohne Ber\"ucksichtigung von $\macheps$ zerst\"ort also jedes Ergebnis.
 
+\FloatBarrier
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_3_abschluss}
 
 \begin{fehlerquelle}[Typische Fallstricke im wissenschaftlichen Rechnen]
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt,topsep=1pt]
   \item \textbf{Zu kleine Schrittweite bei finiten Differenzen:} Die Wahl $h = 10^{-15}$ f\"ur Ableitungen oder Jacobi-Matrizen zerst\"ort die Genauigkeit durch Ausl\"oschung; f\"ur einseitige finite Differenzen ist $h \approx \sqrt{\macheps}\cdot\max(1,\abs{x}) \approx 1{,}5\cdot 10^{-8}$ optimal (\volref[Kapitel~II.3]{II}{ch:II_3}).
   \item \textbf{Ungeklammertes Newton-Verfahren:} Ohne Vorzeichenklammer oder D\"ampfung kann \glref{eq:I_3_newton} divergieren oder in ein falsches Gebiet springen.
   \item \textbf{Verwechslung von Residuum und Fehler:} Bei gro{\ss}er Konditionszahl $\kappa(\mat{A})$ oder kleinem Singul\"arwert $\sigma_{\min}$ bedeutet ein winziges Residuum $\norm{\res}$ noch lange keinen kleinen Fehler $\norm{\errvec}$.
@@ -445,7 +512,7 @@ Die Konditionszahl $\kappa(\mat{A})$ misst die Empfindlichkeit des mathematische
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt,topsep=1pt]
   \item Warum liefert $\mathrm{fl}((1 + 2^{-54}) - 1)$ in \texttt{binary64} den Wert $0$, obwohl $2^{-54}$ als Gleitkommazahl selbst exakt darstellbar ist?
   \item An welcher Stelle der Herleitung von \satzref{satz:I_3_taylor} tritt der Faktor $(h - r)$ im Taylor-Restglied auf?
   \item Warum besitzt ein Gitter mit $N = 6$ periodischen St\"utzstellen f\"ur $k = 1$ und $k = 7$ identische Knotenwerte?
@@ -454,7 +521,14 @@ Die Konditionszahl $\kappa(\mat{A})$ misst die Empfindlichkeit des mathematische
 \subsection*{Zusammenfassung}
 Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftlichen Rechnens aus ersten Prinzipien hergeleitet: Die IEEE-754-Arithmetik begrenzt Subtraktionen durch $\macheps = 2^{-52}$ und verlangt ausl\"oschungsfreie Formulierungen; Normen, Konditionszahlen und Singul\"arwerte (via $\mat{D}\transpose\mat{D}$) trennen Residuen von wahren Fehlern; der Satz von Fubini liefert explizite Taylor-Restglieder f\"ur Diskretisierungsfehler und Quadraturregeln; und abgesicherte Klammerverfahren sowie Nyquist-Schranken sch\"utzen Nullstellensuche und Gitterdiskretisierungen vor unbemerkten Artefakten.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.3 (Niveau~H)]
+{\tcbset{before skip=4pt,after skip=4pt,top=4pt,bottom=4pt}%
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.3]
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
+\setlength{\smallskipamount}{1pt}%
+\setlength{\medskipamount}{1pt}%
+\setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}%
+\setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
 \begin{aufgabe}[Basis]{Ausl\"oschung und Taylor-Restglied}
 \label{ex:I_3_1}
@@ -475,7 +549,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Orthogonale Projektion, schwache Ableitung und Kleinste Quadrate}
+\begin{aufgabe}[Transfer]{Orthogonale Projektion, schwache Ableitung und \mbox{Kleinste Quadrate}}
 \label{ex:I_3_3}
 \begin{enumerate}[label=\alph*)]
   \item In der normierten Sinusbasis sei das Profil $u = e_1 + \tfrac{3}{4}e_3$ gegeben. Berechnen Sie die Projektion $P_1 u$ auf $e_1$ sowie den absoluten und relativen Projektionsfehler in der $L^2$-Norm.
@@ -488,10 +562,10 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \begin{aufgabe}[Forschung]{Optimaler Differenzenabstand und Aliasing-Schutz}
 \label{ex:I_3_4}
 \begin{enumerate}[label=\alph*)]
-  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit Rundungsfehler $\abs{\tilde{f} - f} \le u\,\abs{f}$ die Gesamtfehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u\,\abs{f(x)}}{h}$. Bestimmen Sie durch Ableiten nach $h$ die theoretisch optimale Schrittweite $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ mit \tabref{tab:I_3_fd_crossover}.
+  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (ohne abschlie{\ss}ende Rundung $\bigO(u\abs{f'(x)})$), die allgemeine Fehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (lokal $\le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Bestimmen Sie durch Ableiten des asymptotischen Ausdrucks nach $h$ das optimale $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ sowohl mit globalem $M_3 = 1$ als auch mit lokalem $M_3 = \abs{\cos(1)}$ gegen \tabref{tab:I_3_fd_crossover}.
   \item Auf einem periodischen Gitter mit $N = 8$ Knoten wird eine Welle $u(x) = \sin(2\pi k x / L)$ abgetastet. F\"ur welche Wellenzahlen $k \in \{1, \dots, 15\}$ erzeugt das Gitter genau dieselbe oder nur im Vorzeichen gespiegelte Knotenfolge wie f\"ur $k = 2$?
 \end{enumerate}
 \loesungsverweis{sol:I_3_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}%

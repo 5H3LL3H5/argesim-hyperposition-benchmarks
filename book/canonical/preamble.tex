@@ -18,6 +18,7 @@
 % --- Language, Quotes, Encoding & Typography ---------------------------------
 \usepackage[ngerman]{babel}
 \usepackage[autostyle=true,german=quotes]{csquotes}
+\hyphenation{QSS POD}
 \usepackage{fontspec}
 \usepackage{amsmath}
 \usepackage{amsthm}
@@ -31,7 +32,7 @@
 \setsansfont{Noto Sans Display}[
   Ligatures=TeX
 ]
-\setmonofont[Scale=0.86]{DejaVu Sans Mono}
+\setmonofont[Scale=0.86,HyphenChar=None]{DejaVu Sans Mono}
 \setmathfont{Latin Modern Math}
 
 % --- Color Palette (aligned with ARGESIM print & Okabe-Ito accents) ----------
@@ -59,11 +60,16 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{longtable}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{needspace}
+\usepackage[justification=raggedright,singlelinecheck=true]{caption}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
-\usepackage{titlesec}
+\usepackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{4.5\baselineskip}
 \usepackage{tcolorbox}
-\tcbuselibrary{skins,breakable}
+\tcbuselibrary{skins,breakable,listings}
 \usepackage{listings}
 \usepackage[numbers,sort&compress]{natbib}
 
@@ -81,6 +87,10 @@
   urlcolor=argeblue
 ]{hyperref}
 \usepackage{bookmark}
+\def\UrlNoBreaks{\do\:\do\(}
+\def\UrlBreaks{\do\/\do\-\do\.\do\_}
+\def\UrlBigBreaks{\do\/}
+\newcommand{\doi}[1]{\mbox{doi:\,}\begingroup\def\UrlBreaks{\do\/\do\.\do\_}\href{https://doi.org/#1}{\nolinkurl{#1}}\endgroup}
 
 % --- Volume Mode & Cross-Volume Reference Macros -----------------------------
 \ifdefined\ifgesamtausgabe\else
@@ -105,41 +115,68 @@
 % according to the label prefix. In standalone single-volume builds referencing
 % another band, renders a clean cross-volume pointer without undefined refs.
 \ExplSyntaxOn
+\cs_generate_variant:Nn \seq_set_split:Nnn { NVV }
+\cs_generate_variant:Nn \str_if_in:NnTF { NVTF }
+\cs_generate_variant:Nn \str_if_in:NnT { NVT }
+\cs_generate_variant:Nn \tl_item:nn { vn }
+\str_const:Nn \c_arge_colon_app_str { :app }
+
 \cs_new_protected:Npn \arge_emit_ref_kind:n #1
   {
-    \seq_set_split:Nnn \l_tmpa_seq { : } { #1 }
+    \str_set:Nn \l_tmpa_str { #1 }
+    \seq_set_split:NVV \l_tmpa_seq \c_colon_str \l_tmpa_str
     \seq_get_left:NN \l_tmpa_seq \l_tmpa_tl
-    \str_case_e:nnF { \tl_to_str:N \l_tmpa_tl }
+    \str_case_e:nnF { \l_tmpa_tl }
       {
         { ch } { Kap.\nobreakspace{}\ref{#1} }
         { app } { Anhang\nobreakspace{}\ref{#1} }
         { sol } { Anhang\nobreakspace{}\ref{#1} }
+        { eq } { Gl.\nobreakspace{}\eqref{#1} }
+        { fig } { Abb.\nobreakspace{}\ref{#1} }
+        { tab } { Tab.\nobreakspace{}\ref{#1} }
+        { def } { Def.\nobreakspace{}\ref{#1} }
+        { satz } { Satz\nobreakspace{}\ref{#1} }
+        { bsp } { Bsp.\nobreakspace{}\ref{#1} }
+        { alg } { Alg.\nobreakspace{}\ref{#1} }
+        { ex } { Aufg.\nobreakspace{}\ref{#1} }
       }
       {
-        \tl_if_in:nnTF { #1 } { :app }
-          {
-            \str_if_eq:eeTF { \tl_to_str:N \l_tmpa_tl } { satz }
-              { Satz\nobreakspace{}\ref{#1} }
-              { Anhang\nobreakspace{}\ref{#1} }
-          }
+        \str_if_in:NVTF \l_tmpa_str \c_arge_colon_app_str
+          { Anhang\nobreakspace{}\ref{#1} }
           { Abschn.\nobreakspace{}\ref{#1} }
       }
   }
+\cs_new_protected:Npn \arge_emit_resolved_target:nn #1#2
+  {
+    \bool_set_false:N \l_tmpc_bool
+    \tl_if_blank:nF { #1 }
+      {
+        \cs_if_exist:cT { r@#2 }
+          {
+            \tl_set:Nx \l_tmpb_tl { \tl_item:vn { r@#2 } { 1 } }
+            \tl_if_blank:VT \l_tmpb_tl { \bool_set_true:N \l_tmpc_bool }
+          }
+      }
+    \bool_if:NTF \l_tmpc_bool
+      { #1 }
+      { \arge_emit_ref_kind:n { #2 } }
+  }
 \cs_new_protected:Npn \arge_volref_resolved:nnn #1#2#3
   {
-    \seq_set_split:Nnn \l_tmpa_seq { : } { #3 }
+    \str_set:Nn \l_tmpa_str { #3 }
+    \seq_set_split:NVV \l_tmpa_seq \c_colon_str \l_tmpa_str
     \seq_get_left:NN \l_tmpa_seq \l_tmpa_tl
     \bool_set_false:N \l_tmpa_bool
-    \str_if_eq:eeT { \tl_to_str:N \l_tmpa_tl } { app } { \bool_set_true:N \l_tmpa_bool }
-    \str_if_eq:eeT { \tl_to_str:N \l_tmpa_tl } { sol } { \bool_set_true:N \l_tmpa_bool }
-    \tl_if_in:nnT { #3 } { :app } { \bool_set_true:N \l_tmpa_bool }
+    \str_if_eq:eeT { \l_tmpa_tl } { app } { \bool_set_true:N \l_tmpa_bool }
+    \str_if_eq:eeT { \l_tmpa_tl } { sol } { \bool_set_true:N \l_tmpa_bool }
+    \str_if_in:NVT \l_tmpa_str \c_arge_colon_app_str { \bool_set_true:N \l_tmpa_bool }
     \bool_if:NTF \l_tmpa_bool
-      { \arge_emit_ref_kind:n { #3 } ~(S.\nobreakspace{}\pageref{#3}) }
+      { \arge_emit_resolved_target:nn { #1 } { #3 }~(S.\nobreakspace{}\pageref{#3}) }
       {
         \ifgesamtausgabe
-          Band\nobreakspace{}#2,~\arge_emit_ref_kind:n { #3 }~(S.\nobreakspace{}\pageref{#3})
+          Band\nobreakspace{}#2,~\arge_emit_resolved_target:nn { #1 } { #3 }~(S.\nobreakspace{}\pageref{#3})
         \else
-          \arge_emit_ref_kind:n { #3 }~(S.\nobreakspace{}\pageref{#3})
+          \arge_emit_resolved_target:nn { #1 } { #3 }~(S.\nobreakspace{}\pageref{#3})
         \fi
       }
   }
@@ -167,10 +204,63 @@
     { \arge_volref_resolved:nnn { #1 } { #2 } { #3 } }
     { \arge_volref_external:nnn { #1 } { #2 } { #3 } }%
 }
+\cs_new_protected:Npn \arge_volrefrange_resolved:nnnn #1#2#3#4
+  {
+    \ifgesamtausgabe
+      Band\nobreakspace{}#2,~\arge_emit_ref_kind:n { #3 }--\ref{#4}~(ab~S.\nobreakspace{}\pageref{#3})
+    \else
+      \arge_emit_ref_kind:n { #3 }--\ref{#4}~(ab~S.\nobreakspace{}\pageref{#3})
+    \fi
+  }
+\NewDocumentCommand{\volrefrange}{O{} m m m}{%
+  \bool_set_false:N \l_tmpb_bool
+  \ifgesamtausgabe
+    \bool_set_true:N \l_tmpb_bool
+  \else
+    \str_if_eq:eeT { #2 } { \argesimband } { \bool_set_true:N \l_tmpb_bool }
+  \fi
+  \bool_if:NTF \l_tmpb_bool
+    { \arge_volrefrange_resolved:nnnn { #1 } { #2 } { #3 } { #4 } }
+    { \arge_volref_external:nnn { #1 } { #2 } { #3 } }%
+}
 \NewDocumentCommand{\kapref}{m}{%
   \arge_emit_ref_kind:n { #1 }%
 }
+\cs_new_protected:Npn \arge_volref_call:nnn #1#2#3
+  { \volref[#1]{#2}{#3} }
+\cs_generate_variant:Nn \arge_volref_call:nnn { nVn }
+\str_const:Nn \c_arge_sol_i_str { sol:I_ }
+\str_const:Nn \c_arge_sol_ii_str { sol:II_ }
+\str_const:Nn \c_arge_sol_iii_str { sol:III_ }
+\NewDocumentCommand{\loesungsverweis}{o m}{%
+  \par\nopagebreak\smallskip\noindent
+  \IfNoValueTF{#1}
+    {
+      \str_set:Nn \l_tmpb_str { #2 }
+      \str_if_in:NVTF \l_tmpb_str \c_arge_sol_iii_str
+        { \tl_set:Nn \l_tmpa_tl { III } }
+        {
+          \str_if_in:NVTF \l_tmpb_str \c_arge_sol_ii_str
+            { \tl_set:Nn \l_tmpa_tl { II } }
+            {
+              \str_if_in:NVTF \l_tmpb_str \c_arge_sol_i_str
+                { \tl_set:Nn \l_tmpa_tl { I } }
+                { \tl_set:NV \l_tmpa_tl \argesimband }
+            }
+        }
+      {\sffamily\footnotesize\color{argeslate}Ausf\"uhrliche~Musterl\"osung:~\arge_volref_call:nVn {Anhang~E} \l_tmpa_tl { #2 }.}%
+    }
+    {{\sffamily\footnotesize\color{argeslate}Ausf\"uhrliche~Musterl\"osung:~\volref[Anhang~E]{#1}{#2}.}}%
+}
 \ExplSyntaxOff
+
+\newcommand{\kapitelbez}[2]{%
+  \ifgesamtausgabe
+    Kapitel~#1~(#2)%
+  \else
+    Kapitel~#2%
+  \fi
+}
 
 \newcommand{\abbref}[1]{Abb.~\ref{#1}}
 \newcommand{\tabref}[1]{Tab.~\ref{#1}}
@@ -186,6 +276,16 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt plus 1pt minus 1pt}
 \linespread{1.05}
+\raggedbottom
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
 \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
 \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
 \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}
@@ -199,12 +299,22 @@
 \fancyhf{}
 \renewcommand{\chaptermark}[1]{\markboth{\thechapter\ \ #1}{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ \ #1}}
-\fancyhead[LE,LO]{{\sffamily\fontsize{8.5}{10}\selectfont\color{argeslate}\argesimbandtitle}}
-\fancyhead[RE,RO]{{\sffamily\fontsize{8.5}{10}\selectfont\color{argesea}\nouppercase{\leftmark}}}
+\fancyhead[LE,LO]{{\sffamily\fontsize{8}{9.5}\selectfont\color{argeslate}\argesimbandtitle}}
+\fancyhead[RE,RO]{{\sffamily\fontsize{8}{9.5}\selectfont\color{argesea}\nouppercase{\leftmark}}}
 \fancyfoot[LE,LO]{{\sffamily\fontsize{8.5}{10}\selectfont\color{argeslate}\argesimbooktitle}}
 \fancyfoot[RE,RO]{{\sffamily\bfseries\small\color{argesea}\thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{argerule}\leaders\hrule height \headrulewidth\hfill}}
+
+\makeatletter
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage
+    \if@twocolumn\hbox{}\thispagestyle{empty}\newpage\fi
+  \fi\fi
+}
+\makeatother
 
 \fancypagestyle{plain}{%
   \fancyhf{}%
@@ -216,6 +326,52 @@
 % --- Headings (Papula-inspired crisp sans-serif hierarchy) -------------------
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
+
+\makeatletter
+\renewcommand{\@pnumwidth}{2.4em}
+\renewcommand{\@tocrmarg}{4.8em plus1fil}
+\renewcommand*\l@part[2]{%
+  \ifnum \c@tocdepth >-2\relax
+    \addpenalty{-\@highpenalty}%
+    \addvspace{2.25em \@plus\p@}%
+    \setlength\@tempdima{2.2em}%
+    \begingroup
+      \parindent \z@
+      \rightskip \@tocrmarg
+      \parfillskip -\rightskip
+      \hangindent \@tempdima
+      \hangafter \@ne
+      \hyphenpenalty 10000\relax
+      \exhyphenpenalty 2000\relax
+      {\leavevmode
+       \large \bfseries #1\hfil \hb@xt@\@pnumwidth{\hss #2}}\par
+      \nobreak
+      \global\@nobreaktrue
+      \everypar{\global\@nobreakfalse\everypar{}}%
+    \endgroup
+  \fi}
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 1.0em \@plus\p@
+    \setlength\@tempdima{1.8em}%
+    \begingroup
+      \parindent \z@
+      \rightskip \@tocrmarg
+      \parfillskip -\rightskip
+      \hyphenpenalty 10000\relax
+      \exhyphenpenalty 2000\relax
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{3.1em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.6em}{3.9em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{8.5em}{4.5em}}
+\makeatother
 
 \titleformat{\part}[display]
   {\centering\sffamily\bfseries\color{argenavy}}
@@ -269,8 +425,8 @@
   frame=leftline,
   framerule=2pt,
   rulecolor=\color{argesea},
-  xleftmargin=12pt,
-  framesep=6pt,
+  xleftmargin=26pt,
+  framesep=22pt,
   aboveskip=8pt,
   belowskip=8pt,
   breaklines=true,
@@ -280,7 +436,40 @@
   keepspaces=true,
   tabsize=4
 }
+\lstdefinestyle{argesimcodewrap}{%
+  style=argesimcode,
+  breakindent=14pt,
+  postbreak=\mbox{\textcolor{argeslate}{$\hookrightarrow$}\space}
+}
 \lstset{style=argesimcode}
+
+\AtBeginDocument{%
+  \newtcblisting[use counter=lstlisting]{argesimlisting}[2][]{%
+    enhanced,
+    breakable,
+    listing only,
+    colback=argecodebg,
+    colframe=argesea,
+    coltitle=white,
+    colbacktitle=argesea,
+    before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+    fonttitle=\sffamily\bfseries\small\color{white},
+    boxrule=0.5pt,
+    leftrule=2.5pt,
+    arc=2pt,
+    left=6pt,
+    right=6pt,
+    top=4pt,
+    bottom=4pt,
+    before skip=8pt,
+    after skip=8pt,
+    title={Listing~\thelstlisting: #2},
+    title after break={Listing~\thelstlisting\ (Fortsetzung)},
+    listing options={style=argesimcode,frame=none,backgroundcolor={},xleftmargin=20pt,#1}%
+  }%
+  \csname @addtoreset\endcsname{lstlisting}{chapter}%
+  \renewcommand{\thelstlisting}{\ifnum\value{chapter}>0 \thechapter.\fi\arabic{lstlisting}}%
+}
 
 % --- Papula-Style Didactic Environments --------------------------------------
 \newcounter{argedef}[chapter]
@@ -306,8 +495,10 @@
   colframe=argesea,
   coltitle=white,
   colbacktitle=argesea,
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={#1},
+  title after break={#1\ (Fortsetzung)},
   boxrule=0pt,
   leftrule=3pt,
   toprule=0.5pt,
@@ -323,15 +514,18 @@
 }
 
 % 2. Definition Box
-\newtcolorbox[use counter=argedef]{definitionbox}[1][]{%
+\newtcolorbox{argedefinitionboxinner}[1]{%
   enhanced,
   breakable,
   colback=argelightblue,
   colframe=argenavy,
   coltitle=white,
   colbacktitle=argenavy,
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Definition~\theargedef\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Definition~\theargedef\ (Fortsetzung)},
   boxrule=0.6pt,
   arc=2pt,
   left=8pt,
@@ -341,17 +535,26 @@
   before skip=8pt,
   after skip=8pt
 }
+\newenvironment{definitionbox}[1][]{%
+  \refstepcounter{argedef}%
+  \begin{argedefinitionboxinner}{#1}%
+}{%
+  \end{argedefinitionboxinner}%
+}
 
 % 3. Satz / Theorem Box
-\newtcolorbox[use counter=argesatz]{satzbox}[1][]{%
+\newtcolorbox{argesatzboxinner}[1]{%
   enhanced,
   breakable,
   colback=argelightblue,
   colframe=argeblue,
   coltitle=white,
   colbacktitle=argeblue,
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Satz~\theargesatz\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Satz~\theargesatz\ (Fortsetzung)},
   boxrule=0.6pt,
   leftrule=3pt,
   arc=2pt,
@@ -362,15 +565,22 @@
   before skip=8pt,
   after skip=8pt
 }
+\newenvironment{satzbox}[1][]{%
+  \refstepcounter{argesatz}%
+  \begin{argesatzboxinner}{#1}%
+}{%
+  \end{argesatzboxinner}%
+}
 
 % 4. Merksatz (Key Takeaway)
 \newtcolorbox{merksatz}[1][Merksatz]{%
   enhanced,
-  breakable,
+  unbreakable,
   colback=argelightamber,
   colframe=argeamber,
   coltitle=argeink,
   colbacktitle=argeamber!30!white,
+  before upper={\widowpenalty=10000\clubpenalty=10000},
   fonttitle=\sffamily\bfseries\small,
   title={#1},
   boxrule=0.5pt,
@@ -392,8 +602,11 @@
   colframe=argeorange,
   coltitle=white,
   colbacktitle=argeorange,
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\interlinepenalty=10000\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={#1},
+  title after break={#1\ (Fortsetzung)},
   boxrule=0.5pt,
   leftrule=3pt,
   arc=2pt,
@@ -406,15 +619,18 @@
 }
 
 % 6. Rechenbeispiel (Completely Worked Numerical Example)
-\newtcolorbox[use counter=argebsp]{rechenbeispiel}[1][]{%
+\newtcolorbox{argerechenbeispielinner}[1]{%
   enhanced,
   breakable,
   colback=argelightgray,
   colframe=argeslate,
   coltitle=white,
   colbacktitle=argeslate,
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
   title={Rechenbeispiel~\theargebsp\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Rechenbeispiel~\theargebsp\ (Fortsetzung)},
   boxrule=0.5pt,
   leftrule=3pt,
   arc=2pt,
@@ -425,17 +641,25 @@
   before skip=8pt,
   after skip=8pt
 }
+\newenvironment{rechenbeispiel}[1][]{%
+  \refstepcounter{argebsp}%
+  \begin{argerechenbeispielinner}{#1}%
+}{%
+  \end{argerechenbeispielinner}%
+}
 
 % 7. Algorithmus (Structured Algorithm / Pseudocode)
-\newtcolorbox[use counter=argealg]{algorithmus}[1][]{%
+\newtcolorbox{argealgorithmusinner}[1]{%
   enhanced,
   breakable,
   colback=white,
   colframe=argenavy,
   coltitle=argenavy,
   colbacktitle=argerule!45!white,
-  fonttitle=\sffamily\bfseries\small,
+  before upper={\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\raggedright,
   title={Algorithmus~\theargealg\if\relax\detokenize{#1}\relax\else: #1\fi},
+  title after break={Algorithmus~\theargealg\ (Fortsetzung)},
   boxrule=0.7pt,
   arc=2pt,
   left=8pt,
@@ -445,26 +669,45 @@
   before skip=8pt,
   after skip=8pt
 }
+\newenvironment{algorithmus}[1][]{%
+  \refstepcounter{argealg}%
+  \begin{argealgorithmusinner}{#1}%
+}{%
+  \end{argealgorithmusinner}%
+}
 
 % 8. Laborbox (Executable Lab & Verification Link)
+\tcbset{
+  argelabor/.style={
+    enhanced,
+    colback=argelightsea,
+    colframe=argegreen,
+    coltitle=white,
+    colbacktitle=argegreen,
+    before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+    before upper={\raggedright\widowpenalty=10000\clubpenalty=10000},
+    fonttitle=\sffamily\bfseries\small\color{white}\raggedright,
+    boxrule=0.6pt,
+    leftrule=3pt,
+    arc=2pt,
+    left=8pt,
+    right=8pt,
+    top=6pt,
+    bottom=6pt,
+    before skip=8pt,
+    after skip=8pt
+  }
+}
 \newtcolorbox{laborbox}[1][Rechenlabor und Reproduzierbarkeit]{%
-  enhanced,
+  argelabor,
   breakable,
-  colback=argelightsea,
-  colframe=argegreen,
-  coltitle=white,
-  colbacktitle=argegreen,
-  fonttitle=\sffamily\bfseries\small,
   title={#1},
-  boxrule=0.6pt,
-  leftrule=3pt,
-  arc=2pt,
-  left=8pt,
-  right=8pt,
-  top=6pt,
-  bottom=6pt,
-  before skip=8pt,
-  after skip=8pt
+  title after break={#1\ (Fortsetzung)}
+}
+\newtcolorbox{laborstartbox}[1][Rechenlabor und Reproduzierbarkeit]{%
+  argelabor,
+  unbreakable,
+  title={#1}
 }
 
 % 9. Uebungsblock, Aufgabe & Loesungsverweis
@@ -475,8 +718,11 @@
   colframe=argenavy,
   coltitle=white,
   colbacktitle=argenavy,
-  fonttitle=\sffamily\bfseries\small,
+  before title={\hypersetup{linkcolor=white,citecolor=white,urlcolor=white}\color{white}\everymath{\color{white}}},
+  before upper={\widowpenalty=10000\clubpenalty=10000},
+  fonttitle=\sffamily\bfseries\small\color{white},
   title={#1},
+  title after break={#1\ (Fortsetzung)},
   boxrule=0.6pt,
   arc=2pt,
   left=8pt,
@@ -487,20 +733,23 @@
   after skip=8pt
 }
 
+\makeatletter
+\newcommand{\keepnextitem}{\@itempenalty=10000\relax}
+\newcommand{\resetitembreak}{\@itempenalty=-51\relax}
+\newcommand{\keepnestedlist}{\par\nopagebreak\@beginparpenalty=10000\relax}
 \newenvironment{aufgabe}[2][Basis]{%
   \refstepcounter{argeaufg}%
+  \@endparpenalty=10000\relax
   \par\medskip\noindent
-  {\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)}%
+  {\raggedright\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)%
   \if\relax\detokenize{#2}\relax\else\ {\sffamily\bfseries\color{argesea}--- #2}\fi
-  \par\nopagebreak\smallskip
+  \par}\nopagebreak\smallskip\@nobreaktrue
 }{%
   \par\medskip
 }
+\makeatother
 
-\NewDocumentCommand{\loesungsverweis}{O{\argesimband} m}{%
-  \par\smallskip\noindent
-  {\sffamily\footnotesize\color{argeslate}Ausf\"uhrliche Musterl\"osung: \volref[Anhang~E]{#1}{#2}.}%
-}
+% \loesungsverweis is defined in the ExplSyntaxOn cross-reference block above.
 
 % --- Captions & Figure Helpers -----------------------------------------------
 \newcommand{\bookfigure}[4][0.96]{%

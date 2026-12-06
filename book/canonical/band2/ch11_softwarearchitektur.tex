@@ -4,11 +4,11 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
+\chapter[Softwarearchitektur und Schnittstellen]{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
 \label{ch:II_1}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
-Ein adaptiver Runge--Kutta-Solver verwirft einen Schrittversuch, eine Newton-Iteration ruft die rechte Seite mit gest\"orten Zwischenwerten auf, und ein C++20-Hochleistungskern pr\"uft mehrere Millionen Auswertungen pro Sekunde. \textbf{Warum zerst\"ort jede Vermischung von physikalischen Gleichungen mit verstecktem Solver-Zustand oder dynamischer Speicherallokation sofort die Konvergenzordnung --- und wie trennt eine saubere Architektur (\emph{Separation of Concerns}) Modelle, L\"oser, Ereignisprotokolle und Experimente vertragssicher voneinander?}
+\begin{leitfrage}[Leitfrage des Kapitels]
+Ein adaptiver Runge--Kutta-Solver verwirft einen Schrittversuch, eine Newton-Iteration ruft die rechte Seite mit gest\"orten Zwischenwerten auf, und ein C++20-Hochleistungskern pr\"uft mehrere Millionen Auswertungen pro Sekunde. \textbf{Warum zerst\"ort jede Vermischung von physikalischen Gleichungen mit verstecktem Solver-Zustand oder dynamischer Speicherallokation sofort die Konvergenzordnung --- und wie trennt eine saubere Architektur (\emph{Separation of Concerns}) Modelle, L\"oser, Ereignisprotokolle und Experimente zuverl\"assig \mbox{voneinander}?}
 \end{leitfrage}
 
 \noindent
@@ -19,15 +19,16 @@ In \volref[Band~I]{I}{ch:I_1} haben wir Differentialgleichungen aufgestellt und 
 \label{sec:II_1_architektur}
 % =============================================================================
 
-Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwortlichkeiten (\emph{Separation of Concerns}, vgl.\ ADR-002):
+Eine nachhaltige Simulationsplattform trennt Aufgaben konsequent nach Verantwortlichkeiten (\emph{Separation of Concerns}):
 \begin{enumerate}
   \item \textbf{Modellschicht (\texttt{argesim\_benchmarks/\allowbreak models/}):} Beschreibt ausschlie{\ss}lich physikalische und mathematische Gesetze: Parameter, Anfangsbedingungen, Zeitintervall, Rechte-Seite-Funktionen $\statevec{f}(t, \statevec{y})$, algebraische Residuen $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}})$ sowie W\"achter- und Reset-Funktionen. Ein Modell kennt weder Schrittweiten noch Butcher-Tableaus oder Event-Heaps.
   \item \textbf{Solver-Kern (\texttt{argesim\_benchmarks/\allowbreak solvers/} und \texttt{nsa\_devs/}):} Stellt austauschbare numerische L\"oser (\texttt{euler}, \texttt{rk4}, \texttt{rk23}, \texttt{rk45}, \texttt{esdirk32}, \texttt{qss1}--\texttt{4}, \texttt{liqss}, \texttt{rattle\_circle\_step}, \texttt{solve\_rattle\_pendulum}, \texttt{DesScheduler}) ohne Abh\"angigkeit von konkreten Anwendungsmodellen bereit. Im Kernpaket sind Null Drittanbieter-Bibliotheken erforderlich (reine Python-Standardbibliothek).
   \item \textbf{Hochleistungskerne (\texttt{argesim\_benchmarks/\allowbreak kernels/}):} Kapseln speicher- und laufzeitkritische C++20-Referenzkerne (\texttt{rhs\_vertrag.cpp}, \texttt{calendar\_bench.cpp}, \texttt{gruppen\_qss34.cpp}, \texttt{cavity\_d2q9.cpp}) hinter strikten Speicher- und Invarianzvertr\"agen.
-  \item \textbf{Experiment- und Verifikationsschicht (\texttt{argesim\_benchmarks/\allowbreak experiments/}, \texttt{labs/}, \texttt{tests/}):} Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren Messl\"aufen mit SHA-256-Spurverfolgung.
+  {\widowpenalty=10000\clubpenalty=10000
+  \item \textbf{Experiment- und Verifikationsschicht} (\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{experiments}/}, \texttt{labs/}, \texttt{tests/}): Verbindet Modelle, L\"oser, Seeds und Referenzdaten zu reproduzierbaren \mbox{Messl\"aufen} mit SHA-256-Spurverfolgung.\par}
 \end{enumerate}
 
-Der einheitliche Einstiegspunkt \texttt{solve\_ivp(problem, method, options=..., defaults=...)} in \texttt{argesim\_benchmarks/runtime.py} entkoppelt beide Welten: \texttt{normalise\_solver\_name} l\"ost kanonische Namen und Aliase auf (z.\,B.\ \texttt{"eqss"} $\to$ \texttt{"eliqss1"}, \texttt{"liqss\_bdf"} $\to$ \texttt{"liqss-bdf"}), w\"ahrend \texttt{\_configured\_options} erlaubte Optionen streng pr\"uft und Tippfehler sofort mit \texttt{TypeError} abweist statt sie stillschweigend zu ignorieren. Kontinuierliche Segmentl\"aufe lassen sich \"uber \texttt{merge\_integration\_results} st\"uckweise zusammenf\"ugen, ohne Grenzpunkte doppelt zu z\"ahlen.
+Der einheitliche Einstiegspunkt \texttt{solve\_ivp(problem, method, options=..., defaults=...)} in \texttt{argesim\_benchmarks/runtime.py} entkoppelt beide Welten: \texttt{normalise\_solver\_name} l\"ost kanonische Namen und Aliase auf (z.\,B.\ \texttt{\textquotedbl{}eqss\textquotedbl{}} $\to$ \texttt{\textquotedbl{}eliqss1\textquotedbl{}}, \texttt{\textquotedbl{}liqss\_bdf\textquotedbl{}} $\to$ \texttt{\textquotedbl{}liqss-bdf\textquotedbl{}}), w\"ahrend \texttt{\_configured\_options} erlaubte Optionen streng pr\"uft und Tippfehler sofort mit \texttt{TypeError} abweist statt sie stillschweigend zu ignorieren. Kontinuierliche Segmentl\"aufe lassen sich \"uber \texttt{merge\_integration\_results} st\"uckweise zusammenf\"ugen, ohne Grenzpunkte doppelt zu z\"ahlen.
 
 % =============================================================================
 \section{Zustandslose vs.\ zustandsbehaftete RHS-Vertr\"age}
@@ -70,7 +71,7 @@ Was gilt f\"ur Systeme mit echtem Ged\"achtnis oder diskreten Schaltzust\"anden 
 In \texttt{argesim\_benchmarks/ivp.py} sichert die unver\"anderliche Datenklasse \texttt{InitialValueProblem} den Eingabe- und Ausgabevertrag bei jedem Aufruf durch harte Pr\"ufungen ab:
 \begin{enumerate}
   \item \textbf{Konstruktionspr\"ufung (\texttt{\_\_post\_init\_\_}):} \texttt{rhs} muss aufrufbar sein, \texttt{t0} und \texttt{t\_bound} m\"ussen endliche reelle Zahlen (keine \texttt{bool}) mit $t_{\mathrm{bound}} > t_0$ sein, \texttt{name} muss nichtleer sein, und \texttt{y0} wird \"uber \texttt{\_finite\_vector} auf Nichtleerheit und Endlichkeit aller Komponenten gepr\"uft.
-  \item \textbf{Aufrufpr\"ufung (\texttt{evaluate(t, y)}):} Pr\"uft Endlichkeit von $t$, Dimensionsgleichheit $\dim(\statevec{y}) = \dim(\statevec{y}_0)$ vor dem Aufruf sowie L\"angen- und Endlichkeitstreue der zur\"uckgegebenen Ableitung (\texttt{IntegrationError} bei \texttt{NaN}/\texttt{Inf}, \texttt{ValueError} bei falscher Dimension).
+  \item {\raggedright\textbf{Aufrufpr\"ufung (\texttt{evaluate(t, y)}):} Pr\"uft Endlichkeit von $t$, Dimensions\-gleichheit $\dim(\statevec{y}) = \dim(\statevec{y}_0)$ vor dem Aufruf sowie L\"angen- und Endlichkeitstreue der zur\"uckgegebenen Ableitung (\texttt{IntegrationError} bei \texttt{NaN}/\texttt{Inf}, \texttt{ValueError} bei falscher Dimension).\par}
   \item \textbf{Ergebnisvertrag (\texttt{IntegrationResult} und \texttt{SolverStats}):} Erzwingt nichtnegative ganzzahlige Z\"ahler (\texttt{accepted\_steps}, \texttt{rejected\_steps}, \texttt{rhs\_evaluations}), monotone nichtfallende Zeitstempel und einheitliche Zustandsdimensionen \"uber alle Ausgabepunkte.
 \end{enumerate}
 
@@ -85,9 +86,27 @@ In leistungskritischen C++20-Kernels (\texttt{argesim\_benchmarks/\allowbreak ke
   \[
     \texttt{void rhs(double t, std::span<const double> y, std::span<double> rate);}
   \]
-  Damit verhindert das Typsystem zur Compilezeit jede Ver\"anderung von \texttt{y}.
-  \item \textbf{Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ Heap-Allokationen stattfinden.
+  Damit verhindert das Typsystem zur Compilezeit Schreibzugriffe \emph{\"uber diese konkrete Sicht} auf \texttt{y} --- garantiert jedoch weder Aliasfreiheit (falls \texttt{rate} mit \texttt{y} \"uberlappt), noch Objektlebensdauer oder vollst\"andige Speichersicherheit au{\ss}erhalb der Sichtgrenzen.
+  \item \textbf{Operative Null-Allokations-Pr\"ufung (\texttt{AllocGuard}):} Durch \"Uberladen des globalen gew\"ohnlichen \texttt{operator new} in Kombination mit einem atomaren Z\"ahler pr\"uft der Vertragstest zur Laufzeit diagnostisch, dass w\"ahrend ODE-RHS-, FD-Jacobi- und DAE-Residualauswertungen exakt $\mathrm{allocs} = 0$ gew\"ohnliche C++-\texttt{new}-Allokationen stattfinden. \texttt{AllocGuard} f\"angt direktes \texttt{malloc}, explizit ausgerichtete Allokationen (\texttt{std::aligned\_\allowbreak alloc}/\allowbreak\texttt{operator new(\allowbreak size\_t, std::align\_\allowbreak val\_t)}) oder sonstige Speicher- und Seiteneffekte nicht ab; er liefert daher eine praxisnahe Laufzeitdiagnose, keinen harten Echtzeit-/WCET- oder vollst\"andigen Speichersicherheitsbeweis.
 \end{itemize}
+
+\subsection{Praxisvertrag am Kranmodell C13: Zustandslose 5-Zustands-RHS vs.\ Reglerzustand}
+\label{subsec:II_1_c13_rhs}
+
+Wie die Architekturregeln aus \abschnref{sec:II_1_rhs} ein reales mechatronisches System sauber entkoppeln, zeigt das Kranmodell ARGESIM~C13 in \texttt{argesim\_benchmarks/\allowbreak models/\allowbreak c13\_crane.py} (\volref[Band~I]{I}{ch:I_2}, \volref[Band~III]{III}{ch:III_11}). Das Modell besitzt sowohl eine lineare als auch eine nichtlineare Rechte-Seite-Fabrik (\texttt{c13\_linear\_rhs} und \texttt{c13\_nonlinear\_rhs}), die strikt auf dem f\"unfdimensionalen Zustandsvektor
+\begin{equation}
+  \statevec{y} = \bigl(x_c,\; \dot{x}_c,\; \alpha,\; \dot{\alpha},\; f_c\bigr)\transpose \in \R^5
+  \label{eq:II_1_c13_state}
+\end{equation}
+operieren (Katzenposition $x_c$ in $\unit{m}$, Katzengeschwindigkeit $\dot{x}_c$ in $\unit{m/s}$, Seilwinkel $\alpha$ in $\unit{rad}$, Winkelgeschwindigkeit $\dot{\alpha}$ in $\unit{rad/s}$ sowie tats\"achliche Antriebskraft $f_c$ in $\unit{N}$). Vier Entwurfsentscheidungen sichern hier den zustandslosen Vertrag~\eqref{eq:II_1_stateless}:
+\begin{enumerate}
+  \item \textbf{Unver\"anderliche Parametervalidierung (\texttt{C13Parameters}):} Die eingefrorene Datenklasse \texttt{C13Parameters} (\texttt{frozen=True}) b\"undelt $m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\unit{kg}$, $r = 5{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$, $d_c = 0{,}5\unit{N\,s/m}$, $d_{c,\mathrm{Brake}} = 10^5\unit{N\,s/m}$ und $d_l = 0{,}001\unit{kg/s}$ und weist nichtpositive oder nichtendliche Parameter bereits in \texttt{\_\_post\_init\_\_} mit \texttt{ValueError} ab.
+  \item \textbf{Expliziter Antriebszustand und Trennung der Anregungen:} Anstatt die Antriebsverz\"ogerung $\tau_a = 0{,}25\unit{s}$ als verstecktes Filter in einer globalen Variablen zu speichern, geh\"ort $f_c$ mit $\tdot{f}_c = -4{,}0\,(f_c - f_{c,\mathrm{soll}})$ regul\"ar zu $\statevec{y}$. Die Sollkraft $f_{c,\mathrm{soll}}(t)$ (\texttt{fc\_desired}) und die horizontale Lastst\"orkraft $f_d(t)$ (\texttt{fd}) werden getrennt als unver\"anderliche Skalarparameter pro glattem Zeitabschnitt gebunden und greifen an getrennten Angriffspunkten an ($f_c$ an der Laufkatze, $f_d$ an der Last).
+  \item \textbf{Reine Funktionssemantik ohne versteckten Bremszustand:} Beide Funktionen geben ein unver\"anderliches F\"unfertupel zur\"uck, ver\"andern \texttt{state} nicht am Ort und f\"uhren keinerlei Timer oder Schaltflags mit. Der Reibungskoeffizient \texttt{dc\_current} wird f\"ur das laufende Segment beim Aufruf von \texttt{c13\_nonlinear\_rhs} fest gebunden --- es existiert kein verborgenes Umschalten zwischen $d_c$ und $d_{c,\mathrm{Brake}}$ innerhalb von \texttt{rhs(t, state)}.
+  \item \textbf{Strikte Trennung von \texttt{C13Controller} und kontinuierlicher Anlage:} Alle diskreten Ged\"achtnisgr\"o{\ss}en --- der f\"unfdimensionale Beobachterzustand $\texttt{q}$, der Z\"ahler \texttt{\_small\_force\_cycles} f\"ur das $3{,}0\unit{s}$-Bremszeitfenster, \texttt{brake\_active} und die verriegelte Notabschaltung \texttt{emergency\_mode} --- leben ausschlie{\ss}lich in der Klasse \texttt{C13Controller}. Am Beginn jedes $0{,}1\unit{s}$-Takts aktualisiert \texttt{controller.step(...)} seinen diskreten Zustand einmalig und erzeugt f\"ur das anschlie{\ss}ende Integrationsintervall $[t_k, t_{k+1}]$ eine neue, rein zustandslose RHS-Instanz mit festem \texttt{fc\_desired} und \texttt{dc\_current}.
+\end{enumerate}
+
+Durch diese Architektur bleibt jeder adaptive \texttt{rk45}-Schritt im Inneren eines $0{,}1\unit{s}$-Regeltakts (oder eines Teilsegments aus Task~A) nach \satzref{satz:II_1_rejection_invariance} vollst\"andig wiederholbar: Verworfene Versuchsschritte oder FD-Jacobi-St\"orungen k\"onnen weder den Bremsz\"ahler vorzeitig hochz\"ahlen noch den Beobachter $\texttt{q}$ verf\"alschen, und jedes Segment l\"asst sich isoliert und deterministisch mit \texttt{InitialValueProblem.evaluate} gegen analytische Vergleichswerte testen.
 
 % =============================================================================
 \section{Event-Protokolle und deterministisches Dispatch}
@@ -103,24 +122,26 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
 \end{itemize}
 
 % =============================================================================
-\section{Geometrische und quantitative Intuition: Vertragsbruch im Test}
+\section[Geometrische und quantitative Intuition: Vertragsbruch im Test]{\texorpdfstring{Geometrische und quantitative Intuition:\\Vertragsbruch im Test}{Geometrische und quantitative Intuition: Vertragsbruch im Test}}
 \label{sec:II_1_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_01_software_architecture.pdf}{Schichtenarchitektur und quantitative Auswirkung eines RHS-Vertragsbruchs (Niveau~C). \textbf{A:} Trennung von Modellvertrag (\texttt{InitialValueProblem}), Ereignisprotokoll (\texttt{HybridMode}/\texttt{StateEvent}), zustandslosem Solver-Kern und reproduzierbarem Experiment-Manifest. \textbf{B:} Harmonischer Oszillator $\tddot{y} = -y$ auf $[0, 10\unit{s}]$ mit \texttt{rk45} ($\rtol = 10^{-6}$, $\atol = 10^{-9}$): Die zustandslose Implementierung trifft $\cos(10)$ auf $1{,}24\cdot 10^{-6}$, w\"ahrend ein versteckter Auswertungsz\"ahler in der RHS die Trajektorie um $0{,}971$ verf\"alscht.}{fig:II_01}
+\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Abnahme-Pipeline. \textbf{A:}~Reine RHS ohne versteckte Zust\"ande gegen\"uber zustandsbehaftetem Vertragsbruch. \textbf{B:}~F\"unfstufige Benchmark-Abnahme zwischen Modell, Solver-Kern und reproduzierbarem Ergebnis-Protokoll.}{fig:II_01_contract_v11}
 
-\abbref{fig:II_01} zeigt in Teilbild~A die klare Abh\"angigkeitsrichtung der Schichten: Daten und Aufrufe flie{\ss}en abw\"arts zum zustandslosen Solver-Kern bzw.\ in die Experimentprotokollierung, ohne dass der Solver globale Modellzust\"ande ber\"uhrt. Teilbild~B demonstriert quantitativ am harmonischen Oszillator ($y_1(0)=1$, $y_2(0)=0$, $\tend = 10\unit{s}$), was passiert, wenn eine fehlerhafte RHS einen internen Z\"ahler $n$ mitf\"uhrt und einen kleinen Driftterm $-0{,}0025\,n\,y_2$ addiert:
+Die Abh\"angigkeitsrichtung der Schichten in \abbref{fig:II_01}A verl\"auft strikt abw\"arts zum zustandslosen Solver-Kern bzw.\ in die Experimentprotokollierung, ohne dass der Solver globale Modellzust\"ande ber\"uhrt. Teilbild~B demonstriert quantitativ am harmonischen Oszillator ($y_1(0)=1$, $y_2(0)=0$, $\tend = 10\unit{s}$), was passiert, wenn eine fehlerhafte RHS einen internen Z\"ahler $n$ mitf\"uhrt und einen kleinen Driftterm $-0{,}0025\,n\,y_2$ addiert:
 \begin{itemize}
   \item \textbf{Zustandslose RHS:} $50$ akzeptierte, $10$ verworfene Schritte, $361$ Auswertungen, Endfehler $\abs{y_1(10) - \cos(10)} = 1{,}243\cdot 10^{-6}$.
   \item \textbf{Zustandsbehaftete Bug-RHS:} Da jeder akzeptierte und verworfene Schritt den Z\"ahler hochz\"ahlt, w\"achst der k\"unstliche D\"ampfungsterm unkontrolliert; der Solver unternimmt $1154$ akzeptierte Schritte ($6967$ Auswertungen) und endet bei $0{,}1322$ statt $\cos(10) \approx -0{,}8391$ --- ein Fehler von $0{,}9713$!
 \end{itemize}
+\bookfigure{../../figures/band2/fig_II_01_software_architecture.pdf}{Schichtenarchitektur und quantitative Auswirkung eines RHS-Vertragsbruchs. \textbf{A:} Trennung von Modellvertrag (\texttt{InitialValueProblem}), Ereignisprotokoll (\texttt{HybridMode}/\texttt{StateEvent}), zustandslosem Solver-Kern und reproduzierbarem Experiment-Manifest. \textbf{B:} Harmonischer Oszillator $\tddot{y} = -y$ auf $[0, 10\unit{s}]$ mit \texttt{rk45} ($\rtol = 10^{-6}$, $\atol = 10^{-9}$): Die zustandslose Implementierung trifft $\cos(10)$ auf $1{,}24\cdot 10^{-6}$, w\"ahrend ein versteckter Auswertungsz\"ahler in der RHS die Trajektorie um $0{,}971$ verf\"alscht.}{fig:II_01}
+Dasselbe Vertragsprinzip gilt f\"ur den \textbf{Feder-Masse-D\"ampfer} (Leitbeispiel~LB-01 aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}): F\"ur die ged\"ampfte Nominalvariante ($m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, Start $q_0 = 0{,}25\,\unit{m}$, $v_0 = -0{,}50\,\unit{m/s}$) ebenso wie f\"ur das unged\"ampfte Referenzmodell aus \texttt{labs/core\_bachelor/experiments/beispiele/federwagen.py} ($m = 1{,}0\,\unit{kg}$, $c = 0$, $k = 4{,}0\,\unit{N/m}$) liefert die zustandslose Rechte Seite $\statevec{f}(t, (q, v)\transpose) = (v,\; (-kq - cv)/m)\transpose$ bei jeder Wiederholung identische Steigungen, sodass die nachlaufend gepr\"ufte Energiebilanz $E(t) + \int_0^t c v(s)^2\dd s = E(0)$ auch \"uber verworfene Adaptionsschritte hinweg bis auf die reine Diskretisierungstoleranz erf\"ullt bleibt.
 
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:II_1_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[Handtrace eines Vertragsbruchs und RK4-Endwertbudget (Niveau~D)]
+\begin{rechenbeispiel}[Handtrace eines Vertragsbruchs und RK4-Endwertbudget]
 \label{bsp:II_1_vertrag}
 Wir pr\"ufen zwei grundlegende Vertragssituationen von Hand:
 
@@ -139,14 +160,21 @@ Betrachten wir $\tdot{y} = -y$, $y(0) = 1$ mit einem Zwei-Stufen-Heun-Versuch. D
 
 \medskip\noindent
 \textbf{Teil 2 --- Analytisches Endwertbudget f\"ur den Python/C++20-Vertragstest:}
-F\"ur das Referenzproblem $\tdot{y} = -2y$, $y(0) = 1$, $\tend = 1{,}0\unit{s}$ mit klassischem \texttt{rk4} und $\hstep = 0{,}01\unit{s}$ ($N = 100$ Schritte) lautet der Schrittfaktor $R_4(-2\hstep) = \sum_{j=0}^4 (-2\hstep)^j/j!$. Da $0 < R_4(-2\hstep) < e^{-2\hstep} < 1$, betr\"agt der Einzelschrittrest nach Taylor h\"ochstens $(2\hstep)^5 / 120$. Durch Teleskopieren von $a^N - b^N = \sum_{k=0}^{N-1} a^k b^{N-1-k}(a-b)$ mit $a,b \in (0,1)$ folgt die scharfe globale Fehlerschranke (zuz\"uglich $32\,\macheps$ Rundungsreserve je Schritt):
+F\"ur das Referenzproblem $\tdot{y} = -2y$, $y(0) = 1$, $\tend = 1{,}0\unit{s}$ mit klassischem \texttt{rk4} und $\hstep = 0{,}01\unit{s}$ ($N = 100$ Schritte) lautet der exakte Verst\"arkungsfaktor $a = \mathrm{e}^{-2\hstep}$ und der \texttt{RK4}-Schrittfaktor $b = R_4(-2\hstep) = \sum_{j=0}^4 (-2\hstep)^j/j!$. Warum d\"urfen wir den Einzelschrittrest direkt durch $(2\hstep)^5/120$ nach oben absch\"atzen? Die Potenzreihendifferenz lautet
 \[
-  \abs{y_N - e^{-2}} \le N\,\frac{(2\hstep)^5}{120} + 32 N\,\macheps
-  = 100\,\frac{(0{,}02)^5}{120} + 3200\cdot 2^{-52}
-  = \frac{3{,}2\cdot 10^{-7}}{120} + 7{,}11\cdot 10^{-13}
-  \approx 2{,}67\cdot 10^{-9}.
+  a - b = \mathrm{e}^{-2\hstep} - R_4(-2\hstep) = \sum_{k=5}^{\infty} \frac{(-2\hstep)^k}{k!}
+  = -\frac{(2\hstep)^5}{5!} + \frac{(2\hstep)^6}{6!} - \frac{(2\hstep)^7}{7!} + \cdots.
 \]
-Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \approx 3{,}67\cdot 10^{-10} < 2{,}67\cdot 10^{-9}$) streng unterhalb des hergeleiteten Vertragsbudgets.
+F\"ur negative Abklingrate ($\lambda = -2 < 0$) und $0 < 2\hstep \le 6$ fallen die Betr\"age der Reihenglieder monoton (da $(2\hstep)/(k+1) \le 6/6 = 1$ f\"ur alle $k \ge 5$). Nach dem Leibniz-Kriterium f\"ur alternierende Reihen liegt die Summe zwischen ihrem ersten Glied und null --- hier wegen des Minuszeichens gilt $-{(2\hstep)^5}/{120} \le a - b < 0$ (also $b > a$, konkret $0 < a < b < 1$ f\"ur $2\hstep = 0{,}02$, mit Lagrangeschem Restglied $\abs{a - b} = \mathrm{e}^{-\xi}(2\hstep)^5/120 \le (2\hstep)^5/120$ f\"ur $\xi \in (0, 2\hstep)$). (Bei einer \emph{wachsenden} L\"osung mit $\lambda > 0$ w\"aren die Glieder alle positiv und die Schranke w\"urde verletzt.) Da $a, b \in (0, 1)$, ergibt das Teleskopieren der Differenz $a^N - b^N = \sum_{k=0}^{N-1} a^k b^{N-1-k}(a - b)$ mit $\abs{a^k b^{N-1-k}} < 1$ die Akkumulationsschranke $N\abs{a - b} \le N(2\hstep)^5/120$. F\"ur die unvermeidliche IEEE-754-Rundung in vier RK4-Stufen samt gewichteter Linearkombination und Restfehlerreserve setzen wir konservativ $32\,\macheps$ pro Schritt an (wobei pro Schritt h\"ochstens rund $15$--$20$ Grundoperationen anfallen und die Kontraktion $b < 1$ keine Verst\"arkung zul\"asst):
+\[
+  \begin{aligned}
+    \abs{y_N - \mathrm{e}^{-2}} &\le N\,\frac{(2\hstep)^5}{120} + 32 N\,\macheps
+    = 100\,\frac{(0{,}02)^5}{120} + 3200\cdot 2^{-52} \\
+    &= \frac{3{,}2\cdot 10^{-7}}{120} + 7{,}11\cdot 10^{-13}
+    \approx 2{,}67\cdot 10^{-9}.
+  \end{aligned}
+\]
+Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - \mathrm{e}^{-2}| \approx 3{,}67\cdot 10^{-10} < 2{,}67\cdot 10^{-9}$) streng unterhalb des hergeleiteten Vertragsbudgets.
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -154,7 +182,7 @@ Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \appr
 \label{sec:II_1_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Vertrags- und Invarianzpr\"ufung einer RHS-Schnittstelle (Niveau~E)]
+\begin{algorithmus}[Vertrags- und Invarianzpr\"ufung einer RHS-Schnittstelle]
 \label{alg:II_1_rhs_guard}
 \textbf{Eingabe:} Modellproblem $P = (\statevec{f}, \tzero, \statevec{y}_0, \tend)$ mit Dimension $d$, Pr\"ufpunkte $\{(t_m, \statevec{u}_m)\}_{m=1}^M$, Toleranz $\varepsilon_{\mathrm{rep}} = 0$ (bitgenau) bzw.\ Allokationsz\"ahler $A$.\\
 \textbf{Ausgabe:} \texttt{PASS} oder diagnostischer Vertragsfehler.
@@ -176,7 +204,7 @@ Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - e^{-2}| \appr
 \label{sec:II_1_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.1 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.1]
 Die vollst\"andigen Vertragsimplementierungen liegen im Repository unter:
 \begin{itemize}
   \item \texttt{argesim\_benchmarks/ivp.py} (\texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult}),
@@ -188,7 +216,8 @@ Die vollst\"andigen Vertragsimplementierungen liegen im Repository unter:
 
 Das erste Listing zeigt das eigenst\"andige Pr\"ufskript f\"ur den Python-Modellvertrag (inklusive Negativproben nach \volref[Anhang~C]{III}{sec:appC_vertraege} und Zustandslosigkeitspr\"ufung):
 
-\begin{lstlisting}[language=Python,caption={Pruefung des Python-RHS-Vertrags inklusive Negativproben (Niveau~F).}]
+\needspace{30\baselineskip}
+\begin{lstlisting}[language=Python,caption={Pr\"ufung des Python-RHS-Vertrags inklusive Negativproben.}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
 from argesim_benchmarks.runtime import solve_ivp
@@ -237,6 +266,7 @@ if __name__ == "__main__":
 
 Das zweite Listing gibt die Kernkomponenten des C++20-Vertragskernels \texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak rhs\_vertrag.cpp} wieder: unver\"anderliche \texttt{std::span<const double>}-Eing\"ange, \texttt{AllocGuard} auf Basis des globalen \texttt{operator new} sowie ODE- und Index-2/3-DAE-Residuen:
 
+\needspace{11\baselineskip}
 \begin{lstlisting}[language=C++,caption={Auszug aus argesim\_benchmarks/kernels/rhs\_vertrag.cpp: Null-Allokation und const-Invarianz.}]
 #include <array>
 #include <atomic>
@@ -301,29 +331,28 @@ void check_const_invariance_and_zero_alloc(
 \label{sec:II_1_experiment}
 % =============================================================================
 
-Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als auch des kompilierten C++20-Kernels (\texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror}) liefert die in \tabref{tab:II_1_experiment} dokumentierten Messwerte.
+Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als auch des kompilierten C++20-Kernels (\texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror}) liefert die in \tabref{tab:II_1_experiment} dokumentierten Messwerte. Der dokumentierte Lauf erreicht rund $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) bei $0$ erfassten \texttt{new}-Aufrufen --- ein direkter Beleg daf\"ur, dass strenge \texttt{std::span}-Schnittstellenvertr\"age ohne gew\"ohnliche \texttt{new}-Allokationen im Messbereich arbeiten.
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{Verifikation der Python- und C++20-Schnittstellenvertr\"age (Seed~0, Laptop Intel Core i5-3340M).}
   \label{tab:II_1_experiment}
-  \scriptsize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{@{}lrrrrl@{}}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}rrrr>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Pr\"ufobjekt} & \textbf{Akzept./Iters} & \textbf{Abgel.} & \textbf{RHS-Aufrufe} & \textbf{Fehler / Allocs} & \textbf{Urteil} \\
     \midrule
     Python \texttt{rk45} (zustandslos) & $50$ & $10$ & $361$ & $1{,}243\cdot 10^{-6}$ & \texttt{PASS} \\
     Python \texttt{rk45} (Bug-Z\"ahler) & $1154$ & $7$ & $6967$ & $9{,}713\cdot 10^{-1}$ & Vertragsbruch \\
     Python \texttt{rk4} ($\hstep=0{,}01$, Anh.~C) & $100$ & $0$ & $400$ & $3{,}67\cdot 10^{-10}$ & $\le 2{,}67\cdot 10^{-9}$ \\
-    C++20 \texttt{rhs\_vertrag --self-check} & $3$ Tests & --- & --- & $0$ Heap-Allocs & \texttt{ode\_ok=1 dae\_ok=1} \\
-    C++20 \texttt{rhs\_vertrag --bench} & $10^6$ & --- & $10^6$ & $0$ Heap-Allocs & $3{,}52\cdot 10^{8}\unit{Eval/s}$ \\
+    C++20 \texttt{rhs\_vertrag --self-check} & $3$ Tests & --- & --- & $0$ erfasste \texttt{new}-Aufrufe & \texttt{ode\_ok=1 dae\_ok=1} \\
+    C++20 \texttt{rhs\_vertrag --bench} & $10^6$ & --- & $10^6$ & $0$ erfasste \texttt{new}-Aufrufe & $3{,}52\cdot 10^{8}\unit{Eval/s}$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
-Das C++20-Benchmark erreicht bei vollst\"andig gepr\"ufter Null-Allokation \"uber $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) --- ein direkter Beleg daf\"ur, dass strenge Schnittstellenvertr\"age nicht bremsen, sondern durch \texttt{std::span} und fehlende Heap-Allokationen maximale Leistung erst erm\"oglichen.
-
+\FloatBarrier
 % =============================================================================
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:II_1_abschluss}
@@ -345,14 +374,15 @@ Eine Simulationsarchitektur trennt mathematisches Gesetz, numerischen L\"oser un
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum reicht es beim zustandslosen RHS-Vertrag nicht aus, nur die Zustandsdimensionen zu pr\"ufen, ohne die Invarianz unter abgelehnten Schritten zu verifizieren?
+  \needspace{3\baselineskip}
   \item Weshalb akzeptiert \texttt{InitialValueProblem.\_record\_step} einen Schritt erst, nachdem Fehlerkontrolle und Endlichkeitspr\"ufung bestanden sind, statt den Hybrid-Beobachter innerhalb der Stufenberechnung aufzurufen?
   \item Welchen technischen Zweck erf\"ullt das globale \"Uberladen von \texttt{operator new} innerhalb von \texttt{rhs\_vertrag.cpp}?
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben das Architekturprinzip \emph{Separation of Concerns} zwischen Modell, Solver, Hochleistungskernel und Experiment auf verbindliche Softwarevertr\"age abgebildet. Auf Python-Seite erzwingen \texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult} und \texttt{solve\_ivp} strikte Endlichkeits-, Dimensions- und Wertsemantik inklusive Negativproben; auf C++20-Seite garantiert \texttt{rhs\_vertrag.cpp} mit \texttt{std::span<const double>} und \texttt{AllocGuard} Null-Allokation bei \"uber $3{,}5\cdot 10^8$ Auswertungen pro Sekunde. Damit ist das Fundament gelegt, um im n\"achsten \kapref{ch:II_2} produktionstaugliche adaptive ODE-Schrittschleifen zu konstruieren.
+Wir haben das Architekturprinzip \emph{Separation of Concerns} zwischen Modell, Solver, Hochleistungskernel und Experiment auf verbindliche Softwarevertr\"age abgebildet. Auf Python-Seite erzwingen \texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult} und \texttt{solve\_ivp} strikte Endlichkeits-, Dimensions- und Wertsemantik inklusive Negativproben; auf C++20-Seite pr\"uft \texttt{rhs\_vertrag.cpp} mit \texttt{std::span<const double>} und der \texttt{AllocGuard}-Diagnose auf gew\"ohnliches \texttt{new} bei \"uber $3{,}5\cdot 10^8$ Auswertungen pro Sekunde. Damit ist das Fundament gelegt, um im n\"achsten \kapref{ch:II_2} produktionstaugliche adaptive ODE-Schrittschleifen zu konstruieren.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.1 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.1]
 
 \begin{aufgabe}[Basis]{Vertragspr\"ufung und Negativproben an \texttt{InitialValueProblem}}
 \label{ex:II_1_1}
@@ -376,11 +406,12 @@ Ein unvorsichtiger Entwickler implementiert ein ged\"ampftes Federpendel mit ein
 
 \begin{aufgabe}[Transfer]{C++20-Signatur und DAE-Residualvertrag}
 \label{ex:II_1_3}
-In \texttt{rhs\_vertrag.cpp} lautet die Signatur des kartesischen Pendel-Residuums:
-\texttt{pendulum\_dae\_residual(double t, span<const double> y, span<const double> ydot, span<double> res)} mit $\statevec{y} = (x, y_{\mathrm{p}}, v_x, v_y, \lambda)\transpose$, $L = 1\unit{m}$, $g = 9{,}81\unit{m/s^2}$.
+In \texttt{rhs\_vertrag.cpp} lautet die Signatur des kartesischen Pendel-Residuums:\\
+\texttt{pendulum\_dae\_residual(double t, \allowbreak span<const double> y, \allowbreak span<const double> ydot, \allowbreak span<double> res)}\\
+mit $\statevec{y} = (x, y_{\mathrm{p}}, v_x, v_y, \lambda)\transpose$, $L = 1\unit{m}$, $g = 9{,}81\unit{m/s^2}$.
 \begin{enumerate}[label=\alph*)]
-  \item Bestimmen Sie f\"ur den Punkt $x = 0{,}6\unit{m}$, $y_{\mathrm{p}} = -0{,}8\unit{m}$ und Winkelgeschwindigkeit $\omega = 1{,}2\unit{rad/s}$ die konsistenten Komponenten $(v_x, v_y, \lambda)$ sowie $\tdot{\statevec{y}}$, sodass alle f\"unf Residuen verschwinden.
-  \item Erkl\"aren Sie, warum die \"Ubergabe von \texttt{std::span<const double>} zusammen mit \texttt{AllocGuard} sowohl \emph{const}-Invarianz als auch Echtzeit-Speichersicherheit garantiert.
+  \item Bestimmen Sie f\"ur den Punkt $x = 0{,}6\unit{m}$, $y_{\mathrm{p}} = -0{,}8\unit{m}$ und Winkelgeschwindigkeit $\omega = 1{,}2\unit{rad/s}$ die konsistenten Komponenten $(v_x, v_y, \lambda)$, zeigen Sie den Unterschied zwischen beliebigem $\dot{\lambda}$ im $5$-Komponenten-Residuum und dem differenzierten Konsistenzwert $\dot{\lambda}$ entlang einer glatten Bahn, und pr\"ufen Sie alle f\"unf Residuen.
+  \item Erkl\"aren Sie, welche Garantien die \"Ubergabe von \texttt{std::span<const double>} zusammen mit \texttt{AllocGuard} tats\"achlich liefert (Schreibschutz \"uber die Sicht, diagnostische Pr\"ufung gew\"ohnlicher \texttt{new}-Allokationen) --- und welche nicht (Aliasfreiheit, Lebensdauer, \texttt{malloc}/ausgerichtete Allokation oder harte WCET-/Speichersicherheit).
 \end{enumerate}
 \loesungsverweis{sol:II_1_3}
 \end{aufgabe}
@@ -389,8 +420,8 @@ In \texttt{rhs\_vertrag.cpp} lautet die Signatur des kartesischen Pendel-Residuu
 \label{ex:II_1_4}
 Ein Forschungsteam m\"ochte bei jedem akzeptierten \texttt{rk45}-Schritt das vollst\"andige Vektorfeld $\statevec{f}(t_n, \statevec{y}_n)$ und den lokalen Fehlersch\"atzer protokollieren, ohne den zustandslosen RHS-Vertrag zu verletzen.
 \begin{enumerate}[label=\alph*)]
-  \item Warum scheitert das direkte Anh\"angen an eine globale Liste innerhalb von \texttt{rhs(t, y)} bei einem adaptiven Solver?
-  \item Entwerfen Sie eine saubere Dekorator-/Observer-Architektur unter Nutzung des \texttt{\_stop\_after\_step}- bzw.\ Nachlauf-Musters, die bitgenau dieselbe RHS-Folge garantiert und zus\"atzlich deterministische Reproduzierbarkeit (\texttt{TraceabilityManifest}) sicherstellt.
+  \item Warum scheitert das direkte Anh\"angen an eine globale Liste innerhalb von \texttt{rhs(t, y)} bei einem adaptiven Solver, und weshalb gen\"ugen weder ein blo{\ss}er \texttt{(t, state)}-Observer noch eine nachtr\"agliche Neuauswertung?
+  \item Entwerfen Sie eine saubere Observer-Architektur \"uber einen unver\"anderlichen Datensatz akzeptierter Schritte (mit zwischengespeicherter Endpunktableitung und Fehlersch\"atzer, sauber getrennt von reiner Lese-Protokollierung der Schrittversuche), die bitgenau dieselbe RHS-Folge garantiert und deterministische Reproduzierbarkeit (\texttt{TraceabilityManifest}) sicherstellt.
 \end{enumerate}
 \loesungsverweis{sol:II_1_4}
 \end{aufgabe}

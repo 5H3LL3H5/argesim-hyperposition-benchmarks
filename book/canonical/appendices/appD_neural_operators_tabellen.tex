@@ -8,7 +8,7 @@
 \label{app:D}
 
 \noindent
-Dieser Anhang b\"undelt die vollst\"andigen Vergleichsstudien f\"ur Neural Operators im dreib\"andigen Werk: erstens die aus \texttt{Anhang~C} und \texttt{Anhang~D} der Vorauflage \"ubernommenen ARGESIM-Operatorstudien (\texttt{C19R}, \texttt{C18}, \texttt{CP2}, den 28-Eintr\"age-Transferkatalog und die 70er-Kernmatrix samt Herleitung der fehlenden Schranken aus \texttt{M0-P3-010}), und zweitens die neue, leckagefreie Multi-Seed-Studie \texttt{m4\_sciml\_operator\_study.json} \"uber zehn Operatorklassen inklusive Rechenkosten, Konform-UQ und explizit dokumentierter negativer Resultate.
+Dieser Anhang b\"undelt die vollst\"andigen Vergleichsstudien f\"ur Neural Operators im dreib\"andigen Werk: erstens die aus der Vorauflage \"ubernommenen und mathematisch erg\"anzten ARGESIM-Operatorstudien (\texttt{C19R}, \texttt{C18}, \texttt{CP2}, den 28-Eintr\"age-Transferkatalog und die 70er-Kernmatrix samt Herleitung der fehlenden Schranken), und zweitens die leckagefreie Multi-Seed-Studie \texttt{m4\_sciml\_operator\_study.json} \"uber zehn Operatorklassen inklusive Rechenkosten, Konform-UQ und explizit dokumentierter negativer Resultate.
 
 % =============================================================================
 \section{C19R-Grundwasser, C18-Kraftsch\"atzung und CP2-Kosten (Archivstudien)}
@@ -62,32 +62,36 @@ F\"ur die zeitlich in acht Abschnitte zu je $1{,}25\unit{d}$ unterteilte Schadst
   \end{tabular}
 \end{table}
 
+\FloatBarrier
 \subsection{CP2: CPU-Laufzeiten, Speicher und Amortisation (\texttt{labs/cp2\_operatoren})}
 \label{subsec:appD_cp2_kosten}
 
 \noindent
-F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Break-Even-Abfragezahl $N_{\min} = \lfloor T_A/(t_S - t_O)\rfloor + 1$. An der Saite kosten d'Alembert $0{,}031\unit{ms}$, Verlet $0{,}183\unit{ms}$ und Newmark $2{,}977\unit{ms}$ (Datenerzeugung $0{,}495\unit{s}$). In der Kavit\"at stammen zw\"olf D2Q9-Trainingsl\"aufe aus $35{,}47\unit{s}$ Rechenzeit; der nominale $65^2$-Lauf kostet $3{,}00\unit{s}$, der $421^2$-Lauf $248{,}9\unit{s}$ (\tabref{tab:appD_cp2_kosten}).
+F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Break-Even-Abfragezahl $N_{\min} = \lfloor T_A/(t_S - t_O)\rfloor + 1$. An der Saite kosten d'Alembert $0{,}031\unit{ms}$, Verlet $0{,}183\unit{ms}$ und Newmark $2{,}977\unit{ms}$ (Datenerzeugung $0{,}495\unit{s}$). In der Kavit\"at stammen zw\"olf D2Q9-Trainingsl\"aufe aus $35{,}47\unit{s}$ Rechenzeit; der nominale $65^2$-Lauf kostet $3{,}00\unit{s}$, und die beiden $421^2$-Referenzl\"aufe kosten $245{,}9$ bzw.\ $251{,}1\unit{s}$ (\tabref{tab:appD_cp2_kosten}).
 
 \begin{table}[htbp]
   \centering
   \caption{CP2-Operatorlaufzeiten, RSS-Speicher und Amortisationsschwellen auf der CPU.}
   \label{tab:appD_cp2_kosten}
   \scriptsize
-  \setlength{\tabcolsep}{2.5pt}
-  \begin{tabularx}{\linewidth}{@{}Xrrrrrrrrr@{}}
+  \setlength{\tabcolsep}{1.5pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr>{\raggedleft\arraybackslash}p{2.1cm}@{}}
     \toprule
-    \textbf{Variante} & \textbf{Saite Fit} & \textbf{Saite Abfr.} & \textbf{Kav.\ Fit} & \textbf{$65^2$} & \textbf{$421^2$} & \textbf{RSS} & \textbf{$N_{\min}(65^2)$} & \textbf{$N_{\min}(421^2)$} & \textbf{Anker} \\
-     & [ms] & [ms] & [ms] & [ms] & [ms] & [MiB] &  &  & (Re=140/$421^2$) \\
+    \textbf{Var.} & \textbf{Saite Fit} & \textbf{Saite Abfr.} & \textbf{Kav.\ Fit} & \textbf{$65^2$} & \textbf{$421^2$} & \textbf{RSS} & \textbf{$N_{\min}(65^2)$} & \textbf{$N_{\min}(421^2)$} & \textbf{Anker / Fehlschl.} \\
+     & [ms] & [ms] & [ms] & [ms] & [ms] & [MiB] & arithm. & arithm. & {\tiny($\mathrm{Re}=140$; $421^2$ o.\,A.)} \\
     \midrule
     \texttt{FNO} & $24{,}80$ & $0{,}426$ & $197{,}68$ & $0{,}418$ & $53{,}623$ & $608$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{LNO} & $15{,}34$ & $0{,}214$ & $34{,}13$ & $0{,}270$ & $31{,}754$ & $723$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{WNO} & $14{,}74$ & $0{,}226$ & $27{,}90$ & $0{,}256$ & $27{,}537$ & $743$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{HNO} & $18{,}52$ & $0{,}345$ & $42{,}77$ & $0{,}817$ & $80{,}265$ & $770$ & $12$ & $1$ & $2$ / $0$ \\
-    \texttt{RNO} & $20{,}94$ & $0{,}300$ & $45{,}71$ & $1{,}558$ & $88{,}855$ & $738$ & $12$ & offen & $2$ / $1$ \\
+    \texttt{RNO} & $20{,}94$ & $0{,}300$ & $45{,}71$ & $1{,}558$ & $88{,}855$ & $738$ & $12$ & $1^*$ & $2$ / $1$ \\
     \texttt{WLNO} & $17{,}87$ & $0{,}342$ & $40{,}75$ & $0{,}485$ & $37{,}200$ & $768$ & $12$ & $1$ & $2$ / $0$ \\
     \texttt{FMNO} & $18{,}86$ & $0{,}483$ & $31{,}81$ & $0{,}746$ & $25{,}446$ & $710$ & $12$ & $1$ & $2$ / $0$ \\
     \bottomrule
-  \end{tabularx}
+  \end{tabular*}
+  \begin{flushleft}
+    \footnotesize $^*$Arithmetisch $N_{\min} = 1$; ohne Anker besteht \texttt{RNO} auf dem $421^2$-Gitter nur $1/2$ Pr\"ufungen ($\Score_{\max} = 1{,}006$). Ein kalibrierter Anker gen\"ugt im archivierten Ankerversuch (Spalte \enquote{Anker / Fehlschl.}: minimale Schusszahl bei $\mathrm{Re}=140$ bis zur Vollannahme; Fehlschl\"age bei $421^2$ ohne Anker).
+  \end{flushleft}
 \end{table}
 
 % =============================================================================
@@ -101,13 +105,16 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 \subsection{\"Ubertragbarkeits-Pr\"ufkatalog aller 28 ARGESIM-Teilaufgaben}
 \label{subsec:appD_28_katalog}
 
+\noindent
+\tabref{tab:appD_28_katalog} ordnet alle 28 ARGESIM-Teilaufgaben (Einzel-FNO: \texttt{labs/\allowbreak fno\_\allowbreak transfer}/) ihrem jeweiligen Pr\"ufumfang (\texttt{Klassisch}, \texttt{Versuch} oder detaillierte Buchauswertung) sowie den zugeh\"origen Grenzbefunden zu.
+
 \begin{table}[htbp]
   \centering
-  \caption{Pr\"ufkatalog aller 28 ARGESIM-Eintr\"age (\texttt{Klassisch} vs.\ \texttt{Versuch} vs.\ \texttt{Im Buch}, \texttt{labs/transferatlas/}).}
+  \caption{Pr\"ufkatalog aller 28 ARGESIM-Eintr\"age (\texttt{Klassisch} vs.\ \texttt{Versuch} vs.\ \texttt{Im Buch}, \texttt{labs/\allowbreak transferatlas}/).}
   \label{tab:appD_28_katalog}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}p{2.9cm}lX@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}lX@{}}
     \toprule
     \textbf{Aufgabe} & \textbf{Umfang} & \textbf{Begr\"undung und Pr\"ufgegenstand} \\
     \midrule
@@ -116,34 +123,46 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
     \texttt{C17R}, \texttt{CP1/A}, \texttt{CP1/B}, \texttt{CP2/1} & Klassisch & R\"aumliche CA-Muster (\texttt{C17R}) und direkte ODE-/Monte-Carlo-Studien besitzen keine surrogierten Zielgr\"o{\ss}en. \\
     \texttt{C05} (Hysterese) & Versuch & FNO sch\"atzt langsamen Verz\"ogerungsfaktor ($8/8$, $\Score_{\max}=0{,}003229$); Schaltung durch Nullstellensuche gepr\"uft. \\
     \texttt{C07} (Stiftpendel) & Versuch & Mittelpunkts-FNO-Hybrid ($12/12$, $\Score_{\max}=0{,}0696$); \texttt{Euler}-FNO scheitert ($0/12$); Stiftkontakt bleibt klassisch. \\
-    \texttt{C09} (Zweitankregelung) & Versuch & Hybrid korrigiert Euler-Takt ($10/10$, $\Score_{\max}=0{,}005211$, $134/160$ direkt, $26/160$ R\"uckfall); RK4 bleibt schneller ($0{,}891\unit{ms}$ vs.\ $6{,}656\unit{ms}$). \\
+    \texttt{C09}\newline(Zweitankregelung) & Versuch & Hybrid korrigiert Euler-Takt ($10/10$, $\Score_{\max}=0{,}005211$, $134/160$ direkt, $26/160$ R\"uckfall); RK4 bleibt schneller ($0{,}891\unit{ms}$ vs.\ $6{,}656\unit{ms}$). \\
     \texttt{C13} (Kranpuls) & Versuch & Kausales FNO auf linearer Pulsphase ($8/8$, $\Score_{\max}=1{,}04\cdot 10^{-7}$); gek\"urzter Kern f\"allt durch. \\
     \texttt{C15} (Clearance) & Versuch & Kausales FNO f\"ur Aufgabe~A ($6/6$, $\Score_{\max}=5{,}06\cdot 10^{-11}$); Parameteridentifikation~B bleibt klassisch. \\
-    \texttt{CP1/C} (Angeregte Saite) & Versuch & Volle Schicht besteht auf $8/8$ bekannten Mischungen ($\Score_{\max}=6{,}66\cdot 10^{-13}$); neue Frequenz $\omega=2{,}6\unit{rad/s}$ verfehlt mit $703{,}8\unit{mm}$ Sensorfehler ($96\,\%$ Feldfehler). \\
+    \texttt{CP1/C}\newline(Angeregte Saite) & Versuch & Volle Schicht besteht auf $8/8$ bekannten Mischungen ($\Score_{\max}=6{,}66\cdot 10^{-13}$); neue Frequenz $\omega=2{,}6\unit{rad/s}$ verfehlt mit $703{,}8\unit{mm}$ Sensorfehler ($96\,\%$ Feldfehler). \\
     \texttt{C18, C19R, CP2/2, CP2/3} & Im Buch & Detaillierte Auswertungen in Abschn.~\ref{sec:appD_c19r_c18} sowie \volref[Kap.~III.5]{III}{ch:III_5}, \volref[Kap.~III.7]{III}{ch:III_7} und \volref[Kap.~III.8]{III}{ch:III_8}. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\subsection{Herleitungen zu den sechs Transferstudien (\texttt{M0-P3-010})}
+\FloatBarrier
+\needspace{6\baselineskip}
+\subsection{Herleitungen zu den sechs Transferstudien}
 \label{subsec:appD_herleitungen}
 
 \begin{enumerate}
-  \item \textbf{Erzwungene Modalantwort in \texttt{CP1/C} (\texttt{D.7}):} F\"ur die diskrete Sinusmode $q_j(t)$ mit Eigenfrequenz $\Omega_j$ und rechter Randanregung $\propto \mathrm{e}^{\lambda t}$ ($\lambda = -0{,}2 + \mathrm{i}\omega$) erf\"ullt die erzwungene Mode die lineare ODE $\tddot{q}_j + \Omega_j^2 q_j = A_j \mathrm{e}^{\lambda t}$ mit $q_j(0) = \tdot{q}_j(0) = 0$. Der partikul\"are Ansatz $q_{j,\mathrm{p}}(t) = C_j \mathrm{e}^{\lambda t}$ liefert $C_j = A_j / (\lambda^2 + \Omega_j^2)$. Die homogene L\"osung $c_1\cos(\Omega_j t) + c_2\sin(\Omega_j t)$ gleicht die Anfangsbedingungen $q_j(0) = c_1 + C_j = 0 \implies c_1 = -C_j$ und $\tdot{q}_j(0) = \Omega_j c_2 + \lambda C_j = 0 \implies c_2 = -(\lambda/\Omega_j)C_j$ aus und ergibt exakt $\bigl(\mathrm{e}^{\lambda t} - \cos(\Omega_j t) - (\lambda/\Omega_j)\sin(\Omega_j t)\bigr)/(\lambda^2 + \Omega_j^2)$.
+  \item \textbf{Erzwungene Modalantwort in \texttt{CP1/C} (\texttt{D.7}):} F\"ur die diskrete Sinusmode $q_j(t)$ mit Eigenfrequenz $\Omega_j$ und rechter Randanregung $\propto \mathrm{e}^{\lambda t}$ ($\lambda = -0{,}2 + \mathrm{i}\omega$) erf\"ullt die erzwungene Mode die lineare ODE $\tddot{q}_j + \Omega_j^2 q_j = A_j \mathrm{e}^{\lambda t}$ mit $q_j(0) = \tdot{q}_j(0) = 0$. Der partikul\"are Ansatz $q_{j,\mathrm{p}}(t) = C_j \mathrm{e}^{\lambda t}$ liefert $C_j = A_j / (\lambda^2 + \Omega_j^2)$. Die homogene L\"osung $c_1\cos(\Omega_j t) + c_2\sin(\Omega_j t)$ gleicht die Anfangsbedingungen $q_j(0) = c_1 + C_j = 0 \implies c_1 = -C_j$ und $\tdot{q}_j(0) = \Omega_j c_2 + \lambda C_j = 0 \implies c_2 = -(\lambda/\Omega_j)C_j$ aus und ergibt exakt $A_j\bigl(\mathrm{e}^{\lambda t} - \cos(\Omega_j t) - (\lambda/\Omega_j)\sin(\Omega_j t)\bigr)/(\lambda^2 + \Omega_j^2)$.
   \item \textbf{Langsame Verz\"ogerung in \texttt{C05} (\texttt{D.10}):} Innerhalb einer Phase gilt $\tdot{y}_1 = -a(y_1 - y_2 - c_2)$ und $\tdot{y}_2 = -b(y_2 - c_4)$ mit $y_2(s) = c_4 + d\mathrm{e}^{-bs}$. F\"ur die Abweichung $\eta(s) = y_1(s) - y_2(s) - c_2$ folgt durch Ableiten $\tdot{\eta} = \tdot{y}_1 - \tdot{y}_2 = -a\eta + b(y_2 - c_4)$. Mit $\tdot{y}_2 = -b(y_2 - c_4)$ lautet die partikul\"are quasi-station\"are L\"osung $\eta_{\mathrm{qs}}(s) = \frac{b}{a - b}(y_2(s) - c_4)$, da $\tdot{\eta}_{\mathrm{qs}} = -\frac{b^2}{a - b}(y_2 - c_4) = -a\eta_{\mathrm{qs}} + b(y_2 - c_4)$ identisch erf\"ullt ist; f\"ur $a \gg b$ betr\"agt der Faktor $b/(a-b) = 1{,}32042\cdot 10^{-6}$.
   \item \textbf{Integrierender-Faktor-Schranke f\"ur das Pendel \texttt{C07} (\texttt{D.11}):} Aus $\tdot{\omega} = -(g/L)\sin\phi - \gamma\omega$ ($\gamma = d/m \ge 0$) folgt nach Multiplikation mit $\mathrm{e}^{\gamma t}$:
   \[
     \abs{\dderiv{}{t}\bigl(\mathrm{e}^{\gamma t}\omega(t)\bigr)} = \mathrm{e}^{\gamma t}\frac{g}{L}\abs{\sin\phi(t)} \le \frac{g}{L}\mathrm{e}^{\gamma t}.
   \]
-  Integration \"uber $[0, t]$ gibt $\mathrm{e}^{\gamma t}\abs{\omega(t)} \le \abs{\omega(0)} + \frac{g}{\gamma L}(\mathrm{e}^{\gamma t} - 1) \implies \abs{\omega(t)} \le \mathrm{e}^{-\gamma t}\abs{\omega(0)} + \frac{g}{L}\frac{1 - \mathrm{e}^{-\gamma t}}{\gamma} \le \abs{\omega(0)} + \frac{gt}{L}$ (da $\mathrm{e}^{-\gamma t} \le 1$ und $1 - \mathrm{e}^{-\gamma t} \le \gamma t$). Nochmalige Integration \"uber $[0, h]$ beweist $\abs{\phi(h) - \phi(0)} \le \int_0^h (\abs{\omega(0)} + gt/L)\dd t = h\abs{\omega(0)} + \frac{g h^2}{2L}$.
+  Integration \"uber $[0, t]$ ergibt mit $\mathrm{e}^{-\gamma t} \le 1$ und $1 - \mathrm{e}^{-\gamma t} \le \gamma t$:
+  \begin{align*}
+    \mathrm{e}^{\gamma t}\abs{\omega(t)} &\le \abs{\omega(0)} + \frac{g}{\gamma L}\bigl(\mathrm{e}^{\gamma t} - 1\bigr), \\
+    \abs{\omega(t)} &\le \mathrm{e}^{-\gamma t}\abs{\omega(0)} + \frac{g}{L}\,\frac{1 - \mathrm{e}^{-\gamma t}}{\gamma}
+    \le \abs{\omega(0)} + \frac{gt}{L}.
+  \end{align*}
+  Nochmalige Integration \"uber $[0, h]$ beweist schlie{\ss}lich die Einschrittschranke:
+  \[
+    \abs{\phi(h) - \phi(0)} \le \int_0^h \left(\abs{\omega(0)} + \frac{gt}{L}\right)\dd t
+    = h\abs{\omega(0)} + \frac{g h^2}{2L}.
+  \]
 \end{enumerate}
 
 \subsection{Die 70er-Messmatrix (sieben Kerne $\times$ zehn Aufgaben)}
 \label{subsec:appD_70er_matrix}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
-  \caption{Messmatrix der sieben Transformationskerne auf den zehn ARGESIM-Aufgaben (\volref[Kap.~III.8--III.9]{III}{ch:III_8}, \texttt{labs/transferatlas/}).}
+  \caption{Messmatrix der sieben Transformationskerne auf den zehn ARGESIM-Aufgaben (\volrefrange[Kap.~III.8--III.9]{III}{ch:III_8}{ch:III_9}, \texttt{labs/operator\_vergleich/}).}
   \label{tab:appD_70er_matrix}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
@@ -170,7 +189,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 Im erg\"anzenden C19R-Breitentest (\texttt{D.18}) erreichen bereits die B\"ander $(4,2)$, $(8,4)$, $(12,8)$ vollen algebraischen Rang~$8$, verfehlen jedoch alle Budgets ($\Score = 32{,}231;\; 17{,}018;\; 11{,}222$); erst bei $(24,12)$ besteht $1/8$ ($\Score=7{,}422$) und bei voller Bandbreite $(32,16)$ alle $8/8$ ($\Score=0{,}729$).
 
 % =============================================================================
-\section{Verifizierte M4-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json})}
+\section{Verifizierte SciML-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json})}
 \label{sec:appD_m4_studie}
 % =============================================================================
 
@@ -182,10 +201,11 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
   \caption{Leckagefreier Multi-Seed-Vergleich auf dem gekoppelten Diffusionsproblem (\texttt{m4\_sciml\_operator\_study.json}, Mittelwert \"uber Seeds $2027$ und $73$).}
   \label{tab:appD_m4_diffusion}
   \scriptsize
-  \setlength{\tabcolsep}{2.2pt}
+  \setlength{\tabcolsep}{4.0pt}
   \begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
     \toprule
-    \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$ Rel-$L_2$} & \textbf{$25^2$ Transf.} & \textbf{OOD HighFreq} & \textbf{OOD Param} & \textbf{Train [s]} & \textbf{Abfr.\ [ms]} \\
+    \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$} & \textbf{$25^2$} & \textbf{OOD} & \textbf{OOD} & \textbf{Train} & \textbf{Abfr.} \\
+     & & \textbf{Rel-$L_2$} & \textbf{Transf.} & \textbf{HighFreq} & \textbf{Param} & \textbf{[s]} & \textbf{[ms]} \\
     \midrule
     \texttt{Classical-Strang-FD} & $0$ & $0{,}01276$ & $0{,}01287$ & $0{,}06313$ & --- & $0{,}00$ & $0{,}165$ \\
     \texttt{Classical-POD-Linear} & $132$ & $0{,}00750$ & --- & $1{,}00004$ & --- & $0{,}01$ & $0{,}005$ \\
@@ -203,15 +223,18 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
   \end{tabularx}
 \end{table}
 
-\noindent
-\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\texttt{target\_\allowbreak coverage} $= 0{,}90$, $\conformalq = 3{,}3302$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\%$ simultane Gesamtfeldabdeckung), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} vs.\ \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
+\begin{sloppypar}\noindent
+\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\mbox{\texttt{target\_coverage}} $= 0{,}90$, $\conformalq = 3{,}3302$ auf Seed~$2027$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\% = 16/23$ simultane Gesamtfeldabdeckung infolge endlicher Stichprobengr\"o{\ss}e $n_{\mathrm{cal}} = 19$ und des nicht-austauschbaren \texttt{ParameterHoldoutSplit}), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ \textbf{punktweise} Abdeckung ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\mbox{\texttt{in\_dist\_fallback\_evaluated=11}} vs.\ \mbox{\texttt{ood\_fallback\_evaluated=22}}, $23$ Testfelder) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
+\end{sloppypar}
 
-\subsection{Dokumentierte negative Resultate (\texttt{M4-SCI-003}, \texttt{M4-SCI-004})}
+\FloatBarrier
+\needspace{14\baselineskip}
+\subsection{Dokumentierte negative Resultate}
 \label{subsec:appD_negative_results}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
   \centering
-  \caption{Empirisch best\"atigte negative Resultate der M4-SciML-Studie (\texttt{m4\_sciml\_operator\_study.json}).}
+  \caption{Empirisch best\"atigte negative Resultate der SciML-Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}).}
   \label{tab:appD_negative_results}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -219,11 +242,12 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     \toprule
     \textbf{Negatives Resultat} & \textbf{Messwerte} & \textbf{Schlussfolgerung f\"ur die Methodenwahl} \\
     \midrule
-    Autoregressiver 1D-Rollout-Blowup & Start $0{,}2176 \to$ Schritt~30: $4{,}2797$ ($19{,}67\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren akkumulieren Fehler exponentiell ab Schritt~1. \\
-    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen schl\"agt klassische Physik jedes datengetriebene Netz deutlich. \\
-    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ & Kein Break-Even ($N_{\min} = \infty$) auf kleinen Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$) schneller. \\
-    OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Reine Black-Box-Operatoren ben\"otigen zwingend OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}). \\
+    Autoregressiver 1D-Rollout-Blowup & Start $0{,}2176 \to$ Schritt~30: $4{,}2797$ ($19{,}67\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren zeigen im getesteten 30-Schritt-Rollout starkes Fehlerwachstum ($19{,}67\times$). \\
+    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen \"ubertreffen die getesteten klassischen Verfahren die evaluierten datengetriebenen Architekturen deutlich. \\
+    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ ($C_{\mathrm{Daten}} = 0{,}0431\unit{s}$) & Kein Break-Even ($N_{\min} = \infty$) auf kleinen $13^2$-Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$ als Mittelwert der Seeds $4\,516$ und $3\,844$) schneller. \\
+    OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Die evaluierten reinen Black-Box-Operatoren versagen ohne OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}); bei reinem \texttt{OOD Param} greift der Eingangs-Spektraldetektor jedoch nicht ($0{,}65851$). \\
     C18-Freilauf-L\"ucke (25 Epochen) & ARX $r = 0{,}9492$, Parallel-ANN $0{,}9507$ vs.\ Dyn.-ANN $0{,}5701$ & Kurz trainierte rekurrente Netze versagen im 5-Hz-Subsampling-Rollout der digitalisierten 100-Hz-PDF-Kurven (\texttt{sampling\_hz=5}). \\
     \bottomrule
   \end{tabularx}
 \end{table}
+\FloatBarrier

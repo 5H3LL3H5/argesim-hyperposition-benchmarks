@@ -10,10 +10,29 @@
     "casadi",
     "matplotlib"
   ],
+  "parameters": {
+    "grid_n": 17,
+    "quanta": [
+      0.005,
+      0.001,
+      0.0002
+    ],
+    "reynolds": 1000.0,
+    "t_end": 0.1
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "CP2 Cavity Small-Grid (9x9 & 17x17) QSS vs Classical Matrix"
+  "title": "CP2 Cavity Small-Grid (9x9 & 17x17) QSS vs Classical Matrix",
+  "tolerances": {
+    "d2q9_mass_drift_max": 1e-11,
+    "jacobian_dir_rel": 1e-06,
+    "poisson_max_abs": 1e-12
+  }
 }

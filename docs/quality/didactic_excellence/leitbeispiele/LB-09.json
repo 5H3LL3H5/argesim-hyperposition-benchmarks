@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-09",
+  "title": "ARGESIM-Benchmarkfamilie (C01-C22, CP1-CP2 Gesamtuebersicht)",
+  "physical_description": "Family-level traceability and classification thread uniting all 24 official ARGESIM comparison benchmarks (C01-C22, CP1, CP2) across continuous ODEs, stiff ODEs, DAEs, hybrid/discontinuous systems, PDEs/cellular automata, discrete-event systems (DES), stochastic/agent-based models, system identification/SciML, and parallel/distributed simulation. Connects Band I model taxonomy and verification planning, Band II unified solver/scheduler interfaces and C++20/Python architecture contracts, and Band III large-scale evaluation campaigns (456-matrix, 399/520/138 suites, Transferatlas, M4 SciML/MPC) plus Appendix B.",
+  "system_diagram": {
+    "primary_figure": "fig_III_12_method_selection_map",
+    "learning_map_figure": "book/figures/common/fig_LB_09_map.pdf",
+    "supporting_figures": [
+      "fig_III_01_comparison_methodology",
+      "fig_III_02_argesim_classic_benchmarks",
+      "fig_III_03_argesim_des_hybrid",
+      "fig_III_06_parallel_studies",
+      "fig_III_07_sciml_c18_ident"
+    ]
+  },
+  "parameters": {
+    "total_official_benchmarks": 24,
+    "catalog_status_counts": {
+      "validated": 15,
+      "implemented": 8,
+      "specified": 1
+    },
+    "evaluation_campaigns": {
+      "baseline_399": {"total_runs": 399, "passed": 167},
+      "extension_456": {"models": 8, "configs_per_model": 57, "total_runs": 456, "passed": 224, "completed": 350, "timeouts": 81, "solver_errors": 12},
+      "selection_520": {"total_runs": 520, "passed": 285},
+      "stiffness_138": {"total_runs": 138, "passed": 108},
+      "transferatlas": {"tasks": 28, "finite_scenarios": 352, "c19r_rates": 5101}
+    }
+  },
+  "units": {
+    "Score_S": "1 (normalized max_j |Q_j - Q_j^*| / b_j <= 1)",
+    "b_j": "same physical unit as observable Q_j",
+    "rho_s_tau": "1 (Dolan-More performance profile CDF in [0, 1])",
+    "T_wall": "s (wall-clock execution time)",
+    "speedup_S_p": "1 (T_1 / T_p)"
+  },
+  "coordinate_conventions": "Unified verification contract across all 24 benchmarks: every benchmark fixes observables Q_j with explicit physical units, independent reference Q_j^*, tolerance budget b_j > 0, event-sequence/identity invariants, and single-thread/seed provenance.",
+  "state_variables": [
+    "Continuous ODE/stiff-ODE/DAE state vectors y(t) in R^d",
+    "Hybrid automata (sigma, x) in Sigma x R^{d_sigma}",
+    "Superdense discrete-event state (t, k) in R_{>=0} x N_0 (HyperTime)",
+    "Spatially discretized MOL / LBM / CA fields on 1D/2D grids",
+    "Discrete-time identification / ARX / Neural Operator rollout histories"
+  ],
+  "mathematical_equations": [
+    "eq:III_1_budget_bound / eq:III_1_score_S / eq:III_12_score / eq:appB_score: S = max_j |Q_j - Q_j^*| / b_j <= 1",
+    "eq:III_1_pareto: non-dominated Work-Precision Pareto frontier",
+    "eq:III_1_ratio / eq:III_1_rho / eq:III_12_dolan_more: Dolan-More profile rho_s(tau) = (1/|P|)*sum 1{r_{p,s} <= tau}",
+    "eq:III_3_hypertime: superdense time ordering (t1, k1) < (t2, k2)",
+    "eq:III_3_hoeffding: stochastic replication confidence bound",
+    "eq:III_6_scaling_metrics: strong/weak scaling, Amdahl, Gustafson, Karp-Flatt",
+    "eq:III_7_breakeven: SciML amortization break-even query threshold N_*"
+  ],
+  "initial_conditions": {
+    "per_benchmark": "Each benchmark C01..C22, CP1, CP2 defines fixed canonical initial conditions in argesim_benchmarks/models/*.py and Appendix B sheets A.1..A.24."
+  },
+  "boundary_conditions": "Classification spans IVPs without spatial boundaries, holonomic DAE manifolds, unilateral contact guards, Dirichlet/Neumann/bounce-back PDE boundaries, and periodic/arrival-stream DES queues.",
+  "analytical_references": [
+    "Closed-form analytical references where available (C01 steady states, C03 piecewise matrix exp, C05 exact mode flows, C12 elastic permutation, C15 piecewise compartments, C19R Green kernel, C21 Zeno T_*, CP2 MC/rope)",
+    "High-accuracy independent numerical/physical references (DOP853, Radau IIA, RATTLE, Ghia 1982, STROBOSCOPE DES)",
+    "Ranking-reversal theorem (satz:III_12_ranking_reversal) proving sensitivity to denominator choice and task weights"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/catalog.py (BENCHMARKS, BenchmarkDefinition, ModelClass, BenchmarkStatus)",
+    "argesim_benchmarks/cli.py (list, describe, run, run-suite --profile smoke|definition)",
+    "argesim_benchmarks/runtime.py (solve_ivp unified dispatcher)",
+    "nsa_devs/scheduler.py & nsa_devs/hypertime.py (DesScheduler, HyperTime)",
+    "scripts/run_quality_gates.py & tools/review_workflows/run_didactic_gates.py"
+  ],
+  "verification_criteria": [
+    "100% of 24 official benchmarks represented in catalog.py, Appendix B (A.1..A.24), migration_matrix.csv, and LB-09 traceability table",
+    "Normalized score S <= 1 plus exact event-count, event-identity, and event-order checks",
+    "7-step project verification protocol (alg:III_12_protocol) including unit/budget declaration, structure classification, independent reference, leakage-free split, and SHA-256 provenance"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli list",
+    "python3 -m argesim_benchmarks.cli run-suite --profile smoke",
+    "labs/transferatlas/evaluate.py (28 tasks, 7 kernels, 352 finite scenarios + 5101 C19R rates)",
+    "labs/revisionspruefung / labs/messplanung / labs/qss_pruefung"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, subsec:I_1_taxonomie)",
+    "I.2 (ch:I_2, tab:I_2_vertraege)",
+    "I.10 (ch:I_10, sec:I_10_auswahl)",
+    "II.1 (ch:II_1, sec:II_1_architektur)",
+    "II.6 (ch:II_6, sec:II_6_devs, sec:II_6_hypertime)",
+    "II.9 (ch:II_9, sec:II_9_kalender)",
+    "II.12 (ch:II_12, sec:II_12_verifikation)",
+    "III.1 (ch:III_1, subsec:III_1_evidenzstufen..subsec:III_1_suiten)",
+    "III.2 (ch:III_2, subsec:III_2_argesim_uebersicht..subsec:III_2_c15_c17r_c21)",
+    "III.3 (ch:III_3, subsec:III_3_des_benchmarks, subsec:III_3_c09)",
+    "III.4 (ch:III_4, ch26 C19R)",
+    "III.5 (ch:III_5, ch27 CP2)",
+    "III.6 (ch:III_6, ch28 CP1/CP2 parallel)",
+    "III.7 (ch:III_7, ch29 C18 SciML)",
+    "III.11 (ch:III_11, ch33 C13 MPC)",
+    "III.12 (ch:III_12, sec:III_12_synthese, tab:III_12_leitbeispiele_synthese, alg:III_12_protocol)",
+    "appB (sec:appB_ueberblick, tab:appB_24_katalog, sec:appB_katalog)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-09-V1",
+      "name": "Continuous / Stiff / DAE / Hybrid Subset (8-Model 456-Matrix Window)",
+      "parameters": {"models": ["C03", "C05", "C07", "C09", "C11", "C12", "C13", "C21"], "settings_per_model": 57},
+      "where_used": "ch23, ch24, ch25, ch34 (tab in Laborbox Synthese 1), appB",
+      "rationale": "Evaluates 18 QSS settings (3 quanta x 6 variants) and 3 time-stepped controls (euler, rk4, rk45) across 8 hybrid/continuous benchmarks under uniform score S <= 1."
+    },
+    {
+      "variant_id": "LB-09-V2",
+      "name": "DES / Stochastic / Agent-Based / Discrete-Time Subset",
+      "parameters": {"models": ["C02", "C04", "C06", "C08", "C10", "C14", "C16", "C20", "C22"]},
+      "where_used": "ch16, ch19, ch25 (subsec:III_3_des_benchmarks), appB.15..A.24",
+      "rationale": "Evaluates superdense HyperTime tie-breaking, deadlock separation, inventory conservation, and Hoeffding replication confidence."
+    },
+    {
+      "variant_id": "LB-09-V3",
+      "name": "PDE / Parallel / SciML / Identification Subset",
+      "parameters": {"models": ["C15", "C17R", "C18", "C19R", "CP1", "CP2"]},
+      "where_used": "ch24, ch26, ch27, ch28, ch29, ch30, ch31, ch32, appB",
+      "rationale": "Evaluates spatial discretization convergence, parallel efficiency, data-driven ARX/ANN/Neural Operator generalization, and C18 provenance boundary (M6-BOOK-004)."
+    }
+  ],
+  "family_traceability_24_benchmarks": [
+    {"id": "CP1", "appB": "A.1", "title": "Parallel Simulation Techniques", "model_classes": ["ode", "pde", "parallel"], "status": "validated", "module": "argesim_benchmarks/models/cp1_parallel.py", "band1": "I.2, I.10", "band2": "II.12", "band3": "III.6", "related_lb": ["LB-01", "LB-09"]},
+    {"id": "C01", "appB": "A.2", "title": "Lithium-Cluster Dynamics", "model_classes": ["stiff-ode"], "status": "validated", "module": "argesim_benchmarks/models/c01_lithium_cluster.py", "band1": "I.1, I.2, I.7", "band2": "II.3, II.8", "band3": "III.2, III.9", "related_lb": ["LB-03", "LB-09"]},
+    {"id": "C02", "appB": "A.15", "title": "Flexible Assembly System", "model_classes": ["des"], "status": "implemented", "module": "argesim_benchmarks/models/c02_flexible_assembly.py", "band1": "I.10", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C03", "appB": "A.3", "title": "Class-E Amplifier", "model_classes": ["ode", "hybrid"], "status": "validated", "module": "argesim_benchmarks/models/c03_amplifier.py", "band1": "I.7, I.9", "band2": "II.3, II.5, II.8", "band3": "III.2, III.12", "related_lb": ["LB-02", "LB-09"]},
+    {"id": "C04", "appB": "A.16", "title": "Dining Philosophers", "model_classes": ["des"], "status": "implemented", "module": "argesim_benchmarks/models/c04_dining_philosophers.py", "band1": "I.10", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C05", "appB": "A.4", "title": "Two State Model", "model_classes": ["stiff-ode", "hybrid"], "status": "validated", "module": "argesim_benchmarks/models/c05_two_state.py", "band1": "I.7, I.9", "band2": "II.3, II.5, II.8", "band3": "III.2, III.12", "related_lb": ["LB-09"]},
+    {"id": "C06", "appB": "A.17", "title": "Emergency Department - Follow-up Treatment", "model_classes": ["des", "stochastic"], "status": "validated", "module": "argesim_benchmarks/models/c06_emergency_department.py", "band1": "I.10", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C07", "appB": "A.5", "title": "Constrained Pendulum", "model_classes": ["ode", "hybrid"], "status": "validated", "module": "argesim_benchmarks/models/c07_constrained_pendulum.py", "band1": "I.1, I.4, I.8, I.9", "band2": "II.4, II.5", "band3": "III.2, III.9, III.12", "related_lb": ["LB-04", "LB-09"]},
+    {"id": "C08", "appB": "A.18", "title": "Canal-and-Lock System", "model_classes": ["des", "stochastic"], "status": "validated", "module": "argesim_benchmarks/models/c08_canal_and_lock.py", "band1": "I.9", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C09", "appB": "A.6", "title": "Fuzzy Control of a Two Tank System", "model_classes": ["ode", "hybrid", "discrete-time"], "status": "implemented", "module": "argesim_benchmarks/models/c09_fuzzy_tanks.py", "band1": "I.2, I.9", "band2": "II.5, II.7", "band3": "III.3, III.12", "related_lb": ["LB-09"]},
+    {"id": "C10", "appB": "A.19", "title": "Dining Philosophers II", "model_classes": ["des"], "status": "implemented", "module": "argesim_benchmarks/models/c10_dining_philosophers.py", "band1": "I.10", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C11", "appB": "A.7", "title": "SCARA Robot", "model_classes": ["dae", "hybrid"], "status": "implemented", "module": "argesim_benchmarks/models/c11_scara_robot.py", "band1": "I.8, I.9", "band2": "II.4, II.5, II.7", "band3": "III.2, III.12", "related_lb": ["LB-09"]},
+    {"id": "C12", "appB": "A.8", "title": "Collision Processes in Rows of Spheres", "model_classes": ["ode", "hybrid", "stochastic"], "status": "validated", "module": "argesim_benchmarks/models/c12_collision/c12_collision_processes.py", "band1": "I.3, I.9", "band2": "II.5, II.7, II.9", "band3": "III.2, III.12", "related_lb": ["LB-06", "LB-09"]},
+    {"id": "C13", "appB": "A.9", "title": "Crane and Embedded Control", "model_classes": ["dae", "hybrid", "discrete-time"], "status": "validated", "module": "argesim_benchmarks/models/c13_crane.py", "band1": "I.2, I.4, I.8, I.9", "band2": "II.1, II.4, II.5, II.7", "band3": "III.10, III.11, III.12", "related_lb": ["LB-05", "LB-09"]},
+    {"id": "C14", "appB": "A.20", "title": "Supply Chain", "model_classes": ["discrete-time"], "status": "implemented", "module": "argesim_benchmarks/models/c14_supply_chain.py", "band1": "I.10", "band2": "II.6", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C15", "appB": "A.10", "title": "Clearance Identification", "model_classes": ["ode", "identification", "stochastic"], "status": "validated", "module": "argesim_benchmarks/models/c15_clearance.py", "band1": "I.2, I.9", "band2": "II.5", "band3": "III.2, III.9", "related_lb": ["LB-09"]},
+    {"id": "C16", "appB": "A.21", "title": "Restaurant Business Dynamics", "model_classes": ["des", "agent-based", "stochastic"], "status": "validated", "module": "argesim_benchmarks/models/c16_restaurant_business.py", "band1": "I.10", "band2": "II.6", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C17R", "appB": "A.11", "title": "SIR-type Epidemic with Cellular Automata and ODEs", "model_classes": ["ode", "cellular-automaton", "hybrid", "identification"], "status": "validated", "module": "argesim_benchmarks/models/c17_sir_epidemic.py", "band1": "I.10", "band2": "II.6", "band3": "III.2", "related_lb": ["LB-09"]},
+    {"id": "C18", "appB": "A.22", "title": "Identification of Nonlinear Dynamics - Neural Networks vs Transfer Functions", "model_classes": ["discrete-time", "identification", "machine-learning"], "status": "specified", "module": "argesim_benchmarks/models/c18_nonlinear_identification.py", "band1": "I.10", "band2": "II.1", "band3": "III.7, III.12", "related_lb": ["LB-01", "LB-09"]},
+    {"id": "C19R", "appB": "A.12", "title": "Pollution in Groundwater Flow", "model_classes": ["pde", "hybrid"], "status": "implemented", "module": "argesim_benchmarks/models/c19_groundwater.py", "band1": "I.1, I.2, I.10", "band2": "II.3, II.10, II.11", "band3": "III.1, III.4, III.8, III.9, III.10", "related_lb": ["LB-07", "LB-09"]},
+    {"id": "C20", "appB": "A.23", "title": "Complex Production System", "model_classes": ["des"], "status": "implemented", "module": "argesim_benchmarks/models/c20_complex_production.py", "band1": "I.10", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "C21", "appB": "A.13", "title": "State Events and Structural-dynamic Systems", "model_classes": ["ode", "dae", "hybrid"], "status": "validated", "module": "argesim_benchmarks/models/c21_state_events.py", "band1": "I.8, I.9", "band2": "II.3, II.4, II.5, II.8", "band3": "III.2, III.3, III.12", "related_lb": ["LB-02", "LB-04", "LB-06", "LB-09"]},
+    {"id": "C22", "appB": "A.24", "title": "Non-standard Queuing Policies", "model_classes": ["des"], "status": "validated", "module": "argesim_benchmarks/models/c22_queuing_policies.py", "band1": "I.10", "band2": "II.6, II.9", "band3": "III.3", "related_lb": ["LB-09"]},
+    {"id": "CP2", "appB": "A.14", "title": "Parallel and Distributed Simulation", "model_classes": ["ode", "pde", "cellular-automaton", "parallel", "stochastic"], "status": "validated", "module": "argesim_benchmarks/models/cp2_parallel_and_distributed.py", "band1": "I.1, I.10", "band2": "II.7, II.10, II.11, II.12", "band3": "III.5, III.6, III.8, III.9, III.10", "related_lb": ["LB-01", "LB-08", "LB-09"]}
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Unified multi-domain engineering phenomena spanning ODEs, DAEs, hybrid contacts, PDEs, DES queues, and agent systems (ch01, appB).",
+    "02_physical_system_sketch": "Model-class taxonomy diagram separating lumped continuous, algebraic, hybrid, spatial continuum, and discrete-event systems (ch01, ch34 fig:III_12).",
+    "03_modeling_assumptions": "Distinguishing model error, discretization error, and empirical validation via explicit verification plans (ch01 def:I_1_verif_valid).",
+    "04_physical_laws": "Universal balance equations, constitutive laws, conservation invariants, and resource-conservation laws in DES (ch02, ch25).",
+    "05_mathematical_model": "Four canonical model-solver contracts (explicit ODE, 2nd-order acceleration, regular mass matrix, DAE residual) plus DEVS and PDEs (ch02 tab:I_2_vertraege, ch10).",
+    "06_analytical_analysis": "Score sensitivity, ranking-reversal theorem, stability bounds, and analytical benchmark references (ch23, ch34 satz:III_12_ranking_reversal).",
+    "07_numerical_method": "Explicit RK, implicit Radau/BDF/ESDIRK, RATTLE, Brent-ULP, QSS/LIQSS, PDES/Time Warp, D2Q9-LBM, POD-ROM, Neural Operators, and MPC (ch10, ch34).",
+    "08_solver_algorithm": "Seven-step project verification protocol (alg:III_12_protocol) and evidence gates (ch23, ch34).",
+    "09_software_implementation": "argesim_benchmarks catalog/runtime/CLI, nsa_devs scheduler/PDES, C++20 kernels, and review workflows W01-W10 (ch11, ch28, ch34).",
+    "10_numerical_verification": "Normalized benchmark score S <= 1, event-order validation, and Gate 1-5 + G-DID-01..08 verification (ch23, ch34).",
+    "11_experiments": "399 baseline, 456 extension, 520 selection, 138 stiffness, Transferatlas (28 tasks), and M4 SciML/MPC suites (ch23, ch24, ch34).",
+    "12_comparison": "Dolan-More performance profiles, LOMO cross-validation (RK45 7/8 vs C05 failure), and Pareto work-precision fronts (ch23, ch34).",
+    "13_interpretation": "Documenting honest method limits, OOD failures, and open data provenance gaps (C18 M6-BOOK-004) without cherry-picking (ch29, ch34).",
+    "14_application": "Principled end-to-end engineering solver selection across all 24 ARGESIM benchmarks and industrial systems (ch34, appB)."
+  }
+}

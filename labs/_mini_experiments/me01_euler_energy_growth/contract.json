@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me01_euler_energy_growth",
+  "topic": "Euler energy growth",
+  "band": "Band I",
+  "chapter_ref": "Band I, Kapitel I.5 (ch05_ode_explizit.tex)",
+  "leitbeispiel": "LB-01",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Nachvollziehen, warum das explizite Euler-Verfahren bei ungedaempften konservativen Schwingern Energie systematisch aufblaetht, waehrend symplektische und implizite Mittelpunktsverfahren die Phasenraum-Struktur erhalten.",
+  "mathematical_model": "Ungedaempfter Feder-Masse-Schwinger (LB-01): m*q'' + k*q = 0 mit q' = v, v' = -(k/m)*q, m = 2.0 kg, k = 8.0 N/m, omega_0 = sqrt(k/m) = 2.0 rad/s, Anfangswerte q(0) = 0.25 m, v(0) = 0.0 m/s, Gesamtenergie E(q,v) = 0.5*k*q^2 + 0.5*m*v^2 = 0.25 J.",
+  "setup": "Diskretisierung auf [0, 1] s mit binaer exakter Schrittweite h = 1/16 s (N = 16 Schritte) fuer expliziten Euler, symplektischen Euler, Velocity-Verlet und implizite Mittelpunktsregel sowie Exakt-Rationalpruefung fuer Velocity-Verlet bei h = 1/20 s.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript ohne externe Pakete, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Expliziter Euler erhoeht die Energie exakt um den Faktor (1 + omega_0^2 * h^2) pro Schritt auf E_16 = 0.25*(65/64)^16 = 0.32040378 J (+28.16 %). Implizite Mittelpunktsregel erhaelt E_n = 0.25 J bis auf Maschinenpraezision; Velocity-Verlet erhaelt eine modifizierte Energie exakt.",
+  "tasks": [
+    "1. Leiten Sie E_{n+1} = (1 + omega_0^2 * h^2) * E_n aus der Euler-Schrittmatrix her.",
+    "2. Pruefen Sie experimentell mit run.py, wie sich h = 1/8, 1/16, 1/32 auf den Energiezuwachs auswirken.",
+    "3. Vergleichen Sie den Energieverlauf von explizitem Euler, Velocity-Verlet und impliziter Mittelpunktsregel im Phasenraum."
+  ],
+  "independent_reference": "Analytische Eigenwert- und Energieformel E_n = E_0 * (1 + omega_0^2 * h^2)^n (Toleranz 2e-12 J), exakte Erhaltung E(t) = 0.25 J der impliziten Mittelpunktsregel (< 1e-14 J) sowie exakte rationale Energieformel des Velocity-Verlet-Verfahrens (E_1 = 15999601/64000000 J bei h = 1/20 s).",
+  "interpretation": "Die Eigenwerte der expliziten Euler-Schrittmatrix liegen bei 1 +/- i*omega_0*h ausserhalb des Einheitskreises (Betragsquadrat 1 + omega_0^2*h^2 > 1). Daher ist das Verfahren fuer rein imaginaere Eigenwerte bei jeder Schrittweite h > 0 energievermehrend.",
+  "typical_errors": [
+    "Verwechslung von lokaler Konsistenz (O(h^2)) mit Langzeit-Energieerhaltung.",
+    "Annahme, eine kleine Schrittweite wie h = 1/16 wuerde das Aufschaukeln verhindern (sie verlangsamt es nur).",
+    "Uebersehen des Unterschieds zwischen exakter Energieerhaltung (Mittelpunktsregel) und modifizierter Energieerhaltung (Verlet)."
+  ],
+  "solution_guidance": "Aus q_{n+1} = q_n + h*v_n und v_{n+1} = v_n - h*omega_0^2*q_n folgt direkt E_{n+1} = 0.5*k*(q_n + h*v_n)^2 + 0.5*m*(v_n - h*omega_0^2*q_n)^2 = (1 + omega_0^2*h^2)*E_n, da sich die Kreuzterme exakt aufheben."
+}

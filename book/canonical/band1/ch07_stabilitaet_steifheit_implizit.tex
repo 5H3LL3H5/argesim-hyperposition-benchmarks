@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
 % =============================================================================
 
-\chapter{Stabilit\"at, Steifigkeit und implizite Integrationsverfahren}
+\chapter[Stabilit\"at, Steifigkeit, implizite Solver]{Stabilit\"at, Steifigkeit und implizite Integrationsverfahren}
 \label{ch:I_7}
 
 \begin{leitfrage}[Leitfrage dieses Kapitels]
@@ -12,7 +12,7 @@ Ein Temperatursensor reagiert innerhalb einer Millisekunde, w\"ahrend der angesc
 \end{leitfrage}
 
 \noindent
-Im vorangegangenen \kapref{ch:I_6} haben wir beobachtet, dass selbst eine hochentwickelte adaptive Schrittweitensteuerung wie \texttt{DP5(4)} bei steifen Systemen winzige Zeitschritte erzwingt, obwohl die physikalische L\"osungskurve scheinbar glatt und langsam verl\"auft. Dieses Ph\"anomen hei{\ss}t \emph{Steifigkeit} und bildet eine der wichtigsten Trennlinien der numerischen Simulation.
+Im vorangegangenen \kapref{ch:I_6} haben wir beobachtet, dass selbst eine hochentwickelte adaptive Schrittweitensteuerung wie \texttt{DP5(4)} bei steifen Systemen winzige Zeitschritte erzwingt, obwohl die physikalische L\"osungskurve scheinbar glatt und langsam verl\"auft. Dieses Ph\"anomen hei{\ss}t \emph{Steifigkeit} und bildet eine zentrale Trennlinie in der numerischen~Simulation.
 
 In diesem Kapitel analysieren wir zun\"achst das Stabilit\"atsverhalten anhand der Dahlquist-Testgleichung $\tdot{y} = \lambda y$ und unterscheiden sauber zwischen A-Stabilit\"at, L-Stabilit\"at und $A(\alpha)$-Stabilit\"at --- einschlie{\ss}lich der Warnung vor nichtnormalem transienten Wachstum. Danach leiten wir f\"ur nichtlineare implizite Gleichungen das Newton-Verfahren und das vereinfachte Newton-Verfahren mit eingefrorener Jacobi-Matrix $\mat{M} = \eye - \hstep\gamma\jac$ her. Im Zentrum steht die l\"uckenlose Herleitung des dreistufigen Kollokationsverfahrens \texttt{Radau~IIA} f\"unfter Ordnung --- von den Quadraturknoten \"uber das Tableau und die Stabilit\"atsfunktion $R(z) = N(z)/D(z)$ bis zum expliziten algebraischen Nachweis der L-Stabilit\"at. Abschlie{\ss}end behandeln wir das diagonal-implizite Verfahren \texttt{ESDIRK~3/2a} sowie die Mehrschrittfamilie \texttt{BDF} (mit variabler Schrittweite und Neustartvertrag bei Unstetigkeiten) und erproben alle Verfahren im Rechenlabor am steifen Folgeregler und am ARGESIM-Benchmark~C05.
 
@@ -26,7 +26,7 @@ Betrachten wir einen schnellen F\"uhler, dessen normierte Temperaturabweichung $
 Wenden wir hingegen drei elementare Einschrittverfahren auf dieselbe Testgleichung $\tdot{y} = \lambda y$ ($\lambda \in \Cset$ mit $\mathrm{Re}(\lambda) \le 0$) an und setzen $z = \hstep \lambda$ (dimensionslose Schrittweite):
 \begin{enumerate}
   \item \textbf{Expliziter (Vorw\"arts-)Euler:} $y_{n+1} = y_n + \hstep\lambda y_n = (1 + z)\,y_n$. F\"ur $z = -10$ liefert das $y_1 = -9\,y_0$ --- das Vorzeichen kippt und der Betrag w\"achst um den Faktor $9$ pro Schritt!
-  \item \textbf{Impliziter (R\"uckw\"arts-)Euler:} Die Steigung wird am noch unbekannten Endwert ausgewertet: $y_{n+1} = y_n + \hstep\lambda y_{n+1}$, also $(1 - z)y_{n+1} = y_n$ bzw.\ $y_{n+1} = \frac{1}{1-z}\,y_n$. F\"ur $z = -10$ folgt $y_1 = \frac{1}{11}\,y_0 \approx 0{,}0909\,y_0$.
+  \item \begin{samepage}\textbf{Impliziter (R\"uckw\"arts-)Euler:} Die Steigung wird am noch unbekannten Endwert ausgewertet: $y_{n+1} = y_n + \hstep\lambda y_{n+1}$, also $(1 - z)y_{n+1} = y_n$ bzw.\ $y_{n+1} = \frac{1}{1-z}\,y_n$. F\"ur $z = -10$ folgt $y_1 = \frac{1}{11}\,y_0 \approx 0{,}0909\,y_0$.\end{samepage}
   \item \textbf{Trapezregel (Crank--Nicolson):} Sie mittelt Anfangs- und Endsteigung:
   \[
     y_{n+1} = y_n + \frac{\hstep}{2}\bigl(\lambda y_n + \lambda y_{n+1}\bigr)
@@ -65,7 +65,7 @@ Wann nennen wir nun ein Problem \emph{steif}? Bei einem System $\tdot{\statevec{
 
 \begin{fehlerquelle}[Nichtnormale Matrizen und transientes Wachstum]
 \label{err:I_7_nonnormal}
-Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}$ lautet der Schrittoperator $\statevec{y}_{n+1} = R(\hstep\mat{M})\,\statevec{y}_n$. Ist der Spektralradius $\rho(R(\hstep\mat{M})) < 1$, klingt $\norm{R(\hstep\mat{M})^n}$ f\"ur $n \to \infty$ ab. Dennoch kann die Norm eines Fehlers \emph{vor\"ubergehend stark anwachsen}, wenn $\mat{M}$ stark nichtnormal ist! So bildet die Matrix $\mat{B} = \begin{pmatrix} 1/2 & 4 \\ 0 & 1/2 \end{pmatrix}$ (beide Eigenwerte $1/2$) den Einheitsvektor $(0, 1)\transpose$ im ersten Schritt auf $(4, 1/2)\transpose$ ab, und $\mat{B}^n$ tr\"agt den Nebendiagonaleintrag $4n(1/2)^{n-1}$. Bei stark gekoppelten Systemen reicht der blo{\ss}e Blick auf die Eigenwerte daher nicht aus; erst die Norm des Fehlers oder das Pseudospektrum sichert die Aussage ab.
+Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}$ lautet der Schrittoperator $\statevec{y}_{n+1} = R(\hstep\mat{M})\,\statevec{y}_n$. Ist der Spektralradius $\rho(R(\hstep\mat{M})) < 1$, klingt $\norm{R(\hstep\mat{M})^n}$ f\"ur $n \to \infty$ ab. Dennoch kann die Norm eines Fehlers \emph{vor\"ubergehend stark anwachsen}, wenn $\mat{M}$ stark nichtnormal ist! So bildet die Matrix $\mat{B} = \begin{pmatrix} 1/2 & 4 \\ 0 & 1/2 \end{pmatrix}$ (beide Eigenwerte $1/2$) den Einheitsvektor $(0, 1)\transpose$ im ersten Schritt auf $(4, 1/2)\transpose$ ab, und $\mat{B}^n$ tr\"agt den Nebendiagonaleintrag $4n(1/2)^{n-1}$. Bei stark gekoppelten Systemen reicht der blo{\ss}e Blick auf die Eigenwerte nicht aus; erst die Fehlernorm oder das Pseudospektrum liefert eine belastbare Aussage.
 \end{fehlerquelle}
 
 % =============================================================================
@@ -73,7 +73,7 @@ Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}
 \label{sec:I_7_newton}
 % =============================================================================
 
-Die Stabilit\"at impliziter Verfahren hat einen klaren Preis: In jedem Zeitschritt muss ein im Allgemeinen nichtlineares Gleichungssystem gel\"ost werden. F\"ur den impliziten Euler lautet es
+Die Stabilit\"at impliziter Verfahren hat einen klaren Preis: In jedem Zeitschritt muss ein im Allgemeinen nichtlineares Gleichungssystem gel\"ost werden. F\"ur das implizite Euler-Verfahren lautet diese nichtlineare Gleichung:\nopagebreak
 \begin{equation}
   \statevec{G}(\statevec{Y}) = \statevec{Y} - \statevec{y}_n - \hstep\,\statevec{f}(t_{n+1}, \statevec{Y}) = \statevec{0}.
   \label{eq:I_7_ie_res}
@@ -90,7 +90,7 @@ mit der Newton-Matrix (Iterationsmatrix)
   \qquad \jac = \pderiv{\statevec{f}}{\statevec{y}}.
   \label{eq:I_7_newton_matrix}
 \end{equation}
-Im \emph{vollen Newton-Verfahren} werden $\jac$ und die LU-Zerlegung $\mat{P}\mat{M} = \mat{L}\mat{U}$ in jeder Iteration $k$ neu gebildet; das konvergiert in der N\"ahe einer regul\"aren Nullstelle quadratisch, kostet bei Dimension $d$ aber $\bigO(d^3)$ Operationen pro Iteration f\"ur dichte Matrizen. Im \emph{vereinfachten (modifizierten) Newton-Verfahren} friert man $\jac$ und die Zerlegung $\mat{P}\mat{M} = \mat{L}\mat{U}$ am Schrittanfang (oder sogar \"uber mehrere Zeitschritte mit gleichem $\hstep$) ein. Jede weitere Korrektur ben\"otigt dann nur noch eine rechte Seite $-\statevec{G}(\statevec{Y}^{(k)})$ sowie eine Vorw\"arts- und R\"uckw\"artssubstitution in $\bigO(d^2)$ (bei Bandstruktur sogar $\bigO(d)$).
+Im \emph{vollen Newton-Verfahren} werden $\jac$ und die LU-Zerlegung $\mat{P}\mat{M} = \mat{L}\mat{U}$ in jeder Iteration $k$ neu gebildet. Sofern $\mat{M}(\statevec{Y}_*)$ regul\"ar ist, $\jac$ nahe der L\"osung $\statevec{Y}_*$ lokal Lipschitz-stetig bleibt (etwa $\statevec{f} \in C^2$), der Startwert $\statevec{Y}^{(0)}$ hinreichend nahe an $\statevec{Y}_*$ liegt und jedes lineare Newton-System exakt (bzw.\ hinreichend genau) gel\"ost wird, konvergiert das volle Newton-Verfahren quadratisch (\kapref{ch:I_3}); bei Dimension $d$ kostet eine dichte Faktorisierung allerdings $\bigO(d^3)$ Operationen pro Iteration. Im \emph{vereinfachten (modifizierten) Newton-Verfahren} friert man $\jac$ und die Zerlegung $\mat{P}\mat{M} = \mat{L}\mat{U}$ am Schrittanfang (oder sogar \"uber mehrere Zeitschritte mit gleichem $\hstep$) ein. Jede weitere Korrektur ben\"otigt dann nur noch eine rechte Seite $-\statevec{G}(\statevec{Y}^{(k)})$ sowie eine Vorw\"arts- und R\"uckw\"artssubstitution in $\bigO(d^2)$ (bei Bandstruktur sogar $\bigO(d)$).
 
 Wie wird $\jac$ in der Praxis gewonnen, und was kostet es?
 \begin{itemize}
@@ -173,13 +173,14 @@ Anstatt die volle $3\times 3$-Matrix mit Wurzelausdr\"ucken $\sqrt{6}$ m\"uhsam 
   \sprime{p}(\theta) - z\,p(\theta) = \kappa\,w(\theta), \qquad \kappa \in \Cset.
   \label{eq:I_7_radau_defect}
 \end{equation}
-Schreiben wir $D_\theta = \mathrm{d}/\mathrm{d}\theta$, so ist $D_\theta^4 p(\theta) \equiv 0$, weil $\deg p \le 3$. F\"ur $z \neq 0$ erhalten wir durch sukzessives Einsetzen von $p = \frac{1}{z}(\sprime{p} - \kappa w)$ eine abbrechende Neumann-Reihe:
+Da $p(\theta)$ ein Polynom vom Grad h\"ochstens $3$ ist, verschwindet die vierte Ableitung $p^{(4)}(\theta) \equiv 0$. F\"ur $z \neq 0$ l\"osen wir \glref{eq:I_7_radau_defect} schrittweise nach $p(\theta)$ auf, indem wir $p = \frac{1}{z}(\sprime{p} - \kappa w)$ dreimal in sich selbst einsetzen (jede Ableitung erh\"oht die Ableitungsordnung von $p$, bis $p^{(4)} = 0$ die Kette exakt abbricht):
 \begin{align*}
-  p(\theta) &= -\frac{\kappa}{z}\,w(\theta) + \frac{1}{z} D_\theta p(\theta)
-             = -\frac{\kappa}{z}\,w(\theta) - \frac{\kappa}{z^2}\,\sprime{w}(\theta) + \frac{1}{z^2} D_\theta^2 p(\theta) \\
+  p(\theta) &= -\frac{\kappa}{z}\,w(\theta) + \frac{1}{z}\sprime{p}(\theta)
+             = -\frac{\kappa}{z}\,w(\theta) - \frac{\kappa}{z^2}\,\sprime{w}(\theta) + \frac{1}{z^2}\spprime{p}(\theta) \\
+            &= -\frac{\kappa}{z}\,w(\theta) - \frac{\kappa}{z^2}\,\sprime{w}(\theta) - \frac{\kappa}{z^3}\,\spprime{w}(\theta) - \frac{\kappa}{z^4}\,w^{(3)}(\theta) + \frac{1}{z^4}\underbrace{p^{(4)}(\theta)}_{= 0} \\
             &= -\frac{\kappa}{z^4}\Bigl(z^3 w(\theta) + z^2 \sprime{w}(\theta) + z\,\spprime{w}(\theta) + w^{(3)}(\theta)\Bigr).
 \end{align*}
-(Per Stetigkeit gilt das daraus folgende Verh\"altnis $p(1)/p(0)$ auch f\"ur $z \to 0$.) Berechnen wir nun die vier Ableitungen von $w(\theta)$ explizit an den R\"andern $\theta = 0$ und $\theta = 1$:
+(Alternativ pr\"uft man durch direktes Differenzieren nach $\theta$, dass der letzte Ausdruck --- weil sich die Terme $z^3\sprime{w}, z^2\spprime{w}, z w^{(3)}$ beim Bilden von $\sprime{p} - z p$ paarweise teleskopisch wegheben --- exakt $\kappa w(\theta)$ liefert; per Stetigkeit gilt das Verh\"altnis $p(1)/p(0)$ auch f\"ur $z \to 0$.) Berechnen wir nun die vier Ableitungen von $w(\theta)$ explizit an den R\"andern $\theta = 0$ und $\theta = 1$:
 \begin{align*}
   w(\theta) &= \theta^3 - \tfrac{9}{5}\theta^2 + \tfrac{9}{10}\theta - \tfrac{1}{10}
   &&\implies w(0) = -\tfrac{1}{10},\quad w(1) = 0, \\
@@ -190,10 +191,12 @@ Schreiben wir $D_\theta = \mathrm{d}/\mathrm{d}\theta$, so ist $D_\theta^4 p(\th
   w^{(3)}(\theta) &= 6
   &&\implies w^{(3)}(0) = 6,\quad w^{(3)}(1) = 6.
 \end{align*}
-Setzen wir $\tilde{\kappa} = -6\kappa / z^4$, erhalten wir die beiden Polynomwerte unmittelbar:
+Ausklammern des gemeinsamen Konstantfaktors $6$ --- also $\tilde{\kappa} := -6\kappa / z^4$ --- verwandelt die Polynome an $\theta = 0$ und $\theta = 1$ unmittelbar in normierte Form mit konstantem Glied $1$:
 \begin{align*}
-  y_n = p(0) &= \tilde{\kappa}\left(1 - \frac{3}{5}z + \frac{3}{20}z^2 - \frac{1}{60}z^3\right) =: \tilde{\kappa}\,D(z), \\
-  y_{n+1} = p(1) &= \tilde{\kappa}\left(1 + \frac{2}{5}z + \frac{1}{20}z^2\right) =: \tilde{\kappa}\,N(z).
+  y_n = p(0) &= -\frac{\kappa}{z^4}\left(-\frac{z^3}{10} + \frac{9z^2}{10} - \frac{18z}{5} + 6\right)
+              = \tilde{\kappa}\left(1 - \frac{3}{5}z + \frac{3}{20}z^2 - \frac{1}{60}z^3\right) =: \tilde{\kappa}\,D(z), \\
+  y_{n+1} = p(1) &= -\frac{\kappa}{z^4}\left(0\cdot z^3 + \frac{3z^2}{10} + \frac{12z}{5} + 6\right)
+                  = \tilde{\kappa}\left(1 + \frac{2}{5}z + \frac{1}{20}z^2\right) =: \tilde{\kappa}\,N(z).
 \end{align*}
 Somit lautet die exakte Stabilit\"atsfunktion von \texttt{Radau~IIA} ($s=3$):
 \begin{equation}
@@ -238,7 +241,22 @@ Wer die gekoppelte $3d\times 3d$-Blockmatrix von voll-implizitem Radau~IIA verme
   \statevec{Y}_i - \hstep \gamma\,\statevec{f}(t_n + c_i\hstep, \statevec{Y}_i)
   = \statevec{y}_n + \hstep \sum_{j=1}^{i-1} a_{ij} \statevec{k}_j,
 \]
-und alle Stufen teilen sich exakt dieselbe LU-Zerlegung der nur $d\times d$-gro{\ss}en Iterationsmatrix $\mat{M} = \eye - \hstep \gamma \jac$! Im Repository ist \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}, nach Kv{\ae}rn{\o}~2004 \cite{kvaerno2004esdirk}) mit $\gamma \approx 0{,}4358665215$ und $4$ Stufen (Ordnung~$3$, eingebettet~$2$, \emph{stiffly accurate} und L-stabil) als Referenz-Stiff-Solver implementiert.
+und alle Stufen teilen sich exakt dieselbe LU-Zerlegung der nur $d\times d$-gro{\ss}en Iterationsmatrix $\mat{M} = \eye - \hstep \gamma \jac$! Im Repository ist \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}, nach Kv{\ae}rn{\o}~2004 \cite{kvaerno2004esdirk}) mit $4$ Stufen (Ordnung~$3$, eingebettet~$2$, \emph{stiffly accurate} und L-stabil) als Referenz-Stiff-Solver implementiert. Der Diagonalparameter $\gamma \approx 0{,}435866521508459$ ist die mittlere reelle Wurzel des L-Stabilit\"atspolynoms $\gamma^3 - 3\gamma^2 + \frac{3}{2}\gamma - \frac{1}{6} = 0$, und das vollst\"andige Butcher-Tableau lautet (Koeffizienten auf $15$ Nachkommastellen entsprechend \texttt{embedded23.py}):
+\begin{equation}
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\arraycolsep}{7pt}
+  \begin{array}{@{}c|rrrr@{}}
+    0                 & 0                 & 0                 & 0                  & 0 \\
+    2\gamma           & 0{,}435866521508459 & 0{,}435866521508459 & 0                  & 0 \\
+    1                 & 0{,}490563388421781 & 0{,}073570090069760 & 0{,}435866521508459 & 0 \\
+    1                 & 0{,}308809969976747 & 1{,}490563388421781 & -1{,}235239879906987 & 0{,}435866521508459 \\
+    \hline
+    \statevec{b}^{[3]} & 0{,}308809969976747 & 1{,}490563388421781 & -1{,}235239879906987 & 0{,}435866521508459 \\
+    \statevec{b}^{[2]} & 0{,}490563388421781 & 0{,}073570090069760 & 0{,}435866521508459 & 0
+  \end{array}
+  \label{eq:I_7_esdirk32_tableau}
+\end{equation}
+Man liest die beiden zentralen Struktureigenschaften direkt ab: Erstens stimmt die vierte Zeile von $\mat{A}$ mit $\statevec{b}^{[3]\top}$ \"uberein bei $c_4 = 1$ (\emph{stiffly accurate} und FSAL-f\"ahig); zweitens stimmt die dritte Zeile von $\mat{A}$ mit der eingebetteten Regel $\statevec{b}^{[2]\top}$ \"uberein, sodass der Fehlerindikator $\statevec{Y}_4 - \statevec{Y}_3$ ohne jede Zusatzrechnung abf\"allt. Die Pr\"ufung auf $\tdot{y} = \lambda y$ best\"atigt $\abs{R(z)} \le 1$ auf $\Cset^-$ sowie $\lim_{\abs{z}\to\infty} R(z) = 0$ (z.\,B.\ $R(-100) \approx -0{,}02645$, $R(-10^6) \approx \scinum{-2{,}87}{-6}$): \texttt{ESDIRK~3/2a} ist A- und L-stabil.
 
 Eine zweite klassische Klasse steifer L\"oser bilden die \emph{Backward Differentiation Formulas} (\texttt{BDF1} bis \texttt{BDF6}). Im Gegensatz zu Einschrittverfahren legt \texttt{BDF}$k$ bei konstanter Schrittweite $\hstep$ ein Interpolationspolynom durch den noch unbekannten Wert $\statevec{y}_{n+1}$ und die $k$ bereits bekannten Vergangenheitswerte $\statevec{y}_n, \dots, \statevec{y}_{n+1-k}$ an den normierten St\"utzstellen $s = (t - t_{n+1})/\hstep \in \{0, -1, \dots, -k\}$ und fordert, dass dessen Ableitung bei $s = 0$ die Differentialgleichung erf\"ullt:
 \begin{equation}
@@ -256,47 +274,75 @@ Ableiten an $s = 0$ ergibt $\sprime{\ell}_0(0) = 3/2$, $\sprime{\ell}_1(0) = -2$
   \frac{3\,\statevec{y}_{n+1} - 4\,\statevec{y}_n + \statevec{y}_{n-1}}{2\hstep} = \statevec{f}(t_{n+1}, \statevec{y}_{n+1}).
   \label{eq:I_7_bdf2}
 \end{equation}
-\tabref{tab:I_7_bdf} fasst die Koeffizienten f\"ur $k = 1, \dots, 6$ zusammen.
+\tabref{tab:I_7_bdf} fasst die Koeffizienten f\"ur $k = 1, \dots, 6$ zusammen. Dabei muss die Bezeichnung \enquote{L-stabil} f\"ur Mehrschrittverfahren pr\"azisiert werden: W\"ahrend Einschrittverfahren eine skalare Stabilit\"atsfunktion $R(z)$ besitzen, erzeugt ein $k$-Schritt-BDF-Verfahren auf $\tdot{y} = \lambda y$ eine $k\times k$-Begleitmatrix (Begleitpolynom $\sum_{j=0}^k \alpha_j \xi^{k-j} - z\xi^k = 0$). Ein Mehrschrittverfahren hei{\ss}t im Mehrschrittsinne A-stabil, wenn alle $k$ Wurzeln $\abs{\xi_m(z)} \le 1$ (einfach auf dem Einheitskreis) auf ganz $\Cset^-$ erf\"ullen, und besitzt zus\"atzlich \emph{stiff decay} (Mehrschritt-L-Stabilit\"at), wenn s\"amtliche Begleitwurzeln $\lim_{\abs{z}\to\infty}\xi_m(z) = 0$ erf\"ullen.
 
 \begin{table}[htbp]
   \centering
   \caption{Koeffizienten der BDF-Verfahren $\sum_{j=0}^k \alpha_j \statevec{y}_{n+1-j} = \hstep \statevec{f}_{n+1}$ bei konstanter Schrittweite sowie Stabilit\"atseigenschaften (nach \cite{hairer1996stiff}).}
   \label{tab:I_7_bdf}
-  \begin{tabular}{@{}rll@{}}
+  {\small\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}rlr>{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Ordnung $k$} & \textbf{Z\"ahler $(\alpha_0, \alpha_1, \dots, \alpha_k)\cdot D$} & \textbf{Teiler $D$ / Stabilit\"at} \\
+    \textbf{Ord.\ $k$} & \textbf{Z\"ahler $(\alpha_0, \alpha_1, \dots, \alpha_k)\cdot D$} & \textbf{$D$} & \textbf{Stabilit\"at} \\
     \midrule
-    1 & $1,\; -1$ & $1$ \quad (A- und L-stabil) \\
-    2 & $3,\; -4,\; 1$ & $2$ \quad (A- und L-stabil) \\
-    3 & $11,\; -18,\; 9,\; -2$ & $6$ \quad ($A(\alpha)$-stabil, $\alpha \approx 86{,}03^\circ$) \\
-    4 & $25,\; -48,\; 36,\; -16,\; 3$ & $12$ \quad ($A(\alpha)$-stabil, $\alpha \approx 73{,}35^\circ$) \\
-    5 & $137,\; -300,\; 300,\; -200,\; 75,\; -12$ & $60$ \quad ($A(\alpha)$-stabil, $\alpha \approx 51{,}84^\circ$) \\
-    6 & $147,\; -360,\; 450,\; -400,\; 225,\; -72,\; 10$ & $60$ \quad ($A(\alpha)$-stabil, $\alpha \approx 17{,}84^\circ$) \\
+    1 & $1,\; -1$ & $1$ & A-stabil, \emph{stiff decay} / L-stabil im Mehrschrittsinne \\
+    2 & $3,\; -4,\; 1$ & $2$ & A-stabil, \emph{stiff decay} / L-stabil im Mehrschrittsinne \\
+    3 & $11,\; -18,\; 9,\; -2$ & $6$ & $A(\alpha)$-stabil, $\alpha \approx 86{,}03^\circ$ \\
+    4 & $25,\; -48,\; 36,\; -16,\; 3$ & $12$ & $A(\alpha)$-stabil, $\alpha \approx 73{,}35^\circ$ \\
+    5 & $137,\; -300,\; 300,\; -200,\; 75,\; -12$ & $60$ & $A(\alpha)$-stabil, $\alpha \approx 51{,}84^\circ$ \\
+    6 & $147,\; -360,\; 450,\; -400,\; 225,\; -72,\; 10$ & $60$ & $A(\alpha)$-stabil, $\alpha \approx 17{,}84^\circ$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}}
 \end{table}
 
-Warum stoppt die Tabelle bei $k = 6$? Wenden wir \texttt{BDF2} auf $\tdot{y} = \lambda y$ an ($z = \hstep\lambda$), f\"uhrt der Ansatz $y_n = \xi^n$ auf das charakteristische Polynom $(3 - 2z)\xi^2 - 4\xi + 1 = 0$. Bei $z = 0$ sind die Wurzeln $\xi_1 = 1$ (physikalisch) und $\xi_2 = 1/3$ (numerisch abklingend): Das Verfahren ist \emph{nullstabil}. Auf dem Einheitskreis $\xi = \mathrm{e}^{\mathrm{i}\varphi}$ liegt der Stabilit\"atsrand bei
+Warum stoppt die Tabelle bei $k = 6$? Wenden wir \texttt{BDF2} auf $\tdot{y} = \lambda y$ an ($z = \hstep\lambda$), f\"uhrt der Ansatz $y_n = \xi^n$ auf das charakteristische Polynom $(3 - 2z)\xi^2 - 4\xi + 1 = 0$. Bei $z = 0$ sind die Wurzeln $\xi_1 = 1$ (physikalisch) und $\xi_2 = 1/3$ (numerisch abklingend): Das Verfahren ist \emph{nullstabil}. Auf dem Einheitskreis $\xi = \mathrm{e}^{\mathrm{i}\varphi}$ liegt die \emph{Wurzelortskurve} (Randkurve des Stabilit\"atsgebiets $\mathcal{S}$, auf der mindestens eine Wurzel $\abs{\xi} = 1$ hat) bei
 \begin{align*}
   z(\varphi) &= \frac{3 - 4\mathrm{e}^{-\mathrm{i}\varphi} + \mathrm{e}^{-2\mathrm{i}\varphi}}{2} \\
   \implies \mathrm{Re}\bigl(z(\varphi)\bigr) &= \frac{3 - 4\cos\varphi + \cos 2\varphi}{2}
   = \frac{3 - 4\cos\varphi + 2\cos^2\varphi - 1}{2} = (1 - \cos\varphi)^2 \ge 0.
 \end{align*}
-Alle Randpunkte liegen in der rechten Halbebene, und f\"ur $z \to -\infty$ schrumpfen beide Wurzeln gegen $0$: \texttt{BDF1} und \texttt{BDF2} sind A-stabil. F\"ur $k \ge 3$ ragen die Stabilit\"atsgrenzen in die linke Halbebene (nur noch $A(\alpha)$-Stabilit\"at; gem\"a{\ss} der \emph{zweiten Dahlquist-Barriere} kann kein A-stabiles lineares Mehrschrittverfahren h\"ohere Ordnung als $2$ besitzen). Ab \texttt{BDF7} verliert das Verfahren sogar die Nullstabilit\"at bei $z = 0$ und divergiert.
+Alle Randpunkte liegen in der rechten Halbebene, und f\"ur $\abs{z} \to \infty$ schrumpfen beide Wurzeln der $2\times 2$-Begleitmatrix (Summe $4/(3-2z) \to 0$, Produkt $1/(3-2z) \to 0$) gegen $0$: \texttt{BDF1} und \texttt{BDF2} sind A-stabil mit \emph{stiff decay}. F\"ur $k \ge 3$ dringt die Wurzelortskurve $z(\varphi) = \sum_{j=0}^k \alpha_j \mathrm{e}^{-\mathrm{i}j\varphi}$ in die linke Halbebene vor; der maximale Sektorwinkel $\alpha = \min_{\mathrm{Re}(z(\varphi)) < 0}(\pi - \abs{\arg z(\varphi)})$, der noch vollst\"andig au{\ss}erhalb der Instabilit\"atsschleife liegt, definiert den $A(\alpha)$-Winkel (gem\"a{\ss} der \emph{zweiten Dahlquist-Barriere} kann kein A-stabiles lineares Mehrschrittverfahren h\"ohere Ordnung als $2$ besitzen). Ab \texttt{BDF7} tritt bereits bei $z = 0$ eine St\"orwurzel $\abs{\xi} > 1$ auf: Das Verfahren verliert die Nullstabilit\"at und divergiert selbst f\"ur $\hstep \to 0$.
 
-\"Andert sich die Schrittweite ($\hstep_{\mathrm{alt}} \neq \hstep$), liegen die Knoten bei $0, -1, -1 - 1/r$ mit $r = \hstep / \hstep_{\mathrm{alt}}$; Ableitung der variablen Lagrange-Polynome liefert:
+\"Andert sich die Schrittweite ($\hstep_{\mathrm{alt}} \neq \hstep$), liegen die normierten St\"utzstellen $s = (t - t_{n+1})/\hstep$ bei $s_0 = 0$, $s_1 = -1$ und $s_2 = -1 - 1/r$ mit dem Schrittverh\"altnis $r = \hstep / \hstep_{\mathrm{alt}}$. Aufstellen der drei Lagrange-Basispolynome liefert
+\[
+  \ell_0(s) = \frac{(s + 1)(s + 1 + 1/r)}{1 + 1/r}, \qquad
+  \ell_1(s) = \frac{s(s + 1 + 1/r)}{-1/r}, \qquad
+  \ell_2(s) = \frac{s(s + 1)}{(-1 - 1/r)(-1/r)},
+\]
+und Ableiten bei $s = 0$ (Produktregel auf dem Z\"ahler, da je ein Faktor bei $s=0$ verschwindet) ergibt unmittelbar:
 \begin{equation}
-  \alpha_0 = \frac{1 + 2r}{1 + r}, \qquad \alpha_1 = -(1 + r), \qquad \alpha_2 = \frac{r^2}{1 + r}.
+  \alpha_0 = \sprime{\ell}_0(0) = \frac{1 + 2r}{1 + r}, \qquad
+  \alpha_1 = \sprime{\ell}_1(0) = -(1 + r), \qquad
+  \alpha_2 = \sprime{\ell}_2(0) = \frac{r^2}{1 + r}.
   \label{eq:I_7_var_bdf2}
 \end{equation}
-Besonders kritisch bei Mehrschrittverfahren ist eine \emph{Unstetigkeit} (z.\,B.\ Sto{\ss} beim Ball in C21 oder Schaltflanke in C05): Beh\"alt \texttt{BDF2} nach einem Geschwindigkeitssprung $v^+ = -e v^-$ eine alte Geschwindigkeit $v_{-h} = v^- + g_0 \hstep$ aus der Flugphase vor dem Sto{\ss} in seiner Historie, entsteht aus $3 v_1 = 4 v^+ - v_{-h} - 2 g_0 \hstep$ gegen\"uber der wahren Bahn $v_1^* = v^+ - g_0 \hstep$ ein konstanter, schrittweitenunabh\"angiger Sprungfehler
+Achtung bei starkem Schrittweitenwachstum: F\"ur festes Schrittverh\"altnis $r$ lautet die homogene Rekurrenz bei $z = 0$ genau $\alpha_0 y_{n+1} + \alpha_1 y_n + \alpha_2 y_{n-1} = 0$, deren charakteristisches Polynom neben $\xi_1 = 1$ die zweite Wurzel $\xi_2 = \alpha_2/\alpha_0 = r^2/(1 + 2r)$ besitzt (sodass St\"orungen $d_n = y_{n+1} - y_n$ gem\"a{\ss} $d_{n+1} = \frac{r^2}{1+2r}d_n$ skalieren). Sie w\"achst an, sobald $r^2 > 1 + 2r$, d.\,h.\ $r > 1 + \sqrt{2} \approx 2{,}4142$! Adaptive BDF2-L\"oser begrenzen den Wachstumsfaktor daher streng auf $r \le r_{\max} < 1 + \sqrt{2}$ (typisch $r_{\max} = 2{,}0$).
+Besonders kritisch bei Mehrschrittverfahren ist eine \emph{Unstetigkeit} (z.\,B.\ Sto{\ss} beim Ball in C21 oder Schaltflanke in C05): Beh\"alt \texttt{BDF2} nach einem Geschwindigkeitssprung $J := v^+ - v^-$ (bei $v^+ = -e v^-$) eine alte Geschwindigkeit $v_{-h_{\mathrm{alt}}} = v^- + g_0 \hstep_{\mathrm{alt}}$ aus der Flugphase vor dem Sto{\ss} in seiner Historie, entsteht zun\"achst bei \emph{gleicher} Schrittweite ($r = \hstep/\hstep_{\mathrm{alt}} = 1$) aus $3 v_1 = 4 v^+ - v_{-h} - 2 g_0 \hstep$ gegen\"uber der wahren Bahn $v_1^* = v^+ - g_0 \hstep$ ein konstanter, schrittweitenunabh\"angiger Sprungfehler
 \begin{equation}
   v_1 - v_1^* = \frac{v^+ - v^-}{3} \neq \bigO(\hstep)!
   \label{eq:I_7_bdf_jump}
 \end{equation}
-Nach jedem Zustandssprung oder jeder RHS-Unstetigkeit muss die Historie eines Mehrschrittverfahrens zwingend verworfen und mit \texttt{BDF1} (Ordnung~$1$) neu gestartet werden.
+F\"ur allgemeines Schrittweitenverh\"altnis $r = \hstep / \hstep_{\mathrm{alt}}$ folgt analog aus $\alpha_0 v_1 + \alpha_1 v^+ + \alpha_2(v^- + g_0\hstep/r) = -\hstep g_0$ mit \glref{eq:I_7_var_bdf2} (wegen $\alpha_0 + \alpha_1 + \alpha_2 = 0$ und $\alpha_0 - \alpha_2/r - 1 = 0$):
+\[
+  v_1 - v_1^* = \frac{\alpha_2}{\alpha_0}\,(v^+ - v^-) = \frac{r^2}{1 + 2r}\,(v^+ - v^-).
+\]
+Auch bei feinerem Zeitschritt bleibt dieser Fehler also unver\"andert gro{\ss}, solange $r$ konstant gehalten wird (bei $r = 1$ genau $J/3$, bei Schrittweitenhalbierung $r = 0{,}5$ genau $J/8$, bei Verdopplung $r = 2$ bereits $4J/5$). Nach jedem Zustandssprung oder jeder RHS-Unstetigkeit muss die Historie eines Mehrschrittverfahrens zwingend verworfen und mit \texttt{BDF1} (Ordnung~$1$) neu gestartet werden.
+
+\bookfigure[0.96]{../../figures/band1/fig_I_07_newton_radau_bdf_v11.pdf}{Prinzipien impliziter L\"oser (\kapref{ch:I_7}). \textbf{A:}~Volles Newton-Verfahren gegen\"uber vereinfachtem Newton mit eingefrorener Jacobi-Matrix. \textbf{B:}~Radau-IIA-Kollokation bei $z = -10$. \textbf{C:}~BDF-$A(\alpha)$-Stabilit\"atssektoren und Begleitmoden. \textbf{D:}~A-Stabilit\"at (Trapezregel mit Vorzeichenoszillation) gegen\"uber L-Stabilit\"at (R\"uckw\"arts-Euler) bei $z = -100$.}{fig:I_07_implicit_v11}
+
+\bookfigure[0.96]{../../figures/band1/fig_I_07b_c05_boundary_layer_v11.pdf}{Mikrosekunden-Grenzschicht und Zweiskalen-Steifheit: \textbf{A:}~Anfangs-Grenzschicht von $y_1(t)$ des Schaltmodells ARGESIM~C05 auf $0{,}37\,\mu\unit{s}$-Skala (\texttt{c05\_exact\_step}). \textbf{B:}~Ungekappte explizite Euler-Instabilit\"at ($1, -2, 4, -8$) gegen\"uber abklingender schneller Mode ($4^{-n}$) im Zweiskalensystem (\glref{eq:I_2_reaktion_summe}) zur Erkl\"arung der Schrittweitenbarriere expliziter Verfahren.}{fig:I_07b_c05_v11}
 
 \bookfigure[0.96]{../../figures/band1/fig_I_07_stiffness_stability.pdf}{Stabilit\"atsgebiete, Steifheitsgrenze und implizite Integration. \textbf{A:}~Stabilit\"atsgebiete $\abs{R(z)} \le 1$ in der komplexen $z$-Ebene f\"ur Vorw\"arts-Euler, klassisches \texttt{RK4} und L-stabiles \texttt{ESDIRK32}. \textbf{B:}~Steifheits-Instabilit\"at am Testproblem $\tdot{y} = -500(y-\cos t)-\sin t$ mit $y(0)=2$: expliziter Euler knapp innerhalb ($h\lambda = -1{,}80$) bzw.\ jenseits der Stabilit\"atsgrenze ($h\lambda = -2{,}06$) im Vergleich zu adaptivem \texttt{ESDIRK32}. \textbf{C:}~Aufwands-Genauigkeits-Vergleich am steifen chemischen Reaktionssystem ARGESIM~C01: explizites \texttt{RK45} st\"o{\ss}t an die Stabilit\"atsbarriere ($\approx 19\,000$ Auswertungen), w\"ahrend L-stabiles \texttt{ESDIRK32} frei von dieser Grenze rechnet.}{fig:I_07}
+
+\FloatBarrier
+\subsection{Steifheit in Reaktionskinetik (C01, LB-03) und geschalteten RLC-Schaltkreisen (LB-02)}
+\label{subsec:I_7_c01_c21_stiff}
+
+\abbref{fig:I_07} (Teilbild~C) zeigt das unmittelbare Auswirken von Steifheit an zwei unserer durchg\"angigen Leitbeispiele:
+\begin{itemize}
+  \item \textbf{Chemische Reaktionskinetik ARGESIM~C01 (LB-03):} Nach dem Abschalten des Elektronenbeschusses relaxieren Trimer $r(t)$, Dimer $m(t)$ und freie Lithium-Monomere $f(t)$ gem\"a{\ss} der St\"ochiometrie $3r + 2m + f = \mathrm{const}$ (f\"ur $P = L_{\mathrm{loss}} = 0$). In \abbref{fig:I_07}~C gilt $L_{\mathrm{loss}} = 10^3\,\unit{s^{-1}}$; der Verlustterm erzeugt eine schnelle Relaxation auf der Millisekundenskala, w\"ahrend $r(t)$ und $m(t)$ auf einer Sekundenskala weiterlaufen. Der schnelle, vom Verlust dominierte Modus begrenzt die Schrittweite von explizitem \texttt{RK45} \"uber das gesamte $10\,\unit{s}$-Fenster ($\approx 19\,000$ RHS-Auswertungen im gezeigten Vergleich), w\"ahrend L-stabiles \texttt{ESDIRK32} (und \texttt{BDF}/\texttt{Radau~IIA} in \volref[Kapitel~II.3]{II}{ch:II_3}) nach Abklingen der Anfangsgrenzschicht m\"uhelos gro{\ss}e Zeitschritte w\"ahlt.
+  \item \textbf{Elektrischer Schwingkreis mit Dioden- oder Schaltermodell (LB-02):} Auch in elektrischen Netzwerken wie dem RC-/RLC-Schwingkreis und dem geschalteten RLC-Dioden-Kreis (ARGESIM~C21) sowie dem Klasse-E-Verst\"arker~C03 erzeugt das Kirchhoffsche Maschengesetz bei Sperr- zu Durchlasswiderst\"anden ($R_{\mathrm{off}}/R_{\mathrm{on}} \gg 10^6$) oder steiler exponentieller Shockley-Kennlinie $i_D = I_S(\mathrm{e}^{u_D/U_T} - 1)$ lokale Eigenwerte im Bereich $-10^6$ bis $-10^8\,\unit{s^{-1}}$. Explizite Verfahren m\"ussen auf Sub-Mikrosekundenschritte drosseln, w\"ahrend implizite L\"oser mit skaliertem Newton-Verfahren die schnellen Schalt- und Sperrmoden stabil d\"ampfen.
+\end{itemize}
 
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele}
@@ -331,7 +377,7 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
     R_{\mathrm{Radau}}(-10) = \frac{1 - 4 + 5}{1 + 6 + 15 + 100/6} = \frac{2}{22 + 50/3} = \frac{6}{116} = \frac{3}{58} \approx 0{,}051724.
   \]
   Bei $z = -100$ ergibt sich $\abs{R_{\mathrm{Radau}}(-100)} = \abs{\frac{1 - 40 + 500}{1 + 60 + 1500 + 50000/3}} = \frac{461}{18227{,}67} \approx 0{,}025291$ (w\"ahrend R\"uckw\"arts-Euler $1/101 \approx 0{,}009901$ und Trapezregel $-49/51 \approx -0{,}960784$ liefern).
-  \item \textbf{Variable BDF2-Gewichte:} War der letzte Schritt $\hstep_{\mathrm{alt}} = 0{,}25\,\unit{s}$ und der aktuelle $\hstep = 0{,}5\,\unit{s}$, so ist $r = 2$. Einsetzen in \glref{eq:I_7_var_bdf2} liefert $\alpha_0 = \frac{5}{3}$, $\alpha_1 = -3$, $\alpha_2 = \frac{4}{3}$. Test an $y(t) = t^2$ bei $t_{n-1} = 0{,}75$, $t_n = 1{,}0$, $t_{n+1} = 1{,}5$:
+  \item \textbf{Variable BDF2-Gewichte:} War der letzte Schritt $\hstep_{\mathrm{alt}} = 0{,}25\,\unit{s}$ und der aktuelle \mbox{$\hstep = 0{,}5\,\unit{s}$}, so ist $r = 2$. Einsetzen in \glref{eq:I_7_var_bdf2} liefert $\alpha_0 = \frac{5}{3}$, $\alpha_1 = -3$, $\alpha_2 = \frac{4}{3}$. Test an $y(t) = t^2$ bei $t_{n-1} = 0{,}75$, $t_n = 1{,}0$, $t_{n+1} = 1{,}5$:
   \[
     \frac{\frac{5}{3}(2{,}25) - 3(1) + \frac{4}{3}(0{,}5625)}{0{,}5}
     = \frac{3{,}75 - 3 + 0{,}75}{0{,}5} = \frac{1{,}5}{0{,}5} = 3 = \tdot{y}(1{,}5).
@@ -346,17 +392,17 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
 
 \begin{algorithmus}[Adaptives ESDIRK-Verfahren mit vereinfachtem Newton]
 \label{alg:I_7_esdirk}
-\textbf{Eingabe:} RHS $\statevec{f}$, optionale analytische Jacobi-Funktion $\jac$ (sonst zentrale Differenzen), Startwert $(t_0, \statevec{y}_0)$, Diagonalparameter $\gamma$, Toleranzen $(\atol, \rtol)$, Newton-Limit $K_{\max}$.
+\textbf{Eingabe:} RHS $\statevec{f}$, optionale analytische Jacobi-Funktion $\jac$ (sonst zentrale Differenzen), Startwert $(t_0, \statevec{y}_0)$, Butcher-Tableau $(\statevec{c}, \mat{A}, \statevec{b}^{[3]}, \statevec{b}^{[2]})$ mit Diagonaleintrag $\gamma = a_{ii}$ ($i \ge 2$, hier~\eqref{eq:I_7_esdirk32_tableau}), Toleranzen $(\atol, \rtol)$, Newton-Limit $K_{\max}$.
 \begin{enumerate}
-  \item Initialisiere $\statevec{k}_1 \leftarrow \statevec{f}(t_0, \statevec{y}_0)$ (explizite Stufe~1).
+  \item Initialisiere $\statevec{k}_1 \leftarrow \statevec{f}(t_0, \statevec{y}_0)$ (explizite Stufe~1, da $a_{11} = 0$).
   \item \textbf{F\"ur jeden Schrittversuch $(t, \statevec{y}, \hstep)$:}
   \begin{enumerate}
-    \item Bilde (oder pr\"ufe) $\jac(t, \statevec{y})$ und faktorisiere die einzige $d\times d$-Matrix $\mat{M} = \eye - \hstep \gamma \jac$ per LU-Zerlegung mit Spaltenpivotierung (oder Teilpivotierung); bei Singularit\"at verwerfe mit $\hstep \leftarrow \hstep/2$.
+    \item Bilde (oder pr\"ufe) $\jac(t, \statevec{y})$ und faktorisiere die einzige $d\times d$-Matrix $\mat{M} = \eye - \hstep \gamma \jac$ per LU-Zerlegung mit Spaltenpivotierung; bei Singularit\"at verwerfe mit $\hstep \leftarrow \hstep/2$.
     \item \textbf{F\"ur jede implizite Stufe $i = 2, \dots, s$:}
-          Berechne expliziten Vorrat $\statevec{b}_i = \statevec{y} + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$ und Startsch\"atzung $\statevec{Y}_i^{(0)} = \statevec{Y}_{i-1}$.
+          Berechne expliziten Vorrat $\statevec{b}_i = \statevec{y} + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$ und Startsch\"atzung $\statevec{Y}_i^{(0)} = \statevec{Y}_{i-1}$ (mit $\statevec{Y}_1 = \statevec{y}$).
           Iteriere maximal $K_{\max}$ vereinfachte Newton-Schritte:
-          $\statevec{r} = \statevec{b}_i - \statevec{Y}_i^{(k)} + \hstep\gamma \statevec{f}(t + c_i\hstep, \statevec{Y}_i^{(k)})$, l\"ose $\mat{M}\,\Delta\statevec{Y} = \statevec{r}$, pr\"ufe skalierte Korrektur und Nachresiduum; bei Nichtkonvergenz brich den Versuch ab und halbiere $\hstep$.
-    \item Berechne Fehlerdifferenz zwischen $\statevec{Y}_s$ (Ordnung~$3$) und eingebetteter Stufe (Ordnung~$2$); berechne RMS-Norm $E$.
+          $\statevec{r} = \statevec{b}_i - \statevec{Y}_i^{(k)} + \hstep\gamma \statevec{f}(t + c_i\hstep, \statevec{Y}_i^{(k)})$, l\"ose $\mat{M}\,\Delta\statevec{Y} = \statevec{r}$, pr\"ufe skalierte Korrektur und Nachresiduum; bei Nichtkonvergenz brich den Versuch ab und halbiere $\hstep$. Nach Konvergenz setze $\statevec{k}_i \leftarrow \statevec{f}(t + c_i\hstep, \statevec{Y}_i)$.
+    \item Berechne Fehlerdifferenz $\statevec{\delta} = \statevec{Y}_s - \statevec{Y}_{s-1}$ (in~\eqref{eq:I_7_esdirk32_tableau} entspricht $\statevec{Y}_4$ Ordnung~$3$ mit $\statevec{b}^{[3]}$ und $\statevec{Y}_3$ der eingebetteten Stufe $\statevec{b}^{[2]}$ zweiter Ordnung); berechne RMS-Norm $E$.
     \item Bei $E \le 1$: akzeptiere $(t+\hstep, \statevec{Y}_s)$ mit FSAL $\statevec{k}_1 \leftarrow \statevec{k}_s$ und passe $\hstep$ an; sonst wiederhole am alten $(t, \statevec{y})$ mit kleinerem $\hstep$.
   \end{enumerate}
 \end{enumerate}
@@ -364,7 +410,8 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
 
 Das folgende Python-Listing wendet \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}) gegen\"uber \texttt{rk45} auf ein zweidimensionales steifes System ($\lambda_1 = -1000\,\unit{s}^{-1}$, $\lambda_2 = -1\,\unit{s}^{-1}$) an und macht den massiven Effizienzvorteil unmittelbar messbar.
 
-\begin{lstlisting}[language=Python,caption={Steifer Vergleich zwischen \texttt{rk45} und \texttt{esdirk32} aus \texttt{argesim\_benchmarks}.}]
+\needspace{24\baselineskip}
+\begin{lstlisting}[language=Python,aboveskip=4pt,belowskip=4pt,lineskip=-0.5pt,caption={Steifer Vergleich zwischen \texttt{rk45} und \texttt{esdirk32} aus \texttt{argesim\_benchmarks}.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import esdirk32, rk45
@@ -393,11 +440,14 @@ print(f"ESDIRK32: steps={res_imp.stats.accepted_steps}, rej={res_imp.stats.rejec
 \label{sec:I_7_labor}
 % =============================================================================
 
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
 \begin{laborbox}[Rechenlabor: Steifer Folgeregler und Schaltzeiten im Benchmark~C05]
-Alle vier Lehrexperimente liegen unmittelbar ausf\"uhrbar in \texttt{labs/core\_bachelor/experiments/beispiele/} (\texttt{stabilitaet.py}, \texttt{newton.py}, \texttt{radau\_iia.py}, \texttt{bdf.py}, \texttt{folgeregler.py}, \texttt{c05.py}). Erg\"anzende Langlauf- und Steifigkeitsvergleiche f\"ur \texttt{C05} finden sich in \texttt{labs/revisionspruefung/}.
+\setlength{\parskip}{1pt}%
+Alle sechs Lehrexperimente liegen unmittelbar ausf\"uhrbar in \texttt{labs/core\_bachelor/experiments/beispiele/} (\texttt{stabilitaet.py}, \texttt{newton.py}, \texttt{radau\_iia.py}, \texttt{bdf.py}, \texttt{folgeregler.py}, \texttt{c05.py}). Erg\"anzende Langlauf- und Steifigkeitsvergleiche f\"ur \texttt{C05} finden sich in \texttt{labs/revisionspruefung/}, w\"ahrend die kompakten Mini-Experimente \texttt{labs/\_mini\_experiments/me03\_stability\_limits/}, \texttt{me04\_stiffness/} und \texttt{me05\_newton\_convergence/} Stabilit\"atsgrenzen, Zeitskalen-Steifigkeit und Newton-Konvergenz isoliert pr\"ufbar machen.
 
 \textbf{1. Steifer Folgeregler (\texttt{folgeregler.py}):} F\"ur $\tdot{y} = \tdot{r}(t) + a(r(t)-y)$ mit $r(t) = \cos t$, $a = 1000\,\unit{s}^{-1}$ und $y(0) = 0$ lautet die exakte Referenz $y(t) = \cos t - \mathrm{e}^{-at}$. Ausgewertet auf einem einheitlichen Messgitter von $2001$ Punkten in $[0, 20\,\unit{ms}]$ (Budget $10^{-4}$) ergibt das Labor:
-\begin{center}
+\par\smallskip{\centering
+\footnotesize\renewcommand{\arraystretch}{0.82}%
 \begin{tabular}{@{}rrrr@{}}
 \toprule
 \textbf{Schrittweite $\hstep$ [ms]} & \textbf{Radau, Schrittenden} & \textbf{Radau, Messgitter} & \textbf{BDF, Messgitter} \\
@@ -407,14 +457,14 @@ $1$     & $\scinum{4{,}509}{-5}$  & $\scinum{5{,}791}{-4}$  & $\scinum{1{,}534}{
 $0{,}1$ & $\scinum{5{,}025}{-10}$ & $\scinum{9{,}889}{-8}$  & $\scinum{5{,}184}{-3}$ \\
 $0{,}01$& $\scinum{1{,}10}{-14}$  & $\scinum{1{,}10}{-14}$  & $\scinum{7{,}032}{-5}$ \\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{tabular}\par}\smallskip
 Bemerkenswert ist der Wert bei $\hstep = 1\,\unit{ms}$: An den Schrittenden erf\"ullt \texttt{Radau~IIA} bereits das Budget $10^{-4}$, auf dem gemeinsamen dichten Messgitter \"uberschreitet die kubische Kollokationskurve (Stufenordnung~$3$, Innenfehler $\bigO(\hstep^4)$) das Budget jedoch fast um das Sechsfache!
 
 \textbf{2. Ordnungspr\"ufung von Radau~IIA (\texttt{radau\_iia.py}):} Am glatten Modell $\tdot{y} = -2y$, $y(0) = 1$ bis $t = 1\,\unit{s}$ liefert \texttt{RadauLinear} bei $N \in \{4, 8, 16\}$ Schritten die Endfehler $\scinum{1{,}091}{-6}$, $\scinum{3{,}527}{-8}$ und $\scinum{1{,}124}{-9}$; die Fehlerquotienten $30{,}923$ und $31{,}389$ n\"ahern sich exakt der theoretischen Ordnung $2^5 = 32$.
 
 \textbf{3. Archivierte 2-Sekunden-Vergleichsstudie am Folgeregler (SciPy 1.17.0 / NumPy 2.3.5):} Auf einem vereinigten Gitter aus $501$ logarithmischen Zeiten ($10^{-7}$ bis $0{,}03\,\unit{s}$) und $2001$ \"aquidistanten Zeiten bis $2\,\unit{s}$ mit $\atol = \rtol/100$ und analytischer Jacobi-Matrix $[-1000]$ belegen die Referenzl\"aufe:
-\begin{center}
+\par\smallskip{\centering
+\footnotesize\renewcommand{\arraystretch}{0.82}%
 \begin{tabular}{@{}lrrrrr@{}}
   \toprule
   \textbf{Verfahren} & $\rtol$ & \textbf{Schritte} & \textbf{Auswertungen von $f$} & \textbf{LU} & \textbf{Messfehler} \\
@@ -426,20 +476,24 @@ Bemerkenswert ist der Wert bei $\hstep = 1\,\unit{ms}$: An den Schrittenden erf\
   \texttt{BDF}   & $10^{-3}$ & $56$  & $144$  & $19$ & $\scinum{5{,}40}{-4}$ \\
   \texttt{BDF}   & $10^{-6}$ & $125$ & $256$  & $28$ & $\scinum{1{,}07}{-6}$ \\
   \bottomrule
-\end{tabular}
-\end{center}
+\end{tabular}\par}\smallskip
 Beim Ziel $10^{-4}$ bestehen alle drei L\"aufe bei $\rtol = 10^{-6}$; \texttt{BDF} ben\"otigt mehr Schritte als \texttt{Radau} ($125$ vs.\ $56$), kommt aber mit deutlich weniger RHS-Auswertungen ($256$ vs.\ $410$) und LU-Zerlegungen ($28$ vs.\ $50$) aus.
 
 \textbf{4. ARGESIM~C05 Zweizonenmodell (\texttt{c05.py}):} Innerhalb jeder Phase lauten die Differentialgleichungen $\tdot{y}_1 = a(y_2 + c_2 - y_1)$ und $\tdot{y}_2 = b(c_4 - y_2)$ mit $a = \scinum{2{,}7}{6}\,\unit{s}^{-1}$, $b = 3{,}5651205\,\unit{s}^{-1}$ und Start $(4{,}2;\; 0{,}3)$. In der lokalen Zeit $s$ ab Phasenbeginn folgt $y_2(s) = c_4 + D\,\mathrm{e}^{-bs}$ ($D = y_{2,0} - c_4$) und durch Koeffizientenvergleich $y_1(s) = c_2 + c_4 + K\,\mathrm{e}^{-bs} + H\,\mathrm{e}^{-as}$ mit $K = a D/(a - b)$ und $H = y_{1,0} - c_2 - c_4 - K$. Bisektion bis $2\cdot 10^{-10}\,\unit{s}$ liefert die drei Referenzschaltzeiten $1{,}108306168\,\unit{s}$ (aufw\"arts), $2{,}129685355\,\unit{s}$ (abw\"arts) und $3{,}054152907\,\unit{s}$ (aufw\"arts) mit Endzustand $(2{,}97475519;\; 3{,}27475448)$.
-\end{laborbox}
+\end{laborbox}}%
 
 % =============================================================================
+{\tcbset{before skip=2.5pt,after skip=2.5pt,top=2.5pt,bottom=2.5pt}%
+\titlespacing*{\section}{0pt}{6pt}{2pt}%
+\titlespacing*{\subsection}{0pt}{3.5pt}{1pt}%
+\renewcommand{\bottomtitlespace}{2.5\baselineskip}%
+\setlength{\parskip}{0pt}%
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:I_7_schluss}
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei steifen und impliziten Solvern]
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item \textbf{Trapezregel auf stark steifen Systemen:} Da $R_{\mathrm{T}}(-\infty) = -1$, bleibt schnelles hochfrequentes Rauschen als alternierendes Ringing \"uber viele Schritte erhalten.
   \item \textbf{Verzicht auf Historie-Neustart bei BDF:} Wird ein Zustandssprung oder ein Schaltknick in den alten BDF-St\"utzstellen mitgeschleppt, bricht die Konvergenzordnung sofort zusammen (\glref{eq:I_7_bdf_jump}).
   \item \textbf{Verwechslung von Stufen- und Endordnung bei Radau:} Obwohl \texttt{Radau~IIA} am Schrittende Ordnung~$5$ erreicht, besitzt die innere Kollokationskurve nur Ordnung~$3$ (bzw.\ Innenfehler $\bigO(\hstep^4)$) und kann bei steifen Problemen eine Ordnungsreduktion zeigen.
@@ -452,7 +506,7 @@ Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den explizite
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum versagt die Trapezregel beim starken Abklingen $z = -100$, obwohl sie nachweislich A-stabil ist?
   \item Welchen rechentechnischen Vorteil bietet \texttt{ESDIRK} gegen\"uber voll-implizitem \texttt{Radau~IIA} bei gro{\ss}en Systemdimensionen $d$?
   \item Warum lautet die zweite Dahlquist-Barriere $p \le 2$ f\"ur A-stabile Mehrschrittverfahren, und wie l\"asst sich \texttt{BDF3--BDF5} dennoch erfolgreich einsetzen?
@@ -463,6 +517,10 @@ Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den explizite
 Anhand der Dahlquist-Testgleichung haben wir A- und L-Stabilit\"at pr\"azisiert und die Stabilit\"atsfunktion von \texttt{Radau~IIA} l\"uckenlos hergeleitet sowie ihre L-Stabilit\"at bewiesen. Mit \texttt{ESDIRK~3/2a} und der \texttt{BDF}-Familie stehen zwei weitere zentrale Solverklassen bereit, die gemeinsam mit dem vereinfachten Newton-Verfahren das Fundament f\"ur effiziente Steif-Integratoren legen. Im n\"achsten \kapref{ch:I_8} erweitern wir diese impliziten L\"oser auf Systeme mit expliziten algebraischen Zwangsbedingungen --- die Differential-algebraischen Gleichungen (DAEs).
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.7]
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0pt}%
+\setlength{\medskipamount}{0pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{D\"ampfungsfaktoren bei $z = -100$}
 \label{ex:I_7_1}
@@ -480,7 +538,7 @@ Betrachten Sie f\"ur $\hstep = 1\,\unit{s}$, $y_n = 1$ die nichtlineare Schrittg
 \label{ex:I_7_3}
 \begin{enumerate}[label=\alph*)]
   \item Bestimmen Sie die variablen \texttt{BDF2}-Gewichte $\alpha_0, \alpha_1, \alpha_2$ nach \glref{eq:I_7_var_bdf2} f\"ur $\hstep_{\mathrm{alt}} = 0{,}25\,\unit{s}$ und $\hstep = 0{,}5\,\unit{s}$ und verifizieren Sie $\sum \alpha_j = 0$.
-  \item Ein Ball prallt mit $v^- = -2\,\unit{m/s}$ auf den Boden und springt mit $e = 0{,}75$ ab ($v^+ = 1{,}5\,\unit{m/s}$, $g_0 = 9{,}81\,\unit{m/s}^2$). Zeigen Sie anhand von \glref{eq:I_7_bdf_jump}, dass eine Halbierung von $\hstep$ den Fehler einer unbereinigten \texttt{BDF2}-Fortsetzung nicht senkt, und berechnen Sie den korrekten ersten Schritt nach Neustart mit \texttt{BDF1} f\"ur $\hstep = 0{,}05\,\unit{s}$.
+  \item Ein Ball prallt mit $v^- = -2\,\unit{m/s}$ auf den Boden und springt mit $e = 0{,}75$ ab ($v^+ = 1{,}5\,\unit{m/s}$, $g_0 = 9{,}81\,\unit{m/s}^2$). Zeigen Sie anhand von \glref{eq:I_7_bdf_jump} bei \mbox{gleichbleibender} \mbox{Schrittweite} ($\hstep = \hstep_{\mathrm{alt}}$, $r = 1$) --- sowie f\"ur allgemeines festes Schrittverh\"altnis $r \in \{0{,}5;\; 2\}$ ---, dass eine gemeinsame Halbierung von $\hstep$ und $\hstep_{\mathrm{alt}}$ den Fehler einer unbereinigten \texttt{BDF2}-Fortsetzung nicht senkt, und berechnen Sie den korrekten ersten Schritt nach Neustart mit \texttt{BDF1} f\"ur $\hstep = 0{,}05\,\unit{s}$.
 \end{enumerate}
 \loesungsverweis{sol:I_7_3}
 \end{aufgabe}
@@ -495,4 +553,4 @@ Pr\"ufen Sie die Kollokationseigenschaft von \texttt{Radau~IIA} an dem glatten M
 \loesungsverweis{sol:I_7_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}%}

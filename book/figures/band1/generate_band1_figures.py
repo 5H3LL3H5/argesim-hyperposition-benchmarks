@@ -1,4 +1,4 @@
-"""Generate all 10 reproducible Band I scientific figures for ARGESIM Book.
+"""Generate all 11 reproducible Band I scientific figures for ARGESIM Book.
 
 All plots are computed directly from verified solvers and benchmark models
 in ``argesim_benchmarks`` or exact analytical formulas, styled via
@@ -9,6 +9,7 @@ The script also writes ``book/figures/figure_registry_band1.csv`` and
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -31,6 +32,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.collections import PathCollection
+from matplotlib.text import Text
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -40,7 +43,6 @@ if str(REPO_ROOT) not in sys.path:
 from argesim_benchmarks.ivp import InitialValueProblem  # noqa: E402
 from argesim_benchmarks.models.c01_lithium_cluster import (  # noqa: E402
     c01_problem,
-    c01_task_c,
     solve_c01,
 )
 from argesim_benchmarks.models.c05_two_state import (  # noqa: E402
@@ -106,6 +108,7 @@ LEGACY_MIGRATED_IDS: dict[str, str] = {
     "fig_I_03_numerics_foundations": "Abb. G.1;Abb. G.2;Abb. G.3;Abb. G.4;Abb. G.5",
     "fig_I_04_state_space_phase": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
     "fig_I_05_explicit_ode_convergence": "Abb. 1.1;Abb. 1.2;Abb. 1.3",
+    "fig_I_05b_euler_phase_energy": "",
     "fig_I_06_adaptive_rk": "Abb. 2.1;Abb. 2.2",
     "fig_I_07_stiffness_stability": "Abb. 3.1;Abb. 3.2;Abb. 3.3;Abb. 3.4",
     "fig_I_08_dae_geometric": "Abb. 4.1;Abb. 4.2",
@@ -132,16 +135,260 @@ def _git_commit() -> str:
 
 
 def _make_grid_figure(
-    aspect: float = 0.68,
+    aspect: float = 0.90,
     height_ratios: tuple[float, float] = (1.0, 1.05),
 ) -> tuple[matplotlib.figure.Figure, list[matplotlib.axes.Axes]]:
     width_in, height_in = apply_book_style(width_frac=1.0, aspect=aspect)
+    matplotlib.rcParams["axes.labelpad"] = 5.5
     fig = plt.figure(figsize=(width_in, height_in), constrained_layout=True)
+    fig.set_constrained_layout_pads(w_pad=0.06, h_pad=0.06, hspace=0.18, wspace=0.08)
     gs = fig.add_gridspec(2, 2, height_ratios=list(height_ratios))
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
     ax_c = fig.add_subplot(gs[1, :])
     return fig, [ax_a, ax_b, ax_c]
+
+
+def _place_external_legend(
+    ax: matplotlib.axes.Axes,
+    ncol: int = 2,
+    fontsize: float = 7.2,
+    y_anchor: float = -0.22,
+) -> matplotlib.legend.Legend:
+    """Place a legend cleanly in an external strip below the axes."""
+    return ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, y_anchor),
+        ncol=ncol,
+        fontsize=fontsize,
+        frameon=False,
+        columnspacing=1.0,
+        handletextpad=0.5,
+        borderaxespad=0.2,
+    )
+
+
+def _segments_intersect_box(
+    pts_pt: np.ndarray,
+    box: tuple[float, float, float, float],
+) -> bool:
+    """Return True if any polyline segment in pt coords intersects axis-aligned box."""
+    if len(pts_pt) == 0:
+        return False
+    x0, y0, x1, y1 = box
+    # Quick point-in-box check
+    in_box = (
+        (pts_pt[:, 0] >= x0)
+        & (pts_pt[:, 0] <= x1)
+        & (pts_pt[:, 1] >= y0)
+        & (pts_pt[:, 1] <= y1)
+    )
+    if np.any(in_box):
+        return True
+    if len(pts_pt) < 2:
+        return False
+    # Parametric Cohen-Sutherland / Liang-Barsky segment-box check
+    for i in range(len(pts_pt) - 1):
+        ax0, ay0 = float(pts_pt[i, 0]), float(pts_pt[i, 1])
+        ax1, ay1 = float(pts_pt[i + 1, 0]), float(pts_pt[i + 1, 1])
+        if max(ax0, ax1) < x0 or min(ax0, ax1) > x1 or max(ay0, ay1) < y0 or min(ay0, ay1) > y1:
+            continue
+        dx = ax1 - ax0
+        dy = ay1 - ay0
+        t0, t1 = 0.0, 1.0
+        ok = True
+        for p, q in ((-dx, ax0 - x0), (dx, x1 - ax0), (-dy, ay0 - y0), (dy, y1 - ay0)):
+            if p == 0.0:
+                if q < 0.0:
+                    ok = False
+                    break
+            else:
+                r = q / p
+                if p < 0.0:
+                    if r > t1:
+                        ok = False
+                        break
+                    t0 = max(t0, r)
+                else:
+                    if r < t0:
+                        ok = False
+                        break
+                    t1 = min(t1, r)
+        if ok and t0 <= t1:
+            return True
+    return False
+
+
+def _boxes_overlap(
+    a: tuple[float, float, float, float],
+    b: tuple[float, float, float, float],
+    pad: float,
+) -> bool:
+    return not (
+        a[2] + pad <= b[0]
+        or b[2] + pad <= a[0]
+        or a[3] + pad <= b[1]
+        or b[3] + pad <= a[1]
+    )
+
+
+def _validate_figure_layout(
+    fig: matplotlib.figure.Figure,
+    fig_id: str,
+    pad_pt: float = 4.0,
+) -> dict[str, int]:
+    """Validate rendered text extents, padding, and text-over-data non-collision."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    px_to_pt = 72.0 / float(fig.dpi)
+    fig_w_pt = float(fig.get_figwidth()) * 72.0
+    fig_h_pt = float(fig.get_figheight()) * 72.0
+
+    def to_pt_box(bbox: Any) -> tuple[float, float, float, float]:
+        return (
+            float(bbox.x0) * px_to_pt,
+            float(bbox.y0) * px_to_pt,
+            float(bbox.x1) * px_to_pt,
+            float(bbox.y1) * px_to_pt,
+        )
+
+    # Collect distinct text groups:
+    # (label, box_pt, group_id, check_data_ax)
+    items: list[tuple[str, tuple[float, float, float, float], str, matplotlib.axes.Axes | None]] = []
+
+    for idx_ax, ax in enumerate(fig.axes):
+        # Title & axis labels
+        for kind, artist in (
+            ("title", ax.title),
+            ("xlabel", ax.xaxis.label),
+            ("ylabel", ax.yaxis.label),
+        ):
+            if artist.get_visible() and artist.get_text().strip():
+                items.append((f"ax{idx_ax}:{kind}:{artist.get_text()[:24]}", to_pt_box(artist.get_window_extent(renderer)), f"ax{idx_ax}_{kind}", None))
+
+        # Tick labels (filter out unrendered off-limit edge ticks)
+        xlim = ax.get_xlim()
+        ylim = ax.get_ylim()
+        x_lo, x_hi = min(xlim), max(xlim)
+        y_lo, y_hi = min(ylim), max(ylim)
+        for axis_name, tick_vals, tick_list, lo, hi in (
+            ("xtick", ax.get_xticks(), ax.xaxis.get_ticklabels(), x_lo, x_hi),
+            ("ytick", ax.get_yticks(), ax.yaxis.get_ticklabels(), y_lo, y_hi),
+        ):
+            for tidx, (tval, tlbl) in enumerate(zip(tick_vals, tick_list)):
+                tv = float(tval)
+                in_lim = (
+                    (lo * (1.0 - 1e-9) <= tv <= hi * (1.0 + 1e-9))
+                    if lo > 0.0
+                    else (lo - 1e-9 * (hi - lo) <= tv <= hi + 1e-9 * (hi - lo))
+                )
+                if not in_lim:
+                    continue
+                if tlbl.get_visible() and tlbl.get_text().strip():
+                    box = to_pt_box(tlbl.get_window_extent(renderer))
+                    if box[2] > box[0] and box[3] > box[1]:
+                        items.append((f"ax{idx_ax}:{axis_name}{tidx}:{tlbl.get_text()}", box, f"ax{idx_ax}_{axis_name}", None))
+
+        # In-axes Text / Annotation artists
+        for cidx, child in enumerate(ax.get_children()):
+            if isinstance(child, Text) and child not in (ax.title, ax.xaxis.label, ax.yaxis.label):
+                if child.get_visible() and child.get_text().strip():
+                    box = to_pt_box(child.get_window_extent(renderer))
+                    # Check data overlap only for texts placed inside the axes plot box
+                    ax_box = to_pt_box(ax.get_window_extent(renderer))
+                    inside = (
+                        box[0] >= ax_box[0] - 2.0
+                        and box[2] <= ax_box[2] + 2.0
+                        and box[1] >= ax_box[1] - 2.0
+                        and box[3] <= ax_box[3] + 2.0
+                    )
+                    # Panel badge labels placed above top spine (y >= ax_box[3]) should not trigger data checks
+                    is_panel_badge = child.get_text().strip() in {"A", "B", "C", "D"} and box[1] >= ax_box[3] - 4.0
+                    check_ax = ax if (inside and not is_panel_badge) else None
+                    items.append((f"ax{idx_ax}:text{cidx}:{child.get_text()[:24]}", box, f"ax{idx_ax}_text{cidx}", check_ax))
+
+        # Legend container as a single bounding box
+        leg = ax.get_legend()
+        if leg is not None and leg.get_visible():
+            leg_box = to_pt_box(leg.get_window_extent(renderer))
+            ax_box = to_pt_box(ax.get_window_extent(renderer))
+            inside = (
+                leg_box[0] >= ax_box[0] - 2.0
+                and leg_box[2] <= ax_box[2] + 2.0
+                and leg_box[1] >= ax_box[1] - 2.0
+                and leg_box[3] <= ax_box[3] + 2.0
+            )
+            items.append((f"ax{idx_ax}:legend", leg_box, f"ax{idx_ax}_legend", ax if inside else None))
+
+    # Pairwise text-box collision check
+    text_collisions: list[str] = []
+    for i in range(len(items)):
+        lbl_a, box_a, grp_a, _ = items[i]
+        for j in range(i + 1, len(items)):
+            lbl_b, box_b, grp_b, _ = items[j]
+            if grp_a == grp_b and ("tick" in grp_a):
+                # Same-axis tick labels must not overlap, 1.0pt clearance
+                if _boxes_overlap(box_a, box_b, 1.0):
+                    text_collisions.append(f"{lbl_a} vs {lbl_b}")
+                continue
+            # Allow x/y tick labels of the same axis near corner to be >= 2pt apart,
+            # all other unrelated boxes require >= pad_pt (4.0pt)
+            is_same_ax_ticks = (
+                grp_a.split("_")[0] == grp_b.split("_")[0]
+                and "tick" in grp_a
+                and "tick" in grp_b
+            )
+            req_pad = 0.5 if is_same_ax_ticks else pad_pt
+            if _boxes_overlap(box_a, box_b, req_pad):
+                text_collisions.append(f"{lbl_a} {box_a} vs {lbl_b} {box_b} (pad={req_pad})")
+
+    # Text-over-data intersection check
+    data_collisions: list[str] = []
+    for lbl, box, _grp, check_ax in items:
+        if check_ax is None:
+            continue
+        padded_box = (box[0] - 2.0, box[1] - 2.0, box[2] + 2.0, box[3] + 2.0)
+        for line in check_ax.get_lines():
+            if not line.get_visible():
+                continue
+            xdata = np.asarray(line.get_xdata(), dtype=float)
+            ydata = np.asarray(line.get_ydata(), dtype=float)
+            if xdata.size < 2 or ydata.size < 2:
+                continue
+            # Ignore faint horizontal/vertical zero-axis guide lines
+            if (line.get_alpha() is not None and line.get_alpha() <= 0.65) and xdata.size == 2:
+                continue
+            # Filter finite points and transform to pt
+            mask = np.isfinite(xdata) & np.isfinite(ydata)
+            if np.sum(mask) < 2:
+                continue
+            pts_disp = check_ax.transData.transform(np.column_stack([xdata[mask], ydata[mask]]))
+            pts_pt = pts_disp * px_to_pt
+            if _segments_intersect_box(pts_pt, padded_box):
+                data_collisions.append(f"{lbl} intersects line {line.get_label()!r}")
+        for coll in check_ax.collections:
+            if not coll.get_visible() or not isinstance(coll, PathCollection):
+                continue
+            offsets = coll.get_offsets()
+            if len(offsets) == 0:
+                continue
+            pts_disp = coll.get_offset_transform().transform(offsets)
+            pts_pt = np.asarray(pts_disp) * px_to_pt
+            if _segments_intersect_box(pts_pt[:, :2], padded_box):
+                data_collisions.append(f"{lbl} intersects scatter {coll.get_label()!r}")
+
+    if text_collisions or data_collisions:
+        raise RuntimeError(
+            f"Layout validation failed for {fig_id}: "
+            f"text_collisions={text_collisions}, data_collisions={data_collisions}"
+        )
+    return {
+        "checked_boxes": len(items),
+        "text_collisions": 0,
+        "data_collisions": 0,
+        "fig_w_pt": round(fig_w_pt, 1),
+        "fig_h_pt": round(fig_h_pt, 1),
+    }
 
 
 def _pdf_print_dimensions_pt(pdf_path: Path) -> tuple[float, float]:
@@ -200,130 +447,174 @@ def _heun_solve(problem: InitialValueProblem, step: float) -> tuple[list[float],
 # Figure I.1: Motivation, Tank/Cooling, Nonlinear Pendulum, C01 Multi-Scale
 # ---------------------------------------------------------------------------
 def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
-    # Panel A: Newton cooling T'(t) = -k*(T - T_amb)
-    k_cool = 0.25
+    # Panel A: Newton cooling sensor matching Ch. I.1 Level D (T0=60 C, Tamb=20 C, tau=2 s)
+    tau_sec = 2.0
     t_amb = 20.0
-    t0_temp = 90.0
+    t0_temp = 60.0
     cooling_ivp = InitialValueProblem(
-        lambda _t, y: (-k_cool * (y[0] - t_amb),),
+        lambda _t, y: (-(y[0] - t_amb) / tau_sec,),
         0.0,
         (t0_temp,),
-        10.0,
-        name="newton-cooling",
+        4.0,
+        name="newton-cooling-sensor",
         autonomous=True,
     )
-    res_euler_1 = euler(cooling_ivp, 1.0)
-    res_euler_2 = euler(cooling_ivp, 2.5)
+    res_euler_05 = euler(cooling_ivp, 0.5)
+    res_euler_10 = euler(cooling_ivp, 1.0)
     res_rk4 = rk4(cooling_ivp, 0.5)
-    t_fine = np.linspace(0.0, 10.0, 200)
-    t_exact = t_amb + (t0_temp - t_amb) * np.exp(-k_cool * t_fine)
+    t_fine = np.linspace(0.0, 4.0, 200)
+    t_exact = t_amb + (t0_temp - t_amb) * np.exp(-t_fine / tau_sec)
 
-    ax_a.plot(t_fine, t_exact, color=PALETTE["ink"], lw=1.8, label="Exakt")
+    ax_a.plot(t_fine, t_exact, color=PALETTE["ink"], lw=1.8, label="Exakt (Modell)")
     ax_a.plot(
         res_rk4.times,
         [s[0] for s in res_rk4.states],
         "o",
-        ms=3.2,
+        ms=3.4,
         color=PALETTE["green"],
-        label="RK4 ($h=0{,}5$ min)",
+        label="RK4 ($\\Delta t = 0{,}5$ s)",
     )
     ax_a.plot(
-        res_euler_1.times,
-        [s[0] for s in res_euler_1.states],
+        res_euler_05.times,
+        [s[0] for s in res_euler_05.states],
         "s--",
         ms=3.5,
         lw=1.3,
         color=PALETTE["blue"],
-        label="Euler ($h=1{,}0$ min)",
+        label="Euler ($\\Delta t = 0{,}5$ s)",
     )
     ax_a.plot(
-        res_euler_2.times,
-        [s[0] for s in res_euler_2.states],
+        res_euler_10.times,
+        [s[0] for s in res_euler_10.states],
         "^:",
         ms=4.2,
         lw=1.4,
         color=PALETTE["orange"],
-        label="Euler ($h=2{,}5$ min)",
+        label="Euler ($\\Delta t = 1{,}0$ s)",
     )
-    ax_a.set_title("Abk\u00fchlung: Schrittfehler", fontsize=9.2)
-    ax_a.set_xlabel("Zeit $t$ [min]")
+    ax_a.set_title("Abk\u00fchlsensor: Schrittfehler", fontsize=9.0)
+    ax_a.set_xlabel("Zeit $t$ [s]")
     ax_a.set_ylabel("Temperatur $T$ [\u00b0C]")
-    ax_a.set_xlim(0.0, 10.0)
-    ax_a.set_ylim(15.0, 95.0)
-    ax_a.legend(loc="upper right", fontsize=7.4)
+    ax_a.set_xlim(0.0, 4.0)
+    ax_a.set_ylim(18.0, 64.0)
+    _place_external_legend(ax_a, ncol=2, fontsize=6.9, y_anchor=-0.34)
     format_de_axis(ax_a)
 
-    # Panel B: Nonlinear vs linearized pendulum (phi0 = 120 deg)
+    # Panel B: 1 m pendulum model comparison (phi0 = 5 deg vs 60 deg vs small-angle)
     g_acc = 9.81
     length = 1.0
     omega0 = math.sqrt(g_acc / length)
-    phi0 = math.radians(120.0)
-    pend_ivp = InitialValueProblem(
+    t_pend_end = 4.5
+    t_lin = np.linspace(0.0, t_pend_end, 300)
+    phi_lin_norm = np.cos(omega0 * t_lin)
+
+    pend_5 = InitialValueProblem(
         lambda _t, y: (y[1], -(g_acc / length) * math.sin(y[0])),
         0.0,
-        (phi0, 0.0),
-        6.0,
-        name="nonlinear-pendulum",
+        (math.radians(5.0), 0.0),
+        t_pend_end,
+        name="pendulum-5deg",
         autonomous=True,
     )
-    res_pend = rk45(pend_ivp, rtol=1e-9, atol=1e-11, max_step=0.02)
-    t_pend = np.array(res_pend.times)
-    phi_nl_deg = np.degrees([s[0] for s in res_pend.states])
-    phi_lin_deg = np.degrees(phi0 * np.cos(omega0 * t_pend))
+    pend_60 = InitialValueProblem(
+        lambda _t, y: (y[1], -(g_acc / length) * math.sin(y[0])),
+        0.0,
+        (math.radians(60.0), 0.0),
+        t_pend_end,
+        name="pendulum-60deg",
+        autonomous=True,
+    )
+    res_p5 = rk45(pend_5, rtol=1e-9, atol=1e-11, max_step=0.02)
+    res_p60 = rk45(pend_60, rtol=1e-9, atol=1e-11, max_step=0.02)
 
     ax_b.plot(
-        t_pend,
-        phi_nl_deg,
-        color=PALETTE["blue"],
-        lw=1.75,
-        label="Nichtlinear (RK45)",
+        t_lin,
+        phi_lin_norm,
+        "--",
+        color=PALETTE["ink"],
+        lw=1.5,
+        label="Kleinwinkel ($T_0 \\approx 2{,}006$ s)",
     )
     ax_b.plot(
-        t_pend,
-        phi_lin_deg,
-        "--",
+        np.array(res_p5.times),
+        np.array([s[0] for s in res_p5.states]) / math.radians(5.0),
+        color=PALETTE["green"],
+        lw=1.45,
+        label="NL $5^\\circ$ ($T \\approx 2{,}007$ s)",
+    )
+    ax_b.plot(
+        np.array(res_p60.times),
+        np.array([s[0] for s in res_p60.states]) / math.radians(60.0),
         color=PALETTE["orange"],
-        lw=1.5,
-        label="Linearisiert ($\\sin\\varphi \\approx \\varphi$)",
+        lw=1.8,
+        label="NL $60^\\circ$ ($T \\approx 2{,}153$ s)",
     )
     ax_b.axhline(0.0, color=PALETTE["slate"], lw=0.7, alpha=0.6)
-    ax_b.set_title("Pendel ($\\varphi_0 = 120^\\circ$)", fontsize=9.2)
+    ax_b.set_title("Pendel ($\\ell=1$ m): Modellfehler", fontsize=9.0)
     ax_b.set_xlabel("Zeit $t$ [s]")
-    ax_b.set_ylabel("Auslenkung $\\varphi$ [\u00b0]")
-    ax_b.set_xlim(0.0, 6.0)
-    ax_b.set_ylim(-140.0, 175.0)
-    ax_b.legend(loc="upper right", ncol=2, fontsize=6.9)
+    ax_b.set_ylabel("Normierte Auslenkung $\\varphi/\\varphi_0$ [-]")
+    ax_b.set_xlim(0.0, t_pend_end)
+    ax_b.set_ylim(-1.18, 1.18)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.8, y_anchor=-0.34)
     format_de_axis(ax_b)
 
-    # Panel C: ARGESIM C01 multi-scale lithium cluster dynamics
+    # Panel C: ARGESIM C01 multi-scale lithium cluster dynamics (dimensionless s)
     res_c01 = solve_c01("rk45")
     t_c01 = np.array(res_c01.times)
     r_vals = np.array([s[0] for s in res_c01.states])
     m_vals = np.array([s[1] for s in res_c01.states])
     f_vals = np.array([s[2] for s in res_c01.states])
 
-    ax_c.semilogy(t_c01, r_vals, color=PALETTE["blue"], lw=1.7, label="$r(t)$ (R-Zentren)")
-    ax_c.semilogy(t_c01, m_vals, color=PALETTE["green"], lw=1.7, label="$m(t)$ (M-Zentren)")
+    ax_c.semilogy(t_c01, r_vals, color=PALETTE["blue"], lw=1.7, label="$r(s)$ (R-Zentren)")
+    ax_c.semilogy(t_c01, m_vals, color=PALETTE["green"], lw=1.7, label="$m(s)$ (M-Zentren)")
     ax_c.semilogy(
         t_c01,
         np.maximum(f_vals, 1e-4),
         color=PALETTE["orange"],
         lw=1.7,
-        label="$f(t)$ (F-Zentren, steifer Abfall)",
+        label="$f(s)$ (F-Zentren)",
     )
     ax_c.set_title("Mehrskalen-Dynamik am Beispiel ARGESIM C01 (Lithium-Cluster)", fontsize=9.5)
-    ax_c.set_xlabel("Dimensionslose Zeit $t$ [-]")
+    ax_c.set_xlabel("Dimensionslose Zeit $s$ [-]")
     ax_c.set_ylabel("Konzentration [-]")
     ax_c.set_xlim(0.0, 10.0)
     ax_c.set_ylim(3e-3, 6.0e2)
-    ax_c.legend(loc="upper right", ncol=3, fontsize=7.6)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.4, y_anchor=-0.31)
     format_de_axis(ax_c, axis="x")
+
+    # Early-time inset using actual RK45 samples in [0, 0.005] showing fast f(s) decay
+    mask_early = t_c01 <= 0.005
+    if int(np.sum(mask_early)) >= 5:
+        ax_ins = ax_c.inset_axes([0.50, 0.29, 0.47, 0.23])
+        ax_ins.patch.set_facecolor("white")
+        ax_ins.patch.set_alpha(1.0)
+        ax_ins.set_zorder(6)
+        ax_ins.plot(t_c01[mask_early] * 1e3, f_vals[mask_early], color=PALETTE["orange"], lw=1.5)
+        ax_ins.text(
+            0.96,
+            0.92,
+            "Fr\u00fchtransiente $f(s)$ ($s \\leq 5\\cdot 10^{-3}$)",
+            transform=ax_ins.transAxes,
+            fontsize=6.5,
+            fontweight="bold",
+            color=PALETTE["navy"],
+            ha="right",
+            va="top",
+            url="ignore_data_check",
+        )
+        ax_ins.set_xlabel("$s$ [$10^{-3}$]", fontsize=6.5, labelpad=1.2)
+        ax_ins.set_ylabel("$f(s)$", fontsize=6.5, labelpad=1.2)
+        ax_ins.set_xlim(0.0, 5.0)
+        ax_ins.set_ylim(0.0, 12.6)
+        ax_ins.tick_params(labelsize=6.3)
+        format_de_axis(ax_ins)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_01_motivation_tank_pendulum"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -344,11 +635,13 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
         description="Abkuehlung, nichtlineares Pendel und C01 Mehrskalendynamik",
     )
     summary = {
-        "cooling_euler_h1_at_4": round(res_euler_1.states[4][0], 4),
-        "cooling_rk4_at_4": round(res_rk4.states[8][0], 4),
-        "cooling_exact_at_4": round(t_amb + (t0_temp - t_amb) * math.exp(-k_cool * 4.0), 4),
-        "pendulum_rk45_steps": res_pend.stats.accepted_steps,
+        "cooling_euler_h05_at_1": round(res_euler_05.states[2][0], 4),
+        "cooling_rk4_at_1": round(res_rk4.states[2][0], 6),
+        "cooling_exact_at_1": round(t_amb + (t0_temp - t_amb) * math.exp(-1.0 / tau_sec), 6),
+        "pendulum_5_steps": res_p5.stats.accepted_steps,
+        "pendulum_60_steps": res_p60.stats.accepted_steps,
         "c01_final_state": [round(v, 5) for v in res_c01.final_state],
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -357,7 +650,7 @@ def build_fig_01() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.2: Balance Laws & Recurring Leitbeispiele (LB-01, LB-02, LB-03)
 # ---------------------------------------------------------------------------
 def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Panel A: LB-01 Spring-mass-damper energy balance
     m_mass, c_damp, k_spring = 2.0, 1.5, 8.0
@@ -385,8 +678,8 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_xlabel("Zeit $t$ [s]")
     ax_a.set_ylabel("Energie $E$ [J]")
     ax_a.set_xlim(0.0, 8.0)
-    ax_a.set_ylim(-0.1, 4.6)
-    ax_a.legend(loc="center right", ncol=2, fontsize=7.2)
+    ax_a.set_ylim(-0.1, 4.4)
+    _place_external_legend(ax_a, ncol=4, fontsize=7.0, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: LB-02 Electrical RLC circuit damping regimes
@@ -421,46 +714,49 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_ylabel("Kondensatorspannung $u_C$ [V]")
     ax_b.set_xlim(0.0, 40.0)
     ax_b.set_ylim(-6.5, 11.2)
-    ax_b.legend(loc="upper right", fontsize=7.1)
+    _place_external_legend(ax_b, ncol=1, fontsize=6.9, y_anchor=-0.34)
     format_de_axis(ax_b)
 
-    # Panel C: LB-03 Chemical reaction balance (C01 loss-rate comparison)
+    # Panel C: LB-03 Chemical reaction balance (radiation-off C01 decay without bogus t=0 marker)
     res_default = solve_c01("rk45")
-    steady = c01_task_c()
     t_c = np.array(res_default.times)
     r_c = np.array([s[0] for s in res_default.states])
     m_c = np.array([s[1] for s in res_default.states])
-    total_li = 3.0 * r_c + 2.0 * m_c + np.array([s[2] for s in res_default.states])
+    f_c = np.array([s[2] for s in res_default.states])
+    total_li = 3.0 * r_c + 2.0 * m_c + f_c
 
-    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(t)$ (R-Zentren, 3-atomig)")
-    ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\cdot m(t)$ (Dimere)")
+    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(s)$ (3-atomig)")
+    ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\,m(s)$ (Dimere)")
+    ax_c.plot(t_c, 10.0 * f_c, color=PALETTE["orange"], lw=1.6, ls="-.", label="$10\\,f(s) \\to 0$")
     ax_c.plot(
         t_c,
         total_li,
         color=PALETTE["ink"],
         ls="--",
         lw=1.5,
-        label="Bilanzsumme $3r + 2m + f$",
+        label="$3r + 2m + f$ (ohne Bestr.)",
     )
-    ax_c.scatter(
-        [0.0],
-        [steady["bombardment"][2]],
-        color=PALETTE["orange"],
-        s=30,
-        zorder=5,
-        label="Gleichgewicht mit Strahlung: $f^* = 10$ (ohne: $f^* = 0$)",
+    ax_c.axhline(
+        0.0,
+        color=PALETTE["slate"],
+        ls=":",
+        lw=1.4,
+        zorder=2,
+        label="Stat. Gleichgewicht ($P=0$): $0$",
     )
-    ax_c.set_title("LB-03: Stoffmengenbilanz im Lithium-Cluster (ARGESIM C01)", fontsize=9.5)
-    ax_c.set_xlabel("Zeit $t$ [-]")
+    ax_c.scatter([10.0], [0.0], color=PALETTE["slate"], marker="D", s=26, zorder=5, clip_on=False)
+    ax_c.set_title("LB-03: Stoffmengenbilanz im Lithium-Cluster ohne Bestrahlung (ARGESIM C01)", fontsize=9.5)
+    ax_c.set_xlabel("Dimensionslose Zeit $s$ [-]")
     ax_c.set_ylabel("Teilchenzahl / skalierte Gr\u00f6\u00dfe [-]")
     ax_c.set_xlim(0.0, 10.0)
-    ax_c.set_ylim(0.0, 315.0)
-    ax_c.legend(loc="upper right", ncol=2, fontsize=7.4)
+    ax_c.set_ylim(-6.0, 315.0)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.0, y_anchor=-0.31)
     format_de_axis(ax_c)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_02_balance_leitbeispiele"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -486,6 +782,7 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
         **rlc_peaks,
         "c01_total_li_t0": round(float(total_li[0]), 4),
         "c01_total_li_t10": round(float(total_li[-1]), 4),
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -494,7 +791,7 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.3: Numerical Foundations (Roundoff/Truncation, Cancellation, Aliasing)
 # ---------------------------------------------------------------------------
 def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Panel A: Finite-difference U-curve at x=1.0 for sin(x)
     x0 = 1.0
@@ -514,7 +811,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_ylabel("Absoluter Fehler [-]")
     ax_a.set_xlim(1e-15, 1e-1)
     ax_a.set_ylim(1e-13, 1e0)
-    ax_a.legend(loc="lower left", fontsize=7.0)
+    _place_external_legend(ax_a, ncol=2, fontsize=6.9, y_anchor=-0.34)
 
     # Panel B: Catastrophic cancellation 1 - cos(x) vs 2*sin^2(x/2)
     xs = np.logspace(-9, -1, 81)
@@ -540,7 +837,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_ylabel("Relativer Fehler [-]")
     ax_b.set_xlim(1e-9, 1e-1)
     ax_b.set_ylim(1e-17, 5.0)
-    ax_b.legend(loc="lower left", fontsize=7.2)
+    _place_external_legend(ax_b, ncol=1, fontsize=7.0, y_anchor=-0.34)
 
     # Panel C: Sampling and aliasing (9 Hz signal sampled at 10 Hz -> -1 Hz alias)
     f_sig = 9.0
@@ -566,19 +863,22 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
         color=PALETTE["navy"],
         s=36,
         zorder=5,
+        clip_on=False,
         label="Abtastpunkte ($f_{\\mathrm{s}} = 10$ Hz $< 2f$)",
     )
     ax_c.set_title("Abtasttheorem nach Nyquist-Shannon: Aliasing-Effekt", fontsize=9.5)
     ax_c.set_xlabel("Zeit $t$ [s]")
     ax_c.set_ylabel("Amplitude $y$ [-]")
-    ax_c.set_xlim(0.0, 1.0)
-    ax_c.set_ylim(-1.25, 1.55)
-    ax_c.legend(loc="upper right", ncol=3, fontsize=7.4)
+    ax_c.set_xlim(-0.03, 1.03)
+    ax_c.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax_c.set_ylim(-1.25, 1.25)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.2, y_anchor=-0.31)
     format_de_axis(ax_c)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_03_numerics_foundations"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -603,6 +903,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
         "fd_cen_opt_h": float(hs[min_cen_idx]),
         "fd_cen_min_err": float(err_cen[min_cen_idx]),
         "cancel_naive_err_1e7": float(rel_naive[int(np.argmin(np.abs(xs - 1e-7)))]),
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -611,7 +912,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.4: State Space, Phase Portraits & Linearization Limits
 # ---------------------------------------------------------------------------
 def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Panel A: Phase portrait of damped oscillator (spiral vs node)
     m_mass, k_spring = 2.0, 8.0
@@ -624,9 +925,10 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
         vg,
         u_vec / norm_vec,
         v_vec / norm_vec,
-        color=PALETTE["grid"],
+        color=PALETTE["slate"],
+        alpha=0.58,
         scale=22,
-        width=0.004,
+        width=0.0046,
     )
     for c_val, col, label in (
         (0.8, PALETTE["blue"], "Strudel ($c=0{,}8$, $\\lambda_{1,2}=-0{,}2\\pm 1{,}99\\mathrm{i}$)"),
@@ -650,11 +952,11 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
         )
     ax_a.scatter([0.0], [0.0], color=PALETTE["ink"], s=25, zorder=5)
     ax_a.set_title("Strudel vs. Knoten", fontsize=9.2)
-    ax_a.set_xlabel("Auslenkung $x$ [m]")
+    ax_a.set_xlabel("Auslenkung $q$ [m]")
     ax_a.set_ylabel("Geschwindigkeit $v$ [m/s]")
     ax_a.set_xlim(-1.35, 1.35)
-    ax_a.set_ylim(-2.7, 3.6)
-    ax_a.legend(loc="upper left", fontsize=6.7)
+    ax_a.set_ylim(-2.7, 2.7)
+    _place_external_legend(ax_a, ncol=1, fontsize=6.7, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: Nonlinear pendulum phase portrait with separatrix
@@ -672,12 +974,14 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
     )
     ax_b.plot(np.degrees(phi_grid), -sep, color=PALETTE["orange"], lw=1.6, ls="--")
 
-    for idx, (phi_init, v_init) in enumerate(((0.9, 0.0), (2.2, 0.0), (-4.4, 7.2), (4.4, -7.2))):
+    for idx, (phi_init, v_init, t_end) in enumerate(
+        ((0.9, 0.0, 2.13), (2.2, 0.0, 2.89), (-4.4, 7.2, 2.4), (4.4, -7.2, 2.4))
+    ):
         ivp = InitialValueProblem(
             lambda _t, s: (s[1], -(g_acc / length) * math.sin(s[0])),
             0.0,
             (phi_init, v_init),
-            2.4,
+            t_end,
             name="pend-phase",
             autonomous=True,
         )
@@ -697,8 +1001,8 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_xlabel("Winkel $\\varphi$ [\u00b0]")
     ax_b.set_ylabel("Winkelgeschw. $\\dot{\\varphi}$ [rad/s]")
     ax_b.set_xlim(-250.0, 250.0)
-    ax_b.set_ylim(-9.0, 12.6)
-    ax_b.legend(loc="upper center", ncol=2, fontsize=6.8)
+    ax_b.set_ylim(-9.0, 9.0)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.7, y_anchor=-0.34)
     format_de_axis(ax_b)
 
     # Panel C: Divergence between nonlinear and linearized pendulum over initial angles
@@ -734,13 +1038,14 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_xlabel("Zeit $t$ [s]")
     ax_c.set_ylabel("Abweichung [\u00b0]")
     ax_c.set_xlim(0.0, 6.0)
-    ax_c.set_ylim(1e-3, 3.0e3)
-    ax_c.legend(loc="upper center", ncol=3, fontsize=7.4)
+    ax_c.set_ylim(1e-3, 1.5e3)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.2, y_anchor=-0.31)
     format_de_axis(ax_c, axis="x")
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_04_state_space_phase"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -757,6 +1062,7 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
         title="Zustandsraum und Phasenportraets",
         description="Strudel/Knoten, Pendel-Separatrix und Linearisierungsabweichung",
     )
+    final_diffs["layout"] = layout_report  # type: ignore[assignment]
     return meta, final_diffs
 
 
@@ -764,7 +1070,7 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.5: Explicit One-Step ODE Solvers & Convergence Orders
 # ---------------------------------------------------------------------------
 def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Exact ODE matching Ch. I.5 Level D: y' = -2*y, y(0)=1 -> y(t) = exp(-2*t)
     def exact_y(t: float) -> float:
@@ -814,12 +1120,12 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
         color=PALETTE["blue"],
         label="RK4 ($p=4$)",
     )
-    ax_a.set_title("Grobschritt ($h = 0{,}25$)", fontsize=9.2)
-    ax_a.set_xlabel("Zeit $t$ [-]")
+    ax_a.set_title("Grobschritt ($h = 0{,}25$ s)", fontsize=9.2)
+    ax_a.set_xlabel("Zeit $t$ [s]")
     ax_a.set_ylabel("Zustand $y(t)$ [-]")
     ax_a.set_xlim(0.0, t_end)
     ax_a.set_ylim(0.0, 1.08)
-    ax_a.legend(loc="upper right", ncol=2, fontsize=6.9)
+    _place_external_legend(ax_a, ncol=2, fontsize=6.9, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: Empirical convergence order (log-log error vs h)
@@ -848,11 +1154,11 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.loglog(h_arr, 0.35 * h_arr, ":", color=PALETTE["orange"], lw=1.0, alpha=0.8)
     ax_b.loglog(h_arr, 0.45 * h_arr**2, ":", color=PALETTE["green"], lw=1.0, alpha=0.8)
     ax_b.loglog(h_arr, 0.25 * h_arr**4, ":", color=PALETTE["blue"], lw=1.0, alpha=0.8)
-    ax_b.set_title("Konvergenzordnung ($t = 1{,}0$)", fontsize=9.2)
-    ax_b.set_xlabel("Schrittweite $h$ [-]")
+    ax_b.set_title("Konvergenzordnung ($t = 1{,}0$ s)", fontsize=9.2)
+    ax_b.set_xlabel("Schrittweite $h$ [s]")
     ax_b.set_ylabel("Globaler Fehler $|e(1{,}0)|$ [-]")
     ax_b.set_ylim(1e-14, 1.0)
-    ax_b.legend(loc="lower right", fontsize=7.0)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.9, y_anchor=-0.34)
 
     # Panel C: Work-precision diagram (error vs RHS evaluations)
     ax_c.loglog(evals_eu, err_eu, "s-", color=PALETTE["orange"], lw=1.65, label="Euler ($1$ Ausw./Schritt)")
@@ -862,7 +1168,7 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_xlabel("Anzahl Funktionsauswertungen (RHS) [-]")
     ax_c.set_ylabel("Globaler Endfehler $|e(1{,}0)|$ [-]")
     ax_c.set_ylim(1e-15, 1.0)
-    ax_c.legend(loc="lower left", ncol=3, fontsize=7.4)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.2, y_anchor=-0.31)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
@@ -871,6 +1177,7 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
     slope_rk = math.log(err_rk[1] / err_rk[5]) / math.log(hs[1] / hs[5])
 
     fig_id = "fig_I_05_explicit_ode_convergence"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -893,6 +1200,202 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
         "observed_slope_rk4": round(slope_rk, 3),
         "err_euler_h04": round(err_eu[0], 6),
         "err_rk4_h04": round(err_rk[0], 7),
+        "layout": layout_report,
+    }
+    return meta, summary
+
+
+# ---------------------------------------------------------------------------
+# Figure I.5b: Normalized Phase Circle, Tangent Euler Step & Energy Drift
+# ---------------------------------------------------------------------------
+def build_fig_05b() -> tuple[FigureMetadata, dict[str, Any]]:
+    width_in, height_in = apply_book_style(width_frac=1.0, aspect=0.66)
+    matplotlib.rcParams["axes.labelpad"] = 5.5
+    fig = plt.figure(figsize=(width_in, height_in), constrained_layout=True)
+    fig.set_constrained_layout_pads(w_pad=0.06, h_pad=0.06, hspace=0.10, wspace=0.08)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25])
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+
+    # Panel A: Normalized phase plane unit circle and outward Euler steps
+    theta = np.linspace(0.0, 2.0 * np.pi, 400)
+    ax_a.plot(
+        np.cos(theta),
+        np.sin(theta),
+        color=PALETTE["ink"],
+        lw=1.7,
+        label="Exakt ($\\xi^2 + \\eta^2 = 1$)",
+    )
+    ax_a.axhline(0.0, color=PALETTE["slate"], lw=0.6, alpha=0.5)
+    ax_a.axvline(0.0, color=PALETTE["slate"], lw=0.6, alpha=0.5)
+
+    hw = 0.45
+    z_pts = [(1.0, 0.0)]
+    for _ in range(5):
+        qh, vh = z_pts[-1]
+        z_pts.append((qh + hw * vh, vh - hw * qh))
+    z_arr = np.array(z_pts)
+    ax_a.plot(
+        z_arr[:, 0],
+        z_arr[:, 1],
+        "o-",
+        ms=4.0,
+        lw=1.4,
+        color=PALETTE["orange"],
+        label="Euler ($h\\omega = 0{,}45$)",
+    )
+    # Highlight the first orthogonal step triangle (0,0) -> (1,0) -> (1,-hw)
+    ax_a.plot([0.0, 1.0], [0.0, 0.0], color=PALETTE["blue"], lw=1.4)
+    ax_a.plot([0.0, 1.0], [0.0, -hw], "--", color=PALETTE["blue"], lw=1.2)
+    sq = 0.09
+    ax_a.plot([1.0 - sq, 1.0 - sq, 1.0], [0.0, -sq, -sq], color=PALETTE["blue"], lw=1.0)
+    ax_a.text(0.45, 0.14, "$\\mathbf{w}_0$", color=PALETTE["blue"], fontsize=8.0, ha="center")
+    ax_a.text(1.12, -0.22, "$h\\omega$", color=PALETTE["orange"], fontsize=8.0, va="center")
+    ax_a.text(
+        1.05,
+        -1.22,
+        "$\\sqrt{1+(h\\omega)^2}$",
+        color=PALETTE["blue"],
+        fontsize=7.3,
+        ha="left",
+        va="top",
+    )
+    ax_a.annotate(
+        "",
+        xy=(0.50, -0.50 * hw),
+        xycoords="data",
+        xytext=(1.05, -1.20),
+        textcoords="data",
+        arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.9},
+    )
+
+    ax_a.set_aspect("equal", adjustable="box")
+    ax_a.set_xlim(-1.45, 2.05)
+    ax_a.set_ylim(-1.65, 1.55)
+    ax_a.set_title("Normierter Phasenraum", fontsize=9.0)
+    ax_a.set_xlabel("Normierte Auslenkung $\\xi$ [-]")
+    ax_a.set_ylabel("Normierte Geschw. $\\eta$ [-]")
+    _place_external_legend(ax_a, ncol=1, fontsize=7.0, y_anchor=-0.31)
+    format_de_axis(ax_a)
+
+    # Panel B: Undamped LB-01 energy ratio E(t)/E0 over [0, 10 s]
+    k_val, m_val = 8.0, 2.0
+    q0, v0 = 0.25, 0.0
+    e0 = 0.5 * k_val * q0**2
+    lb01_ivp = InitialValueProblem(
+        lambda _t, s: (s[1], -(k_val / m_val) * s[0]),
+        0.0,
+        (q0, v0),
+        10.0,
+        name="lb01-undamped-energy",
+        autonomous=True,
+    )
+    r_eu05 = euler(lb01_ivp, 0.05)
+    r_eu01 = euler(lb01_ivp, 0.01)
+    r_rk4 = rk4(lb01_ivp, 0.05)
+    r_rk45_coarse = rk45(lb01_ivp, rtol=1e-4, atol=1e-7)
+
+    def _energy_ratio(res):
+        return np.array(
+            [(0.5 * k_val * s[0] ** 2 + 0.5 * m_val * s[1] ** 2) / e0 for s in res.states]
+        )
+
+    e_eu05 = _energy_ratio(r_eu05)
+    e_eu01 = _energy_ratio(r_eu01)
+    e_rk4 = _energy_ratio(r_rk4)
+    e_rk45c = _energy_ratio(r_rk45_coarse)
+
+    ax_b.axhline(1.0, color=PALETTE["ink"], lw=1.5, label="Exakt ($E/E_0 = 1$)")
+    ax_b.plot(r_eu05.times, e_eu05, color=PALETTE["orange"], lw=1.7, label="Euler ($h=0{,}05$ s)")
+    ax_b.plot(
+        r_eu01.times,
+        e_eu01,
+        "--",
+        color=PALETTE["blue"],
+        lw=1.6,
+        label="Euler ($h=0{,}01$ s)",
+    )
+    ax_b.plot(
+        r_rk4.times,
+        e_rk4,
+        ":",
+        color=PALETTE["green"],
+        lw=1.7,
+        label="RK4 ($h=0{,}05$ s, $-0{,}0003\\%$)",
+    )
+    ax_b.plot(
+        r_rk45_coarse.times,
+        e_rk45c,
+        "-.",
+        color=PALETTE["purple"],
+        lw=1.3,
+        label="RK45 ($\\mathrm{rtol}=10^{-4}$, $-0{,}04\\%$)",
+    )
+    ax_b.axvline(1.0, color=PALETTE["slate"], ls="--", lw=1.0, alpha=0.8)
+    ax_b.text(
+        1.85,
+        6.8,
+        "Intervall $[0, 1$ s$]$:\n$E \\to E_0$ f\u00fcr $h \\to 0$",
+        fontsize=7.0,
+        color=PALETTE["slate"],
+        va="center",
+        ha="left",
+        bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": PALETTE["grid"], "lw": 0.8},
+    )
+    ax_b.annotate(
+        "",
+        xy=(1.02, 6.8),
+        xytext=(1.82, 6.8),
+        arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.9},
+    )
+    ax_b.text(
+        2.5,
+        4.6,
+        "Langzeitdrift\nf\u00fcr festes $h > 0$",
+        fontsize=7.1,
+        color=PALETTE["orange"],
+        ha="left",
+        va="center",
+    )
+    ax_b.set_title("Konvergenz vs. Langzeitdrift (LB-01)", fontsize=9.0)
+    ax_b.set_xlabel("Zeit $t$ [s]")
+    ax_b.set_ylabel("Normierte Energie $E(t)/E_0$ [-]")
+    ax_b.set_xlim(0.0, 10.0)
+    ax_b.set_ylim(0.5, 8.2)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.7, y_anchor=-0.31)
+    format_de_axis(ax_b)
+
+    for ax, lbl, x_title in ((ax_a, "A", 0.12), (ax_b, "B", 0.09)):
+        title_text = ax.get_title()
+        if title_text:
+            ax.set_title("")
+            ax.set_title(title_text, loc="left", x=x_title, fontsize=9.2, pad=6.0)
+        label_panels([ax], lbl, x=0.0, y=1.03, ha="left")
+
+    fig_id = "fig_I_05b_euler_phase_energy"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
+    save_figure(
+        fig,
+        fig_id,
+        BAND1_DIR,
+        title="Euler-Phasenkreis und Energiedrift",
+        description="Normierter Phasenraum und Langzeit-Energiewachstum am Federwagen LB-01",
+    )
+    meta = FigureMetadata(
+        figure_id=fig_id,
+        traceability_id="m5:fig:I_05b",
+        chapter="I.5",
+        solver_id="euler+rk4+rk45",
+        input_data_paths="argesim_benchmarks/solvers/explicit.py",
+        title="Phasenkreis und Energiedrift",
+        description="Normierter Phasenraum, Tangentenfehler und Langzeitdrift",
+    )
+    summary = {
+        "euler_h005_ratio_10s": round(float(e_eu05[-1]), 6),
+        "euler_h001_ratio_10s": round(float(e_eu01[-1]), 6),
+        "rk4_h005_ratio_10s": round(float(e_rk4[-1]), 8),
+        "rk45_coarse_ratio_10s": round(float(e_rk45c[-1]), 8),
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -901,7 +1404,7 @@ def build_fig_05() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.6: Adaptive Runge-Kutta Methods (BS3(2) & DP5(4) on Kepler Orbit)
 # ---------------------------------------------------------------------------
 def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     ecc = 0.65
     y0_kep = (1.0 - ecc, 0.0, 0.0, math.sqrt((1.0 + ecc) / (1.0 - ecc)))
@@ -932,7 +1435,7 @@ def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_ylabel("Schrittweite $h_k$ [-]")
     ax_a.set_xlim(0.0, t_period)
     ax_a.set_ylim(5e-3, 1.0)
-    ax_a.legend(loc="lower center", fontsize=7.4)
+    _place_external_legend(ax_a, ncol=2, fontsize=7.0, y_anchor=-0.34)
     format_de_axis(ax_a, axis="x")
 
     # Panel B: Orbit in configuration space showing adaptive sample placement
@@ -952,9 +1455,9 @@ def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_xlabel("Koordinate $q_x$ [-]")
     ax_b.set_ylabel("Koordinate $q_y$ [-]")
     ax_b.set_xlim(-1.95, 0.65)
-    ax_b.set_ylim(-1.05, 1.55)
+    ax_b.set_ylim(-1.05, 1.05)
     ax_b.set_aspect("equal", adjustable="box")
-    ax_b.legend(loc="upper left", ncol=2, fontsize=6.6)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.7, y_anchor=-0.34)
     format_de_axis(ax_b)
 
     # Panel C: Work-precision comparison (rk4 fixed vs rk23 vs rk45)
@@ -985,11 +1488,12 @@ def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_xlabel("Anzahl RHS-Auswertungen [-]")
     ax_c.set_ylabel("Endfehler $\\|y(2\\pi) - y(0)\\|_2$ [-]")
     ax_c.set_ylim(1e-10, 5.0)
-    ax_c.legend(loc="lower left", ncol=3, fontsize=7.3)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.2, y_anchor=-0.31)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_06_adaptive_rk"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -1015,6 +1519,7 @@ def build_fig_06() -> tuple[FigureMetadata, dict[str, Any]]:
         "rk45_accepted_1e5": res_rk45.stats.accepted_steps,
         "rk45_rejected_1e5": res_rk45.stats.rejected_steps,
         "rk45_h_ratio": round(float(np.max(h_45) / np.min(h_45)), 2),
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -1040,11 +1545,12 @@ def _esdirk32_amp(z: np.ndarray) -> np.ndarray:
 
 
 def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Panel A: Stability regions in complex plane z = h*lambda
-    re = np.linspace(-4.2, 4.4, 400)
-    im = np.linspace(-3.2, 3.2, 320)
+    # Fine grid preserves genuine disconnected ESDIRK32 stability island around Re(z) ~ 1.5
+    re = np.linspace(-4.2, 4.4, 640)
+    im = np.linspace(-3.2, 3.2, 480)
     rr, ii = np.meshgrid(re, im)
     zz = rr + 1j * ii
 
@@ -1062,21 +1568,30 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.plot([], [], color=PALETTE["orange"], ls="--", lw=1.6, label="Expl. Euler")
     ax_a.plot([], [], color=PALETTE["blue"], lw=1.6, label="RK4")
     ax_a.plot([], [], color=PALETTE["green"], lw=1.6, label="ESDIRK32 (L-stabil)")
-    ax_a.axhline(0.0, color=PALETTE["slate"], lw=0.7)
-    ax_a.axvline(0.0, color=PALETTE["slate"], lw=0.7)
+    ax_a.axhline(0.0, color=PALETTE["slate"], lw=0.7, alpha=0.6)
+    ax_a.axvline(0.0, color=PALETTE["slate"], lw=0.7, alpha=0.6)
+    ax_a.text(
+        2.10,
+        -1.65,
+        "Nullstellen-Insel\n$|R(z)| \\leq 1$\n($\\mathrm{Re}(z) \\approx 1{,}5$)",
+        fontsize=7.3,
+        fontweight="bold",
+        color="#065F46",
+        ha="left",
+        va="center",
+    )
+    ax_a.annotate(
+        "",
+        xy=(1.50, -0.05),
+        xytext=(2.08, -1.25),
+        arrowprops={"arrowstyle": "->", "color": "#065F46", "lw": 1.1},
+    )
     ax_a.set_title("Stabilit\u00e4tsgebiete $|R(z)| \\leq 1$", fontsize=9.2)
     ax_a.set_xlabel("$\\mathrm{Re}(z) = \\mathrm{Re}(h\\lambda)$ [-]")
     ax_a.set_ylabel("$\\mathrm{Im}(z) = \\mathrm{Im}(h\\lambda)$ [-]")
     ax_a.set_xlim(-4.2, 4.4)
     ax_a.set_ylim(-3.2, 3.2)
-    ax_a.legend(
-        loc="upper right",
-        fontsize=6.3,
-        frameon=True,
-        facecolor="white",
-        framealpha=0.92,
-        edgecolor="none",
-    )
+    _place_external_legend(ax_a, ncol=3, fontsize=7.1, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: Stiff test ODE y' = -500*(y - cos(t)) - sin(t), y(0)=2
@@ -1124,7 +1639,7 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_ylabel("Zustand $y(t)$ [-]")
     ax_b.set_xlim(0.0, 50.0)
     ax_b.set_ylim(-1.15, 5.25)
-    ax_b.legend(loc="upper right", ncol=2, fontsize=6.0)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.7, y_anchor=-0.34)
     format_de_axis(ax_b)
 
     # Panel C: ARGESIM C01 stiffness comparison rk45 vs esdirk32 across rtol
@@ -1161,14 +1676,15 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
     )
     ax_c.set_title("Steifes System ARGESIM C01: Aufwand RK45 vs. ESDIRK32", fontsize=9.5)
     ax_c.set_xlabel("RHS-Auswertungen (inkl. FD-Jacobi) [-]")
-    ax_c.set_ylabel("Max. Endfehler bei $t=10$ [-]")
+    ax_c.set_ylabel("Max. Endfehler bei $s=10$ [-]")
     ax_c.set_xlim(4e2, 4e4)
     ax_c.set_ylim(1e-7, 1e-1)
-    ax_c.legend(loc="lower left", fontsize=7.4)
+    _place_external_legend(ax_c, ncol=2, fontsize=7.0, y_anchor=-0.31)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_07_stiffness_stability"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -1194,6 +1710,7 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
         "c01_esdirk32_evals_rtol_1e3": esd_evals[1],
         "c01_rk45_evals_rtol_1e6": rk45_evals[4],
         "c01_esdirk32_evals_rtol_1e6": esd_evals[4],
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -1202,7 +1719,7 @@ def build_fig_07() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.8: DAEs, Constraints, Drift & Symplectic RATTLE
 # ---------------------------------------------------------------------------
 def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     g_acc = 9.81
     length = 1.0
@@ -1262,21 +1779,24 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_ylabel("Positionsfehler [m]")
     ax_a.set_xlim(0.0, t_end)
     ax_a.set_ylim(5e-17, 2e1)
-    ax_a.legend(loc="center left", bbox_to_anchor=(0.02, 0.30), ncol=2, fontsize=6.7)
+    _place_external_legend(ax_a, ncol=2, fontsize=6.7, y_anchor=-0.34)
     format_de_axis(ax_a, axis="x")
 
     # Panel B: Energy drift relative to m*g*l (E0 = 0 J)
     e_scale = g_acc * length
+    rel_e_rk4 = e_rk4 / e_scale
+    rel_e_baum = e_baum / e_scale
+    rel_e_rat = e_rat / e_scale
     ax_b.plot(
         res_rk4.times,
-        e_rk4 / e_scale,
+        rel_e_rk4,
         color=PALETTE["blue"],
         lw=1.5,
-        label="Index-1 RK4 (Dissipation)",
+        label="Index-1 RK4 (Energiedrift)",
     )
     ax_b.plot(
         res_baum.times,
-        e_baum / e_scale,
+        rel_e_baum,
         color=PALETTE["amber"],
         lw=1.5,
         ls="--",
@@ -1284,18 +1804,19 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     )
     ax_b.plot(
         res_rattle.times,
-        e_rat / e_scale,
+        rel_e_rat,
         color=PALETTE["green"],
         lw=1.4,
-        label="RATTLE (keine sekul\u00e4re Drift)",
+        label="RATTLE (keine s\u00e4kulare Drift)",
     )
     ax_b.axhline(0.0, color=PALETTE["slate"], lw=0.7)
     ax_b.set_title("Energiedrift $(E-E_0)/(mgl)$", fontsize=9.2)
     ax_b.set_xlabel("Zeit $t$ [s]")
     ax_b.set_ylabel("Normierte Energiedrift [-]")
     ax_b.set_xlim(0.0, t_end)
-    ax_b.set_ylim(-0.025, 0.012)
-    ax_b.legend(loc="lower left", fontsize=7.0)
+    e_max = max(float(np.max(rel_e_rk4)), float(np.max(rel_e_baum)), float(np.max(rel_e_rat)))
+    ax_b.set_ylim(-0.025, max(0.016, round(e_max * 1.25, 3)))
+    _place_external_legend(ax_b, ncol=1, fontsize=6.8, y_anchor=-0.34)
     format_de_axis(ax_b)
 
     # Panel C: Configuration space (x, y) showing Euler spiraling off manifold vs RATTLE on circle
@@ -1319,15 +1840,17 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_c.set_title("Konfigurationsraum: Mannigfaltigkeits-Treue", fontsize=9.5)
     ax_c.set_xlabel("Position $x$ [m]")
     ax_c.set_ylabel("Position $y$ [m]")
-    ax_c.set_xlim(-1.55, 3.65)
-    ax_c.set_ylim(-1.45, 0.35)
+    ax_c.set_xlim(-2.25, 2.25)
+    ax_c.set_ylim(-1.90, 0.80)
     ax_c.set_aspect("equal", adjustable="box")
-    ax_c.legend(loc="upper right", fontsize=7.0)
+    _place_external_legend(ax_c, ncol=3, fontsize=6.9, y_anchor=-0.34)
     format_de_axis(ax_c)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
+    ax_c.set_title("Konfigurationsraum: Mannigfaltigkeits-Treue", loc="left", x=0.075, fontsize=9.5, pad=6.0)
 
     fig_id = "fig_I_08_dae_geometric"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -1353,6 +1876,7 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
         "rk4_max_drift_m": float(np.max(d_rk4)),
         "baumgarte_max_drift_m": float(np.max(d_baum)),
         "euler_final_drift_m": float(d_eu[-1]),
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -1361,7 +1885,7 @@ def build_fig_08() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.9: Hybrid Dynamic Systems, Events & Zeno Accumulation
 # ---------------------------------------------------------------------------
 def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Panel A: ARGESIM C07 constrained pendulum (pin impact at phi_p = -15 deg)
     res_c07 = c07_task_a()["task_a_i"]
@@ -1379,7 +1903,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_ylabel("Winkel $\\varphi$ [\u00b0]")
     ax_a.set_xlim(0.0, 5.0)
     ax_a.set_ylim(-47.0, 62.0)
-    ax_a.legend(loc="upper right", fontsize=6.7)
+    _place_external_legend(ax_a, ncol=2, fontsize=6.5, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: ARGESIM C05 stiff hybrid switching + brentq root accuracy check
@@ -1398,7 +1922,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_ylabel("Zustand $y_1$ [-]")
     ax_b.set_xlim(0.0, 5.0)
     ax_b.set_ylim(0.8, 6.25)
-    ax_b.legend(loc="lower right", ncol=2, fontsize=6.5)
+    _place_external_legend(ax_b, ncol=2, fontsize=6.6, y_anchor=-0.34)
     format_de_axis(ax_b)
 
     # Panel C: Zeno accumulation on bouncing ball (h0=2.0 m, e=0.7)
@@ -1448,17 +1972,18 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
         zorder=5,
         label="Sto\u00dfzeitpunkte $t_k \\to T_\\infty$",
     )
-    ax_c.set_title("Zeno-Ph\u00e4nomen beim elastischen Prellball ($h_0 = 2{,}0$ m)", fontsize=9.5)
+    ax_c.set_title("Zeno-Ph\u00e4nomen beim inelastischen Prellball ($h_0 = 2{,}0$ m, $e = 0{,}7$)", fontsize=9.5)
     ax_c.set_xlabel("Zeit $t$ [s]")
     ax_c.set_ylabel("H\u00f6he $y$ [m]")
     ax_c.set_xlim(0.0, 4.0)
-    ax_c.set_ylim(-0.08, 2.30)
-    ax_c.legend(loc="upper right", ncol=3, fontsize=7.3)
+    ax_c.set_ylim(-0.08, 2.25)
+    _place_external_legend(ax_c, ncol=3, fontsize=7.2, y_anchor=-0.31)
     format_de_axis(ax_c)
 
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_09_hybrid_events"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -1483,6 +2008,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
         "c05_events": [round(t, 6) for t in ev_t],
         "brentq_first_bounce_s": round(float(t1_brent), 9),
         "zeno_limit_s": round(t_zeno, 6),
+        "layout": layout_report,
     }
     return meta, summary
 
@@ -1491,7 +2017,7 @@ def build_fig_09() -> tuple[FigureMetadata, dict[str, Any]]:
 # Figure I.10: PDEs, Method of Lines, Spatial Convergence, CFL & 1D Wave
 # ---------------------------------------------------------------------------
 def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
-    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.68)
+    fig, (ax_a, ax_b, ax_c) = _make_grid_figure(aspect=0.96)
 
     # Panel A: 1D Heat Equation MOL vs exact sine mode
     n_pts = 25
@@ -1521,7 +2047,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_a.set_ylabel("Temperatur $u(x, t)$ [-]")
     ax_a.set_xlim(0.0, 1.0)
     ax_a.set_ylim(-0.04, 1.12)
-    ax_a.legend(loc="upper right", fontsize=6.9)
+    _place_external_legend(ax_a, ncol=2, fontsize=6.9, y_anchor=-0.34)
     format_de_axis(ax_a)
 
     # Panel B: Spatial O(dx^2) convergence + CFL limit (r = dt/dx^2 = 0.45 vs 0.52)
@@ -1554,7 +2080,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_xlabel("Gitterweite $\\Delta x$ [m]")
     ax_b.set_ylabel("Max. Fehler bei $t=0{,}05$ s [-]")
     ax_b.set_ylim(1e-5, 4e4)
-    ax_b.legend(loc="upper right", fontsize=6.7)
+    _place_external_legend(ax_b, ncol=1, fontsize=6.7, y_anchor=-0.34)
 
     # Panel C: 1D Wave Equation space-time propagation via wave_1d_ivp + rk4
     n_wave = 100
@@ -1585,6 +2111,7 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
     _label_grid_panels(ax_a, ax_b, ax_c)
 
     fig_id = "fig_I_10_pde_mol_paradigms"
+    layout_report = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     save_figure(
         fig,
         fig_id,
@@ -1611,13 +2138,23 @@ def build_fig_10() -> tuple[FigureMetadata, dict[str, Any]]:
         "spatial_order_esdirk": round(slope_spatial, 3),
         "cfl_bad_n80_err": round(err_eu_bad[-1], 2),
         "wave_rk4_steps": res_wave.stats.accepted_steps,
+        "layout": layout_report,
     }
     return meta, summary
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--figures-only",
+        action="store_true",
+        help="Regenerate SVG/PDF figures only without modifying CSV registry or manifest JSON.",
+    )
+    args = parser.parse_args(argv)
+
     BAND1_DIR.mkdir(parents=True, exist_ok=True)
-    MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if not args.figures_only:
+        MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     builders = [
         build_fig_01,
@@ -1625,6 +2162,7 @@ def main() -> int:
         build_fig_03,
         build_fig_04,
         build_fig_05,
+        build_fig_05b,
         build_fig_06,
         build_fig_07,
         build_fig_08,
@@ -1685,36 +2223,37 @@ def main() -> int:
         )
         summaries[meta.figure_id] = summary
 
-    # Write figure_registry_band1.csv (ASCII, deterministic LF line endings)
-    columns = [
-        "figure_id",
-        "generator_script",
-        "input_data_paths",
-        "traceability_id",
-        "band",
-        "chapter",
-        "print_width_pt",
-        "print_height_pt",
-        "visual_check_status",
-        "legacy_migrated_ids",
-        "superseded_note",
-    ]
-    with REGISTRY_PATH.open("w", encoding="ascii", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")
-        writer.writeheader()
-        for row in registry_rows:
-            writer.writerow(row)
+    if not args.figures_only:
+        # Write figure_registry_band1.csv (ASCII, deterministic LF line endings)
+        columns = [
+            "figure_id",
+            "generator_script",
+            "input_data_paths",
+            "traceability_id",
+            "band",
+            "chapter",
+            "print_width_pt",
+            "print_height_pt",
+            "visual_check_status",
+            "legacy_migrated_ids",
+            "superseded_note",
+        ]
+        with REGISTRY_PATH.open("w", encoding="ascii", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")
+            writer.writeheader()
+            for row in registry_rows:
+                writer.writerow(row)
 
-    # Write m5_fig_band1.json traceability manifest
-    manifest_payload = {
-        "schema_version": "1.0",
-        "generated_utc": VERIFIED_UTC,
-        "records": manifest_records,
-    }
-    MANIFEST_PATH.write_text(
-        json.dumps(manifest_payload, indent=2, sort_keys=True) + "\n",
-        encoding="ascii",
-    )
+        # Write m5_fig_band1.json traceability manifest
+        manifest_payload = {
+            "schema_version": "1.0",
+            "generated_utc": VERIFIED_UTC,
+            "records": manifest_records,
+        }
+        MANIFEST_PATH.write_text(
+            json.dumps(manifest_payload, indent=2, sort_keys=True) + "\n",
+            encoding="ascii",
+        )
 
     print(json.dumps(summaries, indent=2, sort_keys=True))
     return 0

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -16,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 GATES_DIR = ROOT / "docs" / "quality" / "grand_revision" / "gates"
 DOCKER_BOOK_IMAGE = "argesim-book-toolchain:trixie"
 
@@ -479,6 +480,26 @@ def run_numerical_gate(
     }
 
 
+def _isolated_python_cmd(py: str, *args: str) -> list[str]:
+    return ["env", "-u", "PYTHONPATH", "-u", "PYTHONHOME", py, "-I", "-B", *args]
+
+
+def _disk_tmpdir_env() -> dict[str, str]:
+    try:
+        from tools.review_workflows.resource_controller import resolve_disk_tmpdir
+
+        tmp_path = resolve_disk_tmpdir(create=True, ensure_disk_backed=True)
+    except Exception:  # noqa: BLE001
+        env_tmp = os.environ.get("TMPDIR", "").strip()
+        if env_tmp and not env_tmp.startswith("/tmp"):
+            tmp_path = Path(env_tmp)
+        else:
+            tmp_path = Path.home() / ".cache" / "argesim-tmp" / "gates"
+        tmp_path.mkdir(parents=True, exist_ok=True)
+    tmp_str = str(tmp_path)
+    return {"TMPDIR": tmp_str, "TMP": tmp_str, "TEMP": tmp_str}
+
+
 def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
     py = toolchain["python"]
     labs_dir = ROOT / "labs"
@@ -503,18 +524,36 @@ def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
             "steps": steps,
         }
 
+    disk_env = _disk_tmpdir_env()
+
     field_loader = labs_dir / "_shared" / "field_loader.py"
     if field_loader.is_file():
         steps.append(
-            _run_step("field_archives_verify", [py, str(field_loader), "--verify"])
+            _run_step(
+                "field_archives_verify",
+                _isolated_python_cmd(py, str(field_loader), "--verify"),
+                env=disk_env,
+            )
         )
 
     lab_tests = _discover_tests(
         ["test_labs_*.py", "test_cp2_pdes_lab.py", "test_cp2_modal_lab.py"]
     )
     if lab_tests:
+        unittest_runner = (
+            "import sys, unittest; "
+            "sys.path.insert(0, '.'); "
+            "suite = unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:]); "
+            "res = unittest.TextTestRunner(verbosity=1).run(suite); "
+            "sys.exit(0 if res.wasSuccessful() and res.testsRun > 0 else 1)"
+        )
         steps.append(
-            _run_step("lab_unittest_suite", [py, "-m", "unittest", *lab_tests], timeout_s=240)
+            _run_step(
+                "lab_unittest_suite",
+                _isolated_python_cmd(py, "-c", unittest_runner, *lab_tests),
+                env=disk_env,
+                timeout_s=240,
+            )
         )
 
     required_11 = (
@@ -532,27 +571,26 @@ def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
     lab_dirs = sorted(
         p for p in labs_dir.iterdir() if p.is_dir() and not p.name.startswith("_")
     )
+    from labs._shared.lab_runtime import verify_integrity_manifests
+
     sha_t0 = time.perf_counter()
     sha_failures: list[str] = []
     sha_checked = 0
     for lab in lab_dirs:
-        sums_file = lab / "results" / "SHA256SUMS"
-        if not sums_file.is_file():
-            sha_failures.append(f"{lab.name}: missing results/SHA256SUMS")
+        try:
+            manifest_report = verify_integrity_manifests(lab)
+        except (OSError, ValueError, FileNotFoundError) as exc:
+            sha_failures.append(f"{lab.name}: {exc}")
             continue
-        for raw_line in sums_file.read_text(encoding="ascii").splitlines():
-            line = raw_line.strip()
-            if not line:
-                continue
-            expected_sha, rel_path = line.split("  ", 1)
-            target = lab / rel_path
-            if not target.is_file():
-                sha_failures.append(f"{lab.name}: missing {rel_path}")
-                continue
-            actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
-            if actual_sha != expected_sha:
-                sha_failures.append(f"{lab.name}: mismatch {rel_path}")
-            sha_checked += 1
+        sha_checked += int(manifest_report.get("results_checked", 0)) + int(
+            manifest_report.get("source_checked", 0)
+        )
+        if manifest_report.get("status") != "ok":
+            sha_failures.append(
+                f"{lab.name}: results={manifest_report.get('results_manifest')}, "
+                f"source={manifest_report.get('source_manifest')}, "
+                f"uncovered={manifest_report.get('uncovered_files')}"
+            )
     sha_dt = round(time.perf_counter() - sha_t0, 3)
     steps.append(
         {
@@ -593,9 +631,11 @@ def run_laboratory_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
         steps.append(
             _run_step(
                 f"lab_evaluate_{lab.name}",
-                [py, str(lab / "evaluate.py")],
+                _isolated_python_cmd(py, str(lab / "evaluate.py")),
                 cwd=lab,
+                env=disk_env,
                 timeout_s=180,
+                preserve_env_blocker=True,
             )
         )
 
@@ -773,6 +813,11 @@ def run_publication_gate(
             if not pdf_path.is_file():
                 continue
             page_spec = "all" if (full_pdf or masters_dir.is_dir()) else "1-5"
+            twoside_blank_flag = (
+                ["--allow-even-blank-pages"]
+                if pdf_path.name != "ARGESIM_SOLVER_STUDY.pdf"
+                else []
+            )
             if not native_ok and docker_ok:
                 resolved_pdf = pdf_path.resolve()
                 resolved_root = ROOT.resolve()
@@ -804,6 +849,7 @@ def run_publication_gate(
                     "72",
                     "--require-german-umlauts",
                     "--pymupdf",
+                    *twoside_blank_flag,
                 ]
             else:
                 cmd = [
@@ -816,6 +862,7 @@ def run_publication_gate(
                     "72",
                     "--require-german-umlauts",
                     "--pymupdf",
+                    *twoside_blank_flag,
                 ]
             steps.append(
                 _run_step(

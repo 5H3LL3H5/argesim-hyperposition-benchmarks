@@ -3,7 +3,8 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\section{Musterl\"osungen zu Kapitel~I.1}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{1}{I.1}}
 \label{sec:appE_I_1}
 
 \subsection*{L\"osung zu \aufgref{ex:I_1_1}: Skalierung eines zweiten Temperatursensors}
@@ -23,7 +24,17 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \[
     y_1 = 30\unit{K} + 2\unit{s}\cdot(-7{,}5\unit{K/s}) = 15{,}0\unit{K}.
   \]
-  Der relative Fehler gegen\"uber $y(2\unit{s})$ betr\"agt $\frac{\abs{15{,}0 - 18{,}195920}}{18{,}195920} \approx 17{,}56\,\%$. Stand im Code f\"alschlich $\tau = 4\unit{ms} = 0{,}004\unit{s}$, w\"are bei $t = 2\unit{s}$ bereits $s = 2 / 0{,}004 = 500$, also $y(2\unit{s}) = 30\unit{K}\cdot e^{-500} \approx 2{,}14\cdot 10^{-216}\unit{K}$ --- der Sensor w\"are scheinbar sofort abgek\"uhlt.
+  Der relative Diskretisierungsfehler gegen\"uber $y(2\unit{s}) \approx 18{,}195920\unit{K}$ betr\"agt $\frac{\abs{15{,}0 - 18{,}195920}}{18{,}195920} \approx 0{,}17563936$ ($17{,}56\,\%$).
+
+  Stand im Code f\"alschlich $\tau = 4\unit{ms} = 0{,}004\unit{s}$, muss man streng zwischen Modellfehler und numerischer Instabilit\"at trennen:
+  \begin{itemize}
+    \item \emph{Exakte L\"osung des falsch skalierten Modells (reiner Modellfehler):} Mit $s = 2\unit{s}/0{,}004\unit{s} = 500$ erg\"abe sich $y_{\mathrm{falsch}}(2\unit{s}) = 30\unit{K}\cdot e^{-500} \approx 2{,}13737\cdot 10^{-216}\unit{K}$ (nahezu $100\,\%$ Abweichung gegen\"uber dem wahren Modellwert $18{,}195920\unit{K}$).
+    \item \emph{Ein Euler-Schritt ($\dt = 2\unit{s}$) im fehlerhaften Programm:} Mit $\tdot{y}_0^{\mathrm{falsch}} = -30\unit{K}/0{,}004\unit{s} = -7500\unit{K/s}$ \"uberschie{\ss}t der explizite Euler-Schritt die Stabilit\"atsgrenze massiv auf
+    \[
+      y_1^{\mathrm{falsch}} = 30\unit{K} + 2\unit{s}\cdot(-7500\unit{K/s}) = 30\unit{K}\cdot(1 - 500) = -14\,970\unit{K},
+    \]
+    eine physikalisch unm\"ogliche Temperatur von $-14\,950\,^\circ\mathrm{C}$! Gegen\"uber dem wahren Modell\"uberschuss $18{,}195920\unit{K}$ betr\"agt der relative Gesamtfehler $\frac{\abs{-14\,970 - 18{,}195920}}{18{,}195920} \approx 823{,}7119 = 82\,371{,}19\,\%$ (und auch gegen\"uber dem eigenen falschen Modellwert $y_{\mathrm{falsch}}(2\unit{s})$ liegt ein grober Diskretisierungs- und Stabilit\"atsfehler vor).
+  \end{itemize}
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:I_1_2}: Tankvorhersage und Aussagekraft einer Einzelmessung}
@@ -44,7 +55,7 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   Die Gesamtenergie $E$ ist also entlang jeder exakten Trajektorie streng konstant.
   \item \textbf{Anfangsbeschleunigungen bei $\varphi_0 = \pi/2\unit{rad}$:}
   Im nichtlinearen Modell gilt $\tddot{\varphi}_{\mathrm{nl}}(0) = -\frac{9{,}81}{1}\sin(\pi/2) = -9{,}81\unit{rad/s^2}$. In der Kleinwinkel-Linearisierung ($\sin\varphi \approx \varphi$) ergibt sich hingegen $\tddot{\varphi}_{\mathrm{lin}}(0) = -9{,}81\cdot\frac{\pi}{2} \approx -15{,}4095\unit{rad/s^2}$. Die relative Abweichung der R\"uckstellkr\"afte betr\"agt $\frac{\pi/2 - 1}{1} \approx 57{,}08\,\%$.
-  \item \textbf{Verifikation vs.\ Validierung:} Die Pr\"ufung $\abs{E(t) - E(0)} \le \mathrm{tol}$ verifiziert, ob der Solver das konservative Differentialgleichungsmodell richtig l\"ost. Ein reales Uhrpendel in Luft erf\"ahrt jedoch Luftwiderstand und Lagerreibung, verliert also tats\"achlich mechanische Energie. Eine Validierung am realen Pendel w\"urde das unged\"ampfte Modell daher als physikalisch unvollst\"andig widerlegen, obwohl die Simulation perfekt verifiziert ist.
+  \item \textbf{Verifikation vs.\ Validierung:} Die Pr\"ufung $\abs{E(t) - E(0)} \le \mathrm{tol}$ ist f\"ur das unged\"ampfte exakte Modell eine \emph{notwendige}, jedoch noch \emph{keine hinreichende} Verifikationsbedingung: So erh\"alt etwa die triviale Identit\"atsabbildung $\varphi_n \equiv \varphi_0, \tdot{\varphi}_n \equiv 0$ die Energie exakt bei $E(0)$, ohne die Bewegungsgleichung $\tddot{\varphi} = -(g/\ell)\sin\varphi$ zu l\"osen (erst Konvergenz gegen eine unabh\"angige Referenzl\"osung sichert die Trajektorie ab). Au{\ss}erdem pr\"uft $E(t) = E(0)$ allein das konservative Gleichungsmodell; ein reales Uhrpendel in Luft erf\"ahrt jedoch Luftwiderstand und Lagerreibung und verliert mechanische Energie. Eine Validierung am realen Pendel w\"urde das unged\"ampfte Modell daher als physikalisch unvollst\"andig widerlegen, obwohl die Simulation numerisch verifiziert ist.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:I_1_4}: Verifikations- und Validierungsplan f\"ur Benchmark~C01}
@@ -52,14 +63,15 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Zwei solverunabh\"angige Verifikationsproben auf C01:}
   \begin{enumerate}
-    \item \emph{Station\"arer Fixpunkt und Atombilanz:} F\"ur konstante Produktion $P > 0$ muss die Langzeitintegration auf $[0, T]$ ($T \gg 1$) gegen \texttt{c01\_steady\_state} konvergieren, und die Residuen von \texttt{c01\_rhs} an diesem Endzustand m\"ussen im Rahmen der L\"osertoleranz verschwinden. Bei $P = 0$ muss gem\"a{\ss} \glref{eq:I_2_c01_atom_bilanz} der gesamte Lithium-Bestand $3r + 2m + f$ monoton fallen, und alle Konzentrationen m\"ussen nichtnegativ bleiben ($r, m, f \ge 0$).
-    \item \emph{Konvergenz gegen eine unabh\"angige Referenzl\"osung:} Durch Integration auf $[0, 10]$ mit zwei unabh\"angigen L\"osern (z.\,B.\ \texttt{rk45} bei $\rtol = 10^{-10}$ gegen ein implizites Verfahren wie \texttt{esdirk32}) sowie Schrittweitenhalbierung l\"asst sich die erwartete Konvergenzordnung auch ohne geschlossene L\"osung quantitativ pr\"ufen.
+    \item \emph{Station\"arer Fixpunkt und Atombilanz:} F\"ur konstante Produktion $P > 0$ muss die Langzeitintegration auf $[0, T]$ gegen \texttt{c01\_steady\_state} konvergieren, \emph{sofern} der Fixpunkt asymptotisch stabil ist, der Startwert in seinem Einzugsbereich liegt und $T$ hinreichend gro{\ss} gegen\"uber der langsamsten Abklingzeitkonstanten gew\"ahlt wird; zudem m\"ussen die Residuen von \texttt{c01\_rhs} an diesem Endzustand im Rahmen der L\"osertoleranz verschwinden. Bei $P = 0$ muss gem\"a{\ss} \glref{eq:I_2_c01_atom_bilanz} der gesamte Lithium-Bestand $3r + 2m + f$ monoton fallen, und alle Konzentrationen m\"ussen nichtnegativ bleiben ($r, m, f \ge 0$).
+    \item \emph{Konvergenz gegen eine unabh\"angige Referenzl\"osung:} Durch Integration auf $[0, 10]$ mit kontrolliert verfeinerten Schrittweiten ($\hstep, \hstep/2, \hstep/4$) gegen eine hochgenaue unabh\"angige Referenzl\"osung (z.\,B.\ \texttt{rk45} bei $\rtol = 10^{-10}$ gegen ein implizites Verfahren wie \texttt{esdirk32}) l\"asst sich die erwartete Konvergenzordnung quantitativ anhand des End- und Bahn-Fehlers pr\"ufen.
   \end{enumerate}
   \item \textbf{Abgrenzung zur Validierung:} Die obigen Tests pr\"ufen allein das gegebene ODE-System \glref{eq:I_2_c01}. Eine Validierung w\"urde die berechneten Kurven $(r(t), m(t), f(t))$ mit spektroskopischen oder kalorimetrischen Labormessungen bestrahlter Lithiumproben vergleichen. Dabei k\"onnten beispielsweise die Annahme perfekter r\"aumlicher Durchmischung (Vernachl\"assigung von Diffusion), temperaturabh\"angige Ratenkonstanten oder h\"ohere Clustergr\"o{\ss}en jenseits des $r$-Clusters falsifiziert werden.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
-\section{Musterl\"osungen zu Kapitel~I.2}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{2}{I.2}}
 \label{sec:appE_I_2}
 
 \subsection*{L\"osung zu \aufgref{ex:I_2_1}: Thermische Energiebilanz eines Heizstabs}
@@ -99,7 +111,7 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
     \dderiv{E_{\mathrm{th}}}{t} = C_1 \tdot{\Ttemp}_1 + C_2 \tdot{\Ttemp}_2 = -G(\Ttemp_1 - \Ttemp_2) + G(\Ttemp_1 - \Ttemp_2) = 0.
   \]
   Folglich bleibt $E_{\mathrm{th}}(t) = C_1\Ttemp_1(t) + C_2\Ttemp_2(t) = E_{\mathrm{th}}(0)$ zu jeder Zeit konstant.
-  \item \textbf{Anfangssteigungen und Ausgleichstemperatur:} Bei $\Ttemp_1(0) = 20\,^\circ\mathrm{C}$ und $\Ttemp_2(0) = 14\,^\circ\mathrm{C}$ betr\"agt der anf\"angliche W\"armestrom $Q_{12}(0) = 1{,}0\unit{W/K}\cdot(20 - 14)\unit{K} = 6{,}0\unit{W}$. Damit folgen $\tdot{\Ttemp}_1(0) = -6{,}0 / 2{,}0 = -3{,}0\unit{K/s}$ und $\tdot{\Ttemp}_2(0) = +6{,}0 / 1{,}0 = +6{,}0\unit{K/s}$. Im thermischen Gleichgewicht gilt $\Ttemp_1(\infty) = \Ttemp_2(\infty) = \Ttemp_\infty$, und die Energieerhaltung $(C_1 + C_2)\Ttemp_\infty = C_1\Ttemp_1(0) + C_2\Ttemp_2(0)$ liefert
+  \item \textbf{Anfangssteigungen und Ausgleichstemperatur:} Bei $\Ttemp_1(0) = 20\,^\circ\mathrm{C}$ und $\Ttemp_2(0) = 14\,^\circ\mathrm{C}$ betr\"agt der anf\"angliche W\"armestrom $Q_{12}(0) = 1{,}0\unit{W/K}\cdot(20 - 14)\unit{K} = 6{,}0\unit{W}$. Damit folgen $\tdot{\Ttemp}_1(0) = \frac{-6{,}0\unit{W}}{2{,}0\unit{J/K}} = -3{,}0\unit{K/s}$ und $\tdot{\Ttemp}_2(0) = \frac{+6{,}0\unit{W}}{1{,}0\unit{J/K}} = +6{,}0\unit{K/s}$. Im thermischen Gleichgewicht gilt $\Ttemp_1(\infty) = \Ttemp_2(\infty) = \Ttemp_\infty$, und die Energieerhaltung $(C_1 + C_2)\Ttemp_\infty = C_1\Ttemp_1(0) + C_2\Ttemp_2(0)$ liefert
   \[
     \Ttemp_\infty = \frac{2{,}0\cdot 20\,^\circ\mathrm{C} + 1{,}0\cdot 14\,^\circ\mathrm{C}}{2{,}0 + 1{,}0} = \frac{54}{3}\,^\circ\mathrm{C} = 18{,}0\,^\circ\mathrm{C}.
   \]
@@ -119,7 +131,7 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \subsection*{L\"osung zu \aufgref{ex:I_2_4}: St\"ochiometrie und Parametervariationen beim C01-Benchmark}
 \label{sol:I_2_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Station\"are Zust\"ande f\"ur $\gamma_f \in \{10^2, 10^3, 10^4\}$:} Aus $f^\ast = P/\gamma_f$, $m^\ast = k_f (f^\ast)^2 / \gamma_m = 0{,}1\,(f^\ast)^2$ und $r^\ast = k_r m^\ast f^\ast / \gamma_r = 10\,m^\ast f^\ast$ folgen:
+  \item \textbf{Station\"are Parameterdiagnose f\"ur $\gamma_f \in \{10^2, 10^3, 10^4\}$ ($P = 10^4$, entsprechend C01-Aufgabe~C im Raster von Aufgabe~B):} Aus $f^\ast = P/\gamma_f$, $m^\ast = k_f (f^\ast)^2 / \gamma_m = 0{,}1\,(f^\ast)^2$ und $r^\ast = k_r m^\ast f^\ast / \gamma_r = 10\,m^\ast f^\ast$ folgen (w\"ahrend die offizielle C01-Aufgabe~B das transiente Abklingen bei $P = 0$ untersucht):
   \begin{itemize}
     \item $\gamma_f = 10^2$: $f^\ast = 10^4 / 10^2 = 100{,}0$, $m^\ast = 0{,}1\cdot 100^2 = 1000{,}0$, $r^\ast = 10\cdot 1000 \cdot 100 = 1{,}0\cdot 10^6$.
     \item $\gamma_f = 10^3$: $f^\ast = 10{,}0$, $m^\ast = 10{,}0$, $r^\ast = 1000{,}0$.
@@ -130,7 +142,8 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
-\section{Musterl\"osungen zu Kapitel~I.3}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{3}{I.3}}
 \label{sec:appE_I_3}
 
 \subsection*{L\"osung zu \aufgref{ex:I_3_1}: Ausl\"oschung und Taylor-Restglied}
@@ -201,18 +214,26 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \subsection*{L\"osung zu \aufgref{ex:I_3_4}: Optimaler Differenzenabstand und Aliasing}
 \label{sol:I_3_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Optimale Schrittweite der zentralen Differenz:} Taylor-Entwicklung liefert $f(x \pm h) = f(x) \pm h f'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f^{(3)}(\xi_\pm)$, also $\abs{\frac{f(x+h)-f(x-h)}{2h} - f'(x)} \le \frac{M_3}{6}h^2$. Der Rundungsfehler bei Subtraktion beider Werte ist h\"ochstens $\frac{2u\abs{f(x)}}{2h} = \frac{u\abs{f(x)}}{h}$. Ableiten von $E(h) = \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ nach $h$ und Nullsetzen ergibt:
+  \item \textbf{Optimale Schrittweite der zentralen Differenz:} Taylor-Entwicklung liefert $f(x \pm h) = f(x) \pm h f'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f^{(3)}(\xi_\pm)$, also $\abs{\frac{f(x+h)-f(x-h)}{2h} - f'(x)} \le \frac{M_3}{6}h^2$. Mit relativen Auswertungsfehlern $\tilde{f}(x\pm h) = f(x\pm h)(1+\delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (unter Vernachl\"assigung der abschlie{\ss}enden Subtraktions-/Divisionsrundung $\bigO(u\abs{f'(x)})$) betr\"agt der Rundungsanteil im Differenzenquotienten h\"ochstens
   \[
-    E'(h) = \frac{M_3}{3}h - \frac{u\abs{f(x)}}{h^2} = 0
+    \frac{\abs{\delta_+\,f(x+h) - \delta_-\,f(x-h)}}{2h}
+    \le \frac{u\bigl(\abs{f(x+h)} + \abs{f(x-h)}\bigr)}{2h}
+    \le \frac{u\,M_0}{h},
+    \qquad M_0 := \max_{[x-h,\,x+h]}\abs{f}.
+  \]
+  (Beachte den Unterschied zu einer naiven Punktformel $u\abs{f(x)}/h$: An einer Nullstelle $f(x) = 0$, etwa $f(t)=t$ bei $x = 0$, w\"urde $u\abs{f(0)}/h = 0$ f\"alschlich null Rundungsfehler vorhersagen, obwohl $\frac{u(\abs{f(h)}+\abs{f(-h)})}{2h} = u \neq 0$ ist!) F\"ur $f(x) \neq 0$ und kleines $h$ gilt $\abs{f(x\pm h)} \approx \abs{f(x)}$ und damit asymptotisch $E_{\mathrm{asymp}}(h) = \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$. Ableiten nach $h$ und Nullsetzen ergibt:
+  \[
+    E_{\mathrm{asymp}}'(h) = \frac{M_3}{3}h - \frac{u\abs{f(x)}}{h^2} = 0
     \quad\Longrightarrow\quad
     h_{\mathrm{opt}} = \left(\frac{3\,u\,\abs{f(x)}}{M_3}\right)^{1/3}.
   \]
-  F\"ur $f(x) = \sin(x)$ an $x = 1{,}0$ ist $\abs{f(1)} \approx 0{,}8415$, $M_3 = \abs{\cos(1)} \approx 0{,}5403$ (bzw.\ globale Schranke $M_3 = 1$) und $u = 2^{-53} \approx 1{,}11\cdot 10^{-16}$. Damit ergibt sich $h_{\mathrm{opt}} \approx 8{,}0\cdot 10^{-6}$ (bzw.\ $6{,}5\cdot 10^{-6}$), in genauer \"Ubereinstimmung mit dem gemessenen Minimum bei $h = 10^{-5}$ in \tabref{tab:I_3_fd_crossover}.
+  F\"ur $f(x) = \sin(x)$ an $x = 1{,}0$ ist $\abs{f(1)} = \sin(1) \approx 0{,}841471$ und $u = 2^{-53} \approx 1{,}11022\cdot 10^{-16}$. Mit der globalen Schranke $M_3 = 1$ erh\"alt man $h_{\mathrm{opt,glob}} \approx 6{,}5442\cdot 10^{-6}$, mit der lokalen Schranke $M_3 \approx \abs{\cos(1)} \approx 0{,}540302$ nahe $x = 1{,}0$ ergibt sich $h_{\mathrm{opt,lok}} \approx 8{,}0349\cdot 10^{-6}$ --- beide erkl\"aren exakt das gemessene Minimum bei $h = 10^{-5}$ in \tabref{tab:I_3_fd_crossover}.
   \item \textbf{Aliasing auf $N = 8$ Knoten:} Die Knotenwerte von $\sin(2\pi k j / 8)$ stimmen f\"ur $k = 2 + 8m$ ($m \in \Z$) exakt \"uberein, also im Bereich $\{1, \dots, 15\}$ f\"ur $k \in \{2, 10\}$. Dar\"uber hinaus gilt $\sin(2\pi(8m - 2)j/8) = -\sin(2\pi\cdot 2j/8)$, sodass die Frequenzen $k = 6$ und $k = 14$ exakt das vorzeichengespiegelte Signal liefern.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
-\section{Musterl\"osungen zu Kapitel~I.4}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{4}{I.4}}
 \label{sec:appE_I_4}
 
 \subsection*{L\"osung zu \aufgref{ex:I_4_1}: Ordnungsreduktion dritter Ordnung und Picard-Kontraktion}
@@ -287,7 +308,8 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
-\section{Musterl\"osungen zu Kapitel~I.5}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{5}{I.5}}
 \label{sec:appE_I_5}
 
 \subsection*{L\"osung zu \aufgref{ex:I_5_1}: Handrechnung und empirische Ordnung}
@@ -319,7 +341,7 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \end{align*}
   Die gemischten Terme $\mp 2\hstep\angfreq^2 q_n v_n$ heben sich exakt weg, sodass $E_{n+1} = (1 + \hstep^2\angfreq^2)E_n$ folgt.
   \item \textbf{Zahlenwerte ($\hstep = 0{,}1\unit{s}$, $\angfreq = 2\unit{s^{-1}}$):} Pro Schritt betr\"agt der Faktor $1 + (0{,}1\cdot 2)^2 = 1{,}04$, also $+4{,}00\,\%$ Energiezuwachs je Schritt. Nach $10$ Schritten ($t = 1{,}0\unit{s}$) betr\"agt der Gesamtzuwachs $1{,}04^{10} - 1 \approx 0{,}480244 = +48{,}02\,\%$.
-  \item \textbf{Schrittweitenbudget f\"ur $< 1\,\%$ Drift:} Nach $N = 1/\hstep$ Schritten muss $(1 + 4\hstep^2)^{1/\hstep} \le 1{,}01$ gelten. Logarithmieren liefert $\frac{1}{\hstep}\ln(1 + 4\hstep^2) \le \ln(1{,}01)$. Mit $\ln(1+x) \approx x$ f\"ur kleines $x$ erhalten wir $4\hstep \lesssim \ln(1{,}01) \approx 0{,}00995$, also $\hstep \le 0{,}002488\unit{s}$ (mindestens $N = 402$ Schritte f\"ur eine einzige Sekunde!).
+  \item \textbf{Schrittweitenbudget f\"ur $< 1\,\%$ Drift:} Nach $N = 1/\hstep$ Schritten muss $(1 + 4\hstep^2)^{1/\hstep} \le 1{,}01$ gelten. Logarithmieren liefert $\frac{1}{\hstep}\ln(1 + 4\hstep^2) \le \ln(1{,}01)$. Mit $\ln(1+x) \approx x$ f\"ur kleines $x$ erhalten wir $4\hstep \lesssim \ln(1{,}01) \approx 0{,}0099503$, also $\hstep \le 0{,}0024876\unit{s}$ bzw.\ mindestens $N = \lceil 1/0{,}0024876\rceil = 402$ Schritte. Die exakte diskrete Probe best\"atigt: Bei $N = 401$ ($\hstep = 1/401\unit{s}$) ergibt sich $(1 + 4/401^2)^{401} \approx 1{,}01002485 > 1{,}01$ (knapp verfehlt), w\"ahrend $N = 402$ ($\hstep = 1/402\unit{s}$) genau $(1 + 4/402^2)^{402} \approx 1{,}00999979 < 1{,}01$ einh\"alt. Dies verdeutlicht den Unterschied zwischen festem Intervall $[0, 1\unit{s}]$ (wo $E_N \to E_0$ f\"ur $\hstep \to 0$) und langen L\"aufen mit festem $\hstep > 0$ (wo die Energie f\"ur jedes feste $\hstep > 0$ mit der Laufzeit exponentiell w\"achst).
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:I_5_3}: Stabilit\"at vs.\ Positivit\"at und Pr\"ufwagen-Einschluss}
@@ -361,6 +383,6 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   \item \textbf{Work-Precision-Vergleich f\"ur Zielgenauigkeit $10^{-8}$:}
   \begin{itemize}
     \item \emph{RK4:} $0{,}015\hstep^4 \le 10^{-8} \implies \hstep \le (10^{-8}/0{,}015)^{1/4} \approx 0{,}02857\unit{s}$, also gen\"ugen $N = \lceil 1/0{,}02857\rceil = 35$ Schritte bzw.\ $4\cdot 35 = 140$ RHS-Aufrufe! Der Rundungsfehler liegt bei $N\macheps \approx 7{,}8\cdot 10^{-15}$ und ist vernachl\"assigbar.
-    \item \emph{Expliziter Euler:} $0{,}25\hstep \le 10^{-8} \implies \hstep \le 4\cdot 10^{-8}\unit{s}$, also $N = 2{,}5\cdot 10^7$ Schritte und $2{,}5\cdot 10^7$ RHS-Aufrufe! Au{\ss}erdem akkumuliert sich bereits die Gleitkommarundung auf die Gr\"o{\ss}enordnung $N\macheps \approx 2{,}5\cdot 10^7 \cdot 2{,}22\cdot 10^{-16} \approx 5{,}55\cdot 10^{-9}$, liegt also schon in derselben Gr\"o{\ss}enordnung wie die geforderte Zielgenauigkeit $10^{-8}$. Expliziter Euler ist f\"ur strenge Genauigkeitsbudgets v\"ollig ungeeignet.
+    \item \emph{Expliziter Euler:} $0{,}25\hstep \le 10^{-8} \implies \hstep \le 4\cdot 10^{-8}\unit{s}$, also $N = 2{,}5\cdot 10^7$ Schritte und $2{,}5\cdot 10^7$ RHS-Aufrufe! Als heuristische Gr\"o{\ss}enordnungsabsch\"atzung unter beschr\"ankter Schrittverst\"arkung akkumuliert sich bereits die Gleitkommarundung auf die Gr\"o{\ss}enordnung $N\macheps \approx 2{,}5\cdot 10^7 \cdot 2{,}22\cdot 10^{-16} \approx 5{,}55\cdot 10^{-9}$ (d.\,h.\ ohne Anspruch auf eine strenge worst-case-Garantie schon in derselben Gr\"o{\ss}enordnung wie die geforderte Zielgenauigkeit $10^{-8}$, selbst bei zuf\"alliger $\sim\sqrt{N}\macheps$-Streuung noch merklich im Vergleich zu RK4). Expliziter Euler ist f\"ur strenge Genauigkeitsbudgets v\"ollig ungeeignet.
   \end{itemize}
 \end{enumerate}

@@ -184,6 +184,7 @@ try:
     with pymupdf.open(out_pdf) as doc:
         toc = doc.get_toc()
         oob = 0
+        oob_details = []
         non_nfc_pages = []
         for page in doc:
             rect = page.rect
@@ -192,6 +193,13 @@ try:
                 txt = str(blk[4]) if len(blk) > 4 else ""
                 if txt.strip() and (x0 < rect.x0 - 2.0 or y0 < rect.y0 - 2.0 or x1 > rect.x1 + 2.0 or y1 > rect.y1 + 2.0):
                     oob += 1
+                    if len(oob_details) < 5:
+                        oob_details.append({
+                            "page": page.number + 1,
+                            "bbox": [round(float(v), 1) for v in (x0, y0, x1, y1)],
+                            "page_rect": [round(float(v), 1) for v in (rect.x0, rect.y0, rect.x1, rect.y1)],
+                            "text": " ".join(txt.split())[:120],
+                        })
             pt = page.get_text()
             if unicodedata.normalize("NFC", pt) != pt:
                 non_nfc_pages.append(page.number + 1)
@@ -199,6 +207,7 @@ try:
             "pages": len(doc),
             "toc_entries": len(toc),
             "out_of_bounds_blocks": oob,
+            "out_of_bounds_details": oob_details,
             "non_nfc_pages": non_nfc_pages,
         }
 except ImportError:
@@ -258,8 +267,9 @@ def _validate_build_payload(
     pymupdf_info = payload.get("pymupdf")
     if isinstance(pymupdf_info, dict):
         if pymupdf_info.get("out_of_bounds_blocks", 0) > 0:
+            details = pymupdf_info.get("out_of_bounds_details") or []
             errors.append(
-                f"PyMuPDF found {pymupdf_info['out_of_bounds_blocks']} text block(s) outside page MediaBox"
+                f"PyMuPDF found {pymupdf_info['out_of_bounds_blocks']} text block(s) outside page MediaBox: {details}"
             )
         if pymupdf_info.get("non_nfc_pages"):
             errors.append(f"PyMuPDF found non-NFC pages: {pymupdf_info['non_nfc_pages']}")

@@ -10,10 +10,26 @@
     "torch",
     "matplotlib"
   ],
+  "parameters": {
+    "c19r_source_rates": 20,
+    "catalog_rows": 31,
+    "kernel_rows": 196,
+    "training_budgets": [
+      200,
+      800
+    ]
+  },
+  "required_dependencies": [
+    "numpy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Transfer Atlas Across ARGESIM C01-C22, Dining Philosophers & Spectral Kernels"
+  "title": "Transfer Atlas Across ARGESIM C01-C22, Dining Philosophers & Spectral Kernels",
+  "tolerances": {
+    "dual_certificate_gap_max": 1e-12,
+    "philosopher_deadlock_atomic": 0
+  }
 }

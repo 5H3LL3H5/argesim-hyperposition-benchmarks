@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ class LabModelSpec:
     book_section: str
     summary: str
     field_archives: tuple[str, ...]
+    state_variables: tuple[str, ...] = field(default_factory=tuple)
+    governing_equations: tuple[str, ...] = field(default_factory=tuple)
 
 
 MODEL_SPEC = LabModelSpec(
@@ -26,6 +28,8 @@ MODEL_SPEC = LabModelSpec(
     book_section=BOOK_SECTION,
     summary='Certifies discrete elliptic residual goals via exact rational arithmetic plus dual-operator sensor error bounds on groundwater wells and cavity fields.',
     field_archives=('Transfer_und_Vergleichsfelder.zip',),
+    state_variables=('x in Q^n: exact rational field state (fractions.Fraction)', 'z in R^n: dual-operator adjoint witness certifying goal interval [L, U]'),
+    governing_equations=('Elliptic discrete residual: r = b - K*x, with exact rational interval enclosure', 'Goal-oriented dual bound: <g, x_true - x> = <z, r> + dual_residual_error', 'Exact integer-scaled 1D stencil check in impl.cpp'),
 )
 
 
@@ -35,12 +39,17 @@ def load_config() -> dict[str, object]:
 
 
 def describe_model() -> dict[str, object]:
-    """Return a JSON-serializable model descriptor."""
+    """Return a JSON-serializable model descriptor including equations and tolerances."""
+    cfg = load_config()
     return {
         "lab_id": MODEL_SPEC.lab_id,
         "title": MODEL_SPEC.title,
         "book_section": MODEL_SPEC.book_section,
         "summary": MODEL_SPEC.summary,
         "field_archives": list(MODEL_SPEC.field_archives),
-        "config": load_config(),
+        "state_variables": list(MODEL_SPEC.state_variables),
+        "governing_equations": list(MODEL_SPEC.governing_equations),
+        "parameters": dict(cfg.get("parameters") or {}),
+        "tolerances": dict(cfg.get("tolerances") or {}),
+        "config": cfg,
     }

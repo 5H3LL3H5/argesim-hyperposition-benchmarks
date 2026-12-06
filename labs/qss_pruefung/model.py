@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ class LabModelSpec:
     book_section: str
     summary: str
     field_archives: tuple[str, ...]
+    state_variables: tuple[str, ...] = field(default_factory=tuple)
+    governing_equations: tuple[str, ...] = field(default_factory=tuple)
 
 
 MODEL_SPEC = LabModelSpec(
@@ -26,6 +28,8 @@ MODEL_SPEC = LabModelSpec(
     book_section=BOOK_SECTION,
     summary='Audits 1,513 QSS/RK23 configurations across baseline, extension, and selection suites, verifying contact root-bracketing and replay checksums.',
     field_archives=(),
+    state_variables=('x_i(t), q_i(t): continuous and quantized polynomial state trajectories', 'contact_events: zero-crossings and tangency brackets of event indicators'),
+    governing_equations=('QSSk update rule: |x_i(t) - q_i(t)| <= Delta_i until next quantization event', 'Contact tangency root preservation without false sign-change misses'),
 )
 
 
@@ -35,12 +39,17 @@ def load_config() -> dict[str, object]:
 
 
 def describe_model() -> dict[str, object]:
-    """Return a JSON-serializable model descriptor."""
+    """Return a JSON-serializable model descriptor including equations and tolerances."""
+    cfg = load_config()
     return {
         "lab_id": MODEL_SPEC.lab_id,
         "title": MODEL_SPEC.title,
         "book_section": MODEL_SPEC.book_section,
         "summary": MODEL_SPEC.summary,
         "field_archives": list(MODEL_SPEC.field_archives),
-        "config": load_config(),
+        "state_variables": list(MODEL_SPEC.state_variables),
+        "governing_equations": list(MODEL_SPEC.governing_equations),
+        "parameters": dict(cfg.get("parameters") or {}),
+        "tolerances": dict(cfg.get("tolerances") or {}),
+        "config": cfg,
     }

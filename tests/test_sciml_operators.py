@@ -141,7 +141,8 @@ class SciMLOperatorTests(unittest.TestCase):
             self.assertEqual(gm(src_pts, src_feat, qry_pts).shape, (2, 19, 2))
             self.assertEqual(gm(src_pts, src_feat).shape, (2, 30, 2))
 
-    def test_sfno_cross_channel_shape_and_invariance(self) -> None:
+    def test_sfno_prototype_cross_channel_shape(self) -> None:
+        """Verify cross-channel and resolution-polymorphic forward shapes for prototype SFNO."""
         import torch
 
         from argesim_benchmarks.solvers.sciml.operators import (
@@ -157,6 +158,58 @@ class SciMLOperatorTests(unittest.TestCase):
         sfno = SFNO2d(in_channels=3, out_channels=5, hidden_channels=8, modes=(6, 6))
         self.assertEqual(sfno(torch.randn(2, 3, 13, 13)).shape, (2, 5, 13, 13))
         self.assertEqual(sfno(torch.randn(2, 3, 21, 21)).shape, (2, 5, 21, 21))
+
+    def test_sfno_prototype_quadrature_non_orthogonality_and_truncation(self) -> None:
+        """Verify interior-node trapezoidal weights, non-orthogonality, truncation, and non-equivariance."""
+        import math
+        import numpy as np
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import SphericalHarmonicConv2d
+
+        # Exact float64 verification of the H=4 interior-node composite trapezoidal rule
+        n_lat, l_eff = 4, 4
+        theta = np.linspace(0.0, np.pi, n_lat + 2)[1:-1]
+        cos_t = np.cos(theta)
+        w_quad = np.sin(theta) * (np.pi / (n_lat + 1))
+        sphere_area = float(2.0 * np.pi * np.sum(w_quad))
+        self.assertLess(abs(sphere_area - 12.150207593466057), 1e-12)
+
+        polys = np.zeros((l_eff, n_lat), dtype=np.float64)
+        polys[0] = 1.0
+        polys[1] = cos_t
+        for ell in range(1, l_eff - 1):
+            polys[ell + 1] = (
+                (2 * ell + 1) * cos_t * polys[ell] - ell * polys[ell - 1]
+            ) / (ell + 1)
+        norms = np.sqrt(np.maximum(np.sum((polys**2) * w_quad[None, :], axis=1), 1e-12))
+        polys_norm = polys / norms[:, None]
+        gram_f64 = (polys_norm * w_quad[None, :]) @ polys_norm.T
+        self.assertLess(abs(float(gram_f64[0, 2]) - (-0.08917048276608514)), 1e-12)
+
+        # Live float32 basis cache check against analytical expectations
+        torch.manual_seed(7)
+        conv = SphericalHarmonicConv2d(in_channels=1, out_channels=1, l_max=4, m_max=4)
+        fwd, inv = conv._legendre_basis(n_lat=4, l_eff=4, device=torch.device("cpu"))
+        gram_f32 = (fwd @ inv).numpy()
+        w_f32 = (fwd[0] / inv[:, 0]).numpy()
+        self.assertLess(abs(2.0 * math.pi * float(w_f32.sum()) - 12.150207593466057), 1e-5)
+        self.assertLess(abs(float(gram_f32[0, 2]) - (-0.08917048276608514)), 1e-6)
+
+        # Modal truncation: pure longitudinal harmonic m=4 > m_eff=2 is annihilated
+        conv_tr = SphericalHarmonicConv2d(in_channels=1, out_channels=1, l_max=2, m_max=2)
+        phi = torch.linspace(0.0, 2.0 * math.pi, 17)[:-1]
+        x_hi = torch.cos(4.0 * phi).view(1, 1, 1, 16).expand(1, 1, 8, 16).clone()
+        with torch.inference_mode():
+            self.assertLess(float(conv_tr(x_hi).abs().max()), 1e-5)
+
+            # Prototype lacks full S^2 rotational equivariance (demonstrated via grid transpose)
+            theta_8 = torch.linspace(0.0, math.pi, 10)[1:-1]
+            phi_8 = torch.linspace(0.0, 2.0 * math.pi, 9)[:-1]
+            x_y11 = torch.sin(theta_8).view(1, 1, 8, 1) * torch.cos(phi_8).view(1, 1, 1, 8)
+            y_orig = conv(x_y11)
+            y_trans = conv(x_y11.transpose(-2, -1)).transpose(-2, -1)
+            self.assertGreater(float((y_orig - y_trans).abs().max()), 1e-2)
 
     def test_uqno_conformal_calibration_coverage(self) -> None:
         import numpy as np

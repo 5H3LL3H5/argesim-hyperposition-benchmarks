@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
 % =============================================================================
 
-\chapter{Parallele und Verteilte Simulation (PDES) mit konservativer und optimistischer Synchronisation}
+\chapter[PDES-Synchronisation]{Parallele und Verteilte Simulation (PDES) mit konservativer und optimistischer Synchronisation}
 \label{ch:II_10}
 
 \begin{leitfrage}[Leitfrage dieses Kapitels]
@@ -14,7 +14,7 @@ In einem Grundwassermodell (ARGESIM~C19R) steigt nahe dem Brunnen die Schadstoff
 \noindent
 Im \kapref{ch:II_9} haben wir gesehen, wie effiziente Ereigniskalender eine einzelne Folge von Zeitstempeln verwalten. Sobald wir ein Simulationsmodell jedoch auf mehrere Rechnerkerne oder verteilte Knoten aufteilen --- die \emph{Parallele und Verteilte Ereignisdiskrete Simulation} (\emph{Parallel and Distributed Discrete-Event Simulation}, PDES \cite{fujimoto1990pdes,fujimoto2000pdes}) --- zerbricht der gemeinsame globale Kalender in viele lokale Uhren.
 
-Jedes Teilgebiet wird von einem \emph{logischen Prozess} (\emph{Logical Process}, LP) verwaltet, der ausschlie{\ss}lich einen disjunkten Teil des Modellzustands, eine lokale virtuelle Zeit ($\LVT_i$) und eigene Eingangskan\"ale besitzt. Nachbar-LPs kommunizieren ausschlie{\ss}lich \"uber zeitgestempelte Ereignisnachrichten. Die zentrale Herausforderung jeder PDES-Engine lautet \emph{kausale \"Aquivalenz}: Die verteilte Ausf\"uhrung muss exakt dieselben Ereignisspuren und Endzust\"ande liefern wie eine deterministische serielle Referenz auf einem einzigen Ereigniskalender. In diesem Kapitel entwickeln wir beide gro{\ss}en Synchronisationsparadigmen --- das konservative \emph{Chandy--Misra--Bryant}-Protokoll (CMB) mit strikten Lookahead-Beweisen f\"ur QSS1--QSS3 sowie das optimistische \emph{Time-Warp}-Verfahren nach Jefferson samt Checkpointing, Anti-Nachrichten, \emph{Lazy Cancellation} und Globaler Virtueller Zeit ($\GVT$) --- und belegen an realen M3- und ARGESIM-Daten, wann PDES skaliert und wann sie zu deutlichen Verlangsamungen f\"uhrt.
+Jedes Teilgebiet wird von einem \emph{logischen Prozess} (\emph{Logical Process}, LP) verwaltet, der ausschlie{\ss}lich einen disjunkten Teil des Modellzustands, eine lokale virtuelle Zeit $\LVT_i$ und eigene Eingangskan\"ale besitzt. Nachbar-LPs kommunizieren ausschlie{\ss}lich \"uber zeitgestempelte Ereignisnachrichten. Die zentrale Herausforderung jeder PDES-Engine lautet \emph{kausale \"Aquivalenz}: Die verteilte Ausf\"uhrung muss exakt dieselben Ereignisspuren und Endzust\"ande liefern wie eine deterministische serielle Referenz auf einem einzigen Ereigniskalender. In diesem Kapitel entwickeln wir beide gro{\ss}en Synchronisationsparadigmen --- das konservative \emph{Chandy--Misra--Bryant}-Protokoll (CMB) mit strikten Lookahead-Beweisen f\"ur QSS1--QSS3 sowie das optimistische \emph{Time-Warp}-Verfahren nach Jefferson samt Checkpointing, Anti-Nachrichten, \emph{Lazy Cancellation} und Globaler Virtueller Zeit ($\GVT$) --- und belegen an realen M3- und ARGESIM-Daten, wann PDES skaliert und wann sie zu deutlichen Verlangsamungen f\"uhrt.
 
 % =============================================================================
 \section{Logische Prozesse, Kausalit\"at und Granularit\"at}
@@ -64,14 +64,20 @@ Darf ein QSS-LP seine vorausberechnete n\"achste Bandkontaktzeit $s_*$ direkt al
 \]
 \"andert, bleibt $d_{\mathrm{neu}}$ bei $s = 1/8$ im Band, \"uberschreitet aber bereits bei $s = 1/4$ f\"ur jedes $p \in \{1,2,3\}$ die Grenze~$1$ (f\"ur $p=3$ gilt $1/64 + 1 = 65/64 > 1$)! Ein Nachbar, dem zuvor $s = 1$ als sichere Pause versprochen wurde, h\"atte ein g\"ultiges Ereignis vor $s = 1/4$ \"ubersprungen.
 
-Ein strenger konservativer Lookahead muss also \emph{jeden} zul\"assigen unbekannten Eingang auf $[t, t+H]$ einh\"ullen. Sei $d_i = x_i - q_i$, die aktuelle Reserve $r_i = \dq_i - \abs{d_i(t^+)} > 0$ und gelte auf einem abgesicherten Horizont $H$ f\"ur alle zul\"assigen Eing\"ange fast \"uberall $\abs{d_i^{(p)}} \le B_p$. Taylor mit Integralrest liefert dann die garantierte H\"ulle
+Ein strenger konservativer Lookahead muss also \emph{jeden} zul\"assigen unbekannten Eingang auf $[t, t+H]$ einh\"ullen. Sei $d_i = x_i - q_i$, die aktuelle Reserve $r_i = \dq_i - \abs{d_i(t^+)} > 0$, und f\"ur jeden zul\"assigen Eingang sei $d_i^{(p-1)}$ auf dem abgesicherten Horizont $[t, t+H]$ absolut stetig mit $\abs{d_i^{(p)}} \le B_p$ fast \"uberall (andernfalls sind Spr\"unge oder Knicke explizit zu schranken). Aus dem Satz von Taylor mit Integralrestglied
+\[
+  d_i(t + h) - d_i(t^+)
+  = \sum_{k=1}^{p-1}\frac{d_i^{(k)}(t^+)}{k!}\,h^k
+  + \int_t^{t+h} \frac{(t + h - s)^{p-1}}{(p - 1)!}\,d_i^{(p)}(s)\,\mathrm{d}s
+\]
+folgt unmittelbar die Restgliedabsch\"atzung $\abs{\int_t^{t+h}\cdots\,\mathrm{d}s} \le B_p \int_0^h \frac{u^{p-1}}{(p-1)!}\,\mathrm{d}u = \frac{B_p}{p!}\,h^p$ und per Dreiecksungleichung die garantierte H\"ulle:
 \begin{equation}
-  \abs{d_i(t + h) - d_i(t)}
+  \abs{d_i(t + h) - d_i(t^+)}
   \le E_p(h)
   = \sum_{k=1}^{p-1}\frac{\abs{d_i^{(k)}(t^+)}}{k!}\,h^k + \frac{B_p}{p!}\,h^p.
   \label{eq:II_10_qss_envelope}
 \end{equation}
-Jedes $h \le H$ mit $E_p(h) \le r_i$ ist ein zertifizierter Ausgabeschutz! Bei exakt abgeglichenen Startableitungen ($d_i^{(1..p-1)}(t^+) = 0$) vereinfacht sich die garantierte Dauer auf
+F\"ur alle strikt fr\"uheren Zeiten als das erste Erreichen von $E_p(h) = r_i$ (bei Gleichheit $E_p(h) = r_i$ ist erst ein Randkontakt m\"oglich, vorher kein Ausgang) liefert jedes solche $h \le H$ einen zertifizierten Ausgabeschutz! Bei exakt abgeglichenen Startableitungen ($d_i^{(1..p-1)}(t^+) = 0$) vereinfacht sich die garantierte Dauer auf
 \[
   h_{\mathrm{QSS1}} = \frac{r_i}{B_1}, \qquad
   h_{\mathrm{QSS2}} = \sqrt{\frac{2 r_i}{B_2}}, \qquad
@@ -99,20 +105,21 @@ Kommt eine Anti-Nachricht $\antimsg$ bei einem Ziel-LP an (Methode \texttt{deliv
 \begin{itemize}
   \item \textbf{Fall 1 (Noch nicht verarbeitet):} Das passende positive Original $m$ liegt in \texttt{unprocessed} $\implies$ beide Nachrichten l\"oschen sich paarweise aus (\emph{Annihilation}), kein Rollback n\"otig!
   \item \textbf{Fall 2 (Bereits verarbeitet):} Das Original $m$ liegt in \texttt{processed} $\implies$ inklusiver Rollback bis vor $m$ (was rekursiv weitere Anti-Nachrichten kaskadieren kann!), anschlie{\ss}end Paar-Ausl\"oschung von $m$ und $\antimsg$ in \texttt{unprocessed}.
-  \item \textbf{Fall 3 (Anti-Nachricht \"uberholt Original):} $m$ ist noch im Transit $\implies$ $\antimsg$ wartet in \texttt{unprocessed} und vernichtet $m$ sofort bei Ankunft.
+  \item \textbf{Fall 3 (Anti-Nachricht \"uberholt Original):} $m$ ist noch im Transit $\implies$ $\antimsg$ wartet in \mbox{\texttt{pending\_anti}} und vernichtet $m$ sofort bei Ankunft.
 \end{itemize}
 
 \subsection{Aggressive vs.\ Lazy Cancellation und lokale Eind\"ammung}
 
 Bei \emph{Aggressive Cancellation} sendet der LP alle Anti-Nachrichten zu abgerollten Ausgaben sofort beim Rollback. Bei \emph{Lazy Cancellation} \cite{lin1991lazy} h\"alt er sie in \texttt{lazy\_pending} zur\"uck und vergleicht beim Replay die neu erzeugten Ausgaben mit den alten (Ziel, Port, \texttt{HyperTime} inkl.\ Mikroschritt, Kausal-ID, Payload): Stimmen sie exakt \"uberein, wird die alte Nachricht weiterverwendet (\texttt{lazy\_hits}) und eine unn\"otige Rollback-Kaskade auf Nachbar-LPs vermieden! (Nur ge\"anderte oder entfallene Ausgaben senden beim Erreichen ihrer alten Zeit ihre Anti-Nachricht.)
 
-Wann bleibt eine kleine Randst\"orung $w(s)$ beim Replay eines QSS-Teilgebiets rein lokal, ohne Ausgangsw\"achter zu ver\"andern? Aus unserer QSS-PDES-Studie folgt f\"ur ein lineares Segment mit Eingangsmatrix $\mat{B}$ und $\norm{\mathrm{e}^{\mat{A}s}} \le K\,\mathrm{e}^{-\gamma s}$ per Variation der Konstanten:
+Wann bleibt eine kleine Randst\"orung $\statevec{w}(s)$ beim Replay eines QSS-Teilgebiets rein lokal, ohne Ausgangsw\"achter zu ver\"andern? Sei $\statevec{z}(t) = \statevec{x}_{\mathrm{neu}}(t) - \statevec{x}_{\mathrm{alt}}(t)$ die Differenz zwischen neu gerechneter und zuvor gespeicherter Teilgebiets-Trajektorie ab dem Straggler-Zeitpunkt $\tau$, und sei $\statevec{w}(s)$ die durch den nachgereichten Straggler verursachte Eingangs- bzw.\ Randst\"orung. F\"ur ein lineares Segment mit Eingangsmatrix $\mat{B}$ und $\norm{\mathrm{e}^{\mat{A}s}} \le K\,\mathrm{e}^{-\gamma s}$ ($\gamma > 0$) liefert die Variation der Konstanten $\statevec{z}(t) = \mathrm{e}^{\mat{A}(t-\tau)}\statevec{z}(\tau) + \int_\tau^t \mathrm{e}^{\mat{A}(t-s)}\mat{B}\statevec{w}(s)\,\mathrm{d}s$ die a-priori-Schranke
 \begin{equation}
   \norm{\statevec{z}(t)} \le K\,\mathrm{e}^{-\gamma(t-\tau)}\norm{\statevec{z}(\tau)}
-  + K\norm{\mat{B}}\frac{1 - \mathrm{e}^{-\gamma(t-\tau)}}{\gamma}\sup_s \norm{\statevec{w}(s)}.
+  + K\norm{\mat{B}}\frac{1 - \mathrm{e}^{-\gamma(t-\tau)}}{\gamma}\sup_{s \in [\tau, t]} \norm{\statevec{w}(s)}
+  =: \eta_y(t).
   \label{eq:II_10_local_rollback}
 \end{equation}
-Bleibt f\"ur jeden ausgabewirksamen W\"achter $g_\ell$ mit Abstand $m_\ell(s) = \abs{g_\ell(\statevec{y}_{\mathrm{alt}}(s))}$ die Schranke $\mathrm{Lip}(g_\ell)\,\eta_y(s) < m_\ell(s)$ erf\"ullt, wechselt kein W\"achter das Vorzeichen --- ein pauschales Verwerfen kleiner Randmeldungen unterhalb $\dq$ w\"are jedoch kausal falsch! Steht etwa ein Zustand nur $0{,}01\,\dq$ vor der Bandgrenze und eine versp\"atete Steigungs\"anderung von $0{,}2\,\dq/\unit{s}$ wirkt $0{,}1\,\unit{s}$ lang, betr\"agt die \"Anderung zwar nur $0{,}02\,\dq$, l\"ost aber dennoch einen zuvor fehlenden Schwellendurchtritt aus.
+Bezeichnet $\eta_y(s) \ge \norm{\statevec{z}(s)}$ diese obere Bahnschranke und bleibt f\"ur jeden ausgabewirksamen W\"achter $g_\ell$ mit Abstand $m_\ell(s) = \abs{g_\ell(\statevec{y}_{\mathrm{alt}}(s))}$ die Bedingung $\mathrm{Lip}(g_\ell)\,\eta_y(s) < m_\ell(s)$ erf\"ullt, wechselt kein W\"achter das Vorzeichen --- ein pauschales Verwerfen kleiner Randmeldungen unterhalb $\dq$ w\"are jedoch kausal falsch! Steht etwa ein Zustand nur $0{,}01\,\dq$ vor der Bandgrenze und eine versp\"atete Steigungs\"anderung von $0{,}2\,\dq/\unit{s}$ wirkt $0{,}1\,\unit{s}$ lang, betr\"agt die \"Anderung zwar nur $0{,}02\,\dq$, l\"ost aber dennoch einen zuvor fehlenden Schwellendurchtritt aus.
 
 F\"ur ein skalares lineares Messziel $Q_k = \mat{C}_k \statevec{x}$ folgt mit den \"Ubertragungsgewichten
 \begin{equation}
@@ -120,7 +127,15 @@ F\"ur ein skalares lineares Messziel $Q_k = \mat{C}_k \statevec{x}$ folgt mit de
   \abs{\Delta Q_k} \le \sum_j B_{kj}(T)\,d_j + E_{k,\text{\"ubrige}},
   \label{eq:II_10_band_budget}
 \end{equation}
-wie viel Bandbreite $d_j$ eine Schnittstelle maximal verbrauchen darf. Minimiert man die Gesamtzahl erwarteter Schwellenmeldungen $\sum_j V_j / d_j$ (mit Signal-Gesamtvariation $V_j > 0$) unter einer bindenden Zielreserve $\sum_j w_j d_j = b$ ($w_j = B_{kj}$), liefert der Lagrange-Ansatz
+wie viel Bandbreite $d_j$ eine Schnittstelle maximal verbrauchen darf. Minimiert man die Gesamtzahl erwarteter Schwellenmeldungen $\sum_j V_j / d_j$ (mit Signal-Gesamtvariation $V_j > 0$) unter einer bindenden Zielreserve $\sum_j w_j d_j = b$ ($w_j = B_{kj}$), bildet man die Lagrange-Funktion
+\[
+  \mathcal{L}(\statevec{d}, \mu) = \sum_j \frac{V_j}{d_j} + \mu\left(\sum_j w_j d_j - b\right),
+  \qquad
+  \pderiv{\mathcal{L}}{d_j} = -\frac{V_j}{d_j^2} + \mu w_j = 0
+  \;\Longrightarrow\;
+  d_j = \sqrt{\frac{V_j}{\mu w_j}}.
+\]
+Einsetzen in die Nebenbedingung $\sum_\ell w_\ell d_\ell = b$ liefert $\mu^{-1/2} = b / \sum_\ell \sqrt{V_\ell w_\ell}$ und damit die optimale Bandaufteilung
 \begin{equation}
   d_j = \frac{b\sqrt{V_j/w_j}}{\sum_\ell \sqrt{V_\ell w_\ell}},
   \label{eq:II_10_lagrange_bands}
@@ -134,35 +149,39 @@ Da Checkpoints und Ein-/Ausgangshistorien sonst unbegrenzt RAM verbrauchen, best
   \GVT = \min\!\left(\min_{i=0,\dots,P-1} \LVT_i,\;\; \min_{m \in \mathrm{Transit}} t(m)\right).
   \label{eq:II_10_gvt}
 \end{equation}
-Entscheidend ist der zweite Term: Auch alle noch unterwegs befindlichen positiven und Anti-Nachrichten m\"ussen in das Minimum eingehen! Da kein LP unter $\GVT$ zur\"uckgerollt werden kann, darf die \emph{Fossil Collection} alle Checkpoints und Log-Eintr\"age strikt vor $\GVT$ sicher freigeben.
+Entscheidend ist der zweite Term: Auch alle noch unterwegs befindlichen positiven und Anti-Nachrichten m\"ussen in das Minimum eingehen! Da kein LP unter $\GVT$ zur\"uckgerollt werden kann, darf die \emph{Fossil Collection} alle Log-Eintr\"age strikt vor $\GVT$ sowie Checkpoints vor dem jeweils letzten f\"ur eine Wiederherstellung ab $\GVT$ n\"otigen Zustand sicher freigeben.
 
 % =============================================================================
 \section{Geometrische Anschauung: Lookahead, Rollback und Partitionierung}
 \label{sec:II_10_geometrie}
 % =============================================================================
 
+\bookfigure[0.96]{../../figures/band2/fig_II_10_pdes_cmb_timewarp_lazy_v11.pdf}{PDES-Synchronisationsabl\"aufe (\glref{eq:II_10_lbts}--\glref{eq:II_10_gvt}). \textbf{A:}~Konservatives CMB-Verfahren mit LBTS-Freigabe und Nullnachrichten. \textbf{B:}~Optimistisches Time Warp mit Straggler-Rollback, Antinachrichten und GVT. \textbf{C:}~F\"unfstufiger Lazy-Cancellation-Replay-Fluss.}{fig:II_10_timelines_v11}
+
+\bookfigure[0.96]{../../figures/band2/fig_II_10b_pdes_c19r_partitions_v11.pdf}{Gebietszerlegung des C19R-Grundwasserfelds ($65\times 33$). \textbf{A:}~Kompakte Zerlegung in $8$~Kacheln ($164$~Schnittkanten). \textbf{B:}~Zerlegung in $8$~Streifen ($231$~Schnittkanten) hinsichtlich Kommunikations- und Lastbalance.}{fig:II_10b_partitions_v11}
+
 \bookfigure[0.96]{../../figures/band2/fig_II_10_pdes_conservative_timewarp.pdf}{Kausale Parit\"at und Synchronisationslast im PDES-Vergleich (\texttt{nsa\_devs/\allowbreak pdes.py} und \texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Laufzeit und Zusatznachrichten auf dem $8$-LP-Ring mit $133\,472$ committeten Ereignissen (identische Trace-Pr\"ufsumme $520\,233\,620$ bei allen vier Engines): Konservatives CMB kostet $640$ Nullnachrichten ($8{,}99\,\unit{s}$), w\"ahrend optimistisches Python-Time-Warp mit $12$ Rollbacks ($22$ Antinachrichten) rund $10{,}3$--$10{,}8\,\unit{s}$ ben\"otigt. \textbf{B:}~Lookahead-Empfindlichkeit auf einem asymmetrischen $4$-LP-Ring mit zuf\"alliger Zeitplan-Reihenfolge: Bei kleinem Lookahead explodieren konservative Nullnachrichten, w\"ahrend optimistisches Time Warp bei identischer Pr\"ufsumme die Rollback-Zahl kontrolliert.}{fig:II_10}
 
-\abbref{fig:II_10} macht den Zielkonflikt beider Synchronisationsarten unmittelbar sichtbar. In Teilbild~A (M3-Studie) erzwingen $8$ LPs auf $133\,472$ Ereignissen bitgenau dieselbe Ereignisfolge wie \texttt{DesScheduler}. Konservatives CMB arbeitet mit lediglich $640$ Nullnachrichten nah an der seriellen Referenz ($8{,}99\,\unit{s}$ vs.\ $7{,}56\,\unit{s}$), weil der Lookahead auf dem Ring gro{\ss} genug ist, w\"ahrend aggressives und verz\"ogertes Time Warp mit jeweils $12$ Rollbacks und $22$ Antinachrichten $10{,}33\,\unit{s}$ bzw.\ $10{,}82\,\unit{s}$ erreichen. Teilbild~B zeigt die Gegenseite auf einem asymmetrischen $4$-LP-Ring: Schrumpft der Lookahead $\Delta t_L$ von $2{,}0\,\unit{s}$ auf $0{,}25\,\unit{s}$, vervielfacht sich die Nullnachrichten-Lawine bei CMB, w\"ahrend Time Warp bei geringer Straggler-Rate ohne Wartezeiten fortschreitet.
+\abbref{fig:II_10} macht den Zielkonflikt beider Synchronisationsarten unmittelbar sichtbar. In Teilbild~A (M3-Studie) liefern alle $8$-LP-Verfahren bei $133\,472$ Ereignissen identische Ereigniszahlen und dieselbe Trace-Pr\"ufsumme ($520\,233\,620$) wie \texttt{DesScheduler}. Konservatives CMB arbeitet mit lediglich $640$ Nullnachrichten nah an der seriellen Referenz ($8{,}99\,\unit{s}$ vs.\ $7{,}56\,\unit{s}$), weil der Lookahead auf dem Ring gro{\ss} genug ist, w\"ahrend aggressives und verz\"ogertes Time Warp mit jeweils $12$ Rollbacks und $22$ Antinachrichten $10{,}33\,\unit{s}$ bzw.\ $10{,}82\,\unit{s}$ erreichen. Teilbild~B zeigt die Gegenseite auf einem asymmetrischen $4$-LP-Ring: Schrumpft der Lookahead $\Delta t_L$ von $2{,}0\,\unit{s}$ auf $0{,}25\,\unit{s}$, vervielfacht sich die Nullnachrichten-Lawine bei CMB, w\"ahrend Time Warp bei geringer Straggler-Rate ohne Wartezeiten fortschreitet.
 
 % =============================================================================
+\FloatBarrier
+\needspace{14\baselineskip}
 \section{Durchgerechnete Zahlenbeispiele von Hand}
 \label{sec:II_10_beispiele}
 % =============================================================================
 
 \begin{rechenbeispiel}[2-LP-CMB-Nullnachrichten, Time-Warp-Rollback und QSS2-Reserve]
 \label{bsp:II_10_hand}
-\textbf{1. Konservativer CMB-Ablauf auf zwei LPs:}
-Seien LP~0 und LP~1 wechselseitig mit $\lookahead_{01} = 3\,\unit{s}$ und $\lookahead_{10} = 2\,\unit{s}$ gekoppelt. Anfangs gelte $C_{10} = C_{01} = 0\,\unit{s}$; LP~0 hat das Initialereignis $e_A$ bei $t = 1\,\unit{s}$, LP~1 das Initialereignis $e_B$ bei $t = 5\,\unit{s}$.
+\textbf{1. Konservativer CMB-Ablauf auf zwei LPs:}\nopagebreak\space Seien LP~0 und LP~1 wechselseitig mit $\lookahead_{01} = 3\,\unit{s}$ und $\lookahead_{10} = 2\,\unit{s}$ gekoppelt. Anfangs gelte $C_{10} = C_{01} = 0\,\unit{s}$; LP~0 hat das Initialereignis $e_A$ bei $t = 1\,\unit{s}$, LP~1 das Initialereignis $e_B$ bei $t = 5\,\unit{s}$.
 \begin{itemize}
   \item \emph{Start ($\LBTS_0 = 0, \LBTS_1 = 0$):} Keines der Ereignisse liegt strikt unter $\LBTS$. Beide LPs senden Nullnachrichten nach \glref{eq:II_10_eot}:
   LP~0 verspricht $\EOT_{0\to 1} = \min(0, 1) + 3 = 3\,\unit{s}$ ($C_{01} \leftarrow 3$); LP~1 verspricht $\EOT_{1\to 0} = \min(0, 5) + 2 = 2\,\unit{s}$ ($C_{10} \leftarrow 2$).
   \item \emph{Runde 1 ($\LBTS_0 = 2, \LBTS_1 = 3$):} Jetzt gilt $1 < \LBTS_0 = 2$, also ist $e_A$ bei $t = 1\,\unit{s}$ \textbf{sicher} und wird auf LP~0 ausgef\"uhrt! $e_B$ bei $5\,\unit{s}$ wartet noch ($\LBTS_1 = 3$).
-  \item \emph{Runde 2:} Falls $e_A$ kein Ereignis vor $t = 4\,\unit{s}$ nach LP~1 sendet und $t_{\mathrm{next},0} = \infty$, sendet LP~0 die Nullnachricht $\EOT_{0\to 1} = 2 + 3 = 5\,\unit{s}$ (oder nach Empfang einer weiteren Runde von LP~1 auf $5+2+3 > 5\,\unit{s}$), wodurch $e_B$ bei $t = 5\,\unit{s}$ sicher freigegeben wird.
+  \item \emph{Runde 2:} Falls $e_A$ kein Ereignis vor $t = 4\,\unit{s}$ nach LP~1 sendet und $t_{\mathrm{next},0} = \infty$, sendet LP~0 zun\"achst $C_{01} = 2 + 3 = 5\,\unit{s}$ (damit bleibt $e_B$ bei $t = 5\,\unit{s}$ wegen $t_{\mathrm{ev}} < \LBTS$ noch wartend); als n\"achstes erh\"oht LP~1 $C_{10} = \min(5, 5) + 2 = 7\,\unit{s}$ und (falls keine Zwischennachricht eintrifft) LP~0 darauf $C_{01} = 7 + 3 = 10\,\unit{s}$, sodass $5 < 10$ das Ereignis $e_B$ sicher freigibt.
 \end{itemize}
 
-\textbf{2. Optimistischer Time-Warp-Rollback:}
-LP~1 rechnet optimistisch vor und verarbeitet Ereignisse bei $t = 90\,\unit{s}$ und $t = 110\,\unit{s}$ ($\LVT_1 = 110\,\unit{s}$), wobei er bei $t = 110\,\unit{s}$ eine Nachricht $m_1$ f\"ur $t = 115\,\unit{s}$ an LP~2 sendet. Nun trifft von LP~0 ein Straggler bei $\tau = 80\,\unit{s} < 110\,\unit{s}$ ein. LP~1 setzt den Zustand auf den Checkpoint vor $90\,\unit{s}$ zur\"uck ($\LVT_1 \le 80\,\unit{s}$), legt die Ereignisse $90$ und $110$ wieder in \texttt{unprocessed}, sendet eine Anti-Nachricht $\antimsg_1$ an LP~2 (oder merkt sie bei Lazy Cancellation vor) und f\"uhrt zuerst $\tau = 80\,\unit{s}$ aus. Gilt bei LP~0 inzwischen $\LVT_0 = 85\,\unit{s}$ und bei LP~2 $\LVT_2 = 120\,\unit{s}$, w\"ahrend $\antimsg_1$ bei $115\,\unit{s}$ im Transit ist, betr\"agt $\GVT = \min(85, 80, 120, 115) = 80\,\unit{s}$: Alle Checkpoints vor $80\,\unit{s}$ d\"urfen per Fossil Collection gel\"oscht werden!
+\textbf{2. Optimistischer Time-Warp-Rollback:}\nopagebreak\space LP~1 rechnet optimistisch vor und verarbeitet Ereignisse bei $t = 90\,\unit{s}$ und $t = 110\,\unit{s}$ ($\LVT_1 = 110\,\unit{s}$), wobei er bei $t = 110\,\unit{s}$ eine Nachricht $m_1$ f\"ur $t = 115\,\unit{s}$ an LP~2 sendet. Nun trifft von LP~0 ein Straggler bei $\tau = 80\,\unit{s} < 110\,\unit{s}$ ein. LP~1 setzt den Zustand auf den letzten Checkpoint strikt vor dem Konfliktschl\"ussel ($80\,\unit{s}$) zur\"uck ($\LVT_1 \le 80\,\unit{s}$), legt die Ereignisse $90$ und $110$ wieder in \texttt{unprocessed}, sendet eine Anti-Nachricht $\antimsg_1$ an LP~2 (oder merkt sie bei Lazy Cancellation vor) und f\"uhrt zuerst $\tau = 80\,\unit{s}$ aus. Gilt bei LP~0 inzwischen $\LVT_0 = 85\,\unit{s}$ und bei LP~2 $\LVT_2 = 120\,\unit{s}$, w\"ahrend $\antimsg_1$ bei $115\,\unit{s}$ im Transit ist, betr\"agt $\GVT = \min(85, 80, 120, 115) = 80\,\unit{s}$: Veraltete Logs strikt vor $80\,\unit{s}$ d\"urfen per Fossil Collection gel\"oscht werden (unter Beibehaltung der f\"ur $\tau = 80\,\unit{s}$ ben\"otigten Wiederherstellungsbasis)!
 
 \textbf{3. Zertifizierte QSS2-Lookahead-Reserve:}
 Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1$. Bei abgeglichener Anfangssteigung ($a = 0$) liefert $E_2(h) = h^2/2 = 1/8$ den garantierten Lookahead $h = 1/2\,\unit{s}$. Verbleibt hingegen eine Reststeigung $\abs{a} = 1$, lautet \glref{eq:II_10_qss_envelope} $h + h^2/2 = 1/8 \implies h = \sqrt{5/4} - 1 \approx 0{,}118034\,\unit{s}$.
@@ -185,13 +204,14 @@ Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1
 \begin{enumerate}
   \item Zustellung eingehender Nachrichten $m$ an LP~$i$: Bei Anti-Nachricht pr\"ufe Ausl\"oschung in \texttt{unprocessed} (Fall~1), Rollback + Ausl\"oschung in \texttt{processed} (Fall~2) oder Warten (Fall~3). Bei positiver Nachricht pr\"ufe wartende Anti-Nachricht, sonst Straggler-Check ($k_m < k_{\mathrm{last\_cp}}$) mit \texttt{rollback\_lp}.
   \item W\"ahle aktiven LP nach Scheduler-Politik, sichere Checkpoint vor Zustandstransition, f\"uhre fr\"uhestes Ereignis in \texttt{unprocessed} aus und lege Emissionen in \texttt{in\_transit}.
-  \item Alle \texttt{gvt\_interval} Schritte berechne $\GVT$ gem\"a{\ss} \glref{eq:II_10_gvt}, best\"atige Ereignisse $< \GVT$ unwiderruflich und l\"osche alte Checkpoints.
+  \item Alle \texttt{gvt\_interval} Schritte berechne $\GVT$ als Minimum aus Transit-Nachrichten, K\"opfen der Eingangsqueues, wartenden Anti-Nachrichten (\texttt{pending\_anti}) und Lazy-Ausgaben (\texttt{lazy\_pending}), best\"atige strikt \"altere Ereignisse ($< \GVT$) unwiderruflich und l\"osche veraltete Checkpoints.
 \end{enumerate}
 \end{algorithmus}
 
-Das folgende Python-Listing nutzt \texttt{nsa\_devs.pdes} direkt und verifiziert bitgenaue Kausalit\"ats-Parit\"at zwischen sequenzieller Referenz, konservativem CMB sowie aggressivem und verz\"ogertem Time Warp.
+\needspace{12\baselineskip}
+Das folgende Python-Listing nutzt \texttt{nsa\_devs.pdes} direkt und vergleicht Trace-Pr\"ufsummen \mbox{sowie} Ereigniszahlen zwischen sequenzieller Referenz, konservativem CMB sowie aggressivem und verz\"ogertem Time Warp.\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Kausalit\"ats-Parit\"atspr\"ufung in \texttt{nsa\_devs.pdes}.}]
+\begin{argesimlisting}[language=Python]{Kausalit\"ats-Parit\"atspr\"ufung in \texttt{nsa\_devs.pdes}.}
 from nsa_devs.hypertime import HyperTime
 from nsa_devs.pdes import (
     ConservativePdesEngine, InitialPdesEvent, LogicalProcessSpec,
@@ -225,7 +245,7 @@ assert r_seq.checksum == r_cmb.checksum == r_tw_agg.checksum == r_tw_laz.checksu
 print(f"Parity checksum={r_seq.checksum}, events={r_seq.telemetry.committed_events}, "
       f"cmb_nulls={r_cmb.telemetry.null_messages_sent}, "
       f"tw_rollbacks={r_tw_agg.telemetry.rollbacks}, lazy_hits={r_tw_laz.telemetry.lazy_hits}")
-\end{lstlisting}
+\end{argesimlisting}
 
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}
@@ -250,6 +270,7 @@ print(f"Parity checksum={r_seq.checksum}, events={r_seq.telemetry.committed_even
 Man erkennt ehrlich den Preis des reinen Python-Referenzdesigns: Durch \texttt{copy.deepcopy} der Zustandscheckpoints und Historien kostet Time Warp im Einprozess-Testrahmen rund das $1{,}37$- bis $1{,}43$-Fache der sequenziellen L\"osung --- ein bewusstes Verifikationsdesign f\"ur Kausalit\"atspr\"ufungen in \texttt{labs/pdes\_partitionierung/}.
 
 \textbf{2. Reale C19R-Grundwasser- und CP1/C-Saiten-PDES-Studie (MPI, $65\times 33$ FV-Zellen, $65\,292$ QSS1-Ereignisse):}
+Im Leitbeispiel~7 (\texttt{c19\_groundwater.py}) injiziert eine Punktquelle bei $(0, 0)$ kontinuierlich Schadstoff in ein langsam str\"omendes Grundwasserfeld ($v_x = 10^{-5}\unit{m/s}$, isotrope Dispersion $D_x = D_y = 5\cdot 10^{-7}\unit{m^2/s}$). W\"ahrend die vom Rand weit entfernten Zellen vor der Ausbreitungsfront praktisch ruhen (hohe Ereignisersparnis durch QSS), wandert die steile Konzentrationsfahne exakt quer \"uber die vertikalen Schnittkanten der $p$ Gebietsstreifen, sodass Grenz-LPs hochfrequent miteinander koppeln:
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}rrrrrr@{}}
@@ -263,7 +284,7 @@ Man erkennt ehrlich den Preis des reinen Python-Referenzdesigns: Durch \texttt{c
   \bottomrule
 \end{tabular}
 \end{center}
-Beide Protokolle reproduzieren alle acht Ausgabefelder und Ereignissummen bitgenau, zeigen aber bei feiner Granularit\"at massive negative Speedups ($S_8 = 0{,}098$ bzw.\ $0{,}052$): Im konservativen $8$-LP-Lauf steigen die Freigaben von $8$ auf $11\,556$ (nur noch $5{,}65$ best\"atigte Ereignisse je Freigabe bei $297\,710$ Probeereignissen), w\"ahrend der mittlere sichere Fortschritt von $340{,}83\,\unit{s}$ ($2$~LPs) auf $74{,}77\,\unit{s}$ ($8$~LPs) f\"allt. Im optimistischen $8$-LP-Lauf werden $726\,381$ von $791\,673$ bearbeiteten Ereignissen verworfen ($844$ Abstimmungsrunden). Eine unabh\"angige Partitionsreihe best\"atigt die Richtung f\"ur den C19R-Nennfall ($S_8 = 0{,}090$ kons.\ bzw.\ $0{,}076$ opt.) und den Doppelpuls ($0{,}087$ bzw.\ $0{,}069$). Gleichzeitig beweist der Partitionsvergleich auf $8$~LPs den Unterschied zwischen Kantenanzahl und Ereignisdichte: $8$ Kacheln schneiden zwar nur $164$ Gitterkanten gegen\"uber $231$ bei $8$ vertikalen Streifen, doch senken die ereignisgewichteten Streifen die best\"atigten Grenzmeldungen von \textbf{$31\,848$ auf $14\,609$}, verdoppeln den sicheren Fortschritt ($32{,}03 \to 74{,}77\,\unit{s}$) und halbieren spekulative R\"ucksetzungen ($5803 \to 2988$)! Auf der CP1/C-Saite senkte eine angepasste Aufteilung in den ersten $4\,\unit{s}$ die Grenz\"ubertritte um $79\,\%$ ($8381 \to 1773$), \"uber volle $30\,\unit{s}$ durch die Wellenausbreitung jedoch nur noch um $2{,}74\,\%$ ($5\,531\,225 \to 5\,379\,607$). Zudem verdeutlicht die $4$-s-Saitenmessung extreme Aktivit\"ats-Schiefe: Auf vier ereignisgewichteten Gebieten konzentrieren sich $99{,}93\,\%$ der best\"atigten Ereignisse auf ein einziges Gebiet (auf acht Gebieten noch $75{,}79\,\%$); beim \"Ubergang von vier auf acht LPs steigen konservative Grenzmeldungen von $1773$ auf $24\,861$ ($S_4 = 0{,}970 \to S_8 = 0{,}425$), und im optimistischen $8$-LP-Lauf stehen $28{,}77\,\text{Mio.}$ verworfene gegen\"uber $4{,}66\,\text{Mio.}$ best\"atigten Ereignissen ($S_8 = 0{,}271$; beim Frequenzfall $\omega = 2{,}6\,\unit{rad/s}$ betragen die Achterwerte $S_8 = 0{,}615$ bzw.\ $0{,}121$).
+Beide Protokolle reproduzieren alle acht Ausgabefelder und Ereignissummen bitgenau, zeigen aber bei feiner Granularit\"at massive negative Speedups ($S_8 = 0{,}098$ bzw.\ $0{,}052$): Im konservativen $8$-LP-Lauf steigen die Freigaben von $8$ auf $11\,556$ (nur noch $5{,}65$ best\"atigte Ereignisse je Freigabe bei $297\,710$ Probeereignissen), w\"ahrend der mittlere sichere Fortschritt von $340{,}83\,\unit{s}$ ($2$~LPs) auf $74{,}77\,\unit{s}$ ($8$~LPs) f\"allt. Im optimistischen $8$-LP-Lauf werden $726\,381$ von $791\,673$ bearbeiteten Ereignissen verworfen ($844$ Abstimmungsrunden). Eine unabh\"angige Partitionsreihe best\"atigt die Richtung f\"ur den C19R-Nennfall ($S_8 = 0{,}090$ kons.\ bzw.\ $0{,}076$ opt.) und den Doppelpuls ($0{,}087$ bzw.\ $0{,}069$). Gleichzeitig beweist der Partitionsvergleich auf $8$~LPs den Unterschied zwischen Kantenanzahl und Ereignisdichte: $8$ Kacheln schneiden zwar nur $164$ Gitterkanten gegen\"uber $231$ bei $8$ vertikalen Streifen, doch senken die ereignisgewichteten Streifen die best\"atigten Grenzmeldungen von \textbf{$31\,848$ auf $14\,609$}, verdoppeln den sicheren Fortschritt ($32{,}03 \to 74{,}77\,\unit{s}$) und halbieren spekulative R\"ucksetzungen ($5803 \to 2988$)! Auf der CP1/C-Saite senkte eine angepasste Aufteilung in den ersten $4\,\unit{s}$ die Grenz\"ubertritte um $79\,\%$ ($8381 \to 1773$), \"uber volle $30\,\unit{s}$ durch die Wellenausbreitung jedoch nur noch um $2{,}74\,\%$ ($5\,531\,225 \to 5\,379\,607$). Zudem verdeutlicht die $4$-s-Saitenmessung extreme Aktivit\"ats-Schiefe: Auf vier ereignisgewichteten Gebieten konzentrieren sich $99{,}93\,\%$ der best\"atigten Ereignisse auf ein einziges Gebiet (auf acht Gebieten noch $75{,}79\,\%$); beim \"Ubergang von vier auf acht LPs steigen konservative Grenzmeldungen von $1773$ auf $24\,861$ ($S_4 = 0{,}970 \to S_8 = 0{,}425$), und im optimistischen $8$-LP-Lauf stehen $28{,}77\,\text{Mio.}$ verworfene gegen\"uber $4{,}66\,\text{Mio.}$ best\"atigten Ereignissen ($S_8 = 0{,}271$; beim Frequenzfall $\omega = 2{,}6\,\unit{rad/s}$ betragen die Achterwerte $S_8 = 0{,}615$ bzw.\ $0{,}121$). Einen kompakten 3-LP-Vergleich zwischen CMB und Time Warp liefert zudem \texttt{labs/\_mini\_experiments/me10\_pdes\_synchronization/}.
 \end{laborbox}
 
 % =============================================================================
@@ -288,7 +309,7 @@ Parallele Ereignissimulation lohnt sich nur, wenn ausreichende lokale Granularit
 \begin{enumerate}
   \item Warum ist der vorhergesagte QSS-Bandkontaktzeitpunkt $s_*$ ohne Schranke f\"ur fremde Eing\"ange kein zul\"assiger konservativer Lookahead?
   \item Welche drei Situationen k\"onnen eintreten, wenn eine Anti-Nachricht $\antimsg$ bei einem Time-Warp-LP ankommt?
-  \item Warum kann eine Partitionierung mit *mehr* geschnittenen Gitterkanten ($231$ statt $164$) in C19R dennoch *weniger* als halb so viele Grenzmeldungen erzeugen?
+  \item Warum kann eine Partitionierung mit \emph{mehr} geschnittenen Gitterkanten ($231$ statt $164$) in C19R dennoch \emph{weniger} als halb so viele Grenzmeldungen erzeugen?
   \item Was unterscheidet das Verweilen einer ruhenden Zelle bei altem Zeitstempel (\enquote{Lag}) von der echten lokalen LP-Uhr vor einer Barriere?
 \end{enumerate}
 

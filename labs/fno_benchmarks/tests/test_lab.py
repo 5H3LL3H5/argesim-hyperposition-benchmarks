@@ -1,10 +1,13 @@
-"""Unit and contract tests for lab 'fno_benchmarks'."""
+"""Unit, contract, and domain numerical tests for lab 'fno_benchmarks'."""
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
+
+import numpy as np
 
 LAB_DIR = Path(__file__).resolve().parents[1]
 if str(LAB_DIR) not in sys.path:
@@ -17,12 +20,46 @@ from model import describe_model  # noqa: E402
 class LabContractTest(unittest.TestCase):
     def test_model_and_config(self) -> None:
         info = describe_model()
-        self.assertEqual(info["lab_id"], 'fno_benchmarks')
+        self.assertEqual(info["lab_id"], "fno_benchmarks")
 
     def test_sha256_manifest(self) -> None:
         res = verify_sha256_manifest()
         self.assertEqual(res["status"], "ok")
         self.assertGreaterEqual(res["checked"], 1)
+
+    def test_domain_c18_arx_validation_and_c19r_budgets(self) -> None:
+        exp_dir = str(LAB_DIR / "experiments")
+        if exp_dir not in sys.path:
+            sys.path.insert(0, exp_dir)
+        import c18
+
+        info = describe_model()
+        tols = info["tolerances"]
+        train, test, meta = c18.load_sequences(None, None)
+        self.assertEqual(meta["csv_sha256"], c18.CURVES_SHA)
+        time_s, u_val, y_val = test
+        self.assertEqual(len(time_s), 2000)
+
+        # Published 2-lag ARX model one-step-ahead check on validation trace
+        a1, a2, b1, b2 = c18.PUBLISHED_ARX
+        y_hat = a1 * y_val[1:-1] + a2 * y_val[:-2] + b1 * u_val[1:-1] + b2 * u_val[:-2]
+        rmse = float(np.sqrt(np.mean((y_hat - y_val[2:]) ** 2)))
+        corr = float(np.corrcoef(y_hat, y_val[2:])[0, 1])
+        self.assertLess(rmse, float(tols["c18_val_rmse_max"]))
+        self.assertGreater(corr, float(tols["c18_corr_min"]))
+
+        # Verify causal Fourier window shape & pinned comparison report
+        vergleich = json.loads(
+            (LAB_DIR / "results" / "messung" / "vergleich.json").read_text(encoding="ascii")
+        )
+        c19r_methods = vergleich["c19r"]["methods"]
+        self.assertIn("green", c19r_methods)
+        self.assertIn("fno_full", c19r_methods)
+        for mname in ("green", "fno_full"):
+            m = c19r_methods[mname]
+            self.assertEqual(sum(m["pass"]), 8)
+            self.assertLessEqual(max(m["score"]), float(tols["c19r_score_budget_max"]))
+        self.assertEqual(sum(c19r_methods["fno_limited"]["pass"]), 0)
 
 
 if __name__ == "__main__":

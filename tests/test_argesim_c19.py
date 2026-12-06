@@ -162,6 +162,49 @@ class C19GroundwaterTests(unittest.TestCase):
             c19_task_b(nx=3, ny=3)
         self.assertEqual(solve.call_args.kwargs["t_bound"], 150 * 24 * 3600)
 
+    def test_continuous_injection_moments_and_green_point_reference(self) -> None:
+        """Verify eq:III_4_green continuous-injection moments (M, E[X], sigma_y) and c(5,0,10d)."""
+        params = C19Parameters()
+        t_days = 10.0
+        t_sec = t_days * 86400.0
+        vx = params.pore_velocity_x * 86400.0  # 0.864 m/d
+        dx_disp = params.dispersivity * vx  # 0.0432 m^2/d
+        dy_disp = params.dispersivity * vx  # 0.0432 m^2/d
+        mdot = params.mass_rate * 86400.0  # 172800.0 mg/d
+        eta_b = params.porosity * params.thickness  # 2.5 m
+
+        def simpson(func, a_lo: float, a_hi: float, panels: int = 4096) -> float:
+            h = (a_hi - a_lo) / panels
+            total = func(a_lo) + func(a_hi)
+            for k in range(1, panels):
+                total += (4.0 if k % 2 == 1 else 2.0) * func(a_lo + k * h)
+            return (h / 3.0) * total
+
+        # Packet-age integral moments over a in [0, t_days]
+        mass = simpson(lambda _a: mdot, 0.0, t_days)
+        mean_x = simpson(lambda a: mdot * vx * a, 0.0, t_days) / mass
+        var_y = simpson(lambda a: mdot * (2.0 * dy_disp * a), 0.0, t_days) / mass
+        sigma_y = math.sqrt(var_y)
+
+        self.assertAlmostEqual(mass, 1_728_000.0, delta=1e-9)
+        self.assertAlmostEqual(mean_x, 0.5 * vx * t_days, delta=1e-12)
+        self.assertAlmostEqual(mean_x, 4.32, delta=1e-12)
+        self.assertAlmostEqual(sigma_y, math.sqrt(dy_disp * t_days), delta=1e-12)
+        self.assertAlmostEqual(sigma_y, 0.6572670690061994, delta=1e-12)
+
+        def green_integrand(a: float) -> float:
+            if a <= 0.0:
+                return 0.0
+            pref = mdot / (eta_b * 4.0 * math.pi * a * math.sqrt(dx_disp * dy_disp))
+            return pref * math.exp(-((5.0 - vx * a) ** 2) / (4.0 * dx_disp * a))
+
+        c_simpson_4096 = simpson(green_integrand, 0.0, t_days, panels=4096)
+        c_simpson_8192 = simpson(green_integrand, 0.0, t_days, panels=8192)
+        c_model = c19_homogeneous_transient(5.0, 0.0, t_sec)
+        self.assertAlmostEqual(c_simpson_4096, 45021.6230988143, delta=1e-6)
+        self.assertAlmostEqual(c_simpson_8192, 45021.6230988143, delta=1e-6)
+        self.assertAlmostEqual(c_model, c_simpson_8192, delta=1e-6)
+
 
 if __name__ == "__main__":
     unittest.main()

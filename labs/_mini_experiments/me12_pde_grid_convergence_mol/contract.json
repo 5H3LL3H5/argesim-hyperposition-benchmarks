@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me12_pde_grid_convergence_mol",
+  "topic": "PDE grid convergence / MOL / TVD",
+  "band": "Band I / II / III",
+  "chapter_ref": "Band I, Kapitel I.10, Band II, Kapitel II.11 & Band III, Kapitel III.4 (ch10_pde_mol_auswahl.tex, ch21_pde_lbm_solver.tex, ch26_waermeleitung_diffusion_c19r.tex)",
+  "leitbeispiel": "LB-07 (Waermeleitung) & C19R Advektions-Positivitaet",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Gitterkonvergenz zweiter Ordnung bei der Method of Lines (MOL) fuer die Waermeleitungsgleichung messen und anhand der Advektionsgleichung den Unterschied zwischen oszillatorischer zentraler Differenz, diffusivem Upwind und positivitaetserhaltender TVD-Flussbegrenzung verstehen.",
+  "mathematical_model": "(A) 1D-Waermeleitung u_t = kappa * u_xx auf [0, 1], kappa = 1, homogene Dirichlet-Raender, u(x, 0) = sin(pi*x), exakt u(x, t) = exp(-pi^2 * t)*sin(pi*x). (B) 1D-Advektion u_t + u_x = 0 auf periodischem [0, 1] mit Rechteckpuls u_0(x) in {0, 1} bei CFL = 0.5.",
+  "setup": "(A) Auswertung des raeumlichen Laplace-Residuums auf N_int = 15, 31, 63 inneren Gitterpunkten (dx = 1/16, 1/32, 1/64) plus Zeitintegration bis T = 0.05 s via RK4. (B) Vergleich von zentraler Differenz + RK4, 1.-Ordnungs-Upwind und TVD-Minmod-Fluxlimiter ueber 40 Zeitschritte.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Das Laplace-Residuum sinkt bei Gitterverdopplung (15 -> 31 -> 63) exakt um Faktor ~4.0 (2. Ordnung; 0.031668 -> 0.007925 -> 0.001982). Bei der Advektion des Rechteckpulses erzeugt die zentrale Differenzierung unphysikalische Unterschwinger (min(u) < -0.05) und wachsende Total Variation, waehrend TVD-Minmod 0 <= u <= 1 und TV-Abnahme garantiert.",
+  "tasks": [
+    "1. Bestimmen Sie das exakte Verhaeltnis der Residuen bei N = 15 und N = 31 aus der Taylor-Entwicklung von (u_{i+1} - 2*u_i + u_{i-1}) / dx^2.",
+    "2. Pruefen Sie am Waermeleitungs-Zeitschritt die explizite CFL-Bedingung dt <= dx^2 / (2*kappa).",
+    "3. Vergleichen Sie den L1-Fehler und das Maximum/Minimum von Upwind und TVD-Minmod nach einer halben Umlaufperiode."
+  ],
+  "independent_reference": "Analytische Loesung -pi^2 * sin(pi*x) fuer den Laplace-Operator (Verhaeltnis [3.9, 4.1], Feingitterfehler < 0.0081 bei N=31), analytische Zeitloesung exp(-pi^2*T)*sin(pi*x) sowie exakt verschobenes Rechteckprofil und TVD-Monotoniebedingung TV(u^{n+1}) <= TV(u^n).",
+  "interpretation": "Bei glatten Diffusionsproblemen liefert zentrale Finite-Differenzen-MOL saubere Konvergenz zweiter Ordnung. Bei scharfen Gradienten oder Advektionsdominanz verletzt zentrale Differenzierung jedoch das Maximumsprinzip; nur TVD-Flussbegrenzer kombinieren hohe Genauigkeit im Glatten mit Oszillationsfreiheit an Spruengen.",
+  "typical_errors": [
+    "Verwechslung von Gitterpunktzahl N_int = 15 (dx = 1/16) mit N_int = 16 (falscher Faktor bei 2^k - 1 vs. 2^k).",
+    "Uebersehen der parabolischen Zeitschrittschranke dt ~ O(dx^2) bei expliziter MOL-Integration.",
+    "Einsatz ungeschuetzter zentraler Differenzen oder von RK4 auf unstetigen Konzentrationen (fuehrt wie bei C19R zu negativen Konzentrationen!)."
+  ],
+  "solution_guidance": "Aus u(x +/- dx) = u +/- dx*u' + (dx^2/2)*u'' +/- (dx^3/6)*u''' + (dx^4/24)*u'''' folgt (u_{i+1}-2u_i+u_{i-1})/dx^2 = u'' + (dx^2/12)*u''''. Fuer sin(pi*x) ist u'''' = pi^4*sin(pi*x), sodass der fuehrende Fehler exakt (pi^4/12)*dx^2 betraegt."
+}

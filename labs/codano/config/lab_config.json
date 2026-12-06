@@ -8,10 +8,27 @@
     "torch",
     "neuralop"
   ],
+  "parameters": {
+    "diffusion_u": 0.08,
+    "diffusion_v": 0.02,
+    "exchange_rate_r": 1.2,
+    "grid_n": 13,
+    "horizon_t": 0.4,
+    "modes_k": 6
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "CoDA-NO vs FNO/UNO Two-Field Exchange & Diffusion Pilot"
+  "title": "CoDA-NO vs FNO/UNO Two-Field Exchange & Diffusion Pilot",
+  "tolerances": {
+    "dirichlet_boundary_max": 1e-14,
+    "expm_modal_atol": 1e-07,
+    "symmetry_atol": 1e-12
+  }
 }

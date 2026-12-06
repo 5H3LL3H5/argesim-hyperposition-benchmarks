@@ -11,10 +11,34 @@
     "fitz",
     "matplotlib"
   ],
+  "parameters": {
+    "c05_thresholds": [
+      5.8,
+      2.5,
+      5.8
+    ],
+    "c19r_horizon_s": 864000,
+    "grid_sizes": [
+      33,
+      65,
+      421
+    ],
+    "method_count": 57
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy",
+    "mpmath"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Revision Audit, C05 Static Quanta, C21 DAE & Transport Consistency Lab"
+  "title": "Revision Audit, C05 Static Quanta, C21 DAE & Transport Consistency Lab",
+  "tolerances": {
+    "c05_event_time_atol": 1e-06,
+    "c19r_mass_balance_rtol": 1e-10,
+    "taktkalender_fraction_exact": true
+  }
 }

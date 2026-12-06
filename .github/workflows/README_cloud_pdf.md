@@ -61,6 +61,10 @@ Inputs:
 - PDF compilation runs inside `debian:trixie-slim` with XeLaTeX and
   `PyMuPDF==1.26.6` via `scripts/build_studienbuch.py --volume <vol> --output-dir /out`
   followed by `--verify-pdf` (and `--check` when `volume=all`).
-- `ARGESIM_Cloud_PDF_Manifest.json` records `workflow_ref`, `workflow_sha`,
-  `source_commit_sha`, `snapshot_ref`, `volume`, `pdf_verification_passed`,
-  `generated_at_utc`, and `outputs_sha256`.
+- `ARGESIM_Cloud_PDF_Manifest.json` records `schema_version`, `workflow_ref`,
+  `workflow_sha`, `github_workflow_sha`, `validator_checkout_sha`, `main_sha`,
+  `github_run_id`, `github_run_attempt`, `source_commit_sha`, `snapshot_ref`,
+  `volume`, `pdf_verification_passed`, `generated_at_utc`, and
+  `outputs_sha256`. If `main` advances between checkout and verification,
+  validation fails closed; retry the dispatch against the new `main` head
+  rather than relabeling an older run.

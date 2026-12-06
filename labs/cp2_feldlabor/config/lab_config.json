@@ -5,10 +5,26 @@
   "has_cpp20_impl": false,
   "lab_id": "cp2_feldlabor",
   "optional_dependencies": [],
+  "parameters": {
+    "cavity_grid_n": 17,
+    "cavity_reynolds": 100,
+    "lid_speed_U": 0.05,
+    "string_length_L": 0.5,
+    "string_nodes_fine": 501,
+    "wave_speed_c": 0.06
+  },
+  "required_dependencies": [
+    "numpy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "CP2 Field Laboratory (Swinging Rope & D2Q9 Lid-Driven Cavity)"
+  "title": "CP2 Field Laboratory (Swinging Rope & D2Q9 Lid-Driven Cavity)",
+  "tolerances": {
+    "cavity_vec_max_over_U": 0.05,
+    "mass_conservation_rtol": 1e-10,
+    "rope_l2_rel_max": 0.02
+  }
 }

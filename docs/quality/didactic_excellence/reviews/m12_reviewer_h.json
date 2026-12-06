@@ -1,0 +1,164 @@
+{
+  "reviewer_id": "wp_m12_gate_verifier_b_c_h_l",
+  "reviewer_role": "reviewer_b_c_h_l_m12_gate_verifier",
+  "status": "verified",
+  "verdict": "M12_LOCAL_VERIFIED_OPEN_PDF_GATE",
+  "commit_sha": "a35bea095a3cfcfa416dccfeeb015cfab49d5053",
+  "audited_commits": [
+    "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
+    "77b9ea3cc859f2158d55c55a1b77c6d2b8b77a15",
+    "8ef79c58befdb6866a78ce921a44ec00783bfdfa",
+    "36be20ae201f442b9ebdaa31a08a139361ef7f9d",
+    "a35bea095a3cfcfa416dccfeeb015cfab49d5053"
+  ],
+  "automated_checks": {
+    "check_ascii": {
+      "status": "pass",
+      "files_checked": 2645,
+      "legacy_allowlisted": 317
+    },
+    "ruff_check": {
+      "status": "pass",
+      "scope": [
+        "labs/",
+        "tools/review_workflows/",
+        "scripts/run_quality_gates.py",
+        "tests/test_labs_contract.py",
+        "docs/quality/didactic_excellence/algorithm_reconstruction/"
+      ]
+    },
+    "merge_revision_state": {
+      "status": "pass",
+      "findings": 22,
+      "coverage": 5,
+      "traceability": 8,
+      "figures": 7
+    },
+    "verify_traceability": {
+      "status": "pass",
+      "files_checked": 8,
+      "records_checked": 99,
+      "error_count": 0
+    },
+    "w06_laboratory_audit": {
+      "status": "pass",
+      "standard_labs_audited": 20,
+      "standard_labs_passed": 20,
+      "mini_experiments_count": 18,
+      "mini_experiments_passed": 18,
+      "errors": []
+    },
+    "gate_laboratory": {
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 88.061,
+      "field_archives_verified": 10,
+      "field_archive_bytes": 252817273,
+      "lab_unittest_suite_tests": 36,
+      "lab_sha256sums_entries": 1287,
+      "lab_evaluate_passed": 20
+    },
+    "gate_fast": {
+      "status": "expected_open_pdf_gate_only_build_studienbuch_check",
+      "compileall": "PASS",
+      "ruff_check": "PASS",
+      "check_ascii": "PASS",
+      "merge_revision_state_check": "PASS",
+      "fast_core_unit_tests_81": "PASS",
+      "fast_smoke_benchmarks_17": "PASS",
+      "build_studienbuch_check": "FAIL (PDFs and offline lab ZIPs deferred to M13/M14)"
+    },
+    "pytest_contract_workflow_infra": {
+      "status": "pass",
+      "passed": 57,
+      "duration_s": 48.65
+    },
+    "w04_blind_reconstruction": {
+      "chapters_count": 34,
+      "isolation_leaks": 0,
+      "tests_passed_isolated": 34,
+      "tex_clarifications_verified": [
+        "ch04",
+        "ch15",
+        "ch22",
+        "ch27",
+        "ch31"
+      ],
+      "texttt_straight_quotes_canonical": 0
+    },
+    "didactic_gates": {
+      "G-DID-01": "PASS",
+      "G-DID-02": "PASS",
+      "G-DID-03": "PASS",
+      "G-DID-04": "PASS",
+      "G-DID-05": "PASS",
+      "G-DID-06": "PASS",
+      "G-DID-07": "PASS",
+      "G-DID-08": "FAIL (open M13 W08 PDF review)"
+    },
+    "findings_db_zero_confirmed": {
+      "total_findings": 164,
+      "confirmed_p0_to_p3": 0,
+      "awaiting_verification": 164
+    }
+  },
+  "v11_cloud_019_to_026_verification": {
+    "V11-CLOUD-019": {
+      "status": "verified_locally",
+      "evidence": "field_loader.py enforces _sanitize_relative_member_path in verify=True/False, archive_sha256 cache keying, is_relative_to confinement, sidecar/archive verification, and atomic writes; empirical $TMPDIR tests passed for traversal, cross-archive isolation, cache poisoning, sidecar tampering, and symlink escape."
+    },
+    "V11-CLOUD-020": {
+      "status": "verified_locally",
+      "evidence": "All 20 lab_config.json, model.py, and exercises.md define parameters, tolerances, governing equations, and German Loesungshinweise with 0 missing file references."
+    },
+    "V11-CLOUD-021": {
+      "status": "verified_locally",
+      "evidence": "lab_runtime.py::evaluate_lab_main aggregates run_lab_checks() and unittest counts, requires min_required_tests=3 and executed_tests > 0, and maps missing mandatory toolchains to env_blocker (exit 2)."
+    },
+    "V11-CLOUD-022": {
+      "status": "verified_locally",
+      "evidence": "labs/README.md defines dual-manifest policy; results/SHA256SUMS + root SHA256SUMS verify 1287 entries across all 20 labs with 0 uncovered canonical files."
+    },
+    "V11-CLOUD-023": {
+      "status": "verified_locally",
+      "evidence": "All 20 labs/*/tests/test_lab.py execute >= 3 tests (64 total) including domain physics/numerical invariant assertions."
+    },
+    "V11-CLOUD-024": {
+      "status": "verified_locally",
+      "evidence": "Default evaluate.py writes nothing (written_files=[]); --write with optional --output-dir atomically persists evaluation_summary.json and artifact_manifest.json."
+    },
+    "V11-CLOUD-025": {
+      "status": "verified_locally",
+      "evidence": "run_quality_gates.py isolates lab steps with env -u PYTHONPATH -u PYTHONHOME python3 -I -B and disk TMPDIR; run_cpp_self_check enforces 30s compile/run timeouts and start_new_session=True; empirical poisoned PYTHONPATH test passed."
+    },
+    "V11-CLOUD-026": {
+      "status": "verified_locally",
+      "evidence": "All 20 lab_config.json specify deterministic_seed, OMP_NUM_THREADS=1 thread_env, required/optional dependencies, parameters, and tolerances; all 20 experiments/run_experiment.py consume get_runtime_config() and support --seed."
+    }
+  },
+  "cloud_w4_m12_miniexp_spec_adjudication": {
+    "comment_id": 7430859055,
+    "task_id": "CLOUD-W4-M12-MINIEXP-SPEC",
+    "verdict": "partially_integrated_and_superseded",
+    "accepted_fixtures": [
+      "me01 (Euler h=1/16 + exact Fraction Verlet E1=15999601/64000000 J vs midpoint 1/4 J)",
+      "me02 (y'=-y Euler/RK4 ratios)",
+      "me05 (Brent x^2-2 + same-sign rejection)",
+      "me06 (64+64 reversible RATTLE circle)",
+      "me08 (QSS1/2/3/4 & quadratic integrator chain)",
+      "me09 (partitioned calendar order & retrograde rejection)",
+      "me12 (15/31/63 heat grid residual ratios)",
+      "me18 (ZOH composition + exact (1, 85/81) KKT QP vs clipped unconstrained)"
+    ],
+    "superseded_choices": [
+      "me01..me18 cover all 18 Mission Sec 11.1 core topics in pure Python stdlib instead of #7430859055's narrower argesim_benchmarks-coupled list",
+      "V11-CLOUD-024 keeps --write with validated --output-dir + read-only default",
+      "V11-CLOUD-022 uses dual results/SHA256SUMS + root SHA256SUMS covering 100% of canonical lab files"
+    ]
+  },
+  "open_pdf_gate_items": [
+    "M13 W08 full Docker XeLaTeX PDF rebuild and reading-size visual inspection for all 4 PDFs (G-DID-08)",
+    "M14 scripts/build_studienbuch.py offline lab ZIP packaging including labs/_mini_experiments/ and --check synchronization",
+    "W07/M13 verification_commit transition of awaiting_verification findings to verified"
+  ]
+}

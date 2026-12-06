@@ -9,10 +9,24 @@
   "optional_dependencies": [
     "torch"
   ],
+  "parameters": {
+    "matrix_rows": 140,
+    "operator_families": 7,
+    "ridge_rcond": 1e-10,
+    "svd_rcond": 1e-11
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Unified Operator Matrix Comparison Across ODE/PDE Benchmarks"
+  "title": "Unified Operator Matrix Comparison Across ODE/PDE Benchmarks",
+  "tolerances": {
+    "causality_leakage_max": 1e-14,
+    "svd_projection_residual_max": 1e-09
+  }
 }

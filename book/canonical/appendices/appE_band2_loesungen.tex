@@ -1,6 +1,11 @@
 % !TEX root = ../../masters/band2_solvertechnik.tex
 % Pure 7-bit ASCII; German umlauts as \"a, \"o, \"u, \"A, \"O, \"U and {\ss} in prose only.
 
+\begingroup
+\setlength{\parskip}{3.5pt plus 1pt minus 0.5pt}
+\setlength{\abovedisplayskip}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{5.5pt plus 1.5pt minus 1.5pt}
+
 \IfFileExists{book/canonical/appendices/appE_band2_p1_loesungen.tex}{%
   \input{book/canonical/appendices/appE_band2_p1_loesungen.tex}%
 }{%
@@ -13,7 +18,8 @@
 % Loesungen zu Band II, Teil 2 (Kapitel II.7 bis II.12)
 % ==========================================================================
 
-\section{L\"osungen zu Kapitel~II.7: Quantized State Systems h\"oherer Ordnung (QSS1--QSS4)}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{17}{II.7}}
 \label{sec:appE_II_7}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_7_1}}
@@ -113,7 +119,8 @@
 \end{enumerate}
 
 % ==========================================================================
-\section{L\"osungen zu Kapitel~II.8: Steife Systeme --- BQSS, LIQSS, eLIQSS, CheQSS und mLIQSS}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{18}{II.8}}
 \label{sec:appE_II_8}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_1}}
@@ -128,7 +135,7 @@
 F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \begin{enumerate}[label=\alph*)]
   \item \emph{Relatives \texttt{QSS1}:} $\dq = \max(0{,}1,\, 0{,}1\cdot 50) = 5$. Start mit $q_0 = 50$, Steigung $v_0 = -2\cdot 50 = -100$. Schwelle bei $x = 45$ nach $t_1 = 5/100 = 0{,}05\,\unit{s}$ mit $x(t_1) = 45$.
-  \item \emph{\texttt{CQSS1} (zentrierte Gitterzellen $[45, 50)$ und $[50, 55)$):} Der Startpunkt $x(0) = 50$ l\"auft wegen $\tdot{x} < 0$ in das untere Intervall $[45, 50)$ ein; als erster quantisierter Zellwert wird dessen unterer Rand bzw.\ Intervallzentrum gew\"ahlt --- bei unterer Schwelle $45$ gilt $q_0 = 47{,}5$ (Zellmitte $[45,50)$) bzw.\ $45$ (unterer Rand): mit Zellmitte $q_0 = 47{,}5$ ist $v_0 = -95$, Rand $45$ bei $t_1 = 5/95 \approx 0{,}05263\,\unit{s}$, $x(t_1) = 45$; mit unterem Rand $q_0 = 45$ ist $v_0 = -90$, Rand $45$ bei $t_1 = 5/90 \approx 0{,}05556\,\unit{s}$.
+  \item \emph{\texttt{CQSS1} (halboffene Gitterzellen $[k\,\dq,\, (k+1)\,\dq)$ nach \glref{eq:II_8_cqss}):} Bei $x(0) = 50$ liefert $k = \lfloor 50/5 \rfloor = 10$ zun\"achst das Intervall $[50, 55)$ mit Mittelpunkt $q = 52{,}5$; wegen $\tdot{x} < 0$ \"uberschreitet die Bahn jedoch unmittelbar bei $t = 0^+$ die Zellwand $50$ in die Zelle $[45, 50)$ mit eindeutig bestimmter Zellmitte $q_0 = 47{,}5$. Mit Steigung $v_0 = -2\cdot 47{,}5 = -95$ erreicht $x$ den unteren Rand $45$ bei $t_1 = 5/95 \approx 0{,}05263\,\unit{s}$ ($x(t_1) = 45$).
   \item \emph{\texttt{BQSS1} mit unterem Gitterziel $q_0 = 45$:} Hier wird $q_0 = 45$ vorgegriffen ($|45 - 50| = 5 \le \dq$), was $\tdot{x} = -2\cdot 45 = -90$ ergibt. Der Zustand erreicht das Ziel $x(t_1) = 45$ zum Zeitpunkt $t_1 = (50 - 45)/90 = 1/18\,\unit{s} \approx 0{,}05556\,\unit{s}$.
 \end{enumerate}
 
@@ -162,24 +169,25 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     \quad\Longleftrightarrow\quad
     \tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x} - 2 q_2.
   \]
-  Am Endpunkt $t = H$ verlangt die Kollokation $p(H) = \pm \dq$ bzw.\ die Minimierung der $L_\infty$-Abweichung auf $[0, H]$ mit verschwindender Anfangsdifferenz $p(0) = 0$.
+  Am Endpunkt $t = H$ verlangt die Kollokation $p(H) = \pm \dq$ bzw.\ die Minimierung der $L_\infty$-Abweichung auf $[0, H]$ mit Anfangsdifferenz $p(0) = \sigma\,\dq$ ($\sigma = 0$ nach exaktem Neustart $q(0) = x(0)$ bzw.\ $\sigma \in \{-1, +1\}$ unmittelbar nach einer Quantenschwellen-Aktualisierung).
   \item F\"ur die Vergleichspolynome auf $s \in [0, 1]$ gilt:
   \begin{itemize}
     \item $T_2(2s-1) = 8s^2 - 8s + 1$: bei $s=0$ ist der Wert $+1$, bei $s=1/2$ ist der Wert $-1$ und bei $s=1$ wieder $+1$ (gleichm\"a{\ss}iges Oszillieren in $[-1, +1]$).
     \item $(2s-1)^2 = 4s^2 - 4s + 1$: bei $s=0$ ist $+1$, bei $s=1/2$ ist $0$ und bei $s=1$ ist $+1$ (einseitiges Verweilen in $[0, +1]$).
   \end{itemize}
-  Im Fall $a_{11} = 0$ (reiner Integrator / nichtsteifer Fall) gilt $x(s) = x_0 + \dot{x}_0 H s + \frac{1}{2}\ddot{x}_0 H^2 s^2$. Bei einseitigem \texttt{eLIQSS2} wird nur die volle Spannweite $0 \dots +\dq$ ausgenutzt, sodass $\frac{1}{2}|\ddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ gilt; bei \texttt{CheQSS2} schwingt $q$ dagegen \"uber die gesamte Bandbreite $-\dq$ bis $+\dq$ ($2\dq$ Peak-to-Peak): Die maximale Abweichung einer Quadratik von ihrem bestapproximierenden Tschebyscheff-Polynom halbiert sich, genauer $\frac{1}{8}|\ddot{x}_0| H_{\mathrm{Che}}^2$ gegen $\frac{1}{2}|\ddot{x}_0| H_{\mathrm{e}}^2$ bei gleicher Fehlertoleranz bzw.\ im linearen Anteil ergibt sich bei voller Bandausnutzung der Faktor $2$ im Vergleich zur einseitigen H\"alfte (Verh\"altnis der Spannweiten $2\dq$ zu $\dq$ bzw.\ Faktor $\sqrt{4} = 2$ beim Horizont).
+  Im Fall $a_{11} = 0$ ($\tdot{x} = u_0$) ist $x(t)$ affin-linear ($\tddot{x} \equiv 0$), sodass bereits eine affine N\"aherung exakt bleibt und keine endliche Horizontgrenze auftritt. Betrachtet man den quadratischen Leitfall mit konstantem $\tddot{x}_0 \neq 0$, nutzt einseitiges \texttt{eLIQSS2} nur ein Intervall der Spannweite $\dq$ ($\frac{1}{4}|\tddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ bei zentrierter quadratischer Bestapproximation bzw.\ $\frac{1}{2}|\tddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ bei rein einseitiger Startsetzung), w\"ahrend \texttt{CheQSS2} die volle Bandbreite $-\dq$ bis $+\dq$ ($2\dq$ Peak-to-Peak) mit halbierter Maximalabweichung $\frac{1}{8}|\tddot{x}_0| H_{\mathrm{Che}}^2 \le \dq$ ausnutzt --- das ergibt ein Horizontverh\"altnis von $H_{\mathrm{Che}}/H_{\mathrm{e}} = \sqrt{2}$ (gegen\"uber dem zentrierten $[0,\dq]$-Halbband) bzw.\ $2$ (gegen\"uber dem unzentrierten Endpunktabgleich).
 \end{enumerate}
 
 % ==========================================================================
-\section{L\"osungen zu Kapitel~II.9: Ereigniskalender und Event-Scheduler}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{19}{II.9}}
 \label{sec:appE_II_9}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_1}}
 \label{sol:II_9_1}
 \begin{enumerate}[label=\alph*)]
   \item Die Kompaktifizierungsschwelle liegt bei $S = \max(64,\, 2N + 32) = 2\cdot 1000 + 32 = 2032$. Zu Beginn ist $M = 1000$. Jeder \texttt{reschedule}-Aufruf eines bereits aktiven Elements f\"ugt ein neues Slot-Tupel in den Heap ein, ohne das alte zu l\"oschen ($M \gets M + 1$, w\"ahrend $N = 1000$ gleich bleibt). Nach $1032$ Reschedules erreicht $M = 2032$ (noch keine Kompaktifizierung, da strikt $M > 2032$ gepr\"uft wird); beim $1033$. Aufruf wird $M = 2033 > 2032$ und Kompaktifizierung l\"ost aus. Unmittelbar davor betr\"agt also $M = 2032$.
-  \item Bei $M = 2033$ und $N = 1000$ aktiven Eintr\"agen enth\"alt das Array exakt $2033 - 1000 = 1033$ veraltete (\emph{stale}) Slots, die beim Neuaufbau in $\mathcal{O}(N)$ verworfen werden. Ein \texttt{IndexedHeapCalendar} f\"uhrt stattdessen pro Knoten ein direktes Positionsarray \texttt{pos[id]} und ersetzt das Element in-place per \texttt{sift\_up}/\texttt{sift\_down}; er erzeugt bei jeder beliebigen Befehlsfolge exakt $\texttt{stale\_skips} = 0$ und h\"alt stets $M = N = 1000$.
+  \item Bei $M = 2033$ und $N = 1000$ aktiven Eintr\"agen enth\"alt das Array exakt $2033 - 1000 = 1033$ veraltete (\emph{stale}) Slots, die beim Neuaufbau in $\mathcal{O}(N)$ verworfen werden. Ein \mbox{\texttt{IndexedHeapCalendar}} f\"uhrt stattdessen pro Knoten ein direktes Positionsarray \texttt{pos[id]} und ersetzt das Element in-place per \texttt{sift\_up}/\texttt{sift\_down}; er erzeugt bei jeder beliebigen Befehlsfolge exakt $\texttt{stale\_skips} = 0$ und h\"alt stets $M = N = 1000$.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_2}}
@@ -218,28 +226,31 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     \item Sp\"arlicher \texttt{IndexedHeapCalendar}: Ein \texttt{pop} + $5$ \texttt{reschedule}-Aufrufe im globalen Heap der Gr\"o{\ss}e $10\,000$: $6 \cdot \log_2(10\,000) \approx 6 \cdot 13{,}3 \approx 80$ Baumschritte pro Ereignis.
     \item Zweistufige Partitionierung ($P = 100$ Teilgebiete mit je $m = 100$ Knoten): F\"ur die lokalen Nachbarn ($5 \cdot 5/6 \approx 4{,}17$ Updates) kostet das innere Heap-Update $\log_2(100) \approx 6{,}64$, und nur in $20\,\%$ davon (ca.\ $0{,}83$-mal) muss der globale $P$-Heap ($\log_2(100) \approx 6{,}64$) ber\"uhrt werden. Das spart ca.\ $40\,\%$ der Baumschritte und h\"alt $99\,\%$ der Updates lokal im L1-Cache einer Partition.
   \end{enumerate}
-  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide Hierarchiestufen (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
+  \needspace{4\baselineskip}
+  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide \mbox{Hierarchiestufen} (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
 \end{enumerate}
 
 % ==========================================================================
-\section{L\"osungen zu Kapitel~II.10: Parallele Diskrete Ereignissimulation (PDES)}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{20}{II.10}}
 \label{sec:appE_II_10}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_1}}
 \label{sol:II_10_1}
 Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookahead_{01} = 2$, $\lookahead_{10} = 4$.
 \begin{enumerate}[label=\alph*)]
-  \item \emph{Initiale LBTS-Werte:} $\LBTS_0 = C_{10} = 0$, $\LBTS_1 = C_{01} = 0$. Weder $3 < 0$ noch $7 < 0$ ist erf\"ullt (beide blockiert).
+  \item \emph{Initiale LBTS-Werte:} $\LBTS_0 = C_{10} = 0$, $\LBTS_1 = C_{01} = 0$. Weder $3 < 0$ noch $7 < 0$ ist erf\"ullt; beide LPs bleiben somit blockiert.
   \item \emph{Runde 1 (Nullnachrichten):}
   LP~0 verspricht an LP~1: $\EOT_0 = \min(\LBTS_0, t_{\mathrm{next},0}) + \lookahead_{01} = \min(0, 3) + 2 = 2 \implies C_{01} \gets 2$.
   LP~1 verspricht an LP~0: $\EOT_1 = \min(\LBTS_1, t_{\mathrm{next},1}) + \lookahead_{10} = \min(0, 7) + 4 = 4 \implies C_{10} \gets 4$.
   Danach: $\LBTS_0 = 4 > 3$ $\implies$ \textbf{LP~0 darf Ereignis $t = 3$ sicher ausf\"uhren!} $\LBTS_1 = 2 < 7$ (LP~1 wartet noch).
   \item \emph{Runde 2 (nach Ausf\"uhrung von $t=3$ auf LP~0, Queue$_0$ nun leer / $\infty$):}
   LP~0 sendet neues $\EOT_0 = \min(4, \infty) + 2 = 6 \implies C_{01} \gets 6$.
-  LP~1 hat weiterhin $\LBTS_1 = 6 < 7$ (noch nicht $< 7$!). Erst nach der folgenden Antwort von LP~1 ($C_{10} \gets \min(6, 7) + 4 = 10$) und einem weiteren Update von LP~0 ($C_{01} \gets 10 + 2 = 12 > 7$) wird Ereignis $t = 7$ auf LP~1 freigegeben.
+  LP~1 hat weiterhin $\LBTS_1 = 6 < 7$: Ereignis $t = 7$ ist noch \textbf{nicht} freigegeben! Erst nach der folgenden Antwort von LP~1 ($C_{10} \gets \min(6, 7) + 4 = 10$) und einem weiteren Update von LP~0 ($C_{01} \gets 10 + 2 = 12 > 7$) wird Ereignis $t = 7$ auf LP~1 freigegeben.
   \item Gilt $\lookahead_{01} = \lookahead_{10} = 0$, verharren beide Kan\"ale dauerhaft bei $C_{01} = C_{10} = 0$: Der Ring bildet einen echten Null-Lookahead-Zyklus und ger\"at in einen \textbf{Deadlock}.
 \end{enumerate}
 
+\needspace{4\baselineskip}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_2}}
 \label{sol:II_10_2}
 \begin{enumerate}[label=\alph*)]
@@ -288,7 +299,8 @@ Die H\"ullenungleichung \glref{eq:II_10_qss_envelope} f\"ur \texttt{QSS2} lautet
 \end{enumerate}
 
 % ==========================================================================
-\section{L\"osungen zu Kapitel~II.11: PDE-Datenstrukturen und Lattice-Boltzmann-Solver (D2Q9)}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{21}{II.11}}
 \label{sec:appE_II_11}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_1}}
@@ -303,8 +315,9 @@ Die neun D2Q9-Richtungen besitzen $w_0 = 4/9$ ($\vec{c}_0 = (0,0)$), die vier Ac
   \[
     \csound^4\bigl(\delta_{xx}\delta_{xx} + \delta_{xx}\delta_{xx} + \delta_{xx}\delta_{xx}\bigr) = \frac{1}{9} \cdot 3 = \frac{1}{3}.
   \]
-  \item F\"ur $(\alpha,\beta,\gamma,\delta) = (x,x,y,y)$ ist $c_{ix}^2 c_{iy}^2 = 1$ ausschlie{\ss}lich auf den vier Diagonalen $i \in \{5,6,7,8\}$:
+  \item F\"ur $(\alpha,\beta,\gamma,\delta) = (x,x,y,y)$ verbleiben nur die vier Diagonalen $i \in \{5,6,7,8\}$:\nopagebreak
   \[
+    c_{ix}^2 c_{iy}^2 = 1 \;\;(i \in \{5,6,7,8\}), \qquad
     \sum_{i=0}^{8} w_i\,c_{ix}^2 c_{iy}^2 = 4 \cdot \frac{1}{36} = \frac{1}{9}.
   \]
   Die rechte Seite von \glref{eq:II_11_iso4} lautet $\csound^4(\delta_{xx}\delta_{yy} + \delta_{xy}\delta_{xy} + \delta_{xy}\delta_{yx}) = \frac{1}{9}(1 + 0 + 0) = \frac{1}{9}$. Beide Bedingungen stimmen exakt \"uberein.
@@ -354,11 +367,12 @@ An der ruhenden Westwand ($x = 0$, $u_x = u_y = 0$) sind nach dem Streaming $f_0
     = -\bigl(6 w_2 \rho (0) + 6 w_5 \rho (+1) + 6 w_6 \rho (-1)\bigr)\,u_{\mathrm{lid}}
     = -6\rho u_{\mathrm{lid}}\left(\frac{1}{36} - \frac{1}{36}\right) = 0.
   \]
-  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0, N-1)$ verlassen $k=5$ ($ny=N$), $k=2$ ($ny=N$) und $k=6$ ($nx=-1$ \emph{und} $ny=N$), sowie an der Seitenwand $k=3$ ($nx=-1$) das Gebiet. Nur wenn die linke/rechte Ecke entweder den Seitenwand-Anteil ($u_w=0$) oder konsequent genau die Deckel-Korrektur f\"ur beide diagonalen Deckelaustritte $k \in \{5, 6\}$ symmetrisch anwendet ($c_{5x} + c_{6x} = 0$, also kein einseitiges Abschneiden von $k=6$ links bzw.\ $k=5$ rechts!), bleibt die Summe der Ladd-Terme auch in den zwei Eckzellen exakt null.
+  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0, N-1)$ verlassen $k=5$ ($ny=N$), $k=2$ ($ny=N$) und $k=6$ (\mbox{$nx=-1$} \emph{und} \mbox{$ny=N$}), sowie an der Seitenwand $k=3$ (\mbox{$nx=-1$}) das Gebiet. Nur wenn die linke/rechte Ecke entweder den Seitenwand-Anteil ($u_w=0$) oder konsequent genau die Deckel-Korrektur f\"ur beide diagonalen Deckelaustritte $k \in \{5, 6\}$ symmetrisch anwendet ($c_{5x} + c_{6x} = 0$, also kein einseitiges Abschneiden von $k=6$ links bzw.\ $k=5$ rechts!), bleibt die Summe der Ladd-Terme auch in den zwei Eckzellen exakt null.
 \end{enumerate}
 
 % ==========================================================================
-\section{L\"osungen zu Kapitel~II.12: Speicherlayout, parallele Performance und Verifikation}
+\needspace{6\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{22}{II.12}}
 \label{sec:appE_II_12}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_12_1}}
@@ -431,3 +445,4 @@ Mit $T(1) = 1{,}20\,\mathrm{s}$ und \glref{eq:II_12_strong}, \glref{eq:II_12_kar
   \end{itemize}
   \item Obwohl die 2D-Kachel ab $p > 4$ weniger Volumen \"ubertr\"agt, erh\"oht sie die Anzahl der Kommunikationspartner pro Prozess von $2$ auf bis zu $8$ (4 Kanten + 4 Ecken). Bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und kleinen Gittern ($N = 257$) k\"onnen die $4$-fachen Nachrichten-Startkosten die Bandbreitenersparnis auffressen. Und wie \tabref{tab:II_12_legacy_hpc} beim Vergleich Zeilenstreifen ($S_8 = 1{,}343$) vs.\ Spaltenstreifen ($S_8 = 0{,}774$) zeigt, ist bei gleicher Datenvolumenzahl ($10\,766\,\mathrm{pops/step}$) und gleicher Partnerzahl ($14$) das \emph{Speicherlayout beim Packen des Halos} ausschlaggebend: Zeilenstreifen kopieren zusammenh\"angende Speicherbl\"ocke mit \texttt{memcpy}, Spaltenstreifen m\"ussen jeden Randwert mit Stride $N_x$ einzeln einsammeln.
 \end{enumerate}
+\endgroup

@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "work_package": "WP-M13-02-VERIFIER",
+  "role": "Pass 2 Independent Re-Verifier (W07 + Auditor)",
+  "branch": "rev/m10-math-didactics",
+  "reviewed_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+  "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+  "status": "verified",
+  "verdict": "PASS2_LOCAL_VERIFIED_OPEN_PDF_GATE",
+  "disjoint_ownership": {
+    "written_files": [
+      "docs/quality/didactic_excellence/reviews/pass2_verification.md",
+      "docs/quality/didactic_excellence/reviews/pass2_verification.json"
+    ],
+    "product_and_state_files_modified": false
+  },
+  "pass2_reverified_findings": [
+    {
+      "finding_id": "M8-B3A-013",
+      "severity": "P1",
+      "local_status": "verified_local_pending_w08_pdf",
+      "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "target_files": [
+        "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex"
+      ],
+      "verification_summary": "Caption at ch25:126 now references \\glref{eq:III_3_hypertime}, \\glref{eq:III_3_c09_zoh}, both verified present at ch25:26 and ch25:67; test_all_canonical_cross_references_resolve passes with 0 unresolved targets.",
+      "open_gate": "W08 PDF rebuild visual check"
+    },
+    {
+      "finding_id": "M13-P1-K-001",
+      "severity": "P1",
+      "local_status": "verified_local",
+      "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "target_files": [
+        "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex"
+      ],
+      "verification_summary": "Replaced undefined \\glref{eq:III_3_pdevs_des} at ch25:126 with \\glref{eq:III_3_hypertime}, \\glref{eq:III_3_c09_zoh}; 0 unresolved macro targets across book/canonical/**/*.tex."
+    },
+    {
+      "finding_id": "M8-B3A-020",
+      "severity": "P1",
+      "local_status": "verified_local_pending_w08_pdf",
+      "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "target_files": [
+        "book/canonical/band3/ch28_parallelisierungsstudien.tex",
+        "book/figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.svg",
+        "book/figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf",
+        "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.svg",
+        "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf",
+        "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.svg",
+        "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf"
+      ],
+      "verification_summary": "All 3 HPC principle diagrams integrated into ch28:94-98; XML valid, viewBox='0 0 960 660', #1D3240 ink present, min font-size 16.0; pdftoppm PNG renders visually inspected confirming 0 text overlaps and 100% caption-to-panel parity.",
+      "open_gate": "W08 PDF rebuild layout check (ch28)"
+    },
+    {
+      "finding_id": "M13-P1-J-001",
+      "severity": "P1",
+      "local_status": "verified_local",
+      "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "target_files": [
+        "book/canonical/bib_band2.bib",
+        "book/canonical/bib_band3.bib",
+        "book/canonical/band2/ch22_speicher_parallel_performance.tex",
+        "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex",
+        "book/canonical/band3/ch28_parallelisierungsstudien.tex",
+        "book/canonical/appendices/appF_literatur_und_rechenstand.tex"
+      ],
+      "verification_summary": "jammer2022cp2 and jammer2023cp2mpi in bib_band2.bib corrected to authors David Jammer, Peter Junglas, Sven Pawletta, exact SNE titles, pages 211--220 and 93--100, and DOIs 10.11128/sne.32.bncp2.10625 and 10.11128/sne.33.bncp2.10646; fabricated jammer2022cp2rope removed from bib_band3.bib and ch27:13,114; appF includes bib_core, bib_band2, bib_band3; W01 citation integrity 112/112 (0 missing, 0 unused, 0 duplicates)."
+    },
+    {
+      "finding_id": "M13-P1-L-001",
+      "severity": "P2",
+      "local_status": "verified_local",
+      "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "target_files": [
+        "docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json",
+        "tools/review_workflows/w05_figure_audit.py"
+      ],
+      "verification_summary": "validate_registry_label_targets enforces canonical label targets; w05_figure_audit.py --require-v11-registry --json returns status='pass' with 98/98 valid entries, 0 error_count, and 0 unmapped_legacy_svgs_count (114/114 mapped)."
+    }
+  ],
+  "pass2_locally_verified_ids": [
+    "M8-B3A-013",
+    "M8-B3A-020",
+    "M13-P1-K-001",
+    "M13-P1-J-001",
+    "M13-P1-L-001"
+  ],
+  "pdf_gated_awaiting_verification_count": 78,
+  "pdf_gated_awaiting_verification_ids": [
+    "M8-B1A-001",
+    "M8-B1A-003",
+    "M8-B1A-005",
+    "M8-B1A-006",
+    "M8-B1A-007",
+    "M8-B1A-010",
+    "M8-B1A-013",
+    "M8-B1A-015",
+    "M8-B1A-018",
+    "M8-B1B-001",
+    "M8-B1B-002",
+    "M8-B1B-003",
+    "M8-B1B-004",
+    "M8-B1B-005",
+    "M8-B1B-006",
+    "M8-B1B-007",
+    "M8-B1B-015",
+    "M8-B1B-016",
+    "M8-B1B-017",
+    "M8-B2A-001",
+    "M8-B2A-002",
+    "M8-B2A-003",
+    "M8-B2A-008",
+    "M8-B2A-009",
+    "M8-B2A-010",
+    "M8-B2A-011",
+    "M8-B2A-012",
+    "M8-B2A-016",
+    "M8-B2B-001",
+    "M8-B2B-003",
+    "M8-B2B-006",
+    "M8-B2B-008",
+    "M8-B2B-010",
+    "M8-B2B-011",
+    "M8-B2B-014",
+    "M8-B2B-016",
+    "M8-B2B-017",
+    "M8-B2B-019",
+    "M8-B2B-020",
+    "M8-B3A-001",
+    "M8-B3A-003",
+    "M8-B3A-005",
+    "M8-B3A-006",
+    "M8-B3A-007",
+    "M8-B3A-009",
+    "M8-B3A-014",
+    "M8-B3A-019",
+    "M8-B3A-021",
+    "M8-B3A-022",
+    "M8-B3A-024",
+    "M8-B3B-004",
+    "M8-B3B-008",
+    "M8-B3B-009",
+    "M8-B3B-010",
+    "M8-B3B-011",
+    "M8-B3B-013",
+    "M8-B3B-014",
+    "M8-GESA-001",
+    "M8-GESA-002",
+    "M8-GESA-003",
+    "M8-GESA-004",
+    "M8-GESA-005",
+    "M8-GESA-006",
+    "M8-GESA-007",
+    "M8-GESA-008",
+    "M8-GESA-009",
+    "M8-GESA-010",
+    "M8-GESA-011",
+    "M8-GESA-012",
+    "M8-GESA-013",
+    "M8-GESA-014",
+    "M8-GESA-015",
+    "M8-GESA-016",
+    "M8-GESA-017",
+    "M8-GESA-018",
+    "M8-GESA-019",
+    "V11-PR106-001",
+    "V11-PREF-001"
+  ],
+  "findings_db_audit": {
+    "path": "docs/quality/didactic_excellence/findings/findings_db_v11.json",
+    "total": 167,
+    "status_counts": {
+      "verified": 84,
+      "awaiting_verification": 83,
+      "confirmed": 0,
+      "discovered": 0
+    },
+    "non_pdf_local_blockers_remaining": 0,
+    "pass1_pdf_gated_union_matches_remaining_78": true,
+    "pass1_logs_checked": [
+      "docs/quality/didactic_excellence/reviews/pass1_part1.json",
+      "docs/quality/didactic_excellence/reviews/pass1_part2.json",
+      "docs/quality/didactic_excellence/findings/m13_pass1_part1_findings.json",
+      "docs/quality/didactic_excellence/findings/m13_pass1_part2_findings.json"
+    ]
+  },
+  "checks": {
+    "check_ascii": {
+      "command": "python3 scripts/check_ascii.py",
+      "status": "pass",
+      "files_checked": 2653,
+      "legacy_allowlisted": 317
+    },
+    "ruff": {
+      "command": "ruff check --no-fix .",
+      "status": "pass"
+    },
+    "verify_traceability": {
+      "command": "python3 scripts/verify_traceability.py --check-files --json",
+      "status": "pass",
+      "files_checked": 8,
+      "records_checked": 102,
+      "error_count": 0
+    },
+    "merge_revision_state": {
+      "command": "python3 scripts/merge_revision_state.py --check --require-synced --json",
+      "status": "pass",
+      "findings": 225,
+      "coverage_units": 650,
+      "traceability_records": 102,
+      "figures": 98,
+      "error_count": 0
+    },
+    "w05_figure_audit": {
+      "command": "python3 tools/review_workflows/w05_figure_audit.py --require-v11-registry --json",
+      "status": "pass",
+      "v10_registry_count": 98,
+      "v11_registry_valid_count": 98,
+      "v11_registry_error_count": 0,
+      "legacy_svg_total": 114,
+      "unmapped_legacy_svgs_count": 0
+    },
+    "w01_full_chapter_audit": {
+      "command": "python3 -c 'from tools.review_workflows import w01_full_chapter_audit; ...'",
+      "status": "pass",
+      "total_units": 49,
+      "defined_bib_keys": 112,
+      "cited_keys_count": 112,
+      "missing_bib_keys": [],
+      "exercise_alignment": "142/142"
+    },
+    "pytest_cross_refs": {
+      "command": "pytest tests/test_grand_revision_infra.py::TestQualityGatesAndPdfHelpers::test_all_canonical_cross_references_resolve -v",
+      "status": "pass",
+      "passed": 1,
+      "failed": 0
+    },
+    "pytest_suites": {
+      "command": "pytest tests/test_grand_revision_infra.py tests/test_v11_workflows_and_state.py tests/test_studienbuch_befunde.py -v",
+      "status": "pass",
+      "passed": 61,
+      "subtests_passed": 93,
+      "failed": 0
+    }
+  }
+}

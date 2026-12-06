@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me07_qss_event_sequences",
+  "topic": "QSS event sequences",
+  "band": "Band II",
+  "chapter_ref": "Band II, Kapitel II.7-II.8 (ch17_qss_hoeherer_ordnung.tex, ch18_liqss_stiff_qss.tex)",
+  "leitbeispiel": "Gekoppeltes 2-Zustands-QSS1-System & Chattering-Vergleich",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Verstehen, wie gekoppelte QSS1-Integratoren interne Quantenschwellen-Ereignisse und externe Kopplungsereignisse ueber einen Ereigniskalender planen, und warum steife Systeme bei explizitem QSS1 zu hochfrequentem Hysterese-Chattering fuehren, das LIQSS1 unterdrueckt.",
+  "mathematical_model": "(A) Gekoppeltes lineares System: x1' = -x1 + 0.5*x2, x2' = -2*x2 mit x1(0) = 1.0, x2(0) = 1.0 auf [0, 2] s (exakt: x2(t) = exp(-2t), x1(t) = 1.5*exp(-t) - 0.5*exp(-2t)). (B) Steifer Skalar: x' = -100*(x - 0.02), x(0) = 1.0, T = 0.1 s, dQ = 0.01 (Vergleich explizites QSS1 vs. LIQSS1).",
+  "setup": "Ereignisbasierte QSS1-Simulation des gekoppelten 2-Zustands-Systems mit Quantisierung dQ = 0.05 und Vollprotokollierung interner/externer Ereignisse sowie Vergleich QSS1 vs. LIQSS1 am steifen Skalar mit dQ = 0.01.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Im gekoppelten 2-Zustands-System loest jeder Quantensprung von x2 ein externes Update bei x1 aus und verschiebt dessen naechstes internes Ereignis. Alle Ereigniszeitpunkte sind monoton steigend, und der Fehler bleibt unter der QSS-Theorieschranke. Am steifen Skalar oszilliert QSS1 mit hunderten Chattering-Spruengen nahe x = 0.02, waehrend LIQSS1 glatt und mit deutlich weniger Ereignissen konvergiert.",
+  "tasks": [
+    "1. Verfolgen Sie die ersten 5 Ereignisse (t, Zustand, intern/extern, x, q) von Hand nach.",
+    "2. Pruefen Sie am steifen Skalar die Periodenformel T_chatter = 4 / a = 0.04 s fuer QSS1.",
+    "3. Begruenden Sie, wie LIQSS1 anhand des Diagonalelements J_ii = -100 den naechsten Zustand implizit waehlt."
+  ],
+  "independent_reference": "Analytische Loesung x2(t) = exp(-2t), x1(t) = 1.5*exp(-t) - 0.5*exp(-2t) sowie x_stiff(t) = 0.02 + 0.98*exp(-100t) (Abweichung <= 2*dQ).",
+  "interpretation": "QSS ersetzt globale Synchronisation durch lokale Zustandsereignisse. Kopplung erfordert Neuberechnung der naechsten Uebergangszeit bei externen Events, und Steifheit erfordert lokale implizite Diagonal-Lookahead-Wahl (LIQSS).",
+  "typical_errors": [
+    "Vergessen, bei einem Quantensprung von x2 das naechste interne Ereignis von x1 im Kalender neu zu planen.",
+    "Fehlende Hysterese beim QSS1-Quantisierer, was sofortiges Zeno-Chattering ausloest.",
+    "Verwechslung von steifem QSS1-Chattering (Periode 4/a) mit Zeno-Verhalten (endlich vs. unendlich viele Ereignisse)."
+  ],
+  "solution_guidance": "Nach jedem Update des quantisierten Ausgangs q_j aktualisiert jedes beeinflusste Subsystem i seine Steigung d_i = f_i(q) und plant t_next_i = t + (q_bound - x_i)/d_i neu (oder inf bei d_i == 0). Im steifen Fall prueft LIQSS1, ob das Vorzeichen von f_i auf [q_i - dQ, q_i + dQ] wechselt, und setzt q_i auf den Gleichgewichtswert."
+}

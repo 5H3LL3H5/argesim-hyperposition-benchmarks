@@ -1,0 +1,52 @@
+{
+  "mode": "executed",
+  "agent": "reviewer_i_leitbeispiel",
+  "agy_available": true,
+  "command": [
+    "/home/lstenzel/.local/bin/agy",
+    "-p",
+    "Execute a bounded independent read-only W09 delta review as reviewer_i_leitbeispiel for git range c455e70f6a35..bd912e3e96c4.\nChanged files (35): ['book/canonical/appendices/appB_argesim_katalog_migration.tex', 'book/canonical/band1/ch01_motivation_modellierung.tex', 'book/canonical/band1/ch02_phaenomene_zu_modellen.tex', 'book/canonical/band1/ch06_rk_adaptiv.tex', 'book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex', 'book/canonical/band1/ch08_dae_zwangsbedingungen.tex', 'book/canonical/band1/ch09_hybride_systeme.tex', 'book/canonical/band1/ch10_pde_mol_auswahl.tex', 'book/canonical/band2/ch11_softwarearchitektur.tex', 'book/canonical/band2/ch12_ode_solver_adaptiv.tex', 'book/canonical/band2/ch13_implizit_jacobi_linear.tex', 'book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex', 'book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex', 'book/canonical/band2/ch17_qss_hoeherer_ordnung.tex', 'book/canonical/band2/ch18_liqss_stiff_qss.tex', 'book/canonical/band2/ch19_ereigniskalender_scheduler.tex', 'book/canonical/band3/ch23_methodik_vergleichsstudien.tex', 'book/canonical/band3/ch24_argesim_klassische_systeme.tex', 'book/canonical/band3/ch25_argesim_hybride_des_systeme.tex', 'book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex', 'book/canonical/band3/ch29_sciml_grundlagen_c18.tex', 'book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex', 'book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex', 'book/canonical/band3/ch33_mpc_kranregelung_c13.tex', 'book/canonical/band3/ch34_methodenwahl_forschungsfragen.tex'].\nDirectly impacted chapters: ['I.1', 'I.10', 'I.2', 'I.6', 'I.7', 'I.8', 'I.9', 'II.1', 'II.2', 'II.3', 'II.4', 'II.5', 'II.7', 'II.8', 'II.9', 'III.1', 'III.10', 'III.11', 'III.12', 'III.2', 'III.3', 'III.5', 'III.7', 'III.9'].\nDownstream unlocked chapters: ['I.1', 'I.10', 'I.2', 'I.3', 'I.4', 'I.5', 'I.6', 'I.7', 'I.8', 'I.9', 'II.1', 'II.10', 'II.11', 'II.12', 'II.2', 'II.3', 'II.4', 'II.5', 'II.6', 'II.7', 'II.8', 'II.9', 'III.1', 'III.10', 'III.11', 'III.12', 'III.2', 'III.3', 'III.4', 'III.5', 'III.6', 'III.7', 'III.8', 'III.9'].\nMacro/frontmatter changes: ['book/masters/band1_grundlagen.tex', 'book/masters/band2_solvertechnik.tex', 'book/masters/band3_anwendungen.tex', 'book/masters/gesamtausgabe.tex'].\nRegression finding IDs to recheck: [].\nDo NOT create plan artifacts, write files, or ask user questions. Use read_file with bounded StartLine/EndLine ranges to inspect 2-3 key changed canonical files directly (focusing on the highest-risk chapters/findings for your specialist role). Cite exact file paths, line numbers, equations, and parameters you verified, and immediately output a concise pure-ASCII structured verdict (PASS or FINDING) with concrete evidence.",
+    "--agent",
+    "reviewer_i_leitbeispiel",
+    "--sandbox",
+    "--mode",
+    "plan",
+    "--settings",
+    "{\"permissions\":{\"allow\":[\"read_file(*)\"]}}",
+    "--model",
+    "claude-sonnet-5-5-medium",
+    "--print-timeout",
+    "180s",
+    "--output-format",
+    "json",
+    "--add-dir",
+    "/home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks"
+  ],
+  "returncode": 0,
+  "stdout": "{\"conversation_id\":\"dfad08e1-4d8a-470d-ae84-91dc5a2fc1d3\",\"status\":\"SUCCESS\",\"response\":\"**Verdict: FINDING.** I found 2 P2 issues and no P0 or P1 issues. I read only [ch33](file:///home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/book/canonical/band3/ch33_mpc_kranregelung_c13.tex) lines 1-120 and [ch02](file:///home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/book/canonical/band1/ch02_phaenomene_zu_modellen.tex) lines 1-100 and 330-470. I did not check the cross-reference targets, the numeric values against the solver code, or Band II.\\n\\n**Scope:** LB-05 (C13 crane), Band I to Band III continuity.\\n\\n**Verified OK**\\n- **ch33 L28-33:** It links back to I.2, I.4, I.8, I.9 and II.1, II.4, II.5, II.7. It separates three model variants: 4D Lagrange/8-variable DAE, 5D benchmark and 6D disturbance-augmented. I did not check that these labels exist.\\n- **ch33 L31:**\\n  - The parameters are mc=10 kg, dc=0.5, r=5 m, ml=100 kg, dl=0.001, g=9.81 and tau_a=0.25 s (fc' = -4(fc-u)).\\n  - The state is (x, xdot, alpha, alphadot, fc) in R^5.\\n  - They match the parameters used in the ch02 script.\\n- **ch33 L41-49:** The linearization (eq. III_11_c13_cont) is internally consistent.\\n  - The A row 5 entry is -4 and B_c(5) = 4.\\n  - B_d,c(4) = 1/(r*ml).\\n  - The A(4,5) entry is -1/(r*mc).\\n- **ch33 L51-58:** ZOH discretization at dt=0.1 s uses the block matrix exponential (eq. III_11_zoh).\\n- **ch33 L60-64:** The LQR is declared as the linear baseline.\\n- **ch33 L97-119:** The offset-free MPC theorem (satz III_11_offset_free) states its PBH precondition.\\n- **ch02 L428-443:** The script checks the Euler-Lagrange solution against `c13_nonlinear_rhs` (tolerance \\u003c1e-13) with fd=-800 N and fc=160 N. This covers the Band I to Band II numerical-verification link for LB-05.\\n\\n**Findings**\\n1. **P2, parameter and scenario drift, ch33 L12 vs L31.**\\n   - The Leitfrage uses a wind load of fd=-40 N, a force limit |u|\\u003c=160 N and a rate limit of 40 N/step. L31 says the official 5D reference uses fd in {-750,-800,-850} N on [4,7] s.\\n   - The chapter does not say that -40 N is a separate MPC demonstration scenario. A reader sees an undocumented 20x change in disturbance magnitude.\\n   - With the 160 N limit, fd=-750 N or more is physically infeasible for hold-position control.\\n   - **Fix:** add a sentence naming the scenario, or a parameter table with a scenario column.\\n2. **P2, LB-05 traceability gap, ch02 L352, L460-464 and the `tab:I_2_energie` caption.**\\n   - The prose and table caption say the script covers only LB-01, LB-02 and LB-03.\\n   - The script's step 4 (LB-05 Lagrange check) and the `c13_lagrange_residual` return value are not mentioned, and the table has no LB-05 row.\\n   - **Fix:** announce LB-05 in L352 and add a table row. Alternatively, drop step 4 and point to I.8.\\n\\n**Not reviewed:** ch13, ch14, ch15, ch17 and the other changed chapters. I did not check the master-file changes.\\n\\n**Regression IDs:** none to recheck.\\n\",\"duration_seconds\":20.969557673,\"num_turns\":1,\"usage\":{\"input_tokens\":33142,\"output_tokens\":2480,\"thinking_tokens\":0,\"cache_read_tokens\":33400,\"total_tokens\":35622}}\n",
+  "stderr": "",
+  "parsed_output": {
+    "conversation_id": "dfad08e1-4d8a-470d-ae84-91dc5a2fc1d3",
+    "status": "SUCCESS",
+    "response": "**Verdict: FINDING.** I found 2 P2 issues and no P0 or P1 issues. I read only [ch33](file:///home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/book/canonical/band3/ch33_mpc_kranregelung_c13.tex) lines 1-120 and [ch02](file:///home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/book/canonical/band1/ch02_phaenomene_zu_modellen.tex) lines 1-100 and 330-470. I did not check the cross-reference targets, the numeric values against the solver code, or Band II.\n\n**Scope:** LB-05 (C13 crane), Band I to Band III continuity.\n\n**Verified OK**\n- **ch33 L28-33:** It links back to I.2, I.4, I.8, I.9 and II.1, II.4, II.5, II.7. It separates three model variants: 4D Lagrange/8-variable DAE, 5D benchmark and 6D disturbance-augmented. I did not check that these labels exist.\n- **ch33 L31:**\n  - The parameters are mc=10 kg, dc=0.5, r=5 m, ml=100 kg, dl=0.001, g=9.81 and tau_a=0.25 s (fc' = -4(fc-u)).\n  - The state is (x, xdot, alpha, alphadot, fc) in R^5.\n  - They match the parameters used in the ch02 script.\n- **ch33 L41-49:** The linearization (eq. III_11_c13_cont) is internally consistent.\n  - The A row 5 entry is -4 and B_c(5) = 4.\n  - B_d,c(4) = 1/(r*ml).\n  - The A(4,5) entry is -1/(r*mc).\n- **ch33 L51-58:** ZOH discretization at dt=0.1 s uses the block matrix exponential (eq. III_11_zoh).\n- **ch33 L60-64:** The LQR is declared as the linear baseline.\n- **ch33 L97-119:** The offset-free MPC theorem (satz III_11_offset_free) states its PBH precondition.\n- **ch02 L428-443:** The script checks the Euler-Lagrange solution against `c13_nonlinear_rhs` (tolerance <1e-13) with fd=-800 N and fc=160 N. This covers the Band I to Band II numerical-verification link for LB-05.\n\n**Findings**\n1. **P2, parameter and scenario drift, ch33 L12 vs L31.**\n   - The Leitfrage uses a wind load of fd=-40 N, a force limit |u|<=160 N and a rate limit of 40 N/step. L31 says the official 5D reference uses fd in {-750,-800,-850} N on [4,7] s.\n   - The chapter does not say that -40 N is a separate MPC demonstration scenario. A reader sees an undocumented 20x change in disturbance magnitude.\n   - With the 160 N limit, fd=-750 N or more is physically infeasible for hold-position control.\n   - **Fix:** add a sentence naming the scenario, or a parameter table with a scenario column.\n2. **P2, LB-05 traceability gap, ch02 L352, L460-464 and the `tab:I_2_energie` caption.**\n   - The prose and table caption say the script covers only LB-01, LB-02 and LB-03.\n   - The script's step 4 (LB-05 Lagrange check) and the `c13_lagrange_residual` return value are not mentioned, and the table has no LB-05 row.\n   - **Fix:** announce LB-05 in L352 and add a table row. Alternatively, drop step 4 and point to I.8.\n\n**Not reviewed:** ch13, ch14, ch15, ch17 and the other changed chapters. I did not check the master-file changes.\n\n**Regression IDs:** none to recheck.\n",
+    "duration_seconds": 20.969557673,
+    "num_turns": 1,
+    "usage": {
+      "input_tokens": 33142,
+      "output_tokens": 2480,
+      "thinking_tokens": 0,
+      "cache_read_tokens": 33400,
+      "total_tokens": 35622
+    }
+  },
+  "tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/w09_real_tmp",
+  "read_only_enforced": true,
+  "admission": {
+    "admitted": true,
+    "task_kind": "worker",
+    "effective_state": "ORANGE",
+    "slot_id": "worker-ab7ebaa0fd7f"
+  },
+  "substantive_evidence_verified": true,
+  "evidence_verification_errors": []
+}

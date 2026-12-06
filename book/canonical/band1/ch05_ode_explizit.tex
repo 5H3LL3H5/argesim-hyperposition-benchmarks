@@ -3,10 +3,10 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Gew\"ohnliche Differentialgleichungen und explizite Einschrittverfahren}
+\chapter[ODEs und explizite Einschrittverfahren]{Gew\"ohnliche Differentialgleichungen und explizite Einschrittverfahren}
 \label{ch:I_5}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein Integrator kennt an einem Zeitschritt zun\"achst nur den aktuellen Zustand $\statevec{y}_n$ und die momentane Tangentensteigung $\statevec{f}(t_n, \statevec{y}_n)$ --- die exakte L\"osungskurve kennt er nicht. \textbf{Wie lassen sich durch geschicktes Abfragen mehrerer Zwischensteigungen im Schrittverfahren zweiter und vierter Ordnung konstruieren, und warum garantiert erst das Zusammenspiel aus lokaler Konsistenz und Stabilit\"at, dass sich der globale Gesamtfehler beim Verfeinern von $h$ kontrolliert mit $\bigO(h^p)$ verringert?}
 \end{leitfrage}
 
@@ -59,7 +59,33 @@ Um die Kr\"ummung der Kurve innerhalb des Schritts besser einzufangen, stehen zw
 \subsection{Allgemeine explizite Runge--Kutta-Verfahren und Ordnungsbedingungen}
 \label{subsec:I_5_rk}
 
-Alle genannten Regeln sind Spezialf\"alle einer einheitlichen Verfahrensklasse, deren Koeffizienten kompakt im \textbf{Butcher-Tableau} notiert werden.
+Warum erreichen sowohl die Mittelpunktregel als auch Heuns Verfahren eine h\"ohere Genauigkeit als Euler? Beide schlagen denselben Weg ein: Sie werten innerhalb des Intervalls $[t_n, t_n + \hstep]$ eine zweite Steigung aus und kombinieren beide Steigungen mit Gewichten $b_1, b_2$:
+\[
+  \statevec{k}_1 = \statevec{f}(t_n, \statevec{y}_n), \qquad
+  \statevec{k}_2 = \statevec{f}(t_n + c_2 \hstep,\; \statevec{y}_n + a_{21}\hstep \statevec{k}_1), \qquad
+  \statevec{y}_{n+1} = \statevec{y}_n + \hstep(b_1 \statevec{k}_1 + b_2 \statevec{k}_2).
+\]
+Um die Parameter $(c_2, a_{21}, b_1, b_2)$ systematisch so zu w\"ahlen, dass m\"oglichst viele Potenzen von $\hstep$ mit der exakten Taylor-Reihe \"ubereinstimmen, berechnen wir f\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ zun\"achst die exakte zweite Zeitableitung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Nach \satzref{satz:I_3_taylor} lautet die exakte Entwicklung:
+\begin{equation}
+  y(t_n + \hstep) = y(t_n) + \hstep f + \frac{\hstep^2}{2}(f_t + f_y f) + \bigO(\hstep^3).
+  \label{eq:I_5_exakt_taylor2}
+\end{equation}
+Andererseits entwickeln wir $k_2 = f(t_n + c_2\hstep,\, y_n + a_{21}\hstep f)$ um $(t_n, y_n)$ bis zur ersten Ordnung in $\hstep$ (alle Ableitungen an $(t_n, y_n)$ ausgewertet):
+\[
+  k_2 = f + \hstep\bigl(c_2 f_t + a_{21} f_y f\bigr) + \bigO(\hstep^2).
+\]
+Einsetzen in die zweistufige Fortschrittsformel $y_{n+1} = y_n + \hstep(b_1 k_1 + b_2 k_2)$ ergibt:
+\begin{equation}
+  y_{n+1} = y_n + \hstep(b_1 + b_2)f + \hstep^2\bigl(b_2 c_2 f_t + b_2 a_{21} f_y f\bigr) + \bigO(\hstep^3).
+  \label{eq:I_5_rk_taylor2}
+\end{equation}
+Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert die exakten Bedingungen zweiter Ordnung:
+\[
+  b_1 + b_2 = 1, \qquad b_2 c_2 = \frac{1}{2}, \qquad b_2 a_{21} = \frac{1}{2} \quad (\text{also } a_{21} = c_2).
+\]
+F\"ur Heun ($b_1 = b_2 = 1/2$, $c_2 = a_{21} = 1$) und f\"ur die Mittelpunktregel ($b_1 = 0$, $b_2 = 1$, $c_2 = a_{21} = 1/2$) sind alle drei Gleichungen exakt erf\"ullt: Beide erreichen Konsistenzordnung $p = 2$.
+
+Erst nachdem diese Struktur f\"ur zwei Stufen sichtbar geworden ist, lohnt sich eine kompakte Buchhaltung f\"ur beliebig viele Stufen $s$ --- das \textbf{Butcher-Tableau}: In einem Schema $\begin{array}{c|c} \statevec{c} & \mat{A} \\ \hline & \statevec{b}\transpose \end{array}$ fasst der Spaltenvektor $\statevec{c}$ die Stufenzeitpunkte $c_i$, die strenge untere Dreiecksmatrix $\mat{A} = (a_{ij})$ die inneren Mischgewichte und die untere Zeile $\statevec{b}\transpose$ die Endgewichte zusammen.
 
 \begin{definitionbox}[Explizites $s$-stufiges Runge--Kutta-Verfahren]
 \label{def:I_5_erk}
@@ -73,30 +99,26 @@ Ein $s$-stufiges explizites Runge--Kutta-Verfahren (ERK) mit Knoten $c_i$, Koppl
 Man setzt voraus, dass $\sum_{j=1}^{i-1} a_{ij} = c_i$ f\"ur alle $i$ gilt (Zeilensummenbedingung; insbesondere $c_1 = 0$).
 \end{definitionbox}
 
-Wann stimmt ein solches Verfahren bis auf $\bigO(\hstep^3)$ mit der exakten Taylor-Entwicklung \"uberein? F\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ lautet die exakte zweite Zeitableitung entlang der L\"osung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Daher gilt nach \satzref{satz:I_3_taylor}:
-\begin{equation}
-  y(t_n + \hstep) = y(t_n) + \hstep f + \frac{\hstep^2}{2}(f_t + f_y f) + \bigO(\hstep^3).
-  \label{eq:I_5_exakt_taylor2}
-\end{equation}
-Andererseits entwickeln wir jede Stufe $k_i$ um $(t_n, y_n)$ bis zur ersten Ordnung in $\hstep$ (wobei alle partiellen Ableitungen an $(t_n, y_n)$ ausgewertet sind):
+Im Butcher-Tableau notieren sich die drei bisher behandelten Verfahren unmittelbar als
 \[
-  k_i = f\!\left(t_n + c_i \hstep,\; y_n + \hstep\sum_{j=1}^{i-1} a_{ij} k_j\right)
-  = f + \hstep\left(c_i f_t + f_y \sum_{j=1}^{i-1} a_{ij} f\right) + \bigO(\hstep^2)
-  = f + \hstep c_i (f_t + f_y f) + \bigO(\hstep^2),
+  \underbrace{\begin{array}{c|c} 0 & 0 \\ \hline & 1 \end{array}}_{\text{Euler } (p=1)},
+  \qquad
+  \underbrace{\begin{array}{c|cc} 0 & 0 & 0 \\ 1/2 & 1/2 & 0 \\ \hline & 0 & 1 \end{array}}_{\text{Mittelpunkt } (p=2)},
+  \qquad
+  \underbrace{\begin{array}{c|cc} 0 & 0 & 0 \\ 1 & 1 & 0 \\ \hline & 1/2 & 1/2 \end{array}}_{\text{Heun } (p=2)}.
 \]
-weil $\sum_{j<i} a_{ij} = c_i$ gilt und $k_j = f + \bigO(\hstep)$ eingesetzt wird. Einsetzen in die Fortschrittsformel \glref{eq:I_5_erk} ergibt:
-\begin{equation}
-  y_{n+1} = y_n + \hstep\left(\sum_{i=1}^{s} b_i\right) f + \hstep^2\left(\sum_{i=1}^{s} b_i c_i\right)(f_t + f_y f) + \bigO(\hstep^3).
-  \label{eq:I_5_rk_taylor2}
-\end{equation}
-Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert unmittelbar die exakten \textbf{Ordnungsbedingungen}:
-\begin{itemize}
-  \item \textbf{Ordnung $p \ge 1$ (Konsistenz):} $\sum_{i=1}^s b_i = 1$.
-  \item \textbf{Ordnung $p \ge 2$:} $\sum_{i=1}^s b_i = 1$ \textbf{und} $\sum_{i=1}^s b_i c_i = \frac{1}{2}$.
-\end{itemize}
-F\"ur Heun ($b_1 = b_2 = 1/2$, $c_1 = 0$, $c_2 = 1$) gelten $b_1 + b_2 = 1$ und $b_1 c_1 + b_2 c_2 = 0 + \tfrac{1}{2}\cdot 1 = \tfrac{1}{2}$; f\"ur die Mittelpunktregel ($b_1 = 0, b_2 = 1, c_2 = 1/2$) gelten $b_1 + b_2 = 1$ und $b_2 c_2 = \tfrac{1}{2}$. Beide erreichen somit Ordnung $p = 2$.
-
-Durch Fortsetzen dieses Taylor-Abgleichs auf die dritte und vierte Potenz von $\hstep$ entstehen f\"ur Ordnung $4$ insgesamt acht Bedingungsgleichungen, die vom ber\"uhmten \textbf{klassischen Runge--Kutta-Verfahren vierter Ordnung (RK4)} mit $s = 4$ Stufen erf\"ullt werden:
+Entwickelt man beliebige $s$-stufige Verfahren analog zu \glref{eq:I_5_rk_taylor2} bis $\hstep^4$, entstehen f\"ur allgemeine autonome Systeme $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})$ unter der Zeilensummenbedingung $c_i = \sum_{j<i} a_{ij}$ insgesamt \textbf{acht algebraische Ordnungsbedingungen} f\"ur Ordnung $p = 4$ \cite{hairer1993nonstiff}:
+\begin{align*}
+  p \ge 1:\;& \sum_i b_i = 1, &
+  p \ge 2:\;& \sum_i b_i c_i = \frac{1}{2}, \\
+  p \ge 3:\;& \sum_i b_i c_i^2 = \frac{1}{3}, &
+  &\sum_{i,j} b_i a_{ij} c_j = \frac{1}{6}, \\
+  p \ge 4:\;& \sum_i b_i c_i^3 = \frac{1}{4}, &
+  &\sum_{i,j} b_i c_i a_{ij} c_j = \frac{1}{8}, \\
+  &\sum_{i,j} b_i a_{ij} c_j^2 = \frac{1}{12}, &
+  &\sum_{i,j,k} b_i a_{ij} a_{jk} c_k = \frac{1}{24}.
+\end{align*}
+Das ber\"uhmte \textbf{klassische Runge--Kutta-Verfahren vierter Ordnung (RK4)} mit $s = 4$ Stufen erf\"ullt alle acht Gleichungen simultan:
 \begin{equation}
   \begin{array}{c|cccc}
     0   & 0   & 0   & 0 & 0 \\
@@ -110,7 +132,14 @@ Durch Fortsetzen dieses Taylor-Abgleichs auf die dritte und vierte Potenz von $\
   \statevec{y}_{n+1} = \statevec{y}_n + \frac{\hstep}{6}(\statevec{k}_1 + 2\statevec{k}_2 + 2\statevec{k}_3 + \statevec{k}_4).
   \label{eq:I_5_rk4_tableau}
 \end{equation}
-F\"ur eine rein zeitabh\"angige Funktion $\statevec{f}(t)$ reduziert sich RK4 genau auf die klassische Simpson-Quadraturregel mit Gewichten $(1/6, 4/6, 1/6)$. Zwischen zweiter und vierter Ordnung liegt zudem das dreistufige \textbf{Verfahren von Kutta dritter Ordnung} mit $c = (0, 1/2, 1)\transpose$, den von null verschiedenen Matrixeintr\"agen $a_{21} = 1/2$, $a_{31} = -1$, $a_{32} = 2$ und Gewichten $b = (1, 4, 1)/6\transpose$: Es erf\"ullt zus\"atzlich die beiden Ordnungsbedingungen dritter Ordnung $\sum b_i c_i^2 = \frac{4}{6}\cdot\frac{1}{4} + \frac{1}{6}\cdot 1 = \frac{1}{3}$ sowie $\sum_{i,j} b_i a_{ij} c_j = \frac{1}{6}\cdot 2\cdot\frac{1}{2} = \frac{1}{6}$, wodurch Zeitkr\"ummung und geschachtelte R\"uckkopplung getrennt abgedeckt werden.
+Rechnen wir alle vier neuen Bedingungen f\"ur $p = 4$ am Tableau~\eqref{eq:I_5_rk4_tableau} direkt nach:
+\begin{align*}
+  \sum b_i c_i^3 &= \frac{1}{3}\cdot\frac{1}{8} + \frac{1}{3}\cdot\frac{1}{8} + \frac{1}{6}\cdot 1 = \frac{1}{12} + \frac{1}{6} = \frac{1}{4}, \\
+  \sum b_i c_i a_{ij} c_j &= b_3 c_3 a_{32} c_2 + b_4 c_4 a_{43} c_3 = \frac{1}{3}\cdot\frac{1}{2}\cdot\frac{1}{2}\cdot\frac{1}{2} + \frac{1}{6}\cdot 1\cdot 1\cdot\frac{1}{2} = \frac{1}{24} + \frac{1}{12} = \frac{1}{8}, \\
+  \sum b_i a_{ij} c_j^2 &= b_3 a_{32} c_2^2 + b_4 a_{43} c_3^2 = \frac{1}{3}\cdot\frac{1}{2}\cdot\frac{1}{4} + \frac{1}{6}\cdot 1\cdot\frac{1}{4} = \frac{1}{24} + \frac{1}{24} = \frac{1}{12}, \\
+  \sum b_i a_{ij} a_{jk} c_k &= b_4 a_{43} a_{32} c_2 = \frac{1}{6}\cdot 1\cdot\frac{1}{2}\cdot\frac{1}{2} = \frac{1}{24}.
+\end{align*}
+F\"ur eine rein zeitabh\"angige Funktion $\statevec{f}(t)$ reduziert sich RK4 genau auf die klassische Simpson-Quadraturregel mit Gewichten $(1/6, 4/6, 1/6)$. Zwischen zweiter und vierter Ordnung liegt zudem das dreistufige \textbf{Verfahren von Kutta dritter Ordnung} mit $\statevec{c} = (0, 1/2, 1)\transpose$, den von null verschiedenen Matrixeintr\"agen $a_{21} = 1/2$, $a_{31} = -1$, $a_{32} = 2$ und Gewichten $\statevec{b} = \frac{1}{6}(1, 4, 1)\transpose$: Es erf\"ullt neben $p \ge 2$ auch die beiden Ordnungsbedingungen dritter Ordnung $\sum b_i c_i^2 = \frac{4}{6}\cdot\frac{1}{4} + \frac{1}{6}\cdot 1 = \frac{1}{3}$ sowie $\sum_{i,j} b_i a_{ij} c_j = \frac{1}{6}\cdot 2\cdot\frac{1}{2} = \frac{1}{6}$, wodurch Zeitkr\"ummung und geschachtelte R\"uckkopplung getrennt abgedeckt werden.
 
 \section{Konsistenz, Stabilit\"at und strenger Konvergenzbeweis}
 \label{sec:I_5_konvergenz}
@@ -199,32 +228,101 @@ Au{\ss}erdem gilt f\"ur alle reellen $x \ge 0$ die elementare Ungleichung $1 + x
 Bei der Multiplikation von $\hstep^{p+1}$ mit $1/(\hstep L_\Phi)$ k\"urzt sich genau ein Faktor $\hstep$ heraus --- daher sinkt die globale Ordnung von $p+1$ auf $p$.
 \end{proof}
 
-\subsection{Ausblick: Endliche Schrittweitenstabilit\"at und Energiezuwachs}
+\subsection{Endliche Schrittweitenstabilit\"at, Phasenkreis und Energiezuwachs}
 \label{subsec:I_5_stabilitaet_ausblick}
 
-\satzref{satz:I_5_konvergenz} beschreibt den Grenzwert $\hstep \to 0$. Bei endlichem $\hstep > 0$ kann das Verfahren jedoch bereits instabil werden! Testet man an der skalaren Gleichung $\tdot{y} = \lambda y$, erh\"alt man $y_{n+1} = R(\hstep\lambda)\,y_n$ mit der \textbf{Stabilit\"atsfunktion} $R(z)$:
+\satzref{satz:I_5_konvergenz} beschreibt den Grenzwert $\hstep \to 0$ auf einem festen Intervall $[\tzero, \tend]$. Bei endlichem $\hstep > 0$ kann das Verfahren jedoch bereits instabil werden oder physikalische Invarianten verletzen! Testet man an der skalaren Gleichung $\tdot{y} = \lambda y$, erh\"alt man $y_{n+1} = R(\hstep\lambda)\,y_n$ mit der \textbf{Stabilit\"atsfunktion} $R(z)$:
 \begin{itemize}
   \item Expliziter Euler: $R_1(z) = 1 + z$, Abklingen verlangt $\abs{1 + \hstep\lambda} < 1$, also f\"ur reelles $\lambda < 0$ zwingend $\hstep < 2/\abs{\lambda}$.
   \item Heun / Mittelpunktregel: $R_2(z) = 1 + z + \frac{z^2}{2}$ (reelles Stabilit\"atsintervall ebenfalls $(-2, 0)$).
-  \item Klassisches RK4: $R_4(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ (reelles Intervall bis ca.\ $2{,}785$).
+  \item Klassisches RK4: $R_4(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ (reelles Stabilit\"atsintervall f\"ur striktes Abklingen ungef\"ahr $-2{,}785 < z < 0$).
 \end{itemize}
-Auch auf unged\"ampfte Schwingungen (LB-01, $m\tddot{q} + kq = 0$, $\angfreq^2 = k/m$) wirkt ein zu gro{\ss}er expliziter Euler-Schritt zerst\"orerisch: Setzt man $q_1 = q_0 + \hstep v_0$ und $v_1 = v_0 - \hstep\angfreq^2 q_0$ in die mechanische Energie $E = \tfrac{1}{2}m(v^2 + \angfreq^2 q^2)$ ein, heben sich die gemischten Terme exakt auf:
+
+Besonders lehrreich ist der unged\"ampfte, ungetriebene Federwagen (LB-01 aus \kapref{ch:I_2}: $m\tddot{q} + kq = 0$ mit $\angfreq = \sqrt{k/m}$). Entgegen einem verbreiteten Missverst\"andnis beruht der Energiezuwachs des expliziten Euler-Verfahrens hier \emph{nicht} etwa nur auf einem \enquote{zu gro{\ss}en} Zeitschritt: Beim unged\"ampften, ungetriebenen Federwagen w\"achst die numerische Energie f\"ur \emph{jeden} festen Schritt $\hstep > 0$ exakt um denselben Faktor $1 + (\hstep\angfreq)^2 > 1$! Um dies unmittelbar geometrisch zu sehen, f\"uhren wir mit dem Bezugsradius $r_0 = \sqrt{2E_0/m} > 0$ die \textbf{normierten Phasenkoordinaten} ein:
+\begin{equation}
+  \xi(t) = \frac{\angfreq\,q(t)}{r_0}, \qquad \eta(t) = \frac{v(t)}{r_0}, \qquad \statevec{w}(t) = \begin{pmatrix} \xi(t) \\ \eta(t) \end{pmatrix}.
+  \label{eq:I_5_norm_phase}
+\end{equation}
+In diesen Koordinaten misst das Quadrat des Abstands vom Ursprung direkt das Energieverh\"altnis:
+\[
+  \normt{\statevec{w}}{2}^2 = \xi^2 + \eta^2 = \frac{v^2 + \angfreq^2 q^2}{2E_0/m} = \frac{E}{E_0}.
+\]
+Die exakte L\"osung mit $E(t) = E_0$ l\"auft daher auf dem \textbf{Einheitskreis} $\xi^2 + \eta^2 = 1$, und die Bewegungsgleichung $\tdot{q} = v$, $\tdot{v} = -\angfreq^2 q$ lautet normiert
+\[
+  \tdot{\statevec{w}} = \begin{pmatrix} \angfreq\eta \\ -\angfreq\xi \end{pmatrix},
+  \qquad\text{mit}\qquad
+  \inner{\statevec{w}}{\tdot{\statevec{w}}} = \xi(\angfreq\eta) + \eta(-\angfreq\xi) = 0.
+\]
+Der Geschwindigkeitsvektor $\tdot{\statevec{w}}_n$ steht also in jedem Punkt $\statevec{w}_n$ exakt senkrecht auf dem Radiusvektor $\statevec{w}_n$ und hat die L\"ange $\normt{\tdot{\statevec{w}}_n}{2} = \angfreq\normt{\statevec{w}_n}{2}$. Ein expliziter Euler-Schritt $\statevec{w}_{n+1} = \statevec{w}_n + \hstep\,\tdot{\statevec{w}}_n$ f\"ahrt geradlinig entlang dieser Tangente vom Kreis nach au{\ss}en (\abbref{fig:I_05b}, Teilbild~A). Nach dem Satz des Pythagoras folgt f\"ur jedes $\hstep > 0$:
+\begin{equation}
+  \frac{E_{n+1}}{E_0} = \normt{\statevec{w}_{n+1}}{2}^2
+  = \normt{\statevec{w}_n}{2}^2 + \hstep^2 \normt{\tdot{\statevec{w}}_n}{2}^2
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)\normt{\statevec{w}_n}{2}^2
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)\frac{E_n}{E_0}.
+  \label{eq:I_5_euler_energie}
+\end{equation}
+Dieselbe Identit\"at best\"atigt auch die algebraische Probe direkt in $(q_n, v_n)$:
 \[
   \frac{2E_{n+1}}{m}
   = (v_n - \hstep\angfreq^2 q_n)^2 + \angfreq^2(q_n + \hstep v_n)^2
-  = (1 + \hstep^2\angfreq^2)(v_n^2 + \angfreq^2 q_n^2)
-  = (1 + \hstep^2\angfreq^2)\frac{2E_n}{m}.
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)(v_n^2 + \angfreq^2 q_n^2)
+  = \bigl(1 + (\hstep\angfreq)^2\bigr)\frac{2E_n}{m}.
 \]
-In jedem einzelnen Schritt w\"achst die Energie um den Faktor $1 + \hstep^2\angfreq^2 > 1$! Die systematische Analyse solcher Stabilit\"atsgebiete sowie Abhilfen durch adaptive Schrittweitensteuerung und implizite Verfahren folgen in \volref[Kapitel~I.6]{I}{ch:I_6} und \volref[Kapitel~I.7]{I}{sec:I_7_stabilitaet}.
+
+\bookfigure[0.96]{../../figures/band1/fig_I_05b_oszillator_phase_v11.pdf}{Phasenkreis- und Fehlervergleich am unged\"ampften harmonischen Oszillator ($\hstep = 0{,}35\unit{s}$, $\angfreq = 1\unit{rad/s}$). \textbf{A:}~Phasenkreis von explizitem Euler (Ausw\"artsspirale), \texttt{RK4} und impliziter Mittelpunktregel (exakt auf dem Einheitskreis). \textbf{B:}~Phasenfehler $\Delta\theta(t)$ gegen\"uber dem Radiusfehler.}{fig:I_05b_phase_v11}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_05b_euler_phase_energy.pdf}
+  \caption{Geometrie des Energiezuwachses und Trennung von Konvergenz und Langzeitdrift am unged\"ampften Federwagen LB-01 ($m = 2{,}0\unit{kg}$, $k = 8{,}0\unit{N/m}$, $\angfreq = 2\unit{rad/s}$). \textbf{A:} In normierten Phasenkoordinaten $(\xi, \eta)$ liegt die exakte L\"osung auf dem Einheitskreis; jeder explizite Euler-Schritt f\"ahrt entlang der orthogonalen Tangente um $(\hstep\angfreq)$ nach au{\ss}en (hier vergr\"o{\ss}ert gezeichnet f\"ur $\hstep\angfreq = 0{,}45$). \textbf{B:} Energiewachstum $E(t)/E_0$ \"uber $[0, 10\unit{s}]$ (die Kurven f\"ur exakt, \texttt{RK4} und \texttt{RK45} \"uberlagern sich im gew\"ahlten Ma{\ss}stab bei $E/E_0 \approx 1$): Auf festem Intervall $[0, 1\unit{s}]$ sinkt der Fehler mit kleinerem $\hstep$, w\"ahrend f\"ur lange L\"aufe bei festem $\hstep$ exponentielle Drift eintritt.}
+  \label{fig:I_05b}
+\end{figure}
+\FloatBarrier
+
+Aus \glref{eq:I_5_euler_energie} folgt eine entscheidende Unterscheidung, die h\"aufig verwechselt wird (\abbref{fig:I_05b}, Teilbild~B und \tabref{tab:I_5_energie}):
+\begin{enumerate}
+  \item \textbf{Konvergenz auf einem festen Zeitintervall $[0, T]$:} F\"ur $N = T/\hstep$ Schritte und $\hstep \to 0$ liefert der Logarithmus von $E_N/E_0 = \bigl(1 + (\hstep\angfreq)^2\bigr)^{T/\hstep}$ die Entwicklung
+  \[
+    \ln\!\left(\frac{E_N}{E_0}\right) = \frac{T}{\hstep}\ln\!\bigl(1 + (\hstep\angfreq)^2\bigr) = T\angfreq^2\hstep + \bigO(\hstep^3) \xrightarrow{\;\hstep \to 0\;} 0.
+  \]
+  Auf jedem festen Intervall $[0, T]$ konvergiert die numerische Energie also mit Ordnung $1$ gegen $E_0$ (in \tabref{tab:I_5_energie} sinkt der relative Zuwachs bei $T = 1{,}0\unit{s}$ beim Verkleinern von $\hstep = 0{,}05\unit{s}$ auf $0{,}01\unit{s}$ von $+22{,}02\,\%$ auf $+4{,}08\,\%$). Dies steht in vollem Einklang mit \satzref{satz:I_5_konvergenz}.
+  \item \textbf{Energiedrift bei langen L\"aufen mit festem $\hstep > 0$:} H\"alt man umgekehrt eine noch so kleine Schrittweite $\hstep > 0$ fest und verl\"angert die Simulationszeit $T \to \infty$, w\"achst die Energie exponentiell wie $E(T)/E_0 \approx \exp(\angfreq^2 \hstep T)$ \"uber alle Grenzen --- bei $\hstep = 0{,}05\unit{s}$ nach $10\unit{s}$ bereits um $+631{,}60\,\%$ und selbst bei $\hstep = 0{,}01\unit{s}$ noch um $+49{,}17\,\%$.
+  \item \textbf{Kleine s\"akulare Drift bei \texttt{rk4}/\texttt{rk45} gegen\"uber beschr\"anktem Energiefehler symplektischer Verfahren:} Wie \tabref{tab:I_5_energie} zeigt, dr\"ucken h\"ohere nicht-symplektische Verfahren mit fester Schrittweite (\texttt{rk4}) oder adaptiver Schrittweitenregelung (\texttt{rk45}) die Energiedrift bei endlichem $\hstep > 0$ bzw.\ fester Toleranz drastisch herunter, behalten auf langen Horizonten jedoch eine kleine s\"akulare Drift (bei $\rtol = 10^{-4}$ verliert \texttt{rk45} \"uber zehn Sekunden bereits $-0{,}0395\,\%$, und selbst bei $\rtol = 10^{-8}$ verbleibt eine Restdrift von $-0{,}000005\,\%$). Adaptive Regler steuern n\"amlich nur den lokalen Diskretisierungsfehler, nicht Erhaltungsgr\"o{\ss}en. Auch symplektische Integratoren wie das St\"ormer--Verlet-Verfahren (\kapref{ch:I_8}) erhalten die physikalische Energie $E$ bei festem $\hstep > 0$ \emph{nicht} exakt (f\"ur die Parameter aus \tabref{tab:I_5_energie} sinkt sie schon im ersten St\"ormer--Verlet-Schritt mit $\hstep = 0{,}05\unit{s}$ von $E_0 = 0{,}25\unit{J}$ auf $E_1 = 0{,}249993765625\unit{J}$). F\"ur den linearen harmonischen Oszillator besitzt St\"ormer--Verlet unter der Stabilit\"atsbedingung $0 < \hstep\angfreq < 2$ jedoch eine \emph{exakte} quadratische modifizierte Energieinvariante $\tilde{H}_{\hstep}$, sodass $E_n$ bei festem $\hstep$ dauerhaft eine beschr\"ankte $\bigO(\hstep^2)$-Oszillation ohne s\"akulare Drift ausf\"uhrt. Bei allgemeinen nichtlinearen Hamilton-Systemen liefert die R\"uckw\"artsfehleranalyse hingegen nur eine formale bzw.\ abgestutzte modifizierte Hamilton-Funktion, die unter Glattheits- bzw.\ Analytizit\"atsannahmen, hinreichend kleinem festem $\hstep$ und auf kompakten Phasenraumgebieten \"uber endliche (bei Analytizit\"at exponentiell lange) Zeitintervalle n\"aherungsweise erhalten bleibt --- niemals aber bedingungslos f\"ur beliebige Schrittweiten oder unbegrenzte Zeiten. Exakte Energieerhaltung gelingt bei quadratischen Hamilton-Funktionen bzw.\ quadratischen Invarianten bereits mit der impliziten Mittelpunktregel, w\"ahrend f\"ur allgemeine Hamilton-Funktionen diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren eingesetzt werden.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Energieentwicklung am unged\"ampften Federwagen LB-01 ($m=2{,}0\unit{kg}$, $k=8{,}0\unit{N/m}$, $q_0=0{,}25\unit{m}$, $v_0=0$, $E_0 = 0{,}25\unit{J}$): Vergleich zwischen festem Intervall $T = 1{,}0\unit{s}$ und Langzeitlauf $T = 10{,}0\unit{s}$.}
+  \label{tab:I_5_energie}
+  \footnotesize
+  \setlength{\tabcolsep}{3.8pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{Verfahren (Optionen)} & $E(1\unit{s})$ $[\mathrm{J}]$ & \textbf{Drift ($1\unit{s}$)} & $E(10\unit{s})$ $[\mathrm{J}]$ & \textbf{Drift ($10\unit{s}$)} & \textbf{Schritte ($10\unit{s}$)} \\
+    \midrule
+    \texttt{euler} ($h = 0{,}05\unit{s}$) & $0{,}3050475100$ & $+22{,}02\,\%$ & $1{,}8290044630$ & $+631{,}60\,\%$ & $200$ \\
+    \texttt{euler} ($h = 0{,}01\unit{s}$) & $0{,}2602006125$ & $+4{,}08\,\%$ & $0{,}3729263471$ & $+49{,}17\,\%$ & $1001$ \\
+    \texttt{rk4} ($h = 0{,}05\unit{s}$) & $0{,}2499999306$ & $-0{,}00003\,\%$ & $0{,}2499993064$ & $-0{,}0003\,\%$ & $200$ \\
+    St\"ormer--Verlet ($h = 0{,}05\unit{s}$) & $0{,}2494836313$ & $-0{,}21\,\%$ & $0{,}2494752259$ & $-0{,}21\,\%$ & $200$ \\
+    \texttt{rk45} ($\rtol=10^{-4}, \atol=10^{-7}$) & $0{,}2499935938$ & $-0{,}00256\,\%$ & $0{,}2499013393$ & $-0{,}0395\,\%$ & $37$ \\
+    \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) & $0{,}2499999989$ & $-4{,}6\cdot 10^{-7}\,\%$ & $0{,}2499999867$ & $-0{,}000005\,\%$ & $242$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+Zwei Details in \tabref{tab:I_5_energie} verdienen besondere Aufmerksamkeit: Erstens oszilliert die Energie bei St\"ormer--Verlet \"uber alle $200$ Schritte dauerhaft innerhalb des engen Bandes $[0{,}249375;\; 0{,}250000]\,\unit{J}$ (kein s\"akularer Trend von $1\unit{s}$ auf $10\unit{s}$), w\"ahrend \texttt{rk4} und \texttt{rk45} zwischen $1\unit{s}$ und $10\unit{s}$ jeweils einen gr\"o{\ss}eren Energieverlust zeigen. Zweitens meldet \texttt{euler} ($h = 0{,}01\unit{s}$) in \texttt{explicit.py} exakt $1001$ statt $N = T/h = 1000$ Schritte: Da $0{,}01$ keine endliche Bin\"arzahl in \texttt{binary64} ist (\kapref{ch:I_3}), bleibt die tausendfach aufaddierte Zeit $t_{1000} \approx 9{,}999999999999831\unit{s}$ knapp unter $10{,}0\unit{s}$, sodass die Schleife in \algref{alg:I_5_erk} noch einen winzigen Restschritt der L\"ange $1{,}69\cdot 10^{-13}\unit{s}$ bis $\tend = 10{,}0\unit{s}$ anh\"angt.
+
+Die systematische Analyse solcher Stabilit\"atsgebiete sowie Abhilfen durch adaptive Schrittweitensteuerung und implizite Verfahren folgen in \volref[Kapitel~I.6]{I}{ch:I_6} und \volref[Kapitel~I.7]{I}{sec:I_7_stabilitaet}.
 
 \subsubsection*{Zehn kleine Fehler und Stabilit\"at vs.\ Positivit\"at}
 \label{subsubsec:I_5_zehn_schritte}
 
-Zur Veranschaulichung der Fehlerakkumulation \glref{eq:I_5_fehlerrekursion} schrumpfe an einer abklingenden Mode ein vorhandener Fehler pro Schritt auf das $0{,}9$-Fache, w\"ahrend jeder neue Schritt h\"ochstens $\tau = 10^{-4}$ hinzuf\"ugt. Bei gleichem Vorzeichen liefert die geometrische Summe nach $10$ Schritten:
+Zur Veranschaulichung von \glref{eq:I_5_fehlerrekursion} schrumpfe an einer abklingenden Mode jeder Altfehler pro Schritt auf das $0{,}9$-Fache, w\"ahrend jeder neue Schritt h\"ochstens $\tau = 10^{-4}$ beitr\"agt. Bei gleichem Vorzeichen ergibt sich nach \mbox{$10$~Schritten}:
 \[
   \abs{e_{10}} \le 10^{-4} \sum_{j=0}^{9} 0{,}9^j = 10^{-4}\,\frac{1 - 0{,}9^{10}}{1 - 0{,}9} \approx 6{,}51\cdot 10^{-4},
 \]
-w\"ahrend ein Verst\"arkungsfaktor $1$ bereits $10^{-3}$ erg\"abe. Zugleich trennt die Stabilit\"atsfunktion $R(z) = 1 + z$ beim expliziten Euler zwei Fragen, die oft verwechselt werden: F\"ur $\tdot{z} = -4z$ ($z = -4\hstep$) bleibt $\abs{R} \le 1$ f\"ur $0 \le \hstep \le 0{,}5\unit{s}$ (\emph{Stabilit\"at}; bei $\hstep = 0{,}4\unit{s}$ ist $R = -0{,}6$, die L\"osung oszilliert um null, klingt aber ab). \emph{Positivit\"at} einer Konzentration ($R \ge 0$) verlangt hingegen strenger $0 \le \hstep \le 0{,}25\unit{s}$.
+w\"ahrend ein Verst\"arkungsfaktor $1$ bereits $10^{-3}$ erg\"abe. Zugleich trennt die Stabilit\"atsfunktion $R(z) = 1 + z$ beim expliziten Euler zwei Fragen, die oft verwechselt werden: F\"ur $\tdot{u} = -4u$ ($z = -4\hstep$) bleibt $\abs{R} \le 1$ f\"ur $0 \le \hstep \le 0{,}5\unit{s}$ (\emph{Stabilit\"at}; bei $\hstep = 0{,}4\unit{s}$ ist $R = -0{,}6$, die L\"osung oszilliert um null, klingt aber ab). \emph{Positivit\"at} einer Konzentration ($R \ge 0$) verlangt hingegen strenger $0 \le \hstep \le 0{,}25\unit{s}$.
 
 \subsubsection*{Heizstab-Handrechnung und Langzeitvergleich am Oszillator}
 \label{subsubsec:I_5_heizstab_verlet}
@@ -238,24 +336,40 @@ Wendet man RK4 mit einem einzigen Schritt $\hstep = 60\unit{s}$ direkt auf das H
 \end{align*}
 was auf $\theta_1 = \frac{60}{6}(k_1 + 2k_2 + 2k_3 + k_4) = 4{,}700114\unit{K}$ f\"uhrt (Abweichung unter $10^{-5}\unit{K}$).
 
-Anders f\"allt der Vergleich bei Langzeitintegrationen konservativer Schwinger aus: F\"ur den unged\"ampften Oszillator $m = k = 1$, $q(0) = 1$, $v(0) = 0$ ($H = 1/2$) \"uber $500$ Schritte zu je $\hstep = 0{,}2\unit{s}$ ($\tend = 100\unit{s}$, rund $16$ Perioden) explodiert die relative Energieabweichung beim expliziten Euler auf $3{,}29\cdot 10^8$ (Phasenfehler $-1{,}30222\unit{rad}$), w\"ahrend RK4 $4{,}42\cdot 10^{-4}$ (Phase $-0{,}00131\unit{rad}$) und das in \kapref{ch:I_8} hergeleitete symplektische St\"ormer--Verlet-Verfahren eine beschr\"ankte oszillierende Energieabweichung von $1{,}00\cdot 10^{-2}$ (Phase $+0{,}16909\unit{rad}$) ohne s\"akulares Driftwachstum aufweisen.
+Anders f\"allt der Vergleich bei Langzeitintegrationen konservativer Schwinger aus: F\"ur den normierten unged\"ampften Oszillator $m = k = 1$, $q(0) = 1$, $v(0) = 0$ ($E_0 = 1/2$, $\angfreq = 1$) \"uber $n = 500$ Schritte zu je $\hstep = 0{,}2\unit{s}$ ($\tend = 100\unit{s}$, rund $16$ Perioden, also $s := \hstep\angfreq = 0{,}2 < 2$) explodiert der relative Energiefehler beim expliziten Euler auf $(1 + s^2)^{500} - 1 = 1{,}04^{500} - 1 \approx +3{,}2860\cdot 10^8$ (Phasenfehler $-1{,}30222\unit{rad}$). Beim klassischen \texttt{RK4}-Verfahren lautet der Verst\"arkungsfaktor der beiden komplex konjugierten Oszillatormoden $\pm\mathrm{i}\angfreq$ genau $R_4(\pm\mathrm{i}s) = \bigl(1 - \frac{s^2}{2} + \frac{s^4}{24}\bigr) \pm \mathrm{i}\bigl(s - \frac{s^3}{6}\bigr)$, sodass die Energie pro Schritt exakt den Faktor
+\[
+  \frac{E_{n+1}}{E_n} = \abs{R_4(\mathrm{i}s)}^2
+  = \left(1 - \frac{s^2}{2} + \frac{s^4}{24}\right)^2 + \left(s - \frac{s^3}{6}\right)^2
+  = 1 - \frac{s^6}{72} + \frac{s^8}{576}
+  = 1 - \frac{s^6(8 - s^2)}{576}
+\]
+erf\"ahrt. F\"ur $0 < s < 2\sqrt{2}$ gilt strikt $\abs{R_4(\mathrm{i}s)}^2 < 1$ (k\"unstliche numerische D\"ampfung), bei $s = 2\sqrt{2}$ exakt $\abs{R_4(\mathrm{i}s)}^2 = 1$, und f\"ur $s > 2\sqrt{2}$ w\"achst die Energie unbegrenzt. Bei $s = 0{,}2$ und $n = 500$ ergibt dies den vorzeichenbehafteten relativen Endfehler $\abs{R_4(0{,}2\mathrm{i})}^{1000} - 1 \approx -4{,}42125\cdot 10^{-4}$ ($-0{,}0442125\,\%$, Phasenfehler $-0{,}00131\unit{rad}$) --- das negative Vorzeichen spiegelt unmittelbar die k\"unstliche numerische D\"ampfung wider. Demgegen\"uber besitzt das in \kapref{ch:I_8} (\abschnref{sec:I_8_rattle}, Kick-Drift-Kick-Schema) hergeleitete symplektische St\"ormer--Verlet-Verfahren bei Start aus der Ruhe ($v_0 = 0$, $0 < s < 2$) die geschlossene relative Energieabweichung
+\[
+  \frac{E_n - E_0}{E_0} = -\frac{s^2}{4}\,\sin^2\bigl(2n\arcsin(s/2)\bigr).
+\]
+Dabei muss sauber zwischen drei Gr\"o{\ss}en unterschieden werden: (i)~der theoretischen Maximalamplitude $s^2/4 = 0{,}01 = 1{,}00\,\%$, (ii)~dem entlang $n = 0, \dots, 500$ beobachteten Maximalbetrag $0{,}00999982$ und (iii)~dem vorzeichenbehafteten Endwert bei $n = 500$ von $-0{,}00126443$ ($-0{,}1264\,\%$, Phasenfehler $+0{,}16909\unit{rad}$) --- ohne jedes s\"akulare Driftwachstum! Dabei wird $E$ nicht exakt konserviert: Beim linearen Oszillator garantiert die f\"ur $0 < s < 2$ exakte modifizierte quadratische Invariante $\tilde{H}_{\hstep}$ (mit Vorfaktor $b = 1 - s^2/4 > 0$, der an der Stabilit\"atsgrenze $s = 2$ auf $b = 0$ degeneriert, sodass f\"ur $s \ge 2$ Instabilit\"at einsetzt) die beschr\"ankte $\bigO(\hstep^2)$-Oszillation von $E_n$, w\"ahrend f\"ur allgemeine nichtlineare Hamilton-Systeme die R\"uckw\"artsfehleranalyse auf kompakten Gebieten bei glatter bzw.\ analytischer Dynamik und hinreichend kleinem festem $\hstep$ eine n\"aherungsweise modifizierte Energieerhaltung \"uber lange, aber endliche Zeitintervalle sichert (exakte quadratische Energieerhaltung liefert erst die implizite Mittelpunktregel).
 
 \section{Geometrische Intuition: Richtungsfelder und Konvergenzgeraden}
 \label{sec:I_5_geometrie}
 
+Die Stufenkonstruktion expliziter Einschrittverfahren im Richtungsfeld (\abbref{fig:I_05_stages_v11}) sowie der direkte Vergleich von Zeitverlauf, Konvergenzordnung und Rechenaufwand (\abbref{fig:I_05}) veranschaulichen den Nutzen h\"oherer Verfahrensordnungen unmittelbar geometrisch.
+
+\bookfigure[0.96]{../../figures/band1/fig_I_05_erk_stages_butcher_v11.pdf}{Geometrische Stufenkonstruktion expliziter Einschrittverfahren im Richtungsfeld von $\tdot{y} = -2y$ ($y(0)=1$, $\hstep = 0{,}4\unit{s}$) und Butcher-Abh\"angigkeitsgraph. \textbf{A:}~Euler ($1$~Stufe). \textbf{B:}~Mittelpunkt ($2$~Stufen). \textbf{C:}~Heun ($2$~Stufen). \textbf{D:}~\texttt{RK4} ($k_2, k_3$ bei Schrittmitte). \textbf{E:}~Butcher-Abh\"angigkeitsgraph des klassischen \texttt{RK4}-Tableaus (\glref{eq:I_5_rk4_tableau}, nur $a_{ij} \neq 0$).}{fig:I_05_stages_v11}
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_05_explicit_ode_convergence.pdf}
-  \caption{Vergleich und Konvergenz expliziter Einschrittverfahren an $\tdot{y} = -2y$, $y(0) = 1$ (Niveau~C). \textbf{A:} Grobschrittvergleich bei $\hstep = 0{,}25\unit{s}$ zwischen exakter L\"osung, Euler ($p=1$), Heun ($p=2$) und RK4 ($p=4$). \textbf{B:} Doppelt-logarithmischer Konvergenzplot des globalen Endfehlers $|e(1{,}0)|$ \"uber der Schrittweite $\hstep$ mit theoretischen Referenzsteigungen $1$, $2$ und $4$. \textbf{C:} Aufwands-Genauigkeits-Diagramm (\emph{Work-Precision}) \"uber der Anzahl der Funktionsauswertungen.}
+  \caption{Vergleich und Konvergenz expliziter Einschrittverfahren an $\tdot{y} = -2y$, $y(0) = 1$. \textbf{A:} Grobschrittvergleich bei $\hstep = 0{,}25\unit{s}$ zwischen exakter L\"osung, Euler ($p=1$), Heun ($p=2$) und RK4 ($p=4$). \textbf{B:} Doppelt-logarithmischer Konvergenzplot des globalen Endfehlers $|e(1{,}0)|$ \"uber der Schrittweite $\hstep$ mit theoretischen Referenzsteigungen $1$, $2$ und $4$. \textbf{C:} Aufwands-Genauigkeits-Diagramm (\emph{Work-Precision}) \"uber der Anzahl der Funktionsauswertungen.}
   \label{fig:I_05}
 \end{figure}
 
-\abbref{fig:I_05} stellt Zeitverlauf, Konvergenzordnung und Rechenaufwand unmittelbar nebeneinander. In Teilbild~A f\"ahrt das explizite Euler-Verfahren bei $\hstep = 0{,}25\unit{s}$ entlang der steilen Anfangssteigung $k_1 = -2$ zu tief hinab ($y_1 = 0{,}50$); das Heun-Verfahren korrigiert diese \"Ubertreibung mithilfe der flacheren Steigung am Zielpunkt nach oben ($y_1 = 0{,}625$), w\"ahrend RK4 durch seine vier gewichteten Stufen bereits optisch mit der exakten Exponentialkurve zusammenf\"allt. In Teilbild~B wird aus der Ordnung $p$ im doppelt-logarithmischen Diagramm $\log\norm{\errvec_N} \approx \log C + p\log\hstep$ eine Gerade mit der exakten Steigung $p$: Euler f\"allt mit Steigung $1$, Heun mit Steigung $2$ und RK4 mit Steigung $4$ (bis an den Rundungsboden bei $10^{-15}$). Teilbild~C ber\"ucksichtigt zus\"atzlich die unterschiedlichen Stufenzahlen ($1$, $2$ bzw.\ $4$ Auswertungen je Schritt) und zeigt eindrucksvoll, dass RK4 bereits ab moderaten Genauigkeitsanforderungen f\"ur denselben Rechenaufwand Gr\"o{\ss}enordnungen pr\"aziser arbeitet als Euler oder Heun.
+\FloatBarrier
+\abbref{fig:I_05} stellt Zeitverlauf, Konvergenzordnung und Rechenaufwand unmittelbar nebeneinander. In Teilbild~A f\"ahrt das explizite Euler-Verfahren bei $\hstep = 0{,}25\unit{s}$ entlang der steilen Anfangssteigung $k_1 = -2$ zu tief hinab ($y_1 = 0{,}50$); das Heun-Verfahren korrigiert diese \"Ubertreibung mithilfe der flacheren Steigung am Zielpunkt nach oben ($y_1 = 0{,}625$), w\"ahrend RK4 durch seine vier gewichteten Stufen bereits optisch mit der exakten Exponentialkurve \mbox{zusammenf\"allt}. In Teilbild~B wird aus der Ordnung $p$ im doppelt-logarithmischen Diagramm $\log\norm{\errvec_N} \approx \log C + p\log\hstep$ eine Gerade mit der exakten Steigung $p$: Euler f\"allt mit Steigung $1$, Heun mit Steigung $2$ und RK4 mit Steigung $4$ (bei weiter verkleinerter Schrittweite unterhalb des geplotteten Bereichs bis an den Rundungsboden bei ca.\ $10^{-15}$). Teilbild~C ber\"ucksichtigt die Stufenzahlen ($1$, $2$ bzw.\ $4$ Auswertungen je Schritt) und zeigt, dass \texttt{RK4} bei gleichem Rechenaufwand Gr\"o{\ss}enordnungen pr\"aziser arbeitet als Euler oder Heun.
 
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_5_handrechnung}
 
-\begin{rechenbeispiel}[Zwei Schritte von Euler, Heun und RK4 von Hand (Niveau~D)]
+\begin{rechenbeispiel}[Zwei Schritte von Euler, Heun und RK4 von Hand]
 \label{bsp:I_5_vergleich}
 Gegeben sei das skalare Testproblem $\tdot{y} = -2y$, $y(0) = 1$, auf $[0, 0{,}5\unit{s}]$ mit Schrittweite $\hstep = 0{,}25\unit{s}$ (zwei Schritte, Einheit von $y$ dimensionslos, Einheit der Rate $\unit{s^{-1}}$). Exakte Referenzwerte: $y(0{,}25\unit{s}) = e^{-0{,}5} \approx 0{,}606530660$ und $y(0{,}50\unit{s}) = e^{-1} \approx 0{,}367879441$.
 
@@ -303,19 +417,32 @@ Gegeben sei das skalare Testproblem $\tdot{y} = -2y$, $y(0) = 1$, auf $[0, 0{,}5
 Die gesamte Genauigkeitssteigerung von RK4 ($2{,}91\cdot 10^{-4}$) gegen\"uber Euler ($1{,}18\cdot 10^{-1}$) betr\"agt bereits bei $\hstep = 0{,}25\unit{s}$ mehr als den Faktor $400$.
 
 \medskip\noindent
-\textbf{Zusatzbeispiel (Pr\"ufwagen mit quadratischem Luftwiderstand):} Ein Pr\"ufwagen ($m = 1\unit{kg}$) f\"ahrt aus der Ruhe ($v(0)=0$) unter der linear wachsenden Antriebskraft $F(t) = (1\unit{N/s})\,t$ und dem quadratischen Luftwiderstand $c v\abs{v}$ ($c = 1\unit{kg/m}$) an, was auf $\tdot{v} = t - v^2$ ($t \ge 0$, in SI-Zahlenwerten) f\"uhrt. Nach $t = 1\unit{s}$ soll ein Schalter ausl\"osen, falls $v(1) > 0{,}48\unit{m/s}$. Ohne Widerstand (linearisiert um $v=0$) erh\"alt man $v_{\mathrm{lin}}(t) = t^2/2 \implies v_{\mathrm{lin}}(1) = 0{,}50\unit{m/s}$, was den Schalter f\"alschlich freigeben w\"urde. Da diese Riccati-Gleichung nach einem Satz von Hubbard und Lundell keine elementare Stammfunktion besitzt, transformiert man $v = \tdot{w}/w \implies \tddot{w} = t w$ ($w(0)=1, \tdot{w}(0)=0$, Airy-Gleichung). Die Potenzreihe $w(t) = \sum_{k\ge 0} a_k t^{3k}$ mit $a_0 = 1$, $a_k = a_{k-1}/(3k(3k-1))$ liefert bis $k=6$ die exakten rationalen Teilsummen $W, D$ und schlie{\ss}t den wahren Wert streng ein:
+\textbf{Zusatzbeispiel (Pr\"ufwagen mit quadratischem Luftwiderstand):} Ein Pr\"ufwagen ($m = 1\unit{kg}$) f\"ahrt aus der Ruhe ($v(0)=0$) unter der linear wachsenden Antriebskraft $F(t) = (1\unit{N/s})\,t$ und dem quadratischen Luftwiderstand $c v\abs{v}$ ($c = 1\unit{kg/m}$) an, was f\"ur $v \ge 0$ auf die Riccati-Gleichung $\tdot{v} = t - v^2$ ($t \ge 0$, in SI-Zahlenwerten) f\"uhrt. Nach $t = 1\unit{s}$ soll ein Schalter ausl\"osen, falls $v(1) > 0{,}48\unit{m/s}$. Ohne Widerstand (linearisiert um $v=0$) erh\"alt man $v_{\mathrm{lin}}(t) = t^2/2 \implies v_{\mathrm{lin}}(1) = 0{,}50\unit{m/s}$, was den Schalter f\"alschlich freigeben w\"urde. Da diese Riccati-Gleichung nach einem Satz von Hubbard und Lundell keine elementare Stammfunktion besitzt, setzen wir $v(t) = \tdot{w}(t)/w(t)$ mit $w(0) = 1$, $\tdot{w}(0) = 0$: Die Quotientenregel liefert
 \[
-  \frac{D}{W + 2a_7} \le v(1) \le \frac{D + 42a_7}{W}
+  \tdot{v} = \frac{\tddot{w}\,w - \tdot{w}^2}{w^2} = \frac{\tddot{w}}{w} - v^2
+  \quad\Longrightarrow\quad
+  \tdot{v} + v^2 = \frac{\tddot{w}}{w} = t
+  \quad\Longleftrightarrow\quad
+  \tddot{w} = t\,w, \qquad w(0) = 1,\; \tdot{w}(0) = 0.
+\]
+Der Potenzreihenansatz $w(t) = \sum_{k=0}^\infty a_k t^{3k}$ ergibt durch Koeffizientenvergleich $a_0 = 1$, $a_k = a_{k-1}/(3k(3k-1))$ ($k \ge 1$). Bei $t = 1$ definieren wir die exakten rationalen Teilsummen bis $k = 6$:
+\[
+  W := \sum_{k=0}^6 a_k, \qquad D := \sum_{k=1}^6 3k\,a_k,
+\]
+sodass $w(1) = W + \sum_{k=7}^\infty a_k$ und $\tdot{w}(1) = D + \sum_{k=7}^\infty 3k\,a_k$. F\"ur alle $k \ge 7$ gilt sowohl $a_{k+1}/a_k = \frac{1}{3(k+1)(3k+2)} < \frac{1}{2}$ als auch $\frac{3(k+1)a_{k+1}}{3k\,a_k} = \frac{1}{3k(3k+2)} < \frac{1}{2}$. Absch\"atzen der Restreihen durch die geometrische Reihe $\sum_{j=0}^\infty (1/2)^j = 2$ (mit Anfangsglied $a_7$ bzw.\ $3\cdot 7\,a_7 = 21 a_7$) liefert $0 < \sum_{k=7}^\infty a_k \le 2a_7$ und $0 < \sum_{k=7}^\infty 3k\,a_k \le 42a_7$, also die strenge Einschlie{\ss}ung:
+\[
+  \frac{D}{W + 2a_7} \le v(1) = \frac{\tdot{w}(1)}{w(1)} \le \frac{D + 42a_7}{W}
   \quad\Longrightarrow\quad
   v(1) \in [0{,}455544526081;\; 0{,}455544526082]\unit{m/s}.
 \]
 Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ den Wert $0{,}46239\unit{m/s}$ und mit $\hstep = 0{,}25\unit{s}$ den Wert $0{,}45604\unit{m/s}$ --- beide best\"atigen ebenso wie die exakte Airy-Schranke, dass der Schalter gesperrt bleibt.
 \end{rechenbeispiel}
 
+\needspace{12\baselineskip}
 \section{Algorithmik: Generischer Butcher-Tableau-Stepper}
 \label{sec:I_5_algorithmik}
 
-\begin{algorithmus}[Generischer expliziter Runge--Kutta-Integrator (Niveau~E)]
+\begin{algorithmus}[Generischer expliziter Runge--Kutta-Integrator]
 \label{alg:I_5_erk}
 \textbf{Eingabe:} $\statevec{f}(t,\statevec{y})$, $[\tzero, \tend]$, $\statevec{y}_0$, nominale Schrittweite $\hstep_{\mathrm{nom}} > 0$, Butcher-Tableau $(\mat{A}, \statevec{b}, \statevec{c})$ der Stufenzahl $s$, Maximalzahl Schritte $N_{\max}$.\\
 \textbf{Ausgabe:} Zeitgitter $(t_n)$, Zustandsfolge $(\statevec{y}_n)$, Z\"ahler $(\mathrm{accepted\_steps}, \mathrm{rhs\_evals})$.
@@ -329,8 +456,8 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
     \item F\"ur $i = 1, \dots, s$:
       $\statevec{u}_i \leftarrow \statevec{y} + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$; \quad
       $\statevec{k}_i \leftarrow \statevec{f}(t + c_i \hstep, \statevec{u}_i)$; \quad $\mathrm{evals} \leftarrow \mathrm{evals} + 1$.
-    \item $\statevec{y} \leftarrow \statevec{y} + \hstep \sum_{i=1}^s b_i \statevec{k}_i$; pr\"ufe Endlichkeit jeder Komponente.
-    \item $t \leftarrow \min(\tend, t + \hstep)$; $n \leftarrow n + 1$; speichere $(t, \statevec{y})$.
+    \keepnextitem\item $\statevec{y} \leftarrow \statevec{y} + \hstep \sum_{i=1}^s b_i \statevec{k}_i$; pr\"ufe Endlichkeit jeder Komponente.
+    \resetitembreak\item $t \leftarrow \min(\tend, t + \hstep)$; $n \leftarrow n + 1$; speichere $(t, \statevec{y})$.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
@@ -338,13 +465,13 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
 \section{Softwareumsetzung und Konvergenzpr\"ufung}
 \label{sec:I_5_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.5 (Niveau~F)]
-Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{argesim\_benchmarks/solvers/explicit.py}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{labs/core\_bachelor/experiments/rk4\_vertrag.py}.
+\begin{laborbox}[Rechenlabor zu Kapitel~I.5]
+Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{explicit.py}}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{rk4\_vertrag.py}}; kompakte Einzelversuche zum Energiewachstum des Euler-Verfahrens sowie zur Konvergenzordnung von Runge--Kutta-Verfahren bieten die Mini-Experimente \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me01\_euler\_energy\_growth}/} und \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me02\_rk\_convergence\_order}/}.
 \end{laborbox}
 
-Das folgende eigenst\"andige Skript stellt eine reine Standardbibliothek-Implementierung von Heun bereit und nutzt \texttt{solve\_ivp} aus \texttt{argesim\_benchmarks.runtime} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
+Das folgende eigenst\"andige Skript stellt eine reine Standardbibliothek-Implementierung von Heun bereit und nutzt \texttt{solve\_ivp} aus \texttt{\mbox{argesim\_benchmarks.runtime}} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
 
-\begin{lstlisting}[language=Python,caption={Empirische Konvergenzstudie fuer Euler, Heun und RK4 in Python.}]
+\begin{argesimlisting}[language=Python]{Empirische Konvergenzstudie f\"ur Euler, Heun und RK4 in Python.}
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.runtime import solve_ivp
@@ -395,7 +522,7 @@ def run_convergence_study() -> None:
 
 if __name__ == "__main__":
     run_convergence_study()
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation der Konvergenzordnungen}
 \label{sec:I_5_experiment}
@@ -442,24 +569,30 @@ Alle drei Verfahren streben sauber gegen ihre theoretischen Ordnungen $1$, $2$ u
   \item \textbf{Vernachl\"assigung der Stufenzahl im Aufwandsvergleich:} RK4 kostet pro Schritt viermal so viele RHS-Auswertungen wie Euler. Ein fairer Vergleich misst den Fehler stets \"uber der Anzahl der RHS-Auswertungen (Work-Precision), nicht allein \"uber $\hstep$.
   \item \textbf{Versteckte Rundungsb\"oden bei winzigem $\hstep$:} Reduziert man $\hstep$ bei RK4 immer weiter (z.\,B.\ $\hstep < 10^{-4}$), st\"o{\ss}t der Diskretisierungsfehler $\sim \hstep^4$ an das Maschinenrauschen $\sim N\macheps$, sodass der Gesamtfehler wieder leicht ansteigt.
   \item \textbf{Blindes Vertrauen auf kleine $\hstep$ bei steifen Systemen oder Unstetigkeiten:} Bei Schaltvorg\"angen (\kapref{ch:I_9}) f\"allt selbst RK4 auf Ordnung $1$ zur\"uck, wenn man \"uber eine Unstetigkeit hinwegintegriert!
+  \item \textbf{Verwechslung von Intervallkonvergenz, Langzeitdrift und Energieerhaltung:} Auf einem festen endlichen Intervall $[0, T]$ konvergiert eine glatte Gr\"o{\ss}e $E(\statevec{y}(t))$ bei hinreichender Regularit\"at der Differentialgleichung f\"ur $\hstep \to 0$ f\"ur jedes konsistente und stabile Einschrittverfahren (im Sinne von \satzref{satz:I_5_konvergenz}) gegen den exakten L\"osungswert $E(\statevec{y}_{\mathrm{exakt}}(t))$ --- und nur dann gegen $E_0$, wenn $E$ eine exakte Invariante der Differentialgleichung ist.\par
+  Bei festem $\hstep > 0$ auf langen Horizonten w\"achst sie beim expliziten Euler am unged\"ampften Oszillator jedoch in jedem Schritt um $1 + (\hstep\angfreq)^2$, und im dortigen Messfall (\tabref{tab:I_5_energie}) zeigen auch \texttt{rk4} und \texttt{rk45} eine kleine s\"akulare Energiedrift. Symplektische Integratoren wie St\"ormer--Verlet (\kapref{ch:I_8}) erhalten die physikalische Energie $E$ ebenfalls \emph{nicht} exakt (z.\,B.\ f\"allt $E$ in \tabref{tab:I_5_energie} beim ersten Schritt mit $\hstep = 0{,}05\unit{s}$ von $0{,}25\unit{J}$ auf $0{,}249993765625\unit{J}$).\par
+  Am linearen harmonischen Oszillator bewahrt St\"ormer--Verlet f\"ur $0 < \hstep\angfreq < 2$ exakt eine quadratische modifizierte Energie $\tilde{H}_{\hstep}$ und h\"alt den physikalischen Energiefehler dadurch in einer beschr\"ankten $\bigO(\hstep^2)$-Oszillation ohne s\"akulare Drift; f\"ur allgemeine nichtlineare Hamilton-Systeme sichert die R\"uckw\"artsfehleranalyse bei Glattheit bzw.\ Analytizit\"at, kleinem festem $\hstep$ und kompaktem Phasenraum eine formale, n\"aherungsweise erhaltene modifizierte Hamilton-Funktion auf endlichen (bei Analytizit\"at exponentiell langen) Horizonten --- jedoch keine bedingungslose zeitlich unbegrenzte Erhaltung. Exakte Energieerhaltung leisten bei quadratischen Hamilton-Funktionen bereits die implizite Mittelpunktregel und f\"ur allgemeine Hamilton-Funktionen diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren.
 \end{enumerate}
 \end{fehlerquelle}
 
 \begin{merksatz}[Konsistenz plus Nullstabilit\"at ergibt Konvergenz]
-Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ schrumpft durch Aufsummieren \"uber $N = (\tend - \tzero)/\hstep$ Schritte um eine Potenz auf den globalen Fehler $\bigO(\hstep^p)$. Konvergenz verlangt beides: lokale Konsistenz ($p \ge 1$) und Kontrolle der Fehlerverst\"arkung (Nullstabilit\"at).
+Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ f\"uhrt bei hinreichender Regularit\"at der Differentialgleichung, lokaler Konsistenz ($p \ge 1$) und Stabilit\"at (Lipschitz-Stetigkeit der Inkrementfunktion / Nullstabilit\"at) durch Aufsummieren \"uber $N = (\tend - \tzero)/\hstep$ Schritte auf dem festen endlichen Intervall $[\tzero, \tend]$ f\"ur $\hstep \to 0$ zur globalen Konvergenzordnung $\bigO(\hstep^p)$. Auf einem festen Intervall $[0, T]$ konvergiert unter diesen Voraussetzungen so auch eine glatte Gr\"o{\ss}e $E(\statevec{y}(t))$ gegen ihren exakten Wert $E(\statevec{y}_{\mathrm{exakt}}(t))$ (und gegen $E_0$, sofern $E$ eine exakte Invariante der ODE ist).
+
+Auf langen Horizonten bei festem $\hstep > 0$ behalten im unged\"ampften Oszillator-Vergleichsfall (\tabref{tab:I_5_energie}) auch h\"ohere oder adaptive nicht-symplektische Verfahren (\texttt{rk4}, \texttt{rk45}) eine kleine s\"akulare Drift, und auch symplektische Integratoren wie St\"ormer--Verlet erhalten $E$ \emph{nicht} exakt: Am unged\"ampften linearen harmonischen Oszillator bewahrt St\"ormer--Verlet unter $0 < \hstep\angfreq < 2$ exakt eine quadratische modifizierte \mbox{Energieinvariante} $\tilde{H}_{\hstep}$ und erzielt damit einen beschr\"ankten, oszillierenden $\bigO(\hstep^2)$-Energiefehler ohne s\"akulare Drift, w\"ahrend f\"ur allgemeine nichtlineare Hamilton-Systeme nur eine formale modifizierte Hamilton-Funktion unter Glattheit bzw.\ Analytizit\"at, kleinem festem $\hstep$ und kompakten Phasenraumgebieten \"uber endliche (exponentiell lange) Zeitintervalle n\"aherungsweise erhalten bleibt. Exakte Energieerhaltung liefern bei quadratischen Hamilton-Funktionen die implizite Mittelpunktregel sowie allgemein diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum f\"allt im Beweis von \satzref{satz:I_5_konvergenz} der Exponent des Fehlers von $\hstep^{p+1}$ auf $\hstep^p$?
-  \item Erf\"ullt das Verfahren $\statevec{y}_{n+1} = \statevec{y}_n + \hstep\,\statevec{f}(t_n + \tfrac{\hstep}{3}, \statevec{y}_n + \tfrac{\hstep}{3}\statevec{k}_1)$ die Ordnungsbedingung zweiter Ordnung?
-  \item Warum schneidet das explizite Euler-Verfahren am unged\"ampften Schwinger (LB-01) energetisch selbst bei kleiner Schrittweite systematisch schlecht ab?
+  \item Erf\"ullt das Verfahren $\statevec{y}_{n+1} = \statevec{y}_n + \hstep\,\statevec{f}(t_n + \tfrac{\hstep}{3}, \statevec{y}_n + \tfrac{\hstep}{3}\statevec{k}_1)$ die \mbox{Ordnungsbedingung} zweiter~Ordnung?
+  {\widowpenalty=10000\clubpenalty=10000\interlinepenalty=10000\brokenpenalty=10000
+  \item Warum w\"achst die numerische Energie des unged\"ampften Federwagens beim expliziten Euler-Verfahren f\"ur \emph{jeden} Schritt $\hstep > 0$ entlang der Kreistangente nach au{\ss}en, und \mbox{warum} widerspricht das exponentielle Langzeitwachstum nicht der Konvergenz auf festem \mbox{$[0, T]$}?\par}
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Explizite Einschrittverfahren approximieren die Integralform von Anfangswertproblemen durch eine endliche Zahl expliziter Steigungsauswertungen (\defref{def:I_5_erk}). Durch Taylor-Abgleich ergeben sich die Ordnungsbedingungen f\"ur Euler ($p=1$), Heun/Mittelpunkt ($p=2$) und klassisches RK4 ($p=4$). Der strenge Konvergenzbeweis (\satzref{satz:I_5_konvergenz}) beweist globale Ordnung $p$ auf glatten Problemen --- und motiviert im n\"achsten Kapitel (\kapref{ch:I_6}) die automatische Schrittweitensteuerung anhand eingebetteter Paare.
+Explizite Einschrittverfahren approximieren die Integralform von Anfangswertproblemen durch eine endliche Zahl expliziter Steigungsauswertungen (\defref{def:I_5_erk}). Durch Taylor-Abgleich ergeben sich die Ordnungsbedingungen f\"ur Euler ($p=1$), Heun/Mittelpunkt ($p=2$) und klassisches RK4 ($p=4$). Der strenge Konvergenzbeweis (\satzref{satz:I_5_konvergenz}) erfordert neben hinreichender Regularit\"at und lokaler Konsistenz zwingend Stabilit\"at (Lipschitz-Stetigkeit der Inkrementfunktion / Nullstabilit\"at) und liefert damit globale Ordnung $p$ auf einem festen endlichen Intervall $[\tzero, \tend]$ f\"ur $\hstep \to 0$. Bei festem $\hstep > 0$ \"uber lange Horizonte scheidet diese Konvergenzaussage am betrachteten unged\"ampften Oszillator zwischen exponentiellem Energiewachstum (Euler), kleiner s\"akularer Drift (\texttt{rk4}/\texttt{rk45} in \tabref{tab:I_5_energie}), beschr\"ankter $\bigO(\hstep^2)$-Energieoszillation symplektischer Verfahren (exakte quadratische modifizierte Energie am linearen Oszillator f\"ur $0 < \hstep\angfreq < 2$ bzw.\ endliche Langzeiterhaltung formaler modifizierter Hamilton-Funktionen im nichtlinearen Fall) und exakter Energieerhaltung (implizite Mittelpunktregel f\"ur quadratische Invarianten sowie diskrete Gradienten-, AVF- oder Projektionsverfahren allgemein) --- und motiviert im n\"achsten Kapitel (\kapref{ch:I_6}) zun\"achst die automatische Schrittweitensteuerung anhand eingebetteter Paare.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.5 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.5]
 
 \begin{aufgabe}[Basis]{Handrechnung und empirische Ordnung}
 \label{ex:I_5_1}
