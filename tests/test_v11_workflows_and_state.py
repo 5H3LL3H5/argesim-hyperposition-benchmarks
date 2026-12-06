@@ -1203,13 +1203,27 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             (sdir / "findings" / "findings_db_v11.json").write_text(
                 json.dumps({"findings": []}), encoding="ascii"
             )
+            (sdir / "algorithm_reconstruction" / "I_1").mkdir(parents=True)
+            (sdir / "algorithm_reconstruction" / "I_1" / "reconstruction_result.json").write_text(
+                json.dumps({"status": "pass"}), encoding="ascii"
+            )
 
             with mock.patch.object(common, "check_admission", return_value={"admitted": True}):
                 g1 = run_didactic_gates.evaluate_gate("G-DID-01", root=ROOT, state_dir=sdir)
+                g3 = run_didactic_gates.evaluate_gate("G-DID-03", root=ROOT, state_dir=sdir)
                 g5 = run_didactic_gates.evaluate_gate("G-DID-05", root=ROOT, state_dir=sdir)
                 g7 = run_didactic_gates.evaluate_gate("G-DID-07", root=ROOT, state_dir=sdir)
                 g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT, state_dir=sdir)
             self.assertEqual(g1["status"], "PASS", g1)
+            # Only I_1 has reconstruction_result.json; missing W04 chapters must fail G-DID-03
+            self.assertEqual(g3["status"], "FAIL", g3)
+            self.assertEqual(g3["checks"]["reconstruction_reports_count"], 1)
+            self.assertGreater(len(g3["checks"]["expected_chapter_ids"]), 1)
+            self.assertTrue(g3["checks"]["missing_reconstruction_chapters"])
+            self.assertTrue(
+                any("Missing reconstruction_result.json for W04 chapter(s):" in err for err in g3["errors"]),
+                g3["errors"],
+            )
             self.assertEqual(g5["status"], "PASS", g5)
             self.assertEqual(g7["status"], "PASS", g7)
             # This fixture deliberately provides no actual rendered-page inventory.

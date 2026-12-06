@@ -37,13 +37,11 @@ def run_qss_decay(order: int, dq: float, t_end: float = 1.0) -> tuple[float, int
             break
         tau = dt
         x_next = x0 + x1 * tau + 0.5 * x2 * tau**2 + (x3 / 6.0) * tau**3
-        x1_next = x1 + x2 * tau + 0.5 * x3 * tau**2
-        x2_next = x2 + x3 * tau
         t += tau
         x0 = x_next
         q[0] = x0
-        q[1] = x1_next if order >= 2 else 0.0
-        q[2] = x2_next if order >= 3 else 0.0
+        q[1] = -q[0] if order >= 2 else 0.0
+        q[2] = -q[1] if order >= 3 else 0.0
         events += 1
     return x0, events
 

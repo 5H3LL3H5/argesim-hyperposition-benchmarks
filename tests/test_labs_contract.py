@@ -270,6 +270,35 @@ class LabsContractTests(unittest.TestCase):
                 sidecar_a.unlink()
                 with self.assertRaises(ValueError):
                     read_field_member("A.zip", "field.txt", index_path=index_path)
+
+                # Unverified read (verify=False) must NOT poison subsequent verify=True reads
+                bad_c_bytes = _make_zip_bytes("field.txt", b"unverified-tampered")
+                (pakete / "C.zip.001").write_bytes(bad_c_bytes)
+                expected_sha_c = hashlib.sha256(b"canonical-archive-c").hexdigest()
+                idx_payload = json.loads(index_path.read_text(encoding="ascii"))
+                idx_payload["C.zip"] = {
+                    "parts": ["C.zip.001"],
+                    "sha256": expected_sha_c,
+                    "size": len(bad_c_bytes),
+                }
+                index_path.write_text(json.dumps(idx_payload), encoding="ascii")
+                got_c_unverified = read_field_member(
+                    "C.zip", "field.txt", index_path=index_path, verify=False
+                )
+                self.assertEqual(got_c_unverified, b"unverified-tampered")
+                self.assertFalse((cache / expected_sha_c / "field.txt").exists())
+                with self.assertRaises(ValueError):
+                    read_field_member("C.zip", "field.txt", index_path=index_path, verify=True)
+
+                # A sidecar explicitly marked archive_verified=False must also be rejected
+                cached_b = cache / sha_b / "field.txt"
+                sidecar_b = cached_b.with_name("field.txt.sha256.json")
+                meta_b = json.loads(sidecar_b.read_text(encoding="ascii"))
+                self.assertTrue(meta_b.get("archive_verified"))
+                meta_b["archive_verified"] = False
+                sidecar_b.write_text(json.dumps(meta_b), encoding="ascii")
+                with self.assertRaises(ValueError):
+                    read_field_member("B.zip", "field.txt", index_path=index_path, verify=True)
             finally:
                 if backup_cache is None:
                     os.environ.pop("ARGESIM_FIELD_CACHE", None)
@@ -279,6 +308,26 @@ class LabsContractTests(unittest.TestCase):
                     os.environ.pop("ARGESIM_FIELD_PAKETE_DIR", None)
                 else:
                     os.environ["ARGESIM_FIELD_PAKETE_DIR"] = backup_pakete
+
+    def test_me08_qss_event_derivative_reset_and_sha256sums(self) -> None:
+        from labs._mini_experiments.me08_quantization_accuracy import run as me08_run
+        from tools.review_workflows.w06_laboratory_audit import verify_sha256sums_file
+
+        me08_dir = LABS_DIR / "_mini_experiments" / "me08_quantization_accuracy"
+        sha_res = verify_sha256sums_file(me08_dir, me08_dir / "SHA256SUMS")
+        self.assertTrue(sha_res["ok"], sha_res)
+        self.assertEqual(me08_run.main(["--seed", "0"]), 0)
+        x2_coarse, ev2_coarse = me08_run.run_qss_decay(2, 0.01, t_end=3.0)
+        x2_fine, ev2_fine = me08_run.run_qss_decay(2, 0.00015625, t_end=3.0)
+        x3_coarse, ev3_coarse = me08_run.run_qss_decay(3, 0.01, t_end=3.0)
+        x3_fine, ev3_fine = me08_run.run_qss_decay(3, 0.00015625, t_end=3.0)
+        import math
+        exact = math.exp(-3.0)
+        self.assertLess(abs(x2_fine - exact), abs(x2_coarse - exact) * 0.05)
+        self.assertLess(abs(x3_fine - exact), abs(x3_coarse - exact) * 0.05)
+        self.assertAlmostEqual(ev2_fine / ev2_coarse, 8.0, delta=0.5)
+        self.assertGreaterEqual(ev3_fine / ev3_coarse, 3.4)
+        self.assertLessEqual(ev3_fine / ev3_coarse, 4.5)
 
     def test_all_twenty_labs_integrity_manifests_and_config_runtime(self) -> None:
         from labs._shared.lab_runtime import verify_integrity_manifests

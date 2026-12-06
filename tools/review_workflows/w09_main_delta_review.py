@@ -291,8 +291,9 @@ def analyze_delta_impact(
 
     # Transitive BFS across didactic_graph unlocks edges
     traversed_edges: list[dict[str, str]] = []
-    queue: deque[str] = deque(sorted(directly_impacted_chapters))
-    visited: set[str] = set(directly_impacted_chapters)
+    seed_chapters: set[str] = set(directly_impacted_chapters) | set(immediate_downstream)
+    queue: deque[str] = deque(sorted(seed_chapters))
+    visited: set[str] = set(seed_chapters)
     while queue:
         cid = queue.popleft()
         ch = by_cid.get(cid, {})
@@ -305,10 +306,14 @@ def analyze_delta_impact(
                 immediate_downstream.add(nxt_str)
             if nxt_str not in visited:
                 visited.add(nxt_str)
-                if nxt_str not in directly_impacted_chapters:
+                if (
+                    nxt_str not in directly_impacted_chapters
+                    and nxt_str not in immediate_downstream
+                ):
                     transitive_downstream.add(nxt_str)
                 queue.append(nxt_str)
 
+    transitive_downstream -= immediate_downstream
     all_downstream = sorted(immediate_downstream | transitive_downstream)
     all_impacted_chapters = sorted(directly_impacted_chapters | set(all_downstream))
 
@@ -868,7 +873,7 @@ def run_w09(
     # Step 4: Evaluate relevant G-DID gates if requested
     if evaluate_gates:
         for gid in impact_bundle["applicable_gates"]:
-            if gid in gate_results and gate_results[gid].get("status") in {"PASS", "FAIL"}:
+            if gid in gate_results and gate_results[gid].get("status") == "PASS":
                 continue
             gate_results[gid] = run_didactic_gates.evaluate_gate(
                 gid, root=root, state_dir=sdir, dry_run=False

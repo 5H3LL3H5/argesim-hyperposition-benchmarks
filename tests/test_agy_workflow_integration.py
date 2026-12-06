@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -18,6 +19,7 @@ from tools.review_workflows import (  # noqa: E402
     common,
     dispatch_workflow,
     resource_controller,
+    run_didactic_gates,
     w09_main_delta_review,
 )
 
@@ -837,6 +839,129 @@ class TestW09MainDeltaOrchestration(unittest.TestCase):
                 ]
             )
             self.assertNotEqual(missing_rc, 0)
+
+    def test_w09_resume_preserves_failed_gates_and_traverses_indirect_unlocks(self) -> None:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-w09-codex-", dir=disk_base) as tmp:
+            repo = Path(tmp) / "repo"
+            shas = _init_mini_repo(repo)
+            runs_dir = Path(tmp) / "runs"
+            green_ctrl = resource_controller.AdmissionController(
+                sampler=lambda: _sample_rc(3.5)
+            )
+
+            # 1) Indirect solver-only delta lands on I.1 via immediate_downstream and must
+            # traverse unlocks edges I.1 -> I.2 -> II.1 into transitive_downstream_chapters.
+            with mock.patch.object(
+                common,
+                "git_diff_name_status",
+                return_value=[{"status": "M", "path": "argesim_benchmarks/solvers/c01_impl.py"}],
+            ):
+                indirect = w09_main_delta_review.analyze_delta_impact(
+                    root=repo,
+                    base_sha=shas["base"],
+                    head_sha=shas["edit"],
+                )
+            imp = indirect["impact"]
+            self.assertEqual(imp["directly_impacted_chapters"], [])
+            self.assertIn("I.1", imp["downstream_unlocked_chapters"])
+            self.assertIn("I.2", imp["transitive_downstream_chapters"])
+            self.assertIn("II.1", imp["transitive_downstream_chapters"])
+            self.assertEqual(
+                sorted(set(imp["directly_impacted_chapters"]) | set(imp["downstream_unlocked_chapters"])),
+                ["I.1", "I.2", "II.1"],
+            )
+
+            # 2) Cached FAIL gate verdict on checkpoint must NOT be skipped to completed
+            def ok_exec(**kwargs: Any) -> dict[str, Any]:
+                role = kwargs["role"]
+                return {
+                    "mode": "executed",
+                    "agent": role,
+                    "returncode": 0,
+                    "stdout": json.dumps(
+                        {
+                            "status": "SUCCESS",
+                            "response": f"{role} verified ch01_a.tex line 1: PASS.",
+                        }
+                    ),
+                }
+
+            with mock.patch.object(
+                run_didactic_gates,
+                "evaluate_gate",
+                side_effect=lambda gid, **kw: {
+                    "gate_id": gid,
+                    "status": "FAIL",
+                    "errors": [f"simulated {gid} failure"],
+                },
+            ):
+                first_fail = w09_main_delta_review.run_w09(
+                    root=repo,
+                    base_ref=shas["base"],
+                    head_ref=shas["edit"],
+                    runs_dir=runs_dir,
+                    roles_filter=["reviewer_a_math"],
+                    workflows_filter=[],
+                    evaluate_gates=True,
+                    execute_reviews=True,
+                    update_last_reviewed=True,
+                    tmpdir=Path(tmp) / "scratch",
+                    controller=green_ctrl,
+                    specialist_executor=ok_exec,
+                )
+            self.assertEqual(first_fail["status"], "fail")
+            self.assertEqual(first_fail["review_status"], "failed")
+            self.assertFalse((runs_dir / "w09_last_reviewed.json").exists())
+
+            with mock.patch.object(
+                run_didactic_gates,
+                "evaluate_gate",
+                side_effect=lambda gid, **kw: {
+                    "gate_id": gid,
+                    "status": "FAIL",
+                    "errors": [f"persisting {gid} failure"],
+                },
+            ):
+                resumed_fail = w09_main_delta_review.run_w09(
+                    root=repo,
+                    runs_dir=runs_dir,
+                    resume_run_id=first_fail["run_id"],
+                    execute_reviews=True,
+                    update_last_reviewed=True,
+                    tmpdir=Path(tmp) / "scratch",
+                    controller=green_ctrl,
+                    specialist_executor=ok_exec,
+                )
+            self.assertEqual(resumed_fail["status"], "fail")
+            self.assertEqual(resumed_fail["review_status"], "failed")
+            self.assertFalse(resumed_fail["substantive_evidence_verified"])
+            self.assertTrue(any("Gate " in err for err in resumed_fail["errors"]))
+            self.assertFalse((runs_dir / "w09_last_reviewed.json").exists())
+
+            # Once fixed, resuming the same run_id re-evaluates FAIL gates and completes cleanly
+            with mock.patch.object(
+                run_didactic_gates,
+                "evaluate_gate",
+                side_effect=lambda gid, **kw: {
+                    "gate_id": gid,
+                    "status": "PASS",
+                    "errors": [],
+                },
+            ):
+                resumed_pass = w09_main_delta_review.run_w09(
+                    root=repo,
+                    runs_dir=runs_dir,
+                    resume_run_id=first_fail["run_id"],
+                    execute_reviews=True,
+                    update_last_reviewed=True,
+                    tmpdir=Path(tmp) / "scratch",
+                    controller=green_ctrl,
+                    specialist_executor=ok_exec,
+                )
+            self.assertEqual(resumed_pass["status"], "pass")
+            self.assertEqual(resumed_pass["review_status"], "completed")
+            self.assertTrue((runs_dir / "w09_last_reviewed.json").is_file())
 
 
 if __name__ == "__main__":

@@ -247,7 +247,8 @@ def _validate_cached_file(
             ) from exc
         pinned_sha = str(meta.get("sha256", "")).lower()
         if (
-            meta.get("archive_sha256") != archive_sha256
+            meta.get("archive_verified") is False
+            or meta.get("archive_sha256") != archive_sha256
             or meta.get("member_name") != rel_posix
             or meta.get("size") != len(data)
             or not _SHA256_RE.fullmatch(pinned_sha)
@@ -273,6 +274,7 @@ def _validate_cached_file(
             {
                 "archive": archive_name,
                 "archive_sha256": archive_sha256,
+                "archive_verified": True,
                 "member_name": rel_posix,
                 "size": len(data),
                 "sha256": canonical_sha,
@@ -343,13 +345,14 @@ def read_field_member(
             f"Field member SHA-256 mismatch for {archive_name}:{rel_posix}: "
             f"{actual_sha} != {norm_expected}"
         )
-    if cached_path is not None and sidecar_path is not None:
+    if verify and cached_path is not None and sidecar_path is not None:
         _atomic_write_bytes(cached_path, data)
         meta_bytes = (
             json.dumps(
                 {
                     "archive": archive_name,
                     "archive_sha256": archive_sha256,
+                    "archive_verified": True,
                     "member_name": rel_posix,
                     "size": len(data),
                     "sha256": actual_sha,

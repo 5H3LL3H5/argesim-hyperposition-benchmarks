@@ -166,10 +166,25 @@ def evaluate_gate(
             if algo_dir.is_dir()
             else []
         )
+        expected_ids = {
+            str(item["chapter_id"]).replace(".", "_")
+            for item in w04.get("discovered", [])
+            if isinstance(item, dict) and item.get("chapter_id")
+        }
+        report_by_id = {rp.parent.name: rp for rp in recon_reports}
+        missing_ids = sorted(expected_ids - set(report_by_id))
         checks["w04_chapters_with_algorithms"] = w04["chapters_with_algorithms"]
+        checks["expected_chapter_ids"] = sorted(expected_ids)
         checks["reconstruction_reports_count"] = len(recon_reports)
+        checks["missing_reconstruction_chapters"] = missing_ids
+        if not expected_ids:
+            errors.append("W04 discovered zero chapters with algorithms")
         if not recon_reports:
             errors.append(f"No algorithm reconstruction_result.json found under {algo_dir}")
+        elif missing_ids:
+            errors.append(
+                f"Missing reconstruction_result.json for W04 chapter(s): {missing_ids}"
+            )
         for rp in recon_reports:
             try:
                 rdata = common.read_json_ascii(rp)
