@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me08_quantization_accuracy",
+  "topic": "Quantization accuracy",
+  "band": "Band II",
+  "chapter_ref": "Band II, Kapitel II.7 (ch17_qss_hoeherer_ordnung.tex)",
+  "leitbeispiel": "QSS1, QSS2 und QSS3 Skalierung",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Quantisierungsfehler-Schranken und die Skalierung der Ereignisanzahl mit dem Quantum dQ bei QSS1 (O(dQ^-1)), QSS2 (O(dQ^-1/2)) und QSS3 (O(dQ^-1/3)) experimentell nachweisen.",
+  "mathematical_model": "(A) Autonomer Zerfall x'(t) = -x(t), x(0) = 1.0 auf [0, 1] s (exakt x(1) = exp(-1)). (B) Exakter Polynomtest s' = 1, x' = s, s(0) = 0, x(0) = 0 auf [0, 1] s (exakt s(1) = 1.0, x(1) = 0.5).",
+  "setup": "Sweep ueber Quanten dQ in {0.04, 0.02, 0.01, 0.0025} fuer QSS1, QSS2 und QSS3 auf x' = -x sowie Ausfuehrung von QSS3 auf s' = 1, x' = s bei dQ = 0.05.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Fuer QSS1 gilt bei allen dQ exakt |e(1)| <= dQ*(1 - exp(-1)) + 1e-10 (bei dQ=0.04: ~0.012563, bei dQ=0.02: ~0.006322), die Ereigniszahl steigt bei Viertelung von dQ um Faktor ~4. Bei QSS2 steigt sie bei Viertelung um Faktor ~2 (Exponent -1/2), bei QSS3 um Faktor ~1.59 (Exponent -1/3). Auf s'=1, x'=s trifft QSS3 (1.0, 0.5) exakt.",
+  "tasks": [
+    "1. Bestimmen Sie aus den Messwerten die Steigungen log(N_events) gegen log(1/dQ) fuer QSS1, QSS2 und QSS3.",
+    "2. Pruefen Sie die globale Fehlerschranke |e(1)| <= dQ * (1 - exp(-1)) fuer QSS1.",
+    "3. Erklaeren Sie, warum s' = 1, x' = s mit QSS3 bereits bei grossen Quanten exakt geloest wird, aber keinen allgemeinen asymptotischen Ordnungsbeweis ersetzt."
+  ],
+  "independent_reference": "Exakte Loesung exp(-1), globale QSS1-Fehlerschranke dQ*(1 - exp(-1)), theoretische Skalierungsexponenten -1, -1/2, -1/3 sowie exaktes Polynomergebnis (1.0, 0.5).",
+  "interpretation": "Hoeherordnungs-QSS reduziert nicht primar die Quantisierungsbreite, sondern verlaengert das Zeitintervall zwischen zwei Quantenereignissen von O(dQ) auf O(dQ^(1/k)). Fuer hohe Genauigkeit (dQ = 1e-4) spart QSS3 mehrere Groessenordnungen an Ereignissen.",
+  "typical_errors": [
+    "Verwechslung der Fehlerordnung in dQ (bei allen QSS-Verfahren bleibt der globale Fehler O(dQ)) mit der Laufzeitskalierung O(dQ^(-1/k)).",
+    "Verwendung der Quadrat- oder Kubikpolynom-Pruefung als angeblicher allgemeiner Konvergenzbeweis.",
+    "Fehlerhafte Nullstellenbestimmung beim Kubikpolynom in QSS3."
+  ],
+  "solution_guidance": "Fuer QSS_k erhaelt q(t) ein Taylor-Polynom vom Grad k-1, sodass der Abstand |x(t) - q(t)| wie C * tau^k / k! waechst. Aufloesen von C * tau^k / k! = dQ liefert sofort tau = (k! * dQ / C)^(1/k), also Ereigniszahl N ~ T / tau proportional zu dQ^(-1/k)."
+}

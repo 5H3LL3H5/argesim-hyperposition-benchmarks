@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-01",
+  "title": "Feder-Masse-Daempfer (Damped Harmonic Oscillator)",
+  "physical_description": "A translational cart of mass m moves horizontally on a low-friction rail attached to a fixed wall via a linear Hookean spring of stiffness k and a viscous dashpot of damping constant c, optionally driven by an external force F(t). It serves as the foundational thread connecting momentum/energy balance, phase-space classification, explicit integration error and energy drift, adaptive step-size control, stateless RHS software contracts, quantized state integration, and Monte Carlo / system identification studies.",
+  "system_diagram": {
+    "primary_figure": "fig_I_02_balance_leitbeispiele",
+    "learning_map_figure": "book/figures/common/fig_LB_01_map.pdf",
+    "supporting_figures": [
+      "fig_I_01_motivation_tank_pendulum",
+      "fig_I_04_state_space_phase",
+      "fig_I_05_explicit_ode_convergence",
+      "fig_I_05b_euler_phase_energy",
+      "fig_II_01_software_architecture",
+      "fig_II_02_adaptive_fsal_dense"
+    ]
+  },
+  "parameters": {
+    "nominal_band1_ch02": {
+      "m": 2.0,
+      "c": 1.5,
+      "k": 8.0,
+      "F_ext": 0.0,
+      "omega_0": 2.0,
+      "zeta": 0.1875
+    },
+    "undamped_frontmatter_and_ch05": {
+      "m": 1.0,
+      "c": 0.0,
+      "k": 4.0,
+      "F_ext": 0.0,
+      "omega_0": 2.0,
+      "zeta": 0.0
+    },
+    "monte_carlo_cp1_cp2": {
+      "mass": 450.0,
+      "stiffness": 9000.0,
+      "damping_nominal": 1000.0,
+      "damping_distribution": "Uniform[800.0, 1200.0]"
+    }
+  },
+  "units": {
+    "t": "s",
+    "q": "m",
+    "v": "m/s",
+    "m": "kg",
+    "c": "N*s/m",
+    "k": "N/m",
+    "F_ext": "N",
+    "E": "J",
+    "omega_0": "rad/s",
+    "zeta": "1 (dimensionless)"
+  },
+  "coordinate_conventions": "Horizontal displacement q(t) [m] measured positive to the right from the relaxed spring equilibrium; velocity v(t) = dq/dt [m/s] positive to the right; spring restoring force F_spring = -k*q and viscous damping force F_damp = -c*v oppose positive displacement and positive velocity respectively.",
+  "state_variables": [
+    "q (position, m)",
+    "v (velocity, m/s)"
+  ],
+  "mathematical_equations": [
+    "eq:I_2_impulsbilanz: d(m*v)/dt = F_spring + F_damp + F_ext(t)",
+    "eq:I_2_oscillator_ode: m*q_ddot + c*q_dot + k*q = F(t)",
+    "eq:I_2_oscillator_state: q_dot = v, v_dot = (F(t) - k*q - c*v) / m",
+    "eq:I_2_energiebilanz: dE/dt = F(t)*v - c*v^2, where E(q,v) = 0.5*k*q^2 + 0.5*m*v^2"
+  ],
+  "initial_conditions": {
+    "nominal_band1_ch02": {
+      "t0": 0.0,
+      "q0": 0.25,
+      "v0": -0.50
+    },
+    "undamped_frontmatter": {
+      "t0": 0.0,
+      "q0": 0.10,
+      "v0": 0.0,
+      "E0": 0.02
+    },
+    "cp1_task_a": {
+      "t0": 0.0,
+      "q0": 0.1,
+      "v0": 0.0
+    },
+    "cp2_task_1": {
+      "t0": 0.0,
+      "q0": 0.0,
+      "v0": 0.1
+    }
+  },
+  "boundary_conditions": "None (lumped-parameter initial-value ODE system without spatial boundaries).",
+  "analytical_references": [
+    "Undamped (c=0, F=0): q(t) = q0*cos(omega_0*t) + (v0/omega_0)*sin(omega_0*t), exact invariant E(t) = E(0)",
+    "Underdamped (0 < zeta < 1, F=0): q(t) = exp(-delta*t)*(q0*cos(omega_d*t) + ((v0 + delta*q0)/omega_d)*sin(omega_d*t)), delta = c/(2*m), omega_d = sqrt(k/m - delta^2)",
+    "Critical (zeta = 1) and overdamped (zeta > 1) closed-form exponential branches in cp2_monte_carlo_analytical",
+    "Single explicit Euler step energy drift on undamped frontmatter case (q0=0.10 m, h=0.1 s): +0.0008 J (+4% relative to E0=0.02 J)"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/ivp.py (InitialValueProblem, IntegrationResult)",
+    "argesim_benchmarks/solvers/explicit.py (euler, heun, rk4, rk45)",
+    "argesim_benchmarks/solvers/embedded23.py (rk23, esdirk32)",
+    "argesim_benchmarks/solvers/qss.py (qss1, qss2)",
+    "argesim_benchmarks/models/cp1_parallel.py (cp1_task_a_ivp, cp1_task_a_study)",
+    "argesim_benchmarks/models/cp2_parallel_and_distributed.py (cp2_monte_carlo_rhs, cp2_monte_carlo_analytical, cp2_task1_monte_carlo)"
+  ],
+  "verification_criteria": [
+    "Energy conservation E_total = E_kin + E_pot + E_diss = const (undamped: dE/dt = 0; damped: E_diss(t) = integral_0^t c*v(s)^2 ds)",
+    "Observed global convergence order p=1 (Euler), p=2 (Heun), p=4 (RK4), p=5 (RK45/DP54) against closed-form analytical solution",
+    "Stateless RHS contract verification: rejecting step-rejected side effects in adaptive solvers (ch11)",
+    "Cross-check against cp2_monte_carlo_analytical across underdamped, critically damped, and overdamped regimes"
+  ],
+  "relevant_experiments": [
+    "labs/core_bachelor (energy drift and convergence order verification)",
+    "labs/qss_pruefung (QSS1-QSS4 quantization behavior on smooth oscillator)",
+    "labs/cp_dynamik (CP1-A / CP2-1 Monte Carlo damping ensemble)",
+    "labs/messplanung (RMSE/sigma_y normalization and Dolan-More profiles)"
+  ],
+  "book_section_references": [
+    "band1/00_frontmatter.tex (tab:band1_leitbeispiele)",
+    "I.1 (ch:I_1, sec:I_1_software)",
+    "I.2 (ch:I_2, subsec:I_2_lb01, sec:I_2_handrechnung, fig:I_02)",
+    "I.4 (ch:I_4, sec:I_4_zustandsraum, sec:I_4_linearisierung)",
+    "I.5 (ch:I_5, subsec:I_5_euler_heun, subsec:I_5_rk, sec:I_5_konvergenz, fig:I_05b)",
+    "I.6 (ch:I_6, sec:I_6_eingebettet, sec:I_6_adaptiv)",
+    "II.1 (ch:II_1, sec:II_1_rhs, fig:II_01)",
+    "II.2 (ch:II_2, sec:II_2_adaptive, sec:II_2_hermite)",
+    "II.7 (ch:II_7, sec:II_7_qss)",
+    "III.1 (ch:III_1, subsec:III_1_fehlerbudget, subsec:III_1_dolan_more)",
+    "III.2 (ch:III_2, sec:III_2_zusammenfassung)",
+    "III.7 (ch:III_7, sec:III_7_theorie)",
+    "III.9 (ch:III_9, subsec:III_9_uq)",
+    "III.10 (ch:III_10, sec:III_10_estimation)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-01-V1",
+      "name": "Undamped Euler-Energy Diagnostic",
+      "parameters": {"m": 1.0, "k": 4.0, "c": 0.0, "q0": 0.10, "v0": 0.0},
+      "where_used": "ch05 (subsec:I_5_stabilitaet_ausblick, fig_I_05b_euler_phase_energy), labs/core_bachelor/experiments/beispiele/federwagen.py",
+      "rationale": "Exact energy preservation E0 = 0.0200 J makes the +4% single-step Euler energy growth (+0.0008 J at h=0.1 s) immediately verifiable by hand."
+    },
+    {
+      "variant_id": "LB-01-V2",
+      "name": "Nominal Damped Oscillator (Band I-II)",
+      "parameters": {"m": 2.0, "c": 1.5, "k": 8.0, "q0": 0.25, "v0": -0.50},
+      "where_used": "ch02 (subsec:I_2_lb01, bsp:I_2_hand, fig:I_02), ch04, ch11, ch12",
+      "rationale": "Provides clean rational eigenfrequency omega_0 = 2.0 rad/s and underdamped ratio zeta = 0.1875 for hand calculations and dissipated-energy balance checks."
+    },
+    {
+      "variant_id": "LB-01-V3",
+      "name": "ARGESIM CP1-A / CP2-1 Monte Carlo Ensemble",
+      "parameters": {"m": 450.0, "k": 9000.0, "d_range": "[800.0, 1200.0]", "t_bound": 2.0},
+      "where_used": "cp1_parallel.py (x0=0.1, v0=0.0), cp2_parallel_and_distributed.py (x0=0.0, v0=0.1), ch28, appB (Note: appB.14 text prints m=250 whereas cp2 code uses official m=450)",
+      "rationale": "Industrial-scale mass/stiffness parameter sweep U(800, 1200) testing parallel reproducibility and closed-form ensemble mean; initial conditions differ between CP1 Task A and CP2 Task 1 per official ARGESIM definitions."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Cart on low-friction track oscillating under spring restoring force and viscous damping; artificial amplitude growth under naive explicit Euler stepping as the subsequent Band I core thread (ch02, ch05).",
+    "02_physical_system_sketch": "Wall-spring-damper-cart free-body diagram with positive displacement q and opposing forces -k*q, -c*v (ch02 subsec:I_2_lb01, fig:I_02).",
+    "03_modeling_assumptions": "Rigid cart point mass, massless linear Hookean spring, ideal viscous dashpot, zero dry friction, lumped parameters.",
+    "04_physical_laws": "Newton's second law (momentum balance) and mechanical energy conservation/dissipation identity (ch02 eq:I_2_impulsbilanz, eq:I_2_energiebilanz).",
+    "05_mathematical_model": "Second-order linear ODE m*q_ddot + c*q_dot + k*q = F(t) and first-order 2D state-space system (ch02 eq:I_2_oscillator_ode, eq:I_2_oscillator_state).",
+    "06_analytical_analysis": "Eigenvalues, damping ratio zeta, phase-plane spirals/centers, Lyapunov stability, and closed-form solution (ch02 bsp:I_2_hand, ch04 sec:I_4_linearisierung).",
+    "07_numerical_method": "Explicit Euler, Heun, RK4, embedded RK45/DP5(4), dense Hermite output, and QSS1-QSS4 quantization (ch05, ch06, ch12, ch17).",
+    "08_solver_algorithm": "Fixed-step and adaptive FSAL step-control loops with PI controller and norm scaling (ch05, ch06, ch12).",
+    "09_software_implementation": "Stateless RHS function contract f(t, y) -> dy/dt in argesim_benchmarks/solvers/ and C++20 rhs_vertrag.cpp (ch11 sec:II_1_rhs).",
+    "10_numerical_verification": "Single-step +4% energy check, E_kin+E_pot+E_diss invariant, convergence order slope checks, and closed-form cp2_monte_carlo_analytical oracle (ch02, ch05, ch11).",
+    "11_experiments": "Work-precision sweeps, stateful-vs-stateless RHS bug demonstration, and CP1/CP2 Monte Carlo ensembles (labs/core_bachelor, labs/cp_dynamik).",
+    "12_comparison": "RMSE/sigma_y normalized metrics and Dolan-More performance profiles across solvers and tolerances (ch23, ch34).",
+    "13_interpretation": "Separating model error, discretization error, and software-contract mutation bugs (ch01 def:I_1_verif_valid, ch11).",
+    "14_application": "State estimation under noisy measurements, uncertainty quantification, and benchmark synthesis (ch29, ch31, ch32, ch34)."
+  }
+}

@@ -8,7 +8,7 @@
 \label{app:C}
 
 \noindent
-Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix aus \texttt{Anhang~B.1} der Vorauflage samt aktualisiertem \texttt{mLIQSS}-Hinweis, die analytischen Nullstellen-, DAE-Astfortsetzungs-, Stabilit\"ats- und Sobolev-Spursatz-Beweise (\texttt{B.2}, Grundlagen~\texttt{G.7.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\texttt{B.3}, \texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III.
+Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament der dreib\"andigen Ausgabe: die 456-Konfigurationen-Archivmatrix (\abschnref{sec:appC_456_matrix}, historische \texttt{Anhang~B.1} samt aktualisiertem \texttt{mLIQSS}-Hinweis), die analytischen Nullstellen-, DAE-Astfortsetzungs-, Stabilit\"ats- und Sobolev-Spursatz-Beweise (\abschnref{sec:appC_ereignis_dae}, fr\"uher \texttt{B.2} und \texttt{G.7.2}), Intervall-Horner-Schranken samt vollst\"andigem Gronwall-Beweis (\abschnref{sec:appC_intervall_gronwall}, fr\"uher \texttt{B.3}/\texttt{B.5}), die Python-/C++20-Schnittstellenvertr\"age (\abschnref{sec:appC_vertraege}, fr\"uher \texttt{B.4}) sowie die \"ubergreifende Stabilit\"ats- und Konvergenztabelle f\"ur Band~I--III (\abschnref{sec:appC_konvergenz}).
 
 % =============================================================================
 \section{Die 456 Einzelkonfigurationen (Archivmatrix \texttt{kontakt\_v919})}
@@ -18,15 +18,16 @@ Dieser Anhang vereint das vollst\"andige Beweis-, Mess- und Vertragsfundament de
 \noindent
 Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{C09}, \texttt{C11}, \texttt{C12}, \texttt{C13}, \texttt{C21}) umfasst $57$~Konfigurationen ($18$~Quantisierungsverfahren $\times 3$~Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$ sowie die $3$~klassischen Kontrollen \texttt{EULER}, \texttt{RK4}, \texttt{RK45}, Zeitlimit $2\unit{s}$). Je Zelle stehen Statuskennung (\textbf{B}: bestanden, \textbf{G}: Budget \"uberschritten, \textbf{T}: Zeitlimit, \textbf{E}: abweichende Beobachtungszahl, \textbf{F}: Solverfehler) und ggf.\ der auf drei signifikante Stellen gerundete Score $\Score$ (\texttt{labs/\allowbreak qss\_pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}).
 
-\begin{fehlerquelle}[Hinweis zu \texttt{mLIQSS}, \texttt{CQSS1} und Verfahrens\"aquivalenzen (v10.0)]
+\begin{fehlerquelle}[Hinweis zu \texttt{mLIQSS}, \texttt{CQSS1} und Verfahrens\"aquivalenzen]
 \label{note:appC_mliqss_superseded}
 \begin{enumerate}
-  \item \textbf{\"Uberholte \texttt{mLIQSS}-Zeitlimits (\texttt{M2-SOL-002}):} Die nachfolgenden Tabellen dokumentieren unverf\"alscht die historische Kampagne \texttt{kontakt\_v919}. Dort enthielten \texttt{mliqss1--3} noch eine $\bigO(N^3)$-Engstelle bei verschwindender Zustands\"anderung, weshalb die damaligen Zeitlimits (\textbf{T}) auf gro{\ss}en oder gekoppelten Problemen (einschlie{\ss}lich des CP2-Kavit\"atsabbruchs bei $t^\ast = 0$) durch die Korrektur in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak advanced\_qss.py} \emph{\"uberholt} sind.
-  \item \textbf{\texttt{CQSS1}-Zyklen (\texttt{M2-SOL-003}):} Zentriertes QSS (\texttt{cqss1}) besitzt konstruktionsbedingt keine Hysterese; auf dissipativen/steifen ODEs (\texttt{C03}, \texttt{C05}, \texttt{C13}) schwingen Trajektorien an einer anziehenden Zellwand mit $\Delta t = 0$ (Fehler~\textbf{F}).
-  \item \textbf{Mathematische Identit\"aten (\texttt{M2-SOL-004}):} Bei Ordnung~1 fallen \texttt{CHEQSS1} und \texttt{ELIQSS1} exakt zusammen; auf dreieckigen bzw.\ nicht-oszillatorischen Phasen ohne $2\times 2$-Paarkopplung stimmen \texttt{MLIQSS1/3} mit \texttt{LIQSS1/3} \"uberein.
+  \item \textbf{\"Uberholte \texttt{mLIQSS}-Zeitlimits:} Die nachfolgenden Tabellen dokumentieren unverf\"alscht die historische Kampagne \texttt{kontakt\_v919}. Dort enthielten \texttt{mliqss1--3} noch eine $\bigO(N^3)$-Engstelle bei verschwindender Zustands\"anderung, weshalb die damaligen Zeitlimits (\textbf{T}) auf gro{\ss}en oder gekoppelten Problemen (einschlie{\ss}lich des CP2-Kavit\"atsabbruchs bei $t^\ast = 0$) durch die Korrektur in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak advanced\_qss.py} \emph{\"uberholt} sind.
+  \item \textbf{\texttt{CQSS1}-Zyklen:} Zentriertes QSS (\texttt{cqss1}) besitzt konstruktionsbedingt keine Hysterese; auf dissipativen/steifen ODEs (\texttt{C03}, \texttt{C05}, \texttt{C13}) schwingen Trajektorien an einer anziehenden Zellwand mit $\Delta t = 0$ (Fehler~\textbf{F}).
+  \item \textbf{Mathematische Identit\"aten:} Bei Ordnung~1 fallen \texttt{CHEQSS1} und \texttt{ELIQSS1} exakt zusammen; auf dreieckigen bzw.\ nicht-oszillatorischen Phasen ohne $2\times 2$-Paarkopplung stimmen \texttt{MLIQSS1/3} mit \texttt{LIQSS1/3} \"uberein.
 \end{enumerate}
 \end{fehlerquelle}
 
+\needspace{16\baselineskip}
 \subsection{C03 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C03}
 
@@ -54,7 +55,9 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 
 \noindent
 \textbf{Klassische Kontrollen (C03):} \texttt{EULER} G~1,07; \texttt{RK4} \textbf{B~4,58e-11}; \texttt{RK45} \textbf{B~1,06e-6}.
+\FloatBarrier
 
+\needspace{16\baselineskip}
 \subsection{C05 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C05}
 
@@ -82,7 +85,9 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 
 \noindent
 \textbf{Klassische Kontrollen (C05):} \texttt{EULER} F; \texttt{RK4} T; \texttt{RK45} F. (Mit $\rtol \le 10^{-5}$ und Ereignissteuerung bestehen \texttt{Radau~IIA}, \texttt{ESDIRK32} und \texttt{BDF} in der 138er-Steifigkeitsstudie.)
+\FloatBarrier
 
+\needspace{16\baselineskip}
 \subsection{C07 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C07}
 
@@ -110,7 +115,9 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 
 \noindent
 \textbf{Klassische Kontrollen (C07):} \texttt{EULER} G~4,19; \texttt{RK4} \textbf{B~3,78e-9}; \texttt{RK45} \textbf{B~3,25e-6}.
+\FloatBarrier
 
+\needspace{16\baselineskip}
 \subsection{C09 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C09}
 
@@ -138,7 +145,9 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 
 \noindent
 \textbf{Klassische Kontrollen (C09):} \texttt{EULER} \textbf{B~0,0265}; \texttt{RK4} \textbf{B~2,19e-11}; \texttt{RK45} \textbf{B~4,02e-9}.
+\FloatBarrier
 
+\needspace{16\baselineskip}
 \subsection{C11 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C11}
 
@@ -166,11 +175,13 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 
 \noindent
 \textbf{Klassische Kontrollen (C11):} \texttt{EULER} \textbf{B~0,192}; \texttt{RK4} \textbf{B~1,73e-11}; \texttt{RK45} \textbf{B~1,71e-8}. Bei Zeitlimit (\textbf{T}) bleibt ein ggf.\ gespeicherter Vorlaufwert unverwertbar.
+\FloatBarrier
 
+\needspace{16\baselineskip}
 \subsection{C12 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C12}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{456er-Archivmatrix f\"ur C12 (51 bestanden, 0 \"uber Budget, 6 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
   \label{tab:appC_c12}
@@ -194,11 +205,13 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 
 \noindent
 \textbf{Klassische Kontrollen (C12):} \texttt{EULER} \textbf{B~2e-11}; \texttt{RK4} \textbf{B~2e-11}; \texttt{RK45} \textbf{B~0}.
+\FloatBarrier
 
+\needspace{15\baselineskip}
 \subsection{C13 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C13}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{456er-Archivmatrix f\"ur C13 (2 bestanden, 38 \"uber Budget, 13 Zeitlimit, 0 Beobachtungsfehler, 4 Solverfehler).}
   \label{tab:appC_c13}
@@ -221,12 +234,15 @@ Jedes der acht Modellfenster (\texttt{C03}, \texttt{C05}, \texttt{C07}, \texttt{
 \end{table}
 
 \noindent
-\textbf{Klassische Kontrollen (C13):} \texttt{EULER} G~85,7; \texttt{RK4} \textbf{B~2,61e-5}; \texttt{RK45} \textbf{B~2,06e-5}. (\emph{Korrektur gem\"a{\ss} \texttt{M0-P3-006}:} In \tabref{tab:appC_c13} tr\"agt \texttt{ELIQSS2(0,0002)} den gespeicherten Timeout-Vorlaufwert \texttt{T~5,52}, w\"ahrend \texttt{CHEQSS1(0,001)} ein reines \texttt{T} ohne Vorlaufwert aufweist.)
+\textbf{Klassische Kontrollen (C13):} \texttt{EULER} G~85,7; \texttt{RK4} \textbf{B~2,61e-5}; \texttt{RK45} \textbf{B~2,06e-5}. (\emph{Tabellenhinweis:} In \tabref{tab:appC_c13} tr\"agt \texttt{ELIQSS2(0,0002)} den gespeicherten Timeout-Vorlaufwert \texttt{T~5,52}, w\"ahrend \texttt{CHEQSS1(0,001)} ein reines \texttt{T} ohne Vorlaufwert aufweist.)
 
+\FloatBarrier
+
+\needspace{15\baselineskip}
 \subsection{C21 \textperiodcentered\ 54 Quantisierungen und drei Kontrollen}
 \label{subsec:appC_C21}
 
-\begin{table}[htbp]
+\begin{table}[hbp]
   \centering
   \caption{456er-Archivmatrix f\"ur C21-H\"upfball (46 bestanden, 7 \"uber Budget, 4 Zeitlimit, 0 Beobachtungsfehler, 0 Solverfehler).}
   \label{tab:appC_c21}
@@ -280,9 +296,9 @@ Sei $g(t, \statevec{x}, \statevec{z}) = \zero$ stetig differenzierbar mit invert
   \tdot{\statevec{z}} = -g_{\statevec{z}}^{-1}\bigl(g_t + g_{\statevec{x}}\tdot{\statevec{x}}\bigr),
   \label{eq:appC_dae_tangent}
 \end{equation}
-wobei $g_{\statevec{x}}\tdot{\statevec{x}}$ das Matrix-Vektor-Produkt von $g_{\statevec{x}}$ mit $\tdot{\statevec{x}}$ bezeichnet. Eine uniforme Schranke an $\norm{g_{\statevec{z}}^{-1}}$ erlaubt die schrittweise Astfortsetzung. F\"ur die Faltengleichung $g(x, z) = z^2 - x = 0$ gilt $g_z = 2z$, sodass an $x = z = 0$ die Regularit\"at zusammenbricht.
+wobei $g_{\statevec{x}}\tdot{\statevec{x}}$ das Matrix-Vektor-Produkt von $g_{\statevec{x}}$ mit $\tdot{\statevec{x}}$ bezeichnet. Eine uniforme lokale Schranke an $\norm{g_{\statevec{z}}^{-1}}$ entlang des Asts erlaubt zwar lokal die schrittweise Fortsetzung, schlie{\ss}t f\"ur sich allein aber kein Entweichen in endlicher Zeit aus: So hat $g(t, z) = (1 - t)z^2 - z = 0$ f\"ur $t < 1$ den Ast $z(t) = 1/(1 - t)$ mit konstantem $g_z(t, z(t)) = 1$, der dennoch bei $t \uparrow 1$ divergiert. Eine globale Astfortsetzung bis zu einem vorgegebenen Endpunkt erfordert daher zus\"atzlich, dass der L\"osungsgraph in einer kompakten regul\"aren Teilmenge des Definitionsbereichs verbleibt (oder dort konvergiert und regul\"ar fortsetzbar bleibt). F\"ur die Faltengleichung $g(x, z) = z^2 - x = 0$ gilt $g_z = 2z$, sodass an $x = z = 0$ die Regularit\"at zusammenbricht.
 
-\textbf{Warum der Astparameter z\"ahlt (Verortung nach \texttt{M0-P3-008}):} Beim Beispiel $z^2 - x = 0$ w\"achst $\abs{\mathrm{d}z/\mathrm{d}x} = 1/(2\abs{z})$ auf beiden offenen \"Asten unbeschr\"ankt, w\"ahrend die geometrische Kurve durch $(x(s), z(s)) = (s^2, s)$ glatt parametrisiert ist. Ob eine physikalische, in der Zeit $t$ orientierte DAE-L\"osung (wie bei der Shockley-Diode in \texttt{C21}, \volref[Kap.~III.2]{III}{subsec:III_2_c15_c17r_c21}) die Falte erreicht, entscheidet erst die gekoppelte Differentialgleichung f\"ur $x(t)$.
+\textbf{Warum der Astparameter z\"ahlt:} Beim Beispiel $z^2 - x = 0$ w\"achst $\abs{\mathrm{d}z/\mathrm{d}x} = 1/(2\abs{z})$ auf beiden offenen \"Asten unbeschr\"ankt, w\"ahrend die geometrische Kurve durch $(x(s), z(s)) = (s^2, s)$ glatt parametrisiert ist. Ob eine physikalische, in der Zeit $t$ orientierte DAE-L\"osung (wie bei der Shockley-Diode in \texttt{C21}, \volref[Kap.~III.2]{III}{subsec:III_2_c15_c17r_c21}) die Falte erreicht, entscheidet erst die gekoppelte Differentialgleichung f\"ur $x(t)$.
 
 \subsection{Schnelle St\"orungen und lineare Stabilit\"at \"uber viele Schritte}
 \label{subsec:appC_stabilitaet}
@@ -313,21 +329,22 @@ Jedes Element $u \in H^1(0, L)$ ($L > 0$) besitzt einen eindeutigen stetigen (so
 \end{satzbox}
 
 \begin{proof}
-Sei zun\"achst $u \in C^1([0, L])$. Nach dem Hauptsatz der Differential- und Integralrechnung gilt f\"ur jedes $x \in [0, L]$ die Identit\"at $u(0) = u(x) - \int_0^x u'(s)\dd s$. Integration \"uber $x \in [0, L]$ und Division durch $L$ ergeben
+Sei zun\"achst $u \in C^1([0, L])$ und sei $x_0 \in [0, L]$ beliebig. Nach dem Hauptsatz der Differential- und Integralrechnung gilt f\"ur jedes $x \in [0, L]$ die Identit\"at $u(x_0) = u(x) + \int_x^{x_0} u'(s)\dd s$. Integration \"uber $x \in [0, L]$ und Division durch $L$ ergeben
 \[
-  u(0) = \frac{1}{L}\int_0^L u(x)\dd x - \frac{1}{L}\int_0^L \left(\int_0^x u'(s)\dd s\right)\dd x.
+  u(x_0) = \frac{1}{L}\int_0^L u(x)\dd x + \frac{1}{L}\int_0^L \left(\int_x^{x_0} u'(s)\dd s\right)\dd x.
 \]
-Mit der Dreiecksungleichung und der Cauchy--Schwarz-Ungleichung gelten f\"ur die beiden Integrale die Schranken
+Mit der Dreiecksungleichung und der Cauchy--Schwarz-Ungleichung gelten f\"ur die beiden Terme wegen $\abs{\int_x^{x_0} u'(s)\dd s} \le \int_0^L \abs{u'(s)}\dd s$ die Schranken
 \begin{align*}
   \frac{1}{L}\abs{\int_0^L u(x)\dd x}
   &\le \frac{1}{L}\left(\int_0^L 1^2\dd x\right)^{1/2}\left(\int_0^L \abs{u(x)}^2\dd x\right)^{1/2}
    = L^{-1/2}\normt{u}{L^2(0,L)}, \\
-  \frac{1}{L}\int_0^L \int_0^x \abs{u'(s)}\dd s\dd x
-  &\le \frac{1}{L}\int_0^L \sqrt{x}\,\normt{u'}{L^2(0,L)}\dd x
-   \le \frac{1}{L}\int_0^L \sqrt{L}\,\normt{u'}{L^2(0,L)}\dd x
+  \frac{1}{L}\int_0^L \abs{\int_x^{x_0} u'(s)\dd s}\dd x
+  &\le \frac{1}{L}\int_0^L \sqrt{L}\,\normt{u'}{L^2(0,L)}\dd x
    = \sqrt{L}\,\normt{u'}{L^2(0,L)}.
 \end{align*}
-Addition beider Absch\"atzungen beweist \glref{eq:appC_trace_ineq} f\"ur alle glatten $u \in C^1([0, L])$ (und analog f\"ur $\abs{u(L)}$ aus $u(L) = u(x) + \int_x^L u'(s)\dd s$). Da $C^1([0, L])$ in $H^1(0, L)$ dicht liegt, konvergiert jede $H^1$-Cauchy-Folge glatter Funktionen wegen \glref{eq:appC_trace_ineq} auch gleichm\"a{\ss}ig auf $[0, L]$; die Spur $\gamma_0$ setzt sich daher eindeutig und stetig auf ganz $H^1(0, L)$ fort.
+Da $x_0 \in [0, L]$ beliebig war, folgt die gleichm\"a{\ss}ige Schranke $\normt{u}{C([0,L])} \le L^{-1/2}\normt{u}{L^2(0,L)} + \sqrt{L}\,\normt{u'}{L^2(0,L)}$ und speziell \glref{eq:appC_trace_ineq} bei $x_0 = 0$ bzw.\ $x_0 = L$. Da $C^1([0, L])$ dicht in $H^1(0, L)$ liegt, ist jede gegen $u \in H^1(0, L)$ konvergente Folge $u_k \in C^1([0, L])$ auch eine Cauchy-Folge in $C([0, L])$ und konvergiert gleichm\"a{\ss}ig gegen eine eindeutige stetige Funktion $\tilde{u} \in C([0, L])$ mit $\tilde{u} = u$ fast \"uberall; insbesondere setzt sich $\gamma_0$ stetig und eindeutig auf $H^1(0, L)$ fort. Setzt man ferner $F(x) := \int_0^x v(s)\dd s$ mit der schwachen Ableitung $v = u' \in L^2(0, L) \subset L^1(0, L)$, so ist $F$ nach Definition absolut stetig mit schwacher Ableitung $F' = v = u'$, also $(\tilde{u} - F)' = 0$ schwach auf $(0, L)$. Daher stimmt $\tilde{u} - F$ fast \"uberall (und wegen Stetigkeit \"uberall auf $[0, L]$) mit einer Konstanten $c \in \R$ \"uberein: $\tilde{u}(x) = c + \int_0^x v(s)\dd s$, also ist $\tilde{u}$ absolut stetig.
+
+F\"ur die Kennzeichnung von $H_0^1(0, L)$ gilt zun\"achst $C_c^\infty(0, L) \subseteq \ker(\gamma_0)$, und da $\ker(\gamma_0)$ als Urbild von $\{(0, 0)\}$ unter der stetigen Abbildung $\gamma_0$ abgeschlossen in $H^1(0, L)$ ist, folgt $\overline{C_c^\infty(0, L)}^{\,H^1} \subseteq \ker(\gamma_0)$. Ist umgekehrt $u \in \ker(\gamma_0)$ (mit stetigem Vertreter $\tilde{u}$ und $\tilde{u}(0) = \tilde{u}(L) = 0$), so liefert partielle Integration f\"ur die Nullfortsetzung $E u$ auf $\R$ mit jeder Testfunktion $\varphi \in C_c^\infty(\R)$ wegen der verschwindenden Randterme $\int_{\R} (E u)\varphi'\dd x = \int_0^L \tilde{u}\varphi'\dd x = -\int_0^L u'\varphi\dd x$, also $E u \in H^1(\R)$ mit $(E u)' = E(u')$. Die leicht nach innen gestauchten Funktionen $w_\delta(x) := (E u)\bigl((x - L/2)(1 + \delta) + L/2\bigr)$ ($\delta > 0$) tragen kompakten Tr\"ager in $\bigl[\frac{L\delta}{2(1+\delta)},\, L - \frac{L\delta}{2(1+\delta)}\bigr] \subset (0, L)$ und konvergieren f\"ur $\delta \downarrow 0$ in $H^1(\R)$ gegen $E u$. Faltung mit einem Standard-Mollifier $\rho_\varepsilon$ f\"ur $0 < \varepsilon < \frac{L\delta}{2(1+\delta)}$ ergibt glatte Funktionen $\rho_\varepsilon * w_\delta \in C_c^\infty(0, L)$, die in $H^1(0, L)$ gegen $u$ konvergieren. Damit ist $\ker(\gamma_0) = \overline{C_c^\infty(0, L)}^{\,H^1} = H_0^1(0, L)$ bewiesen.
 \end{proof}
 
 Am Beispiel aus \volref[Kap.~I.3]{I}{subsec:I_3_fourier} wird der Unterschied unmittelbar greifbar: Das geknickte Dreieck $u(x) = 2x$ auf $[0, 1/2]$, $u(x) = 2(1-x)$ auf $[1/2, 1]$ ($L = 1$) besitzt die schwache Ableitung $u' = \pm 2 \in L^2(0, 1)$ und erf\"ullt $\gamma_0 u = (0, 0)$, liegt also in $H_0^1(0, 1)$. Die lineare Funktion $v(x) = x/L$ besitzt zwar ebenfalls endliche $H^1$-Energie, hat aber $\gamma_0 v = (0, 1) \neq (0, 0)$ und ist daher f\"ur eine beidseitig eingespannte Saite unzul\"assig.
@@ -340,30 +357,32 @@ Am Beispiel aus \volref[Kap.~I.3]{I}{subsec:I_3_fourier} wird der Unterschied un
 \subsection{Intervall-Horner-Schema f\"ur dichte Polynomausgaben}
 \label{subsec:appC_horner}
 
-In \texttt{Radau}, \texttt{RK45} (quartisch) und \texttt{BDF} (Differenzenhistorie) wird ein Ausgabepolynom auf normierter Schrittkoordinate $s = (t - t_n)/h \in [0, 1]$ in Horner-Form $p(s) = \sum_{k=0}^{d} a_k s^k$ mit nach au{\ss}en gerundeten Intervalloperationen ausgewertet. Am Beispiel $p(s) = s^2 - s + \frac{3}{16} = (s - \frac{1}{4})(s - \frac{3}{4})$ liefert naives Intervall-Horner auf $[0, 1]$ die grobe H\"ulle $[-\frac{13}{16}, \frac{3}{16}]$. Unterteilung auf $[1/8, 3/8]$ ergibt an den R\"andern $p(1/8) = +\frac{5}{64} > 0$ und $p(3/8) = -\frac{3}{64} < 0$, w\"ahrend das Ableitungsintervall $2[1/8, 3/8] - 1 = [-3/4, -1/4] < 0$ strikt negativ bleibt --- damit ist die erste Nullstelle $s_1 = 1/4$ eindeutig isoliert (Analogie auf $[5/8, 7/8]$ f\"ur $s_2 = 3/4$, pr\"ufbar mit exakter Rationalarithmetik in \texttt{labs/core\_bachelor}).
+In \texttt{Radau} (Kollokationspolynom), \texttt{RK45} (quartische dichte Ausgabe) und \texttt{BDF} (skalierte Differenzenhistorie, f\"ur die Intervallpr\"ufung in Horner-Basis dargestellt) wird ein Ausgabepolynom auf normierter Schrittkoordinate $s = (t - t_n)/h \in [0, 1]$ in Horner-Form $p(s) = \sum_{k=0}^{d} a_k s^k$ mit nach au{\ss}en gerundeten Intervalloperationen ausgewertet. Am Beispiel $p(s) = s^2 - s + \frac{3}{16} = (s - \frac{1}{4})(s - \frac{3}{4})$ liefert naives Intervall-Horner auf $[0, 1]$ die grobe H\"ulle $[-\frac{13}{16}, \frac{3}{16}]$. Unterteilung auf $[1/8, 3/8]$ ergibt an den R\"andern $p(1/8) = +\frac{5}{64} > 0$ und $p(3/8) = -\frac{3}{64} < 0$, w\"ahrend das Ableitungsintervall $2[1/8, 3/8] - 1 = [-3/4, -1/4] < 0$ strikt negativ bleibt --- damit ist die erste Nullstelle $s_1 = 1/4$ eindeutig isoliert (Analogie auf $[5/8, 7/8]$ f\"ur $s_2 = 3/4$, pr\"ufbar mit exakter Rationalarithmetik in \texttt{labs/core\_bachelor}).
 
-\subsection{Vollst\"andiger Beweis der Gronwall-Defektschranke (\texttt{M0-P3-010})}
+\subsection{Vollst\"andiger Beweis der Gronwall-Defektschranke}
 \label{subsec:appC_gronwall}
 
 \begin{satzbox}[A-posteriori-Bahnfehlerschranke f\"ur dichte Ausgabepolynome]
 \label{satz:appC_gronwall}
-Sei $\statevec{x}(t)$ L\"osung von $\tdot{\statevec{x}} = \statevec{f}(t, \statevec{x})$ auf $[0, T]$, sei $\statevec{p}(t)$ eine st\"uckweise glatte N\"aherungskurve mit Anfangsfehler $\norm{\statevec{x}(0) - \statevec{p}(0)} \le e_0$, Defektschranke $\norm{\tdot{\statevec{p}}(t) - \statevec{f}(t, \statevec{p}(t))} \le d$ f\"ur alle $t \in [0, T]$ und Lipschitz-Konstante $L \ge 0$ von $\statevec{f}$ bez\"uglich $\statevec{x}$ auf einer konvexen H\"ulle beider Bahnen. Dann gilt f\"ur alle $t \in [0, T]$:
+Sei $\statevec{x}(t)$ eine L\"osung von $\tdot{\statevec{x}} = \statevec{f}(t, \statevec{x})$ auf $[0, T]$, sei $\statevec{p} : [0, T] \to \R^n$ eine \textbf{stetige und st\"uckweise $C^1$-glatte} N\"aherungskurve auf einer endlichen Zerlegung $0 = t_0 < t_1 < \dots < t_m = T$ (allgemeiner: eine absolut stetige Kurve auf $[0, T]$) mit Anfangsfehler $\norm{\statevec{x}(0) - \statevec{p}(0)} \le e_0$ und Defektschranke $\norm{\tdot{\statevec{p}}(t) - \statevec{f}(t, \statevec{p}(t))} \le d$ f\"ur fast alle $t \in [0, T]$ (au{\ss}erhalb der endlichen Knotenmenge). Ferner sei $\Omega \subseteq \R^n$ eine konvexe Menge, auf der $\statevec{f}(t, \cdot)$ gleichm\"a{\ss}ig f\"ur $t \in [0, T]$ mit Konstante $L \ge 0$ Lipschitz-stetig ist, und es gelte als ausdr\"uckliche Voraussetzung die Gebietsinklusion $\statevec{p}(t), \statevec{x}(t) \in \Omega$ f\"ur alle $t \in [0, T]$ (eine naive Bootstrap-Annahme nur \"uber die scharfe abgeschlossene $\rho(t)$-R\"ohre um $\statevec{p}(t)$ verhindert f\"ur sich allein noch keinen Randaustritt: f\"ur $p \equiv 0$, $e_0 = 1$, $d = L = 0$, $\Omega = [-1, 1]$ und $f(x) = 2\sqrt{\max(x - 1, 0)}$ ist $f$ auf $\Omega$ mit $L = 0$ Lipschitz-stetig, doch $x(t) = 1 + t^2$ verl\"asst $\Omega$ f\"ur $t > 0$; ein echtes Bootstrap-Argument ben\"otigt vielmehr einen strikt inneren Puffer $\overline{B}_{\rho(t)+\varepsilon}(\statevec{p}(t)) \subset \Omega$ mit $\varepsilon > 0$ bzw.\ lokale Eindeutigkeit plus Fortsetzung). Dann gilt f\"ur alle $t \in [0, T]$:
 \begin{equation}
-  \norm{\statevec{x}(t) - \statevec{p}(t)} \le
+  \norm{\statevec{x}(t) - \statevec{p}(t)} \le \rho(t) :=
   \begin{cases}
     \mathrm{e}^{Lt} e_0 + \dfrac{d}{L}\bigl(\mathrm{e}^{Lt} - 1\bigr), & L > 0, \\[6pt]
     e_0 + d t, & L = 0.
   \end{cases}
   \label{eq:appC_gronwall_bound}
 \end{equation}
+Bei Unstetigkeiten von $\statevec{p}$ an hybriden Reset-Zeiten $t_j$ mit stetiger exakter Bahn $\statevec{x}$ erh\"ohen Sprungh\"ohen $\Delta_j := \norm{\statevec{p}(t_j^+) - \statevec{p}(t_j^-)}$ die Schranke um den Term $\sum_{t_j \le t} \mathrm{e}^{L(t - t_j)}\Delta_j$; springen hingegen \emph{beide} Bahnen \"uber eine Reset-Abbildung $\statevec{R}$ (bzw.\ deren N\"aherung), m\"ussen zus\"atzlich der Lipschitz-Faktor der Reset-Abbildung und der Reset-Defekt je glattem Modusintervall einbezogen werden.
 \end{satzbox}
 
 \begin{proof}
-Setze die Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$. Integration der Identit\"at $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt mit der Dreiecksungleichung und der Lipschitz-Bedingung die Integralgleichung
+{\widowpenalty=10000\predisplaypenalty=10000
+Setze die absolut stetige Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$ fast \"uberall. Da $\statevec{p}$ stetig und st\"uckweise $C^1$-glatt (bzw.\ absolut stetig) ist, entfallen innere Sprungterme an den Knoten $t_j$, sodass der Hauptsatz der Differential- und Integralrechnung f\"ur absolut stetige Funktionen gilt: Integration von $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt (da die Verbindungsstrecke zwischen $\statevec{p}(s)$ und $\statevec{x}(s)$ nach \mbox{Konvexit\"at} in $\Omega$ liegt) mit Dreiecks- und Lipschitz-Ungleichung die Integralgleichung
 \[
   \norm{\statevec{e}(t)} \le \norm{\statevec{e}(0)} + \int_0^t \bigl(L\norm{\statevec{e}(s)} + d\bigr)\dd s
   \le e_0 + d t + L\int_0^t \norm{\statevec{e}(s)}\dd s.
-\]
+\]}
 F\"ur $L = 0$ entf\"allt der Integralterm und es steht sofort $\norm{\statevec{e}(t)} \le e_0 + dt$. F\"ur $L > 0$ setze $u(t) = \int_0^t \norm{\statevec{e}(s)}\dd s$, sodass $u'(t) = \norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ mit $u(0) = 0$ gilt. Multiplikation mit dem integrierenden Faktor $\mathrm{e}^{-Lt}$ ergibt
 \[
   \dderiv{}{t}\bigl(\mathrm{e}^{-Lt} u(t)\bigr) = \mathrm{e}^{-Lt}\bigl(u'(t) - L u(t)\bigr) \le \mathrm{e}^{-Lt}(e_0 + dt).
@@ -382,8 +401,9 @@ Einsetzen in $\norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ k\"urzt $-dt + dt = 
 % =============================================================================
 
 \noindent
-Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>} und pr\"uft per \texttt{AllocGuard} sowie \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null Heap-Allokationen und null Zustandsmutationen auftreten:
+Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>}, \"uberlagert den globalen C++-\texttt{operator new} mittels \texttt{AllocGuard} und pr\"uft per \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null \texttt{operator new}-Heap-Allokationen und null Zustandsmutationen auftreten:
 
+\needspace{11\baselineskip}
 \begin{lstlisting}[language=C++,caption={Verifizierter C++20-RHS-Vertrag (\texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp}).}]
 void linear_decay_rhs(double /*t*/, std::span<const double> y,
                       std::span<double> rate) {
@@ -411,31 +431,36 @@ void check_const_invariance_and_zero_alloc(
 \noindent
 Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen \texttt{cavity\_d2q9.cpp} (D2Q9-BGK mit Halbweg-Bounce-Back), \texttt{gruppen\_qss34.cpp} (gruppiertes QSS3/4 f\"ur gekoppelte Felder) sowie \texttt{calendar\_bench.cpp} (Heap- und Calendar-Queue-Laufzeitvergleiche), jeweils \"ubersetzt mit \texttt{-std=c++20 -O2 -Wall -Wextra -Werror}.
 
+\FloatBarrier
+\needspace{12\baselineskip}
 % =============================================================================
 \section{Stabilit\"ats- und Konvergenztabelle \"uber Band~I--III}
 \label{sec:appC_konvergenz}
 % =============================================================================
 
+\noindent
+\tabref{tab:appC_stabilitaet_konvergenz} stellt die Stabilit\"atsfunktionen, Konsistenzordnungen und typischen Einsatzgrenzen aller kanonischen Zeit- und Raumverfahren \"uber Band~I--III zusammen.
+
 \begin{table}[htbp]
   \centering
   \caption{Zusammenfassung der Stabilit\"atsfunktionen, Ordnungen und Einsatzgrenzen aller kanonischen Verfahren (Band~I--III).}
   \label{tab:appC_stabilitaet_konvergenz}
-  \scriptsize
-  \begin{tabularx}{\linewidth}{@{}lllX@{}}
+  \scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{3.55cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Verfahren} & \textbf{Ordnung} & \textbf{Stabilit\"at / Eigenschaft} & \textbf{Einsatzgebiet \& typische Grenze} \\
     \midrule
-    Expliziter Euler & $p = 1$ & $R(z) = 1 + z$, $\abs{z+1} \le 1$ & Didaktische Basis; $+4\,\%$ Energiedrift beim Oszillator \\
+    Expliziter Euler & $p = 1$ & $R(z) = 1 + z$, $\abs{z+1} \le 1$ & Didaktische Basis; $+4{,}08\,\%$ Energiedrift bei $h = 0{,}01\unit{s}$, $T = 1\unit{s}$ ($\angfreq = 2\unit{rad/s}$) \\
     Klassisches RK4 & $p = 4$ & $R(z) = \sum_{k=0}^{4} z^k/k!$ & Glatte, nichtsteife ODEs; feste Schrittweite ohne Fehlersch\"atzer \\
-    \texttt{BS3(2)} / \texttt{DP5(4)} (\texttt{RK45}) & $3(2)$ / $5(4)$ & FSAL, PI-Regler, Hermite-Ausgabe & Standard-AWPs; \texttt{BS3(2)} hat Blindstelle $R_2(-1) = R_3(-1)$ \\
+    \texttt{BS3(2)} / \texttt{DP5(4)} (\texttt{RK45}) & $3(2)$ / $5(4)$ & FSAL, PI-Regler, kub.\ (\texttt{BS3(2)}) / quart.\ (\texttt{DP5(4)}) dichte Ausgabe & Standard-AWPs; \texttt{BS3(2)} hat Blindstelle $R_2(-1) = R_3(-1)$ \\
     Impliziter Euler & $p = 1$ & $R(z) = (1 - z)^{-1}$, A-/L-stabil & Stark ged\"ampfte steife Systeme; hohe numerische D\"ampfung \\
     Trapezregel & $p = 2$ & $R(z) = \frac{1+z/2}{1-z/2}$, A-stabil & Nicht L-stabil ($R(-\infty) = -1$: schwingende steife Moden) \\
     \texttt{ESDIRK32} / \texttt{Radau~IIA} & $3(2)$ / $5(3)$ & L-stabil ($R(\infty) = 0$) & Steife ODEs und Index-1-DAEs (\texttt{C01}, \texttt{C05}, \texttt{C21}) \\
     \texttt{BDF(1..5)} / \texttt{IDAS} & $1$--$5$ & $A(\alpha)$-stabil ($\alpha \approx 51{,}8^\circ$ bei $k=5$) & Steife ODEs/DAEs gro{\ss}er Dimension; Historie bei Reset neu starten \\
     St\"ormer--Verlet / \texttt{RATTLE} & $p = 2$ & Symplektisch, zeitreversibel & Hamiltonsche Langzeitbahnen und Index-3-Mechanik (\texttt{C07}) \\
     \texttt{QSS1}--\texttt{QSS4} & $1$--$4$ & Ereignisgetrieben ($\dq$, Hysterese) & D\"unn gekoppelte Systeme (\texttt{C09}, \texttt{C12}); nicht f\"ur steife Ringe \\
-    \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle in v10.0 behoben \\
-    \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2, \Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
+    \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle im Referenz-Solver behoben \\
+    \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2,$ $\Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
     \bottomrule
   \end{tabularx}
 \end{table}

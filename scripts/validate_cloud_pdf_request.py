@@ -105,6 +105,8 @@ def verify_git_snapshot(
     *,
     fetch_remote: bool = True,
     remote: str = "origin",
+    verify_workflow_is_main: bool = True,
+    github_workflow_sha: str | None = None,
 ) -> dict[str, str]:
     """Fetch main and snapshot_ref, then verify commit_sha is an exact cloud snapshot."""
     clean_sha = validate_commit_sha(commit_sha)
@@ -134,6 +136,21 @@ def verify_git_snapshot(
                 raise ValidationError(f"git fetch failed for {spec!r}: {detail}")
 
     main_sha = _rev_parse_commit(repo_root, "refs/remotes/origin/main")
+    if verify_workflow_is_main and workflow_sha != main_sha:
+        raise ValidationError(
+            f"Trusted workflow checkout HEAD {workflow_sha} does not match "
+            f"origin/main ({main_sha})."
+        )
+    clean_gh_wf_sha = ""
+    if github_workflow_sha is not None and github_workflow_sha.strip():
+        clean_gh_wf_sha = validate_commit_sha(github_workflow_sha.strip())
+        if verify_workflow_is_main and (
+            clean_gh_wf_sha != workflow_sha or clean_gh_wf_sha != main_sha
+        ):
+            raise ValidationError(
+                f"GitHub workflow_sha {clean_gh_wf_sha} does not match "
+                f"validator checkout {workflow_sha} / origin/main ({main_sha})."
+            )
     if clean_sha == main_sha:
         raise ValidationError(
             f"Target commit_sha {clean_sha} matches origin/main and is forbidden."
@@ -147,6 +164,15 @@ def verify_git_snapshot(
         raise ValidationError(
             f"Target commit_sha {clean_sha} is an ancestor of origin/main ({main_sha})."
         )
+    if anc_proc.returncode != 1:
+        detail = (
+            anc_proc.stderr.strip()
+            or anc_proc.stdout.strip()
+            or f"exit {anc_proc.returncode}"
+        )
+        raise ValidationError(
+            f"git merge-base --is-ancestor failed unexpectedly: {detail}"
+        )
 
     snap_sha = _rev_parse_commit(repo_root, f"refs/remotes/origin/{clean_ref}")
     if snap_sha != clean_sha:
@@ -159,6 +185,8 @@ def verify_git_snapshot(
         "target_sha": clean_sha,
         "snapshot_ref": clean_ref,
         "workflow_sha": workflow_sha,
+        "validator_checkout_sha": workflow_sha,
+        "github_workflow_sha": clean_gh_wf_sha,
         "main_sha": main_sha,
     }
 
@@ -192,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     commit_sha = os.environ.get("INPUT_COMMIT_SHA", "")
     snapshot_ref = os.environ.get("INPUT_SNAPSHOT_REF", "")
     volume = os.environ.get("INPUT_VOLUME", "")
+    github_workflow_sha = os.environ.get("INPUT_GITHUB_WORKFLOW_SHA", "")
 
     try:
         clean_sha, clean_ref, clean_volume = validate_request_inputs(
@@ -202,6 +231,7 @@ def main(argv: list[str] | None = None) -> int:
             clean_sha,
             clean_ref,
             fetch_remote=not args.no_fetch,
+            github_workflow_sha=github_workflow_sha or None,
         )
         outputs = {
             "target_sha": verified["target_sha"],
@@ -209,6 +239,8 @@ def main(argv: list[str] | None = None) -> int:
             "build_volume": clean_volume,
             "volume": clean_volume,
             "workflow_sha": verified["workflow_sha"],
+            "validator_checkout_sha": verified["validator_checkout_sha"],
+            "main_sha": verified["main_sha"],
         }
         github_output = os.environ.get("GITHUB_OUTPUT", "").strip()
         if github_output:

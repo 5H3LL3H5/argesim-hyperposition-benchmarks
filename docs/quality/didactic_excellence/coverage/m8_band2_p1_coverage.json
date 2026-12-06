@@ -1,0 +1,1038 @@
+{
+  "schema_version": "1.0",
+  "audit_unit": "band2_part1",
+  "reviewed_commit": "a84b939e0b9598293468337d9d98c9029248ac9a",
+  "reviewer_roles": [
+    "Reviewer A - Mathematical Rigor",
+    "Reviewer B - Didactic Excellence",
+    "Reviewer C - Numerical Software Correctness",
+    "Reviewer F - Software Architecture",
+    "Reviewer H - Bachelor Student Reconstruction",
+    "Reviewer K - Language and Editorial Quality"
+  ],
+  "records": [
+    {
+      "section_id": "sec:band2_vorwort",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 9,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "1. Is the underlying problem understandable?",
+      "concrete_evidence": "00_frontmatter.tex:6-20 (page-009.png): Motivates solver engineering with three concrete numerical failure modes (hidden RHS counter in rk45, ULP root loop at t=1e8 s, sequential vs superdense DES scheduling at t=0.25 s). Note \\kapref renders 'Abschn. 1/5/6' instead of 'Kap.'.",
+      "finding_ids": [
+        "M8-B2A-012"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:band2_aufbau",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 9,
+      "reviewer_id": "reviewer_k_editorial",
+      "dimension": "2. Is the need for the method motivated?",
+      "concrete_evidence": "00_frontmatter.tex:22-42 (page-009.png..page-010.png): Summarizes Band II Ch 11-22 in two coherent tracks. Note Ch 15 summary (line 33) announces 'Saltation', which is missing in ch15 prose.",
+      "finding_ids": [
+        "M8-B2A-007",
+        "M8-B2A-012"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:band2_didaktik",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 10,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "00_frontmatter.tex:44-48 (page-010.png): Explains the 8-level A-H pedagogical framework; literal '(Niveau X)' rubric tags propagate mechanically into all chapter headings/captions (M8-B2A-014) and \\volref[Anhang~E]{II}{app:E} renders 'Abschn. E (S. 139)'.",
+      "finding_ids": [
+        "M8-B2A-012",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:band2_leitbeispiele",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 11,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "14. Can the student apply the method to a new problem?",
+      "concrete_evidence": "00_frontmatter.tex:49-75 (page-011.png): Table 1 announces LB-05 (Kran / C13) for ch14 & ch15 and LB-01/LB-02/LB-04 for ch11-ch14, which are absent or unaligned in ch11-ch15 (DID-002 confirmed).",
+      "finding_ids": [
+        "M8-B2A-001",
+        "M8-B2A-002"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:band2_lesewege",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 10,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "00_frontmatter.tex:76-84 (page-010.png..page-011.png): Accurately documents argesim_benchmarks, nsa_devs, and C++20 kernels (rhs_vertrag.cpp, calendar_bench.cpp, gruppen_qss34.cpp, cavity_d2q9.cpp) and two study paths.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:band2_konventionen",
+      "source_path": "book/canonical/band2/00_frontmatter.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 11,
+      "reviewer_id": "reviewer_k_editorial",
+      "dimension": "3. Are all essential prerequisites introduced?",
+      "concrete_evidence": "00_frontmatter.tex:85-93 (page-011.png): Line 88 \\volref[Anhang~A]{I}{app:A} renders 'Abschn. A (S. 131)' dropping Band I; line 92 literally prints '\\texttt{...}' in PDF prose.",
+      "finding_ids": [
+        "M8-B2A-012"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_1_architektur",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 13,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch11:18-32 (page-013.png..page-014.png): 4-layer SoC (models, solvers/nsa_devs, C++20 kernels, experiments/labs) and solve_ivp contract verified. Line 30 \\texttt{\"eqss\"} renders as '[e-diaeresis]qss\"' on page-014.png.",
+      "finding_ids": [
+        "M8-B2A-011"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_1_rhs",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 14,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "4. Is the mathematical idea developed?",
+      "concrete_evidence": "ch11:33-91 (page-014.png..page-015.png): Def. 1.1 pure value semantics, Satz 1.1 rejection invariance proof, InitialValueProblem Python contracts (ivp.py), and C++20 std::span/AllocGuard rigorously presented.",
+      "finding_ids": [],
+      "review_status": "pass",
+      "criteria_evaluations": {
+        "1. Is the underlying problem understandable?": "pass",
+        "2. Is the need for the method motivated?": "pass",
+        "3. Are all essential prerequisites introduced?": "pass",
+        "4. Is the mathematical idea developed?": "pass",
+        "5. Is the physical interpretation explained?": "pass",
+        "6. Is the geometric interpretation explained?": "finding",
+        "7. Are all nontrivial derivation steps present?": "finding",
+        "8. Are assumptions and limitations explicit?": "pass",
+        "9. Are fully worked numerical examples available?": "pass",
+        "10. Are typical misunderstandings addressed?": "pass",
+        "11. Are alternative methods considered?": "pass",
+        "12. Is the relationship to implementation explained?": "pass",
+        "13. Can a student independently reconstruct the method?": "pass",
+        "14. Can the student apply the method to a new problem?": "finding",
+        "15. Can the student implement the algorithm?": "pass"
+      }
+    },
+    {
+      "section_id": "sec:II_1_events",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 15,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch11:93-104 (page-015.png..page-016.png): HybridMode, StateEvent, _stop_after_step post-acceptance observer contract, and HybridEventRecord accurately match hybrid.py.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_1_geometrie",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 16,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "6. Is the geometric interpretation explained?",
+      "concrete_evidence": "ch11:106-117 (page-016.png, fig:II_01): Quantitative comparison (0.9713 drift error). Visual inspection shows label 'reine Wertsemantik' crossing arrows in Fig. 1.1A and legend overlapping curves in Fig. 1.1B; single figure in ch11 (DID-001).",
+      "finding_ids": [
+        "M8-B2A-008",
+        "M8-B2A-009",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_1_handrechnung",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 17,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "7. Are all nontrivial derivation steps present?",
+      "concrete_evidence": "ch11:119-151 (page-017.png): Part 1 Heun counter trace is crystal clear; Part 2 states RK4 local truncation bound (2h)^5/120 and 32*eps_mach heuristic without deriving alternating Taylor remainder conditions.",
+      "finding_ids": [
+        "M8-B2A-017"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_1_algorithmik",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 17,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch11:153-173 (page-017.png..page-018.png): Alg. 1.1 clearly specifies negative tests, AllocGuard/const-invariance probe, perturbing-call repeatability, and Taylor budget check.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_1_software",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 18,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch11:175-298 (page-018.png..page-020.png): Complete standalone Python contract check and C++20 rhs_vertrag.cpp listing with AllocGuard and std::span.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_1_experiment",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 20,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch11:300-326 (page-020.png): Table 1.1 documents rk45 stateless vs buggy counter, rk4 budget, and C++20 rhs_vertrag self-check & 3.52e8 eval/s bench.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_1_abschluss",
+      "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 20,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "ch11:328-398 (page-020.png..page-022.png): Covers pitfalls, Merksatz, comprehension questions, and 4 graded exercises. Note Ex. 1.3 lambda convention omits mass m vs ch14:95.",
+      "finding_ids": [
+        "M8-B2A-006",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_2_schrittschleife",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 23,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "8. Are assumptions and limitations explicit?",
+      "concrete_evidence": "ch12:18-31 (page-023.png..page-024.png): Four fixed-step guards (boundary clamp, t+h==t underflow, max_steps, _combine finiteness) and RK4 k4 non-FSAL note. Line 25 renders '[sharp-s]tep no longer advances time\"' on page-023.png.",
+      "finding_ids": [
+        "M8-B2A-011"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_2_adaptive",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 24,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "4. Is the mathematical idea developed?",
+      "concrete_evidence": "ch12:33-94 (page-024.png..page-025.png): FSAL theorem (Satz 2.1), math.hypot RMS scaling, I vs PI controllers, and BS3(2) blind-spot polynomial R2(z)-R3(z)=z^3(1+z)/48. Missing full DP5(4)/BS3(2) Butcher tableaus and PI implementation provenance.",
+      "finding_ids": [
+        "M8-B2A-004"
+      ],
+      "review_status": "finding",
+      "criteria_evaluations": {
+        "1. Is the underlying problem understandable?": "pass",
+        "2. Is the need for the method motivated?": "pass",
+        "3. Are all essential prerequisites introduced?": "pass",
+        "4. Is the mathematical idea developed?": "finding",
+        "5. Is the physical interpretation explained?": "pass",
+        "6. Is the geometric interpretation explained?": "finding",
+        "7. Are all nontrivial derivation steps present?": "finding",
+        "8. Are assumptions and limitations explicit?": "pass",
+        "9. Are fully worked numerical examples available?": "pass",
+        "10. Are typical misunderstandings addressed?": "pass",
+        "11. Are alternative methods considered?": "pass",
+        "12. Is the relationship to implementation explained?": "finding",
+        "13. Can a student independently reconstruct the method?": "finding",
+        "14. Can the student apply the method to a new problem?": "finding",
+        "15. Can the student implement the algorithm?": "finding"
+      }
+    },
+    {
+      "section_id": "sec:II_2_hermite",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 25,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "7. Are all nontrivial derivation steps present?",
+      "concrete_evidence": "ch12:96-137 (page-025.png..page-026.png): Cubic Hermite basis, h^4/384 remainder bound, overshoot counterexample, Horner interval evaluation, and Gronwall defect envelope (2.8). Note 4th-order dense output for DP5(4) is only named, not derived.",
+      "finding_ids": [
+        "M8-B2A-004"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_2_geometrie",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 26,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "6. Is the geometric interpretation explained?",
+      "concrete_evidence": "ch12:139-146 (page-026.png..page-027.png, fig:II_02): Legends collide with RK45 step curve/border in Fig. 2.1A and linear interpolation peak in Fig. 2.1B; single figure in ch12 (DID-001).",
+      "finding_ids": [
+        "M8-B2A-008",
+        "M8-B2A-009",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_2_handrechnung",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 26,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch12:148-182 (page-026.png..page-028.png): Hand-worked BS3(2) trial rejection + 2 accepted FSAL steps + Hermite cos(0.6) check verified numerically.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_2_algorithmik",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 28,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch12:184-209 (page-028.png): Alg. 2.1 omits Butcher tables for DP5(4)/BS3(2), initial step heuristic, and uses E_n^{-1/p} vs eq. (2.2) E_n^{-1/q}.",
+      "finding_ids": [
+        "M8-B2A-004"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_2_software",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 28,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch12:211-258 (page-028.png..page-029.png): Listing 2.1 verifies FSAL evaluation count formula and Hermite evaluation on cos(0.6).",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_2_experiment",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 29,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch12:260-286 (page-029.png..page-030.png): Table 2.1 reports 'PI-Labor (10^-9, 10^-6)' without script provenance or initial_step; Gaussian pulse oscillator lacks LB-01 parameter tie-in.",
+      "finding_ids": [
+        "M8-B2A-002",
+        "M8-B2A-015"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_2_abschluss",
+      "source_path": "book/canonical/band2/ch12_ode_solver_adaptiv.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 30,
+      "reviewer_id": "reviewer_k_editorial",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "ch12:288-356 (page-030.png..page-032.png): Good pitfalls, Merksatz, and 4 graded exercises. page-032.png ends with a single orphan line in the exercise box.",
+      "finding_ids": [
+        "M8-B2A-014",
+        "M8-B2A-016"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_implicit",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 33,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "13. Can a student independently reconstruct the method?",
+      "concrete_evidence": "ch13:18-73 (page-033.png..page-035.png): Radau IIA L-stability proof (eq. 3.4) and BDF2 variable-step weights/jump-error pitfall are sharp, but ESDIRK 3/2a omits A and c, Radau IIA omits A, b, and block solve, and BDF3-6 are omitted.",
+      "finding_ids": [
+        "M8-B2A-005"
+      ],
+      "review_status": "finding",
+      "criteria_evaluations": {
+        "1. Is the underlying problem understandable?": "pass",
+        "2. Is the need for the method motivated?": "pass",
+        "3. Are all essential prerequisites introduced?": "pass",
+        "4. Is the mathematical idea developed?": "finding",
+        "5. Is the physical interpretation explained?": "pass",
+        "6. Is the geometric interpretation explained?": "finding",
+        "7. Are all nontrivial derivation steps present?": "finding",
+        "8. Are assumptions and limitations explicit?": "pass",
+        "9. Are fully worked numerical examples available?": "pass",
+        "10. Are typical misunderstandings addressed?": "pass",
+        "11. Are alternative methods considered?": "pass",
+        "12. Is the relationship to implementation explained?": "finding",
+        "13. Can a student independently reconstruct the method?": "finding",
+        "14. Can the student apply the method to a new problem?": "finding",
+        "15. Can the student implement the algorithm?": "finding"
+      }
+    },
+    {
+      "section_id": "sec:II_3_newton",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 35,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "11. Are alternative methods considered?",
+      "concrete_evidence": "ch13:75-91 (page-035.png): Contrasts full vs simplified Newton, explains two-stage RMS stopping test and _RetryStep half-step fallback, and separates Newton residual from temporal error.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_3_jacobian",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 35,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch13:93-113 (page-035.png..page-036.png): Covers analytical callback + directional probe, central FD step selection, 1D colored FD, and dual-number AD concept, but lacks general graph-coloring and AD implementation algorithms.",
+      "finding_ids": [
+        "M8-B2A-005"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_linear",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 36,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch13:115-125 (page-036.png): Summarizes dense LU, Cholesky, banded LU, and CG/GMRES/JFNK in 3 bullets without algorithms, and cites radau_iia.py without its directory path.",
+      "finding_ids": [
+        "M8-B2A-005",
+        "M8-B2A-015"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_geometrie",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 37,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "6. Is the geometric interpretation explained?",
+      "concrete_evidence": "ch13:127-134 (page-037.png, fig:II_03): Legend in Fig. 3.1A overlaps blue quadratic Newton curve; ch13 has only 1 figure (DID-001).",
+      "finding_ids": [
+        "M8-B2A-008",
+        "M8-B2A-010",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_handrechnung",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 37,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch13:136-170 (page-037.png..page-038.png): Hand-worked 2x2 stiff backward-Euler simplified Newton with explicit LU and 2 iterations verified.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_3_algorithmik",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 38,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch13:172-201 (page-038.png..page-039.png): Alg. 3.1 lacks ESDIRK tableau, diverges from embedded23.py on stage initial guess reuse, d=0 return, and RMS scaling vectors, and omits c_3=c_4=1 explanation.",
+      "finding_ids": [
+        "M8-B2A-005"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_software",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 39,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch13:203-242 (page-039.png): Listing 3.1 compares rk45 vs esdirk32 (FD and analytical J) on a stiff follower, but omits LB-02 RLC-diode promised in 00_frontmatter.tex:64.",
+      "finding_ids": [
+        "M8-B2A-002"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_experiment",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 39,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch13:244-270 (page-039.png..page-040.png): Table 3.1 demonstrates Radau IIA dense vs endpoint order gap clearly, but lacks script paths and atol settings.",
+      "finding_ids": [
+        "M8-B2A-015"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_3_abschluss",
+      "source_path": "book/canonical/band2/ch13_implizit_jacobi_linear.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 40,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "ch13:272-339 (page-040.png..page-042.png): Strong pitfalls, Merksatz, and 4 graded exercises (Ex. 3.3 5-coloring proof and Ex. 3.4 Radau interior error & non-normal matrix).",
+      "finding_ids": [
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_4_dae",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 43,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "4. Is the mathematical idea developed?",
+      "concrete_evidence": "ch14:18-69 (page-043.png..page-044.png): IDAS residual, RC scaling, folds, singular perturbation, and structural vs numerical rank. Eq. (4.3) uses F_y + alpha F_{\\dot{y}} without defining F_{\\dot{z}}=0; line 61 vs dae.py:219 obscures pre-check.",
+      "finding_ids": [
+        "M8-B2A-006"
+      ],
+      "review_status": "finding",
+      "criteria_evaluations": {
+        "1. Is the underlying problem understandable?": "pass",
+        "2. Is the need for the method motivated?": "pass",
+        "3. Are all essential prerequisites introduced?": "pass",
+        "4. Is the mathematical idea developed?": "finding",
+        "5. Is the physical interpretation explained?": "pass",
+        "6. Is the geometric interpretation explained?": "finding",
+        "7. Are all nontrivial derivation steps present?": "finding",
+        "8. Are assumptions and limitations explicit?": "pass",
+        "9. Are fully worked numerical examples available?": "pass",
+        "10. Are typical misunderstandings addressed?": "pass",
+        "11. Are alternative methods considered?": "pass",
+        "12. Is the relationship to implementation explained?": "finding",
+        "13. Can a student independently reconstruct the method?": "finding",
+        "14. Can the student apply the method to a new problem?": "finding",
+        "15. Can the student implement the algorithm?": "finding"
+      }
+    },
+    {
+      "section_id": "sec:II_4_init",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 44,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "2. Is the need for the method motivated?",
+      "concrete_evidence": "ch14:71-84 (page-044.png): RC IC consistency and damped Newton Armijo example on z^2 - 1 = 0 from z=0.25. Text should clarify solve_dae's strict pre-check vs IDACalcIC.",
+      "finding_ids": [
+        "M8-B2A-006"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_4_index_projektion",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 45,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "7. Are all nontrivial derivation steps present?",
+      "concrete_evidence": "ch14:86-139 (page-045.png..page-046.png): Baumgarte Jordan block R(xB) = R(-x)I + xR'(-x)N is rigorously derived, but RATTLE (4.11)-(4.12) states only the 2D circle formula without general derivation; lambda includes m whereas ch11:380 omits m; LB-05 crane DAE is completely missing.",
+      "finding_ids": [
+        "M8-B2A-001",
+        "M8-B2A-002",
+        "M8-B2A-006"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_4_geometrie",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 46,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "6. Is the geometric interpretation explained?",
+      "concrete_evidence": "ch14:141-148 (page-046.png, fig:II_04): Legend in Fig. 4.1A overlaps Baumgarte/inconsistent-start drift curves; single figure in ch14 (DID-001).",
+      "finding_ids": [
+        "M8-B2A-008",
+        "M8-B2A-010",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_4_handrechnung",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 47,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch14:150-190 (page-047.png): Hand-worked consistent pendulum IC at pi/4 and 1 explicit rattle_circle_step with h=0.1 verified.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_4_algorithmik",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 47,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch14:192-213 (page-047.png..page-048.png): Alg. 4.1 covers damped Newton IC, but step 3 compresses the DAE BDF integrator into one line.",
+      "finding_ids": [
+        "M8-B2A-006"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_4_software",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 48,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch14:215-258 (page-048.png..page-049.png): Listing 4.1 tests RATTLE pendulum and +h/-h reversibility; omits LB-05 crane DAE.",
+      "finding_ids": [
+        "M8-B2A-001"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_4_experiment",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 49,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch14:260-282 (page-049.png): Table 4.1 documents max|g|, max|gdot|, and max|Delta E| for RK4 Index-1, Baumgarte, and RATTLE.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_4_abschluss",
+      "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 49,
+      "reviewer_id": "reviewer_k_editorial",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "ch14:284-353 (page-049.png..page-051.png): Good pitfalls and 4 exercises. page-050.png orphans 'Aufgabe 4.4' heading at page bottom.",
+      "finding_ids": [
+        "M8-B2A-014",
+        "M8-B2A-016"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_5_events",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 53,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "8. Are assumptions and limitations explicit?",
+      "concrete_evidence": "ch15:17-46 (page-053.png..page-054.png): Half-open (t_n, t_{n+1}], underflow-safe _crosses, Hermite extremum splitting, grazing, and time tolerance budget (5.1).",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_5_brent_ulp",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 54,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "4. Is the mathematical idea developed?",
+      "concrete_evidence": "ch15:48-83 (page-054.png..page-055.png): Scaled IQI/secant and asymmetric ULP Fraction guard (EventBracket) are well motivated; eq. (5.2) tag wraps onto a new line on page-054.png.",
+      "finding_ids": [
+        "M8-B2A-016"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_5_hybrid_runtime",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 55,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch15:85-102 (page-055.png..page-056.png): Summarizes simulate_hybrid in 6 prose bullets without executable algorithm for _locate_event/StateThreshold quadratic roots, omits promised Saltation, and omits LB-05 crane events/sampling/ZOH.",
+      "finding_ids": [
+        "M8-B2A-001",
+        "M8-B2A-007"
+      ],
+      "review_status": "finding",
+      "criteria_evaluations": {
+        "1. Is the underlying problem understandable?": "pass",
+        "2. Is the need for the method motivated?": "pass",
+        "3. Are all essential prerequisites introduced?": "pass",
+        "4. Is the mathematical idea developed?": "finding",
+        "5. Is the physical interpretation explained?": "pass",
+        "6. Is the geometric interpretation explained?": "finding",
+        "7. Are all nontrivial derivation steps present?": "finding",
+        "8. Are assumptions and limitations explicit?": "pass",
+        "9. Are fully worked numerical examples available?": "pass",
+        "10. Are typical misunderstandings addressed?": "pass",
+        "11. Are alternative methods considered?": "pass",
+        "12. Is the relationship to implementation explained?": "finding",
+        "13. Can a student independently reconstruct the method?": "finding",
+        "14. Can the student apply the method to a new problem?": "finding",
+        "15. Can the student implement the algorithm?": "finding"
+      }
+    },
+    {
+      "section_id": "sec:II_5_geometrie",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 56,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "6. Is the geometric interpretation explained?",
+      "concrete_evidence": "ch15:104-111 (page-056.png, fig:II_05): Fig. 5.1A legend crosses blue curve; Fig. 5.1B ULP annotation text crosses green Brent curve; single figure in ch15 (DID-001).",
+      "finding_ids": [
+        "M8-B2A-008",
+        "M8-B2A-010",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_5_handrechnung",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 57,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch15:113-140 (page-057.png): Hand trace of brentq on cos(t)-0.35 and EventBracket at t=1e8 s is excellent; dark box title bar renders t=10^8 s in low-contrast dark text.",
+      "finding_ids": [
+        "M8-B2A-016"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_5_algorithmik",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 57,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch15:142-166 (page-057.png..page-058.png): Alg. 5.1 omits definition of 'previous', 'previous > tol', 'bisected' update, and explicit d/c/b/a updates from roots.py:130-152.",
+      "finding_ids": [
+        "M8-B2A-007"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_5_software",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 58,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch15:168-230 (page-058.png..page-059.png): Listing 5.1 line 207 uses unexplained magic constant 0.00073575; LB-05 crane omitted.",
+      "finding_ids": [
+        "M8-B2A-001",
+        "M8-B2A-007"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_5_experiment",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 59,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch15:232-255 (page-059.png): Table 5.1 verifies bouncing ball impacts 1, 2, 3, and 56 (2D->1D Zeno switch) against closed-form analytical solutions.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_5_abschluss",
+      "source_path": "book/canonical/band2/ch15_ereignislokalisierung_hybrid.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 60,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "ch15:257-323 (page-060.png..page-061.png): Good pitfalls and 4 exercises. Line 318 cites 'ball.py' without repo module path.",
+      "finding_ids": [
+        "M8-B2A-014",
+        "M8-B2A-015"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_6_devs",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 63,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "4. Is the mathematical idea developed?",
+      "concrete_evidence": "ch16:18-75 (page-063.png..page-065.png): Def. 6.1 (Parallel DEVS) vs Def. 6.2 (Classic DEVS with Select) inconsistency; S vs Q conflated at line 46; Closure proof cites Def. 6.1.2 (coupled) instead of Def. 6.1 (atomic).",
+      "finding_ids": [
+        "M8-B2A-003"
+      ],
+      "review_status": "finding",
+      "criteria_evaluations": {
+        "1. Is the underlying problem understandable?": "pass",
+        "2. Is the need for the method motivated?": "pass",
+        "3. Are all essential prerequisites introduced?": "finding",
+        "4. Is the mathematical idea developed?": "finding",
+        "5. Is the physical interpretation explained?": "pass",
+        "6. Is the geometric interpretation explained?": "finding",
+        "7. Are all nontrivial derivation steps present?": "finding",
+        "8. Are assumptions and limitations explicit?": "pass",
+        "9. Are fully worked numerical examples available?": "pass",
+        "10. Are typical misunderstandings addressed?": "pass",
+        "11. Are alternative methods considered?": "pass",
+        "12. Is the relationship to implementation explained?": "pass",
+        "13. Can a student independently reconstruct the method?": "finding",
+        "14. Can the student apply the method to a new problem?": "finding",
+        "15. Can the student implement the algorithm?": "finding"
+      }
+    },
+    {
+      "section_id": "sec:II_6_hypertime",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 65,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "8. Are assumptions and limitations explicit?",
+      "concrete_evidence": "ch16:77-106 (page-065.png): HyperTime (Q>=0 x N0, Fraction macrotime, lexicographical order, after_epsilon/after_finite) and explicit non-hyperreal boundary cleanly defined.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_6_kopplung",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 65,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "3. Are all essential prerequisites introduced?",
+      "concrete_evidence": "ch16:108-125 (page-065.png..page-066.png): DesScheduler tuple, past-time guard, lazy cancellation, run(until), and C04/C10 synchronization are clear, but run_relay_chain/ProcessedEvent contract tested in Ex. 6.3 is never introduced.",
+      "finding_ids": [
+        "M8-B2A-013"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_6_geometrie",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 66,
+      "reviewer_id": "reviewer_b_didactic",
+      "dimension": "6. Is the geometric interpretation explained?",
+      "concrete_evidence": "ch16:127-134 (page-066.png, fig:II_06): Severe text collision in Fig. 6.1A between '(1; 0e): Generator: out(job)', '(2; 0e): Puffer...', and 'Superdichte Kaskade (t = 2 s)'; Fig. 6.1B legend overlaps green curve; single figure in ch16 (DID-001).",
+      "finding_ids": [
+        "M8-B2A-008",
+        "M8-B2A-009",
+        "M8-B2A-014"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_6_handrechnung",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 67,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch16:136-161 (page-067.png): Step-by-step trace of Generator->Buffer->Processor->Monitor cascade in HyperTime plus two-transmitter confluent difference integrator example.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_6_algorithmik",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 67,
+      "reviewer_id": "reviewer_h_student",
+      "dimension": "15. Can the student implement the algorithm?",
+      "concrete_evidence": "ch16:163-186 (page-067.png..page-068.png): DesScheduler core is reconstructible, but step 3(e) coupled Parallel-DEVS coordinator with EIC/EOC/IC bag routing is only a 2-line note.",
+      "finding_ids": [
+        "M8-B2A-013"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:II_6_software",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 68,
+      "reviewer_id": "reviewer_f_architecture",
+      "dimension": "12. Is the relationship to implementation explained?",
+      "concrete_evidence": "ch16:188-242 (page-068.png..page-069.png): Listing 6.1 tests HyperTime at 2^30 s, order-independent two-transmitter integration, and run_relay_chain checksum=1485741501.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_6_experiment",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 69,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "ch16:244-267 (page-069.png): Table 6.1 documents 4-stage relay trace (checksum 1485741501) and exact Delta x3 = 0.0 tie-break invariance.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:II_6_abschluss",
+      "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 69,
+      "reviewer_id": "reviewer_k_editorial",
+      "dimension": "10. Are typical misunderstandings addressed?",
+      "concrete_evidence": "ch16:269-342 (page-069.png..page-071.png): Pitfalls, Merksatz, and 4 exercises. page-070.png orphans 'Aufgabe 6.3' heading; Ex. 6.3 tests unintroduced ProcessedEvent/checksum details.",
+      "finding_ids": [
+        "M8-B2A-013",
+        "M8-B2A-014",
+        "M8-B2A-016"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:appE_II_1",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 151,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "appE_band2_p1_loesungen.tex:6-70 (page-151.png..page-152.png): Solutions 1.1-1.4 verified numerically. Sol. 1.3 (line 59) uses mass-normalized lambda [N/(kg*m)] vs ch14:95 [N/m].",
+      "finding_ids": [
+        "M8-B2A-006"
+      ],
+      "review_status": "finding"
+    },
+    {
+      "section_id": "sec:appE_II_2",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 152,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "appE_band2_p1_loesungen.tex:73-152 (page-152.png..page-154.png): Solutions 2.1-2.4 (FSAL 289 evals, BS3(2) blind spot 1/3, PI factor 1.033829, Hermite overshoot 368/243, Gronwall defect 6.324e-6) independently verified.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:appE_II_3",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 154,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "appE_band2_p1_loesungen.tex:155-225 (page-154.png..page-155.png): Solutions 3.1-3.4 (full/mod Newton 13/21 vs 17/27, BDF2 weights 5/3,-3,4/3, 5-coloring proof, Radau h^4/320 & non-normal max sqrt(65)/2 at n=1) independently verified.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:appE_II_4",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 156,
+      "reviewer_id": "reviewer_a_math",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "appE_band2_p1_loesungen.tex:228-278 (page-156.png): Solutions 4.1-4.4 (RC IC det=-2, damped Newton z^2-1, Baumgarte R4(B), singular perturbation & RATTLE h < sqrt(2l/g)) independently verified.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:appE_II_5",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 157,
+      "reviewer_id": "reviewer_c_numerical",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "appE_band2_p1_loesungen.tex:281-329 (page-157.png..page-158.png): Solutions 5.1-5.4 (vertex 0.5 s, ULP at 2^30, Brent IQI 149/105, Zeno u_t=0.00073575, reset velocity budget) independently verified.",
+      "finding_ids": [],
+      "review_status": "pass"
+    },
+    {
+      "section_id": "sec:appE_II_6",
+      "source_path": "book/canonical/appendices/appE_band2_p1_loesungen.tex",
+      "source_revision": "a84b939e0b9598293468337d9d98c9029248ac9a",
+      "pdf_edition": "band2",
+      "pdf_page": 158,
+      "reviewer_id": "reviewer_k_editorial",
+      "dimension": "9. Are fully worked numerical examples available?",
+      "concrete_evidence": "appE_band2_p1_loesungen.tex:332-379 (page-158.png..page-159.png): Solutions 6.1-6.4 (checksum v3=566319429) verified mathematically; line 378 renders 'RuntimeError([sharp-s]cheduler exceeded max_events\")' on page-159.png.",
+      "finding_ids": [
+        "M8-B2A-011"
+      ],
+      "review_status": "finding"
+    }
+  ]
+}

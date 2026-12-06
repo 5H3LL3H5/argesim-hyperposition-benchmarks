@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me02_rk_convergence_order",
+  "topic": "RK convergence order",
+  "band": "Band I",
+  "chapter_ref": "Band I, Kapitel I.5-I.6 (ch05_ode_explizit.tex, ch06_rk_adaptiv.tex)",
+  "leitbeispiel": "LB-01 / Zerfallsmodell",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Empirische Konvergenzordnung p = 1, 2, 4 von Euler-, Heun- und klassischem Runge-Kutta-Verfahren durch Schrittweitenhalbierung bestimmen und die Bedeutung der Ordnungsbedingungen an einem gestorten Butcher-Tableau nachweisen.",
+  "mathematical_model": "Testproblem y'(t) = -y(t), y(0) = 1.0 auf [0, 1] mit exakter Loesung y(1) = exp(-1), ergaenzt durch eine nichtlineare Riccati-Pruefung y'(t) = -y(t)^2, y(0) = 1.0 mit y(t) = 1/(1+t).",
+  "setup": "Integration auf [0, 1] mit Schrittweiten h in {0.20, 0.10, 0.05, 0.025} fuer expliziten Euler (s=1), Heun (s=2), klassisches RK4 (s=4) sowie eine absichtlich fehlgewichtete RK4-Variante (Ordnungsabfall).",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Bei Schrittweitenhalbierung sinkt der Fehler von Euler um Faktor ~2 (p=1), bei Heun um Faktor ~4 (p=2) und bei RK4 um Faktor ~16 (p=4, Fehler bei h=0.10 < 4e-7). Die gestorte RK4-Variante faellt auf Ordnung 1 ab.",
+  "tasks": [
+    "1. Berechnen Sie p_obs = log2(|e(2h)| / |e(h)|) aus den ausgegebenen Fehlerwerten.",
+    "2. Pruefen Sie, warum die Bedingung sum(b_i) = 1 allein nicht fuer p >= 2 ausreicht.",
+    "3. Uebertragen Sie die Ordnungsmessung auf das nichtlineare System y' = -y^2."
+  ],
+  "independent_reference": "Exakte Loesungen exp(-1) und 1/(1+T) mit Fehlerverhaeltnissen [1.9, 2.2] (Euler h=0.10->0.05), [3.8, 4.2] (Heun), [14, 19] (RK4 h=0.20->0.10) und RK4-Feingitterfehler < 4e-7.",
+  "interpretation": "Hoehere Stufenordnungen (RK4) erfordern zwar vier statt einer Auswertung pro Schritt, erreichen bei gleicher Schrittweite aber um Groessenordnungen kleinere Fehler und dominieren bei hohen Genauigkeitsanforderungen im nicht-steifen Regime.",
+  "typical_errors": [
+    "Verwechslung von lokaler Konsistenzordnung (O(h^(p+1))) und globaler Konvergenzordnung (O(h^p)).",
+    "Bestimmung der Konvergenzordnung im Rundungsrausch-Bereich nahe 1e-16.",
+    "Vernachlaessigung nicht-ganzzahliger Schrittanzahlen, sodass T nicht exakt getroffen wird."
+  ],
+  "solution_guidance": "Durch Taylor-Entwicklung bis O(h^4) muessen die gewichteten Knoten- und Stufenprodukte des Butcher-Tableaus erfuellt sein. Stimmen die Gewichte b_i nicht mit sum(b_i*c_i) = 1/2 ueberein, bricht die Ordnung sofort auf p=1 ein."
+}

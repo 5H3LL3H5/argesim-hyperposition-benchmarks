@@ -7,10 +7,32 @@
   "optional_dependencies": [
     "matplotlib"
   ],
+  "parameters": {
+    "qss_orders": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "quanta_sweep": [
+      0.01,
+      0.001,
+      0.0001
+    ],
+    "total_configurations": 1513
+  },
+  "required_dependencies": [
+    "numpy",
+    "scipy"
+  ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "QSS1-4, LIQSS, eLIQSS, CheQSS & Contact Replay Audit Laboratory"
+  "title": "QSS1-4, LIQSS, eLIQSS, CheQSS & Contact Replay Audit Laboratory",
+  "tolerances": {
+    "contact_time_atol": 1e-09,
+    "replay_checksum_match": true
+  }
 }

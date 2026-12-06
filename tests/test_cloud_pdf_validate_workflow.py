@@ -257,6 +257,10 @@ class CloudPdfWorkflowYamlTests(unittest.TestCase):
         for step in checkout_steps:
             self.assertIs(step["with"]["persist-credentials"], False)
             self.assertEqual(step["with"]["fetch-depth"], 0)
+        self.assertEqual(
+            checkout_steps[0]["with"].get("ref"),
+            "${{ github.event.repository.default_branch }}",
+        )
         self.assertEqual(checkout_steps[0]["with"]["filter"], "blob:none")
         self.assertEqual(
             checkout_steps[1]["with"]["ref"],
@@ -267,6 +271,16 @@ class CloudPdfWorkflowYamlTests(unittest.TestCase):
             if "run" in step:
                 self.assertNotIn("${{ inputs.", step["run"])
                 self.assertNotIn("${{ github.event.inputs.", step["run"])
+        wf_text = WORKFLOW_PATH.read_text(encoding="ascii")
+        for token in (
+            "INPUT_GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}",
+            "GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}",
+            "VALIDATOR_CHECKOUT_SHA: ${{ steps.validate.outputs.validator_checkout_sha }}",
+            "MAIN_SHA: ${{ steps.validate.outputs.main_sha }}",
+            "GITHUB_RUN_ID: ${{ github.run_id }}",
+            "GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}",
+        ):
+            self.assertIn(token, wf_text)
 
 
 class ValidateCloudPdfRequestUnitTests(unittest.TestCase):
@@ -483,6 +497,39 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
             self.assertEqual(out_map["build_volume"], "band1")
             self.assertEqual(out_map["volume"], "band1")
             self.assertEqual(out_map["workflow_sha"], main_sha)
+            self.assertEqual(out_map["validator_checkout_sha"], main_sha)
+            self.assertEqual(out_map["main_sha"], main_sha)
+
+            # Matching INPUT_GITHUB_WORKFLOW_SHA succeeds; mismatching fails closed.
+            env_match = {
+                **base_env,
+                "INPUT_COMMIT_SHA": snap_sha,
+                "INPUT_SNAPSHOT_REF": "cloud/m9-snapshot-c147dc6",
+                "INPUT_VOLUME": "band1",
+                "INPUT_GITHUB_WORKFLOW_SHA": main_sha,
+            }
+            ok_wf = subprocess.run(
+                [sys.executable, str(VALIDATOR_PATH), "--repo-root", str(checkout)],
+                env=env_match,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(ok_wf.returncode, 0, msg=ok_wf.stderr)
+
+            env_mismatch = {
+                **env_match,
+                "INPUT_GITHUB_WORKFLOW_SHA": ancestor_sha,
+            }
+            bad_wf = subprocess.run(
+                [sys.executable, str(VALIDATOR_PATH), "--repo-root", str(checkout)],
+                env=env_mismatch,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(bad_wf.returncode, 0)
+            self.assertIn("GitHub workflow_sha", bad_wf.stderr)
 
             # Negative cases starting from a --depth=1 shallow Step 1 checkout:
             # verify_git_snapshot() must unshallow/fetch full DAG and reject
@@ -526,6 +573,83 @@ class ValidateCloudPdfRequestGitIntegrationTests(unittest.TestCase):
                 with self.subTest(label=label):
                     res = run_cli(sha_arg, ref_arg, vol_arg)
                     self.assertNotEqual(res.returncode, 0)
+
+    def test_rejects_unpinned_workflow_head_and_unexpected_ancestry_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bare_remote = tmp_path / "origin.git"
+            seed = tmp_path / "seed"
+            checkout = tmp_path / "checkout"
+
+            self._git(tmp_path, "init", "--bare", str(bare_remote))
+            self._git(tmp_path, "clone", str(bare_remote), str(seed))
+            self._git(seed, "config", "user.name", "Test Bot")
+            self._git(seed, "config", "user.email", "test@example.invalid")
+
+            (seed / "README.txt").write_text("main\n", encoding="ascii")
+            self._git(seed, "add", "README.txt")
+            self._git(seed, "commit", "-m", "main")
+            self._git(seed, "branch", "-M", "main")
+            self._git(seed, "push", "origin", "main")
+
+            self._git(seed, "checkout", "-b", "cloud/m9-snapshot-c147dc6", "main")
+            (seed / "snapshot.txt").write_text("snap\n", encoding="ascii")
+            self._git(seed, "add", "snapshot.txt")
+            self._git(seed, "commit", "-m", "snapshot")
+            snap_sha = self._git(seed, "rev-parse", "HEAD")
+            self._git(seed, "push", "origin", "cloud/m9-snapshot-c147dc6")
+
+            # Checkout cloned from the snapshot branch instead of default branch must fail closed.
+            self._git(
+                tmp_path,
+                "clone",
+                "--branch",
+                "cloud/m9-snapshot-c147dc6",
+                f"file://{bare_remote}",
+                str(checkout),
+            )
+            with self.assertRaisesRegex(validator.ValidationError, "does not match"):
+                validator.verify_git_snapshot(
+                    checkout,
+                    snap_sha,
+                    "cloud/m9-snapshot-c147dc6",
+                    fetch_remote=True,
+                )
+
+            # Unexpected git merge-base exit status (neither 0 nor 1) must fail closed.
+            main_checkout = tmp_path / "main_checkout"
+            self._git(
+                tmp_path,
+                "clone",
+                "--branch",
+                "main",
+                f"file://{bare_remote}",
+                str(main_checkout),
+            )
+            orig_run_git = validator._run_git
+
+            def fake_run_git(repo_root: Path, args: list[str]):
+                if args[:2] == ["merge-base", "--is-ancestor"]:
+                    return subprocess.CompletedProcess(
+                        args=["git", *args],
+                        returncode=128,
+                        stdout="",
+                        stderr="fatal: bad object",
+                    )
+                return orig_run_git(repo_root, args)
+
+            orig = validator._run_git
+            validator._run_git = fake_run_git
+            try:
+                with self.assertRaisesRegex(validator.ValidationError, "failed unexpectedly"):
+                    validator.verify_git_snapshot(
+                        main_checkout,
+                        snap_sha,
+                        "cloud/m9-snapshot-c147dc6",
+                        fetch_remote=True,
+                    )
+            finally:
+                validator._run_git = orig
 
 
 class BuildStudienbuchCliCompatibilityTests(unittest.TestCase):

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me10_pdes_synchronization",
+  "topic": "PDES synchronization",
+  "band": "Band II",
+  "chapter_ref": "Band II, Kapitel II.10 (ch20_pdes_synchronisation.tex)",
+  "leitbeispiel": "3-LP Ringnetzwerk (CMB vs. Time Warp)",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Konservative PDES-Synchronisation (Chandy-Misra-Bryant mit Lookahead-Nullnachrichten zur Deadlock-Aufloesung) und optimistische Time-Warp-Synchronisation (Spekulation, Straggler-Rollback, Anti-Messages und GVT-Fortschritt) am identischen Ereignismodell verstehen und kausale Aequivalenz zur sequenziellen Referenz nachweisen.",
+  "mathematical_model": "Geschlossener 3-LP-Ring (LP0 -> LP1 -> LP2 -> LP0) mit Eingangs-Mischknoten, zirkulierenden Jobs (Start bei LP0 t=0 und LP2 t=1.0), deterministischen Bedienzeiten [2.0, 3.0, 1.5] s sowie Lookahead-Garantien l_i = service_time_i bis T_end = 20.0 s.",
+  "setup": "Vergleich dreier Ausfuehrungsmodelle auf demselben 3-LP-Netzwerk: (1) sequenzieller globaler Ereigniskalender (Orakel), (2) konservatives CMB ohne vs. mit Nullnachrichten, (3) optimistisches Time Warp mit gezielt vorauseilender Spekulation von LP2/LP1, Straggler-Ausloesung, Checkpoints, Anti-Messages und GVT-Commit.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Ohne Nullnachrichten blockiert CMB sofort im Deadlock (LP0 und LP1 warten zyklisch auf leere Eingaenge). Mit Nullnachrichten terminiert CMB kausal korrekt mit identischer Ereignisfolge zum sequenziellen Orakel. Time Warp erzeugt spekulative Rollbacks und Anti-Messages, konvergiert per GVT aber exakt auf dieselbe endgueltige Ereignisspur.",
+  "tasks": [
+    "1. Zeichnen Sie die Eingangs- und Ausgangskanaele des 3-LP-Rings und begruenden Sie die Entstehung des Deadlocks ohne Nullnachrichten.",
+    "2. Berechnen Sie die minimale Lookahead-Zeit, die LP0 per Nullnachricht an LP1 melden kann.",
+    "3. Verfolgen Sie im Time-Warp-Log, wann ein Straggler eintrifft und welche Ereignisse per Anti-Message annulliert werden."
+  ],
+  "independent_reference": "Sequenzielle globale Ereigniskalender-Referenz: Exakte Gleichheit der endgueltig festgeschriebenen Ereignissequenz (Zeit, LP-ID, Job-ID) fuer CMB-mit-Nullnachrichten und Time Warp.",
+  "interpretation": "Parallele ereignisdiskrete Simulation erzwingt einen Zielkonflikt: Konservative Verfahren blockieren ohne ausreichendes Lookahead durch Nullnachrichten-Overhead, waehrend optimistische Verfahren spekulieren duerfen, aber Speicher fuer State-Checkpoints und Rollback-Logik zahlen.",
+  "typical_errors": [
+    "Annahme, dass CMB ohne Nullnachrichten bei leerem Ringkanal von selbst weiterlaeuft.",
+    "Lookahead = 0 im Ring (fuehrt auch mit Nullnachrichten zu Null-Zeit-Schleifen/Deadlock!).",
+    "Vergessen von Anti-Messages fuer bereits spekulativ versendete Folgenachrichten beim Time-Warp-Rollback."
+  ],
+  "solution_guidance": "Jeder LP kennt seine sichere Untergrenze EOT_i = EIT_i + lookahead_i. Sobald EIT_i steigt, sendet LP_i eine Nullnachricht mit Zeitstempel EOT_i ueber jeden Ausgangskanal. Bei Time Warp sichert ein Snapshot vor jedem Event die Ruecksetzbarkeit; GVT = min(LVT_i, min(in_transit_timestamps)) erlaubt sicheres Fossil-Collecting."
+}

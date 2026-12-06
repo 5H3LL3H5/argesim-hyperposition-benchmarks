@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ class LabModelSpec:
     book_section: str
     summary: str
     field_archives: tuple[str, ...]
+    state_variables: tuple[str, ...] = field(default_factory=tuple)
+    governing_equations: tuple[str, ...] = field(default_factory=tuple)
 
 
 MODEL_SPEC = LabModelSpec(
@@ -26,6 +28,8 @@ MODEL_SPEC = LabModelSpec(
     book_section=BOOK_SECTION,
     summary='Covers core ODE initial-value problems, RK4 step-size error budgets, adaptive DP5(4), implicit Radau IIA and BDF, DAE pendulum constraints, Brent root-bracketing and hybrid saltation events, method-of-lines PDEs, QSS/DEVS quantization, and pure-Python D2Q9 LBM verification.',
     field_archives=(),
+    state_variables=('y(t): ODE/DAE/PDE state vector across Chapters 1-18 examples', 't_event: hybrid event root bracket [left, right] with nextafter/ULP resolution check'),
+    governing_equations=('Core test ODE: dy/dt = -2*y, y(0) = 1 -> y(t) = exp(-2*t)', 'RK4 global error budget: e_N <= C * h^4', 'Brent root isolation with sub-ULP EventBracket guard'),
 )
 
 
@@ -35,12 +39,17 @@ def load_config() -> dict[str, object]:
 
 
 def describe_model() -> dict[str, object]:
-    """Return a JSON-serializable model descriptor."""
+    """Return a JSON-serializable model descriptor including equations and tolerances."""
+    cfg = load_config()
     return {
         "lab_id": MODEL_SPEC.lab_id,
         "title": MODEL_SPEC.title,
         "book_section": MODEL_SPEC.book_section,
         "summary": MODEL_SPEC.summary,
         "field_archives": list(MODEL_SPEC.field_archives),
-        "config": load_config(),
+        "state_variables": list(MODEL_SPEC.state_variables),
+        "governing_equations": list(MODEL_SPEC.governing_equations),
+        "parameters": dict(cfg.get("parameters") or {}),
+        "tolerances": dict(cfg.get("tolerances") or {}),
+        "config": cfg,
     }

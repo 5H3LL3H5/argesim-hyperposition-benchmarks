@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me04_stiffness",
+  "topic": "Stiffness",
+  "band": "Band I",
+  "chapter_ref": "Band I, Kapitel I.7 & Band II, Kapitel II.3 (ch07_stabilitaet_steifheit_implizit.tex, ch13_implizit_jacobi_linear.tex)",
+  "leitbeispiel": "LB-03 (Schnelle und langsame Zeitskalen)",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Verstehen, warum bei gekoppelten Systemen mit stark getrennten Zeitskalen (Steifheitsverhaeltnis ~ 1000) die schnelle, laengst abgeklungene Eigenmode die Schrittweite expliziter Verfahren diktiert und wie implizite L-stabile Verfahren (impliziter Euler, 2-stufiges Radau IIA) dies loesen.",
+  "mathematical_model": "Lineares 2-Zustands-System y' = A*y mit A = [[-1000, 999], [1, -2]], Anfangswert y(0) = [1, 0]^T auf [0, 1] s. Eigenwerte: lambda_1 ~ -1001.001, lambda_2 ~ -0.999 (Steifheitsverhaeltnis |lambda_1/lambda_2| ~ 1002).",
+  "setup": "Vergleich auf [0, 1] s zwischen: (1) explizitem Euler bei h = 0.0025 s (oberhalb der Stabilitaetsgrenze 2/1001 ~ 0.001998 s), (2) explizitem Euler bei h = 0.0015 s (667 Schritte), (3) implizitem Euler bei h = 0.05 s (20 Schritte) und (4) 2-stufigem Radau IIA (Ordnung 3, L-stabil) bei h = 0.05 s (20 Schritte).",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Expliziter Euler mit h = 0.0025 s explodiert auf |y(1)| > 1e10, obwohl die schnelle Transiente nach t > 0.01 s physikalisch abgeklungen ist. Impliziter Euler bleibt bei h = 0.05 s stabil (Fehler ~ O(h)), waehrend 2-stufiges Radau IIA bei h = 0.05 s (nur 20 Schritte) einen Endpunktfehler < 1e-4 erreicht.",
+  "tasks": [
+    "1. Berechnen Sie die Eigenwerte von A analytisch aus Spur und Determinante.",
+    "2. Erklaeren Sie, warum expliziter Euler nach t = 0.1 s nicht auf h = 0.05 s vergroessern darf.",
+    "3. Vergleichen Sie Trapezregel (A-stabil, nicht L-stabil) und Radau IIA (L-stabil) fuer den ersten Schritt h = 0.05 s."
+  ],
+  "independent_reference": "Exakte analytische Loesung via Eigenzerlegung y(t) = c1*v1*exp(lambda1*t) + c2*v2*exp(lambda2*t) sowie direkte Kontrollrechnung des Residuums |y'(t) - A*y(t)|.",
+  "interpretation": "Steifheit bedeutet, dass die Schrittweite eines expliziten Integrators durch Stabilitaet statt durch die gewuenschte Genauigkeit der langsamen Loesung begrenzt wird. L-stabile implizite Runge-Kutta-Verfahren (z. B. Radau IIA) daempfen schnelle Stoerkomponenten (R(inf) = 0) und liefern hohe Ordnung auf der langsamen Mannigfaltigkeit.",
+  "typical_errors": [
+    "Verwechslung von Nichtlinearitaet mit Steifheit (auch ein lineares System mit konstantem A ist steif!).",
+    "Annahme, dass ein abgeklungener schneller Anteil keine Stabilitaetsbeschraenkung mehr erzeugt.",
+    "Uebersehen von hochfrequenten Oszillationen bei nur A-stabilen, aber nicht L-stabilen Verfahren (Trapezregel: R(-inf) = -1)."
+  ],
+  "solution_guidance": "Spur tr(A) = -1002 und det(A) = 2000 - 999 = 1001 liefern lambda_{1,2} = -501 +/- sqrt(501^2 - 1001) = -501 +/- 500, also exakt lambda_1 = -1001 und lambda_2 = -1! Damit lautet die exakte Loesung y(t) = (999/1000)*exp(-t)*[1,1]^T + (1/1000)*exp(-1001*t)*[1, -1/999]^T?"
+}

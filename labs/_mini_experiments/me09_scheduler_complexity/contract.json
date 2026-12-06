@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me09_scheduler_complexity",
+  "topic": "Scheduler complexity",
+  "band": "Band II",
+  "chapter_ref": "Band II, Kapitel II.9 (ch19_ereigniskalender_scheduler.tex)",
+  "leitbeispiel": "Hold-Modell & PartitionedCalendar",
+  "seed": 42,
+  "rng_used": true,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Asymptotische Komplexitaetsklassen von Ereigniskalendern (lineare Liste O(N), binaerer Min-Heap O(log N), Bucket/Calendar Queue O(1) amortisiert) im Hold-Modell messen sowie Kausalitaet und Stornierung in einem partitionierten Kalender verifizieren.",
+  "mathematical_model": "Hold-Modell mit N ausstehenden Ereignissen: In jedem von M = 400 Zyklen wird das frueheste Ereignis t_min entnommen und ein neues Ereignis t_min + delta_t (delta_t ~ Uniform(0, 1)) eingefuegt. Gezaehlt werden exakte Schluesselvergleiche pro Operation.",
+  "setup": "Skalierungsreihe ueber N in {100, 200, 400, 800, 1600} fuer LinearListQueue, BinaryMinHeap und CalendarQueue sowie PartitionedCalendar-Kausalitaetspruefung (Eigentuemer [0, 1, 0], Stornierung, retrograde Ablehnung).",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Die Vergleichszahl pro Hold-Operation waechst bei LinearListQueue exakt linear mit N (Steigung ~ 1.0 im doppelt-logarithmischen Diagramm), bei BinaryMinHeap logarithmisch (~ 2*log2(N)) und bleibt bei CalendarQueue nahezu konstant O(1). Alle drei Kalender liefern identische Zeitstempel-Summen; PartitionedCalendar weist retrograde Events ab.",
+  "tasks": [
+    "1. Vergleichen Sie die gemessenen Schluesselvergleiche pro Operation bei N = 1600 zwischen Liste, Heap und Calendar Queue.",
+    "2. Erklaeren Sie, wann eine Calendar Queue bei stark ungleichmaessiger Zeitverteilung (bimodale Delta-t) degenerieren kann.",
+    "3. Testen Sie unterschiedliche Seeds (--seed 42 vs. --seed 99) und pruefen Sie, ob die Invarianten stabil bleiben."
+  ],
+  "independent_reference": "Exakte Vergleichsformel fuer Linear-Scan (N - 1 pro Entnahme), Heap-Schranke <= 2*ceil(log2(N+1)) pro Operation, identische globale Entnahmereihenfolge aller drei Datenstrukturen und exakte PartitionedCalendar-Tie-Break-Folge.",
+  "interpretation": "Bei grossen diskreten Modellen (tausende QSS-Zustaende oder DES-Entitaeten) dominiert ein O(N)-Kalender schnell die gesamte Simulationslaufzeit. Ein Min-Heap ist universell O(log N) sicher, waehrend Calendar Queues bei glatten Ereignisabstaenden O(1) erreichen.",
+  "typical_errors": [
+    "Verwendung einer unsortierten Python-Liste mit min() in der inneren Schleife (verstecktes O(N^2)).",
+    "Vergessen von Tie-Breaker-Schluesseln (z. B. node_id) fuer deterministische Reihenfolge bei zeitgleichen Ereignissen.",
+    "Akzeptieren von retrograden Zeitstempeln t_new < t_current im Ereigniskalender."
+  ],
+  "solution_guidance": "Eine Calendar Queue teilt die Zeitachse in B zyklische Buckets der Breite w = E[delta_t]. Fuer gleichmaessig verteilte Abstaende enthaelt jeder aktive Bucket im Mittel O(1) Eintraege, sodass Einfuegen und Entnehmen konstanten Aufwand haben."
+}

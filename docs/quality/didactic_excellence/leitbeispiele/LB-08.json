@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-08",
+  "title": "Kavitaetsstroemung (ARGESIM CP2 Lid-Driven Cavity)",
+  "physical_description": "Incompressible 2D lid-driven cavity fluid flow on the unit square [0, 1]^2 at Reynolds number Re = 1000 (and Re = 100, 975, 1025 in parametric studies), investigated across two fundamentally different spatial-temporal discretizations: mesoscopic D2Q9 Bhatnagar-Gross-Krook Lattice-Boltzmann (LBM) in equilibrium-wall vs mass-conserving half-way bounce-back variants, and continuous vorticity-streamfunction Method-of-Lines on 255x255 = 65025 interior nodes solved by DOP853, grouped QSS1-QSS4, 19 component-QSS solvers, Rank-24 POD-Galerkin ROM, and coarse-to-fine Hermite-Hankel blending.",
+  "system_diagram": {
+    "primary_figure": "fig_III_05_cp2_cavity_study",
+    "learning_map_figure": "book/figures/common/fig_LB_08_map.pdf",
+    "supporting_figures": [
+      "fig_II_11_lbm_d2q9",
+      "fig_II_12_hpc_scaling_aos_soa",
+      "fig_III_06_parallel_studies",
+      "fig_III_08_neural_operators_compare",
+      "fig_III_09_rollout_ood_uq_hybrid",
+      "fig_III_10_pod_rom_kalman"
+    ]
+  },
+  "parameters": {
+    "cp2_lbm_standard": {
+      "nx_grid_sizes": [65, 129, 257],
+      "u0_x": 0.1,
+      "reynolds": 1000.0,
+      "iterations_standard": 350000,
+      "c_s_squared": 0.3333333333333333,
+      "Ma": 0.17320508075688773,
+      "t_star_end": 136.71875
+    },
+    "vorticity_mol": {
+      "interior_grid": "255 x 255 = 65025 nodes",
+      "reynolds": 1000.0,
+      "pod_rank": 24
+    },
+    "hankel_hermite_blending": {
+      "fine_grid": "257 x 257",
+      "coarse_grid": "65 x 65",
+      "K1_ticks": 32768,
+      "K2_ticks": 65536,
+      "coarse_ticks_end": 87500,
+      "reynolds_sweep": [975.0, 1000.0, 1025.0]
+    },
+    "cp2_task3_rope": {
+      "nu_corrected": 0.06,
+      "nu_printed_typo_2007": 0.6,
+      "length": 0.5,
+      "h": 0.05,
+      "interior_points": 499
+    }
+  },
+  "units": {
+    "x_y": "1 (dimensionless unit square [0, 1]^2)",
+    "t_star": "1 (dimensionless convective time n*U0/L)",
+    "rho": "1 (lattice density, initial rho = 1.0)",
+    "f_i": "1 (D2Q9 populations, i = 0..8)",
+    "u_x_u_y": "1 (lattice velocity, lid speed U0 = 0.1)",
+    "omega": "1 (BGK relaxation rate 1/tau in (0, 2))",
+    "zeta": "1 (vorticity)",
+    "psi": "1 (streamfunction)"
+  },
+  "coordinate_conventions": "Unit cavity [0, 1]^2 with x rightwards (0..nx-1), y upwards (0..nx-1); top row y = nx-1 is moving lid DRIVING ('D') with velocity (U0, 0), bottom/left/right are stationary WALL ('W'), interior cells are FLUID ('F'). D2Q9 discrete velocities c_0=(0,0), c_{1..4}=(+-1,0),(0,+-1), c_{5..8}=(+-1,+-1).",
+  "state_variables": [
+    "D2Q9-LBM: 9 populations f_0..f_8 per cell (257^2 * 9 = 594441 scalar states)",
+    "Vorticity-Streamfunction MOL: interior vorticity field zeta on 255x255 = 65025 nodes (streamfunction psi via Poisson solve)",
+    "POD-Galerkin ROM: 24 modal amplitudes a_1..a_24"
+  ],
+  "mathematical_equations": [
+    "eq:III_5_lbm_bgk: f_i(x + c_i, n+1) = f_i(x, n) - (1/tau)*(f_i(x,n) - f_i^eq(rho, u))",
+    "eq:III_5_reynolds_scaling: tau = 0.5 + 3*U0*L/Re, nu = (tau - 0.5)/3, Ma = sqrt(3)*U0, t* = n*U0/(N-1)",
+    "eq:III_5_lbm_aux_ode: df/dt = (G(f) - f)/dt (illustrating discrete lattice step vs continuous ODE)",
+    "eq:III_5_vorticity: d(zeta)/dt = -u_x*d(zeta)/dx - u_y*d(zeta)/dy + nu*Delta(zeta), Delta(psi) = -zeta",
+    "eq:II_11_thom_wand: wall vorticity zeta_wall = -2*(psi_int - psi_wall)/dx^2 (+/- 2*U0/dx at lid)",
+    "eq:III_5_hermite_blend: u(n) = (1 - w(s_n))*u_fine(n) + w(s_n)*u_hankel(n), w(s) = s^2*(3 - 2*s)",
+    "eq:II_12_idx_aos / eq:II_12_idx_soa: AoS vs SoA memory layout, MLUPS, strong/weak scaling, Amdahl/Gustafson/Karp-Flatt"
+  ],
+  "initial_conditions": {
+    "lbm_rest": "rho = 1.0, u = (0, 0), f_i(x, y, 0) = w_i everywhere",
+    "vorticity_rest": "zeta(x, y, 0) = 0, psi(x, y, 0) = 0"
+  },
+  "boundary_conditions": "Moving lid at y = 1 (u_x = U0 = 0.1, u_y = 0) and no-slip stationary walls on left, right, bottom. Implemented either via CEA-Wismar equilibrium-wall replacement (L = N - 1) or mass-conserving half-way link bounce-back with Ladd momentum injection +6*w_i*rho*(c_i*u0) (L = N). Vorticity MOL uses psi = 0 on walls and Thom's wall vorticity formula.",
+  "analytical_references": [
+    "Ghia, Ghia & Shin (1982) Re=1000 centerline velocity profiles u(0.5, y) and v(x, 0.5)",
+    "Exact discrete mass conservation sum(f_i) = N^2 under half-way bounce-back (mass error = 0 to machine precision)",
+    "Cubic Hermite blend derivatives w(0) = w'(0) = 0 suppressing initial 4-tick jump from 0.00739746*U0 to 3.31e-10*U0",
+    "CP2 Task 1 closed-form oscillator ensemble and Task 3 Fourier series solution for swinging rope"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/cp2_parallel_and_distributed.py (cp2_lbm_geometry, cp2_lbm_initial_state, cp2_lbm_step, cp2_lbm_step_parallel, cp2_task2_lid_driven_cavity, cp2_task2_compare_execution)",
+    "argesim_benchmarks/kernels/cavity_d2q9.cpp (C++20 AoS/SoA OpenMP reference kernel)",
+    "argesim_benchmarks/kernels/gruppen_qss34.cpp (C++20 grouped QSS3/QSS4 kernel)",
+    "argesim_benchmarks/solvers/advanced_qss.py / mixed_qss.py (QSS1-4, LIQSS, mLIQSS)",
+    "argesim_benchmarks/solvers/sciml/operators.py & argesim_benchmarks/solvers/control/rom.py"
+  ],
+  "verification_criteria": [
+    "Half-way bounce-back total mass conservation |m(t_end) - m(0)| <= 1e-12 vs equilibrium-wall ~1.9% mass loss at 257^2",
+    "Second-order spatial convergence against Ghia (1982) u(0.5, y) RMS: 0.04440 (65^2) -> 0.01986 (129^2) -> 0.00961 (257^2)",
+    "Grouped-QSS4 vs DOP853 temporal agreement of 0.000391% on 65025-node vorticity MOL",
+    "442/442 interior field checks pass (L2 <= 1%, L_inf <= 0.01*U0, 4-tick jump 3.31e-10*U0) across Re in {975, 1000, 1025}",
+    "Deterministic serial vs parallel population equality (cp2_task2_compare_execution)"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run CP2 2",
+    "labs/kavitaet_kleingitter / labs/kavitaet_verlauf / labs/kavitaet_vollgitter",
+    "labs/cp2_genauigkeit / labs/cp2_feldlabor / labs/cp2_operatoren",
+    "labs/cp_dynamik (HPC AoS vs SoA, OpenMP/MPI scaling)"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, sec:I_1_motivation)",
+    "I.10 (ch:I_10, sec:I_10_auswahl, fig:I_10)",
+    "II.7 (ch:II_7, sec:II_7_qss, sec:II_7_hoehere_ordnung)",
+    "II.10 (ch:II_10, sec:II_10_qss_lookahead)",
+    "II.11 (ch:II_11, sec:II_11_d2q9, sec:II_11_raender, fig:II_11)",
+    "II.12 (ch:II_12, sec:II_12_speicher, sec:II_12_skalierung, fig:II_12)",
+    "III.5 (ch:III_5, subsec:III_5_d2q9..subsec:III_5_transient_hankel, alg:III_5_d2q9_hermite, fig:III_05)",
+    "III.6 (ch:III_6, sec:III_6_ergebnisse, fig:III_06)",
+    "III.8 (ch:III_8, sec:III_8_theorie, fig:III_08)",
+    "III.9 (ch:III_9, subsec:III_9_hybrid, fig:III_09)",
+    "III.10 (ch:III_10, sec:III_10_pod_galerkin, fig:III_10)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese)",
+    "appB (sec:appB_A14)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-08-V1",
+      "name": "D2Q9 Equilibrium-Wall (CEA-Wismar Reference, L = N - 1)",
+      "parameters": {"boundary": "equilibrium", "length_convention": "n-1", "mass_loss_257": "1.9%"},
+      "where_used": "cp2_parallel_and_distributed.py (default boundary='equilibrium'), ch21, ch27",
+      "rationale": "Matches the published CEA-Wismar scalar MATLAB/Python template using wet-node equilibrium replacement on the lid (L=N-1, t*=steps*U/(N-1)); exhibits 1.9% mass drift on 257^2."
+    },
+    {
+      "variant_id": "LB-08-V2",
+      "name": "D2Q9 Half-Way Link Bounce-Back (Mass-Conserving, L = N)",
+      "parameters": {"boundary": "bounce-back", "length_convention": "n", "mass_error": "< 1e-12"},
+      "where_used": "cp2_parallel_and_distributed.py (boundary='bounce-back'), ch21, ch27, appB.14",
+      "rationale": "Replaces equilibrium wall nodes with link bounce-back and Ladd moving-lid momentum injection +6*w_i*rho*(c_i*u0), preserving total mass identically."
+    },
+    {
+      "variant_id": "LB-08-V3",
+      "name": "Vorticity-Streamfunction MOL & Rank-24 POD-Galerkin / Hermite-Hankel Blend",
+      "parameters": {"interior_nodes": 65025, "pod_rank": 24, "K1": 32768, "K2": 65536},
+      "where_used": "ch17, ch27 (subsec:III_5_vorticity, subsec:III_5_transient_hankel), ch30, ch32",
+      "rationale": "Incompressible PDE reference eliminating Ma=0.173 compressibility (revealing the 15.77% model gap vs D2Q9 while verifying 0.000391% Grouped-QSS4 temporal accuracy) and testing coarse-fine Hankel blending (4.73x-5.09x speedup)."
+    },
+    {
+      "variant_id": "LB-08-V4",
+      "name": "CP2 Task 3 Swinging Rope (nu=0.06 Corrected vs Printed nu=0.6)",
+      "parameters": {"nu": 0.06, "length": 0.5, "h": 0.05, "interior_points": 499},
+      "where_used": "cp2_parallel_and_distributed.py (CP2SwingingRopeParameters vs CP2_PRINTED_ROPE_PARAMETERS), ch27 (subsec:III_5_string), appB.14",
+      "rationale": "Documents the peer-reviewed 2022 correction nu=0.06 against the 2007 printed typo nu=0.6."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Vortex formation and corner shear layers inside a square fluid cavity driven by a sliding top lid (ch01, ch21, ch27).",
+    "02_physical_system_sketch": "Unit cavity [0,1]^2 with D/W/F cell map, D2Q9 lattice stencils c_0..c_8, and lid velocity U0 = 0.1 (ch21, ch27).",
+    "03_modeling_assumptions": "Weakly compressible isothermal BGK lattice gas (Ma = 0.173) vs strictly incompressible 2D Navier-Stokes vorticity-streamfunction PDE (ch21, ch27).",
+    "04_physical_laws": "Discrete Boltzmann collision-streaming conservation of mass/momentum vs Navier-Stokes vorticity transport and Poisson streamfunction (ch21, ch27).",
+    "05_mathematical_model": "D2Q9-BGK update eq:III_5_lbm_bgk, Reynolds scaling eq:III_5_reynolds_scaling, and vorticity MOL eq:III_5_vorticity (ch21, ch27).",
+    "06_analytical_analysis": "Chapman-Enskog viscosity nu=(tau-0.5)/3, Mach compressibility scaling, and Hermite C^1 blending derivative cancellation (ch21, ch27).",
+    "07_numerical_method": "D2Q9 collision-streaming, DOP853, Grouped-QSS1..4, 19 component QSS/LIQSS, POD-Galerkin, and Residual-FNO (ch17, ch21, ch27, ch30).",
+    "08_solver_algorithm": "AoS vs SoA D2Q9 loop, OpenMP/MPI domain partitioning, and coarse-fine Hermite-Hankel blending alg:III_5_d2q9_hermite (ch21, ch22, ch27).",
+    "09_software_implementation": "cp2_parallel_and_distributed.py, cavity_d2q9.cpp, gruppen_qss34.cpp (ch21, ch22, ch27).",
+    "10_numerical_verification": "Ghia (1982) quadratic grid convergence, zero mass error under bounce-back, 0.000391% QSS4-vs-DOP853 check, 442/442 blend check (ch27).",
+    "11_experiments": "65^2/129^2/257^2 LBM runs, 19-solver QSS 240s campaign, Re={975,1000,1025} Hankel blending, and HPC scaling (ch27, ch28).",
+    "12_comparison": "Model gap (15.77% D2Q9 vs Vorticity) vs time-integration gap (0.000391%); Rank-24 ROM (18.26% truncation) vs Hermite-Hankel (<1% interior) (ch27).",
+    "13_interpretation": "Distinguishing model discrepancy (Ma=0.173, corners), boundary mass loss, and historical mLIQSS O(N^3) bug fix from true solver accuracy (ch27).",
+    "14_application": "High-performance CFD, multi-fidelity surrogate acceleration, and hardware-aware AoS/SoA optimization (ch22, ch27, ch28, ch30, ch34)."
+  }
+}

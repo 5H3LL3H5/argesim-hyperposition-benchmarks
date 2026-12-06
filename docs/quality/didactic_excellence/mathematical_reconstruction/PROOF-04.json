@@ -1,0 +1,49 @@
+{
+  "proof_id": "PROOF-04",
+  "chapter_id": "II.7, II.8",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "independent_boost_verifier",
+  "premises_used": [
+    "ch17 L43-55 def:II_7_qss1: q held until |x-q|=dQ, then q:=x; t_next=t+(q+sgn(v)dQ-x)/v; piecewise linear x (eq:II_7_qss1_linear).",
+    "ch17 L90-106 satz:II_7_hysterese_4a: xdot=-a q, a>0; (a) memoryless relay -> Filippov sliding/Zeno; (b) hysteresis period T(r)=1/(a r(1-r))>=4/a, equality iff r=1/2.",
+    "ch17 L137-152 satz:II_7_global_error: ||q-x||<=dQ, ||e^{At}||<=M e^{-gamma t} (gamma>0) => ||e(t)||<=M e^{-gamma t}||e(0)|| + M||A||dQ(1-e^{-gamma t})/gamma.",
+    "ch17 L184-208: QSSp polynomial q of degree p-1, x of degree p; scalar step s*=(1/a)(p! dQ/|x_k|)^{1/p}; L208 lists 4 conditions for global O(dQ) error and O(dQ^{-1/p}) scaling.",
+    "ch18 L64-84 def:II_8_liqss: continuous local continuation y_i'=a_ii y_i+u_i(s) with y_i(0)=q_fut and frozen u_i(s)=sum u_{i,k} s^k, eq:II_8_dfut, sign test d0*d_fut<=0, backward recursion eq:II_8_liqss_poly with band check |q_{i,0}-x_i(t)|<=dQ_i.",
+    "ch18 L88-115: rotated matrix eq:II_8_rotated, mLIQSS matching eq:II_8_mliqss_matching, 2x2 BE system (I-H A_ij)q_pair=x_pair(0)+H u0, 72-stage bisection on H, and row-scale caching complexity O((|due|+R)N).",
+    "ch18 L124-143: eLIQSS and CheQSS defect polynomials eq:II_8_eliqss_poly and eq:II_8_cheqss_poly, guard 1.001*dQ."
+  ],
+  "derived_steps": [
+    "4/a period & Zeno (ch17 L108-126): half-cycle durations 1/(ar) and 1/(a(1-r)) sum to T(r)=1/(a r(1-r)) >= 4/a via r(1-r)=1/4-(r-1/2)^2<=1/4. Memoryless mid-rise relay gives opposite inward derivatives on x>0, x<0 -> zero-time Zeno switching. Verified.",
+    "Global QSS error bound (ch17 L154-173): e'=Ae+A delta => e(t)=e^{At}e(0)+int_0^t e^{A(t-s)}A delta(s)ds; norm bound with ||e^{At}||<=M e^{-gamma t} and ||delta||<=dQ integrates to eq:II_7_err_scalar and eq:II_7_err_vector. bsp:II_7_matrix (M=1,gamma=1,||A||_inf=3, 0.1621) verified.",
+    "QSSp step & Vieta/Sturm (ch17 L199-259): x(s)-q(s)=x_k(-as)^p/p! => s*=(1/a)(p!dQ/|x_k|)^{1/p}; coupled calendar bsp:II_7_coupled_qss1_calendar (t=1/4,7/12,13/12,25/12,9/4), Vieta cancellation-free roots, centred stencils verified.",
+    "LIQSSp predictor chain (ch18 L66-84): continuous local continuation y_i'(s)=a_ii y_i(s)+u_i(s) yields eq:II_8_dfut by induction. Counterexample p=2, a_ii=-1, u=0, x0=2, dQ=0.5, q_alt(s)=2.5+s (d0=-1, q_fut=1.5, d_fut=+1.5, d_hat(q)=q>0 on [1.5,2.5]) verified.",
+    "LIQSS backward recursion & band (ch18 L75-83): equating a_ii q(s)+u(s) to q'(s) yields q_{i,p-1}=-u_{i,p-1}/a_ii and q_{i,k}=((k+1)q_{i,k+1}-u_{i,k})/a_ii; explicit check |q_{i,0}-x_i(t)|<=dQ_i plus shifted reference q_i^- keeps |q_i-x_i|<=2 dQ_i.",
+    "mLIQSS bisection non-monotonicity & complexity (ch18 L112-115): SPD-negative matrix A=[[-2,1],[1,-2]], x0=0, u0=(1,-2)^T, dQ=(0.1,0.756) gives max|q_i|/dQ_i = 0 (H=0), 1.25 (H=1.0), 0.995978 (H=1.9), 1.007811 (H=2.0), proving non-monotonicity in H. Caching complexity O((|due|+R)N) with R<=N accurately reflects dynamic row scaling.",
+    "eLIQSS2 vs CheQSS2 (ch18 L126-143, L379-386): degree-1 q(t)=q0+q1 t => q''=0, p''+a_11 p'=a_11 x'; for a_11=0 and x''!=0, |p''_e|=8 dQ/H^2 vs |p''_Che|=16 dQ/H^2 => H_Che = sqrt(2) H_e. ex:II_8_4 verified."
+  ],
+  "edge_cases_checked": [
+    "ch18 L66-74 continuous-continuation premise and p>1 sign-test caveat verified.",
+    "ch18 L112-115 mLIQSS bisection non-monotonicity counterexample and O((|due|+R)N) complexity verified.",
+    "ch18 L379-386 ex:II_8_4 polynomial degree and sqrt(2) ratio verified.",
+    "ch17 L208 explicitly lists the four conditions (band invariance, x_i^{(p)}!=0, local Lipschitz + stability/finite interval, bounded RHS Taylor defects) needed to lift local O(dQ^{-1/p}) scaling to global O(dQ) bounds.",
+    "Delta check ce604a72..41487635: ch17 edits are mbox/prose/figure-placement only; ch18 edits are section heading shortening, FloatBarrier, and figure width scaling. Zero mathematical regressions.",
+    "Delta check 41487635..7d4b0238: ch17 adds mbox wrapping on Grenzschwingung; ch18 adds nopagebreak, needspace adjustments, and uebungsblock spacing. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch17 is bit-for-bit unchanged; ch18 adds tcbset/titlespacing/uebungsblock spacing and removes two needspace commands starting at L305 (shifting ex:II_8_4 from L371-378 to L378-385). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: ch17 is bit-for-bit unchanged; ch18 reorders prose paragraph before fig:II_08_equilibria_v11/fig:II_08b_bands_v11 in Sec. II.8.4 (L160-166) and wraps the code listing in argesimlisting (L244-269, shifting ex:II_8_4 from L377-384 to L378-385). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: ch17 is bit-for-bit unchanged; ch18 adjusts figure widths at L162-166 (0.86/0.92 -> 0.68/0.70) and inserts \\needspace{5\\baselineskip} at L272 (shifting ex:II_8_4 from L378-385 to L379-386; all theorems/derivations L56-233 unchanged). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects)."
+  ],
+  "citations": [
+    "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex L43-55, L90-177 (satz:II_7_hysterese_4a, satz:II_7_global_error), L184-261, L282-336, L397-410",
+    "book/canonical/band2/ch18_liqss_stiff_qss.tex L56-143 (def:II_8_liqss, eq:II_8_dfut, eq:II_8_liqss_poly, mLIQSS bisection & complexity, eLIQSS/CheQSS), L175-221, L233, L379-386",
+    "book/canonical/notation_core.tex L69-82"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. Diff vs 02bfa7b5 touches only figure widths (L162-166) and needspace (L272) in ch18 (ch17 unchanged); all QSS1-QSS4 and LIQSS/mLIQSS/eLIQSS/CheQSS theorems, bounds, counterexamples, and complexity results remain intact and verified.",
+  "substantive_evidence_verified": true,
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex": "79d6213f0b183f5caff924d8ad37c40637e888389493bf8143cfc8252aff5662",
+    "book/canonical/band2/ch18_liqss_stiff_qss.tex": "34412809dbb39abe1c07824ef662905b76fe4471475215c1b570e72032b6add1"
+  }
+}

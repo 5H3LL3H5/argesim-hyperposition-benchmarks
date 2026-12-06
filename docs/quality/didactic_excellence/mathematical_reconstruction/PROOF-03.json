@@ -1,0 +1,46 @@
+{
+  "proof_id": "PROOF-03",
+  "chapter_id": "I.8, II.4",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "independent_boost_verifier",
+  "premises_used": [
+    "Pendulum (ch08 L90-98, ch14 L92-100): M=m*I, constraint force -lambda*q, g(q)=(q^T q-l^2)/2, G=q^T, lambda~=lambda/m.",
+    "General RATTLE (ch08 L214-220, ch14 L127-134): regular M, holonomic g(q)=0 in R^m, G=dg/dq, multipliers lambda_{n+1/2} and mu_{n+1}.",
+    "Consistent input g(q_n)=0, G(q_n)v_n=0 (satz:I_8_rattle L226); positive branch alpha=+sqrt(l^2-b^T b) requires l^2-b^T b>0 (ch08 L228, L328; ch14 L146, L355).",
+    "Baumgarte critical damping alpha_B=beta_B=1/T_B>0 (ch08 L132-137, ch14 L114-121); RK stability polynomial R(z)=sum c_k z^k.",
+    "Stormer-Verlet modified invariant scope (ch08 L212, L393-395): exact quadratic modified energy H_tilde_h for linear harmonic oscillator under 0<h*omega<2; formal/truncated BEA under smoothness/analyticity, small fixed h, and compact phase space for nonlinear Hamiltonian systems; exact quadratic energy conservation via implicit midpoint.",
+    "Free rotor a=0, l=1, |v|=1 for phase bound (ch08 L242-248, ch14 L146); C07 pin data L1=1.0 m, L2=0.3 m (ch14 L149)."
+  ],
+  "derived_steps": [
+    "Index reduction (ch08 L99-117, L161-195; ch14 L101-109, L154-180): pendulum g'=q^T v, g''=v^T v+q^T a-(lambda/m)l^2 => d(g'')/dlambda=-l^2/m!=0 (index 3); C13 Schur complement G M^-1 G^T = (x_l-x_c)^2/m_c + ((x_l-x_c)^2+y_l^2)/m_l >= r^2/m_l > 0, static lambda=196.2 N/m.",
+    "Baumgarte Jordan block (ch08 L139-156, ch14 L121-126): T_B e'=(-I+N)e with N^2=0 gives R(xB)=R(-x)I+x R'(-x)N, linear growth at |R(-x)|=1, RK4 stability limit x4~2.785293563 verified (R4(-x4)=1.0).",
+    "Closed-form pendulum RATTLE (ch08 L224-240, ch14 L136-146): q_{n+1}=b+alpha*n with n^T b=0 gives ||q_{n+1}||^2=b^T b+alpha^2=l^2 exactly; v_{n+1}=w-(q_{n+1}^T w / q_{n+1}^T q_{n+1}) q_{n+1} gives q_{n+1}^T v_{n+1}=0 exactly.",
+    "Time reversibility (ch08 L220, L239): h -> -h swaps lambda_{n+1/2} and mu_{n+1} in general RATTLE equations; positive branch preserved while q_{n+1}^T q_n > 0.",
+    "Rotor phase bound (ch08 L242-248, ch14 L146): b=(0,z) with z=h|v|/l<1 gives step angle arcsin(z). MVT on psi(s)=(1-s)^{-1/2} on [0, z^2] gives psi(u^2)-psi(0)<=u^2/(2(1-z^2)^{3/2}); integrating over [0,z] yields 0<=n*arcsin(z)-nz<=n*z^3/(6(1-z^2)^{3/2}). Checked numerically for n=10,z=0.1 (0.00167421<=0.00169198) and n=20,z=0.05 (0.00041714).",
+    "Worked steps (ch08 L263-302, ch14 L213-247): all vectors a*, q1, w, v1 and C07 pin reset omega+=(10/3)omega- verified.",
+    "Stormer-Verlet invariant precision (ch08 L212, L393-395): text accurately bounds linear vs nonlinear BEA scope without overclaiming global exact energy conservation."
+  ],
+  "edge_cases_checked": [
+    "Discriminant l^2-b^T b<=0 aborts cleanly (ch08 L328, ch14 L355).",
+    "Stormer-Verlet modified Hamiltonian update (ch08 L212, L393-395) checked against ch05 L290/350/572-592 and ch10 L230: all locations are consistent on linear exactness (0<h*omega<2) vs nonlinear formal BEA vs implicit midpoint.",
+    "Delta check ce604a72..41487635: ch08 L254 caption refined accurately ('positive saekulare Energiedrift bei Index-1-RK4 und leichte Daempfung bei Baumgarte-RK4') and L365 path wrapping updated; ch14 moved fig_LB_02_map and fixed caption umlauts. Zero mathematical regressions.",
+    "Delta check 41487635..7d4b0238: ch08 adds uebungsblock parskip/enumerate spacing only; ch14 is bit-for-bit unchanged. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch14 is bit-for-bit unchanged; ch08 adds enumerate/tcbset/titlespacing/uebungsblock spacing starting at L366 (shifting merksatz from L390 to L393-395). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects)."
+  ],
+  "citations": [
+    "book/canonical/band1/ch08_dae_zwangsbedingungen.tex L90-195 (pendulum & C13 DAE index reduction, Baumgarte Jordan block), L206-250 (SV modified invariant, RATTLE, satz:I_8_rattle, phase bound), L263-334, L393-395",
+    "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex L92-195 (Baumgarte, RATTLE, C07, C13 Schur), L213-247, L350-361",
+    "book/canonical/notation_core.tex L84-90"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. All files unchanged since 02bfa7b5 (prior diff vs 7d4b0238 touches only enumerate/tcbset/uebungsblock spacing in ch08 (ch14 unchanged)); all index reductions, Baumgarte Jordan expansion, closed-form RATTLE projection and reversibility, O(h^2) rotor phase bound, worked examples, and Stormer-Verlet invariant qualifications remain intact and verified.",
+  "substantive_evidence_verified": true,
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band1/ch08_dae_zwangsbedingungen.tex": "11f106eed5b2ba24921c59d5ed215ee831a3670fa39ba4de43abc3c826d3972a",
+    "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex": "16e2afb4019a5bd19824d60cc96ed3d5ea92aca3d4b695bacc80abfa45ed18e3"
+  }
+}

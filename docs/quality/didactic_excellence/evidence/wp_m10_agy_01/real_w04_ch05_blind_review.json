@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "run_id": "w04_2a89180e_d24f5999",
+  "workflow": "W04",
+  "review_mode": "agy_headless",
+  "dry_run": false,
+  "status": "pass",
+  "substantive_evidence_verified": true,
+  "git_commit": "2a89180ed563d4221c633b98c28ffc72ebbe6142",
+  "chapters": [
+    "I.5"
+  ],
+  "roles": [
+    "reviewer_h_student"
+  ],
+  "base_ref": null,
+  "head_ref": "HEAD",
+  "gate": "all",
+  "tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/w04_real_tmp",
+  "admission": {
+    "admitted": true,
+    "task_kind": "light",
+    "effective_state": "GREEN",
+    "raw_state": "GREEN",
+    "limits": {
+      "max_workers": 3,
+      "max_light_tasks": 2,
+      "max_heavy_tasks": 1
+    },
+    "active_counts": {
+      "workers": 0,
+      "light_tasks": 0,
+      "heavy_tasks": 0
+    },
+    "reason": "admitted light (0/2 active in GREEN)",
+    "safer_state_elapsed_seconds": 0.0,
+    "state_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/rc_state.json",
+    "dry_run": false,
+    "would_admit": true
+  },
+  "evidence_paths": [
+    "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/runs_w04_real/w04_2a89180e_d24f5999/dispatch_result.json",
+    "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/runs_w04_real/w04_2a89180e_d24f5999/specialist_reviewer_h_student.json"
+  ],
+  "workflow_report": {
+    "workflow": "W04",
+    "name": "Blind Algorithm Reconstruction",
+    "status": "pass",
+    "dry_run": false,
+    "admission": {
+      "admitted": true,
+      "task_kind": "light",
+      "effective_state": "GREEN",
+      "raw_state": "GREEN",
+      "limits": {
+        "max_workers": 3,
+        "max_light_tasks": 2,
+        "max_heavy_tasks": 1
+      },
+      "active_counts": {
+        "workers": 0,
+        "light_tasks": 0,
+        "heavy_tasks": 0
+      },
+      "reason": "admitted light (0/2 active in GREEN)",
+      "safer_state_elapsed_seconds": 0.0,
+      "state_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/rc_state.json",
+      "dry_run": false,
+      "would_admit": true
+    },
+    "excluded_sources": [
+      "argesim_benchmarks/solvers/**",
+      "labs/**/impl.*"
+    ],
+    "chapters_with_algorithms": 1,
+    "total_algorithm_blocks": 1,
+    "discovered": [
+      {
+        "chapter_id": "I.5",
+        "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+        "algorithm_count": 1
+      }
+    ],
+    "generated_bundles": [
+      {
+        "bundle_id": "I_5",
+        "bundle_dir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/w04_real_tmp/blind_workspace/bundles/I_5",
+        "manifest": {
+          "bundle_id": "I_5",
+          "source_chapter": "book/canonical/band1/ch05_ode_explizit.tex",
+          "algorithm_blocks_count": 1,
+          "prerequisite_blocks_count": 3,
+          "isolation_mode": "textbook_only_blind_bundle",
+          "files": [
+            "algorithm_spec.md",
+            "prerequisites.md"
+          ]
+        },
+        "isolation_clean": true
+      }
+    ]
+  },
+  "specialist_reviews": {
+    "reviewer_h_student": {
+      "mode": "executed",
+      "agent": "reviewer_h_student",
+      "agy_available": true,
+      "command": [
+        "/home/lstenzel/.local/bin/agy",
+        "-p",
+        "Execute blind W04 algorithm reconstruction review as reviewer_h_student at commit 2a89180ed563.\nDo NOT create plan artifacts, write files, or ask user questions.\nRead ONLY files under /home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/w04_real_tmp/blind_workspace/bundles/I_5 (algorithm_spec.md and prerequisites.md). Do NOT read or reference repository solvers or implementation files. Identify any missing algorithmic details, parameters, boundary cases, or equations needed for independent implementation, and return concrete pure-ASCII findings or PASS with evidence.",
+        "--agent",
+        "reviewer_h_student",
+        "--sandbox",
+        "--mode",
+        "plan",
+        "--settings",
+        "{\"permissions\":{\"allow\":[\"read_file(*)\"]}}",
+        "--model",
+        "claude-sonnet-5-5-medium",
+        "--print-timeout",
+        "180s",
+        "--output-format",
+        "json",
+        "--add-dir",
+        "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/w04_real_tmp/blind_workspace"
+      ],
+      "returncode": 0,
+      "stdout": "{\"conversation_id\":\"68d1568e-79d2-4892-ba05-ea769a129926\",\"status\":\"SUCCESS\",\"response\":\"**Reviewer H (simulated student reconstruction) \u2013 I_5, commit 2a89180ed563 \u2013 Verdict: FINDINGS (no PASS)**\\n\\nI read only `algorithm_spec.md` and `prerequisites.md` in `bundles/I_5`. The ERK core can be implemented from the spec. The bullets below are gaps that block a fully independent implementation. This is a simulated agent review. It is not evidence of how real students would fare.\\n\\nEvidence for the part that works: the stage loop, the update `y \\u003c- y + h*sum(b_i*k_i)`, the step clamp `min(h_nom, t_end - t)`, and the counters (`evals = s` per step) are all stated. The student can trace them.\\n\\nFindings (all initial status `discovered`). I did not have `schema.json`, so these are not the full 23-field records. Fields shown: id, severity, location, gap, and suggested fix.\\n\\n- **H-I5-001 (P1)**\\n  - Location: `algorithm_spec.md`, Input/Output.\\n  - Gap: the spec has no input contract for the Butcher tableau. It does not give the shapes of A, b and c, the strict lower-triangular requirement, or the row-sum check `c_i = sum_j a_ij`. The prerequisites state the row-sum condition as an assumption, but the algorithm never says whether to validate it or what to do on violation.\\n  - Fix: add an explicit validation step and a specified error.\\n\\n- **H-I5-002 (P1)**\\n  - Location: step 2.c, underflow guard.\\n  - Gap: the test `t + h = t` comes after the clamp. Nothing says what happens when `t_end - t` is tiny but positive, for example from accumulated rounding. The spec does not say how floating-point reach of `t_end` is handled, or whether a tolerance is used.\\n  - Fix: state the exact comparison, and give a worked example near `t_end`.\\n\\n- **H-I5-003 (P1)**\\n  - Location: step 2.e, finiteness check.\\n  - Gap: the spec does not say which error to raise, whether the partial step is discarded, or whether the counters keep their values. The check covers `y` only, not the `k_i`. Nothing says what a NaN or Inf in a `k_i` should do.\\n  - Fix: state the error type, the state of the outputs on failure, and whether `k_i` is checked.\\n\\n- **H-I5-004 (P2)**\\n  - Location: step 2.a, `max_steps`.\\n  - Gap: the spec does not say which error is raised. Nothing says whether partial output is returned. It also does not say how `N_max` relates to the number of steps needed, `ceil((t_end - t0)/h_nom)`. In particular, the case `n = N_max` with `t \\u003c t_end` fails before the last step runs, and the spec does not say that this is intended.\\n  - Fix: give an example showing the exact boundary.\\n\\n- **H-I5-005 (P2)**\\n  - Location: Input, boundary cases.\\n  - Gap: the spec does not handle `t0 = t_end`. The loop runs zero times, and the output is only the initial point. The spec does not say whether `(t0, y0)` is stored at initialization; step 2.f only stores after each step. It also does not cover `t_end \\u003c t0`, `h_nom \\u003c= 0`, or a non-finite `y0`.\\n  - Fix: state that `(t0, y0)` is the first output and give the input checks.\\n\\n- **H-I5-006 (P2)**\\n  - Location: output, counters.\\n  - Gap: `accepted_steps` is listed as an output, but the algorithm only maintains `n` and `evals`. The spec does not say that `accepted_steps = n`. \\\"Accepted\\\" suggests step-size control, but this is a fixed-step method.\\n  - Fix: define `accepted_steps = n` and note that no rejections occur.\\n\\n- **H-I5-007 (P2)**\\n  - Location: `prerequisites.md`, blocks 2 and 3.\\n  - Gap: the prerequisite blocks use `\\\\glref{eq:I_5_awp}` and `\\\\glref{eq:I_5_einschritt}` without defining them. `\\\\Phi`, the increment function, is never tied to the ERK stages. A student cannot connect `\\\\Phi` to `sum b_i*k_i`.\\n  - Fix: state `Phi = sum b_i*k_i` explicitly. Also say how the theorem relates to the clamped last step, since the theorem assumes uniform `h = (t_end - t0)/N` while the algorithm clamps only the last step.\\n\\n- **H-I5-008 (P3)**\\n  - Location: whole spec.\\n  - Gap: there is no concrete Butcher tableau, such as Euler or classical RK4, and no worked numerical example with expected output and counts. The student cannot hand-check an implementation.\\n  - Fix: add a test such as `y' = -y`, `h = 0.5`, with the expected values.\\n\\n- **H-I5-009 (P3)**\\n  - Location: step 2.d, `u_i`.\\n  - Gap: for `i = 1` the sum is empty, so `u_1 = y`. This is not stated. The spec also does not say whether `y` may be a scalar or must be a vector, or what the dtype is. It does not say whether `f` returns a copy.\\n  - Fix: add one sentence on the empty sum and one on the `f` and dtype contract.\\n\\n**Reconstruction coverage record (summary)**\\n- Block: I_5.\\n- Reconstructable: the core loop.\\n- Not reconstructable without guessing: error handling, input validation, and the boundary cases above.\\n- Hidden expert knowledge was not used.\\n- Student-level blockers: H-I5-001 to H-I5-003.\\n\",\"duration_seconds\":18.242005864,\"num_turns\":1,\"usage\":{\"input_tokens\":12684,\"output_tokens\":2152,\"thinking_tokens\":0,\"cache_read_tokens\":5176,\"total_tokens\":14836}}\n",
+      "stderr": "",
+      "parsed_output": {
+        "conversation_id": "68d1568e-79d2-4892-ba05-ea769a129926",
+        "status": "SUCCESS",
+        "response": "**Reviewer H (simulated student reconstruction) \u2013 I_5, commit 2a89180ed563 \u2013 Verdict: FINDINGS (no PASS)**\n\nI read only `algorithm_spec.md` and `prerequisites.md` in `bundles/I_5`. The ERK core can be implemented from the spec. The bullets below are gaps that block a fully independent implementation. This is a simulated agent review. It is not evidence of how real students would fare.\n\nEvidence for the part that works: the stage loop, the update `y <- y + h*sum(b_i*k_i)`, the step clamp `min(h_nom, t_end - t)`, and the counters (`evals = s` per step) are all stated. The student can trace them.\n\nFindings (all initial status `discovered`). I did not have `schema.json`, so these are not the full 23-field records. Fields shown: id, severity, location, gap, and suggested fix.\n\n- **H-I5-001 (P1)**\n  - Location: `algorithm_spec.md`, Input/Output.\n  - Gap: the spec has no input contract for the Butcher tableau. It does not give the shapes of A, b and c, the strict lower-triangular requirement, or the row-sum check `c_i = sum_j a_ij`. The prerequisites state the row-sum condition as an assumption, but the algorithm never says whether to validate it or what to do on violation.\n  - Fix: add an explicit validation step and a specified error.\n\n- **H-I5-002 (P1)**\n  - Location: step 2.c, underflow guard.\n  - Gap: the test `t + h = t` comes after the clamp. Nothing says what happens when `t_end - t` is tiny but positive, for example from accumulated rounding. The spec does not say how floating-point reach of `t_end` is handled, or whether a tolerance is used.\n  - Fix: state the exact comparison, and give a worked example near `t_end`.\n\n- **H-I5-003 (P1)**\n  - Location: step 2.e, finiteness check.\n  - Gap: the spec does not say which error to raise, whether the partial step is discarded, or whether the counters keep their values. The check covers `y` only, not the `k_i`. Nothing says what a NaN or Inf in a `k_i` should do.\n  - Fix: state the error type, the state of the outputs on failure, and whether `k_i` is checked.\n\n- **H-I5-004 (P2)**\n  - Location: step 2.a, `max_steps`.\n  - Gap: the spec does not say which error is raised. Nothing says whether partial output is returned. It also does not say how `N_max` relates to the number of steps needed, `ceil((t_end - t0)/h_nom)`. In particular, the case `n = N_max` with `t < t_end` fails before the last step runs, and the spec does not say that this is intended.\n  - Fix: give an example showing the exact boundary.\n\n- **H-I5-005 (P2)**\n  - Location: Input, boundary cases.\n  - Gap: the spec does not handle `t0 = t_end`. The loop runs zero times, and the output is only the initial point. The spec does not say whether `(t0, y0)` is stored at initialization; step 2.f only stores after each step. It also does not cover `t_end < t0`, `h_nom <= 0`, or a non-finite `y0`.\n  - Fix: state that `(t0, y0)` is the first output and give the input checks.\n\n- **H-I5-006 (P2)**\n  - Location: output, counters.\n  - Gap: `accepted_steps` is listed as an output, but the algorithm only maintains `n` and `evals`. The spec does not say that `accepted_steps = n`. \"Accepted\" suggests step-size control, but this is a fixed-step method.\n  - Fix: define `accepted_steps = n` and note that no rejections occur.\n\n- **H-I5-007 (P2)**\n  - Location: `prerequisites.md`, blocks 2 and 3.\n  - Gap: the prerequisite blocks use `\\glref{eq:I_5_awp}` and `\\glref{eq:I_5_einschritt}` without defining them. `\\Phi`, the increment function, is never tied to the ERK stages. A student cannot connect `\\Phi` to `sum b_i*k_i`.\n  - Fix: state `Phi = sum b_i*k_i` explicitly. Also say how the theorem relates to the clamped last step, since the theorem assumes uniform `h = (t_end - t0)/N` while the algorithm clamps only the last step.\n\n- **H-I5-008 (P3)**\n  - Location: whole spec.\n  - Gap: there is no concrete Butcher tableau, such as Euler or classical RK4, and no worked numerical example with expected output and counts. The student cannot hand-check an implementation.\n  - Fix: add a test such as `y' = -y`, `h = 0.5`, with the expected values.\n\n- **H-I5-009 (P3)**\n  - Location: step 2.d, `u_i`.\n  - Gap: for `i = 1` the sum is empty, so `u_1 = y`. This is not stated. The spec also does not say whether `y` may be a scalar or must be a vector, or what the dtype is. It does not say whether `f` returns a copy.\n  - Fix: add one sentence on the empty sum and one on the `f` and dtype contract.\n\n**Reconstruction coverage record (summary)**\n- Block: I_5.\n- Reconstructable: the core loop.\n- Not reconstructable without guessing: error handling, input validation, and the boundary cases above.\n- Hidden expert knowledge was not used.\n- Student-level blockers: H-I5-001 to H-I5-003.\n",
+        "duration_seconds": 18.242005864,
+        "num_turns": 1,
+        "usage": {
+          "input_tokens": 12684,
+          "output_tokens": 2152,
+          "thinking_tokens": 0,
+          "cache_read_tokens": 5176,
+          "total_tokens": 14836
+        }
+      },
+      "tmpdir": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/w04_real_tmp",
+      "read_only_enforced": true,
+      "admission": {
+        "admitted": true,
+        "task_kind": "worker",
+        "effective_state": "GREEN",
+        "slot_id": "worker-66b26a9546b1"
+      },
+      "substantive_evidence_verified": true,
+      "evidence_verification_errors": []
+    }
+  },
+  "errors": [],
+  "checkpoint_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/runs_w04_real/w04_2a89180e_d24f5999/checkpoint.json"
+}

@@ -3,10 +3,10 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Dynamische Systeme und Zustandsraumdarstellung}
+\chapter[Dynamische Systeme und Zustandsraum]{Dynamische Systeme und Zustandsraumdarstellung}
 \label{ch:I_4}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Eine Lichtschranke in der Mitte einer horizontalen Schiene registriert denselben Ort zweimal --- einmal f\"ahrt der Federwagen nach rechts, einmal nach links. Allein aus dem gemessenen Ort l\"asst sich die Bewegungsrichtung nicht ablesen, sodass der Ort allein nicht gen\"ugt, um die n\"achste Millisekunde vorherzusagen. \textbf{Wie fasst man Differentialgleichungen beliebiger Ordnung in eine einheitliche Zustandsraumform erster Ordnung zusammen, wann besitzt ein solches System eine eindeutige Bahn, und wie verraten Linearisierung und Eigenwerte die Geometrie des Phasenportr\"ats?}
 \end{leitfrage}
 
@@ -36,7 +36,7 @@ mit stetigem $G$. Dann entsprechen die $C^r$-L\"osungen von \glref{eq:I_4_hoeher
 \end{equation}
 \end{satzbox}
 
-\begin{proof}
+\begin{proof}\needspace{3\baselineskip}
 \textbf{Hinrichtung:} Sei $q \in C^r(I)$ eine L\"osung von \glref{eq:I_4_hoehere_ord}. Wir definieren $y_j(t) = q^{(j-1)}(t)$ f\"ur $j = 1, \dots, r$. Da $q$ mindestens $r$-mal stetig differenzierbar ist, liegt jedes $y_j$ mindestens in $C^1(I)$. F\"ur $1 \le j < r$ gilt durch Differenzieren $\tdot{y}_j(t) = q^{(j)}(t) = y_{j+1}(t)$. F\"ur $j = r$ ergibt sich $\tdot{y}_r(t) = q^{(r)}(t) = G(t, q, \tdot{q}, \dots, q^{(r-1)}) = G(t, y_1, \dots, y_r)$. Schlie{\ss}lich liefern die Anfangswerte $y_j(\tzero) = q^{(j-1)}(\tzero) = a_{j-1}$.
 
 \textbf{R\"uckrichtung:} Sei umgekehrt $\statevec{y} = (y_1, \dots, y_r) \in C^1(I)$ eine L\"osung von \glref{eq:I_4_system_1_ord}. Wir setzen $q(t) = y_1(t)$. Zun\"achst gilt $q^{(0)}(t) = y_1(t)$. Per Induktion \"uber $j = 1, \dots, r-1$ folgt aus $q^{(j-1)} = y_j \in C^1(I)$, dass $q^{(j)} = \tdot{y}_j = y_{j+1}$ wieder in $C^1(I)$ liegt. Nach $r-1$ Schritten steht $q^{(r-1)} = y_r \in C^1(I)$ fest, also ist $q \in C^r(I)$. Die letzte Gleichung von \glref{eq:I_4_system_1_ord} ergibt dann $q^{(r)} = \tdot{y}_r = G(t, y_1, \dots, y_r) = G(t, q, \tdot{q}, \dots, q^{(r-1)})$, und $q^{(\ell)}(\tzero) = y_{\ell+1}(\tzero) = a_\ell$ stellt alle Anfangsbedingungen her.
@@ -64,7 +64,7 @@ W\"ahlt man $0 < h \le a$ so, dass $hM \le b$ und $\rho = hL < 1$ gelten, dann b
 \end{equation}
 \end{satzbox}
 
-\begin{proof}
+\begin{proof}\needspace{3\baselineskip}
 Wir integrieren $\tdot{\statevec{y}}(s) = \statevec{f}(s, \statevec{y}(s))$ von $\tzero$ bis $t \in I$ und erhalten die \"aquivalente Integralgleichung $\statevec{y}(t) = (P\statevec{y})(t)$ mit dem Picard-Operator
 \[
   (P\statevec{u})(t) = \statevec{y}_0 + \int_{\tzero}^t \statevec{f}\bigl(s, \statevec{u}(s)\bigr)\dd s.
@@ -112,9 +112,9 @@ Gilt dagegen auf $[\tzero, T] \times \R^d$ eine \textbf{globale} Lipschitz-Konst
 \end{equation}
 Daher l\"asst sich die lokale L\"osung ohne vorzeitigen Abbruch bis $T$ fortsetzen.
 
-Um die Konvergenz des Picard-Operators quantitativ zu messen, betrachten wir den normierten F\"uhler $\tdot{u} = -\lambda u$ ($\lambda = 2\unit{s^{-1}}$, $u(0) = 1$) auf $I = [0, 0{,}1\unit{s}]$ mit Zielbudget $10^{-6}$ (vgl.\ \texttt{labs/core\_bachelor/experiments/beispiele/picard.py}). Hier ist $\rho = h\lambda = 0{,}2 < 1$. Ausgehend von $u_0(t) \equiv 1$ erzeugt jede Integration genau ein neues Polynomglied: $u_m(t) = \sum_{j=0}^m (-\lambda t)^j/j!$. Die Fehlerabsch\"atzung aus der alternierenden Taylor-Reihe $\frac{(\lambda h)^{m+1}}{(m+1)!}$ und die Banachsche Kontraktionsschranke $\frac{\rho}{1-\rho}\norm{u_m - u_{m-1}}_\infty$ garantieren beide eine gleichm\"a{\ss}ige Schranke auf dem \emph{ganzen} Intervall $[0, h]$: Bei $m = 4$ verfehlt der Randfehler $2{,}580\cdot 10^{-6}$ noch das Budget; erst bei $m = 5$ liegt der reale Fehler $8{,}641\cdot 10^{-8}$ ebenso wie die Taylor-Schranke $8{,}889\cdot 10^{-8}$ und die Banach-Schranke $6{,}667\cdot 10^{-7}$ sicher unter $10^{-6}$.
+Um die Konvergenz des Picard-Operators quantitativ zu messen, betrachten wir den normierten F\"uhler $\tdot{u} = -\lambda u$ ($\lambda = 2\unit{s^{-1}}$, $u(0) = 1$) auf $I = [0, 0{,}1\unit{s}]$ mit Zielbudget $10^{-6}$ (vgl.\ \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{picard.py}}). Hier ist $\rho = h\lambda = 0{,}2 < 1$. Ausgehend von $u_0(t) \equiv 1$ erzeugt jede Integration genau ein neues Polynomglied: $u_m(t) = \sum_{j=0}^m (-\lambda t)^j/j!$. Die Fehlerabsch\"atzung aus der alternierenden Taylor-Reihe $\frac{(\lambda h)^{m+1}}{(m+1)!}$ und die Banachsche Kontraktionsschranke $\frac{\rho}{1-\rho}\norm{u_m - u_{m-1}}_\infty$ garantieren beide eine gleichm\"a{\ss}ige Schranke auf dem \emph{ganzen} Intervall $[0, h]$: Bei $m = 4$ verfehlt der Randfehler $2{,}580\cdot 10^{-6}$ noch das Budget; erst bei $m = 5$ liegt der reale Fehler $8{,}641\cdot 10^{-8}$ ebenso wie die Taylor-Schranke $8{,}889\cdot 10^{-8}$ und die Banach-Schranke $6{,}667\cdot 10^{-7}$ sicher unter $10^{-6}$.
 
-Zur praktischen Kontrolle einer Ordnungsreduktion auf Fehler in der Zustandssortierung eignet sich die Kaskade dritter Ordnung $q^{(3)} + 3\tddot{q} + 3\tdot{q} + q = 0$ mit $q(0) = \tdot{q}(0) = 0$, $\tddot{q}(0) = 2$: Sie besitzt die analytische Pr\"ufl\"osung $q(t) = t^2 e^{-t}$, sodass der Zustandsvektor $\statevec{x} = (q, \tdot{q}, \tddot{q})\transpose$ bei $t = 1$ exakt $\statevec{x}(1) = e^{-1}(1, 1, -1)\transpose$ erf\"ullt und jeden vertauschten Zustandsindex sofort entlarvt.
+Zur praktischen Kontrolle einer Ordnungsreduktion auf Fehler in der Zustandssortierung eignet sich die lineare Kaskade dritter Ordnung $q^{(3)} + 3\tddot{q} + 3\tdot{q} + q = 0$ mit $q(0) = \tdot{q}(0) = 0$, $\tddot{q}(0) = 2$: Ihr charakteristisches Polynom $\lambda^3 + 3\lambda^2 + 3\lambda + 1 = (\lambda + 1)^3 = 0$ besitzt die dreifache Wurzel $\lambda = -1$, sodass die allgemeine L\"osung $q(t) = (c_0 + c_1 t + c_2 t^2)e^{-t}$ lautet. Aus $q(0) = c_0 = 0$, $\tdot{q}(0) = c_1 = 0$ und $\tddot{q}(0) = 2c_2 = 2$ folgt eindeutig $c_2 = 1$, also $q(t) = t^2 e^{-t}$. Durch Ableiten entstehen $\tdot{q}(t) = (2t - t^2)e^{-t}$ und $\tddot{q}(t) = (2 - 4t + t^2)e^{-t}$, sodass der Zustandsvektor $\statevec{x} = (q, \tdot{q}, \tddot{q})\transpose$ bei $t = 1$ exakt $\statevec{x}(1) = e^{-1}(1, 1, -1)\transpose$ erf\"ullt und jeden vertauschten Zustandsindex sofort entlarvt.
 
 Existiert die L\"osung f\"ur ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})$ eindeutig, definiert sie eine einparametrige Familie von Abbildungen, den \textbf{Phasenfluss} $\Phi_t(\statevec{y}_0) = \statevec{y}(t)$, mit der Gruppeneigenschaft $\Phi_{t+s}(\statevec{y}_0) = \Phi_t(\Phi_s(\statevec{y}_0))$ und $\Phi_0(\statevec{y}_0) = \statevec{y}_0$. Aufgrund der Eindeutigkeit k\"onnen sich zwei verschiedene Trajektorien eines autonomen Lipschitz-Systems im Phasenraum niemals schneiden.
 
@@ -123,19 +123,19 @@ Existiert die L\"osung f\"ur ein autonomes System $\tdot{\statevec{y}} = \statev
 
 Ein Zustand $\statevec{y}^\ast \in \Statespace$ hei{\ss}t \textbf{Gleichgewichtspunkt} (Ruhelage) eines autonomen Systems $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})$, wenn dort das Vektorfeld verschwindet: $\statevec{f}(\statevec{y}^\ast) = \zero$. Um das Verhalten kleiner St\"orungen $\delta\statevec{y}(t) = \statevec{y}(t) - \statevec{y}^\ast$ zu verstehen, entwickeln wir $\statevec{f}$ um $\statevec{y}^\ast$ nach Taylor:
 \begin{equation}
-  \tdot{\delta\statevec{y}} = \statevec{f}(\statevec{y}^\ast + \delta\statevec{y})
+  \delta\tdot{\statevec{y}} = \statevec{f}(\statevec{y}^\ast + \delta\statevec{y})
   = \underbrace{\statevec{f}(\statevec{y}^\ast)}_{=\zero} + \jac(\statevec{y}^\ast)\,\delta\statevec{y} + \bigO\bigl(\norm{\delta\statevec{y}}^2\bigr),
   \qquad
   \jac(\statevec{y}^\ast) = \left.\pderiv{\statevec{f}}{\statevec{y}}\right|_{\statevec{y}=\statevec{y}^\ast} \in \R^{d\times d}.
   \label{eq:I_4_linearisierung}
 \end{equation}
-Vernachl\"assigt man die quadratischen Restterme, erh\"alt man das lineare System $\tdot{\statevec{z}} = \mat{A}\statevec{z}$ mit $\mat{A} = \jac(\statevec{y}^\ast)$. Seine allgemeine L\"osung l\"asst sich mithilfe der \textbf{Matrixexponentialfunktion} $e^{t\mat{A}} = \sum_{k=0}^\infty \frac{t^k \mat{A}^k}{k!}$ schreiben als $\statevec{z}(t) = e^{t\mat{A}}\statevec{z}_0$. Besitzt $\mat{A}$ eine Basis aus Eigenvektoren $\mat{A}\statevec{v}_i = \lambda_i \statevec{v}_i$, so zerf\"allt jede L\"osung explizit in einzelne \textbf{Moden}:
+Vernachl\"assigt man die quadratischen Restterme, erh\"alt man das lineare System $\tdot{\statevec{z}} = \mat{A}\statevec{z}$ mit $\mat{A} = \jac(\statevec{y}^\ast)$. Seine allgemeine L\"osung l\"asst sich mithilfe der \textbf{Matrixexponentialfunktion} $e^{t\mat{A}} = \sum_{k=0}^\infty \frac{t^k \mat{A}^k}{k!}$ schreiben als $\statevec{z}(t) = e^{t\mat{A}}\statevec{z}_0$: Gliedweises Differenzieren der konvergenten Potenzreihe liefert unmittelbar $\dderiv{}{t}(e^{t\mat{A}}) = \sum_{k=1}^\infty \frac{t^{k-1}\mat{A}^k}{(k-1)!} = \mat{A}e^{t\mat{A}}$, also $\tdot{\statevec{z}}(t) = \mat{A}\statevec{z}(t)$ und $\statevec{z}(0) = \eye\statevec{z}_0 = \statevec{z}_0$. Besitzt $\mat{A}$ eine Basis aus Eigenvektoren $\mat{A}\statevec{v}_i = \lambda_i \statevec{v}_i$, so gilt $\mat{A}^k \statevec{v}_i = \lambda_i^k \statevec{v}_i$ und damit $e^{t\mat{A}}\statevec{v}_i = \sum_{k=0}^\infty \frac{(t\lambda_i)^k}{k!}\statevec{v}_i = e^{\lambda_i t}\statevec{v}_i$. Jede L\"osung zerf\"allt somit explizit in einzelne \textbf{Moden}:
 \begin{equation}
   \statevec{z}(t) = \sum_{i=1}^d c_i\,e^{\lambda_i t}\,\statevec{v}_i,
   \qquad \statevec{z}_0 = \sum_{i=1}^d c_i\,\statevec{v}_i.
   \label{eq:I_4_moden}
 \end{equation}
-Bei komplex konjugierten Eigenwerten $\lambda = \alpha \pm \mathrm{i}\beta$ gilt nach der Eulerschen Formel $e^{(\alpha + \mathrm{i}\beta)t} = e^{\alpha t}(\cos\beta t + \mathrm{i}\sin\beta t)$: Der Realteil $\alpha = \operatorname{Re}(\lambda)$ steuert Anwachsen ($\alpha > 0$) oder Abklingen ($\alpha < 0$), der Imagin\"arteil $\beta = \operatorname{Im}(\lambda)$ die Kreisfrequenz der Schwingung.
+Fehlen bei mehrfachen Eigenwerten gen\"ugend linear unabh\"angige Eigenvektoren (defektive Matrix / Jordan-Block der Gr\"o{\ss}e $m$, genau wie beim dreifachen Eigenwert $\lambda = -1$ der Kaskade oben), treten zus\"atzliche Faktoren $t^k e^{\lambda t}$ ($0 \le k < m$) auf. Bei komplex konjugierten Eigenwerten $\lambda_{1,2} = \alpha \pm \mathrm{i}\beta$ mit $\statevec{v}_{1,2} = \statevec{u} \pm \mathrm{i}\statevec{w}$ liefert die Eulersche Formel $e^{(\alpha + \mathrm{i}\beta)t}(\statevec{u} + \mathrm{i}\statevec{w}) = e^{\alpha t}\bigl[(\statevec{u}\cos\beta t - \statevec{w}\sin\beta t) + \mathrm{i}(\statevec{u}\sin\beta t + \statevec{w}\cos\beta t)\bigr]$: Real- und Imagin\"arteil bilden zwei reelle L\"osungen, die in der Ebene genau dann spiralf\"ormig nach innen ($\alpha < 0$), auf geschlossenen Ellipsen ($\alpha = 0$) oder spiralf\"ormig nach au{\ss}en ($\alpha > 0$) laufen, w\"ahrend $\beta = \operatorname{Im}(\lambda)$ die Umlaufkreisfrequenz festlegt.
 
 F\"ur zweidimensionale Systeme ($d = 2$) ergibt sich das charakteristische Polynom unmittelbar aus der Spur $\tau = \operatorname{tr}(\mat{A}) = a_{11} + a_{22} = \lambda_1 + \lambda_2$ und der Determinante $\Delta = \det(\mat{A}) = a_{11}a_{22} - a_{12}a_{21} = \lambda_1 \lambda_2$:
 \begin{equation}
@@ -148,46 +148,109 @@ Daraus liest man die lokale Geometrie um $\statevec{y}^\ast$ direkt ab (\tabref{
 
 \begin{table}[htbp]
   \centering
-  \caption{Vollst\"andige Klassifikation ebener linearer Gleichgewichte nach Spur $\tau$, Determinante $\Delta$ und Diskriminante $D_{\mathrm{char}} = \tau^2 - 4\Delta$.}
+  \caption{Ausgew\"ahlte Typen ebener linearer Gleichgewichte nach Spur $\tau$, Determinante $\Delta$ und Diskriminante $D_{\mathrm{char}} = \tau^2 - 4\Delta$ (inklusive der Grenzf\"alle $\tau^2 = 4\Delta$ und $\Delta = 0$).}
   \label{tab:I_4_klassifikation}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}lXXX@{}}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Bedingung} & \textbf{Eigenwerte} & \textbf{Typ} & \textbf{Stabilit\"at} \\
     \midrule
     $\Delta < 0$ & reell, $\lambda_1 > 0 > \lambda_2$ & Sattelpunkt & instabil \\
     $\Delta > 0,\; \tau < 0,\; \tau^2 > 4\Delta$ & reell, $\lambda_1 < \lambda_2 < 0$ & stabiler Knoten & asymptotisch stabil \\
     $\Delta > 0,\; \tau > 0,\; \tau^2 > 4\Delta$ & reell, $0 < \lambda_2 < \lambda_1$ & instabiler Knoten & instabil \\
+    $\Delta > 0,\; \tau^2 = 4\Delta,\; \tau \neq 0$ & reell, doppelt ($\lambda = \tau/2$) & entarteter Knoten & stabil ($\tau < 0$) / instabil ($\tau > 0$) \\
     $\Delta > 0,\; \tau < 0,\; \tau^2 < 4\Delta$ & komplex, $\operatorname{Re}(\lambda) < 0$ & stabiler Strudel & asymptotisch stabil \\
     $\Delta > 0,\; \tau > 0,\; \tau^2 < 4\Delta$ & komplex, $\operatorname{Re}(\lambda) > 0$ & instabiler Strudel & instabil \\
     $\Delta > 0,\; \tau = 0$ & rein imagin\"ar $\pm\mathrm{i}\sqrt{\Delta}$ & Zentrum (nicht-hyperbolisch) & stabil (linear) \\
+    $\Delta = 0$ & mind.\ ein $\lambda_i = 0$ & nicht-hyperbolischer Grenzfall & instabil ($\tau > 0$) / nichtlinear pr\"ufen \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Nach dem Satz von Hartman--Grobman \"ubertr\"agt sich das Phasenportr\"at der Linearisierung in einer kleinen Umgebung genau dann topologisch auf das nichtlineare System, wenn $\statevec{y}^\ast$ \textbf{hyperbolisch} ist, d.\,h.\ alle Eigenwerte $\operatorname{Re}(\lambda_i) \neq 0$ erf\"ullen. Am nicht-hyperbolischen Zentrum ($\operatorname{Re}(\lambda) = 0$) k\"onnen bereits winzige nichtlineare Terme ein Zentrum in eine schwach abklingende oder aufschaukelnde Spirale verwandeln.
+Nach dem Satz von Hartman--Grobman \"ubertr\"agt sich das Phasenportr\"at der Linearisierung in einer kleinen Umgebung topologisch auf das nichtlineare System, wenn $\statevec{y}^\ast$ \textbf{hyperbolisch} ist, d.\,h.\ alle Eigenwerte $\operatorname{Re}(\lambda_i) \neq 0$ erf\"ullen. Am nicht-hyperbolischen Zentrum ($\operatorname{Re}(\lambda) = 0$) k\"onnen bereits winzige nichtlineare Terme ein Zentrum in eine schwach abklingende oder aufschaukelnde Spirale verwandeln.
 
 \subsection{Stabilit\"at nach Ljapunow und ged\"ampfte Schwingungsperiode}
 \label{subsec:I_4_ljapunow}
 
-Eine Ruhelage $\statevec{y}^\ast$ hei{\ss}t \textbf{stabil im Sinne von Ljapunow}, wenn zu jedem $\varepsilon > 0$ ein $\delta > 0$ existiert, sodass $\norm{\statevec{y}_0 - \statevec{y}^\ast} < \delta \implies \norm{\statevec{y}(t) - \statevec{y}^\ast} < \varepsilon$ f\"ur alle $t \ge 0$; gilt zus\"atzlich $\lim_{t\to\infty} \statevec{y}(t) = \statevec{y}^\ast$, hei{\ss}t sie \textbf{asymptotisch stabil}. F\"ur den unged\"ampften Federwagen ($m\tddot{q} + kq = 0$) liefert die positiv definite Energiefunktion $V(q, v) = \tfrac{1}{2}(m v^2 + k q^2)$ wegen $\tdot{V} = 0$ sofort Ljapunow-Stabilit\"at (geschlossene Ellipsen). Bei positiver D\"ampfung ($c > 0$) gilt $\tdot{V} = -c v^2 \le 0$ und die Eigenwerte von $ms^2 + cs + k = 0$ haben strikt negative Realteile --- die Ruhelage ist asymptotisch stabil. F\"ur das ged\"ampfte lineare Pendel $\tddot{\varphi} + 2\gamma\tdot{\varphi} + \angfreq_0^2\varphi = 0$ ($0 < \gamma < \angfreq_0$) verl\"angert sich der Abstand gleichgerichteter Nulldurchg\"ange auf $T = \frac{2\pi}{\sqrt{\angfreq_0^2 - \gamma^2}}$, w\"ahrend zwei aufeinanderfolgende Amplitudenspitzen um den Faktor $e^{-\gamma T}$ abnehmen.
+Eine Ruhelage $\statevec{y}^\ast$ hei{\ss}t \textbf{stabil im Sinne von Ljapunow}, wenn zu jedem Zielradius $\varepsilon > 0$ ein Startradius $\delta > 0$ existiert, sodass $\norm{\statevec{y}_0 - \statevec{y}^\ast} < \delta \implies \norm{\statevec{y}(t) - \statevec{y}^\ast} < \varepsilon$ f\"ur alle $t \ge 0$ gilt; strebt zus\"atzlich jede nahe Bahn f\"ur $t \to \infty$ gegen $\statevec{y}^\ast$, hei{\ss}t die Ruhelage \textbf{asymptotisch stabil}. Um Stabilit\"at ohne explizite L\"osung der Differentialgleichung nachzuweisen, dient der \textbf{Satz von Ljapunow (direkte Methode)}: Existiert auf einer Umgebung $U$ von $\statevec{y}^\ast$ eine stetig differenzierbare Funktion $V : U \to \R$ mit $V(\statevec{y}^\ast) = 0$ und $V(\statevec{y}) > 0$ f\"ur $\statevec{y} \neq \statevec{y}^\ast$ (positiv definit), deren Orbitalableitung $\tdot{V}(\statevec{y}) = \nabla V(\statevec{y})\transpose \statevec{f}(\statevec{y}) \le 0$ erf\"ullt, so ist $\statevec{y}^\ast$ stabil --- geometrisch bilden die Niveaumengen $V(\statevec{y}) = c$ geschlossene Schalen um $\statevec{y}^\ast$, die eine Trajektorie wegen $\tdot{V} \le 0$ niemals nach au{\ss}en durchsto{\ss}en kann. Gilt sogar $\tdot{V}(\statevec{y}) < 0$ f\"ur $\statevec{y} \neq \statevec{y}^\ast$ (oder enth\"alt die Menge $\{\tdot{V} = 0\}$ au{\ss}er $\statevec{y}^\ast$ keine ganze Trajektorie, Invarianzprinzip von LaSalle), ist $\statevec{y}^\ast$ asymptotisch stabil.
+
+F\"ur den unged\"ampften Federwagen ($m\tddot{q} + kq = 0$) liefert die Energiefunktion $V(q, v) = \tfrac{1}{2}(m v^2 + k q^2)$ wegen $\tdot{V} = 0$ sofort Ljapunow-Stabilit\"at (geschlossene Ellipsen). Bei positiver D\"ampfung ($c > 0$) gilt $\tdot{V} = -c v^2 \le 0$ (nur auf $v \equiv 0$ kann $\tdot{V} = 0$ dauerhaft bleiben, was $\tdot{v} = -kq/m = 0 \implies q \equiv 0$ erzwingt); zugleich haben die Eigenwerte von $ms^2 + cs + k = 0$ strikt negative Realteile --- die Ruhelage ist asymptotisch stabil.
+
+F\"ur das ged\"ampfte lineare Pendel $\tddot{\varphi} + 2\gamma\tdot{\varphi} + \angfreq_0^2\varphi = 0$ im Schwingfall ($0 < \gamma < \angfreq_0$) liefert der Exponentialansatz die charakteristische Gleichung $\lambda^2 + 2\gamma\lambda + \angfreq_0^2 = 0$, also das konjugiert komplexe Paar
+\[
+  \lambda_{1,2} = -\gamma \pm \mathrm{i}\,\angfreq_{\mathrm{d}},
+  \qquad \angfreq_{\mathrm{d}} := \sqrt{\angfreq_0^2 - \gamma^2} < \angfreq_0.
+\]
+Die reelle allgemeine L\"osung lautet $\varphi(t) = A\,e^{-\gamma t}\cos(\angfreq_{\mathrm{d}} t - \phi_0)$. Da $\cos(\angfreq_{\mathrm{d}} t - \phi_0)$ nach jeder Vermehrung des Arguments um $2\pi$ exakt dasselbe Vorzeichen und dieselbe Phase annimmt, verl\"angert sich der Abstand zweier gleichgerichteter Nulldurchg\"ange von $2\pi/\angfreq_0$ auf die ged\"ampfte Quasiperiode
+\[
+  T = \frac{2\pi}{\angfreq_{\mathrm{d}}} = \frac{2\pi}{\sqrt{\angfreq_0^2 - \gamma^2}}.
+\]
+Zugleich nimmt die Spitzenamplitude zwischen zwei um $T$ getrennten gleichphasigen Maxima um den Faktor $\varphi(t + T)/\varphi(t) = e^{-\gamma T} < 1$ ab (logarithmisches Dekrement $\Lambda = \gamma T$).
+
+\subsection{Zustandsraum und Linearisierung des Br\"uckenkrans (Leitbeispiel LB-05)}
+\label{subsec:I_4_c13_zustandsraum}
+
+Als f\"unfdimensionales Anwendungsbeispiel f\"uhren wir die in \abschnref{subsec:I_2_c13_kran} hergeleiteten Euler--Lagrange-Gleichungen~\eqref{eq:I_2_c13_ode} samt Antriebsverz\"ogerung~\eqref{eq:I_2_c13_actuator} nach \satzref{satz:I_4_ordnungsreduktion} in die Zustandsraumform erster Ordnung \"uber. Mit dem Zustandsvektor $\statevec{x} = (x_c,\; \dot{x}_c,\; \alpha,\; \dot{\alpha},\; f_c)\transpose \in \R^5$, dem Stellkraft-Sollwert $u = f_{c,\mathrm{soll}}$ und der Lastst\"orkraft $f_d$ gelten $\tdot{x}_1 = x_2$, $\tdot{x}_3 = x_4$, $\tdot{x}_5 = -4(x_5 - u)$ sowie die nichtlinearen Beschleunigungen~\eqref{eq:I_2_c13_xdd}--\eqref{eq:I_2_c13_add}.
+
+\textbf{Gleichgewichtsfamilie:} Setzen wir f\"ur den freien Kran ($u = 0$, $f_d = 0$) alle Zeitableitungen gleich null ($\tdot{\statevec{x}} = \zero$), erzwingen die erste, dritte und f\"unfte Komponente sofort $\dot{x}_c^\ast = 0$, $\dot{\alpha}^\ast = 0$ sowie $f_c^\ast = 0$. Aus~\eqref{eq:I_2_c13_add} folgt dann $\sin\alpha^\ast = 0$. Weil die waagerechte Katzenposition $x_c$ selbst in keiner einzigen rechten Seite vorkommt (Translationsinvarianz l\"angs der Br\"uckenschiene), existiert keine isolierte Punktlage, sondern eine einparametrige \textbf{Gleichgewichtsfamilie}:
+\begin{equation}
+  \statevec{x}^\ast(x_{c,0}) = (x_{c,0},\; 0,\; 0,\; 0,\; 0)\transpose, \qquad x_{c,0} \in \R,
+  \label{eq:I_4_c13_equilibria}
+\end{equation}
+bei frei w\"ahlbarer Ruheposition $x_{c,0}$ und herabh\"angender Last ($\alpha^\ast = 0$), daneben die instabile \"Uberkopf-Gleichgewichtsfamilie bei $\alpha^\ast = \pm\pi$. (Greift im geregelten Betrieb eine konstante Windlast $f_d \neq 0$ an, h\"alt eine Gegenkraft $u_{\mathrm{ss}} = -f_d$ die Katze bei $x_{c,0}$ im Gleichgewicht; aus dem Kr\"aftegleichgewicht an der Last $F_{\mathrm{Seil}}\sin\alpha_{\mathrm{ss}} = f_d$ und $F_{\mathrm{Seil}}\cos\alpha_{\mathrm{ss}} = m_l g$ --- bzw.\ aus $\tddot{\alpha} = 0$ in~\eqref{eq:I_2_c13_add} --- folgt auf dem h\"angenden Ast $-\pi/2 < \alpha_{\mathrm{ss}} < \pi/2$ exakt die Tangensbeziehung $\tan\alpha_{\mathrm{ss}} = f_d/(m_l g)$, also $\alpha_{\mathrm{ss}} = \arctan(f_d/(m_l g))$ auch f\"ur gro{\ss}e Lastst\"orungen, w\"ahrend f\"ur kleine Winkel $\alpha_{\mathrm{ss}} \approx \sin\alpha_{\mathrm{ss}} \approx f_d/(m_l g)$ gilt.)
+
+\textbf{Analytische Linearisierung um $\alpha = 0$, $\dot{\alpha} = 0$:} Um kleine Pendelwinkel ($\abs{\alpha} \ll 1$) zu analysieren, ersetzen wir in~\eqref{eq:I_2_c13_ode} $\sin\alpha = \alpha + \bigO(\alpha^3)$, $\cos\alpha = 1 + \bigO(\alpha^2)$, $\sin^2\alpha = \bigO(\alpha^2)$ sowie $\dot{\alpha}^2 = \bigO(2)$. Damit vereinfachen sich die Tr\"agheitsterme auf $M_{x_c}(0) = m_c$ und $M_\alpha(0) = r^2 m_c$, und die Jacobi-Matrix entlang der Ruhelage~\eqref{eq:I_4_c13_equilibria} liefert das lineare Zustandsraummodell $\tdot{\statevec{x}} = \mat{A}_c\statevec{x} + \mat{B}_c u + \mat{B}_{d,c} f_d$ (identisch zu \texttt{c13\_linear\_rhs} und dem Ausgangspunkt von \volref[Kapitel~III.11]{III}{ch:III_11}):
+\begin{equation}
+  \mat{A}_c = \begin{pmatrix}
+    0 & 1 & 0 & 0 & 0 \\
+    0 & -\frac{d_c}{m_c} & \frac{g m_l}{m_c} & 0 & \frac{1}{m_c} \\
+    0 & 0 & 0 & 1 & 0 \\
+    0 & \frac{d_c/m_c - d_l/m_l}{r} & -\frac{g(1 + m_l/m_c)}{r} & -\frac{d_l}{m_l} & -\frac{1}{r m_c} \\
+    0 & 0 & 0 & 0 & -4
+  \end{pmatrix}, \quad
+  \mat{B}_c = \begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \\ 4 \end{pmatrix}, \quad
+  \mat{B}_{d,c} = \begin{pmatrix} 0 \\ 0 \\ 0 \\ \frac{1}{r m_l} \\ 0 \end{pmatrix}.
+  \label{eq:I_4_c13_linear}
+\end{equation}
+F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\unit{kg}$, $r = 5{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$, $d_c = 0{,}5\unit{N\,s/m}$, $d_l = 0{,}001\unit{kg/s}$) nehmen die nichtverschwindenden Eintr\"age von $\mat{A}_c$ die konkreten Werte $a_{22} = -0{,}05\unit{s^{-1}}$, $a_{23} = +98{,}1\unit{m/s^2}$, $a_{25} = 0{,}1\unit{kg^{-1}}$, $a_{42} = +0{,}009998\unit{(m\,s)^{-1}}$, $a_{43} = -21{,}582\unit{s^{-2}}$, $a_{44} = -10^{-5}\unit{s^{-1}}$, $a_{45} = -0{,}02\unit{(kg\,m)^{-1}}$, $a_{55} = -4{,}0\unit{s^{-1}}$ sowie $b_{d,4} = 0{,}002\unit{(kg\,m)^{-1}}$ an.
+
+\textbf{Spektrale Zerlegung und Pendeleigenfrequenz:} Das charakteristische Polynom $\det(\lambda\eye_5 - \mat{A}_c) = 0$ spaltet sofort in physikalisch durchsichtige Moden auf:
+\begin{enumerate}
+  \item \emph{Starrk\"orper-Eigenwert $\lambda_1 = 0$:} Weil die erste Spalte von $\mat{A}_c$ vollst\"andig verschwindet, besitzt $\mat{A}_c$ den Eigenwert $\lambda_1 = 0$ zum Eigenvektor $\statevec{e}_1 = (1, 0, 0, 0, 0)\transpose$. Eine Verschiebung der Katze $x_c \mapsto x_c + \Delta x$ erf\"ahrt ohne Positionsregler keine r\"ucktreibende Kraft; daher ist die Ruhelage nicht hyperbolisch (\tabref{tab:I_4_klassifikation}), sondern entlang $x_c$ neutral.
+  \item \emph{Antriebspol $\lambda_5 = -4{,}0\unit{s^{-1}}$:} Die letzte Zeile von $\mat{A}_c$ entkoppelt dreieckig und liefert unmittelbar die Aktuator-Zeitkonstante $\tau_a = 1/4 = 0{,}25\unit{s}$.
+  \item \emph{Unged\"ampfte Schlingereigenfrequenz $\omega_{\mathrm{sway}}$:} Vernachl\"assigen wir zun\"achst die Reibungen ($d_c = 0$, $d_l = 0$) und setzen $f_c = 0$, reduziert sich der mittlere $3\times 3$-Block $(\dot{x}_c, \alpha, \dot{\alpha})$ auf das charakteristische Polynom $\lambda\bigl(\lambda^2 + \frac{g}{r}(1 + \frac{m_l}{m_c})\bigr) = 0$. Die rein imagin\"aren Eigenwerte $\lambda_{3,4} = \pm\mathrm{i}\,\omega_{\mathrm{sway}}$ bestimmen die Kreisfrequenz und Periodendauer des freien Katze-Last-Systems:
+  \begin{equation}
+    \begin{aligned}
+      \omega_{\mathrm{sway}} &= \sqrt{\frac{g}{r}\left(1 + \frac{m_l}{m_c}\right)}
+      = \sqrt{\frac{9{,}81\unit{m/s^2}}{5{,}0\unit{m}}\cdot\left(1 + \frac{100{,}0\unit{kg}}{10{,}0\unit{kg}}\right)} \\
+      &= \sqrt{21{,}582}\unit{rad/s} \approx 4{,}6456\unit{rad/s},
+    \end{aligned}
+    \label{eq:I_4_c13_omega}
+  \end{equation}
+  mit Periodendauer $T_{\mathrm{sway}} = 2\pi/\omega_{\mathrm{sway}} \approx 1{,}3525\unit{s}$. Man beachte den starken Massenfaktor $\sqrt{1 + m_l/m_c} = \sqrt{11} \approx 3{,}3166$ gegen\"uber einem fest aufgeh\"angten Pendel gleicher L\"ange ($\sqrt{g/r} \approx 1{,}4007\unit{rad/s}$): Da die zehnmal leichtere Laufkatze auf der Schiene frei mitausweichen kann, schwingen Katze und Last gegenphasig um ihren gemeinsamen Schwerpunkt --- mehr als dreimal so schnell!
+  \item \emph{Einfluss der realen D\"ampfung:} Mit $d_c = 0{,}5\unit{N\,s/m}$ und $d_l = 0{,}001\unit{kg/s}$ spaltet das vollst\"andige Spektrum von $\mat{A}_c$ auf in $\lambda_1 = 0$, eine sehr langsame Abklingmode der gemeinsamen Starrk\"orpertranslation $\lambda_2 \approx -0{,}004555\unit{s^{-1}}$ (n\"aherungsweise $-(d_c+d_l)/(m_c+m_l) = -0{,}501/110$), das schwach ged\"ampfte Schwingungspaar $\lambda_{3,4} \approx (-0{,}02273 \pm 4{,}64557\,\mathrm{i})\unit{s^{-1}}$ sowie $\lambda_5 = -4{,}0\unit{s^{-1}}$.
+\end{enumerate}
 
 \section{Geometrische Intuition: Phasenportr\"ats und Richtungsfelder}
 \label{sec:I_4_geometrie}
 
+\bookfigure[0.96]{../../figures/band1/fig_I_04_picard_contraction_v11.pdf}{Picard--Lindel\"of-Kontraktion und Eindeutigkeitsgrenze (\kapref{ch:I_4}). \textbf{A:}~Folge der Picard-Iterierten $u_0(t), u_1(t), u_2(t)$ und exakte L\"osung an $\tdot{u} = -\lambda u$ ($\lambda = 2\unit{s^{-1}}$) auf $[0, 0{,}4\unit{s}]$ mit Kontraktionsfaktor $\rho = h\lambda = 0{,}8 < 1$ gem\"a{\ss} Lipschitz-Schranke \glref{eq:I_4_lipschitz}. \textbf{B:}~Nicht-eindeutiges Gegenbeispiel $\tdot{y} = 2\sqrt{\abs{y}}$ ab $y(0) = 0$ (Verletzung der Lipschitz-Stetigkeit an $y = 0$ erlaubt beliebig sp\"ates Abzweigen auf die quadratische L\"osungsfamilie).}{fig:I_04_picard_v11}
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_04_state_space_phase.pdf}
-  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung (Niveau~C). \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
+  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$, Auslenkung $q$ $[\mathrm{m}]$ gegen Geschwindigkeit $v$ $[\mathrm{m/s}]$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
   \label{fig:I_04}
 \end{figure}
 
 \abbref{fig:I_04} illustriert die geometrische Bedeutung der Spektralklassifikation aus \tabref{tab:I_4_klassifikation}. In Teilbild~A entscheidet allein die D\"ampfungskonstante $c$ dar\"uber, ob die Trajektorie im Phasenraum als Strudel um $(0,0)$ einspiralt ($c=0{,}8$, komplexe Eigenwerte) oder ohne jedes \"Uberschwingen entlang der langsamen Eigenrichtung in den Ursprung gleitet ($c=10$, reelle negative Eigenwerte). Teilbild~B zeigt das vollst\"andige globale Phasenportr\"at des mathematischen Pendels (LB-04): Um $(0,0)$ liegen geschlossene Librationsorbits; bei $\varphi = \pm 180^\circ$ trennen die von den Sattelpunkten ausgehenden Separatrix-Kurven die Schwingungen von den durchlaufenden Rotationen. Teilbild~C belegt quantitativ, warum die Linearisierung nur lokal tr\"agt: W\"ahrend der Fehler bei $\varphi_0 = 10^\circ$ \"uber $6\unit{s}$ unter einem Grad bleibt, w\"achst er bei $\varphi_0 = 45^\circ$ und erst recht bei $120^\circ$ schnell auf zweistellige Gradbetr\"age an.
 
+\FloatBarrier
+\needspace{5\baselineskip}
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_4_handrechnung}
 
-\begin{rechenbeispiel}[Gleichgewichte und Eigenwerte des ged\"ampften Pendels (Niveau~D)]
+\begin{rechenbeispiel}[Gleichgewichte und Eigenwerte des ged\"ampften Pendels]
 \label{bsp:I_4_pendel}
 Betrachten wir das ged\"ampfte mathematische Pendel aus \glref{eq:I_2_pendel_winkel} mit $g = 9{,}81\unit{m/s^2}$, $\ell = 1{,}0\unit{m}$ und spezifischer D\"ampfung $\gamma = d/m = 1{,}0\unit{s^{-1}}$:
 \[
@@ -240,34 +303,37 @@ Hier folgen zwei reelle Eigenwerte mit verschiedenem Vorzeichen:
   \lambda_{1,2} = -0{,}5 \pm \sqrt{0{,}25 + 9{,}81} = -0{,}5 \pm \sqrt{10{,}06}
   \implies \lambda_1 \approx +2{,}6718\unit{s^{-1}}, \quad \lambda_2 \approx -3{,}6718\unit{s^{-1}}.
 \]
-Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvektor zur instabilen Richtung $\lambda_1$ erf\"ullt $y_2 = \lambda_1 y_1$, zeigt also $\statevec{v}_1 = (1,\; 2{,}6718)\transpose$.
+Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvektor zur instabilen Richtung $\lambda_1$ erf\"ullt $y_2 = \lambda_1 y_1$, also ist beispielsweise $\statevec{v}_1 = (1,\; 2{,}6718)\transpose$.
 \end{rechenbeispiel}
 
 \section{Algorithmik: Zustandsreduktion und Spektralklassifikation}
 \label{sec:I_4_algorithmik}
 
-\begin{algorithmus}[Zustandsreduktion und Gleichgewichtsanalyse (Niveau~E)]
+\begin{algorithmus}[Zustandsreduktion und Gleichgewichtsanalyse]
 \label{alg:I_4_zustandsraum}
 \textbf{Eingabe:} Skalar- oder Vektorgleichung $q^{(r)} = G(t, q, \dots, q^{(r-1)})$, Sch\"atzwert $\statevec{y}_{\mathrm{guess}}$, St\"orung $h_{\mathrm{FD}} \approx 1{,}5\cdot 10^{-8}$.\\
 \textbf{Ausgabe:} Zustands-RHS $\statevec{f}(t,\statevec{y})$, Gleichgewicht $\statevec{y}^\ast$, Jacobi-Matrix $\jac$ und Stabilit\"atstyp.
 \begin{enumerate}
   \item \textbf{Ordnungsreduktion:} Ordne $\statevec{y} = (y_1,\dots,y_r)$ mit $y_j = q^{(j-1)}$ und liefere $\tdot{\statevec{y}} = (y_2,\dots,y_r, G(t, y_1,\dots,y_r))$.
-  \item \textbf{Gleichgewichtssuche (autonomes $\statevec{f}$):} Suche $\statevec{f}(\statevec{y}^\ast) = \zero$ mittels ged\"ampftem Newton-Verfahren $\statevec{y}^{(k+1)} = \statevec{y}^{(k)} - \jac(\statevec{y}^{(k)})\inv \statevec{f}(\statevec{y}^{(k)})$ bis $\norm{\statevec{f}(\statevec{y}^{(k)})}_\infty \le \mathrm{tol}$.
-  \item \textbf{Jacobi-Approximation:} Berechne Spalte $j$ durch zentrale Differenzen $\frac{\statevec{f}(\statevec{y}^\ast + h_{\mathrm{FD}}\statevec{e}_j) - \statevec{f}(\statevec{y}^\ast - h_{\mathrm{FD}}\statevec{e}_j)}{2h_{\mathrm{FD}}}$ (unter Beachtung der Rundungsgrenze aus \kapref{ch:I_3}) oder analytisch.
-  \item \textbf{Spektralklassifikation:} Bestimme Eigenwerte $\lambda_i$ von $\jac$ (f\"ur $d = 2$ direkt \"uber \glref{eq:I_4_spur_det}). Falls $\max_i \operatorname{Re}(\lambda_i) < 0$: asymptotisch stabil; falls $\exists i: \operatorname{Re}(\lambda_i) > 0$: instabil; falls $\max_i \operatorname{Re}(\lambda_i) = 0$: Grenzfall (nichtlinear pr\"ufen!).
+  \item \textbf{Gleichgewichtssuche (autonomes $\statevec{f}$):} Suche $\statevec{f}(\statevec{y}^\ast) = \zero$ mittels Newton-Verfahren $\statevec{y}^{(k+1)} = \statevec{y}^{(k)} - \jac(\statevec{y}^{(k)})\inv \statevec{f}(\statevec{y}^{(k)})$ bis $\norm{\statevec{f}(\statevec{y}^{(k)})}_\infty \le \mathrm{tol}$.
+  \item \textbf{Jacobi-Approximation:} Berechne Spalte $j$ durch zentrale Differenzen (unter Beachtung der Rundungsgrenze aus \kapref{ch:I_3}) oder analytisch:
+  \[
+    \jac_{:,j}(\statevec{y}^\ast) \approx \frac{\statevec{f}(\statevec{y}^\ast + h_{\mathrm{FD}}\statevec{e}_j) - \statevec{f}(\statevec{y}^\ast - h_{\mathrm{FD}}\statevec{e}_j)}{2h_{\mathrm{FD}}}.
+  \]
+  \item \textbf{Spektralklassifikation:} Bestimme Eigenwerte $\lambda_i$ von $\jac$ (f\"ur $d = 2$ direkt \"uber \glref{eq:I_4_spur_det}, f\"ur allgemeines $d > 2$ numerisch mittels Hessenberg-QR-Iteration). Falls $\max_i \operatorname{Re}(\lambda_i) < 0$: asymptotisch stabil; falls $\exists i: \operatorname{Re}(\lambda_i) > 0$: instabil; falls $\max_i \operatorname{Re}(\lambda_i) = 0$: Grenzfall (nichtlinear pr\"ufen!).
 \end{enumerate}
 \end{algorithmus}
 
 \section{Softwareumsetzung im Zustandsraum}
 \label{sec:I_4_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.4 (Niveau~F)]
-Die generische Python-Ordnungsreduktion inklusive Indextest steht in \texttt{labs/core\_bachelor/experiments/beispiele/ordnungsreduktion.py}. Das vollst\"andige nichtlineare und lineare Pendelmodell finden Sie in \texttt{argesim\_benchmarks/models/c07\_constrained\_pendulum.py}, und dynamische Gleichgewichtsuntersuchungen vertieft das Labor \texttt{labs/cp\_dynamik/}.
+\begin{laborbox}[Rechenlabor zu Kapitel~I.4]
+Die generische Python-Ordnungsreduktion inklusive Indextest steht in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{ordnungsreduktion.py}}. Das vollst\"andige nichtlineare und lineare Pendelmodell finden Sie in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c07\_constrained\_pendulum.py}}, und dynamische Gleichgewichtsuntersuchungen vertieft das Labor \texttt{\mbox{labs}/\allowbreak\mbox{cp\_dynamik}/}.
 \end{laborbox}
 
 Das folgende Python-Skript implementiert den Zustandsreduktor aus \satzref{satz:I_4_ordnungsreduktion}, berechnet die zentrale Differenzen-Jacobi-Matrix sowie die $2\times 2$-Klassifikation f\"ur \bspref{bsp:I_4_pendel} und vergleicht das nichtlineare Pendel mit seiner Linearisierung \"uber \texttt{solve\_c07}.
 
-\begin{lstlisting}[language=Python,caption={Zustandsreduktion, Jacobi-Klassifikation und Linearisierungsvergleich am Pendel.}]
+\begin{argesimlisting}[language=Python]{Zustandsreduktion, Jacobi-Klassifikation und Modellvergleich am Pendel.}
 import math
 from argesim_benchmarks.models.c07_constrained_pendulum import (
     C07Parameters,
@@ -302,8 +368,12 @@ def classify_2x2(jac: list[list[float]]) -> str:
     trace = jac[0][0] + jac[1][1]
     det = jac[0][0] * jac[1][1] - jac[0][1] * jac[1][0]
     disc = trace * trace - 4.0 * det
-    if det < 0.0:
+    if det < -1e-12:
         return "Sattelpunkt (instabil)"
+    if abs(det) <= 1e-12:
+        if trace > 1e-12:
+            return "Instabiler Grenzfall (nicht-hyperbolisch, lambda > 0)"
+        return "Nicht-hyperbolischer Grenzfall (det = 0)"
     if trace < 0.0:
         return "Stabiler Strudel" if disc < 0.0 else "Stabiler Knoten"
     if trace > 0.0:
@@ -333,7 +403,7 @@ if __name__ == "__main__":
         )
         diff = abs(res_nl.final_state[0] - res_lin.final_state[0])
         print(f"phi0={deg:4.1f} deg: |phi_nl(10) - phi_lin(10)| = {diff:.6e} rad")
-\end{lstlisting}
+\end{argesimlisting}
 
 \section{Experimentelle Verifikation: G\"ultigkeitsbereich der Linearisierung}
 \label{sec:I_4_experiment}
@@ -342,11 +412,12 @@ Um zu quantifizieren, bis zu welcher Auslenkung die lineare N\"aherung $\sin\var
 
 \begin{table}[htbp]
   \centering
+  \footnotesize\renewcommand{\arraystretch}{0.88}
   \caption{Divergenz zwischen nichtlinearem Pendel und Kleinwinkel-Linearisierung nach $\tend = 10{,}0\unit{s}$ (\texttt{solve\_c07}, $d = 0{,}2\unit{N\,s/m}$, $m = 1{,}02\unit{kg}$).}
   \label{tab:I_4_linearisierung}
   \begin{tabular}{@{}rrrr@{}}
     \toprule
-    \textbf{Startwinkel $\varphi_0$} & $\varphi_{\mathrm{nl}}(10\unit{s})$ [$\unit{rad}$] & $\varphi_{\mathrm{lin}}(10\unit{s})$ [$\unit{rad}$] & $\abs{\varphi_{\mathrm{nl}} - \varphi_{\mathrm{lin}}}$ [$\unit{rad}$] \\
+    \textbf{Startwinkel $\varphi_0$} & $\varphi_{\mathrm{nl}}(10\unit{s})$ $[\mathrm{rad}]$ & $\varphi_{\mathrm{lin}}(10\unit{s})$ $[\mathrm{rad}]$ & $\abs{\varphi_{\mathrm{nl}} - \varphi_{\mathrm{lin}}}$ $[\mathrm{rad}]$ \\
     \midrule
     $5^\circ$ ($0{,}08727\unit{rad}$) & $0{,}032391$ & $0{,}032427$ & $3{,}66\cdot 10^{-5}$ \\
     $30^\circ$ ($0{,}52360\unit{rad}$) & $0{,}181637$ & $0{,}194563$ & $1{,}29\cdot 10^{-2}$ \\
@@ -357,11 +428,15 @@ Um zu quantifizieren, bis zu welcher Auslenkung die lineare N\"aherung $\sin\var
 
 Bei $\varphi_0 = 5^\circ$ betr\"agt die Abweichung nach zehn Sekunden nur $0{,}002^\circ$ ($3{,}66\cdot 10^{-5}\unit{rad}$). Bei $30^\circ$ w\"achst der Fehler bereits auf $0{,}74^\circ$, und bei $90^\circ$ schwingt das nichtlineare Pendel durch die niedrigere Frequenz um nahezu eine halbe Schwingungsphase verschoben, sodass die beiden Modelle bei $t = 10\unit{s}$ sogar entgegengesetzte Vorzeichen aufweisen!
 
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\section}{0pt}{8pt}{3pt}%
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_4_abschluss}
 
 \begin{fehlerquelle}[Typische Fehlerquellen im Zustandsraum]
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0.5pt]
   \item \textbf{Verrutschter Index bei Ordnungsreduktion:} Vertauscht man in Python \texttt{state[0]} und \texttt{state[1]}, wird pl\"otzlich der Ort nach der falschen Komponente abgeleitet. Pr\"ufen Sie \texttt{rhs} stets gegen ein einfaches Testpolynom (wie in \texttt{ordnungsreduktion.py}).
   \item \textbf{Vertrauen auf Linearisierung fern vom Gleichgewicht:} Die Jacobi-Matrix $\jac(\statevec{y}^\ast)$ beschreibt nur infinitesimale St\"orungen um $\statevec{y}^\ast$ und \"ubersieht globale Effekte wie die Separatrix oder Frequenzverschiebung.
   \item \textbf{Fehlschluss bei $\operatorname{Re}(\lambda) = 0$:} An nicht-hyperbolischen Zentren kann die Linearisierung keine Entscheidung \"uber asymptotische Stabilit\"at oder Instabilit\"at des nichtlinearen Systems treffen.
@@ -373,7 +448,7 @@ Erf\"ullt ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0.5pt]
   \item Wie verwandelt man ein nichtautonomes System $\tdot{y} = -y + \cos(t)$ in ein autonomes System zweiter Dimension?
   \item Warum versagt der Eindeutigkeitsbeweis von Picard--Lindel\"of bei $\tdot{y} = 2\sqrt{\abs{y}}$, $y(0) = 0$?
   \item Weshalb k\"onnen sich zwei L\"osungskurven im Phasenraum $(q, v)$ eines autonomen Feder-Masse-D\"ampfers nicht schneiden, obwohl derselbe Ort $q = 0$ zweimal pro Periode durchlaufen wird?
@@ -382,7 +457,13 @@ Erf\"ullt ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})
 \subsection*{Zusammenfassung}
 Durch Ordnungsreduktion (\satzref{satz:I_4_ordnungsreduktion}) wird jede aufgel\"oste Differentialgleichung $r$-ter Ordnung zu einem universellen System erster Ordnung $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$. Der Satz von Picard--Lindel\"of (\satzref{satz:I_4_picard}) sichert unter Lipschitz-Stetigkeit lokale Existenz, Eindeutigkeit und Gr\"onwall-Abh\"angigkeit. Um Gleichgewichte offenbaren die Eigenwerte der Jacobi-Matrix (oder Spur und Determinante in 2D) das lokale Phasenportr\"at --- die Grundlage f\"ur alle expliziten und impliziten Zeitintegratoren ab \kapref{ch:I_5}.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.4 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.4]
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0.5pt}%
+\setlength{\medskipamount}{0.5pt}%
+\setlength{\abovedisplayskip}{2pt plus 0.5pt minus 0.5pt}%
+\setlength{\belowdisplayskip}{2pt plus 0.5pt minus 0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{Ordnungsreduktion dritter Ordnung und Picard-Kontraktion}
 \label{ex:I_4_1}
@@ -393,7 +474,7 @@ Durch Ordnungsreduktion (\satzref{satz:I_4_ordnungsreduktion}) wird jede aufgel\
 \loesungsverweis{sol:I_4_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Gleichgewichte und Phasenportr\"at eines nichtlinearen Oszillators}
+\begin{aufgabe}[Transfer]{Gleichgewichte und Phasenportr\"at eines nichtlinearen \mbox{Oszillators}}
 \label{ex:I_4_2}
 Gegeben sei das ged\"ampfte Duffing-System (weiche Feder)
 \[
@@ -407,7 +488,7 @@ Gegeben sei das ged\"ampfte Duffing-System (weiche Feder)
 \loesungsverweis{sol:I_4_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Grenzen der Linearisierung am nicht-hyperbolischen Zentrum}
+\begin{aufgabe}[Forschung]{Grenzen der Linearisierung am nicht-hyperbolischen \mbox{Zentrum}}
 \label{ex:I_4_3}
 Betrachten Sie das nichtlineare System in der Ebene:
 \[
@@ -421,6 +502,7 @@ Betrachten Sie das nichtlineare System in der Ebene:
 \loesungsverweis{sol:I_4_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Picard-Fehlerabsch\"atzung und singul\"are Zweige}
 \label{ex:I_4_4}
 \begin{enumerate}[label=\alph*)]
@@ -429,5 +511,6 @@ Betrachten Sie das nichtlineare System in der Ebene:
 \end{enumerate}
 \loesungsverweis{sol:I_4_4}
 \end{aufgabe}
+\end{samepage}
 
-\end{uebungsblock}
+\end{uebungsblock}}%

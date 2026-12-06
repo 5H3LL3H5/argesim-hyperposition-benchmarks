@@ -3,10 +3,10 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Von physikalischen Ph\"anomenen zu mathematischen Modellen}
+\chapter[Von Ph\"anomenen zu Modellen]{Von physikalischen Ph\"anomenen zu mathematischen Modellen}
 \label{ch:I_2}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 Ein schwingender Federwagen, ein elektrischer RC-Schaltkreis, eine chemische Reaktionskette und ein beheizter K\"orper erscheinen auf den ersten Blick als v\"ollig verschiedene Welten. \textbf{Welches gemeinsame Bilanzprinzip verbindet Mechanik, Elektrotechnik, Chemie und Thermodynamik --- und wie entstehen aus Erhaltungss\"atzen und konstitutiven Gesetzen abgeschlossene Zustandsgleichungen, die sich f\"ur alle Leitbeispiele einheitlich pr\"ufen lassen?}
 \end{leitfrage}
 
@@ -65,7 +65,7 @@ Der innere Energieaustauschterm $kqv$ zwischen Feder und Masse hebt sich exakt h
 \subsection{Elektrischer RC-Kreis als Br\"ucke zu DAEs (Leitbeispiel LB-02)}
 \label{subsec:I_2_lb02}
 
-In der Elektrotechnik \"ubernimmt die elektrische Ladung $Q_{\mathrm{el}}$ die Rolle der Bilanzgr\"o{\ss}e. Eine ideale Spannungsquelle mit Quellspannung $\Usrc(t)$ l\"adt \"uber einen ohmschen Widerstand $\Rres > 0$ einen Kondensator der Kapazit\"at $\Ccap > 0$. Der Strom $i(t)$ wird positiv vom Pluspol der Quelle durch $\Rres$ zur oberen Platte des Kondensators gez\"ahlt; $u(t)$ ist die Kondensatorspannung gegen das Bezugspotential $0\unit{V}$.
+In der Elektrotechnik \"ubernimmt die elektrische Ladung $Q_{\mathrm{el}}$ die Rolle der Bilanzgr\"o{\ss}e. Eine ideale Spannungsquelle mit Quellspannung $\Usrc(t)$ l\"adt \"uber einen ohmschen Widerstand \mbox{$\Rres > 0$} einen Kondensator der Kapazit\"at $\Ccap > 0$. Der Strom $i(t)$ wird positiv vom Pluspol der Quelle durch $\Rres$ zur oberen Platte des Kondensators gez\"ahlt; $u(t)$ ist die Kondensatorspannung gegen das Bezugspotential $0\unit{V}$.
 
 Die Ladungsbilanz am Kondensator lautet $\tdot{Q}_{\mathrm{el}} = i$. Zusammen mit dem konstitutiven Kondensatorgesetz $Q_{\mathrm{el}} = \Ccap u$ folgt die Differentialgleichung
 \begin{equation}
@@ -142,7 +142,7 @@ F\"ur ein r\"aumlich konzentriertes thermisches Bauteil mit W\"armekapazit\"at $
   C_{\mathrm{th}}\tdot{\Ttemp} = P_{\mathrm{zu}}(t) - \frac{\Ttemp - \Ttemp_{\mathrm{Umg}}}{R_{\mathrm{th}}}.
   \label{eq:I_2_waerme_bilanz}
 \end{equation}
-F\"ur das mechanische Pendel (LB-04, Grundlage von ARGESIM~C07) mit Punktmasse $m$ an einer masselosen Stange der L\"ange $\ell$ und Winkel $\varphi$ gegen die abw\"arts gerichtete Vertikale liefert die Drehimpulsbilanz um den Aufh\"angepunkt das Drehmomentengleichgewicht
+F\"ur das mechanische Pendel (LB-04, Grundlage von ARGESIM~C07) betrachten wir eine Punktmasse $m$ an einer masselosen Stange der L\"ange $\ell$, die um einen festen Aufh\"angepunkt mit Winkel $\varphi$ gegen die abw\"arts gerichtete Vertikale schwingt. Das Massentr\"agheitsmoment einer Punktmasse im Abstand $\ell$ betr\"agt $J = m\ell^2$. Zerlegt man die abw\"arts wirkende Gewichtskraft $mg$ am Pendelk\"orper in die radiale Zugkomponente $mg\cos\varphi$ (vom Stab aufgenommen) und die r\"ucktreibende Tangentialkomponente $F_{\mathrm{tan}} = -mg\sin\varphi$, wirkt zusammen mit der tangentialen D\"ampfungskraft $-d(\ell\tdot{\varphi})$ am Hebelarm $\ell$ das Gesamtdrehmoment $M = \ell(-mg\sin\varphi - d\ell\tdot{\varphi})$. Die Drehimpulsbilanz $J\tddot{\varphi} = M$ liefert damit unmittelbar die Bewegungsgleichung
 \begin{equation}
   m\ell^2\tddot{\varphi} = -mg\ell\sin\varphi - d\ell^2\tdot{\varphi}
   \quad\Longleftrightarrow\quad
@@ -150,6 +150,58 @@ F\"ur das mechanische Pendel (LB-04, Grundlage von ARGESIM~C07) mit Punktmasse $
   \label{eq:I_2_pendel_winkel}
 \end{equation}
 Alternativ in kartesischen Koordinaten $\statevec{r} = (x, y)\transpose$ beschreibt man dieselbe Physik \"uber die Zwangsbedingung konstanter Stangenl\"ange $g(x,y) = x^2 + y^2 - \ell^2 = 0$ und eine Zwangskraft mit Lagrange-Multiplikator $\lambda$, was in \kapref{ch:I_8} auf ein klassisches DAE-Problem f\"uhrt.
+
+\subsection{Br\"uckenkran mit pendelnder Last: Euler--Lagrange-Modell (Leitbeispiel LB-05)}
+\label{subsec:I_2_c13_kran}
+
+Verbinden wir nun den horizontal bewegten Wagen (LB-01) mit dem schwingenden Pendel (LB-04), entsteht unser zentrales mechatronisches Leitbeispiel~LB-05: der Br\"uckenkran mit pendelnder Last nach dem ARGESIM-Benchmark~C13 (\texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c13\_\allowbreak crane.py}, Gesamt\"ubersicht in \volref[Kapitel~III.11]{III}{ch:III_11}). Eine motorisierte Laufkatze der Masse $m_c = 10{,}0\unit{kg}$ bewegt sich reibungsbehaftet entlang einer waagerechten Br\"uckenschiene (viskose Schienenreibung $d_c = 0{,}5\unit{N\,s/m}$, im Bremsfall $d_{c,\mathrm{Brake}} = 10^5\unit{N\,s/m}$). An der Katze h\"angt an einem starren, masselosen Seil konstanter L\"ange $r = 5{,}0\unit{m}$ eine Nutzlast der Masse $m_l = 100{,}0\unit{kg}$ unter der Erdbeschleunigung $g = 9{,}81\unit{m/s^2}$ mit Luft- bzw.\ Gelenkd\"ampfung $d_l = 0{,}001\unit{kg/s}$.
+
+\textbf{Systemskizze, Freischnitt und Koordinatenkonvention:} Wir legen den Ursprung in die Ruheposition der Laufkatze auf Schienenh\"ohe ($y = 0$). Die verallgemeinerten Koordinaten sind die horizontale Katzenposition $x_c(t)$ (in $\unit{m}$, positiv nach rechts) und der Seilausschlagwinkel $\alpha(t)$ (in $\unit{rad}$, gemessen im Gegenuhrzeigersinn von der abw\"arts gerichteten Vertikalen). Damit lautet die Lage der Last in der Ebene:
+\begin{equation}
+  x_l = x_c + r\sin\alpha, \qquad y_l = -r\cos\alpha.
+  \label{eq:I_2_c13_kinematik}
+\end{equation}
+Im Freischnitt greifen an der Laufkatze die horizontale Antriebskraft $f_c$ nach rechts, die Schienenreibung $-d_c\dot{x}_c$ nach links sowie die vom Seil auf die Katze \"ubertragene R\"uckstellkraft $(F_{\mathrm{Seil}}\sin\alpha,\; -F_{\mathrm{Seil}}\cos\alpha)\transpose$ an (mit Schienen-Normalkraft in vertikaler Richtung). An der Last wirken nach unten die Gewichtskraft $m_l g$, horizontal nach rechts die \"au{\ss}ere Wind- bzw.\ St\"orkraft $f_d(t)$, die geschwindigkeitsproportionale Lastd\"ampfung $-d_l(\dot{x}_l, \dot{y}_l)\transpose$ sowie die schr\"ag nach oben zur Katze ziehende Seilkraft $F_{\mathrm{Seil}}(-\sin\alpha, \cos\alpha)\transpose$.
+
+\textbf{Kinetische und potenzielle Energie:} Ableiten von~\eqref{eq:I_2_c13_kinematik} nach der Zeit ergibt die kartesischen Lastgeschwindigkeiten $\dot{x}_l = \dot{x}_c + r\dot{\alpha}\cos\alpha$ und $\dot{y}_l = r\dot{\alpha}\sin\alpha$. Summieren wir die Bewegungsenergien von Katze und Last und nutzen $\cos^2\alpha + \sin^2\alpha = 1$, erhalten wir die gesamte kinetische Energie $T$ und die potenzielle Lageenergie $V = m_l g y_l$:
+\begin{align}
+  T(x_c, \alpha, \dot{x}_c, \dot{\alpha})
+  &= \frac{1}{2}m_c\dot{x}_c^2 + \frac{1}{2}m_l\Bigl((\dot{x}_c + r\dot{\alpha}\cos\alpha)^2 + (r\dot{\alpha}\sin\alpha)^2\Bigr) \nonumber\\
+  &= \frac{1}{2}(m_c + m_l)\dot{x}_c^2 + m_l r\dot{x}_c\dot{\alpha}\cos\alpha + \frac{1}{2}m_l r^2\dot{\alpha}^2,
+  \label{eq:I_2_c13_T} \\
+  V(\alpha) &= -m_l g r\cos\alpha.
+  \label{eq:I_2_c13_V}
+\end{align}
+Die Lagrange-Funktion $\mathcal{L} = T - V$ eliminiert die innere Zwangskraft $F_{\mathrm{Seil}}$ automatisch. Die nichtkonservativen eingepr\"agten Kr\"afte erfassen wir \"uber die virtuelle Arbeit $\delta W = (f_c - d_c\dot{x}_c)\delta x_c + f_d\,\delta x_l - d_l(\dot{x}_l\,\delta x_l + \dot{y}_l\,\delta y_l)$ (mit Rayleigh-Dissipationsfunktion $\mathcal{D} = \frac{1}{2}d_c\dot{x}_c^2 + \frac{1}{2}d_l(\dot{x}_l^2 + \dot{y}_l^2)$). Mit $\delta x_l = \delta x_c + r\cos\alpha\,\delta\alpha$ und $\delta y_l = r\sin\alpha\,\delta\alpha$ folgen die verallgemeinerten Kr\"afte:
+\begin{align*}
+  Q_{x_c} &= f_c - d_c\dot{x}_c + f_d - d_l(\dot{x}_c + r\dot{\alpha}\cos\alpha), \\
+  Q_\alpha &= f_d r\cos\alpha - d_l(r\dot{x}_c\cos\alpha + r^2\dot{\alpha}).
+\end{align*}
+
+\textbf{Euler--Lagrange-Gleichungen und gekoppelte Massenmatrix:} Aus $\dderiv{}{t}\bigl(\pderiv{\mathcal{L}}{\dot{q}_i}\bigr) - \pderiv{\mathcal{L}}{q_i} = Q_i$ f\"ur $q_1 = x_c$ und $q_2 = \alpha$ entstehen mit $\pderiv{T}{\alpha} = -m_l r\dot{x}_c\dot{\alpha}\sin\alpha$ (welcher sich beim Ausdifferenzieren von $\dderiv{}{t}(m_l r\dot{x}_c\cos\alpha)$ gerade gegen $-m_l r\dot{x}_c\dot{\alpha}\sin\alpha$ weghebt) die beiden gekoppelten Bewegungsgleichungen:
+\begin{align*}
+  (m_c + m_l)\tddot{x}_c + m_l r\cos\alpha\,\tddot{\alpha}
+  &= m_l r\dot{\alpha}^2\sin\alpha + Q_{x_c}, \\
+  m_l r\cos\alpha\,\tddot{x}_c + m_l r^2\,\tddot{\alpha}
+  &= -m_l g r\sin\alpha + Q_\alpha.
+\end{align*}
+Die symmetrische $2\times 2$-Massenmatrix $\mat{M}(\alpha) = \begin{pmatrix} m_c + m_l & m_l r\cos\alpha \\ m_l r\cos\alpha & m_l r^2 \end{pmatrix}$ besitzt die strikt positive Determinante $\det\mat{M}(\alpha) = m_l r^2(m_c + m_l\sin^2\alpha) > 0$. Aufl\"osen nach $(\tddot{x}_c, \tddot{\alpha})\transpose$ mittels Cramerscher Regel und K\"urzen gemeinsamer Faktoren von $\cos^2\alpha + \sin^2\alpha = 1$ liefert exakt die nichtlineare mechanische ODE von \texttt{c13\_nonlinear\_rhs}:
+\begin{subequations}
+\label{eq:I_2_c13_ode}
+\begin{align}
+  \tddot{x}_c &= \frac{-d_c\dot{x}_c + f_c + f_d\sin^2\alpha + m_l\sin\alpha\,(r\dot{\alpha}^2 + g\cos\alpha) - d_l\dot{x}_c\sin^2\alpha}{M_{x_c}(\alpha)},
+  \label{eq:I_2_c13_xdd} \\
+  \tddot{\alpha} &= \frac{1}{M_\alpha(\alpha)}\Biggl[\left(\frac{m_c}{m_l}f_d - f_c + d_c\dot{x}_c\right)r\cos\alpha - \bigl(g(m_c + m_l) + m_l r\dot{\alpha}^2\cos\alpha\bigr)r\sin\alpha \nonumber\\
+  &\qquad\qquad - d_l\left(\frac{m_c}{m_l}\bigl(r\dot{x}_c\cos\alpha + r^2\dot{\alpha}\bigr) + r^2\dot{\alpha}\sin^2\alpha\right)\Biggr],
+  \label{eq:I_2_c13_add}
+\end{align}
+\end{subequations}
+mit den zustandsabh\"angigen Tr\"agheitstermen $M_{x_c}(\alpha) = m_c + m_l\sin^2\alpha$ und $M_\alpha(\alpha) = r^2(m_c + m_l\sin^2\alpha)$. F\"ur das vollst\"andige 5-Zustands-Anlagenmodell von ARGESIM~C13 tritt noch das Antriebsverhalten erster Ordnung ($\tau_a = 0{,}25\unit{s}$) hinzu:
+\begin{equation}
+  \tdot{f}_c = -\frac{1}{\tau_a}\bigl(f_c - f_{c,\mathrm{soll}}\bigr) = -4\bigl(f_c - f_{c,\mathrm{soll}}\bigr).
+  \label{eq:I_2_c13_actuator}
+\end{equation}
+Zur Punktprobe am Zustand $(x_c, \dot{x}_c, \alpha, \dot{\alpha}, f_c) = (1{,}0\unit{m};\; 0{,}5\unit{m/s};\; -\pi/6\unit{rad};\; -0{,}2\unit{rad/s};\; 160{,}0\unit{N})$ mit $f_{c,\mathrm{soll}} = 160{,}0\unit{N}$ und Windlast $f_d = -800{,}0\unit{N}$ ergeben sich $M_{x_c} = 35{,}0\unit{kg}$, $M_\alpha = 875{,}0\unit{kg\,m^2}$, $\tddot{x}_c \approx -13{,}5724\unit{m/s^2}$, $\tddot{\alpha} \approx +1{,}9462\unit{rad/s^2}$ und $\tdot{f}_c = 0\unit{N/s}$; ein numerischer Vergleich der direkten Lagrange-Matrixl\"osung mit \texttt{c13\_nonlinear\_rhs} best\"atigt \"ubereinstimmende Ableitungen bis auf Maschinengenauigkeit ($< 10^{-13}$). Wie man dieses f\"unfdimensionale System um die Ruhelage linearisiert und welche Eigenfrequenzen entstehen, untersuchen wir in \kapref{ch:I_4} (\abschnref{subsec:I_4_c13_zustandsraum}).
 
 \subsection{Heizstab als ODE, DAE, PDE und Zwei-Block-Beobachtbarkeit}
 \label{subsec:I_2_heizstab_klassen}
@@ -172,17 +224,49 @@ Am realen Metallstab ($L = 0{,}05\unit{m}$, Querschnitt $A = 10^{-3}\unit{m^2}$,
   \end{tabularx}
 \end{table}
 
-Teilt man den K\"orper in zwei thermisch gekoppelte Bl\"ocke gleicher Kapazit\"at $C_b = 60\unit{J/K}$ mit Umweltleitwert $G_e = 0{,}125\unit{W/K}$ und innerer Kopplung $G_c = 2\unit{W/K}$ (Heizung $P$ nur auf Block~1), entsteht das Zweizustandsmodell
+Teilt man den K\"orper in zwei thermisch gekoppelte Bl\"ocke gleicher Kapazit\"at $C_b = 60\unit{J/K}$ mit Umweltleitwert $G_e = 0{,}125\unit{W/K}$ und innerer Kopplung $G_c = 2\unit{W/K}$ (Heizung $P$ nur auf Block~1), so lauten die beiden Bilanzen $C_b\tdot{\theta}_1 = -G_e\theta_1 - G_c(\theta_1 - \theta_2) + P$ und $C_b\tdot{\theta}_2 = -G_e\theta_2 + G_c(\theta_1 - \theta_2)$, also in Matrixform $\tdot{\statevec{x}} = \mat{A}\statevec{x} + \mat{B} P$:
 \[
-  \tdot{\statevec{x}} = \begin{pmatrix} -(a+b) & b \\ b & -(a+b) \end{pmatrix}\statevec{x} + \begin{pmatrix} 1/C_b \\ 0 \end{pmatrix} P,
-  \qquad a = \frac{G_e}{C_b}, \quad b = \frac{G_c}{C_b}.
+  \tdot{\statevec{x}} = \underbrace{\begin{pmatrix} -(a+b) & b \\ b & -(a+b) \end{pmatrix}}_{\mat{A}}\statevec{x} + \begin{pmatrix} 1/C_b \\ 0 \end{pmatrix} P,
+  \qquad a = \frac{G_e}{C_b} = \frac{0{,}125}{60} = \frac{1}{480}\unit{s^{-1}}, \quad b = \frac{G_c}{C_b} = \frac{2}{60} = \frac{1}{30}\unit{s^{-1}}.
 \]
-Die beiden Eigenvektoren $(1,1)\transpose$ (gemeinsame Erw\"armung, Zeitkonstante $1/a = 480\unit{s}$) und $(1,-1)\transpose$ (Temperaturdifferenz, Zeitkonstante $1/(a+2b) \approx 14{,}55\unit{s}$) entsprechen der chemischen Summen- und Differenzmode in \glref{eq:I_2_reaktion_summe}--\glref{eq:I_2_reaktion_diff}. Ein Mittelwertsensor $y = \tfrac{1}{2}(\theta_1 + \theta_2)$ mit Messzeile $\mat{H} = (1/2, 1/2)$ erf\"ullt $\mat{H}\mat{A} = -a\mat{H}$; die Zeilen der Beobachtbarkeitsmatrix sind linear abh\"angig, der Mittelwertsensor ist f\"ur die schnelle innere Mode vollst\"andig blind.
+Aus dem charakteristischen Polynom $(\lambda + a + b)^2 - b^2 = (\lambda + a)(\lambda + a + 2b) = 0$ liest man unmittelbar die beiden Eigenwerte und zugeh\"origen Eigenvektoren ab:
+\[
+  \mat{A}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} -a \\ -a \end{pmatrix} = -a\begin{pmatrix} 1 \\ 1 \end{pmatrix},
+  \qquad
+  \mat{A}\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} -(a+2b) \\ +(a+2b) \end{pmatrix} = -(a+2b)\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+\]
+Die symmetrische Mode $\statevec{v}_1 = (1,1)\transpose$ beschreibt eine gemeinsame Erw\"armung mit der langsamen Zeitkonstante $\tau_1 = 1/a = 480\unit{s}$; die antisymmetrische Mode $\statevec{v}_2 = (1,-1)\transpose$ beschreibt den inneren Temperaturausgleich mit $\lambda_2 = -(\frac{1}{480} + \frac{2}{30}) = -\frac{33}{480} = -\frac{11}{160}\unit{s^{-1}}$, also der schnellen Zeitkonstante $\tau_2 = 160/11 \approx 14{,}55\unit{s}$ --- v\"ollig analog zur chemischen Summen- und Differenzmode in \glref{eq:I_2_reaktion_summe}--\glref{eq:I_2_reaktion_diff}. Misst nun ein einzelner Mittelwertsensor $y = \mat{H}\statevec{x} = \tfrac{1}{2}(\theta_1 + \theta_2)$ mit $\mat{H} = (\tfrac{1}{2},\, \tfrac{1}{2})$, gilt $\mat{H}\mat{A} = \bigl(-\tfrac{a}{2},\, -\tfrac{a}{2}\bigr) = -a\mat{H}$. Die Kalmansche Beobachtbarkeitsmatrix
+\[
+  \mathcal{O} = \begin{pmatrix} \mat{H} \\ \mat{H}\mat{A} \end{pmatrix}
+  = \begin{pmatrix} 1/2 & 1/2 \\ -a/2 & -a/2 \end{pmatrix}
+\]
+besitzt daher linear abh\"angige Zeilen ($\det\mathcal{O} = 0$, $\operatorname{rang}\mathcal{O} = 1 < 2$). Wegen $\mat{H}\statevec{v}_2 = 0$ verschwindet jeder Beitrag der Differenzmode in $y(t)$ und allen seinen Zeitableitungen: Der Mittelwertsensor ist f\"ur die schnelle innere Ausgleichsmode vollst\"andig blind.
+
+\subsection{Vom Heizstab zur Kontinuums-W\"armeleitung und Diffusion (Leitbeispiel LB-07)}
+\label{subsec:I_2_lb07_waermeleitung}
+
+Teilt man den beheizten Metallstab nicht nur in zwei Bl\"ocke, sondern in beliebig schmale Scheiben $[x, x+\dx]$ der L\"ange $\dx$ und Querschnittsfl\"ache $A$, so gilt f\"ur die gespeicherte Energie in der Scheibe $\rho c A\dx\,\partial_t\Ttemp \approx A(q(x) - q(x+\dx)) + A s\,\dx$. Division durch $A\dx$, Grenz\"ubergang $\dx \to 0$ (analog zur Kontinuumsbilanz~\eqref{eq:I_2_kontinuum}) und Einsetzen des Fourierschen W\"armeleitungsgesetzes $q = -k\,\partial_x \Ttemp$ (W\"armeflussdichte in $\unit{W/m^2}$ entgegen dem Temperaturgradienten) ergeben die eindimensionale W\"armeleitungs- und Diffusionsgleichung:
+\begin{equation}
+  \pderiv{\Ttemp}{t} = \alpha\,\ppderiv{\Ttemp}{x} + \frac{s(x,t)}{\rho c},
+  \qquad \alpha = \frac{k}{\rho c} \;\unit{[m^2/s]}.
+  \label{eq:I_2_fourier_diffusion}
+\end{equation}
+Dieselbe strukturelle Erhaltungsform --- Akkumulation gleich Divergenz aus Advektions- und Dispersionsfluss --- beherrscht auch den Stofftransport im Grundwasser des ARGESIM-Benchmarks~C19R ($\eta b\,\partial_t c + \eta b\,v_x\,\partial_x c = \eta b\,D\,\Delta c + q\,\delta(x,y)$). Nach dem Abk\"uhlsensor in \kapref{ch:I_1} zeigt \glref{eq:I_2_fourier_diffusion} bereits auf Ebene der Bilanzgesetze, wie r\"aumliche W\"armeleitung und Stoffdiffusion \"uber die Linienmethode (\kapref{ch:I_10}) direkt auf gekoppelte steife ODE-Systeme f\"uhren und in Band~II sowie Band~III als Leitbeispiel~LB-07 weitergef\"uhrt werden.
 
 \subsection{Tankmodell mit nichtlinearem Ausfluss, Kontinuumsbilanz und Solver-Vertr\"age}
 \label{subsec:I_2_tank_vertraege}
 
-Auch ein Vorratsbeh\"alter mit konstantem Zulauf und quadratischem Auslaufgesetz f\"uhrt in normierter Pegelskala $H$ und Zeit $s$ (in Minuten) auf ein einfaches nichtlineares Modell: $\sprime{H} = (1 - H^2)/2$ mit Arbeitspunkt $H^\ast = 1$. Durch Einsetzen von $H = 1 + x$ entsteht exakt $\sprime{x} = -x - x^2/2$; Weglassen von $x^2/2$ liefert die Linearisierung $\sprime{x} = -x$. Bei vollem Abstand vom Arbeitspunkt (leerer Tank $H(0) = 0$) liefert die exakte L\"osung $H(s) = (e^s - 1)/(e^s + 1)$ nach einer Minute $H(1) \approx 0{,}46212$, die Linearisierung jedoch $H_{\mathrm{lin}}(1) = 1 - e^{-1} \approx 0{,}63212$ (sie w\"urde eine $0{,}5$-Schwelle f\"alschlich freigeben!). Startet man hingegen nahe am Arbeitspunkt ($H(0) = 0{,}98$), liegen exakte Formel $H(s) = (e^s - k)/(e^s + k)$ mit $k = (1-H(0))/(1+H(0))$ ($0{,}992596$) und Linearisierung ($0{,}992642$) auf unter $5\cdot 10^{-5}$ beisammen.
+Auch ein Vorratsbeh\"alter mit konstantem Zulauf und quadratischem Auslaufgesetz f\"uhrt in normierter Pegelskala $H$ und Zeit $s$ (in Minuten) auf ein einfaches nichtlineares Modell: $\sprime{H} = (1 - H^2)/2$ mit Arbeitspunkt $H^\ast = 1$. Durch Einsetzen von $H = 1 + x$ entsteht exakt $\sprime{x} = -x - x^2/2$; Weglassen von $x^2/2$ liefert die Linearisierung $\sprime{x} = -x$. Die exakte nichtlineare L\"osung f\"ur $\abs{H(0)} < 1$ gewinnt man durch Trennung der Ver\"anderlichen und Partialbruchzerlegung:
+\[
+  \frac{2\,\dd H}{1 - H^2} = \left(\frac{1}{1 + H} + \frac{1}{1 - H}\right)\dd H = \dd s
+  \quad\Longrightarrow\quad
+  \ln\left(\frac{1 + H(s)}{1 - H(s)}\right) - \ln\left(\frac{1 + H(0)}{1 - H(0)}\right) = s.
+\]
+Exponentiation ergibt $\frac{1 + H(s)}{1 - H(s)} = \frac{1}{k}e^s$ mit der Integrationskonstante $k = \frac{1 - H(0)}{1 + H(0)}$, und Aufl\"osen nach $H(s)$ liefert geschlossen
+\[
+  H(s) = \frac{e^s - k}{e^s + k}, \qquad k = \frac{1 - H(0)}{1 + H(0)}.
+\]
+Bei vollem Abstand vom Arbeitspunkt (leerer Tank $H(0) = 0 \implies k = 1$) liefert die exakte L\"osung $H(s) = (e^s - 1)/(e^s + 1)$ nach einer Minute $H(1) \approx 0{,}46212$, die Linearisierung hingegen $H_{\mathrm{lin}}(1) = 1 - e^{-1} \approx 0{,}63212$ (sie w\"urde eine $0{,}5$-Schwelle f\"alschlich freigeben!). Startet man nahe am Arbeitspunkt ($H(0) = 0{,}98 \implies k = 0{,}02/1{,}98 = 1/99$), liegen exakte Formel ($0{,}992596$) und Linearisierung ($1 - 0{,}02\,e^{-1} \approx 0{,}992642$) auf unter $5\cdot 10^{-5}$ beisammen.
 
 Geht man von konzentrierten Speichern zu einem eindimensionalen Rohr $[a, b]$ mit Stoffkonzentration $u(t, x)$ und Fluss $j(t, x)$ \"uber, verallgemeinert sich \glref{eq:I_2_allg_bilanz} zur \textbf{Kontinuumsbilanz}:
 \begin{equation}
@@ -191,7 +275,7 @@ Geht man von konzentrierten Speichern zu einem eindimensionalen Rohr $[a, b]$ mi
 \end{equation}
 F\"ur benachbarte Zellen in einer Finite-Volumen-Diskretisierung (\kapref{ch:I_10}) hebt sich derselbe Grenzfluss zwischen rechter Fl\"ache der Zelle~$k$ und linker Fl\"ache der Zelle~$k+1$ bei Summation \"uber alle Zellen exakt weg, sodass die Gesamtmasse bis auf Randfl\"usse und Rundung streng erhalten bleibt.
 
-Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwischen einer \textbf{impliziten ODE} und einer \textbf{DAE} unterschieden werden: In $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \zero$ entscheidet nach dem Satz \"uber implizite Funktionen die Invertierbarkeit von $\jac_{\tdot{\statevec{y}}} = \partial\statevec{F}/\partial\tdot{\statevec{y}}$ dar\"uber, ob lokal $\tdot{\statevec{y}} = \statevec{f}(t, \statevec{y})$ aufgel\"ost werden kann (wie bei $(1+y^2)\tdot{y} + y = 0$, wo $1+y^2 > 0$). Eine singul\"are Matrix $\jac_{\tdot{\statevec{y}}}$ allein beweist allerdings noch keine echte Zwangsbedingung: $(w+y)^3 = 0$ besitzt Ableitung $0$ nach $w$, legt aber reell eindeutig $w = -y$ fest. Sind dagegen mehrere Beschleunigungen \"uber eine regul\"are Massenmatrix $\mat{M}$ gekoppelt (etwa $\mat{M}\dot{\statevec{v}} = \statevec{b}$ mit $\mat{M} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$, $\statevec{b} = (3, 0)\transpose \implies \dot{\statevec{v}} = (2, -1)\transpose$), gen\"ugt ein lineares Gleichungssystem ohne Bildung von $\mat{M}\inv$ (\tabref{tab:I_2_vertraege}).
+Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwischen einer \textbf{impliziten ODE} und einer \textbf{DAE} unterschieden werden: In $\statevec{F}(t, \statevec{y}, \tdot{\statevec{y}}) = \zero$ entscheidet nach dem Satz \"uber implizite Funktionen die Invertierbarkeit der partiellen Jacobi-Matrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ dar\"uber, ob lokal $\tdot{\statevec{y}} = \statevec{f}(t, \statevec{y})$ aufgel\"ost werden kann (wie bei $(1+y^2)\tdot{y} + y = 0$, wo $1+y^2 > 0$). Eine singul\"are Ableitungsmatrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$ allein beweist allerdings noch keine echte Zwangsbedingung: $(w+y)^3 = 0$ (mit $w := \tdot{y}$) besitzt Ableitung $0$ nach $w$ an der L\"osungsstelle $w = -y$, legt aber reell eindeutig $\tdot{y} = -y$ fest. Sind dagegen mehrere Beschleunigungen \"uber eine regul\"are Massenmatrix $\mat{M}$ gekoppelt (etwa $\mat{M}\dot{\statevec{v}} = \statevec{b}$ mit $\mat{M} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$, $\statevec{b} = (3, 0)\transpose \implies \dot{\statevec{v}} = (2, -1)\transpose$), gen\"ugt ein lineares Gleichungssystem ohne Bildung von $\mat{M}\inv$ (\tabref{tab:I_2_vertraege}).
 
 \begin{table}[htbp]
   \centering
@@ -213,19 +297,25 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 \section{Geometrische Intuition: Kontrollvolumina, Freischnitt und Schaltzeichen}
 \label{sec:I_2_geometrie}
 
+\bookfigure[0.96]{../../figures/band1/fig_I_02_fbd_circuits_v11.pdf}{Kontrollvolumina, Freischnitte und Schaltzeichen der Leitbeispiele. \textbf{A:}~Kontrollvolumen $\Omega$ mit Bilanzgr\"o{\ss}e $B(t)$ gem\"a{\ss} \glref{eq:I_2_allg_bilanz}. \textbf{B:}~LB-01 Freischnitt des Federwagens mit Auslenkung $q$, Geschwindigkeit $v$ und r\"ucktreibender Federkraft $F_{\mathrm{F}} = -k q$. \textbf{C:}~LB-02 RC-Kreis im Verbraucherz\"ahlpfeilsystem ($u$, $i$, Quellspannung $\Usrc$). \textbf{D:}~LB-05 Br\"uckenkran~C13 mit Katzenposition $x_c$, Pendelwinkel $\alpha$ und angreifenden Kr\"aften.}{fig:I_02_fbd_circuits_v11}
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_02_balance_leitbeispiele.pdf}
-  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen (Niveau~C). \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und station\"arem Gleichgewichtswert.}
+  \caption{Bilanzgesetze an drei durchg\"angigen Leitbeispielen. \textbf{A:} Mechanischer Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $c=1{,}5\unit{N\,s/m}$, $k=8\unit{N/m}$): Die Summe $E_{\mathrm{ges}} = E_{\mathrm{kin}} + E_{\mathrm{pot}} + E_{\mathrm{diss}}$ bleibt erhalten. \textbf{B:} Elektrischer RLC-Schwingkreis (LB-02, $\Lind=0{,}1\unit{H}$, $\Ccap=10^{-4}\unit{F}$) im Schwingfall ($\Rres=12\,\Omega$), aperiodischen Grenzfall ($\Rres \approx 63{,}2\,\Omega$) und Kriechfall ($\Rres=150\,\Omega$). \textbf{C:} Stoffmengenbilanz im Lithium-Cluster ARGESIM~C01 (LB-03) mit zeitlicher Entwicklung der Bilanzsumme $3r + 2m + f$ und Ann\"aherung an das station\"are Gleichgewicht ($0$ f\"ur $P=0$; bei $s=10$ noch $3r+2m+f \approx 102{,}2$).}
   \label{fig:I_02}
 \end{figure}
 
+\bookfigure[0.96]{../../figures/common/fig_LB_01_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-01 (Feder-Masse-D\"ampfer): Durchg\"angiger Weg von Impuls- und Energiebilanz in Band~I (\kapref{ch:I_2}, \kapref{ch:I_4}, \kapref{ch:I_5}, \kapref{ch:I_6}) \"uber zustandslose Verifikationsvertr\"age und adaptive Schrittsteuerung in Band~II bis zu Parallelensembles, Kalman-Filterung und Systemidentifikation in Band~III.}{fig:LB_01_map}
+
 \abbref{fig:I_02} zeigt, wie sich die abstrakten Erhaltungss\"atze unmittelbar in pr\"ufbaren Zeitverl\"aufen der drei Leitbeispiele niederschlagen. In Teilbild~A wandelt der Feder-Masse-D\"ampfer (LB-01) potenzielle und kinetische Energie abwechselnd ineinander um, w\"ahrend der D\"ampfer Energie in W\"arme $E_{\mathrm{diss}}(t) = \int_0^t c v(s)^2\dd s$ umsetzt; ihre Summe $E_{\mathrm{ges}}$ bildet eine waagerechte Kontrolllinie. Teilbild~B vergleicht die drei D\"ampfungsregime des elektrischen RLC-Kreises (LB-02) unter identischer Ladungs- und Maschenbilanz: Je nach Widerstand $\Rres$ schwingt die Kondensatorspannung $u_C$, kehrt aperiodisch ohne \"Uberschwingen zur\"uck oder kriecht langsam gegen null. Teilbild~C illustriert am chemischen Modell~C01 (LB-03), wie die gewichtete Summe der Lithium-Zentren die Systembilanz nach au{\ss}en abbildet, w\"ahrend die Einzelkonzentrationen stark unterschiedliche Skalen durchlaufen. Im gesamten Aufbau gilt konsequent das Verbraucherz\"ahlpfeilsystem, sodass Energie- bzw.\ Stoffabgaben mit klarem Vorzeichen erkennbar bleiben.
 
+\FloatBarrier
+\needspace{5\baselineskip}
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:I_2_handrechnung}
 
-\begin{rechenbeispiel}[Parametrierung von Feder-Masse-D\"ampfer und RC-Schaltkreis (Niveau~D)]
+\begin{rechenbeispiel}[Parametrierung von Feder-Masse-D\"ampfer und RC-Schaltkreis]
 \label{bsp:I_2_hand}
 \textbf{Teil~1 (LB-01, Feder-Masse-D\"ampfer):} Ein Wagen habe Masse $m = 2{,}0\unit{kg}$, D\"ampfungskonstante $c = 1{,}5\unit{N\,s/m}$, Federsteifigkeit $k = 8{,}0\unit{N/m}$ und keine \"au{\ss}ere Kraft ($F = 0$). Zum Zeitpunkt $t_0 = 0\unit{s}$ betragen Auslenkung $q_0 = 0{,}25\unit{m}$ und Geschwindigkeit $v_0 = -0{,}50\unit{m/s}$.
 \begin{enumerate}
@@ -263,7 +353,7 @@ Schlie{\ss}lich muss bei der \"Ubergabe eines Modells an einen Solver sauber zwi
 
 Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residualfunktion zu gelangen, empfiehlt sich die feste Abfolge in \algref{alg:I_2_modellierung}.
 
-\begin{algorithmus}[Systematische Modellbildung aus Bilanzen (Niveau~E)]
+\begin{algorithmus}[Systematische Modellbildung aus Bilanzen]
 \label{alg:I_2_modellierung}
 \textbf{Eingabe:} Physikalisches System und Zielgr\"o{\ss}en.\\
 \textbf{Ausgabe:} Konsistente Modellgleichung (\texttt{rhs} oder \texttt{res}), Anfangsbedingungen und Einheitenvertrag.
@@ -271,7 +361,7 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
   \item \textbf{Systemgrenze und Kontrollvolumen festlegen:} Innenraum und Umgebung sauber trennen; positive Koordinaten- und Z\"ahlpfeilrichtungen eindeutig zeichnen.
   \item \textbf{Bilanzgr\"o{\ss}en identifizieren:} Alle Speichergr\"o{\ss}en (Masse, Impuls, Ladung, Stoffmenge, Energie) benennen und \glref{eq:I_2_allg_bilanz} anschreiben.
   \item \textbf{Konstitutive Gesetze einsetzen:} Fl\"usse und Kr\"afte durch Zustandsgr\"o{\ss}en ausdr\"ucken; Vorzeichen anhand r\"ucktreibender oder dissipativer Wirkung pr\"ufen.
-  \item \textbf{Gleichungsstruktur pr\"ufen:} Lassen sich alle algebraischen Bindungen eindeutig aufl\"osen? Falls ja: explizite ODE $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$; falls nein: DAE-Residualform $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero$ beibehalten.
+  \item \textbf{Gleichungsstruktur pr\"ufen:} Lassen sich alle algebraischen Bindungen eindeutig aufl\"osen? Falls ja: explizite ODE $\tdot{\statevec{y}} = \statevec{f}(t,\statevec{y})$; falls nein: DAE-Residualform ${\relpenalty=10000 \statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero}$ beibehalten.
   \item \textbf{Anfangs- und Randbedingungen bestimmen:} Bei DAEs algebraische Konsistenz am Start und nach Schaltvorg\"angen (\glref{eq:I_2_rc_stromsprung}) erzwingen.
   \item \textbf{Dimensions- und Vorzeichenprobe:} Jeden Term auf identische SI-Einheit pr\"ufen und ein Gleichgewicht ($\tdot{\statevec{y}} = \zero$) durch Einsetzen verifizieren.
 \end{enumerate}
@@ -280,13 +370,13 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
 \section{Softwareumsetzung der Leitbeispiele}
 \label{sec:I_2_software}
 
-\begin{laborbox}[Rechenlabor zu Kapitel~I.2 (Niveau~F)]
-Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/core\_bachelor/experiments/beispiele/rc\_kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Lithium-Cluster-Dynamik (C01) liegt in \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/physik\_residual/}.
+\begin{laborbox}[Rechenlabor zu Kapitel~I.2]
+Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/\allowbreak core\_\allowbreak bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak rc\_\allowbreak kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Lithium-Cluster-Dynamik (C01) liegt in \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/\allowbreak physik\_\allowbreak residual/}.
 \end{laborbox}
 
 Das folgende eigenst\"andige Python-Skript b\"undelt die zustandslosen Modellfunktionen f\"ur LB-01 (Feder-Masse-D\"ampfer), LB-02 (RC-Kreis in ODE- und DAE-Residualform) sowie LB-03 (ARGESIM-C01) und pr\"uft unmittelbar die Erhaltungss\"atze sowie den analytischen station\"aren Punkt.
 
-\begin{lstlisting}[language=Python,caption={Zustandslose Python-Modellfunktionen fuer LB-01, LB-02 und LB-03 mit Bilanzpruefung.}]
+\begin{argesimlisting}[language=Python]{Python-Modellfunktionen f\"ur LB-01, LB-02 und LB-03 mit Bilanzpr\"ufung.}
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.models.c01_lithium_cluster import (
     C01Parameters,
@@ -323,27 +413,29 @@ def rc_residual(
 
 
 def verify_conservation_and_residuals() -> dict[str, object]:
-    # 1. LB-01: ungedaempfter Oszillator (k=8 N/m, m=2 kg), Energieerhaltung
-    k_val, m_val = 8.0, 2.0
-    p_osc = InitialValueProblem(
-        make_oscillator_rhs(m_val, 0.0, k_val),
-        0.0,
-        (0.25, 0.0),
-        10.0,
-        name="lb01-conservation",
-        autonomous=True,
+    # 1. LB-01: Punktweise Leistungsbilanz dE/dt + c*v^2 = 0 und gedaempfte Gesamtbilanz
+    k_val, m_val, q0, v0 = 8.0, 2.0, 0.25, -0.50
+    rate_residuals = {}
+    for c_val in (0.0, 1.5):
+        dq, dv = make_oscillator_rhs(m_val, c_val, k_val)(0.0, (q0, v0))
+        res_rate = k_val * q0 * dq + m_val * v0 * dv + c_val * v0 * v0
+        assert abs(res_rate) < 1e-15
+        rate_residuals[c_val] = res_rate
+
+    def damped_balance_rhs(t: float, state: tuple[float, ...]) -> tuple[float, ...]:
+        q, v, _ediss = state
+        return (v, -(k_val * q + 1.5 * v) / m_val, 1.5 * v * v)
+
+    e0 = 0.5 * k_val * q0**2 + 0.5 * m_val * v0**2
+    res_bal = solve_ivp(
+        InitialValueProblem(
+            damped_balance_rhs, 0.0, (q0, v0, 0.0), 10.0, name="lb01-balance", autonomous=True
+        ),
+        "rk45",
+        options={"rtol": 1e-9, "atol": 1e-11},
     )
-    e0 = 0.5 * k_val * 0.25**2
-    energies = {}
-    for method, opts in (
-        ("euler", {"step": 0.05}),
-        ("rk4", {"step": 0.05}),
-        ("rk45", {"rtol": 1e-8, "atol": 1e-10}),
-    ):
-        res = solve_ivp(p_osc, method, options=opts)
-        q_end, v_end = res.final_state
-        e_end = 0.5 * k_val * q_end**2 + 0.5 * m_val * v_end**2
-        energies[method] = (e_end, e_end - e0, res.stats.accepted_steps)
+    qf, vf, ediss = res_bal.final_state
+    e_tot = 0.5 * k_val * qf**2 + 0.5 * m_val * vf**2 + ediss
 
     # 2. LB-02: RC-Residualpruefung bei Quellensprung
     r_val, c_val = 1000.0, 0.001
@@ -357,35 +449,60 @@ def verify_conservation_and_residuals() -> dict[str, object]:
     y_star = c01_steady_state(params)
     deriv_star = c01_rhs(params)(0.0, y_star)
     assert max(abs(d) for d in deriv_star) < 1e-12
-    return {"energies": energies, "c01_steady": y_star, "c01_rhs": deriv_star}
+
+    # 4. LB-05: Euler-Lagrange-Loesung vs. c13_nonlinear_rhs (Abweichung < 1e-13)
+    import math
+    from argesim_benchmarks.models.c13_crane import C13Parameters, c13_nonlinear_rhs
+    p = C13Parameters()
+    st = (1.0, 0.5, -math.pi / 6.0, -0.2, 160.0)
+    s, c = math.sin(st[2]), math.cos(st[2])
+    m11, m12, m22 = p.mc + p.ml, p.ml * p.r * c, p.ml * p.r**2
+    det_m = m11 * m22 - m12 * m12
+    fd_val, fc_des = -800.0, 160.0
+    r1 = p.ml * p.r * s * st[3]**2 + st[4] - p.dc * st[1] + fd_val - p.dl * (st[1] + p.r * c * st[3])
+    r2 = -p.ml * p.g * p.r * s + fd_val * p.r * c - p.dl * (p.r * c * st[1] + p.r**2 * st[3])
+    xc_dd_el = (m22 * r1 - m12 * r2) / det_m
+    al_dd_el = (m11 * r2 - m12 * r1) / det_m
+    c13_deriv = c13_nonlinear_rhs(p, fc_desired=fc_des, fd=fd_val)(0.0, st)
+    c13_res = max(abs(xc_dd_el - c13_deriv[1]), abs(al_dd_el - c13_deriv[3]))
+    assert c13_res < 1e-13
+    return {
+        "rate_residuals": rate_residuals,
+        "lb01_balance": (e0, e_tot, e_tot - e0, ediss),
+        "c01_steady": y_star,
+        "c01_rhs": deriv_star,
+        "c13_lagrange_residual": c13_res,
+    }
 
 
 if __name__ == "__main__":
     print(verify_conservation_and_residuals())
-\end{lstlisting}
+\end{argesimlisting}
 
-\section{Experimentelle Validierung an Erhaltungsgr\"o{\ss}en}
+\section{Experimentelle Pr\"ufung der Modellbilanzen}
 \label{sec:I_2_experiment}
 
-F\"uhrt man das Experiment f\"ur den unged\"ampften Oszillator ($m = 2{,}0\unit{kg}$, $k = 8{,}0\unit{N/m}$, $q_0 = 0{,}25\unit{m}$, $v_0 = 0\unit{m/s}$, Anfangsenergie $E_0 = 0{,}2500000000\unit{J}$) \"uber das Zeitintervall $[0, 10\unit{s}]$ (mehr als drei volle Schwingungsperioden) aus, zeigen sich dramatische Unterschiede in der Erhaltung der physikalischen Bilanz (\tabref{tab:I_2_energie}).
+F\"uhrt man die Bilanz- und Residuenpr\"ufung f\"ur den ged\"ampften Federwagen aus \bspref{bsp:I_2_hand} ($m = 2{,}0\unit{kg}$, $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, $q_0 = 0{,}25\unit{m}$, $v_0 = -0{,}50\unit{m/s}$, Anfangsenergie $E_0 = 0{,}5000000000\unit{J}$), die RC-Maschenprobe bei Quellensprung sowie das Gleichgewicht von ARGESIM~C01 aus, best\"atigen die Rechenwerte alle hergeleiteten Erhaltungss\"atze bis nahe an die Maschinengenauigkeit (\tabref{tab:I_2_energie}).
 
 \begin{table}[htbp]
   \centering
-  \caption{Energieerhaltung am unged\"ampften Feder-Masse-System LB-01 ($E_0 = 0{,}25\unit{J}$, $\tend = 10{,}0\unit{s}$).}
+  \caption{Modellvertragspr\"ufung f\"ur die Leitbeispiele LB-01, LB-02 und LB-03.}
   \label{tab:I_2_energie}
   \footnotesize
-  \begin{tabular}{@{}lrrrr@{}}
+  \begin{tabular}{@{}llrr@{}}
     \toprule
-    \textbf{Verfahren (Optionen)} & $E(\tend)$ [$\unit{J}$] & $\Delta E$ [$\unit{J}$] & \textbf{Rel.\ Drift} & \textbf{Schritte} \\
+    \textbf{Leitbeispiel} & \textbf{Gepr\"ufte Bilanzgr\"o{\ss}e} & \textbf{Modellsoll} & \textbf{Abweichung / Residuum} \\
     \midrule
-    \texttt{euler} ($h = 0{,}05\unit{s}$) & $1{,}8290044630$ & $+1{,}579004$ & $+631{,}60\,\%$ & $200$ \\
-    \texttt{rk4} ($h = 0{,}05\unit{s}$) & $0{,}2499993064$ & $-6{,}94\cdot 10^{-7}$ & $-0{,}0003\,\%$ & $200$ \\
-    \texttt{rk45} ($\rtol=10^{-8}, \atol=10^{-10}$) & $0{,}2499999867$ & $-1{,}33\cdot 10^{-8}$ & $-0{,}000005\,\%$ & $242$ \\
+    LB-01 ($c=0$ und $1{,}5$) & Leistungsbilanz $\tdot{E} + cv^2$ & $0{,}0000000000\unit{W}$ & $0{,}00\cdot 10^{0}\unit{W}$ \\
+    LB-01 ($t = 10{,}0\unit{s}$) & $E_{\mathrm{pot}} + E_{\mathrm{kin}} + E_{\mathrm{diss}}$ & $0{,}5000000000\unit{J}$ & $-4{,}25\cdot 10^{-10}\unit{J}$ \\
+    LB-02 (konsistent) & Maschenresiduum $u^+ + \Rres i^+ - \Usrc^+$ & $0{,}000\unit{V}$ & $0{,}00\cdot 10^{0}\unit{V}$ \\
+    LB-02 (ohne Re-Init.) & Maschenresiduum $u^+ + \Rres i^- - \Usrc^+$ & $0{,}000\unit{V}$ & $+2{,}000\unit{V}$ \\
+    LB-03 (C01, $P=10^4$) & $\normt{\statevec{f}(t, \statevec{y}^\ast)}{\infty}$ am Fixpunkt & $0{,}0000000000$ & $0{,}00\cdot 10^{0}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Das explizite Euler-Verfahren pumpt k\"unstliche Energie in das System und steigert die Gesamtenergie um \"uber $631\,\%$. Gleichzeitig best\"atigt die zweite Probe f\"ur C01 bei $P = 10^4$: Die analytische Formel \texttt{c01\_steady\_state} liefert $(r^\ast, m^\ast, f^\ast) = (1000{,}0;\; 10{,}0;\; 10{,}0)$, und das Einsetzen in \texttt{c01\_rhs} ergibt exakt $(0{,}0;\; 0{,}0;\; 0{,}0)$. Damit sind Modellformulierung und Vorzeichen im Code unabh\"angig verifiziert.
+Am ged\"ampften Federwagen wandert w\"ahrend der zehn Sekunden praktisch die gesamte Anfangsenergie in den D\"ampfer ($E_{\mathrm{diss}}(10\unit{s}) \approx 0{,}499768\unit{J}$), w\"ahrend $E_{\mathrm{pot}} + E_{\mathrm{kin}} + E_{\mathrm{diss}} = 0{,}4999999996\unit{J}$ konstant bleibt --- genau wie in Teilbild~A von \abbref{fig:I_02}. Gleichzeitig best\"atigt die Probe f\"ur C01 bei $P = 10^4$: Die analytische Formel \texttt{c01\_steady\_state} liefert $(r^\ast, m^\ast, f^\ast) = (1000{,}0;\; 10{,}0;\; 10{,}0)$, und das Einsetzen in \texttt{c01\_rhs} ergibt exakt $(0{,}0;\; 0{,}0;\; 0{,}0)$. Wie dagegen ein konkretes Zeitschrittverfahren wie das explizite Euler-Verfahren die Energieerhaltung des \emph{unged\"ampften} Federwagens prinzipbedingt verletzt und warum seine numerische Energie bei festem Schritt $h > 0$ systematisch w\"achst, leiten wir geometrisch und algebraisch in \volref[Kapitel~I.5]{I}{subsec:I_5_stabilitaet_ausblick} her.
 
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:I_2_abschluss}
@@ -412,11 +529,14 @@ Jedes dynamische Modell entsteht aus zwei sauber getrennten Bausteinen: einer un
 \subsection*{Zusammenfassung}
 Physikalische Modelle aus Mechanik, Elektrotechnik, Chemie und Thermodynamik entstehen nach einem einheitlichen Bauplan aus Erhaltungsgleichungen (\glref{eq:I_2_allg_bilanz}) und konstitutiven Gesetzen. Je nachdem, ob algebraische Nebenbedingungen aufgel\"ost werden k\"onnen, f\"uhrt dies auf ODEs oder DAEs. Erhaltungsgr\"o{\ss}en (wie $E$ bei LB-01 oder die Atombilanz bei C01) sowie station\"are Gleichgewichte liefern scharfe, vom Solver unabh\"angige Verifikationsproben.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.2 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.2]
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}%
+\setlength{\medskipamount}{3pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1pt,parsep=0pt,topsep=1pt}%
 
 \begin{aufgabe}[Basis]{Thermische Energiebilanz eines Heizstabs}
 \label{ex:I_2_1}
-Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\unit{J/K}$, einen W\"arme\"ubergangswiderstand zur Umgebung von $R_{\mathrm{th}} = 2{,}0\unit{K/W}$ und wird ab $t = 0\unit{s}$ mit konstanter elektrischer Leistung $P_{\mathrm{zu}} = 15\unit{W}$ geheizt. Zu Beginn herrscht Umgebungstemperatur ($\theta(0) = \Ttemp(0) - \Ttemp_{\mathrm{Umg}} = 0\unit{K}$).
+Ein elektrischer Heizstab besitzt die W\"armekapazit\"at $C_{\mathrm{th}} = 300\unit{J/K}$ und einen W\"arme\"ubergangswiderstand $R_{\mathrm{th}} = 2{,}0\unit{K/W}$ zur Umgebung. Ab $t = 0\unit{s}$ wird er bei \mbox{Umgebungstemperatur} ($\theta(0) = \Ttemp(0) - \Ttemp_{\mathrm{Umg}} = 0\unit{K}$) mit konstanter elektrischer Leistung $P_{\mathrm{zu}} = 15\unit{W}$ beheizt.
 \begin{enumerate}[label=\alph*)]
   \item Stellen Sie die Differentialgleichung f\"ur den Temperatur\"uberschuss $\theta(t)$ auf und pr\"ufen Sie alle Einheiten.
   \item Berechnen Sie ohne Integration der ODE die anf\"angliche Aufheizrate $\tdot{\theta}(0)$, die thermische Zeitkonstante $\tau_{\mathrm{th}}$ und den station\"aren End\"uberschuss $\theta^\ast$ f\"ur $t \to \infty$.
@@ -445,11 +565,12 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \loesungsverweis{sol:I_2_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim C01-Benchmark}
+\needspace{8\baselineskip}
+\begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim \mbox{C01-Benchmark}}
 \label{ex:I_2_4}
-Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{argesim\_benchmarks/models/c01\_lithium\_cluster.py} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
+Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
-  \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (Aufgabe~B des C01-Benchmarks).
+  \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Diagnose f\"ur konstante Bestrahlung $P = 10^4$, entsprechend C01-Aufgabe~C im Raster von Aufgabe~B; Aufgabe~B integriert das Abklingen bei $P = 0$).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?
   \item Pr\"ufen Sie anhand von \glref{eq:I_2_c01_atom_bilanz}, welche Gr\"o{\ss}e bei $P = 0$ monoton abnehmen muss, solange $f(t) > 0$ gilt.
 \end{enumerate}

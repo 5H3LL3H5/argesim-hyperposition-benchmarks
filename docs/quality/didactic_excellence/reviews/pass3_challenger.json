@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "reviewer_id": "wp_m13_03_challenger",
+  "reviewer_role": "WP-M13-03-CHALLENGER (Cold-Start Pass 3+ Adversarial Challenger & Critic)",
+  "status": "pass",
+  "verdict": "PASS3_CHALLENGE_PASS_OPEN_PDF_GATE",
+  "branch": "rev/m10-math-didactics",
+  "commit_sha": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+  "pdf_compile_policy": {
+    "max_heavy_tasks": 0,
+    "full_book_pdf_builds_executed": 0,
+    "github_actions_triggered": 0
+  },
+  "cross_module_invariants": {
+    "tex_files_scanned": {
+      "canonical_tex": 54,
+      "masters_tex": 4,
+      "total_labels": 1573
+    },
+    "unresolved_cross_references": 0,
+    "texttt_straight_double_quotes": 0,
+    "missing_bookfigure_files": 0,
+    "duplicate_labels_note": "app:E appears once per volume PDF (appE_loesungen.tex for Band I/Gesamtausgabe, band2_solvertechnik.tex, band3_anwendungen.tex); 0 intra-volume duplicate labels.",
+    "forbidden_strings_check": {
+      "kdd_2027_in_book_and_figure_audit": 0,
+      "jammer_tim_in_book_and_figure_audit": 0,
+      "jammer_dominik_in_book_and_figure_audit": 0,
+      "pawletta_thorsten_invalid_cp2_citations": 0,
+      "authentic_2007_cp2_citation_bib_band2_line163": "Breitenecker, Felix and Hoefinger, Gerhard and Pawletta, Thorsten and Pawletta, Sven and Hinz, Rene (breitenecker2007cp2)",
+      "historical_mentions_in_findings_json_only": "M8-B3B-008 and M13-P1-J-001 evidence/acceptance text in findings_db_v11.json and m13_pass1_part2_findings.json"
+    },
+    "figures_and_registry": {
+      "figure_registry_v11_total": 98,
+      "pdfs_on_disk": 98,
+      "svgs_on_disk": 98,
+      "embedded_in_canonical_tex": 98,
+      "related_equation_and_book_location_errors": 0,
+      "legacy_svgs_total": 114,
+      "legacy_svgs_mapped": 114,
+      "legacy_svgs_unmapped": 0,
+      "v11_svgs_checked": 54,
+      "v11_svg_hygiene_issues": 0
+    },
+    "workflows_live": {
+      "w01_status": "pass",
+      "w01_units": 49,
+      "w01_appE_aligned": "142/142",
+      "w01_bibtex_keys": "112/112",
+      "w02_status": "pass",
+      "w02_complete_threads": "9/9",
+      "w03_status": "pass",
+      "w03_reconstructions": "7/7",
+      "w04_blind_reconstructions": "34/34",
+      "w04_isolation_leaks": 0,
+      "w04_isolated_python_failures": 0,
+      "w05_status": "pass",
+      "w06_status": "pass",
+      "w06_standard_labs": "20/20",
+      "w06_mini_experiments": "18/18"
+    }
+  },
+  "pytest_and_gate_suites": {
+    "python3_14_core_and_infra_suites": {
+      "suites": [
+        "tests/test_pr106_codex_energy.py",
+        "tests/test_argesim_c19.py",
+        "tests/test_argesim_c07.py",
+        "tests/test_argesim_c12.py",
+        "tests/test_argesim_c21.py",
+        "tests/test_qss_calendar_regressions.py",
+        "tests/test_qss_pdes_calendar.py",
+        "tests/test_labs_contract.py",
+        "tests/test_grand_revision_infra.py",
+        "tests/test_v11_workflows_and_state.py",
+        "tests/test_project_control.py",
+        "tests/test_resource_controller.py",
+        "tests/test_agy_workflow_integration.py",
+        "tests/test_studienbuch_befunde.py"
+      ],
+      "suites_count": 14,
+      "passed": 173,
+      "subtests_passed": 192,
+      "failed": 0,
+      "duration_s": 61.29
+    },
+    "ops_venv312_sciml_and_cp2_suites": {
+      "suites": [
+        "tests/test_sciml_operators.py",
+        "tests/test_cp2_operators.py"
+      ],
+      "suites_count": 2,
+      "passed": 15,
+      "failed": 0,
+      "duration_s": 8.59
+    },
+    "combined_pytest": {
+      "suites_count": 16,
+      "passed": 188,
+      "subtests_passed": 192,
+      "failed": 0
+    },
+    "didactic_gates": {
+      "G-DID-01": "PASS",
+      "G-DID-02": "PASS",
+      "G-DID-03": "PASS",
+      "G-DID-04": "PASS",
+      "G-DID-05": "PASS",
+      "G-DID-06": "PASS",
+      "G-DID-07": "PASS",
+      "G-DID-08": "FAIL (open M13 W08 PDF visual review; missing *pdf*.json)"
+    },
+    "state_and_hygiene": {
+      "check_ascii": "PASS (2653 files checked, 317 legacy allowlisted)",
+      "verify_traceability": "PASS (102 records across 8 files, 0 errors)",
+      "merge_revision_state_check": "PASS (findings=22 coverage=5 traceability=8 figures=7)",
+      "project_control_validate_dag": "PASS (31 WPs, 57 edges, 0 errors)",
+      "project_control_check_drift": "PASS (status=clean, drift_count=0)",
+      "ruff_check": "PASS",
+      "build_studienbuch_check": "FAIL (expected exit=1: PDFs and offline lab ZIPs deferred to M13/M14)"
+    }
+  },
+  "adversarial_gap_check": {
+    "ch28_hpc_vs_figures_and_data": {
+      "status": "pass_no_falsification",
+      "local_study_verified": "m3_perf_scaling_study.json matches ch28 and fig_III_06a/fig_III_06 identically (CP1-B S2=0.0603/E2=3.01%/fe=32.18; CP2 process S2=1.188/fe=0.684, S4=1.246/fe=0.736; CP2 weak Ew=56.3%/31.1%, Sw=1.126/1.242; QSS vs RK45; PDES 8-LP 133,472 events; LBM AoS/SoA 18.10/18.42 MLUPS).",
+      "cluster_mpi_verified": "Skalierung_Messdaten.zip mpi/log-1.json (49.389259 s) / mpi/log-8.json (19.346225 s) gives exact S8=2.55291 -> 2.553, E8=31.9%, fe(8)=30.48%, 6,140 Pop./Takt -> 17.192 GB vs 1x8 10,766 Pop./Takt -> 30.145 GB (+75% / -43%), matching ch28 and fig_III_06b.",
+      "cluster_ipc_verified": "16*(65025-8160)*55 = 50.04 MB (QSS3) and 16*(65025-8192)*84 = 76.38 MB (QSS4), matching ch28:73,303.",
+      "non_blocking_observations": [
+        "ch28:74 reports raw C19R Time Warp counts (726,381/791,673 -> q_eff=8.25%), while bsp:III_6_rollback (ch28:153) and fig_III_06c use rounded didactic counts (726,000/792,000 -> q_eff=8.33%) with matching S8=0.052.",
+        "fig_III_06a/b/c box headers cite Gesamtausgabe numbering (Gl. 28.1, Bsp. 28.1..28.3), matching Gesamtausgabe Chapter 28."
+      ]
+    },
+    "findings_db_v11": {
+      "total_findings": 167,
+      "verified": 84,
+      "awaiting_verification": 83,
+      "confirmed": 0,
+      "discovered": 0,
+      "non_pdf_defects_remaining": 0
+    },
+    "remaining_m13_m14_blockers_only": [
+      "4-book Docker XeLaTeX PDF rebuild (ARGESIM_Band_I_Grundlagen.pdf, ARGESIM_Band_II_Solvertechnik.pdf, ARGESIM_Band_III_Anwendungen.pdf, ARGESIM_SOLVER_STUDY.pdf / gesamtausgabe)",
+      "W08 reading-size PDF visual and pdftotext inspection (G-DID-08) plus W07 status transition of the 83 PDF-dependent awaiting_verification findings",
+      "Offline lab ZIP packaging (scripts/build_studienbuch.py including labs/_mini_experiments/ and --check synchronization) and PR #106 remote sync/thread resolution (V11-PR106-001)"
+    ]
+  }
+}

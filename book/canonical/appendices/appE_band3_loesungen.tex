@@ -13,7 +13,7 @@
 }
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.7}
+\section{Musterl\"osungen zu \kapitelbez{29}{III.7}}
 \label{sec:sol_III_7}
 % =============================================================================
 
@@ -69,17 +69,17 @@ Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollo
 \subsection*{L\"osung zu \aufgref{ex:III_7_4} (Leckagefreier Versuchsplan)}
 \label{sol:III_7_4}
 \textbf{Zwei Ursachen der T\"auschung:} (1) Durch zuf\"alliges Mischen \"uberlappender 64-Schritt-Fenster liegen nahezu identische Nachbarsamples im Training und im Test (massive zeitliche Datenleckage); (2) Teacher-Forcing misst nur den Ein-Schritt-Fehler statt des geschlossenen Langzeit-Rollouts.
-\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \texttt{ChronologicalGroupSplit} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; Auswertung aller Modelle im freien geschlossenen Rollout auf dem Testblock und Bericht von Laufzeit plus Datenprovenienz.
+\textbf{Leckagefreier Plan:} Chronologische Teilung mittels \mbox{\texttt{ChronologicalGroupSplit}} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; alle Modelle im freien geschlossenen Rollout auf dem Testblock auswerten. Laufzeit und \mbox{Datenprovenienz} angeben.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.8}
+\section{Musterl\"osungen zu \kapitelbez{30}{III.8}}
 \label{sec:sol_III_8}
 % =============================================================================
 
 \subsection*{L\"osung zu \aufgref{ex:III_8_1} (FNO2d- vs.\ TFNO2d-Parameterzahl)}
 \label{sol:III_8_1}
 \begin{enumerate}[label=\alph*)]
-  \item Jeder der zwei komplexen Gewichtstensoren hat die Form $(c_h, c_h, \kmax,1, \kmax,2) = (16, 16, 8, 8)$ und wegen Real- und Imagin\"arteil den Faktor $2$:
+  \item Jeder der zwei komplexen Gewichtstensoren hat die Form $(c_h, c_h, k_{\max,1}, k_{\max,2}) = (16, 16, 8, 8)$ und wegen Real- und Imagin\"arteil den Faktor $2$:
   \[
     P_{\mathrm{FNO}} = 2 \cdot (16 \cdot 16 \cdot 8 \cdot 8) \cdot 2 = 65\,536\text{ reelle Parameter.}
   \]
@@ -110,7 +110,7 @@ F\"ur $\lambda = 2\pi^2 \approx 19{,}739209$, $T = 0{,}4$, $d_u = 0{,}03$, $d_v 
   h_v &= \mathrm{e}^{-0{,}5\cdot 0{,}4\cdot 0{,}06\cdot 19{,}739209} \approx 0{,}789093, \qquad
   b = \frac{1 - \mathrm{e}^{-1{,}0}}{2} \approx 0{,}316060.
 \end{align*}
-Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}789093 \approx 0{,}2215453$. Gegen\"uber dem exakten Wert $E_{12} \approx 0{,}2220552$ betr\"agt die Abweichung lediglich $0{,}0005099$ ($0{,}23\,\%$). F\"ur hohe Moden w\"achst $\lambda \propto m^2 + n^2$ und damit der Kommutator $[\mat{D}, \mat{K}] \propto \lambda\kappa(d_v - d_u)$, sodass ein einzelner grober Strang-Schritt bei hohen Wellenzahlen deutlich ungenauer wird.
+Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}789093 \approx 0{,}2215453$. Gegen\"uber dem exakten Wert $E_{12} \approx 0{,}2220552$ betr\"agt die Abweichung lediglich $0{,}0005099$ ($0{,}23\,\%$). Im Kleinschritt-Kommutatorregime ($\lambda T \ll 1$) w\"achst die Baker--Campbell--Hausdorff-Abweichung durch $[\mat{D}, \mat{K}] \propto \lambda\kappa(d_v - d_u)$ mit $\lambda$; bei festem $T = 0{,}4$ und $\lambda \to \infty$ d\"ampft die starke Diffusion hingegen sowohl $S_{12}$ als auch $E_{12}$ exponentiell auf null, sodass auch $\abs{S_{12} - E_{12}} \to 0$ abklingt.
 
 \subsection*{L\"osung zu \aufgref{ex:III_8_4} (Architekturauswahl und Gegenproben)}
 \label{sol:III_8_4}
@@ -121,7 +121,7 @@ Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}
 \end{enumerate}
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.9}
+\section{Musterl\"osungen zu \kapitelbez{31}{III.9}}
 \label{sec:sol_III_9}
 % =============================================================================
 
@@ -157,7 +157,8 @@ und die Schranke $\normt{\statevec{d}}{1}\normt{\res}{\infty} = 0 \cdot 0{,}3 = 
 (1) Kalibrierung eines spektral-energetischen OOD-Detektors~\eqref{eq:III_9_ood_score} auf den glatten Trainingspulsen, der steile Hochfrequenzkanten sofort erkennt und $\blendalpha$ gegen $0$ senkt; (2) harte Lagrange-Projektion~\eqref{eq:III_9_lagrange_proj} bzw.\ Positivit\"ats- und Massenprojektion auf alle Zwischenausgaben; (3) Umschalten auf den verifizierten konservativen TVD-FV-L\"oser, sobald $\oodscore > \tau_2$ oder das Massen-/Positivit\"atsresiduum verletzt ist. Im Labor werden In-Distribution- und OOD-Fehler getrennt gegen die feine FV-Referenz, die Ausl\"osequote des Fallbacks sowie das gemeinsame Kostenbudget (inklusive Pr\"uf- und R\"uckfallzeit) gemessen.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.10}
+\needspace{7\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{32}{III.10}}
 \label{sec:sol_III_10}
 % =============================================================================
 
@@ -179,7 +180,10 @@ Nach \glref{eq:III_10_galerkin_rom} mit $\podbasis_1 = \frac{1}{\sqrt{2}}(1, 1)\
   \implies A_1 = \podbasis_1\transpose\mat{A}\podbasis_1 = -1,\qquad
   B_1 = \podbasis_1\transpose\mat{B} = \frac{1}{\sqrt{2}} \approx 0{,}707107.
 \]
-Der Eigenwert des reduzierten Systems ist $\lambda_r = -1 < 0$ (stabil). Da $\podbasis_1$ exakt ein Eigenvektor von $\mat{A}$ ist, betr\"agt das volle Residuum bei $z = 1, u = 0$: $\res_{\mathrm{FOM}} = \podbasis_1(A_1\cdot 1) - \mat{A}\podbasis_1 = -\podbasis_1 - (-\podbasis_1) = \zero$.
+Der Eigenwert des reduzierten Systems ist $\lambda_r = -1 < 0$ (stabil). Da $\podbasis_1$ exakt ein Eigenvektor von $\mat{A}$ ist, betr\"agt das volle Residuum bei $z = 1, u = 0$ identisch null:\nopagebreak
+\[
+  \res_{\mathrm{FOM}} = \podbasis_1(A_1\cdot 1) - \mat{A}\podbasis_1 = -\podbasis_1 - (-\podbasis_1) = \zero.
+\]
 
 \subsection*{L\"osung zu \aufgref{ex:III_10_3} (PBH-Test und station\"ares Kalman-Filter)}
 \label{sol:III_10_3}
@@ -201,7 +205,8 @@ Auswertung der PBH-Matrix~\eqref{eq:III_10_pbh} bei $\lambda = 1$ f\"ur $(\mat{A
 Die mittleren $n_d$ Blockzeilen sind identisch null; damit bleiben h\"ochstens $n + p$ nichttriviale Zeilen \"ubrig. F\"ur vollen Spaltenrang $n + n_d$ muss daher zwingend $n + n_d \le n + p \implies n_d \le p$ gelten. Bei $p = 1$ Ausgangssensor l\"asst sich h\"ochstens eine unabh\"angige konstante St\"orgr\"o{\ss}e beobachtbar rekonstruieren.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.11}
+\needspace{7\baselineskip}
+\section{Musterl\"osungen zu \kapitelbez{33}{III.11}}
 \label{sec:sol_III_11}
 % =============================================================================
 
@@ -221,7 +226,17 @@ Da $\statevec{x}_0 = (-0{,}2;\, 0)\transpose = 0{,}2\cdot(-1, 0)\transpose$ exak
 \[
   u_0^\ast \approx +0{,}564827\,\unit{N}, \qquad u_1^\ast \approx -0{,}308087\,\unit{N}.
 \]
-Unter der Boxgrenze $\abs{u_j} \le 0{,}5\,\unit{N}$ ist $u_0^\ast$ unzul\"assig; die Projektion liefert $u_0 = +0{,}50\,\unit{N}$ (und wegen der R\"uckkopplung \"uber $H_{12} > 0$ verschiebt sich das zugeh\"orige optimale $u_1$ leicht weiter nach negativ/kleiner innerhalb $[-0{,}5; 0{,}5]$).
+Unter der Boxgrenze $\abs{u_j} \le 0{,}5\,\unit{N}$ ist $u_0^\ast$ unzul\"assig. Da $u_0 = +0{,}50\,\unit{N}$ am oberen Rand aktiv wird, lautet das verbleibende eindimensionale Teilproblem f\"ur $u_1 \in [-0{,}5;\, 0{,}5]$:
+\[
+  \begin{aligned}
+    \min_{\abs{u_1} \le 0{,}5} \left(\frac{1}{2} H_{22} u_1^2 + (H_{12} u_0 + g_1)\, u_1\right)
+    \implies
+    u_1^\ast &= -\frac{H_{12}\cdot 0{,}50 + g_1}{H_{22}} \\
+    &= -\frac{0{,}71875\cdot 0{,}50 - 0{,}25}{0{,}50625}
+    = -\frac{35}{162} \approx -0{,}216049\,\unit{N}.
+  \end{aligned}
+\]
+Weil das Absenken von $u_0$ von $0{,}564827\,\unit{N}$ auf $0{,}50\,\unit{N}$ die positive Kopplungskraft $H_{12} u_0$ verringert, verschiebt sich das zugeh\"orige optimale $u_1^\ast = -0{,}216049\,\unit{N}$ \emph{weniger stark negativ} (n\"aher an null als $-0{,}308087\,\unit{N}$) und liegt strikt im Inneren von $[-0{,}5;\, 0{,}5]$. Zur KKT-Pr\"ufung lautet der Gradient am Optimum $\nabla \costJ(0{,}50;\, -35/162) = \mat{H}\mat{U}^\ast + \statevec{g} \approx (-0{,}074035;\, 0)\transpose$: Der zugeh\"orige obere Multiplikator $\mu_{0,\max} = +0{,}074035 > 0$ und die verschwindende zweite Gradientenkomponente best\"atigen die KKT-Optimalit\"at.
 
 \subsection*{L\"osung zu \aufgref{ex:III_11_3} (Regelung auf Lastposition)}
 \label{sol:III_11_3}
@@ -232,13 +247,21 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
 (1) Erzeuge Temperatur-Snapshots f\"ur charakteristische Heizprofile und konstruiere per SVD eine Rang-$r$-POD-Basis ($\eta_r \ge 0{,}999$) samt Galerkin-ROM $(\mat{A}_r, \mat{B}_r)$ und ZOH-Diskretisierung auf $\dt = 0{,}05\,\unit{s}$. (2) Projiziere die zwei Thermistor-Sensoren $\mat{C}_{\mathrm{rom}} = \mat{C}_{\mathrm{full}}\podbasis_r$, pr\"ufe die PBH-Beobachtbarkeit f\"ur $n_d \le 2$ konstante St\"orgr\"o{\ss}en und sch\"atze $(\hat{\podcoord}_k, \disthat_k)$ mittels Joseph-Kalman-Filter. (3) L\"ose das beschr\"ankte Offset-free MPC-QP um $(\podcoord_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$. Liegt die reale K\"uhlungsst\"orung jedoch stark im abgeschnittenen orthogonalen Komplement $(\eye - \podbasis_r\podbasis_r\transpose)$, sieht die Projektion $\podbasis_r\transpose\statevec{d}$ nur einen Bruchteil oder die falsche r\"aumliche Verteilung; der Regler zwingt dann zwar die gemessenen Thermistoren auf den Sollwert, kann aber entfernte ungemessene Knoten thermisch verfehlen.
 
 % =============================================================================
-\section{Musterl\"osungen zu Kapitel~III.12}
+\begingroup
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+\setlength{\parskip}{0pt plus 0.3pt}
+\setlength{\abovedisplayskip}{1pt plus 0.5pt}
+\setlength{\belowdisplayskip}{1pt plus 0.5pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt,partopsep=0pt}
+\linespread{1.02}\selectfont
+\section{Musterl\"osungen zu \kapitelbez{34}{III.12}}
 \label{sec:sol_III_12}
 % =============================================================================
 
 \subsection*{L\"osung zu \aufgref{ex:III_12_1} (Leistungsprofile und Gewichts-Crossover)}
 \label{sol:III_12_1}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item Die gewichteten Kostenfaktoren lauten $C_{S_1}(p) = 1{,}0\,p + 4{,}0(1 - p) = 4 - 3p$ und $C_{S_2}(p) = 2{,}5\,p + 1{,}0(1 - p) = 1 + 1{,}5p$. Ungleichung $4 - 3p < 1 + 1{,}5p \iff 3 < 4{,}5p \iff p > 2/3 \approx 0{,}6667$.
   \item Aus \glref{eq:III_12_dolan_more} mit $|P| = 2$ folgen:
   \begin{align*}
@@ -248,21 +271,25 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
   Obwohl beide gleich oft gewinnen ($\rho(1) = 0{,}5$), erreicht $S_2$ bereits bei $\tau = 2{,}5$ die volle Zuverl\"assigkeit $1{,}0$.
 \end{enumerate}
 
+\vspace{-2pt}
 \subsection*{L\"osung zu \aufgref{ex:III_12_2} (End-to-End-Auswahl f\"ur drei Industrieprobleme)}
 \label{sol:III_12_2}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item \textbf{Wechselrichter mit Diode:} Steife hybride DAE bzw.\ schaltende ODE $\implies$ L-stabiles implizites Verfahren (\texttt{Radau~IIA} oder \texttt{ESDIRK32}) mit dichter Ausgabe und \texttt{brentq}-Ereignislokalisierung, Neustart der BDF-/FSAL-Historie an jedem Diodenknick, Gegenprobe mit \texttt{IDAS} und \texttt{LIQSS-BDF}.
   \item \textbf{Batteriepaket-Echtzeitregelung:} $n = 3\,000$ Knoten $\to$ Snapshot-POD + Galerkin-ROM auf $r \approx 10$--$15$ Moden ($\dt = 50\,\unit{ms}$), Kalman-Filter mit $n_d \le 2$ St\"orsch\"atzern (PBH-gepr\"uft) und \texttt{OffsetFreeMPC} mit harten Stromgrenzen; Verifikation gegen das volle FEM-Modell im geschlossenen Kreis.
   \item \textbf{10\,000 Diffusionen auf konstantem $65\times 65$-Gitter:} Break-Even-Pr\"ufung zeigt bei $m = 10\,000$ m\"ogliche Amortisation; wegen bekannter linearer PDE auf Rechteckgitter eignet sich \texttt{ModalPhysicsOperator} bzw.\ direktes DST-I-Strang-Splitting (oder \texttt{FNO2d} nur nach Kostenmessung gegen den schnellen DST-I-Referenzl\"oser!). Verifikation auf zur\"uckgehaltenem Parameter-Split.
 \end{enumerate}
 
+\vspace{-2pt}
 \subsection*{L\"osung zu \aufgref{ex:III_12_3} (Traceability-Audit-Plan)}
 \label{sol:III_12_3}
 Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSplit} mit Hash-Pr\"ufung gegen Datenleckage; (2) vollst\"andige Kostenbilanz~\eqref{eq:III_7_breakeven} inklusive Datenerzeugung, Training und Vor-/Nachprojektion gegen den optimierten C++20-L\"oser mit identischer Thread-Pinning-Einstellung (\texttt{OMP\_NUM\_THREADS=1}); (3) identische Genauigkeitsbudgets $\Score \le 1$ auf einer unabh\"angigen gitterkonvergierten Referenz (nicht nur auf dem groben Trainingsgitter); (4) Pr\"ufung physikalischer Invarianten (Divergenzfreiheit, Wandhaftung, Massen-/Energieerhaltung); (5) OOD-Stresstests au{\ss}erhalb der Trainingsparameter inklusive R\"uckfallnachweis und Signierung \"uber Git-Commit, Seed und Daten-SHA-256.
 
-\subsection*{L\"osung zu \aufgref{ex:III_12_4} (Kombinierter Nachweisvertrag: Messplanung, Break-Even und OOD)}
+\vspace{-2pt}
+\needspace{10\baselineskip}
+\subsection*{L\"osung zu \aufgref{ex:III_12_4} (Kombinierter Nachweisvertrag)}
 \label{sol:III_12_4}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item \textbf{Break-Even-Berechnung nach \glref{eq:III_7_breakeven}}:
   F\"ur das modale Ersatzmodell gilt $C_{\mathrm{Inf}} = 0{,}34\,\unit{ms} < C_{\mathrm{Ref}} = 12{,}6\,\unit{ms}$ mit Gewinn pro Anfrage $\Delta C = 12{,}26\,\unit{ms}$:
   \[
@@ -273,3 +300,4 @@ Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSp
   F\"ur den parameterkonditionierten \texttt{FNO} gilt dagegen $C_{\mathrm{Inf}} = 46{,}8\,\unit{ms} > C_{\mathrm{Ref}} = 12{,}6\,\unit{ms}$ (und zus\"atzlich $65{,}4\,\%$ OOD-Fehler) --- der Nenner $C_{\mathrm{Ref}} - C_{\mathrm{Inf}}$ ist negativ, sodass \emph{kein} endlicher Break-Even existiert ($\breakeven = \infty$).
   \item \textbf{Gekoppelter Nachweisvertrag}: (1) \emph{Messplanung (\kapref{ch:III_1})}: Pr\"ufe vorab die Szenariomenge per DP-Plan $C(A, k)$ oder Hoeffding-Schranke und zertifiziere, ob das aktuelle Ableseprofil ein eindeutiges Intervall $S(A) \le 1$ oder einen dualen Zeugen $r \le 1$ erreicht; (2) \emph{OOD- und Residuenw\"achter (\kapref{ch:III_9})}: Da ein reiner Eingangs-Spektraldetektor Parameterdrift (\texttt{OOD Param}) bei glattem Anfangsfeld \"ubersehen kann, muss zus\"atzlich ein physikalischer Residuen- oder dualer Defektcheck $\normt{\res}{2}$ greifen; (3) \emph{Protokollierung (\algref{alg:III_12_protocol})}: Bei Schwellenverletzung erfolgt der harte, deterministische R\"uckfall auf den verifizierten klassischen L\"oser inklusive SHA-256- und Seed-Protokoll.
 \end{enumerate}
+\endgroup

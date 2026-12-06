@@ -1,0 +1,109 @@
+# ARGESIM v11.0 Persistent Review Workflows (`W01`-`W10`) & Project Control
+
+Pure 7-bit ASCII, zero-extra-dependency (Python `>=3.10`, optional PyYAML `6.0.3`
+with strict fallback) workflow, resource-control, and forecasting engine for the
+ARGESIM `v11.0` Revision (`M8`-`M14`).
+
+## Modules
+
+- `resource_controller.py`: Dynamic 4-tier host admission controller (`GREEN`,
+  `YELLOW`, `ORANGE`, `RED`) with file-backed cross-process persistent
+  `>= 120 s` recovery hysteresis (`ARGESIM_RESOURCE_STATE_FILE` /
+  `/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json`),
+  `/tmp` `tmpfs` usage telemetry, disk-backed `TMPDIR` capacity validation,
+  and `build_controlled_env(...)` enforcing `TMPDIR`, `TMP`, `TEMP`, and
+  single-thread BLAS variables (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`,
+  `MKL_NUM_THREADS=1`).
+- `common.py`: 23-field finding schema + `fixed != verified` transition validator
+  + evidence-preserving deduplication; 10-field coverage + 15-criterion
+  sufficiency validator; 12-field figure registry validator; 15-field
+  Leitbeispiel spec validator; `StrictYamlLoader` + `validate_execution_plan_dag`;
+  `fcntl` serialized heavy lock; `agy -p --agent <role> --sandbox --mode plan`
+  dispatcher with per-session `--settings '{"permissions":{"allow":["read_file(*)"]}}'`
+  and `verify_review_substantive_evidence(...)` (banning exit-0-only or
+  metadata-only acceptance).
+- `dispatch_workflow.py`: Unified typed dispatcher for `W01`-`W10` and `G-DID`
+  (`--chapter`, `--role`, `--base`, `--head`, `--gate`, `--resume-run`,
+  `--review-mode`, `--dry-run`, `--execute`) with persistent `run_id`, git
+  commit/evidence binding, and durable checkpoint/resume under
+  `docs/quality/didactic_excellence/runs/<run_id>/`.
+- `project_control.py`: Reusable `validate-dag`, `check-drift`, `reconcile`
+  (single-writer `progress.json` reconciliation preserving historical
+  checkpoints), and `forecast` (dynamic resource-aware critical-path &
+  remaining-work forecasting engine emitting `forecast/forecast_latest.{json,md}`).
+- `w01_full_chapter_audit.py`: Dynamic discovery of all 34 canonical chapters, 3
+  frontmatter files, and 12 appendices; `--chapter` and `--role` filtering;
+  exercise-to-`appE_*` alignment and BibTeX citation checks.
+- `w02_leitbeispiel_continuity.py`: `LB-01`..`LB-09` canonical spec discovery &
+  Band I/II/III chapter-prose continuity matrix.
+- `w03_mathematical_reconstruction.py`: Proof/derivation reconstruction harness
+  and `/boost` escalation ledger.
+- `w04_algorithm_reconstruction.py`: Blind textbook algorithm bundle extractor
+  (strictly excluding `argesim_benchmarks/solvers/**` and `labs/**/impl.*`) +
+  isolated `python3 -I -B` test runner.
+- `w05_figure_audit.py`: Audits `book/figures/**` and all `114` legacy `.svg`
+  files under `docs/lehrbuch/`.
+- `w06_laboratory_audit.py`: Audits all `20` 11-part `labs/*` and
+  `labs/_mini_experiments/*` (`SHA256SUMS` + isolated `python3 -I -B`).
+- `w07_review_fix_reverify.py`: Disjoint file ownership, `git worktree`
+  isolation plans, affected test mapping, and independent re-verification.
+- `w08_pdf_page_audit.py`: Serialized PDF rendering & page-batch manifests.
+- `w09_main_delta_review.py` (with `w09_incremental_main_review.py` alias):
+  Incremental main delta-review orchestrator validating git refs and ancestry,
+  running `git diff -M --name-status` (renames, deletions, frontmatter/macros,
+  conservative fallback, transitive `didactic_graph.json` traversal, verified
+  finding regression detection), dispatching workflows + fresh specialist
+  contexts -> `W07` -> `G-DID`, deduplicating via `dedup_key`, and tracking
+  `w09_last_reviewed.json` (impact analysis alone NEVER sets
+  `review_status == "completed"`).
+- `w10_final_release_acceptance.py` & `run_didactic_gates.py`: Evaluates
+  Gates 1-5, `G-DID-01`..`G-DID-08`, `ARGESIM_Buchstand.json`, findings closure,
+  and adversarial signoffs.
+
+## Native AGY (`1.5.24`) Discovery & Limitations
+
+Empirical verification (`docs/quality/didactic_excellence/decisions/agy_workflow_inspection.md`):
+- `.agents/skills/<name>/SKILL.md` is the active native slash-command discovery
+  directory in `agy 1.5.24` (`.agents/workflows/*.md` and `.gemini/workflows/*.md`
+  do NOT expand slash commands in `agy 1.5.24`, and no `agy workflow` CLI
+  subcommand exists).
+- Registered native slash skills: `/w01-chapter-audit` .. `/w10-release-acceptance`
+  and `/didactic-gates`.
+- Specialist contexts run via `agy --add-dir <repo> -p --agent <role> --sandbox --mode plan --settings '{"permissions":{"allow":["read_file(*)"]}}' --output-format json`
+  with disk-backed `TMPDIR` (never mutating host `~/.gemini/antigravity-cli/settings.json`).
+
+## Verified CLI Examples
+
+```bash
+export TMPDIR=/home/lstenzel/.cache/argesim-tmp/cli_run
+mkdir -p -m 0700 "$TMPDIR" && export TMP="$TMPDIR" TEMP="$TMPDIR"
+
+# Resource telemetry (including /tmp tmpfs & disk-backed TMPDIR)
+python3 tools/review_workflows/resource_controller.py --status --json
+
+# Unified workflow dispatcher (dry-run vs execute + specialist role)
+python3 tools/review_workflows/dispatch_workflow.py --workflow W01 --chapter I.5 --dry-run --json
+python3 tools/review_workflows/dispatch_workflow.py --workflow W01 --chapter I.5 --role reviewer_a_math --execute --json
+
+# Incremental main delta-review (impact-only vs full specialist orchestration)
+python3 tools/review_workflows/w09_main_delta_review.py --base c455e70 --head bd912e3 --json
+python3 tools/review_workflows/w09_main_delta_review.py --base c455e70 --head bd912e3 --role reviewer_i_leitbeispiel --execute --json
+
+# Resume interrupted or resource_deferred run
+python3 tools/review_workflows/dispatch_workflow.py --resume-run <run_id> --execute --json
+
+# Project control (strict YAML/DAG, drift check, reconcile, forecast)
+python3 tools/review_workflows/project_control.py validate-dag --json
+python3 tools/review_workflows/project_control.py check-drift --json
+python3 tools/review_workflows/project_control.py forecast --write --json
+```
+
+## CI & Event-Driven Main Integration
+
+`.github/workflows/didactic-delta-review.yml` runs on `pull_request` (`main`),
+`push` (`main`), and `workflow_dispatch` (`base_sha`, `head_sha`), ignoring
+generated `docs/quality/didactic_excellence/{evidence,reviews,forecast,runs}/**`
+paths, deduplicating via `concurrency`, running lightweight hosted checks (ASCII,
+strict YAML/DAG, W09 impact, bounded unit tests), and explicitly marking local
+`agy` / Docker PDF workloads as `resource_deferred` without triggering
+`cp2-qss-langlauf.yml`.

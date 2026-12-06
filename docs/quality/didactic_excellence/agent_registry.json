@@ -1,0 +1,844 @@
+{
+  "schema_version": "1.0",
+  "teamwork_run_id": "b992c7f5-4a8b-4222-8eae-148b47762895",
+  "integrity_mode_at_launch": "development",
+  "antigravity_cli": {
+    "binary": "/home/lstenzel/.local/bin/agy",
+    "version": "1.5.24",
+    "available_models": [
+      "gemini-pro-orchestrator-neon",
+      "gemini-pro-orchestrator",
+      "gemini-pro-orchestrator-argon",
+      "gemini-4-neon-xhigh",
+      "gemini-4-neon-high",
+      "gemini-4-neon-medium",
+      "gemini-4-neon-low",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-4-hydrogen-high",
+      "gemini-4-hydrogen-medium",
+      "gemini-4-hydrogen-low",
+      "gemini-4-carbon-high",
+      "gemini-4-carbon-medium",
+      "gemini-4-carbon-low",
+      "claude-opus-5-5-high",
+      "claude-opus-5-5-medium",
+      "claude-opus-5-5-low",
+      "claude-sonnet-5-5-high",
+      "claude-sonnet-5-5-medium",
+      "claude-sonnet-5-5-low"
+    ],
+    "prototype_probe": {
+      "agent_file": ".agents/agents/reviewer_a_math.md",
+      "agy_agents_discovery_note": "agy agents takes no --add-dir flag and printed empty output (exit 0) in headless subshell; without --add-dir, agy --agent reviewer_a_math exited 1 (unknown agent). With --add-dir, agy resolves .agents/agents/*.md cleanly when mainAgent: true and # System Prompt H1 heading are present.",
+      "commands_executed": [
+        {
+          "command": "agy agents",
+          "exit_code": 0,
+          "stdout": "",
+          "note": "No output in headless CLI without workspace flag"
+        },
+        {
+          "command": "agy --add-dir /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks --agent reviewer_a_math --sandbox --mode plan --print-timeout 25s -p \"Reply strictly with PROBE_OK\" --output-format json",
+          "exit_code": 0,
+          "stdout": "{\"conversation_id\":\"3bd51629-41a9-48cb-8f05-78a689c60996\",\"status\":\"SUCCESS\",\"response\":\"PROBE_OK\\n\",\"duration_seconds\":6.310314685,\"num_turns\":1,\"usage\":{\"input_tokens\":4087,\"output_tokens\":239,\"thinking_tokens\":235,\"cache_read_tokens\":0,\"total_tokens\":4326}}"
+        },
+        {
+          "command": "agy --add-dir /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks --agent reviewer_a_math --sandbox --mode plan --print-timeout 25s -p \"State your Reviewer letter and domain in one short line, then PROBE_ROLE_OK\" --output-format json",
+          "exit_code": 0,
+          "stdout": "{\"conversation_id\":\"5f712de9-814e-4138-996b-8d9f74521ff5\",\"status\":\"SUCCESS\",\"response\":\"Reviewer A (Mathematical Rigor)\\nPROBE_ROLE_OK\\n\",\"duration_seconds\":5.234591677,\"num_turns\":1,\"usage\":{\"input_tokens\":4098,\"output_tokens\":334,\"thinking_tokens\":320,\"cache_read_tokens\":0,\"total_tokens\":4432}}"
+        }
+      ]
+    }
+  },
+  "orchestration_mapping": {
+    "/teamwork": "Native Teamwork run b992c7f5-4a8b-4222-8eae-148b47762895 + docs/quality/didactic_excellence/",
+    "/swarm": "Parallel invoke_subagent batches or agy --add-dir ... --agent ... batches over disjoint units",
+    "/boost": "Adversarial deep-reasoning subagent escalation and/or agy --add-dir ... --effort xhigh --model claude-opus-5-5-high / gemini-4-neon-xhigh",
+    "/run-workflow": "tools/review_workflows/w01..w10_*.py + run_didactic_gates.py",
+    "/browser": "render_pdf_pages.py PNG visual inspection via read_file + search_web DOI/source verification"
+  },
+  "model_allocation_policy": {
+    "strongest_reasoning_tier": [
+      "claude-opus-5-5-high",
+      "gemini-4-neon-xhigh",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-pro-orchestrator-neon"
+    ],
+    "efficient_executor_tier": [
+      "gemini-4-carbon-medium",
+      "claude-sonnet-5-5-medium"
+    ],
+    "cross_model_separation_rule": "Prefer distinct model family for independent reviewers vs authoring agents wherever supported; log exact model IDs in every finding and review artifact."
+  },
+  "registered_agents": [
+    {
+      "name": "reviewer_a_math",
+      "role": "Reviewer A - Mathematical Rigor",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_a_math.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_b_didactic",
+      "role": "Reviewer B - Didactic Excellence",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_b_didactic.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_c_numerical",
+      "role": "Reviewer C - Numerical Software Correctness",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_c_numerical.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_d_performance",
+      "role": "Reviewer D - Performance and HPC",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_d_performance.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "reviewer_e_science",
+      "role": "Reviewer E - Scientific Methodology",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_e_science.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_f_architecture",
+      "role": "Reviewer F - Software Architecture",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_f_architecture.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "reviewer_g_visual",
+      "role": "Reviewer G - Visual Engineering",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_g_visual.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "reviewer_h_student",
+      "role": "Reviewer H - Bachelor Student Reconstruction",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_h_student.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_i_leitbeispiel",
+      "role": "Reviewer I - Leitbeispiel Continuity (Mandatory)",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_i_leitbeispiel.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_j_literature",
+      "role": "Reviewer J - Literature and Research Integrity",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_j_literature.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "reviewer_k_editorial",
+      "role": "Reviewer K - Language and Editorial Quality",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_k_editorial.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "reviewer_l_repro",
+      "role": "Reviewer L - Reproducibility and Traceability",
+      "mode": "read_only",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/reviewer_l_repro.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "author_band1",
+      "role": "Author Team I - Mathematical Foundations",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/author_band1.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "author_band2",
+      "role": "Author Team II - Solver Engineering",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/author_band2.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "author_band3",
+      "role": "Author Team III - Applications and Scientific Research",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/author_band3.md",
+      "preferred_model": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "visual_engineer",
+      "role": "Visual Engineering Team",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/visual_engineer.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "lab_engineer",
+      "role": "Computational Laboratory Team",
+      "mode": "author",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/lab_engineer.md",
+      "preferred_model": "gemini-4-neon-high"
+    },
+    {
+      "name": "integrator",
+      "role": "Integration and Publication Team",
+      "mode": "single_integration_authority",
+      "tools": [
+        "read_file",
+        "edit_file",
+        "write_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/integrator.md",
+      "preferred_model": "gemini-pro-orchestrator-neon"
+    },
+    {
+      "name": "critic",
+      "role": "Teamwork Adversarial Critic",
+      "mode": "read_only_adversarial",
+      "tools": [
+        "read_file"
+      ],
+      "definition_path": ".agents/agents/critic.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "challenger",
+      "role": "Teamwork Adversarial Challenger",
+      "mode": "adversarial_falsifier",
+      "tools": [
+        "read_file",
+        "run_command",
+        "manage_task"
+      ],
+      "definition_path": ".agents/agents/challenger.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "auditor",
+      "role": "Teamwork Evidence Auditor",
+      "mode": "read_only_audit",
+      "tools": [
+        "read_file",
+        "run_command"
+      ],
+      "definition_path": ".agents/agents/auditor.md",
+      "preferred_model": "claude-opus-5-5-high"
+    },
+    {
+      "name": "success_auditor",
+      "role": "Final Project Success Auditor",
+      "mode": "final_acceptance_authority",
+      "tools": [
+        "read_file",
+        "run_command"
+      ],
+      "definition_path": ".agents/agents/success_auditor.md",
+      "preferred_model": "claude-opus-5-5-high"
+    }
+  ],
+  "execution_log": [
+    {
+      "event_id": "ACT-M8-001",
+      "timestamp_utc": "2026-12-04T17:42:08Z",
+      "work_package": "WP-M8-01",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "integrator_governance_wp_m8_01",
+      "model_id": "inherit (gemini-pro-orchestrator-neon)",
+      "status": "completed",
+      "commit": "1cd18a6"
+    },
+    {
+      "event_id": "ACT-M8-002",
+      "timestamp_utc": "2026-12-04T18:50:00Z",
+      "work_package": "WP-M8-02",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "workflow_infra_wp_m8_02",
+      "model_id": "inherit (gemini-pro-orchestrator-neon)",
+      "commit": "1cd18a6",
+      "status": "completed"
+    },
+    {
+      "event_id": "ACT-M8-003",
+      "timestamp_utc": "2026-12-04T19:05:00Z",
+      "work_package": "WP-M8-03",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "reconcile_pr106_wp_m8_03",
+      "model_id": "inherit (gemini-pro-orchestrator-neon)",
+      "commit": "28cab1c",
+      "status": "completed",
+      "note": "Reconciled PR #106 onto rev/m8-didactic-audit and verified W07/Codex P2-P3 fixes in a84b939."
+    },
+    {
+      "event_id": "ACT-M8-004",
+      "timestamp_utc": "2026-12-04T19:20:00Z",
+      "work_package": "DID-001",
+      "orchestration_method": "run_workflow",
+      "agent_id": "w05_figure_audit",
+      "model_id": "workflow_deterministic",
+      "commit": "a84b939",
+      "status": "completed",
+      "note": "Audited 114 legacy SVGs and 34 v10 consolidated figures via W05."
+    },
+    {
+      "event_id": "ACT-M8-005",
+      "timestamp_utc": "2026-12-04T21:40:00Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "swarm_shards",
+      "agent_id": "ba0762a3 (m8_band1_p1)",
+      "model_id": "gemini-4-hydrogen-tiered-high",
+      "commit": "a84b939",
+      "status": "partial_missing_review_md",
+      "note": "Coverage (66 records) and findings (18) valid; interrupted before reviews/m8_band1_p1_review.md."
+    },
+    {
+      "event_id": "ACT-M8-006",
+      "timestamp_utc": "2026-12-04T21:45:00Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "swarm_shards",
+      "agent_id": "m8_band1_p2..m8_band3_p1",
+      "model_id": "gemini-4-hydrogen-tiered-high / gemini-4-hydrogen-pro / gemini-4-hydrogen-flash",
+      "commit": "a84b939",
+      "status": "validated_complete",
+      "note": "4 shards (m8_band1_p2, m8_band2_p1, m8_band2_p2, m8_band3_p1) produced validated coverage (201), findings (80), and review MDs."
+    },
+    {
+      "event_id": "ACT-M8-007",
+      "timestamp_utc": "2026-12-04T21:55:00Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "swarm_shards",
+      "agent_id": "m8_band3_p2_and_gesamtausgabe_lb",
+      "model_id": "gemini-4-hydrogen-tiered-high",
+      "commit": "a84b939",
+      "status": "interrupted_pending",
+      "note": "Host experienced OOM event; m8_band3_p2 and m8_gesamtausgabe_lb marked interrupted_pending for sequential recovery."
+    },
+    {
+      "event_id": "ACT-M8-008",
+      "timestamp_utc": "2026-12-04T22:49:46Z",
+      "work_package": "WP-M8-02 / WP-M8-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "31cf7665-922b-4b3f-9f28-c80b5711abd3",
+      "model_id": "inherit",
+      "status": "completed",
+      "note": "Step A: Implemented resource_controller.py, W01-W10/common admission integration, ASCII normalization of m8_band2_p1, and atomic checkpoint reconciliation.",
+      "commit": "87fc1d9"
+    },
+    {
+      "event_id": "ACT-M8-009",
+      "timestamp_utc": "2026-12-04T22:52:02Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "ba0762a3",
+      "model_id": "inherit",
+      "commit": "87fc1d9",
+      "status": "completed",
+      "note": "Step B: Resumed ba0762a3 and completed missing reviews/m8_band1_p1_review.md (66 coverage records, 18 findings)."
+    },
+    {
+      "event_id": "ACT-M8-010",
+      "timestamp_utc": "2026-12-04T22:56:10Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "ffc54ab8",
+      "model_id": "inherit",
+      "commit": "87fc1d9",
+      "status": "completed",
+      "note": "Step C: Sequential recovery of m8_band3_p2 shard (44 coverage records, 14 findings, reviews/m8_band3_p2_review.md)."
+    },
+    {
+      "event_id": "ACT-M8-011",
+      "timestamp_utc": "2026-12-04T23:00:22Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "8add2d57",
+      "model_id": "inherit",
+      "commit": "87fc1d9",
+      "status": "completed",
+      "note": "Step D: Sequential recovery of m8_gesamtausgabe_lb shard (26 coverage records, 19 findings, reviews/m8_gesamtausgabe_lb_review.md)."
+    },
+    {
+      "event_id": "ACT-M8-012",
+      "timestamp_utc": "2026-12-04T23:03:38Z",
+      "work_package": "WP-M8-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "32c1159c-74ce-4d02-8be6-efd6d9f1b7c3",
+      "model_id": "inherit",
+      "commit": "87fc1d9",
+      "status": "awaiting_verification",
+      "note": "Step E Part 1: Fixed test_v11_workflows_and_state.py v10 figure count (35), consolidated coverage_index.json (337 records), findings_db_v11.json (131 findings: 4 P0, 85 P1, 39 P2, 3 P3), legacy_svg_audit.json (114 SVGs), ran W01/W02/W05/W08 and G-DID-01..08 baseline gates, and updated state."
+    },
+    {
+      "event_id": "ACT-M9-001",
+      "timestamp_utc": "2026-12-04T23:18:00Z",
+      "work_package": "WP-M9-01",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "3ab0f229-8c2f-4899-a136-3b82b68e8fa1",
+      "model_id": "inherit",
+      "base_commit": "2af039d",
+      "status": "completed",
+      "note": "Created LB-01.json..LB-09.json (15 required fields + model_variants + 14 stages + LB-09 24-benchmark table), book/figures/common/generate_map_figures.py + fig_LB_01_map..fig_LB_09_map.{svg,pdf}, learning_maps_registry.json, figure_registry_band0_maps.csv, m9_fig_maps.json, synced figure_registry.csv & manifest_index.json, fixed M8-GESA-012 typo, and updated progress.json."
+    },
+    {
+      "event_id": "ACT-M8-013",
+      "timestamp_utc": "2026-12-04T23:21:42Z",
+      "work_package": "WP-M8-03B",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "9579a757-5ef5-4b76-be7c-c69543717059",
+      "model_id": "inherit",
+      "base_commit": "bf65ebd",
+      "commit": "3f6be0e",
+      "status": "awaiting_verification",
+      "note": "Persisted WP-M9-01B and WP-M8-03B directives in execution_plan.yaml, decisions/preface_pendulum_and_pr106_codex.md, and findings_db_v11.json (V11-PREF-001, V11-PR106-001); tightened ch05_ode_explizit.tex (258, 302, 506, 511, 522); added tests/test_pr106_codex_energy.py; retained open gate remote_pdf_rebuild_and_thread_resolution=open_deferred_resource_orange under ORANGE (max_heavy_tasks=0)."
+    },
+    {
+      "event_id": "ACT-M9-002",
+      "timestamp_utc": "2026-12-04T23:28:00Z",
+      "work_package": "WP-M9-01B",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "75190213-29b5-49fe-8a66-b8db8a159d4f",
+      "model_id": "inherit",
+      "base_commit": "7339b72",
+      "commit": "ba2550f",
+      "status": "awaiting_verification",
+      "note": "Replaced Federwagen opening hook in band1/00_frontmatter.tex with 1m nonlinear pendulum (5 deg vs 60 deg, K(sin(phi_0/2)), discretization, model error, verification vs validation), harmonized ch01/ch34/LB-01.json/LB-04.json/fig_LB_01_map/fig_LB_04_map, added tests/test_preface_pendulum_hook.py, and recorded WP-M8-03B verified_locally_open_pdf_gate + wp_m8_03b_verification.md while Docker PDF rebuild remains deferred under ORANGE."
+    },
+    {
+      "event_id": "ACT-M9-003",
+      "timestamp_utc": "2026-12-04T23:52:26Z",
+      "work_package": "WP-M9-02",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "0463cace-5c52-4ce4-9f3f-80cb79d82d14",
+      "model_id": "inherit",
+      "base_commit": "e52d6d3",
+      "commit": "43f5157",
+      "status": "awaiting_verification",
+      "note": "Authored full LB-05 (ARGESIM C13) Band I thread across ch02, ch04, ch08, ch09 (Euler-Lagrange 4D/5D ODE, linearization/eigenfrequencies, Cartesian Index-3->2->1 cable DAE, Task A/B/C hybrid events; residual < 1e-13 vs c13_crane.py), polished 00_frontmatter.tex:11 and tab:band1_leitbeispiele, persisted operational_tmpdir_and_resource_policy.md and WP-M10-AGY-01 in execution_plan.yaml, and recorded WP-M9-01B verified_locally_open_pdf_gate (wp_m9_01b_verification.md)."
+    },
+    {
+      "event_id": "ACT-M9-004",
+      "timestamp_utc": "2026-12-05T00:03:42Z",
+      "work_package": "WP-M9-03 + WP-M9-04",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "9108baf7-fa0b-44a2-81be-c9a4659d646a",
+      "model_id": "inherit",
+      "base_commit": "c455e70",
+      "commit": "e02b5cb",
+      "status": "awaiting_verification",
+      "note": "Verified and committed WP-M9-03 Band II edits (c455e70); implemented WP-M9-04 fixes for M8-GESA-010..019 (LB-05 Band III ch32/ch33/ch34 + PBH rank 5/6 verification, LB-01..09 Band I-III continuity, appB A.1..A.24 cross-links, 9 learning maps embedded with common graphicspath, W02 9/9 PASS & G-DID-04 PASS, updated test_v11_workflows_and_state.py) in e02b5cb."
+    },
+    {
+      "event_id": "ACT-M9-005",
+      "timestamp_utc": "2026-12-05T00:12:09Z",
+      "work_package": "WP-M9-04 (W07 repair)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "9108baf7-fa0b-44a2-81be-c9a4659d646a",
+      "model_id": "inherit",
+      "base_commit": "630c425",
+      "commit": "d4ef7b0",
+      "status": "awaiting_reverification",
+      "note": "Committed W07 repairs (d4ef7b0) for M9 Reviewer I gate report (m9_reviewer_i_gate.md): fixed ch08/ch10 Markdown bold syntax, fixed ch15 C07 parameters, added LB-01 SciML/UQ links in ch29/ch31, fixed ch33:64 LQR pole rounding, added Markdown-bold test guard in test_v11_workflows_and_state.py, and synced state files."
+    },
+    {
+      "event_id": "ACT-M9-006",
+      "timestamp_utc": "2026-12-05T00:23:15Z",
+      "work_package": "WP-M9-05-CTRL",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "1bb3e756-e349-4db6-88d8-c3a518c200b8",
+      "model_id": "inherit",
+      "base_commit": "bd912e3",
+      "status": "completed",
+      "note": "M9 acceptance consolidation (Reviewer I 4bb2a330 M9_LOCAL_VERIFIED_OPEN_PDF_GATE + Challenger 599ff2c2 CHALLENGE_PASS_OPEN_PDF_GATE), LB-05.json M9-CHAL-01/02 polish, execution_plan.yaml duplicate-key/DAG fix + StrictYamlLoader & DAG validator/tests, agy_acp_gateway_isolation.md, cloud/mailbox.json (#107), cloud-pdf-validate.yml, reconciled progress/findings/agent_registry, and seeded forecast/initial_forecast.json."
+    },
+    {
+      "event_id": "ACT-M10-001",
+      "timestamp_utc": "2026-12-05T00:55:00Z",
+      "work_package": "WP-M10-AGY-01",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "06f20ebe-ec1f-437e-8f42-d3780ae12407",
+      "model_id": "inherit",
+      "base_commit": "c147dc6",
+      "commit": "4b619b3",
+      "status": "completed",
+      "note": "Implemented empirical agy 1.5.24 inspection (decisions/agy_workflow_inspection.md), 11 native AGY skills (.agents/skills/*), unified dispatcher (dispatch_workflow.py), W09 main-delta orchestration (w09_main_delta_review.py + w09_incremental_main_review.py alias), event-driven CI (.github/workflows/didactic-delta-review.yml), persistent >=120s hysteresis + /tmp tmpfs + disk TMPDIR telemetry & propagation (resource_controller.py, common.py), reusable project_control.py (DAG, single-writer reconcile, dynamic forecast), comprehensive unit tests, and 4 bounded real E2E verification artifacts under evidence/wp_m10_agy_01/; VERIFIED_ACCEPTED at 4b619b3 in reviews/wp_m10_agy_01_verification.md."
+    },
+    {
+      "event_id": "ACT-M10-002",
+      "timestamp_utc": "2026-12-05T01:12:00Z",
+      "work_package": "WP-M10-00-SYNC",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "fc7c619d-2756-45b5-a708-6bc326309a28",
+      "model_id": "inherit",
+      "base_commit": "4b619b3",
+      "status": "completed",
+      "note": "Integrated Pos 10B Cloud Wave-1/2 adjudication (reviews/cloud_wave1_2_adjudication.md, 31 new findings V11-CLOUD-001..031, 4 existing finding updates M8-B3B-008/009/007/V11-PR106-001, 43 dedup mappings -> 164 total findings in findings_db_v11.json), synced cloud/mailbox.json & Issue #107 comment, updated WP-M10-AGY-01 & WP-INFRA-CI-01 to completed, unlocked WP-M10-01/02/03 on rev/m10-math-didactics, and regenerated forecast_latest.{json,md}."
+    },
+    {
+      "event_id": "ACT-M10-003",
+      "timestamp_utc": "2026-12-05T01:23:15Z",
+      "work_package": "WP-M10-00-SYS",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "f92ceb61-6199-4d9a-a2bd-8d5fea16ff2c",
+      "model_id": "inherit",
+      "base_commit": "09000e8",
+      "commit": "6a7a4a2",
+      "status": "awaiting_verification",
+      "note": "Executed WP-M10-00-SYS systemic infrastructure repairs (M8-GESA-001..007, M8-B3B-008, M8-B3B-009, M8-B1A-001) with regression tests in tests/test_v11_workflows_and_state.py; open PDF verification gate retained."
+    },
+    {
+      "event_id": "ACT-M10-004",
+      "timestamp_utc": "2026-12-05T01:49:02Z",
+      "work_package": "WP-M10-01",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "author_band1",
+      "model_id": "inherit",
+      "base_commit": "45592c8",
+      "commit": "ea96129",
+      "full_commit": "ea96129ba5f97a31a1835a66b2d7fe3c84ebff2e",
+      "status": "awaiting_verification",
+      "note": "Committed WP-M10-01 Band I (00_frontmatter, ch01-ch10, appE_band1*, appE_band1_p1*) math/didactic deepening and Wave-3 PAIR-I-01..10 fixes; transitioned 29 non-visual Band I / appE_band1 confirmed findings (24 M8-B1* + 5 V11-CLOUD-001/012..015) to awaiting_verification."
+    },
+    {
+      "event_id": "ACT-M10-005",
+      "timestamp_utc": "2026-12-05T01:49:02Z",
+      "work_package": "WP-M10-02",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "author_band2",
+      "model_id": "inherit",
+      "base_commit": "ea96129",
+      "commit": "bfd5b6e",
+      "full_commit": "bfd5b6ed5a8eeff9f97ead7efa20fab7287903ba",
+      "status": "awaiting_verification",
+      "note": "Committed WP-M10-02 Band II (00_frontmatter, ch11-ch22, appE_band2*, appE_band2_p1*) math/algorithmic deepening and Wave-3 PAIR-II-01..11 fixes; transitioned 32 non-visual Band II / appE_band2 confirmed findings (26 M8-B2* + 6 V11-CLOUD-009..011/016..018) to awaiting_verification."
+    },
+    {
+      "event_id": "ACT-M10-006",
+      "timestamp_utc": "2026-12-05T02:06:55Z",
+      "work_package": "WP-M10-01 (W07 repair)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "author_band1",
+      "model_id": "inherit",
+      "base_commit": "732414d",
+      "commit": "022a629",
+      "full_commit": "022a629abf7a14b0d28f009fa4f282f608843ab0",
+      "status": "awaiting_reverification",
+      "note": "Committed WP-M10-01 W07 repairs (022a629) addressing reviews/wp_m10_12_verification.md: fixed ch01:298/ch09:103 \\texttt{\\textquotedbl{}} quotes, ch10:165 FEM off-diagonal integral sign, ch05:335 Stoermer-Verlet closed-form energy precision, and added 4 analytical tests in tests/test_pr106_codex_energy.py (10/10 PASS); transitioned WP-M10-01 to awaiting_reverification and WP-M10-02 to verified_locally_open_pdf_gate."
+    },
+    {
+      "event_id": "ACT-M10-007",
+      "timestamp_utc": "2026-12-05T02:06:55Z",
+      "work_package": "WP-M10-03",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "author_band3",
+      "model_id": "inherit",
+      "base_commit": "022a629",
+      "commit": "d1e773f",
+      "full_commit": "d1e773fde8c929d422ea7662fb2f4d06a4f4d5fb",
+      "status": "awaiting_verification",
+      "note": "Committed WP-M10-03 Band III (00_frontmatter, ch23-ch34), Appendices (appA, appC, appD, appE_band3*, appE_loesungen), and argesim_benchmarks/solvers/sciml/operators.py deepening in d1e773f; transitioned 40 non-visual Band III/Appendices findings (incl. M8-B3B-007 P0 KKT, V11-CLOUD-003/005/008, V11-CLOUD-027..031) to awaiting_verification."
+    },
+    {
+      "event_id": "ACT-M10-008",
+      "timestamp_utc": "2026-12-05T03:14:40Z",
+      "work_package": "WP-M10-04 + W03B",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "reviewer_a_math + integrator",
+      "model_id": "claude-opus-5-5-high / inherit",
+      "base_commit": "0fc7efc",
+      "commit": "82de958",
+      "full_commit": "82de9589088b9711557b47c4b06f730e8b63c722",
+      "status": "completed",
+      "note": "Executed blind W03 mathematical proof reconstruction PROOF-01..07 (0689c75, G-DID-02 PASS), fixed appB M8-B3A-023, committed surgical RK4/SFNO/KDD-2027 fixes (0f8dc8c), Band III \\texttt quotes (0ed2b36), and W03B ch18/ch19/ch26/ch27/appC repairs (82de958) + mailbox sync (39cfa02)."
+    },
+    {
+      "event_id": "ACT-M10-009",
+      "timestamp_utc": "2026-12-05T03:14:40Z",
+      "work_package": "WP-M10-SIGNOFF (Gate Verifier)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "554f3d95 (WP-M10-GATE-VERIFIER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "0ed2b36",
+      "commit": "39cfa02",
+      "full_commit": "39cfa029ed262b1f8d7b4effc9d25b110ad9e94a",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 2 verification (Reviewers A+B+C+E+J+K) issued M10_LOCAL_VERIFIED_OPEN_PDF_GATE at 39cfa02 (reviews/wp_m10_gate_verification.md + reviews/m10_reviewer_k.json): 0 non-visual confirmed findings in band1..3/appendices, 59/59 + 15/15 tests PASS, G-DID-01/02/04/07 PASS; PDF W08 and PR #106 remote sync remain open for M13/M14."
+    },
+    {
+      "event_id": "ACT-M10-010",
+      "timestamp_utc": "2026-12-05T03:14:40Z",
+      "work_package": "WP-M10-SIGNOFF (Challenger)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "55b2086b (WP-M10-GATE-CHALLENGER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "0f8dc8c",
+      "commit": "fe1df73",
+      "full_commit": "fe1df7330c22101437b247d2166e4ffb89d5d657",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 2 adversarial Challenger issued CHALLENGE_PASS_OPEN_PDF_GATE at fe1df73 (reviews/wp_m10_gate_challenge.md): symbolic Fraction, differential ODE/MPC/SFNO/appB probes, 55/55 pytest, W01/W02/W03, traceability, and check-drift PASS."
+    },
+    {
+      "event_id": "ACT-M11-001",
+      "timestamp_utc": "2026-12-05T04:21:45Z",
+      "work_package": "WP-M11-01..05",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "visual_engineer + integrator",
+      "model_id": "inherit",
+      "base_commit": "39cfa02",
+      "commit": "f7cef6e6",
+      "full_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Completed M11 visual engineering (ea15063, 025fe69, 853bef7) and Gate 2 surgical caption/prose/hash re-sync (f7cef6e): 114/114 DID-001 legacy SVGs audited, 35 v10 + 51 v11 + 9 map = 95 figures in figure_registry_v11.json, all 28 visual_engineering findings -> awaiting_verification, W05 & G-DID-05 PASS."
+    },
+    {
+      "event_id": "ACT-M11-002",
+      "timestamp_utc": "2026-12-05T04:24:00Z",
+      "work_package": "WP-M11-SIGNOFF (Gate 1 Tester)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "adb40dc5 (WP-M11-GATE1-TESTER)",
+      "model_id": "inherit",
+      "base_commit": "f7cef6e6",
+      "commit": "f7cef6e6",
+      "full_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5",
+      "verdict": "PASS_M11_NON_PDF",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 1 test suite passed (PASS_M11_NON_PDF at f7cef6e6): non-PDF test, ASCII, traceability, W05, and state-sync checks green."
+    },
+    {
+      "event_id": "ACT-M11-003",
+      "timestamp_utc": "2026-12-05T04:25:00Z",
+      "work_package": "WP-M11-SIGNOFF (Gate Verifier)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "c4c8f657 (WP-M11-GATE-VERIFIER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "853bef74",
+      "commit": "f7cef6e6",
+      "full_commit": "f7cef6e6e178040d568373e08a90d365b7c889a5",
+      "verdict": "M11_LOCAL_VERIFIED_OPEN_PDF_GATE",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 2 verification (Reviewers G+L+E) issued M11_LOCAL_VERIFIED_OPEN_PDF_GATE at f7cef6e6 (reviews/wp_m11_gate_verification.md + reviews/m11_reviewer_g.json): 95/95 figures on disk and embedded, 9 caption-to-panel fixes and 4 SVG polish renders verified, 28/28 visual_engineering findings awaiting_verification; M13 W08 full-book PDF inspection remains open."
+    },
+    {
+      "event_id": "ACT-M12-001",
+      "timestamp_utc": "2026-12-05T04:55:10Z",
+      "work_package": "WP-M12-01",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "lab_engineer + integrator",
+      "model_id": "inherit",
+      "base_commit": "c5b7c25",
+      "commit": "0a15dd8",
+      "full_commit": "0a15dd8077111aadcb5f21bd661bbc25b1ef9d97",
+      "status": "awaiting_verification",
+      "note": "Committed WP-M12-01 20 standard lab repairs, shared lab_runtime.py, SHA256SUMS, isolated gate execution in scripts/run_quality_gates.py, tests/test_labs_contract.py, and 20 W06 audit records (0a15dd8); transitioned V11-CLOUD-019..026 to awaiting_verification (0 confirmed findings left in DB)."
+    },
+    {
+      "event_id": "ACT-M12-002",
+      "timestamp_utc": "2026-12-05T04:55:10Z",
+      "work_package": "WP-M12-02",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "lab_engineer + integrator",
+      "model_id": "inherit",
+      "base_commit": "0a15dd8",
+      "commit": "77b9ea3",
+      "full_commit": "77b9ea3cc859f2158d55c55a1b77c6d2b8b77a15",
+      "status": "awaiting_verification",
+      "note": "Committed WP-M12-02 18 student 10-element mini-experiments under labs/_mini_experiments/me01..me18 (77b9ea3) and textbook cross-links in ch05/07/08/17/19/20/22/26/27/30/32/33 + appF (36be20a)."
+    },
+    {
+      "event_id": "ACT-M12-003",
+      "timestamp_utc": "2026-12-05T04:55:10Z",
+      "work_package": "WP-M12-03",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "reviewer_h_student + integrator",
+      "model_id": "inherit",
+      "base_commit": "77b9ea3",
+      "commit": "8ef79c5",
+      "full_commit": "8ef79c58befdb6866a78ce921a44ec00783bfdfa",
+      "status": "awaiting_verification",
+      "note": "Committed WP-M12-03 blind W04 algorithm reconstructions across all 34 chapters (8ef79c5) and textbook spec clarifications in ch04/15/22/27/31 (36be20a)."
+    },
+    {
+      "event_id": "ACT-M12-004",
+      "timestamp_utc": "2026-12-05T05:04:28Z",
+      "work_package": "WP-M12-SIGNOFF (Gate 1 Tester)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "adb40dc5 (WP-M12-GATE1-TESTER)",
+      "model_id": "inherit",
+      "base_commit": "a35bea0",
+      "commit": "a35bea0",
+      "full_commit": "a35bea095a3cfcfa416dccfeeb015cfab49d5053",
+      "verdict": "PASS_M12_NON_PDF",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 1 test suite passed (PASS_M12_NON_PDF at a35bea0): Gate 3 laboratory, Gate 1 fast non-PDF checks, W06 (20/20 + 18/18), W04 (34/34), ASCII, and state-sync green."
+    },
+    {
+      "event_id": "ACT-M12-005",
+      "timestamp_utc": "2026-12-05T05:04:28Z",
+      "work_package": "WP-M12-SIGNOFF (Gate Verifier)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "c6f17064 (WP-M12-GATE-VERIFIER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "a35bea0",
+      "commit": "a35bea0",
+      "full_commit": "a35bea095a3cfcfa416dccfeeb015cfab49d5053",
+      "verdict": "M12_LOCAL_VERIFIED_OPEN_PDF_GATE",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Gate 2 verification (Reviewers B+C+H+L) issued M12_LOCAL_VERIFIED_OPEN_PDF_GATE at a35bea0 (reviews/wp_m12_gate_verification.md + reviews/m12_reviewer_h.json): V11-CLOUD-019..026 verified fixed, 20/20 labs & 18/18 mini-experiments pass W06/Gate 3, 34/34 W04 isolated pass, G-DID-01..07 PASS, 0 confirmed findings left; M13 W08 PDF rebuild/inspection remains open."
+    },
+    {
+      "event_id": "ACT-M13-001",
+      "timestamp_utc": "2026-12-05T05:30:17Z",
+      "work_package": "WP-M13-01 (Pass 1 Part 1)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "614cf6bf (WP-M13-01-A)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "09a61cd",
+      "commit": "09a61cd",
+      "full_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "status": "verified_locally",
+      "note": "Pass 1 read-only specialist audit Part 1 (Band I/II, reviews/pass1_part1.json, m13_pass1_part1_findings.json)."
+    },
+    {
+      "event_id": "ACT-M13-002",
+      "timestamp_utc": "2026-12-05T05:30:17Z",
+      "work_package": "WP-M13-01 (Pass 1 Part 2)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "dbf667ac (WP-M13-01-B)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "09a61cd",
+      "commit": "09a61cd",
+      "full_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "status": "verified_locally",
+      "note": "Pass 1 read-only specialist audit Part 2 (Band III/Appendices/Figures, reviews/pass1_part2.json, m13_pass1_part2_findings.json: 3 new findings + 2 reopened)."
+    },
+    {
+      "event_id": "ACT-M13-003",
+      "timestamp_utc": "2026-12-05T05:30:17Z",
+      "work_package": "WP-M13-02",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "8ead10c6 (WP-M13-02-INT)",
+      "model_id": "inherit",
+      "base_commit": "09a61cd",
+      "commit": "ca4af1f",
+      "full_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+      "fixes_commit": "8ef903875fd054554758d0fd2b4e6bf34c93cdae",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Repaired M13-P1-K-001 (ch25:126), M13-P1-J-001 (bib_band2/3 SNE CP2), M13-P1-L-001 (figure_registry_v11 + W05 label validator), M8-B3A-013, and M8-B3A-020 (3 ch28 HPC SVGs/PDFs) in 8ef9038; synced 84 verified + 83 awaiting_verification and G-DID-01..07 PASS in ca4af1f."
+    },
+    {
+      "event_id": "ACT-M13-004",
+      "timestamp_utc": "2026-12-05T05:30:17Z",
+      "work_package": "WP-M13-02 (Pass 2 Verifier)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "8d439cb0 (WP-M13-02-VERIFIER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "ca4af1f",
+      "commit": "ca4af1f",
+      "full_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+      "verdict": "PASS2_LOCAL_VERIFIED_OPEN_PDF_GATE",
+      "status": "verified_locally_open_pdf_gate",
+      "note": "Independent Pass 2 re-verification (reviews/pass2_verification.{md,json}): verified M13-P1-K-001, M13-P1-J-001, M13-P1-L-001 (transitioned to verified -> 87 verified, 80 awaiting_verification PDF-gated), M8-B3A-013, and M8-B3A-020 locally; 61/61 tests + W01/W05/ASCII/ruff/traceability PASS."
+    },
+    {
+      "event_id": "ACT-M13-005",
+      "timestamp_utc": "2026-12-05T05:30:17Z",
+      "work_package": "WP-M13-03 (Pass 3+ Challenger)",
+      "orchestration_method": "invoke_subagent",
+      "agent_id": "3244e817 (WP-M13-03-CHALLENGER)",
+      "model_id": "inherit (claude-opus-5-5-high)",
+      "base_commit": "ca4af1f",
+      "commit": "ca4af1f",
+      "full_commit": "ca4af1f4eb02eddddeb008e437aa03d4a973a9b6",
+      "verdict": "PASS3_CHALLENGE_PASS_OPEN_PDF_GATE",
+      "status": "awaiting_verification",
+      "note": "Independent Pass 3+ Adversarial Challenger issued PASS3_CHALLENGE_PASS_OPEN_PDF_GATE at ca4af1f (reviews/pass3_challenger.{md,json}): 188/188 pytest across 16 suites, G-DID-01..07 PASS, ch28 HPC falsification PASS, 0 non-PDF defects; M13-PDF-BUILD-W08 and Success Auditor DoD remain open."
+    }
+  ],
+  "observed_runtime_models": [
+    "gemini-4-hydrogen-tiered-high",
+    "gemini-4-hydrogen-pro",
+    "gemini-4-hydrogen-flash"
+  ]
+}

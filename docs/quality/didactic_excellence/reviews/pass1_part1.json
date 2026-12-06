@@ -1,0 +1,896 @@
+{
+  "schema_version": "1.0",
+  "pass_id": "M13-PASS1-PART1",
+  "work_package": "WP-M13-01-A",
+  "reviewed_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+  "branch": "rev/m10-math-didactics",
+  "disjoint_scope": {
+    "categories": [
+      "didactic_structure",
+      "didactic_sufficiency",
+      "mathematical_rigor",
+      "neural_operator_depth",
+      "numerical_correctness",
+      "performance_hpc",
+      "scientific_methodology",
+      "software_architecture"
+    ],
+    "total_part1_findings": 74,
+    "total_db_findings": 164,
+    "part2_remaining_findings": 90
+  },
+  "summary_counts": {
+    "audited_total": 74,
+    "recommended_verified_local": 57,
+    "recommended_verified_open_pdf_gate": 16,
+    "reopen_defect": 1,
+    "new_findings_count": 0
+  },
+  "classifications": {
+    "recommended_verified_local": [
+      "M8-B1A-009",
+      "M8-B1A-011",
+      "M8-B1A-014",
+      "M8-B1A-016",
+      "M8-B1A-017",
+      "M8-B1B-008",
+      "M8-B1B-009",
+      "M8-B1B-011",
+      "M8-B1B-012",
+      "M8-B1B-014",
+      "M8-B1B-019",
+      "M8-B2A-006",
+      "M8-B2A-013",
+      "M8-B2A-014",
+      "M8-B2A-017",
+      "M8-B2B-004",
+      "M8-B2B-005",
+      "M8-B2B-007",
+      "M8-B2B-012",
+      "M8-B2B-015",
+      "M8-B2B-018",
+      "M8-B3A-004",
+      "M8-B3A-008",
+      "M8-B3A-010",
+      "M8-B3A-011",
+      "M8-B3A-012",
+      "M8-B3A-015",
+      "M8-B3A-016",
+      "M8-B3A-017",
+      "M8-B3A-018",
+      "M8-B3A-023",
+      "M8-B3B-001",
+      "M8-B3B-002",
+      "M8-B3B-006",
+      "M8-B3B-007",
+      "M8-B3B-012",
+      "V11-CLOUD-001",
+      "V11-CLOUD-002",
+      "V11-CLOUD-003",
+      "V11-CLOUD-005",
+      "V11-CLOUD-006",
+      "V11-CLOUD-009",
+      "V11-CLOUD-010",
+      "V11-CLOUD-011",
+      "V11-CLOUD-012",
+      "V11-CLOUD-014",
+      "V11-CLOUD-015",
+      "V11-CLOUD-016",
+      "V11-CLOUD-017",
+      "V11-CLOUD-018",
+      "V11-CLOUD-020",
+      "V11-CLOUD-024",
+      "V11-CLOUD-026",
+      "V11-CLOUD-028",
+      "V11-CLOUD-029",
+      "V11-CLOUD-030",
+      "V11-CLOUD-031"
+    ],
+    "recommended_verified_open_pdf_gate": [
+      "M8-B1A-001",
+      "M8-B1A-007",
+      "M8-B1A-018",
+      "M8-B2A-003",
+      "M8-B2B-001",
+      "M8-B2B-017",
+      "M8-B2B-020",
+      "M8-B3A-005",
+      "M8-B3A-007",
+      "M8-B3A-014",
+      "M8-B3A-024",
+      "M8-B3B-004",
+      "M8-B3B-013",
+      "M8-GESA-005",
+      "V11-PR106-001",
+      "V11-PREF-001"
+    ],
+    "reopen_defect": [
+      "M8-B3A-020"
+    ]
+  },
+  "tests_executed": {
+    "core_solver_and_benchmark_pytest": {
+      "command": "pytest tests/test_pr106_codex_energy.py tests/test_argesim_c19.py tests/test_qss_calendar_regressions.py tests/test_qss_pdes_calendar.py tests/test_argesim_c07.py tests/test_argesim_c12.py tests/test_argesim_c21.py -v",
+      "passed": 77,
+      "subtests_passed": 43,
+      "failed": 0
+    },
+    "sciml_and_cp2_operators_pytest": {
+      "command": "/home/lstenzel/argesim-findings-review-v922/ops-venv312/bin/python -m pytest tests/test_sciml_operators.py tests/test_cp2_operators.py -v",
+      "passed": 15,
+      "failed": 0
+    },
+    "labs_and_v11_workflows_pytest": {
+      "command": "pytest tests/test_labs_contract.py tests/test_v11_workflows_and_state.py -v",
+      "passed": 28,
+      "subtests_passed": 56,
+      "failed": 0
+    },
+    "didactic_gates_non_pdf": {
+      "G-DID-01_to_07": "PASS",
+      "G-DID-08": "FAIL (expected open W08 PDF review under max_heavy_tasks=0)"
+    },
+    "check_ascii": "PASS (2647 files checked, 317 legacy allowlisted)",
+    "verify_traceability": "PASS (8 files, 99 records, 0 errors)",
+    "merge_revision_state": "PASS (findings=22 coverage=5 traceability=8 figures=7)"
+  },
+  "reviewers": {
+    "reviewer_a_math": {
+      "reviewer_id": "reviewer_a_math",
+      "status": "completed",
+      "assigned_categories": [
+        "mathematical_rigor"
+      ],
+      "recommended_verified_local": [
+        "M8-B1B-009",
+        "M8-B1B-011",
+        "M8-B1B-012",
+        "M8-B1B-014",
+        "M8-B2A-006",
+        "M8-B2A-017",
+        "M8-B2B-004",
+        "M8-B2B-007",
+        "M8-B2B-015",
+        "M8-B3A-008",
+        "M8-B3A-011",
+        "M8-B3A-012",
+        "M8-B3A-015",
+        "M8-B3A-023",
+        "M8-B3B-007",
+        "V11-CLOUD-001",
+        "V11-CLOUD-003",
+        "V11-CLOUD-005",
+        "V11-CLOUD-009",
+        "V11-CLOUD-012",
+        "V11-CLOUD-014",
+        "V11-CLOUD-015",
+        "V11-CLOUD-016",
+        "V11-CLOUD-018",
+        "V11-CLOUD-028",
+        "V11-CLOUD-029",
+        "V11-CLOUD-030"
+      ],
+      "recommended_verified_open_pdf_gate": [
+        "M8-B2A-003",
+        "M8-B2B-017",
+        "M8-B3A-007",
+        "M8-B3A-024",
+        "M8-B3B-004",
+        "V11-PR106-001"
+      ],
+      "reopen_defect": [],
+      "spot_audit_summary": "Audited 33 mathematical_rigor findings across Band I (ch01-ch10), Band II (ch11-ch22), Band III (ch23-ch34), and Appendices A-C & E. Independently verified RK4/Stoermer-Verlet stability & energy bounds (ch05, ch08), Saltation matrix (ch09), Parallel DEVS closure & RATTLE unit scaling (ch14, ch16), Mid-Tread/Mid-Rise hysteresis bound 4/a and LIQSS order counterexamples (ch17, ch18), C07/C12/C19R/C21/C09 derivations (ch24-ch26, appB), SFNO trapezoidal quadrature vs Legendre orthogonality (ch30, operators.py), C13 KKT 2-step QP (+85/81 N in ch33:220; -35/162 N in appE_band3:230), and Gronwall/Sobolev trace proofs (appC). 27 verified locally; 6 await only W08 PDF rendering/PR sync (M8-B2A-003, M8-B2B-017, M8-B3A-007, M8-B3A-024, M8-B3B-004, V11-PR106-001); 0 new P0-P3 math defects.",
+      "findings_evaluated": [
+        {
+          "finding_id": "M8-B1B-009",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch06_rk_adaptiv.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch06_rk_adaptiv.tex aligns Listing 6.1 and Laborbox attribution with rk_adaptiv.py and explicit.py."
+        },
+        {
+          "finding_id": "M8-B1B-011",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch07_stabilitaet_steifheit_implizit.tex proves Radau p^(4)=0 via 3-step substitution and aligns Laborbox 'Alle sechs' wording."
+        },
+        {
+          "finding_id": "M8-B1B-012",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch08_dae_zwangsbedingungen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch08_dae_zwangsbedingungen.tex introduces Pantelides before pitfall, derives general RATTLE + circle specialization, MVT phase bound, and ch05 Verlet cross-ref."
+        },
+        {
+          "finding_id": "M8-B1B-014",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch10_pde_mol_auswahl.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch10_pde_mol_auswahl.tex distinguishes parabolic r<=1/2 vs hyperbolic CFL<=1, derives modified PDE, fixes rho/units in sec:I_10_fvm, and fixes FEM stiffness signs."
+        },
+        {
+          "finding_id": "M8-B2A-003",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch16_des_devs_kopplung.tex distinguishes 8-tuple/7-tuple Parallel DEVS, S vs Q, and cites def:II_6_atomic_devs in closure proof. Source verified; W08 PDF theorem-numbering check open."
+        },
+        {
+          "finding_id": "M8-B2A-006",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch14_dae_solver_zwangsbedingungen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch14_dae_solver_zwangsbedingungen.tex fixes F_{z_dot}=0, BDF history beta_n, solve_dae pre-check, general RATTLE, and lambda [N/m] vs tilde_lambda [N/(kg*m)]."
+        },
+        {
+          "finding_id": "M8-B2A-017",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch11_softwarearchitektur.tex bsp:II_1_vertrag proves global RK4 bound with Leibniz alternating series remainder + 32 eps_mach."
+        },
+        {
+          "finding_id": "M8-B2B-004",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch17_qss_hoeherer_ordnung.tex derives Taylor stencils, bootstrapping, and Sturm-chain root ordering matching advanced_qss.py."
+        },
+        {
+          "finding_id": "M8-B2B-007",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch18_liqss_stiff_qss.tex includes worked LIQSS2 and mLIQSS1 examples matching advanced_qss.py."
+        },
+        {
+          "finding_id": "M8-B2B-015",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch20_pdes_synchronisation.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch20_pdes_synchronisation.tex derives eq:II_10_qss_envelope, eq:II_10_local_rollback, and eq:II_10_lagrange_bands."
+        },
+        {
+          "finding_id": "M8-B2B-017",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch21_pde_lbm_solver.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch21_pde_lbm_solver.tex retains O(eps^1) Euler equations in Chapman-Enskog proof and eliminates x-momentum in Zou-He. Source verified; W08 PDF algref check open."
+        },
+        {
+          "finding_id": "M8-B3A-007",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch24_argesim_klassische_systeme.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch24_argesim_klassische_systeme.tex fixes C05 vertical (y1,y2) thresholds matching fig:III_02 Panel B. Source verified; W08 PDF page-031 check open."
+        },
+        {
+          "finding_id": "M8-B3A-008",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch24_argesim_klassische_systeme.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch24_argesim_klassische_systeme.tex reconciles C07 damping -(d/m)*omega and d=0 idealization with appB and c07_constrained_pendulum.py (tests/test_argesim_c07.py PASS)."
+        },
+        {
+          "finding_id": "M8-B3A-011",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch25_argesim_hybride_des_systeme.tex proves satz:III_3_c09_sampling with ZOH pole and gamma=2 gain."
+        },
+        {
+          "finding_id": "M8-B3A-012",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band3/ch25_argesim_hybride_des_systeme.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch25_argesim_hybride_des_systeme.tex bsp:III_3_c10 resolves the apparent C10 resource conflict cleanly."
+        },
+        {
+          "finding_id": "M8-B3A-015",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch26_waermeleitung_diffusion_c19r.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch26_waermeleitung_diffusion_c19r.tex reconciles C19R parameters and continuous injection moments across ch26, appB, appE, and test_argesim_c19.py."
+        },
+        {
+          "finding_id": "M8-B3A-023",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/appendices/appB_argesim_katalog_migration.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "appB_argesim_katalog_migration.tex reconciles C07, C12, C19R, C21, and corrected 456-matrix counts with chapters and argesim_benchmarks/models/."
+        },
+        {
+          "finding_id": "M8-B3A-024",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/appendices/appE_band3_p1_loesungen.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "appE_band3_p1_loesungen.tex fixes C05 lambda_1, German decimals, and units across sol:III_1..III_6. Source verified; W08 PDF check open."
+        },
+        {
+          "finding_id": "M8-B3B-004",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch30_neural_operators.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch30_neural_operators.tex and appE_band3_loesungen.tex:82 replace all \\kmax,1/2/j with k_{\\max,1}, k_{\\max,2}, k_{\\max,j}. Source verified; W08 PDF check open."
+        },
+        {
+          "finding_id": "M8-B3B-007",
+          "category": "mathematical_rigor",
+          "severity": "P0",
+          "source_path": "book/canonical/appendices/appE_band3_loesungen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch33_mpc_kranregelung_c13.tex:200-226 (u_1*=+85/81=+1.049383 N) and appE_band3_loesungen.tex:218-232 (u_1*=-35/162=-0.216049 N) both derive exact KKT QP optima."
+        },
+        {
+          "finding_id": "V11-PR106-001",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch05_ode_explizit.tex tightened cleanly and test_pr106_codex_energy.py passes (11/11). Local verified; W08 PDF rebuild and remote PR #106 sync open."
+        },
+        {
+          "finding_id": "V11-CLOUD-001",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch04_dynamische_systeme_zustandsraum.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch04:198 derives exact tan(alpha_ss)=f_d/(m_l*g) with small-angle domain; appE_band3_loesungen.tex:210 aligned."
+        },
+        {
+          "finding_id": "V11-CLOUD-003",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch33_mpc_kranregelung_c13.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch33_mpc_kranregelung_c13.tex:226 separates u_ref=0 from u_ss=+40 N and qualifies observed closed-loop metrics against crane_c13.py."
+        },
+        {
+          "finding_id": "V11-CLOUD-005",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch30_neural_operators.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch30_neural_operators.tex:101,128-133 matches SFNO2d interior-node composite trapezoidal quadrature and non-equivariance in operators.py (15/15 SciML tests PASS)."
+        },
+        {
+          "finding_id": "V11-CLOUD-009",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch17_qss_hoeherer_ordnung.tex satz:II_7_hysterese_4a separates Mid-Tread vs Mid-Rise quantization and proves T_QSS(r)>=4/a."
+        },
+        {
+          "finding_id": "V11-CLOUD-012",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch06_rk_adaptiv.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch06_rk_adaptiv.tex:203 states exact O(h^4) cubic Hermite interpolation error bound."
+        },
+        {
+          "finding_id": "V11-CLOUD-014",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch03_mathematische_grundlagen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch03:242-248 and ch07:93 state Newton C^2/Lipschitz hypotheses with s+|s|^{3/2} counterexample."
+        },
+        {
+          "finding_id": "V11-CLOUD-015",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch07_stabilitaet_steifheit_implizit.tex separates stiff decay from zero-stability and states variable-step BDF2 r < 1+sqrt(2)."
+        },
+        {
+          "finding_id": "V11-CLOUD-016",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch18_liqss_stiff_qss.tex separates p=1 from p>1 via counterexample and documents 2*dq and 1.001*dq guards."
+        },
+        {
+          "finding_id": "V11-CLOUD-018",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch17_qss_hoeherer_ordnung.tex states 4 global O(dq) scaling hypotheses; ch18 adds mLIQSS non-monotonicity counterexample."
+        },
+        {
+          "finding_id": "V11-CLOUD-028",
+          "category": "mathematical_rigor",
+          "severity": "P1",
+          "source_path": "book/canonical/appendices/appC_beweise_vertraege.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "appC_beweise_vertraege.tex:349-361 satz:appC_gronwall requires AC / continuous piecewise C^1 p(t), convex domain inclusion, and adds sharp-bootstrap counterexample."
+        },
+        {
+          "finding_id": "V11-CLOUD-029",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/appendices/appC_beweise_vertraege.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "appC_beweise_vertraege.tex:302-332 satz:appC_spursatz proves uniform C([0,L]) bound, AC representative, and H_0^1 = ker(gamma_0)."
+        },
+        {
+          "finding_id": "V11-CLOUD-030",
+          "category": "mathematical_rigor",
+          "severity": "P2",
+          "source_path": "book/canonical/appendices/appA_notation_glossar.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "appA_notation_glossar.tex corrects mixed-unit Jacobian, Lagrange multiplier units, CFL<=1, symplectic finite-time BEA, and offset-free MPC hypotheses."
+        }
+      ]
+    },
+    "reviewer_b_didactic": {
+      "reviewer_id": "reviewer_b_didactic",
+      "status": "completed",
+      "assigned_categories": [
+        "didactic_structure",
+        "didactic_sufficiency"
+      ],
+      "recommended_verified_local": [
+        "M8-B1A-009",
+        "M8-B1A-014",
+        "M8-B1A-017",
+        "M8-B1B-008",
+        "M8-B1B-019",
+        "M8-B2A-013",
+        "M8-B2A-014",
+        "M8-B2B-012",
+        "M8-B3A-004",
+        "M8-B3A-010",
+        "M8-B3A-018",
+        "M8-B3B-006",
+        "M8-B3B-012",
+        "V11-CLOUD-020"
+      ],
+      "recommended_verified_open_pdf_gate": [
+        "M8-B1A-001",
+        "M8-B1A-007",
+        "M8-B1A-018",
+        "M8-B2B-001",
+        "M8-GESA-005",
+        "V11-PREF-001"
+      ],
+      "reopen_defect": [],
+      "spot_audit_summary": "Audited 19 didactic_sufficiency + 1 didactic_structure (M8-GESA-005) findings across Band I-III frontmatter/chapters, appE, and all 20 labs/*/exercises.md. Confirmed 0 '(Niveau ...)' template tags in band1/band2, uniform \\chapter -> \\begin{leitfrage} -> X.1 structure across all 34 chapters, coupled 2-state QSS1 hand calculation + event calendar parity against solvers.qss.qss1 (ch17), complete C03/C11/C15/C21/LQR/DARE derivations (ch24, ch33), Beta-Binomial/Holdout explanation for UQNO2d 69.57% simultaneous coverage (ch31), and accurate executable Tier 1-3 exercises across all 20 labs (V11-CLOUD-020). 14 verified locally; 6 await W08 PDF layout/TOC visual check (M8-B1A-001, M8-B1A-007, M8-B1A-018, M8-B2B-001, M8-GESA-005, V11-PREF-001); 0 new didactic defects.",
+      "findings_evaluated": [
+        {
+          "finding_id": "M8-B1A-001",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/00_frontmatter.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "book/canonical/band1/00_frontmatter.tex:44 removes mechanical template mandate; 0 '(Niveau ...)' tags across band1 and band2. Source verified; W08 PDF inspection open."
+        },
+        {
+          "finding_id": "M8-B1A-007",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch02_phaenomene_zu_modellen.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch02_phaenomene_zu_modellen.tex derives pendulum torque, LB-05 Euler-Lagrange, two-block thermal observability, Riccati tank, and continuum balance; J_{\\dot{y}} replaced by \\partial F/\\partial \\dot{y}. Source verified; W08 PDF inspection open."
+        },
+        {
+          "finding_id": "M8-B1A-009",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch03_mathematische_grundlagen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch03_mathematische_grundlagen.tex derives orthogonal projections, SVD, 2-pt Radau quadrature, Peano/weak derivatives, and least-squares."
+        },
+        {
+          "finding_id": "M8-B1A-014",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch05_ode_explizit.tex motivates RK before Butcher tableaux, derives Euler/Midpoint/Heun/Kutta3/RK4 8 order conditions, and includes Riccati-Airy proof."
+        },
+        {
+          "finding_id": "M8-B1A-017",
+          "category": "didactic_sufficiency",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch05_ode_explizit.tex:342-346 adds Stoermer-Verlet row, closed-form deviation, [0.249375, 0.250000] J band, and bidirectional ch05<->ch08 cross-ref."
+        },
+        {
+          "finding_id": "M8-B1A-018",
+          "category": "didactic_sufficiency",
+          "severity": "P2",
+          "source_path": "book/canonical/appendices/appE_band1_p1_loesungen.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "appE_band1_p1_loesungen.tex aligns all I.1-I.5 exercises with unit-checked sol:I_2_2 and discrete N=401/402 step check in sol:I_5_2. Source verified; W08 PDF box-number check open."
+        },
+        {
+          "finding_id": "M8-B1B-008",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/ch06_rk_adaptiv.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch06_rk_adaptiv.tex motivates adaptive pairs before def:I_6_butcher, explains DP5(4) rationale, PI controller, and Listing 6.1."
+        },
+        {
+          "finding_id": "M8-B1B-019",
+          "category": "didactic_sufficiency",
+          "severity": "P3",
+          "source_path": "book/canonical/appendices/appE_band1_loesungen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "appE_band1_loesungen.tex provides explicit intermediate steps in sol:I_6_4, sol:I_7_4, and tolerance rationale in sol:I_10_4."
+        },
+        {
+          "finding_id": "M8-B2A-013",
+          "category": "didactic_sufficiency",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch16_des_devs_kopplung.tex introduces run_relay_chain, ProcessedEvent, input_delay_microsteps, and Phase 1/2 EIC/EOC/IC routing before ex:II_6_3."
+        },
+        {
+          "finding_id": "M8-B2A-014",
+          "category": "didactic_sufficiency",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch11_softwarearchitektur.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch11_softwarearchitektur.tex fulfills didactic architecture progression without open editorial defects."
+        },
+        {
+          "finding_id": "M8-B2B-001",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch17_qss_hoeherer_ordnung.tex includes complete coupled 2-state QSS1 hand example and event calendar matching solvers.qss.qss1 at all steps. Source verified; W08 PDF check open."
+        },
+        {
+          "finding_id": "M8-B2B-012",
+          "category": "didactic_sufficiency",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch19_ereigniskalender_scheduler.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch19_ereigniskalender_scheduler.tex derives alg:II_9_calendar_resize and alg:II_9_ladder_rung with worked examples."
+        },
+        {
+          "finding_id": "M8-B3A-004",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch23_methodik_vergleichsstudien.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch23_methodik_vergleichsstudien.tex introduces all 6 messplanung concepts with worked DP/Hoeffding example."
+        },
+        {
+          "finding_id": "M8-B3A-010",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch24_argesim_klassische_systeme.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch24_argesim_klassische_systeme.tex provides full C03 A_k, b_k, C11, C15, and C21 specifications."
+        },
+        {
+          "finding_id": "M8-B3A-018",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch27_stroemung_kavitaet_cp2.tex defines POD, Hankel, Fourier, and 64-tanh operators cleanly."
+        },
+        {
+          "finding_id": "M8-B3B-006",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch33_mpc_kranregelung_c13.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch33_mpc_kranregelung_c13.tex derives LQR, DARE, and terminal cost P_f cleanly."
+        },
+        {
+          "finding_id": "M8-B3B-012",
+          "category": "didactic_sufficiency",
+          "severity": "P2",
+          "source_path": "book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch31_fehler_ood_uq_hybrid.tex explains 69.57%=16/23 Beta-Binomial/Holdout split, derives Lagrange projection and dual certificates, and fixes ex:III_9_3 title."
+        },
+        {
+          "finding_id": "M8-GESA-005",
+          "category": "didactic_structure",
+          "severity": "P2",
+          "source_path": "book/canonical/band3/ch23_methodik_vergleichsstudien.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch23..ch28 place leitfrage directly under \\chapter and start X.1 as first section across all 34 chapters. Source verified; W08 PDF TOC check open."
+        },
+        {
+          "finding_id": "V11-PREF-001",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "book/canonical/band1/00_frontmatter.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "band1/00_frontmatter.tex:11 uses nonlinear pendulum preface hook in pure 7-bit ASCII. Source verified; W08 PDF inspection open."
+        },
+        {
+          "finding_id": "V11-CLOUD-020",
+          "category": "didactic_sufficiency",
+          "severity": "P1",
+          "source_path": "labs/core_bachelor/exercises.md",
+          "classification": "recommended_verified_local",
+          "evidence": "All 20 labs/*/exercises.md state accurate model parameters/tolerances and executable -I -B commands (28/28 tests in test_labs_contract + test_v11_workflows_and_state PASS; W06 PASS)."
+        }
+      ]
+    },
+    "reviewer_c_numerical": {
+      "reviewer_id": "reviewer_c_numerical",
+      "status": "completed",
+      "assigned_categories": [
+        "numerical_correctness"
+      ],
+      "recommended_verified_local": [
+        "M8-B1A-011",
+        "M8-B1A-016",
+        "M8-B2B-005",
+        "M8-B3A-016",
+        "M8-B3A-017",
+        "V11-CLOUD-002",
+        "V11-CLOUD-010",
+        "V11-CLOUD-011"
+      ],
+      "recommended_verified_open_pdf_gate": [
+        "M8-B2B-020",
+        "M8-B3A-005"
+      ],
+      "reopen_defect": [],
+      "spot_audit_summary": "Audited 10 numerical_correctness findings and executed core numerical test suites (77 passed, 43 subtests in test_pr106_codex_energy, test_argesim_c19, test_qss_calendar_regressions, test_qss_pdes_calendar, test_argesim_c07, test_argesim_c12, test_argesim_c21; plus 15 passed in ops-venv312 test_sciml_operators/test_cp2_operators). Verified 125/768 ml calculation (ch03), 1001-step binary64 remainder step (ch05), QSS/CQSS1/LIQSS arithmetic and boundary intervals (ch17, ch18, appE_band2:131), Pareto tie-break Step 5 (ch23), TVD open outflow & Peaceman correction (ch26), non-periodic cavity slice L=N vs L=N-1 (ch27), and PBH vs SVD tolerance notes (ch32). 8 verified locally; 2 await W08 PDF inspection of fig:III_01 / appE_band2 cross-refs (M8-B2B-020, M8-B3A-005); 0 new numerical defects.",
+      "findings_evaluated": [
+        {
+          "finding_id": "M8-B1A-011",
+          "category": "numerical_correctness",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch03_mathematische_grundlagen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch03_mathematische_grundlagen.tex:299 reports 125/768 ~ 0,162760 ml and 1000 ml * G(1)."
+        },
+        {
+          "finding_id": "M8-B1A-016",
+          "category": "numerical_correctness",
+          "severity": "P2",
+          "source_path": "book/canonical/band1/ch05_ode_explizit.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch05_ode_explizit.tex:310 explains 1001-step binary64 remainder step (explicit.py:63-79) and E(10s)=0.3729263471 J; verified by test_pr106_codex_energy.py."
+        },
+        {
+          "finding_id": "M8-B2B-005",
+          "category": "numerical_correctness",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch17_qss_hoeherer_ordnung.tex Listing 7.1 matches qss.py API and test_qss_calendar_regressions.py."
+        },
+        {
+          "finding_id": "M8-B2B-020",
+          "category": "numerical_correctness",
+          "severity": "P2",
+          "source_path": "book/canonical/appendices/appE_band2_loesungen.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "appE_band2_loesungen.tex:131 derives CQSS1 midpoint q_0 = 47,5 from eq:II_8_cqss; source verified; W08 PDF cross-ref rendering open."
+        },
+        {
+          "finding_id": "M8-B3A-005",
+          "category": "numerical_correctness",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch23_methodik_vergleichsstudien.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch23_methodik_vergleichsstudien.tex fixes Alg 1 Step 5 tie-break and fig:III_01 prose. Source verified; W08 PDF fig:III_01 visual check open."
+        },
+        {
+          "finding_id": "M8-B3A-016",
+          "category": "numerical_correctness",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch26_waermeleitung_diffusion_c19r.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch26_waermeleitung_diffusion_c19r.tex fixes TVD open outflow flux[n]=vx*c[-1], r=0 at i=1, 2*v_x/dx, Peaceman c, and coupled diffusion."
+        },
+        {
+          "finding_id": "M8-B3A-017",
+          "category": "numerical_correctness",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch27_stroemung_kavitaet_cp2.tex fixes non-periodic slice in lbm_step_cavity and reconciles L=N vs L=N-1."
+        },
+        {
+          "finding_id": "V11-CLOUD-002",
+          "category": "numerical_correctness",
+          "severity": "P2",
+          "source_path": "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch32_modellreduktion_zustandsschaetzung.tex states coordinate scaling, SVD rank tolerance, and n_d<=p_obs necessary vs PBH rank sufficient."
+        },
+        {
+          "finding_id": "V11-CLOUD-010",
+          "category": "numerical_correctness",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch18_liqss_stiff_qss.tex corrects rate to 210 cycles/s = 420 events/s matching qss1."
+        },
+        {
+          "finding_id": "V11-CLOUD-011",
+          "category": "numerical_correctness",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch18_liqss_stiff_qss.tex corrects cqss1 [100,110) q=105 -> 95 matching appE_II_8."
+        }
+      ]
+    },
+    "reviewer_d_performance": {
+      "reviewer_id": "reviewer_d_performance",
+      "status": "completed",
+      "assigned_categories": [
+        "performance_hpc"
+      ],
+      "recommended_verified_local": [
+        "V11-CLOUD-017"
+      ],
+      "recommended_verified_open_pdf_gate": [],
+      "reopen_defect": [
+        "M8-B3A-020"
+      ],
+      "spot_audit_summary": "Audited 2 performance_hpc findings (V11-CLOUD-017 in ch18 and M8-B3A-020 in ch28) plus spot-checked ch22/parallel.py and advanced_qss.py. V11-CLOUD-017 (O(|due|*N) complexity in ch18 matching advanced_qss.py) is verified locally. M8-B3A-020 is REOPENED (reopen_defect): while Karp-Flatt derivation (ch28:30), weak-scaling & ProcessPoolExecutor spawn separation (ch28:37,60), tab:III_6_summary cluster unpinned/--oversubscribe tags (ch28:232), and Schnittstellenband-Belegung (ch28:73) are fixed in source, its explicit acceptance criterion '3+ HPC principle diagrams added' (GIL/SMT, MPI row-vs-tile halo, CMB/Time-Warp timeline) remains UNMET in ch28 (ch28 embeds only legacy 2-panel result plot fig_III_06_parallel_studies.pdf, and neither band3 nor band2 contains GIL/SMT or MPI row-vs-tile halo diagrams; W08 p.74 blank check also remains open).",
+      "findings_evaluated": [
+        {
+          "finding_id": "M8-B3A-020",
+          "category": "performance_hpc",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch28_parallelisierungsstudien.tex",
+          "classification": "reopen_defect",
+          "evidence": "REOPEN_DEFECT: ch28 derives Karp-Flatt (line 30), separates weak-scaling/spawn overhead (lines 37,60), tags cluster rows in tab:III_6_summary (line 232), and defines interface band allocation (line 73), BUT acceptance criterion '3+ HPC principle diagrams added' (GIL/SMT, MPI row-vs-tile halo, CMB/Time-Warp timeline) is UNMET in ch28 (only legacy 2-panel fig_III_06_parallel_studies.pdf is embedded, and no GIL/SMT or MPI row-vs-tile halo diagrams exist in book/figures/band3/ or band2/)."
+        },
+        {
+          "finding_id": "V11-CLOUD-017",
+          "category": "performance_hpc",
+          "severity": "P2",
+          "source_path": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch18_liqss_stiff_qss.tex states O(|due|*N) complexity matching advanced_qss.py."
+        }
+      ]
+    },
+    "reviewer_e_science": {
+      "reviewer_id": "reviewer_e_science",
+      "status": "completed",
+      "assigned_categories": [
+        "neural_operator_depth",
+        "scientific_methodology"
+      ],
+      "recommended_verified_local": [
+        "M8-B3B-001",
+        "M8-B3B-002",
+        "V11-CLOUD-006",
+        "V11-CLOUD-031"
+      ],
+      "recommended_verified_open_pdf_gate": [
+        "M8-B3A-014",
+        "M8-B3B-013"
+      ],
+      "reopen_defect": [],
+      "spot_audit_summary": "Audited 5 scientific_methodology + 1 neural_operator_depth (M8-B3B-001) findings across ch26, ch29, ch30, appD, and ops-venv312 SciML tests (15/15 PASS). Verified all 10 Neural Operator families have individual subsections, tensor traces, and 10 v11 diagrams alongside tab:III_8_proto_vs_pub & tab:III_8_10axis (ch30); verified DPOT (ICML 2024) and PCM (arXiv:2611.19753) literature separation (ch30, ch31); verified 13x13->25x25 smooth-field resolution-transfer qualification (ch30:325); verified pointwise vs simultaneous conformal coverage & scoped negative results in appD:210-231; and verified 5 Hz vs 100 Hz separation in ch29. 4 verified locally; 2 await W08 PDF visual check (M8-B3A-014 for fig:III_04 Panel B, M8-B3B-013 for ch29 Fig. 7.1B/laborbox); 0 new scientific methodology defects.",
+      "findings_evaluated": [
+        {
+          "finding_id": "M8-B3A-014",
+          "category": "scientific_methodology",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch26_waermeleitung_diffusion_c19r.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch26_waermeleitung_diffusion_c19r.tex explains odd fixed-center vs even 36x21 grid jump; fig_III_04_c19r_grid_peaceman_v11 added. Source verified; W08 PDF check open."
+        },
+        {
+          "finding_id": "M8-B3B-001",
+          "category": "neural_operator_depth",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch30_neural_operators.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch30_neural_operators.tex devotes individual subsections, tensor traces, and 10 v11 diagrams to all 10 NO families, plus tab:III_8_proto_vs_pub and tab:III_8_10axis."
+        },
+        {
+          "finding_id": "M8-B3B-002",
+          "category": "scientific_methodology",
+          "severity": "P1",
+          "source_path": "book/canonical/band3/ch30_neural_operators.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch30_neural_operators.tex aligns parameter counts, FLOPs, and m4_sciml_operator_study.json metrics with operators.py (15/15 SciML tests PASS)."
+        },
+        {
+          "finding_id": "M8-B3B-013",
+          "category": "scientific_methodology",
+          "severity": "P2",
+          "source_path": "book/canonical/band3/ch29_sciml_grundlagen_c18.tex",
+          "classification": "recommended_verified_open_pdf_gate",
+          "evidence": "ch29_sciml_grundlagen_c18.tex separates 5 Hz vs 100 Hz in fig caption and uses sequential laborbox items. Source verified; W08 PDF check open."
+        },
+        {
+          "finding_id": "V11-CLOUD-006",
+          "category": "scientific_methodology",
+          "severity": "P2",
+          "source_path": "book/canonical/band3/ch30_neural_operators.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch30_neural_operators.tex:325 qualifies 13x13->25x25 resolution transfer for smooth fields rather than universal discretization invariance."
+        },
+        {
+          "finding_id": "V11-CLOUD-031",
+          "category": "scientific_methodology",
+          "severity": "P2",
+          "source_path": "book/canonical/appendices/appD_neural_operators_tabellen.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "appD_neural_operators_tabellen.tex:210-231 separates pointwise vs simultaneous coverage and scopes negative empirical findings to tested architectures."
+        }
+      ]
+    },
+    "reviewer_f_architecture": {
+      "reviewer_id": "reviewer_f_architecture",
+      "status": "completed",
+      "assigned_categories": [
+        "software_architecture"
+      ],
+      "recommended_verified_local": [
+        "M8-B2B-018",
+        "V11-CLOUD-024",
+        "V11-CLOUD-026"
+      ],
+      "recommended_verified_open_pdf_gate": [],
+      "reopen_defect": [],
+      "spot_audit_summary": "Audited 3 software_architecture findings (M8-B2B-018 in ch22, V11-CLOUD-024 in evaluate.py, V11-CLOUD-026 in lab_config.json) plus spot-checked solvers/explicit.py, qss.py, advanced_qss.py, control/crane_c13.py, and labs/_shared/lab_runtime.py. Verified exact parity between ch22 alg:II_12_scaling_metrics and argesim_benchmarks/parallel.py:132-187, read-only default + atomic --write/--output-dir in lab_runtime.py, and active enforcement of deterministic_seed, thread_env, and dependency checks across all 20 labs (28/28 tests, 56 subtests PASS in test_labs_contract.py + test_v11_workflows_and_state.py). All 3 findings verified locally; 0 new software architecture defects.",
+      "findings_evaluated": [
+        {
+          "finding_id": "M8-B2B-018",
+          "category": "software_architecture",
+          "severity": "P1",
+          "source_path": "book/canonical/band2/ch22_speicher_parallel_performance.tex",
+          "classification": "recommended_verified_local",
+          "evidence": "ch22_speicher_parallel_performance.tex alg:II_12_scaling_metrics matches argesim_benchmarks/parallel.py:132-187."
+        },
+        {
+          "finding_id": "V11-CLOUD-024",
+          "category": "software_architecture",
+          "severity": "P2",
+          "source_path": "labs/core_bachelor/evaluate.py",
+          "classification": "recommended_verified_local",
+          "evidence": "labs/*/evaluate.py and labs/_shared/lab_runtime.py implement read-only default plus atomic --write/--output-dir outputs; verified by test_evaluate_write_mode_and_negative_contracts."
+        },
+        {
+          "finding_id": "V11-CLOUD-026",
+          "category": "software_architecture",
+          "severity": "P2",
+          "source_path": "labs/core_bachelor/config/lab_config.json",
+          "classification": "recommended_verified_local",
+          "evidence": "labs/*/config/lab_config.json flags (deterministic_seed, thread_env, required/optional_dependencies) enforced by apply_runtime_config and check_dependencies."
+        }
+      ]
+    }
+  }
+}

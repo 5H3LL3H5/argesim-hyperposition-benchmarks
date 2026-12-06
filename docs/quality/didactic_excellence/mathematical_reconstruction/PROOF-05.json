@@ -1,0 +1,43 @@
+{
+  "proof_id": "PROOF-05",
+  "chapter_id": "I.10, III.8",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "independent_boost_verifier",
+  "premises_used": [
+    "ch30 L69-90 satz:III_8_parseval: G (generally nonlinear) solution operator, G_theta learned surrogate, P_K orthogonal projection onto first K orthonormal modes (e.g., sin(k pi x/L)), P_{N,K} discrete sampling estimate from N+1 points; Lipschitz constants L_G, L_theta on the considered domain.",
+    "ch30 L313-352 eq:III_8_coupled_diff: constant d_u=0.03, d_v=0.06, kappa=1.25, T=0.4 on (0,1)^2 with homogeneous Dirichlet BCs u=v=0 on boundary.",
+    "ch30 L328-334 eq:III_8_modal_2x2: Dirichlet eigenfunctions phi_mn=sin(m pi x)sin(n pi y) with -Delta phi_mn = lambda_mn phi_mn, lambda_mn=pi^2(m^2+n^2), decoupling into 2x2 blocks A_lambda.",
+    "ch30 L346-352 eq:III_8_strang: Strang splitting S_lambda(T) = e^{TD/2} e^{TK} e^{TD/2} with H=diag(e^{-lambda d_u T/2}, e^{-lambda d_v T/2}) and b=(1-e^{-2*kappa*T})/2 (inferred D=diag(-lambda d_u, -lambda d_v), K=kappa*[[-1,1],[1,-1]]).",
+    "ch10 L52-94: 3-point FD Laplacian with homogeneous Dirichlet BCs, discrete sine modes sin(j*theta_m), explicit Euler diffusion number r=alpha*h/dx^2."
+  ],
+  "derived_steps": [
+    "Nonlinear error split & Lipschitz bound (ch30 L69-90): G(a)-G_theta(P_{N,K}a) = (G(a)-G(P_K a)) + (G(P_K a)-G_theta(P_K a)) + (G_theta(P_K a)-G_theta(P_{N,K}a)) holds identically without linearity. Triangle inequality and Lipschitz constants L_G, L_theta yield ||G(a)-G_theta(P_{N,K}a)||_{L2} <= L_G ||(I-P_K)a||_{L2} + ||(G-G_theta)(P_K a)||_{L2} + L_theta ||(P_K-P_{N,K})a||_{L2}; linear specialization G(I-P_K)a and G_theta(P_K-P_{N,K})a also noted. Parseval ||(I-P_K)v||_{L2}^2 = sum_{|k|>K} |v_hat_k|^2 verified.",
+    "Coupled diffusion energy dissipation (ch30 L323-327): integration by parts drops Dirichlet boundary terms and gives d/dt (||u||^2+||v||^2)/2 = -d_u||grad u||^2 - d_v||grad v||^2 - kappa||u-v||^2 <= 0.",
+    "Exact modal propagator (ch30 L335-345): A_lambda = -s I_2 + B with s=kappa+lambda(d_u+d_v)/2, delta=lambda(d_v-d_u)/2, omega=sqrt(delta^2+kappa^2), B^2=omega^2 I_2, and [-s I_2, B]=0 give E_lambda(T) = e^{-sT}(cosh(omega T)I_2 + (sinh(omega T)/omega)B). Mode (1,1) values E11=0.5351233, E22=0.4299266, E12=0.2220552 (L400-411) verified.",
+    "Strang splitting & BCH (ch30 L346-352): e^{TK} = [[1-b, b], [b, 1-b]] with b=(1-e^{-2 kappa T})/2 yields eq:III_8_strang. Symmetric BCH S_lambda(T)-E_lambda(T) = T^3(-[D,[D,K]]/24 + [K,[K,D]]/12) + O(T^4) numerically verified to O(T^4) remainder. Mode (1,1) S12=0.2215453, S11=0.5396924, S22=0.4258677 verified.",
+    "ch10 L52-94, L248-256, L322-340: FD eigenvalues lambda_m=-4 alpha/dx^2 sin^2(m pi/(2N)), stability r<=1/(2 cos^2(pi/(2N))) <= 1/2, N=4 check, and N=8,16,32 space/time error bounds t*pi^4/(12 N^2) verified."
+  ],
+  "edge_cases_checked": [
+    "ch30 L71-90 nonlinear Lipschitz generalization verified.",
+    "ch30 L574 ex:III_8_3 asymptotic regime wording verified (small-step commutator regime vs fixed T>0, lambda->inf exponential damping).",
+    "Delta check ce604a72..41487635: ch10 edits are figure reordering/needspace/prose polish; ch30 edits are interlinepenalty, display-math wrapping of TFNO einsum/UQNO softplus, float placement, caption polish, and needspace. Zero mathematical changes to satz:III_8_parseval, modal propagator, or Strang splitting.",
+    "Delta check 41487635..7d4b0238: ch10 scales fig_I_10_mol_v11 width; ch30 adjusts figure floats ([!htbp], FloatBarrier, width 0.88), subheading line break, Needspace/nopagebreak, listing lineskip, and uebungsblock spacing. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch10 is bit-for-bit unchanged; ch30 adjusts displayskip/enumerate[nosep]/interlinepenalty in bsp:III_8_dft_modal, needspace, and argesimlisting wrapper starting at L382 (ex:III_8_2/ex:III_8_3 now at L566-576). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: ch10 changes line 209 only (BQSS/LIQSS/CheQSS -> BQSS/\\allowbreak\\mbox{LIQSS}/\\allowbreak\\mbox{CheQSS}); all other declared/cited chapters are bit-for-bit unchanged. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects)."
+  ],
+  "citations": [
+    "book/canonical/band3/ch30_neural_operators.tex L69-92 (satz:III_8_parseval, eq:III_8_error_split, eq:III_8_parseval, proof), L311-352 (eq:III_8_coupled_diff, eq:III_8_modal_2x2, eq:III_8_exact_propagator, eq:III_8_strang), L377-422 (bsp:III_8_dft_modal), L566-576 (ex:III_8_2, ex:III_8_3)",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L52-94 (eq:I_10_fd_laplacian, eq:I_10_heat_mol, eq:I_10_heat_eigs, eq:I_10_heat_cfl), L248-256, L322-340",
+    "book/canonical/notation_core.tex L24-67"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. Diff vs 02bfa7b5 touches only line 209 of ch10 (allowbreak/mbox hyphenation polish; ch30 unchanged); satz:III_8_parseval, modal propagator, symmetric BCH coefficients, and ch10 MOL spectral/stability bounds remain intact and verified.",
+  "substantive_evidence_verified": true,
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex": "35328d27e0d9f19be82177c74d9f0f2d16327fac0a76636750f3ad7e48c6fa0a",
+    "book/canonical/band3/ch30_neural_operators.tex": "77afa182b13b96344a9adae88b4adaf3304bcc6e57a6adf7a47e8c80d810c844"
+  }
+}

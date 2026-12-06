@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ class LabModelSpec:
     book_section: str
     summary: str
     field_archives: tuple[str, ...]
+    state_variables: tuple[str, ...] = field(default_factory=tuple)
+    governing_equations: tuple[str, ...] = field(default_factory=tuple)
 
 
 MODEL_SPEC = LabModelSpec(
@@ -26,6 +28,8 @@ MODEL_SPEC = LabModelSpec(
     book_section=BOOK_SECTION,
     summary='Compares FNO, UNO, and CoDA-NO on a 2-field coupled reaction-diffusion system with Dirichlet odd extension and counterfactual field transfer.',
     field_archives=(),
+    state_variables=('u(t, x, y), v(t, x, y): two coupled concentration fields on [0, 1]^2 with Dirichlet zero boundaries', 'modal_amplitudes a_k(t), b_k(t): odd sine-Fourier modes k = 1..6'),
+    governing_equations=('du/dt = D_u * Laplacian(u) + r * (v - u)', 'dv/dt = D_v * Laplacian(v) + r * (u - v)', 'Exact mode evolution: d/dt [a_k; b_k] = [[-r - D_u*mu_k, r], [r, -r - D_v*mu_k]] [a_k; b_k], mu_k = (kx^2 + ky^2)*pi^2'),
 )
 
 
@@ -35,12 +39,17 @@ def load_config() -> dict[str, object]:
 
 
 def describe_model() -> dict[str, object]:
-    """Return a JSON-serializable model descriptor."""
+    """Return a JSON-serializable model descriptor including equations and tolerances."""
+    cfg = load_config()
     return {
         "lab_id": MODEL_SPEC.lab_id,
         "title": MODEL_SPEC.title,
         "book_section": MODEL_SPEC.book_section,
         "summary": MODEL_SPEC.summary,
         "field_archives": list(MODEL_SPEC.field_archives),
-        "config": load_config(),
+        "state_variables": list(MODEL_SPEC.state_variables),
+        "governing_equations": list(MODEL_SPEC.governing_equations),
+        "parameters": dict(cfg.get("parameters") or {}),
+        "tolerances": dict(cfg.get("tolerances") or {}),
+        "config": cfg,
     }

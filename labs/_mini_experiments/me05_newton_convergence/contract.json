@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me05_newton_convergence",
+  "topic": "Newton convergence",
+  "band": "Band I / II",
+  "chapter_ref": "Band I, Kapitel I.3 & Band II, Kapitel II.3 (ch03_mathematische_grundlagen.tex, ch13_implizit_jacobi_linear.tex)",
+  "leitbeispiel": "Nichtlineare Gleichungsloeser & impliziter Schritt",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Quadratische Konvergenz des Newton-Verfahrens lokal nachweisen, Versagensfaelle ohne Globalisierung (arctan bei x_0 = 2.0) erkennen und durch Armijo-Daempfung sowie Brent-Klammerung absichern.",
+  "mathematical_model": "(a) f(x) = x^2 - 2 = 0 (exakt x_* = sqrt(2)); (b) impliziter Euler-Schritt g(y) = y - y_n - h*(-10*y^3 - y) = 0 mit y_n = 1.0, h = 0.2 s; (c) Globalisierungstest h(x) = arctan(x) = 0 ab x_0 = 2.0.",
+  "setup": "Vergleich von ungedaempftem Newton, gedaempftem Armijo-Newton und Brent-Verfahren auf [1, 2] sowie Negativpruefung eines gleichvorzeichnigen Intervalls [2, 3].",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Auf x^2 - 2 = 0 verdoppelt sich die Anzahl korrekter Dezimalstellen pro Iteration mit asymptotischem Faktor |e_{k+1}| / |e_k|^2 -> 1/(2*sqrt(2)) ~ 0.353553. Ungedaempftes Newton divergiert auf arctan(x) ab x_0 = 2.0, waehrend Armijo-Newton konvergiert. Brent findet sqrt(2) auf < 2e-12 und lehnt [2, 3] sauber ab.",
+  "tasks": [
+    "1. Verifizieren Sie aus den Iterierten x_k fuer x^2 - 2 = 0 die theoretische Fehlerkonstante C = |f''(x_*)| / (2*|f'(x_*)|).",
+    "2. Bestimmen Sie den Schwellwert x_crit fuer f(x) = arctan(x), ab dem ungedaempftes Newton divergiert.",
+    "3. Implementieren und testen Sie die Restnorm-Pruefung beim impliziten Euler-Schritt."
+  ],
+  "independent_reference": "Exaktes sqrt(2), asymptotische Fehlerkonstante 1/(2*sqrt(2)), Residuum |g(y_*)| < 1e-13 sowie eindeutige Ablehnung der ungultigen Klammer [2, 3].",
+  "interpretation": "Das Newton-Verfahren konvergiert lokal quadratisch, solange f'(x_*) != 0 und der Startwert im Einzugsbereich liegt. Robuste Solver kombinieren Newton mit Backtracking-Daempfung oder geklammerter Bisektion/Brent.",
+  "typical_errors": [
+    "Annahme, Newton konvergiere global von jedem Startwert aus.",
+    "Abbruch allein nach kleinem Schritt |dx| < tol bei fast flacher Ableitung f'(x) ~ 0 (Residuum |f(x)| bleibt gross!).",
+    "Silentes Akzeptieren einer nicht-vorzeichenwechselnden Klammer [a, b] beim Brent-Verfahren."
+  ],
+  "solution_guidance": "Fuer f(x) = arctan(x) ist der Fixpunkt von x - (1+x^2)*arctan(x) = -x (2er-Zyklus) bei x_crit ~ 1.39175. Ab |x_0| > x_crit wachsen die ungedaempften Iterierten explosionsartig an; Armijo halbiert die Schrittweite solange, bis |f(x + alpha*dx)| < (1 - c*alpha)*|f(x)|."
+}

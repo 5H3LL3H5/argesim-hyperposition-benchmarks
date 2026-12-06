@@ -18,11 +18,12 @@
 }
 
 \gesamtausgabetrue
-\setcurrentband{I--III}{Gesamtausgabe --- B\"ande~I--III}
+\setcurrentband{I--III}{Gesamtausgabe (B\"ande~I--III)}
 \graphicspath{%
   {/work/book/canonical/band1/}{book/canonical/band1/}{/work/book/figures/band1/}{book/figures/band1/}%
   {/work/book/canonical/band2/}{book/canonical/band2/}{/work/book/figures/band2/}{book/figures/band2/}%
   {/work/book/canonical/band3/}{book/canonical/band3/}{/work/book/figures/band3/}{book/figures/band3/}%
+  {/work/book/figures/common/}{book/figures/common/}%
 }
 
 \hypersetup{
@@ -39,9 +40,9 @@
 \begin{titlepage}
   \thispagestyle{empty}
   \vspace*{12mm}
-  {\sffamily\fontsize{11}{14}\selectfont\color{argesea}\MakeUppercase{Lehr- und Forschungswerk $\cdot$ Gesamtausgabe (v10.0)}}\\[6mm]
-  {\sffamily\bfseries\fontsize{28}{34}\selectfont\color{argenavy}Numerische Simulation\\dynamischer Systeme}\\[4mm]
-  {\sffamily\fontsize{16}{21}\selectfont\color{argeink}Gesamtausgabe: Grundlagen (Band~I),\\Solvertechnik (Band~II) sowie Anwendungen, SciML und Regelung (Band~III)}\\[8mm]
+  {\sffamily\fontsize{11}{14}\selectfont\color{argesea}\MakeUppercase{Lehr- und Forschungswerk $\cdot$ Gesamtausgabe}}\\[6mm]
+  {\sffamily\bfseries\fontsize{28}{38}\selectfont\color{argenavy}Numerische Simulation\\dynamischer Systeme\par}\vspace{4mm}
+  {\sffamily\fontsize{16}{21}\selectfont\color{argeink}Gesamtausgabe: Grundlagen (Band~I), Solvertechnik~(Band~II)\\sowie Anwendungen, SciML und Regelung~(Band~III)\par}\vspace{8mm}
   {\color{argerule}\rule{\linewidth}{1.2pt}}\\[8mm]
   {\sffamily\fontsize{12}{16}\selectfont\color{argeslate}Christian Stenzel}\\[16mm]
 
@@ -66,8 +67,10 @@
 \end{titlepage}
 
 \clearpage
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
 \tableofcontents
-\clearpage
+\cleardoublepage
 
 % --- Vorworte der drei Baende ------------------------------------------------
 \IfFileExists{book/canonical/band1/00_frontmatter.tex}{%
@@ -95,6 +98,7 @@
 % =============================================================================
 % BAND I -- GRUNDLAGEN (I.1 bis I.10)
 % =============================================================================
+\cleardoublepage
 \part{Band~I --- Grundlagen: Modellierung und numerische L\"osungsverfahren}
 \label{part:band1}
 
@@ -112,6 +116,7 @@
 % =============================================================================
 % BAND II -- SOLVERTECHNIK (II.1 bis II.12)
 % =============================================================================
+\cleardoublepage
 \part{Band~II --- Solvertechnik: Algorithmen, Architekturen und HPC}
 \label{part:band2}
 
@@ -131,6 +136,7 @@
 % =============================================================================
 % BAND III -- ANWENDUNGEN (III.1 bis III.12)
 % =============================================================================
+\cleardoublepage
 \part{Band~III --- Anwendungen, Vergleichsstudien und lernbasierte Simulationsverfahren}
 \label{part:band3}
 
@@ -150,6 +156,7 @@
 % =============================================================================
 % ANHAENGE A--F
 % =============================================================================
+\cleardoublepage
 \part{Anh\"ange~A--F: Referenzkatalog, Beweise, Musterl\"osungen und Literatur}
 \label{part:appendices}
 

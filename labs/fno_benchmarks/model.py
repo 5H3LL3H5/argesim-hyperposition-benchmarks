@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ class LabModelSpec:
     book_section: str
     summary: str
     field_archives: tuple[str, ...]
+    state_variables: tuple[str, ...] = field(default_factory=tuple)
+    governing_equations: tuple[str, ...] = field(default_factory=tuple)
 
 
 MODEL_SPEC = LabModelSpec(
@@ -26,6 +28,8 @@ MODEL_SPEC = LabModelSpec(
     book_section=BOOK_SECTION,
     summary='Evaluates FNO, linear, and projection surrogates on ARGESIM C18 dynamic system identification traces and C19R groundwater advection-dispersion.',
     field_archives=('Transfer_und_Vergleichsfelder.zip',),
+    state_variables=('thickening(t), force(t): C18 rheological shear-thickening time series at 100 Hz (2000 samples)', 'c(t, x, y): C19R groundwater solute concentration field on finite-volume grid'),
+    governing_equations=('C18 ARX baseline: y_k = a1*y_{k-1} + a2*y_{k-2} + b1*u_{k-1} + b2*u_{k-2}', 'Causal Fourier window operator over WINDOW=64 samples with MODES=12 spectral modes and ridge=5e-4'),
 )
 
 
@@ -35,12 +39,17 @@ def load_config() -> dict[str, object]:
 
 
 def describe_model() -> dict[str, object]:
-    """Return a JSON-serializable model descriptor."""
+    """Return a JSON-serializable model descriptor including equations and tolerances."""
+    cfg = load_config()
     return {
         "lab_id": MODEL_SPEC.lab_id,
         "title": MODEL_SPEC.title,
         "book_section": MODEL_SPEC.book_section,
         "summary": MODEL_SPEC.summary,
         "field_archives": list(MODEL_SPEC.field_archives),
-        "config": load_config(),
+        "state_variables": list(MODEL_SPEC.state_variables),
+        "governing_equations": list(MODEL_SPEC.governing_equations),
+        "parameters": dict(cfg.get("parameters") or {}),
+        "tolerances": dict(cfg.get("tolerances") or {}),
+        "config": cfg,
     }

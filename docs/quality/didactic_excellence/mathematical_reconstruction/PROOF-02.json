@@ -1,0 +1,50 @@
+{
+  "proof_id": "PROOF-02",
+  "chapter_id": "I.5, I.7, I.10",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "independent_boost_verifier",
+  "premises_used": [
+    "ch05 L16-30, L149-182: f globally Lipschitz (L) on [t0,tend]; one-step map y_{n+1}=y_n+h*Phi; consistency ||tau_{n+1}||<=C h^{p+1}; Phi Lipschitz with L_Phi>=0.",
+    "ch07 L38-53 def:I_7_stability: Dahlquist test y'=lambda*y, z=h*lambda, S={|R(z)|<=1}; A-stable (closed C^- subset S), L-stable (A-stable and R(z)->0 as |z|->inf), A(alpha)-stable.",
+    "ch07 L112-131: 3-stage Radau IIA collocation, deg p<=3, p(0)=y_n, p'(c_i)=h f(t_n+c_i h, p(c_i)), c_3=1 (stiffly accurate); orthogonality of w(s)=(s-1)(s^2+us+v) to P_1[0,1].",
+    "ch07 L261-277: BDFk sum alpha_j y_{n+1-j}=h f_{n+1}; LMM A-stability and stiff decay via companion polynomial sum alpha_j xi^{k-j}-z xi^k=0.",
+    "ch07 L306-329: variable-step BDF2 with r=h/h_alt, nodes s=0,-1,-1-1/r; jump model v_{-h}=v^-+g0*h_alt, exact v1*=v^+-g0*h.",
+    "ch10 L52-94: MOL 1D heat equation, homogeneous Dirichlet BCs, 3-point central FD Laplacian, normal symmetric tridiagonal A_MOL, diffusion number r=alpha*h/dx^2.",
+    "ch10 L101-157: FV conservation, linear advection a>0, CFL=|a|h/dx, von Neumann mode e^{ij theta}, modified PDE via Taylor with u_tt=a^2 u_xx, u_ttt=-a^3 u_xxx."
+  ],
+  "derived_steps": [
+    "ch05 L199-229: error splitting + discrete Gronwall yields eq:I_5_konvergenz for L_Phi>0 and L_Phi=0; consistency + zero-stability => global order p.",
+    "ch07 L55-62, L66-69: |1-z/2|^2-|1+z/2|^2 = -2 Re(z)>=0 on C^- (trapezoid A-stable, R->-1 not L-stable); |1-z|>=1 on C^- and R->0 (implicit Euler A-/L-stable); B=[[1/2,4],[0,1/2]] has B^n_{12}=4n(1/2)^{n-1}.",
+    "ch07 L137-162: int_0^1 w(s)ds = -1/12-u/6-v/2=0 => 2u+6v=-1; int_0^1 s w(s)ds = -1/20-u/12-v/6=0 => 5u+10v=-3 => v=1/10, u=-4/5, c_{1,2}=(4-+sqrt(6))/10; w(t)=t^3-9t^2/5+9t/10-1/10; Radau IIA tableau verified.",
+    "ch07 L171-205: p'-zp=kappa*w => p=-kappa z^{-4}(z^3 w+z^2 w'+z w''+w''') for z!=0; boundary derivatives at 0,1 yield R_Radau(z)=(1+2z/5+z^2/20)/(1-3z/5+3z^2/20-z^3/60). R(-10)=3/58=0.051724, R(-100)=0.025291, Y_2(-10)=-0.060736 verified.",
+    "ch07 L207-226: z=-x+i*eta (x>=0), w=|z|^2; 3600(|D|^2-|N|^2)=w^3+18xw^2+144x(x+3)w+480x(x^2+3x+15)>0 on C^-\\{0}, proving D!=0 on C^-, |R|<=1, and deg D>deg N => L-stability.",
+    "ch07 L266-304, L306-329: BDF2 char poly (3-2z)xi^2-4xi+1=0 has roots 1, 1/3 at z=0 and boundary locus Re z(phi)=(1-cos phi)^2>=0 with roots->0 as |z|->inf; variable BDF2 alpha0=(1+2r)/(1+r), alpha1=-(1+r), alpha2=r^2/(1+r), xi2=r^2/(1+2r)>1 iff r>1+sqrt(2), jump error v1-v1*=r^2/(1+2r)*(v^+-v^-) verified.",
+    "ch10 L52-157: FD Laplacian O(dx^2), eigenvalues lambda_m=-4*alpha/dx^2 sin^2(m*pi/(2N)), uniform stability r<=1/2 (N=4: lambda_3=-3.4142, r<=0.5858); upwind |G|^2=1-4*CFL*(1-CFL)*sin^2(theta/2)<=1 iff 0<=CFL<=1; modified PDEs kappa_num=a*dx*(1-CFL)/2 (upwind) and -(a*dx^2/6)(1-CFL^2)u_xxx (LW); adv-diff CFL+2r<=1 verified."
+  ],
+  "edge_cases_checked": [
+    "ch10 L106 flux units clarified: numerical flux F_{j+1/2} in m/s with dM_tot/h = rho*A*(F_{1/2}-F_{N+1/2}) for dimensionless mass fraction u.",
+    "ch10 L230 selection table updated consistently with Stormer-Verlet modified invariant qualification.",
+    "ch07 L325-328 variable BDF2 identities alpha0+alpha1+alpha2=0 and alpha0-alpha2/r-1=0 rechecked: (1+2r)/(1+r)-r/(1+r)-1=0.",
+    "Delta check ce604a72..41487635: ch05, ch07, and ch10 edits are pure TeX wrapping/figure reordering/needspace/prose polish; no mathematical premise, sign, or proof step changed.",
+    "Delta check 41487635..7d4b0238: ch05 adds penalty/mbox in exercise item 3; ch07 adds uebungsblock spacing, needspace, and mbox in ex:I_7_3; ch10 scales fig_I_10_mol_v11 width from 0.86 to 0.95. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch05 and ch10 are bit-for-bit unchanged; ch07 adjusts listing spacing, laborbox table spacing, and uebungsblock spacing/penalties starting at L411 (all cited stability/Radau/BDF theorems L26-329 untouched). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: ch10 changes line 209 only (BQSS/LIQSS/CheQSS -> BQSS/\\allowbreak\\mbox{LIQSS}/\\allowbreak\\mbox{CheQSS}); all other declared/cited chapters are bit-for-bit unchanged. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects)."
+  ],
+  "citations": [
+    "book/canonical/band1/ch05_ode_explizit.tex L149-229 (def:I_5_fehler, satz:I_5_konvergenz, proof)",
+    "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex L26-69, L112-226 (Radau IIA, eq:I_7_radau_R, eq:I_7_radau_lstab), L261-329 (BDF2, variable BDF2, eq:I_7_bdf_jump)",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex L52-157 (MOL heat, FV, CFL, modified PDE, adv-diff), L248-262, L322-345",
+    "book/canonical/notation_core.tex L50-67, L104-105"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. Diff vs 02bfa7b5 touches only line 209 of ch10 (allowbreak/mbox hyphenation polish; ch05 and ch07 unchanged); all convergence and stability proofs (I.5 Gronwall, trapezoid/implicit Euler, Radau IIA nodes/R(z)/L-stability, BDF2 boundary locus and variable-step jump error, MOL heat spectrum, von Neumann CFL, and modified PDEs) remain intact and verified.",
+  "substantive_evidence_verified": true,
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band1/ch05_ode_explizit.tex": "3226289095bac4e0777eb3d4ec62da43f22a8e244d65cff21c3a9850d8987c3e",
+    "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex": "1406b8a3bc610b7edd0b8c72aa48f088aebc12abf3d82a75a2ff4fdc8ab442c8",
+    "book/canonical/band1/ch10_pde_mol_auswahl.tex": "35328d27e0d9f19be82177c74d9f0f2d16327fac0a76636750f3ad7e48c6fa0a"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me15_elementary_neural_operator",
+  "topic": "Elementary Neural Operator implementation",
+  "band": "Band III",
+  "chapter_ref": "Band III, Kapitel III.8 (ch30_neural_operators.tex)",
+  "leitbeispiel": "1D Fourier Neural Operator (FNO) Schicht",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 1.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Die exakte Datenfluss-Architektur einer Fourier-Neural-Operator-(FNO)-Schicht (Lifting P, DFT, Modenabschneidung k <= k_max, komplexe Spektralmultiplikation R_k, inverse DFT + lokaler Skip W, Projektion Q) elementar implementieren und Diskretisierungsinvarianz ueber verschiedene Gitteraufloesungen nachweisen.",
+  "mathematical_model": "1D-FNO auf periodischem [0, 2*pi) fuer Helmholtz-Glaettungsoperator (I - alpha * d^2/dx^2)^(-1) mit alpha = 0.25: v0(x) = P(a(x), x), v1(x) = W*v0(x) + F^(-1)(R * (F v0)_{k<=k_max})(x) (plus nichtlineare Tanh-Schicht-Pruefung), u(x) = Q(v1(x)). Breite d_v = 2, Moden-Cutoff k_max = 4.",
+  "setup": "Evaluierung derselben mesh-unabhaengigen FNO-Gewichte (R_k fuer k = 0..4) auf Eingabefeld a(x) = sin(x) + 0.5*cos(2*x) + 0.25*sin(3*x) bei Aufloesungen N = 32 und N = 64, Vergleich gegen exaktes Fourier-Symbol 1/(1 + alpha*k^2) sowie Ablation ohne Spektralpfad (R = 0).",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Die FNO-Schicht reproduziert die exakte analytische Helmholtz-Loesung auf < 1e-12 auf beiden Aufloesungen (N=32 und N=64) und bleibt beim Gitterwechsel (N=64 auf N=32 heruntergesampelt) bis auf < 1e-12 diskretisierungsinvariant. Ohne Spektralpfad (R=0) bricht die Genauigkeit drastisch ein (> 0.1 Fehler).",
+  "tasks": [
+    "1. Verfolgen Sie die Tensor-Dimensionen durch alle Stufen: Input (N, 2) -> Lifting (N, d_v) -> DFT (k_max+1, d_v) -> R*(k_max+1, d_v, d_v) -> IDFT (N, d_v) -> Projection (N, 1).",
+    "2. Erklaeren Sie, warum die Parameterzahl von R nur von k_max und d_v abhaengt, niemals von der Gittergroesse N.",
+    "3. Testen Sie ein Signal mit Mode k = 6 > k_max = 4 und erklaeren Sie, warum der lokale Skip-Pfad W den Anteil ausserhalb k_max traegt."
+  ],
+  "independent_reference": "Analytischer Fourier-Multiplikator u_hat(k) = a_hat(k) / (1 + alpha*k^2) (< 1e-12), Aufloesungsinvarianz ||u_64[::2] - u_32|| < 1e-12 sowie Nichtlinearitaets- und Tensor-Formpruefung.",
+  "interpretation": "Ein Neural Operator lernt Abbildungen zwischen unendlichdimensionalen Funktionenraeumen statt zwischen festen Vektoren der Dimension N. Die Spektralgewichte R_k definieren einen globalen Faltungskern, waehrend W lokale nicht-periodische Anteile und Hochfrequenz-Residuen ergaenzt.",
+  "typical_errors": [
+    "Verwendung von N-abhaengigen Dense-Schichten im Spektralraum (zerstoert die Aufloesungsinvarianz!).",
+    "Vergessen der 1/N-Normierung oder der konjugiert-symmetrischen Behandlung negativer Frequenzen bei der 1D-DFT.",
+    "Verwechslung von lokalem punktweisem W (kann keine Nachbarn koppeln!) mit der globalen Spektralfaltung R."
+  ],
+  "solution_guidance": "Waehlt man im Kanal 0 das Lifting v0_0 = a(x) und im Kanal 1 einen Hilfskanal, sowie R_k[0, 0] = 1/(1 + alpha*k^2) und W = 0 im linearen kalibrierten Fall, realisiert die FNO-Schicht exakt das spektrale Integraloperator-Symbol. Ein rein lokales MLP (R = 0) kann verschiedene Frequenzen k nicht unterschiedlich stark daempfen."
+}

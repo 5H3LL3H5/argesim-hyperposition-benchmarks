@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "example_id": "LB-05",
+  "title": "Kran mit pendelnder Last (ARGESIM C13)",
+  "physical_description": "An overhead gantry crane (ARGESIM C13) consisting of a motorized trolley of mass m_c = 10.0 kg moving horizontally on a track with viscous friction d_c = 0.5 N*s/m (or holding brake d_cBrake = 1e5 N*s/m), carrying a load of mass m_l = 100.0 kg on a rigid massless cable of length r = 5.0 m with angular damping d_l = 0.001 kg/s, driven by a first-order force actuator (tau_a = 0.25 s, fc_dot = -4*(f_c - fc_desired)) and perturbed by horizontal load disturbance f_d. Serves as the flagship end-to-end thread across Lagrangian/DAE modeling (Band I), stateless RHS, ZOH sampling, event handling, and QSS-vs-RK solver verification (Band II), and observability, controllability, Kalman disturbance estimation, LQR, Offset-free MPC, and guarded Neural-Operator surrogate MPC (Band III).",
+  "system_diagram": {
+    "primary_figure": "fig_III_11_mpc_c13_crane",
+    "learning_map_figure": "book/figures/common/fig_LB_05_map.pdf",
+    "supporting_figures": [
+      "fig_III_10_pod_rom_kalman",
+      "fig_III_12_method_selection_map"
+    ]
+  },
+  "parameters": {
+    "c13_official": {
+      "mc": 10.0,
+      "ml": 100.0,
+      "r": 5.0,
+      "g": 9.81,
+      "dc": 0.5,
+      "dcBrake": 100000.0,
+      "dl": 0.001,
+      "tau_a": 0.25,
+      "actuator_rate": 4.0
+    },
+    "task_a_open_loop": {
+      "fc_desired_drive": 160.0,
+      "t_pulse_start": 4.0,
+      "t_pulse_end": 7.0,
+      "t_drive_end": 15.0,
+      "t_end": 2000.0,
+      "fd_dist_values": [-750.0, -800.0, -850.0]
+    },
+    "task_b_c_controller": {
+      "dt": 0.1,
+      "ForceMax": 160.0,
+      "V": 109.5,
+      "BrakeCondition": 0.01,
+      "BrakeTimeout": 3.0,
+      "MinPos": -5.0,
+      "MaxPos": 5.0,
+      "t_end": 60.0
+    },
+    "band3_ch33_lqr_mpc": {
+      "dt": 0.1,
+      "f_max": 160.0,
+      "du_max": 40.0,
+      "horizon_mpc": 25,
+      "horizon_surrogate": 12,
+      "lqr_Q_diag": [450.0, 25.0, 1200.0, 150.0, 0.01],
+      "lqr_R": 0.005,
+      "mpc_Q_state_diag": [120.0, 10.0, 800.0, 90.0, 0.005],
+      "mpc_Q_out": 150.0,
+      "mpc_R_u": 0.01,
+      "mpc_R_du": 0.05,
+      "surrogate_payload_scale_mismatch": 3.0,
+      "surrogate_residual_threshold": 0.05,
+      "surrogate_residual_threshold_library_default": 0.15,
+      "surrogate_residual_threshold_note": "argesim_benchmarks/experiments/mpc_crane_study.py:138 overrides build_c13_surrogate_mpc default 0.15 with 0.05 (yielding max|alpha|=0.210 rad, 217 fallbacks); the library default 0.15 in crane_c13.py:356 yields max|alpha|=0.194 rad (216 fallbacks)."
+    }
+  },
+  "units": {
+    "t": "s",
+    "x_c": "m",
+    "x_c_dot": "m/s",
+    "alpha": "rad",
+    "alpha_dot": "rad/s",
+    "f_c": "N",
+    "fc_desired": "N",
+    "f_d": "N",
+    "x_l": "m",
+    "mc": "kg",
+    "ml": "kg",
+    "r": "m",
+    "g": "m/s^2",
+    "dc": "N*s/m",
+    "dcBrake": "N*s/m",
+    "dl": "kg/s",
+    "tau_a": "s"
+  },
+  "coordinate_conventions": "Trolley position x_c [m] positive to the right; cable angle alpha [rad] measured counter-clockwise from downward vertical so horizontal load position is x_l = x_c + r*sin(alpha) (linearized: x_c + r*alpha) and vertical load height below trolley rail is y_l = -r*cos(alpha). Control force f_c [N] acts horizontally rightwards on trolley; disturbance f_d [N] acts horizontally rightwards on load.",
+  "state_variables": [
+    "4-state mechanical Euler-Lagrange ODE: (x_c, x_c_dot, alpha, alpha_dot)",
+    "5-state ARGESIM C13 plant with actuator lag (c13_crane.py): (x_c, x_c_dot, alpha, alpha_dot, f_c)",
+    "6-state disturbance-augmented Kalman/Offset-free MPC (crane_c13.py): (x_c, x_c_dot, alpha, alpha_dot, f_c, d_hat)",
+    "Cartesian Index-3 DAE formulation: (x_c, v_c, x_l, y_l, vx_l, vy_l, lambda)"
+  ],
+  "mathematical_equations": [
+    "Lagrange energies: T = 0.5*mc*xc_dot^2 + 0.5*ml*((xc_dot + r*alpha_dot*cos(alpha))^2 + (r*alpha_dot*sin(alpha))^2), V = -ml*g*r*cos(alpha)",
+    "Nonlinear trolley & sway ODE (c13_nonlinear_rhs): M_xc = mc + ml*sin^2(alpha), M_alpha = r^2*(mc + ml*sin^2(alpha))",
+    "Actuator dynamics: f_c_dot = -4.0*(f_c - fc_desired) (tau_a = 0.25 s)",
+    "Cartesian DAE cable constraint: g(x_c, x_l, y_l) = 0.5*((x_l - x_c)^2 + y_l^2 - r^2) = 0",
+    "eq:III_11_c13_cont: linearized 5-state system x_dot = A_c*x + B_c*u + B_d_c*f_d around alpha=0, alpha_dot=0",
+    "eq:III_11_zoh: ZOH discretization x_{k+1} = A*x_k + B*u_k + B_d*f_{d,k} at dt = 0.1 s",
+    "eq:III_11_mpc_qp / eq:III_11_condensed_qp: condensed convex QP with box |u| <= 160 N and rate |Delta u| <= 40 N/step",
+    "eq:III_11_augmented / eq:III_11_target_calc: 6-state disturbance-augmented observer and steady-state target system",
+    "eq:III_11_surrogate_guard: residual monitor e_surr,k = ||x_hat_k - x_hat_{k|k-1}^{surr}||_2"
+  ],
+  "initial_conditions": {
+    "c13_default": {
+      "x_c": 0.0,
+      "x_c_dot": 0.0,
+      "alpha": 0.0,
+      "alpha_dot": 0.0,
+      "f_c": 0.0
+    }
+  },
+  "boundary_conditions": "Piecewise-constant time-event forcing in Task A (fd pulse on [4, 7] s, fc_desired=160 N on [0, 15] s); discrete 100 ms ZOH sample-and-hold updates and state/brake events (BrakeTimeout = 3.0 s, |fc| < 0.01 N => dc -> dcBrake = 1e5 N*s/m; Task C emergency stop |x_c| > 5.0 m).",
+  "analytical_references": [
+    "Linearized undamped sway eigenfrequency: omega_sway = sqrt((g/r)*(1 + ml/mc)) = sqrt((9.81/5.0)*11) = 4.6456 rad/s (period T_sway = 1.3525 s)",
+    "Zero-eigenvalue rigid-body translation mode (x_c shift invariance) and actuator eigenvalue lambda_a = -4.0 s^-1",
+    "Free-trolley force-impulse balance on [0, 15] s with pulse f_d on [4, 7] s (integral -2400 N*s for f_d = -800 N)",
+    "PBH observability and controllability of (A_c, B_c, C_obs) and 6-state augmented (A_aug, C_aug) when measuring x_c (or x_c, alpha)",
+    "Steady-state offset-free tracking theorem (satz:III_11_offset_free): lim_{k->inf} y_track,k = y_ref under constant disturbance f_d"
+  ],
+  "solver_interfaces": [
+    "argesim_benchmarks/models/c13_crane.py (C13Parameters, c13_linear_rhs, c13_nonlinear_rhs, C13Controller, solve_c13_task_a, c13_controlled_study)",
+    "argesim_benchmarks/solvers/control/crane_c13.py (c13_linear_matrices, C13AntiSwayLQR, C13StandardMPC, C13OffsetFreeMPC, build_c13_surrogate_mpc, simulate_c13_closed_loop)",
+    "argesim_benchmarks/solvers/control/estimators.py (KalmanFilter, LuenbergerObserver, observability_diagnostics)",
+    "argesim_benchmarks/solvers/control/mpc.py (discretize_zoh, dlqr, MPCController, NeuralOperatorMPC)",
+    "argesim_benchmarks/solvers/explicit.py (rk4, rk45) and scipy DOP853 reference"
+  ],
+  "verification_criteria": [
+    "Exact consistency between Euler-Lagrange analytical derivation and c13_nonlinear_rhs (residual < 1e-13)",
+    "Cartesian DAE cable length conservation |sqrt((x_l - x_c)^2 + y_l^2) - r| <= 1e-12",
+    "Piecewise time-event alignment at t = 4.0, 7.0, 15.0 s and 100 ms ZOH sample grid fidelity (2/57 pass in 456-matrix: RK4 and RK45 pass, 0/24 QSS pass)",
+    "Closed-loop box |u| <= 160 N, rate |Delta u| <= 40 N/step, Offset-free MPC steady-state offset <= 0.002 m under f_d = -40 N (vs 0.495 m for Standard-MPC), and residual-guard fallback bounding max|alpha| = 0.210 rad (217 fallbacks) at mpc_crane_study.py:138 residual_threshold = 0.05 (vs 2.163 rad unguarded; build_c13_surrogate_mpc default 0.15 yields max|alpha| = 0.194 rad, 216 fallbacks)"
+  ],
+  "relevant_experiments": [
+    "python3 -m argesim_benchmarks.cli run C13 A",
+    "python3 -m argesim_benchmarks.cli run C13 B",
+    "python3 -m argesim_benchmarks.cli run C13 C",
+    "python3 -m argesim_benchmarks.experiments.mpc_crane_study",
+    "labs/revisionspruefung / labs/transferatlas"
+  ],
+  "book_section_references": [
+    "I.1 (ch:I_1, sec:I_1_motivation)",
+    "I.2 (ch:I_2, subsec:I_2_c13_kran: sketch, FBD, Lagrange, nonlinear 4D/5D ODE)",
+    "I.4 (ch:I_4, subsec:I_4_c13_zustandsraum: linearization, equilibria, eigenfrequencies)",
+    "I.8 (ch:I_8, subsec:I_8_c13_dae: Cartesian cable DAE and Lagrange tension)",
+    "I.9 (ch:I_9, sec:I_9_hybrid, subsec:I_9_c13_ereignisse: pulse event t=4,7 s and brake/emergency events)",
+    "II.1 (ch:II_1, subsec:II_1_c13_rhs: stateless 5D c13_crane RHS contract)",
+    "II.4 (ch:II_4, subsec:II_4_c13_dae: Cartesian DAE index reduction and M-orthogonal projection for C13)",
+    "II.5 (ch:II_5, subsec:II_5_c13_ereignisse: time events t=4,7,15s, BrakeTimeout=3s, ZOH dt=0.1s)",
+    "II.7 (ch:II_7, subsec:II_7_c13_qss_vergleich: QSS failure analysis vs RK4/RK45/DOP853 on C13)",
+    "III.10 (ch:III_10, sec:III_10_estimation, subsec:III_10_c13_pbh: PBH/Kalman check for C13)",
+    "III.11 (ch:III_11, subsec:III_11_c13_model..subsec:III_11_surrogate_mpc, fig:III_11)",
+    "III.12 (ch:III_12, tab:III_12_leitbeispiele_synthese, 456-matrix synthesis)",
+    "appB (sec:appB_A09)"
+  ],
+  "model_variants": [
+    {
+      "variant_id": "LB-05-V1",
+      "name": "4-State Mechanical Lagrange ODE & Cartesian Index-3 DAE (Band I Pedagogical Core)",
+      "parameters": {"mc": 10.0, "ml": 100.0, "r": 5.0, "g": 9.81, "dc": 0.5, "dl": 0.001, "input": "direct force f_c"},
+      "where_used": "Band I ch02, ch04, ch08, ch14",
+      "rationale": "Derives trolley-pendulum coupling, kinetic/potential energy, Euler-Lagrange equations, linearized eigenfrequency sqrt(g/r*(1+ml/mc)) = 4.6456 rad/s, and Cartesian cable constraint without actuator-lag clutter."
+    },
+    {
+      "variant_id": "LB-05-V2",
+      "name": "5-State ARGESIM C13 Plant with Actuator Lag (c13_crane.py)",
+      "parameters": {"mc": 10.0, "ml": 100.0, "r": 5.0, "dc": 0.5, "dcBrake": 100000.0, "dl": 0.001, "tau_a": 0.25},
+      "where_used": "c13_crane.py, crane_c13.py, Band II ch11/ch15/ch17, Band III ch33 (eq:III_11_c13_cont), appB.9",
+      "rationale": "Adds first-order actuator state fc_dot = -4*(f_c - fc_desired) (tau_a = 0.25 s) required by official ARGESIM C13 Tasks A (-750/-800/-850 N pulse), B (100 ms C13Controller + BrakeTimeout 3.0 s), and C (MaxPos = 5.0 m emergency brake)."
+    },
+    {
+      "variant_id": "LB-05-V3",
+      "name": "6-State Disturbance-Augmented ZOH & Mismatched Surrogate MPC (crane_c13.py)",
+      "parameters": {"dt": 0.1, "horizon_mpc": 25, "f_max": 160.0, "du_max": 40.0, "payload_scale_mismatch": 3.0, "residual_threshold": 0.05, "residual_threshold_default": 0.15},
+      "where_used": "crane_c13.py, mpc_crane_study.py, Band III ch32, ch33 (eq:III_11_augmented, eq:III_11_surrogate_guard, fig:III_11)",
+      "rationale": "Augments 5D linearized ZOH model with integrating load disturbance d_hat for offset-free tracking; build_c13_surrogate_mpc intentionally instantiates a linear ZOH surrogate with 3x payload mismatch (ml*3.0) as a deterministic proxy for an out-of-distribution Neural Operator without enforcing MaxPos=5m state bounds in the QP (mpc_crane_study.py:138 uses residual_threshold=0.05 -> 0.210 rad, 217 fallbacks; crane_c13.py:356 default 0.15 -> 0.194 rad, 216 fallbacks)."
+    }
+  ],
+  "learning_progression_14_stages": {
+    "01_physical_phenomenon": "Heavy 100 kg suspended crane load swinging under 10 kg trolley acceleration and wind pulses, risking residual sway and steady-state offset (ch01, ch33).",
+    "02_physical_system_sketch": "Gantry rail, trolley m_c, cable length r = 5.0 m, payload m_l, horizontal force f_c, disturbance f_d, and free-body tension (subsec:I_2_c13_kran, ch33).",
+    "03_modeling_assumptions": "Rigid inextensible massless cable, planar motion, linear viscous track/pivot damping, first-order drive lag tau_a = 0.25 s, small-angle linearization domain.",
+    "04_physical_laws": "Kinetic/potential energies T, V, Euler-Lagrange equations, Newton-Euler cable tension DAE, and impulse balance (ch02, ch08).",
+    "05_mathematical_model": "4-state nonlinear Lagrange ODE, Cartesian Index-3 cable DAE, 5-state actuator-augmented ODE, and ZOH discrete model (ch02, ch08, ch33 eq:III_11_c13_cont, eq:III_11_zoh).",
+    "06_analytical_analysis": "Equilibria, linearization (A_c, B_c, B_d_c), sway frequency 4.6456 rad/s, PBH observability/controllability ranks = 5 and 6 (ch04, ch32, ch33).",
+    "07_numerical_method": "Explicit RK4/RK45, DOP853 reference, implicit Radau/BDF, QSS failure mechanism, ZOH matrix exponential, Kalman filter, DARE/DLQR, FISTA+Dykstra QP (ch14, ch15, ch17, ch33).",
+    "08_solver_algorithm": "Piecewise segment splitting at pulse flanks (4, 7, 15 s), 100 ms ZOH sample-and-hold loop, augmented Kalman + condensed QP + residual guard (ch15, ch33).",
+    "09_software_implementation": "c13_linear_rhs, c13_nonlinear_rhs, C13Controller (c13_crane.py); C13AntiSwayLQR, C13OffsetFreeMPC, build_c13_surrogate_mpc (crane_c13.py).",
+    "10_numerical_verification": "Force-integral conservation (-2400 N*s), cable constraint residual, 456-matrix qualification (2/57), and closed-loop constraint satisfaction (ch17, ch33, ch34).",
+    "11_experiments": "ARGESIM C13 Tasks A/B/C and m4_mpc_crane_study comparing LQR, Standard-MPC, Offset-free MPC, and guarded Surrogate-MPC under f_d = -40 N and 3x payload mismatch (ch33 fig:III_11).",
+    "12_comparison": "RK4/RK45 vs QSS (0/24 pass); Standard-MPC (0.495 m offset) vs Offset-free MPC (0.002 m); unguarded surrogate (2.163 rad) vs guarded fallback at threshold 0.05 (0.210 rad, 217 fallbacks; default 0.15 yields 0.194 rad, 216 fallbacks) (ch17, ch33, ch34).",
+    "13_interpretation": "Why pulse-edge misalignment shifts 2000 s steady states, why QSS struggles with coupled oscillatory modes, and why disturbance augmentation + residual guards are essential (ch15, ch17, ch33).",
+    "14_application": "Industrial gantry cranes, constrained cyber-physical embedded control, and safe ML-assisted MPC deployment (ch33, ch34, appB.9)."
+  }
+}

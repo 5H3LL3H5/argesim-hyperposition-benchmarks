@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "overall_status": "FAIL",
+  "dry_run": false,
+  "admission": {
+    "admitted": true,
+    "task_kind": "light",
+    "effective_state": "GREEN",
+    "raw_state": "GREEN",
+    "limits": {
+      "max_workers": 3,
+      "max_light_tasks": 2,
+      "max_heavy_tasks": 1
+    },
+    "active_counts": {
+      "workers": 0,
+      "light_tasks": 0,
+      "heavy_tasks": 0
+    },
+    "reason": "admitted light (0/2 active in GREEN)",
+    "safer_state_elapsed_seconds": 0.0,
+    "state_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/rc_state.json",
+    "dry_run": false,
+    "would_admit": true
+  },
+  "gates": {
+    "G-DID-08": {
+      "gate_id": "G-DID-08",
+      "title": "Independent PDF Inspection (W08 all 4 PDFs)",
+      "status": "FAIL",
+      "admission": {
+        "admitted": true,
+        "task_kind": "light",
+        "effective_state": "GREEN",
+        "raw_state": "GREEN",
+        "limits": {
+          "max_workers": 3,
+          "max_light_tasks": 2,
+          "max_heavy_tasks": 1
+        },
+        "active_counts": {
+          "workers": 0,
+          "light_tasks": 0,
+          "heavy_tasks": 0
+        },
+        "reason": "admitted light (0/2 active in GREEN)",
+        "safer_state_elapsed_seconds": 0.0,
+        "state_path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/wp_m10_agy_01/rc_state.json",
+        "dry_run": false,
+        "would_admit": true
+      },
+      "checks": {
+        "w08": {
+          "status": "pass",
+          "missing_pdfs": [],
+          "volume_count": 4
+        },
+        "pdf_visual_reviews_count": 0
+      },
+      "errors": [
+        "No expert review JSON matching *pdf*.json in /home/lstenzel/teamwork_projects/argesim_hyperposition_benchmarks/docs/quality/didactic_excellence/reviews"
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "proof_id": "PROOF-07",
+  "chapter_id": "III.11",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "independent_boost_verifier",
+  "premises_used": [
+    "ch33 L34-58: 5D linearized C13 model (A_c, B_c, B_{d,c}) and ZOH discretization via Van Loan block exponential (dt=0.1 s).",
+    "ch33 L60-73: DARE (eq:III_11_dare) and K_LQR under stabilizable (A,B), Q>=0, R>0, detectable (A,Q^{1/2}); LQR=MPC equivalence clarified for identical stage weights without rate penalty R_{du}.",
+    "ch33 L78-101: stacked prediction X = Phi x_0 + Gamma U + Gamma_c c_aff (eq:III_11_stacked), condensed QP min 0.5 U^T H U + g^T U with H = Gamma^T Qbar Gamma + Rbar + D^T Rbar_du D > 0 (since Rbar>0), Lipschitz gradient L_H=lambda_max(H), FISTA+Dykstra.",
+    "ch33 L106-116: disturbance-augmented model A_aug=[A B_d; 0 I], C_aug=[C_obs C_{d,obs}] (eq:III_11_augmented).",
+    "ch33 L118-128 satz:III_11_offset_free: (A_aug,C_aug) PBH observable (necessary n_d<=p_obs), steady-state plant offset representable by (B_d, C_{d,obs}, C_{d,track}), C_track matches controlled output, target system eq:III_11_target_calc has unique feasible interior solution (x_ss, u_ss), closed loop asymptotically stable about target.",
+    "ch33 L185-234 bsp:III_11_qp_hand: 2-step double-integrator QP (dt=0.5, N=2, Q=P=diag(10,1), R=0.1, |u|<=1.5, |du|<=1.0) and C13 equilibrium under f_d=-40 N."
+  ],
+  "derived_steps": [
+    "LQR vs MPC equivalence (ch33 L69): Bellman optimality yields u_0* = -K_LQR x_tilde_0 for unconstrained interior optima when stage weights match without rate penalty R_{du}; R_{du}>0 corresponds instead to u_prev-augmented LQR.",
+    "Offset-free steady-state theorem (ch33 L118-132): asymptotically stable observer + representability forces zero innovation and xhat_inf = A xhat_inf + B u_inf + B_d dhat_inf in noise-free steady state; MPC regulation in unconstrained interior drives fixed point to unique solution (x_ss, u_ss) of eq:III_11_target_calc, and consistent output model (C_track, C_{d,track}) yields y_track_inf = C_track x_ss + C_{d,track} dhat_inf = y_ref.",
+    "Condensed QP & KKT sign verification (ch33 L187-225): H=[[2.1625, 0.71875],[0.71875, 0.50625]] (det=0.5781640625), g=(-5, -1.25)^T, U_unc=(2.8241335, -1.5404365)^T; constrained u0=1.0, u1=85/81=1.049383. Gradient nabla J(U*)=(-2.083256, 0)^T and negative gradient -nabla J(U*)=(+2.083256, 0)^T points outward against u0<=1.0 with positive KKT multiplier mu_{0,max}=+2.083256>0, proving unique global optimality.",
+    "C13 equilibrium vs standard MPC (ch33 L228-233): steady-state equilibrium xdot=0 gives alpha_ss = f_d/(m_l g) = -40/981 = -0.040775 rad and u_ss = -f_d = +40.0 N (valid for any stabilizing controller), distinct from standard MPC's 0.4954 m steady-state offset at t=25 s under nominal u_ref=0.",
+    "Surrogate guard fallback wording (ch33 L148, L246): rate-limited switching without observer reset via shadow observer observe_only(y_meas, u_applied)."
+  ],
+  "edge_cases_checked": [
+    "ch33 L120-124 C_{d,obs} vs C_{d,track} split and explicit uniqueness assumption in satz:III_11_offset_free verified.",
+    "ch33 L225 KKT gradient vs negative gradient sign verified against H U* + g.",
+    "ch33 L233 distinction between analytical equilibrium holding force u_ss=+40 N and standard MPC steady-state position offset verified.",
+    "Delta check ce604a72..41487635: only prose polish at L30/L152, figure placement/width at L170-177, and needspace at L286 changed. All mathematical statements, derivations, and line numbers L34-250 are intact.",
+    "Delta check 41487635..7d4b0238: ch33 changes figure float placement ([!htb]), FloatBarrier ordering, needspace/listing lineskip, and uebungsblock spacing. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch33 adds allowbreak inside 4D state tuple at L30, adjusts figure float/width (htbp, 0.90, fig_LB_05_map 0.84), moves FloatBarrier after bsp:III_11_qp_hand, and adjusts needspace values. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects)."
+  ],
+  "citations": [
+    "book/canonical/band3/ch33_mpc_kranregelung_c13.tex L34-132 (C13 model, ZOH, DARE/LQR, stacked/condensed QP, satz:III_11_offset_free, proof), L144-154 (surrogate guard), L185-234 (bsp:III_11_qp_hand, KKT sign, C13 equilibrium), L241-250 (alg:III_11_mpc)",
+    "book/canonical/notation_core.tex L13-31, L57, L128"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. All files unchanged since 02bfa7b5 (prior diff vs 7d4b0238 is pure TeX float/line-break/needspace polish in ch33); all MPC/DARE/KKT/offset-free theorems and derivations remain intact and verified.",
+  "substantive_evidence_verified": true,
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band3/ch33_mpc_kranregelung_c13.tex": "df9ad915b42c84c36c97b448d49400413989092617f6c7391b1311ef456192e5"
+  }
+}

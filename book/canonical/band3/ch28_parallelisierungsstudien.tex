@@ -3,18 +3,14 @@
 % Pure 7-bit ASCII
 % ============================================================================
 
-\chapter{\texorpdfstring{Parallelisierungsstudien: Threads, Prozesse, QSS, PDES und LBM}{Parallelisierungsstudien: Threads, Prozesse, QSS, PDES und LBM}}
+\chapter[Parallelisierungsstudien und PDES/LBM]{\texorpdfstring{Parallelisierungsstudien: Threads, Prozesse, QSS, PDES und LBM}{Parallelisierungsstudien: Threads, Prozesse, QSS, PDES und LBM}}
 \label{ch:III_6}
 
-% ----------------------------------------------------------------------------
-\section{Leitfrage: Warum bremst Parallelisierung ein Programm auf ein Zwanzigstel?}
-\label{sec:III_6_leitfrage}
-
-\begin{leitfrage}[Warum senkt Python-Threading bei CP1-B den Speedup auf $0{,}0603$, w\"ahrend Prozesse bei $p = 2$ skalieren und in PDES Rollbacks dominieren?]
-Wer naiv von einem Mehr-Thread- oder Acht-Prozess-Lauf automatisch eine Beschleunigung erwartet, erlebt in realen Simulationsstudien \"uberraschende R\"uckschl\"age: Bei~CP1-B bremst das Python-\emph{Global Interpreter Lock} (GIL) auf zwei Threads von $0{,}03119\,\text{s}$ auf $0{,}51750\,\text{s}$ ($S_2 = 0{,}0603$, Effizienz $3{,}01\,\%$); bei~CP2 steigern zwei Prozesse auf zwei physischen Kernen den Durchsatz auf $S_2 = 1{,}188$, w\"ahrend vier Prozesse unter SMT-Teilung auf $S_4 = 1{,}246$ stagnieren (Effizienz sinkt von $59{,}4\,\%$ auf $31{,}2\,\%$); und in optimistischen PDES-L\"aufen auf~C19R werden $726\,381$ von $791\,673$~Ereignissen verworfen ($S_8 = 0{,}052$). Welche Gesetze bestimmen diese Grenzen?
+\begin{leitfrage}[Warum senkt Python-Threading bei \mbox{CP1-B} den Speedup auf $0{,}0603$, w\"ahrend Prozesse bei $p = 2$ skalieren und in PDES Rollbacks dominieren?]
+Wer naiv von einem Mehr-Thread- oder Acht-Prozess-Lauf automatisch eine Beschleunigung erwartet, erlebt in realen Simulationsstudien \"uberraschende R\"uckschl\"age: Bei~\mbox{CP1-B} bremst das Python-\emph{Global Interpreter Lock} (GIL) auf zwei Threads von $0{,}03119\,\text{s}$ auf $0{,}51750\,\text{s}$ ($S_2 = 0{,}0603$, Effizienz $3{,}01\,\%$); bei~CP2 steigern zwei Prozesse auf zwei physischen Kernen den Durchsatz auf $S_2 = 1{,}188$, w\"ahrend vier Prozesse unter SMT-Teilung auf $S_4 = 1{,}246$ stagnieren (Effizienz sinkt von $59{,}4\,\%$ auf $31{,}2\,\%$); und in optimistischen PDES-L\"aufen auf~C19R werden $726\,381$ von $791\,673$~Ereignissen verworfen ($S_8 = 0{,}052$). Welche Gesetze bestimmen diese Grenzen?
 \end{leitfrage}
 
-Dieses Kapitel verkn\"upft zwei komplement\"are Messkampagnen: erstens die reproduzierbare Lokalstudie auf einem Zwei-Kern-/Vier-SMT-Prozessor (Intel Core~i5-3340M mit fixiertem BLAS/OpenMP-Pinning \texttt{OMP\_NUM\_THREADS=1}), und zweitens die Cluster-Skalierungskampagnen (AMD~EPYC~9V45 und Intel~Xeon~8370C) \"uber D2Q9-MPI, OpenMP, Komponenten-QSS3/4, konservative Chandy-Misra-Bryant-(CMB)-PDES \cite{fujimoto2000pdes} und Time Warp \cite{jefferson1985virtual,lin1991lazy}.
+Dieses Kapitel verkn\"upft zwei komplement\"are Messkampagnen: erstens die reproduzierbare Lokalstudie auf einem Zwei-Kern-/Vier-SMT-Prozessor (Intel Core~i5-3340M mit auf~1 begrenzter Threadzahl \texttt{OMP\_NUM\_THREADS=1} f\"ur OpenMP/BLAS ohne separates CPU-Pinning), und zweitens die Cluster-Skalierungskampagnen (AMD~EPYC~9V45 und Intel~Xeon~8370C) \"uber D2Q9-MPI, OpenMP, Komponenten-QSS3/4, konservative Chandy-Misra-Bryant-(CMB)-PDES \cite{fujimoto2000pdes} und Time Warp \cite{jefferson1985virtual,lin1991lazy}.
 
 % ----------------------------------------------------------------------------
 \section{Skalierungsgesetze, Overhead-Metriken und Hardware-Realit\"at}
@@ -23,29 +19,31 @@ Dieses Kapitel verkn\"upft zwei komplement\"are Messkampagnen: erstens die repro
 
 \subsection{Amdahl, Gustafson, Overhead und Karp-Flatt-Kriterium}
 
-F\"ur einen sequentiellen Referenzlauf der Dauer $\Tser = T_1$ und einen parallelen Lauf mit $p = \Nworkers$ Arbeitseinheiten der Dauer $\Tpar = T_p$ lauten die Grundkennzahlen \cite{karp1990measuring}:
-\begin{equation}
-  \Speedup(p) = \frac{T_1}{T_p}, \qquad
+F\"ur einen sequentiellen Referenzlauf der Dauer $\Tser$ und einen parallelen Lauf mit $\Nworkers \ge 2$ Arbeitseinheiten der Dauer $\Tpar$ ($\Tser$: sequentielle Laufzeit, $\Nworkers$: Arbeiterzahl, $\Tpar$: parallele Laufzeit) lauten die Grundkennzahlen \cite{karp1990measuring}:
+\begin{align}
+  \Speedup(p) &= \frac{T_1}{T_p}, \qquad
   \Efficiency(p) = \frac{\Speedup(p)}{p}, \qquad
-  \overhead(p) = p\, T_p - T_1, \qquad
-  \karpflatt(p) = \frac{1/\Speedup(p) - 1/p}{1 - 1/p} = \frac{p\, T_p - T_1}{(p - 1) T_1}.
+  \overhead(p) = p\, T_p - T_1, \nonumber \\
+  \karpflatt(p) &= \frac{1/\Speedup(p) - 1/p}{1 - 1/p} = \frac{p\, T_p - T_1}{(p - 1) T_1}.
   \label{eq:III_6_scaling_metrics}
-\end{equation}
-Das \emph{Karp-Flatt-Ma{\ss}} $\karpflatt(p)$ misst den effektiv seriell bzw.~durch Synchronisation blockierten Arbeitsanteil: Bleibt $\karpflatt(p)$ mit wachsendem $p$ konstant, dominiert Amdahls starrer serieller Anteil ($S(p) \le (f + (1-f)/p)^{-1}$); steigt $\karpflatt(p)$ hingegen stark mit $p$ an, w\"achst aktiver Kommunikations-, Lock- oder Speicherbandbreiten-Overhead \"uberlinear. Bei \emph{Weak Scaling} (konstante Arbeit pro Arbeiter, Gesamtproblemgr\"o{\ss}e $p N_1$) bewertet die Gustafson-Effizienz
+\end{align}
+Herleitung des Karp-Flatt-Ma{\ss}es aus Amdahls Gesetz: Teilt sich die Arbeit exakt in einen seriellen Anteil $f$ und einen ideal parallelisierbaren Anteil $1 - f$, gilt $T_p = (f + \frac{1-f}{p}) T_1$, also $1/\Speedup(p) = f + \frac{1-f}{p} = \frac{1}{p} + f(1 - \frac{1}{p})$; Aufl\"osen nach $f$ ergibt unmittelbar $\karpflatt(p)$ in~\eqref{eq:III_6_scaling_metrics}. Bleibt $\karpflatt(p)$ mit wachsendem $p$ konstant, dominiert Amdahls starrer serieller Anteil; steigt $\karpflatt(p)$ hingegen stark mit $p$ an, w\"achst aktiver Kommunikations-, Lock- oder Speicherbandbreiten-Overhead \"uberlinear. Bei \emph{Weak Scaling} (konstante Arbeit pro Arbeiter, Gesamtproblemgr\"o{\ss}e $p N_1$) bewertet die Gustafson-Effizienz
 \begin{equation}
-  E_{\text{weak}}(p) = \frac{T_{\text{seq}}(1, N_1)}{T_{\text{par}}(p, p N_1)}
+  E_{\text{weak}}(p) = \frac{T_{\text{seq}}(1, N_1)}{T_{\text{par}}(p, p N_1)},
+  \qquad
+  S_{\text{weak}}(p) = p\, E_{\text{weak}}(p)
   \label{eq:III_6_weak_scaling}
 \end{equation}
-die Verf\"ugbarkeit gemeinsamer Speicherbusse und Scheduler-Ressourcen.
+die Verf\"ugbarkeit gemeinsamer Speicherbusse und Scheduler-Ressourcen (inklusive Prozess\-start- und IPC-Kosten bei \texttt{ProcessPoolExecutor}).
 
 \subsection{Physische Kerne vs.~SMT, GIL und Speicherlayout (AoS vs.~SoA)}
 \label{subsec:III_6_architektur}
 
 Drei Hardware- und Laufzeitmechanismen trennen nominelle von nutzbarer Parallelit\"at:
 \begin{enumerate}
-  \item \textbf{Python-GIL bei Threading}: CPython serialisiert Bytecode-Ausf\"uhrung unter einem einzigen Mutex; parallele Threads wechseln unter Lock-Wettstreit und erzeugen \emph{negativen Speedup} ($S_p \ll 1$), sofern die Arbeit nicht vollst\"andig in GIL-freien C-Kernen l\"auft.
-  \item \textbf{Physische Kerne gegen SMT (\emph{Hyper-Threading})}: Zwei logische SMT-Threads teilen sich Rechenwerke und L1/L2-Caches eines einzigen physischen Kerns. Auf rechen- oder bandbreitenbegrenzten PDE-Gittern erzeugt eine \"Uberbelegung auf $p > p_{\text{phys}}$ akuten Cache-Thrashing- und Prozesswechsel-Overhead.
-  \item \textbf{Lookahead in PDES und Layout in LBM}: Konservative CMB-Verfahren ben\"otigen gen\"ugend Vorlauf (\emph{Lookahead}) \cite{fujimoto2000pdes} zwischen Partitionen, w\"ahrend optimistische Time-Warp-Kerne bei geringem Lookahead unter massenhaften Rollbacks leiden. Im Gitter-Boltzmann-Verfahren entscheiden au{\ss}erdem \emph{Array-of-Structures} (AoS) gegen \emph{Structure-of-Arrays} (SoA) und 2D-Block- gegen 1D-Streifenzerlegung \cite{jammer2023cp2mpi} \"uber die Cache-Lokalit\"at.
+  \item \textbf{Python-GIL bei Threading}: CPython serialisiert Bytecode-Ausf\"uhrung unter einem einzigen Mutex (\abbref{fig:III_06a_gil_vs_smt_multiprocessing_v11}, Teilbild~A); parallele Threads wechseln unter Lock-Wettstreit und erzeugen eine \emph{Verlangsamung} ($\Speedup(p) < 1$), sofern die Arbeit nicht vollst\"andig in GIL-freien C-Kernen l\"auft.
+  \item \textbf{Physische Kerne gegen SMT (\emph{Hyper-Threading})}: Zwei logische SMT-Threads teilen sich Rechenwerke und L1/L2-Caches eines einzigen physischen Kerns (\abbref{fig:III_06a_gil_vs_smt_multiprocessing_v11}, Teilbild~B). Auf rechen- oder bandbreitenbegrenzten PDE-Gittern erzeugt eine \"Uberbelegung auf $p > p_{\text{phys}}$ akuten Cache-Thrashing- und Prozesswechsel-Overhead.
+  \item \textbf{Lookahead in PDES und Layout in LBM}: Konservative CMB-Verfahren ben\"otigen gen\"ugend Vorlauf (\emph{Lookahead}) \cite{fujimoto2000pdes} zwischen Partitionen, w\"ahrend optimistische Time-Warp-Kerne bei geringem Lookahead unter massenhaften Rollbacks leiden (\abbref{fig:III_06c_cmb_timewarp_parallel_v11}). Im Gitter-Boltzmann-Verfahren entscheiden au{\ss}erdem \emph{Array-of-Structures} (AoS) gegen \emph{Structure-of-Arrays} (SoA) und 2D-Block- gegen 1D-Streifenzerlegung \cite{jammer2023cp2mpi} (\abbref{fig:III_06b_mpi_row_vs_tile_halo_v11}) \"uber die Cache-Lokalit\"at.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -55,12 +53,12 @@ Drei Hardware- und Laufzeitmechanismen trennen nominelle von nutzbarer Paralleli
 \subsection{Lokalstudie auf 2 physischen Kernen / 4 SMT-CPUs}
 \label{subsec:III_6_lokal}
 
-Die aktualisierte, st\"orungsfreie Lokalstudie (\texttt{m3\_perf\_scaling\_study.json}, 2~physische Kerne, 4~logische SMT-CPUs, gebundene BLAS-Threads \texttt{OMP\_NUM\_THREADS=1}) liefert f\"ur alle vier Paradigmen exakte Vergleichswerte:
+Die aktualisierte, st\"orungsfreie Lokalstudie (\texttt{m3\_perf\_scaling\_study.json}, 2~physische Kerne, 4~logische SMT-CPUs, auf~1 begrenzte Threadzahl \texttt{OMP\_NUM\_THREADS=1} ohne separates Pinning) liefert f\"ur alle vier Paradigmen exakte Vergleichswerte:
 \begin{enumerate}
   \item \textbf{CP1-B Threading}: $T_1 = 0{,}03119\,\text{s} \to T_2 = 0{,}51750\,\text{s}$, d.~h.~$\Speedup(2) = 0{,}0603$, $\Efficiency(2) = 3{,}01\,\%$ und $\karpflatt(2) = 32{,}18$ -- klassische GIL-Blockade.
-  \item \textbf{CP2 Strong Scaling (Threads vs.~Prozesse)}: Mit Threads misst man $0{,}02978\,\text{s}$ ($p=1$) $\to 0{,}05497\,\text{s}$ ($p=2, \Speedup = 0{,}542, \karpflatt = 2{,}692$) $\to 0{,}04374\,\text{s}$ ($p=4, \Speedup = 0{,}681, \karpflatt = 1{,}625$; negativer Speedup durch GIL). Mit getrennten Prozessen (\texttt{multiprocessing}) steigt der Durchsatz auf den 2~physischen Kernen auf $0{,}02974 \to 0{,}02504\,\text{s}$ ($\Speedup = 1{,}188$, $\Efficiency = 59{,}4\,\%$, $\karpflatt = 0{,}684$), stagniert bei SMT-$p=4$ jedoch auf $0{,}02386\,\text{s}$ ($\Speedup = 1{,}246$, $\Efficiency = 31{,}2\,\%$, $\karpflatt = 0{,}736$).
-  \item \textbf{CP2 Weak Scaling (Prozesse)}: $T(1, N_1) = 0{,}01565\,\text{s} \to T(2, 2 N_1) = 0{,}02780\,\text{s}$ (Gustafson-Effizienz $E_{\text{weak}} = 56{,}3\,\%$, $S_{\text{weak}} = 1{,}126$, $\karpflatt = 0{,}776$) $\to T(4, 4 N_1) = 0{,}05040\,\text{s}$ ($E_{\text{weak}} = 31{,}1\,\%$, $S_{\text{weak}} = 1{,}242$, $\karpflatt = 0{,}740$; beide ohne negativen Weak-Speedup).
-  \item \textbf{1D-Diffusion ($N = 20$, $t_{\text{end}} = 0{,}25$): QSS gegen RK45}: Auf schwach steifem Diffusionsgitter braucht \texttt{rk45} nur $19$~RHS-Aufrufe ($3$ akzeptierte Schritte, $0{,}821\,\text{ms}$, rel.~$L_2$-Fehler $2{,}30 \cdot 10^{-4}$). \texttt{qss3} ben\"otigt f\"ur $20$~RHS-Aufrufe $2{,}35\,\text{ms}$ ($L_2 = 2{,}19 \cdot 10^{-4}$), f\"uhrt dabei beim Quantenbudget $\dq = 10^{-3}$ jedoch exakt \textbf{$0$~akzeptierte interne Schritte} (\texttt{accepted\_steps=0}) aus, da die Anfangsextrapolation bereits das gesamte Zeitfenster abdeckt. \texttt{qss2} ($78$~Schritte, $237$~RHS, $14{,}69\,\text{ms}$) und \texttt{qss1} ($1\,536$~Schritte, $769$~RHS, $28{,}03\,\text{ms}$) zeigen die Skalierung des Ereigniskalenders, w\"ahrend unskaliertes \texttt{liqss1} ($62\,896$~RHS, $1\,438{,}8\,\text{ms}$) bzw.~\texttt{liqss2} ($12\,995$~RHS, $470{,}3\,\text{ms}$) den Iterations- und Ereignisoverhead aufdecken.
+  \item \textbf{CP2 Strong Scaling (Threads vs.~Prozesse)}: Mit Threads misst man $0{,}02978\,\text{s}$ ($p=1$) $\to 0{,}05497\,\text{s}$ ($p=2, \Speedup = 0{,}542, \karpflatt = 2{,}692$) $\to 0{,}04374\,\text{s}$ ($p=4, \Speedup = 0{,}681, \karpflatt = 1{,}625$; Verlangsamung $S < 1$ durch GIL). Mit getrennten Prozessen (\texttt{multiprocessing}) steigt der Durchsatz auf den 2~physischen Kernen auf $0{,}02974 \to 0{,}02504\,\text{s}$ ($\Speedup = 1{,}188$, $\Efficiency = 59{,}4\,\%$, $\karpflatt = 0{,}684$), stagniert bei SMT-$p=4$ jedoch auf $0{,}02386\,\text{s}$ ($\Speedup = 1{,}246$, $\Efficiency = 31{,}2\,\%$, $\karpflatt = 0{,}736$).
+  \item \textbf{CP2 Weak Scaling (Prozesse)}: $T(1, N_1) = 0{,}01565\,\text{s} \to T(2, 2 N_1) = 0{,}02780\,\text{s}$ (Gustafson-Effizienz $E_{\text{weak}} = 56{,}3\,\%$, $S_{\text{weak}} = p E_{\text{weak}} = 1{,}126$, vgl.~\eqref{eq:III_6_weak_scaling}) $\to T(4, 4 N_1) = 0{,}05040\,\text{s}$ ($E_{\text{weak}} = 31{,}1\,\%$, $S_{\text{weak}} = 1{,}242$). Obwohl $S_{\text{weak}} > 1$ bleibt, sinkt die schwach skalierte Effizienz stark ab (plausible, aber nicht isoliert profilierte Beitr\"age sind Prozessstart-, IPC-\allowbreak Serialisierungs- und SMT-\allowbreak Konkurrenzkosten; die Amdahl-Kennzahl $\karpflatt$ ist f\"ur Weak Scaling mit wachsender Problemgr\"o{\ss}e formal nicht anwendbar).
+  \item \textbf{1D-Diffusion ($N = 20$, $t_{\text{end}} = 0{,}25$): QSS gegen RK45}: Auf schwach steifem Diffusionsgitter braucht \texttt{rk45} nur $19$~RHS-Aufrufe ($3$ akzeptierte Schritte, $0{,}821\,\text{ms}$, rel.~$L_2$-Fehler $2{,}30 \cdot 10^{-4}$). \texttt{qss3} ben\"otigt f\"ur $20$~RHS-Aufrufe $2{,}35\,\text{ms}$ ($L_2 = 2{,}19 \cdot 10^{-4}$), f\"uhrt dabei beim Quantenbudget $\dq = 10^{-3}$ jedoch exakt \textbf{$0$~akzeptierte interne Schritte} (\texttt{accepted\_steps=0}) aus, da die Anfangsextrapolation bereits das gesamte Zeitfenster abdeckt. \texttt{qss2} (\mbox{$78$~Schritte}, $237$~RHS, $14{,}69\,\text{ms}$) und \texttt{qss1} ($1\,536$~Schritte, $769$~RHS, $28{,}03\,\text{ms}$) zeigen die Skalierung des Ereigniskalenders, w\"ahrend unskaliertes \texttt{liqss1} ($62\,896$~RHS, $1\,438{,}8\,\text{ms}$) bzw.~\texttt{liqss2} ($12\,995$~RHS, $470{,}3\,\text{ms}$) den Iterations- und Ereignisoverhead aufdecken.
   \item \textbf{PDES 8-LP-Netzwerk ($133\,472$ best\"atigte Ereignisse, Pr\"ufsumme $520\,233\,620$)}: Rein sequentielle Simulation ben\"otigt $7{,}562\,\text{s}$, konservatives~CMB mit $640$~Nullnachrichten $8{,}987\,\text{s}$ ($S = 0{,}841$), Time Warp aggressiv $10{,}335\,\text{s}$ ($12$~Rollbacks, $22$~Anti-Nachrichten) und Time Warp \emph{lazy} \cite{lin1991lazy} $10{,}820\,\text{s}$ ($12$~Rollbacks, $22$~Anti-Nachrichten, $0$~\emph{lazy hits}) -- alle bei identischer Pr\"ufsumme.
   \item \textbf{LBM D2Q9 in C++20 ($65^2$, $400$~Schritte, $\Rey = 100$)}: AoS erzielt $18{,}10\,\text{MLUPS}$ ($0{,}09339\,\text{s}$) und SoA $18{,}42\,\text{MLUPS}$ ($0{,}09177\,\text{s}$, Faktor $1{,}018\times$) bei identischem Massenabstand $3{,}524 \cdot 10^{-4}$ (im L2/L3-Cache verdecken skalare Randverzweigungen jeden Vektorisierungsvorteil).
 \end{enumerate}
@@ -72,30 +70,60 @@ Auf Mehrknoten- und Hochkern-Servern (AMD~EPYC~9V45 mit GCC~14.2 / Open~MPI~5.0.
 \begin{itemize}
   \item \textbf{D2Q9-MPI auf $257^2$ ($350\,000$~Ticks, $p = 1, 2, 4, 8$)}: Laufzeiten sinken von $49{,}39\,\text{s}$ ($1\times 1$, $468\,\text{MLUPS}$) \"uber $28{,}46\,\text{s}$ ($1\times 2$, $S_2=1{,}736$) und $22{,}00\,\text{s}$ ($2\times 2$, $S_4=2{,}245$) auf $19{,}35\,\text{s}$ auf $2\times 4$-Kacheln ($S_8 = 2{,}553$, $E_8 = 31{,}9\,\%$, $f_{\mathrm{e}}(8) = 30{,}48\,\%$, $1\,195\,\text{MLUPS}$) bei exakt $17{,}192\,\text{GB}$ Gesamt-MPI-Datenvolumen. Im gesonderten $1\,024$-Tick-Partitionstest erreichen acht $2\times 4$-Kacheln (trotz nur $6\,140$ Populationen/Takt \"uber $32$~Rangpaare) $S_8 = 1{,}06 / 1{,}13$, w\"ahrend $1\times 8$-Zeilenstreifen trotz $10\,766$ Populationen/Takt ($14$~Paare) $S_8 = 1{,}343$ und Spaltenstreifen ($10\,766$ Populationen/Takt) nur $S_8 = 0{,}774$ erzielen: Contiguous Row-Major-Zugriffe im Cache wiegen schwerer als reines Halo-Datenvolumen.
   \item \textbf{OpenMP-Contention und Lastst\"orung (Xeon vs.~EPYC)}: Auf dem Xeon~8370C steigt die Laufzeit im historischen Hauptlauf (mit ungeloggter Nebenlast, $37$ bitidentischen Feldern) von $296{,}33\,\text{s}$ auf $748{,}52\,\text{s}$ ($S_4 = 0{,}396$, $f_{\mathrm{e}}(4) = 303{,}5\,\%$, CPU-Zeit $281{,}78 \to 1\,266{,}11\,\text{s}$). Auf dem AMD~EPYC~9V45 belegt ein kontrollierter St\"orungsversuch (vier gepinnte Threads auf CPU~0--3, drei St\"orprozesse auf CPU~3) die Barriere-Empfindlichkeit: Der paarweise Speedup $S_4$ \textbf{f\"allt von $2{,}542$ auf $0{,}633$} ($0{,}270 \to 1{,}111\,\text{s}$ f\"ur 4~Threads bei konstantem $0{,}688 \to 0{,}703\,\text{s}$ f\"ur 1~Thread). In einer sauberen EPYC-Platzierungsprobe ($1\,024$~Ticks, 4~Threads) erzielt die Bindung auf $4$~logische CPUs $S_4 = 2{,}72$, auf $2$~CPUs nur $1{,}48$.
-  \item \textbf{Komponenten-QSS3/4 auf CP2-Pr\"afix ($p = 8$)}: \"Uber $8$ akzeptierte Ereignisintervalle sinkt QSS3 (Zeilen) von $8{,}76\,\text{s}$ auf $2{,}40\,\text{s}$ ($S_8 = 3{,}65$; \"uberlinear bei $p=2$ mit $f_{\mathrm{e}}(2) = -1{,}59\,\%$) und QSS4 (Kacheln ab $p\ge 2$) von $12{,}79\,\text{s}$ auf $3{,}36\,\text{s}$ ($S_8 = 3{,}81$; $f_{\mathrm{e}}(2) = -4{,}86\,\%$, jedoch Plateaubildung zwischen $p=4$ [$3{,}349$--$3{,}848\,\text{s}$] und $p=8$ [$3{,}222$--$4{,}176\,\text{s}$], nur $+1{,}48\,\%$ Mediansprung). Rang~0 sammelt bei jedem globalen Poisson-Schritt die Teilfelder ein ($16\,(65\,025 - n_0)\,R$~Byte: bei QSS3/$R=55$ steigen $42{,}86 \to 50{,}04\,\text{MB}$, bei QSS4/$R=84$ steigen $65{,}37 \to 76{,}38\,\text{MB}$ von $p=4$ auf $8$ LPs); zudem treten die ersten Ereignisse stark konzentriert in Deckeln\"ahe auf (bei QSS4 nur in LP~4, 5, 7 im Verh\"altnis $4:3:1$, bei QSS3 alle 8 im letzten Zeilenstreifen). Da 8~Intervalle erst $t^\ast = 0{,}000894$ (QSS3) bzw.\ $0{,}001850$ (QSS4) bei medianem Abstand $1{,}03 \cdot 10^{-9}$ bzw.\ $1{,}61 \cdot 10^{-9}$ erreichen und bei $32$~Intervallen $31/0$ (Zeilen), $96/96$ ($2\times 4$-Kacheln) bzw.\ $224/224$ (Spalten) Spekulations-Rollbacks kosten, ist keine Hochrechnung bis $350\,000$~Ticks zul\"assig. Abhilfe bei lokalem Lookahead schafft die \emph{Schnittstellenband-Belegung} (Taylor-Einh\"ullende $\abs{x_j - q_j} \le R_j$ entlang der Partitionsgrenzen liefert explizite ereignisfreie Zeitr\"aume $E_p(h) \le r_i$).
+  \item \textbf{Komponenten-QSS3/4 auf CP2-Pr\"afix ($p = 8$)}: \"Uber $8$ akzeptierte Ereignisintervalle sinkt QSS3 (Zeilen) von $8{,}76\,\text{s}$ auf $2{,}40\,\text{s}$ ($S_8 = 3{,}65$; \"uberlinear bei $p=2$ mit $f_{\mathrm{e}}(2) = -1{,}59\,\%$) und QSS4 (Kacheln ab $p\ge 2$) von $12{,}79\,\text{s}$ auf $3{,}36\,\text{s}$ ($S_8 = 3{,}81$; $f_{\mathrm{e}}(2) = -4{,}86\,\%$, jedoch Plateaubildung zwischen $p=4$ [$3{,}349$--$3{,}848\,\text{s}$] und $p=8$ [$3{,}222$--$4{,}176\,\text{s}$], nur $+1{,}48\,\%$ Mediansprung). Rang~0 sammelt bei jedem der $R$ globalen Poisson-Schritte die Teilfelder der nicht auf Rang~0 liegenden $65\,025 - n_0$ Knoten ein ($16\,(65\,025 - n_0)\,R$~Byte: bei QSS3/$R=55$ steigen $42{,}86 \to 50{,}04\,\text{MB}$, bei QSS4/$R=84$ steigen $65{,}37 \to 76{,}38\,\text{MB}$ von $p=4$ auf $8$ LPs); zudem treten die ersten Ereignisse stark konzentriert in Deckeln\"ahe auf (bei QSS4 nur in LP~4, 5, 7 im Verh\"altnis $4:3:1$, bei QSS3 alle 8 im letzten Zeilenstreifen). Da 8~Intervalle erst $t^\ast = 0{,}000894$ (QSS3) bzw.\ $0{,}001850$ (QSS4) bei medianem Abstand $1{,}03 \cdot 10^{-9}$ bzw.\ $1{,}61 \cdot 10^{-9}$ erreichen und bei $32$~Intervallen in der Reihenfolge QSS3/QSS4 jeweils $31/0$ (Zeilen), $96/96$ ($2\times 4$-Kacheln) bzw.\ $224/224$ (Spalten) Spekulations-Rollbacks kosten, ist keine Hochrechnung bis $350\,000$~Ticks zul\"assig. Abhilfe bei lokalem Lookahead schafft die \emph{Schnittstellenband-Belegung} (mit Quanten- bzw.\ Bandradius $R_j$, Schrittfehler $E_p(h)$ der Ordnung $p$ und verbleibender Sicherheitsmarge $r_i = R_i - \abs{x_i - q_i}$ liefert die Taylor-Einh\"ullende $\abs{x_j - q_j} \le R_j$ entlang der Partitionsgrenzen explizite ereignisfreie Lookahead-Zeitfenster $E_p(h) \le r_i$).
   \item \textbf{PDES-Grenzen auf engen Kopplungen}: Auf C19R ($65\,292$ best\"atigte Ereignisse) sinkt CMB wegen $297\,710$~Probeereignissen ($11\,556$~Freigaben) auf $S_8 = 0{,}098$ ($37{,}60 \to 383{,}67\,\text{ms}$) und Time Warp wegen $726\,381$ verworfener von $791\,673$~Ereignissen ($2\,284$~Rollbacks) auf $S_8 = 0{,}052$ (getrennte Partitionsreihe: $S_8 = 0{,}090 / 0{,}076$). Auf der gezupften Saite~CP1/C ($4\,\text{s}$-Pilot) erzwingt die lokalisierte Wellenfront auf 4~Gebieten einen Extrem-Skew von $99{,}93\,\%$ der best\"atigten Ereignisse auf dem aktivsten LP ($75{,}79\,\%$ bei 8~LPs); trotz $S_4 = 0{,}970$ bricht CMB bei $p=8$ auf $S_8 = 0{,}425$ ($24\,861$ Grenzmeldungen) und Time Warp auf $S_8 = 0{,}271$ ($28{,}77\,\text{Mio.}$ verworfene gegen $4{,}66\,\text{Mio.}$ best\"atigte Ereignisse) ein (bei $\omega = 2{,}6\,\text{rad/s}$: $S_8 = 0{,}615 / 0{,}121$).
 \end{itemize}
 
 \begin{algorithmus}[Systematische Diagnose paralleler Skalierungskurven]
 \label{alg:III_6_diagnosis}
+{\raggedright
 \begin{enumerate}
-  \item \textbf{Umgebung fixieren}: Setze \texttt{OMP\_NUM\_THREADS=1}, \texttt{MKL\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1}, damit Arbeiterprozesse nicht um versteckte Unter-Threads k\"ampfen.
+  \item \textbf{Umgebung fixieren}: F\"ur Einzelthread-Arbeiter setzen wir jeweils \mbox{\texttt{OMP\_NUM\_THREADS=1}}, \mbox{\texttt{MKL\_NUM\_THREADS=1}} und \mbox{\texttt{OPENBLAS\_NUM\_THREADS=1}}, damit Arbeiterprozesse nicht um versteckte Unter-Threads k\"ampfen.
   \item \textbf{Sequentielle Basis $T_1$ messen}: Miss denselben Codepfad exakt mit $p = 1$ (Median \"uber $\ge 5$ L\"aufe nach Warm-up).
   \item \textbf{Physische Kerne vs.~SMT trennen}: F\"uhre $p = 1, 2, \dots, p_{\text{phys}}$ und erst danach $p_{\text{SMT}}$ aus; werte $\Speedup(p)$, $\Efficiency(p)$ und $\karpflatt(p)$ nach \glref{eq:III_6_scaling_metrics} aus.
-  \item \textbf{Bottleneck klassifizieren}: $\karpflatt(p) \gg 1$ signalisiert Lock-/GIL-Konflikt; wachsendes $\karpflatt(p) \in (0, 1)$ zeigt Kommunikations- oder Speicherbandbreiten-Wachstum; konstantes $\karpflatt$ beweist Amdahl-Limitierung.
+  \item \textbf{Bottleneck klassifizieren}: Konstantes $\karpflatt$ ist mit einer reinen Amdahl-Limitierung vereinbar; wachsendes $\karpflatt(p) \in (0, 1)$ deutet auf steigenden Kommunikations- oder Bandbreiten-Overhead hin; $\karpflatt(p) \gg 1$ signalisiert erhebliche Zusatzkosten (z.\,B.\ Lock-/GIL-Konflikt, durch Profiling bzw.\ Kontrolll\"aufe zu pr\"ufen).
   \item \textbf{Korrektheit pr\"ufen}: Vergleiche bei PDES/QSS stets eine deterministische Trace-Pr\"ufsumme gegen den $p=1$-Lauf.
 \end{enumerate}
+}
 \end{algorithmus}
 
+\FloatBarrier
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Lock-Stau, SMT und Halo]{Geometrische Intuition: GIL-Warteschlange, SMT-Engpass und Halo-Fl\"ache}
 \label{sec:III_6_intuition}
 
-\abbref{fig:III_06} macht die drei Skalierungsgrenzen geometrisch begreifbar. Im linken Teilbild wirkt der Python-GIL-Mutex wie eine einspurige Mautstelle vor mehrspurigen Arbeitern: Je mehr Threads gleichzeitig anklopfen, desto \"ofter blockieren sie einander unter der Budgetlinie $S = 1$. Dagegen \"offnen getrennte Betriebssystemprozesse zwei parallele Fahrspuren auf den zwei physischen Kernen ($S_2 = 1{,}188$), bevor bei $p = 4$ dieselben beiden Rechenpipelines und L1/L2-Caches geteilt werden m\"ussen ($S_4 = 1{,}246$, Plateau). Im rechten Teilbild kontrastiert die doppelt-logarithmische Ebene die minimalen Auswertungszahlen von \texttt{rk45} und \texttt{qss3} (bei \texttt{qss3} gen\"ugt ein einziges Startpolynom mit $0$~internen Schritten) gegen den dichten Schwellen-Teppich von \texttt{liqss1}/\texttt{liqss2}. Auf r\"aumlichen MPI-Kacheln schlie{\ss}lich w\"achst das Kommunikations-zu-Rechen-Verh\"altnis mit dem Umfang $2(\Delta x_{\text{tile}} + \Delta y_{\text{tile}})$ gegen\"uber der Fl\"ache --- w\"ahrend Row-Major-Streifen dank sequentiellen Speicherzugriffs lokal auf Cache-Lines profitieren.
+\abbref{fig:III_06a_gil_vs_smt_multiprocessing_v11}, \abbref{fig:III_06b_mpi_row_vs_tile_halo_v11}, \abbref{fig:III_06c_cmb_timewarp_parallel_v11} und \abbref{fig:III_06} machen die Skalierungs-, Speicher- und Synchronisationsgrenzen geometrisch begreifbar. In \abbref{fig:III_06a_gil_vs_smt_multiprocessing_v11} wirkt der Python-GIL-Mutex wie eine einspurige Mautstelle vor mehrspurigen Arbeitern: Je mehr Threads gleichzeitig anklopfen, desto \"ofter blockieren sie einander unter der Budgetlinie $S = 1$. Dagegen \"offnen getrennte Betriebssystemprozesse zwei parallele Fahrspuren auf den zwei physischen Kernen ($S_2 = 1{,}188$), bevor bei $p = 4$ dieselben beiden Rechenpipelines und L1/L2-Caches geteilt werden m\"ussen ($S_4 = 1{,}246$, Plateau).
 
-\bookfigure[0.96]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{../../figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf}
+  \caption{Parallelisierungs-Prinzipbild zu Konkurrenz und Hardware-Topologie (\glref{eq:III_6_scaling_metrics}, \bspref{bsp:III_6_karp_flatt}). \textbf{A:}~Python-\texttt{ThreadPool} (ein GIL-Mutex serialisiert $T_1 \dots T_4$; CP1-B $S_2 = 0{,}0603$, $\karpflatt = 32{,}18$) gegen \texttt{ProcessPool} (separate Interpreter; CP2 $S_2 = 1{,}188$, $E = 59{,}4\,\%$). \textbf{B:}~Physische Kerne vs.~SMT-Geschwister (geteilte L1/L2-Caches) und S\"attigung am gemeinsamen L3-/RAM-Bus (CP2 $S_4 = 1{,}246$, EPYC-Lastst\"orung $2{,}542 \to 0{,}633$).}
+  \label{fig:III_06a_gil_vs_smt_multiprocessing_v11}
+\end{figure}
+
+Auf r\"aumlichen MPI-Gittern stellt \abbref{fig:III_06b_mpi_row_vs_tile_halo_v11} zwei Zerlegungen gegen\"uber: $2\times 4$-Kacheln senken das Halo-Volumen auf $6\,140$~Populationen pro Takt; $1\times 8$-Row-Major-Streifen senden $10\,766$~Populationen pro Takt, nutzen daf\"ur aber zusammenh\"angende Speicherbl\"ocke. Erg\"anzend zeigt das Teilbild den C19R-Schnittkantenabbau ($231 \to 164$~Kanten).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{../../figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf}
+  \caption{MPI-Gebietszerlegung und PDES-Partitionierung (\bspref{bsp:III_6_mpi_halo}). \textbf{A:}~$1\times 8$-Zeilenstreifen ($257\times 257$ D2Q9, Halo $2N$, $10\,766\,\mathrm{Pop./Takt}$, $30{,}145\,\mathrm{GB}$, Row-Major-Vorteil $S_8 = 1{,}343$ bei $1\,024$~Ticks). \textbf{B:}~$2\times 4$-Kacheln (Halo $4N/\sqrt{P}$, $6\,140\,\mathrm{Pop./Takt}$, $17{,}192\,\mathrm{GB}$, Langlaufsieger $S_8 = 2{,}553$ bei $350\text{k}$~Ticks). \textbf{C:}~C19R-8-LP-Partitionierung ($231 \to 164$ Schnittkanten, $-29\,\%$).}
+  \label{fig:III_06b_mpi_row_vs_tile_halo_v11}
+\end{figure}
+
+In PDES trennt \abbref{fig:III_06c_cmb_timewarp_parallel_v11} schlie{\ss}lich die konservative Lookahead-/Null-Nachrichten-Sicherheit (CMB) vom spekulativen Time-Warp-Vorlauf samt Straggler-Rollbacks und Anti-Nachrichten. In \abbref{fig:III_06} rechts stehen sich die minimalen Auswertungszahlen von \texttt{rk45} und \texttt{qss3} (bei \texttt{qss3} gen\"ugt ein einziges Startpolynom mit $0$~internen Schritten) und der dichte Schwellen-Teppich von \texttt{liqss1}/\texttt{liqss2} doppelt-logarithmisch gegen\"uber.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\linewidth]{../../figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf}
+  \caption{PDES-Synchronisation im Vergleich (\bspref{bsp:III_6_rollback}). \textbf{A:}~Konservatives Chandy-Misra-Bryant-(CMB-)Protokoll mit Lookahead~$L$ und Null-Nachrichten bis zum sicheren Kanal-Horizont (lokal $640$~Null-Nachrichten, $S = 0{,}841$; C19R $S_8 = 0{,}098$). \textbf{B:}~Optimistisches Time-Warp-Protokoll mit GVT-Grenze, spekulativem LVT-Vorlauf, Straggler-$t_s < \mathrm{LVT}$-Rollback und Anti-Nachrichten (C19R: $726\text{k}/792\text{k}\text{ verworfene Ereignisse}, 2\,284\text{ Rollbacks}$, $q_{\text{eff}} = 8{,}33\,\%$, $S_8 = 0{,}052$).}
+  \label{fig:III_06c_cmb_timewarp_parallel_v11}
+\end{figure}
+
+\bookfigure[0.84]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
 
 % ----------------------------------------------------------------------------
+\FloatBarrier
+\needspace{12\baselineskip}
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_6_beispiele}
 
@@ -125,6 +153,7 @@ Aus der st\"orungsfreien CP2-Prozessstudie (\texttt{m3\_perf\_scaling\_study.jso
   Der Anstieg auf $\karpflatt(4) = 0{,}736$ bei gleichzeitiger Halbierung der Effizienz auf $31{,}2\,\%$ zeigt, dass zwei SMT-Geschwister auf demselben Kern kaum zus\"atzliche Gleitkommadurchs\"atze liefern.
 \end{enumerate}
 \end{rechenbeispiel}
+\FloatBarrier
 
 \begin{rechenbeispiel}[MPI-Kommunikationsbilanz auf CP2 ($257 \times 257$, $350\,000$~Ticks)]
 \label{bsp:III_6_mpi_halo}
@@ -135,7 +164,7 @@ In der realen $257 \times 257$-D2Q9-MPI-Studie \"uber $N_{\text{ticks}} = 350\,0
     V_{2 \times 4} = 6\,140\,\text{Pop./Takt} \cdot 8\,\text{Byte} \cdot 350\,000\,\text{Ticks}
     = 17\,192\,000\,000\,\text{Byte} \approx 17{,}192\,\text{GB},
   \]
-  in exakter \"Ubereinstimmung mit der Protokollmessung ($17{,}19\,\text{GB}$).
+  in guter \"Ubereinstimmung mit dem auf zwei Nachkommastellen gerundeten Protokollwert ($17{,}19\,\text{GB}$).
   \item \textbf{Vergleich mit $1 \times 8$-Zeilenstreifen}: Acht Zeilenstreifen bedienen zwar nur $14$~gerichtete Nachbarpaare, tauschen jedoch \"uber sieben innere Kanten pro Takt $10\,766$~Populationen aus, was \"uber $350\,000$~Ticks exakt
   \[
     V_{1 \times 8} = 10\,766 \cdot 8 \cdot 350\,000\,\text{Byte} \approx 30{,}145\,\text{GB}
@@ -146,20 +175,22 @@ In der realen $257 \times 257$-D2Q9-MPI-Studie \"uber $N_{\text{ticks}} = 350\,0
 
 \begin{rechenbeispiel}[Time-Warp-Rollback-Quote auf C19R]
 \label{bsp:III_6_rollback}
-In der Acht-LP-Clusterstudie zu~C19R werden insgesamt $792\,000$ Ereignisse verarbeitet, davon $726\,000$ anschlie{\ss}end per Anti-Nachricht zur\"uckgerollt. Die effektive Vorw\"artsquote betr\"agt lediglich
+In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbeitet, davon $726\,381$ anschlie{\ss}end durch $2\,284$ Rollbacks verworfen ($65\,292$ best\"atigte Ereignisse). Die effektive Vorw\"artsquote betr\"agt daher
 \[
-  q_{\text{eff}} = \frac{792\,000 - 726\,000}{792\,000} = \frac{66\,000}{792\,000} = \frac{1}{12} \approx 8{,}33\,\%.
+  q_{\text{eff}} = \frac{791\,673 - 726\,381}{791\,673} = \frac{65\,292}{791\,673} \approx 8{,}25\,\%
 \]
-Selbst wenn alle 8~Kerne ideal spekulieren, leisten sie im Mittel pro Kern nur $8 \cdot 8{,}33\,\% = 0{,}667$ nutzbare Arbeit -- mit Kommunikations- und Speicherverwaltungsaufwand ergibt dies zwangsl\"aufig den beobachteten Slowdown $S_8 = 0{,}052$.
+(gerundet \"uberschl\"agig $\frac{66\,000}{792\,000} \approx 8{,}33\,\%$). Selbst wenn alle 8~Kerne ideal spekulieren, liefern sie insgesamt h\"ochstens rund $8 \cdot 8{,}25\,\% \approx 0{,}66$ effektive Kerne --- zusammen mit Kommunikations- und Speicherverwaltungsaufwand ergibt sich im gemessenen Lauf die Verlangsamung $S_8 = 0{,}052$.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
 \section{Implementierung in Python}
 \label{sec:III_6_python}
 
-Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} mit kontrolliertem BLAS-Pinning um.
+Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} bei auf~1 gesetztem \texttt{OMP\_NUM\_THREADS} (ohne separates BLAS- oder CPU-Pinning) um.\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Skalierungsauswertung mit Karp-Flatt-Analyse und Thread-vs-Process-Test in Python.}]
+\needspace{8\baselineskip}
+\begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
+\begin{argesimlisting}[language=Python,basicstyle=\ttfamily\scriptsize,lineskip=-0.6pt]{Skalierungs-, Karp-Flatt- und Thread-vs-Process-Auswertung (Python).}
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -201,10 +232,10 @@ def benchmark_pools(n_tasks: int = 8, n_iter: int = 500_000, workers: int = 2) -
 
     assert seq_res == thr_res == prc_res
     return {"seq_s": t_seq, "thread_s": t_thr, "process_s": t_prc}
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 \begin{laborbox}[Rechenlabore: PDES-Partitionierung und CP-Dynamik]
-Die reproduzierbaren Cluster-Protokolle (\texttt{Skalierung\_Messdaten.zip}, \texttt{PDES\_Partitionierung\_Messpaket.zip}), MPI-Kartenvergleiche, EPYC-St\"orungsversuche und die Auswerteskripte liegen im Labor \texttt{labs/pdes\_partitionierung/}. Begleitende gekoppelte Schwingungs- und Str\"omungsreferenzen stehen in \texttt{labs/cp\_dynamik/}.
+Die reproduzierbaren Cluster-Protokolle (\texttt{Skalierung\_\allowbreak Messdaten.zip}, \texttt{PDES\_\allowbreak Partitionierung\_\allowbreak Messpaket.zip}), MPI-Kartenvergleiche, EPYC-St\"orungsversuche und die Auswerteskripte liegen im Labor \texttt{\mbox{labs}/\allowbreak\mbox{pdes\_partitionierung}/}. Begleitende gekoppelte Schwingungs- und Str\"omungsreferenzen stehen in \texttt{\mbox{labs}/\allowbreak\mbox{cp\_dynamik}/}.
 \end{laborbox}
 
 % ----------------------------------------------------------------------------
@@ -213,28 +244,30 @@ Die reproduzierbaren Cluster-Protokolle (\texttt{Skalierung\_Messdaten.zip}, \te
 
 Die in \abbref{fig:III_06} dargestellte Lokalstudie (\texttt{m3\_perf\_scaling\_study.json}) best\"atigt alle theoretischen Grenzwerte auf derselben Hardware: Links dokumentiert sie den GIL-Einbruch von Python-Threads ($S_2 = 0{,}0603$ bei CP1-B, $S_2 = 0{,}542 / S_4 = 0{,}681$ bei CP2) im Gegensatz zum Prozess-Speedup ($S_2 = 1{,}188$ auf zwei physischen Kernen, S\"attigungsplateau $S_4 = 1{,}246$ bei SMT-$p=4$); rechts zeigt sie f\"ur $N=20$ (1D-Diffusion), wie \texttt{rk45} ($19$~RHS, $0{,}821\,\text{ms}$) und \texttt{qss3} ($20$~RHS, $2{,}35\,\text{ms}$, $0$~akzeptierte Schritte) die kostspieligen Zustandsereigniskaskaden von \texttt{qss1..2} und \texttt{liqss1..2} um Gr\"o{\ss}enordnungen unterbieten.
 
+\needspace{4\baselineskip}
 \tabref{tab:III_6_summary} b\"undelt die vollst\"andigen Messergebnisse aus der aktualisierten Lokalstudie (oben) und den Cluster-Kampagnen (unten) f\"ur den schnellen Architekturvergleich.
 
 \begin{table}[htbp]
   \centering
-  \caption{Empirische Parallelisierungsbilanz: St\"orungsfreie Lokalstudie (oben, \texttt{m3\_perf\_scaling\_study.json}, 2 Kerne / 4 SMT) und Clusterstudien (unten, EPYC~9V45 / Xeon~8370C).}
+  \caption{Empirische Parallelisierungsbilanz: Lokalstudie (\texttt{m3\_perf\_scaling\_study.json}, 2~Kerne / 4~SMT) und Clusterstudien (AMD~EPYC~9V45 / Intel~Xeon~8370C).}
   \label{tab:III_6_summary}
   {\scriptsize\setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\linewidth}{@{}llrrrX@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{1.75cm}rr>{\raggedright\arraybackslash}p{2.35cm}@{\hspace{8pt}}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    Plattform / Modell & Modus & $T_1$ / Basis & $T_p$ & $\Speedup(p)$ / $\karpflatt$ & Diagnose \\
+    Plattform / Modell & Modus & $T_1$ / Basis & $T_p$ & Kennzahlen & Diagnose \\
     \midrule
-    Lokal: CP1-B & Thread ($p=2$) & $0{,}03119\,\text{s}$ & $0{,}51750\,\text{s}$ & $0{,}0603$ / $32{,}18$ & GIL-Serialisierung \\
-    Lokal: CP2 Strong & Thread ($p=2,4$) & $0{,}02978\,\text{s}$ & $0{,}05497 / 0{,}04374\,\text{s}$ & $0{,}542 / 0{,}681$ & Negativer Speedup \\
-    Lokal: CP2 Strong & Prozess ($p=2,4$) & $0{,}02974\,\text{s}$ & $0{,}02504 / 0{,}02386\,\text{s}$ & $1{,}188 / 1{,}246$ & 2 Kerne $\to$ SMT-Plateau \\
-    Lokal: CP2 Weak & Prozess ($p=2,4$) & $0{,}01565\,\text{s}$ & $0{,}02780 / 0{,}05040\,\text{s}$ & $E_{\text{w}}=56{,}3 / 31{,}1\,\%$ & Kein neg.\ Weak-Speedup \\
-    Lokal: PDES 8-LP & CMB / TW-agg / lazy & $7{,}562\,\text{s}$ (seq) & $8{,}987 / 10{,}335 / 10{,}820\,\text{s}$ & $0{,}841 / 0{,}732 / 0{,}699$ & 12 RB, 22 Anti, 640 Null \\
-    Lokal: LBM C++20 & AoS / SoA ($65^2$) & $0{,}09339\,\text{s}$ & $0{,}09177\,\text{s}$ (SoA) & $18{,}10 / 18{,}42\,\text{MLUPS}$ & L2/L3-resident, $1{,}018\times$ \\
+    Lokal: CP1-B & Thread ($p=2$) & $0{,}03119\,\text{s}$ & $0{,}51750\,\text{s}$ & $S_2=0{,}0603$, $f_e=32{,}18$ & GIL-Serialisierung \\
+    Lokal: CP2 Strong & Thread ($p=2,4$) & $0{,}02978\,\text{s}$ & \begin{tabular}[t]{@{}r@{}}$0{,}05497$ /\\ $0{,}04374\,\text{s}$\end{tabular} & $S=0{,}542 / 0{,}681$ & Verlangsamung ($S<1$) \\
+    Lokal: CP2 Strong & Prozess ($p=2,4$) & $0{,}02974\,\text{s}$ & \begin{tabular}[t]{@{}r@{}}$0{,}02504$ /\\ $0{,}02386\,\text{s}$\end{tabular} & $S=1{,}188 / 1{,}246$ & 2 Kerne $\to$ \mbox{SMT-Plateau} \\
+    Lokal: CP2 Weak & Prozess ($p=2,4$) & $0{,}01565\,\text{s}$ & \begin{tabular}[t]{@{}r@{}}$0{,}02780$ /\\ $0{,}05040\,\text{s}$\end{tabular} & $E_{\text{w}}=56{,}3 / 31{,}1\,\%$ & $S_{\mathrm{w}}=1{,}126 / 1{,}242$ (Start-/IPC-/SMT-Last) \\
+    Lokal: PDES 8-LP & CMB / TW-agg / lazy & $7{,}562\,\text{s}$ (seq) & \begin{tabular}[t]{@{}r@{}}$8{,}987 / 10{,}335$\\ / $10{,}820\,\text{s}$\end{tabular} & \begin{tabular}[t]{@{}l@{}}$S=0{,}841 / 0{,}732$,\\ $0{,}699$\end{tabular} & 12 RB, 22 Anti, 640 Null \\
+    Lokal: LBM C++20 & AoS / SoA ($65^2$) & $0{,}09339\,\text{s}$ & $0{,}09177\,\text{s}$ (SoA) & \begin{tabular}[t]{@{}r@{}}$18{,}10$ /\\ $18{,}42\,\text{MLUPS}$\end{tabular} & L2/L3-resident, $1{,}018\times$ \\
     \midrule
-    Cluster: D2Q9-MPI & $2\times 4$ ($350\text{k}$ Ticks) & $49{,}39\,\text{s}$ & $19{,}35\,\text{s}$ & $2{,}553$ ($E=31{,}9\,\%$) & $17{,}192\,\text{GB}$ Halo; $1\,024\text{T}$: $1{,}06$/$1{,}13$ \\
-    Cluster: Xeon/EPYC & OpenMP ($p=4$) & $296{,}33\,\text{s}$ & $748{,}52\,\text{s}$ (Xeon) & $0{,}396$ / $3{,}035$ & EPYC CPU-3-Last: $2{,}542 \to 0{,}633$ \\
-    Cluster: QSS3/QSS4 & CP2-Pr\"afix ($p=8$) & $8{,}76 / 12{,}79\,\text{s}$ & $2{,}40 / 3{,}36\,\text{s}$ & $3{,}65 / 3{,}81$ & $50{,}04$ / $76{,}38\,\text{MB}$ Poisson-IPC \\
-    Cluster: PDES C19R & CMB / TW ($p=8$) & $37{,}60 / 26{,}23\,\text{ms}$ & $383{,}67 / 501{,}26\,\text{ms}$ & $0{,}098 / 0{,}052$ & $726{,}4\text{k}/791{,}7\text{k}$ verw.; CP1/C: $0{,}425$/$0{,}271$ \\
+    \multicolumn{6}{@{}l@{}}{\emph{Clusterstudien (ohne r\"uckgelesene \texttt{sched\_getaffinity}-Masken / teils \texttt{--oversubscribe}):}} \\
+    Cluster: D2Q9-MPI & $2\times 4$ ($350\text{k}$) & $49{,}39\,\text{s}$ & $19{,}35\,\text{s}$ & $S_8=2{,}553$ ($E=31{,}9\,\%$) & Halo: \mbox{$17{,}192\,\text{GB}$}; $1\,024\text{T}$: $1{,}06$/$1{,}13$ \\
+    Cluster: Xeon/EPYC & OpenMP ($p=4$) & $296{,}33\,\text{s}$ & $748{,}52\,\text{s}$ (Xeon) & $S_4=0{,}396$, $f_e=3{,}035$ & EPYC CPU-3-Last: $2{,}542 \to 0{,}633$ \\
+    Cluster: QSS3/QSS4 & CP2-Pr\"afix ($p=8$) & \begin{tabular}[t]{@{}r@{}}$8{,}76$ /\\ $12{,}79\,\text{s}$\end{tabular} & \begin{tabular}[t]{@{}r@{}}$2{,}40$ /\\ $3{,}36\,\text{s}$\end{tabular} & $S_8=3{,}65 / 3{,}81$ & $50{,}04$ / $76{,}38\,\text{MB}$ Poisson-IPC \\
+    Cluster: PDES C19R & CMB / TW ($p=8$) & \begin{tabular}[t]{@{}r@{}}$37{,}60$ /\\ $26{,}23\,\text{ms}$\end{tabular} & \begin{tabular}[t]{@{}r@{}}$383{,}67$ /\\ $501{,}26\,\text{ms}$\end{tabular} & $S_8=0{,}098 / 0{,}052$ & $726{,}4\text{k}/791{,}7\text{k}$ verw.; CP1/C: $0{,}425$/$0{,}271$ \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -248,7 +281,7 @@ Die in \abbref{fig:III_06} dargestellte Lokalstudie (\texttt{m3\_perf\_scaling\_
   \item \textbf{CPython-Threads f\"ur CPU-gebundene Simulationen}: Das GIL verwandelt vermeintliche Parallelit\"at in Mutex-Wartezeit ($S_2 = 0{,}0603$ bei CP1-B).
   \item \textbf{Verwechslung logischer SMT-CPUs mit physischen Kernen}: Ein System mit 2 physischen Kernen und 4~SMT-Threads erzielt bei Prozessen auf $p=2$ echte Beschleunigung ($S_2 = 1{,}188$), stagniert bei $p=4$ jedoch auf $S_4 = 1{,}246$ mit halbierter Effizienz ($31{,}2\,\%$).
   \item \textbf{Fehlende Topologie- und Bindungsprotokolle}: Ohne ausgegebene \texttt{sched\_getaffinity}-Maske unter \texttt{--oversubscribe} lassen sich physische Kerne und SMT-Geschwister nicht trennen; zudem zeigt der EPYC-Eingriff ($S_4: 2{,}542 \to 0{,}633$), wie eine einzige gest\"orte CPU eine globale Barriere ausbremst.
-  \item \textbf{Ungepr\"ufte PDES-Lookahead-Kopplung und Pr\"afix-Extrapolation}: Auf eng gekoppelten Gittern wie C19R oder wellenf\"ormigen Netzen wie CP1/C ($99{,}93\,\%$ Last-Skew) verschlingen Probeereignisse und Rollbacks bis \"uber $90\,\%$ der Zeit; au{\ss}erdem d\"urfen 8-Intervall-Pr\"afixzeiten ($t^\ast \approx 0{,}001$) niemals auf $350\,000$~Ticks hochgerechnet werden.
+  \item \textbf{Ungepr\"ufte PDES-Lookahead-Kopplung und Pr\"afix-Extrapolation}: Auf eng gekoppelten Gittern wie C19R ($91{,}75\,\%$ verworfener Ereignisse im Time-Warp-Lauf, $S_8 = 0{,}052$) oder wellenf\"ormigen Netzen wie CP1/C ($99{,}93\,\%$ Last-Skew, $28{,}77\,\text{Mio.}$ verworfene gegen $4{,}66\,\text{Mio.}$ best\"atigte Ereignisse) dominieren Probeereignisse und Rollbacks die Laufzeit; au{\ss}erdem d\"urfen 8-Intervall-Pr\"afixzeiten ($t^\ast \approx 0{,}001$) niemals auf $350\,000$~Ticks hochgerechnet werden.
   \item \textbf{Spalten- gegen Zeilenzerlegung im Row-Major-Feld}: Nicht-zusammenh\"angendes Kopieren von Halodaten dr\"uckt den $1\,024$-Tick-Speedup ($S_8 = 1{,}343$ Zeilen vs.\ $1{,}06/1{,}13$ Kacheln vs.\ $0{,}774$ Spalten), selbst wenn Kacheln weniger Bytes versenden.
 \end{enumerate}
 \end{fehlerquelle}
@@ -267,11 +300,15 @@ Mit diesem Kapitel endet der erste, benchmarkorientierte Teil von Band~III: Nach
 \begin{enumerate}
   \item Warum signalisiert $\karpflatt(2) = 32{,}18$ bei CP1-B keinen \enquote{seriellen Codeanteil $> 100\,\%$}, sondern aktiven Synchronisations- und GIL-Konflikt?
   \item Weshalb schlagen $1\times 8$-Zeilenstreifen im $1\,024$-Tick-MPI-Test die $2\times 4$-Kacheln ($S_8 = 1{,}343$ gegen $1{,}06/1{,}13$), obwohl Zeilenstreifen $75\,\%$ mehr Halo-Populationen je Takt \"ubertragen?
-  \item Warum kann beim Komponenten-QSS4-Pr\"afix auf CP2 ein einzelner globaler Poisson-Prozess (Rang~0) trotz nur $0{,}86\,\%$ serieller CPU-L\"oserzeit zum Skalierungsplateau zwischen $p=4$ und $p=8$ beitragen?
+  \needspace{3\baselineskip}
+  \item Warum kann beim Komponenten-QSS4-Pr\"afix auf CP2 ein einzelner globaler Poisson-\allowbreak Prozess (Rang~0) trotz nur $0{,}86\,\%$ serieller CPU-L\"oserzeit zum Skalierungsplateau zwischen $p=4$ und $p=8$ beitragen?
   \item Wie unterscheidet sich die Fehlerinterpretation bei \texttt{qss3} (\texttt{accepted\_steps=0}, $20$~RHS) auf der kurzen 1D-Diffusion von der von \texttt{rk45}?
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.6]
+\setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{1.8pt plus 0.5pt minus 0.5pt}
+\setlength{\smallskipamount}{1pt plus 0.5pt minus 0.5pt}
 \begin{aufgabe}[Basis]{Amdahl, Speedup und Karp-Flatt bei Threading}
 \label{ex:III_6_1}
 F\"ur CP1-B wurden in der st\"orungsfreien Lokalstudie $T_1 = 0{,}03119\,\text{s}$ und mit $p = 2$ Threads $T_2 = 0{,}51750\,\text{s}$ gemessen. Bestimmen Sie $\Speedup(2)$, $\Efficiency(2)$, den Overhead $\overhead(2)$ und $\karpflatt(2)$. Warum darf man ein Ergebnis $\karpflatt > 1$ nicht als \enquote{seriellen Codeanteil $> 100\,\%$} im Sinne Amdahls deuten? \loesungsverweis{sol:III_6_1}
@@ -279,7 +316,7 @@ F\"ur CP1-B wurden in der st\"orungsfreien Lokalstudie $T_1 = 0{,}03119\,\text{s
 
 \begin{aufgabe}[Transfer]{Physische Kerne vs.~SMT im Weak Scaling}
 \label{ex:III_6_2}
-Im Weak-Scaling-Prozessversuch von~CP2 (\texttt{m3\_perf\_scaling\_study.json}) misst der Rechner $T(1, N_1) = 0{,}01565\,\text{s}$, $T(2, 2N_1) = 0{,}02780\,\text{s}$ und $T(4, 4N_1) = 0{,}05040\,\text{s}$. Berechnen Sie die Weak-Scaling-Effizienz $E_{\text{weak}}$ sowie den Gustafson-Speedup $S_{\text{weak}}(p) = p\,E_{\text{weak}}(p)$ f\"ur $p = 2$ und $p = 4$ nach \glref{eq:III_6_weak_scaling} und pr\"ufen Sie, ob negativer Weak-Speedup ($S_{\text{weak}} < 1$) vorliegt. \loesungsverweis{sol:III_6_2}
+Im Weak-Scaling-Prozessversuch von~CP2 (\texttt{m3\_perf\_scaling\_study.json}) misst der Rechner $T(1, N_1) = 0{,}01565\,\text{s}$, $T(2, 2N_1) = 0{,}02780\,\text{s}$ und $T(4, 4N_1) = 0{,}05040\,\text{s}$. Berechnen Sie die Weak-Scaling-Effizienz $E_{\text{weak}}$ sowie den Gustafson-Speedup $S_{\text{weak}}(p) = p\,E_{\text{weak}}(p)$ f\"ur $p = 2$ und $p = 4$ nach \glref{eq:III_6_weak_scaling} und pr\"ufen Sie, ob eine Verlangsamung im Weak Scaling ($S_{\text{weak}} < 1$) vorliegt. \loesungsverweis{sol:III_6_2}
 \end{aufgabe}
 
 \begin{aufgabe}[Transfer]{QSS gegen RK45 auf kleiner 1D-Diffusion}
@@ -289,14 +326,14 @@ Auf einer $N = 20$-Diffusionskette ($t_{\text{end}} = 0{,}25$) ben\"otigt \textt
 
 \begin{aufgabe}[Transfer]{MPI-Haloverkehr und PDES-Lookahead-Planung}
 \label{ex:III_6_4}
-Ein $513 \times 513$-D2Q9-Feld werde auf $p = 16$ Prozesse verteilt. Vergleichen Sie den pro-Tick-Halo-Austausch (in Bytes/Tick bei $24\,\text{Byte}$ pro Kantenknoten) zwischen einer 1D-Streifenzerlegung ($16 \times 1$) und einer quadratischen $4 \times 4$-Blockzerlegung. Welches Prinzip aus PDES l\"asst sich spiegelbildlich \"ubertragen, um wie bei~C19R $91{,}7\,\%$ Rollback-Verschnitt zu vermeiden? \loesungsverweis{sol:III_6_4}
+Ein $513 \times 513$-D2Q9-Feld werde auf $p = 16$ Prozesse verteilt. Vergleichen Sie den pro-Tick-Halo-Austausch (in Bytes/Tick bei $24\,\text{Byte}$ pro Kantenknoten) (reine Kanten-Halo-N\"aherung ohne diagonale Eckkopplungen) zwischen einer 1D-Streifenzerlegung ($16 \times 1$) und einer quadratischen $4 \times 4$-Blockzerlegung. Welches Prinzip aus PDES l\"asst sich spiegelbildlich \"ubertragen, um wie bei~C19R $91{,}7\,\%$ Rollback-Verschnitt zu vermeiden? \loesungsverweis{sol:III_6_4}
 \end{aufgabe}
 
 \begin{aufgabe}[Forschung]{Rank-0-Poisson-IPC und MPI-Kacheln vs.~Streifen}
 \label{ex:III_6_5}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,topsep=1pt]
   \item Pr\"ufen Sie die Rank-0-Poisson-Nutzlastformel $V_{\text{IPC}} = 16\,(65\,025 - n_0)\,R$ Byte f\"ur QSS4 auf Kacheln ($n_0 = 8\,192$, $R = 84$~Aufrufe \"uber 8~Intervalle) sowie QSS3 auf Zeilen ($n_0 = 8\,160$, $R = 55$) und ordnen Sie die Werte in die Bandbreite von $50{,}04$--$76{,}38\,\text{MB}$ ein.
-  \item Zeigen Sie f\"ur CP2 ($257 \times 257$, $350\,000$~Ticks), dass $2\times 4$-Kacheln ($6\,140$~Populationen/Takt) $17{,}192\,\text{GB}$ gegen\"uber $30{,}145\,\text{GB}$ bei $1\times 8$-Zeilenstreifen versenden, und erkl\"aren Sie mittels Schnittstellenband-Belegung und Row-Major-Lokalit\"at, warum Zeilenstreifen bei $1\,024$~Ticks dennoch schneller als Kacheln sein k\"onnen. \loesungsverweis{sol:III_6_5}
+  \item Zeigen Sie f\"ur CP2 ($257 \times 257$, $350\,000$~Ticks), dass $2\times 4$-Kacheln ($6\,140$~Populationen pro Takt) $17{,}192\,\text{GB}$ gegen\"uber $30{,}145\,\text{GB}$ bei $1\times 8$-Zeilenstreifen versenden, und erkl\"aren Sie mittels Schnittstellenband-Belegung und Row-Major-Lokalit\"at, warum Zeilenstreifen bei $1\,024$~Ticks dennoch schneller als Kacheln sein k\"onnen. \loesungsverweis{sol:III_6_5}
 \end{enumerate}
 \end{aufgabe}
 \end{uebungsblock}

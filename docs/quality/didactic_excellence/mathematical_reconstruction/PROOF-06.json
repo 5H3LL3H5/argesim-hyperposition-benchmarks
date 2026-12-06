@@ -1,0 +1,44 @@
+{
+  "proof_id": "PROOF-06",
+  "chapter_id": "III.10",
+  "reviewer_id": "reviewer_a_math",
+  "reviewer_model": "independent_boost_verifier",
+  "premises_used": [
+    "ch32 L32-61: snapshot matrix X_c = U Sigma V^T (p=min(n,m)), POD basis Phi_r = U_{:,1:r} for r<=p, satz:III_10_eckart_young and energy ratio eta_r (defined for X_c!=0).",
+    "ch32 L78-98: linear/affine FOM and Galerkin ROM A_r=Phi_r^T A Phi_r, B_r=Phi_r^T B, c_r=Phi_r^T(A mu+c).",
+    "ch32 L110-142: discrete LTI model x_{k+1}=A x_k+B u_k+w_k, y_k=C x_k+v_k; Kalman observability matrix O (eq:III_10_obsv), PBH rank/singular-value criterion (eq:III_10_pbh), controllability duality (eq:III_10_ctrl).",
+    "ch32 L147-162: Luenberger observer and SISO Ackermann pole placement L = p_d(A) O^{-1} e_n (eq:III_10_ackermann).",
+    "ch32 L166-188: jointly Gaussian white noises w~(0,Q), v~(0,R) with Q>=0, R>0 and Gaussian/known initial state (best affine MMSE fallback without Gaussianity); prediction (eq:III_10_kf_predict), Kalman gain K_k = P C^T S_k^{-1} (eq:III_10_kf_update), Joseph form (eq:III_10_joseph).",
+    "ch32 L195-210: 5D C13 ZOH controllability/observability and 6D disturbance-augmented PBH observability rank=6."
+  ],
+  "derived_steps": [
+    "EYM proof & Streumatrix extension (ch32 L63-72): C = X_c X_c^T = U Sigma^2 U^T in R^{n x n} with {u_1..u_p} extended to a complete orthonormal basis {u_1..u_n} of R^n (sigma_i=0 for i>p). Then ||X_c - W W^T X_c||_F^2 = tr((I-W W^T)C) = sum_{i=1}^p sigma_i^2 (1 - a_i) with a_i = ||W^T u_i||_2^2 in [0,1] and sum_{i=1}^n a_i = ||W||_F^2 = r. Maximizing sum sigma_i^2 a_i gives a_1=...=a_r=1, a_{r+1}=...=a_n=0, unique subspace im(Phi_r) when sigma_r > sigma_{r+1} (W = Phi_r Q, Q orthogonal). Verified.",
+    "Galerkin stability preservation (ch32 L98): for A=A^T<0, z^T A_r z = (Phi_r z)^T A (Phi_r z) < 0 for all z!=0 since Phi_r has full column rank r.",
+    "Error recursion & Joseph form (ch32 L182-186): e_{k|k} = (I-KC)e_{k|k-1} - K v_k with E[e v^T]=0 gives P_{k|k} = (I-KC)P_{k|k-1}(I-KC)^T + K R K^T for any gain K, symmetric and PSD in exact arithmetic when P_{k|k-1}>=0, R>=0.",
+    "Optimal gain & algebraic equivalence: minimizing tr(P_{k|k}) over K sets -2(I-KC)PC^T + 2KR = 0 => K = P C^T S^{-1} (unique minimum since S=C P C^T+R>0); at optimal K, K S K^T = P C^T K^T reduces Joseph form to (I-KC)P. Linear solve S_k K_k^T = C P_{k|k-1} plus symmetrization P<-0.5(P+P^T) and explicit PSD check (L187) verified.",
+    "C13 6D PBH observability (ch32 L203-207): clearly states n_d <= p_obs is necessary while sufficiency requires full column rank of [I-A, -B_d; C_obs, 0] at lambda=1 (no invariant zeros blocking disturbance).",
+    "Worked examples (ch32 L231-269): Ackermann L=(0.90, 0.24)^T gives eig(A-LC)={0.4, 0.5}; two scalar Joseph KF steps match K1=0.953488, p11=0.038140, K2=0.505520, x22=0.828749, p22=0.020221."
+  ],
+  "edge_cases_checked": [
+    "ch32 L64-72 Streumatrix & basis completion verified.",
+    "ch32 L167 Gaussian initial prior / affine MMSE fallback verified.",
+    "ch32 L187 & L357 symmetrization + explicit PSD check verified.",
+    "Delta check ce604a72..41487635: only L395-397 clubpenalty/widowpenalty formatting in exercise ex:III_10_3 changed. All theorems, proofs, and line numbers L32-362 are bit-for-bit identical.",
+    "Delta check 41487635..7d4b0238: ch32 adds uebungsblock spacing and needspace/nopagebreak/interlinepenalty in ex:III_10_3 only. Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check 7d4b0238..ed60d274: ch32 adjusts vspace/parskip/nosep/enlargethispage in labor and schluss sections starting at L336 and removes nopagebreak/penalty wrapping around ex:III_10_3 (fehlerquelle now L354-362; all theorems and derivations L32-293 unchanged). Zero mathematical hypotheses, signs, bounds, theorems, or derivations changed (0 P0/P1 defects).",
+    "Delta check ed60d274..68e30589: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects).",
+    "Delta check 02bfa7b5..226fb519: all declared and cited chapter files for this proof are bit-for-bit unchanged (0 P0/P1 defects)."
+  ],
+  "citations": [
+    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex L32-73 (satz:III_10_eckart_young, proof), L78-98 (Galerkin ROM), L110-162 (obsv, PBH, ctrl, Ackermann), L166-210 (KF, Joseph form, C13 PBH), L231-293 (worked examples, algorithm), L354-367",
+    "book/canonical/notation_core.tex L24-27"
+  ],
+  "status": "reconstructed_pass",
+  "boost_escalated": false,
+  "dispute_note": "Independent /boost delta & SHA-refresh verification for 02bfa7b5..226fb519 at 226fb519200caa1b2663f772a831589aa11c04f6 passed with 0 P0/P1 defects. All files unchanged since 02bfa7b5 (prior diff vs 7d4b0238 touches only spacing/penalty formatting in ch32); all proofs (EYM with ONB completion, Galerkin stability, PBH observability/controllability, Ackermann, Joseph covariance form, and worked examples) are unchanged and verified.",
+  "substantive_evidence_verified": true,
+  "reviewed_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "source_sha256": {
+    "book/canonical/band3/ch32_modellreduktion_zustandsschaetzung.tex": "63a056d0f0d844e5517b7dde8bb5fb0b02c48dacab16b2c730588e33505a788b"
+  }
+}

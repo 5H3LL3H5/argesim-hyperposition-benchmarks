@@ -4,7 +4,7 @@
 % Pure 7-bit ASCII LaTeX (compiled directly via XeLaTeX).
 % =============================================================================
 
-\chapter{Quantized State Systems (QSS) und h\"ohere Ordnung}
+\chapter[QSS-Verfahren h\"oherer Ordnung]{Quantized State Systems (QSS) und \mbox{h\"ohere Ordnung}}
 \label{ch:II_7}
 
 \begin{leitfrage}[Leitfrage dieses Kapitels]
@@ -12,7 +12,7 @@ In einem weitl\"aufigen Heiznetz steigt die Temperatur direkt am Kessel innerhal
 \end{leitfrage}
 
 \noindent
-Im vorangegangenen \kapref{ch:II_6} haben wir das ereignisdiskrete DEVS-Paradigma (\emph{Discrete Event System Specification}) samt superdichter \texttt{HyperTime}-Ordnung $\hypertime{\macrot}{\microk}$ und gekoppelter Modellkomposition eingef\"uhrt. Auf den ersten Blick scheint ein kontinuierliches Anfangswertproblem
+Im vorangegangenen \kapref{ch:II_6} haben wir das ereignisdiskrete DEVS-Paradigma (\emph{Discrete Event System Specification}) samt superdichter \texttt{HyperTime}-Ordnung $\hypertime{\macrot}{\microk}$ und gekoppelter Modellkomposition eingef\"uhrt. Scheinbar steht ein kontinuierliches Anfangswertproblem
 \begin{equation}
   \tdot{\statevec{y}}(t) = \statevec{f}\bigl(\statevec{y}(t)\bigr),
   \qquad \statevec{y}(\tzero) = \statevec{y}_0 \in \R^d,
@@ -69,7 +69,7 @@ wobei $\dq_{\min,i} > 0$ die absolute Untergrenze in der Einheit von $x_i$ und $
 \subsection{Exakte DEVS-Abbildung und gleichzeitige Meldungen}
 \label{sec:II_7_devs}
 
-Jeder QSS1-Zustand l\"asst sich exakt als atomares Parallel-DEVS-Modell (\kapref{ch:II_6}) darstellen \cite{kofman2001qss,chow1994pdevs}:
+Jeder QSS1-Zustand l\"asst sich exakt als atomares Parallel-DEVS-Modell (\kapref{ch:II_6}) formulieren~\mbox{\cite{kofman2001qss,chow1994pdevs}:}
 \begin{itemize}
   \item \textbf{Zustand:} $s_i = (x_i, \qstate{i}, v_i, \sigma_i)$, wobei $\sigma_i = \ta_i(s_i) \in [0, \infty]$ die Restzeit bis zum n\"achsten Schwellendurchtritt nach \glref{eq:II_7_qss1_next} ist.
   \item \textbf{Ausgabefunktion $\lambda_i(s_i)$:} Sobald die Uhr $t$ die Verweilzeit $\sigma_i$ erreicht, sendet der Baustein den neuen Schwellenwert $x_i + v_i\sigma_i = \qstate{i} + \mathrm{sgn}(v_i)\dq_i$ \"uber seinen Ausgangsport.
@@ -85,39 +85,44 @@ Warum ist diese strenge Zweiphasigkeit (\emph{Snapshot aller f\"alligen Ausgaben
 \label{sec:II_7_hysterese}
 % =============================================================================
 
-Eine naheliegende Frage lautet: K\"onnte man nicht auf das Ged\"achtnis des Quantisierers verzichten und $\qstate{i}(t)$ schlicht auf die n\"achstgelegene Quantenstufe runden, also $\qstate{i}(t) = \dq_i\lfloor x_i(t)/\dq_i + 1/2 \rfloor$ ohne Hysterese verwenden? Genau davor warnt der folgende Satz --- eine der wichtigsten Erkenntnisse der QSS-Theorie \cite{kofman2001qss,cellier2006continuous}.
+Eine naheliegende Frage lautet: K\"onnte man nicht auf das Ged\"achtnis des Quantisierers verzichten und $\qstate{i}(t)$ schlicht speicherlos runden? Dabei sind zwei Bauformen zu unterscheiden: Die symmetrische \emph{Mid-Tread}-Rundung $\qstate{i}(t) = \dq_i\lfloor x_i(t)/\dq_i + 1/2 \rfloor$ besitzt eine Nullzelle $[-\dq_i/2, +\dq_i/2)$ mit $q = 0$, w\"ahrend eine zweistufige \emph{Mid-Rise}-Relais-Quantisierung ($q(x) = +\dq/2$ f\"ur $x > 0$ und $-\dq/2$ f\"ur $x < 0$) keinen Nullpunkt kennt. Genau vor dem Verzicht auf Hysterese warnt der folgende Satz --- eine der wichtigsten Erkenntnisse der QSS-Theorie \cite{kofman2001qss,cellier2006continuous}.
 
 \begin{satzbox}[Unzul\"assiger Zeno-Kollaps ohne Hysterese und $4/a$-Periode mit Hysterese]
 \label{satz:II_7_hysterese_4a}
 Gegeben sei der ged\"ampfte lineare Speicher $\tdot{y} = -a y$ mit $a > 0$ und zugeh\"origer QSS1-Gleichung $\tdot{x} = -a q$.
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Ohne Hysterese (strikte Schwellenrundung an $x = 0$):} Nimmt die Quantisiererfunktion auf $x > 0$ einen negativen und auf $x < 0$ einen positiven Antrieb an ($q(0^+) > 0$ f\"ur $x > 0$, $q(0^-) < 0$ f\"ur $x < 0$), so treiben beide Seiten auf die Schaltfl\"ache $x = 0$ zu (Filippov-Gleitmodus, \volref[Kap.~I.9]{I}{ch:I_9}). Ein speicherloser Quantisierer f\"uhrt beim \"Uberschreiten der Schwelle unendlich viele Umschaltungen in null simulierter Zeit aus (illegitimes Zeno-Modell).
-  \item \textbf{Mit Hysterese (\defref{def:II_7_qss1}):} Startet die Simulation bei $x(0) = q(0) = \dq/2$ (oder erreicht die Bahn $q$ im Innern des Bandes $[-\dq, +\dq]$), so bleibt $\abs{x(t)} \le \dq$ f\"ur alle $t \ge 0$ beschr\"ankt, und der Quantisierer erzeugt eine beschr\"ankte k\"unstliche Grenzschwingung zwischen $+\dq/2$ und $-\dq/2$ mit der exakten, von $\dq$ unabh\"angigen Periodendauer
+  \item \textbf{Ohne Hysterese (Mid-Rise-Schwellenrundung an $x = 0$):} Nimmt die speicherlose Quantisiererfunktion auf $x > 0$ einen positiven Wert $q(0^+) > 0$ und auf $x < 0$ einen negativen Wert $q(0^-) < 0$ an, so zeigen die Ableitungen $\tdot{x}(0^+) = -a q(0^+) < 0$ und $\tdot{x}(0^-) = -a q(0^-) > 0$ auf beiden Seiten auf die Schaltfl\"ache $x = 0$ zu (Filippov-Gleitmodus, \volref[Kap.~I.9]{I}{ch:I_9}). Ein speicherloser Quantisierer f\"uhrt beim \"Uberschreiten der Schwelle unendlich viele Umschaltungen in null simulierter Zeit aus (illegitimes Zeno-Modell). (Bei einer \emph{Mid-Tread}-Rundung mit Nullzelle h\"alt die Bahn bei $q = 0$ zwar an, erzeugt aber bei St\"orungen um eine Zellgrenze $(k+1/2)\dq$ ebenfalls Nullzeit-Chattering, vgl.~\texttt{CQSS1} in \kapref{ch:II_8}.)
+  \item \textbf{Mit Hysterese (\defref{def:II_7_qss1}):} Startet der symmetrische Zwei-Zustands-Zyklus bei $x(0) = q(0) = \pm\dq/2$ (oder erreicht $q$ exakt die Werte $\pm\dq/2$), so bleibt $\abs{x(t)} \le \dq$ f\"ur alle $t \ge 0$ beschr\"ankt und der Quantisierer erzeugt eine k\"unstliche \mbox{Grenzschwingung} zwischen $+\dq/2$ und $-\dq/2$ mit einer von $\dq$ unabh\"angigen Periodendauer:\nopagebreak
   \begin{equation}
     \qssperiod = \frac{4}{a}.
     \label{eq:II_7_4a_period}
   \end{equation}
+  Erreicht $q$ allgemeiner im Band $[-\dq, +\dq]$ einen asymmetrischen Wert $q_+ = r\,\dq$ ($0 < r < 1$) bzw.\ $q_- = (r - 1)\dq$, so betr\"agt die exakte Grenzzyklus-Periode
+  \[
+    \qssperiod(r) = \frac{1}{a}\left(\frac{1}{r} + \frac{1}{1-r}\right) = \frac{1}{a\,r(1-r)} \ge \frac{4}{a},
+  \]
+  mit Gleichheit genau f\"ur den symmetrischen Fall $r = 1/2$ (z.\,B.\ liefert $r = 0{,}25$ die Periode $16/(3a) \neq 4/a$); f\"allt $q$ hingegen exakt auf $q = 0$, ruht das System wegen $\tdot{x} = 0$ dauerhaft ohne Schwingung.
 \end{enumerate}
 \end{satzbox}
 
 \begin{proof}
-Wir rechnen beide Halbzyklen der Bewegung l\"uckenlos durch. Zum Zeitpunkt $t = 0$ gelte $x(0) = q(0) = \dq/2$. Solange $q$ konstant bei $+\dq/2$ liegt, betr\"agt die konstante Zustandsableitung nach \glref{eq:II_7_qss1_linear}:
+Wir rechnen f\"ur allgemeines $r \in (0, 1)$ beide Halbzyklen der Bewegung l\"uckenlos durch. Zum Zeitpunkt $t = 0$ gelte $x(0) = q(0) = r\,\dq > 0$. Solange $q$ konstant bei $+r\,\dq$ liegt, betr\"agt die konstante Zustandsableitung nach \glref{eq:II_7_qss1_linear}:
 \[
-  \tdot{x}(t) = -a\,q(0) = -\frac{a\,\dq}{2} < 0.
+  \tdot{x}(t) = -a\,q(0) = -a\,r\,\dq < 0.
 \]
-Die n\"achste Meldung nach \defref{def:II_7_qss1} erfolgt, sobald $x(t)$ den unteren Schwellenwert $q(0) - \dq = \dq/2 - \dq = -\dq/2$ erreicht. Die zur\"uckzulegende Strecke im Zustandsraum betr\"agt genau $\dq$. Mit der konstanten Geschwindigkeit betragsm\"a{\ss}ig $a\dq/2$ ben\"otigt die Trajektorie daf\"ur das Zeitintervall
+Die n\"achste Meldung nach \defref{def:II_7_qss1} erfolgt, sobald $x(t)$ den unteren Schwellenwert $q(0) - \dq = (r - 1)\dq < 0$ erreicht. Die zur\"uckzulegende Strecke im Zustandsraum betr\"agt genau $\dq$, sodass daf\"ur das Zeitintervall
 \[
-  \Delta t_1 = \frac{\dq}{a\,\dq/2} = \frac{2}{a}.
+  \Delta t_1 = \frac{\dq}{a\,r\,\dq} = \frac{1}{a\,r}
 \]
-Zum Zeitpunkt $t_1 = 2/a$ gilt $x(t_1) = -\dq/2$, und der Quantisierer setzt $q(t_1^+) = x(t_1) = -\dq/2$. Dadurch kehrt sich das Vorzeichen der Ableitung um:
+vergeht. Zum Zeitpunkt $t_1 = 1/(ar)$ gilt $x(t_1) = (r - 1)\dq$, und der Quantisierer setzt $q(t_1^+) = x(t_1) = (r - 1)\dq$. Dadurch kehrt sich das Vorzeichen der Ableitung um:
 \[
-  \tdot{x}(t) = -a\,q(t_1^+) = +\frac{a\,\dq}{2} > 0.
+  \tdot{x}(t) = -a\,q(t_1^+) = +a(1 - r)\dq > 0.
 \]
-Die n\"achste Meldung wird nun an der oberen Bandgrenze $q(t_1^+) + \dq = -\dq/2 + \dq = +\dq/2$ ausgel\"ost. Abermals legt $x$ die Strecke $\dq$ mit konstantem Betrag $a\dq/2$ zur\"uck, wof\"ur wiederum
+Die n\"achste Meldung wird nun an der oberen Bandgrenze $q(t_1^+) + \dq = r\,\dq$ nach der Strecke $\dq$ ausgel\"ost, wof\"ur
 \[
-  \Delta t_2 = \frac{\dq}{a\,\dq/2} = \frac{2}{a}
+  \Delta t_2 = \frac{\dq}{a(1 - r)\dq} = \frac{1}{a(1 - r)}
 \]
-vergeht. Zum Zeitpunkt $t_2 = \Delta t_1 + \Delta t_2 = 4/a$ erreicht das System exakt seinen Ausgangszustand $x(4/a) = q(4/a) = \dq/2$. Da $\dq$ sich in $\Delta t_1$ und $\Delta t_2$ herausk\"urzt, halbiert ein halb so gro{\ss}es Quantum zwar die Schwingungsamplitude $\dq/2$, bel\"asst die k\"unstliche Periodendauer jedoch unver\"andert bei $\qssperiod = 4/a$.
+vergeht. Damit betr\"agt die exakte Periode $\qssperiod(r) = \Delta t_1 + \Delta t_2 = \frac{1}{a}(\frac{1}{r} + \frac{1}{1-r}) = \frac{1}{a\,r(1-r)}$. Da $r(1-r) = \frac{1}{4} - (r - \frac{1}{2})^2 \le \frac{1}{4}$ gilt, folgt $\qssperiod(r) \ge 4/a$ mit Gleichheit genau bei $r = 1/2$. Im Spezialfall $q = 0$ ist $\tdot{x} \equiv 0$, und es tritt kein weiteres Ereignis auf. Da sich $\dq$ in beiden Halbzeiten herausk\"urzt, bleibt $\qssperiod(r)$ unabh\"angig von der Quantenbreite.
 \end{proof}
 
 Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} werden wir sehen, wie gerade diese k\"unstliche Hysterese-Oszillation bei gro{\ss}en Raten $a \gg 1$ (steife Systeme!) zur expliziten Chattering-Katastrophe f\"uhrt und wie \texttt{LIQSS} sie behebt.
@@ -198,7 +203,9 @@ F\"ur $\tdot{x} = -a q$ ($a > 0$) werde bei einem eigenen Ereignis das Meldepoly
   s_* = \frac{1}{a}\left(\frac{p!\,\dq}{\abs{x_k}}\right)^{1/p}.
   \label{eq:II_7_qssp_step}
 \end{equation}
-F\"ur $p = 1, 2, 3, 4$ steigt die Schrittweite somit wie $\dq$, $\dq^{1/2}$, $\dq^{1/3}$ und $\dq^{1/4}$! Bei $a = 1\,\unit{s}^{-1}$, $x_0 = 1$ und $\dq = 0{,}01$ wachsen die ersten Meldungszeitpunkte von $0{,}0100\,\unit{s}$ (\texttt{QSS1}) \"uber $0{,}1414\,\unit{s}$ (\texttt{QSS2}) und $0{,}3915\,\unit{s}$ (\texttt{QSS3}) auf $0{,}6999\,\unit{s}$ (\texttt{QSS4}) --- nahezu Faktor $70$ l\"angeres Segment.
+F\"ur $p = 1, 2, 3, 4$ w\"achst die lokale Segmentl\"ange somit wie $\dq$, $\dq^{1/2}$, $\dq^{1/3}$ und $\dq^{1/4}$! Bei $a = 1\,\unit{s}^{-1}$, $x_0 = 1$ und $\dq = 0{,}01$ steigen die ersten Meldungszeitpunkte von $0{,}0100\,\unit{s}$ (\texttt{QSS1}) \"uber $0{,}1414\,\unit{s}$ (\texttt{QSS2}) und $0{,}3915\,\unit{s}$ (\texttt{QSS3}) auf $0{,}6999\,\unit{s}$ (\texttt{QSS4}) --- nahezu Faktor $70$ l\"angeres Segment.
+
+\textbf{Voraussetzungen f\"ur die globale $\bigO(\dq)$-Genauigkeit und $\bigO(\dq^{-1/p})$-Ereignisskalierung:} In allgemeinen nichtlinearen und gekoppelten Systemen \"ubertr\"agt sich diese lokale Skalierung nicht automatisch. Eine globale Fehlerschranke $\norm{\statevec{e}(t)} = \bigO(\dq)$ bei $\bigO(\dq^{-1/p})$ Meldungen erfordert vielmehr vier Bedingungen: (i) die Bandinvarianz $\abs{x_i(t) - q_i(t)} \le \dq_i$ auf allen Teilsegmenten (gesichert durch exakte Wurzelisolierung), (ii) nichtverschwindende f\"uhrende Restableitungen $x_i^{(p)} \neq 0$ (au{\ss}erhalb isolierter Wendepunkte), (iii) eine lokal Lipschitz-stetige, exponentiell stabile Dynamik bzw.\ ein endliches Gronwall-Zeitintervall sowie (iv) beschr\"ankte Defekte $r_i(t) = \tdot{x}_i(t) - f_i(\statevec{q}(t))$ aus der numerischen Taylor-Bestimmung der rechten Seite.
 
 \subsection{Ursprungsverschiebung bei externen Ereignissen}
 
@@ -228,13 +235,28 @@ In der numerischen Umsetzung lauern hier vier klassische Fallen, die in \texttt{
   \end{equation}
   Am Testfall $10^{-12}s^2 + s - 10^{-12} = 0$ liefert die naive Mitternachtsformel $s = 0$, w\"ahrend \glref{eq:II_7_vieta} die korrekte positive Wurzel $s_2 \approx 10^{-12}$ liefert.
   \item \textbf{Zweierpotenz-Skalierung gegen Unterlauf:} Bei extrem ungleichen oder winzigen Koeffizienten wie $2^{-1074}(s-1)(s-2)$ rundet ein unskaliertes Horner-Schema Funktionswerte im subnormalen Bereich auf null und meldet f\"alschlich das Extremum $s = 1{,}5$ als Wurzel. Eine gemeinsame Zweierpotenz-Skalierung (\texttt{math.frexp} / \texttt{math.ldexp}) erh\"alt alle Nullstellen bitgenau; bleiben nach der Skalierung noch subnormale Koeffizienten, wechselt der Solver auf exakte rationale \texttt{Fraction}-Arithmetik.
-  \item \textbf{Fast-Treffer und echte Tangentialkontakte (\texttt{QSS3/QSS4}):} Betrachte $p(s) = (s - 1)^2 + \eta$. F\"ur $\eta = +2^{-52}$ existiert keine Nullstelle; f\"ur $\eta = 0$ ber\"uhrt die Kurve den Rand genau bei $s = 1$; f\"ur $\eta = -2^{-52}$ liegen zwei Durchtritte bei $1 \pm 2^{-26}$. Ein blo{\ss}er Schwellenvergleich am Extremum kann alle drei F\"alle verwechseln. Zudem k\"onnen bei gerundeten Koeffizienten Doppelwurzeln aufrei{\ss}en: Das exakte kubische Polynom $1000 s^3 - 1100 s^2 + 320 s - 28$ ber\"uhrt bei $s = 1/5$ und kreuzt bei $s = 7/10$; nach Division durch $1000$ in \texttt{binary64} verschwindet die Doppelwurzel, sodass erst bei $s \approx 0{,}7$ gemeldet wird. Deshalb trennt \texttt{\_polynomial.py} alle Extrema durch rekursive Ableitungsteilung und z\"ahlt bei kleinem Extremum-Residuum die exakten reellen Wurzeln des quadratfreien Anteils mittels \emph{Sturm-Kette} (\texttt{\_certified\_roots}).
+  \item \textbf{Fast-Treffer und echte Tangentialkontakte (\texttt{QSS3/QSS4}):} Betrachte $p(s) = (s - 1)^2 + \eta$. F\"ur $\eta = +2^{-52}$ existiert keine Nullstelle; f\"ur $\eta = 0$ ber\"uhrt die Kurve den Rand genau bei $s = 1$; f\"ur $\eta = -2^{-52}$ liegen zwei Durchtritte bei $1 \pm 2^{-26}$. Ein blo{\ss}er Schwellenvergleich am Extremum kann alle drei F\"alle verwechseln. Zudem k\"onnen bei gerundeten Koeffizienten Doppelwurzeln aufrei{\ss}en: Das exakte kubische Polynom $1000 s^3 - 1100 s^2 + 320 s - 28$ ber\"uhrt bei $s = 1/5$ und kreuzt bei $s = 7/10$; nach Division durch $1000$ in \texttt{binary64} verschwindet die Doppelwurzel, sodass erst bei $s \approx 0{,}7$ gemeldet wird. Deshalb trennt \mbox{\texttt{\_polynomial.py}} alle Extrema durch rekursive Ableitungsteilung und z\"ahlt bei kleinem Extremum-Residuum ($\abs{p(\hat{s})} \le 16\,\macheps\,\tilde{p}(\hat{s})$) die exakten reellen Wurzeln des quadratfreien Anteils mittels \emph{Sturm-Kette} (\texttt{\_certified\_roots}).
+
+  \emph{Aufbau der exakten Sturm-Kette:} Man konvertiert die Koeffizienten von $p$ exakt in rationale Br\"uche (\texttt{Fraction}), berechnet den gr\"o{\ss}ten gemeinsamen Teiler $g = \gcd(p, p')$ per euklidischer Polynomdivision und erh\"alt den quadratfreien Anteil $S_0 = p / g$ (alle Mehrfachwurzeln werden zu einfachen Nullstellen reduziert). Mit $S_1 = S_0'$ und den negativen Polynomdivisionsresten $S_{k+1} = -\mathrm{rem}(S_{k-1}, S_k)$ bis $S_{m+1} = 0$ liefert der \textbf{Satz von Sturm} f\"ur jedes Intervall $(a, b]$ ohne Nullstelle an den R\"andern exakt $V(a) - V(b)$ verschiedene reelle Nullstellen (wobei $V(t)$ die Anzahl der Vorzeichenwechsel in der Folge $(S_0(t), \dots, S_m(t))$ nach Streichen von Nullen z\"ahlt). Durch rekursive Bisektion auf Teilintervallen mit $V(l) > V(r)$ isoliert \texttt{\_certified\_roots} jede reelle Nullstelle bis zur Zeittoleranz exakt und fehlersicher.
   \item \textbf{Kavit\"ats-Gegenprobe bei hohem Leitkoeffizienten:} In der fr\"uhesten Zelle des CP2-Wirbelmodells beim Start von \texttt{QSS4} entsteht n\"aherungsweise $331\,313\,052{,}57\,s^4 = 0{,}001$, was den ersten korrekten Termin $s_* = 0{,}00131808$ liefert (w\"ahrend eine verfehlte sp\"ate Nullstelle $0{,}0337085$ bereits rund $428\,000$ Quanten \"ubersprungen h\"atte!). Deshalb m\"ussen alle Kandidaten strikt gegen die Zeittoleranz auf die fr\"uheste positive Nullstelle gepr\"uft werden.
 \end{enumerate}
 
-\subsection{Zentrale Ableitungsschablonen und Gruppen-QSS}
+\subsection{Zentrale Ableitungsschablonen, Bootstrap-Iteration und Gruppen-QSS}
 
-Da die Black-Box-Schnittstelle \texttt{InitialValueProblem} nur $\statevec{f}(t, \statevec{y})$ ohne symbolische h\"ohere Ableitungen bereitstellt, sch\"atzt \texttt{advanced\_qss.py} die Taylor-Koeffizienten von $\statevec{f}(\statevec{q}(t+s))$ mittels symmetrischer zentraler Ableitungsschablonen (\texttt{\_CENTRED\_TAYLOR\_STENCILS}) und Bootstrap-Iteration. F\"ur \texttt{QSS3} und \texttt{QSS4} betragen die Schablonenradien $r = p - 1 = 2$ bzw.\ $3$, wobei der Auswerteschritt automatisch mittels Fehlerbalance zwischen Abschneidefehler und Rundung ($\macheps^{1/(2p-1)}$) gew\"ahlt und auf eine Zweierpotenz gerundet wird.
+Da die Black-Box-Schnittstelle \texttt{InitialValueProblem} nur $\statevec{f}(t, \statevec{y})$ ohne symbolische h\"ohere Ableitungen bereitstellt, gewinnt \texttt{advanced\_qss.py} die Taylor-Koeffizienten $\statevec{r}_m$ ($m = 0, \dots, p-1$) von $\statevec{f}(\statevec{q}(t + s))$ durch symmetrische zentrale Ableitungsschablonen (\texttt{\_CENTRED\_\allowbreak TAYLOR\_\allowbreak STENCILS}) auf Knoten $s_j = j\,\delta_{\mathrm{d}}$ ($j = -r, \dots, +r$ mit Radius $r = p - 1$):
+\begin{itemize}
+  \item \textbf{Schablonengewichte f\"ur \texttt{QSS3} ($r = 2$) und \texttt{QSS4} ($r = 3$):} Mit den Differenzenpaaren $\Delta_j^- = f_j - f_{-j}$ (ungerade Ableitung) bzw.\ $\Delta_j^+ = (f_j - f_0) + (f_{-j} - f_0)$ (gerade Ableitung, frei von Konstantenfehler) lauten die exakten Koeffizienten:
+  \begin{align*}
+    \text{QSS3 ($r=2$):} \quad r_1 &= \frac{8\Delta_1^- - \Delta_2^-}{12\,\delta_{\mathrm{d}}}, \qquad
+    r_2 = \frac{16\Delta_1^+ - \Delta_2^+}{24\,\delta_{\mathrm{d}}^2}, \\
+    \text{QSS4 ($r=3$):} \quad r_1 &= \frac{45\Delta_1^- - 9\Delta_2^- + \Delta_3^-}{60\,\delta_{\mathrm{d}}}, \quad
+    r_2 = \frac{270\Delta_1^+ - 27\Delta_2^+ + 2\Delta_3^+}{360\,\delta_{\mathrm{d}}^2}, \\
+    r_3 &= \frac{-13\Delta_1^- + 8\Delta_2^- - \Delta_3^-}{48\,\delta_{\mathrm{d}}^3}.
+  \end{align*}
+  Die Schrittweite $\delta_{\mathrm{d}} = \macheps^{1/(2p-1)}\tau_{\min}$ (mit der k\"urzesten charakteristischen Zeitskala $\tau_{\min}$ aus den aktuellen Polynomkoeffizienten) wird mittels \texttt{frexp}/\texttt{ldexp} auf eine exakte Zweierpotenz gerundet, damit dyadische Testbahnen ohne Rundungsfehler abgetastet werden.
+  \item \textbf{Explizite Bootstrap-Fixpunktiteration (\texttt{\_bootstrap\_explicit\_polynomials}):} Am Start $t_0$ sind zun\"achst nur die konstanten Terme $q_{i,0} = x_{i,0}$ bekannt. Um alle Polynome vom Grad $p - 1$ bis zur vollen Ordnung aufzubauen, startet man mit $\qpoly{i}^{(0)} = [x_{i,0}, 0, \dots, 0]$ und durchl\"auft genau $p$ Iterationen: (1) Sch\"atze $\statevec{r} \leftarrow \texttt{\_rhs\_taylor}(\qpoly{})$, (2) integriere $\xpoly{i}$ gem\"a{\ss} \glref{eq:II_7_state_taylor}, (3) \"ubertrage die h\"oheren Koeffizienten $\qpoly{i}[1:p-1] \leftarrow \xpoly{i}[1:p-1]$. Nach diesen $p$ Schritten liegen alle Terme bis Grad $p - 1$ fest, und eine abschlie{\ss}ende Auswertung von \texttt{\_rhs\_taylor} erzeugt das vollst\"andige $\xpoly{}$-Polynom bis Grad $p$.
+  \item \textbf{Nichtlineare Handprobe an $\tdot{x} = -x^2$, $x(0) = 1$ mit \texttt{QSS3}:} Startet man mit $q^{(0)}(s) = 1$, so ergibt Iteration~1 $f(q^{(0)}) = -1 \implies x^{(0)}(s) = 1 - s$, also $q^{(1)}(s) = 1 - s$. Iteration~2 liefert $f(q^{(1)}) = -(1 - s)^2 = -1 + 2s - s^2 \implies q^{(2)}(s) = 1 - s + s^2$. Iteration~3 erzeugt $f(q^{(2)}) = -(1 - s + s^2)^2 = -1 + 2s - 3s^2 + \dots \implies x(s) = 1 - s + s^2 - s^3$ (exakter Fixpunkt nach $p = 3$ Schritten!). Im ersten Segment gilt somit $x(s) - q(s) = -s^3$, was bei $\dq = 0{,}01$ den ersten Termin $s_* = 0{,}01^{1/3} \approx 0{,}215443\,\unit{s}$ liefert (Lauf auf $[0, 1\unit{s}]$: nur $4$ Ereignisse, Endfehler $1{,}546\cdot 10^{-4}$ gegen $1/(1+1)=0{,}5$).
+\end{itemize}
 
 Im sogenannten \emph{Gruppen-QSS} (implementiert in C++20 in \texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak gruppen\_qss34.cpp} f\"ur die 2D-Wirbeltransportgleichung) werden alle Komponenten eines eng gekoppelten Feldes zu einer Gruppe zusammengefasst: Anstatt $65\,025$ Einzelkalender zu pflegen, erneuert die Gruppe alle Polynome gemeinsam, sobald die schnellste Komponente das Quantum erreicht, d.\,h.\ $s = (\dq / \norm{a_p}_\infty)^{1/p}$. Dies vermeidet inkonsistente Asynchronit\"at bei globalen elliptischen Kopplungen (wie dem Poisson-L\"oser), opfert daf\"ur aber die komponentenweise Ersparnis bei lokal ruhenden Zellen.
 
@@ -243,10 +265,15 @@ Im sogenannten \emph{Gruppen-QSS} (implementiert in C++20 in \texttt{argesim\_be
 \label{sec:II_7_geometrie}
 % =============================================================================
 
-\bookfigure[0.96]{../../figures/band2/fig_II_07_qss_order_hysteresis.pdf}{Verhalten der expliziten QSS-Ordnungen und Notwendigkeit der Hysterese. \textbf{A:}~Integration des skalaren Abklingmodells $\tdot{y}=-y$, $y(0)=1$ auf $[0, 3\,\unit{s}]$ mit $\dq = 0{,}08$: Mit steigender Ordnung von \texttt{QSS1} bis \texttt{QSS4} sinkt die Ereigniszahl von $13$ auf $1$ bei gleichzeitig h\"oherer Genauigkeit. \textbf{B:}~Hysterese-Band $\pm\dq$ ($\dq = 0{,}25$, $a = 4\,\unit{s}^{-1}$): \texttt{QSS1} bleibt beschr\"ankt und schwingt mit Periode $T \ge 4/a = 1{,}00\,\unit{s}$, w\"ahrend speicherloses \texttt{CQSS1} beim Erreichen von $x=0$ in einen Nullzeit-Zyklus l\"auft und kontrolliert abbricht.}{fig:II_07}
+\abbref{fig:II_07} verdeutlicht die geometrischen Kernph\"anomene direkt anhand ausf\"uhrbarer Solverl\"aufe aus \texttt{qss.py} und \texttt{advanced\_qss.py} (erg\"anzt durch \abbref{fig:II_07_poly_v11} und \abbref{fig:II_07b_coupled_v11}). In Teilbild~A von \abbref{fig:II_07} folgt \texttt{QSS1} der Exponentialkurve mit einer st\"uckweise linearen S\"agezahn-Trajektorie ($12$~akzeptierte Ereignisse), da $\qstate{}$ jeweils konstant bleibt; \texttt{QSS2} schmiegt sich mit $4$~Ereignissen quadratisch an, \texttt{QSS3} ben\"otigt $5$~Ereignisse, und \texttt{QSS4} akzeptiert auf $[0, 3\,\unit{s}]$ genau $4$~Ereignisse (mit abschlie{\ss}endem Restsegment bis $t = 3\,\unit{s}$) bei kleinem Maximalfehler ($0{,}0157 < \dq = 0{,}08$). Teilbild~B illustriert \satzref{satz:II_7_hysterese_4a}: Sobald die ged\"ampfte Bahn in das Band $[-\dq, +\dq]$ eintritt, pendelt \texttt{QSS1} stabil mit $8$~Ereignissen und Periode $25/24\,\unit{s} \approx 1{,}042\,\unit{s}$ ($\ge 4/a = 1{,}00\,\unit{s}$), w\"ahrend das hysteresefreie \texttt{CQSS1} die Teiltrajektorie bis $t = 53/75\,\unit{s}$ ($2$~akzeptierte Ereignisse) verfolgt, am Nullpunkt an der Zellgrenze wechselseitig hin- und herspringt und von unserer Zykluserkennung sauber abgefangen wird.
 
-\abbref{fig:II_07} verdeutlicht beide geometrischen Kernph\"anomene direkt anhand ausf\"uhrbarer Solverl\"aufe aus \texttt{qss.py} und \texttt{advanced\_qss.py}. In Teilbild~A folgt \texttt{QSS1} der Exponentialkurve mit einer st\"uckweise linearen S\"agezahn-Trajektorie, da $\qstate{}$ jeweils konstant bleibt; \texttt{QSS2} schmiegt sich quadratisch an, und \texttt{QSS4} durchl\"auft bei $\dq = 0{,}08$ das gesamte Drei-Sekunden-Intervall mit einer einzigen kubischen Meldung bei maximalem Fehler deutlich unterhalb des Quantums. Teilbild~B illustriert \satzref{satz:II_7_hysterese_4a}: Sobald die ged\"ampfte Bahn in das Band $[-\dq, +\dq]$ eintritt, pendelt \texttt{QSS1} stabil mit der Periode $4/a = 1{,}00\,\unit{s}$, w\"ahrend das hysteresefreie \texttt{CQSS1} am Nullpunkt an der Zellgrenze wechselseitig hin- und herspringt und von unserer Zykluserkennung sauber abgefangen wird.
+\bookfigure[0.86]{../../figures/band2/fig_II_07_qss1_4_polynomial_segments_v11.pdf}{Polynomsegmente und Ereignisabst\"ande der expliziten Quantisierungsordnungen \texttt{QSS1}--\texttt{QSS4} (\glref{eq:II_7_qss1_next}, \glref{eq:II_7_poly_segment}). \textbf{A:}~\texttt{QSS1}-Zustand $x(t)$ vs.\ st\"uckweise konstante Meldung $q(t)$. \textbf{B:}~\texttt{QSS1}--\texttt{QSS4}-Fehlerpolynom $(t/t_1)^p$. \textbf{C:}~Wachsende Ereignisabst\"ande $\Delta t_k = \dq / \abs{q_k}$ entlang des Abklingens.}{fig:II_07_poly_v11}
 
+\bookfigure[0.86]{../../figures/band2/fig_II_07b_qss_coupled_cells_v11.pdf}{Gekoppeltes QSS-Zellennetz (\bspref{bsp:II_7_hand}, \bspref{bsp:II_7_coupled_qss1_calendar}). \textbf{A:}~\texttt{CQSS1} vs.\ \texttt{BQSS1} auf $\tdot{y}=-y$. \textbf{B:}~Externe Umplanung einer bereits vorgemerkten Quantenprognose. \textbf{C:}~Gekoppelter 2-Zustands-Kalender mit Versionierung und Lazy Cancellation.}{fig:II_07b_coupled_v11}
+
+\bookfigure[0.90]{../../figures/band2/fig_II_07_qss_order_hysteresis.pdf}{Verhalten der expliziten QSS-Ordnungen und Notwendigkeit der Hysterese. \textbf{A:}~Integration des skalaren Abklingmodells $\tdot{y}=-y$, $y(0)=1$ auf $[0, 3\,\unit{s}]$ mit $\dq = 0{,}08$: Die Zahl akzeptierter Ereignisse sinkt von $12$ (\texttt{QSS1}, $13$~RHS) \"uber $4$ (\texttt{QSS2}, $15$~RHS) und $5$ (\texttt{QSS3}, $45$~RHS) auf $4$ (\texttt{QSS4}, $63$~RHS) bei abnehmendem Maximalfehler. \textbf{B:}~Hysterese-Band $\pm\dq$ ($\dq = 0{,}25$, $a = 4\,\unit{s}^{-1}$): \texttt{QSS1} bleibt mit $8$~akzeptierten Ereignissen beschr\"ankt und schwingt mit Periode $25/24\,\unit{s} \approx 1{,}042\,\unit{s}$ ($\ge 4/a = 1{,}00\,\unit{s}$), w\"ahrend speicherloses \texttt{CQSS1} nach $2$~akzeptierten Ereignissen bis $t = 53/75\,\unit{s} \approx 0{,}707\,\unit{s}$ am Nulldurchgang $x=0$ in einen Nullzeit-Zyklus l\"auft und kontrolliert abbricht.}{fig:II_07}
+
+\FloatBarrier
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele von Hand}
 \label{sec:II_7_beispiele}
@@ -273,6 +300,27 @@ Dort betragen $q(s_*) \approx 0{,}292893$ und $x(s_*) = q(s_*) + 0{,}25 \approx 
 Starte bei $x(0) = q(0) = 1$ mit $\dq = 1/2$ und anf\"anglicher Rate $v_0 = -1\,\unit{s}^{-1}$. Der Kalender erh\"alt den Eintrag $(t = 1/2\,\unit{s},\, i,\, \mathrm{ver} = 1)$. Bei $t_{\mathrm{ext}} = 1/4\,\unit{s}$ trifft eine Nachbarmeldung ein und halbiert die Steigung auf $v_1 = -1/2\,\unit{s}^{-1}$. Zuerst wird mit der alten Steigung bis $1/4\,\unit{s}$ integriert: $x(1/4) = 1 - 1\cdot\frac{1}{4} = \frac{3}{4}$, w\"ahrend $q = 1$ bleibt. Bis zur unteren Schwelle $q - \dq = 1/2$ fehlt noch $\frac{3}{4} - \frac{1}{2} = \frac{1}{4}$. Mit der neuen Rate $-1/2\,\unit{s}^{-1}$ betr\"agt die Restzeit $\frac{1/4}{1/2} = \frac{1}{2}\,\unit{s}$, sodass der neue Termin bei $t = \frac{1}{4} + \frac{1}{2} = \frac{3}{4}\,\unit{s}$ mit Version~$2$ eingetragen wird. Erreicht der Kalender sp\"ater $(1/2,\, i,\, 1)$, verwirft er ihn anhand von $\mathrm{ver}=1 \neq 2$.
 \end{rechenbeispiel}
 
+\begin{rechenbeispiel}[Gekoppelter Zwei-Zustands-QSS1-Durchlauf\\mit Ereigniskalender]
+\label{bsp:II_7_coupled_qss1_calendar}
+Wir l\"osen das gekoppelte Zweizustandssystem $\tdot{x}_1 = -x_1$, $\tdot{x}_2 = x_1 - 2x_2$ ab $\statevec{x}(0) = \statevec{q}(0) = (1, 0)\transpose$ mit Quantum $\dq = 1/4$ vollst\"andig von Hand und verfolgen dabei nach jedem Schritt sowohl alle Zustandspolynome als auch den gesamten versionierten Ereigniskalender (einschlie{\ss}lich veralteter Eintr\"age via Lazy Cancellation):
+\begin{itemize}
+  \item \textbf{Initialisierung ($t = 0$, $\mathrm{ver} = (1, 1)$):} Mit $\statevec{q} = (1, 0)\transpose$ lauten die Steigungen $v_1 = -1$ und $v_2 = +1$. Beide Komponenten planen $\Delta t_1 = \frac{1/4}{1} = \frac{1}{4}$ bzw.\ $\Delta t_2 = \frac{1/4}{1} = \frac{1}{4}$.\\
+  \emph{Kalender:} $\{(1/4, x_1, v_1),\; (1/4, x_2, v_1)\}$ (beide aktiv).
+  \item \textbf{Schritt 1 ($t = 1/4$, gleichzeitig $I = \{x_1, x_2\}$):} Fortschreiben bis $t=1/4$ liefert $\statevec{x} = (3/4, 1/4)\transpose$; da beide f\"allig sind, aktualisieren beide gleichzeitig auf $\statevec{q} = (3/4, 1/4)\transpose$. Die neuen Steigungen lauten $v_1 = -3/4$ und $v_2 = 3/4 - 2(1/4) = +1/4$. Neuplanung mit $\mathrm{ver} = (2, 2)$ ergibt $t_1^{\mathrm{next}} = \frac{1}{4} + \frac{1/4}{3/4} = \frac{7}{12}$ und $t_2^{\mathrm{next}} = \frac{1}{4} + \frac{1/4}{1/4} = \frac{5}{4}$.\\
+  \emph{Kalender:} $\{(7/12, x_1, v_2),\; (5/4, x_2, v_2)\}$ (beide aktiv).
+  \item \textbf{Schritt 2 ($t = 7/12$, nur $I = \{x_1\}$, $\Delta t = 1/3$):} Zuerst werden beide Zust\"ande fortgeschrieben: $x_1 = \frac{3}{4} - \frac{3}{4}\cdot\frac{1}{3} = \frac{1}{2}$, $x_2 = \frac{1}{4} + \frac{1}{4}\cdot\frac{1}{3} = \frac{1}{3}$. Nur $x_1$ meldet $q_1 \leftarrow \frac{1}{2}$, w\"ahrend $q_2 = \frac{1}{4}$ unver\"andert bleibt. Neue Steigungen: $v_1 = -\frac{1}{2}$, $v_2 = \frac{1}{2} - 2\cdot\frac{1}{4} = 0$! Wegen $v_2 = 0$ gilt $t_2^{\mathrm{next}} = +\infty$, w\"ahrend $t_1^{\mathrm{next}} = \frac{7}{12} + \frac{1/4}{1/2} = \frac{13}{12}$ ist; die Versionen steigen auf $\mathrm{ver} = (3, 3)$.\\
+  \emph{Kalender:} $\{(13/12, x_1, v_3\text{ [aktiv]}),\; (5/4, x_2, v_2\text{ [veraltet!]})\}$.
+  \item \textbf{Schritt 3 ($t = 13/12$, nur $I = \{x_1\}$, $\Delta t = 1/2$):} Fortschreiben ergibt $x_1 = \frac{1}{2} - \frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4}$, $x_2 = \frac{1}{3} + 0 = \frac{1}{3}$. $x_1$ meldet $q_1 \leftarrow \frac{1}{4}$ ($q_2 = \frac{1}{4}$). Neue Steigungen: $v_1 = -\frac{1}{4}$, $v_2 = \frac{1}{4} - \frac{1}{2} = -\frac{1}{4}$. Jetzt bewegt sich $x_2$ abw\"arts auf $q_2 - \dq = 0$ zu: Restabstand $\frac{1}{3} - 0 = \frac{1}{3}$, also $t_2^{\mathrm{next}} = \frac{13}{12} + \frac{1/3}{1/4} = \frac{29}{12}$; f\"ur $x_1$ folgt $t_1^{\mathrm{next}} = \frac{13}{12} + 1 = \frac{25}{12}$, mit $\mathrm{ver} = (4, 4)$.\\
+  \emph{Kalender:} $\{(5/4, x_2, v_2\text{ [veraltet]}),\; (25/12, x_1, v_4\text{ [aktiv]}),\; (29/12, x_2, v_4\text{ [aktiv]})\}$.
+  \item \textbf{Schritt 4 (Kalenderpr\"ufung bei $t = 5/4$):} Der Heap liefert $(5/4, x_2, v_2)$, doch $\mathrm{ver}_2 = 4 \neq 2$: Der veraltete Eintrag wird ohne Zustands- oder Zeitfortschritt direkt verworfen!\\
+  \emph{Kalender danach:} $\{(25/12, x_1, v_4\text{ [aktiv]}),\; (29/12, x_2, v_4\text{ [aktiv]})\}$.
+  \item \textbf{Schritt 5 ($t = 25/12$, $I = \{x_1\}$, $\Delta t = 1$):} $x_1 = 0$, $x_2 = \frac{1}{3} - \frac{1}{4} = \frac{1}{12}$, Meldung $q_1 \leftarrow 0$. Neue Steigungen $v_1 = 0$, $v_2 = 0 - \frac{1}{2} = -\frac{1}{2}$: $x_2$ plant neu auf $t_2^{\mathrm{next}} = \frac{25}{12} + \frac{1/12}{1/2} = \frac{9}{4}$ mit $\mathrm{ver} = (5, 5)$ (konsistente Fortschreibung beider beteiligten Komponenten gem\"a{\ss} der gezeigten Konvention, auch bei zuvor unendlichem Termin).\\
+  \emph{Kalender danach:} $\{(9/4, x_2, v_5\text{ [aktiv]}),\; (29/12, x_2, v_4\text{ [veraltet]})\}$.
+  \item \textbf{Schritt 6 ($t = 9/4$, $I = \{x_2\}$, $\Delta t = 1/6$):} $x_2$ erreicht $0$, meldet $q_2 \leftarrow 0$: Nun gelten $\statevec{x} = \statevec{q} = (0, 0)\transpose$ und $\statevec{v} = (0, 0)\transpose$; bei $29/12$ wird der letzte veraltete Eintrag $(29/12, x_2, v_4)$ verworfen (\emph{Kalender danach:} $\varnothing$), und das System ruht exakt im Gleichgewicht!
+\end{itemize}
+Die gekoppelte Referenzfunktion \texttt{qss1} in \texttt{argesim\_benchmarks.solvers.qss} durchl\"auft genau diese Zustandsfolge $(1, 0) \to (0{,}75;\, 0{,}25) \to (0{,}5;\, 0{,}333333) \to (0{,}25;\, 0{,}333333) \to (0;\, 0{,}083333) \to (0, 0)$ an denselben Zeitpunkten.
+\end{rechenbeispiel}
+
 \begin{rechenbeispiel}[Gekoppelte Fehlerschranke~\eqref{eq:II_7_err_vector} und Versionierung]
 \label{bsp:II_7_matrix}
 F\"ur das gekoppelte ged\"ampfte System $\tdot{\statevec{y}} = \mat{A}\statevec{y}$ mit
@@ -284,7 +332,7 @@ lautet die exakte L\"osung $y_1(t) = \mathrm{e}^{-t}$, $y_2(t) = \mathrm{e}^{-t}
 \[
   \mathrm{e}^{\mat{A}t} = \begin{pmatrix} \mathrm{e}^{-t} & 0 \\ \mathrm{e}^{-t} - \mathrm{e}^{-2t} & \mathrm{e}^{-2t} \end{pmatrix}.
 \]
-Da alle Eintr\"age f\"ur $t \ge 0$ nichtnegativ sind und beide Zeilensummen exakt $\mathrm{e}^{-t} + 0 = \mathrm{e}^{-t}$ bzw.\ $(\mathrm{e}^{-t}-\mathrm{e}^{-2t})+\mathrm{e}^{-2t} = \mathrm{e}^{-t}$ betragen, gilt f\"ur die induzierte Maximumsnorm exakt $\normt{\mathrm{e}^{\mat{A}t}}{\infty} = \mathrm{e}^{-t}$, also $M = 1$ und $\gamma = 1$. Mit $\normt{\mat{A}}{\infty} = \max(\abs{-1}+0,\; \abs{1}+\abs{-2}) = 3$ liefert \satzref{satz:II_7_global_error} die strenge Schranke $\normt{\statevec{e}(t)}{\infty} \le 3\dq(1 - \mathrm{e}^{-t})$. F\"ur $\dq = 1/16$ auf $t \in [0, 2\,\unit{s}]$ ergibt sich maximal $\frac{3}{16}(1 - \mathrm{e}^{-2}) \approx 0{,}1621$, und der ereignisgesteuerte Kalender z\"ahlt bei $19$ aktiven Zeitpunkten genau $10$ veraltete, erfolgreich verworfene Prognosen.
+Da alle Eintr\"age f\"ur $t \ge 0$ nichtnegativ sind und beide Zeilensummen exakt $\mathrm{e}^{-t} + 0 = \mathrm{e}^{-t}$ bzw.\ $(\mathrm{e}^{-t}-\mathrm{e}^{-2t})+\mathrm{e}^{-2t} = \mathrm{e}^{-t}$ betragen, gilt f\"ur die induzierte Maximumsnorm exakt $\normt{\mathrm{e}^{\mat{A}t}}{\infty} = \mathrm{e}^{-t}$, also $M = 1$ und $\gamma = 1$. Mit $\normt{\mat{A}}{\infty} = \max(\abs{-1}+0,\; \abs{1}+\abs{-2}) = 3$ liefert \satzref{satz:II_7_global_error} die strenge Schranke $\normt{\statevec{e}(t)}{\infty} \le 3\dq(1 - \mathrm{e}^{-t})$. F\"ur $\dq = 1/16$ auf $t \in [0, 2\,\unit{s}]$ ergibt sich maximal $\frac{3}{16}(1 - \mathrm{e}^{-2}) \approx 0{,}1621$, und eine explizit versionierte Kalender-Protokollierung z\"ahlt bei $19$ aktiven Zeitpunkten genau $10$ veraltete, erfolgreich verworfene Prognosen.
 \end{rechenbeispiel}
 
 % =============================================================================
@@ -303,13 +351,14 @@ Da alle Eintr\"age f\"ur $t \ge 0$ nichtnegativ sind und beide Zeilensummen exak
 \end{enumerate}
 \end{algorithmus}
 
-Das folgende Python-Listing demonstriert die Referenzimplementierungen \texttt{qss1} bis \texttt{qss4} sowie die relative Quantisierung aus \texttt{argesim\_benchmarks.solvers} direkt an einem gekoppelten Abkling- und Oszillatorproblem.
+Das folgende Python-Listing demonstriert die Referenzimplementierungen \texttt{qss1} bis \texttt{qss4} sowie die relative Quantisierung aus \texttt{argesim\_benchmarks.solvers} sowohl am normierten skalaren Abklingmodell als auch an einem gekoppelten Abkling- und Oszillatorproblem.
 
 \begin{lstlisting}[language=Python,caption={Vergleich von \texttt{qss1}--\texttt{qss4} und \texttt{relative\_quantum} in \texttt{argesim\_benchmarks.solvers}.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import qss1, qss2, qss3, qss4
 
+# 1. Skalares Abklingen (Basis fuer Labor-Tabelle II.7)
 prob = InitialValueProblem(
     lambda _t, x: (-x[0],), 0.0, (1.0,), 1.0, autonomous=True
 )
@@ -320,7 +369,17 @@ for name, solver in (("qss1", qss1), ("qss2", qss2), ("qss3", qss3), ("qss4", qs
     print(f"{name}: events={res.stats.accepted_steps:3d}, "
           f"rhs={res.stats.rhs_evaluations:3d}, err={err:.3e}")
 
-# Logarithmische Quantisierung bei grossem Dynamikbereich (100 -> 0.03)
+# 2. Gekoppeltes Abkling- und Oszillatorproblem (dx0=-x0, dx1=x2, dx2=-4*x1-0.5*x2+x0)
+coupled = InitialValueProblem(
+    lambda _t, x: (-x[0], x[2], -4.0 * x[1] - 0.5 * x[2] + x[0]),
+    0.0, (1.0, 0.0, 0.0), 2.0, autonomous=True,
+)
+for name, solver in (("qss1", qss1), ("qss2", qss2), ("qss3", qss3), ("qss4", qss4)):
+    res_c = solver(coupled, quantum=0.005)
+    print(f"coupled-{name}: events={res_c.stats.accepted_steps:3d}, "
+          f"rhs={res_c.stats.rhs_evaluations:3d}, x={tuple(round(v, 5) for v in res_c.final_state)}")
+
+# 3. Logarithmische Quantisierung bei grossem Dynamikbereich (100 -> 0.03)
 decay = InitialValueProblem(lambda _t, x: (-x[0],), 0.0, (100.0,), 8.0, autonomous=True)
 res_log = qss2(decay, quantum=0.001, relative_quantum=0.001)
 print(f"qss2-log events={res_log.stats.accepted_steps}, "
@@ -333,7 +392,7 @@ print(f"qss2-log events={res_log.stats.accepted_steps}, "
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: Ordnungskonvergenz, 1D-Diffusion und CP2-Anlauf]
-Die reproduzierbaren Verifikationsexperimente aus \texttt{labs/qss\_pruefung/} und \texttt{docs/quality/grand\_revision/traceability/data/m3\_perf\_scaling\_study.json} belegen sowohl das Ordnungsverhalten als auch den Strukturunterschied zwischen skalaren und gekoppelten Systemen:
+Die reproduzierbaren Verifikationsexperimente aus \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/}, die studentischen Mini-Experimente \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me07\_qss\_event\_sequences}/} und \texttt{\mbox{me08\_quantization\_accuracy}/} sowie \texttt{\mbox{docs}/\allowbreak\mbox{quality}/\allowbreak\mbox{grand\_revision}/\allowbreak\mbox{traceability}/\allowbreak\mbox{data}/\allowbreak\mbox{m3\_perf\_scaling\_study.json}} belegen sowohl das Ordnungsverhalten als auch den Strukturunterschied zwischen skalaren und gekoppelten Systemen:
 
 \textbf{1. Skalares Abklingen ($\tdot{y} = -y$, $y(0) = 1$, $T = 1\,\unit{s}$, $\dq = 0{,}002$):}
 \begin{center}
@@ -348,25 +407,95 @@ Die reproduzierbaren Verifikationsexperimente aus \texttt{labs/qss\_pruefung/} u
   \bottomrule
 \end{tabular}
 \end{center}
-Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\_benchmarks.solvers} (tangentiale Nachf\"uhrung $\qpoly{}=\xpoly{}[0:p]$ in \texttt{advanced\_qss.py}; die didaktische analytische Taylor-Variante \texttt{scalar\_order} in \texttt{labs/\allowbreak core\_bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak qss\_devs.py} setzt dagegen am Ereignis auf $-x(t)$ zur\"uck und liefert $\scinum{2{,}992}{-4}$ bzw.\ $\scinum{2{,}941}{-4}$).
+Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\_benchmarks.solvers} (tangentiale Nachf\"uhrung $\qpoly{}=\xpoly{}[0:p]$ in \texttt{\mbox{advanced\_qss.py}}; die didaktische analytische Taylor-Variante \texttt{\mbox{scalar\_order}} in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{qss\_devs.py}} setzt dagegen am Ereignis auf $-x(t)$ zur\"uck und liefert $\scinum{2{,}992}{-4}$ bzw.\ $\scinum{2{,}941}{-4}$).
 
 \textbf{2. Gekoppelte 1D-W\"armeleitung (M3-Studie, $N_{\mathrm{int}} = 20$ Innenknoten, $\tend = 0{,}25\,\unit{s}$, $\alpha = 1$):}
 \begin{center}
-\begin{tabular}{@{}lrrrr@{}}
+{\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
   \toprule
-  \textbf{Solver} & \textbf{Ereignisse / Schritte} & \textbf{RHS-Aufrufe} & \textbf{Rel.\ $L^2$-Fehler} & \textbf{Laufzeit [$\unit{ms}$]} \\
+  \textbf{Solver} & \textbf{Ereign./Schr.} & \textbf{RHS-Aufrufe} & \textbf{Rel.\ $L^2$-Fehler} & \textbf{Zeit [$\unit{ms}$]} \\
   \midrule
   \texttt{rk45} (Referenz) & $3$    & $19$  & $\scinum{2{,}299}{-4}$ & $0{,}821$ \\
   \texttt{qss1}            & $1536$ & $769$ & $\scinum{2{,}614}{-4}$ & $28{,}03$ \\
   \texttt{qss2}            & $78$   & $237$ & $\scinum{3{,}512}{-4}$ & $14{,}69$ \\
   \texttt{qss3}            & $0$    & $20$  & $\scinum{2{,}194}{-4}$ & $2{,}35$  \\
   \bottomrule
-\end{tabular}
+\end{tabularx}}
 \end{center}
 Auf diesem schwach ged\"ampften, glatten Diffusionsgitter durchl\"auft \texttt{qss3} das gesamte Intervall $[0;\, 0{,}25\,\unit{s}]$ mit seinem durch Bootstrap aufgebauten kubischen Segment ohne ein einziges Zwischenereignis (\texttt{accepted\_steps = 0}) und erzielt dabei einen kleineren Fehler als \texttt{qss1} nach $1536$ Meldungen. Zugleich zeigt der Vergleich mit \texttt{rk45}, dass der dichte Python-Referenzsolver (\texttt{qss.py}/\texttt{advanced\_qss.py}) bei globaler RHS-Auswertung f\"ur rein dichte oder stark gekoppelte Systeme deutlich teurer als ein klassischer adaptiver RK-Integrator sein kann.
 
 \textbf{3. Gegenprobe am CP2-Vollgitter ($257 \times 257$, $65\,025$ innere Wirbelst\"arken):} Im $240\,\unit{s}$-Lauf erreichen die korrigierten \texttt{QSS3}/\texttt{QSS4}-Einzelkalender mit $141$ bzw.\ $114$ Segmenten $t^* = 0{,}000895183$ bzw.\ $0{,}00185089$ bei maximalen Feldfehlern von $0{,}01775\,\%$ bzw.\ $0{,}01323\,\%$ gegen DOP853 --- und illustrieren damit zugleich, dass bei globaler Poisson-Kopplung ein einzelner Bandkontakt alle $65\,025$ Nachbarn neu planen l\"asst.
 \end{laborbox}
+
+% -----------------------------------------------------------------------------
+\needspace{7\baselineskip}
+\subsection{Leitbeispiele unter QSS2/QSS3: Vektor-QSS bei CP2, Feder-Masse-D\"ampfer und RLC-Schwingkreis C21}
+\label{subsec:II_7_leitbeispiele_qss}
+% -----------------------------------------------------------------------------
+
+Die drei folgenden Leitbeispiel-Befunde machen die strukturelle Grenze zwischen skalarem QSS, gruppierter Vektorquantisierung und Schaltsteifigkeit konkret messbar:
+
+\begin{itemize}
+  \item \textbf{Kavit\"atsstr\"omung CP2 und Vektor-QSS (\texttt{gruppen\_qss34.cpp}):} Bei der Gleichung f\"ur den 2D-Wirbeltransport (CP2, Leitbeispiel~8; vergleichend zur D2Q9-LBM-Str\"omungsreferenz nach Ghia im \volref[Kap.~III.5]{III}{ch:III_5}) f\"uhrt jede lokale Rand- oder Wirbel\"anderung \"uber den globalen Poisson-L\"oser zu $65\,025$ abh\"angigen Nachbarn. Erst eine Vektor-Zustands\-gruppierung in \texttt{gruppen\_qss34.cpp} b\"undelt zusammenge\-h\"orige Gitterbl\"ocke, vermeidet das $65\,025$-fache Neuplanen und erzielt einen relativen Fehler von $0{,}000391\,\%$ gegen DOP853.
+  \item \textbf{Ged\"ampfter Feder-Masse-D\"ampfer (Leitbeispiel~1, \texttt{LB-01}):} Am harmonischen Oszillator mit den Nominalparametern aus Band~I ($m=2{,}0\,\unit{kg}$, $c=1{,}5\,\unit{N\,s/m}$, $k=8{,}0\,\unit{N/m}$, $\omega_0 = 2\,\unit{rad/s}$, $\zeta = 0{,}1875$, Start $(q_0, v_0) = (0{,}25\,\unit{m},\; -0{,}50\,\unit{m/s})$ auf $[0, 5\,\unit{s}]$ mit $\dq = (0{,}005\,\unit{m},\; 0{,}01\,\unit{m/s})$) ben\"otigt \texttt{qss1} bereits $388$ Meldungen (Endfehler $\abs{q(5) - q_{\mathrm{ex}}(5)} = 4{,}871\cdot 10^{-3}\,\unit{m}$), w\"ahrend \texttt{qss2} mit $51$ Ereignissen ($8{,}455\cdot 10^{-3}\,\unit{m}$) und \texttt{qss3} mit nur $22$ Ereignissen auf einen Endfehler von $3{,}665\cdot 10^{-5}\,\unit{m}$ sinkt. W\"ahrend \texttt{QSS1} ohne D\"ampfung bekannterma{\ss}en Zyklen zeigt, bildet \texttt{QSS3} die Abklingh\"ulle glatt ab, verlangt aber eine physikalisch ausgewogene Quantenwahl zwischen Lage $q$ und Geschwindigkeit $v$.
+  \item \textbf{RLC-Schwingkreis mit Shockley-Diode C21 (Leitbeispiel~2):} Im nichtlinearen RLC-Schwingkreis nach den Kirchhoff-Maschenregeln treibt die exponentielle Kennlinie der Shockley-Diode den Strom $i_L$ und die Diodenspannung $u_D$ an den Schaltkanten rapide auseinander.
+  Reine explizite QSS2/QSS3-Quantisierung ohne implizite Behandlung ger\"at im steilen Durchlassbereich der Diode wegen der gro{\ss}en Jacobi-Eigenwerte des RLC-Kreises in hochfrequente Quanten-Oszillationen --- ein direkter \"Ubergang zu den linear-impliziten LIQSS-Verfahren des \kapref{ch:II_8}.
+\end{itemize}
+
+\subsection{Asynchrone Quantisierung vs.\ Zeitschrittverfahren am Kranmodell C13}
+\label{subsec:II_7_c13_qss_vergleich}
+
+Die 456-Konfigurationen-Vergleichsmatrix (\volref[Kapitel~III.12]{III}{sec:III_12_synthese}, \texttt{docs/\allowbreak evidence/\allowbreak qss-\allowbreak extension.csv}) deckt beim Br\"uckenkran ARGESIM~C13 auf $[0, 15\unit{s}]$ ($f_{c,\mathrm{soll}} = 160\unit{N}$, Lastpuls $f_d = -800\unit{N}$ auf $[4, 7]\unit{s}$) ein markantes Negativresultat auf: Nur $2$ von $57$ L\"aufen bestehen das Toleranzbudget --- ausschlie{\ss}lich die zeitschrittbasierten Verfahren \texttt{rk4} und \texttt{rk45}. S\"amtliche $54$ QSS-Konfigurationen scheitern ($0/24$ in der Gruppe aus \texttt{qss1}--\texttt{qss4}, \texttt{cqss1} und \texttt{liqss1}--\texttt{liqss3} sowie $0/54$ \"uber alle $18$ QSS-Varianten bei den Quantenfaktoren $0{,}005$, $0{,}001$ und $0{,}0002$). Drei gekoppelte Mechanismen erkl\"aren dieses Versagen:
+
+\begin{enumerate}
+  \item \textbf{Schwach ged\"ampfte Pendelmode und fehlende Fehlerd\"ampfung:} Die linearisierte $5$-Zustands-Matrix $\mat{A}_c$ besitzt einen Null-Eigenwert $\lambda_1 = 0$ (Translationsinvarianz von $x_c$), eine langsame Schienend\"ampfung $\lambda_2 = -0{,}004555\unit{s^{-1}}$, den Antriebspol $\lambda_5 = -4{,}0\unit{s^{-1}}$ sowie das extrem schwach ged\"ampfte ($d_l = 0{,}001\unit{kg/s}$) Schwingungspaar $\lambda_{3,4} = -0{,}022728 \pm 4{,}645565\,\mathrm{i}\unit{s^{-1}}$ mit unged\"ampfter Eigenfrequenz und Schwingungsdauer
+  \begin{equation}
+    \angfreq_{\mathrm{sway}} = \sqrt{\frac{g}{r}\left(1 + \frac{m_l}{m_c}\right)}
+    = \sqrt{\frac{9{,}81}{5{,}0}\cdot 11} \approx 4{,}6456\unit{rad/s},
+    \qquad
+    T_{\mathrm{sway}} = \frac{2\pi}{\angfreq_{\mathrm{sway}}} \approx 1{,}3525\unit{s}
+    \label{eq:II_7_c13_sway}
+  \end{equation}
+  (D\"ampfungsgrad $\zeta \approx 0{,}00489$). Damit verletzt C13 die Voraussetzung $\gamma > 0$ aus \satzref{satz:II_7_global_error}: Quantisierungsabweichungen $\statevec{\delta}(t)$ klingen auf der freien Katze ($\lambda_1 = 0$) gar nicht und in der Pendelmode kaum ab, w\"ahrend der Kopplungsfaktor $g m_l/m_c = 98{,}1\unit{m/s^2}$ in $\tddot{x}_c$ jeden Quantisierungssprung von $\alpha$ knapp verhundertfacht.
+  \item \textbf{Asynchrones Quantisierungs-Chattering statt Phasenkopplung:} In \texttt{qss1}--\texttt{qss3} aktualisieren $(x_c, \dot{x}_c, \alpha, \dot{\alpha})$ ihre Polynome zu unterschiedlichen Zeitpunkten. Jede Meldung zwingt alle gekoppelten Nachbarn zur Ursprungsverschiebung~\eqref{eq:II_7_shift} und Wurzelneuberechnung, erzeugt an Umkehrpunkten Phasen- und Energiedrift und treibt \texttt{qss1} ($\dq_{\mathrm{fac}} = 0{,}0002$) in das Ereignislimit bzw.\ hystereseloses \texttt{cqss1} sofort in einen Nullzeit-Zyklus.
+  \item \textbf{St\"uckweise Zeit- und ZOH-Ereignisse:} Die Pulskanten bei $t = 4{,}0\unit{s}$ und $7{,}0\unit{s}$ (bzw.\ das $0{,}1\unit{s}$-ZOH-Raster in Task~B/C) starten alle Komponenten synchron neu; weil ohnehin alle mechanischen Zust\"ande schwingen, verpufft jede asynchrone Einsparung.
+\end{enumerate}
+
+Zur unabh\"angigen Verifikation dient neben der exakten Matrixexponential-Referenz (\texttt{expm} auf $[0,4]$, $[4,7]$, $[7,15]\unit{s}$) die analytische Kraftsto{\ss}-Bilanz. F\"ur den Lastpuls $f_d = -800\unit{N}$ auf $[4, 7]\unit{s}$ gilt exakt
+\begin{equation}
+  \begin{aligned}
+    \int_0^{15\unit{s}} f_d(t)\dd t &= (-800\unit{N})\cdot(7 - 4)\unit{s} = -2400\unit{N\cdot s}, \\
+    \int_0^{15\unit{s}} f_c(t)\dd t &= 160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) = 2360\unit{N\cdot s}.
+  \end{aligned}
+  \label{eq:II_7_c13_impulse}
+\end{equation}
+Die Summe aus Antriebs- und St\"orimpuls ($-40\unit{N\cdot s}$) liefert abz\"uglich der kleinen viskosen Reibungsintegrale exakt den Gesamthorizontalimpuls $m_c\dot{x}_c(15) + m_l(\dot{x}_c(15) + r\dot{\alpha}(15)) = -16{,}129665\unit{N\cdot s}$ bei $x_c(15) = -47{,}644422\unit{m}$, $\alpha(15) = -0{,}095794\unit{rad}$ und $f_c(15) = 160{,}0\unit{N}$. Ein adaptiver Referenzlauf mit \texttt{DOP853} ($\rtol = 10^{-12}$, $\atol = 10^{-14}$) trifft alle $15$ Referenzobservablen bei $t \in \{4, 7, 15\}\unit{s}$ mit einem normierten Maximalfehler von $\scinum{1{,}479}{-9}$ in $4434$ RHS-Auswertungen. \tabref{tab:II_7_c13_qss} stellt das vollst\"andige Vergleichsbild zwischen synchronen Verfahren und QSS zusammen.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Vergleich synchroner Zeitschrittl\"oser mit \texttt{QSS1}--\texttt{QSS4} und \texttt{CQSS1} auf ARGESIM~C13 ($[0, 15\unit{s}]$, normiert gegen \texttt{expm}).}
+  \label{tab:II_7_c13_qss}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrl@{}}
+    \toprule
+    \textbf{Verfahren (Faktor)} & \textbf{Schritte / Ereign.} & \textbf{RHS-Aufrufe} & \textbf{Norm.\ Fehler} & \textbf{Zeit [$\unit{ms}$]} & \textbf{Status} \\
+    \midrule
+    \texttt{DOP853} (Referenz) & --- & $4434$ & $\scinum{1{,}479}{-9}$ & --- & Referenz \\
+    \texttt{rk45} (synchron, adaptiv) & $688$ & $4263$ & $\scinum{2{,}057}{-5}$ & $30{,}0$ & \texttt{PASS} \\
+    \texttt{rk4} ($\hstep = 0{,}005\unit{s}$) & $3002$ & $12\,008$ & $\scinum{2{,}607}{-5}$ & $69{,}0$ & \texttt{PASS} \\
+    \texttt{euler} ($\hstep = 0{,}005\unit{s}$) & $3002$ & $3002$ & $85{,}75$ & $24{,}5$ & Toleranz verfehlt \\
+    \texttt{qss1} ($0{,}001$ / $0{,}0002$) & $27\,511$ / --- & $27\,495$ / --- & $23{,}50$ / --- & $288{,}6$ / --- & Verfehlt / Max-Events \\
+    \texttt{qss2} ($0{,}001$ / $0{,}0002$) & $1608$ / $3513$ & $4830$ / $10\,548$ & $33{,}68$ / $7{,}017$ & $51{,}9$ / $110{,}6$ & Toleranz verfehlt \\
+    \texttt{qss3} ($0{,}001$ / $0{,}0002$) & $644$ / $1035$ & $3275$ / $5230$ & $9{,}978$ / $2{,}204$ & $160{,}0$ / $265{,}1$ & Toleranz verfehlt \\
+    \texttt{qss4} ($0{,}001$ / $0{,}0002$) & $436$ / $601$ & $3157$ / $4312$ & $18{,}39$ / $3{,}477$ & $159{,}4$ / $215{,}0$ & Toleranz verfehlt \\
+    \texttt{cqss1} ($0{,}005$--$0{,}0002$) & --- & --- & --- & --- & Nullzeit-Zyklus \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Selbst bei feinstem Quantum $\dq_{\mathrm{fac}} = 0{,}0002$ ben\"otigt \texttt{qss3} mehr Funktionsauswertungen als \texttt{rk45} ($5230$ gegen $4263$), ist rund neunmal langsamer ($265{,}1\unit{ms}$ gegen $30{,}0\unit{ms}$) und bleibt dennoch um den Faktor $10^5$ ungenauer ($2{,}204$ gegen $\scinum{2{,}057}{-5}$). F\"ur dicht gekoppelte, schwach ged\"ampfte Schwingungssysteme mit Zeitereignissen sind daher synchrone Einschrittverfahren hoher Ordnung klar \"uberlegen.
 
 % =============================================================================
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
@@ -399,6 +528,7 @@ In diesem Kapitel haben wir explizite Quantized State Systems von \texttt{QSS1} 
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.7]
 
+\needspace{12\baselineskip}
 \begin{aufgabe}[Basis]{Asynchrone \texttt{QSS1}-Termine und lokale Zeitspannen}
 \label{ex:II_7_1}
 Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(0) = 2$ (dimensionslos) und festem Quantum $\dq = 0{,}5$.

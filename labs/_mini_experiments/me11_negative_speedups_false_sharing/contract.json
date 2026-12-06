@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "mini_experiment_id": "me11_negative_speedups_false_sharing",
+  "topic": "Negative speedups / false sharing",
+  "band": "Band II / III",
+  "chapter_ref": "Band II, Kapitel II.12 & Band III, Kapitel III.6 (ch22_speicher_parallel_performance.tex, ch28_parallelisierungsstudien.tex)",
+  "leitbeispiel": "Granularitaetsschranke & 64B-Cacheline-False-Sharing",
+  "seed": 0,
+  "rng_used": false,
+  "cpu_budget_s": 2.0,
+  "wall_budget_s": 5.0,
+  "dependencies": ["python3-stdlib"],
+  "learning_objective": "Verstehen, warum Parallelisierung bei zu feiner Arbeitsgranularitaet oder Cache-Line-False-Sharing zu negativen Speedups (S < 1) fuehrt, und wie analytisches Amdahl-Overhead-Modell, Thread-Synchronisation und 64-Byte-Cacheline-Padding zusammenwirken.",
+  "mathematical_model": "(A) Amdahl + Synchronisations-Overhead: S(p, W) = 1 / ((1 - f) + f/p + alpha*p/W), kritische Granularitaet W_crit = alpha*p / (f*(1 - 1/p)) fuer S = 1. (B) Reales feingranulares Python-Lock-Contention-Experiment vs. unkontendierte sequenzielle Schleife. (C) Deterministischer MESI-Cache-Simulator (64-Byte-Lines = 8 x 8B-Integer) fuer stride=1 (False Sharing) vs. stride=8 (gepadded).",
+  "setup": "Auswertung von S(p=4, W) fuer f = 0.9, alpha = 200 ueber W in {100, 1000, 10000, 100000}; reale Laufzeitmessung feingranularer Sperr-Synchronisation vs. sequenzieller Ausfuehrung; sowie 4-Core-MESI-Simulation ueber 2000 Inkremente pro Core.",
+  "executable_code": "run.py (eigenstaendiges Python-Skript, ausfuehrbar via env -u PYTHONPATH -u PYTHONHOME python3 -I -B run.py)",
+  "expected_behavior": "Fuer W < W_crit = 1185.19 liefert das analytische Modell S < 1 (negativer Speedup). Im realen Python-Microbenchmark ist die feingranular gesperrte Ausfuehrung deutlich langsamer als die sequenzielle Schleife (Speedup < 0.7). Im MESI-Simulator erzeugt stride=1 tausende Cache-Line-Invalidierungen, waehrend stride=8 (64-Byte-Padding) null False-Sharing-Invalidierungen verursacht.",
+  "tasks": [
+    "1. Leiten Sie W_crit aus der Bedingung S(p, W) = 1 symbolisch her.",
+    "2. Bestimmen Sie aus der Byte-Groesse eines 64-Bit-Zaehlers (8 B) das kleinste benoetigte Padding-Stride fuer eine 64-Byte-Cacheline.",
+    "3. Erklaeren Sie, warum ein Algorithmus mit vielen kleinen Barrieren trotz idealer Lastbalance einen Speedup < 1 aufweisen kann."
+  ],
+  "independent_reference": "Geschlossene Formel W_crit = alpha*p / (f*(1 - 1/p)) = 800 / 0.675 = 1185.185..., identische Gesamtsumme in beiden Varianten (8000) und exakte 0 False-Sharing-Invalidierungen bei stride = 8.",
+  "interpretation": "Mehr Kerne beschleunigen ein Programm nur dann, wenn die pro Synchronisationsintervall verrichtete Rechenarbeit die Kommunikations-, Lock- und Cache-Koharenzkosten uebersteigt. False Sharing zerstoert selbst bei disjunkten Variablen logisch parallele Schleifen, sofern diese dieselbe 64-Byte-Cacheline teilen.",
+  "typical_errors": [
+    "Schaetzung des Speedups allein ueber Amdahl ohne Overhead-Term alpha*p/W.",
+    "Annahme, dass disjunkte Array-Indizes cnt[tid] automatisch frei von Cache-Konflikten sind (sie liegen nebeneinander in derselben 64-Byte-Line!).",
+    "Verwechslung von physischen Kernen und logischen SMT-Threads bei Performance-Bewertungen."
+  ],
+  "solution_guidance": "Aus 1 = (1-f) + f/p + alpha*p/W folgt f*(1 - 1/p) = alpha*p/W, also W_crit = alpha*p / (f*(1 - 1/p)). Mit 8 Bytes pro int64 belegen 8 Zaehler eine 64-Byte-Line; Indexabstand stride = 8 garantiert disjunkte Cachelines."
+}

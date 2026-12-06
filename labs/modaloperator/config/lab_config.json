@@ -5,13 +5,30 @@
   "has_cpp20_impl": true,
   "lab_id": "modaloperator",
   "optional_dependencies": [
+    "scipy",
     "torch",
-    "neuralop"
+    "neuralop",
+    "matplotlib"
+  ],
+  "parameters": {
+    "cpp_steps": 20,
+    "dt_cpp": 0.005,
+    "exchange_rate": 1.25,
+    "grid_n": 13,
+    "modes_k": 6
+  },
+  "required_dependencies": [
+    "numpy"
   ],
   "thread_env": {
     "MKL_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1"
   },
-  "title": "Modal, Generator & Strang-Split Physics-Structured Operator Laboratory"
+  "title": "Modal, Generator & Strang-Split Physics-Structured Operator Laboratory",
+  "tolerances": {
+    "dirichlet_boundary_max": 1e-14,
+    "modal_block_symmetry_atol": 1e-12,
+    "paired_interval_atol": 1e-07
+  }
 }

@@ -4,10 +4,10 @@
 % Pure 7-bit ASCII LaTeX source (compiled with XeLaTeX + BibTeX).
 % =============================================================================
 
-\chapter{Grundlagen ereignisdiskreter Simulation (DES), DEVS und hierarchische Modellkopplung}
+\chapter[DES, DEVS und Modellkopplung]{Grundlagen ereignisdiskreter Simulation (DES), DEVS und hierarchische Modellkopplung}
 \label{ch:II_6}
 
-\begin{leitfrage}[Leitfrage des Kapitels (Niveau~A)]
+\begin{leitfrage}[Leitfrage des Kapitels]
 In einer Warteschlange, einer Produktionslinie oder einem gekoppelten Quantized-State-Netzwerk passieren viele Zustands\"anderungen augenblicklich ohne kontinuierliche Zwischenzeit: Ein Generator st\"o{\ss}t genau bei $t = 2{,}0\unit{s}$ einen Auftrag aus, ein Puffer reicht ihn bei $t = 2{,}0\unit{s}$ weiter, ein Prozessor startet sofort die Bearbeitung und ein Monitor erh\"oht den Z\"ahler. \textbf{Warum zerst\"ort eine rein reelle Simulationsuhr bei gleichzeitigen Ereignissen und gro{\ss}en Zeitstempeln die Kausalit\"at --- und wie sichern der formale DEVS-Formalismus (\emph{Closure under Coupling}) sowie superdichte \texttt{HyperTime} $(t, k)$ deterministische Abl\"aufe?}
 \end{leitfrage}
 
@@ -42,35 +42,58 @@ Ein atomares Parallel-DEVS-Modell ist ein $8$-Tupel
 \end{equation}
 bestehend aus:
 \begin{itemize}
-  \item $X$ und $Y$: Menge der Eingangs- und Ausgangswerte (auf benannten Ports),
-  \item $S$: Menge der sequentiellen Zust\"ande (mit aktueller verstrichener Zeit $e \in [0, \ta(s)]$, Gesamtzustand $Q = \{(s, e) : s \in S,\, 0 \le e \le \ta(s)\}$),
+  \item $X$ und $Y$: Menge der zul\"assigen Eingangs- und Ausgangswerte auf benannten Ports; das hochgestellte $b$ bezeichnet jeweils die Menge endlicher Multimengen (\emph{Bags}) $X^b, Y^b$ \"uber $X$ bzw.\ $Y$, die mehrere gleichzeitige Nachrichten b\"undeln k\"onnen,
+  \item $S$: Menge der sequentiellen Zust\"ande (ohne die verstrichene Zeit $e$); zusammen mit $e \in [0, \ta(s)]$ bildet dies den Gesamtzustandsraum $Q = \{(s, e) : s \in S,\, 0 \le e \le \ta(s)\}$,
   \item $\ta : S \to \R_{\ge 0} \cup \{\infty\}$: Zeitfortschrittsfunktion (\emph{time advance}, Restlebensdauer $\sigma = \ta(s) - e$),
-  \item $\lambda : S \to Y^b$: Ausgabefunktion, die \emph{unmittelbar vor} einem internen \"Ubergang bei $e = \ta(s)$ ein Multiset (\emph{Bag}) $Y^b$ von Ausgaben erzeugt,
+  \item $\lambda : S \to Y^b$: Ausgabefunktion, die \emph{unmittelbar vor} einem internen \"Ubergang bei $e = \ta(s)$ ein Multiset (\emph{Bag}) von Ausgaben erzeugt ($\lambda(s) = \emptyset$ falls keine Ausgabe ansteht),
   \item $\tint : S \to S$: interne Zustands\"ubergangsfunktion nach Ablauf von $\ta(s)$,
-  \item $\textfn : Q \times X^b \to S$: externe \"Ubergangsfunktion bei Eintreffen eines Eingangs-Bags $x^b \in X^b$ vor Ablauf von $\ta(s)$,
+  \item $\textfn : Q \times X^b \to S$: externe \"Ubergangsfunktion bei Eintreffen eines nichtleeren Eingangs-Bags $x^b \in X^b$ vor Ablauf von $\ta(s)$ ($e < \ta(s)$),
   \item $\tcon : S \times X^b \to S$: \textbf{konfluente} \"Ubergangsfunktion f\"ur exakt gleichzeitiges Auftreten eines internen Ablaufs ($e = \ta(s)$) und externer Eing\"ange $x^b \neq \emptyset$.
 \end{itemize}
 \end{definitionbox}
 
-Im klassischen DEVS ersetzt eine globale Tie-Break-Funktion $\mathrm{Select}$ die konfluente Funktion $\tcon$, w\"ahrend Parallel DEVS durch Bags $x^b$ und $\tcon$ gleichzeitige Ausgaben aller f\"alligen Komponenten zuerst einsammelt und danach gemeinsam zustellt --- genau dies beseitigt den oben beschriebenen Wettlauf im Differenzintegrator!
+Im klassischen DEVS entfallen Bags ($X^b, Y^b$) sowie $\tcon$, und ein gekoppeltes Modell ben\"otigt eine globale Tie-Break-Funktion $\mathrm{Select}$, w\"ahrend Parallel DEVS durch Bags $x^b$ und $\tcon$ gleichzeitige Ausgaben aller f\"alligen Komponenten zuerst einsammelt und danach gemeinsam zustellt --- genau dies beseitigt den oben beschriebenen Wettlauf im Differenzintegrator!
 
-\begin{definitionbox}[Gekoppeltes DEVS-Modell]
+\begin{definitionbox}[Gekoppeltes Parallel-DEVS-Modell]
 \label{def:II_6_coupled_devs}
-Ein gekoppeltes DEVS-Netzwerk ist ein $8$-Tupel
+Ein gekoppeltes Parallel-DEVS-Netzwerk ist ein $7$-Tupel
 \begin{equation}
-  \mathcal{N} = \bigl\langle X,\; Y,\; D,\; \{M_d\}_{d \in D},\; \mathrm{EIC},\; \mathrm{EOC},\; \mathrm{IC},\; \mathrm{Select} \bigr\rangle
+  \mathcal{N} = \bigl\langle X,\; Y,\; D,\; \{M_d\}_{d \in D},\; \mathrm{EIC},\; \mathrm{EOC},\; \mathrm{IC} \bigr\rangle
   \label{eq:II_6_coupled_devs}
 \end{equation}
-mit Komponentenindexmenge $D$, atomaren (oder selbst gekoppelten) Teilmodellen $M_d$, externen Eingangskopplungen $\mathrm{EIC}$ (von $\mathcal{N}$-Eing\"angen zu Teilmodellen), externen Ausgangskopplungen $\mathrm{EOC}$ sowie internen Kopplungen $\mathrm{IC}$ zwischen Teilmodellen (ohne direkte algebraische Schleife mit Zeitverzug~$0$ ohne Superdichte-Verz\"ogerung).
+mit Komponentenindexmenge $D$, atomaren (oder rekursiv gekoppelten) Parallel-DEVS-Teilmodellen $M_d = \langle X_d,\allowbreak Y_d,\allowbreak S_d,\allowbreak \delta_{\mathrm{int},d},\allowbreak \delta_{\mathrm{ext},d},\allowbreak \delta_{\mathrm{con},d},\allowbreak \lambda_d,\allowbreak \ta_d\rangle$, externen Eingangskopplungen $\mathrm{EIC} \subseteq X \times \bigcup_{d\in D} X_d$, externen Ausgangskopplungen $\mathrm{EOC} \subseteq \bigcup_{d\in D} Y_d \times Y$ sowie internen Kopplungen $\mathrm{IC} \subseteq \bigcup_{d\in D} Y_d \times \bigcup_{j\in D} X_j$ (ohne direkte Selbstschleifen $(d, d)$ und ohne algebraische Nullzeit-Zyklen mit unendlich vielen instantanen Ausl\"osungen).
 \end{definitionbox}
 
 \begin{satzbox}[Abschluss unter Kopplung (\emph{Closure under Coupling})]
 \label{satz:II_6_closure}
-Jedes gekoppelte DEVS-Modell $\mathcal{N}$ nach \defref{def:II_6_coupled_devs} ist beobachtungs\"aquivalent zu einem atomaren DEVS-Modell $\mathcal{M}_{\mathcal{N}}$ derselben Signatur~\eqref{eq:II_6_atomic_devs}, dessen Zustand $s_{\mathcal{N}} = \bigl\{(d, s_d, e_d)\bigr\}_{d \in D}$ die Teilzust\"ande zusammenfasst und dessen Zeitfortschritt $\ta_{\mathcal{N}} = \min_{d \in D} \bigl(\ta_d(s_d) - e_d\bigr)$ die kleinste verbleibende Lebensdauer aller Komponenten w\"ahlt.
+Jedes gekoppelte Parallel-DEVS-Modell $\mathcal{N}$ nach \defref{def:II_6_coupled_devs} ist beobachtungs\"aquivalent zu einem atomaren Parallel-DEVS-Modell $\mathcal{M}_{\mathcal{N}}$ derselben Signatur~\eqref{eq:II_6_atomic_devs}, dessen sequentieller Zustand $s_{\mathcal{N}} = \bigl\{(d, s_d, e_d)\bigr\}_{d \in D} \in S_{\mathcal{N}} = \prod_{d\in D} Q_d$ die Gesamtzust\"ande aller Teilmodelle zusammenfasst und dessen Zeitfortschritt $\ta_{\mathcal{N}}(s_{\mathcal{N}}) = \min_{d \in D} \bigl(\ta_d(s_d) - e_d\bigr)$ die kleinste verbleibende Lebensdauer aller Komponenten w\"ahlt.
 \end{satzbox}
 
-\begin{proof}[Beweisidee]
-Setzt man als Gesamtzustand $S_{\mathcal{N}} = \prod_{d\in D} Q_d$, so gibt es ein eindeutiges n\"achstes internes Ereignis bei $\Delta_{\min} = \min_{d\in D}(\ta_d(s_d) - e_d) = \ta_{\mathcal{N}}(s_{\mathcal{N}})$. Bei $e_{\mathcal{N}} = \Delta_{\min}$ feuern alle im Minimum liegenden Komponenten $I_{\mathrm{min}} = \{d \in D : \ta_d(s_d) - e_d = \Delta_{\min}\}$ zuerst ihre Ausgaben $\lambda_d(s_d)$; \"uber $\mathrm{EOC}$ entstehen daraus die Gesamtausgaben $\lambda_{\mathcal{N}}$, w\"ahrend interne Kopplungen $\mathrm{IC}$ direkte Eingangs-Bags $x_j^b$ an Empf\"anger $j$ liefern. Komponenten in $I_{\mathrm{min}}$ ohne Eingang f\"uhren $\tint$, Empf\"anger au{\ss}erhalb von $I_{\mathrm{min}}$ f\"uhren $\textfn$ (bei $e_j + \Delta_{\min}$) und Empf\"anger in $I_{\mathrm{min}}$ f\"uhren $\tcon$ aus; alle \"ubrigen Komponenten r\"ucken nur ihre verstrichene Zeit $e_k \leftarrow e_k + \Delta_{\min}$ vor. Externe Eing\"ange via $\mathrm{EIC}$ verteilen sich entsprechend. Damit erf\"ullt $\mathcal{M}_{\mathcal{N}}$ alle Axiome von \defref{def:II_6_atomic_devs}, was beliebige hierarchische Modellb\"aume erm\"oglicht.
+\begin{proof}
+Wir konstruieren s\"amtliche acht Komponenten von $\mathcal{M}_{\mathcal{N}} = \langle X,\allowbreak Y,\allowbreak S_{\mathcal{N}},\allowbreak \delta_{\mathrm{int},\mathcal{N}},\allowbreak \delta_{\mathrm{ext},\mathcal{N}},\allowbreak \delta_{\mathrm{con},\mathcal{N}},\allowbreak \lambda_{\mathcal{N}},\allowbreak \ta_{\mathcal{N}}\rangle$ explizit:
+\begin{enumerate}
+  \item \emph{Zustand und Zeitfortschritt:} Setze $S_{\mathcal{N}} = \prod_{d\in D} Q_d$ mit $s_{\mathcal{N}} = ((s_d, e_d))_{d\in D}$ und $\ta_{\mathcal{N}}(s_{\mathcal{N}}) = \min_{d\in D}(\ta_d(s_d) - e_d)$. Die Menge aller bei $e_{\mathcal{N}} = \Delta_{\min} := \ta_{\mathcal{N}}(s_{\mathcal{N}})$ intern f\"alligen Komponenten lautet $I_{\min}(s_{\mathcal{N}}) = \{d \in D : \ta_d(s_d) - e_d = \Delta_{\min}\}$.
+  \item \emph{Ausgabefunktion $\lambda_{\mathcal{N}}$:} F\"ur $s_{\mathcal{N}} \in S_{\mathcal{N}}$ erzeugen alle $d \in I_{\min}(s_{\mathcal{N}})$ zuerst ihre Ausgaben $\lambda_d(s_d)$ auf dem gemeinsamen Vorzustand; durch Weiterleiten entlang $\mathrm{EOC}$ entsteht das Ausgangs-Bag $\lambda_{\mathcal{N}}(s_{\mathcal{N}}) = \biguplus_{d\in I_{\min}}\mathrm{EOC}(\lambda_d(s_d)) \in Y^b$.
+  \item \emph{Interner \"Ubergang $\delta_{\mathrm{int},\mathcal{N}}$:} Die Ausgaben $\lambda_d(s_d)$ ($d \in I_{\min}$) werden \"uber $\mathrm{IC}$ in komponentenweise Eingangs-Bags $x_j^{\mathrm{int}} = \biguplus_{d\in I_{\min}} \mathrm{IC}_{d\to j}(\lambda_d(s_d))$ abgebildet. Danach erh\"alt jede Komponente $j \in D$ ihren neuen Gesamtzustand $(s_j', e_j')$:
+  \[
+    \begin{aligned}
+      s_j' &=
+      \begin{cases}
+        \delta_{\mathrm{int},j}(s_j), & j \in I_{\min},\; x_j^{\mathrm{int}} = \emptyset, \\
+        \delta_{\mathrm{con},j}(s_j, x_j^{\mathrm{int}}), & j \in I_{\min},\; x_j^{\mathrm{int}} \neq \emptyset, \\
+        \delta_{\mathrm{ext},j}\bigl((s_j, e_j + \Delta_{\min}),\, x_j^{\mathrm{int}}\bigr), & j \notin I_{\min},\; x_j^{\mathrm{int}} \neq \emptyset, \\
+        s_j, & j \notin I_{\min},\; x_j^{\mathrm{int}} = \emptyset,
+      \end{cases} \\
+      e_j' &=
+      \begin{cases}
+        0, & j \in I_{\min} \lor x_j^{\mathrm{int}} \neq \emptyset, \\
+        e_j + \Delta_{\min}, & \text{sonst.}
+      \end{cases}
+    \end{aligned}
+  \]
+  \item \emph{Externer und konfluenter \"Ubergang $\delta_{\mathrm{ext},\mathcal{N}}, \delta_{\mathrm{con},\mathcal{N}}$:} Bei einem externen Bag $x^b \in X^b$ zur verstrichenen Zeit $e_{\mathcal{N}} < \Delta_{\min}$ verteilt $\mathrm{EIC}$ den Eingang auf $x_j^{\mathrm{ext}} = \mathrm{EIC}_j(x^b)$: Komponenten mit $x_j^{\mathrm{ext}} \neq \emptyset$ f\"uhren $\delta_{\mathrm{ext},j}((s_j, e_j + e_{\mathcal{N}}), x_j^{\mathrm{ext}})$ aus (mit $e_j' = 0$), alle \"ubrigen r\"ucken lediglich auf $e_j' = e_j + e_{\mathcal{N}}$ vor. Tritt $e_{\mathcal{N}} = \Delta_{\min}$ zusammen mit $x^b \neq \emptyset$ auf ($\delta_{\mathrm{con},\mathcal{N}}$), vereinigt man f\"ur jedes $j \in D$ das interne Routing-Bag und das externe Bag zu $x_j^b = x_j^{\mathrm{int}} \uplus x_j^{\mathrm{ext}}$ und wendet dieselbe Fallunterscheidung ($\delta_{\mathrm{int},j}$, $\delta_{\mathrm{con},j}$, $\delta_{\mathrm{ext},j}$ oder Vorr\"ucken um $\Delta_{\min}$) an.
+\end{enumerate}
+Da f\"ur jedes $j$ stets $0 \le e_j' \le \ta_j(s_j')$ gewahrt bleibt, erf\"ullt $\mathcal{M}_{\mathcal{N}}$ alle Axiome eines atomaren Parallel-DEVS-Modells nach \defref{def:II_6_atomic_devs}, was beliebige hierarchische Modellb\"aume erm\"oglicht.
 \end{proof}
 
 % =============================================================================
@@ -97,7 +120,7 @@ wobei die Makrozeit $t$ als exakter rationaler Bruch (\texttt{fractions.Fraction
 \end{equation}
 Zwei elementare Fortschrittsoperationen erhalten die Kausalit\"at:
 \begin{itemize}
-  \item \textbf{Infinitesimaler Mikroschritt (\texttt{after\_epsilon(m)}):} $(t, k) \mapsto (t,\, k + m)$ f\"ur $m \in \N$ ($m \ge 1$).
+  \item \textbf{Infinitesimaler Mikroschritt (\texttt{after\_epsilon(m)}):} $(t, k) \mapsto (t,\, k + m)$ f\"ur $m \in \N$ \mbox{($m \ge 1$).}
   \item \textbf{Endliche Verz\"ogerung (\texttt{after\_finite(delta)}):} $(t, k) \mapsto (t + \delta,\, 0)$ f\"ur $\delta \in \mathbb{Q}_{>0}$ --- ein endlicher Makroschritt setzt den Mikroschrittz\"ahler wieder auf null zur\"uck!
 \end{itemize}
 \end{definitionbox}
@@ -116,10 +139,11 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
   \[
     \bigl(\mathrm{time}: \texttt{HyperTime},\; \mathrm{priority}: \texttt{int},\; \mathrm{sequence}: \texttt{int}\bigr).
   \]
-  Bei exakt gleicher Makrozeit und identischem Mikroschritt laufen niedrigere Priorit\"atszahlen zuerst; bei identischer Priorit\"at entscheidet die streng monotone Einf\"ugesequenz (\emph{FIFO tie-breaking}), sodass das Verhalten zwischen Python-L\"aufen $100\,\%$ reproduzierbar bleibt.
+  Bei exakt gleicher Makrozeit und identischem Mikroschritt laufen unter den noch ausstehenden Ereignissen niedrigere Priorit\"atszahlen zuerst; bei identischer Priorit\"at entscheidet die streng monotone Einf\"ugesequenz (\emph{FIFO tie-breaking}) bei gleicher deterministischer Einf\"ugefolge.
   \item \textbf{Kausale Vergangenheitspr\"ufung:} \texttt{schedule\_at(time, ...)} erzwingt \texttt{time >= self.time}; Ereignisse in der Vergangenheit werden sofort mit \texttt{ValueError} abgewiesen.
   \item \textbf{Idempotente Lazy Cancellation:} \texttt{Des\allowbreak Scheduler.\allowbreak cancel(\allowbreak event)} markiert nur \texttt{event.\allowbreak cancelled = True} in $\bigO(1)$ statt den bin\"aren Min-Heap zu durchsuchen. Abgesagte Eintr\"age am Kopf des Heaps werden in \texttt{\_discard\_\allowbreak cancelled} und \texttt{\_process\_\allowbreak next} effizient verworfen.
   \item \textbf{Makro-Horizont inklusive Kaskaden (\texttt{run(until)}):} Ein Aufruf von \texttt{run(until)} verarbeitet \emph{alle} Ereignisse mit $\mathrm{time.macro} \le \mathrm{until}$, einschlie{\ss}lich s\"amtlicher bei $t = \mathrm{until}$ ausgel\"osten Mikroschritt-Kaskaden $(t, k > 0)$, bevor die Uhr bis \texttt{until} aufschlie{\ss}t.
+  \item \textbf{Mealy-Relaisketten-Vertrag (\texttt{run\_\allowbreak relay\_\allowbreak chain}):} Als geschlossene Referenzkette ohne Makrozeitverbrauch modelliert \texttt{run\_\allowbreak relay\_\allowbreak chain(length, initial\_\allowbreak payload, start\_\allowbreak time, input\_\allowbreak delay\_\allowbreak microsteps)} eine azyklische Kette aus $L$ Mealy-Relais $c \in \{0, \dots, L-1\}$. Trifft am Relais $c$ ein Paket mit Nutzlast $p_{\mathrm{in}}$ zur Zeit $t_{\mathrm{in}}$ ein, so emittiert es nach genau \texttt{input\_delay\_microsteps} Mikroschritten bei $t_{\mathrm{out}} = t_{\mathrm{in}}.\mathrm{after\_epsilon}(\mathrm{delay})$ die erh\"ohte Nutzlast $p_{\mathrm{out}} = p_{\mathrm{in}} + 1$ an $c + 1$ und protokolliert einen Eintrag \texttt{ProcessedEvent(c, t\_in, t\_out, p\_in, p\_out)}. Aus der vollst\"andigen Spur berechnet \texttt{RelayResult.checksum} eine modulo-Pr\"ufsumme \"uber Komponente, Mikroschrittindex $t_{\mathrm{out}}.\mathrm{micro}$ und $p_{\mathrm{out}}$ zur schnellen Regressionserkennung.
   \item \textbf{Ressourcenkonflikte und Synchronisation (ARGESIM~C04 / C10):} Bei den speisenden Philosophen (ARGESIM~C04) f\"uhrt ein naives sequentielles Nehmen zuerst des linken, dann des rechten St\"abchens bei $5$ gleichzeitig hungrigen Akteuren zum Deadlock; erst atomare paarweise Vergabe durch den Scheduler (und im Konfliktfall explizite Priorit\"aten wie bei C10) l\"ost die Sperre auf ($16$ abgeschlossene Mahlzeiten in $8$ Zeiteinheiten bei Seed~$21$).
 \end{enumerate}
 
@@ -128,16 +152,19 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 \label{sec:II_6_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten (Niveau~C). \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime} bei $t = 2\unit{s}$: Generator-Ausgabe $(2, 0)$ $\to$ Puffer-Aufnahme $(2, 1\varepsilon)$ $\to$ Puffer-Weiterleitung $(2, 2\varepsilon)$ $\to$ Prozessor-Start $(2, 3\varepsilon)$ $\to$ Monitor-Z\"ahler $(2, 4\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8, 0)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
+\bookfigure[0.88]{../../figures/band2/fig_II_06_pdevs_collect_confluent_v11.pdf}{Parallel-DEVS-Ausgabesammlung und kausale Spuren (\glref{eq:II_6_atomic_devs}--\glref{eq:II_6_hyper_order}). \textbf{A:}~Collect-Phase und konfluenter \"Ubergang $\delta_{\mathrm{con}}$ bei $(t, k\varepsilon)$ im superdichten Zeitmodell \texttt{HyperTime}. \textbf{B:}~Kausale Ressourcen-Spuren \"uber gekoppelte Komponenten.}{fig:II_06_pdevs_v11}
 
-\abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie f\"unf streng kausal geordnete \"Uberg\"ange ohne Verstreichen physikalischer Zeit ablaufen. Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle f\"unf Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
+\abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie vier streng kausal geordnete \"Uberg\"ange bei $t = 2\unit{s}$ ohne Verstreichen physikalischer Zeit ablaufen (eingerahmt vom ersten Generator-Takt bei $t = 1\unit{s}$ und der Fertigmeldung bei $t = 2{,}8\unit{s}$). Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle vier Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
 
+\bookfigure[0.88]{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime}: Generator-Ausgabe $(1;\; 0\varepsilon)$ $\to$ Puffer-Aufnahme $(2;\; 0\varepsilon)$ $\to$ Puffer-Weiterleitung $(2;\; 1\varepsilon)$ $\to$ Server-Start $(2;\; 2\varepsilon)$ $\to$ Monitor-Z\"ahler $(2;\; 3\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8;\; 0\varepsilon)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
+
+\FloatBarrier
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:II_6_handrechnung}
 % =============================================================================
 
-\begin{rechenbeispiel}[Gekoppelte DEVS-Kaskade in \texttt{HyperTime} und Tie-Breaking-Probe (Niveau~D)]
+\begin{rechenbeispiel}[Gekoppelte DEVS-Kaskade in \texttt{HyperTime} und Tie-Breaking-Probe]
 \label{bsp:II_6_devs_hypertime}
 \textbf{Teil 1 --- Gekoppelte Kaskade Generator $\to$ Puffer $\to$ Prozessor $\to$ Monitor:}
 Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$), ein Puffer leite empfangene Auftr\"age mit $\sigma = 0$ (Mikroschritt-Verz\"ogerung $+1\varepsilon$) weiter, ein Prozessor ben\"otige $\tau_{\mathrm{proc}} = 0{,}8\unit{s}$ Bediendauer, und ein Monitor z\"ahle jede Aufnahme. Wir verfolgen den zweiten Takt ab $t = 1{,}0\unit{s}$:
@@ -145,14 +172,15 @@ Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$
   \item $t^{(0)} = 1 + 0\varepsilon$: Generator feuert $\lambda_{\mathrm{gen}}$; setzt interne Restzeit auf $\sigma_{\mathrm{gen}} = 1{,}0\unit{s}$ und plant n\"achsten Takt bei \texttt{t0.after\_finite(1)} $= 2 + 0\varepsilon$.
   \item $t^{(1)} = 2 + 0\varepsilon$: Generator liefert Auftrag an Puffer ($\textfn$: Puffer setzt $\sigma_{\mathrm{buf}} = 0$, geplant auf \texttt{t1.after\_epsilon(1)} $= 2 + 1\varepsilon$).
   \item $t^{(2)} = 2 + 1\varepsilon$: Puffer gibt Auftrag aus und wird wieder passiv ($\sigma_{\mathrm{buf}} = \infty$); Prozessor erh\"alt Auftrag bei $(2, 1\varepsilon)$ und plant eigene Zustellung / Start bei $(2, 2\varepsilon)$.
-  \item $t^{(3)} = 2 + 2\varepsilon$: Prozessor startet Aktivphase (\texttt{busy = 1}), plant Fertigmeldung mit endlicher Dauer \texttt{after\_finite("0.8")} $= 2{,}8 + 0\varepsilon$, und meldet Start an Monitor ($(2, 3\varepsilon)$).
+  \item $t^{(3)} = 2 + 2\varepsilon$: Prozessor startet Aktivphase (\texttt{busy = 1}), plant Fertigmeldung mit endlicher Dauer \texttt{after\_finite(\textquotedbl{}0.8\textquotedbl{})} $= 2{,}8 + 0\varepsilon$, und meldet Start an Monitor ($(2, 3\varepsilon)$).
   \item $t^{(4)} = 2 + 3\varepsilon$: Monitor inkrementiert Z\"ahler $+1$; alle Mikroschritt-Ereignisse bei Makrozeit $2\unit{s}$ sind abgearbeitet.
   \item $t^{(5)} = 2{,}8 + 0\varepsilon$: Prozessor schlie{\ss}t Auftrag ab (\texttt{busy = 0}); der Mikroschrittz\"ahler startet durch \texttt{after\_finite} wieder bei $0$.
 \end{enumerate}
 
-\medskip\noindent
+\medskip\needspace{5\baselineskip}\noindent
+{\interlinepenalty=10000\widowpenalty=10000\clubpenalty=10000
 \textbf{Teil 2 --- Exaktheitsprobe des Zwei-Geber-Differenzintegrators ($\tdot{x}_3 = q_1 - q_2$):}
-Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum $\dq = 1/4$. F\"ur $k = 1, 2, 3, 4$ werden beide bei $t_k = k/4$ gleichzeitig f\"allig:
+Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum $\dq = 1/4$. F\"ur $k = 1, 2, 3, 4$ werden beide bei $t_k = k/4$ gleichzeitig f\"allig:\par}
 \begin{itemize}
   \item \emph{Falsch (sequentiell ohne Koinzidenz-Sammeln):} R\"uckt der Koordinator nach Meldung~1 ($q_1 = 1/4$) bereits bis zum n\"achsten Ereignis oder einem k\"unstlichen $\dt$ vor, entsteht $x_3 \neq 0$.
   \item \emph{Richtig (Parallel DEVS / konfluent bei $t_k + 0\varepsilon$):} Beide Ausgaben $\{q_1 \leftarrow k/4,\, q_2 \leftarrow k/4\}$ werden am Vorzustand $t_k$ eingesammelt; die Differenz $q_1 - q_2 = 0$ bleibt zu jedem Zeitpunkt exakt null, unabh\"angig davon, ob Geber~1 oder Geber~2 im Speicher zuerst steht. Bei $t = 1{,}0\unit{s}$ lautet der Zustand exakt $\statevec{x}(1) = (1, 1, 0)\transpose$.
@@ -164,7 +192,7 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
 \label{sec:II_6_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Deterministischer \texttt{HyperTime}-DEVS-Scheduler (Niveau~E)]
+\begin{algorithmus}[Deterministischer \texttt{HyperTime}-DEVS-Scheduler]
 \label{alg:II_6_devs_scheduler}
 \textbf{Eingabe:} Anfangszeit $t_{\mathrm{init}} \in \mathcal{T}_{\mathrm{HT}}$, Min-Heap $H = \emptyset$, Sequenzz\"ahler $s \leftarrow 0$, Horizont $t_{\mathrm{end}} \in \mathbb{Q}_{\ge 0}$, Limit $N_{\max}$.\\
 \textbf{Ausgabe:} Kausal geordnete Ereignisspur und verarbeitete Ereignisanzahl $n_{\mathrm{proc}}$.
@@ -178,7 +206,11 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
     \item Falls $H = \emptyset$ oder $H[0].t.\mathrm{macro} > t_{\mathrm{end}}$: Schleife beenden.
     \item Falls $n_{\mathrm{proc}} \ge N_{\max}$: Abbruch (\texttt{max\_events}).
     \item Entnehme $e \leftarrow \mathrm{heappop}(H)$, setze $t_{\mathrm{akt}} \leftarrow e.t$, f\"uhre $e.\mathrm{fn}()$ aus (kann neue Ereignisse f\"ur $t' \ge t_{\mathrm{akt}}$ planen), $n_{\mathrm{proc}} \leftarrow n_{\mathrm{proc}} + 1$.
-    \item \emph{Konfluente DEVS-Erweiterung:} Sollen gleichzeitige Ausgaben geb\"undelt werden, entnimmt ein gekoppelter Koordinator zuerst \emph{alle} Ereignisse mit identischem $t = H[0].t$, wertet zuerst deren Ausgabefunktionen $\lambda$ auf dem gemeinsamen Vorzustand aus und ruft erst anschlie{\ss}end die \"Uberg\"ange ($\tint, \textfn, \tcon$) auf.
+    \item \emph{Gekoppelte Parallel-DEVS-Koordinatorschleife (Phase 1 \& 2):} Sollen gleichzeitige Ausgaben kausal gekoppelt werden, entnimmt der Koordinator zu $t_{\mathrm{akt}} = H[0].t$ zuerst \emph{alle} f\"alligen internen Komponenten $I_{\min}$ (gleiches $t_{\mathrm{akt}}$):
+      \begin{itemize}
+        \item \emph{Phase 1 (Ausgaben \& Routing):} Werte f\"ur jedes $d \in I_{\min}$ die Ausgabefunktion $y_d^b \leftarrow \lambda_d(s_d)$ auf dem gemeinsamen Vorzustand aus; leite Ausgaben entlang $\mathrm{EOC}$ nach au{\ss}en und entlang $\mathrm{IC}$ in komponentenweise Eingangs-Bags $x_j^b \leftarrow x_j^b \uplus \mathrm{IC}_{d\to j}(y_d^b)$ (sowie externe Eing\"ange via $\mathrm{EIC}$).
+        \item \emph{Phase 2 (\"Uberg\"ange \& Neuplanung):}\\ F\"ur jede betroffene Komponente \mbox{$j \in I_{\min} \cup \{k : x_k^b \neq \emptyset\}$} aktualisiere den Zustand per $\tint$ ($j \in I_{\min}, x_j^b = \emptyset$), $\tcon$ ($j \in I_{\min}, x_j^b \neq \emptyset$) oder $\textfn$ ($j \notin I_{\min}, x_j^b \neq \emptyset$) mit $e_j \leftarrow t_{\mathrm{akt}} - t_{\mathrm{last},j}$, sage deren alten Heap-Eintrag per \texttt{cancel} ab und plane den neuen Termin $t_{\mathrm{akt}} + \ta_j(s_j')$ (bzw.\ $t_{\mathrm{akt}}.\mathrm{after\_epsilon}(1)$ bei $\ta_j = 0$).
+      \end{itemize}
   \end{enumerate}
   \item Falls $t_{\mathrm{akt}}.\mathrm{macro} < t_{\mathrm{end}}$: setze $t_{\mathrm{akt}} \leftarrow (t_{\mathrm{end}}, 0)$.
 \end{enumerate}
@@ -189,11 +221,12 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
 \label{sec:II_6_software}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor zu Kapitel~II.6 (Niveau~F)]
+\begin{laborbox}[Rechenlabor zu Kapitel~II.6]
 Die reine Python-Referenzimplementierung von \texttt{HyperTime} liegt in \texttt{nsa\_devs/\allowbreak hypertime.py}, der deterministische Ereignis-Scheduler \texttt{DesScheduler} und die Relaiskette \texttt{run\_relay\_chain} stehen in \texttt{nsa\_devs/\allowbreak scheduler.py}. Begleitende Tests finden sich in \texttt{labs/\allowbreak revisionspruefung/} sowie in \texttt{tests/\allowbreak test\_verif\_calendars\_pdes.py}, \texttt{tests/\allowbreak test\_hypertime.py}, \texttt{tests/\allowbreak test\_des\_scheduler.py} und \texttt{tests/\allowbreak test\_relay\_chain.py}.
 \end{laborbox}
 
-\begin{lstlisting}[language=Python,caption={HyperTime-Aufloesung, DesScheduler-Tie-Breaking und Mealy-Relaiskette (Niveau~F).}]
+\needspace{9\baselineskip}
+\begin{lstlisting}[language=Python,caption={HyperTime-Aufl\"osung, DesScheduler-Tie-Breaking und Mealy-Relaiskette.}]
 from fractions import Fraction
 from nsa_devs.hypertime import HyperTime
 from nsa_devs.scheduler import DesScheduler, run_relay_chain
@@ -248,9 +281,9 @@ if __name__ == "__main__":
 
 \begin{table}[htbp]
   \centering
-  \caption{Spur der kausalen Mealy-Relaiskette (\texttt{length=4}, \texttt{start=2}) sowie Tie-Break-Invarianz (Niveau~G).}
+  \caption{Spur der kausalen Mealy-Relaiskette (\texttt{length=4}, \texttt{start=2}) sowie Tie-Break-Invarianz.}
   \label{tab:II_6_experiment}
-  \scriptsize
+  \scriptsize\renewcommand{\arraystretch}{0.86}
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lllll@{}}
     \toprule
@@ -266,13 +299,17 @@ if __name__ == "__main__":
 \end{table}
 
 % =============================================================================
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\section}{0pt}{7pt}{2.5pt}%
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
+\setlength{\parskip}{0.5pt}%
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:II_6_abschluss}
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Fehlerquellen in DES- und DEVS-Implementierungen]
-\begin{enumerate}
-  \item \textbf{Gleitkomma-Zeitstempel bei engen Takten oder gro{\ss}er Uhrzeit:} Ohne \texttt{Fraction}-Makrozeit verschmelzen Takte bei $t_0 = 2^{30}\unit{s}$ zu identischen Werten und verletzen die Ereigniszahl.
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
+  \item \textbf{Gleitkomma-Zeitstempel bei engen Takten oder gro{\ss}er Uhrzeit:} Ohne \mbox{\texttt{Fraction}}-Makrozeit verschmelzen Takte bei $t_0 = 2^{30}\unit{s}$ zu identischen Werten und verletzen die Ereigniszahl.
   \item \textbf{Zeitvorschub zwischen gleichzeitigen Ausgaben:} Wenn der Koordinator bereits nach dem ersten Sender eines Zeitpunkts $t$ Teilzust\"ande zeitlich vorr\"uckt, entstehen reihenfolgeabh\"angige Scheinpulse.
   \item \textbf{Unbegrenzte Nullzeit-Schleifen (\emph{Illegitimate DEVS}):} Koppeln zwei Komponenten zyklisch mit Verz\"ogerung $+1\varepsilon$ ohne endliches $\ta > 0$, dreht der Mikroschrittz\"ahler $k \to \infty$, ohne dass die physikalische Uhr voranschreitet (Schutz: \texttt{max\_events}).
   \item \textbf{Fehlendes R\"ucksetzen von $k$ bei endlichem Fortschritt:} Ein neuer Makrozeitpunkt $t + \delta$ ($\delta > 0$) muss den Mikroschritt auf $0$ zur\"ucksetzen (\texttt{after\_finite}), nicht beibehalten.
@@ -284,7 +321,7 @@ Deterministische diskrete Simulation trennt das \emph{Wann} (Makrozeit $t \in \m
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum reicht eine reine Erh\"ohung der Priorit\"at im \texttt{DesScheduler} nicht aus, um ein bereits in der Vergangenheit gelaufenes Ereignis zur\"uckzunehmen?
   \item Weshalb setzt \texttt{HyperTime.after\_finite} den Mikroschrittz\"ahler $k$ auf $0$ zur\"uck, w\"ahrend \texttt{after\_epsilon} ihn erh\"oht?
   \item Was besagt der Satz \emph{Closure under Coupling} f\"ur den Aufbau hierarchischer Simulationsmodelle?
@@ -293,7 +330,11 @@ Deterministische diskrete Simulation trennt das \emph{Wann} (Makrozeit $t \in \m
 \subsection*{Zusammenfassung}
 Wir haben die mathematischen und softwaretechnischen Grundlagen der ereignisdiskreten Simulation aufgebaut: Atomare und gekoppelte DEVS-Modelle samt Abschluss unter Kopplung, superdichte Zeit (\texttt{HyperTime}) auf exakten Br\"uchen, deterministische Priorit\"ats- und Sequenzordnung, Lazy Cancellation sowie kausale Relaisketten. Genau diese DEVS-Maschinerie bildet die Br\"ucke zum n\"achsten \kapref{ch:II_7}, in dem wir kontinuierliche Differentialgleichungen durch Zustandsquantisierung (QSS1--QSS4) vollst\"andig auf DEVS-Ereignisse abbilden.
 
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.6 (Niveau~H)]
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.6]
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0.5pt}%
+\setlength{\medskipamount}{0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{\texttt{HyperTime}-Arithmetik und Bin\"araufl\"osung}
 \label{ex:II_6_1}
@@ -321,22 +362,24 @@ Eine Mealy-Relaiskette aus $L = 3$ Komponenten ($c \in \{0, 1, 2\}$) starte bei 
 \begin{enumerate}[label=\alph*)]
   \item Geben Sie alle drei \texttt{ProcessedEvent}-Eintr\"age $(c, t_{\mathrm{in}}, t_{\mathrm{out}}, p_{\mathrm{in}}, p_{\mathrm{out}})$ sowie \texttt{final\_payload} an.
   \item Berechnen Sie die arithmetische Pr\"ufsumme \texttt{RelayResult.checksum} gem\"a{\ss}
-  \[
+  {\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}\[
     v_{k+1} = \bigl(v_k \cdot 1\,000\,003 + c_k \cdot 97 + t_{\mathrm{out}, k}.\mathrm{micro}\cdot 31 + p_{\mathrm{out}, k}\bigr) \bmod 2\,147\,483\,647
-  \]
+  \]}%
   ausgehend von $v_0 = 0$ exakt von Hand.
 \end{enumerate}
 \loesungsverweis{sol:II_6_3}
 \end{aufgabe}
 
+\begin{samepage}
 \begin{aufgabe}[Forschung]{Abschluss unter Kopplung und Erkennung illegitimer DEVS-Zyklen}
 \label{ex:II_6_4}
 Betrachten Sie zwei gekoppelte atomare DEVS-Komponenten $A$ und $B$: Immer wenn $A$ ein Paket empf\"angt, plant $A$ eine Ausgabe an $B$ nach Verz\"ogerung $\sigma_A = 0$ (also $+1\varepsilon$); umgekehrt antwortet $B$ auf jedes Paket von $A$ sofort nach $+1\varepsilon$ zur\"uck an $A$.
 \begin{enumerate}[label=\alph*)]
   \item Beschreiben Sie anhand der \texttt{HyperTime}-Zeitstempel bis $k = 5$, warum die Simulation in einen \emph{illegitimen Zeno-Zyklus} ohne Makrozeitfortschritt ger\"at, obwohl $\mathrm{after\_epsilon}(1)$ den Zeitstempel streng vergr\"o{\ss}ert!
-  \item Wie verhindert \texttt{DesScheduler.run(until, max\_events=...)} eine Endlosschleife, und welche minimale strukturelle Bedingung an interne Kopplungen $\mathrm{IC}$ schlie{\ss}t solche Zyklen bereits beim Modellbau (statische Analyse des Abh\"angigkeitsgraphen) aus?
+  \item Wie verhindert \texttt{DesScheduler.run(until, max\_events=...)} operativ eine Endlosschleife, welche hinreichende (nicht notwendig kleinste) strukturelle Bedingung an interne Kopplungen $\mathrm{IC}$ schlie{\ss}t unendliche Nullzeit-Schleifen entlang von Kopplungskanten bei der statischen Analyse aus, und welche Grenzen bleiben bestehen?
 \end{enumerate}
 \loesungsverweis{sol:II_6_4}
 \end{aufgabe}
+\end{samepage}
 
-\end{uebungsblock}
+\end{uebungsblock}}%}
