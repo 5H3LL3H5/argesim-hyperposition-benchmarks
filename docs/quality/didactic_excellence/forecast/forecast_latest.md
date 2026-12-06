@@ -1,7 +1,7 @@
 # ARGESIM v11.0 Dynamic Resource-Aware Project Forecast
 
-- **Generated (UTC)**: `2026-12-06T08:45:11Z`
-- **Git Commit**: `4034bfe5ac636839f2ba61ce0f66451be67b9f40`
+- **Generated (UTC)**: `2026-12-06T10:28:07Z`
+- **Git Commit**: `7373183456beba3a798ca1b5905f03be79c544b9`
 - **Host Resource State**: `RED` (workers=`0`, light=`0`, heavy=`0`)
 - **Schedule Status**: `impossible_under_red_state` (feasible=`False`, heavy_gate_blocked=`False`)
 
@@ -20,7 +20,7 @@
 ## Critical Path & Remaining Duration
 
 - **Remaining Critical Path (1 WPs)**: `WP-INFRA-ACP-01`
-- **Empirical Calibrations**: `42` events, active=`41238.0s`, wait/queue=`1795.0s`
+- **Empirical Calibrations**: `42` events, active=`41287.0s`, wait/queue=`1746.0s`
 - **Remaining Duration Forecast**: `unknown`
 
 ## Remaining Findings & Deferred Blockers
