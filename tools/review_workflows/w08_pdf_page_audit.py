@@ -168,6 +168,7 @@ def _verify_render_provenance(
             ],
             cwd=stage,
             tmpdir=stage,
+            task_kind="light",
             timeout_s=900,
         )
         if result["returncode"] != 0:
