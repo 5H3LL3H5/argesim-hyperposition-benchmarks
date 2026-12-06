@@ -111,6 +111,69 @@ W\"ahrend beim \emph{Teacher Forcing} ($e_{n-1} \equiv 0$ durch Einsetzen wahrer
   \label{eq:III_7_bptt}
 \end{equation}
 
+\subsection{Ein W\"armestab, drei Arten zu rechnen}
+\label{subsec:III_7_waermestab_pinn_operator_hybrid}
+
+Ein d\"unner Stab der L\"ange $L$ k\"uhlt an beiden Enden ab. Wir beschreiben
+die Temperaturabweichung $T(x,t)$ von der festgehaltenen Randtemperatur
+durch $T_t=\alpha T_{xx}$ mit $\alpha>0$ und $T(0,t)=T(L,t)=0$.
+Das Anfangsprofil sei $T(x,0)=a(x)$. An diesem einen Modell lassen
+sich drei Fragen auseinanderhalten:
+\begin{description}
+  \item[PINN: eine Aufgabe l\"osen.] F\"ur ein festes Anfangsprofil
+  $a$ wird ein Netz $T_\theta(x,t)$ angepasst. Beim Training
+  werden das Residuum $T_{\theta,t}-\alpha T_{\theta,xx}$ an
+  Kollokationspunkten sowie Abweichungen von den Anfangs- und
+  Randwerten bestraft \cite{raissi2019pinn}. Das trainierte Netz
+  repr\"asentiert hier eine Temperaturentwicklung, nicht die
+  Abbildung f\"ur beliebige Anfangsprofile.
+  \item[Neuronaler Operator: eine Aufgabenfamilie lernen.] Bei
+  gleicher Gleichung, gleichem Stab und gleichen Randbedingungen
+  werden viele Anfangsprofile verwendet. Der Operator erh\"alt ein
+  Profil $a$ als Eingabe und sagt das zugeh\"orige Temperaturfeld
+  voraus. Ein neues Profil im vorgesehenen Einsatzbereich kann
+  ohne erneutes Training ausgewertet werden; eine andere Gleichung
+  oder Randbedingung ist damit nicht automatisch abgedeckt.
+  \item[Hybrid: eine klassische Rechnung unterst\"utzen.] Das Netz
+  liefert etwa bei einem impliziten Zeitschritt einen Startwert
+  f\"ur die lineare Iteration. Der klassische L\"oser rechnet bis
+  zum gleichen diskreten Abbruchkriterium wie ohne Netz. Verglichen
+  werden Zeit und Iterationszahl bei derselben Toleranz. Der
+  Diskretisierungsfehler bleibt davon getrennt.
+\end{description}
+
+\paragraph{Wo steckt die Physik?}
+Die drei Rollen oben sagen, \emph{was} gelernt oder beschleunigt
+wird. Quer dazu l\"asst sich unterscheiden, \emph{wie} das Modell
+die Physik nutzt:
+\begin{itemize}
+  \item \textbf{Im Trainingsverlust:} PINO erg\"anzt einen
+  neuronalen Operator um ein Gleichungsresiduum im Training
+  \cite{li2024pino}. Beim Stab soll also nicht nur die Vorhersage
+  f\"ur mehrere Profile passen; sie soll auch die W\"armegleichung
+  m\"oglichst gut erf\"ullen. Ein kleines Residuum an ausgew\"ahlten
+  Punkten ist ohne geeignete Fehlerabsch\"atzung kein Zertifikat
+  f\"ur das gesamte Feld.
+  \item \textbf{Im Aufbau des Modells:} Ein fest eingebauter
+  Physik-Layer kann eine Eigenschaft konstruktiv erzwingen. Setzt
+  man etwa $T_\theta=\xi(1-\xi)N_\theta$ mit $\xi=x/L$, sind die
+  beiden homogenen Randwerte f\"ur jedes endliche Netzresultat
+  $N_\theta$ erf\"ullt. Das erzwingt weder die Anfangswerte noch
+  die W\"armegleichung. Ein solcher Layer kann mit oder ohne
+  Residuum im Trainingsverlust verwendet werden.
+  \item \textbf{Im Rechenverfahren:} Ein klassischer Schritt
+  kann durch einen gelernten Startwert oder durch eine gelernte
+  Korrektur erg\"anzt werden. Beim Startwert entscheidet weiterhin
+  der klassische L\"oser \"uber den Abbruch. Eine direkt zum
+  Ergebnis addierte Korrektur hat diese Eigenschaft nicht:
+  Sie muss gesondert gepr\"uft werden. Physik plus gelerntes
+  Restmodell ist eine eigene Konstruktionsidee
+  \cite{yin2021aphinity}, nicht automatisch ein PINO.
+\end{itemize}
+
+Eine Methode kann also auf viele PDEs anwendbar sein, ohne dass
+ein einmal trainiertes Netz viele PDEs zuverl\"assig l\"ost.
+
 \subsection{Induktive Biases und das SciML-Amortisationsgesetz}
 \label{subsec:III_7_inductive_bias}
 
@@ -118,7 +181,7 @@ Welche Vorannahmen (\emph{Inductive Biases}) bringt ein Modell bereits durch sei
 \begin{itemize}
   \item \textbf{Volles MLP:} Universeller Funktionsapproximator auf $\R^d$, aber ohne Zeitstruktur, Kausalit\"at oder Erhaltungss\"atze; hohe Datenhungrigkeit und unkontrolliertes Extrapolationsverhalten.
   \item \textbf{ARX / Zustandsraum:} Lineare Superposition und zeitinvariante Kausalit\"at; bereits wenige Dutzend Messpunkte gen\"ugen f\"ur stabile Parametersch\"atzung.
-  \item \textbf{PINN (\emph{Physics-Informed Neural Network}) und PINO:} Ein PINN repr\"asentiert eine einzelne L\"osung $u_\theta(x, t)$ als Koordinatennetz und bestraft neben Randwerten das PDE-Residuum an Kollokationspunkten \cite{raissi2019pinn}; physikinformierte neuronale Operatoren (PINO \cite{li2024pino}) und additive Physik-Restnetz-Zerlegungen wie APHYNITY \cite{yin2021aphinity} \"ubertragen diesen Gedanken auf ganze L\"osungsoperatoren, wobei ein kleines Residuum allein ohne Stabilit\"atsschranke noch keinen kleinen Feldfehler garantiert.
+  \item \textbf{Physikinformiertes Lernen:} Beim W\"armestab oben haben wir ein Residuum im Verlust (PINN oder PINO), fest eingebaute Randbedingungen und gelernte Korrekturen am klassischen Verfahren unterschieden. Diese Mechanismen lassen sich kombinieren, haben aber unterschiedliche Garantien.
   \item \textbf{DeepONet und Neural Operators:} Lernen ganze Abbildungen $\opGhat: \banachU \to \banachV$ zwischen Funktionenr\"aumen (\emph{Branch-Trunk-Netz} \cite{lu2021deeponet} bzw.\ spektrale Integralkerne \cite{li2021fno,kovachki2023neuralop}), sodass neue Eingangsprofile ohne Neutraining ausgewertet werden k\"onnen (\kapref{ch:III_8}).
 \end{itemize}
 
