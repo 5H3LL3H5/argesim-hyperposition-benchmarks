@@ -12,8 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from argesim_benchmarks.ivp import InitialValueProblem
-from argesim_benchmarks.runtime import solve_ivp
 CH05 = ROOT / "book" / "canonical" / "band1" / "ch05_ode_explizit.tex"
 CH08 = ROOT / "book" / "canonical" / "band1" / "ch08_dae_zwangsbedingungen.tex"
 
@@ -85,6 +83,9 @@ def test_verlet_oscillator_bounded_error_not_exact_conservation() -> None:
 
 
 def test_rk4_and_rk45_retain_nonzero_secular_energy_drift() -> None:
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.runtime import solve_ivp
+
     m = 2.0
     k = 8.0
     omega2 = k / m
