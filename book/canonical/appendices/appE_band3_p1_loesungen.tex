@@ -50,6 +50,7 @@ F\"ur $\abs{\mathcal{P}} = 5$ Aufgaben ergeben sich die Bestzeiten $t_1^\ast = 2
 Die Paare sind bereits aufsteigend nach $T$ sortiert:
 $A = (1{,}2;\, 3{,}4)$, $B = (2{,}0;\, 1{,}4)$, $C = (2{,}5;\, 0{,}85)$, $D = (4{,}1;\, 0{,}90)$, $E = (5{,}0;\, 0{,}30)$, $F = (8{,}2;\, 0{,}45)$.
 \begin{enumerate}
+  \needspace{4\baselineskip}
   \item Laufendes Minimum von $S$:
   \begin{itemize}
     \item $A$: akzeptiert ($S_{\min} = 3{,}4$).
@@ -432,5 +433,5 @@ F\"ur ein $513 \times 513$-D2Q9-Gitter ($24\,\text{Byte}$ pro Kantenknoten in je
     \item QSS4 (Kacheln, $n_0 = 8\,192$, $R = 84$): $16 \cdot 56\,833 \cdot 84 = 76\,383\,552\,\text{Byte} \approx \mathbf{76{,}38\,\text{MB}}$.
     \item QSS3 (Zeilen, $n_0 = 8\,160$, $R = 55$): $16 \cdot 56\,865 \cdot 55 = 50\,041\,200\,\text{Byte} \approx \mathbf{50{,}04\,\text{MB}}$.
   \end{itemize}
-  \item \textbf{MPI-Halovolumen vs.\ Lokalitat}: Auf $350\,000$~Ticks transportieren $2\times 4$-Kacheln $6\,140 \cdot 8 \cdot 350\,000 = 17{,}192\,\text{GB}$ gegen\"uber $10\,766 \cdot 8 \cdot 350\,000 = 30{,}145\,\text{GB}$ bei $1\times 8$-Zeilenstreifen. Im $1\,024$-Tick-Test erzielen Zeilenstreifen dennoch $S_8 = 1{,}343$ gegen\"uber $1{,}06/1{,}13$ (Kacheln) und $0{,}774$ (Spalten), weil C/NumPy-Row-Major-Arrays Zeilen zusammenh\"angend im Cache halten, w\"ahrend $2\times 4$-Kacheln $32$~statt $14$~Nachrichtenk\"opfe und nicht-zusammenh\"angende Spaltenr\"ander packen m\"ussen. Die Schnittstellenband-Belegung (\emph{interface band allocation}) liefert dabei explizite Taylor-H\"ullen $\abs{x_j - q_j} \le R_j$ entlang der Partitionsgrenze f\"ur sichere lokale Lookahead-Fenster $E_p(h) \le r_i$.
+  \item \textbf{MPI-Halovolumen vs.\ Lokalitat}: Auf $350\,000$~Ticks transportieren $2\times 4$-Kacheln $6\,140 \cdot 8 \cdot 350\,000 = 17{,}192\,\text{GB}$ gegen\"uber $10\,766 \cdot 8 \cdot 350\,000 = 30{,}145\,\text{GB}$ bei $1\times 8$-Zeilenstreifen. Im $1\,024$-Tick-Test erzielen Zeilenstreifen dennoch $S_8 = 1{,}343$ gegen\"uber $1{,}06/1{,}13$ (Kacheln) und $0{,}774$ (Spalten), weil C/NumPy-Row-Major-Arrays Zeilen zusammenh\"angend im Cache halten, w\"ahrend $2\times 4$-Kacheln $32$~statt $14$~Nachrichtenk\"opfe und nicht-zusammenh\"angende Spaltenr\"ander packen m\"ussen. Die Schnittstellenband-Belegung (\emph{interface band \mbox{allocation}}) liefert dabei explizite Taylor-H\"ullen $\abs{x_j - q_j} \le R_j$ entlang der Partitionsgrenze f\"ur sichere lokale Lookahead-Fenster $E_p(h) \le r_i$.
 \end{enumerate}
