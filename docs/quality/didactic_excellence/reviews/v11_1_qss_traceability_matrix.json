@@ -1,0 +1,574 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "v11.1-me08-ch17-qss-traceability",
+  "branch": "rev/v11-1-me08-ch17-qss",
+  "base_commit_sha": "9f3dae6e1441847c107ea9f0b29ff226fd088a00",
+  "solver_fix_commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+  "ram_guardrail_status": {
+    "threshold_mib": 700,
+    "pause_triggered": true,
+    "observed_mem_available_mib_at_pause": 393,
+    "deferred_heavy_step": "Item (1): matplotlib generation of 3 ME08 Band II ch17 plots (Plot A verified, Plot B/C deferred below 700 MiB) + ch17 integration + figure_registry_band2_v11.csv / figure_registry_v11.json update",
+    "draft_generator_parked_outside_git": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/me08_plot_generator_draft.py"
+  },
+  "cloud_pdf_and_lettahead_readiness": {
+    "ready": false,
+    "blocking_reasons": [
+      "Item (1) 3 reproducible ME08 plots and their integration into book/canonical/band2/ch17_qss_hoeherer_ordnung.tex are deferred due to MemAvailable < 700 MiB guardrail.",
+      "Local gh CLI reports not logged into GitHub hosts (gh auth status unauthenticated) and no letta binary is on PATH in this sandbox.",
+      "Coordinator must reconcile header constraint 'NO push/merge/CI/boardpost/signatures' vs tail 'use clozd pdf and lettahead' (cloud-pdf-validate.yml requires pushing refs/heads/cloud/<name> and dispatching GitHub Actions on origin/main)."
+    ]
+  },
+  "solver_audit_defects": [
+    {
+      "id": "S1",
+      "severity": "Fatal Functional Bug",
+      "status": "fixed_and_verified",
+      "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+      "files": [
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "affected_methods": [
+        "eliqss1",
+        "eliqss2",
+        "eliqss3",
+        "cheqss1",
+        "cheqss2",
+        "cheqss3"
+      ],
+      "root_cause": "_generalised_liqss_candidate enforced an unscaled absolute floor minimum_horizon = 1024 * sys.float_info.epsilon (~2.2737e-13), crashing valid fast/stiff problems at t=0 (eliqss1/cheqss1 at rate=1e12; all 6 at rate=1e14) even though time + horizon > time.",
+      "fix_summary": "Replaced absolute 1024*eps floor with horizon <= 0.0 in _generalised_liqss_candidate and enforced time + horizon == time clock-advance checks at both initial scheduling and update sites in _generalised_liqss_family.",
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s1_generalised_liqss_advances_on_fast_timescales"
+    },
+    {
+      "id": "S2",
+      "severity": "Fatal Functional Bug",
+      "status": "fixed_and_verified",
+      "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+      "files": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/solvers/mixed_qss.py"
+      ],
+      "affected_methods": [
+        "qss2",
+        "qss3",
+        "qss4",
+        "liqss1",
+        "liqss2",
+        "liqss3",
+        "mliqss1",
+        "mliqss2",
+        "mliqss3",
+        "eliqss1",
+        "eliqss2",
+        "eliqss3",
+        "cheqss1",
+        "cheqss2",
+        "cheqss3",
+        "liqss_bdf"
+      ],
+      "root_cause": "Time-only coalescing abs(crossing - elapsed) <= tolerance * max(1.0, abs(time), abs(elapsed)) lacked spatial boundary and relative-horizon checks, falsely firing unrelated components on fast timescales (elapsed < 1e-12) and breaking decoupled-component invariance.",
+      "fix_summary": "Added spatial band-proximity helper _same_boundary_hit / _same_poly_boundary_hit (matching qss1/cqss1/bqss1) and relative-horizon helper _same_relative_time_hit for scheduled/direction-change events across qss2, _qss_high_order, _liqss_family, _generalised_liqss_family, and _advance_qss_partition.",
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s2_fast_decoupled_components_do_not_falsely_coalesce"
+    },
+    {
+      "id": "S3",
+      "severity": "Minor Robustness Risk",
+      "status": "fixed_and_verified",
+      "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+      "files": [
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "affected_methods": [
+        "cheqss1"
+      ],
+      "root_cause": "_generalised_segment_times('chebyshev', 1, ...) returned (shape_time=tau, horizon=2*tau) instead of (2*tau, 2*tau), causing _difference_coefficients('chebyshev', 1, signed_quantum, shape_time) to evaluate to +3*dQ at horizon instead of +dQ (masked at runtime only because order=1 ignores difference[1]).",
+      "fix_summary": "Returned (horizon, horizon) for family=='chebyshev', order==1 in _generalised_segment_times so Chebyshev order-1 difference polynomial matches extended order-1 identically and hits +dQ at horizon.",
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s3_cheqss1_shape_time_matches_difference_coefficients_contract"
+    },
+    {
+      "id": "S4a",
+      "severity": "Fatal Functional Bug",
+      "status": "fixed_and_verified",
+      "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+      "files": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "affected_methods": [
+        "qss2",
+        "qss3",
+        "qss4",
+        "liqss1",
+        "liqss2",
+        "liqss3",
+        "mliqss1",
+        "mliqss2",
+        "mliqss3",
+        "eliqss1",
+        "eliqss2",
+        "eliqss3",
+        "cheqss1",
+        "cheqss2",
+        "cheqss3",
+        "liqss_bdf"
+      ],
+      "root_cause": "When floating-point rounding during another component's event shift leaves a non-due component at or past its boundary (|x - q| >= dQ) moving outward, _smallest_nonnegative_root (for |c| > dQ) and _boundary_time (via first_positive_root ignoring root == 0.0) returned math.inf, permanently freezing the component's quantizer (reproduced end-to-end with default simultaneous_tolerance=1e-12: obs=0.0 vs exact=333.3/2500/20000 in qss2/qss3/qss4 and 7.0/10.0 in liqss2/liqss3).",
+      "fix_summary": "Return immediate crossing 0.0 when abs(error[0]) >= quantum in _boundary_time and when abs(c) >= delta in qss2.",
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4a_boundary_rounding_never_freezes_non_due_quantizer"
+    },
+    {
+      "id": "S4b",
+      "severity": "Minor Robustness Risk",
+      "status": "fixed_and_verified",
+      "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+      "files": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/solvers/mixed_qss.py"
+      ],
+      "affected_methods": [
+        "qss1",
+        "qss2",
+        "qss3",
+        "qss4",
+        "liqss1",
+        "liqss2",
+        "liqss3",
+        "mliqss1",
+        "mliqss2",
+        "mliqss3",
+        "eliqss1",
+        "eliqss2",
+        "eliqss3",
+        "cheqss1",
+        "cheqss2",
+        "cheqss3",
+        "liqss_bdf"
+      ],
+      "root_cause": "Fixed-quantum qss1, qss2 (fixed and relative), qss3, qss4, liqss*, and liqss_bdf lacked repeated zero-time clock-stall guards when a component's step is smaller than ulp(t)/2, spinning until max_events instead of raising a clock-advance error.",
+      "fix_summary": "Added per-timestamp zero_time_due tracking raising IntegrationError('... quantum cannot advance the clock') if any component fires twice without advancing float64 time (preserving valid single-pass microsteps between distinct components).",
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4b_clock_stall_raises_explicit_error_before_max_events"
+    },
+    {
+      "id": "S4c",
+      "severity": "Minor Robustness Risk",
+      "status": "fixed_and_verified",
+      "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
+      "files": [
+        "argesim_benchmarks/qss_pdes_calendar.py"
+      ],
+      "affected_methods": [
+        "PartitionedCalendar",
+        "certified_interval"
+      ],
+      "root_cause": "Boolean values passed isinstance(..., int) checks in PartitionedCalendar.__init__, _owner, schedule, and certified_interval.",
+      "fix_summary": "Explicitly rejected bool inputs with TypeError across PartitionedCalendar and certified_interval.",
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4c_pdes_calendar_rejects_boolean_arguments"
+    }
+  ],
+  "cross_chapter_tex_audit_findings": [
+    {
+      "id": "C1",
+      "severity": "Fatal Functional Bug (Book Math)",
+      "status": "reported_readonly_unmodified",
+      "file": "book/canonical/appendices/appE_band2_loesungen.tex",
+      "lines": "163-179",
+      "label": "sol:II_8_4",
+      "summary": "sol:II_8_4(a) wrongly calls q quadratic (q'' = 2 q_2) for p=2 eLIQSS2/CheQSS2 (contradicting ex:II_8_4 linear q(t)=q_0+q_1*t, q''=0); sol:II_8_4(b) states 1/4 |x''_0| H_e^2 <= dQ and 1/8 |x''_0| H_Che^2 <= dQ (both off by 2x; exact bounds matching advanced_qss.py:474,489 are 1/8 |x''_0| H_e^2 = dQ and 1/16 |x''_0| H_Che^2 = dQ)."
+    },
+    {
+      "id": "C2",
+      "severity": "Minor Didactic Precision Note",
+      "status": "reported_readonly_unmodified",
+      "file": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+      "lines": "379-386",
+      "label": "ex:II_8_4",
+      "summary": "Prompt states a_11 <= 0 and positive case d_0 = a_11*x_0 + u_0 > 0 for p=2, whereas the 2nd derivative x''(0) = a_11*(a_11*x_0 + u_0) is negative when a_11 < 0 and d_0 > 0."
+    },
+    {
+      "id": "C3",
+      "severity": "Minor Terminology Note",
+      "status": "reported_readonly_unmodified",
+      "file": "book/canonical/appendices/appA_notation_glossar.tex",
+      "lines": "96",
+      "label": "appA:hyshyst",
+      "summary": "Lists generic hysteresis width \\hyshyst for QSS1--QSS4, whereas qss1..4 use symmetrical +/-dQ bands without separate hysteresis parameter, bqss1 uses 1.01*dQ, and cqss1 has zero hysteresis."
+    }
+  ],
+  "chapters_matrix": [
+    {
+      "chapter_file": "book/canonical/band2/ch17_qss_hoeherer_ordnung.tex",
+      "scope": "primary_v11_1_target",
+      "key_labels": [
+        "ch:II_7",
+        "eq:II_7_qssp_step",
+        "subsec:II_7_me08_neustart",
+        "eq:II_7_me08_restart",
+        "eq:II_7_me08_scaling",
+        "tab:II_7_me08_sweep",
+        "sec:II_7_wurzeln"
+      ],
+      "math_claims": "Consistent scalar restart b_0=x_k, b_j=(-a/j)b_{j-1}; global O(dQ) upper bound |e(t)| <= dQ(1-exp(-at)) for p=1,2,3; asymptotic event scaling N*dQ^(1/p) -> p(1-exp(-aT/p))/(p!)^(1/p); stale-derivative QSS2/QSS3 negative controls; general coupled QSS validity boundary; Vieta & Sturm root isolation.",
+      "code_refs": [
+        "labs/_mini_experiments/me08_quantization_accuracy/run.py",
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/solvers/_polynomial.py",
+        "argesim_benchmarks/solvers/_clock.py"
+      ],
+      "test_refs": [
+        "tests/test_me08_qss_invariants.py",
+        "tests/test_qss_solver.py",
+        "tests/test_qss_devs_trace.py",
+        "tests/test_qss_calendar_regressions.py",
+        "tests/test_qss_high_order_contacts.py",
+        "tests/test_qss_audit_regressions.py"
+      ],
+      "audit_status": "derivation_table_and_solvers_verified; 3_me08_plots_pending_ram_guardrail"
+    },
+    {
+      "chapter_file": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:II_8",
+        "eq:II_8_cqss",
+        "def:II_8_liqss",
+        "eq:II_8_mliqss1_system",
+        "eq:II_8_eliqss_poly",
+        "eq:II_8_cheqss_poly",
+        "sec:II_8_labor",
+        "ex:II_8_4"
+      ],
+      "math_claims": "CQSS1/BQSS1, LIQSS1-3 (|x-q|<=2dQ bound), mLIQSS1-3 pair coupling, eLIQSS/CheQSS shape polynomials & 1.001*dQ guard, LIQSS-BDF, Laborbox event counts (98/49/49, 11/6/4, 9/3/2) verified live.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/backward_qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/solvers/mixed_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_solver.py",
+        "tests/test_backward_and_log_qss.py",
+        "tests/test_advanced_qss.py",
+        "tests/test_mixed_qss.py",
+        "tests/test_qss_audit_regressions.py"
+      ],
+      "audit_status": "consistent_with_minor_note_C2"
+    },
+    {
+      "chapter_file": "book/canonical/band2/ch19_ereigniskalender_scheduler.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:II_9"
+      ],
+      "math_claims": "QSS event-bag scheduling, heap/calendar/ladder/hierarchical queues, CP2 profiling cost breakdown.",
+      "code_refs": [
+        "argesim_benchmarks/qss_pdes_calendar.py",
+        "nsa_devs/calendars.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_pdes_calendar.py",
+        "tests/test_qss_audit_regressions.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band2/ch20_pdes_synchronisation.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:II_10",
+        "sec:II_10_qss_lookahead",
+        "eq:II_10_qss_envelope"
+      ],
+      "math_claims": "Provable QSS1-3 lookahead envelope E_p(h) <= r_i and counterexamples where unguarded s_* breaks causality.",
+      "code_refs": [
+        "argesim_benchmarks/qss_pdes_calendar.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_pdes_calendar.py",
+        "tests/test_qss_audit_regressions.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/appendices/appE_band2_loesungen.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "sol:II_7_1",
+        "sol:II_7_2",
+        "sol:II_7_3",
+        "sol:II_7_4",
+        "sol:II_8_1",
+        "sol:II_8_2",
+        "sol:II_8_3",
+        "sol:II_8_4",
+        "sol:II_9_1",
+        "sol:II_10_3"
+      ],
+      "math_claims": "Worked solutions for ch17-ch20 exercises; sol:II_7_1..4, sol:II_8_1..3, sol:II_9_1..2, sol:II_10_1..4 verified consistent; sol:II_8_4 contains confirmed math defect C1.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/qss_pdes_calendar.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_solver.py",
+        "tests/test_advanced_qss.py",
+        "tests/test_qss_pdes_calendar.py"
+      ],
+      "audit_status": "confirmed_math_defect_C1_readonly_reported"
+    },
+    {
+      "chapter_file": "book/canonical/appendices/appC_beweise_vertraege.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "note:appC_mliqss_superseded",
+        "tab:appC_c03"
+      ],
+      "math_claims": "456-archive matrix across C03/C05/C07/C09/C11/C12/C13/C21: 224 passes = 207 QSS + 17 controls (4+0+26+46+49+51+2+46=224), matching ch23 and ch34.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/solvers/backward_qss.py",
+        "argesim_benchmarks/solvers/mixed_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_studienbuch.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/appendices/appA_notation_glossar.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "app:A"
+      ],
+      "math_claims": "QSS/LIQSS/CheQSS notation glossary; minor terminology note C3 on \\hyshyst across QSS1-QSS4 vs BQSS1/CQSS1.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/backward_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_solver.py",
+        "tests/test_backward_and_log_qss.py"
+      ],
+      "audit_status": "consistent_with_minor_note_C3"
+    },
+    {
+      "chapter_file": "book/canonical/appendices/appB_argesim_katalog_migration.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "app:B"
+      ],
+      "math_claims": "ARGESIM catalog migration and cross-references to Band II QSS/DEVS/PDES chapters.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_argesim_catalog.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/appendices/appE_band3_p1_loesungen.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "sol:III_6_3"
+      ],
+      "math_claims": "Band III Part 1 solutions referencing M3 diffusion QSS/LIQSS RHS costs and Gruppen-QSS4 comparison.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_advanced_qss.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band1/00_frontmatter.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "band1:frontmatter"
+      ],
+      "math_claims": "Band I overview referencing Band II QSS/DEVS/PDES.",
+      "code_refs": [],
+      "test_refs": [],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band1/ch09_hybride_systeme.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:I_9"
+      ],
+      "math_claims": "C12 contact-chain and QSS forecast reference.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py"
+      ],
+      "test_refs": [
+        "tests/test_argesim_c12.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band1/ch10_pde_mol_auswahl.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:I_10"
+      ],
+      "math_claims": "High-level solver-class selection overview for DES/DEVS/QSS.",
+      "code_refs": [],
+      "test_refs": [],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band2/00_frontmatter.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "band2:frontmatter"
+      ],
+      "math_claims": "Band II overview and chapter roadmap (ch16-ch20).",
+      "code_refs": [],
+      "test_refs": [],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band2/ch16_des_devs_kopplung.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:II_6"
+      ],
+      "math_claims": "DEVS formalism and HyperTime foundation for QSS.",
+      "code_refs": [
+        "argesim_benchmarks/qss_pdes_calendar.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_devs_trace.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band2/ch22_speicher_parallel_performance.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:II_12"
+      ],
+      "math_claims": "HPC memory layout and parallel QSS/PDE performance context.",
+      "code_refs": [],
+      "test_refs": [],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band3/00_frontmatter.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "band3:frontmatter"
+      ],
+      "math_claims": "Band III overview and historical mLIQSS cache-fix note.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "test_refs": [],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band3/ch23_methodik_vergleichsstudien.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:III_1"
+      ],
+      "math_claims": "Benchmark comparison methodology and 456-matrix summary (224 passes).",
+      "code_refs": [],
+      "test_refs": [
+        "tests/test_studienbuch.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band3/ch24_argesim_klassische_systeme.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:III_2"
+      ],
+      "math_claims": "Classical ARGESIM systems including QSS/LIQSS comparisons.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_argesim_c01.py",
+        "tests/test_argesim_c03.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:III_5"
+      ],
+      "math_claims": "CP2 cavity flow comparisons referencing Gruppen-QSS3/4 and archival v9.22 results.",
+      "code_refs": [
+        "argesim_benchmarks/solvers/advanced_qss.py"
+      ],
+      "test_refs": [
+        "tests/test_argesim_cp2.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band3/ch28_parallelisierungsstudien.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:III_6"
+      ],
+      "math_claims": "Parallelization studies including M3 diffusion QSS/LIQSS scaling and C19R PDES.",
+      "code_refs": [
+        "argesim_benchmarks/qss_pdes_calendar.py"
+      ],
+      "test_refs": [
+        "tests/test_qss_pdes_calendar.py"
+      ],
+      "audit_status": "consistent"
+    },
+    {
+      "chapter_file": "book/canonical/band3/ch34_methodenwahl_forschungsfragen.tex",
+      "scope": "readonly_audit_20",
+      "key_labels": [
+        "ch:III_12"
+      ],
+      "math_claims": "Cross-volume synthesis table: 224/456 passes (207 QSS + 17 controls), matching appC tables.",
+      "code_refs": [],
+      "test_refs": [
+        "tests/test_studienbuch.py"
+      ],
+      "audit_status": "consistent"
+    }
+  ],
+  "verification_evidence": {
+    "qss_and_me08_pytest": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 -m pytest -o cache_dir=$TMP/pytest_cache -q tests/test_qss_audit_regressions.py tests/test_me08_qss_invariants.py tests/test_qss_solver.py tests/test_advanced_qss.py tests/test_backward_and_log_qss.py tests/test_mixed_qss.py tests/test_qss_devs_trace.py tests/test_qss_calendar_regressions.py tests/test_qss_high_order_contacts.py tests/test_qss_pdes_calendar.py",
+      "result": "74 passed, 136 subtests passed in 3.60s",
+      "tdd_pre_fix_failure_count": "31 failed (all 6 defect classes S1/S2/S3/S4a/S4b/S4c reproduced failing before fixes)"
+    },
+    "ruff": {
+      "command": "ruff check argesim_benchmarks/solvers/qss.py argesim_benchmarks/solvers/advanced_qss.py argesim_benchmarks/solvers/mixed_qss.py argesim_benchmarks/qss_pdes_calendar.py tests/test_qss_audit_regressions.py",
+      "result": "All checks passed"
+    },
+    "ascii_7bit": {
+      "checked_files": [
+        "argesim_benchmarks/solvers/qss.py",
+        "argesim_benchmarks/solvers/advanced_qss.py",
+        "argesim_benchmarks/solvers/mixed_qss.py",
+        "argesim_benchmarks/qss_pdes_calendar.py",
+        "tests/test_qss_audit_regressions.py",
+        "docs/quality/didactic_excellence/reviews/v11_1_qss_traceability_matrix.md",
+        "docs/quality/didactic_excellence/reviews/v11_1_qss_traceability_matrix.json"
+      ],
+      "result": "7/7 pure 7-bit ASCII PASS"
+    }
+  }
+}
