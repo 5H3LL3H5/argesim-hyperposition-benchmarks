@@ -813,6 +813,11 @@ def run_publication_gate(
             if not pdf_path.is_file():
                 continue
             page_spec = "all" if (full_pdf or masters_dir.is_dir()) else "1-5"
+            twoside_blank_flag = (
+                ["--allow-even-blank-pages"]
+                if pdf_path.name != "ARGESIM_SOLVER_STUDY.pdf"
+                else []
+            )
             if not native_ok and docker_ok:
                 resolved_pdf = pdf_path.resolve()
                 resolved_root = ROOT.resolve()
@@ -844,6 +849,7 @@ def run_publication_gate(
                     "72",
                     "--require-german-umlauts",
                     "--pymupdf",
+                    *twoside_blank_flag,
                 ]
             else:
                 cmd = [
@@ -856,6 +862,7 @@ def run_publication_gate(
                     "72",
                     "--require-german-umlauts",
                     "--pymupdf",
+                    *twoside_blank_flag,
                 ]
             steps.append(
                 _run_step(

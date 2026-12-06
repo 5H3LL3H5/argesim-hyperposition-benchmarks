@@ -473,9 +473,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Run PyMuPDF checks inside Docker argesim-book-toolchain:trixie",
     )
+    parser.add_argument(
+        "--allow-even-blank-pages",
+        action="store_true",
+        help="Allow intentional twoside openright empty verso (even-numbered) pages",
+    )
     parser.add_argument("--json-out", type=Path, default=None, help="Write JSON report")
     args = parser.parse_args(argv)
 
+    allow_blank = set(range(2, 10000, 2)) if args.allow_even_blank_pages else None
     code, report = render_and_check(
         args.pdf.resolve(),
         out_dir=args.out_dir.resolve() if args.out_dir else None,
@@ -484,6 +490,7 @@ def main(argv: list[str] | None = None) -> int:
         require_german_umlauts=args.require_german_umlauts,
         check_pymupdf=args.pymupdf or args.docker_pymupdf,
         use_docker=args.docker_pymupdf,
+        allow_blank_pages=allow_blank,
     )
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)

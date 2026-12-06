@@ -746,6 +746,10 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
         for cmd in docker_render_cmds:
             self.assertIn("--pymupdf", cmd)
             self.assertNotIn("--docker-pymupdf", cmd)
+            if any(arg.endswith("ARGESIM_SOLVER_STUDY.pdf") for arg in cmd):
+                self.assertNotIn("--allow-even-blank-pages", cmd)
+            else:
+                self.assertIn("--allow-even-blank-pages", cmd)
 
     def test_pr99_2_run_step_preserves_env_blocker_exit_2(self) -> None:
         blocked = run_quality_gates._run_step(
