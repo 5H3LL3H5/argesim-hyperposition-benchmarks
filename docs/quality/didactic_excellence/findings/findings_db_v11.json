@@ -195,8 +195,7 @@
       "software": 3
     },
     "status_counts": {
-      "confirmed": 2,
-      "verified": 167
+      "verified": 169
     }
   },
   "findings": [
@@ -4447,9 +4446,9 @@
       "proposed_correction": "Update core_lab() and full_lab() in scripts/build_studienbuch.py to package labs/_mini_experiments/ (me01..me18) cleanly, refresh or bypass stale Laborquellen.zip overlays in favor of canonical labs/, argesim_benchmarks/, and nsa_devs/, and add packaging tests verifying ME01..ME18 presence and SHA256SUMS integrity in built ZIPs.",
       "acceptance_criteria": "Both ARGESIM_Bachelor_Rechenlabor.zip (core_lab) and full_lab() ZIP contain all 18 labs/_mini_experiments/ directories with passing SHA256SUMS and zero stale/drifted overwrites from Laborquellen.zip.",
       "verification_method": "W06+W10 ZIP inspection and standalone execution of ME01..ME18",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "verified",
+      "fixing_commit": "414876352c09409ef3fbd1efed8d7c9e17f74bf7",
+      "verification_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561"
     },
     {
       "finding_id": "M14-PKG-002",
@@ -4472,9 +4471,9 @@
       "proposed_correction": "Align full_lab() packaging in scripts/build_studienbuch.py and standalone path resolution in labs/_shared/field_loader.py so unpacked labs resolve Feldpakete.json/field data cleanly without requiring a repo checkout or manual ARGESIM_FIELD_PAKETE_DIR env override.",
       "acceptance_criteria": "Unpacking full_lab() into an isolated temporary directory outside the repository allows field_loader.verify_all() and dependent lab evaluate.py/test scripts to pass out of the box.",
       "verification_method": "W06+W10 standalone unpacked full_lab integration test",
-      "status": "confirmed",
-      "fixing_commit": null,
-      "verification_commit": null
+      "status": "verified",
+      "fixing_commit": "414876352c09409ef3fbd1efed8d7c9e17f74bf7",
+      "verification_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561"
     }
   ]
 }

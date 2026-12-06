@@ -1,31 +1,31 @@
 # ARGESIM v11.0 Dynamic Resource-Aware Project Forecast
 
-- **Generated (UTC)**: `2026-12-06T07:22:25Z`
-- **Git Commit**: `4741c21574a58c48247847b1af11e540136f3f19`
+- **Generated (UTC)**: `2026-12-06T08:02:01Z`
+- **Git Commit**: `1513d4e5db39fc0ff81df373f7f690df0a948561`
 - **Host Resource State**: `ORANGE` (workers=`1`, light=`1`, heavy=`0`)
-- **Schedule Status**: `feasible_with_deferred_heavy_gates` (feasible=`True`, heavy_gate_blocked=`True`)
+- **Schedule Status**: `feasible` (feasible=`True`, heavy_gate_blocked=`False`)
 
 ## Work Package Scope and Progress
 
 - Release-scope inventory: `30/30` WPs accounted for; `31` global WPs (inventory, not completion).
 - Post-release/non-blocking (global only): `WP-INFRA-ACP-01`.
-- Release-scope progress: implemented `28/30`, verified locally `28/30`, release ready `28/30`.
+- Release-scope progress: implemented `30/30`, verified locally `30/30`, release ready `30/30`.
 
 ### Global progress
 
-- Implemented: `28/31` (`90.32%`)
-- Verified Locally: `28/31` (`90.32%`)
-- Release Ready: `28/31` (`90.32%`)
+- Implemented: `30/31` (`96.77%`)
+- Verified Locally: `30/31` (`96.77%`)
+- Release Ready: `30/31` (`96.77%`)
 
 ## Critical Path & Remaining Duration
 
-- **Remaining Critical Path (3 WPs)**: `WP-M14-01 -> WP-M14-02 -> WP-INFRA-ACP-01`
-- **Empirical Calibrations**: `42` events, active=`41103.0s`, wait/queue=`1930.0s`
+- **Remaining Critical Path (1 WPs)**: `WP-INFRA-ACP-01`
+- **Empirical Calibrations**: `42` events, active=`41215.0s`, wait/queue=`1818.0s`
 - **Remaining Duration Forecast**: `unknown`
 
 ## Remaining Findings & Deferred Blockers
 
-- **Remaining Findings (2)**: P0=`0`, P1=`2`, P2=`0`, P3=`0`
-- **Remaining Findings by Status**: confirmed=`2`
-- **Deferred Release Blockers**: `['M14-PACKAGING-AND-RELEASE']`
+- **Remaining Findings (0)**: P0=`0`, P1=`0`, P2=`0`, P3=`0`
+- **Remaining Findings by Status**: none
+- **Deferred Release Blockers**: `[]`
 - **Status Drift Check**: `clean` (drift_count=`0`)

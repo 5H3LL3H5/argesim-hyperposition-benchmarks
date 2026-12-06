@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-06T07:22:25Z",
-  "git_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "generated_utc": "2026-12-06T08:02:01Z",
+  "git_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
   "dag_summary": {
     "status": "pass",
     "work_package_count": 31,
@@ -28,28 +28,26 @@
       "WP-INFRA-ACP-01"
     ],
     "remaining_critical_path": [
-      "WP-M14-01",
-      "WP-M14-02",
       "WP-INFRA-ACP-01"
     ],
-    "remaining_critical_path_steps": 3
+    "remaining_critical_path_steps": 1
   },
   "scope_progress": {
     "total_work_packages": 31,
-    "implemented_count": 28,
-    "verified_locally_count": 28,
-    "release_ready_count": 28,
-    "remaining_count": 3,
-    "implemented_pct": 90.32,
-    "verified_locally_pct": 90.32,
-    "release_ready_pct": 90.32
+    "implemented_count": 30,
+    "verified_locally_count": 30,
+    "release_ready_count": 30,
+    "remaining_count": 1,
+    "implemented_pct": 96.77,
+    "verified_locally_pct": 96.77,
+    "release_ready_pct": 96.77
   },
   "release_scope_progress": {
     "total_work_packages": 30,
     "accounted_work_packages": 30,
-    "implemented_count": 28,
-    "verified_locally_count": 28,
-    "release_ready_count": 28,
+    "implemented_count": 30,
+    "verified_locally_count": 30,
+    "release_ready_count": 30,
     "excluded_post_release_work_packages": [
       "WP-INFRA-ACP-01"
     ]
@@ -62,25 +60,25 @@
       "max_heavy_tasks": 0
     },
     "schedule_feasible": true,
-    "schedule_status": "feasible_with_deferred_heavy_gates",
-    "heavy_gate_blocked": true,
+    "schedule_status": "feasible",
+    "heavy_gate_blocked": false,
     "waves": [
       {
         "wave": 1,
-        "admitted_work_packages": [],
-        "deferred_heavy_work_packages": [
-          "WP-M14-01"
+        "admitted_work_packages": [
+          "WP-INFRA-ACP-01"
         ],
-        "status": "blocked_by_heavy_gate"
+        "deferred_heavy_work_packages": [],
+        "status": "scheduled"
       }
     ]
   },
   "empirical_calibrations": {
     "events_analyzed": 42,
-    "observed_active_total_seconds": 41103.0,
-    "observed_wait_queue_total_seconds": 1930.0,
-    "mean_observed_active_seconds": 1245.55,
-    "mean_observed_wait_seconds": 49.49,
+    "observed_active_total_seconds": 41215.0,
+    "observed_wait_queue_total_seconds": 1818.0,
+    "mean_observed_active_seconds": 1248.94,
+    "mean_observed_wait_seconds": 46.62,
     "per_event": [
       {
         "event_id": "ACT-M8-001",
@@ -198,15 +196,15 @@
         "event_id": "ACT-M9-004",
         "work_package": "WP-M9-03 + WP-M9-04",
         "status": "awaiting_verification",
-        "observed_active_seconds": 564.0,
-        "observed_wait_or_queue_seconds": 95.0
+        "observed_active_seconds": 676.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M9-005",
         "work_package": "WP-M9-04 (W07 repair)",
         "status": "awaiting_reverification",
         "observed_active_seconds": 487.0,
-        "observed_wait_or_queue_seconds": 20.0
+        "observed_wait_or_queue_seconds": 3.0
       },
       {
         "event_id": "ACT-M9-006",
@@ -382,8 +380,6 @@
     "status": "unknown",
     "reason": "Remaining M10-M14 content work packages lack empirical per-WP throughput calibration; no fabricated estimates emitted.",
     "uncalibrated_work_packages": [
-      "WP-M14-01",
-      "WP-M14-02",
       "WP-INFRA-ACP-01"
     ]
   },
@@ -395,49 +391,20 @@
       "P3": 4
     },
     "by_status": {
-      "verified": 167,
-      "confirmed": 2
+      "verified": 169
     },
     "remaining_by_severity": {
       "P0": 0,
-      "P1": 2,
+      "P1": 0,
       "P2": 0,
       "P3": 0
     },
-    "remaining_by_status": {
-      "confirmed": 2
-    },
-    "total_remaining": 2
+    "remaining_by_status": {},
+    "total_remaining": 0
   },
-  "deferred_blockers": [
-    {
-      "blocker_id": "M14-PACKAGING-AND-RELEASE",
-      "scope": "WP-M14-01 offline packaging (M14-PKG-001/002) and WP-M14-02 W10 final release acceptance",
-      "affected_findings": [
-        "M14-PKG-001",
-        "M14-PKG-002"
-      ],
-      "status": "in_progress",
-      "blocking_release": true
-    }
-  ],
-  "open_verifications_count": 3,
+  "deferred_blockers": [],
+  "open_verifications_count": 1,
   "open_verifications": [
-    {
-      "work_package": "WP-M14-01",
-      "status": "pending",
-      "verification_assignment": [
-        "reviewer_l_repro",
-        "auditor"
-      ]
-    },
-    {
-      "work_package": "WP-M14-02",
-      "status": "pending",
-      "verification_assignment": [
-        "success_auditor"
-      ]
-    },
     {
       "work_package": "WP-INFRA-ACP-01",
       "status": "pending",
@@ -1016,10 +983,10 @@
     },
     "WP-M14-01": {
       "milestone": "M14",
-      "status": "pending",
-      "implemented": false,
-      "verified_locally": false,
-      "release_ready": false,
+      "status": "completed",
+      "implemented": true,
+      "verified_locally": true,
+      "release_ready": true,
       "dependencies": [
         "WP-M13-03"
       ],
@@ -1032,10 +999,10 @@
     },
     "WP-M14-02": {
       "milestone": "M14",
-      "status": "pending",
-      "implemented": false,
-      "verified_locally": false,
-      "release_ready": false,
+      "status": "completed",
+      "implemented": true,
+      "verified_locally": true,
+      "release_ready": true,
       "dependencies": [
         "WP-M14-01"
       ],

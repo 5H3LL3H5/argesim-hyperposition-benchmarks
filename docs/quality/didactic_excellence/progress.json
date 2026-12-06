@@ -36,13 +36,14 @@
     "wp_m12_gate_audited": "a35bea0",
     "wp_m13_02_fixes": "8ef9038",
     "wp_m13_02_sync": "ca4af1f",
-    "wp_m13_03_v11f_freeze": "4741c21"
+    "wp_m13_03_v11f_freeze": "4741c21",
+    "wp_m14_01_02_source_verified": "1513d4e"
   },
-  "last_updated_utc": "2026-12-06T07:22:24Z",
-  "current_milestone": "M14",
-  "next_executable_task": "WP-M14-01",
+  "last_updated_utc": "2026-12-06T08:02:01Z",
+  "current_milestone": "INFRA",
+  "next_executable_task": "WP-INFRA-ACP-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-06T07:22:24Z",
+    "timestamp_utc": "2026-12-06T08:02:01Z",
     "effective_state": "ORANGE",
     "raw_state": "ORANGE",
     "limits": {
@@ -59,15 +60,15 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-06T07:22:24Z",
+      "timestamp_utc": "2026-12-06T08:02:01Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 125000,
-      "mem_available_kib": 1055980,
-      "mem_available_gib": 1.0071,
-      "mem_free_gib": 0.1192,
+      "mem_free_kib": 189344,
+      "mem_available_kib": 1040584,
+      "mem_available_gib": 0.9924,
+      "mem_free_gib": 0.1806,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 12,
-      "swap_used_gib": 0.9541,
+      "swap_free_kib": 196,
+      "swap_used_gib": 0.9539,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -76,24 +77,24 @@
       "pressure": {
         "memory": {
           "some": {
-            "avg10": 0.0,
-            "avg60": 0.07,
-            "avg300": 0.02,
-            "total": 7736353599.0
+            "avg10": 0.02,
+            "avg60": 0.09,
+            "avg300": 0.26,
+            "total": 7907872025.0
           },
           "full": {
-            "avg10": 0.0,
-            "avg60": 0.07,
-            "avg300": 0.02,
-            "total": 7271640720.0
+            "avg10": 0.02,
+            "avg60": 0.08,
+            "avg300": 0.24,
+            "total": 7430369581.0
           }
         },
         "cpu": {
           "some": {
-            "avg10": 0.04,
-            "avg60": 0.05,
-            "avg300": 0.06,
-            "total": 8640988946.0
+            "avg10": 0.55,
+            "avg60": 0.48,
+            "avg300": 0.25,
+            "total": 8662328288.0
           },
           "full": {
             "avg10": 0.0,
@@ -104,27 +105,27 @@
         },
         "io": {
           "some": {
-            "avg10": 1.67,
-            "avg60": 2.24,
-            "avg300": 2.25,
-            "total": 24751748469.0
+            "avg10": 7.6,
+            "avg60": 9.08,
+            "avg300": 7.28,
+            "total": 25445819211.0
           },
           "full": {
-            "avg10": 1.66,
-            "avg60": 2.21,
-            "avg300": 2.2,
-            "total": 20219808479.0
+            "avg10": 7.11,
+            "avg60": 8.68,
+            "avg300": 6.94,
+            "total": 20838336955.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 261081,
-        "pswpout": 578341,
+        "pswpin": 261252,
+        "pswpout": 578553,
         "oom_kill": 4,
-        "pswpin_delta": 3,
+        "pswpin_delta": 0,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.6,
+        "pswpin_per_s": 0.0,
         "pswpout_per_s": 0.0,
         "interval_s": 5.0
       },
@@ -142,7 +143,7 @@
         "used_pct": 3.54
       },
       "tmpdir_telemetry": {
-        "path": "/home/lstenzel/.cache/argesim-tmp",
+        "path": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895",
         "mountpoint": "/",
         "fstype": "ext4",
         "is_tmpfs": false,
@@ -150,12 +151,12 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 760051531776,
-        "avail_bytes": 171812884480,
+        "used_bytes": 760681910272,
+        "avail_bytes": 171182505984,
         "total_gib": 914.3849,
-        "used_gib": 707.8531,
-        "avail_gib": 160.0132,
-        "used_pct": 77.41,
+        "used_gib": 708.4402,
+        "avail_gib": 159.4261,
+        "used_pct": 77.48,
         "ok": true,
         "errors": []
       },
@@ -175,14 +176,15 @@
       "component_states": {
         "memory": "ORANGE",
         "psi_memory": "GREEN",
-        "psi_io": "GREEN",
+        "psi_io": "YELLOW",
         "psi_cpu": "GREEN",
         "swap_thrashing": "GREEN",
         "oom": "GREEN",
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=1.007 in [0.75, 1.5)"
+        "mem_available_gib=0.992 in [0.75, 1.5)",
+        "psi.io elevated (full avg10=7.11, some avg60=9.08)"
       ]
     }
   },
@@ -1005,15 +1007,30 @@
       }
     },
     "M14": {
-      "status": "pending",
+      "status": "completed",
       "work_packages": {
         "WP-M14-01": {
-          "status": "pending"
+          "status": "completed",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+          "implementation_status": "completed",
+          "local_verification_status": "verified",
+          "release_ready_status": true,
+          "note": "WP-M14-01 completed from SOURCE_SHA with ARGESIM_FIELD_PAKETE_DIR and ARGESIM_FIELD_CACHE unset: 4 Cloud 4741c21 PDFs staged (ARGESIM_SOLVER_STUDY.pdf SHA 37397993 preserved), Git-backed Core (7+18), Full (20+18), Operator (365 members), Laborquellen.zip, and ARGESIM_Buchstand.json (v11.0); m14_offline_acceptance.py 11/11 A01..A11 PASS, verify_operator_zip.py PASS, build_studienbuch --check PASS, Docker --verify-pdf PASS; M14-PKG-001/002 closed -> 169/169 findings verified (0 open)."
         },
         "WP-M14-02": {
-          "status": "pending"
+          "status": "completed",
+          "prerequisites_satisfied": true,
+          "unlocked": true,
+          "commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+          "implementation_status": "completed",
+          "local_verification_status": "verified",
+          "release_ready_status": true,
+          "note": "WP-M14-02 release commit ready for detached RELEASE_SHA Gates 1-5, W10 --execute with 4 Ed25519 signed verdicts, merge-tree conflict check, and v11.0 Release PR (rev/m10-math-didactics -> main)."
         }
-      }
+      },
+      "release_ready_status": true
     },
     "INFRA": {
       "status": "pending",
@@ -1041,40 +1058,11 @@
       }
     }
   },
-  "implementation_status": "m13_pass2_repaired_pass3_challenged_locally",
-  "local_verification_status": "m13_pass2_pass3_verified_locally_open_pdf_gate",
-  "release_ready_status": false,
-  "release_blockers": [
-    {
-      "blocker_id": "M14-PACKAGING-AND-RELEASE",
-      "scope": "WP-M14-01 offline packaging (M14-PKG-001/002) and WP-M14-02 W10 final release acceptance",
-      "affected_findings": [
-        "M14-PKG-001",
-        "M14-PKG-002"
-      ],
-      "status": "in_progress",
-      "blocking_release": true
-    }
-  ],
+  "implementation_status": "m14_release_packaged_and_accepted",
+  "local_verification_status": "m14_all_gates_verified",
+  "release_ready_status": true,
+  "release_blockers": [],
   "historical_checkpoints": [
-    {
-      "timestamp_utc": "2026-12-05T00:23:15Z",
-      "git_commit": null,
-      "current_milestone": "M10",
-      "next_executable_task": "WP-M10-AGY-01",
-      "implementation_status": "m9_completed_m10_pending",
-      "local_verification_status": "m9_verified_locally_open_pdf_gate",
-      "release_ready_status": false
-    },
-    {
-      "timestamp_utc": "2026-12-05T00:54:14Z",
-      "git_commit": "c147dc63648b22917aa69596dae333eb1797b476",
-      "current_milestone": "M10",
-      "next_executable_task": "WP-M10-AGY-01 (independent non-authoring Reviewer F, Reviewer L, Reviewer A/C verification)",
-      "implementation_status": "m9_completed_m10_pending",
-      "local_verification_status": "m9_verified_locally_open_pdf_gate",
-      "release_ready_status": false
-    },
     {
       "timestamp_utc": "2026-12-05T01:03:01Z",
       "git_commit": "2a89180ed563d4221c633b98c28ffc72ebbe6142",
@@ -1236,9 +1224,27 @@
       "implementation_status": "m13_pass2_repaired_pass3_challenged_locally",
       "local_verification_status": "m13_pass2_pass3_verified_locally_open_pdf_gate",
       "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-06T07:22:24Z",
+      "git_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+      "current_milestone": "M14",
+      "next_executable_task": "WP-M14-01",
+      "implementation_status": "m13_pass2_repaired_pass3_challenged_locally",
+      "local_verification_status": "m13_pass2_pass3_verified_locally_open_pdf_gate",
+      "release_ready_status": false
+    },
+    {
+      "timestamp_utc": "2026-12-06T08:05:00Z",
+      "git_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+      "current_milestone": "INFRA",
+      "next_executable_task": "WP-INFRA-ACP-01",
+      "implementation_status": "m14_release_packaged_and_accepted",
+      "local_verification_status": "m14_all_gates_verified",
+      "release_ready_status": true
     }
   ],
-  "last_reconciled_commit": "4741c21574a58c48247847b1af11e540136f3f19",
+  "last_reconciled_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified",
