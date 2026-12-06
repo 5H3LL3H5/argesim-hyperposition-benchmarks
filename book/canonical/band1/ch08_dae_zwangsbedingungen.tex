@@ -159,7 +159,7 @@ Betrachten wir zun\"achst das klassische \emph{St\"ormer-Verlet-Verfahren} f\"ur
   \statevec{q}_{n+1}   &= \statevec{q}_n + \hstep\,\statevec{v}_{n+1/2}, \\
   \statevec{v}_{n+1}   &= \statevec{v}_{n+1/2} + \frac{\hstep}{2}\,\statevec{a}(\statevec{q}_{n+1}).
 \end{align*}
-Dieses Verfahren zweiter Ordnung ist \emph{zeitsymmetrisch} (Umkehrung $\hstep \mapsto -\hstep$ f\"uhrt exakt zu $(\statevec{q}_n, \statevec{v}_n)$ zur\"uck) und \emph{symplektisch} (es erh\"alt die Phasenraumfl\"ache $\mathrm{d}\statevec{q} \wedge \mathrm{d}\statevec{v}$, sodass kein s\"akularer Energiedrift auftritt \cite{hairer1996stiff}).
+Dieses Verfahren zweiter Ordnung ist \emph{zeitsymmetrisch} (Umkehrung $\hstep \mapsto -\hstep$ f\"uhrt exakt zu $(\statevec{q}_n, \statevec{v}_n)$ zur\"uck) und \emph{symplektisch} (es erh\"alt die Phasenraumfl\"ache $\mathrm{d}\statevec{q} \wedge \mathrm{d}\statevec{v}$ \cite{hairer1996stiff}). Wie in \kapref{ch:I_5} (\abschnref{subsec:I_5_stabilitaet_ausblick}) gezeigt, konserviert St\"ormer--Verlet die physikalische Energie $E$ zwar \emph{nicht} exakt, bewahrt jedoch beim linearen harmonischen Oszillator f\"ur $0 < \hstep\angfreq < 2$ exakt eine quadratische modifizierte Energieinvariante $\tilde{H}_{\hstep}$ (was eine dauerhaft beschr\"ankte $\bigO(\hstep^2)$-Oszillation von $E_n$ ohne s\"akulare Drift erzwingt) und sichert bei allgemeinen nichtlinearen Hamilton-Systemen \"uber die formale R\"uckw\"artsfehleranalyse bei glatter Dynamik, hinreichend kleinem festem $\hstep$ und kompaktem Phasenraum eine n\"aherungsweise modifizierte Energieerhaltung auf endlichen (bei Analytizit\"at exponentiell langen) Horizonten --- w\"ahrend exakte quadratische Energieerhaltung erst die implizite Mittelpunktregel (\kapref{ch:I_7}) und allgemeine exakte Energieerhaltung diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren leisten.
 
 Der \texttt{RATTLE}-Algorithmus \cite{andersen1983rattle} \"ubertr\"agt genau dieses Verlet-Prinzip auf mechanische Systeme mit holonomen Zwangsbedingungen $\convec(\statevec{q}) = \statevec{0}$ (hier $\frac{1}{2}(\statevec{q}\transpose \statevec{q} - \ell^2) = 0$) unter Einf\"uhrung zweier diskreter Lagrange-Multiplikatoren $\lambda_{n+1/2}$ (Ortsprojektion) und $\mu_{n+1}$ (Geschwindigkeitsprojektion):
 
@@ -322,7 +322,7 @@ Das ausf\"uhrbare Labor \texttt{labs/core\_bachelor/experiments/beispiele/dae\_p
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu DAEs und geometrischer Integration]
-Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben den Zwangsbedingungen auch Energie- und Phasenraumstruktur erhalten bleiben sollen, ist symplektische Projektion wie \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
+Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben den Zwangsbedingungen auch eine langfristig beschr\"ankte Energieoszillation (ohne s\"akulare Drift) sowie die Phasenraumstruktur bewahrt werden sollen, ist symplektische Projektion wie \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
