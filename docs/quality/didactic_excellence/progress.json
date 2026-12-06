@@ -39,11 +39,11 @@
     "wp_m13_03_v11f_freeze": "4741c21",
     "wp_m14_01_02_source_verified": "7373183"
   },
-  "last_updated_utc": "2026-12-06T10:28:06Z",
+  "last_updated_utc": "2026-12-06T12:29:55Z",
   "current_milestone": "INFRA",
   "next_executable_task": "WP-INFRA-ACP-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-06T10:28:06Z",
+    "timestamp_utc": "2026-12-06T12:29:55Z",
     "effective_state": "RED",
     "raw_state": "RED",
     "limits": {
@@ -60,14 +60,14 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-06T10:28:06Z",
+      "timestamp_utc": "2026-12-06T12:29:55Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 195592,
-      "mem_available_kib": 677828,
-      "mem_available_gib": 0.6464,
-      "mem_free_gib": 0.1865,
+      "mem_free_kib": 133788,
+      "mem_available_kib": 743372,
+      "mem_available_gib": 0.7089,
+      "mem_free_gib": 0.1276,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 196,
+      "swap_free_kib": 220,
       "swap_used_gib": 0.9539,
       "swap_total_gib": 0.9541,
       "cpu": {
@@ -78,23 +78,23 @@
         "memory": {
           "some": {
             "avg10": 0.0,
-            "avg60": 0.24,
-            "avg300": 0.19,
-            "total": 7914495705.0
+            "avg60": 0.15,
+            "avg300": 0.21,
+            "total": 7918662927.0
           },
           "full": {
             "avg10": 0.0,
-            "avg60": 0.24,
-            "avg300": 0.19,
-            "total": 7436838229.0
+            "avg60": 0.15,
+            "avg300": 0.2,
+            "total": 7440899860.0
           }
         },
         "cpu": {
           "some": {
-            "avg10": 0.11,
-            "avg60": 0.19,
-            "avg300": 0.11,
-            "total": 8701895722.0
+            "avg10": 0.01,
+            "avg60": 0.13,
+            "avg300": 0.15,
+            "total": 8733798886.0
           },
           "full": {
             "avg10": 0.0,
@@ -105,27 +105,27 @@
         },
         "io": {
           "some": {
-            "avg10": 4.51,
-            "avg60": 7.83,
-            "avg300": 5.37,
-            "total": 25639386299.0
+            "avg10": 0.82,
+            "avg60": 6.04,
+            "avg300": 5.24,
+            "total": 25757635488.0
           },
           "full": {
-            "avg10": 4.5,
-            "avg60": 7.58,
-            "avg300": 5.17,
-            "total": 21023580147.0
+            "avg10": 0.75,
+            "avg60": 5.82,
+            "avg300": 5.06,
+            "total": 21137044240.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 261435,
-        "pswpout": 578766,
+        "pswpin": 261643,
+        "pswpout": 578981,
         "oom_kill": 4,
-        "pswpin_delta": 0,
+        "pswpin_delta": 3,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.0,
+        "pswpin_per_s": 0.6,
         "pswpout_per_s": 0.0,
         "interval_s": 5.0
       },
@@ -151,12 +151,12 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 760918667264,
-        "avail_bytes": 170945748992,
+        "used_bytes": 761070141440,
+        "avail_bytes": 170794274816,
         "total_gib": 914.3849,
-        "used_gib": 708.6607,
-        "avail_gib": 159.2056,
-        "used_pct": 77.5,
+        "used_gib": 708.8018,
+        "avail_gib": 159.0646,
+        "used_pct": 77.52,
         "ok": true,
         "errors": []
       },
@@ -183,7 +183,7 @@
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=0.646 < 0.75"
+        "mem_available_gib=0.709 < 0.75"
       ]
     }
   },
@@ -1063,15 +1063,6 @@
   "release_blockers": [],
   "historical_checkpoints": [
     {
-      "timestamp_utc": "2026-12-05T01:11:36Z",
-      "git_commit": "4b619b3acbfc80669d9aeb4617a58f6db8ab6b47",
-      "current_milestone": "M10",
-      "next_executable_task": "WP-M10-01, WP-M10-02, WP-M10-03 (prerequisites satisfied & unlocked on rev/m10-math-didactics)",
-      "implementation_status": "m9_completed_m10_unlocked",
-      "local_verification_status": "m9_verified_locally_open_pdf_gate",
-      "release_ready_status": false
-    },
-    {
       "timestamp_utc": "2026-12-05T01:23:15Z",
       "git_commit": "6a7a4a2bae41b8d79e5808893f0c398ca9550952",
       "current_milestone": "M10",
@@ -1241,9 +1232,18 @@
       "implementation_status": "m14_release_packaged_and_accepted",
       "local_verification_status": "m14_all_gates_verified",
       "release_ready_status": true
+    },
+    {
+      "timestamp_utc": "2026-12-06T10:28:06Z",
+      "git_commit": "7373183456beba3a798ca1b5905f03be79c544b9",
+      "current_milestone": "INFRA",
+      "next_executable_task": "WP-INFRA-ACP-01",
+      "implementation_status": "m14_release_packaged_and_accepted",
+      "local_verification_status": "m14_all_gates_verified",
+      "release_ready_status": true
     }
   ],
-  "last_reconciled_commit": "7373183456beba3a798ca1b5905f03be79c544b9",
+  "last_reconciled_commit": "972d07919bd657f7e3a9d28f36b54147204e4ceb",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified",

@@ -1,9 +1,9 @@
 # ARGESIM v11.0 Release Report (WP-M14-01 / WP-M14-02)
 
-- **Source Freeze Commit (`SOURCE_SHA`)**: `7373183456beba3a798ca1b5905f03be79c544b9`
+- **Source Freeze Commit (`SOURCE_SHA`)**: `972d07919bd657f7e3a9d28f36b54147204e4ceb`
 - **Frozen Book Build Commit**: `4741c21574a58c48247847b1af11e540136f3f19` (Cloud PDF Validate Run `47618444734`, Artifact `15974283774`)
 - **Edition**: `v11.0`
-- **Sources SHA-256**: `81cdb31f6f64a216141b673937a7790dacf1256b5714c0157d63a59ebc061577`
+- **Sources SHA-256**: `c8fc8db0ad0aa2b3d3e26cdd4e5a6dd1b603c700e8cd87c2f80e5cf7b3db8d64`
 
 ## Deliverable SHA-256 Digest Ledger
 
@@ -11,7 +11,7 @@
 - `ARGESIM_Band_II_Solvertechnik.pdf`: `bed195aae4fb460bb5eb4549ca3c5d400523af55346ba5351e9d986f64305f2f`
 - `ARGESIM_Band_III_Anwendungen.pdf`: `2d233e962d26acdf5335f8dabce26ae99cc7c832aef6cf98454e62de240f0829`
 - `ARGESIM_SOLVER_STUDY.pdf`: `373979936ae6c9afe30a37623fdb4c2133a7e06f8ef06b02159fafa95afee166`
-- `ARGESIM_Bachelor_Rechenlabor.zip`: `69db321522459b195f4de1cf78cad36681ad8ddcfd2a38a64916306cd286fc39`
+- `ARGESIM_Bachelor_Rechenlabor.zip`: `5a887a85960e5d0eb9b2d5ebb53c120ba277d72a9dbfcf83b00d8ff35554ec50`
 - `ARGESIM_Operatoren_Vergleichsstudie.zip`: `ab4c0fa952bb82a906d5577c1040e60bee22e967109fc845babdd2538c5ad952`
 
 ## Verification & Findings Closure Summary
