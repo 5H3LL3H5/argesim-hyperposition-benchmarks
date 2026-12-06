@@ -36,6 +36,8 @@ from .advanced_qss import (
     _input_coefficients,
     _linearised_dynamics,
     _liqss_candidate,
+    _same_poly_boundary_hit,
+    _same_relative_time_hit,
 )
 from .qss import _finite_state, _positive_integer, _quantum_vector
 
@@ -470,12 +472,14 @@ def _advance_qss_partition(
     local_time = time
     end_time = time + step
     events = 0
+    zero_time_due: set[int] = set()
     while local_time < end_time:
         if events >= max_events:
             raise IntegrationError("liqss-bdf exceeded max_events")
         remaining = end_time - local_time
         root_tolerance = simultaneous_tolerance * max(1.0, abs(local_time))
         crossings: list[float] = []
+        is_boundary: list[bool] = []
         for index in range(len(qss_indices)):
             boundary = _boundary_time(
                 x[index],
@@ -496,6 +500,7 @@ def _advance_qss_partition(
                 time_tolerance=root_tolerance,
             )
             crossings.append(min(boundary, direction_change))
+            is_boundary.append(boundary <= direction_change)
 
         elapsed = min(crossings)
         if math.isinf(elapsed) or elapsed >= remaining:
@@ -519,6 +524,7 @@ def _advance_qss_partition(
         q_minus = [
             shift_polynomial(polynomial, elapsed) for polynomial in q_minus
         ]
+        previous_local_time = local_time
         local_time += elapsed
         threshold = simultaneous_tolerance * max(
             1.0, abs(local_time), abs(elapsed)
@@ -526,12 +532,32 @@ def _advance_qss_partition(
         due = [
             index
             for index, crossing in enumerate(crossings)
-            if abs(crossing - elapsed) <= threshold
+            if (
+                _same_poly_boundary_hit(
+                    crossing,
+                    elapsed,
+                    threshold,
+                    x[index],
+                    q_minus[index],
+                    local_quanta[index],
+                    local_time,
+                )
+                if is_boundary[index]
+                else _same_relative_time_hit(
+                    crossing, elapsed, threshold, crossing, local_time
+                )
+            )
         ]
         if not due:
             raise IntegrationError(
                 "liqss-bdf failed to identify the imminent LIQSS2 quantizer"
             )
+        if local_time == previous_local_time:
+            if any(index in zero_time_due for index in due):
+                raise IntegrationError("liqss-bdf quantum cannot advance the clock")
+            zero_time_due.update(due)
+        else:
+            zero_time_due = set(due)
         if events + len(due) > max_events:
             raise IntegrationError("liqss-bdf exceeded max_events")
 

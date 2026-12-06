@@ -22,7 +22,12 @@ from ._polynomial import (
     shift_polynomial,
     solve_linear_system,
 )
-from .qss import _finite_state, _positive_integer, _quantum_vector
+from .qss import (
+    _finite_state,
+    _positive_integer,
+    _quantum_vector,
+    _same_boundary_hit,
+)
 
 
 def _validate_common_controls(
@@ -196,6 +201,8 @@ def _boundary_time(
         state[power] - (reference[power] if power < len(reference) else 0.0)
         for power in range(len(state))
     ]
+    if abs(error[0]) >= quantum:
+        return 0.0
     return min(
         first_positive_root(
             [error[0] - quantum] + error[1:],
@@ -208,6 +215,47 @@ def _boundary_time(
             time_tolerance=tolerance,
         ),
     )
+
+
+def _same_poly_boundary_hit(
+    crossing: float,
+    elapsed: float,
+    time_slack: float,
+    state: Sequence[float],
+    reference: Sequence[float],
+    quantum: float,
+    time: float,
+) -> bool:
+    slope_error = (state[1] if len(state) > 1 else 0.0) - (
+        reference[1] if len(reference) > 1 else 0.0
+    )
+    return _same_boundary_hit(
+        crossing,
+        elapsed,
+        time_slack,
+        state[0],
+        reference[0],
+        slope_error,
+        quantum,
+        time,
+    )
+
+
+def _same_relative_time_hit(
+    crossing: float,
+    elapsed: float,
+    time_slack: float,
+    scale: float,
+    time: float,
+) -> bool:
+    if crossing == elapsed:
+        return True
+    delay = abs(crossing - elapsed)
+    if delay > time_slack:
+        return False
+    relative_cap = 1.0e-8 * max(scale, 0.0)
+    clock_slack = max(8.0 * math.ulp(time), 1.0e-12 * max(scale, 0.0))
+    return delay <= min(relative_cap, clock_slack)
 
 
 @_on_elapsed_clock
@@ -236,6 +284,7 @@ def _qss_high_order(
     times = [time]
     states = [tuple(problem.y0)]
     events = 0
+    zero_time_due: set[int] = set()
 
     while time < problem.t_bound:
         if events >= event_limit:
@@ -260,17 +309,32 @@ def _qss_high_order(
 
         x = [shift_polynomial(polynomial, elapsed) for polynomial in x]
         q = [shift_polynomial(polynomial, elapsed) for polynomial in q]
+        previous_time = time
         time += elapsed
         threshold = tolerance * max(1.0, abs(time), abs(elapsed))
         due = [
             index
             for index, crossing in enumerate(crossings)
-            if abs(crossing - elapsed) <= threshold
+            if _same_poly_boundary_hit(
+                crossing,
+                elapsed,
+                threshold,
+                x[index],
+                q[index],
+                quanta[index],
+                time,
+            )
         ]
         if not due:
             raise IntegrationError(
                 f"{method} failed to identify the imminent quantizer"
             )
+        if time == previous_time:
+            if any(index in zero_time_due for index in due):
+                raise IntegrationError(f"{method} quantum cannot advance the clock")
+            zero_time_due.update(due)
+        else:
+            zero_time_due = set(due)
         if events + len(due) > event_limit:
             raise IntegrationError(f"{method} exceeded max_events")
         events += len(due)
@@ -465,8 +529,11 @@ def _generalised_segment_times(
         denominator = derivative_ratio + diagonal
         if denominator <= 0.0:
             raise IntegrationError("first-order LIQSS horizon is not positive")
-        shape_time = 1.0 / denominator
-        return shape_time, 2.0 * shape_time
+        half_horizon = 1.0 / denominator
+        horizon = 2.0 * half_horizon
+        if family == "chebyshev":
+            return horizon, horizon
+        return half_horizon, horizon
 
     if family == "extended":
         if order == 2:
@@ -609,8 +676,7 @@ def _generalised_liqss_candidate(
         candidate.append(state_coefficient - difference[power])
     if not all(math.isfinite(value) for value in (*candidate, horizon)):
         raise IntegrationError("generalized LIQSS update produced non-finite values")
-    minimum_horizon = 1024.0 * sys.float_info.epsilon
-    if horizon <= minimum_horizon:
+    if horizon <= 0.0:
         raise IntegrationError("generalized LIQSS update cannot advance time")
     return candidate, horizon
 
@@ -1010,12 +1076,14 @@ def _liqss_family(
     times = [time]
     states = [tuple(problem.y0)]
     events = 0
+    zero_time_due: set[int] = set()
     while time < problem.t_bound:
         if events >= event_limit:
             raise IntegrationError(f"{method} exceeded max_events")
         remaining = problem.t_bound - time
         root_tolerance = tolerance * max(1.0, abs(time))
         crossings: list[float] = []
+        is_boundary: list[bool] = []
         for index in range(problem.dimension):
             boundary = _boundary_time(
                 x[index],
@@ -1036,6 +1104,7 @@ def _liqss_family(
                 time_tolerance=root_tolerance,
             )
             crossings.append(min(boundary, direction_change))
+            is_boundary.append(boundary <= direction_change)
 
         elapsed = min(crossings)
         if math.isinf(elapsed) or elapsed >= remaining:
@@ -1052,17 +1121,38 @@ def _liqss_family(
         q_minus = [
             shift_polynomial(polynomial, elapsed) for polynomial in q_minus
         ]
+        previous_time = time
         time += elapsed
         threshold = tolerance * max(1.0, abs(time), abs(elapsed))
         due = [
             index
             for index, crossing in enumerate(crossings)
-            if abs(crossing - elapsed) <= threshold
+            if (
+                _same_poly_boundary_hit(
+                    crossing,
+                    elapsed,
+                    threshold,
+                    x[index],
+                    q_minus[index],
+                    quanta[index],
+                    time,
+                )
+                if is_boundary[index]
+                else _same_relative_time_hit(
+                    crossing, elapsed, threshold, crossing, time
+                )
+            )
         ]
         if not due:
             raise IntegrationError(
                 f"{method} failed to identify the imminent quantizer"
             )
+        if time == previous_time:
+            if any(index in zero_time_due for index in due):
+                raise IntegrationError(f"{method} quantum cannot advance the clock")
+            zero_time_due.update(due)
+        else:
+            zero_time_due = set(due)
 
         current_values = [polynomial[0] for polynomial in x]
         x, rhs_coefficients, matrix, used = _linearised_dynamics(
@@ -1174,6 +1264,7 @@ def _generalised_liqss_family(
     evaluations += used
 
     next_self = [math.inf] * problem.dimension
+    scheduled_horizons = [math.inf] * problem.dimension
     for index in range(problem.dimension):
         candidate, horizon = _generalised_liqss_candidate(
             index,
@@ -1187,7 +1278,10 @@ def _generalised_liqss_family(
         )
         q[index] = candidate
         if math.isfinite(horizon):
+            if time + horizon == time:
+                raise IntegrationError("generalized LIQSS update cannot advance time")
             next_self[index] = time + horizon
+            scheduled_horizons[index] = horizon
 
     x, rhs_coefficients, matrix, used = _linearised_dynamics(
         problem,
@@ -1204,6 +1298,7 @@ def _generalised_liqss_family(
     times = [time]
     states = [tuple(problem.y0)]
     events = 0
+    zero_time_due: set[int] = set()
     guard_multiplier = 1.001
     while time < problem.t_bound:
         if events >= event_limit:
@@ -1211,6 +1306,7 @@ def _generalised_liqss_family(
         remaining = problem.t_bound - time
         root_tolerance = tolerance * max(1.0, abs(time))
         crossings: list[float] = []
+        is_guard: list[bool] = []
         for index in range(problem.dimension):
             scheduled = next_self[index] - time
             scheduled = max(scheduled, 0.0)
@@ -1222,6 +1318,7 @@ def _generalised_liqss_family(
                 root_tolerance,
             )
             crossings.append(min(scheduled, guard))
+            is_guard.append(guard < scheduled)
 
         elapsed = min(crossings)
         if math.isinf(elapsed) or elapsed >= remaining:
@@ -1235,17 +1332,42 @@ def _generalised_liqss_family(
 
         x = [shift_polynomial(polynomial, elapsed) for polynomial in x]
         q = [shift_polynomial(polynomial, elapsed) for polynomial in q]
+        previous_time = time
         time += elapsed
         threshold = tolerance * max(1.0, abs(time), abs(elapsed))
         due = [
             index
             for index, crossing in enumerate(crossings)
-            if abs(crossing - elapsed) <= threshold
+            if (
+                _same_poly_boundary_hit(
+                    crossing,
+                    elapsed,
+                    threshold,
+                    x[index],
+                    q[index],
+                    guard_multiplier * quanta[index],
+                    time,
+                )
+                if is_guard[index]
+                else _same_relative_time_hit(
+                    crossing,
+                    elapsed,
+                    threshold,
+                    scheduled_horizons[index],
+                    next_self[index],
+                )
+            )
         ]
         if not due:
             raise IntegrationError(
                 f"{method} failed to identify the imminent quantizer"
             )
+        if time == previous_time:
+            if any(index in zero_time_due for index in due):
+                raise IntegrationError(f"{method} quantum cannot advance the clock")
+            zero_time_due.update(due)
+        else:
+            zero_time_due = set(due)
         if events + len(due) > event_limit:
             raise IntegrationError(f"{method} exceeded max_events")
 
@@ -1279,8 +1401,10 @@ def _generalised_liqss_family(
                 if time + horizon == time:
                     raise IntegrationError("generalized LIQSS update cannot advance time")
                 next_self[index] = time + horizon
+                scheduled_horizons[index] = horizon
             else:
                 next_self[index] = math.inf
+                scheduled_horizons[index] = math.inf
 
         x, rhs_coefficients, matrix, used = _linearised_dynamics(
             problem,
