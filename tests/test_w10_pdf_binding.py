@@ -734,3 +734,50 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
             signoffs["errors"],
         )
         self.assertEqual(verdict["release_verdict"], "FAIL")
+
+    def test_custom_gates_dir_override_and_fail_closed(self) -> None:
+        alt_gates = self.scratch / "external_gates"
+        alt_gates.mkdir(parents=True, exist_ok=True)
+        for gate_name in w10.REQUIRED_GATES_1_TO_5:
+            src = self.root / w10.common.GRAND_REVISION_REL / "gates" / f"{gate_name}_report.json"
+            shutil.copy2(src, alt_gates / f"{gate_name}_report.json")
+        # Break the in-repo gates dir to prove --gates-dir reads the detached dir.
+        shutil.rmtree(self.root / w10.common.GRAND_REVISION_REL / "gates")
+
+        out_path = self.scratch / "cli_gates_dir_verdict.json"
+        with (
+            mock.patch.object(w10.common, "check_admission", return_value={"admitted": True}),
+            mock.patch.object(w10.common, "git_rev_parse", return_value=self.candidate_sha),
+            mock.patch.object(
+                w10.run_didactic_gates,
+                "evaluate_all_gates",
+                return_value=self._passing_didactic_report(),
+            ),
+        ):
+            rc = w10.main(
+                [
+                    "--root", str(self.root),
+                    "--state-dir", str(self.state_dir),
+                    "--gates-dir", str(alt_gates),
+                    "--pdf-dir", str(self.docs),
+                    "--trust-roots", str(self.trust_roots_path),
+                    "--execute",
+                    "--output", str(out_path),
+                ]
+            )
+        self.assertEqual(rc, 0)
+        cli_payload = json.loads(out_path.read_text(encoding="ascii"))
+        self.assertTrue(cli_payload["gates_1_to_5"]["ok"])
+        self.assertEqual(cli_payload["release_verdict"], "PASS")
+
+        # Missing external gates_dir must fail closed.
+        missing_verdict = w10.run_w10(
+            root=self.root,
+            state_dir=self.state_dir,
+            gates_dir=self.scratch / "missing_external_gates",
+            pdf_dir=self.docs,
+            trust_roots=self.trust_roots_path,
+            dry_run=True,
+        )
+        self.assertFalse(missing_verdict["gates_1_to_5"]["ok"])
+        self.assertEqual(missing_verdict["release_verdict"], "FAIL")

@@ -209,13 +209,18 @@ def _check_findings_closure(state_dir: Path) -> dict[str, Any]:
     }
 
 
-def _check_gates_1_to_5(root: Path, candidate_sha: str | None) -> dict[str, Any]:
-    gates_dir = root / common.GRAND_REVISION_REL / "gates"
+def _check_gates_1_to_5(
+    root: Path,
+    candidate_sha: str | None,
+    *,
+    gates_dir: Path | None = None,
+) -> dict[str, Any]:
+    eff_gates_dir = gates_dir or (root / common.GRAND_REVISION_REL / "gates")
     statuses: dict[str, str] = {}
     digests: dict[str, str] = {}
     errors: list[str] = []
     for gname in REQUIRED_GATES_1_TO_5:
-        rpath = gates_dir / f"{gname}_report.json"
+        rpath = eff_gates_dir / f"{gname}_report.json"
         if not rpath.is_file():
             statuses[gname] = "MISSING"
             errors.append(f"Missing gate report: {rpath}")
@@ -710,6 +715,7 @@ def run_w10(
     *,
     root: Path = REPO_ROOT,
     state_dir: Path | None = None,
+    gates_dir: Path | None = None,
     pdf_dir: Path | None = None,
     w08_matrix_path: Path | None = None,
     render_root: Path | None = None,
@@ -740,7 +746,7 @@ def run_w10(
 
     buchstand = _check_buchstand(root)
     pdf_binding = _check_g_did_08_pdf_binding(eff_pdf_dir, buchstand)
-    gates_1_5 = _check_gates_1_to_5(root, head_sha)
+    gates_1_5 = _check_gates_1_to_5(root, head_sha, gates_dir=gates_dir)
     try:
         didactic_gates = run_didactic_gates.evaluate_all_gates(
             root=root,
@@ -821,6 +827,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--state-dir", type=Path, default=None)
+    parser.add_argument("--gates-dir", type=Path, default=None)
     parser.add_argument("--pdf-dir", type=Path, default=None)
     parser.add_argument("--w08-matrix-path", type=Path, default=None)
     parser.add_argument("--render-root", type=Path, default=None)
@@ -835,6 +842,7 @@ def main(argv: list[str] | None = None) -> int:
     verdict = run_w10(
         root=args.root.resolve(),
         state_dir=args.state_dir.resolve() if args.state_dir else None,
+        gates_dir=args.gates_dir.resolve() if args.gates_dir else None,
         pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
         w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
         render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,
