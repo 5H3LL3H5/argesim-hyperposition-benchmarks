@@ -142,6 +142,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
     \emph{Teil~B (10-Zustands-R\"auber-Beute-Kette):} F\"unf gekoppelte Lotka--Volterra-Paare $(x_i, z_i)$ auf $t \in [0, 100]$, Auswertung der 10 Endwerte bei $t=100$.
     \emph{Teil~C (angeregte Saite):} $\partial_{tt} u = c^2 \partial_{xx} u$ auf $x \in [0, L]$ ($L = 10\unit{m}$, \mbox{$N_x = 800$~Intervalle}), fest bei $x=0$, Randantrieb $u(L,t) = \mathrm{e}^{-0{,}2t}\sin(t)$, Sensoren bei $0{,}1L \dots 0{,}9L$ bis $T = 30\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Bei Teil~A sind L\"aufe unabh\"angig; bei Teil~C erzeugen Teilgebietsgrenzen Datenaustausch und Gleitkomma-Assoziativit\"atsdifferenzen. Vergleich von seriellem RK4 gegen zerlegte Rechnung sowie \texttt{DOP853} f\"ur Teil~B.
+  \needspace{5\baselineskip}
   \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli describe CP1}};\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run CP1 B-validate}}.\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
 \end{itemize}
 
@@ -217,7 +218,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Vier gleiche Kugeln (Katalogstandard: Durchmesser $d = 1{,}0\unit{m}$, Startabstand $a = 1{,}0\unit{m}$, $v_0 = 1{,}0\unit{m/s}$; kompakte \"Ubungsvariante in \aufgref{ex:III_2_3}: Radius $r = 0{,}05\unit{m}$, $d = 0{,}10\unit{m}$, $g_i(0) = 0$) sto{\ss}en eindimensional entlang einer Achse aufeinander; wie breitet sich der Impuls f\"ur elastische ($e = 1$) und inelastische ($e = 0{,}2$, $e = 0{,}5$) St\"o{\ss}e aus?
-  \item \textbf{Gleichungen und Parameter:} Freie Drift $\ddot{x}_i = 0$ zwischen Nachbarabst\"anden $g_i = x_{i+1} - x_i - d \ge 0$ und Paarsto{\ss}gesetz \glref{eq:III_2_c12} mit Restitutionskoeffizient $e \in [0, 1]$ (\texttt{c12\_\allowbreak collision\_\allowbreak processes.py}).
+  \item \textbf{Gleichungen und Parameter:} Freie Drift $\ddot{x}_i = 0$ zwischen Nachbarabst\"anden $g_i = x_{i+1} - x_i - d \ge 0$ und Paarsto{\ss}gesetz \glref{eq:III_2_c12} mit $e \in [0, 1]$ in \mbox{\texttt{c12\_collision\_processes.py}}.
   \item \textbf{H\"artefall und Methodenvergleich:} Mehrfachkontakte und geometrische Sto{\ss}h\"aufungen ($e < 1$) erfordern geordnete Einzelereignisse. Im elastischen Test ($e=1$) ben\"otigt \texttt{QSS2} nur 36 RHS-Auswertungen gegen\"uber 148 bei \texttt{RK45}.
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C12 A}). Matrix-Zielgr\"o{\ss}en $(1, 2, 3)\unit{s}$ und $(0, 0, 0, 1)\unit{m/s}$: \textbf{51 von 57} Einstellungen bestehen (Korrektur des veralteten Vorauflagenwerts $53/57$).
 \end{itemize}
@@ -286,7 +287,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Werkst\"ucke auf Paletten durchlaufen acht ringf\"ormig gekoppelte Stationen \"uber endliche F\"orderer ($v = 18\unit{m/min}$, Palettenl\"ange $0{,}36\unit{m}$, Umsetzerzeit $2{,}0\unit{s}$, Warmlauf $120\unit{min}$, Ende $600\unit{min}$).
-  \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Ressourcen- und Transportnetz (\texttt{c02\_\allowbreak transport.py}). Bei Palettensweeps von $10$ bis $36$ f\"uhren gleichzeitige Freigaben bei $13, 14, 25$ Paletten zu 11 dokumentierten Abweichungen zwischen \texttt{CSIM}- und \texttt{SimEvents}-Konventionen.
+  \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Bei Palettensweeps von $10$ bis $36$ f\"uhren gleichzeitige Freigaben bei $13, 14, 25$ Paletten zu 11 dokumentierten Abweichungen zwischen \texttt{CSIM}- und \texttt{SimEvents}-Konventionen.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{main}, \texttt{study} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C02 main}). Gegenprobe: Palettenkennung bleibt in Transport, Puffer und Station streng erhalten.
 \end{itemize}
 

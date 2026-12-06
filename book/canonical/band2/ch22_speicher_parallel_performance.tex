@@ -447,10 +447,10 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \end{fehlerquelle}\endgroup
 
 \begingroup
-\titlespacing*{\subsection}{0pt}{4pt}{1pt}%
-\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt,fontupper=\linespread{0.96}\selectfont}%
-\linespread{0.96}\selectfont
-\vspace{-3pt}
+\titlespacing*{\subsection}{0pt}{2pt}{1pt}%
+\tcbset{before skip=1pt,after skip=1pt,top=1pt,bottom=1pt,fontupper=\linespread{0.91}\selectfont}%
+\linespread{0.91}\selectfont
+\vspace{2pt}
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum erzielt SoA gegen\"uber AoS bei gro{\ss}en, speicherbandbreiten-limitierten Gittern und SIMD-Vektorisierung einen deutlichen Vorteil, w\"ahrend beide Layouts auf einem kleinen L2/L3-residenten $65^2$-Gitter nur um $1{,}8\,\%$ auseinanderliegen?
@@ -459,11 +459,11 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
   \item Welche vier Verifikationss\"aulen m\"ussen vor jeder Speedup-Interpretation zwingend bestanden sein?
 \end{enumerate}
 
-\vspace{-3pt}
+\vspace{-5pt}
 \subsection*{Zusammenfassung}
-Dieses Kapitel schlie{\ss}t Band~II mit der Verbindung von Hardware-Realit\"at, Skalierungsgesetzen und systematischer Softwareverifikation ab. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate), wodurch Datenlayout (AoS vs.\ SoA, Zeilen- vs.\ Spaltenstreifen) und Cache-Lokalit\"at st\"arker wirken als rohe FLOP-Zahlen. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt konstante serielle Anteile (Amdahl/\mbox{Gustafson}) sauber von wachsenden Overheads wie Python-GIL-Thrashing ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT-Effizienzverlust, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie globaler Rank-0-Kommunikation in verteilten QSS-L\"osern.
+Band~II schlie{\ss}t mit Hardware-Realit\"at, Skalierungsgesetzen und Softwareverifikation. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate); Datenlayout (AoS/SoA, Zeilen-/Spaltenstreifen) und Cache-Lokalit\"at wiegen st\"arker als rohe FLOPs. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt serielle Anteile (Amdahl/\mbox{Gustafson}) von wachsendem Overhead durch Python-GIL ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie Rank-0-Kommunikation in verteilten QSS-L\"osern.
 
-\vspace{-3pt}
+\vspace{-5pt}
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.12]
 \setlength{\parskip}{0pt}%
 \setlength{\smallskipamount}{0.5pt}%
@@ -480,7 +480,7 @@ Ein D2Q9-Gitter habe die Gr\"o{\ss}e $N_x = 128$, $N_y = 64$.
 \loesungsverweis[II]{sol:II_12_1}
 \end{aufgabe}
 
-\vspace{-2pt}
+\vspace{4pt}
 \begin{aufgabe}[Transfer]{Amdahl, Karp-Flatt und negativer Speedup}
 \label{ex:II_12_2}
 Ein Prozess-Parallel-Benchmark auf einem 4-Kern-Rechner liefere die gemessenen Laufzeiten: $T(1) = 1{,}20\,\mathrm{s}$, $T(2) = 0{,}66\,\mathrm{s}$, $T(4) = 0{,}55\,\mathrm{s}$ und bei $p = 8$ (SMT) $T(8) = 1{,}32\,\mathrm{s}$.
@@ -491,7 +491,7 @@ Ein Prozess-Parallel-Benchmark auf einem 4-Kern-Rechner liefere die gemessenen L
 \loesungsverweis[II]{sol:II_12_2}
 \end{aufgabe}
 
-\vspace{-2pt}
+\vspace{4pt}
 \begin{aufgabe}[Transfer]{Method of Manufactured Solutions (MMS) f\"ur \mbox{1D-W\"armeleitung}}
 \label{ex:II_12_3}
 Um einen 1D-W\"armeleitungsl\"oser $\partial_t u = \alpha \partial_{xx} u + q(x,t)$ auf $x \in [0, 1]$ zu verifizieren, w\"ahlen Sie als hergestellte L\"osung $u_{\mathrm{ex}}(x,t) = e^{-t}\sin(\pi x)$.
@@ -502,7 +502,7 @@ Um einen 1D-W\"armeleitungsl\"oser $\partial_t u = \alpha \partial_{xx} u + q(x,
 \loesungsverweis[II]{sol:II_12_3}
 \end{aufgabe}
 
-\vspace{-2pt}
+\vspace{4pt}
 \begin{aufgabe}[Forschung]{MPI-Streifenzerlegung, Halo-Kostenmodell und Layout-Synthese}
 \label{ex:II_12_4}
 Ein $N\times N$-D2Q9-Gitter werde einmal in horizontale Zeilenstreifen (je $(N/p) \times N$) und einmal in quadratische 2D-Kacheln (je $(N/\sqrt{p}) \times (N/\sqrt{p})$) zerlegt ($p = m^2$ mit $m \ge 2$, $p \mid N$, nichtperiodische Au{\ss}enr\"ander). Z\"ahlen Sie gesendete Populationen in beiden Richtungen getrennt, ungeordnete Nachbar-Rangpaare aber jeweils nur einmal.
