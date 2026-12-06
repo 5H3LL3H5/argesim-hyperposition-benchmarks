@@ -94,32 +94,32 @@ Auf Mehrknoten- und Hochkern-Servern (AMD~EPYC~9V45 mit GCC~14.2 / Open~MPI~5.0.
 
 \abbref{fig:III_06a_gil_vs_smt_multiprocessing_v11}, \abbref{fig:III_06b_mpi_row_vs_tile_halo_v11}, \abbref{fig:III_06c_cmb_timewarp_parallel_v11} und \abbref{fig:III_06} machen die Skalierungs-, Speicher- und Synchronisationsgrenzen geometrisch begreifbar. In \abbref{fig:III_06a_gil_vs_smt_multiprocessing_v11} wirkt der Python-GIL-Mutex wie eine einspurige Mautstelle vor mehrspurigen Arbeitern: Je mehr Threads gleichzeitig anklopfen, desto \"ofter blockieren sie einander unter der Budgetlinie $S = 1$. Dagegen \"offnen getrennte Betriebssystemprozesse zwei parallele Fahrspuren auf den zwei physischen Kernen ($S_2 = 1{,}188$), bevor bei $p = 4$ dieselben beiden Rechenpipelines und L1/L2-Caches geteilt werden m\"ussen ($S_4 = 1{,}246$, Plateau).
 
-\begin{figure}[!htb]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.86\linewidth]{../../figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf}
+  \includegraphics[width=0.78\linewidth]{../../figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf}
   \caption{Parallelisierungs-Prinzipbild zu Konkurrenz und Hardware-Topologie (\glref{eq:III_6_scaling_metrics}, \bspref{bsp:III_6_karp_flatt}). \textbf{A:}~Python-\texttt{ThreadPool} (ein GIL-Mutex serialisiert $T_1 \dots T_4$; CP1-B $S_2 = 0{,}0603$, $\karpflatt = 32{,}18$) gegen \texttt{ProcessPool} (separate Interpreter; CP2 $S_2 = 1{,}188$, $E = 59{,}4\,\%$). \textbf{B:}~Physische Kerne vs.~SMT-Geschwister (geteilte L1/L2-Caches) und S\"attigung am gemeinsamen L3-/RAM-Bus (CP2 $S_4 = 1{,}246$, EPYC-Lastst\"orung $2{,}542 \to 0{,}633$).}
   \label{fig:III_06a_gil_vs_smt_multiprocessing_v11}
 \end{figure}
 
 Auf r\"aumlichen MPI-Gittern stellt \abbref{fig:III_06b_mpi_row_vs_tile_halo_v11} zwei Zerlegungen gegen\"uber: $2\times 4$-Kacheln senken das Halo-Volumen auf $6\,140$~Populationen pro Takt; $1\times 8$-Row-Major-Streifen senden $10\,766$~Populationen pro Takt, nutzen daf\"ur aber zusammenh\"angende Speicherbl\"ocke. Erg\"anzend zeigt das Teilbild den C19R-Schnittkantenabbau ($231 \to 164$~Kanten).
 
-\begin{figure}[!htb]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.84\linewidth]{../../figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf}
+  \includegraphics[width=0.78\linewidth]{../../figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf}
   \caption{MPI-Gebietszerlegung und PDES-Partitionierung (\bspref{bsp:III_6_mpi_halo}). \textbf{A:}~$1\times 8$-Zeilenstreifen ($257\times 257$ D2Q9, Halo $2N$, $10\,766\,\mathrm{Pop./Takt}$, $30{,}145\,\mathrm{GB}$, Row-Major-Vorteil $S_8 = 1{,}343$ bei $1\,024$~Ticks). \textbf{B:}~$2\times 4$-Kacheln (Halo $4N/\sqrt{P}$, $6\,140\,\mathrm{Pop./Takt}$, $17{,}192\,\mathrm{GB}$, Langlaufsieger $S_8 = 2{,}553$ bei $350\text{k}$~Ticks). \textbf{C:}~C19R-8-LP-Partitionierung ($231 \to 164$ Schnittkanten, $-29\,\%$).}
   \label{fig:III_06b_mpi_row_vs_tile_halo_v11}
 \end{figure}
 
 In PDES trennt \abbref{fig:III_06c_cmb_timewarp_parallel_v11} schlie{\ss}lich die konservative Lookahead-/Null-Nachrichten-Sicherheit (CMB) vom spekulativen Time-Warp-Vorlauf samt Straggler-Rollbacks und Anti-Nachrichten. In \abbref{fig:III_06} rechts stehen sich die minimalen Auswertungszahlen von \texttt{rk45} und \texttt{qss3} (bei \texttt{qss3} gen\"ugt ein einziges Startpolynom mit $0$~internen Schritten) und der dichte Schwellen-Teppich von \texttt{liqss1}/\texttt{liqss2} doppelt-logarithmisch gegen\"uber.
 
-\begin{figure}[!htb]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.84\linewidth]{../../figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf}
+  \includegraphics[width=0.80\linewidth]{../../figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf}
   \caption{PDES-Synchronisation im Vergleich (\bspref{bsp:III_6_rollback}). \textbf{A:}~Konservatives Chandy-Misra-Bryant-(CMB-)Protokoll mit Lookahead~$L$ und Null-Nachrichten bis zum sicheren Kanal-Horizont (lokal $640$~Null-Nachrichten, $S = 0{,}841$; C19R $S_8 = 0{,}098$). \textbf{B:}~Optimistisches Time-Warp-Protokoll mit GVT-Grenze, spekulativem LVT-Vorlauf, Straggler-$t_s < \mathrm{LVT}$-Rollback und Anti-Nachrichten (C19R: $726\text{k}/792\text{k}\text{ verworfene Ereignisse}, 2\,284\text{ Rollbacks}$, $q_{\text{eff}} = 8{,}33\,\%$, $S_8 = 0{,}052$).}
   \label{fig:III_06c_cmb_timewarp_parallel_v11}
 \end{figure}
 
-\bookfigure[0.88]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
+\bookfigure[0.84]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
 
 % ----------------------------------------------------------------------------
 \FloatBarrier

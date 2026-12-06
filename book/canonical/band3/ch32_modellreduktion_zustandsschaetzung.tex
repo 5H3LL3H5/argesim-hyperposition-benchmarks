@@ -333,9 +333,10 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \section{Experimentelle Validierung und Grenzen}
 \label{sec:III_10_labor}
 % =============================================================================
-
+\vspace{-4pt}
 \begin{laborbox}[Rechenlabor: Thermische POD-Reduktion, RBF-POD und Oszillator-Filter]
-\begin{enumerate}
+\setlength{\parskip}{1pt}
+\begin{enumerate}[nosep]
   \item \textbf{Thermische 1D-POD-Reduktion (\texttt{m4\_\allowbreak mpc\_\allowbreak crane\_\allowbreak study.json}):} F\"ur das 15-Knoten-W\"armeleitungsmodell gen\"ugen $r = 4$ POD-Moden, um $\mathbf{99{,}9589\,\%}$ der Snapshot-Energie einzufangen; der relative Frobenius-Projektionsfehler betr\"agt lediglich $0{,}02028$, und das reduzierte Modell dient in \kapref{ch:III_11} direkt als Pr\"adiktionsmodell f\"ur Offset-free MPC.
   \item \textbf{CP1/B-R\"auber-Beute-RBF-POD (Legacy-Studie \texttt{abbildungen/\allowbreak dynamik\_\allowbreak population.svg}):} Auf 64 DOP853-Trainingsbahnen der $10$ gekoppelten Arten bis $t = 100$ reduziert eine $r = 32$-POD-Basis im logarithmischen Raum auf den $16$ inneren Teststarts den maximalen relativen Bahnfehler auf $0{,}00051\,\%$ (\mbox{$16/16$ bestanden}, $0{,}110\,\unit{ms}$ vs.\ $87{,}7\,\unit{ms}$ f\"ur DOP853, Amortisation ab $84$ Anfragen). Au{\ss}erhalb des Trainingsbereichs (z.\,B.\ $v_1 = 0{,}45, z_2 = 0{,}72$) scheitern jedoch \emph{alle} $8/8$ Starts (Scores $3{,}84$ bis $45{,}48$).
   \item \textbf{Grenze der linearen POD bei Advektion:} Wandert eine scharfe Wellenfront oder Sto{\ss}welle durch ein Gebiet, f\"allt das Singul\"arwertspektrum nur sehr langsam ($\sim k^{-1/2}$, gro{\ss}e Kolmogorov-$n$-Weite). Eine rein lineare POD ben\"otigt dann unverh\"altnism\"a{\ss}ig viele Moden; Abhilfe schaffen verschobene Koordinaten oder nichtlineare Mannigfaltigkeiten.
@@ -344,12 +345,15 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \end{laborbox}
 
 % =============================================================================
+\vspace{-6pt}
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:III_10_schluss}
 % =============================================================================
-
+\enlargethispage{1.4\baselineskip}
+\vspace{-4pt}
 \begin{fehlerquelle}[Typische Fehlerquellen bei POD-ROM und Zustandssch\"atzung]
-\begin{enumerate}
+\setlength{\parskip}{1pt}
+\begin{enumerate}[nosep]
   \item \textbf{Verwendung der naiven Kovarianzformel $\covP = (\eye - \kalmanK\mat{C})\covP$:} In \texttt{binary64} verliert die Subtraktion bei stark unterschiedlichen Eigenwerten Symmetrie und positive Definitheit; die Joseph-Form~\eqref{eq:III_10_joseph} mildert dieses Problem, garantiert in exakter Arithmetik Symmetrie sowie positive Semidefinitheit und wird numerisch durch Symmetrisierung und PSD-Pr\"ufung erg\"anzt.
   \item \textbf{Vertrauen in hohe R\"ange der Kalman-Beobachtbarkeitsmatrix $\obsvmat$:} Ab $n \ge 8$ wird $\obsvmat$ oft numerisch schlecht konditioniert; das PBH-Kriterium~\eqref{eq:III_10_pbh} pr\"uft Beobachtbarkeit stabil am Spektrum.
   \item \textbf{Unzentrierte vs.\ zentrierte POD ohne konstanten Term $\statevec{c}_r$:} Wird um $\podmean \neq \zero$ zentriert, aber $\statevec{c}_r = \podbasis_r\transpose(\mat{A}\podmean + \statevec{c})$ im Galerkin-ROM vergessen, verschiebt sich der station\"are Fixpunkt falsch.
@@ -357,27 +361,32 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \end{enumerate}
 \end{fehlerquelle}
 
+\vspace{-6pt}
 \begin{merksatz}[Merksatz zu Kapitel~III.10]
 Die Snapshot-POD liefert die nach Eckart--Young--Mirsky optimale lineare Rang-$r$-Basis, und die Galerkin-Projektion \"ubertr\"agt unter den geeigneten Strukturannahmen (wie der oben gezeigten symmetrisch negativ definiten D\"ampfung) physikalische Erhaltungs- und D\"ampfungseigenschaften auf das reduzierte Modell. F\"ur die R\"uckgewinnung unbeobachteter Zust\"ande verbindet der Kalman-Filter mit Joseph-Kovarianzaktualisierung die PBH-gepr\"ufte Beobachtbarkeit mit optimaler Rauschunterdr\"uckung.
 \end{merksatz}
 
+\vspace{-5pt}
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[nosep]
   \item Warum bleibt ein Galerkin-ROM~\eqref{eq:III_10_galerkin_rom} bei einer symmetrisch negativ definiten Systemmatrix $\mat{A}$ f\"ur \emph{jeden} Rang $r \ge 1$ asymptotisch stabil?
   \item Weshalb liefert das PBH-Kriterium~\eqref{eq:III_10_pbh} f\"ur gro{\ss}e Zustandsdimensionen $n$ eine verl\"asslichere Aussage als $\mathrm{cond}(\obsvmat)$?
   \item Warum ist eine lineare POD-Basis f\"ur reine Diffusionsvorg\"ange hocheffizient ($r = 4$), f\"ur eine laufende Sto{\ss}front jedoch ineffizient?
   \item Welchen Zweck erf\"ullt der Zusatzterm $\kalmanK_k \measR \kalmanK_k\transpose$ in der Joseph-Form~\eqref{eq:III_10_joseph}?
 \end{enumerate}
 
+\vspace{-5pt}
 \subsection*{Zusammenfassung}
 Mit der Eckart--Young--Mirsky-optimalen POD-Basis, der Galerkin-Projektion, dem PBH-Beobachtbarkeitstest, dem Luenberger-Beobachter sowie dem Joseph-stabilisierten Kalman- und Extended-Kalman-Filter liegen nun alle Bausteine vor, um dynamische Systeme mit wenigen Messgr\"o{\ss}en und niedriger Rechenzeit pr\"azise zu sch\"atzen. Im folgenden \kapref{ch:III_11} verbinden wir diese Zustandssch\"atzung mit St\"orgr\"o{\ss}enbeobachtung und beschr\"ankter Optimierung zur modellpr\"adiktiven Regelung am Kranbenchmark~C13.
 
+\vspace{-5pt}
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.10]
-\setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}
-\setlength{\medskipamount}{1.8pt plus 0.5pt minus 0.5pt}
-\setlength{\smallskipamount}{1pt plus 0.5pt minus 0.5pt}
-\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\enlargethispage{2.5\baselineskip}
+\setlength{\parskip}{0pt plus 0.5pt}
+\setlength{\medskipamount}{0pt plus 0.5pt}
+\setlength{\smallskipamount}{0pt plus 0.5pt}
+\setlength{\abovedisplayskip}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\belowdisplayskip}{1.5pt plus 0.5pt minus 0.5pt}
 
 \begin{aufgabe}[Basis]{POD-Energieanteil und Eckart--Young-Schranke}
 \label{ex:III_10_1}
@@ -389,20 +398,22 @@ Berechnen Sie die gesamte Energie $\sum_{k=1}^5 \singval_k^2$, den relativen Ene
 \loesungsverweis{sol:III_10_1}
 \end{aufgabe}
 
+\vspace{-3pt}
 \begin{aufgabe}[Basis]{Galerkin-Projektion eines symmetrischen Zweiknotensystems}
 \label{ex:III_10_2}
 Gegeben sei $\tdot{\statevec{x}} = \mat{A}\statevec{x} + \mat{B} u$ mit $\mat{A} = \begin{psmallmatrix} -2 & 1 \\ 1 & -2 \end{psmallmatrix}$, $\mat{B} = \begin{psmallmatrix} 1 \\ 0 \end{psmallmatrix}$ und unzentrierter Rang-1-POD-Basis $\podbasis_1 = \frac{1}{\sqrt{2}}\begin{psmallmatrix} 1 \\ 1 \end{psmallmatrix}$. Bestimmen Sie $\mat{A}_1$, $\mat{B}_1$, den Eigenwert des reduzierten Systems sowie das volle Residuum $\res_{\mathrm{FOM}}$ bei $z = 1$, $\tdot{z} = A_1 z + B_1 u$ und $u = 0$.
 \loesungsverweis{sol:III_10_2}
 \end{aufgabe}
 
-\needspace{5\baselineskip}
+\vspace{-3pt}
+\needspace{4\baselineskip}
 \begin{aufgabe}[Transfer]{PBH-Test bei ausgefallenem Sensor und station\"arer Kalman-Gewinn}
 \label{ex:III_10_3}
-Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A} = \begin{psmallmatrix} 0{,}8 & 0 \\ 0 & 0{,}5 \end{psmallmatrix}$ mit Ausgang $\mat{C} = \begin{psmallmatrix} 1 & 0 \end{psmallmatrix}$ beobachtbar ist.\nopagebreak\par\nopagebreak
-{\clubpenalty=10000\widowpenalty=10000\interlinepenalty=10000 Bestimmen Sie anschlie{\ss}end f\"ur einen einzelnen Skalarzustand $x_{k+1} = x_k + w_k$, $y_k = x_k + v_k$ ($a = c = 1$, $q = 0{,}09$, $r = 0{,}16$) die station\"are Kovarianz $p_\infty$ aus der diskreten Riccati-Gleichung sowie den station\"aren Kalman-Gewinn $K_\infty$.\par}
+Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A} = \begin{psmallmatrix} 0{,}8 & 0 \\ 0 & 0{,}5 \end{psmallmatrix}$ mit Ausgang $\mat{C} = \begin{psmallmatrix} 1 & 0 \end{psmallmatrix}$ beobachtbar ist. Bestimmen Sie anschlie{\ss}end f\"ur einen einzelnen Skalarzustand $x_{k+1} = x_k + w_k$, $y_k = x_k + v_k$ ($a = c = 1$, $q = 0{,}09$, $r = 0{,}16$) die station\"are Kovarianz $p_\infty$ aus der diskreten Riccati-Gleichung sowie den station\"aren Kalman-Gewinn $K_\infty$.
 \loesungsverweis{sol:III_10_3}
 \end{aufgabe}
 
+\vspace{-3pt}
 \begin{aufgabe}[Forschung]{St\"orgr\"o{\ss}enerweiterte Beobachtbarkeit}
 \label{ex:III_10_4}
 Ein physikalisches System $(\mat{A}, \mat{B}, \mat{C})$ mit $n$ Zust\"anden und $p = 1$ gemessenem Ausgang werde um $n_d$ konstante St\"orgr\"o{\ss}en $\statevec{d}_{k+1} = \statevec{d}_k$ erweitert:

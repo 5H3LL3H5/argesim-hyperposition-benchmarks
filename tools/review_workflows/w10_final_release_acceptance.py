@@ -474,15 +474,15 @@ def _verify_ed25519_signature(
     canonical_bytes: bytes,
     sig_bytes: bytes,
 ) -> tuple[bool, str | None]:
-    with tempfile.TemporaryDirectory(prefix="argesim-w10-sig-") as tmp_dir:
-        tmp_path = Path(tmp_dir)
-        pub_path = tmp_path / "pub.pem"
-        msg_path = tmp_path / "msg.json"
-        sig_path = tmp_path / "msg.sig"
-        pub_path.write_bytes((public_key_pem.rstrip("\r\n") + "\n").encode("ascii"))
-        msg_path.write_bytes(canonical_bytes)
-        sig_path.write_bytes(sig_bytes)
-        try:
+    try:
+        with tempfile.TemporaryDirectory(prefix="argesim-w10-sig-") as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            pub_path = tmp_path / "pub.pem"
+            msg_path = tmp_path / "msg.json"
+            sig_path = tmp_path / "msg.sig"
+            pub_path.write_bytes((public_key_pem.rstrip("\r\n") + "\n").encode("ascii"))
+            msg_path.write_bytes(canonical_bytes)
+            sig_path.write_bytes(sig_bytes)
             proc = subprocess.run(
                 [
                     openssl_bin,
@@ -502,8 +502,8 @@ def _verify_ed25519_signature(
                 timeout=15,
                 check=False,
             )
-        except (OSError, subprocess.SubprocessError) as exc:
-            return False, f"openssl verify failed: {exc}"
+    except (subprocess.TimeoutExpired, OSError, subprocess.SubprocessError) as exc:
+        return False, f"openssl verify failed: {exc}"
     if proc.returncode == 0:
         return True, None
     detail = (proc.stderr or proc.stdout or f"exit code {proc.returncode}").strip()

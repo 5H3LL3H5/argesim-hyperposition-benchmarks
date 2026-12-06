@@ -174,7 +174,7 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
 \end{enumerate}
 
 \phantomsection\label{sol:III_2_5}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_2_5} (Atombilanz in C01 und Zweigempfindlichkeit in C21)}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_2_5} (Erhaltungsinvariante in C01 und Zweigempfindlichkeit in C21)}
 \begin{enumerate}
   \item \textbf{C01-Atombilanz}: Einsetzen von \glref{eq:III_2_c01} liefert direkt
   \begin{align*}
@@ -251,7 +251,7 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
 \end{enumerate}
 
 \phantomsection\label{sol:III_3_5}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_5} (Superdense-Deadlock und Zweitank-Drift in~C09)}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_5} (Superdense-Deadlock und gekoppelte Zweitank-Drift in~C09)}
 \begin{enumerate}
   \item \textbf{Kausale \texttt{HyperTime}-Ordnung bei C02 ($P = 25$)}: Wird zum selben physikalischen Zeitpunkt $t^\ast$ zuerst die Aufnahmepr\"ufung von Station~5 ausgef\"uhrt, findet sie einen noch vollen Puffer~4 vor und geht in den Blockadezustand; wird stattdessen zuerst die Freigabe auf Puffer~4 zum Mikroindex $(t^\ast, 0)$ und danach die Aufnahme auf $(t^\ast, 1)$ verarbeitet, l\"auft der Materialfluss ohne Deadlock weiter. Zyklenfreie Priorit\"at verlangt stets: \emph{Freigabe/Abfertigung} $(t, m)$ strikt vor \emph{Neuaufnahme/Nachforderung} $(t, m+1)$ bzw.\ kleinerer \texttt{prio}-Rang im Wartegraphen.
   \item \textbf{Zweitank-Kaskade in C09}: Um einen station\"aren Arbeitspunkt mit $H_{1,0} \neq H_{2,0}$ und $H_{2,0} > 0$ liefert die Linearisierung von~\eqref{eq:III_3_c09_tanks} mit $a = k_{12}/(2\sqrt{\abs{H_{1,0} - H_{2,0}}})$ und $b = k_a/(2\sqrt{H_{2,0}})$ die Matrizen $\mat{A} = A_t^{-1}\bigl(\begin{smallmatrix} -a & a \\ a & -a - b \end{smallmatrix}\bigr)$ und $\mat{B} = A_t^{-1}(1, 0)\transpose$. Unter P-Regelung $q_{\mathrm{zu}} = q_0 - K(H_2 - H_{2,0})$, die \"uber jedes Abtastintervall $T$ konstant gehalten wird (Zero-Order Hold), ist der geschlossene Kreis genau dann stabil, wenn der Spektralradius $\rho\bigl(\mathrm{e}^{\mat{A} T} - K(\int_0^T \mathrm{e}^{\mat{A} s}\mat{B}\dd s)(0, 1)\bigr) < 1$ erf\"ullt ist; f\"ur einen konkreten Vergleich mit der Ein-Tank-Schranke m\"ussen der Arbeitspunkt $(H_{1,0}, H_{2,0})$, die Parameter $(k_{12}, k_a, A_t)$ und die Reglerverst\"arkung $K$ vorgegeben sein.
@@ -404,7 +404,7 @@ Umrechnung der Gesamtzeiten in Mikrosekunden pro RHS-Aufruf:
   t_{\text{RHS}}(\texttt{qss3}) &= \frac{2\,350\,\mu\text{s}}{20} = 117{,}50\,\mu\text{s/RHS}, \\
   t_{\text{RHS}}(\texttt{liqss1}) &= \frac{1\,438\,800\,\mu\text{s}}{62\,896} \approx 22{,}88\,\mu\text{s/RHS}.
 \end{align*}
-Bei \texttt{rk45} aktualisiert jeder Aufruf alle $20$~Knoten vektorisiert in $3$~akzeptierten Schritten. Bei \texttt{qss3} decken bereits die anf\"anglichen kubischen Taylor-Polynome (\texttt{accepted\_steps=0}) das gesamte Intervall $[0;\, 0{,}25]$ beim Quantenbudget $\dq = 10^{-3}$ ab, sodass nur $20$~Initialisierungs-RHS-Auswertungen anfallen; durch den Einrichtungs-, Ereignis-Heap- und Polynomaufbau-Overhead pro Auswertung kostet dies $117{,}5\,\mu\text{s/RHS}$ (rund $2{,}7$-mal mehr pro Aufruf als \mbox{bei \texttt{rk45}).}
+Bei \texttt{rk45} aktualisiert jeder Aufruf alle $20$~Knoten vektorisiert in $3$~akzeptierten Schritten. Bei \texttt{qss3} decken bereits die anf\"anglichen kubischen Taylor-Polynome (\texttt{accepted\_steps=0}) das gesamte Intervall $[0;\, 0{,}25]$ beim Quantenbudget $\dq = 10^{-3}$ ab, sodass nur $20$~Initialisierungs-RHS-Auswertungen anfallen; durch den Einrichtungs-, Ereignis-Heap- und Polynomaufbau-Overhead pro Auswertung kostet dies $117{,}5\,\mu\text{s/RHS}$ (rund $2{,}7$-mal mehr \mbox{pro Aufruf als bei \texttt{rk45}).}
 
 \needspace{11\baselineskip}
 \phantomsection\label{sol:III_6_4}

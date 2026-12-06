@@ -27,7 +27,7 @@ Dieses Kapitel leitet das C13-Kranmodell und die Zero-Order-Hold-Diskretisierung
 
 Der ARGESIM-Benchmark~C13 (\texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c13\_\allowbreak crane.py} und \texttt{solvers/\allowbreak control/\allowbreak crane\_\allowbreak c13.py}) f\"uhrt den in Band~I (\volref[Band~I]{I}{subsec:I_2_c13_kran}, Kap.~I.2/I.4/I.8/I.9) modellierten und in Band~II (\volref[Band~II]{II}{subsec:II_1_c13_rhs}, Kap.~II.1/II.4/II.5/II.7) numerisch gepr\"uften Br\"uckenkran zur geschlossenen Regelung zusammen. Dabei greifen drei klar getrennte Modellvarianten des Leitbeispiels~LB-05 ineinander:
 \begin{enumerate}
-  \item \textbf{4D-Lagrange-Kern und 8-Variablen-DAE:} Der rein mechanische Freiheitsgrad $(x_c, \dot{x}_c, \alpha, \dot{\alpha})$ aus der Euler--Lagrange-Herleitung bzw.\ die redundante kartesische Seil-DAE aus \volref[Kap.~I.8]{I}{subsec:I_8_c13_dae} und \volref[Kap.~II.4]{II}{subsec:II_4_c13_dae} zur \"Uberwachung der Seilspannung $F_{\mathrm{Seil}}$.
+  \item \textbf{4D-Lagrange-Kern und 8-Variablen-DAE:} Der rein mechanische Freiheitsgrad $(x_c,\allowbreak \dot{x}_c,\allowbreak \alpha,\allowbreak \dot{\alpha})$ aus der Euler--Lagrange-Herleitung bzw.\ die redundante kartesische Seil-DAE aus \volref[Kap.~I.8]{I}{subsec:I_8_c13_dae} und \volref[Kap.~II.4]{II}{subsec:II_4_c13_dae} zur \"Uberwachung der Seilspannung $F_{\mathrm{Seil}}$.
   \item \textbf{5D-Anlagen- und ARGESIM-Benchmarkmodell (\texttt{c13\_crane.py}):} Laufkatze $m_c = 10\,\unit{kg}$ (Reibung $d_c = 0{,}5\,\unit{N\,s/m}$), Pendelseil $r = 5{,}0\,\unit{m}$ mit Lastmasse $m_l = 100\,\unit{kg}$ (D\"ampfung $d_l = 0{,}001\,\unit{kg/s}$, $g = 9{,}81\,\unit{m/s^2}$) sowie Antriebsverz\"ogerung erster Ordnung $\dot{f}_c = -4\,(f_c - u)$ ($\tau_a = 0{,}25\,\unit{s}$) im Zustand $\statevec{x} = (\cartx,\, \dot{x}_c,\, \swayalpha,\, \dot{\alpha},\, f_c)\transpose \in \R^5$. Dieses 5D-Modell bildet die offizielle Referenz f\"ur die offenen Windpulse in Aufgabe~A ($f_d \in \{-750, -800, -850\}\,\unit{N}$ auf $[4, 7]\,\unit{s}$, Antrieb bis $15\,\unit{s}$) sowie f\"ur die ereignisbehaftete $100\,\unit{ms}$-ZOH-Regelung \texttt{C13Controller} in Aufgabe~B/C (Haltebremse mit $\texttt{BrakeTimeout} = 3{,}0\,\unit{s}$ und $d_{c,\mathrm{Brake}} = 10^5\,\unit{N\,s/m}$, Notabschaltung jenseits $\texttt{MinPos/MaxPos} = \pm 5{,}0\,\unit{m}$).
   \item \textbf{6D-St\"orgr\"o{\ss}en-erweitertes ZOH-/MPC-Modell (\texttt{crane\_c13.py}):} F\"ur den geschlossenen Beobachter-MPC-Kreis wird die Linearisierung $(\mat{A}_c, \mat{B}_c, \mat{B}_{d,c})$ exakt im $100\,\unit{ms}$-ZOH-Takt diskretisiert und in \abschnref{subsec:III_10_c13_pbh} um den St\"orzustand $d_k = f_{d,k}$ zur PBH-beobachtbaren 6D-Form $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ erweitert, w\"ahrend die Regelstrecke in \texttt{simulate\_\allowbreak c13\_\allowbreak closed\_\allowbreak loop} stets das \emph{volle nichtlineare} 5D-Modell \texttt{c13\_\allowbreak nonlinear\_\allowbreak rhs} mit $10$-fach unterteiltem \texttt{RK4} integriert.
 \end{enumerate}
@@ -167,16 +167,15 @@ Zwei methodische Abgrenzungen der Referenzimplementierung (\texttt{build\_\allow
 
 Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrogatregelung: Erh\"alt ein Surrogat-MPC ein falsches Lastmodell ($3\times m_l$), regt seine Fehlanpassung zusammen mit dem Lastpuls bei $t \in [12, 13]\,\unit{s}$ den Pendelwinkel bis zum \"Uberschwingen auf $2{,}163\,\unit{rad}$ ($124^\circ$!) und einen Positionsversatz von $6{,}601\,\unit{m}$ an. Die Residuenschwelle~\eqref{eq:III_11_surrogate_guard} l\"ost im gezeigten Lauf die Umschaltung auf \texttt{C13OffsetFreeMPC} aus ($217$ Fallback-Takte im R\"uckfallbetrieb einschlie{\ss}lich des Umschalttakts); der beobachtete maximale Pendelwinkel betr\"agt $0{,}210\,\unit{rad}$ ($0{,}01006\,\unit{m}$ Offset).
 
-\begin{figure}[!htb]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.92\linewidth]{../../figures/band3/fig_III_11_mpc_c13_crane.pdf}
+  \includegraphics[width=0.90\linewidth]{../../figures/band3/fig_III_11_mpc_c13_crane.pdf}
   \caption{Geschlossene Kranregelung an ARGESIM~C13 aus \texttt{m4\_mpc\_crane\_study.json}. \textbf{A:} Katzenposition $\cartx(t)$ unter konstanter St\"orkraft $f_d = -40\,\unit{N}$ ab $t = 8\,\unit{s}$: Standard-MPC verharrt mit $0{,}495\,\unit{m}$ bleibender Regelabweichung, w\"ahrend Offset-free MPC auf $0{,}002\,\unit{m}$ ausregelt. \textbf{B:} Lastpendelwinkel $\swayalpha(t)$ bei $3\times$-Lastfehlanpassung: Ungesichertes Surrogat-MPC destabilisiert das Pendel bis $2{,}163\,\unit{rad}$, mit Residuen-W\"achter betr\"agt das beobachtete Maximum $\max\abs{\swayalpha} = 0{,}210\,\unit{rad}$ (gegen\"uber \texttt{LQR-AntiSway} mit $\max\abs{\swayalpha} = 0{,}228\,\unit{rad}$ und Positions-RMSE $0{,}721\,\unit{m}$). Die gr\"une Schattierung markiert den Lastpuls $f_d = -120\,\unit{N}$ f\"ur $12 \le t < 13\,\unit{s}$.}
   \label{fig:III_11}
 \end{figure}
 
-\bookfigure[0.88]{../../figures/common/fig_LB_05_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-05 (Kran mit pendelnder Last / ARGESIM~C13): Von der Euler--Lagrange-Herleitung, Linearisierung und Seil-DAE in Band~I \"uber zustandslose 5D-Vertr\"age, ZOH-Ereignisse und QSS-Pr\"ufung in Band~II bis zur PBH-Beobachtbarkeit (\kapref{ch:III_10}) und Offset-free MPC (\kapref{ch:III_11}).}{fig:LB_05_map}
+\bookfigure[0.84]{../../figures/common/fig_LB_05_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-05 (Kran mit pendelnder Last / ARGESIM~C13): Von der Euler--Lagrange-Herleitung, Linearisierung und Seil-DAE in Band~I \"uber zustandslose 5D-Vertr\"age, ZOH-Ereignisse und QSS-Pr\"ufung in Band~II bis zur PBH-Beobachtbarkeit (\kapref{ch:III_10}) und Offset-free MPC (\kapref{ch:III_11}).}{fig:LB_05_map}
 
-\FloatBarrier
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_11_handrechnung}
@@ -233,6 +232,7 @@ womit sogar das Vorzeichen von $u_1^\ast$ gegen\"uber der unbeschr\"ankten L\"os
 woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero$) f\"ur \emph{jeden} stabilen Regler die exakt kompensierende Haltekraft $u_{\mathrm{ss}} = -g m_l \swayalpha_{\mathrm{ss}} = -f_d = +40{,}0\,\unit{N}$ bei $\swayalpha_{\mathrm{ss}} = -40/981\,\unit{rad}$ folgt (ohne $+40{,}0\,\unit{N}$ Antriebskraft w\"urde die Katze unter $f_d = -40\,\unit{N}$ wegdriften). Standard-MPC ohne St\"ormodell setzt jedoch die \emph{nominale Zielvorgabe} $\ctrlu_{\mathrm{ref}} = 0$ (sowie $\statevec{c}_{\mathrm{aff}} = \zero$) statt der st\"orkompensierten Vorgabe~\eqref{eq:III_11_target_calc}: Da jede Stellkraft $u_k \neq 0$ im Kostenfunktional bestraft wird, stellt sich im geschlossenen Regelkreis ein station\"arer Kompromiss mit bleibender Positionsabweichung ein; in der konkret konfigurierten C13-Referenzsimulation (\texttt{C13StandardMPC} mit nominalem Beobachter) werden bei Endzeit $t = 25\,\unit{s}$ ein Restversatz von $0{,}4954\,\unit{m}$ ($\cartx(25\,\unit{s}) = 2{,}5046\,\unit{m}$) und eine Antriebskraft von $u(25\,\unit{s}) = +40{,}0156\,\unit{N}$ gegen das R\"uckstellgewicht beobachtet.
 \end{rechenbeispiel}
 
+\FloatBarrier
 % =============================================================================
 \section{Algorithmik und Softwareimplementierung (Ebenen~E--F)}
 \label{sec:III_11_algo_code}
@@ -249,7 +249,7 @@ woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero
 \end{enumerate}
 \end{algorithmus}
 
-\needspace{14\baselineskip}
+\needspace{5\baselineskip}
 \begin{lstlisting}[language=Python,lineskip=-0.5pt,aboveskip=4pt,belowskip=4pt,caption={Geschlossener C13-Vergleich von LQR, Standard-MPC, Offset-free MPC und Surrogat-Fallback.}]
 from argesim_benchmarks.solvers.control.crane_c13 import (
     C13AntiSwayLQR,
@@ -284,7 +284,7 @@ print(f"Guarded max sway={res_fb.metrics.max_abs_sway_rad:.4f} rad, "
 \end{lstlisting}
 
 % =============================================================================
-\needspace{6\baselineskip}
+\needspace{18\baselineskip}
 \section{Experimentelle Validierung und negative Resultate}
 \label{sec:III_11_labor}
 % =============================================================================

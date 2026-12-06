@@ -58,18 +58,18 @@ Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schne
 \label{sec:III_12_geometrie}
 % =============================================================================
 
+\abbref{fig:III_12} b\"undelt die gesamte Taxonomie des dreib\"andigen Werkes in zwei orthogonalen Entwurfsr\"aumen:
+\begin{itemize}
+  \item \textbf{Teilbild~A (Klassische Solver):} Nichtsteife, dicht gekoppelte ODEs geh\"oren zu expliziten eingebetteten Runge--Kutta-Verfahren (\texttt{rk23}, \texttt{rk45} mit FSAL und \texttt{brentq}-Ereignis\-suche). Steife Systeme ($\kappa \gg 10^2$) und algebraische Bindungen verlangen L-stabile implizite L\"oser (\texttt{esdirk32}, \texttt{Radau~IIA}, \texttt{BDF}) oder geometrische Projektion (\texttt{RATTLE}, \texttt{IDAS}). Bei d\"unner Kopplung oder lokalen Zustandsereignissen treten explizite QSS1--4, DEVS/HyperTime bzw.\ \texttt{D2Q9-LBM} sowie bei gleichzeitiger Steifigkeit \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{LIQSS-BDF} und konservative/optimistische PDES-Kalender auf den Plan.
+  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, \mbox{Kalman-Beobachter} und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
+\end{itemize}
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_12_method_selection_map.pdf}
   \caption{Systematische Methodenwahl-Landkarte \"uber Band~I--III. \textbf{A:} Klassische Simulationsverfahren nach Steifigkeit/Bindungen ($\kappa$, DAE-Index) vs.\ Kopplungsdichte und Ereignisstruktur. \textbf{B:} Modellreduktion, SciML und Regelung nach Anfragebudget ($\breakeven$) vs.\ OOD-Risiko und harten Sicherheitsanforderungen.}
   \label{fig:III_12}
 \end{figure}
-
-\abbref{fig:III_12} b\"undelt die gesamte Taxonomie des dreib\"andigen Werkes in zwei orthogonalen Entwurfsr\"aumen:
-\begin{itemize}
-  \item \textbf{Teilbild~A (Klassische Solver):} Nichtsteife, dicht gekoppelte ODEs geh\"oren zu expliziten eingebetteten Runge--Kutta-Verfahren (\texttt{rk23}, \texttt{rk45} mit FSAL und \texttt{brentq}-Ereignis\-suche). Steife Systeme ($\kappa \gg 10^2$) und algebraische Bindungen verlangen L-stabile implizite L\"oser (\texttt{esdirk32}, \texttt{Radau~IIA}, \texttt{BDF}) oder geometrische Projektion (\texttt{RATTLE}, \texttt{IDAS}). Bei d\"unner Kopplung oder lokalen Zustandsereignissen treten explizite QSS1--4, DEVS/HyperTime bzw.\ \texttt{D2Q9-LBM} sowie bei gleichzeitiger Steifigkeit \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{LIQSS-BDF} und konservative/optimistische PDES-Kalender auf den Plan.
-  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, \mbox{Kalman-Beobachter} und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
-\end{itemize}
 
 \FloatBarrier
 \needspace{12\baselineskip}
@@ -118,6 +118,7 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 \end{enumerate}
 \end{algorithmus}
 
+\needspace{15\baselineskip}
 \begin{lstlisting}[language=Python,commentstyle=\upshape\ttfamily\color{black!85},caption={Zentrale Qualit\"atsgatter, Benchmark-Suite und Nachvollziehbarkeit im Repository.}]
 # 1. Ausfuehren der ARGESIM-Benchmark-Suite (z. B. Smoke- oder Full-Profil):
 #    python3 -m argesim_benchmarks.cli run-suite --profile smoke

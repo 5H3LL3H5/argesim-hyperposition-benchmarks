@@ -718,3 +718,19 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
                     signoffs["errors"],
                 )
                 self.assertEqual(verdict["release_verdict"], "FAIL")
+
+    def test_openssl_temp_file_io_error_fails_cleanly(self) -> None:
+        with mock.patch.object(
+            w10.tempfile,
+            "TemporaryDirectory",
+            side_effect=OSError("temp dir unavailable"),
+        ):
+            verdict = self._run_fixture(trust_roots=self.trust_roots_path)
+        signoffs = verdict["adversarial_signoffs"]
+        self.assertEqual(signoffs["signature_status"], "verification_failed")
+        self.assertFalse(signoffs["ok"])
+        self.assertTrue(
+            any("openssl verify failed:" in err for err in signoffs["errors"]),
+            signoffs["errors"],
+        )
+        self.assertEqual(verdict["release_verdict"], "FAIL")

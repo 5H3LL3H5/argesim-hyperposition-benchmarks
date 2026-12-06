@@ -382,8 +382,10 @@ Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter 
 
 \begin{rechenbeispiel}[4-Punkt-DFT der Saitenmode und Matrixexponential-Kopplung]
 \label{bsp:III_8_dft_modal}
+\setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}
 \textbf{Teil 1 (1D-Spektralkonvolution auf 4 Punkten):} Eine eingespannte Saite mit Grundmode $a(x) = \sin(\pi x/L)$ wird bei $x \in \{0, L/2, L\}$ mit $(0, 1, 0)$ abgetastet. Ungerade Fortsetzung auf die Periode $2L$ liefert den 4-Punkt-Vektor $\statevec{a} = (0,\, 1,\, 0,\, -1)\transpose$.
-\begin{enumerate}
+\begin{enumerate}[nosep]
   \item \emph{Vorw\"arts-DFT ($\hat{a}_k = \sum_{j=0}^{3} a_j \mathrm{e}^{-2\pi\mathrm{i} k j / 4}$, unnormierte Konvention; bei \texttt{norm=\textquotedbl{}ortho\textquotedbl{}} mit $1/\sqrt{4} = 1/2$ sind die beiden einzigen von null verschiedenen Koeffizienten \mbox{$-\mathrm{i}$ und $+\mathrm{i}$}):}
   \begin{align*}
     \hat{a}_0 &= 0 + 1 + 0 - 1 = 0, &
@@ -399,7 +401,7 @@ Teilbild~B liefert eine zentrale Ern\"uchterung: Auf einem $13\times 13$-Gitter 
     y_2 = \tfrac{1}{4}(-2 - 2) = -1,\quad
     y_3 = \tfrac{1}{4}(-2\mathrm{i} + 2\mathrm{i}) = 0.
   \]
-  Aus der Sinusmode $(0, 1, 0, -1)$ entsteht genau das um $\pi/2$ phasenverschobene Kosinusprofil $(1, 0, -1, 0)$; eine einzige falsche Vorzeichenkonvention in $\hat{y}_{N-k} = \overline{\hat{y}_k}$ w\"urde hier sofort einen Imagin\"arteil oder eine umgekehrte Phase erzeugen.
+  {\interlinepenalty=10000 Aus der Sinusmode $(0, 1, 0, -1)$ entsteht genau das um $\pi/2$ phasenverschobene Kosinusprofil $(1, 0, -1, 0)$; eine einzige falsche Vorzeichenkonvention in $\hat{y}_{N-k} = \overline{\hat{y}_k}$ w\"urde hier sofort einen Imagin\"arteil oder eine umgekehrte Phase erzeugen.\par}
 \end{enumerate}
 
 \medskip\noindent
@@ -419,7 +421,7 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 \end{rechenbeispiel}
 
 % =============================================================================
-\needspace{15\baselineskip}
+\needspace{8\baselineskip}
 \section{Algorithmik und Softwareimplementierung (Ebenen~E--F)}
 \label{sec:III_8_algo_code}
 % =============================================================================

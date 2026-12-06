@@ -120,9 +120,11 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \label{sec:appA_symbole_band3}
 % =============================================================================
 
+\enlargethispage{1.8\baselineskip}
+{\renewcommand{\arraystretch}{0.88}
 \begin{notationtable}
   \symbolrow{$\Score, \budget_j$}{Normierter Benchmark-Score und Zielbudget}{$1$ / Zielgr.}{$\Score = \max_j \abs{Q_j - Q_j^\star}/\budget_j \le 1$}
-  \symbolrow{$\dolanmore, \breakeven$}{Dolan--Mor\'e-Leistungsprofil, Break-Even-Anfragezahl}{$1$}{F\"ur $\tstep > \tovh$: $\breakeven = \max\{1,\, \lfloor \Tamort / (\tstep - \tovh)\rfloor + 1\}$; sonst keine Schwelle.}
+  \symbolrow{$\dolanmore, \breakeven$}{Dolan--Mor\'e-Leistungsprofil, Break-Even-Anfragezahl}{$1$}{Bei $\tstep > \tovh$: kleinste positive Anfragezahl $\breakeven = \max\{1,\, \lfloor \Tamort / (\tstep - \tovh)\rfloor + 1\}$; sonst keine Schwelle aus positiver marginaler Einsparung.}
   \symbolrow{$\regress, \paramvec, \lossfn, \corrpearson$}{Regressionsvektor, Parameter, Verlustfunktion, Korrelation}{---}{ARX-Identifikation und Trainingsziel}
   \symbolrow{$\opG, \opGhat, \kernelop_\ell$}{Wahrer L\"osungsoperator, Neural Operator, Integralkern}{Abb.}{Abbildung zwischen Banach-R\"aumen $\banachU \to \banachV$}
   \symbolrow{$\fourier, \invfourier, \kmax$}{Fourier-Transformation und Modengrenze}{---}{Spektralkonvolution mit Gewicht $\speckern_{\ell,\statevec{k}}$ im FNO/TFNO}
@@ -130,11 +132,12 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \symbolrow{$\oodscore, \blendalpha, \conformalq, \resbound$}{OOD-Kennzahl, Mischgewicht, Konform-Quantil, Residuum}{$1$ / norm.}{Fehlergesicherte Surrogat-R\"uckkopplung}
   \symbolrow{$\podbasis, \podmean, \podcoord, \singval_i$}{POD-Basis, Mittelwert, reduzierte Koordinate, Singul\"arwert}{modellabh.}{Galerkin-Projektion und SVD-Energiema{\ss}}
   \symbolrow{$\obsvmat, \ctrlmat, \obsL, \kalmanK$}{Beobachtbarkeits-, Steuerbarkeitsmatrix, Beobachter-/Kalman-Gain}{modellabh.}{PBH-Test und Luenberger-/Kalman-Sch\"atzung}
-  \symbolrow{$\covP, \procQ, \measR, \innov$}{Zustands-, Prozess-, Messkovarianz, Innovation}{Kovarianz-/Messeinh.}{Joseph-stabilisiertes Kalman-Update}
+  \symbolrow{$\covP, \procQ, \measR, \innov$}{Zustands-, Prozess-, Messkovarianz, Innovation}{jeweilige Kovarianzeinheiten / Messeinheit}{Joseph-stabilisiertes Kalman-Update}
   \symbolrow{$\horizonN, \costJ, \qmat, \rmat, \pterm$}{Pr\"adiktionshorizont, Kostenfunktional, Gewichtsmatrizen}{$1$ / gew.}{Eingeschr\"anktes QP in MPC}
   \symbolrow{$\distvec, \disthat, \ctrlu, \deltau$}{St\"orgr\"o{\ss}e, St\"orsch\"atzung, Stellgr\"o{\ss}e, Stell\"anderung}{modellabh.}{Offset-free MPC-Erweiterung}
   \symbolrow{$\cartx, \swayalpha$}{Katzposition und Lastpendelwinkel}{$\unit{m}, \unit{rad}$}{Portalkran ARGESIM~C13 (LB-05)}
 \end{notationtable}
+}
 \fi
 \fi
 
