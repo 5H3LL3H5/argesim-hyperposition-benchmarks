@@ -175,11 +175,45 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
         self.manifest_sha = w10.common.sha256_file(self.manifest_path)
 
         gates_dir = self.root / w10.common.GRAND_REVISION_REL / "gates"
+        self.gate_digests: dict[str, str] = {}
         for gate in w10.REQUIRED_GATES_1_TO_5:
+            gpath = gates_dir / f"{gate}_report.json"
             w10.common.write_json_ascii(
-                gates_dir / f"{gate}_report.json",
+                gpath,
                 {"git_commit": self.candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"},
             )
+            self.gate_digests[f"gates_1_to_5_{gate}"] = w10.common.sha256_file(gpath)
+        self.full_zip_path = self.scratch / "ARGESIM_Full_Rechenlabor.zip"
+        self.full_zip_path.write_text("Fixture full offline archive\n", encoding="ascii")
+        self.full_zip_sha = w10.common.sha256_file(self.full_zip_path)
+        self.m14_report_path = self.scratch / "m14_offline_acceptance.json"
+        m14_gates = {
+            f"A{idx:02d}": {"status": "PASS"} for idx in range(1, 12)
+        }
+        m14_gates["A08"] = {
+            "status": "PASS",
+            "evidence": {
+                "variants": {
+                    "core": {"sha256": self.outputs["ARGESIM_Bachelor_Rechenlabor.zip"]},
+                    "full": {"sha256": self.full_zip_sha},
+                }
+            },
+        }
+        w10.common.write_json_ascii(
+            self.m14_report_path,
+            {
+                "schema_version": 1,
+                "commit": self.candidate_sha,
+                "status": "PASS",
+                "gates": m14_gates,
+            },
+        )
+        self.m14_report_sha = w10.common.sha256_file(self.m14_report_path)
+        self.external_sha256 = {
+            "m14_offline_acceptance.json": self.m14_report_sha,
+            "ARGESIM_Full_Rechenlabor.zip": self.full_zip_sha,
+            **self.gate_digests,
+        }
         w10.common.write_json_ascii(
             self.state_dir / "findings" / "findings_db_v11.json",
             {"findings": []},
@@ -223,6 +257,7 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
             {
                 "commit_sha": payload["commit_sha"],
                 "evidence_sha256": payload["evidence_sha256"],
+                "external_acceptance_sha256": payload["external_acceptance_sha256"],
                 "reviewer_id": payload["reviewer_id"],
                 "reviewer_role": payload["reviewer_role"],
                 "verdict": payload["verdict"],
@@ -267,6 +302,7 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
                 "commit_sha": self.candidate_sha,
                 "verdict": "PASS",
                 "evidence_sha256": {"docs/ARGESIM_Buchstand.json": self.manifest_sha},
+                "external_acceptance_sha256": dict(self.external_sha256),
             }
             w10.common.write_json_ascii(
                 self.state_dir / "reviews" / f"{role}.json",
@@ -296,7 +332,15 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
             },
         }
 
-    def _run_fixture(self, trust_roots: Path | None = None, *, env: dict[str, str] | None = None) -> dict[str, Any]:
+    def _run_fixture(
+        self,
+        trust_roots: Path | None = None,
+        *,
+        env: dict[str, str] | None = None,
+        m14_report: Path | None = None,
+        full_zip: Path | None = None,
+        omit_external_args: bool = False,
+    ) -> dict[str, Any]:
         env_patch = {} if env is None else env
         with (
             mock.patch.dict(os.environ, env_patch, clear=False),
@@ -315,6 +359,8 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
                 state_dir=self.state_dir,
                 pdf_dir=self.docs,
                 trust_roots=trust_roots,
+                m14_report=None if omit_external_args else (m14_report or self.m14_report_path),
+                full_zip=None if omit_external_args else (full_zip or self.full_zip_path),
                 dry_run=False,
             )
 
@@ -356,6 +402,8 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
                     "--state-dir", str(self.state_dir),
                     "--pdf-dir", str(self.docs),
                     "--trust-roots", str(self.trust_roots_path),
+                    "--m14-report", str(self.m14_report_path),
+                    "--full-zip", str(self.full_zip_path),
                     "--execute",
                     "--output", str(out_path),
                 ]
@@ -761,6 +809,8 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
                     "--gates-dir", str(alt_gates),
                     "--pdf-dir", str(self.docs),
                     "--trust-roots", str(self.trust_roots_path),
+                    "--m14-report", str(self.m14_report_path),
+                    "--full-zip", str(self.full_zip_path),
                     "--execute",
                     "--output", str(out_path),
                 ]
@@ -781,3 +831,87 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
         )
         self.assertFalse(missing_verdict["gates_1_to_5"]["ok"])
         self.assertEqual(missing_verdict["release_verdict"], "FAIL")
+
+    def test_signed_external_evidence_binding_rejects_tampering_and_omission(self) -> None:
+        # 1. Tampered external M14 report fails binding even with valid signatures
+        bad_m14 = self.scratch / "bad_m14.json"
+        bad_m14.write_text(self.m14_report_path.read_text(encoding="ascii") + "\n", encoding="ascii")
+        v_m14 = self._run_fixture(trust_roots=self.trust_roots_path, m14_report=bad_m14)
+        self.assertFalse(v_m14["external_evidence_binding"]["ok"])
+        self.assertEqual(v_m14["release_verdict"], "FAIL")
+
+        # 2. Tampered Full offline ZIP fails binding
+        bad_full = self.scratch / "bad_full.zip"
+        bad_full.write_text("tampered full zip\n", encoding="ascii")
+        v_full = self._run_fixture(trust_roots=self.trust_roots_path, full_zip=bad_full)
+        self.assertFalse(v_full["external_evidence_binding"]["ok"])
+        self.assertEqual(v_full["release_verdict"], "FAIL")
+
+        # 3. Tampered detached gate report fails binding
+        fast_path = self.root / w10.common.GRAND_REVISION_REL / "gates" / "fast_report.json"
+        orig_fast = fast_path.read_text(encoding="ascii")
+        try:
+            fast_path.write_text(orig_fast + "\n", encoding="ascii")
+            v_gate = self._run_fixture(trust_roots=self.trust_roots_path)
+            self.assertFalse(v_gate["external_evidence_binding"]["ok"])
+            self.assertEqual(v_gate["release_verdict"], "FAIL")
+        finally:
+            fast_path.write_text(orig_fast, encoding="ascii")
+
+        # 4. Omitting --m14-report / --full-zip on --execute fails closed
+        v_omit = self._run_fixture(trust_roots=self.trust_roots_path, omit_external_args=True)
+        self.assertFalse(v_omit["external_evidence_binding"]["ok"])
+        self.assertEqual(v_omit["release_verdict"], "FAIL")
+
+        # 5. Legacy signoff signed WITHOUT external_acceptance_sha256 in canonical payload fails
+        for role in self.ROLES:
+            p = self.state_dir / "reviews" / f"{role}.json"
+            data = json.loads(p.read_text(encoding="ascii"))
+            legacy_canon = json.dumps(
+                {
+                    "commit_sha": data["commit_sha"],
+                    "evidence_sha256": data["evidence_sha256"],
+                    "reviewer_id": data["reviewer_id"],
+                    "reviewer_role": data["reviewer_role"],
+                    "verdict": data["verdict"],
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=True,
+            ).encode("ascii")
+            msg_p = self.keys_dir / f"legacy_{role}.json"
+            sig_p = self.keys_dir / f"legacy_{role}.sig"
+            msg_p.write_bytes(legacy_canon)
+            subprocess.run(
+                [
+                    "openssl", "pkeyutl", "-sign",
+                    "-inkey", str(self.priv_keys[role]),
+                    "-rawin", "-in", str(msg_p), "-out", str(sig_p),
+                ],
+                check=True, capture_output=True,
+            )
+            data["signature"]["signature_b64"] = base64.b64encode(sig_p.read_bytes()).decode("ascii")
+            w10.common.write_json_ascii(p, data)
+        v_legacy = self._run_fixture(trust_roots=self.trust_roots_path)
+        self.assertEqual(v_legacy["adversarial_signoffs"]["signature_status"], "verification_failed")
+        self.assertFalse(v_legacy["adversarial_signoffs"]["ok"])
+        self.assertEqual(v_legacy["release_verdict"], "FAIL")
+
+        # 6. Distinct non-ancestor M14 archive_source_commit vs release_candidate_commit fails closed
+        self._write_signed_reviews()
+        diff_m14 = json.loads(self.m14_report_path.read_text(encoding="ascii"))
+        diff_m14["commit"] = "c" * 40
+        diff_m14_path = self.scratch / "diff_commit_m14.json"
+        w10.common.write_json_ascii(diff_m14_path, diff_m14)
+        diff_sha = w10.common.sha256_file(diff_m14_path)
+        for role in self.ROLES:
+            p = self.state_dir / "reviews" / f"{role}.json"
+            data = json.loads(p.read_text(encoding="ascii"))
+            data["external_acceptance_sha256"]["m14_offline_acceptance.json"] = diff_sha
+            w10.common.write_json_ascii(p, self._sign_payload(role, data))
+        with mock.patch.object(w10.common, "git_is_ancestor", return_value=False):
+            v_anc = self._run_fixture(trust_roots=self.trust_roots_path, m14_report=diff_m14_path)
+        self.assertFalse(v_anc["external_evidence_binding"]["ok"])
+        self.assertEqual(v_anc["external_evidence_binding"]["archive_source_commit"], "c" * 40)
+        self.assertEqual(v_anc["external_evidence_binding"]["release_candidate_commit"], self.candidate_sha)
+        self.assertEqual(v_anc["release_verdict"], "FAIL")
