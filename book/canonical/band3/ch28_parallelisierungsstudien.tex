@@ -186,10 +186,11 @@ In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbei
 \section{Implementierung in Python}
 \label{sec:III_6_python}
 
-Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} bei auf~1 gesetztem \texttt{OMP\_NUM\_THREADS} (ohne separates BLAS- oder CPU-Pinning) um.
+Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} bei auf~1 gesetztem \texttt{OMP\_NUM\_THREADS} (ohne separates BLAS- oder CPU-Pinning) um.\nopagebreak
 
-\needspace{30\baselineskip}
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,caption={Skalierungsauswertung mit Karp-Flatt-Analyse und Thread-vs-Process-Test in Python.}]
+\needspace{8\baselineskip}
+\begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
+\begin{argesimlisting}[language=Python,basicstyle=\ttfamily\scriptsize]{Skalierungsauswertung mit Karp-Flatt-Analyse und Thread-vs-Process-Test in Python.}
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -231,7 +232,7 @@ def benchmark_pools(n_tasks: int = 8, n_iter: int = 500_000, workers: int = 2) -
 
     assert seq_res == thr_res == prc_res
     return {"seq_s": t_seq, "thread_s": t_thr, "process_s": t_prc}
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 \begin{laborbox}[Rechenlabore: PDES-Partitionierung und CP-Dynamik]
 Die reproduzierbaren Cluster-Protokolle (\texttt{Skalierung\_\allowbreak Messdaten.zip}, \texttt{PDES\_\allowbreak Partitionierung\_\allowbreak Messpaket.zip}), MPI-Kartenvergleiche, EPYC-St\"orungsversuche und die Auswerteskripte liegen im Labor \texttt{\mbox{labs}/\allowbreak\mbox{pdes\_partitionierung}/}. Begleitende gekoppelte Schwingungs- und Str\"omungsreferenzen stehen in \texttt{\mbox{labs}/\allowbreak\mbox{cp\_dynamik}/}.

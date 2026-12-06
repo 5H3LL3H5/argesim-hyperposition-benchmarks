@@ -306,7 +306,8 @@ F\"ur drei Messzonen eines Aquifers liegen Parameterintervalle $[18{,}0;\, 26{,}
 Das folgende Python-Modul implementiert die zweistufige Budgetpr\"ufung, die Berechnung der Pareto-Front sowie die Auswertung der Dolan--Mor\'e-Profile unmittelbar auf den CSV-Spalten der Benchmarkregister.\nopagebreak
 
 \needspace{11\baselineskip}
-\begin{lstlisting}[language=Python,caption={Fehlerbudget $S$, Pareto-Front und Dolan--Mor\'e-Profile in Python.}]
+\begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
+\begin{argesimlisting}[language=Python,lineskip=-0.4pt]{Fehlerbudget $S$, Pareto-Front und Dolan--Mor\'e-Profile in Python.}
 import math
 from typing import Dict, Iterable, List, Tuple
 
@@ -384,7 +385,7 @@ def dolan_more_profile(
             solved = sum(1 for r in ratios if math.isfinite(r) and r <= tau)
             profiles[s].append(solved / n_probs)
     return profiles
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 \begin{laborbox}[Rechenlabore zu Messplanung, Revisions- und Bildpr\"ufung]
 Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projektarchiv in drei spezialisierten Laboren vor:

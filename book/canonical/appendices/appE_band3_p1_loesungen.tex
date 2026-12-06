@@ -398,14 +398,14 @@ Weil sowohl $S_{\text{weak}}(2) = 1{,}126 > 1$ als auch $S_{\text{weak}}(4) = 1{
 
 \phantomsection\label{sol:III_6_3}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_3} (QSS gegen RK45 auf kleiner 1D-Diffusion)}
-{\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}%
-Umrechnung der Gesamtzeiten in Mikrosekunden pro RHS-Aufruf:
+{\setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
+Normierung f\"ur alle drei L\"oser als Gesamtlaufzeit geteilt durch gez\"ahlte Ganzvektor-RHS-Aufrufe:
 \begin{align*}
   t_{\text{RHS}}(\texttt{rk45}) &= \frac{821\,\mu\text{s}}{19} \approx 43{,}21\,\mu\text{s/RHS}, \\
   t_{\text{RHS}}(\texttt{qss3}) &= \frac{2\,350\,\mu\text{s}}{20} = 117{,}50\,\mu\text{s/RHS}, \\
   t_{\text{RHS}}(\texttt{liqss1}) &= \frac{1\,438\,800\,\mu\text{s}}{62\,896} \approx 22{,}88\,\mu\text{s/RHS}.
 \end{align*}
-Bei \texttt{rk45} wertet jeder Aufruf alle $20$~Knoten in $3$~akzeptierten Schritten per reiner Python-Tupel-Comprehension gemeinsam als Gesamtvektor aus (dieselbe Tupel-RHS wie beim \texttt{qss3}-Start). Bei \texttt{qss3} (\texttt{\_qss\_high\_order}) initialisiert ein symmetrischer Differenzenstencil in $20$~RHS-Aufrufen kubische Taylor-Polynome, die $[0;\, 0{,}25]$ bei $\dq = 10^{-3}$ vollst\"andig abdecken (\texttt{accepted\_steps=0}), gepr\"uft per zustandsweisem Kubikwurzel-Scan plus \texttt{min} (kein Ereignis-Heap). Der Quotient $117{,}5\,\mu\text{s/RHS}$ ($2\,350\,\mu\text{s}/20$) teilt die gesamte L\"oserlaufzeit durch die RHS-Zahl statt Teilschritt-Overhead zu isolieren; bei \texttt{liqss1} amortisieren $62\,896$~Aufrufe mit wiederholten FD-Jacobi-Auswertungen den Startaufwand auf $22{,}88\,\mu\text{s/RHS}$.\par}
+Im gesamten \texttt{rk45}-Lauf ($3$~akzeptierte Schritte, $19$~RHS-Aufrufe) wertet jeder Aufruf alle $20$~Knoten per reinem Python-\texttt{tuple(...)}-Generatorausdruck gemeinsam als Gesamtvektor aus (\texttt{argesim\_\allowbreak benchmarks/\allowbreak pde.py}, dieselbe RHS wie beim \texttt{qss3}-Start). Bei \texttt{qss3} (\texttt{\_qss\_high\_order} in \texttt{advanced\_\allowbreak qss.py}) initialisiert ein symmetrischer Differenzenstencil in $20$~RHS-Aufrufen kubische Taylor-Polynome, die $[0;\, 0{,}25]$ bei $\dq = 10^{-3}$ abdecken (\texttt{accepted\_steps=0}), gepr\"uft je Zustand per Suche nach den kleinsten positiven reellen Wurzeln beider vorzeichenbehafteter kubischer Fehlerpolynome ($\abs{x_i(t)-q_i(t)}=\dq_i$, \texttt{\_boundary\_time}), gefolgt vom globalen \texttt{min} (kein Ereignis-Heap). Da alle Quotienten einheitlich die Gesamtlaufzeit durch gez\"ahlte Ganzvektor-RHS-Aufrufe teilen, verteilt bei \texttt{liqss1} die dichte zentrale FD-Jacobi-Matrix ($1 + 2\cdot 20 = 41$ Ganzvektor-Aufrufe je Linearisierung, $1\,534$ Linearisierungen plus $2$~Startaufrufe $= 62\,896$ Ganzvektor-Aufrufe) einen etwaigen fixen Startaufwand auf einen gro{\ss}en Nenner, ohne dass aus den Gesamtzeiten allein Startaufwand als Ursache oder eine schnellere rohe RHS-Funktion folgte.\par}
 
 \needspace{11\baselineskip}
 \phantomsection\label{sol:III_6_4}

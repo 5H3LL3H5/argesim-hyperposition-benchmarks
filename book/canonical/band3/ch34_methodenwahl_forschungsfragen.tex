@@ -212,7 +212,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 % =============================================================================
 
 Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlschl\"age noch dokumentierte Blocker:
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,topsep=1pt,parsep=0pt]
   \item \textbf{Hochindex-DAEs und QSS/PDES-Kopplung:} W\"ahrend explizite und implizite QSS-Verfahren bei d\"unn gekoppelten ODEs (C09, C11, C12) brillieren, existieren f\"ur allgemeine hybride Index-2/3-DAEs (z.\,B.\ mechanische Kontakte mit simultaner Reibung \cite{halm2024impacts} oder FMI-3.0-Uhren \cite{vanommeslaeghe2025fmi}) bislang keine allgemein bewiesenen quantisierten Ereignisgarantien.
   \item \textbf{Langzeit- und OOD-Garantien f\"ur Neural Operators:} Trotz formaler universeller Approximationss\"atze auf Funktionenr\"aumen~\cite{kovachki2023neuralop,berner2026funcspace} zeigen unsere Experimente ($19{,}67\times$ Rollout-Blowup, $160\,\%+$ OOD-Fehler, Verlust der Konformabdeckung von $99{,}51\,\%$ auf $85{,}44\,\%$), dass a-posteriori-Fehlerschranken ohne Austauschbarkeitsannahme~\cite{qiu2026residual,shikhman2026ood} f\"ur nichtlineare Zeit-PDEs offen bleiben.
   \needspace{4\baselineskip}
@@ -221,20 +221,24 @@ Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlsc
   \item \textbf{Authentizit\"atsl\"ucken historischer Daten:} Bei ARGESIM~C18 (\kapref{ch:III_7}) bleiben die originalen 100-Hz-Rohdaten verschollen; eine Re-Validierung auf Prim\"ardaten bleibt ausdr\"ucklich vorbehalten.
 \end{enumerate}
 
+\vspace{-3pt}
 \begin{fehlerquelle}[Typische Fehlerquellen bei der Methodenauswahl im Gesamtprojekt]
-\begin{enumerate}
+\setlength{\parskip}{1pt}
+\begin{enumerate}[nosep]
   \item \textbf{Ranglisten ohne identisches Genauigkeitsbudget:} Ein langsamer, aber fehlerfreier L\"oser wird mit einem ungenauen Schnelll\"auf verglichen, der das physikalische Budget $\Score \le 1$ verletzt.
   \item \textbf{Hardware- und Laufzeitvergessenheit bei SciML:} Wer Trainingszeit und Datenerzeugung unterschl\"agt, verspricht Amortisationen, die bei kleinen oder mittleren Anfragezahlen ($\breakeven = \infty$) nie eintreten.
   \item \textbf{Blinde \"Ubertragung von Benchmark-Gewinnern:} \texttt{RK45} besteht $7/8$ F\"alle, versagt jedoch auf steifen Schaltungen (\texttt{C05}); \texttt{QSS2} gl\"anzt auf \texttt{C12}, verliert aber auf \texttt{C13}.
 \end{enumerate}
 \end{fehlerquelle}
 
+\vspace{-3pt}
 \begin{merksatz}[Abschlie{\ss}ender Merksatz zum Gesamtwerk]
 Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern ein pr\"ufbarer ingenieurwissenschaftlicher Vertrag zwischen Physik, Mathematik, Algorithmik und Softwarearchitektur. Erst wenn Zielgr\"o{\ss}e, Einheiten, Konvergenzordnung, Erhaltungsgr\"o{\ss}en, Ereignisreihenfolge und Rechenbudget durch unabh\"angige Gegenproben verifiziert sind, entsteht eine belastbare technische Entscheidung.
 \end{merksatz}
 
+\vspace{-3pt}
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}[itemsep=1pt,topsep=1pt]
+\begin{enumerate}[nosep]
   \item Warum kann eine einzige nicht bewertete Timeout-Zeile den scheinbaren Erfolgsanteil einer Vergleichsstudie systematisch verzerren?
   \item Weshalb reicht ein hohes $\rho_s(1)$ in einem Dolan--Mor\'e-Profil nicht aus, um einen allgemeinen Produktiv-Standardsolver auszuw\"ahlen?
   \item Wann verdient ein hybrider physikstrukturierter L\"oser den Vorzug gegen\"uber sowohl einem rein klassischen L\"oser als auch einem reinen Neural Operator?
@@ -242,15 +246,16 @@ Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern
   \item Welche drei Gegenproben w\"urden Sie als Gutachter verlangen, bevor Sie ein neues SciML-Surrogat f\"ur eine sicherheitskritische Regelstrecke freigeben?}
 \end{enumerate}
 
+\vspace{-3pt}
 \subsection*{Zusammenfassung}
 Mit diesem Kapitel schlie{\ss}t Band~III --- Anwendungen, Vergleichsstudien, Scientific Machine Learning und Regelung --- sowie das dreib\"andige Gesamtwerk. Von den Erhaltungss\"atzen und Einschrittverfahren (Band~I) \"uber die saubere Solverarchitektur, Ereigniskalender, \mbox{QSS}/PDES und Hochleistungsimplementierung (Band~II) bis zu den ARGESIM-Benchmarks, Neural Operators, POD-ROM, Kalman-Sch\"atzern und Offset-free MPC (Band~III) liegt ein durchg\"angig verifizierter, reproduzierbarer Methodenkasten vor.
 
-{\tcbset{before skip=6pt,after skip=4pt,top=4pt,bottom=4pt}%
-\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
-\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}
-\setlength{\medskipamount}{2pt plus 0.5pt minus 0.5pt}
-\setlength{\smallskipamount}{1pt plus 0.5pt minus 0.5pt}
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=1pt}
+\vspace{-4pt}
+{\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
+\setlength{\parskip}{0pt plus 0.5pt}
+\setlength{\medskipamount}{0pt plus 0.5pt}
+\setlength{\smallskipamount}{0pt plus 0.5pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt,partopsep=0pt}
 
 \begin{aufgabe}[Basis]{Leistungsprofile und Gewichtsabh\"angigkeit}
 \label{ex:III_12_1}
@@ -262,6 +267,7 @@ Zwei qualifizierte Solver $S_1$ und $S_2$ ben\"otigen auf zwei Aufgaben folgende
 \loesungsverweis{sol:III_12_1}
 \end{aufgabe}
 
+\vspace{-2pt}
 \begin{aufgabe}[Transfer]{End-to-End-Verfahrenswahl f\"ur drei Industrieprobleme}
 \label{ex:III_12_2}
 Wenden Sie \algref{alg:III_12_protocol} und \abbref{fig:III_12} an und begr\"unden Sie Ihre vollst\"andige Methodenwahl (Diskretisierung, Zeitintegrator bzw.\ Sch\"atzer/Regler/Surrogat, Verifikationsprobe) f\"ur:
@@ -273,12 +279,14 @@ Wenden Sie \algref{alg:III_12_protocol} und \abbref{fig:III_12} an und begr\"und
 \loesungsverweis{sol:III_12_2}
 \end{aufgabe}
 
+\vspace{-2pt}
 \begin{aufgabe}[Forschung]{Entwurf eines Traceability-Audits f\"ur gemischte Solver}
 \label{ex:III_12_3}
 Ein Forschungsteam behauptet, sein neues Surrogatmodell schlage einen C++20-Solver auf einem Fluidproblem um Faktor $50$ bei $0{,}2\,\%$ Fehler. Formulieren Sie einen pr\"ufbaren Audit-Plan mit mindestens f\"unf konkreten Pflichtangaben (Split-Protokoll, Kostenrechnung, Referenz, physikalische Invarianten, OOD-Stresstest), der jede m\"ogliche Sch\"onung der Zahlen aufdeckt.
 \loesungsverweis{sol:III_12_3}
 \end{aufgabe}
 
+\vspace{-2pt}
 \needspace{9\baselineskip}
 \begin{aufgabe}[Forschung]{Kombinierter Nachweisvertrag: Messplanung, Break-Even und OOD-Grenze}
 \label{ex:III_12_4}

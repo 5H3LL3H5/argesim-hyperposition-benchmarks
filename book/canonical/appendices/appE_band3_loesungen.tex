@@ -247,14 +247,18 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
 (1) Erzeuge Temperatur-Snapshots f\"ur charakteristische Heizprofile und konstruiere per SVD eine Rang-$r$-POD-Basis ($\eta_r \ge 0{,}999$) samt Galerkin-ROM $(\mat{A}_r, \mat{B}_r)$ und ZOH-Diskretisierung auf $\dt = 0{,}05\,\unit{s}$. (2) Projiziere die zwei Thermistor-Sensoren $\mat{C}_{\mathrm{rom}} = \mat{C}_{\mathrm{full}}\podbasis_r$, pr\"ufe die PBH-Beobachtbarkeit f\"ur $n_d \le 2$ konstante St\"orgr\"o{\ss}en und sch\"atze $(\hat{\podcoord}_k, \disthat_k)$ mittels Joseph-Kalman-Filter. (3) L\"ose das beschr\"ankte Offset-free MPC-QP um $(\podcoord_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$. Liegt die reale K\"uhlungsst\"orung jedoch stark im abgeschnittenen orthogonalen Komplement $(\eye - \podbasis_r\podbasis_r\transpose)$, sieht die Projektion $\podbasis_r\transpose\statevec{d}$ nur einen Bruchteil oder die falsche r\"aumliche Verteilung; der Regler zwingt dann zwar die gemessenen Thermistoren auf den Sollwert, kann aber entfernte ungemessene Knoten thermisch verfehlen.
 
 % =============================================================================
+\begingroup
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+\setlength{\parskip}{0pt plus 0.3pt}
+\setlength{\abovedisplayskip}{1pt plus 0.5pt}
+\setlength{\belowdisplayskip}{1pt plus 0.5pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt,partopsep=0pt}
+\linespread{1.02}\selectfont
 \section{Musterl\"osungen zu \kapitelbez{34}{III.12}}
 \label{sec:sol_III_12}
 % =============================================================================
 
-\begingroup
-\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}
-\setlength{\abovedisplayskip}{2pt plus 1pt}
-\setlength{\belowdisplayskip}{2pt plus 1pt}
 \subsection*{L\"osung zu \aufgref{ex:III_12_1} (Leistungsprofile und Gewichts-Crossover)}
 \label{sol:III_12_1}
 \begin{enumerate}[label=\alph*),nosep]
@@ -283,7 +287,7 @@ Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSp
 
 \vspace{-2pt}
 \needspace{10\baselineskip}
-\subsection*{L\"osung zu \aufgref{ex:III_12_4} (Kombinierter Nachweisvertrag: Messplanung, Break-Even und OOD)}
+\subsection*{L\"osung zu \aufgref{ex:III_12_4} (Kombinierter Nachweisvertrag)}
 \label{sol:III_12_4}
 \begin{enumerate}[label=\alph*),nosep]
   \item \textbf{Break-Even-Berechnung nach \glref{eq:III_7_breakeven}}:

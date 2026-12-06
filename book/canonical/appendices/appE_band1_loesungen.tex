@@ -270,7 +270,11 @@ Beide Versprechen werden verletzt! Nach \glref{eq:I_9_zeno_cutoff} ist das stren
 \label{sec:sol_I_10}
 % =============================================================================
 
-\vspace{-3pt}
+\begingroup
+\setlength{\parskip}{0pt plus 0.5pt}
+\setlength{\abovedisplayskip}{1pt plus 0.5pt}
+\setlength{\belowdisplayskip}{1pt plus 0.5pt}
+\vspace{-4pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_1} (Expliziter W\"armeschritt und Minimumsprinzip)}
 \label{sol:I_10_1}
 \begin{enumerate}[label=\alph*),nosep]
@@ -278,12 +282,12 @@ Beide Versprechen werden verletzt! Nach \glref{eq:I_9_zeno_cutoff} ist das stren
   \item Halbiert man $\dx$ bei festem $\hstep$, w\"achst $r = \alpha\hstep/\dx^2$ um Faktor~$4$ auf $r_{\mathrm{neu}} = 0{,}8 > 0{,}5$. Auf dem Profil $(0, 10, 0)\,\unit{^\circ C}$ ergibt sich am mittleren Knoten $T_j^{n+1} = 10 + 0{,}8\,(0 - 20 + 0) = -6\,\unit{^\circ C}$ --- das physikalische Minimum $0\,\unit{^\circ C}$ wird massiv unterschritten! Ein Viertel der alten Schrittweite ($\hstep_{\mathrm{neu}} = \hstep/4$) stellt $r = 0{,}2$ wieder her.
 \end{enumerate}
 
-\vspace{-3pt}
+\vspace{-4pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_2} (Exakte Gitterverschiebung)}
 \label{sol:I_10_2}
 Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschritt $\hstep$ um genau $+\dx$ nach rechts. Sie entspricht der exakten Charakteristik $x(t+\hstep) = x(t) + a\hstep$ genau dann, wenn $a > 0$, die Geschwindigkeit exakt $a = \dx/\hstep$ betr\"agt und damit die Courant-Zahl $\CFL = a\hstep/\dx = 1$ gilt.
 
-\vspace{-3pt}
+\vspace{-4pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_3} (FV-Flussbilanz und Advektion-Diffusion)}
 \label{sol:I_10_3}
 \begin{enumerate}[label=\alph*),nosep]
@@ -304,11 +308,12 @@ Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschrit
   \end{align*}
 \end{enumerate}
 
-\vspace{-3pt}
+\vspace{-4pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_4} (Verfahrensauswahl und Error-Splitting)}
 \label{sol:I_10_4}
 \begin{enumerate}[label=\alph*),nosep]
   \item \textbf{Raumdiskretisierung:} Wegen $\Pe_{\dx} = 5 > 2$ (advektionsdominiert) empfiehlt sich eine konservative Finite-Volumen-Diskretisierung mit Minmod-TVD-Flusslimiter f\"ur die Advektion plus zentraler Diffusion, um Oszillationen an steilen Temperaturfronten zu vermeiden. \textbf{Zeitintegrator:} Der schnelle Reaktoreigenwert $\lambda_{\mathrm{Reakt}} = -5000\,\unit{s}^{-1}$ allein macht ein Problem zwar noch nicht steif (wenn man nur Mikrosekunden aufl\"osen m\"ochte); f\"ur einen Anlagenhorizont im Sekundenbereich bei moderatem Toleranzbudget erzwingt er bei expliziten Verfahren jedoch ein extremes Steifigkeitsverh\"altnis ($\hstep_{\mathrm{Beob}}\abs{\lambda_{\mathrm{Reakt}}} \gg 1$). Daher ist ein L-stabiles implizites Verfahren --- sowohl L-stabile implizite Runge--Kutta-Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}) als auch steife \texttt{BDF}-Verfahren --- erforderlich. \textbf{Ereignisbehandlung:} Das Notventil ist ein Zustandsereignis ($g(T) = T - T_{\mathrm{Schwelle}} = 0$ steigend); es verlangt dichte Ausgabe innerhalb des impliziten Schritts, \texttt{brentq}-Lokalisierung und einen sauberen Neustart der BDF-/FSAL-Historie nach Umschalten.
   \item \textbf{Zweistufiges Error-Splitting:} (1)~F\"ur die r\"aumliche Konvergenzordnung variiert man ausschlie{\ss}lich $N \in \{20, 40, 80, 160\}$ ohne Schaltung gegen eine analytische oder r\"aumlich und zeitlich hochaufgel\"oste Referenz und h\"alt den Zeitintegrationsfehler durch hinreichend kleine Zeitschritte bzw.\ passende Toleranzen $(\atol, \rtol)$ deutlich unter der r\"aumlichen Fehlernorm: Bei $L = 2\,\unit{m}$ und $N = 160$ liegt $\dx^2 \approx (0{,}0125)^2 \approx \scinum{1{,}56}{-4}$, sodass beispielsweise $\rtol = 10^{-10}$ (mit passend kleinem $\atol$) den Zeitfehler sicher um Gr\"o{\ss}enordnungen unter den Raumfehler dr\"uckt. (2)~F\"ur die Schaltzeitgenauigkeit fixiert man umgekehrt das Ortsgitter $N$ und variiert ausschlie{\ss}lich die Zeitschrittweite/Toleranz $(\atol, \rtol)$ sowie die Ereignistoleranz $\varepsilon_{\mathrm{B}}$ gegen einen zeitlich hochaufgel\"osten Referenzlauf ($\hstep_{\mathrm{ref}}$) auf \emph{demselben} festen Ortsgitter $N$.
 \end{enumerate}
+\endgroup
 \endgroup

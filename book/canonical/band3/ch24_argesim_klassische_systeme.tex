@@ -234,9 +234,11 @@ F\"ur jedes $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) besitzt $F(
 \section{Implementierung in Python}
 \label{sec:III_2_python}
 
-Das folgende Python-Skript zeigt eine paarweise ereignisgesteuerte Simulation der vier Kugeln f\"ur $e \in (0, 1]$. Es gibt Zeit, Positionen, Geschwindigkeiten und Sto{\ss}zahl zur\"uck. Bei $t < t_{\mathrm{end}}$ ist die Ereignisobergrenze erreicht; der zur\"uckgegebene Zustand liegt dann vor der angeforderten Endzeit.
+Das folgende Python-Skript zeigt eine paarweise ereignisgesteuerte Simulation der vier Kugeln f\"ur $e \in (0, 1]$. Es gibt Zeit, Positionen, Geschwindigkeiten und Sto{\ss}zahl zur\"uck. Bei $t < t_{\mathrm{end}}$ ist die Ereignisobergrenze erreicht; der zur\"uckgegebene Zustand liegt dann vor der angeforderten Endzeit.\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Ereignisgesteuerter Simulator f\"ur die ARGESIM-C12-Kugelwiege.}]
+\needspace{10\baselineskip}
+\begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
+\begin{argesimlisting}[language=Python,lineskip=-0.4pt]{Ereignisgesteuerter Simulator f\"ur die ARGESIM-C12-Kugelwiege.}
 import math
 from typing import List, Tuple
 
@@ -282,7 +284,7 @@ def simulate_c12_cradle(
         collisions += 1
 
     return t, x, v, collisions
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 \begin{laborbox}[Rechenlabore: QSS-Pr\"ufung und Revisionspr\"ufung]
 S\"amtliche Referenzmodelle (\texttt{\mbox{c01\_lithium\_cluster.py}}, \texttt{\mbox{c03\_amplifier.py}}, \texttt{\mbox{c05\_two\_state.py}}, \texttt{\mbox{c21\_state\_events.py}}) lassen sich unter \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/} mit exakt den publizierten Ereignislisten, LU-Z\"ahlern und Toleranzbudgets vergleichen; \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}/} dokumentiert die bereinigten 57-Konfigurationen-Trefferquoten je Benchmarkmodell.

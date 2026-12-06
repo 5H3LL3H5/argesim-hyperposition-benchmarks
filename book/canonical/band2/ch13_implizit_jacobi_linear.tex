@@ -211,8 +211,7 @@ Drei Leitbeispiele pr\"ufen direkt das Zusammenspiel von Jacobimatrix, Newton-St
   \item \textbf{2D-Grundwasser-Diffusion ARGESIM~C19R (LB-07, \texttt{c19\_\allowbreak groundwater.py}):} Auf dem offiziellen $65\times 33$-Gitter ($d = 2145$ Zellen) koppelt im vereinfachten F\"unf-Punkt-Diffusions-/Zentralmodell jede innere Zelle ausschlie{\ss}lich mit vier direkten Nachbarn; durch Graph-F\"arbung gen\"ugen dort $5$ (einseitig) bzw.\ $10$ (zentral) Spaltenst\"orungen. In zeilenweiser Speicherordnung ($j\,n_x + i$ bei \texttt{c19\_groundwater.py}) betr\"agt der Nachbarabstand $b = n_x = 65$ (spaltenweise $b = n_y = 33$), und der aktive Minmod-TVD-Limiter f\"uhrt in Stromaufw\"artsrichtung zus\"atzlich eine $(i-2)$-Kopplung ein; anschlie{\ss}end l\"ost Band-LU bzw.\ vorkonditioniertes \texttt{GMRES} das lineare Gleichungssystem in $\bigO(d b^2)$ statt $\bigO(d^3)$.
 \end{enumerate}
 
-\bookfigure[0.96]{../../figures/common/fig_LB_03_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-03 (Chemische Reaktionssysteme / ARGESIM~C01): Von der St\"ochiometrie und Zeitskalentrennung in Band~I \"uber steife Jacobimatrizen, \texttt{ESDIRK}/\texttt{Radau}/\texttt{BDF} (\kapref{ch:II_3}) und \texttt{LIQSS}/\texttt{mLIQSS} (\kapref{ch:II_8}) bis zur Verlustratenvariation in Band~III.}{fig:LB_03_map}
-
+\FloatBarrier
 \needspace{10\baselineskip}
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
@@ -249,6 +248,8 @@ Das Stufenresiduum $\statevec{G}(\statevec{z}) = \statevec{z} - \statevec{y}_0 -
   \item \textbf{Zweite vereinfachte Korrektur (ohne neue Jacobi-Matrix oder LU!):} Mit derselben $\mat{L}\mat{U}$-Zerlegung und rechter Seite $(0;\; +7{,}412\cdot 10^{-4})\transpose$ folgen sofort $\Delta\statevec{z}^{(1)} = (+6{,}136\cdot 10^{-6};\; +6{,}749\cdot 10^{-5})\transpose$ und $\statevec{z}^{(2)} = (0{,}913913;\; 0{,}053048)\transpose$ mit Restnorm $\norm{\statevec{G}(\statevec{z}^{(2)})}_2 = 1{,}056\cdot 10^{-7}$ --- eine Reduktion um sieben Gr\"o{\ss}enordnungen bei einer einzigen Faktorisierung!
 \end{enumerate}
 \end{rechenbeispiel}
+
+\bookfigure[0.84]{../../figures/common/fig_LB_03_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-03 (Chemische Reaktionssysteme / ARGESIM~C01): Von der St\"ochiometrie und Zeitskalentrennung in Band~I \"uber steife Jacobimatrizen, \texttt{ESDIRK}/\texttt{Radau}/\texttt{BDF} (\kapref{ch:II_3}) und \texttt{LIQSS}/\texttt{mLIQSS} (\kapref{ch:II_8}) bis zur Verlustratenvariation in Band~III.}{fig:LB_03_map}
 
 \FloatBarrier
 % =============================================================================
@@ -293,7 +294,7 @@ Die implizite Referenzimplementierung von \texttt{esdirk32} inklusive \texttt{\_
 
 Das folgende Python-Skript vergleicht \texttt{esdirk32} (einmal mit analytischer Jacobi-Matrix, einmal mit automatischen zentralen finiten Differenzen) gegen explizites \texttt{rk45} auf einem steifen Folgeregler $\tdot{y} = -1000(y - \cos t) - \sin t$, $y(0) = 0$ (exakte L\"osung $y(t) = \cos t - \mathrm{e}^{-1000 t}$):
 
-\needspace{5\baselineskip}
+\needspace{25\baselineskip}
 \begin{lstlisting}[language=Python,label={lst:II_3_folgeregler},aboveskip=4pt,belowskip=4pt,lineskip=-0.6pt,caption={Steifer Folgeregler: Vergleich von rk45 und esdirk32 (FD vs. analytischer Jacobi).}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem

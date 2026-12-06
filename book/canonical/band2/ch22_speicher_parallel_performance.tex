@@ -409,13 +409,16 @@ Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Ko
 % LEVEL G: Anwendungsleitfaden und Grenzen
 % ------------------------------------------------------------------
 {\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
-\titlespacing*{\section}{0pt}{8pt}{3pt}%
+\titlespacing*{\section}{0pt}{5pt}{2pt}%
 \titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
-\setlength{\parskip}{0.5pt}%
+\setlength{\parskip}{0pt}%
 \section{Anwendungsleitfaden: Performance- und Verifikations-Checkliste}
 \label{sec:II_12_grenzen}
 
-\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0.5pt]
+\begingroup
+\linespread{0.96}\selectfont
+\vspace{-2pt}%
+\begin{enumerate}[nosep,leftmargin=1.8em]
   \item \textbf{Keine Parallelisierung vor Einzelkern-Optimierung:} Ein schlecht vektorisierter AoS-Code auf $8$ Kernen ist oft langsamer als ein sauberer SoA-Code auf $1$ Kern.
   \item \textbf{Worker-Zahl an physische Kerne binden:} \texttt{workers <= physical\_cores} w\"ahlen; SMT nur nach expliziter Gegenmessung freigeben.
   \item \textbf{Zerlegungsrichtung an Speicherordnung anpassen:} Bei zeilenweiser Speicherung (C/C++/NumPy) entlang der \"au{\ss}eren Achse $y$ (Zeilenstreifen) zerlegen; erst bei sehr gro{\ss}en Gittern reduziert eine 2D-Kachelzerlegung das Oberfl\"achen-zu-Volumen-Verh\"altnis weiter.
@@ -423,14 +426,16 @@ Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Ko
   \item \textbf{Verweis auf Band~III:} In den Praktika \texttt{labs/messplanung} und \texttt{labs/revisionspruefung} (\volref[Kap.~III.1]{III}{ch:III_1}, \volref[Abschn.~III.5]{III}{ch:III_5}) werden diese Auswertungen an vollst\"andigen Argesim-Benchmarks angewandt.
 \end{enumerate}
 
+\tcbset{before skip=2pt,after skip=2pt,top=2pt,bottom=2pt,fontupper=\linespread{0.96}\selectfont}%
 \begin{laborbox}[Skalierungs- und Revisionspr\"ufung]
 Alle in \tabref{tab:II_12_m3_scaling} dargestellten Hardware-L\"aufe stammen unmittelbar aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{experiments}/\allowbreak\mbox{perf\_scaling.py}} und \texttt{\mbox{docs}/\allowbreak\mbox{quality}/\allowbreak\mbox{grand\_revision}/\allowbreak\mbox{traceability}/\allowbreak\mbox{data}/\allowbreak\mbox{m3\_perf\_scaling\_study.json}} (Regressionstests in \texttt{\mbox{tests}/\allowbreak\mbox{test\_labs\_contract.py}} [\texttt{ScalingAndTopologyTests}], \texttt{\mbox{tests}/\allowbreak\mbox{test\_parallel\_runtime.py}}, \texttt{\mbox{tests}/\allowbreak\mbox{test\_performance.py}} und \texttt{\mbox{tests}/\allowbreak\mbox{test\_verif\_calendars\_pdes.py}}). Die Praktika \texttt{\mbox{labs}/\allowbreak\mbox{messplanung}} und \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}} (\volref[Kap.~III.1]{III}{ch:III_1}, \volref[Abschn.~III.5]{III}{ch:III_5}) dienen zur eigenst\"andigen Wiederholung dieser Strong-/Weak-Scaling- und AoS/SoA-Protokolle; negative Speedups und Cacheline-False-Sharing demonstriert kompakt \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me11\_negative\_speedups\_false\_sharing}/}.
 \end{laborbox}
+\endgroup
 
 % ------------------------------------------------------------------
 % LEVEL H: Fehlerquelle, Verstaendnisfragen, Zusammenfassung und Uebungen
 % ------------------------------------------------------------------
-\needspace{12\baselineskip}
+\needspace{8\baselineskip}
 \begin{fehlerquelle}[Fehlschl\"usse durch Python-Threads, fehlende Affinit\"at und Pr\"afix-Extrapolation]
 \label{fq:II_12_scaling_pitfalls}
 Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisch:
