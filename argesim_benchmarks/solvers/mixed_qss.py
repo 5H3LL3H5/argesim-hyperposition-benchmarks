@@ -486,7 +486,6 @@ def _advance_qss_partition(
                 q_minus[index],
                 local_quanta[index],
                 remaining,
-                root_tolerance,
             )
             inputs = _input_coefficients(
                 index, q, rhs_coefficients, matrix, 2

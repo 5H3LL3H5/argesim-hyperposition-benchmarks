@@ -195,8 +195,15 @@ def _boundary_time(
     reference: Sequence[float],
     quantum: float,
     remaining: float,
-    tolerance: float,
+    tolerance: float = 0.0,
 ) -> float:
+    """Find the first band contact, using float-resolution isolation by default.
+
+    The simultaneous-event window is not a root-error budget: stopping
+    bisection at that width can leave a true shared contact outside the
+    spatial roundoff gate. Refine to a numerical zero or adjacent floats
+    instead of widening the gate and projecting distinct events early.
+    """
     error = [
         state[power] - (reference[power] if power < len(reference) else 0.0)
         for power in range(len(state))
@@ -290,11 +297,8 @@ def _qss_high_order(
         if events >= event_limit:
             raise IntegrationError(f"{method} exceeded max_events")
         remaining = problem.t_bound - time
-        root_tolerance = tolerance * max(1.0, abs(time))
         crossings = [
-            _boundary_time(
-                x[index], q[index], quanta[index], remaining, root_tolerance
-            )
+            _boundary_time(x[index], q[index], quanta[index], remaining)
             for index in range(problem.dimension)
         ]
         elapsed = min(crossings)
@@ -1090,7 +1094,6 @@ def _liqss_family(
                 q_minus[index],
                 quanta[index],
                 remaining,
-                root_tolerance,
             )
             inputs = _input_coefficients(
                 index, q, rhs_coefficients, matrix, order
@@ -1304,7 +1307,6 @@ def _generalised_liqss_family(
         if events >= event_limit:
             raise IntegrationError(f"{method} exceeded max_events")
         remaining = problem.t_bound - time
-        root_tolerance = tolerance * max(1.0, abs(time))
         crossings: list[float] = []
         is_guard: list[bool] = []
         for index in range(problem.dimension):
@@ -1315,7 +1317,6 @@ def _generalised_liqss_family(
                 q[index],
                 guard_multiplier * quanta[index],
                 remaining,
-                root_tolerance,
             )
             crossings.append(min(scheduled, guard))
             is_guard.append(guard < scheduled)

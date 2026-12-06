@@ -8,15 +8,22 @@
     "threshold_mib": 700,
     "pause_triggered": true,
     "observed_mem_available_mib_at_pause": 393,
-    "deferred_heavy_step": "Item (1): matplotlib generation of 3 ME08 Band II ch17 plots (Plot A verified, Plot B/C deferred below 700 MiB) + ch17 integration + figure_registry_band2_v11.csv / figure_registry_v11.json update",
-    "draft_generator_parked_outside_git": "/home/lstenzel/.cache/argesim-tmp/b992c7f5-4a8b-4222-8eae-148b47762895/me08_plot_generator_draft.py"
+    "resolution": "Plot generation, C1 integration and testing moved to Cloud; no laptop workload added."
+  },
+  "cloud_handoff_commit_sha": "b47c10c2bf59510984a7f5c351ada631e46da66f",
+  "me08_figures": {
+    "generator_commit_sha": "335fe2823b097e152c1d4eb9ddd4cc59e8d0749d",
+    "asset_commit_sha": "4c434357ab2fec15d32ca8843678ef8a3a4ce6a0",
+    "manifest_path": "book/figures/band2/me08_v11_plot_manifest.json",
+    "manifest_sha256": "9c95a3c56f136d08f3edb4705b5bcd70aee278e2c45d265a044161e64cc9771e",
+    "figure_ids": ["fig_II_07c_me08_event_scaling_v11", "fig_II_07d_me08_endpoint_errors_v11", "fig_II_07e_me08_qss2_residual_v11"],
+    "status": "three_vector_pairs_registered_and_reproduced_in_plot_shard; final_review_pending"
   },
   "cloud_pdf_and_lettahead_readiness": {
     "ready": false,
     "blocking_reasons": [
-      "Item (1) 3 reproducible ME08 plots and their integration into book/canonical/band2/ch17_qss_hoeherer_ordnung.tex are deferred due to MemAvailable < 700 MiB guardrail.",
-      "Local gh CLI reports not logged into GitHub hosts (gh auth status unauthenticated) and no letta binary is on PATH in this sandbox.",
-      "Coordinator must reconcile header constraint 'NO push/merge/CI/boardpost/signatures' vs tail 'use clozd pdf and lettahead' (cloud-pdf-validate.yml requires pushing refs/heads/cloud/<name> and dispatching GitHub Actions on origin/main)."
+      "S2-TRUE-TIE-01 was reproduced at b47c10c; the integrated root-resolution correction awaits an exact-revision independent retest.",
+      "Final independent review and a successful immutable Band II build and direct page audit are still pending."
     ]
   },
   "solver_audit_defects": [
@@ -43,7 +50,9 @@
     {
       "id": "S2",
       "severity": "Fatal Functional Bug",
-      "status": "fixed_and_verified",
+      "status": "true_tie_correction_integrated; independent_retest_pending",
+      "follow_up": "Isolate band-contact roots to floating-point resolution without widening the coalescence gate. Covers the exact LIQSS2 tie, a near-distinct control and the unchanged fast false-coalescence test.",
+      "independent_finding": "S2-TRUE-TIE-01: LIQSS2 first contacts of two different polynomials are both at t=1; split samples 0.9999999999997045 and 0.9999999999999997 observed on b47c10c. Board #107 comment 7464608608.",
       "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
       "files": [
         "argesim_benchmarks/solvers/qss.py",
@@ -149,7 +158,8 @@
       ],
       "root_cause": "Fixed-quantum qss1, qss2 (fixed and relative), qss3, qss4, liqss*, and liqss_bdf lacked repeated zero-time clock-stall guards when a component's step is smaller than ulp(t)/2, spinning until max_events instead of raising a clock-advance error.",
       "fix_summary": "Added per-timestamp zero_time_due tracking raising IntegrationError('... quantum cannot advance the clock') if any component fires twice without advancing float64 time (preserving valid single-pass microsteps between distinct components).",
-      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4b_clock_stall_raises_explicit_error_before_max_events"
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4b_clock_stall_raises_explicit_error_before_max_events",
+      "follow_up": "Relative-quantum stall regression verifies the projection with relative quantum 0.25 above fixed floor 0.1."
     },
     {
       "id": "S4c",
@@ -172,11 +182,11 @@
     {
       "id": "C1",
       "severity": "Fatal Functional Bug (Book Math)",
-      "status": "reported_readonly_unmodified",
+      "status": "corrected_in_source; independent_integrated_review_pending",
       "file": "book/canonical/appendices/appE_band2_loesungen.tex",
-      "lines": "163-179",
+      "lines": "163-207",
       "label": "sol:II_8_4",
-      "summary": "sol:II_8_4(a) wrongly calls q quadratic (q'' = 2 q_2) for p=2 eLIQSS2/CheQSS2 (contradicting ex:II_8_4 linear q(t)=q_0+q_1*t, q''=0); sol:II_8_4(b) states 1/4 |x''_0| H_e^2 <= dQ and 1/8 |x''_0| H_Che^2 <= dQ (both off by 2x; exact bounds matching advanced_qss.py:474,489 are 1/8 |x''_0| H_e^2 = dQ and 1/16 |x''_0| H_Che^2 = dQ)."
+      "summary": "Uses affine q for p=2. The quadratic comparison yields dQ = abs(kappa)*H_e^2/8 and dQ = abs(kappa)*H_Che^2/16, matching the order-two equations in advanced_qss.py:540-542,554-557. For a_11=0 and constant forcing, x is affine and no finite curvature horizon applies."
     },
     {
       "id": "C2",
@@ -193,7 +203,7 @@
       "status": "reported_readonly_unmodified",
       "file": "book/canonical/appendices/appA_notation_glossar.tex",
       "lines": "96",
-      "label": "appA:hyshyst",
+      "label": "sec:appA_symbole_band2",
       "summary": "Lists generic hysteresis width \\hyshyst for QSS1--QSS4, whereas qss1..4 use symmetrical +/-dQ bands without separate hysteresis parameter, bqss1 uses 1.01*dQ, and cqss1 has zero hysteresis."
     }
   ],
@@ -208,6 +218,9 @@
         "eq:II_7_me08_restart",
         "eq:II_7_me08_scaling",
         "tab:II_7_me08_sweep",
+        "fig:II_07c_me08_event_scaling_v11",
+        "fig:II_07d_me08_endpoint_errors_v11",
+        "fig:II_07e_me08_qss2_residual_v11",
         "sec:II_7_wurzeln"
       ],
       "math_claims": "Consistent scalar restart b_0=x_k, b_j=(-a/j)b_{j-1}; global O(dQ) upper bound |e(t)| <= dQ(1-exp(-at)) for p=1,2,3; asymptotic event scaling N*dQ^(1/p) -> p(1-exp(-aT/p))/(p!)^(1/p); stale-derivative QSS2/QSS3 negative controls; general coupled QSS validity boundary; Vieta & Sturm root isolation.",
@@ -226,7 +239,7 @@
         "tests/test_qss_high_order_contacts.py",
         "tests/test_qss_audit_regressions.py"
       ],
-      "audit_status": "derivation_table_and_solvers_verified; 3_me08_plots_pending_ram_guardrail"
+      "audit_status": "derivation_table_and_three_plot_pairs_integrated; direct_pdf_review_pending"
     },
     {
       "chapter_file": "book/canonical/band2/ch18_liqss_stiff_qss.tex",
@@ -294,7 +307,7 @@
     },
     {
       "chapter_file": "book/canonical/appendices/appE_band2_loesungen.tex",
-      "scope": "readonly_audit_20",
+      "scope": "v11_1_c1_target; other_solutions_read_only",
       "key_labels": [
         "sol:II_7_1",
         "sol:II_7_2",
@@ -307,7 +320,7 @@
         "sol:II_9_1",
         "sol:II_10_3"
       ],
-      "math_claims": "Worked solutions for ch17-ch20 exercises; sol:II_7_1..4, sol:II_8_1..3, sol:II_9_1..2, sol:II_10_1..4 verified consistent; sol:II_8_4 contains confirmed math defect C1.",
+      "math_claims": "Worked solutions for ch17-ch20 exercises. The C1 update to sol:II_8_4 distinguishes the affine constant-forcing case from the quadratic comparison and derives the two exact coefficients.",
       "code_refs": [
         "argesim_benchmarks/solvers/qss.py",
         "argesim_benchmarks/solvers/advanced_qss.py",
@@ -318,7 +331,7 @@
         "tests/test_advanced_qss.py",
         "tests/test_qss_pdes_calendar.py"
       ],
-      "audit_status": "confirmed_math_defect_C1_readonly_reported"
+      "audit_status": "c1_corrected_in_source; independent_integrated_review_pending"
     },
     {
       "chapter_file": "book/canonical/appendices/appC_beweise_vertraege.tex",
@@ -391,7 +404,7 @@
       "chapter_file": "book/canonical/band1/00_frontmatter.tex",
       "scope": "readonly_audit_20",
       "key_labels": [
-        "band1:frontmatter"
+        "sec:band1_vorwort"
       ],
       "math_claims": "Band I overview referencing Band II QSS/DEVS/PDES.",
       "code_refs": [],
@@ -428,7 +441,7 @@
       "chapter_file": "book/canonical/band2/00_frontmatter.tex",
       "scope": "readonly_audit_20",
       "key_labels": [
-        "band2:frontmatter"
+        "sec:band2_vorwort"
       ],
       "math_claims": "Band II overview and chapter roadmap (ch16-ch20).",
       "code_refs": [],
@@ -465,7 +478,7 @@
       "chapter_file": "book/canonical/band3/00_frontmatter.tex",
       "scope": "readonly_audit_20",
       "key_labels": [
-        "band3:frontmatter"
+        "sec:band3_vorwort"
       ],
       "math_claims": "Band III overview and historical mLIQSS cache-fix note.",
       "code_refs": [
@@ -552,7 +565,7 @@
     "qss_and_me08_pytest": {
       "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 -m pytest -o cache_dir=$TMP/pytest_cache -q tests/test_qss_audit_regressions.py tests/test_me08_qss_invariants.py tests/test_qss_solver.py tests/test_advanced_qss.py tests/test_backward_and_log_qss.py tests/test_mixed_qss.py tests/test_qss_devs_trace.py tests/test_qss_calendar_regressions.py tests/test_qss_high_order_contacts.py tests/test_qss_pdes_calendar.py",
       "result": "74 passed, 136 subtests passed in 3.60s",
-      "tdd_pre_fix_failure_count": "31 failed (all 6 defect classes S1/S2/S3/S4a/S4b/S4c reproduced failing before fixes)"
+      "tdd_pre_fix_failure_count": "Original report: 31 failed. Independent Cloud replay: 32 failed, 2 passed, 3 subtests passed; all six defect classes reproduced."
     },
     "ruff": {
       "command": "ruff check argesim_benchmarks/solvers/qss.py argesim_benchmarks/solvers/advanced_qss.py argesim_benchmarks/solvers/mixed_qss.py argesim_benchmarks/qss_pdes_calendar.py tests/test_qss_audit_regressions.py",

@@ -171,6 +171,36 @@ class QssAuditRegressionTests(unittest.TestCase):
         )
         self.assertLess(abs(rb_p.final_state[1] - rb_s.final_state[0]), 1.0e-6)
 
+    def test_s2_liqss2_distinct_polynomials_share_first_contact(self) -> None:
+        problem = InitialValueProblem(
+            lambda _t, y: (-y[0], -0.5 * y[1]),
+            0.0,
+            (2.0, 1.5),
+            1.1,
+            autonomous=True,
+        )
+
+        # The initial errors t**2 - t/2 and 3*t**2/16 - t/16 first reach
+        # their respective bands (1/2, 1/8) on the positive side at t=1.
+        # Increasing only the second band separates the hits by ~5.5e-13,
+        # still within the default time gate but outside spatial roundoff.
+        for offset in (0.0, 2.0**-43):
+            with self.subTest(second_band_offset=offset):
+                result = liqss2(
+                    problem,
+                    (0.5, 0.125 + offset),
+                    jacobian=lambda _t, _y: ((-1.0, 0.0), (0.0, -0.5)),
+                    derivative_step=0.0625,
+                )
+                event_times = result.times[1:-1]
+                self.assertEqual(len(event_times), 1 if offset == 0.0 else 2)
+                self.assertEqual(result.stats.accepted_steps, 2)
+                self.assertAlmostEqual(event_times[0], 1.0, delta=1.0e-12)
+                if offset:
+                    delay = event_times[1] - event_times[0]
+                    self.assertLess(1.0e-13, delay)
+                    self.assertLess(delay, 1.0e-12)
+
     def test_s3_cheqss1_shape_time_matches_difference_coefficients_contract(self) -> None:
         dq = 0.01
         shape_che, hor_che = _generalised_segment_times("chebyshev", 1, -1.0, 100.0)
@@ -286,9 +316,39 @@ class QssAuditRegressionTests(unittest.TestCase):
                 with self.assertRaisesRegex(IntegrationError, "cannot advance"):
                     solver(problem, (0.1, 0.1), jacobian=jac, max_events=50)
 
-        with self.subTest(solver="qss2-relative"):
-            with self.assertRaisesRegex(IntegrationError, "cannot advance"):
-                qss2(problem, (0.1, 0.1), relative_quantum=(0.0, 1.0e-6), max_events=50)
+    def test_s4b_qss2_clock_stall_with_active_relative_quantum(self) -> None:
+        stalled_samples: list[tuple[float, float]] = []
+
+        def observe(
+            previous_time: float,
+            _previous_state: tuple[float, ...],
+            time: float,
+            state: tuple[float, ...],
+        ) -> bool:
+            if time == previous_time:
+                stalled_samples.append((time, state[1]))
+            return False
+
+        # y1 stays at 0.5 until y0's first event switches its RHS on. Its
+        # latched band is 0.5 * abs(0.5) = 0.25 > 0.1, so the first y1 update
+        # projects to 0.75 at the same clock time. A repeated stall must raise.
+        problem = InitialValueProblem(
+            lambda _t, y: (
+                -y[0],
+                0.0 if y[0] > 0.85 else 1.0e20 * (1.0 - y[1]),
+            ),
+            0.0,
+            (1.0, 0.5),
+            2.0,
+            autonomous=True,
+            _stop_after_step=observe,
+        )
+        with self.assertRaisesRegex(IntegrationError, "cannot advance"):
+            qss2(problem, (0.1, 0.1), relative_quantum=(0.0, 0.5), max_events=50)
+        self.assertEqual(len(stalled_samples), 1)
+        time, state = stalled_samples[0]
+        self.assertGreater(time, 0.1)
+        self.assertEqual(state, 0.75)
 
     def test_s4c_pdes_calendar_rejects_boolean_arguments(self) -> None:
         with self.assertRaises(TypeError):
