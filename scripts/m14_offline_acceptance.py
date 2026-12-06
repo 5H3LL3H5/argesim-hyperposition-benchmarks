@@ -664,7 +664,10 @@ def offline_runner(repo, base, dependencies, timeout):
             raise Blocked("Linux unshare and preinstalled python3 are required")
         if not Path("/proc/self/ns/net").exists():
             raise Blocked("Network namespace identity is unavailable")
-        command = [unshare, "--net", "--pid", "--fork", "--kill-child", "--", python, "-I", "-B"]
+        ns_flags = ["--net", "--pid", "--fork", "--kill-child"]
+        if getattr(os, "geteuid", lambda: 0)() != 0:
+            ns_flags = ["--user", "--map-root-user", *ns_flags]
+        command = [unshare, *ns_flags, "--", python, "-I", "-B"]
         payload, evidence = run_child(command + ["-c", PROBE_SCRIPT, *dependencies], repo, cwd, timeout)
         if (not payload or evidence["returncode"] != 0 or payload.get("pid") != 1
                 or type(payload.get("network_namespace")) is not int
