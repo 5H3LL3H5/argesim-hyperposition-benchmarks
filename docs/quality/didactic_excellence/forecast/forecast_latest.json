@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-06T08:02:01Z",
-  "git_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+  "generated_utc": "2026-12-06T08:45:11Z",
+  "git_commit": "4034bfe5ac636839f2ba61ce0f66451be67b9f40",
   "dag_summary": {
     "status": "pass",
     "work_package_count": 31,
@@ -53,32 +53,23 @@
     ]
   },
   "resource_constrained_schedule": {
-    "effective_state": "ORANGE",
+    "effective_state": "RED",
     "limits": {
-      "max_workers": 1,
-      "max_light_tasks": 1,
+      "max_workers": 0,
+      "max_light_tasks": 0,
       "max_heavy_tasks": 0
     },
-    "schedule_feasible": true,
-    "schedule_status": "feasible",
+    "schedule_feasible": false,
+    "schedule_status": "impossible_under_red_state",
     "heavy_gate_blocked": false,
-    "waves": [
-      {
-        "wave": 1,
-        "admitted_work_packages": [
-          "WP-INFRA-ACP-01"
-        ],
-        "deferred_heavy_work_packages": [],
-        "status": "scheduled"
-      }
-    ]
+    "waves": []
   },
   "empirical_calibrations": {
     "events_analyzed": 42,
-    "observed_active_total_seconds": 41215.0,
-    "observed_wait_queue_total_seconds": 1818.0,
-    "mean_observed_active_seconds": 1248.94,
-    "mean_observed_wait_seconds": 46.62,
+    "observed_active_total_seconds": 41238.0,
+    "observed_wait_queue_total_seconds": 1795.0,
+    "mean_observed_active_seconds": 1249.64,
+    "mean_observed_wait_seconds": 46.03,
     "per_event": [
       {
         "event_id": "ACT-M8-001",
@@ -203,15 +194,15 @@
         "event_id": "ACT-M9-005",
         "work_package": "WP-M9-04 (W07 repair)",
         "status": "awaiting_reverification",
-        "observed_active_seconds": 487.0,
-        "observed_wait_or_queue_seconds": 3.0
+        "observed_active_seconds": 507.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M9-006",
         "work_package": "WP-M9-05-CTRL",
         "status": "completed",
-        "observed_active_seconds": 663.0,
-        "observed_wait_or_queue_seconds": 20.0
+        "observed_active_seconds": 666.0,
+        "observed_wait_or_queue_seconds": 0.0
       },
       {
         "event_id": "ACT-M10-001",

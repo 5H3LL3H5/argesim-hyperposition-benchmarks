@@ -37,18 +37,18 @@
     "wp_m13_02_fixes": "8ef9038",
     "wp_m13_02_sync": "ca4af1f",
     "wp_m13_03_v11f_freeze": "4741c21",
-    "wp_m14_01_02_source_verified": "1513d4e"
+    "wp_m14_01_02_source_verified": "4034bfe"
   },
-  "last_updated_utc": "2026-12-06T08:02:01Z",
+  "last_updated_utc": "2026-12-06T08:45:10Z",
   "current_milestone": "INFRA",
   "next_executable_task": "WP-INFRA-ACP-01",
   "resource_controller_snapshot": {
-    "timestamp_utc": "2026-12-06T08:02:01Z",
-    "effective_state": "ORANGE",
-    "raw_state": "ORANGE",
+    "timestamp_utc": "2026-12-06T08:45:10Z",
+    "effective_state": "RED",
+    "raw_state": "RED",
     "limits": {
-      "max_workers": 1,
-      "max_light_tasks": 1,
+      "max_workers": 0,
+      "max_light_tasks": 0,
       "max_heavy_tasks": 0
     },
     "active_counts": {
@@ -60,15 +60,15 @@
     "safer_state_elapsed_seconds": 0.0,
     "state_path": "/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json",
     "sample": {
-      "timestamp_utc": "2026-12-06T08:02:01Z",
+      "timestamp_utc": "2026-12-06T08:45:10Z",
       "mem_total_kib": 7992052,
-      "mem_free_kib": 189344,
-      "mem_available_kib": 1040584,
-      "mem_available_gib": 0.9924,
-      "mem_free_gib": 0.1806,
+      "mem_free_kib": 133344,
+      "mem_available_kib": 755120,
+      "mem_available_gib": 0.7201,
+      "mem_free_gib": 0.1272,
       "swap_total_kib": 1000444,
-      "swap_free_kib": 196,
-      "swap_used_gib": 0.9539,
+      "swap_free_kib": 84,
+      "swap_used_gib": 0.954,
       "swap_total_gib": 0.9541,
       "cpu": {
         "logical_cpus": 4,
@@ -77,24 +77,24 @@
       "pressure": {
         "memory": {
           "some": {
-            "avg10": 0.02,
-            "avg60": 0.09,
-            "avg300": 0.26,
-            "total": 7907872025.0
+            "avg10": 0.0,
+            "avg60": 0.14,
+            "avg300": 0.11,
+            "total": 7911128928.0
           },
           "full": {
-            "avg10": 0.02,
-            "avg60": 0.08,
-            "avg300": 0.24,
-            "total": 7430369581.0
+            "avg10": 0.0,
+            "avg60": 0.14,
+            "avg300": 0.11,
+            "total": 7433556039.0
           }
         },
         "cpu": {
           "some": {
-            "avg10": 0.55,
-            "avg60": 0.48,
-            "avg300": 0.25,
-            "total": 8662328288.0
+            "avg10": 0.06,
+            "avg60": 0.26,
+            "avg300": 0.22,
+            "total": 8675609834.0
           },
           "full": {
             "avg10": 0.0,
@@ -105,27 +105,27 @@
         },
         "io": {
           "some": {
-            "avg10": 7.6,
-            "avg60": 9.08,
-            "avg300": 7.28,
-            "total": 25445819211.0
+            "avg10": 3.06,
+            "avg60": 9.88,
+            "avg300": 6.83,
+            "total": 25540080527.0
           },
           "full": {
-            "avg10": 7.11,
-            "avg60": 8.68,
-            "avg300": 6.94,
-            "total": 20838336955.0
+            "avg10": 2.99,
+            "avg60": 9.45,
+            "avg300": 6.52,
+            "total": 20928557730.0
           }
         }
       },
       "vmstat": {
-        "pswpin": 261252,
-        "pswpout": 578553,
+        "pswpin": 261294,
+        "pswpout": 578617,
         "oom_kill": 4,
-        "pswpin_delta": 0,
+        "pswpin_delta": 2,
         "pswpout_delta": 0,
         "oom_kill_delta": 0,
-        "pswpin_per_s": 0.0,
+        "pswpin_per_s": 0.4,
         "pswpout_per_s": 0.0,
         "interval_s": 5.0
       },
@@ -151,12 +151,12 @@
         "writable": true,
         "min_avail_gib": 1.0,
         "total_bytes": 981813280768,
-        "used_bytes": 760681910272,
-        "avail_bytes": 171182505984,
+        "used_bytes": 760805392384,
+        "avail_bytes": 171059023872,
         "total_gib": 914.3849,
-        "used_gib": 708.4402,
-        "avail_gib": 159.4261,
-        "used_pct": 77.48,
+        "used_gib": 708.5552,
+        "avail_gib": 159.3111,
+        "used_pct": 77.49,
         "ok": true,
         "errors": []
       },
@@ -167,24 +167,23 @@
       }
     },
     "evaluation": {
-      "state": "ORANGE",
+      "state": "RED",
       "limits": {
-        "max_workers": 1,
-        "max_light_tasks": 1,
+        "max_workers": 0,
+        "max_light_tasks": 0,
         "max_heavy_tasks": 0
       },
       "component_states": {
-        "memory": "ORANGE",
+        "memory": "RED",
         "psi_memory": "GREEN",
-        "psi_io": "YELLOW",
+        "psi_io": "GREEN",
         "psi_cpu": "GREEN",
         "swap_thrashing": "GREEN",
         "oom": "GREEN",
         "tmpdir": "GREEN"
       },
       "reasons": [
-        "mem_available_gib=0.992 in [0.75, 1.5)",
-        "psi.io elevated (full avg10=7.11, some avg60=9.08)"
+        "mem_available_gib=0.720 < 0.75"
       ]
     }
   },
@@ -1013,7 +1012,7 @@
           "status": "completed",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+          "commit": "4034bfe5ac636839f2ba61ce0f66451be67b9f40",
           "implementation_status": "completed",
           "local_verification_status": "verified",
           "release_ready_status": true,
@@ -1023,7 +1022,7 @@
           "status": "completed",
           "prerequisites_satisfied": true,
           "unlocked": true,
-          "commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+          "commit": "4034bfe5ac636839f2ba61ce0f66451be67b9f40",
           "implementation_status": "completed",
           "local_verification_status": "verified",
           "release_ready_status": true,
@@ -1244,7 +1243,7 @@
       "release_ready_status": true
     }
   ],
-  "last_reconciled_commit": "1513d4e5db39fc0ff81df373f7f690df0a948561",
+  "last_reconciled_commit": "4034bfe5ac636839f2ba61ce0f66451be67b9f40",
   "systemic_remediations": {
     "WP-M10-00-SYS": {
       "status": "verified",
