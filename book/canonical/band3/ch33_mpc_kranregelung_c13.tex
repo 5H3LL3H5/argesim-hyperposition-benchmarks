@@ -176,6 +176,7 @@ Teilbild~B dokumentiert ein gravierendes negatives Resultat ungesicherter Surrog
 
 \bookfigure[0.84]{../../figures/common/fig_LB_05_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-05 (Kran mit pendelnder Last / ARGESIM~C13): Von der Euler--Lagrange-Herleitung, Linearisierung und Seil-DAE in Band~I \"uber zustandslose 5D-Vertr\"age, ZOH-Ereignisse und QSS-Pr\"ufung in Band~II bis zur PBH-Beobachtbarkeit (\kapref{ch:III_10}) und Offset-free MPC (\kapref{ch:III_11}).}{fig:LB_05_map}
 
+\FloatBarrier
 % =============================================================================
 \section{Vollst\"andig durchgerechnetes Handbeispiel}
 \label{sec:III_11_handrechnung}
@@ -333,8 +334,9 @@ Offset-free MPC vereint Zustandssch\"atzung, St\"orgr\"o{\ss}enbeobachtung und b
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,parsep=0pt]
   \item Warum reicht bei konstanter St\"orkraft $f_d = -40\,\unit{N}$ ein Integrator in der Zustandsr\"uckf\"uhrung bzw.\ das erweiterte St\"ormodell~\eqref{eq:III_11_augmented}, nicht aber ein reiner Standard-MPC?
+  \needspace{4\baselineskip}
   \item Warum bleibt in Szenario~2 von C13 der station\"are Pendelwinkel $\swayalpha_{\mathrm{ss}} \approx -0{,}04077\,\unit{rad}$ selbst beim idealen Offset-free MPC von null verschieden, obwohl $\cartx \to 3{,}0\,\unit{m}$?
   \item Welchen konkreten Zweck erf\"ullt die DARE-Matrix $\pterm$ am Horizontende von~\eqref{eq:III_11_mpc_qp}?
   \item Wann greift die Schwelle~\eqref{eq:III_11_surrogate_guard} im Surrogat-MPC, und warum muss auch der R\"uckfallschritt den Ratenbegrenzer $\Delta\ctrlu_{\max}$ einhalten?

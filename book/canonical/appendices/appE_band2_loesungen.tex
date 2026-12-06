@@ -226,7 +226,8 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     \item Sp\"arlicher \texttt{IndexedHeapCalendar}: Ein \texttt{pop} + $5$ \texttt{reschedule}-Aufrufe im globalen Heap der Gr\"o{\ss}e $10\,000$: $6 \cdot \log_2(10\,000) \approx 6 \cdot 13{,}3 \approx 80$ Baumschritte pro Ereignis.
     \item Zweistufige Partitionierung ($P = 100$ Teilgebiete mit je $m = 100$ Knoten): F\"ur die lokalen Nachbarn ($5 \cdot 5/6 \approx 4{,}17$ Updates) kostet das innere Heap-Update $\log_2(100) \approx 6{,}64$, und nur in $20\,\%$ davon (ca.\ $0{,}83$-mal) muss der globale $P$-Heap ($\log_2(100) \approx 6{,}64$) ber\"uhrt werden. Das spart ca.\ $40\,\%$ der Baumschritte und h\"alt $99\,\%$ der Updates lokal im L1-Cache einer Partition.
   \end{enumerate}
-  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide Hierarchiestufen (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
+  \needspace{4\baselineskip}
+  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide \mbox{Hierarchiestufen} (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
 \end{enumerate}
 
 % ==========================================================================
@@ -249,11 +250,11 @@ Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookah
   \item Gilt $\lookahead_{01} = \lookahead_{10} = 0$, verharren beide Kan\"ale dauerhaft bei $C_{01} = C_{10} = 0$: Der Ring bildet einen echten Null-Lookahead-Zyklus und ger\"at in einen \textbf{Deadlock}.
 \end{enumerate}
 
+\needspace{4\baselineskip}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_2}}
 \label{sol:II_10_2}
 \begin{enumerate}[label=\alph*)]
   \item Beim Eintreffen des Stragglers $\tau = 60 < \LVT_1 = 90$ rollt LP~1 alle verarbeiteten Ereignisse mit Zeitstempel $> 60$ zur\"uck --- also insbesondere die beiden Ereignisse bei $t = 65$ und $t = 85$ --- und stellt den Zustand auf den j\"ungsten Checkpoint mit $t_{\mathrm{cp}} \le 60$ wieder her ($\LVT_1 \gets 60$). Unter \emph{Aggressive Cancellation} sendet LP~1 sofort f\"ur jede im Intervall $(60, 90]$ versandte Nachricht aus der Output-Queue eine Anti-Nachricht: $\overline{m}_a$ (an LP~2, Zeit $80$) und $\overline{m}_b$ (an LP~0, Zeit $95$).
-  \needspace{4\baselineskip}
   \item \emph{Reaktion:}
   \begin{itemize}
     \item LP~2 findet $m_a$ noch unverarbeitet in \texttt{unprocessed}: Beide vernichten sich direkt (\emph{Annihilation in Queue}), \textbf{kein Rollback auf LP~2} ($\LVT_2 = 75$ bleibt).
