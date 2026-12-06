@@ -3,10 +3,10 @@
   "generated_utc": "2026-12-05T05:19:00Z",
   "work_package": "WP-M13-02-INT",
   "counts": {
-    "total_figures": 98,
+    "total_figures": 101,
     "band0_learning_maps": 9,
     "v10_regenerated": 35,
-    "v11_new": 54
+    "v11_new": 57
   },
   "figures": [
     {
@@ -944,6 +944,48 @@
       "related_example": "bsp:II_7_hand; bsp:II_7_coupled_qss1_calendar",
       "book_location": "Band II, Kap. II.7 (ch17_qss_hoeherer_ordnung.tex)",
       "author": "Visual Engineering Team (WP-M11-03)",
+      "independent_reviewer": "pending_w05_w08",
+      "verification_result": "pending"
+    },
+    {
+      "figure_id": "fig_II_07c_me08_event_scaling_v11",
+      "figure_type": "Method-comparison illustrations",
+      "concept": "Scalar ME08 internal event counts and coarse-to-fine exponents for QSS1, QSS2, and QSS3",
+      "didactic_purpose": "Compare measured exponents to 1/p and show why matching counts do not validate a restart or demonstrate speedup.",
+      "source_code": "book/figures/band2/generate_me08_v11_figures.py",
+      "data_provenance": "book/figures/band2/me08_v11_plot_manifest.json (corrected ME08 sweep and invalid historical comparator at 3420472)",
+      "related_equation": "eq:II_7_me08_restart; eq:II_7_me08_scaling",
+      "related_example": "tab:II_7_me08_sweep",
+      "book_location": "Band II, Kap. II.7 (ch17_qss_hoeherer_ordnung.tex; subsec:II_7_me08_neustart)",
+      "author": "Letta Cloud (CLOUD-TASK-04)",
+      "independent_reviewer": "pending_w05_w08",
+      "verification_result": "pending"
+    },
+    {
+      "figure_id": "fig_II_07d_me08_endpoint_errors_v11",
+      "figure_type": "Error visualizations",
+      "concept": "Scalar ME08 absolute end errors and upper bound; invalid historical QSS3 comparator",
+      "didactic_purpose": "Distinguish an upper bound from exact proportionality, and a fortuitously small end error from evidence of correctness.",
+      "source_code": "book/figures/band2/generate_me08_v11_figures.py",
+      "data_provenance": "book/figures/band2/me08_v11_plot_manifest.json (corrected ME08 sweep, invalid historical comparator at 3420472, analytical bound)",
+      "related_equation": "eq:II_7_err_scalar; eq:II_7_me08_restart",
+      "related_example": "tab:II_7_me08_sweep",
+      "book_location": "Band II, Kap. II.7 (ch17_qss_hoeherer_ordnung.tex; subsec:II_7_me08_neustart)",
+      "author": "Letta Cloud (CLOUD-TASK-04)",
+      "independent_reviewer": "pending_w05_w08",
+      "verification_result": "pending"
+    },
+    {
+      "figure_id": "fig_II_07e_me08_qss2_residual_v11",
+      "figure_type": "Error visualizations",
+      "concept": "QSS2 second-segment normalized defect at each scheduled event, consistent and historical invalid restarts",
+      "didactic_purpose": "Show directly that stale derivatives leave a linear term and the scheduled event misses the threshold.",
+      "source_code": "book/figures/band2/generate_me08_v11_figures.py",
+      "data_provenance": "book/figures/band2/me08_v11_plot_manifest.json (ME08 QSS2 segment trace and reconstruction of invalid historical second segment at 3420472)",
+      "related_equation": "eq:II_7_me08_restart; eq:II_7_qssp_step",
+      "related_example": "subsec:II_7_me08_neustart",
+      "book_location": "Band II, Kap. II.7 (ch17_qss_hoeherer_ordnung.tex; subsec:II_7_me08_neustart)",
+      "author": "Letta Cloud (CLOUD-TASK-04)",
       "independent_reviewer": "pending_w05_w08",
       "verification_result": "pending"
     },
