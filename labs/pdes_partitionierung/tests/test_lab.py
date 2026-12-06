@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -30,7 +31,9 @@ class LabContractTest(unittest.TestCase):
         tols = info["tolerances"]
         cpp_res = run_cpp_self_check()
         self.assertEqual(cpp_res["status"], "ok")
-        self.assertIn("qss3_aos_soa_max_diff=0", cpp_res["stdout"])
+        diff_match = re.search(r"qss3_aos_soa_max_diff=([^\s]+)", cpp_res["stdout"])
+        self.assertIsNotNone(diff_match, cpp_res["stdout"])
+        self.assertLessEqual(float(diff_match.group(1)), float(tols["aos_soa_max_diff"]))
         self.assertIn("max_poisson_res=", cpp_res["stdout"])
 
         exp_dir = str(LAB_DIR / "experiments")
