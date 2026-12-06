@@ -221,9 +221,14 @@ Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlsc
   \item \textbf{Authentizit\"atsl\"ucken historischer Daten:} Bei ARGESIM~C18 (\kapref{ch:III_7}) bleiben die originalen 100-Hz-Rohdaten verschollen; eine Re-Validierung auf Prim\"ardaten bleibt ausdr\"ucklich vorbehalten.
 \end{enumerate}
 
-\vspace{-3pt}
+\begingroup
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+\tcbset{before skip=2pt,after skip=2pt,top=2pt,bottom=2pt}
+\setlength{\parskip}{0pt plus 0.5pt}
+\linespread{0.97}\selectfont
+\vspace{-4pt}
 \begin{fehlerquelle}[Typische Fehlerquellen bei der Methodenauswahl im Gesamtprojekt]
-\setlength{\parskip}{1pt}
+\setlength{\parskip}{0.5pt}
 \begin{enumerate}[nosep]
   \item \textbf{Ranglisten ohne identisches Genauigkeitsbudget:} Ein langsamer, aber fehlerfreier L\"oser wird mit einem ungenauen Schnelll\"auf verglichen, der das physikalische Budget $\Score \le 1$ verletzt.
   \item \textbf{Hardware- und Laufzeitvergessenheit bei SciML:} Wer Trainingszeit und Datenerzeugung unterschl\"agt, verspricht Amortisationen, die bei kleinen oder mittleren Anfragezahlen ($\breakeven = \infty$) nie eintreten.
@@ -231,12 +236,12 @@ Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlsc
 \end{enumerate}
 \end{fehlerquelle}
 
-\vspace{-3pt}
+\vspace{-4pt}
 \begin{merksatz}[Abschlie{\ss}ender Merksatz zum Gesamtwerk]
 Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern ein pr\"ufbarer ingenieurwissenschaftlicher Vertrag zwischen Physik, Mathematik, Algorithmik und Softwarearchitektur. Erst wenn Zielgr\"o{\ss}e, Einheiten, Konvergenzordnung, Erhaltungsgr\"o{\ss}en, Ereignisreihenfolge und Rechenbudget durch unabh\"angige Gegenproben verifiziert sind, entsteht eine belastbare technische Entscheidung.
 \end{merksatz}
 
-\vspace{-3pt}
+\vspace{-4pt}
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[nosep]
   \item Warum kann eine einzige nicht bewertete Timeout-Zeile den scheinbaren Erfolgsanteil einer Vergleichsstudie systematisch verzerren?
@@ -246,17 +251,18 @@ Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern
   \item Welche drei Gegenproben w\"urden Sie als Gutachter verlangen, bevor Sie ein neues SciML-Surrogat f\"ur eine sicherheitskritische Regelstrecke freigeben?}
 \end{enumerate}
 
-\vspace{-3pt}
+\vspace{-4pt}
 \subsection*{Zusammenfassung}
 Mit diesem Kapitel schlie{\ss}t Band~III --- Anwendungen, Vergleichsstudien, Scientific Machine Learning und Regelung --- sowie das dreib\"andige Gesamtwerk. Von den Erhaltungss\"atzen und Einschrittverfahren (Band~I) \"uber die saubere Solverarchitektur, Ereigniskalender, \mbox{QSS}/PDES und Hochleistungsimplementierung (Band~II) bis zu den ARGESIM-Benchmarks, Neural Operators, POD-ROM, Kalman-Sch\"atzern und Offset-free MPC (Band~III) liegt ein durchg\"angig verifizierter, reproduzierbarer Methodenkasten vor.
 
 \vspace{-4pt}
-{\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
-\setlength{\parskip}{0pt plus 0.5pt}
-\setlength{\medskipamount}{0pt plus 0.5pt}
-\setlength{\smallskipamount}{0pt plus 0.5pt}
+\begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
+\setlength{\parskip}{0pt plus 0.3pt}
+\setlength{\medskipamount}{0pt plus 0.3pt}
+\setlength{\smallskipamount}{0pt plus 0.3pt}
 \setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt,partopsep=0pt}
 
+\vspace{-4pt}
 \begin{aufgabe}[Basis]{Leistungsprofile und Gewichtsabh\"angigkeit}
 \label{ex:III_12_1}
 Zwei qualifizierte Solver $S_1$ und $S_2$ ben\"otigen auf zwei Aufgaben folgende normierte Kostenfaktoren gegen\"uber der jeweiligen Bestzeit: $S_1 \to (1{,}0;\, 4{,}0)$, $S_2 \to (2{,}5;\, 1{,}0)$.
@@ -267,7 +273,7 @@ Zwei qualifizierte Solver $S_1$ und $S_2$ ben\"otigen auf zwei Aufgaben folgende
 \loesungsverweis{sol:III_12_1}
 \end{aufgabe}
 
-\vspace{-2pt}
+\vspace{-4pt}
 \begin{aufgabe}[Transfer]{End-to-End-Verfahrenswahl f\"ur drei Industrieprobleme}
 \label{ex:III_12_2}
 Wenden Sie \algref{alg:III_12_protocol} und \abbref{fig:III_12} an und begr\"unden Sie Ihre vollst\"andige Methodenwahl (Diskretisierung, Zeitintegrator bzw.\ Sch\"atzer/Regler/Surrogat, Verifikationsprobe) f\"ur:
@@ -279,15 +285,15 @@ Wenden Sie \algref{alg:III_12_protocol} und \abbref{fig:III_12} an und begr\"und
 \loesungsverweis{sol:III_12_2}
 \end{aufgabe}
 
-\vspace{-2pt}
+\vspace{-4pt}
 \begin{aufgabe}[Forschung]{Entwurf eines Traceability-Audits f\"ur gemischte Solver}
 \label{ex:III_12_3}
 Ein Forschungsteam behauptet, sein neues Surrogatmodell schlage einen C++20-Solver auf einem Fluidproblem um Faktor $50$ bei $0{,}2\,\%$ Fehler. Formulieren Sie einen pr\"ufbaren Audit-Plan mit mindestens f\"unf konkreten Pflichtangaben (Split-Protokoll, Kostenrechnung, Referenz, physikalische Invarianten, OOD-Stresstest), der jede m\"ogliche Sch\"onung der Zahlen aufdeckt.
 \loesungsverweis{sol:III_12_3}
 \end{aufgabe}
 
-\vspace{-2pt}
-\needspace{9\baselineskip}
+\vspace{-4pt}
+\needspace{5\baselineskip}
 \begin{aufgabe}[Forschung]{Kombinierter Nachweisvertrag: Messplanung, Break-Even und OOD-Grenze}
 \label{ex:III_12_4}
 F\"ur eine industrielle Anlagenfamilie stehen ein verifizierter klassischer L\"oser ($C_{\mathrm{Ref}} = 12{,}6\,\unit{ms}$), ein modales Ersatzmodell ($C_{\mathrm{Daten}} + C_{\mathrm{Train}} = 0{,}489\,\unit{s}$, $C_{\mathrm{Inf}} = 0{,}34\,\unit{ms}$) sowie ein parameterkonditionierter \texttt{FNO} ($C_{\mathrm{Vor}} = 7{,}45\,\unit{s}$, $C_{\mathrm{Inf}} = 46{,}8\,\unit{ms}$, OOD-Fehler $65{,}4\,\%$) zur Wahl.
@@ -298,4 +304,5 @@ F\"ur eine industrielle Anlagenfamilie stehen ein verifizierter klassischer L\"o
 \loesungsverweis{sol:III_12_4}
 \end{aufgabe}
 
-\end{uebungsblock}}
+\end{uebungsblock}
+\endgroup

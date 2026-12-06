@@ -492,7 +492,7 @@ Im M3-Referenzlauf (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) betr\"a
 
 Das Projekt trennt klar zwischen dem kompakten Python-Referenzmodell \texttt{cp2\_\allowbreak parallel\_\allowbreak and\_\allowbreak distributed.py} (Verifikation der Massenbilanzen auf $9^2$--$257^2$ Zellen) und dem performanten C++20-Kernel \texttt{cavity\_\allowbreak d2q9.cpp} (AoS/SoA-Layoutvergleich, Pull-Streaming und Zou-He-Randbehandlung, abgesichert durch \texttt{tests/\allowbreak test\_cp2\_\allowbreak accuracy.py}, \texttt{tests/\allowbreak test\_argesim\_\allowbreak cp2.py} sowie \texttt{tests/\allowbreak test\_verif\_\allowbreak calendars\_\allowbreak pdes.py}). Das folgende Python-Skript demonstriert auf einem $9\times 9$-Testgitter direkt die Massenverletzung der \texttt{equilibrium}-Randbedingung im Vergleich zum konservativen Bounce-Back:
 
-\needspace{16\baselineskip}
+\needspace{22\baselineskip}
 \begin{lstlisting}[language=Python, aboveskip=4pt, belowskip=4pt, lineskip=-0.6pt, basicstyle=\ttfamily\small]
 from argesim_benchmarks.models.cp2_parallel_and_distributed import (
     cp2_lbm_initial_state, cp2_lbm_step,

@@ -241,7 +241,8 @@ Betrachten wir eine schnelle R\"uckf\"uhrung $\tdot{x} = 1000\,(0{,}03 - q)\,\un
 
 Das folgende Python-Listing wendet \texttt{mliqss2}, \texttt{cheqss2} und die gemischte Partitionierung \texttt{liqss\_bdf} auf ein gekoppeltes steifes Zweizustandssystem mit explizitem Jacobi-Vertrag an.\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Steife gekoppelte Integration mit \texttt{mliqss2}, \texttt{cheqss2} und \texttt{liqss\_bdf}.}]
+\begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
+\begin{argesimlisting}[language=Python,lineskip=-0.4pt]{Steife gekoppelte Integration mit \texttt{mliqss2}, \texttt{cheqss2} und \texttt{liqss\_bdf}.}
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import cheqss2, liqss_bdf, mliqss2
@@ -265,7 +266,7 @@ for name, res in (
     err = max(abs(a - b) for a, b in zip(res.final_state, exact))
     print(f"{name:10s}: steps={res.stats.accepted_steps:3d}, "
           f"rhs={res.stats.rhs_evaluations:4d}, max_err={err:.3e}")
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}
