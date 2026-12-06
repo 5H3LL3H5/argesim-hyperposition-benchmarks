@@ -311,7 +311,7 @@ Ein C++-D2Q9-Solver aktualisiere ein $257 \times 257$-Gitter \"uber $350\,000$ Z
 
 Das Modul \texttt{argesim\_\allowbreak benchmarks/\allowbreak parallel.py} kapselt Hardware-Erkennung (\texttt{detect\_\allowbreak host\_\allowbreak topology}), deterministische Auftragsabwicklung (\texttt{Ordered\allowbreak Executor}) und die Auswertung von Strong- sowie Weak-Scaling (\texttt{compute\_\allowbreak scaling\_\allowbreak metrics}). Damit stehen dieselben Metriken unmittelbar in eigenen Messskripten bereit:
 
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\small]
+\begin{lstlisting}[language=Python, aboveskip=4pt, belowskip=4pt, basicstyle=\ttfamily\small]
 from argesim_benchmarks.parallel import (
     OrderedExecutor, compute_scaling_metrics, detect_host_topology,
 )
@@ -340,7 +340,7 @@ Die Datei \texttt{m3\_perf\_scaling\_study.json} dokumentiert reproduzierbare L\
 \centering
 \caption{M3-Skalierungsstudie auf \texttt{i5-3340M} ($N_{\mathrm{phys}}=2$, $N_{\mathrm{log}}=4$, \texttt{m3\_perf\_scaling\_study.json}, Kennzahlen aus voller Messpr\"azision). Fett gedruckte Zeilen zeigen negativen Speedup ($\karpflatt > 1$).}
 \label{tab:II_12_m3_scaling}
-\footnotesize\setlength{\tabcolsep}{4pt}
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.88}%
 \begin{tabularx}{\linewidth}{@{}llrrrrr>{\raggedright\arraybackslash}X@{}}
 \toprule
 Experiment & Backend / Protokoll & $p$ & $T(p)\,[\mathrm{s}]$ & $S(p)$ & $E(p)$ & $\karpflatt(p)$ & Hardware-Regime \\
@@ -377,7 +377,7 @@ Die in \cite{jammer2022cp2,jammer2023cp2mpi,argesim_benchmarks} durchgef\"uhrten
 \centering
 \caption{Legacy-HPC-Messungen f\"ur D2Q9-Kavit\"at ($257^2$, $350\,000$ Schritte in MPI) sowie Gebietszerlegungs- und Architekturvergleich (OpenMP Xeon vs.\ EPYC).}
 \label{tab:II_12_legacy_hpc}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.88}%
 \begin{tabularx}{\linewidth}{@{}lrr@{\hspace{8pt}}rr>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Versuch / Zerlegung & $p$ & Zeit $[\mathrm{s}]$ & Speedup & Effizienz & Kommunikation / Metrik & Deutung \\
@@ -408,10 +408,14 @@ Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Ko
 % ------------------------------------------------------------------
 % LEVEL G: Anwendungsleitfaden und Grenzen
 % ------------------------------------------------------------------
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\section}{0pt}{8pt}{3pt}%
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
+\setlength{\parskip}{0.5pt}%
 \section{Anwendungsleitfaden: Performance- und Verifikations-Checkliste}
 \label{sec:II_12_grenzen}
 
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0.5pt]
   \item \textbf{Keine Parallelisierung vor Einzelkern-Optimierung:} Ein schlecht vektorisierter AoS-Code auf $8$ Kernen ist oft langsamer als ein sauberer SoA-Code auf $1$ Kern.
   \item \textbf{Worker-Zahl an physische Kerne binden:} \texttt{workers <= physical\_cores} w\"ahlen; SMT nur nach expliziter Gegenmessung freigeben.
   \item \textbf{Zerlegungsrichtung an Speicherordnung anpassen:} Bei zeilenweiser Speicherung (C/C++/NumPy) entlang der \"au{\ss}eren Achse $y$ (Zeilenstreifen) zerlegen; erst bei sehr gro{\ss}en Gittern reduziert eine 2D-Kachelzerlegung das Oberfl\"achen-zu-Volumen-Verh\"altnis weiter.
@@ -430,7 +434,7 @@ Alle in \tabref{tab:II_12_m3_scaling} dargestellten Hardware-L\"aufe stammen unm
 \begin{fehlerquelle}[Fehlschl\"usse durch Python-Threads, fehlende Affinit\"at und Pr\"afix-Extrapolation]
 \label{fq:II_12_scaling_pitfalls}
 Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisch:
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item \textbf{GIL- und Oversubscription-Falle:} Feink\"ornige \texttt{ThreadPoolExecutor}-L\"aufe in reinem Python serialisieren am GIL ($S_2 = 0{,}0603$ auf CP1). Wenn die Auftr\"age nativen OpenMP-Code aufrufen, k\"onnen dessen zus\"atzliche Teams konkurrieren; \texttt{OMP\_NUM\_THREADS=1} steuert diese Teams, nicht den Python-Executor.
   \item \textbf{Fehlende Kernbindung und Barriere-Asymmetrie:} L\"aufe ohne CPU-Pinning (oder Container mit \texttt{--oversubscribe --bind-to none}) verdecken Fremdlast auf einzelnen logischen CPUs; schon ein einziger gest\"orter Kern bremst wegen der Taktbarriere alle Arbeiter ($S_4 = 2{,}542 \to 0{,}633$ auf dem EPYC).
   \item \textbf{Unzul\"assige Pr\"afix-Extrapolation:} Kurze $8$-Intervall-Pr\"afixe von QSS3/QSS4 auf der Kavit\"at beschreiben nur den Starttransienten und d\"urfen wegen wachsender Rank-0-Poisson-Nutzlast ($42{,}86 \to 50{,}04\,\mathrm{MB}$ bzw.\ $65{,}37 \to 76{,}38\,\mathrm{MB}$) sowie extremer Randaktivit\"ats-Schiefe nicht linear auf $350\,000$ Schritte hochgerechnet werden.
@@ -438,7 +442,7 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \end{fehlerquelle}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum erzielt SoA gegen\"uber AoS bei gro{\ss}en, speicherbandbreiten-limitierten Gittern und SIMD-Vektorisierung einen deutlichen Vorteil, w\"ahrend beide Layouts auf einem kleinen L2/L3-residenten $65^2$-Gitter nur um $1{,}8\,\%$ auseinanderliegen?
   \item Woran erkennt man anhand von $\karpflatt(p)$ im Vergleich zu einem konstanten Amdahl-$f_s$, ob wachsender Parallelisierungs-Overhead (SMT, Locks, Kommunikation) oder ein echter serieller Anteil dominiert?
   \item Warum zeigen MPI-Zeilenstreifen ($S_8 = 1{,}343$) und MPI-Spaltenstreifen ($S_8 = 0{,}774$) auf demselben $257^2$-Gitter bei exakt $10\,766$ ausgetauschten Populationen pro Schritt und $14$ Rangpaaren entgegengesetzte Speedups?
@@ -449,9 +453,10 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 Dieses Kapitel schlie{\ss}t Band~II mit der Verbindung von Hardware-Realit\"at, Skalierungsgesetzen und systematischer Softwareverifikation ab. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate), wodurch Datenlayout (AoS vs.\ SoA, Zeilen- vs.\ Spaltenstreifen) und Cache-Lokalit\"at st\"arker wirken als rohe FLOP-Zahlen. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt konstante serielle Anteile (Amdahl/\mbox{Gustafson}) sauber von wachsenden Overheads wie Python-GIL-Thrashing ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT-Effizienzverlust, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie globaler Rank-0-Kommunikation in verteilten QSS-L\"osern.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.12]
-\setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}%
-\setlength{\medskipamount}{2pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0.5pt}%
+\setlength{\medskipamount}{0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{AoS vs.\ SoA: Speicheradressen und Strides}
 \label{ex:II_12_1}
@@ -486,11 +491,11 @@ Um einen 1D-W\"armeleitungsl\"oser $\partial_t u = \alpha \partial_{xx} u + q(x,
 \begin{aufgabe}[Forschung]{MPI-Streifenzerlegung, Halo-Kostenmodell und Layout-Synthese}
 \label{ex:II_12_4}
 Ein $N\times N$-D2Q9-Gitter werde einmal in horizontale Zeilenstreifen (je $(N/p) \times N$) und einmal in quadratische 2D-Kacheln (je $(N/\sqrt{p}) \times (N/\sqrt{p})$) zerlegt ($p = m^2$ mit $m \ge 2$, $p \mid N$, nichtperiodische Au{\ss}enr\"ander). Z\"ahlen Sie gesendete Populationen in beiden Richtungen getrennt, ungeordnete Nachbar-Rangpaare aber jeweils nur einmal.
-\begin{enumerate}[itemsep=2pt]
+\begin{enumerate}
   \item[(a)] Wie viele Gitter-Populationen werden pro Zeitschritt insgesamt bidirektional \"uber alle gerichteten Nachbarschaftskanten gesendet (ohne Ecken bzw.\ mit Diagonalecken, jede D2Q9-Population einmal direkt an ihren Zielrang)? Ab welchem $p$ tauscht die 2D-Kachelzerlegung weniger Daten aus als die 1D-Streifenzerlegung?
   \item[(b)] Vergleichen Sie zudem die Nachbaranzahl ($2$ vs.\ bis zu $8$) bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und erkl\"aren Sie anhand von \tabref{tab:II_12_legacy_hpc}, warum Zeilen- und Spaltenstreifen trotz identischen Datenvolumens drastisch verschiedene Speedups zeigen.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_12_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}%

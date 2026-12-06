@@ -398,13 +398,14 @@ Weil sowohl $S_{\text{weak}}(2) = 1{,}126 > 1$ als auch $S_{\text{weak}}(4) = 1{
 
 \phantomsection\label{sol:III_6_3}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_3} (QSS gegen RK45 auf kleiner 1D-Diffusion)}
+{\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}%
 Umrechnung der Gesamtzeiten in Mikrosekunden pro RHS-Aufruf:
 \begin{align*}
   t_{\text{RHS}}(\texttt{rk45}) &= \frac{821\,\mu\text{s}}{19} \approx 43{,}21\,\mu\text{s/RHS}, \\
   t_{\text{RHS}}(\texttt{qss3}) &= \frac{2\,350\,\mu\text{s}}{20} = 117{,}50\,\mu\text{s/RHS}, \\
   t_{\text{RHS}}(\texttt{liqss1}) &= \frac{1\,438\,800\,\mu\text{s}}{62\,896} \approx 22{,}88\,\mu\text{s/RHS}.
 \end{align*}
-Bei \texttt{rk45} aktualisiert jeder Aufruf alle $20$~Knoten vektorisiert in $3$~akzeptierten Schritten. Bei \texttt{qss3} decken bereits die anf\"anglichen kubischen Taylor-Polynome (\texttt{accepted\_steps=0}) das gesamte Intervall $[0;\, 0{,}25]$ beim Quantenbudget $\dq = 10^{-3}$ ab, sodass nur $20$~Initialisierungs-RHS-Auswertungen anfallen; durch den Einrichtungs-, Ereignis-Heap- und Polynomaufbau-Overhead pro Auswertung kostet dies $117{,}5\,\mu\text{s/RHS}$ (rund $2{,}7$-mal mehr \mbox{pro Aufruf als bei \texttt{rk45}).}
+Bei \texttt{rk45} wertet jeder Aufruf alle $20$~Knoten in $3$~akzeptierten Schritten per reiner Python-Tupel-Comprehension gemeinsam als Gesamtvektor aus (dieselbe Tupel-RHS wie beim \texttt{qss3}-Start). Bei \texttt{qss3} (\texttt{\_qss\_high\_order}) initialisiert ein symmetrischer Differenzenstencil in $20$~RHS-Aufrufen kubische Taylor-Polynome, die $[0;\, 0{,}25]$ bei $\dq = 10^{-3}$ vollst\"andig abdecken (\texttt{accepted\_steps=0}), gepr\"uft per zustandsweisem Kubikwurzel-Scan plus \texttt{min} (kein Ereignis-Heap). Der Quotient $117{,}5\,\mu\text{s/RHS}$ ($2\,350\,\mu\text{s}/20$) teilt die gesamte L\"oserlaufzeit durch die RHS-Zahl statt Teilschritt-Overhead zu isolieren; bei \texttt{liqss1} amortisieren $62\,896$~Aufrufe mit wiederholten FD-Jacobi-Auswertungen den Startaufwand auf $22{,}88\,\mu\text{s/RHS}$.\par}
 
 \needspace{11\baselineskip}
 \phantomsection\label{sol:III_6_4}

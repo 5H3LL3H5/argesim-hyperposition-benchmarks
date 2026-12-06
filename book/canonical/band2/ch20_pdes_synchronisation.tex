@@ -14,7 +14,7 @@ In einem Grundwassermodell (ARGESIM~C19R) steigt nahe dem Brunnen die Schadstoff
 \noindent
 Im \kapref{ch:II_9} haben wir gesehen, wie effiziente Ereigniskalender eine einzelne Folge von Zeitstempeln verwalten. Sobald wir ein Simulationsmodell jedoch auf mehrere Rechnerkerne oder verteilte Knoten aufteilen --- die \emph{Parallele und Verteilte Ereignisdiskrete Simulation} (\emph{Parallel and Distributed Discrete-Event Simulation}, PDES \cite{fujimoto1990pdes,fujimoto2000pdes}) --- zerbricht der gemeinsame globale Kalender in viele lokale Uhren.
 
-Jedes Teilgebiet wird von einem \emph{logischen Prozess} (\emph{Logical Process}, LP) verwaltet, der ausschlie{\ss}lich einen disjunkten Teil des Modellzustands, eine lokale virtuelle Zeit ($\LVT_i$) und eigene Eingangskan\"ale besitzt. Nachbar-LPs kommunizieren ausschlie{\ss}lich \"uber zeitgestempelte Ereignisnachrichten. Die zentrale Herausforderung jeder PDES-Engine lautet \emph{kausale \"Aquivalenz}: Die verteilte Ausf\"uhrung muss exakt dieselben Ereignisspuren und Endzust\"ande liefern wie eine deterministische serielle Referenz auf einem einzigen Ereigniskalender. In diesem Kapitel entwickeln wir beide gro{\ss}en Synchronisationsparadigmen --- das konservative \emph{Chandy--Misra--Bryant}-Protokoll (CMB) mit strikten Lookahead-Beweisen f\"ur QSS1--QSS3 sowie das optimistische \emph{Time-Warp}-Verfahren nach Jefferson samt Checkpointing, Anti-Nachrichten, \emph{Lazy Cancellation} und Globaler Virtueller Zeit ($\GVT$) --- und belegen an realen M3- und ARGESIM-Daten, wann PDES skaliert und wann sie zu deutlichen Verlangsamungen f\"uhrt.
+Jedes Teilgebiet wird von einem \emph{logischen Prozess} (\emph{Logical Process}, LP) verwaltet, der ausschlie{\ss}lich einen disjunkten Teil des Modellzustands, eine lokale virtuelle Zeit $\LVT_i$ und eigene Eingangskan\"ale besitzt. Nachbar-LPs kommunizieren ausschlie{\ss}lich \"uber zeitgestempelte Ereignisnachrichten. Die zentrale Herausforderung jeder PDES-Engine lautet \emph{kausale \"Aquivalenz}: Die verteilte Ausf\"uhrung muss exakt dieselben Ereignisspuren und Endzust\"ande liefern wie eine deterministische serielle Referenz auf einem einzigen Ereigniskalender. In diesem Kapitel entwickeln wir beide gro{\ss}en Synchronisationsparadigmen --- das konservative \emph{Chandy--Misra--Bryant}-Protokoll (CMB) mit strikten Lookahead-Beweisen f\"ur QSS1--QSS3 sowie das optimistische \emph{Time-Warp}-Verfahren nach Jefferson samt Checkpointing, Anti-Nachrichten, \emph{Lazy Cancellation} und Globaler Virtueller Zeit ($\GVT$) --- und belegen an realen M3- und ARGESIM-Daten, wann PDES skaliert und wann sie zu deutlichen Verlangsamungen f\"uhrt.
 
 % =============================================================================
 \section{Logische Prozesse, Kausalit\"at und Granularit\"at}
@@ -211,7 +211,7 @@ Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1
 \needspace{12\baselineskip}
 Das folgende Python-Listing nutzt \texttt{nsa\_devs.pdes} direkt und vergleicht Trace-Pr\"ufsummen \mbox{sowie} Ereigniszahlen zwischen sequenzieller Referenz, konservativem CMB sowie aggressivem und verz\"ogertem Time Warp.\nopagebreak
 
-\begin{lstlisting}[language=Python,caption={Kausalit\"ats-Parit\"atspr\"ufung in \texttt{nsa\_devs.pdes}.}]
+\begin{argesimlisting}[language=Python]{Kausalit\"ats-Parit\"atspr\"ufung in \texttt{nsa\_devs.pdes}.}
 from nsa_devs.hypertime import HyperTime
 from nsa_devs.pdes import (
     ConservativePdesEngine, InitialPdesEvent, LogicalProcessSpec,
@@ -245,7 +245,7 @@ assert r_seq.checksum == r_cmb.checksum == r_tw_agg.checksum == r_tw_laz.checksu
 print(f"Parity checksum={r_seq.checksum}, events={r_seq.telemetry.committed_events}, "
       f"cmb_nulls={r_cmb.telemetry.null_messages_sent}, "
       f"tw_rollbacks={r_tw_agg.telemetry.rollbacks}, lazy_hits={r_tw_laz.telemetry.lazy_hits}")
-\end{lstlisting}
+\end{argesimlisting}
 
 % =============================================================================
 \section{Experimentelle Validierung und Rechenlabor}

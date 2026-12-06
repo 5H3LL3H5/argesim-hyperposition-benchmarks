@@ -234,9 +234,13 @@ Nach \glref{eq:I_9_time_error} gilt $\abs{\hat{t} - t_*} \le \varepsilon_{\mathr
   \eta \le m\cdot 8\,\mu\mathrm{s} = 0{,}5\,\unit{m/s}\cdot \scinum{8}{-6}\,\unit{s} = \scinum{4}{-6}\,\unit{m} = 4\,\mu\mathrm{m}.
 \]
 
+\begingroup
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{2pt plus 1pt}
+\setlength{\belowdisplayskip}{2pt plus 1pt}
 \subsection*{L\"osung zu \aufgref{ex:I_9_3} (Saltation an bewegter Schwelle)}
 \label{sol:I_9_3}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item Vor dem Sto{\ss} gilt $x(t) = 0{,}01 + 3 t$. Gleichsetzen mit der Schwelle $1 + t$ liefert $0{,}01 + 3 t = 1 + t \implies 2t = 0{,}99 \implies t_*^{\mathrm{neu}} = 0{,}495\,\unit{s}$ (um $5\,\unit{ms}$ fr\"uher!) bei $x^- = 1{,}495\,\unit{m}$. Der Reset ergibt $x^+ = \frac{1}{2}(1{,}495) + 0{,}495 = 1{,}2425\,\unit{m}$. Bei $T = 0{,}75\,\unit{s}$ folgt mit $\tdot{x} = -1\,\unit{m/s}$:
   \[
     x_{\mathrm{gest}}(0{,}75) = 1{,}2425 - 1\cdot(0{,}75 - 0{,}495) = 0{,}9875\,\unit{m}.
@@ -245,6 +249,7 @@ Nach \glref{eq:I_9_time_error} gilt $\abs{\hat{t} - t_*} \le \varepsilon_{\mathr
   \item Die Differenz betr\"agt $\Delta x(0{,}75) = 0{,}9875 - 1{,}0000 = -0{,}0125\,\unit{m}$. Die Saltationsmatrix $S = -1{,}25$ (mit trivialen Fl\"ussen $F = 1$ in 1D) sagt exakt $\Delta x(0{,}75) = S\,\Delta x_0 = -1{,}25\cdot 0{,}01\,\unit{m} = -0{,}0125\,\unit{m}$ voraus --- hier auf den letzten Centimeter exakt, weil das gesamte Modell st\"uckweise affin ist!
 \end{enumerate}
 
+\vspace{-2pt}
 \subsection*{L\"osung zu \aufgref{ex:I_9_4} (Zeno-Abschaltschwelle pr\"ufen)}
 \label{sol:I_9_4}
 Bei $u = 0{,}01\,\unit{m/s}$ betragen die ausgelassene Gipfelh\"ohe und Restflugzeit~\eqref{eq:I_9_zeno_rest}:
@@ -265,20 +270,23 @@ Beide Versprechen werden verletzt! Nach \glref{eq:I_9_zeno_cutoff} ist das stren
 \label{sec:sol_I_10}
 % =============================================================================
 
+\vspace{-3pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_1} (Expliziter W\"armeschritt und Minimumsprinzip)}
 \label{sol:I_10_1}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item $T_j^{n+1} = 16 + 0{,}2\,(10 - 2\cdot 16 + 14) = 16 + 0{,}2\cdot(-8) = 14{,}4\,\unit{^\circ C}$.
   \item Halbiert man $\dx$ bei festem $\hstep$, w\"achst $r = \alpha\hstep/\dx^2$ um Faktor~$4$ auf $r_{\mathrm{neu}} = 0{,}8 > 0{,}5$. Auf dem Profil $(0, 10, 0)\,\unit{^\circ C}$ ergibt sich am mittleren Knoten $T_j^{n+1} = 10 + 0{,}8\,(0 - 20 + 0) = -6\,\unit{^\circ C}$ --- das physikalische Minimum $0\,\unit{^\circ C}$ wird massiv unterschritten! Ein Viertel der alten Schrittweite ($\hstep_{\mathrm{neu}} = \hstep/4$) stellt $r = 0{,}2$ wieder her.
 \end{enumerate}
 
+\vspace{-3pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_2} (Exakte Gitterverschiebung)}
 \label{sol:I_10_2}
 Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschritt $\hstep$ um genau $+\dx$ nach rechts. Sie entspricht der exakten Charakteristik $x(t+\hstep) = x(t) + a\hstep$ genau dann, wenn $a > 0$, die Geschwindigkeit exakt $a = \dx/\hstep$ betr\"agt und damit die Courant-Zahl $\CFL = a\hstep/\dx = 1$ gilt.
 
+\vspace{-3pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_3} (FV-Flussbilanz und Advektion-Diffusion)}
 \label{sol:I_10_3}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item Bei geschlossenen Au{\ss}enr\"andern ($F_{1/2} = F_{9/2} = 0$) gilt $\tdot{M}_j = F_{j-1/2} - F_{j+1/2}$:
   \begin{align*}
     \tdot{M}_1 &= -0{,}75\,\unit{kg/s}, &
@@ -296,9 +304,11 @@ Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschrit
   \end{align*}
 \end{enumerate}
 
+\vspace{-3pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_4} (Verfahrensauswahl und Error-Splitting)}
 \label{sol:I_10_4}
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item \textbf{Raumdiskretisierung:} Wegen $\Pe_{\dx} = 5 > 2$ (advektionsdominiert) empfiehlt sich eine konservative Finite-Volumen-Diskretisierung mit Minmod-TVD-Flusslimiter f\"ur die Advektion plus zentraler Diffusion, um Oszillationen an steilen Temperaturfronten zu vermeiden. \textbf{Zeitintegrator:} Der schnelle Reaktoreigenwert $\lambda_{\mathrm{Reakt}} = -5000\,\unit{s}^{-1}$ allein macht ein Problem zwar noch nicht steif (wenn man nur Mikrosekunden aufl\"osen m\"ochte); f\"ur einen Anlagenhorizont im Sekundenbereich bei moderatem Toleranzbudget erzwingt er bei expliziten Verfahren jedoch ein extremes Steifigkeitsverh\"altnis ($\hstep_{\mathrm{Beob}}\abs{\lambda_{\mathrm{Reakt}}} \gg 1$). Daher ist ein L-stabiles implizites Verfahren --- sowohl L-stabile implizite Runge--Kutta-Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}) als auch steife \texttt{BDF}-Verfahren --- erforderlich. \textbf{Ereignisbehandlung:} Das Notventil ist ein Zustandsereignis ($g(T) = T - T_{\mathrm{Schwelle}} = 0$ steigend); es verlangt dichte Ausgabe innerhalb des impliziten Schritts, \texttt{brentq}-Lokalisierung und einen sauberen Neustart der BDF-/FSAL-Historie nach Umschalten.
   \item \textbf{Zweistufiges Error-Splitting:} (1)~F\"ur die r\"aumliche Konvergenzordnung variiert man ausschlie{\ss}lich $N \in \{20, 40, 80, 160\}$ ohne Schaltung gegen eine analytische oder r\"aumlich und zeitlich hochaufgel\"oste Referenz und h\"alt den Zeitintegrationsfehler durch hinreichend kleine Zeitschritte bzw.\ passende Toleranzen $(\atol, \rtol)$ deutlich unter der r\"aumlichen Fehlernorm: Bei $L = 2\,\unit{m}$ und $N = 160$ liegt $\dx^2 \approx (0{,}0125)^2 \approx \scinum{1{,}56}{-4}$, sodass beispielsweise $\rtol = 10^{-10}$ (mit passend kleinem $\atol$) den Zeitfehler sicher um Gr\"o{\ss}enordnungen unter den Raumfehler dr\"uckt. (2)~F\"ur die Schaltzeitgenauigkeit fixiert man umgekehrt das Ortsgitter $N$ und variiert ausschlie{\ss}lich die Zeitschrittweite/Toleranz $(\atol, \rtol)$ sowie die Ereignistoleranz $\varepsilon_{\mathrm{B}}$ gegen einen zeitlich hochaufgel\"osten Referenzlauf ($\hstep_{\mathrm{ref}}$) auf \emph{demselben} festen Ortsgitter $N$.
 \end{enumerate}
+\endgroup

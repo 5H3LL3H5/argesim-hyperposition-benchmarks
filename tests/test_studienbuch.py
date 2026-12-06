@@ -743,6 +743,23 @@ class TextbookTests(unittest.TestCase):
         bib2_txt = (book.CANONICAL / "bib_band2.bib").read_text(encoding="ascii")
         self.assertIn(r"{\mbox{with}}", bib2_txt)
 
+    def test_listing_label_extraction_and_verbatim_masking(self) -> None:
+        sample = (
+            "\\begin{lstlisting}[language=Python,label={lst:demo_one},caption={A [0] B}]\n"
+            "x = 1 % comment\n"
+            "\\label{lst:ignored_in_body}\n"
+            "\\end{lstlisting}\n"
+            "\\begin{argesimlisting}[language=Python, label=lst:demo_two]{Title}\n"
+            "\\label{lst:also_ignored}\n"
+            "\\end{argesimlisting}\n"
+        )
+        cleaned = _strip_tex_comments_and_verbatim(sample)
+        self.assertNotIn("ignored_in_body", cleaned)
+        self.assertNotIn("also_ignored", cleaned)
+        labels = _extract_tex_labels(cleaned)
+        self.assertEqual([lbl for lbl, _ in labels], ["lst:demo_one", "lst:demo_two"])
+        self.assertEqual([ln for _, ln in labels], [1, 5])
+
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|argesimlisting|verbatim)\}")
 _RULE_ONLY_RE = re.compile(
@@ -791,6 +808,33 @@ def _read_braced(text: str, pos: int) -> tuple[str | None, int]:
     return None, pos
 
 
+def _read_bracketed(text: str, pos: int) -> tuple[str | None, int]:
+    if pos >= len(text) or text[pos] != "[":
+        return None, pos
+    bracket_depth = 1
+    brace_depth = 0
+    i = pos + 1
+    n = len(text)
+    while i < n and bracket_depth > 0:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if ch == "{":
+            brace_depth += 1
+        elif ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+        elif brace_depth == 0:
+            if ch == "[":
+                bracket_depth += 1
+            elif ch == "]":
+                bracket_depth -= 1
+                if bracket_depth == 0:
+                    return text[pos + 1 : i], i + 1
+        i += 1
+    return None, pos
+
+
 def _strip_tex_comments_and_verbatim(text: str) -> str:
     out: list[str] = []
     i = 0
@@ -804,7 +848,10 @@ def _strip_tex_comments_and_verbatim(text: str) -> str:
                 out.append("".join("\n" if c == "\n" else " " for c in text[i:]))
                 break
             out.append("".join("\n" if c == "\n" else " " for c in text[i:pos]))
-            out.append(" " * len(end_tag))
+            if in_env in ("lstlisting", "argesimlisting"):
+                out.append(end_tag)
+            else:
+                out.append(" " * len(end_tag))
             i = pos + len(end_tag)
             in_env = None
             continue
@@ -812,7 +859,31 @@ def _strip_tex_comments_and_verbatim(text: str) -> str:
         if ch == "\\":
             m = _BEGIN_VERB_RE.match(text, i)
             if m:
-                in_env = m.group(1)
+                env = m.group(1)
+                if env in ("lstlisting", "argesimlisting"):
+                    out.append(text[i : m.end()])
+                    j = m.end()
+                    j_ws = _skip_ws(text, j)
+                    out.append(text[j:j_ws])
+                    j = j_ws
+                    if j < n and text[j] == "[":
+                        opts, next_j = _read_bracketed(text, j)
+                        if opts is not None:
+                            out.append(text[j:next_j])
+                            j = next_j
+                    if env == "argesimlisting":
+                        j_ws = _skip_ws(text, j)
+                        out.append(text[j:j_ws])
+                        j = j_ws
+                        if j < n and text[j] == "{":
+                            title, next_j = _read_braced(text, j)
+                            if title is not None:
+                                out.append(text[j:next_j])
+                                j = next_j
+                    in_env = env
+                    i = j
+                    continue
+                in_env = env
                 out.append(" " * (m.end() - i))
                 i = m.end()
                 continue
@@ -1022,6 +1093,34 @@ def _extract_tex_labels(txt: str) -> list[tuple[str, int]]:
             lbl, p = _read_braced(txt, p)
         if lbl is not None:
             labels.append((lbl.strip(), _line_of(txt, m.start())))
+    for m in re.finditer(r"\\begin\{(?:lstlisting|argesimlisting)\}", txt):
+        p = _skip_ws(txt, m.end())
+        if p < len(txt) and txt[p] == "[":
+            opts, _ = _read_bracketed(txt, p)
+            if opts is not None:
+                brace_depth = 0
+                seg_start = 0
+                k = 0
+                opts_len = len(opts)
+                while k <= opts_len:
+                    is_sep = k == opts_len or (opts[k] == "," and brace_depth == 0)
+                    if is_sep:
+                        seg = opts[seg_start:k]
+                        lm = re.match(r"^\s*label\s*=\s*(.+?)\s*$", seg, re.S)
+                        if lm:
+                            val = lm.group(1).strip()
+                            if val.startswith("{") and val.endswith("}"):
+                                val = val[1:-1].strip()
+                            if val:
+                                labels.append((val, _line_of(txt, p + 1 + seg_start)))
+                        seg_start = k + 1
+                    elif opts[k] == "\\" and k + 1 < opts_len:
+                        k += 1
+                    elif opts[k] == "{":
+                        brace_depth += 1
+                    elif opts[k] == "}":
+                        brace_depth = max(0, brace_depth - 1)
+                    k += 1
     return labels
 
 

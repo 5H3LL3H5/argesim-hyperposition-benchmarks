@@ -234,7 +234,7 @@ Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt,topsep=1pt]
   \item Warum kann eine einzige nicht bewertete Timeout-Zeile den scheinbaren Erfolgsanteil einer Vergleichsstudie systematisch verzerren?
   \item Weshalb reicht ein hohes $\rho_s(1)$ in einem Dolan--Mor\'e-Profil nicht aus, um einen allgemeinen Produktiv-Standardsolver auszuw\"ahlen?
   \item Wann verdient ein hybrider physikstrukturierter L\"oser den Vorzug gegen\"uber sowohl einem rein klassischen L\"oser als auch einem reinen Neural Operator?
@@ -245,12 +245,17 @@ Numerische Simulation ist kein Knopfdruck auf eine Black-Box-Bibliothek, sondern
 \subsection*{Zusammenfassung}
 Mit diesem Kapitel schlie{\ss}t Band~III --- Anwendungen, Vergleichsstudien, Scientific Machine Learning und Regelung --- sowie das dreib\"andige Gesamtwerk. Von den Erhaltungss\"atzen und Einschrittverfahren (Band~I) \"uber die saubere Solverarchitektur, Ereigniskalender, \mbox{QSS}/PDES und Hochleistungsimplementierung (Band~II) bis zu den ARGESIM-Benchmarks, Neural Operators, POD-ROM, Kalman-Sch\"atzern und Offset-free MPC (Band~III) liegt ein durchg\"angig verifizierter, reproduzierbarer Methodenkasten vor.
 
+{\tcbset{before skip=6pt,after skip=4pt,top=4pt,bottom=4pt}%
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.12]
+\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}
+\setlength{\medskipamount}{2pt plus 0.5pt minus 0.5pt}
+\setlength{\smallskipamount}{1pt plus 0.5pt minus 0.5pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=1pt}
 
 \begin{aufgabe}[Basis]{Leistungsprofile und Gewichtsabh\"angigkeit}
 \label{ex:III_12_1}
 Zwei qualifizierte Solver $S_1$ und $S_2$ ben\"otigen auf zwei Aufgaben folgende normierte Kostenfaktoren gegen\"uber der jeweiligen Bestzeit: $S_1 \to (1{,}0;\, 4{,}0)$, $S_2 \to (2{,}5;\, 1{,}0)$.
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item F\"ur welches Aufgaben-Gewicht $p \in [0, 1]$ der ersten Aufgabe (und $1 - p$ der zweiten) hat $S_1$ den kleineren erwarteten Kostenfaktor?
   \item Bestimmen Sie die Dolan--Mor\'e-Werte $\rho_{S_1}(\tau)$ und $\rho_{S_2}(\tau)$ f\"ur $\tau \in \{1{,}0;\; 2{,}5;\; 4{,}0\}$.
 \end{enumerate}
@@ -260,7 +265,7 @@ Zwei qualifizierte Solver $S_1$ und $S_2$ ben\"otigen auf zwei Aufgaben folgende
 \begin{aufgabe}[Transfer]{End-to-End-Verfahrenswahl f\"ur drei Industrieprobleme}
 \label{ex:III_12_2}
 Wenden Sie \algref{alg:III_12_protocol} und \abbref{fig:III_12} an und begr\"unden Sie Ihre vollst\"andige Methodenwahl (Diskretisierung, Zeitintegrator bzw.\ Sch\"atzer/Regler/Surrogat, Verifikationsprobe) f\"ur:
-\begin{enumerate}[label=\alph*)]
+\begin{enumerate}[label=\alph*),nosep]
   \item Einen schnell schaltenden Leistungshalbleiter-Wechselrichter mit nichtlinearer Diodenkennlinie (steife Eigenwerte $\lambda \approx -10^6\,\unit{s}^{-1}$, exakte Schaltzeiten im Mikrosekundenbereich gefordert);
   \item Ein Echtzeit-Temperaturregelsystem eines Batteriepakets ($3\,000$ FEM-Knoten, $2$ gemessene Thermistoren, harte Stromgrenze, konstante unbekannte K\"uhlungslast, $50\,\unit{ms}$-Regeltakt);
   \item Eine Parameterstudie mit $10\,000$ Varianten eines bekannten linearen Diffusionsproblems auf konstantem $65\times 65$-Rechteckgitter (keine OOD-Anfragen).
@@ -274,15 +279,15 @@ Ein Forschungsteam behauptet, sein neues Surrogatmodell schlage einen C++20-Solv
 \loesungsverweis{sol:III_12_3}
 \end{aufgabe}
 
-\needspace{11\baselineskip}
+\needspace{9\baselineskip}
 \begin{aufgabe}[Forschung]{Kombinierter Nachweisvertrag: Messplanung, Break-Even und OOD-Grenze}
 \label{ex:III_12_4}
 F\"ur eine industrielle Anlagenfamilie stehen ein verifizierter klassischer L\"oser ($C_{\mathrm{Ref}} = 12{,}6\,\unit{ms}$), ein modales Ersatzmodell ($C_{\mathrm{Daten}} + C_{\mathrm{Train}} = 0{,}489\,\unit{s}$, $C_{\mathrm{Inf}} = 0{,}34\,\unit{ms}$) sowie ein parameterkonditionierter \texttt{FNO} ($C_{\mathrm{Vor}} = 7{,}45\,\unit{s}$, $C_{\mathrm{Inf}} = 46{,}8\,\unit{ms}$, OOD-Fehler $65{,}4\,\%$) zur Wahl.
-\begin{enumerate}[label=\alph*)]\setlength{\itemsep}{2pt}
+\begin{enumerate}[label=\alph*),nosep]
   \item Bestimmen Sie die exakte Break-Even-Schwelle $\breakeven$ des modalen Modells gegen\"uber dem klassischen L\"oser und begr\"unden Sie, warum f\"ur den \texttt{FNO} kein Break-Even existiert.
   \item Ein Kanal-Sensorbudget erlaubt adaptiv im Mittel $9{,}48$ Ablesungen gegen\"uber $11{,}65$ bei gleichm\"a{\ss}iger Abtastung, liefert aber bei neuem Diffusionsparameter einen ungedeckten OOD-Eingang. Formulieren Sie ein gekoppeltes Abnahmekriterium aus \kapref{ch:III_1}, \kapref{ch:III_9} und \algref{alg:III_12_protocol}, das beide Fehlerquellen vor Produktionsfreigabe abf\"angt.
 \end{enumerate}
 \loesungsverweis{sol:III_12_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}

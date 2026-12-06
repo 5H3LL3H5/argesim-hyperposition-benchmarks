@@ -373,13 +373,16 @@ Das ausf\"uhrbare Labor \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\al
 \end{laborbox}
 
 % =============================================================================
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\section}{0pt}{7pt}{2.5pt}%
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
+\setlength{\parskip}{0.5pt}%
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:I_8_schluss}
 % =============================================================================
 
-\enlargethispage{1.5\baselineskip}%
 \begin{fehlerquelle}[Typische Fehlerquellen bei DAEs und Zwangsbedingungen]
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item \textbf{Naive Index-3-Diskretisierung:} Die direkte Anwendung von \texttt{RK45} oder Standard-\texttt{BDF} auf ein unreduziertes Index-$3$-System scheitert an singul\"aren Iterationsmatrizen und Ordnungsverlust.
   \item \textbf{Vergessene Geschwindigkeits- oder Beschleunigungsbindung beim Start:} Erf\"ullt ein Startpunkt nur $\norm{\statevec{q}_0} = \ell$, hat aber eine radiale Geschwindigkeitskomponente $\statevec{q}_0\transpose \statevec{v}_0 \neq 0$, bricht ein konsistenter DAE-Solver sofort bei $t_0$ ab.
   \item \textbf{Unsymplektische Projektion bei Langzeitsimulation:} Eine reine Schrittweitenreduktion eines nicht-symplektischen L\"osers verhindert auf langen Horizonten weder Phasendrift noch schleichenden Energieverlust bzw.\ -gewinn.
@@ -391,11 +394,8 @@ Das ausf\"uhrbare Labor \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\al
 Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbedingungen freilegen. Konsistente Anfangsdaten m\"ussen alle Bindungen (Ort, Geschwindigkeit, Beschleunigung) simultan erf\"ullen. Wo neben der exakten Einhaltung der Zwangsbedingungen die Phasenraumstruktur bewahrt und der physikalische Energiefehler unter geeigneten Voraussetzungen langfristig beschr\"ankt bleiben soll (ohne exakte Konservierung von $E$), ist die symplektische Projektion mit \texttt{RATTLE} der blo{\ss}en Indexreduktion \"uberlegen.
 \end{merksatz}
 
-\enlargethispage{2.5\baselineskip}%
-{\tcbset{before skip=4pt,after skip=4pt,top=4pt,bottom=4pt}%
-\titlespacing*{\subsection}{0pt}{6pt}{2pt}%
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum kann bei einem Index-$3$-Pendel die Anfangsgeschwindigkeit nicht beliebig gew\"ahlt werden, obwohl der Ortsvektor auf dem Kreis liegt?
   \item \begin{samepage}Was unterscheidet das DAE-Newton-System $\statevec{F}_{\statevec{y}} + (\alpha_0/\hstep)\statevec{F}_{\tdot{\statevec{y}}}$ strukturell von der ODE-Matrix \mbox{$\eye - \hstep\gamma\jac$?}\end{samepage}
   \item Weshalb reicht beim RATTLE-Integrator eine reine Ortsprojektion auf den Kreis ohne zweite Geschwindigkeitsprojektion nicht aus?
@@ -406,10 +406,10 @@ Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbeding
 Ausgehend von semi-expliziten DAEs und der Residualform haben wir den Differentiationsindex definiert und am kartesischen Pendel von Index~$3$ bis auf Index~$1$ durchdifferenziert. Wir haben gesehen, warum unreduzierte Index-$1$-Formulierungen zu Constraint Drift f\"uhren, wie Baumgarte-Stabilisierung die Fehlerdynamik kritisch d\"ampft (inklusive ihres Stabilit\"ats-Jordan-Blocks) und wie das symplektische \texttt{RATTLE}-Verfahren Ort und Geschwindigkeit geometrisch exakt auf der Mannigfaltigkeit h\"alt. Im n\"achsten \kapref{ch:I_9} untersuchen wir, was geschieht, wenn Zwangsbedingungen oder Bewegungsgesetze sich w\"ahrend der Simulation schlagartig \"andern --- die hybriden Systeme.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.8]
-\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
-\setlength{\smallskipamount}{1pt}%
-\setlength{\medskipamount}{1pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0.5pt}%
+\setlength{\medskipamount}{0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{Konsistente Anfangsbedingungen im RC-Kreis}
 \label{ex:I_8_1}
@@ -451,4 +451,4 @@ F\"ur die kritisch ged\"ampfte Baumgarte-Gleichung~\eqref{eq:I_8_baumgarte} mit 
 \loesungsverweis{sol:I_8_4}
 \end{aufgabe}
 
-\end{uebungsblock}}
+\end{uebungsblock}}%}

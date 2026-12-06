@@ -411,7 +411,7 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
 Das folgende Python-Listing wendet \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}) gegen\"uber \texttt{rk45} auf ein zweidimensionales steifes System ($\lambda_1 = -1000\,\unit{s}^{-1}$, $\lambda_2 = -1\,\unit{s}^{-1}$) an und macht den massiven Effizienzvorteil unmittelbar messbar.
 
 \needspace{24\baselineskip}
-\begin{lstlisting}[language=Python,caption={Steifer Vergleich zwischen \texttt{rk45} und \texttt{esdirk32} aus \texttt{argesim\_benchmarks}.}]
+\begin{lstlisting}[language=Python,aboveskip=4pt,belowskip=4pt,lineskip=-0.5pt,caption={Steifer Vergleich zwischen \texttt{rk45} und \texttt{esdirk32} aus \texttt{argesim\_benchmarks}.}]
 from math import exp
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import esdirk32, rk45
@@ -440,12 +440,14 @@ print(f"ESDIRK32: steps={res_imp.stats.accepted_steps}, rej={res_imp.stats.rejec
 \label{sec:I_7_labor}
 % =============================================================================
 
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
 \begin{laborbox}[Rechenlabor: Steifer Folgeregler und Schaltzeiten im Benchmark~C05]
+\setlength{\parskip}{1pt}%
 Alle sechs Lehrexperimente liegen unmittelbar ausf\"uhrbar in \texttt{labs/core\_bachelor/experiments/beispiele/} (\texttt{stabilitaet.py}, \texttt{newton.py}, \texttt{radau\_iia.py}, \texttt{bdf.py}, \texttt{folgeregler.py}, \texttt{c05.py}). Erg\"anzende Langlauf- und Steifigkeitsvergleiche f\"ur \texttt{C05} finden sich in \texttt{labs/revisionspruefung/}, w\"ahrend die kompakten Mini-Experimente \texttt{labs/\_mini\_experiments/me03\_stability\_limits/}, \texttt{me04\_stiffness/} und \texttt{me05\_newton\_convergence/} Stabilit\"atsgrenzen, Zeitskalen-Steifigkeit und Newton-Konvergenz isoliert pr\"ufbar machen.
 
 \textbf{1. Steifer Folgeregler (\texttt{folgeregler.py}):} F\"ur $\tdot{y} = \tdot{r}(t) + a(r(t)-y)$ mit $r(t) = \cos t$, $a = 1000\,\unit{s}^{-1}$ und $y(0) = 0$ lautet die exakte Referenz $y(t) = \cos t - \mathrm{e}^{-at}$. Ausgewertet auf einem einheitlichen Messgitter von $2001$ Punkten in $[0, 20\,\unit{ms}]$ (Budget $10^{-4}$) ergibt das Labor:
 \par\smallskip{\centering
-\footnotesize\renewcommand{\arraystretch}{0.88}%
+\footnotesize\renewcommand{\arraystretch}{0.82}%
 \begin{tabular}{@{}rrrr@{}}
 \toprule
 \textbf{Schrittweite $\hstep$ [ms]} & \textbf{Radau, Schrittenden} & \textbf{Radau, Messgitter} & \textbf{BDF, Messgitter} \\
@@ -462,7 +464,7 @@ Bemerkenswert ist der Wert bei $\hstep = 1\,\unit{ms}$: An den Schrittenden erf\
 
 \textbf{3. Archivierte 2-Sekunden-Vergleichsstudie am Folgeregler (SciPy 1.17.0 / NumPy 2.3.5):} Auf einem vereinigten Gitter aus $501$ logarithmischen Zeiten ($10^{-7}$ bis $0{,}03\,\unit{s}$) und $2001$ \"aquidistanten Zeiten bis $2\,\unit{s}$ mit $\atol = \rtol/100$ und analytischer Jacobi-Matrix $[-1000]$ belegen die Referenzl\"aufe:
 \par\smallskip{\centering
-\footnotesize\renewcommand{\arraystretch}{0.88}%
+\footnotesize\renewcommand{\arraystretch}{0.82}%
 \begin{tabular}{@{}lrrrrr@{}}
   \toprule
   \textbf{Verfahren} & $\rtol$ & \textbf{Schritte} & \textbf{Auswertungen von $f$} & \textbf{LU} & \textbf{Messfehler} \\
@@ -478,15 +480,20 @@ Bemerkenswert ist der Wert bei $\hstep = 1\,\unit{ms}$: An den Schrittenden erf\
 Beim Ziel $10^{-4}$ bestehen alle drei L\"aufe bei $\rtol = 10^{-6}$; \texttt{BDF} ben\"otigt mehr Schritte als \texttt{Radau} ($125$ vs.\ $56$), kommt aber mit deutlich weniger RHS-Auswertungen ($256$ vs.\ $410$) und LU-Zerlegungen ($28$ vs.\ $50$) aus.
 
 \textbf{4. ARGESIM~C05 Zweizonenmodell (\texttt{c05.py}):} Innerhalb jeder Phase lauten die Differentialgleichungen $\tdot{y}_1 = a(y_2 + c_2 - y_1)$ und $\tdot{y}_2 = b(c_4 - y_2)$ mit $a = \scinum{2{,}7}{6}\,\unit{s}^{-1}$, $b = 3{,}5651205\,\unit{s}^{-1}$ und Start $(4{,}2;\; 0{,}3)$. In der lokalen Zeit $s$ ab Phasenbeginn folgt $y_2(s) = c_4 + D\,\mathrm{e}^{-bs}$ ($D = y_{2,0} - c_4$) und durch Koeffizientenvergleich $y_1(s) = c_2 + c_4 + K\,\mathrm{e}^{-bs} + H\,\mathrm{e}^{-as}$ mit $K = a D/(a - b)$ und $H = y_{1,0} - c_2 - c_4 - K$. Bisektion bis $2\cdot 10^{-10}\,\unit{s}$ liefert die drei Referenzschaltzeiten $1{,}108306168\,\unit{s}$ (aufw\"arts), $2{,}129685355\,\unit{s}$ (abw\"arts) und $3{,}054152907\,\unit{s}$ (aufw\"arts) mit Endzustand $(2{,}97475519;\; 3{,}27475448)$.
-\end{laborbox}
+\end{laborbox}}%
 
 % =============================================================================
+{\tcbset{before skip=2.5pt,after skip=2.5pt,top=2.5pt,bottom=2.5pt}%
+\titlespacing*{\section}{0pt}{6pt}{2pt}%
+\titlespacing*{\subsection}{0pt}{3.5pt}{1pt}%
+\renewcommand{\bottomtitlespace}{2.5\baselineskip}%
+\setlength{\parskip}{0pt}%
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:I_7_schluss}
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei steifen und impliziten Solvern]
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item \textbf{Trapezregel auf stark steifen Systemen:} Da $R_{\mathrm{T}}(-\infty) = -1$, bleibt schnelles hochfrequentes Rauschen als alternierendes Ringing \"uber viele Schritte erhalten.
   \item \textbf{Verzicht auf Historie-Neustart bei BDF:} Wird ein Zustandssprung oder ein Schaltknick in den alten BDF-St\"utzstellen mitgeschleppt, bricht die Konvergenzordnung sofort zusammen (\glref{eq:I_7_bdf_jump}).
   \item \textbf{Verwechslung von Stufen- und Endordnung bei Radau:} Obwohl \texttt{Radau~IIA} am Schrittende Ordnung~$5$ erreicht, besitzt die innere Kollokationskurve nur Ordnung~$3$ (bzw.\ Innenfehler $\bigO(\hstep^4)$) und kann bei steifen Problemen eine Ordnungsreduktion zeigen.
@@ -494,15 +501,12 @@ Beim Ziel $10^{-4}$ bestehen alle drei L\"aufe bei $\rtol = 10^{-6}$; \texttt{BD
 \end{enumerate}
 \end{fehlerquelle}
 
-\enlargethispage{2.5\baselineskip}%
-{\tcbset{before skip=4pt,after skip=4pt,top=4pt,bottom=4pt}%
-\titlespacing*{\subsection}{0pt}{6pt}{2pt}%
 \begin{merksatz}[Merksatz zu Steifigkeit und impliziten Verfahren]
 Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den expliziten Zeitschritt diktiert. L-stabilit\"at ($\abs{R(z)} \le 1$ links und $R(\infty) = 0$) d\"ampft abgeklungene schnelle Moden zuverl\"assig weg; der Preis daf\"ur sind Jacobi-Matrizen und lineare Gleichungsl\"osungen im Newton-Verfahren.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum versagt die Trapezregel beim starken Abklingen $z = -100$, obwohl sie nachweislich A-stabil ist?
   \item Welchen rechentechnischen Vorteil bietet \texttt{ESDIRK} gegen\"uber voll-implizitem \texttt{Radau~IIA} bei gro{\ss}en Systemdimensionen $d$?
   \item Warum lautet die zweite Dahlquist-Barriere $p \le 2$ f\"ur A-stabile Mehrschrittverfahren, und wie l\"asst sich \texttt{BDF3--BDF5} dennoch erfolgreich einsetzen?
@@ -513,10 +517,10 @@ Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den explizite
 Anhand der Dahlquist-Testgleichung haben wir A- und L-Stabilit\"at pr\"azisiert und die Stabilit\"atsfunktion von \texttt{Radau~IIA} l\"uckenlos hergeleitet sowie ihre L-Stabilit\"at bewiesen. Mit \texttt{ESDIRK~3/2a} und der \texttt{BDF}-Familie stehen zwei weitere zentrale Solverklassen bereit, die gemeinsam mit dem vereinfachten Newton-Verfahren das Fundament f\"ur effiziente Steif-Integratoren legen. Im n\"achsten \kapref{ch:I_8} erweitern wir diese impliziten L\"oser auf Systeme mit expliziten algebraischen Zwangsbedingungen --- die Differential-algebraischen Gleichungen (DAEs).
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.7]
-\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
-\setlength{\smallskipamount}{1pt}%
-\setlength{\medskipamount}{1pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0pt}%
+\setlength{\medskipamount}{0pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{D\"ampfungsfaktoren bei $z = -100$}
 \label{ex:I_7_1}
@@ -549,4 +553,4 @@ Pr\"ufen Sie die Kollokationseigenschaft von \texttt{Radau~IIA} an dem glatten M
 \loesungsverweis{sol:I_7_4}
 \end{aufgabe}
 
-\end{uebungsblock}}
+\end{uebungsblock}}%}

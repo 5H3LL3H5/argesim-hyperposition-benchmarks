@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import sys
 import unittest
 from fractions import Fraction
@@ -13,7 +14,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from argesim_benchmarks.ivp import InitialValueProblem  # noqa: E402
+from argesim_benchmarks.runtime import solve_ivp  # noqa: E402
 from argesim_benchmarks.solvers.explicit import euler, rk4  # noqa: E402
+
+CH05 = ROOT / "book" / "canonical" / "band1" / "ch05_ode_explizit.tex"
+CH08 = ROOT / "book" / "canonical" / "band1" / "ch08_dae_zwangsbedingungen.tex"
 
 
 def _physical_energy(
@@ -366,6 +371,69 @@ class TestPR106CodexEnergy(unittest.TestCase):
         self.assertLess(rel_500, 0.0)
         self.assertAlmostEqual(rel_500, -4.42124652e-4, delta=1e-9)
         self.assertAlmostEqual(rel_500, -4.42125e-4, delta=1e-9)
+
+    def test_rk45_nonzero_secular_energy_drift(self) -> None:
+        m = 2.0
+        k = 8.0
+        omega2 = k / m
+        problem_10s = InitialValueProblem(
+            rhs=lambda _t, y: (y[1], -omega2 * y[0]),
+            t0=0.0,
+            y0=(0.25, 0.0),
+            t_bound=10.0,
+            name="lb01-10s",
+            autonomous=True,
+        )
+        rk45_10s = solve_ivp(
+            problem_10s, method="rk45", options={"rtol": 1e-4, "atol": 1e-7}
+        )
+        q_end, v_end = rk45_10s.final_state
+        e_rk45_10s = _physical_energy(q_end, v_end, m, k)
+        self.assertLess(e_rk45_10s, 0.25)
+
+    def test_ch05_and_ch08_distinguish_bounded_error_from_exact_conservation(
+        self,
+    ) -> None:
+        for path in (CH05, CH08, Path(__file__)):
+            raw = path.read_bytes()
+            self.assertTrue(all(b <= 0x7F for b in raw), f"Non-ASCII byte in {path}")
+
+        ch05_text = CH05.read_text(encoding="ascii")
+        ch08_text = CH08.read_text(encoding="ascii")
+
+        # Reject old false claims in both chapters
+        for text in (ch05_text, ch08_text):
+            self.assertNotIn("exakte Energieerhaltung braucht es dagegen", text)
+            self.assertNotIn("Strukturelle Langzeit-Energieerhaltung verlangt", text)
+            self.assertIsNone(
+                re.search(
+                    r'erh\\"alt\s+die\s+physikalische\s+Energie\s+(?:\$E\$|E)\s+exakt',
+                    text,
+                )
+            )
+
+        # Required distinctions in ch05
+        for token in (
+            "0{,}249993765625",
+            r"\tilde{H}_{\hstep}",
+            r"0 < \hstep\angfreq < 2",
+            r"\bigO(\hstep^2)",
+            "implizite Mittelpunktregel",
+            "Average-Vector-Field",
+            r"\texttt{rk4}",
+        ):
+            self.assertIn(token, ch05_text)
+
+        # Required distinctions in ch08
+        for token in (
+            r"\tilde{H}_{\hstep}",
+            r"0 < \hstep\angfreq < 2",
+            r"\bigO(\hstep^2)",
+            "implizite Mittelpunktregel",
+            r"konserviert St\"ormer--Verlet die physikalische Energie $E$ zwar nicht exakt",
+            "ohne exakte Konservierung von $E$",
+        ):
+            self.assertIn(token, ch08_text)
 
 
 if __name__ == "__main__":

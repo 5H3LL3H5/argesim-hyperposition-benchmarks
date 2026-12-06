@@ -305,12 +305,16 @@ Warum klassische explizite QSS2/QSS3-Verfahren auf steifen chemischen oder elekt
 \end{itemize}
 
 % =============================================================================
+{\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
+\titlespacing*{\section}{0pt}{7pt}{2.5pt}%
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}%
+\setlength{\parskip}{0.5pt}%
 \section{Grenzen, Fehlerquellen, Verst\"andnisfragen und \"Ubungen}
 \label{sec:II_8_schluss}
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei steifen QSS-Varianten]
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item \textbf{\texttt{CQSS1} au{\ss}erhalb Hamiltonscher Systeme:} Auf dissipativen, steifen oder schaltenden Systemen (C03, C05, C13) f\"uhrt das Fehlen von Hysterese zu Nullzeit-Zellwechseln und sofortigem Abbruch.
   \item \textbf{Diagonales \texttt{LIQSS} bei stark gedrehter Kopplung:} Wenn Nebendiagonalterme vom selben Betrag wie die Diagonale sind (\glref{eq:II_8_rotated}), gen\"ugt skalare Gleichgewichtswahl nicht; erst \texttt{mLIQSS} oder \texttt{LIQSS-BDF} l\"ost die R\"uckkopplung.
   \item \textbf{Verwechslung von Tschebyscheff-Ber\"uhrungen mit Ereignissen:} Bei \texttt{CheQSS2/3} ber\"uhren innere Extrema das Band $\pm\dq_i$ planm\"a{\ss}ig; nur der separate $1{,}001\,\dq_i$-W\"achter darf durch Nachbarst\"orungen ausl\"osen.
@@ -323,7 +327,7 @@ Steife R\"uckkopplungen erfordern implizite Quantisierung: \texttt{LIQSS} vermei
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}[itemsep=0.5pt,parsep=0pt,topsep=1pt]
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum bricht \texttt{cqss1} bei $\tdot{x} = -10x$ an der Zellgrenze $x = 0$ ab, w\"ahrend \texttt{bqss1} die Komponente dort anh\"alt?
   \item Weshalb liefern \texttt{eliqss1} und \texttt{cheqss1} auf jedem autonomen Problem identische Trajektorien und Ereigniszahlen?
   \item Welcher algorithmische Fehler im alten \texttt{mLIQSS}-Code verursachte $O(N^3)$-Kosten bei $N = 65\,025$ Zust\"anden, und warum behob das Herausziehen von \texttt{row\_scale\_i} diesen Stillstand?
@@ -333,12 +337,11 @@ Steife R\"uckkopplungen erfordern implizite Quantisierung: \texttt{LIQSS} vermei
 \subsection*{Zusammenfassung}
 Mit den Verfahren \texttt{CQSS1}, \texttt{BQSS1}, \texttt{LIQSS1}--\texttt{3}, \texttt{mLIQSS1}--\texttt{3}, \texttt{eLIQSS1}--\texttt{3}, \texttt{CheQSS1}--\texttt{3} sowie \texttt{LIQSS-BDF} steht nun das vollst\"andige Spektrum der $19$ quantisierten L\"oser im Repository samt ihren mathematischen G\"ultigkeitsgrenzen bereit. In allen bisher betrachteten QSS- und DES-Algorithmen entscheidet jedoch eine zentrale Datenstruktur \"uber den Verwaltungsaufwand pro Ereignis: der \emph{Ereigniskalender}. Ihm widmet sich das folgende \kapref{ch:II_9}.
 
-\enlargethispage{1.8\baselineskip}%
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.8]
-\setlength{\parskip}{1pt plus 0.5pt minus 0.5pt}%
-\setlength{\smallskipamount}{1.5pt}%
-\setlength{\medskipamount}{1.5pt}%
-\setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0.5pt}%
+\setlength{\medskipamount}{0.5pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{\texttt{QSS1} vs.\ \texttt{LIQSS1} am steifen R\"uckkopplungsglied}
 \label{ex:II_8_1}
@@ -381,4 +384,4 @@ F\"ur $\tdot{x} = a_{11}\,q + u_0$ ($a_{11} \le 0$, konstantes $u_0$) mit Differ
 \loesungsverweis[II]{sol:II_8_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}}%

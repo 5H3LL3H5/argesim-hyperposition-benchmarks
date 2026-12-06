@@ -352,7 +352,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
   \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all}:\\
   {\raggedright\texttt{python3 -m argesim\_benchmarks.cli run C18 all --kwargs-json \textbackslash}\\
-  \hspace*{1.5em}\verb|'{"use_digitized":true}'|\\
+  \hspace*{1.5em}\texttt{\textquotesingle\{\textquotedbl{}use\_digitized\textquotedbl{}:true\}\textquotesingle}\\
   Status: \texttt{specified}.\par}
 \end{itemize}
 

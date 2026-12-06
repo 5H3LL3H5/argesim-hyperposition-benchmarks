@@ -437,11 +437,12 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 \end{enumerate}
 \end{algorithmus}
 
-\Needspace{8\baselineskip}
+\needspace{10\baselineskip}
 \noindent
 Hinweis zur Ausf\"uhrung: Das folgende Operator-Listing erfordert die optionalen \texttt{\mbox{[operators]}}-Abh\"angigkeiten (\texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312} mit \texttt{torch} und \texttt{neuralop}).\nopagebreak
 
-\begin{lstlisting}[language=Python,lineskip=-0.6pt,aboveskip=4pt,belowskip=4pt,caption={Einheitliche Konstruktion aller Operatorklassen und Referenzabgleich mit \texttt{\mbox{neuralop}~2.0.0}.}]
+\begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
+\begin{argesimlisting}[language=Python,lineskip=-0.6pt]{Einheitliche Konstruktion aller Operatorklassen und Referenzabgleich mit \texttt{\mbox{neuralop}~2.0.0}.}
 import torch
 from argesim_benchmarks.solvers.sciml.operators import (
     NEURALOP_AVAILABLE,
@@ -469,7 +470,7 @@ for pc_fam in ("FNOGNO", "GINO"):
 if NEURALOP_AVAILABLE:
     ref_fno = build_neuralop_reference("TFNO", in_channels=2, out_channels=2, modes=(6, 6))
     print("neuralop TFNO params:", count_parameters(ref_fno))
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 % =============================================================================
 \section{Experimentelle Validierung und negative Resultate}

@@ -184,7 +184,8 @@ In einer Blockzelle der Kantenl\"ange $\dx = 2{,}0\,\text{m}$ sitzt ein Injektio
 Das folgende Python-Skript implementiert sowohl die hochgenaue Quadratur des analytischen Green-Kerns \glref{eq:III_4_green} als auch eine r\"aumliche 1D-Minmod-TVD-Rechte-Seite (f\"ur $v_x > 0$; vollst\"andige Zeitschritt- und 2D-Implementierungen liegen in \texttt{labs/messplanung/}).
 
 \needspace{10\baselineskip}
-\begin{lstlisting}[language=Python,caption={Analytischer Green-Kern und konservative 1D-Minmod-TVD-RHS f\"ur C19R ($v_x > 0$) in Python.}]
+\begingroup\setlength{\parskip}{2pt}\tcbset{before skip=4pt,after skip=4pt,top=2pt,bottom=2pt}%
+\begin{argesimlisting}[language=Python,lineskip=-0.4pt]{Analytischer Green-Kern und konservative 1D-Minmod-TVD-RHS f\"ur C19R ($v_x > 0$) in Python.}
 import math
 from typing import List
 
@@ -243,7 +244,7 @@ def tvd_advection_1d_rhs(c: List[float], vx: float, dx: float, disp_x: float) ->
         flux[i] = adv + diff
     flux[n] = vx * c[-1]  # Free zero-gradient outflow (prevents boundary mass pile-up)
     return [(flux[i] - flux[i + 1]) / dx for i in range(n)]
-\end{lstlisting}
+\end{argesimlisting}\endgroup
 
 \begin{laborbox}[Rechenlabore: Messplanung, FNO-Benchmarks und Revisionspr\"ufung]
 Die 1D/2D-TVD-Referenzl\"aufe von~C19R, die exakte Green-Quadratur sowie die Sensorplatzierung bei unsicherer Quellrate stehen in \texttt{\mbox{labs}/\allowbreak\mbox{messplanung}/} und \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}/} bereit. Dar\"uber hinaus bildet C19R die physikalische Referenzstrecke f\"ur die 2D-Diffusions- und Operator-Benchmarks in \texttt{\mbox{labs}/\allowbreak\mbox{fno\_benchmarks}/} (\kapref{ch:III_8}, \kapref{ch:III_9}); die Gitterkonvergenz von MoL und TVD-Transport vertieft kompakt \path{labs/_mini_experiments/me12_pde_grid_convergence_mol/}.

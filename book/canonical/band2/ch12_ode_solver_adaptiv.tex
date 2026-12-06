@@ -182,7 +182,7 @@ Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{II
 
 \abbref{fig:II_02} verdeutlicht beide Kernmechanismen in Aktion (Skript \texttt{book/\allowbreak figures/\allowbreak band2/\allowbreak generate\_\allowbreak band2\_\allowbreak figures.py}): In Teilbild~A startet der Integrator am ged\"ampften Schwinger $\tddot{y} + 0{,}5\tdot{y} + 4y = 18\,\mathrm{e}^{-((t-3)/0{,}16)^2}$ auf $t \in [0, 6\unit{s}]$ mit $\statevec{y}_0 = (0{,}2;\, 0)\transpose$ und grobem Vorschlag $\hstep_0 = 0{,}45\unit{s}$ (\texttt{rk23} mit $\rtol = 10^{-4}, \atol = 10^{-7}$; \texttt{rk45} mit $\rtol = 10^{-5}, \atol = 10^{-8}$). Beim scharfen Puls um $t = 3\unit{s}$ f\"angt die Fehlerkontrolle die pl\"otzliche Kr\"ummung durch gezielte Ablehnungen ab (\texttt{rk23}: $126$ akzeptiert, $27$ verworfen, $460$ RHS-Aufrufe, $\hstep_{\min} = 0{,}01328\unit{s}$; \texttt{rk45}: $43$ akzeptiert, $11$ verworfen, $325$ RHS-Aufrufe, $\hstep_{\min} = 0{,}00519\unit{s}$). In Teilbild~B zeigt sich, warum dichte Ausgabe f\"ur gro{\ss}e adaptive Schritte unverzichtbar ist: Selbst bei $\hstep = 1{,}2\unit{s}$ bleibt der Hermite-Interpolationsfehler auf $\cos(t)$ unter $0{,}0044$, w\"ahrend eine lineare Verbindungskante um $0{,}145$ abirrt.
 
-{\brokenpenalty=10000
+{\interlinepenalty=10000\brokenpenalty=10000
 Der gepulste Schwinger entspricht strukturell exakt unserem Leitbeispiel~LB-01 (\textbf{Feder-Masse-D\"ampfer} aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}, $\tddot{q} + \frac{c}{m}\tdot{q} + \frac{k}{m}q = \frac{F(t)}{m}$) mit normierten Parametern $c/m = 0{,}5\unit{s^{-1}}$ und $k/m = 4{,}0\unit{s^{-2}}$. \"Ubertr\"agt man denselben \mbox{Schrittweitenregler} mit FSAL auf die ungest\"orte Nominalvariante von LB-01 ($m = 2{,}0\unit{kg}$, $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, $\angfreq_0 = 2{,}0\unit{rad/s}$, $\zeta = 0{,}1875$, Start $q_0 = 0{,}25\unit{m}$, $v_0 = -0{,}50\unit{m/s}$), schrumpft der harmonische Oszillator bei fester Toleranz ($\rtol = 10^{-6}$, $\atol = 10^{-9}$) von der anf\"anglichen Auslenkung abklingend zusammen, w\"ahrend $\atol$ ein Steckenbleiben an den Nulldurchg\"angen von $q$ und $v$ verhindert und die dichte Hermite-Ausgabe s\"amtliche Umkehr- und Nulldurchgangszeiten ohne Schrittverkleinerung mit voller Ordnung nachliefert.\par}
 
 \bookfigure[0.86]{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe. \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
@@ -257,11 +257,12 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
 \label{sec:II_2_software}
 % =============================================================================
 
+{\tcbset{before skip=2pt,after skip=2pt,top=2pt,bottom=2pt}%
 \begin{laborbox}[Rechenlabor zu Kapitel~II.2]
 Die vollst\"andigen adaptiven L\"oser stehen in \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak explicit.py} (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) und \texttt{argesim\_\allowbreak benchmarks/\allowbreak solvers/\allowbreak embedded23.py} (\texttt{rk23}). Das folgende eigenst\"andige Skript demonstriert das kubische Hermite-Polynom auf dem \texttt{rk23}/\texttt{rk45}-Ergebnis und misst die FSAL-Bilanz direkt nach.
-\end{laborbox}
+\end{laborbox}}%
 
-\begin{lstlisting}[language=Python,caption={Adaptive FSAL-Laufbilanz und kubische Hermite-Ausgabe in Python.}]
+\begin{lstlisting}[language=Python,aboveskip=3pt,belowskip=3pt,lineskip=-0.8pt,basicstyle=\ttfamily\fontsize{8.1}{9.9}\selectfont\color{argeink},caption={Adaptive FSAL-Laufbilanz und kubische Hermite-Ausgabe in Python.}]
 import math
 from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.solvers import rk23, rk45
@@ -312,7 +313,7 @@ if __name__ == "__main__":
   \caption{FSAL-Auswertungsbilanz und Fehlervergleich von \texttt{rk23}, \texttt{rk45} und PI-Lehrlabor.}
   \label{tab:II_2_experiment}
   \scriptsize
-  \setlength{\tabcolsep}{2.5pt}
+  \setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.82}%
   \begin{tabular}{@{}llrrrrr@{}}
     \toprule
     \textbf{Testfall ($\hstep_0$)} & \textbf{Solver ($\atol,\rtol$)} & \textbf{Akz.} & \textbf{Abg.} & \textbf{RHS} & \textbf{Aufwandsformel} & \textbf{Endfehler} \\
@@ -330,12 +331,17 @@ if __name__ == "__main__":
 Auf dem normierten Zerfall erf\"ullt die gemessene Auswertungszahl bei den beiden FSAL-Kernsolverl\"aufen exakt die FSAL-Formel $1 + (s-1)(n_{\mathrm{acc}} + n_{\mathrm{rej}})$. Zudem lassen sich die Fehler des PI-Labors unabh\"angig durch Aufsummieren der lokalen Taylor-Reste $\sum \hstep_n^4/24$ (f\"ur \texttt{BS3(2)}, da $\abs{R_3(-\hstep)} \le 1$ auf $[0,1]$) bzw.\ $\sum \hstep_n^6/600$ (f\"ur \texttt{DP5(4)}, da $R_5(-\hstep) = T_5(-\hstep) + \hstep^6/600$) von oben absch\"atzen.
 
 % =============================================================================
+{\tcbset{left=6pt,right=6pt,before skip=2pt,after skip=2pt,top=2pt,bottom=2pt}%
+\titlespacing*{\section}{0pt}{5pt}{2pt}%
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}%
+\renewcommand{\bottomtitlespace}{2\baselineskip}%
+\setlength{\parskip}{0pt}%
 \section{Grenzen, typische Fehlerquellen und \"Ubungsaufgaben}
 \label{sec:II_2_abschluss}
 % =============================================================================
 
 \begin{fehlerquelle}[Typische Implementierungsfehler adaptiver ODE-Solver]
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item \textbf{Verlust des FSAL-Puffers oder falsche Wiederverwendung nach Reset:} Wird $\statevec{k}_1$ nach einem Ereignis-Reset nicht verworfen, startet der n\"achste Modus mit der falschen Steigung des alten Vektorfelds.
   \item \textbf{In-Place-\"Uberschreiben vor der Akzeptanzpr\"ufung:} Schreibt eine Schleife $\statevec{y} \leftarrow \statevec{y}_{\mathrm{hi}}$ vor dem Test $E_n \le 1$ zur\"uck, ist bei einer Ablehnung der Ausgangszustand verloren.
   \item \textbf{Fehlender Unterlaufschutz $t + \hstep = t$:} Bei zu enger Toleranz oder Unstetigkeiten ohne Event-Detektion schrumpft $\hstep$ bis unter $\tfrac{1}{2}\mathrm{ulp}(t)$, und die Schleife steht still.
@@ -348,7 +354,7 @@ Ein produktionstauglicher adaptiver Integrator ver\"andert Zeit, Zustand, FSAL-S
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum muss beim klassischen \texttt{RK4} f\"ur die kubische Hermite-Ausgabe die Ableitung $\statevec{f}(t_{n+1}, \statevec{y}_{n+1})$ eigens ausgewertet werden, w\"ahrend sie bei \texttt{rk23} und \texttt{rk45} kostenlos anf\"allt?
   \item Weshalb verwendet \texttt{\_rms\_error} in \texttt{explicit.py} die Funktion \texttt{math.hypot} nach Division durch $\sqrt{d}$ statt einer direkten Quadratsumme?
   \item Unter welcher Bedingung bleibt der FSAL-Wert $\statevec{k}_1$ bei einer Schrittablehnung g\"ultig, und wann muss er zwingend neu berechnet werden?
@@ -358,6 +364,10 @@ Ein produktionstauglicher adaptiver Integrator ver\"andert Zeit, Zustand, FSAL-S
 Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Python nachvollzogen: exakte Intervallklemmung, IEEE-754-Unterlaufschutz, FSAL-Stufen\-wieder\-ver\-wen\-dung, komponentenweise Toleranzskalierung, I- und PI-Schrittweitenregler, robuste Ablehnungslogik sowie kubische Hermite-Interpolation inklusive Intervall- und Gronwall-Schranken. F\"ur steife Gleichungssysteme reicht die geschickteste explizite Schrittweitensteuerung jedoch nicht aus --- sie motiviert die impliziten L\"oser, Jacobi-Matrizen und linearen Gleichungssysteml\"oser im folgenden \kapref{ch:II_3}.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.2]
+\setlength{\parskip}{0pt}%
+\setlength{\smallskipamount}{0pt}%
+\setlength{\medskipamount}{0pt}%
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
 \begin{aufgabe}[Basis]{FSAL-Bilanz und blinder Fleck von \texttt{BS3(2)}}
 \label{ex:II_2_1}
@@ -400,4 +410,4 @@ F\"ur das normierte Abklingmodell $\tdot{x} = -x$, $x(0) = 1$, integriere \textt
 \end{aufgabe}
 \end{samepage}
 
-\end{uebungsblock}
+\end{uebungsblock}}%
