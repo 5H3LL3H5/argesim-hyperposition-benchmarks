@@ -435,7 +435,7 @@ Alle in \tabref{tab:II_12_m3_scaling} dargestellten Hardware-L\"aufe stammen unm
 % ------------------------------------------------------------------
 % LEVEL H: Fehlerquelle, Verstaendnisfragen, Zusammenfassung und Uebungen
 % ------------------------------------------------------------------
-\needspace{8\baselineskip}
+\begingroup\tcbset{before skip=3pt,after skip=3pt,top=3pt,bottom=3pt}%
 \begin{fehlerquelle}[Fehlschl\"usse durch Python-Threads, fehlende Affinit\"at und Pr\"afix-Extrapolation]
 \label{fq:II_12_scaling_pitfalls}
 Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisch:
@@ -444,7 +444,7 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
   \item \textbf{Fehlende Kernbindung und Barriere-Asymmetrie:} L\"aufe ohne CPU-Pinning (oder Container mit \texttt{--oversubscribe --bind-to none}) verdecken Fremdlast auf einzelnen logischen CPUs; schon ein einziger gest\"orter Kern bremst wegen der Taktbarriere alle Arbeiter ($S_4 = 2{,}542 \to 0{,}633$ auf dem EPYC).
   \item \textbf{Unzul\"assige Pr\"afix-Extrapolation:} Kurze $8$-Intervall-Pr\"afixe von QSS3/QSS4 auf der Kavit\"at beschreiben nur den Starttransienten und d\"urfen wegen wachsender Rank-0-Poisson-Nutzlast ($42{,}86 \to 50{,}04\,\mathrm{MB}$ bzw.\ $65{,}37 \to 76{,}38\,\mathrm{MB}$) sowie extremer Randaktivit\"ats-Schiefe nicht linear auf $350\,000$ Schritte hochgerechnet werden.
 \end{enumerate}
-\end{fehlerquelle}
+\end{fehlerquelle}\endgroup
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]

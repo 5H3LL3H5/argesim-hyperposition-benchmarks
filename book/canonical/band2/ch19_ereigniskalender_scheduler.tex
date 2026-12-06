@@ -315,17 +315,20 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
 Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heaps ($d = 4$) liefern in kompiliertem Code vorteilhafte Cache-Nutzung und deterministische $O(d\log_d N)$-Worst-Case-Garantien ohne Tombstone-M\"ull; \texttt{LadderQueue} und \texttt{BucketCalendar} gl\"anzen bei gro{\ss}en, zeitlich gut verteilten Ereignismengen mit beschr\"ankter Bucket-Belegung ($O(1)$ amortisiert ohne geh\"aufte Gleichzeiten), w\"ahrend zweistufige hierarchische Kalender Partitionen erst dann entlasten, wenn lokale Umplanungen das Partitionsminimum unver\"andert lassen.
 \end{merksatz}
 
+\vspace{-4pt}
 \subsection*{Verst\"andnisfragen}
-\begin{enumerate}
+\begin{enumerate}[nosep]
   \item Warum ben\"otigt \texttt{BinaryHeapCalendar} eine periodische Kompaktifizierung, w\"ahrend \mbox{\texttt{IndexedHeapCalendar}} ohne sie auskommt?
   \item Weshalb schneidet \texttt{DaryHeap4} in C++20 bei $20\,000$ Ereignissen schneller ab als \texttt{IndexedHeap} ($d=2$), obwohl pro Abstiegsstufe doppelt so viele Kind-Vergleiche anfallen?
   \item Wie vermeidet die \texttt{LadderQueue} die $O(N)$-Resize-Einbr\"uche der klassischen \mbox{\texttt{CalendarQueue}}?
   \item Wann sinkt der Verzeichnisaufwand eines zweistufigen \texttt{HierarchicalCalendar} bei einem lokalen Ereignis auf null?
 \end{enumerate}
 
+\vspace{-4pt}
 \subsection*{Zusammenfassung}
 Wir haben die sieben zentralen Ereigniskalender-Architekturen mathematisch analysiert, in Python (\texttt{nsa\_devs/calendars.py}) und C++20 (\texttt{calendar\_bench.cpp}) verifiziert und anhand realer Messdaten belegt, wie Implementierungssprache, Reschedule-Rate und Ereignisverteilung die optimale Wahl bestimmen. Damit besitzen wir das R\"ustzeug, um im n\"achsten \kapref{ch:II_10} eine noch tiefere Frage zu stellen: Wie lassen sich solche Ereigniskalender \"uber mehrere unabh\"angige Rechnerkerne oder Prozesse parallelisieren, ohne die Kausalit\"at zu verletzen?
 
+\begingroup\tcbset{before skip=2pt,after skip=2pt,top=3pt,bottom=3pt}%
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.9]
 \setlength{\parskip}{0pt}%
 \setlength{\smallskipamount}{0.5pt}%
@@ -343,6 +346,7 @@ Ein \texttt{BinaryHeapCalendar} startet mit $N = 1000$ aktiven Ereignissen ($M =
 \loesungsverweis[II]{sol:II_9_1}
 \end{aufgabe}
 
+\vspace{-2pt}
 \begin{aufgabe}[Basis]{Bucket-Zuordnung und Wrap-Around in der \texttt{CalendarQueue}}
 \label{ex:II_9_2}
 Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwidth = 0{,}25\,\unit{s}$ und steht aktuell bei $\calepoch_{\mathrm{cur}} = 2$ (Zeitfenster $[0{,}50;\, 0{,}75)\,\unit{s}$).
@@ -353,6 +357,7 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 \loesungsverweis[II]{sol:II_9_2}
 \end{aufgabe}
 
+\vspace{-2pt}
 \begin{aufgabe}[Transfer]{Optimale Verzweigung $d$ beim $d$-\"aren Heap und Amdahl-Grenze}
 \label{ex:II_9_3}
 \begin{enumerate}[label=\alph*)]
@@ -362,6 +367,7 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 \loesungsverweis[II]{sol:II_9_3}
 \end{aufgabe}
 
+\vspace{-2pt}
 \begin{aufgabe}[Forschung]{Asymptotische Kostenbilanz eines sp\"arlichen vs.\ dichten QSS-Kalenders}
 \label{ex:II_9_4}
 Betrachten Sie ein Gitter mit $d = 10\,000$ Knoten, in dem jedes Ereignis im Mittel genau $5$ Nachbarn beeinflusst ($b = 1, u = 6, a = 5$).
@@ -372,4 +378,4 @@ Betrachten Sie ein Gitter mit $d = 10\,000$ Knoten, in dem jedes Ereignis im Mit
 \loesungsverweis[II]{sol:II_9_4}
 \end{aufgabe}
 
-\end{uebungsblock}
+\end{uebungsblock}\endgroup
