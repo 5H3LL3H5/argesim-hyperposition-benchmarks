@@ -27,10 +27,21 @@ setzt somit auf dem Weg zum tiefsten Punkt eine zu starke
 R\"uckstellbeschleunigung an. Dass die genaue Periode mit einem
 elliptischen Integral berechnet wird, ist eine Eigenschaft ihrer
 L\"osungsdarstellung, nicht die Ursache des Modellunterschieds.
-\kapref{ch:I_1} entwickelt diese Integralreferenz.
+Die nichtlineare Bewegungsgleichung lautet
+\[
+  \ddot{\varphi} + \frac{g}{\ell}\sin\varphi = 0 .
+\]
+Aus ihr folgt f\"ur die Auslenkung $\varphi_0$ aus der Ruhe
+\[
+  T=4\sqrt{\ell/g}\,K\bigl(\sin(\varphi_0/2)\bigr),
+\]
+wobei $K$ das vollst\"andige elliptische Integral erster Art
+mit dem Modul als Argument bezeichnet. \kapref{ch:I_1} entwickelt
+diese Integralreferenz.
 
 \textbf{Was wird bei der Simulation gepr\"uft?} Der Unterschied
-zwischen den beiden Modellwerten ist eine \emph{Modellabweichung}.
+ist hier ein \emph{Modellfehler} der Kleinwinkeln\"aherung
+gegen\"uber dem nichtlinearen Idealmodell.
 Diskretisierungsfehler bestimmt man dagegen innerhalb desselben
 Modells, etwa indem man Zeitschrittwerte mit der nichtlinearen
 Integralreferenz vergleicht. Das ist \emph{Verifikation}: L\"ost

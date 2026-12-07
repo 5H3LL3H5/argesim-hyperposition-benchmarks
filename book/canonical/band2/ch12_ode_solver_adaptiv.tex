@@ -258,8 +258,8 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
       Berechne $\hstep_{\mathrm{raw}} \leftarrow \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/q}))$
       und $\hstep_{\mathrm{neu}}\leftarrow\max(\hmin,\,\hstep_{\mathrm{raw}})$.
       Ist $\hstep_{\mathrm{neu}}\ge\hstep$ oder $\hstep_{\mathrm{neu}}>R$,
-      brich mit \texttt{min\_step} ab: Es gibt keinen kleineren
-      zul\"assigen Versuch. Falls $t+\hstep_{\mathrm{neu}}=t$,
+      brich mit \texttt{min\_step} ab: Der berechnete Vorschlag
+      ergibt keinen kleineren zul\"assigen Versuch. Falls $t+\hstep_{\mathrm{neu}}=t$,
       brich wegen fehlenden Zeitfortschritts ab.
       Andernfalls setze $\hstep\leftarrow\hstep_{\mathrm{neu}}$.
   \end{enumerate}

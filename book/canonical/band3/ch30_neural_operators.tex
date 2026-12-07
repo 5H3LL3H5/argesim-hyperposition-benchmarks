@@ -513,7 +513,7 @@ wobei sich die Softmax-Normierung \"uber den physikalischen Feldindex $v = 1, \d
 \subsubsection[Familie 10: Physikstrukturierte und modale Operatoren (\texttt{ModalPhysicsOperator} u.\,a.)]{Familie 10: Physikstrukturierte und modale Operatoren\\ \mbox{(\texttt{ModalPhysicsOperator} u.\,a.)}}
 \label{subsubsec:III_8_fam_modal}
 \textbf{Motivation und Mathematik:} Sind Geometrie, Randbedingungen und physikalische Gleichungsstruktur bekannt, gen\"ugen wenige physikalische Parameter statt tausender freier Spektralgewichte. Bei der homogenen Dirichlet-Diffusion~\eqref{eq:III_8_coupled_diff} etwa projiziert \texttt{ModalPhysicsOperator} ein quadratisches Gitterfeld $(B, C, H, H)$ ($H \ge 3$ f\"ur nichttriviale Moden) auf eine feste Dirichlet-Sinusbasis $\modalphi_k(x, y) = \sin(m_k\pi x)\sin(n_k\pi y)$ mit Vorprojektionsnormierung $4/(H-1)^2$, sch\"atzt nur noch die drei physikalischen Parameter $(d_u, d_v, \kappa)$ des Modalgenerators $\mat{A}_{\lambda_k}$ aus~\eqref{eq:III_8_modal_2x2} und propagiert exakt im Unterraum mittels $\exp(T \mat{A}_{\lambda_k})$ (\texttt{torch.linalg.matrix\_exp}).
-\textbf{Tensordurchlauf und Vertrag:} $(B, C, H, H) \xrightarrow{\text{DST-I}} (B, C, K) \xrightarrow{\exp(T\mat{A}_{\lambda_k})} (B, C, K) \xrightarrow{\text{Rekonstr.}} (B, C, H, H)$ mit nur \textbf{$3$~Parametern}! Zwei Implementierungsdetails verdienen Beachtung: Die Zweifeld-Kopplung wird nur f\"ur $C = 2$ aufgebaut (sonst rein diagonale Diffusion), und die im Prototyp gew\"ahlte Positivit\"atsabfrage ($p$ f\"ur $p \ge 0$, $\mathrm{softplus}(p)$ f\"ur $p < 0$) besitzt an $p = 0$ einen Sprung von $\ln 2 \approx 0{,}6931$ auf $0$, weshalb Initialisierungen strikt positiv bleiben sollten. Auf bekannter PDE erzielt er $3{,}20\,\%$ Testfehler in $0{,}029\,\unit{ms}$ ($m_{\mathrm{BE}} = 4\,180$ Abfragen) und bei $N_{\mathrm{train}} = 8$ sogar $6{,}08\,\%$; bei r\"aumlich variablen Koeffizienten oder ungesehenen Moden ($y_\parallel = 0 \implies 100\,\%$) endet sein Unterraum, weshalb er mit \texttt{HybridCorrectedSolver} und \texttt{Strang-FD} kombiniert wird. Erg\"anzend testen die Vorstudien in Anhang~D sechs alternative Transformationskerne neben dem Fourier-Basismodell (\textbf{LNO}, \textbf{WNO}, \textbf{HNO}, \textbf{RNO}, \textbf{WLNO}, \textbf{FMNO}).
+\textbf{Tensordurchlauf und Vertrag:} $(B, C, H, H) \xrightarrow{\text{DST-I}} (B, C, K) \xrightarrow{\exp(T\mat{A}_{\lambda_k})} (B, C, K) \xrightarrow{\text{Rekonstr.}} (B, C, H, H)$ mit nur \textbf{$3$~Parametern}! Zwei Implementierungsdetails verdienen Beachtung: Die Zweifeld-Kopplung wird nur f\"ur $C = 2$ aufgebaut (sonst rein diagonale Diffusion), und die im Prototyp gew\"ahlte Positivit\"atsabfrage ($p$ f\"ur $p \ge 0$, $\mathrm{softplus}(p)$ f\"ur $p < 0$) besitzt an $p = 0$ einen Sprung von $\ln 2 \approx 0{,}6931$ auf $0$, weshalb Initialisierungen strikt positiv bleiben sollten. Auf bekannter PDE erzielt er $3{,}20\,\%$ Testfehler in $0{,}029\,\unit{ms}$ ($m_{\mathrm{BE}} = 4\,180$ Abfragen) und bei $N_{\mathrm{train}} = 8$ sogar $6{,}08\,\%$; bei r\"aumlich variablen Koeffizienten oder ungesehenen Moden ($y_\parallel = 0 \implies 100\,\%$) endet sein Unterraum, weshalb er mit \texttt{HybridCorrectedSolver} und einer Strang-Basis mit DST-I kombiniert wird. Erg\"anzend testen die Vorstudien in Anhang~D sechs alternative Transformationskerne neben dem Fourier-Basismodell (\textbf{LNO}, \textbf{WNO}, \textbf{HNO}, \textbf{RNO}, \textbf{WLNO}, \textbf{FMNO}).
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_modal_physics_architecture_v11.pdf}{Architektur des physikstrukturierten \texttt{ModalPhysicsOperator} (\glref{eq:III_8_modal_2x2}): DST-I-Projektion auf Dirichlet-Sinusmoden, exakte Unterraum-Propagation $\exp(T\mat{A}_{\lambda_k})$ mit nur $3$~Parametern und R\"ucktransformation.}{fig:III_08_modal_arch_v11}
 
@@ -539,7 +539,7 @@ Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktione
     \texttt{TFNO} & Faktorisierte Einsum-Kontraktion ohne vollen Gewichtstensor & Rekonstruiert komplexe Gewichte $(c_h,c_h,m_1,m_2)$ vor der Faltung (gleicher Spitzenspeicher) \\
     \texttt{SFNO} & Volle SHT mit zugeordneten $P_\ell^m(\cos\theta)$, Gau{\ss}--Legendre / Clenshaw--Curtis & Separierte gew\"ohnliche $P_\ell(\cos\theta)$ + innere Trapezregel $\sin(\theta_j)\,\Delta\theta$ (Randgewichte $0$) \\
     \texttt{UNO} & Mehrskalige U-Net-Stufen mit vollen Skips und Domain-Padding & Eine Grobstufe $H \to \max(4,\lfloor H/2\rfloor) \to H$, bilineare Skalierung, \texttt{use\_mlp=False} ($\mathrm{GELU}(2\mathbf{y})$) \\
-    \texttt{UQNO} & Basismodell + Quantil-/Varianzkopf mit direktem Konform-Wrapper & \texttt{forward} liefert nur $\hat{\mu}$; \texttt{forward\_with\_uncertainty} + getrennter \texttt{ConformalUQCalibrator} \\
+    \texttt{UQNO} & Separater Residualoperator mit generalisiertem Quantilverlust; konforme Skalierung des ortsabh\"angigen Fehlerradius & Gemeinsamer Rumpf mit Mittelwert- und positivem Skalenkopf, Gau{\ss}-NLL. Getrennte Kalibrierung; empirische Trefferquoten im lokalen Testsplit \\
     \texttt{FNOGNO} & Sp\"arliche Nachbarschaftsgraphen $\bigO(E)$ mit Dichtegewicht & Vollst\"andige Paar-Distanzmatrix \texttt{cdist} $\bigO(B N_t N_s)$ und zeilennormiertes Kanten-MLP \\
     \texttt{GINO} & Signed Distance Function (SDF) gegen echte Gebietsr\"ander & Vorzeichenloser Mindestabstand $d_{\min}$ gegen alle Quellpunkte (0 im Inneren m\"oglich) \\
     \texttt{LocalNO} & Diskretisierungskonsistente Differential-Stencils ($\propto h^{-2}$) & Unskalierter $3\times 3$-\texttt{Conv2d} mit Replikationsrand (gitterabh\"angige Stencil-Skala) \\
@@ -768,13 +768,24 @@ if NEURALOP_AVAILABLE:
   \texttt{FNO2d} & $29\,752$ & $0{,}20498$ & $0{,}21123$ & $4{,}362$ & $0{,}432$ & $\infty$ \\
   \texttt{TFNO2d} & $3\,024$ & $0{,}22235$ & $0{,}22426$ & $6{,}369$ & $0{,}573$ & $\infty$ \\
   \texttt{UQNO2d} & $29\,964$ & $0{,}22611$ & $0{,}23874$ & $4{,}626$ & $0{,}380$ & $\infty$ \\
+  \bottomrule
+\end{tabularx}
+\par\smallskip
+\textbf{Separate Punktwolkenaufgabe (kein Gittertransfer):}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+  \toprule
+  \textbf{Modell} & \textbf{Param.} & \textbf{Rel.\ $L_2$ (Punkte)} & \textbf{Train [s]} \\
   \midrule
-  \texttt{FNOGNO} (Punktwolke) & $21\,428$ & $0{,}61486$ & --- & $6{,}265$ & --- & --- \\
-  \texttt{GINO} (Punktwolke) & $21\,528$ & $0{,}64944$ & --- & $7{,}031$ & --- & --- \\
+  \texttt{FNOGNO} & $21\,428$ & $0{,}61486$ & $6{,}265$ \\
+  \texttt{GINO} & $21\,528$ & $0{,}64944$ & $7{,}031$ \\
   \bottomrule
 \end{tabularx}
 \end{center}
-\noindent Abfragen bezeichnen hier Profile bei gleicher Batch-Last, nicht einzelne Aufrufe.
+\noindent Die Gitterfehler beziehen sich auf die exakte modale
+Ziell\"osung. Die gemessene klassische Vergleichsrechnung nutzt
+Strang-Splitting mit DST-I, nicht finite Differenzen. Abfragen
+bezeichnen hier Profile bei gleicher Batch-Last, nicht einzelne
+Aufrufe. Punktwolkenfehler stammen aus einer eigenen Aufgabe.
 
 \noindent
 {\footnotesize\emph{Hinweise zur Break-Even-Berechnung~\eqref{eq:III_7_breakeven}:} Die Einmalkosten im Z\"ahler enthalten neben der Trainingszeit $C_{\mathrm{Train}}$ stets auch die einmaligen Datenerzeugungskosten $C_{\mathrm{Daten}} = \texttt{data\_gen\_wall\_s} = 0{,}0431\,\unit{s}$ ($75$~Trainingspaare). Damit ergibt sich f\"ur \texttt{Classical-POD-Linear} $(0{,}04309\,\unit{s} + 0{,}01008\,\unit{s})/\bigl((0{,}16468 - 0{,}00548)\cdot 10^{-3}\,\unit{s}\bigr) \approx 333{,}98 \implies 334~\text{Abfragen}$. F\"ur \texttt{ModalPhysicsOperator} entsteht der ausgewiesene Wert $4\,180$ als arithmetisches Mittel der je Seed berechneten Break-Even-Zahlen ($4\,516$ f\"ur Seed~$2027$ und $3\,844$ f\"ur Seed~$73$). \texttt{estimate\_forward\_flops} dient nur als heuristischer Parameter-Mal-Gitter-N\"aherungsz\"ahler ohne explizite FFT-, Graph- oder Aufmerksamkeitskosten.}
