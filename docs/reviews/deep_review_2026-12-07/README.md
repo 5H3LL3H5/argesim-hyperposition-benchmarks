@@ -5,10 +5,26 @@ Commits, Pull Requests und anschliessende Integration nach main beauftragt.
 Der vorherige Planungsstand bleibt als nachvollziehbarer Eingang erhalten.
 
 Arbeitsbranch: `work/v12-deep-review-papula-20261207`.
-Ausgangspunkte sind PR #139 bei `d9ef754ecd5af0ec189b7e0f09934f6840db64f1`,
-v12 bei `626456e6f2127167b7db0e244ca22726bf40cd48` und main bei
-`8957cd9029ee66ba9d1eb9c313633b455290eff0`. Die bisher auf main vorhandenen
-Aenderungen werden in den gemeinsamen Arbeitsstand uebernommen.
+Die gemeinsame Basis `e88d78db953b6a051e978f566351be7c33196d3e` enthaelt
+PR #139 bei `4b12ac8dc8e83a3046974bc7456612e2c6bd540f`, v12 bei
+`626456e6f2127167b7db0e244ca22726bf40cd48` und main bei
+`8957cd9029ee66ba9d1eb9c313633b455290eff0`. Der urspruengliche PR139-Pin
+`d9ef754ecd5af0ec189b7e0f09934f6840db64f1` bleibt als historischer Eingang
+nachvollziehbar. Die Integration nach main ist noch offen.
+
+## Aktuelle Integrationsentscheidung
+
+- [INTEGRATION_STRATEGY.md](INTEGRATION_STRATEGY.md): alle 19 offenen Issues,
+  PR139, neun Branches, noch nicht eingecheckte Lieferpakete und Reihenfolge
+  bis zur gemeinsamen Quellen-/PDF-/Laborabnahme.
+- [ISSUE_READING_COVERAGE.md](ISSUE_READING_COVERAGE.md): tatsaechlich gelesene
+  Beschreibungen, Diskussionen und Tiefenreviews sowie ausdrueckliche Grenzen.
+- [github_inventory.json](github_inventory.json): maschinenlesbarer
+  GitHub-Snapshot mit Source-Pins, Status und aktuellen PR139-CI-Ergebnissen.
+- [integration_preservation_receipt.json](integration_preservation_receipt.json):
+  Vorfahrenpruefungen und SHA-256-Nachweis fuer alle 33 erhaltenen Arbeitsdateien.
+
+Die Integrationsstrategie ist fuer die weiteren Schritte massgeblich.
 
 ## Vollstaendiger Eingang
 
@@ -69,7 +85,7 @@ Die beiden Agenten arbeiten mit getrennten Dateibereichen und pruefen
 jeweils die Aenderungen des anderen. Gemeinsame Dateien und Git-Integration
 haben einen einzigen Writer.
 
-## Belegter CI-Ausgangspunkt
+## Historischer CI-Ausgangspunkt
 
 Am PR-Head `d9ef754` endeten die Workflows
 [Studienbuch](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/actions/runs/47899997854)
@@ -78,7 +94,11 @@ mit `startup_failure`. Das ist kein erfolgreicher Testlauf. Die Ursache ist
 aus diesem Status allein nicht abgeleitet. Neuer Quellstand, gezielte Tests,
 PDF-Bau und visuelle Pruefung erhalten jeweils eigene Nachweise.
 
-Eine Integration in main wird nicht mit einer vollstaendig abgenommenen
-neuen PDF-Ausgabe gleichgesetzt. Bestehende eingefrorene Artefakte behalten
-ihren eigenen Quell- und Nachweisstand, bis eine neue Ausgabe gebaut und
-geprueft worden ist.
+Am neueren PR139-Head `4b12ac8` wurden die Workflows ausgefuehrt: operators
+bestand; book und die vier Python-Jobs scheiterten an der noch ausstehenden
+gemeinsamen Publikation beziehungsweise dem veralteten W08-Listingtest.
+Die konkreten Logs und Korrekturen sind in der Integrationsstrategie verlinkt.
+Der Archivimport ist keine fachliche oder PDF-Abnahme. Vor dem abschliessenden
+Main-Merge muss ein konsistenter gemeinsamer Quellen-/Ausgabestand gebaut und
+geprueft werden; vorhandene historische Ausgaben behalten bis dahin ihren
+eigenen Quell- und Nachweisstand.
