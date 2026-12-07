@@ -1,6 +1,6 @@
 # Archiviertes Rechenlabor zur Gesamtausgabe v9.22
 
-Diese Seite dokumentiert die historische Gesamtausgabe v9.22 und ihre Messreihen. Die publizierten PDFs und Labor-ZIPs sind im [Buchstand v10.0](../../ARGESIM_Buchstand.json) erfasst. Der v11.0-Kandidat und seine Bauanleitung stehen in der [Projekt-README](../../../README.md#three-volume-textbook-and-gesamtausgabe).
+Diese Seite dokumentiert die historische Gesamtausgabe v9.22 und ihre Messreihen. Die aktuellen PDFs und Labor-ZIPs sind im [Buchstand v11.1](../../ARGESIM_Buchstand.json) erfasst. Die Bauanleitung der aktuellen Ausgabe steht in der [Projekt-README](../../../README.md#three-volume-textbook-and-gesamtausgabe).
 
 Die Studie zu zwei Diffusionsfeldern vergleicht Modaloperator, FNO, UNO, CoDA-NO, Hybridmodelle und D2Q5-LBM. [Kapitel 9.44](kapitel/09.md#druck-modal-studie) / [Studienlabor, Trainingszustaende und Laufbefehle](rechenlabor/modaloperator/README.md) / [Gemessene Gesamtzeiten mit LBM](rechenlabor/modaloperator/results/runtime/total_jobs.csv) / [Eigenstaendig ausfuehrbares Operatorenlabor als ZIP](../../ARGESIM_Operatoren_Vergleichsstudie.zip?raw=true)
 
@@ -42,9 +42,9 @@ python3 pruefen.py
 
 Die zehn Feldarchive liegen im Repository unter `pakete/` in nummerierten Teilen. Der Aufbau prueft den SHA-256-Wert jedes zusammengesetzten Archivs. Die Tabellen, Abbildungen und Programme behalten im entpackten Labor ihre urspruenglichen relativen Pfade. Die Python- und C++-Programme, die optionale Bibliotheken oder einen Compiler benoetigen, sind in den jeweiligen Versuchsanleitungen beschrieben.
 
-### Git-Pakete des v11.0-Kandidaten
+### Git-Pakete der Ausgabe v11.1
 
-Die obigen v10.0-Befehle gelten nicht fuer die Kandidatenpakete. Core und Full
+Die obigen v10.0-Befehle sind historisch. Core und Full fuer v11.1
 verwenden Paketquellen aus `HEAD` und nennen den Quellcommit in `M14_BUILD.json`.
 
 - Core (`--core-lab ZIP`): 7 Standardlabore + 18 Mini-Experimente, mit den benoetigten Feldarchivteilen.
