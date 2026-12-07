@@ -233,7 +233,7 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
 \end{rechenbeispiel}
 
 % =============================================================================
-\section{Algorithmik: Produktionstaugliche adaptive FSAL-Schleife}
+\section{Algorithmik: Adaptive FSAL-Schleife mit Mindestschrittweite}
 \label{sec:II_2_algorithmik}
 % =============================================================================
 
@@ -255,9 +255,12 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
       Speichere Segment $(t, \hstep, \statevec{y}, \statevec{y}_{\mathrm{hi}}, \statevec{k}_1, \statevec{k}_s)$; setze $t \leftarrow \min(\tend, t + \hstep)$, $\statevec{y} \leftarrow \statevec{y}_{\mathrm{hi}}$, $\statevec{k}_1 \leftarrow \statevec{k}_s$ (FSAL), $n_{\mathrm{acc}} \leftarrow n_{\mathrm{acc}} + 1$; passe $\hstep$ per I-Regler~\eqref{eq:II_2_i_regler} (Kernpaket) bzw.\ PI-Regler~\eqref{eq:II_2_pi_regler} (Lehrlabor) mit Exponent $1/q$ an und aktualisiere $E_{\mathrm{alt}} \leftarrow \max(E_n, 10^{-14})$.
     \item \textbf{Fall $E_n > 1$ (Ablehnung):}
       Erh\"ohe $n_{\mathrm{rej}}$ und behalte $(t,\statevec{y},\statevec{k}_1,E_{\mathrm{alt}})$ unver\"andert.
-      Berechne $\hstep_{\mathrm{neu}} \leftarrow \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/q}))$.
-      Falls $\hstep_{\mathrm{neu}} \ge \hstep$, brich wegen fehlender Verkleinerung in Maschinenarithmetik ab.
-      Falls $\hstep_{\mathrm{neu}} < \hmin$, brich mit \texttt{min\_step} ab: Ein kleinerer Versuch w\"are kein Endschritt, da $\hstep_{\mathrm{neu}}<\hstep\le R$.
+      Berechne $\hstep_{\mathrm{raw}} \leftarrow \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/q}))$
+      und $\hstep_{\mathrm{neu}}\leftarrow\max(\hmin,\,\hstep_{\mathrm{raw}})$.
+      Ist $\hstep_{\mathrm{neu}}\ge\hstep$ oder $\hstep_{\mathrm{neu}}>R$,
+      brich mit \texttt{min\_step} ab: Es gibt keinen kleineren
+      zul\"assigen Versuch. Falls $t+\hstep_{\mathrm{neu}}=t$,
+      brich wegen fehlenden Zeitfortschritts ab.
       Andernfalls setze $\hstep\leftarrow\hstep_{\mathrm{neu}}$.
   \end{enumerate}
 \end{enumerate}
@@ -274,6 +277,18 @@ erneutes Klemmen zuerst auf $0{,}1$ und dann auf $0{,}05$
 denselben Versuch erzeugen ($E\approx247{,}396$ f\"ur denselben
 Startzustand). Deshalb endet der Versuch mit einem klaren
 Fehlergrund statt mit einer Folge identischer Rechenschritte.
+
+Eine Absenkung \emph{auf} die Untergrenze kann dagegen helfen.
+F\"ur dieselbe Gleichung auf $[0,0{,}2]$ mit
+$\atol=2\cdot10^{-5}$, $\rtol=10^{-8}$ und einem Versuch bei
+$\hstep=0{,}11$ ist $E\approx1{,}2333$. Der Regler schl\"agt roh
+$0{,}0923$ vor. Der kleinere, zul\"assige Versuch bei
+$\hmin=0{,}10$ besteht mit $E\approx0{,}9370$ die Fehlerpr\"ufung.
+Diesen Versuch an der Grenze erlaubt \texttt{rk23}. Der
+\texttt{rk45}-Pfad verwendet dagegen den rohen verkleinerten
+Wert und kann bereits beim Unterschreiten der Grenze abbrechen.
+Die Strategien unterscheiden sich; keine davon darf
+denselben abgelehnten Schritt erneut einreichen.
 
 % =============================================================================
 \section{Softwareumsetzung und experimentelle Verifikation}

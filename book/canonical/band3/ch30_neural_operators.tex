@@ -356,8 +356,9 @@ Die nachfolgende \"Ubersicht ordnet alle zehn in \texttt{solvers/\allowbreak sci
   \item \textbf{SFNO (\emph{Spherical FNO}, \texttt{SFNO2d}) \cite{bonev2023sfno}:} Ersetzt die kartesische 2D-FFT durch eine sph\"arische Harmonischen- bzw.\ (im Prototyp) separierte Legendre-Fourier-Transformation auf $(\theta, \varphi) \in (0,\pi) \times [0, 2\pi)$ auf den inneren Knoten einer zusammengesetzten Trapezregel mit verschwindenden Randgewichten ($w_{\theta_j} = \sin(\theta_j)\,\Delta\theta$, $\sin(0) = \sin(\pi) = 0$; statt Tschebyscheff-Clenshaw--Curtis oder Gau{\ss}--Legendre) in Breitenrichtung und FFT in L\"angenrichtung.
   \item \textbf{UNO (\emph{U-shaped Neural Operator}, \texttt{UNO2d}) \cite{rahman2023uno}:} Kombiniert eine U-Net-Encoder-Bottleneck-Decoder-Hierarchie (im Prototyp eine Vergr\"oberungsstufe auf halbe Gitteraufl\"osung, Skip-Verkettung) mit Spektralkonvolutionen zur Kopplung globaler und feiner Skalen.
   \item \textbf{UQNO und lokaler Gau{\ss}-Prototyp:} Ma et al. \cite{ma2024uqno} verwenden einen Residual-/Quantiloperator. Lokal lernt \texttt{UQNO2d} Mittelwert und Skala per Gau{\ss}-NLL; sein getrennt kalibriertes Band ist kein deterministisches Einzelfallzertifikat.
-  \item \textbf{FNOGNO (\texttt{FNOGNO}) \cite{li2020gno}:} Verarbeitet unregelm\"a{\ss}ige Punktwolken $\{\statevec{x}_s\}$ durch einen Radius-Graph-Kern ($\|\statevec{x}_t - \statevec{x}_s\| \le r$) auf ein regul\"ares latentes 2D-Gitter, f\"uhrt dort ein \texttt{FNO2d} aus und dekodiert auf beliebige Abfragepunkte $\{\statevec{x}_q\}$.
-  \item \textbf{GINO (\emph{Geometry-Informed Neural Operator}, \texttt{GINO}) \cite{li2023gino}:} Erweitert \texttt{FNOGNO} um explizite Koordinatenmerkmale im Encoder sowie einen auf den Punktproben berechneten Abstandskanal $d_{\min}(\statevec{x}_{\mathrm{grid}}) = \min_s \|\statevec{x}_{\mathrm{grid}} - \statevec{x}_s\|_2$ auf dem latenten Gitter.
+  \item \textbf{Lokaler FNOGNO-Prototyp (\texttt{FNOGNO}) mit Graphkern nach \cite{li2020gno}:} Verarbeitet unregelm\"a{\ss}ige Punktwolken $\{\statevec{x}_s\}$ durch einen Radius-Graph-Kern ($\|\statevec{x}_t - \statevec{x}_s\| \le r$) auf ein regul\"ares latentes 2D-Gitter, f\"uhrt dort ein \texttt{FNO2d} aus und dekodiert auf beliebige Abfragepunkte $\{\statevec{x}_q\}$.
+  \item \textbf{Lokaler GINO-Prototyp (\texttt{GINO}; Vorbild \cite{li2023gino}):} Erweitert den lokalen \texttt{FNOGNO} um explizite Koordinatenmerkmale im Encoder sowie einen auf den Punktproben berechneten Abstandskanal $d_{\min}(\statevec{x}_{\mathrm{grid}}) = \min_s \|\statevec{x}_{\mathrm{grid}} - \statevec{x}_s\|_2$ auf dem latenten Gitter. Dies ist ein vorzeichenloser Abstand zu
+    Stichproben, keine vorzeichenbehaftete Distanz zum Rand.
   \item \textbf{LocalNO (\emph{Local Neural Operator}, \texttt{LocalNO2d}) \cite{liu2024localno}:} Addiert in jeder Schicht zum globalen Spektralpfad einen lokalen $3\times 3$-Faltungszweig (\texttt{Conv2d} mit Replikationsrand) und einen $1\times 1$-Skip f\"ur steile lokale Gradienten.
   \item \textbf{CoDA-NO (\emph{Codomain Attention Neural Operator}, \texttt{CoDANO2d}) \cite{rahman2024codano}:} Hebt jedes physikalische Feld $u^{(v)}$ ($v = 1, \dots, V$) getrennt mit einem Variablen-Embedding in einen Codomain-Raum $\R^{d_c}$, koppelt die Variablen je Gitterpunkt mittels \emph{Multi-Head Self-Attention} und filtert r\"aumlich per Spektralkonvolution.
   \item \textbf{Physikstrukturierte und modale Operatoren (\texttt{ModalPhysicsOperator} u.\,a.):} Projizieren Felder auf exakte geometrische Eigenbasen (z.\,B.\ Sinusmoden $\modalphi_{mn} = \sin(m\pi x)\sin(n\pi y)$ bei Dirichlet-R\"andern) und propagieren die Moden mittels physikalischem Matrixexponential-Generator $\exp(T \mat{A}_{\lambda_k})$. Erg\"anzend pr\"ufen die Vorstudien (\kapref{ch:III_9}, Anhang~D) sechs erg\"anzende Transformationskerne neben dem Fourier-Basismodell (insgesamt sieben Kerne in Anhang~D): \textbf{LNO} (kausaler Laplace-Pol \cite{cao2024lno}), \textbf{WNO} (Haar-Wavelets \cite{tripura2023wno}), \textbf{HNO} (Toeplitz-Hankel-Spiegelkerne \cite{barman2026hno}), \textbf{RNO} (Radon-Sinogramme \cite{lu2025rno}), \textbf{WLNO} \cite{abid2026wlno} und \textbf{FMNO} (Fourier--Mellin \cite{alvez2026fmno}).
@@ -434,6 +435,11 @@ und minimiert beim Training die heteroskedastische negative Gau{\ss}-Log-Likelih
 
 \FloatBarrier
 \needspace{14\baselineskip}
+\noindent Die \href{https://neuraloperator.github.io/dev/_modules/neuralop/models/fnogno.html}{Upstream-FNOGNO-Implementierung}
+beginnt auf einem regul\"aren Gitter und fragt mit einem GNO die
+Ausgabe an beliebigen Punkten ab. Der zus\"atzliche Graphencoder
+geh\"ort zum hiesigen Punktwolkenprototyp.
+
 \subsubsection{Familie 6: Fourier-Graph Neural Operator (\texttt{FNOGNO})}
 \label{subsubsec:III_8_fam_fnogno}
 \textbf{Motivation und Mathematik:} Klassische FFT-Operatoren verlangen kartesische Produktgitter und scheitern an unregelm\"a{\ss}igen Sensor- oder Messpunktwolken $\{\statevec{x}_s\}_{s=1}^{N_s} \subset [0, 1]^2$. Der lokale \texttt{FNOGNO}-Prototyp mit Graph-Kern nach \cite{li2020gno} bettet die Punktwolke mittels Radius-Graph-Integralkern auf ein festes regul\"ares latentes $N\times N$-Gitter $\{\statevec{g}_t\}$ ein, wendet dort ein \texttt{FNO2d} an und dekodiert zur\"uck auf beliebige Abfragepunkte $\{\statevec{x}_q\}_{q=1}^{N_q}$:
@@ -554,14 +560,14 @@ Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktione
     \toprule
     \textbf{Familie} & \textbf{Approximation \& Transfer} & \textbf{Training \& Kosten} & \textbf{Rollout \& OOD} & \textbf{Physiktreue \& Hauptgrenze} \\
     \midrule
-    \texttt{FNO} & Glatte Felder; stabil $13^2 \to 25^2$ & Schnell ($4{,}36\,\unit{s}$), teuer vs.\ FD & $19{,}67\times$ Blowup; OOD $2{,}27$ & Periodisch; Aliasing- und Randabbruch \\
+    \texttt{FNO} & Glatte Felder; rel.\ $L_2$ $0{,}205/0{,}211$ & $4{,}36\,\unit{s}$; Batch-Zeit \"uber DST-Strang & $19{,}67\times$ Blowup; OOD $2{,}27$ & Periodisch; Aliasing- und Randabbruch \\
     \texttt{TFNO} & $90\,\%$ weniger Gewichte; stabil $25^2$ & Langsamer ($6{,}37\,\unit{s}$) trotz Kompression & OOD $2{,}50$; \"ahnlich FNO & Keine Laufzeiterleichterung durch Entfaltung \\
     \texttt{SFNO} & Kugel- und Breitengeometrie; stabil $25^2$ & $5{,}26\,\unit{s}$, $0{,}417\,\unit{ms}$ & OOD $2{,}54$; hohe Varianz & Prototyp nicht rotations\"aquivariant \\
     \texttt{UNO} & Stark bei Mehrfachskalen; $18\,\%$ ($25^2$) & $4{,}74\,\unit{s}$, $0{,}485\,\unit{ms}$ & OOD $2{,}06$; Grob-Skala & Bilineare Unterabtastung ohne Anti-Alias \\
-    \texttt{UQNO} & Punkt-MSE leicht h\"oher ($0{,}226$) & $4{,}63\,\unit{s}$ + Konform-Split & ID $99{,}5\,\%$ (ptw.) $\to$ OOD $85{,}4\,\%$ & Garantie erlischt bei Nichtaustauschbarkeit \\
-    \texttt{FNOGNO} & Beliebige Punktwolken $[0,1]^2$ & $6{,}27\,\unit{s}$; $\bigO(B N_t N_s)$ Speicher & Empfindlich gegen Dichtewechsel & Kein sp\"arlicher Graph; dichter Speicherbedarf \\
-    \texttt{GINO} & Punktwolken + \mbox{Abstandsmerkmal} & $7{,}03\,\unit{s}$; h\"ochster Graphaufwand & Keine echte \mbox{Rand-Extrapolation} & $d_{\min}$ zu Proben statt echtem Rand $\partial\Omega$ \\
-    \texttt{LocalNO} & Lokal scharf, Transfer bricht ($0{,}234$) & $4{,}88\,\unit{s}$, $0{,}452\,\unit{ms}$ & OOD $2{,}07$; Stencil-Drift & Unskaliertes $3\times 3$-Falten bricht Gitterinvarianz \\
+    \texttt{UQNO} & Rel.\ $L_2$ der Punktsch\"atzung: $0{,}226$ & $4{,}63\,\unit{s}$ + Konform-Split & ID $99{,}5\,\%$ (ptw.) $\to$ OOD $85{,}4\,\%$ & Keine Konformzusage ohne Austauschbarkeit \\
+    \texttt{FNOGNO} (lokal) & Punktwolken $[0,1]^2$ & $6{,}27\,\unit{s}$; $\bigO(B N_t N_s)$ Speicher & Empfindlich gegen Dichtewechsel & Kein sp\"arlicher Graph; dichter Speicherbedarf \\
+    \texttt{GINO} (lokal) & Punktwolken + \mbox{Abstandsmerkmal} & $7{,}03\,\unit{s}$; h\"ochster Graphaufwand & Keine echte \mbox{Rand-Extrapolation} & $d_{\min}$ zu Proben statt echtem Rand $\partial\Omega$ \\
+    \texttt{LocalNO} & Rel.\ $L_2$ $0{,}189/0{,}234$; unpaarig & $4{,}88\,\unit{s}$, $0{,}452\,\unit{ms}$ & OOD $2{,}07$ & Fester Pixelkern; Ursache des Fehleranstiegs nicht isoliert \\
     \texttt{CoDA-NO} & Bester reiner Black-Box ($0{,}170$) & Langsam ($10{,}98\,\unit{s}$, $0{,}911\,\unit{ms}$) & Bester Black-Box-OOD ($1{,}71$) & Feste Kanalzahl $V$; punktweise Attention \\
     \texttt{Modal} & Exakt im Unterraum ($3{,}20\,\%$); $N=8$ stark & $0{,}52\,\unit{s}$, $0{,}029\,\unit{ms}$ ($m_{\mathrm{BE}}=4\,180$) & OOD $1{,}00$ bei $y_\parallel=0$ & Nur bekannte konstante PDE \& Eigenbasis \\
     \bottomrule

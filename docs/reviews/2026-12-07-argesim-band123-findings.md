@@ -8,7 +8,7 @@ Trainingsdaten, CFD-Laeufe oder eingefrorenen Release-PDFs.
 | --- | --- | --- |
 | F01 | III.9 beschreibt implementierte Heuristik und optionalen Rueckfall; Projektion, Adjungierte und Akzeptanztest sind getrennt. Klassendocstring korrigiert. | Algorithmus gegen Codepfad ohne Kalibrierung/ohne Rueckfall abgleichen; keine Fehlerschranke aus OOD ableiten. |
 | F02 | II.7: Erst eigener/neuer quantisierter Meldezustand, dann Steigung, dann Termin; simultane Meldungen als Beutel. | Skalarfall und zwei gleichzeitig faellige gekoppelte Komponenten. |
-| F03 | II.2: nach Ablehnung strikt kleinerer zulaessiger Versuch oder Abbruch; kurzer letzter Schritt nur bei Akzeptanz. | Mindestschritt-/Endrest-Gegenbeispiele. |
+| F03 | II.2: nach Ablehnung kleineren Mindestschritt pruefen; sonst Abbruch ohne Wiederholung; kurzer letzter Schritt nur bei Akzeptanz. | Mindestschritt-/Endrest-Gegenbeispiele und erfolgreicher Mindestschritt-Retry. |
 | F04 | III.8: von der idealisierten Zerlegung zum zusaetzlichen diskreten Netzauswertungsterm; Punktwerte nur mit Regularitaet. | Identischer Eingang auf 8/16 Punkten; direktes DFT-Aliasing nach Quadrierung. |
 | F05 | III.8: Ausgabe-Sinusbasis/Projektion/Paritaet statt Garantie aus Eingangsspiegelung. | Phasenrotation einer ungeraden Vierpunktfolge. |
 | F06 | III.8: Ma et al. (Residual-/Quantiloperator) und lokaler Gauss-NLL-Prototyp getrennt. | Text, UQ-Tabelle und Bildunterschrift bezeichnen die richtige Konstruktion. |
@@ -31,7 +31,7 @@ Quellschluessel bleiben lesbar und offene Forschungsfragen separat.
 
 ## Pruefung und Reviewgrenze
 
-- Band I/II: die sieben gezielten Gegenproben mit
+- Band I/II: die acht gezielten Gegenproben mit
   python -B tests/test_textbook_review_band12.py.
 - Band III: sechs kleine Standardbibliotheks-Checks in
   tests/test_book_review_band3.py (bei installiertem pytest:

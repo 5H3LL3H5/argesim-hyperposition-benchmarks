@@ -22,21 +22,22 @@ def excerpt(path, before, after):
     return text.split(before, 1)[1].split(after, 1)[0]
 
 
-def bs32_normalized_error(h):
-    """Bogacki--Shampine 3(2) for y'=-y, y(0)=1 and atol=1e-8."""
+def bs32_normalized_error(h, atol=F(1, 100_000_000), rtol=F(0)):
+    """Bogacki--Shampine 3(2) for y'=-y and y(0)=1."""
     k1 = F(-1)
     k2 = -(1 + h * k1 / 2)
     k3 = -(1 + 3 * h * k2 / 4)
     high = 1 + h * (2 * k1 / 9 + k2 / 3 + 4 * k3 / 9)
     k4 = -high
     low = 1 + h * (7 * k1 / 24 + k2 / 4 + k3 / 3 + k4 / 8)
-    return abs(high - low) * 100_000_000
+    return abs(high - low) / (atol + rtol * max(F(1), abs(high)))
 
 
-def retry_size(h, minimum, error, order=3):
+def retry_size(h, minimum, error, order=3, *, t=0.0, remaining=math.inf):
     """Propose strict shrinkage; a retry cannot be a sub-minimum end step."""
-    h_new = h * max(0.2, min(0.9, 0.9 * error ** (-1 / order)))
-    if h_new >= h or h_new < minimum:
+    raw = h * max(0.2, min(0.9, 0.9 * error ** (-1 / order)))
+    h_new = max(minimum, raw)
+    if h_new >= h or h_new > remaining or t + h_new == t:
         return None
     return h_new
 
@@ -91,6 +92,16 @@ class TestTextbookReviewBand12(unittest.TestCase):
         self.assertGreaterEqual(smaller, minimum)
         self.assertLess(smaller, 0.4)
 
+    def test_bs32_smaller_legal_floor_trial_is_not_skipped(self):
+        tol = {"atol": F(1, 50_000), "rtol": F(1, 100_000_000)}
+        err = float(bs32_normalized_error(F(11, 100), **tol))
+        self.assertAlmostEqual(err, 1.23333125, places=8)
+        self.assertLess(0.11 * 0.9 * err ** (-1 / 3), 0.10)
+        self.assertEqual(retry_size(0.11, 0.10, err, remaining=0.20), 0.10)
+        self.assertAlmostEqual(float(bs32_normalized_error(F(1, 10), **tol)),
+                               0.93703148, places=8)
+        self.assertIsNone(retry_size(0.11, 0.10, err, t=1e16))
+
     def test_pendulum_period_and_both_relative_denominators(self):
         # Arithmetic-geometric mean formula for K(k), modulus k=sin(pi/6).
         a, b = 1.0, math.sqrt(3.0/4.0)
@@ -123,8 +134,8 @@ class TestTextbookReviewBand12(unittest.TestCase):
             r"\textbf{Fall $E_n > 1$ (Ablehnung):}",
             r"\end{algorithmus}",
         )
-        self.assertIn(r"\hstep_{\mathrm{neu}} < \hmin", adaptive)
-        self.assertNotIn(r"\max(\hmin", adaptive)
+        self.assertIn(r"\hstep_{\mathrm{neu}}\ge\hstep", adaptive)
+        self.assertIn(r"\max(\hmin,\,\hstep_{\mathrm{raw}})", adaptive)
 
 
 if __name__ == "__main__":
