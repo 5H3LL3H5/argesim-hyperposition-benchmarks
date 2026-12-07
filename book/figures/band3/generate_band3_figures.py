@@ -1040,7 +1040,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
         if m not in by_model:
             continue
         grp = by_model[m]
-        names.append(m.replace("Classical-", "").replace("Operator", ""))
+        names.append(m.replace("Classical-Strang-FD", "DST-Strang").replace("Classical-", "").replace("Operator", ""))
         params.append(max(int(grp[0]["real_parameters"]), 1))
         in13.append(float(np.mean([g["in_dist_rel_l2_13"] for g in grp])))
         r25_vals = [g["res_transfer_rel_l2_25"] for g in grp if g["res_transfer_rel_l2_25"] is not None]
@@ -1070,7 +1070,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     format_de_axis(ax_a, axis="x")
     _external_legend_below(ax_a, y_anchor=-0.18, ncol=2, fontsize=6.8)
 
-    # Panel B: Inference time per query vs Error (log-log) with deterministic collision-free placement
+    # Panel B: Amortized batch time per profile vs Error (log-log) with deterministic collision-free placement
     ax_b.set_xscale("log")
     ax_b.set_yscale("log")
     ax_b.set_xlim(0.0028, 14.0)
@@ -1078,7 +1078,7 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     ax_b.axvline(infer_ms[0], color=PALETTE["slate"], ls=":", lw=1.0)
 
     model_styles = {
-        "Strang-FD": ("s", PALETTE["green"], PALETTE["green"], 5.8),
+        "DST-Strang": ("s", PALETTE["green"], PALETTE["green"], 5.8),
         "POD-Linear": ("D", PALETTE["green"], "white", 5.5),
         "ModalPhysics": ("^", "#006B52", "#006B52", 6.2),
         "HybridCorrectedSolver": ("P", PALETTE["green"], PALETTE["green"], 6.4),
@@ -1184,8 +1184,8 @@ def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
         zorder=2,
     )
 
-    _panel_title(ax_b, "B", "Inferenzzeit vs. Genauigkeit")
-    ax_b.set_xlabel("Inferenzzeit je Anfrage [ms]")
+    _panel_title(ax_b, "B", "Batch-Zeit vs. Genauigkeit")
+    ax_b.set_xlabel("Batch-Zeit je Profil [ms]")
     ax_b.set_ylabel("In-Distribution Rel. L\u2082-Fehler [1]")
     _external_legend_below(ax_b, y_anchor=-0.19, ncol=2, fontsize=6.6)
     ok_phys = _place_collision_free_annotations(

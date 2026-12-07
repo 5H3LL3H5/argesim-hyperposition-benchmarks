@@ -141,7 +141,13 @@ Dual zur Beobachtbarkeit bestimmt die \textbf{Steuerbarkeit} von $(\mat{A}, \mat
 \end{aligned}
   \label{eq:III_10_ctrl}
 \end{equation}
-Steuerbarkeit von $(\mat{A}, \mat{B})$ ist damit exakt \"aquivalent zur Beobachtbarkeit des dualen Paares $(\mat{A}\transpose, \mat{B}\transpose)$ und bildet die notwendige Voraussetzung f\"ur die LQR-Reglerauslegung in \kapref{ch:III_11}. Zu beachten ist, dass konkrete Zahlenwerte von $\sigma_{\min,\mathrm{PBH}}$ und $\mathrm{cond}(\obsvmat)$ bzw.\ $\mathrm{cond}(\ctrlmat)$ stark von der physikalischen Einheitenskalierung der Zustands- und Ausgangsgr\"o{\ss}en sowie von der Eigenwertgenauigkeit und der SVD-Rangtoleranz abh\"angen.
+Steuerbarkeit von $(\mat{A}, \mat{B})$ ist damit exakt \"aquivalent zur Beobachtbarkeit des dualen Paares $(\mat{A}\transpose, \mat{B}\transpose)$.
+F\"ur den stabilisierenden unendlichen diskreten LQR-Horizont
+gen\"ugen bei $\mat Q\succeq 0$ und $\mat R\succ 0$ die
+Stabilisierbarkeit von $(\mat A,\mat B)$ und die Detektierbarkeit
+von $(\mat Q^{1/2},\mat A)$. Nicht steuerbare Moden sind
+zul\"assig, sofern sie bereits strikt innerhalb des
+Einheitskreises liegen (vgl.\ \kapref{ch:III_11}). Zu beachten ist, dass konkrete Zahlenwerte von $\sigma_{\min,\mathrm{PBH}}$ und $\mathrm{cond}(\obsvmat)$ bzw.\ $\mathrm{cond}(\ctrlmat)$ stark von der physikalischen Einheitenskalierung der Zustands- und Ausgangsgr\"o{\ss}en sowie von der Eigenwertgenauigkeit und der SVD-Rangtoleranz abh\"angen.
 
 \subsection{Luenberger-Beobachter und Polvorgabe}
 \label{subsec:III_10_luenberger}
@@ -416,7 +422,7 @@ Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A}
 \end{aufgabe}
 
 \vspace{-3pt}
-\begin{aufgabe}[Forschung]{St\"orgr\"o{\ss}enerweiterte Beobachtbarkeit}
+\begin{aufgabe}[Vertiefung]{St\"orgr\"o{\ss}enerweiterte Beobachtbarkeit}
 \label{ex:III_10_4}
 Ein physikalisches System $(\mat{A}, \mat{B}, \mat{C})$ mit $n$ Zust\"anden und $p = 1$ gemessenem Ausgang werde um $n_d$ konstante St\"orgr\"o{\ss}en $\statevec{d}_{k+1} = \statevec{d}_k$ erweitert:
 \[

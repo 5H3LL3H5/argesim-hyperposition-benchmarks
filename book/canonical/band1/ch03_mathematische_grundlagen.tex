@@ -304,7 +304,7 @@ F\"ur ein Teilintervall $[a, b]$ der Breite $h = b - a$ ersetzt die Trapezregel 
 \end{equation}
 Da $K(s) \ge 0$ mit $\int_a^b K(s)\dd s = \frac{h^3}{12}$ gilt, folgt bei $\abs{q''(s)} \le M$ der Einzelfehler h\"ochstens $\frac{Mh^3}{12}$ und bei $n$ gleichen Teilintervallen auf $[0, 1]$ ($h = 1/n$) der Gesamtfehler h\"ochstens $n\cdot\frac{Mh^3}{12} = \frac{M}{12n^2}$.
 
-Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. F\"ur ein Fehlerbudget von $\frac{1000\cdot 2}{12n^2} = \frac{1000}{6n^2} \le 0{,}1\unit{ml}$ ben\"otigt man $n^2 \ge 10000/6 \approx 1666{,}7$, also mindestens $n = 41$ Trapeze (w\"ahrend $n = 32$ mit $\frac{2000}{12\cdot 32^2} = \frac{125}{768} \approx 0{,}162760\unit{ml}$ das Budget noch knapp verfehlt). Nach einem Satz von Liouville existiert zu $e^{-s^2}$ keine elementare Stammfunktion: Schon ein rein algebraisch-rationaler Ansatz $\int e^{-s^2}\dd s = R(s)e^{-s^2}$ mit rationaler Funktion $R$ w\"urde nach Produktregel $R'(s) - 2s R(s) = 1$ verlangen; da ein Pol von $R$ in $R'$ die doppelte Polordnung h\"atte, m\"usste $R$ ein Polynom sein, doch f\"uhrt $\deg(R' - 2s R) = \deg R + 1 \ge 1 \neq 0 = \deg 1$ auf einen sofortigen Widerspruch. Die gliedweise integrierte alternierende Potenzreihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ liefert dennoch unabh\"angig den exakten Wert $1000\unit{ml}\cdot G(1) = 746{,}8241328124\unit{ml}$.
+Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. F\"ur ein Fehlerbudget von $\frac{1000\cdot 2}{12n^2} = \frac{1000}{6n^2} \le 0{,}1\unit{ml}$ ben\"otigt man $n^2 \ge 10000/6 \approx 1666{,}7$, also mindestens $n = 41$ Trapeze (w\"ahrend $n = 32$ mit $\frac{2000}{12\cdot 32^2} = \frac{125}{768} \approx 0{,}162760\unit{ml}$ das Budget noch knapp verfehlt). Nach einem Satz von Liouville existiert zu $e^{-s^2}$ keine elementare Stammfunktion: Schon ein rein algebraisch-rationaler Ansatz $\int e^{-s^2}\dd s = R(s)e^{-s^2}$ mit rationaler Funktion $R$ w\"urde nach Produktregel $R'(s) - 2s R(s) = 1$ verlangen; da ein Pol der Ordnung $m$ von $R$ in $R'$ einen Pol der Ordnung $m+1$ erzeugt, kann der Term $-2sR$ diesen nicht aufheben; folglich m\"usste $R$ ein Polynom sein, doch f\"uhrt $\deg(R' - 2s R) = \deg R + 1 \ge 1 \neq 0 = \deg 1$ auf einen sofortigen Widerspruch. Die gliedweise integrierte alternierende Potenzreihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ liefert dennoch unabh\"angig den exakten Wert $1000\unit{ml}\cdot G(1) = 746{,}8241328124\unit{ml}$.
 
 \subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
 \label{subsec:I_3_dft_fft_einstieg}
@@ -504,11 +504,13 @@ die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \"Uberlagerung als Polygonzug dargestellt, rechts die beiden exakten
 einseitigen Linienamplituden. Keine Messdaten.
 
-\paragraph{Erst raten.}
-Wir messen $4000$-mal pro Sekunde, insgesamt eine Sekunde lang.
-Welcher Ton durchl\"auft in $20$ aufeinanderfolgenden Abtastschritten
-genau eine Periode? Die Zeitspanne ist $20/4000=0{,}005\,\mathrm{s}$:
-der $200$-Hz-Ton. Das wird gleich beim Mittelwertfilter wichtig.
+\paragraph{Eine Periode in zwanzig Abtastschritten.}
+Bei $4000$ Abtastungen pro Sekunde liegen zwischen zwei
+benachbarten Abtastpunkten $1/4000\,\mathrm{s}$. Zwanzig
+solcher Intervalle dauern $0{,}005\,\mathrm{s}$; das ist genau
+eine Periode des $200$-Hz-Tons. Damit l\"asst sich sp\"ater
+erkl\"aren, warum ein Mittelwert \"uber zwanzig aufeinanderfolgende
+Abtastwerte diesen Ton ausl\"oscht.
 
 \paragraph{Die diskrete Fourier-Transformation.}
 Aus den $N$ Abtastwerten $x_n$ mit $n=0,\ldots,N-1$ gewinnen wir
@@ -606,8 +608,11 @@ Gitterpunkten identische Werte; ein dichteres Ausgabegitter kann
 die fehlende Information ohne weitere Annahmen nicht rekonstruieren.
 Die nachfolgende mathematische Herleitung der Projektion,
 der schwachen Ableitung und des Aliasings macht diese Grenzen
-pr\"azise. In Band~III, Kapitel~III.8, verwenden wir dieselbe
-Zerlegung f\"ur lernbare Feldoperatoren.
+pr\"azise. In \volref[Kapitel~III.8]{III}{ch:III_8} dient
+dieselbe Zerlegung dazu, Feldoperatoren zu lernen. Die lokal
+berechneten Merkmale sind dabei diskrete Abtastungen; die
+Auswahl der Fouriermoden in einer Schicht entspricht nicht
+automatisch einer Fehlergrenze f\"ur den ganzen Operator.
 
 \subsection{Fourier-Moden, Projektion, schwache Ableitung und Kleinste Quadrate}
 \label{subsec:I_3_fourier}
@@ -835,7 +840,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
 \setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
-\begin{aufgabe}[Basis]{Ausl\"oschung und Taylor-Restglied}
+\begin{aufgabe}[\"Ubung]{Ausl\"oschung und Taylor-Restglied}
 \label{ex:I_3_1}
 \begin{enumerate}[label=\alph*)]
   \item Betrachten Sie die quadratische Gleichung $x^2 - 10^8 x + 1 = 0$. Berechnen Sie zun\"achst $x_1$ ohne Ausl\"oschung und gewinnen Sie danach die kleine Wurzel $x_2$ \"uber den Satz von Vieta. Warum scheitert die direkte Formel $x_2 = 5\cdot 10^7 - \sqrt{2{,}5\cdot 10^{15} - 1}$ in \texttt{binary64}?
@@ -844,7 +849,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Singul\"arwerte, Kondition und Radau-Quadratur}
+\begin{aufgabe}[\"Ubung]{Singul\"arwerte, Kondition und Radau-Quadratur}
 \label{ex:I_3_2}
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie f\"ur die Datenmatrix $\mat{B} = \begin{pmatrix} 3 & 0 \\ 4 & 0 \end{pmatrix}$ explizit $\mat{B}\transpose\mat{B}$, alle Eigenwerte und daraus die Singul\"arwerte $s_1(\mat{B}), s_2(\mat{B})$.
@@ -854,7 +859,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Orthogonale Projektion, schwache Ableitung und \mbox{Kleinste Quadrate}}
+\begin{aufgabe}[\"Ubung]{Orthogonale Projektion, schwache Ableitung und \mbox{Kleinste Quadrate}}
 \label{ex:I_3_3}
 \begin{enumerate}[label=\alph*)]
   \item In der normierten Sinusbasis sei das Profil $u = e_1 + \tfrac{3}{4}e_3$ gegeben. Berechnen Sie die Projektion $P_1 u$ auf $e_1$ sowie den absoluten und relativen Projektionsfehler in der $L^2$-Norm.
@@ -864,7 +869,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Optimaler Differenzenabstand und Aliasing-Schutz}
+\begin{aufgabe}[Vertiefung]{Optimaler Differenzenabstand und Aliasing-Schutz}
 \label{ex:I_3_4}
 \begin{enumerate}[label=\alph*)]
   \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (ohne abschlie{\ss}ende Rundung $\bigO(u\abs{f'(x)})$), die allgemeine Fehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (lokal $\le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Bestimmen Sie durch Ableiten des asymptotischen Ausdrucks nach $h$ das optimale $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ sowohl mit globalem $M_3 = 1$ als auch mit lokalem $M_3 = \abs{\cos(1)}$ gegen \tabref{tab:I_3_fd_crossover}.

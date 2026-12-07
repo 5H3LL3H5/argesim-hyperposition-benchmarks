@@ -129,7 +129,7 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \section[Geometrische Intuition: Fahne, P\'eclet und Verankerung]{Geometrische Intuition: Schadstofffahne, P\'eclet-Zahl und Gitterverankerung}
 \label{sec:III_4_intuition}
 
-\abbref{fig:III_04} veranschaulicht das Zusammenspiel von Advektion, transversaler Dispersion und r\"aumlicher Aufl\"osung am Querschnitt $x = 50\,\text{m}$. Mit zunehmender Zeit ($t = 50, 100, 150\,\text{d}$) wandert das Konzentrationsmaximum stromabw\"arts vorbei, w\"ahrend sich die glockenf\"ormige Querverteilung als altersgewichtetes Profil der Dauerquelle symmetrisch um $y = 0$ verbreitert (ein einzelnes Paket des Alters $a$ besitzt $\sigma_y(a) = \sqrt{2 D_y a}$, die Dauerquelle insgesamt $\sigma_y(t) = \sqrt{D_y t}$). In der rechten Konvergenzkurve (\texttt{c19\_task\_a} mit festen Vorgabegittern $10\times 6$, $19\times 11$ und $36\times 21$ f\"ur $\dx = 8, 4, 2\,\text{m}$) f\"allt der relative $L_2$- und Scheitelfehler von $\dx = 8\,\text{m}$ auf $\dx = 4\,\text{m}$ ab, steigt bei $\dx = 2\,\text{m}$ ($36\times 21$) jedoch leicht an --- infolge der inkonsistenten Quell- und Randanordnung dieser drei Vorgabegitter mit festem Offset $x_0 = -10\,\text{m}$ (die Quellzelle springt von $(-2,+4)\,\text{m}$ \"uber $(+2,0)\,\text{m}$ auf $(0,0)\,\text{m}$, w\"ahrend sich die Zellquellfl\"ache $\dx\dy$ vervierfacht und der Abstromrand von $62\,\text{m}$ auf $60\,\text{m}$ r\"uckt; allgemein verschiebt erst eine gerade Zellzahl $N_x$ bei symmetrischer Gebietswahl den Mittelpunkt auf eine Zellkante). Erst eine konsequente \emph{Fixed-Center}-Folge ungerader Gitter zeigt glatten monotonen Abfall.
+\abbref{fig:III_04} veranschaulicht das Zusammenspiel von Advektion, transversaler Dispersion und r\"aumlicher Aufl\"osung am Querschnitt $x = 50\,\text{m}$. Mit zunehmender Zeit ($t = 50, 100, 150\,\text{d}$) wandert das Konzentrationsmaximum stromabw\"arts vorbei, w\"ahrend sich die glockenf\"ormige Querverteilung als altersgewichtetes Profil der Dauerquelle symmetrisch um $y = 0$ verbreitert (ein einzelnes Paket des Alters $a$ besitzt $\sigma_y(a) = \sqrt{2 D_y a}$, die Dauerquelle insgesamt $\sigma_y(t) = \sqrt{D_y t}$). In der rechten Konvergenzkurve (\texttt{c19\_task\_a} mit festen Vorgabegittern $10\times 6$, $19\times 11$ und $36\times 21$ f\"ur $\dx = 8, 4, 2\,\text{m}$) f\"allt der relative $L_2$- und Scheitelfehler von $\dx = 8\,\text{m}$ auf $\dx = 4\,\text{m}$ ab, steigt bei $\dx = 2\,\text{m}$ ($36\times 21$) jedoch leicht an --- infolge der inkonsistenten Quell- und Randanordnung dieser drei Vorgabegitter mit festem Offset $x_0 = -10\,\text{m}$ (die Quellzelle springt von $(-2,+4)\,\text{m}$ \"uber $(+2,0)\,\text{m}$ auf $(0,0)\,\text{m}$, w\"ahrend sich die Quellzellfl\"ache $\dx\dy$ bei jeder Halbierung beider Gitterweiten auf ein Viertel sinkt und der Abstromrand von $62\,\text{m}$ auf $60\,\text{m}$ r\"uckt; allgemein verschiebt erst eine gerade Zellzahl $N_x$ bei symmetrischer Gebietswahl den Mittelpunkt auf eine Zellkante). Erst eine konsequente \emph{Fixed-Center}-Folge ungerader Gitter zeigt glatten monotonen Abfall.
 
 \bookfigure[0.96]{../../figures/band3/fig_III_04_c19r_grid_peaceman_v11.pdf}{Gitterzentrierung, Peaceman-Brunnenkorrektur und Paket-Alter in ARGESIM~C19R (\abschnref{subsec:III_4_grid_peaceman}, \satzref{satz:III_4_c19r_invariants}, \glref{eq:III_4_peaceman}): 2D-Gebiet, \emph{Fixed-Center}- vs.\ \emph{Fixed-Faces}-Gitter (symmetrische Ecklage bei zwei geraden Achsen; \texttt{c19\_task\_a} nutzt mit $10\times 6$, $19\times 11$ und $36\times 21$ hingegen keine geschachtelte Zellmitten-Folge), Peaceman-Radius $r_e \approx 0{,}2\,\dx$ sowie Dauerquelle vs.\ Einzelpuls.}{fig:III_04_peaceman_v11}
 
@@ -176,7 +176,12 @@ Damit garantiert jeder explizite Euler-Schritt mit $h \le 1 / 3{,}5424 \approx 0
 
 \begin{rechenbeispiel}[Peaceman-Bohrlochradius im quadratischen Gitter]
 \label{bsp:III_4_peaceman}
-In einer Blockzelle der Kantenl\"ange $\dx = 2{,}0\,\text{m}$ sitzt ein Injektionsbrunnen mit physischem Radius $r_w = 0{,}05\,\text{m}$. Nach \glref{eq:III_4_peaceman} betr\"agt der \"aquivalente Blockradius $r_e \approx 0{,}2 \cdot 2{,}0\,\text{m} = 0{,}40\,\text{m}$. F\"ur einen Druckabfallfaktor $\ln(r_e / r_w) = \ln(0{,}40 / 0{,}05) = \ln(8) \approx 2{,}0794$ unterscheidet sich der wahre Bohrlochdruck vom Zellmittel genau um das $2{,}0794$-Fache der charakteristischen Skala $\mu Q / (2\pi k b)$ -- Bei gleichem $Q$ halbiert der kleinere Ersatzradius ($\dx = 1{,}0\,\unit{m}$, $\ln(4) = \frac{1}{2}\ln(8)$) die modellierte Druckdifferenz $p_{\text{Brunnen}} - p_{\text{Block}}$. Bei gleicher Druckdifferenz verdoppelt sich dagegen die modellierte Injektivit\"at $Q/\abs{p_{\text{Brunnen}} - p_{\text{Block}}}$. Dies betrifft die Block-Brunnen-Korrektur, keine physikalische Ver\"anderung des Brunnens.
+In einer Blockzelle der Kantenl\"ange $\dx = 2{,}0\,\text{m}$ sitzt ein Injektionsbrunnen mit physischem Radius $r_w = 0{,}05\,\text{m}$. Nach \glref{eq:III_4_peaceman} betr\"agt der \"aquivalente Blockradius $r_e \approx 0{,}2 \cdot 2{,}0\,\text{m} = 0{,}40\,\text{m}$. F\"ur einen Druckabfallfaktor $\ln(r_e / r_w) = \ln(0{,}40 / 0{,}05) = \ln(8) \approx 2{,}0794$ unterscheidet sich der wahre Bohrlochdruck vom Zellmittel genau um das $2{,}0794$-Fache der charakteristischen Skala $\mu Q / (2\pi k b)$. Bei gleichem $Q$ sinkt die modellierte Druckdifferenz
+$p_{\text{Brunnen}} - p_{\text{Block}}$ nach Halbierung beider
+Zellweiten auf $\ln(4)/\ln(8)=2/3$ des Ausgangswerts. Bei
+gleicher Druckdifferenz steigt die modellierte Injektivit\"at
+$Q/\abs{p_{\text{Brunnen}} - p_{\text{Block}}}$ deshalb um den
+Faktor $3/2$. Dies betrifft die Block-Brunnen-Korrektur, keine physikalische Ver\"anderung des Brunnens.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -246,7 +251,8 @@ def tvd_advection_1d_rhs(c: List[float], vx: float, dx: float, disp_x: float) ->
         flux[i] = adv + diff
     flux[n] = vx * c[-1]  # Free zero-gradient outflow (prevents boundary mass pile-up)
     return [(flux[i] - flux[i + 1]) / dx for i in range(n)]
-\end{argesimlisting}\endgroup
+\end{argesimlisting}
+\endgroup
 
 \begin{laborbox}[Rechenlabore: Messplanung, FNO-Benchmarks und Revisionspr\"ufung]
 Die 1D/2D-TVD-Referenzl\"aufe von~C19R, die exakte Green-Quadratur sowie die Sensorplatzierung bei unsicherer Quellrate stehen in \texttt{\mbox{labs}/\allowbreak\mbox{messplanung}/} und \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}/} bereit. Dar\"uber hinaus bildet C19R die physikalische Referenzstrecke f\"ur die 2D-Diffusions- und Operator-Benchmarks in \texttt{\mbox{labs}/\allowbreak\mbox{fno\_benchmarks}/} (\kapref{ch:III_8}, \kapref{ch:III_9}); die Gitterkonvergenz von MoL und TVD-Transport vertieft kompakt \path{labs/_mini_experiments/me12_pde_grid_convergence_mol/}.
@@ -339,7 +345,7 @@ Eine Punktquelle injiziert $\dot{m} = 172\,800\,\text{mg/d}$ in einen Aquifer mi
 Vergleichen Sie den exakten Punktwert $45\,021{,}62\,\text{mg/m}^3$ am Sensor $(5,0)$ mit dem auf dem $65 \times 33$-Gitter berechneten Wert $45\,440{,}70\,\text{mg/m}^3$ und dem Green-Zellmittelwert $44\,104{,}47\,\text{mg/m}^3$. Berechnen Sie beide relativen Abweichungen und beurteilen Sie unter Einbeziehung des Peaceman-Modells, warum eine Punkt-Sensor-Bewertung ohne Subgrid-Korrektur zu Verzerrungen f\"uhrt. \loesungsverweis{sol:III_4_4}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Quellstencil-Gl\"attung und Subgrid-Fehlertrennung am Green-Kern}
+\begin{aufgabe}[Vertiefung]{Quellstencil-Gl\"attung und Subgrid-Fehlertrennung am Green-Kern}
 \label{ex:III_4_5}
 \begin{enumerate}[itemsep=1pt,topsep=1pt]
   \item Zerlegen Sie am Sensor $(5,0)$ f\"ur das $65 \times 33$-\emph{Fixed-Center}-Gitter den gesamten Punktfehler $\Delta_{\text{ges}} = c_{\text{MoL}} - c_{\text{Punkt}} = (45\,440{,}70 - 45\,021{,}62)\,\text{mg/m}^3$ in den r\"aumlich-zeitlichen Diskretisierungsfehler gegen\"uber dem Green-Zellmittel ($c_{\text{Zell}} = 44\,104{,}47\,\text{mg/m}^3$) und den reinen Subgrid-Mittelungsanteil ($c_{\text{Zell}} - c_{\text{Punkt}}$).

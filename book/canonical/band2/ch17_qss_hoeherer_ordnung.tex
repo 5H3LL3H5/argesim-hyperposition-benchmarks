@@ -71,16 +71,51 @@ wobei $\dq_{\min,i} > 0$ die absolute Untergrenze in der Einheit von $x_i$ und $
 \subsection{Exakte DEVS-Abbildung und gleichzeitige Meldungen}
 \label{sec:II_7_devs}
 
-Jeder QSS1-Zustand l\"asst sich exakt als atomares Parallel-DEVS-Modell (\kapref{ch:II_6}) formulieren~\mbox{\cite{kofman2001qss,chow1994pdevs}:}
+Ein QSS1-Netz mit festem Quantum l\"asst sich als Kopplung
+atomarer Parallel-DEVS-Modelle (\kapref{ch:II_6}) beschreiben
+\cite{kofman2001qss,chow1994pdevs}. Jeder Baustein verbindet
+die Quantisierung seiner Komponente mit der zugeh\"origen
+rechten Seite $f_i$. Er speichert deshalb auch die zuletzt
+empfangenen quantisierten Nachbarwerte.
 \begin{itemize}
-  \item \textbf{Zustand:} $s_i = (x_i, \qstate{i}, v_i, \sigma_i)$, wobei $\sigma_i = \ta_i(s_i) \in [0, \infty]$ die Restzeit bis zum n\"achsten Schwellendurchtritt nach \glref{eq:II_7_qss1_next} ist.
-  \item \textbf{Ausgabefunktion $\lambda_i(s_i)$:} Sobald die Uhr $t$ die Verweilzeit $\sigma_i$ erreicht, sendet der Baustein den neuen Schwellenwert $x_i + v_i\sigma_i = \qstate{i} + \mathrm{sgn}(v_i)\dq_i$ \"uber seinen Ausgangsport.
-  \item \textbf{Interner \"Ubergang $\tint(s_i)$:} Aktualisiert $x_i \leftarrow x_i + v_i\sigma_i$, $\qstate{i} \leftarrow x_i$ und plant die neue Restzeit $\sigma_i \leftarrow \dq_i/\abs{v_i}$ (falls $v_i \neq 0$, sonst $\infty$).
-  \item \textbf{Externer \"Ubergang $\textfn(s_i, e, \bagX_i)$:} Trifft nach verstrichener Zeit $e < \sigma_i$ ein Eingangsbeutel mit aktualisierten Nachbarmeldungen ein, wird zun\"achst $x_i \leftarrow x_i + v_i e$ bis zur Ankunftszeit mit der \emph{alten} Steigung fortgeschrieben, sodann die neue Steigung $v_i^{\mathrm{neu}} = f_i(\statevec{q}^{\mathrm{neu}})$ berechnet und erst auf Basis des verbleibenden Abstands zu $\qstate{i} \pm \dq_i$ gem\"a{\ss} \glref{eq:II_7_qss1_next} neu geplant --- $\qstate{i}$ bleibt dabei unver\"andert!
-  \item \textbf{Konfluenter \"Ubergang $\tcon(s_i, \bagX_i)$:} Fallen eigenes Schwellenereignis und fremde Nachbarmeldung auf denselben Zeitpunkt $t$, werden \emph{zuerst} alle Ausgaben $\lambda$ aus dem gemeinsamen Vorzustand gebildet, dann alle Meldungen im System zugestellt und abschlie{\ss}end die neuen Steigungen f\"ur alle betroffenen Komponenten bestimmt.
+  \item \textbf{Zustand:} $s_i = (x_i, \qstate{i}, \widehat{\statevec{q}}_i, v_i, \sigma_i)$, wobei $\widehat{\statevec{q}}_i$ die ben\"otigten Nachbarwerte speichert und $\sigma_i = \ta_i(s_i) \in [0, \infty]$ die Restzeit bis zum n\"achsten Schwellendurchtritt nach \glref{eq:II_7_qss1_next} ist.
+  \item \textbf{Ausgabefunktion $\lambda_i(s_i)$:} Nach Ablauf der lokalen Verweilzeit $\sigma_i$, sendet der Baustein den neuen Schwellenwert $x_i + v_i\sigma_i = \qstate{i} + \mathrm{sgn}(v_i)\dq_i$ \"uber seinen Ausgangsport.
+  \item \textbf{Interner \"Ubergang $\tint(s_i)$:} Ohne gleichzeitige
+    externe Meldung schreibe $x_i$ mit der alten Steigung bis
+    $x_i + v_i\sigma_i$ fort und setze $\qstate{i}$ auf diesen
+    Wert. Berechne $v_i\leftarrow f_i(\statevec{q}^{+})$ aus der
+    neuen eigenen Meldung und den unver\"anderten Nachbarwerten.
+    Bei Selbstabh\"angigkeit darf die alte Steigung nicht
+    weiterverwendet werden. Plane danach die Restzeit
+    $\sigma_i\leftarrow\dq_i/\abs{v_i}$ bzw.\ $\infty$ bei $v_i=0$.
+  \item \textbf{Externer \"Ubergang $\textfn(s_i, e, \bagX_i)$:} Trifft nach verstrichener Zeit $e < \sigma_i$ ein Eingangsbeutel mit aktualisierten Nachbarmeldungen ein, wird zun\"achst $x_i \leftarrow x_i + v_i e$ bis zur Ankunftszeit mit der \emph{alten} Steigung fortgeschrieben, sodann der Nachbarspeicher mit dem ganzen Eingangsbeutel aktualisiert und die neue Steigung $v_i^{\mathrm{neu}} = f_i(\statevec{q}^{\mathrm{neu}})$ berechnet und erst auf Basis des verbleibenden Abstands zu $\qstate{i} \pm \dq_i$ gem\"a{\ss} \glref{eq:II_7_qss1_next} neu geplant --- $\qstate{i}$ bleibt dabei unver\"andert!
+  \item \textbf{Konfluenter \"Ubergang $\tcon(s_i, \bagX_i)$:}
+    Fallen eigene und fremde Meldungen zusammen, werden alle
+    Ausgaben aus dem gemeinsamen Vorzustand gebildet.
+    Schreibe bis zum Ereigniszeitpunkt mit der alten Steigung
+    fort, \"ubernimm die eigene Meldung und den gesamten
+    Eingangsbeutel gemeinsam und berechne danach die neue
+    Steigung und Restzeit. F\"ur die neue Steigung d\"urfen
+    keine Zwischenst\"ande der Nachrichtenverarbeitung
+    verwendet werden.
 \end{itemize}
 
-Warum ist diese strenge Zweiphasigkeit (\emph{Snapshot aller f\"alligen Ausgaben vor der ersten Steigungsneuberechnung}) unerl\"asslich? Betrachten wir zwei identische Integratoren $\tdot{x}_1 = \tdot{x}_2 = 1$ sowie einen Differenzempf\"anger $\tdot{x}_3 = \qstate{1} - \qstate{2}$ ab $\statevec{x}(0) = \statevec{q}(0) = \statevec{0}$ mit $\dq = 1/4$. Bei $t = 1/4$ erreichen beide Geber gleichzeitig ihr Quantum. W\"urde der Simulator die erste Meldung $\qstate{1} = 1/4$ bereits an Empf\"anger~$3$ durchreichen und ihn in der Zeit weiterrechnen lassen, bevor $\qstate{2} = 1/4$ eintrifft, entst\"unde ein k\"unstlicher Steigungsfehler von $\pm 1/4$ abh\"angig von der Reihenfolge in der Ereigniswarteschlange! Die Zweiphasen-Semantik mit \texttt{HyperTime}-Mikroschritten garantiert hingegen $\tdot{x}_3 = 0$ f\"ur alle $t \ge 0$ und exakt $\statevec{x}(1) = (1,\, 1,\, 0)\transpose$ unabh\"angig von jeder Tie-Break-Priorit\"at.
+Bei $\tdot{x}=-q$, $x(0)=q(0)=1$ und $\dq=0{,}1$ ist
+das erste Ereignis bei $t=0{,}1$: $x$ und $q$ haben dann den
+Wert $0{,}9$. Die neue Steigung ist $-0{,}9$, sodass das
+zweite Ereignis bei $0{,}1+0{,}1/0{,}9=0{,}211111\ldots$
+liegt. Mit der alten Steigung $-1$ erg\"abe sich f\"alschlich
+der Termin $0{,}2$.
+
+Warum ist diese strenge Zweiphasigkeit (\emph{Snapshot aller f\"alligen Ausgaben vor der ersten Steigungsneuberechnung}) unerl\"asslich? Betrachten wir zwei identische Integratoren $\tdot{x}_1 = \tdot{x}_2 = 1$ sowie einen Differenzempf\"anger $\tdot{x}_3 = \qstate{1} - \qstate{2}$ ab $\statevec{x}(0) = \statevec{q}(0) = \statevec{0}$ mit $\dq = 1/4$. Bei $t = 1/4$ erreichen beide Geber gleichzeitig ihr Quantum. W\"urde Empf\"anger~$3$ aus nur einer dieser Meldungen
+bereits eine neue Steigung f\"ur die Fortschreibung in
+physikalischer Zeit ableiten, entst\"unde je nach Reihenfolge
+der falsche Wert $\pm 1/4$. Nach gemeinsamer \"Ubernahme beider
+Meldungen sind die beiden quantisierten Werte dagegen gleich.
+Damit bleibt $\tdot{x}_3=0$ und im mathematischen Modell gilt
+$\statevec{x}(1)=(1,1,0)\transpose$. Mikroschritte k\"onnen
+die internen Phasen trennen; sie lassen hier keine physikalische
+Zeit verstreichen.
 
 % =============================================================================
 \section{Warum Hysterese unverzichtbar ist: Der $4/a$-Satz}
@@ -207,7 +242,47 @@ F\"ur $\tdot{x} = -a q$ ($a > 0$) werde bei einem eigenen Ereignis das Meldepoly
 \end{equation}
 F\"ur $p = 1, 2, 3, 4$ w\"achst die lokale Segmentl\"ange somit wie $\dq$, $\dq^{1/2}$, $\dq^{1/3}$ und $\dq^{1/4}$! Bei $a = 1\,\unit{s}^{-1}$, $x_0 = 1$ und $\dq = 0{,}01$ steigen die ersten Meldungszeitpunkte von $0{,}0100\,\unit{s}$ (\texttt{QSS1}) \"uber $0{,}1414\,\unit{s}$ (\texttt{QSS2}) und $0{,}3915\,\unit{s}$ (\texttt{QSS3}) auf $0{,}6999\,\unit{s}$ (\texttt{QSS4}) --- nahezu Faktor $70$ l\"angeres Segment.
 
-\textbf{Voraussetzungen f\"ur die globale $\bigO(\dq)$-Genauigkeit und $\bigO(\dq^{-1/p})$-Ereignisskalierung:} In allgemeinen nichtlinearen und gekoppelten Systemen \"ubertr\"agt sich diese lokale Skalierung nicht automatisch. Eine globale Fehlerschranke $\norm{\statevec{e}(t)} = \bigO(\dq)$ bei $\bigO(\dq^{-1/p})$ Meldungen erfordert vielmehr vier Bedingungen: (i) die Bandinvarianz $\abs{x_i(t) - q_i(t)} \le \dq_i$ auf allen Teilsegmenten (gesichert durch exakte Wurzelisolierung), (ii) nichtverschwindende f\"uhrende Restableitungen $x_i^{(p)} \neq 0$ (au{\ss}erhalb isolierter Wendepunkte), (iii) eine lokal Lipschitz-stetige, exponentiell stabile Dynamik bzw.\ ein endliches Gronwall-Zeitintervall sowie (iv) beschr\"ankte Defekte $r_i(t) = \tdot{x}_i(t) - f_i(\statevec{q}(t))$ aus der numerischen Taylor-Bestimmung der rechten Seite.
+\textbf{Globale Genauigkeit auf einem festen Zeitintervall.}
+Sei $\tdot{\statevec{y}}=f(\statevec{y})$ die Referenz und
+$\tdot{\statevec{x}}=f(\statevec{q})+\statevec{r}$ die
+St\"uckpolynom-N\"aherung mit Defekt $\statevec{r}$.
+Die N\"aherung $\statevec{x}$ sei stetig und st\"uckweise
+absolut stetig auf $[0,T]$. Ist $f$ auf dem betrachteten
+Bereich mit einer vom Quantum unabh\"angigen Konstante $L$
+Lipschitz-stetig, gilt f\"ur
+$\statevec{e}=\statevec{x}-\statevec{y}$ nach Gronwall
+\[
+  \norm{\statevec{e}(t)}
+  \le \mathrm{e}^{Lt}\norm{\statevec{e}(0)}
+    +\int_0^t\mathrm{e}^{L(t-s)}
+      \bigl(L\norm{\statevec{q}(s)-\statevec{x}(s)}
+        +\norm{\statevec{r}(s)}\bigr)\dd s .
+\]
+Setze $\dq=\max_i\dq_i$. Die Bandinvarianz liefert
+$\norm{\statevec{q}-\statevec{x}}=\bigO(\dq)$ bei fester
+Systemdimension. F\"ur den globalen Fehler $\bigO(\dq)$
+gen\"ugen auf diesem festen Intervall zus\"atzlich
+$\norm{\statevec{e}(0)}=\bigO(\dq)$ und
+$\int_0^T\norm{\statevec{r}(s)}\dd s=\bigO(\dq)$.
+Ein lediglich beschr\"ankter Defekt reicht nicht. Bei
+$\tdot y=-y$, $y(0)=0$ und der Testn\"aherung
+$x(t)=t$, $q(t)=\dq\lfloor t/\dq\rfloor$ ist auf $[0,1]$
+zwar $\abs{x-q}<\dq$ und $r=1+q\le 2$, trotzdem
+betr\"agt der Endfehler $1$ f\"ur jedes Quantum. Die
+Testn\"aherung ist ein Gegenbeispiel zur schw\"acheren
+Annahme, kein QSS-Lauf.
+
+\textbf{Ereignisaufwand.} Das lokale Resultat
+$s_*\propto\dq^{1/p}$ gilt f\"ur das oben hergeleitete
+Segment. Eine entsprechende globale Meldungszahl braucht
+eine eigene Absch\"atzung: Haben alle aufeinanderfolgenden
+eigenen Quantisierungsereignisse je Komponente einen Abstand
+von mindestens $c_i\dq^{1/p}$ mit vom Quantum unabh\"angigem
+$c_i>0$, folgen auf festem Horizont bei fester Dimension
+$\bigO(\dq^{-1/p})$ eigene Meldungen. In gekoppelten
+Systemen muss man insbesondere Aktualisierungen durch
+Nachbarn und etwaige weitere Ereignisse eigens z\"ahlen.
+Aus der Genauigkeitsschranke allein folgt keine Kostenaussage.
 
 \subsection{Konsistenter skalarer Taylor-Neustart, globale Schranke und Verifikation (\texttt{ME08})}
 \label{subsec:II_7_me08_neustart}
@@ -594,7 +669,7 @@ In diesem Kapitel haben wir explizite Quantized State Systems von \texttt{QSS1} 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.7]
 
 \needspace{12\baselineskip}
-\begin{aufgabe}[Basis]{Asynchrone \texttt{QSS1}-Termine und lokale Zeitspannen}
+\begin{aufgabe}[\"Ubung]{Asynchrone \texttt{QSS1}-Termine und lokale Zeitspannen}
 \label{ex:II_7_1}
 Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(0) = 2$ (dimensionslos) und festem Quantum $\dq = 0{,}5$.
 \begin{enumerate}[label=\alph*)]
@@ -604,7 +679,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \loesungsverweis[II]{sol:II_7_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Externe St\"orung und \texttt{QSS2}-Terminbestimmung}
+\begin{aufgabe}[\"Ubung]{Externe St\"orung und \texttt{QSS2}-Terminbestimmung}
 \label{ex:II_7_2}
 \begin{enumerate}[label=\alph*)]
   \item Eine \texttt{QSS1}-Komponente startet bei $x(0) = q(0) = 0$ mit Steigung $+1\,\unit{s}^{-1}$ und $\dq = 1/4$. Bei $t = 1/8\,\unit{s}$ springt ihre Steigung durch einen externen Eingang auf $-1\,\unit{s}^{-1}$. Wann durchquert $x$ die Null, wann erfolgt die erste interne Ausgabe und wann die zweite?
@@ -613,7 +688,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \loesungsverweis[II]{sol:II_7_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Gekoppelter Matrix-Fehlerschranken-Nachweis und Ausl\"oschung}
+\begin{aufgabe}[\"Ubung]{Gekoppelter Matrix-Fehlerschranken-Nachweis und Ausl\"oschung}
 \label{ex:II_7_3}
 \begin{enumerate}[label=\alph*)]
   \item Gegeben sei $\tdot{\statevec{y}} = \mat{A}\statevec{y}$ mit $\mat{A} = \begin{pmatrix}-2 & 1\\ 0 & -3\end{pmatrix}$ und $\dq = 0{,}04$. Berechnen Sie $\normt{\mat{A}}{\infty}$, bestimmen Sie $\mathrm{e}^{\mat{A}t}$ explizit, weisen Sie $M = 2$ und $\gamma = 2$ in der ungewichteten Maximumsnorm nach (und erl\"autern Sie, warum $M = 1$ bei $\gamma = 2$ dort nicht gilt) und berechnen Sie die asymptotische Fehlerschranke aus \satzref{satz:II_7_global_error} f\"ur $\statevec{e}(t) = \statevec{x}(t) - \statevec{y}(t)$ (bei $\statevec{e}(0) = \zero$) sowie f\"ur $\statevec{q}(t) - \statevec{y}(t)$.
@@ -622,7 +697,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \loesungsverweis[II]{sol:II_7_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Hysterese-Periode und Sturm-Zertifikat bei gekoppelter Tangente}
+\begin{aufgabe}[Vertiefung]{Hysterese-Periode und Sturm-Zertifikat bei gekoppelter Tangente}
 \label{ex:II_7_4}
 \begin{enumerate}[label=\alph*)]
   \item Ein nichtlineares System habe nahe dem Ruhezustand die Linearisierung $\tdot{x} = -500\,q$. Wie viele \texttt{QSS1}-Meldungen erzeugt die k\"unstliche Hysterese-Oszillation pro Sekunde gem\"a{\ss} \satzref{satz:II_7_hysterese_4a}, unabh\"angig davon, ob $\dq = 10^{-2}$ oder $\dq = 10^{-6}$ gew\"ahlt wird?

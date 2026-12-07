@@ -991,7 +991,11 @@ if TORCH_AVAILABLE:
             return recon.reshape(b, c, h, w)
 
     class HybridCorrectedSolver(nn.Module):
-        """Physics base + learnable residual Neural Operator with error-bounded fallback."""
+        """Physics base and learned residual with optional heuristic OOD fallback.
+
+        The input score and finite-output check do not bound solution error.
+        Without a fallback, even non-finite raw predictions are returned.
+        """
 
         def __init__(
             self,

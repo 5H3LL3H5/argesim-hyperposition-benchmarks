@@ -8,7 +8,36 @@
 \markboth{Vorwort und Leseanleitung}{}
 \label{sec:band1_vorwort}
 
-Ein mathematisches Pendel von einem Meter L\"ange ($\ell = 1{,}0\unit{m}$, $g = 9{,}81\unit{m/s^2}$) wird aus der Ruhe losgelassen. Bei einem kleinen Startwinkel von $\varphi_0 = 5^\circ$ liefert die aus der Schule vertraute Kleinwinkelformel $T_0 = 2\pi\sqrt{\ell/g} \approx 2{,}006\unit{s}$ fast denselben Wert wie die volle Physik ($T(5^\circ) \approx 2{,}007\unit{s}$). L\"asst man dasselbe Ein-Meter-Pendel jedoch bei $\varphi_0 = 60^\circ$ los, ben\"otigt das nichtlineare Modell $\tddot{\varphi} + (g/\ell)\sin\varphi = 0$ bereits $T(60^\circ) \approx 2{,}153\unit{s}$ --- rund $7{,}3\,\%$ l\"anger als $T_0$ (relativer Modellunterschied $(T - T_0)/T \approx 6{,}8\,\%$)! Warum verliert die bequeme Formel hier ihre G\"ultigkeit? Weil $\tddot{\varphi} + (g/\ell)\sin\varphi = 0$ den Rahmen elementarer Funktionen verl\"asst: Weder der Zeitverlauf $\varphi(t)$ noch die exakte Periodendauer $T(\varphi_0)$ lassen sich f\"ur $\varphi_0 > 0$ durch Polynome, Wurzeln oder gew\"ohnliche Winkelfunktionen hinschreiben. Dennoch existiert eine exakte nicht-elementare Referenz --- das vollst\"andige elliptische Integral erster Art $K\bigl(\sin(\varphi_0/2)\bigr)$ (mit Parameter $\mu = \sin^2(\varphi_0/2)$ in \kapref{ch:I_1}). Um Zeitverl\"aufe beliebiger Systeme rechnerisch zu bestimmen, ersetzt eine numerische Diskretisierung die stetige Zeit durch diskrete Zeitschritte $t_n$ und berechnet schrittweise diskrete L\"oserzust\"ande $(\varphi_n, \tdot{\varphi}_n)$. Dabei treten zwei grundverschiedene Fehlerquellen zutage: Der Abstand zwischen Kleinwinkeln\"aherung ($2{,}006\unit{s}$) und nichtlinearem Gesetz ($2{,}153\unit{s}$) ist ein reiner \textbf{Modellfehler}, w\"ahrend die Abweichung zwischen numerischer Zeitschrittl\"osung und exakter Referenz \emph{desselben} Modells den \mbox{\textbf{Diskretisierungsfehler}} bildet. Erst diese Trennung erm\"oglicht zwei saubere Pr\"ufungen: die \mbox{\textbf{Verifikation}} (\enquote{L\"osen wir die Modellgleichungen korrekt?}, etwa gegen die elliptische Integralreferenz und durch Schrittweitenkonvergenz) und die \textbf{Validierung} (\enquote{Bildet das Modell die Realit\"at f\"ur das konkrete Experiment treffend ab?}, sobald im Labor Luftwiderstand, Lagerreibung oder endlicher Abwurfwinkel hinzukommen).
+Ein mathematisches Pendel der L\"ange $\ell=1{,}0\unit{m}$ wird
+aus der Ruhe losgelassen ($g=9{,}81\unit{m/s^2}$). Die
+Kleinwinkelformel $T_0=2\pi\sqrt{\ell/g}$ liefert unabh\"angig
+vom Startwinkel dieselbe Periode von rund $2{,}006\unit{s}$.
+Das nichtlineare Idealmodell ergibt bei $5^\circ$ fast denselben
+Wert ($2{,}007\unit{s}$), bei $60^\circ$ dagegen
+$2{,}153\unit{s}$. Diese Periode ist rund $7{,}3\,\%$ l\"anger
+als $T_0$; bezogen auf die nichtlineare Referenz untersch\"atzt
+$T_0$ die Periode um rund $6{,}8\,\%$.
+
+\textbf{Woher kommt der Unterschied?} Die Kleinwinkelformel
+ersetzt $\sin\varphi$ durch $\varphi$, wobei $\varphi$ im
+Bogenma{\ss} eingesetzt wird. Bei $5^\circ$ unterscheiden sich
+beide Werte kaum. Bei $60^\circ$ ergibt der Sinus etwa $0{,}866$,
+die lineare N\"aherung dagegen etwa $1{,}047$. Das lineare Modell
+setzt somit auf dem Weg zum tiefsten Punkt eine zu starke
+R\"uckstellbeschleunigung an. Dass die genaue Periode mit einem
+elliptischen Integral berechnet wird, ist eine Eigenschaft ihrer
+L\"osungsdarstellung, nicht die Ursache des Modellunterschieds.
+\kapref{ch:I_1} entwickelt diese Integralreferenz.
+
+\textbf{Was wird bei der Simulation gepr\"uft?} Der Unterschied
+zwischen den beiden Modellwerten ist eine \emph{Modellabweichung}.
+Diskretisierungsfehler bestimmt man dagegen innerhalb desselben
+Modells, etwa indem man Zeitschrittwerte mit der nichtlinearen
+Integralreferenz vergleicht. Das ist \emph{Verifikation}: L\"ost
+das Verfahren die Modellgleichung hinreichend genau?
+\emph{Validierung} vergleicht die Modellvorhersage mit unabh\"angigen
+Messungen am realen Pendel. Dabei k\"onnen unter anderem Lagerreibung
+und Luftwiderstand eine Rolle spielen.
 
 Dieses Eingangsbeispiel spannt den Bogen f\"ur drei Leitfragen, die das gesamte Werk durchziehen (erg\"anzt in \kapref{ch:I_2} und \kapref{ch:I_5} um den linearen Feder-Masse-D\"ampfer als zweiten tragenden Grundfaden f\"ur Energiebilanzen und Zeitschrittfehler):
 \begin{enumerate}
@@ -18,7 +47,7 @@ Dieses Eingangsbeispiel spannt den Bogen f\"ur drei Leitfragen, die das gesamte 
 \end{enumerate}
 
 {\brokenpenalty=10000
-Numerische Simulation ist heute in nahezu jedem Zweig der Ingenieurwissenschaften, der Physik, der Chemie und der Informatik unverzichtbar. Ob ein Feder-Masse-D\"ampfer ausgelegt, ein elektrischer Schaltkreis mit nichtlinearer Diode gepr\"uft, eine chemische Reaktionskette gesteuert oder eine dreidimensionale Fluidstr\"omung berechnet wird: Sobald reale Systeme nichtlinear, gekoppelt, ereignisgesteuert oder r\"aumlich verteilt sind, versagen geschlossene elementare L\"osungsformeln. Gleichzeitig zeigt die Erfahrung aus Lehre und Praxis, dass ein blinder Griff nach einem Standard-Solver schnell zu subtilen, schwer zu findenden Fehlern f\"uhrt --- sei es durch falsche Einheiten, fehlende Schrittweitenkontrolle, verletzte Stabilit\"atsgrenzen, unbemerkten Constraint-Drift oder \"ubersehene Unstetigkeiten.\par}
+Numerische Simulation ist heute in nahezu jedem Zweig der Ingenieurwissenschaften, der Physik, der Chemie und der Informatik unverzichtbar. Ob ein Feder-Masse-D\"ampfer ausgelegt, ein elektrischer Schaltkreis mit nichtlinearer Diode gepr\"uft, eine chemische Reaktionskette gesteuert oder eine dreidimensionale Fluidstr\"omung berechnet wird: F\"ur viele praktisch relevante Modelle ist keine geeignete geschlossene L\"osung verf\"ugbar. Nichtlinearit\"at, Kopplung oder r\"aumliche Verteilung allein schlie{\ss}en eine geschlossene L\"osung aber nicht aus. Gleichzeitig zeigt die Erfahrung aus Lehre und Praxis, dass ein blinder Griff nach einem Standard-Solver schnell zu subtilen, schwer zu findenden Fehlern f\"uhrt --- sei es durch falsche Einheiten, fehlende Schrittweitenkontrolle, verletzte Stabilit\"atsgrenzen, unbemerkten Constraint-Drift oder \"ubersehene Unstetigkeiten.\par}
 
 Dieses Lehrbuch verfolgt daher ein klares Ziel: Es f\"uhrt Schritt f\"ur Schritt von den physikalischen Erhaltungss\"atzen und den mathematischen Grundlagen bis zu gepr\"uften Algorithmen, sauberer Softwarearchitektur und realistischen Anwendungsstudien. Dabei orientiert sich die Darstellung bewusst an der bew\"ahrten Tradition deutschsprachiger Ingenieurlehrb\"ucher im Stil von Papula \cite{papula2018band1}: Jede Herleitung wird ohne Auslassungsfloskeln (\enquote{wie man leicht sieht}) mit allen algebraischen Zwischenschritten ausgef\"uhrt, durch mehrteilige geometrische Skizzen veranschaulicht und sofort an einem vollst\"andig von Hand durchgerechneten Zahlenbeispiel mit expliziten Einheiten erprobt, bevor sie in reproduzierbaren Python-Programmen umgesetzt wird.
 
@@ -51,7 +80,7 @@ Um Selbststudium und Vorlesung einen klaren roten Faden zu geben, verbindet jede
   \item \textbf{Algorithmik (\emph{Algorithmus}):} Strukturierte Pseudocode-K\"asten halten Schrittschleifen, Abbruchkriterien und Randf\"alle unabh\"angig von der Programmiersprache fest.
   \item \textbf{Softwareimplementierung (\emph{Rechenlabor}):} Eigenst\"andige, direkt lauff\"ahige Python-Referenzskripte zeigen die Umsetzung hinter den Schnittstellen von \texttt{argesim\_benchmarks} und \texttt{labs/}.
   \item \textbf{Experiment und Validierung:} Reproduzierbare numerische Experimente best\"atigen Konvergenzordnungen, Stabilit\"atsgrenzen und Erhaltungss\"atze gegen unabh\"angige Referenzen.
-  \item \textbf{Grenzen, Fehlerquellen und \"Ubungen:} Jedes Kapitel schlie{\ss}t mit typischen Fehlerquellen, einem kompakten Merksatz, Verst\"andnisfragen, einer Zusammenfassung sowie gestuften \"Ubungsaufgaben (Basis, Transfer, Forschung) samt Verweis auf die Musterl\"osung in Anhang~E.
+  \item \textbf{Grenzen, Fehlerquellen und \"Ubungen:} Jedes Kapitel schlie{\ss}t mit typischen Fehlerquellen, einem kompakten Merksatz, Verst\"andnisfragen, einer Zusammenfassung sowie Aufgaben der Kategorien \emph{\"Ubung} und \emph{Vertiefung} samt Verweis auf die Musterl\"osung in Anhang~E. Offene Forschungsfragen werden getrennt von den Aufgaben behandelt.
 \end{enumerate}
 
 Zur schnellen Orientierung sind die didaktischen Boxen im gesamten Werk farblich und typografisch einheitlich gekennzeichnet:
