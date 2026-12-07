@@ -2,7 +2,7 @@
 
 This workflow provides an isolated, read-only cloud validation build for
 ARGESIM textbook volumes (`band1`, `band2`, `band3`, `gesamtausgabe`, or `all`)
-from immutable `cloud/*` snapshot branches without modifying `main` or running
+from pinned `cloud/*` snapshots without modifying `main` or running
 long-running CP2 simulation jobs.
 
 ## Trigger and Inputs
@@ -13,14 +13,19 @@ automatically via `reference-suite.yml`).
 Inputs:
 - `commit_sha` (required string): Exact 40-character lowercase hexadecimal commit
   SHA to validate.
-- `snapshot_ref` (required string): Immutable snapshot branch matching
+- `snapshot_ref` (required string): Snapshot branch matching
   `^cloud/[A-Za-z0-9._/-]+$`.
 - `volume` (choice, default `band1`): One of `band1`, `band2`, `band3`,
   `gesamtausgabe`, `all`.
 
 ## Usage
 
-1. Push the exact commit to an immutable `cloud/<name>` branch:
+Board #114 task coordination is not authorization to dispatch this workflow.
+Obtain explicit user approval for the manual dispatch and follow applicable
+`AGENTS.md` rules for any separate operation.
+
+1. Use an authorized `cloud/<name>` branch for the exact commit. Treat the ref
+   as immutable by coordination policy; do not advance or reuse it:
    ```bash
    git push origin <commit_sha>:refs/heads/cloud/<snapshot-name>
    ```
@@ -50,7 +55,9 @@ Inputs:
   - `git fetch --no-tags --filter=blob:none` (unshallowing if shallow) of
     `main` and the requested `cloud/*` ref so full commit ancestry is checked,
   - rejection if `commit_sha` equals or is an ancestor of `origin/main`,
-  - exact match between `origin/<snapshot_ref>^{commit}` and `commit_sha`.
+  - exact match between `origin/<snapshot_ref>^{commit}` and `commit_sha` at
+    preflight. The workflow then checks out and verifies that exact SHA. This
+    does not establish permanent branch protection.
 - Bounded execution: `timeout-minutes: 45` and `concurrency` grouped per
   `commit_sha` and `volume` (`cancel-in-progress: false`).
 

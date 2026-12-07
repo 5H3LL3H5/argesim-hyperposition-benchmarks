@@ -3,7 +3,7 @@
 The catalog and runner generate the status and CLI-task tables below. A family
 can reach `validated` for a specific observable. The reference report gives
 the applicable parameter set, comparison, and tolerance. C18 has executable
-algorithms and a reproducible figure demo, while the original data pair
+algorithms and a reproducible Figures 1 and 2 demo, while the original data pair
 remains outstanding. [Evidence gates](METHODOLOGY.md#evidence-gates) |
 [Reference comparisons](docs/PUBLISHED_REFERENCE_CHECKS.md) |
 [Official catalog](https://www.argesim.org/benchmarks)
@@ -40,7 +40,9 @@ remains outstanding. [Evidence gates](METHODOLOGY.md#evidence-gates) |
 ## Available Executable Scope
 
 Run a task with `python3 -m argesim_benchmarks run ID TASK`. Task names below
-come from the runner registry. Each evidence note identifies the measured case.
+come from the runner registry. The notes identify selected evidence, including
+historical runs; they do not repeat every registered configuration. In
+particular, the C20 counts below refer to the dated 2026-11-20 archive.
 
 <!-- BEGIN GENERATED EXECUTABLE SCOPE -->
 | ID | Registered CLI tasks | Scope and evidence |
@@ -73,7 +75,7 @@ come from the runner registry. Each evidence note identifies the measured case.
 
 ## Solver Applicability & Verified Modules
 
-| Backend | Valid scope in this repository | Current state |
+| Backend | Valid scope in this repository | Selected checks and evidence |
 |---|---|---|
 | Euler | explicit ODE and MOL systems; reference baseline | implemented and MMS/order verified (Gate 2) |
 | RK4 | explicit ODE and MOL systems | implemented and MMS/order verified (Gate 2) |
@@ -86,15 +88,15 @@ come from the runner registry. Each evidence note identifies the measured case.
 | Logarithmic QSS1/QSS2 | relative width with an absolute floor at each state update | [accuracy and cost across a decaying transient](docs/SOLVER_SELECTION.md) |
 | CQSS1 | centered first-order quantization for suitable Hamiltonian systems | implemented and invariant-tested |
 | LIQSS1/2/3, eLIQSS1/2/3, CheQSS1/2/3 | linearly implicit and Chebyshev generalized quantized integration | implemented and Gate 2 differential tested |
-| mLIQSS1/2/3 | coupled stiff state groups (linear-system solve) | implemented and Gate 2 verified |
+| mLIQSS1/2/3 | coupled stiff state pairs; order three is an experimental Python extension | selected numerical regressions, not a general group solve |
 | LIQSS2-BDF | mixed state/time integration with LIQSS2 and BDF1/2 | implemented and tested |
 | Hybrid runtime & Brent-ULP | guards at accepted steps, cubic-Hermite localization, `EventBracket` machine-resolution diagnostics, dimension-changing resets | classical and QSS backends, property-tested |
-| DAE & Geometric Integration | `solve_dae` (native projection, RATTLE/Stoermer-Verlet, optional CasADi/IDAS residual interface) | invariant-tested; automatic index reduction remains explicit |
-| DES / NSA-DEVS & PDES | `HyperTime`, `DesScheduler`, 7 event calendars (`nsa_devs/calendars.py`), conservative Lookahead & optimistic Time Warp (`nsa_devs/pdes.py`) | unit and scaling parity tested (Gate 2 & Gate 3) |
-| C++20 Reference Kernels | `cavity_d2q9.cpp`, `gruppen_qss34.cpp`, `rhs_vertrag.cpp`, `calendar_bench.cpp` | compiled `-std=c++20 -O2 -Wall -Wextra -Werror` and parity-tested |
-| SciML & Neural Operators | `argesim_benchmarks/solvers/sciml/`: `FNO`, `TFNO`, `SFNO`, `UNO`, `UQNO`, `FNOGNO`, `GINO`, `LocalNO`, `CoDA-NO`, modal/physics-structured | leakage-free train/val/test + negative-result suite (Gate 4) |
-| Control, ROM & Estimation | `argesim_benchmarks/solvers/control/`: POD-Galerkin ROM, Luenberger observer, Kalman filter, Offset-free MPC & C13 crane control | closed-loop stability & actuator-constraint verified (Gate 4) |
-| Standardized Labs | 20 unpacked 11-part laboratories under `labs/` + `labs/_shared/field_loader.py` | executed and SHA-256 verified (Gate 3) |
+| DAE & Geometric Integration | public `solve_dae` residual interface via optional CasADi/IDAS; separate projection, RATTLE/Stoermer-Verlet and reduced models | selected residual and invariant tests; index reduction is not automatic |
+| DES / NSA-DEVS & PDES | `HyperTime`, `DesScheduler`, 7 event calendars (`nsa_devs/calendars.py`), conservative Lookahead & optimistic Time Warp (`nsa_devs/pdes.py`) | deterministic trace and calendar tests; scaling evidence is workload-specific |
+| C++20 Reference Kernels | `cavity_d2q9.cpp`, `gruppen_qss34.cpp`, `rhs_vertrag.cpp`, `calendar_bench.cpp` | compiled `-std=c++20 -O2 -Wall -Wextra -Werror -pedantic` for selected parity tests when a compiler is available |
+| SciML & Neural Operators | `argesim_benchmarks/solvers/sciml/`: `FNO`, `TFNO`, `SFNO`, `UNO`, `UQNO`, `FNOGNO`, `GINO`, `LocalNO`, `CoDA-NO`, modal/physics-structured | selected CP2/architecture regressions with the optional SciML runtime (Gate 4); splits and negative results are study-specific |
+| Control, ROM & Estimation | `argesim_benchmarks/solvers/control/`: POD-Galerkin ROM, Luenberger observer, Kalman filter, Offset-free MPC & C13 crane control | selected closed-loop and actuator-constraint cases (Gate 4), not a general proof |
+| Standardized Labs | 20 unpacked 11-part laboratories under `labs/` + `labs/_shared/field_loader.py` | Gate 3 checks split field hashes, lab contracts and selected executable tests |
 
 ## Evidence Boundaries
 
@@ -104,7 +106,7 @@ come from the runner registry. Each evidence note identifies the measured case.
   Each published vector trace has 2,000 reconstructed samples from 0.00 to 19.99 s.
 - C09 records a passing pre-disturbance plateau and two open Simulink figure
   discrepancies. C13's independent linear reference covers Task A and is paired
-  with closed-loop LQR/MPC/Offset-free MPC validation in `argesim_benchmarks/solvers/control/`.
+  with separate closed-loop LQR/MPC/Offset-free MPC tests in `argesim_benchmarks/solvers/control/`.
   C17R's deterministic reference covers the default ODE; its spatial experiment
   compares a distribution of seeded runs with one published scalar.
 - C19R requires spatial grid studies as well as a time integrator.

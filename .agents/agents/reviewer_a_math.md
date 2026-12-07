@@ -24,3 +24,8 @@ EVALUATION MANDATE (Section 3, Reviewer A):
 
 OUTPUT CONTRACT:
 Return structured JSON findings conforming strictly to `docs/quality/didactic_excellence/findings/schema.json` (all 23 required fields, severity P0-P3, initial status `discovered`) plus persistent coverage records (all 10 required fields per Section 6.2).
+The published schema is the reviewer submission format; the live validator in
+`tools/review_workflows/common.py` also applies contextual status and verification
+rules. It may accept runtime extension metadata not representable in the
+submission schema. Schema validation alone is not evidence of live acceptance
+or independent verification.

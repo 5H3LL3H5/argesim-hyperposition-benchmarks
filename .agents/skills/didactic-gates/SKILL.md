@@ -7,6 +7,9 @@ description: Evaluate Didactic Quality Gates G-DID-01 through G-DID-08 individua
 
 ## Execution
 ```bash
-export TMPDIR=/home/lstenzel/.cache/argesim-tmp/gdid && mkdir -p -m 0700 "$TMPDIR" && export TMP="$TMPDIR" TEMP="$TMPDIR"
-python3 tools/review_workflows/dispatch_workflow.py --workflow G-DID --gate all --execute --json
+: "${ARGESIM_TMPDIR_ROOT:?Set this to an authorized private disk-backed scratch root}"
+TMPDIR="$(mktemp -d "$ARGESIM_TMPDIR_ROOT/gdid.XXXXXX")" || exit 1
+export TMPDIR TMP="$TMPDIR" TEMP="$TMPDIR"
+python3 tools/review_workflows/dispatch_workflow.py --workflow G-DID --gate all \
+  --tmpdir "$TMPDIR" --execute --json
 ```

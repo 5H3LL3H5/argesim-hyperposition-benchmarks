@@ -38,6 +38,7 @@ permissions:
 jobs:
   didactic-delta-hosted:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Resolve immutable review commits
         id: review-refs
@@ -89,12 +90,13 @@ jobs:
 
       - name: Configure disk-backed runner TMPDIR
         run: |
-          mkdir -p -m 0700 "$RUNNER_TEMP/argesim_w09_tmp"
-          echo "TMPDIR=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
-          echo "TMP=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
-          echo "TEMP=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
-          echo "ARGESIM_TMPDIR_ROOT=$RUNNER_TEMP/argesim_w09_tmp" >> "$GITHUB_ENV"
-          echo "ARGESIM_RESOURCE_STATE_FILE=$RUNNER_TEMP/argesim_w09_tmp/rc_state.json" >> "$GITHUB_ENV"
+          scratch="$(mktemp -d "$RUNNER_TEMP/argesim-w09.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.XXXXXX")"
+          {
+            printf '%s=%s\n' TMPDIR "$scratch" TMP "$scratch" TEMP "$scratch"
+            printf '%s=%s\n' ARGESIM_TMPDIR_ROOT "$scratch"
+            printf '%s=%s\n' ARGESIM_RESOURCE_STATE_FILE "$scratch/rc_state.json"
+            printf '%s=%s\n' W09_REPORT_DIR "$scratch/didactic_delta_report"
+          } >> "$GITHUB_ENV"
 
       - name: Verify strict ASCII, revision state sync, and traceability
         run: |
@@ -140,8 +142,8 @@ jobs:
           if not base_sha or set(base_sha) == {"0"}:
               base_sha = "HEAD~1"
 
-          out_dir = Path(os.environ["RUNNER_TEMP"]) / "didactic_delta_report"
-          out_dir.mkdir(parents=True, exist_ok=True)
+          out_dir = Path(os.environ["W09_REPORT_DIR"])
+          out_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
           impact_path = out_dir / "w09_impact.json"
           cmd = [
               sys.executable,
@@ -214,5 +216,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: didactic-delta-impact-report
-          path: ${{ runner.temp }}/didactic_delta_report/
+          path: ${{ env.W09_REPORT_DIR }}/
           if-no-files-found: error

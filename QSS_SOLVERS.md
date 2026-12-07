@@ -43,7 +43,7 @@ In a stiff system a fast relaxation can force many small updates while the obser
 
 ### Methods that shape the quantization error
 
-The difference `x − q` can vary across a smooth section while staying inside its local error band. Extended LIQSS (eLIQSS) uses the full predicted interval allowed by its difference polynomial. CheQSS chooses a shifted Chebyshev polynomial to distribute the error across that interval. A change in another component can invalidate either prediction early.
+The difference `x - q` can vary across a smooth section while staying inside its local error band. Extended LIQSS (eLIQSS) uses the full predicted interval allowed by its difference polynomial. CheQSS chooses a shifted Chebyshev polynomial to distribute the error across that interval. A change in another component can invalidate either prediction early.
 
 | Runtime name | What changes at an update |
 |---|---|
@@ -64,7 +64,7 @@ The difference `x − q` can vary across a smooth section while staying inside i
 |---|---|
 | `euler` | Uses the slope at the start of each fixed time step for all states. The caller chooses a positive step small enough for the dynamics. |
 | `rk4` | Combines four slope evaluations per fixed step. On smooth sections this gives fourth-order accuracy. The caller sets the step size. |
-| `rk45` | Uses two Dormand–Prince approximations from shared stages to estimate error, reject a step if needed and choose the next step size. |
+| `rk45` | Uses two Dormand-Prince approximations from shared stages to estimate error, reject a step if needed and choose the next step size. |
 | `solve_dae` (IDAS) | Accepts a residual linking states, derivatives and algebraic unknowns. Starting from consistent values, IDAS uses implicit BDF steps to satisfy the equations together. The study uses this optional API separately on the regular index-one C21 diode model. |
 
 ## Options and interfaces
@@ -72,7 +72,7 @@ The difference `x − q` can vary across a smooth section while staying inside i
 Pass an autonomous `InitialValueProblem` directly to a quantized method or select its runtime name through `solve_ivp`. The functions can be used independently of the benchmark runner. [Dispatcher and accepted options](argesim_benchmarks/runtime.py)
 
 All quantized methods use `quantum`, scalar or one value per state.
-`max_events` limits quantized updates and `simultaneous_tolerance` controls grouping of nearly simultaneous events. LIQSS-BDF also has a `max_steps` budget for its time-stepped partition. QSS3/QSS4 and the implicit variants also accept an absolute
+`max_events` limits quantized updates. Where supported, `simultaneous_tolerance` controls grouping of nearly simultaneous events; see the [runtime option table](argesim_benchmarks/runtime.py). QSS3/4 take `derivative_step` for numerical derivatives. LIQSS-BDF also has a `max_steps` budget for its time-stepped partition. QSS3/QSS4 and the implicit variants also accept an absolute
 `derivative_step` override for their right-hand-side Taylor stencil.
 The quantizer accumulates elapsed time from the start of each solve.
 Result timestamps, RHS evaluations, Jacobians and hybrid guards use the problem's absolute clock. The time-origin regressions compare work counts and state values for the same autonomous problem at zero and at a large offset. [Clock tests](tests/test_runtime.py)
@@ -81,11 +81,11 @@ The [selection study](docs/SOLVER_SELECTION.md) compares stiff and nonstiff case
 
 ## Jacobian contract
 
-LIQSS, eLIQSS, CheQSS and mLIQSS accept a `jacobian(time, state)` callback returning a square matrix of numeric partial derivatives in state order.
+The LIQSS, eLIQSS, CheQSS and mLIQSS families accept a `jacobian(time, state)` callback returning a square matrix of numeric partial derivatives in state order.
 
 If it is omitted, the solver constructs a dense centered finite-difference
 Jacobian. `jacobian_step` is the positive relative perturbation used by that
-fallback. mLIQSS also accepts `coupling_tolerance`, a non-negative threshold
+fallback in the implicit quantized families; the mixed LIQSS-BDF backend exposes its own partition options. mLIQSS also accepts `coupling_tolerance`, a non-negative threshold
 relative to each Jacobian row scale that suppresses numerical-noise couplings.
 
 ```python
@@ -109,7 +109,7 @@ result = mliqss2(
 The dispatcher accepts the same methods. `eqss`, `eqss1`, `eqss2` and `eqss3`
 are compatibility spellings for the canonical `eliqss*` names used by the
 paper. `liqss_bdf` and `liqssbdf` normalize to `liqss-bdf`. When a model
-has no method-specific defaults for a quantized backend, the dispatcher uses the model’s `qss2` defaults, or its `qss1` defaults if `qss2` is absent. Explicit user options take precedence.
+has no method-specific defaults for a quantized backend, the dispatcher uses the model's `qss2` defaults, or its `qss1` defaults if `qss2` is absent. Explicit user options take precedence.
 
 ## Numerical definition
 
@@ -201,10 +201,10 @@ tolerance. [Mixed-mode solver](argesim_benchmarks/solvers/mixed_qss.py)
 
 The repository ships an optional subprocess adapter for the pinned CIFASIS
 engine. It translates a scalar linear-decay request into micro-Modelica and
-runs the native QSS1 or QSS2 method. The archived pilot checks the analytic
+runs the native QSS1 or QSS2 method. The archived 2026-09-28 scalar pilot checks the analytic
 solution at every emitted sample and reports endpoint coverage separately.
 The native pilot and the Python solver examples have different input
-contracts. [Installation and protocol](docs/CIFASIS_ORACLE.md) ·
+contracts; the scalar pilot does not qualify native parity for the Python methods. [Installation and protocol](docs/CIFASIS_ORACLE.md) |
 [Native results](docs/evidence/cifasis-linear-decay-20260928.json)
 
 Primary algorithm references:
@@ -215,7 +215,7 @@ Primary algorithm references:
   Methods](https://www.fceia.unr.edu.ar/~kofman/files/liqss_imp_v2.pdf).
 - M. Bergonzi et al., [On General Linearly Implicit Quantized State System
   Methods](https://doi.org/10.1007/s40314-026-03858-3) (2026).
-- M. Bortolotto et al., [Métodos de integración por cuantificación en sistemas
+- M. Bortolotto et al., [Metodos de integracion por cuantificacion en sistemas
   hamiltonianos (CQSS)](https://usuarios.fceia.unr.edu.ar/~kofman/files/lsd0802.pdf).
 - F. Di Pietro et al., [Mixed-Mode State-Time Discretization in ODE Numerical
   Integration](https://fceia.unr.edu.ar/~kofman/files/mixed_mode_v5.pdf).
@@ -259,10 +259,10 @@ Dormand-Prince endpoint derivatives are reused (FSAL), including start-value
 reuse on rejected trials. The RHS must be deterministic for each `(time, state)`;
 known discontinuities belong in separate integration segments. Each solver
 invocation starts with a fresh cache. See the
-[bounded solver review](docs/SOLVER_REVIEW_2026-09-28.md) for regressions and limits.
+[bounded solver review](docs/archive/2026-09-28/SOLVER_REVIEW_2026-09-28.md) for regressions and limits.
 
 ## Reproducing a high-order boundary contact
 
-The calendar operates on the polynomial represented by its input coefficients. A small residual at an extremum triggers root counting for ambiguous contacts. It does not establish a root. If the physical coefficients are uncertain, evaluate that uncertainty separately from the time tolerance. The three variants of the parabola and the rounded cubic in the regression suite distinguish the two questions.
+The calendar operates on the polynomial represented by its input coefficients. A small residual at an extremum triggers exact Sturm root counting for ambiguous contacts in the represented polynomial. It does not by itself establish a root. If the physical coefficients are uncertain, evaluate that uncertainty separately from the time tolerance. The three variants of the parabola and the rounded cubic in the regression suite distinguish the two questions.
 
-[Illustrated derivation](docs/lehrbuch/gesamtausgabe/kapitel/06.md#qss-kontakt-nachweis) · [Registry of implementations, tests and figures](docs/lehrbuch/gesamtausgabe/rechenlabor/qss_pruefung/messung/kontakt_v919/methodenregister.csv)
+[Canonical high-order QSS chapter](book/canonical/band2/ch17_qss_hoeherer_ordnung.tex) | [Legacy illustrated contact proof](docs/lehrbuch/gesamtausgabe/kapitel/06.md#qss-kontakt-nachweis) | [Registry of implementations, tests and figures](docs/lehrbuch/gesamtausgabe/rechenlabor/qss_pruefung/messung/kontakt_v919/methodenregister.csv)

@@ -5,7 +5,7 @@ The [DEVS history and worked example](docs/QSS_DEVS_HISTORY.md) traces the origi
 The numerical methods below are compared with their cited publications.
 The implementation column and event counts describe the Python backends in
 this repository. For an introduction to each of the 19 quantized runtime names, start with the
-[solver guide](QSS_SOLVERS.md#how-to-read-a-qss-method-name). The scalar experiment below counts quantizer updates. The [eight-case comparison](docs/SOLVER_COMPARISON.md) separately measures accuracy, physical events and cost on ARGESIM models.
+[solver guide](QSS_SOLVERS.md#how-to-read-a-qss-method-name). The scalar experiment below counts quantizer updates. The archived [eight-case, 18-method extension](docs/SOLVER_COMPARISON.md) separately measured accuracy, physical events and cost on ARGESIM models.
 
 ## Numerical families
 
@@ -16,7 +16,7 @@ this repository. For an introduction to each of the 19 quantized runtime names, 
 | BQSS | 1 | backward quantized targets for stiff relaxation | `bqss1` implements dense updates with hysteresis and equilibrium holds |
 | LIQSS | 1-3 | stiffness dominated by the Jacobian diagonal | implemented |
 | mLIQSS | 1-2 | mutually coupled stiff state pairs | implemented |
-| mLIQSS3 | 3 | engine-level higher-order pair extension | implemented, explicitly experimental |
+| mLIQSS3 | 3 | higher-order Python pair extension | implemented, explicitly experimental |
 | eLIQSS / EQSS | 1-3 | extended update policy with larger bounded segments | implemented |
 | CheQSS | 1-3 | Chebyshev minimax difference polynomial | implemented |
 | CQSS | 1 in the defining publication | geometric integration of suitable Hamiltonian systems | implemented with explicit no-hysteresis cycle detection |
@@ -73,10 +73,11 @@ Chebyshev extrema may touch the error boundary without leaving the admissible
 interval and must not be counted as self-events.
 
 The Jacobian callback and dense centered finite-difference fallback have the
-same contract as LIQSS/mLIQSS. The polynomial root finder partitions at derivative roots and uses numerical
-tolerances to detect repeated roots. The native CIFASIS pilot exercises QSS1
-and QSS2 for scalar decay. The generalized methods in the comparison below
-use the Python implementations. [Root isolation](argesim_benchmarks/solvers/_polynomial.py) ·
+same contract as LIQSS/mLIQSS. The root finder partitions at derivative roots
+and uses exact Sturm counting to certify ambiguous contacts for the represented
+coefficients. The dated native CIFASIS pilot exercises only QSS1 and QSS2 for
+scalar decay; the generalized methods below are the Python implementations,
+not a native conformance test. [Root isolation](argesim_benchmarks/solvers/_polynomial.py) |
 [Native pilot](docs/CIFASIS_ORACLE.md)
 
 ## Reproducible work comparison
@@ -134,7 +135,7 @@ execution policy remain separate reusable layers.
   Methods](https://www.fceia.unr.edu.ar/~kofman/files/liqss_imp_v2.pdf).
 - M. Bergonzi et al., [On General Linearly Implicit Quantized State System
   Methods](https://doi.org/10.1007/s40314-026-03858-3) (2026).
-- M. Bortolotto et al., [Métodos de integración por cuantificación en sistemas
+- M. Bortolotto et al., [Metodos de integracion por cuantificacion en sistemas
   hamiltonianos (CQSS)](https://usuarios.fceia.unr.edu.ar/~kofman/files/lsd0802.pdf).
 - F. Di Pietro et al., [Mixed-Mode State-Time Discretization in ODE Numerical
   Integration](https://fceia.unr.edu.ar/~kofman/files/mixed_mode_v5.pdf).
