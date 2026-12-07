@@ -96,6 +96,30 @@ def _same_linear_hit(
     return delay * abs(slope) <= space_slack
 
 
+def _same_boundary_hit(
+    crossing: float,
+    elapsed: float,
+    time_slack: float,
+    state: float,
+    quantized: float,
+    slope_error: float,
+    quantum: float,
+    time: float,
+) -> bool:
+    """Group near-simultaneous events only when the state is at its band."""
+    if crossing == elapsed:
+        return True
+    if abs(crossing - elapsed) > time_slack:
+        return False
+    gap = max(0.0, quantum - abs(state - quantized))
+    space_roundoff = max(
+        8.0 * max(math.ulp(state), math.ulp(quantized), math.ulp(quantum)),
+        2.0 * math.ulp(time) * abs(slope_error),
+    )
+    space_slack = min(1.0e-8 * quantum, space_roundoff)
+    return gap <= space_slack
+
+
 def _smallest_nonnegative_root(
     a: float,
     b: float,
@@ -200,6 +224,7 @@ def qss1(
     states = [tuple(x)]
     events = 0
     evaluations = 0
+    zero_time_due: set[int] = set()
 
     while t < problem.t_bound:
         if events >= event_limit:
@@ -237,6 +262,7 @@ def qss1(
         )
         if relative is not None and t + elapsed == t:
             raise IntegrationError("qss1 quantum cannot advance the clock")
+        previous_time = t
         t += elapsed
         threshold = tolerance * max(1.0, abs(t), abs(elapsed))
         due = [
@@ -246,6 +272,12 @@ def qss1(
         ]
         if not due:
             raise IntegrationError("qss1 failed to identify the imminent quantizer")
+        if t == previous_time:
+            if any(index in zero_time_due for index in due):
+                raise IntegrationError("qss1 quantum cannot advance the clock")
+            zero_time_due.update(due)
+        else:
+            zero_time_due = set(due)
         if events + len(due) > event_limit:
             raise IntegrationError("qss1 exceeded max_events")
         for index in due:
@@ -462,6 +494,7 @@ def qss2(
     times = [t]
     states = [tuple(x)]
     events = 0
+    zero_time_due: set[int] = set()
 
     eps_sqrt = math.sqrt(sys.float_info.epsilon)
 
@@ -503,6 +536,9 @@ def qss2(
         )
         for state, q_val, qs_val, dx, ddx, delta in coefficients:
             c = state - q_val
+            if abs(c) >= delta:
+                crossings.append(0.0)
+                continue
             b = dx - qs_val
             a = 0.5 * ddx
 
@@ -538,17 +574,33 @@ def qss2(
             [qv + qs * elapsed for qv, qs in zip(q, q_slope)],
             method="qss2 quantizer",
         )
+        previous_time = t
         t += elapsed
 
         threshold = tolerance * max(1.0, abs(t), abs(elapsed))
         due = [
             index
             for index, crossing in enumerate(crossings)
-            if abs(crossing - elapsed) <= threshold
+            if _same_boundary_hit(
+                crossing,
+                elapsed,
+                threshold,
+                x[index],
+                q[index],
+                derivative[index] - q_slope[index] + x_second_deriv[index] * elapsed,
+                quanta[index],
+                t,
+            )
         ]
 
         if not due:
             raise IntegrationError("qss2 failed to identify the imminent quantizer")
+        if t == previous_time:
+            if any(index in zero_time_due for index in due):
+                raise IntegrationError("qss2 quantum cannot advance the clock")
+            zero_time_due.update(due)
+        else:
+            zero_time_due = set(due)
         if events + len(due) > event_limit:
             raise IntegrationError("qss2 exceeded max_events")
 

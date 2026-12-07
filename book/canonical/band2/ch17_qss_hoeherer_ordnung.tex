@@ -207,6 +207,69 @@ F\"ur $p = 1, 2, 3, 4$ w\"achst die lokale Segmentl\"ange somit wie $\dq$, $\dq^
 
 \textbf{Voraussetzungen f\"ur die globale $\bigO(\dq)$-Genauigkeit und $\bigO(\dq^{-1/p})$-Ereignisskalierung:} In allgemeinen nichtlinearen und gekoppelten Systemen \"ubertr\"agt sich diese lokale Skalierung nicht automatisch. Eine globale Fehlerschranke $\norm{\statevec{e}(t)} = \bigO(\dq)$ bei $\bigO(\dq^{-1/p})$ Meldungen erfordert vielmehr vier Bedingungen: (i) die Bandinvarianz $\abs{x_i(t) - q_i(t)} \le \dq_i$ auf allen Teilsegmenten (gesichert durch exakte Wurzelisolierung), (ii) nichtverschwindende f\"uhrende Restableitungen $x_i^{(p)} \neq 0$ (au{\ss}erhalb isolierter Wendepunkte), (iii) eine lokal Lipschitz-stetige, exponentiell stabile Dynamik bzw.\ ein endliches Gronwall-Zeitintervall sowie (iv) beschr\"ankte Defekte $r_i(t) = \tdot{x}_i(t) - f_i(\statevec{q}(t))$ aus der numerischen Taylor-Bestimmung der rechten Seite.
 
+\subsection{Konsistenter skalarer Taylor-Neustart, globale Schranke und Verifikation (\texttt{ME08})}
+\label{subsec:II_7_me08_neustart}
+
+Um die Potenzformel~\eqref{eq:II_7_qssp_step} nicht nur im ersten Segment, sondern auf \emph{jedem} Segment des skalaren Testproblems $\tdot{y} = -a y$ ($a > 0$, $y(0) = 1$, $y(t) = \mathrm{e}^{-at}$) exakt anzuwenden, m\"ussen die Koeffizienten am eigenen Ereignis $t_k$ mit kontinuierlichem Zustand $x_k = x(t_k)$ konsistent zur \emph{neuen} rechten Seite $\tdot{x} = -a q$ bestimmt werden. Mit der lokalen Segmentzeit $\tau = t - t_k$ setzen wir
+\[
+  q(\tau) = \sum_{j=0}^{p-1} b_j \tau^j,
+  \qquad
+  x(\tau) = \sum_{j=0}^{p} c_j \tau^j.
+\]
+Koeffizientenvergleich von $\tdot{x}(\tau) = -a q(\tau)$ mit Stetigkeit $c_0 = x_k$ liefert $c_{j+1} = -\frac{a}{j+1} b_j$ f\"ur $0 \le j < p$. Damit s\"amtliche Terme niedriger Ordnung im Differenzpolynom $x(\tau) - q(\tau)$ exakt verschwinden, muss das neue Meldepolynom rekursiv gem\"a{\ss}
+\begin{equation}
+  b_0 = x_k,
+  \qquad
+  b_j = -\frac{a}{j}\,b_{j-1} \quad (j = 1, \dots, p - 1)
+  \label{eq:II_7_me08_restart}
+\end{equation}
+initialisiert werden. Induktiv folgt $b_j = c_j = x_k(-a)^j/j!$ f\"ur $j < p$ sowie $c_p = x_k(-a)^p/p!$, sodass in reeller Arithmetik exakt $x(\tau) - q(\tau) = x_k(-a\tau)^p/p!$ und die lokale Ereignisdauer $\tau_* = \frac{1}{a}(p!\,\dq/\abs{x_k})^{1/p}$ wie in \glref{eq:II_7_qssp_step} gelten. F\"ur $x_k = 0$ ruht die L\"osung ohne weiteres internes Ereignis; eine Auswertung am Horizont $t = T$ ist eine \emph{Endauswertung} und kein internes Quantisierungsereignis.
+
+\textbf{G\"ultigkeitsgrenze gegen\"uber allgemeinem QSS und LIQSS:} Der geschlossene Neustart~\eqref{eq:II_7_me08_restart} gilt ausschlie{\ss}lich f\"ur den autonomen skalaren linearen Zerfall. In allgemeinen gekoppelten oder nichtlinearen Systemen --- wie im Produktions- und Referenzsolver \texttt{advanced\_qss.py} (tangentiales Update) --- k\"onnen mehrere Koeffizienten von $x(\tau) - q(\tau)$ ungleich null sein, sodass stets die fr\"uheste positive Wurzel des vollst\"andigen Differenzpolynoms gegen beide Bandgrenzen $\pm\dq$ bestimmt werden muss (\abschnref{sec:II_7_wurzeln}). Ebenso ist explizites QSS streng von den linear-impliziten Verfahren \texttt{LIQSS} und \texttt{eLIQSS} f\"ur steife Systeme (\kapref{ch:II_8}) zu trennen.
+
+\textbf{Globale Schranke und asymptotische Ereignisskalierung:} Aus \glref{eq:II_7_err_scalar} mit $e(0) = 0$ und Bandinvarianz $\abs{x(t) - q(t)} \le \dq$ folgt f\"ur \emph{alle drei Ordnungen} $p \in \{1, 2, 3\}$ dieselbe globale obere Fehlerschranke $\abs{e(t)} \le \dq(1 - \mathrm{e}^{-at})$. Es handelt sich um eine obere $\bigO(\dq)$-Schranke --- weder um einen Fehler $\bigO(\dq^p)$ noch um eine Behauptung exakter Proportionalit\"at; eine direkte \"Ubertragung auf gekoppelte Systeme ohne Normfaktoren (\glref{eq:II_7_err_vector}) ist unzul\"assig. Auf festem Horizont $T$ liefert die Summe der reziproken lokalen Segmentl\"angen f\"ur $\dq \to 0$ eine Riemann-Summe mit explizitem Vorfaktor (das abgeschnittene Endsegment tr\"agt h\"ochstens $\bigO(1)$ bei):
+\begin{equation}
+  N(\dq)\,\dq^{1/p} \longrightarrow
+  \frac{a}{(p!)^{1/p}}\int_0^T \mathrm{e}^{-a t/p}\dd t
+  = \frac{p\bigl(1 - \mathrm{e}^{-a T/p}\bigr)}{(p!)^{1/p}}.
+  \label{eq:II_7_me08_scaling}
+\end{equation}
+Ereigniszahlen sind dabei weder Laufzeitmessungen noch Speedup-Nachweise.
+
+\textbf{Gegenbeispiel bei \"Ubernahme alter Ableitungen (\texttt{QSS2}/\texttt{QSS3}):} \"Ubernimmt eine Implementierung nach einem eigenen Ereignis die Ableitungen des alten Segments statt nach \glref{eq:II_7_me08_restart} neu zu starten, verletzt sie die Voraussetzung der Monomformel. F\"ur $a = 1$, $p = 2$, $\dq = 0{,}01$ liegt das erste Ereignis bei $h_1 = \sqrt{0{,}02} \approx 0{,}141421$ mit $x_1 = 1 - h_1 + 0{,}01 \approx 0{,}868579$. Die alte Steigung $b_1^{\mathrm{alt}} = -1 + h_1 \approx -0{,}858579$ weicht von der konsistenten Steigung $b_1^{\mathrm{neu}} = -x_1 \approx -0{,}868579$ ab; im zweiten Segment verbleibt ein linearer Restterm $(-x_1 - b_1^{\mathrm{alt}})\tau$, sodass die alte Formel $h_2^{\mathrm{alt}} = \sqrt{2\dq/\abs{b_1^{\mathrm{alt}}}}$ die Schwelle um $15{,}26\,\%$ verfehlt ($\abs{r_{\mathrm{alt}}(h_2^{\mathrm{alt}})} \approx 0{,}008474$ statt $0{,}01$), w\"ahrend \glref{eq:II_7_me08_restart} die Bandgrenze bis auf Maschinenrest ($\approx \scinum{1{,}02}{-16}$) trifft. Bei \texttt{QSS3} ($\dq = 0{,}01$) \"uberschreitet die fehlerhafte Variante das Quantisierungsband um $37{,}05\,\%$ (Quotient $1{,}3705$) und t\"auscht bei $\dq = 0{,}0025$ einen zuf\"allig $43$-fach kleineren Endfehler ($\scinum{1{,}420}{-5}$ statt konsistent $\scinum{6{,}120}{-4}$) vor --- obwohl s\"amtliche zw\"olf Ereigniszahlen in \tabref{tab:II_7_me08_sweep} unver\"andert bleiben. Eine reine Ereigniszahlpr\"ufung ist daher kein hinreichendes Korrektheitsorakel.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Gemessene Verifikationsdaten von \texttt{me08\_quantization\_accuracy/run.py} ($a = 1$, $T = 3\,\unit{s}$, $x(0) = 1$, konsistenter Neustart~\eqref{eq:II_7_me08_restart}; maximaler interner Schwellenrest $\scinum{1{,}02}{-16}$).}
+  \label{tab:II_7_me08_sweep}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rrrrrrr@{}}
+    \toprule
+    $\dq$ & $N_{\mathrm{QSS1}}$ & $N_{\mathrm{QSS2}}$ & $N_{\mathrm{QSS3}}$ & $\abs{e_{\mathrm{QSS1}}(3)}$ & $\abs{e_{\mathrm{QSS2}}(3)}$ & $\abs{e_{\mathrm{QSS3}}(3)}$ \\
+    \midrule
+    $0{,}01$       & $95$   & $11$ & $5$  & $\scinum{4{,}585}{-3}$ & $\scinum{2{,}916}{-3}$ & $\scinum{2{,}173}{-3}$ \\
+    $0{,}0025$     & $380$  & $22$ & $8$  & $\scinum{1{,}178}{-3}$ & $\scinum{7{,}521}{-4}$ & $\scinum{6{,}120}{-4}$ \\
+    $0{,}000625$   & $1520$ & $44$ & $12$ & $\scinum{2{,}967}{-4}$ & $\scinum{1{,}921}{-4}$ & $\scinum{1{,}343}{-4}$ \\
+    $0{,}00015625$ & $6081$ & $88$ & $19$ & $\scinum{7{,}422}{-5}$ & $\scinum{4{,}864}{-5}$ & $\scinum{3{,}640}{-5}$ \\
+    \midrule
+    Quot.\ ($64\times$) & $64{,}01$ & $8{,}00$ & $3{,}80$ & Exp.\ $1{,}0000$ & Exp.\ $0{,}5000$ & Exp.\ $0{,}3210$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\abbref{fig:II_07c_me08_event_scaling_v11} und \abbref{fig:II_07d_me08_endpoint_errors_v11} zeigen denselben Sweep: Gleiche Ereigniszahlen k\"onnen mit sehr unterschiedlichen Endfehlern einhergehen. Die lokale Pr\"ufung in \abbref{fig:II_07e_me08_qss2_residual_v11} zeigt, woran die historische Variante scheitert: Zum geplanten Termin ist die Schwelle noch nicht erreicht.
+
+\bookfigure[0.96]{../../figures/band2/fig_II_07c_me08_event_scaling_v11.pdf}{Interne Ereignisse im skalaren ME08-Sweep bei $T=3\,\unit{s}$, ohne Endauswertung. Der Anstieg $\alpha=\log(N_{\mathrm{fein}}/N_{\mathrm{grob}})/\log(64)$ beim Verfeinern des Quantums liegt nahe $1/p$ (\glref{eq:II_7_me08_scaling}). Die ung\"ultige historische Variante ergibt dieselben Z\"ahlwerte; diese sind weder ein Korrektheits- noch ein Laufzeitnachweis.}{fig:II_07c_me08_event_scaling_v11}
+
+\bookfigure[0.96]{../../figures/band2/fig_II_07d_me08_endpoint_errors_v11.pdf}{Absolute Endfehler $\abs{x(T)-\mathrm{e}^{-T}}$ f\"ur $a=1$ und $T=3\,\unit{s}$. Die punktierte Linie ist die obere Schranke f\"ur den konsistenten Neustart, keine Behauptung exakter Proportionalit\"at. Der auff\"allig kleine historische \texttt{QSS3}-Endfehler bei $\dq=0{,}0025$ ist kein Genauigkeitsnachweis: Die gestrichelte Kurve geh\"ort zum ung\"ultigen Vergleichslauf.}{fig:II_07d_me08_endpoint_errors_v11}
+
+\bookfigure[0.96]{../../figures/band2/fig_II_07e_me08_qss2_residual_v11.pdf}{Normierter Abstand $\abs{x(\tau)-q(\tau)}/\dq$ im zweiten \texttt{QSS2}-Segment bei $\dq=0{,}01$. Die Markierungen zeigen die jeweils geplanten Ereignisse: Der konsistente Neustart trifft die Schwelle $1$ bis auf Rundung; die ung\"ultige historische Variante erreicht nur $0{,}8474$.}{fig:II_07e_me08_qss2_residual_v11}
+
+\FloatBarrier
+
+Auf der begleitenden Polynom-Integratorkette $\tdot{s} = 1$, $\tdot{x} = s$ ($s(0) = x(0) = 0$) sind $q_s(t) = t$ und $q_x(t) = t^2/2$ in \texttt{QSS3} exakt darstellbar: Beide Differenzpolynome verschwinden identisch, sodass exakt \emph{null} interne Quantisierungsereignisse auftreten und lediglich die getrennte Endauswertung $(s(1), x(1)) = (1,\, 0{,}5)$ erfolgt. Auch dieser exakte Spezialfall ist eine analytische Konsistenzprobe und kein Ersatz f\"ur allgemeine Solvertests.
+
 \subsection{Ursprungsverschiebung bei externen Ereignissen}
 
 Trifft nach verstrichener Zeit $\Delta t_{\mathrm{el}}$ eine Nachbarmeldung ein, d\"urfen die noch laufenden Polynome anderer Komponenten \emph{nicht} im alten lokalen Koordinatensystem verbleiben. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) wertet die neuen Taylor-Koeffizienten am Ursprung $s_0 = \Delta t_{\mathrm{el}}$ mittels Binomialsatz aus:
