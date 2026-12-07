@@ -1,0 +1,271 @@
+% Textbook introduction for Band III, Chapter III.8.
+% Replaces the opening prose and five-step bridge; see integration.patch.
+% Pure 7-bit ASCII. Existing chapter, theory and FNO anchors are preserved.
+
+\noindent
+Ein neuronaler Operator lernt eine Abbildung zwischen Funktionen. Bei einer
+W\"armeleitungsaufgabe kann seine Eingabe ein vollst\"andiges Temperaturprofil
+sein; seine Ausgabe ist das Temperaturprofil zu einem sp\"ateren Zeitpunkt.
+Beim Fourier Neural Operator (FNO) dient die Fouriertransformation dazu,
+diese Felder innerhalb des Netzes anders darzustellen. Die Transformation
+ist mathematisch vorgegeben. Gelernt wird, wie die dargestellten
+Feldinformationen zur gesuchten Ausgabe verarbeitet werden
+\cite{li2021fno,kovachki2023neuralop}.
+
+Diese Unterscheidung verbindet drei Fragen: Welche physikalische Abbildung
+soll approximiert werden? Wie werden ihre Ein- und Ausgaben dargestellt?
+Welche Teile des Rechenwegs werden aus Beispielen gelernt? Das folgende
+W\"armeleitungsbeispiel beantwortet diese Fragen schrittweise. Danach lassen
+sich die verschiedenen Operatorarchitekturen danach vergleichen, welche
+Geometrien, Feldstrukturen und numerischen Anforderungen sie unterst\"utzen.
+
+% =============================================================================
+\section{Mathematische Theorie der Neural Operators}
+\label{sec:III_8_theorie}
+% =============================================================================
+
+\subsection{Von Zahlen und Vektoren zu ganzen Feldern}
+\label{subsec:III_8_intro_fields}
+
+Eine skalare Funktion kann einer Temperatur eine Materialeigenschaft
+zuordnen. Ein gew\"ohnliches neuronales Netz kann eine Abbildung
+\[
+  N_\theta:\R^m\longrightarrow\R^n
+\]
+approximieren. Es verarbeitet dann beispielsweise $m$ Messwerte und gibt
+$n$ gesch\"atzte Gr\"o{\ss}en aus. Der Parametervektor $\theta$ enth\"alt
+die im Training bestimmten Gewichte.
+
+Bei einer partiellen Differentialgleichung ist die gesuchte Gr\"o{\ss}e
+h\"aufig ein Feld: Die Temperatur $u(x,t)$ h\"angt vom Ort $x$ und von der
+Zeit $t$ ab. Zum Zeitpunkt $t=0$ beschreibt $u_0(\cdot)$ das gesamte
+Anfangsprofil. Der Punkt in dieser Schreibweise steht f\"ur das noch freie
+Ortsargument. Sind Material, Gebiet, Randbedingungen und Beobachtungszeit
+$T$ festgelegt, ordnet der L\"osungsoperator jedem zul\"assigen
+Anfangsprofil ein sp\"ateres Profil zu:
+\begin{equation}
+  \opG_T:u_0(\cdot)\longmapsto u(\cdot,T).
+  \label{eq:III_8_intro_solution_map}
+\end{equation}
+Ein einzelner Wert $u_0(x_*)$ gen\"ugt dazu im Allgemeinen nicht. Die
+W\"armeausbreitung h\"angt auch von der Temperatur in der Umgebung ab.
+
+Ein \emph{neuronaler Operator} $\opG_\theta:\banachU\to\banachV$ ist eine
+parametrisierte Approximation einer solchen Abbildung zwischen
+Funktionenr\"aumen. Die R\"aume $\banachU$ und $\banachV$ legen fest,
+welche Eingangs- und Ausgangsfelder betrachtet werden und mit welcher
+Norm Fehler gemessen werden. Das Lernziel betrifft eine Familie
+zul\"assiger Eingaben. Das Training bestimmt einen Parametersatz, der
+anschlie{\ss}end f\"ur weitere Eingaben dieser Familie verwendet wird
+\cite{kovachki2023neuralop}.
+
+Im Rechner liegen auch diese Felder nur endlich aufgel\"ost vor.
+F\"ur ein hinreichend glattes skalares Feld und ein Gitter
+$\{x_j\}_{j=1}^N$ lautet die Eingabe beispielsweise
+\[
+  \mathbf{u}_0=(u_0(x_1),\ldots,u_0(x_N))^\top.
+\]
+Bei rauen Feldern k\"onnen stattdessen Zellmittelwerte oder
+Basis-Koeffizienten geeignete Daten sein. Der gespeicherte Vektor ist
+die diskrete Darstellung des Feldes; die physikalische Abbildung
+bezieht sich auf das Feld selbst. Ein Operatoransatz soll dieselben
+gelernten Parameter auf geeigneten unterschiedlichen Diskretisierungen
+verwenden k\"onnen. Diese Eigenschaft muss durch Darstellung,
+Quadratur und Implementierung getragen werden. Sie folgt nicht allein
+daraus, dass ein Programm verschiedene Tensorgr\"o{\ss}en akzeptiert.
+
+Auch vollst\"andig faltende CNNs k\"onnen unterschiedlich gro{\ss}e
+Gitter verarbeiten. Bei festem Pixelkern ver\"andert eine Gitterverfeinerung
+jedoch dessen physikalische Reichweite. Der entscheidende Vergleich
+betrifft deshalb die Konsistenz der Feldabbildung beim Gitterwechsel.
+
+\subsection{Welche Problemangaben geh\"oren zur Eingabe?}
+\label{subsec:III_8_intro_inputs}
+
+Der Operator in~\eqref{eq:III_8_intro_solution_map} wurde f\"ur feste
+Material- und Randdaten definiert. Soll das Modell auch ver\"anderliche
+Materialien oder Anregungen behandeln, m\"ussen diese Unterschiede
+in seinen Eingaben erkennbar sein. Ein station\"ares Beispiel ist
+\begin{equation}
+  -\nabla\!\cdot\!\bigl(\kappa(x)\nabla u(x)\bigr)=f(x)
+  \quad\text{in }\Omega,\qquad
+  u=g\quad\text{auf }\partial\Omega .
+  \label{eq:III_8_intro_diffusion}
+\end{equation}
+Auf einem festen geeigneten Gebiet, mit gleichm\"a{\ss}ig positiver und
+beschr\"ankter Leitf\"ahigkeit $\kappa$ sowie geeigneten Quellen- und
+Randdaten, beschreibt diese Dirichlet-Aufgabe einen eindeutigen
+schwachen L\"osungsoperator
+\[
+  \opG:(\kappa(\cdot),f(\cdot),g(\cdot))\longmapsto u(\cdot).
+\]
+Die Eingabe umfasst hier mehrere Funktionen. Eine im gesamten
+Datensatz festgehaltene Quelle oder Randbedingung muss nicht bei jedem
+Aufruf erneut \"ubergeben werden; ihre Festlegung bleibt aber Teil
+der Problemdefinition.
+
+Soll auch das Gebiet wechseln, wird zus\"atzlich eine geeignete
+Geometriedarstellung ben\"otigt. Ein auf einem festen Rechteckgitter
+trainiertes FNO erh\"alt diese F\"ahigkeit nicht schon durch seine
+Fouriertransformation. \"Ahnlich verlangt eine Zeitfortschrittsabbildung
+den vollst\"andigen dynamischen Zustand: Bei der Wellengleichung
+geh\"oren beispielsweise Auslenkung und Geschwindigkeit dazu.
+Ver\"anderliche zeitabh\"angige Anregungen m\"ussen \"uber das
+betrachtete Zeitintervall festgelegt oder als Eingabe verf\"ugbar sein.
+Identische Eingaben mit verschiedenen physikalisch erforderlichen
+Ausgaben w\"urden keine eindeutige zu lernende Abbildung definieren.
+
+\subsection{Was Fourierdarstellung und Lernen jeweils leisten}
+\label{subsec:III_8_intro_fourier}
+
+Ein glattes periodisches Feld kann als \"Uberlagerung von Sinus- und
+Kosinuswellen beschrieben werden. Die Fouriertransformation berechnet,
+mit welchen Amplituden und Phasen diese Wellen im Feld enthalten sind.
+Die R\"ucktransformation setzt aus den Koeffizienten wieder das Feld
+zusammen. Beides sind festgelegte mathematische Operationen.
+
+Bei einem r\"aumlichen FNO beziehen sich die Fouriermoden auf die
+\emph{Ortskoordinaten}. Eine hohe r\"aumliche Frequenz bedeutet eine
+kurze Wellenl\"ange. Eine Zeitreihe kann ebenfalls Fourier-transformiert
+werden; dann entstehen zeitliche Frequenzen. Welche Achsen transformiert
+werden, legt die Architektur fest. Der Name FNO bezeichnet daher keine
+gelernte Umrechnung von Zeit in Frequenz.
+
+Ein typischer FNO-Block transformiert ein verdecktes Merkmalsfeld
+$v_\ell(x)$ in den Fourierbereich, verarbeitet ausgew\"ahlte Moden mit
+gelernten Matrizen und transformiert das Ergebnis zur\"uck. Parallel dazu
+verarbeitet ein lokaler Zweig die Merkmale am jeweiligen Ort. Die
+Ergebnisse werden addiert und durch eine punktweise Nichtlinearit\"at
+gef\"uhrt \cite{li2021fno}. Die drei Rollen lassen sich damit trennen:
+\begin{itemize}
+  \item \textbf{Darstellung:} Fourier- und R\"ucktransformation sind fest.
+  \item \textbf{Gelernte Verarbeitung:} Modenmatrizen, lokale
+    Kanalabbildungen sowie Ein- und Ausgangsabbildungen enthalten
+    trainierbare Gewichte.
+  \item \textbf{Physikalische Aufgabe:} Die gew\"ahlten Ein- und Ausgabedaten
+    bestimmen, ob das Gesamtmodell etwa eine station\"are L\"osung oder
+    ein sp\"ateres Zustandsfeld approximieren soll.
+\end{itemize}
+Der Index $\ell$ z\"ahlt Netzschichten. Er bezeichnet keinen
+physikalischen Zeitschritt. Ebenso ist ein verdeckter Merkmalskanal
+nicht automatisch eine Temperatur, Geschwindigkeit oder ein Druck.
+
+\subsection{W\"armeleitung als vollst\"andige Handrechnung}
+\label{subsec:III_8_intro_heat}
+
+Betrachtet wird die dimensionslose W\"armegleichung auf einem Ring,
+parametrisiert durch $x\in[0,2\pi)$:
+\begin{equation}
+  \partial_t u=\kappa\,\partial_{xx}u,\qquad
+  u(x,0)=u_0(x),\qquad \kappa>0.
+  \label{eq:III_8_intro_heat}
+\end{equation}
+Die Felder sind periodisch, $\kappa$ ist konstant und es gibt keine
+Quelle. F\"ur glatte Anfangsdaten wird das Feld als Fourierreihe
+geschrieben:
+\[
+  u(x,t)=\sum_{k\in\mathbb Z}\widehat u_k(t)\,\mathrm e^{\mathrm i kx}.
+\]
+Zweimaliges Ableiten eines Basisterms ergibt
+$\partial_{xx}\mathrm e^{\mathrm i kx}=-k^2\mathrm e^{\mathrm i kx}$.
+Einsetzen in die W\"armegleichung liefert deshalb f\"ur jeden
+Fourierkoeffizienten eine eigene gew\"ohnliche Differentialgleichung:
+\begin{equation}
+  \frac{\mathrm d\widehat u_k}{\mathrm dt}
+    =-\kappa k^2\widehat u_k,\qquad
+  \widehat u_k(t+\Delta t)
+    =\mathrm e^{-\kappa k^2\Delta t}\widehat u_k(t).
+  \label{eq:III_8_intro_heat_multiplier}
+\end{equation}
+Die physikalische Entwicklung entspricht in dieser Darstellung
+einer Multiplikation jeder Mode mit einem bekannten Faktor.
+
+\begin{rechenbeispiel}[Zwei Wellenl\"angen und ein Mittelwert]
+\label{bsp:III_8_intro_heat}
+F\"ur $\kappa=1$, $\Delta t=0{,}1$ und
+\[
+  u_0(x)=1+\sin x+\tfrac12\sin(3x)
+\]
+ergibt sich exakt
+\[
+  u(x,0{,}1)
+  =1+\mathrm e^{-0{,}1}\sin x
+    +\tfrac12\mathrm e^{-0{,}9}\sin(3x)
+  \approx 1+0{,}90484\sin x+0{,}20328\sin(3x).
+\]
+Der Mittelwert $1$ geh\"ort zur Mode $k=0$ und bleibt erhalten.
+Die Mode $k=3$ besitzt die dreifache r\"aumliche Frequenz und die
+neunfache Abklingrate der Mode $k=1$. Kurze Wellen werden deshalb
+schneller gegl\"attet. Die Zahlen folgen direkt aus
+\eqref{eq:III_8_intro_heat_multiplier}; sie sind kein Trainingsergebnis.
+\end{rechenbeispiel}
+
+F\"ur diese spezielle Gleichung sind die modalen Faktoren analytisch
+bekannt. Ein neuronales Netz ist zu ihrer Berechnung nicht erforderlich.
+Das Beispiel erkl\"art, weshalb eine spektrale Darstellung n\"utzlich
+sein kann: Eine komplizierter wirkende Feldabbildung wird auf einfache
+Operationen an Koeffizienten zur\"uckgef\"uhrt. Bei ortsabh\"angigen
+Koeffizienten oder nichtlinearen Gleichungen koppeln die Fouriermoden
+im Allgemeinen miteinander. Ein FNO kann solche Zusammenh\"ange durch
+mehrere gelernte Bl\"ocke approximieren; seine Nichtlinearit\"aten im
+Ortsraum bewirken dabei ebenfalls eine Kopplung der Moden. Die
+Fouriertransformation allein liefert noch keine L\"osung dieser
+allgemeineren Aufgaben.
+
+\subsection{Vom gelernten Operator zum numerischen Verfahren}
+\label{subsec:III_8_intro_solver}
+
+Ein trainiertes Modell kann unmittelbar ein approximiertes
+L\"osungsfeld ausgeben. Es kann aber auch einen Startwert oder eine
+Korrektur f\"ur ein klassisches Verfahren vorschlagen. Bei einer
+diskretisierten station\"aren Aufgabe mit Residuum
+$R_h(\mathbf u)=\mathbf0$ kann aus dem vorhergesagten Feld
+ein Startvektor $\mathbf u^{(0)}$ auf dem Zielgitter gewonnen werden;
+$h$ bezeichnet dabei die r\"aumliche Diskretisierung.
+Anschlie{\ss}end bearbeitet der numerische L\"oser dieselbe diskrete Gleichung bis
+zu seinem festgelegten Abbruchkriterium. Ob der Vorschlag Aufwand
+spart, ist gegen den unver\"anderten L\"oser bei gleicher
+Zielgenauigkeit zu messen. Ein kleines Residuum impliziert nur
+zusammen mit einer passenden Stabilit\"ats- oder Konditionsaussage
+einen kleinen L\"osungsfehler. Diese Aussage betrifft zun\"achst den
+Fehler gegen\"uber der L\"osung der diskreten Gleichung.
+Diskretisierungsfehler gegen\"uber der kontinuierlichen PDE sind
+gesondert zu beurteilen.
+
+Auch bei direkter Vorhersage bleiben Grenzen zu pr\"ufen.
+Ein Gitterwechsel rekonstruiert keine Information, die in den
+Eingangsdaten fehlt. Andere Anfangszust\"ande, neue Randbedingungen
+oder ver\"anderte Materialparameter k\"onnen au{\ss}erhalb des
+gepr\"uften Eingabebereichs liegen. Eine gute Vorhersage f\"ur einen
+einzelnen Zeitschritt belegt zudem noch keine stabile wiederholte
+Zeitintegration. Randbedingungen, Erhaltungsgr\"o{\ss}en und
+Langzeitverhalten sind daher eigene Pr\"ufgegenst\"ande; diese
+Fragen werden in \kapref{ch:III_9} weiterentwickelt.
+
+Die Parameterzahl eines FNO kann bei festgehaltener Kanalbreite und
+Modenzahl von der Gitteraufl\"osung unabh\"angig bleiben.
+Der Arbeitsspeicher f\"ur Feldwerte, Aktivierungen und
+Fourier-Zwischenergebnisse w\"achst trotzdem mit der Zahl der
+Gitterpunkte. Aus Aufl\"osungs\"ubertragbarkeit folgt somit
+keine gitterunabh\"angige Speichergrenze.
+
+\begin{merksatz}[Drei Ebenen eines neuronalen Operators]
+Die physikalische Aufgabe definiert eine Abbildung zwischen Feldern.
+Eine Diskretisierung und gegebenenfalls eine Transformation bestimmen
+deren numerische Darstellung. Das neuronale Modell approximiert die
+Abbildung innerhalb einer festgelegten Problemfamilie. Die Qualit\"at
+dieser Approximation und ihre Eignung als numerischer Baustein
+m\"ussen f\"ur den vorgesehenen Einsatz nachgewiesen werden.
+\end{merksatz}
+
+\subsection{Vom Integraloperator zur FNO-Architektur}
+\label{subsec:III_8_fno}
+
+Die anschauliche Feldabbildung wird nun als Folge nichtlokaler
+Operatoren und punktweiser Abbildungen formuliert. Ein
+translationsinvarianter Integralkern auf einem periodischen Gebiet
+f\"uhrt auf eine Faltung; die Fourierdarstellung macht daraus eine
+Matrixmultiplikation je Mode. Diese Konstruktion begr\"undet die
+FNO-Schicht und ihre nachfolgenden Tensordurchl\"aufe
+\cite{li2021fno,kovachki2023neuralop}.
+
