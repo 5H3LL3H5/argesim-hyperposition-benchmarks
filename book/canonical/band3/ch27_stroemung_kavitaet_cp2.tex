@@ -187,76 +187,71 @@ Eine Versch\"arfung des Zeitquants $\dq$ um den Faktor $10$ \"andert im dargeste
 
 % ----------------------------------------------------------------------------
 \needspace{14\baselineskip}
-\section{Implementierung in Python}
+\section{Algorithmik: Feld\"uberblendung und D2Q9-Schritt}
 \label{sec:III_5_python}
 
-Das folgende Python-Skript implementiert die kubische Grob-Fein-Feld\"uberblendung \glref{eq:III_5_hermite_blend} sowie einen D2Q9-BGK-Kollisions- und Half-Way-Bounce-Back-Schritt f\"ur die Lid-Driven Cavity.\nopagebreak
+Die zwei Algorithmen trennen die glatte Feld\"uberblendung \glref{eq:III_5_hermite_blend} von einem D2Q9-BGK-Schritt mit Half-Way-Bounce-Back. Die Notation ist unabh\"angig vom Speicherlayout und macht die physikalischen Operationen sichtbar.
 
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,caption={D2Q9-Half-Way-Bounce-Back und Hermite-Hankel-\"Uberblendung f\"ur CP2 (\mbox{Python}).}]
-import numpy as np
-
-W = np.array([4/9, 1/9, 1/9, 1/9, 1/9, 1/36, 1/36, 1/36, 1/36], dtype=np.float64)
-CX = np.array([0, 1, 0, -1, 0, 1, -1, -1, 1], dtype=np.int64)
-CY = np.array([0, 0, 1, 0, -1, 1, 1, -1, -1], dtype=np.int64)
-OPP = np.array([0, 3, 4, 1, 2, 7, 8, 5, 6], dtype=np.int64)
-
-
-def hermite_weight(tick: int, k1: int = 32768, k2: int = 65536) -> float:
-    if tick <= k1:
-        return 0.0
-    if tick >= k2:
-        return 1.0
-    s = (tick - k1) / (k2 - k1)
-    return s * s * (3.0 - 2.0 * s)
-
-
-def blend_hankel_field(
-    u_fine: np.ndarray, u_hankel: np.ndarray, tick: int, k1: int = 32768, k2: int = 65536
-) -> np.ndarray:
-    """Smooth Hermite blending u = (1 - w)*u_fine + w*u_hankel between K1 and K2."""
-    w = hermite_weight(tick, k1, k2)
-    return (1.0 - w) * u_fine + w * u_hankel
-\end{lstlisting}
+\begin{algorithmus}[Glatte \"Ubergabe zwischen zwei Feldern]
+\label{alg:III_5_blend_pseudocode}
+\textbf{Eingabe:} Felder $u_f,u_H$ auf demselben Auswertungsgitter,
+Tick $n$, Grenzen $K_1<K_2$ (hier $32768$, $65536$).
+\begin{enumerate}
+\item $s\gets\min(1,\max(0,(n-K_1)/(K_2-K_1)))$.
+\item $w\gets s^2(3-2s)$.
+\item Gib $u\gets(1-w)u_f+wu_H$ zur\"uck.
+\end{enumerate}
+\end{algorithmus}
+Die Gewichte sind nichtnegativ und summieren sich zu eins.
+Eine glatte Gewichtsfunktion garantiert jedoch weder
+Impulsbilanz noch einen kleinen Fehler des Ersatzfeldes.
 
 \needspace{11\baselineskip}
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,lineskip=-0.6pt,aboveskip=4pt,belowskip=4pt,firstnumber=26,caption={Fortsetzung: D2Q9-Half-Way-Bounce-Back-Schritt f\"ur CP2 (\mbox{Python}).}]
-def lbm_step_cavity(f: np.ndarray, tau: float, u_lid: float) -> np.ndarray:
-    """One D2Q9 BGK collision + non-periodic streaming + link-wise half-way bounce-back tick."""
-    rho = f.sum(axis=0)
-    ux = np.tensordot(CX, f, axes=(0, 0)) / rho
-    uy = np.tensordot(CY, f, axes=(0, 0)) / rho
-    u2 = ux * ux + uy * uy
-
-    f_post = np.empty_like(f)
-    for i in range(9):
-        cu = CX[i] * ux + CY[i] * uy
-        feq = W[i] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * u2)
-        f_post[i] = f[i] - (f[i] - feq) / tau
-
-    # Non-periodic interior streaming first; stationary and lid wall links are reflected below
-    f_next = np.zeros_like(f)
-    _, ny, nx = f.shape
-    for i in range(9):
-        dx_i, dy_i = int(CX[i]), int(CY[i])
-        sx_src = slice(max(0, -dx_i), nx - max(0, dx_i))
-        sy_src = slice(max(0, -dy_i), ny - max(0, dy_i))
-        sx_dst = slice(max(0, dx_i), nx - max(0, -dx_i))
-        sy_dst = slice(max(0, dy_i), ny - max(0, -dy_i))
-        f_next[i, sy_dst, sx_dst] = f_post[i, sy_src, sx_src]
-
-    # Stationary south (y=0), west (x=0), east (x=-1) walls: reflect outgoing links per direction
-    for i in (2, 5, 6):
-        f_next[i, 0, :] = f_post[OPP[i], 0, :]
-    for i in (1, 5, 8):
-        f_next[i, :, 0] = f_post[OPP[i], :, 0]
-    for i in (3, 6, 7):
-        f_next[i, :, -1] = f_post[OPP[i], :, -1]
-    # Moving north lid (y=-1) overwrites lid-entering links with Ladd momentum term (rho_w = rho_post)
-    rho_north = f_post.sum(axis=0)[-1, :]
-    for i in (4, 7, 8):
-        f_next[i, -1, :] = f_post[OPP[i], -1, :] - 6.0 * W[OPP[i]] * rho_north * CX[OPP[i]] * u_lid
-    return f_next
-\end{lstlisting}
+\begin{algorithmus}[D2Q9-BGK-Kollision, Transport und Wandreflexion]
+\label{alg:III_5_lbm_pseudocode}
+\textbf{Eingabe:} Verteilungen $f_i(x)$, Relaxationszeit $\tau$,
+Deckelgeschwindigkeit $U_0$ in Gittereinheiten.
+Seien $c_i$ die neun Gitterrichtungen, $w_i$ ihre Gewichte
+($4/9$ f\"ur Ruhe, $1/9$ f\"ur Achsen, $1/36$ f\"ur Diagonalen)
+und $\bar i$ die Gegenrichtung ($c_{\bar i}=-c_i$).
+\begin{enumerate}
+\item F\"ur jeden Fluidknoten $x$:
+\[
+ \rho(x)\gets\sum_i f_i(x),\qquad
+ u(x)\gets \frac{\sum_i c_i f_i(x)}{\rho(x)}.
+\]
+Verlange $\rho(x)>0$ und endliche Werte.
+\item F\"ur alle $i$ am Knoten:
+\begin{align*}
+ a_i&\gets c_i\cdot u(x),\\
+ f_i^{eq}&\gets w_i\rho(x)
+   [1+3a_i+\tfrac92 a_i^2-\tfrac32|u(x)|^2],\\
+ f_i^*(x)&\gets f_i(x)-(f_i(x)-f_i^{eq})/\tau.
+\end{align*}
+\item Initialisiere einen getrennten Zielpuffer.
+F\"ur jeden Knoten $x$ und jede Richtung $i$:
+  \begin{enumerate}
+  \item Falls $x+c_i$ im Fluidgitter liegt:
+  $f_i^{neu}(x+c_i)\gets f_i^*(x)$.
+  \item Sonst bestimme die getroffene Wand.
+  Setze $u_w=(U_0,0)$ bei einem Link durch den Norddeckel,
+  sonst $u_w=(0,0)$. Bei einem Link durch zwei W\"ande hat
+  hier der Norddeckel Vorrang, falls er beteiligt ist.
+  \[
+   f_{\bar i}^{neu}(x)\gets
+   f_i^*(x)-6w_i\rho(x)c_i\cdot u_w.
+  \]
+  \end{enumerate}
+\item Gib den vollst\"andig beschriebenen Zielpuffer zur\"uck.
+\end{enumerate}
+\end{algorithmus}
+Die Eckkonvention entspricht dem Vorrang des Deckels in der
+bisherigen Lehrimplementierung; sie ist keine universelle
+Randbedingung. Die Massenbilanz, Wandgeschwindigkeit und
+Sensitivit\"at gegen Eckbehandlung werden unabh\"angig gepr\"uft.
+Die Dichte vor und nach der BGK-Kollision ist in exakter
+Arithmetik identisch; Rundungsabweichungen sind bei einer
+Implementierungspr\"ufung gesondert zu betrachten.
 
 \begin{laborbox}[Rechenlabore: CP2-Feldlabor, CP2-Genauigkeit und QSS-Pr\"ufung]
 Die kompletten D2Q9-Vollgitterl\"aufe ($257^2$, $350\,000$~Ticks), die station\"aren Ghia-Protokolle und die Hankel-\"Uberblendungsreihen f\"ur $\Rey \in \{975, 1000, 1025\}$ liegen unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_feldlabor}/} und \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_genauigkeit}/}. Die 19-L\"oser-QSS- und Rank-24-ROM-Vergleiche auf den $65\,025$~Vorticity-Knoten stehen unter \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/}, die Operator-Varianten unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_operatoren}/}; den direkten Vergleich von D2Q9-Randbedingungen im Poiseuille-Kanal bietet \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me13\_\allowbreak lbm\_\allowbreak d2q9\_\allowbreak boundary\_\allowbreak conditions/}.
