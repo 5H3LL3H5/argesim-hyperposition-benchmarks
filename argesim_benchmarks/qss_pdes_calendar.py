@@ -23,9 +23,14 @@ class PartitionedCalendar:
     """Local versioned heaps, plus a directory of the live partition minima."""
 
     def __init__(self, owners: Sequence[int], partitions: int):
-        if partitions < 1 or any(not 0 <= p < partitions for p in owners):
+        if isinstance(partitions, bool) or not isinstance(partitions, int):
+            raise TypeError("partitions must be an integer, not bool")
+        owner_list = tuple(owners)
+        if any(isinstance(p, bool) or not isinstance(p, int) for p in owner_list):
+            raise TypeError("owners must contain integer partition ids, not bool")
+        if partitions < 1 or any(not 0 <= p < partitions for p in owner_list):
             raise ValueError("invalid partition assignment")
-        self.owners = tuple(owners)
+        self.owners = owner_list
         self.now: Stamp | None = None
         self._versions = [0] * len(owners)
         self._local: list[list[Item]] = [[] for _ in range(partitions)]
@@ -35,6 +40,8 @@ class PartitionedCalendar:
         self._directory: list[Item] = []
 
     def _owner(self, node: int) -> int:
+        if isinstance(node, bool) or not isinstance(node, int):
+            raise TypeError("node must be an integer, not bool")
         if not 0 <= node < len(self.owners):
             raise IndexError("unknown node")
         return self.owners[node]
@@ -70,7 +77,11 @@ class PartitionedCalendar:
             if stamp is None:
                 continue
             time, micro = stamp
-            if not math.isfinite(time) or not isinstance(micro, int) or micro < 0:
+            if isinstance(time, bool) or not isinstance(time, (int, float)):
+                raise TypeError("physical time must be a real number, not bool")
+            if isinstance(micro, bool) or not isinstance(micro, int):
+                raise TypeError("microstep must be an integer, not bool")
+            if not math.isfinite(time) or micro < 0:
                 raise ValueError("use a finite physical time and a natural microstep")
             if self.now is not None and stamp <= self.now:
                 raise ValueError("new deadline must follow the committed event bag")
@@ -149,8 +160,13 @@ def certified_interval(
     horizon accounts for all other causes of outgoing messages. A zero reserve
     returns zero even when the polynomial vanishes (possible immediate event).
     """
-    if not all(isinstance(x, (Fraction, int)) for x in (margin, horizon, *coefficients)):
+    if any(
+        isinstance(x, bool) or not isinstance(x, (Fraction, int))
+        for x in (margin, horizon, *coefficients)
+    ):
         raise TypeError("supply integers or exact fractions")
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+        raise TypeError("iterations must be an integer, not bool")
     if not 1 <= len(coefficients) <= 3 or iterations < 1:
         raise ValueError("one to three terms and at least one bisection required")
     if margin < 0 or horizon < 0 or any(c < 0 for c in coefficients):

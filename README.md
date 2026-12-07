@@ -36,9 +36,8 @@ smoke task selects the digitized Figure 1 trace reconstruction
 
 ## Three-Volume Textbook and Gesamtausgabe
 
-This checkout contains the v11.0 textbook revision candidate. The four published
-PDFs and two release lab ZIPs below are v10.0 artifacts recorded in the
-[publication manifest](docs/ARGESIM_Buchstand.json). The
+This checkout contains the v11.1 textbook sources. The four PDFs and two
+distribution ZIPs are recorded in the [publication manifest](docs/ARGESIM_Buchstand.json). The
 [v9.22 Gesamtausgabe and lab notes](docs/lehrbuch/gesamtausgabe/Labor.md)
 document the earlier single-volume edition.
 
@@ -53,31 +52,29 @@ inside `argesim-book-toolchain:trixie`.
 | **Band III -- Anwendungen** | Chapters `III.1`..`III.12`: benchmark methodology, C01-C22/CP1/CP2 studies, SciML & 10 Neural Operators, OOD/UQ/hybrid solvers, POD-ROM, Kalman, Offset-free MPC | `book/masters/band3_anwendungen.tex` | [Band III PDF](docs/ARGESIM_Band_III_Anwendungen.pdf) |
 | **Gesamtausgabe** | All 34 chapters (`I.1`..`III.12`), Appendices `A`..`F`, verified BibTeX, and embedded lab attachments | `book/masters/gesamtausgabe.tex` | [Gesamtausgabe PDF](docs/ARGESIM_SOLVER_STUDY.pdf) |
 
-Use a checkout of the v10.0 publication revision to check its recorded source
-and artifact hashes.
+Use the v11.1 publication commit to check its recorded source and artifact hashes.
 
 ```sh
 python3 scripts/build_studienbuch.py --check
-python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v10_0.zip
+python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v11_1.zip
 ```
 
-Build and verify the candidate sources in a separate output directory. The
-current build script still writes v10.0 in its manifest.
+Build and verify the v11.1 sources in a separate output directory.
 
 ```sh
 python3 scripts/build_studienbuch.py --volume all --output-dir /tmp/argesim-book-candidate
 python3 scripts/build_studienbuch.py --verify-pdf --output-dir /tmp/argesim-book-candidate
 ```
 
-For the v11.0 candidate, Git-backed Core and Full package inputs come from
+For v11.1, Git-backed Core and Full package inputs come from
 `HEAD`. Both modes record that source commit in `M14_BUILD.json`.
 
 - **Core** (`--core-lab ZIP`): 7 standard labs + 18 mini-experiments, with the required split field archives.
 - **Full** (`--full-lab ZIP`): 20 standard labs + 18 mini-experiments, with all split field archives and expanded legacy field paths.
 - `--core-all` extends Core to 20 + 18 and the full split field catalog, without Full's expanded field paths.
 
-The repository downloads below are historical v10.0 ZIPs or compatibility
-material, not candidate Core/Full artifacts.
+The published Bachelor ZIP is the Git-backed Core package. The Operator ZIP
+and compatibility archive are separate products, not Core or Full.
 
 - [Bachelor lab ZIP](docs/ARGESIM_Bachelor_Rechenlabor.zip?raw=true) contains core exercises, `pruefen.py`, and QSS, PDES, and cavity labs.
 - [Operator comparison ZIP](docs/ARGESIM_Operatoren_Vergleichsstudie.zip?raw=true) contains the standalone Modaloperator and SciML comparison study. It is neither Core nor Full.

@@ -163,19 +163,45 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_4}}
 \label{sol:II_8_4}
 \begin{enumerate}[label=\alph*)]
-  \item Mit $p(t) = x(t) - q(t)$ und $\tdot{x} = a_{11} q + u_0$ folgt durch Differenzieren $\tdot{p} = a_{11}q + u_0 - \tdot{q}$ und $\tddot{p} = a_{11}\tdot{q} - \tddot{q}$. Da $q$ quadratisch ist ($\tddot{q} \equiv 2 q_2$ konstant), liefert $\tdot{q} = \tdot{x} - \tdot{p}$ eingesetzt:
+  \item Bei Ordnung~2 ist $q(t) = q_0 + q_1 t$ h\"ochstens linear, also $\tddot{q} \equiv 0$. Aus $p(t) = x(t) - q(t)$ und $\tdot{x} = a_{11} q + u_0$ folgt:
   \[
-    \tddot{p} = a_{11}(\tdot{x} - \tdot{p}) - 2 q_2
+    \tddot{p} = a_{11}\tdot{q} = a_{11}(\tdot{x} - \tdot{p})
     \quad\Longleftrightarrow\quad
-    \tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x} - 2 q_2.
+    \tddot{p} + a_{11}\tdot{p} = a_{11}\tdot{x}.
   \]
-  Am Endpunkt $t = H$ verlangt die Kollokation $p(H) = \pm \dq$ bzw.\ die Minimierung der $L_\infty$-Abweichung auf $[0, H]$ mit Anfangsdifferenz $p(0) = \sigma\,\dq$ ($\sigma = 0$ nach exaktem Neustart $q(0) = x(0)$ bzw.\ $\sigma \in \{-1, +1\}$ unmittelbar nach einer Quantenschwellen-Aktualisierung).
-  \item F\"ur die Vergleichspolynome auf $s \in [0, 1]$ gilt:
-  \begin{itemize}
-    \item $T_2(2s-1) = 8s^2 - 8s + 1$: bei $s=0$ ist der Wert $+1$, bei $s=1/2$ ist der Wert $-1$ und bei $s=1$ wieder $+1$ (gleichm\"a{\ss}iges Oszillieren in $[-1, +1]$).
-    \item $(2s-1)^2 = 4s^2 - 4s + 1$: bei $s=0$ ist $+1$, bei $s=1/2$ ist $0$ und bei $s=1$ ist $+1$ (einseitiges Verweilen in $[0, +1]$).
-  \end{itemize}
-  Im Fall $a_{11} = 0$ ($\tdot{x} = u_0$) ist $x(t)$ affin-linear ($\tddot{x} \equiv 0$), sodass bereits eine affine N\"aherung exakt bleibt und keine endliche Horizontgrenze auftritt. Betrachtet man den quadratischen Leitfall mit konstantem $\tddot{x}_0 \neq 0$, nutzt einseitiges \texttt{eLIQSS2} nur ein Intervall der Spannweite $\dq$ ($\frac{1}{4}|\tddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ bei zentrierter quadratischer Bestapproximation bzw.\ $\frac{1}{2}|\tddot{x}_0| H_{\mathrm{e}}^2 \le \dq$ bei rein einseitiger Startsetzung), w\"ahrend \texttt{CheQSS2} die volle Bandbreite $-\dq$ bis $+\dq$ ($2\dq$ Peak-to-Peak) mit halbierter Maximalabweichung $\frac{1}{8}|\tddot{x}_0| H_{\mathrm{Che}}^2 \le \dq$ ausnutzt --- das ergibt ein Horizontverh\"altnis von $H_{\mathrm{Che}}/H_{\mathrm{e}} = \sqrt{2}$ (gegen\"uber dem zentrierten $[0,\dq]$-Halbband) bzw.\ $2$ (gegen\"uber dem unzentrierten Endpunktabgleich).
+  F\"ur ein endliches Segment mit $a_{11}d_0 \neq 0$ setze
+  $\sigma = \mathrm{sgn}(a_{11}d_0)$, also $\sigma = -1$ bei $a_{11} < 0$ und $d_0 > 0$.
+  Beide Bandformen haben $p(0) = p(H) = \sigma\,\dq$.
+  Deshalb ist $q_0 = x_0 - \sigma\,\dq$ und $\tdot{x}(0) = d_0 - a_{11}\sigma\,\dq$.
+  Aus den Bandformen folgen $\tdot{p}(0) = -B\sigma\,\dq/H$ und
+  $\tddot{p}(0) = 2B\sigma\,\dq/H^2$ mit $B = 4$ f\"ur \texttt{eLIQSS2}
+  bzw.\ $B = 8$ f\"ur \texttt{CheQSS2}. Abgleich bei $t=0$ ergibt
+  \[
+    -2B + B a_{11} H + \bigl(|a_{11}d_0|/\dq - a_{11}^2\bigr) H^2 = 0.
+  \]
+  F\"ur \texttt{eLIQSS2} verwendet der Code $H=2\tau$, woraus
+  $-2 + 2a_{11}\tau + (|a_{11}d_0|/\dq - a_{11}^2)\tau^2 = 0$ folgt.
+  Mit dem so bestimmten $H$ ist $q_1 = \tdot{x}(0) - \tdot{p}(0)$.
+  F\"ur $a_{11}<0$ existiert genau dann eine positive Wurzel, wenn
+  $|a_{11}d_0|/\dq > a_{11}^2$. Andernfalls liegt $q=-u_0/a_{11}$ im Band
+  und h\"alt $x$ konstant.
+  \item F\"ur $s = t/H \in [0, 1]$ nimmt $\chebpoly{2}(2s-1) = 8s^2 - 8s + 1$
+  an $s = 0, 1/2, 1$ die Werte $+1, -1, +1$ an; $(2s-1)^2$ nimmt dort
+  die Werte $+1, 0, +1$ an. Das Vorzeichen $\sigma$ spiegelt gegebenenfalls beide Profile.
+
+  Bei $a_{11} = 0$ und konstantem $u_0$ ist $x(t) = x_0 + u_0 t$.
+  Die Wahl $q(t)=x(t)$ ist exakt; es gibt keinen endlichen Kr\"ummungshorizont.
+  Der quadratische Vergleichsfall mit $\tddot{x} = \kappa \neq 0$ ist ein
+  anderes Modell (etwa $\tdot{x} = u_0 + \kappa t$ bei $a_{11} = 0$).
+  Aus $\tddot{p} = \kappa$ folgt $\sigma = \mathrm{sgn}(\kappa)$ und f\"ur die beiden Profile
+  \[
+    \dq = \frac{1}{8}|\kappa| H_{\mathrm{e}}^2,
+    \qquad
+    \dq = \frac{1}{16}|\kappa| H_{\mathrm{Che}}^2.
+  \]
+  \texttt{eLIQSS2} nutzt ein Halbband der Spannweite $\dq$, \texttt{CheQSS2}
+  das volle Band der Spannweite $2\dq$. Bei gleicher Quantentoleranz ergibt
+  sich somit $H_{\mathrm{Che}}/H_{\mathrm{e}} = \sqrt{2}$.
 \end{enumerate}
 
 % ==========================================================================
