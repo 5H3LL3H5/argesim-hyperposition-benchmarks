@@ -1,0 +1,767 @@
+--- a/book/canonical/band3/ch30_neural_operators.tex
++++ b/book/canonical/band3/ch30_neural_operators.tex
+@@ -90,6 +90,764 @@
+ \end{proof}
+ 
+ Diese Zerlegung erkl\"art zwei h\"aufige Fehlurteile bei \emph{Zero-Shot}-Gittertests: Ein feineres Gitter reduziert lediglich den dritten Term (Abtastung der niedrigen Moden), w\"ahrend ein Knick (wie die gezupfte Dreiecksform in der Saite mit Koeffizientenabfall $\bigO(k^{-2})$) seinen Abbruchfehler $\normt{(\eye - P_K)a}{L^2} = \bigO(K^{-3/2})$ unver\"andert beh\"alt! Zudem l\"ost ein einzelnes periodisches FNO keine Dirichlet-Wandbedingungen von selbst; im Labor muss das Profil ungerade gespiegelt (Sinusbasis) oder explizit auf den Rand projiziert werden.
++
++% Principles supplement for the NO textbook introduction.
++% Insert before the existing taxonomy; see principles-integration.patch.
++% Pure 7-bit ASCII. All examples below are analytic teaching examples.
++
++\subsection{Die Grundideen hinter den Operatorfamilien}
++\label{subsec:III_8_principles}
++
++Die Wahl einer Operatorarchitektur beginnt mit der Struktur der Aufgabe.
++Eine Temperaturverteilung
++auf einer Kugel verlangt eine andere Darstellung als eine lokale
++W\"armequelle in einer rechteckigen Platte. Unregelm\"a{\ss}ige
++Messpunkte, gekoppelte physikalische Felder und ein begrenztes
++Speicherbudget stellen wiederum andere Anforderungen.
++
++Die folgenden Verfahren setzen deshalb an unterschiedlichen Teilen
++der Modellierung an. Eine Transformation bestimmt, in welchen
++Koordinaten ein Feld beschrieben wird. Eine Architektur legt fest,
++wie Informationen zwischen Orten, Skalen oder Feldern ausgetauscht
++werden. Ein Trainingsziel bestimmt, welche Abweichungen beim Lernen
++bestraft werden. Eine Unsicherheitsmethode oder eine Kopplung an
++einen klassischen L\"oser erg\"anzt die Verwendung des Modells.
++Mehrere dieser Ideen lassen sich in einem Verfahren verbinden.
++Ein tensorfaktorisierter Fourieroperator kann beispielsweise
++physikinformiert trainiert und anschlie{\ss}end als Startwertgeber
++eingesetzt werden.
++
++\begin{table}[htbp]
++\centering
++\caption{Welche Grundfrage beantwortet welche Idee? Die Gruppen sind
++kombinierbare Entwurfsentscheidungen.}
++\label{tab:III_8_principle_axes}
++\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}X@{}}
++\toprule
++Grundfrage & Beispiele f\"ur passende Ideen \\
++\midrule
++Wie wird ein Feld dargestellt?
++  & Fourier- und Kugelfl\"achenfunktionen, Wavelets, Laplace-,
++    Radon- und Fourier--Mellin-Darstellungen \\
++Wie werden Gewichte gespeichert?
++  & Niedrigrang- und Tensorfaktorisierung beim TFNO \\
++Wie werden grobe und feine Strukturen verbunden?
++  & UNO-Hierarchie sowie lokale Integral- und Differentialkerne \\
++Wo liegen Daten und Abfragepunkte?
++  & DeepONet, FNOGNO und GINO \\
++Wie werden mehrere Felder gekoppelt?
++  & Aufmerksamkeit zwischen Feldfunktionen beim CoDA-NO \\
++Welche Physik wird eingebracht?
++  & Modale Struktur, PINN- und PINO-Trainingsziele \\
++Wie wirkt der Rand?
++  & Faltungsanteil und Hankel-Randkorrektur \\
++Wie wird eine Vorhersage eingeordnet?
++  & Kalibrierte Unsicherheitsmengen beim UQNO \\
++Wie wird numerisch weitergerechnet?
++  & Startwerte, Korrekturen und hybride Iterationen \\
++\bottomrule
++\end{tabularx}
++\end{table}
++
++In den Handrechnungen bezeichnen $a$ die vollst\"andigen
++Problemangaben, $v$ ein verdecktes Merkmalsfeld und
++$\widehat u=\opG_\theta(a)$ das vorhergesagte physikalische Feld.
++Die kleinen Zahlenbeispiele veranschaulichen die jeweilige Operation.
++Sie stellen weder trainierte Netze noch Messungen einer
++Benchmarkleistung dar. Publizierte Methoden und die konkreten
++Vereinfachungen der lokalen Implementierung werden anschlie{\ss}end
++getrennt behandelt.
++
++\subsubsection{FNO: Eine globale Faltung in Fourierkoordinaten}
++\label{subsubsec:III_8_principle_fno}
++
++Die W\"armeleitung aus \abschnref{subsec:III_8_intro_heat} zeigt den
++Ausgangspunkt: Eine r\"aumlich globale Feldabbildung kann in passenden
++Koordinaten einfache Operationen besitzen. Beim FNO wird der
++gelernte Faltungsanteil einer Schicht durch
++\[
++  \mathcal K_\theta v
++  =\mathcal F^{-1}\!\left(R_\theta(k)\,\mathcal Fv(k)\right)
++\]
++beschrieben. $\mathcal F$ ist fest; die Matrizen $R_\theta(k)$ mischen
++die Merkmalskan\"ale je ausgew\"ahlter Mode. Ein lokaler Zweig und
++Nichtlinearit\"aten erg\"anzen diese Verarbeitung
++\cite{li2021fno}.
++
++Die Modenauswahl begrenzt den spektralen Zweig. Sie bedeutet nicht,
++dass das Gesamtnetz ausschlie{\ss}lich diese Frequenzen enthalten
++kann: Lokale Zweige k\"onnen weitere Anteile weitertragen, und
++Nichtlinearit\"aten k\"onnen neue erzeugen. Das W\"armebeispiel
++liefert einen exakt bekannten linearen Spezialfall; es begr\"undet
++keine automatische Randtreue oder Langzeitstabilit\"at eines
++gelernten FNO.
++
++\subsubsection{TFNO: Wiederkehrende Muster in den Gewichten gemeinsam speichern}
++\label{subsubsec:III_8_principle_tfno}
++
++Ein FNO muss f\"ur viele Kombinationen aus Eingangsmerkmal, Ausgangsmerkmal und
++r\"aumlicher Frequenz einen Gewichtswert speichern. Mit mehr Feldern und mehr
++aufgel\"osten Moden w\"achst diese Tabelle schnell. Der Tensorized Fourier Neural
++Operator nutzt die Annahme, dass sich darin wiederkehrende Muster finden: Eine gro{\ss}e
++Tabelle wird durch kleinere Faktoren und einen verbindenden Kerntensor beschrieben. Das
++entspricht einer mehrdimensionalen Verallgemeinerung einer Matrixapproximation mit
++niedrigem Rang \cite{kossaifi2024tfno}.
++
++F\"ur eine einzelne zweidimensionale Spektralschicht l\"asst sich die Tucker-Idee so schreiben:
++
++\[
++ R_{ijpq}\approx
++ \sum_{\alpha,\beta,\gamma,\delta}
++ C_{\alpha\beta\gamma\delta}
++ U^{\mathrm{in}}_{i\alpha}U^{\mathrm{out}}_{j\beta}
++ U^x_{p\gamma}U^y_{q\delta}.
++\]
++
++Hier bezeichnen \(i,j\) Merkmalskan\"ale und \(p,q\) Fouriermoden. Die Faktoren
++beschreiben wiederverwendbare Muster entlang dieser vier Achsen; der Kern legt deren
++Kombination fest. Gelernt werden Kern und Faktoren, w\"ahrend die Fouriertransformation
++unver\"andert bleibt.
++
++\textbf{Rechenbeispiel.} Ein reeller Tensor der Form \(8\times8\times8\times8\) enth\"alt 4096 Zahlen. Mit Tucker-Rang zwei entlang jeder Achse werden \(2^4+4\cdot8\cdot2=80\) Zahlen gespeichert. Diese Z\"ahlung garantiert noch keine gute Approximation: Der gew\"ahlte Rang muss die ben\"otigten Zusammenh\"ange darstellen k\"onnen.
++
++Das Verfahren kann Gewichtsspeicher sparen und die Modellklasse regularisieren. Der
++Speicher f\"ur Zwischenfelder und FFT-Arbeitsbereiche bleibt jedoch gitterabh\"angig.
++Auch Laufzeitgewinne h\"angen von den Tensoroperationen ab. Die Publikation betrachtet
++zus\"atzlich gemeinsame Faktorisierung \"uber Schichten und eine getrennte
++Gebietszerlegung f\"ur MG-TFNO. Der lokale Repo-Prototyp verwendet schichtweise
++Tucker-Gewichte und rekonstruiert den vollen Gewichtstensor vor der Anwendung. Er
++demonstriert damit Parameterkompression; eine gleich gro{\ss}e Verringerung des gesamten
++Spitzenspeichers folgt daraus nicht.
++
++\subsubsection{SFNO: Die Spektralbasis an eine Kugel anpassen}
++\label{subsubsec:III_8_principle_sfno}
++
++Ein Temperaturfeld auf der Erde l\"asst sich als rechteckige Karte darstellen. Die Karte
++ver\"andert jedoch die Geometrie: L\"angenkreise treffen sich an den Polen, und gleich
++gro{\ss}e Rechtecke auf der Karte besitzen unterschiedliche Fl\"achen auf der Kugel.
++Eine gew\"ohnliche zweidimensionale FFT behandelt die Karte dagegen als flaches
++periodisches Gebiet. Der Spherical Fourier Neural Operator verwendet deshalb
++Kugelfl\"achenfunktionen als passende r\"aumliche Schwingungsmuster
++\cite{bonev2023sfno}.
++
++Auf der Einheitskugel lautet eine endliche Darstellung
++
++\[
++ u(\theta,\varphi)\approx
++ \sum_{\ell=0}^{L}\sum_{m=-\ell}^{\ell}
++ \widehat u_{\ell m}Y_\ell^m(\theta,\varphi).
++\]
++
++Dabei ist \(\theta\) der Polwinkel, \(\varphi\) der L\"angengrad und \(\ell\) der Grad
++des Musters. Die Kugelfl\"achenfunktionen sind fest vorgegeben. Gelernt wird, wie ihre
++Koeffizienten zwischen den Merkmalskan\"alen verkn\"upft werden.
++
++\textbf{Rechenbeispiel.} F\"ur W\"armeleitung auf der Einheitskugel erf\"ullt jede Mode \(\Delta_{S^2}Y_\ell^m=-\ell(\ell+1)Y_\ell^m\). Der konstante Anteil bleibt erhalten. Das Anfangsfeld \(u_0=1+\cos\theta\) entwickelt sich bei \(\kappa T=0{,}1\) zu \(u(T)=1+e^{-0{,}2}\cos\theta\): Der Nord-S\"ud-Unterschied wird kleiner, ohne dass eine k\"unstliche Kartennaht entsteht.
++
++Diese Basis passt zu Kugelgeometrien. F\"ur einen rotations\"aquivarianten linearen
++Filter muss das Gewicht bei festem \(\ell\) f\"ur alle \(m\) \"ubereinstimmen.
++Quadratur, diskrete Nichtlinearit\"aten und weitere Architekturteile m\"ussen ebenfalls
++ber\"ucksichtigt werden; die Transformation allein garantiert weder exakte
++Rotations\"aquivarianz noch stabile Langzeitvorhersagen.
++
++Der lokale Repo-Prototyp verwendet eine vereinfachte Legendre-Fourier-Projektion mit
++gew\"ohnlichen, von \(m\) unabh\"angigen Legendre-Polynomen. Die publizierte
++Kugelfl\"achentransformation ben\"otigt dagegen zugeordnete Legendre-Funktionen
++\(P_\ell^m\). Die Vereinfachung \"ubernimmt daher nicht automatisch deren geometrische
++Eigenschaften.
++
++\subsubsection{U-NO: Gro{\ss}e Strukturen und feine Details auf verschiedenen Stufen bearbeiten}
++\label{subsubsec:III_8_principle_uno}
++
++Ein Str\"omungsfeld kann zugleich einen gro{\ss}en Wirbel und d\"unne Scherschichten
++enthalten. Die gro{\ss}r\"aumige Struktur ben\"otigt nicht \"uberall die feinste
++Darstellung; kleine Details k\"onnen beim Verkleinern aber verschwinden. Der U-shaped
++Neural Operator organisiert die Verarbeitung deshalb in einen verkleinernden Encoder und
++einen vergr\"o{\ss}ernden Decoder. Innere Stufen verarbeiten kompaktere r\"aumliche
++Darstellungen, h\"aufig mit mehr Merkmalskan\"alen. Direkte Verbindungen vom Encoder zum
++Decoder bewahren zus\"atzliche Informationen auf entsprechender Skala
++\cite{rahman2023uno}.
++
++Ein vereinfachtes Schema einer solchen Stufe lautet
++
++\[
++ v_{\mathrm{out}}=
++ \mathcal D_\theta\!\left(
++ [\,\mathcal U\mathcal B_\theta\mathcal Rv,\;v_{\mathrm{skip}}\,]
++ \right).
++\]
++
++\(\mathcal R\) verkleinert die Darstellung, \(\mathcal B_\theta\) verarbeitet sie, \(\mathcal U\) vergr\"o{\ss}ert sie wieder. Die eckige Klammer bedeutet das Zusammenf\"ugen der Kan\"ale; \(\mathcal D_\theta\) verarbeitet diese Kombination. In U-NO sind die lernenden Bl\"ocke Operatoren. Die Publikation formuliert die Gr\"o{\ss}en\"anderungen durch wechselnde Definitions- und Wertebereiche der Zwischenfunktionen.
++
++\textbf{Rechenbeispiel.} Werden zwei Werte \((1,3)\) durch ihren Mittelwert 2 ersetzt, entsteht dieselbe Grobdarstellung wie aus \((2,2)\). Die R\"uckinterpolation allein kann beide Eingaben nicht unterscheiden. Eine direkte Verbindung kann den Unterschied \((-1,1)\) erhalten, damit der Decoder Grobstruktur und Detail zusammensetzt. Dieses Mittelungsbeispiel erkl\"art den Informationsverlust; es ist keine Vorschrift f\"ur die ver\"offentlichten Transferoperatoren.
++
++Der Aufbau unterst\"utzt mehrskalige Verarbeitung und kann den Speicherbedarf tiefer
++Modelle senken. Der Gewinn h\"angt von Kanalzahlen, Stufen und gespeicherten
++Verbindungen ab. Ein PDE-Fehler- oder Stabilit\"atsnachweis entsteht dadurch nicht. Der
++Repo-Prototyp realisiert nur eine Grobstufe mit bilinearer Verkleinerung und
++Vergr\"o{\ss}erung. Bei Aufl\"osungswechseln bleiben Abtastung und m\"ogliche
++Aliasfehler zu pr\"ufen.
++
++\subsubsection{LocalNO: Eine Nachbarschaft in physikalischen Koordinaten definieren}
++\label{subsubsec:III_8_principle_localno}
++
++Ein Temperaturgradient oder eine d\"unne Scherschicht wird durch Werte in seiner
++unmittelbaren Umgebung bestimmt. Ein globaler Spektralzweig mit wenigen Moden kann
++solche Details schwer darstellen. Lokale Operatoren erg\"anzen deshalb die globale
++Verarbeitung. Dabei muss gekl\"art werden, was ``lokal'' bei einem feineren Gitter
++bedeutet: Drei Pixel \"uberdecken dann eine kleinere physikalische Strecke
++\cite{liu2024localno}.
++
++Die publizierte LocalNO-Arbeit unterscheidet zwei Konstruktionen. Ein lokaler
++Integraloperator integriert \"uber eine physikalisch definierte Umgebung; sein Kern wird
++auf dem jeweiligen Gitter ausgewertet und mit Quadraturgewichten angewendet. Ein
++Differentialoperator verwendet dagegen eine schrumpfende Nachbarschaft und kompensiert
++dies durch Skalierung sowie Bedingungen an die Kernelgewichte.
++
++\textbf{Rechenbeispiel.} F\"ur \(v(x)=x^2\) liefert die zentrierte Ableitung an inneren Gitterpunkten
++
++\[
++ D_hv(x)=\frac{v(x+h)-v(x-h)}{2h}=2x.
++\]
++
++Ohne den Faktor \(1/h\) ergibt der Kernel \((-1/2,0,1/2)\) dagegen \(2xh\). Beim
++Halbieren der Maschenweite halbiert sich sein Ergebnis, obwohl dasselbe physikalische
++Feld vorliegt. Die Publikation konstruiert grundlegende Differentialschichten durch
++Mittelwertabzug am Kernel und Skalierung mit \(1/h\). Eine zweite Ableitung ben\"otigt
++andere Momentbedingungen und \(1/h^2\); dieser Faktor gilt daher nicht pauschal f\"ur
++LocalNO.
++
++Solche Bausteine k\"onnen lokale Gradienten und globale Kopplungen gemeinsam
++modellieren. Randbehandlung und Gitterkonsistenz bleiben Teil des Verfahrens; daraus
++folgt noch kein Erhaltungs- oder Stabilit\"atsbeweis. Der Repo-Prototyp erg\"anzt
++lediglich eine unskalierte \(3\times3\)-Faltung mit repliziertem Rand. Dieser
++n\"utzliche Architekturversuch verwirklicht noch nicht die publizierten Differential-
++und Integralkonstruktionen. Sein Verhalten bei neuen Aufl\"osungen darf ihnen deshalb
++nicht unmittelbar zugerechnet werden.
++
++\subsubsection{DeepONet: Eingabeprofil und Abfrageort getrennt verarbeiten}
++\label{subsubsec:III_8_principle_deeponet}
++
++Wie ver\"andert sich die Temperatur entlang eines Stabes, wenn sein Anfangsprofil
++wechselt? Geometrie, Material und Randbedingungen seien zun\"achst fest. Gesucht ist
++f\"ur jedes Anfangsprofil $a$ die Temperatur $u(y,T)$ an einem beliebigen Ort $y$ zu
++einem festen Zeitpunkt $T$. DeepONet zerlegt diese Aufgabe in zwei Teilnetze
++\cite{lu2021deeponet}: Das \emph{Branch-Netz} verarbeitet die Eingangswerte an
++festgelegten Sensorpositionen; das \emph{Trunk-Netz} verarbeitet den gew\"unschten
++Abfrageort. Ihre Ausgaben werden durch ein Skalarprodukt verbunden:
++\[
++  \widehat u(y,T)
++  =\sum_{k=1}^{p} b_k\bigl(a(x_1),\ldots,a(x_m)\bigr)t_k(y)+b_0.
++\]
++Die Zahlen $b_k$ h\"angen vom beobachteten Anfangsprofil ab. Die Funktionen $t_k$
++beschreiben r\"aumliche Muster, die das Netz ebenfalls lernt. Das \"ahnelt einer
++Entwicklung nach Basisfunktionen, deren Koeffizienten von der Eingabe abh\"angen; die
++gelernten Muster m\"ussen jedoch weder orthogonal noch physikalische Eigenmoden sein.
++
++Ein dimensionsloses Rechenbeispiel macht die Verkn\"upfung sichtbar: Liefert das
++Branch-Netz $(2,-1)$ und das Trunk-Netz am betrachteten Ort $(1,0{,}5)$, ergibt sich bei
++$b_0=0$ der Wert $2\cdot1-1\cdot0{,}5=1{,}5$. F\"ur einen anderen Ort werden neue
++Trunk-Werte berechnet, w\"ahrend die Branch-Werte gleich bleiben.
++
++Die urspr\"ungliche Architektur verwendet f\"ur alle Eingabeprofile dieselben
++Sensorpositionen. Stimmen zwei Profile dort \"uberein, kann das Netz sie nicht
++unterscheiden. Zus\"atzliche Abfrageorte liefern daher keine nachtr\"aglich gemessene
++Eingabeinformation. Auch der zugrunde liegende Approximationssatz garantiert weder
++erfolgreiches Training noch verl\"assliche Vorhersagen au{\ss}erhalb der untersuchten
++Aufgabenfamilie.
++
++\subsubsection{FNOGNO: Vom Gitter zu freien Abfragepunkten}
++\label{subsubsec:III_8_principle_fnogno}
++
++Angenommen, ein Anfangstemperaturfeld liegt auf einem regelm\"a{\ss}igen Gitter vor, die
++sp\"atere Temperatur wird jedoch an unregelm\"a{\ss}ig verteilten Messstellen
++ben\"otigt. Ein FNO kann zun\"achst r\"aumliche Merkmale auf seinem Gitter berechnen.
++Anschlie{\ss}end \"ubersetzt ein Graph Neural Operator diese Merkmale in Werte an den
++gew\"unschten Abfrageorten. Diese Richtung, vom regelm\"a{\ss}igen Eingabegitter zur
++Punktwolke am Ausgang, bezeichnet die offizielle NeuralOperator-Bibliothek als
++\texttt{FNOGNO} \cite{neuraloperator2026fnogno}.
++
++Die Graph-Komponente beruht auf einer gelernten lokalen Integralabbildung
++\cite{li2020gno,li2023gino}. Eine vereinfachte diskrete Schreibweise lautet
++\[
++  h=\operatorname{FNO}_\theta(a_h),\qquad
++  \widehat u(y)=Q_\theta\!\left(
++    \sum_{x_j\in B_r(y)}\omega_j
++    K_\theta(y,x_j)h_j\right).
++\]
++Hier bezeichnet $a_h$ die Gittereingabe, $h_j$ ein gelerntes Merkmal am Gitterpunkt
++$x_j$, $B_r(y)$ die Umgebung des Abfrageortes und $\omega_j$ ein Integrationsgewicht.
++Der gelernte Kern $K_\theta$ verkn\"upft Orte und Merkmale; $Q_\theta$ erzeugt die
++physikalischen Ausgabekan\"ale.
++
++Als reine Rechendemonstration seien zwei skalare Merkmale $2$ und $4$, die wirksamen
++Gewichte $1/4$ und $3/4$ sowie $Q_\theta$ die Identit\"at gegeben. Der ausgegebene Wert
++ist dann $3{,}5$. Allgemeine gelernte Kerne sind jedoch keine konvexe Interpolation und
++sichern kein Maximumprinzip.
++
++Die Abfragefreiheit garantiert keine zus\"atzliche physikalische Aufl\"osung.
++Nachbarschaftsradius, Gitteraufl\"osung und Quadratur bleiben entscheidend. Der lokale
++Repository-Prototyp namens \texttt{FNOGNO} besitzt zus\"atzlich einen
++Eingangspunktwolken-Encoder und berechnet Punktpaare dicht. Diese abweichende
++Implementierung muss gesondert beschrieben werden; sie entspricht bereits einer
++Encoder--FNO--Decoder-Kette.
++
++\subsubsection{GINO: Die K\"orperform als Teil der Eingabe}
++\label{subsubsec:III_8_principle_gino}
++
++Wie ver\"andert sich der Oberfl\"achendruck, wenn ein umstr\"omter K\"orper seine Form
++\"andert? Jetzt wechseln nicht nur Feldwerte, sondern auch die Geometrie und die Lage
++der Ausgabepunkte. Der Geometry-Informed Neural Operator, kurz GINO, verbindet daf\"ur
++einen Graph-Encoder, einen FNO auf einem regelm\"a{\ss}igen latenten Gitter und einen
++Graph-Decoder \cite{li2023gino}. Der Encoder \"ubertr\"agt unregelm\"a{\ss}ige
++Geometrieinformationen auf das Hilfsgitter; der Decoder wertet das berechnete
++Merkmalsfeld wieder an den gew\"unschten Punkten aus.
++
++Zus\"atzlich erh\"alt der spektrale Teil eine vorzeichenbehaftete Abstandsfunktion
++$\phi_K$ des K\"orpers $K$. Mit der Konvention ,,negativ im K\"orper'' l\"asst sich die
++Architektur schematisch schreiben als
++\[
++  \widehat u(y)
++  =D_\theta\!\left[
++       F_\theta\bigl(E_\theta(P,a),\phi_K\bigr)
++    \right](y).
++\]
++$P$ bezeichnet die Geometriepunktwolke und $a$ die \"ubrigen bekannten Eingabedaten. Die
++beiden Argumente von $F_\theta$ werden als Merkmalskan\"ale auf demselben Hilfsgitter
++bereitgestellt.
++
++F\"ur einen Kreis um den Ursprung mit Radius $1$ gilt beispielsweise
++$\phi_K(x)=\lVert x\rVert-1$.
++Punkte mit Abstand $0{,}9$ beziehungsweise $1{,}1$ vom Mittelpunkt erhalten die Werte
++$-0{,}1$ und $+0{,}1$: Das Netz kann die beiden Seiten der Oberfl\"ache unterscheiden.
++Der vorzeichenlose Abstand zum n\"achsten beliebigen Sensor enth\"alt diese Information
++nicht. Genau einen solchen Sensorabstand verwendet der lokale Prototyp; er ist keine
++vollst\"andige SDF-Reproduktion.
++
++GINO stellt somit Geometrieinformation bereit, erzwingt aber nicht schon dadurch
++Wandrandbedingungen, Massenerhaltung oder eine korrekte Druckl\"osung.
++Geometrieabdeckung im Training, passende Integrationsgewichte und die Aufl\"osung des
++Hilfsgitters bestimmen weiterhin die Verl\"asslichkeit. Die numerische Gitterkonvergenz
++eines gelernten Operators ist zudem von seiner \"Ubereinstimmung mit dem physikalischen
++L\"osungsoperator zu unterscheiden.
++
++\subsubsection{CoDA-NO: Ganze Feldfunktionen als Aufmerksamkeitstokens}
++\label{subsubsec:III_8_principle_codano}
++
++Bei einer Str\"omung h\"angen Geschwindigkeit und Druck zusammen; beim W\"armetransport
++kommt ein Temperaturfeld hinzu. Kann ein Modell solche Feldgruppen gemeinsam verarbeiten
++und sp\"ater um weitere Gr\"o{\ss}en erweitert werden? CoDA-NO setzt daf\"ur bei der
++Zusammensetzung des Zustands an \cite{rahman2024codano}. \emph{Codomain} bezeichnet den
++Wertebereich: An jedem Ort liefert das Zustandsfeld beispielsweise das Tupel
++$(u_x,u_y,p,T)$. Die Architektur bildet daraus Tokens, die jeweils ganze Feldfunktionen
++oder deren latente Komponenten repr\"asentieren.
++
++Gelernte Operatoren erzeugen aus jedem Token eine Anfragefunktion $q_i$, eine
++Schl\"usselfunktion $k_i$ und eine Wertefunktion $v_i$. Eine vereinfachte
++Aufmerksamkeitsschicht lautet
++\[
++ \alpha_{ij}=\operatorname{softmax}_j\!\left(
++   \frac{1}{\tau}\int_\Omega q_i(x)\cdot k_j(x)\,\mathrm{d}x
++ \right),\qquad
++ o_i(x)=\sum_j\alpha_{ij}v_j(x).
++\]
++Der positive Parameter $\tau$ steuert die Sch\"arfe der Gewichtung. Das Integral
++vergleicht Feldmuster \"uber das Gebiet; die Softmax-Normierung verteilt das Gewicht
++\"uber die Tokens. Bei zwei gleich gro{\ss}en \"Ahnlichkeitswerten entstehen die
++Gewichte $1/2$ und $1/2$. Sind die beiden Wertefunktionen an einem Ort $2$ und $4$,
++betr\"agt der dortige Mischwert $3$. Diese Zahlen geh\"oren zum gelernten Merkmalsraum,
++nicht unmittelbar zu unterschiedlich dimensionierten physikalischen Gr\"o{\ss}en.
++
++Geteilte Operatoren erleichtern die Verarbeitung wechselnder Feldgruppen. Neue
++physikalische Variablen ben\"otigen dennoch passende Variablenkennungen und eine
++\"uberpr\"ufte Anpassung; ihre Gleichungen ergeben sich nicht aus ihrem Namen. Auch
++Erhaltungss\"atze folgen nicht automatisch aus Aufmerksamkeit. Der lokale
++\texttt{CoDANO2d}-Prototyp benutzt eine feste Feldanzahl und gew\"ohnliche
++Aufmerksamkeit getrennt an jedem Gitterpunkt. Er illustriert Variablenkopplung,
++reproduziert aber nicht die publizierte Aufmerksamkeit im Funktionenraum.
++
++\subsubsection{LNO: Laplace Neural Operator}
++\label{subsubsec:III_8_principle_lno}
++
++Beim Einschalten einer Heizung interessiert neben dem Endwert auch der Weg dorthin. Ein
++Laplace Neural Operator beschreibt solche \"Uberg\"ange mit exponentiellen Bausteinen.
++Die Laplace-Transformation einer Zeitfunktion lautet \(U(s)=\int_0^\infty
++u(t)e^{-st}\,dt\), wobei \(s\) komplex sein darf. F\"ur eine Ableitung gilt \(\mathcal
++L[u']=sU(s)-u(0)\): Der Anfangswert erscheint ausdr\"ucklich in der Rechnung.
++
++Der LNO von Cao, Goswami und Karniadakis parametrisiert einen lernbaren Kern durch Pole
++und Residuen,
++\[
++K_\theta(s)=\sum_j\frac{\beta_j}{s-\mu_j}.
++\]
++Ein Pol \(\mu_j\) bestimmt Abklingen beziehungsweise Schwingung; sein Residuum
++\(\beta_j\) bestimmt das Gewicht. Nach Transformation, Multiplikation und
++R\"ucktransformation entsteht ein Merkmalfeld. Punktweise Netzschichten erg\"anzen diese
++lineare Kernoperation zu einer nichtlinearen Operatorabbildung. \cite{cao2024lno}
++
++Zum Nachrechnen betrachten wir \(u'+2u=f\) mit \(u(0)=0\). Hier ist \(K(s)=1/(s+2)\):
++ein Pol bei \(-2\), Residuum eins. F\"ur die eingeschaltete konstante Anregung
++\(f(t)=1\) folgt \(u(t)=(1-e^{-2t})/2\). Der exponentielle Anteil beschreibt den
++\"Ubergang, der konstante Anteil den Endwert. Anstelle vieler unabh\"angiger
++Frequenzgewichte gen\"ugt in diesem Beispiel ein Pol.
++
++Das ist eine passende Darstellungsannahme, keine automatische Physikgarantie. Gelernte
++Pole mit positivem Realteil k\"onnen wachsende Beitr\"age erzeugen. Unterschiedliche
++Anfangswerte m\"ussen weiterhin als Eingaben oder durch die Modellkonstruktion
++ber\"ucksichtigt werden. Auch Randbedingungen und Erhaltung folgen nicht allein aus dem
++Namen Laplace. Ein einfacher lokaler Polfilter bildet daher nur einen Teil der
++publizierten Architektur ab.
++
++\subsubsection{WNO: Wavelet Neural Operator}
++\label{subsubsec:III_8_principle_wno}
++
++Eine schmale Temperaturspitze besitzt sowohl einen Ort als auch eine r\"aumliche
++Ausdehnung. Globale Sinusfunktionen verteilen ihre Darstellung \"uber das ganze Gebiet.
++Wavelets liefern dagegen Bausteine unterschiedlicher Gr\"o{\ss}e und Position. Eine
++Wavelet-Zerlegung trennt ein Feld in einen groben Anteil und lokale Detailkoeffizienten;
++weitere Zerlegungsstufen machen daraus eine Hierarchie r\"aumlicher Skalen.
++
++Ein Wavelet Neural Operator lernt, wie diese Koeffizienten ver\"andert und zwischen
++Merkmalskan\"alen gekoppelt werden. Schematisch lautet eine Schicht
++\[
++v_{\rm neu}=\sigma\!\left(W_{\rm lokal}v+\mathcal W^{-1}B_\theta\mathcal Wv\right).
++\]
++\(\mathcal W\) zerlegt, \(B_\theta\) verarbeitet die Koeffizienten und \(\mathcal W^{-1}\) rekonstruiert das Feld. Tripura und Chakraborty verwenden daf\"ur mehrstufige Wavelet-Bl\"ocke; ihre untersuchten Wavelets stammen aus der Daubechies-Familie. Haar-Wavelets eignen sich besonders f\"ur die erste Handrechnung, definieren aber nicht die gesamte WNO-Familie. \cite{tripura2023wno}
++
++F\"ur die beiden Werte \((1,3)\) ergibt die orthonormierte Haar-Zerlegung den groben
++Koeffizienten \(a=(1+3)/\sqrt2=2\sqrt2\) und das Detail \(d=(1-3)/\sqrt2=-\sqrt2\).
++Setzen wir nur \(d\) auf null, liefert die R\"ucktransformation \((2,2)\): Die lokale
++Schwankung verschwindet, der Mittelwert bleibt. Ein gelernter Block kann Details auch
++erhalten, verst\"arken oder kanalweise kombinieren.
++
++Die Zerlegung selbst komprimiert noch nichts. In der hier verwendeten
++Haar-Zerlegung bleibt die Anzahl der Koeffizienten unver\"andert;
++eine Verringerung erfordert zus\"atzliche Auswahl oder Kompression.
++Waveletwahl, Randfortsetzung und physikalische Skalen beim
++Gitterwechsel m\"ussen zusammenpassen. Lokalisierung beweist weder korrekte
++Sprungausbreitung noch Erhaltung oder allgemeine \"Uberlegenheit gegen\"uber
++Fourier-Kernen.
++
++\subsubsection{HNO: Randkorrektur durch Toeplitz- und Hankel-Struktur}
++\label{subsubsec:III_8_principle_hno}
++
++Eine W\"armequelle wirkt in der Mitte eines Gebiets anders als unmittelbar neben einer
++vorgeschriebenen Randtemperatur. Eine reine Faltung h\"angt nur vom Abstand \(x-y\) ab
++und kann diesen Unterschied ohne zus\"atzliche Randbehandlung nicht vollst\"andig
++ausdr\"ucken. Hier setzt die Toeplitz-Hankel-Idee an: Ein Anteil beschreibt das
++Verhalten im Inneren, ein weiterer Anteil die Wirkung des Randes.
++
++Diskret besitzen Toeplitz-Matrizen konstante Diagonalen, \(T_{ij}=t_{i-j}\). Bei
++Hankel-Matrizen sind die Gegendiagonalen konstant, \(H_{ij}=h_{i+j}\). Der HNO-Preprint
++von Barman und Ray nutzt eine rationale Faltungsstruktur und Randanteile endlichen
++Ranges als Architekturprinzip. Gemeint ist ein Hankel-Operator; die ebenfalls so
++benannte Hankel-Transformation mit Besselfunktionen ist ein anderes mathematisches
++Werkzeug. \cite{barman2026hno}
++
++Ein anschauliches Beispiel liefert \(-u''+\kappa^2u=f\) auf \(x>0\), mit \(u(0)=0\),
++abklingender L\"osung und \(\kappa>0\). Seine Greensche Funktion ist
++\[
++G(x,y)=\frac{e^{-\kappa|x-y|}-e^{-\kappa(x+y)}}{2\kappa}.
++\]
++Der erste Term h\"angt vom Abstand ab; der zweite entspricht einer gespiegelten Quelle.
++Bei \(x=0\) sind beide gleich und heben sich auf: Der Randwert stimmt exakt.
++Au{\ss}erdem zerf\"allt der zweite Term in ein Produkt aus einer Funktion von \(x\) und
++einer von \(y\), hat also Rang eins.
++
++Dieses Beispiel erkl\"art die Struktur, nicht s\"amtliche HNO-Varianten. Andere
++Geometrien und Randbedingungen ben\"otigen passende Korrekturen. Ein lokaler Spiegelkern
++ist deshalb eine didaktische Vereinfachung; Stabilit\"at einer vollst\"andigen
++nichtlinearen Schicht folgt nicht allein aus der Hankel-Struktur.
++
++\subsubsection{RNO: Radon Neural Operator}
++\label{subsubsec:III_8_principle_rno}
++
++Man kann ein zweidimensionales Feld nicht nur punktweise betrachten, sondern entlang
++vieler Geraden aufsummieren. Dieses aus der Tomographie bekannte Prinzip macht
++Richtungsinformationen sichtbar: Eine l\"angliche Struktur erzeugt andere Projektionen
++als dieselbe Struktur nach einer Drehung. Die Radon-Transformation ordnet jeder Richtung
++\(\theta\) und jedem Geradenabstand \(s\) ein Linienintegral zu,
++\[
++(\mathcal Rv)(\theta,s)=\int_{\mathbb R}v(s n_\theta+r t_\theta)\,dr,
++\]
++wobei \(n_\theta\) und \(t_\theta\) senkrechte Einheitsvektoren sind. Die Sammlung
++dieser Projektionen hei{\ss}t Sinogramm.
++
++Der Radon Neural Operator von Lu und Mitautoren verarbeitet Merkmale in diesem
++Sinogramm. Lernbare Winkelgewichte und Faltungen koppeln die Projektionsinformationen;
++eine gefilterte R\"uckprojektion f\"uhrt wieder zum r\"aumlichen Feld. Hinzu kommen die
++\"ublichen Merkmalskan\"ale und nichtlinearen Netzbausteine. \cite{lu2025rno}
++
++F\"ur eine erste diskrete Rechnung gen\"ugt das Feld
++\(\left(\begin{smallmatrix}1&0\\1&0\end{smallmatrix}\right)\). Die beiden Zeilensummen
++lauten \((1,1)\), die Spaltensummen \((2,0)\). Nach einer Drehung um einen rechten
++Winkel vertauscht sich ihre Rolle bis auf die Reihenfolge. Das Netz kann somit erkennen,
++in welchen Richtungen sich Material oder ein physikalisches Feld konzentriert. Zwei
++Projektionen reichen allerdings nicht aus, um jedes gr\"o{\ss}ere Feld eindeutig zu
++rekonstruieren.
++
++Auch ein vollst\"andiges zweidimensionales Sinogramm hat zwei Koordinaten: Die
++Transformation ist keine kostenlose Dimensionsreduktion. Winkelzahl, Interpolation,
++Filterung und R\"uckprojektionsfehler bestimmen Aufwand und Genauigkeit.
++Randbedingungen, Erhaltung und ausreichende Aufl\"osung m\"ussen weiterhin gepr\"uft
++werden; der Transformationsname garantiert sie nicht.
++
++\subsubsection{WLNO: Wavelet-Laplace Neural Operator}
++\label{subsubsec:III_8_principle_wlno}
++
++Ein physikalisches Feld kann zugleich einen langsamen \"Ubergang und schmale lokale
++Strukturen besitzen. Daf\"ur lassen sich zwei Darstellungen kombinieren: Ein
++Pol-Residuen-Kern beschreibt dynamische Anteile, w\"ahrend Wavelets lokale r\"aumliche
++Unterschiede herausarbeiten. Der WLNO-Preprint von Abid, Sojitra und San bezeichnet eine
++konkrete Kombination dieser beiden Zweige, keine beliebige Verwendung von Laplace- und
++Wavelet-Transformationen. \cite{abid2026wlno}
++
++Nach dem Lifting erh\"alt derselbe Merkmalstensor einen Laplace-Pfad und einen
++parallelen Haar-Pfad. Eine einzelne zweidimensionale Haar-Stufe erzeugt einen groben
++Anteil \(LL\) und drei Detailanteile \(LH,HL,HH\). Jeder Anteil erh\"alt eine eigene
++lernbare Kanalabbildung; die inverse Wavelet-Transformation rekonstruiert daraus den
++Beitrag \(w\). Der Laplace-Pfad liefert \(p\). Vor Normalisierung und lokalem Bypass
++werden beide als
++\[
++p+\alpha_{\rm wav}w,\qquad
++\alpha_{\rm wav}=\frac{1}{1+e^{-\ell}}
++\]
++zusammengef\"uhrt. Gelernt werden unter anderem die Pole, die Kanalgewichte und
++\(\ell\); die Haar-Filter bleiben fest.
++
++Eine Handrechnung verdeutlicht die Gewichtung: Liefert der Laplace-Zweig an einem
++Merkmalspunkt den Wert \(2\), der rekonstruierte Wavelet-Zweig \(0{,}5\) und das Gate
++\(0{,}2\), betr\"agt die Summe \(2{,}1\). Dies ist die Zwischensumme, noch nicht die
++physikalische Ausgabe des vollst\"andigen Netzes.
++
++Die zus\"atzliche Darstellung kann n\"utzlich sein, verursacht aber zus\"atzliche
++Verarbeitung. Eine Haar-Stufe ist noch keine beliebig tiefe Multiskalenhierarchie. Das
++Gate beweist weder Stabilit\"at noch kausale Zeitentwicklung. Ob ein Gewinn aus der
++Struktur oder lediglich aus mehr Parametern entsteht, muss ein Vergleich mit
++entsprechend ausgestatteten Einzelzweigen zeigen.
++
++\subsubsection{FMNO: Fourier-Mellin Neural Operator}
++\label{subsubsec:III_8_principle_fmno}
++
++Bei \"ahnlichen Strukturen verschiedener Gr\"o{\ss}e ist eine passende Darstellung oft
++wichtiger als zus\"atzliche Netzschichten. Eine Streckung um den Faktor \(c>0\) wird in
++logarithmischen Koordinaten zur Verschiebung: \(\log(cr)=\log r+\log c\). Ebenso
++entspricht eine Drehung einer Verschiebung des Winkels. Diese beiden Beobachtungen
++motivieren die Fourier-Mellin-Darstellung.
++
++Im Ansatz von Alvez, Furtlehner und Landes wird zun\"achst das r\"aumliche Feld
++Fourier-transformiert. Anschlie{\ss}end werden seine Frequenzkoordinaten als
++\(\rho=\log|k|\) und Winkel \(\varphi\) beschrieben. Eine weitere Fourier-Transformation
++dieser logarithmischen Polarkoordinaten liefert die Fourier-Mellin-Koeffizienten. Das
++vorgeschlagene Modell multipliziert jeden dieser Koeffizienten mit einem lernbaren
++komplexen Gewicht und rekonstruiert danach das Feld. Im dargestellten FM-Kern ist diese
++Operation linear. \cite{alvez2026fmno}
++
++Betrachten wir als Handbeispiel eine Verdopplung eines positiven
++Frequenzradius \(r=|k|\). Aus \(r=1,2,4\)
++werden \(2,4,8\); in der Koordinate \(\rho\) verschiebt sich jeder Wert um \(\log2\).
++Eine Drehung um \(\pi/2\) verschiebt zus\"atzlich den Winkel um \(\pi/2\).
++Fourier-Koeffizienten solcher Verschiebungen \"andern sich durch Phasenfaktoren. Ein
++geeigneter gelernter Multiplikator kann daher diese Transformation besonders einfach
++darstellen. Bei einer Skalierung des r\"aumlichen Feldes
++$v_c(x)=v(x/c)$ gilt dagegen in zwei Dimensionen
++$\widehat v_c(k)=c^2\widehat v(ck)$: Auch Amplitudenfaktor und
++Frequenzskalierung m\"ussen ber\"ucksichtigt werden.
++
++Das Paper untersucht skalenfreie Prozesse, insbesondere Gau{\ss}felder und ein
++Sandhaufenmodell; daraus folgt keine allgemeine PDE-L\"oserfamilie f\"ur beliebige
++Geometrien. Die diskrete Umrechnung auf ein logarithmisches Polargitter ist nicht exakt
++invertierbar und kann teuer sein. Auch der Nullmodus braucht eine eigene Behandlung,
++weil \(\log0\) nicht definiert ist. Skalensymmetrie muss zur untersuchten Physik passen.
++
++\subsubsection{Physikstrukturierte und modale Operatoren: Bekannte Dynamik nutzen, unbekannte Anteile lernen}
++\label{subsubsec:III_8_principle_modal}
++
++Sind Gleichung, Geometrie und Randbedingungen bekannt, l\"asst sich ein Teil der
++Feldentwicklung bereits analytisch festlegen. Ein physikstrukturierter Ansatz verwendet
++diese Beziehungen direkt und lernt nur verbleibende Gr\"o{\ss}en. Eine modale
++Darstellung zerlegt das Feld dazu in r\"aumliche Grundmuster und verfolgt deren
++zeitabh\"angige Amplituden.
++
++F\"ur die W\"armeleitung \(u_t=d\,u_{xx}\) auf dem Einheitsintervall mit
++\(u(0,t)=u(1,t)=0\) passen Sinusmoden zu den Randbedingungen:
++
++\[
++ u_K(x,t)=\sum_{k=1}^{K}a_k(t)\sin(k\pi x),
++ \qquad
++ a_k(T)=e^{-d(k\pi)^2T}a_k(0).
++\]
++
++Diese Beziehung folgt durch Einsetzen in die PDE. Die Sinusfunktionen und das
++Exponentialgesetz m\"ussen nicht gelernt werden. Falls lediglich die konstante
++Diffusivit\"at unbekannt ist, gen\"ugt in diesem Modell ihre Sch\"atzung.
++
++\textbf{Rechenbeispiel.} Beginnt das Feld mit \(u_0(x)=\sin(\pi x)\) und betr\"agt seine gemessene Amplitude nach einer dimensionslosen Zeiteinheit genau \(1/2\), ergibt sich \(d=\log(2)/\pi^2\). Anschlie{\ss}end sagt dasselbe Modell den Abfall jeder behaltenen Sinusmode voraus. Daf\"ur m\"ussen die angenommene Gleichung und die Messzuordnung stimmen; unzureichend angeregte Zust\"ande k\"onnen Parameter unbestimmbar lassen.
++
++Der Repo-Ansatz \texttt{ModalPhysicsOperator} \"ubertr\"agt dieses Prinzip auf zwei
++gekoppelte Diffusionsfelder: Er sch\"atzt drei Parameter und propagiert jede behaltene
++Mode mit einem \(2\times2\)-Matrixexponential. Das ist ein konkret festgelegtes
++physikstrukturiertes Modell, keine einheitlich definierte publizierte NO-Architektur
++dieses Namens.
++
++Zu sch\"atzen sind damit nur die noch unbekannten Modellparameter.
++Die exakte Zeitentwicklung gilt
++f\"ur das angenommene Modell im gew\"ahlten Unterraum; abgeschnittene Moden und
++Projektionsfehler bleiben bestehen. R\"aumlich variable Koeffizienten k\"onnen die Moden
++koppeln, andere Geometrien und Randbedingungen verlangen andere Basen.
++
++\subsubsection{PINN: Eine L\"osungsfunktion an der Gleichung pr\"ufen}
++\label{subsubsec:III_8_principle_pinn}
++
++Sind die Differentialgleichung und ihre Randbedingungen bekannt,
++kann ein hinreichend differenzierbares Netz direkt eine gesuchte Funktion
++$u_\theta(x,t)$ darstellen. Automatische Differentiation liefert
++die f\"ur die PDE erforderlichen Ableitungen. Das Training bestraft
++Gleichungs-, Anfangs- und Randresiduen an ausgew\"ahlten Punkten;
++verf\"ugbare Messwerte k\"onnen hinzukommen
++\cite{raissi2019pinn}. Diese Idee hei{\ss}t
++\emph{Physics-Informed Neural Network}.
++
++Eine kleine Handrechnung macht das Prinzip sichtbar. Gesucht sei
++$-u''=1$ auf $[0,1]$ mit $u(0)=u(1)=0$. Der bewusst einfache
++Lehransatz $u_A(x)=A x(1-x)$ erf\"ullt beide Randwerte f\"ur jedes $A$.
++Sein Gleichungsresiduum ist
++\[
++  r_A(x)=-u_A''(x)-1=2A-1.
++\]
++Die Minimierung von $(2A-1)^2$ ergibt $A=1/2$ und damit die exakte
++L\"osung dieses Beispiels. Ein PINN verwendet einen wesentlich
++reicheren Funktionsansatz; die Grundidee der Residuenminimierung
++bleibt dieselbe.
++
++In seiner klassischen Form wird ein PINN f\"ur eine konkrete
++Aufgabe optimiert. Es ist damit noch kein gelerntes
++Funktion-zu-Funktion-Modell f\"ur eine ganze Aufgabenfamilie;
++parametrisierte Erweiterungen sind m\"oglich. Au{\ss}erdem ist
++zwischen fest eingebauten Randbedingungen wie im Lehransatz und
++lediglich bestraften Randfehlern zu unterscheiden. Kleine
++Trainingsresiduen an endlich vielen Punkten ersetzen weder eine
++Fehlerabsch\"atzung noch eine unabh\"angige Pr\"ufung zwischen
++diesen Punkten.
++
++\subsubsection{PINO: Einen Operator mit Daten und Physik trainieren}
++\label{subsubsec:III_8_principle_pino}
++
++Soll dasselbe Modell viele Eingaben $a$ bearbeiten, bleibt die
++Zielgr\"o{\ss}e ein Operator $\widehat u_a=\opG_\theta(a)$.
++Ein \emph{Physics-Informed Neural Operator} pr\"uft zus\"atzlich,
++wie gut diese Ausgaben die jeweils zugeh\"orige PDE erf\"ullen.
++F\"ur $M$ Problembeispiele kann das Trainingsziel schematisch lauten
++\[
++ \mathcal L(\theta)
++ =\mathcal L_{\mathrm{Daten}}
++ +\lambda_{\mathrm{PDE}}\frac1M
++   \sum_{j=1}^M\|\mathcal R_{a_j}(\widehat u_{a_j})\|^2
++ +\lambda_{\mathrm{Rand}}\mathcal L_{\mathrm{Rand}} .
++\]
++$\mathcal R_a$ ist das zur Eingabe geh\"orige Gleichungsresiduum;
++Norm, Abtastung und Gewichte m\"ussen festgelegt werden. Die
++publizierte PINO-Arbeit verbindet insbesondere grob aufgel\"oste
++L\"osungsdaten mit Physikbedingungen auf feinerer Aufl\"osung
++\cite{li2024pino}.
++
++Im kleinsten Lehrbeispiel variiert nur die konstante Quelle $q$ in
++$-u''=q$ mit homogenen Randwerten. F\"ur den Ansatz
++$\widehat u_q(x)=b_\theta(q)x(1-x)$ lautet das Residuum
++$2b_\theta(q)-q$. Das Lernziel soll somit die Abbildung
++$q\mapsto q/2$ \"uber die betrachtete Quellenfamilie treffen.
++In einer Feldaufgabe kann statt einer Zahl eine ganze Quelle
++$q(\cdot)$ variieren.
++
++PINO bezeichnet die Verbindung von Operatorlernen und
++Physikbedingungen, keine zus\"atzliche Fourier- oder
++Wavelettransformation. Eine Residuenstrafe gew\"ahrleistet
++Nebenbedingungen nicht exakt. Ableitungsfehler, die Gewichtung
++der Verlustterme und unzureichende Abtastung k\"onnen das Training
++beeinflussen. Die Auswertung auf einem unabh\"angigen Pr\"ufgitter
++und die Kontrolle der Randbedingungen bleiben erforderlich.
++
++\subsubsection{UQNO: Fehlergr\"o{\ss}en lernen und Unsicherheitsb\"ander kalibrieren}
++\label{subsubsec:III_8_principle_uqno}
++
++Ein vorhergesagtes Druckfeld allein zeigt noch nicht, wo gr\"o{\ss}ere Modellfehler zu
++erwarten sind. UQNO erg\"anzt einen bereits trainierten L\"osungsoperator deshalb um
++eine r\"aumliche Unsicherheitsabsch\"atzung \cite{ma2024uqno}. In der publizierten
++Methode lernt ein weiterer Operator aus Fehlerbetr\"agen eine nichtnegative Funktion
++$E_\eta(a)(x)$. Eine Quantilverlustfunktion bevorzugt dabei eine geeignete obere
++Fehlergr\"o{\ss}e. Anschlie{\ss}end wird die Breite auf getrennten Kalibrierdaten
++angepasst. F\"ur eine skalare Zielgr\"o{\ss}e entsteht das Band
++\[
++ C_\lambda(a)(x)=
++ \bigl[\widehat u(a)(x)-\lambda E_\eta(a)(x),\;
++       \widehat u(a)(x)+\lambda E_\eta(a)(x)\bigr].
++\]
++Der Faktor $\lambda$ wird durch die Kalibrierung bestimmt. Liefert der Basisoperator an
++einem Ort den dimensionslosen Wert $2$, der Unsicherheitsoperator $0{,}1$ und die
++Kalibrierung $\lambda=1{,}5$, erh\"alt man das Intervall $[1{,}85;2{,}15]$.
++
++Entscheidend ist die Bedeutung der Abdeckung. Die publizierte Risikokontrolle betrifft
++den Anteil der Orte, deren wahre Werte im Band liegen, und die Wahrscheinlichkeit, einen
++vorgegebenen Anteil zu unterschreiten. Daraus folgt keine sichere Abdeckung jedes Ortes
++jedes neuen Feldes. Erforderlich sind die angegebenen Stichprobenannahmen, insbesondere
++die Austauschbarkeit von Kalibrier- und Testbeispielen sowie eine passende Behandlung
++der Ortspunkte. Ein Wechsel zu anderen Geometrien oder Anfangszust\"anden kann diese
++Voraussetzungen verletzen.
++
++Die urspr\"ungliche Methode ben\"otigt keine Gau{\ss}verteilung der Fehler. Der lokale
++\texttt{UQNO2d}-Prototyp lernt dagegen einen Mittelwert- und Skalenkopf mit
++Gau{\ss}-Likelihood und verwendet danach einen separaten konformen Kalibrator. Das ist
++eine eigene Variante. Statistisch kalibrierte B\"ander ersetzen au{\ss}erdem keinen
++durch Stabilit\"at und PDE-Residuum begr\"undeten Fehlernachweis.
++
++\subsubsection{Hybride Verfahren: Lernen und numerisch nachkorrigieren}
++\label{subsubsec:III_8_principle_hybrid}
++
++Ein gelerntes Modell kann einen klassischen L\"oser erg\"anzen:
++Es liefert einen Startwert, sch\"atzt einen noch fehlenden
++L\"osungsanteil oder schl\"agt eine Korrekturrichtung vor.
++Die numerische Methode nutzt dabei weiterhin ihre Gleichung
++und ihr Abbruchkriterium. Ein publiziertes Beispiel ist HINTS,
++das DeepONet-Vorschl\"age mit Relaxationsschritten verbindet
++\cite{zhang2024hints}. Der Nutzen einer solchen Kopplung muss
++bei gleicher Zielgenauigkeit und unter Einschluss der
++Netzauswertung gemessen werden.
++
++Eine klassische Rechnung zeigt, wie ein Vorschlag kontrolliert
++verwendet werden kann. F\"ur $A\mathbf u=\mathbf b$ mit symmetrisch
++positiv definitem $A$ sei $\mathbf r=\mathbf b-A\mathbf u$.
++Ein Netz schlage eine von null verschiedene Richtung $\mathbf d$
++vor. Entlang dieser Richtung minimiert
++\[
++ \mathbf u^+=\mathbf u+\alpha\mathbf d,\qquad
++ \alpha=\frac{\mathbf r^\top\mathbf d}
++               {\mathbf d^\top A\mathbf d}
++\]
++die quadratische Energie
++$E(\mathbf u)=\tfrac12\mathbf u^\top A\mathbf u-\mathbf b^\top\mathbf u$.
++Denn Einsetzen ergibt
++\[
++ E(\mathbf u^+)-E(\mathbf u)
++ =-\frac{(\mathbf r^\top\mathbf d)^2}
++          {2\,\mathbf d^\top A\mathbf d}\le0.
++\]
++F\"ur $A=\operatorname{diag}(1,4)$, $\mathbf b=(1,1)^\top$,
++$\mathbf u=(0,0)^\top$ und $\mathbf d=(1,0)^\top$ folgt
++$\alpha=1$. Danach ist $\mathbf r^+=(0,1)^\top$:
++Die erste Komponente ist korrigiert, die zweite bleibt zu l\"osen.
++
++Diese Handrechnung verwendet eine klassische exakte Liniensuche,
++keine Eigenschaft eines bestimmten Netzes und keinen neuen Satz
++\"uber HINTS. Sie garantiert unter den genannten Voraussetzungen
++eine Nichtzunahme der Energie in exakter Arithmetik.
++Der Abstieg ist strikt, wenn $\mathbf r^\top\mathbf d\ne0$.
++Bei orthogonalen Vorschl\"agen ist $\alpha=0$, sodass eine andere
++Richtung oder der definierte R\"uckfall erforderlich ist. Eine schnelle
++Konvergenz, eine Abnahme jeder Residualnorm oder eine entsprechende
++Aussage f\"ur beliebige nichtlineare PDE folgt daraus nicht.
++F\"ur unbrauchbare Vorschl\"age, Rundungsfehler und andere
++Gleichungsklassen braucht die Kopplung eine passende
++Annahmepr\"ufung und einen definierten R\"uckfall.
+ 
+ \subsection{Systematik und Einzeldarstellung der zehn Neural-Operator-Familien}
+ \label{subsec:III_8_taxonomy}
