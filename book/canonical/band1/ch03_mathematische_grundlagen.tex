@@ -306,6 +306,165 @@ Da $K(s) \ge 0$ mit $\int_a^b K(s)\dd s = \frac{h^3}{12}$ gilt, folgt bei $\abs{
 
 Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. F\"ur ein Fehlerbudget von $\frac{1000\cdot 2}{12n^2} = \frac{1000}{6n^2} \le 0{,}1\unit{ml}$ ben\"otigt man $n^2 \ge 10000/6 \approx 1666{,}7$, also mindestens $n = 41$ Trapeze (w\"ahrend $n = 32$ mit $\frac{2000}{12\cdot 32^2} = \frac{125}{768} \approx 0{,}162760\unit{ml}$ das Budget noch knapp verfehlt). Nach einem Satz von Liouville existiert zu $e^{-s^2}$ keine elementare Stammfunktion: Schon ein rein algebraisch-rationaler Ansatz $\int e^{-s^2}\dd s = R(s)e^{-s^2}$ mit rationaler Funktion $R$ w\"urde nach Produktregel $R'(s) - 2s R(s) = 1$ verlangen; da ein Pol von $R$ in $R'$ die doppelte Polordnung h\"atte, m\"usste $R$ ein Polynom sein, doch f\"uhrt $\deg(R' - 2s R) = \deg R + 1 \ge 1 \neq 0 = \deg 1$ auf einen sofortigen Widerspruch. Die gliedweise integrierte alternierende Potenzreihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ liefert dennoch unabh\"angig den exakten Wert $1000\unit{ml}\cdot G(1) = 746{,}8241328124\unit{ml}$.
 
+\subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
+\label{subsec:I_3_dft_fft_einstieg}
+
+\textbf{Zwei T\"one, zwei Bilder.}
+Ein Mikrofon registriert die Summe zweier Cosinuswellen,
+\[
+  x(t)=\cos(2\pi\,50t)+\tfrac12\cos(2\pi\,200t).
+\]
+Zeit $t$ wird in Sekunden gemessen; die Frequenzen sind $50$ und
+$200\,\mathrm{Hz}$. Die erste Welle wiederholt sich nach $20\,\mathrm{ms}$,
+die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
+\"ubereinander. Im Frequenzbild suchen wir ihre Anteile getrennt.
+
+\begin{center}
+\setlength{\unitlength}{0.85mm}
+\begin{picture}(142,43)
+\put(3,36){\small Zeitbild: $40\,\mathrm{ms}$}
+\put(3,18){\line(1,0){60}}
+\put(3,5){\line(0,1){27}}
+\qbezier(3,30)(6,17)(7,16)
+\qbezier(7,16)(9,19)(10.5,26)
+\qbezier(10.5,26)(13,15)(14,8)
+\qbezier(14,8)(16,9)(18,14)
+\qbezier(18,14)(20,8)(22,8)
+\qbezier(22,8)(24,14)(25.5,26)
+\qbezier(25.5,26)(28,16)(29,16)
+\qbezier(29,16)(31,25)(33,30)
+\qbezier(33,30)(36,17)(37,16)
+\qbezier(37,16)(39,19)(40.5,26)
+\qbezier(40.5,26)(43,15)(44,8)
+\qbezier(44,8)(46,9)(48,14)
+\qbezier(48,14)(50,8)(52,8)
+\qbezier(52,8)(54,14)(55.5,26)
+\qbezier(55.5,26)(58,16)(59,16)
+\qbezier(59,16)(61,25)(63,30)
+\put(3,1){\scriptsize $0$}
+\put(54,1){\scriptsize $40$ ms}
+\put(69,18){\vector(1,0){9}}
+\put(69,23){\scriptsize DFT}
+\put(84,36){\small Einseitige Amplitude}
+\put(84,5){\vector(1,0){54}}
+\put(84,5){\vector(0,1){26}}
+\put(96,5){\color{argeblue}\rule{2pt}{19mm}}
+\put(126,5){\color{argeorange}\rule{2pt}{9.5mm}}
+\put(93,1){\scriptsize $50$}
+\put(122,1){\scriptsize $200$ Hz}
+\put(88,28){\scriptsize $1$}
+\put(116,18){\scriptsize $0{,}5$}
+\end{picture}
+\end{center}
+\noindent\textit{Lesebild (schematisch):} Links ist die \"Uberlagerung,
+rechts sind die beiden exakten einseitigen Linienamplituden dargestellt.
+Die linke Skizze dient der Anschauung, nicht als Messkurve.
+
+\paragraph{Erst raten.}
+Wir messen $4000$-mal pro Sekunde, insgesamt eine Sekunde lang.
+Welcher Ton durchl\"auft in $20$ aufeinanderfolgenden Abtastschritten
+genau eine Periode? Die Zeitspanne ist $20/4000=0{,}005\,\mathrm{s}$:
+der $200$-Hz-Ton. Das wird gleich beim Mittelwertfilter wichtig.
+
+\paragraph{Die diskrete Fourier-Transformation.}
+Aus den $N$ Abtastwerten $x_n$ mit $n=0,\ldots,N-1$ gewinnen wir
+komplexe Koeffizienten
+\begin{align*}
+ X_k&=\frac1N\sum_{n=0}^{N-1}x_n e^{-2\pi\mathrm{i}kn/N},\\
+ x_n&=\sum_{k=0}^{N-1} X_k e^{2\pi\mathrm{i}kn/N}.
+\end{align*}
+Jeder Koeffizient beschreibt eine diskrete Schwingung. Sein Betrag
+beschreibt die St\"arke, sein Argument die Phase. F\"ur reelle Daten
+gilt $X_{N-k}=\overline{X_k}$ (Indizes modulo $N$).
+Bei einer Sekunde Messdauer betr\"agt der Frequenzabstand
+$f_s/N=1\,\mathrm{Hz}$. Unsere T\"one liegen exakt auf Bins.
+Die einseitige Amplitude $2|X_k|$ gilt f\"ur positive Frequenzen
+unterhalb der Nyquist-Frequenz; Gleichanteil und der Nyquist-Bin bei
+geradem $N$ werden nicht verdoppelt.
+
+\begin{rechenbeispiel}[Vier Abtastwerte von Hand]
+F\"ur $(x_0,x_1,x_2,x_3)=(1,0,-1,0)$ ergibt die DFT
+$X_k=(1-e^{-\pi\mathrm{i} k})/4$.
+Setzen wir $k=0,1,2,3$ nacheinander ein, erhalten wir
+$(0,1/2,0,1/2)$. Die R\"ucktransformation ist
+$x_n=(e^{\pi\mathrm{i}n/2}+e^{-\pi\mathrm{i}n/2})/2
+=\cos(\pi n/2)$. Die zwei komplexen Linien geh\"oren also
+zu einer reellen Welle mit Amplitude eins.
+\end{rechenbeispiel}
+
+\paragraph{Warum eine FFT schneller ist.}
+Die direkte DFT summiert f\"ur jeden von $N$ Koeffizienten
+$N$ Terme. Das kostet $\mathcal{O}(N^2)$ Operationen.
+Eine Radix-2-FFT zerlegt bei $N=2^m$ die Folge in gerade
+und ungerade Indizes. F\"ur die folgende Rekursion verwenden wir
+zun\"achst die unnormierte Transformation $F$ und teilen
+erst am Ende durch $N$.
+
+\begin{algorithmus}[Radix-2-FFT (mathematischer Pseudocode)]
+\label{alg:I_3_radix2_fft}
+\textbf{Eingabe:} Folge $a=(a_0,\ldots,a_{N-1})$, $N=2^m$, $m\geq0$.\\
+\textbf{Ausgabe:} unnormierte DFT $F(a)$.
+\begin{enumerate}
+\item Falls $N=1$: gib $(a_0)$ zur\"uck.
+\item $E\gets F(a_0,a_2,\ldots,a_{N-2})$;
+      $O\gets F(a_1,a_3,\ldots,a_{N-1})$.
+\item F\"ur $k=0,\ldots,N/2-1$:
+\[
+  b\gets e^{-2\pi\mathrm{i}k/N}O_k,\quad
+  F_k\gets E_k+b,\quad F_{k+N/2}\gets E_k-b.
+\]
+\item Gib $F$ zur\"uck; f\"ur die obige DFT-Normierung gilt $X=F/N$.
+\end{enumerate}
+\end{algorithmus}
+Das Zusammenf\"ugen kostet pro Rekursionsebene
+$\mathcal{O}(N)$, es gibt $\log_2 N$ Ebenen.
+Die FFT berechnet dieselbe DFT, nicht eine andere N\"aherung.
+Andere FFT-Algorithmen erlauben auch L\"angen, die keine
+Zweierpotenzen sind.
+
+\paragraph{Faltung: aus einem Filter wird ein Produkt.}
+Ein Mittelwertfilter mit $M=20$ Koeffizienten
+$h_j=1/M$ f\"ur $j=0,\ldots,M-1$ (sonst null) berechnet
+$y_n=\sum_{j=0}^{N-1}h_jx_{(n-j)\bmod N}$.
+Einsetzen in die DFT und Vertauschen der endlichen Summen liefert
+\[
+  Y_k=X_k H_k,\qquad
+  H_k=\sum_{j=0}^{N-1}h_j e^{-2\pi\mathrm{i}kj/N}.
+\]
+Der Filtergang $H_k$ ist bewusst unnormiert. W\"urden wir
+auch $h$ mit dem Faktor $1/N$ transformieren, erhielten wir
+$Y_k=N X_k\,\widehat h_k$.
+F\"ur $\omega=2\pi f/f_s$ ergibt die geometrische Reihe
+\[
+ H(f)=e^{-\mathrm{i}(M-1)\omega/2}
+ \frac{\sin(M\omega/2)}{M\sin(\omega/2)}
+\]
+mit stetiger Fortsetzung bei verschwindendem Nenner.
+Bei $200\,\mathrm{Hz}$ ist der Z\"ahler null;
+bei $50\,\mathrm{Hz}$ bleiben rund $90\,\%$ der Amplitude
+und etwa $-42{,}75^\circ$ Phase.
+
+\begin{fehlerquelle}[Zirkul\"ar ist nicht automatisch linear]
+Die obige Faltung setzt die Daten periodisch fort.
+F\"ur lineare Faltung endlicher Folgen der L\"angen $N_x,N_h$
+muss die gemeinsame FFT-L\"ange mindestens $N_x+N_h-1$ betragen
+(Nullauff\"ullung). Sonst kann das Ende einer Folge am Anfang
+wieder auftauchen. Bei einem kausalen Zeitmodell darf eine
+zuk\"unftige Eingabe die fr\"uhere Ausgabe nicht beeinflussen.
+\end{fehlerquelle}
+
+\paragraph{Vom Signal zum Feld.}
+Auf einem periodischen r\"aumlichen Gitter spielen Wellenzahlen
+die Rolle der Frequenzindizes. Die physikalische Wellenzahl
+ist $2\pi k/L$ (Einheit $\mathrm{m}^{-1}$, nicht Hertz).
+Zwei Wellen mit Indizes $k$ und $k+N$ liefern an denselben $N$
+Gitterpunkten identische Werte; ein dichteres Ausgabegitter kann
+die fehlende Information ohne weitere Annahmen nicht rekonstruieren.
+Die nachfolgende mathematische Herleitung der Projektion,
+der schwachen Ableitung und des Aliasings macht diese Grenzen
+pr\"azise. In Band~III, Kapitel~III.8, verwenden wir dieselbe
+Zerlegung f\"ur lernbare Feldoperatoren.
+
 \subsection{Fourier-Moden, Projektion, schwache Ableitung und Kleinste Quadrate}
 \label{subsec:I_3_fourier}
 
