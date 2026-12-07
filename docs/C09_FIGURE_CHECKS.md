@@ -2,27 +2,32 @@
 
 The registered simulation uses the revised definition's 1 s controller cycle and
 0.1 V input disturbance at 50,000 s. Figure 4b places the feet of the falling
-and rising memberships at approximately +0.001 and −0.001 cm. Both slow rules
+and rising memberships at approximately +0.001 and -0.001 cm. Both slow rules
 therefore contribute when the level is steady. The earlier implementation cut
 both memberships off at zero. The original plot spans 0.1 cm over 644 pixels.
 The six-to-seven-pixel overlap on either side of the centre fixes the feet to
-about one pixel. [Revised definition, pp. 53–56](https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/C09/C9R-revised-definition.pdf)
+about one pixel. [Revised definition, pp. 53-56](https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/C09/C9R-revised-definition.pdf)
 
 ## Registered closed-loop run
 
 The comparison reads the solid second-tank trace in the original bitmaps.
-The measurement band is ±1 cm. A vertical pixel represents 0.299 cm in
+The measurement band is +/-1 cm. A vertical pixel represents 0.299 cm in
 Figure 7 and 0.299 cm in Figure 9. Each window includes both endpoints on
 the runner's 100 s output grid. The two plateau measurements use the median.
 [Simulink solution, p. 76](https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/C09/C9R-solution-MATLAB-Simulink-Fuzzy.pdf)
 
 | Controller and observable | Window (s) | Figure (cm) | Model (cm) | Within band |
 |---|---:|---:|---:|---|
-| I-FC2 peak, Fig. 7 | 24,000–28,000 | 62.985 | 59.999 | No |
-| P-FC plateau, Fig. 9 | 44,000–46,000 | 40.419 | 40.282 | Yes |
-| P-FC plateau, Fig. 9 | 54,000–56,000 | 41.916 | 53.585 | No |
+| I-FC2 peak, Fig. 7 | 24,000-28,000 | 62.985 | 59.999 | No |
+| P-FC plateau, Fig. 9 | 44,000-46,000 | 40.419 | 40.282 | Yes |
+| P-FC plateau, Fig. 9 | 54,000-56,000 | 41.916 | 53.585 | No |
 
 ## What the valve trace explains
+
+The 0.0198 V disturbance estimate and 63.126 cm valve-driven peak are
+recorded diagnostics from the source PDF pinned by the probe's SHA-256.
+The author's controller block details remain unknown. These measurements
+are neither registered defaults nor closed-loop passes.
 
 **P-FC disturbance.** Figure 6 provides a separate controller from the P-FC
 comparison. Before and after the disturbance its integral action restores

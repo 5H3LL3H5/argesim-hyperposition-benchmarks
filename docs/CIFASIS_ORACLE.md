@@ -2,7 +2,7 @@
 
 The optional CIFASIS integration runs the external engine in a separate process. Its scalar-decay pilot compares emitted samples with the analytic solution. ARGESIM family validation uses the case-specific references in the [comparison report](PUBLISHED_REFERENCE_CHECKS.md).
 
-The initially qualified engine revision is the `qss-solver-dev` commit
+The engine revision used by the recorded 2026-09-28 scalar pilot is the `qss-solver-dev` commit
 `4d53893958048273cb2dfd6fbd6e736f9dd0bbca`.  A different revision produces
 the structured status `build-required` unless the caller deliberately selects
 a different expected commit.  The selected and observed commits are always
@@ -72,7 +72,7 @@ Configure an adapter using `--executable`, or set
 `ARGESIM_CIFASIS_ORACLE` to an argv string.  If neither is configured, the
 suite looks for `argesim-cifasis-oracle` on `PATH`.
 
-Install the suite with `python -m pip install -e .` from the repository root to place both console commands on the active environment’s PATH. The native adapter needs two locations.
+Install the suite with `python -m pip install -e .` from the repository root to place both console commands on the active environment's PATH. The native adapter needs two locations.
 
 - `ARGESIM_CIFASIS_SOURCE`: a clean Git checkout used to establish the exact
   engine commit;
@@ -81,7 +81,7 @@ Install the suite with `python -m pip install -e .` from the repository root to 
   for `bin/khmetis` and otherwise uses the executable at the upstream source
   location `src/engine/3rd-party/partitioners/hmetis/khmetis`.
 
-For the qualified baseline, check out the source commit exactly and build it
+For the historical scalar-pilot baseline, check out the source commit exactly and build it
 with the upstream Ubuntu 24.04 dependencies:
 
 ```bash
@@ -97,7 +97,7 @@ export ARGESIM_CIFASIS_SOURCE="$PWD/cifasis-qss-solver"
 export ARGESIM_CIFASIS_ROOT="$PWD/cifasis-qss-solver"
 ```
 
-The exact pinned revision was configured, built and installed successfully in
+The 2026-09-28 pilot recorded a successful build and install of the exact pinned revision in
 an Ubuntu 24.04-compatible x86_64 environment on 2026-09-28. Both pilot methods
 then completed through the public oracle boundary. QSS1 emitted 10,001 samples
 and had a maximum scaled analytic error of 0.499; QSS2 emitted 72 samples and
@@ -171,6 +171,10 @@ No QSS event-count or peak-memory value is emitted until a native source for
 those measurements is qualified.
 
 ## Artifacts and provenance
+
+The archived QSS2 trace stops at `0.9970234151851755`, short of the requested
+endpoint `1.0`. The pinned scalar pilot and protocol tests do not establish
+native parity, current installation support, or ARGESIM family validation.
 
 An unavailable engine, wrong revision or unsupported method returns a status
 before creating an output directory. Once adapter execution begins, the runner

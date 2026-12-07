@@ -19,7 +19,7 @@ service and clearance in sequence and can remain blocked by its output.
 
 Every straight shifter crossing takes 0.4 m / 0.3 m/s = 4/3 s. A lateral
 transfer adds 2 s to that travel, taking 10/3 s. A pallet reserves a
-downstream slot before entering a shifter. At A2_3→A3 and A6→A1 it reserves
+downstream slot before entering a shifter. At A2_3->A3 and A6->A1 it reserves
 the two contiguous Sy/Sx crossing intervals and the final B1 or B2 space
 together. If both arrivals are admissible at Sy, the B2 return has priority.
 
@@ -45,7 +45,7 @@ Empty pallets are placed at evenly spaced indices among the 40 legal resting
 places on B1 and its connectors. Larger populations start with 40 on B1.
 Surplus pallets enter at A1 as space clears, yielding to circulating traffic.
 This makes Pllana and Fahringer's observation about the limited initial B1
-space reproducible. In the standard 1–60 study all pallets enter by 734.17 s.
+space reproducible. In the standard 1-60 study all pallets enter by 734.17 s.
 The run reports how many were initially on B1, how many are still waiting
 and when the last pallet entered. A deadlock report includes the inventory
 in the staging queue when it is occupied.
@@ -68,9 +68,13 @@ matching the single-pallet AnyLogic reference and Herzog's analytical time.
 
 ## SimEvents comparison
 
+The recorded table compares the local default policy with the published
+SimEvents results, not a rerun of the external plant. The default pallet
+sweep is pinned by the [2026-11-20 output](C02_PALLET_STUDY_20261120.json).
+
 The table uses `first-eligible` and the loading-complete to unloading-start
 clock for every row. Pingel and Pawletta describe A2 and the A1 timer but
-supply neither per-workpiece timestamps nor the complete A3–A6 controller
+supply neither per-workpiece timestamps nor the complete A3-A6 controller
 and initial placement in the article.
 
 | Pallets | Published count | Model count | Difference | Published mean (s) | Model mean (s) | Difference |
@@ -109,7 +113,7 @@ at 15 pallets the plant produces 1,409 (291.67 s). Three A2 units with
 1,408.70 parts per eight hours. Completions close to the window boundaries
 affect the integer count.
 
-The study also executes SimEvents Listing 3 on its published range of 10–49.
+The study also executes SimEvents Listing 3 on its published range of 10-49.
 It minimizes `abs(throughput - mean_seconds) * throughput`. On the default
 simulation the minimum is 587,559 at 49 pallets. On the paper's own Table 2,
 10 pallets score 646,366 and 14 score 1,689,386. Thus 14 cannot minimize the
@@ -118,6 +122,9 @@ which objective or input data produced that claim requires further source
 material. Shorter studies explicitly report how many eligible loads they score.
 
 ## Independent CSIM table
+
+This comparison uses the CSIM study's clock and the selected local timing
+convention below. It is not the default SimEvents comparison.
 
 Pllana and Fahringer report eleven loads. The table below uses even legal initial placement, first-eligible routing and service-only positioning for every load. The timer includes the two A1 handling intervals. The CSIM paper does not identify its timer edges, so this clock choice is part of the comparison. Both metrics pass the existing 6% relative band at all eleven loads. The separate SimEvents tests still use their published part-time target and the default model still misses three rows. [CSIM Table 1](https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/C02/C2-solution-CSIM.pdf)
 
@@ -139,13 +146,13 @@ Pllana and Fahringer report eleven loads. The table below uses even legal initia
 
 The default `unit_timing="exclusive"` includes the two half-unit journeys in
 the time the positioning unit is occupied. The unit releases after clearance.
-At A2 this gives a minimum headway of 61⅓ s between consecutive starts.
+At A2 this gives a minimum headway of 61 + 1/3 s between consecutive starts.
 Figure 2 of Pingel and Pawletta places the A2 processor between transport
 blocks. To quantify the effect of assigning just processing time to that
 server, `unit_timing="service-only"` places the two half-unit travel times on
 the adjoining belts. Slot counts, total forward travel, shifts, service times,
 routing and startup remain the same. The A2 headway becomes 60 s. Both choices
-give the same 191⅔ s single-pallet cycle. This experiment does not reconstruct
+give the same 191 + 2/3 s single-pallet cycle. This experiment does not reconstruct
 the unpublished SimEvents block parameters.
 
 | Pallets | SimEvents count / mean (s) | Exclusive unit | Service only |
@@ -158,13 +165,16 @@ the unpublished SimEvents block parameters.
 | 40 | 1,437 / 787 | 1,411 / 801.20 | 1,441 / 787.62 |
 
 Service-only timing meets both measures in 10 of 12 rows. At 14 pallets both
-measures are outside the band. At 25 only the mean is outside. All 50–60
+measures are outside the band. At 25 only the mean is outside. All 50-60
 pallet runs still reach gridlock. A3 now reevaluates a blocked transfer at the
 actual arrival on A6's input belt. A fixture releases it at tick 30, before
 the next unrelated belt departure at tick 34. This event correction preserves
-all previously archived numerical results for the default 1–60 runs.
+all previously archived numerical results for the default 1-60 runs.
 
 ## Initial pallet positions and the 14-pallet result
+
+This recorded sensitivity sweep changes the initial positions and retains the
+stated clock; it is not a new default or a recovered external trajectory.
 
 Krauth's 1991 clarification permits random initial positions on B1. The
 default uses evenly spaced slots. Passing an integer `initial_seed` samples
@@ -179,7 +189,7 @@ population and completed the observation window.
 
 | Positioning-unit timing | Initial seed | Rows within tolerance | Pallet counts outside |
 |---|---|---:|---|
-| Exclusive | Each of 0–11 | 9/12 | 13, 14, 25 |
+| Exclusive | Each of 0-11 | 9/12 | 13, 14, 25 |
 | Service only | 0, 3, 8 | 11/12 | 25 |
 | Service only | 1, 2, 4, 5, 6, 7, 9, 10, 11 | 10/12 | 14, 25 |
 
@@ -191,7 +201,7 @@ window processing. The first two still start 480 each. Throughput drops to
 1,344 and mean time rises to 285 s. The release times induced by startup
 therefore affect bottleneck utilization beyond warm-up.
 
-At 25 pallets the same 12 service-only starts yield 485.43–486.39 s versus
+At 25 pallets the same 12 service-only starts yield 485.43-486.39 s versus
 the published 396 s. For seed 0 the independent time-balance residual is
 zero at both 14 and 25 pallets. The paper does not identify its initial
 positions. The matching 14-pallet result demonstrates a possible schedule.
@@ -214,27 +224,33 @@ per-pallet timer edges and window-boundary ages from that run.
 
 ## Independent 25-pallet time accounting
 
+The [window-balance producer](../scripts/c02_window_balance.py) checks an
+accounting identity on the local window; it does not reproduce AnyLogic's clock.
+
 The window-balance script integrates the number of active workpieces over
 time, from the start of loading through completed unloading. For the exact
 finite window this area equals the sum of full cycle times of completed
 pieces plus the change in the summed ages of unfinished pieces. The script
 replays load and unload events and checks this identity in integer ticks.
 
-| Unit timing | Mean active pieces | Completed | Full cycle mean (s) | Change in unfinished ages (pallet·s) | Balance residual (pallet·ticks) |
+| Unit timing | Mean active pieces | Completed | Full cycle mean (s) | Change in unfinished ages (`pallet*s`) | Balance residual (`pallet*ticks`) |
 |---|---:|---:|---:|---:|---:|
-| Exclusive | 25 | 1,409 | 511.467 | −657.00 | 0 |
-| Service only | 25 | 1,441 | 500.684 | −1,485.33 | 0 |
+| Exclusive | 25 | 1,409 | 511.467 | -657.00 | 0 |
+| Service only | 25 | 1,441 | 500.684 | -1,485.33 | 0 |
 
-The same diagnostic can be computed using the paper alone. Subtract the published part-time mean from `pallets × 28,800 s / completed jobs`. Eleven of its twelve rows give 14.00–18.97 s. The 25-pallet row gives 104.35 s. This diagnostic assumes a closed population and is sensitive to occupancy and window boundaries.
+The same diagnostic can be computed using the paper alone. Subtract the published part-time mean from `pallets x 28,800 s / completed jobs`. Eleven of its twelve rows give 14.00-18.97 s. The 25-pallet row gives 104.35 s. This diagnostic assumes a closed population and is sensitive to occupancy and window boundaries.
 
 If the SimEvents row used the same part-time clock and all 25 workpieces
 were active throughout the window, its count of 1,439 and mean of 396 s
-would require an age increase of `25 × 28,800 − 1,439 × (396 + 15) =
-128,571` pallet·s. The paper does not give the boundary ages or the event
+would require an age increase of `25 x 28,800 - 1,439 x (396 + 15) =
+128,571` `pallet*s`. The paper does not give the boundary ages or the event
 trace needed to check those assumptions. The independently counted local
 completions and measured mean satisfy the identity exactly.
 
 ## Cyclic A2 comparison
+
+This local alternate-policy comparison uses the published AnyLogic table as
+its reference, not an independent replay of the original model.
 
 The cyclic policy uses the same transport, A6 rule, startup and observation
 window. Breitenecker and Kittenberger publish the following AnyLogic counts
@@ -258,7 +274,10 @@ pallets. Both models reach gridlock at 50.
 
 ## Reproduction
 
-The default study is [archived as CLI output](C02_PALLET_STUDY_20261120.json).
+The default study is [archived as 2026-11-20 CLI output](C02_PALLET_STUDY_20261120.json).
+A byte comparison is meaningful for archival regeneration only under matching
+source, parameters and output format. The retry fixture tests local behavior;
+it does not establish identity with external output.
 
 ```sh
 python -m argesim_benchmarks run C02 main --kwargs-json '{"num_pallets":60}'
@@ -281,8 +300,8 @@ the earlier delay abstraction. The spatial prototype remains under `experiments`
 
 ## Sources
 
-- J. Krauth, *Comparison 2 — Flexible Assembly System*, SNE 1(2), 1991, pp. 25–26. [Definition and clarifications](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_01/sne.01.2.pdf).
-- T. Pingel and S. Pawletta, *A MATLAB-based Solution to ARGESIM Benchmark C2 using SimEvents*, 2011, listing 1, figures 2–3 and table 2. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_21_34/articles/sne.21.34.10101.bn02.OA.pdf).
+- J. Krauth, *Comparison 2 -- Flexible Assembly System*, SNE 1(2), 1991, pp. 25-26. [Definition and clarifications](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_01/sne.01.2.pdf).
+- T. Pingel and S. Pawletta, *A MATLAB-based Solution to ARGESIM Benchmark C2 using SimEvents*, 2011, listing 1, figures 2-3 and table 2. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_21_34/articles/sne.21.34.10101.bn02.OA.pdf).
 - F. Breitenecker and A. Kittenberger, *An Object-Oriented Solution of ARGESIM Comparison C2 with AnyLogic*, 2003, p. 22. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_13/sne.13.37.pdf).
-- S. Pllana and T. Fahringer, *An OO Programmed Approach to ARGESIM Comparison C2 with CSIM–C++*, 2003, p. 49. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_13/sne.13.38-39.pdf).
-- A. Herzog, *A Discrete Process Modelling Study of ARGESIM Benchmark C2 with Warteschlangensimulator*, 2024. The archived `SNE-C2.xml` contains the A2 and A3 decision scripts. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_34_1/articles/sne.34.1.10673.bn02.OA.pdf) · [versioned model archive](https://github.com/A-Herzog/Warteschlangensimulator/blob/e61a05bf04c0e4bddd0c7a1876801b92becf1dd3/sne-benchmarks/SNE-C2.zip).
+- S. Pllana and T. Fahringer, *An OO Programmed Approach to ARGESIM Comparison C2 with CSIM-C++*, 2003, p. 49. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_13/sne.13.38-39.pdf).
+- A. Herzog, *A Discrete Process Modelling Study of ARGESIM Benchmark C2 with Warteschlangensimulator*, 2024. The archived `SNE-C2.xml` contains the A2 and A3 decision scripts. [Paper](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_34_1/articles/sne.34.1.10673.bn02.OA.pdf) | [versioned model archive](https://github.com/A-Herzog/Warteschlangensimulator/blob/e61a05bf04c0e4bddd0c7a1876801b92becf1dd3/sne-benchmarks/SNE-C2.zip).

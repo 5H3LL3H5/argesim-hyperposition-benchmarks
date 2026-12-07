@@ -5,9 +5,10 @@ standardized calculation laboratories (`labs/`), verify numerical solvers and
 C++20 kernels, evaluate Neural Operators and MPC studies, or build the canonical
 three-volume textbook ("Numerische Simulation dynamischer Systeme").
 Python 3.10 or later is required. The core packages (`argesim_benchmarks` and
-`nsa_devs`) depend solely on the Python standard library; optional extras unlock
-SciPy/IDAS differential checks, PyTorch/`neuralop` SciML studies, and XeLaTeX
-publication builds.
+`nsa_devs`) depend solely on the Python standard library. The `dae` extra adds
+CasADi/IDAS; the `operators` extra adds the SciML runtime. SciPy differential
+checks use a separate SciPy installation. XeLaTeX is an external publication
+toolchain, not a Python extra.
 
 ## Quick Start from a Checkout
 
@@ -19,7 +20,7 @@ python3 -m argesim_benchmarks describe C01
 python3 -m argesim_benchmarks run C01 C
 ```
 
-Run all 75 registered tasks under the `smoke` profile or run unit tests:
+Run the `smoke` suite across the registered tasks (75 in the catalog), or run unit tests:
 
 ```sh
 python3 -m argesim_benchmarks run-suite --profile smoke
@@ -31,7 +32,8 @@ For installed `argesim` and `argesim-cifasis-oracle` console entrypoints, run
 `python3 -m pip install -e .` in a virtual environment. The `definition` profile
 executes full registered workloads, including CP2's 350,000-iteration cavity
 calculation. For C18, supply training and validation CSVs to `run C18 all`; its
-smoke task selects the digitized Figure 1 trace reconstruction
+smoke task selects the digitized Figures 1 and 2 reconstruction, not the
+original pair of 100 Hz recordings
 ([C18 provenance](docs/C18_FIGURE_RECONSTRUCTION.md)).
 
 ## Three-Volume Textbook and Gesamtausgabe
@@ -43,7 +45,7 @@ document the earlier single-volume edition.
 
 The canonical LaTeX sources are under `book/canonical/` and `book/masters/`.
 Build them with `book/build/build_books.py` or `scripts/build_studienbuch.py`
-inside `argesim-book-toolchain:trixie`.
+with the native XeLaTeX toolchain or the `argesim-book-toolchain:trixie` container.
 
 | Volume | Scope | Canonical Source | Output PDF |
 |---|---|---|---|
@@ -52,14 +54,16 @@ inside `argesim-book-toolchain:trixie`.
 | **Band III -- Anwendungen** | Chapters `III.1`..`III.12`: benchmark methodology, C01-C22/CP1/CP2 studies, SciML & 10 Neural Operators, OOD/UQ/hybrid solvers, POD-ROM, Kalman, Offset-free MPC | `book/masters/band3_anwendungen.tex` | [Band III PDF](docs/ARGESIM_Band_III_Anwendungen.pdf) |
 | **Gesamtausgabe** | All 34 chapters (`I.1`..`III.12`), Appendices `A`..`F`, verified BibTeX, and embedded lab attachments | `book/masters/gesamtausgabe.tex` | [Gesamtausgabe PDF](docs/ARGESIM_SOLVER_STUDY.pdf) |
 
-Use the v11.1 publication commit to check its recorded source and artifact hashes.
+Use the [v11.1 publication snapshot](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/tree/book-v11.1) to check
+its recorded source and artifact hashes.
 
 ```sh
 python3 scripts/build_studienbuch.py --check
 python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v11_1.zip
 ```
 
-Build and verify the v11.1 sources in a separate output directory.
+Build and verify a candidate in a separate output directory. A candidate
+build is separate from comparing the checked-in release bytes with `--check`.
 
 ```sh
 python3 scripts/build_studienbuch.py --volume all --output-dir /tmp/argesim-book-candidate
@@ -82,12 +86,13 @@ and compatibility archive are separate products, not Core or Full.
 
 ## Repository Architecture & Verified Components
 
-- `argesim_benchmarks/models/`: 24 official ARGESIM families (`C01`-`C22`, `CP1`, `CP2`) and `catalog.py`.
-- `argesim_benchmarks/solvers/`: classical explicit/implicit ODEs (`euler`, `rk4`, `rk23`, `esdirk32`, `rk45`), quantized-state solvers (`qss1`-`qss4`, `bqss1`, `cqss1`, `liqss1`-`3`, `mliqss1`-`3`, `eliqss1`-`3`, `cheqss1`-`3`, `liqss-bdf`), DAE/projection/RATTLE (`dae.py`), hybrid/Brent-ULP event localization (`roots.py`, `hybrid.py`), LBM (`lbm.py`), SciML Neural Operators (`sciml/`: `FNO`, `TFNO`, `SFNO`, `UNO`, `UQNO`, `FNOGNO`, `GINO`, `LocalNO`, `CoDA-NO`, modal/physics-structured), and control/ROM (`control/`: POD-Galerkin, Luenberger, Kalman, Offset-free MPC).
-- `argesim_benchmarks/kernels/`: 4 C++20 reference kernels (`cavity_d2q9.cpp`, `gruppen_qss34.cpp`, `rhs_vertrag.cpp`, `calendar_bench.cpp`) compiled with `-std=c++20 -O2 -Wall -Wextra -Werror`.
+- `argesim_benchmarks/models/`: implementations for 24 official ARGESIM families; `argesim_benchmarks/catalog.py` and `argesim_benchmarks/runner.py` hold the catalog and task registry.
+- `argesim_benchmarks/solvers/`: classical explicit/implicit ODEs (`euler`, `rk4`, `rk23`, `esdirk32`, `rk45`), quantized-state solvers (`qss1`-`qss4`, `bqss1`, `cqss1`, `liqss1`-`3`, `mliqss1`-`3`, `eliqss1`-`3`, `cheqss1`-`3`, `liqss-bdf`), optional residual IDAS and separate native projection/RATTLE helpers (`dae.py`), Brent-ULP event localization (`roots.py`) with the hybrid runtime at `argesim_benchmarks/hybrid.py`, LBM (`lbm.py`), SciML Neural Operators (`sciml/`: `FNO`, `TFNO`, `SFNO`, `UNO`, `UQNO`, `FNOGNO`, `GINO`, `LocalNO`, `CoDA-NO`, modal/physics-structured), and control/ROM (`control/`: POD-Galerkin, Luenberger, Kalman, Offset-free MPC).
+- `argesim_benchmarks/kernels/`: 4 C++20 reference kernels (`cavity_d2q9.cpp`, `gruppen_qss34.cpp`, `rhs_vertrag.cpp`, `calendar_bench.cpp`) use `-std=c++20 -O2 -Wall -Wextra -Werror -pedantic` in the C++20 reference harness when a suitable compiler is available.
 - `nsa_devs/`: `HyperTime` superdense time, `DesScheduler`, 7 event calendars (`calendars.py`: binary, indexed, d-ary heap, Calendar Queue, Ladder Queue, bucket, hierarchical), and conservative + optimistic Time Warp PDES (`pdes.py`).
 - `labs/`: 20 standardized 11-part executable labs (`README.md`, `model.py`, `impl.py`/`impl.cpp`, `config/`, `reference/`, `experiments/`, `results/`, `tests/`, `figures/`, `evaluate.py`, `exercises.md`) plus `labs/_shared/field_loader.py` verifying the ~251 MB multi-part field archives in `Feldpakete.json`.
-- `docs/quality/grand_revision/`: persistent revision governance, coverage matrix, finding database, didactic graph, Alt-Neu migration matrix, traceability manifests, and gate reports.
+- `docs/quality/grand_revision/`: persistent revision governance, coverage matrix, finding database, didactic graph, Alt-Neu migration matrix, traceability manifests, and [detached gate report guidance](docs/quality/grand_revision/gates/README.md).
+- `docs/quality/didactic_excellence/`: didactic review workflow state and evidence. [Board #114](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/114) coordinates distributable Cloud tasks; it is separate from manual workflow dispatch approval.
 
 ## Six Automated Quality Gates
 
@@ -102,17 +107,23 @@ python3 scripts/run_quality_gates.py --gate publication
 python3 scripts/run_quality_gates.py --gate extended_research
 ```
 
+The extended gate skips unless `--run-extended` is supplied. Opt-in currently
+runs only the C01 definition workload; it does not launch the deferred CP2,
+PDES, or operator sweeps. Gate reports belong in detached output, not the
+tracked report guidance directory.
+
 | To find | Start here |
 |---|---|
 | Benchmark coverage, executable scope, and solver matrix | [ARGESIM coverage](ARGESIM_COVERAGE.md) |
 | Evidence gates, performance topology, SciML rigor, and quality gates | [Benchmark methodology](METHODOLOGY.md) |
 | Documentation index, dated studies, and ADRs | [Documentation index](docs/README.md), [ADRs](docs/adr/) |
 | Outstanding discrepancies and input requirements | [Implementation audit](ARGESIM_AUDIT.md) |
-| Grand Revision governance, findings, and traceability | [Master plan resolution](docs/quality/grand_revision/master_plan_resolution.md) |
+| Grand Revision governance, didactic reviews, and Cloud coordination | [Master plan resolution](docs/quality/grand_revision/master_plan_resolution.md), [didactic review state](docs/quality/didactic_excellence/), [Board #114](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/114) |
 
 ## Pre-Commit and ASCII Policy
 
 All new and rewritten repository files must contain strictly 7-bit ASCII bytes
-(`0x00 <= b <= 0x7F`), enforced by `scripts/check_ascii.py` in Gate 1 (`fast`).
+(`0x00 <= b <= 0x7F`). Gate 1 (`fast`) runs `scripts/check_ascii.py`, which
+allows existing per-path legacy exceptions; these are not a rule for new text.
 Run `pre-commit install` once per checkout to check staged Python files with
 Ruff before committing, or run `ruff check --no-fix .` manually to match CI.

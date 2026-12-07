@@ -8,8 +8,8 @@ ARGESIM `v11.0` Revision (`M8`-`M14`).
 
 - `resource_controller.py`: Dynamic 4-tier host admission controller (`GREEN`,
   `YELLOW`, `ORANGE`, `RED`) with file-backed cross-process persistent
-  `>= 120 s` recovery hysteresis (`ARGESIM_RESOURCE_STATE_FILE` /
-  `/home/lstenzel/.cache/argesim-tmp/resource_controller_state.json`),
+  `>= 120 s` recovery hysteresis (`ARGESIM_RESOURCE_STATE_FILE` or the state
+  file under the selected scratch root),
   `/tmp` `tmpfs` usage telemetry, disk-backed `TMPDIR` capacity validation,
   and `build_controlled_env(...)` enforcing `TMPDIR`, `TMP`, `TEMP`, and
   single-thread BLAS variables (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`,
@@ -46,7 +46,9 @@ ARGESIM `v11.0` Revision (`M8`-`M14`).
 - `w06_laboratory_audit.py`: Audits all `20` 11-part `labs/*` and
   `labs/_mini_experiments/*` (`SHA256SUMS` + isolated `python3 -I -B`).
 - `w07_review_fix_reverify.py`: Disjoint file ownership, `git worktree`
-  isolation plans, affected test mapping, and independent re-verification.
+  isolation plans, affected test mapping, and independent re-verification. Its
+  overlap check uses literal work-package footprints, not the coordination
+  ledger `docs/quality/didactic_excellence/file_ownership.json`.
 - `w08_pdf_page_audit.py`: Serialized PDF rendering & page-batch manifests.
 - `w09_main_delta_review.py` (with `w09_incremental_main_review.py` alias):
   Incremental main delta-review orchestrator validating git refs and ancestry,
@@ -74,23 +76,30 @@ Empirical verification (`docs/quality/didactic_excellence/decisions/agy_workflow
 
 ## Verified CLI Examples
 
+Choose an existing owner-only, authorized disk-backed directory outside the
+checkout for `ARGESIM_TMPDIR_ROOT`. The controller's default is under the current
+home directory; the `/home/lstenzel/...` path in the operational decision is
+host-specific. Do not use a shared `/tmp` or bypass resource admission. Pass
+`--tmpdir` to the dispatcher to use the same explicit scratch directory.
+
 ```bash
-export TMPDIR=/home/lstenzel/.cache/argesim-tmp/cli_run
-mkdir -p -m 0700 "$TMPDIR" && export TMP="$TMPDIR" TEMP="$TMPDIR"
+: "${ARGESIM_TMPDIR_ROOT:?Set this to an authorized private disk-backed scratch root}"
+TMPDIR="$(mktemp -d "$ARGESIM_TMPDIR_ROOT/cli_run.XXXXXX")" || exit 1
+export TMPDIR TMP="$TMPDIR" TEMP="$TMPDIR"
 
 # Resource telemetry (including /tmp tmpfs & disk-backed TMPDIR)
 python3 tools/review_workflows/resource_controller.py --status --json
 
 # Unified workflow dispatcher (dry-run vs execute + specialist role)
-python3 tools/review_workflows/dispatch_workflow.py --workflow W01 --chapter I.5 --dry-run --json
-python3 tools/review_workflows/dispatch_workflow.py --workflow W01 --chapter I.5 --role reviewer_a_math --execute --json
+python3 tools/review_workflows/dispatch_workflow.py --workflow W01 --chapter I.5 --tmpdir "$TMPDIR" --dry-run --json
+python3 tools/review_workflows/dispatch_workflow.py --workflow W01 --chapter I.5 --role reviewer_a_math --tmpdir "$TMPDIR" --execute --json
 
 # Incremental main delta-review (impact-only vs full specialist orchestration)
 python3 tools/review_workflows/w09_main_delta_review.py --base c455e70 --head bd912e3 --json
 python3 tools/review_workflows/w09_main_delta_review.py --base c455e70 --head bd912e3 --role reviewer_i_leitbeispiel --execute --json
 
 # Resume interrupted or resource_deferred run
-python3 tools/review_workflows/dispatch_workflow.py --resume-run <run_id> --execute --json
+python3 tools/review_workflows/dispatch_workflow.py --resume-run <run_id> --tmpdir "$TMPDIR" --execute --json
 
 # Project control (strict YAML/DAG, drift check, reconcile, forecast)
 python3 tools/review_workflows/project_control.py validate-dag --json

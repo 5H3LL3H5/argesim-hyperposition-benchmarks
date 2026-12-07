@@ -16,8 +16,12 @@ cluttering PR review threads or oversized single-issue comment logs.
 ## Pre-Authorized Scope & Safety Guardrails
 
 - Distributing cloud-eligible tasks (reviews, builds, CI checks, visual checks,
-  verifications, and board handoffs) is pre-authorized; do not pause to ask the
-  user for per-task dispatch approval.
+  verifications, and board handoffs) to remote Cloud agents and GitHub Actions
+  is pre-authorized. Dispatch, announce, and push back eligible work without
+  asking for per-task approval. Manual release-PDF dispatch through
+  `cloud-pdf-validate.yml` follows the
+  [guarded dispatch steps](../../../.github/workflows/README_cloud_pdf.md#usage),
+  including its explicit approval requirement.
 - Never delete branches (`--delete-branch` forbidden), never force-push, never
   fabricate signatures, and never merge a PR with failing CI without an explicit
   owner waiver.
