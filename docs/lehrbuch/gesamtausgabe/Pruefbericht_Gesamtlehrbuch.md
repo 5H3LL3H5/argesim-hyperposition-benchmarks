@@ -10,7 +10,7 @@ Die Ausgabe umfasst 485 Druckseiten und 85 nummerierte Abbildungen. Der Vergleic
 
 Das Ausgangs-PDF mit 472 Seiten und die gesetzte Druckfassung mit 473 Seiten wurden stellenbezogen verglichen. Alle 27 Maßnahmenanker, 40 ursprünglichen Revisionsanker und 80 Tabellenziele sind vorhanden. Bei 83 Abbildungen stimmen Nummer, Quelldateipaar und aktuelle Druckseite. Auf den betroffenen Seiten wurden Formeln, Kalendercode, Wandgrafik und Profil visuell geprüft. Die PDF-Linienzüge aller 57 Profile stimmen mit den aus der Archivmatrix berechneten Treppen innerhalb 0,001 pt überein.
 
-Bei den vier Korrekturstellen gibt das [Druckfahnenprotokoll](druck/Druckfahnenprotokoll_v9_16.pdf) den alten und neuen Seitenstand an. Die [Messdatei](rechenlabor/revisionspruefung/messung/druckfahne_916.json) enthält die beiden wiederholten Feldversuche, die mathematischen Gegenproben und sämtliche Profilkontrollen. 33 Standardprogramme, acht Abbildungstests und der C++20-Vertrag liefen erfolgreich.
+Bei den vier Korrekturstellen gibt das [Druckfahnenprotokoll](druck/Druckfahnenprotokoll_v9_16.pdf) den alten und neuen Seitenstand an. Die Messdatei `rechenlabor/revisionspruefung/messung/druckfahne_916.json` im [archivierten Laborpaket v9.18](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/1883742767222402c9f048cc38e24f20803d2603/docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip) (SHA-256 des ZIP-Eintrags im [Revisionsregister](daten/revisionsdateien.csv)) enth&#228;lt die beiden wiederholten Feldversuche, die mathematischen Gegenproben und s&#228;mtliche Profilkontrollen. 33 Standardprogramme, acht Abbildungstests und der C++20-Vertrag liefen erfolgreich.
 
 ## Historische Editionsprüfung v9.16 vor dieser Druckfahne
 

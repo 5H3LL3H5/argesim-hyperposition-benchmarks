@@ -1,6 +1,6 @@
-# When to use QSS or Runge–Kutta
+# When to use QSS or Runge-Kutta
 
-**ARGESIM solver selection study · 21 November 2026**
+**ARGESIM solver selection study | 21 November 2026**
 
 The [history of QSS in DEVS](QSS_DEVS_HISTORY.md) explains the event semantics and reports the subsequent explicit and stiff RK 3(2) trials. Choose a solver by the observable you must reproduce. A contact time, an oscillation's phase and the concentration left after a transient can require very different settings on the same equations. The [method foundations](SOLVER_METHODS.md) explain every quantizer. The [earlier eight-case study](SOLVER_COMPARISON.md) gives the original 456 configurations. This follow-up adds backward QSS, logarithmic QSS1/QSS2 and implicit classical competitors. [Printable edition](ARGESIM_SOLVER_STUDY.pdf)
 
@@ -20,9 +20,9 @@ Two cases illustrate the choice. In C12, QSS2 predicted all three sphere contact
 
 ### Two diagnostic questions
 
-**Is explicit time stepping limited by stability or by accuracy?** For a linearized mode $y'=\lambda y$, classical RK4 multiplies it by $1+z+z^2/2+z^3/6+z^4/24$ with $z=h\lambda$. On the negative real axis this has magnitude at most one down to approximately −2.785. A mode with rate −1000 therefore limits an explicit RK4 step to about 0.0028 even after the fast transient has nearly vanished. Off-axis eigenvalues have a different stability boundary. Compare refined trajectories and work before diagnosing stiffness. The analytic diagonal and rotated probes below have the same eigenvalues. [Explicit and implicit methods in SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+**Is explicit time stepping limited by stability or by accuracy?** For a linearized mode $y'=\lambda y$, classical RK4 multiplies it by $1+z+z^2/2+z^3/6+z^4/24$ with $z=h\lambda$. On the negative real axis this has magnitude at most one down to approximately -2.785. A mode with rate -1000 therefore limits an explicit RK4 step to about 0.0028 even after the fast transient has nearly vanished. Off-axis eigenvalues have a different stability boundary. Compare refined trajectories and work before diagnosing stiffness. The analytic diagonal and rotated probes below have the same eigenvalues. [Explicit and implicit methods in SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
 
-**How local are the changes?** When a component changes, a sparse QSS implementation can recompute only the equations that depend on it. The Python reference backend evaluates a dense RHS and may build a dense finite-difference Jacobian. Gains here can arise from long accurate event-free flights. A speed claim for a large sparse plant still requires a sparse backend, a declared dependency graph and scaling measurements. A large count of physical switches alone gives neither scheme an advantage. [Stand-alone QSS architecture](https://www.fceia.unr.edu.ar/~kofman/files/qss_solver_v4.pdf) · [Survey](https://doi.org/10.1177/00375497241230985)
+**How local are the changes?** When a component changes, a sparse QSS implementation can recompute only the equations that depend on it. The Python reference backend evaluates a dense RHS and may build a dense finite-difference Jacobian. Gains here can arise from long accurate event-free flights. A speed claim for a large sparse plant still requires a sparse backend, a declared dependency graph and scaling measurements. A large count of physical switches alone gives neither scheme an advantage. [Stand-alone QSS architecture](https://www.fceia.unr.edu.ar/~kofman/files/qss_solver_v4.pdf) | [Survey](https://doi.org/10.1177/00375497241230985)
 
 ## What the new experiment measures
 
@@ -33,14 +33,14 @@ Five analytical ODEs separate amplitude, oscillation and stiffness. Each run int
 | Decay | $x'=-x$, $x(0)=100$ | 0.1, 2, 5, 8 | $100\exp(-t)$, down to about 0.0335 |
 | Oscillator | $x'=v$, $v'=-x$, initially (1, 0) | 0.3, 3.1, 12.7, 25 | Cosine and negative sine; both position and velocity matter |
 | Diagonal | $u'=-u$, $v'=-1000v$, initially (1, 1) | 0.001, 0.01, 0.1, 1 | Two independent exponentials with decay rates 1 and 1000 |
-| Rotated | Same modal equations, observed as $x=(u+v)/2$, $y=(u-v)/2$, initially (1, 0) | Same as diagonal | Both fast and slow modes contribute to each coordinate. The Jacobian has diagonal −500.5 and off-diagonal +499.5. |
+| Rotated | Same modal equations, observed as $x=(u+v)/2$, $y=(u-v)/2$, initially (1, 0) | Same as diagonal | Both fast and slow modes contribute to each coordinate. The Jacobian has diagonal -500.5 and off-diagonal +499.5. |
 | Tracking | $x'=0.01y$, $y'=-100x-100y+2020$, initially (0, 20) | 0.01, 5, 100, 500 | Eliminate $y$ to give $x''+100x'+x=20.2$. The two exponential modes give both states. [Published BQSS example](https://www.fceia.unr.edu.ar/~kofman/files/bqss_cqss_simulation.pdf) |
 
 The component allowance is $0.001s_i+0.005|y_i^{ref}|$, with $s_i=20$ for both tracking states and one elsewhere. A score at most one passes. This componentwise physical error metric changes under a change of coordinates. Diagonal and rotated cases test sensitivity to representation, without claiming an invariant error norm.
 
 For each analytical case all 19 quantized runtime names, two additional log configurations, RK4, RK45, Radau and BDF get three settings. Quantizer floors are 0.005, 0.001 and 0.0002 times $s_i$. The log configurations use the same numbers as relative fractions. The RK4 base step is 0.5 for decay and oscillation, 0.005 for diagonal and rotated, and 0.05 for tracking. Its multipliers are 1, 0.4 and 0.1. The three adaptive classical tolerances are $10^{-3},10^{-5},10^{-7}$ with component absolute tolerance $0.01s_i$ times the relative tolerance. A one-state LIQSS-BDF run uses a full BDF partition; the two-state probes put the last state in BDF. This choice is declared in advance and need not be optimal.
 
-The eight ARGESIM repeats keep the original observables and budgets. They run BQSS1, fixed and logarithmic QSS1/QSS2 at three quanta, plus the original RK4 and RK45 settings. C05 also runs Radau and BDF at all three adaptive tolerances using directed terminal guards and fresh integrations after a mode switch. Three additional BQSS1 refinements on C05 follow up its initial timing miss. [Executable protocol](../benchmarks/benchmark_solver_selection.py) · [Original case definitions](../benchmarks/benchmark_solver_extension.py)
+The eight ARGESIM repeats keep the original observables and budgets. They run BQSS1, fixed and logarithmic QSS1/QSS2 at three quanta, plus the original RK4 and RK45 settings. C05 also runs Radau and BDF at all three adaptive tolerances using directed terminal guards and fresh integrations after a mode switch. Three additional BQSS1 refinements on C05 follow up its initial timing miss. [Executable protocol](../benchmarks/benchmark_solver_selection.py) | [Original case definitions](../benchmarks/benchmark_solver_extension.py)
 
 ## Measured results
 
@@ -53,11 +53,11 @@ Each entry gives the fastest passing configuration within its group, its median 
 
 | Analytical case | Quantized | Explicit RK | Implicit |
 |---|---|---|---|
-| Decay | qss2-log · 2.23 ms · 0.311 | rk4 · 0.285 ms · 0.612 | Radau · 2.9 ms · 0.0024 |
-| Oscillator | qss4 · 25 ms · 0.764 | rk4 · 1.64 ms · 0.192 | Radau · 6.67 ms · 0.032 |
-| Diagonal | cheqss2 · 2.69 ms · 0.472 | rk45 · 5.72 ms · 0.0684 | Radau · 4.31 ms · 0.00325 |
-| Rotated | qss1 · 2.74 ms · 0.801 | rk45 · 5.23 ms · 0.0474 | Radau · 4.19 ms · 0.000463 |
-| Tracking | eliqss2 · 3.66 ms · 0.652 | rk4 · 249 ms · 0.0119 | Radau · 3.13 ms · 0.000442 |
+| Decay | qss2-log | 2.23 ms | 0.311 | rk4 | 0.285 ms | 0.612 | Radau | 2.9 ms | 0.0024 |
+| Oscillator | qss4 | 25 ms | 0.764 | rk4 | 1.64 ms | 0.192 | Radau | 6.67 ms | 0.032 |
+| Diagonal | cheqss2 | 2.69 ms | 0.472 | rk45 | 5.72 ms | 0.0684 | Radau | 4.31 ms | 0.00325 |
+| Rotated | qss1 | 2.74 ms | 0.801 | rk45 | 5.23 ms | 0.0474 | Radau | 4.19 ms | 0.000463 |
+| Tracking | eliqss2 | 3.66 ms | 0.652 | rk4 | 249 ms | 0.0119 | Radau | 3.13 ms | 0.000442 |
 
 ![Fastest passing measured times within each solver group](figures/qss-selection-cost.svg)
 
@@ -134,6 +134,13 @@ python -m unittest discover -s tests -p 'test_solver_selection.py'
 
 Each repetition has a two-second wall-clock budget, including all four solves for an analytical case. Python integrators also enforce their 40,000-step or event budget per call. The SciPy runs check accepted steps after each solve. A timeout measures cost on the recording host. RHS counts use each backend's own accounting; SciPy's `nfev` excludes finite-difference Jacobian construction, and `nlu` counts LU decompositions. Its rejected-step count is unavailable and is blank in the CSV. A QSS update count and a classical accepted time step describe different operations. Three repetitions support coarse local comparisons. Close timings, especially sub-millisecond results, do not establish a reliable ordering.
 
-The eight-case archive, its 399-configuration historical predecessor and this targeted follow-up use different grids. Their pass fractions have different denominators. The source digest in the new manifest covers the two benchmark scripts and the Python packages that implement the solvers and models. [Raw selection CSV](evidence/qss-selection.csv) · [Environment and hashes](evidence/qss-selection.json) · [Algorithm regressions](../tests/test_backward_and_log_qss.py) · [Reference checks](../tests/test_solver_selection.py)
+The eight-case archive, its 399-configuration historical predecessor and this targeted follow-up use different grids. Their pass fractions have different denominators. The source digest in the new manifest covers the two benchmark scripts and the Python packages that implement the solvers and models. [Raw selection CSV](evidence/qss-selection.csv) | [Environment and hashes](evidence/qss-selection.json) | [Algorithm regressions](../tests/test_backward_and_log_qss.py) | [Reference checks](../tests/test_solver_selection.py)
 
-To rebuild the tables and figures from the checked-in measurements, run `python scripts/render_solver_selection.py` with Matplotlib and NumPy installed. To typeset all chapters, install Pandoc, lxml, Matplotlib and WeasyPrint 68.1. Run `python scripts/build_solver_study.py --revision SOURCE_SHA --output study.pdf`, replacing `SOURCE_SHA` with the full commit containing the Markdown and evidence. The PDF embeds that revision in its links.
+When deliberately refreshing the checked-in Markdown tables and figures from
+the archived measurements, `python scripts/render_solver_selection.py` writes
+those files and requires Matplotlib and NumPy. For a historical Markdown report,
+use `python scripts/build_solver_study.py --revision SOURCE_SHA --output "$REPORT_DIR/study.pdf"`
+with Pandoc, lxml, Matplotlib and WeasyPrint 68.1. Use a separate report directory
+and the pinned legacy source revision, not an unqualified canonical build.
+The [v11.1 publication](lehrbuch/README.md) instead uses `scripts/build_studienbuch.py`
+with canonical LaTeX sources.

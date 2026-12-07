@@ -36,12 +36,16 @@ inputs in private staging. `render-manifest` inventories previously rendered
 files; it does not render. A digest is not a signature. Publish exact manifest
 file SHA-256 separately through the verified coordinator channel after checking
 the actual trusted renderer inputs and outputs. Do not take a digest from the
-untrusted payload it is meant to authenticate.
+untrusted payload it is meant to authenticate. For the attested path, use the
+separate coordinator-approved producer receipt and its out-of-band digest. Do
+not self-attest. If both receipt arguments are omitted, the manifest records
+`unverified_import`, not attested producer provenance.
 
 ```bash
 W08=tools/review_workflows/w08_visual_verification_workflow.py
 python3 "$W08" render-manifest --pdf-dir "$PDF_DIR" --render-root "$RENDER_ROOT" \
-  --output "$MANIFEST"
+  --producer-receipt "$PRODUCER_RECEIPT" \
+  --producer-receipt-sha256 "$PRODUCER_RECEIPT_SHA" --output "$MANIFEST"
 python3 "$W08" plan-shards --pdf-dir "$PDF_DIR" --render-root "$RENDER_ROOT" \
   --manifest "$MANIFEST" --manifest-sha256 "$MANIFEST_SHA" \
   --state-out "$STATE" --shards-out "$SHARDS" --batch-size 10
@@ -84,14 +88,18 @@ the old finding. A page with an unresolved finding cannot be verified.
 The coordinator seals and checks the actual batch and its assigned reviewer,
 then ingests once. Keep the original state as rollback evidence. Use the
 digests of the coordinator-approved current state, shard plan, and batch,
-not filenames, reviewer assertion alone, or arbitrary sidecars.
+not filenames, reviewer assertion alone, or arbitrary sidecars. Sealing the
+batch digest does not create the separate coordinator approval. Obtain that
+approval artifact and verify its digest out of band before ingesting.
 
 ```bash
 python3 "$W08" ingest-batch --pdf-dir "$PDF_DIR" --render-root "$RENDER_ROOT" \
   --manifest "$MANIFEST" --manifest-sha256 "$MANIFEST_SHA" \
   --state "$STATE" --state-sha256 "$STATE_SHA" \
   --shards "$SHARDS" --shards-sha256 "$SHARDS_SHA" \
-  --batch "$BATCH" --batch-sha256 "$BATCH_SHA" --state-out "$NEXT_STATE"
+  --batch "$BATCH" --batch-sha256 "$BATCH_SHA" \
+  --batch-approval "$BATCH_APPROVAL" --batch-approval-sha256 "$BATCH_APPROVAL_SHA" \
+  --state-out "$NEXT_STATE"
 ```
 
 After readback, authorize the new state digest before the next ingest. Reject
@@ -101,6 +109,9 @@ assigned for reinspection after correction; do not edit an ingested record to
 `verified` by hand.
 
 ## 4. Report and check candidate release coverage
+
+`validate-release` checks direct coverage and unresolved findings; it does not
+make an unverified import attested or independently verify producer provenance.
 
 ```bash
 python3 "$W08" status-report --pdf-dir "$PDF_DIR" --render-root "$RENDER_ROOT" \

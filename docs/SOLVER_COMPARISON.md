@@ -1,12 +1,12 @@
 # Quantized solvers on switched, constrained and sampled ARGESIM models
 
-**Original eight-case study · 21 November 2026**
+**Original eight-case study | 21 November 2026**
 
 The subsequent [selection study](SOLVER_SELECTION.md) adds backward QSS, logarithmic quanta and implicit C05 comparisons. All tables and counts below refer to the original grid.
 
 Can a higher-order quantizer take fewer steps and still detect every physical event? On the C21 bouncing ball, QSS3 and QSS4 recover both analytic impact times once the event detector searches within a step. The wider comparison gives a different answer for each model. All 18 named quantized methods meet the target on at least one setting for the sampled tank, the short robot transient and the elastic contact chain. None meets the declared targets for the stiff C05 switch or the linear C13 crane within the tested grid and budgets. For the diode circuit, a separate residual-form solver agrees with both explicit reductions through all 149 switches.
 
-[Method explanations](SOLVER_METHODS.md) · [Printable report and methods appendix](ARGESIM_SOLVER_STUDY.pdf) · [Measured configurations](evidence/qss-extension.csv)
+[Method explanations](SOLVER_METHODS.md) | [Historical v9.22 textbook PDF](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/8ecfccad7f42f5939126c94963d2397944c4f4f4/docs/ARGESIM_SOLVER_STUDY.pdf) | [Measured configurations](evidence/qss-extension.csv) The checked-in [v11.1 Gesamtausgabe](ARGESIM_SOLVER_STUDY.pdf) is a distinct, current publication, not this archived study.
 
 ## What was measured
 
@@ -14,13 +14,13 @@ Each of eight cases has 57 configurations. The 18 QSS method names each receive 
 
 | Case | Interval and observables | Reference |
 |---|---|---|
-| C03 amplifier | Ideal switch, all four states at 5 and 10 µs. Tolerance 0.001 times the component scale. | Separately written affine circuit matrices and their exponentials in each phase. Finite ramps are outside this run. |
+| C03 amplifier | Ideal switch, all four states at 5 and 10 us. Tolerance 0.001 times the component scale. | Separately written affine circuit matrices and their exponentials in each phase. Finite ramps are outside this run. |
 | C05 switch | 3.5 s, three switching times within 1 ms plus both terminal states within 0.006. | The model's analytical two-mode solution. Switch count must agree before timing error is evaluated. |
 | C07 pendulum | First 2 s of A(i), all pin crossings within 1 ms and terminal angle and angular velocity within 0.001 rad and 0.004 rad/s. | Independently written equations, pin resets and high-accuracy DOP853 integration. |
 | C09 tanks | 16 one-second P-FC updates, disturbance from 4 s, both levels at every sample within 0.5 mm. | DOP853 with the same controller and plant. This measures integration error for that input sequence. |
 | C11 robot | Nine states at 0.1 ms, before current limitation, within 0.001 times component scales. | SciPy Radau with the same right-hand side. Later constrained motion and controller performance remain open. |
 | C12 spheres | Four equal masses, elastic contacts in order at 1, 2 and 3 s. At 4 s only the last sphere moves. Tolerance 0.001 for each time and speed. | Analytic momentum transfer in the reduced free-flight and instantaneous-reset model. |
-| C13 crane | Linear Task A, load pulse −800 N, five states at 4, 7 and 15 s. Tolerance 0.001 times component scales. | Independently transcribed affine matrices with exact phase propagation up to matrix-exponential roundoff. |
+| C13 crane | Linear Task A, load pulse -800 N, five states at 4, 7 and 15 s. Tolerance 0.001 times component scales. | Independently transcribed affine matrices with exact phase propagation up to matrix-exponential roundoff. |
 | C21 ball | Two impacts before 5 s, each within 1 ms. Regression tests also check rebound and final height. | Analytical no-drag flight and restitution, initial height 10 m. |
 
 The score is the largest absolute error divided by that observable's tolerance. A run passes at a score of one or less with the complete event sequence. An event-count mismatch, integrator exception or time budget expiry has its own status. Targets apply at the listed observations. A trajectory can deviate between observations. Case-specific fixed steps, scales, partitions and reference tolerances are recorded in the [executable protocol](../benchmarks/benchmark_solver_extension.py).
@@ -62,12 +62,12 @@ Each entry gives the fastest observed median among passing configurations in its
 | Case | QSS names passing | Fastest QSS | Factor | Median ms | Updates / RHS | Fastest classical, ms |
 |---|---:|---|---:|---:|---:|---|
 | C03 | 3/18 | eliqss3 | 0.0002 | 30 | 91 / 2458 | rk45, 65.6 |
-| C05 | 0/18 | — | — | — | — | — |
+| C05 | 0/18 | -- | -- | -- | -- | -- |
 | C07 | 16/18 | qss4 | 0.001 | 6.29 | 28 / 345 | rk45, 12.3 |
 | C09 | 18/18 | qss2 | 0.0002 | 0.754 | 0 / 48 | rk45, 1.77 |
 | C11 | 18/18 | qss2 | 0.005 | 0.469 | 6 / 21 | rk45, 0.475 |
 | C12 | 18/18 | qss2 | 0.0002 | 0.433 | 0 / 36 | rk45, 1.09 |
-| C13 | 0/18 | — | — | — | — | rk45, 30 |
+| C13 | 0/18 | -- | -- | -- | -- | rk45, 30 |
 | C21 | 12/18 | qss3 | 0.005 | 0.633 | 0 / 66 | rk45, 18.2 |
 
 Three measured solves after one warm-up give a local median. The order of configurations was shuffled with seed 71. Reported times include case-specific integration, resets and extraction of observables. Reference construction and scoring occur outside the timed region. Each case solve has a two-second wall-clock cap per repetition. Individual integrator calls receive a 40,000-step or quantizer-event limit. These limits can favour a method that reaches a moderate target quickly. They also make timeouts machine-dependent. Several close timing pairs, especially on C11, do not support a speed ranking. RK45 often achieves substantially smaller errors than the acceptance threshold.
@@ -84,16 +84,16 @@ Three measured solves after one warm-up give a local median. The order of config
 
 ## A direct DAE check on the C21 diode
 
-We supplied the residual solver with Kirchhoff's equations and the piecewise Shockley current law. Its differential states are inductor current and capacitor voltage. Diode voltage is an algebraic unknown. The two existing hybrid models instead solve for voltage or current through separate explicit reductions. Both reached 500 µs. At 75,960 distinct requested times the direct trajectory covers both models' native timestamps plus a uniform grid. IDAS independently yields 149 sign changes by bracketing the sampled diode voltage. The registered hybrid transitions supply the comparison times.
+We supplied the residual solver with Kirchhoff's equations and the piecewise Shockley current law. Its differential states are inductor current and capacitor voltage. Diode voltage is an algebraic unknown. The two existing hybrid models instead solve for voltage or current through separate explicit reductions. Both reached 500 us. At 75,960 distinct requested times the direct trajectory covers both models' native timestamps plus a uniform grid. IDAS independently yields 149 sign changes by bracketing the sampled diode voltage. The registered hybrid transitions supply the comparison times.
 
 | Largest difference against either reduction | Measured | Acceptance limit |
 |---|---:|---:|
-| Inductor current | 9.76 × 10⁻¹¹ A | 10⁻⁷ A |
-| Capacitor voltage | 1.90 × 10⁻¹⁰ V | 10⁻⁵ V |
-| Diode voltage | 2.09 × 10⁻⁹ V | 10⁻⁵ V |
-| Corresponding switch time | 9.83 × 10⁻¹⁴ s | 2 × 10⁻⁸ s |
+| Inductor current | 9.76 x 10^-11 A | 10^-7 A |
+| Capacitor voltage | 1.90 x 10^-10 V | 10^-5 V |
+| Diode voltage | 2.09 x 10^-9 V | 10^-5 V |
+| Corresponding switch time | 9.83 x 10^-14 s | 2 x 10^-8 s |
 
-Switch-time differences compare interpolated numerical outputs. The dense sampling grid includes the hybrid solver's own timestamps, which improves bracketing near those transitions. The largest sampled residual in the scaled DAE equations was 2.20 × 10⁻¹⁰ (rounded upward). This circuit and a manufactured nonlinear constrained solution exercise the regular index-one interface. Higher-index mechanisms and arbitrary mechanical contact laws require additional formulation work. [Circuit equations and criteria](../scripts/c21_dae_reference.py) · [Exact measurements](evidence/c21-idas.json) · [API and manufactured-solution tests](../tests/test_dae.py)
+Switch-time differences compare interpolated numerical outputs. The dense sampling grid includes the hybrid solver's own timestamps, which improves bracketing near those transitions. The largest sampled residual in the scaled DAE equations was 2.20 x 10^-10 (rounded upward). This circuit and a manufactured nonlinear constrained solution exercise the regular index-one interface. Higher-index mechanisms and arbitrary mechanical contact laws require additional formulation work. [Circuit equations and criteria](../scripts/c21_dae_reference.py) | [Exact measurements](evidence/c21-idas.json) | [API and manufactured-solution tests](../tests/test_dae.py)
 
 ## Coverage and reproduction
 
@@ -109,4 +109,4 @@ python -m unittest discover -s tests -p test_hybrid_runtime.py
 python -m unittest discover -s tests -p test_dae.py
 ```
 
-[Raw extension measurements](evidence/qss-extension.csv) · [Historical matrix](evidence/qss-baseline.csv) · [Historical scripts, raw runs and metadata](evidence/qss-baseline-reproduction.zip) · [Solver mechanisms, assumptions and primary sources](SOLVER_METHODS.md)
+[Raw extension measurements](evidence/qss-extension.csv) | [Historical matrix](evidence/qss-baseline.csv) | [Historical scripts, raw runs and metadata](evidence/qss-baseline-reproduction.zip) | [Solver mechanisms, assumptions and primary sources](SOLVER_METHODS.md)

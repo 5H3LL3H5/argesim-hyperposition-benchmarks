@@ -27,30 +27,56 @@ jobs:
       MKL_NUM_THREADS: '1'
       NUMEXPR_NUM_THREADS: '1'
       LAB: docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung
+      CP2_PYTHON: '3.12.14'
+      CP2_NUMPY: '2.3.5'
+      CP2_SCIPY: '1.17.0'
     steps:
+      - name: Validate the requested run ID and prepare fresh continuation storage
+        id: continuation
+        shell: bash
+        env:
+          PREVIOUS_RUN: ${{ inputs.previous_run }}
+        run: |
+          if [[ ! "$PREVIOUS_RUN" =~ ^(0|[123456789][0123456789]*)$ ]]; then
+            printf '%s\n' 'previous_run must be 0 or a positive decimal run ID.' >&2
+            exit 1
+          fi
+          work_dir="$(mktemp -d "$RUNNER_TEMP/cp2-qss${{ matrix.order }}.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.XXXXXX")"
+          printf 'run_id=%s\nwork_dir=%s\n' "$PREVIOUS_RUN" "$work_dir" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12.14'
+          python-version: ${{ env.CP2_PYTHON }}
+      - name: Cache pinned numerical runtime downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-${{ runner.arch }}-cp2-pip-${{ env.CP2_PYTHON }}-numpy${{ env.CP2_NUMPY }}-scipy${{ env.CP2_SCIPY }}
       - name: Install numerical runtime
-        run: python -m pip install numpy==2.3.5 scipy==1.17.0
+        run: python -m pip install "numpy==$CP2_NUMPY" "scipy==$CP2_SCIPY"
       - uses: actions/download-artifact@v4
-        if: inputs.previous_run != '0'
+        if: steps.continuation.outputs.run_id != '0'
         with:
           name: cp2-qss${{ matrix.order }}-checkpoint
-          run-id: ${{ inputs.previous_run }}
+          run-id: ${{ steps.continuation.outputs.run_id }}
           github-token: ${{ github.token }}
-          path: work/qss${{ matrix.order }}
+          path: ${{ steps.continuation.outputs.work_dir }}
       - name: Verify downloaded continuation
-        if: inputs.previous_run != '0'
-        run: test -s "work/qss${{ matrix.order }}/restart.npz"
+        if: steps.continuation.outputs.run_id != '0'
+        env:
+          WORK_DIR: ${{ steps.continuation.outputs.work_dir }}
+        run: test -s "$WORK_DIR/restart.npz"
       - name: Integrate the componentwise quantizers
         id: integrate
-        run: python "$LAB/rechenfenster.py" . "work/qss${{ matrix.order }}" --order "${{ matrix.order }}"
+        env:
+          WORK_DIR: ${{ steps.continuation.outputs.work_dir }}
+        run: python "$LAB/rechenfenster.py" . "$WORK_DIR" --order "${{ matrix.order }}"
       - uses: actions/upload-artifact@v4
         with:
           name: cp2-qss${{ matrix.order }}-checkpoint
-          path: work/qss${{ matrix.order }}/
+          path: ${{ steps.continuation.outputs.work_dir }}/
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
@@ -58,7 +84,7 @@ jobs:
         with:
           name: cp2-qss${{ matrix.order }}-endfelder
           path: |
-            work/qss${{ matrix.order }}/z_*.bin
-            work/qss${{ matrix.order }}/rechenfenster.jsonl
+            ${{ steps.continuation.outputs.work_dir }}/z_*.bin
+            ${{ steps.continuation.outputs.work_dir }}/rechenfenster.jsonl
           if-no-files-found: error
           retention-days: 60

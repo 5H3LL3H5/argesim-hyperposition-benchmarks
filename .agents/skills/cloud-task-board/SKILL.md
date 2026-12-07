@@ -2,8 +2,8 @@
 name: cloud-task-board
 description: >-
   Coordinate and announce distributable Cloud tasks with remote agents (such as
-  @LettaHead Cloud) and GitHub Actions using the Option 1 GitHub Shared Task-Issue
-  Board. Use this skill when dispatching cloud reviews, builds, or verifications,
+  @LettaHead Cloud) using the Option 1 GitHub Shared Task-Issue Board. Use this
+  skill to coordinate cloud reviews, builds, or verifications on the board,
   bootstrapping a repository task board, checking board queues, or pushing back
   findings across AGY and Cloud agents.
 ---
@@ -15,9 +15,12 @@ cluttering PR review threads or oversized single-issue comment logs.
 
 ## Pre-Authorized Scope & Safety Guardrails
 
-- Distributing cloud-eligible tasks (reviews, builds, CI checks, visual checks,
-  verifications, and board handoffs) is pre-authorized; do not pause to ask the
-  user for per-task dispatch approval.
+- Distributing cloud-eligible tasks on Board #114 (opening/claiming task issues
+  and coordinating board handoffs) is pre-authorized. Board status is not
+  authorization to execute a build, manually dispatch GitHub Actions, or make
+  any separate mutation. Follow applicable `AGENTS.md` rules and obtain explicit
+  user approval before manually dispatching a workflow. For the release PDF
+  workflow, see the [guarded dispatch steps](../../../.github/workflows/README_cloud_pdf.md#usage).
 - Never delete branches (`--delete-branch` forbidden), never force-push, never
   fabricate signatures, and never merge a PR with failing CI without an explicit
   owner waiver.

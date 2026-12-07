@@ -20,6 +20,11 @@ on:
       - 'tests/test_textbook_selection_holdout.py'
       - 'tests/test_labs_*.py'
       - 'tests/test_cp2_*.py'
+      - 'pyproject.toml'
+      - 'scripts/run_quality_gates.py'
+      - 'tests/test_sciml_operators.py'
+      - 'tests/test_mpc_control.py'
+      - 'tests/test_grand_revision_infra.py'
       - '.github/workflows/studienbuch.yml'
   push:
     branches: [main]
@@ -43,6 +48,11 @@ on:
       - 'tests/test_textbook_selection_holdout.py'
       - 'tests/test_labs_*.py'
       - 'tests/test_cp2_*.py'
+      - 'pyproject.toml'
+      - 'scripts/run_quality_gates.py'
+      - 'tests/test_sciml_operators.py'
+      - 'tests/test_mpc_control.py'
+      - 'tests/test_grand_revision_infra.py'
       - '.github/workflows/studienbuch.yml'
   workflow_dispatch:
     inputs:
@@ -62,6 +72,7 @@ permissions:
 jobs:
   book:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -160,8 +171,11 @@ jobs:
 
   operators:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
