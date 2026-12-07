@@ -1336,6 +1336,14 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 )
             manifest_rel = "docs/ARGESIM_Buchstand.json"
             manifest_sha = common.sha256_file(candidate / manifest_rel)
+            ext_sha = {
+                "m14_offline_acceptance.json": "0" * 64,
+                "ARGESIM_Full_Rechenlabor.zip": "0" * 64,
+                **{
+                    f"gates_1_to_5_{gate}": common.sha256_file(gates_dir / f"{gate}_report.json")
+                    for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5
+                },
+            }
             for role in ("critic", "challenger", "auditor", "success_auditor"):
                 common.write_json_ascii(
                     candidate_state / "reviews" / f"{role}.json",
@@ -1343,6 +1351,7 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                         "reviewer_id": f"fixture-{role}", "reviewer_role": role,
                         "commit_sha": candidate_sha, "verdict": "PASS",
                         "evidence_sha256": {manifest_rel: manifest_sha},
+                        "external_acceptance_sha256": ext_sha,
                     },
                 )
             with (

@@ -457,10 +457,22 @@ def _load_and_validate_trust_roots(
     return active_keys, digest, errors
 
 
+REQUIRED_EXTERNAL_EVIDENCE_KEYS: tuple[str, ...] = (
+    "m14_offline_acceptance.json",
+    "ARGESIM_Full_Rechenlabor.zip",
+    "gates_1_to_5_fast",
+    "gates_1_to_5_numerical",
+    "gates_1_to_5_laboratory",
+    "gates_1_to_5_scientific",
+    "gates_1_to_5_publication",
+)
+
+
 def _canonical_signoff_payload_bytes(data: dict[str, Any]) -> bytes:
     payload = {
         "commit_sha": data["commit_sha"],
         "evidence_sha256": data["evidence_sha256"],
+        "external_acceptance_sha256": data["external_acceptance_sha256"],
         "reviewer_id": data["reviewer_id"],
         "reviewer_role": data["reviewer_role"],
         "verdict": data["verdict"],
@@ -568,6 +580,22 @@ def _check_adversarial_signoffs(
                     raise ValueError("evidence SHA-256 mismatch")
             except (OSError, ValueError) as exc:
                 evidence_errors.append(f"{path}: {rel}: {exc}")
+        ext_map = data.get("external_acceptance_sha256")
+        if not isinstance(ext_map, dict) or not ext_map:
+            evidence_errors.append(
+                f"{path}: external_acceptance_sha256 must be a non-empty digest map"
+            )
+        else:
+            missing_ext = [k for k in REQUIRED_EXTERNAL_EVIDENCE_KEYS if k not in ext_map]
+            if missing_ext:
+                evidence_errors.append(
+                    f"{path}: external_acceptance_sha256 missing required keys: {missing_ext}"
+                )
+            for ek, ev in ext_map.items():
+                if not common.is_nonempty_str(ek) or not isinstance(ev, str) or not common.SHA256_RE.fullmatch(ev):
+                    evidence_errors.append(
+                        f"{path}: external_acceptance_sha256[{ek!r}] must be valid SHA-256"
+                    )
         errors.extend(evidence_errors)
         if not evidence_errors:
             bound[role] = digest
@@ -646,6 +674,7 @@ def _check_adversarial_signoffs(
             required_payload_keys = (
                 "commit_sha",
                 "evidence_sha256",
+                "external_acceptance_sha256",
                 "reviewer_id",
                 "reviewer_role",
                 "verdict",
@@ -691,6 +720,22 @@ def _check_adversarial_signoffs(
                 "Adversarial signoffs require 4 distinct reviewer_ids across roles"
             )
 
+    signed_ext_maps: list[dict[str, str]] = []
+    for role in required_roles:
+        if role in verified_key_ids and len(records[role]) == 1:
+            ext_val = records[role][0][1].get("external_acceptance_sha256")
+            if isinstance(ext_val, dict):
+                signed_ext_maps.append(ext_val)
+    common_external_sha256: dict[str, str] | None = None
+    if len(signed_ext_maps) == len(required_roles):
+        first_map = signed_ext_maps[0]
+        if any(m != first_map for m in signed_ext_maps[1:]):
+            errors.append(
+                "Adversarial signoffs disagree on signed external_acceptance_sha256"
+            )
+        else:
+            common_external_sha256 = dict(first_map)
+
     all_verified = (
         not errors
         and not trust_errors
@@ -699,15 +744,144 @@ def _check_adversarial_signoffs(
         and len(set(verified_key_ids.values())) == len(required_roles)
         and len(set(verified_pub_ders.values())) == len(required_roles)
         and len(set(verified_reviewer_ids.values())) == len(required_roles)
+        and common_external_sha256 is not None
     )
     return {
         "signoffs_present": {role: bool(matches) for role, matches in records.items()},
         "content_bound_sha256": bound,
+        "signed_external_sha256": common_external_sha256,
         "signature_status": "verified" if all_verified else "verification_failed",
         "verified_key_ids": verified_key_ids,
         "trust_roots_sha256": trust_roots_sha256,
         "errors": errors,
         "ok": all_verified,
+    }
+
+
+def _check_external_evidence_binding(
+    *,
+    root: Path,
+    candidate_sha: str | None,
+    buchstand: dict[str, Any],
+    signoffs: dict[str, Any],
+    gates_1_5: dict[str, Any],
+    m14_report: Path | None,
+    full_zip: Path | None,
+    dry_run: bool,
+) -> dict[str, Any]:
+    errors: list[str] = []
+    signed_ext = signoffs.get("signed_external_sha256")
+    m14_sha: str | None = None
+    full_sha: str | None = None
+    archive_source_commit: str | None = None
+    core_reported: str | None = None
+    gate_digests = gates_1_5.get("report_sha256", {})
+
+    if not signoffs.get("ok") or not isinstance(signed_ext, dict):
+        errors.append("Signed external_acceptance_sha256 missing or unverified")
+    else:
+        for gname in REQUIRED_GATES_1_TO_5:
+            ext_key = f"gates_1_to_5_{gname}"
+            actual_g = gate_digests.get(gname)
+            if not actual_g or signed_ext.get(ext_key) != actual_g:
+                errors.append(
+                    f"Signed external digest mismatch for {ext_key}: "
+                    f"signed={signed_ext.get(ext_key)!r}, actual={actual_g!r}"
+                )
+
+    if full_zip is None:
+        if not dry_run:
+            errors.append("Missing --full-zip for detached external evidence binding")
+    elif not full_zip.is_file():
+        errors.append(f"Full offline ZIP not found: {full_zip}")
+    else:
+        full_sha = common.sha256_file(full_zip)
+        if isinstance(signed_ext, dict) and signed_ext.get("ARGESIM_Full_Rechenlabor.zip") != full_sha:
+            errors.append(
+                "Full offline ZIP SHA-256 mismatches signed external_acceptance_sha256"
+            )
+
+    if m14_report is None:
+        if not dry_run:
+            errors.append("Missing --m14-report for detached external evidence binding")
+    elif not m14_report.is_file():
+        errors.append(f"M14 report not found: {m14_report}")
+    else:
+        try:
+            m14_data, m14_sha = _read_object(m14_report)
+            raw_commit = m14_data.get("commit")
+            if isinstance(raw_commit, str) and len(raw_commit) == 40:
+                archive_source_commit = raw_commit
+            else:
+                errors.append("M14 report missing 40-hex archive_source_commit ('commit')")
+            if (
+                archive_source_commit
+                and candidate_sha
+                and archive_source_commit != candidate_sha
+            ):
+                if not common.git_is_ancestor(root, archive_source_commit, candidate_sha):
+                    errors.append(
+                        f"M14 archive_source_commit {archive_source_commit} is not an ancestor "
+                        f"of release_candidate_commit {candidate_sha}"
+                    )
+                else:
+                    diff_proc = subprocess.run(
+                        [
+                            "git", "-C", str(root), "diff", "--name-only",
+                            archive_source_commit, candidate_sha, "--",
+                            "labs/", "argesim_benchmarks/", "nsa_devs/",
+                            "docs/lehrbuch/", "book/figures/",
+                            "tests/test_qss_calendar_regressions.py",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    if diff_proc.returncode != 0 or diff_proc.stdout.strip():
+                        errors.append(
+                            "Runtime packaging source tree changed since M14 archive_source_commit"
+                        )
+            if m14_data.get("status") != "PASS":
+                errors.append(f"M14 report status is {m14_data.get('status')!r}, expected 'PASS'")
+            m14_gates = m14_data.get("gates", {})
+            if not isinstance(m14_gates, dict) or len(m14_gates) != 11:
+                errors.append("M14 report must include all 11 acceptance gates (A01..A11)")
+            elif any(
+                not isinstance(v, dict) or v.get("status") != "PASS"
+                for v in m14_gates.values()
+            ):
+                errors.append("M14 report contains non-PASS gate(s)")
+            else:
+                variants = m14_gates.get("A08", {}).get("evidence", {}).get("variants", {})
+                core_reported = variants.get("core", {}).get("sha256")
+                full_reported = variants.get("full", {}).get("sha256")
+                core_expected = buchstand.get("artifact_sha256", {}).get(
+                    "ARGESIM_Bachelor_Rechenlabor.zip"
+                )
+                if core_expected and core_reported != core_expected:
+                    errors.append(
+                        "M14 report A08 core ZIP SHA-256 mismatches Buchstand artifact_sha256"
+                    )
+                if full_sha and full_reported != full_sha:
+                    errors.append(
+                        "M14 report A08 full ZIP SHA-256 mismatches --full-zip"
+                    )
+            if isinstance(signed_ext, dict) and signed_ext.get("m14_offline_acceptance.json") != m14_sha:
+                errors.append(
+                    "M14 report SHA-256 mismatches signed external_acceptance_sha256"
+                )
+        except (OSError, ValueError) as exc:
+            errors.append(f"{m14_report}: {exc}")
+
+    return {
+        "ok": not errors,
+        "archive_source_commit": archive_source_commit,
+        "release_candidate_commit": candidate_sha,
+        "core_zip_sha256": core_reported,
+        "full_zip_sha256": full_sha,
+        "m14_report_sha256": m14_sha,
+        "gates_1_to_5_sha256": gate_digests,
+        "errors": errors,
     }
 
 
@@ -720,6 +894,8 @@ def run_w10(
     w08_matrix_path: Path | None = None,
     render_root: Path | None = None,
     trust_roots: Path | None = None,
+    m14_report: Path | None = None,
+    full_zip: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     admission = common.check_admission("light", dry_run=dry_run)
@@ -766,6 +942,16 @@ def run_w10(
         buchstand.get("manifest_sha256"),
         trust_roots=eff_trust_roots,
     )
+    ext_binding = _check_external_evidence_binding(
+        root=root,
+        candidate_sha=head_sha,
+        buchstand=buchstand,
+        signoffs=signoffs,
+        gates_1_5=gates_1_5,
+        m14_report=m14_report,
+        full_zip=full_zip,
+        dry_run=dry_run,
+    )
 
     g8_gate = didactic_gates.get("gates", {}).get("G-DID-08", {})
     g8_checks = g8_gate.get("checks", {}) if isinstance(g8_gate, dict) else {}
@@ -797,6 +983,7 @@ def run_w10(
         and didactic_gates["overall_status"] == "PASS"
         and findings_closure["ok"]
         and signoffs["ok"]
+        and ext_binding["ok"]
     )
     verdict = {
         "workflow": "W10",
@@ -819,6 +1006,7 @@ def run_w10(
         "w08_provenance": w08_provenance,
         "findings_closure": findings_closure,
         "adversarial_signoffs": signoffs,
+        "external_evidence_binding": ext_binding,
     }
     return verdict
 
@@ -832,6 +1020,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--w08-matrix-path", type=Path, default=None)
     parser.add_argument("--render-root", type=Path, default=None)
     parser.add_argument("--trust-roots", type=Path, default=None)
+    parser.add_argument("--m14-report", type=Path, default=None)
+    parser.add_argument("--full-zip", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("--dry-run", action="store_true")
@@ -847,6 +1037,8 @@ def main(argv: list[str] | None = None) -> int:
         w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
         render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,
         trust_roots=args.trust_roots.resolve() if args.trust_roots else None,
+        m14_report=args.m14_report.resolve() if args.m14_report else None,
+        full_zip=args.full_zip.resolve() if args.full_zip else None,
         dry_run=bool(args.dry_run),
     )
     if args.output:

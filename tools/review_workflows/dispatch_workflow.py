@@ -8,7 +8,8 @@ import os
 import shutil
 import sys
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -77,6 +78,21 @@ ROLE_TO_W01_LABEL: dict[str, str] = {
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+@contextmanager
+def _scoped_admission_controller(
+    controller: resource_controller.AdmissionController | None,
+) -> Iterator[None]:
+    if controller is None:
+        yield
+        return
+    prev_default = getattr(common, "_DEFAULT_CONTROLLER", None)
+    common.reset_admission_controller(controller)
+    try:
+        yield
+    finally:
+        common.reset_admission_controller(prev_default)
 
 
 def _resolve_chapter_paths(root: Path, chapters: list[str] | None) -> list[str]:
@@ -269,101 +285,102 @@ def dispatch_workflow(
             "errors": [admission["reason"]],
         }
 
-    # Route deterministic workflow execution
+    # Route deterministic workflow execution (scope explicit controller for inner workflows)
     workflow_report: dict[str, Any]
     w01_roles = [ROLE_TO_W01_LABEL[r] for r in (roles or []) if r in ROLE_TO_W01_LABEL] or None
 
-    if workflow == "W01":
-        workflow_report = w01_full_chapter_audit.run_w01(
-            root=root,
-            chapter_filter=chapters,
-            role_filter=w01_roles,
-            reviewed_commit=head_sha,
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W02":
-        workflow_report = w02_leitbeispiel_continuity.run_w02(
-            root=root,
-            require_specs=True,
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W03":
-        workflow_report = w03_mathematical_reconstruction.run_w03(
-            root=root,
-            reconstructions_dir=sdir / "mathematical_reconstruction",
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W04":
-        blind_ws = (controlled_tmp / "blind_workspace") if not eff_dry_run else None
-        bundle_out = (blind_ws / "bundles") if blind_ws is not None else None
-        workflow_report = w04_algorithm_reconstruction.run_w04(
-            root=root,
-            bundle_out_dir=bundle_out,
-            chapter_ids=chapters,
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W05":
-        workflow_report = w05_figure_audit.run_w05(
-            root=root,
-            v11_registry_path=sdir / "figure_audit" / "figure_registry_v11.json",
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W06":
-        workflow_report = w06_laboratory_audit.run_w06(
-            root=root,
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W07":
-        workflow_report = w07_review_fix_reverify.run_w07(
-            root=root,
-            findings_path=sdir / "findings" / "findings_db_v11.json",
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W08":
-        workflow_report = w08_pdf_page_audit.run_w08(
-            root=root,
-            render_out_dir=(controlled_tmp / "w08_pages") if not eff_dry_run else None,
-            dry_run=eff_dry_run,
-        )
-    elif workflow == "W09":
-        workflow_report = w09_main_delta_review.run_w09(
-            root=root,
-            base_ref=base_ref,
-            head_ref=head_ref,
-            state_dir=sdir,
-            runs_dir=rdir,
-            run_id=eff_run_id,
-            resume_run_id=resume_run_id,
-            roles_filter=roles,
-            execute_reviews=(not eff_dry_run and review_mode in {"agy_headless", "hybrid"}),
-            evaluate_gates=(not eff_dry_run),
-            model=model,
-            effort=effort,
-            tmpdir=controlled_tmp,
-            dry_run=eff_dry_run,
-            controller=ctrl,
-            specialist_executor=specialist_executor,
-        )
-    elif workflow == "W10":
-        workflow_report = w10_final_release_acceptance.run_w10(
-            root=root,
-            state_dir=sdir,
-            pdf_dir=pdf_dir,
-            w08_matrix_path=w08_matrix_path,
-            render_root=render_root,
-            dry_run=eff_dry_run,
-        )
-    else:  # G-DID
-        selected_gates = list(run_didactic_gates.ALL_DIDACTIC_GATES) if gate == "all" else [gate]
-        workflow_report = run_didactic_gates.evaluate_all_gates(
-            root=root,
-            state_dir=sdir,
-            gates=selected_gates,
-            pdf_dir=pdf_dir,
-            w08_matrix_path=w08_matrix_path,
-            render_root=render_root,
-            dry_run=eff_dry_run,
-        )
+    with _scoped_admission_controller(controller):
+        if workflow == "W01":
+            workflow_report = w01_full_chapter_audit.run_w01(
+                root=root,
+                chapter_filter=chapters,
+                role_filter=w01_roles,
+                reviewed_commit=head_sha,
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W02":
+            workflow_report = w02_leitbeispiel_continuity.run_w02(
+                root=root,
+                require_specs=True,
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W03":
+            workflow_report = w03_mathematical_reconstruction.run_w03(
+                root=root,
+                reconstructions_dir=sdir / "mathematical_reconstruction",
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W04":
+            blind_ws = (controlled_tmp / "blind_workspace") if not eff_dry_run else None
+            bundle_out = (blind_ws / "bundles") if blind_ws is not None else None
+            workflow_report = w04_algorithm_reconstruction.run_w04(
+                root=root,
+                bundle_out_dir=bundle_out,
+                chapter_ids=chapters,
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W05":
+            workflow_report = w05_figure_audit.run_w05(
+                root=root,
+                v11_registry_path=sdir / "figure_audit" / "figure_registry_v11.json",
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W06":
+            workflow_report = w06_laboratory_audit.run_w06(
+                root=root,
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W07":
+            workflow_report = w07_review_fix_reverify.run_w07(
+                root=root,
+                findings_path=sdir / "findings" / "findings_db_v11.json",
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W08":
+            workflow_report = w08_pdf_page_audit.run_w08(
+                root=root,
+                render_out_dir=(controlled_tmp / "w08_pages") if not eff_dry_run else None,
+                dry_run=eff_dry_run,
+            )
+        elif workflow == "W09":
+            workflow_report = w09_main_delta_review.run_w09(
+                root=root,
+                base_ref=base_ref,
+                head_ref=head_ref,
+                state_dir=sdir,
+                runs_dir=rdir,
+                run_id=eff_run_id,
+                resume_run_id=resume_run_id,
+                roles_filter=roles,
+                execute_reviews=(not eff_dry_run and review_mode in {"agy_headless", "hybrid"}),
+                evaluate_gates=(not eff_dry_run),
+                model=model,
+                effort=effort,
+                tmpdir=controlled_tmp,
+                dry_run=eff_dry_run,
+                controller=ctrl,
+                specialist_executor=specialist_executor,
+            )
+        elif workflow == "W10":
+            workflow_report = w10_final_release_acceptance.run_w10(
+                root=root,
+                state_dir=sdir,
+                pdf_dir=pdf_dir,
+                w08_matrix_path=w08_matrix_path,
+                render_root=render_root,
+                dry_run=eff_dry_run,
+            )
+        else:  # G-DID
+            selected_gates = list(run_didactic_gates.ALL_DIDACTIC_GATES) if gate == "all" else [gate]
+            workflow_report = run_didactic_gates.evaluate_all_gates(
+                root=root,
+                state_dir=sdir,
+                gates=selected_gates,
+                pdf_dir=pdf_dir,
+                w08_matrix_path=w08_matrix_path,
+                render_root=render_root,
+                dry_run=eff_dry_run,
+            )
 
     # Optional separate-context specialist execution for non-W09 workflows
     specialist_reviews: dict[str, Any] = dict(prev_cp.get("specialist_reviews", {}))

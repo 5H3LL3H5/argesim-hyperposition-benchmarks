@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -110,7 +112,8 @@ class TestResourceStateMachine(unittest.TestCase):
             self.assertEqual(ev["limits"], expected_limits, f"mem={mem_gib}")
 
     def test_memavailable_precedence_and_proc_parsing_without_psi(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="argesim-proc-") as tmp:
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-proc-", dir=disk_base) as tmp:
             proc = Path(tmp)
             # MemFree is tiny (<0.1 GiB) while MemAvailable is 3.0 GiB;
             # static swap is 95% full; cumulative oom_kill is 7; no /proc/pressure dir.
@@ -136,8 +139,12 @@ class TestResourceStateMachine(unittest.TestCase):
                 "processor\t: 1\nphysical id\t: 0\ncore id\t\t: 1\n",
                 encoding="ascii",
             )
+            (proc / "mounts").write_text(
+                "/dev/sda2 / ext4 rw 0 0\n",
+                encoding="ascii",
+            )
 
-            sample = resource_controller.sample_host_resources(proc_root=proc)
+            sample = resource_controller.sample_host_resources(proc_root=proc, tmpdir=proc)
             self.assertIsNone(sample["pressure"]["memory"])
             self.assertIsNone(sample["pressure"]["cpu"])
             self.assertIsNone(sample["pressure"]["io"])
@@ -295,8 +302,23 @@ class TestBackpressureAndHysteresis(unittest.TestCase):
 
 
 class TestWorkflowIntegrationAndCLI(unittest.TestCase):
+    def setUp(self) -> None:
+        common.reset_admission_controller()
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        self._env_tmpdir = tempfile.TemporaryDirectory(
+            prefix="argesim-rc-wf-env-", dir=disk_base
+        )
+        self._state_file = Path(self._env_tmpdir.name) / "rc_state.json"
+        self._env_patcher = mock.patch.dict(
+            os.environ,
+            {"ARGESIM_RESOURCE_STATE_FILE": str(self._state_file)},
+        )
+        self._env_patcher.start()
+
     def tearDown(self) -> None:
         common.reset_admission_controller()
+        self._env_patcher.stop()
+        self._env_tmpdir.cleanup()
 
     def test_red_state_blocks_non_dry_run_workflows_and_dispatchers(self) -> None:
         red_ctrl = resource_controller.AdmissionController(
@@ -356,36 +378,64 @@ class TestWorkflowIntegrationAndCLI(unittest.TestCase):
         self.assertIn("light-ok", light_res["stdout"])
 
     def test_cli_status_json_is_valid_ascii(self) -> None:
-        proc = subprocess.run(
-            [
-                sys.executable,
-                "tools/review_workflows/resource_controller.py",
-                "--status",
-                "--json",
-                "--interval",
-                "0.05",
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        proc.stdout.encode("ascii")
-        payload = json.loads(proc.stdout)
-        self.assertIn(payload["effective_state"], resource_controller.STATE_ORDER)
-        self.assertIn("limits", payload)
-        self.assertIn("sample", payload)
-        self.assertIn("mem_available_gib", payload["sample"])
-        self.assertIn("tmp_tmpfs_usage", payload["sample"])
-        self.assertIn("tmpdir_telemetry", payload["sample"])
-        self.assertIn("evaluation", payload)
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        with tempfile.TemporaryDirectory(prefix="argesim-rc-cli-", dir=disk_base) as tmp:
+            tpath = Path(tmp)
+            state_file = tpath / "rc_state.json"
+            env = resource_controller.build_controlled_env(
+                tmpdir=tpath / "sub_tmp",
+                extra_env={"ARGESIM_RESOURCE_STATE_FILE": str(state_file)},
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "tools/review_workflows/resource_controller.py",
+                    "--status",
+                    "--json",
+                    "--interval",
+                    "0.05",
+                    "--state-file",
+                    str(state_file),
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            proc.stdout.encode("ascii")
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["state_path"], state_file.resolve().as_posix())
+            self.assertTrue(state_file.is_file())
+            self.assertIn(payload["effective_state"], resource_controller.STATE_ORDER)
+            self.assertIn("limits", payload)
+            self.assertIn("sample", payload)
+            self.assertIn("mem_available_gib", payload["sample"])
+            self.assertIn("tmp_tmpfs_usage", payload["sample"])
+            self.assertIn("tmpdir_telemetry", payload["sample"])
+            self.assertIn("evaluation", payload)
 
 
 class TestPersistentHysteresisAndTmpdirTelemetry(unittest.TestCase):
+    def setUp(self) -> None:
+        common.reset_admission_controller()
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        self._env_tmpdir = tempfile.TemporaryDirectory(
+            prefix="argesim-rc-hyst-env-", dir=disk_base
+        )
+        self._state_file = Path(self._env_tmpdir.name) / "rc_state.json"
+        self._env_patcher = mock.patch.dict(
+            os.environ,
+            {"ARGESIM_RESOURCE_STATE_FILE": str(self._state_file)},
+        )
+        self._env_patcher.start()
+
     def tearDown(self) -> None:
         common.reset_admission_controller()
+        self._env_patcher.stop()
+        self._env_tmpdir.cleanup()
 
     def test_file_backed_cross_process_hysteresis_120s(self) -> None:
         disk_base = resource_controller.resolve_disk_tmpdir()
@@ -438,8 +488,37 @@ class TestPersistentHysteresisAndTmpdirTelemetry(unittest.TestCase):
             self.assertEqual(snap4["limits"]["max_heavy_tasks"], 0)
 
             # Separate real Python subprocess reads persisted ORANGE state and keeps hysteresis active
+            proc_dir = Path(tmp) / "proc"
+            proc_dir.mkdir(parents=True, exist_ok=True)
+            (proc_dir / "meminfo").write_text(
+                "\n".join(
+                    [
+                        f"MemTotal:       {8 * KIB_PER_GIB} kB",
+                        f"MemFree:        {2 * KIB_PER_GIB} kB",
+                        f"MemAvailable:   {4 * KIB_PER_GIB} kB",
+                        f"SwapTotal:      {2 * KIB_PER_GIB} kB",
+                        f"SwapFree:       {2 * KIB_PER_GIB} kB",
+                    ]
+                )
+                + "\n",
+                encoding="ascii",
+            )
+            (proc_dir / "vmstat").write_text(
+                "pswpin 0\npswpout 0\noom_kill 0\n",
+                encoding="ascii",
+            )
+            (proc_dir / "cpuinfo").write_text(
+                "processor\t: 0\nphysical id\t: 0\ncore id\t\t: 0\n\n"
+                "processor\t: 1\nphysical id\t: 0\ncore id\t\t: 1\n",
+                encoding="ascii",
+            )
+            (proc_dir / "mounts").write_text(
+                "/dev/sda2 / ext4 rw 0 0\n",
+                encoding="ascii",
+            )
+            sub_tmp = Path(tmp) / "sub_tmp"
             env = resource_controller.build_controlled_env(
-                tmpdir=Path(tmp) / "sub_tmp",
+                tmpdir=sub_tmp,
                 extra_env={"ARGESIM_RESOURCE_STATE_FILE": str(state_file)},
             )
             proc = subprocess.run(
@@ -450,8 +529,12 @@ class TestPersistentHysteresisAndTmpdirTelemetry(unittest.TestCase):
                     "--json",
                     "--interval",
                     "0.0",
+                    "--proc-root",
+                    str(proc_dir),
                     "--state-file",
                     str(state_file),
+                    "--tmpdir",
+                    str(sub_tmp),
                 ],
                 cwd=ROOT,
                 env=env,
@@ -462,7 +545,8 @@ class TestPersistentHysteresisAndTmpdirTelemetry(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             sub_payload = json.loads(proc.stdout)
-            self.assertEqual(sub_payload["state_path"], state_file.as_posix())
+            self.assertEqual(sub_payload["state_path"], state_file.resolve().as_posix())
+            self.assertEqual(sub_payload["raw_state"], "GREEN")
             self.assertEqual(sub_payload["effective_state"], "ORANGE")
 
     def test_tmp_tmpfs_and_tmpdir_capacity_telemetry_and_refusal(self) -> None:
