@@ -93,6 +93,173 @@ Addieren und Subtrahieren der beiden Zwischenterme $G(P_K a)$ und $G_\theta(P_K 
 
 Diese Zerlegung erkl\"art zwei h\"aufige Fehlurteile bei \emph{Zero-Shot}-Gittertests: Ein feineres Gitter reduziert lediglich den dritten Term (Abtastung der niedrigen Moden), w\"ahrend ein Knick (wie die gezupfte Dreiecksform in der Saite mit Koeffizientenabfall $\bigO(k^{-2})$) seinen Abbruchfehler $\normt{(\eye - P_K)a}{L^2} = \bigO(K^{-3/2})$ unver\"andert beh\"alt! Zudem l\"ost ein einzelnes periodisches FNO keine Dirichlet-Wandbedingungen von selbst; im Labor muss das Profil ungerade gespiegelt (Sinusbasis) oder explizit auf den Rand projiziert werden.
 
+\subsection{Bildatlas: Welche Struktur hilft bei welchem Problem?}
+\label{subsec:III_8_bildatlas}
+Ein Operator ist nicht deshalb gut, weil er viele Schichten besitzt.
+Beginnen Sie mit dem Feld, den beobachteten Daten und den
+physikalischen Bedingungen. Jede Karte zeigt einen schematischen
+Signalpfad, einen Einsatzfall und eine Gegenprobe. Der Dortmunder
+Zylinder dient als durchgehendes Transferbeispiel, nicht als
+Behauptung, alle Karten seien bereits dort trainiert oder gemessen
+worden. Die zehn unten formal behandelten Familien werden durch
+weitere Methoden und Baselines erg\"anzt; die 20 Karten sind keine
+20 gleichwertigen implementierten Familien.
+
+\noindent\textit{Leseschl\"ussel:} Die Pfeile stellen Informationsfl\"usse,
+keine konkreten Tensorgr\"o{\ss}en dar. Die anschlie{\ss}ende Theorie
+und die Prototypeigenschaften pr\"azisieren die lokale Implementierung.
+Statusangaben unterscheiden Literatur, Prototyp, Vorstudie und
+offenen Transfer.
+
+\begin{merksatz}[FNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ FFT $\to$ Modenmischung $\to$ Feld.\par\smallskip
+\textbf{Wann hilfreich?} Globale Wirbel und Wellen auf regul\"aren Gittern.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein Gitterkanal mit Maske erzwingt weder Haftbedingung noch Divergenzfreiheit. Vergleichen Sie Feldfehler, Wandfehler, Druckdifferenz und Kr\"afte mit einer feineren Referenz und Interpolation.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp; DFG-Transfer offen. \cite{li2021fno}
+\end{merksatz}
+
+\begin{merksatz}[TFNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Gewichtstensor $\to$ Kern und Faktoren.\par\smallskip
+\textbf{Wann hilfreich?} Spektrale Kanalmischung mit begrenztem Parameterspeicher.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kleine Tucker-R\"ange k\"onnen wichtige Wechselwirkungen verlieren. Variieren Sie Rang, Fehler, Spitzen-RAM und gemessene End-to-End-Zeit; weniger Parameter sind kein Laufzeitbeweis.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{kossaifi2024tfno}
+\end{merksatz}
+
+\begin{merksatz}[SFNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Kugelfeld $\to$ Kugelmoden $\to$ Kugelfeld.\par\smallskip
+\textbf{Wann hilfreich?} Globale Dynamik auf einer Kugel, etwa planetare Wellen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein runder Zylinder macht einen Kanal nicht zur Kugeloberfl\"ache. Pr\"ufen Sie Geometrie, Ma{\ss} und Randabbildung vor dem Training; SFNO ist hier eine Negativkontrolle der Modellwahl.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp auf Kugelkoordinaten. \cite{bonev2023sfno}
+\end{merksatz}
+
+\begin{merksatz}[UNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Fein $\to$ grob $\to$ fein; zus\"atzlicher Skip-Pfad.\par\smallskip
+\textbf{Wann hilfreich?} Weitr\"aumiger Nachlauf und schmale Scherschichten.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Vergr\"oberung kann Gradienten verlieren. Entfernen Sie den feinen Skip-Pfad als Ablation; vergleichen Sie Wandstreifenfehler und Speicher bei gleichen Budgets.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{rahman2023uno}
+\end{merksatz}
+
+\begin{merksatz}[FNOGNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Raster $\to$ FFT $\to$ Graphdecoder $\to$ Abfrage.\par\smallskip
+\textbf{Wann hilfreich?} Druck an unregelm\"a{\ss}igen Sonden aus einem bekannten Rasterfeld.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Freie Abfrage ist keine zus\"atzliche Beobachtung. Der lokale Prototyp besitzt auch einen Punktwolken-Encoder (siehe unten); die Raster-zu-Punkt-Variante ist ein eigener Vergleich. Testen Sie verdeckte Abfragepunkte gegen Interpolation.\par
+\textbf{Nachweisstand:} Literaturbezug und lokale Variante. \cite{li2020gno}
+\end{merksatz}
+
+\begin{merksatz}[GINO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Punkte und Geometrie $\to$ latentes Raster $\to$ Punkte.\par\smallskip
+\textbf{Wann hilfreich?} Unterschiedliche K\"orperformen und Sensorpositionen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Eine einzelne Geometrie belegt keinen Transfer. Halten Sie ganze Radien oder Positionen zur\"uck; vergleichen Sie mit einem geometriekonditionierten Raster-FNO. Ge\"anderte Geometrien sind keine offiziellen DFG-Referenzf\"alle.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{li2023gino}
+\end{merksatz}
+
+\begin{merksatz}[LocalNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ lokale Nachbarn $+$ globale Moden.\par\smallskip
+\textbf{Wann hilfreich?} Wandschub, schmale Fronten und gro{\ss}r\"aumige Kopplung.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein Pixelradius \"andert seine physikalische Reichweite beim Gitterwechsel; Stencils durch Festk\"orper sind unzul\"assig. Vergleichen Sie lokal, global und kombiniert bei gleichen physischen Wandabst\"anden.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp; Randbehandlung gesondert. \cite{liu2024localno}
+\end{merksatz}
+
+\begin{merksatz}[CoDA-NO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feldtokens $u,v,p$ $\to$ Attention $\to$ Felder.\par\smallskip
+\textbf{Wann hilfreich?} Mehrfeldkopplung mit lernbaren Wechselwirkungen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Attention ist kein Kausalit\"ats- oder Erhaltungsbeweis. Vergleichen Sie mit einfacher Kanalmischung bei gleichem Budget; messen Sie Kontinuit\"atsresiduum und Druckgradient.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{rahman2024codano}
+\end{merksatz}
+
+\begin{merksatz}[UQNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Vorhersage und Unsicherheit $\to$ Kalibrierung.\par\smallskip
+\textbf{Wann hilfreich?} Unsichere Lasten und Feldvorhersagen mit Fehlerband.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Punktweise Deckung ist keine gleichzeitige Feld- oder Zeitverlaufsdeckung. Kalibrieren Sie auf getrennten Verl\"aufen; messen Sie Deckung und Breite f\"ur $C_L(t)$ und Feld separat, auch bei Verteilungswechsel.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{ma2024uqno}
+\end{merksatz}
+
+\begin{merksatz}[DeepONet]
+\textcolor{argesea}{\textbf{Signalpfad:}} Eingabeproben $\to$ Branch; Abfrage $\to$ Trunk $\to$ Skalar.\par\smallskip
+\textbf{Wann hilfreich?} Freie Orts- und Zeitabfragen bei bekannten Eingabeprofilen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Zu wenige Eingabesensoren verwechseln unterschiedliche Zust\"ande. Variieren Sie Sensorzahl, halten Sie ganze Verl\"aufe zur\"uck und vergleichen Sie mit klassischer Rekonstruktion.\par
+\textbf{Nachweisstand:} Literaturarchitektur; hier keine behauptete DFG-Messung.
+\end{merksatz}
+
+\begin{merksatz}[Modaler Physikoperator]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Eigenmoden $\to$ kleine Dynamik $\to$ Feld.\par\smallskip
+\textbf{Wann hilfreich?} Diffusion und Schwingung mit wenigen dominanten Eigenformen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Hohe POD-Energie garantiert keine Kraftgenauigkeit. Pr\"ufen Sie Modenzahl, Phase, Frequenz und Kr\"afte, auch im Anfahrvorgang.\par
+\textbf{Nachweisstand:} Lokale physikstrukturierte Familie; POD/Galerkin als getrennte Baseline.
+\end{merksatz}
+
+\begin{merksatz}[LNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Eingabeverlauf $\to$ Pol-Residuen-Pfad $\to$ Antwort.\par\smallskip
+\textbf{Wann hilfreich?} Zeitliche Einschwing- und Abklingvorg\"ange.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Gelernte Pole allein sichern keine Stabilit\"at oder Kausalit\"at. Zwei Eingaben mit gleichem Pr\"afix m\"ussen bis zur Trennzeit dieselbe Ausgabe erzeugen, falls das Modell kausal sein soll.\par
+\textbf{Nachweisstand:} Literatur und Vorstudie; DFG-Zeitpfad offen. \cite{cao2024lno}
+\end{merksatz}
+
+\begin{merksatz}[WNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Ort und Skala $\to$ Wavelet-Mischung.\par\smallskip
+\textbf{Wann hilfreich?} Lokale Wellenpakete und unterschiedliche Skalen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Randfortsetzung kann Artefakte erzeugen. Vergleichen Sie Wirbelst\"arke, Scherschichtdicke und Wandkr\"afte bei gleichem Budget mit FNO.\par
+\textbf{Nachweisstand:} Literatur und Vorstudie. \cite{tripura2023wno}
+\end{merksatz}
+
+\begin{merksatz}[HNO / Randkorrektur]
+\textcolor{argesea}{\textbf{Signalpfad:}} Innerer Faltungspfad $+$ randgerechter Korrekturpfad.\par\smallskip
+\textbf{Wann hilfreich?} Radiale Transformationen und passende lineare Randprobleme.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Hankel-Transformation und Toeplitz-Hankel-Spiegelkern sind unterschiedliche Konstruktionen. Eine ungerade Spiegelung l\"ost nicht alle Randbedingungen eines gekr\"ummten Kanals. Testen Sie zuerst ein definiertes lineares Diffusions- oder Stokes-Problem.\par
+\textbf{Nachweisstand:} Literaturbezug; lokale Spiegelkern-Vorstudie, kein DFG-Nachweis. \cite{barman2026hno}
+\end{merksatz}
+
+\begin{merksatz}[RNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Linienintegrale $\to$ Sinogramm $\to$ Rekonstruktion.\par\smallskip
+\textbf{Wann hilfreich?} Tomographische Projektionen oder richtungsgebundene Messungen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Wenige Winkel verlieren Information. Der offizielle DFG-Fall ist keine Tomographieaufgabe; definieren Sie ein separates Sensorproblem und vergleichen Sie mit klassischer Rekonstruktion.\par
+\textbf{Nachweisstand:} Literaturbezug und Vorstudie, DFG-Transfer nur Konzept. \cite{lu2025rno}
+\end{merksatz}
+
+\begin{merksatz}[WLNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Wavelet-Pfad (Ort/Skala) $+$ Laplace-Pfad (Zeit).\par\smallskip
+\textbf{Wann hilfreich?} \"Ortlich begrenzte Schwingungen mit Einschwingdynamik.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Vergleichen Sie FNO, WNO, LNO und kombinierte Variante bei gleichen Budgets. Messen Sie lokalen Fehler und zeitliche Phase getrennt; pr\"ufen Sie Kausalit\"at.\par
+\textbf{Nachweisstand:} Literaturbezug und Vorstudie, kein DFG-\"Uberlegenheitsnachweis. \cite{abid2026wlno}
+\end{merksatz}
+
+\begin{merksatz}[FMNO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Log-Polar-Merkmale $\to$ Fourier-Mellin-Pfad.\par\smallskip
+\textbf{Wann hilfreich?} Lokale Muster um ein bekanntes Zentrum.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kanalw\"ande, Einlauf und Blockage brechen Rotations- und Skalensymmetrien. Variieren Sie Zentrum und Geometrie und vergleichen Sie kartesische Merkmale mit Log-Polar-Merkmalen.\par
+\textbf{Nachweisstand:} Literaturbezug und Vorstudie, Transferkonzept. \cite{alvez2026fmno}
+\end{merksatz}
+
+\begin{merksatz}[PINO]
+\textcolor{argesea}{\textbf{Signalpfad:}} Eingabefeld $\to$ Operator; Daten- und PDE-Residuen $\to$ Training.\par\smallskip
+\textbf{Wann hilfreich?} L\"osungsfamilien mit bekannten Gleichungen und Randbedingungen.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Weiche Residuen sind keine harte Garantie. Pr\"ufen Sie unabh\"angige Residuen im Fluid, Haftbedingung, Druckreferenz und Kr\"afte bei gleichem Netzrumpf und Datensplit.\par
+\textbf{Nachweisstand:} SciML-Methodenklasse; W\"armestab in Kapitel~III.7; DFG-Transfer offen.
+\end{merksatz}
+
+\begin{merksatz}[PINN]
+\textcolor{argesea}{\textbf{Signalpfad:}} Koordinaten $\to$ Netz $\to$ L\"osungsfunktion einer Instanz.\par\smallskip
+\textbf{Wann hilfreich?} Ein festes PDE-Problem mit bekannten Rand- und Anfangswerten.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Bei einer neuen Instanz ist gew\"ohnlich erneute Optimierung n\"otig. Vergleichen Sie Gesamtzeit einschlie{\ss}lich Training und Fehler an unbenutzten Punkten mit einem klassischen Solver.\par
+\textbf{Nachweisstand:} Einzelfall-Baseline, kein Operator f\"ur eine Fallfamilie.
+\end{merksatz}
+
+\begin{merksatz}[Hybrid]
+\textcolor{argesea}{\textbf{Signalpfad:}} Klassischer Schritt $\to$ lernbare Korrektur $\to$ Pr\"ufung.\par\smallskip
+\textbf{Wann hilfreich?} Korrektur eines groben Solvers oder Warmstart einer Iteration.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein kleiner Ein-Schritt-Fehler beweist keine Langzeitstabilit\"at. Vergleichen Sie grob, hybrid und fein bei gleichem Fehler, inklusive R\"ustzeit, Bilanz, Residuen und Fallback.\par
+\textbf{Nachweisstand:} Methodenklasse und lokale Hybridstudien; DFG-Beschleunigung offen.
+\end{merksatz}
+
+\noindent\textbf{Erst entscheiden, dann trainieren.}
+Ein regul\"ares Feld mit globaler Kopplung spricht zun\"achst f\"ur
+einen FNO-Vergleich; bei fehlender Beobachtbarkeit hilft keine der
+Architekturen ohne weitere Information. F\"ur eine neue Geometrie
+brauchen wir einen separaten Geometrie-Holdout, f\"ur eine
+physikalische Nebenbedingung einen eigenst\"andigen Residual- oder
+Invariantentest. In Kapitel~III.9 werden Rollout, Unsicherheit und
+Fallback vertieft.
+
 \subsection{Systematik und Einzeldarstellung der zehn Neural-Operator-Familien}
 \label{subsec:III_8_taxonomy}
 
