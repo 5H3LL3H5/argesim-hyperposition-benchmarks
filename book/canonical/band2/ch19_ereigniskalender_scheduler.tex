@@ -7,6 +7,8 @@
 \chapter{Ereigniskalender und Schedulerarchitekturen}
 \label{ch:II_9}
 
+\noindent\textbf{Erst verstehen.} Drei Termine stehen bei $t=5$, $2$ und $8$ in einem Kalender. Der n\"achste Termin liegt bei $2$. Wird der Termin bei $8$ auf $1$ vorgezogen, muss die Reihenfolge aktualisiert werden. Bei Millionen solcher Operationen ist entscheidend, wie der Kalender organisiert ist und wie er veraltete Eintr\"age erkennt.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 Eine gro{\ss}e DEVS- oder QSS-Simulation verwaltet Zehntausende geplanter Ereignisse, von denen viele durch Nachbarmeldungen noch vor ihrem Eintritt verschoben oder storniert werden. Eine lineare Suche \"uber alle Komponenten kostet $\Theta(d)$ pro Ereignis und macht jeden Vorteil sp\"arlicher Kopplung zunichte. \emph{Welche Datenstrukturen garantieren deterministische Zeitstempelordnung bei $O(\log N)$ bis amortisiert $O(1)$ Zugriffszeit, wie vermeidet man teure Suchl\"aufe beim Umplanen, und wann begrenzt das Amdahlsche Gesetz den tats\"achlichen Nutzen eines schnelleren Kalenders?}
 \end{leitfrage}

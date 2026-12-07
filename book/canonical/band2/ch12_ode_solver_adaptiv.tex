@@ -7,6 +7,8 @@
 \chapter[Adaptive ODE-Solver-Implementierung]{Implementierung klassischer ODE-Solver und adaptiver Integrationsalgorithmen}
 \label{ch:II_2}
 
+\noindent\textbf{Erst verstehen.} Ein Schrittversuch liefert zwei verschiedene Sch\"atzungen f\"ur denselben Endwert. Liegt ihre Differenz au{\ss}erhalb des erlaubten Fehlers, behalten wir den alten Zustand und versuchen es mit kleinerer Schrittweite. Erst ein akzeptierter Schritt darf die Simulationszeit dauerhaft voranbringen.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Auf dem Papier gen\"ugen f\"ur ein eingebettetes Runge--Kutta-Verfahren wenige Zeilen Koeffizienten in einem Butcher-Tableau. Im produktiven Code hingegen drohen Gleitkomma-Stillstand am Intervallende, verlorene FSAL-Auswertungen bei verworfenen Schritten, schwingende Schrittweitenregler und nichtmonotone Ausreisser bei der Zwischenwert-Interpolation. \textbf{Wie verwandelt man ein Butcher-Tableau in eine robuste, schnelle adaptive Schrittschleife mit FSAL-Wiederverwendung, verlustfreier Schrittablehnung und kubischer Hermite-Ausgabe --- und wo liegen die blinden Flecken eingebetteter Sch\"atzer?}
 \end{leitfrage}

@@ -7,6 +7,8 @@
 \chapter[DES, DEVS und Modellkopplung]{Grundlagen ereignisdiskreter Simulation (DES), DEVS und hierarchische Modellkopplung}
 \label{ch:II_6}
 
+\noindent\textbf{Erst verstehen.} Ein Auftrag kommt an einer Maschine an, w\"ahrend diese genau im selben Augenblick einen alten Auftrag abschlie{\ss}t. Welche Reihenfolge ist zul\"assig, und wann darf der neue Auftrag beginnen? Diese Entscheidung geh\"ort in den Modellvertrag, nicht in eine zuf\"allige Reihenfolge von Funktionsaufrufen.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 In einer Warteschlange, einer Produktionslinie oder einem gekoppelten Quantized-State-Netzwerk passieren viele Zustands\"anderungen augenblicklich ohne kontinuierliche Zwischenzeit: Ein Generator st\"o{\ss}t genau bei $t = 2{,}0\unit{s}$ einen Auftrag aus, ein Puffer reicht ihn bei $t = 2{,}0\unit{s}$ weiter, ein Prozessor startet sofort die Bearbeitung und ein Monitor erh\"oht den Z\"ahler. \textbf{Warum zerst\"ort eine rein reelle Simulationsuhr bei gleichzeitigen Ereignissen und gro{\ss}en Zeitstempeln die Kausalit\"at --- und wie sichern der formale DEVS-Formalismus (\emph{Closure under Coupling}) sowie superdichte \texttt{HyperTime} $(t, k)$ deterministische Abl\"aufe?}
 \end{leitfrage}

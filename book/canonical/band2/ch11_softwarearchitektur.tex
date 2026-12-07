@@ -7,6 +7,8 @@
 \chapter[Softwarearchitektur und Schnittstellen]{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
 \label{ch:II_1}
 
+\noindent\textbf{Erst verstehen.} Ein Solver fragt ein Modell zweimal mit denselben Werten ab. Darf die zweite Antwort allein deshalb anders sein, weil die Funktion bereits einmal aufgerufen wurde? In der Regel nicht: Ein Schrittversuch kann verworfen werden. Wir trennen die Beschreibung der Physik von der Verwaltung der Zeit und der Ereignisse.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Ein adaptiver Runge--Kutta-Solver verwirft einen Schrittversuch, eine Newton-Iteration ruft die rechte Seite mit gest\"orten Zwischenwerten auf, und ein C++20-Hochleistungskern pr\"uft mehrere Millionen Auswertungen pro Sekunde. \textbf{Warum zerst\"ort jede Vermischung von physikalischen Gleichungen mit verstecktem Solver-Zustand oder dynamischer Speicherallokation sofort die Konvergenzordnung --- und wie trennt eine saubere Architektur (\emph{Separation of Concerns}) Modelle, L\"oser, Ereignisprotokolle und Experimente zuverl\"assig \mbox{voneinander}?}
 \end{leitfrage}

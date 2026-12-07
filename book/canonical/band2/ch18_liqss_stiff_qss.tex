@@ -7,6 +7,8 @@
 \chapter[Steife und spezialisierte QSS-Varianten]{Steife und spezialisierte QSS-Varianten: \texttt{BQSS}, \texttt{CQSS}, \texttt{LIQSS}, \texttt{eLIQSS}, \texttt{CheQSS}, \texttt{mLIQSS} und hybride \texttt{QSS/BDF}-Verfahren}
 \label{ch:II_8}
 
+\noindent\textbf{Erst verstehen.} Ein Regler soll einen Wert auf null bringen. Liegt der gemeldete Wert etwas zu hoch, wirkt die Korrektur nach unten; liegt er zu niedrig, wirkt sie nach oben. Kann eine grobe Quantisierung ein k\"unstliches Hin und Her erzeugen? Wir nutzen Information \"uber die lokale R\"uckkopplung, statt blind am selben Gitterwert festzuhalten.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 Eine schnelle thermische oder elektrische R\"uckkopplung $\tdot{x} = 1000\,(0{,}03 - q)$ strebt physikalisch innerhalb weniger Millisekunden glatt in ihren Ruhezustand $x_* = 0{,}03$. Dennoch oszilliert das explizite \texttt{QSS1}-Verfahren mit $210$ Zyklen ($420$ Meldungen) pro Sekunde rund um das Gleichgewicht. \emph{Wie lassen sich lokale Jacobimatrix-Informationen, zentrierte oder vorw\"artsschauende Gitterwerte, Tschebyscheff-Fehlerpolynome, Paarkopplungen und implizite BDF-Bl\"ocke in die Quantisierung integrieren, um Steifigkeit ohne k\"unstliches Chattering aufzul\"osen?}
 \end{leitfrage}

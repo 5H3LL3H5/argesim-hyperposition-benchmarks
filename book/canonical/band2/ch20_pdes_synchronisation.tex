@@ -7,6 +7,8 @@
 \chapter[PDES-Synchronisation]{Parallele und Verteilte Simulation (PDES) mit konservativer und optimistischer Synchronisation}
 \label{ch:II_10}
 
+\noindent\textbf{Erst verstehen.} Zwei Rechner simulieren benachbarte Gebiete. Einer m\"ochte bis zur Zeit zehn rechnen, der andere kann noch eine Nachricht f\"ur Zeit sieben erzeugen. Wann ist das Vorausrechnen sicher? Entweder kennen wir eine belastbare Untergrenze f\"ur kommende Nachrichten oder wir m\"ussen eine falsche Vorhersage r\"uckg\"angig machen.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 In einem Grundwassermodell (ARGESIM~C19R) steigt nahe dem Brunnen die Schadstoffkonzentration rasch an, w\"ahrend eine weit entfernte Randzelle stundenlang ruht. Ein serieller Ereignissimulator bearbeitet dennoch nur ein einziges Ereignis nach dem anderen. \emph{Unter welcher mathematischen Bedingung darf ein Prozess in einem Teilgebiet seine lokale Simulationsuhr unabh\"angig vorauslaufen lassen, ohne dass eine sp\"ater eintreffende Nachricht aus der Vergangenheit die Kausalit\"at verletzt --- und was kostet entweder das konservative Warten auf Garantien oder das optimistische Zur\"uckrollen bei Irrt\"umern?}
 \end{leitfrage}

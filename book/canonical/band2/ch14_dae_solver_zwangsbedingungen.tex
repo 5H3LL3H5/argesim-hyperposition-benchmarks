@@ -7,6 +7,8 @@
 \chapter[DAE-Solver und Zwangsbedingungen]{DAE-Solver, konsistente Initialisierung und Zwangsbedingungen}
 \label{ch:II_4}
 
+\noindent\textbf{Erst verstehen.} Ein Punkt soll sich auf einem Kreis mit Radius eins bewegen. Der Startpunkt $(1,0)$ ist zul\"assig. Eine Geschwindigkeit $(1,0)$ zeigt jedoch aus dem Kreis hinaus, w\"ahrend $(0,1)$ tangential verl\"auft. Der Rechner muss nicht nur die Lage, sondern auch die Bewegung mit der Bindung vereinbaren.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 In \volref[Kapitel~I.8]{I}{ch:I_8} haben wir Differential-algebraische Gleichungen (DAEs) vom Index~$1$ bis~$3$ kennengelernt. In der Softwarepraxis gen\"ugt ein blo{\ss}es Aufschreiben von $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}})=\zero$ jedoch nicht: Startwerte verletzen versteckte Ableitungsbindungen, ein zweideutiger Wurzelast kippt auf die unphysikalische Seite, eine unstabilisierte Index-1-Reduktion driftet bei groben Schritten merklich ab, und selbst eine korrekte Projektion zerst\"ort ohne Geschwindigkeits- und Phasenkontrolle die Energiebilanz. \textbf{Wie implementiert man einen DAE-Residualsolver nach dem IDAS-Vertrag, wie berechnet man konsistente Anfangswerte mit ged\"ampftem Newton-Verfahren und wann ersetzt eine Baumgarte-Stabilisierung oder das symplektische \texttt{RATTLE}-Verfahren die Indexreduktion?}
 \end{leitfrage}
