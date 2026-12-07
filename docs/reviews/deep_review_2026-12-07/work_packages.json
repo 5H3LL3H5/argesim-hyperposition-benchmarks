@@ -1,0 +1,888 @@
+[
+  {
+    "id": "WP01",
+    "title": "Grundlagen, Referenzrechnungen und Beweisreichweite",
+    "candidate_existing_issues": [
+      124,
+      128
+    ],
+    "scope": "I.1\u2013I.4; I.5; Anhang C",
+    "target": "Fehlerschranke, wahrer Fehler, numerische Referenz und Modellabweichung trennen; Klassifikation skalenbewusst und Beweisannahmen vollst\u00e4ndig formulieren.",
+    "minimum_technical_acceptance": "80-stellige Ausl\u00f6schungsreferenz, Trapezbudget, Zeitskalierungsprobe und nach au\u00dfen gerundeter Airy-Einschluss; algebraische Textkontrolle statt Vollsuite.",
+    "didactic_acceptance": "Abk\u00fchlung/Pendel und eine konkret ausgerechnete Quadratur: zuerst Zielgr\u00f6\u00dfe und Einheiten, dann Modellannahmen, Herleitung, Gr\u00f6\u00dfenordnung, Rechnung und Aussagegrenze.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandI:R01",
+      "BandI:R03",
+      "BandI:R06",
+      "BandI:R08",
+      "Fig:FIG-17"
+    ],
+    "related_finding_keys": [
+      "Fig:FIG-14"
+    ],
+    "supplemental_sections": [
+      "SUP-BI-INTRO",
+      "SUP-BI-POLE"
+    ],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP02",
+    "title": "Explizite ODE-Solver, Adaptivit\u00e4t, FSAL und Dense Output",
+    "candidate_existing_issues": [
+      124,
+      125,
+      128
+    ],
+    "scope": "I.5\u2013I.6; I.10; II.1\u2013II.2; A/E",
+    "target": "Lehrcode und Integratorvertrag deckungsgleich machen; Zeitfortschritt, Dimension, Endlichkeit, Budget und h_min behandeln; FSAL- und Interpolationsvoraussetzungen explizit nennen.",
+    "minimum_technical_acceptance": "Begrenzte Heun-Gegenf\u00e4lle, ein h_min-Fehlversuch, FSAL-Z\u00e4hlung und t^4-Hermite-Gegenprobe; lokale Toleranz mit einer kontrollierten globalen Zielgr\u00f6\u00dfe vergleichen.",
+    "didactic_acceptance": "Ein vollst\u00e4ndiger Heun-/RK-Schritt am selben Modell, anschlie\u00dfend Annahme/Ablehnung und ein Zwischenwert; jede Stufe, jede gespeicherte Gr\u00f6\u00dfe und jede Fehlergr\u00f6\u00dfe erkl\u00e4ren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandI:R02",
+      "BandI:D08",
+      "BandII:B2-01",
+      "BandII:B2-03",
+      "BandII:B2-04",
+      "AppA:A-01",
+      "AppE:E-03"
+    ],
+    "related_finding_keys": [
+      "Fig:FIG-14"
+    ],
+    "supplemental_sections": [
+      "SUP-BI-DENSE"
+    ],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP03",
+    "title": "Implizite Verfahren, Newton und lineare L\u00f6ser",
+    "candidate_existing_issues": [
+      124,
+      125,
+      128
+    ],
+    "scope": "I.7; II.3; A; betroffene Figuren",
+    "target": "Volles und vereinfachtes Newton, Zeitadaptivit\u00e4t und Newton-D\u00e4mpfung trennen; Pivot-/Residual-/Konvergenzvertr\u00e4ge vervollst\u00e4ndigen und C19R-Struktur korrekt beschriften.",
+    "minimum_technical_acceptance": "Newton 19/729 und lineare Konvergenz kontrollieren; invertierbare Nullpivotmatrix; GMRES-m=1-Residual; 176 Eintr\u00e4ge auf sechs Diagonalen; betroffene kleine L\u00f6serpfade.",
+    "didactic_acceptance": "Vom skalaren Residuum \u00fcber eine vollst\u00e4ndig ausgerechnete Newton-Iteration zur Blockmatrix; Jacobian, Einheiten, Faktorisierung, Abbruch und R\u00fcckgabe jeweils motivieren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandI:D01",
+      "BandI:D02",
+      "BandI:D03",
+      "BandII:B2-05",
+      "BandII:B2-06",
+      "BandII:B2-07",
+      "BandII:B2-08",
+      "Fig:FIG-04"
+    ],
+    "related_finding_keys": [
+      "AppA:A-09",
+      "AppA:A-10"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP04",
+    "title": "DAE, konsistente Initialisierung, RATTLE und Energie",
+    "candidate_existing_issues": [
+      124,
+      125,
+      126,
+      128
+    ],
+    "scope": "I.2/I.8; II.4; III.2; A/C/E",
+    "target": "Darstellung und reduzierbare DAE unterscheiden; Nichtkonvergenz nicht als Unl\u00f6sbarkeit diagnostizieren; Startkonsistenz, Hamiltonstruktur, Bindungsfehler, Phase und Energie getrennt behandeln.",
+    "minimum_technical_acceptance": "RC-Elimination; nichtsingul\u00e4res Index-3-BE-Beispiel; IC-Line-Search mit existierender L\u00f6sung; RATTLE-Startvertrag und konservativer R\u00fcckw\u00e4rtsschritt; Symmetrie/Symplektizit\u00e4t getrennt nachweisen.",
+    "didactic_acceptance": "Kartesisches Pendel Schritt f\u00fcr Schritt: Gleichungen, Einheiten, Lage-/Geschwindigkeitsbindung, konsistenter Start, Projektion, Energie- und Phaseninterpretation; ged\u00e4mpften Stiftkontakt als eigene Modellvariante.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandI:R05",
+      "BandI:D04",
+      "BandI:D05",
+      "BandII:B2-09",
+      "BandII:B2-10",
+      "BandIII:B3R-23",
+      "AppA:A-04",
+      "AppA:A-05",
+      "AppD:D-03"
+    ],
+    "related_finding_keys": [
+      "AppB:B-07",
+      "AppE:E-02",
+      "AppE:E-07",
+      "Fig:FIG-03",
+      "Fig:FIG-12",
+      "Fig:FIG-13"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP05",
+    "title": "Hybride Ereignisse, Wurzeln, Kontakte und C12",
+    "candidate_existing_issues": [
+      124,
+      125,
+      126,
+      128
+    ],
+    "scope": "I.3/I.9; II.5; III.2; E",
+    "target": "Isolierung und Lokalisierung, Crossing und Kontakt, Astverlust und Moduswechsel trennen; Zeitklammer/Diagnose durchreichen; simultane Resets und absolute Termine explizit definieren.",
+    "minimum_technical_acceptance": "ULP-Nachbarintervall; \u00e4quivalente Guardformen; C1-Rest; gerichtete und tangentiale Nullstelle; zwei simultane Guards; unabh\u00e4ngige C12-Kollisionen und langsamer Sto\u00df mit begrenztem Horizont.",
+    "didactic_acceptance": "Ballflug und zwei Kugelpaare als Zeichnung und Ereignistabelle; vor jedem Reset Zeit, Modus, Guardrichtung, Priorit\u00e4t und Zustands\u00e4nderung ausrechnen; Grenzf\u00e4lle als eigene Beispiele.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandI:R04",
+      "BandI:D06",
+      "BandI:D07",
+      "BandII:B2-11",
+      "BandII:B2-12",
+      "BandII:B2-13",
+      "BandIII:B3R-06",
+      "BandIII:B3R-07",
+      "BandIII:B3R-08",
+      "BandIII:B3R-09",
+      "AppE:E-04"
+    ],
+    "related_finding_keys": [],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP06",
+    "title": "DEVS/PDES: Gleichzeitigkeit, Kausalit\u00e4t und Fortschritt",
+    "candidate_existing_issues": [
+      125,
+      126,
+      128,
+      134
+    ],
+    "scope": "II.6/II.10; III.3/III.6; A/E; Mikrozeitbilder",
+    "target": "Queue, Parallel-DEVS-Koordinator und Ressourcenprotokoll getrennt spezifizieren; Collect-before-transition, gleiche Zeitpaare und Makrofortschritt vertraglich festlegen; Parit\u00e4t nicht aus Teilpr\u00fcfsummen folgern.",
+    "minimum_technical_acceptance": "Gleichzeitige Sender mit Beobachter; CMB-Ring mit (0,1)-Lookahead und festem Nachrichtenbudget; vollst\u00e4ndiger Trace/Endzustand; R\u00fcckrollfall im tats\u00e4chlich gemeinten Pfad, falls dieser weiter beansprucht wird.",
+    "didactic_acceptance": "Zeitlinien und Mikroereignistabelle mit 'vorher/nachher'; zeigen, welche Zust\u00e4nde ein Beobachter sieht. Warum Priorit\u00e4t Determinismus und eine Ressourcenregel Deadlockfreiheit betrifft, getrennt herleiten.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandII:B2-14",
+      "BandII:N04",
+      "BandII:N05",
+      "BandIII:B3R-10",
+      "BandIII:B3R-11",
+      "AppA:A-07",
+      "Fig:FIG-15"
+    ],
+    "related_finding_keys": [
+      "AppE:E-04",
+      "Fig:FIG-14"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP07",
+    "title": "Ereigniskalender, Zeitstempel und Kostenaufgaben",
+    "candidate_existing_issues": [
+      125,
+      128
+    ],
+    "scope": "II.9; III.3; E",
+    "target": "Ladder-Nullspannweite, exakte Gro\u00dfzeiten, Kompaktifizierungsablauf, Epoche/Umlauf und vollst\u00e4ndige Operationskosten konsistent darstellen.",
+    "minimum_technical_acceptance": "40 gleiche Zeitstempel; 10**400 als zul\u00e4ssiger/explizit abgelehnter Zeitwert; peek-bereinigte und gehaltene-Handle-Folge; sieben Heapoperationen bei u6 vollst\u00e4ndig aufz\u00e4hlen.",
+    "didactic_acceptance": "Denselben kleinen Ereignissatz durch Heap, Bucket und Ladder verfolgen; logischer Zustand, physische Slots und veraltete Eintr\u00e4ge nebeneinander tabellieren; erst danach asymptotische Kosten.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandII:N06",
+      "BandII:N07",
+      "BandII:N12",
+      "BandII:N13"
+    ],
+    "related_finding_keys": [
+      "AppE:E-02",
+      "AppE:E-04",
+      "AppE:E-05",
+      "AppE:E-07"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP08",
+    "title": "QSS-Familie: lokale Zeitbasen, Defekte und LIQSS-BDF",
+    "candidate_existing_issues": [
+      125,
+      128
+    ],
+    "scope": "II.7\u2013II.8; A/E; QSS-Figuren",
+    "target": "Eigene RHS nach Quantisierung aktualisieren; Ursprung je Komponente f\u00fchren; Defektskalierung f\u00fcr globale Ordnung nennen; Newton-Endpr\u00fcfung und fehlgeschlagene RHS-Arbeit z\u00e4hlen; Band-/Periodenmodelle angleichen.",
+    "minimum_technical_acceptance": "QSS1 n\u00e4chster Termin 0.211111\u2026; zwei entkoppelte lokale Zeitbasen; r=1-Gegenbeispiel; Newtonbudget 1 versus 2; 17 statt 14 gez\u00e4hlte RHS; rationale Doppelwurzelprobe; \u03b1=0.05 gegen Archiv.",
+    "didactic_acceptance": "Vom skalaren x/q-Diagramm \u00fcber ein vollst\u00e4ndig berechnetes Ereignis zur Kopplung zweier Zust\u00e4nde; lokale Zeit s, globale Zeit t und Ursprung t_i sichtbar lassen. Jede h\u00f6here Ordnung aus der vorigen motivieren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandII:B01",
+      "BandII:B02",
+      "BandII:N01",
+      "BandII:N02",
+      "BandII:N03",
+      "BandII:N08",
+      "BandII:N09",
+      "BandII:N10",
+      "BandII:N11"
+    ],
+    "related_finding_keys": [
+      "AppE:E-02",
+      "AppE:E-07",
+      "Fig:FIG-14"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P1",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP09",
+    "title": "Benchmarkkatalog, physikalische Modelle und CLI",
+    "candidate_existing_issues": [
+      134,
+      124,
+      126,
+      131
+    ],
+    "scope": "I.1\u2013I.2; III.2\u2013III.3; Anhang B/E; Modellgrafiken",
+    "target": "24 Modellbl\u00e4tter mit tats\u00e4chlichen Zust\u00e4nden, Einheiten, Parametern, Beobachtungen und Aufrufen abgleichen; C01 als Defektmodell; CP1/CP2/C15-Konventionen und C03/C09/C11/C17-Geltungsbereiche pr\u00e4zisieren.",
+    "minimum_technical_acceptance": "Drei fehlende CLI-Argumentmengen anhand Signatur und begrenztem Aufruf; CP1/CP2-IVP-Parameter; C15-RHS-Differenz; C01-Bilanz; Standard- und Lehrvarianten mit Quellenverweis gegeneinander pr\u00fcfen.",
+    "didactic_acceptance": "Jedes Blatt erkl\u00e4rt Ph\u00e4nomen \u2192 Skizze \u2192 Zust\u00e4nde/Einheiten \u2192 Bilanz/Gleichung \u2192 Parameter/Start/Rand \u2192 messbare Zielgr\u00f6\u00dfe \u2192 Teilaufgabe und Aufruf. Kompakte \u00dcbersicht nicht als vollst\u00e4ndige Spezifikation ausgeben.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandI:R07",
+      "BandIII:B3R-04",
+      "BandIII:B3R-05",
+      "BandIII:B3R-22",
+      "BandIII:B3R-24",
+      "AppB:B-01",
+      "AppB:B-02",
+      "AppB:B-03",
+      "AppB:B-04",
+      "AppB:B-05",
+      "AppB:B-06",
+      "AppB:B-07",
+      "AppB:B-08",
+      "AppB:B-10",
+      "AppE:E-01",
+      "Fig:FIG-03",
+      "Fig:FIG-13"
+    ],
+    "related_finding_keys": [
+      "BandIII:B3R-03",
+      "BandIII:B3R-23",
+      "BandIII:B3R-25",
+      "AppE:E-03"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP10",
+    "title": "C19R, TVD, Green-Referenz und Peaceman",
+    "candidate_existing_issues": [
+      126,
+      131,
+      134
+    ],
+    "scope": "I.10; III.4; A/B/E; C19R-Figuren",
+    "target": "Skalenfesten Limiter und vollst\u00e4ndige TVD-Bedingungen beschreiben; Quadraturgenauigkeit pr\u00fcfen; Druckbrunnenmodell von Konzentrationssensor trennen; Vorzeichen und Quellverbreiterung korrekt interpretieren.",
+    "minimum_technical_acceptance": "Minmod-Maximum-/TV-Gegenfall bei 1e-15; Green-Quelln\u00e4he mit kontrollierter Referenz; ln4/ln8=2/3; Zellfl\u00e4che/Rate; Archivwerte 44134.39 und 42943.91 als positive Gr\u00f6\u00dfen plus Differenz.",
+    "didactic_acceptance": "Zellmittel, Punktwert, Quellintegral und Sensorfl\u00e4che zeichnen; Bilanz \u00fcber ein Kontrollvolumen herleiten, dann eine vollst\u00e4ndig gerechnete Vergleichsgr\u00f6\u00dfe; physikalische Bedeutung des Fehlerzeichens erkl\u00e4ren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3R-12",
+      "BandIII:B3R-13",
+      "BandIII:B3R-14",
+      "BandIII:B3R-15",
+      "BandIII:B3R-16",
+      "AppA:A-06",
+      "AppB:B-09",
+      "Fig:FIG-11"
+    ],
+    "related_finding_keys": [
+      "BandIII:B3R-25",
+      "AppE:E-01"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP11",
+    "title": "LBM/CP2: Wandgeometrie, Bilanz und Referenzf\u00e4lle",
+    "candidate_existing_issues": [
+      125,
+      126,
+      131
+    ],
+    "scope": "II.11; III.5; E; Couette/CP2-Bilder",
+    "target": "Kollision und Randstreaming bilanziell trennen; HWBB-L\u00e4nge und s\u00e4mtliche dimensionslosen Gr\u00f6\u00dfen synchronisieren; Kavit\u00e4t und Couette nicht als gleiche Randwertaufgabe behandeln; Fehlerursachen bedingt formulieren.",
+    "minimum_technical_acceptance": "D2Q9-Momente und phasenweise Masse; N versus N\u22121 in Re/\u03c4/t*; Couette-Randbedingungen oder ehrliche Gegen\u00fcberstellung; keine volle CFD-Kampagne f\u00fcr blo\u00dfe Erkl\u00e4rungskorrektur verlangen.",
+    "didactic_acceptance": "D2Q9-Populationen am Wandknoten zeigen; zuerst Massen-/Impulssummen, dann Kollision, Streaming und fehlende Randlinks ausrechnen. Die zugeh\u00f6rigen physikalischen Wandpositionen in derselben Zeichnung markieren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandII:N14",
+      "BandIII:B3R-17",
+      "BandIII:B3R-18",
+      "Fig:FIG-07",
+      "Fig:FIG-08"
+    ],
+    "related_finding_keys": [
+      "AppE:E-02",
+      "AppE:E-03",
+      "AppE:E-07",
+      "Fig:FIG-06",
+      "Fig:FIG-09"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP12",
+    "title": "Messmethodik, Leistungsmodelle und Vergleichsprofile",
+    "candidate_existing_issues": [
+      125,
+      126,
+      131
+    ],
+    "scope": "II.1/II.12; III.1/III.6/III.8\u2013III.9; D/E; Ergebnisbilder",
+    "target": "Optimierte reale Arbeit messen; Vergleichsmenge korrekt filtern; Batchdurchsatz/Latenz, Gesamt-/Worker-Durchsatz, gemessene Zahl/Kausalhypothese und uniforme/heterogene Ereigniskosten trennen.",
+    "minimum_technical_acceptance": "Optimierten RHS-Code kontrollieren; fremder L\u00f6ser darf Dolan\u2013Mor\u00e9-Minimum nicht \u00e4ndern; Kosten-Gegenmodelle; exakte Haloenumeration; Warmup/Rohzeiten/Median und tats\u00e4chliche Threadkontrolle nur bei weiter behaupteter Leistung.",
+    "didactic_acceptance": "Ein identischer Mini-Datensatz von Rohzeiten \u00fcber Median, Speedup und Profil f\u00fchren; jede Achse und Normierung erkl\u00e4ren. Zwei Ursachenmodelle mit derselben Kennzahl zeigen, bevor kausale Aussagen eingef\u00fchrt werden.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandII:B2-02",
+      "BandII:N15",
+      "BandII:N16",
+      "BandII:N17",
+      "BandIII:B3R-01",
+      "BandIII:B3R-02",
+      "BandIII:B3R-19",
+      "BandIII:B3R-20",
+      "BandIII:B3R-21",
+      "BandIII:B3A-08",
+      "AppE:E-05",
+      "Fig:FIG-06",
+      "Fig:FIG-09"
+    ],
+    "related_finding_keys": [
+      "BandIII:B3R-25",
+      "AppE:E-02",
+      "AppE:E-07",
+      "Fig:FIG-14"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP13",
+    "title": "Neural Operators: Einf\u00fchrung, Diskretisierung und Prototypen",
+    "candidate_existing_issues": [
+      127,
+      126,
+      124
+    ],
+    "scope": "I.10; III.7\u2013III.8; A/D/E; NO-Atlas",
+    "target": "Funktionenraumabbildung, Abtastung und diskrete Netzrealisation trennen; interne Aliasfehler/Randparit\u00e4t/Modenaufl\u00f6sung erkl\u00e4ren; lokalen Prototyp, Training und zitierte Architektur eindeutig zuordnen.",
+    "minimum_technical_acceptance": "cos(3x)\u2192Quadrat auf 8/16 Knoten; komplexer Multiplikator zerst\u00f6rt Parit\u00e4t; DST-I T=0/Gramrang auf H=3 versus H=5; eindeutige Moden; C18-Sensitivit\u00e4ten und tats\u00e4chliche Trainingsparameter abgleichen.",
+    "didactic_acceptance": "Ein Anfangsfeld und sein L\u00f6sungsfeld als durchgehendes Beispiel; diskrete Daten, Fourierkoeffizienten, gelernte Transformation und R\u00fccktransformation vollst\u00e4ndig durchrechnen. Erst danach FNO/GNO/SFNO-Varianten vergleichen; keine taxonomische Vollst\u00e4ndigkeit behaupten.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3R-26",
+      "BandIII:B3A-04",
+      "BandIII:B3A-05",
+      "BandIII:B3A-06",
+      "BandIII:B3A-07",
+      "BandIII:B3A-09",
+      "BandIII:B3A-10",
+      "BandIII:B3A-22",
+      "AppA:A-03",
+      "AppD:D-02",
+      "Fig:FIG-05",
+      "Fig:FIG-10"
+    ],
+    "related_finding_keys": [
+      "AppE:E-06",
+      "Fig:FIG-06",
+      "Fig:FIG-09"
+    ],
+    "supplemental_sections": [
+      "SUP-BI-NO"
+    ],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP14",
+    "title": "UQ, OOD, Hybridregeln und Fehlerzertifikate",
+    "candidate_existing_issues": [
+      126,
+      127,
+      132
+    ],
+    "scope": "III.9/III.12; A/D/E; UQ-/Methodenbilder",
+    "target": "Heuristik, marginale statistische Abdeckung und deterministisches Zertifikat getrennt definieren; tats\u00e4chlichen Klassenumfang offenlegen; NaN/Inf pr\u00fcfen; gemeinsame OOD-Probe und Austauschbarkeit korrekt begr\u00fcnden.",
+    "minimum_technical_acceptance": "Codepfad f\u00fcr Projektion/Zertifikat; NaN-Gewicht und richtungsabh\u00e4ngige Spektralprobe; 136 IID-Felder mit Split 75/19/19/23; Beta-Binomial-Kontrolle; affine Masseprojektion (\u22121,2); gleiche Probe f\u00fcr Fehler/Gewicht/R\u00fcckfall.",
+    "didactic_acceptance": "Zuerst ein konkretes fehlerhaftes Ersatzmodell und eine Zielgr\u00f6\u00dfe; danach getrennt Residuum, Unsicherheitsintervall und Eingangsmonitor entwickeln. Am kleinen Beispiel zeigen, welche Garantie jede Stufe gibt und was bei fehlender Voraussetzung geschieht.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3A-01",
+      "BandIII:B3A-02",
+      "BandIII:B3A-03",
+      "BandIII:B3A-11",
+      "BandIII:B3A-20",
+      "AppA:A-02",
+      "AppA:A-08",
+      "AppD:D-01",
+      "AppE:E-06",
+      "Fig:FIG-12"
+    ],
+    "related_finding_keys": [
+      "Fig:FIG-06",
+      "Fig:FIG-09"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P1",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP15",
+    "title": "LQR, Beobachtbarkeit, KF/EKF und POD",
+    "candidate_existing_issues": [
+      126
+    ],
+    "scope": "III.10; A/E",
+    "target": "Stabilisierbarkeit von Steuerbarkeit unterscheiden; robuste Diagnostik mit expliziter Skalierung; Kovarianzvalidierung umsetzen/beschreiben; Singul\u00e4rwerte von Rangfehlern trennen.",
+    "minimum_technical_acceptance": "Stabiler unsteuerbarer LQR-Modus; 18-Zustands-PBH/Kalman-Gegenfall; ung\u00fcltiges Q=\u22122 ablehnen und g\u00fcltige Joseph-Schritte erhalten; Volterra-Singularwerte und Restsummenexponent analytisch pr\u00fcfen.",
+    "didactic_acceptance": "Zweizustandsbeispiel vom Modell zur Messung, Rangfrage, Beobachter und Kovarianzrechnung; f\u00fcr POD zwei Snapshots ausrechnen und anschlie\u00dfend die wandernde Front als Grenze linearer Reduktion erkl\u00e4ren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3A-12",
+      "BandIII:B3A-13",
+      "BandIII:B3A-14",
+      "BandIII:B3A-15"
+    ],
+    "related_finding_keys": [
+      "AppA:A-09",
+      "AppA:A-10"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP16",
+    "title": "MPC: Optimalit\u00e4t, harte Grenzen, Targets und R\u00fcckfall",
+    "candidate_existing_issues": [
+      126,
+      132
+    ],
+    "scope": "III.11; E",
+    "target": "QP-Konvergenz/Feasibilit\u00e4t berichten; harte Grenzen nicht still lockern; station\u00e4res Target beschr\u00e4nkt berechnen; NaN-Fallback und Offset-free-Voraussetzungen in Aufgabe/Code identisch f\u00fchren.",
+    "minimum_technical_acceptance": "N=1-QP mit Optimum 0.5; unzul\u00e4ssiger Ratenhorizont (0.6,1.0); geklipptes Target mit Residuum 4; NaN-Rollout \u00fcber drei Takte; g\u00fcltiges Buchbeispiel als positive Kontrolle.",
+    "didactic_acceptance": "Ein kurzer Horizont vollst\u00e4ndig als QP aufstellen: Zustandsvorhersage, Kosten, Box-/Ratenintervalle, zul\u00e4ssige Menge, L\u00f6sung und erster Stellwert. Unerreichbares Target und fehlende Beobachtung ausdr\u00fccklich als eigene F\u00e4lle erkl\u00e4ren.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3A-16",
+      "BandIII:B3A-17",
+      "BandIII:B3A-18",
+      "BandIII:B3A-19",
+      "BandIII:B3A-21"
+    ],
+    "related_finding_keys": [
+      "AppE:E-06"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP17",
+    "title": "Bibliografie und externe Quellenidentit\u00e4t",
+    "candidate_existing_issues": [
+      123,
+      131
+    ],
+    "scope": "bib_core/bib_band2/bib_band3; D/F; alle Zitierstellen",
+    "target": "Zehn belegte Metadatenkorrekturen, f\u00fcnf Titelpr\u00e4zisierungen und datierte Webquellen einpflegen; finale Version/Onlinejahr trennen; offene Prim\u00e4rzugriffe sichtbar lassen.",
+    "minimum_technical_acceptance": "Betroffene DOI/Titel/Autoren/Jahr gegen die bereits dokumentierte Prim\u00e4rquelle; danach 112 eindeutige Schl\u00fcssel und Zitataufl\u00f6sung pr\u00fcfen; keine komplette erneute Paperbegutachtung n\u00f6tig.",
+    "didactic_acceptance": "Literaturstatus und Beitrag zur konkreten Erkl\u00e4rung benennen. Originalmethode, eigene Vereinfachung und eigene Rechnung sprachlich markieren; gut auffindbare Definitionen und direkte Prim\u00e4rlinks bereitstellen.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "issue_scope_note": "F\u00fchrend zun\u00e4chst #123. #131 liefert Quellen-/Abbildungstransfer zu und ist kein bestehender allgemeiner Bibliografieauftrag. Ein sp\u00e4teres eigenes Unterissue 'Bibliografie: Quellenidentit\u00e4t und Zitataussagen' ist nur bei eigener Zust\u00e4ndigkeit/Abnahme sinnvoll; jetzt wird keines erstellt.",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "AppF:F-03",
+      "Bib:BIB-01",
+      "Bib:BIB-02",
+      "Bib:BIB-03",
+      "Bib:BIB-04",
+      "Bib:BIB-05",
+      "Bib:BIB-06",
+      "Bib:BIB-07",
+      "Bib:BIB-08",
+      "Bib:BIB-09",
+      "Bib:BIB-10",
+      "Bib:BIB-11",
+      "Bib:BIB-12"
+    ],
+    "related_finding_keys": [],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP18",
+    "title": "Evidenz, Qualit\u00e4tstore und Rechenstand",
+    "candidate_existing_issues": [
+      132,
+      131
+    ],
+    "scope": "III.1/III.12; F; Manifeste und Messregister",
+    "target": "Gate6 nur den ausgef\u00fchrten Inhalt zuschreiben; Messumgebung pro Kampagne angeben; Threadzahl/Affinit\u00e4t und Hash/Signatur trennen; Archivsummen und gepr\u00fcfte Statusregister exakt binden.",
+    "minimum_technical_acceptance": "Gate-Recorder mit/ohne run_extended; 117 Registereintr\u00e4ge; 252817273 Byte Manifestsumme; konkrete environment-Metadaten gegen die Behauptung; aktuelle Commitbindung separat durch Root pr\u00fcfen.",
+    "didactic_acceptance": "Eine Ergebniszeile bis zu Modell, Konfiguration, Rohdaten, Auswertung und Umgebung zur\u00fcckverfolgen. An einem begrenzten Gate erkl\u00e4ren, was PASS, SKIPPED und nicht gepr\u00fcfter Umfang jeweils aussagen.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3R-03",
+      "AppF:F-01",
+      "AppF:F-02",
+      "AppF:F-04",
+      "AppF:F-05"
+    ],
+    "related_finding_keys": [
+      "BandIII:B3R-26",
+      "AppE:E-02",
+      "AppE:E-07"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP19",
+    "title": "Abbildungen, Captions und abschlie\u00dfender PDF-Satz",
+    "candidate_existing_issues": [
+      124,
+      125,
+      126,
+      138,
+      132,
+      131
+    ],
+    "scope": "alle B\u00e4nde; 101 aktive Assets; v12-Inlinebild",
+    "target": "Inhaltskorrekturen beim jeweiligen fachlichen Paket erledigen; gemeinsame Figurenversion, Caption, Satzbreite und Quellenstand abschlie\u00dfend synchronisieren; neue Einstiege tats\u00e4chlich ausliefern.",
+    "minimum_technical_acceptance": "Betroffene Grafikwerte gegen jeweiligen Fachnachweis; Caption/Asset-Registry; finaler Commit im PDF-Manifest; alle ge\u00e4nderten Seiten visuell und tragende Labels bei finaler Satzbreite lesbar; kein Neubau jetzt.",
+    "didactic_acceptance": "Jede Grafik hat eine Leitfrage, erkl\u00e4rte Achsen/Einheiten, eindeutige Parameter und eine Caption mit Befund/Grenze. Dichte Panels d\u00fcrfen mehr Seiten erhalten; Lesbarkeit wird nicht durch Wegk\u00fcrzen der Erkl\u00e4rung erkauft.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "issue_scope_note": "Text und Captions geh\u00f6ren den jeweiligen Kapitelautoren unter #124/#125/#126. #138 bearbeitet ausschlie\u00dflich seine reservierten Registerpfade; #132 \u00fcbernimmt die unabh\u00e4ngige PDF-Abnahme. #131 liefert Quellen-/Abbildungsnachweise. Daraus entsteht kein pauschaler gemeinsamer Edit-Auftrag an #138.",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "Fig:FIG-01",
+      "Fig:FIG-02",
+      "Fig:FIG-16"
+    ],
+    "related_finding_keys": [
+      "AppA:A-09",
+      "AppA:A-10",
+      "Fig:FIG-17"
+    ],
+    "supplemental_sections": [],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  },
+  {
+    "id": "WP20",
+    "title": "Notation, Aufgabenpr\u00e4missen, Querverweise und Sprache",
+    "candidate_existing_issues": [
+      133,
+      128,
+      124,
+      125,
+      126
+    ],
+    "scope": "alle Kapitel; A/C/E; Migrations\u00fcbersicht",
+    "target": "Begriffe und Einheiten vereinheitlichen; Aufgaben und L\u00f6sungen auf dieselben Annahmen beziehen; Querverweise/Labels aufl\u00f6sen; weiterf\u00fchrende Aussagen ohne unbelegte Absolutheitsw\u00f6rter erkl\u00e4ren.",
+    "minimum_technical_acceptance": "142 eindeutige Aufgaben-/L\u00f6sungszuordnungen erhalten; betroffene Einheiten/Annahmen unabh\u00e4ngig lesen; 683 Migrationstargets nach Typ korrekt aufl\u00f6sen; nur konkret ge\u00e4nderte Rechnungen nachrechnen.",
+    "didactic_acceptance": "Papula-orientierte Lehrhaltung als anschauliche, ausf\u00fchrliche Ingenieurmathematik: Leser von bekannten Gr\u00f6\u00dfen zu jedem Rechenschritt f\u00fchren; Symbole bei Einf\u00fchrung erkl\u00e4ren; Ergebnis interpretieren; passende abgestufte \u00dcbungen. Keine k\u00fcnstliche Seiten- oder Absatzk\u00fcrzung.",
+    "planning_status": "CHECKLIST_PROPOSAL_ONLY",
+    "current_implementation_status": "NOT_REVALIDATED_ON_CURRENT_HEAD",
+    "common_didactic_acceptance": "Orientierung an Papulas 'Mathematik f\u00fcr Ingenieure und Naturwissenschaftler': technische Motivation, behutsame Einf\u00fchrung aller Begriffe und Voraussetzungen, vollst\u00e4ndige Rechenwege, erkl\u00e4rende Bilder, kommentierte L\u00f6sungen zur Selbstkontrolle sowie gen\u00fcgend Raum auch f\u00fcr schwierige Methoden. Dies gilt f\u00fcr alle drei B\u00e4nde einschlie\u00dflich \u00dcbungen, L\u00f6sungen, Beispielen, Codeerl\u00e4uterungen und Captions, nicht nur f\u00fcr die Einleitung. Keine k\u00fcnstliche Seiten-, Kapitel- oder Absatzbegrenzung.",
+    "primary_finding_keys": [
+      "BandIII:B3R-25",
+      "AppA:A-09",
+      "AppA:A-10",
+      "AppB:B-11",
+      "AppB:B-12",
+      "AppC:C-01",
+      "AppD:D-04",
+      "AppE:E-02",
+      "AppE:E-07",
+      "Fig:FIG-14"
+    ],
+    "related_finding_keys": [],
+    "supplemental_sections": [
+      "SUP-BI-EDITORIAL",
+      "SUP-BII-EDITORIAL1",
+      "SUP-BII-EDITORIAL2",
+      "SUP-BIII-EDITORIAL",
+      "SUP-APPC-DIDACTIC"
+    ],
+    "original_highest_priority": "P2",
+    "execution_mode": "PLAN_ONLY_NO_CHANGES",
+    "issue_policy": "Bestehendes f\u00fchrendes Issue erg\u00e4nzen; Unterpunkte zun\u00e4chst Checkliste. Eigenes Unterissue nur bei abweichender Zust\u00e4ndigkeit/Abnahme oder blockierter Abh\u00e4ngigkeit.",
+    "didactic_common_requirements": [
+      "Voraussetzungen, Zielgruppe, bekannte Gr\u00f6\u00dfen und Einheiten nennen.",
+      "Anschauliches Ph\u00e4nomen beziehungsweise eine konkrete technische Frage zuerst erkl\u00e4ren.",
+      "Herleitung mit allen f\u00fcr Bachelor-Leser notwendigen Zwischenschritten und begr\u00fcndeten \u00dcberg\u00e4ngen ausf\u00fchren.",
+      "Mindestens ein vollst\u00e4ndig durchgerechnetes passendes Beispiel einschlie\u00dflich Zahlen, Einheiten und Plausibilit\u00e4tskontrolle.",
+      "Ergebnis, G\u00fcltigkeitsbereich, typische Fehlinterpretation und aussagekr\u00e4ftigen Grenzfall besprechen.",
+      "Aufgaben, L\u00f6sungen, Algorithmen, Code, Abbildungen und Captions verwenden denselben Modell- und Parametervertrag.",
+      "So viel Raum wie zum Verst\u00e4ndnis n\u00f6tig; keine k\u00fcnstliche Kapitel-, Absatz- oder Seitenobergrenze."
+    ]
+  }
+]
