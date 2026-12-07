@@ -22,7 +22,7 @@
   "cloud_pdf_and_lettahead_readiness": {
     "ready": false,
     "blocking_reasons": [
-      "S2-TRUE-TIE-01 was reproduced at b47c10c; the integrated root-resolution correction awaits an exact-revision independent retest.",
+      "The independent review of e03c54e verified S2-TRUE-TIE-01 and the near-distinct control. The rest of the source gate remains qualified until the excluded C10 test is checked separately.",
       "Final independent review and a successful immutable Band II build and direct page audit are still pending."
     ]
   },
@@ -50,7 +50,7 @@
     {
       "id": "S2",
       "severity": "Fatal Functional Bug",
-      "status": "true_tie_correction_integrated; independent_retest_pending",
+      "status": "true_tie_correction_independently_retested_at_e03c54e",
       "follow_up": "Isolate band-contact roots to floating-point resolution without widening the coalescence gate. Covers the exact LIQSS2 tie, a near-distinct control and the unchanged fast false-coalescence test.",
       "independent_finding": "S2-TRUE-TIE-01: LIQSS2 first contacts of two different polynomials are both at t=1; split samples 0.9999999999997045 and 0.9999999999999997 observed on b47c10c. Board #107 comment 7464608608.",
       "commit_sha": "637f142d4d207a2aae624abac1d563472cbef04d",
@@ -79,7 +79,8 @@
       ],
       "root_cause": "Time-only coalescing abs(crossing - elapsed) <= tolerance * max(1.0, abs(time), abs(elapsed)) lacked spatial boundary and relative-horizon checks, falsely firing unrelated components on fast timescales (elapsed < 1e-12) and breaking decoupled-component invariance.",
       "fix_summary": "Added spatial band-proximity helper _same_boundary_hit / _same_poly_boundary_hit (matching qss1/cqss1/bqss1) and relative-horizon helper _same_relative_time_hit for scheduled/direction-change events across qss2, _qss_high_order, _liqss_family, _generalised_liqss_family, and _advance_qss_partition.",
-      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s2_fast_decoupled_components_do_not_falsely_coalesce"
+      "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s2_fast_decoupled_components_do_not_falsely_coalesce",
+      "follow_up_regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s2_liqss2_distinct_polynomials_share_first_contact"
     },
     {
       "id": "S3",
@@ -159,6 +160,7 @@
       "root_cause": "Fixed-quantum qss1, qss2 (fixed and relative), qss3, qss4, liqss*, and liqss_bdf lacked repeated zero-time clock-stall guards when a component's step is smaller than ulp(t)/2, spinning until max_events instead of raising a clock-advance error.",
       "fix_summary": "Added per-timestamp zero_time_due tracking raising IntegrationError('... quantum cannot advance the clock') if any component fires twice without advancing float64 time (preserving valid single-pass microsteps between distinct components).",
       "regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4b_clock_stall_raises_explicit_error_before_max_events",
+      "follow_up_regression_test": "tests/test_qss_audit_regressions.py::QssAuditRegressionTests::test_s4b_qss2_clock_stall_with_active_relative_quantum",
       "follow_up": "Relative-quantum stall regression verifies the projection with relative quantum 0.25 above fixed floor 0.1."
     },
     {
@@ -186,7 +188,7 @@
       "file": "book/canonical/appendices/appE_band2_loesungen.tex",
       "lines": "163-207",
       "label": "sol:II_8_4",
-      "summary": "Uses affine q for p=2. The quadratic comparison yields dQ = abs(kappa)*H_e^2/8 and dQ = abs(kappa)*H_Che^2/16, matching the order-two equations in advanced_qss.py:540-542,554-557. For a_11=0 and constant forcing, x is affine and no finite curvature horizon applies."
+      "summary": "Uses affine q for p=2. The quadratic comparison yields dQ = abs(kappa)*H_e^2/8 and dQ = abs(kappa)*H_Che^2/16, matching the order-two branches of advanced_qss.py::_generalised_segment_times. For a_11=0 and constant forcing, x is affine and no finite curvature horizon applies."
     },
     {
       "id": "C2",
