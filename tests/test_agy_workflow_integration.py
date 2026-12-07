@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -195,6 +196,25 @@ def _init_mini_repo(repo: Path) -> dict[str, str]:
 
 
 class TestNativeSkillsAndDispatcher(unittest.TestCase):
+    def setUp(self) -> None:
+        common.reset_admission_controller()
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        self._env_tmpdir = tempfile.TemporaryDirectory(
+            prefix="argesim-agy-env-", dir=disk_base
+        )
+        self._test_tmp = Path(self._env_tmpdir.name)
+        self._state_file = self._test_tmp / "rc_state.json"
+        self._env_patcher = mock.patch.dict(
+            os.environ,
+            {"ARGESIM_RESOURCE_STATE_FILE": str(self._state_file)},
+        )
+        self._env_patcher.start()
+
+    def tearDown(self) -> None:
+        common.reset_admission_controller()
+        self._env_patcher.stop()
+        self._env_tmpdir.cleanup()
+
     def test_native_skills_registered_and_pure_ascii(self) -> None:
         skills_dir = ROOT / ".agents" / "skills"
         expected = {
@@ -222,7 +242,10 @@ class TestNativeSkillsAndDispatcher(unittest.TestCase):
             self.assertIn("description:", text)
 
     def test_dispatch_cli_help_and_parameter_validation(self) -> None:
-        env = resource_controller.build_controlled_env()
+        env = resource_controller.build_controlled_env(
+            tmpdir=self._test_tmp / "cli_tmp",
+            extra_env={"ARGESIM_RESOURCE_STATE_FILE": str(self._state_file)},
+        )
         help_proc = subprocess.run(
             [sys.executable, "tools/review_workflows/dispatch_workflow.py", "--help"],
             cwd=ROOT,
@@ -426,6 +449,28 @@ class TestNativeSkillsAndDispatcher(unittest.TestCase):
                 "dry_run",
             )
 
+    def test_dispatch_workflow_explicit_controller_overrides_global_for_inner_workflows(self) -> None:
+        red_ctrl = resource_controller.AdmissionController(
+            sampler=lambda: _sample_rc(0.4)
+        )
+        green_ctrl = resource_controller.AdmissionController(
+            sampler=lambda: _sample_rc(3.5)
+        )
+        common.reset_admission_controller(red_ctrl)
+        res = dispatch_workflow.dispatch_workflow(
+            workflow="W01",
+            root=ROOT,
+            runs_dir=self._test_tmp / "runs_override",
+            chapters=["I.5"],
+            review_mode="local_deterministic",
+            execute=True,
+            tmpdir=self._test_tmp / "scratch_override",
+            controller=green_ctrl,
+        )
+        self.assertEqual(res["status"], "pass", res)
+        self.assertEqual(res["workflow_report"]["status"], "pass")
+        self.assertIs(common.get_admission_controller(), red_ctrl)
+
     def test_w04_blind_workspace_stages_only_requested_agent_and_all_bundles(self) -> None:
         from tools.review_workflows import w04_algorithm_reconstruction
 
@@ -492,6 +537,24 @@ class TestNativeSkillsAndDispatcher(unittest.TestCase):
 
 
 class TestW09MainDeltaOrchestration(unittest.TestCase):
+    def setUp(self) -> None:
+        common.reset_admission_controller()
+        disk_base = resource_controller.resolve_disk_tmpdir()
+        self._env_tmpdir = tempfile.TemporaryDirectory(
+            prefix="argesim-w09-env-", dir=disk_base
+        )
+        self._state_file = Path(self._env_tmpdir.name) / "rc_state.json"
+        self._env_patcher = mock.patch.dict(
+            os.environ,
+            {"ARGESIM_RESOURCE_STATE_FILE": str(self._state_file)},
+        )
+        self._env_patcher.start()
+
+    def tearDown(self) -> None:
+        common.reset_admission_controller()
+        self._env_patcher.stop()
+        self._env_tmpdir.cleanup()
+
     def test_transitive_rename_deletion_macro_fallback_and_non_ancestor(self) -> None:
         disk_base = resource_controller.resolve_disk_tmpdir()
         with tempfile.TemporaryDirectory(prefix="argesim-w09-repo-", dir=disk_base) as tmp:
@@ -500,6 +563,7 @@ class TestW09MainDeltaOrchestration(unittest.TestCase):
             green_ctrl = resource_controller.AdmissionController(
                 sampler=lambda: _sample_rc(3.5)
             )
+            common.reset_admission_controller(green_ctrl)
 
             # 1) Impact-only never reports review_status == "completed"
             imp1 = w09_main_delta_review.run_w09(
@@ -568,6 +632,7 @@ class TestW09MainDeltaOrchestration(unittest.TestCase):
             green_ctrl = resource_controller.AdmissionController(
                 sampler=lambda: _sample_rc(3.5)
             )
+            common.reset_admission_controller(green_ctrl)
 
             # 1) Metadata-only / empty specialist failure propagates to review_status == "failed"
             def empty_exec(**kwargs: Any) -> dict[str, Any]:
@@ -717,6 +782,7 @@ class TestW09MainDeltaOrchestration(unittest.TestCase):
             green_ctrl = resource_controller.AdmissionController(
                 sampler=lambda: _sample_rc(3.5)
             )
+            common.reset_admission_controller(green_ctrl)
             calls: list[str] = []
 
             def partial_exec(**kwargs: Any) -> dict[str, Any]:
@@ -849,6 +915,7 @@ class TestW09MainDeltaOrchestration(unittest.TestCase):
             green_ctrl = resource_controller.AdmissionController(
                 sampler=lambda: _sample_rc(3.5)
             )
+            common.reset_admission_controller(green_ctrl)
 
             # 1) Indirect solver-only delta lands on I.1 via immediate_downstream and must
             # traverse unlocks edges I.1 -> I.2 -> II.1 into transitive_downstream_chapters.
