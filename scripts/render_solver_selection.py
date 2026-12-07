@@ -110,7 +110,7 @@ def results(rows):
         if row is None:
             return "—"
         return (
-            f"{row['method']} · {float(row['median_ms']):.3g} ms · "
+            f"{row['method']}, {float(row['median_ms']):.3g} ms, "
             f"{float(row['error_over_limit']):.3g}"
         )
 

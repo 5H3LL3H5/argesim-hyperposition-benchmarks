@@ -81,16 +81,16 @@ Die folgenden Markdown-Kapitel bilden die fruehere Kurzfassung. Die Gesamtausgab
 
 | Kapitel | Leitfrage |
 |---|---|
-| [1 | Anfangswertproblem und Fehler](01-anfangswertproblem.md) | Wie unterscheiden sich Modellfehler, Einschrittfehler und Fehler am Messzeitpunkt? |
-| [2 | Runge-Kutta](02-runge-kutta.md) | Wie liefern vier Steigungen einen Endwert, und wie regelt ein eingebettetes Paar seine Schrittweite? |
-| [3 | Steifheit](03-steifheit.md) | Wann bestimmt Stabilitaet den Rechenaufwand, und wie daempfen implizite Methoden? |
-| [4 | PDE und Linienmethode](04-pde.md) | Wie werden aus einem Feld gekoppelte Zustaende, und was zeigt die Grundwasseraufgabe C19R? |
-| [5 | DAE und Konsistenz](05-dae.md) | Welche Startwerte sind zulaessig, und wie testet man die C21-Diodenschaltung? |
-| [6 | DEVS und Geschichte](06-devs.md) | Was geschieht mit einer geplanten Ausgabe, wenn vorher ein Eingang eintrifft? |
-| [7 | QSS und Solverwahl](07-qss.md) | Wann helfen lokale Zustandsaenderungen, hoehere Ordnung und implizite Quantisierer? |
-| [8 | ARGESIM-Fallstudien](08-argesim.md) | Welche Genauigkeit und Arbeit erreichen die Verfahren bei Kontakten und Schaltern? |
-| [9 | Praktikum](09-praktikum.md) | Wie laesst sich ein eigenes Vergleichsergebnis reproduzieren und widerlegen? |
-| [10 | Loesungen und Glossar](10-loesungen.md) | Welche Zahlen, Einheiten und Gegenproben sichern die Rechnung ab? |
+| [1 - Anfangswertproblem und Fehler](01-anfangswertproblem.md) | Wie unterscheiden sich Modellfehler, Einschrittfehler und Fehler am Messzeitpunkt? |
+| [2 - Runge-Kutta](02-runge-kutta.md) | Wie liefern vier Steigungen einen Endwert, und wie regelt ein eingebettetes Paar seine Schrittweite? |
+| [3 - Steifheit](03-steifheit.md) | Wann bestimmt Stabilitaet den Rechenaufwand, und wie daempfen implizite Methoden? |
+| [4 - PDE und Linienmethode](04-pde.md) | Wie werden aus einem Feld gekoppelte Zustaende, und was zeigt die Grundwasseraufgabe C19R? |
+| [5 - DAE und Konsistenz](05-dae.md) | Welche Startwerte sind zulaessig, und wie testet man die C21-Diodenschaltung? |
+| [6 - DEVS und Geschichte](06-devs.md) | Was geschieht mit einer geplanten Ausgabe, wenn vorher ein Eingang eintrifft? |
+| [7 - QSS und Solverwahl](07-qss.md) | Wann helfen lokale Zustandsaenderungen, hoehere Ordnung und implizite Quantisierer? |
+| [8 - ARGESIM-Fallstudien](08-argesim.md) | Welche Genauigkeit und Arbeit erreichen die Verfahren bei Kontakten und Schaltern? |
+| [9 - Praktikum](09-praktikum.md) | Wie laesst sich ein eigenes Vergleichsergebnis reproduzieren und widerlegen? |
+| [10 - Loesungen und Glossar](10-loesungen.md) | Welche Zahlen, Einheiten und Gegenproben sichern die Rechnung ab? |
 | [Bibliographie und Quellenverzeichnis](literatur.md) | Welche Arbeiten begruenden die Methode und welche Messdaten tragen den Vergleich? |
 
 Die historischen Fachkapitel sind als separate Quellen zugaenglich. [DEVS und QSS](../QSS_DEVS_HISTORY.md) | [Solverwahl](../SOLVER_SELECTION.md) | [Methodenkatalog](../SOLVER_METHODS.md) | [Acht ARGESIM-Faelle](../SOLVER_COMPARISON.md)

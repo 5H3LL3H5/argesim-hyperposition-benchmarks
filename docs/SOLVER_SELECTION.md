@@ -53,11 +53,11 @@ Each entry gives the fastest passing configuration within its group, its median 
 
 | Analytical case | Quantized | Explicit RK | Implicit |
 |---|---|---|---|
-| Decay | qss2-log | 2.23 ms | 0.311 | rk4 | 0.285 ms | 0.612 | Radau | 2.9 ms | 0.0024 |
-| Oscillator | qss4 | 25 ms | 0.764 | rk4 | 1.64 ms | 0.192 | Radau | 6.67 ms | 0.032 |
-| Diagonal | cheqss2 | 2.69 ms | 0.472 | rk45 | 5.72 ms | 0.0684 | Radau | 4.31 ms | 0.00325 |
-| Rotated | qss1 | 2.74 ms | 0.801 | rk45 | 5.23 ms | 0.0474 | Radau | 4.19 ms | 0.000463 |
-| Tracking | eliqss2 | 3.66 ms | 0.652 | rk4 | 249 ms | 0.0119 | Radau | 3.13 ms | 0.000442 |
+| Decay | qss2-log, 2.23 ms, 0.311 | rk4, 0.285 ms, 0.612 | Radau, 2.9 ms, 0.0024 |
+| Oscillator | qss4, 25 ms, 0.764 | rk4, 1.64 ms, 0.192 | Radau, 6.67 ms, 0.032 |
+| Diagonal | cheqss2, 2.69 ms, 0.472 | rk45, 5.72 ms, 0.0684 | Radau, 4.31 ms, 0.00325 |
+| Rotated | qss1, 2.74 ms, 0.801 | rk45, 5.23 ms, 0.0474 | Radau, 4.19 ms, 0.000463 |
+| Tracking | eliqss2, 3.66 ms, 0.652 | rk4, 249 ms, 0.0119 | Radau, 3.13 ms, 0.000442 |
 
 ![Fastest passing measured times within each solver group](figures/qss-selection-cost.svg)
 

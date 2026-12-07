@@ -146,13 +146,13 @@ Pllana and Fahringer report eleven loads. The table below uses even legal initia
 
 The default `unit_timing="exclusive"` includes the two half-unit journeys in
 the time the positioning unit is occupied. The unit releases after clearance.
-At A2 this gives a minimum headway of 611/3 s between consecutive starts.
+At A2 this gives a minimum headway of 61 + 1/3 s between consecutive starts.
 Figure 2 of Pingel and Pawletta places the A2 processor between transport
 blocks. To quantify the effect of assigning just processing time to that
 server, `unit_timing="service-only"` places the two half-unit travel times on
 the adjoining belts. Slot counts, total forward travel, shifts, service times,
 routing and startup remain the same. The A2 headway becomes 60 s. Both choices
-give the same 1912/3 s single-pallet cycle. This experiment does not reconstruct
+give the same 191 + 2/3 s single-pallet cycle. This experiment does not reconstruct
 the unpublished SimEvents block parameters.
 
 | Pallets | SimEvents count / mean (s) | Exclusive unit | Service only |
@@ -233,7 +233,7 @@ finite window this area equals the sum of full cycle times of completed
 pieces plus the change in the summed ages of unfinished pieces. The script
 replays load and unload events and checks this identity in integer ticks.
 
-| Unit timing | Mean active pieces | Completed | Full cycle mean (s) | Change in unfinished ages (pallet|s) | Balance residual (pallet|ticks) |
+| Unit timing | Mean active pieces | Completed | Full cycle mean (s) | Change in unfinished ages (`pallet*s`) | Balance residual (`pallet*ticks`) |
 |---|---:|---:|---:|---:|---:|
 | Exclusive | 25 | 1,409 | 511.467 | -657.00 | 0 |
 | Service only | 25 | 1,441 | 500.684 | -1,485.33 | 0 |
@@ -243,7 +243,7 @@ The same diagnostic can be computed using the paper alone. Subtract the publishe
 If the SimEvents row used the same part-time clock and all 25 workpieces
 were active throughout the window, its count of 1,439 and mean of 396 s
 would require an age increase of `25 x 28,800 - 1,439 x (396 + 15) =
-128,571` pallet|s. The paper does not give the boundary ages or the event
+128,571` `pallet*s`. The paper does not give the boundary ages or the event
 trace needed to check those assumptions. The independently counted local
 completions and measured mean satisfy the identity exactly.
 
