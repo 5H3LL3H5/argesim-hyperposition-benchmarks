@@ -7,6 +7,8 @@
 \chapter[Fehlerakkumulation, OOD, UQ und Hybrid-Solver]{Fehlerakkumulation, OOD, UQ und \mbox{hybride Solver}}
 \label{ch:III_9}
 
+\noindent\textbf{Erst verstehen.} Ein Modell macht bei jeder Vorhersage einen kleinen Fehler. Wenn es seine eigene Vorhersage wieder als Eingang benutzt, kann dieser Fehler anwachsen. Wir pr\"ufen deshalb nicht nur einzelne Bilder, sondern ganze Zeitverl\"aufe, unbekannte Eingaben und eine R\"uckfallstrategie auf den klassischen L\"oser.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit rund $21{,}8\,\%$ Fehler voraus --- doch sobald er seine eigene Ausgabe $30$-mal hintereinander als n\"achsten Eingang einliest, schie{\ss}t der relative Fehler auf $428{,}0\,\%$ (Faktor $19{,}67$). Ebenso verliert ein konform kalibriertes Vorhersageband bei einer ungesehenen hochfrequenten St\"orung rund $14$~Prozentpunkte seiner empirischen Abdeckung. \textbf{Warum brechen gelernte Operatoren im Langzeit-Rollout und unter Out-of-Distribution-Verschiebungen (OOD) zusammen, welche Grenzen setzen konforme Unsicherheitsma{\ss}e, und wie garantieren fehlergesicherte hybride Solver dennoch belastbare Ergebnisse?}
 \end{leitfrage}
