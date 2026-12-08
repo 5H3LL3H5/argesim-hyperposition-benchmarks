@@ -154,6 +154,7 @@ Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine kon
 
 \begin{merksatz}[Historische mLIQSS-Zeit\"uberschreitungen in den 1\,513 Kampagnendaten]
 In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Ursache war keine mathematische Schw\"ache des modifizierten LIQSS-Prinzips, sondern eine Implementierungsengstelle im damaligen Kern: Beim Aufbau modifizierter Zustandspaare wurde bei jedem Ereignis unn\"otig ein vollst\"andiger $\bigO(N^3)$-Abgleich \"uber inaktive Zustandskomponenten ohne Zustands\"anderung ausgef\"uhrt. Nach Behebung dieses Fehlers durch gecachte Zeilenskalierung und Abbruch bei verschwindendem Delta (vgl.~\volref[Kap.~II.8]{II}{ch:II_8}) treten diese Zeit\"uberschreitungen nicht mehr auf. Die hier genannten Z\"ahlwerte werden daher strikt als \emph{historische Kampagnenergebnisse} protokolliert.
+F\"ur den historischen Vergleich stammen Basis-, Auswahl- und RK23-L\"aufe aus \texttt{kontakt\_v919}, die Erweiterung aus \texttt{labs/core\_bachelor/results/qss-extension.csv}. Gez\"ahlt werden L\"aufe, also Kombinationen aus Aufgabe, L\"oser und Budget. Eine vollst\"andige Liste der vier Dateipfade und Pr\"ufsummen steht im Repositorium in \texttt{historische\_vergleichsdaten.json}.
 \end{merksatz}
 
 % -----------------------------------------------------------------------------
@@ -161,7 +162,7 @@ In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 
 \label{subsec:III_1_lb01_protokoll}
 % -----------------------------------------------------------------------------
 
-Als einfachstes, analytisch exakt l\"osbares Pr\"ufsystem dient der lineare \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, ARGESIM CP1-A; Leitbeispiel~1) als Kalibrierungsnormal f\"ur jedes neue Integrations- und Messmodul. Gerade weil seine L\"osung in geschlossener Form bekannt ist, legt die normierte Metrik $\mathrm{RMSE}/\sigma_y$ am ged\"ampften Oszillator sofort jeden systematischen Implementierungsfehler --- etwa eine fehlerhafte Schrittweiten-Normierung (vgl.~\volref[Kap.~I.6]{I}{ch:I_6}) oder einen Versatz in der dichten Ausgabetabelle (\volref[Kap.~II.2]{II}{ch:II_2}) --- ohne Verdeckung durch Nichtlinearit\"aten offen. In den Dolan--Mor\'e-Leistungsprofilen veranschaulicht der Feder-Masse-D\"ampfer die Normierung an der Bestzeit der jeweiligen Aufgabe ($\tau = 1$) f\"ur glatte, nichtsteife Probleme, an der sich der Overhead adaptiver und quantisierender Verfahren unmittelbar ablesen l\"asst.
+Als einfachstes, analytisch exakt l\"osbares Pr\"ufsystem dient der lineare \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, Leitbeispiel~1) als Kalibrierungsnormal f\"ur jedes neue Integrations- und Messmodul. Gerade weil seine L\"osung in geschlossener Form bekannt ist, legt die normierte Metrik $\mathrm{RMSE}/\sigma_y$ am ged\"ampften Oszillator im gemessenen Signal erkennbare systematische Abweichungen --- etwa eine fehlerhafte Schrittweiten-Normierung (vgl.~\volref[Kap.~I.6]{I}{ch:I_6}) oder einen Versatz in der dichten Ausgabetabelle (\volref[Kap.~II.2]{II}{ch:II_2}) --- ohne Verdeckung durch Nichtlinearit\"aten offen. In den Dolan--Mor\'e-Leistungsprofilen veranschaulicht der Feder-Masse-D\"ampfer die Normierung an der Bestzeit der jeweiligen Aufgabe ($\tau = 1$) f\"ur glatte, nichtsteife Probleme, an der sich der Overhead adaptiver und quantisierender Verfahren unmittelbar ablesen l\"asst.
 
 \subsection[Messplanung, DP-Auswahl und 28-Aufgaben-Katalog]{Messplanung, Entscheidungsregeln und der 28-Probleme-Katalog}
 \label{subsec:III_1_messplanung}
@@ -281,7 +282,7 @@ P_4 & \times & \times & \times
   \end{itemize}
   \item Auswertung bei $\tau = 1$ (Siegesquote): $\rho_A(1) = \rho_B(1) = \rho_C(1) = 1/4 = 0{,}25$.
   \item Auswertung bei $\tau = 2$: $\rho_A(2) = 2/4 = 0{,}50$, $\rho_B(2) = 3/4 = 0{,}75$, $\rho_C(2) = 1/4 = 0{,}25$.
-  \item Robustheitsgrenze ($\tau \to \infty$): $\rho_A = 0{,}50$, $\rho_B = 0{,}75$, $\rho_C = 0{,}25$. Weil der Nenner strikt $\abs{\mathcal{P}} = 4$ bleibt, erkennt man sofort das kollektive Versagen bei $P_4$ (analog zu C05 in der Erweiterungssuite).
+  \item Robustheitsgrenze ($\tau \to \infty$): $\rho_A = 0{,}50$, $\rho_B = 0{,}75$, $\rho_C = 2/4=0{,}50$ (C l\"ost $P_1$ und $P_3$). Weil der Nenner strikt $\abs{\mathcal{P}} = 4$ bleibt, erkennt man sofort das kollektive Versagen bei $P_4$ (analog zu C05 in der Erweiterungssuite).
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -367,6 +368,8 @@ def dolan_more_profile(
     best_t: Dict[str, float] = {}
     pass_t: Dict[Tuple[str, str], float] = {}
     for prob, solv, time_ms, status in records:
+        if prob not in problems or solv not in solvers:
+            continue
         if status == "pass" and math.isfinite(time_ms) and time_ms > 0.0:
             key = (prob, solv)
             if key not in pass_t or time_ms < pass_t[key]:
@@ -521,7 +524,7 @@ Ein Referenzlauf liefert die drei Zielgr\"o{\ss}en $Q^\ast = (2{,}50,\; 0{,}00,\
 
 \begin{aufgabe}[Transfer]{Dolan--Mor\'e-Profil mit Fehlerstrafe}
 \label{ex:III_1_2}
-Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$, $\rho_s(1)$, $\rho_s(2)$ sowie die \mbox{Robustheitsgrenze} $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz geteilter h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
+Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$, $\rho_s(1)$, $\rho_s(2)$ sowie die \mbox{Robustheitsgrenze} $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz allein h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
 \end{aufgabe}
 
 \begin{samepage}

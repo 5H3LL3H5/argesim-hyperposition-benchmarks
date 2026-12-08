@@ -29,14 +29,14 @@ F\"ur einen sequentiellen Referenzlauf der Dauer $\Tser$ und einen parallelen La
   \karpflatt(p) &= \frac{1/\Speedup(p) - 1/p}{1 - 1/p} = \frac{p\, T_p - T_1}{(p - 1) T_1}.
   \label{eq:III_6_scaling_metrics}
 \end{align}
-Herleitung des Karp-Flatt-Ma{\ss}es aus Amdahls Gesetz: Teilt sich die Arbeit exakt in einen seriellen Anteil $f$ und einen ideal parallelisierbaren Anteil $1 - f$, gilt $T_p = (f + \frac{1-f}{p}) T_1$, also $1/\Speedup(p) = f + \frac{1-f}{p} = \frac{1}{p} + f(1 - \frac{1}{p})$; Aufl\"osen nach $f$ ergibt unmittelbar $\karpflatt(p)$ in~\eqref{eq:III_6_scaling_metrics}. Bleibt $\karpflatt(p)$ mit wachsendem $p$ konstant, dominiert Amdahls starrer serieller Anteil; steigt $\karpflatt(p)$ hingegen stark mit $p$ an, w\"achst aktiver Kommunikations-, Lock- oder Speicherbandbreiten-Overhead \"uberlinear. Bei \emph{Weak Scaling} (konstante Arbeit pro Arbeiter, Gesamtproblemgr\"o{\ss}e $p N_1$) bewertet die Gustafson-Effizienz
+Bei ideal teilbarer Arbeit mit festem seriellem Anteil $f$ gilt $T_p/T_1=f+(1-f)/p$. Umstellen liefert die Karp-Flatt-Zahl. Dieselbe Zeitkurve entsteht aber auch bei vollst\"andig paralleler Arbeit und Zusatzaufwand $\alpha(1-1/p)T_1$. Dann ist $f_{\rm eff}=\alpha$. Die Laufzeiten allein trennen die beiden Ursachen nicht. Bei konstanter Arbeit je Worker betrachtet man
 \begin{equation}
   E_{\text{weak}}(p) = \frac{T_{\text{seq}}(1, N_1)}{T_{\text{par}}(p, p N_1)},
   \qquad
   S_{\text{weak}}(p) = p\, E_{\text{weak}}(p)
   \label{eq:III_6_weak_scaling}
 \end{equation}
-die Verf\"ugbarkeit gemeinsamer Speicherbusse und Scheduler-Ressourcen (inklusive Prozess\-start- und IPC-Kosten bei \texttt{ProcessPoolExecutor}).
+die \"Anderung der Laufzeit beim gleichzeitigen Wachstum von Problem und Rechner. Ein R\"uckgang der Effizienz kann unter anderem aus Kommunikation, Speicherzugriffen oder Prozessstart folgen.
 
 \subsection{Physische Kerne vs.~SMT, GIL und Speicherlayout (AoS vs.~SoA)}
 \label{subsec:III_6_architektur}
@@ -181,7 +181,7 @@ In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbei
 \[
   q_{\text{eff}} = \frac{791\,673 - 726\,381}{791\,673} = \frac{65\,292}{791\,673} \approx 8{,}25\,\%
 \]
-(gerundet \"uberschl\"agig $\frac{66\,000}{792\,000} \approx 8{,}33\,\%$). Selbst wenn alle 8~Kerne ideal spekulieren, liefern sie insgesamt h\"ochstens rund $8 \cdot 8{,}25\,\% \approx 0{,}66$ effektive Kerne --- zusammen mit Kommunikations- und Speicherverwaltungsaufwand ergibt sich im gemessenen Lauf die Verlangsamung $S_8 = 0{,}052$.
+Nur wenn verworfene und best\"atigte Ereignisse gleich teuer sind, entspricht die gez\"ahlte Quote dem n\"utzlichen Arbeitsanteil. Kosten zehn best\"atigte Ereignisse je 100 und neunzig verworfene je eine Einheit, betr\"agt die Z\"ahlquote $0{,}1$, der Arbeitsanteil dagegen $1000/1090$. Auf acht ideal ausgelasteten Kernen w\"are dann $8\cdot1000/1090\approx7{,}34$ m\"oglich. Der archivierte Speedup $0{,}052$ ist ein eigener Messwert.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -189,6 +189,7 @@ In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbei
 \label{sec:III_6_python}
 
 Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} bei auf~1 gesetztem \texttt{OMP\_NUM\_THREADS} (ohne separates BLAS- oder CPU-Pinning) um.\nopagebreak
+Das folgende Listing startet jeden Pool einmal und schlie{\ss}t seine Startkosten ein. Es demonstriert die Aufrufwege. F\"ur einen belastbaren Durchsatzvergleich sind aufgew\"armte Wiederholungen und getrennte Angaben f\"ur Poolstart und Nutzarbeit n\"otig.
 
 \needspace{8\baselineskip}
 \begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
@@ -217,7 +218,7 @@ def cpu_kernel(n_iter: int) -> float:
 
 
 def benchmark_pools(n_tasks: int = 8, n_iter: int = 500_000, workers: int = 2) -> Dict[str, float]:
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    # Pure Python kernel. No BLAS or OpenMP worker teams are started here.
     t0 = time.perf_counter()
     seq_res = [cpu_kernel(n_iter) for _ in range(n_tasks)]
     t_seq = time.perf_counter() - t0

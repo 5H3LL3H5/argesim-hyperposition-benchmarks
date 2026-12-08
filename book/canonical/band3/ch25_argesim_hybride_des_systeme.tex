@@ -21,13 +21,13 @@ Dieses Kapitel behandelt die zehn ereignisdiskreten, logistischen, agentenbasier
 
 \subsection{\texorpdfstring{Superdense-Zeit (\texttt{HyperTime}) und Konfliktaufl\"osung}{Superdense-Zeit (HyperTime) und Konfliktaufloesung}}
 
-Treffen zwei Ereignisse am selben physikalischen Zeitpunkt $t \in \R_{\ge 0}$ ein, reicht eine reellwertige Uhr f\"ur Determinismus nicht aus. In der DEVS-Theorie ist die Ereigniszeit ein geordnetes Paar:
+Wenn zwei Aktionen dieselbe physikalische Zeit tragen, braucht das Modell eine Regel f\"ur ihre gemeinsame Auswertung. Eine M\"oglichkeit ist die superdichte Zeit
 \begin{equation}
   \tau = (t, m) \in \R_{\ge 0} \times \N_0, \qquad
   (t_1, m_1) < (t_2, m_2) \iff t_1 < t_2 \;\text{ oder }\; (t_1 = t_2 \land m_1 < m_2).
   \label{eq:III_3_hypertime}
 \end{equation}
-Der Mikroindex $m$ legt die deterministische Kausalfolge innerhalb derselben Zeitscheibe fest und verhindert zuf\"allige Heap-Reihenfolgen.
+Der Mikroindex ordnet kausale Folgeschritte bei festem $t$. F\"ur zwei Aktionen mit demselben Paar $(t,m)$ bleibt zu entscheiden, ob sie gemeinsam oder nach einer festgelegten Priorit\"at ausgewertet werden. Das ist bei Ressourcenmodellen sichtbar. Besitzt jeder Philosoph das linke St\"abchen und wartet auf das rechte, entsteht ein Wartezyklus. Auch eine vollst\"andig bestimmte Uhr kann ihn nicht aufl\"osen. Eine globale Ressourcenreihenfolge kann ihn verhindern.
 
 \subsection[Warteschlangen, Blockaden und Logistik (C02--C22)]{Warteschlangen, Blockaden und Logistik (C02, C04, C06, C08, C10, C14, C16, C20, C22)}
 \label{subsec:III_3_des_benchmarks}
@@ -171,6 +171,7 @@ F\"unf Philosophen $P_0, \dots, P_4$ teilen sich f\"unf St\"abchen $S_0, \dots, 
 \begin{enumerate}
   \item \textbf{Ohne \texttt{HyperTime}:} Werden Freigabe von $P_0$ und die beiden gleichzeitigen Hunger-Ereignisse von $P_1$ und $P_2$ willk\"urlich nach Speicheradresse sortiert, k\"onnte $P_1$ leer ausgehen oder sich die Reihenfolge an $S_2$ umkehren.
   \item \textbf{Mit \texttt{HyperTime} und C10-Tie-Break:} Das Freigabeereignis von $P_0$ l\"auft bei $(7, 0)$ und setzt $S_0, S_1$ frei. Bei $(7, 1)$ erh\"alt $P_1$ sein linkes St\"abchen $S_1$ und wechselt in den Zustand \texttt{WAITING\_RIGHT} (Anforderung auf $S_2$); gleichzeitig fordert $P_2$ sein linkes St\"abchen $S_2$ an (\texttt{WAITING\_LEFT}). Am gemeinsamen St\"abchen $S_2$ greift die eindeutige C10-Vorrangregel: Der rechte Nachbar von $S_2$ ($P_2$ mit Linksforderung) erh\"alt $S_2$ zuerst, w\"ahrend $P_1$ (der links von $S_2$ sitzt und sein rechtes St\"abchen w\"unscht) deterministisch wartet.
+    Diese Freigaberegel entscheidet den beschriebenen lokalen Konflikt. Ob das vollst\"andige Protokoll fortschreitet, h\"angt zus\"atzlich von den erlaubten Ressourcenanforderungen ab.
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -183,6 +184,7 @@ In der Notaufnahme~C06 liege die normierte Triage-Wartezeit pro Patient im Inter
   = 32 \cdot 3{,}6889 \approx 118{,}04 \implies R = 119\text{ Replikationen}.
 \]
 Die kleinste ganzzahlige Stichprobe ist $R = 119$. Bei $R = 100$ garantiert diese Schranke nur $1 - 2\exp(-100/32) \approx 91{,}2\,\%$, nicht $95\,\%$. Engere empirische Intervalle sind davon zu unterscheiden.
+Die Schranke setzt unabh\"angige Wiederholungen und eine sicher bekannte Spannweite voraus. Eine Planung mit der Normalapproximation und gesch\"atzter Varianz liefert bei endlicher Stichprobe keine gleichartige Garantie.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------

@@ -295,7 +295,7 @@ Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckag
 \begin{enumerate}
   \item \textbf{Strikte Aufteilung vor der Fensterbildung:} Teile die Zeitreihen zun\"achst chronologisch mit Sicherheitsabstand $E$ (\texttt{ChronologicalGroupSplit}) oder trenne nach unabh\"angigen Messl\"aufen (Muskel~1 vs.\ Muskel~2 bei C18), sodass jedes vollst\"andige \mbox{Lag-,} Eingangs- und Zielfenster ganz innerhalb seines Splits bleibt. Bestimme Normierungsgr\"o{\ss}en $(\mu, \sigma)$ \emph{ausschlie{\ss}lich} auf den Trainingsdaten.
   \item \textbf{Klassische Referenz zuerst:} Passe ein lineares ARX-Modell mittels spaltenskalierter Householder-QR-Zerlegung an und werte den freien geschlossenen Rollout~\eqref{eq:III_7_c18_arx} auf dem Testdatensatz aus.
-  \item \textbf{Lernendes Modell und Residualform:} Trainiere ein statisches Residual-MLP auf $(y_n - \hat{y}_n^{\mathrm{ARX}})$, ein rekurrentes Netz mittels BPTT bzw.\ ein kausales FNO auf Fenstern der Vergangenheit.
+  \item \textbf{Was wird beim C18-Beispiel angepasst?} Der rekurrente Pr\"adiktor speist die eben vorhergesagte Ausgabe in den n\"achsten Zeitschritt ein. Ein kleiner Fehler kann dadurch auf sp\"atere Vorhersagen wirken. Der C18-Treiber verfolgt die Ableitungen der vollst\"andigen Vorhersagefolge nach den Parametern vorw\"arts und verwendet einen ged\"ampften Gauss--Newton-Schritt. R\"uckw\"artsdifferentiation durch die Zeit (BPTT) berechnet dieselbe Kettenregel in umgekehrter Richtung und ist eine andere Implementierungsoption.
   \item \textbf{Ehrliche Rollout-Bewertung:} Protokolliere Ein-Schritt-Metriken (\emph{Teacher Forcing}) und geschlossenen Freilauf (\emph{Free Run}) getrennt; dokumentiere Datenherkunft und Pr\"ufsummen.
 \end{enumerate}
 \end{algorithmus}
