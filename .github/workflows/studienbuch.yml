@@ -153,15 +153,19 @@ jobs:
             --workdir /work debian:trixie-slim sh -se <<'BUILD'
           export DEBIAN_FRONTEND=noninteractive
           apt-get -qq update
-          apt-get install -y --no-install-recommends git python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
-          git config --global --add safe.directory /work
-          git rev-parse --verify 'HEAD^{commit}'
+          apt-get install -y --no-install-recommends git util-linux python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
+          mkdir -p /tmp/book-home
+          chown "$HOST_UID:$HOST_GID" /tmp/book-home
+          as_builder() {
+            setpriv --reuid="$HOST_UID" --regid="$HOST_GID" --clear-groups env HOME=/tmp/book-home "$@"
+          }
+          as_builder git rev-parse --verify 'HEAD^{commit}'
           python3 -m venv /tmp/python
           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
-          /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir /out
-          /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all --output-dir /out
-          /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all
-          chown -R "$HOST_UID:$HOST_GID" /out && chmod -R a+rX /out
+          as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir /out
+          as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all --output-dir /out
+          as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all
+          chmod -R a+rX /out
           BUILD
           python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir "$RUNNER_TEMP/studienbuch"
       - name: Run all unpacked 11-part labs under labs/
