@@ -128,7 +128,7 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
 \label{sec:II_1_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Abnahme-Pipeline. \textbf{A:}~Reine RHS ohne versteckte Zust\"ande gegen\"uber zustandsbehaftetem Vertragsbruch. \textbf{B:}~F\"unfstufige Benchmark-Abnahme zwischen Modell, Solver-Kern und reproduzierbarem Ergebnis-Protokoll.}{fig:II_01_contract_v11}
+\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Abnahme-Pipeline. \textbf{A:}~Reine RHS ohne versteckte Zust\"ande gegen\"uber zustandsbehaftetem Vertragsbruch. \textbf{B:}~F\"unfstufige Benchmark-Abnahme zwischen Modell, Solver-Kern und reproduzierbarem Ergebnis-Protokoll. F\"ur gleiche Eingaben muss die rechte Seite dasselbe Ergebnis liefern. Ein Cache bereits berechneter Werte ist damit vereinbar, sofern er das Ergebnis nicht beeinflusst.}{fig:II_01_contract_v11}
 
 Die Abh\"angigkeitsrichtung der Schichten in \abbref{fig:II_01}A verl\"auft strikt abw\"arts zum zustandslosen Solver-Kern bzw.\ in die Experimentprotokollierung, ohne dass der Solver globale Modellzust\"ande ber\"uhrt. Teilbild~B demonstriert quantitativ am harmonischen Oszillator ($y_1(0)=1$, $y_2(0)=0$, $\tend = 10\unit{s}$), was passiert, wenn eine fehlerhafte RHS einen internen Z\"ahler $n$ mitf\"uhrt und einen kleinen Driftterm $-0{,}0025\,n\,y_2$ addiert:
 \begin{itemize}

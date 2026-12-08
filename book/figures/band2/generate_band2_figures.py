@@ -1092,7 +1092,7 @@ def fig_06_devs_hypertime(out_dir: Path) -> tuple[float, float, dict[str, Any]]:
     ax_a.set_yticks(range(6))
     ax_a.set_yticklabels([f"E{i}" for i in range(6)])
     _panel_title(ax_a, "A", "Superdichte HyperTime (t, \u03b5)")
-    ax_a.set_xlabel("Kausale Projektion t + k\u00b7\u03b5 [s]")
+    ax_a.set_xlabel("Mikroschritte gespreizt (keine Zeitdauer)")
     ax_a.set_ylabel("Kausaler Ereignisschritt [1]")
     ax_a.set_xticks([1.0, 2.0, 2.8])
     format_de_axis(ax_a, axis="x")

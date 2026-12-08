@@ -484,7 +484,7 @@ def fig_02_argesim_classic_benchmarks(out_dir: Path) -> tuple[float, float]:
     ax_a.plot(t01, s01[:, 0], color=PALETTE["blue"], label="r(t) (Trimer)")
     ax_a.plot(t01, s01[:, 1] * 10.0, "--", color=PALETTE["orange"], label="10\u00b7m(t)")
     ax_a.plot(t01, s01[:, 2] * 10.0, ":", color=PALETTE["green"], label="10\u00b7f(t)")
-    _panel_title(ax_a, "A", "C01: Lithium-Cluster-Kinetik", pad=6.0)
+    _panel_title(ax_a, "A", "C01: Defektzentren in LiF", pad=6.0)
     ax_a.set_xlabel("Zeit t [1]")
     ax_a.set_ylabel("Konzentration [1]")
     format_de_axis(ax_a)
@@ -798,7 +798,10 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
         pts = [(s, max(val, 1e-7)) for s, val in grid_info["approach_to_last"] if val > 0]
         if not pts:
             continue
-        ts_conv = [s * 0.1 / (n_val - 1) for s, _ in pts]
+        # The archived equilibrium-lid campaign normalizes its last saved step
+        # by the distance between wall nodes. Reuse its recorded time scale.
+        tick_duration = grid_info["t_convective"] / grid_info["steps"]
+        ts_conv = [step * tick_duration for step, _ in pts]
         vals = [v for _, v in pts]
         ax_b.semilogy(
             ts_conv,
@@ -809,7 +812,7 @@ def fig_05_cp2_cavity_study(out_dir: Path) -> tuple[float, float]:
             label=f"Gitter {n_val}\u00d7{n_val}",
         )
     _panel_title(ax_b, "B", "Station\u00e4rer Anlauf (Re = 1000)")
-    ax_b.set_xlabel("Konvektive Zeit t* = n\u00b7U\u2080/(N\u22121) [1]")
+    ax_b.set_xlabel("Wandknoten: t* = n\u00b7U\u2080/(N\u22121)")
     ax_b.set_ylabel("Rel. Differenz zum Endfeld [1]")
     format_de_axis(ax_b, axis="x")
     ax_b.legend(loc="upper right", fontsize=7.2)
@@ -1253,7 +1256,7 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
     err_ood = []
     for m in sel_models:
         grp = [r for r in rows if r["model"] == m]
-        labels.append(m.replace("Classical-", "").replace("Operator", "").replace("CorrectedSolver", ""))
+        labels.append(m.replace("Classical-Strang-FD", "DST-Strang").replace("Classical-", "").replace("Operator", "").replace("CorrectedSolver", ""))
         err_in.append(float(np.mean([g["in_dist_rel_l2_13"] for g in grp])))
         err_ood.append(float(np.mean([g["ood_high_freq_rel_l2"] for g in grp])))
 
@@ -1303,7 +1306,7 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
             "",
         ],
         padding=3,
-        fontsize=6.4,
+        fontsize=7.0,
         color=PALETTE["ink"],
     )
     ax_b.text(
@@ -1312,7 +1315,7 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
         f"{format_de_number(uq_vals[1], 3)} %",
         ha="center",
         va="bottom",
-        fontsize=6.2,
+        fontsize=7.0,
         color=PALETTE["ink"],
     )
     ax_b.text(
@@ -1321,20 +1324,20 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
         f"{format_de_number(uq_vals[2], 3)} %",
         ha="center",
         va="top",
-        fontsize=6.4,
+        fontsize=7.0,
         fontweight="bold",
         color="white",
     )
     ax_b.set_xticks(np.arange(3))
-    ax_b.set_xticklabels(uq_labels, fontsize=6.3)
+    ax_b.set_xticklabels(uq_labels, fontsize=7.0)
     ax_b.set_ylim(0.0, 126.0)
     ax_b.set_ylabel("Abdeckung [%]")
     format_de_axis(ax_b, axis="y")
     _panel_title(ax_b, "B", "Conformal UQ-Abdeckung (sample_max)")
-    ax_b.legend(loc="upper right", fontsize=6.2, frameon=True, facecolor="white", edgecolor="none")
+    ax_b.legend(loc="upper right", fontsize=7.0, frameon=True, facecolor="white", edgecolor="none")
 
     # Panel C: Dimensionless Hybrid Blend Weight alpha in [0, 1] ONLY (NO percent, NO 90% line)
-    alpha_labels = ["In-Dist\n(nominal)", "OOD HF\n(Hochfreq.)"]
+    alpha_labels = ["In-Dist\n(nominal)", "HF + Amplitude\nmal 2,5"]
     alpha_vals = [hb["in_dist_mean_alpha"], hb["ood_mean_alpha"]]
     alpha_cols = [PALETTE["blue"], PALETTE["purple"]]
     bars_c = ax_c.bar(np.arange(2), alpha_vals, color=alpha_cols, width=0.42)
@@ -1342,7 +1345,7 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
         bars_c,
         labels=[format_de_number(v, 3) for v in alpha_vals],
         padding=4,
-        fontsize=6.5,
+        fontsize=7.0,
         color=PALETTE["ink"],
     )
     ax_c.text(
@@ -1353,12 +1356,12 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
         f"({format_de_number(roll['error_growth_ratio'], 4)}\u00d7)",
         ha="center",
         va="center",
-        fontsize=6.6,
+        fontsize=7.0,
         color=PALETTE["orange"],
         bbox={"boxstyle": "round,pad=0.25", "fc": "#FCEEE8", "ec": PALETTE["orange"], "lw": 0.9},
     )
     ax_c.set_xticks(np.arange(2))
-    ax_c.set_xticklabels(alpha_labels, fontsize=6.4)
+    ax_c.set_xticklabels(alpha_labels, fontsize=7.0)
     ax_c.set_xlim(-0.55, 1.65)
     ax_c.set_ylim(0.0, 1.28)
     ax_c.set_ylabel("Mischgewicht \u03b1 [1]")
@@ -1630,7 +1633,7 @@ def _draw_zone(
         title,
         ha="center",
         va="center",
-        fontsize=6.6,
+        fontsize=7.0,
         fontweight="bold",
         color=PALETTE["navy"],
         linespacing=1.12,
@@ -1641,7 +1644,7 @@ def _draw_zone(
         detail,
         ha="center",
         va="center",
-        fontsize=6.2,
+        fontsize=7.0,
         color=PALETTE["ink"],
         linespacing=1.15,
     )
@@ -1725,7 +1728,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.45,
         0.40,
         "Klassisch /\nPOD",
-        "Strang-FD,\nPOD-ROM\n(0 Training)",
+        "DST-Strang,\nPOD-ROM\n(0 Training)",
         "#EAF2F8",
         PALETTE["blue"],
     )
@@ -1758,7 +1761,7 @@ def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
         0.45,
         0.40,
         "Hybrid + UQ",
-        "HybridSolver (\u03b1),\nConformal UQ,\n+ MPC",
+        "Monitor testen,\nGrenzen und\nR\u00fcckfall pr\u00fcfen",
         "#FDF6E7",
         PALETTE["amber"],
     )

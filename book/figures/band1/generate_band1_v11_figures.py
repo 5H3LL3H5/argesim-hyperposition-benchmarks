@@ -931,7 +931,7 @@ def build_v11_04() -> tuple[V11FigureMeta, dict[str, Any]]:
         figure_id="fig_I_04_picard_contraction_v11",
         figure_type="Geometrical mathematical constructions",
         concept="Picard-Lindeloef contraction iterates and non-Lipschitz Peano branching counterexample",
-        didactic_purpose="Visualize Banach contraction in function space and why Lipschitz continuity is mandatory for uniqueness.",
+        didactic_purpose="Visualize Banach contraction in function space and why loss of local Lipschitz continuity can permit non-uniqueness.",
         data_provenance="Analytic Picard iterates eq:I_4_lipschitz and counterexample ch04:100",
         related_equation="eq:I_4_lipschitz; eq:I_4_groenwall; eq:I_4_global_bound",
         related_example="ch04 Picard counterexample & scaled sensor",
@@ -1945,7 +1945,7 @@ def build_v11_10() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_d, 18, 144, 146, 38, fc=LIGHT_AMBER, ec=AMBER, lw=2.2, pad=2)
     ax_d.text(91, 163, "DAE $\\nu \\geq 1$?", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_d, 200, 144, 224, 38, fc=LIGHT_BG, ec=INK, lw=2.2, pad=2)
-    ax_d.text(312, 163, "Radau / RATTLE", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
+    ax_d.text(312, 163, "DAE / Bindung", fontsize=16.0, fontweight="bold", color=NAVY, ha="center", va="center")
     _draw_arrow(ax_d, (91, 204), (91, 184), color=INK, lw=2.0)
     _draw_arrow(ax_d, (166, 163), (196, 163), color=INK, lw=2.2)
 
