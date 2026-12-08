@@ -1,0 +1,46 @@
+# v12 follow-up source, rights and figure register
+
+The 169 physical addresses bind to four SHA-256-identified archival files in
+the [source ledger](source-transfer.md) and [resolved matrix](source-transfer-matrix.csv).
+The independent review verified the original bytes. Author checks used the CSV,
+JSON and independent written report, plus the public sources below. Pilot
+values are documentary summaries from the independent evidence. The checked
+arithmetic concerns the transcribed aggregates and self-contained examples.
+
+## New drawings
+
+Each object is authored as standard TeX `picture` commands inside the cited
+canonical chapter. Build inputs are the chapter and canonical preamble at the
+integration revision. There is no separate generator, dataset, upstream image,
+licensed clip art or extra asset to fetch. The labels resolve to individual
+captions. Coordinates are schematic and dimensionless unless the caption gives
+units. For an exact rendering use the existing book preamble and XeLaTeX with
+the canonical fonts. Full-size and greyscale print acceptance remain open.
+
+| Object and TeX label | Source and pedagogical content | Evidence and rights basis |
+| --- | --- | --- |
+| I.7 `fig:I_7_cn_steigungen` | ST68 and the author's linear test equation. Two endpoint slopes of magnitudes 1 and 0.6 over the 0.5 interval. | Author-drawn independent trapezoid. Slope values are analytic. |
+| I.10 `fig:I_10_feldoperationen` | SB57 (group SB24). Gradient, divergence, curl and Laplacian with their roles and types. | Author-drawn analytic diagrams. They use no image from the original page. |
+| III.5 `fig:III_5_dfg_sonden` | RP01, SB06, Z12 and public DFG 2D3 specification. Cylinder section, streamwise and transverse axes, front and rear pressure probes. | Author-drawn schematic, no numerical field or physical mesh. Geometry facts are attributed. |
+| III.5 `fig:III_5_dfg_druckzellen` | ST67 and the cellwise pressure-space definition. Two traces can arise at an interior cell face. | Author-drawn conceptual cells. No published or pilot grid. |
+| III.5 `fig:III_5_dfg_spiegel` | ST82-84. Wall midpoint and the original, centered and mirrored cylinder positions. Coordinates of centers in metres. | Author-drawn schematic. Geometry locations are factual summary data from the report. |
+| Existing III.8 cards | SB22-31 and ST duplicates bind to the 20 pre-existing illustrations and captions in the [atlas intake](../figure_audit/atlas_v12_intake.json). | NO_TRANSFER. Prior delta semantics are covered independently on the integration base for the six corrected cards. Pairing individual original pages and final print proof remain NOT VERIFIED. |
+
+## Quantitative and external objects
+
+| Object | Case, output and provenance | Evidence boundary and rights |
+| --- | --- | --- |
+| III.5 2D3 probe and force formulas | RP01, Z12 and public DFG benchmark. SI pressure Pa and per-depth forces N/m. Synthetic circle pressures generated algebraically in the text. | Formula and independent worked example. Public facts used with attribution. |
+| III.5 John table `tab:III_5_dfg_john_2d` | Z09, comparison of dimensionless 2D3 volume-functional peaks from John (2004). Last input pressure at 7.999375 s, separate extrapolation to 8 s. | Original arithmetic comparison of reported scalars. Exact solver configuration, peak times and raw curves could not be reconstructed. No source table or artwork copied. |
+| III.5 diagnostic summaries | Z05 2D2 L2, dimensionless Strouhal, 14 cycles at about 25-30 s. Z08 2D3 preflight, 80 steps. Z10 force/pressure archive metadata. Z11 2D3 backend differences at 6400 steps. Z16 L1 Stitch, pressure and force summaries through 7.9996875 s. Z13/Z14 algebraic freeze at 8.005/6.005 s. | Summary statistics from the independent audit. Force coefficients are dimensionless and reported 2D3 pressures are in Pa. Raw fields, curves, matrices, complete restart inputs and original generator revisions are unavailable here. No reconstructed result curves or data redistribution. |
+| III.5 mirror endpoint and diagnostics | ST82-84, 3D original/mirrored/centered runs, 59 common outputs to 2.900 s. Dimensionless lift, reference difference and reflection tolerance. | Author's table of documented endpoint facts and independently checked arithmetic. The independent source report gives the run outcomes. No field archive, raw force curves or audited reproduction through 8 s. |
+| CC2D L1 deck Z06 and metadata Z02 | The report identifies the deck, the two distinct boundary contracts and eight additional files required by the archived configuration. | The archive and its exact runtime have separate provenance. No deck or code copied. Source-specific redistribution requires exact file attribution and a rights basis. |
+| FeatFlow2 identified upstream components | Independent review ties license evidence to upstream commit `91054e0be5a4699d0f695c0a154ab0b1b5bf761c`. | BSD 2-Clause applies to covered upstream files with the required notices. No license inference for the complete ZIP or private PDFs. [Pinned license](https://github.com/tudo-math-ls3/FeatFlow2/blob/91054e0be5a4699d0f695c0a154ab0b1b5bf761c/LICENSE) |
+| `measure_run.py` Z15 and archived binaries | Review read the helper statically. Full historical command, manifest, execution logs and distributed-memory accounting are missing. | The book describes an independent instrumentation contract. The archived helper's redistribution rights and running results are NOT VERIFIED. |
+
+## Public references and source versions
+
+- FeatFlow's public 2D3 task supplies geometry, wall/inflow/outflow contracts, and the DFG coefficient definition. Snapshot SHA-256 `5275756482a88ffcd5867d48b59bce7a918d22f5b2ad6a1a69aadc525f531751`. [DFG 2D3 specification](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark3_re100.html)
+- The 3D configuration describes the separate Re = 100 channel case. Snapshot SHA-256 `e7ad9e5b4716c3cac9f22bb2eda98442c9ed940c4a5f4c3d0f78f59089055fdb`. [DFG 3D configuration](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_flow3d/dfg_flow3d_configuration.html)
+- Volker John (2006), *On the efficiency of linearization schemes and coupled multigrid methods in the simulation of a 3D flow around a cylinder*, 50, 845-862. The author copy inspected in this run has SHA-256 `21b65b59672d0909b1a1e82111402c2fe205403d8346c397286e11fa74c48db7`. [DOI](https://doi.org/10.1002/fld.1080) / [Author copy](https://www.wias-berlin.de/people/john/ELECTRONIC_PAPERS/Joh06.IJNMF.pdf)
+- Volker John (2004), *Reference values for drag and lift of a two-dimensional time-dependent flow around a cylinder*, 44, 777-788. Z09 reports the values used in the book's 2D3 table. [DOI](https://doi.org/10.1002/fld.679)

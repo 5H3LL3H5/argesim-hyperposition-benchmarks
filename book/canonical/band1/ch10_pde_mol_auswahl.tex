@@ -72,6 +72,55 @@ Gegenprobe hat das Gradientenfeld von $\phi$ die Rotation null.
 Im W\"armestab unten bleibt aus $\Delta$ nur $\partial_{xx}$.
 \end{rechenbeispiel}
 
+\paragraph{Typen und Einheiten.}
+Der Druckgradient bildet $p$ in $\mathrm{Pa}$ auf einen Vektor
+in $\mathrm{Pa/m}$ ab. Die daraus folgende Beschleunigung ist
+$-\nabla p/\rho$. F\"ur Geschwindigkeit $\boldsymbol u$ in
+$\mathrm{m/s}$ misst $\nabla\cdot\boldsymbol u$ lokale Dilatation
+in $\mathrm{s^{-1}}$, w\"ahrend $\nabla\times\boldsymbol u$ ein
+Vektor in $\mathrm{s^{-1}}$ ist. So hat starre Rotation
+$\boldsymbol u=(-\omega y,\omega x,0)$ Divergenz null und
+Rotation $(0,0,2\omega)$. Der skalare Laplace-Operator bildet eine
+Temperatur auf eine Gr\"o{\ss}e in $\mathrm{K/m^2}$ ab. Erst der
+Faktor $\alpha$ in $\mathrm{m^2/s}$ ergibt $\mathrm{K/s}$.
+\abbref{fig:I_10_feldoperationen} ordnet die vier Abbildungen nach ihrem Ausgabetyp.
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.9pt}
+\begin{picture}(340,80)
+  \put(2,47){\framebox(163,28){\shortstack{Gradient $p\mapsto\nabla p$\\Steigung $\longrightarrow$ Vektor}}}
+  \put(173,47){\framebox(163,28){\shortstack{Divergenz $\boldsymbol u\mapsto\nabla\cdot\boldsymbol u$\\Nettofluss $\longrightarrow$ Skalar}}}
+  \put(2,10){\framebox(163,28){\shortstack{Rotation $\boldsymbol u\mapsto\nabla\times\boldsymbol u$\\Umlauf $\longrightarrow$ Vektor}}}
+  \put(173,10){\framebox(163,28){\shortstack{Laplace $T\mapsto\Delta T$\\Kr\"ummungssumme $\longrightarrow$ Skalar}}}
+\end{picture}
+\caption{Vier Feldoperationen und ihre Ausgabetypen. Eigenes Schema.}
+\label{fig:I_10_feldoperationen}
+\end{figure}
+
+\subsection{Drei Transportformen}
+\label{subsec:I_10_transportformen}
+Komponentenweise liefert die Produktregel
+$\partial_j(u_i u_j)=u_j\partial_j u_i+u_i\partial_j u_j$.
+Damit unterscheiden sich die advektive Form
+$(\boldsymbol u\cdot\nabla)\boldsymbol u$, die schiefsymmetrische
+Form mit Zusatz $\tfrac12\boldsymbol u\,\nabla\cdot\boldsymbol u$
+und die konservative Form mit ganzem Zusatz
+$\boldsymbol u\,\nabla\cdot\boldsymbol u$. F\"ur exakt
+divergenzfreie Felder stimmen sie \"uberein. Die Entscheidung
+zwischen den Formen ist von der Wahl der Zeitstufe f\"ur den
+Transport getrennt. Im kinetischen Energieprodukt wird die
+schiefsymmetrische Form zum Randfluss:
+\[
+ \boldsymbol u\cdot\left[(\boldsymbol u\cdot\nabla)\boldsymbol u
+       +\tfrac12\boldsymbol u\,\nabla\cdot\boldsymbol u\right]
+   =\nabla\cdot\left(\tfrac12|\boldsymbol u|^2\boldsymbol u\right).
+\]
+Beim Integrieren verschwindet ihr Beitrag bei periodischen
+R\"andern oder wenn $\boldsymbol u\cdot\boldsymbol n=0$.
+Eine r\"aumliche Diskretisierung braucht eine zu dieser
+Identit\"at passende Bilanz. Die Energiebilanz eines
+BDF2-Schritts muss zus\"atzlich die Zeitdiskretisierung enthalten.
+
 \subsection{Finite Differenzen, diskrete Eigenwerte und Stabilit\"atsgrenze}
 
 Die Idee der \emph{Linienmethode} (\emph{Method of Lines}, MOL) ist denkbar klar: Diskretisiere zun\"achst \emph{ausschlie{\ss}lich den Raum} auf einem Gitter $x_j = j\,\dx$ ($j = 0, \dots, N$ mit $\dx = L/N$) und behalte die Zeit $t$ kontinuierlich \cite{leveque2007fdm}! F\"ur eine hinreichend glatte Funktion $T(x,t)$ liefert die Taylor-Entwicklung nach rechts und links um $x_j$:
@@ -142,6 +191,19 @@ entsteht $U_j^{n+1} = (1 - \CFL)\,U_j^n + \CFL\,U_{j-1}^n$. Geometrisch folgt de
   = 1 - 4\CFL(1 - \CFL)\sin^2\!\left(\frac{\theta}{2}\right) \le 1
   \iff 0 \le \CFL \le 1.
 \]
+
+\subsection{Zellfluss und lokale Divergenz}
+\label{subsec:I_10_zellbilanz}
+Auf einer Kontrollzelle $K$ liefert der konstante Test die Bilanz
+$\int_{\partial K}\boldsymbol u\cdot\boldsymbol n =
+\int_K\nabla\cdot\boldsymbol u$. Auf dem Einheitsquadrat ist zum
+Beispiel f\"ur $\boldsymbol u=(x^2-x,0)$ der Zellnettofluss null,
+obwohl $\nabla\cdot\boldsymbol u=2x-1$ im Inneren variiert.
+Eine schwache Kontinuit\"atsgleichung pr\"uft die gewichteten
+Divergenzmomente ihres Drucktestraums. Ohne konstante Zelltests
+folgt daraus auch die separate Zellnettofluss-Bedingung im
+Allgemeinen nicht. Siehe die Druckr\"aume in
+\volref[III.5]{III}{subsec:III_5_dfg_diskretisierung}.
 
 \subsection{Upwind vs.\ Lax--Wendroff, modifizierte PDE und Minmod-TVD}
 

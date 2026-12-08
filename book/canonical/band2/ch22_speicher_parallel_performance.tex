@@ -180,6 +180,41 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
 % ------------------------------------------------------------------
 % LEVEL D: Algorithmen (Mess- und Auswertungs-Pipeline)
 % ------------------------------------------------------------------
+\subsection{Messvertrag f\"ur Segmente, Ressourcen und Wiederanlauf}
+\label{subsec:II_12_messvertrag}
+Messe die Laufzeit vom Prozessstart bis zur R\"uckkehr mit einer
+monotonen Uhr. Protokolliere separat Build, Initialisierung,
+Assemblierung, Solve und Ausgabe, mit Ereignissen f\"ur Start und
+Ende. Addiere \"uberlappende Programmtimer nicht. Nenne fehlende
+Segmente, Nutzer-/System-CPU-Zeit, maximale RSS mit Einheit und
+Messgrenze, Hardware, Threads/R\"ange, Bindung und Wiederholungen.
+Befehl, Arbeitsverzeichnis, Compilerflags, vollst\"andige
+Abh\"angigkeiten, Eingabe- und Codehashes sowie Exitstatus geh\"oren
+zum Beleg. Eine Liste ausgew\"ahlter Paketversionen ist ein Teil
+dieses Manifests.
+
+Streaming von Feldern ver\"andert Speicher und Ausgabezeit.
+FP64-Assembly und -Solve, FP32-Feldspeicherung und gemischte
+Faktorisierungspr\"azision sind separate Entscheidungen.
+Beim Restart m\"ussen Zustandsformat, Historie des Integrators,
+Zeitindex und \"uberlappende Ausgaben zusammenpassen. Eine kurze
+Neustartmessung ergibt eine Segmentzeit; Extrapolation auf eine
+vollst\"andige Trajektorie ist eine Prognose.
+
+\subsubsection{Was muss den Teilgebietsrand passieren?}
+\label{subsec:II_12_kopplung}
+Ein lokales LBM-Stencil tauscht bei einer Gebietsteilung
+Nachbarzellen an der Teilgebietsgrenze aus (Halo). Bei einem
+inkompressiblen Druckl\"oser kann die rechte Seite lokal
+aufgestellt werden, aber die gekoppelte Druckkorrektur
+ben\"otigt je nach L\"oser globale Kommunikation. Eine
+verteilte FFT kann zwischen den Transformationsrichtungen
+Daten unter vielen Prozessen umverteilen. Die drei Muster
+stellen unterschiedliche Anforderungen an Netz und Speicher.
+Ein sinnvoller Zeitvergleich fixiert zuerst den Modellvertrag,
+das akzeptierte Fehlerbudget und den Messumfang
+(\volref[III.1]{III}{subsec:III_1_dfg_fenster}).
+
 \section{Algorithmische Umsetzung der Skalierungsauswertung}
 \label{sec:II_12_algorithmus}
 

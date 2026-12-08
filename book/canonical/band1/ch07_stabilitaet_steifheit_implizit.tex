@@ -71,6 +71,42 @@ Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}
 \end{fehlerquelle}
 
 % =============================================================================
+\begin{rechenbeispiel}[Zwei Steigungen beim Crank--Nicolson-Schritt]
+\label{bsp:I_7_cn_zwei_steigungen}
+Das Steigungstrapez in \abbref{fig:I_7_cn_steigungen} liefert die gemittelte \"Anderung.
+F\"ur $y'=-y$, $y_0=1$, $h=1/2$ ergibt expliziter Euler
+$1+h(-1)=1/2$. R\"uckw\"arts-Euler benutzt $-y_1$ und liefert
+$y_1=1/(1+h)=2/3$. Crank--Nicolson mittelt $-1$ und $-y_1$:
+\[
+  y_1=1-\tfrac h2(1+y_1),\qquad y_1=\frac{1-h/2}{1+h/2}=\frac35 .
+\]
+Die exakte L\"osung ist $\exp(-1/2)\approx0{,}60653066$. Die
+Fl\"ache des Steigungstrapezes liefert den Zuwachs $-0{,}4$.
+Mehr Stufen zur Zeitintegration und mehr Iterationen zur L\"osung
+der Stufengleichung sind verschiedene Entscheidungen.
+\end{rechenbeispiel}
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.85pt}
+\begin{picture}(262,100)
+  \put(30,75){\vector(1,0){202}}
+  \put(50,20){\vector(0,1){70}}
+  \put(235,73){$t$}
+  \put(28,85){$f$}
+  \put(50,25){\line(0,1){50}}
+  \put(196,45){\line(0,1){30}}
+  \qbezier(50,25)(123,35)(196,45)
+  \put(8,21){$-1$}
+  \put(200,40){$-0{,}6$}
+  \put(60,79){$0$}
+  \put(188,79){$h$}
+  \put(87,51){Steigungstrapez}
+\end{picture}
+\caption{Crank--Nicolson verwendet beim linearen Testproblem die
+Steigungen am Anfang und am berechneten Ende. Eigenes Schema.}
+\label{fig:I_7_cn_steigungen}
+\end{figure}
+
 \section{Nichtlineare Gleichungssysteme und Newton-Iteration im Zeitschritt}
 \label{sec:I_7_newton}
 % =============================================================================

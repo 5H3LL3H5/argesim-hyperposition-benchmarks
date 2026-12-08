@@ -35,6 +35,31 @@ Ein Modell oder L\"oserlauf wird genau einer von f\"unf streng geordneten Eviden
 \end{enumerate}
 \end{definitionbox}
 
+\subsection{Was genau wurde gegengepr\"uft?}
+\label{subsec:III_1_dfg_evidenz}
+Ordne bei jeder Aussage die Referenz und das gepr\"ufte Objekt zu.
+Ein Backendvergleich fixiert Matrix, rechte Seite und Eichung.
+Eine unabh\"angige Assemblierung pr\"uft auf derselben Geometrie
+mit gleichen Basen und Gewichten zus\"atzlich Massen-, Diffusions-,
+Divergenz-, Druck- und Transportbeitr\"age. Stimmen zwei
+Zeitl\"oser auf demselben diskreten Problem \"uberein, bleibt ein
+gemeinsamer Modell- oder Diskretisierungsfehler m\"oglich.
+Erst der Vergleich definierter Zielgr\"o{\ss}en pr\"uft
+Benchmarkwerte. Feldvergleiche brauchen dar\"uber hinaus Raum,
+Komponenten, Einheiten, Vergleichszeiten und einen Abgleich
+der Gitter. Experimentelle Validierung braucht Messdaten mit
+ihren Unsicherheiten.
+
+Zwei Referenzspuren in der externen Zylinderstudie
+(\abschnref{subsec:III_5_dfg}) sind etwa durch den nat\"urlichen
+Auslauf im Webfall und das vorgegebene Profil im Archivdeck
+verschieden. Fixiere den konkreten Modellvertrag, bevor
+L\"oserzeiten oder Kurven verglichen werden. Eine kleine
+Druckdifferenzabweichung liefert keinen Nachweis f\"ur die
+Kraft. Umgekehrt kann eine bestandene Spiegelprobe einen
+systematischen Kraftfehler offenlassen
+(\abschnref{subsec:III_5_dfg_spiegel}).
+
 \subsection{Zweistufiges Pr\"ufkriterium: Ereignisfolge vor Zahlenbudget}
 \label{subsec:III_1_fehlerbudget}
 
@@ -96,6 +121,21 @@ Ein Laufzeitvergleich zwischen Verfahren verschiedener Bibliotheken ist nur auss
 \FloatBarrier
 
 % ----------------------------------------------------------------------------
+\subsubsection{Vergleichsfenster vor der Auswertung fixieren}
+\label{subsec:III_1_dfg_fenster}
+Ein interner Schritt, eine Writer-Ausgabe und ein
+Referenzzeitpunkt k\"onnen drei Zeitpunkte sein. F\"ur eine
+Fehlermetrik auf Trajektorien w\"ahle das gemeinsame Fenster
+und dieselben Zielgr\"o{\ss}en, erkl\"are Resampling und
+berichtsrelevante Abbr\"uche. Absolute und relative Abweichung,
+signierter Peak und Maximum des Betrags sind verschiedene
+Angaben. Eine extrapolierte Endzeit erh\"alt diese Kennzeichnung.
+Vergleiche bei lernenden Surrogaten vor der Laufzeit auch
+F\"alle, Split, Seeds, Regionen, Phase und Kraftfunktionale
+gegen einfache Baselines. Batchzeit pro Bild erfasst weder
+Datenbereitstellung noch Training. Zum Messumfang siehe
+\volref[II.12]{II}{subsec:II_12_messvertrag}.
+
 \section[Pareto-Front, Dolan--Mor\'e-Profile und 1\,513-Matrix]{\texorpdfstring{Pareto-Front, Dolan--Mor\'e-Profile und die 1\,513-Matrix}{Pareto-Front, Dolan-More-Profile und die 1513-Matrix}}
 \label{sec:III_1_profile}
 \label{subsec:III_1_pareto}

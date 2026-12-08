@@ -2,22 +2,52 @@
 
 ## Original source intake (#131)
 
-The [owner's source list](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/123)
-identifies four originals by SHA-256. The [historical transfer receipt](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/131#issuecomment-7474567767)
-reports 69 indexed physical pages at `626456e`. Its per-page attachment was
-unavailable in this workspace. The ranges below describe proposed teaching
-transfer. For exact original pages and figure rights the candidate status is
-NOT VERIFIED.
+The original #131 receipt indexed 69 physical pages at `626456e`. At that time
+this checkout lacked the per-page ledger and original ZIP and Spiegeltest PDF.
+The independent read of 2026-12-08 supersedes the earlier missing status. It
+verified all four original files against the hashes below, 11 inner manifest
+hashes, and the duplication of ST pages 1-65 by comparison of normalized text,
+links and 72 dpi page renders. The author of this follow-up inspected the CSV
+and JSON evidence directly. This environment could not open the four private
+originals through their source links, so the author byte and page inspection is
+NOT VERIFIED. The #133 editions remain distinct.
 
-| Required original | Expected SHA-256 | Candidate placement and disposition |
+| Original | SHA-256 | Physical inventory |
 | --- | --- | --- |
-| Referenzprotokoll PDF, 4 pp. | `b5e4c6758513f1a091697fe01ab41f7430acaf2da4ea31ae1dd4532be627e811` | II.3 and III.6, separate timer scope, physical comparison and code checks. Historical page coverage only. |
-| Dortmund Solverbausteine PDF, 65 pp. | `900ae420819615184c2b154a2e2bb347a33af45cda838762b4d14a1c79c45d9d` | I.3, II.3, III.7-III.9, compare held data, spatial modes and solver structure. Historical page coverage only. |
-| Referenzprotokoll Quellen ZIP | `d5f109a30fb1e77163112a9bb304c3159df88265be538322bdf3095f91e3639c` | Missing. No source deck, measurement, or rights claim. |
-| Dortmund Spiegeltest PDF, 84 pp. | `a5a9f9bd6cc66a72d8298183d1265641604caea9598c56e9139de60d45a8c2b7` | Missing. No substitution by the editorial sample or reuse of its images. |
+| `ARGESIM_Referenzprotokoll.pdf` (RP) | `b5e4c6758513f1a091697fe01ab41f7430acaf2da4ea31ae1dd4532be627e811` | 4 pages, RP01-04 |
+| `ARGESIM_Dortmund_Solverbausteine.pdf` (SB) | `900ae420819615184c2b154a2e2bb347a33af45cda838762b4d14a1c79c45d9d` | 65 pages, SB01-27 |
+| `ARGESIM_Dortmund_Spiegeltest.pdf` (ST) | `a5a9f9bd6cc66a72d8298183d1265641604caea9598c56e9139de60d45a8c2b7` | 84 pages, 65 duplicate links and ST66-84 |
+| `ARGESIM_Referenzprotokoll_Quellen.zip` (ZIP) | `d5f109a30fb1e77163112a9bb304c3159df88265be538322bdf3095f91e3639c` | 16 entries, including one directory and 11 manifest-checked files |
+
+The [resolved page and entry matrix](source-transfer-matrix.csv) has 169 data
+rows. Of the 153 physical PDF pages, 88 have distinct contents under the review
+procedure. Each row keeps the historical decision and status at
+`803ad2fff0f864aef5fab608453cbd666a9f9269`. Current bindings were resolved in the
+working tree based on PR #152 head `eec9f956f048899c525ce2184ba0656d4bf13fa9`.
+Treat that commit as the integration base. The PR main base was
+`fd16647b3a08f2453e329d3e4bba21eb95228bbb`. The CSV `binding_at_integration` field
+uses `path:line#label`, with ` | ` separating multiple bindings.
+German prose and mathematical symbols in the derived CSV use ASCII spellings.
+The externally supplied CSV digest above the editorial guide identifies the
+original UTF-8 bytes.
+`group_dispositions` names the decision and remaining limit for every group.
+`FIXED` covers the named teaching integration. Run evidence and rights have
+their own fields. `OPEN` indicates an outstanding row-level transfer item.
+`EVIDENCE_ONLY`, `DUPLICATE`, and `NO_TRANSFER` retain a trace without a second
+teaching object. The group-level atlas bindings cover all 20 cards. The exact
+pairing of every original atlas page with individual cards remains NOT VERIFIED
+in this run.
+
+The supplied matrix CSV SHA-256 is
+`b2d7cc6da6f0cbdc7fe58d3a3a8f6f083a89e3dc6da0a752a060abf560b08faa`.
+The supplied machine-readable review SHA-256 is
+`05e69ba8fe95700e0c96540dce532d947e35eb6498c9522d2c1e0b8828c0c218`.
+The [object register](source-object-register.md) documents new illustrations,
+source lineage, run limits and rights. Source identity, integration, numeric
+reproduction, protected materials and print acceptance have separate statuses.
 
 The #133 editorial samples are separate editions. Both were opened and
-text-inspected as private inputs during this integration.
+text-inspected as private inputs during the preceding v12 integration.
 
 | Editorial sample | SHA-256 | Pattern used |
 | --- | --- | --- |

@@ -149,6 +149,38 @@ Entscheidend f\"ur die Zuverl\"assigkeit von \texttt{esdirk32} in \texttt{embedd
 Wichtig bleibt die Trennung zwischen algebraischem Newton-Defekt und zeitlichem Diskretisierungsfehler (vgl.\ \texttt{labs/\allowbreak core\_bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak newton.py} f\"ur $\tdot{y} = -y^2$, $y(0) = 1$, $\hstep = 0{,}1$): Das exakte R\"uckw\"arts-Euler-Ergebnis betr\"agt $Y_* = 2/(1+\sqrt{1+4\hstep}) \approx 0{,}9160797831$. Volles Newton erreicht es auf $10^{-10}$ in $3$ Korrekturen ($3$ Matrizen), eingefrorenes Newton in $5$ Korrekturen ($1$ Matrix). Dennoch weichen beide um $6{,}99\cdot 10^{-3}$ von der exakten ODE-L\"osung $1/1{,}1 \approx 0{,}9090909091$ ab: Ein winziger Newton-Defekt beseitigt keinen Zeitschrittfehler!
 
 % =============================================================================
+\subsection{Vier Entscheidungen in einer impliziten Rechnung}
+\label{subsec:II_3_solverhierarchie}
+Zeitintegrator (CN oder BDF2), Behandlung der Nichtlinearit\"at
+(Extrapolation, Picard oder Newton), linearer L\"oser
+(LU oder FGMRES) und Vorkonditionierung (etwa eine
+Schur-N\"aherung) sind vier Ebenen. Die Diskretisierung fixiert
+das System, das die Iteration l\"osen soll. Eine LU-L\"osung
+innerhalb von Picard macht die \"au{\ss}ere Iteration nicht zu Newton.
+
+\begin{rechenbeispiel}[Picard und Newton f\"ur denselben BE-Schritt]
+\label{bsp:II_3_picard_newton}
+Mit $y'=-y^2$, $y_n=5/4$ und $h=1/4$ ist die diskrete Gleichung
+$F(x)=x+x^2/4-5/4=0$. Der positive Zweig hat $x=1$.
+Picard friert einen Faktor ein und setzt $x_{k+1}=5/(4+x_k)$.
+Newton setzt $x_{k+1}=x_k-F(x_k)/(1+x_k/2)$.
+Von $x_0=1/2$ aus liefert Picard $10/9$ und $45/46$,
+Newton $21/20$ und $2441/2440$. Vergleiche nach jeder Iteration
+dasselbe Residuum $|F(x_{k+1})|$ mit der vorgegebenen Toleranz.
+Kleine Schritte allein sind kein Abbruchnachweis.
+\end{rechenbeispiel}
+
+\subsubsection{Defektkorrektur mit fester Stokes-Faktorisierung}
+\label{subsec:II_3_stokes_defekt}
+F\"ur ein fest definiertes nichtlineares Residuum $F$ aktualisiere
+$z_{k+1}=z_k+K^{-1}[-F(z_k)]$ mit eingefrorener Stokes-Matrix
+$K$. Die LU kann wiederverwendet werden, ohne dass $K$ die
+aktuelle Newton-Tangente wird. Pr\"ufe das Residuum der
+Zielgleichung nach der Korrektur. Der dokumentierte ST79-Pr\"afix
+verwendet eine Resttoleranz $2\cdot10^{-11}$ und h\"ochstens
+drei Korrekturen. Er ist eine andere Diagnose als der
+Picard-Vollauf auf ST69.
+
 \section{Analytische, finite, gef\"arbte und automatische Jacobi-Matrizen}
 \label{sec:II_3_jacobian}
 % =============================================================================
@@ -215,6 +247,32 @@ Die folgenden beiden kompakten Algorithmen machen sowohl die gef\"arbte FD-Jacob
 \end{algorithmus}
 
 % =============================================================================
+\subsection{Sattelpunkt, Eichung und eingefrorener Systemtest}
+\label{subsec:II_3_frozen_system}
+Bei einer Geschwindigkeits-Druck-Diskretisierung besitzt die
+Massenmatrix die Form $E=\operatorname{diag}(M_u,0)$. Druck
+ist Multiplikator f\"ur die diskrete Kontinuit\"at. W\"ahlt man
+$B$ als diskrete Divergenz und $B^\top$ als Stokes-Kopplung
+nach passender Vorzeichenwahl f\"ur den Druck, lautet eine
+Blockmatrix $\left(\begin{smallmatrix}A_u&B^\top\\B&0\end{smallmatrix}\right)$.
+Dirichlet-Zeilen und eine erforderliche Druckeichung m\"ussen
+einheitlich behandelt werden. Der DAE-Index folgt nicht aus
+der Blockgr\"o{\ss}e.
+
+W\"ahle auf dem geeichten, skalierten System einen bekannten
+Vektor $x_\star$ und bilde $b=Ax_\star$. Vergleiche das wahre
+relative Residuum $\|b-Ax\|_2/\|b\|_2$ (bei $\|b\|_2>0$)
+und $\|x-x_\star\|_\infty$ in denselben Koordinaten.
+Auf $A=\operatorname{diag}(1,10^{-8})$ mit $x_\star=(1,1)$
+verfehlt $x=(1,0)$ eine Komponente um eins, obwohl die relative
+Restnorm nahezu $10^{-8}$ ist. Eine lineare Zielgr\"o{\ss}e
+pr\"uft man mit einem adjungierten Problem f\"ur dasselbe
+System, siehe \volref[III.9]{III}{eq:III_9_dual_cert}.
+Ein Defekt eines eingefrorenen Systems ist kein globaler
+Zeitschritt- oder Modellfehler. Erhebe f\"ur Sparse-LU auch
+Fill-in und Spitzen-RSS. Die Betriebssystemgrenze des
+Adressraums ist ein anderer Messwert.
+
 \section{Geometrische Intuition: Newton-Defekt und Jacobi-Sparsity}
 \label{sec:II_3_geometrie}
 % =============================================================================

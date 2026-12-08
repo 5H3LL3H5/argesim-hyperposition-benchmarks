@@ -320,6 +320,17 @@ Warum verwenden wir eine Reihe? Nach dem Kriterium von Liouville f\"ur eine Expo
 \subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
 \label{subsec:I_3_dft_fft_einstieg}
 
+\noindent\textbf{Zeitfenster und Frequenzraster.}
+Das Buchbild verwendet $N=160$ Werte mit $f_s=4000\,\mathrm{Hz}$,
+also ein Raster von $25\,\mathrm{Hz}$ im Fenster von $40\,\mathrm{ms}$.
+Die Originaldarstellung (SB/ST, physische S.~2--3) betrachtet eine Sekunde.
+F\"ur ein vollst\"andiges Sekundenfenster betr\"agt der Binabstand $1\,\mathrm{Hz}$.
+Die T\"one $50$ und $200\,\mathrm{Hz}$ liegen im Buch bei $k=2,8$,
+im Sekundenfenster bei $k=50,200$. Vergleiche Amplituden erst
+nach gleicher Normierung. Das Frequenzraster ist $f_s/N$,
+die Abtastgrenze ist $f_s/2$.
+
+
 \textbf{Zwei T\"one, zwei Bilder.}
 Ein Mikrofon registriert die Summe zweier Cosinuswellen,
 \[
@@ -667,6 +678,15 @@ Betrachtet man ein periodisches Feld auf $[0, L]$ und tastet es an $N$ \"aquidis
   \label{eq:I_3_aliasing}
 \end{equation}
 Zwei physikalisch v\"ollig verschiedene Wellen (etwa $k = 1$ und $k = 5$ auf einem $N=4$-Punkt-Gitter) erzeugen dieselben Abtastwerte $(0, 1, 0, -1)$ beim Imagin\"arteil $\sin(2\pi k x_j / L)$. Dieses Ph\"anomen hei{\ss}t \textbf{Aliasing}: Ein Gitter mit $N$ Knoten kann reelle Schwingungen nur bis zur \textbf{Nyquist-Grenze} $\abs{k} < N/2$ eindeutig aufl\"osen.
+
+\paragraph{Beobachten und Abfragen.}
+Auf $x_j=j/N$ stimmen die Beobachtungen von $\cos(2\pi kx)$
+und $\cos(2\pi(k+N)x)$ \"uberein. Bei $x=1/(2N)$ sind sie
+gegensinnig, sofern der erste Kosinus dort ungleich null ist.
+Ein dichteres Ausgabegitter kann also zwei unbekannte Eing\"ange
+mit gleicher Beobachtung nicht unterscheiden. Vergleiche ein
+gelerntes Feld auf denselben Abfragepunkten mit Interpolation und
+mit einer unabh\"angig fein berechneten Referenz.
 
 \subsection{Messdaten, Fehlerma{\ss}e und lineare Regression (Kleinste Quadrate)}
 \label{subsubsec:I_3_kleinste_quadrate}

@@ -48,6 +48,24 @@ Betrachten wir einen zeitdiskreten physikalischen Propagator $\statevec{u}_{n+1}
   \item \textbf{Spektraler R\"uckkopplungsfehler bei \texttt{FNO1d}:} Nichtlineare Aktivierungen zwischen Spektralschichten streuen Energie in hohe Moden, die beim n\"achsten Aufruf auf einem endlichen Gitter als \emph{Aliasing} in niedrige Moden zur\"uckfalten k\"onnen; kontrollierte Mehrschritt-Messungen \"uber $30$~Schritte zeigen einen schnellen kumulativen Fehleranstieg (wobei die genaue Wachstumsrate von der konkreten Kopplung und den Anfangsdaten abh\"angt).
 \end{enumerate}
 
+\subsubsection{Endzeit, Direktausgabe und Rollout}
+\label{subsec:III_9_kausalpraefix}
+Eine Endzeitabbildung liefert nur den Zustand bei $T$.
+Bei einer zeitparametrisierten Direktausgabe wird jeder
+Zeitpunkt aus den Eingabedaten abgefragt. Ein Rollout
+benutzt seine vorherige Ausgabe als n\"achste Eingabe
+und kann Fehler aufschaukeln. F\"ur einen Kausalit\"atstest
+betrachte zwei Eingabefolgen $(1,2,3)$ und $(1,2,9)$.
+Der kausale Kontrollfilter $v_i=(a_i+a_{i-1})/2$
+mit $a_{-1}=0$ liefert bis Index 1 in beiden F\"allen
+$(1/2,3/2)$. Die bewusst zukunftsnutzende Kontrolle
+$w_i=(a_i+a_{i+1})/2$ liefert bei Index 1 dagegen
+$5/2$ und $11/2$. Fixiere die Abfrage- und Eingabezeiten,
+variiere nur die Werte nach dem gemeinsamen Pr\"afix und
+pr\"ufe das gesamte Pr\"afix gegen eine
+vorab gew\"ahlte Toleranz. Ein einzelner Pr\"afixtest
+ist eine Gegenprobe, kein allgemeiner Kausalit\"atsbeweis.
+
 \subsection{Informationstheoretische und modale OOD-Grenzen}
 \label{subsec:III_9_ood}
 
@@ -185,6 +203,24 @@ Residuenwert ohne Stabilit\"atsbeleg und ein konformes Band sind
 jeweils f\"ur sich kein deterministisches Einzelfallzertifikat.
 
 % =============================================================================
+\subsubsection{Direkte Feldmischung braucht eine eigene Bilanz}
+\label{subsec:III_9_feldmischung}
+Mische zwei solenoidale Geschwindigkeiten als
+$\boldsymbol u=\gamma\boldsymbol u_1+(1-\gamma)\boldsymbol u_2$.
+Dann liefert die Produktregel
+$\nabla\cdot\boldsymbol u=\nabla\gamma\cdot
+(\boldsymbol u_1-\boldsymbol u_2)$. Auf dem
+Einheitsquadrat ergibt $\gamma=x$, $\boldsymbol u_1=(1,0)$
+und $\boldsymbol u_2=(0,0)$ aus zwei quellenfreien Feldern
+ein Mischfeld mit Divergenz eins. Innere Netzmerkmale
+haben keinen unmittelbaren physikalischen Massenvertrag.
+Ist der Randfluss einer Korrektur festgehalten, ist
+auch das Integral ihrer Divergenz durch diesen Fluss
+festgelegt. Eine Korrektur mit Nullrandfluss kann
+einen Fehler des mittleren Divergenzintegrals nicht
+ausgleichen. Pr\"ufe Fl\"achenfl\"usse, lokale Punkte
+und Kraftanteile separat.
+
 \section{Wie ver\"andern hohe Frequenzen, gro{\ss}e Amplituden und wiederholte Schritte den Fehler?}
 \label{sec:III_9_geometrie}
 % =============================================================================
