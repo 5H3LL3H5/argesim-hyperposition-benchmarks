@@ -212,6 +212,12 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 \section[Methodengrenzen und offene Forschungsfragen]{Grenzen gegenw\"artiger Methoden und offene Forschungsfragen}
 \label{sec:III_12_offene_fragen}
 % =============================================================================
+\subsection*{Hilft eine feinere Rechnung oder eine weitere Messung?}
+Ein Sensor in der Mitte eines an beiden Enden gek\"uhlten Stabs misst f\"ur die Mode $\sin(2\pi x/L)$ zu jeder Zeit null. Anfangsprofile, die sich nur in dieser Mode unterscheiden, liefern also dieselbe Messreihe. Eine kleinere Zeitschrittweite macht die Rechnung genauer, l\"asst die fehlende Information aber nicht entstehen. Ein zweiter Sensor bei $L/4$ reagiert auf die Mode mit dem Faktor eins. Dort l\"asst sich durch eine Messung entscheiden, welches Profil vorlag.
+
+Bei der Str\"omung um einen Zylinder muss man die gesuchte Gr\"o{\ss}e ebenso fr\"uh festlegen. Druck an einer Sonde, integrierter Auftrieb und das vollst\"andige Geschwindigkeitsfeld sind drei verschiedene Aufgaben. Zwei Modelle k\"onnen am Sensor \"ubereinstimmen und dennoch verschiedene Wandkr\"afte liefern. F\"ur einen Methodenvergleich legt man deshalb Geometrie, Randwerte, Auswertezeit und Kraftdefinition fest. Der klassische Referenzlauf erh\"alt zun\"achst eine Raum- und Zeitverfeinerung. Erst dann zeigt der Vergleich mit denselben Eingangsf\"allen, welchen Fehler eine schnelle Feldvorhersage zus\"atzlich einf\"uhrt.
+
+An einer Gittergrenze einer D2Q9-Rechnung l\"asst sich eine kleinere Frage algebraisch pr\"ufen. Die einlaufenden Richtungen $(1,0)$, $(1,1)$, $(1,-1)$ werden um $(-2a,a,a)$ ge\"andert. Die Summe ist null. Auch beide Impulskomponenten \"andern sich um null. Trotzdem \"andert sich das zweite Moment in Querrichtung um $2a$. Gleiche Dichte und gleicher Impuls legen also noch nicht alle Populationen fest. Vor einem Einsatz muss man die Nichtnegativit\"at, die Stelle im Kollisions- und Streamingablauf und die Wirkung \"uber mehrere Schritte pr\"ufen. Diese Rechnung ist ein Schnittstellentest. Eine Genauigkeitsaussage \"uber den Zylinder erfordert den Feld- und Kraftvergleich.
 
 Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlschl\"age noch dokumentierte Blocker:
 \begin{enumerate}[itemsep=1pt,topsep=1pt,parsep=0pt]

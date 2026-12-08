@@ -380,9 +380,11 @@ Unter diesen Voraussetzungen gilt f\"ur $0\le t\le T$
   \end{cases}
   \label{eq:appC_gronwall_bound}
 \end{equation}
-Warum verlangt der Satz ein gemeinsames Gebiet? Setze $p=0$, $\Omega=[-1,1]$ und $f(x)=2\sqrt{\max(x-1,0)}$. Innerhalb des Gebiets ist $f=0$. Die L\"osung $x(t)=1+t^2$ beginnt am Rand und verl\"asst ihn sofort. Wer die Gebietsinvarianz aus der Schranke selbst herleiten m\"ochte, braucht daher einen zus\"atzlichen Fortsetzungsnachweis, etwa \"uber einen strikt inneren Puffer.
+
 Bei Unstetigkeiten von $\statevec{p}$ an hybriden Reset-Zeiten $t_j$ mit stetiger exakter Bahn $\statevec{x}$ erh\"ohen Sprungh\"ohen $\Delta_j := \norm{\statevec{p}(t_j^+) - \statevec{p}(t_j^-)}$ die Schranke um den Term $\sum_{t_j \le t} \mathrm{e}^{L(t - t_j)}\Delta_j$; springen hingegen \emph{beide} Bahnen \"uber eine Reset-Abbildung $\statevec{R}$ (bzw.\ deren N\"aherung), m\"ussen zus\"atzlich der Lipschitz-Faktor der Reset-Abbildung und der Reset-Defekt je glattem Modusintervall einbezogen werden.
 \end{satzbox}
+
+Warum verlangt der Satz ein gemeinsames Gebiet? Setze $p=0$, $\Omega=[-1,1]$ und $f(x)=2\sqrt{\max(x-1,0)}$. Innerhalb des Gebiets ist $f=0$. Die L\"osung $x(t)=1+t^2$ beginnt am Rand und verl\"asst ihn sofort. Wer die Gebietsinvarianz aus der Schranke selbst herleiten m\"ochte, braucht daher einen zus\"atzlichen Fortsetzungsnachweis, etwa \"uber einen strikt inneren Puffer.
 
 \begin{proof}
 {\widowpenalty=10000\predisplaypenalty=10000
@@ -409,6 +411,7 @@ Einsetzen in $\norm{\statevec{e}(t)} \le e_0 + dt + L u(t)$ k\"urzt $-dt + dt = 
 % =============================================================================
 
 \noindent
+Der folgende C++-Ausschnitt verwendet den Allokationsw\"achter und die Z\"ahler der vollst\"andigen Quelldatei.
 Die zustandslose Python-Schnittstelle \texttt{InitialValueProblem} verlangt einen endlichen, nichtleeren Anfangszustand $\statevec{y}_0$, strikt wachsende Zeiten $t_{\mathrm{bound}} > t_0$ sowie bei jeder Auswertung der rechten Seite identische Dimension $\dim(\statevec{f}) = \dim(\statevec{y}_0)$ ohne \texttt{NaN}/\texttt{Inf}-Werte (\volref[Kap.~II.1]{II}{ch:II_1}). F\"ur das Testproblem $y' = -2y$, $y(0) = 1$, $t \in [0, 1]$ und klassisches RK4 mit $h = 0{,}01$ ($N = 100$) betr\"agt der globale Fehler nach dem Taylor-Rest auf der negativen reellen Achse h\"ochstens $N\frac{(2h)^5}{120} + 32 N \macheps \approx 2{,}67\cdot 10^{-9}$. Das zugeh\"orige C++20-Gegenst\"uck \texttt{argesim\_benchmarks/kernels/rhs\_vertrag.cpp} erzwingt unver\"anderliche Eingabezust\"ande per \texttt{std::span<const double>}, \"uberlagert den globalen C++-\texttt{operator new} mittels \texttt{AllocGuard} und pr\"uft per \texttt{check\_\allowbreak const\_\allowbreak invariance\_\allowbreak and\_\allowbreak zero\_\allowbreak alloc}, dass innerhalb der rechten Seite und der DAE-Residualauswertung null \texttt{operator new}-Heap-Allokationen und null Zustandsmutationen auftreten:
 
 \needspace{11\baselineskip}
@@ -451,7 +454,7 @@ Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen
 
 \begin{table}[htbp]
   \centering
-  \caption{Zusammenfassung der Stabilit\"atsfunktionen, Ordnungen und Einsatzgrenzen aller kanonischen Verfahren (Band~I--III).}
+  \caption{Zusammenfassung der Stabilit\"atsfunktionen, Ordnungen und Einsatzgrenzen ausgew\"ahlter zentraler Verfahren (Band~I--III).}
   \label{tab:appC_stabilitaet_konvergenz}
   \scriptsize\setlength{\tabcolsep}{3.5pt}
   \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{3.55cm}>{\raggedright\arraybackslash}X@{}}
@@ -465,7 +468,7 @@ Erweiterte C++20-Referenzkerne in \texttt{argesim\_benchmarks/kernels/} umfassen
     Trapezregel & $p = 2$ & $R(z) = \frac{1+z/2}{1-z/2}$, A-stabil & Nicht L-stabil ($R(-\infty) = -1$: schwingende steife Moden) \\
     \texttt{ESDIRK32} / \texttt{Radau~IIA} & $3(2)$ / $5(3)$ & L-stabil ($R(\infty) = 0$) & Steife ODEs und Index-1-DAEs (\texttt{C01}, \texttt{C05}, \texttt{C21}) \\
     \texttt{BDF(1..5)} / \texttt{IDAS} & $1$--$5$ & $A(\alpha)$-stabil ($\alpha \approx 51{,}8^\circ$ bei $k=5$) & Steife ODEs/DAEs gro{\ss}er Dimension; Historie bei Reset neu starten \\
-    St\"ormer--Verlet / \texttt{RATTLE} & $p = 2$ & Symplektisch, zeitreversibel & Hamiltonsche Langzeitbahnen und Index-3-Mechanik (\texttt{C07}) \\
+    St\"ormer--Verlet / \texttt{RATTLE} & $p = 2$ & Symplektisch bei regul\"arer konservativer Mechanik & Hamiltonsche Langzeitbahnen und Index-3-Mechanik (\texttt{C07}) \\
     \texttt{QSS1}--\texttt{QSS4} & $1$--$4$ & Ereignisgetrieben ($\dq$, Hysterese) & D\"unn gekoppelte Systeme (\texttt{C09}, \texttt{C12}); nicht f\"ur steife Ringe \\
     \texttt{LIQSS1--3} / \texttt{LIQSS-BDF} & $1$--$3$ / gemischt & Lokal implizit bzw.\ BDF-gekoppelt & Steife d\"unne Netze; \texttt{mLIQSS} $\bigO(N^3)$-Engstelle im Referenz-Solver behoben \\
     \texttt{D2Q9}-BGK-LBM & $\bigO(\dx^2,$ $\Ma^2)$ & Massenerhaltend (Bounce-Back) & Inkompressible Kavit\"at (\texttt{CP2}); \texttt{equilibrium}-Deckel verliert Masse \\
