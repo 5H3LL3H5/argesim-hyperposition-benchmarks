@@ -1589,10 +1589,10 @@ def build_v11_11b() -> tuple[V11FigureMeta, dict[str, Any]]:
     cbar.set_label("$|\\mathbf{u}| / U_0$", fontsize=16.0, labelpad=8.0)
 
     # Panel B: Couette analytical linear profile vs CFL lattice cone (t1_lbm.svg Panel B + k7_cfl.svg)
-    _panel_header(fig, "B", "Couette-Profil & Gittercharakteristik", 494, 438, w_u, h_u)
+    _panel_header(fig, "B", "Zwei Aufgaben mit bewegter Wand", 494, 438, w_u, h_u)
     ax_b = _add_rect_ax(fig, 574, 148, 356, 254, w_u, h_u, schematic=False)
     y_norm = np.linspace(0.0, 1.0, 40)
-    ax_b.plot(y_norm, y_norm, color=INK, lw=2.8, label="Couette $u_x/U_0 = y/H$")
+    ax_b.plot(y_norm, y_norm, color=INK, lw=2.8, label="Ebene Couette-Str\u00f6mung")
     # Extract centerline u_x from res.grid for comparison (non-Couette cavity centerline shows boundary layer)
     grid_arr = np.asarray(res.grid, dtype=float)
     rho_c = np.sum(grid_arr[:, nx // 2, :], axis=-1)
@@ -1612,7 +1612,7 @@ def build_v11_11b() -> tuple[V11FigureMeta, dict[str, Any]]:
     meta = V11FigureMeta(
         figure_id="fig_II_11b_lbm_cavity_couette_v11",
         figure_type="Field visualizations",
-        concept="Computed 2D D2Q9 lid-driven cavity velocity magnitude and centerline vs analytical Couette profile",
+        concept="Computed 2D D2Q9 lid-driven cavity velocity magnitude and centerline alongside a different Couette boundary-value problem",
         didactic_purpose="Restore t1_lbm.svg 2D field visualization and profile check for Chapter II.11.",
         data_provenance="Computed cp2_task2_lid_driven_cavity(nx=21, iterations=400, reynolds=100, boundary='bounce-back')",
         related_equation="eq:II_11_scaling; eq:II_11_ladd_bb",

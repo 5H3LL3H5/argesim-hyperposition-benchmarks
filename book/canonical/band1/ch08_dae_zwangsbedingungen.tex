@@ -8,6 +8,8 @@
 \chaptermark{DAEs und geometrische Integration}
 \label{ch:I_8}
 
+\noindent\textbf{Erst verstehen.} Eine starre Stange verbindet einen beweglichen Punkt mit einem festen Lager. Darf der Punkt an einem beliebigen Ort starten? Nein: Sein Abstand zum Lager muss der Stangenl\"ange entsprechen. Auch seine Anfangsgeschwindigkeit muss zur Bindung passen. Wir unterscheiden Bewegungsgleichungen von Bedingungen, die in jedem Augenblick gelten m\"ussen.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 Ein starres Pendel der L\"ange $\ell$ wird in kartesischen Koordinaten $(x, y)$ modelliert. Wenn wir Startort und Startgeschwindigkeit unabh\"angig vorgeben, widerspricht sich das Gleichungssystem bereits zum Zeitpunkt $t_0$ --- und selbst bei g\"ultigem Start driften viele Standard-Integratoren langsam vom Kreis weg. \emph{Wie erkennt man zul\"assige Anfangszust\"ande, warum erschwert der Differentiationsindex~3 die numerische Integration und wie bewahrt das symplektische \texttt{RATTLE}-Verfahren die Kreisbahn exakt sowie den Energiefehler langfristig beschr\"ankt?}
 \end{leitfrage}
@@ -136,7 +138,7 @@ Die klassische \emph{Baumgarte-Stabilisierung} \cite{baumgarte1972stabilization}
 \end{equation}
 Die Eigenwerte dieser linearen Fehlerdynamik lauten $\mu_{\pm} = -\baumgartealpha \pm \sqrt{\baumgartealpha^2 - \baumgartebeta^2}$. W\"ahlen wir f\"ur eine vorgegebene Erholungszeit $T_{\mathrm{B}} > 0$ den kritisch ged\"ampften Fall $\baumgartealpha = \baumgartebeta = 1/T_{\mathrm{B}}$, entsteht ein doppelter Eigenwert $-1/T_{\mathrm{B}}$ mit der analytischen L\"osung $g(t) = \bigl(g(0) + (\tdot{g}(0) + g(0)/T_{\mathrm{B}})t\bigr)\,\mathrm{e}^{-t/T_{\mathrm{B}}}$.
 
-Wie verh\"alt sich ein explizites Runge-Kutta-Verfahren auf diesem Fehlerblock? Schreiben wir den dimensionslosen Fehlervektor $\statevec{e} = (g,\, T_{\mathrm{B}}\tdot{g})\transpose$, so lautet \glref{eq:I_8_baumgarte} bei $\baumgartealpha = \baumgartebeta = 1/T_{\mathrm{B}}$:
+Wie verh\"alt sich ein explizites Runge-Kutta-Verfahren auf diesem Fehlerblock? Schreiben wir den Fehlervektor mit zwei gleich skalierten Komponenten der Einheit $\unit{m^2}$ $\statevec{e} = (g,\, T_{\mathrm{B}}\tdot{g})\transpose$, so lautet \glref{eq:I_8_baumgarte} bei $\baumgartealpha = \baumgartebeta = 1/T_{\mathrm{B}}$:
 \[
   T_{\mathrm{B}}\,\tdot{\statevec{e}} = \begin{pmatrix} 0 & 1 \\ -1 & -2 \end{pmatrix} \statevec{e}
   = (-\eye + \mat{N})\,\statevec{e} =: \mat{B}\,\statevec{e},
@@ -236,7 +238,7 @@ Ausgehend von einem konsistenten Zustand $(\statevec{q}_n, \statevec{v}_n)$ mit 
     \label{eq:I_8_rattle_v}
   \end{equation}
 \end{enumerate}
-Das Verfahren~\eqref{eq:I_8_rattle_q}--\eqref{eq:I_8_rattle_v} ist auf der Zwangsbedingungen-Mannigfaltigkeit symplektisch und zeitsymmetrisch ($\hstep \mapsto -\hstep$). Es besitzt globale Konvergenzordnung~$2$ und h\"alt Position sowie Geschwindigkeit bis auf Maschinengenauigkeit exakt.
+Das Verfahren~\eqref{eq:I_8_rattle_q}--\eqref{eq:I_8_rattle_v} ist auf der Zwangsbedingungen-Mannigfaltigkeit symplektisch und zeitsymmetrisch ($\hstep \mapsto -\hstep$). Es besitzt globale Konvergenzordnung~$2$ und erf\"ullt die Positions- und Tangentialbindung bis zur L\"ose- und Rundungsgenauigkeit. Mit der Schrittweite \"andern sich dennoch Bahn und Phase.
 \end{satzbox}
 
 Beachten wir eine tiefgr\"undige Einsicht aus \satzref{satz:I_8_rattle}: \emph{Auf dem Kreis zu bleiben beweist noch keine exakte Phase!} Betrachten wir einen kraftfreien Rotor ($\statevec{a} = \statevec{0}$) auf dem Einheitskreis $\ell = 1$ mit konstanter Bahngeschwindigkeit $\abs{\statevec{v}} = 1$. In jedem \texttt{RATTLE}-Schritt hat der Queranteil $\statevec{b}$ im alten Tangentialraum exakt die L\"ange $\hstep \abs{\statevec{v}}$; geometrisch legt der neue Punkt also den Bogenwinkel $\Delta\varphi = \arcsin(\hstep\abs{\statevec{v}}/\ell)$ zur\"uck, w\"ahrend der exakte Winkel $\hstep\abs{\statevec{v}}/\ell$ betr\"agt. Wenden wir auf die Funktion $\psi(s) = (1 - s)^{-1/2}$ mit $s = u^2 \in [0, z^2]$ ($z = \hstep\abs{\statevec{v}}/\ell < 1$) den Mittelwertsatz der Differentialrechnung an, gibt es ein $\sigma \in (0, u^2)$ mit $\psi(u^2) - \psi(0) = \sprime{\psi}(\sigma)\,u^2 = \frac{u^2}{2(1 - \sigma)^{3/2}} \le \frac{u^2}{2(1 - z^2)^{3/2}}$. Integration \"uber $[0, z]$ liefert f\"ur den Phasenfehler nach $n$ Schritten:
@@ -288,7 +290,7 @@ Der Normalenanteil bez\"uglich $\statevec{q}_1$ ($\norm{\statevec{q}_1}^2 = 1$) 
 \begin{align*}
   \frac{\statevec{q}_1\transpose \statevec{w}}{\norm{\statevec{q}_1}^2}
   &= 0{,}98854140\cdot(-0{,}11458601) + 0{,}15095\cdot 1{,}01900000 \\
-  &= -0{,}11327301 + 0{,}15381805 = 0{,}04054504\,\unit{m/s}.
+  &= -0{,}11327301 + 0{,}15381805 = 0{,}04054504\,\unit{s^{-1}}.
 \end{align*}
 Abziehen dieses Anteils nach \glref{eq:I_8_rattle_v} liefert die neue Geschwindigkeit:
 \[
@@ -383,8 +385,12 @@ Das ausf\"uhrbare Labor \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\al
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei DAEs und Zwangsbedingungen]
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
-  \item \textbf{Naive Index-3-Diskretisierung:} Die direkte Anwendung von \texttt{RK45} oder Standard-\texttt{BDF} auf ein unreduziertes Index-$3$-System scheitert an singul\"aren Iterationsmatrizen und Ordnungsverlust.
-  \item \textbf{Vergessene Geschwindigkeits- oder Beschleunigungsbindung beim Start:} Erf\"ullt ein Startpunkt nur $\norm{\statevec{q}_0} = \ell$, hat aber eine radiale Geschwindigkeitskomponente $\statevec{q}_0\transpose \statevec{v}_0 \neq 0$, bricht ein konsistenter DAE-Solver sofort bei $t_0$ ab.
+  \item \textbf{Direkte Diskretisierung bei Index~3.} Ein ODE-Verfahren wie RK45 ben\"otigt eine explizite rechte Seite. Bei R\"uckw\"arts-Euler f\"ur die DAE entscheidet dagegen die Ableitung der diskreten Residuen. F\"ur $m=\ell=1$, $g=0$, $q=(1,0)$, $v=0$ und $\lambda=0$ lauten diese $q-q_n-hv$, $v-v_n+h\lambda q$ und $(q^\mathsf{T}q-1)/2$. In der Reihenfolge $(q_x,q_y,v_x,v_y,\lambda)$ entsteht
+  \[
+   \begin{pmatrix}1&0&-h&0&0\\0&1&0&-h&0\\0&0&1&0&h\\0&0&0&1&0\\1&0&0&0&0\end{pmatrix}.
+  \]
+  Die Determinante ist $-h^2$. F\"ur $h>0$ ist die Matrix regul\"ar. Kleine Schritte, Fehlerfortpflanzung auf versteckten Bindungen und m\"ogliche Ordnungsreduktion verlangen eine eigene Untersuchung.
+  \item \textbf{Vergessene Geschwindigkeits- oder Beschleunigungsbindung beim Start:} Erf\"ullt ein Startpunkt nur $\norm{\statevec{q}_0} = \ell$, hat aber eine radiale Geschwindigkeitskomponente $\statevec{q}_0\transpose \statevec{v}_0 \neq 0$, liegt die angegebene Geschwindigkeit au{\ss}erhalb des Tangentialraums. Der hier verwendete RATTLE-L\"oser pr\"uft beide Bindungen vor dem ersten Schritt und meldet den Eingabefehler. F\"ur geeignete Index-$1$-Formulierungen kann eine eigene Initialisierungsrechnung wie \texttt{IDACalcIC} freigegebene Anfangskomponenten aus den Bindungen bestimmen (siehe das Beispiel zur Astwahl oben).
   \item \textbf{Unsymplektische Projektion bei Langzeitsimulation:} Eine reine Schrittweitenreduktion eines nicht-symplektischen L\"osers verhindert auf langen Horizonten weder Phasendrift noch schleichenden Energieverlust bzw.\ -gewinn.
   \item \textbf{Wechsel der Bindung ohne Neustart (ARGESIM~C07):} Trifft beim Stiftpendel der Faden auf den Stift, verk\"urzt sich schlagartig $\ell$; dies ist ein hybrides Ereignis (\kapref{ch:I_9}), das Stetigkeit des Ortes und Pr\"ufung des neuen Tangential- bzw.\ Impulsgesetzes erfordert.
 \end{enumerate}
@@ -403,7 +409,7 @@ Der Differentiationsindex gibt an, wie viele Ableitungen versteckte Zwangsbeding
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Ausgehend von semi-expliziten DAEs und der Residualform haben wir den Differentiationsindex definiert und am kartesischen Pendel von Index~$3$ bis auf Index~$1$ durchdifferenziert. Wir haben gesehen, warum unreduzierte Index-$1$-Formulierungen zu Constraint Drift f\"uhren, wie Baumgarte-Stabilisierung die Fehlerdynamik kritisch d\"ampft (inklusive ihres Stabilit\"ats-Jordan-Blocks) und wie das symplektische \texttt{RATTLE}-Verfahren Ort und Geschwindigkeit geometrisch exakt auf der Mannigfaltigkeit h\"alt. Im n\"achsten \kapref{ch:I_9} untersuchen wir, was geschieht, wenn Zwangsbedingungen oder Bewegungsgesetze sich w\"ahrend der Simulation schlagartig \"andern --- die hybriden Systeme.
+Ausgehend von semi-expliziten DAEs und der Residualform haben wir den Differentiationsindex definiert und am kartesischen Pendel von Index~$3$ bis auf Index~$1$ durchdifferenziert. Wir haben gesehen, warum die auf Index~1 reduzierte, unstabilisierte Formulierung Bindungsdrift zul\"asst, wie Baumgarte-Stabilisierung die Fehlerdynamik kritisch d\"ampft (inklusive ihres Stabilit\"ats-Jordan-Blocks) und wie das symplektische \texttt{RATTLE}-Verfahren Ort und Geschwindigkeit geometrisch exakt auf der Mannigfaltigkeit h\"alt. Im n\"achsten \kapref{ch:I_9} untersuchen wir, was geschieht, wenn Zwangsbedingungen oder Bewegungsgesetze sich w\"ahrend der Simulation schlagartig \"andern --- die hybriden Systeme.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.8]
 \setlength{\parskip}{0pt}%

@@ -455,9 +455,8 @@ def run_pdes_comparison(params: dict[str, Any], seed: int = 42) -> dict[str, Any
     ).run(until=until)
     tw_lazy_s = time.perf_counter() - t0
 
-    if not (
-        seq_res.checksum == cmb_res.checksum == tw_aggr.checksum == tw_lazy.checksum
-    ):
+    if any(result.trace != seq_res.trace or result.final_states != seq_res.final_states
+           for result in (cmb_res, tw_aggr, tw_lazy)):
         raise AssertionError("PDES synchronization engines diverged from sequential oracle")
 
     return {

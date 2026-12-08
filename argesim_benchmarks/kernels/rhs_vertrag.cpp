@@ -1,7 +1,7 @@
 // C++20 ODE/DAE RHS and residual interface contract verifier:
 // - const state invariance via std::span<const double>
 // - zero-allocation evaluation check during RHS/residual loops
-// - ODE RHS and index-2 DAE residual consistency verification
+// - ODE RHS and index-3 position-constraint DAE residual consistency verification
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -184,26 +184,42 @@ void run_self_check() {
 }
 
 void run_bench(std::size_t iters) {
-    const std::array<double, 2> y0{1.2, -0.4};
+    // Volatile input reads keep the arithmetic observable under -O3/LTO.
+    // Varying both state components prevents replacement by a constant rate.
+    // The reported rate includes input generation and checksum accumulation.
+    volatile double input_seed = 1.2;
     std::array<double, 2> rate{};
     volatile double sink = 0.0;
-    const auto t0 = std::chrono::steady_clock::now();
-    {
-        AllocGuard guard;
-        for (std::size_t i = 0; i < iters; ++i) {
-            vanderpol_rhs(static_cast<double>(i) * 1.0e-4, y0, rate);
-            sink += rate[1];
+    const auto measure = [&](auto evaluate) {
+        const auto start = std::chrono::steady_clock::now();
+        {
+            AllocGuard guard;
+            for (std::size_t i = 0; i < iters; ++i) {
+                const double perturbation = static_cast<double>(i % 17) * 1.0e-4;
+                const std::array<double, 2> state{input_seed + perturbation, -0.4 + perturbation};
+                evaluate(state, i);
+                sink = sink + rate[0] + rate[1];
+            }
         }
-    }
-    const auto t1 = std::chrono::steady_clock::now();
-    if (g_eval_allocs.load(std::memory_order_acquire) != 0) {
-        throw std::runtime_error("heap allocation during RHS benchmark");
-    }
-    const double wall_s = std::chrono::duration<double>(t1 - t0).count();
+        const auto elapsed = std::chrono::steady_clock::now() - start;
+        if (g_eval_allocs.load(std::memory_order_acquire) != 0) {
+            throw std::runtime_error("heap allocation during RHS benchmark");
+        }
+        return std::chrono::duration<double>(elapsed).count();
+    };
+    const double baseline_s = measure([&](const auto& state, std::size_t) {
+        rate = state;
+    });
+    const double baseline_sink = sink;
+    sink = 0.0;
+    const double wall_s = measure([&](const auto& state, std::size_t i) {
+        vanderpol_rhs(static_cast<double>(i) * 1.0e-4, state, rate);
+    });
     const double evals_per_s = wall_s > 0.0 ? static_cast<double>(iters) / wall_s : 0.0;
     std::cout << std::setprecision(10)
               << "iters=" << iters
               << " wall_s=" << wall_s
+              << " baseline_s=" << baseline_s << " baseline_sink=" << baseline_sink
               << " evals_per_s=" << evals_per_s
               << " allocs=" << g_eval_allocs.load()
               << " sink=" << sink << '\n';

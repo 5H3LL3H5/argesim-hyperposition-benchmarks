@@ -8,6 +8,8 @@
 \chaptermark{Hybride Systeme und Diskontinuit\"aten}
 \label{ch:I_9}
 
+\noindent\textbf{Erst verstehen.} Ein Ball f\"allt auf den Boden. Direkt vor dem Aufprall bewegt er sich nach unten, direkt danach nach oben. Kann eine einzige glatte Kurve f\"ur seine Geschwindigkeit beide Vorg\"ange richtig darstellen? Wir m\"ussen den Treffzeitpunkt finden und dort eine eigene Regel ausf\"uhren. Zwischen den Ereignissen darf der gew\"ohnliche Integrator weiterrechnen.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 Ein springender Ball ber\"uhrt den starren Boden zwischen zwei Zeitschritten des Integrators und prallt augenblicklich mit umgekehrter, ged\"ampfter Geschwindigkeit wieder ab. Wenn der Solver nur an Schrittenden pr\"uft oder einen glatten Interpolanten \"uber den Sto{\ss} hinweglegt, bricht seine Konvergenzordnung zusammen. \emph{Wie lokalisiert man Schaltereignisse zuverl\"assig bis auf die Zeitaufl\"osung, wie ver\"andert ein zeitlich verschobener Sto{\ss} die Empfindlichkeit einer Trajektorie (Saltation) und wie f\"angt man unendlich viele St\"o{\ss}e in endlicher Zeit (Zeno) sauber ab?}
 \end{leitfrage}
@@ -138,7 +140,7 @@ Am nominellen transversalen Ereignis $(t_*, \statevec{x}^-)$ seien $g$, $\statev
 \end{satzbox}
 
 \begin{proof}
-Wir f\"uhren die Herleitung bis auf quadratische Restterme $\bigO(\norm{\delta\statevec{x}^-}^2)$ in drei klaren Schritten aus:
+Unter $C^1$ ist die Linearisierung mit einem Rest $o(\norm{\delta\statevec{x}^-})$ g\"ultig. F\"ur die folgenden quadratischen Reste setzen wir lokal Lipschitz-stetige erste Ableitungen von W\"achtern, Reset und einseitigen Fl\"ussen voraus. Damit f\"uhren wir die Herleitung bis auf quadratische Restterme $\bigO(\norm{\delta\statevec{x}^-}^2)$ in drei klaren Schritten aus:
 \begin{enumerate}
   \item \textbf{Zeitversatz $\delta\tau$:} Zum verschobenen Schaltzeitpunkt $t_* + \delta\tau$ hat sich die gest\"orte einlaufende Bahn entlang des Felds $\statevec{f}^-$ bis zum Zustand $\statevec{x}_{\mathrm{gest}}^- = \statevec{x}^- + \delta\statevec{x}^- + \statevec{f}^- \delta\tau + \bigO(\norm{\delta\statevec{x}^-}^2)$ weiterbewegt. Da dort die W\"achterbedingung $g(t_* + \delta\tau, \statevec{x}_{\mathrm{gest}}^-) = 0$ gelten muss, ergibt Taylor-Entwicklung erster Ordnung um $g(t_*, \statevec{x}^-) = 0$:
   \[
@@ -165,6 +167,8 @@ Wir f\"uhren die Herleitung bis auf quadratische Restterme $\bigO(\norm{\delta\s
 \end{enumerate}
 Einsetzen von $\delta\tau = -\frac{\statevec{n}\transpose \delta\statevec{x}^-}{d}$ und Vernachl\"assigen von $\bigO(\norm{\delta\statevec{x}^-}^2)$ ergeben unmittelbar die Linearisierung $\delta\statevec{x}^+ = \mat{S}\,\delta\statevec{x}^-$ mit \glref{eq:I_9_saltation}.
 \end{proof}
+Die Unterscheidung der Restordnungen ist messbar. Lasse eine Bahn den W\"achter $s=0$ mit $\dot s=1$ durchqueren und setze $R(s,u)=(s,u+|u|^{3/2})$. Am Ursprung ist die lineare Abbildung die Identit\"at. Der Rest $|u|^{3/2}$ ist kleinerer Ordnung als $|u|$, sein Verh\"altnis zu $u^2$ w\"achst jedoch wie $1/\sqrt{|u|}$. Ein $C^1$-Reset allein rechtfertigt daher nur die erste Ordnung.
+
 
 Um schlie{\ss}lich die Sensitivit\"at $\partial\statevec{x}(T)/\partial\statevec{x}(0)$ \"uber ein gesamtes Zeitintervall $[0, T]$ mit einem isolierten Schaltzeitpunkt $t_* \in (0, T)$ zu bestimmen, verkn\"upft man die klassischen Variationsmatrizen (Fundamentalmatrizen) der beiden glatten Teilphasen $\mat{F}_1(t_*, 0)$ vor dem Ereignis und $\mat{F}_2(T, t_*)$ nach dem Ereignis mittels der \textbf{hybriden Kettenregel}:
 \begin{equation}
@@ -174,7 +178,7 @@ Um schlie{\ss}lich die Sensitivit\"at $\partial\statevec{x}(T)/\partial\statevec
 (bei mehreren Ereignissen entsprechend als Produkt $\mat{F}_{k+1}\mat{S}_k\cdots\mat{S}_1\mat{F}_1$).
 Erst diese Multiplikation erlaubt es, eine Anfangsst\"orung $\delta\statevec{x}_0$ vollst\"andig \"uber mehrere glatte Flugphasen und St\"o{\ss}e hinweg bis zum Endzeitpunkt $T$ fortzupflanzen.
 
-Ist der Zustand am \"Ubergang stetig ($\statevec{R}(t,\statevec{x}) = \statevec{x}$, also $D_{\statevec{x}}\statevec{R} = \eye$, $\partial_t\statevec{R} = \zero$), so bleibt trotzdem ein nichttrivialer Rang-$1$-Korrekturterm $\mat{S} = \eye + \frac{(\statevec{f}^+ - \statevec{f}^-)\statevec{n}\transpose}{d}$ stehen, sobald das Vektorfeld springt! Intuitiv l\"asst sich dies in 1D bei einer Schwelle $x = 0$ mit Einlaufgeschwindigkeit $v^- = 2\,\unit{m/s}$ und Auslaufgeschwindigkeit $v^+ = 1\,\unit{m/s}$ ablesen: Ein Vorsprung von $2\,\unit{mm}$ vor der Schwelle f\"uhrt $1\,\unit{ms}$ fr\"uher zum Wechsel; danach legt die fr\"uhere Bahn in derselben Millisekunde nur $1\,\unit{mm}$ zur\"uck, sodass der Gesamtfaktor exakt $v^+/v^- = 1/2$ betr\"agt. N\"ahert sich eine Bahn hingegen einem streifenden Kontakt ($d \to 0$), divergiert der Nenner von $\mat{S}$: Die Sensitivit\"at verliert dort ihre Differenzierbarkeit. Bei der numerischen Gegenprobe mittels zentralem Differenzenquotienten $(q(H+\delta) - q(H-\delta))/(2\delta)$ balanciert man zudem den Abschneidefehler $\delta^2\max\abs{F'''}/6$ gegen Rundungsrauschen $\propto 1/\delta$.
+Ist der Zustand am \"Ubergang stetig ($\statevec{R}(t,\statevec{x}) = \statevec{x}$, also $D_{\statevec{x}}\statevec{R} = \eye$, $\partial_t\statevec{R} = \zero$), so bleibt trotzdem ein nichttrivialer Rang-$1$-Korrekturterm $\mat{S} = \eye + \frac{(\statevec{f}^+ - \statevec{f}^-)\statevec{n}\transpose}{d}$ stehen, sobald das Vektorfeld springt! Intuitiv l\"asst sich dies in 1D bei einer Schwelle $x = 0$ mit Einlaufgeschwindigkeit $v^- = 2\,\unit{m/s}$ und Auslaufgeschwindigkeit $v^+ = 1\,\unit{m/s}$ ablesen: Ein Vorsprung von $2\,\unit{mm}$ vor der Schwelle f\"uhrt $1\,\unit{ms}$ fr\"uher zum Wechsel; danach legt die fr\"uhere Bahn in derselben Millisekunde nur $1\,\unit{mm}$ zur\"uck, sodass der Gesamtfaktor exakt $v^+/v^- = 1/2$ betr\"agt. N\"ahert sich eine Bahn hingegen einem streifenden Kontakt ($d \to 0$), geht der Nenner von $\mat S$ gegen null. Bei nicht kompensierendem Z\"ahler kann die Sensitivit\"at unbeschr\"ankt wachsen. Am Kontakt selbst fehlt die Transversalit\"at f\"ur diese Formel. Bei der numerischen Gegenprobe mittels zentralem Differenzenquotienten $(q(H+\delta) - q(H-\delta))/(2\delta)$ balanciert man zudem den Abschneidefehler $\delta^2\max\abs{F'''}/6$ gegen Rundungsrauschen $\propto 1/\delta$.
 
 % =============================================================================
 \section{Filippov-Gleitbewegungen, Chattering und Zeno-Ph\"anomene}
@@ -264,18 +268,21 @@ Das negative Vorzeichen $\partial_H q(T) < 0$ bedeutet anschaulich: Der etwas h\
 \label{alg:I_9_hybrid}
 \textbf{Eingabe:} Modi $\{\sigma\}$, Anfangsmodus $\sigma_0$, Startzustand $\statevec{x}_0$, Horizont $[t_0, \tend]$, Ereignistoleranz $\varepsilon_{\mathrm{ev}}$, Ereignislimit $M_{\max}$.
 \begin{enumerate}
-  \item Setze $t \leftarrow t_0$, $\statevec{x} \leftarrow \statevec{x}_0$, $\sigma \leftarrow \sigma_0$.
+  \item Setze $t \leftarrow t_0$, $\statevec{x} \leftarrow \statevec{x}_0$, $\sigma \leftarrow \sigma_0$. Initialisiere den Ereignisz\"ahler $M=0$ und die Mikrostufe $k=0$.
   \item \textbf{Solange} $t < \tend$:
   \begin{enumerate}
     \item Begrenze Integrationsschritt auf n\"achstes bekanntes Zeitereignis $\tau_{\mathrm{cal}}$ bzw.\ $\tend$.
     \item Integriere einen Schritt $[t_n, t_{n+1}]$ im Modus $\sigma$ mit dichter Ausgabe $\statevec{p}(s)$ ($s \in [0, 1]$).
-    \item F\"ur jeden aktiven W\"achter $g_j$ in Modus $\sigma$: unterteile $[0, 1]$ an inneren Extrema (bzw.\ r\"ucke bei Start auf dem W\"achter ab), pr\"ufe auf gerichtetes Durchgangskriterium und bestimme ggf.\ die fr\"uheste Wurzel via \texttt{brentq}.
+    \item Isoliere m\"ogliche Durchg\"ange des aktiven W\"achters. Bei einer Koordinatenschwelle (\texttt{StateThreshold}) unterteile das Hermite-Polynom der gew\"ahlten Komponente an seinen inneren Extrema. Bei einem allgemeinen Callback steht diese Struktur nicht zur Verf\"ugung. Benutze begr\"undete monotone Teilintervalle oder zus\"atzliche Informationen \"uber den W\"achter. Pr\"ufe die Richtung und lokalisiere den ersten geklammerten Treffer mit Brent.
     \item \textbf{Falls kein Zustandsereignis:} \"ubernimm $(t_{n+1}, \statevec{x}_{n+1})$; bei Erreichen von $\tau_{\mathrm{cal}}$ schalte Zeitereignis.
     \item \textbf{Sonst (fr\"uhestes Ereignis $j_*$ bei $t_* \in (t_n, t_{n+1}]$):}
-          Verwirf alle Zust\"ande jenseits $t_*$, werte $\statevec{x}^- = \statevec{p}((t_* - t_n)/\hstep)$ aus, berechne $\statevec{x}^+ = \statevec{R}_{j_*}(t_*, \statevec{x}^-)$ und Zielmodus $\sigma'$, protokolliere HyperTime-Eintrag $(t_*, k)$, setze $(t, \statevec{x}, \sigma) \leftarrow (t_*, \statevec{x}^+, \sigma')$ und verwerfe FSAL- bzw.\ BDF-Historie des alten Modus.
+          Verwirf alle Zust\"ande jenseits $t_*$, werte $\statevec{x}^- = \statevec{p}((t_* - t_n)/\hstep)$ aus, berechne $\statevec{x}^+ = \statevec{R}_{j_*}(t_*, \statevec{x}^-)$ und Zielmodus $\sigma'$, protokolliere den Eintrag $(t_*,k)$ nach der unten angegebenen Z\"ahlregel, setze $(t, \statevec{x}, \sigma) \leftarrow (t_*, \statevec{x}^+, \sigma')$ und verwerfe FSAL- bzw.\ BDF-Historie des alten Modus.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
+Vor jedem Zustands- oder Zeitereignis wird das Budget gepr\"uft. Bei $M=M_{\max}$ liefert der Algorithmus eine Diagnose, andernfalls erh\"oht er $M$ um eins. Die kontinuierliche Ankunft hat $k=0$. Die Hybrid-Engine protokolliert den ersten Reset einer neuen physikalischen Zeit mit $k=1$. Jeder weitere \"Ubergang zur selben Zeit erh\"oht $k$ um eins.
+Zum Nachrechnen sei $q(t)=(t-1/4)(t-3/4)$. Obwohl $q(0)$ und $q(1)$ beide positiv sind, liegen im Schritt zwei Durchg\"ange. Das innere Minimum bei $t=1/2$ trennt sie. Eine Koordinatenschwelle erkennt so den ersten Treffer bei $1/4$. Ein allgemeiner Callback mit nur zwei Randwerten \"ubersieht beide. Eine begr\"undete Teilung bei $1/2$ liefert ihm dieselbe erste Klammer.
+
 
 Das folgende Python-Listing nutzt die produktive Hybrid-Engine \texttt{simulate\_hybrid} aus \texttt{argesim\_benchmarks/hybrid.py} f\"ur den springenden Ball und demonstriert sauber das Zusammenspiel von \texttt{HybridMode}, \texttt{StateEvent}, \texttt{StateThreshold} und gerichteter Suche.
 

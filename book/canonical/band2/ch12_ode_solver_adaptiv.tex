@@ -7,6 +7,8 @@
 \chapter[Adaptive ODE-Solver-Implementierung]{Implementierung klassischer ODE-Solver und adaptiver Integrationsalgorithmen}
 \label{ch:II_2}
 
+\noindent\textbf{Erst verstehen.} Ein Schrittversuch liefert zwei verschiedene Sch\"atzungen f\"ur denselben Endwert. Liegt ihre Differenz au{\ss}erhalb des erlaubten Fehlers, behalten wir den alten Zustand und versuchen es mit kleinerer Schrittweite. Erst ein akzeptierter Schritt darf die Simulationszeit dauerhaft voranbringen.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Auf dem Papier gen\"ugen f\"ur ein eingebettetes Runge--Kutta-Verfahren wenige Zeilen Koeffizienten in einem Butcher-Tableau. Im produktiven Code hingegen drohen Gleitkomma-Stillstand am Intervallende, verlorene FSAL-Auswertungen bei verworfenen Schritten, schwingende Schrittweitenregler und nichtmonotone Ausreisser bei der Zwischenwert-Interpolation. \textbf{Wie verwandelt man ein Butcher-Tableau in eine robuste, schnelle adaptive Schrittschleife mit FSAL-Wiederverwendung, verlustfreier Schrittablehnung und kubischer Hermite-Ausgabe --- und wo liegen die blinden Flecken eingebetteter Sch\"atzer?}
 \end{leitfrage}
@@ -21,7 +23,12 @@ In \volref[Kapitel~I.5]{I}{ch:I_5} und \volref[Kapitel~I.6]{I}{ch:I_6} haben wir
 
 Bereits eine vermeintlich triviale Festschrittschleife (\texttt{\_fixed\_step} in \texttt{explicit.py}) verlangt vier harte Schutzma{\ss}nahmen, um im Dauerbetrieb zu bestehen:
 \begin{enumerate}
-  \item \textbf{Exakte Randklemmung:} Die letzte Schrittweite wird auf $\hstep = \min(\hstep_{\mathrm{nom}},\, \tend - t)$ geklemmt und der neue Zeitwert als $t \leftarrow \min(\tend,\, t + \hstep)$ gesetzt, damit Rundungsfehler bei wiederholter Addition von $\hstep_{\mathrm{nom}}$ weder \"uber $\tend$ hinausschie{\ss}en noch einen winzigen Restschritt hinterlassen.
+  \item \textbf{Endzeitklemmung:} Die letzte Schrittweite wird auf
+    $\hstep = \min(\hstep_{\mathrm{nom}},\, \tend - t)$ geklemmt und
+    der neue Zeitwert als $t \leftarrow \min(\tend,\, t + \hstep)$
+    gesetzt. Das verhindert ein \"Uberschreiten der Endzeit. Ein
+    kleiner positiver Rest durch gerundete Zeitaddition kann
+    trotzdem einen zus\"atzlichen letzten Schritt erfordern.
   \item \textbf{IEEE-754-Unterlaufschutz:} Reicht die verbleibende Aufl\"osung der Maschinenzahlen nicht mehr aus, sodass in Gleitkommaarithmetik $t + \hstep = t$ eintritt (z.\,B.\ wenn $\hstep < \tfrac{1}{2}\mathrm{ulp}(t)$), bricht \texttt{\_fixed\_step} sofort mit \texttt{IntegrationError(\textquotedbl{}step no longer advances time\textquotedbl{})} ab statt in einer Endlosschleife einzufrieren.
   \item \textbf{Schrittbudget (\texttt{max\_steps}):} Ein expliziter Z\"ahler verhindert Endlosl\"aufe bei falscher Parametrisierung.
   \item \textbf{Endlichkeitspr\"ufung in \texttt{\_combine}:} Jede Linearkombination $\statevec{y} + \hstep\sum_i c_i \statevec{k}_i$ pr\"uft unmittelbar auf \texttt{NaN} oder $\pm\infty$, bevor der n\"achste Stufenaufruf erfolgt.
@@ -158,7 +165,7 @@ Bei exakten Randdaten und viermal stetig differenzierbarer L\"osung erf\"ullt \g
   \[
     \statevec{p}_{\mathrm{DP}}(t_n + \theta\hstep) = \statevec{y}_n + \hstep\sum_{i=1}^{7} \statevec{k}_i\,\sum_{m=1}^{4} P_{i,m}\,\theta^m,
   \]
-  wobei die Matrix $\mat{P} \in \R^{7\times 4}$ alle sieben ohnehin berechneten FSAL-Stufen $\statevec{k}_1,\dots,\statevec{k}_7$ (mit $\statevec{k}_2$-Spalte null) so gewichtet, dass $\statevec{p}_{\mathrm{DP}}$ an beiden R\"andern $\theta \in \{0,1\}$ Werte ($\statevec{b}^{[5]}$) und Ableitungen ($\statevec{k}_1, \statevec{k}_7$) exakt trifft und lokal einen Rest $\bigO(\hstep^5)$ (global $\bigO(\hstep^4)$) einh\"alt. \texttt{DOP853} nutzt analog eine stetige Erweiterung siebter Ordnung. Eine bekannte Schaltflanke oder ein Zustandsreset (\kapref{ch:II_5}) beendet die dichte Ausgabe zwingend exakt am Ereigniszeitpunkt $t_e$.
+  wobei die Matrix $\mat{P} \in \R^{7\times 4}$ alle sieben ohnehin berechneten FSAL-Stufen $\statevec{k}_1,\dots,\statevec{k}_7$ (mit Nullzeile zur zweiten Stufe $\statevec{k}_2$) so gewichtet, dass $\statevec{p}_{\mathrm{DP}}$ an beiden R\"andern $\theta \in \{0,1\}$ Werte ($\statevec{b}^{[5]}$) und Ableitungen ($\statevec{k}_1, \statevec{k}_7$) exakt trifft und lokal einen Rest $\bigO(\hstep^5)$ (global $\bigO(\hstep^4)$) einh\"alt. \texttt{DOP853} nutzt analog eine stetige Erweiterung siebter Ordnung. Eine bekannte Schaltflanke oder ein Zustandsreset (\kapref{ch:II_5}) beendet die dichte Ausgabe zwingend exakt am Ereigniszeitpunkt $t_e$.
 \end{enumerate}
 \end{fehlerquelle}
 
@@ -183,9 +190,10 @@ Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{II
 \abbref{fig:II_02} verdeutlicht beide Kernmechanismen in Aktion (Skript \texttt{book/\allowbreak figures/\allowbreak band2/\allowbreak generate\_\allowbreak band2\_\allowbreak figures.py}): In Teilbild~A startet der Integrator am ged\"ampften Schwinger $\tddot{y} + 0{,}5\tdot{y} + 4y = 18\,\mathrm{e}^{-((t-3)/0{,}16)^2}$ auf $t \in [0, 6\unit{s}]$ mit $\statevec{y}_0 = (0{,}2;\, 0)\transpose$ und grobem Vorschlag $\hstep_0 = 0{,}45\unit{s}$ (\texttt{rk23} mit $\rtol = 10^{-4}, \atol = 10^{-7}$; \texttt{rk45} mit $\rtol = 10^{-5}, \atol = 10^{-8}$). Beim scharfen Puls um $t = 3\unit{s}$ f\"angt die Fehlerkontrolle die pl\"otzliche Kr\"ummung durch gezielte Ablehnungen ab (\texttt{rk23}: $126$ akzeptiert, $27$ verworfen, $460$ RHS-Aufrufe, $\hstep_{\min} = 0{,}01328\unit{s}$; \texttt{rk45}: $43$ akzeptiert, $11$ verworfen, $325$ RHS-Aufrufe, $\hstep_{\min} = 0{,}00519\unit{s}$). In Teilbild~B zeigt sich, warum dichte Ausgabe f\"ur gro{\ss}e adaptive Schritte unverzichtbar ist: Selbst bei $\hstep = 1{,}2\unit{s}$ bleibt der Hermite-Interpolationsfehler auf $\cos(t)$ unter $0{,}0044$, w\"ahrend eine lineare Verbindungskante um $0{,}145$ abirrt.
 
 {\interlinepenalty=10000\brokenpenalty=10000
-Der gepulste Schwinger entspricht strukturell exakt unserem Leitbeispiel~LB-01 (\textbf{Feder-Masse-D\"ampfer} aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}, $\tddot{q} + \frac{c}{m}\tdot{q} + \frac{k}{m}q = \frac{F(t)}{m}$) mit normierten Parametern $c/m = 0{,}5\unit{s^{-1}}$ und $k/m = 4{,}0\unit{s^{-2}}$. \"Ubertr\"agt man denselben \mbox{Schrittweitenregler} mit FSAL auf die ungest\"orte Nominalvariante von LB-01 ($m = 2{,}0\unit{kg}$, $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, $\angfreq_0 = 2{,}0\unit{rad/s}$, $\zeta = 0{,}1875$, Start $q_0 = 0{,}25\unit{m}$, $v_0 = -0{,}50\unit{m/s}$), schrumpft der harmonische Oszillator bei fester Toleranz ($\rtol = 10^{-6}$, $\atol = 10^{-9}$) von der anf\"anglichen Auslenkung abklingend zusammen, w\"ahrend $\atol$ ein Steckenbleiben an den Nulldurchg\"angen von $q$ und $v$ verhindert und die dichte Hermite-Ausgabe s\"amtliche Umkehr- und Nulldurchgangszeiten ohne Schrittverkleinerung mit voller Ordnung nachliefert.\par}
+Der gepulste Schwinger entspricht strukturell exakt unserem Leitbeispiel~LB-01 (\textbf{Feder-Masse-D\"ampfer} aus \volref[Kapitel~I.2]{I}{subsec:I_2_lb01}, $\tddot{q} + \frac{c}{m}\tdot{q} + \frac{k}{m}q = \frac{F(t)}{m}$) mit normierten Parametern $c/m = 0{,}5\unit{s^{-1}}$ und $k/m = 4{,}0\unit{s^{-2}}$. \"Ubertr\"agt man denselben \mbox{Schrittweitenregler} mit FSAL auf die ungest\"orte Nominalvariante von LB-01 ($m = 2{,}0\unit{kg}$, $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, $\angfreq_0 = 2{,}0\unit{rad/s}$, $\zeta = 0{,}1875$, Start $q_0 = 0{,}25\unit{m}$, $v_0 = -0{,}50\unit{m/s}$), schrumpft der harmonische Oszillator bei fester Toleranz ($\rtol = 10^{-6}$, $\atol = 10^{-9}$) von der anf\"anglichen Auslenkung abklingend zusammen, w\"ahrend $\atol$ ein Steckenbleiben an den Nulldurchg\"angen von $q$ und $v$ verhindert und die dichte Ausgabe eine Suche zwischen zwei akzeptierten Zeitpunkten erlaubt.\par}
+Betrachten wir $y(t)=t^4$ auf $[0,h]$. Der kubische Hermite-Interpolant erf\"ullt dieselben Endwerte und Endsteigungen wie $y$. Ihre Differenz ist deshalb das normierte Polynom $t^2(t-h)^2$. In der Mitte betr\"agt der Fehler $h^4/16$. Halbiert man $h$, f\"allt er auf ein Sechzehntel. Auch bei exakten Endwerten bleibt dieser Innenfehler. F\"ur einen einfachen Nulldurchgang \"ubersetzt die Steigung des Guards den Wertfehler in einen Zeitfehler, n\"aherungsweise $\lvert\delta t\rvert=\lvert\delta g/\dot g\rvert$. Bei flachem Durchgang kann bereits ein kleiner Wertfehler die Ereigniszeit merklich verschieben.
 
-\bookfigure[0.86]{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe. \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
+\bookfigure[1.0]{../../figures/band2/fig_II_02_adaptive_fsal_dense.pdf}{Adaptive Schrittweitensteuerung und kubische Hermite-Ausgabe. \textbf{A:} D\"ampfter Oszillator mit schmalem Gau{\ss}-Puls bei $t = 3\unit{s}$ (\texttt{rk23} vs.\ \texttt{rk45}, Startschritt $0{,}45\unit{s}$): Beide FSAL-Verfahren kontrahieren beim Pulseintritt auf $\hstep \approx 5\cdot 10^{-3}$--$1{,}3\cdot 10^{-2}\unit{s}$ und wachsen danach wieder auf. \textbf{B:} Interpolationsfehler auf einem einzigen groben Schritt $[0,\, 1{,}2\unit{s}]$ an $\cos(t)$: Die kubische Hermite-Ausgabe ($\bigO(\hstep^4)$, maximal $4{,}35\cdot 10^{-3}$) unterbietet die lineare Interpolation ($\bigO(\hstep^2)$, maximal $1{,}45\cdot 10^{-1}$) um den Faktor~$33$.}{fig:II_02}
 
 \FloatBarrier
 % =============================================================================
@@ -226,13 +234,13 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
 \end{rechenbeispiel}
 
 % =============================================================================
-\section{Algorithmik: Produktionstaugliche adaptive FSAL-Schleife}
+\section{Algorithmik: Adaptive FSAL-Schleife mit Mindestschrittweite}
 \label{sec:II_2_algorithmik}
 % =============================================================================
 
 \begin{algorithmus}[Adaptive eingebettete FSAL-Schrittschleife mit Dichter Ausgabe]
 \label{alg:II_2_adaptive_fsal}
-\textbf{Eingabe:} Problem $(\statevec{f}, \tzero, \statevec{y}_0, \tend)$, Butcher-Paar $(\mat{A}, \statevec{b}^{[p]}, \statevec{b}^{[\hat{p}]}, \statevec{c})$ der Fehlerordnung $q = \min(p, \hat{p}) + 1$ mit FSAL ($c_s = 1$), Toleranzen $(\atol, \rtol)$, Grenzen $(\hmin, \hmax, N_{\max})$, optionales $\hstep_0$ (Vorgabe $(\tend - \tzero)/100$).\\
+\textbf{Eingabe:} Problem $(\statevec{f}, \tzero, \statevec{y}_0, \tend)$, Butcher-Paar $(\mat{A}, \statevec{b}^{[p]}, \statevec{b}^{[\hat{p}]}, \statevec{c})$ der Fehlerordnung $q = \min(p, \hat{p}) + 1$ mit FSAL ($c_s = 1$ und die letzte Zeile von $\mat{A}$ stimmt mit den Gewichten der akzeptierten L\"osung $\statevec{b}^{[p]}$ \"uberein), Toleranzen $(\atol, \rtol)$, Grenzen $(\hmin, \hmax, N_{\max})$, optionales $\hstep_0$ (Vorgabe $(\tend - \tzero)/100$).\\
 \textbf{Ausgabe:} Akzeptierte St\"utzpunkte $(t_n, \statevec{y}_n)$, Hermite-Segmente $(t_n, \hstep_n, \statevec{y}_n, \statevec{y}_{n+1}, \statevec{f}_n, \statevec{f}_{n+1})$, Z\"ahler.
 \begin{enumerate}
   \item Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $\hstep_{\mathrm{raw}} \leftarrow \hstep_0$ falls angegeben, sonst $(\tend - \tzero)/100$; $\hstep \leftarrow \min(\max(\hstep_{\mathrm{raw}}, \hmin),\, \hmax,\, \tend - \tzero)$; $E_{\mathrm{alt}} \leftarrow 1$, $n_{\mathrm{acc}} \leftarrow 0$, $n_{\mathrm{rej}} \leftarrow 0$.
@@ -240,17 +248,48 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
   \item Solange $t < \tend$:
   \begin{enumerate}
     \item Falls $n_{\mathrm{acc}} + n_{\mathrm{rej}} \ge N_{\max}$: Abbruch (\texttt{max\_steps}).
-    \item $\hstep \leftarrow \min(\hstep,\, \hmax,\, \tend - t)$. Falls $(\hstep < \hmin \land \hstep < \tend - t)$ oder $t + \hstep = t$: Abbruch (\texttt{min\_step} bzw.\ Unterlauf).
+    \item Setze $R \leftarrow \tend-t$ und $\hstep \leftarrow \min(\hstep,\, \hmax,\, R)$. Ist $\hstep < \hmin$ und $\hstep < R$, brich mit \texttt{min\_step} ab. Der Endschritt $\hstep=R$ darf k\"urzer als $\hmin$ sein, wenn er die Fehlerpr\"ufung besteht. Falls $t + \hstep = t$, brich wegen fehlenden Zeitfortschritts ab.
     \item Berechne die Stufen $i = 2, \dots, s$ aus $\statevec{k}_1$: $\statevec{k}_i \leftarrow \statevec{f}(t + c_i \hstep,\, \statevec{y} + \hstep\sum_{j=1}^{i-1} a_{ij}\statevec{k}_j)$, $\mathrm{evals} \leftarrow \mathrm{evals} + (s-1)$.
     \item Bilde $\statevec{y}_{\mathrm{hi}} \leftarrow \statevec{y} + \hstep\sum_{i=1}^s b_i^{[p]}\statevec{k}_i$ und $\statevec{y}_{\mathrm{lo}} \leftarrow \statevec{y} + \hstep\sum_{i=1}^s b_i^{[\hat{p}]}\statevec{k}_i$ (mit Endlichkeitspr\"ufung).
     \item Berechne $E_n$ nach \glref{eq:II_2_rms} aus $\statevec{\delta} = \statevec{y}_{\mathrm{hi}} - \statevec{y}_{\mathrm{lo}}$.
     \item \textbf{Fall $E_n \le 1$ (Akzeptanz):}
       Speichere Segment $(t, \hstep, \statevec{y}, \statevec{y}_{\mathrm{hi}}, \statevec{k}_1, \statevec{k}_s)$; setze $t \leftarrow \min(\tend, t + \hstep)$, $\statevec{y} \leftarrow \statevec{y}_{\mathrm{hi}}$, $\statevec{k}_1 \leftarrow \statevec{k}_s$ (FSAL), $n_{\mathrm{acc}} \leftarrow n_{\mathrm{acc}} + 1$; passe $\hstep$ per I-Regler~\eqref{eq:II_2_i_regler} (Kernpaket) bzw.\ PI-Regler~\eqref{eq:II_2_pi_regler} (Lehrlabor) mit Exponent $1/q$ an und aktualisiere $E_{\mathrm{alt}} \leftarrow \max(E_n, 10^{-14})$.
     \item \textbf{Fall $E_n > 1$ (Ablehnung):}
-      $n_{\mathrm{rej}} \leftarrow n_{\mathrm{rej}} + 1$; behalte $(t, \statevec{y}, \statevec{k}_1, E_{\mathrm{alt}})$ unver\"andert; setze $\hstep \leftarrow \max(\hmin,\, \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/q})))$.
+      Erh\"ohe $n_{\mathrm{rej}}$ und behalte $(t,\statevec{y},\statevec{k}_1,E_{\mathrm{alt}})$ unver\"andert.
+      Berechne $\hstep_{\mathrm{raw}} \leftarrow \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/q}))$
+      und $\hstep_{\mathrm{neu}}\leftarrow\max(\hmin,\,\hstep_{\mathrm{raw}})$.
+      Ist $\hstep_{\mathrm{neu}}\ge\hstep$ oder $\hstep_{\mathrm{neu}}>R$,
+      brich mit \texttt{min\_step} ab: Der berechnete Vorschlag
+      ergibt keinen kleineren zul\"assigen Versuch. Falls $t+\hstep_{\mathrm{neu}}=t$,
+      brich wegen fehlenden Zeitfortschritts ab.
+      Andernfalls setze $\hstep\leftarrow\hstep_{\mathrm{neu}}$.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
+
+Ein abgelehnter Versuch darf weder den Zustand noch die Zeit
+fortschreiben. Warum reicht es nicht, den n\"achsten Vorschlag
+unten bei $\hmin$ abzuklemmen? Bei $\tdot{y}=-y$, $y(0)=1$,
+$\atol=10^{-8}$ und $\rtol=0$ liefert Bogacki--Shampine~3(2)
+f\"ur $\hstep=\hmin=0{,}1$ den normierten Sch\"atzer $E=1875$.
+Erneutes Ansetzen bei $0{,}1$ reproduziert denselben Wert.
+Auch bei einem abgelehnten Endrest von $0{,}05$ w\"urde
+erneutes Klemmen zuerst auf $0{,}1$ und dann auf $0{,}05$
+denselben Versuch erzeugen ($E\approx247{,}396$ f\"ur denselben
+Startzustand). Deshalb endet der Versuch mit einem klaren
+Fehlergrund statt mit einer Folge identischer Rechenschritte.
+
+Eine Absenkung \emph{auf} die Untergrenze kann dagegen helfen.
+F\"ur dieselbe Gleichung auf $[0,0{,}2]$ mit
+$\atol=2\cdot10^{-5}$, $\rtol=10^{-8}$ und einem Versuch bei
+$\hstep=0{,}11$ ist $E\approx1{,}2333$. Der Regler schl\"agt roh
+$0{,}0923$ vor. Der kleinere, zul\"assige Versuch bei
+$\hmin=0{,}10$ besteht mit $E\approx0{,}9370$ die Fehlerpr\"ufung.
+Diesen Versuch an der Grenze erlaubt \texttt{rk23}. Der
+\texttt{rk45}-Pfad verwendet dagegen den rohen verkleinerten
+Wert und kann bereits beim Unterschreiten der Grenze abbrechen.
+Die Strategien unterscheiden sich; keine davon darf
+denselben abgelehnten Schritt erneut einreichen.
 
 % =============================================================================
 \section{Softwareumsetzung und experimentelle Verifikation}
@@ -369,7 +408,7 @@ Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Pyth
 \setlength{\medskipamount}{0pt}%
 \setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
-\begin{aufgabe}[Basis]{FSAL-Bilanz und blinder Fleck von \texttt{BS3(2)}}
+\begin{aufgabe}[\"Ubung]{FSAL-Bilanz und blinder Fleck von \texttt{BS3(2)}}
 \label{ex:II_2_1}
 \begin{enumerate}[label=\alph*)]
   \item Ein \texttt{DP5(4)}-Lauf ben\"otigt auf einem glatten Problem $N_{\mathrm{acc}} = 42$ akzeptierte und $N_{\mathrm{rej}} = 6$ verworfene Schritte. Wie viele RHS-Auswertungen f\"uhrt ein korrekter FSAL-Solver aus, und wie viele w\"aren ohne FSAL n\"otig?
@@ -378,7 +417,7 @@ Wir haben alle Bausteine produktiver expliziter und adaptiver ODE-Solver in Pyth
 \loesungsverweis{sol:II_2_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{PI-Schrittweitenregler und Schrittablehnung}
+\begin{aufgabe}[\"Ubung]{PI-Schrittweitenregler und Schrittablehnung}
 \label{ex:II_2_2}
 Ein adaptiver \texttt{DP5(4)}-Integrationslauf ($q = 5$) verwendet den PI-Regler~\eqref{eq:II_2_pi_regler}. Am letzten akzeptierten Schritt betrug der Fehler $E_{\mathrm{alt}} = 0{,}5$.
 \begin{enumerate}[label=\alph*)]
@@ -388,7 +427,7 @@ Ein adaptiver \texttt{DP5(4)}-Integrationslauf ($q = 5$) verwendet den PI-Regler
 \loesungsverweis{sol:II_2_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Nichtmonotone Hermite-Ausgabe und Intervallisolierung}
+\begin{aufgabe}[\"Ubung]{Nichtmonotone Hermite-Ausgabe und Intervallisolierung}
 \label{ex:II_2_3}
 Auf dem Normintervall $\theta \in [0, 1]$ ($\hstep = 1$) seien die Zust\"ande $y_0 = 0$, $y_1 = 1$ sowie die Randsteigungen $f_0 = 8$, $f_1 = 0$ gegeben.
 \begin{enumerate}[label=\alph*)]
@@ -399,7 +438,7 @@ Auf dem Normintervall $\theta \in [0, 1]$ ($\hstep = 1$) seien die Zust\"ande $y
 \end{aufgabe}
 
 \begin{samepage}
-\begin{aufgabe}[Forschung]{Gronwall-H\"ulle f\"ur dichte Ausgabe und globale Fehlerakkumulation}
+\begin{aufgabe}[Vertiefung]{Gronwall-H\"ulle f\"ur dichte Ausgabe und globale Fehlerakkumulation}
 \label{ex:II_2_4}
 F\"ur das normierte Abklingmodell $\tdot{x} = -x$, $x(0) = 1$, integriere \texttt{BS3(2)} mit exaktem Startfehler $e_0 = 0$ auf einem Einzelschritt $[0, \hstep]$ mit $\hstep = 0{,}2\unit{s}$ ($x(\hstep) = e^{-0{,}2}$).
 \begin{enumerate}[label=\alph*)]

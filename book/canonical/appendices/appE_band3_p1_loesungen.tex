@@ -105,7 +105,8 @@ Gegeben sind $\lambda_1 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$ und $T = 3{,}5\,\tex
   \[
     h_{\max}^{\text{DOP54}} = \frac{3{,}306568}{2{,}7 \cdot 10^6\,\text{s}^{-1}} \approx 1{,}224655 \cdot 10^{-6}\,\text{s} = 1{,}224655\,\mu\text{s},
   \]
-  woraus mindestens $N_{\text{DOP54}} = \lceil 3{,}5 / (1{,}224655 \cdot 10^{-6}) \rceil = 2\,857\,949$ Schritte folgen -- nahezu identisch zur real gemessenen Schrittzahl der Vergleichsstudie.
+  woraus mindestens $N_{\text{DOP54}} = \lceil 3{,}5 / (1{,}224655 \cdot 10^{-6}) \rceil = 2\,857\,949$ Schritte folgen.
+Das ist eine rechnerische Untergrenze f\"ur die angenommene konstante Stabilit\"atsschranke. Die tats\"achliche Zahl an Schritten m\"usste ein abgeschlossener Lauf mit genau diesen Parametern liefern.
 \end{enumerate}
 
 \phantomsection\label{sol:III_2_2}
@@ -139,9 +140,9 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
   \begin{itemize}
     \item Sto{\ss}~1 (Kugel~1 auf~2): $v_1^{(1)} = 0{,}25$, $v_2^{(1)} = 0{,}75 \implies \statevec{v}^{(1)} = (0{,}25;\, 0{,}75;\, 0;\, 0)\,\text{m/s}$.
     \item Sto{\ss}~2 (Kugel~2 auf~3): $v_2^{(2)} = 0{,}25 \cdot 0{,}75 = 0{,}1875$, $v_3^{(2)} = 0{,}75^2 = 0{,}5625 \implies \statevec{v}^{(2)} = (0{,}25;\, 0{,}1875;\, 0{,}5625;\, 0)\,\text{m/s}$.
-    \item Sto{\ss}~3 (Kugel~3 auf~4): $v_3^{(3)} = 0{,}25 \cdot 0{,}5625 = 0{,}140625$, $v_4^{(3)} = 0{,}75 \cdot 0{,}5625 = 0{,}421875 \implies \statevec{v}^{(3)} = (0{,}25;\, 0{,}1875;\, 0{,}140625;\, 0{,}421875)\,\text{m/s}$.
+    \item Vor Sto{\ss}~3 schlie{\ss}en die Paare 1--2 und 3--4 gleichzeitig. Das Listing w\"ahlt den kleineren Index. F\"ur 1--2 ergeben sich $v_1=0{,}25(0{,}25)+0{,}75(0{,}1875)=0{,}203125$ und $v_2=0{,}234375$. Nach drei St\"o{\ss}en ist $\statevec{v}=(0{,}203125;\,0{,}234375;\,0{,}5625;\,0)\,\unit{m/s}$. Wer zuerst 3--4 behandelt, erh\"alt einen anderen Zwischenzustand.
   \end{itemize}
-  \emph{Kontrolle}: Gesamtimpuls $0{,}25 + 0{,}1875 + 0{,}140625 + 0{,}421875 = 1{,}000000\,\text{m/s}$ exakt erhalten!
+  Die Summe der Geschwindigkeiten bleibt $1\,\unit{m/s}$. Bei gleicher Kugelmasse $m$ bleibt damit auch der Impuls $m\sum_i v_i$ erhalten.
   \item \textbf{SIR-Kalibrierung C17R} ($N = 10\,000, c = 8, \alpha = 0{,}05, \beta = 0{,}10$): Nach \glref{eq:III_2_c17r_calib} betragen die exakten Konstanten
   \[
     \gamma = -\frac{8}{10\,000}\ln(0{,}95) = 8 \cdot 10^{-4} \cdot 0{,}0512933 = 4{,}1035 \cdot 10^{-5}, \qquad
@@ -163,7 +164,7 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
   \[
     T_\ast = t_1\,\frac{1 + e}{1 - e} = 1{,}009638 \cdot \frac{1{,}8}{0{,}2} = 9\,t_1 \approx 9{,}086738\,\text{s}.
   \]
-  \item \textbf{Shockley-Faltpunkt}: F\"ur $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 I_S = 100 \cdot 10^{-8} = 10^{-6}\,\text{A}$ und $U_T = 0{,}025\,\text{V}$ verschwindet die partielle Ableitung am Faltpunkt:
+  \item \textbf{Shockley-Faltpunkt}: F\"ur $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 I_S = 100 \cdot 10^{-8} = 10^{-6}\,\text{V}$ und $U_T = 0{,}025\,\text{V}$ verschwindet die partielle Ableitung am Faltpunkt:
   \begin{align*}
     \frac{\partial F}{\partial z} = -1 + \frac{R_2 I_S}{U_T} e^{z_\ast / U_T} &= 0 \\
     \implies e^{z_\ast / U_T} &= \frac{0{,}025}{10^{-6}} = 25\,000.
@@ -177,14 +178,14 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
 \phantomsection\label{sol:III_2_5}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_2_5} (Erhaltungsinvariante in C01 und Zweigempfindlichkeit in C21)}
 \begin{enumerate}
-  \item \textbf{C01-Atombilanz}: Einsetzen von \glref{eq:III_2_c01} liefert direkt
+  \item \textbf{Bilanz der Defekt\"aquivalente in LiF}: Einsetzen von \glref{eq:III_2_c01} liefert direkt
   \begin{align*}
     \frac{\mathrm{d}}{\mathrm{d}t}(3r + 2m + f)
     &= 3(-\gamma_r r + k_r m f) + 2(\gamma_r r - \gamma_m m + k_f f^2 - k_r m f) \\
     &\quad + (\gamma_r r + 2\gamma_m m - k_r m f - 2k_f f^2 - L_{\text{loss}} f + P) \\
     &= P - L_{\text{loss}} f.
   \end{align*}
-  Alle internen Cluster-Reaktionen $\gamma_r, \gamma_m, k_r, k_f$ heben sich exakt auf! Am Start gilt $M(0) = 3(84{,}99) + 2(1{,}674) + 9{,}975 = 268{,}293$. Bei unskaliertem QSS mit festem Quant $\dq$ verletzt das asynchrone Fortschreiben der drei Komponenten unter $L_{\text{loss}} = 10^4\,\text{s}^{-1}$ die bilineare Gleichgewichtskopplung zwischen Monomer~$f$ und Dimer~$m$.
+  Alle internen Cluster-Reaktionen $\gamma_r, \gamma_m, k_r, k_f$ heben sich exakt auf! Am Start gilt $M(0) = 3(84{,}99) + 2(1{,}674) + 9{,}975 = 268{,}293$. Bei unskaliertem QSS mit festem Quant $\dq$ verletzt das asynchrone Fortschreiben der drei Komponenten unter $L_{\text{loss}} = 10^4\,\text{s}^{-1}$ die bilineare Gleichgewichtskopplung zwischen einzelnen F-Zentren und aggregierten M-Zentren.
   \item \textbf{C21-Newton-Zweige bei $b = 0{,}20\,\text{V}$} ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$):
   Mit $F(z) = 0{,}20 - z + 2\cdot 10^{-7}(e^{z/0{,}026} - 1)$ und $F'(z) = -1 + \frac{2\cdot 10^{-7}}{0{,}026}e^{z/0{,}026}$:
   \begin{itemize}
@@ -307,7 +308,7 @@ Referenzpunktwert: $c^\ast = 45\,021{,}62\,\text{mg/m}^3$.
   \[
     \frac{44\,104{,}47 - 45\,021{,}62}{45\,021{,}62} = \frac{-917{,}15}{45\,021{,}62} \approx -2{,}037\,\%.
   \]
-  \item Bewertung: Bereits das exakte Zellmittel der analytischen L\"osung weicht um $2{,}04\,\%$ vom Punktwert ab, weil eine Punktquelle lokal stark gekr\"ummt abf\"allt (logarithmische/Gauss-Singularit\"at). Analog zum Peaceman-Modell \glref{eq:III_4_peaceman} muss ein Block-Zellwert auf einem endlichen Gitter entweder gegen das Zellmittel des Referenzkerns gepr\"uft oder \"uber einen subgrid-korrigierten Radius auf den Punkt extrapoliert werden.
+  Am stromabw\"arts gelegenen Sensor ist die Green-L\"osung glatt. Ein Zellmittel ist das Integral dieser L\"osung \"uber die Zelle, geteilt durch deren Fl\"ache. Ein Punktsensor wertet die L\"osung am Sensorort aus. Verwenden Sie f\"ur numerische Rechnung und Referenz dieselbe Beobachtungsgr\"o{\ss}e. Der station\"are Peaceman-Druckradius einer Brunnenzelle liefert hierf\"ur keine Konzentrationskorrektur.
 \end{enumerate}
 
 \phantomsection\label{sol:III_4_5}

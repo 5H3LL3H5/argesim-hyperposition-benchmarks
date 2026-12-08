@@ -7,6 +7,8 @@
 \chapter{Modellreduktion und Zustandssch\"atzung}
 \label{ch:III_10}
 
+\noindent\textbf{Erst verstehen.} An einem W\"armestab messen wir nur die Temperatur an zwei Stellen. Kann man daraus das gesamte Temperaturprofil bestimmen? Nur unter zus\"atzlichen Annahmen \"uber Dynamik und m\"ogliche Anfangszust\"ande. Wir reduzieren zun\"achst die Anzahl der Freiheitsgrade und untersuchen dann, welche davon die Sensoren tats\"achlich erkennen k\"onnen.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Ein r\"aumlich diskretisiertes W\"armeleitungs- oder Str\"omungsmodell besitzt leicht tausend oder hunderttausend Zustandsgr\"o{\ss}en --- viel zu viele f\"ur eine schnelle modellpr\"adiktive Regelung im Millisekundentakt. Gleichzeitig misst ein realer Kran oder ein thermischer Pr\"ufstand nur ein oder zwei verrauschte Ausgangssignale statt des gesamten Zustandsvektors. \textbf{Wie komprimiert die Proper Orthogonal Decomposition (POD) samt Galerkin-Projektion hochdimensionale Dynamik auf wenige optimale Moden, und wie rekonstruieren Luenberger-Beobachter sowie Kalman-Filter den vollst\"andigen Zustand zuverl\"assig aus partiellen, verrauschten Messungen?}
 \end{leitfrage}
@@ -139,7 +141,13 @@ Dual zur Beobachtbarkeit bestimmt die \textbf{Steuerbarkeit} von $(\mat{A}, \mat
 \end{aligned}
   \label{eq:III_10_ctrl}
 \end{equation}
-Steuerbarkeit von $(\mat{A}, \mat{B})$ ist damit exakt \"aquivalent zur Beobachtbarkeit des dualen Paares $(\mat{A}\transpose, \mat{B}\transpose)$ und bildet die notwendige Voraussetzung f\"ur die LQR-Reglerauslegung in \kapref{ch:III_11}. Zu beachten ist, dass konkrete Zahlenwerte von $\sigma_{\min,\mathrm{PBH}}$ und $\mathrm{cond}(\obsvmat)$ bzw.\ $\mathrm{cond}(\ctrlmat)$ stark von der physikalischen Einheitenskalierung der Zustands- und Ausgangsgr\"o{\ss}en sowie von der Eigenwertgenauigkeit und der SVD-Rangtoleranz abh\"angen.
+Steuerbarkeit von $(\mat{A}, \mat{B})$ ist damit exakt \"aquivalent zur Beobachtbarkeit des dualen Paares $(\mat{A}\transpose, \mat{B}\transpose)$.
+F\"ur den stabilisierenden unendlichen diskreten LQR-Horizont
+gen\"ugen bei $\mat Q\succeq 0$ und $\mat R\succ 0$ die
+Stabilisierbarkeit von $(\mat A,\mat B)$ und die Detektierbarkeit
+von $(\mat Q^{1/2},\mat A)$. Nicht steuerbare Moden sind
+zul\"assig, sofern sie bereits strikt innerhalb des
+Einheitskreises liegen (vgl.\ \kapref{ch:III_11}). Zu beachten ist, dass konkrete Zahlenwerte von $\sigma_{\min,\mathrm{PBH}}$ und $\mathrm{cond}(\obsvmat)$ bzw.\ $\mathrm{cond}(\ctrlmat)$ stark von der physikalischen Einheitenskalierung der Zustands- und Ausgangsgr\"o{\ss}en sowie von der Eigenwertgenauigkeit und der SVD-Rangtoleranz abh\"angen.
 
 \subsection{Luenberger-Beobachter und Polvorgabe}
 \label{subsec:III_10_luenberger}
@@ -339,7 +347,7 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \begin{enumerate}[nosep]
   \item \textbf{Thermische 1D-POD-Reduktion (\texttt{m4\_\allowbreak mpc\_\allowbreak crane\_\allowbreak study.json}):} F\"ur das 15-Knoten-W\"armeleitungsmodell gen\"ugen $r = 4$ POD-Moden, um $\mathbf{99{,}9589\,\%}$ der Snapshot-Energie einzufangen; der relative Frobenius-Projektionsfehler betr\"agt lediglich $0{,}02028$, und das reduzierte Modell dient in \kapref{ch:III_11} direkt als Pr\"adiktionsmodell f\"ur Offset-free MPC.
   \item \textbf{CP1/B-R\"auber-Beute-RBF-POD (Legacy-Studie \texttt{abbildungen/\allowbreak dynamik\_\allowbreak population.svg}):} Auf 64 DOP853-Trainingsbahnen der $10$ gekoppelten Arten bis $t = 100$ reduziert eine $r = 32$-POD-Basis im logarithmischen Raum auf den $16$ inneren Teststarts den maximalen relativen Bahnfehler auf $0{,}00051\,\%$ (\mbox{$16/16$ bestanden}, $0{,}110\,\unit{ms}$ vs.\ $87{,}7\,\unit{ms}$ f\"ur DOP853, Amortisation ab $84$ Anfragen). Au{\ss}erhalb des Trainingsbereichs (z.\,B.\ $v_1 = 0{,}45, z_2 = 0{,}72$) scheitern jedoch \emph{alle} $8/8$ Starts (Scores $3{,}84$ bis $45{,}48$).
-  \item \textbf{Grenze der linearen POD bei Advektion:} Wandert eine scharfe Wellenfront oder Sto{\ss}welle durch ein Gebiet, f\"allt das Singul\"arwertspektrum nur sehr langsam ($\sim k^{-1/2}$, gro{\ss}e Kolmogorov-$n$-Weite). Eine rein lineare POD ben\"otigt dann unverh\"altnism\"a{\ss}ig viele Moden; Abhilfe schaffen verschobene Koordinaten oder nichtlineare Mannigfaltigkeiten.
+  \item \textbf{Verschiebung einer scharfen Front.} F\"ur $X(x,t)=\mathbf{1}_{x<t}$ auf dem Einheitsquadrat ist der Snapshotoperator der Volterra-Integration bis auf Spiegelung gleich. Seine Singul\"arwerte sind $\sigma_k=1/[(k-1/2)\pi]$. Nach Rang $r$ bleibt der quadratische Fehler $\sum_{k>r}\sigma_k^2=O(1/r)$, also ein Fehler in der Feldnorm von $O(r^{-1/2})$. Der Exponent der einzelnen Singul\"arwerte und der des gesamten Restfehlers beantworten verschiedene Fragen. In mitbewegten Koordinaten kann dieselbe Front mit weniger Moden dargestellt werden.
   \item \textbf{Mini-Experimente:} Eigenst\"andige Versuche zu POD-Galerkin-Reduktion und Kalman-Filterung stehen in \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me16\_\allowbreak pod\_\allowbreak model\_\allowbreak reduction/} und \texttt{me17\_\allowbreak kalman\_\allowbreak estimation/}.
 \end{enumerate}
 \end{laborbox}
@@ -414,7 +422,7 @@ Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A}
 \end{aufgabe}
 
 \vspace{-3pt}
-\begin{aufgabe}[Forschung]{St\"orgr\"o{\ss}enerweiterte Beobachtbarkeit}
+\begin{aufgabe}[Vertiefung]{St\"orgr\"o{\ss}enerweiterte Beobachtbarkeit}
 \label{ex:III_10_4}
 Ein physikalisches System $(\mat{A}, \mat{B}, \mat{C})$ mit $n$ Zust\"anden und $p = 1$ gemessenem Ausgang werde um $n_d$ konstante St\"orgr\"o{\ss}en $\statevec{d}_{k+1} = \statevec{d}_k$ erweitert:
 \[

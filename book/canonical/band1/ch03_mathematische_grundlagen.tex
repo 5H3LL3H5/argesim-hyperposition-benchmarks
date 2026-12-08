@@ -6,6 +6,8 @@
 \chapter[Mathematische Grundlagen]{Mathematische Grundlagen des wissenschaftlichen Rechnens}
 \label{ch:I_3}
 
+\noindent\textbf{Erst verstehen.} Ein Thermometer zeigt zweimal denselben Wert an. Ist die Temperatur wirklich unver\"andert, oder ist die \"Anderung zu klein f\"ur die Anzeige? Auch Rechner und Abtastgitter besitzen eine endliche Aufl\"osung. Wir unterscheiden im Folgenden die Genauigkeit einer Berechnung von der Information, die in den Eingangsdaten steckt.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Eine mathematisch exakte Formel wie $\sqrt{1+x}-1$ liefert auf dem Rechner f\"ur $x = 2^{-54}$ den falschen Wert null, eine kleine Rundung in der rechten Seite eines Gleichungssystems kann die L\"osung um $100\,\%$ verschieben, und zwei v\"ollig verschiedene Sinuswellen sehen auf demselben Abtastgitter identisch aus. \textbf{Wie lassen sich Rundungsfehler, Problemkondition, Diskretisierungsreste und Abtastgrenzen so beherrschen, dass numerische Algorithmen verl\"assliche Ergebnisse mit beweisbaren Schranken liefern?}
 \end{leitfrage}
@@ -302,7 +304,329 @@ F\"ur ein Teilintervall $[a, b]$ der Breite $h = b - a$ ersetzt die Trapezregel 
 \end{equation}
 Da $K(s) \ge 0$ mit $\int_a^b K(s)\dd s = \frac{h^3}{12}$ gilt, folgt bei $\abs{q''(s)} \le M$ der Einzelfehler h\"ochstens $\frac{Mh^3}{12}$ und bei $n$ gleichen Teilintervallen auf $[0, 1]$ ($h = 1/n$) der Gesamtfehler h\"ochstens $n\cdot\frac{Mh^3}{12} = \frac{M}{12n^2}$.
 
-Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. F\"ur ein Fehlerbudget von $\frac{1000\cdot 2}{12n^2} = \frac{1000}{6n^2} \le 0{,}1\unit{ml}$ ben\"otigt man $n^2 \ge 10000/6 \approx 1666{,}7$, also mindestens $n = 41$ Trapeze (w\"ahrend $n = 32$ mit $\frac{2000}{12\cdot 32^2} = \frac{125}{768} \approx 0{,}162760\unit{ml}$ das Budget noch knapp verfehlt). Nach einem Satz von Liouville existiert zu $e^{-s^2}$ keine elementare Stammfunktion: Schon ein rein algebraisch-rationaler Ansatz $\int e^{-s^2}\dd s = R(s)e^{-s^2}$ mit rationaler Funktion $R$ w\"urde nach Produktregel $R'(s) - 2s R(s) = 1$ verlangen; da ein Pol von $R$ in $R'$ die doppelte Polordnung h\"atte, m\"usste $R$ ein Polynom sein, doch f\"uhrt $\deg(R' - 2s R) = \deg R + 1 \ge 1 \neq 0 = \deg 1$ auf einen sofortigen Widerspruch. Die gliedweise integrierte alternierende Potenzreihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ liefert dennoch unabh\"angig den exakten Wert $1000\unit{ml}\cdot G(1) = 746{,}8241328124\unit{ml}$.
+Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. Damit gilt f\"ur den absoluten Volumenfehler der zusammengesetzten Trapezregel die obere Schranke $B_n=1000/(6n^2)\unit{ml}$.
+
+Das erlaubte Fehlerbudget betr\"agt $0{,}1\unit{ml}$. Aus $B_n\le 0{,}1\unit{ml}$ folgt $n^2\ge 10000/6$, also $n\ge 41$. Schon vor der Rechnung gen\"ugen damit 41 Trapeze f\"ur den Nachweis. F\"ur $n=32$ liegt die Schranke mit $B_{32}=125/768\unit{ml}\approx 0{,}162760\unit{ml}$ oberhalb des Budgets. Wie gro{\ss} ist der Fehler hier tats\"achlich?
+
+Die gliedweise integrierte Reihe liefert die unabh\"angige Referenz
+\[
+  V=1000\unit{ml}\sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}
+    \approx 746{,}8241328124\unit{ml}.
+\]
+Die ersten zw\"olf Terme ($k=0,\ldots,11$) begrenzen den Rest durch den Betrag des n\"achsten Terms, $1000/(12!\cdot25)\unit{ml}<10^{-7}\unit{ml}$. Mit $T_{32}\approx 746{,}764255\unit{ml}$ ergibt sich $\abs{T_{32}-V}\approx 0{,}059878\unit{ml}$. In diesem Beispiel halten somit auch 32 Trapeze das Budget ein. Die obere Schranke allein konnte das f\"ur dieses Gitter noch nicht zeigen.
+
+Warum verwenden wir eine Reihe? Nach dem Kriterium von Liouville f\"ur eine Exponentialfunktion mit rationaler logarithmischer Ableitung w\"urde eine elementare Stammfunktion hier eine rationale Funktion $R$ mit $(R(s)e^{-s^2})'=e^{-s^2}$ erfordern. Die Produktregel liefert $R'-2sR=1$. An einem endlichen Pol der Ordnung $m$ von $R$ h\"atte $R'$ einen Pol der Ordnung $m+1$, w\"ahrend $2sR$ h\"ochstens die Ordnung $m$ erreicht. Ein solcher Pol kann also nicht auftreten. Damit m\"usste $R$ ein Polynom sein. F\"ur $R\ne 0$ hat $R'-2sR$ jedoch den Grad $\deg R+1\ge 1$, und $R=0$ erf\"ullt die Gleichung ebenfalls nicht.
+
+\subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
+\label{subsec:I_3_dft_fft_einstieg}
+
+\textbf{Zwei T\"one, zwei Bilder.}
+Ein Mikrofon registriert die Summe zweier Cosinuswellen,
+\[
+  x(t)=\cos(2\pi\,50t)+\tfrac12\cos(2\pi\,200t).
+\]
+Zeit $t$ wird in Sekunden gemessen; die Frequenzen sind $50$ und
+$200\,\mathrm{Hz}$. Die erste Welle wiederholt sich nach $20\,\mathrm{ms}$,
+die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
+\"ubereinander. Im Frequenzbild suchen wir ihre Anteile getrennt.
+
+\begin{center}
+\setlength{\unitlength}{0.85mm}
+\begin{picture}(142,43)
+\put(3,36){\small Zeitbild: $40\,\mathrm{ms}$}
+\put(3,18){\line(1,0){60}}
+\put(3,5){\line(0,1){27}}
+\qbezier(3.000,30.000)(3.188,29.890)(3.375,29.780)
+\qbezier(3.375,29.780)(3.563,29.459)(3.750,29.138)
+\qbezier(3.750,29.138)(3.938,28.634)(4.125,28.130)
+\qbezier(4.125,28.130)(4.313,27.487)(4.500,26.845)
+\qbezier(4.500,26.845)(4.688,26.118)(4.875,25.391)
+\qbezier(4.875,25.391)(5.063,24.642)(5.250,23.892)
+\qbezier(5.250,23.892)(5.438,23.181)(5.625,22.470)
+\qbezier(5.625,22.470)(5.813,21.853)(6.000,21.236)
+\qbezier(6.000,21.236)(6.188,20.758)(6.375,20.279)
+\qbezier(6.375,20.279)(6.563,19.968)(6.750,19.657)
+\qbezier(6.750,19.657)(6.938,19.524)(7.125,19.391)
+\qbezier(7.125,19.391)(7.313,19.429)(7.500,19.466)
+\qbezier(7.500,19.466)(7.688,19.648)(7.875,19.829)
+\qbezier(7.875,19.829)(8.063,20.112)(8.250,20.396)
+\qbezier(8.250,20.396)(8.438,20.729)(8.625,21.061)
+\qbezier(8.625,21.061)(8.813,21.385)(9.000,21.708)
+\qbezier(9.000,21.708)(9.188,21.963)(9.375,22.219)
+\qbezier(9.375,22.219)(9.563,22.353)(9.750,22.488)
+\qbezier(9.750,22.488)(9.938,22.460)(10.125,22.432)
+\qbezier(10.125,22.432)(10.313,22.216)(10.500,22.000)
+\qbezier(10.500,22.000)(10.688,21.588)(10.875,21.177)
+\qbezier(10.875,21.177)(11.063,20.581)(11.250,19.985)
+\qbezier(11.250,19.985)(11.438,19.234)(11.625,18.484)
+\qbezier(11.625,18.484)(11.813,17.624)(12.000,16.764)
+\qbezier(12.000,16.764)(12.188,15.851)(12.375,14.939)
+\qbezier(12.375,14.939)(12.563,14.035)(12.750,13.132)
+\qbezier(12.750,13.132)(12.938,12.300)(13.125,11.469)
+\qbezier(13.125,11.469)(13.313,10.765)(13.500,10.062)
+\qbezier(13.500,10.062)(13.688,9.531)(13.875,9.000)
+\qbezier(13.875,9.000)(14.063,8.672)(14.250,8.343)
+\qbezier(14.250,8.343)(14.438,8.228)(14.625,8.113)
+\qbezier(14.625,8.113)(14.813,8.202)(15.000,8.292)
+\qbezier(15.000,8.292)(15.188,8.560)(15.375,8.828)
+\qbezier(15.375,8.828)(15.563,9.232)(15.750,9.636)
+\qbezier(15.750,9.636)(15.938,10.122)(16.125,10.609)
+\qbezier(16.125,10.609)(16.313,11.118)(16.500,11.628)
+\qbezier(16.500,11.628)(16.688,12.100)(16.875,12.572)
+\qbezier(16.875,12.572)(17.063,12.953)(17.250,13.335)
+\qbezier(17.250,13.335)(17.438,13.582)(17.625,13.829)
+\qbezier(17.625,13.829)(17.813,13.914)(18.000,14.000)
+\qbezier(18.000,14.000)(18.188,13.914)(18.375,13.829)
+\qbezier(18.375,13.829)(18.563,13.582)(18.750,13.335)
+\qbezier(18.750,13.335)(18.938,12.953)(19.125,12.572)
+\qbezier(19.125,12.572)(19.313,12.100)(19.500,11.628)
+\qbezier(19.500,11.628)(19.688,11.118)(19.875,10.609)
+\qbezier(19.875,10.609)(20.063,10.122)(20.250,9.636)
+\qbezier(20.250,9.636)(20.438,9.232)(20.625,8.828)
+\qbezier(20.625,8.828)(20.813,8.560)(21.000,8.292)
+\qbezier(21.000,8.292)(21.188,8.202)(21.375,8.113)
+\qbezier(21.375,8.113)(21.563,8.228)(21.750,8.343)
+\qbezier(21.750,8.343)(21.938,8.672)(22.125,9.000)
+\qbezier(22.125,9.000)(22.313,9.531)(22.500,10.062)
+\qbezier(22.500,10.062)(22.688,10.765)(22.875,11.469)
+\qbezier(22.875,11.469)(23.063,12.300)(23.250,13.132)
+\qbezier(23.250,13.132)(23.438,14.035)(23.625,14.939)
+\qbezier(23.625,14.939)(23.813,15.851)(24.000,16.764)
+\qbezier(24.000,16.764)(24.188,17.624)(24.375,18.484)
+\qbezier(24.375,18.484)(24.563,19.234)(24.750,19.985)
+\qbezier(24.750,19.985)(24.938,20.581)(25.125,21.177)
+\qbezier(25.125,21.177)(25.313,21.588)(25.500,22.000)
+\qbezier(25.500,22.000)(25.688,22.216)(25.875,22.432)
+\qbezier(25.875,22.432)(26.063,22.460)(26.250,22.488)
+\qbezier(26.250,22.488)(26.438,22.353)(26.625,22.219)
+\qbezier(26.625,22.219)(26.813,21.963)(27.000,21.708)
+\qbezier(27.000,21.708)(27.188,21.385)(27.375,21.061)
+\qbezier(27.375,21.061)(27.563,20.729)(27.750,20.396)
+\qbezier(27.750,20.396)(27.938,20.112)(28.125,19.829)
+\qbezier(28.125,19.829)(28.313,19.648)(28.500,19.466)
+\qbezier(28.500,19.466)(28.688,19.429)(28.875,19.391)
+\qbezier(28.875,19.391)(29.063,19.524)(29.250,19.657)
+\qbezier(29.250,19.657)(29.438,19.968)(29.625,20.279)
+\qbezier(29.625,20.279)(29.813,20.758)(30.000,21.236)
+\qbezier(30.000,21.236)(30.188,21.853)(30.375,22.470)
+\qbezier(30.375,22.470)(30.563,23.181)(30.750,23.892)
+\qbezier(30.750,23.892)(30.938,24.642)(31.125,25.391)
+\qbezier(31.125,25.391)(31.313,26.118)(31.500,26.845)
+\qbezier(31.500,26.845)(31.688,27.487)(31.875,28.130)
+\qbezier(31.875,28.130)(32.063,28.634)(32.250,29.138)
+\qbezier(32.250,29.138)(32.438,29.459)(32.625,29.780)
+\qbezier(32.625,29.780)(32.813,29.890)(33.000,30.000)
+\qbezier(33.000,30.000)(33.188,29.890)(33.375,29.780)
+\qbezier(33.375,29.780)(33.563,29.459)(33.750,29.138)
+\qbezier(33.750,29.138)(33.938,28.634)(34.125,28.130)
+\qbezier(34.125,28.130)(34.313,27.487)(34.500,26.845)
+\qbezier(34.500,26.845)(34.688,26.118)(34.875,25.391)
+\qbezier(34.875,25.391)(35.063,24.642)(35.250,23.892)
+\qbezier(35.250,23.892)(35.438,23.181)(35.625,22.470)
+\qbezier(35.625,22.470)(35.813,21.853)(36.000,21.236)
+\qbezier(36.000,21.236)(36.188,20.758)(36.375,20.279)
+\qbezier(36.375,20.279)(36.563,19.968)(36.750,19.657)
+\qbezier(36.750,19.657)(36.938,19.524)(37.125,19.391)
+\qbezier(37.125,19.391)(37.313,19.429)(37.500,19.466)
+\qbezier(37.500,19.466)(37.688,19.648)(37.875,19.829)
+\qbezier(37.875,19.829)(38.063,20.112)(38.250,20.396)
+\qbezier(38.250,20.396)(38.438,20.729)(38.625,21.061)
+\qbezier(38.625,21.061)(38.813,21.385)(39.000,21.708)
+\qbezier(39.000,21.708)(39.188,21.963)(39.375,22.219)
+\qbezier(39.375,22.219)(39.563,22.353)(39.750,22.488)
+\qbezier(39.750,22.488)(39.938,22.460)(40.125,22.432)
+\qbezier(40.125,22.432)(40.313,22.216)(40.500,22.000)
+\qbezier(40.500,22.000)(40.688,21.588)(40.875,21.177)
+\qbezier(40.875,21.177)(41.063,20.581)(41.250,19.985)
+\qbezier(41.250,19.985)(41.438,19.234)(41.625,18.484)
+\qbezier(41.625,18.484)(41.813,17.624)(42.000,16.764)
+\qbezier(42.000,16.764)(42.188,15.851)(42.375,14.939)
+\qbezier(42.375,14.939)(42.563,14.035)(42.750,13.132)
+\qbezier(42.750,13.132)(42.938,12.300)(43.125,11.469)
+\qbezier(43.125,11.469)(43.313,10.765)(43.500,10.062)
+\qbezier(43.500,10.062)(43.688,9.531)(43.875,9.000)
+\qbezier(43.875,9.000)(44.063,8.672)(44.250,8.343)
+\qbezier(44.250,8.343)(44.438,8.228)(44.625,8.113)
+\qbezier(44.625,8.113)(44.813,8.202)(45.000,8.292)
+\qbezier(45.000,8.292)(45.188,8.560)(45.375,8.828)
+\qbezier(45.375,8.828)(45.563,9.232)(45.750,9.636)
+\qbezier(45.750,9.636)(45.938,10.122)(46.125,10.609)
+\qbezier(46.125,10.609)(46.313,11.118)(46.500,11.628)
+\qbezier(46.500,11.628)(46.688,12.100)(46.875,12.572)
+\qbezier(46.875,12.572)(47.063,12.953)(47.250,13.335)
+\qbezier(47.250,13.335)(47.438,13.582)(47.625,13.829)
+\qbezier(47.625,13.829)(47.813,13.914)(48.000,14.000)
+\qbezier(48.000,14.000)(48.188,13.914)(48.375,13.829)
+\qbezier(48.375,13.829)(48.563,13.582)(48.750,13.335)
+\qbezier(48.750,13.335)(48.938,12.953)(49.125,12.572)
+\qbezier(49.125,12.572)(49.313,12.100)(49.500,11.628)
+\qbezier(49.500,11.628)(49.688,11.118)(49.875,10.609)
+\qbezier(49.875,10.609)(50.063,10.122)(50.250,9.636)
+\qbezier(50.250,9.636)(50.438,9.232)(50.625,8.828)
+\qbezier(50.625,8.828)(50.813,8.560)(51.000,8.292)
+\qbezier(51.000,8.292)(51.188,8.202)(51.375,8.113)
+\qbezier(51.375,8.113)(51.563,8.228)(51.750,8.343)
+\qbezier(51.750,8.343)(51.938,8.672)(52.125,9.000)
+\qbezier(52.125,9.000)(52.313,9.531)(52.500,10.062)
+\qbezier(52.500,10.062)(52.688,10.765)(52.875,11.469)
+\qbezier(52.875,11.469)(53.063,12.300)(53.250,13.132)
+\qbezier(53.250,13.132)(53.438,14.035)(53.625,14.939)
+\qbezier(53.625,14.939)(53.813,15.851)(54.000,16.764)
+\qbezier(54.000,16.764)(54.188,17.624)(54.375,18.484)
+\qbezier(54.375,18.484)(54.563,19.234)(54.750,19.985)
+\qbezier(54.750,19.985)(54.938,20.581)(55.125,21.177)
+\qbezier(55.125,21.177)(55.313,21.588)(55.500,22.000)
+\qbezier(55.500,22.000)(55.688,22.216)(55.875,22.432)
+\qbezier(55.875,22.432)(56.063,22.460)(56.250,22.488)
+\qbezier(56.250,22.488)(56.438,22.353)(56.625,22.219)
+\qbezier(56.625,22.219)(56.813,21.963)(57.000,21.708)
+\qbezier(57.000,21.708)(57.188,21.385)(57.375,21.061)
+\qbezier(57.375,21.061)(57.563,20.729)(57.750,20.396)
+\qbezier(57.750,20.396)(57.938,20.112)(58.125,19.829)
+\qbezier(58.125,19.829)(58.313,19.648)(58.500,19.466)
+\qbezier(58.500,19.466)(58.688,19.429)(58.875,19.391)
+\qbezier(58.875,19.391)(59.063,19.524)(59.250,19.657)
+\qbezier(59.250,19.657)(59.438,19.968)(59.625,20.279)
+\qbezier(59.625,20.279)(59.813,20.758)(60.000,21.236)
+\qbezier(60.000,21.236)(60.188,21.853)(60.375,22.470)
+\qbezier(60.375,22.470)(60.563,23.181)(60.750,23.892)
+\qbezier(60.750,23.892)(60.938,24.642)(61.125,25.391)
+\qbezier(61.125,25.391)(61.313,26.118)(61.500,26.845)
+\qbezier(61.500,26.845)(61.688,27.487)(61.875,28.130)
+\qbezier(61.875,28.130)(62.063,28.634)(62.250,29.138)
+\qbezier(62.250,29.138)(62.438,29.459)(62.625,29.780)
+\qbezier(62.625,29.780)(62.813,29.890)(63.000,30.000)
+\put(3,1){\scriptsize $0$}
+\put(54,1){\scriptsize $40$ ms}
+\put(69,18){\vector(1,0){9}}
+\put(69,23){\scriptsize DFT}
+\put(84,36){\small Einseitige Amplitude}
+\put(84,5){\vector(1,0){54}}
+\put(84,5){\vector(0,1){26}}
+\put(83,1){\scriptsize $0$}
+\put(104,4){\line(0,1){2}}
+\put(114,4){\line(0,1){2}}
+\put(94,5){\color{argeblue}\rule{2pt}{19mm}}
+\put(124,5){\color{argeorange}\rule{2pt}{9.5mm}}
+\put(91,1){\scriptsize $50$}
+\put(120,1){\scriptsize $200$ Hz}
+\put(88,28){\scriptsize $1$}
+\put(116,18){\scriptsize $0{,}5$}
+\end{picture}
+\end{center}
+\noindent\textit{Lesebild:} Links ist die aus der Signalgleichung berechnete
+\"Uberlagerung als Polygonzug dargestellt, rechts die beiden exakten
+einseitigen Linienamplituden. Keine Messdaten.
+
+\paragraph{Eine Periode in zwanzig Abtastschritten.}
+Bei $4000$ Abtastungen pro Sekunde liegen zwischen zwei
+benachbarten Abtastpunkten $1/4000\,\mathrm{s}$. Zwanzig
+solcher Intervalle dauern $0{,}005\,\mathrm{s}$; das ist genau
+eine Periode des $200$-Hz-Tons. Damit l\"asst sich sp\"ater
+erkl\"aren, warum ein Mittelwert \"uber zwanzig aufeinanderfolgende
+Abtastwerte diesen Ton ausl\"oscht.
+
+\paragraph{Die diskrete Fourier-Transformation.}
+Aus den $N$ Abtastwerten $x_n$ mit $n=0,\ldots,N-1$ gewinnen wir
+komplexe Koeffizienten
+\begin{align*}
+ X_k&=\frac1N\sum_{n=0}^{N-1}x_n e^{-2\pi\mathrm{i}kn/N},\\
+ x_n&=\sum_{k=0}^{N-1} X_k e^{2\pi\mathrm{i}kn/N}.
+\end{align*}
+Jeder Koeffizient beschreibt eine diskrete Schwingung. Sein Betrag
+beschreibt die St\"arke, sein Argument die Phase. F\"ur reelle Daten
+gilt $X_{N-k}=\overline{X_k}$ (Indizes modulo $N$).
+Bei einer Sekunde Messdauer betr\"agt der Frequenzabstand
+$f_s/N=1\,\mathrm{Hz}$. Unsere T\"one liegen exakt auf Bins.
+Die einseitige Amplitude $2|X_k|$ gilt f\"ur positive Frequenzen
+unterhalb der Nyquist-Frequenz; Gleichanteil und der Nyquist-Bin bei
+geradem $N$ werden nicht verdoppelt.
+
+\begin{rechenbeispiel}[Vier Abtastwerte von Hand]
+F\"ur $(x_0,x_1,x_2,x_3)=(1,0,-1,0)$ ergibt die DFT
+$X_k=(1-e^{-\pi\mathrm{i} k})/4$.
+Setzen wir $k=0,1,2,3$ nacheinander ein, erhalten wir
+$(0,1/2,0,1/2)$. Die R\"ucktransformation ist
+$x_n=(e^{\pi\mathrm{i}n/2}+e^{-\pi\mathrm{i}n/2})/2
+=\cos(\pi n/2)$. Die zwei komplexen Linien geh\"oren also
+zu einer reellen Welle mit Amplitude eins.
+\end{rechenbeispiel}
+
+\paragraph{Warum eine FFT schneller ist.}
+Die direkte DFT summiert f\"ur jeden von $N$ Koeffizienten
+$N$ Terme. Das kostet $\mathcal{O}(N^2)$ Operationen.
+Eine Radix-2-FFT zerlegt bei $N=2^m$ die Folge in gerade
+und ungerade Indizes. F\"ur die folgende Rekursion verwenden wir
+zun\"achst die unnormierte Transformation $F$ und teilen
+erst am Ende durch $N$.
+
+\begin{algorithmus}[Radix-2-FFT (mathematischer Pseudocode)]
+\label{alg:I_3_radix2_fft}
+\textbf{Eingabe:} Folge $a=(a_0,\ldots,a_{N-1})$, $N=2^m$, $m\geq0$.\\
+\textbf{Ausgabe:} unnormierte DFT $F(a)$.
+\begin{enumerate}
+\item Falls $N=1$: gib $(a_0)$ zur\"uck.
+\item $E\gets F(a_0,a_2,\ldots,a_{N-2})$;
+      $O\gets F(a_1,a_3,\ldots,a_{N-1})$.
+\item F\"ur $k=0,\ldots,N/2-1$:
+\[
+  b\gets e^{-2\pi\mathrm{i}k/N}O_k,\quad
+  F_k\gets E_k+b,\quad F_{k+N/2}\gets E_k-b.
+\]
+\item Gib $F$ zur\"uck; f\"ur die obige DFT-Normierung gilt $X=F/N$.
+\end{enumerate}
+\end{algorithmus}
+Das Zusammenf\"ugen kostet pro Rekursionsebene
+$\mathcal{O}(N)$, es gibt $\log_2 N$ Ebenen.
+Die FFT berechnet dieselbe DFT, nicht eine andere N\"aherung.
+Andere FFT-Algorithmen erlauben auch L\"angen, die keine
+Zweierpotenzen sind.
+
+\paragraph{Faltung: aus einem Filter wird ein Produkt.}
+Ein Mittelwertfilter mit $M=20$ Koeffizienten
+$h_j=1/M$ f\"ur $j=0,\ldots,M-1$ (sonst null) berechnet
+$y_n=\sum_{j=0}^{N-1}h_jx_{(n-j)\bmod N}$.
+Einsetzen in die DFT und Vertauschen der endlichen Summen liefert
+\[
+  Y_k=X_k H_k,\qquad
+  H_k=\sum_{j=0}^{N-1}h_j e^{-2\pi\mathrm{i}kj/N}.
+\]
+Der Filtergang $H_k$ ist bewusst unnormiert. W\"urden wir
+auch $h$ mit dem Faktor $1/N$ transformieren, erhielten wir
+$Y_k=N X_k\,\widehat h_k$.
+F\"ur $\omega=2\pi f/f_s$ ergibt die geometrische Reihe
+\[
+ H(f)=e^{-\mathrm{i}(M-1)\omega/2}
+ \frac{\sin(M\omega/2)}{M\sin(\omega/2)}
+\]
+mit stetiger Fortsetzung bei verschwindendem Nenner.
+Bei $200\,\mathrm{Hz}$ ist der Z\"ahler null;
+bei $50\,\mathrm{Hz}$ bleiben rund $90\,\%$ der Amplitude
+und etwa $-42{,}75^\circ$ Phase.
+
+\begin{fehlerquelle}[Zirkul\"ar ist nicht automatisch linear]
+Die obige Faltung setzt die Daten periodisch fort.
+F\"ur lineare Faltung endlicher Folgen der L\"angen $N_x,N_h$
+muss die gemeinsame FFT-L\"ange mindestens $N_x+N_h-1$ betragen
+(Nullauff\"ullung). Sonst kann das Ende einer Folge am Anfang
+wieder auftauchen. Bei einem kausalen Zeitmodell darf eine
+zuk\"unftige Eingabe die fr\"uhere Ausgabe nicht beeinflussen.
+\end{fehlerquelle}
+
+\paragraph{Vom Signal zum Feld.}
+Auf einem periodischen r\"aumlichen Gitter spielen Wellenzahlen
+die Rolle der Frequenzindizes. Die physikalische Wellenzahl
+ist $2\pi k/L$ (Einheit $\mathrm{m}^{-1}$, nicht Hertz).
+Zwei Wellen mit Indizes $k$ und $k+N$ liefern an denselben $N$
+Gitterpunkten identische Werte; ein dichteres Ausgabegitter kann
+die fehlende Information ohne weitere Annahmen nicht rekonstruieren.
+Die nachfolgende mathematische Herleitung der Projektion,
+der schwachen Ableitung und des Aliasings macht diese Grenzen
+pr\"azise. In \volref[Kapitel~III.8]{III}{ch:III_8} dient
+dieselbe Zerlegung dazu, Feldoperatoren zu lernen. Die lokal
+berechneten Merkmale sind dabei diskrete Abtastungen; die
+Auswahl der Fouriermoden in einer Schicht entspricht nicht
+automatisch einer Fehlergrenze f\"ur den ganzen Operator.
 
 \subsection{Fourier-Moden, Projektion, schwache Ableitung und Kleinste Quadrate}
 \label{subsec:I_3_fourier}
@@ -349,11 +673,11 @@ F\"ur die Paare $(1, 2)$ und $(2, 3)$ ergibt sich $a = (2 + 6)/(1 + 4) = 8/5 = 1
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_03_numerics_foundations.pdf}
-  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen. \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
+  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen. \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. Beide relativen Fehler beziehen sich auf eine mit h\"oherer Pr\"azision ausgewertete Kosinusreihe f\"ur denselben bin\"aren Eingabewert. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
   \label{fig:I_03}
 \end{figure}
 
-\abbref{fig:I_03} f\"uhrt die drei zentralen Fehlerschranken dieses Kapitels grafisch zusammen. In Teilbild~A erkennt man die charakteristische V- bzw.\ U-Kurve der numerischen Differentiation: Rechts dominiert der Taylor-Abschneidefehler (Steigung $1$ bzw.\ $2$ im doppelt-logarithmischen Diagramm), links treibt die Ausl\"oschung den Fehler entlang der gestrichelten Geraden $\macheps/h$ nach oben, sodass genau im Schnittpunkt das optimale $h$ liegt. Teilbild~B belegt die Wirkung algebraischer Umformung: W\"ahrend $1 - \cos(x)$ f\"ur $x < 10^{-8}$ durch Ausl\"oschung $100\,\%$ relativen Fehler liefert, bleibt $2\sin^2(x/2)$ bis an die Maschinengenauigkeit stabil. Teilbild~C zeigt schlie{\ss}lich das Abtast-Aliasing an einem konkreten Beispiel: Tastet man eine $9\unit{Hz}$-Schwingung nur mit $10\unit{Hz}$ ab, verbinden die Messpunkte scheinbar eine langsame $1\unit{Hz}$-Welle.
+\abbref{fig:I_03} f\"uhrt drei numerische Effekte dieses Kapitels grafisch zusammen. In Teilbild~A erkennt man die charakteristische V- bzw.\ U-Kurve der numerischen Differentiation: Rechts dominiert der Taylor-Abschneidefehler (Steigung $1$ bzw.\ $2$ im doppelt-logarithmischen Diagramm), links treibt die Ausl\"oschung den Fehler entlang der gestrichelten Geraden $\macheps/h$ nach oben, sodass der g\"unstige Schrittweitenbereich dort liegt, wo beide Beitr\"age vergleichbar werden. Teilbild~B belegt die Wirkung algebraischer Umformung: W\"ahrend $1 - \cos(x)$ f\"ur $x < 10^{-8}$ durch Ausl\"oschung $100\,\%$ relativen Fehler liefert, bleibt $2\sin^2(x/2)$ bis an die Maschinengenauigkeit stabil. Teilbild~C zeigt schlie{\ss}lich das Abtast-Aliasing an einem konkreten Beispiel: Tastet man eine $9\unit{Hz}$-Schwingung nur mit $10\unit{Hz}$ ab, verbinden die Messpunkte scheinbar eine langsame $1\unit{Hz}$-Welle.
 
 \FloatBarrier
 \needspace{5\baselineskip}
@@ -399,18 +723,19 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
 \begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
 \raggedright
-\textbf{Eingabe:} Funktion $g$, Klammer $[a, b]$ mit $g(a)\cdot g(b) < 0$, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
-\textbf{Ausgabe:} Wurzel $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
+\textbf{Eingabe:} Stetige Funktion $g$, Klammer $[a, b]$ mit einer Randnullstelle oder entgegengesetzten Vorzeichen der Randwerte, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
+\textbf{Ausgabe:} Gefundene Nullstelle mit $g(s)=0$, N\"aherung $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
 \begin{enumerate}
-  \item Pr\"ufe $g(a) = 0$ oder $g(b) = 0$; falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
+  \item Gib bei $g(a)=0$ bzw.\ $g(b)=0$ den betreffenden Endpunkt zur\"uck. Falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, \mathrm{maxiter}$:
   \begin{enumerate}
     \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$.
     \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ (gepr\"uft gegen Rundungsartefakte), gib $m$ zur\"uck.
     \item \textbf{Aufl\"osungsgrenze:} Falls $m = a_{\mathrm{lo}}$ oder $m = a_{\mathrm{hi}}$ (benachbarte Gleitkommazahlen), gib \texttt{EventBracket}$(a_{\mathrm{lo}}, a_{\mathrm{hi}})$ zur\"uck (oder Endpunkt mit kleinerem $\abs{g}$).
     \item Berechne Kandidat $s$ per inverser quadratischer Interpolation (wenn $g(a), g(b), g(c)$ paarweise verschieden) bzw.\ Sekante; pr\"ufe, ob $s$ streng zwischen $b$ und $b + 0{,}75(a-b)$ liegt und hinreichend schrumpft. Sonst setze $s \leftarrow m$ (Bisektion).
-    \item Werte $g(s)$ aus und aktualisiere $(a, b, c, d)$ so, dass $g(a)\cdot g(b) < 0$ und $\abs{g(b)} \le \abs{g(a)}$ erhalten bleiben.
+    \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Andernfalls aktualisiere $(a, b, c, d)$ so, dass $g(a)\cdot g(b) < 0$ und $\abs{g(b)} \le \abs{g(a)}$ erhalten bleiben.
   \end{enumerate}
+  \item Nach $\mathrm{maxiter}$ erfolglosen Versuchen: melde die Ersch\"opfung des Iterationsbudgets.
 \end{enumerate}
 \end{algorithmus}
 
@@ -425,6 +750,7 @@ Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"u
 
 \begin{argesimlisting}[language=Python]{Python-Sonde f\"ur \texttt{binary64}-Ausl\"oschung, Differenzenquotienten und \texttt{brentq}.}
 import math
+from fractions import Fraction
 from argesim_benchmarks.solvers.roots import EventBracket, brentq
 
 
@@ -451,8 +777,12 @@ def fd_crossover_study(x0: float = 1.0) -> list[tuple[float, float, float]]:
 
 def probe_roots() -> tuple[float, float | EventBracket]:
     root_sqrt3 = brentq(lambda s: s * s - 3.0, 1.0, 2.0, tol=1e-12)
-    # Extrem schmale Klammer unterhalb des Abstands 1e-16 bei x=1.0
-    tight = brentq(lambda s: s - 1.0, 1.0 - 1e-15, 1.0 + 1e-15, tol=1e-18, return_bracket=True)
+    lo = 1.0
+    hi = math.nextafter(lo, math.inf)
+    # Der exakte Mittelpunkt liegt zwischen zwei binary64-Zahlen.
+    target = (Fraction(lo) + Fraction(hi)) / 2
+    tight = brentq(lambda s: float(Fraction(s) - target), lo, hi,
+                   tol=1e-18, return_bracket=True)
     return float(root_sqrt3), tight
 
 
@@ -464,12 +794,14 @@ if __name__ == "__main__":
     print("brentq:", probe_roots())
 \end{argesimlisting}
 
+Der erste Aufruf n\"ahert $\sqrt{3}$ an. Beim zweiten sind $1$ und $1+2^{-52}$ benachbarte Maschinenzahlen. Der rationale Zielwert $1+2^{-53}$ liegt genau dazwischen. Die beiden Funktionswerte haben entgegengesetzte Vorzeichen, aber kein darstellbarer Zeitpunkt kann die Klammer weiter teilen. Deshalb liefert dieser Aufruf beide Grenzen mit der Diagnose \texttt{time\_resolution}.
+
 \section{Experimentelle Verifikation: Rundung vs.\ Abschneidefehler}
 \label{sec:I_3_experiment}
 
 Bei der numerischen Differentiation von $f(x) = \sin(x)$ an der Stelle $x_0 = 1{,}0$ stehen zwei gegenl\"aufige Fehlerquellen im Konflikt: Der Taylor-Abschneidefehler betr\"agt beim Vorw\"artsdifferenzenquotienten $(f(x_0+h)-f(x_0))/h$ etwa $\tfrac{1}{2}\abs{f''(x_0)}h = \bigO(h)$ und beim zentralen Differenzenquotienten $(f(x_0+h)-f(x_0-h))/(2h)$ etwa $\tfrac{1}{6}\abs{f^{(3)}(x_0)}h^2 = \bigO(h^2)$. Demgegen\"uber w\"achst der Ausl\"oschungsfehler bei Division der Rundungsfehler $\sim u$ durch $h$ wie $\bigO(u/h)$.
 
-Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind: $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} dokumentiert exakt diesen Umschlagpunkt anhand der real ausgef\"uhrten Python-Messung.
+F\"ur das Fehlermodell $Ah^p+B/h$ mit $A,B>0$ ergibt Ableiten am Minimum $B/h=pAh^p$. Rundung und Abschneidefehler haben dort dieselbe Gr\"o{\ss}enordnung. Daraus folgen die Schrittweitenskalen $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} zeigt die kleinsten beobachteten Fehler unter den untersuchten Schrittweiten.
 
 \begin{table}[!htbp]
   \centering
@@ -530,7 +862,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
 \setlist[enumerate]{leftmargin=1.8em,itemsep=0.5pt,parsep=0pt,topsep=0.5pt}%
 
-\begin{aufgabe}[Basis]{Ausl\"oschung und Taylor-Restglied}
+\begin{aufgabe}[\"Ubung]{Ausl\"oschung und Taylor-Restglied}
 \label{ex:I_3_1}
 \begin{enumerate}[label=\alph*)]
   \item Betrachten Sie die quadratische Gleichung $x^2 - 10^8 x + 1 = 0$. Berechnen Sie zun\"achst $x_1$ ohne Ausl\"oschung und gewinnen Sie danach die kleine Wurzel $x_2$ \"uber den Satz von Vieta. Warum scheitert die direkte Formel $x_2 = 5\cdot 10^7 - \sqrt{2{,}5\cdot 10^{15} - 1}$ in \texttt{binary64}?
@@ -539,7 +871,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Singul\"arwerte, Kondition und Radau-Quadratur}
+\begin{aufgabe}[\"Ubung]{Singul\"arwerte, Kondition und Gau{\ss}-Quadratur}
 \label{ex:I_3_2}
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie f\"ur die Datenmatrix $\mat{B} = \begin{pmatrix} 3 & 0 \\ 4 & 0 \end{pmatrix}$ explizit $\mat{B}\transpose\mat{B}$, alle Eigenwerte und daraus die Singul\"arwerte $s_1(\mat{B}), s_2(\mat{B})$.
@@ -549,7 +881,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Orthogonale Projektion, schwache Ableitung und \mbox{Kleinste Quadrate}}
+\begin{aufgabe}[\"Ubung]{Orthogonale Projektion, schwache Ableitung und \mbox{Kleinste Quadrate}}
 \label{ex:I_3_3}
 \begin{enumerate}[label=\alph*)]
   \item In der normierten Sinusbasis sei das Profil $u = e_1 + \tfrac{3}{4}e_3$ gegeben. Berechnen Sie die Projektion $P_1 u$ auf $e_1$ sowie den absoluten und relativen Projektionsfehler in der $L^2$-Norm.
@@ -559,7 +891,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Optimaler Differenzenabstand und Aliasing-Schutz}
+\begin{aufgabe}[Vertiefung]{Optimaler Differenzenabstand und Aliasing-Schutz}
 \label{ex:I_3_4}
 \begin{enumerate}[label=\alph*)]
   \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (ohne abschlie{\ss}ende Rundung $\bigO(u\abs{f'(x)})$), die allgemeine Fehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (lokal $\le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Bestimmen Sie durch Ableiten des asymptotischen Ausdrucks nach $h$ das optimale $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ sowohl mit globalem $M_3 = 1$ als auch mit lokalem $M_3 = \abs{\cos(1)}$ gegen \tabref{tab:I_3_fd_crossover}.

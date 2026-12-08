@@ -41,7 +41,7 @@ F\"ur die zeitlich in acht Abschnitte zu je $1{,}25\unit{d}$ unterteilte Schadst
 \label{subsec:appD_c18}
 
 \noindent
-\textbf{C18-Datenprovenienz:} Die beiden originalen 100-Hz-Rohmessdateien von Beli\v{c} u.\,a.~\cite{belic2002c18} stehen in den externen ARGESIM-Archiven weiterhin aus. Alle nachfolgenden C18-Werte stammen nachvollziehbar aus den digitalisierten Vektorverl\"aufen von Abbildung~1 der Originaldefinition (je $2\,000$ Abtastwerte auf $[0;\, 19{,}99]\unit{s}$, PDF-SHA-256 \texttt{af31e3a2...}). Anpassung und Skalierung erfolgen strikt auf Muskel~1, Auswertung im freien geschlossenen Rollout ab Index~2 auf Muskel~2 (\tabref{tab:appD_c18}).
+\textbf{C18-Datenprovenienz:} Die beiden originalen 100-Hz-Rohmessdateien von Ale\v{s} Beli\v{c}~\cite{belic2002c18} stehen in den externen ARGESIM-Archiven weiterhin aus. Alle nachfolgenden C18-Werte stammen nachvollziehbar aus den digitalisierten Vektorverl\"aufen von Abbildung~1 der Originaldefinition (je $2\,000$ Abtastwerte auf $[0;\, 19{,}99]\unit{s}$, PDF-SHA-256 \texttt{af31e3a2...}). Anpassung und Skalierung erfolgen strikt auf Muskel~1, Auswertung im freien geschlossenen Rollout ab Index~2 auf Muskel~2 (\tabref{tab:appD_c18}).
 
 \begin{table}[htbp]
   \centering
@@ -68,6 +68,7 @@ F\"ur die zeitlich in acht Abschnitte zu je $1{,}25\unit{d}$ unterteilte Schadst
 
 \noindent
 F\"ur eine Amortisation $T_A + N t_O < N t_S$ bei $t_O < t_S$ betr\"agt die Break-Even-Abfragezahl $N_{\min} = \lfloor T_A/(t_S - t_O)\rfloor + 1$. An der Saite kosten d'Alembert $0{,}031\unit{ms}$, Verlet $0{,}183\unit{ms}$ und Newmark $2{,}977\unit{ms}$ (Datenerzeugung $0{,}495\unit{s}$). In der Kavit\"at stammen zw\"olf D2Q9-Trainingsl\"aufe aus $35{,}47\unit{s}$ Rechenzeit; der nominale $65^2$-Lauf kostet $3{,}00\unit{s}$, und die beiden $421^2$-Referenzl\"aufe kosten $245{,}9$ bzw.\ $251{,}1\unit{s}$ (\tabref{tab:appD_cp2_kosten}).
+Welche Gewichte lernt dieser Versuch? Im CP2-Labor liefern drei feste Fourierb\"ander, feste Laplace-Pole (darunter $-2\pm5i$), Haar-Merkmale oder vorgegebene Green- und Resolventenmerkmale die Eingaben. Die Wavelet-Laplace-Variante kombiniert zwei dieser Beschreibungen. Der Fit bestimmt einen linearen Kopf \"uber ein skaliertes Ridge-Problem. Im gesonderten Fenstervergleich trainiert L-BFGS-B auf festen Transformationsmerkmalen einen kleinen nichtlinearen Kopf. Die Tabellen vergleichen genau diese lokalen Modelle. Die begutachteten Architekturen in der Literatur besitzen eigene Trainingsparameter und eigene Versuchsbedingungen.
 
 \begin{table}[htbp]
   \centering
@@ -134,7 +135,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 
 \FloatBarrier
 \needspace{6\baselineskip}
-\subsection{Herleitungen zu den sechs Transferstudien}
+\subsection{Drei erg\"anzende Herleitungen zu den Transferstudien}
 \label{subsec:appD_herleitungen}
 
 \begin{enumerate}
@@ -144,12 +145,13 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
   \[
     \abs{\dderiv{}{t}\bigl(\mathrm{e}^{\gamma t}\omega(t)\bigr)} = \mathrm{e}^{\gamma t}\frac{g}{L}\abs{\sin\phi(t)} \le \frac{g}{L}\mathrm{e}^{\gamma t}.
   \]
-  Integration \"uber $[0, t]$ ergibt mit $\mathrm{e}^{-\gamma t} \le 1$ und $1 - \mathrm{e}^{-\gamma t} \le \gamma t$:
+  F\"ur $\gamma>0$ integrieren wir zun\"achst und benutzen $1-\exp(-\gamma t)\leq\gamma t$. Es folgt
   \begin{align*}
     \mathrm{e}^{\gamma t}\abs{\omega(t)} &\le \abs{\omega(0)} + \frac{g}{\gamma L}\bigl(\mathrm{e}^{\gamma t} - 1\bigr), \\
     \abs{\omega(t)} &\le \mathrm{e}^{-\gamma t}\abs{\omega(0)} + \frac{g}{L}\,\frac{1 - \mathrm{e}^{-\gamma t}}{\gamma}
     \le \abs{\omega(0)} + \frac{gt}{L}.
   \end{align*}
+  F\"ur $\gamma=0$ gilt direkt $|\dot\omega|\leq g/L$. Durch Integration folgt dieselbe obere Schranke $|\omega(t)|\leq|\omega(0)|+gt/L$, auch ohne Division durch $\gamma$.
   Nochmalige Integration \"uber $[0, h]$ beweist schlie{\ss}lich die Einschrittschranke:
   \[
     \abs{\phi(h) - \phi(0)} \le \int_0^h \left(\abs{\omega(0)} + \frac{gt}{L}\right)\dd t
@@ -204,10 +206,10 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
   \setlength{\tabcolsep}{4.0pt}
   \begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
     \toprule
-    \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$} & \textbf{$25^2$} & \textbf{OOD} & \textbf{OOD} & \textbf{Train} & \textbf{Abfr.} \\
+    \textbf{Modell} & \textbf{Param.} & \textbf{$13^2$} & \textbf{$25^2$} & \textbf{OOD} & \textbf{OOD} & \textbf{Train} & \textbf{ms/Feld} \\
      & & \textbf{Rel-$L_2$} & \textbf{Transf.} & \textbf{HighFreq} & \textbf{Param} & \textbf{[s]} & \textbf{[ms]} \\
     \midrule
-    \texttt{Classical-Strang-FD} & $0$ & $0{,}01276$ & $0{,}01287$ & $0{,}06313$ & --- & $0{,}00$ & $0{,}165$ \\
+    \texttt{Strang (DST)} & $0$ & $0{,}01276$ & $0{,}01287$ & $0{,}06313$ & --- & $0{,}00$ & $0{,}165$ \\
     \texttt{Classical-POD-Linear} & $132$ & $0{,}00750$ & --- & $1{,}00004$ & --- & $0{,}01$ & $0{,}005$ \\
     \midrule
     \texttt{FNO2d} & $29\,752$ & $0{,}20498$ & $0{,}21123$ & $2{,}27011$ & $0{,}65826$ & $4{,}36$ & $0{,}432$ \\
@@ -224,7 +226,15 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
 \end{table}
 
 \begin{sloppypar}\noindent
-\textbf{Punktwolken-Geometrie, OOD-Param-Diagnose und UQ/Fallback-Kalibrierung:} Auf unregelm\"a{\ss}igen Punktwolken erreichen \texttt{FNOGNO} ($21\,428$ Parameter, $6{,}26\unit{s}$ Training) ein Test-Rel-$L_2$ von $0{,}6149$ und \texttt{GINO} ($21\,528$ Parameter, $7{,}03\unit{s}$) $0{,}6494$. Die auf $19$ disjunkten Kalibrierungsproben (\texttt{sample\_\allowbreak max}-Modus) gebildete konforme Kalibrierung von \texttt{UQNO2d} (\mbox{\texttt{target\_coverage}} $= 0{,}90$, $\conformalq = 3{,}3302$ auf Seed~$2027$) erreicht In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\% = 16/23$ simultane Gesamtfeldabdeckung infolge endlicher Stichprobengr\"o{\ss}e $n_{\mathrm{cal}} = 19$ und des nicht-austauschbaren \texttt{ParameterHoldoutSplit}), bricht unter dem Hochfrequenz-OOD-Shift ($\oodscore = 0{,}3262$) jedoch auf $85{,}44\,\%$ \textbf{punktweise} Abdeckung ein. Der fehlergesicherte \texttt{HybridCorrectedSolver} ($0{,}0041$--$0{,}0080$ In-Distribution bzw.\ $0{,}0387$--$0{,}0426$ unter Hochfrequenz-OOD je Seed) senkt dort automatisch mit tr\"agem R\"uckfall (\mbox{\texttt{in\_dist\_fallback\_evaluated=11}} vs.\ \mbox{\texttt{ood\_fallback\_evaluated=22}}, $23$ Testfelder) sein Mischgewicht von $\overline{\alpha}_{\mathrm{ID}} = 0{,}8721$ auf $\overline{\alpha}_{\mathrm{OOD}} = 0{,}2142$ und h\"alt den relativen Fehler bei $0{,}0406$. Unter der reinen Parameterverschiebung (\textbf{\texttt{OOD Param}}, ge\"anderte Diffusivit\"at bei gleichbleibend glattem Eingangs-Anfangsfeld) bleibt derselbe \texttt{HybridCorrectedSolver} dagegen bei $0{,}65851$ ohne $\alpha$-R\"uckfallgewinn, da das Eingangs-Spektralkriterium nur auf hochfrequente Feldverschiebungen anspricht und bei unver\"andertem Anfangsfeld den nominalen Grundl\"oser nicht verwirft.
+\textbf{Welche Felder vergleicht die Studie?} Die 136 glatten Gitterfelder stammen aus demselben Zufallsgenerator. Der Split bildet disjunkte Gruppen f\"ur Training, Modellwahl, Kalibrierung und Test. Sein Name allein entscheidet nicht, ob die Kalibrier- und Testwerte gemeinsam austauschbar sind. Die Zeitspalte misst die Zeit eines Batches geteilt durch dessen Feldzahl.
+
+\textbf{Punktwolken.} Auf einer eigenen Aufgabe mit unregelm\"a{\ss}iger Geometrie erreichen FNOGNO und GINO relative $L_2$-Fehler von $0{,}6149$ und $0{,}6494$. Ihre Eingabegeometrie und Referenz unterscheiden sich von der Gitteraufgabe.
+
+\textbf{Abdeckung.} Bei Seed 2027 liefern 19 Kalibrierfelder das Quantil $3{,}3302$. Im Test wurden $99{,}51\,\%$ der Einzelwerte erfasst. Bei 16 der 23 Felder lagen \emph{alle} Werte im Band. Ein einziges verfehltes Gitterelement gen\"ugt, damit ein Feld f\"ur die zweite Kennzahl ausf\"allt. Unter Hochfrequenzverschiebung betr\"agt die punktweise Abdeckung $85{,}44\,\%$.
+
+\textbf{Eine Gegenrechnung.} Bei unabh\"angigen stetigen Fehlerwerten ist der 18.\ von 19 Kalibrierr\"angen die 90-Prozent-Schwelle. Die von dieser zuf\"alligen Schwelle erfasste Populationsquote hat die Verteilung $\operatorname{Beta}(18,2)$. F\"ur weitere 23 unabh\"angige Felder ergibt die zugeh\"orige Beta-Binomial-Verteilung $\Pr(K\le16)\approx0{,}04362$. Die beobachteten 16 Treffer sind mit diesem Referenzmodell vereinbar.
+
+\textbf{Hybrid und R\"uckfall.} Auf den unverst\"arkten Hochfrequenzfeldern betr\"agt der mittlere relative Fehler $0{,}04064$. In einer gesonderten Diagnose mit $2{,}5$-facher Eingangsamplitude fiel das mittlere Mischgewicht auf $0{,}2142$ und 22 von 24 Feldern l\"osten die zus\"atzliche Auswertung aus. Bei den 23 regul\"aren Testfeldern waren es 11, bei einem mittleren Gewicht von $0{,}8721$. \"Andert sich allein die Diffusivit\"at, kann das Eingangsbild glatt bleiben. Der Hybrid erreicht dann einen Fehler von $0{,}65851$. Das erkl\"art, welche \"Anderung der Monitor sehen kann. F\"ur eine Fehlergarantie w\"are ein separater Nachweis n\"otig.
 \end{sloppypar}
 
 \FloatBarrier
@@ -243,8 +253,8 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     \textbf{Negatives Resultat} & \textbf{Messwerte} & \textbf{Schlussfolgerung f\"ur die Methodenwahl} \\
     \midrule
     Autoregressiver 1D-Rollout-Blowup & Start $0{,}2176 \to$ Schritt~30: $4{,}2797$ ($19{,}67\times$ Fehlerzuwachs) & Ungesch\"utzte 1-Schritt-Operatoren zeigen im getesteten 30-Schritt-Rollout starkes Fehlerwachstum ($19{,}67\times$). \\
-    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang-FD} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen \"ubertreffen die getesteten klassischen Verfahren die evaluierten datengetriebenen Architekturen deutlich. \\
-    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang-FD} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ ($C_{\mathrm{Daten}} = 0{,}0431\unit{s}$) & Kein Break-Even ($N_{\min} = \infty$) auf kleinen $13^2$-Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$ als Mittelwert der Seeds $4\,516$ und $3\,844$) schneller. \\
+    Kleinstichproben-Regime ($N = 8$) & \texttt{Strang (DST)} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen \"ubertreffen die getesteten klassischen Verfahren die evaluierten datengetriebenen Architekturen deutlich. \\
+    Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang (DST)} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ ($C_{\mathrm{Daten}} = 0{,}0431\unit{s}$) & Kein Break-Even ($N_{\min} = \infty$) auf kleinen $13^2$-Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$ als Mittelwert der Seeds $4\,516$ und $3\,844$) schneller. \\
     OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Die evaluierten reinen Black-Box-Operatoren versagen ohne OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}); bei reinem \texttt{OOD Param} greift der Eingangs-Spektraldetektor jedoch nicht ($0{,}65851$). \\
     C18-Freilauf-L\"ucke (25 Epochen) & ARX $r = 0{,}9492$, Parallel-ANN $0{,}9507$ vs.\ Dyn.-ANN $0{,}5701$ & Kurz trainierte rekurrente Netze versagen im 5-Hz-Subsampling-Rollout der digitalisierten 100-Hz-PDF-Kurven (\texttt{sampling\_hz=5}). \\
     \bottomrule

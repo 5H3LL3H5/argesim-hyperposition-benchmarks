@@ -466,6 +466,8 @@ def simulate_c21_bouncing_ball_event_contact(
         method=method,
         solver_options=options,
         solver_defaults=defaults,
+        # Bound accumulated impact-time error across the 100-bounce reference (seconds).
+        event_time_tolerance=1.0e-12,
         max_events=max_bounces,
     )
 
@@ -736,6 +738,8 @@ def simulate_c21_bouncing_ball_dynamic_contact(
         method=method,
         solver_options=options,
         solver_defaults=defaults,
+        # The height/deformation study resolves short contact phases (seconds).
+        event_time_tolerance=1.0e-12,
         max_events=4 * max_contacts + 2,
         segment_span=0.1,
     )
@@ -1526,6 +1530,8 @@ def simulate_c21_rlc_diode(
         method=method,
         solver_options=options,
         solver_defaults=defaults,
+        # On this microsecond circuit the switching instant determines the algebraic reset.
+        event_time_tolerance=1.0e-16,
         event_tolerance=1.0e-11,
         max_events=10_000,
         segment_span=1.0e-6,

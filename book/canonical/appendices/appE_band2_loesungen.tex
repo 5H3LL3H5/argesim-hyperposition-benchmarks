@@ -214,12 +214,13 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \begin{enumerate}[label=\alph*)]
   \item Die Kompaktifizierungsschwelle liegt bei $S = \max(64,\, 2N + 32) = 2\cdot 1000 + 32 = 2032$. Zu Beginn ist $M = 1000$. Jeder \texttt{reschedule}-Aufruf eines bereits aktiven Elements f\"ugt ein neues Slot-Tupel in den Heap ein, ohne das alte zu l\"oschen ($M \gets M + 1$, w\"ahrend $N = 1000$ gleich bleibt). Nach $1032$ Reschedules erreicht $M = 2032$ (noch keine Kompaktifizierung, da strikt $M > 2032$ gepr\"uft wird); beim $1033$. Aufruf wird $M = 2033 > 2032$ und Kompaktifizierung l\"ost aus. Unmittelbar davor betr\"agt also $M = 2032$.
   \item Bei $M = 2033$ und $N = 1000$ aktiven Eintr\"agen enth\"alt das Array exakt $2033 - 1000 = 1033$ veraltete (\emph{stale}) Slots, die beim Neuaufbau in $\mathcal{O}(N)$ verworfen werden. Ein \mbox{\texttt{IndexedHeapCalendar}} f\"uhrt stattdessen pro Knoten ein direktes Positionsarray \texttt{pos[id]} und ersetzt das Element in-place per \texttt{sift\_up}/\texttt{sift\_down}; er erzeugt bei jeder beliebigen Befehlsfolge exakt $\texttt{stale\_skips} = 0$ und h\"alt stets $M = N = 1000$.
+  Bei Startterminen $0,\ldots,999$ und wiederholtem Verschieben des per \texttt{peek} gefundenen Minimums um $1001$ r\"aumt das n\"achste \texttt{peek} den alten Kopf ab. Dann werden h\"ochstens $1001$ Slots ben\"otigt. Dieselbe Zahl von Umplanungen l\"ost in diesem Versuch keine Kompaktifizierung aus.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_2}}
 \label{sol:II_9_2}
 \begin{enumerate}[label=\alph*)]
-  \item Eine Epoche umfasst $\nbuckets \cdot \calwidth = 8 \cdot 0{,}25\,\unit{s} = 2{,}00\,\unit{s}$. F\"ur Zeitpunkt $t$ gilt Gesamtindex $k = \lfloor t / \calwidth \rfloor$, Bucket $b = k \bmod 8$, Epoche $e = \lfloor k / 8 \rfloor$:
+  \item Ein ganzer Umlauf umfasst $\nbuckets \cdot \calwidth = 8 \cdot 0{,}25\,\unit{s} = 2{,}00\,\unit{s}$. F\"ur Zeitpunkt $t$ gilt Gesamtindex $k = \lfloor t / \calwidth \rfloor$, Bucket $b = k \bmod 8$, Umlaufnummer $e = \lfloor k / 8 \rfloor$. Die unbeschr\"ankte Bucket-Epoche ist $k$:
   \begin{itemize}
     \item $t_1 = 0{,}60\,\unit{s}$: $k = \lfloor 0{,}60 / 0{,}25 \rfloor = 2 \implies b = 2,\; e = 0$ (f\"ur den aktuellen Scan-Zustand besucht der Zeiger Bucket~$2$ in Zyklus~$0$ bei $t \in [0{,}50,\, 0{,}75)\,\unit{s}$, sodass $k = 2$ unmittelbar zum aktuellen Fenster geh\"ort).
     \item $t_2 = 1{,}85\,\unit{s}$: $k = \lfloor 1{,}85 / 0{,}25 \rfloor = 7 \implies b = 7$, im ersten Gesamtumlauf $[0, 2{,}0)\,\unit{s}$.
@@ -249,8 +250,8 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
   \item Nach \glref{eq:II_9_bag_cost} lautet die Arbeit pro Ereignis $C = \mathcal{O}(b + u \log \mathrm{Queue} + a \cdot \mathrm{RHS})$ mit $d = 10\,000$, $b = 1$, $u = 6$, $a = 5$:
   \begin{enumerate}[label=(\roman*)]
     \item Naiver linearer Scan: Pro Ereignis wird das Minimum \"uber alle $d = 10\,000$ Zust\"ande gesucht $\implies \Theta(10\,000)$ Vergleiche pro Ereignis (unbrauchbar).
-    \item Sp\"arlicher \texttt{IndexedHeapCalendar}: Ein \texttt{pop} + $5$ \texttt{reschedule}-Aufrufe im globalen Heap der Gr\"o{\ss}e $10\,000$: $6 \cdot \log_2(10\,000) \approx 6 \cdot 13{,}3 \approx 80$ Baumschritte pro Ereignis.
-    \item Zweistufige Partitionierung ($P = 100$ Teilgebiete mit je $m = 100$ Knoten): F\"ur die lokalen Nachbarn ($5 \cdot 5/6 \approx 4{,}17$ Updates) kostet das innere Heap-Update $\log_2(100) \approx 6{,}64$, und nur in $20\,\%$ davon (ca.\ $0{,}83$-mal) muss der globale $P$-Heap ($\log_2(100) \approx 6{,}64$) ber\"uhrt werden. Das spart ca.\ $40\,\%$ der Baumschritte und h\"alt $99\,\%$ der Updates lokal im L1-Cache einer Partition.
+    \item Der globale Heap entnimmt einmal das Minimum und plant sechs Termine. Darunter ist der n\"achste Termin der ausgel\"osten Komponente. Im vereinfachten Kostenmodell ergibt das $7\log_2(10\,000)\approx93$ logarithmische Einheiten, hinzu kommen f\"unf RHS-Auswertungen.
+    \item Auch bei $100$ lokalen Heaps bleiben diese sieben Operationen erhalten. Jede kostet bis zu $\log_2(100)$ Einheiten. \"Andert sich dabei in $k$ F\"allen das jeweilige Partitionsminimum, kommen $k\log_2(100)$ f\"ur das Verzeichnis hinzu, bei einer separaten Aktualisierung je Operation $0\le k\le7$. Die Zahl lokaler Nachbarn legt $k$ nicht fest. F\"ur eine Cachetrefferquote ben\"otigt man Datenlayout, Arbeitsmenge und eine Messung am Rechner.
   \end{enumerate}
   \needspace{4\baselineskip}
   \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide \mbox{Hierarchiestufen} (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
@@ -362,7 +363,7 @@ Die neun D2Q9-Richtungen besitzen $w_0 = 4/9$ ($\vec{c}_0 = (0,0)$), die vier Ac
   \[
     T = \frac{t^* \, L}{U_L} = \frac{40 \cdot 256}{0{,}05} = 204\,800 \text{ Zeitschritte}.
   \]
-  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: akute BGK-Instabilit\"at!) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Eine Vergr\"o{\ss}erung von $L$ hingegen hebt $\nuL = U_L L / \mathrm{Re}$ an und verbessert sowohl Stabilit\"at als auch r\"aumliche Grenzschichtaufl\"osung.
+  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: geringe Reserve zur BGK-Grenze, Stabilit\"at im konkreten Lauf pr\"ufen) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Eine Vergr\"o{\ss}erung von $L$ hingegen hebt $\nuL = U_L L / \mathrm{Re}$ an und verbessert sowohl Stabilit\"at als auch r\"aumliche Grenzschichtaufl\"osung.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_3}}
@@ -436,7 +437,7 @@ Mit $T(1) = 1{,}20\,\mathrm{s}$ und \glref{eq:II_12_strong}, \glref{eq:II_12_kar
     \item $p = 8$ (SMT): $S(8) = \frac{1{,}20}{1{,}32} \approx 0{,}909 < 1$ (negativer Speedup!), $E(8) \approx 0{,}114$,
     $\karpflatt(8) = \frac{1/0{,}909 - 0{,}125}{0{,}875} = \frac{1{,}10 - 0{,}125}{0{,}875} \approx 1{,}114 > 1$.
   \end{itemize}
-  \item Da $\karpflatt(p)$ streng monoton von $0{,}100$ \"uber $0{,}278$ bis auf $1{,}114 > 1$ ansteigt, liegt \emph{kein} konstanter Amdahl-Anteil $f_s$ vor (dieser h\"atte bei $p=4$ mindestens $S(4) = (0{,}1 + 0{,}9/4)^{-1} \approx 3{,}08$ ergeben), sondern rasch wachsender Synchronisations-/Prozess-Overhead bei $p=4$ sowie heftige SMT-Pipeline- und Cache-Konkurrenz jenseits der $4$ physischen Kerne bei $p=8$.
+  \item Die Werte $0{,}100$, $0{,}278$ und $1{,}114$ passen nicht zu einem einzigen konstanten Amdahl-Anteil. Mit acht Workern dauert die Rechnung l\"anger als mit einem. Ob Speicherzugriffe, Synchronisation oder die Belegung gemeinsamer Kerne die Zeit erh\"ohen, kann man erst durch zus\"atzliche Messungen entscheiden.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_12_3}}
@@ -465,10 +466,10 @@ Mit $T(1) = 1{,}20\,\mathrm{s}$ und \glref{eq:II_12_strong}, \glref{eq:II_12_kar
 \begin{enumerate}[label=\alph*)]
   \item Bei einer D2Q9-Schnittlinie durch einen Rand m\"ussen exakt die $3$ Populationen gesendet werden, die in Richtung des Nachbarn zeigen (z.\,B.\ $\{2,5,6\}$ nach Norden, $\{4,7,8\}$ nach S\"uden):
   \begin{itemize}
-    \item \emph{Horizontale 1D-Streifen} ($p$ Teilgebiete mit je $2$ inneren Grenzen der L\"ange $N$, periodisch oder $p-1$ innere Kanten): F\"ur gro{\ss}es $p$ hat jede der $2(p-1)$ Streifenseiten die L\"ange $N$, sodass insgesamt $2(p-1) \cdot 3N \approx 6 p N$ Populationen pro Schritt bewegt werden ($6N$ pro Prozess).
-    \item \emph{Quadratische 2D-Kacheln} ($\sqrt{p}\times\sqrt{p}$-Prozessorraster, Seitenl\"ange $N/\sqrt{p}$): Jeder innere Prozess tauscht an vier Kanten je $3\,(N/\sqrt{p})$ Populationen (plus $4$ Eckpopulationen f\"ur die Diagonalen), also $12\,N/\sqrt{p} + 4$ pro Prozess bzw.\ ca.\ $12 \sqrt{p}\,N$ gesamt.
-    \item Vergleich pro Prozess: $12 N / \sqrt{p} < 6 N \iff \sqrt{p} > 2 \iff p > 4$ (bei exakter Periodik gilt Gleichheit bei $p = 4$ mit $6N$ zu $6N$; ab $p \ge 9$ Kacheln \"ubertr\"agt die 2D-Zerlegung streng weniger Randdaten).
+    \item Bei nichtperiodischen Au{\ss}enr\"andern kreuzen in einer Richtung an jeder vollen Schnittlinie $N$ axiale und $2(N-1)$ diagonale Populationen. F\"ur $p$ Streifen und beide Richtungen ergibt das $S=2(p-1)(3N-2)$.
+    \item Bei $m\times m$ Kacheln z\"ahlen wir horizontale und vertikale Linien. Eine Diagonalbewegung \"uber einen inneren Kreuzungspunkt erreicht den diagonalen Zielrang in einem einzigen Transfer. Subtrahiert man die Doppelz\"ahlungen, erh\"alt man $T=4(m-1)(3N-2)-4(m-1)^2=4(m-1)(3N-m-1)$.
+    \item F\"ur $p=m^2$ folgt $S-T=6N(m-1)^2$. Schon bei $N=12$, $p=4$ erh\"alt man $204$ gegen\"uber $132$ Populationen pro Schritt. Die Zahl ungeordneter Rangpaare betr\"agt $p-1$ bei Streifen und $2m(m-1)+2(m-1)^2$ bei quadratischer Kachelung.
   \end{itemize}
-  \item Obwohl die 2D-Kachel ab $p > 4$ weniger Volumen \"ubertr\"agt, erh\"oht sie die Anzahl der Kommunikationspartner pro Prozess von $2$ auf bis zu $8$ (4 Kanten + 4 Ecken). Bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und kleinen Gittern ($N = 257$) k\"onnen die $4$-fachen Nachrichten-Startkosten die Bandbreitenersparnis auffressen. Und wie \tabref{tab:II_12_legacy_hpc} beim Vergleich Zeilenstreifen ($S_8 = 1{,}343$) vs.\ Spaltenstreifen ($S_8 = 0{,}774$) zeigt, ist bei gleicher Datenvolumenzahl ($10\,766\,\mathrm{pops/step}$) und gleicher Partnerzahl ($14$) das \emph{Speicherlayout beim Packen des Halos} ausschlaggebend: Zeilenstreifen kopieren zusammenh\"angende Speicherbl\"ocke mit \texttt{memcpy}, Spaltenstreifen m\"ussen jeden Randwert mit Stride $N_x$ einzeln einsammeln.
+  \item Auf dem $257\times257$-Gitter senden acht Streifen $10\,766$ Populationen zwischen sieben Rangpaaren. Beim $2\times4$-Raster sind es $6140$ zwischen sechzehn Paaren. Z\"ahlt man Hin- und R\"uckrichtung einzeln, ergeben sich $14$ und $32$ gerichtete Beziehungen. Das kleinere Volumen spart \"Ubertragungsarbeit. Zus\"atzliche Nachrichten und das Packen verstreuter Randwerte kosten Zeit. Ihre Beitr\"age m\"ussen separat gemessen werden.
 \end{enumerate}
 \endgroup

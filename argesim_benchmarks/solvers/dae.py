@@ -19,6 +19,17 @@ class DAEResult:
     max_residual: float
 
 
+def _check_circle_initial_state(q: Vector, v: Vector, radius: float) -> None:
+    """Require position and tangency consistency up to scaled roundoff."""
+    norm_q = math.hypot(*q)
+    tolerance = 256.0 * math.ulp(1.0)
+    if norm_q == 0.0 or abs(norm_q - radius) > tolerance * radius:
+        raise ValueError("RATTLE position must satisfy the circle constraint")
+    normal_velocity = math.fsum((coord / norm_q) * vel for coord, vel in zip(q, v))
+    if abs(normal_velocity) > tolerance * math.hypot(*v):
+        raise ValueError("RATTLE initial velocity must be tangent to the circle")
+
+
 def rattle_circle_step(
     position: Sequence[float],
     velocity: Sequence[float],
@@ -31,7 +42,9 @@ def rattle_circle_step(
 
     Preserves both the holonomic position constraint ``|q| = length`` and the
     hidden velocity constraint ``q . v = 0`` to machine precision and remains
-    time-reversible under negated ``step``.
+    time-reversible under negated ``step`` for a consistent initial state.
+    Inconsistent positions or radial initial velocities are rejected; this
+    step does not silently initialize or project arbitrary input data.
     """
     q = _finite_vector(position, name="position")
     v = _finite_vector(velocity, name="velocity")
@@ -44,6 +57,7 @@ def rattle_circle_step(
         raise ValueError("length must be positive and finite")
     h = float(step)
     radius = float(length)
+    _check_circle_initial_state(q, v, radius)
     norm_q = math.hypot(*q)
     if norm_q == 0.0:
         raise ValueError("position must be non-zero")
@@ -98,6 +112,7 @@ def solve_rattle_pendulum(
         raise ValueError("damping must be finite and non-negative")
 
     radius = float(length)
+    _check_circle_initial_state(q, v, radius)
     g = float(gravity)
     drag = float(damping)
     t_end = float(t_bound)

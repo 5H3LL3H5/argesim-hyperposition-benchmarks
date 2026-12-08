@@ -68,7 +68,7 @@ Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollo
 
 \subsection*{L\"osung zu \aufgref{ex:III_7_4} (Leckagefreier Versuchsplan)}
 \label{sol:III_7_4}
-\textbf{Zwei Ursachen der T\"auschung:} (1) Durch zuf\"alliges Mischen \"uberlappender 64-Schritt-Fenster liegen nahezu identische Nachbarsamples im Training und im Test (massive zeitliche Datenleckage); (2) Teacher-Forcing misst nur den Ein-Schritt-Fehler statt des geschlossenen Langzeit-Rollouts.
+\textbf{Woher kommt der g\"unstige Testfehler?} Benachbarte 64-Schritt-Fenster teilen bis zu 63 Messwerte. Verteilt man sie zuf\"allig, erkennt das Netz im Test Teile der Trainingsfahrt wieder. F\"ur die \"Ubertragung auf eine neue Fahrt fehlt eine unabh\"angige Pr\"ufung. Ein weiterer m\"oglicher Fall ist Teacher Forcing. Werden die wahren Vorwerte bei jedem Schritt zur\"uckgegeben, bleibt die eigene Fehlerfortpflanzung unsichtbar. Ob das hier geschah, m\"usste das Versuchsprotokoll zeigen.
 \textbf{Leckagefreier Plan:} Chronologische Teilung mittels \mbox{\texttt{ChronologicalGroupSplit}} (z.\,B.\ $60\,\% / 20\,\% / 20\,\%$) mit Embargo $E \ge 64$ Schritten zwischen den Bl\"ocken; Berechnung aller Normierungsmomente ausschlie{\ss}lich auf dem Trainingsblock; Aufbau eines linearen ARX-Basismodells per Householder-QR; alle Modelle im freien geschlossenen Rollout auf dem Testblock auswerten. Laufzeit und \mbox{Datenprovenienz} angeben.
 
 % =============================================================================
@@ -115,9 +115,9 @@ Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}
 \subsection*{L\"osung zu \aufgref{ex:III_8_4} (Architekturauswahl und Gegenproben)}
 \label{sol:III_8_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Kugelsph\"are:} \texttt{SFNO} (Kugelfl\"achenfunktionen vermeiden Polverzerrungen einer kartesischen FFT). Gegenprobe: Drehinvarianztest und Vergleich gegen spektrale Referenz auf feinerem Breiten-/L\"angengitter.
+  \item \textbf{Kugelfeld.} Bei rotationssymmetrischer Geometrie, Koeffizienten und Anregung soll eine Drehung $R$ des Eingabefeldes die Ausgabe entsprechend mitdrehen. Vergleichen Sie $G(Ra)$ mit $R\,G(a)$. Das pr\"uft \"Aquivarianz. Der lokale zonale Legendre-Prototyp besitzt sie f\"ur allgemeine Drehungen nicht. Als Referenz eignet sich die fein aufgel\"oste L\"osung der gedrehten Aufgabe.
   \item \textbf{Unregelm\"a{\ss}ige Tragfl\"ugel-Sensoren:} \texttt{GINO} (oder \texttt{FNOGNO}), da variable Geometrien und beliebige Sondenkoordinaten per Radius-Graph und Randabstand abgebildet werden. Gegenprobe: Vergleich gegen klassische Interpolation aus einem CFD-Gitter sowie verschobene Sensoren nahe der Grenzschicht.
-  \item \textbf{Konstante 2D-W\"armeleitung mit $N = 12$:} \texttt{ModalPhysicsOperator} (oder direkt klassisches \texttt{Strang-FD}/DST-I), weil die Sinusbasis exakte R\"ander einh\"alt und nur $3$ Parameter sch\"atzt; reine Deep-Learning-Operatoren scheitern bei $N = 12$ am Datenmangel. Gegenprobe: Test auf ungesehenen h\"oheren Moden $(3,2), (4,1)$.
+  \item \textbf{W\"armeleitung mit zw\"olf Trainingsfeldern.} F\"ur konstante Koeffizienten und homogene Dirichlet-R\"ander liefert die Sinusbasis eine analytische Referenz. Ein modaler Operator kann wenige Parameter sch\"atzen. Ein Test mit ungesehenen Moden $(3,2)$ und $(4,1)$ zeigt, welchen Teilraum jedes Modell abdeckt. Die kleine Stichprobe allein entscheidet die Rangfolge nicht.
 \end{enumerate}
 
 % =============================================================================
@@ -152,7 +152,7 @@ Es gilt $\res = \statevec{f} - \mat{K}\tilde{\statevec{u}} = (3, 3)\transpose - 
 \]
 und die Schranke $\normt{\statevec{d}}{1}\normt{\res}{\infty} = 0 \cdot 0{,}3 = 0$. Da $\dualhat$ hier exakt die adjungierte Gleichung $\mat{K}\transpose\statevec{z} = \statevec{\ell}$ l\"ost, kompensiert die duale Korrektur $\dualhat\transpose\res$ den gesamten primalen Fehler exakt!
 
-\subsection*{L\"osung zu \aufgref{ex:III_9_4} (Dreistufiger Hybrid-Schutz unter OOD)}
+\subsection*{L\"osung zu \aufgref{ex:III_9_4} (Drei Kontrollen bei ungewohnten Eingaben)}
 \label{sol:III_9_4}
 (1) Kalibrierung eines spektral-energetischen OOD-Detektors~\eqref{eq:III_9_ood_score} auf den glatten Trainingspulsen, der steile Hochfrequenzkanten sofort erkennt und $\blendalpha$ gegen $0$ senkt; (2) harte Lagrange-Projektion~\eqref{eq:III_9_lagrange_proj} bzw.\ Positivit\"ats- und Massenprojektion auf alle Zwischenausgaben; (3) Umschalten auf den verifizierten konservativen TVD-FV-L\"oser, sobald $\oodscore > \tau_2$ oder das Massen-/Positivit\"atsresiduum verletzt ist. Im Labor werden In-Distribution- und OOD-Fehler getrennt gegen die feine FV-Referenz, die Ausl\"osequote des Fallbacks sowie das gemeinsame Kostenbudget (inklusive Pr\"uf- und R\"uckfallzeit) gemessen.
 
@@ -244,7 +244,7 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
 
 \subsection*{L\"osung zu \aufgref{ex:III_11_4} (POD-ROM + Offset-free MPC am Batterie-/Ofenmodell)}
 \label{sol:III_11_4}
-(1) Erzeuge Temperatur-Snapshots f\"ur charakteristische Heizprofile und konstruiere per SVD eine Rang-$r$-POD-Basis ($\eta_r \ge 0{,}999$) samt Galerkin-ROM $(\mat{A}_r, \mat{B}_r)$ und ZOH-Diskretisierung auf $\dt = 0{,}05\,\unit{s}$. (2) Projiziere die zwei Thermistor-Sensoren $\mat{C}_{\mathrm{rom}} = \mat{C}_{\mathrm{full}}\podbasis_r$, pr\"ufe die PBH-Beobachtbarkeit f\"ur $n_d \le 2$ konstante St\"orgr\"o{\ss}en und sch\"atze $(\hat{\podcoord}_k, \disthat_k)$ mittels Joseph-Kalman-Filter. (3) L\"ose das beschr\"ankte Offset-free MPC-QP um $(\podcoord_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$. Liegt die reale K\"uhlungsst\"orung jedoch stark im abgeschnittenen orthogonalen Komplement $(\eye - \podbasis_r\podbasis_r\transpose)$, sieht die Projektion $\podbasis_r\transpose\statevec{d}$ nur einen Bruchteil oder die falsche r\"aumliche Verteilung; der Regler zwingt dann zwar die gemessenen Thermistoren auf den Sollwert, kann aber entfernte ungemessene Knoten thermisch verfehlen.
+(1) Erzeuge Temperatur-Snapshots f\"ur charakteristische Heizprofile und konstruiere per SVD eine Rang-$r$-POD-Basis ($\eta_r \ge 0{,}999$) samt Galerkin-ROM $(\mat{A}_r, \mat{B}_r)$ und ZOH-Diskretisierung auf $\dt = 0{,}05\,\unit{s}$. (2) Projiziere die zwei Thermistor-Sensoren $\mat{C}_{\mathrm{rom}} = \mat{C}_{\mathrm{full}}\podbasis_r$, pr\"ufe die PBH-Beobachtbarkeit f\"ur $n_d \le 2$ konstante St\"orgr\"o{\ss}en und sch\"atze $(\hat{\podcoord}_k, \disthat_k)$ mittels Joseph-Kalman-Filter. (3) L\"ose das beschr\"ankte Offset-free MPC-QP um $(\podcoord_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$. Liegt die reale K\"uhlungsst\"orung jedoch stark im abgeschnittenen orthogonalen Komplement $(\eye - \podbasis_r\podbasis_r\transpose)$, sieht die Projektion $\podbasis_r\transpose\statevec{d}$ nur einen Bruchteil oder die falsche r\"aumliche Verteilung. Sind St\"orung und Arbeitspunkt im reduzierten Modell darstellbar, der erweiterte Zustand detektierbar und die Stellgrenzen eingehalten, k\"onnen die gemessenen Temperaturen ihren Sollwert erreichen. Eine au{\ss}erhalb des Snapshotraums liegende St\"orung kann station\"are Fehler auch an den $p$ Sensoren hinterlassen. Die ungemessenen Temperaturen brauchen eine eigene Referenzpr\"ufung.
 
 % =============================================================================
 \begingroup
@@ -283,7 +283,7 @@ Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$
 \vspace{-2pt}
 \subsection*{L\"osung zu \aufgref{ex:III_12_3} (Traceability-Audit-Plan)}
 \label{sol:III_12_3}
-Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSplit} mit Hash-Pr\"ufung gegen Datenleckage; (2) vollst\"andige Kostenbilanz~\eqref{eq:III_7_breakeven} inklusive Datenerzeugung, Training und Vor-/Nachprojektion gegen den optimierten C++20-L\"oser mit identischer Thread-Pinning-Einstellung (\texttt{OMP\_NUM\_THREADS=1}); (3) identische Genauigkeitsbudgets $\Score \le 1$ auf einer unabh\"angigen gitterkonvergierten Referenz (nicht nur auf dem groben Trainingsgitter); (4) Pr\"ufung physikalischer Invarianten (Divergenzfreiheit, Wandhaftung, Massen-/Energieerhaltung); (5) OOD-Stresstests au{\ss}erhalb der Trainingsparameter inklusive R\"uckfallnachweis und Signierung \"uber Git-Commit, Seed und Daten-SHA-256.
+Ein belastbares Audit verlangt zwingend: (1) strikten \texttt{ParameterHoldoutSplit} mit Hash-Pr\"ufung gegen Datenleckage; (2) vollst\"andige Kostenbilanz~\eqref{eq:III_7_breakeven} inklusive Datenerzeugung, Training und Vor-/Nachprojektion gegen den optimierten C++20-L\"oser bei identischer Obergrenze f\"ur die Threadzahl (\texttt{OMP\_NUM\_THREADS=1}); (3) identische Genauigkeitsbudgets $\Score \le 1$ auf einer unabh\"angigen gitterkonvergierten Referenz (nicht nur auf dem groben Trainingsgitter); (4) Pr\"ufung physikalischer Invarianten (Divergenzfreiheit, Wandhaftung, Massen-/Energieerhaltung); (5) OOD-Stresstests au{\ss}erhalb der Trainingsparameter inklusive R\"uckfallnachweis und Angabe von Git-Commit, Seed und Daten-SHA-256 zur Herkunfts- und Integrit\"atspr\"ufung.
 
 \vspace{-2pt}
 \needspace{10\baselineskip}

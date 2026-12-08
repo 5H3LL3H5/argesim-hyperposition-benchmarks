@@ -6,6 +6,9 @@
 \chapter{\texorpdfstring{Wissenschaftliche Vergleichsmethodik und Evidenzstufen}{Wissenschaftliche Vergleichsmethodik und Evidenzstufen}}
 \label{ch:III_1}
 
+\noindent\textbf{Erst verstehen.} Zwei L\"oser berechnen dieselbe Aufgabe. Einer ben\"otigt eine Sekunde, der andere zwei. Welcher ist besser, wenn der schnellere das falsche Ergebnis liefert? Wir vergleichen erst die Genauigkeit und dann die Kosten. Auch nicht bestandene Versuche geh\"oren zur Auswertung.
+
+\phantomsection\label{sec:III_1_leitfrage}
 \begin{leitfrage}[Warum besteht \texttt{rk45} sieben von acht Benchmarks, scheitert aber am achten?]
 In einer systematischen Vergleichsstudie \"uber 57 fest parametrisierte L\"oser-Konfigurationen und acht ausgew\"ahlte ARGESIM-Benchmarks (456~L\"aufe) erreicht das explizite Runge-Kutta-Verfahren \texttt{rk45} bei sieben von acht Aufgaben das volle Genauigkeitsziel und belegt im Leistungsprofil den ersten Rang. Auf dem achten Problem, dem steifen Hystereseschalter~C05, scheitert dasselbe Verfahren hingegen vollst\"andig -- ebenso wie alle \"ubrigen 56~Konfigurationen dieser Standardauswahl. Erst eine gezielte Steifigkeitsstudie mit impliziten Verfahren wie \texttt{radau}, \texttt{bdf} oder \texttt{esdirk32} l\"ost C05 zuverl\"assig. Wie lassen sich L\"oser-Vergleiche so gestalten, dass sie weder durch g\"unstige Beispielwahl gesch\"ont noch durch unfaire Kostenma{\ss}e verzerrt werden?
 \end{leitfrage}
@@ -67,7 +70,7 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
     \toprule
     Benchmark & Referenztyp & Zielgr\"o{\ss}en $Q_j^\ast$ & $\rtol$ & Fenster & $\atol$ \\
     \midrule
-    C01 Lithium & Analytisch/DOP853 & Konzentrationen $r, m, f$ & $10^{-3}$--$10^{-2}$ & --- & $10^{-4}$ \\
+    C01 LiF-Defekte & Analytisch/DOP853 & Konzentrationen $r, m, f$ & $10^{-3}$--$10^{-2}$ & --- & $10^{-4}$ \\
     C03 Verst\"arker & Exakte Matrixexp. & Schaltzeitpunkte & --- & Fenster: $0{,}1\,\mu\text{s}$ & $10^{-7}\,\text{s}$ \\
     C05 Hysterese & Analytisch/Radau & Umschaltzeiten $t_1, t_2, t_3$ & $10^{-3}$ & --- & $10^{-4}\,\text{s}$ \\
     C07 Stiftpendel & DOP853/RATTLE & $\phi(t_{\text{end}})$, Schaltzeiten & $10^{-3}$ & --- & $10^{-3}$ \\
@@ -152,6 +155,7 @@ Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine kon
 
 \begin{merksatz}[Historische mLIQSS-Zeit\"uberschreitungen in den 1\,513 Kampagnendaten]
 In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Ursache war keine mathematische Schw\"ache des modifizierten LIQSS-Prinzips, sondern eine Implementierungsengstelle im damaligen Kern: Beim Aufbau modifizierter Zustandspaare wurde bei jedem Ereignis unn\"otig ein vollst\"andiger $\bigO(N^3)$-Abgleich \"uber inaktive Zustandskomponenten ohne Zustands\"anderung ausgef\"uhrt. Nach Behebung dieses Fehlers durch gecachte Zeilenskalierung und Abbruch bei verschwindendem Delta (vgl.~\volref[Kap.~II.8]{II}{ch:II_8}) treten diese Zeit\"uberschreitungen nicht mehr auf. Die hier genannten Z\"ahlwerte werden daher strikt als \emph{historische Kampagnenergebnisse} protokolliert.
+F\"ur den historischen Vergleich stammen Basis-, Auswahl- und RK23-L\"aufe aus \texttt{kontakt\_v919}, die Erweiterung aus \texttt{labs/core\_bachelor/results/qss-extension.csv}. Gez\"ahlt werden L\"aufe, also Kombinationen aus Aufgabe, L\"oser und Budget. Eine vollst\"andige Liste der vier Dateipfade und Pr\"ufsummen steht im Repositorium in \texttt{historische\_vergleichsdaten.json}.
 \end{merksatz}
 
 % -----------------------------------------------------------------------------
@@ -159,7 +163,7 @@ In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 
 \label{subsec:III_1_lb01_protokoll}
 % -----------------------------------------------------------------------------
 
-Als einfachstes, analytisch exakt l\"osbares Pr\"ufsystem dient der lineare \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, ARGESIM CP1-A; Leitbeispiel~1) als Kalibrierungsnormal f\"ur jedes neue Integrations- und Messmodul. Gerade weil seine L\"osung in geschlossener Form bekannt ist, legt die normierte Metrik $\mathrm{RMSE}/\sigma_y$ am ged\"ampften Oszillator sofort jeden systematischen Implementierungsfehler --- etwa eine fehlerhafte Schrittweiten-Normierung (vgl.~\volref[Kap.~I.6]{I}{ch:I_6}) oder einen Versatz in der dichten Ausgabetabelle (\volref[Kap.~II.2]{II}{ch:II_2}) --- ohne Verdeckung durch Nichtlinearit\"aten offen. In den Dolan--Mor\'e-Leistungsprofilen veranschaulicht der Feder-Masse-D\"ampfer die Normierung an der Bestzeit der jeweiligen Aufgabe ($\tau = 1$) f\"ur glatte, nichtsteife Probleme, an der sich der Overhead adaptiver und quantisierender Verfahren unmittelbar ablesen l\"asst.
+Als einfachstes, analytisch exakt l\"osbares Pr\"ufsystem dient der lineare \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, Leitbeispiel~1) als Kalibrierungsnormal f\"ur jedes neue Integrations- und Messmodul. Gerade weil seine L\"osung in geschlossener Form bekannt ist, legt die normierte Metrik $\mathrm{RMSE}/\sigma_y$ am ged\"ampften Oszillator im gemessenen Signal erkennbare systematische Abweichungen --- etwa eine fehlerhafte Schrittweiten-Normierung (vgl.~\volref[Kap.~I.6]{I}{ch:I_6}) oder einen Versatz in der dichten Ausgabetabelle (\volref[Kap.~II.2]{II}{ch:II_2}) --- ohne Verdeckung durch Nichtlinearit\"aten offen. In den Dolan--Mor\'e-Leistungsprofilen veranschaulicht der Feder-Masse-D\"ampfer die Normierung an der Bestzeit der jeweiligen Aufgabe ($\tau = 1$) f\"ur glatte, nichtsteife Probleme, an der sich der Overhead adaptiver und quantisierender Verfahren unmittelbar ablesen l\"asst.
 
 \subsection[Messplanung, DP-Auswahl und 28-Aufgaben-Katalog]{Messplanung, Entscheidungsregeln und der 28-Probleme-Katalog}
 \label{subsec:III_1_messplanung}
@@ -183,7 +187,7 @@ Dieser konvexe Ausdruck wird genau dort minimal, wo beide Zweige gleich gro{\ss}
   S(A) = \max_{j=1,\dots,m} \frac{U_j - L_j}{2\,b_j} \le 1
   \label{eq:III_1_interval_stop}
 \end{equation}
-erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Codes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.\,B.\ bei C01 mit ausschlie{\ss}lich freien Monomermessungen $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
+erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Codes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.\,B.\ bei C01 mit ausschlie{\ss}lich Messungen der Einzelzentren $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
 
 \paragraph{3. Dynamische Programmierung, dualer Zeuge und Aktionsnetz.}
 F\"ur zeitlich geordnete Kan\"ale $k \le i \le K_{\max}$ bestimmt die dynamische Programmierung die kleinste im Worst Case garantierte Restzahl an Ablesungen (Nullkosten erfordern einheitliche Ereigniskategorie auf~$A$ sowie \glref{eq:III_1_interval_stop}):
@@ -230,7 +234,7 @@ Im Leistungsprofil $\rho_s(\tau)$ verschieben h\"ohere Verh\"altnisse $\tau \ge 
 
 \bookfigure[0.88]{../../figures/band3/fig_III_01_dp_policy_tree_v11.pdf}{Dynamische Programmierung der Messplanung (\glref{eq:III_1_dp_recursion}): Verzweigung der Szenariomenge $A$ entlang beobachteter Kan\"ale $A \to A_{i,v}$ bis zur Erf\"ullung des Intervall-Stoppkriteriums $S(A) \le 1$; ohne Kanal~1 ist der Vertrag nicht erf\"ullbar ($\theta_1$ und $\theta_3$ bleiben nach Kanal~2 ununterscheidbar).}{fig:III_01_dp_tree_v11}
 
-\bookfigure[0.90]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$, $36$ auf $10^{-12}$ geklemmten $S=0$-F\"allen und zul\"assiger Front (\enquote{Zul.\ Pareto-Front}). Rechts: Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
+\bookfigure[1.0]{../../figures/band3/fig_III_01_comparison_methodology.pdf}{Empirische Vergleichsmethodik auf der 456-L\"aufe-Erweiterungssuite (\texttt{qss-extension.csv}). Links: Pareto-Wolke \"uber 350 abgeschlossene L\"aufe mit Budgetgrenze $S = 1$, $36$ auf $10^{-12}$ geklemmten $S=0$-F\"allen und zul\"assiger Front (\enquote{Zul.\ Pareto-Front}). Rechts: Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ mit Nenner $\abs{\mathcal{P}} = 8$.}{fig:III_01}
 
 \FloatBarrier
 % ----------------------------------------------------------------------------
@@ -279,7 +283,7 @@ P_4 & \times & \times & \times
   \end{itemize}
   \item Auswertung bei $\tau = 1$ (Siegesquote): $\rho_A(1) = \rho_B(1) = \rho_C(1) = 1/4 = 0{,}25$.
   \item Auswertung bei $\tau = 2$: $\rho_A(2) = 2/4 = 0{,}50$, $\rho_B(2) = 3/4 = 0{,}75$, $\rho_C(2) = 1/4 = 0{,}25$.
-  \item Robustheitsgrenze ($\tau \to \infty$): $\rho_A = 0{,}50$, $\rho_B = 0{,}75$, $\rho_C = 0{,}25$. Weil der Nenner strikt $\abs{\mathcal{P}} = 4$ bleibt, erkennt man sofort das kollektive Versagen bei $P_4$ (analog zu C05 in der Erweiterungssuite).
+  \item Robustheitsgrenze ($\tau \to \infty$): $\rho_A = 0{,}50$, $\rho_B = 0{,}75$, $\rho_C = 2/4=0{,}50$ (C l\"ost $P_1$ und $P_3$). Weil der Nenner strikt $\abs{\mathcal{P}} = 4$ bleibt, erkennt man sofort das kollektive Versagen bei $P_4$ (analog zu C05 in der Erweiterungssuite).
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -365,6 +369,8 @@ def dolan_more_profile(
     best_t: Dict[str, float] = {}
     pass_t: Dict[Tuple[str, str], float] = {}
     for prob, solv, time_ms, status in records:
+        if prob not in problems or solv not in solvers:
+            continue
         if status == "pass" and math.isfinite(time_ms) and time_ms > 0.0:
             key = (prob, solv)
             if key not in pass_t or time_ms < pass_t[key]:
@@ -519,7 +525,7 @@ Ein Referenzlauf liefert die drei Zielgr\"o{\ss}en $Q^\ast = (2{,}50,\; 0{,}00,\
 
 \begin{aufgabe}[Transfer]{Dolan--Mor\'e-Profil mit Fehlerstrafe}
 \label{ex:III_1_2}
-Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$, $\rho_s(1)$, $\rho_s(2)$ sowie die \mbox{Robustheitsgrenze} $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz geteilter h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
+Auf einer f\"unfteiligen Benchmarksuite ($P_1 \dots P_5$) messen drei L\"oser $(L_1, L_2, L_3)$ die Laufzeiten (in ms): $P_1: (4, 8, 2)$, $P_2: (5, 10, \times)$, $P_3: (6, 4, 2)$, $P_4: (12, 6, \times)$ und $P_5: (\times, \times, \times)$. Berechnen Sie die Leistungsverh\"altnisse $r_{p,s}$, $\rho_s(1)$, $\rho_s(2)$ sowie die \mbox{Robustheitsgrenze} $\rho_s(\infty)$. Erkl\"aren Sie, warum L\"oser~$L_3$ trotz allein h\"ochster Siegesquote $\rho_{L_3}(1)$ nicht der robusteste L\"oser ist. \loesungsverweis{sol:III_1_2}
 \end{aufgabe}
 
 \begin{samepage}

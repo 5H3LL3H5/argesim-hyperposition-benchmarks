@@ -1242,7 +1242,7 @@ def build_localno_arch() -> DiagramCanvas:
         (
             "In-Distribution (13\u00d713): 0,1887 (scharfe Gradienten)",
             "Transfer (25\u00d725): 0,2339 (+24 % Fehleranstieg)",
-            "Gelerntes Conv2d ist kein konsistenter Laplace",
+            "Getrennte Testfelder; Anteil des Stencils offen",
         ),
         role="orange",
         dashed=True,
@@ -1324,9 +1324,9 @@ def build_modal_arch() -> DiagramCanvas:
         badge="ARCHITEKTUR | Familie 10",
         badge_role="green",
     )
-    dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "phi_k=sin(mx)sin(ny)", "Skala 4/(H-1)\u00b2 (DST-I)"), role="green", badge="FIX")
+    dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "sin(m\u03c0x) sin(n\u03c0y)", "Skala 4/(H-1)\u00b2 (DST-I)"), role="green", badge="FIX")
     dc.add_box(256, 126, 216, 108, "Generator A_\u03bb", ("3 Parameter: (d_u, d_v, \u03ba)", "Diagonal: -\u03bbd_u,v - \u03ba", "Nebendiagonalen: +\u03ba"), role="orange", badge="3 PAR")
-    dc.add_box(500, 126, 200, 108, "Matrixexponential", ("torch.linalg.matrix_exp", "E_k = exp(T * A_lambda)", "exakt im Unterraum K"), role="green", badge="EXAKT")
+    dc.add_box(500, 126, 200, 108, "Matrixexponential", ("torch.linalg.matrix_exp", "E_k = exp(T * A_lambda)", "bei passender DST-Basis"), role="green", badge="EXAKT")
     dc.add_box(732, 126, 204, 108, "Rekonstruktion", ("(B, C, K) -> (B,C,H,H)", "In-Dist: 3,20% (0,029 ms)"), role="purple", badge="OUT")
 
     dc.add_arrow(228, 180, 256, 180, role="ink")
@@ -1857,7 +1857,7 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
     dc.add_text(618, 152, "(ungerade)", size=16.0, color="blue")
     dc.add_rect(562, 170, 112, 108, fill="#EAF2F8", stroke=PALETTE["blue"], lw=1.8, rx=0.0)
     dc.add_circle(618, 224, 6.0, role="orange")
-    dc.add_text(618, 298, "1\u00d71 (monoton)", size=16.0, color="blue")
+    dc.add_text(618, 298, "1\u00d71 Quellzelle", size=16.0, color="blue")
     # Faces: even grid, point at cell corner (4 x 1/4 bilinear)
     dc.add_text(826, 134, "Feste Kanten", size=16.0, bold=True, color="orange")
     dc.add_text(826, 152, "(gerade)", size=16.0, color="orange")
@@ -1869,14 +1869,14 @@ def build_c19r_grid_peaceman() -> DiagramCanvas:
     dc.add_text(725, 336, "N_x=36 gerade (x); 4\u00d71/4 bei 2 geraden Achsen", size=16.0, color="ink")
 
     # Bottom-left: Peaceman well radius r_e ~ 0.2 dx vs r_w
-    dc.add_lane(24, 384, 462, 220, "Peaceman-Bohrlochmodell (Gl. III.4.7)", role="green")
+    dc.add_lane(24, 384, 462, 220, "Eigenes Druckmodell: Peaceman", role="green")
     dc.add_rect(64, 426, 144, 144, fill="#EBF5F3", stroke=PALETTE["green"], lw=2.0, rx=0.0)
     dc.add_circle(136, 498, 42.0, role="blue", filled=False, dashed=True)
     dc.add_circle(136, 498, 9.0, role="orange")
     dc.add_text(136, 444, "\u0394x", size=16.0, bold=True, color="green")
     dc.add_text(150, 478, "r_e", size=16.0, bold=True, color="blue")
     dc.add_text(136, 586, "r_e \u2248 0,2 \u0394x", size=16.0, color="blue")
-    dc.add_box(224, 426, 246, 144, "Zell- vs. Bohrlochwert", ("\u0394p_Well ~ ln(r_e / r_w)", "\u0394x=2 m, r_w=0,05 m:", "r_e=0,40 m \u2192 ln(8)=2,0794"), role="white")
+    dc.add_box(224, 426, 246, 144, "Zell- und Bohrlochdruck", ("\u0394p_Well ~ ln(r_e / r_w)", "\u0394x=2 m, r_w=0,05 m:", "r_e=0,40 m \u2192 ln(8)=2,0794"), role="white")
 
     # Bottom-right: Continuous injection vs instantaneous pulse (Satz III.4.1)
     dc.add_lane(508, 384, 428, 220, "Dauerquelle vs. Momentanpuls (t = 10 d)", role="purple")
@@ -2021,7 +2021,7 @@ def build_cp2_stream_vorticity() -> DiagramCanvas:
         162,
         "Mehrparadigmen-Einordnung & Zeit-\u00dcberblendung (Kap. III.5)",
         (
-            "Modellabstand D2Q9-LBM vs. 255\u00b2 Vorticity-MoL: 15,77 % (Mach 0,173 + Eckensingularit\u00e4t),",
+            "Modellabstand D2Q9-LBM vs. 255\u00b2 Vorticity-MoL: 15,77 % (Ursache nicht isoliert),",
             "w\u00e4hrend Gruppen-QSS4 vs. DOP853 nur 0,000391 % Zeitfehler zeigt (Faktor 40.332!).",
             "Hankel-Blend w(s) = s\u00b2(3\u22122s) dr\u00fcckt 4-Tick-Sprung von 0,00740 U\u2080 auf 3,31\u00b710\u207b\u00b9\u2070 U\u2080 (5,05\u00d7 Speedup).",
         ),
@@ -2210,7 +2210,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         "Diagnose-Metriken & Parallelisierungs-Regel (Gl. III.6.1, Bsp. III.6.1)",
         (
             "S(p) = T_1 / T_p,  E(p) = S(p) / p,  Karp-Flatt: f_e(p) = (1/S(p) - 1/p) / (1 - 1/p)",
-            "f_e > 1 zeigt aktive Blockade (GIL: 32,18); stabiles f_e ~0,7 zeigt Amdahl-/Speicherbus-Grenze (0,684 -> 0,736).",
+            "f_e > 1 bedeutet hier Verlangsamung. GIL, Kommunikation und Speicherzugriffe separat messen.",
             "Praxisregel: Threads nur bei C/NumPy-GIL-Freigabe; Rechenkerne \u00fcber Prozesse/OpenMP auf freien phys. Kernen.",
         ),
         role="green",

@@ -6,6 +6,8 @@
 \chapter[Str\"omungssimulation und Cavity CP2]{\texorpdfstring{Str\"omungssimulation und\\\mbox{Lid-Driven Cavity CP2}}{Stroemungssimulation und Lid-Driven Cavity CP2}}
 \label{ch:III_5}
 
+\noindent\textbf{Erst verstehen.} Stellen Sie sich eine quadratische Schachtel voller Fl\"ussigkeit vor. Nur der Deckel bewegt sich seitw\"arts; die anderen W\"ande stehen still. Welche Bewegung erwarten Sie tief im Inneren? Die Str\"omung muss sich erst entwickeln. Wir vergleichen verschiedene Rechenverfahren an demselben physikalischen Versuch und kontrollieren dabei auch die W\"ande und die Massenbilanz.
+
 \begin{leitfrage}[Warum weichen D2Q9-Gitter-Boltzmann ($257^2$) und Vorticity-Linienmethode ($255^2$) im Innenfeld um 15{,}77\,\% ab, w\"ahrend Gruppen-QSS4 und DOP853 auf 0{,}000391\,\% \"ubereinstimmen?]
 Am klassischen Str\"omungsbenchmark der deckelgetriebenen Kavit\"at (\emph{Lid-Driven Cavity}, ARGESIM~CP2 bei $\Rey = 1000$) prallen drei Welten aufeinander: mesoskopische D2Q9-Gitter-Boltzmann-Automaten ($257\times 257$ Rand- und Innenknoten), hochgenaue Vorticity-Streamfunction-Zeitintegratoren auf den $255\times 255$ Innenknoten (DOP853, Gruppen-QSS, Komponenten-QSS; relative $L_2$-Abweichung der Zeitschrittl\"osung nur $0{,}000391\,\%$) und spektrale Galerkin- bzw.~Hankel-Reduktionen. Gleichzeitig verliert das klassische Gleichgewichtswandmodell auf $257^2$-Knoten $1{,}9\,\%$ seiner Masse, und beim abrupten Umschalten vom $257^2$-Feingitter auf ein $65^2$-Grobgitter mit eingefrorener Hankel-Korrektur entsteht (z.\,B.\ bei $\Rey = 975$) ein k\"unstlicher Vier-Tick-Zuwachsfehler von $0{,}00739746\,U_0$, den eine kubische Hermite-Feld\"uberblendung auf rund $3{,}31 \cdot 10^{-10}\,U_0$ dr\"uckt. Wie trennt man hier sauber zwischen Modell-, Gitter-, Rand-, Reduktions- und Zeitintegrationsfehler?
 \end{leitfrage}
@@ -72,7 +74,8 @@ mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke: $\vorticity_{\text{Wand}}
 
 Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
 
-Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$). Hinzu kommen die unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel (inklusive Halb-Zellen- vs.\ Knotenrandlage) sowie Einfl\"usse der \mbox{Wandviskosit\"at}.
+Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost m\"oglicherweise auch durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$). Hinzu kommen die unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel (inklusive Halb-Zellen- vs.\ Knotenrandlage) sowie Einfl\"usse der \mbox{Wandviskosit\"at}.
+Der Feldvergleich ver\"andert zugleich r\"aumlichen Operator, Randlage und Eckbehandlung. Welche Anteile auf Kompressibilit\"at, Wandmodell oder Diskretisierung zur\"uckgehen, l\"asst sich nur mit getrennten Variationen bei sonst gleicher Geometrie bestimmen.
 
 \subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und Laufzeitkorrektur}
 \label{subsec:III_5_komponenten_qss}
@@ -81,7 +84,8 @@ Testet man 19 klassische und steife Komponenten-QSS-L\"oser innerhalb eines $240
 \begin{itemize}
   \item \textbf{Ohne Reduktion}: QSS3 und QSS4 erzielen auf dem Pr\"afix-Fenster extrem geringe Fehler ($0{,}01776\,\%$ bzw.~$0{,}01323\,\%$ gegen die Vorticity-Referenz), ben\"otigen f\"ur vollst\"andige $t^\ast$-Horizonte jedoch deutlich mehr Wandzeit als Gruppen-QSS oder Vektor-Zeitschrittl\"oser.
   \item \textbf{Historische \texttt{mliqss}-Ausf\"alle ($t^\ast = 0$)}: In der historischen Gesamtkampagne blieben \texttt{mliqss1}, \texttt{mliqss2} und \texttt{mliqss3} bei $65\,025$~Knoten aufgrund eines quadratisch-kubischen $\bigO(N^3)$-Abgleichs inaktiver Paarungen im Startlauf h\"angen. Durch die saubere Kerntrennung mit gecachter Zeilenskalierung und Abbruch bei verschwindender Zustands\"anderung in \texttt{advanced\_qss.py} ist dieser Engpass behoben.
-  \item \textbf{Rank-24-Galerkin-ROM}: Projiziert man den $65\,025$-dimensionalen Wirbeldichtevektor $\vorticity(t)$ auf eine aus Schnappsch\"ussen per Singul\"arwertzerlegung gewonnene orthonormale $24$-Moden-POD-Basis $\mat{\Phi}_{24} \in \R^{65\,025 \times 24}$ (\kapref{ch:III_10}), so vollenden $9$ der $19$~QSS-L\"oser f\"ur die reduzierten Koordinaten $\podcoord(t) = \mat{\Phi}_{24}\transpose(\vorticity(t) - \bar{\vorticity})$ das volle Intervall bequem im Zeitlimit, bezahlen jedoch einen festen Galerkin-Abschneidefehler von $18{,}26\,\%$.
+  \item \textbf{Rank-24-Galerkin-ROM}: Projiziert man den $65\,025$-dimensionalen Wirbeldichtevektor $\vorticity(t)$ auf eine aus Schnappsch\"ussen per Singul\"arwertzerlegung gewonnene orthonormale $24$-Moden-POD-Basis $\mat{\Phi}_{24} \in \R^{65\,025 \times 24}$ (\kapref{ch:III_10}), so vollenden $9$ der $19$~QSS-L\"oser f\"ur die reduzierten Koordinaten $\podcoord(t) = \mat{\Phi}_{24}\transpose(\vorticity(t) - \bar{\vorticity})$ das volle Intervall bequem im Zeitlimit, bezahlen jedoch eine gesamte ROM-Feldabweichung von $18{,}26\,\%$.
+    Um die Ursachen zu trennen, projiziert man die bekannte Referenzbahn auf dieselbe Basis. Dann vergleicht man diese optimale Projektion mit der tats\"achlich integrierten reduzierten Bahn. Der zweite Abstand enth\"alt auch Fehler der reduzierten Dynamik.
 \end{itemize}
 Erg\"anzend zeigen $14$~Operatorvarianten f\"ur $\Rey = 100$ bis zu $421^2$-Gittern konsistente Skalierung sowie bei $\Rey = 1000$ eine Beschleunigung durch Grobvorlauf plus Hankel-\"Uberblendung.
 
@@ -110,8 +114,8 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 \begin{algorithmus}[D2Q9-Kavit\"atsl\"oser mit gleitender Grob-Fein-Hankel-\"Uberblendung]
 \label{alg:III_5_d2q9_hermite}
 \begin{enumerate}[itemsep=2pt]
-  \item \textbf{Initialisierung}: Setze auf Feingitter ($257^2$) und Grobgitter ($65^2$) jeweils Ruhedichte $\rho_0 = 1{,}0$, $\statevec{u} = \statevec{0}$, $f_i = w_i$, berechne $\tau_{\text{fein}}, \tau_{\text{grob}}$ nach \glref{eq:III_5_reynolds_scaling} f\"ur dieselbe Deckelgeschwindigkeit $U_0 = 0{,}1$ und lade das externe vortrainierte 24-Moden-POD-Hankel-Paket (Basis $\mat{\Phi}_{24}$, feines Mittelwertfeld $\bar{\statevec{u}}$ und Hankel-Gewichte).
-  \item \textbf{Kollision, Str\"omen und Half-Way Bounce-Back}: F\"uhre bis $n \le K_2 = 65\,536$ den D2Q9-BGK-Schritt auf dem $257^2$-Netz (mit bewegtem Bounce-Back $-6 w_{\bar{i}} \rho_w c_{\bar{i},x} U_0$ am Norddeckel) und parallel die entsprechenden Zeitschritte auf dem $65^2$-Netz plus Hankel-Korrektur $\statevec{u}_{\text{Hankel}}$ aus; f\"ur $n > K_2$ l\"auft ausschlie{\ss}lich das $65^2$-Grobgitter weiter bis $87\,500$ Grobticks ($t^\ast = 136{,}71875$).
+  \item \textbf{Geometrie vorgeben.} Bei Halbweg-Bounce-Back mit $N$ Fluidknoten liegen die W\"ande eine halbe Gitterweite au{\ss}erhalb der \"au{\ss}eren Knoten. Es gilt $L=N$ in Gittereinheiten. Setze $\nu=U_0N/\Rey$ und $\tau=1/2+3\nu$ f\"ur jedes Gitter. Lade die POD-Basis und den Hankel-Kopf f\"ur die gew\"ahlte Geometrie.
+  \item \textbf{Zeiten abgleichen.} F\"uhre Kollision und Streaming bis zur gew\"unschten dimensionslosen Zeit $t^*=nU_0/L$ aus. Bei gleichem $U_0$ entsprechen $350\,000$ Feinticks auf $257$ Fluidknoten $350\,000\cdot65/257\approx88\,521{,}4$ Grobticks. Interpoliere zwischen benachbarten Ausgabezeiten. Der archivierte Vierertakt mit $87\,500$ Grobticks geh\"ort zur Wandknoten-Konvention $L=N-1$.
   \keepnextitem\item \textbf{Hermite-Feld\"uberblendung}: F\"ur $n \in [K_1, K_2]$ berechne $w(s_n) = s_n^2(3 - 2 s_n)$ und mische $\statevec{u}(n) = (1 - w)\statevec{u}_{\text{fein}}(n) + w\,\statevec{u}_{\text{Hankel}}(n)$ gem\"a{\ss} \glref{eq:III_5_hermite_blend}.
   \resetitembreak\item \textbf{Verifikationskontrolle}: Pr\"ufe sowohl das $255^2$-Innenfeld ($L_2 \le 1\,\%$, $L_\infty \le 0{,}01\,U_0$) als auch die Vier-Tick-Inkremente $\Delta_4 \statevec{u}$ und Mittellinien gegen Ghia~\cite{ghia1982cavity}.
 \end{enumerate}
@@ -122,7 +126,7 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 
 Als zweiter Zweig des erweiterten~CP2-Pakets vergleicht die eindimensionale Wellengleichung einer gezupften Saite $\partial_{tt} u = c^2 \partial_{xx} u$ auf $[0, L]$ ($u(0, t) = u(L, t) = 0$) \cite{jammer2022cp2,breitenecker2007cp2} die exakte d'Alembert-L\"osung gegen implizite und symplektische Zeitschrittverfahren. Dabei erreicht Newmark-$\beta$ ($\beta = 1/4, \gamma = 1/2$, implizit trapezf\"ormig) relative Energie-/Profilfehler von $0{,}374\,\%$ (grob) bzw.~$0{,}152\,\%$ (verfeinert), w\"ahrend das explizite symplektische St\"ormer-Verlet-Verfahren auf demselben Gitter $0{,}231\,\%$ bzw.~$0{,}095\,\%$ liefert und die Bedeutung symplektischer Langzeiterhaltung unterstreicht.
 
-\bookfigure[0.72]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{Str\"omungs- und Fehleranatomie der ARGESIM-CP2-Kavit\"at (\mbox{\texttt{kavitaet\_beispiel.npz}}). \textbf{A:}~D2Q9-Referenz $\abs{\vec{u}}/U_0$ ($17\times 17$). \textbf{B:}~Erstes Testfeld ($17\times 17$ nach $16$ Takten, auf $U_0 = 1{,}0$ normierte Referenz): lokaler euklidischer Vektorfehler $\abs{\vec{u}_{\mathrm{FNO}} - \vec{u}_{\mathrm{ref}}}$ des Residual-FNO mit Farbskala $0$ bis $0{,}000217$. \textbf{C:}~Wirbelanatomie bei $\Rey = 1000$ mit Prim\"arwirbel, Ecken-Sekund\"arwirbeln, Scherschicht und Eckensingularit\"at.}{fig:III_05_stream_v11}
+\bookfigure[1.0]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{D2Q9-Kavit\"at und Wirbel-Stromfunktionsmodell. Der Abstand von $15{,}77\,\%$ beschreibt den Vergleich der beiden diskreten Modelle. Der kleinere Zeitintegrationsfehler vergleicht zwei L\"osungen derselben Raumdiskretisierung. Um einen Teil des Modellabstands etwa der Wandlage zuzuordnen, m\"usste man diese bei sonst festen Bedingungen gezielt variieren.}{fig:III_05_stream_v11}
 
 \FloatBarrier
 \needspace{12\baselineskip}
@@ -132,7 +136,7 @@ Als zweiter Zweig des erweiterten~CP2-Pakets vergleicht die eindimensionale Well
 
 Teilbild~C in \abbref{fig:III_05_stream_v11} zeigt die physikalische Anatomie der Kavit\"atsstr\"omung bei $\Rey = 1000$: Der nach rechts ziehende Norddeckel schleppt eine extrem d\"unne Scherschicht mit und erzwingt in der rechten oberen Ecke eine lokale Singularit\"at, w\"ahrend sich im Inneren ein symmetrierter Prim\"arwirbel samt schw\"acheren Sekund\"arwirbeln in den unteren Ecken aufbaut. Entlang der horizontalen und vertikalen Mittellinien $u(0{,}5, y)$ und $v(x, 0{,}5)$ bilden sich S-f\"ormige Inflexionsprofile, deren Scheitelst\"arke empfindlich auf numerische Viskosit\"at und Wandbehandlung reagiert. Teilbild~A in \abbref{fig:III_05} zeigt diese Mittellinienprofile gegen Ghia~\cite{ghia1982cavity}; Teilbild~B dokumentiert die relative Differenz zum Endfeld \"uber $t^\ast$. Die Hermite-\"Uberblendung ist ein separater Vergleich (\glref{eq:III_5_hermite_blend}).
 
-\bookfigure[0.72]{../../figures/band3/fig_III_05_cp2_cavity_study.pdf}{Lid-Driven Cavity CP2 bei $\Rey = 1000$: Mittelliniengeschwindigkeiten $u(0{,}5, y)$ f\"ur $65^2$, $129^2$ und $257^2$ sowie $v(x, 0{,}5)$ nur f\"ur $257^2$, jeweils gegen Ghia~\cite{ghia1982cavity} (links), sowie transiente relative Differenz zum Endfeld \"uber $t^\ast$ (rechts).}{fig:III_05}
+\bookfigure[1.0]{../../figures/band3/fig_III_05_cp2_cavity_study.pdf}{Mittellinien und Anlauf der archivierten D2Q9-Kavit\"at mit Gleichgewichtsdeckel und Wandknoten bei $\Rey=1000$. Links stehen die Profile dreier Gitter und die Ghia-Referenzpunkte, rechts die Abst\"ande zum jeweiligen Endfeld. Die Wandknoten liegen bei 0 und $N-1$. Damit entspricht ein Takt $U_0/(N-1)$ konvektiven Zeiteinheiten. Beim separaten Halbweg-Bounce-Back-Lauf mit $N$ Fluidknoten verwendet man $U_0/N$.}{fig:III_05}
 
 \bookfigure[0.88]{../../figures/common/fig_LB_08_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-08 (Kavit\"atsstr\"omung / \mbox{ARGESIM~CP2}): Von Bilanz- und Wirbel-Stromfunktionsgleichungen in Band~I \"uber gruppierte QSS3/4-Kerne, D2Q9-LBM und AoS/SoA-Skalierung in Band~II bis zu Ghia-Validierung, Hankel-Blending, MPI-Skalierung und Residual-FNO in Band~III.}{fig:LB_08_map}
 
@@ -185,76 +189,71 @@ Eine Versch\"arfung des Zeitquants $\dq$ um den Faktor $10$ \"andert im dargeste
 
 % ----------------------------------------------------------------------------
 \needspace{14\baselineskip}
-\section{Implementierung in Python}
+\section{Algorithmik: Feld\"uberblendung und D2Q9-Schritt}
 \label{sec:III_5_python}
 
-Das folgende Python-Skript implementiert die kubische Grob-Fein-Feld\"uberblendung \glref{eq:III_5_hermite_blend} sowie einen D2Q9-BGK-Kollisions- und Half-Way-Bounce-Back-Schritt f\"ur die Lid-Driven Cavity.\nopagebreak
+Die zwei Algorithmen trennen die glatte Feld\"uberblendung \glref{eq:III_5_hermite_blend} von einem D2Q9-BGK-Schritt mit Half-Way-Bounce-Back. Die Notation ist unabh\"angig vom Speicherlayout und macht die physikalischen Operationen sichtbar.
 
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,caption={D2Q9-Half-Way-Bounce-Back und Hermite-Hankel-\"Uberblendung f\"ur CP2 (\mbox{Python}).}]
-import numpy as np
-
-W = np.array([4/9, 1/9, 1/9, 1/9, 1/9, 1/36, 1/36, 1/36, 1/36], dtype=np.float64)
-CX = np.array([0, 1, 0, -1, 0, 1, -1, -1, 1], dtype=np.int64)
-CY = np.array([0, 0, 1, 0, -1, 1, 1, -1, -1], dtype=np.int64)
-OPP = np.array([0, 3, 4, 1, 2, 7, 8, 5, 6], dtype=np.int64)
-
-
-def hermite_weight(tick: int, k1: int = 32768, k2: int = 65536) -> float:
-    if tick <= k1:
-        return 0.0
-    if tick >= k2:
-        return 1.0
-    s = (tick - k1) / (k2 - k1)
-    return s * s * (3.0 - 2.0 * s)
-
-
-def blend_hankel_field(
-    u_fine: np.ndarray, u_hankel: np.ndarray, tick: int, k1: int = 32768, k2: int = 65536
-) -> np.ndarray:
-    """Smooth Hermite blending u = (1 - w)*u_fine + w*u_hankel between K1 and K2."""
-    w = hermite_weight(tick, k1, k2)
-    return (1.0 - w) * u_fine + w * u_hankel
-\end{lstlisting}
+\begin{algorithmus}[Glatte \"Ubergabe zwischen zwei Feldern]
+\label{alg:III_5_blend_pseudocode}
+\textbf{Eingabe:} Felder $u_f,u_H$ auf demselben Auswertungsgitter,
+Tick $n$, Grenzen $K_1<K_2$ (hier $32768$, $65536$).
+\begin{enumerate}
+\item $s\gets\min(1,\max(0,(n-K_1)/(K_2-K_1)))$.
+\item $w\gets s^2(3-2s)$.
+\item Gib $u\gets(1-w)u_f+wu_H$ zur\"uck.
+\end{enumerate}
+\end{algorithmus}
+Die Gewichte sind nichtnegativ und summieren sich zu eins.
+Eine glatte Gewichtsfunktion garantiert jedoch weder
+Impulsbilanz noch einen kleinen Fehler des Ersatzfeldes.
 
 \needspace{11\baselineskip}
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize,lineskip=-0.6pt,aboveskip=4pt,belowskip=4pt,firstnumber=26,caption={Fortsetzung: D2Q9-Half-Way-Bounce-Back-Schritt f\"ur CP2 (\mbox{Python}).}]
-def lbm_step_cavity(f: np.ndarray, tau: float, u_lid: float) -> np.ndarray:
-    """One D2Q9 BGK collision + non-periodic streaming + link-wise half-way bounce-back tick."""
-    rho = f.sum(axis=0)
-    ux = np.tensordot(CX, f, axes=(0, 0)) / rho
-    uy = np.tensordot(CY, f, axes=(0, 0)) / rho
-    u2 = ux * ux + uy * uy
-
-    f_post = np.empty_like(f)
-    for i in range(9):
-        cu = CX[i] * ux + CY[i] * uy
-        feq = W[i] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * u2)
-        f_post[i] = f[i] - (f[i] - feq) / tau
-
-    # Non-periodic interior streaming first; stationary and lid wall links are reflected below
-    f_next = np.zeros_like(f)
-    _, ny, nx = f.shape
-    for i in range(9):
-        dx_i, dy_i = int(CX[i]), int(CY[i])
-        sx_src = slice(max(0, -dx_i), nx - max(0, dx_i))
-        sy_src = slice(max(0, -dy_i), ny - max(0, dy_i))
-        sx_dst = slice(max(0, dx_i), nx - max(0, -dx_i))
-        sy_dst = slice(max(0, dy_i), ny - max(0, -dy_i))
-        f_next[i, sy_dst, sx_dst] = f_post[i, sy_src, sx_src]
-
-    # Stationary south (y=0), west (x=0), east (x=-1) walls: reflect outgoing links per direction
-    for i in (2, 5, 6):
-        f_next[i, 0, :] = f_post[OPP[i], 0, :]
-    for i in (1, 5, 8):
-        f_next[i, :, 0] = f_post[OPP[i], :, 0]
-    for i in (3, 6, 7):
-        f_next[i, :, -1] = f_post[OPP[i], :, -1]
-    # Moving north lid (y=-1) overwrites lid-entering links with Ladd momentum term (rho_w = rho_post)
-    rho_north = f_post.sum(axis=0)[-1, :]
-    for i in (4, 7, 8):
-        f_next[i, -1, :] = f_post[OPP[i], -1, :] - 6.0 * W[OPP[i]] * rho_north * CX[OPP[i]] * u_lid
-    return f_next
-\end{lstlisting}
+\begin{algorithmus}[D2Q9-BGK-Kollision, Transport und Wandreflexion]
+\label{alg:III_5_lbm_pseudocode}
+\textbf{Eingabe:} Verteilungen $f_i(x)$, Relaxationszeit $\tau$,
+Deckelgeschwindigkeit $U_0$ in Gittereinheiten.
+Seien $c_i$ die neun Gitterrichtungen, $w_i$ ihre Gewichte
+($4/9$ f\"ur Ruhe, $1/9$ f\"ur Achsen, $1/36$ f\"ur Diagonalen)
+und $\bar i$ die Gegenrichtung ($c_{\bar i}=-c_i$).
+\begin{enumerate}
+\item F\"ur jeden Fluidknoten $x$:
+\[
+ \rho(x)\gets\sum_i f_i(x),\qquad
+ u(x)\gets \frac{\sum_i c_i f_i(x)}{\rho(x)}.
+\]
+Verlange $\rho(x)>0$ und endliche Werte.
+\item F\"ur alle $i$ am Knoten:
+\begin{align*}
+ a_i&\gets c_i\cdot u(x),\\
+ f_i^{eq}&\gets w_i\rho(x)
+   [1+3a_i+\tfrac92 a_i^2-\tfrac32|u(x)|^2],\\
+ f_i^*(x)&\gets f_i(x)-(f_i(x)-f_i^{eq})/\tau.
+\end{align*}
+\item Initialisiere einen getrennten Zielpuffer.
+F\"ur jeden Knoten $x$ und jede Richtung $i$:
+  \begin{enumerate}
+  \item Falls $x+c_i$ im Fluidgitter liegt:
+  $f_i^{neu}(x+c_i)\gets f_i^*(x)$.
+  \item Sonst bestimme die getroffene Wand.
+  Setze $u_w=(U_0,0)$ bei einem Link durch den Norddeckel,
+  sonst $u_w=(0,0)$. Bei einem Link durch zwei W\"ande hat
+  hier der Norddeckel Vorrang, falls er beteiligt ist.
+  \[
+   f_{\bar i}^{neu}(x)\gets
+   f_i^*(x)-6w_i\rho(x)c_i\cdot u_w.
+  \]
+  \end{enumerate}
+\item Gib den vollst\"andig beschriebenen Zielpuffer zur\"uck.
+\end{enumerate}
+\end{algorithmus}
+Die Eckkonvention entspricht dem Vorrang des Deckels in der
+bisherigen Lehrimplementierung; sie ist keine universelle
+Randbedingung. Die Massenbilanz, Wandgeschwindigkeit und
+Sensitivit\"at gegen Eckbehandlung werden unabh\"angig gepr\"uft.
+Die Dichte vor und nach der BGK-Kollision ist in exakter
+Arithmetik identisch; Rundungsabweichungen sind bei einer
+Implementierungspr\"ufung gesondert zu betrachten.
 
 \begin{laborbox}[Rechenlabore: CP2-Feldlabor, CP2-Genauigkeit und QSS-Pr\"ufung]
 Die kompletten D2Q9-Vollgitterl\"aufe ($257^2$, $350\,000$~Ticks), die station\"aren Ghia-Protokolle und die Hankel-\"Uberblendungsreihen f\"ur $\Rey \in \{975, 1000, 1025\}$ liegen unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_feldlabor}/} und \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_genauigkeit}/}. Die 19-L\"oser-QSS- und Rank-24-ROM-Vergleiche auf den $65\,025$~Vorticity-Knoten stehen unter \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/}, die Operator-Varianten unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_operatoren}/}; den direkten Vergleich von D2Q9-Randbedingungen im Poiseuille-Kanal bietet \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me13\_\allowbreak lbm\_\allowbreak d2q9\_\allowbreak boundary\_\allowbreak conditions/}.
@@ -297,7 +296,7 @@ Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x
     Gruppen-QSS1 / QSS2 & Vorticity-MoL & $42{,}77 / 89{,}64\,\text{s}$ & Robuster asynchroner Durchlauf \\
     Gruppen-QSS3 / QSS4 & Vorticity-MoL & $113{,}46 / 140{,}06\,\text{s}$ & QSS4 nur $0{,}000391\,\%$ von \texttt{dop853} \\
     Komponenten-QSS3/4 & Vorticity-Pr\"afix & $240\,\text{s}$-Budget & $0{,}01776\,\%$ / $0{,}01323\,\%$ auf Pr\"afix \\
-    Rank-24-Galerkin-ROM & POD-Reduktion & $< 240\,\text{s}$ (9/19) & $18{,}26\,\%$ Galerkin-Abschneidefehler \\
+    Rank-24-Galerkin-ROM & POD-Reduktion & $< 240\,\text{s}$ (9/19) & $18{,}26\,\%$ ROM-Feldabweichung \\
     \texttt{mliqss1..3} (hist.) & Impl.~QSS & Timeout ($t^\ast = 0$) & Historisch vor $\bigO(N^3)$-Bugfix \\
     \bottomrule
   \end{tabularx}}

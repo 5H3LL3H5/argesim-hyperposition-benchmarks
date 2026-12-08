@@ -7,8 +7,10 @@
 \chapter[Runge-Kutta und adaptive Schrittweite]{Runge-Kutta-Verfahren, Fehleranalyse und adaptive Schrittweitensteuerung}
 \label{ch:I_6}
 
+\noindent\textbf{Erst verstehen.} Eine Kamera soll einen schnell abk\"uhlenden Sensor und seinen sp\"ateren ruhigen Verlauf aufnehmen. Wo w\"urden Sie viele Bilder einplanen, wo wenige? Beim numerischen Rechnen geht es nicht nur um die Steilheit, sondern um den gesch\"atzten Fehler eines Schrittes. Wir bauen ein Verfahren, das die Schrittweite selbst anpasst und einen misslungenen Versuch wiederholt.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
-Ein thermischer Sensor k\"uhlt nach einem Sprung zun\"achst rasant ab und ver\"andert seine Temperatur sp\"ater kaum noch. F\"ur eine wirtschaftliche Simulation m\"ussen die Zeitschritte am Anfang klein und im flachen Auslauf gro{\ss} sein. Da der Solver die exakte L\"osungskurve w\"ahrend der Rechnung nicht kennt, stellt sich die zentrale Frage: \emph{Wie kann ein Einschrittverfahren aus seinen eigenen Zwischenstufen ein verl\"assliches lokales Fehlerma{\ss} gewinnen, die Schrittweite stabil regeln und dabei zwischen den Schrittgrenzen beliebig genaue Messwerte liefern?}
+Ein thermischer Sensor k\"uhlt nach einem Sprung zun\"achst rasant ab und ver\"andert seine Temperatur sp\"ater kaum noch. F\"ur eine wirtschaftliche Simulation m\"ussen die Zeitschritte am Anfang klein und im flachen Auslauf gro{\ss} sein. Da der Solver die exakte L\"osungskurve w\"ahrend der Rechnung nicht kennt, stellt sich die zentrale Frage: \emph{Wie kann ein Einschrittverfahren aus seinen eigenen Zwischenstufen ein verl\"assliches lokales Fehlerma{\ss} gewinnen, die Schrittweite stabil regeln und dabei an frei w\"ahlbaren Ausgabezeitpunkten zwischen den Schrittgrenzen N\"aherungswerte mit kontrolliertem Interpolationsfehler liefern?}
 \end{leitfrage}
 
 \noindent
@@ -293,7 +295,7 @@ mit den kubischen Basispolynomen
 \]
 Bei exakten Randdaten gilt f\"ur den maximalen Interpolationsrest einer viermal stetig differenzierbaren Bahn $\norm{\statevec{y}(t) - \statevec{p}(\theta)}_\infty \le \frac{\hstep^4}{384}\max_{[t_n,t_{n+1}]}\norm{\statevec{y}^{(4)}}_\infty$. F\"ur \texttt{DP5(4)} nutzt SciPys \texttt{RK45} stattdessen eine eigene kontinuierliche Erweiterung vierten Grades. Beachten wir jedoch auch die geometrische Warnung: Selbst ein lokal kubisches Hermite-Polynom kann zwischen monoton steigenden Randwerten durchh\"angen oder \"uberschwingen! W\"ahlen wir etwa $y_0 = 0, y_1 = 1$ mit den Randsteigungen $\hstep f_0 = 4, \hstep f_1 = 4$, ergibt \glref{eq:I_6_hermite} $p(\theta) = 4\theta - 9\theta^2 + 6\theta^3$, was in der Mitte die negative Steigung $\sprime{p}(1/2) = -1/2$ erzeugt.
 
-\bookfigure[0.96]{../../figures/band1/fig_I_06c_hermite_overshoot_v11.pdf}{Kubische Hermite-Interpolation (\glref{eq:I_6_hermite}) und nicht-monotones \"Uberschwingen. \textbf{A:}~Kubische Hermite-Basisfunktionen $H_{00}, H_{10}, H_{01}, H_{11}$. \textbf{B:}~Nichtmonotonie trotz steigender R\"ander bei steilen Randsteigungen $\hstep f_0 = \hstep f_1 = 4$ ($y_0 = 0, y_1 = 1$, Wendepunkt mit $\sprime{p}(1/2) = -1/2$).}{fig:I_06c_hermite_v11}
+\bookfigure[0.96]{../../figures/band1/fig_I_06c_hermite_overshoot_v11.pdf}{Kubische Hermite-Interpolation (\glref{eq:I_6_hermite}) und nicht-monotones \"Uberschwingen. \textbf{A:}~Kubische Hermite-Basisfunktionen $H_{00}, H_{10}, H_{01}, H_{11}$. \textbf{B:}~Nichtmonotonie trotz steigender R\"ander bei steilen Randsteigungen $\hstep f_0 = \hstep f_1 = 4$ ($y_0 = 0, y_1 = 1$, Wendepunkt mit $\sprime{p}(1/2) = -1/2$). Die beiden inneren Extremwerte $5/9$ und $4/9$ liegen zwischen den Randwerten 0 und 1. Der interpolierte Verlauf kehrt seine Richtung zweimal um.}{fig:I_06c_hermite_v11}
 
 \bookfigure[0.96]{../../figures/band1/fig_I_06_adaptive_rk.pdf}{Geometrie, Schrittweitenregelung und Work-Precision adaptiver Runge-Kutta-Verfahren am exzentrischen Kepler-Orbit ($e = 0{,}65$, Periode $T = 2\pi$). \textbf{A:}~Logarithmischer Verlauf der akzeptierten Schrittweiten $h_k$ f\"ur \texttt{RK23} (\texttt{BS3(2)}) und \texttt{RK45} (\texttt{DP5(4)}). \textbf{B:}~Konfigurationsraum $(q_x, q_y)$ mit automatischer Verdichtung der \texttt{RK45}-St\"utzstellen am kr\"ummungsreichen Perihel und weiten Schritten am Aphel. \textbf{C:}~Aufwands-Genauigkeits-Vergleich (RHS-Auswertungen gegen Perioden-Endfehler $\normt{\statevec{y}(2\pi)-\statevec{y}(0)}{2}$) zwischen \texttt{RK4} mit fester Schrittweite und den adaptiven Verfahren \texttt{RK23} sowie \texttt{RK45} mit FSAL.}{fig:I_06}
 
@@ -397,7 +399,7 @@ Die exakte Bruchrechnung liefert $0{,}455544526\ldots\,\unit{m/s}$ auf besser al
 
 Das folgende Python-Listing zeigt den praktischen Einsatz der adaptiven Verfahren \texttt{rk23} und \texttt{rk45} aus \texttt{argesim\_benchmarks} (\texttt{solvers/embedded23.py} f\"ur \texttt{rk23} bzw.\ \texttt{solvers/explicit.py} f\"ur \texttt{rk45}, die eine robuste I-Schrittweitenregelung nach \glref{eq:I_6_i_controller} verwenden) inklusive Auswertung und Pr\"ufung der kubischen Hermite-Ausgabe~\eqref{eq:I_6_hermite} an jeder Schrittmitte.
 
-\bookfigure[0.76]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Interpolation $p(\theta)$ samt Sekante und Mittensteigung f\"ur dichte Ausgabe.}{fig:I_06_principles_v11}
+\bookfigure[0.76]{../../figures/band1/fig_I_06_fsal_pi_hermite_v11.pdf}{Gesamt\"ubersicht der adaptiven Runge--Kutta-Bausteine (\kapref{ch:I_6}): \textbf{A:}~FSAL-Puffer\"ubergabe in \texttt{DP5(4)} (\glref{eq:I_6_dp54_tableau}). \textbf{B:}~PI-Schrittweitenregelung (\glref{eq:I_6_pi_controller}) mit D\"ampfung von S\"agezahn-Oszillationen. \textbf{C:}~Kubische Hermite-Interpolation $p(\theta)$ samt Sekante und Mittensteigung f\"ur dichte Ausgabe. In der Hermite-Kurve wechseln die inneren Steigungen das Vorzeichen. Beide Extremwerte bleiben im Intervall der Randwerte.}{fig:I_06_principles_v11}
 
 \needspace{12\baselineskip}
 \begin{lstlisting}[language=Python,aboveskip=3pt,belowskip=3pt,lineskip=-0.8pt,basicstyle=\ttfamily\fontsize{8.1}{9.9}\selectfont\color{argeink},label={lst:I_6_rk45},caption={Aufruf von \texttt{rk45} und \texttt{rk23} aus \texttt{argesim\_benchmarks} sowie Pr\"ufung der kubischen Hermite-Ausgabe.}]
@@ -503,13 +505,13 @@ Aus der Taylor-Entwicklung haben wir die algebraischen Ordnungsbedingungen expli
 \setlength{\medskipamount}{0pt}%
 \setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
-\begin{aufgabe}[Basis]{Ordnungsbedingungen und Mittelpunktregel}
+\begin{aufgabe}[\"Ubung]{Ordnungsbedingungen und Mittelpunktregel}
 \label{ex:I_6_1}
 Pr\"ufen Sie f\"ur das zweistufige explizite Mittelpunktverfahren ($c = (0, 1/2)\transpose$, $a_{21} = 1/2$, $b = (0, 1)\transpose$) alle Ordnungsbedingungen aus \satzref{satz:I_6_ordnung} bis einschlie{\ss}lich $p = 3$ und bestimmen Sie die erreichte Verfahrensordnung. Berechnen Sie anschlie{\ss}end f\"ur $\tdot{y} = -y/(1\,\unit{s})$, $y(0) = 1$ einen Schritt mit $\hstep = 1/4\,\unit{s}$ und vergleichen Sie ihn mit dem exakten Wert $\mathrm{e}^{-1/4}$.
 \loesungsverweis{sol:I_6_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Schrittweitenanpassung mit I- und PI-Regler}
+\begin{aufgabe}[\"Ubung]{Schrittweitenanpassung mit I- und PI-Regler}
 \label{ex:I_6_2}
 Bei einem adaptiven Lauf mit \texttt{BS3(2)} ($q = 3$) sei die aktuelle Schrittweite $\hstep = 0{,}25\,\unit{s}$. Der normierte Fehlersch\"atzer liefert $E_n = 8$.
 \begin{enumerate}[label=\alph*)]
@@ -519,7 +521,7 @@ Bei einem adaptiven Lauf mit \texttt{BS3(2)} ($q = 3$) sei die aktuelle Schrittw
 \loesungsverweis{sol:I_6_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Blindstelle eines eingebetteten Paares erkennen}
+\begin{aufgabe}[\"Ubung]{Blindstelle eines eingebetteten Paares erkennen}
 \label{ex:I_6_3}
 Ein Kollege testet das Abklingproblem $\tdot{y} = -2\,y/(1\,\unit{s})$, $y(0) = 1$ mit einem einzigen \texttt{BS3(2)}-Schritt der L\"ange $\hstep = 0{,}5\,\unit{s}$ und berichtet euphorisch, dass die Paardifferenz $\delta = 0$ sei, also kein Diskretisierungsfehler vorliege.
 \begin{enumerate}[label=\alph*)]
@@ -529,7 +531,7 @@ Ein Kollege testet das Abklingproblem $\tdot{y} = -2\,y/(1\,\unit{s})$, $y(0) = 
 \loesungsverweis{sol:I_6_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Hermite-Nichtmonotonie und Zeitschritt-Fehlerbudget}
+\begin{aufgabe}[Vertiefung]{Hermite-Nichtmonotonie und Zeitschritt-Fehlerbudget}
 \label{ex:I_6_4}
 F\"ur ein einheitsnormiertes Intervall $\theta \in [0, 1]$ besitze eine glatte Zustandsbahn die Endwerte $y_0 = 0$, $y_1 = 1$ sowie die skalierten Randsteigungen $\hstep f_0 = 8$ und $\hstep f_1 = 0$.
 \begin{enumerate}[label=\alph*)]

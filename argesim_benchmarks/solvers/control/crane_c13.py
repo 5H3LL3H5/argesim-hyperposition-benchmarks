@@ -14,9 +14,11 @@ from ...models.c13_crane import (
 )
 from .estimators import KalmanFilter, LuenbergerObserver, observability_diagnostics
 from .mpc import (
+    InfeasibleConstraintsError,
     MPCConstraints,
     MPCController,
     NeuralOperatorMPC,
+    SurrogatePredictionError,
     _project_box_and_rate,
     discretize_zoh,
     dlqr,
@@ -241,7 +243,11 @@ class C13OffsetFreeMPC:
         rhs = np.concatenate((self.b_dist[:, 0] * d_hat, [float(y_ref)]))
         sol = np.linalg.solve(lhs, rhs)
         x_ss = sol[:5]
-        u_ss = np.clip(sol[5:], -self.f_max, self.f_max)
+        u_ss = sol[5:]
+        if (not np.isfinite(sol).all()
+                or np.linalg.norm(lhs @ sol - rhs, ord=np.inf) > 1e-8 * max(1.0, float(np.linalg.norm(rhs, ord=np.inf)))
+                or np.any(np.abs(u_ss) > self.f_max + 1e-10)):
+            raise InfeasibleConstraintsError("requested C13 steady-state target is infeasible")
         return x_ss, u_ss
 
     def observe_only(
@@ -527,13 +533,19 @@ def simulate_c13_closed_loop(
                 est_dists[k] = d_hat
                 fallback_count += 1
             else:
-                step_res = controller.step(
-                    x_est, np.array([y_ref, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
-                )
+                try:
+                    step_res = controller.step(
+                        x_est, np.array([y_ref, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+                    )
+                except SurrogatePredictionError:
+                    if c13_fb is None:
+                        raise
+                    step_res = None
                 if (
                     c13_fb is not None
-                    and k > 0
-                    and step_res.surrogate_error > controller.residual_threshold
+                    and (step_res is None
+                         or not math.isfinite(step_res.surrogate_error)
+                         or step_res.surrogate_error > controller.residual_threshold)
                 ):
                     fb_active = True
                     fallback_count += 1
@@ -552,6 +564,7 @@ def simulate_c13_closed_loop(
                     )
                     c13_fb._u_prev[0] = u_val
                 else:
+                    assert step_res is not None
                     u_val = float(step_res.u0[0])
                     if c13_fb is not None:
                         c13_fb.observe_only(y_meas, u_val)

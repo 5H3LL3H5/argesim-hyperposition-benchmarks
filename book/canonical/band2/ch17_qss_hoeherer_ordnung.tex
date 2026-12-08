@@ -7,6 +7,8 @@
 \chapter[QSS-Verfahren h\"oherer Ordnung]{Quantized State Systems (QSS) und \mbox{h\"ohere Ordnung}}
 \label{ch:II_7}
 
+\noindent\textbf{Erst verstehen.} Ein Sensor meldet nicht jede Millisekunde, sondern erst, wenn sich sein Wert um ein Zehntel ge\"andert hat. Bei einer konstanten Steigung von $2$ Einheiten pro Sekunde kommt die erste Meldung nach $0{,}05$ Sekunden. QSS nutzt eine verwandte Idee f\"ur Zustandsn\"aherungen; bei gekr\"ummten Verl\"aufen m\"ussen wir die n\"achste Ber\"uhrung der Fehlergrenze berechnen.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 In einem weitl\"aufigen Heiznetz steigt die Temperatur direkt am Kessel innerhalb von Sekundenbruchteilen, w\"ahrend ein entfernter Pufferspeicher seine Temperatur \"uber Minuten hinweg kaum ver\"andert. Ein synchrones Zeitschrittverfahren zwingt dennoch das gesamte Netz auf den kleinsten gemeinsamen Zeittakt. \emph{Wie l\"asst sich statt der Zeit der Zustandsraum in Quanten $\dq_i$ diskretisieren, sodass jede Komponente asynchron erst bei ausreichender eigener \"Anderung meldet --- und warum erzwingt dies Hysterese sowie hochgenaue Polynom-Nullstellensuche?}
 \end{leitfrage}
@@ -69,16 +71,51 @@ wobei $\dq_{\min,i} > 0$ die absolute Untergrenze in der Einheit von $x_i$ und $
 \subsection{Exakte DEVS-Abbildung und gleichzeitige Meldungen}
 \label{sec:II_7_devs}
 
-Jeder QSS1-Zustand l\"asst sich exakt als atomares Parallel-DEVS-Modell (\kapref{ch:II_6}) formulieren~\mbox{\cite{kofman2001qss,chow1994pdevs}:}
+Ein QSS1-Netz mit festem Quantum l\"asst sich als Kopplung
+atomarer Parallel-DEVS-Modelle (\kapref{ch:II_6}) beschreiben
+\cite{kofman2001qss,chow1994pdevs}. Jeder Baustein verbindet
+die Quantisierung seiner Komponente mit der zugeh\"origen
+rechten Seite $f_i$. Er speichert deshalb auch die zuletzt
+empfangenen quantisierten Nachbarwerte.
 \begin{itemize}
-  \item \textbf{Zustand:} $s_i = (x_i, \qstate{i}, v_i, \sigma_i)$, wobei $\sigma_i = \ta_i(s_i) \in [0, \infty]$ die Restzeit bis zum n\"achsten Schwellendurchtritt nach \glref{eq:II_7_qss1_next} ist.
-  \item \textbf{Ausgabefunktion $\lambda_i(s_i)$:} Sobald die Uhr $t$ die Verweilzeit $\sigma_i$ erreicht, sendet der Baustein den neuen Schwellenwert $x_i + v_i\sigma_i = \qstate{i} + \mathrm{sgn}(v_i)\dq_i$ \"uber seinen Ausgangsport.
-  \item \textbf{Interner \"Ubergang $\tint(s_i)$:} Aktualisiert $x_i \leftarrow x_i + v_i\sigma_i$, $\qstate{i} \leftarrow x_i$ und plant die neue Restzeit $\sigma_i \leftarrow \dq_i/\abs{v_i}$ (falls $v_i \neq 0$, sonst $\infty$).
-  \item \textbf{Externer \"Ubergang $\textfn(s_i, e, \bagX_i)$:} Trifft nach verstrichener Zeit $e < \sigma_i$ ein Eingangsbeutel mit aktualisierten Nachbarmeldungen ein, wird zun\"achst $x_i \leftarrow x_i + v_i e$ bis zur Ankunftszeit mit der \emph{alten} Steigung fortgeschrieben, sodann die neue Steigung $v_i^{\mathrm{neu}} = f_i(\statevec{q}^{\mathrm{neu}})$ berechnet und erst auf Basis des verbleibenden Abstands zu $\qstate{i} \pm \dq_i$ gem\"a{\ss} \glref{eq:II_7_qss1_next} neu geplant --- $\qstate{i}$ bleibt dabei unver\"andert!
-  \item \textbf{Konfluenter \"Ubergang $\tcon(s_i, \bagX_i)$:} Fallen eigenes Schwellenereignis und fremde Nachbarmeldung auf denselben Zeitpunkt $t$, werden \emph{zuerst} alle Ausgaben $\lambda$ aus dem gemeinsamen Vorzustand gebildet, dann alle Meldungen im System zugestellt und abschlie{\ss}end die neuen Steigungen f\"ur alle betroffenen Komponenten bestimmt.
+  \item \textbf{Zustand:} $s_i = (x_i, \qstate{i}, \widehat{\statevec{q}}_i, v_i, \sigma_i)$, wobei $\widehat{\statevec{q}}_i$ die ben\"otigten Nachbarwerte speichert und $\sigma_i = \ta_i(s_i) \in [0, \infty]$ die Restzeit bis zum n\"achsten Schwellendurchtritt nach \glref{eq:II_7_qss1_next} ist.
+  \item \textbf{Ausgabefunktion $\lambda_i(s_i)$:} Nach Ablauf der lokalen Verweilzeit $\sigma_i$, sendet der Baustein den neuen Schwellenwert $x_i + v_i\sigma_i = \qstate{i} + \mathrm{sgn}(v_i)\dq_i$ \"uber seinen Ausgangsport.
+  \item \textbf{Interner \"Ubergang $\tint(s_i)$:} Ohne gleichzeitige
+    externe Meldung schreibe $x_i$ mit der alten Steigung bis
+    $x_i + v_i\sigma_i$ fort und setze $\qstate{i}$ auf diesen
+    Wert. Berechne $v_i\leftarrow f_i(\statevec{q}^{+})$ aus der
+    neuen eigenen Meldung und den unver\"anderten Nachbarwerten.
+    Bei Selbstabh\"angigkeit darf die alte Steigung nicht
+    weiterverwendet werden. Plane danach die Restzeit
+    $\sigma_i\leftarrow\dq_i/\abs{v_i}$ bzw.\ $\infty$ bei $v_i=0$.
+  \item \textbf{Externer \"Ubergang $\textfn(s_i, e, \bagX_i)$:} Trifft nach verstrichener Zeit $e < \sigma_i$ ein Eingangsbeutel mit aktualisierten Nachbarmeldungen ein, wird zun\"achst $x_i \leftarrow x_i + v_i e$ bis zur Ankunftszeit mit der \emph{alten} Steigung fortgeschrieben, sodann der Nachbarspeicher mit dem ganzen Eingangsbeutel aktualisiert und die neue Steigung $v_i^{\mathrm{neu}} = f_i(\statevec{q}^{\mathrm{neu}})$ berechnet und erst auf Basis des verbleibenden Abstands zu $\qstate{i} \pm \dq_i$ gem\"a{\ss} \glref{eq:II_7_qss1_next} neu geplant --- $\qstate{i}$ bleibt dabei unver\"andert!
+  \item \textbf{Konfluenter \"Ubergang $\tcon(s_i, \bagX_i)$:}
+    Fallen eigene und fremde Meldungen zusammen, werden alle
+    Ausgaben aus dem gemeinsamen Vorzustand gebildet.
+    Schreibe bis zum Ereigniszeitpunkt mit der alten Steigung
+    fort, \"ubernimm die eigene Meldung und den gesamten
+    Eingangsbeutel gemeinsam und berechne danach die neue
+    Steigung und Restzeit. F\"ur die neue Steigung d\"urfen
+    keine Zwischenst\"ande der Nachrichtenverarbeitung
+    verwendet werden.
 \end{itemize}
 
-Warum ist diese strenge Zweiphasigkeit (\emph{Snapshot aller f\"alligen Ausgaben vor der ersten Steigungsneuberechnung}) unerl\"asslich? Betrachten wir zwei identische Integratoren $\tdot{x}_1 = \tdot{x}_2 = 1$ sowie einen Differenzempf\"anger $\tdot{x}_3 = \qstate{1} - \qstate{2}$ ab $\statevec{x}(0) = \statevec{q}(0) = \statevec{0}$ mit $\dq = 1/4$. Bei $t = 1/4$ erreichen beide Geber gleichzeitig ihr Quantum. W\"urde der Simulator die erste Meldung $\qstate{1} = 1/4$ bereits an Empf\"anger~$3$ durchreichen und ihn in der Zeit weiterrechnen lassen, bevor $\qstate{2} = 1/4$ eintrifft, entst\"unde ein k\"unstlicher Steigungsfehler von $\pm 1/4$ abh\"angig von der Reihenfolge in der Ereigniswarteschlange! Die Zweiphasen-Semantik mit \texttt{HyperTime}-Mikroschritten garantiert hingegen $\tdot{x}_3 = 0$ f\"ur alle $t \ge 0$ und exakt $\statevec{x}(1) = (1,\, 1,\, 0)\transpose$ unabh\"angig von jeder Tie-Break-Priorit\"at.
+Bei $\tdot{x}=-q$, $x(0)=q(0)=1$ und $\dq=0{,}1$ ist
+das erste Ereignis bei $t=0{,}1$: $x$ und $q$ haben dann den
+Wert $0{,}9$. Die neue Steigung ist $-0{,}9$, sodass das
+zweite Ereignis bei $0{,}1+0{,}1/0{,}9=0{,}211111\ldots$
+liegt. Mit der alten Steigung $-1$ erg\"abe sich f\"alschlich
+der Termin $0{,}2$.
+
+Warum ist diese strenge Zweiphasigkeit (\emph{Snapshot aller f\"alligen Ausgaben vor der ersten Steigungsneuberechnung}) unerl\"asslich? Betrachten wir zwei identische Integratoren $\tdot{x}_1 = \tdot{x}_2 = 1$ sowie einen Differenzempf\"anger $\tdot{x}_3 = \qstate{1} - \qstate{2}$ ab $\statevec{x}(0) = \statevec{q}(0) = \statevec{0}$ mit $\dq = 1/4$. Bei $t = 1/4$ erreichen beide Geber gleichzeitig ihr Quantum. W\"urde Empf\"anger~$3$ aus nur einer dieser Meldungen
+bereits eine neue Steigung f\"ur die Fortschreibung in
+physikalischer Zeit ableiten, entst\"unde je nach Reihenfolge
+der falsche Wert $\pm 1/4$. Nach gemeinsamer \"Ubernahme beider
+Meldungen sind die beiden quantisierten Werte dagegen gleich.
+Damit bleibt $\tdot{x}_3=0$ und im mathematischen Modell gilt
+$\statevec{x}(1)=(1,1,0)\transpose$. Mikroschritte k\"onnen
+die internen Phasen trennen; sie lassen hier keine physikalische
+Zeit verstreichen.
 
 % =============================================================================
 \section{Warum Hysterese unverzichtbar ist: Der $4/a$-Satz}
@@ -205,7 +242,47 @@ F\"ur $\tdot{x} = -a q$ ($a > 0$) werde bei einem eigenen Ereignis das Meldepoly
 \end{equation}
 F\"ur $p = 1, 2, 3, 4$ w\"achst die lokale Segmentl\"ange somit wie $\dq$, $\dq^{1/2}$, $\dq^{1/3}$ und $\dq^{1/4}$! Bei $a = 1\,\unit{s}^{-1}$, $x_0 = 1$ und $\dq = 0{,}01$ steigen die ersten Meldungszeitpunkte von $0{,}0100\,\unit{s}$ (\texttt{QSS1}) \"uber $0{,}1414\,\unit{s}$ (\texttt{QSS2}) und $0{,}3915\,\unit{s}$ (\texttt{QSS3}) auf $0{,}6999\,\unit{s}$ (\texttt{QSS4}) --- nahezu Faktor $70$ l\"angeres Segment.
 
-\textbf{Voraussetzungen f\"ur die globale $\bigO(\dq)$-Genauigkeit und $\bigO(\dq^{-1/p})$-Ereignisskalierung:} In allgemeinen nichtlinearen und gekoppelten Systemen \"ubertr\"agt sich diese lokale Skalierung nicht automatisch. Eine globale Fehlerschranke $\norm{\statevec{e}(t)} = \bigO(\dq)$ bei $\bigO(\dq^{-1/p})$ Meldungen erfordert vielmehr vier Bedingungen: (i) die Bandinvarianz $\abs{x_i(t) - q_i(t)} \le \dq_i$ auf allen Teilsegmenten (gesichert durch exakte Wurzelisolierung), (ii) nichtverschwindende f\"uhrende Restableitungen $x_i^{(p)} \neq 0$ (au{\ss}erhalb isolierter Wendepunkte), (iii) eine lokal Lipschitz-stetige, exponentiell stabile Dynamik bzw.\ ein endliches Gronwall-Zeitintervall sowie (iv) beschr\"ankte Defekte $r_i(t) = \tdot{x}_i(t) - f_i(\statevec{q}(t))$ aus der numerischen Taylor-Bestimmung der rechten Seite.
+\textbf{Globale Genauigkeit auf einem festen Zeitintervall.}
+Sei $\tdot{\statevec{y}}=f(\statevec{y})$ die Referenz und
+$\tdot{\statevec{x}}=f(\statevec{q})+\statevec{r}$ die
+St\"uckpolynom-N\"aherung mit Defekt $\statevec{r}$.
+Die N\"aherung $\statevec{x}$ sei stetig und st\"uckweise
+absolut stetig auf $[0,T]$. Ist $f$ auf dem betrachteten
+Bereich mit einer vom Quantum unabh\"angigen Konstante $L$
+Lipschitz-stetig, gilt f\"ur
+$\statevec{e}=\statevec{x}-\statevec{y}$ nach Gronwall
+\[
+  \norm{\statevec{e}(t)}
+  \le \mathrm{e}^{Lt}\norm{\statevec{e}(0)}
+    +\int_0^t\mathrm{e}^{L(t-s)}
+      \bigl(L\norm{\statevec{q}(s)-\statevec{x}(s)}
+        +\norm{\statevec{r}(s)}\bigr)\dd s .
+\]
+Setze $\dq=\max_i\dq_i$. Die Bandinvarianz liefert
+$\norm{\statevec{q}-\statevec{x}}=\bigO(\dq)$ bei fester
+Systemdimension. F\"ur den globalen Fehler $\bigO(\dq)$
+gen\"ugen auf diesem festen Intervall zus\"atzlich
+$\norm{\statevec{e}(0)}=\bigO(\dq)$ und
+$\int_0^T\norm{\statevec{r}(s)}\dd s=\bigO(\dq)$.
+Ein lediglich beschr\"ankter Defekt reicht nicht. Bei
+$\tdot y=-y$, $y(0)=0$ und der Testn\"aherung
+$x(t)=t$, $q(t)=\dq\lfloor t/\dq\rfloor$ ist auf $[0,1]$
+zwar $\abs{x-q}<\dq$ und $r=1+q\le 2$, trotzdem
+betr\"agt der Endfehler $1$ f\"ur jedes Quantum. Die
+Testn\"aherung ist ein Gegenbeispiel zur schw\"acheren
+Annahme, kein QSS-Lauf.
+
+\textbf{Ereignisaufwand.} Das lokale Resultat
+$s_*\propto\dq^{1/p}$ gilt f\"ur das oben hergeleitete
+Segment. Eine entsprechende globale Meldungszahl braucht
+eine eigene Absch\"atzung: Haben alle aufeinanderfolgenden
+eigenen Quantisierungsereignisse je Komponente einen Abstand
+von mindestens $c_i\dq^{1/p}$ mit vom Quantum unabh\"angigem
+$c_i>0$, folgen auf festem Horizont bei fester Dimension
+$\bigO(\dq^{-1/p})$ eigene Meldungen. In gekoppelten
+Systemen muss man insbesondere Aktualisierungen durch
+Nachbarn und etwaige weitere Ereignisse eigens z\"ahlen.
+Aus der Genauigkeitsschranke allein folgt keine Kostenaussage.
 
 \subsection{Konsistenter skalarer Taylor-Neustart, globale Schranke und Verifikation (\texttt{ME08})}
 \label{subsec:II_7_me08_neustart}
@@ -334,7 +411,7 @@ Im sogenannten \emph{Gruppen-QSS} (implementiert in C++20 in \texttt{argesim\_be
 
 \bookfigure[0.86]{../../figures/band2/fig_II_07b_qss_coupled_cells_v11.pdf}{Gekoppeltes QSS-Zellennetz (\bspref{bsp:II_7_hand}, \bspref{bsp:II_7_coupled_qss1_calendar}). \textbf{A:}~\texttt{CQSS1} vs.\ \texttt{BQSS1} auf $\tdot{y}=-y$. \textbf{B:}~Externe Umplanung einer bereits vorgemerkten Quantenprognose. \textbf{C:}~Gekoppelter 2-Zustands-Kalender mit Versionierung und Lazy Cancellation.}{fig:II_07b_coupled_v11}
 
-\bookfigure[0.90]{../../figures/band2/fig_II_07_qss_order_hysteresis.pdf}{Verhalten der expliziten QSS-Ordnungen und Notwendigkeit der Hysterese. \textbf{A:}~Integration des skalaren Abklingmodells $\tdot{y}=-y$, $y(0)=1$ auf $[0, 3\,\unit{s}]$ mit $\dq = 0{,}08$: Die Zahl akzeptierter Ereignisse sinkt von $12$ (\texttt{QSS1}, $13$~RHS) \"uber $4$ (\texttt{QSS2}, $15$~RHS) und $5$ (\texttt{QSS3}, $45$~RHS) auf $4$ (\texttt{QSS4}, $63$~RHS) bei abnehmendem Maximalfehler. \textbf{B:}~Hysterese-Band $\pm\dq$ ($\dq = 0{,}25$, $a = 4\,\unit{s}^{-1}$): \texttt{QSS1} bleibt mit $8$~akzeptierten Ereignissen beschr\"ankt und schwingt mit Periode $25/24\,\unit{s} \approx 1{,}042\,\unit{s}$ ($\ge 4/a = 1{,}00\,\unit{s}$), w\"ahrend speicherloses \texttt{CQSS1} nach $2$~akzeptierten Ereignissen bis $t = 53/75\,\unit{s} \approx 0{,}707\,\unit{s}$ am Nulldurchgang $x=0$ in einen Nullzeit-Zyklus l\"auft und kontrolliert abbricht.}{fig:II_07}
+\bookfigure[1.0]{../../figures/band2/fig_II_07_qss_order_hysteresis.pdf}{Verhalten der expliziten QSS-Ordnungen und Notwendigkeit der Hysterese. \textbf{A:}~Integration des skalaren Abklingmodells $\tdot{y}=-y$, $y(0)=1$ auf $[0, 3\,\unit{s}]$ mit $\dq = 0{,}08$: Die Zahl akzeptierter Ereignisse sinkt von $12$ (\texttt{QSS1}, $13$~RHS) \"uber $4$ (\texttt{QSS2}, $15$~RHS) und $5$ (\texttt{QSS3}, $45$~RHS) auf $4$ (\texttt{QSS4}, $63$~RHS) bei abnehmendem Maximalfehler. \textbf{B:}~Hysterese-Band $\pm\dq$ ($\dq = 0{,}25$, $a = 4\,\unit{s}^{-1}$): \texttt{QSS1} bleibt mit $8$~akzeptierten Ereignissen beschr\"ankt und schwingt mit Periode $25/24\,\unit{s} \approx 1{,}042\,\unit{s}$ ($\ge 4/a = 1{,}00\,\unit{s}$), w\"ahrend speicherloses \texttt{CQSS1} nach $2$~akzeptierten Ereignissen bis $t = 53/75\,\unit{s} \approx 0{,}707\,\unit{s}$ am Nulldurchgang $x=0$ in einen Nullzeit-Zyklus l\"auft und kontrolliert abbricht. Je nach Ordnung z\"ahlt der gezeichnete Lauf 12, 4, 5 und 4 Ereignisse. Zwischen zweiter und dritter Ordnung steigt der Z\"ahler.}{fig:II_07}
 
 \FloatBarrier
 % =============================================================================
@@ -407,12 +484,13 @@ Da alle Eintr\"age f\"ur $t \ge 0$ nichtnegativ sind und beide Zeilensummen exak
 \label{alg:II_7_qss}
 \textbf{Eingabe:} Autonome RHS $\statevec{f}(\statevec{q})$, Startwert $\statevec{y}_0$, Quanten $\dq_i$, Ordnung $p \in \{1..4\}$, Abh\"angigkeitsgraph $\mathcal{D}(i)$.
 \begin{enumerate}
-  \item \textbf{Bootstrap:} Setze $t \leftarrow \tzero$, $x_i[0] \leftarrow y_{0,i}$, bestimme anf\"angliche Taylor-Polynome $\xpoly{i}, \qpoly{i}$ (\glref{eq:II_7_state_taylor}), setze $\mathrm{ver}_i \leftarrow 0$ und plane f\"ur alle $i$ die fr\"uheste positive Wurzel von \glref{eq:II_7_root_eq} in den Ereigniskalender.
-  \item \textbf{N\"achsten Beutel w\"ahlen:} Entnimm den fr\"uhesten g\"ultigen Zeitpunkt $t_*$ (\"uberspringe Eintr\"age mit $\mathrm{ver} \neq \mathrm{ver}_i$) und sammle alle gleichzeitig f\"alligen Indizes $I = \{i : t_i = t_* \land \mathrm{ver} = \mathrm{ver}_i\}$. Falls $t_* \ge \tend$, werte alle $\xpoly{i}$ bei $\tend - t$ aus und beende.
-  \item \textbf{Phase 1 (Fortschreiben \& Ausgaben):} F\"ur alle beeinflussten Indizes $J = I \cup \bigcup_{i \in I}\mathcal{D}(i)$ verschiebe $\xpoly{j}, \qpoly{j}$ per \glref{eq:II_7_shift} um $t_* - t$. Setze $t \leftarrow t_*$ und f\"ur jedes $i \in I$ aktualisiere $\qpoly{i} \leftarrow \xpoly{i}[0:p-1]$ (bei relativen Quanten passe $\dq_i$ nach \glref{eq:II_7_rel_quantum} an).
+  \item \textbf{Bootstrap:} Setze $t \leftarrow \tzero$ und f\"ur jede Komponente den Segmentursprung $\tau_i\leftarrow \tzero$, $x_i[0] \leftarrow y_{0,i}$, bestimme anf\"angliche Taylor-Polynome $\xpoly{i}, \qpoly{i}$ (\glref{eq:II_7_state_taylor}), setze $\mathrm{ver}_i \leftarrow 0$ und plane f\"ur alle $i$ die fr\"uheste positive Wurzel von \glref{eq:II_7_root_eq} in den Ereigniskalender.
+  \item \textbf{N\"achsten Beutel w\"ahlen:} Entnimm den fr\"uhesten g\"ultigen Zeitpunkt $t_*$ (\"uberspringe Eintr\"age mit $\mathrm{ver} \neq \mathrm{ver}_i$) und sammle alle gleichzeitig f\"alligen Indizes $I = \{i : t_i = t_* \land \mathrm{ver} = \mathrm{ver}_i\}$. Ist der Kalender leer oder $t_* \ge \tend$, werte jedes $\xpoly{i}$ bei $\tend - \tau_i$ aus und beende.
+  \item \textbf{Phase 1 (Fortschreiben \& Ausgaben):} F\"ur alle beeinflussten Indizes $J = I \cup \bigcup_{i \in I}\mathcal{D}(i)$ verschiebe $\xpoly{j}, \qpoly{j}$ per \glref{eq:II_7_shift} um $t_*-\tau_j$ und setze $\tau_j\leftarrow t_*$. Lies ben\"otigte Nachbarwerte ebenfalls relativ zu deren eigenem Ursprung. Setze $t \leftarrow t_*$ und f\"ur jedes $i \in I$ aktualisiere $\qpoly{i} \leftarrow \xpoly{i}[0:p-1]$ (bei relativen Quanten passe $\dq_i$ nach \glref{eq:II_7_rel_quantum} an).
   \item \textbf{Phase 2 (Neuplanung):} Berechne die neuen lokalen Taylor-Koeffizienten der rechten Seite f\"ur alle $j \in J$, aktualisiere $\xpoly{j}$, erh\"ohe $\mathrm{ver}_j \leftarrow \mathrm{ver}_j + 1$ und trage die neue Wurzel von \glref{eq:II_7_root_eq} (falls $<\infty$) mit $\mathrm{ver}_j$ ein. Gehe zu Schritt~2.
 \end{enumerate}
 \end{algorithmus}
+Warum hat jede Komponente eine eigene Uhr? F\"ur $\dot x_1=1$, $\dot x_2=2$, $x(0)=(0,0)$ und $\Delta Q=1$ meldet die zweite Komponente erstmals bei $t=0{,}5$. Die erste hat dort keine \"Anderung erfahren. Bei $T=0{,}75$ erh\"alt man $x_1=0+1\cdot0{,}75=0{,}75$ und $x_2=1+2(0{,}75-0{,}5)=1{,}5$. Der letzte globale Ereigniszeitpunkt w\"are f\"ur die erste Komponente der falsche Ursprung.
 
 Das folgende Python-Listing demonstriert die Referenzimplementierungen \texttt{qss1} bis \texttt{qss4} sowie die relative Quantisierung aus \texttt{argesim\_benchmarks.solvers} sowohl am normierten skalaren Abklingmodell als auch an einem gekoppelten Abkling- und Oszillatorproblem.
 
@@ -472,7 +550,7 @@ Die reproduzierbaren Verifikationsexperimente aus \texttt{\mbox{labs}/\allowbrea
 \end{center}
 Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\_benchmarks.solvers} (tangentiale Nachf\"uhrung $\qpoly{}=\xpoly{}[0:p]$ in \texttt{\mbox{advanced\_qss.py}}; die didaktische analytische Taylor-Variante \texttt{\mbox{scalar\_order}} in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{qss\_devs.py}} setzt dagegen am Ereignis auf $-x(t)$ zur\"uck und liefert $\scinum{2{,}992}{-4}$ bzw.\ $\scinum{2{,}941}{-4}$).
 
-\textbf{2. Gekoppelte 1D-W\"armeleitung (M3-Studie, $N_{\mathrm{int}} = 20$ Innenknoten, $\tend = 0{,}25\,\unit{s}$, $\alpha = 1$):}
+\textbf{2. Gekoppelte 1D-W\"armeleitung (M3-Studie, $N_{\mathrm{int}} = 20$ Innenknoten, $\tend = 0{,}25\,\unit{s}$, $\alpha=0{,}05$, $\Delta Q=10^{-3}$, RK45 mit $\rtol=10^{-4}$ und $\atol=10^{-6}$):}
 \begin{center}
 {\footnotesize\setlength{\tabcolsep}{3pt}%
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
@@ -570,7 +648,7 @@ Selbst bei feinstem Quantum $\dq_{\mathrm{fac}} = 0{,}0002$ ben\"otigt \texttt{q
   \item \textbf{Verzicht auf Hysterese:} Speicherlose Quantisierung ohne Hystereseband f\"uhrt auf anziehenden Schwellen sofort zu Nullzeit-Zeno-Zyklen (\satzref{satz:II_7_hysterese_4a}).
   \item \textbf{Vergessene Polynom-Verschiebung:} Nach einer externen Nachricht muss nicht nur $x_j$ integriert, sondern auch jedes betroffene Taylor-Polynom per \glref{eq:II_7_shift} in das neue Zeitkoordinatensystem verschoben werden.
   \item \textbf{Dichte Python-Referenz vs.\ sp\"arliche Produktionsengine:} Die Referenzimplementierung in \texttt{argesim\_benchmarks/solvers/} wertet $\statevec{f}$ nach jedem Ereignis vollst\"andig aus ($\Theta(d)$ pro Ereignis), um maximale Pr\"ufbarkeit zu wahren. Produktive C++- bzw.\ Julia-Engines (\texttt{CIFASIS} \cite{fernandez2014standalone}, \texttt{QuantizedSystemSolver.jl} \cite{elbellili2025qssjl}) nutzen dagegen sp\"arliche Inzidenzgraphen, um pro Meldung in $\bigO(\text{Grad})$ statt $\bigO(d)$ zu skalieren.
-  \item \textbf{Steifigkeit durch schnelle R\"uckkopplung:} Gem\"a{\ss} \glref{eq:II_7_4a_period} schwingt \texttt{QSS1} bei gro{\ss}er Eigenrate $a$ mit Periode $4/a$; bei $a = 10^4\,\unit{s}^{-1}$ fallen $2500$ Meldungen pro Sekunde an, obwohl die physikalische Bahn l\"angst im Gleichgewicht ruht. Dieses Versagen expliziter QSS-Verfahren ist der Ausgangspunkt f\"ur \kapref{ch:II_8}.
+  \item \textbf{Steife R\"uckkopplung.} Liegt das Gleichgewicht genau zwischen zwei Quantisierungswerten, dauert eine volle Periode $4/a$. Bei $a=10^4\,\unit{s}^{-1}$ sind das $2500$ Zyklen und $5000$ Meldungen pro Sekunde. F\"ur einen relativen Abstand $0<r<1$ ergeben die beiden Verweilzeiten zusammen $T=1/[ar(1-r)]$. Trifft der Quantisierer das Gleichgewicht genau, kann die Oszillation ausbleiben.
 \end{enumerate}
 \end{fehlerquelle}
 
@@ -592,7 +670,7 @@ In diesem Kapitel haben wir explizite Quantized State Systems von \texttt{QSS1} 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.7]
 
 \needspace{12\baselineskip}
-\begin{aufgabe}[Basis]{Asynchrone \texttt{QSS1}-Termine und lokale Zeitspannen}
+\begin{aufgabe}[\"Ubung]{Asynchrone \texttt{QSS1}-Termine und lokale Zeitspannen}
 \label{ex:II_7_1}
 Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(0) = 2$ (dimensionslos) und festem Quantum $\dq = 0{,}5$.
 \begin{enumerate}[label=\alph*)]
@@ -602,7 +680,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \loesungsverweis[II]{sol:II_7_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Externe St\"orung und \texttt{QSS2}-Terminbestimmung}
+\begin{aufgabe}[\"Ubung]{Externe St\"orung und \texttt{QSS2}-Terminbestimmung}
 \label{ex:II_7_2}
 \begin{enumerate}[label=\alph*)]
   \item Eine \texttt{QSS1}-Komponente startet bei $x(0) = q(0) = 0$ mit Steigung $+1\,\unit{s}^{-1}$ und $\dq = 1/4$. Bei $t = 1/8\,\unit{s}$ springt ihre Steigung durch einen externen Eingang auf $-1\,\unit{s}^{-1}$. Wann durchquert $x$ die Null, wann erfolgt die erste interne Ausgabe und wann die zweite?
@@ -611,7 +689,7 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \loesungsverweis[II]{sol:II_7_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Gekoppelter Matrix-Fehlerschranken-Nachweis und Ausl\"oschung}
+\begin{aufgabe}[\"Ubung]{Gekoppelter Matrix-Fehlerschranken-Nachweis und Ausl\"oschung}
 \label{ex:II_7_3}
 \begin{enumerate}[label=\alph*)]
   \item Gegeben sei $\tdot{\statevec{y}} = \mat{A}\statevec{y}$ mit $\mat{A} = \begin{pmatrix}-2 & 1\\ 0 & -3\end{pmatrix}$ und $\dq = 0{,}04$. Berechnen Sie $\normt{\mat{A}}{\infty}$, bestimmen Sie $\mathrm{e}^{\mat{A}t}$ explizit, weisen Sie $M = 2$ und $\gamma = 2$ in der ungewichteten Maximumsnorm nach (und erl\"autern Sie, warum $M = 1$ bei $\gamma = 2$ dort nicht gilt) und berechnen Sie die asymptotische Fehlerschranke aus \satzref{satz:II_7_global_error} f\"ur $\statevec{e}(t) = \statevec{x}(t) - \statevec{y}(t)$ (bei $\statevec{e}(0) = \zero$) sowie f\"ur $\statevec{q}(t) - \statevec{y}(t)$.
@@ -620,11 +698,11 @@ Ein autonomer Speicher erf\"ullt $\tdot{x} = -2\,x/(1\,\unit{s})$ mit $x(0) = q(
 \loesungsverweis[II]{sol:II_7_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Hysterese-Periode und Sturm-Zertifikat bei gekoppelter Tangente}
+\begin{aufgabe}[Vertiefung]{Hysterese-Periode und Sturm-Zertifikat bei gekoppelter Tangente}
 \label{ex:II_7_4}
 \begin{enumerate}[label=\alph*)]
-  \item Ein nichtlineares System habe nahe dem Ruhezustand die Linearisierung $\tdot{x} = -500\,q$. Wie viele \texttt{QSS1}-Meldungen erzeugt die k\"unstliche Hysterese-Oszillation pro Sekunde gem\"a{\ss} \satzref{satz:II_7_hysterese_4a}, unabh\"angig davon, ob $\dq = 10^{-2}$ oder $\dq = 10^{-6}$ gew\"ahlt wird?
-  \item Betrachten Sie das Differenzpolynom $p(s) = 1000 s^3 - 1100 s^2 + 320 s - 28$ aus \abschnref{sec:II_7_wurzeln}. Faktorisieren Sie $p(s)$ exakt, weisen Sie die Ber\"uhrungsstelle $s = 1/5$ und die einfache Nullstelle $s = 7/10$ nach und begr\"unden Sie, warum eine St\"orung des konstanten Terms um $+10^{-14}$ den ersten Meldetermin sprunghaft um $0{,}5\,\unit{s}$ verschieben kann.
+  \item Ein nichtlineares System habe nahe dem Ruhezustand die Linearisierung $\tdot{x} = -500\,q$. Das Gleichgewicht liege mittig zwischen den beiden Quantisierungswerten. Wie viele \texttt{QSS1}-Meldungen erzeugt die k\"unstliche Hysterese-Oszillation pro Sekunde gem\"a{\ss} \satzref{satz:II_7_hysterese_4a}, unabh\"angig davon, ob $\dq = 10^{-2}$ oder $\dq = 10^{-6}$ gew\"ahlt wird?
+  \item Betrachten Sie das Differenzpolynom $p(s) = 1000 s^3 - 1100 s^2 + 320 s - 28$ aus \abschnref{sec:II_7_wurzeln}. Faktorisieren Sie $p(s)$ exakt, weisen Sie die Ber\"uhrungsstelle $s = 1/5$ und die einfache Nullstelle $s = 7/10$ nach und begr\"unden Sie, warum eine St\"orung des konstanten Terms um $-10^{-14}$ den ersten Meldetermin sprunghaft um $0{,}5\,\unit{s}$ verschieben kann.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_7_4}
 \end{aufgabe}

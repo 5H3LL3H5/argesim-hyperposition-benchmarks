@@ -8,6 +8,8 @@
 % ------------------------------------------------------------------
 % LEVEL A: Leitfrage und Kapitelueberblick
 % ------------------------------------------------------------------
+\noindent\textbf{Erst verstehen.} Vier Personen sollen einen Stapel Karten sortieren. Wenn alle st\"andig dieselbe Liste sperren und aufeinander warten, sind sie nicht viermal schneller. Auch ein numerischer Solver teilt nicht nur Arbeit, sondern Daten, Speicherbandbreite und Synchronisation. Wir messen deshalb Zeit und Rechenaufwand getrennt.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 \textbf{Warum macht mehr Parallelit\"at einen numerischen Solver manchmal langsamer --- und weshalb schlagen Cache-Lokalit\"at und Datenlayout oft teure Algorithmik?}\\
 Wer vier Worker-Prozesse oder vier Threads startet, erwartet im Idealfall eine Beschleunigung um den Faktor vier. Reale Messungen in diesem Projekt zeigen jedoch das Gegenteil: Bei feink\"ornigen Python-Threads bricht der Speedup durch den GIL auf $S_2 = 0{,}0603$ (CP1) bzw.\ $S_2 = 0{,}542$ und $S_4 = 0{,}681$ (CP2) ein, w\"ahrend im Prozess-Modus $S_2 = 1{,}188$ ($2$ physische Kerne) beim \"Ubergang auf $4$ SMT-Threads bei steigender Karp-Flatt-Fraktion ($\karpflatt = 0{,}736$) kaum noch auf $S_4 = 1{,}246$ w\"achst. Auf gr\"o{\ss}eren Serverknoten bricht OpenMP-LBM auf einem Xeon-System mit $4$ Threads auf $S_4 = 0{,}396$ ein, und auf einem EPYC-System st\"urzt der Median-Speedup unter gezielter Fremdlast auf CPU~3 von $2{,}542$ auf $0{,}633$ ab; gleichzeitig l\"auft MPI-Zeilenzerlegung ($S_8 = 1{,}343$) trotz identischer Nachrichtenanzahl fast doppelt so schnell wie Spaltenzerlegung ($S_8 = 0{,}774$). Dieses Kapitel legt die speicher- und skalierungstheoretischen Gesetze dahinter offen --- und verbindet sie mit systematischer Verifikation numerischer Software.
@@ -75,7 +77,7 @@ F\"ur einen D2Q9-BGK-Schritt mit Double-Buffering werden pro Gitterpunkt $9$ Pop
 \begin{equation}
   \mlups = \frac{N_x \cdot N_y \cdot N_{\mathrm{steps}}}{10^6 \cdot T_{\mathrm{wall}}},
   \qquad
-  \text{Obergrenze: } \mlups_{\max} = \frac{B_{\mathrm{mem}}}{144\text{ bzw.\ }216\,\mathrm{Byte}}.
+  \text{Obergrenze: } \mlups_{\max} = \frac{B_{\mathrm{mem}}\,[\mathrm{Byte/s}]}{10^6 b},\quad b=144\text{ oder }216\,\mathrm{Byte/Update}.
   \label{eq:II_12_mlups}
 \end{equation}}%
 Bei $B_{\mathrm{mem}} = 30\,\mathrm{GB/s}$ liegen theoretisch h\"ochstens $\frac{30\cdot 10^9}{216 \cdot 10^6} \approx 139\,\mathrm{MLUPS}$ pro Speicherkanal vor --- mehr Kerne auf demselben Speicherbus k\"onnen diese physikalische Grenze niemals \"uberschreiten.
@@ -137,13 +139,13 @@ Setzt man $S(p) = p \cdot E(p)$, wird der Z\"ahler zu $(1/(pE) - 1/p) = (1/E - 1
 
 \textbf{Diagnosekraft von $\karpflatt(p)$:}
 \begin{itemize}
-  \item Bleibt $\karpflatt(p)$ mit wachsendem $p$ nahezu \emph{konstant}, begrenzt ein echter serieller Programmteil (Amdahl) den Speedup.
-  \item Steigt $\karpflatt(p)$ monoton mit $p$, dominiert wachsender \emph{Parallelisierungs-Overhead} (Locks, Barrieren, Kommunikation, Bandbreiten-S\"attigung, SMT-Konkurrenz).
+  \item Ein nahezu konstanter Wert ist mit einem festen seriellen Programmanteil vereinbar. Auch Kommunikationskosten mit passender Skalierung k\"onnen dieselbe Kurve erzeugen.
+  \item Steigt $\karpflatt(p)$, beschreibt ein einziger konstanter Amdahl-Anteil die Zeiten nicht. Erst Messungen etwa von Wartezeit an Barrieren, Speicherbandbreite oder Kernbelegung k\"onnen die Ursachen unterscheiden.
   \item Gilt im Strong-Scaling $\karpflatt(p) > 1$ (\"aquivalent zu $\Speedup(p) < 1$; im Weak-Scaling bezieht sich die Definition auf den skalierten Speedup $p E_{\mathrm{weak}}(p)$), liegt ein negativer Speedup (Verlangsamung) vor: Jeder eingesetzte Worker richtet netto Schaden an.
 \end{itemize}
 
 \subsection{Python-GIL, Prozesse, Threads und physische Kerne vs.\ SMT}
-In CPython sch\"utzt der \emph{Global Interpreter Lock} (GIL) Referenzz\"ahler und Objekte: Zu jedem Zeitpunkt f\"uhrt h\"ochstens ein Thread Python-Bytecode aus. CPU-gebundene Simulationen in reinem Python zeigen mit \texttt{ThreadPoolExecutor} daher bestenfalls $S \approx 1$ und bei h\"aufigem Lock-Wechsel massive Verlangsamung ($S \ll 1$). \texttt{ProcessPoolExecutor} umgeht den GIL durch separate Adressr\"aume, zahlt daf\"ur aber Serialisierungs- (\texttt{pickle}) und IPC-Kosten --- erst wenn pro Task hinreichend viel Arbeit anf\"allt ($\Tamort$-Kriterium), lohnt sich Multiprocessing.
+In CPython mit aktiviertem GIL sch\"utzt der \emph{Global Interpreter Lock} (GIL) Referenzz\"ahler und Objekte: Zu jedem Zeitpunkt f\"uhrt h\"ochstens ein Thread Python-Bytecode aus. CPU-gebundene Simulationen in reinem Python zeigen mit \texttt{ThreadPoolExecutor} daher bestenfalls $S \approx 1$ und bei h\"aufigem Lock-Wechsel massive Verlangsamung ($S \ll 1$). \texttt{ProcessPoolExecutor} umgeht den GIL durch separate Adressr\"aume, zahlt daf\"ur aber Serialisierungs- (\texttt{pickle}) und IPC-Kosten --- erst wenn pro Task hinreichend viel Arbeit anf\"allt ($\Tamort$-Kriterium), lohnt sich Multiprocessing.
 
 Unabh\"angig von der Programmiersprache unterscheidet die Hardware zwischen \emph{physischen Kernen} (eigenst\"andige ALU/FPU/L1/L2) und \emph{logischen SMT-Threads} (zwei Hardware-Kontexte teilen sich dieselben Pipelines und L1/L2-Caches). Bei numerischen Simulationen mit hoher Cache- und Gleitkomma-Auslastung f\"uhrt das Belegen der SMT-Partner meist zu Cache-Thrashing und deutlichem Leistungseinbruch gegen\"uber $p \le N_{\mathrm{phys}}$.
 
@@ -156,7 +158,7 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
   \item \textbf{Method of Manufactured Solutions (MMS, \cite{roache2002mms}):} Man w\"ahlt eine glatte Testfunktion $u_{\mathrm{ex}}(\vec{x},t)$, setzt sie analytisch in den Differentialoperator $\mathcal{L}[u]$ ein, erh\"alt den exakten Quellterm $q(\vec{x},t) = \mathcal{L}[u_{\mathrm{ex}}]$ und pr\"uft unter Gitterverfeinerung $h \to h/2$, ob der Fehler $\|u_h - u_{\mathrm{ex}}\|$ exakt mit Ordnung $h^p$ f\"allt.
   \item \textbf{Differentielles Orakel und Invarianztests:} Ein komplexer Solver (z.\,B.\ SoA-LBM oder paralleles Time Warp) wird gegen einen einfachen, nachvollziehbaren Referenzsolver (AoS-LBM oder sequentieller Event-Loop) verglichen: Ereignisketten m\"ussen bis auf Null-Tiebreak bitgleich bzw.\ Zust\"ande bis $\le 10^{-12}$ identisch sein.
   \item \textbf{Physikalische Erhaltungsgesetze (Property-Based Testing):} Gesamtmasse $\sum \rho$, Gesamtenergie, Symmetrie einer symmetrischen Kavit\"at sowie Nichtnegativit\"at von Konzentrationen oder Dichten werden automatisiert als Invarianten \"uberwacht.
-  \item \textbf{Sauberes Benchmark-Protokoll:} Pinnen der Thread-Zahl bei Prozess-Skalierung (gegen ungewolltes Oversubscribing dienen \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1} und \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1}), Warmup vor der Messung, Median und Interquartilsabstand aus mehreren Wiederholungen sowie explizite Angabe von $N_{\mathrm{phys}}$, $N_{\mathrm{log}}$, Taktfixierung und Compilerflags.
+  \item \textbf{Sauberes Benchmark-Protokoll:} Begrenzen der Threadzahl bei Prozess-Skalierung (gegen ungewolltes Oversubscribing dienen \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1} und \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1}), Warmup vor der Messung, Median und Interquartilsabstand aus mehreren Wiederholungen sowie explizite Angabe von $N_{\mathrm{phys}}$, $N_{\mathrm{log}}$, Taktfixierung und Compilerflags.
 \end{enumerate}
 
 \begin{figure}[!htbp]
@@ -168,7 +170,7 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.92\linewidth]{../../figures/band2/fig_II_12_hpc_scaling_aos_soa.pdf}
+  \includegraphics[width=1.0\linewidth]{../../figures/band2/fig_II_12_hpc_scaling_aos_soa.pdf}
   \caption{Vergleich von Strong- und Weak-Scaling (Prozesse vs.\ Threads, physische Kerne vs.\ SMT), Karp-Flatt-Faktor $\karpflatt$ sowie AoS- gegen SoA-Durchsatz (MLUPS) der M3-Hardware-Studie.}
   \label{fig:II_12}
 \end{figure}
@@ -183,51 +185,41 @@ Nach Oberkampf und Roy~\cite{oberkampf2010verification} unterscheidet man \textb
 
 \begin{algorithmus}[Skalierungsmetriken aus Laufzeitmessungen (Vertrags-API)]
 \label{alg:II_12_scaling_metrics}
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, style=argesimcodewrap]
-def compute_scaling_metrics(
-    serial_seconds: float,
-    parallel_seconds: float,
-    workers: int,
-    *,
-    scaling_type: str = "strong",
-    topology: HostTopology | None = None,
-) -> ScalingMetrics:
-    worker_count = _positive_integer(workers, name="workers")
-    if scaling_type not in {"strong", "weak"}:
-        raise ValueError("scaling_type must be 'strong' or 'weak'")
-    t1, tp = float(serial_seconds), float(parallel_seconds)
-    if not math.isfinite(t1) or t1 < 0.0 or not math.isfinite(tp) or tp < 0.0:
-        raise ValueError("Laufzeiten muessen endlich und >= 0 sein")
-    worker_mode = classify_worker_mode(worker_count, topology)
-    if tp == 0.0:
-        speedup, efficiency = math.inf, math.inf
-    elif scaling_type == "strong":
-        speedup = t1 / tp
-        efficiency = speedup / worker_count
-    else:
-        # Weak scaling: E(p) = T(1)/T(p), skaliertes S(p) = p * E(p).
-        efficiency = t1 / tp
-        speedup = worker_count * efficiency
-    if worker_count == 1 or t1 == 0.0 or not math.isfinite(speedup) or speedup == 0.0:
-        karp_flatt_fe = None
-    elif scaling_type == "strong":
-        karp_flatt_fe = (worker_count * tp - t1) / ((worker_count - 1) * t1)
-    else:
-        karp_flatt_fe = (tp / t1 - 1.0) / (worker_count - 1)
-    negative_speedup = bool(
-        worker_count > 1 and (tp > worker_count * t1 if scaling_type == "weak" else tp > t1)
-    )
-    return ScalingMetrics(
-        workers=worker_count, worker_mode=worker_mode, scaling_type=scaling_type,
-        serial_seconds=t1, parallel_seconds=tp, speedup=speedup,
-        efficiency=efficiency, karp_flatt_fe=karp_flatt_fe,
-        negative_speedup=negative_speedup,
-    )
-\end{lstlisting}
+\textbf{Eingabe:} Referenzzeit $T_1$, Parallelzeit $T_p$, Workerzahl $p$, Skalierungsart und Hardwaretopologie.\\
+\textbf{Ausgabe:} Speedup $S$, Effizienz $E$, Karp-Flatt-Kennzahl $f_e$, Kennzeichen f\"ur Verlangsamung und Hardware-Regime.
+\begin{enumerate}
+\item Verlange eine positive ganzzahlige Workerzahl und endliche,
+nichtnegative Zeiten. Verlange Strong- oder Weak-Scaling.
+Ordne $p$ anhand der Topologie dem Hardware-Regime zu.
+\item Falls $T_p=0$: Die API gibt $S=E=\infty$ als Sonderwert
+zur\"uck. Eine nicht aufgel\"oste Messdauer ist kein
+physikalischer Beschleunigungsnachweis.
+\item Sonst berechne
+\[
+  (S,E)\gets
+  \begin{cases}
+  (T_1/T_p,\ T_1/(pT_p)), & \text{Strong},\\
+  (pT_1/T_p,\ T_1/T_p), & \text{Weak}.
+  \end{cases}
+\]
+\item Falls $p=1$, $T_1=0$ oder $S$ nicht endlich bzw. null ist,
+markiere $f_e$ als nicht definiert. Sonst setze
+\[
+ f_e\gets
+ \begin{cases}
+ (pT_p-T_1)/((p-1)T_1), & \text{Strong},\\
+ (T_p/T_1-1)/(p-1), & \text{Weak}.
+ \end{cases}
+\]
+\item Markiere Verlangsamung genau dann, wenn $p>1$ und
+$T_p>T_1$ (Strong) bzw. $T_p>pT_1$ (Weak).
+\item Gib Kennzahlen, Eingabezeiten, Skalierungsart und
+Hardware-Regime zur\"uck.
+\end{enumerate}
 \end{algorithmus}
 
 \noindent
-Die Vertragsdatenklasse \mbox{\texttt{HostTopology}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak parallel.py} stellt die Attribute \texttt{physical\_cores} und \texttt{logical\_cpus} bereit; \texttt{classify\_worker\_mode(worker\_count, topology)} unterscheidet anhand dieser Kerngrenzen zwischen physischen Kernen, SMT-Auslastung und SMT-\"Uberbelegung. Die Klasse \mbox{\texttt{ScalingMetrics}} b\"undelt die neun zur\"uckgegebenen Felder (\texttt{workers}, \texttt{worker\_mode}, \texttt{scaling\_type}, \mbox{\texttt{serial\_seconds}}, \texttt{parallel\_seconds}, \texttt{speedup}, \texttt{efficiency}, \texttt{karp\_flatt\_fe}, \texttt{negative\_speedup}).
+Die Klasse \texttt{HostTopology} enth\"alt physische Kerne und logische CPUs. \texttt{classify\_worker\_mode} liefert f\"ur einen Worker \texttt{serial}, bis zur Zahl der physischen Kerne \texttt{physical\_cores} und dar\"uber \texttt{smt}. Zu viele Worker erkennt man mit einer separaten Pr\"ufung $p>N_{\rm log}$. Bei zwei Kernen und vier logischen CPUs erhalten also sowohl vier als auch f\"unf Worker das API-Label \texttt{smt}. Erst im zweiten Fall \"uberschreitet die Zahl der Worker die der logischen CPUs. Tats\"achliche Kernbindung muss man am Betriebssystem pr\"ufen.
 
 \FloatBarrier
 \needspace{14\baselineskip}
@@ -387,8 +379,8 @@ MPI D2Q9 ($257^2$, $350\text{k}$) & $2$ & $28{,}46$ & $1{,}74$ & $86{,}8\,\%$ & 
 MPI D2Q9 ($257^2$, $350\text{k}$) & $4$ & $22{,}00$ & $2{,}25$ & $56{,}1\,\%$ & $\karpflatt = 26{,}05\,\%$ & Geringere Skalierung \\
 MPI D2Q9 ($257^2$, $350\text{k}$) & $8$ & $19{,}35$ & $2{,}55$ & $31{,}9\,\%$ & $1195\,\mathrm{MLUPS}$, $17{,}19\,\mathrm{GB}$ Halo, $6140\,\mathrm{pops/step}$ & $\karpflatt = 30{,}48\,\%$, Bandbreiten- \& Sync-Grenze \\
 \midrule
-MPI Zeilenstreifen ($1024\text{ St.}$) & $8$ & --- & $1{,}343$ & $16{,}8\,\%$ & $10\,766\,\mathrm{pops/step}$, $14$ Paare & Zusammenh\"angende MPI-Puffer \\
-MPI Spaltenstreifen ($1024\text{ St.}$) & $8$ & --- & $0{,}774$ & $9{,}7\,\%$ & $10\,766\,\mathrm{pops/step}$, $14$ Paare & Strided Packen im Cache \\
+MPI Zeilenstreifen ($1024\text{ St.}$) & $8$ & --- & $1{,}343$ & $16{,}8\,\%$ & $10\,766\,\mathrm{pops/step}$, $7$ Rangpaare & Zusammenh\"angende MPI-Puffer \\
+MPI Spaltenstreifen ($1024\text{ St.}$) & $8$ & --- & $0{,}774$ & $9{,}7\,\%$ & $10\,766\,\mathrm{pops/step}$, $7$ Rangpaare & Strided Packen im Cache \\
 \midrule
 OpenMP Xeon ($p=1 \to 4$) & $4$ & $296{,}3 \to 748{,}5$ & $0{,}396$ & $9{,}9\,\%$ & $4{,}49\times$ CPU-Zeit ($1{,}69\,\mathrm{CPU\text{-}s/s}$) & Barriere-/Fremdlast-Verdacht \\
 OpenMP EPYC (voll, $p=1 \to 4$) & $4$ & $58{,}71 \to 23{,}35$ & $2{,}515$ & $62{,}9\,\%$ & Affinit\"at: $2{,}72$ vs.\ $1{,}48$ & Hohe Bandbreite + Pinning \\
@@ -398,7 +390,7 @@ OpenMP EPYC (CPU-3-Last) & $4$ & $0{,}270 \to 1{,}111$ & $2{,}542 \to 0{,}633$ &
 \end{table}
 \FloatBarrier
 
-Der Vergleich \emph{Zeilenstreifen gegen Spaltenstreifen} belegt eindrucksvoll das Prinzip aus \abschnref{sec:II_12_speicher}: Beide Zerlegungen senden exakt gleich viele Populationen pro Schritt ($10\,766$) zwischen exakt gleich vielen Nachbarn ($14$ Paare; im $2\times 4$-Vollversuch sind es $6140\,\mathrm{pops/step}$ zwischen $32$ Paaren, und in einer fr\"uheren Partitionsreihe erreichten Kacheln $S_8 = 1{,}06$ bzw.\ $1{,}13$). Doch beim Zeilenstreifen liegt der Halo als geschlossener Speicherblock hintereinander, w\"ahrend der Spaltenstreifen jeden Randpunkt mit Abstand $N_x$ einsammeln muss --- der gemessene Unterschied ist bei identischer Austauschmenge ($10\,766\,\mathrm{pops/step}$, $14$ Paare) mit dem Packaufwand des Datenlayouts vereinbar: Gewinn ($S_8 = 1{,}343$ gegen\"uber $S_8 = 0{,}774$). Auf dem Xeon steigt die CPU-Zeit auf das $4{,}49$-Fache ($S_4 = 0{,}396$); den Mechanismus belegt erst die kontrollierte Gegenprobe auf dem AMD~EPYC: Werden drei konkurrierende Prozesse gezielt auf CPU~$3$ gesetzt, bremst jede OpenMP-Taktbarriere das gesamte Vierer-Team von $0{,}270\,\mathrm{s}$ auf $1{,}111\,\mathrm{s}$ ($S_4$ st\"urzt von $2{,}542$ auf $0{,}633$), w\"ahrend die Affinit\"atsbindung im EPYC-Paarvergleich $S_4 = 2{,}72$ gegen\"uber $1{,}48$ liefert.
+Der Vergleich \emph{Zeilenstreifen gegen Spaltenstreifen} belegt eindrucksvoll das Prinzip aus \abschnref{sec:II_12_speicher}: Beide Zerlegungen senden exakt gleich viele Populationen pro Schritt ($10\,766$) zwischen exakt gleich vielen Nachbarn ( $14$ gerichtete Rangbeziehungen; im $2\times 4$-Vollversuch sind es $6140\,\mathrm{pops/step}$ zwischen $32$ gerichteten Rangbeziehungen, und in einer fr\"uheren Partitionsreihe erreichten Kacheln $S_8 = 1{,}06$ bzw.\ $1{,}13$). Doch beim Zeilenstreifen liegt der Halo als geschlossener Speicherblock hintereinander, w\"ahrend der Spaltenstreifen jeden Randpunkt mit Abstand $N_x$ einsammeln muss --- der gemessene Unterschied ist bei identischer Austauschmenge ($10\,766\,\mathrm{pops/step}$, $14$ gerichtete Rangbeziehungen) mit dem Packaufwand des Datenlayouts vereinbar: Gewinn ($S_8 = 1{,}343$ gegen\"uber $S_8 = 0{,}774$). Auf dem Xeon steigt die CPU-Zeit auf das $4{,}49$-Fache ($S_4 = 0{,}396$); den Mechanismus belegt erst die kontrollierte Gegenprobe auf dem AMD~EPYC: Werden drei konkurrierende Prozesse gezielt auf CPU~$3$ gesetzt, bremst jede OpenMP-Taktbarriere das gesamte Vierer-Team von $0{,}270\,\mathrm{s}$ auf $1{,}111\,\mathrm{s}$ ($S_4$ st\"urzt von $2{,}542$ auf $0{,}633$), w\"ahrend die Affinit\"atsbindung im EPYC-Paarvergleich $S_4 = 2{,}72$ gegen\"uber $1{,}48$ liefert.
 
 {\clubpenalty=10000
 Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Komponentweise QSS3/QSS4 wurden lediglich \"uber kurze $8$-Intervall-Pr\"afixe ($t^* = 0{,}000894$ bzw.\ $0{,}001850$, serielle Fortsetzungen $111{,}29/42{,}88\,\mathrm{s}$ bzw.\ $258{,}34/103{,}17\,\mathrm{s}$) vermessen und d\"urfen nicht auf volle $350\,000$ Schritte extrapoliert werden. Zwar zeigt $p=2$ leichte Cache-Effekte (\"uberlineare $\karpflatt(2) = -1{,}59\,\%$ bzw.\ $-4{,}86\,\%$), doch stagniert QSS4 zwischen $p=4$ und $p=8$ auf einem Plateau ($S_4 = 3{,}750 \to S_8 = 3{,}805$), w\"ahrend das globale Poisson-Teilfeld auf Rang~$0$ die Kommunikationslast von $42{,}86$ auf $50{,}04\,\mathrm{MB}$ (QSS3) bzw.\ $65{,}37$ auf $76{,}38\,\mathrm{MB}$ (QSS4) treibt. Gleichzeitig konzentriert die Deckelbewegung alle $8$ Bandkontakte auf den letzten Zeilenstreifen (QSS3) bzw.\ im Verh\"altnis $4:3:1$ auf die LPs~$4,5,7$ (QSS4), in $32$-Intervall-L\"aufen entstehen $31/96/224$ bzw.\ $0/96/224$ Rollbacks, und ungebundene Container-L\"aufe mit \texttt{--oversubscribe --bind-to none} liefern keine saubere Kernbindung.
@@ -454,14 +446,14 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum erzielt SoA gegen\"uber AoS bei gro{\ss}en, speicherbandbreiten-limitierten Gittern und SIMD-Vektorisierung einen deutlichen Vorteil, w\"ahrend beide Layouts auf einem kleinen L2/L3-residenten $65^2$-Gitter nur um $1{,}8\,\%$ auseinanderliegen?
-  \item Woran erkennt man anhand von $\karpflatt(p)$ im Vergleich zu einem konstanten Amdahl-$f_s$, ob wachsender Parallelisierungs-Overhead (SMT, Locks, Kommunikation) oder ein echter serieller Anteil dominiert?
+  \item Was folgt aus einem steigenden $\karpflatt(p)$? Welche zus\"atzliche Messung w\"urde zwischen Wartezeit auf Speicher und Wartezeit an einer Barriere unterscheiden?
   \item Warum zeigen MPI-Zeilenstreifen ($S_8 = 1{,}343$) und MPI-Spaltenstreifen ($S_8 = 0{,}774$) auf demselben $257^2$-Gitter bei exakt $10\,766$ ausgetauschten Populationen pro Schritt und $14$ Rangpaaren entgegengesetzte Speedups?
   \item Welche vier Verifikationss\"aulen m\"ussen vor jeder Speedup-Interpretation zwingend bestanden sein?
 \end{enumerate}
 
 \vspace{-5pt}
 \subsection*{Zusammenfassung}
-Band~II schlie{\ss}t mit Hardware-Realit\"at, Skalierungsgesetzen und Softwareverifikation. Im Roofline-Modell begrenzt die Speicherbandbreite die D2Q9-Leistung ($\mathrm{MLUPS} \le B_{\mathrm{mem}}/216\,\mathrm{B}$ bei Write-Allocate); Datenlayout (AoS/SoA, Zeilen-/Spaltenstreifen) und Cache-Lokalit\"at wiegen st\"arker als rohe FLOPs. Die Karp-Flatt-Metrik $\karpflatt(p)$ trennt serielle Anteile (Amdahl/Gustafson) von wachsendem Overhead durch Python-GIL ($S_2 = 0{,}0603$, $\karpflatt = 32{,}18$), SMT, OpenMP-Barrieren unter Fremdlast ($S_4 = 2{,}542 \to 0{,}633$) sowie Rank-0-Kommunikation in verteilten QSS-L\"osern.
+Bei Write-Allocate transportiert das D2Q9-Beispiel $216$ Byte je Gitterupdate. Teilt man die Bandbreite in Byte/s durch $216$ und durch eine Million, erh\"alt man die Obergrenze in MLUPS. Wie nahe ein Programm daran kommt, h\"angt von Datenlayout und Zugriffsmuster ab. Laufzeiten und Karp-Flatt-Zahlen beschreiben die Skalierung. Ein Vergleich der gemessenen Speicherbandbreite oder Wartezeiten hilft, ihre Ursachen einzugrenzen.
 
 \vspace{-5pt}
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.12]

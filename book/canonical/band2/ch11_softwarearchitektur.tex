@@ -7,8 +7,10 @@
 \chapter[Softwarearchitektur und Schnittstellen]{Architektur numerischer Simulationssoftware sowie Modell- und Solver-Schnittstellen}
 \label{ch:II_1}
 
+\noindent\textbf{Erst verstehen.} Ein Solver fragt ein Modell zweimal mit denselben Werten ab. Darf die zweite Antwort allein deshalb anders sein, weil die Funktion bereits einmal aufgerufen wurde? In der Regel nicht: Ein Schrittversuch kann verworfen werden. Wir trennen die Beschreibung der Physik von der Verwaltung der Zeit und der Ereignisse.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
-Ein adaptiver Runge--Kutta-Solver verwirft einen Schrittversuch, eine Newton-Iteration ruft die rechte Seite mit gest\"orten Zwischenwerten auf, und ein C++20-Hochleistungskern pr\"uft mehrere Millionen Auswertungen pro Sekunde. \textbf{Warum zerst\"ort jede Vermischung von physikalischen Gleichungen mit verstecktem Solver-Zustand oder dynamischer Speicherallokation sofort die Konvergenzordnung --- und wie trennt eine saubere Architektur (\emph{Separation of Concerns}) Modelle, L\"oser, Ereignisprotokolle und Experimente zuverl\"assig \mbox{voneinander}?}
+Ein adaptiver Solver kann einen Schritt verwerfen und dieselbe rechte Seite erneut auswerten. Liefert ein Aufruf bei gleichem $(t,\statevec{y})$ wegen eines internen Z\"ahlers einen anderen Wert, integriert der Solver auf dem zweiten Versuch eine andere Gleichung. Ein frisch angelegter Puffer kann dagegen exakt denselben Zahlenwert liefern. Seine Allokation kostet Zeit und macht die Laufzeit schwerer vorhersagbar. Damit ergeben sich zwei getrennt pr\"ufbare Fragen. Rechnet das Modell bei gleichen Eingaben gleich? Wie viel Arbeit kostet ein Aufruf?
 \end{leitfrage}
 
 \noindent
@@ -126,7 +128,7 @@ Auch die R\"uckkopplung zwischen Integrator und Ereignisdetektor folgt einem str
 \label{sec:II_1_geometrie}
 % =============================================================================
 
-\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Abnahme-Pipeline. \textbf{A:}~Reine RHS ohne versteckte Zust\"ande gegen\"uber zustandsbehaftetem Vertragsbruch. \textbf{B:}~F\"unfstufige Benchmark-Abnahme zwischen Modell, Solver-Kern und reproduzierbarem Ergebnis-Protokoll.}{fig:II_01_contract_v11}
+\bookfigure{../../figures/band2/fig_II_01_model_solver_value_contract_v11.pdf}{Zustandsloser Wertsemantik-Vertrag (\glref{eq:II_1_stateless}) und Abnahme-Pipeline. \textbf{A:}~Reine RHS ohne versteckte Zust\"ande gegen\"uber zustandsbehaftetem Vertragsbruch. \textbf{B:}~F\"unfstufige Benchmark-Abnahme zwischen Modell, Solver-Kern und reproduzierbarem Ergebnis-Protokoll. F\"ur gleiche Eingaben muss die rechte Seite dasselbe Ergebnis liefern. Ein Cache bereits berechneter Werte ist damit vereinbar, sofern er das Ergebnis nicht beeinflusst.}{fig:II_01_contract_v11}
 
 Die Abh\"angigkeitsrichtung der Schichten in \abbref{fig:II_01}A verl\"auft strikt abw\"arts zum zustandslosen Solver-Kern bzw.\ in die Experimentprotokollierung, ohne dass der Solver globale Modellzust\"ande ber\"uhrt. Teilbild~B demonstriert quantitativ am harmonischen Oszillator ($y_1(0)=1$, $y_2(0)=0$, $\tend = 10\unit{s}$), was passiert, wenn eine fehlerhafte RHS einen internen Z\"ahler $n$ mitf\"uhrt und einen kleinen Driftterm $-0{,}0025\,n\,y_2$ addiert:
 \begin{itemize}
@@ -331,7 +333,7 @@ void check_const_invariance_and_zero_alloc(
 \label{sec:II_1_experiment}
 % =============================================================================
 
-Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als auch des kompilierten C++20-Kernels (\texttt{g++ -std=c++20 -O2 -Wall -Wextra -Werror}) liefert die in \tabref{tab:II_1_experiment} dokumentierten Messwerte. Der dokumentierte Lauf erreicht rund $352$ Millionen Van-der-Pol-Auswertungen pro Sekunde ($2{,}84\unit{ms}$ f\"ur $10^6$ Aufrufe) bei $0$ erfassten \texttt{new}-Aufrufen --- ein direkter Beleg daf\"ur, dass strenge \texttt{std::span}-Schnittstellenvertr\"age ohne gew\"ohnliche \texttt{new}-Allokationen im Messbereich arbeiten.
+Die Python-Zeilen in \tabref{tab:II_1_experiment} zeigen, wie ein versteckter Z\"ahler die L\"osung ver\"andert. Der C++-Selbsttest pr\"uft separat die Ableitungen und die erfassten Aufrufe von \texttt{operator new}. F\"ur eine Zeitmessung m\"ussen sich die Eingaben w\"ahrend der Schleife \"andern. Sonst kann der Compiler das einmal berechnete Ergebnis wiederverwenden. Der heutige Treiber variiert beide Zustandskomponenten und summiert beide Ableitungen. Seine Zeit enth\"alt Eingabebereitstellung und Summation. Die fr\"uhere Messung bei konstantem Zustand erlaubt keine Aussage zum Durchsatz der rechten Seite.
 
 \begin{table}[hbp]
   \centering
@@ -347,7 +349,7 @@ Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als 
     Python \texttt{rk45} (Bug-Z\"ahler) & $1154$ & $7$ & $6967$ & $9{,}713\cdot 10^{-1}$ & Vertragsbruch \\
     Python \texttt{rk4} ($\hstep=0{,}01$, Anh.~C) & $100$ & $0$ & $400$ & $3{,}67\cdot 10^{-10}$ & $\le 2{,}67\cdot 10^{-9}$ \\
     C++20 \texttt{rhs\_vertrag --self-check} & $3$ Tests & --- & --- & $0$ erfasste \texttt{new}-Aufrufe & \texttt{ode\_ok=1 dae\_ok=1} \\
-    C++20 \texttt{rhs\_vertrag --bench} & $10^6$ & --- & $10^6$ & $0$ erfasste \texttt{new}-Aufrufe & $3{,}52\cdot 10^{8}\unit{Eval/s}$ \\
+    C++20 \texttt{rhs\_vertrag --bench} & variabel & --- & je Zustand $1$ & Z\"ahler im Messbereich & Schleifenzeit inkl.\ Pr\"ufsumme \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -368,7 +370,7 @@ Die Ausf\"uhrung sowohl des Python-Vertragsvergleichs (\abbref{fig:II_01}B) als 
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu Modell- und Solver-Schnittstellen]
-Eine Simulationsarchitektur trennt mathematisches Gesetz, numerischen L\"oser und Ereignisprotokoll strikt nach Wertsemantik: Die Rechte-Seite-Funktion $\statevec{f}(t,\statevec{y})$ ist eine reine, allokationsfreie Abbildung ohne Ged\"achtnis, w\"ahrend jeder ver\"anderliche Zustand explizit im Zustandsvektor $\statevec{y}$ oder im diskreten Modus $\sigma$ lebt.
+Das Modell erh\"alt Zeit, Zustand und Parameter explizit. Ein abgelehnter Schritt muss sich mit denselben Daten wiederholen lassen. Die Python-Schnittstelle pr\"uft Dimension und Endlichkeit der R\"uckgabe. Ob die Funktion auf verborgene Gr\"o{\ss}en zugreift, zeigt erst die Pr\"ufung ihrer Implementierung oder eine geeignete Gegenprobe. F\"ur zeitkritischen Code wird zus\"atzlich der Speicherbedarf im Messbereich untersucht.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
@@ -380,7 +382,7 @@ Eine Simulationsarchitektur trennt mathematisches Gesetz, numerischen L\"oser un
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben das Architekturprinzip \emph{Separation of Concerns} zwischen Modell, Solver, Hochleistungskernel und Experiment auf verbindliche Softwarevertr\"age abgebildet. Auf Python-Seite erzwingen \texttt{InitialValueProblem}, \texttt{SolverStats}, \texttt{IntegrationResult} und \texttt{solve\_ivp} strikte Endlichkeits-, Dimensions- und Wertsemantik inklusive Negativproben; auf C++20-Seite pr\"uft \texttt{rhs\_vertrag.cpp} mit \texttt{std::span<const double>} und der \texttt{AllocGuard}-Diagnose auf gew\"ohnliches \texttt{new} bei \"uber $3{,}5\cdot 10^8$ Auswertungen pro Sekunde. Damit ist das Fundament gelegt, um im n\"achsten \kapref{ch:II_2} produktionstaugliche adaptive ODE-Schrittschleifen zu konstruieren.
+Ein ung\"ultiger Vektor f\"allt schon bei der Dimensionspr\"ufung auf. Eine von der Aufrufreihenfolge abh\"angige Ableitung kann dagegen endlich sein und die richtige L\"ange haben. Daher vergleicht der Versuch auch die berechnete Bahn mit einer bekannten L\"osung. \kapref{ch:II_2} nutzt diesen Unterschied bei der Schrittweitenkontrolle.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.1]
 

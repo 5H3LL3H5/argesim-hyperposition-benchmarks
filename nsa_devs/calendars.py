@@ -23,9 +23,9 @@ def _macro_float(macro: Fraction) -> float:
     try:
         value = float(macro)
     except OverflowError:
-        return math.copysign(1.0e300, float(macro.numerator))
+        return -1.0e300 if macro < 0 else 1.0e300
     if not math.isfinite(value):
-        return math.copysign(1.0e300, float(macro.numerator))
+        return -1.0e300 if macro < 0 else 1.0e300
     return value
 
 
