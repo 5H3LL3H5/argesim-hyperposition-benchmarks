@@ -1,0 +1,342 @@
+{
+  "runtime_base_sha": "244a33d",
+  "scope": "Runtime implementation only. Text, exercises, figures and publication require separate acceptance.",
+  "findings": {
+    "BandIII:B3A-16": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/control/mpc.py",
+        "argesim_benchmarks/solvers/control/crane_c13.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Projected-gradient optimality residual uses strict converged Euclidean projection; feasibility repair is not substituted in an optimality certificate. Explicit status and opt-in require_convergence. Feasible unconstrained optimum avoids ill-conditioned false stopping.",
+      "source_revalidated": true,
+      "executed_tests": "test_scaled_qp_does_not_confuse_small_step_with_optimality",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Corresponding book statements are owned by root; no claim of complete cross-volume closure.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-17": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/control/mpc.py",
+        "argesim_benchmarks/solvers/control/crane_c13.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Full horizon interval feasibility; no silent hard-rate relaxation; viable repair intervals.",
+      "source_revalidated": true,
+      "executed_tests": "test_hard_rate_infeasibility_is_never_relaxed",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Corresponding book statements are owned by root; no claim of complete cross-volume closure.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-18": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/control/mpc.py",
+        "argesim_benchmarks/solvers/control/crane_c13.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Generic stationary targets validate the computed least-squares candidate; rejected bounded candidate does not prove no other bounded allocation exists. C13 unique stationary target rejects violated equilibrium or actuator bounds.",
+      "source_revalidated": true,
+      "executed_tests": "test_unreachable_stationary_target_is_rejected",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Corresponding book statements are owned by root; no claim of complete cross-volume closure.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-19": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/control/mpc.py",
+        "argesim_benchmarks/solvers/control/crane_c13.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Finite rollout/objective/gradient guards and same-tick internal/external fallback.",
+      "source_revalidated": true,
+      "executed_tests": "test_nan_surrogate_uses_generic_fallback_in_same_tick; test_nan_c13_surrogate_uses_external_fallback_in_same_tick",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Corresponding book statements are owned by root; no claim of complete cross-volume closure.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-13": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/control/estimators.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "PBH determines observability; Kalman rank and disagreement remain diagnostic.",
+      "source_revalidated": true,
+      "executed_tests": "18-state shift counterexample plus existing observer tests.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-14": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/control/estimators.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "KF/EKF validate covariance shape/symmetry/PSD, R positive definiteness; check predicted/updated covariance.",
+      "source_revalidated": true,
+      "executed_tests": "Negative Q and wrong-size rejection plus existing Joseph stability positive controls.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:N02": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/mixed_qss.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Accept final permitted Newton correction when its residual meets tolerance.",
+      "source_revalidated": true,
+      "executed_tests": "Linear BE: budget one returns 2/3 using two RHS evaluations.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:N03": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/mixed_qss.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Count actual RHS calls at the common callback boundary including rejected attempts.",
+      "source_revalidated": true,
+      "executed_tests": "Independent callback counter equals SolverStats with rejected nonlinear steps.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:N04": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "nsa_devs/pdes.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "CMB rejects static cycles whose macro lookahead is zero, even when microscopic lookahead is positive.",
+      "source_revalidated": true,
+      "executed_tests": "Three-LP microscopic ring rejected before null-message loop; 19 existing mixed-QSS/PDES/calendar tests pass.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:N07": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "nsa_devs/calendars.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Overflow bucketing fallback reads Fraction sign without converting its huge numerator to float.",
+      "source_revalidated": true,
+      "executed_tests": "All seven calendars preserve exact ordering of 10**400 and 10**400+1.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandI:D05": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/dae.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "RATTLE requires scaled-roundoff consistency of circle position and tangent initial velocity.",
+      "source_revalidated": true,
+      "executed_tests": "Invalid positions/radial velocity rejected; forward/backward positive control and existing DAE tests.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:B2-12": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/hybrid.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Separate guard/time tolerances; retain EventBracket and localization_diagnosis in event records.",
+      "source_revalidated": true,
+      "executed_tests": "Actual hybrid integration at adjacent times 1e16 and 1e16+2 retains time_resolution bracket; existing hybrid tests pass.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:N05": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "nsa_devs/pdes.py",
+        "argesim_benchmarks/experiments/perf_scaling.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Full trace/final-state equality in performance comparison; deterministic full-field checksum only as diagnostic.",
+      "source_revalidated": true,
+      "executed_tests": "Process hash-seed independence and causal-field difference negative control.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandII:B2-02": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/kernels/rhs_vertrag.cpp"
+      ],
+      "change": "Vary observed inputs and consume both RHS outputs; document benchmark overhead and index-3 constraint.",
+      "source_revalidated": true,
+      "executed_tests": "g++ -std=c++20 -O3 -Wall -Wextra -pedantic; self-check PASS; 10000-call bounded benchmark allocs=0.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "SUP-BII-EDITORIAL2": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "labs/_mini_experiments/me09_scheduler_complexity/run.py",
+        "labs/_mini_experiments/me11_negative_speedups_false_sharing/run.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "ME09 checks each event identity/time; ME11 measured speedup is observation, not correctness gate.",
+      "source_revalidated": true,
+      "executed_tests": "Altered-identity trace negative control and simulated speedup 2.0 do not produce a false timing failure.",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Book/caption integration is owned by root; historical numerical studies were not rerun.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3R-02": {
+      "status": "SOURCE_REVALIDATED_RUNTIME_NOT_AFFECTED",
+      "paths": [],
+      "change": "Profile filtering defect belongs to the standalone book listing.",
+      "source_revalidated": true,
+      "executed_tests": [],
+      "test_status": "SOURCE_ONLY",
+      "limitation": "Correction of the actual book listing remains with root.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3R-08": {
+      "status": "SOURCE_REVALIDATED_RUNTIME_NOT_AFFECTED",
+      "paths": [],
+      "change": "Book listing has hardcoded velocity cutoff; C12 runtime declares its own velocity_tolerance contract.",
+      "source_revalidated": true,
+      "executed_tests": [],
+      "test_status": "SOURCE_ONLY",
+      "limitation": "Correction of the actual book listing remains with root.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3R-12": {
+      "status": "SOURCE_REVALIDATED_RUNTIME_NOT_AFFECTED",
+      "paths": [],
+      "change": "Book limiter defect; C19 runtime uses a sign-checked limiter, not the additive epsilon ratio.",
+      "source_revalidated": true,
+      "executed_tests": [],
+      "test_status": "SOURCE_ONLY",
+      "limitation": "Correction of the actual book listing remains with root.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3R-13": {
+      "status": "SOURCE_REVALIDATED_RUNTIME_NOT_AFFECTED",
+      "paths": [],
+      "change": "Book fixed quadrature defect; runtime c19_homogeneous_transient uses logarithmic travel distance and panel sizing.",
+      "source_revalidated": true,
+      "executed_tests": [],
+      "test_status": "SOURCE_ONLY",
+      "limitation": "Correction of the actual book listing remains with root.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-02": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/sciml/operators.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Finite inputs/score/weight/output checks; hard fallback partitions inputs before model calls; float64 monitor accumulation.",
+      "source_revalidated": true,
+      "executed_tests": "test_invalid_weight_bypasses_network_and_uses_finite_fallback",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Historical training/CFD/performance studies were not rerun. Monitor remains last-axis based, as documented.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    },
+    "BandIII:B3A-07": {
+      "status": "IMPLEMENTED_TESTED_RUNTIME",
+      "paths": [
+        "argesim_benchmarks/solvers/sciml/operators.py",
+        "tests/test_deep_review_runtime.py"
+      ],
+      "change": "Validate unique resolved DST-I modes and physical nonnegative parameters; preserve physical state_dict parameter names/values.",
+      "source_revalidated": true,
+      "executed_tests": "test_modal_grid_and_unique_mode_contract",
+      "test_status": "EXECUTED_PASS",
+      "limitation": "Historical training/CFD/performance studies were not rerun. Monitor remains last-axis based, as documented.",
+      "latest_acceptance_receipt": "docs/reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json"
+    }
+  },
+  "equivalent_remote_base_sha": "67c9397f526dc2e12a68691bd583a0c5080a5d88",
+  "base_tree": "9fac5e0",
+  "acceptance": {
+    "receipt_path": "/workspace/scratch/3e58391eecd6/implementation-evidence/runtime_acceptance_receipt.json",
+    "log_path": "/workspace/scratch/3e58391eecd6/implementation-evidence/runtime_acceptance.log",
+    "executed": true,
+    "exit_code": 0,
+    "result": "66 passed; 34 subtests passed; no skips; one external anyio/pytest deprecation warning",
+    "threads": 1,
+    "elapsed_s": 14.867316370000026,
+    "torch": "2.15.0+cpu",
+    "pytest": "9.2.0",
+    "lint": {
+      "executed": true,
+      "command": [
+        "python",
+        "-m",
+        "ruff",
+        "check",
+        "--no-fix",
+        "argesim_benchmarks/experiments/perf_scaling.py",
+        "argesim_benchmarks/hybrid.py",
+        "argesim_benchmarks/solvers/control/crane_c13.py",
+        "argesim_benchmarks/solvers/control/estimators.py",
+        "argesim_benchmarks/solvers/control/mpc.py",
+        "argesim_benchmarks/solvers/dae.py",
+        "argesim_benchmarks/solvers/mixed_qss.py",
+        "argesim_benchmarks/solvers/sciml/operators.py",
+        "labs/_mini_experiments/me09_scheduler_complexity/run.py",
+        "labs/_mini_experiments/me11_negative_speedups_false_sharing/run.py",
+        "nsa_devs/calendars.py",
+        "nsa_devs/pdes.py",
+        "tests/test_deep_review_runtime.py",
+        "tests/test_book_deep_review_band2.py"
+      ],
+      "version": "0.15.21",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "scope": "Only files owned/modified by review_backlog agent; not a whole-repository lint claim."
+    },
+    "scope": "Bounded numerical and interface regressions; no retraining or historical benchmark campaign.",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_deep_review_runtime.py",
+      "tests/test_mpc_control.py",
+      "tests/test_mixed_qss.py",
+      "tests/test_verif_calendars_pdes.py",
+      "tests/test_dae.py",
+      "tests/test_hybrid_runtime.py",
+      "tests/test_qss_devs_trace.py",
+      "tests/test_sciml_operators.py::SciMLOperatorTests::test_all_operator_families_shapes_and_resolution_transfer",
+      "tests/test_sciml_operators.py::SciMLOperatorTests::test_hybrid_solver_ood_fallback_recovers_classical"
+    ],
+    "cwd": "/workspace/scratch/3e58391eecd6/argesim-v12-implementation",
+    "tests_passed": 66,
+    "subtests_passed": 34,
+    "skips": 0,
+    "subtests_are_not_extra_independent_tests": true,
+    "python": "3.12.16",
+    "lint_receipt_path": "/workspace/scratch/3e58391eecd6/implementation-evidence/agent_lint_receipt.json"
+  },
+  "integration_parent": "fe6bdcadb58f696cc8acf73d7dce8094812ea5b1",
+  "additional_counterexamples": [
+    "Negative scalar covariance at scales 1e-300,1e-30,1,1e300 is rejected; positive covariance retained.",
+    "A=0,C=1e-100 remains numerically observable under a relative rank threshold.",
+    "Nonfinite, zero and unordered OOD thresholds are rejected before inference."
+  ]
+}

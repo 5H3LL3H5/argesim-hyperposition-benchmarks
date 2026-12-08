@@ -6,6 +6,8 @@
 \chapter{Ereignislokalisierung und hybride Solver}
 \label{ch:II_5}
 
+\noindent\textbf{Erst verstehen.} Ein Ball befindet sich am Anfang eines Schrittes einen Zentimeter \"uber dem Boden und am Ende rechnerisch darunter. Der Sto{\ss} liegt dazwischen. Wir suchen zun\"achst seine Zeit, \"andern dann die Geschwindigkeit nach dem Sto{\ss}gesetz und setzen erst danach die freie Bewegung fort. Ein blo{\ss}er Vorzeichenvergleich erkennt allerdings keine reine Ber\"uhrung.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Ein hybrider Integrator erkennt innerhalb eines akzeptierten Zeitschritts einen Vorzeichenwechsel der W\"achterfunktion $g(t, \statevec{p}(t))$, muss den Schaltzeitpunkt bis auf die gew\"unschte Toleranz einklammern, am exakten Treffpunkt einen diskreten Zustands- oder sogar Dimensionswechsel ausf\"uhren und einen neuen glatten Abschnitt starten. \textbf{Wie isoliert man Ereignisse auf der dichten Ausgabe ohne Streifkontakte oder Abflugpunkte zu \"ubersehen, warum versagt eine naive Brent-Abbruchbedingung bei gro{\ss}er Simulationszeit an der IEEE-754-ULP-Grenze (\texttt{EventBracket}) --- und wie baut man eine sichere hybride Laufzeitumgebung?}
 \end{leitfrage}

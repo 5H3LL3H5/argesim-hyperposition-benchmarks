@@ -12,6 +12,7 @@ from .ivp import InitialValueProblem, IntegrationError, SolverStats, Vector
 from .runtime import SolverOptions, normalise_solver_name, solve_ivp
 from .solvers import brentq
 from .solvers._polynomial import _unit_interval_roots
+from .solvers.roots import EventBracket
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,8 @@ class HybridEventRecord:
     target_mode: str
     state_before: Vector
     state_after: Vector
+    time_bracket: EventBracket | None = None
+    localization_diagnosis: str = "step_endpoint"
 
 
 @dataclass(frozen=True)
@@ -160,8 +163,8 @@ def _locate_event(
     t_right: float,
     state_right: Vector,
     tolerance: float,
-    *, linear: bool,
-) -> tuple[float, Vector] | None:
+    *, linear: bool, time_tolerance: float,
+) -> tuple[float, Vector, EventBracket | None, str] | None:
     span = t_right - t_left
     if linear:
         # BQSS can freeze a state even when f(x) is nonzero. Its accepted
@@ -226,10 +229,20 @@ def _locate_event(
     for right in points[1:]:
         after = interpolated_guard(right)
         if _crosses(before, after, event.direction, tolerance):
-            fraction = right if abs(after) <= tolerance else brentq(
-                interpolated_guard, left, right, tol=max(1e-14, tolerance),
+            if after == 0.0 or (before > 0.0) == (after > 0.0):
+                # A guard-unit tolerance can accept an endpoint before its
+                # exact crossing. Do not label this a time-accuracy result.
+                diagnosis = "exact_guard_zero" if after == 0.0 else "guard_tolerance"
+                return t_left + right * span, state_at(right), None, diagnosis
+            root = brentq(
+                lambda time: interpolated_guard((time - t_left) / span),
+                t_left + left * span, t_left + right * span,
+                tol=time_tolerance, return_bracket=True,
             )
-            return t_left + fraction * span, state_at(fraction)
+            if isinstance(root, EventBracket):
+                chosen = root.left if abs(root.left_value) <= abs(root.right_value) else root.right
+                return chosen, state_at((chosen - t_left) / span), root, root.diagnosis
+            return root, state_at((root - t_left) / span), None, "time_tolerance"
         left, before = right, after
     return None
 
@@ -237,7 +250,8 @@ def _locate_event(
 def _step_event(
     mode: HybridMode, t_left: float, state_left: Vector, t_right: float,
     state_right: Vector, tolerance: float, localize_events: bool, *, linear: bool,
-) -> tuple[tuple[StateEvent, float, Vector] | None, int]:
+    time_tolerance: float,
+) -> tuple[tuple[StateEvent, float, Vector, EventBracket | None, str] | None, int]:
     candidates = []
     work = 0
     for event in mode.events:
@@ -255,12 +269,12 @@ def _step_event(
         if not interior and not _crosses(before, after, event.direction, tolerance):
             continue
         if localize_events:
-            found = _locate_event(mode, event, t_left, state_left, t_right, state_right, tolerance, linear=linear)
+            found = _locate_event(mode, event, t_left, state_left, t_right, state_right, tolerance, linear=linear, time_tolerance=time_tolerance)
             work += 0 if linear else 2
             if found is not None:
                 candidates.append((event, *found))
         else:
-            candidates.append((event, t_right, state_right))
+            candidates.append((event, t_right, state_right, None, "step_endpoint"))
     return min(candidates, key=lambda hit: hit[1], default=None), work
 
 
@@ -275,6 +289,7 @@ def simulate_hybrid(
     solver_options: SolverOptions | None = None,
     solver_defaults: Mapping[str, SolverOptions] | None = None,
     event_tolerance: float = 1.0e-10,
+    event_time_tolerance: float = 1.0e-10,
     max_events: int = 10_000,
     segment_span: float | None = None,
     localize_events: bool = True,
@@ -285,6 +300,11 @@ def simulate_hybrid(
     first step that brackets a crossing. ``localize_events=False`` deliberately
     switches at that step's endpoint for fixed-step real-time experiments
     where iterative backtracking is unavailable.
+
+    ``event_tolerance`` has guard units; ``event_time_tolerance`` has time units.
+    A time-resolution bracket is retained in the event record. Callback guards
+    require a detected crossing; tangencies and simultaneous confluent resets
+    are not implemented. Tied candidates follow the mode's declared event order.
     """
 
     if not isinstance(modes, Mapping) or not modes:
@@ -305,6 +325,11 @@ def simulate_hybrid(
     tolerance = float(event_tolerance)
     if not math.isfinite(tolerance) or tolerance <= 0.0:
         raise ValueError("event_tolerance must be positive and finite")
+    if isinstance(event_time_tolerance, bool):
+        raise TypeError("event_time_tolerance must be a real number")
+    time_tolerance = float(event_time_tolerance)
+    if not math.isfinite(time_tolerance) or time_tolerance <= 0.0:
+        raise ValueError("event_time_tolerance must be positive and finite")
     if not isinstance(max_events, int) or isinstance(max_events, bool):
         raise TypeError("max_events must be an integer")
     if max_events <= 0:
@@ -354,6 +379,7 @@ def simulate_hybrid(
             located, work = _step_event(
                 active_mode, t_left, state_left, t_right, state_right,
                 tolerance, localize_events, linear=solver_name == "bqss1",
+                time_tolerance=time_tolerance,
             )
             evaluations += work
             return located is not None
@@ -389,7 +415,7 @@ def simulate_hybrid(
 
         if len(records) >= max_events:
             raise IntegrationError("hybrid simulation exceeded max_events")
-        event, event_time, state_before = located
+        event, event_time, state_before, time_bracket, localization_diagnosis = located
         times.extend(segment.times[1:-1])
         states.extend(segment.states[1:-1])
         trajectory_modes.extend([current_mode] * (len(segment.times) - 2))
@@ -425,6 +451,8 @@ def simulate_hybrid(
                 next_mode,
                 state_before,
                 state_after,
+                time_bracket,
+                localization_diagnosis,
             )
         )
         times.append(event_time)

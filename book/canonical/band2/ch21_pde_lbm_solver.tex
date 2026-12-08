@@ -8,6 +8,8 @@
 % ------------------------------------------------------------------
 % LEVEL A: Leitfrage und Kapitelueberblick
 % ------------------------------------------------------------------
+\noindent\textbf{Erst verstehen.} Ein Fluidgitter kann man auf zwei Arten betrachten: als Feld aus Druck und Geschwindigkeit oder als mehrere gerichtete Verteilungen an jedem Knoten. Im zweiten Bild werden die Verteilungen lokal angepasst und anschlie{\ss}end zu Nachbarknoten transportiert. Aus ihren Momenten erhalten wir wieder die makroskopischen Gr\"o{\ss}en.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 \textbf{Warum ersetzen mesoskopische D2Q9-Verteilungsfunktionen klassische Druck-Poisson-Schleifen --- und weshalb zerst\"ort eine falsche Randbedingung trotz exakter Kollisionsphysik die Massenerhaltung?}\\
 Kontinuumsmechanische Str\"omungs- und W\"armeleitungsl\"oser (FDM, FVM, FEM) diskretisieren makroskopische Felder $(T, p, \vec{u})$ direkt auf einem Gitter und m\"ussen bei inkompressiblen Fluiden in jedem Zeitschritt eine globale Druck-Poisson-Gleichung l\"osen. Die Lattice-Boltzmann-Methode (LBM) wechselt stattdessen auf die mesoskopische Ebene diskreter Verteilungsfunktionen $f_i(\vec{x}, t)$ entlang $q=9$ fester Gittergeschwindigkeiten $\vec{c}_i$. Der Zeitschritt zerf\"allt in zwei v\"ollig getrennte Operationen: eine strikt zell-lokale BGK-Kollision und ein nachbarschaftslokales Streaming. Erst am Rand entscheidet sich, ob die Gesamtmassenbilanz erhalten bleibt: Wird auf einem Gitter die Deckelgeschwindigkeit als starre Gleichgewichtsverteilung statt als impuls-korrigierte Bounce-Back- oder Zou-He-Bedingung aufgepr\"agt, verliert eine geschlossene Kavit\"at bis zu $9{,}2\,\%$ \mbox{ihrer Masse}.

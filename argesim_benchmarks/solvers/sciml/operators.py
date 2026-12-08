@@ -941,6 +941,16 @@ if TORCH_AVAILABLE:
             self.n_channels = int(n_channels)
             self.modes = tuple(modes)
             self.horizon = float(horizon)
+            if self.n_channels < 1 or len(init_diffusivities) != self.n_channels:
+                raise ValueError("one diffusivity is required per positive channel count")
+            if (not self.modes or len(set(self.modes)) != len(self.modes)
+                    or any(len(mode) != 2 or any(isinstance(k, bool) or not isinstance(k, int) or k < 1 for k in mode)
+                           for mode in self.modes)):
+                raise ValueError("DST modes must be distinct pairs of positive integers")
+            if (not math.isfinite(self.horizon) or self.horizon < 0.0
+                    or not math.isfinite(init_rate) or init_rate < 0.0
+                    or any(not math.isfinite(d) or d < 0.0 for d in init_diffusivities)):
+                raise ValueError("horizon, rate, and diffusivities must be finite and nonnegative")
             self.diffusivities = nn.Parameter(
                 torch.tensor(init_diffusivities, dtype=torch.float32)
             )
@@ -969,13 +979,22 @@ if TORCH_AVAILABLE:
             b, c, h, w = x.shape
             if h != w or c != self.n_channels:
                 raise ValueError(f"expected square grid with {self.n_channels} channels")
+            if h < 3 or any(max(mode) > h - 2 for mode in self.modes):
+                raise ValueError("DST-I modes must satisfy 1 <= k <= grid_size - 2")
+            if (not torch.isfinite(self.diffusivities).all()
+                    or not torch.isfinite(self.coupling_rate).all()
+                    or (self.diffusivities < 0).any() or self.coupling_rate < 0):
+                raise ValueError("physical diffusivities and rate must remain finite and nonnegative")
             basis = self._basis(h, x.device)  # (K, H*W)
             scale = 4.0 / ((h - 1) ** 2)
             coeffs = torch.einsum("bcn,kn->bck", x.reshape(b, c, h * w), basis) * scale
             k_arr = torch.tensor(self.modes, dtype=torch.float32, device=x.device)
             lam = (math.pi**2) * (k_arr**2).sum(dim=1)  # (K,)
-            diff = F.softplus(self.diffusivities) if (self.diffusivities < 0).any() else self.diffusivities
-            rate = F.softplus(self.coupling_rate) if self.coupling_rate < 0 else self.coupling_rate
+            # Parameters are physical values, including in archived state_dicts.
+            # Invalid values are rejected instead of transforming all parameters
+            # whenever just one crosses zero.
+            diff = self.diffusivities
+            rate = self.coupling_rate
 
             # Build (K, C, C) generator matrices and propagate via torch.matrix_exp
             k_len = len(self.modes)
@@ -991,7 +1010,12 @@ if TORCH_AVAILABLE:
             return recon.reshape(b, c, h, w)
 
     class HybridCorrectedSolver(nn.Module):
-        """Physics base + learnable residual Neural Operator with error-bounded fallback."""
+        """Physics base and learned residual with optional heuristic OOD fallback.
+
+        The input score and finite-output check do not bound solution error.
+        Invalid inputs are rejected. Invalid model output without a configured
+        fallback raises an error; no deterministic error certificate is implied.
+        """
 
         def __init__(
             self,
@@ -1010,29 +1034,47 @@ if TORCH_AVAILABLE:
             self.fallback_fn = fallback_fn
             self.ood_threshold = float(ood_threshold)
             self.hard_switch_threshold = float(hard_switch_threshold)
+            if not math.isfinite(self.residual_scale):
+                raise ValueError("residual_scale must be finite")
+            if not (
+                math.isfinite(self.ood_threshold)
+                and math.isfinite(self.hard_switch_threshold)
+                and 0.0 < self.ood_threshold < self.hard_switch_threshold
+            ):
+                raise ValueError("OOD thresholds must be finite and satisfy 0 < soft < hard")
             self.register_buffer("train_energy_mean", torch.tensor(1.0))
             self.register_buffer("train_hf_ratio", torch.tensor(0.05))
             self.calibrated = False
 
         def calibrate_ood_baseline(self, train_inputs: torch.Tensor) -> None:
             with torch.no_grad():
-                flat = train_inputs.reshape(len(train_inputs), -1)
+                if len(train_inputs) == 0 or not torch.isfinite(train_inputs).all():
+                    raise ValueError("OOD calibration inputs must be nonempty and finite")
+                # Double accumulation prevents ordinary finite float32 inputs
+                # from overflowing merely when squared for the monitor.
+                monitor_input = train_inputs.to(dtype=torch.float64)
+                flat = monitor_input.reshape(len(train_inputs), -1)
                 self.train_energy_mean.copy_(flat.square().mean().sqrt())
-                spec = torch.fft.rfft2(train_inputs, dim=(-2, -1)).abs().square()
+                spec = torch.fft.rfft2(monitor_input, dim=(-2, -1)).abs().square()
                 half = max(1, spec.shape[-1] // 2)
                 hf = spec[..., half:].sum() / torch.clamp(spec.sum(), min=1e-12)
                 self.train_hf_ratio.copy_(hf)
+                if (not torch.isfinite(self.train_energy_mean)
+                        or not torch.isfinite(self.train_hf_ratio)):
+                    self.calibrated = False
+                    raise ValueError("OOD calibration statistics must be finite")
                 self.calibrated = True
 
         def ood_score(self, x: torch.Tensor) -> torch.Tensor:
             if not self.calibrated:
                 return torch.zeros(len(x), device=x.device)
-            flat = x.reshape(len(x), -1)
+            monitor_input = x.to(dtype=torch.float64)
+            flat = monitor_input.reshape(len(x), -1)
             energy = flat.square().mean(dim=1).sqrt()
             e_shift = torch.abs(energy - self.train_energy_mean) / torch.clamp(
                 self.train_energy_mean, min=1e-6
             )
-            spec = torch.fft.rfft2(x, dim=(-2, -1)).abs().square()
+            spec = torch.fft.rfft2(monitor_input, dim=(-2, -1)).abs().square()
             half = max(1, spec.shape[-1] // 2)
             hf = spec[..., half:].sum(dim=(-3, -2, -1)) / torch.clamp(
                 spec.sum(dim=(-3, -2, -1)), min=1e-12
@@ -1047,6 +1089,8 @@ if TORCH_AVAILABLE:
         def forward_with_diagnostics(
             self, x: torch.Tensor
         ) -> tuple[torch.Tensor, dict[str, Any]]:
+            if len(x) == 0 or not torch.isfinite(x).all():
+                raise ValueError("hybrid inputs must be nonempty and finite")
             score = self.ood_score(x)
             if not self.calibrated:
                 alpha_pre = torch.ones_like(score)
@@ -1067,14 +1111,13 @@ if TORCH_AVAILABLE:
                     ),
                 )
 
-            base = self.physics_op(x)
-            corr = self.residual_scale * self.residual_op(x)
-            hybrid_raw = base + corr
-            reduce_dims = tuple(range(1, hybrid_raw.ndim))
-            finite_hybrid = torch.isfinite(hybrid_raw).all(dim=reduce_dims)
-            alpha = torch.where(finite_hybrid, alpha_pre, torch.zeros_like(alpha_pre))
+            valid_weight = torch.isfinite(score) & torch.isfinite(alpha_pre)
+            alpha_pre = torch.where(valid_weight, alpha_pre, torch.zeros_like(alpha_pre))
 
             if self.fallback_fn is None:
+                hybrid_raw = self.physics_op(x) + self.residual_scale * self.residual_op(x)
+                if not valid_weight.all() or not torch.isfinite(hybrid_raw).all():
+                    raise RuntimeError("invalid hybrid prediction or weight without fallback")
                 return hybrid_raw, {
                     "ood_score": score.detach().cpu().tolist(),
                     "blend_alpha": [1.0] * len(x),
@@ -1082,30 +1125,46 @@ if TORCH_AVAILABLE:
                     "fallback_evaluated_count": 0,
                 }
 
+            # A hard monitor decision bypasses both learned and physical base
+            # calls. Only the configured fallback is evaluated for those rows.
+            active = alpha_pre > 1e-6
+            finite_hybrid = torch.zeros_like(active)
+            output = None
+            model_error = None
+            if active.any():
+                try:
+                    hybrid_sub = self.physics_op(x[active]) + self.residual_scale * self.residual_op(x[active])
+                    reduce_dims = tuple(range(1, hybrid_sub.ndim))
+                    finite_hybrid[active] = torch.isfinite(hybrid_sub).all(dim=reduce_dims)
+                    output = hybrid_sub.new_zeros((len(x),) + tuple(hybrid_sub.shape[1:]))
+                    output[active] = hybrid_sub
+                except (RuntimeError, ValueError) as exc:
+                    model_error = str(exc)
+                    finite_hybrid.zero_()
+                    output = None
+            alpha = torch.where(finite_hybrid, alpha_pre, torch.zeros_like(alpha_pre))
             need_fb = (~finite_hybrid) | (alpha < 0.999)
-            if not need_fb.any():
-                return hybrid_raw, {
-                    "ood_score": score.detach().cpu().tolist(),
-                    "blend_alpha": alpha.detach().cpu().tolist(),
-                    "fallback_triggered": False,
-                    "fallback_evaluated_count": 0,
-                }
-
-            fb_sub = self.fallback_fn(x[need_fb])
-            alpha_sub = alpha[need_fb].reshape((-1,) + (1,) * (hybrid_raw.ndim - 1))
-            hyb_sub = hybrid_raw[need_fb]
-            hard_sub = (~torch.isfinite(hyb_sub)) | (alpha_sub <= 1e-6)
-            hyb_safe = torch.where(torch.isfinite(hyb_sub), hyb_sub, fb_sub)
-            blend_sub = alpha_sub * hyb_safe + (1.0 - alpha_sub) * fb_sub
-            out_sub = torch.where(hard_sub, fb_sub, blend_sub)
-
-            output = hybrid_raw.clone()
-            output[need_fb] = out_sub
+            if need_fb.any():
+                fb_sub = self.fallback_fn(x[need_fb])
+                if len(fb_sub) != int(need_fb.sum().item()) or not torch.isfinite(fb_sub).all():
+                    raise RuntimeError("hybrid fallback returned invalid batch size or non-finite values")
+                if output is None:
+                    output = fb_sub.new_zeros((len(x),) + tuple(fb_sub.shape[1:]))
+                if fb_sub.shape[1:] != output.shape[1:]:
+                    raise ValueError("hybrid and fallback output shapes differ")
+                alpha_sub = alpha[need_fb].to(dtype=fb_sub.dtype).reshape((-1,) + (1,) * (output.ndim - 1))
+                hyb_sub = output[need_fb]
+                hyb_safe = torch.where(torch.isfinite(hyb_sub), hyb_sub, fb_sub)
+                blend_sub = alpha_sub * hyb_safe + (1.0 - alpha_sub) * fb_sub
+                output[need_fb] = torch.where(alpha_sub <= 1e-6, fb_sub, blend_sub)
+            assert output is not None
             return output, {
                 "ood_score": score.detach().cpu().tolist(),
                 "blend_alpha": alpha.detach().cpu().tolist(),
-                "fallback_triggered": True,
+                "fallback_triggered": bool(need_fb.any().item()),
                 "fallback_evaluated_count": int(need_fb.sum().item()),
+                "hybrid_evaluated_count": int(active.sum().item()),
+                "hybrid_model_error": model_error,
             }
 
 

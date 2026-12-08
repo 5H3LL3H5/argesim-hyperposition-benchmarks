@@ -6,6 +6,12 @@
 \chapter[Motivation und Modellierung]{Motivation und Bedeutung numerischer Simulation in Ingenieurwissenschaften und Informatik}
 \label{ch:I_1}
 
+\noindent\textbf{Zwei Modelle, zwei Perioden.} Beim Pendel
+\"andert eine gr\"o{\ss}ere Startauslenkung die Schwingungsdauer.
+Die Kleinwinkelformel erfasst diesen Zusammenhang nicht.
+Der Vergleich mit dem nichtlinearen Idealmodell zeigt, an welcher
+Stelle die Vereinfachung die Vorhersage ver\"andert.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 \textbf{Braucht ein Pendel bei $60^\circ$ Startauslenkung l\"anger f\"ur eine Schwingung als bei $5^\circ$?} F\"ur ein ideales Ein-Meter-Pendel sagt die Kleinwinkelformel f\"ur beide Winkel denselben Modellwert von rund $2{,}006\unit{s}$ voraus; das nichtlineare Modell liefert dagegen rund $2{,}007\unit{s}$ bzw.\ $2{,}153\unit{s}$. \textbf{Warum gen\"ugen einfache Standardformeln oft nicht mehr, und wie pr\"ufen wir sauber, ob eine Abweichung vom Modell, vom L\"osungsalgorithmus oder von der realen Welt stammt?}
 \end{leitfrage}
@@ -39,10 +45,10 @@ Dieses einzelne Zahlenbeispiel macht bereits die drei Ebenen sichtbar, die Sie i
 \begin{enumerate}
   \item \textbf{Modellierungsfehler (Vergleich zweier Modelle):} Vergleicht man den Modellwert der Kleinwinkeln\"aherung ($2{,}006\unit{s}$) mit dem Referenzwert des nichtlinearen Modells ($2{,}007\unit{s}$ bei $5^\circ$, $2{,}153\unit{s}$ bei $60^\circ$), misst man den \emph{Modellierungsfehler}, den die Vereinfachung $\sin\varphi \approx \varphi$ bei gro{\ss}en Winkeln verursacht.
   \item \textbf{Diskretisierungsfehler (Vergleich innerhalb desselben Modells):} L\"ost man das nichtlineare Modell $\tddot{\varphi} + (g/\ell)\sin\varphi = 0$ numerisch mit einem Zeitschrittverfahren und vergleicht das Ergebnis mit der exakten Referenz \emph{desselben nichtlinearen Modells} --- hier existiert mit dem vollst\"andigen elliptischen Integral \glref{eq:I_1_elliptisch} n\"amlich durchaus eine analytische Referenz, auch wenn sie sich nicht durch elementare Funktionen ausdr\"ucken l\"asst ---, misst man allein den \emph{Diskretisierungsfehler} des numerischen L\"osers.
-  \item \textbf{Realit\"atspr\"ufung (Vergleich mit unabh\"angigen Messungen):} Weder $2{,}006\unit{s}$ noch $2{,}153\unit{s}$ sind Messwerte an einem realen Laborpendel! Beide stammen aus mathematischen Gleichungen ohne Luftwiderstand, Lagerreibung und Fadenmasse. Erst unabh\"angige physikalische Messungen pr\"ufen, ob das nichtlineare Modell die reale Maschine f\"ur den gedachten Zweck genau genug beschreibt.
+  \item \textbf{Realit\"atspr\"ufung (Vergleich mit unabh\"angigen Messungen):} Weder $2{,}006\unit{s}$ noch $2{,}153\unit{s}$ sind Messwerte an einem realen Laborpendel. Beide stammen aus mathematischen Gleichungen ohne Luftwiderstand, Lagerreibung und Fadenmasse. Erst unabh\"angige physikalische Messungen pr\"ufen, ob das nichtlineare Modell die reale Maschine f\"ur den gedachten Zweck genau genug beschreibt.
 \end{enumerate}
 
-Sobald weitere Effekte hinzukommen, verschwinden selbst nicht-elementare geschlossene Referenzen:
+Bei weiteren Effekten kann die Vorhersage so aufwendig werden, dass eine rechnerisch gut nutzbare geschlossene Referenz fehlt:
 \begin{itemize}
   \item \textbf{Reibung und \"au{\ss}ere Antriebe:} Ein reales Uhrpendel oder ein geregelter Lastkran f\"uhrt auf ged\"ampfte, getriebene nichtlineare Gleichungen ohne geschlossene L\"osungsformel. Selbst beim linearen \textbf{Feder-Masse-D\"ampfer} (Leitbeispiel~LB-01, $m\tddot{q} + c\tdot{q} + kq = F(t)$ mit $m = 2{,}0\unit{kg}$,
   $c = 1{,}5\unit{N\,s/m}$, $k = 8{,}0\unit{N/m}$, Eigenfrequenz $\angfreq_0 = 2{,}0\unit{rad/s}$ und Lehrschem D\"ampfungsma{\ss} $\zeta = 0{,}1875$)
@@ -420,7 +426,7 @@ Numerische Simulation verbindet physikalische Modellbildung, mathematische Fehle
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~I.1]
 
-\begin{aufgabe}[Basis]{Skalierung eines zweiten Temperatursensors}
+\begin{aufgabe}[\"Ubung]{Skalierung eines zweiten Temperatursensors}
 \label{ex:I_1_1}
 Ein zweiter Temperatursensor beginnt bei $\Ttemp_0 = 50\,^\circ\mathrm{C}$ in einer Umgebung mit $\Ttemp_{\mathrm{Umg}} = 20\,^\circ\mathrm{C}$, besitzt jedoch die Zeitkonstante $\tau = 4\unit{s}$.
 \begin{enumerate}[label=\alph*)]
@@ -431,7 +437,7 @@ Ein zweiter Temperatursensor beginnt bei $\Ttemp_0 = 50\,^\circ\mathrm{C}$ in ei
 \loesungsverweis{sol:I_1_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Tankvorhersage und Aussagekraft einer Einzelmessung}
+\begin{aufgabe}[\"Ubung]{Tankvorhersage und Aussagekraft einer Einzelmessung}
 \label{ex:I_1_2}
 \begin{enumerate}[label=\alph*)]
   \item Ein Vorratsbeh\"alter enth\"alt zum Startzeitpunkt $t = 0\unit{s}$ exakt $8\unit{L}$ Wasser. \"Uber zwei getrennte Leitungen flie{\ss}en konstant $1{,}2\unit{L/s}$ hinein und $0{,}7\unit{L/s}$ hinaus. Berechnen Sie den F\"ullstand nach $4\unit{s}$ sowie den fr\"uhesten Zeitpunkt, zu dem die Schwelle von $11\unit{L}$ erreicht wird.
@@ -440,7 +446,7 @@ Ein zweiter Temperatursensor beginnt bei $\Ttemp_0 = 50\,^\circ\mathrm{C}$ in ei
 \loesungsverweis{sol:I_1_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
+\begin{aufgabe}[\"Ubung]{Nichtlineares vs.\ linearisiertes Pendel und Energiebilanz}
 \label{ex:I_1_3}
 Ein unged\"ampftes mathematisches Pendel der L\"ange $\ell = 1\unit{m}$ ($g = 9{,}81\unit{m/s^2}$, Masse $m = 1\unit{kg}$) gehorcht der Gleichung $\tddot{\varphi} = -(g/\ell)\sin\varphi$.
 \begin{enumerate}[label=\alph*)]
@@ -452,7 +458,7 @@ Ein unged\"ampftes mathematisches Pendel der L\"ange $\ell = 1\unit{m}$ ($g = 9{
 \end{aufgabe}
 
 \begin{samepage}
-\begin{aufgabe}[Forschung]{Entwurf eines Verifikations- und Validierungsplans f\"ur Benchmark~C01}
+\begin{aufgabe}[Vertiefung]{Entwurf eines Verifikations- und Validierungsplans f\"ur Benchmark~C01}
 \label{ex:I_1_4}
 {\raggedright Betrachten Sie das chemische Reaktionssystem der Lithium-Cluster-Dynamik (ARGESIM-Benchmark~C01, Implementierung in \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py}). Im Dokument \texttt{c01\_\allowbreak lithium\_\allowbreak cluster.py} existieren die Zust\"ande $(r, m, f)$ sowie der analytische station\"are Zustand \texttt{c01\_\allowbreak steady\_\allowbreak state} f\"ur konstante Bestrahlungsrate $P > 0$.\par}
 \begin{enumerate}[label=\alph*),itemsep=1pt,topsep=2pt]

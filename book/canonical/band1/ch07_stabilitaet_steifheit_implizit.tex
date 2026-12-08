@@ -7,6 +7,8 @@
 \chapter[Stabilit\"at, Steifigkeit, implizite Solver]{Stabilit\"at, Steifigkeit und implizite Integrationsverfahren}
 \label{ch:I_7}
 
+\noindent\textbf{Erst verstehen.} Betrachten Sie $y'=-100y$ mit $y(0)=1$. Die exakte L\"osung f\"allt stets in Richtung null. Ein Euler-Schritt von $0{,}03$ ergibt jedoch $y_1=-2$. Was passiert bei einem zweiten gleich gro{\ss}en Schritt? Der Betrag w\"achst auf vier. Wir suchen Verfahren, die bei schnellen abklingenden Vorg\"angen keine solche k\"unstliche Verst\"arkung erzeugen.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
 Ein Temperatursensor reagiert innerhalb einer Millisekunde, w\"ahrend der angeschlossene Regelkreis \"uber mehrere Sekunden arbeitet. Nach zehn Millisekunden ist die schnelle Anfangsst\"orung physikalisch abgeklungen --- dennoch explodiert ein expliziter Euler-Schritt von $10\,\unit{ms}$ mit wachsenden Oszillationen. \emph{Warum begrenzen schnelle, l\"angst abgeklungene Moden explizite Schrittweiten so drastisch, und wie \"uberwinden implizite L\"oser (impliziter Euler, Radau~IIA, ESDIRK und BDF) diese Barriere durch L\"osung nichtlinearer Stufengleichungen?}
 \end{leitfrage}

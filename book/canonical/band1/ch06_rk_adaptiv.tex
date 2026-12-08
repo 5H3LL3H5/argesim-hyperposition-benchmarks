@@ -7,8 +7,10 @@
 \chapter[Runge-Kutta und adaptive Schrittweite]{Runge-Kutta-Verfahren, Fehleranalyse und adaptive Schrittweitensteuerung}
 \label{ch:I_6}
 
+\noindent\textbf{Erst verstehen.} Eine Kamera soll einen schnell abk\"uhlenden Sensor und seinen sp\"ateren ruhigen Verlauf aufnehmen. Wo w\"urden Sie viele Bilder einplanen, wo wenige? Beim numerischen Rechnen geht es nicht nur um die Steilheit, sondern um den gesch\"atzten Fehler eines Schrittes. Wir bauen ein Verfahren, das die Schrittweite selbst anpasst und einen misslungenen Versuch wiederholt.
+
 \begin{leitfrage}[Leitfrage dieses Kapitels]
-Ein thermischer Sensor k\"uhlt nach einem Sprung zun\"achst rasant ab und ver\"andert seine Temperatur sp\"ater kaum noch. F\"ur eine wirtschaftliche Simulation m\"ussen die Zeitschritte am Anfang klein und im flachen Auslauf gro{\ss} sein. Da der Solver die exakte L\"osungskurve w\"ahrend der Rechnung nicht kennt, stellt sich die zentrale Frage: \emph{Wie kann ein Einschrittverfahren aus seinen eigenen Zwischenstufen ein verl\"assliches lokales Fehlerma{\ss} gewinnen, die Schrittweite stabil regeln und dabei zwischen den Schrittgrenzen beliebig genaue Messwerte liefern?}
+Ein thermischer Sensor k\"uhlt nach einem Sprung zun\"achst rasant ab und ver\"andert seine Temperatur sp\"ater kaum noch. F\"ur eine wirtschaftliche Simulation m\"ussen die Zeitschritte am Anfang klein und im flachen Auslauf gro{\ss} sein. Da der Solver die exakte L\"osungskurve w\"ahrend der Rechnung nicht kennt, stellt sich die zentrale Frage: \emph{Wie kann ein Einschrittverfahren aus seinen eigenen Zwischenstufen ein verl\"assliches lokales Fehlerma{\ss} gewinnen, die Schrittweite stabil regeln und dabei an frei w\"ahlbaren Ausgabezeitpunkten zwischen den Schrittgrenzen N\"aherungswerte mit kontrolliertem Interpolationsfehler liefern?}
 \end{leitfrage}
 
 \noindent
@@ -503,13 +505,13 @@ Aus der Taylor-Entwicklung haben wir die algebraischen Ordnungsbedingungen expli
 \setlength{\medskipamount}{0pt}%
 \setlist[enumerate]{leftmargin=1.8em,itemsep=0pt,parsep=0pt,topsep=0pt}%
 
-\begin{aufgabe}[Basis]{Ordnungsbedingungen und Mittelpunktregel}
+\begin{aufgabe}[\"Ubung]{Ordnungsbedingungen und Mittelpunktregel}
 \label{ex:I_6_1}
 Pr\"ufen Sie f\"ur das zweistufige explizite Mittelpunktverfahren ($c = (0, 1/2)\transpose$, $a_{21} = 1/2$, $b = (0, 1)\transpose$) alle Ordnungsbedingungen aus \satzref{satz:I_6_ordnung} bis einschlie{\ss}lich $p = 3$ und bestimmen Sie die erreichte Verfahrensordnung. Berechnen Sie anschlie{\ss}end f\"ur $\tdot{y} = -y/(1\,\unit{s})$, $y(0) = 1$ einen Schritt mit $\hstep = 1/4\,\unit{s}$ und vergleichen Sie ihn mit dem exakten Wert $\mathrm{e}^{-1/4}$.
 \loesungsverweis{sol:I_6_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Schrittweitenanpassung mit I- und PI-Regler}
+\begin{aufgabe}[\"Ubung]{Schrittweitenanpassung mit I- und PI-Regler}
 \label{ex:I_6_2}
 Bei einem adaptiven Lauf mit \texttt{BS3(2)} ($q = 3$) sei die aktuelle Schrittweite $\hstep = 0{,}25\,\unit{s}$. Der normierte Fehlersch\"atzer liefert $E_n = 8$.
 \begin{enumerate}[label=\alph*)]
@@ -519,7 +521,7 @@ Bei einem adaptiven Lauf mit \texttt{BS3(2)} ($q = 3$) sei die aktuelle Schrittw
 \loesungsverweis{sol:I_6_2}
 \end{aufgabe}
 
-\begin{aufgabe}[Transfer]{Blindstelle eines eingebetteten Paares erkennen}
+\begin{aufgabe}[\"Ubung]{Blindstelle eines eingebetteten Paares erkennen}
 \label{ex:I_6_3}
 Ein Kollege testet das Abklingproblem $\tdot{y} = -2\,y/(1\,\unit{s})$, $y(0) = 1$ mit einem einzigen \texttt{BS3(2)}-Schritt der L\"ange $\hstep = 0{,}5\,\unit{s}$ und berichtet euphorisch, dass die Paardifferenz $\delta = 0$ sei, also kein Diskretisierungsfehler vorliege.
 \begin{enumerate}[label=\alph*)]
@@ -529,7 +531,7 @@ Ein Kollege testet das Abklingproblem $\tdot{y} = -2\,y/(1\,\unit{s})$, $y(0) = 
 \loesungsverweis{sol:I_6_3}
 \end{aufgabe}
 
-\begin{aufgabe}[Forschung]{Hermite-Nichtmonotonie und Zeitschritt-Fehlerbudget}
+\begin{aufgabe}[Vertiefung]{Hermite-Nichtmonotonie und Zeitschritt-Fehlerbudget}
 \label{ex:I_6_4}
 F\"ur ein einheitsnormiertes Intervall $\theta \in [0, 1]$ besitze eine glatte Zustandsbahn die Endwerte $y_0 = 0$, $y_1 = 1$ sowie die skalierten Randsteigungen $\hstep f_0 = 8$ und $\hstep f_1 = 0$.
 \begin{enumerate}[label=\alph*)]

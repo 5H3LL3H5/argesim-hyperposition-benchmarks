@@ -737,11 +737,17 @@
 \newcommand{\keepnextitem}{\@itempenalty=10000\relax}
 \newcommand{\resetitembreak}{\@itempenalty=-51\relax}
 \newcommand{\keepnestedlist}{\par\nopagebreak\@beginparpenalty=10000\relax}
+% Keep legacy source keys readable while printing the common task levels.
+\newcommand{\argeaufgabeniveau}[1]{%
+  \ifstrequal{#1}{Basis}{\"Ubung}{%
+    \ifstrequal{#1}{Transfer}{Vertiefung}{%
+      \ifstrequal{#1}{Forschung}{Vertiefung}{#1}}}%
+}
 \newenvironment{aufgabe}[2][Basis]{%
   \refstepcounter{argeaufg}%
   \@endparpenalty=10000\relax
   \par\medskip\noindent
-  {\raggedright\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (#1)%
+  {\raggedright\sffamily\bfseries\color{argenavy}Aufgabe~\theargeaufg\ (\argeaufgabeniveau{#1})%
   \if\relax\detokenize{#2}\relax\else\ {\sffamily\bfseries\color{argesea}--- #2}\fi
   \par}\nopagebreak\smallskip\@nobreaktrue
 }{%

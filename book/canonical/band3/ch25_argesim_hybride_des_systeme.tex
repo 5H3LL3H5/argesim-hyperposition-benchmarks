@@ -6,6 +6,8 @@
 \chapter[DES-, Regelungs- und Hybridsysteme]{\texorpdfstring{Ereignisdiskrete, geregelte und hybride ARGESIM-Systeme}{Ereignisdiskrete, geregelte und hybride ARGESIM-Systeme}}
 \label{ch:III_3}
 
+\noindent\textbf{Erst verstehen.} In einer Montagelinie warten zwei Maschinen auf dieselbe Palette. Wenn beide eine Ressource halten und jeweils auf die andere warten, kann die Produktion stillstehen. Mehr Paletten helfen nicht zwangsl\"aufig. Wir untersuchen die Regeln f\"ur Ereignisse, Ressourcenzuteilung und kontinuierliche Bewegung gemeinsam.
+
 \begin{leitfrage}[Warum kippt eine Fertigungsstra{\ss}e bei einer einzigen zus\"atzlichen Palette, w\"ahrend eine lineare Tankregelung bei $T_{\text{ab}} > 21{,}97\,\text{s}$ entgleist?]
 In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 gen\"ugt ein gleichzeitiger Zeitstempel bei $t = 7$, um je nach Tie-Break-Reihenfolge zwei v\"ollig verschiedene Wartekaskaden auszul\"osen. Und in einer linearen Einer-Tank-P/ZOH-N\"aherung des geregelten Zweitanksystems~C09 ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) entscheidet ein Abtastintervall unterhalb der Schranke $\ln(3)/0{,}05 \approx 21{,}97\,\text{s}$ \"uber Stabilit\"at oder Oszillation. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
 \end{leitfrage}
@@ -185,56 +187,51 @@ Die kleinste ganzzahlige Stichprobe ist $R = 119$. Bei $R = 100$ garantiert dies
 
 % ----------------------------------------------------------------------------
 \needspace{11\baselineskip}
-\section{Implementierung in Python}
+\section{Algorithmus: Deterministischer Ereigniskalender}
 \label{sec:III_3_python}
 
-Das folgende Python-Skript implementiert f\"ur die C10- und C22-Modelle den generischen, deterministischen \texttt{HyperTime}-Ereigniskalender (\texttt{HyperTimeScheduler}).\nopagebreak
+Der folgende Pseudocode zeigt den Kern des generischen Ereigniskalenders f\"ur C10 und C22. Die Vorrangregel geh\"ort zum Modell; der Kalender erzwingt die vorgegebene Ordnung. Die Zeitrepr\"asentation muss dabei die ben\"otigte Aufl\"osung erhalten (Band~II, Kapitel~II.6).
 
 \needspace{5\baselineskip}
-\begin{lstlisting}[language=Python,aboveskip=4pt,caption={Deterministischer HyperTime-Event-Scheduler f\"ur C10/C22 \mbox{in Python}.}]
-import heapq
-from dataclasses import dataclass, field
-from typing import Callable, List, Tuple
-
-
-@dataclass(order=True)
-class HyperEvent:
-    time: float
-    micro: int
-    prio: int
-    seq: int
-    kind: str = field(compare=False)
-    payload: Tuple = field(compare=False, default=())
-
-
-class HyperTimeScheduler:
-    """Deterministic Superdense DES scheduler (HyperTime(t, m))."""
-
-    def __init__(self) -> None:
-        self._heap: List[HyperEvent] = []
-        self._seq: int = 0
-        self.now: float = 0.0
-        self.micro: int = 0
-
-    def schedule(self, time: float, micro: int, prio: int, kind: str, payload: Tuple = ()) -> None:
-        if (time, micro) < (self.now, self.micro):
-            raise ValueError("Cannot schedule event into the past.")
-        self._seq += 1
-        heapq.heappush(self._heap, HyperEvent(time, micro, prio, self._seq, kind, payload))
-
-    def run(self, t_end: float, handler: Callable[[HyperEvent, "HyperTimeScheduler"], None]) -> int:
-        processed = 0
-        while self._heap:
-            ev = self._heap[0]
-            if ev.time > t_end:
-                break
-            heapq.heappop(self._heap)
-            self.now = ev.time
-            self.micro = ev.micro
-            handler(ev, self)
-            processed += 1
-        return processed
-\end{lstlisting}
+\begin{algorithmus}[Ereignis einf\"ugen und n\"achstes Ereignis ausf\"uhren]
+\label{alg:III_3_hypertime_pseudocode}
+\textbf{Zustand:} Min-Priorit\"atswarteschlange $Q$, Uhr $(t,m)$,
+fortlaufende Einf\"ugenummer $s$. Initial: $Q=\varnothing$,
+$(t,m)=(0,0)$, $s=0$.
+\par\smallskip
+\textbf{Prozedur Einf\"ugen} ($t_e,m_e,p_e,\mathrm{Typ},\mathrm{Daten}$):
+\begin{enumerate}
+\item Falls $(t_e,m_e)<_{\mathrm{lex}}(t,m)$: Fehler melden.
+\item $s\gets s+1$; lege das Ereignis mit Schl\"ussel
+$(t_e,m_e,p_e,s)$ in $Q$ ab.
+\end{enumerate}
+\textbf{Prozedur Ausf\"uhren} ($T$):
+\begin{enumerate}
+\item $n\gets0$.
+\item Solange $Q\neq\varnothing$ und die kleinste physikalische
+Ereigniszeit in $Q$ h\"ochstens $T$ ist:
+  \begin{enumerate}
+  \item $e\gets$ entnimm das Ereignis mit kleinstem
+  lexikographischem Schl\"ussel.
+  \item $(t,m)\gets(t_e,m_e)$.
+  \item F\"uhre den modellabh\"angigen Ereignishandler aus;
+  dieser darf neue Ereignisse einf\"ugen.
+  \item $n\gets n+1$.
+  \end{enumerate}
+\item Gib $n$ zur\"uck.
+\end{enumerate}
+\end{algorithmus}
+Ein kausal erzeugtes Folgeereignis mit derselben physikalischen
+Zeit wird bei Bedarf auf eine h\"ohere Mikrostufe gelegt.
+Soll eine feste Priorit\"atsordnung auch unter dynamischer
+Einf\"ugung innerhalb derselben Mikrostufe gelten, darf kein
+bereits abgearbeiteter Schl\"ussel unterschritten werden.
+Gleichzeitige Eingaben m\"ussen gem\"a{\ss} Modellvertrag geb\"undelt
+oder mit einer definierten Konfliktregel verarbeitet werden.
+Die Einf\"ugenummer allein macht die Ergebnisse nicht unabh\"angig
+von einer ver\"anderten Eingabereihenfolge. Ein Zeno-Schutz und
+die exakte Zeitdarstellung sind zus\"atzliche Anforderungen an
+die ausf\"uhrbare Laufzeitumgebung.
 
 \begin{laborbox}[Rechenlabore: QSS-Pr\"ufung und Transferatlas]
 Die deterministischen \texttt{HyperTime}-L\"aufe f\"ur C02, C08, C10, C20 und C22 sowie der hybride Fuzzy-Tankregler~C09 sind in \texttt{labs/qss\_pruefung/} hinterlegt. Dar\"uber hinaus dokumentiert \texttt{labs/transferatlas/} die ereigniskonsistente Kanal- und Methodenwahl \"uber die zehn diskret-hybriden Systeme bis in die abgeleiteten Regelungs- und Operatorstudien.

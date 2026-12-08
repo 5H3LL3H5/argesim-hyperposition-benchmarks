@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..ivp import (
     InitialValueProblem,
@@ -294,6 +294,13 @@ def _implicit_bdf_partition(
             damping *= 0.5
         if not accepted:
             raise _StepFailure("BDF Newton line search did not converge")
+        # The budget counts accepted corrections. The final permitted correction
+        # may already satisfy the residual tolerance and must still be checked.
+        if trial_norm <= newton_tolerance:
+            state = list(template)
+            for index, value in zip(bdf_indices, values):
+                state[index] = value
+            return tuple(_finite_state(state, method="liqss-bdf Newton solve")), evaluations
     raise _StepFailure("BDF Newton iteration did not converge")
 
 
@@ -828,6 +835,17 @@ def liqss_bdf(
     if jacobian is not None and not callable(jacobian):
         raise TypeError("jacobian must be callable")
 
+    # Count actual RHS invocations at one boundary, including failed Newton and
+    # coupling attempts. Return-only local counters cannot account for exceptions.
+    actual_rhs_evaluations = 0
+    original_rhs = problem.rhs
+
+    def counted_rhs(t: float, y: Sequence[float]) -> Sequence[float]:
+        nonlocal actual_rhs_evaluations
+        actual_rhs_evaluations += 1
+        return original_rhs(t, y)
+
+    problem = replace(problem, rhs=counted_rhs)
     span = problem.t_bound - problem.t0
     time = problem.t0
     state = tuple(problem.y0)
@@ -986,7 +1004,7 @@ def liqss_bdf(
         stats=SolverStats(
             accepted + accepted_qss_events,
             rejected,
-            evaluations,
+            actual_rhs_evaluations,
         ),
     )
 

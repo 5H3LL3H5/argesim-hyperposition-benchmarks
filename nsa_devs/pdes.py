@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import bisect
 import copy
+import hashlib
 import heapq
+import json
 import random
 from collections import deque
 from collections.abc import Callable, Sequence
@@ -27,6 +29,27 @@ from .hypertime import HyperTime, Scalar, _as_fraction
 from .scheduler import DesScheduler
 
 _IMMUTABLE_SCALARS = (int, float, str, bytes, bool, type(None), Fraction)
+
+
+def _checksum_value(value: Any) -> Any:
+    """Canonical diagnostic encoding of supported scalar/container states."""
+    if value is None or type(value) in (bool, int, str):
+        return [type(value).__name__, value]
+    if type(value) is float:
+        return ["float", value.hex()]
+    if isinstance(value, Fraction):
+        return ["fraction", value.numerator, value.denominator]
+    if isinstance(value, bytes):
+        return ["bytes", value.hex()]
+    if isinstance(value, (tuple, list)):
+        return [type(value).__name__, [_checksum_value(item) for item in value]]
+    if isinstance(value, dict):
+        entries = [(_checksum_value(key), _checksum_value(item)) for key, item in value.items()]
+        return ["dict", sorted(entries, key=lambda pair: json.dumps(pair[0], sort_keys=True))]
+    if isinstance(value, (set, frozenset)):
+        entries = [_checksum_value(item) for item in value]
+        return [type(value).__name__, sorted(entries, key=lambda item: json.dumps(item, sort_keys=True))]
+    raise TypeError("checksum supports scalar/container payloads; compare full traces for arbitrary objects")
 
 
 def _clone_value(value: Any) -> Any:
@@ -117,15 +140,12 @@ class PdesResult:
 
     @property
     def checksum(self) -> int:
-        value = 0
-        for rec in self.trace:
-            value = (
-                value * 1_000_003
-                + rec.lp_id * 97
-                + rec.time.micro * 31
-                + hash((rec.time.macro, rec.priority, repr(rec.payload)))
-            ) % 2_147_483_647
-        return value
+        """Process-stable summary; equality is not a trace-parity certificate."""
+        trace = tuple((rec.lp_id, rec.time.macro, rec.time.micro, rec.priority,
+                       rec.payload, rec.sender_lp, rec.causal_id) for rec in self.trace)
+        encoded = json.dumps(_checksum_value((trace, self.final_states)), ensure_ascii=True,
+                             separators=(",", ":")).encode("ascii")
+        return int.from_bytes(hashlib.sha256(encoded).digest(), "big") % 2_147_483_647
 
 
 @dataclass(frozen=True)
@@ -223,15 +243,22 @@ class PdesModel:
                 self.in_edges[dst].append(src)
             self.edge_lookaheads[(src, dst)] = _to_hypertime(la)
 
-    def find_zero_lookahead_cycle(self) -> list[int] | None:
-        """Return a directed cycle whose edges all have zero lookahead, or None."""
+    def find_zero_lookahead_cycle(
+        self, *, require_macro_progress: bool = False
+    ) -> list[int] | None:
+        """Find a cycle with no guaranteed progress.
+
+        With ``require_macro_progress``, microscopic lookahead is included in
+        the unsafe subgraph: finitely many microsteps cannot cross a positive
+        macro-time gap. The default retains the literal zero-lookahead query.
+        """
 
         # Tarjan SCC on the subgraph of zero-lookahead edges.
         zero_adj: dict[int, list[int]] = {lp_id: [] for lp_id in self.lp_ids}
         for src, dsts in self.edges.items():
             for dst in dsts:
                 la = self.edge_lookaheads[(src, dst)]
-                if not _is_positive_lookahead(la):
+                if (la.macro == 0 if require_macro_progress else not _is_positive_lookahead(la)):
                     if src == dst:
                         return [src, src]
                     zero_adj[src].append(dst)
@@ -448,10 +475,11 @@ class ConservativePdesEngine:
         max_events: int = 1_000_000,
         max_null_messages: int = 5_000_000,
     ) -> None:
-        cycle = model.find_zero_lookahead_cycle()
+        cycle = model.find_zero_lookahead_cycle(require_macro_progress=True)
         if cycle is not None:
             raise ValueError(
-                f"zero-lookahead cycle detected in LP graph: {cycle}"
+                f"zero-lookahead cycle in macro time detected in LP graph: {cycle}; "
+                "positive microscopic lookahead alone cannot guarantee macro progress"
             )
         self.model = model
         self.max_events = max_events

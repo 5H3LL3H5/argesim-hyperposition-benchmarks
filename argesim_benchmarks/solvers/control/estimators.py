@@ -32,6 +32,39 @@ def _as_2d_square(matrix: np.ndarray, name: str) -> np.ndarray:
     return arr
 
 
+def _as_covariance(
+    matrix: np.ndarray, dim: int, name: str, *, positive_definite: bool = False
+) -> np.ndarray:
+    """Validate covariance with a scale-relative roundoff allowance for PSD.
+
+    Only eigenvalues within 64*n*eps*max(abs(P)) below zero are treated as
+    roundoff. Scaling before the eigenvalue check avoids an absolute tolerance
+    in physical units. Measurement covariance must be strictly positive definite.
+    """
+    arr = _as_2d_square(matrix, name)
+    if arr.shape != (dim, dim):
+        raise ValueError(f"{name} must have shape ({dim}, {dim})")
+    scale = float(np.max(np.abs(arr)))
+    if scale == 0.0:
+        if positive_definite:
+            raise ValueError(f"{name} must be positive definite")
+        return arr.copy()
+    scaled = arr / scale
+    tolerance = 64.0 * dim * np.finfo(float).eps
+    if not np.allclose(scaled, scaled.T, rtol=0.0, atol=tolerance):
+        raise ValueError(f"{name} must be symmetric")
+    sym = 0.5 * scaled + 0.5 * scaled.T
+    eigenvalues, vectors = np.linalg.eigh(sym)
+    if positive_definite:
+        if eigenvalues[0] <= 0.0:
+            raise ValueError(f"{name} must be positive definite")
+    elif eigenvalues[0] < -tolerance:
+        raise ValueError(f"{name} must be positive semidefinite")
+    elif eigenvalues[0] < 0.0:
+        sym = (vectors * np.maximum(eigenvalues, 0.0)) @ vectors.T
+    return sym * scale
+
+
 def _as_matrix(matrix: np.ndarray, rows: int | None, cols: int | None, name: str) -> np.ndarray:
     arr = np.asarray(matrix, dtype=np.float64)
     if arr.ndim == 1:
@@ -88,17 +121,24 @@ def observability_diagnostics(
     thresh = (
         float(tol)
         if tol is not None
-        else float(max(obsv.shape) * np.finfo(np.float64).eps * max(1.0, svals[0]))
+        else float(max(obsv.shape) * np.finfo(np.float64).eps * svals[0])
     )
     rank = int(np.sum(svals > thresh))
     cond = float(svals[0] / svals[-1]) if svals[-1] > 0.0 else float("inf")
 
     eigs = np.linalg.eigvals(a)
+    if tol is not None and (not math.isfinite(tol) or tol <= 0.0):
+        raise ValueError("observability tolerance must be positive and finite")
     pbh_min = float("inf")
+    pbh_rank = n
     eye_n = np.eye(n, dtype=np.complex128)
     for lam in eigs:
         pbh = np.vstack((lam * eye_n - a.astype(np.complex128), c.astype(np.complex128)))
-        sv = float(np.linalg.svd(pbh, compute_uv=False)[-1])
+        pbh_svals = np.linalg.svd(pbh, compute_uv=False)
+        pbh_threshold = (float(tol) if tol is not None else
+                         max(pbh.shape) * np.finfo(float).eps * float(pbh_svals[0]))
+        pbh_rank = min(pbh_rank, int(np.sum(pbh_svals > pbh_threshold)))
+        sv = float(pbh_svals[-1])
         if sv < pbh_min:
             pbh_min = sv
 
@@ -106,7 +146,11 @@ def observability_diagnostics(
         "state_dim": n,
         "output_dim": int(c.shape[0]),
         "rank": rank,
-        "is_observable": rank == n,
+        "is_observable": pbh_rank == n,
+        "classification_method": "PBH with per-matrix singular-value tolerance",
+        "pbh_min_rank": pbh_rank,
+        "kalman_is_observable": rank == n,
+        "rank_diagnostics_agree": (rank == n) == (pbh_rank == n),
         "singular_values": svals.tolist(),
         "condition_number": cond,
         "pbh_min_singular_value": pbh_min,
@@ -384,12 +428,8 @@ class KalmanFilter:
             self.b_mat = _as_matrix(b_mat, n, None, "B")
         self.c_mat = _as_matrix(c_mat, None, n, "C")
         p_out = self.c_mat.shape[0]
-        self.q_cov = _as_2d_square(q_cov, "Q")
-        if self.q_cov.shape[0] != n:
-            raise ValueError(f"Q must have shape ({n}, {n})")
-        self.r_cov = _as_2d_square(r_cov, "R")
-        if self.r_cov.shape[0] != p_out:
-            raise ValueError(f"R must have shape ({p_out}, {p_out})")
+        self.q_cov = _as_covariance(q_cov, n, "Q")
+        self.r_cov = _as_covariance(r_cov, p_out, "R", positive_definite=True)
         self.x = (
             np.zeros(n, dtype=np.float64)
             if x0 is None
@@ -398,7 +438,7 @@ class KalmanFilter:
         self.p = (
             np.eye(n, dtype=np.float64)
             if p0 is None
-            else _as_2d_square(p0, "P0").copy()
+            else _as_covariance(p0, n, "P0")
         )
         if self.p.shape[0] != n:
             raise ValueError(f"P0 must have shape ({n}, {n})")
@@ -410,7 +450,7 @@ class KalmanFilter:
             u_vec = np.asarray(u, dtype=np.float64).reshape(self.b_mat.shape[1])
             self.x = self.x + self.b_mat @ u_vec
         self.p = self.a_mat @ self.p @ self.a_mat.T + self.q_cov
-        self.p = 0.5 * (self.p + self.p.T)
+        self.p = _as_covariance(self.p, len(self.x), "predicted covariance")
         return self.x.copy()
 
     def update(self, y: np.ndarray | float) -> tuple[np.ndarray, np.ndarray]:
@@ -424,7 +464,7 @@ class KalmanFilter:
         # Joseph stabilized covariance update: (I - K C) P (I - K C)^T + K R K^T
         ikh = self._eye_n - k_gain @ self.c_mat
         self.p = ikh @ self.p @ ikh.T + k_gain @ self.r_cov @ k_gain.T
-        self.p = 0.5 * (self.p + self.p.T)
+        self.p = _as_covariance(self.p, len(self.x), "updated covariance")
         return self.x.copy(), innovation
 
     def step(
@@ -456,11 +496,15 @@ class ExtendedKalmanFilter:
         self.h_func = h_func
         self.n = int(state_dim)
         self.m = int(meas_dim)
+        if self.n < 1 or self.m < 1:
+            raise ValueError("state and measurement dimensions must be positive")
         self.f_jac = f_jac
         self.h_jac = h_jac
         self.fd_eps = float(fd_eps)
-        self.q_cov = _as_2d_square(q_cov, "Q")
-        self.r_cov = _as_2d_square(r_cov, "R")
+        if not math.isfinite(self.fd_eps) or self.fd_eps <= 0.0:
+            raise ValueError("finite difference epsilon must be positive and finite")
+        self.q_cov = _as_covariance(q_cov, self.n, "Q")
+        self.r_cov = _as_covariance(r_cov, self.m, "R", positive_definite=True)
         self.x = (
             np.zeros(self.n, dtype=np.float64)
             if x0 is None
@@ -469,7 +513,7 @@ class ExtendedKalmanFilter:
         self.p = (
             np.eye(self.n, dtype=np.float64)
             if p0 is None
-            else _as_2d_square(p0, "P0").copy()
+            else _as_covariance(p0, self.n, "P0")
         )
         self._eye_n = np.eye(self.n, dtype=np.float64)
 
@@ -494,7 +538,7 @@ class ExtendedKalmanFilter:
         )
         self.x = np.asarray(self.f_func(self.x, u), dtype=np.float64).reshape(self.n)
         self.p = f_mat @ self.p @ f_mat.T + self.q_cov
-        self.p = 0.5 * (self.p + self.p.T)
+        self.p = _as_covariance(self.p, self.n, "predicted covariance")
         return self.x.copy()
 
     def update(self, y: np.ndarray | float) -> tuple[np.ndarray, np.ndarray]:
@@ -512,7 +556,7 @@ class ExtendedKalmanFilter:
         self.x = self.x + k_gain @ innovation
         ikh = self._eye_n - k_gain @ h_mat
         self.p = ikh @ self.p @ ikh.T + k_gain @ self.r_cov @ k_gain.T
-        self.p = 0.5 * (self.p + self.p.T)
+        self.p = _as_covariance(self.p, self.n, "updated covariance")
         return self.x.copy(), innovation
 
     def step(

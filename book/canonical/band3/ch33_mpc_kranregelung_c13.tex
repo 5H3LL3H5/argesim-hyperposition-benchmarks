@@ -8,6 +8,8 @@
 \chapter[MPC und Kranregelung (C13)]{Model Predictive Control und \mbox{Kranregelung (C13)}}
 \label{ch:III_11}
 
+\noindent\textbf{Erst verstehen.} Eine Kranlast soll schnell an ihr Ziel gelangen und dabei m\"oglichst wenig schwingen. Abruptes Beschleunigen ist naheliegend, kann aber das Pendeln verst\"arken. Statt nur auf den aktuellen Positionsfehler zu reagieren, berechnen wir mehrere m\"ogliche zuk\"unftige Bewegungen, w\"ahlen eine zul\"assige Stellfolge und f\"uhren zun\"achst nur ihren ersten Schritt aus.
+
 \begin{leitfrage}[Leitfrage des Kapitels]
 Ein Br\"uckenkran (ARGESIM-Benchmark~C13 \cite{breitenecker1997c13}, Leitbeispiel~LB-05) soll eine $100\,\unit{kg}$ schwere Last an einem $5\,\unit{m}$ langen Seil rasch zur Zielposition $x_{\mathrm{ref}} = 3{,}0\,\unit{m}$ verfahren, ohne dass die Last pendelt oder die Antriebskraft ($\abs{u} \le 160\,\unit{N}$) sowie ihre Stellrate ($\abs{\Delta u} \le 40\,\unit{N/Takt}$) \"uberschritten werden. Pl\"otzlich greift eine unbekannte konstante Windlast $f_d = -40\,\unit{N}$ an der Last an: Ein klassischer LQR- oder Standard-MPC-Regler bleibt dauerhaft $0{,}5\,\unit{m}$ vor dem Ziel stehen, und in einem separaten Lastpuls-Szenario l\"asst ein um Faktor~$3$ fehlparametrisiertes lineares ZOH-Ersatzmodell (als deterministischer Stellvertreter f\"ur Modellfehlanpassung eines Surrogats) den Pendelwinkel ohne Residuen-W\"achter auf \"uber $2{,}1\,\unit{rad}$ aufschaukeln. \textbf{Wie garantiert Offset-free MPC unter Stellgr\"o{\ss}en- und Ratenbeschr\"ankungen station\"are Genauigkeit trotz unbekannter St\"orungen, und wie sch\"utzt ein Residuen-W\"achter Surrogat-MPC zuverl\"assig vor Modellfehlanpassungen?}
 \end{leitfrage}

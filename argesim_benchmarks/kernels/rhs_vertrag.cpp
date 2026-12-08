@@ -1,7 +1,7 @@
 // C++20 ODE/DAE RHS and residual interface contract verifier:
 // - const state invariance via std::span<const double>
 // - zero-allocation evaluation check during RHS/residual loops
-// - ODE RHS and index-2 DAE residual consistency verification
+// - ODE RHS and index-3 position-constraint DAE residual consistency verification
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -184,15 +184,20 @@ void run_self_check() {
 }
 
 void run_bench(std::size_t iters) {
-    const std::array<double, 2> y0{1.2, -0.4};
+    // Volatile input reads keep the arithmetic observable under -O3/LTO.
+    // Varying both state components prevents replacement by a constant rate.
+    // The reported rate includes input generation and checksum accumulation.
+    volatile double input_seed = 1.2;
     std::array<double, 2> rate{};
     volatile double sink = 0.0;
     const auto t0 = std::chrono::steady_clock::now();
     {
         AllocGuard guard;
         for (std::size_t i = 0; i < iters; ++i) {
+            const double perturbation = static_cast<double>(i % 17) * 1.0e-4;
+            const std::array<double, 2> y0{input_seed + perturbation, -0.4 + perturbation};
             vanderpol_rhs(static_cast<double>(i) * 1.0e-4, y0, rate);
-            sink += rate[1];
+            sink = sink + rate[0] + rate[1];
         }
     }
     const auto t1 = std::chrono::steady_clock::now();
