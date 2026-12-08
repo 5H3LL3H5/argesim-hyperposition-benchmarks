@@ -214,6 +214,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_fno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} F\"ur $v\in\R^{B\times C\times N}$ hat die reelle FFT $\lfloor N/2\rfloor+1$ gespeicherte Frequenzen. $\hat w_k=R_k\hat v_k$ mischt $C$ Eingangskan\"ale zu $D$ Ausgabekan\"alen je behaltener Frequenz. Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M$ gehaltene Moden. Reelle DC- und Nyquist-Werte in der Lehrkonstruktion sind von den frei komplex gespeicherten Gewichten des lokalen Prototyps zu unterscheiden.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine Fourier-Mode, deren Index im behaltenen Band liegt, wird mit dem komplexen Modengewicht multipliziert. Oberhalb der Bandgrenze verschwindet nur der Spektralzweig. Beim 1D-Prototyp bleiben die kompakten Gewichte komplex gespeichert; die reelle inverse FFT verarbeitet die Endpunkte nach ihrer eigenen Konvention.
 
 
@@ -232,6 +234,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_tfno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Faktoriere $R\in\mathbb C^{C\times D\times M_x\times M_y}$ entlang seiner vier Achsen. Aus $R_{cdkl}=\sum_{a,b,i,j}G_{abij}U_{ca}V_{db}P_{ki}Q_{lj}$ folgt die Parameterzahl als Produkt der vier R\"ange plus Summe der vier Faktormatrixgr\"o{\ss}en. Diese Z\"ahlung enth\"alt keinen FFT-Aufwand und h\"angt nicht von der Reihenfolge der Kontraktionen ab.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Ein Gewichtstensor der Form $(8,8,4,4)$ hat 1024 dichte Eintr\"age. Tucker-Rang $(2,2,2,2)$ ergibt $2^4=16$ Kerneintr\"age und $2(8+8+4+4)=48$ Faktoreintr\"age pro Gewichtstensor. Die 64 komplexen Eintr\"age entsprechen 128 reellen Freiheitsgraden.
 
 
@@ -250,6 +254,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_sfno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Auf der Kugel schreibt man $v(\theta,\varphi)\approx\sum_{\ell,m}\hat v_{\ell m}Y_{\ell m}(\theta,\varphi)$ mit $|m|\le\ell$. Bis Grad $L$ gibt es $(L+1)^2$ Koeffizienten je Kanal. Die diskrete Breitenquadratur braucht das zur Kugel passende Ma{\ss}; ein Kanalquerschnitt hat weder dieselbe Basis noch dieselbe Randtopologie.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Die konstante Kugelmode hat Grad null. Ein Filter mit Einheitsgewicht dort und null auf allen weiteren Graden liefert aus einer konstanten Eingabe dieselbe Konstante, sofern die diskrete Projektion die Konstante exakt reproduziert.
 
 
@@ -268,6 +274,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_uno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Eine Gitterabbildung $D_h$ liefert grobe Merkmale $(B,C,H_c,W_c)$. Ein grober Operator $K_c$ wird mit $U_h$ zur\"uck auf $(H,W)$ abgebildet. Der Decoder verarbeitet $[U_hK_cD_hv,v_{\rm skip}]$ entlang des Kanalindex. Geringere Grobgitterkosten m\"ussen gegen den Skip-Speicher und die feinen Stufen bilanziert werden.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Bei einer Verkleinerung von 32 mal 32 auf 16 mal 16 sinkt die Knotenzahl um den Faktor vier. Der feine Skip kann Detail liefern, das in den groben Merkmalen verloren ging. Das ist keine Garantie f\"ur Rekonstruktion.
 
 
@@ -286,6 +294,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_fnogno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Beim Raster-zu-Abfrage-Schema liegen $N$ Rasterpunkte und $Q$ Abfragen getrennt vor. Eine Lehrform des Decoders ist $z(q)=\sum_{j\in\mathcal N(q)}w(q,p_j)v(p_j)$. Das Rechnen auf gefundenen Nachbarschaften kostet bei skalarer Mischung proportional zur Zahl der Kanten; die Nachbarschaftssuche ist gesondert zu z\"ahlen. Der lokale Punkt-Encoder ist ein zus\"atzlicher Schritt.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Der obere Pfad startet auf dem Raster. Der lokale Prototyp unten enkodiert zus\"atzlich unregelmaessige Eingaben. Ein Decoder mit zwei normierten Gewichten 1/4 und 3/4 gibt aus den Werten 2 und 6 den Wert 5 aus.
 
 
@@ -304,6 +314,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_gino}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Ein irregul\"ares Eingabefeld mit $N_p$ Punkten wird \"uber Graphkanten auf $N_g=HW$ latente Gitterknoten kodiert. Dort wirken Gitterspektralbl\"ocke, anschlie{\ss}end fragt ein Decoder $N_q$ Punkte ab. Ein Geometriekanal kennzeichnet am Gitter den Abstand. Encoder- und Decoderkanten sowie Rasterkosten m\"ussen getrennt angegeben werden.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Die Kodierung fasst Nachbarschaften im physikalischen Raum auf einem latenten Gitter zusammen. Distanzinformation kennzeichnet Geometrie, erzwingt aber keine Haftbedingung. Bei getrennten Geometriesplits sind Radius oder Lage die Einheit der Zurueckhaltung.
 
 
@@ -322,6 +334,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_localno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Bei $N$ Rasterpunkten ist ein direkter $s\times s$-Stencil mit $C$ Eingangs- und $D$ Ausgangskan\"alen von Ordnung $O(Ns^2CD)$; der Fourierzweig hat eigene Transformationskosten. Nahe einer Wand darf eine physikalische Nachbarschaft keine Verbindung durch Festk\"orper erzeugen. Das verlangt bei Geometrie-transfer eine explizite Geometriemaske oder geeignete Nachbarschaft.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Bei Gitterabstand h umfasst ein Stencil mit Radius einer Zelle entlang einer Achse die Reichweite h. Dieselbe Zellenzahl auf dem feinen Gitter hat eine kleinere physikalische Reichweite. Ein DFG-Vergleich braucht identische gehaltene Einlaeufe sowie eine qualifizierte Referenz. Wandschub und Druckauftrieb separat ausweisen.
 
 
@@ -340,6 +354,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_codano}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} F\"ur $V$ Variablen ist die Codomain-Mischung je Kopf und Ort eine $V\times V$-Abbildung. In einem vereinfachten Kopf gilt $A=\operatorname{softmax}(QK^\top/\sqrt{d})$, $z=AV_{\rm value}$. Das trennt die Interaktion der Feldvariablen von den spektralen Raumoperationen; die Speicherzahl pro Kopf w\"achst quadratisch in $V$.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Drei Variablentokens ergeben pro Kopf neun paarweise Attention-Eintraege. Die Kosten der lokalen Mischebene und der zus\"atzlichen raeumlichen Operatoren sind getrennt zu z\"ahlen.
 
 
@@ -358,6 +374,8 @@ offenen Transfer.
     \label{fig:III_08_atlas_uqno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Die K\"opfe geben Mittelwert und Skala mit gleicher Form $(B,C,H,W)$ aus. Je Kalibriertrajektorie entstehen standardisierte Residuen $|y-\widehat\mu|/\max(\widehat\sigma,10^{-6})$. $\max_{c,x,y}$ liefert einen Score pro Trajektorie, w\"ahrend eine Sortierung entlang der Batchachse pro Koordinate viele Quantile liefert. Die Unabh\"angigkeit bezieht sich auf Trajektorien.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Bei 19 unabh\"angigen Scores und $\alpha=0{,}1$ ist $k=\lceil20\cdot0{,}9\rceil=18$. F\"ur Scores $1,\ldots,19$ ist das Quantil 18. Punktweise Deckung und simultane Felddeckung verwenden unterschiedliche Scores.
 
 
@@ -377,6 +395,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_deeponet}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} F\"ur $S$ Eingabewerte und $Q$ Abfragen erzeugt der Branch $p$ Koeffizienten, der Trunk $Q$ Zeilen mit je $p$ Basiswerten. Zu rechnen ist die Matrix-Vektor-Kontraktion $z_q=\sum_{j=1}^p t_j(q)b_j(u)$, nach den Netzaufrufen $O(Qp)$. Ein abgefragter Randwert ist genau dann konstruktiv gesichert, wenn Darstellung und Randbedingung zusammenpassen.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Der Branch und Trunk erzeugen je p Werte. Bei Branch (2,1) und Trunk (1,0) liefert die Kontraktion 2. Die Sensoren m\"ussen die relevanten Freiheitsgrade des Eingangs unterscheiden.
 
 
@@ -395,6 +415,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_modal}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Die DST-I erfasst die inneren Gitterwerte zu Dirichlet-Randwerten null. Pro Mode koppelt hier eine $2\times 2$-Matrix die zwei Feldkoeffizienten, siehe \glref{eq:III_8_modal_2x2}. Werden nur $M$ Moden weitergef\"uhrt, gibt es $M$ kleine Systeme. Transformation, Berechnung oder Speicherung der Exponentialmatrizen und Trunkationsfehler getrennt betrachten.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Auf dem Einheitsquadrat ist $\sin(\pi x)\sin(\pi y)$ eine Dirichlet-Mode des negativen Laplace-Operators mit Eigenwert $2\pi^2$. Eine skalare Diffusion mit Koeffizient $D$ d\"ampft sie zur Zeit $T$ um $\exp(-2\pi^2DT)$.
 
 
@@ -413,6 +435,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_lno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Ein idealisierter linearer Zeitkern kann im Laplace-Raum als $R(s)=\sum_{j=1}^{p}r_j/(s-a_j)$ dargestellt werden. Seine kausale Impulsantwort enth\"alt $r_j\exp(a_j t)$ f\"ur $t\ge 0$. Ein dichtes Auswerten von $p$ Beitr\"agen an $N_t$ Zeiten kostet $O(pN_t)$; Transformations- und Netzaufwand kommen hinzu. Die Aussage \"uber Pole gilt f\"ur dieses Kernmodell.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine reelle stabile Relaxation mit Pol -a, a positiv, hat einen abklingenden Impulsantwortanteil exp(-a t). Fuer einen Kausalitaetstest duerfen Unterschiede nach einem Schnitt die Ausgabe davor nicht veraendern.
 
 
@@ -431,6 +455,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_wno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Eine diskrete Wavelet-Analyse bildet $N$ reelle Werte auf approximative und detaillierte Koeffizienten verschiedener Skalen ab. Die Gef\"alle an einer Front stecken in lokalisierten Details. Bei festem kurzen Filter kostet eine dyadische Analysestufe proportional zur Eingabel\"ange und die geometrische Summe aller Stufen $O(N)$; die gelernte Mischung ist darin nicht enthalten.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Im orthonormalen Haar-Paar liefert (3,1) einen Mittelanteil 4 geteilt durch Wurzel 2 und einen Detailanteil 2 geteilt durch Wurzel 2. Die inverse Transformation rekonstruiert beide Werte nur, wenn beide Anteile erhalten bleiben.
 
 
@@ -449,6 +475,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_hno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Bei einem radialen 2D-Feld entsteht der Ordnung-null-Hankel-Kern $J_0(kr)$ durch Integration der ebenen Fourierphase \"uber den Winkel. Das Integrationsma{\ss} ist $r\,\mathrm{d}r$. Dichte diskrete Quadratur mit $N_r$ Radien und $K$ Frequenzen braucht $O(N_r K)$. Die Spiegelkorrektur unten benutzt einen anderen Kern.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Die untere Zeile zeigt die getrennte Randkonstruktion. F\"ur einen geraden Faltungskern $K$ gilt am Rand $x=0$ $K(-y)-K(y)=0$. Diese Identit\"at gilt in der geraden 1D-Spiegelgeometrie.
 
 
@@ -467,6 +495,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_rno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Die Radon-Transformation sammelt Linienintegrale $(\mathcal R f)(\theta,s)$ bei Winkel $\theta$ und Abstand $s$. Bei $A$ Winkeln und $S$ Abst\"anden ist das Sinogramm ein Feld $A\times S$. Direkte Abtastung mit $J$ Werten pro Strahl kostet $O(ASJ)$ vor einer Rekonstruktion; fehlende Winkel bleiben eine Beobachtungsgrenze.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine Linienprojektion eines konstanten Feldes der Staerke c ueber eine Strecke L liefert c L. Wenige Projektionsrichtungen bestimmen das Feld im Allgemeinen nicht eindeutig.
 
 
@@ -485,6 +515,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_wlno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} In einer Lehrzerlegung erzeugt der Wavelet-Zweig Ortsmerkmale $W_xv$, der Laplace-Zweig Zeitmerkmale $L_tv$. Fusion braucht beide Darstellungen auf kompatiblen Raumzeitabfragen. F\"ur die Kosten m\"ussen Analysen, Fusion und Synthese separat angegeben werden. Ein pro Zeitfenster fitbarer Koeffizient darf im kausalen Test kein zuk\"unftiges Signal verwenden.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine reine Raumablation haelt den Zeitpfad fest. Eine reine Zeitablation haelt den Raumpfad fest. Die getrennte Auswertung verhindert, dass ein kleiner Gesamtfehler eine falsche Phase verdeckt.
 
 
@@ -503,6 +535,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_fmno}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Die Abbildung $r=e^\rho$ wandelt eine Skalierung bei festem Zentrum in eine Verschiebung von $\rho$ um. Ein log-polares Feld mit $H_\rho\times W_\theta$ Abtastungen erlaubt Fourier-Merkmale auf diesen Koordinaten. Die Interpolation in das neue Raster ist zus\"atzlicher Aufwand; das Zentrum $r=0$ verlangt eine gesonderte Behandlung.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine Skalierung r zu 2r verschiebt log(r) um log(2). Die Aussage setzt dasselbe Zentrum und einen positiven Radius voraus. Kanalwaende und Einlauf k\"onnen diese Symmetrie brechen.
 
 
@@ -521,6 +555,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_pino}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} F\"ur $B$ PDE-Instanzen und $Q$ Kollokationspunkte liefert der Operator Felder geeigneter Dimension. Der Trainingsverlust enth\"alt Datenfehler und Terme f\"ur PDE, Anfang und Rand. Zus\"atzliche Residualpunkte erh\"ohen Training und Ableitungsaufwand; die Vorw\"artsauswertung einer neuen Instanz braucht diese Punkte nicht als Optimierungsschritte.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Bei der Waermegleichung ist das innere Residuum u_t minus D mal u_xx. Ein kleiner mittlerer innerer Verlust enthaelt keine Information ueber eine ausgelassene Randbedingung.
 
 
@@ -539,6 +575,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_pinn}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Aus $Q$ Koordinatenabfragen entsteht ein Feld derselben Instanz. Automatische Differentiation liefert die f\"ur die Differentialgleichung ben\"otigten Ableitungen an Kollokationspunkten. Vergleiche die Kosten vieler Optimierungsschritte samt Ableitungen mit der L\"osung eines klassischen diskreten Systems; reine Netz-Auswertezeit reicht f\"ur den Einzelfall nicht.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Fuer den Kandidaten u(x)=x bei u_xx=0 verschwindet das innere Residuum, doch u(1)=1 kann eine geforderte homogene Randbedingung verletzen. Randwerte haben deshalb eigene Verlustterme oder eine harte Parametrisierung.
 
 
@@ -557,6 +595,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_hybrid}
   \end{minipage}
 \end{center}
+\noindent\textbf{Modellkern und Aufwand.} Vorschlag und R\"uckfall leben auf dem gleichen Zielgitter. F\"ur g\"ultige Felder lautet die Mischung $v=w v_{\rm korr}+(1-w)v_{\rm klass}$ mit $0\le w\le 1$. Die Kosten enthalten ausgewertete Korrektur- und R\"uckfallzweige entsprechend ihrer H\"aufigkeit. Ein R\"uckfallpfad ben\"otigt definierte G\"ultigkeitspr\"ufungen und Diagnoseausgaben.
+
 \noindent\textbf{Gegencheck zum Signalpfad.} Bei Gewicht null und verfuegbarem gueltigem Rueckfall wird das klassische Feld verwendet. Die heuristische Entscheidung enthaelt keine mathematische Zielgroessenschranke. Die Schranke f\"ur das lineare Zweiknotenmodell in III.9 hat eigene Voraussetzungen.
 
 

@@ -1,0 +1,60 @@
+# v12 author finding matrix
+
+Starting point `fd16647b3a08f2453e329d3e4bba21eb95228bbb`. FIXED
+means the candidate contains the author correction and lists a way to check
+it. Astra Max's disposition belongs to #132. Historical receipts are scoped
+to their original bytes. The exact candidate SHA trio and fresh execution
+log are recorded in Draft PR #152 and the handoff.
+
+## Astra findings
+
+| ID | Author status | Source location and change | Regression evidence |
+| --- | --- | --- | --- |
+| A132-F01 | FIXED | `ConformalUQCalibrator.fit/intervals`, commit `990de5bfe1d587305db022701644471c8ad87594`. Validate before publishing state, require a fit, retain a successful fit on failed refit. | `test_conformal_fit_is_transactional_and_requires_finite_inputs`: both modes reject pre-fit and a two-case refit, preserve n=19 and q=18 and explicitly allow infinite intervals. |
+| A132-F02 | FIXED | Same class and commit. Reject nonfinite calibration inputs and scores. | Same regression injects NaN, +Inf and -Inf in mean, scale and targets in both modes. |
+| A132-F03 | FIXED | II.7 `sec:II_7_hysterese`, `7a59b9a756342044d2a4692b8e3089a73f5224cf`. Decay rate alone is insufficient to identify stiffness. | `test_euler_stability_ratio_does_not_depend_on_time_units` recomputes 0.36603234 and 1/200 for both rates. |
+| A132-F04 | FIXED | III.8 `alg:III_8_pipeline`, same source commit. Output contract, duplicate-ID and missing-checkpoint exits, split/selection invariant and conditional break-even. | `test_pipeline_contract_and_both_amortization_cases` checks the source contract and the positive, equal-cost and slower-inference cases against `ComputeBudgetRecord`. |
+| A132-F05 | FIXED | III.9 opening and dual witness `eq:III_9_dual_cert`, same source commit. Empirical fallback and separate two-node argument scoped explicitly. | `test_two_node_dual_witness_is_scoped_and_recomputes_exactly`: Q=1/8, q=1/9, error 1/72 and bound 1/18. |
+| A132 interval input extension | FIXED | `ConformalUQCalibrator.intervals`, same commit as F01. Check shapes and finiteness after a successful fit. Check fitted feature dimensions in pixel mode. | `test_conformal_intervals_reject_bad_shapes_and_nonfinite_predictions`: mismatch including broadcastable shapes, NaN and signed Inf in both inputs and modes. |
+| A132 exercise-level rendering | SUPERSEDED | Base `book/canonical/preamble.tex`, `argeaufgabeniveau` maps historic research tags to the displayed label Vertiefung. | Source mapping and static TeX guards. Printed pages still NOT VERIFIED. |
+
+## Other issue scope and follow-up findings
+
+| Source | Status | Location and evidence |
+| --- | --- | --- |
+| #124 two-tone DFT and vector calculus | FIXED | I.3 `subsec:I_3_dft_fft_einstieg` fixes displaced ticks, states normalized positive bins and derives the wrap. I.10 `subsec:I_10_nabla_field` computes all operations on one field. |
+| #124 remaining chapter revisions | OPEN | [Section inventory](section-inventory.csv). All 34 chapters plus appendices are inventoried. For unchanged sections, the inventory records bytes. Didactic sufficiency is pending. Other modelling, discretization and illustration requests require targeted review and edits. |
+| #125 heat-to-solver transfer | FIXED | II.3 `subsec:II_3_heat_thomas`: tridiagonal elimination, substitution checks, factor reuse and a conditioned comparison design. |
+| #125 historic 23 source failures and 17 unverified checks | NOT VERIFIED | [Frozen-band review](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/125#issuecomment-7479524720) gives group totals and example categories. The original candidate and full individual finding ledger were unavailable. Recheck observer order, FSAL, Radau/Newton conditions, C13 flags, DEVS confluence, QSS/LIQSS local time and CheQSS ties, scheduler, CMB/Time Warp, D2Q9 corners and M3/CP2 scope on this candidate. |
+| #125 HSP-DEVS and matched DFG matrix comparison | OPEN | II.3 and Band II review. No matched matrix, actual runtime or HSP-DEVS parity supplied by this candidate. |
+| #126 III.9 fallback vs. formal bound | FIXED | III.9 introduction and `alg:III_9_hybrid`. Source distinguishes prototype, separate projection step and dual certificate. |
+| #126 remaining visual/applications sweep | OPEN | [Band III audit](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/126#issuecomment-7473475765) and section inventory. Archived evidence needs matched targets, units, references and timing across the remaining chapters. |
+| #127 Atlas source diagrams | FIXED | III.8, 20 distinct source bindings and checks. [Intake](../figure_audit/atlas_v12_intake.json) gives paths, SHA-256, inputs, sources and artwork origin. |
+| #127 sealed historical atlas v1 | SUPERSEDED | [Historical receipt](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/127#issuecomment-7515989111) explains why the 49 original files could not be loaded. The candidate uses new drawings. Historical 17/17 applies to its frozen bytes. |
+| #127 proofing and DFG comparison | NOT VERIFIED | Standalone PDF pairs, print and greyscale checks and physical validations deferred. Evidence in the atlas is schematic or analytic. |
+| #128 FFT domain and convolution contract | FIXED | I.3 `alg:I_3_radix2_fft` handles invalid inputs and declares unnormalised output. Equations distinguish one-sided amplitude and transformed convolution. |
+| #128 scaling contract | FIXED | III.6 `alg:III_6_diagnosis` uses odd repetition count of at least nine and states warm-up, parity, statistics and failure. See `performance.measure_task`. |
+| #128 HyperTime | FIXED | II.9 `eq:II_9_sort_key` and following example. Added macro/micro ordering, invalid scheduling and tombstone distinction. `tests/test_hypertime.py` checks local time semantics. |
+| #128 LBM conversion | FIXED | II.11 `alg:II_11_d2q9_step` states the push-streaming contract. The original C++ block is byte-identical and is now outside the algorithm environment. |
+| #128 remaining algorithm contract pass | OPEN | [Listing inventory](listing-inventory.csv) covers the candidate code and mathematical blocks. Unchanged contracts require individual sufficiency review. |
+| #131 exact original page transfer | NOT VERIFIED | [Source transfer](source-transfer.md) pins the four originals and indicates which historical rows were reported. The four original payloads and the full page-level historical ledger were unavailable. Original artwork reuse rights are unverified. |
+| #133 editorial guide and both reading samples | FIXED | [Guide](source-transfer.md) includes sample hashes, six paired examples, literature and a review rubric. |
+| #133 FNO-02 | FIXED | III.8 FNO teaching card distinguishes real endpoints in the teaching construction from complex stored weights. |
+| #133 FNO-05 | SUPERSEDED | The main SVG and generator already use `sin(m*pi*x) sin(n*pi*y)`; the v12 modal hand check and caption include the unit-square factor. PDF validation remains gated. |
+| #133 QSS-03 and independent evaluation | NOT VERIFIED | II.7-9 analytical examples cover stated local assumptions. General coupled-calendar parity and the new guide's independent pilot remain unverified. |
+| #134 S-02 | FIXED | Appendix B and [CLI crosswalk](catalog-cli.csv) distinguish 24 families from 75 registrations and the number of official subtasks. |
+| #134 C13-10 | FIXED | Appendix B `bm:C13` and [pilot crosswalk](catalog-pilots.md) distinguish metre-valued cart position, Boolean switches and latched emergency output. |
+| #134 CP2-03 | SUPERSEDED | The base Appendix B and CP2 model use m=450 kg, k=9000 N/m and a sampled damping coefficient per trajectory. The source pilot unit-checks the resulting frequency. |
+| #134 CP2-07 | FIXED | Appendix B `bm:CP2` and pilot crosswalk bind 257 by 257, 350000 steps and Re=1000 to official C2. Variants and external DFG are marked separately. |
+| #134 CP2-08 | FIXED | Appendix B `bm:CP2` scopes the local timer to stepping and any executor lifecycle. |
+| #134 CP2-10 | FIXED | Appendix B `bm:CP2` and crosswalk distinguish CEA input/times, printed conflicts and pointwise parity. |
+| #134 C19-03 | OPEN | The C19R helper-labelled outputs still require specific source and data pin review, separate from the CLI adapters. |
+| #134 C13-12 and C13-13 | OPEN | Original harness and model documentation artifacts need their own baseline and reconciliation against the later C13R definition. |
+| #134 remaining official-family and numeric checks | OPEN | Four source pilots are integrated. The other twenty families lack task-by-task mapping of official editions and outputs. Missing C10/C13/C19R/CP2 control references are described individually in the pilot crosswalk. |
+| #138 registry and source bindings | FIXED | Consolidated CSV, Band III CSV, W05 registry and traceability index contain the same 20 new IDs. Offline checks cover source snippets, unique IDs, checksums and all figure targets. |
+| #138 independent print and embedding | NOT VERIFIED | Static TeX source and SVG bytes are available. No complete publication PDF or independent visual verification yet. |
+
+The initial source branch `rev/v12-visual-didactics@626456e` is an ancestor
+of the base. Its absent atlas payload was not applied. The asset manifest
+pins the original drawing-source commit; later edits refine the adjacent
+chapter text without changing those drawing bytes.
