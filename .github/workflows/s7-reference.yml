@@ -1,0 +1,59 @@
+name: S7 reference certification
+on:
+  pull_request:
+    paths:
+      - 'argesim_benchmarks/experiments/s7_reference.py'
+      - 'tests/test_s7_recovery.py'
+      - 'scripts/validate_s7.py'
+      - 'scripts/s7_archive_hashes.json'
+      - 'scripts/check_ascii.py'
+      - 'scripts/ascii_legacy_allowlist.txt'
+      - 'docs/studies/135-fv-lbm-contract/s7-reference/**'
+      - 'pyproject.toml'
+      - '.github/workflows/s7-reference.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install pinned validation runtime
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0 threadpoolctl==3.6.0 ruff==0.15.21
+      - name: Repository ASCII and Ruff
+        run: |
+          python scripts/check_ascii.py
+          python -m ruff check --no-fix .
+      - name: Reproduce original suite and synthetic comparison
+        run: python scripts/validate_s7.py --output "$RUNNER_TEMP/s7-receipts"
+      - name: Recovery and false-success regressions
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/s7-receipts"
+          set -o pipefail
+          python -m unittest tests.test_s7_recovery -v 2>&1 | tee "$RUNNER_TEMP/s7-receipts/regressions.txt"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: s7-receipts-${{ matrix.python }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/s7-receipts/
+          if-no-files-found: warn
