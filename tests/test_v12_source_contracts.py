@@ -61,7 +61,7 @@ def test_euler_stability_ratio_does_not_depend_on_time_units():
 def test_pipeline_contract_and_both_amortization_cases():
     chapter = (CANONICAL / "band3/ch30_neural_operators.tex").read_text()
     block = chapter.split(r"\label{alg:III_8_pipeline}", 1)[1].split(r"\end{algorithmus}", 1)[0]
-    for token in ("Ausgabe", "Trajektorien-IDs", "Fehler", "kein g", "Checkpoint", "300 Abfragen"):
+    for token in ("Ausgabe", "Trajektorien-ID", "Fehler", "kein g", "Checkpoint", "300 Abfragen"):
         assert token in block
     for classic, expected in ((0.5, 300.0), (0.1, math.inf), (0.05, math.inf)):
         budget = ComputeBudgetRecord("fixture", 1, 0, 100, 20, 0.1, classic)
@@ -101,7 +101,8 @@ def test_atlas_traceability_has_twenty_unique_embedded_drawings():
     for item in records:
         assert chapter.count(r"\label{" + item["anchor"] + "}") == 1
         diagram = ElementTree.parse(ROOT / item["svg"]).getroot()
-        assert diagram.attrib["viewBox"] == "0 0 700 150"
+        height = 180 if "primary_source" in item else 150
+        assert diagram.attrib["viewBox"] == f"0 0 700 {height}"
         assert diagram.find("{*}desc") is not None
         source = item["architecture_source"]
         assert source in bibliography_keys or source == "HybridCorrectedSolver in operators.py"
@@ -123,3 +124,118 @@ def test_appendix_covers_every_registered_family_and_cli_task():
     assert sum(len(family.tasks) for family in CONTRACTS.values()) == 75
     for identifier in ("C10", "C13", "C19R", "CP2"):
         assert re.search(r"\\label\{bm:" + identifier + r"\}.*?Quellpilot", appendix, re.DOTALL)
+
+
+def _resolve_drawn_edges(boxes, arrows):
+    def endpoint(point):
+        x, y = point
+        matches = [
+            name for (left, top, right, bottom), name in boxes
+            if (x in (left, right) and top <= y <= bottom)
+            or (y in (top, bottom) and left <= x <= right)
+        ]
+        assert len(matches) == 1, (point, matches)
+        return matches[0]
+
+    for points in arrows:
+        for (x, y), (ex, ey) in zip(points, points[1:]):
+            assert (x == ex) != (y == ey)
+            for (left, top, right, bottom), name in boxes:
+                if x == ex:
+                    crosses = left < x < right and max(min(y, ey), top) < min(max(y, ey), bottom)
+                else:
+                    crosses = top < y < bottom and max(min(x, ex), left) < min(max(x, ex), right)
+                assert not crosses, (points, name)
+    edges = [(endpoint(points[0]), endpoint(points[-1])) for points in arrows]
+    assert len(edges) == len(set(edges))
+    return set(edges)
+
+
+def _svg_atlas_graph(path):
+    svg = ElementTree.parse(path).getroot()
+    boxes = []
+    for rect, label in zip(
+        (rect for rect in svg.findall("{*}rect") if "rx" in rect.attrib),
+        (label for label in svg.findall("{*}text") if label.get("text-anchor") == "middle"),
+        strict=True,
+    ):
+        x, y, width, height = (int(rect.attrib[attr]) for attr in ("x", "y", "width", "height"))
+        assert x <= float(label.attrib["x"]) <= x + width
+        assert y <= int(label.attrib["y"]) <= y + height
+        boxes.append(((x, y, x + width, y + height), label.text))
+    arrows = [
+        [(int(x), int(y)) for x, y in re.findall(r"[ML](\d+) (\d+)", edge.attrib["d"])]
+        for edge in svg.findall("{*}path")
+        if edge.get("marker-end") == "url(#arrow)"
+    ]
+    return boxes, _resolve_drawn_edges(boxes, arrows)
+
+
+def _tex_atlas_graph(tex, key):
+    body = tex.split(rf"\csname argeatlas{key}\endcsname", 1)[1].split(r"\end{picture}", 1)[0]
+    height = int(re.search(r"\\begin\{picture\}\(\d+,(\d+)\)", body)[1])
+    boxes = []
+    for x, y, w, h, label in re.findall(
+        r"\\put\((\d+),(\d+)\)\{\\framebox\((\d+),(\d+)\)\{([^}]+)\}", body,
+    ):
+        x, y, w, h = map(int, (x, y, w, h))
+        boxes.append(((x, height - y - h, x + w, height - y), label))
+    arrows, points = [], []
+    for x, y, kind, dx, dy, length in re.findall(
+        r"\\put\((\d+),(\d+)\)\{\\(line|vector)\((-?\d),(-?\d)\)\{(\d+)\}\}", body,
+    ):
+        x, y, dx, dy, length = map(int, (x, y, dx, dy, length))
+        start = (x, height - y)
+        if points:
+            assert points[-1] == start
+        else:
+            points = [start]
+        points.append((x + dx * length, height - y - dy * length))
+        if kind == "vector":
+            arrows.append(points)
+            points = []
+    assert not points
+    return boxes, _resolve_drawn_edges(boxes, arrows)
+
+
+def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
+    # Chains encode the expected architecture independently of the generator's graph inputs.
+    expected = {
+        "fno": (
+            "Geliftetes Feld v|FFT|Modenmischung R|iFFT|Addition|Aktivierung",
+            "Geliftetes Feld v|Punktweise Wv|Addition",
+        ),
+        "codano": (
+            "Publ.: Feldtokens|Q, K, V als Felder|Feldprodukt L2|Feld-Softmax|Publ.: Ausgabefeld",
+            "Lokal: Feldtokens|Q, K, V je Punkt|Produkt je Punkt|Softmax je Punkt|Lokal: Ausgabefeld",
+        ),
+        "uqno": (
+            "Publ.: Eingabefeld|Loesungsop. G|Risikoband",
+            "Publ.: Eingabefeld|Residualop. E|Risikoband",
+            "Lokal: Eingabefeld|FNO-Rumpf|Mittel und Skala|Konformes Band",
+        ),
+        "deeponet": (
+            "Eingabesensoren|Branch b|Skalarprodukt|Punktwert",
+            "Abfragekoordinate|Trunk t|Skalarprodukt",
+        ),
+        "hno": (
+            "Geliftetes Feld v|Toeplitz-Faltung|Addition|Aktivierung",
+            "Geliftetes Feld v|Hankel-Randterm|Addition",
+            "Geliftetes Feld v|Lokal Wv + b|Addition",
+        ),
+        "wlno": (
+            "Geliftetes Feld v|IN + Laplace|Gewichtete Fusion|Addition|Ausgabefeld",
+            "Geliftetes Feld v|IN + Wavelet|Gewichtete Fusion",
+            "Geliftetes Feld v|Lokal Wloc v|Addition",
+        ),
+    }
+    tex = (CANONICAL / "band3/atlas_diagrams_v12.tex").read_text()
+    for key, chains in expected.items():
+        labels = [chain.split("|") for chain in chains]
+        required_nodes = {node for chain in labels for node in chain}
+        required_edges = {edge for chain in labels for edge in zip(chain, chain[1:])}
+        svg = ROOT / f"book/figures/band3/atlas/fig_III_08_atlas_{key}.svg"
+        for boxes, edges in (_svg_atlas_graph(svg), _tex_atlas_graph(tex, key)):
+            assert len(boxes) == len(required_nodes), key
+            assert {label for _, label in boxes} == required_nodes, key
+            assert edges == required_edges, key

@@ -1,0 +1,136 @@
+{
+  "fno": {
+    "paper": "https://arxiv.org/abs/2010.08895",
+    "locator": "Sec. 3, Fig. 2 and Eq. (2)",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Geliftetes Feld v"},
+      "fft": {"cell": [0, 1], "label": "FFT"},
+      "modes": {"cell": [0, 2], "label": "Modenmischung R"},
+      "ifft": {"cell": [0, 3], "label": "iFFT"},
+      "skip": {"cell": [2, 1], "label": "Punktweise Wv"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "activation": {"cell": [1, 4], "label": "Aktivierung"}
+    },
+    "edges": [
+      ["input", "fft", "vh"],
+      ["fft", "modes"],
+      ["modes", "ifft"],
+      ["ifft", "sum"],
+      ["input", "skip", "vh"],
+      ["skip", "sum", "hv"],
+      ["sum", "activation"]
+    ]
+  },
+  "codano": {
+    "paper": "https://arxiv.org/abs/2403.12553",
+    "locator": "Sec. 3.2, Fig. 2a and Eqs. (4)-(6)",
+    "nodes": {
+      "paper_fields": {"cell": [0, 0], "label": "Publ.: Feldtokens"},
+      "paper_qkv": {"cell": [0, 1], "label": "Q, K, V als Felder"},
+      "paper_score": {"cell": [0, 2], "label": "Feldprodukt L2"},
+      "paper_mix": {"cell": [0, 3], "label": "Feld-Softmax"},
+      "paper_out": {"cell": [0, 4], "label": "Publ.: Ausgabefeld"},
+      "local_fields": {"cell": [2, 0], "label": "Lokal: Feldtokens"},
+      "local_qkv": {"cell": [2, 1], "label": "Q, K, V je Punkt"},
+      "local_score": {"cell": [2, 2], "label": "Produkt je Punkt"},
+      "local_mix": {"cell": [2, 3], "label": "Softmax je Punkt"},
+      "local_out": {"cell": [2, 4], "label": "Lokal: Ausgabefeld"}
+    },
+    "edges": [
+      ["paper_fields", "paper_qkv"],
+      ["paper_qkv", "paper_score"],
+      ["paper_score", "paper_mix"],
+      ["paper_mix", "paper_out"],
+      ["local_fields", "local_qkv"],
+      ["local_qkv", "local_score"],
+      ["local_score", "local_mix"],
+      ["local_mix", "local_out"]
+    ]
+  },
+  "uqno": {
+    "paper": "https://arxiv.org/abs/2402.01960",
+    "locator": "Secs. 3.1-3.3, Fig. 1 and Algorithm 1",
+    "nodes": {
+      "paper_input": {"cell": [1, 0], "label": "Publ.: Eingabefeld"},
+      "base": {"cell": [0, 1], "label": "Loesungsop. G"},
+      "radius": {"cell": [2, 1], "label": "Residualop. E"},
+      "paper_band": {"cell": [1, 3], "label": "Risikoband"},
+      "local_input": {"cell": [3, 0], "label": "Lokal: Eingabefeld"},
+      "trunk": {"cell": [3, 1], "label": "FNO-Rumpf"},
+      "heads": {"cell": [3, 2], "label": "Mittel und Skala"},
+      "local_band": {"cell": [3, 3], "label": "Konformes Band"}
+    },
+    "edges": [
+      ["paper_input", "base", "vh"],
+      ["paper_input", "radius", "vh"],
+      ["base", "paper_band", "hv"],
+      ["radius", "paper_band", "hv"],
+      ["local_input", "trunk"],
+      ["trunk", "heads"],
+      ["heads", "local_band"]
+    ]
+  },
+  "deeponet": {
+    "paper": "https://arxiv.org/abs/1910.03193",
+    "locator": "Fig. 1D and Eq. (2)",
+    "nodes": {
+      "sensors": {"cell": [0, 0], "label": "Eingabesensoren"},
+      "branch": {"cell": [0, 1], "label": "Branch b"},
+      "coords": {"cell": [2, 0], "label": "Abfragekoordinate"},
+      "trunk": {"cell": [2, 1], "label": "Trunk t"},
+      "dot": {"cell": [1, 3], "label": "Skalarprodukt"},
+      "output": {"cell": [1, 4], "label": "Punktwert"}
+    },
+    "edges": [
+      ["sensors", "branch"],
+      ["coords", "trunk"],
+      ["branch", "dot", "hv"],
+      ["trunk", "dot", "hv"],
+      ["dot", "output"]
+    ]
+  },
+  "hno": {
+    "paper": "https://arxiv.org/abs/2611.13989",
+    "locator": "Theorem 4, Definition 8, Eqs. (8)-(11) and Fig. 1",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Geliftetes Feld v"},
+      "toeplitz": {"cell": [0, 1], "label": "Toeplitz-Faltung"},
+      "hankel": {"cell": [1, 1], "label": "Hankel-Randterm"},
+      "skip": {"cell": [2, 1], "label": "Lokal Wv + b"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "activation": {"cell": [1, 4], "label": "Aktivierung"}
+    },
+    "edges": [
+      ["input", "toeplitz", "vh"],
+      ["input", "hankel"],
+      ["input", "skip", "vh"],
+      ["toeplitz", "sum", "hv"],
+      ["hankel", "sum"],
+      ["skip", "sum", "hv"],
+      ["sum", "activation"]
+    ]
+  },
+  "wlno": {
+    "paper": "https://arxiv.org/abs/2605.24658",
+    "locator": "Sec. 3.5, Eqs. (10)-(13) and Fig. 1",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Geliftetes Feld v"},
+      "laplace": {"cell": [0, 1], "label": "IN + Laplace"},
+      "wavelet": {"cell": [1, 1], "label": "IN + Wavelet"},
+      "skip": {"cell": [2, 1], "label": "Lokal Wloc v"},
+      "fusion": {"cell": [1, 2], "label": "Gewichtete Fusion"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "output": {"cell": [1, 4], "label": "Ausgabefeld"}
+    },
+    "edges": [
+      ["input", "laplace", "vh"],
+      ["input", "wavelet"],
+      ["input", "skip", "vh"],
+      ["laplace", "fusion", "hv"],
+      ["wavelet", "fusion"],
+      ["fusion", "sum"],
+      ["skip", "sum", "hv"],
+      ["sum", "output"]
+    ]
+  }
+}

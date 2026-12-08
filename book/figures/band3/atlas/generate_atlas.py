@@ -49,53 +49,105 @@ def endpoints(start, end):
     return middle, y, middle, end_y + BOX_HEIGHT
 
 
-def svg(card, nodes, edges):
+def explicit_layout(graph):
+    """Place named nodes and route the explicitly specified orthogonal edges."""
+    box_width, box_height = 116, 25
+    boxes = {}
+    for name, node in graph["nodes"].items():
+        row, col = node["cell"]
+        boxes[name] = (12 + 138 * col, 37 + 36 * row, node["label"])
+    if len({(x, y) for x, y, _ in boxes.values()}) != len(boxes):
+        raise ValueError("two atlas nodes occupy the same cell")
+
+    arrows = []
+    for source, target, *routing in graph["edges"]:
+        x, y, _ = boxes[source]
+        ex, ey, _ = boxes[target]
+        cx, cy = x + box_width // 2, y + box_height // 2
+        tx, ty = ex + box_width // 2, ey + box_height // 2
+        rightward = x < ex
+        downward = y < ey
+        side = x + box_width if rightward else x
+        entry_side = ex if rightward else ex + box_width
+        bottom = y + box_height if downward else y
+        entry_bottom = ey if downward else ey + box_height
+        if y == ey and x != ex:
+            points = [(side, cy), (entry_side, ty)]
+        elif x == ex and y != ey:
+            points = [(cx, bottom), (tx, entry_bottom)]
+        elif routing == ["hv"]:
+            points = [(side, cy), (tx, cy), (tx, entry_bottom)]
+        elif routing == ["vh"]:
+            points = [(cx, bottom), (cx, ty), (entry_side, ty)]
+        else:
+            raise ValueError(f"{source} -> {target} needs orthogonal routing")
+        arrows.append(points)
+    return list(boxes.values()), arrows, box_width, box_height, 180
+
+
+def diagram_layout(card, graph):
+    if graph is not None:
+        return explicit_layout(graph)
+    nodes, edges = layout(card)
+    boxes = [(*xy(*node), label) for node, label in nodes.items()]
+    arrows = []
+    for start, end in edges:
+        x, y, ex, ey = endpoints(start, end)
+        arrows.append([(x, y), (ex, ey)])
+    return boxes, arrows, BOX_WIDTH, BOX_HEIGHT, HEIGHT
+
+
+def svg(card, boxes, arrows, box_width, box_height, height):
     title = escape(card["title"])
     items = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" '
         'role="img" aria-labelledby="title description">',
         f'<title id="title">{title}</title>',
         '<desc id="description">Lehrschema. ' + escape(card["description"]) + '</desc>',
         '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" '
         'orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#192a38"/></marker></defs>',
-        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="white"/>',
+        f'<rect width="{WIDTH}" height="{height}" fill="white"/>',
         '<text x="17" y="24" font-size="16" font-family="sans-serif" fill="#192a38">'
         f'{title} | Signalpfad</text>',
     ]
-    for start, end in edges:
-        x, y, end_x, end_y = endpoints(start, end)
+    for points in arrows:
+        segments = " L".join(f"{x} {y}" for x, y in points)
         items.append(
-            f'<path d="M{x} {y} L{end_x} {end_y}" fill="none" stroke="#192a38" '
+            f'<path d="M{segments}" fill="none" stroke="#192a38" '
             'stroke-width="1.7" marker-end="url(#arrow)"/>'
         )
-    for node, label in nodes.items():
-        x, y = xy(*node)
-        fill = "#e7f0f3" if node[0] == 0 else "#f7f4eb"
+    legacy = box_height == BOX_HEIGHT
+    accent_y = xy(0, 0)[1] if legacy else boxes[0][1]
+    text_offset, text_size = (22, 11.5) if legacy else (17, 10.5)
+    for x, y, label in boxes:
+        fill = "#e7f0f3" if y == accent_y else "#f7f4eb"
         items.extend([
-            f'<rect x="{x}" y="{y}" width="{BOX_WIDTH}" height="{BOX_HEIGHT}" rx="4" '
+            f'<rect x="{x}" y="{y}" width="{box_width}" height="{box_height}" rx="4" '
             f'fill="{fill}" stroke="#192a38"/>',
-            f'<text x="{x + BOX_WIDTH / 2}" y="{y + 22}" font-size="11.5" '
+            f'<text x="{x + box_width / 2}" y="{y + text_offset}" '
+            f'font-size="{text_size}" '
             f'font-family="sans-serif" text-anchor="middle" fill="#192a38">{escape(label)}</text>',
         ])
     return "\n".join([*items, "</svg>", ""])
 
 
-def tex(card, nodes, edges):
+def tex(card, boxes, arrows, box_width, box_height, height):
+    font = r"\fontsize{13}{14}" if box_height == BOX_HEIGHT else r"\fontsize{11}{12}"
     body = [
         rf'\expandafter\def\csname argeatlas{card["id"]}\endcsname{{%',
-        r'\begingroup\sffamily\fontsize{13}{14}\selectfont\setlength{\unitlength}{1pt}%',
-        rf'\begin{{picture}}({WIDTH},{HEIGHT})',
+        rf'\begingroup\sffamily{font}\selectfont\setlength{{\unitlength}}{{1pt}}%',
+        rf'\begin{{picture}}({WIDTH},{height})',
     ]
-    for start, end in edges:
-        x, y, end_x, end_y = endpoints(start, end)
-        direction = (1, 0) if x != end_x else (0, 1 if y > end_y else -1)
-        size = abs(end_x - x) + abs(end_y - y)
-        body.append(rf'\put({x},{HEIGHT - y}){{\vector({direction[0]},{direction[1]}){{{size}}}}}')
-    for node, label in nodes.items():
-        x, y = xy(*node)
+    for points in arrows:
+        for i, ((x, y), (ex, ey)) in enumerate(zip(points, points[1:]), start=1):
+            direction = ((1 if ex > x else -1), 0) if x != ex else (0, 1 if y > ey else -1)
+            size = abs(ex - x) + abs(ey - y)
+            command = "vector" if i == len(points) - 1 else "line"
+            body.append(rf'\put({x},{height - y}){{\{command}({direction[0]},{direction[1]}){{{size}}}}}')
+    for x, y, label in boxes:
         body.append(
-            rf'\put({x},{HEIGHT - y - BOX_HEIGHT})'
-            rf'{{\framebox({BOX_WIDTH},{BOX_HEIGHT}){{{label}}}}}'
+            rf'\put({x},{height - y - box_height})'
+            rf'{{\framebox({box_width},{box_height}){{{label}}}}}'
         )
     return "\n".join([*body, r"\end{picture}\endgroup%", "}"])
 
@@ -106,16 +158,19 @@ def main():
     args = parser.parse_args()
     with (ATLAS / "cards.csv").open(newline="", encoding="ascii") as handle:
         cards = list(csv.DictReader(handle))
+    paths_file = ATLAS / "signal_paths.json"
+    explicit = json.loads(paths_file.read_text(encoding="ascii"))
     outputs = {}
     diagrams = [r"% Generated by book/figures/band3/atlas/generate_atlas.py."]
     records = []
     for card in cards:
-        nodes, edges = layout(card)
+        graph = explicit.get(card["id"])
+        drawing = diagram_layout(card, graph)
         figure_id = f'fig_III_08_atlas_{card["id"]}'
         svg_path = ATLAS / f"{figure_id}.svg"
-        content = svg(card, nodes, edges)
+        content = svg(card, *drawing)
         outputs[svg_path] = content
-        diagram = tex(card, nodes, edges)
+        diagram = tex(card, *drawing)
         diagrams.append(diagram)
         records.append({
             "figure_id": figure_id,
@@ -131,11 +186,16 @@ def main():
             "tex_macro_sha256": hashlib.sha256(diagram.encode("ascii")).hexdigest(),
             "standalone_pdf": "NOT VERIFIED (source review gate)",
         })
+        if graph is not None:
+            records[-1]["primary_source"] = graph["paper"]
+            records[-1]["primary_source_locator"] = graph["locator"]
     outputs[TEX] = "\n".join([*diagrams, ""])
     outputs[INTAKE] = json.dumps({
         "generator": Path(__file__).resolve().relative_to(ROOT).as_posix(),
         "input": (ATLAS / "cards.csv").relative_to(ROOT).as_posix(),
         "input_sha256": hashlib.sha256((ATLAS / "cards.csv").read_bytes()).hexdigest(),
+        "signal_paths": paths_file.relative_to(ROOT).as_posix(),
+        "signal_paths_sha256": hashlib.sha256(paths_file.read_bytes()).hexdigest(),
         "tex_sha256": hashlib.sha256(outputs[TEX].encode("ascii")).hexdigest(),
         "figures": records,
     }, indent=2) + "\n"

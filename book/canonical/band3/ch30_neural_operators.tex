@@ -200,7 +200,8 @@ Statusangaben unterscheiden Literatur, Prototyp, Vorstudie und
 offenen Transfer.
 
 \begin{merksatz}[FNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ FFT $\to$ Modenmischung $\to$ Feld.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} $v$ speist FFT, Modenmischung und iFFT sowie parallel $Wv$.
+Die Aktivierung folgt auf die Summe aus iFFT-Ausgang und $Wv$.\par\smallskip
 \textbf{Wann hilfreich?} Globale Wirbel und Wellen auf regul\"aren Gittern.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein Gitterkanal mit Maske erzwingt weder Haftbedingung noch Divergenzfreiheit. Vergleichen Sie Feldfehler, Wandfehler, Druckdifferenz und Kr\"afte mit einer feineren Referenz und Interpolation.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp; DFG-Transfer offen. \cite{li2021fno}
@@ -214,7 +215,10 @@ offenen Transfer.
     \label{fig:III_08_atlas_fno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} F\"ur $v\in\R^{B\times C\times N}$ hat die reelle FFT $\lfloor N/2\rfloor+1$ gespeicherte Frequenzen. $\hat w_k=R_k\hat v_k$ mischt $C$ Eingangskan\"ale zu $D$ Ausgabekan\"alen je behaltener Frequenz. Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M$ gehaltene Moden. Reelle DC- und Nyquist-Werte in der Lehrkonstruktion sind von den frei komplex gespeicherten Gewichten des lokalen Prototyps zu unterscheiden.
+\noindent\textbf{Modellkern und Aufwand.} F\"ur $v\in\R^{B\times C\times N}$ hat die reelle FFT $\lfloor N/2\rfloor+1$ gespeicherte Frequenzen. $\hat w_k=R_k\hat v_k$ mischt $C$ Eingangskan\"ale zu $D$ Ausgabekan\"alen je behaltener Frequenz. Der Layer in
+\cite[Abschn.~3, Abb.~2]{li2021fno} liefert
+$\sigma\bigl(\mathcal F^{-1}(R\mathcal Fv)+Wv\bigr)$.
+Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M$ gehaltene Moden. Reelle DC- und Nyquist-Werte in der Lehrkonstruktion sind von den frei komplex gespeicherten Gewichten des lokalen Prototyps zu unterscheiden.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine Fourier-Mode, deren Index im behaltenen Band liegt, wird mit dem komplexen Modengewicht multipliziert. Oberhalb der Bandgrenze verschwindet nur der Spektralzweig. Beim 1D-Prototyp bleiben die kompakten Gewichte komplex gespeichert; die reelle inverse FFT verarbeitet die Endpunkte nach ihrer eigenen Konvention.
 
@@ -340,7 +344,8 @@ offenen Transfer.
 
 
 \begin{merksatz}[CoDA-NO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Feldtokens $u,v,p$ $\to$ Attention $\to$ Felder.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Feldtokens $u,v,p$ $\to$ Query-, Key- und Value-Felder.
+Globale Feldprodukte steuern die Mischung der Value-Felder.\par\smallskip
 \textbf{Wann hilfreich?} Mehrfeldkopplung mit lernbaren Wechselwirkungen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Attention ist kein Kausalit\"ats- oder Erhaltungsbeweis. Vergleichen Sie mit einfacher Kanalmischung bei gleichem Budget; messen Sie Kontinuit\"atsresiduum und Druckgradient.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{rahman2024codano}
@@ -354,13 +359,30 @@ offenen Transfer.
     \label{fig:III_08_atlas_codano}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} F\"ur $V$ Variablen ist die Codomain-Mischung je Kopf und Ort eine $V\times V$-Abbildung. In einem vereinfachten Kopf gilt $A=\operatorname{softmax}(QK^\top/\sqrt{d})$, $z=AV_{\rm value}$. Das trennt die Interaktion der Feldvariablen von den spektralen Raumoperationen; die Speicherzahl pro Kopf w\"achst quadratisch in $V$.
+\noindent\textbf{Modellkern und Aufwand.} Die publizierte Aufmerksamkeit verwendet
+Query-, Key- und Value-Funktionen. F\"ur das Feldpaar $(j,m)$ gilt
+\[
+  A_{jm}=\operatorname{softmax}_m\left(
+    \tau^{-1}\int_D q_j(x)\mathbin{\cdot}k_m(x)\,\mathrm{d}x
+  \right),\qquad o_j(x)=\sum_m A_{jm}v_m(x).
+\]
+Die $V^2$ Gewichte je Kopf koppeln ganze Felder; die diskrete
+Quadratur summiert \"uber alle Rasterpunkte. Der lokale
+\texttt{CoDANO2d} berechnet stattdessen pro Punkt eine eigene
+$V\times V$-Matrix, siehe \glref{eq:III_8_codano}.
+Den lokalen Speicherbedarf bestimmen daher auch Raster- und Batchgr\"o{\ss}e.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Drei Variablentokens ergeben pro Kopf neun paarweise Attention-Eintraege. Die Kosten der lokalen Mischebene und der zus\"atzlichen raeumlichen Operatoren sind getrennt zu z\"ahlen.
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei zwei gleich gewichteten Knoten seien die lokalen
+Skalarprodukte f\"ur ein Feldpaar $2$ und $-2$. Das globale
+Feldskalarprodukt ist null. Der lokale Prototyp benutzt an den
+beiden Knoten unterschiedliche Scores. Wegen der Softmax ergeben
+lokales Mischen und globales Mischen verschiedene Abbildungen.
 
 
 \begin{merksatz}[UQNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Vorhersage und Unsicherheit $\to$ Kalibrierung.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Publikation mit Basis- und Residualoperator, lokaler Prototyp
+mit gemeinsamem Rumpf und getrennten K\"opfen. Beide Pfade kalibrieren
+ihren Radius getrennt.\par\smallskip
 \textbf{Wann hilfreich?} Unsichere Lasten und Feldvorhersagen mit Fehlerband.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Punktweise Deckung ist keine gleichzeitige Feld- oder Zeitverlaufsdeckung. Kalibrieren Sie auf getrennten Verl\"aufen; messen Sie Deckung und Breite f\"ur $C_L(t)$ und Feld separat, auch bei Verteilungswechsel.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{ma2024uqno}
@@ -374,14 +396,27 @@ offenen Transfer.
     \label{fig:III_08_atlas_uqno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Die K\"opfe geben Mittelwert und Skala mit gleicher Form $(B,C,H,W)$ aus. Je Kalibriertrajektorie entstehen standardisierte Residuen $|y-\widehat\mu|/\max(\widehat\sigma,10^{-6})$. $\max_{c,x,y}$ liefert einen Score pro Trajektorie, w\"ahrend eine Sortierung entlang der Batchachse pro Koordinate viele Quantile liefert. Die Unabh\"angigkeit bezieht sich auf Trajektorien.
+\noindent\textbf{Modellkern und Aufwand.} Das publizierte UQNO
+\cite[Abschn.~3.1--3.3, Alg.~1]{ma2024uqno} verwendet einen
+Basisoperator $\widehat G$ und einen separat mit generalisiertem
+Quantilverlust gelernten Residualoperator $E$. Dessen ortsabh\"angiger
+Radius wird f\"ur das gew\"ahlte Fehlerrisiko konform skaliert.
+Im lokalen \texttt{UQNO2d} stammen $\widehat\mu$ und $\widehat\sigma$
+dagegen aus zwei K\"opfen desselben FNO-Rumpfes. Trainiert wird mit
+Gau{\ss}-Negativloglikelihood. Der lokale Kalibrator bildet Scores
+$|y-\widehat\mu|/\max(\widehat\sigma,10^{-6})$ je Koordinate
+oder ein Maximum pro unabh\"angiger Kalibriertrajektorie.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Bei 19 unabh\"angigen Scores und $\alpha=0{,}1$ ist $k=\lceil20\cdot0{,}9\rceil=18$. F\"ur Scores $1,\ldots,19$ ist das Quantil 18. Punktweise Deckung und simultane Felddeckung verwenden unterschiedliche Scores.
+\noindent\textbf{Gegencheck zum Signalpfad.} Beim lokalen Kalibrator liefern die 19 Scores $1,\ldots,19$
+bei $\alpha=0{,}1$ den Rang $k=18$ und das Quantil 18. Bei
+Mittelwert null und Skala 4000 folgen die Endpunkte $-72000$
+und $72000$. Das ist die lokale Rechenprobe.
 
 
 \begin{merksatz}[DeepONet]
 Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. Zwei ideale Sensoren bei $x=L/4$ und $x=3L/4$ melden anfangs $s_1$ und $s_2$. F\"ur die beiden Sinusmoden oben ist $s_1=a_1/\sqrt2+a_2$ und $s_2=a_1/\sqrt2-a_2$. Der Branch k\"onnte daraus die beiden fortgeschriebenen Amplituden bestimmen. Der Trunk liefert am gew\"unschten Ort die zwei Sinuswerte. Ihr Skalarprodukt ergibt die Temperaturabweichung. Bei $x=L/2$ f\"allt der Beitrag der zweiten Mode weg und die Referenz ist $0{,}82087\,\unit{K}$. Ein tats\"achlich trainiertes Netz muss diese Abbildung aus Beispielen lernen.\par\smallskip
-\textcolor{argesea}{\textbf{Signalpfad:}} Eingabeproben $\to$ Branch; Abfrage $\to$ Trunk $\to$ Skalar.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Der Branch verarbeitet Eingabeproben, der Trunk die Abfrage.
+Ihre Ausgaben gehen gemeinsam ins Skalarprodukt.\par\smallskip
 \textbf{Wann hilfreich?} Freie Orts- und Zeitabfragen bei bekannten Eingabeprofilen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Zu wenige Eingabesensoren verwechseln unterschiedliche Zust\"ande. Variieren Sie Sensorzahl, halten Sie ganze Verl\"aufe zur\"uck und vergleichen Sie mit klassischer Rekonstruktion.\par
 \textbf{Nachweisstand:} Literaturarchitektur; hier keine behauptete DFG-Messung.
@@ -395,7 +430,7 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_deeponet}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} F\"ur $S$ Eingabewerte und $Q$ Abfragen erzeugt der Branch $p$ Koeffizienten, der Trunk $Q$ Zeilen mit je $p$ Basiswerten. Zu rechnen ist die Matrix-Vektor-Kontraktion $z_q=\sum_{j=1}^p t_j(q)b_j(u)$, nach den Netzaufrufen $O(Qp)$. Ein abgefragter Randwert ist genau dann konstruktiv gesichert, wenn Darstellung und Randbedingung zusammenpassen.
+\noindent\textbf{Modellkern und Aufwand.} F\"ur $S$ Eingabewerte und $Q$ Abfragen erzeugt der Branch $p$ Koeffizienten, der Trunk $Q$ Zeilen mit je $p$ Basiswerten. Zu rechnen ist die Matrix-Vektor-Kontraktion $z_q=\sum_{j=1}^p t_j(q)b_j(u)+b_0$ mit optionalem Bias $b_0$, nach den Netzaufrufen $O(Qp)$. Ein abgefragter Randwert ist genau dann konstruktiv gesichert, wenn Darstellung und Randbedingung zusammenpassen.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Der Branch und Trunk erzeugen je p Werte. Bei Branch (2,1) und Trunk (1,0) liefert die Kontraktion 2. Die Sensoren m\"ussen die relevanten Freiheitsgrade des Eingangs unterscheiden.
 
@@ -462,8 +497,10 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 
 \begin{merksatz}[HNO / Randkorrektur]
 \textcolor{argesea}{\textbf{Signalpfad:}} Innerer Faltungspfad $+$ randgerechter Korrekturpfad.\par\smallskip
-\textbf{Wann hilfreich?} Radiale Transformationen und passende lineare Randprobleme.\par
-\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Hankel-Transformation und Toeplitz-Hankel-Spiegelkern sind unterschiedliche Konstruktionen. Eine ungerade Spiegelung l\"ost nicht alle Randbedingungen eines gekr\"ummten Kanals. Testen Sie zuerst ein definiertes lineares Diffusions- oder Stokes-Problem.\par
+\textbf{Wann hilfreich?} Lineare Intervall-Randwertprobleme mit konstanten
+Koeffizienten und endlichdimensionaler Randkorrektur.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} F\"ur die Randkorrektur kommt es auf passende Randmomente und
+die Modellannahmen des Intervallproblems an. Eine ungerade Spiegelung l\"ost nicht alle Randbedingungen eines gekr\"ummten Kanals. Testen Sie zuerst ein definiertes lineares Diffusions- oder Stokes-Problem.\par
 \textbf{Nachweisstand:} Literaturbezug; lokale Spiegelkern-Vorstudie, kein DFG-Nachweis. \cite{barman2026hno}
 \end{merksatz}
 
@@ -475,9 +512,21 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_hno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Bei einem radialen 2D-Feld entsteht der Ordnung-null-Hankel-Kern $J_0(kr)$ durch Integration der ebenen Fourierphase \"uber den Winkel. Das Integrationsma{\ss} ist $r\,\mathrm{d}r$. Dichte diskrete Quadratur mit $N_r$ Radien und $K$ Frequenzen braucht $O(N_r K)$. Die Spiegelkorrektur unten benutzt einen anderen Kern.
+\noindent\textbf{Modellkern und Aufwand.} Nach Definition~8 aus \cite{barman2026hno} wirken auf einem
+Intervall die nichtperiodische Toeplitz-Faltung $T_\kappa$ mit
+Lag-Kern $\kappa(t-s)$ und der endlich-rangige Hankel-Randterm
+$H=\Psi_o M\Psi_c$ auf dasselbe Feld. $\Psi_c$ extrahiert
+Randmomente, $M$ mischt sie und $\Psi_o$ rekonstruiert den Randbeitrag.
+Der Layer liefert $\sigma(T_\kappa v+Hv+Wv+b)$.
+Bei der Gitterauswertung k\"onnen gepolsterte FFTs die
+nichtperiodische Faltung berechnen. F\"ur den Randterm sind
+Randmomente, die kleine Mischung und die Rekonstruktion separat
+zu bilanzieren.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Die untere Zeile zeigt die getrennte Randkonstruktion. F\"ur einen geraden Faltungskern $K$ gilt am Rand $x=0$ $K(-y)-K(y)=0$. Diese Identit\"at gilt in der geraden 1D-Spiegelgeometrie.
+\noindent\textbf{Gegencheck zum Signalpfad.} Zwei Eingaben mit gleichen Randmomenten liefern denselben
+Hankel-Beitrag; sie k\"onnen dennoch verschiedene Toeplitz-Beitr\"age
+haben. Die lokale Vorstudie nutzt als eigenen Test den Spiegelkern
+$K(x-y)-K(x+y)$; f\"ur gerades $K$ verschwindet er bei $x=0$.
 
 
 \begin{merksatz}[RNO]
@@ -501,7 +550,8 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 
 
 \begin{merksatz}[WLNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Wavelet-Pfad (Ort/Skala) $+$ Laplace-Pfad (Zeit).\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Dasselbe geliftete Feld speist Wavelet- und Laplace-Pfad.
+Die gewichtete Fusion wird mit einem punktweisen Bypass addiert.\par\smallskip
 \textbf{Wann hilfreich?} \"Ortlich begrenzte Schwingungen mit Einschwingdynamik.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Vergleichen Sie FNO, WNO, LNO und kombinierte Variante bei gleichen Budgets. Messen Sie lokalen Fehler und zeitliche Phase getrennt; pr\"ufen Sie Kausalit\"at.\par
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, kein DFG-\"Uberlegenheitsnachweis. \cite{abid2026wlno}
@@ -515,9 +565,22 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
     \label{fig:III_08_atlas_wlno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} In einer Lehrzerlegung erzeugt der Wavelet-Zweig Ortsmerkmale $W_xv$, der Laplace-Zweig Zeitmerkmale $L_tv$. Fusion braucht beide Darstellungen auf kompatiblen Raumzeitabfragen. F\"ur die Kosten m\"ussen Analysen, Fusion und Synthese separat angegeben werden. Ein pro Zeitfenster fitbarer Koeffizient darf im kausalen Test kein zuk\"unftiges Signal verwenden.
+\noindent\textbf{Modellkern und Aufwand.} Das geliftete Eingabefeld $v\in\R^{B\times d_z\times H\times W}$
+speist in \cite[Abschn.~3.5]{abid2026wlno} parallel
+$p=K_\phi(\mathrm{IN}(v))$ und
+$w=\mathcal W(\mathrm{IN}_{\mathrm{wav}}(v))$. Die Bezeichnungen
+stehen f\"ur den Laplace-Pol-Residuen-Operator und den Wavelet-Operator.
+Bei getrennten Normalisierungen ergibt sich
+$u=\mathrm{IN}(p+\alpha_{\mathrm{wav}}w)+W_{\mathrm{loc}}v$ mit
+$\alpha_{\mathrm{wav}}=\sigma(\ell_{\mathrm{wav}})$.
+Der lokale Bypass benutzt ebenfalls $v$. Die Kosten von Laplace-Zweig,
+Wavelet-Analyse und -Synthese sowie lokaler Mischung sind separat
+anzugeben.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Eine reine Raumablation haelt den Zeitpfad fest. Eine reine Zeitablation haelt den Raumpfad fest. Die getrennte Auswertung verhindert, dass ein kleiner Gesamtfehler eine falsche Phase verdeckt.
+\noindent\textbf{Gegencheck zum Signalpfad.} Setzt man den Wavelet-Beitrag auf null, bleiben der
+normalisierte Laplace-Zweig und der lokale Bypass erhalten.
+Vergleiche bei Ablationen dieselbe Eingabe, denselben Split und
+dieselbe Ausgabeaufl\"osung.
 
 
 \begin{merksatz}[FMNO]
@@ -628,7 +691,7 @@ Die nachfolgende \"Ubersicht ordnet alle zehn in \texttt{solvers/\allowbreak sci
     Stichproben, keine vorzeichenbehaftete Distanz zum Rand.
   \item \textbf{LocalNO (\emph{Local Neural Operator}, \texttt{LocalNO2d}) \cite{liu2024localno}:} Addiert in jeder Schicht zum globalen Spektralpfad einen lokalen $3\times 3$-Faltungszweig (\texttt{Conv2d} mit Replikationsrand) und einen $1\times 1$-Skip f\"ur steile lokale Gradienten.
   \item \textbf{CoDA-NO (\emph{Codomain Attention Neural Operator}, \texttt{CoDANO2d}) \cite{rahman2024codano}:} Hebt jedes physikalische Feld $u^{(v)}$ ($v = 1, \dots, V$) getrennt mit einem Variablen-Embedding in einen Codomain-Raum $\R^{d_c}$, koppelt die Variablen je Gitterpunkt mittels \emph{Multi-Head Self-Attention} und filtert r\"aumlich per Spektralkonvolution.
-  \item \textbf{Physikstrukturierte und modale Operatoren (\texttt{ModalPhysicsOperator} u.\,a.):} Projizieren Felder auf exakte geometrische Eigenbasen (z.\,B.\ Sinusmoden $\modalphi_{mn} = \sin(m\pi x)\sin(n\pi y)$ bei Dirichlet-R\"andern) und propagieren die Moden mittels physikalischem Matrixexponential-Generator $\exp(T \mat{A}_{\lambda_k})$. Erg\"anzend pr\"ufen die Vorstudien (\kapref{ch:III_9}, Anhang~D) sechs erg\"anzende Transformationskerne neben dem Fourier-Basismodell (insgesamt sieben Kerne in Anhang~D): \textbf{LNO} (kausaler Laplace-Pol \cite{cao2024lno}), \textbf{WNO} (Haar-Wavelets \cite{tripura2023wno}), \textbf{HNO} (Toeplitz-Hankel-Spiegelkerne \cite{barman2026hno}), \textbf{RNO} (Radon-Sinogramme \cite{lu2025rno}), \textbf{WLNO} \cite{abid2026wlno} und \textbf{FMNO} (Fourier--Mellin \cite{alvez2026fmno}).
+  \item \textbf{Physikstrukturierte und modale Operatoren (\texttt{ModalPhysicsOperator} u.\,a.):} Projizieren Felder auf exakte geometrische Eigenbasen (z.\,B.\ Sinusmoden $\modalphi_{mn} = \sin(m\pi x)\sin(n\pi y)$ bei Dirichlet-R\"andern) und propagieren die Moden mittels physikalischem Matrixexponential-Generator $\exp(T \mat{A}_{\lambda_k})$. Erg\"anzend pr\"ufen die Vorstudien (\kapref{ch:III_9}, Anhang~D) sechs erg\"anzende Transformationskerne neben dem Fourier-Basismodell (insgesamt sieben Kerne in Anhang~D): \textbf{LNO} (kausaler Laplace-Pol \cite{cao2024lno}), \textbf{WNO} (Haar-Wavelets \cite{tripura2023wno}), \textbf{HNO} (lokaler Spiegelkern als Randkorrektur-Vorstudie zum Toeplitz--Hankel-Prinzip \cite{barman2026hno}), \textbf{RNO} (Radon-Sinogramme \cite{lu2025rno}), \textbf{WLNO} \cite{abid2026wlno} und \textbf{FMNO} (Fourier--Mellin \cite{alvez2026fmno}).
 \end{enumerate}
 \end{definitionbox}
 
@@ -755,7 +818,7 @@ an, sodass das latente \texttt{FNO2d} den Tensor $(B, c_h + 1, N, N)$ erh\"alt (
 \FloatBarrier
 \subsubsection{Familie 9: Codomain Attention Neural Operator (\texttt{CoDANO2d})}
 \label{subsubsec:III_8_fam_codano}
-\textbf{Motivation und Mathematik:} Bei gekoppelten Mehrfeldproblemen (z.\,B.\ Temperatur und Konzentration $(u, v)$ oder Geschwindigkeit und Druck) mischen gew\"ohnliche FNOs alle Felder sofort durch ein starres gemeinsames Lifting. \texttt{CoDA-NO} \cite{rahman2024codano} hebt jedes physikalische Feld \mbox{$v \in \{1, \dots, V\}$} getrennt per geteiltem $1\times 1$-Lifting in einen Codomain-Raum $\R^{d_c}$, addiert eine gelernte Variablen-Einbettung $\statevec{e}_v \in \R^{d_c}$ und koppelt die $V$ Variablen an jedem Gitterpunkt durch \emph{Multi-Head Self-Attention}:
+\textbf{Lokaler Prototyp:} Bei gekoppelten Mehrfeldproblemen (z.\,B.\ Temperatur und Konzentration $(u, v)$ oder Geschwindigkeit und Druck) mischen gew\"ohnliche FNOs alle Felder sofort durch ein starres gemeinsames Lifting. \texttt{CoDANO2d} hebt jedes physikalische Feld \mbox{$v \in \{1, \dots, V\}$} getrennt per geteiltem $1\times 1$-Lifting in einen Codomain-Raum $\R^{d_c}$, addiert eine gelernte Variablen-Einbettung $\statevec{e}_v \in \R^{d_c}$ und koppelt die $V$ Variablen an jedem Gitterpunkt durch \emph{Multi-Head Self-Attention}:
 \begin{equation}
   \mathrm{Attn}(\mat{Q}, \mat{K}, \mat{V}) = \mathrm{softmax}\!\left(\frac{\mat{Q}\mat{K}\transpose}{\sqrt{d_k}}\right)\mat{V}, \qquad d_k = \frac{d_c}{n_{\mathrm{heads}}},
   \label{eq:III_8_codano}
@@ -974,11 +1037,11 @@ mit IDs und H\"ashwerten, Fehlerbericht f\"ur die gehaltenen Felder und
 Kostenbericht. Bei Abbruch wird ein Fehlergrund ausgegeben und kein
 erfolgreicher Kandidat gemeldet.
 \begin{enumerate}
-  \item Pr\"ufe die Eindeutigkeit der Trajektorien-IDs im Verzeichnis
-    (mehrere Zeitschritte je Trajektorie sind zul\"assig). Bei
-    doppelter ID, leerem Pflichtsplit oder Hash-Leck abbrechen. Teile nach
-    Parameter oder Seed in Training, Validierung und Test. F\"ur
-    konforme Intervalle halte einen zus\"atzlichen Kalibriersplit frei.
+  \item Ordne jeder Eingabezeile eine Trajektorien-ID zu. Weise
+    exakte Eingabekopien vor der Aufteilung ab, auch innerhalb einer
+    Trajektorie. Gruppiere verschiedene Zeitschritte mit derselben ID.
+    Teile ganze Gruppen in Training, Auswahlvalidierung, Kalibrierung
+    und Test. Brich bei leerem Pflichtsplit ab.
   \item Halte die Splits disjunkt. Passe Modellparameter nur mit
     Trainingsdaten an; w\"ahle Checkpoints ausschlie{\ss}lich mit
     Validierungsdaten. Test, OOD und Kalibrierung liefern keine
