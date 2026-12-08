@@ -26,3 +26,7 @@ Die erste Runde umfasst 17 aktuelle Unterlagen mit großgeschriebenem ARGESIM-Pr
 Am RC-Kreis etwa kann man den algebraischen Strom aus der Maschengleichung berechnen. Erst das Einsetzen in die Kondensatorgleichung ergibt eine ODE fuer die Spannung. Beide Darstellungen lassen sich bei demselben Quellensprung pruefen. Bei einem neuronalen Operator ist analog festzulegen, welche Eingabe- und Ausgabefelder der Versuch tatsaechlich verknuepft und mit welcher Referenz man einen Fehler misst.
 
 Der [Umsetzungsstand je Befund](implementation_status.json) unterscheidet historische Hinweise, noch offene Fehler, implementierte Aenderungen und konkrete fachliche Verifikation. Die unabhaengige Gesamtabnahme wird in [Issue 132](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/132) gefuehrt.
+
+## Druckkontrolle
+
+Für die 26 beanstandeten Diagramme nennt die [Druckkontrolle](druckkontrolle.json) jeweils Band, PDF-Seite, Anzahl der zugeordneten Beschriftungen und kleinste gemessene Schriftgröße. Die [ausführbare Kontrolle](check_figure_print.py) sucht die Abbildung anhand ihrer Beschriftungen und liest die Schriftgröße direkt aus der gesetzten Buchseite. Die historischen Werte stammen aus dem Abbildungsreview.
