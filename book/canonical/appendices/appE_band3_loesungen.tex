@@ -152,7 +152,7 @@ Es gilt $\res = \statevec{f} - \mat{K}\tilde{\statevec{u}} = (3, 3)\transpose - 
 \]
 und die Schranke $\normt{\statevec{d}}{1}\normt{\res}{\infty} = 0 \cdot 0{,}3 = 0$. Da $\dualhat$ hier exakt die adjungierte Gleichung $\mat{K}\transpose\statevec{z} = \statevec{\ell}$ l\"ost, kompensiert die duale Korrektur $\dualhat\transpose\res$ den gesamten primalen Fehler exakt!
 
-\subsection*{L\"osung zu \aufgref{ex:III_9_4} (Dreistufiger Hybrid-Schutz unter OOD)}
+\subsection*{L\"osung zu \aufgref{ex:III_9_4} (Drei Kontrollen bei ungewohnten Eingaben)}
 \label{sol:III_9_4}
 (1) Kalibrierung eines spektral-energetischen OOD-Detektors~\eqref{eq:III_9_ood_score} auf den glatten Trainingspulsen, der steile Hochfrequenzkanten sofort erkennt und $\blendalpha$ gegen $0$ senkt; (2) harte Lagrange-Projektion~\eqref{eq:III_9_lagrange_proj} bzw.\ Positivit\"ats- und Massenprojektion auf alle Zwischenausgaben; (3) Umschalten auf den verifizierten konservativen TVD-FV-L\"oser, sobald $\oodscore > \tau_2$ oder das Massen-/Positivit\"atsresiduum verletzt ist. Im Labor werden In-Distribution- und OOD-Fehler getrennt gegen die feine FV-Referenz, die Ausl\"osequote des Fallbacks sowie das gemeinsame Kostenbudget (inklusive Pr\"uf- und R\"uckfallzeit) gemessen.
 

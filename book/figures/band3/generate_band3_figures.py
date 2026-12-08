@@ -1274,7 +1274,7 @@ def fig_09_rollout_ood_uq_hybrid(out_dir: Path) -> tuple[float, float]:
     ax_a.set_ylabel("Relativer L\u2082-Fehler [1]")
     ax_a.set_ylim(0.0, max(err_ood) * 1.12)
     format_de_axis(ax_a, axis="y")
-    _panel_title(ax_a, "A", "OOD-Fehler vs. Hybrid-Schutz")
+    _panel_title(ax_a, "A", "Feldfehler bei h\u00f6heren Frequenzen")
     _external_legend_below(ax_a, y_anchor=-0.20, ncol=2, fontsize=6.9)
 
     # Panel B: Conformal UQ Coverage ONLY ([%], with 90% target line ONLY here)
