@@ -89,8 +89,78 @@ class SciMLDiagnosticsTests(unittest.TestCase):
                 self.assertEqual(sets[i] & sets[j], set())
 
 
+    def test_four_way_split_rejects_exact_duplicate_trajectory_input(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.experiments.sciml_operator_study import (
+            split_train_select_cal_test,
+        )
+
+        x = np.arange(20 * 8, dtype=np.float32).reshape(20, 2, 2, 2)
+        for copied_id in (2, 20):
+            with self.subTest(copied_id=copied_id):
+                with self.assertRaisesRegex(ValueError, "duplicate input samples"):
+                    split_train_select_cal_test(
+                        [*range(20), copied_id], np.concatenate((x, x[2:3])), seed=2027
+                    )
+
+    def test_four_way_split_keeps_different_steps_of_each_trajectory_together(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.experiments.sciml_operator_study import (
+            split_train_select_cal_test,
+        )
+
+        x = np.arange(40 * 8, dtype=np.float32).reshape(40, 2, 2, 2)
+        keys = list(range(20)) * 2
+        splits = split_train_select_cal_test(keys, x, seed=2027)
+        assignments = {idx: split for split, indices in enumerate(splits) for idx in indices}
+        self.assertEqual(set(assignments), set(range(40)))
+        self.assertTrue(all(len(indices) for indices in splits))
+        for trajectory in range(20):
+            self.assertEqual(assignments[trajectory], assignments[trajectory + 20])
+
+
 @unittest.skipUnless(TORCH_AVAILABLE, "requires PyTorch")
 class SciMLOperatorTests(unittest.TestCase):
+    def test_pipeline_rejects_zero_epochs_before_building_an_operator(self) -> None:
+        from unittest.mock import patch
+
+        import numpy as np
+
+        from argesim_benchmarks.experiments import sciml_operator_study as study
+
+        sample = np.zeros((1, 2, 2, 2), dtype=np.float32)
+        with patch.object(study, "build_operator") as build:
+            with self.assertRaisesRegex(ValueError, "epochs must be positive"):
+                study._train_torch_operator("FNO2d", sample, sample, sample, sample,
+                                            seed=2027, epochs=0)
+        build.assert_not_called()
+
+    def test_pipeline_rejects_entirely_invalid_validation_losses(self) -> None:
+        from unittest.mock import Mock, patch
+
+        import numpy as np
+
+        from argesim_benchmarks.experiments import sciml_operator_study as study
+
+        sample = np.zeros((1, 2, 2, 2), dtype=np.float32)
+        model = Mock()
+        losses = [
+            loss for value in (np.nan, np.inf, -np.inf)
+            for loss in (Mock(), Mock(**{"item.return_value": value}))
+        ]
+        with (
+            patch.object(study, "build_operator", return_value=model),
+            patch.object(study.torch.optim, "Adam"),
+            patch.object(study.F, "mse_loss", side_effect=losses),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "no valid checkpoint"):
+                study._train_torch_operator("FNO2d", sample, sample, sample, sample,
+                                            seed=2027, epochs=3)
+        model.state_dict.assert_not_called()
+        model.load_state_dict.assert_not_called()
+
     def test_all_operator_families_shapes_and_resolution_transfer(self) -> None:
         import torch
 
@@ -313,6 +383,34 @@ class SciMLOperatorTests(unittest.TestCase):
                         args[index][0, 0] = nonfinite
                         with self.assertRaisesRegex(ValueError, "finite"):
                             cal.intervals(*args)
+
+    def test_conformal_intervals_promote_float16_and_reject_float64_overflow(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        for mode in ("sample_max", "pixel_wise"):
+            with self.subTest(mode=mode):
+                cal = ConformalUQCalibrator(mode=mode)
+                mean_cal = np.zeros((19, 1), dtype=np.float16)
+                scale_cal = np.ones_like(mean_cal)
+                targets = np.arange(1, 20, dtype=np.float16)[:, None]
+                self.assertEqual(cal.fit(mean_cal, scale_cal, targets), 18.0)
+                lo, hi = cal.intervals(mean_cal[:1], np.full((1, 1), 4000, dtype=np.float16))
+                np.testing.assert_array_equal(lo, [[-72000.0]])
+                np.testing.assert_array_equal(hi, [[72000.0]])
+
+                mean_cal = mean_cal.astype(np.float64)
+                scale_cal = scale_cal.astype(np.float64)
+                self.assertEqual(cal.fit(mean_cal, scale_cal, 2 * scale_cal), 2.0)
+                with self.assertRaisesRegex(ValueError, "half-width"):
+                    cal.intervals(np.array([[0.0]]), np.array([[1e308]]))
+                for mean in (1e308, -1e308):
+                    with self.assertRaisesRegex(ValueError, "endpoints"):
+                        cal.intervals(np.array([[mean]]), np.array([[4e307]]))
+                lo, hi = cal.intervals(np.array([[0.0]]), np.array([[4e307]]))
+                np.testing.assert_array_equal(lo, [[-8e307]])
+                np.testing.assert_array_equal(hi, [[8e307]])
 
     def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
         import torch

@@ -23,8 +23,6 @@ from ..solvers.sciml.diagnostics import (
     ChronologicalGroupSplit,
     ComputeBudgetRecord,
     ParameterHoldoutSplit,
-    array_row_hashes,
-    assert_disjoint_splits,
     compute_ood_shift,
     evaluate_rollout,
 )
@@ -173,6 +171,8 @@ def _train_torch_operator(
     epochs: int,
     lr: float = 3e-3,
 ) -> tuple[Any, float, int]:
+    if epochs <= 0:
+        raise ValueError("epochs must be positive to select a validation checkpoint")
     torch.manual_seed(seed)
     gen = torch.Generator().manual_seed(seed)
     if family == "FNO2d":
@@ -254,13 +254,14 @@ def _train_torch_operator(
         with torch.inference_mode():
             v_pred = model(vx)
             v_loss = float(F.mse_loss(v_pred, vy).item())
-        if v_loss < best_loss:
+        if math.isfinite(v_loss) and v_loss < best_loss:
             best_loss = v_loss
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
 
     train_s = time.perf_counter() - t0
-    if best_state is not None:
-        model.load_state_dict(best_state)
+    if best_state is None:
+        raise RuntimeError(f"{family}: no valid checkpoint with finite validation loss")
+    model.load_state_dict(best_state)
     model.eval()
     return model, train_s, epochs * ((len(tx) + 15) // 16)
 
@@ -271,47 +272,28 @@ def split_train_select_cal_test(
     *,
     seed: int = 2027,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Produce 4 strictly pairwise-disjoint splits: train, select_val, cal, test."""
+    """Split unique samples into four partitions grouped by trajectory ID."""
+    if inputs.ndim < 1 or len(inputs) != len(keys):
+        raise ValueError("one trajectory ID is required for each input sample")
+    # Hash before partitioning: equal rows within one trajectory are duplicates too.
+    rows = np.ascontiguousarray(inputs)
+    hashes = {hashlib.sha256(row.tobytes()).digest() for row in rows}
+    if len(hashes) != len(keys):
+        raise ValueError("duplicate input samples are not allowed")
+
     outer = ParameterHoldoutSplit(train_frac=0.55, val_frac=0.28, seed=seed)
-    tr_idx, hold_val_idx, te_idx = outer.split(keys, inputs=inputs)
-    outer.validate(keys, tr_idx, hold_val_idx, te_idx, inputs=inputs)
+    tr_idx, hold_val_idx, te_idx = outer.split(keys)
+    hold_groups: dict[int, list[int]] = {}
+    for idx in hold_val_idx.tolist():
+        hold_groups.setdefault(keys[idx], []).append(idx)
+    if len(hold_groups) < 2:
+        raise ValueError("need two held-out trajectory IDs for selection and calibration")
 
-    # Split hold_val_idx into disjoint selection-val and conformal-cal halves.
-    rng = np.random.default_rng(seed + 1)
-    perm_val = rng.permutation(len(hold_val_idx))
-    half = max(1, len(hold_val_idx) // 2)
-    sel_idx = hold_val_idx[perm_val[:half]]
-    cal_idx = hold_val_idx[perm_val[half:]]
-
-    hashes = array_row_hashes(inputs)
-    splits = {
-        "train": tr_idx,
-        "select_val": sel_idx,
-        "conformal_cal": cal_idx,
-        "test": te_idx,
-    }
-    names = list(splits)
-    for i in range(len(names)):
-        for j in range(i + 1, len(names)):
-            a_name, b_name = names[i], names[j]
-            a_idx, b_idx = splits[a_name], splits[b_name]
-            # Validate pairwise disjointness across indices, keys, and sample hashes.
-            dummy = np.array([-1], dtype=np.int64)
-            assert_disjoint_splits(
-                a_idx, b_idx, dummy, label=f"4way.{a_name}_vs_{b_name}.idx"
-            )
-            assert_disjoint_splits(
-                [keys[int(k)] for k in a_idx],
-                [keys[int(k)] for k in b_idx],
-                ["__dummy__"],
-                label=f"4way.{a_name}_vs_{b_name}.keys",
-            )
-            assert_disjoint_splits(
-                [hashes[int(k)] for k in a_idx],
-                [hashes[int(k)] for k in b_idx],
-                ["__dummy_hash__"],
-                label=f"4way.{a_name}_vs_{b_name}.hashes",
-            )
+    groups = list(hold_groups.values())
+    perm = np.random.default_rng(seed + 1).permutation(len(groups))
+    half = len(groups) // 2
+    sel_idx = np.array([idx for group in perm[:half] for idx in groups[group]], dtype=np.int64)
+    cal_idx = np.array([idx for group in perm[half:] for idx in groups[group]], dtype=np.int64)
     return tr_idx, sel_idx, cal_idx, te_idx
 
 

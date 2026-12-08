@@ -573,6 +573,7 @@ if TORCH_AVAILABLE:
         n_cal: int = 0
         _fit_shape: tuple[int, ...] | None = field(default=None, init=False, repr=False)
         _fit_mode: str | None = field(default=None, init=False, repr=False)
+        _unbounded: bool = field(default=False, init=False, repr=False)
 
         def fit(
             self,
@@ -642,6 +643,7 @@ if TORCH_AVAILABLE:
             self.n_cal = n
             self._fit_shape = y.shape[1:]
             self._fit_mode = self.mode
+            self._unbounded = k > n
             return result
 
         def intervals(
@@ -670,8 +672,20 @@ if TORCH_AVAILABLE:
                 )
             if not np.isfinite(mu).all() or not np.isfinite(sig).all():
                 raise ValueError("prediction mean and scale must be finite")
-            half_width = self.quantile * np.maximum(sig, 1e-6)
-            return mu - half_width, mu + half_width
+            dtype = np.result_type(mu, sig, self.quantile, np.float64)
+            if self._unbounded:
+                return np.full(mu.shape, -np.inf, dtype), np.full(mu.shape, np.inf, dtype)
+
+            mean = mu.astype(dtype, copy=False)
+            scale = np.maximum(sig.astype(dtype, copy=False), 1e-6)
+            with np.errstate(over="ignore", invalid="ignore"):
+                half_width = self.quantile * scale
+                if not np.isfinite(half_width).all():
+                    raise ValueError("prediction interval half-width is not finite")
+                lower, upper = mean - half_width, mean + half_width
+            if not np.isfinite(lower).all() or not np.isfinite(upper).all():
+                raise ValueError("prediction interval endpoints are not finite")
+            return lower, upper
 
     class RadiusGraphKernelLayer(nn.Module):
         """Pure-PyTorch radius-graph kernel integration bridging point clouds & grids."""
