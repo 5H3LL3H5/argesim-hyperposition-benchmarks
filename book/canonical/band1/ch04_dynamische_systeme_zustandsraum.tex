@@ -116,7 +116,7 @@ Daher l\"asst sich die lokale L\"osung ohne vorzeitigen Abbruch bis $T$ fortsetz
 
 Um die Konvergenz des Picard-Operators quantitativ zu messen, betrachten wir den normierten F\"uhler $\tdot{u} = -\lambda u$ ($\lambda = 2\unit{s^{-1}}$, $u(0) = 1$) auf $I = [0, 0{,}1\unit{s}]$ mit Zielbudget $10^{-6}$ (vgl.\ \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{picard.py}}). Hier ist $\rho = h\lambda = 0{,}2 < 1$. Ausgehend von $u_0(t) \equiv 1$ erzeugt jede Integration genau ein neues Polynomglied: $u_m(t) = \sum_{j=0}^m (-\lambda t)^j/j!$. Die Fehlerabsch\"atzung aus der alternierenden Taylor-Reihe $\frac{(\lambda h)^{m+1}}{(m+1)!}$ und die Banachsche Kontraktionsschranke $\frac{\rho}{1-\rho}\norm{u_m - u_{m-1}}_\infty$ garantieren beide eine gleichm\"a{\ss}ige Schranke auf dem \emph{ganzen} Intervall $[0, h]$: Bei $m = 4$ verfehlt der Randfehler $2{,}580\cdot 10^{-6}$ noch das Budget; erst bei $m = 5$ liegt der reale Fehler $8{,}641\cdot 10^{-8}$ ebenso wie die Taylor-Schranke $8{,}889\cdot 10^{-8}$ und die Banach-Schranke $6{,}667\cdot 10^{-7}$ sicher unter $10^{-6}$.
 
-Zur praktischen Kontrolle einer Ordnungsreduktion auf Fehler in der Zustandssortierung eignet sich die lineare Kaskade dritter Ordnung $q^{(3)} + 3\tddot{q} + 3\tdot{q} + q = 0$ mit $q(0) = \tdot{q}(0) = 0$, $\tddot{q}(0) = 2$: Ihr charakteristisches Polynom $\lambda^3 + 3\lambda^2 + 3\lambda + 1 = (\lambda + 1)^3 = 0$ besitzt die dreifache Wurzel $\lambda = -1$, sodass die allgemeine L\"osung $q(t) = (c_0 + c_1 t + c_2 t^2)e^{-t}$ lautet. Aus $q(0) = c_0 = 0$, $\tdot{q}(0) = c_1 = 0$ und $\tddot{q}(0) = 2c_2 = 2$ folgt eindeutig $c_2 = 1$, also $q(t) = t^2 e^{-t}$. Durch Ableiten entstehen $\tdot{q}(t) = (2t - t^2)e^{-t}$ und $\tddot{q}(t) = (2 - 4t + t^2)e^{-t}$, sodass der Zustandsvektor $\statevec{x} = (q, \tdot{q}, \tddot{q})\transpose$ bei $t = 1$ exakt $\statevec{x}(1) = e^{-1}(1, 1, -1)\transpose$ erf\"ullt und jeden vertauschten Zustandsindex sofort entlarvt.
+Zur praktischen Kontrolle einer Ordnungsreduktion auf Fehler in der Zustandssortierung eignet sich die lineare Kaskade dritter Ordnung $q^{(3)} + 3\tddot{q} + 3\tdot{q} + q = 0$ mit $q(0) = \tdot{q}(0) = 0$, $\tddot{q}(0) = 2$: Ihr charakteristisches Polynom $\lambda^3 + 3\lambda^2 + 3\lambda + 1 = (\lambda + 1)^3 = 0$ besitzt die dreifache Wurzel $\lambda = -1$, sodass die allgemeine L\"osung $q(t) = (c_0 + c_1 t + c_2 t^2)e^{-t}$ lautet. Aus $q(0) = c_0 = 0$, $\tdot{q}(0) = c_1 = 0$ und $\tddot{q}(0) = 2c_2 = 2$ folgt eindeutig $c_2 = 1$, also $q(t) = t^2 e^{-t}$. Durch Ableiten entstehen $\tdot{q}(t) = (2t - t^2)e^{-t}$ und $\tddot{q}(t) = (2 - 4t + t^2)e^{-t}$, sodass der Zustandsvektor $\statevec{x} = (q, \tdot{q}, \tddot{q})\transpose$ bei $t = 1$ exakt $\statevec{x}(1) = e^{-1}(1, 1, -1)\transpose$ erf\"ullt. Der Tausch der ersten beiden Komponenten bleibt hier unsichtbar. Bei $t=2$ ergibt sich dagegen $e^{-2}(4,0,-2)^\mathsf{T}$ mit drei verschiedenen Komponenten.
 
 Existiert die L\"osung f\"ur ein autonomes System $\tdot{\statevec{y}} = \statevec{f}(\statevec{y})$ eindeutig, definiert sie eine einparametrige Familie von Abbildungen, den \textbf{Phasenfluss} $\Phi_t(\statevec{y}_0) = \statevec{y}(t)$, mit der Gruppeneigenschaft $\Phi_{t+s}(\statevec{y}_0) = \Phi_t(\Phi_s(\statevec{y}_0))$ und $\Phi_0(\statevec{y}_0) = \statevec{y}_0$. Aufgrund der Eindeutigkeit k\"onnen sich zwei verschiedene Trajektorien eines autonomen Lipschitz-Systems im Phasenraum niemals schneiden.
 
@@ -241,7 +241,7 @@ F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\uni
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_04_state_space_phase.pdf}
-  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$, Auslenkung $q$ $[\mathrm{m}]$ gegen Geschwindigkeit $v$ $[\mathrm{m/s}]$): Stabiler Strudel bei schwacher D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) im Vergleich zum stabilen Knoten bei starker D\"ampfung ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
+  \caption{Phasenraumgeometrie und G\"ultigkeitsgrenzen der Linearisierung. \textbf{A:} Ged\"ampfter Feder-Masse-D\"ampfer (LB-01, $m=2\unit{kg}$, $k=8\unit{N/m}$, Auslenkung $q$ $[\mathrm{m}]$ gegen Geschwindigkeit $v$ $[\mathrm{m/s}]$): Pfeilfeld und Strudeltrajektorie zeigen die schwache D\"ampfung ($c=0{,}8$, $\lambda_{1,2} = -0{,}2 \pm 1{,}99\mathrm{i}$) w\"ahrend die orange Trajektorie den stabilen Knoten bei starker D\"ampfung zeigt ($c=10$, $\lambda_1=-1, \lambda_2=-4$). \textbf{B:} Phasenportr\"at des unged\"ampften nichtlinearen Pendels (LB-04) mit geschlossenen Librationsorbits um $(0,0)$, Sattelpunkten bei $(\pm 180^\circ, 0)$, Separatrix und offenen Rotationsbahnen. \textbf{C:} Wachstum der Abweichung $|\varphi_{\mathrm{NL}}(t) - \varphi_{\mathrm{lin}}(t)|$ f\"ur Startwinkel $\varphi_0 \in \{10^\circ, 45^\circ, 120^\circ\}$.}
   \label{fig:I_04}
 \end{figure}
 
@@ -254,13 +254,13 @@ F\"ur die ARGESIM-C13-Nennparameter ($m_c = 10{,}0\unit{kg}$, $m_l = 100{,}0\uni
 
 \begin{rechenbeispiel}[Gleichgewichte und Eigenwerte des ged\"ampften Pendels]
 \label{bsp:I_4_pendel}
-Betrachten wir das ged\"ampfte mathematische Pendel aus \glref{eq:I_2_pendel_winkel} mit $g = 9{,}81\unit{m/s^2}$, $\ell = 1{,}0\unit{m}$ und spezifischer D\"ampfung $\gamma = d/m = 1{,}0\unit{s^{-1}}$:
+Betrachten wir das ged\"ampfte mathematische Pendel aus \glref{eq:I_2_pendel_winkel} mit $g = 9{,}81\unit{m/s^2}$, $\ell = 1{,}0\unit{m}$ und spezifischer D\"ampfung $\delta=d/m=2\gamma = 1{,}0\unit{s^{-1}}$:
 \[
-  \tddot{\varphi} + \gamma\tdot{\varphi} + \frac{g}{\ell}\sin\varphi = 0.
+  \tddot{\varphi} + \delta\tdot{\varphi} + \frac{g}{\ell}\sin\varphi = 0.
 \]
 Mit den Zustandsvariablen $y_1 = \varphi$ ($\unit{rad}$) und $y_2 = \tdot{\varphi}$ ($\unit{rad/s}$) lautet das autonome System erster Ordnung gem\"a{\ss} \satzref{satz:I_4_ordnungsreduktion}:
 \[
-  \tdot{\statevec{y}} = \statevec{f}(y_1, y_2) = \begin{pmatrix} y_2 \\ -\frac{g}{\ell}\sin(y_1) - \gamma y_2 \end{pmatrix}
+  \tdot{\statevec{y}} = \statevec{f}(y_1, y_2) = \begin{pmatrix} y_2 \\ -\frac{g}{\ell}\sin(y_1) - \delta y_2 \end{pmatrix}
   = \begin{pmatrix} y_2 \\ -9{,}81\sin(y_1) - 1{,}0\,y_2 \end{pmatrix}.
 \]
 
@@ -277,7 +277,7 @@ Mit den Zustandsvariablen $y_1 = \varphi$ ($\unit{rad}$) und $y_2 = \tdot{\varph
     \end{pmatrix}
   = \begin{pmatrix}
       0 & 1 \\[4pt]
-      -\frac{g}{\ell}\cos(y_1) & -\gamma
+      -\frac{g}{\ell}\cos(y_1) & -\delta
     \end{pmatrix}.
 \]
 
@@ -489,7 +489,7 @@ Durch Ordnungsreduktion (\satzref{satz:I_4_ordnungsreduktion}) wird jede aufgel\
 
 \begin{aufgabe}[Transfer]{Gleichgewichte und Phasenportr\"at eines nichtlinearen \mbox{Oszillators}}
 \label{ex:I_4_2}
-Gegeben sei das ged\"ampfte Duffing-System (weiche Feder)
+Gegeben sei das ged\"ampfte bistabile Duffing-System mit Doppelmuldenpotential
 \[
   \tddot{q} + \delta \tdot{q} - q + q^3 = 0, \qquad \delta = 0{,}4 > 0.
 \]
