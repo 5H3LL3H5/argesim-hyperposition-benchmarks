@@ -67,3 +67,21 @@ The dedicated S7 workflow checks Python 3.11, 3.12 and 3.13 and uploads receipts
 bound to the actual PR head SHA. Local evidence is not hosted-CI acceptance.
 Independent AGY review is coordinated in #151 under Board #114. No merge,
 #119/#120 acceptance, physical-flow accuracy or speed claim follows from this work.
+
+## Integrated publication packaging
+
+The owner selected integration into the published runtime package. Therefore
+S7 remains included in `canonical_source_files()` and the existing publication
+integrity checks remain unchanged. The normal `--package-only` pipeline rebuilt
+the distribution from source commit
+`be968181d6249a8d3467e11e4cd40b863c3c87da`, without typesetting changes.
+
+The Bachelor archive now has 1,400 entries, including the byte-identical
+maintained S7 runtime; its CRC and Git-source binding passed. The manifest keeps
+the current edition v11.1 and records the updated source and output hashes.
+The three individual volume PDFs and operator archive are unchanged. The
+repackaged Gesamtausgabe passed text, TOC and 72-dpi pixel equality against its
+previous version on all 623 pages. All four PDF verification checks and the
+previously failing publication/source consistency regression passed locally.
+S7 remains optional Python >=3.11 numerical functionality with the dependencies
+specified above; inclusion is not scientific acceptance of coupled CFD.
