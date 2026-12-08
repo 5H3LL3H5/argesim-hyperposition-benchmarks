@@ -256,6 +256,64 @@ class SciMLOperatorTests(unittest.TestCase):
         )
         self.assertEqual(inf_q, float("inf"))
 
+    def test_conformal_fit_is_transactional_and_requires_finite_inputs(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        targets = np.arange(1, 20, dtype=float)[:, None]
+        mean, scale = np.zeros_like(targets), np.ones_like(targets)
+        for mode in ("sample_max", "pixel_wise"):
+            with self.subTest(mode=mode):
+                cal = ConformalUQCalibrator(alpha=0.1, mode=mode)
+                with self.assertRaisesRegex(ValueError, "fit"):
+                    cal.intervals(mean, scale)
+                self.assertEqual(cal.fit(mean, scale, targets), 18.0)
+                with self.assertRaisesRegex(ValueError, "insufficient"):
+                    cal.fit(mean[:2], scale[:2], targets[:2])
+                for index in range(3):
+                    for nonfinite in (np.nan, np.inf, -np.inf):
+                        args = [array.copy() for array in (mean, scale, targets)]
+                        args[index][-2:] = nonfinite
+                        with self.assertRaisesRegex(ValueError, "finite"):
+                            cal.fit(*args)
+                self.assertEqual(cal.n_cal, 19)
+                np.testing.assert_array_equal(cal.quantile, 18.0)
+                lo, hi = cal.intervals(mean[:2], scale[:2])
+                np.testing.assert_array_equal(lo, [[-18.0], [-18.0]])
+                np.testing.assert_array_equal(hi, [[18.0], [18.0]])
+
+                self.assertEqual(
+                    cal.fit(mean[:2], scale[:2], targets[:2], allow_insufficient=True),
+                    np.inf,
+                )
+                self.assertEqual(cal.n_cal, 2)
+                lo, hi = cal.intervals(mean, scale)
+                self.assertTrue(np.all(np.isneginf(lo)))
+                self.assertTrue(np.all(np.isposinf(hi)))
+
+    def test_conformal_intervals_reject_bad_shapes_and_nonfinite_predictions(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        mean, scale = np.zeros((19, 2)), np.ones((19, 2))
+        for mode in ("sample_max", "pixel_wise"):
+            with self.subTest(mode=mode):
+                cal = ConformalUQCalibrator(mode=mode)
+                cal.fit(mean, scale, scale)
+                with self.assertRaisesRegex(ValueError, "shape"):
+                    cal.intervals(mean, scale[:, :1])
+                if mode == "pixel_wise":
+                    with self.assertRaisesRegex(ValueError, "shape"):
+                        cal.intervals(mean[:, :1], scale[:, :1])
+                for index in range(2):
+                    for nonfinite in (np.nan, np.inf, -np.inf):
+                        args = [mean.copy(), scale.copy()]
+                        args[index][0, 0] = nonfinite
+                        with self.assertRaisesRegex(ValueError, "finite"):
+                            cal.intervals(*args)
+
     def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
         import torch
 

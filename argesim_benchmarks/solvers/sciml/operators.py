@@ -7,7 +7,7 @@ import importlib.util
 import io
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -571,6 +571,8 @@ if TORCH_AVAILABLE:
         mode: str = "sample_max"
         quantile: float | np.ndarray = 1.0
         n_cal: int = 0
+        _fit_shape: tuple[int, ...] | None = field(default=None, init=False, repr=False)
+        _fit_mode: str | None = field(default=None, init=False, repr=False)
 
         def fit(
             self,
@@ -603,11 +605,11 @@ if TORCH_AVAILABLE:
                 raise ValueError(
                     f"shape mismatch: mu={mu.shape}, sig={sig.shape}, y={y.shape}"
                 )
+            if y.size == 0:
+                raise ValueError("calibration set and each sample must be non-empty")
+            if not all(np.isfinite(values).all() for values in (mu, sig, y)):
+                raise ValueError("calibration mean, scale and targets must be finite")
             n = int(y.shape[0])
-            self.n_cal = n
-            if n < 1:
-                raise ValueError("calibration set must be non-empty")
-
             k = math.ceil((n + 1) * (1.0 - self.alpha))
             if k > n:
                 if not allow_insufficient:
@@ -617,25 +619,38 @@ if TORCH_AVAILABLE:
                         f"alpha={self.alpha}: (N_cal + 1)*(1 - alpha)={ (n + 1) * (1.0 - self.alpha):.2f} > N_cal; "
                         f"need N_cal >= {min_n}"
                     )
-                self.quantile = float("inf")
-                return float("inf")
+                quantile = result = float("inf")
+            else:
+                # Promote before subtraction so integer inputs cannot wrap.
+                dtype = np.result_type(mu, sig, y, np.float64)
+                with np.errstate(over="ignore", invalid="ignore"):
+                    scores = np.abs(y.astype(dtype) - mu.astype(dtype)) / np.maximum(
+                        sig.astype(dtype), 1e-6
+                    )
+                if not np.isfinite(scores).all():
+                    raise ValueError("calibration scores must be finite")
+                if self.mode == "sample_max":
+                    sample_scores = np.max(scores.reshape(n, -1), axis=1)
+                    quantile = result = float(np.sort(sample_scores)[k - 1])
+                else:
+                    quantile = np.sort(scores, axis=0)[k - 1]
+                    result = float(np.mean(quantile))
+                if not math.isfinite(result):
+                    raise ValueError("calibration quantile must be finite")
 
-            scores = np.abs(y - mu) / np.maximum(sig, 1e-6)
-            if self.mode == "sample_max":
-                sample_scores = np.max(scores.reshape(n, -1), axis=1)
-                q_val = float(np.sort(sample_scores)[k - 1])
-                self.quantile = q_val
-                return q_val
-
-            q_arr = np.sort(scores, axis=0)[k - 1]
-            self.quantile = q_arr
-            return float(np.mean(q_arr))
+            self.quantile = quantile
+            self.n_cal = n
+            self._fit_shape = y.shape[1:]
+            self._fit_mode = self.mode
+            return result
 
         def intervals(
             self,
             preds_mean: torch.Tensor | np.ndarray,
             preds_scale: torch.Tensor | np.ndarray,
         ) -> tuple[np.ndarray, np.ndarray]:
+            if self._fit_shape is None:
+                raise ValueError("fit must succeed before intervals can be computed")
             mu = (
                 preds_mean.detach().cpu().numpy()
                 if torch.is_tensor(preds_mean)
@@ -646,10 +661,16 @@ if TORCH_AVAILABLE:
                 if torch.is_tensor(preds_scale)
                 else np.asarray(preds_scale)
             )
-            q_scale = self.quantile
-            if isinstance(q_scale, np.ndarray):
-                q_scale = np.broadcast_to(q_scale, sig.shape)
-            half_width = q_scale * np.maximum(sig, 1e-6)
+            if mu.shape != sig.shape or mu.ndim < 1:
+                raise ValueError(f"shape mismatch: mean={mu.shape}, scale={sig.shape}")
+            if self._fit_mode == "pixel_wise" and mu.shape[1:] != self._fit_shape:
+                raise ValueError(
+                    f"shape mismatch: expected sample shape {self._fit_shape}, "
+                    f"received {mu.shape[1:]}"
+                )
+            if not np.isfinite(mu).all() or not np.isfinite(sig).all():
+                raise ValueError("prediction mean and scale must be finite")
+            half_width = self.quantile * np.maximum(sig, 1e-6)
             return mu - half_width, mu + half_width
 
     class RadiusGraphKernelLayer(nn.Module):
