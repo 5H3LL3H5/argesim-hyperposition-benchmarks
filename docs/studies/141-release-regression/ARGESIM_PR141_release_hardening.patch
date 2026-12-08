@@ -1,0 +1,1420 @@
+diff --git a/scripts/build_studienbuch.py b/scripts/build_studienbuch.py
+--- a/scripts/build_studienbuch.py
++++ b/scripts/build_studienbuch.py
+@@ -26,6 +26,7 @@
+ from book.build import build_books  # noqa: E402
+ from labs._shared import field_loader  # noqa: E402
+ from scripts import build_studienbuch_kompakt as compact  # noqa: E402
++from scripts import release_archive_guard  # noqa: E402
+ 
+ DOCS = ROOT / "docs"
+ BOOK = ROOT / "book"
+@@ -165,6 +166,7 @@
+         EDITION / MANUSCRIPT,
+         ROOT / "tests" / "test_qss_calendar_regressions.py",
+         ROOT / "scripts" / "build_studienbuch_kompakt.py",
++        ROOT / "scripts" / "release_archive_guard.py",
+         Path(__file__).resolve(),
+     ):
+         if extra.is_file():
+@@ -232,14 +234,11 @@
+ @contextmanager
+ def _package_snapshot() -> Iterator[_PackageSnapshot]:
+     git = ["git", "--no-replace-objects", "-C", str(ROOT)]
+-    try:
+-        commit = subprocess.check_output([*git, "rev-parse", "--verify", "HEAD^{commit}"])
+-        commit_sha = commit.decode("ascii").strip()
+-        tree = subprocess.check_output([*git, "ls-tree", "-r", "-z", commit_sha])
+-    except subprocess.CalledProcessError as exc:
+-        raise RuntimeError("The offline package builder requires a Git checkout with HEAD.") from exc
++    commit_sha = _release_head()
++    tree = release_archive_guard.git(ROOT, "ls-tree", "-r", "-z", commit_sha)
+     with subprocess.Popen(
+-        [*git, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
++        [*git, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++        env=release_archive_guard.git_environment(),
+     ) as proc:
+         assert proc.stdin is not None and proc.stdout is not None
+         yield _PackageSnapshot(commit_sha, tree, proc.stdin, proc.stdout)
+@@ -367,7 +366,8 @@
+     }
+ 
+ 
+-def check(out: Path) -> None:
++def check(out: Path, *, expected_edition: str | None = None) -> None:
++    _assert_release_policy(expected_edition)
+     verify_measurements()
+     if out.resolve() == DOCS.resolve():
+         verify_legacy_lab()
+@@ -376,6 +376,10 @@
+         raise ValueError(
+             "Textbook sources, PDFs or labs changed. Rebuild and commit the edition together."
+         )
++    release_archive_guard.verify_archive(
++        ROOT, out / LAB, expected_commit=_release_head(),
++        edition=expected_edition or REVISION, manifest=out / RECORD, allow_ancestor=True,
++    )
+ 
+ 
+ def _zip_info(name: str, compression: int) -> zipfile.ZipInfo:
+@@ -724,16 +728,26 @@
+     _offline_lab(path, variant="core", core_all=core_all)
+ 
+ 
++def _release_head() -> str:
++    return release_archive_guard.repository_head(ROOT)
++
++
++def _assert_release_policy(expected_edition: str | None) -> None:
++    head = _release_head()
++    approved = REVISION if expected_edition is None else expected_edition
++    if not approved or approved != REVISION:
++        raise ValueError(f"Requested edition {approved!r} differs from producer {REVISION!r}.")
++    source_edition = release_archive_guard.revision(
++        ROOT, release_archive_guard.tree(ROOT, head)
++    )
++    if source_edition != approved:
++        raise ValueError("Producer edition differs from immutable Git source edition.")
++
++
+ def _publication_core_lab(path: Path) -> None:
+-    # Fallback ONLY for git-less typesetting containers (e.g., the debian:trixie-slim
+-    # container in .github/workflows/studienbuch.yml) where _has_git_head() is False.
+-    # Git checkouts must use core_lab() so the published core ZIP comes from Git HEAD.
+-    entries: Entries = {}
+-    _collect_core_bachelor_entries(entries)
+-    _collect_lab_tree(entries, CORE_LABS)
+-    _collect_solver_copies(entries)
+-    _collect_core_compatibility(entries, None)
+-    _write_entries_zip(path, entries)
++    """The publication path has the same Git-backed contract as --core-lab."""
++    _release_head()
++    core_lab(path)
+ 
+ 
+ def operator_lab(path: Path) -> None:
+@@ -829,11 +843,20 @@
+         metadata = {
+             "schema_version": 1,
+             "commit": snapshot.commit,
++            "edition": REVISION,
+             "variant": variant,
+             "core_all": core_all,
+         }
+         _add_unique(entries, M14_BUILD, (json.dumps(metadata, indent=2) + "\n").encode("ascii"))
+-        _write_entries_zip(path, entries, snapshot=snapshot, fields=fields, expand_fields=full)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
++            candidate = Path(tmp) / path.name
++            _write_entries_zip(candidate, entries, snapshot=snapshot, fields=fields, expand_fields=full)
++            release_archive_guard.verify_archive(
++                ROOT, candidate, expected_commit=snapshot.commit, edition=REVISION,
++                variant=variant, core_all=core_all, require_edition_metadata=True,
++            )
++            _publish_replace(candidate, path)
+ 
+ 
+ def full_lab(target: Path) -> None:
+@@ -1013,6 +1036,7 @@
+ 
+ def package_existing(out: Path) -> None:
+     """Attach embedded payloads to compiled Gesamtausgabe PDF, build ZIPs, and lock Buchstand."""
++    _assert_release_policy(None)
+     verify_measurements()
+     out.mkdir(parents=True, exist_ok=True)
+     for pdf_name in ALL_PDFS:
+@@ -1035,10 +1059,7 @@
+ 
+         if out.resolve() == DOCS.resolve():
+             assemble_laborquellen(LABORQUELLEN_ZIP)
+-        if _has_git_head():
+-            core_lab(stage / LAB)
+-        else:
+-            _publication_core_lab(stage / LAB)
++        _publication_core_lab(stage / LAB)
+         operator_lab(stage / OPERATOR_LAB)
+         _publish_replace(stage / LAB, out / LAB)
+         _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
+@@ -1051,6 +1072,8 @@
+ 
+ 
+ def build(out: Path, *, volume: str = "all") -> None:
++    if volume == "all":
++        _assert_release_policy(None)
+     verify_measurements()
+     out.mkdir(parents=True, exist_ok=True)
+     volumes = resolve_volumes(volume)
+@@ -1085,10 +1108,7 @@
+         if volume == "all":
+             if out.resolve() == DOCS.resolve():
+                 assemble_laborquellen(LABORQUELLEN_ZIP)
+-            if _has_git_head():
+-                core_lab(stage / LAB)
+-            else:
+-                _publication_core_lab(stage / LAB)
++            _publication_core_lab(stage / LAB)
+             operator_lab(stage / OPERATOR_LAB)
+             _publish_replace(stage / LAB, out / LAB)
+             _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
+@@ -1154,12 +1174,18 @@
+         default="all",
+         help="volume(s) to build or verify (1, 2, 3, or all; default: all)",
+     )
++    parser.add_argument(
++        "--expected-edition",
++        help="approved release edition supplied by CI/reviewer; reject even a self-consistent older edition",
++    )
+     parser.add_argument("--output-dir", type=Path, default=DOCS)
+     args = parser.parse_args(argv)
+     if args.core_all and args.core_lab is None:
+         parser.error("--core-all requires --core-lab")
+     try:
+         out = args.output_dir.resolve()
++        if args.expected_edition is not None:
++            _assert_release_policy(args.expected_edition)
+         if args.full_lab:
+             verify_measurements()
+             full_lab(args.full_lab)
+@@ -1171,7 +1197,7 @@
+         elif args.package_only:
+             package_existing(out)
+         elif args.check:
+-            check(out)
++            check(out, expected_edition=args.expected_edition)
+         else:
+             build(out, volume=args.volume)
+     except (
+diff --git a/.github/workflows/studienbuch.yml b/.github/workflows/studienbuch.yml
+--- a/.github/workflows/studienbuch.yml
++++ b/.github/workflows/studienbuch.yml
+@@ -11,6 +11,9 @@
+       - 'docs/ARGESIM_*'
+       - 'docs/evidence/cp2-operators.json'
+       - 'scripts/build_studienbuch*.py'
++      - 'scripts/release_archive_guard.py'
++      - 'tests/test_release_archive_guard.py'
++      - 'tests/release_fixture.py'
+       - 'scripts/pruefe_studienbuch_befunde.py'
+       - 'scripts/cp2_accuracy/**'
+       - 'argesim_benchmarks/**'
+@@ -39,6 +42,9 @@
+       - 'docs/ARGESIM_*'
+       - 'docs/evidence/cp2-operators.json'
+       - 'scripts/build_studienbuch*.py'
++      - 'scripts/release_archive_guard.py'
++      - 'tests/test_release_archive_guard.py'
++      - 'tests/release_fixture.py'
+       - 'scripts/pruefe_studienbuch_befunde.py'
+       - 'scripts/cp2_accuracy/**'
+       - 'argesim_benchmarks/**'
+@@ -73,6 +79,10 @@
+   book:
+     runs-on: ubuntu-24.04
+     timeout-minutes: 45
++    env:
++      # Independent release target: do not infer this from Buchstand or the ZIP.
++      # v12 deliberately rejects the currently self-consistent v11.1 artifacts.
++      EXPECTED_BOOK_EDITION: v12
+     steps:
+       - uses: actions/checkout@v4
+         with:
+@@ -85,11 +95,12 @@
+       - name: Install the PDF and figure test dependencies
+         run: python -m pip install numpy==2.2.6 scipy==1.17.0 pypdf==6.21.4 matplotlib==3.10.8 mpmath==1.3.0
+       - name: Check textbook manifest and distribution archives
+-        run: python scripts/build_studienbuch.py --check
++        run: python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION"
+       - name: Test the textbook, lab contract, and finding checks
+         run: |
+           python -m unittest \
+             tests.test_studienbuch \
++            tests.test_release_archive_guard \
+             tests.test_studienbuch_befunde \
+             tests.test_print_lab_brent \
+             tests.test_textbook_selection_holdout \
+@@ -121,6 +132,7 @@
+           docker run --rm -i \
+             --env HOST_UID="$(id -u)" \
+             --env HOST_GID="$(id -g)" \
++            --env EXPECTED_BOOK_EDITION="$EXPECTED_BOOK_EDITION" \
+             --volume "$GITHUB_WORKSPACE:/work:rw" \
+             --volume "$RUNNER_TEMP/studienbuch:/out:rw" \
+             --workdir /work debian:trixie-slim sh -se <<'BUILD'
+@@ -131,30 +143,30 @@
+           git rev-parse --verify 'HEAD^{commit}'
+           python3 -m venv /tmp/python
+           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
+-          /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --output-dir /out
++          /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --output-dir /out --expected-edition "$EXPECTED_BOOK_EDITION"
+           /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all --output-dir /out
+           /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all
+           chown -R "$HOST_UID:$HOST_GID" /out && chmod -R a+rX /out
+           BUILD
+-          python scripts/build_studienbuch.py --check --output-dir "$RUNNER_TEMP/studienbuch"
++          python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir "$RUNNER_TEMP/studienbuch"
+       - name: Run all unpacked 11-part labs under labs/
+         run: |
+           python labs/_shared/field_loader.py --verify
+           python scripts/run_quality_gates.py --gate laboratory
+       - name: Assemble all published experiments and field data
+-        run: python scripts/build_studienbuch.py --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_v10_0.zip"
++        run: python scripts/build_studienbuch.py --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip" --expected-edition "$EXPECTED_BOOK_EDITION"
+       - name: Run the shipped offline lab outside the repository
+         run: |
+           lab="$(mktemp -d "$RUNNER_TEMP/argesim-lab.XXXXXX")"
+-          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_v10_0.zip" "$lab"
++          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip" "$lab"
+           cd "$lab"
+           env -u PYTHONPATH -u PYTHONHOME python -I -B pruefen.py
+           python -B rechenlabor/kavitaet_verlauf/src/test_figures.py -v
+       - name: Attach the complete offline lab
+         uses: actions/upload-artifact@v4
+         with:
+-          name: ARGESIM-Rechenlabor-v10.0
+-          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_v10_0.zip
++          name: ARGESIM-Rechenlabor-${{ env.EXPECTED_BOOK_EDITION }}
++          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_${{ env.EXPECTED_BOOK_EDITION }}.zip
+           compression-level: 0
+           if-no-files-found: error
+       - name: Attach the verified built edition
+diff --git a/scripts/release_archive_guard.py b/scripts/release_archive_guard.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/release_archive_guard.py
+@@ -0,0 +1,469 @@
++"""Independent, offline release-archive gate. Python 3.10+, standard library only.
++
++The approved commit and edition are inputs from the reviewer/CI, never inferred
++from archive metadata. No producer module is imported; no archive code executes.
++"""
++from __future__ import annotations
++
++import argparse
++import ast
++import hashlib
++import json
++import os
++import re
++import stat
++import subprocess
++import tempfile
++import zipfile
++from pathlib import Path, PurePosixPath
++
++CORE = frozenset((
++    'core_bachelor', 'cp2_feldlabor', 'cp2_genauigkeit', 'kavitaet_verlauf',
++    'pdes_partitionierung', 'qss_pruefung', 'revisionspruefung',
++))
++FULL = CORE | frozenset((
++    'bildpruefung', 'codano', 'cp2_operatoren', 'cp_dynamik', 'fno_benchmarks',
++    'fno_transfer', 'kavitaet_kleingitter', 'kavitaet_vollgitter', 'messplanung',
++    'modaloperator', 'operator_vergleich', 'physik_residual', 'transferatlas',
++))
++MINI_IDS = frozenset((
++    'me01_euler_energy_growth', 'me02_rk_convergence_order', 'me03_stability_limits',
++    'me04_stiffness', 'me05_newton_convergence', 'me06_dae_constraint_drift',
++    'me07_qss_event_sequences', 'me08_quantization_accuracy', 'me09_scheduler_complexity',
++    'me10_pdes_synchronization', 'me11_negative_speedups_false_sharing',
++    'me12_pde_grid_convergence_mol', 'me13_lbm_d2q9_boundary_conditions',
++    'me14_fourier_spectral_truncation', 'me15_elementary_neural_operator',
++    'me16_pod_model_reduction', 'me17_kalman_estimation', 'me18_mpc_receding_horizon',
++))
++LAB_COMPONENTS = (
++    'README.md', 'model.py', 'impl.py', 'config/lab_config.json', 'evaluate.py',
++    'exercises.md', 'tests/test_lab.py', 'experiments/run_experiment.py',
++    'reference/reference_summary.json', 'results/SHA256SUMS', 'figures/generate_figures.py',
++)
++EDITION_DIR = 'docs/lehrbuch/gesamtausgabe/'
++INDEX = EDITION_DIR + 'pakete/Feldpakete.json'
++PARTS = EDITION_DIR + 'pakete/'
++BUILDER = 'scripts/build_studienbuch.py'
++MINIS = 'labs/_mini_experiments/'
++META = 'M14_BUILD.json'
++SHA = re.compile(r'[0-9a-f]{40}')
++CHUNK = 1024 * 1024
++
++
++class Reject(ValueError):
++    """The independently specified release contract is not met."""
++
++
++def require(condition: object, reason: str) -> None:
++    if not condition:
++        raise Reject(reason)
++
++
++def unique_object(items: list[tuple[str, object]]) -> dict:
++    result = {}
++    for key, value in items:
++        require(key not in result, f'duplicate JSON key: {key}')
++        result[key] = value
++    return result
++
++
++def decode(data: bytes | str) -> dict:
++    result = json.loads(data, object_pairs_hook=unique_object)
++    require(isinstance(result, dict), 'expected a JSON object')
++    return result
++
++
++def git_environment() -> dict[str, str]:
++    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
++    env.update(GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0',
++               GIT_ALLOW_PROTOCOL='', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
++    return env
++
++
++def git(root: Path, *args: str, allow_negative: bool = False) -> bytes | None:
++    process = subprocess.run(
++        ['git', '--no-replace-objects', '-C', str(root), *args],
++        stdin=subprocess.DEVNULL, capture_output=True, env=git_environment(),
++        check=False, timeout=60,
++    )
++    if allow_negative and process.returncode == 1:
++        return None
++    require(process.returncode == 0, f'Git {args[0]} failed ({process.returncode}): '
++            f'{process.stderr.decode(errors="replace").strip()}')
++    return process.stdout
++
++
++def repository_head(root: Path) -> str:
++    root = Path(root).resolve()
++    actual = Path(os.fsdecode(git(root, 'rev-parse', '--show-toplevel')).strip()).resolve()
++    require(actual == root, 'repository root mismatch')
++    return commit(root, git(root, 'rev-parse', '--verify', 'HEAD^{commit}').decode().strip())
++
++
++def commit(root: Path, ref: str) -> str:
++    require(isinstance(ref, str) and SHA.fullmatch(ref), 'expected full SHA-1 commit ID')
++    require(git(root, 'cat-file', '-t', ref) == b'commit\n', 'expected a commit object')
++    return ref
++
++
++def tree(root: Path, ref: str) -> dict[str, str]:
++    result = {}
++    for entry in git(root, 'ls-tree', '-r', '-z', ref).split(b'\0'):
++        if not entry:
++            continue
++        metadata, name = entry.split(b'\t', 1)
++        mode, kind, oid = metadata.decode('ascii').split()
++        path = os.fsdecode(name)
++        if mode not in ('100644', '100755'):
++            require(not path.startswith(('labs/', 'argesim_benchmarks/', 'nsa_devs/',
++                                         'docs/lehrbuch/')),
++                    f'nonregular Git package input: {path}')
++        elif kind == 'blob':
++            result[path] = oid
++    return result
++
++
++def blob(root: Path, oid: str) -> bytes:
++    return git(root, 'cat-file', 'blob', oid)
++
++
++def revision(root: Path, items: dict[str, str]) -> str:
++    require(BUILDER in items, 'missing Git producer source')
++    syntax = ast.parse(blob(root, items[BUILDER]))
++    values = [node.value.value for node in syntax.body if isinstance(node, ast.Assign)
++              and any(isinstance(t, ast.Name) and t.id == 'REVISION' for t in node.targets)
++              and isinstance(node.value, ast.Constant)]
++    require(len(values) == 1 and isinstance(values[0], str), 'ambiguous source revision')
++    return values[0]
++
++
++def safe(name: str) -> bool:
++    path = PurePosixPath(name)
++    return (bool(name) and name != '.' and not path.is_absolute() and '\\' not in name
++            and ':' not in name and not any(ord(c) < 32 or ord(c) == 127 for c in name)
++            and '..' not in path.parts and path.as_posix() == name)
++
++
++def visible(path: str) -> bool:
++    return all(not p.startswith('.') and p != '__pycache__' for p in path.split('/'))
++
++
++def oid_bytes(data: bytes) -> str:
++    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data,
++                        usedforsecurity=False).hexdigest()
++
++
++def topology(root: Path, items: dict[str, str], variant: str, core_all: bool) -> tuple:
++    labs = {p.split('/')[1] for p in items
++            if re.fullmatch(r'labs/[^_/][^/]*/config/lab_config\.json', p)}
++    require(labs == FULL, f'expected the 20 approved labs: {sorted(labs)}')
++    minis = {p.split('/')[2] for p in items
++             if p.startswith(MINIS) and visible(p) and len(p.split('/')) >= 4}
++    require(minis == MINI_IDS, f'expected the 18 approved mini-experiments: {sorted(minis)}')
++    selected = FULL if variant == 'full' or core_all else CORE
++    mandatory = {f'labs/{lab}/{part}' for lab in selected for part in LAB_COMPONENTS}
++    mandatory |= {f'{MINIS}{mini}/{part}' for mini in MINI_IDS
++                  for part in ('run.py', 'README.md', 'contract.json', 'SHA256SUMS')}
++    mandatory |= {'labs/_shared/field_loader.py', 'labs/_shared/lab_runtime.py',
++                  'argesim_benchmarks/__init__.py', 'nsa_devs/__init__.py', INDEX}
++    require(mandatory <= items.keys(), f'missing Git contract inputs: {sorted(mandatory - items.keys())}')
++    prefixes = tuple(f'labs/{name}/' for name in selected) + (
++        'labs/_shared/', MINIS, 'argesim_benchmarks/', 'nsa_devs/')
++    raw = {p: oid for p, oid in items.items() if p.startswith(prefixes) and visible(p)}
++    catalog = decode(blob(root, items[INDEX]))
++    require(bool(catalog), 'empty field catalog')
++    required = set()
++    for lab in selected:
++        cfg = decode(blob(root, items[f'labs/{lab}/config/lab_config.json']))
++        require(cfg.get('lab_id') == lab, f'lab identity mismatch: {lab}')
++        fields = cfg.get('field_archives')
++        require(isinstance(fields, list) and all(isinstance(x, str) for x in fields), 'invalid field list')
++        required.update(fields)
++    require(required <= catalog.keys(), 'unknown required field')
++    fields = catalog if variant == 'full' or core_all else {k: catalog[k] for k in sorted(required)}
++    part_names = set()
++    for name, record in fields.items():
++        require(safe(name) and '/' not in name, f'invalid field name: {name}')
++        require(isinstance(record, dict) and set(record) == {'parts', 'size', 'sha256'},
++                f'invalid field record: {name}')
++        parts = record['parts']
++        require(isinstance(parts, list) and bool(parts), f'empty field: {name}')
++        require(type(record['size']) is int and record['size'] > 0 and
++                isinstance(record['sha256'], str) and re.fullmatch(r'[0-9a-f]{64}', record['sha256']),
++                f'invalid field metadata: {name}')
++        for part in parts:
++            require(isinstance(part, str) and safe(part) and '/' not in part, 'invalid field part')
++            path = PARTS + part
++            require(path in items and path not in part_names, f'missing or duplicate Git field part: {path}')
++            part_names.add(path)
++            raw[path] = items[path]
++    return selected, minis, raw, fields
++
++
++def compatibility(root: Path, items: dict[str, str], raw: dict[str, str],
++                  selected: frozenset[str], variant: str) -> dict[str, str]:
++    """Declarative source-to-member contract for the shipped standalone layout.
++
++    This inventory also checks legacy paths used by pruefen.py. It deliberately
++    does not ask the producer to build an expected ZIP or return its entry list.
++    """
++    expected = dict(raw)
++
++    def assign(dest: str, source: str, *, keep: bool = False) -> None:
++        require(source in items, f'missing Git compatibility source: {source}')
++        if not keep or dest not in expected:
++            expected[dest] = items[source]
++
++    def paths(prefix: str):
++        return (p for p in sorted(items) if p.startswith(prefix) and visible(p))
++
++    core = 'labs/core_bachelor/'
++    direct = {
++        'pruefen.py': core + 'experiments/pruefen.py',
++        'rechenlabor/revisionspruefung/taktkalender.py': 'labs/revisionspruefung/experiments/taktkalender.py',
++        'rechenlabor/c21-idas.json': core + 'reference/c21-idas.json',
++        'rechenlabor/rhs_vertrag.cpp': core + 'impl.cpp',
++        'daten/qss-extension.csv': core + 'results/qss-extension.csv',
++        'rechenlabor/qss-extension.csv': 'labs/qss_pruefung/results/messung/extension.csv'
++        if 'labs/qss_pruefung/results/messung/extension.csv' in items else core + 'results/qss-extension.csv',
++    }
++    for name in ('auditproben', 'grundlagen', 'kapitelproben', 'kapitelvergleich', 'methodenlabor', 'rk4_vertrag'):
++        direct[f'rechenlabor/{name}.py'] = core + f'experiments/{name}.py'
++    for path in paths(core + 'experiments/beispiele/'):
++        if PurePosixPath(path).parent.as_posix() == core + 'experiments/beispiele' and path.endswith('.py'):
++            direct['beispiele/' + PurePosixPath(path).name] = path
++    replacements = {
++        'beispiele/benchmarkbilanz.py': ('Path(__file__).resolve().parents[2] / "results/qss-extension.csv"',
++                                        'ROOT / "daten/qss-extension.csv"'),
++        'rechenlabor/kapitelvergleich.py': ('HERE.parent / "results/qss-extension.csv"',
++                                           'HERE / "qss-extension.csv"'),
++        'rechenlabor/auditproben.py': ('Path(__file__).resolve().parents[2] / "cp2_feldlabor/results/rope/rope-metrics.json"',
++                                      'ROOT / "rechenlabor/cp2_feldlabor/rope/rope-metrics.json"'),
++    }
++    for dest, source in direct.items():
++        assign(dest, source)
++        if dest in replacements:
++            old, new = replacements[dest]
++            expected[dest] = oid_bytes(blob(root, items[source]).decode('utf-8').replace(old, new).encode('utf-8'))
++    for path in sorted(items):
++        if (not path.startswith(('argesim_benchmarks/', 'nsa_devs/')) or not visible(path)
++                or path.startswith('argesim_benchmarks/experiments/')
++                or PurePosixPath(path).suffix not in {'.py', '.cpp', '.hpp', '.h', '.csv', '.json'}):
++            continue
++        for prefix in ('rechenlabor/qss_pruefung/quellen/', 'rechenlabor/messplanung/projekt/',
++                       'rechenlabor/kavitaet_vollgitter/basis/original/', 'rechenlabor/kavitaet_kleingitter/original/'):
++            assign(prefix + path, path)
++    assign('rechenlabor/qss_pruefung/programme/test_qss_calendar_regressions.py',
++           'tests/test_qss_calendar_regressions.py')
++
++    def lab_aliases(lab_names):
++        for lab in sorted(lab_names - {'core_bachelor'}):
++            for folder in ('experiments', 'results'):
++                prefix = f'labs/{lab}/{folder}/'
++                for path in paths(prefix):
++                    if PurePosixPath(path).name not in {'SHA256SUMS', 'summary.json', 'run_experiment.py'}:
++                        assign(f'rechenlabor/{lab}/' + path[len(prefix):], path, keep=True)
++
++    if variant == 'full':
++        lab_aliases(selected)
++        for path in paths(EDITION_DIR):
++            rel = path[len(EDITION_DIR):]
++            if not rel.startswith('pakete/') and rel != 'druck/Druckabbildungen.zip':
++                assign(rel, path, keep=True)
++    else:
++        material = 'docs/lehrbuch/studienbuch/material/'
++        for path in paths(material):
++            if PurePosixPath(path).suffix in {'.csv', '.json', '.npy', '.npz', '.pdf', '.py', '.txt'}:
++                assign(path[len(material):], path, keep=True)
++        for rel in ('kapitel/16.md', 'lehrbuch_numerische_simulation.md'):
++            if EDITION_DIR + rel in items:
++                assign(rel, EDITION_DIR + rel)
++        for sub in ('qss_pruefung', 'pdes_partitionierung', 'kavitaet_verlauf'):
++            for path in paths(EDITION_DIR + 'rechenlabor/' + sub + '/'):
++                if PurePosixPath(path).name not in {'D2Q9_Prueffelder.zip', 'Gruppen_QSS34_Prueffelder.zip', 'QSS34_Fortsetzung.zip'}:
++                    assign(path[len(EDITION_DIR):], path)
++        lab_aliases(frozenset(('cp2_feldlabor', 'cp2_genauigkeit')))
++        for path in paths('book/figures/'):
++            if re.fullmatch(r'book/figures/band[123]/[^/]+\.svg', path):
++                assign(path, path)
++    return expected
++
++
++def blocks(source):
++    while chunk := source.read(CHUNK):
++        yield chunk
++
++
++def stream_hash(source) -> str:
++    digest = hashlib.sha256()
++    for chunk in blocks(source):
++        digest.update(chunk)
++    return digest.hexdigest()
++
++
++def file_hash(path: Path) -> str:
++    with Path(path).open('rb') as source:
++        return stream_hash(source)
++
++
++def git_blob_hash(archive: zipfile.ZipFile, path: str) -> str:
++    info = archive.getinfo(path)
++    digest = hashlib.sha1(f'blob {info.file_size}\0'.encode('ascii'), usedforsecurity=False)
++    with archive.open(info) as source:
++        for chunk in blocks(source):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def zip_members(archive: zipfile.ZipFile, *, directories: bool = False) -> set[str]:
++    names = set()
++    files = set()
++    for info in archive.infolist():
++        name = info.filename
++        require(name not in names, f'duplicate member: {name}')
++        names.add(name)
++        require(info.orig_filename == name and safe(name.rstrip('/') if info.is_dir() else name),
++                f'unsafe archive member: {name!r}')
++        require(not info.flag_bits & 1, f'encrypted member: {name}')
++        mode = stat.S_IFMT(info.external_attr >> 16)
++        if info.is_dir():
++            require(directories and mode in (0, stat.S_IFDIR), f'unexpected directory: {name}')
++        else:
++            require(mode in (0, stat.S_IFREG), f'nonregular member: {name}')
++            files.add(name)
++    return files
++
++
++def mini_checksums(archive: zipfile.ZipFile, names: set[str]) -> None:
++    for mini in sorted(MINI_IDS):
++        prefix = MINIS + mini + '/'
++        contract = decode(archive.read(prefix + 'contract.json'))
++        require(contract.get('mini_experiment_id') == mini, f'mini identity mismatch: {mini}')
++        sums = {}
++        for line in archive.read(prefix + 'SHA256SUMS').decode('utf-8').splitlines():
++            match = re.fullmatch(r'([0-9a-f]{64}) [ *](.+)', line)
++            require(match is not None, f'invalid mini checksum line: {mini}')
++            digest, rel = match.groups()
++            require(safe(rel) and rel not in sums, f'invalid mini checksum path: {mini}/{rel}')
++            sums[rel] = digest
++        expected = {p[len(prefix):] for p in names if p.startswith(prefix) and p != prefix + 'SHA256SUMS'}
++        require(set(sums) == expected, f'incomplete mini checksums: {mini}')
++        for rel, digest in sums.items():
++            with archive.open(prefix + rel) as source:
++                require(stream_hash(source) == digest, f'mini checksum mismatch: {mini}/{rel}')
++
++
++def verify_archive(root: Path, archive: Path, *, expected_commit: str, edition: str,
++                   variant: str = 'core', core_all: bool = False, allow_ancestor: bool = False,
++                   manifest: Path | None = None, require_edition_metadata: bool = False) -> dict:
++    """Validate byte identity, inventory, nested fields and explicit release policy."""
++    root, archive = Path(root).resolve(), Path(archive)
++    require(variant in ('core', 'full') and type(core_all) is bool
++            and not (variant == 'full' and core_all), 'invalid variant')
++    repository_head(root)
++    expected = commit(root, expected_commit)
++    items = tree(root, expected)
++    require(isinstance(edition, str) and bool(edition), 'expected explicit edition')
++    require(revision(root, items) == edition, 'trusted source edition mismatch')
++    if manifest is not None:
++        record = decode(Path(manifest).read_bytes())
++        require(record.get('edition') == edition, 'manifest edition mismatch')
++        require(isinstance(record.get('outputs_sha256'), dict) and
++                record['outputs_sha256'].get(archive.name) == file_hash(archive),
++                'manifest archive hash mismatch')
++    selected, minis, raw, fields = topology(root, items, variant, core_all)
++    expected_members = compatibility(root, items, raw, selected, variant)
++    with zipfile.ZipFile(archive) as package:
++        names = zip_members(package)
++        missing = (set(expected_members) | {META, INDEX}) - names
++        require(not missing, f'missing {len(missing)} required members: {sorted(missing)}')
++        meta = decode(package.read(META))
++        require(set(meta) in ({'schema_version', 'commit', 'variant', 'core_all'},
++                             {'schema_version', 'commit', 'variant', 'core_all', 'edition'}),
++                'unexpected M14 metadata keys')
++        require(type(meta['schema_version']) is int and meta['schema_version'] == 1
++                and meta['variant'] == variant and meta['core_all'] is core_all, 'wrong M14 metadata')
++        require(not require_edition_metadata or 'edition' in meta, 'M14 edition is required')
++        if 'edition' in meta:
++            require(meta['edition'] == edition, 'M14 edition mismatch')
++        declared = commit(root, meta['commit'])
++        if declared != expected:
++            require(allow_ancestor, 'M14 commit differs from expected commit')
++            require(git(root, 'merge-base', '--is-ancestor', declared, expected, allow_negative=True)
++                    is not None, 'M14 commit is not an ancestor')
++            old = tree(root, declared)
++            require(revision(root, old) == edition, 'M14 source edition mismatch')
++            require(old[BUILDER] == items[BUILDER], 'M14 producer source changed')
++            old_selected, old_minis, old_raw, old_fields = topology(root, old, variant, core_all)
++            require(old_selected == selected and old_minis == minis and old_fields == fields
++                    and compatibility(root, old, old_raw, old_selected, variant) == expected_members,
++                    'M14 commit has different package inputs')
++        require(decode(package.read(INDEX)) == fields, 'field index differs from trusted Git catalog')
++        for path, oid in sorted(expected_members.items()):
++            require(git_blob_hash(package, path) == oid, f'Git blob mismatch: {path}')
++        mini_checksums(package, names)
++        expanded = set()
++        for name, record in sorted(fields.items()):
++            digest = hashlib.sha256()
++            size = 0
++            with tempfile.TemporaryFile() as joined:
++                for part in record['parts']:
++                    with package.open(PARTS + part) as source:
++                        for chunk in blocks(source):
++                            digest.update(chunk)
++                            size += len(chunk)
++                            joined.write(chunk)
++                require(size == record['size'] and digest.hexdigest() == record['sha256'],
++                        f'field concatenation mismatch: {name}')
++                with zipfile.ZipFile(joined) as nested:
++                    inner_names = zip_members(nested, directories=True)
++                    for member in sorted(inner_names):
++                        require(member.startswith('rechenlabor/'), f'invalid field member: {member}')
++                        if variant == 'full':
++                            require(member not in expanded and member not in expected_members
++                                    and member in names, f'missing or colliding expanded field: {member}')
++                            expanded.add(member)
++                            with nested.open(member) as a, package.open(member) as b:
++                                require(stream_hash(a) == stream_hash(b), f'expanded field differs: {member}')
++                        else:
++                            with nested.open(member) as source:
++                                stream_hash(source)  # Reads through the nested CRC checks.
++        extra = names - set(expected_members) - {META, INDEX} - expanded
++        require(not extra, f'unexpected archive members: {sorted(extra)}')
++        # Every regular member has now been streamed and CRC-checked exactly in
++        # its content category. No extraction and no repeated whole-ZIP scan.
++    return {'commit': declared, 'expected_commit': expected, 'edition': edition,
++            'edition_metadata': 'explicit' if 'edition' in meta else 'derived-from-git-schema-1',
++            'variant': variant, 'core_all': core_all, 'labs': len(selected), 'minis': len(minis),
++            'field_archives': len(fields), 'field_parts': sum(len(r['parts']) for r in fields.values()),
++            'expanded_members': len(expanded), 'members': len(names)}
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--repo', type=Path, required=True)
++    parser.add_argument('--archive', type=Path, required=True)
++    parser.add_argument('--expected-commit', required=True)
++    parser.add_argument('--edition', required=True)
++    parser.add_argument('--variant', choices=('core', 'full'), default='core')
++    parser.add_argument('--core-all', action='store_true')
++    parser.add_argument('--allow-ancestor', action='store_true')
++    parser.add_argument('--manifest', type=Path)
++    parser.add_argument('--require-edition-metadata', action='store_true')
++    args = parser.parse_args(argv)
++    try:
++        result = verify_archive(
++            args.repo, args.archive, expected_commit=args.expected_commit, edition=args.edition,
++            variant=args.variant, core_all=args.core_all, allow_ancestor=args.allow_ancestor,
++            manifest=args.manifest, require_edition_metadata=args.require_edition_metadata,
++        )
++    except (ValueError, KeyError, TypeError, OSError, RuntimeError, SyntaxError,
++            subprocess.TimeoutExpired, zipfile.BadZipFile, EOFError) as exc:
++        print(json.dumps({'status': 'FAIL', 'reason': str(exc)}, sort_keys=True))
++        return 1
++    print(json.dumps({'status': 'PASS', **result}, sort_keys=True))
++    return 0
++
++
++if __name__ == '__main__':
++    raise SystemExit(main())
+diff --git a/tests/release_fixture.py b/tests/release_fixture.py
+new file mode 100644
+--- /dev/null
++++ b/tests/release_fixture.py
+@@ -0,0 +1,194 @@
++"""Tiny real-Git release fixture; does not import the gate or the producer."""
++import hashlib
++import io
++import json
++import os
++import subprocess
++import tempfile
++import warnings
++import zipfile
++from pathlib import Path
++
++CORE_NAMES = ('core_bachelor', 'cp2_feldlabor', 'cp2_genauigkeit', 'kavitaet_verlauf',
++              'pdes_partitionierung', 'qss_pruefung', 'revisionspruefung')
++ALL_NAMES = CORE_NAMES + ('bildpruefung', 'codano', 'cp2_operatoren', 'cp_dynamik',
++                         'fno_benchmarks', 'fno_transfer', 'kavitaet_kleingitter',
++                         'kavitaet_vollgitter', 'messplanung', 'modaloperator',
++                         'operator_vergleich', 'physik_residual', 'transferatlas')
++EXPERIMENTS = (
++    'me01_euler_energy_growth', 'me02_rk_convergence_order', 'me03_stability_limits',
++    'me04_stiffness', 'me05_newton_convergence', 'me06_dae_constraint_drift',
++    'me07_qss_event_sequences', 'me08_quantization_accuracy', 'me09_scheduler_complexity',
++    'me10_pdes_synchronization', 'me11_negative_speedups_false_sharing',
++    'me12_pde_grid_convergence_mol', 'me13_lbm_d2q9_boundary_conditions',
++    'me14_fourier_spectral_truncation', 'me15_elementary_neural_operator',
++    'me16_pod_model_reduction', 'me17_kalman_estimation', 'me18_mpc_receding_horizon',
++)
++MINI_ROOT = 'labs/_mini_experiments/'
++FIELD_ROOT = 'docs/lehrbuch/gesamtausgabe/pakete/'
++FIELD_INDEX = FIELD_ROOT + 'Feldpakete.json'
++BUILD_INFO = 'M14_BUILD.json'
++PRODUCER = 'scripts/build_studienbuch.py'
++F = 'Transfer_und_Vergleichsfelder.zip'
++G = 'CP2_Operatorfelder.zip'
++
++
++def encoded(data):
++    return (json.dumps(data, sort_keys=True) + '\n').encode('utf-8')
++
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++class Fixture:
++    def __init__(self):
++        self.temp = tempfile.TemporaryDirectory(prefix='release-regression-')
++        self.base = Path(self.temp.name)
++        self.root = self.base / 'source'
++        self.root.mkdir()
++        self.archive = self.base / 'lab.zip'
++        self.manifest = self.base / 'record.json'
++        self.files = {}
++        self.git('init', '-q')
++        self.git('config', 'user.email', 'release-test@example.invalid')
++        self.git('config', 'user.name', 'Offline regression fixture')
++        self.put(PRODUCER, b'REVISION = "v12"\n')
++        for lab in ALL_NAMES:
++            for name in ('README.md', 'model.py', 'impl.py', 'evaluate.py', 'exercises.md',
++                         'tests/test_lab.py', 'experiments/run_experiment.py',
++                         'reference/reference_summary.json', 'results/data.csv', 'results/SHA256SUMS',
++                         'figures/generate_figures.py'):
++                self.put(f'labs/{lab}/{name}', (f'# fixture {lab}/{name}\n').encode())
++            self.put(f'labs/{lab}/config/lab_config.json', encoded({
++                'lab_id': lab, 'field_archives': [F] if lab == 'revisionspruefung'
++                else [G] if lab == 'codano' else [],
++            }))
++        for mini in EXPERIMENTS:
++            prefix = MINI_ROOT + mini + '/'
++            data = {'run.py': b'print("fixture")\n', 'README.md': b'Fixture\n',
++                    'contract.json': encoded({'mini_experiment_id': mini})}
++            for name, value in data.items():
++                self.put(prefix + name, value)
++            self.put(prefix + 'SHA256SUMS', ''.join(f'{digest(d)}  {p}\n' for p, d in sorted(data.items())).encode())
++        for name in ('field_loader.py', 'lab_runtime.py'):
++            self.put('labs/_shared/' + name, b'# shared fixture\n')
++        for pkg in ('argesim_benchmarks', 'nsa_devs'):
++            self.put(pkg + '/__init__.py', b'# runtime fixture\n')
++        self.put('tests/test_qss_calendar_regressions.py', b'# regression fixture\n')
++        core = 'labs/core_bachelor/'
++        self.put(core + 'experiments/pruefen.py', b'print("root runner")\n')
++        self.put(core + 'reference/c21-idas.json', b'{}\n')
++        self.put(core + 'impl.cpp', b'// fixture\n')
++        self.put(core + 'results/qss-extension.csv', b'x,y\n0,1\n')
++        for name in ('auditproben', 'grundlagen', 'kapitelproben', 'kapitelvergleich', 'methodenlabor', 'rk4_vertrag'):
++            self.put(core + f'experiments/{name}.py', f'# {name}\n'.encode())
++        self.put(core + 'experiments/kapitelvergleich.py', b'HERE.parent / "results/qss-extension.csv"\n')
++        self.put(core + 'experiments/auditproben.py',
++                 b'Path(__file__).resolve().parents[2] / "cp2_feldlabor/results/rope/rope-metrics.json"\n')
++        self.put(core + 'experiments/beispiele/benchmarkbilanz.py',
++                 b'Path(__file__).resolve().parents[2] / "results/qss-extension.csv"\n')
++        self.put('labs/revisionspruefung/experiments/taktkalender.py', b'# calendar\n')
++        self.put('docs/lehrbuch/studienbuch/material/START_HIER.txt', b'fixture start\n')
++        self.put('book/figures/band1/fixture.svg', b'<svg/>\n')
++        self.put('docs/lehrbuch/gesamtausgabe/kapitel/16.md', b'# Chapter 16\n')
++        self.put('docs/lehrbuch/gesamtausgabe/lehrbuch_numerische_simulation.md', b'# Fixture\n')
++        self.fields, self.expanded = {}, {}
++        for name, label, count in ((F, 'f', 8), (G, 'g', 2)):
++            member = f'rechenlabor/field_{label}/data.csv'
++            self.expanded[member] = b'0,1\n'
++            payload = io.BytesIO()
++            with zipfile.ZipFile(payload, 'w') as archive:
++                archive.writestr(member, self.expanded[member])
++            self.set_field(name, payload.getvalue(), count)
++        self.commit()
++
++    def close(self):
++        self.temp.cleanup()
++
++    def git(self, *args):
++        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
++        env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
++                   GIT_AUTHOR_DATE='2026-01-01T00:00:00Z', GIT_COMMITTER_DATE='2026-01-01T00:00:00Z')
++        return subprocess.check_output(['git', '-C', str(self.root), *args], env=env,
++                                       stderr=subprocess.PIPE, text=True).strip()
++
++    def commit(self):
++        self.git('add', '.')
++        self.git('commit', '-qm', 'fixture revision')
++        self.head = self.git('rev-parse', 'HEAD')
++        return self.head
++
++    def put(self, path, data):
++        self.files[path] = data
++        target = self.root / path
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_bytes(data)
++
++    def set_field(self, name, data, count):
++        part_names = [f'{name}.{i + 1:03}' for i in range(count)]
++        for i, part in enumerate(part_names):
++            self.put(FIELD_ROOT + part, data[i * len(data) // count:(i + 1) * len(data) // count])
++        self.fields[name] = {'parts': part_names, 'size': len(data), 'sha256': digest(data)}
++        self.put(FIELD_INDEX, encoded(self.fields))
++
++    def members(self, variant='core', core_all=False):
++        selected = ALL_NAMES if variant == 'full' or core_all else CORE_NAMES
++        prefixes = tuple(f'labs/{lab}/' for lab in selected) + (
++            MINI_ROOT, 'labs/_shared/', 'argesim_benchmarks/', 'nsa_devs/')
++        entries = {p: d for p, d in self.files.items() if p.startswith(prefixes)}
++        # Independent handwritten fixture layout, not producer/gate inventory.
++        core = 'labs/core_bachelor/'
++        aliases = {
++            'pruefen.py': core + 'experiments/pruefen.py',
++            'rechenlabor/c21-idas.json': core + 'reference/c21-idas.json',
++            'rechenlabor/rhs_vertrag.cpp': core + 'impl.cpp',
++            'daten/qss-extension.csv': core + 'results/qss-extension.csv',
++            'rechenlabor/qss-extension.csv': core + 'results/qss-extension.csv',
++            'rechenlabor/revisionspruefung/taktkalender.py': 'labs/revisionspruefung/experiments/taktkalender.py',
++        }
++        for name in ('auditproben', 'grundlagen', 'kapitelproben', 'kapitelvergleich', 'methodenlabor', 'rk4_vertrag'):
++            aliases[f'rechenlabor/{name}.py'] = core + f'experiments/{name}.py'
++        for dest, src in aliases.items():
++            entries[dest] = self.files[src]
++        entries['rechenlabor/kapitelvergleich.py'] = b'HERE / "qss-extension.csv"\n'
++        entries['rechenlabor/auditproben.py'] = b'ROOT / "rechenlabor/cp2_feldlabor/rope/rope-metrics.json"\n'
++        entries['beispiele/benchmarkbilanz.py'] = b'ROOT / "daten/qss-extension.csv"\n'
++        for prefix in ('rechenlabor/qss_pruefung/quellen/', 'rechenlabor/messplanung/projekt/',
++                       'rechenlabor/kavitaet_vollgitter/basis/original/', 'rechenlabor/kavitaet_kleingitter/original/'):
++            for pkg in ('argesim_benchmarks', 'nsa_devs'):
++                entries[prefix + pkg + '/__init__.py'] = self.files[pkg + '/__init__.py']
++        entries['rechenlabor/qss_pruefung/programme/test_qss_calendar_regressions.py'] = self.files['tests/test_qss_calendar_regressions.py']
++        for rel in ('kapitel/16.md', 'lehrbuch_numerische_simulation.md'):
++            entries[rel] = self.files['docs/lehrbuch/gesamtausgabe/' + rel]
++        if variant != 'full':
++            entries['START_HIER.txt'] = self.files['docs/lehrbuch/studienbuch/material/START_HIER.txt']
++            entries['book/figures/band1/fixture.svg'] = self.files['book/figures/band1/fixture.svg']
++        alias_labs = selected if variant == 'full' else ('cp2_feldlabor', 'cp2_genauigkeit')
++        for lab in alias_labs:
++            if lab != 'core_bachelor':
++                entries[f'rechenlabor/{lab}/data.csv'] = self.files[f'labs/{lab}/results/data.csv']
++        fields = self.fields if variant == 'full' or core_all else {F: self.fields[F]}
++        entries[FIELD_INDEX] = encoded(fields)
++        for record in fields.values():
++            for part in record['parts']:
++                entries[FIELD_ROOT + part] = self.files[FIELD_ROOT + part]
++        if variant == 'full':
++            entries.update(self.expanded)
++        entries[BUILD_INFO] = encoded({'schema_version': 1, 'commit': self.head,
++                                      'variant': variant, 'core_all': core_all, 'edition': 'v12'})
++        return entries
++
++    def publish(self, entries, *, duplicate=None, edition='v12', info_override=None):
++        with zipfile.ZipFile(self.archive, 'w') as archive:
++            for path, data in entries.items():
++                archive.writestr(info_override if info_override and info_override.filename == path else path, data)
++            if duplicate:
++                with warnings.catch_warnings():
++                    warnings.simplefilter('ignore', UserWarning)
++                    archive.writestr(duplicate, entries[duplicate])
++        self.rehash(edition=edition)
++
++    def rehash(self, *, edition='v12'):
++        self.manifest.write_bytes(encoded({'edition': edition,
++                                          'outputs_sha256': {self.archive.name: digest(self.archive.read_bytes())}}))
+diff --git a/tests/test_release_archive_guard.py b/tests/test_release_archive_guard.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_release_archive_guard.py
+@@ -0,0 +1,463 @@
++"""Offline mutation tests; all modified ZIPs have a recomputed manifest hash."""
++from __future__ import annotations
++
++import ast
++import contextlib
++import io
++import json
++import os
++import stat
++import subprocess
++import types
++import unittest
++import warnings
++import zipfile
++from pathlib import Path
++from unittest import mock
++
++from scripts import release_archive_guard as guard
++from tests.release_fixture import (
++    ALL_NAMES, BUILD_INFO, CORE_NAMES, EXPERIMENTS, F, FIELD_INDEX, FIELD_ROOT,
++    MINI_ROOT, PRODUCER, Fixture, digest, encoded,
++)
++
++BASE = Path(__file__).resolve().parents[1]
++
++
++def load_producer(path, fixture):
++    """Use actual producer ASTs; exclude only unrelated scientific/PDF imports."""
++    syntax = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
++    nodes = [n for n in syntax.body
++             if isinstance(n, (ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign,
++                               ast.FunctionDef, ast.ClassDef))
++             and not (isinstance(n, ast.ImportFrom) and (n.module or '').split('.')[0]
++                      in ('book', 'labs', 'scripts'))]
++    scope = {'__file__': str(fixture.root / PRODUCER), '__name__': 'isolated_producer',
++             'compact': types.SimpleNamespace(
++                 MATERIAL=fixture.root / 'docs/lehrbuch/studienbuch/material',
++                 MATERIAL_TYPES={'.csv', '.json', '.npy', '.npz', '.pdf', '.py', '.txt'}),
++             'release_archive_guard': guard,
++             'build_books': types.SimpleNamespace(build_books=mock.Mock(
++                 side_effect=AssertionError('PDF build attempted')))}
++    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), scope)
++    scope.update(REVISION='v12', verify_measurements=mock.Mock(), verify_legacy_lab=mock.Mock())
++    return scope
++
++
++class ReleaseArchiveTests(unittest.TestCase):
++    def setUp(self):
++        self.f = Fixture()
++        self.addCleanup(self.f.close)
++
++    def publish(self, entries, **kwargs):
++        self.f.publish(entries, **kwargs)
++        self.assertEqual(json.loads(self.f.manifest.read_bytes())['outputs_sha256'][self.f.archive.name],
++                         digest(self.f.archive.read_bytes()))
++
++    def verify(self, **kwargs):
++        options = dict(expected_commit=self.f.head, edition='v12', manifest=self.f.manifest)
++        options.update(kwargs)
++        return guard.verify_archive(self.f.root, self.f.archive, **options)
++
++    def reject(self, entries, message, **kwargs):
++        self.publish(entries)
++        with self.assertRaisesRegex(guard.Reject, message):
++            self.verify(**kwargs)
++
++    def test_positive_variants(self):
++        for variant, complete, count, parts in [('core', False, 7, 8), ('core', True, 20, 10), ('full', False, 20, 10)]:
++            with self.subTest(variant=variant, core_all=complete):
++                self.publish(self.f.members(variant, complete))
++                result = self.verify(variant=variant, core_all=complete)
++                self.assertEqual((result['labs'], result['minis'], result['field_parts']), (count, 18, parts))
++
++    def test_each_of_original_82_losses(self):
++        paths = [BUILD_INFO, FIELD_INDEX] + [FIELD_ROOT + p for p in self.f.fields[F]['parts']]
++        paths += [MINI_ROOT + mini + '/' + p for mini in EXPERIMENTS
++                  for p in ('run.py', 'README.md', 'contract.json', 'SHA256SUMS')]
++        self.assertEqual(len(paths), 82)
++        for path in paths:
++            with self.subTest(missing=path):
++                entries = self.f.members()
++                del entries[path]
++                self.reject(entries, 'missing 1 required')
++
++    def test_combined_82_member_regression(self):
++        entries = {p: d for p, d in self.f.members().items()
++                   if p not in (BUILD_INFO, FIELD_INDEX) and not p.startswith((MINI_ROOT, FIELD_ROOT))}
++        self.reject(entries, 'missing 82 required')
++
++    def test_each_of_7_core_and_20_full_labs(self):
++        for variant, labs in [('core', CORE_NAMES), ('full', ALL_NAMES)]:
++            for lab in labs:
++                with self.subTest(variant=variant, missing_lab=lab):
++                    entries = {p: d for p, d in self.f.members(variant).items()
++                               if not p.startswith(f'labs/{lab}/')}
++                    self.reject(entries, 'missing', variant=variant)
++
++    def test_each_standard_lab_component(self):
++        parts = ('README.md', 'model.py', 'impl.py', 'config/lab_config.json', 'evaluate.py',
++                 'exercises.md', 'tests/test_lab.py', 'experiments/run_experiment.py',
++                 'reference/reference_summary.json', 'results/SHA256SUMS', 'figures/generate_figures.py')
++        for part in parts:
++            with self.subTest(part=part):
++                entries = self.f.members()
++                del entries['labs/cp2_feldlabor/' + part]
++                self.reject(entries, 'missing')
++
++    def test_same_count_impostors(self):
++        for old, new in [(MINI_ROOT + EXPERIMENTS[-1] + '/', MINI_ROOT + 'me99_impostor/'),
++                         ('labs/cp2_feldlabor/', 'labs/impostor/')]:
++            with self.subTest(old=old):
++                entries = {(p.replace(old, new) if p.startswith(old) else p): d
++                           for p, d in self.f.members().items()}
++                self.reject(entries, 'missing')
++
++    def test_source_has_approved_names_not_just_counts(self):
++        for source in ('labs/codano', MINI_ROOT + EXPERIMENTS[-1]):
++            with self.subTest(source=source):
++                old = self.f.root / source
++                other = old.with_name('impostor')
++                old.rename(other)
++                self.f.commit()
++                self.reject(self.f.members(), 'approved')
++                other.rename(old)
++                self.f.commit()
++
++    def test_changed_programs_runtimes_and_compatibility_aliases(self):
++        paths = (MINI_ROOT + EXPERIMENTS[0] + '/run.py', 'labs/revisionspruefung/impl.py',
++                 'argesim_benchmarks/__init__.py', 'labs/_shared/field_loader.py', 'pruefen.py',
++                 'rechenlabor/auditproben.py', 'beispiele/benchmarkbilanz.py',
++                 'START_HIER.txt', 'book/figures/band1/fixture.svg')
++        for path in paths:
++            with self.subTest(path=path):
++                entries = self.f.members()
++                entries[path] += b'changed\n'
++                self.reject(entries, 'Git blob mismatch')
++
++    def test_missing_compatibility_paths(self):
++        for path in ('pruefen.py', 'rechenlabor/grundlagen.py', 'START_HIER.txt',
++                     'rechenlabor/qss_pruefung/quellen/nsa_devs/__init__.py'):
++            with self.subTest(path=path):
++                entries = self.f.members()
++                del entries[path]
++                self.reject(entries, 'missing')
++
++    def test_unexpected_member(self):
++        entries = self.f.members()
++        entries['unreviewed.py'] = b'pass\n'
++        self.reject(entries, 'unexpected archive')
++
++    def test_field_catalog_cannot_hide_missing_or_reordered_parts(self):
++        for action in ('remove', 'reverse'):
++            with self.subTest(action=action):
++                entries = self.f.members()
++                catalog = json.loads(entries[FIELD_INDEX])
++                if action == 'remove':
++                    del entries[FIELD_ROOT + catalog[F]['parts'].pop()]
++                else:
++                    catalog[F]['parts'].reverse()
++                entries[FIELD_INDEX] = encoded(catalog)
++                self.reject(entries, 'missing|field index differs')
++
++    def test_rehashed_field_bytes_and_forged_inner_digest(self):
++        entries = self.f.members()
++        catalog = json.loads(entries[FIELD_INDEX])
++        part = FIELD_ROOT + catalog[F]['parts'][0]
++        entries[part] = b'X' + entries[part][1:]
++        catalog[F]['sha256'] = digest(b''.join(entries[FIELD_ROOT + p] for p in catalog[F]['parts']))
++        entries[FIELD_INDEX] = encoded(catalog)
++        self.reject(entries, 'field index differs')
++
++    def test_field_concatenation_size_hash_and_order(self):
++        saved = json.loads(json.dumps(self.f.fields))
++        for action in ('size', 'sha256', 'order'):
++            with self.subTest(action=action):
++                self.f.fields = json.loads(json.dumps(saved))
++                if action == 'size':
++                    self.f.fields[F]['size'] += 1
++                elif action == 'sha256':
++                    self.f.fields[F]['sha256'] = '0' * 64
++                else:
++                    self.f.fields[F]['parts'].reverse()
++                self.f.put(FIELD_INDEX, encoded(self.f.fields))
++                self.f.commit()
++                self.reject(self.f.members(), 'field concatenation')
++
++    def test_full_expansions_missing_corrupt_and_surplus(self):
++        member = next(iter(self.f.expanded))
++        for action in ('remove', 'change', 'surplus'):
++            with self.subTest(action=action):
++                entries = self.f.members('full')
++                if action == 'remove':
++                    del entries[member]
++                elif action == 'change':
++                    entries[member] = b'corrupt'
++                else:
++                    entries['rechenlabor/field_x/extra.csv'] = b'0,1\n'
++                self.reject(entries, 'expanded field|unexpected archive', variant='full')
++
++    def test_nested_field_safety_with_matching_git_and_catalog(self):
++        for bad in ('../escape', '/absolute', 'other/data.csv'):
++            with self.subTest(member=bad):
++                payload = io.BytesIO()
++                with zipfile.ZipFile(payload, 'w') as archive:
++                    archive.writestr(bad, b'data')
++                self.f.set_field(F, payload.getvalue(), 8)
++                self.f.commit()
++                self.reject(self.f.members(), 'unsafe|invalid field member')
++
++    def test_nested_symlink_duplicate_and_crc(self):
++        for mode in ('symlink', 'duplicate', 'crc'):
++            with self.subTest(mode=mode):
++                payload = io.BytesIO()
++                member = 'rechenlabor/field_f/data.csv'
++                with zipfile.ZipFile(payload, 'w') as archive:
++                    info = zipfile.ZipInfo(member)
++                    if mode == 'symlink':
++                        info.external_attr = (stat.S_IFLNK | 0o777) << 16
++                    archive.writestr(info, b'UNIQUE_PAYLOAD')
++                    if mode == 'duplicate':
++                        with warnings.catch_warnings():
++                            warnings.simplefilter('ignore', UserWarning)
++                            archive.writestr(member, b'other')
++                data = payload.getvalue()
++                if mode == 'crc':
++                    data = data.replace(b'UNIQUE_PAYLOAD', b'WRONG__PAYLOAD', 1)
++                self.f.set_field(F, data, 8)
++                self.f.commit()
++                self.publish(self.f.members())
++                with self.assertRaises((guard.Reject, zipfile.BadZipFile)):
++                    self.verify()
++
++    def test_stale_mini_checksums_with_matching_git(self):
++        self.f.put(MINI_ROOT + EXPERIMENTS[0] + '/run.py', b'print("changed")\n')
++        self.f.commit()
++        self.reject(self.f.members(), 'mini checksum mismatch')
++
++    def test_mini_checksum_inventory_and_identity(self):
++        prefix = MINI_ROOT + EXPERIMENTS[0] + '/'
++        self.f.put(prefix + 'SHA256SUMS', (digest(self.f.files[prefix + 'run.py']) + '  run.py\n').encode())
++        self.f.commit()
++        self.reject(self.f.members(), 'incomplete mini checksums')
++        self.f.put(prefix + 'contract.json', encoded({'mini_experiment_id': 'me99_wrong'}))
++        self.f.commit()
++        self.reject(self.f.members(), 'mini identity mismatch')
++
++    def test_invalid_nonexistent_and_noncommit_git_ids(self):
++        for ref in ('main', 'a' * 7, '0' * 40, self.f.git('rev-parse', 'HEAD:' + PRODUCER)):
++            with self.subTest(ref=ref):
++                entries = self.f.members()
++                meta = json.loads(entries[BUILD_INFO])
++                meta['commit'] = ref
++                entries[BUILD_INFO] = encoded(meta)
++                self.reject(entries, 'commit|Git', allow_ancestor=True)
++
++    def test_expected_commit_is_external(self):
++        self.publish(self.f.members())
++        with self.assertRaisesRegex(guard.Reject, 'Git'):
++            self.verify(expected_commit='0' * 40)
++
++    def test_ancestor_requires_identical_complete_package_inputs(self):
++        self.publish(self.f.members())
++        self.f.put('publication-note.txt', b'unrelated metadata\n')
++        self.f.commit()
++        with self.assertRaisesRegex(guard.Reject, 'differs from expected'):
++            self.verify()
++        self.verify(allow_ancestor=True)
++        self.f.put('docs/lehrbuch/studienbuch/material/START_HIER.txt', b'changed alias\n')
++        self.f.commit()
++        with self.assertRaisesRegex(guard.Reject, 'different package inputs'):
++            self.verify(allow_ancestor=True)
++
++    def test_changed_producer_rejects_ancestor(self):
++        self.publish(self.f.members())
++        self.f.put(PRODUCER, b'REVISION = "v12"\n# changed producer\n')
++        self.f.commit()
++        with self.assertRaisesRegex(guard.Reject, 'producer source changed'):
++            self.verify(allow_ancestor=True)
++
++    def test_real_nonancestor_commit(self):
++        initial = self.f.head
++        self.f.git('checkout', '-qb', 'fork')
++        self.f.put('fork.txt', b'fork\n')
++        self.f.commit()
++        self.reject(self.f.members(), 'not an ancestor', expected_commit=initial, allow_ancestor=True)
++
++    def test_git_exit_1_distinct_from_operational_errors(self):
++        for code in (1, 2, 128):
++            with self.subTest(returncode=code):
++                result = subprocess.CompletedProcess(['git'], code, b'', b'failure')
++                with mock.patch.object(guard.subprocess, 'run', return_value=result):
++                    if code == 1:
++                        self.assertIsNone(guard.git(self.f.root, 'merge-base', allow_negative=True))
++                    else:
++                        with self.assertRaisesRegex(guard.Reject, 'Git.*failed'):
++                            guard.git(self.f.root, 'merge-base', allow_negative=True)
++
++    def test_dirty_worktree_and_environment_are_not_oracles(self):
++        self.publish(self.f.members())
++        self.f.put('labs/revisionspruefung/impl.py', b'dirty\n')
++        with mock.patch.dict(os.environ, {'GIT_DIR': '/nonexistent', 'GIT_WORK_TREE': '/nonexistent',
++                                          'GIT_CONFIG_COUNT': '1', 'GIT_CONFIG_KEY_0': 'core.bare',
++                                          'GIT_CONFIG_VALUE_0': 'true'}):
++            self.verify()
++
++    def test_git_replace_is_ignored(self):
++        self.publish(self.f.members())
++        initial = self.f.head
++        self.f.put('labs/revisionspruefung/impl.py', b'changed revision\n')
++        newer = self.f.commit()
++        self.f.git('replace', initial, newer)
++        self.verify(expected_commit=initial)
++
++    def test_missing_git_and_wrong_root(self):
++        self.publish(self.f.members())
++        for root in (self.f.base, self.f.root / 'labs'):
++            with self.subTest(root=str(root)):
++                with self.assertRaisesRegex(guard.Reject, 'Git|root mismatch'):
++                    guard.verify_archive(root, self.f.archive, expected_commit=self.f.head, edition='v12')
++
++    def test_git_symlink_package_input(self):
++        path = self.f.root / 'labs/revisionspruefung/impl.py'
++        path.unlink()
++        path.symlink_to('../../outside.py')
++        self.f.commit()
++        self.reject(self.f.members(), 'nonregular Git')
++
++    def test_version_binding_all_layers(self):
++        entries = self.f.members()
++        self.publish(entries, edition='v11.1')
++        with self.assertRaisesRegex(guard.Reject, 'manifest edition'):
++            self.verify()
++        meta = json.loads(entries[BUILD_INFO])
++        meta['edition'] = 'v11.1'
++        entries[BUILD_INFO] = encoded(meta)
++        self.reject(entries, 'M14 edition')
++        self.f.put(PRODUCER, b'REVISION = "v11.1"\n')
++        self.f.commit()
++        self.publish(entries, edition='v11.1')
++        with self.assertRaisesRegex(guard.Reject, 'source edition'):
++            self.verify()
++
++    def test_legacy_schema1_and_required_edition(self):
++        entries = self.f.members()
++        meta = json.loads(entries[BUILD_INFO])
++        del meta['edition']
++        entries[BUILD_INFO] = encoded(meta)
++        self.publish(entries)
++        self.assertEqual(self.verify()['edition_metadata'], 'derived-from-git-schema-1')
++        with self.assertRaisesRegex(guard.Reject, 'edition is required'):
++            self.verify(require_edition_metadata=True)
++
++    def test_wrong_variant_schema_and_boolean(self):
++        for changes in ({'variant': 'full'}, {'core_all': True}, {'schema_version': 2},
++                        {'schema_version': True}, {'core_all': 0}, {'extra': 'unapproved'}):
++            with self.subTest(changes=changes):
++                entries = self.f.members()
++                meta = json.loads(entries[BUILD_INFO])
++                meta.update(changes)
++                entries[BUILD_INFO] = encoded(meta)
++                self.reject(entries, 'M14 metadata')
++
++    def test_duplicate_json_and_zip_members(self):
++        entries = self.f.members()
++        entries[BUILD_INFO] = b'{"commit":"a","commit":"b"}'
++        self.reject(entries, 'duplicate JSON key')
++        self.publish(self.f.members(), duplicate=BUILD_INFO)
++        with self.assertRaisesRegex(guard.Reject, 'duplicate member'):
++            self.verify()
++
++    def test_unsafe_outer_paths_and_symlink(self):
++        for path in ('../escape', '/absolute', 'a/../b', 'a//b', './b', 'C:/x', 'a\\b'):
++            with self.subTest(path=path):
++                entries = self.f.members()
++                entries[path] = b'x'
++                self.reject(entries, 'unsafe archive')
++        info = zipfile.ZipInfo('pruefen.py')
++        info.external_attr = (stat.S_IFLNK | 0o777) << 16
++        self.publish(self.f.members(), info_override=info)
++        with self.assertRaisesRegex(guard.Reject, 'nonregular member'):
++            self.verify()
++
++    def test_cli_returns_nonzero_with_consistent_manifest(self):
++        entries = self.f.members()
++        del entries[BUILD_INFO]
++        self.publish(entries)
++        output = io.StringIO()
++        with contextlib.redirect_stdout(output):
++            code = guard.main(['--repo', str(self.f.root), '--archive', str(self.f.archive),
++                               '--manifest', str(self.f.manifest), '--edition', 'v12',
++                               '--expected-commit', self.f.head])
++        self.assertEqual(code, 1)
++        self.assertEqual(json.loads(output.getvalue())['status'], 'FAIL')
++
++    def test_actual_producer_builds_all_variants_without_pdf(self):
++        scope = load_producer(BASE / PRODUCER, self.f)
++        for variant, complete in (('core', False), ('core', True), ('full', False)):
++            with self.subTest(variant=variant, core_all=complete):
++                target = self.f.base / (variant + str(complete) + '.zip')
++                scope['_offline_lab'](target, variant=variant, core_all=complete)
++                result = guard.verify_archive(self.f.root, target, expected_commit=self.f.head,
++                                              edition='v12', variant=variant, core_all=complete,
++                                              require_edition_metadata=True)
++                self.assertEqual(result['minis'], 18)
++        scope['build_books'].build_books.assert_not_called()
++
++    def test_producer_ignores_git_environment_overrides(self):
++        scope = load_producer(BASE / PRODUCER, self.f)
++        target = self.f.base / 'environment.zip'
++        with mock.patch.dict(os.environ, {'GIT_DIR': '/nonexistent', 'GIT_WORK_TREE': '/nonexistent'}):
++            scope['core_lab'](target)
++        result = guard.verify_archive(self.f.root, target, expected_commit=self.f.head,
++                                      edition='v12', require_edition_metadata=True)
++        self.assertEqual(result['labs'], 7)
++
++    def test_producer_rejection_keeps_existing_output(self):
++        scope = load_producer(BASE / PRODUCER, self.f)
++        original = scope['_collect_lab_tree']
++        def incomplete(entries, *args, **kwargs):
++            original(entries, *args, **kwargs)
++            del entries[MINI_ROOT + EXPERIMENTS[0] + '/run.py']
++        scope['_collect_lab_tree'] = incomplete
++        target = self.f.base / 'existing.zip'
++        target.write_bytes(b'PRESERVE EXISTING ARTIFACT')
++        with self.assertRaisesRegex(guard.Reject, 'missing'):
++            scope['core_lab'](target)
++        self.assertEqual(target.read_bytes(), b'PRESERVE EXISTING ARTIFACT')
++
++    def test_no_git_fails_before_publication_or_pdf(self):
++        scope = load_producer(BASE / PRODUCER, self.f)
++        with mock.patch.object(guard, 'repository_head', side_effect=guard.Reject('Git unavailable')):
++            for name in ('_publication_core_lab', 'package_existing', 'build'):
++                with self.subTest(entrypoint=name):
++                    with self.assertRaisesRegex(guard.Reject, 'Git unavailable'):
++                        scope[name](self.f.base / 'uncreated')
++        self.assertFalse((self.f.base / 'uncreated').exists())
++        scope['verify_measurements'].assert_not_called()
++        scope['build_books'].build_books.assert_not_called()
++
++    def test_patched_check_rejects_rehashed_incomplete_publication(self):
++        scope = load_producer(BASE / PRODUCER, self.f)
++        entries = self.f.members()
++        del entries[BUILD_INFO]
++        self.publish(entries)
++        scope.update(LAB=self.f.archive.name, RECORD=self.f.manifest.name)
++        for name in (*scope['ALL_PDFS'], scope['OPERATOR_LAB']):
++            (self.f.base / name).write_bytes(b'fixture only, never parsed as PDF')
++        self.f.manifest.write_bytes(encoded(scope['distribution_record'](self.f.base)))
++        with self.assertRaisesRegex(guard.Reject, 'missing'):
++            scope['check'](self.f.base, expected_edition='v12')
++
++    def test_external_edition_rejects_self_consistent_old_source(self):
++        scope = load_producer(BASE / PRODUCER, self.f)
++        scope['REVISION'] = 'v11.1'
++        self.f.put(PRODUCER, b'REVISION = "v11.1"\n')
++        self.f.commit()
++        with self.assertRaisesRegex(ValueError, 'Requested edition'):
++            scope['check'](self.f.base, expected_edition='v12')
++        scope['verify_measurements'].assert_not_called()
++
++
++if __name__ == '__main__':
++    unittest.main()
