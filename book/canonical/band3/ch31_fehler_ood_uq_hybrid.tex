@@ -99,7 +99,7 @@ Gleichung~\eqref{eq:III_9_subspace_bound} erkl\"art unmittelbar, weshalb rein da
 \subsection{Split-Conformal Uncertainty Quantification (UQNO)}
 \label{subsec:III_9_uq}
 
-Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$ (in den physikalischen Einheiten des Zielfelds), die sowohl bei der Kalibrierung als auch bei der Intervallbildung identisch nach unten begrenzt wird: $\hat{\sigma}_{\mathrm{eff}}(x) = \max(\hat{\sigma}(x),\, 10^{-6})$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der eigene Kalibrierungssplit \texttt{conformal\_cal} mit $19$ Trajektorien, strikt getrennt vom Modellauswahl-Split \texttt{select\_val}) definieren wir im \texttt{sample\_max}-Modus (simultane Gesamtfeld-Abdeckung \"uber alle Gitterpunkte $\xi \in \Omega_h$ und physikalischen Kan\"ale $c \in \{1, \dots, c_{\mathrm{out}}\}$) bzw.\ im punktweisen \texttt{pixel\_wise}-Modus je $(\xi, c)$ getrennt die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
+Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$ (in den physikalischen Einheiten des Zielfelds), die sowohl bei der Kalibrierung als auch bei der Intervallbildung identisch nach unten begrenzt wird: $\hat{\sigma}_{\mathrm{eff}}(x) = \max(\hat{\sigma}(x),\, 10^{-6})$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der eigene Kalibrierungssplit \texttt{conformal\_cal} im dokumentierten Versuch mit $19$ Trajektorien und einem Feld pro Trajektorie, strikt getrennt vom Modellauswahl-Split \texttt{select\_val}) definieren wir im \texttt{sample\_max}-Modus (simultane Gesamtfeld-Abdeckung \"uber alle Gitterpunkte $\xi \in \Omega_h$ und physikalischen Kan\"ale $c \in \{1, \dots, c_{\mathrm{out}}\}$) bzw.\ im punktweisen \texttt{pixel\_wise}-Modus je $(\xi, c)$ getrennt die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
 \begin{equation}
 \begin{aligned}
   s_i^{\mathrm{sample\_max}} &= \max_{\xi \in \Omega_h,\; c} \frac{\abs{y_{i,c}(\xi) - \hat{\mu}_c(x_i)(\xi)}}{\hat{\sigma}_{\mathrm{eff},c}(x_i)(\xi)}, \\
@@ -132,6 +132,86 @@ Sind die Kalibrierpaare $(X_1, Y_1), \dots, (X_n, Y_n)$ und der neue Testpunkt $
 \begin{proof}
 Da die Scores $S_1, \dots, S_n, S_{n+1}$ unter Vertauschung der Indizes dieselbe gemeinsame Verteilung besitzen und in Kalibrierung und Intervall identisches $\hat{\sigma}_{\mathrm{eff}}(x) = \max(\hat{\sigma}(x), 10^{-6})$ verwendet wird, ist $Y_{n+1} \in C(X_{n+1})$ (simultan \"uber alle $(\xi, c)$ bei \texttt{sample\_max}) exakt \"aquivalent zu $S_{n+1} \le \conformalq$ (f\"ur $k = n + 1$ ist das Intervall unbeschr\"ankt und enth\"alt $Y_{n+1}$ mit Wahrscheinlichkeit~$1$). Bei $k \le n$ und fehlenden Bindungen ist $S_{n+1} \le s_{(k)}$ genau dann erf\"ullt, wenn der Rang von $S_{n+1}$ unter $\{S_1, \dots, S_{n+1}\}$ h\"ochstens $k$ betr\"agt; durch Austauschbarkeit ist dieser Rang gleichverteilt auf $\{1, \dots, n+1\}$, was die Wahrscheinlichkeit $k/(n+1) \in [1 - \alpha,\; 1 - \alpha + 1/(n+1)]$ ergibt. Treten Bindungen auf, w\"ahlt eine gleichm\"a{\ss}ige Zufalls-Tie-Break-Ordnung einen Rang gleichverteilt auf $\{1, \dots, n+1\}$, und aus $\mathrm{Rang}(S_{n+1}) \le k$ folgt stets das inklusive Ereignis $S_{n+1} \le s_{(k)}$, sodass mindestens die untere Schranke $k/(n+1) \ge 1 - \alpha$ erhalten bleibt.
 \end{proof}
+
+\subsubsection{Kalibriereinheit: eine ganze Trajektorie}
+\label{subsubsec:III_9_conformal_trajectories}
+Ein einzelner Verlauf kann viele gespeicherte Zeilen enthalten. F\"ur
+\satzref{satz:III_9_conformal} z\"ahlen die austauschbaren Objekte.
+Ein Gruppensplit h\"alt alle Zeilen derselben Trajektorie in einem
+Datensplit. Die Kalibrierung muss zus\"atzlich einen Score je
+Trajektorie bilden. Die IDs ordnen Zeilen einem Verlauf zu. Ob die
+Verl\"aufe nach fester Modellwahl gemeinsam austauschbar sind, folgt
+aus dem Erhebungs- und Beobachtungsmodell.
+
+Betrachte zwei unabh\"angige, identisch verteilte stetige
+Trajektorienfehler $Z_1,Z_2$. Beide seien zehnfach als Scores
+abgelegt. Wer 20 Zeilen z\"ahlt, erh\"alt f\"ur $\alpha=0{,}1$ den
+Rang $k=19$ und damit $\conformalq=\max(Z_1,Z_2)$. Ein dritter
+unabh\"angiger Fehler $Z_3$ wird genau dann verfehlt, wenn er der
+gr\"o{\ss}te der drei ist. Vier von sechs gleich wahrscheinlichen
+Anordnungen sind gedeckt, also genau $2/3$. Die zehn Kopien pro
+Objekt \"andern den Informationsgehalt nicht.
+
+Sind ganze Trajektorien die austauschbaren Objekte, sei $\mathcal O_i$
+die vereinbarte Beobachtungsmenge des Verlaufs $i$ mit Koordinaten
+$(t,c,\xi)$ f\"ur Zeit, Kanal und Ort. Normiere jeden Fehler mit
+seiner eigenen effektiven Skala und bilde erst danach das Maximum:
+\begin{equation}
+ S_i=\max_{(t,c,\xi)\in\mathcal O_i}
+ \frac{|y_i(t,c,\xi)-\widehat\mu_i(t,c,\xi)|}
+ {\max(\widehat\sigma_i(t,c,\xi),10^{-6})}.
+ \label{eq:III_9_trajectory_score}
+\end{equation}
+Ordne die $m$ Trajektorienscores und setze
+$k=\lceil(m+1)(1-\alpha)\rceil$. In exakter Arithmetik deckt das
+Band alle vereinbarten Koordinaten genau dann, wenn $S_{m+1}\le\conformalq$.
+Sind die $m+1$ Trajektorien samt ihrer nach derselben Regel erhobenen
+Beobachtungen austauschbar, sind es auch ihre Scores. Wie im Beweis
+zu \satzref{satz:III_9_conformal} ist der Rang des neuen Scores ohne
+Bindungen gleichverteilt. F\"ur $k\le m$ ergibt sich die Deckung
+$k/(m+1)\ge 1-\alpha$. Mit Bindungen kann die inklusive Deckung
+h\"oher sein. Zeiten innerhalb eines Verlaufs d\"urfen abh\"angig
+sein und brauchen untereinander keine Austauschbarkeit.
+
+F\"ur eine endliche beobachtete 90-Prozent-Schwelle muss
+$\lceil 0{,}9(m+1)\rceil\le m$ gelten. Das ist ab $m=9$
+erf\"ullt. Bei $m=8$ ist $k=9$, bei $m=2$ ist $k=3$.
+Der Kalibrator lehnt in diesen F\"allen standardm\"a{\ss}ig ab.
+Nur mit \texttt{allow\_insufficient=True} verwendet er die
+unbeschr\"ankte Schwelle $+\infty$.
+
+\paragraph{Achse und Abdeckungsziel.}
+Marginal bedeutet hier, dass die Wahrscheinlichkeit \"uber die
+gezogenen Kalibrierobjekte und das neue Objekt gebildet wird.
+\texttt{pixel\_wise} betrachtet je eine feste Koordinate.
+Ein simultanes Feldband deckt alle Kan\"ale und Orte eines Feldes.
+Ein simultanes Trajektorienband deckt zus\"atzlich alle vereinbarten
+Zeitpunkte. Bei all diesen Zielen gilt der Nachweis f\"ur die
+angegebene Beobachtungsregel. Zwischenzeiten und verl\"angerte
+Horizonte brauchen einen eigenen Vertrag.
+
+Bei Daten der Form $(m,T,C,H,W)$ bildet \texttt{fit} im Modus
+\texttt{sample\_max} bereits das Maximum \"uber Zeit, Kan\"ale und
+Raum je Eintrag der ersten Achse. Bei flachen Daten der Form
+$(mT,C,H,W)$ verwendet \texttt{fit\_trajectories} die IDs,
+um denselben Score pro Verlauf zu bilden. Verschachtelte Zeilen und
+unterschiedlich viele Beobachtungen pro ID sind zul\"assig, sofern
+sie zur vereinbarten Beobachtungsregel passen. Der gruppierte Weg
+setzt \texttt{sample\_max} voraus. Im Diffusionsversuch tr\"agt jede
+ID genau ein Zielfeld am festen Horizont $0{,}4$. Der gruppierte
+Aufruf ergibt dort denselben Radius wie \texttt{fit} und das Ziel
+bleibt ein simultanes Feldband am festen Horizont.
+
+\paragraph{\"Ubung mit Kontrollwerten.}
+Elf austauschbare Kalibriertrajektorien liefern je einen stetigen
+Score, der zehnfach gespeichert wird. Bestimme bei $\alpha=0{,}1$
+den verwendeten Rang bei flacher und gruppierter Kalibrierung.
+Welcher Rang des zw\"olften Trajektorienscores wird jeweils noch
+abgedeckt? Kl\"are den Unterschied zwischen Zeilenrang und Rang der
+Kalibriertrajektorie. \textbf{Kontrollwerte.} Flach gilt $k=100$,
+also der zehnte der elf verschiedenen Kalibrierscores. Zehn der
+zw\"olf m\"oglichen neuen R\"ange sind gedeckt, also $5/6$.
+Gruppiert gilt $k=11$ und damit $11/12$.
 
 \subsection{Austauschbarkeit und Regime-OOD am Leitbeispiel~LB-01 (Feder-Masse-D\"ampfer)}
 \label{subsec:III_9_lb01_uq}

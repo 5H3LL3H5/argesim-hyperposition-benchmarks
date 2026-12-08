@@ -47,6 +47,7 @@ MANIFEST_DIR = (
     ROOT / "docs" / "quality" / "grand_revision" / "traceability" / "manifests"
 )
 
+DIFFUSION_HORIZON = 0.4
 DIFFUSION_MODES = ((1, 1), (2, 1), (1, 2), (2, 2), (3, 1), (1, 3))
 OOD_MODES = ((3, 2), (2, 3), (4, 1))
 
@@ -85,7 +86,7 @@ def _coupled_diffusion_propagator(
     du: float = 0.03,
     dv: float = 0.06,
     rate: float = 1.25,
-    horizon: float = 0.4,
+    horizon: float = DIFFUSION_HORIZON,
 ) -> np.ndarray:
     k = np.asarray(modes, dtype=np.float64)
     lam = (np.pi**2) * np.sum(k * k, axis=1)
@@ -105,7 +106,7 @@ def generate_coupled_diffusion_dataset(
     du: float = 0.03,
     dv: float = 0.06,
     rate: float = 1.25,
-    horizon: float = 0.4,
+    horizon: float = DIFFUSION_HORIZON,
 ) -> tuple[np.ndarray, np.ndarray, list[int]]:
     rng = np.random.default_rng(seed)
     decay = np.arange(1, len(modes) + 1, dtype=np.float64) ** 1.2
@@ -127,7 +128,7 @@ def _strang_coupled_step(
     du: float = 0.03,
     dv: float = 0.06,
     rate: float = 1.25,
-    horizon: float = 0.4,
+    horizon: float = DIFFUSION_HORIZON,
 ) -> np.ndarray:
     """Classical discrete-sine Strang-splitting propagator on grid."""
     n = x.shape[-1]
@@ -315,6 +316,7 @@ def _run_coupled_diffusion_benchmark(
     x_tr, y_tr = x_all[tr_idx], y_all[tr_idx]
     x_sel, y_sel = x_all[sel_idx], y_all[sel_idx]
     x_cal, y_cal = x_all[cal_idx], y_all[cal_idx]
+    cal_trajectory_ids = [keys[i] for i in cal_idx]
     x_te, y_te = x_all[te_idx], y_all[te_idx]
 
     # Untouched conformal calibration holdout (x_cal, y_cal) excluded from training/selection.
@@ -409,7 +411,9 @@ def _run_coupled_diffusion_benchmark(
                 if family == "UQNO2d" and seed == seeds[0]:
                     cal = ConformalUQCalibrator(alpha=0.10, mode="sample_max")
                     mu_cal, sig_cal = model.forward_with_uncertainty(torch.from_numpy(x_cal))
-                    q_hat = cal.fit(mu_cal, sig_cal, y_cal)
+                    q_hat = cal.fit_trajectories(
+                        mu_cal, sig_cal, y_cal, trajectory_ids=cal_trajectory_ids
+                    )
                     mu_te, sig_te = model.forward_with_uncertainty(torch.from_numpy(x_te))
                     lo_te, hi_te = cal.intervals(mu_te, sig_te)
                     cov_in = float(np.mean((y_te >= lo_te) & (y_te <= hi_te)))
@@ -425,6 +429,10 @@ def _run_coupled_diffusion_benchmark(
                     lo_hf, hi_hf = cal.intervals(mu_hf, sig_hf)
                     cov_ood = float(np.mean((y_ood_hf >= lo_hf) & (y_ood_hf <= hi_hf)))
                     uq_calibration_summary = {
+                        **cal.calibration_metadata,
+                        "coverage_target": "simultaneous_field_at_fixed_horizon",
+                        "observation_rule": "all_channels_and_grid_coordinates_at_fixed_horizon_per_trajectory",
+                        "observation_horizon": DIFFUSION_HORIZON,
                         "target_coverage": 0.90,
                         "conformal_mode": "sample_max",
                         "conformal_cal_samples": len(x_cal),

@@ -424,9 +424,14 @@ Quantilverlust gelernten Residualoperator $E$. Dessen ortsabh\"angiger
 Radius wird f\"ur das gew\"ahlte Fehlerrisiko konform skaliert.
 Im lokalen \texttt{UQNO2d} stammen $\widehat\mu$ und $\widehat\sigma$
 dagegen aus zwei K\"opfen desselben FNO-Rumpfes. Trainiert wird mit
-Gau{\ss}-Negativloglikelihood. Der lokale Kalibrator bildet Scores
-$|y-\widehat\mu|/\max(\widehat\sigma,10^{-6})$ je Koordinate
-oder ein Maximum pro unabh\"angiger Kalibriertrajektorie.
+Gau{\ss}-Negativloglikelihood. Der lokale Kalibrator bildet
+$|y-\widehat\mu|/\max(\widehat\sigma,10^{-6})$ je Koordinate.
+\texttt{fit} z\"ahlt die erste Achse als Kalibriereinheit. Bei
+\texttt{sample\_max} wird je Einheit \"uber alle weiteren Achsen
+maximiert, gegebenenfalls auch \"uber Zeit. Liegen Zeitpunkte als
+separate Zeilen vor, fasst \texttt{fit\_trajectories} sie im
+\texttt{sample\_max}-Modus nach ID zu einem Maximalscore zusammen
+(\abschnref{subsubsec:III_9_conformal_trajectories}).
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Beim lokalen Kalibrator liefern die 19 Scores $1,\ldots,19$
 bei $\alpha=0{,}1$ den Rang $k=18$ und das Quantil 18. Bei
@@ -780,6 +785,16 @@ und minimiert beim Training die heteroskedastische negative Gau{\ss}-Log-Likelih
   \label{eq:III_8_uqno}
 \end{equation}
 \textbf{Tensordurchlauf und Kalibrierung:} Im Unterschied zu \texttt{forward(x)} (liefert nur $\hat{\mu}_\theta$) gibt \texttt{forward\_with\_uncertainty(x)} das Paar $(\hat{\mu}_\theta, \hat{\sigma}_\theta)$ je der Form $(B, c_{\mathrm{out}}, H, W)$ aus ($29\,964$ Parameter bei $c_h = 10$, $200\,244$ standardm\"a{\ss}ig). Anschlie{\ss}end bestimmt \texttt{ConformalUQCalibrator} auf einem streng getrennten Kalibriersplit (\texttt{conformal\_cal}) mit identischer Skalenuntergrenze $\max(\hat{\sigma}, 10^{-6})$ das direkte Rangquantil $s_{(k)}$ mit $k = \lceil (n+1)(1-\alpha)\rceil$ (zul\"assig f\"ur $\alpha \ge 1/(n+1)$, sodass $k \le n$; bei $k = n+1$ lehnt der Kalibrator im Standardmodus \texttt{allow\_insufficient=False} mit einem \texttt{ValueError} ab und liefert erst bei explizitem \texttt{allow\_insufficient=True} konservativ $+\infty$, vgl.~\abschnref{subsec:III_9_uq}).
+\noindent\textbf{Gruppensplit und Gruppenkalibrierung.}
+Der Split h\"alt jede Trajektorie zusammen, damit ihre Zeilen
+frei von \"Uberschneidungen zwischen Training, Auswahl,
+Kalibrierung und Test bleiben. Die Kalibrierung bestimmt ihren
+Rang aus einem Score je Trajektorie. Die Pipeline \"ubergibt dazu
+die IDs des Kalibriersplits an \texttt{fit\_trajectories}.
+Der vorliegende Diffusionsversuch hat ein Feld pro Trajektorie am
+festen Horizont $0{,}4$. F\"ur ein Band \"uber mehrere beobachtete
+Zeiten gilt der Vertrag in \abschnref{subsubsec:III_9_conformal_trajectories}.
+
 \textbf{Eigenschaften und Grenzen:} Im lokalen Testsplit ($N_{\mathrm{test}}=23$) betrug die empirische Abdeckung $99{,}51\,\%$ punktweise und $69{,}57\,\%$ simultan; der mittlere relative $L_2$-Fehler betrug $0{,}2261$. Der Versuch variiert die Verlustfunktion nicht isoliert. Im getesteten OOD-Split sank die punktweise Abdeckung auf $85{,}44\,\%$; bei fehlender Austauschbarkeit greift die Konformzusage nicht.
 
 \bookfigure[0.92]{../../figures/band3/fig_III_08_uqno_architecture_v11.pdf}{Der lokale UQNO-Prototyp lernt Mittelwert und Skala mit einer Gau{\ss}-Negativloglikelihood. Ein getrennter Kalibriersatz bestimmt anschlie{\ss}end die Intervallbreite. Ma et al.\ \cite{ma2024uqno} lernen im publizierten Verfahren einen Residual- bzw.\ Quantiloperator.}{fig:III_08_uqno_arch_v11}
@@ -1070,6 +1085,12 @@ erfolgreicher Kandidat gemeldet.
   \item Beende den Epochenlauf am Budget. Sichere den Checkpoint mit
     kleinstem endlichen Validierungs-MSE. Falls kein g\"ultiger
     Checkpoint existiert, brich mit Fehler ab.
+  \item Kalibriere das UQNO-Band am eingefrorenen Modell auf dem
+    Kalibriersplit. \"Ubergib die IDs dieser Zeilen und ordne ein
+    Maximum der lokal normierten Fehler pro Trajektorie.
+    Brich ab, falls der erforderliche Rang die Zahl der Gruppen
+    \"ubersteigt. Berichte im Diffusionsversuch simultane Felddeckung
+    am festen Horizont (\abschnref{subsubsec:III_9_conformal_trajectories}).
   \item Werte den eingefrorenen Checkpoint auf den gehaltenen F\"allen
     aus. Berichte In-Domain-, Aufl\"osungs- und OOD-Fehler getrennt.
     Z\"ahle reelle Parameter (komplexe Gewichte doppelt). Kennzeichne

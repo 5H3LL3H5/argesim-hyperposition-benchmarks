@@ -18,6 +18,14 @@ log are recorded in Draft PR #152 and the handoff.
 | A132 interval input extension | FIXED | `ConformalUQCalibrator.intervals`, same commit as F01. Check shapes and finiteness after a successful fit. Check fitted feature dimensions in pixel mode. | `test_conformal_intervals_reject_bad_shapes_and_nonfinite_predictions`: mismatch including broadcastable shapes, NaN and signed Inf in both inputs and modes. |
 | A132 exercise-level rendering | SUPERSEDED | Base `book/canonical/preamble.tex`, `argeaufgabeniveau` maps historic research tags to the displayed label Vertiefung. | Source mapping and static TeX guards. Printed pages still NOT VERIFIED. |
 
+## Trajectory calibration follow-up
+
+| ID | Author status | Source location and change | Regression evidence |
+| --- | --- | --- | --- |
+| A132-UQ-T01 | FIXED | `ConformalUQCalibrator.fit_trajectories` calibrates one locally normalized maximum per explicit trajectory ID, and the fixed-horizon UQ study passes the actual calibration IDs. III.8 and III.9 distinguish the grouped split from grouped calibration. | Exact ranks recover 2/3 for the historical flattened witness, and 5/6 versus 11/12 for eleven trajectories. Ordinary regressions also cover the minimum sample count, time-axis equivalence, invalid refits, first-axis compatibility and pipeline metadata. [Contract and control cases](uq-trajectory-contract.md) |
+
+The earlier [Astra delta-PASS](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/132#issuecomment-7533015917) applies to `eec9f956f048899c525ce2184ba0656d4bf13fa9`. Independent acceptance of the trajectory follow-up is tracked on its own target commit.
+
 ## Astra Max delta on baseline head 803ad2f
 
 The runtime changes are in `04f74a7280b36177b23f83e852c9aac90b2e8b31`.

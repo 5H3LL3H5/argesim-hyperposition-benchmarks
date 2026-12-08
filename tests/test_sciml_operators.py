@@ -412,6 +412,261 @@ class SciMLOperatorTests(unittest.TestCase):
                 np.testing.assert_array_equal(lo, [[-8e307]])
                 np.testing.assert_array_equal(hi, [[8e307]])
 
+    def test_conformal_trajectory_exact_rank_coverages(self) -> None:
+        from fractions import Fraction
+        from itertools import permutations
+
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        covered = 0
+        for z1, z2, z3 in permutations((1.0, 2.0, 3.0)):
+            targets = np.repeat([z1, z2], 10)[:, None]
+            cal = ConformalUQCalibrator()
+            self.assertEqual(cal.fit(np.zeros_like(targets), np.ones_like(targets), targets), max(z1, z2))
+            self.assertEqual(cal.n_cal, 20)
+            self.assertEqual(cal.calibration_metadata["rank"], 19)
+            lower, upper = cal.intervals(np.zeros((1, 1)), np.ones((1, 1)))
+            covered += bool(lower[0, 0] <= z3 <= upper[0, 0])
+        self.assertEqual(covered, 4)
+        self.assertEqual(Fraction(covered, 6), Fraction(2, 3))
+
+        targets = np.repeat([1.0, 2.0], 10)[:, None]
+        mean, scale = np.zeros_like(targets), np.ones_like(targets)
+        cal = ConformalUQCalibrator()
+        with self.assertRaisesRegex(ValueError, "trajectory.*N_cal=2, rank=3"):
+            cal.fit_trajectories(mean, scale, targets, trajectory_ids=[11] * 10 + [47] * 10)
+        self.assertEqual(
+            cal.fit_trajectories(mean, scale, targets, trajectory_ids=[11] * 10 + [47] * 10,
+                                 allow_insufficient=True),
+            np.inf,
+        )
+        self.assertEqual(cal.n_cal, 2)
+        self.assertEqual(cal.calibration_metadata, {
+            "calibration_unit": "trajectory",
+            "coverage_target": "simultaneous_trajectory",
+            "raw_sample_count": 20,
+            "trajectory_count": 2,
+            "rank_unit_count": 2,
+            "rank": 3,
+            "observation_rule": "all_supplied_entries_per_trajectory_id",
+        })
+        lower, upper = cal.intervals(mean, scale)
+        self.assertTrue(np.isneginf(lower).all())
+        self.assertTrue(np.isposinf(upper).all())
+
+        # All 12 possible test ranks are equiprobable. The permutation of the
+        # remaining 11 scores cannot affect either threshold, so enumerate ranks only.
+        flat_covered = grouped_covered = 0
+        group_ids = np.repeat(np.arange(11), 10)
+        for test_rank in range(1, 13):
+            scores = [rank for rank in range(1, 13) if rank != test_rank]
+            targets = np.repeat(scores, 10)[:, None]
+            mean, scale = np.zeros_like(targets), np.ones_like(targets)
+            cal = ConformalUQCalibrator()
+            cal.fit(mean, scale, targets)
+            self.assertEqual(cal.calibration_metadata["rank"], 100)
+            _, upper = cal.intervals(np.zeros((1, 1)), np.ones((1, 1)))
+            flat_covered += bool(test_rank <= upper[0, 0])
+            cal.fit_trajectories(mean, scale, targets, trajectory_ids=group_ids)
+            self.assertEqual(cal.calibration_metadata["rank"], 11)
+            _, upper = cal.intervals(np.zeros((1, 1)), np.ones((1, 1)))
+            grouped_covered += bool(test_rank <= upper[0, 0])
+        self.assertEqual(Fraction(flat_covered, 12), Fraction(5, 6))
+        self.assertEqual(Fraction(grouped_covered, 12), Fraction(11, 12))
+
+    def test_conformal_trajectory_minimum_for_finite_ninety_percent_band(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        targets = np.arange(1, 10, dtype=float)
+        mean, scale = np.zeros_like(targets), np.ones_like(targets)
+        cal = ConformalUQCalibrator()
+        with self.assertRaisesRegex(ValueError, "N_cal=8, rank=9"):
+            cal.fit_trajectories(mean[:8], scale[:8], targets[:8], trajectory_ids=list(range(8)))
+        self.assertEqual(cal.fit_trajectories(mean, scale, targets, trajectory_ids=list(range(9))), 9.0)
+        self.assertEqual(cal.calibration_metadata["rank"], 9)
+
+        cal.alpha = np.nextafter(0.1, 0.0)
+        with self.assertRaisesRegex(ValueError, "N_cal=9, rank=10"):
+            cal.fit_trajectories(mean, scale, targets, trajectory_ids=list(range(9)))
+        self.assertEqual(cal.quantile, 9.0)
+        self.assertEqual(cal.calibration_metadata["rank"], 9)
+
+        cal.alpha = 0.7
+        self.assertEqual(cal.fit_trajectories(mean, scale, targets, trajectory_ids=list(range(9))), 3.0)
+        self.assertEqual(cal.fit(mean, scale, targets), 3.0)
+        self.assertEqual(cal.calibration_metadata["rank"], 3)
+
+    def test_conformal_trajectory_matches_retained_time_axis_and_is_order_invariant(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        targets = np.arange(1, 12 * 3 * 8 + 1, dtype=float).reshape(12, 3, 2, 2, 2)
+        scale = np.broadcast_to(np.array([1.0, 2.0, 4.0])[None, :, None, None, None], targets.shape)
+        mean = np.zeros_like(targets)
+        sample = ConformalUQCalibrator()
+        expected = sample.fit(mean, scale, targets)
+        self.assertEqual(expected, 272.0)
+        flat = tuple(values.reshape(36, 2, 2, 2) for values in (mean, scale, targets))
+        ids = np.repeat(np.arange(12), 3)
+        # Time-major order interleaves rows from distinct groups. Reverse group order and relabel.
+        interleaved = np.arange(36).reshape(12, 3)[::-1].T.ravel()
+        cal = ConformalUQCalibrator()
+        cases = (
+            (flat, ids),
+            (tuple(values[interleaved] for values in flat),
+             [("run", (int(17 - group), "snapshot")) for group in ids[interleaved]]),
+            (tuple(np.tile(values, (2, 1, 1, 1)) for values in flat), np.tile(ids, 2)),
+        )
+        for arrays, keys in cases:
+            self.assertEqual(cal.fit_trajectories(*arrays, trajectory_ids=keys), expected)
+            self.assertEqual(cal.n_cal, 12)
+            np.testing.assert_array_equal(cal.intervals(mean, scale), sample.intervals(mean, scale))
+
+    def test_conformal_trajectory_uses_local_scales_and_unequal_group_lengths(self) -> None:
+        import numpy as np
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        targets = np.array([[4.0, 1.0]] * 9 + [[40.0, 1.0], [1.0, 6.0], [3.0, 1.0]])
+        scale = np.ones_like(targets)
+        scale[9, 0] = 40.0
+        ids = torch.tensor([*range(9), 3, 3, 6])
+        cal = ConformalUQCalibrator()
+        self.assertEqual(cal.fit_trajectories(np.zeros_like(targets), scale, targets, trajectory_ids=ids), 6.0)
+        self.assertEqual(cal.calibration_metadata["raw_sample_count"], 12)
+        self.assertEqual(cal.calibration_metadata["rank_unit_count"], 9)
+        _, upper = cal.intervals(np.zeros_like(targets), scale)
+        self.assertEqual(upper[9, 0], 240.0)
+        self.assertEqual(upper[10, 1], 6.0)
+
+    def test_conformal_trajectory_failed_refits_preserve_all_calibration_state(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        mean = np.zeros(9)
+        scale = np.ones(9)
+        targets = np.arange(1.0, 10.0)
+        valid_ids = list(range(9))
+        cal = ConformalUQCalibrator()
+        cal.fit_trajectories(mean, scale, targets, trajectory_ids=valid_ids)
+        expected = cal.intervals(mean, scale)
+        metadata = cal.calibration_metadata.copy()
+        invalid_ids = (
+            None, [], "abcdefghi", np.arange(9).reshape(9, 1),
+            *([*valid_ids[:-1], key] for key in (None, float("nan"), float("inf"), {}, [], "", True, (1, None))),
+        )
+        with self.assertRaisesRegex(TypeError, "trajectory_ids"):
+            cal.fit_trajectories(mean, scale, targets)
+        for ids in invalid_ids:
+            with self.subTest(ids=ids):
+                with self.assertRaisesRegex(ValueError, "trajectory"):
+                    cal.fit_trajectories(mean, scale, targets, trajectory_ids=ids)
+        for values in ((mean, scale, targets[:-1]), (mean, scale, np.full(9, np.nan)),
+                       (mean, np.full(9, np.inf), targets)):
+            with self.assertRaisesRegex(ValueError, "shape|finite"):
+                cal.fit_trajectories(*values, trajectory_ids=valid_ids)
+        with self.assertRaisesRegex(ValueError, "scores must be finite"):
+            cal.fit_trajectories(mean - 1e308, scale, mean + 1e308, trajectory_ids=valid_ids)
+        with self.assertRaisesRegex(ValueError, "rank=3"):
+            cal.fit_trajectories(mean, scale, targets, trajectory_ids=[0] * 6 + [1] * 3)
+        cal.mode = "pixel_wise"
+        with self.assertRaisesRegex(ValueError, "requires mode='sample_max'"):
+            cal.fit_trajectories(mean, scale, targets, trajectory_ids=valid_ids)
+        self.assertEqual(cal.calibration_metadata, metadata)
+        self.assertEqual(cal.n_cal, 9)
+        self.assertEqual(cal.quantile, 9.0)
+        np.testing.assert_array_equal(cal.intervals(mean, scale), expected)
+        with self.assertRaisesRegex(ValueError, "half-width"):
+            cal.intervals(np.zeros(1), np.array([1e308]))
+        with self.assertRaisesRegex(ValueError, "endpoints"):
+            cal.intervals(np.array([1e308]), np.array([1e307]))
+
+    def test_conformal_trajectory_unique_ids_match_existing_sample_intervals(self) -> None:
+        import numpy as np
+
+        from argesim_benchmarks.experiments.sciml_operator_study import generate_coupled_diffusion_dataset
+        from argesim_benchmarks.solvers.sciml.operators import ConformalUQCalibrator
+
+        _, _, keys = generate_coupled_diffusion_dataset(19, 3, seed=42201)
+        self.assertEqual(len(keys), len(set(keys)))
+        targets = np.arange(19 * 8, dtype=float).reshape(19, 2, 2, 2)
+        mean, scale = targets * 0.75, np.broadcast_to([0.5, 2.0], targets.shape)
+        cal = ConformalUQCalibrator()
+        baseline = cal.fit(mean, scale, targets)
+        baseline_intervals = cal.intervals(mean[:4], scale[:4])
+        self.assertEqual(cal.calibration_metadata["calibration_unit"], "sample")
+        self.assertIsNone(cal.calibration_metadata["trajectory_count"])
+        self.assertEqual(cal.fit_trajectories(mean, scale, targets, trajectory_ids=keys), baseline)
+        self.assertEqual(cal.calibration_metadata["trajectory_count"], 19)
+        self.assertEqual(cal.calibration_metadata["rank"], 18)
+        np.testing.assert_array_equal(cal.intervals(mean[:4], scale[:4]), baseline_intervals)
+
+    def test_conformal_trajectory_pipeline_passes_calibration_ids_and_fixed_horizon_metadata(self) -> None:
+        from unittest.mock import patch
+
+        import numpy as np
+        import torch
+
+        from argesim_benchmarks.experiments import sciml_operator_study as study
+
+        def fixed_dataset(n_samples, n_grid, *, seed, **kwargs):
+            inputs = np.arange(1, n_samples * 8 + 1, dtype=np.float32).reshape(n_samples, 2, 2, 2)
+            keys = [seed * 10000 + 7 * i for i in range(n_samples)]
+            return inputs, 2 * inputs + 1, keys
+
+        class FixedOperator(torch.nn.Module):
+            def forward(self, inputs):
+                return inputs / 2
+
+            def forward_with_uncertainty(self, inputs):
+                return self(inputs), torch.ones_like(inputs)
+
+            def forward_with_diagnostics(self, inputs):
+                return self(inputs), {
+                    "blend_alpha": [0.0], "fallback_evaluated_count": len(inputs),
+                    "fallback_triggered": True,
+                }
+
+        calls = []
+
+        class ObservedCalibrator(study.ConformalUQCalibrator):
+            def fit_trajectories(self, mean, scale, targets, *, trajectory_ids):
+                calls.append((list(trajectory_ids), targets.copy()))
+                return super().fit_trajectories(mean, scale, targets, trajectory_ids=trajectory_ids)
+
+        with (
+            patch.object(study, "generate_coupled_diffusion_dataset", side_effect=fixed_dataset),
+            patch.object(study, "_train_torch_operator", return_value=(FixedOperator(), 0.0, 0)),
+            patch.object(study, "_strang_coupled_step", side_effect=lambda inputs: inputs),
+            patch.object(study, "ConformalUQCalibrator", ObservedCalibrator),
+            patch.object(study, "NEURALOP_AVAILABLE", False),
+        ):
+            uq = study._run_coupled_diffusion_benchmark(seeds=(42,), epochs=1, n_train=64)["uq_calibration"]
+
+        inputs, targets, keys = fixed_dataset(120, 13, seed=42201)
+        _, _, cal_idx, _ = study.split_train_select_cal_test(keys, inputs)
+        [(actual_ids, actual_targets)] = calls
+        self.assertEqual(actual_ids, [keys[i] for i in cal_idx])
+        np.testing.assert_array_equal(actual_targets, targets[cal_idx])
+        baseline = study.ConformalUQCalibrator()
+        expected = baseline.fit(inputs[cal_idx] / 2, np.ones_like(actual_targets), actual_targets)
+        self.assertEqual(uq["conformal_q_hat"], expected)
+        self.assertEqual(uq["calibration_unit"], "trajectory")
+        self.assertEqual(uq["coverage_target"], "simultaneous_field_at_fixed_horizon")
+        self.assertEqual(uq["raw_sample_count"], len(cal_idx))
+        self.assertEqual(uq["trajectory_count"], len(actual_ids))
+        self.assertEqual(uq["rank_unit_count"], baseline.n_cal)
+        self.assertEqual(uq["rank"], baseline.calibration_metadata["rank"])
+        self.assertEqual(uq["observation_rule"], "all_channels_and_grid_coordinates_at_fixed_horizon_per_trajectory")
+        self.assertEqual(uq["observation_horizon"], 0.4)
+
     def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
         import torch
 
