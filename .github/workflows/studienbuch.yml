@@ -126,7 +126,9 @@ jobs:
             --workdir /work debian:trixie-slim sh -se <<'BUILD'
           export DEBIAN_FRONTEND=noninteractive
           apt-get -qq update
-          apt-get install -y --no-install-recommends python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
+          apt-get install -y --no-install-recommends git python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
+          git config --global --add safe.directory /work
+          git rev-parse --verify 'HEAD^{commit}'
           python3 -m venv /tmp/python
           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
           /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --output-dir /out
