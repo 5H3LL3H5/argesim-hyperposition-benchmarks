@@ -308,7 +308,7 @@ F\"ur die Differenzmode $d' = -a\,d$ ($a = 1000\unit{s}^{-1}$) besitzen zwei Bah
 \subsection{Sobolev-R\"aume $H^1(0, L)$, $H_0^1(0, L)$ und eindimensionaler Spursatz}
 \label{sec:appC_sobolev_spur}
 
-Im Raum $L^2(0, L)$ werden Funktionen identifiziert, die sich nur auf einer Nullmenge unterscheiden; ein einzelner Randpunkt $x = 0$ oder $x = L$ besitzt Lebesque-Ma{\ss} null, sodass die Punktauswertung $u(0)$ auf $L^2(0, L)$ nicht wohldefiniert ist. Erst wenn zus\"atzlich die erste schwache Ableitung $u'$ in $L^2(0, L)$ liegt, entsteht der Sobolev-Raum
+Im Raum $L^2(0, L)$ werden Funktionen identifiziert, die sich nur auf einer Nullmenge unterscheiden; ein einzelner Randpunkt $x = 0$ oder $x = L$ besitzt Lebesgue-Ma{\ss} null, sodass die Punktauswertung $u(0)$ auf $L^2(0, L)$ nicht wohldefiniert ist. Erst wenn zus\"atzlich die erste schwache Ableitung $u'$ in $L^2(0, L)$ liegt, entsteht der Sobolev-Raum
 \[
   H^1(0, L) = \bigl\{u \in L^2(0, L) \;:\; u' \in L^2(0, L)\bigr\},
   \qquad \normt{u}{H^1(0,L)}^2 = \normt{u}{L^2(0,L)}^2 + \normt{u'}{L^2(0,L)}^2,
@@ -364,7 +364,14 @@ In \texttt{Radau} (Kollokationspolynom), \texttt{RK45} (quartische dichte Ausgab
 
 \begin{satzbox}[A-posteriori-Bahnfehlerschranke f\"ur dichte Ausgabepolynome]
 \label{satz:appC_gronwall}
-Sei $\statevec{x}(t)$ eine L\"osung von $\tdot{\statevec{x}} = \statevec{f}(t, \statevec{x})$ auf $[0, T]$, sei $\statevec{p} : [0, T] \to \R^n$ eine \textbf{stetige und st\"uckweise $C^1$-glatte} N\"aherungskurve auf einer endlichen Zerlegung $0 = t_0 < t_1 < \dots < t_m = T$ (allgemeiner: eine absolut stetige Kurve auf $[0, T]$) mit Anfangsfehler $\norm{\statevec{x}(0) - \statevec{p}(0)} \le e_0$ und Defektschranke $\norm{\tdot{\statevec{p}}(t) - \statevec{f}(t, \statevec{p}(t))} \le d$ f\"ur fast alle $t \in [0, T]$ (au{\ss}erhalb der endlichen Knotenmenge). Ferner sei $\Omega \subseteq \R^n$ eine konvexe Menge, auf der $\statevec{f}(t, \cdot)$ gleichm\"a{\ss}ig f\"ur $t \in [0, T]$ mit Konstante $L \ge 0$ Lipschitz-stetig ist, und es gelte als ausdr\"uckliche Voraussetzung die Gebietsinklusion $\statevec{p}(t), \statevec{x}(t) \in \Omega$ f\"ur alle $t \in [0, T]$ (eine naive Bootstrap-Annahme nur \"uber die scharfe abgeschlossene $\rho(t)$-R\"ohre um $\statevec{p}(t)$ verhindert f\"ur sich allein noch keinen Randaustritt: f\"ur $p \equiv 0$, $e_0 = 1$, $d = L = 0$, $\Omega = [-1, 1]$ und $f(x) = 2\sqrt{\max(x - 1, 0)}$ ist $f$ auf $\Omega$ mit $L = 0$ Lipschitz-stetig, doch $x(t) = 1 + t^2$ verl\"asst $\Omega$ f\"ur $t > 0$; ein echtes Bootstrap-Argument ben\"otigt vielmehr einen strikt inneren Puffer $\overline{B}_{\rho(t)+\varepsilon}(\statevec{p}(t)) \subset \Omega$ mit $\varepsilon > 0$ bzw.\ lokale Eindeutigkeit plus Fortsetzung). Dann gilt f\"ur alle $t \in [0, T]$:
+Der Defekt misst, wie gut die berechnete Kurve $\statevec{p}$ die Bewegungsgleichung zu einem Zeitpunkt erf\"ullt. Vier Angaben \"ubersetzen ihn in eine Schranke f\"ur den Abstand zur L\"osung.
+\begin{enumerate}
+\item $\statevec{x}$ l\"ost $\dot{\statevec{x}}=\statevec{f}(t,\statevec{x})$ auf $[0,T]$. Die N\"aherung $\statevec{p}$ ist absolut stetig, etwa stetig und st\"uckweise $C^1$ auf einer endlichen Zerlegung. Daher kann man ihre Ableitung integrieren.
+\item Am Start gilt $\|\statevec{x}(0)-\statevec{p}(0)\|\le e_0$.
+\item Fast \"uberall gilt $\|\dot{\statevec{p}}-\statevec{f}(t,\statevec{p})\|\le d$. Knoten der Zeitzerlegung k\"onnen ausgenommen werden.
+\item Beide Kurven bleiben auf $[0,T]$ in einem gemeinsamen konvexen Gebiet $\Omega$. Dort ist $\statevec{f}(t,\cdot)$ gleichm\"a{\ss}ig Lipschitz-stetig mit Konstante $L\ge0$. Diese Voraussetzung bestimmt, wie stark sich eine St\"orung verst\"arken kann.
+\end{enumerate}
+Unter diesen Voraussetzungen gilt f\"ur $0\le t\le T$
 \begin{equation}
   \norm{\statevec{x}(t) - \statevec{p}(t)} \le \rho(t) :=
   \begin{cases}
@@ -373,12 +380,13 @@ Sei $\statevec{x}(t)$ eine L\"osung von $\tdot{\statevec{x}} = \statevec{f}(t, \
   \end{cases}
   \label{eq:appC_gronwall_bound}
 \end{equation}
+Warum verlangt der Satz ein gemeinsames Gebiet? Setze $p=0$, $\Omega=[-1,1]$ und $f(x)=2\sqrt{\max(x-1,0)}$. Innerhalb des Gebiets ist $f=0$. Die L\"osung $x(t)=1+t^2$ beginnt am Rand und verl\"asst ihn sofort. Wer die Gebietsinvarianz aus der Schranke selbst herleiten m\"ochte, braucht daher einen zus\"atzlichen Fortsetzungsnachweis, etwa \"uber einen strikt inneren Puffer.
 Bei Unstetigkeiten von $\statevec{p}$ an hybriden Reset-Zeiten $t_j$ mit stetiger exakter Bahn $\statevec{x}$ erh\"ohen Sprungh\"ohen $\Delta_j := \norm{\statevec{p}(t_j^+) - \statevec{p}(t_j^-)}$ die Schranke um den Term $\sum_{t_j \le t} \mathrm{e}^{L(t - t_j)}\Delta_j$; springen hingegen \emph{beide} Bahnen \"uber eine Reset-Abbildung $\statevec{R}$ (bzw.\ deren N\"aherung), m\"ussen zus\"atzlich der Lipschitz-Faktor der Reset-Abbildung und der Reset-Defekt je glattem Modusintervall einbezogen werden.
 \end{satzbox}
 
 \begin{proof}
 {\widowpenalty=10000\predisplaypenalty=10000
-Setze die absolut stetige Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$ fast \"uberall. Da $\statevec{p}$ stetig und st\"uckweise $C^1$-glatt (bzw.\ absolut stetig) ist, entfallen innere Sprungterme an den Knoten $t_j$, sodass der Hauptsatz der Differential- und Integralrechnung f\"ur absolut stetige Funktionen gilt: Integration von $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt (da die Verbindungsstrecke zwischen $\statevec{p}(s)$ und $\statevec{x}(s)$ nach \mbox{Konvexit\"at} in $\Omega$ liegt) mit Dreiecks- und Lipschitz-Ungleichung die Integralgleichung
+Setze die absolut stetige Fehlerfunktion $\statevec{e}(t) = \statevec{x}(t) - \statevec{p}(t)$ und den Defekt $\statevec{\delta}(t) = \statevec{f}(t, \statevec{p}(t)) - \tdot{\statevec{p}}(t)$ mit $\norm{\statevec{\delta}(t)} \le d$ fast \"uberall. Da $\statevec{p}$ stetig und st\"uckweise $C^1$-glatt (bzw.\ absolut stetig) ist, entfallen innere Sprungterme an den Knoten $t_j$, sodass der Hauptsatz der Differential- und Integralrechnung f\"ur absolut stetige Funktionen gilt: Integration von $\tdot{\statevec{e}}(s) = \statevec{f}(s, \statevec{x}(s)) - \statevec{f}(s, \statevec{p}(s)) + \statevec{\delta}(s)$ \"uber $[0, t]$ ergibt (da die Verbindungsstrecke zwischen $\statevec{p}(s)$ und $\statevec{x}(s)$ nach \mbox{Konvexit\"at} in $\Omega$ liegt) mit Dreiecks- und Lipschitz-Ungleichung die Integralungleichung
 \[
   \norm{\statevec{e}(t)} \le \norm{\statevec{e}(0)} + \int_0^t \bigl(L\norm{\statevec{e}(s)} + d\bigr)\dd s
   \le e_0 + d t + L\int_0^t \norm{\statevec{e}(s)}\dd s.
