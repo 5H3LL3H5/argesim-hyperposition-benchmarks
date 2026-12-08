@@ -133,7 +133,7 @@ Integriert man jedoch nur die Index-1-Gleichung $\tddot{g} = 0$, wachsen numeris
     \statevec{v}_{n+1} &= \statevec{v}_{n+1/2} + \frac{\hstep}{2}\mat{M}\inv\bigl(\statevec{F}(\statevec{q}_{n+1}) - \conjac(\statevec{q}_{n+1})\transpose\statevec{\mu}_n\bigr), \nonumber \\
     \conjac(\statevec{q}_{n+1})\,\statevec{v}_{n+1} &= \zero. \label{eq:II_4_rattle_gen_v}
   \end{align}
-  Hierbei bestimmt die erste (nichtlineare) Gleichung~\eqref{eq:II_4_rattle_gen_q} den Positions-Multiplikator $\statevec{\lambda}_n$, sodass $\statevec{q}_{n+1}$ auf $\convec = \zero$ landet; die zweite Gleichung~\eqref{eq:II_4_rattle_gen_v} ist linear in $\statevec{\mu}_n$ und projiziert den Geschwindigkeitsvektor exakt in den Tangentialraum bei $\statevec{q}_{n+1}$ ($\conjac\mat{M}\inv\conjac\transpose\statevec{\mu}_n = \dots$). Durch die symmetrische Halbschritt-Struktur $(\statevec{q}_n, \statevec{v}_n) \mapsto (\statevec{q}_{n+1}, \statevec{v}_{n+1})$ ist die Schrittabbildung auf dem Kotangentialb\"undel $T^*\mathcal{M}$ exakt \textbf{symplektisch}, \textbf{zeitreversibel} (Negation von $\hstep$ f\"uhrt auf $(\statevec{q}_n, \statevec{v}_n)$ zur\"uck) und global von \textbf{zweiter Ordnung} $\bigO(\hstep^2)$.
+  Hierbei bestimmt die erste (nichtlineare) Gleichung~\eqref{eq:II_4_rattle_gen_q} den Positions-Multiplikator $\statevec{\lambda}_n$, sodass $\statevec{q}_{n+1}$ auf $\convec = \zero$ landet; die zweite Gleichung~\eqref{eq:II_4_rattle_gen_v} ist linear in $\statevec{\mu}_n$ und projiziert den Geschwindigkeitsvektor exakt in den Tangentialraum bei $\statevec{q}_{n+1}$ ($\conjac\mat{M}\inv\conjac\transpose\statevec{\mu}_n = \dots$). Beim Schwerependel stammt die Kraft aus einem Potential. F\"ur eine konstante positiv definite Massenmatrix, regul\"are holonome Bindungen und auf dem lokalen Ast gel\"oste Zwangsgleichungen erh\"alt RATTLE die symplektische Form auf $T^*\mathcal M$. Die symmetrische Schrittfolge erkl\"art die Zeitumkehrbarkeit. Diese Eigenschaft allein liefert keinen Beweis f\"ur Symplektizit\"at. Bei $F(q_1,q_2)=(-q_2,q_1)$ ist etwa der Kraft-Jacobian schiefsymmetrisch, und der reversible Impulskick erh\"alt die symplektische Form nicht.
 
   F\"ur das ebene Pendel~\eqref{eq:II_4_pendel_index3} mit $\mat{M} = m\eye$, $\convec(\statevec{q}) = \frac{1}{2}(\statevec{q}\transpose\statevec{q} - \ell^2)$ und $\conjac(\statevec{q}) = \statevec{q}\transpose$ vereinfacht sich \glref{eq:II_4_rattle_gen_q} mit der Abk\"urzung $\statevec{a}_* = \statevec{q}_n + \hstep\statevec{v}_n + \frac{\hstep^2}{2}\statevec{a}_n$ und $\statevec{n} = \statevec{q}_n/\ell$ zu einer einzigen Quadratwurzel entlang $\statevec{n}$ (\texttt{rattle\_circle\_step}):
   \begin{align}
@@ -263,12 +263,13 @@ Gegeben sei das ebene Pendel ($\ell = 1\unit{m}$, $m = 1\unit{kg}$, $g = 9{,}81\
   \item F\"ur $k = 0, 1, \dots, K_{\max}$:
   \begin{enumerate}
     \item Werte $\res \leftarrow \statevec{F}(t_0, \statevec{x}_0, \tdot{\statevec{x}}, \statevec{z})$ aus. Falls $\normt{\res}{\infty} \le \varepsilon_{\mathrm{IC}}$: pr\"ufe $\det(\partial\statevec{F}/\partial\statevec{w}) \neq 0$ und gib $(t_0, \statevec{x}_0, \statevec{w})$ zur\"uck.
-    \item Berechne $\mat{J}_{\mathrm{aux}} \leftarrow \partial\statevec{F}/\partial\statevec{w}$ bei $(t_0, \statevec{x}_0, \statevec{w})$. Bei Singularit\"at: Abbruch (Faltstelle oder h\"oherer Index $> 1$ ohne Indexreduktion).
+    \item Berechne $\mat{J}_{\mathrm{aux}} \leftarrow \partial\statevec{F}/\partial\statevec{w}$ bei $(t_0, \statevec{x}_0, \statevec{w})$. Bei singul\"arem Start-Jacobian melde die betreffende Iteration und ihren Rest. F\"ur $g(z)=z^2-1$ ist beispielsweise $g'(0)=0$, obwohl $z=\pm1$ regul\"are L\"osungen sind.
     \item L\"ose $\mat{J}_{\mathrm{aux}}\,\Delta\statevec{w} = -\res$.
     \item \textbf{Ged\"ampfte Line Search:} Setze $\sigma \leftarrow 1$; f\"ur $m = 0, \dots, L_{\max}$: pr\"ufe $\statevec{w}_{\mathrm{cand}} = \statevec{w} + \sigma\,\Delta\statevec{w}$; falls $\normt{\statevec{F}(t_0, \statevec{x}_0, \statevec{w}_{\mathrm{cand}})}{\infty} < (1 - 10^{-4}\sigma)\normt{\res}{\infty}$: akzeptiere $\statevec{w} \leftarrow \statevec{w}_{\mathrm{cand}}$ und beende Line Search; sonst $\sigma \leftarrow \sigma/2$.
-    \item Falls keine D\"ampfung gen\"ugt: Abbruch (inkonsistente Vorgabe $\statevec{x}_0$).
+    \item Falls keine D\"ampfung gen\"ugt, melde fehlende Abnahme beim aktuellen Sch\"atzwert.
   \end{enumerate}
-  \item \textbf{Zeitschritt (BDF-$k$/IDAS):} Auf Gitter $t_{n+1} = t_n + \hstep$ bilde den Extrapolationspr\"adiktor $\statevec{x}^{(0)} = \statevec{x}^{\mathrm{pred}}$, $\statevec{z}^{(0)} = \statevec{z}^{\mathrm{pred}}$ und den BDF-Verlaufsterm $\statevec{\beta}_n = \sum_{j=1}^k (\alpha_j/\hstep)\statevec{x}_{n+1-j}$, sodass $\tdot{\statevec{x}} = \alpha\statevec{x} + \statevec{\beta}_n$ ($\alpha = \alpha_0/\hstep$). L\"ose $\statevec{F}(t_{n+1}, \statevec{x}, \alpha\statevec{x}+\statevec{\beta}_n, \statevec{z}) = \zero$ mittels vereinfachter Newton-Iteration~\eqref{eq:II_4_dae_newton_mat} ($\statevec{F}_{\statevec{y}} + \alpha\statevec{F}_{\tdot{\statevec{y}}}$) und pr\"ufe den mit $(\atol, \rtol)$ gewichteten RMS-Schrittfehler gegen~$1$.
+  \item Ist das Iterationsbudget ersch\"opft, pr\"ufe das letzte Residuum und die Regularit\"at erneut. Liefert die Initialisierung kein konsistentes Tupel, endet der Aufruf hier.
+  \item \textbf{Separate Zeitintegration nach erfolgreicher Initialisierung (BDF-$k$/IDAS):} Auf Gitter $t_{n+1} = t_n + \hstep$ bilde den Extrapolationspr\"adiktor $\statevec{x}^{(0)} = \statevec{x}^{\mathrm{pred}}$, $\statevec{z}^{(0)} = \statevec{z}^{\mathrm{pred}}$ und den BDF-Verlaufsterm $\statevec{\beta}_n = \sum_{j=1}^k (\alpha_j/\hstep)\statevec{x}_{n+1-j}$, sodass $\tdot{\statevec{x}} = \alpha\statevec{x} + \statevec{\beta}_n$ ($\alpha = \alpha_0/\hstep$). L\"ose $\statevec{F}(t_{n+1}, \statevec{x}, \alpha\statevec{x}+\statevec{\beta}_n, \statevec{z}) = \zero$ mittels vereinfachter Newton-Iteration~\eqref{eq:II_4_dae_newton_mat} ($\statevec{F}_{\statevec{y}} + \alpha\statevec{F}_{\tdot{\statevec{y}}}$) und pr\"ufe den mit $(\atol, \rtol)$ gewichteten RMS-Schrittfehler gegen~$1$.
 \end{enumerate}
 \end{algorithmus}
 
@@ -299,7 +300,7 @@ def verify_rattle_and_init() -> None:
     a0 = (-lam0 * q0[0], -g - lam0 * q0[1])
     assert abs(q0[0] * a0[0] + q0[1] * a0[1] + v0[0] ** 2 + v0[1] ** 2) < 1e-14
 
-    # 2. Long-horizon RATTLE pendulum constraint & energy preservation
+    # 2. Long-horizon check of the pendulum constraint
     res = solve_rattle_pendulum(
         initial_position=(1.0, 0.0),
         initial_velocity=(0.0, 0.0),

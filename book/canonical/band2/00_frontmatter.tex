@@ -14,7 +14,7 @@ Schon ein vermeintlich harmloser Fehler in der Softwarearchitektur zerst\"ort h\
 \begin{itemize}
   \item Ver\"andert die rechte Seite $\statevec{f}(t,\statevec{y})$ w\"ahrend eines sp\"ater verworfenen Adaptionsschritts einen versteckten Z\"ahler oder Cache, verf\"alscht sie schon beim harmonischen Oszillator (\texttt{rk45}) den Endzustand um fast eine volle Einheit (\kapref{ch:II_1}, \abbref{fig:II_01}).
   \item Reicht eine Wurzelklammer bei gro{\ss}en Simulationszeiten $t = 10^8\unit{s}$ bis an die Maschinengenauigkeit heran, h\"angt eine naive Nullstellensuche in einer Endlosschleife, sofern keine explizite ULP-Grenze greift (\kapref{ch:II_5}).
-  \item Verarbeitet ein ereignisdiskreter Scheduler zwei gleichzeitige Ausgaben bei $t = 0{,}25\unit{s}$ sequentiell statt in superdichter Zeit, entsteht ein k\"unstlicher Steigungsfehler von $\pm 1/4$, der von der willk\"urlichen Registrierungsreihenfolge abh\"angt (\kapref{ch:II_6}).
+  \item Verschiebt ein Scheduler die zweite von zwei gleichzeitigen Ausgaben um ein positives Zeitintervall, integriert das Modell in diesem Intervall einen Zwischenwert. Zwei nacheinander ausgef\"uhrte Callbacks bei unver\"anderter Makrozeit erzeugen diesen Fehler nicht (\kapref{ch:II_6}).
 \end{itemize}
 
 Band~II dieses Lehrwerks macht diese unsichtbare Schicht zwischen Mathematik und Hochleistungsrechnen systematisch sichtbar: von zustandslosen Funktionsvertr\"agen und eingebetteten Schrittschleifen \"uber implizite Newton-Krylov-Verfahren, DAE-Projektionen, Ereignis- und DEVS-Kerne bis zu Quantized-State-Systemen (QSS), Ereigniskalendern, paralleler ereignisdiskreter Simulation (PDES), Lattice-Boltzmann-Str\"omungsl\"osern (D2Q9) und speicher- sowie parallelisierungsgerechtem Performance Engineering.
