@@ -581,7 +581,26 @@ class TextbookTests(unittest.TestCase):
         ch27_txt = (
             book.CANONICAL / "band3" / "ch27_stroemung_kavitaet_cp2.tex"
         ).read_text(encoding="ascii")
-        self.assertIn("firstnumber=26", ch27_txt)
+        # v12 replaced the two continued Python listings (formerly guarded by
+        # ``firstnumber=26``) with mathematical algorithm blocks.  Guard the
+        # intended structure: all three labelled algorithms exist, appear in
+        # teaching order, no stale listing fragment survives, and the LBM
+        # block still states the essential D2Q9 bounce-back contract.
+        ch27_alg_labels = (
+            r"\label{alg:III_5_d2q9_hermite}",
+            r"\label{alg:III_5_blend_pseudocode}",
+            r"\label{alg:III_5_lbm_pseudocode}",
+        )
+        ch27_positions = [ch27_txt.find(label) for label in ch27_alg_labels]
+        self.assertNotIn(-1, ch27_positions)
+        self.assertEqual(ch27_positions, sorted(ch27_positions))
+        self.assertNotIn(r"\begin{lstlisting}", ch27_txt)
+        self.assertNotIn("firstnumber=", ch27_txt)
+        ch27_lbm = ch27_txt[ch27_positions[2]:]
+        ch27_lbm = ch27_lbm[: ch27_lbm.find(r"\end{algorithmus}")]
+        self.assertIn(r"c_{\bar i}=-c_i", ch27_lbm)
+        self.assertIn(r"u_w=(U_0,0)", ch27_lbm)
+        self.assertIn("Zielpuffer", ch27_lbm)
         ch30_txt = (
             book.CANONICAL / "band3" / "ch30_neural_operators.tex"
         ).read_text(encoding="ascii")
