@@ -373,7 +373,7 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
 \label{sec:I_2_software}
 
 \begin{laborbox}[Rechenlabor zu Kapitel~I.2]
-Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/\allowbreak core\_\allowbreak bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak rc\_\allowbreak kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Lithium-Cluster-Dynamik (C01) liegt in \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/\allowbreak physik\_\allowbreak residual/}.
+Die ausf\"uhrbare Umsetzung der RC-Vertragspr\"ufung (\texttt{rhs} vs.\ \texttt{res}) finden Sie in \texttt{labs/\allowbreak core\_\allowbreak bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak rc\_\allowbreak kreis.py}. Das vollst\"andige Benchmark-Modell f\"ur die Defektkinetik in Lithiumfluorid (C01) liegt in \texttt{argesim\_\allowbreak benchmarks/\allowbreak models/\allowbreak c01\_\allowbreak lithium\_\allowbreak cluster.py}, und die Pr\"ufung diskreter Bilanzresiduen vertieft das Labor \texttt{labs/\allowbreak physik\_\allowbreak residual/}.
 \end{laborbox}
 
 Das folgende eigenst\"andige Python-Skript b\"undelt die zustandslosen Modellfunktionen f\"ur LB-01 (Feder-Masse-D\"ampfer), LB-02 (RC-Kreis in ODE- und DAE-Residualform) sowie LB-03 (ARGESIM-C01) und pr\"uft unmittelbar die Erhaltungss\"atze sowie den analytischen station\"aren Punkt.
@@ -525,7 +525,7 @@ Jedes dynamische Modell entsteht aus zwei sauber getrennten Bausteinen: einer un
 \begin{enumerate}
   \item Warum verschwindet der Term $kqv$ beim Ableiten der Gesamtenergie des Feder-Masse-Systems? Was bedeutet das physikalisch?
   \item Weshalb darf sich die Kondensatorspannung $u$ bei einem pl\"otzlichen Sprung der Quellspannung $\Usrc$ nicht sprunghaft \"andern, w\"ahrend der Strom $i$ sehr wohl springt?
-  \item Wie l\"asst sich an der dreidimensionalen Lithium-Cluster-Gleichung \glref{eq:I_2_c01} eine einzige lineare Erhaltungspr\"ufung formulieren?
+  \item Wie l\"asst sich an der dreidimensionalen Gleichung der Defektkinetik \glref{eq:I_2_c01} eine einzige lineare Erhaltungspr\"ufung formulieren?
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
@@ -570,7 +570,7 @@ Zwei thermisch isolierte K\"orper mit W\"armekapazit\"aten $C_1 = 2{,}0\unit{J/K
 \needspace{8\baselineskip}
 \begin{aufgabe}[Forschung]{St\"ochiometrie und Parametervariationen beim \mbox{C01-Benchmark}}
 \label{ex:I_2_4}
-Betrachten Sie das Lithium-Cluster-Modell \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
+Betrachten Sie das Modell der Defektzentren \glref{eq:I_2_c01} mit den Standardparametern aus \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{models}/\allowbreak\mbox{c01\_lithium\_cluster.py}} ($\gamma_r = 0{,}1\unit{s^{-1}}$, $\gamma_m = 1{,}0\unit{s^{-1}}$, $k_r = 1{,}0$, $k_f = 0{,}1$, $P = 10^4$).
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie den station\"aren Zustand $(r^\ast, m^\ast, f^\ast)$ als geschlossene Funktion der Verlustrate $\gamma_f \in \{10^2, 10^3, 10^4\}$ (station\"are Diagnose f\"ur konstante Bestrahlung $P = 10^4$, entsprechend C01-Aufgabe~C im Raster von Aufgabe~B; Aufgabe~B integriert das Abklingen bei $P = 0$).
   \item Welche Potenzgesetz-Abh\"angigkeit von $\gamma_f$ weisen jeweils $f^\ast$, $m^\ast$ und $r^\ast$ auf? Was bedeutet eine Verzehnfachung von $\gamma_f$ f\"ur die station\"are Clusterdichte $r^\ast$?

@@ -70,7 +70,7 @@ Der additive Anteil $\atol_j > 0$ verhindert Division durch null oder k\"unstlic
     \toprule
     Benchmark & Referenztyp & Zielgr\"o{\ss}en $Q_j^\ast$ & $\rtol$ & Fenster & $\atol$ \\
     \midrule
-    C01 Lithium & Analytisch/DOP853 & Konzentrationen $r, m, f$ & $10^{-3}$--$10^{-2}$ & --- & $10^{-4}$ \\
+    C01 LiF-Defekte & Analytisch/DOP853 & Konzentrationen $r, m, f$ & $10^{-3}$--$10^{-2}$ & --- & $10^{-4}$ \\
     C03 Verst\"arker & Exakte Matrixexp. & Schaltzeitpunkte & --- & Fenster: $0{,}1\,\mu\text{s}$ & $10^{-7}\,\text{s}$ \\
     C05 Hysterese & Analytisch/Radau & Umschaltzeiten $t_1, t_2, t_3$ & $10^{-3}$ & --- & $10^{-4}\,\text{s}$ \\
     C07 Stiftpendel & DOP853/RATTLE & $\phi(t_{\text{end}})$, Schaltzeiten & $10^{-3}$ & --- & $10^{-3}$ \\
@@ -187,7 +187,7 @@ Dieser konvexe Ausdruck wird genau dort minimal, wo beide Zweige gleich gro{\ss}
   S(A) = \max_{j=1,\dots,m} \frac{U_j - L_j}{2\,b_j} \le 1
   \label{eq:III_1_interval_stop}
 \end{equation}
-erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Codes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.\,B.\ bei C01 mit ausschlie{\ss}lich freien Monomermessungen $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
+erf\"ullt ist. Liefern zwei Szenarien auf s\"amtlichen erlaubten Kan\"alen identische Codes, unterscheiden sich aber in der Ereigniskategorie oder um $\abs{Q_j(\theta_1) - Q_j(\theta_2)} > 2\,b_j$, bilden sie ein \emph{unentscheidbares Paar} (z.\,B.\ bei C01 mit ausschlie{\ss}lich Messungen der Einzelzentren $f$: zwei Verl\"aufe mit Dimerwerten $3{,}370$ und $3{,}579$ bei doppeltem Budget $2 b_j = 0{,}16$; eine Ablesung von $m$ bei $t = 3\,\text{s}$ l\"ost alle 15 F\"alle).
 
 \paragraph{3. Dynamische Programmierung, dualer Zeuge und Aktionsnetz.}
 F\"ur zeitlich geordnete Kan\"ale $k \le i \le K_{\max}$ bestimmt die dynamische Programmierung die kleinste im Worst Case garantierte Restzahl an Ablesungen (Nullkosten erfordern einheitliche Ereigniskategorie auf~$A$ sowie \glref{eq:III_1_interval_stop}):

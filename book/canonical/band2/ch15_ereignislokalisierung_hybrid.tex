@@ -221,7 +221,7 @@ Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$.
   \]
   Der Punkt liegt zwischen $b = 1{,}5$ und $g_{\mathrm{guard}} = 1{,}5 + 0{,}75(0{,}2 - 1{,}5) = 0{,}525$ und verk\"urzt den Schritt deutlich; er wird akzeptiert! Neues Bracket: $a = 1{,}5$, $b = 1{,}100759$, $c = 1{,}5$.
   \item \emph{Iteration 2 (Sekante):} $s_2 = 1{,}208272$ mit $g(s_2) = +4{,}6353\cdot 10^{-3}$ (Abstand zu $t_*$ nur noch $4{,}95\cdot 10^{-3}\unit{s}$). Nun sind alle drei St\"utzstellen $a = 1{,}5$, $b = 1{,}208272$, $c = 1{,}100759$ verschieden!
-  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Nach f\"unf Auswertungen sinkt der Restfehler auf $3{,}49\cdot 10^{-5}\unit{s}$ . Bei einer Anfangsbreite von $1{,}3\unit{s}$ gen\"ugen $15$ Halbierungen, um den Fehler des Klammermittelpunkts unter dasselbe Ziel zu bringen.
+  \item \emph{Iteration 3 (Inverse Quadratische Interpolation):} Mit skalierten Werten $(u, v, w)$ liefert die Parabelformel~\eqref{eq:II_5_iqi} sofort $s_3 = 1{,}213260$ mit $g(s_3) = -3{,}2685\cdot 10^{-5}$ (Abstand zu $t_*$ nur $3{,}49\cdot 10^{-5}\unit{s}$). Die beiden Startwerte und diese drei Versuche kosten zusammen f\"unf Funktionsauswertungen. Bei Bisektion betr\"agt der garantierte Fehler des Klammermittelpunkts nach $k$ Halbierungen h\"ochstens $1{,}3\unit{s}/2^{k+1}$. F\"ur dasselbe Fehlerziel gen\"ugen $k=15$ neue Auswertungen zuz\"uglich der beiden Startwerte.
 \end{itemize}
 
 \medskip\noindent

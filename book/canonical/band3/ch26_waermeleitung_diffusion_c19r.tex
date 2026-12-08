@@ -9,8 +9,8 @@
 \noindent\textbf{Erst verstehen.} Ein Tropfen Farbstoff breitet sich im Wasser aus und wird zugleich von der Str\"omung mitgetragen. Die Konzentration kann kleiner werden, aber nicht negativ. Wenn eine Simulation negative Konzentrationen liefert, stimmt etwas mit ihrer numerischen Darstellung nicht. Wir pr\"ufen, welche Gitter und Verfahren diese einfache physikalische Forderung erf\"ullen.
 
 \phantomsection\label{sec:III_4_leitfrage}
-\begin{leitfrage}[Warum liefert Standard-RK4 auf C19R $-12\,535\,\text{mg/m}^3$, und warum weicht das Zellmittel vom Punktwert ab?]
-Im Grundwasserbenchmark~C19R str\"omt ein Schadstoff aus einer punktf\"ormigen Injektion advektiv und dispersiv durch einen por\"osen Aquifer. Obwohl die kontinuierliche Gleichung strikt nichtnegativ bleibt und die Green-Quadratur am Beobachtungspunkt $(5\,\text{m},\, 0\,\text{m})$ nach zehn Tagen rund $45\,021{,}6231\,\text{mg/m}^3$ ergibt, erzeugt ungesch\"utzte zentrale Differenzierung oszillatorische Vorzeichenwechsel, f\"uhrt klassisches~RK4 ohne Positivit\"atsgarantie zu massiven Unterschwingern und trennt die Verankerung des Gitters (\emph{fixed centers} gegen \emph{fixed faces}) konvergente von scheinbar springenden Fehlerkurven. Wie beherrscht man Advektion, Dispersion und Punktquellen sauber?
+\begin{leitfrage}[Wie bleibt eine Konzentration positiv, und was unterscheidet den Messwert am Sensor vom Mittelwert seiner Gitterzelle?]
+Im Grundwasserbenchmark~C19R str\"omt ein Schadstoff aus einer punktf\"ormigen Injektion advektiv und dispersiv durch einen por\"osen Aquifer. Obwohl die kontinuierliche Gleichung strikt nichtnegativ bleibt und die Green-Quadratur am Beobachtungspunkt $(5\,\text{m},\, 0\,\text{m})$ nach zehn Tagen rund $45\,021{,}6231\,\text{mg/m}^3$ ergibt, erzeugt ungesch\"utzte zentrale Differenzierung oszillatorische Vorzeichenwechsel, kann ein zu gro{\ss}er Zeitschritt negative Konzentrationen erzeugen und trennt die Verankerung des Gitters (\emph{fixed centers} gegen \emph{fixed faces}) konvergente von scheinbar springenden Fehlerkurven. Wie beherrscht man Advektion, Dispersion und Punktquellen sauber?
 \end{leitfrage}
 
 Dieses Kapitel verbindet die lineare W\"armeleitung und gekoppelte Zweigebiet-Diffusion mit der vollst\"andigen Fallstudie des ARGESIM-Grundwassertransports~C19R \cite{argesim_benchmarks}. Neben dem Vergleich zwischen analytischem Green-Kern und Linienmethode stehen die Zell-P\'eclet-Schranke, Total-Variation-Diminishing~(TVD)-Flussbegrenzung, Gitterkonvergenz und das Peaceman-Bohrlochmodell \cite{peaceman1978well} im Mittelpunkt.
@@ -91,7 +91,9 @@ Da $\psi(r_i)/r_i \le 2$ und $\psi(r_{i-1}) \ge 0$ gelten, liegt der effektive A
   h \left( \frac{2 v_x}{\dx} + \frac{2 D_x}{\dx^2} + \frac{2 D_y}{\dy^2} + \lambda_{\max} \right) \le 1.
   \label{eq:III_4_positivity}
 \end{equation}
-Demgegen\"uber besitzt das klassische vierstufige Runge-Kutta-Verfahren (\texttt{rk4}) zwar nichtnegative urspr\"ungliche Butcher-Eintr\"age $\mat{A}, \statevec{b} \ge 0$ ($1/2, 1/6, 1/3$), doch f\"ur die transformierte Shu--Osher-Matrix gilt $(\mat{A}(\eye + r\mat{A})\inv)_{3,1} = -r/4 < 0$ f\"ur jedes $r > 0$ (da $A_{3,1} = 0$, $(\mat{A}^2)_{3,1} = 1/4$ und h\"ohere Potenzen dort verschwinden), sodass der Stufen-Radius absoluter Monotonie null betr\"agt (\texttt{rk4} ist nicht Strong-Stability-Preserving, SSP): In C19R erzeugt \texttt{rk4} bei zu grobem Schritt ohne SSP-Struktur einen massiven negativen Ausrei{\ss}er von $-12\,535\,\text{mg/m}^3$.
+Demgegen\"uber besitzt das klassische vierstufige Runge-Kutta-Verfahren (\texttt{rk4}) zwar nichtnegative urspr\"ungliche Butcher-Eintr\"age $\mat{A}, \statevec{b} \ge 0$ ($1/2, 1/6, 1/3$), doch f\"ur die transformierte Shu--Osher-Matrix gilt $(\mat{A}(\eye + r\mat{A})\inv)_{3,1} = -r/4 < 0$ f\"ur jedes $r > 0$ (da $A_{3,1} = 0$, $(\mat{A}^2)_{3,1} = 1/4$ und h\"ohere Potenzen dort verschwinden), sodass der Stufen-Radius absoluter Monotonie null betr\"agt (\texttt{rk4} ist nicht Strong-Stability-Preserving, SSP).
+
+Ein kleines Transportbeispiel macht die Schrittweitenfrage nachrechenbar. F\"unf Zellen bilden einen Ring. Der Operator $S$ verschiebt die Zellwerte um eine Position in Str\"omungsrichtung. Beim Upwind-Verfahren lautet die rechte Seite $(v/\dx)(S-I)c$. Zu Beginn steckt die gesamte Konzentration in Zelle~0. Ein RK4-Schritt wendet das Polynom $R(z)=1+z+z^2/2+z^3/6+z^4/24$ auf $z=\nu(S-I)$ mit $\nu=vh/\dx$ an. In Zelle~3 kommt nur der Koeffizient von $S^3$ an. Er betr\"agt $\nu^3/6-4\nu^4/24=\nu^3(1-\nu)/6$. Bei $\nu=2$ ergibt sich $-4/3$ der Anfangskonzentration. Dieser bewusst grobe Schritt erkl\"art am kleinen Modell, wie ein negativer Zellwert entstehen kann. Die Sensorwerte des folgenden C19R-Versuchs lassen sich dagegen unmittelbar in den archivierten Feldern pr\"ufen.
 
 \subsection{Quellskalierung, Zellverankerung und Peaceman-Bohrlochformel}
 \label{subsec:III_4_grid_peaceman}
@@ -306,7 +308,7 @@ F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t =
 \begin{fehlerquelle}[Typische Fehlerquellen bei Advektion-Dispersion und Punktquellen]
 \begin{enumerate}
   \item \textbf{Zentrale Advektion oberhalb $\Pe_h = 2$}: Unphysikalische Unterschwinger propagieren stromaufw\"arts und verf\"alschen selbst lineare Probleme.
-  \item \textbf{RK4 ohne SSP-Positivit\"at}: Trotz kleiner globaler Fehlerordnung verletzt \texttt{rk4} bei nichtlinearen Limitern oder Punktquellen die Positivit\"at bis $-12\,535\,\text{mg/m}^3$.
+  \item \textbf{RK4 ohne SSP-Positivit\"at}: Die Ordnung vier beschreibt die Genauigkeit f\"ur kleine Schritte. Bei zu gro{\ss}er Schrittweite kann RK4 einen negativen Zellwert erzeugen, wie die Rechnung am F\"unfzellenring zeigt.
   \item \textbf{Falsche Verankerung bei geraden Zellzahlen}: Wechsel zwischen \emph{fixed centers} und \emph{fixed faces} verschiebt die Punktquelle zwischen Zellmitte und -kante und verdeckt die wahre Konvergenzordnung.
   \item \textbf{Punkt- und Zellmessung.} Vergleichen Sie ein Zellmittel mit dem Integral der Referenz \"uber dieselbe Zelle. Am idealen Sensorpunkt vergleichen Sie zwei Punktwerte.
 \end{enumerate}
