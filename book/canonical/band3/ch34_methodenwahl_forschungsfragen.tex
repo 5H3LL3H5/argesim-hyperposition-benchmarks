@@ -68,8 +68,8 @@ Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schne
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_12_method_selection_map.pdf}
-  \caption{Systematische Methodenwahl-Landkarte \"uber Band~I--III. \textbf{A:} Klassische Simulationsverfahren nach Steifigkeit/Bindungen ($\kappa$, DAE-Index) vs.\ Kopplungsdichte und Ereignisstruktur. \textbf{B:} Modellreduktion, SciML und Regelung nach Anfragebudget ($\breakeven$) vs.\ OOD-Risiko und harten Sicherheitsanforderungen.}
+  \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_12_method_selection_map.pdf}
+  \caption{Die Methodenwahl beginnt mit Modellstruktur, Daten und zul\"assigem Fehler. Wer harte Grenzen einhalten muss, pr\"uft zus\"atzlich den Eingangsmonitor, ein Fehlerkriterium und den sicheren R\"uckfall. Eine heuristische Mischung und ein konformes Band k\"onnen f\"ur sich allein keine Grenze in jedem Einzelfall garantieren.}
   \label{fig:III_12}
 \end{figure}
 
@@ -187,7 +187,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
     \addlinespace[3pt]
     LB-02 & Elektr.\ Schwingkreis & RC-DAE, Dioden-Schaltgesetz & Steife \texttt{ESDIRK}/\texttt{BDF}, \texttt{LIQSS}, Ereignisklammer & C03/C21-Faltengrenzen, \texttt{Radau}/\texttt{IDAS} (\kapref{ch:III_2}, \kapref{ch:III_3}) \\
     \addlinespace[3pt]
-    LB-03 & Chem.\ Reaktionen (C01) & Steifigkeit, Atombilanz & Implizite L\"oser, modifiziertes Newton, \texttt{LIQSS-BDF} & Steife Zeitskalentrennung, C15 Taylor-Hybrid-Schranke (\kapref{ch:III_2}, \kapref{ch:III_9}) \\
+    LB-03 & LiF-Defekte (C01) & Steifigkeit, Defektbilanz & Implizite L\"oser, modifiziertes Newton, \texttt{LIQSS-BDF} & Steife Zeitskalentrennung, C15 Taylor-Hybrid-Schranke (\kapref{ch:III_2}, \kapref{ch:III_9}) \\
     \addlinespace[3pt]
     LB-04 & Stiftpendel (C07) & DAE Index 3, RATTLE, Saltation & Projektion, \texttt{brentq}-ULP-Schutz, Moduswechsel & C07 8-F\"alle-Matrix (\texttt{cqss1}, \texttt{rk45}), Mittelpunkts-FNO-Hybrid (\kapref{ch:III_3}, \kapref{ch:III_9}) \\
     \addlinespace[3pt]
@@ -212,11 +212,17 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 \section[Methodengrenzen und offene Forschungsfragen]{Grenzen gegenw\"artiger Methoden und offene Forschungsfragen}
 \label{sec:III_12_offene_fragen}
 % =============================================================================
+\subsection*{Hilft eine feinere Rechnung oder eine weitere Messung?}
+Ein Sensor in der Mitte eines an beiden Enden gek\"uhlten Stabs misst f\"ur die Mode $\sin(2\pi x/L)$ zu jeder Zeit null. Anfangsprofile, die sich nur in dieser Mode unterscheiden, liefern also dieselbe Messreihe. Eine kleinere Zeitschrittweite macht die Rechnung genauer, l\"asst die fehlende Information aber nicht entstehen. Ein zweiter Sensor bei $L/4$ reagiert auf die Mode mit dem Faktor eins. Dort l\"asst sich durch eine Messung entscheiden, welches Profil vorlag.
+
+Bei der Str\"omung um einen Zylinder muss man die gesuchte Gr\"o{\ss}e ebenso fr\"uh festlegen. Druck an einer Sonde, integrierter Auftrieb und das vollst\"andige Geschwindigkeitsfeld sind drei verschiedene Aufgaben. Zwei Modelle k\"onnen am Sensor \"ubereinstimmen und dennoch verschiedene Wandkr\"afte liefern. F\"ur einen Methodenvergleich legt man deshalb Geometrie, Randwerte, Auswertezeit und Kraftdefinition fest. Der klassische Referenzlauf erh\"alt zun\"achst eine Raum- und Zeitverfeinerung. Erst dann zeigt der Vergleich mit denselben Eingangsf\"allen, welchen Fehler eine schnelle Feldvorhersage zus\"atzlich einf\"uhrt.
+
+An einer Gittergrenze einer D2Q9-Rechnung l\"asst sich eine kleinere Frage algebraisch pr\"ufen. Die einlaufenden Richtungen $(1,0)$, $(1,1)$, $(1,-1)$ werden um $(-2a,a,a)$ ge\"andert. Die Summe ist null. Auch beide Impulskomponenten \"andern sich um null. Trotzdem \"andert sich das zweite Moment in Querrichtung um $2a$. Gleiche Dichte und gleicher Impuls legen also noch nicht alle Populationen fest. Vor einem Einsatz muss man die Nichtnegativit\"at, die Stelle im Kollisions- und Streamingablauf und die Wirkung \"uber mehrere Schritte pr\"ufen. Diese Rechnung ist ein Schnittstellentest. Eine Genauigkeitsaussage \"uber den Zylinder erfordert den Feld- und Kraftvergleich.
 
 Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlschl\"age noch dokumentierte Blocker:
 \begin{enumerate}[itemsep=1pt,topsep=1pt,parsep=0pt]
   \item \textbf{Hochindex-DAEs und QSS/PDES-Kopplung:} W\"ahrend explizite und implizite QSS-Verfahren bei d\"unn gekoppelten ODEs (C09, C11, C12) brillieren, existieren f\"ur allgemeine hybride Index-2/3-DAEs (z.\,B.\ mechanische Kontakte mit simultaner Reibung \cite{halm2024impacts} oder FMI-3.0-Uhren \cite{vanommeslaeghe2025fmi}) bislang keine allgemein bewiesenen quantisierten Ereignisgarantien.
-  \item \textbf{Langzeit- und OOD-Garantien f\"ur Neural Operators:} Trotz formaler universeller Approximationss\"atze auf Funktionenr\"aumen~\cite{kovachki2023neuralop,berner2026funcspace} zeigen unsere Experimente ($19{,}67\times$ Rollout-Blowup, $160\,\%+$ OOD-Fehler, Verlust der Konformabdeckung von $99{,}51\,\%$ auf $85{,}44\,\%$), dass a-posteriori-Fehlerschranken ohne Austauschbarkeitsannahme~\cite{qiu2026residual,shikhman2026ood} f\"ur nichtlineare Zeit-PDEs offen bleiben.
+  \item \textbf{Wie zuverl\"assig ist eine lange Vorhersage?} Bei einer kontraktiven Abbildung l\"asst sich ein bekannter Schrittfehler als geometrische Reihe aufsummieren. Interessant bleibt, ob sich f\"ur die hier untersuchten nichtlinearen, gegebenenfalls turbulenten Operatorfamilien aus wenigen messbaren Gr\"o{\ss}en eine hinreichend scharfe, bezahlbare Langzeitschranke gewinnen l\"asst. Daf\"ur sind Norm, Zeithorizont und zul\"assige Eingaben festzulegen.
   \needspace{4\baselineskip}
   \item \textbf{R\"aumlich variable Materialgesetze in hybriden Operatoren:} Wie in \kapref{ch:III_8} gezeigt, zerf\"allt die Entkopplung von \texttt{ModalPhysicsOperator}, sobald Koeffizienten wie $d_u(x,y)$ ortsabh\"angig sind; ob gelernte duale Zeugen (\kapref{ch:III_9}) dort die Kosten klassischer Mehrgitterl\"oser dauerhaft unterbieten, ist eine offene Frage.
   \item \textbf{Automatische Lookahead-Bestimmung in PDES und Mixed-Precision-Hardware:} Wie Dravins u.\,a.~\cite{dravins2026mixed} belegen, h\"angen Laufzeit-Pareto-Fronten empfindlich von Speicherbandbreite, Cache-Hierarchie und Rechengenauigkeit der Zielplattform ab; zudem ist auf 2-Kern-/4-SMT-Systemen der Overhead feink\"orniger QSS-Migration rasch dominant.

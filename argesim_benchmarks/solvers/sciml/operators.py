@@ -1013,8 +1013,8 @@ if TORCH_AVAILABLE:
         """Physics base and learned residual with optional heuristic OOD fallback.
 
         The input score and finite-output check do not bound solution error.
-        Invalid inputs are rejected. Invalid model output without a configured
-        fallback raises an error; no deterministic error certificate is implied.
+        Invalid inputs are rejected. Without a fallback, a nonfinite model
+        output raises an error. A finite output still needs an accuracy check.
         """
 
         def __init__(

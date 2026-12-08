@@ -143,15 +143,15 @@ Bausteine, danach getrennte mathematische Konstruktionen.
   \end{align}
   Das Mischgesetz setzt ein gew\"ahltes $0<\tau_1<\tau_2$,
   finite Eingaben und eine vorhandene R\"uckfallfunktion voraus.
-  Der Code berechnet Basis und Korrektur immer zuerst; er wertet
-  den R\"uckfall nur f\"ur betroffene Batch-Eintr\"age aus.
-  Ohne Kalibrierung hat eine finite Ausgabe Gewicht eins.
-  Ohne R\"uckfallfunktion wird die rohe Ausgabe unver\"andert
-  zur\"uckgegeben, auch wenn sie nicht finit ist. Es gibt keine
-  allgemeine Finitheitspr\"ufung der Eingabe, der Gewichte oder
-  der R\"uckfallausgabe. Hohe Moden allein entlang der vorletzten
-  Achse kann der Indikator \"ubersehen. Er misst die Abweichung
-  zweier Eingangsmerkmale, nicht den L\"osungsfehler.
+  Zuerst pr\"uft die Klasse die Eingabe auf Endlichkeit und ermittelt den Score. Ist Score oder Gewicht ung\"ultig, wird das Gewicht null. Bei konfiguriertem R\"uckfall \"uberspringt ein hart abgeschaltetes Feld den Aufruf von Basis und Netz. Bei aktiven Feldern kontrolliert die Klasse die Vorhersage und zieht f\"ur ung\"ultige Zeilen den R\"uckfall heran.
+  Eine ung\"ultige R\"uckfallausgabe beendet den Aufruf mit Fehler. Ohne R\"uckfallfunktion liefert der Code eine finite rohe Vorhersage bei g\"ultigem Gewicht oder eine Fehlerdiagnose.
+  Warum kann der Indikator eine Abweichung \"ubersehen? Nach der zweidimensionalen reellen FFT summiert er das obere Indexband nur auf der letzten Frequenzachse. Ein Feld, das ausschlie{\ss}lich quer zu dieser Achse schnell oszilliert, kann geringe Bandenergie anzeigen.
+
+
+
+
+
+
 \end{enumerate}
 
 \paragraph{Nebenbedingungsprojektion und duale Fehlerzertifikate.}
@@ -176,7 +176,7 @@ Residuenwert ohne Stabilit\"atsbeleg und ein konformes Band sind
 jeweils f\"ur sich kein deterministisches Einzelfallzertifikat.
 
 % =============================================================================
-\section{Geometrische Intuition: Rollout-Explosion, UQ und Hybrid-Schutz}
+\section{Wie ver\"andern hohe Frequenzen, gro{\ss}e Amplituden und wiederholte Schritte den Fehler?}
 \label{sec:III_9_geometrie}
 % =============================================================================
 
@@ -184,12 +184,12 @@ jeweils f\"ur sich kein deterministisches Einzelfallzertifikat.
 
 \abbref{fig:III_09} zeigt alle vier Risikoebenen auf einen Blick: In Teilbild~A klettern die ungesicherten Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{CoDANO2d}) beim Wechsel auf h\"ohere ungesehene Moden $(3,2),(2,3),(4,1)$ im Mittel auf relative $L_2$-Fehler von $171\,\%$ bis $254\,\%$ (einzelne Seeds $160\,\%$--$270\,\%$), und der feste Unterraum \texttt{ModalPhysicsOperator} f\"allt genau auf die nach \glref{eq:III_9_subspace_bound} erwarteten $100{,}0\,\%$. Einzig das klassische DST-Strang ($6{,}31\,\%$) und der heuristische \texttt{HybridCorrectedSolver} ($3{,}87$--$4{,}26\,\%$, nach In-Distribution $0{,}41$--$0{,}80\,\%$) bleiben in diesem Test unter $7\,\%$ relativem Fehler.
 
-In Teilbild~B erreicht \texttt{UQNO2d} auf dem disjunkten Testsplit (\texttt{train=75}, \texttt{select\_\allowbreak val=19}, \texttt{conformal\_\allowbreak cal=19}, \texttt{test=23}, 35~Epochen, \texttt{ParameterHoldoutSplit}) im \texttt{sample\_\allowbreak max}-Modus mit $\conformalq = 3{,}3302$ punktweise $99{,}51\,\%$ In-Distribution-Abdeckung, w\"ahrend die simultane Gesamtfeldabdeckung \"uber alle $2\times 13\times 13$ Koordinaten auf diesem einzelnen $23$-Felder-Testsplit bei $16/23 = 69{,}57\,\%$ gegen\"uber dem $90\,\%$-Ziel liegt. Diese Abweichung vom Zielniveau $90\,\%$ (rund $20{,}7/23$ als nominale Rate unter den Voraussetzungen von \satzref{satz:III_9_conformal}, nicht zwingend der tats\"achlichen bedingten Trefferrate dieses Holdouts) r\"uhrt zum einen von der endlichen Stichprobenstreuung bei kleinem Kalibrier- und Testumfang ($n = 19$, $n_{\mathrm{test}} = 23$) her; zum anderen ist bei nicht vollst\"andig gleichf\"ormiger Blockaufteilung \"uber Parameterkombinationen eine leichte Verletzung der Austauschbarkeit m\"oglich (w\"ahrend blo{\ss}es Ziehen ohne Zur\"ucklegen aus einer einheitlichen Verteilung die Austauschbarkeit f\"ur sich genommen erh\"alt). Unter OOD-Hochfrequenzverschiebung sinkt die punktweise Abdeckung weiter auf $85{,}44\,\%$. In Teilbild~C senkt der OOD-Monitor in \texttt{HybridCorrectedSolver} gleichzeitig das Surrogatgewicht $\blendalpha$ automatisch von $87{,}21\,\%$ ($0{,}8721$) auf $21{,}42\,\%$ ($0{,}2142$) --- bei tr\"agem (\emph{lazy}) R\"uckfall (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11} gegen\"uber \texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22} von $23$ Testfeldern) ---, f\"angt nicht-finite Ausgaben hart per \texttt{torch.where} ab und kontrastiert diesen Schutz gegen den $19{,}67$-fachen 1D-Rollout-Fehleranstieg von \texttt{FNO1d}.
+In Teilbild~B sind zwei Fragen zu unterscheiden. Auf 23 Testfeldern erfasst das Vorhersageband $99{,}51\,\%$ aller Einzelwerte, aber nur 16 Felder vollst\"andig. Das Quantil $\conformalq=3{,}3302$ wurde aus 19 anderen Feldern bestimmt. Der Durchlauf zeigt eine Stichprobenquote. Eine unabh\"angige Rangrechnung in Anhang~D erl\"autert die Streuung. Bei den hochfrequenten Eingaben f\"allt die punktweise Abdeckung auf $85{,}44\,\%$. Die Diagnose des Hybridmodells verwendet zus\"atzlich amplitudenverst\"arkte Eingaben. Dort l\"osen 22 von 24 Feldern einen R\"uckfall aus. Dieser Versuch misst das Ansprechen der Heuristik.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.72\linewidth]{../../figures/band3/fig_III_09_rollout_ood_uq_hybrid.pdf}
-  \caption{Fehlerakkumulation, OOD-Versagen, konforme UQ und Hybrid-R\"uckfall aus \texttt{m4\_sciml\_operator\_study.json}. \textbf{A:} Relativer $L_2$-Fehler In-Distribution (blau) gegen\"uber OOD-Hochfrequenzverschiebung (orange). Reine Neural Operators steigen auf $160\,\%$--$270\,\%$, w\"ahrend \texttt{HybridCorrectedSolver} bei $3{,}87$--$4{,}26\,\%$ bleibt. \textbf{B:} Conformal UQ-Abdeckung von \texttt{UQNO2d} im \texttt{sample\_max}-Modus ($99{,}51\,\%$ In-Dist.\ punktweise bzw.\ $69{,}57\,\%$ simultan gegen das $90\,\%$-Ziel vs.\ $85{,}44\,\%$ bei OOD). \textbf{C:} Hybrid-Mischgewicht $\blendalpha$ ($87{,}21\,\% \to 21{,}42\,\%$) und der $19{,}67$-fache 1D-Rollout-Anstieg von \texttt{FNO1d}.}
+  \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_09_rollout_ood_uq_hybrid.pdf}
+  \caption{Teilbild A vergleicht den relativen Feldfehler auf vertrauten Eingaben und auf Feldern mit h\"oheren Frequenzen. B zeigt, wie oft einzelne Gitterwerte oder ganze Felder im Vorhersageband liegen. In C zeigen die Balken das mittlere Mischgewicht. F\"ur den zweiten Balken wurde zus\"atzlich die Eingangsamplitude mit $2{,}5$ multipliziert. Der eingerahmte Wert in C geh\"ort zu einem eigenen Versuch. Nach 30 wiederholten Schritten des eindimensionalen FNO steigt der relative Fehler von $0{,}218$ auf $4{,}28$.}
   \label{fig:III_09}
 \end{figure}
 
@@ -250,10 +250,10 @@ Ein Budget von $0{,}06$ ist in diesem Beispiel ohne Referenzl\"osung nachgewiese
   \item Berechne Eingabeindikator und Mischgewicht nach
     \glref{eq:III_9_ood_score} und \glref{eq:III_9_blend};
     ohne Kalibrierung starte mit Gewicht eins.
-  \item Werte Basis plus Residuum aus. Ist die Hybridvorhersage
-    f\"ur ein Feld nicht finit, setze dessen Mischgewicht auf null.
-  \item Ohne R\"uckfallfunktion gib die rohe Ausgabe zur\"uck.
-    Sonst werte den R\"uckfall auf den markierten Feldern aus
+  \item Bei vorhandenem R\"uckfall und hart abgeschaltetem Feld werte nur den R\"uckfall aus. Pr\"ufe f\"ur aktive Felder die Vorhersage von Basis und Residuum. Bei ung\"ultiger Vorhersage setze das Gewicht null.
+  \item Pr\"ufe Gr\"o{\ss}e und Endlichkeit des R\"uckfallfelds. Ohne konfigurierten R\"uckfall wird eine ung\"ultige Vorhersage diagnostiziert.
+  \item Bei g\"ultigen Daten und vorhandenem R\"uckfall
+    werte ihn auf den markierten Feldern aus
     und verwende die Mischung bzw.\ harte Umschaltung. F\"ur
     finite Felder mit Gewicht mindestens $0{,}999$ bleibt die
     rohe Ausgabe erhalten.
@@ -303,7 +303,8 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 \textbf{1. Negativ- und Sicherungsbefunde der Vergleichsstudie (\texttt{m4\_sciml\_operator\_study.json}):}
 \begin{itemize}
   \item \textbf{1D-FNO-Rollout-Blowup:} Ein auf Ein-Schritt-Paaren trainiertes \texttt{FNO1d} auf der 1D-W\"armeleitung ($N_x = 32$) steigt \"uber $30$ autoregressive Schritte von $0{,}21763$ auf $4{,}27969$ relativen $L_2$-Fehler (Wachstumsfaktor $\mathbf{19{,}665\times}$, Schwellen\"uberschreitung schon in Schritt~$1$).
-  \item \textbf{OOD-Hochfrequenzverschiebung vs.\ OOD-Parameterdrift (\texttt{OOD Param}):} Bei Anregung ungesehener Moden $(3,2),(2,3),(4,1)$ (\texttt{combined\_\allowbreak ood\_\allowbreak score} $= 0{,}3262$) explodieren \texttt{FNO2d} ($2{,}267$--$2{,}273$), \texttt{TFNO2d} ($2{,}306$--$2{,}704$) und \texttt{SFNO2d} ($2{,}422$--$2{,}654$); \texttt{\mbox{HybridCorrectedSolver}} d\"uckt den Fehler dank klassischer Basis und tr\"ager OOD-Mischung auf $\mathbf{0{,}0387}$--$\mathbf{0{,}0426}$ (nach In-Distribution $0{,}0041$--$\mathbf{0{,}0080}$) und schaltet bei OOD-St\"orung automatisch von $\blendalpha = 0{,}8721$ (\texttt{in\_\allowbreak dist\_\allowbreak fallback\_\allowbreak evaluated=11}) auf $\blendalpha = 0{,}2142$ (\texttt{ood\_\allowbreak fallback\_\allowbreak evaluated=22}, bei \texttt{NaN}/\texttt{Inf} hart per \texttt{torch.where}) zur\"uck. Demgegen\"uber erzielt derselbe \texttt{\mbox{HybridCorrectedSolver}} unter der reinen \textbf{Parameterverschiebung (\texttt{OOD Param}, ge\"anderte Diffusivit\"at)} keinen $\alpha$-R\"uckfallgewinn (Mittel $0{,}65851$ gegen\"uber \texttt{FNO2d} $0{,}65826$): Weil die Eingangs-Anfangsfelder dort im vertrauten niederfrequenten Unterraum verbleiben, schl\"agt der Eingangs-Spektraldetektor \glref{eq:III_9_ood_score} nicht an, sodass $\blendalpha \approx 1$ auf der nominalen Basis bleibt; ein mit den tats\"achlichen Parametern gebildetes PDE-Residuum kann zus\"atzliche Evidenz liefern.
+  \item \textbf{Was l\"ost den R\"uckfall aus?} Bei ungesehenen Hochfrequenzmoden hat das Hybridmodell im Zwei-Seed-Mittel $0{,}04064$ relativen Fehler. F\"ur die gesondert amplitudenverst\"arkte R\"uckfallprobe sinkt das Mischgewicht auf $0{,}2142$. Bei reiner Parameterverschiebung bleibt die Eingabe glatt, der mittlere Fehler steigt auf $0{,}65851$. Diese Zahlen geh\"oren zu unterschiedlichen Eingabegruppen.
+    Der HF-Fehler stammt aus den hochfrequenten Testfeldern. F\"ur die Mischgewichte und R\"uckf\"alle wurde zus\"atzlich die Amplitude mit $2{,}5$ multipliziert. Dort ben\"otigten 22 von 24 Feldern die R\"uckfallauswertung. Eine Fehlerreduktion durch diesen R\"uckfall k\"onnte man nur zeigen, indem man Fehler mit und ohne R\"uckfall auf denselben Feldern misst.
   \item \textbf{Conformal UQ (4-fach disjunkter Split 75/19/19/23, 35~Epochen):} Mit streng von der Modellauswahl (\texttt{select\_\allowbreak val=19}) getrenntem Kalibriersplit (\texttt{conformal\_\allowbreak cal=19}) im \texttt{sample\_\allowbreak max}-Modus erzielt $\conformalq = 3{,}3302$ auf Seed~$2027$ In-Distribution $99{,}51\,\%$ punktweise Abdeckung ($69{,}57\,\% = 16/23$ simultane Gesamtfeldabdeckung auf diesem Holdout; Ziel $90\,\%$, \texttt{UQNO2d}-Testfehler $0{,}2316$/$0{,}2207$), f\"allt unter OOD aber auf $85{,}44\,\%$ punktweise Abdeckung.
 \end{itemize}
 \end{laborstartbox}

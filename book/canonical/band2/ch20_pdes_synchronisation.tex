@@ -54,7 +54,7 @@ Wartet jedoch ein LP~$i$ unt\"atig auf Nachrichten seines Vorg\"angers, k\"onnte
   \EOT_{i \to j} = \min\bigl(\LBTS_i,\; t_{\mathrm{next},i}\bigr) + \lookahead_{ij},
   \label{eq:II_10_eot}
 \end{equation}
-wobei $t_{\mathrm{next},i}$ der fr\"uheste wartende Termin von LP~$i$ und $\lookahead_{ij} \ge 0$ der garantierte \emph{Lookahead} der Kante $(i, j)$ ist. Aus \glref{eq:II_10_eot} folgt sofort der fundamentale Deadlock-Freiheitssatz: \emph{Enth\"alt der LP-Abh\"angigkeitsgraph keinen gerichteten Zyklus, auf dem s\"amtliche Kanten Lookahead $\lookahead_{ij} = 0$ besitzen, schreitet $\LBTS$ in endlich vielen Runden monoton voran.} (In \texttt{nsa\_devs/pdes.py} pr\"uft \texttt{find\_zero\_lookahead\_cycle()} genau diese Bedingung vorab mittels Tarjans SCC-Algorithmus.)
+Hier bezeichnet $t_{\mathrm{next},i}$ den fr\"uhesten lokalen Termin. F\"ur einen endlichen Graphen mit festen Lookaheads und endlich vielen Ereignissen je endlichem Zeitintervall muss auf jedem relevanten gerichteten Zyklus mindestens eine Kante einen strikt positiven Makroanteil besitzen, damit die Nullnachrichten den n\"achsten sp\"ateren Makrozeitpunkt erreichen. In einem Ring aus Kanten $(0,1)$ wachsen nur die Mikroschritte. F\"ur jedes endliche $k$ liegt $(0,k)$ noch vor $(1,0)$. Die Vorpr\"ufung verwendet daf\"ur \texttt{require\_macro\_progress=True}.
 
 \subsection{Beweisbare Lookahead-Schranken f\"ur QSS1--QSS3 (und Gegenbeispiele)}
 \label{sec:II_10_qss_lookahead}
@@ -162,7 +162,7 @@ Entscheidend ist der zweite Term: Auch alle noch unterwegs befindlichen positive
 
 \bookfigure[0.96]{../../figures/band2/fig_II_10b_pdes_c19r_partitions_v11.pdf}{Gebietszerlegung des C19R-Grundwasserfelds ($65\times 33$). \textbf{A:}~Kompakte Zerlegung in $8$~Kacheln ($164$~Schnittkanten). \textbf{B:}~Zerlegung in $8$~Streifen ($231$~Schnittkanten) hinsichtlich Kommunikations- und Lastbalance.}{fig:II_10b_partitions_v11}
 
-\bookfigure[0.96]{../../figures/band2/fig_II_10_pdes_conservative_timewarp.pdf}{Kausale Parit\"at und Synchronisationslast im PDES-Vergleich (\texttt{nsa\_devs/\allowbreak pdes.py} und \texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Laufzeit und Zusatznachrichten auf dem $8$-LP-Ring mit $133\,472$ committeten Ereignissen (identische Trace-Pr\"ufsumme $520\,233\,620$ bei allen vier Engines): Konservatives CMB kostet $640$ Nullnachrichten ($8{,}99\,\unit{s}$), w\"ahrend optimistisches Python-Time-Warp mit $12$ Rollbacks ($22$ Antinachrichten) rund $10{,}3$--$10{,}8\,\unit{s}$ ben\"otigt. \textbf{B:}~Lookahead-Empfindlichkeit auf einem asymmetrischen $4$-LP-Ring mit zuf\"alliger Zeitplan-Reihenfolge: Bei kleinem Lookahead explodieren konservative Nullnachrichten, w\"ahrend optimistisches Time Warp bei identischer Pr\"ufsumme die Rollback-Zahl kontrolliert.}{fig:II_10}
+\bookfigure[0.96]{../../figures/band2/fig_II_10_pdes_conservative_timewarp.pdf}{Kausale Parit\"at und Synchronisationslast im PDES-Vergleich (\texttt{nsa\_devs/\allowbreak pdes.py} und \texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Laufzeit und Zusatznachrichten auf dem $8$-LP-Ring mit $133\,472$ committeten Ereignissen (identische Trace-Pr\"ufsumme $520\,233\,620$ bei allen vier Engines): Konservatives CMB kostet $640$ Nullnachrichten ($8{,}99\,\unit{s}$), w\"ahrend optimistisches Python-Time-Warp mit $12$ Rollbacks ($22$ Antinachrichten) rund $10{,}3$--$10{,}8\,\unit{s}$ ben\"otigt. \textbf{B:}~Lookahead-Empfindlichkeit auf einem asymmetrischen $4$-LP-Ring mit zuf\"alliger Zeitplan-Reihenfolge: Bei kleinem Lookahead explodieren konservative Nullnachrichten, w\"ahrend optimistisches Time Warp bei identischer Pr\"ufsumme die Rollback-Zahl kontrolliert. Eine \"ubereinstimmende Pr\"ufsumme ist eine Gegenprobe f\"ur diesen Lauf. Zur Pr\"ufung der Kausalit\"at werden auch Zeitstempel und \"Ubergangsfolgen ben\"otigt.}{fig:II_10}
 
 \abbref{fig:II_10} macht den Zielkonflikt beider Synchronisationsarten unmittelbar sichtbar. In Teilbild~A (M3-Studie) liefern alle $8$-LP-Verfahren bei $133\,472$ Ereignissen identische Ereigniszahlen und dieselbe Trace-Pr\"ufsumme ($520\,233\,620$) wie \texttt{DesScheduler}. Konservatives CMB arbeitet mit lediglich $640$ Nullnachrichten nah an der seriellen Referenz ($8{,}99\,\unit{s}$ vs.\ $7{,}56\,\unit{s}$), weil der Lookahead auf dem Ring gro{\ss} genug ist, w\"ahrend aggressives und verz\"ogertes Time Warp mit jeweils $12$ Rollbacks und $22$ Antinachrichten $10{,}33\,\unit{s}$ bzw.\ $10{,}82\,\unit{s}$ erreichen. Teilbild~B zeigt die Gegenseite auf einem asymmetrischen $4$-LP-Ring: Schrumpft der Lookahead $\Delta t_L$ von $2{,}0\,\unit{s}$ auf $0{,}25\,\unit{s}$, vervielfacht sich die Nullnachrichten-Lawine bei CMB, w\"ahrend Time Warp bei geringer Straggler-Rate ohne Wartezeiten fortschreitet.
 
@@ -198,7 +198,7 @@ Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1
 \label{alg:II_10_pdes}
 \textbf{Teil A (Konservatives CMB):}
 \begin{enumerate}
-  \item Pr\"ufe LP-Graph mittels Tarjan-SCC auf Null-Lookahead-Zyklen; lehne zyklische Null-Kanten ab.
+  \item Pr\"ufe LP-Graph mittels Tarjan-SCC auf Zyklen aus Kanten mit Makro-Lookahead null und melde diese vor Beginn der CMB-Simulation.
   \item Solange Ereignisse verbleiben: F\"uhre auf jedem LP~$i$ alle Eing\"ange mit $t_{\mathrm{ev}} < \LBTS_i = \min_k C_{ki}$ chronologisch aus und versende Emissionen unter Pr\"ufung $t_{\mathrm{emit}} \ge t_{\mathrm{ev}} + \lookahead_{ij}$.
   \item Sende f\"ur jede Kante $(i, j)$ eine Nullnachricht mit $\EOT_{i\to j} = \min(\LBTS_i, t_{\mathrm{next},i}) + \lookahead_{ij}$, falls sie $C_{ij}$ erh\"oht.
 \end{enumerate}
@@ -243,7 +243,10 @@ r_tw_agg = TimeWarpPdesEngine(model, cancellation_mode="aggressive",
 r_tw_laz = TimeWarpPdesEngine(model, cancellation_mode="lazy",
                               schedule_policy="seeded_random", seed=7).run(until=6.0)
 
-assert r_seq.checksum == r_cmb.checksum == r_tw_agg.checksum == r_tw_laz.checksum
+for candidate in (r_cmb, r_tw_agg, r_tw_laz):
+    assert candidate.trace == r_seq.trace
+    assert candidate.final_states == r_seq.final_states
+    assert candidate.telemetry.committed_events == r_seq.telemetry.committed_events
 print(f"Parity checksum={r_seq.checksum}, events={r_seq.telemetry.committed_events}, "
       f"cmb_nulls={r_cmb.telemetry.null_messages_sent}, "
       f"tw_rollbacks={r_tw_agg.telemetry.rollbacks}, lazy_hits={r_tw_laz.telemetry.lazy_hits}")
@@ -304,7 +307,7 @@ Beide Protokolle reproduzieren alle acht Ausgabefelder und Ereignissummen bitgen
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu PDES]
-Parallele Ereignissimulation lohnt sich nur, wenn ausreichende lokale Granularit\"at pro Synchronisationsfenster und ein nachweisbarer Lookahead vorliegen (oder optimistische Spekulation selten zur\"uckrollen muss). Unabh\"angig vom Speedup ist bit- bzw.\ Pr\"ufsummen-Parit\"at zur deterministischen seriellen Referenz das unverzichtbare Korrektheitszertifikat jeder PDES-Engine.
+Vergleichen Sie die geordnete Ereignisfolge mit der seriellen Referenz, einschlie{\ss}lich Zeit, Empf\"anger und kausaler Zuordnung. Pr\"ufen Sie danach Ereigniszahl und Endzustand jedes Prozesses. Die Pr\"ufsumme erleichtert den schnellen Vergleich gro{\ss}er L\"aufe. Ein abweichender Wert belegt einen Unterschied, ein gleicher Wert allein kann die Gleichheit der Ergebnisse nicht beweisen.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

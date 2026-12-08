@@ -145,7 +145,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         transition_23="Daten",
         variants_note=(
             "Varianten: I.5/Labor unged\u00e4mpft (m=1, k=4 bzw. m=2, k=8, c=0); I.2 nominal (m=2, c=1,5, k=8); "
-            "CP1-A/CP2-1 Monte-Carlo (m=450, k=9000, d in [800,1200]; Anh. B.14 druckt m=250)."
+            "CP1-A/CP2-1 Monte-Carlo (m=450, k=9000, d in [800,1200]; je Lauf konstantes d)."
         ),
         description_ascii="Cross-volume 14-stage learning map for LB-01 Feder-Masse-Daempfer",
         input_data_paths="docs/quality/didactic_excellence/leitbeispiele/LB-01.json",
@@ -195,15 +195,15 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         related_equation="eq:III_2_c01",
         band1_anchors="Kap. I.1, I.2, I.7",
         band1_cards=(
-            ("1-2 Ph\u00e4nomen & Skizze", "Relaxation Trimer r, Dimer m, Monomer f; Reaktionsnetzwerk."),
-            ("3-4 Annahmen & Gesetze", "Homogener R\u00fchrkessel, Massenwirkungsgesetz & Atombilanz."),
+            ("1-2 Ph\u00e4nomen & Skizze", "Einzelne F-Zentren f, Zweieraggregate m und Dreieraggregate r in LiF."),
+            ("3-4 Annahmen & Gesetze", "Defektkinetik in Lithiumfluorid; Bilanz der Defekt\u00e4quivalente."),
             ("5-6 Modell & Analysis", "Isomer-Entkopplung (s,d) & C01-ODE; 3r+2m+f, Gleichgewicht f*=P/L."),
         ),
         band2_anchors="Kap. II.3, II.8",
         band2_cards=(
             ("7-8 Methode & Algorithmus", "Explizite Stabilit\u00e4tsgrenze vs ESDIRK32, Radau IIA, BDF, LIQSS-BDF."),
             ("9 Software & Vertr\u00e4ge", "c01_lithium_cluster.py (c01_rhs, c01_steady_state, solve_c01)."),
-            ("10 Verifikation", "Positivit\u00e4t r,m,f>=0, Atombilanz & Task-C-Gleichgewicht."),
+            ("10 Verifikation", "Positivit\u00e4t r,m,f>=0, Defektbilanz & Task-C-Gleichgewicht."),
         ),
         band3_anchors="Kap. III.1, III.2, III.9, III.12, Anh. B.2",
         band3_cards=(
@@ -215,7 +215,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         transition_23="Skala",
         variants_note=(
             "Varianten: I.2 Didaktisches 2-Spezies-Isomer-Modell (a,b -> s,d, k=499,5, gamma=1) vs "
-            "C01 3-Spezies-Lithium-Cluster (k_r=1, k_f=0,1, L_loss in [$10^2$, $10^4$], P=0 bzw. $10^4$)."
+            "C01 Defektzentren in LiF (k_r=1, k_f=0,1, L_loss in [$10^2$, $10^4$], P=0 bzw. $10^4$)."
         ),
         description_ascii="Cross-volume 14-stage learning map for LB-03 Chemische Reaktionssysteme C01",
         input_data_paths="docs/quality/didactic_excellence/leitbeispiele/LB-03.json",
@@ -238,7 +238,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band2_cards=(
             ("7-8 Methode & Algorithmus", "Symplektisches RATTLE, Baumgarte, Brent-ULP & HybridMode-Reset."),
             ("9 Software & Vertr\u00e4ge", "c07_constrained_pendulum.py, dae.py (RATTLE), roots.py, hybrid.py."),
-            ("10 Verifikation", "RATTLE-Drift < 4,45e-16 m; Faktor 10/3; Task-C |min+pi/2|<1e-9."),
+            ("10 Verifikation", "Radialdefekt in m; quadratischer Defekt in m\u00b2; Kontaktzeit separat."),
         ),
         band3_anchors="Kap. III.2, III.9, III.12, Anh. B.5",
         band3_cards=(
@@ -337,13 +337,13 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band1_cards=(
             ("1-2 Ph\u00e4nomen & Skizze", "Abk\u00fchlsensor, Metallstab & 2D-Grundwasserfahne mit Brunnen (5,0) m."),
             ("3-4 Annahmen & Gesetze", "Fourier- & Fick-Gesetz, Advektion-Dispersion, FVM-Flussbilanz."),
-            ("5-6 Modell & Analysis", "1D-MOL (~$N^2$), Green-Kern (45021,6 mg/$\\mathrm{m}^3$), Pe_h<=2 & Peaceman-r_e."),
+            ("5-6 Modell & Analysis", "1D-MOL (~$N^2$), Green-Kern (45021,6 mg/$\\mathrm{m}^3$), Pe_h<=2; Punkt- und Zellmessung."),
         ),
         band2_anchors="Kap. II.3, II.10, II.11",
         band2_cards=(
             ("7-8 Methode & Algorithmus", "FVM + Minmod/MC-TVD, SSP-CFL, gef\u00e4rbte Sparse-Jacobi & PDES."),
             ("9 Software & Vertr\u00e4ge", "c19_groundwater.py, pde.py, sciml/operators.py, control/rom.py."),
-            ("10 Verifikation", "Masse 1728000 mg, Positivit\u00e4t c>=0 (vs RK4 -12535), Fixed-Centers 0,93 %."),
+            ("10 Verifikation", "Masse 1728000 mg, Feldabstand zu RK4, Vorzeichen beachten, Fixed-Centers 0,93 %."),
         ),
         band3_anchors="Kap. III.1, III.4, III.8, III.9, III.10, III.12",
         band3_cards=(
@@ -366,7 +366,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         figure_id="fig_LB_08_map",
         traceability_id="m9:fig:LB_08_map",
         title_de="LB-08: Kavit\u00e4tsstr\u00f6mung (ARGESIM CP2 Lid-Driven Cavity)",
-        subtitle_de="D2Q9-LBM vs Vorticity-MOL & HPC | Re=1000 | 257x257 (65025 Knoten) & Hermite-Hankel",
+        subtitle_de="D2Q9-LBM vs Vorticity-MOL & HPC | Re=1000 | 257x257 (66049 Knoten) & Hermite-Hankel",
         related_equation="eq:III_5_lbm_bgk",
         band1_anchors="Kap. I.1, I.10",
         band1_cards=(
@@ -383,7 +383,7 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         band3_anchors="Kap. III.5, III.6, III.8, III.9, III.10, III.12",
         band3_cards=(
             ("11 Experimente & Labore", "CP2-Feldlabore und Operatorversuche."),
-            ("12-13 Vergleich & Deutung", "15,77 % Modellabstand vs 0,000391 % Zeitfehler; Rank-24 vs Hankel (<1 %)."),
+            ("12-13 Vergleich & Deutung", "15,77 % Modellabstand, Ursachen offen; 0,000391 % Zeitfehler; Rank-24 vs Hankel (<1 %)."),
             ("14 Anwendung", "HPC-CFD, Multi-Fidelity-Grob-Fein-Kopplung (5x) & ML-Surrogate."),
         ),
         transition_12="Gitter",

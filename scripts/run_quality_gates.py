@@ -910,7 +910,7 @@ def run_extended_research_gate(
                     "note": (
                         "Non-blocking extended research gate skipped on local "
                         f"{hardware['physical_cores']}-core / {hardware['ram_total_gib']} GiB "
-                        "host; pass --run-extended to execute bounded sweeps."
+                        "host; pass --run-extended to run the bounded C01 definition check."
                     ),
                 }
             ],
@@ -918,7 +918,7 @@ def run_extended_research_gate(
     py = toolchain["python"]
     steps = [
         _run_step(
-            "cp2_qss_definition_bounded",
+            "c01_definition_bounded",
             [
                 py,
                 "-m",

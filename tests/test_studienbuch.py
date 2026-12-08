@@ -786,11 +786,27 @@ class TextbookTests(unittest.TestCase):
         app_a_txt = (
             book.CANONICAL / "appendices" / "appA_notation_glossar.tex"
         ).read_text(encoding="ascii")
-        self.assertIn("analytische Hamiltonsche Systeme", app_a_txt)
+        symplectic = next(line for line in app_a_txt.splitlines()
+                          if r"\item[Symplektizit" in line)
+        self.assertIn("symplektische Zweiform", symplectic)
+        self.assertIn(r"Regularit\"ats-, Gebiets- und Schrittweitenannahmen", symplectic)
+        self.assertIn("modifizierte Energie", symplectic)
+        self.assertIn("physikalische Energie darf dabei schwanken", symplectic)
         self.assertIn("inelastischen, dissipativ prellenden Ball", app_a_txt)
 
         bib2_txt = (book.CANONICAL / "bib_band2.bib").read_text(encoding="ascii")
-        self.assertIn(r"{\mbox{with}}", bib2_txt)
+        self.assertIn("'Parallel and Distributed Simulation' with {Open MPI} and {Matlab PCT}", bib2_txt)
+        self.assertIn("10.11128/sne.33.bncp2.10646", bib2_txt)
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "requires Poppler")
+    def test_jammer_title_keeps_with_intact_in_print(self) -> None:
+        pdf = book.DOCS / "ARGESIM_Band_II_Solvertechnik.pdf"
+        result = subprocess.run(
+            ["pdftotext", "-layout", str(pdf), "-"], capture_output=True,
+            text=True, encoding="utf-8", check=True,
+        )
+        printed = " ".join(result.stdout.lower().split())
+        self.assertRegex(printed, r"distributed simulation['\u2019]\s+with open mpi and matlab pct")
 
     def test_listing_label_extraction_and_verbatim_masking(self) -> None:
         sample = (

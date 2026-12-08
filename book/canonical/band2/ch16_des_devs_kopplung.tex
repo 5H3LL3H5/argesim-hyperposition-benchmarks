@@ -127,7 +127,7 @@ Zwei elementare Fortschrittsoperationen erhalten die Kausalit\"at:
 \end{itemize}
 \end{definitionbox}
 
-Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch auf den vollst\"andigen K\"orper der hyperreellen Zahlen (Nichtstandardanalysis), sondern stellt genau diejenige halbringartige superdichte Zeitstruktur bereit, die f\"ur deterministische DEVS- und QSS-Kaskaden ben\"otigt wird. Durch \texttt{Fraction} bricht zudem selbst bei $t_0 = 2^{30}\unit{s}$ und $T = 2^{-24}\unit{s}$ keine Zeitaufl\"osung zusammen: $(2^{30}, 0) < (2^{30} + 2^{-24}, 0) < (2^{30} + 2\cdot 2^{-24}, 0)$ bleibt exakt unterscheidbar!
+Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch auf den vollst\"andigen K\"orper der hyperreellen Zahlen (Nichtstandardanalysis), sondern stellt genau diejenige lexikografisch geordnete Menge aus rationaler Makrozeit und ganzzahligem Mikroschritt bereit, die f\"ur deterministische DEVS- und QSS-Kaskaden ben\"otigt wird. Durch \texttt{Fraction} bricht zudem selbst bei $t_0 = 2^{30}\unit{s}$ und $T = 2^{-24}\unit{s}$ keine Zeitaufl\"osung zusammen: $(2^{30}, 0) < (2^{30} + 2^{-24}, 0) < (2^{30} + 2\cdot 2^{-24}, 0)$ bleibt exakt unterscheidbar!
 
 % =============================================================================
 \section{Deterministischer Scheduler, Lazy Cancellation und Kausalketten}
@@ -158,7 +158,7 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 
 \abbref{fig:II_06} zeigt beide Sichten auf dasselbe gekoppelte DEVS-System: Teilbild~A vergr\"o{\ss}ert den einzelnen physikalischen Zeitpunkt $t = 2\unit{s}$ entlang der Mikroschrittachse $t + k\varepsilon$ und macht sichtbar, wie vier streng kausal geordnete \"Uberg\"ange bei $t = 2\unit{s}$ ohne Verstreichen physikalischer Zeit ablaufen (eingerahmt vom ersten Generator-Takt bei $t = 1\unit{s}$ und der Fertigmeldung bei $t = 2{,}8\unit{s}$). Teilbild~B projiziert dieselbe Dynamik auf die Makrozeitachse $t$, auf der alle vier Kaskadenschritte am senkrechten Sprung $t = 2\unit{s}$ zusammenfallen.
 
-\bookfigure[0.88]{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Superdichte \texttt{HyperTime}-Kaskaden und gekoppelte DEVS-Komponenten. \textbf{A:} Kausale Ereigniskette aus \texttt{HyperTime}: Generator-Ausgabe $(1;\; 0\varepsilon)$ $\to$ Puffer-Aufnahme $(2;\; 0\varepsilon)$ $\to$ Puffer-Weiterleitung $(2;\; 1\varepsilon)$ $\to$ Server-Start $(2;\; 2\varepsilon)$ $\to$ Monitor-Z\"ahler $(2;\; 3\varepsilon)$, bevor nach endlicher Bedienzeit $0{,}8\unit{s}$ bei $(2{,}8;\; 0\varepsilon)$ die Fertigmeldung folgt. \textbf{B:} Zugeh\"orige Restlebensdauer $\sigma_{\mathrm{gen}}$ des periodischen Generators und Aktivphase des Prozessors \"uber der Makrozeit $t$.}{fig:II_06}
+\bookfigure[1.0]{../../figures/band2/fig_II_06_devs_hypertime.pdf}{Bei $t=2\,\unit{s}$ l\"ost eine Aktion weitere \"Uberg\"ange aus. Die Spreizung in Teilbild A macht die logischen Mikroschritte sichtbar. Zwischen ihnen verstreicht keine physikalische Zeit. Teilbild B zeigt die Komponentenphasen.}{fig:II_06}
 
 \FloatBarrier
 % =============================================================================
@@ -207,8 +207,8 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
     \item Verwerfe stornierte Eintr\"age am Kopf von $H$ (\texttt{while H[0].cancelled: heappop(H)}).
     \item Falls $H = \emptyset$ oder $H[0].t.\mathrm{macro} > t_{\mathrm{end}}$: Schleife beenden.
     \item Falls $n_{\mathrm{proc}} \ge N_{\max}$: Abbruch (\texttt{max\_events}).
-    \item Entnehme $e \leftarrow \mathrm{heappop}(H)$, setze $t_{\mathrm{akt}} \leftarrow e.t$, f\"uhre $e.\mathrm{fn}()$ aus (kann neue Ereignisse f\"ur $t' \ge t_{\mathrm{akt}}$ planen), $n_{\mathrm{proc}} \leftarrow n_{\mathrm{proc}} + 1$.
-    \item \emph{Gekoppelte Parallel-DEVS-Koordinatorschleife (Phase 1 \& 2):} Sollen gleichzeitige Ausgaben kausal gekoppelt werden, entnimmt der Koordinator zu $t_{\mathrm{akt}} = H[0].t$ zuerst \emph{alle} f\"alligen internen Komponenten $I_{\min}$ (gleiches $t_{\mathrm{akt}}$):
+    \item Im seriellen Callback-Scheduler gilt folgender Schritt. Entnehme $e \leftarrow \mathrm{heappop}(H)$, setze $t_{\mathrm{akt}} \leftarrow e.t$, f\"uhre $e.\mathrm{fn}()$ aus (kann neue Ereignisse f\"ur $t' \ge t_{\mathrm{akt}}$ planen), $n_{\mathrm{proc}} \leftarrow n_{\mathrm{proc}} + 1$.
+    \item \emph{Alternative f\"ur einen Parallel-DEVS-Koordinator (ersetzt den vorigen Schritt):} Sollen gleichzeitige Ausgaben kausal gekoppelt werden, entnimmt der Koordinator zu $t_{\mathrm{akt}} = H[0].t$ zuerst \emph{alle} f\"alligen internen Komponenten $I_{\min}$ (gleiches $t_{\mathrm{akt}}$):
       \begin{itemize}
         \item \emph{Phase 1 (Ausgaben \& Routing):} Werte f\"ur jedes $d \in I_{\min}$ die Ausgabefunktion $y_d^b \leftarrow \lambda_d(s_d)$ auf dem gemeinsamen Vorzustand aus; leite Ausgaben entlang $\mathrm{EOC}$ nach au{\ss}en und entlang $\mathrm{IC}$ in komponentenweise Eingangs-Bags $x_j^b \leftarrow x_j^b \uplus \mathrm{IC}_{d\to j}(y_d^b)$ (sowie externe Eing\"ange via $\mathrm{EIC}$).
         \item \emph{Phase 2 (\"Uberg\"ange \& Neuplanung):}\\ F\"ur jede betroffene Komponente \mbox{$j \in I_{\min} \cup \{k : x_k^b \neq \emptyset\}$} aktualisiere den Zustand per $\tint$ ($j \in I_{\min}, x_j^b = \emptyset$), $\tcon$ ($j \in I_{\min}, x_j^b \neq \emptyset$) oder $\textfn$ ($j \notin I_{\min}, x_j^b \neq \emptyset$) mit $e_j \leftarrow t_{\mathrm{akt}} - t_{\mathrm{last},j}$, sage deren alten Heap-Eintrag per \texttt{cancel} ab und plane den neuen Termin $t_{\mathrm{akt}} + \ta_j(s_j')$ (bzw.\ $t_{\mathrm{akt}}.\mathrm{after\_epsilon}(1)$ bei $\ta_j = 0$).
@@ -275,6 +275,7 @@ def verify_devs_hypertime() -> None:
 if __name__ == "__main__":
     verify_devs_hypertime()
 \end{lstlisting}
+Der Differenzintegrator pr\"uft in diesem Versuch zwei konkrete Callback-Reihenfolgen. Beide liefern denselben Endwert, weil zwischen den \"Anderungen bei gleicher Zeit keine physikalische Zeit verstreicht. Der allgemeine Koordinator muss alle Ausgaben aus dem gemeinsamen Vorzustand lesen und die Eingaben je Empf\"anger sammeln. Erst dann entscheidet er zwischen internem, externem und konfluentem \"Ubergang. Der Zahlenvergleich allein pr\"uft diese Semantik nicht.
 
 \section{Experimentelle Ergebnisse: Kausalkette und Tie-Break-Invarianz}
 \label{sec:II_6_experiment}

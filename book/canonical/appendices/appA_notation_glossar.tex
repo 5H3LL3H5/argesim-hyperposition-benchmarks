@@ -40,7 +40,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
 \begin{itemize}
   \item \textbf{Zeitableitung vs.\ Raum- und Parameterableitung:} Ein Punkt \"uber einer Gr\"o{\ss}e ($\tdot{y}$, $\tddot{q}$, $\dderiv{y}{t}$) bezeichnet ausnahmslos die Ableitung nach der physikalischen Zeit $t$ (Einheit pro Sekunde). Ein Strich ($\sprime{p}$, $\spprime{w}$, $\sprime{R}$) bezeichnet hingegen Ableitungen nach einer r\"aumlichen Koordinate $x$, einer normierten Schrittkoordinate $\theta \in [0, 1]$ oder einem dimensionslosen Argument $z$.
   \item \textbf{Skalare, Vektoren und Matrizen:} Skalare Gr\"o{\ss}en stehen kursiv ($t, h, \lambda$), Zustands- und Parametervektoren fett-kursiv ($\statevec{y}, \statevec{q}, \statevec{v}, \statevec{f}$), Matrizen fett-aufrecht ($\mat{A}, \mat{J}, \mat{M}, \mat{S}, \eye$). Transponierte Vektoren oder Matrizen tragen ein aufrechtes $\transpose$.
-  \item \textbf{Einheiten und Dezimaltrennzeichen:} Im deutschen Flie{\ss}text und in allen Abbildungen wird das Dezimalkomma verwendet ($0{,}25\,\unit{s}$, $\scinum{9{,}81}{0}\,\unit{m/s^2}$). In Code-Listings und Datenpfaden gilt strikt internationale ASCII-Punktnotation (\texttt{0.25}).
+  \item \textbf{Einheiten und Dezimaltrennzeichen:} Im deutschen Flie{\ss}text wird das Dezimalkomma verwendet ($0{,}25\,\unit{s}$, $\scinum{9{,}81}{0}\,\unit{m/s^2}$). In Code-Listings und Datenpfaden gilt strikt internationale ASCII-Punktnotation (\texttt{0.25}).
   \item \textbf{Diskrete Zeitschritte und Grenzwerte:} $\statevec{y}_n \approx \statevec{y}(t_n)$ bezeichnet die numerische N\"aherung am Schrittende $t_n$; bei hybriden \"Uberg\"angen stehen $\statevec{x}^-$ und $\statevec{x}^+$ f\"ur den links- bzw.\ rechtsseitigen Grenzwert zur exakt selben Ereigniszeit $t_*$.
   \item \textbf{Eindeutige $\omega$-Disambiguierung und kontextabh\"angige Symbole:} Die Winkel- bzw.\ Kreisfrequenz wird als $\angfreq$, die BGK-Relaxationsrate in LBM als $\bgkomega = 1/\tauL$ und die Wirbelst\"arke als $\vorticity$ notiert. Doppeldeutige Buchstaben werden im jeweiligen Kapitel per Index oder Kontext festgelegt: $d$ bezeichnet je nach Abschnitt die Zustandsdimension ($\statevec{y} \in \R^d$), die Transversalit\"atsrate $d_{\mathrm{tr}} = \partial_t g + \statevec{n}\transpose \statevec{f}^-$ oder eine Wandst\"arke; $m$ bezeichnet die Masse, eine untere Transversalit\"atsschranke oder einen Fourier-Modenindex; $w$ bezeichnet das Knotenpolynom, $\abs{z}^2$ oder eine Zwischenstufengr\"o{\ss}e.
 \end{itemize}
@@ -129,7 +129,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \symbolrow{$\opG, \opGhat, \kernelop_\ell$}{Wahrer L\"osungsoperator, Neural Operator, Integralkern}{Abb.}{Abbildung zwischen Banach-R\"aumen $\banachU \to \banachV$}
   \symbolrow{$\fourier, \invfourier, \kmax$}{Fourier-Transformation und Modengrenze}{---}{Spektralkonvolution mit Gewicht $\speckern_{\ell,\statevec{k}}$ im FNO/TFNO}
   \symbolrow{$\liftP, \projQ, \strangop$}{Lifting, Projektion, Strang-Splitting-Operator}{---}{Architekturbausteine und physikalische Basis}
-  \symbolrow{$\oodscore, \blendalpha, \conformalq, \resbound$}{OOD-Kennzahl, Mischgewicht, Konform-Quantil, Residuum}{$1$ / norm.}{Fehlergesicherte Surrogat-R\"uckkopplung}
+  \symbolrow{$\oodscore, \blendalpha, \conformalq, \resbound$}{Eingangsdiagnose, Mischgewicht, Konform-Quantil, Residuum}{$1$ / norm.}{Getrennte Gr\"o{\ss}en f\"ur Erkennung einer Eingabeverschiebung, Mischung und Fehlerdiagnose}
   \symbolrow{$\podbasis, \podmean, \podcoord, \singval_i$}{POD-Basis, Mittelwert, reduzierte Koordinate, Singul\"arwert}{modellabh.}{Galerkin-Projektion und SVD-Energiema{\ss}}
   \symbolrow{$\obsvmat, \ctrlmat, \obsL, \kalmanK$}{Beobachtbarkeits-, Steuerbarkeitsmatrix, Beobachter-/Kalman-Gain}{modellabh.}{PBH-Test und Luenberger-/Kalman-Sch\"atzung}
   \symbolrow{$\covP, \procQ, \measR, \innov$}{Zustands-, Prozess-, Messkovarianz, Innovation}{jeweilige Kovarianzeinheiten / Messeinheit}{Joseph-stabilisiertes Kalman-Update}
@@ -152,42 +152,42 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   \needspace{5\baselineskip}
   \item[Baumgarte-Stabilisierung] Ersetzen der zweifach differenzierten Zwangsbedingung $\tddot{g} = 0$ durch den ged\"ampften Fehleroszillator $\tddot{g} + 2\baumgartealpha\tdot{g} + \baumgartebeta^2 g = 0$ zur Begrenzung des Constraint Drifts.
   \item[Butcher-Tableau] Kompakte Matrixdarstellung $(\statevec{c}, \mat{A}, \statevec{b})$ der Knoten, Stufenkopplungen und Ausgabengewichte eines Runge-Kutta-Verfahrens.
-  \item[CFL-Bedingung] Notwendige Stabilit\"atsbedingung expliziter N\"achste-Nachbarn-Gitterverfahren f\"ur hyperbolische PDEs ($\CFL = \abs{a}\hstep/\dx \le 1$ auf gleichf\"ormigen Gittern), wonach der physikalische Abh\"angigkeitsbereich im numerischen Stencil liegen muss.
+  \item[CFL-Bedingung] Bei einer Transportgleichung muss das numerische Abh\"angigkeitsgebiet das physikalische enthalten. Bei eindimensionalem Upwind mit einem Nachbarn und Vorw\"arts-Euler hei{\ss}t das $\abs{a}h/\dx\leq 1$. Der zul\"assige Wert h\"angt vom Raum- und Zeitverfahren ab.
   \item[Constraint Drift] Schleichendes Auswandern der numerischen L\"osung von der algebraischen Mannigfaltigkeit bei unstabilisierter Integration einer indexreduzierten DAE.
   \item[Differential-algebraische Gleichung (DAE)] Gekoppeltes System $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}}) = \zero$ mit singul\"arer Matrix $\partial\statevec{F}/\partial\tdot{\statevec{y}}$, das dynamische Evolution und augenblickliche algebraische Zwangsbedingungen vereint.
   \item[Differentiationsindex] Kleinste Anzahl von Zeitableitungen einer DAE, die n\"otig ist, um durch algebraische Umformung eine explizite ODE f\"ur alle Unbekannten zu erhalten.
   \item[Dichte Ausgabe (Dense Output)] Kontinuierliche Interpolationskurve (z.\,B.\ kubisches Hermite-Polynom) innerhalb eines akzeptierten Schritts $[t_n, t_{n+1}]$ zur Ereignislokalisierung und Auswertung auf unabh\"angigen Messgittern.
   \item[Eingebettetes RK-Paar] Paar zweier Runge-Kutta-Verfahren unterschiedlicher Ordnung ($p$ und $\hat{p}$), das dieselben Stufensteigungen nutzt, um mit der Differenz $\statevec{y}_{n+1} - \hat{\statevec{y}}_{n+1}$ den lokalen Fehler zu sch\"atzen.
-  \item[ESDIRK] \emph{Explicit Singly Diagonally Implicit Runge-Kutta}: implizite RK-Verfahren mit expliziter erster Stufe und identischem Diagonalkoeffizienten $\gamma$ auf allen impliziten Stufen zur Wiederverwendung einer einzigen LU-Faktorisierung von $\eye - \hstep\gamma\jac$.
+  \item[ESDIRK] Runge--Kutta-Verfahren mit expliziter erster Stufe und gleichem Diagonaleintrag $\gamma$ in den impliziten Stufen. H\"alt ein vereinfachtes Newton-Verfahren $\jac$ und $h$ fest, benutzen diese Stufen dieselbe Faktorisierung von $\eye-h\gamma\jac$.
   \item[Filippov-Gleiten] Konvexkombination zweier einw\"arts auf eine Schaltfl\"ache zeigender Vektorfelder, die eine stetige Bewegung exakt entlang der Schaltfl\"ache beschreibt und unendliches Chattering vermeidet.
-  \item[FSAL (First Same As Last)] Eigenschaft eines RK-Tableaus mit $c_s = 1$ und $a_{sj} = b_j$, sodass die Endsteigung eines akzeptierten Schritts als Anfangssteigung des n\"achsten Schritts wiederverwendet wird.
+  \item[FSAL] Die letzte Steigung eines akzeptierten Schritts kann den n\"achsten er\"offnen. Bei den hier betrachteten expliziten Paaren gilt $c_1=0$, $a_{1j}=0$, $c_s=1$ und $a_{sj}=b_j$. Beide Stufen werten dann $f(t_{n+1},y_{n+1})$ aus. Ein Reset oder eine \"Anderung des Vektorfeldes verlangt eine neue Auswertung. Bei Ablehnung bleibt der alte Startpunkt g\"ultig.
   \item[Hybrides dynamisches System] System, das kontinuierliche Differentialgleichungen pro diskretem Modus mit ereignisgesteuerten W\"achtern und diskreten Zustandsspr\"ungen (Resets) kombiniert.
-  \item[Konditionszahl] Dimensionsloses Ma{\ss} f\"ur die Empfindlichkeit eines mathematischen Problems (unabh\"angig vom Algorithmus) gegen\"uber St\"orungen der Eingabedaten.
+  \item[Konditionszahl] Die relative Konditionszahl vergleicht eine kleine relative Ausgabe\"anderung mit der relativen Eingabest\"orung. Dieser Quotient ist dimensionslos. Die absolute Empfindlichkeit kann dagegen Einheiten tragen.
   \item[Konsistenz und Konvergenz] Ein Einschrittverfahren ist konsistent von Ordnung $p$, wenn sein lokaler Abschneidefehler $\bigO(\hstep^{p+1})$ betr\"agt; zusammen mit Stabilit\"at (Lipschitz-Beschr\"anktheit) folgt Konvergenz der Ordnung $p$ auf endlichen Horizonten.
   \item[L-Stabilit\"at] A-Stabilit\"at mit zus\"atzlicher starker D\"ampfung beliebig schneller Moden ($\lim_{\abs{z}\to\infty} R(z) = 0$ f\"ur $\mathrm{Re}(z) \le 0$).
   \item[Method of Lines (MOL)] Zweistufige L\"osungsstrategie f\"ur PDEs: Zuerst r\"aumliche Diskretisierung (FD/FV/FEM) in ein gro{\ss}es ODE-/DAE-System, danach zeitliche Integration.
   \item[Nullstabilit\"at] Stabilit\"at eines linearen Mehrschrittverfahrens im Grenzfall $\hstep \to 0$ ($z = 0$); verlangt Wurzeln des charakteristischen Polynoms vom Betrag $\le 1$ und Einfachheit auf dem Einheitskreis.
-  \item[RATTLE] Zeitsymmetrisches, symplektisches Projektionsverfahren zweiter Ordnung f\"ur mechanische Systeme mit holonomen Zwangsbedingungen auf Position und Geschwindigkeit.
+  \item[RATTLE] Ein Projektionsverfahren f\"ur mechanische Bindungen. F\"ur einen separierbaren konservativen Hamiltonian, regul\"are holonome Bindungen, konsistente Anfangswerte und feste Schrittweite ist der ideal gel\"oste Schritt symplektisch, zeitsymmetrisch und von zweiter Ordnung. Die praktische Bindungsgenauigkeit h\"angt von der L\"osetoleranz ab. F\"ur D\"ampfung ist die Dynamik gesondert zu untersuchen.
   \item[Saltationsmatrix] Linearer Operator $\mat{S}$, der eine kleine Zustandsst\"orung vor einer Unstetigkeit unter Ber\"ucksichtigung des verschobenen Ereigniszeitpunkts auf die St\"orung nach dem Reset bei gemeinsamer Laborzeit abbildet.
   \item[Steifigkeit] Eigenschaft eines dynamischen Systems, bei der schnelle abgeklungene Moden die Zeitschrittweite expliziter Verfahren aus Stabilit\"atsgr\"unden massiv unter die Genauigkeitsanforderung dr\"ucken.
-  \item[Symplektisches Verfahren] Geometrischer Integrator f\"ur analytische Hamiltonsche Systeme auf einem kompakten Phasenraumgebiet, der die kanonische Zweiform exakt erh\"alt und bei hinreichend kleiner fester Schrittweite $\hstep$ eine modifizierte Hamilton-Funktion \"uber exponentiell lange, jedoch endliche Zeithorizonte ohne s\"akularen Energiedrift bewahrt (die physikalische Energie selbst bleibt nur n\"aherungsweise beschr\"ankt, nicht exakt erhalten).
-  \item[TVD-Limiter] Nichtlineare Flussbegrenzer (z.\,B.\ Minmod) in Finite-Volumen-Verfahren, die die Gesamtvariation $TV(U)$ nicht erh\"ohen und damit Oszillationen an Unstetigkeiten unterdr\"ucken.
+  \item[Symplektizit\"at] Eine Schrittabbildung erh\"alt die symplektische Zweiform. Bei einem Hamilton-System kann eine R\"uckw\"artsfehleranalyse unter zus\"atzlichen Regularit\"ats-, Gebiets- und Schrittweitenannahmen eine \"uber lange endliche Zeiten nahezu erhaltene modifizierte Energie erkl\"aren. Die physikalische Energie darf dabei schwanken.
+  \item[TVD-Limiter] Ein Limiter begrenzt die rekonstruierten Steigungen. Ob die gesamte Variation $TV(U)=\sum_i |U_{i+1}-U_i|$ nach einem Schritt sinkt oder gleich bleibt, h\"angt auch von numerischem Fluss, Randbehandlung, Zeitintegrator und Schrittweite ab.
   \item[Zeno-Ph\"anomen] H\"aufung unendlich vieler diskreter Ereignisse in endlicher Zeit $T_\infty$ (z.\,B.\ beim inelastischen, dissipativ prellenden Ball f\"ur $0 < e < 1$).
 \ifshowbandtwo
   \item[Bounce-Back (Halbweg-Ladd)] Massenerhaltende Wandrandbedingung im Lattice-Boltzmann-Verfahren (\texttt{D2Q9}), bei der ankommende Populationen in entgegengesetzter Richtung reflektiert und bei bewegtem Deckel um den Impulsterm $2 w_i \rho_0 (\statevec{c}_i \cdot \statevec{u}_w)/\csound^2$ verschoben werden.
   \item[Calendar Queue / Ladder Queue] Bucket-basierte Ereigniskalender f\"ur gro{\ss}e DES/QSS-Systeme mit amortisiert konstantem Zugriff $\bigO(1)$ bei gleichm\"a{\ss}iger Ereignisdichte bzw.\ adaptiver Stufenhierarchie bei schiefen Zeitverteilungen.
   \item[Global Virtual Time (GVT)] Minimum der lokalen virtuellen Zeiten sowie der Zeitstempel aller Transit-\allowbreak Nachrichten (einschlie{\ss}lich Anti-Nachrichten); Fossil Collection gibt Eintr\"age strikt vor diesem Zeitpunkt frei.
-  \item[HyperTime (Superdense Time)] Lexikographisch geordnetes Zeitpaar $(t, k) \in \R_{\ge 0} \times \N_0$, das gleichzeitige Ereignisse am selben Makrozeitpunkt $t$ kausal und deterministisch sortiert.
-  \item[Lookahead] Mindestzeitspanne $\lookahead > 0$, f\"ur die ein logischer Prozess in konservativer PDES garantieren kann, keine fr\"uheren externen Ereignisse an Nachbarn auszusenden.
+  \item[HyperTime (Superdense Time)] Das lexikografisch geordnete Paar $(t,k)$ z\"ahlt mit $k$ die kausalen Folgeschritte bei derselben physikalischen Zeit $t$. Aktionen mit gleichem Paar sind gleichzeitig. Ihre gemeinsame Wirkung bestimmt die Modellregel, etwa eine konfluent definierte Transition oder eine ausdr\"ucklich festgelegte Priorit\"at.
+  \item[Lookahead] Untergrenze f\"ur den fr\"uhesten Zeitstempel einer k\"unftigen Nachricht relativ zur lokalen Zeit. Die Schranke kann null sein. Ein positiver Wert kann in konservativer PDES Fortschritt ohne Warten erlauben.
   \item[QSS / LIQSS] Quantisierte Zustandsintegration (DEVS-basiert), bei der nicht die Zeit, sondern der Zustand in Quanten $\dq$ diskretisiert wird; \texttt{LIQSS} l\"ost steife Selbstkopplungen lokal implizit.
   \item[Roofline-Modell] Leistungsmodell, das die erreichbare Rechenrate durch das Minimum aus Spitzenrechenleistung und Produkt aus Speicherbandbreite und arithmetischer Intensit\"at $\arithint$ begrenzt.
 \fi
 \ifshowbandthree
-  \item[Conformal Prediction (UQ)] Verteilungsfreie Kalibrierung von Vorhersageintervallen \"uber ein empirisches Quantil $\conformalq$ auf austauschbaren Kalibrierdaten; unter OOD-Shift bricht die Austauschbarkeit und damit die garantierte Abdeckung.
+  \item[Konforme Vorhersage] Kalibrierbeispiele bestimmen anhand der R\"ange ihrer Fehlerwerte eine Vorhersagemenge. Sind nach getrennter Modellwahl die Kalibrierwerte und der n\"achste Testwert gemeinsam austauschbar, gilt die marginale Abdeckung des Verfahrens. Die beobachtete Trefferquote in einer endlichen Testmenge kann vom Zielwert abweichen.
   \item[Dolan--Mor\'e-Leistungsprofil] Verteilungsfunktion $\dolanmore$ des relativen Laufzeitverh\"altnisses $r_{p,s} = t_{p,s}/\min_{s'} t_{p,s'}$ \"uber eine Aufgabenmenge $P$, wobei fehlgeschlagene L\"aufe $r_{p,s} = \infty$ erhalten.
-  \item[Neural Operator] Netzarchitektur auf Funktionenr\"aumen ($\banachU \to \banachV$), die Integraloperatoren statt fester Pixelkerne lernt (z.\,B.\ \texttt{FNO}, \texttt{TFNO}, \texttt{SFNO}, \texttt{UNO}, \texttt{LocalNO}, \texttt{CoDA-NO}).
+  \item[Neural Operator] Ein lernbares Modell f\"ur eine Abbildung zwischen Funktionenr\"aumen $\banachU\to\banachV$. Beispielsweise kann eine Anfangstemperatur als Funktion des Ortes auf das sp\"atere Temperaturfeld abgebildet werden. Spektrale, lokale oder graphbasierte Bausteine k\"onnen dieselben Gewichte auf mehreren geeigneten Gittern verwenden. Wie gut der Gitterwechsel gelingt, wird am Referenzfeld gemessen.
   \item[Offset-free MPC] Modellpr\"adiktive Regelung mit erweitertem St\"orzustandsbeobachter $\disthat$, sodass bei gegebener Durchf\"uhrbarkeit, Stabilit\"at des geschlossenen Regelkreises, Detektierbarkeit des erweiterten Zustand-St\"or-Modells und konsistentem St\"ormodell konstante Modellabweichungen oder Lastst\"orungen station\"ar ohne bleibende Regelabweichung ausgeregelt werden.
-  \item[POD-Galerkin-ROM] Projektion einer hochdimensionalen PDE-Dynamik auf die f\"uhrenden $r$ Singul\"arvektoren $\podbasis_r$ der Schnappschussmatrix, gekoppelt mit energetischer Kontrolle der abgeschnittenen Moden.
+  \item[POD-Galerkin-ROM] Projektion auf f\"uhrende Singul\"arvektoren der Schnappschussmatrix. Die verworfenen quadrierten Singul\"arwerte messen den Projektionsverlust dieser Daten in der benutzten Norm. Den sp\"ateren Bahnfehler pr\"uft man durch Zeitintegration und Vergleich.
 \fi
 \end{description}
 
@@ -212,14 +212,15 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   CA & Zellularautomat (\emph{Cellular Automaton}) \\
   CFL & Courant--Friedrichs--Lewy (Stabilit\"atszahl) \\
   DAE & Differential-algebraische Gleichung (\emph{Differential-Algebraic Equation}) \\
-  DES / DEVS & Ereignisdiskrete Simulation (\emph{Discrete Event System Specification}) \\
+  DES & Discrete-Event Simulation (ereignisdiskrete Simulation) \\
+  DEVS & Discrete Event System Specification (Formalismus zur Modellbeschreibung) \\
   DOP853 & Dormand--Prince-RK-Verfahren 8.\ Ordnung (Sch\"atzer 5./3.\ Ordn.) \\
   DP5(4) & Eingebettetes Dormand--Prince-RK-Paar (5/4, \texttt{RK45}) \\
   ESDIRK & Explicit Singly Diagonally Implicit Runge-Kutta \\
   FD / FV / FEM & Finite Differenzen / Finite Volumen / Finite Elemente \\
   FNO & Fourier Neural Operator \\
   FSAL & First Same As Last \\
-  IEEE-754 & Standard f\"ur bin\"are Gleitkommaarithmetik (\texttt{binary64}) \\
+  IEEE 754 & Standard f\"ur bin\"are und dezimale Gleitkommaarithmetik, hier vor allem \texttt{binary64} \\
   LBM & Lattice-Boltzmann-Methode (z.\,B.\ D2Q9-Gittermodell) \\
   LIQSS & Linearly Implicit Quantized State System \\
   LU & Dreieckszerlegung $\mat{P}\mat{M} = \mat{L}\mat{U}$ \\
@@ -237,7 +238,7 @@ Eine konsistente mathematische und physikalische Notation verhindert Verwechslun
   SI & Internationales Einheitensystem (\emph{Syst\`eme International d'Unit\'es}) \\
   SVD & Singul\"arwertzerlegung (\emph{Singular Value Decomposition}) \\
   TVD & Total Variation Diminishing \\
-  ULP & Unit in the Last Place (kleinster Gleitkomma-Abstand) \\
+  ULP & Unit in the Last Place, Stellenwert der letzten gespeicherten Ziffer bei gegebener Gr\"o{\ss}enordnung und Pr\"azision \\
   UQ & Quantifizierung von Unsicherheiten (\emph{Uncertainty Quantification}) \\
 \ifshowbandtwo
   AoS / SoA & Array of Structures / Structure of Arrays (Speicherlayout) \\

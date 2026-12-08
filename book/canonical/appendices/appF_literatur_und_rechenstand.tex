@@ -17,12 +17,13 @@ Die empirischen Katalogstudien, Tabellen und datengest\"utzten Abbildungen diese
 \subsection{Referenzhardware und Kerntopologie}
 \label{subsec:appF_hardware}
 
-Alle lokalen Laufzeit-, Speicher- und Skalierungsstudien dieses Buches wurden reproduzierbar auf der dokumentierten Referenzmaschine ausgef\"uhrt (erg\"anzt um die beiden in \kapref{ch:III_6} getrennt ausgewiesenen externen Cluster-Kampagnen):
+Die Messungen stammen aus unterschiedlichen Kampagnen. F\"ur die auf dem lokalen Zweikernrechner dokumentierten Versuche gilt die folgende Ausstattung. Kapitel~\ref{ch:III_6} weist die externen Clusterl\"aufe getrennt aus.
 \begin{itemize}
   \item \textbf{Prozessor:} Intel Core i5-3340M @ $2{,}70\,\unit{GHz}$ (\textbf{2 physische Kerne}, \textbf{4 logische CPUs / SMT}).
   \item \textbf{Arbeitsspeicher:} $7{,}6\,\unit{GiB}$ RAM (ca.\ $1{,}9\,\unit{GiB}$ verf\"ugbar im Leerlauf) und $976\,\unit{MiB}$ Swap.
-  \item \textbf{Thread-Disziplin:} Serielle Baselines pinnen ausnahmslos \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=1}, \texttt{OPENBLAS\_\allowbreak NUM\_\allowbreak THREADS=1} und \texttt{MKL\_\allowbreak NUM\_\allowbreak THREADS=1}. Parallele Skalierungsmessungen trennen physische Kerne ($\Nworkers \in \{1, 2\}$) strikt von SMT-Threads ($\Nworkers = 4$) und verwerfen verrauschte L\"aufe bei Hintergrundlast.
+  \item \textbf{Threadzahl.} Der Harness setzt die Threadgrenzen von OpenMP, OpenBLAS und MKL f\"ur serielle Baselines auf eins. Welche CPU den Thread ausf\"uhrt, bestimmt das Betriebssystem, sofern keine gesonderte Affinit\"at gesetzt wurde.
 \end{itemize}
+Die Archive \texttt{kavitaet\_operatoren.json} und \texttt{saite\_operatoren.json} melden f\"ur den CPU-Versuch neun logische CPUs und keine verf\"ugbare CUDA-GPU. Der Eintrag z\"ahlt logische CPUs. Das genaue Prozessormodell, die Affinit\"at und ein m\"ogliches Containerlimit sind dort nicht dokumentiert. Laufzeitquotienten innerhalb derselben Kampagne sind entsprechend aussagekr\"aftiger als absolute Zeitvergleiche zwischen zwei Maschinen.
 
 \needspace{24\baselineskip}
 \subsection{Software-Toolchains und sechs Qualit\"atsgatter}
@@ -56,7 +57,7 @@ Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{script
   \item \textbf{Gate~3 (\texttt{laboratory}):} Entpackte 11-Teil-Labore unter \texttt{labs/*} (\texttt{evaluate.py}, \texttt{SHA256SUMS}, Labor-Unittests sowie Feldarchive via \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gegen \texttt{Feldpakete.json}; davon getrennt und mit eigenem Vertrag unter \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me01..me18} die 18 studentischen Mini-Experimente mit \texttt{contract.json}, \texttt{run.py}, \texttt{SHA256SUMS}).
   \item {\raggedright\textbf{Gate~4 (\texttt{scientific}):} Wissenschaftliche Kern- und Operatorpr\"ufungen (\texttt{test\_\allowbreak cp2\_\allowbreak accuracy.py}, \texttt{test\_\allowbreak cp2\_\allowbreak operators.py}, \texttt{test\_\allowbreak sciml\_*.py}, \texttt{test\_\allowbreak mpc\_*.py} f\"ur ARGESIM-Observablen, SciML-/Neural-Operator-Splits und MPC-Stabilit\"at), Traceability-Pr\"ufung (\texttt{verify\_\allowbreak traceability.py}) sowie Revisionskonsistenz (\texttt{merge\_\allowbreak revision\_\allowbreak state.py --check}), unter Verifizierung der zugeh\"origen Datenstudien~\mbox{(\texttt{m3\_*}, \texttt{m4\_*}).}\par}
   \item \textbf{Gate~5 (\texttt{publication}):} Bau aller vier kanonischen PDFs (\emph{Band~I}, \emph{Band~II}, \emph{Band~III}, \emph{Gesamtausgabe}) mit Raster- und Textschichtpr\"ufung.
-  \item \textbf{Gate~6 (\texttt{extended\_\allowbreak research}):} Nicht-blockierender Langzeitlauf f\"ur Vollgitter-QSS3/4, gro{\ss}e PDES-Netze und erweiterte Operator-Sweeps mit explizitem Ressourcenbudget.
+  \item \textbf{Gate~6 (\texttt{extended\_research}).} Bei aktivierter Langzeitoption startet der Harness den Definitionslauf f\"ur C01 mit 300 Sekunden Zeitbudget. QSS3/4 auf dem Vollgitter, gro{\ss}e PDES-Netze und Operator-Sweeps f\"uhrt er als zur\"uckgestellte Arbeiten auf. Ein bestandener C01-Lauf belegt hier ausschlie{\ss}lich den C01-Schritt.
 \end{enumerate}
 \end{sloppypar}
 
@@ -69,7 +70,7 @@ Die Qualit\"atspr\"ufung ist in sechs automatisierte Gatter unter \texttt{script
 \begin{itemize}
   \item \textbf{Zentrales Messregister:} \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak daten/\allowbreak messregister.csv} (117 Eintr\"age) sowie die neuen Traceability-Manifeste unter \texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak manifest\_\allowbreak index.json}.
   \item \textbf{456-Konfigurationen-Archivmatrix:} \texttt{labs/\allowbreak qss\_\allowbreak pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_\allowbreak v919/\allowbreak extension.csv} (224/456 bestanden, \texttt{56d65b536115...}). Historische \texttt{mLIQSS}-Zeit\"uberschreitungen vor Behebung des $\bigO(N^3)$-Engpasses im \mbox{Referenz-Solver} sind Archivwerte.
-  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (ca.\ $251\,\unit{MiB}$ / $263\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gepr\"uft.
+  \item \textbf{Feldarchive:} Gro{\ss}e D2Q9-, Saiten- und Modal-Datens\"atze (zehn Archive, zusammen $252\,817\,273$ Byte, rund $241{,}11\,\unit{MiB}$ bzw.\ $252{,}82\,\unit{MB}$) liegen SHA-256-verifiziert in \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak pakete/\allowbreak Feldpakete.json} und werden durch \texttt{labs/\allowbreak \_shared/\allowbreak field\_\allowbreak loader.py --verify} gepr\"uft.
   \item \textbf{C18-Datenprovenienz:} Die originalen 100-Hz-Muskelmessdateien stehen in den externen ARGESIM-Archiven weiterhin aus; alle C18-Rechnungen im Buch verwenden nachvollziehbar die aus Abbildung~1 der Originaldefinition digitalisierten Vektorverl\"aufe (PDF-SHA-256 \texttt{af31e3a2...}).
 \end{itemize}
 \end{sloppypar}
@@ -92,7 +93,7 @@ Gem\"a{\ss} der wissenschaftlichen Publikationsrichtlinie dieser Ausgabe wird je
     \textbf{BibTeX-Schl\"ussel} & \textbf{Status / Kennung} & \textbf{Einordnung und Verwendungszweck} \\
     \midrule
     \texttt{li2020gno} & Preprint, \texttt{\mbox{arXiv:2003.03485}} & Graph-Kernel-Vorl\"aufer f\"ur \texttt{FNOGNO} (\kapref{ch:III_8}, Anhang~D) \\
-    \texttt{alvez2026fmno} & Preprint, \texttt{\mbox{arXiv:2601.14810}} & Skaleninvariante Prozesse / Fourier--Mellin-Schichten (\texttt{FMNO}, Anhang~D) \\
+    \texttt{alvez2026fmno} & Phys.\ Rev.\ E~114, 025301 (2026) & Fourier--Mellin-Schichten f\"ur skaleninvariante Prozesse \cite{alvez2026fmno} \\
     \texttt{abid2026wlno} & Preprint, \texttt{\mbox{arXiv:2605.24658}} & Wavelet--Laplace Neural Operator (\texttt{WLNO}, Anhang~D) \\
     \texttt{barman2026hno} & Preprint, \texttt{\mbox{arXiv:2611.13989}} & Hankel Neural Operator f\"ur Differentialgleichungen (\texttt{HNO}, Anhang~D) \\
     \texttt{zhou2026pcmno} & Preprint, \texttt{\mbox{arXiv:2611.19753}} & Autoregressive Neural Operators auf l\"oserdefinierten Constraint-Mannigfaltigkeiten (\kapref{ch:III_9}) \\

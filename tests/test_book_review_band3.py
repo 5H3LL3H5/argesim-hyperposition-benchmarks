@@ -1,6 +1,7 @@
 """Small independent checks for ARGESIM Band III editorial corrections."""
 
 import ast
+import unittest
 import cmath
 import math
 from pathlib import Path
@@ -71,3 +72,10 @@ def test_fallback_docstring_does_not_claim_error_bound():
     assert "optional heuristic" in doc
     assert "do not bound solution error" in doc
     assert "Without a fallback" in doc
+
+def load_tests(loader, tests, pattern):
+    """Include the numerical counterexamples in unittest discovery."""
+    for name in sorted(globals()):
+        if name.startswith("test_") and callable(globals()[name]):
+            tests.addTest(unittest.FunctionTestCase(globals()[name]))
+    return tests

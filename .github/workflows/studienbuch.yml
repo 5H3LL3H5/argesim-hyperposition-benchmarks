@@ -11,6 +11,8 @@ on:
       - 'docs/ARGESIM_*'
       - 'docs/evidence/cp2-operators.json'
       - 'scripts/build_studienbuch*.py'
+      - 'scripts/release_archive_guard.py'
+      - 'tests/test_release_archive_guard.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
       - 'argesim_benchmarks/**'
@@ -39,6 +41,8 @@ on:
       - 'docs/ARGESIM_*'
       - 'docs/evidence/cp2-operators.json'
       - 'scripts/build_studienbuch*.py'
+      - 'scripts/release_archive_guard.py'
+      - 'tests/test_release_archive_guard.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
       - 'argesim_benchmarks/**'
@@ -90,6 +94,13 @@ jobs:
         run: |
           python -m unittest \
             tests.test_studienbuch \
+            tests.test_release_archive_guard \
+            tests.test_textbook_review_band12 \
+            tests.test_book_review_band3 \
+            tests.test_band1_review_examples \
+            tests.test_band2_review_examples \
+            tests.test_band3_listing_examples \
+            tests.test_textbook_migration_targets \
             tests.test_studienbuch_befunde \
             tests.test_print_lab_brent \
             tests.test_textbook_selection_holdout \
@@ -191,6 +202,7 @@ jobs:
             tests.test_cp2_accuracy \
             tests.test_cp2_operators \
             tests.test_sciml_operators \
+            tests.test_deep_review_runtime.OperatorReviewRegressions \
             tests.test_mpc_control -v
       - name: Check the coupled-diffusion operators and LBM against the reference fields
         env:

@@ -29,14 +29,14 @@ F\"ur einen sequentiellen Referenzlauf der Dauer $\Tser$ und einen parallelen La
   \karpflatt(p) &= \frac{1/\Speedup(p) - 1/p}{1 - 1/p} = \frac{p\, T_p - T_1}{(p - 1) T_1}.
   \label{eq:III_6_scaling_metrics}
 \end{align}
-Herleitung des Karp-Flatt-Ma{\ss}es aus Amdahls Gesetz: Teilt sich die Arbeit exakt in einen seriellen Anteil $f$ und einen ideal parallelisierbaren Anteil $1 - f$, gilt $T_p = (f + \frac{1-f}{p}) T_1$, also $1/\Speedup(p) = f + \frac{1-f}{p} = \frac{1}{p} + f(1 - \frac{1}{p})$; Aufl\"osen nach $f$ ergibt unmittelbar $\karpflatt(p)$ in~\eqref{eq:III_6_scaling_metrics}. Bleibt $\karpflatt(p)$ mit wachsendem $p$ konstant, dominiert Amdahls starrer serieller Anteil; steigt $\karpflatt(p)$ hingegen stark mit $p$ an, w\"achst aktiver Kommunikations-, Lock- oder Speicherbandbreiten-Overhead \"uberlinear. Bei \emph{Weak Scaling} (konstante Arbeit pro Arbeiter, Gesamtproblemgr\"o{\ss}e $p N_1$) bewertet die Gustafson-Effizienz
+Bei ideal teilbarer Arbeit mit festem seriellem Anteil $f$ gilt $T_p/T_1=f+(1-f)/p$. Umstellen liefert die Karp-Flatt-Zahl. Dieselbe Zeitkurve entsteht aber auch bei vollst\"andig paralleler Arbeit und Zusatzaufwand $\alpha(1-1/p)T_1$. Dann ist $f_{\rm eff}=\alpha$. Die Laufzeiten allein trennen die beiden Ursachen nicht. Bei konstanter Arbeit je Worker betrachtet man
 \begin{equation}
   E_{\text{weak}}(p) = \frac{T_{\text{seq}}(1, N_1)}{T_{\text{par}}(p, p N_1)},
   \qquad
   S_{\text{weak}}(p) = p\, E_{\text{weak}}(p)
   \label{eq:III_6_weak_scaling}
 \end{equation}
-die Verf\"ugbarkeit gemeinsamer Speicherbusse und Scheduler-Ressourcen (inklusive Prozess\-start- und IPC-Kosten bei \texttt{ProcessPoolExecutor}).
+die \"Anderung der Laufzeit beim gleichzeitigen Wachstum von Problem und Rechner. Ein R\"uckgang der Effizienz kann unter anderem aus Kommunikation, Speicherzugriffen oder Prozessstart folgen.
 
 \subsection{Physische Kerne vs.~SMT, GIL und Speicherlayout (AoS vs.~SoA)}
 \label{subsec:III_6_architektur}
@@ -98,8 +98,8 @@ Auf Mehrknoten- und Hochkern-Servern (AMD~EPYC~9V45 mit GCC~14.2 / Open~MPI~5.0.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.78\linewidth]{../../figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf}
-  \caption{Parallelisierungs-Prinzipbild zu Konkurrenz und Hardware-Topologie (\glref{eq:III_6_scaling_metrics}, \bspref{bsp:III_6_karp_flatt}). \textbf{A:}~Python-\texttt{ThreadPool} (ein GIL-Mutex serialisiert $T_1 \dots T_4$; CP1-B $S_2 = 0{,}0603$, $\karpflatt = 32{,}18$) gegen \texttt{ProcessPool} (separate Interpreter; CP2 $S_2 = 1{,}188$, $E = 59{,}4\,\%$). \textbf{B:}~Physische Kerne vs.~SMT-Geschwister (geteilte L1/L2-Caches) und S\"attigung am gemeinsamen L3-/RAM-Bus (CP2 $S_4 = 1{,}246$, EPYC-Lastst\"orung $2{,}542 \to 0{,}633$).}
+  \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf}
+  \caption{Gemessener Speedup und effektiver serieller Anteil nach Karp--Flatt. Ein Wert $f_e>1$ entspricht einer Verlangsamung. Prozessstart, Kommunikation, Speicherzugriffe und GIL sind m\"ogliche Beitr\"age. Erst ein kontrollierter Zusatzversuch kann sie auseinanderhalten.}
   \label{fig:III_06a_gil_vs_smt_multiprocessing_v11}
 \end{figure}
 
@@ -107,8 +107,8 @@ Auf r\"aumlichen MPI-Gittern stellt \abbref{fig:III_06b_mpi_row_vs_tile_halo_v11
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.78\linewidth]{../../figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf}
-  \caption{MPI-Gebietszerlegung und PDES-Partitionierung (\bspref{bsp:III_6_mpi_halo}). \textbf{A:}~$1\times 8$-Zeilenstreifen ($257\times 257$ D2Q9, Halo $2N$, $10\,766\,\mathrm{Pop./Takt}$, $30{,}145\,\mathrm{GB}$, Row-Major-Vorteil $S_8 = 1{,}343$ bei $1\,024$~Ticks). \textbf{B:}~$2\times 4$-Kacheln (Halo $4N/\sqrt{P}$, $6\,140\,\mathrm{Pop./Takt}$, $17{,}192\,\mathrm{GB}$, Langlaufsieger $S_8 = 2{,}553$ bei $350\text{k}$~Ticks). \textbf{C:}~C19R-8-LP-Partitionierung ($231 \to 164$ Schnittkanten, $-29\,\%$).}
+  \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf}
+  \caption{MPI-Gebietszerlegung und PDES-Partitionierung (\bspref{bsp:III_6_mpi_halo}). \textbf{A:}~$1\times 8$-Zeilenstreifen ($257\times 257$ D2Q9, Halo $2N$, $10\,766\,\mathrm{Pop./Takt}$, $30{,}145\,\mathrm{GB}$, Row-Major-Vorteil $S_8 = 1{,}343$ bei $1\,024$~Ticks). \textbf{B:}~$2\times 4$-Kacheln (Halo $4N/\sqrt{P}$, $6\,140\,\mathrm{Pop./Takt}$, $17{,}192\,\mathrm{GB}$, Langlaufsieger $S_8 = 2{,}553$ bei $350\text{k}$~Ticks). \textbf{C:}~C19R-8-LP-Partitionierung ($231 \to 164$ Schnittkanten, $-29\,\%$). $4N/\sqrt P$ ist der idealisierte Umfang eines quadratischen Teilgebiets. Beim $2\times4$-Raster ergeben die Seiten $N/2$ und $N/4$ den Umfang $2(N/2+N/4)$. Das Halo-Volumen h\"angt zus\"atzlich von Nachbarn und ausgetauschten Populationen ab.}
   \label{fig:III_06b_mpi_row_vs_tile_halo_v11}
 \end{figure}
 
@@ -116,12 +116,12 @@ In PDES trennt \abbref{fig:III_06c_cmb_timewarp_parallel_v11} schlie{\ss}lich di
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.80\linewidth]{../../figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf}
+  \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf}
   \caption{PDES-Synchronisation im Vergleich (\bspref{bsp:III_6_rollback}). \textbf{A:}~Konservatives Chandy-Misra-Bryant-(CMB-)Protokoll mit Lookahead~$L$ und Null-Nachrichten bis zum sicheren Kanal-Horizont (lokal $640$~Null-Nachrichten, $S = 0{,}841$; C19R $S_8 = 0{,}098$). \textbf{B:}~Optimistisches Time-Warp-Protokoll mit GVT-Grenze, spekulativem LVT-Vorlauf, Straggler-$t_s < \mathrm{LVT}$-Rollback und Anti-Nachrichten (C19R: $726\text{k}/792\text{k}\text{ verworfene Ereignisse}, 2\,284\text{ Rollbacks}$, $q_{\text{eff}} = 8{,}33\,\%$, $S_8 = 0{,}052$).}
   \label{fig:III_06c_cmb_timewarp_parallel_v11}
 \end{figure}
 
-\bookfigure[0.84]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
+\bookfigure[1.0]{../../figures/band3/fig_III_06_parallel_studies.pdf}{Verifizierte Skalierungs- und Verfahrenskostenstudie (\texttt{m3\_perf\_scaling\_study.json}): Threads gegen Prozesse und physische Kerne ($p=2$) gegen SMT ($p=4$) auf CP1/CP2 (links) sowie RHS-Aufrufe gegen Wandzeit bei 1D-Diffusion $N = 20$ f\"ur \texttt{rk45}, \texttt{qss1..3} und \texttt{liqss1..2} (rechts).}{fig:III_06}
 
 % ----------------------------------------------------------------------------
 \FloatBarrier
@@ -181,7 +181,7 @@ In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbei
 \[
   q_{\text{eff}} = \frac{791\,673 - 726\,381}{791\,673} = \frac{65\,292}{791\,673} \approx 8{,}25\,\%
 \]
-(gerundet \"uberschl\"agig $\frac{66\,000}{792\,000} \approx 8{,}33\,\%$). Selbst wenn alle 8~Kerne ideal spekulieren, liefern sie insgesamt h\"ochstens rund $8 \cdot 8{,}25\,\% \approx 0{,}66$ effektive Kerne --- zusammen mit Kommunikations- und Speicherverwaltungsaufwand ergibt sich im gemessenen Lauf die Verlangsamung $S_8 = 0{,}052$.
+Nur wenn verworfene und best\"atigte Ereignisse gleich teuer sind, entspricht die gez\"ahlte Quote dem n\"utzlichen Arbeitsanteil. Kosten zehn best\"atigte Ereignisse je 100 und neunzig verworfene je eine Einheit, betr\"agt die Z\"ahlquote $0{,}1$, der Arbeitsanteil dagegen $1000/1090$. Auf acht ideal ausgelasteten Kernen w\"are dann $8\cdot1000/1090\approx7{,}34$ m\"oglich. Der archivierte Speedup $0{,}052$ ist ein eigener Messwert.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -189,6 +189,7 @@ In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbei
 \label{sec:III_6_python}
 
 Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} bei auf~1 gesetztem \texttt{OMP\_NUM\_THREADS} (ohne separates BLAS- oder CPU-Pinning) um.\nopagebreak
+Das folgende Listing startet jeden Pool einmal und schlie{\ss}t seine Startkosten ein. Es demonstriert die Aufrufwege. F\"ur einen belastbaren Durchsatzvergleich sind aufgew\"armte Wiederholungen und getrennte Angaben f\"ur Poolstart und Nutzarbeit n\"otig.
 
 \needspace{8\baselineskip}
 \begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
@@ -217,7 +218,7 @@ def cpu_kernel(n_iter: int) -> float:
 
 
 def benchmark_pools(n_tasks: int = 8, n_iter: int = 500_000, workers: int = 2) -> Dict[str, float]:
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    # Pure Python kernel. No BLAS or OpenMP worker teams are started here.
     t0 = time.perf_counter()
     seq_res = [cpu_kernel(n_iter) for _ in range(n_tasks)]
     t_seq = time.perf_counter() - t0

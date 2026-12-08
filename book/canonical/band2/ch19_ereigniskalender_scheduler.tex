@@ -118,14 +118,14 @@ Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gr
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.74\linewidth]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}
+  \includegraphics[width=1.0\linewidth]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}
   \caption{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Cache-Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring mit Epochenpr\"ufung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}
   \label{fig:II_09_schedulers_v11}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.74\linewidth]{../../figures/band2/fig_II_09_event_calendars.pdf}
+  \includegraphics[width=1.0\linewidth]{../../figures/band2/fig_II_09_event_calendars.pdf}
   \caption{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}
   \label{fig:II_09}
 \end{figure}
@@ -198,10 +198,10 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
   \item \textbf{\texttt{push(e)}:} Liegt $t_e \ge \mathrm{top\_start}$, h\"ange $e$ in $O(1)$ an \texttt{Top} an. Sonst suche die erste Sprosse $r$ mit $t_e \ge r.\mathrm{start}$ und Bucket-Index $b \ge r.\mathrm{cur}$ und schiebe $e$ dort ein; liegt $t_e$ vor allen Sprossen, f\"uge in \texttt{Bottom} ein (und spalte \texttt{Bottom} bei Gr\"o{\ss}e $\ge 2\,\mathrm{threshold}$ in eine neue Untersprosse bzw.\ nach \texttt{Top}).
   \item \textbf{\texttt{\_refill\_bottom()} bei leerem \texttt{Bottom}:} Solange \texttt{Rungs} nicht leer ist, nimm den n\"achsten nichtleeren Bucket $B$ der obersten Sprosse (und verwerfe Tombstones):
   \begin{enumerate}
-    \item Ist $\abs{B} \le \mathrm{threshold}$ oder $\abs{\mathrm{Rungs}} \ge R_{\max}$, wende \texttt{heapify(B)} an und setze \mbox{$\texttt{Bottom} \leftarrow B$}.
+    \item Haben alle Eintr\"age denselben Makrozeitpunkt, \"uberf\"uhre sie direkt in den Heap. Dort ordnet der vollst\"andige Ereignisschl\"ussel die Gleichzeitigkeit. Ist $\abs{B} \le \mathrm{threshold}$ oder $\abs{\mathrm{Rungs}} \ge R_{\max}$, wende \texttt{heapify(B)} an und setze \mbox{$\texttt{Bottom} \leftarrow B$}.
     \item Sonst bilde eine neue Untersprosse:\\ $[\mathrm{lo}, \mathrm{hi}] = [\min B, \max B]$, $\nbuckets = \max(4, \min(\nbuckets_{\max}, \abs{B}))$ und $\calwidth = (\mathrm{hi} - \mathrm{lo})/(\nbuckets - 1)$, verteile $B$ darauf und iteriere.
   \end{enumerate}
-  \item \textbf{Promotion aus \texttt{Top}:} Ist \texttt{Rungs} ersch\"opft, \"uberf\"uhre alle lebenden Eintr\"age aus \texttt{Top} bei $\abs{\mathrm{Top}} \le \mathrm{threshold}$ direkt in \texttt{Bottom}, sonst erzeuge daraus die erste Sprosse und setze $\mathrm{top\_start} \leftarrow \mathrm{lo} + \nbuckets\cdot\calwidth$.
+  \item \textbf{Promotion aus \texttt{Top}:} Ist \texttt{Rungs} ersch\"opft, \"uberf\"uhre alle lebenden Eintr\"age aus \texttt{Top} bei gleichen Makrozeiten oder $\abs{\mathrm{Top}} \le \mathrm{threshold}$ direkt in \texttt{Bottom}, sonst erzeuge daraus die erste Sprosse und setze $\mathrm{top\_start} \leftarrow \mathrm{lo} + \nbuckets\cdot\calwidth$.
 \end{enumerate}
 \end{algorithmus}
 
@@ -251,7 +251,7 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
   \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte \mbox{Kaskade} naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)\par}
 \end{enumerate}
 
-\bookfigure[0.58]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
+\bookfigure[1.0]{../../figures/common/fig_LB_06_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-06 (Sto{\ss}- und Kontaktprobleme: Newton's Cradle~C12 und h\"upfender Ball~C21): Von der Impulserhaltung und Saltationsmatrix in Band~I \"uber lokales Nachbar-Rescheduling in \texttt{IndexedHeap}/\texttt{LadderQueue} sowie Zeno-Schutz (\kapref{ch:II_9}) bis zu den hybriden Vergleichsstudien in Band~III.}{fig:LB_06_map}
 
 \FloatBarrier
 % =============================================================================
@@ -341,7 +341,7 @@ Wir haben die sieben zentralen Ereigniskalender-Architekturen mathematisch analy
 
 \begin{aufgabe}[Basis]{Operationskosten und Kompaktifizierung im versionierten Heap}
 \label{ex:II_9_1}
-Ein \texttt{BinaryHeapCalendar} startet mit $N = 1000$ aktiven Ereignissen ($M = 1000$). In einer Schleife werden nacheinander $1200$-mal das fr\"uheste Ereignis nicht entnommen, sondern durch eine Nachbar\"anderung per \texttt{reschedule} verschoben (wodurch $N$ konstant bei $1000$ bleibt).
+Ein \texttt{BinaryHeapCalendar} beginnt mit $N=M=1000$. Ein bekanntes aktives Handle wird $1200$-mal umgeplant. Zwischen diesen Aufrufen erfolgt weder \texttt{peek} noch \texttt{pop}. Die Zahl aktiver Termine bleibt konstant. \"Uberlegen Sie anschlie{\ss}end, was sich \"andert, wenn der n\"achste Termin jedes Mal mit \texttt{peek} gesucht wird.
 \begin{enumerate}[label=\alph*)]
   \item Wie gro{\ss} wird $M$ unmittelbar vor dem Ausl\"osen der Kompaktifizierungsschwelle $M > \max(64,\, 2N + 32)$?
   \item Wie viele veraltete Slots werden bei dieser Kompaktifizierung entfernt? Vergleichen Sie zudem das Verhalten von \texttt{stale\_skips} mit einem \texttt{IndexedHeapCalendar} bei derselben Befehlsfolge.

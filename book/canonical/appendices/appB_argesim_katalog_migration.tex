@@ -7,7 +7,7 @@
 \label{app:B}
 
 \noindent
-Dieser Anhang dokumentiert s\"amtliche $24$ offiziellen ARGESIM-Vergleichsaufgaben (\texttt{CP1}, \texttt{C01}--\texttt{C22}, \texttt{CP2}) als selbstst\"andige, maschinen- und pr\"ufbare Referenzbl\"atter mit Bewegungsgleichungen, Parametern, Anfangsbedingungen, registrierten Teilaufgaben, ausf\"uhrbaren \texttt{argesim}-CLI-Aufrufen und verifizierten Bestehensbilanzen. Damit erg\"anzt diese kanonische Fassung die in der Vorauflage fehlenden Gleichungen und CLI-Befehle und berichtigt die veralteten Trefferzahlen in A.3, A.7, A.8 und A.13.
+Die 24 Referenzbl\"atter verbinden die offizielle Vergleichsaufgabe mit der im Repository ausf\"uhrbaren Variante. Jedes Blatt nennt die physikalische Frage, wesentliche Parameter und den Einstieg in die Rechnung. Das zugeh\"orige Kapitel und die registrierte Funktion enthalten die vollst\"andigen Modell- und Ereignisregeln.
 
 % =============================================================================
 \section{Bewertungsma{\ss}stab, Katalog\"ubersicht und Alt-Neu-Migration}
@@ -34,7 +34,7 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
 
 \begin{table}[htbp]
   \centering
-  \caption{Die 24 offiziellen ARGESIM-Referenzaufgaben (Teil~1: A.1--A.12) mit Modellklasse, Verortung im dreib\"andigen Werk und Pr\"ufstatus.}
+  \caption{Die 24 offiziellen ARGESIM-Referenzaufgaben (Teil~1: B.1--B.12) mit Modellklasse, Verortung im dreib\"andigen Werk und Pr\"ufstatus.}
   \label{tab:appB_24_katalog}
   \scriptsize
   \setlength{\tabcolsep}{3.5pt}
@@ -42,25 +42,25 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
     \toprule
     \textbf{Blatt / ID} & \textbf{Modellklasse} & \textbf{Thema \& Katalogstatus} & \textbf{Verortung (Band I--III)} & \textbf{456-Matrix} \\
     \midrule
-    A.1 \texttt{CP1} & ODE / PDE / Parallel & Parallele Simulationstechniken (\texttt{validated}) & \volref[I.5]{I}{ch:I_5}, \volref[II.12]{II}{ch:II_12}, \volref[III.6]{III}{ch:III_6} & --- \\
-    A.2 \texttt{C01} & Steife ODE & Lithiumcluster unter Elektronenbeschuss (\texttt{validated}) & \volref[I.7]{I}{subsec:I_7_c01_c21_stiff}, \volref[II.3]{II}{ch:II_3}, \volref[III.2]{III}{subsec:III_2_c01} & --- \\
-    A.3 \texttt{C03} & ODE / Hybrid & Geschalteter Klasse-E-Verst\"arker (\texttt{validated}) & \volref[I.7]{I}{ch:I_7}, \volref[II.5]{II}{ch:II_5}, \volref[III.2]{III}{subsec:III_2_c03} & $4/57$ \\
-    A.4 \texttt{C05} & Steife ODE / Hybrid & Steifes Zweizustandsmodell mit Hysterese (\texttt{validated}) & \volref[I.7]{I}{ch:I_7}, \volref[II.8]{II}{ch:II_8}, \volref[III.2]{III}{subsec:III_2_c05} & $0/57$ \\
-    A.5 \texttt{C07} & Hybrid / Index-3-DAE & Stiftpendel (\texttt{validated}) & \volref[I.8]{I}{ch:I_8}, \volref[II.4]{II}{ch:II_4}, \volref[III.2]{III}{subsec:III_2_c07} & $26/57$ \\
-    A.6 \texttt{C09} & ODE / Hybrid / Takt & Fuzzy-Regelung zweier Tanks (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.5]{II}{ch:II_5}, \volref[III.3]{III}{subsec:III_3_c09} & $46/57$ \\
-    A.7 \texttt{C11} & DAE / Hybrid & SCARA-Roboter mit Strombegrenzung (\texttt{implemented}) & \volref[I.8]{I}{ch:I_8}, \volref[II.4]{II}{ch:II_4}, \volref[III.2]{III}{subsec:III_2_c11} & $49/57$ \\
-    A.8 \texttt{C12} & Hybrid / Stochastik & Sto{\ss}prozesse in einer Kugelreihe (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.9]{II}{subsec:II_9_c12_zeno}, \volref[III.2]{III}{subsec:III_2_c12} & $51/57$ \\
-    A.9 \texttt{C13} & DAE / Hybrid / MPC & Portalkran mit eingebetteter Regelung (\texttt{validated}) & \volref[I.4]{I}{ch:I_4}, \volref[II.1]{II}{ch:II_1}, \volref[III.11]{III}{ch:III_11} & $2/57$ \\
-    A.10 \texttt{C15} & ODE / Identifikation & Clearance-Identifikation (\texttt{validated}) & \volref[I.4]{I}{ch:I_4}, \volref[II.2]{II}{ch:II_2}, \volref[III.2]{III}{subsec:III_2_c15_c17r_c21} & --- \\
-    A.11 \texttt{C17R} & ODE / CA & SIR-Epidemie als ODE und Zellularautomat (\texttt{validated}) & \volref[I.10]{I}{ch:I_10}, \volref[II.10]{II}{ch:II_10}, \volref[III.2]{III}{subsec:III_2_c15_c17r_c21} & --- \\
-    A.12 \texttt{C19R} & PDE / Hybrid & Schadstofftransport im Grundwasser (\texttt{implemented}) & \volref[I.10]{I}{ch:I_10}, \volref[II.3]{II}{ch:II_3}, \volref[III.4]{III}{ch:III_4} & --- \\
+    B.1 \texttt{CP1} & ODE / PDE / Parallel & Parallele Simulationstechniken (\texttt{validated}) & \volref[I.5]{I}{ch:I_5}, \volref[II.12]{II}{ch:II_12}, \volref[III.6]{III}{ch:III_6} & --- \\
+    B.2 \texttt{C01} & Steife ODE & Defektzentren in bestrahltem Lithiumfluorid (\texttt{validated}) & \volref[I.7]{I}{subsec:I_7_c01_c21_stiff}, \volref[II.3]{II}{ch:II_3}, \volref[III.2]{III}{subsec:III_2_c01} & --- \\
+    B.3 \texttt{C03} & ODE / Hybrid & Geschalteter Klasse-E-Verst\"arker (\texttt{validated}) & \volref[I.7]{I}{ch:I_7}, \volref[II.5]{II}{ch:II_5}, \volref[III.2]{III}{subsec:III_2_c03} & $4/57$ \\
+    B.4 \texttt{C05} & Steife ODE / Hybrid & Steifes Zweizustandsmodell mit Hysterese (\texttt{validated}) & \volref[I.7]{I}{ch:I_7}, \volref[II.8]{II}{ch:II_8}, \volref[III.2]{III}{subsec:III_2_c05} & $0/57$ \\
+    B.5 \texttt{C07} & Hybrid / Index-3-DAE & Stiftpendel (\texttt{validated}) & \volref[I.8]{I}{ch:I_8}, \volref[II.4]{II}{ch:II_4}, \volref[III.2]{III}{subsec:III_2_c07} & $26/57$ \\
+    B.6 \texttt{C09} & ODE / Hybrid / Takt & Fuzzy-Regelung zweier Tanks (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.5]{II}{ch:II_5}, \volref[III.3]{III}{subsec:III_3_c09} & $46/57$ \\
+    B.7 \texttt{C11} & DAE / Hybrid & SCARA-Roboter mit Strombegrenzung (\texttt{implemented}) & \volref[I.8]{I}{ch:I_8}, \volref[II.4]{II}{ch:II_4}, \volref[III.2]{III}{subsec:III_2_c11} & $49/57$ \\
+    B.8 \texttt{C12} & Hybrid / Stochastik & Sto{\ss}prozesse in einer Kugelreihe (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.9]{II}{subsec:II_9_c12_zeno}, \volref[III.2]{III}{subsec:III_2_c12} & $51/57$ \\
+    B.9 \texttt{C13} & DAE / Hybrid / MPC & Portalkran mit eingebetteter Regelung (\texttt{validated}) & \volref[I.4]{I}{ch:I_4}, \volref[II.1]{II}{ch:II_1}, \volref[III.11]{III}{ch:III_11} & $2/57$ \\
+    B.10 \texttt{C15} & ODE / Identifikation & Clearance-Identifikation (\texttt{validated}) & \volref[I.4]{I}{ch:I_4}, \volref[II.2]{II}{ch:II_2}, \volref[III.2]{III}{subsec:III_2_c15_c17r_c21} & --- \\
+    B.11 \texttt{C17R} & ODE / CA & SIR-Epidemie als ODE und Zellularautomat (\texttt{validated}) & \volref[I.10]{I}{ch:I_10}, \volref[II.10]{II}{ch:II_10}, \volref[III.2]{III}{subsec:III_2_c15_c17r_c21} & --- \\
+    B.12 \texttt{C19R} & PDE / Hybrid & Schadstofftransport im Grundwasser (\texttt{implemented}) & \volref[I.10]{I}{ch:I_10}, \volref[II.3]{II}{ch:II_3}, \volref[III.4]{III}{ch:III_4} & --- \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption{Die 24 offiziellen ARGESIM-Referenzaufgaben (Teil~2: A.13--A.24) mit Modellklasse, Verortung im dreib\"andigen Werk und Pr\"ufstatus.}
+  \caption{Die 24 offiziellen ARGESIM-Referenzaufgaben (Teil~2: B.13--B.24) mit Modellklasse, Verortung im dreib\"andigen Werk und Pr\"ufstatus.}
   \label{tab:appB_24_katalog_b}
   \scriptsize
   \setlength{\tabcolsep}{3.5pt}
@@ -68,19 +68,19 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
     \toprule
     \textbf{Blatt / ID} & \textbf{Modellklasse} & \textbf{Thema \& Katalogstatus} & \textbf{Verortung (Band I--III)} & \textbf{456-Matrix} \\
     \midrule
-    A.13 \texttt{C21} & ODE / DAE / Hybrid & Zustandsereignisse: H\"upfball \& Shockley-Diode (\texttt{validated}) & \volref[I.8]{I}{eq:I_8_c21_diode_dae}, \volref[II.5]{II}{subsec:II_5_c07_c21}, \volref[III.2]{III}{subsec:III_2_c15_c17r_c21} & $46/57$ \\
-    A.14 \texttt{CP2} & PDE / CA / Parallel & Parallele Simulation: MC, D2Q9-Kavit\"at, Saite (\texttt{validated}) & \volref[I.10]{I}{eq:I_10_cp2_vorticity}, \volref[II.11]{II}{ch:II_11}, \volref[III.5]{III}{ch:III_5} & --- \\
+    B.13 \texttt{C21} & ODE / DAE / Hybrid & Zustandsereignisse: H\"upfball \& Shockley-Diode (\texttt{validated}) & \volref[I.8]{I}{eq:I_8_c21_diode_dae}, \volref[II.5]{II}{subsec:II_5_c07_c21}, \volref[III.2]{III}{subsec:III_2_c15_c17r_c21} & $46/57$ \\
+    B.14 \texttt{CP2} & PDE / CA / Parallel & Parallele Simulation: MC, D2Q9-Kavit\"at, Saite (\texttt{validated}) & \volref[I.10]{I}{eq:I_10_cp2_vorticity}, \volref[II.11]{II}{ch:II_11}, \volref[III.5]{III}{ch:III_5} & --- \\
     \midrule
-    A.15 \texttt{C02} & DES & Flexible Montageanlage (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.16 \texttt{C04} & DES & Speisende Philosophen (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.17 \texttt{C06} & DES / Stochastik & Notaufnahme und Folgebehandlung (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.18 \texttt{C08} & DES / Stochastik & Kanal und Schleuse (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.19 \texttt{C10} & DES & Speisende Philosophen~II (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.20 \texttt{C14} & Diskrete Zeit & Lieferkette (\texttt{implemented}) & \volref[I.4]{I}{ch:I_4}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.21 \texttt{C16} & DES / Agenten & Restaurantdynamik (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.22 \texttt{C18} & Diskret / SciML & Nichtlineare Muskelidentifikation (\texttt{specified}) & \volref[I.4]{I}{ch:I_4}, \volref[II.2]{II}{ch:II_2}, \volref[III.7]{III}{ch:III_7} & --- \\
-    A.23 \texttt{C20} & DES & Komplexe Produktionsanlage (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
-    A.24 \texttt{C22} & DES & Warteschlangen mit Sonderregeln (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.9]{II}{ch:II_9}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.15 \texttt{C02} & DES & Flexible Montageanlage (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.16 \texttt{C04} & DES & Speisende Philosophen (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.17 \texttt{C06} & DES / Stochastik & Notaufnahme und Folgebehandlung (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.18 \texttt{C08} & DES / Stochastik & Kanal und Schleuse (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.19 \texttt{C10} & DES & Speisende Philosophen~II (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.20 \texttt{C14} & Diskrete Zeit & Lieferkette (\texttt{implemented}) & \volref[I.4]{I}{ch:I_4}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.21 \texttt{C16} & DES / Agenten & Restaurantdynamik (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.22 \texttt{C18} & Diskret / SciML & Nichtlineare Muskelidentifikation (\texttt{specified}) & \volref[I.4]{I}{ch:I_4}, \volref[II.2]{II}{ch:II_2}, \volref[III.7]{III}{ch:III_7} & --- \\
+    B.23 \texttt{C20} & DES & Komplexe Produktionsanlage (\texttt{implemented}) & \volref[I.9]{I}{ch:I_9}, \volref[II.6]{II}{ch:II_6}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
+    B.24 \texttt{C22} & DES & Warteschlangen mit Sonderregeln (\texttt{validated}) & \volref[I.9]{I}{ch:I_9}, \volref[II.9]{II}{ch:II_9}, \volref[III.3]{III}{subsec:III_3_des_benchmarks} & --- \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -89,6 +89,7 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
 \needspace{8\baselineskip}
 \subsection{Alt-Neu-Migrations\"ubersicht (v9.22 Gesamtausgabe nach Band~I--III)}
 \label{subsec:appB_migration}
+Im Feld \texttt{target\_id} bezeichnet das Pr\"afix vor dem Doppelpunkt den Typ des Sprungziels. Beispielsweise verweist \texttt{fig:} auf das LaTeX-Label im Buch. Die Grafikdatei steht im Abbildungsregister unter einer eigenen Asset-ID. Mehrere Sprungziele einer alten Stelle sind durch ein Semikolon getrennt.
 
 Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbreak simulation.md}, $12\,218$~Zeilen, 23~Kapiteldateien, 20~Studienbuch-\mbox{LaTeX}-Dateien, 13~Entw\"urfe unter \texttt{docs/lehrbuch/}, 100~Abbildungen und 20~Rechenlabore) wurde vollst\"andig in die dreib\"andige Einzelquellenstruktur \texttt{book/canonical/} sowie die 11-teiligen Testlabore \texttt{labs/*} \"uberf\"uhrt. Die vollst\"andige Maschinenmatrix auf Kapitel-, Unterabschnitts- (alle 374 H2-Sektionen), Abbildungs-, Benchmark- und Laborebene liegt in \texttt{docs/\allowbreak quality/\allowbreak grand\_revision/\allowbreak migration\_matrix.csv}. \tabref{tab:appB_migration_overview} zeigt die Kapitelabbildung im \"Uberblick.
 
@@ -127,30 +128,31 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
 \FloatBarrier
 \needspace{8\baselineskip}
 % =============================================================================
-\section{Die 24 ARGESIM-Referenzbl\"atter (A.1 bis A.24)}
+\section{Die 24 ARGESIM-Referenzbl\"atter (B.1 bis B.24)}
 \label{sec:appB_katalog}
 % =============================================================================
+Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen Bl\"attern A.1 bis A.24. Die Benchmarknamen wie CP1 und C01 bleiben editions\"ubergreifend eindeutig.
 \begingroup\sloppy
 
-\subsection{A.1 \textperiodcentered\ CP1 \textperiodcentered\ Parallele Simulationstechniken}
+\subsection{B.1 \textperiodcentered\ CP1 \textperiodcentered\ Parallele Simulationstechniken}
 \label{bm:CP1}\label{sec:appB_A01}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Tausend Feder-Masse-Versuche, gekoppelte Populationen und eine angeregte Saite werden auf mehrere Kerne verteilt. Welche Arbeit ist parallelisierbar und wie verifizieren wir das Ergebnis unabh\"angig von der Summationsreihenfolge?
   \item \textbf{Gleichungen und Parameter:}
-    \emph{Teil~A (Oszillator-Sweep):} $m\tddot{x} + d\tdot{x} + kx = 0$ mit $m=1\unit{kg}$, $k=100\unit{N/m}$, $x(0)=1\unit{m}$, $\tdot{x}(0)=0$, Variation $d \in [0{,}1;\, 5]\unit{kg/s}$.
+    \emph{Teil~A (Oszillator):} $m\ddot x+d\dot x+kx=0$ mit $m=450\unit{kg}$, $k=9000\unit{N/m}$, $x(0)=0{,}1\unit{m}$ und $\dot x(0)=0$. F\"ur jeden Lauf wird $d$ gleichverteilt zwischen $800$ und $1200\unit{kg/s}$ gezogen und bis $T=2\unit{s}$ festgehalten. Damit variiert die D\"ampfung von Versuch zu Versuch.
     \emph{Teil~B (10-Zustands-R\"auber-Beute-Kette):} F\"unf gekoppelte Lotka--Volterra-Paare $(x_i, z_i)$ auf $t \in [0, 100]$, Auswertung der 10 Endwerte bei $t=100$.
-    \emph{Teil~C (angeregte Saite):} $\partial_{tt} u = c^2 \partial_{xx} u$ auf $x \in [0, L]$ ($L = 10\unit{m}$, \mbox{$N_x = 800$~Intervalle}), fest bei $x=0$, Randantrieb $u(L,t) = \mathrm{e}^{-0{,}2t}\sin(t)$, Sensoren bei $0{,}1L \dots 0{,}9L$ bis $T = 30\unit{s}$.
+    \emph{Teil~C (Saite):} $\partial_{tt}u=c^2\partial_{xx}u$ mit $c^2=1/2$, $L=10\unit{m}$, $800$ Raumintervallen und Nullstart f\"ur Auslenkung und Geschwindigkeit. Links ist die Saite fest, rechts gilt $u(L,t)=\exp(-0{,}2t)\sin(t)$. Die f\"unf Sensoren bei $x/L=0{,}1$, $0{,}25$, $0{,}5$, $0{,}75$, $0{,}9$ zeichnen bis $T=30\unit{s}$ auf.
   \item \textbf{H\"artefall und Methodenvergleich:} Bei Teil~A sind L\"aufe unabh\"angig; bei Teil~C erzeugen Teilgebietsgrenzen Datenaustausch und Gleitkomma-Assoziativit\"atsdifferenzen. Vergleich von seriellem RK4 gegen zerlegte Rechnung sowie \texttt{DOP853} f\"ur Teil~B.
   \needspace{5\baselineskip}
   \item \textbf{CLI und Validierung:} Registrierte Aufgaben: \texttt{A}, \texttt{B}, \texttt{B-validate}, \texttt{C}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli describe CP1}};\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run CP1 B-validate}}.\\ Speed-up $S_p = T_1/T_p$ erfordert identische Zeitmessgrenzen inkl.\ Aufbaukosten (\volref[Kap.~III.6]{III}{ch:III_6}).
 \end{itemize}
 
-\subsection{A.2 \textperiodcentered\ C01 \textperiodcentered\ Lithiumcluster unter Elektronenbeschuss}
+\subsection{B.2 \textperiodcentered\ C01 \textperiodcentered\ Defektzentren in bestrahltem Lithiumfluorid}
 \label{bm:C01}\label{sec:appB_A02}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Nach Abschalten der Elektronenanregung relaxieren Dreiercluster (Trimer) $r(t)$, Dimer $m(t)$ und freie Lithium-Monomere $f(t)$ auf getrennten Zeitskalen bei konstanter Atombilanz $3r + 2m + f$ f\"ur $P = L_{\mathrm{loss}} = 0$.
+  \item \textbf{Ph\"anomen und Leitfrage.} Bestrahlung erzeugt F-Zentren in Lithiumfluorid. Ein einzelnes F-Zentrum ist ein an einer Anionenleerstelle gebundenes Elektron. Die Variablen $f,m,r$ z\"ahlen Einzelzentren und Aggregate aus zwei bzw.\ drei Zentren. Wie ver\"andert sich ihre Verteilung nach Abschalten der Quelle?
   \item \textbf{Gleichungen und Parameter:} (\texttt{c01\_\allowbreak lithium\_\allowbreak cluster.py})
   \begin{align*}
     \tdot{r} &= -\gamma_r r + k_r m f, \qquad
@@ -159,11 +161,11 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
     \quad \text{gem\"a{\ss} Definition~\eqref{eq:III_2_c01}},
   \end{align*}
   mit Standardparametern $k_r = 1{,}0$, $k_f = 0{,}1$, $L_{\mathrm{loss}} \in \{10^2, 10^{2{,}5}, 10^3, 10^{3{,}5}, 10^4\}$, $\gamma_r = 0{,}1$, $\gamma_m = 1{,}0$, Abschaltproduktion $P = 0{,}0$ und Anfangszustand $(r_0, m_0, f_0) = (84{,}99;\, 1{,}674;\, 9{,}975)$ auf $t \in [0, 10]$.
-  \item \textbf{H\"artefall und Methodenvergleich:} Hohe Verlustraten ($L_{\mathrm{loss}} = 10^4$) erzwingen kurze \"Ubergangsschichten; Gegenprobe mittels Atombilanz $\dderiv{}{t}(3r + 2m + f) = P - L_{\mathrm{loss}} f$ und Radau-Referenz (\volref[Kap.~I.2]{I}{subsec:I_2_lb03}, \volref[Kap.~III.2]{III}{subsec:III_2_c01}).
+  \item \textbf{H\"artefall und Methodenvergleich:} Hohe Verlustraten ($L_{\mathrm{loss}} = 10^4$) erzwingen kurze \"Ubergangsschichten; Gegenprobe mittels Bilanz der Defekt\"aquivalente $\dderiv{}{t}(3r + 2m + f) = P - L_{\mathrm{loss}} f$ und Radau-Referenz (\volref[Kap.~I.2]{I}{subsec:I_2_lb03}, \volref[Kap.~III.2]{III}{subsec:III_2_c01}).
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C01 A}). Status: \texttt{validated}.
 \end{itemize}
 
-\subsection{A.3 \textperiodcentered\ C03 \textperiodcentered\ Geschalteter Klasse-E-Verst\"arker}
+\subsection{B.3 \textperiodcentered\ C03 \textperiodcentered\ Geschalteter Klasse-E-Verst\"arker}
 \label{bm:C03}\label{sec:appB_A03}
 
 \begin{itemize}
@@ -173,47 +175,47 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C03 A}). Beobachtungsfenster $5$ und $10\,\mu\unit{s}$, Budget $0{,}001\times\text{Komponentenskala}$. \textbf{456-Matrix:} \textbf{4 von 57} Einstellungen bestehen (\texttt{ELIQSS1(2e-4)} $\Score=0{,}199$, \texttt{ELIQSS3(2e-4)} $\Score=0{,}692$, \texttt{RK4} $\Score=4{,}58\cdot 10^{-11}$, \texttt{RK45} $\Score=1{,}06\cdot 10^{-6}$; Korrektur des veralteten Vorauflagenwerts $5/57$).
 \end{itemize}
 
-\subsection{A.4 \textperiodcentered\ C05 \textperiodcentered\ Steifes Zweizustandsmodell mit Hysterese}
+\subsection{B.4 \textperiodcentered\ C05 \textperiodcentered\ Steifes Zweizustandsmodell mit Hysterese}
 \label{bm:C05}\label{sec:appB_A04}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Ein schneller Zustand $y_1$ relaxiert mit Zeitkonstante $1/a \approx 0{,}370\,\mu\unit{s}$ gegen das bewegte Ziel von $y_2$ und l\"ost gerichtete Schaltungen mit Hysterese aus.
   \item \textbf{Gleichungen und Parameter:} $\tdot{y}_1 = a(y_2 + c_2 - y_1)$, $\tdot{y}_2 = b(c_4 - y_2)$ (\glref{eq:III_2_c05}) mit $a = 2{,}7\cdot 10^6\unit{s}^{-1}$, $b = 3{,}5651205\unit{s}^{-1}$, Anfangszustand $(4{,}2;\, 0{,}3)$, Schwellen $5{,}8 / 2{,}5$ sowie Moduspaaren $(c_2, c_4) = (0{,}4;\, 5{,}5)$ bzw.\ $(-0{,}3;\, 2{,}73)$ in \texttt{c05\_\allowbreak two\_\allowbreak state.py} (\volref[Kap.~III.2]{III}{subsec:III_2_c05}).
-  \item \textbf{H\"artefall und Methodenvergleich:} Explizites Euler ist auf $h \le 2/a = 0{,}7407\,\mu\unit{s}$ begrenzt, \texttt{dop54} ben\"otigt $2{,}86\cdot 10^6$ Schritte \"uber $3{,}5\unit{s}$. Exakte st\"uckweise L\"osung plus Bisektion liefert Referenzschaltzeiten ($t_1 = 1{,}108306\unit{s}$, $t_2 = 2{,}129685\unit{s}$, $t_3 = 3{,}054153\unit{s}$).
+  \item \textbf{H\"artefall und Methodenvergleich:} Explizites Euler ist auf $h \le 2/a = 0{,}7407\,\mu\unit{s}$ begrenzt, aus dem Stabilit\"atsintervall von \texttt{dop54} ergeben sich rechnerisch rund $2{,}86\cdot 10^6$ Schritte als Aufwandssch\"atzung \"uber $3{,}5\unit{s}$. Exakte st\"uckweise L\"osung plus Bisektion liefert Referenzschaltzeiten ($t_1 = 1{,}108306\unit{s}$, $t_2 = 2{,}129685\unit{s}$, $t_3 = 3{,}054153\unit{s}$).
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{C}, \texttt{D}, \texttt{simulate}, \texttt{validate}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C05 validate}}. Standardreferenz: 5~Schaltungen (Aufgabe~D: 62~Schaltungen; $3{,}5$-s-Fenster: 3~Schaltungen). \textbf{456-Matrix:} \textbf{0 von 57} Einstellungen bestehen; erst implizite L\"oser (\texttt{Radau}, \texttt{ESDIRK32}, \texttt{BDF}) mit Ereignissteuerung bestehen in der 138er-Steifigkeitsstudie.
 \end{itemize}
 
-\subsection{A.5 \textperiodcentered\ C07 \textperiodcentered\ Stiftpendel}
+\subsection{B.5 \textperiodcentered\ C07 \textperiodcentered\ Stiftpendel}
 \label{bm:C07}\label{sec:appB_A05}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Ein Fadenpendel der L\"ange $l = 1{,}0\unit{m}$ ($m = 1{,}02\unit{kg}$, viskose D\"ampfung $d = 0{,}2\unit{kg/s}$ bzw.\ $d = 0$ im unged\"ampften Sprungtest, $g = 9{,}81\unit{m/s^2}$) trifft bei $\phi_p = -\pi/12$ auf einen Stift im Abstand $l_p = 0{,}7\unit{m}$ und schwingt mit Restl\"ange $l_s = l - l_p = 0{,}3\unit{m}$ weiter.
   \item \textbf{Gleichungen und Parameter:} Polarform $\tdot{\phi} = \omega$, $\tdot{\omega} = -(g/L_k)\sin\phi - (d/m)\omega$ ($L_1 = l$, $L_2 = l_s$) mit Sprungbedingung $L_1 \omega^- = L_2 \omega^+$ am Kontakt (\glref{eq:III_2_c07_jump}), bzw.\ kartesische Index-3-DAE $(x - x_k)^2 + (y - y_k)^2 = L_k^2$ f\"ur \texttt{RATTLE} (\volref[Kap.~I.8]{I}{ch:I_8}).
-  \item \textbf{H\"artefall und Methodenvergleich:} Ein falscher L\"angenfaktor beim Reset bricht die Energieerhaltung; Phasenfehler verschieben Folgekontakte. Kontrolle durch \texttt{DOP853} und \texttt{RATTLE} (Bindungsfehler $< 4{,}45\cdot 10^{-16}\unit{m}$).
+  \item \textbf{Gegenprobe.} Am Kontakt erh\"alt der Reset die Tangentialgeschwindigkeit $L\omega$. Den geometrischen Bindungsfehler misst man mit $|\|q-q_k\|-L_k|$ in Metern, den quadrierten Defekt mit $|\|q-q_k\|^2-L_k^2|$ in Quadratmetern. Die Kontaktzeit und die Phase vergleicht man separat mit der Polarform.
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C07 A}). Matrixfall A(i) bis $2\unit{s}$ mit $1\unit{ms}$ Zeitbudget: \textbf{26 von 57} Einstellungen bestehen.
 \end{itemize}
 
-\subsection{A.6 \textperiodcentered\ C09 \textperiodcentered\ Fuzzy-Regelung zweier Tanks}
+\subsection{B.6 \textperiodcentered\ C09 \textperiodcentered\ Fuzzy-Regelung zweier Tanks}
 \label{bm:C09}\label{sec:appB_A06}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Zwei gekoppelte zylindrische Tanks werden \"uber einen zeitdiskreten Fuzzy-Regler (Sample-and-Hold im Takt $T_{\mathrm{ab}}$) auf Sollpegel geregelt.
-  \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t = 0{,}0154\unit{m^2}$, Ausflusskonstanten $k_{12}, k_a$, Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}) und Linearisierungs-Abtastgrenze $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
+  \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t = 0{,}0154\unit{m^2}$, Ausflusskonstanten $k_{12}, k_a$, Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}) . Im lokalen Ein-Tank-Modell mit proportionalem Regler und Halteglied gilt f\"ur das im Kapitel gew\"ahlte Reglerverh\"altnis $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Taktverz\"ogerung, Fehlervorzeichen und Einheitenwechsel ($\unit{cm}$ vs.\ $\unit{m}$) verzerren das Langzeitplateau ($53{,}585\unit{cm}$ vs.\ $41{,}916\unit{cm}$ im Fenster $54\,000$--$56\,000\unit{s}$). Kontrolle durch \texttt{DOP853} mit identisch \mbox{abgetastetem Regler.}
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{run}, \texttt{validate} (\texttt{python3}~\texttt{-m} \mbox{\texttt{argesim\_benchmarks.cli}} \texttt{run C09 validate}). Im 16-Takt-Fenster bestehen \textbf{46 von 57} Einstellungen.
 \end{itemize}
 
-\subsection{A.7 \textperiodcentered\ C11 \textperiodcentered\ SCARA-Roboter mit strombegrenzten Antrieben}
+\subsection{B.7 \textperiodcentered\ C11 \textperiodcentered\ SCARA-Roboter mit strombegrenzten Antrieben}
 \label{bm:C11}\label{sec:appB_A07}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Ein dreiachsiger SCARA-Manipulator wird durch strombegrenzte Antriebe gef\"uhrt; wann greift die S\"attigung $\sat(\statevec{u})$ in die Gelenkbewegung ein?
-  \item \textbf{Gleichungen und Parameter:} Neun Zust\"ande (Gelenkwinkel $\statevec{q} \in \R^3$, Geschwindigkeiten $\tdot{\statevec{q}} \in \R^3$, Antriebsstr\"ome bzw.\ Reglerzust\"ande $\statevec{i} \in \R^3$) gem\"a{\ss} \glref{eq:III_2_c11} mit nichtlinearer Tr\"agheitsmatrix $\mat{M}(\statevec{q})$ und Motorkonstanten $L_{\mathrm{mot}}, R_{\mathrm{mot}}, \mat{K}_e$.
+  \item \textbf{Gleichungen und Parameter:} Neun Zust\"ande (Gelenkkoordinaten $\statevec{q}=(\theta_1,\theta_2,z)^T$ in Radiant, Radiant und Metern, Geschwindigkeiten $\tdot{\statevec{q}} \in \R^3$, Antriebsstr\"ome bzw.\ Reglerzust\"ande $\statevec{i} \in \R^3$) gem\"a{\ss} \glref{eq:III_2_c11} mit nichtlinearer Tr\"agheitsmatrix $\mat{M}(\statevec{q})$ und Motorkonstanten $L_{\mathrm{mot}}, R_{\mathrm{mot}}, \mat{K}_e$.
   \item {\widowpenalty=10000\textbf{H\"artefall und Methodenvergleich:} Ein zul\"assiger Endstrom garantiert noch keine korrekte S\"attigungsflanke im Intervall. Gegenprobe mit SciPy \texttt{Radau} auf identischer rechter~Seite.\par}
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C}, \texttt{main} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C11 main}). Im $0{,}1$-ms-Matrixtest bestehen \textbf{49 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $52/57$).
 \end{itemize}
 
-\subsection{A.8 \textperiodcentered\ C12 \textperiodcentered\ Sto{\ss}prozesse in einer Kugelreihe}
+\subsection{B.8 \textperiodcentered\ C12 \textperiodcentered\ Sto{\ss}prozesse in einer Kugelreihe}
 \label{bm:C12}\label{sec:appB_A08}
 
 \begin{itemize}
@@ -223,7 +225,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C12 A}). Matrix-Zielgr\"o{\ss}en $(1, 2, 3)\unit{s}$ und $(0, 0, 0, 1)\unit{m/s}$: \textbf{51 von 57} Einstellungen bestehen (Korrektur des veralteten Vorauflagenwerts $53/57$).
 \end{itemize}
 
-\subsection{A.9 \textperiodcentered\ C13 \textperiodcentered\ Portalkran mit eingebetteter Regelung}
+\subsection{B.9 \textperiodcentered\ C13 \textperiodcentered\ Portalkran mit eingebetteter Regelung}
 \label{bm:C13}\label{sec:appB_A09}
 
 \begin{itemize}
@@ -233,37 +235,37 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C13 A}). Im Matrixraster ($-800\unit{N}$ von $4$ bis $7\unit{s}$, Horizont $15\unit{s}$) bestehen \textbf{2 von 57} Einstellungen (\texttt{RK4}, \texttt{RK45}).
 \end{itemize}
 
-\subsection{A.10 \textperiodcentered\ C15 \textperiodcentered\ Clearance-Identifikation}
+\subsection{B.10 \textperiodcentered\ C15 \textperiodcentered\ Clearance-Identifikation}
 \label{bm:C15}\label{sec:appB_A10}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Ein Zweikompartiment-Pharmakokinetikmodell erh\"alt eine feste Dosis $D = 2500$ \"uber verschiedene Infusionsdauern $\tau \in \{0{,}5;\, 3;\, 240\}$; wie lassen sich die Transferraten aus verrauschten Konzentrationskurven identifizieren?
-  \item \textbf{Gleichungen und Parameter:} Lineares Zweikompartiment-ODE-System $\tdot{c}_1 = -(k_{10}+k_{12})c_1 + k_{21}c_2 + u(t)/V_1$, $\tdot{c}_2 = k_{12}c_1 - k_{21}c_2$ mit Rechteckpuls der H\"ohe $D/\tau$ auf $[0, \tau]$ (Fl\"ache $D = 2500$) bis $t = 240$.
+  \item \textbf{Was flie{\ss}t wohin?} $x_1,x_2$ sind Stoffmengen. Der zweite Index in $k_{ij}$ bezeichnet hier den Ausgangsort. Es gilt $\dot x_1=f-(k_{01}+k_{21})x_1+k_{12}x_2$ und $\dot x_2=k_{21}x_1-k_{12}x_2$. Beim Addieren heben sich die inneren Str\"ome auf. \"Ubrig bleibt $\dot x_1+\dot x_2=f-k_{01}x_1$. Mit $f=D/\tau$ w\"ahrend der Infusion, danach $f=0$, betr\"agt die insgesamt zugef\"uhrte Menge $D$. Gemessen wird $c_1=x_1/V_1$. Die Raten tragen die Einheit inverse Zeit.
   \item \textbf{H\"artefall und Methodenvergleich:} Schlecht konditionierte Parameteranpassung \mbox{verst\"arkt} Messrauschen; Aufspaltung an $t = \tau$ sichert die exakte st\"uckweise analytische L\"osung. Aufgabe~C f\"uhrt $1000$ Monte-Carlo-Sch\"atzungen aus.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C15 A}). Status: \texttt{validated} (au{\ss}erhalb der 456-Matrix).
 \end{itemize}
 
-\subsection{A.11 \textperiodcentered\ C17R \textperiodcentered\ SIR-Dynamik mit ODE und zellul\"arem Automaten}
+\subsection{B.11 \textperiodcentered\ C17R \textperiodcentered\ SIR-Dynamik mit ODE und zellul\"arem Automaten}
 \label{bm:C17R}\label{sec:appB_A11}
 
 \begin{itemize}
   \item {\interlinepenalty=10000\textbf{Ph\"anomen und Leitfrage:} Eine Epidemie breitet sich sowohl in einer homogen gemischten ODE als auch auf einem r\"aumlichen FHP-I-Zellularautomaten mit lokalen \mbox{Kontaktregeln}~aus.\par}
-  \item \textbf{Gleichungen und Parameter:} Kontinuierliches SIR-System \glref{eq:III_2_c17r} ($S + I + R = N = 10\,000$) mit exakter Kalibrierung $\gamma = -(c/N)\ln(1 - \alpha)$ und $\delta = -\ln(1 - \beta)$ gem\"a{\ss} \glref{eq:III_2_c17r_calib} gegen den diskreten Automaten.
-  \item \textbf{H\"artefall und Methodenvergleich:} Einzelne CA-Realisierungen streuen stark und zeigen r\"aumliche Clusterbildung trotz identischer Gesamtinfektionsspitze.
+  \item \textbf{Gleichungen und Parameter.} Bei einer konstanten Gef\"ahrdungsrate $\lambda$ ist die Wahrscheinlichkeit, einen Takt $\Delta t$ ohne \"Ubergang zu \"uberstehen, $\exp(-\lambda\Delta t)=1-p$. Also ist $\lambda=-\ln(1-p)/\Delta t$. F\"ur den Buchversuch mit Einheitstakt und homogener Kontaktannahme folgen die Koeffizienten aus \glref{eq:III_2_c17r_calib}.
+  \item \textbf{Gegenprobe.} Die SIR-Gleichung mittelt \"uber Kontakte. Im r\"aumlichen Automaten begegnen sich Nachbarn, die bereits gemeinsame Kontakte hatten. Sowohl die H\"ohe als auch die Zeit der Infektionsspitze k\"onnen deshalb abweichen. Mehrere Realisierungen zeigen die statistische Streuung.
   \item {\raggedright\textbf{CLI und Validierung:} Aufgaben \texttt{ca}, \texttt{compare}, \texttt{ode}, \texttt{task1} (\mbox{\texttt{python3 -m argesim\_benchmarks.cli}} \texttt{run C17R compare}). Status: \texttt{validated}.\par}
 \end{itemize}
 
-\subsection{A.12 \textperiodcentered\ C19R \textperiodcentered\ Transport im Grundwasser}
+\subsection{B.12 \textperiodcentered\ C19R \textperiodcentered\ Transport im Grundwasser}
 \label{bm:C19R}\label{sec:appB_A12}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Eine Schadstoffquelle am Ursprung str\"omt durch ein zweidimensionales Grundwasserfeld auf einen Brunnen bei $(5, 0)\unit{m}$ zu; wann wird die Konzentrationsschwelle am Brunnen \"uberschritten?
   \item \textbf{Gleichungen und Parameter:} 2D-Advektions-Dispersions-PDE \glref{eq:III_4_c19r_pde} mit Porosit\"at $\eta = 0{,}25$, Aquiferm\"achtigkeit $b = 10\unit{m}$ ($\eta b = 2{,}5\unit{m^3/m^2}$), Abstandsgeschwindigkeit $v_x = 10^{-5}\unit{m/s} = 0{,}864\unit{m/d}$, isotroper Dispersivit\"at $\alpha_L = \alpha_T = 0{,}05\unit{m}$ ($D_x = D_y = 5\cdot 10^{-7}\unit{m^2/s} = 0{,}0432\unit{m^2/d}$ im C19R-Standard; \bspref{bsp:III_4_step_bound} pr\"uft zudem eine anisotrope $20{:}1$-Testvariante mit $D_x = 0{,}864\unit{m^2/d}$), Zerfall $\lambda = 10^{-6}\ln(10)\unit{s}^{-1}$ (Task~B/C bzw.\ $\lambda = 0$ in Task~A) und Quellrate $\dot{m} = 2{,}0\unit{mg/s}$ (\volref[Kap.~III.4]{III}{ch:III_4}). Gittervarianten: $65\times 33$-Fixed-Center-Nahfeldgitter ($\dx = 0{,}25\unit{m}$ am Sensor $(5,0)\unit{m}$), Standardgitter $71\times 41$ ($\dx = \dy = 1{,}0\unit{m}$ in \texttt{c19\_\allowbreak problem}) sowie Task-A-Querschnitte bei $x = 50\unit{m}$ mit $\dx \in \{8,\, 4,\, 2\}\unit{m}$ ($10\times 6$, $19\times 11$, $36\times 21$).
-  \item \textbf{H\"artefall und Methodenvergleich:} Beim Gitterverfeinern m\"ussen Punktquelle und Brunnenablesung (Peaceman-Korrektur vs.\ Zellmittel) konsistent skaliert werden. Unabh\"angige Kontrolle \"uber die analytische Green-Integralformel.
+  \item \textbf{Messgr\"o{\ss}e.} Der Sensor kann den Punktwert der Konzentration oder einen Mittelwert \"uber eine festgelegte Fl\"ache darstellen. W\"ahle dasselbe Messfunktional f\"ur Simulation und Green-Referenz und skaliere die Quellmasse bei Gitterverfeinerung konsistent. Der Peaceman-Radius geh\"ort zu einer Druck-Durchfluss-Beziehung an einem Brunnen. Eine Anwendung auf zeitabh\"angige Konzentrationen erfordert ein eigenes Transportmodell.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C19R A}). Status: \texttt{implemented}.
 \end{itemize}
 
-\subsection{A.13 \textperiodcentered\ C21 \textperiodcentered\ Zustandsereignisse und strukturvariable Systeme}
+\subsection{B.13 \textperiodcentered\ C21 \textperiodcentered\ Zustandsereignisse und strukturvariable Systeme}
 \label{bm:C21}\label{sec:appB_A13}
 
 \begin{itemize}
@@ -273,25 +275,29 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{dynamic-\allowbreak contact}, \texttt{event-\allowbreak contact}, \texttt{pendulum-\allowbreak basic}, \texttt{pendulum-\allowbreak kick}, \texttt{rlc-\allowbreak diode} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C21 event-\allowbreak contact}). Im Ballfenster der 456-Matrix bestehen \textbf{46 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $36/57$).
 \end{itemize}
 
-\subsection{A.14 \textperiodcentered\ CP2 \textperiodcentered\ Parallele und verteilte Simulation}
+\subsection{B.14 \textperiodcentered\ CP2 \textperiodcentered\ Parallele und verteilte Simulation}
 \label{bm:CP2}\label{sec:appB_A14}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Drei rechenintensive Probleme --- Monte-Carlo-Oszillatoren, die deckelgetriebene Kavit\"at (\emph{Lid-Driven Cavity}) und eine gezupfte Saite --- pr\"ufen Genauigkeit, Massenerhaltung und Parallelskalierung.
-  \item \textbf{Gleichungen und Parameter:} \emph{Fall~1 (Monte Carlo):} Feder-Masse-D\"ampfer mit $m=250$, $k=9000$, $d=1000$ unter stochastischen St\"orungen. \emph{Fall~2 (Kavit\"at):} Inkompressible Navier--Stokes-Str\"omung auf $[0, 1]^2$ bei $\Rey = 100$ bzw.\ $\Rey = 1000$ mit \texttt{D2Q9}-BGK-LBM ($\csound^2 = 1/3$, massenerhaltendem Bounce-Back mit $L=N$ vs.\ inkonsistenter Equilibrium-Deckelbedingung mit $L=N-1$) sowie Wirbel-Stromfunktion (\texttt{DOP853}, \texttt{Gruppen-QSS}). \emph{Fall~3 (Saite):} 1D-Wellengleichung $\partial_{tt}u = c^2\partial_{xx}u$ mit St\"ormer--Verlet, Newmark und d'Alembert-Referenz (\volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5}).
+  \item \textbf{Gleichungen und Parameter:} \emph{Fall~1 (Monte Carlo):} Feder-Masse-D\"ampfer mit $m=450\unit{kg}$, $k=9000\unit{N/m}$. F\"ur jede Bahn wird einmal $d\sim U(800,1200)\unit{kg/s}$ gezogen (Mittelwert $1000\unit{kg/s}$). Innerhalb der Bahn ist die Bewegung bei gegebenem Anfangszustand deterministisch. \emph{Fall~2 (Kavit\"at):} Inkompressible Navier--Stokes-Str\"omung auf $[0, 1]^2$ bei $\Rey = 100$ bzw.\ $\Rey = 1000$ mit \texttt{D2Q9}-BGK-LBM ($\csound^2 = 1/3$, massenerhaltendem Bounce-Back mit $L=N$ vs.\ inkonsistenter Equilibrium-Deckelbedingung mit $L=N-1$) sowie Wirbel-Stromfunktion (\texttt{DOP853}, \texttt{Gruppen-QSS}). \emph{Fall~3 (Saite):} 1D-Wellengleichung $\partial_{tt}u = c^2\partial_{xx}u$ mit St\"ormer--Verlet, Newmark und d'Alembert-Referenz (\volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5}).
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{1}, \texttt{2}, \texttt{3} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP2 2}). Status: \texttt{validated}.
 \end{itemize}
 
-\subsection{A.15 \textperiodcentered\ C02 \textperiodcentered\ Flexible Montageanlage}
+\subsection{B.15 \textperiodcentered\ C02 \textperiodcentered\ Flexible Montageanlage}
 \label{bm:C02}\label{sec:appB_A15}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Werkst\"ucke auf Paletten durchlaufen acht ringf\"ormig gekoppelte Stationen \"uber endliche F\"orderer ($v = 18\unit{m/min}$, Palettenl\"ange $0{,}36\unit{m}$, Umsetzerzeit $2{,}0\unit{s}$, Warmlauf $120\unit{min}$, Ende $600\unit{min}$).
   \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Bei Palettensweeps von $10$ bis $36$ f\"uhren gleichzeitige Freigaben bei $13, 14, 25$ Paletten zu 11 dokumentierten Abweichungen zwischen \texttt{CSIM}- und \texttt{SimEvents}-Konventionen.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{main}, \texttt{study} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C02 main}). Gegenprobe: Palettenkennung bleibt in Transport, Puffer und Station streng erhalten.
+  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+\begin{lstlisting}[language=bash]
+python3 -m argesim_benchmarks.cli run C02 main \
+  --kwargs-json '{"num_pallets":10}'
+\end{lstlisting}
 \end{itemize}
 
-\subsection{A.16 \textperiodcentered\ C04 \textperiodcentered\ Speisende Philosophen}
+\subsection{B.16 \textperiodcentered\ C04 \textperiodcentered\ Speisende Philosophen}
 \label{bm:C04}\label{sec:appB_A16}
 
 \begin{itemize}
@@ -300,25 +306,29 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{compare}, \texttt{refinements}, \texttt{run}\\ (\texttt{python3 -m \mbox{argesim\_benchmarks.cli} run C04 compare}). Status: \texttt{implemented}.
 \end{itemize}
 
-\subsection{A.17 \textperiodcentered\ C06 \textperiodcentered\ Notaufnahme und Folgebehandlung}
+\subsection{B.17 \textperiodcentered\ C06 \textperiodcentered\ Notaufnahme und Folgebehandlung}
 \label{bm:C06}\label{sec:appB_A17}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Wiederkehrende Patienten koppeln Erstversorgung und Nachbehandlung an geteilten Ressourcen; wie beeinflussen \texttt{FIFO} und medizinische Priorit\"at (\texttt{PRIORITY}) die 21 Tageskennzahlen?
-  \item {\raggedright\textbf{Modell und H\"artefall:} Stochastisches DES-Netzwerk auf \texttt{DesScheduler} (\mbox{\texttt{c06\_emergency\_department.py}}), 100 unabh\"angige Tagesreplikationen zur Eingrenzung nach Hoeffding \glref{eq:III_3_hoeffding} gegen publizierte STROBOSCOPE-Referenzen.\par}
+  \item \textbf{Replikationen.} Das Modell simuliert 100 unabh\"angige Tage. F\"ur Hoeffdings Schranke braucht man zus\"atzlich eine sicher beschr\"ankte Tageskennzahl $X\in[a,b]$, eine gew\"unschte Genauigkeit und eine Irrtumswahrscheinlichkeit. Die kleinste und gr\"o{\ss}te Beobachtung der 100 Tage ergeben allein keine gesicherten Grenzen $a,b$.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C06 A}). Gegenprobe: Patientenbilanz pro Tagesfenster exakt geschlossen.
 \end{itemize}
 
-\subsection{A.18 \textperiodcentered\ C08 \textperiodcentered\ Kanal und Schleuse}
+\subsection{B.18 \textperiodcentered\ C08 \textperiodcentered\ Kanal und Schleuse}
 \label{bm:C08}\label{sec:appB_A18}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Schiffe laufen ost- und westw\"arts auf eine gemeinsame Schleuse zu; wie steuern \texttt{eastmax}- und \texttt{westmax}-Politiken Fahrtrichtungswechsel und Leerfahrten?
   \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-DES (\texttt{c08\_\allowbreak canal\_\allowbreak and\_\allowbreak lock.py}) mit f\"unf deterministischen Ankunftspl\"anen plus stochastischem Betrieb; Gleichzeitigkeiten verlangen strikte Tie-Break-Ordnung.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{C}, \texttt{replication} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C08 replication}). Status: \texttt{validated}.
+  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+\begin{lstlisting}[language=bash]
+python3 -m argesim_benchmarks.cli run C08 replication \
+  --kwargs-json '{"eastmax":3,"westmax":3}'
+\end{lstlisting}
 \end{itemize}
 
-\subsection{A.19 \textperiodcentered\ C10 \textperiodcentered\ Speisende Philosophen~II}
+\subsection{B.19 \textperiodcentered\ C10 \textperiodcentered\ Speisende Philosophen~II}
 \label{bm:C10}\label{sec:appB_A19}
 
 \begin{itemize}
@@ -327,7 +337,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C10 A}). Status: \texttt{implemented}.
 \end{itemize}
 
-\subsection{A.20 \textperiodcentered\ C14 \textperiodcentered\ Lieferkette}
+\subsection{B.20 \textperiodcentered\ C14 \textperiodcentered\ Lieferkette}
 \label{bm:C14}\label{sec:appB_A20}
 
 \begin{itemize}
@@ -336,7 +346,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A1}, \texttt{A2}, \texttt{B1}, \texttt{B2}, \texttt{C1}, \texttt{C2} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C14 A1}). Status: \texttt{implemented}.
 \end{itemize}
 
-\subsection{A.21 \textperiodcentered\ C16 \textperiodcentered\ Restaurantdynamik}
+\subsection{B.21 \textperiodcentered\ C16 \textperiodcentered\ Restaurantdynamik}
 \label{bm:C16}\label{sec:appB_A21}
 
 \begin{itemize}
@@ -345,7 +355,7 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C16 A}). Status: \texttt{validated}.
 \end{itemize}
 
-\subsection{A.22 \textperiodcentered\ C18 \textperiodcentered\ Identifikation nichtlinearer Dynamik}
+\subsection{B.22 \textperiodcentered\ C18 \textperiodcentered\ Identifikation nichtlinearer Dynamik}
 \label{bm:C18}\label{sec:appB_A22}
 
 \begin{itemize}
@@ -357,16 +367,20 @@ Das Vorg\"angerwerk (v9.22, \texttt{lehrbuch\_\allowbreak numerische\_\allowbrea
   Status: \texttt{specified}.\par}
 \end{itemize}
 
-\subsection{A.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}
+\subsection{B.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}
 \label{bm:C20}\label{sec:appB_A23}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} F\"unf Stationen mit begrenzten Puffern, Transportstrecken und Nacharbeitsschleifen fertigen sechs Operationen; wie verteilen sich Durchlaufzeit und Auslastung?
   \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-Anlage (\texttt{c20\_\allowbreak complex\_\allowbreak production.py}), 360~L\"aufe \"uber drei Auftragsb\"ucher mit 36~Replay-Gegenproben. Werkst\"ucke in Nacharbeit bleiben im Systembestand und d\"urfen nicht doppelt gez\"ahlt werden.
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{experiment}, \texttt{replication}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C20 replication}}. Status: \texttt{implemented}.
+  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+\begin{lstlisting}[language=bash]
+python3 -m argesim_benchmarks.cli run C20 replication \
+  --kwargs-json '{"order_scenario":"OSc1","plant_scenario":"PSc1"}'
+\end{lstlisting}
 \end{itemize}
 
-\subsection{A.24 \textperiodcentered\ C22 \textperiodcentered\ Warteschlangen mit Sonderregeln}
+\subsection{B.24 \textperiodcentered\ C22 \textperiodcentered\ Warteschlangen mit Sonderregeln}
 \label{bm:C22}\label{sec:appB_A24}
 
 \begin{itemize}
