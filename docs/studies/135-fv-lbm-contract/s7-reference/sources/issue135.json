@@ -1,0 +1,46 @@
+{
+  "id": 6844168143,
+  "url": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/135",
+  "title": "[CLOUD-TASK-19] FV-LBM-Schnittstelle - erhaltende Kopplung und kinetische Korrektur",
+  "issue_number": 135,
+  "body": "**Hypothese:** Verschiedene Verfahren lohnen sich in unterschiedlichen Zonen; eine kleine abnehmbare lernbare Komponente kann fehlende kinetische Information an der Übergabe ergänzen, ohne bereits korrekt bestimmte Flüsse zu verändern.\n\n**Reihenfolge:** (1) Classical-only: gleiches Verfahren überall (statisch und klassisch adaptiv) vs. wandangepasstes FV + kartesisches LBM, Wand/Nachlauf/Fernfeld separat. Gerade Schnittstelle in Herstellungs-/Kanaltest, gemeinsame zeitintegrierte Normalflüsse, Abbildung der Koordinaten und unterschiedliche Subschritte. Dann 2D-Zylinder und Schnittstellenlage als Gegenprobe. (2) Erst nach Abnahme: an gerader D2Q9-Fläche eine Amplitude a auf den drei einlaufenden Richtungen mit a·(−2,1,1). Masse, Impuls und zugehöriger Normalfluss bleiben bei fixierten übrigen Populationen unverändert; Zulässigkeitsgrenzen und klassische Rückfallroute. Keine Reparatur eines falschen Normalflusses. (3) Graph-/NO-Koppler auf mehreren Schnittstellen-/Einlauffamilien; Nullkorrektur, klassische Rekonstruktion und einfache lineare Korrektur als Kontrollen. PINN/PINO optional eine abgrenzbare Vergleichsvariante; nicht mit einem garantierenden Flussupdate verwechseln. Gelernte Schwarz-Vorkonditionierung separat.\n\n**Abnahme:** Ungesehene Einläufe, Gitter, Schnittstellenlagen; kein zeitlicher Vorgriff. Invalide Populationen, instabile Übergänge, Bilanzfehler oder keine Verbesserung bei gleichem Zeitbudget sind Falsifikatoren. C_L, C_D, Δp und Wirbelphase; separater Nachweis für echte räumliche D3Q19-Variante und Film aus abgenommenen Feldern. #119 vor 3D, #120 respektieren. [FV–LBM-Referenz](https://www.sciencedirect.com/science/article/abs/pii/S0017931014008710), [gelernte Mikro–Makro-Rekonstruktion](https://arxiv.org/abs/2008.04490), [MLORAS als anderer Mechanismus](https://arxiv.org/abs/2205.09833).\n\n## Cloud dispatch (owner approved)\nLettaHead: immediate read-only literature and mathematical design packet, no CFD simulation or training. Derive sign/orientation and discrete time-integrated flux contracts; independently prove or disprove the proposed D2Q9 correction nullspace for mass and momentum/normal flux, positivity interval and fallback. Separate classical conservative reconstruction, learned nullspace closure and learned preconditioners. Deliver paper matrix, assumptions, counterexamples, analytic hand tests, proposed offline regression suite and preregistered pilot protocol. Do not equate formal conservation with stability. Any numerical DFG pilot, training or 3D work remains gated by #119/#120 and relevant acceptance. No shared chapter/registry edits or competing jobs. Separate docs-only draft for later independent review; publish claim and exact evidence pins.",
+  "state": "closed",
+  "user": {
+    "login": "5H3LL3H5",
+    "name": "5H3LL3H5",
+    "email": null,
+    "avatar_url": "https://avatars.githubusercontent.com/u/43727017?v=4",
+    "id": 43727017
+  },
+  "assignees": null,
+  "labels": [
+    {
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "New feature or request"
+    },
+    {
+      "name": "cloud-task",
+      "color": "0E8A16",
+      "description": "Distributable Cloud task tracked on the shared AGY/LettaHead board"
+    },
+    {
+      "name": "state:claimed",
+      "color": "FBCA04",
+      "description": "Task actively claimed and executing"
+    },
+    {
+      "name": "owner:letta",
+      "color": "BFD4F2",
+      "description": "Assigned to LettaHead Cloud"
+    }
+  ],
+  "milestone": null,
+  "state_reason": "completed",
+  "comments": 2,
+  "created_at": "2026-12-07T10:52:00Z",
+  "updated_at": "2026-12-08T04:29:28Z",
+  "closed_at": "2026-12-08T04:29:28Z",
+  "display_url": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/135",
+  "display_title": "[CLOUD-TASK-19] FV-LBM-Schnittstelle - erhaltende Kopplung und kinetische Korrektur"
+}

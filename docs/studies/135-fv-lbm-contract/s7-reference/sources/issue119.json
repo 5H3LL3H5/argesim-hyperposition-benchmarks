@@ -1,0 +1,41 @@
+{
+  "id": 6838344040,
+  "url": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/119",
+  "title": "[CFD-VERIFY-01] Klassische Dortmunder/John-2D-Referenzen und §5.7 abnehmen",
+  "issue_number": 119,
+  "body": "<!-- argesim-cfd-verify-01-20261207 -->\n## Auftrag für AGY: klassische 2D-Referenzen reproduzieren\n\n**Zuerst diese Phase; noch kein 3D, keine Neural Operators, kein Training.** Laufende Experimente, Arbeitsbäume und Checkpoints nicht stoppen, überschreiben oder duplizieren. Vor Start tatsächlichen Owner/Claim und die bestehende Evidenz abgleichen. Diese Issue ist eine Aufgabenbeschreibung, keine Behauptung, dass AGY sie übernommen oder gestartet hat.\n\n### Primärquellen und getrennte Referenzspuren\n- [Schäfer–Turek 1996](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf), [Dortmund 2D‑1](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html), [2D‑2](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark2_re100.html), [2D‑3 samt Rohdaten](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark3_re100.html), [CC2D-Archivdeck auf 91054e0b](https://github.com/tudo-math-ls3/FeatFlow2/blob/91054e0be5a4699d0f695c0a154ab0b1b5bf761c/benchmark/tests/cc2d_bench3_reference_q2_lv1.fbgen) und [Volker John 2004](https://doi.org/10.1002/fld.679).\n- Je Fall und Tabellenzeile: Geometrie, SI-Einheiten, Initialisierung, Randbedingungen, Netz/DoFs, Zeitschritt, Raum-/Zeitdiskretisierung, Präzision, Solver/Toleranz/Präkonditionierer, Bibliotheken, Builds und Downloadquellen erfassen. Webprotokoll, ausführbares Archivdeck und unabhängige Rekonstruktion getrennt. Das 2D‑3-Archivdeck und die Webseite stimmen bei der Auslaufbedingung nicht überein.\n- Für **2D‑2/John** zuerst eine wirklich passende Primärquelle für den periodischen Fall belegen. John 2004 ist der instationäre Halbsinusfall, keine Ersatzreferenz für 2D‑2. Fehlt die passende Quelle, als „nicht verifizierbar“ dokumentieren.\n\n### Mess- und Abnahmeprogramm\n1. **2D‑1:** stationäre Vergleichswerte C_D, C_L, Δp und Randbedingungen verifizieren.\n2. **2D‑2:** natürliche Auslaufspur/Referenzprotokoll und eigenständige Bibliotheksrechnung trennen. Eingeschwungene C_L-Zyklen Minimum zu Minimum: St, C_D, C_L, Δp und Zyklusstreuung. Bei festem Δt zuerst das Netz variieren; bei festem Netz danach Δt variieren. Keine L2-gegen-L3-Gleichheitsbehauptung.\n3. **2D‑3:** Dortmund und John separat abgleichen. Bei Dortmund zeitgleiche C_D/C_L/Δp über die Original-Zeitreihe; Drucksonden einzeln nur bei gleicher Eichung. Bei John publizierte Volumenkraft und Mantelkraft separat, Spitzenzeit und Druckzeitlage explizit. Für alle vergleichbaren Daten: RMS, Maximum, Spitzenzeit und Endwert, ohne nachträgliche Phasenverschiebung. Johns L1-Tabellenwerte sind bereits eng getroffen. Der frühere offene Kraftbefund für Dortmund 2D‑3/L1 ist durch den folgenden Vollvergleich abgelöst; die gesamte §5.7-Abnahme bleibt separat.\n4. **Übrige klassische §5.7-Aufgaben:** andere Einläufe, getrennte räumliche/zeitliche Verfeinerung, kausaler Präfixtest mit 2D-Visualisierung, getrennte Referenzen für Geometrievarianten. Je Aufgabe einen expliziten Status liefern.\n\n### Verifizierter Befund: Dortmund 2D‑3/L1 (07.12.2026)\n\n- **Ursache:** Der historische [FeatFlow2-Commit 3cbcc2e](https://github.com/tudo-math-ls3/FeatFlow2/commit/3cbcc2e66296a4196e48ff4fb1c7164004ec5bd5) wechselte bei der Zylinderkraft von **G1 (ein Gaußpunkt)** auf **G4 (vier Gaußpunkte je Kante)**. Der native A/B-Vergleich wertet beide Regeln auf **denselben** Zuständen aus. Weder Löser noch Randbedingungen, Netz oder Zeitschritt wurden zwischen G1 und G4 geändert.\n- **Vollvergleich:** 12.800 Zeitpunkte, 0–8 s, Δt = 0,000625 s; zehn prüfsummenverknüpfte Segmente. Gegen die [Dortmunder Rohdaten](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark3_re100.html) beträgt der maximale absolute Beiwertfehler mit G1 **3,072e−8 (C_D)** / **4,157e−8 (C_L)**, mit G4 **0,036473** / **0,000172863**. Die Druckkraft bleibt zwischen G1 und G4 bis auf Rundung gleich; der Unterschied liegt im integrierten Wandschub. Δp an den beiden Sonden stimmt bis 2,089e−8 Pa. Das ist ein Kraft-/Sonden- und kein Vollfeldnachweis. Das Archivdeck nutzt das Halbsinusprofil an beiden Stirnflächen; nicht mit der Webseitenvariante oder John gleichsetzen.\n- **Künftige Behandlung:** G1 und die Originaltabellen unverändert als Archiv-Regression führen. **G4 ist die gemeinsame diskrete Kraftreferenz für dieses 2D‑3/L1-Setup** (`DFG-2D3-L1-CC2D-G4-v1`, 12.800 Werte, CSV-SHA256 `05e1c9f2f2673d9feddb2a6836fd13885a719908cde7077ebe9fb2d746f27b85`). Keine Übertragung auf andere Randbedingungen, Netzstufen, Spannungsdefinitionen oder 3D. Neue Rechnungen mit Wandreibung als getrennten Test behandeln: Druckkraft, viskose Kraft, Summe und Sonden-Δp einzeln ausgeben. Auf eingefrorenem Zustand G4/G8/G16 und die Spannungskonvention prüfen, anschließend Wandnetz und Δt getrennt verfeinern und eine unabhängige Reaktionskraft oder diskrete Impulsbilanz gegenprüfen. Eigene und externe Auswertung zuerst auf identischem Netz/Zustand/Zeitschritt/FP64, mit gleicher Normierung und Kraftzeitlage. Toleranzen vor den neuen Läufen festlegen, Wall/CPU/RSS getrennt messen. Die analytischen Wandintegral-Prüffälle sind bestanden; Abnahme der produktiven Solver und die übrigen §5.7-Gates bleiben offen.\n- **Koordination:** #119 behält Setup/Build/Manifest bei AGY; #129 bleibt der unabhängige Quellen-/Abnahmecheck ohne neue CFD-Läufe. Der hier abgeschlossene 2D‑3/L1-Vergleich startet keine erneute Rechnung und öffnet noch nicht das 3D-/Film-Gate.\n\n### Abweichungen und Nachweise\nFehlergrenzen **vor dem Versuch** aus publiziertem Band, Ausgabepräzision und nachvollziehbarer Konvergenz begründen; nahe Null absolute Grenzen. Keine nachträgliche Toleranzlockerung. Bei Auffälligkeiten Normierung, Vorzeichen/Eichung, Zeitlage und Modell prüfen, dann Druck-/Schubkraft, Mantelgradient, FE-Spuren und Assemblierung einzeln isolieren. Bestehende RCA-Tests (Quadratur, Kreisnormale/Bogenmaß, Zeitlage, unabhängige Kraftsummation) nicht grundlos wiederholen. Keine historische Vollfeld-/Bitgleichheit ohne Originalzustände.\n\nPro Run: Netz-/Quell-/Konfigurationshash, Rohdaten, Testplan, echte Walltime/CPU/RSS, getrennte Assembly-/Solver-/I/O-Zeiten soweit instrumentiert, Fehlergrenzen, Abweichungen und **PASS / FAIL / NICHT VERIFIZIERBAR**. Keine konkurrierenden Zeitmessungen. Kein Merge, Direktpush auf main oder kostenpflichtiger CI-Lauf.\n\n**Optional LettaHead:** Ein unabhängiges, nur lesendes Primärquellen- oder Evidenzreview über [Board #114](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/114), nur nach bestätigtem, eindeutig abgegrenztem Claim. Kein paralleler Writer, keine doppelte Rechnung.",
+  "state": "open",
+  "user": {
+    "login": "5H3LL3H5",
+    "name": "5H3LL3H5",
+    "email": null,
+    "avatar_url": "https://avatars.githubusercontent.com/u/43727017?v=4",
+    "id": 43727017
+  },
+  "assignees": null,
+  "labels": [
+    {
+      "name": "cloud-task",
+      "color": "0E8A16",
+      "description": "Distributable Cloud task tracked on the shared AGY/LettaHead board"
+    },
+    {
+      "name": "state:claimed",
+      "color": "FBCA04",
+      "description": "Task actively claimed and executing"
+    },
+    {
+      "name": "owner:agy",
+      "color": "C2E0C6",
+      "description": "Assigned to AGY"
+    }
+  ],
+  "milestone": null,
+  "state_reason": null,
+  "comments": 3,
+  "created_at": "2026-12-07T04:46:37Z",
+  "updated_at": "2026-12-07T10:29:00Z",
+  "closed_at": null,
+  "display_url": "https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/119",
+  "display_title": "[CFD-VERIFY-01] Klassische Dortmunder/John-2D-Referenzen und §5.7 abnehmen"
+}
