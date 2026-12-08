@@ -21,7 +21,7 @@ def text_spans(page):
             for span in line["spans"]:
                 label = span["text"].strip()
                 if label:
-                    key = "".join(unicodedata.normalize("NFKC", label).split()).replace("−", "-")
+                    key = "".join(unicodedata.normalize("NFKC", label).split()).replace("\u2212", "-")
                     yield key, span["size"], label
 
 
@@ -96,7 +96,7 @@ def main():
         "figures": results,
     }
     if args.output:
-        args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        args.output.write_text(json.dumps(report, indent=2, ensure_ascii=True) + "\n")
     print(f"{len(results)} figures, smallest matched long label "
           f"{min(r['smallest_current_long_label']['size_pt'] for r in results)} pt")
     return int(any(r["under_six"] for r in results))
