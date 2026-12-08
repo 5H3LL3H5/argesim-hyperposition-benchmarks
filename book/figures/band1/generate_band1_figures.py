@@ -19,7 +19,6 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +60,7 @@ from argesim_benchmarks.solvers.dae import solve_rattle_pendulum  # noqa: E402
 from argesim_benchmarks.solvers.embedded23 import esdirk32, rk23  # noqa: E402
 from argesim_benchmarks.solvers.explicit import euler, rk4, rk45  # noqa: E402
 from argesim_benchmarks.solvers.roots import brentq  # noqa: E402
+from book.figures.band1.cancellation import cancellation_errors  # noqa: E402
 from book.figures.style import (  # noqa: E402
     PALETTE,
     TEXTWIDTH_PT,
@@ -814,21 +814,8 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
     _place_external_legend(ax_a, ncol=2, fontsize=6.9, y_anchor=-0.34)
 
     # Panel B: Catastrophic cancellation 1 - cos(x) vs 2*sin^2(x/2)
-    xs = np.logspace(-9, -1, 81)
-    rel_naive = []
-    rel_stable = []
-    with localcontext() as ctx:
-        ctx.prec = 60
-        for x_val in xs:
-            xd = Decimal(str(float(x_val)))
-            # Taylor for 2*sin^2(x/2) = x^2/2 - x^4/24 + x^6/720 is exact to >40 digits
-            x2 = xd * xd
-            ref = x2 / 2 - (x2 * x2) / 24 + (x2 * x2 * x2) / 720
-            naive = 1.0 - math.cos(float(x_val))
-            stable = 2.0 * math.sin(0.5 * float(x_val)) ** 2
-            ref_f = float(ref)
-            rel_naive.append(max(abs(naive - ref_f) / ref_f, 1e-17))
-            rel_stable.append(max(abs(stable - ref_f) / ref_f, 1e-17))
+    xs = np.geomspace(1e-9, 0.1, 81)
+    rel_naive, rel_stable = zip(*(cancellation_errors(float(x)) for x in xs))
 
     ax_b.loglog(xs, rel_naive, color=PALETTE["orange"], lw=1.65, label="$1 - \\cos(x)$ (Ausl\u00f6schung)")
     ax_b.loglog(xs, rel_stable, color=PALETTE["blue"], lw=1.65, label="$2\\sin^2(x/2)$ (stabil)")
@@ -836,7 +823,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
     ax_b.set_xlabel("Argument $x$ [rad]")
     ax_b.set_ylabel("Relativer Fehler [-]")
     ax_b.set_xlim(1e-9, 1e-1)
-    ax_b.set_ylim(1e-17, 5.0)
+    ax_b.set_ylim(top=5.0)
     _place_external_legend(ax_b, ncol=1, fontsize=7.0, y_anchor=-0.34)
 
     # Panel C: Sampling and aliasing (9 Hz signal sampled at 10 Hz -> -1 Hz alias)
@@ -893,7 +880,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
         traceability_id="m5:fig:I_03",
         chapter="I.3",
         solver_id="ieee754_decimal+analytic",
-        input_data_paths="book/figures/band1/generate_band1_figures.py",
+        input_data_paths=(GENERATOR_REL + ";book/figures/band1/cancellation.py"),
         title="Grundlagen des wissenschaftlichen Rechnens",
         description="Differenzenfehler, Ausloeschung und Nyquist-Aliasing",
     )
@@ -902,6 +889,7 @@ def build_fig_03() -> tuple[FigureMetadata, dict[str, Any]]:
         "fd_fwd_min_err": float(err_fwd[min_fwd_idx]),
         "fd_cen_opt_h": float(hs[min_cen_idx]),
         "fd_cen_min_err": float(err_cen[min_cen_idx]),
+        "cancel_stable_err_at_0_1": rel_stable[-1],
         "cancel_naive_err_1e7": float(rel_naive[int(np.argmin(np.abs(xs - 1e-7)))]),
         "layout": layout_report,
     }

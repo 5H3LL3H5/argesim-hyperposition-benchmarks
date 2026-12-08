@@ -313,7 +313,7 @@ Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvekto
 
 \begin{algorithmus}[Zustandsreduktion und Gleichgewichtsanalyse]
 \label{alg:I_4_zustandsraum}
-\textbf{Eingabe:} Skalar- oder Vektorgleichung $q^{(r)} = G(t, q, \dots, q^{(r-1)})$, Sch\"atzwert $\statevec{y}_{\mathrm{guess}}$, St\"orung $h_{\mathrm{FD}} \approx 1{,}5\cdot 10^{-8}$.\\
+\textbf{Eingabe:} Skalar- oder Vektorgleichung $q^{(r)} = G(t, q, \dots, q^{(r-1)})$, Sch\"atzwert $\statevec{y}_{\mathrm{guess}}$, St\"orung $h_{\mathrm{FD}}$ in skalierten Koordinaten (bei zentralen Differenzen als Startwert von der Gr\"o{\ss}enordnung $\macheps^{1/3}$).\\
 \textbf{Ausgabe:} Zustands-RHS $\statevec{f}(t,\statevec{y})$, Gleichgewicht $\statevec{y}^\ast$, Jacobi-Matrix $\jac$ und Stabilit\"atstyp.
 \begin{enumerate}
   \item \textbf{Ordnungsreduktion:} Ordne $\statevec{y} = (y_1,\dots,y_r)$ mit $y_j = q^{(j-1)}$ und liefere $\tdot{\statevec{y}} = (y_2,\dots,y_r, G(t, y_1,\dots,y_r))$.
@@ -334,6 +334,8 @@ Die generische Python-Ordnungsreduktion inklusive Indextest steht in \texttt{\mb
 \end{laborbox}
 
 Das folgende Python-Skript implementiert den Zustandsreduktor aus \satzref{satz:I_4_ordnungsreduktion}, berechnet die zentrale Differenzen-Jacobi-Matrix sowie die $2\times 2$-Klassifikation f\"ur \bspref{bsp:I_4_pendel} und vergleicht das nichtlineare Pendel mit seiner Linearisierung \"uber \texttt{solve\_c07}.
+
+Wir dr\"ucken die Zustandskomponenten in festen Bezugseinheiten aus. Ein Wechsel der Zeiteinheit multipliziert dann alle Matrixeintr\"age mit demselben positiven Faktor. Vor der Klassifikation teilen wir durch den gr\"o{\ss}ten Betrag eines Eintrags. Dadurch ergeben $\operatorname{diag}(1,-1)$ und $10^{-7}\operatorname{diag}(1,-1)$ dieselbe normierte Matrix und denselben Sattelpunkt. Die kleine numerische Schwelle im Listing kennzeichnet schwer aufl\"osbare Vorzeichen dieser normierten Matrix. Die Unsicherheit einer aus Daten oder Differenzen gesch\"atzten Jacobi-Matrix muss zus\"atzlich beurteilt werden.
 
 \begin{argesimlisting}[language=Python]{Zustandsreduktion, Jacobi-Klassifikation und Modellvergleich am Pendel.}
 import math
@@ -367,20 +369,29 @@ def jacobian_2x2_fd(rhs, y_star: tuple[float, float], h: float = 1e-6) -> list[l
 
 
 def classify_2x2(jac: list[list[float]]) -> str:
-    trace = jac[0][0] + jac[1][1]
-    det = jac[0][0] * jac[1][1] - jac[0][1] * jac[1][0]
-    disc = trace * trace - 4.0 * det
-    if det < -1e-12:
+    (a, b), (c, d) = jac
+    entries = (a, b, c, d)
+    if not all(math.isfinite(x) for x in entries):
+        raise ValueError("Jacobi-Matrix muss endlich sein")
+    scale = max(abs(x) for x in entries)
+    if scale == 0.0:
+        return "Nullmatrix: Linearisierung nicht entscheidend"
+    a, b, c, d = (x / scale for x in entries)
+    trace = a + d
+    det = a * d - b * c
+    disc = (a - d)**2 + 4 * b * c
+    tol = 64 * math.ulp(1.0)
+    if det < -tol:
         return "Sattelpunkt (instabil)"
-    if abs(det) <= 1e-12:
-        if trace > 1e-12:
-            return "Instabiler Grenzfall (nicht-hyperbolisch, lambda > 0)"
-        return "Nicht-hyperbolischer Grenzfall (det = 0)"
-    if trace < 0.0:
-        return "Stabiler Strudel" if disc < 0.0 else "Stabiler Knoten"
-    if trace > 0.0:
-        return "Instabiler Strudel" if disc < 0.0 else "Instabiler Knoten"
-    return "Zentrum (nicht-hyperbolisch)"
+    if abs(det) <= tol:
+        return "Vorzeichen der Determinante numerisch unsicher"
+    if abs(trace) <= tol:
+        return "Vorzeichen des Realteils numerisch unsicher"
+    if abs(disc) <= tol:
+        return ("Stabil" if trace < 0 else "Instabil") + ": Typ unsicher"
+    if trace < 0:
+        return "Stabiler Strudel" if disc < 0 else "Stabiler Knoten"
+    return "Instabiler Strudel" if disc < 0 else "Instabiler Knoten"
 
 
 if __name__ == "__main__":

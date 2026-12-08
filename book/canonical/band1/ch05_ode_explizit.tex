@@ -419,7 +419,7 @@ Gegeben sei das skalare Testproblem $\tdot{y} = -2y$, $y(0) = 1$, auf $[0, 0{,}5
 Die gesamte Genauigkeitssteigerung von RK4 ($2{,}91\cdot 10^{-4}$) gegen\"uber Euler ($1{,}18\cdot 10^{-1}$) betr\"agt bereits bei $\hstep = 0{,}25\unit{s}$ mehr als den Faktor $400$.
 
 \medskip\noindent
-\textbf{Zusatzbeispiel (Pr\"ufwagen mit quadratischem Luftwiderstand):} Ein Pr\"ufwagen ($m = 1\unit{kg}$) f\"ahrt aus der Ruhe ($v(0)=0$) unter der linear wachsenden Antriebskraft $F(t) = (1\unit{N/s})\,t$ und dem quadratischen Luftwiderstand $c v\abs{v}$ ($c = 1\unit{kg/m}$) an, was f\"ur $v \ge 0$ auf die Riccati-Gleichung $\tdot{v} = t - v^2$ ($t \ge 0$, in SI-Zahlenwerten) f\"uhrt. Nach $t = 1\unit{s}$ soll ein Schalter ausl\"osen, falls $v(1) > 0{,}48\unit{m/s}$. Ohne Widerstand (linearisiert um $v=0$) erh\"alt man $v_{\mathrm{lin}}(t) = t^2/2 \implies v_{\mathrm{lin}}(1) = 0{,}50\unit{m/s}$, was den Schalter f\"alschlich freigeben w\"urde. Da diese Riccati-Gleichung nach einem Satz von Hubbard und Lundell keine elementare Stammfunktion besitzt, setzen wir $v(t) = \tdot{w}(t)/w(t)$ mit $w(0) = 1$, $\tdot{w}(0) = 0$: Die Quotientenregel liefert
+\textbf{Zusatzbeispiel (Pr\"ufwagen mit quadratischem Luftwiderstand):} Ein Pr\"ufwagen ($m = 1\unit{kg}$) f\"ahrt aus der Ruhe ($v(0)=0$) unter der linear wachsenden Antriebskraft $F(t) = (1\unit{N/s})\,t$ und dem quadratischen Luftwiderstand $c v\abs{v}$ ($c = 1\unit{kg/m}$) an, was f\"ur $v \ge 0$ auf die Riccati-Gleichung $\tdot{v} = t - v^2$ ($t \ge 0$, in SI-Zahlenwerten) f\"uhrt. Nach $t = 1\unit{s}$ soll ein Schalter ausl\"osen, falls $v(1) > 0{,}48\unit{m/s}$. Ohne Widerstand (linearisiert um $v=0$) erh\"alt man $v_{\mathrm{lin}}(t) = t^2/2 \implies v_{\mathrm{lin}}(1) = 0{,}50\unit{m/s}$, was den Schalter f\"alschlich freigeben w\"urde. Da diese Riccati-Gleichung nach einem Satz von Hubbard und Lundell keine elementare L\"osung besitzt, setzen wir $v(t) = \tdot{w}(t)/w(t)$ mit $w(0) = 1$, $\tdot{w}(0) = 0$: Die Quotientenregel liefert
 \[
   \tdot{v} = \frac{\tddot{w}\,w - \tdot{w}^2}{w^2} = \frac{\tddot{w}}{w} - v^2
   \quad\Longrightarrow\quad
@@ -435,9 +435,9 @@ sodass $w(1) = W + \sum_{k=7}^\infty a_k$ und $\tdot{w}(1) = D + \sum_{k=7}^\inf
 \[
   \frac{D}{W + 2a_7} \le v(1) = \frac{\tdot{w}(1)}{w(1)} \le \frac{D + 42a_7}{W}
   \quad\Longrightarrow\quad
-  v(1) \in [0{,}455544526081;\; 0{,}455544526082]\unit{m/s}.
+  v(1) \in [0{,}455544526081;\; 0{,}455544526083]\unit{m/s}.
 \]
-Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ den Wert $0{,}46239\unit{m/s}$ und mit $\hstep = 0{,}25\unit{s}$ den Wert $0{,}45604\unit{m/s}$ --- beide best\"atigen ebenso wie die exakte Airy-Schranke, dass der Schalter gesperrt bleibt.
+Die untere Dezimalgrenze ist ab-, die obere aufgerundet. Damit schlie{\ss}t das gedruckte Intervall beide rationalen Schranken ein. Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ den Wert $0{,}46239\unit{m/s}$ und mit $\hstep = 0{,}25\unit{s}$ den Wert $0{,}45604\unit{m/s}$ --- beide best\"atigen ebenso wie die exakte Airy-Schranke, dass der Schalter gesperrt bleibt.
 \end{rechenbeispiel}
 
 \needspace{12\baselineskip}
@@ -471,7 +471,7 @@ Im Vergleich dazu liefert Heun mit $\hstep = 0{,}5\unit{s}$ bei $t=1\unit{s}$ de
 Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{explicit.py}}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{rk4\_vertrag.py}}; kompakte Einzelversuche zum Energiewachstum des Euler-Verfahrens sowie zur Konvergenzordnung von Runge--Kutta-Verfahren bieten die Mini-Experimente \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me01\_euler\_energy\_growth}/} und \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me02\_rk\_convergence\_order}/}.
 \end{laborbox}
 
-Das folgende eigenst\"andige Skript stellt eine reine Standardbibliothek-Implementierung von Heun bereit und nutzt \texttt{solve\_ivp} aus \texttt{\mbox{argesim\_benchmarks.runtime}} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
+Das Listing zeigt die beiden Heun-Stufen. Der bereits eingef\"uhrte Modellvertrag \texttt{InitialValueProblem} verlangt endliche Anfangsdaten und $t_0<t_{\mathrm{end}}$. Seine Methode \texttt{evaluate} pr\"uft bei beiden Stufen die Zustandsdimension und die Endlichkeit der Auswertung. Der Integrator pr\"uft Schrittbudget, Zeitfortschritt und Endzustand. Die Vergleichsrechnung nutzt \texttt{solve\_ivp} aus \texttt{\mbox{argesim\_benchmarks.runtime}} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
 
 \begin{argesimlisting}[language=Python]{Empirische Konvergenzstudie f\"ur Euler, Heun und RK4 in Python.}
 import math
@@ -479,19 +479,29 @@ from argesim_benchmarks.ivp import InitialValueProblem
 from argesim_benchmarks.runtime import solve_ivp
 
 
-def integrate_heun(rhs, t0: float, y0: tuple[float, ...], t_end: float, step: float):
-    t = t0
-    y = y0
-    evals = 0
-    while t < t_end:
-        h = min(step, t_end - t)
-        k1 = rhs(t, y)
-        y_pred = tuple(yi + h * k1i for yi, k1i in zip(y, k1))
-        k2 = rhs(t + h, y_pred)
-        y = tuple(yi + 0.5 * h * (k1i + k2i) for yi, k1i, k2i in zip(y, k1, k2))
-        evals += 2
-        t = min(t_end, t + h)
-    return y, evals
+def integrate_heun(rhs, t0, y0, t_end, step, *, max_steps=1_000_000):
+    problem = InitialValueProblem(rhs=rhs, t0=t0, y0=y0, t_bound=t_end)
+    if isinstance(step, bool) or not math.isfinite(step) or step <= 0:
+        raise ValueError("step must be positive and finite")
+    if type(max_steps) is not int or max_steps <= 0:
+        raise ValueError("max_steps must be a positive integer")
+    t, y = problem.t0, problem.y0
+    for n in range(max_steps):
+        h = min(step, problem.t_bound - t)
+        t_next = min(problem.t_bound, t + h)
+        if t_next <= t:
+            raise RuntimeError("step no longer advances time")
+        k1 = problem.evaluate(t, y)
+        y_pred = tuple(yi + h * ki for yi, ki in zip(y, k1))
+        k2 = problem.evaluate(t_next, y_pred)
+        y = tuple(yi + h * (0.5 * ki + 0.5 * kj)
+                  for yi, ki, kj in zip(y, k1, k2))
+        if not all(math.isfinite(yi) for yi in y):
+            raise RuntimeError("non-finite Heun update")
+        t = t_next
+        if t == problem.t_bound:
+            return y, 2 * (n + 1)
+    raise RuntimeError("Heun exceeded max_steps")
 
 
 def run_convergence_study() -> None:
