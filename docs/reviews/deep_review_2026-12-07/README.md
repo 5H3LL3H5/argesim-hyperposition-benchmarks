@@ -12,6 +12,10 @@ PR #139 bei `4b12ac8dc8e83a3046974bc7456612e2c6bd540f`, v12 bei
 `d9ef754ecd5af0ec189b7e0f09934f6840db64f1` bleibt als historischer Eingang
 nachvollziehbar. Die Integration nach main ist noch offen.
 
+## Fortschritt auf main
+
+- [Band I: To-do-Liste zum Tiefenreview](BAND_I_TODO.md) mit Abgleich nach #140, ausgefuehrten Gegenproben und offenen Abnahmekriterien.
+
 ## Aktuelle Integrationsentscheidung
 
 - [INTEGRATION_STRATEGY.md](INTEGRATION_STRATEGY.md): alle 19 offenen Issues,

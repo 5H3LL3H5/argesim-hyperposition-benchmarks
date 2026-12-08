@@ -304,7 +304,18 @@ F\"ur ein Teilintervall $[a, b]$ der Breite $h = b - a$ ersetzt die Trapezregel 
 \end{equation}
 Da $K(s) \ge 0$ mit $\int_a^b K(s)\dd s = \frac{h^3}{12}$ gilt, folgt bei $\abs{q''(s)} \le M$ der Einzelfehler h\"ochstens $\frac{Mh^3}{12}$ und bei $n$ gleichen Teilintervallen auf $[0, 1]$ ($h = 1/n$) der Gesamtfehler h\"ochstens $n\cdot\frac{Mh^3}{12} = \frac{M}{12n^2}$.
 
-Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. F\"ur ein Fehlerbudget von $\frac{1000\cdot 2}{12n^2} = \frac{1000}{6n^2} \le 0{,}1\unit{ml}$ ben\"otigt man $n^2 \ge 10000/6 \approx 1666{,}7$, also mindestens $n = 41$ Trapeze (w\"ahrend $n = 32$ mit $\frac{2000}{12\cdot 32^2} = \frac{125}{768} \approx 0{,}162760\unit{ml}$ das Budget noch knapp verfehlt). Nach einem Satz von Liouville existiert zu $e^{-s^2}$ keine elementare Stammfunktion: Schon ein rein algebraisch-rationaler Ansatz $\int e^{-s^2}\dd s = R(s)e^{-s^2}$ mit rationaler Funktion $R$ w\"urde nach Produktregel $R'(s) - 2s R(s) = 1$ verlangen; da ein Pol der Ordnung $m$ von $R$ in $R'$ einen Pol der Ordnung $m+1$ erzeugt, kann der Term $-2sR$ diesen nicht aufheben; folglich m\"usste $R$ ein Polynom sein, doch f\"uhrt $\deg(R' - 2s R) = \deg R + 1 \ge 1 \neq 0 = \deg 1$ auf einen sofortigen Widerspruch. Die gliedweise integrierte alternierende Potenzreihe $G(1) = \sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}$ liefert dennoch unabh\"angig den exakten Wert $1000\unit{ml}\cdot G(1) = 746{,}8241328124\unit{ml}$.
+Als praktisches Beispiel betrachten wir eine Dosierpumpe mit abklingender F\"orderrate $1000\,e^{-s^2}\unit{ml/s}$ \"uber $s \in [0, 1]$ (in dimensionsloser Zeit, Gesamtvolumen $V = 1000\unit{ml}\int_0^1 e^{-s^2}\dd s$). F\"ur $q(s) = e^{-s^2}$ betr\"agt $q'(s) = -2s e^{-s^2}$ und $q''(s) = (4s^2 - 2)e^{-s^2}$. Um das Maximum von $\abs{q''(s)}$ auf $[0, 1]$ zu bestimmen, bilden wir $q'''(s) = 4s(3 - 2s^2)e^{-s^2}$: Die einzige kritische Stelle in $[0, 1]$ ist $s = 0$ (da $\sqrt{3/2} > 1$) mit $q''(0) = -2$, w\"ahrend am rechten Rand $q''(1) = 2e^{-1} \approx 0{,}736$ gilt --- damit ist exakt $\max_{s\in[0,1]}\abs{q''(s)} = M = 2$. Damit gilt f\"ur den absoluten Volumenfehler der zusammengesetzten Trapezregel die obere Schranke $B_n=1000/(6n^2)\unit{ml}$.
+
+Das erlaubte Fehlerbudget betr\"agt $0{,}1\unit{ml}$. Aus $B_n\le 0{,}1\unit{ml}$ folgt $n^2\ge 10000/6$, also $n\ge 41$. Schon vor der Rechnung gen\"ugen damit 41 Trapeze f\"ur den Nachweis. F\"ur $n=32$ liegt die Schranke mit $B_{32}=125/768\unit{ml}\approx 0{,}162760\unit{ml}$ oberhalb des Budgets. Wie gro{\ss} ist der Fehler hier tats\"achlich?
+
+Die gliedweise integrierte Reihe liefert die unabh\"angige Referenz
+\[
+  V=1000\unit{ml}\sum_{k=0}^\infty \frac{(-1)^k}{k!(2k+1)}
+    \approx 746{,}8241328124\unit{ml}.
+\]
+Die ersten zw\"olf Terme ($k=0,\ldots,11$) begrenzen den Rest durch den Betrag des n\"achsten Terms, $1000/(12!\cdot25)\unit{ml}<10^{-7}\unit{ml}$. Mit $T_{32}\approx 746{,}764255\unit{ml}$ ergibt sich $\abs{T_{32}-V}\approx 0{,}059878\unit{ml}$. In diesem Beispiel halten somit auch 32 Trapeze das Budget ein. Die obere Schranke allein konnte das f\"ur dieses Gitter noch nicht zeigen.
+
+Warum verwenden wir eine Reihe? Nach dem Kriterium von Liouville f\"ur eine Exponentialfunktion mit rationaler logarithmischer Ableitung w\"urde eine elementare Stammfunktion hier eine rationale Funktion $R$ mit $(R(s)e^{-s^2})'=e^{-s^2}$ erfordern. Die Produktregel liefert $R'-2sR=1$. An einem endlichen Pol der Ordnung $m$ von $R$ h\"atte $R'$ einen Pol der Ordnung $m+1$, w\"ahrend $2sR$ h\"ochstens die Ordnung $m$ erreicht. Ein solcher Pol kann also nicht auftreten. Damit m\"usste $R$ ein Polynom sein. F\"ur $R\ne 0$ hat $R'-2sR$ jedoch den Grad $\deg R+1\ge 1$, und $R=0$ erf\"ullt die Gleichung ebenfalls nicht.
 
 \subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
 \label{subsec:I_3_dft_fft_einstieg}
@@ -659,11 +670,11 @@ F\"ur die Paare $(1, 2)$ und $(2, 3)$ ergibt sich $a = (2 + 6)/(1 + 4) = 8/5 = 1
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\linewidth]{../../figures/band1/fig_I_03_numerics_foundations.pdf}
-  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen. \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
+  \caption{Numerische Fehlermechanismen im wissenschaftlichen Rechnen. \textbf{A:} U-Kurve des Differenzenfehlers bei $\sin(x)$ an $x_0 = 1{,}0$ f\"ur Vorw\"arts- ($\bigO(h)$) und Zentraldifferenzen ($\bigO(h^2)$) im Zusammenspiel mit der Rundungsschranke $\propto \macheps/h$. \textbf{B:} Katastrophale Ausl\"oschung von $1 - \cos(x)$ gegen\"uber der stabilisierten Identit\"at $2\sin^2(x/2)$ in \texttt{binary64}. Beide relativen Fehler beziehen sich auf eine mit h\"oherer Pr\"azision ausgewertete Kosinusreihe f\"ur denselben bin\"aren Eingabewert. \textbf{C:} Abtasttheorem nach Nyquist--Shannon: Ein $9\unit{Hz}$-Originalsignal f\"allt bei Abtastung mit $f_{\mathrm{s}} = 10\unit{Hz} < 2f$ mit der Alias-Schwingung von $1\unit{Hz}$ an allen St\"utzstellen zusammen.}
   \label{fig:I_03}
 \end{figure}
 
-\abbref{fig:I_03} f\"uhrt die drei zentralen Fehlerschranken dieses Kapitels grafisch zusammen. In Teilbild~A erkennt man die charakteristische V- bzw.\ U-Kurve der numerischen Differentiation: Rechts dominiert der Taylor-Abschneidefehler (Steigung $1$ bzw.\ $2$ im doppelt-logarithmischen Diagramm), links treibt die Ausl\"oschung den Fehler entlang der gestrichelten Geraden $\macheps/h$ nach oben, sodass genau im Schnittpunkt das optimale $h$ liegt. Teilbild~B belegt die Wirkung algebraischer Umformung: W\"ahrend $1 - \cos(x)$ f\"ur $x < 10^{-8}$ durch Ausl\"oschung $100\,\%$ relativen Fehler liefert, bleibt $2\sin^2(x/2)$ bis an die Maschinengenauigkeit stabil. Teilbild~C zeigt schlie{\ss}lich das Abtast-Aliasing an einem konkreten Beispiel: Tastet man eine $9\unit{Hz}$-Schwingung nur mit $10\unit{Hz}$ ab, verbinden die Messpunkte scheinbar eine langsame $1\unit{Hz}$-Welle.
+\abbref{fig:I_03} f\"uhrt drei numerische Effekte dieses Kapitels grafisch zusammen. In Teilbild~A erkennt man die charakteristische V- bzw.\ U-Kurve der numerischen Differentiation: Rechts dominiert der Taylor-Abschneidefehler (Steigung $1$ bzw.\ $2$ im doppelt-logarithmischen Diagramm), links treibt die Ausl\"oschung den Fehler entlang der gestrichelten Geraden $\macheps/h$ nach oben, sodass der g\"unstige Schrittweitenbereich dort liegt, wo beide Beitr\"age vergleichbar werden. Teilbild~B belegt die Wirkung algebraischer Umformung: W\"ahrend $1 - \cos(x)$ f\"ur $x < 10^{-8}$ durch Ausl\"oschung $100\,\%$ relativen Fehler liefert, bleibt $2\sin^2(x/2)$ bis an die Maschinengenauigkeit stabil. Teilbild~C zeigt schlie{\ss}lich das Abtast-Aliasing an einem konkreten Beispiel: Tastet man eine $9\unit{Hz}$-Schwingung nur mit $10\unit{Hz}$ ab, verbinden die Messpunkte scheinbar eine langsame $1\unit{Hz}$-Welle.
 
 \FloatBarrier
 \needspace{5\baselineskip}
@@ -709,18 +720,19 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
 \begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
 \raggedright
-\textbf{Eingabe:} Funktion $g$, Klammer $[a, b]$ mit $g(a)\cdot g(b) < 0$, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
-\textbf{Ausgabe:} Wurzel $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
+\textbf{Eingabe:} Stetige Funktion $g$, Klammer $[a, b]$ mit einer Randnullstelle oder entgegengesetzten Vorzeichen der Randwerte, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
+\textbf{Ausgabe:} Gefundene Nullstelle mit $g(s)=0$, N\"aherung $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
 \begin{enumerate}
-  \item Pr\"ufe $g(a) = 0$ oder $g(b) = 0$; falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
+  \item Gib bei $g(a)=0$ bzw.\ $g(b)=0$ den betreffenden Endpunkt zur\"uck. Falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, \mathrm{maxiter}$:
   \begin{enumerate}
     \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$.
     \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ (gepr\"uft gegen Rundungsartefakte), gib $m$ zur\"uck.
     \item \textbf{Aufl\"osungsgrenze:} Falls $m = a_{\mathrm{lo}}$ oder $m = a_{\mathrm{hi}}$ (benachbarte Gleitkommazahlen), gib \texttt{EventBracket}$(a_{\mathrm{lo}}, a_{\mathrm{hi}})$ zur\"uck (oder Endpunkt mit kleinerem $\abs{g}$).
     \item Berechne Kandidat $s$ per inverser quadratischer Interpolation (wenn $g(a), g(b), g(c)$ paarweise verschieden) bzw.\ Sekante; pr\"ufe, ob $s$ streng zwischen $b$ und $b + 0{,}75(a-b)$ liegt und hinreichend schrumpft. Sonst setze $s \leftarrow m$ (Bisektion).
-    \item Werte $g(s)$ aus und aktualisiere $(a, b, c, d)$ so, dass $g(a)\cdot g(b) < 0$ und $\abs{g(b)} \le \abs{g(a)}$ erhalten bleiben.
+    \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Andernfalls aktualisiere $(a, b, c, d)$ so, dass $g(a)\cdot g(b) < 0$ und $\abs{g(b)} \le \abs{g(a)}$ erhalten bleiben.
   \end{enumerate}
+  \item Nach $\mathrm{maxiter}$ erfolglosen Versuchen: melde die Ersch\"opfung des Iterationsbudgets.
 \end{enumerate}
 \end{algorithmus}
 
@@ -735,6 +747,7 @@ Das folgende Python-Skript demonstriert drei fundamentale Effekte direkt ausf\"u
 
 \begin{argesimlisting}[language=Python]{Python-Sonde f\"ur \texttt{binary64}-Ausl\"oschung, Differenzenquotienten und \texttt{brentq}.}
 import math
+from fractions import Fraction
 from argesim_benchmarks.solvers.roots import EventBracket, brentq
 
 
@@ -761,8 +774,12 @@ def fd_crossover_study(x0: float = 1.0) -> list[tuple[float, float, float]]:
 
 def probe_roots() -> tuple[float, float | EventBracket]:
     root_sqrt3 = brentq(lambda s: s * s - 3.0, 1.0, 2.0, tol=1e-12)
-    # Extrem schmale Klammer unterhalb des Abstands 1e-16 bei x=1.0
-    tight = brentq(lambda s: s - 1.0, 1.0 - 1e-15, 1.0 + 1e-15, tol=1e-18, return_bracket=True)
+    lo = 1.0
+    hi = math.nextafter(lo, math.inf)
+    # Der exakte Mittelpunkt liegt zwischen zwei binary64-Zahlen.
+    target = (Fraction(lo) + Fraction(hi)) / 2
+    tight = brentq(lambda s: float(Fraction(s) - target), lo, hi,
+                   tol=1e-18, return_bracket=True)
     return float(root_sqrt3), tight
 
 
@@ -774,12 +791,14 @@ if __name__ == "__main__":
     print("brentq:", probe_roots())
 \end{argesimlisting}
 
+Der erste Aufruf n\"ahert $\sqrt{3}$ an. Beim zweiten sind $1$ und $1+2^{-52}$ benachbarte Maschinenzahlen. Der rationale Zielwert $1+2^{-53}$ liegt genau dazwischen. Die beiden Funktionswerte haben entgegengesetzte Vorzeichen, aber kein darstellbarer Zeitpunkt kann die Klammer weiter teilen. Deshalb liefert dieser Aufruf beide Grenzen mit der Diagnose \texttt{time\_resolution}.
+
 \section{Experimentelle Verifikation: Rundung vs.\ Abschneidefehler}
 \label{sec:I_3_experiment}
 
 Bei der numerischen Differentiation von $f(x) = \sin(x)$ an der Stelle $x_0 = 1{,}0$ stehen zwei gegenl\"aufige Fehlerquellen im Konflikt: Der Taylor-Abschneidefehler betr\"agt beim Vorw\"artsdifferenzenquotienten $(f(x_0+h)-f(x_0))/h$ etwa $\tfrac{1}{2}\abs{f''(x_0)}h = \bigO(h)$ und beim zentralen Differenzenquotienten $(f(x_0+h)-f(x_0-h))/(2h)$ etwa $\tfrac{1}{6}\abs{f^{(3)}(x_0)}h^2 = \bigO(h^2)$. Demgegen\"uber w\"achst der Ausl\"oschungsfehler bei Division der Rundungsfehler $\sim u$ durch $h$ wie $\bigO(u/h)$.
 
-Die minimale Gesamtabweichung liegt dort, wo beide Anteile gleich gro{\ss} sind: $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} dokumentiert exakt diesen Umschlagpunkt anhand der real ausgef\"uhrten Python-Messung.
+F\"ur das Fehlermodell $Ah^p+B/h$ mit $A,B>0$ ergibt Ableiten am Minimum $B/h=pAh^p$. Rundung und Abschneidefehler haben dort dieselbe Gr\"o{\ss}enordnung. Daraus folgen die Schrittweitenskalen $h_{\mathrm{opt,fwd}} \sim \sqrt{u} \approx 10^{-8}$ und $h_{\mathrm{opt,cen}} \sim u^{1/3} \approx 5\cdot 10^{-6}$. \tabref{tab:I_3_fd_crossover} zeigt die kleinsten beobachteten Fehler unter den untersuchten Schrittweiten.
 
 \begin{table}[!htbp]
   \centering
@@ -849,7 +868,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \loesungsverweis{sol:I_3_1}
 \end{aufgabe}
 
-\begin{aufgabe}[\"Ubung]{Singul\"arwerte, Kondition und Radau-Quadratur}
+\begin{aufgabe}[\"Ubung]{Singul\"arwerte, Kondition und Gau{\ss}-Quadratur}
 \label{ex:I_3_2}
 \begin{enumerate}[label=\alph*)]
   \item Berechnen Sie f\"ur die Datenmatrix $\mat{B} = \begin{pmatrix} 3 & 0 \\ 4 & 0 \end{pmatrix}$ explizit $\mat{B}\transpose\mat{B}$, alle Eigenwerte und daraus die Singul\"arwerte $s_1(\mat{B}), s_2(\mat{B})$.
