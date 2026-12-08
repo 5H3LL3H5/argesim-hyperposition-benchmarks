@@ -10,9 +10,11 @@ PR #139 bei `4b12ac8dc8e83a3046974bc7456612e2c6bd540f`, v12 bei
 `626456e6f2127167b7db0e244ca22726bf40cd48` und main bei
 `8957cd9029ee66ba9d1eb9c313633b455290eff0`. Der urspruengliche PR139-Pin
 `d9ef754ecd5af0ec189b7e0f09934f6840db64f1` bleibt als historischer Eingang
-nachvollziehbar. Die Integration nach main ist noch offen.
+nachvollziehbar. Die Integration nach main erfolgte in PR #140. PR #141 und #142 ergaenzten die neu gebauten Ausgaben und die ersten Band-I-Korrekturen.
 
 ## Fortschritt auf main
+
+- [Bandweise Umsetzung und Quellenabgleich](UMSETZUNGSPLAN.md) mit den beiden Gesamtberichten und dem Katalog der ARGESIM-Dateien.
 
 - [Band I: To-do-Liste zum Tiefenreview](BAND_I_TODO.md) mit Abgleich nach #140, ausgefuehrten Gegenproben und offenen Abnahmekriterien.
 
