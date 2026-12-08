@@ -30,6 +30,15 @@ Ein Ereigniskalender muss unabh\"angig von seiner internen Speicherstruktur eine
 \end{equation}
 Bei exakt gleicher physikalischer Zeit und gleichem Mikroschritt entscheidet die ganzzahlige Priorit\"at; bei identischer Priorit\"at erzwingt der streng monoton wachsende Einf\"ugez\"ahler \texttt{sequence} eine vollst\"andig deterministische FIFO-Reihenfolge. Zus\"atzlich unterst\"utzt jede Operation ein eindeutiges Handle (\texttt{CalendarEntry}), \"uber das Eintr\"age idempotent storniert (\texttt{cancel}) oder neu terminiert (\texttt{reschedule}) werden k\"onnen.
 
+F\"ur \texttt{HyperTime} ist das Paar aus rationaler Makrozeit
+und ganzzahligem Mikroschritt lexikographisch geordnet.
+\texttt{after\_epsilon()} erh\"oht nur den Mikroschritt. Damit gilt
+$(1,0)<(1,1)<(1{,}01,0)$. Ein Mikroschritt ist keine kleine
+Gleitkommazahl, die der physikalischen Zeit hinzuaddiert wird.
+Der Scheduler weist Termine vor seiner aktuellen Zeit zur\"uck.
+Ein stornierter Eintrag kann physisch im Kalender bleiben, darf
+aber keinen Callback mehr ausl\"osen.
+
 \subsection{Gesamtkosten eines QSS-Ereignisbeutels}
 
 Betrachten wir ein System aus $d$ Zustandskomponenten, deren struktureller Abh\"angigkeitsgraph aus der Jacobimatrix genau $a$ von einem Ereignisbeutel ber\"uhrte Kanten enth\"alt. Zu einem Zeitpunkt $t_*$ seien $b = \abs{I}$ Komponenten gleichzeitig f\"allig, $u$ die Zahl der unterschiedlichen neu zu planenden Knoten (einschlie{\ss}lich $I$), $z$ die Zahl der dabei verworfenen veralteten Eintr\"age und $M$ die Gesamtzahl der im Kalender gespeicherten Pl\"atze (einschlie{\ss}lich ung\"ultiger Markierungen, maximal $M_{\max}$). Mit einem bin\"aren Min-Heap betragen die Gesamtkosten eines Beutels:

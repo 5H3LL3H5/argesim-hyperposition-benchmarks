@@ -21,6 +21,35 @@ Bei steifen Systemen (wie der Defektkinetik in Lithiumfluorid ARGESIM~C01, dem z
 \label{sec:II_3_implicit}
 % =============================================================================
 
+\subsection{Vom W\"armestencil zur tridiagonalen LU-Zerlegung}
+\label{subsec:II_3_heat_thomas}
+Beim R\"uckw\"arts-Euler-Schritt f\"ur \volref[I.10]{I}{eq:I_10_heat_mol}
+steht $-r$ auf den Nebendiagonalen und $1+2r$ auf der
+Hauptdiagonale, mit $r=\alpha h/\dx^2$. Vorgegebene Randwerte
+wandern mit Faktor $r$ auf die rechte Seite. Bei $r=1$,
+Nullrandwerten und drei inneren Knoten sei die rechte Seite
+$(1,2,1)\transpose$. Die Thomas-Elimination nutzt zuerst
+$m_2=-1/3$, damit werden der zweite Pivot $8/3$ und der zweite
+Eintrag rechts $7/3$. Danach ergibt $m_3=-3/8$ den dritten
+Pivot $21/8$ und rechts $15/8$. R\"uckw\"artseinsetzen liefert
+$(5/7,\,8/7,\,5/7)\transpose$. Die erste Zeile best\"atigt
+$3(5/7)-8/7=1$, die zweite $-5/7+3(8/7)-5/7=2$.
+Bei fester Schrittweite und gleicher Matrix bleiben die
+Faktoren f\"ur neue rechte Seiten verwendbar. Die
+Elimination braucht bei $n$ Unbekannten $O(n)$ Arbeit und Speicher;
+ein Nullpivot verlangt eine andere Faktorisierung.
+
+Beim Dortmunder Zylinder stehen gekoppelte Geschwindigkeits- und
+Druckunbekannte im linearen System. Impuls- und Kontinuit\"atsgleichung
+liefern Blockzeilen, und die Druckkopplung f\"uhrt zu einem
+Sattelpunktproblem. F\"ur die gekoppelte Matrix fehlt die
+tridiagonale Struktur des Stabes. Ein Vergleich von Sparse-LU
+(etwa MUMPS) und flexibel vorkonditioniertem GMRES (etwa PETSc)
+muss dieselbe Matrix, rechte Seite und Residualschranke verwenden.
+Bei Sparse-LU geh\"oren Faktorisierung, Fill-in und Dreiecksl\"osungen
+in den Bericht. Bei FGMRES geh\"oren Vorkonditionierung, Iterationen
+und tats\"achliches Residuum hinein. Das ist ein Vergleichsentwurf.
+
 \subsection{R\"uckw\"arts-Euler, ESDIRK~3/2a und gemeinsame Stufenmatrix}
 \label{subsec:II_3_esdirk}
 

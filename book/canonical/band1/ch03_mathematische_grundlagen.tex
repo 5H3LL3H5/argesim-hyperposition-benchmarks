@@ -504,8 +504,8 @@ die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \put(84,5){\vector(1,0){54}}
 \put(84,5){\vector(0,1){26}}
 \put(83,1){\scriptsize $0$}
-\put(104,4){\line(0,1){2}}
-\put(114,4){\line(0,1){2}}
+\put(94,4){\line(0,1){2}}
+\put(124,4){\line(0,1){2}}
 \put(94,5){\color{argeblue}\rule{2pt}{19mm}}
 \put(124,5){\color{argeorange}\rule{2pt}{9.5mm}}
 \put(91,1){\scriptsize $50$}
@@ -516,7 +516,13 @@ die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \end{center}
 \noindent\textit{Lesebild:} Links ist die aus der Signalgleichung berechnete
 \"Uberlagerung als Polygonzug dargestellt, rechts die beiden exakten
-einseitigen Linienamplituden. Keine Messdaten.
+einseitigen Linienamplituden. Bei $f_s=4000\,\mathrm{Hz}$ und
+$N=160$ betr\"agt der Frequenzabstand $25\,\mathrm{Hz}$. Die beiden
+Balken stehen bei den positiven Bins $k=2$ und $k=8$. In der
+Normierung $X=F/N$ sind die Betr\"age dort $1/2$ bzw.\ $1/4$.
+Verdoppeln liefert $1$ bzw.\ $1/2$, weil zu beiden ein negativer
+Partner geh\"ort. DC und der Nyquist-Bin werden nicht verdoppelt.
+Die Kurve und die Balken sind aus der Signalgleichung berechnet.
 
 \paragraph{Eine Periode in zwanzig Abtastschritten.}
 Bei $4000$ Abtastungen pro Sekunde liegen zwischen zwei
@@ -565,6 +571,9 @@ erst am Ende durch $N$.
 \textbf{Eingabe:} Folge $a=(a_0,\ldots,a_{N-1})$, $N=2^m$, $m\geq0$.\\
 \textbf{Ausgabe:} unnormierte DFT $F(a)$.
 \begin{enumerate}
+\item Falls die Folge leer ist oder ihre L\"ange keine Zweierpotenz
+  ist, melde einen Eingabefehler. F\"ur andere positive L\"angen
+  kann der Aufrufer die direkte DFT verwenden.
 \item Falls $N=1$: gib $(a_0)$ zur\"uck.
 \item $E\gets F(a_0,a_2,\ldots,a_{N-2})$;
       $O\gets F(a_1,a_3,\ldots,a_{N-1})$.
@@ -586,7 +595,11 @@ Zweierpotenzen sind.
 Ein Mittelwertfilter mit $M=20$ Koeffizienten
 $h_j=1/M$ f\"ur $j=0,\ldots,M-1$ (sonst null) berechnet
 $y_n=\sum_{j=0}^{N-1}h_jx_{(n-j)\bmod N}$.
-Einsetzen in die DFT und Vertauschen der endlichen Summen liefert
+Setze f\"ur jedes feste $j$ den Index $m=(n-j)\bmod N$.
+Dabei durchl\"auft $m$ alle $N$ Indizes genau einmal. Im
+Exponentialfaktor darf $n$ durch $m+j$ ersetzt werden, denn eine
+Verschiebung um $N$ l\"asst ihn unver\"andert. So faktorisiert
+die Summe in den Anteil von $x$ und den von $h$:
 \[
   Y_k=X_k H_k,\qquad
   H_k=\sum_{j=0}^{N-1}h_j e^{-2\pi\mathrm{i}kj/N}.

@@ -16,7 +16,16 @@ Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit 
 \noindent
 Im vorangehenden \kapref{ch:III_8} haben wir gesehen, wie Neural Operators L\"osungsabbildungen auf regul\"aren Gittern und Punktwolken erlernen. In der praktischen Simulation gen\"ugt eine einzige In-Distribution-Auswertung jedoch fast nie: Ein Zeitintegrator muss Dutzende oder Hunderte Schritte aneinanderh\"angen (\emph{autoregressiver Rollout}); ein technischer Entwurf ver\"andert Frequenzen, Reynolds-Zahlen oder Randbedingungen (\emph{Out-of-Distribution}, OOD); und ein Sicherheitsnachweis verlangt kalibrierte Fehlerschranken (\emph{Uncertainty Quantification}, UQ) oder eine automatische R\"uckfallebene auf den klassischen L\"oser.
 
-Dieses Kapitel vereint die Stabilit\"ats- und Generalisierungsanalyse neuronaler Operatoren mit den konform projizierten Physik-Residual-Methoden aus der ARGESIM-Studie \cite{vovk2005conformal,ma2024uqno}: Wir leiten Fehlerfortpflanzung, OOD-Informationsschranken, Split-Conformal-UQ, OOD-gewichtete Hybrid-\"Uberblendung sowie duale Fehlerzertifikate exakt her und belegen alle Ph\"anomene --- einschlie{\ss}lich drastischer negativer Resultate --- mit den verifizierten Vergleichs- und Rechenlabor-Daten.
+Wir untersuchen Fehlerfortpflanzung, OOD,
+Split-Conformal-UQ und hybride Korrekturen
+\cite{vovk2005conformal,ma2024uqno}. Die Aussagen zum Hybrid mit
+R\"uckfall beruhen auf empirischen Gegenproben unter den jeweils
+angegebenen Testbedingungen. Die separate mathematische
+Zielgr\"o{\ss}enschranke wird an einem linearen Zweiknotenmodell mit
+bekanntem diskretem Operator und zugeh\"origem adjungiertem Problem
+hergeleitet. Ihre Voraussetzungen sind f\"ur dieses Beispiel
+gegeben; f\"ur einen CFD-Fall oder einen FNO-Rollout ist dadurch
+kein Zertifikat nachgewiesen.
 
 % =============================================================================
 \section{Rollout-Stabilit\"at, OOD-Schranken, UQ und Hybridarchitektur}

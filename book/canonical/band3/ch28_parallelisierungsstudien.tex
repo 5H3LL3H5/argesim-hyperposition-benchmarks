@@ -78,13 +78,23 @@ Auf Mehrknoten- und Hochkern-Servern (AMD~EPYC~9V45 mit GCC~14.2 / Open~MPI~5.0.
 
 \begin{algorithmus}[Systematische Diagnose paralleler Skalierungskurven]
 \label{alg:III_6_diagnosis}
+\textbf{Eingabe:} gleicher Fall, Beobachtungen, Arbeitsumfang und
+Zeitfenster, Arbeiterzahlen sowie Warm-up- und Wiederholungszahlen.\par
+\textbf{Ausgabe:} Median, Interquartilsabstand und Skalierungswerte
+je Arbeiterzahl, oder ein Abbruchgrund bei fehlender Vergleichbarkeit.
 {\raggedright
 \begin{enumerate}
   \item \textbf{Umgebung fixieren}: F\"ur Einzelthread-Arbeiter setzen wir jeweils \mbox{\texttt{OMP\_NUM\_THREADS=1}}, \mbox{\texttt{MKL\_NUM\_THREADS=1}} und \mbox{\texttt{OPENBLAS\_NUM\_THREADS=1}}, damit Arbeiterprozesse nicht um versteckte Unter-Threads k\"ampfen.
-  \item \textbf{Sequentielle Basis $T_1$ messen}: Miss denselben Codepfad exakt mit $p = 1$ (Median \"uber $\ge 5$ L\"aufe nach Warm-up).
+  \item \textbf{Sequentielle Basis $T_1$ messen}: Miss denselben Codepfad exakt mit $p = 1$ (Median und
+    Interquartilsabstand aus einer ungeraden Zahl von mindestens
+    neun Messl\"aufen nach dem angegebenen Warm-up f\"ur
+    \texttt{measure\_task}).
   \item \textbf{Physische Kerne vs.~SMT trennen}: F\"uhre $p = 1, 2, \dots, p_{\text{phys}}$ und erst danach $p_{\text{SMT}}$ aus; werte $\Speedup(p)$, $\Efficiency(p)$ und $\karpflatt(p)$ nach \glref{eq:III_6_scaling_metrics} aus.
   \item \textbf{Bottleneck klassifizieren}: Konstantes $\karpflatt$ ist mit einer reinen Amdahl-Limitierung vereinbar; wachsendes $\karpflatt(p) \in (0, 1)$ deutet auf steigenden Kommunikations- oder Bandbreiten-Overhead hin; $\karpflatt(p) \gg 1$ signalisiert erhebliche Zusatzkosten (z.\,B.\ Lock-/GIL-Konflikt, durch Profiling bzw.\ Kontrolll\"aufe zu pr\"ufen).
-  \item \textbf{Korrektheit pr\"ufen}: Vergleiche bei PDES/QSS stets eine deterministische Trace-Pr\"ufsumme gegen den $p=1$-Lauf.
+  \item \textbf{Korrektheit pr\"ufen}: Vergleiche die definierten Zielausgaben und
+    den Arbeitsumfang gegen $p=1$. Verwende bei deterministischen
+    PDES/QSS-Spuren auch eine Pr\"ufsumme. Bei nicht bestandener
+    Vergleichsbedingung keine Beschleunigung ausweisen.
 \end{enumerate}
 }
 \end{algorithmus}

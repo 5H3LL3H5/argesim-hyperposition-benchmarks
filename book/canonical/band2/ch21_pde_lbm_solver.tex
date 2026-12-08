@@ -320,6 +320,29 @@ Beim Ersetzen aller neun Populationen durch $f_i^{\rm eq}(\rho_{\rm loc},U,0)$ b
 
 \begin{algorithmus}[D2Q9-BGK: Zeitschritt mit Push-Streaming und Randbehandlung]
 \label{alg:II_11_d2q9_step}
+\textbf{Eingabe:} $N^2$ Fluidknoten mit neun Populationen,
+positive Knotendichten, Kollisionsrate $\omega$ und Deckelgeschwindigkeit
+$u_{\mathrm{lid}}$.\par
+\textbf{Ausgabe:} Populationen nach einem Takt. Der Eingabepuffer
+bleibt bis zum Puffertausch lesbar.
+\begin{enumerate}
+\item F\"ur jeden Knoten berechne $\rho$ und $\rho\vec u$
+  aus den neun alten Populationen. Bei nichtpositiver Dichte
+  ist der Divisionsschritt undefiniert.
+\item Bestimme je Richtung $i$ das Gleichgewicht $f_i^{\mathrm{eq}}$
+  und setze $f_i^*\gets f_i+\omega(f_i^{\mathrm{eq}}-f_i)$.
+\item Liegt das Ziel im Inneren, schreibe $f_i^*$ an den
+  Zielknoten in Richtung $i$. Sonst schreibe an den Ursprung
+  in Gegenrichtung $\bar\imath$. Ziehe f\"ur den bewegten Deckel
+  $6w_i\rho c_{ix}u_{\mathrm{lid}}$ ab.
+\item Tausche nach allen Zuweisungen die Puffer.
+  Jede Ankunftskomponente wird bei diesen Randregeln einmal belegt.
+  Der Takt braucht $O(N^2)$ Arbeit und $O(N^2)$ Speicher.
+\end{enumerate}
+\end{algorithmus}
+
+Die C++-Skizze konkretisiert die Indexierung f\"ur g\"ultige
+Eingaben. In ihr wird die Dichtevoraussetzung vorausgesetzt.
 \begin{lstlisting}[language=C++, basicstyle=\ttfamily\small]
 // Layout SoA oder AoS; f[idx(x, y, k)] und f_next[...] getrennt (Double-Buffering)
 // Konstanten: kCx[9], kCy[9], kOpp[9], kW[9]
@@ -359,7 +382,6 @@ for (int y = 0; y < N; ++y) {
 }
 std::swap(f, f_next);
 \end{lstlisting}
-\end{algorithmus}
 
 Beachte das Minuszeichen in der Bounce-Back-Zuweisung \texttt{fpost - lid\_corr}: Beim Verlassen \"uber den Deckel ($ny = N$) zeigt $\vec{c}_k$ nach Norden ($k \in \{2,5,6\}$), sodass $\vec{c}_k \cdot \vec{u}_w = kCx[k] \cdot u_{\mathrm{lid}}$ positiv f\"ur $k=5$ ($+1$) und negativ f\"ur $k=6$ ($-1$) ist; die r\"ucklaufende Richtung ist $k_{\mathrm{opp}} = 7$ bzw.\ $8$ mit $\vec{c}_{k_{\mathrm{opp}}} = -\vec{c}_k$, was exakt \glref{eq:II_11_ladd_bb} entspricht. Im Projektbenchmark \texttt{cavity\_d2q9.cpp} (Zou-He-Variante) wird stattdessen nach dem reinen Pull-Streaming auf dem Rand eine gesonderte Zou-He-Schleife ausgef\"uhrt.
 

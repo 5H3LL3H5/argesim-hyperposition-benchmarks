@@ -177,6 +177,12 @@ k\"onnen nach Abzug einer kompatiblen Randfortsetzung behandelt werden.
 
 \subsection{Bildatlas: Welche Struktur hilft bei welchem Problem?}
 \label{subsec:III_8_bildatlas}
+\IfFileExists{book/canonical/band3/atlas_diagrams_v12.tex}{%
+  \input{book/canonical/band3/atlas_diagrams_v12.tex}%
+}{%
+  \input{atlas_diagrams_v12.tex}%
+}
+
 Ein Operator ist nicht deshalb gut, weil er viele Schichten besitzt.
 Beginnen Sie mit dem Feld, den beobachteten Daten und den
 physikalischen Bedingungen. Jede Karte zeigt einen schematischen
@@ -200,12 +206,34 @@ offenen Transfer.
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp; DFG-Transfer offen. \cite{li2021fno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasfno\endcsname}
+    \captionof{figure}{FNO. Eigenes Lehrschema \cite{li2021fno}.}
+    \label{fig:III_08_atlas_fno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Eine Fourier-Mode, deren Index im behaltenen Band liegt, wird mit dem komplexen Modengewicht multipliziert. Oberhalb der Bandgrenze verschwindet nur der Spektralzweig. Beim 1D-Prototyp bleiben die kompakten Gewichte komplex gespeichert; die reelle inverse FFT verarbeitet die Endpunkte nach ihrer eigenen Konvention.
+
+
 \begin{merksatz}[TFNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Gewichtstensor $\to$ Kern und Faktoren.\par\smallskip
 \textbf{Wann hilfreich?} Spektrale Kanalmischung mit begrenztem Parameterspeicher.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kleine Tucker-R\"ange k\"onnen wichtige Wechselwirkungen verlieren. Variieren Sie Rang, Fehler, Spitzen-RAM und gemessene End-to-End-Zeit; weniger Parameter sind kein Laufzeitbeweis.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{kossaifi2024tfno}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlastfno\endcsname}
+    \captionof{figure}{TFNO. Eigenes Lehrschema \cite{kossaifi2024tfno}.}
+    \label{fig:III_08_atlas_tfno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Ein Gewichtstensor der Form $(8,8,4,4)$ hat 1024 dichte Eintr\"age. Tucker-Rang $(2,2,2,2)$ ergibt $2^4=16$ Kerneintr\"age und $2(8+8+4+4)=48$ Faktoreintr\"age pro Gewichtstensor. Die 64 komplexen Eintr\"age entsprechen 128 reellen Freiheitsgraden.
+
 
 \begin{merksatz}[SFNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Kugelfeld $\to$ Kugelmoden $\to$ Kugelfeld.\par\smallskip
@@ -214,12 +242,34 @@ offenen Transfer.
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp auf Kugelkoordinaten. \cite{bonev2023sfno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlassfno\endcsname}
+    \captionof{figure}{SFNO. Eigenes Lehrschema \cite{bonev2023sfno}.}
+    \label{fig:III_08_atlas_sfno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Die konstante Kugelmode hat Grad null. Ein Filter mit Einheitsgewicht dort und null auf allen weiteren Graden liefert aus einer konstanten Eingabe dieselbe Konstante, sofern die diskrete Projektion die Konstante exakt reproduziert.
+
+
 \begin{merksatz}[UNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Fein $\to$ grob $\to$ fein; zus\"atzlicher Skip-Pfad.\par\smallskip
 \textbf{Wann hilfreich?} Weitr\"aumiger Nachlauf und schmale Scherschichten.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Vergr\"oberung kann Gradienten verlieren. Entfernen Sie den feinen Skip-Pfad als Ablation; vergleichen Sie Wandstreifenfehler und Speicher bei gleichen Budgets.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{rahman2023uno}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasuno\endcsname}
+    \captionof{figure}{UNO. Eigenes Lehrschema \cite{rahman2023uno}.}
+    \label{fig:III_08_atlas_uno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei einer Verkleinerung von 32 mal 32 auf 16 mal 16 sinkt die Knotenzahl um den Faktor vier. Der feine Skip kann Detail liefern, das in den groben Merkmalen verloren ging. Das ist keine Garantie f\"ur Rekonstruktion.
+
 
 \begin{merksatz}[FNOGNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Raster $\to$ FFT $\to$ Graphdecoder $\to$ Abfrage.\par\smallskip
@@ -228,12 +278,34 @@ offenen Transfer.
 \textbf{Nachweisstand:} Literaturbezug und lokale Variante. \cite{li2020gno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasfnogno\endcsname}
+    \captionof{figure}{FNOGNO. Eigenes Lehrschema \cite{li2020gno}.}
+    \label{fig:III_08_atlas_fnogno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Der obere Pfad startet auf dem Raster. Der lokale Prototyp unten enkodiert zus\"atzlich unregelmaessige Eingaben. Ein Decoder mit zwei normierten Gewichten 1/4 und 3/4 gibt aus den Werten 2 und 6 den Wert 5 aus.
+
+
 \begin{merksatz}[GINO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Punkte und Geometrie $\to$ latentes Raster $\to$ Punkte.\par\smallskip
 \textbf{Wann hilfreich?} Unterschiedliche K\"orperformen und Sensorpositionen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Eine einzelne Geometrie belegt keinen Transfer. Halten Sie ganze Radien oder Positionen zur\"uck; vergleichen Sie mit einem geometriekonditionierten Raster-FNO. Ge\"anderte Geometrien sind keine offiziellen DFG-Referenzf\"alle.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{li2023gino}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasgino\endcsname}
+    \captionof{figure}{GINO. Eigenes Lehrschema \cite{li2023gino}.}
+    \label{fig:III_08_atlas_gino}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Die Kodierung fasst Nachbarschaften im physikalischen Raum auf einem latenten Gitter zusammen. Distanzinformation kennzeichnet Geometrie, erzwingt aber keine Haftbedingung. Bei getrennten Geometriesplits sind Radius oder Lage die Einheit der Zurueckhaltung.
+
 
 \begin{merksatz}[LocalNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ lokale Nachbarn $+$ globale Moden.\par\smallskip
@@ -242,6 +314,17 @@ offenen Transfer.
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp; Randbehandlung gesondert. \cite{liu2024localno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlaslocalno\endcsname}
+    \captionof{figure}{LocalNO. Eigenes Lehrschema \cite{liu2024localno}.}
+    \label{fig:III_08_atlas_localno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei Gitterabstand h umfasst ein Stencil mit Radius einer Zelle entlang einer Achse die Reichweite h. Dieselbe Zellenzahl auf dem feinen Gitter hat eine kleinere physikalische Reichweite. Ein DFG-Vergleich braucht identische gehaltene Einlaeufe sowie eine qualifizierte Referenz. Wandschub und Druckauftrieb separat ausweisen.
+
+
 \begin{merksatz}[CoDA-NO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feldtokens $u,v,p$ $\to$ Attention $\to$ Felder.\par\smallskip
 \textbf{Wann hilfreich?} Mehrfeldkopplung mit lernbaren Wechselwirkungen.\par
@@ -249,12 +332,34 @@ offenen Transfer.
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{rahman2024codano}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlascodano\endcsname}
+    \captionof{figure}{CoDA-NO. Eigenes Lehrschema \cite{rahman2024codano}.}
+    \label{fig:III_08_atlas_codano}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Drei Variablentokens ergeben pro Kopf neun paarweise Attention-Eintraege. Die Kosten der lokalen Mischebene und der zus\"atzlichen raeumlichen Operatoren sind getrennt zu z\"ahlen.
+
+
 \begin{merksatz}[UQNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Vorhersage und Unsicherheit $\to$ Kalibrierung.\par\smallskip
 \textbf{Wann hilfreich?} Unsichere Lasten und Feldvorhersagen mit Fehlerband.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Punktweise Deckung ist keine gleichzeitige Feld- oder Zeitverlaufsdeckung. Kalibrieren Sie auf getrennten Verl\"aufen; messen Sie Deckung und Breite f\"ur $C_L(t)$ und Feld separat, auch bei Verteilungswechsel.\par
 \textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{ma2024uqno}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasuqno\endcsname}
+    \captionof{figure}{UQNO. Eigenes Lehrschema \cite{ma2024uqno}.}
+    \label{fig:III_08_atlas_uqno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei 19 unabh\"angigen Scores und $\alpha=0{,}1$ ist $k=\lceil20\cdot0{,}9\rceil=18$. F\"ur Scores $1,\ldots,19$ ist das Quantil 18. Punktweise Deckung und simultane Felddeckung verwenden unterschiedliche Scores.
+
 
 \begin{merksatz}[DeepONet]
 Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. Zwei ideale Sensoren bei $x=L/4$ und $x=3L/4$ melden anfangs $s_1$ und $s_2$. F\"ur die beiden Sinusmoden oben ist $s_1=a_1/\sqrt2+a_2$ und $s_2=a_1/\sqrt2-a_2$. Der Branch k\"onnte daraus die beiden fortgeschriebenen Amplituden bestimmen. Der Trunk liefert am gew\"unschten Ort die zwei Sinuswerte. Ihr Skalarprodukt ergibt die Temperaturabweichung. Bei $x=L/2$ f\"allt der Beitrag der zweiten Mode weg und die Referenz ist $0{,}82087\,\unit{K}$. Ein tats\"achlich trainiertes Netz muss diese Abbildung aus Beispielen lernen.\par\smallskip
@@ -264,12 +369,34 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 \textbf{Nachweisstand:} Literaturarchitektur; hier keine behauptete DFG-Messung.
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasdeeponet\endcsname}
+    \captionof{figure}{DeepONet. Eigenes Lehrschema \cite{lu2021deeponet}.}
+    \label{fig:III_08_atlas_deeponet}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Der Branch und Trunk erzeugen je p Werte. Bei Branch (2,1) und Trunk (1,0) liefert die Kontraktion 2. Die Sensoren m\"ussen die relevanten Freiheitsgrade des Eingangs unterscheiden.
+
+
 \begin{merksatz}[Modaler Physikoperator]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Eigenmoden $\to$ kleine Dynamik $\to$ Feld.\par\smallskip
 \textbf{Wann hilfreich?} Diffusion und Schwingung mit wenigen dominanten Eigenformen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Hohe POD-Energie garantiert keine Kraftgenauigkeit. Pr\"ufen Sie Modenzahl, Phase, Frequenz und Kr\"afte, auch im Anfahrvorgang.\par
 \textbf{Nachweisstand:} Lokale physikstrukturierte Familie; POD/Galerkin als getrennte Baseline.
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasmodal\endcsname}
+    \captionof{figure}{Modaler Physikoperator. Eigenes Lehrschema \cite{strang2007cse}.}
+    \label{fig:III_08_atlas_modal}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Auf dem Einheitsquadrat ist $\sin(\pi x)\sin(\pi y)$ eine Dirichlet-Mode des negativen Laplace-Operators mit Eigenwert $2\pi^2$. Eine skalare Diffusion mit Koeffizient $D$ d\"ampft sie zur Zeit $T$ um $\exp(-2\pi^2DT)$.
+
 
 \begin{merksatz}[LNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Eingabeverlauf $\to$ Pol-Residuen-Pfad $\to$ Antwort.\par\smallskip
@@ -278,12 +405,34 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 \textbf{Nachweisstand:} Literatur und Vorstudie; DFG-Zeitpfad offen. \cite{cao2024lno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlaslno\endcsname}
+    \captionof{figure}{LNO. Eigenes Lehrschema \cite{cao2024lno}.}
+    \label{fig:III_08_atlas_lno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Eine reelle stabile Relaxation mit Pol -a, a positiv, hat einen abklingenden Impulsantwortanteil exp(-a t). Fuer einen Kausalitaetstest duerfen Unterschiede nach einem Schnitt die Ausgabe davor nicht veraendern.
+
+
 \begin{merksatz}[WNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Ort und Skala $\to$ Wavelet-Mischung.\par\smallskip
 \textbf{Wann hilfreich?} Lokale Wellenpakete und unterschiedliche Skalen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Randfortsetzung kann Artefakte erzeugen. Vergleichen Sie Wirbelst\"arke, Scherschichtdicke und Wandkr\"afte bei gleichem Budget mit FNO.\par
 \textbf{Nachweisstand:} Literatur und Vorstudie. \cite{tripura2023wno}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlaswno\endcsname}
+    \captionof{figure}{WNO. Eigenes Lehrschema \cite{tripura2023wno}.}
+    \label{fig:III_08_atlas_wno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Im orthonormalen Haar-Paar liefert (3,1) einen Mittelanteil 4 geteilt durch Wurzel 2 und einen Detailanteil 2 geteilt durch Wurzel 2. Die inverse Transformation rekonstruiert beide Werte nur, wenn beide Anteile erhalten bleiben.
+
 
 \begin{merksatz}[HNO / Randkorrektur]
 \textcolor{argesea}{\textbf{Signalpfad:}} Innerer Faltungspfad $+$ randgerechter Korrekturpfad.\par\smallskip
@@ -292,12 +441,34 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 \textbf{Nachweisstand:} Literaturbezug; lokale Spiegelkern-Vorstudie, kein DFG-Nachweis. \cite{barman2026hno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlashno\endcsname}
+    \captionof{figure}{HNO und Randkorrektur. Eigenes Lehrschema \cite{barman2026hno}.}
+    \label{fig:III_08_atlas_hno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Die untere Zeile zeigt die getrennte Randkonstruktion. F\"ur einen geraden Faltungskern $K$ gilt am Rand $x=0$ $K(-y)-K(y)=0$. Diese Identit\"at gilt in der geraden 1D-Spiegelgeometrie.
+
+
 \begin{merksatz}[RNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Linienintegrale $\to$ Sinogramm $\to$ Rekonstruktion.\par\smallskip
 \textbf{Wann hilfreich?} Tomographische Projektionen oder richtungsgebundene Messungen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Wenige Winkel verlieren Information. Der offizielle DFG-Fall ist keine Tomographieaufgabe; definieren Sie ein separates Sensorproblem und vergleichen Sie mit klassischer Rekonstruktion.\par
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, DFG-Transfer nur Konzept. \cite{lu2025rno}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasrno\endcsname}
+    \captionof{figure}{RNO. Eigenes Lehrschema \cite{lu2025rno}.}
+    \label{fig:III_08_atlas_rno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Eine Linienprojektion eines konstanten Feldes der Staerke c ueber eine Strecke L liefert c L. Wenige Projektionsrichtungen bestimmen das Feld im Allgemeinen nicht eindeutig.
+
 
 \begin{merksatz}[WLNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Wavelet-Pfad (Ort/Skala) $+$ Laplace-Pfad (Zeit).\par\smallskip
@@ -306,12 +477,34 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, kein DFG-\"Uberlegenheitsnachweis. \cite{abid2026wlno}
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlaswlno\endcsname}
+    \captionof{figure}{WLNO. Eigenes Lehrschema \cite{abid2026wlno}.}
+    \label{fig:III_08_atlas_wlno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Eine reine Raumablation haelt den Zeitpfad fest. Eine reine Zeitablation haelt den Raumpfad fest. Die getrennte Auswertung verhindert, dass ein kleiner Gesamtfehler eine falsche Phase verdeckt.
+
+
 \begin{merksatz}[FMNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Log-Polar-Merkmale $\to$ Fourier-Mellin-Pfad.\par\smallskip
 \textbf{Wann hilfreich?} Lokale Muster um ein bekanntes Zentrum.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kanalw\"ande, Einlauf und Blockage brechen Rotations- und Skalensymmetrien. Variieren Sie Zentrum und Geometrie und vergleichen Sie kartesische Merkmale mit Log-Polar-Merkmalen.\par
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, Transferkonzept. \cite{alvez2026fmno}
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlasfmno\endcsname}
+    \captionof{figure}{FMNO. Eigenes Lehrschema \cite{alvez2026fmno}.}
+    \label{fig:III_08_atlas_fmno}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Eine Skalierung r zu 2r verschiebt log(r) um log(2). Die Aussage setzt dasselbe Zentrum und einen positiven Radius voraus. Kanalwaende und Einlauf k\"onnen diese Symmetrie brechen.
+
 
 \begin{merksatz}[PINO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Eingabefeld $\to$ Operator; Daten- und PDE-Residuen $\to$ Training.\par\smallskip
@@ -320,6 +513,17 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 \textbf{Nachweisstand:} SciML-Methodenklasse; W\"armestab in Kapitel~III.7; DFG-Transfer offen.
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlaspino\endcsname}
+    \captionof{figure}{PINO. Eigenes Lehrschema \cite{li2024pino}.}
+    \label{fig:III_08_atlas_pino}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei der Waermegleichung ist das innere Residuum u_t minus D mal u_xx. Ein kleiner mittlerer innerer Verlust enthaelt keine Information ueber eine ausgelassene Randbedingung.
+
+
 \begin{merksatz}[PINN]
 \textcolor{argesea}{\textbf{Signalpfad:}} Koordinaten $\to$ Netz $\to$ L\"osungsfunktion einer Instanz.\par\smallskip
 \textbf{Wann hilfreich?} Ein festes PDE-Problem mit bekannten Rand- und Anfangswerten.\par
@@ -327,12 +531,34 @@ Am Beispiel des W\"armestabs k\"onnen wir die beiden Zweige von Hand nachbauen. 
 \textbf{Nachweisstand:} Einzelfall-Baseline, kein Operator f\"ur eine Fallfamilie.
 \end{merksatz}
 
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlaspinn\endcsname}
+    \captionof{figure}{PINN. Eigenes Lehrschema \cite{raissi2019pinn}.}
+    \label{fig:III_08_atlas_pinn}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Fuer den Kandidaten u(x)=x bei u_xx=0 verschwindet das innere Residuum, doch u(1)=1 kann eine geforderte homogene Randbedingung verletzen. Randwerte haben deshalb eigene Verlustterme oder eine harte Parametrisierung.
+
+
 \begin{merksatz}[Hybrid]
 \textcolor{argesea}{\textbf{Signalpfad:}} Klassischer Schritt $\to$ lernbare Korrektur $\to$ Pr\"ufung.\par\smallskip
 \textbf{Wann hilfreich?} Korrektur eines groben Solvers oder Warmstart einer Iteration.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein kleiner Ein-Schritt-Fehler beweist keine Langzeitstabilit\"at. Vergleichen Sie grob, hybrid und fein bei gleichem Fehler, inklusive R\"ustzeit, Bilanz, Residuen und Fallback.\par
 \textbf{Nachweisstand:} Methodenklasse und lokale Hybridstudien; DFG-Beschleunigung offen.
 \end{merksatz}
+
+\begin{center}
+  \begin{minipage}{\linewidth}
+    \centering
+    \resizebox{0.96\linewidth}{!}{\csname argeatlashybrid\endcsname}
+    \captionof{figure}{Hybrid. Eigenes Lehrschema (lokaler \texttt{HybridCorrectedSolver}, Kapitel~III.9).}
+    \label{fig:III_08_atlas_hybrid}
+  \end{minipage}
+\end{center}
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei Gewicht null und verfuegbarem gueltigem Rueckfall wird das klassische Feld verwendet. Die heuristische Entscheidung enthaelt keine mathematische Zielgroessenschranke. Die Schranke f\"ur das lineare Zweiknotenmodell in III.9 hat eigene Voraussetzungen.
+
 
 \noindent\textbf{Erst entscheiden, dann trainieren.}
 Ein regul\"ares Feld mit globaler Kopplung spricht zun\"achst f\"ur
@@ -700,12 +926,40 @@ Erw\"armen wir nur die untere Platte in der Mode $(1,1)$ um eine Einheit, steigt
 
 \begin{algorithmus}[Einheitliche Operator-Trainings- und Kostenpipeline]
 \label{alg:III_8_pipeline}
-\textbf{Eingabe:} Datensatz $\{(\statevec{x}_i, \statevec{y}_i)\}$ mit Parameter- oder Seed-Schl\"usseln; Operatorfamilie $\mathcal{M}$; Epochenbudget; klassische Referenzzeit $t_{\mathrm{klass}}$.
+\textbf{Eingabe:} Trajektorien mit eindeutiger ID, Eingabe- und
+Zielfeldern, Schl\"usseln f\"ur Parameter oder Seed, Operatorfamilie,
+Epochenbudget und klassischer Zeit pro Abfrage.\par
+\textbf{Ausgabe:} Validierungsselektierter Checkpoint, Split-Protokoll
+mit IDs und H\"ashwerten, Fehlerbericht f\"ur die gehaltenen Felder und
+Kostenbericht. Bei Abbruch wird ein Fehlergrund ausgegeben und kein
+erfolgreicher Kandidat gemeldet.
 \begin{enumerate}
-  \item \textbf{Schl\"ussel- und Hash-Split:} Teile mittels \texttt{ParameterHoldoutSplit} in Training, Validierung und Test; pr\"ufe per SHA-256 (\texttt{array\_row\_hashes}), dass identische Eingangsproben nicht mehrfach \"uber Splits gestreut sind.
-  \item \textbf{Modellaufbau und Parameterbuchf\"uhrung:} Z\"ahle \emph{reelle} skalare Parameter (komplexe Gewichte z\"ahlen doppelt: \texttt{count\_parameters}) sowie eine heuristische Vorw\"arts-FLOP-N\"aherung (\texttt{estimate\_forward\_flops}, Parameter mal halbe Gitterpunkte ohne explizite FFT-, Graph- oder Aufmerksamkeitskosten, vgl.~Rechenlabor).
-  \item \textbf{Validierungsgesteuerte Auswahl:} Trainiere mit deterministischem Seed und Adam; sichere ausschlie{\ss}lich den Zustand mit kleinstem Validierungs-MSE (kein Blick auf Test- oder OOD-Daten!).
-  \item \textbf{Mehrskaliger Test und Amortisation:} Werte Testfehler ($13\times 13$), Aufl\"osungstransfer ($25\times 25$), OOD-Shift und Batch-Zeit pro Profil aus; berechne Break-Even~\eqref{eq:III_7_breakeven} \"uber \texttt{ComputeBudgetRecord}.
+  \item Pr\"ufe die Eindeutigkeit der Trajektorien-IDs im Verzeichnis
+    (mehrere Zeitschritte je Trajektorie sind zul\"assig). Bei
+    doppelter ID, leerem Pflichtsplit oder Hash-Leck abbrechen. Teile nach
+    Parameter oder Seed in Training, Validierung und Test. F\"ur
+    konforme Intervalle halte einen zus\"atzlichen Kalibriersplit frei.
+  \item Halte die Splits disjunkt. Passe Modellparameter nur mit
+    Trainingsdaten an; w\"ahle Checkpoints ausschlie{\ss}lich mit
+    Validierungsdaten. Test, OOD und Kalibrierung liefern keine
+    Auswahlentscheidung.
+  \item Beende den Epochenlauf am Budget. Sichere den Checkpoint mit
+    kleinstem endlichen Validierungs-MSE. Falls kein g\"ultiger
+    Checkpoint existiert, brich mit Fehler ab.
+  \item Werte den eingefrorenen Checkpoint auf den gehaltenen F\"allen
+    aus. Berichte In-Domain-, Aufl\"osungs- und OOD-Fehler getrennt.
+    Z\"ahle reelle Parameter (komplexe Gewichte doppelt). Kennzeichne
+    die Vorw\"arts-FLOP-N\"aherung ohne explizite FFT-, Graph- und
+    Attention-Kosten als Heuristik.
+  \item Vergleiche bei gleicher Zielgenauigkeit die Gesamtkosten.
+    Setze $C=t_{\mathrm{Daten}}+t_{\mathrm{Train}}$ und
+    $s=t_{\mathrm{klass}}-t_{\mathrm{infer}}$ pro Profil.
+    F\"ur $C>0$ und $s\le 0$ gibt es keine endliche Amortisation.
+    F\"ur $s>0$ liegt der Kostengleichstand rechnerisch bei $C/s$;
+    ab $\lceil C/s\rceil$ Abfragen ist der Operator h\"ochstens
+    ebenso teuer. Bei $C=120\,\mathrm{s}$ und Zeiten $0{,}5$ bzw.\
+    $0{,}1\,\mathrm{s}$ pro Profil ergibt das 300 Abfragen. Dies ist
+    eine Handrechnung, keine Laufzeitmessung.
 \end{enumerate}
 \end{algorithmus}
 

@@ -162,7 +162,22 @@ Die n\"achste Meldung wird nun an der oberen Bandgrenze $q(t_1^+) + \dq = r\,\dq
 vergeht. Damit betr\"agt die exakte Periode $\qssperiod(r) = \Delta t_1 + \Delta t_2 = \frac{1}{a}(\frac{1}{r} + \frac{1}{1-r}) = \frac{1}{a\,r(1-r)}$. Da $r(1-r) = \frac{1}{4} - (r - \frac{1}{2})^2 \le \frac{1}{4}$ gilt, folgt $\qssperiod(r) \ge 4/a$ mit Gleichheit genau bei $r = 1/2$. Im Spezialfall $q = 0$ ist $\tdot{x} \equiv 0$, und es tritt kein weiteres Ereignis auf. Da sich $\dq$ in beiden Halbzeiten herausk\"urzt, bleibt $\qssperiod(r)$ unabh\"angig von der Quantenbreite.
 \end{proof}
 
-Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} werden wir sehen, wie gerade diese k\"unstliche Hysterese-Oszillation bei gro{\ss}en Raten $a \gg 1$ (steife Systeme!) zur expliziten Chattering-Katastrophe f\"uhrt und wie \texttt{LIQSS} sie behebt.
+Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} untersuchen wir, wann solche schnellen Ereignisse die Kosten dominieren und wie \texttt{LIQSS} beim linearen Testproblem die Bandverletzung behandelt.
+
+Eine dimensionsbehaftete Rate $a$ alleine kennzeichnet keine
+Steifigkeit. Entscheidend ist, ob der stabilit\"atsbedingt notwendige
+Schritt viel kleiner als der zur Aufl\"osung der interessierenden
+Dynamik erforderliche Schritt ist. Bei $\tdot{x}=-ax$, $x(0)=1$,
+Endzeit $T=1/a$ und 100 expliziten Euler-Schritten gilt
+\[
+  h=T/100,\qquad \frac{h}{2/a}=\frac{1}{200},\qquad
+  x_{100}=(1-ah)^{100}=0{,}99^{100}\approx 0{,}36603234.
+\]
+F\"ur $a=1\,\mathrm{s}^{-1}$ und $a=10^6\,\mathrm{s}^{-1}$ sind
+das Schrittverh\"altnis und die Abweichung von $\mathrm e^{-1}$
+gleich. Anders liegt der Fall, wenn eine schnelle abklingende Mode
+die Stabilit\"atsgrenze bestimmt, w\"ahrend eine wesentlich langsamere
+Mode die beobachtete Dynamik vorgibt.
 
 % =============================================================================
 \section{Globale Fehlerschranke: Vom lokalen Quantum zur Bahn}

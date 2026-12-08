@@ -7,7 +7,13 @@
 \label{app:B}
 
 \noindent
-Die 24 Referenzbl\"atter verbinden die offizielle Vergleichsaufgabe mit der im Repository ausf\"uhrbaren Variante. Jedes Blatt nennt die physikalische Frage, wesentliche Parameter und den Einstieg in die Rechnung. Das zugeh\"orige Kapitel und die registrierte Funktion enthalten die vollst\"andigen Modell- und Ereignisregeln.
+Die 24 Referenzbl\"atter stehen f\"ur die Familien des
+Projektkatalogs. Die 75 registrierten Paare aus Familie und
+CLI-Aufgabe z\"ahlen lokale Einstiegspunkte. Die Zahl der
+Teilaufgaben einer Originaldefinition ergibt sich aus deren
+Ausgabe und Abschnitt. Ein Lehrlabor oder eine zus\"atzliche
+Solvervariante besitzt einen eigenen Nachweisstand.
+Die Referenzbl\"atter verbinden die offizielle Vergleichsaufgabe mit der im Repository ausf\"uhrbaren Variante. Jedes Blatt nennt die physikalische Frage, wesentliche Parameter und den Einstieg in die Rechnung. Das zugeh\"orige Kapitel und die registrierte Funktion enthalten die vollst\"andigen Modell- und Ereignisregeln.
 
 % =============================================================================
 \section{Bewertungsma{\ss}stab, Katalog\"ubersicht und Alt-Neu-Migration}
@@ -235,6 +241,18 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C13 A}). Im Matrixraster ($-800\unit{N}$ von $4$ bis $7\unit{s}$, Horizont $15\unit{s}$) bestehen \textbf{2 von 57} Einstellungen (\texttt{RK4}, \texttt{RK45}).
 \end{itemize}
 
+\noindent\textbf{Quellpilot.} Die 2007er Definition unterscheidet
+A, B und C. Wagenposition und Grenzen werden in Metern angegeben.
+Bereichsschalter und der gespeicherte Notzustand sind boolesch;
+die lokale Ausgabe f\"uhrt das gespeicherte Notflag. F\"ur einen
+einfachen Einheitencheck gilt bei einem Kraftimpuls
+$F\Delta t$ die Einheit $\mathrm{N\,s}$, und Division durch die
+Masse liefert $\mathrm{m/s}$. Der lineare Task-A-Endpunktvergleich
+deckt drei Lastf\"alle ab. Die aus den gedruckten
+Beobachterkoeffizienten abgeleitete Euler-Schrittweite und der
+gedruckte $0{,}1$-s-Takt sind als offener Quellbefund zu behandeln.
+F\"ur B und C fehlen hier unabh\"angige numerische Vergleichsb\"ander.
+
 \subsection{B.10 \textperiodcentered\ C15 \textperiodcentered\ Clearance-Identifikation}
 \label{bm:C15}\label{sec:appB_A10}
 
@@ -265,6 +283,17 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C19R A}). Status: \texttt{implemented}.
 \end{itemize}
 
+\noindent\textbf{Quellpilot.} Die Ausgabe von 2005 und die
+Revision von 2006 getrennt erfassen. Der in der revidierten
+Tabelle angegebene Geschwindigkeitswert ergibt sich aus
+$10^{-5}\,\mathrm{m/s}\cdot 86400\,\mathrm{s/d} =
+0{,}864\,\mathrm{m/d}$. Abweichende Textwerte,
+Senken- und Schaltzeitkonventionen brauchen eigene
+Zuordnungen. F\"ur den Vergleich die gew\"unschte Konzentration
+mit Messort und Zeitpunkt nennen. Die CLI-Zeitspur und ein
+aus einem Hilfsprogramm erzeugtes r\"aumliches Berichtprofil
+sind getrennte Ausgaben.
+
 \subsection{B.13 \textperiodcentered\ C21 \textperiodcentered\ Zustandsereignisse und strukturvariable Systeme}
 \label{bm:C21}\label{sec:appB_A13}
 
@@ -283,6 +312,22 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
   \item \textbf{Gleichungen und Parameter:} \emph{Fall~1 (Monte Carlo):} Feder-Masse-D\"ampfer mit $m=450\unit{kg}$, $k=9000\unit{N/m}$. F\"ur jede Bahn wird einmal $d\sim U(800,1200)\unit{kg/s}$ gezogen (Mittelwert $1000\unit{kg/s}$). Innerhalb der Bahn ist die Bewegung bei gegebenem Anfangszustand deterministisch. \emph{Fall~2 (Kavit\"at):} Inkompressible Navier--Stokes-Str\"omung auf $[0, 1]^2$ bei $\Rey = 100$ bzw.\ $\Rey = 1000$ mit \texttt{D2Q9}-BGK-LBM ($\csound^2 = 1/3$, massenerhaltendem Bounce-Back mit $L=N$ vs.\ inkonsistenter Equilibrium-Deckelbedingung mit $L=N-1$) sowie Wirbel-Stromfunktion (\texttt{DOP853}, \texttt{Gruppen-QSS}). \emph{Fall~3 (Saite):} 1D-Wellengleichung $\partial_{tt}u = c^2\partial_{xx}u$ mit St\"ormer--Verlet, Newmark und d'Alembert-Referenz (\volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5}).
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{1}, \texttt{2}, \texttt{3} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP2 2}). Status: \texttt{validated}.
 \end{itemize}
+
+\noindent\textbf{Quellpilot.} Die Teile C1 bis C3 werden den
+lokalen Aufrufen 1 bis 3 zugeordnet. C1 zieht $d$ pro Bahn;
+aus $m$ und $k$ folgt $\omega_0=\sqrt{k/m}=\sqrt{20}\,\mathrm{s}^{-1}$.
+C2 ist die deckelgetriebene Kavit\"at. Die oben genannten
+Randdiskretisierungen und weiteren Reynolds-Reihen sind
+Varianten der Implementierung und der Lehrstudien. CEA-Zeitmessungen
+und der lokale Timer sind getrennt zu lesen. Der lokale Timer
+umfasst die Schritte und gegebenenfalls den Executor-Lebenszyklus,
+w\"ahrend Initialisierung, Endextraktion und CLI-Ausgabe au\ss{}erhalb
+liegen. C3 wird als Saite mit Ausgaben an definierten Positionen
+und Zeiten gef\"uhrt. Unerl\"auterte Abweichungen zwischen gedruckter
+Geschwindigkeit, Zeitangaben und L\"osungsvariante bleiben
+offen. CEA-Einstellungen und Ausgabezeiten belegen allein keine
+Punktparit\"at der Profile. Der Dortmunder DFG-Zylinder ist ein
+externes Transferbeispiel.
 
 \subsection{B.15 \textperiodcentered\ C02 \textperiodcentered\ Flexible Montageanlage}
 \label{bm:C02}\label{sec:appB_A15}
@@ -336,6 +381,20 @@ python3 -m argesim_benchmarks.cli run C08 replication \
   \item \textbf{Modell und H\"artefall:} Atomares Ressourcensystem mit 50 Replikationen und 20 kontrollierten Konkurrenzkonstellationen (\texttt{c10\_\allowbreak dining\_\allowbreak philosophers.py}); Deadlocks werden kategorisch getrennt und d\"urfen nicht als Wartezeit null gez\"ahlt werden.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C10 A}). Status: \texttt{implemented}.
 \end{itemize}
+
+\noindent\textbf{Quellpilot.} Die Aufgaben~i(a), i(b) und ii
+der Originalaufgabe (C10, zweiter Philosophen-Benchmark) sind
+getrennt zu lesen. Die lokalen Aufrufe A und B verwenden
+das lokale Wartezeit- bzw.\ Blockierungsprotokoll. Lege f\"ur
+die Gleichzeitigkeit einen freien Stab und zwei zeitgleiche
+Anfragen zugrunde. Der rechte Nachbar des Stabs hat Vorrang,
+wenn er ihn als linken Stab anfordert. Im Ereignisgraphen folgt
+auf Anfrage und Zuteilung entweder der Versuch f\"ur den zweiten
+Stab oder, nach erfolgreichem Essen, die Freigabe mit Weckereignis.
+Bleiben alle beim zweiten Stab blockiert und steht keine Freigabe
+mehr aus, melde Deadlock getrennt von beobachteten Wartezeiten.
+Die Quellregel und die Protokollkonventionen sind getrennt zu
+pr\"ufen; die Parit\"at der vollst\"andigen Zufallsspuren ist offen.
 
 \subsection{B.20 \textperiodcentered\ C14 \textperiodcentered\ Lieferkette}
 \label{bm:C14}\label{sec:appB_A20}

@@ -49,6 +49,29 @@ Die Diskriminante $\Delta_{\mathrm{PDE}} = B^2 - 4AC$ bestimmt den mathematische
 
 Auch ein einzelner falsch modellierter Randknoten ver\"andert den Gleichungstyp. Verkn\"upft eine masselose Oberfl\"achentemperatur $T_{\mathrm{b}}$ eine letzte thermische Speicherzelle $T_N$ (Leitwert $K = kA/d$) mit einer Umgebung $T_{\mathrm{a}}$ (\"Ubergangsleitwert $G$), gilt ohne Speicherkapazit\"at $K(T_N - T_{\mathrm{b}}) = G(T_{\mathrm{b}} - T_{\mathrm{a}})$. Man erh\"alt die algebraische Randbedingung $T_{\mathrm{b}} = \frac{K T_N + G T_{\mathrm{a}}}{K + G}$ und den W\"armestrom $\dot{Q} = \frac{T_N - T_{\mathrm{a}}}{1/K + 1/G}$ --- entweder eliminiert eingesetzt (ODE) oder explizit beibehalten (Index-$1$-DAE). F\"ur $K = 2\,\unit{W/K}$, $G = 1\,\unit{W/K}$, $T_N = 19\,\unit{^\circ C}$ und $T_{\mathrm{a}} = 10\,\unit{^\circ C}$ ergeben beide Formulierungen exakt $T_{\mathrm{b}} = 16\,\unit{^\circ C}$ und $\dot{Q} = 6\,\unit{W}$.
 
+\subsection{Nabla als Ableitung an einem gemeinsamen Feld}
+\label{subsec:I_10_nabla_field}
+\begin{rechenbeispiel}[Gradient, Divergenz, Rotation und Laplace-Operator]
+Nehmen wir dimensionslose kartesische Koordinaten und das Feld
+$\statevec{v}(x,y,z)=(x^2-y,\,x+y^2,\,z^2)\transpose$.
+Seine erste Komponente ist das Skalarfeld $\phi=x^2-y$.
+Mit $\nabla=(\partial_x,\partial_y,\partial_z)\transpose$ ergeben die
+vier Anwendungen
+\begin{align*}
+\nabla\phi&=(2x,-1,0)\transpose,\\
+\nabla\mathbin{\cdot}\statevec{v}&=2x+2y+2z,\\
+\nabla\mathbin{\times}\statevec{v}
+  &=(0,0,\partial_x(x+y^2)-\partial_y(x^2-y))\transpose
+    =(0,0,2)\transpose,\\
+\Delta\phi&=\nabla\mathbin{\cdot}(\nabla\phi)=2.
+\end{align*}
+Bei $(1,2,0)$ zeigt der Gradient $(2,-1,0)\transpose$ in Richtung
+des st\"arksten Anstiegs von $\phi$. Die Divergenz ist dort $6$,
+die Rotation zeigt entlang der positiven $z$-Achse. Als
+Gegenprobe hat das Gradientenfeld von $\phi$ die Rotation null.
+Im W\"armestab unten bleibt aus $\Delta$ nur $\partial_{xx}$.
+\end{rechenbeispiel}
+
 \subsection{Finite Differenzen, diskrete Eigenwerte und Stabilit\"atsgrenze}
 
 Die Idee der \emph{Linienmethode} (\emph{Method of Lines}, MOL) ist denkbar klar: Diskretisiere zun\"achst \emph{ausschlie{\ss}lich den Raum} auf einem Gitter $x_j = j\,\dx$ ($j = 0, \dots, N$ mit $\dx = L/N$) und behalte die Zeit $t$ kontinuierlich \cite{leveque2007fdm}! F\"ur eine hinreichend glatte Funktion $T(x,t)$ liefert die Taylor-Entwicklung nach rechts und links um $x_j$:
