@@ -85,3 +85,14 @@ previous version on all 623 pages. All four PDF verification checks and the
 previously failing publication/source consistency regression passed locally.
 S7 remains optional Python >=3.11 numerical functionality with the dependencies
 specified above; inclusion is not scientific acceptance of coupled CFD.
+
+## Independent-review follow-up
+
+A candidate whose emitted-state certificate raises (for example a movable zero
+population in the exact entropy gradient) is now recorded as REJECTED and the
+bounded recovery continues. A deliberately injected boundary candidate followed
+by a real solver is covered by regression; three boundary candidates still yield
+the unchanged baseline with FALLBACK. No certification condition is bypassed.
+`work_units` now sums optimizer iterations over all attempted solves, including
+rejected attempts and exhausted recovery. It does not count polishing function
+evaluations; individual optimizer iterations remain in the attempt records.

@@ -610,6 +610,7 @@ def _nonlinear_solve(prob, maxiter):
     }
     start = zero
     last = None
+    total_iterations = 0
     for attempt in range(3):
         scale = (
             1.0
@@ -658,6 +659,7 @@ def _nonlinear_solve(prob, maxiter):
                     "barrier_tol": 1e-14,
                 },
             )
+        total_iterations += int(ans.nit)
         record = {
             "method": "SLSQP" if attempt < 2 else "trust-constr",
             "status": int(getattr(ans, "status", -1)),
@@ -698,7 +700,22 @@ def _nonlinear_solve(prob, maxiter):
                 record["polish_error"] = str(exc)
                 polished = ans.x
             for z in (polished, ans.x):
-                result = _finish(prob, z, "OPTIMAL", int(ans.nit))
+                try:
+                    result = _finish(prob, z, "OPTIMAL", total_iterations)
+                except (
+                    ArithmeticError,
+                    ValueError,
+                    RuntimeError,
+                    np.linalg.LinAlgError,
+                ) as exc:
+                    record["checks"].append(
+                        {
+                            "coordinates": z.tolist(),
+                            "status": "REJECTED",
+                            "reason": f"{type(exc).__name__}: {exc}",
+                        }
+                    )
+                    continue
                 last = z
                 record["checks"].append(
                     {
@@ -709,7 +726,7 @@ def _nonlinear_solve(prob, maxiter):
                     }
                 )
                 if result.is_optimal:
-                    return z, "OPTIMAL", int(ans.nit)
+                    return z, "OPTIMAL", total_iterations
             # Zero is feasible. A convex combination retains the nullspace;
             # verify feasibility before using it as a new solver start.
             start = ans.x.copy()
@@ -720,7 +737,7 @@ def _nonlinear_solve(prob, maxiter):
             else:
                 start = zero
     if last is not None:
-        return last, "OPTIMAL", int(ans.nit)  # _finish must reject this again.
+        return last, "OPTIMAL", total_iterations  # _finish must reject this again.
     raise ArithmeticError("bounded recovery exhausted without certification")
 
 
@@ -1011,6 +1028,10 @@ def reconstruct(
                 z, status, work = _nonlinear_solve(prob, maxiter)
             result = _finish(prob, z, status, work)
             result.diagnostics["attempts"] = prob.attempts
+            if prob.attempts:
+                result.diagnostics["work_units"] = sum(
+                    a["iterations"] for a in prob.attempts
+                )
             return result
     except (ArithmeticError, ValueError, np.linalg.LinAlgError, RuntimeError) as exc:
         return _unchanged(
@@ -1019,6 +1040,7 @@ def reconstruct(
             "FALLBACK",
             f"uncertified solve: {type(exc).__name__}: {exc}",
             attempts=prob.attempts,
+            work_units=sum(a["iterations"] for a in prob.attempts),
         )
 
 
