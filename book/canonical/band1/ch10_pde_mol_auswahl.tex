@@ -361,7 +361,7 @@ Beim Vervierfachen der Raumaufl\"osung ($N: 8 \to 32$) sinkt der Raumfehler um F
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu Band~I und systematischer Methodenwahl]
-Die Method of Lines verwandelt r\"aumliche PDEs in gekoppelte ODE- oder DAE-Systeme, deren Steifigkeit direkt mit $1/\dx^2$ (Diffusion) bzw.\ $1/\dx$ (Advektion) skaliert. Eine verl\"assliche Simulation trennt Modellannahmen, r\"aumliche Diskretisierung (Erhaltung, TVD, Randbedingungen) und zeitliche Integration (Stabilit\"at, Bindungen, Ereignisse) sauber voneinander --- genau diese Trennung bildet das Architekturprinzip von Band~II!
+Die Method of Lines verwandelt r\"aumliche PDEs in gekoppelte ODE- oder DAE-Systeme, deren diskrete Operatoren unterschiedliche Zeitskalen erzeugen. Diffusionsraten wachsen wie $\kappa/\dx^2$, advektive Frequenzen wie $\abs a/\dx$. F\"ur geeignete explizite Verfahren ergeben sich daraus Schrittgrenzen der Gr\"o{\ss}enordnung $\dx^2/\kappa$ bzw.\ $\dx/\abs a$. Eine advektive CFL-Grenze allein belegt keine dissipative Steifigkeit. Eine verl\"assliche Simulation trennt Modellannahmen, r\"aumliche Diskretisierung (Erhaltung, TVD, Randbedingungen) und zeitliche Integration (Stabilit\"at, Bindungen, Ereignisse) sauber voneinander --- genau diese Trennung bildet das Architekturprinzip von Band~II!
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

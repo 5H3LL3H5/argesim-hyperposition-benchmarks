@@ -1,6 +1,6 @@
 # Band I: To-do-Liste zum Tiefenreview
 
-Abgleich vom 8. Dezember 2026 mit `main` bei [cf868f8](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/commit/cf868f81e6c95e746a27465892c792796013c974), nach Integration von #140. Der [Originalbericht](reports/ARGESIM_Band_I_Tiefenreview_2026-12-07.md) untersuchte die frueheren Staende `8957cd9` und `626456e`. Die 16 IDs bezeichnen dessen P2-Befunde. Sieben sind in dieser Aenderung bearbeitet und fachlich zur Durchsicht bereit. Neun haben einen konkreten Restauftrag. Den weiteren Buchauftrag fuehrt [#124](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/124).
+Abgleich vom 8. Dezember 2026 mit `main` bei [cf868f8](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/commit/cf868f81e6c95e746a27465892c792796013c974), nach Integration von #140. Der [Originalbericht](reports/ARGESIM_Band_I_Tiefenreview_2026-12-07.md) untersuchte die frueheren Staende `8957cd9` und `626456e`. Die 16 IDs bezeichnen dessen P2-Befunde. Sieben wurden in #142 integriert. Die neun verbleibenden nummerierten Befunde sind in diesem Folgepaket bearbeitet. Den weiteren Buchauftrag fuehrt [#124](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/124).
 
 ## Erste Korrekturen und ihre Nachweise
 
@@ -22,9 +22,9 @@ python3 -m unittest discover -s tests -p test_textbook_review_band12.py -v
 python3 -m unittest tests.test_deep_review_runtime.QSSCalendarReviewRegressions.test_rattle_rejects_inconsistent_initial_state -v
 ```
 
-## Offene P2-Arbeit in Bearbeitungsreihenfolge
+## Weitere neun P2-Korrekturen und fachliche Gegenproben
 
-| ID | Gemeinsame Bearbeitungsstelle | Konkreter Auftrag und Abnahme |
+| ID | Gemeinsame Bearbeitungsstelle | Pruefgegenstand der Korrektur |
 |---|---|---|
 | R05 | I.2, RC-Kreis, Modellierungsalgorithmus, Merksatz und Zusammenfassung | Residual-DAE und reduzierte ODE konsistent benennen. Fuer R ungleich null den algebraischen Strom aus der Maschengleichung eliminieren und beide Darstellungen mit konsistenten Daten vergleichen. |
 | R07 | I.2, C01, Aufgaben und Loesungen I.1.4/I.2.4 | Die gewichtete Defektkonzentration 3r+2m+f in F-Zentren-Aequivalenten benennen. Die Bilanz ableiten, LiF-Versuch, gemessenen Fluss und Beobachtungsgleichung anhand der Primaerquelle zuordnen. |
@@ -36,6 +36,10 @@ python3 -m unittest tests.test_deep_review_runtime.QSSCalendarReviewRegressions.
 | D07 | I.9, Eventschleife und Hybrid-API | Isolierung und anschliessende Lokalisierung ausarbeiten. Am quadratischen Zweifachdurchgang strukturierten StateThreshold, allgemeinen Callback und passende Segmentierung ausfuehren. Mikroindex und Ereignisbudget im Kasten nachziehen. |
 | D08 | I.10 und Loesung I.10.4 | Zielgroesse und Fehlernorm mit Einheit auswaehlen, zuerst den Zeitfehler bei festem Gitter gegen eine semidiskrete Referenz pruefen, dann das Ortsgitter verfeinern. Voraussetzungen der TVD-Aussage und Alternativen zur steifen Zeitintegration benennen. |
 
+Die Probe fuer R05 fuehrt die implementierte RC-Residualgleichung vor und nach dem Quellensprung aus. R07 wird mit und ohne Bestrahlung gegen die produktive rechte Seite geprueft. D01 und D02 vergleichen die beiden Newton-Residuen mit exakten Bruechen und trennen den Abbruch nach 40 Korrekturen von der Konvergenz. D03 folgt durch blockweises Differenzieren nach dem jeweiligen Stufenwert. D04 laesst sich per exakter Determinantenentwicklung pruefen. D06 verwendet einen transversalen C1-Reset mit Rest der Ordnung 3/2. Fuer D07 laeuft derselbe Zweifachdurchgang mit drei Guard-Konfigurationen. D08 legt Fehlernorm, Einheit, feste Zeitreferenz auf jedem Gitter und ein separates Schaltzeitbudget fest.
+
+Die Befehle fuer die neuen Gegenproben lauten `python3 -m unittest discover -s tests -p test_band1_deep_review.py -v` und `python3 labs/core_bachelor/experiments/beispiele/rc_kreis.py`.
+
 ## Einfuehrung und didaktische Nacharbeit
 
 - [x] Vorwort: Die Kleinwinkellinearisierung und das elliptische Referenzmodell waren auf der Basis bereits erklaert. Die Uebersicht unterscheidet nun ebenfalls numerische Verifikation und Validierung an Messungen.
@@ -43,10 +47,10 @@ python3 -m unittest tests.test_deep_review_runtime.QSSCalendarReviewRegressions.
 - [x] I.4: Der Startwert fuer zentrale Differenzen bezieht sich auf die Groessenordnung der dritten Wurzel der Maschinengenauigkeit in skalierten Koordinaten.
 - [x] I.6: Die aktuelle Leitfrage beschreibt Naeherungswerte zu frei waehlbaren Zwischenzeiten. Die fruehere Aussage ueber beliebig genaue Messwerte war bereits ersetzt.
 - [x] I.10: Laufzeit, Amortisation und Nachweise waren bereits eingegrenzt. Der aktualisierte Einstieg bildet beim Waermeproblem ein Anfangsfeld auf ein spaeteres Temperaturfeld ab. Er erlaeutert die diskrete Darstellung und wie physikalische Residuen auch beim Training eines Neural Operators eingesetzt werden koennen.
-- [ ] I.2: Die Energiedifferenz von rund 4,25e-10 J mit Integrationsbudget und Referenz einordnen.
-- [ ] I.4: Den Indextest um t = 2 ergaenzen, die zwei Daempfungsdefinitionen vereinheitlichen, den bistabilen Duffing-Oszillator in I.4.2 benennen und in Teilbild A die zum Pfeilfeld gehoerende Daempfung ausweisen.
-- [ ] I.5 und I.6: Die Leitfrage zu Zwischensteigungen und die wiederholten Energieerklaerungen redigieren. In Loesung I.6.4 die strikte Schranke im Inneren und den Randwert 1 ausweisen.
-- [ ] I.8: Einheiten des Baumgarte-Residualvektors und des Projektionsfaktors auch in Loesung I.8.2 berichtigen. Bindungserfuellung, Phasenfehler und die auf Index 1 reduzierte unstabilisierte Formulierung jeweils benennen.
-- [ ] I.9 und I.10: Am streifenden Kontakt den gegen null gehenden Nenner praezisieren. Diffusive Spektralskala, Advektionsskala und explizite Schrittweitenrestriktion am Gitterbeispiel unterscheiden.
+- [x] I.2: Die Energiedifferenz von rund 4,25e-10 J mit Integrationsbudget und Referenz einordnen.
+- [x] I.4: Den Indextest um t = 2 ergaenzen, die zwei Daempfungsdefinitionen vereinheitlichen, den bistabilen Duffing-Oszillator in I.4.2 benennen und in Teilbild A die zum Pfeilfeld gehoerende Daempfung ausweisen.
+- [x] I.5 und I.6: Die Leitfrage zu Zwischensteigungen und die wiederholten Energieerklaerungen redigieren. In Loesung I.6.4 die strikte Schranke im Inneren und den Randwert 1 ausweisen.
+- [x] I.8: Einheiten des Baumgarte-Residualvektors und des Projektionsfaktors auch in Loesung I.8.2 berichtigen. Bindungserfuellung, Phasenfehler und die auf Index 1 reduzierte unstabilisierte Formulierung jeweils benennen.
+- [x] I.9 und I.10: Am streifenden Kontakt den gegen null gehenden Nenner praezisieren. Diffusive Spektralskala, Advektionsskala und explizite Schrittweitenrestriktion am Gitterbeispiel unterscheiden.
 
 Die unabhaengige fachliche und didaktische Durchsicht der geaenderten Passagen und die Abnahme des Gesamtbandes bleiben offen.

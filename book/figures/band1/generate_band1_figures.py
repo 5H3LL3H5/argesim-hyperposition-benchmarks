@@ -725,8 +725,8 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
     f_c = np.array([s[2] for s in res_default.states])
     total_li = 3.0 * r_c + 2.0 * m_c + f_c
 
-    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(s)$ (3-atomig)")
-    ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\,m(s)$ (Dimere)")
+    ax_c.plot(t_c, r_c, color=PALETTE["blue"], lw=1.7, label="$r(s)$ (R-Zentren)")
+    ax_c.plot(t_c, 10.0 * m_c, color=PALETTE["green"], lw=1.7, label="$10\\,m(s)$ (M-Zentren)")
     ax_c.plot(t_c, 10.0 * f_c, color=PALETTE["orange"], lw=1.6, ls="-.", label="$10\\,f(s) \\to 0$")
     ax_c.plot(
         t_c,
@@ -745,9 +745,9 @@ def build_fig_02() -> tuple[FigureMetadata, dict[str, Any]]:
         label="Stat. Gleichgewicht ($P=0$): $0$",
     )
     ax_c.scatter([10.0], [0.0], color=PALETTE["slate"], marker="D", s=26, zorder=5, clip_on=False)
-    ax_c.set_title("LB-03: Stoffmengenbilanz im Lithium-Cluster ohne Bestrahlung (ARGESIM C01)", fontsize=9.5)
+    ax_c.set_title("LB-03: Defektbilanz in LiF nach Strahlabschaltung (C01)", fontsize=9.5)
     ax_c.set_xlabel("Dimensionslose Zeit $s$ [-]")
-    ax_c.set_ylabel("Teilchenzahl / skalierte Gr\u00f6\u00dfe [-]")
+    ax_c.set_ylabel("Skalierte Defektkonzentration [-]")
     ax_c.set_xlim(0.0, 10.0)
     ax_c.set_ylim(-6.0, 315.0)
     _place_external_legend(ax_c, ncol=3, fontsize=7.0, y_anchor=-0.31)
@@ -939,7 +939,7 @@ def build_fig_04() -> tuple[FigureMetadata, dict[str, Any]]:
             label=label,
         )
     ax_a.scatter([0.0], [0.0], color=PALETTE["ink"], s=25, zorder=5)
-    ax_a.set_title("Strudel vs. Knoten", fontsize=9.2)
+    ax_a.set_title("Pfeilfeld bei $c=0{,}8$", fontsize=9.2)
     ax_a.set_xlabel("Auslenkung $q$ [m]")
     ax_a.set_ylabel("Geschwindigkeit $v$ [m/s]")
     ax_a.set_xlim(-1.35, 1.35)
