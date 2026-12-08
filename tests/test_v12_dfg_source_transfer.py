@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.sparse.linalg import minres
 
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "docs/quality/didactic_excellence/v12/source-transfer-matrix.csv"
@@ -120,6 +121,55 @@ def test_small_residual_can_leave_an_order_one_coefficient_error():
     assert np.linalg.norm(expected - computed, ord=np.inf) == 1
     assert dual @ residual == pytest.approx(1)
 
+
+
+def test_minres_sign_change_includes_nonzero_continuity_rhs():
+    momentum = np.array([[4.0, 1.0], [1.0, 3.0]])
+    divergence = np.array([[1.0, -2.0]])
+    original = np.block([[momentum, -divergence.T], [divergence, np.zeros((1, 1))]])
+    rhs = np.array([3.0, 1.0, 2.0])
+    row_signs = np.diag([1, 1, -1])
+    symmetric = row_signs @ original
+    preconditioner = np.diag([4.0, 3.0, 2.0])
+    np.testing.assert_array_equal(symmetric, symmetric.T)
+    assert np.linalg.eigvalsh(symmetric)[0] < 0
+
+    solution, info = minres(symmetric, row_signs @ rhs, M=np.linalg.inv(preconditioner), rtol=1e-12)
+    assert info == 0
+    np.testing.assert_allclose(original @ solution, rhs, atol=1e-12)
+
+    unchecked, info = minres(symmetric, rhs, M=np.linalg.inv(preconditioner), rtol=1e-12)
+    assert info == 0
+    assert (original @ unchecked)[-1] == pytest.approx(-rhs[-1])
+
+
+def test_constant_pressure_shift_preserves_probes_but_breaks_zero_outlet_traction():
+    density, viscosity = 2.0, 0.125
+    normal = np.array([1.0, 0.0])
+    pressure = 4.0
+    velocity_normal_derivative = np.array([16.0, 0.0])
+    viscous_term = viscosity * velocity_normal_derivative
+    shift = 3.0
+
+    np.testing.assert_allclose(viscous_term - pressure / density * normal, [0.0, 0.0])
+    shifted_traction = viscous_term - (pressure + shift) / density * normal
+    np.testing.assert_allclose(shifted_traction, [-1.5, 0.0])
+    front, rear = 5.0, 2.0
+    assert (front + shift) - (rear + shift) == front - rear
+
+
+def test_same_edge_states_can_yield_different_shear_quadrature():
+    def forces(order):
+        nodes, weights = np.polynomial.legendre.leggauss(order)
+        constant_pressure = np.full_like(nodes, 2.0)
+        quadratic_shear = nodes**2
+        return weights @ constant_pressure, weights @ quadratic_shear
+
+    g1_pressure, g1_shear = forces(1)
+    g4_pressure, g4_shear = forces(4)
+    assert g1_pressure == pytest.approx(g4_pressure)
+    assert g1_shear == 0
+    assert g4_shear == pytest.approx(2 / 3)
 
 
 def test_mirror_traction_and_reference_status_are_separate():

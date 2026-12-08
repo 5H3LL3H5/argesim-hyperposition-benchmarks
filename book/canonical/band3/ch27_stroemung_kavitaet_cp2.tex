@@ -638,7 +638,10 @@ $2{,}15\cdot10^{-7}\,\mathrm{Pa}$ oberhalb der Abweichung
 von $\Delta p$. Die 128 Restart-\"Uberlappungszeilen pr\"ufen
 Anschluss. Die maximalen Abweichungen liegen dort bei ungef\"ahr
 $8\cdot10^{-10}$ f\"ur die Kraftausgaben und $7{,}8\cdot10^{-9}$
-f\"ur die Sondenausgaben.
+f\"ur die Sondenausgaben. Der sp\"atere Vergleich auf
+denselben Zust\"anden kl\"art die zuvor offene Ursache
+f\"ur die anf\"angliche 2D3-L1-Kraftabweichung
+(\abschnref{subsec:III_5_dfg_g1_g4}).
 
 Der 80-Schritte-Vorlauf Z08 reicht bis $0{,}0496875\,\mathrm s$.
 Seine maximalen Abweichungen betragen etwa $1{,}5\cdot10^{-10}$
@@ -664,6 +667,22 @@ erg\"abe eine Periode von $0{,}34\,\mathrm s$ beispielsweise
 $\mathrm{St}=5/17\approx0{,}2941$. Dazu werden weder eine
 Kraftkurve noch neue Laufdaten ben\"otigt.
 
+\subsubsection{2D3-L1: Gleiche Zust\"ande, andere Kraftquadratur}
+\label{subsec:III_5_dfg_g1_g4}
+FeatFlow2 wechselte bei der Zylinderkraft-Auswertung von
+\texttt{CUB\_G1\_1D} auf \texttt{CUB\_G4\_1D}, also von einem
+auf vier Gau{\ss}punkte pro Randkante. Im dokumentierten nativen
+A/B-Vergleich wurden beide Regeln auf dieselben 12800
+Str\"omungszust\"ande des 2D3-L1-Archivaufbaus angewendet.
+L\"oser, Randbedingungen, Netz und Zeitschritt blieben gleich.
+Der Druckanteil stimmte bis auf Rundung \"uberein. Die Differenz
+lag in der integrierten viskosen Wandkraft. Verwende G1 f\"ur
+die Archivregression und G4 als gemeinsame diskrete
+Kraftreferenz f\"ur genau diesen Aufbau. Die 3D-Spiegelprobe
+hat ein eigenes Netz, Kraftfunktional und Referenzfenster.
+\href{https://github.com/tudo-math-ls3/FeatFlow2/commit/3cbcc2e66296a4196e48ff4fb1c7164004ec5bd5}{FeatFlow2-Quell\"anderung.}
+\href{https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/119}{Dokumentierter A/B-Vergleich.}
+
 \subsubsection{Spiegelprobe mit eigenem Referenzstatus}
 \label{subsec:III_5_dfg_spiegel}
 Die drei Zentrumslagen zeigt \abbref{fig:III_5_dfg_spiegel}.
@@ -676,7 +695,13 @@ entsprechend symmetrische Diskretisierung
  \boldsymbol u_m(\mathcal R x)=S\boldsymbol u_o(x),\qquad
  p_m(\mathcal R x)=p_o(x)
 \]
-bei gleicher Druckeichung und entsprechenden L\"osungszweigen.
+f\"ur entsprechende L\"osungszweige. Beim nat\"urlichen
+Nulltraktionsauslauf fixiert die Randbedingung den Druckpegel.
+Die Verschiebung $p\mapsto p+c$ w\"urde die Auslauftraktion
+pro Dichte um $-(c/\rho)\boldsymbol n$ ver\"andern. Deshalb
+muss hier $c=0$ gelten. Wo der Randvertrag einen freien
+Druckpegel l\"asst, vergleiche die Felder mit gemeinsam
+gew\"ahlter Eichung.
 Die K\"orpernormale transformiert mit $S$. Der Spannungstensor
 transformiert mit $S$ auf beiden Seiten, und das
 Fl\"achenma{\ss} bleibt erhalten. Damit gilt f\"ur dieselbe

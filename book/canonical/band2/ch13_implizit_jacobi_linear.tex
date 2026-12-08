@@ -251,13 +251,29 @@ Die folgenden beiden kompakten Algorithmen machen sowohl die gef\"arbte FD-Jacob
 \label{subsec:II_3_frozen_system}
 Bei einer Geschwindigkeits-Druck-Diskretisierung besitzt die
 Massenmatrix die Form $E=\operatorname{diag}(M_u,0)$. Druck
-ist Multiplikator f\"ur die diskrete Kontinuit\"at. W\"ahlt man
-$B$ als diskrete Divergenz und $B^\top$ als Stokes-Kopplung
-nach passender Vorzeichenwahl f\"ur den Druck, lautet eine
-Blockmatrix $\left(\begin{smallmatrix}A_u&B^\top\\B&0\end{smallmatrix}\right)$.
-Dirichlet-Zeilen und eine erforderliche Druckeichung m\"ussen
-einheitlich behandelt werden. Der DAE-Index folgt nicht aus
-der Blockgr\"o{\ss}e.
+ist Multiplikator f\"ur die diskrete Kontinuit\"at. Mit $B$
+als diskreter Divergenz kann das System mit den
+Kopplungsbl\"ocken $-B^\top$ und $B$ vorliegen. F\"ur die
+symmetrische Form multipliziere die Kontinuit\"atszeile
+\emph{einschlie{\ss}lich ihrer rechten Seite} mit $-1$:
+\[
+ \begin{pmatrix}A_u&-B^\top\\ B&0\end{pmatrix}
+ \binom{u}{p}=\binom{f}{g}
+ \quad\Longleftrightarrow\quad
+ K\binom{u}{p}=\binom{f}{-g},\qquad
+ K=\begin{pmatrix}A_u&-B^\top\\-B&0\end{pmatrix}.
+\]
+MINRES setzt eine symmetrische Systemmatrix voraus. Das ist
+hier mit symmetrischem $A_u$ und symmetrieerhaltender
+Behandlung der Rand- und Zwangsbedingungen erf\"ullt.
+Ein freier Drucknullraum wird bei Bedarf konsistent beseitigt,
+etwa durch Wahl eines Druckraums mit Mittelwert null.
+Ein fester, symmetrisch positiv definiter Vorkonditionierer $P$
+auf dem L\"osungsraum erh\"alt die Symmetrie in der
+\"aquivalenten Form $P^{-1/2}KP^{-1/2}$. Die Systemmatrix
+darf indefinit sein. Ein unsymmetrischer Konvektionsblock
+wird durch den Vorzeichenwechsel allein nicht symmetrisch.
+Der DAE-Index folgt nicht aus der Blockgr\"o{\ss}e.
 
 W\"ahle auf dem geeichten, skalierten System einen bekannten
 Vektor $x_\star$ und bilde $b=Ax_\star$. Vergleiche das wahre
