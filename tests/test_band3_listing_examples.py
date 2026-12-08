@@ -1,7 +1,11 @@
-"""Run three published listings with inputs that distinguish the review findings."""
+"""Exercise the published listings and check their companion hand calculations."""
+import math
 from pathlib import Path
 import re
 import unittest
+
+from argesim_benchmarks.ivp import InitialValueProblem
+from argesim_benchmarks.solvers.explicit import rk4
 
 CHAPTERS = Path(__file__).resolve().parents[1] / "book" / "canonical" / "band3"
 
@@ -42,3 +46,45 @@ class BandIIIExamples(unittest.TestCase):
         for actual, expected in zip(step(1e-15), base):
             self.assertAlmostEqual(actual, expected)
         self.assertLessEqual(max(base), max(initial))
+
+    def test_upwind_ring_against_classical_rk4(self):
+        def rhs(time, state):
+            return [state[i - 1] - value for i, value in enumerate(state)]
+
+        initial = [1.0, 0.0, 0.0, 0.0, 0.0]
+        for courant in (0.5, 1.0, 2.0):
+            with self.subTest(courant=courant):
+                problem = InitialValueProblem(rhs, 0.0, initial, courant)
+                final = rk4(problem, step=courant).final_state
+                self.assertAlmostEqual(final[3], courant**3 * (1 - courant) / 6)
+                self.assertAlmostEqual(sum(final), 1.0)
+
+    def test_heat_sensor_pair_recovers_two_modes(self):
+        def temperature(x, t, a, b):
+            return (a * math.sin(math.pi * x) * math.exp(-0.1 * math.pi**2 * t)
+                    + b * math.sin(2 * math.pi * x) * math.exp(-0.4 * math.pi**2 * t))
+
+        for a, b in ((1.0, 0.5), (1.0, -0.5)):
+            left = temperature(0.25, 0, a, b)
+            right = temperature(0.75, 0, a, b)
+            self.assertAlmostEqual((left + right) / math.sqrt(2), a)
+            self.assertAlmostEqual((left - right) / 2, b)
+            self.assertAlmostEqual(temperature(0.5, 0.2, a, b), 0.8208687174, places=9)
+
+    def test_incoming_d2q9_population_moments(self):
+        directions = ((1, 0), (1, 1), (1, -1))
+        initial = (0.4, 0.1, 0.1)
+        a = 0.025
+        updated = tuple(value + delta for value, delta in zip(initial, (-2*a, a, a)))
+
+        def moments(f):
+            px = sum(value * x for value, (x, y) in zip(f, directions))
+            py = sum(value * y for value, (x, y) in zip(f, directions))
+            pyy = sum(value * y**2 for value, (x, y) in zip(f, directions))
+            return sum(f), px, py, pyy
+
+        before, after = moments(initial), moments(updated)
+        for old, new in zip(before[:3], after[:3]):
+            self.assertAlmostEqual(old, new)
+        self.assertAlmostEqual(after[3] - before[3], 2*a)
+        self.assertGreater(min(updated), 0)
