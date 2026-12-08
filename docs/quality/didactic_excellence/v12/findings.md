@@ -13,10 +13,31 @@ log are recorded in Draft PR #152 and the handoff.
 | A132-F01 | FIXED | `ConformalUQCalibrator.fit/intervals`, commit `990de5bfe1d587305db022701644471c8ad87594`. Validate before publishing state, require a fit, retain a successful fit on failed refit. | `test_conformal_fit_is_transactional_and_requires_finite_inputs`: both modes reject pre-fit and a two-case refit, preserve n=19 and q=18 and explicitly allow infinite intervals. |
 | A132-F02 | FIXED | Same class and commit. Reject nonfinite calibration inputs and scores. | Same regression injects NaN, +Inf and -Inf in mean, scale and targets in both modes. |
 | A132-F03 | FIXED | II.7 `sec:II_7_hysterese`, `7a59b9a756342044d2a4692b8e3089a73f5224cf`. Decay rate alone is insufficient to identify stiffness. | `test_euler_stability_ratio_does_not_depend_on_time_units` recomputes 0.36603234 and 1/200 for both rates. |
-| A132-F04 | FIXED | III.8 `alg:III_8_pipeline`, same source commit. Output contract, duplicate-ID and missing-checkpoint exits, split/selection invariant and conditional break-even. | `test_pipeline_contract_and_both_amortization_cases` checks the source contract and the positive, equal-cost and slower-inference cases against `ComputeBudgetRecord`. |
+| A132-F04 | FIXED | III.8 `alg:III_8_pipeline` and `sciml_operator_study.py`, runtime fix `04f74a7280b36177b23f83e852c9aac90b2e8b31`. Reject missing valid checkpoints and exact input copies. Keep trajectory groups together in all four splits. | `test_pipeline_rejects_zero_epochs_before_building_an_operator`, `test_pipeline_rejects_entirely_invalid_validation_losses` (mocked network, loss and optimizer), both `test_four_way_split_*` grouping and duplicate checks, and `test_pipeline_contract_and_both_amortization_cases`. |
 | A132-F05 | FIXED | III.9 opening and dual witness `eq:III_9_dual_cert`, same source commit. Empirical fallback and separate two-node argument scoped explicitly. | `test_two_node_dual_witness_is_scoped_and_recomputes_exactly`: Q=1/8, q=1/9, error 1/72 and bound 1/18. |
 | A132 interval input extension | FIXED | `ConformalUQCalibrator.intervals`, same commit as F01. Check shapes and finiteness after a successful fit. Check fitted feature dimensions in pixel mode. | `test_conformal_intervals_reject_bad_shapes_and_nonfinite_predictions`: mismatch including broadcastable shapes, NaN and signed Inf in both inputs and modes. |
 | A132 exercise-level rendering | SUPERSEDED | Base `book/canonical/preamble.tex`, `argeaufgabeniveau` maps historic research tags to the displayed label Vertiefung. | Source mapping and static TeX guards. Printed pages still NOT VERIFIED. |
+
+## Astra Max delta on baseline head 803ad2f
+
+The runtime changes are in `04f74a7280b36177b23f83e852c9aac90b2e8b31`.
+The six drawing and text corrections are in `5add392019abd668be4feb57802b6499157bbc47`.
+The exact candidate test commands and outcomes are recorded in Draft PR #152.
+All FIXED entries are author dispositions, pending independent delta review.
+
+| Delta | Author status | Source location and regression |
+| --- | --- | --- |
+| F04 checkpoint | FIXED | `_train_torch_operator` checks the epoch budget and returns only a restored checkpoint with finite validation MSE. Zero epochs and NaN/+Inf/-Inf loss sequences are tested without training. |
+| F04 data partitions | FIXED | `split_train_select_cal_test` rejects exact input rows before assigning trajectory groups. The seed 2027 fixture exercises a copy of trajectory 2 with the same or a new ID. Distinct timesteps stay together in training, selection, calibration or test. |
+| UQ arithmetic | FIXED | `ConformalUQCalibrator.intervals` promotes arithmetic to at least float64 and validates the half-width and both endpoints for regular fits. The explicit insufficient-calibration mode still produces unbounded intervals. `test_conformal_intervals_promote_float16_and_reject_float64_overflow` covers both modes and the width and endpoint overflow cases. |
+| Atlas FNO | FIXED | III.8 `fig:III_08_atlas_fno`. iFFT and pointwise Wv feed the sum, then activation. [Li et al., Fig. 2](https://arxiv.org/abs/2010.08895) |
+| Atlas CoDA-NO | FIXED | III.8 `fig:III_08_atlas_codano` and the local prototype equation. Global L2 field products and per-point prototype attention have distinct paths. [Rahman et al., Sec. 3.2 and Eqs. (4)-(6)](https://arxiv.org/abs/2403.12553) |
+| Atlas UQNO | FIXED | III.8 `fig:III_08_atlas_uqno`. The paper's separate base and residual operators and the local shared mean/scale network have distinct paths. [Ma et al., Fig. 1 and Algorithm 1](https://arxiv.org/abs/2402.01960) |
+| Atlas DeepONet | FIXED | III.8 `fig:III_08_atlas_deeponet`. Both branch and trunk vectors feed the dot product. [Lu et al., Fig. 1D and Eq. (2)](https://arxiv.org/abs/1910.03193) |
+| Atlas HNO | FIXED | III.8 `fig:III_08_atlas_hno`. Nonperiodic Toeplitz convolution and finite-rank Hankel boundary term share the lifted field. [Barman and Ray, Definition 8 and Fig. 1](https://arxiv.org/abs/2611.13989) |
+| Atlas WLNO | FIXED | III.8 `fig:III_08_atlas_wlno`. The same lifted tensor feeds both branches and the local bypass. [Abid et al., Sec. 3.5 and Eqs. (10)-(13)](https://arxiv.org/abs/2605.24658) |
+| Atlas drawing check | FIXED | `test_astra_atlas_delta_draws_the_required_node_roles_and_edges` independently reconstructs the six directed graphs from drawn SVG paths and TeX vectors and checks their labels and connection points. |
+| Other book, source and PDF gates | OPEN / NOT VERIFIED | The pre-existing open scope and gate findings below retain their individual statuses. |
 
 ## Other issue scope and follow-up findings
 
@@ -56,5 +77,5 @@ log are recorded in Draft PR #152 and the handoff.
 
 The initial source branch `rev/v12-visual-didactics@626456e` is an ancestor
 of the base. Its absent atlas payload was not applied. The asset manifest
-pins the original drawing-source commit; later edits refine the adjacent
-chapter text without changing those drawing bytes.
+pins the original drawing-source commit for unchanged cards. The six
+corrected cards point to the delta drawing-source commit and their new hashes.
