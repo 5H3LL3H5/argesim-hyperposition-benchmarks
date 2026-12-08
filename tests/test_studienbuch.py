@@ -10,6 +10,7 @@ import unicodedata
 import unittest
 from pathlib import Path
 from runpy import run_path
+from zipfile import ZipFile
 
 from scripts import build_studienbuch as book
 
@@ -21,6 +22,35 @@ CHAPTERS = run_path(str(CORE_EXP / "kapitelproben.py"))
 class TextbookTests(unittest.TestCase):
     def test_published_textbook_and_lab_match_their_inputs(self):
         book.check(book.DOCS)
+
+    def test_published_core_lab_contains_required_offline_inputs(self):
+        expected_minis = {
+            path.relative_to(book.ROOT).as_posix()
+            for path in book.MINI_EXPERIMENTS.glob("*/run.py")
+        }
+        required_fields = {
+            archive
+            for lab in book.CORE_LABS
+            for archive in json.loads(
+                (book.LABS / lab / "config/lab_config.json").read_text(encoding="utf-8")
+            )["field_archives"]
+        }
+        with ZipFile(book.DOCS / book.LAB) as package:
+            members = set(package.namelist())
+            metadata = json.loads(package.read(book.M14_BUILD))
+            self.assertEqual(metadata["variant"], "core")
+            self.assertIs(metadata["core_all"], False)
+            self.assertRegex(metadata["commit"], r"^[0-9a-f]{40}$")
+            self.assertEqual(
+                {m for m in members if m.startswith("labs/_mini_experiments/") and m.endswith("/run.py")},
+                expected_minis,
+            )
+            field_index = book.FIELD_INDEX.relative_to(book.ROOT)
+            fields = json.loads(package.read(field_index.as_posix()))
+            self.assertEqual(set(fields), required_fields)
+            for record in fields.values():
+                for part in record["parts"]:
+                    self.assertIn((field_index.parent / part).as_posix(), members)
 
     def test_detects_changed_output(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -581,7 +611,26 @@ class TextbookTests(unittest.TestCase):
         ch27_txt = (
             book.CANONICAL / "band3" / "ch27_stroemung_kavitaet_cp2.tex"
         ).read_text(encoding="ascii")
-        self.assertIn("firstnumber=26", ch27_txt)
+        # v12 replaced the two continued Python listings (formerly guarded by
+        # ``firstnumber=26``) with mathematical algorithm blocks.  Guard the
+        # intended structure: all three labelled algorithms exist, appear in
+        # teaching order, no stale listing fragment survives, and the LBM
+        # block still states the essential D2Q9 bounce-back contract.
+        ch27_alg_labels = (
+            r"\label{alg:III_5_d2q9_hermite}",
+            r"\label{alg:III_5_blend_pseudocode}",
+            r"\label{alg:III_5_lbm_pseudocode}",
+        )
+        ch27_positions = [ch27_txt.find(label) for label in ch27_alg_labels]
+        self.assertNotIn(-1, ch27_positions)
+        self.assertEqual(ch27_positions, sorted(ch27_positions))
+        self.assertNotIn(r"\begin{lstlisting}", ch27_txt)
+        self.assertNotIn("firstnumber=", ch27_txt)
+        ch27_lbm = ch27_txt[ch27_positions[2]:]
+        ch27_lbm = ch27_lbm[: ch27_lbm.find(r"\end{algorithmus}")]
+        self.assertIn(r"c_{\bar i}=-c_i", ch27_lbm)
+        self.assertIn(r"u_w=(U_0,0)", ch27_lbm)
+        self.assertIn("Zielpuffer", ch27_lbm)
         ch30_txt = (
             book.CANONICAL / "band3" / "ch30_neural_operators.tex"
         ).read_text(encoding="ascii")
