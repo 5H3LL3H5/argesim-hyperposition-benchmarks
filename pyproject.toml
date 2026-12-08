@@ -25,6 +25,17 @@ target-version = "py310"
 typing-extensions = false
 
 [tool.ruff.lint.per-file-ignores]
+# Immutable historical S7 sources; exact hashes enforced in dedicated CI.
+"docs/studies/135-fv-lbm-contract/s7-reference/audit/test_kin27_exact.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/audit/test_runtime_certificate_audit.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/compare_baselines.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/package_artifact.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/plot_results.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/run_validation.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/s7_reference.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/sources/test_fv_lbm_contract.py" = ["ALL"]
+"docs/studies/135-fv-lbm-contract/s7-reference/test_s7_reference.py" = ["ALL"]
+
 # Legacy reference and book scripts keep their existing notation and bytes.
 # These file-specific exceptions do not change the rules for new files.
 "argesim_benchmarks/models/c07_constrained_pendulum.py" = ["E741"]
