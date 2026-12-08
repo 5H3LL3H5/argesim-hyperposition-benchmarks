@@ -164,6 +164,7 @@ def run_hold_benchmark(n_events: int, ops: int, seed: int) -> dict[str, Any]:
     cal.comparisons = 0
 
     sums = [0.0, 0.0, 0.0]
+    trace_mismatch = 0
     for step, dt in enumerate(deltas):
         t1, nid1 = lin.pop_min()
         lin.push((t1 + dt, n_events + step))
@@ -176,14 +177,16 @@ def run_hold_benchmark(n_events: int, ops: int, seed: int) -> dict[str, Any]:
         t3, nid3 = cal.pop_min()
         cal.push((t3 + dt, n_events + step))
         sums[2] += t3
-        _ = (nid1, nid2, nid3)
+        if (t1, nid1) != (t2, nid2) or (t1, nid1) != (t3, nid3):
+            trace_mismatch += 1
 
     return {
         "n": n_events,
         "linear_cmp_per_op": lin.comparisons / ops,
         "heap_cmp_per_op": heap.comparisons / ops,
         "calendar_cmp_per_op": cal.comparisons / ops,
-        "trace_mismatch": max(abs(sums[1] - sums[0]), abs(sums[2] - sums[0])),
+        "trace_mismatch": trace_mismatch,
+        "timestamp_sum_difference": max(abs(sums[1] - sums[0]), abs(sums[2] - sums[0])),
     }
 
 
@@ -221,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         retrograde_rejected = True
 
     checks = {
-        "all_queues_identical_timestamps": max_trace_mismatch < 1e-11,
+        "all_queues_identical_timestamps": max_trace_mismatch == 0,
         "linear_slope_is_1": 0.99 <= lin_slope <= 1.01,
         "heap_much_faster_than_linear_at_1600": (
             bench[-1]["heap_cmp_per_op"] < 0.02 * bench[-1]["linear_cmp_per_op"]

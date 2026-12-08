@@ -1,0 +1,45 @@
+{
+  "utc": "2026-12-08T00:11:20.106718+00:00",
+  "args": [
+    "-q",
+    "tests/test_deep_review_runtime.py",
+    "tests/test_mpc_control.py",
+    "tests/test_mixed_qss.py",
+    "tests/test_verif_calendars_pdes.py",
+    "tests/test_dae.py",
+    "tests/test_hybrid_runtime.py",
+    "tests/test_qss_devs_trace.py",
+    "tests/test_sciml_operators.py::SciMLOperatorTests::test_all_operator_families_shapes_and_resolution_transfer",
+    "tests/test_sciml_operators.py::SciMLOperatorTests::test_hybrid_solver_ood_fallback_recovers_classical"
+  ],
+  "exit_code": 0,
+  "elapsed_s": 8.673726711999961,
+  "torch": "2.15.0+cpu",
+  "numpy": "2.3.5",
+  "test_sha256": "d64b234ffac55d4791d1aaf00d73e0473d4f480b64bf4f6dc2bfc7b189918271",
+  "scope": "small regression and runtime verification; no training or campaign",
+  "summary": {
+    "tests_passed": 69,
+    "subtests_passed": 47,
+    "skipped": 0
+  },
+  "source_parent": "fe6bdcadb58f696cc8acf73d7dce8094812ea5b1",
+  "changed_source_sha256": {
+    "argesim_benchmarks/experiments/perf_scaling.py": "b5e152409d6687adb552973536a5b63e0fa6c99ddc69f56b76be60fdb3b8172b",
+    "argesim_benchmarks/hybrid.py": "a8829803ca63e95168df1a03ed1aab9363dd2a0010969794b2b415b96297372d",
+    "argesim_benchmarks/kernels/rhs_vertrag.cpp": "094d5820788fb1cc9be178ee5016b91ab5dbe29b26f47c2163a865efae5dcaa2",
+    "argesim_benchmarks/solvers/control/crane_c13.py": "5387f4cf45bfd8d71d655ab430d5b15036aa577275e0b5d1d7a107d8fb61ef2a",
+    "argesim_benchmarks/solvers/control/estimators.py": "03b7cf03afa91eb0b267ed8a35b36dd84727ff7f447ab32c42ee8dd8357fa576",
+    "argesim_benchmarks/solvers/control/mpc.py": "ee89d4f80391734384f4a29a2ac8c8df5f61460c6f1b6f8419ac97cf78e7eb94",
+    "argesim_benchmarks/solvers/dae.py": "926bac28f02a2ba13ee8e783ca3fcf4c70346c798c6aa95d25d5481b3d8d1a72",
+    "argesim_benchmarks/solvers/mixed_qss.py": "7cad4a69d8b8e8fb798d9ccfe419e0397debdbf47d3431f45dd5a6918d686b49",
+    "argesim_benchmarks/solvers/sciml/operators.py": "e3da069882ceea57f1f0958897c2febbd1f593da302f963d28c7fd39d5cc6218",
+    "labs/_mini_experiments/me09_scheduler_complexity/run.py": "d1de124b4168c92839521180cecdbdf59cca7f8442cb5e4a62f429d4d47b65fb",
+    "labs/_mini_experiments/me11_negative_speedups_false_sharing/run.py": "510e8f2b87b5c0541161e77cf0077db808ca71a6e9dbfec8593903145416a4f5",
+    "nsa_devs/calendars.py": "d6b357065278a8eab31ec08d7c778c916374bb92d8628787629852090c7883e1",
+    "nsa_devs/pdes.py": "0989669f1cbf5f492d7ed7d63c3e57f69d3e1fb5101f2616fd73f5bccdbdabfd",
+    "tests/test_deep_review_runtime.py": "932c7639169a3dede5c67513ea33075e960f75125ceed7f1a433e454fe57bdc4"
+  },
+  "post_test_changes": "Only import ordering and a dict-literal rewrite in tests; runtime behavior unchanged.",
+  "lint": "26 pre-existing Ruff findings retained; new import ordering corrected; targeted critical-code lint recorded separately."
+}
