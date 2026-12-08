@@ -13,6 +13,7 @@ on:
       - 'scripts/build_studienbuch*.py'
       - 'scripts/release_archive_guard.py'
       - 'tests/test_release_archive_guard.py'
+      - 'tests/release_fixture.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
       - 'argesim_benchmarks/**'
@@ -43,6 +44,7 @@ on:
       - 'scripts/build_studienbuch*.py'
       - 'scripts/release_archive_guard.py'
       - 'tests/test_release_archive_guard.py'
+      - 'tests/release_fixture.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
       - 'argesim_benchmarks/**'
@@ -60,12 +62,19 @@ on:
       - '.github/workflows/studienbuch.yml'
   workflow_dispatch:
     inputs:
+      expected_edition:
+        description: Edition to verify for this release
+        type: string
+        default: v11.1
       release_check:
         description: Require all automated finding checks to pass
         type: boolean
         default: false
   workflow_call:
     inputs:
+      expected_edition:
+        type: string
+        default: v11.1
       release_check:
         type: boolean
         default: true
@@ -77,7 +86,13 @@ jobs:
   book:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      EXPECTED_BOOK_EDITION: ${{ inputs.expected_edition || 'v11.1' }}
     steps:
+      - name: Select the edition named in a book release tag
+        if: startsWith(github.ref, 'refs/tags/book-v')
+        shell: bash
+        run: echo "EXPECTED_BOOK_EDITION=${GITHUB_REF_NAME#book-}" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -89,7 +104,7 @@ jobs:
       - name: Install the PDF and figure test dependencies
         run: python -m pip install numpy==2.2.6 scipy==1.17.0 pypdf==6.21.4 matplotlib==3.10.8 mpmath==1.3.0
       - name: Check textbook manifest and distribution archives
-        run: python scripts/build_studienbuch.py --check
+        run: python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION"
       - name: Test the textbook, lab contract, and finding checks
         run: |
           python -m unittest \
@@ -131,6 +146,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/studienbuch"
           docker run --rm -i \
             --env HOST_UID="$(id -u)" \
+            --env EXPECTED_BOOK_EDITION \
             --env HOST_GID="$(id -g)" \
             --volume "$GITHUB_WORKSPACE:/work:rw" \
             --volume "$RUNNER_TEMP/studienbuch:/out:rw" \
@@ -142,30 +158,30 @@ jobs:
           git rev-parse --verify 'HEAD^{commit}'
           python3 -m venv /tmp/python
           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
-          /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --output-dir /out
+          /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir /out
           /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all --output-dir /out
           /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all
           chown -R "$HOST_UID:$HOST_GID" /out && chmod -R a+rX /out
           BUILD
-          python scripts/build_studienbuch.py --check --output-dir "$RUNNER_TEMP/studienbuch"
+          python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir "$RUNNER_TEMP/studienbuch"
       - name: Run all unpacked 11-part labs under labs/
         run: |
           python labs/_shared/field_loader.py --verify
           python scripts/run_quality_gates.py --gate laboratory
       - name: Assemble all published experiments and field data
-        run: python scripts/build_studienbuch.py --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_v10_0.zip"
+        run: python scripts/build_studienbuch.py --expected-edition "$EXPECTED_BOOK_EDITION" --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip"
       - name: Run the shipped offline lab outside the repository
         run: |
           lab="$(mktemp -d "$RUNNER_TEMP/argesim-lab.XXXXXX")"
-          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_v10_0.zip" "$lab"
+          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip" "$lab"
           cd "$lab"
           env -u PYTHONPATH -u PYTHONHOME python -I -B pruefen.py
           python -B rechenlabor/kavitaet_verlauf/src/test_figures.py -v
       - name: Attach the complete offline lab
         uses: actions/upload-artifact@v4
         with:
-          name: ARGESIM-Rechenlabor-v10.0
-          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_v10_0.zip
+          name: ARGESIM-Rechenlabor-${{ env.EXPECTED_BOOK_EDITION }}
+          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_${{ env.EXPECTED_BOOK_EDITION }}.zip
           compression-level: 0
           if-no-files-found: error
       - name: Attach the verified built edition

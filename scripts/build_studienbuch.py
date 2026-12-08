@@ -219,15 +219,12 @@ class _PackageSnapshot:
 
 @contextmanager
 def _package_snapshot() -> Iterator[_PackageSnapshot]:
-    git = ["git", "--no-replace-objects", "-C", str(ROOT)]
-    try:
-        commit = subprocess.check_output([*git, "rev-parse", "--verify", "HEAD^{commit}"])
-        commit_sha = commit.decode("ascii").strip()
-        tree = subprocess.check_output([*git, "ls-tree", "-r", "-z", commit_sha])
-    except subprocess.CalledProcessError as exc:
-        raise RuntimeError("The offline package builder requires a Git checkout with HEAD.") from exc
+    git = ["git", "--no-replace-objects", "-c", f"safe.directory={ROOT}", "-C", str(ROOT)]
+    commit_sha = _release_head()
+    tree = release_archive_guard.git(ROOT, "ls-tree", "-r", "-z", commit_sha)
     with subprocess.Popen(
-        [*git, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+        [*git, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        env=release_archive_guard.git_environment(),
     ) as proc:
         assert proc.stdin is not None and proc.stdout is not None
         yield _PackageSnapshot(commit_sha, tree, proc.stdin, proc.stdout)
@@ -355,7 +352,8 @@ def distribution_record(out: Path) -> dict[str, object]:
     }
 
 
-def check(out: Path) -> None:
+def check(out: Path, *, expected_edition: str | None = None) -> None:
+    _assert_release_policy(expected_edition)
     verify_measurements()
     if out.resolve() == DOCS.resolve():
         verify_legacy_lab()
@@ -365,7 +363,7 @@ def check(out: Path) -> None:
             "Textbook sources, PDFs or labs changed. Rebuild and commit the edition together."
         )
     release_archive_guard.verify_archive(
-        ROOT, out / LAB, expected_commit=_release_head(), edition=REVISION,
+        ROOT, out / LAB, expected_commit=_release_head(), edition=expected_edition or REVISION,
         manifest=out / RECORD, allow_ancestor=True,
     )
 
@@ -720,10 +718,19 @@ def core_lab(path: Path, *, core_all: bool = False) -> None:
 
 
 def _release_head() -> str:
-    root = Path(os.fsdecode(release_archive_guard.git(ROOT, "rev-parse", "--show-toplevel")).strip())
-    if root.resolve() != ROOT.resolve():
-        raise ValueError("Release requires the actual ARGESIM Git checkout.")
-    return release_archive_guard.git(ROOT, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    return release_archive_guard.repository_head(ROOT)
+
+
+def _assert_release_policy(expected_edition: str | None) -> None:
+    head = _release_head()
+    approved = REVISION if expected_edition is None else expected_edition
+    if not approved or approved != REVISION:
+        raise ValueError(f"Requested edition {approved!r} differs from producer {REVISION!r}.")
+    source_edition = release_archive_guard.revision(
+        ROOT, release_archive_guard.tree(ROOT, head)
+    )
+    if source_edition != approved:
+        raise ValueError("Producer edition differs from immutable Git source edition.")
 
 
 def operator_lab(path: Path) -> None:
@@ -828,7 +835,7 @@ def _offline_lab(path: Path, *, variant: str, core_all: bool = False) -> None:
             path, entries, snapshot=snapshot, fields=fields, expand_fields=full,
             validate=lambda staged: release_archive_guard.verify_archive(
                 ROOT, staged, expected_commit=snapshot.commit, edition=REVISION,
-                variant=variant, core_all=core_all,
+                variant=variant, core_all=core_all, require_edition_metadata=True,
             ),
         )
 
@@ -1010,7 +1017,7 @@ def resolve_volumes(volume_arg: str) -> list[str]:
 
 def package_existing(out: Path) -> None:
     """Attach embedded payloads to compiled Gesamtausgabe PDF, build ZIPs, and lock Buchstand."""
-    _release_head()
+    _assert_release_policy(None)
     verify_measurements()
     out.mkdir(parents=True, exist_ok=True)
     for pdf_name in ALL_PDFS:
@@ -1047,7 +1054,7 @@ def package_existing(out: Path) -> None:
 
 def build(out: Path, *, volume: str = "all") -> None:
     if volume == "all":
-        _release_head()
+        _assert_release_policy(None)
     verify_measurements()
     out.mkdir(parents=True, exist_ok=True)
     volumes = resolve_volumes(volume)
@@ -1148,12 +1155,17 @@ def main(argv: list[str] | None = None) -> int:
         default="all",
         help="volume(s) to build or verify (1, 2, 3, or all; default: all)",
     )
+    parser.add_argument(
+        "--expected-edition", help="Release edition selected independently by the caller or CI."
+    )
     parser.add_argument("--output-dir", type=Path, default=DOCS)
     args = parser.parse_args(argv)
     if args.core_all and args.core_lab is None:
         parser.error("--core-all requires --core-lab")
     try:
         out = args.output_dir.resolve()
+        if args.expected_edition is not None:
+            _assert_release_policy(args.expected_edition)
         if args.full_lab:
             verify_measurements()
             full_lab(args.full_lab)
@@ -1165,7 +1177,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.package_only:
             package_existing(out)
         elif args.check:
-            check(out)
+            check(out, expected_edition=args.expected_edition)
         else:
             build(out, volume=args.volume)
     except (
