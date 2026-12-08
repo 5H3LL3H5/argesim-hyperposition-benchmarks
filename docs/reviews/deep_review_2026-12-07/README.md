@@ -1,5 +1,9 @@
 # ARGESIM v12: Tiefenreviews und Umsetzung
 
+Der [Umsetzungsplan](UMSETZUNGSPLAN.md) führt durch die drei Sichtungsrunden. Der [Abgleich der Gesamtberichte](BANDUEBERGREIFENDER_ABGLEICH.md) erklärt, welche Aussagen heute gelten. Für die 165 nummerierten Einzelbefunde und neun zusätzlichen Empfehlungen enthält der [Bearbeitungsstand](implementation_status.json) konkrete Quellstellen und Gegenproben. Die formale unabhängige Abnahme läuft über Issue 132.
+
+## Ausgangslage am 7. Dezember
+
 Christian hat am 7. Dezember 2026 die eigenstaendige Umsetzung, Issue-Claims,
 Commits, Pull Requests und anschliessende Integration nach main beauftragt.
 Der vorherige Planungsstand bleibt als nachvollziehbarer Eingang erhalten.

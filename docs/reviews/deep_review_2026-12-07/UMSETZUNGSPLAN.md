@@ -11,9 +11,13 @@ Ausgangspunkt ist [main nach PR 142](https://github.com/5H3LL3H5/argesim-hyperpo
 | 5 | Beide banduebergreifenden Dateien | F01 bis F13 mit dem integrierten Text und den Gegenproben abgleichen. Auch Vorschlaege ausserhalb der nummerierten Liste auf ihre weitere Anwendbarkeit pruefen. |
 | 6 | Weitere ARGESIM-Dateien | Alle Eingaben erfassen. Historische Buchausgaben, Forschungsentwuerfe und Messungen gegen das jeweils passende Modell, Experiment oder Issue einordnen. |
 
+## Die drei Sichtungsrunden
+
+Die erste Runde umfasst 17 aktuelle Unterlagen mit großgeschriebenem ARGESIM-Präfix. Dazu gehören die elf Tiefenreviews, vier Nachweispakete und die beiden jüngsten Unterlagen zur Release-Prüfung. In Runde zwei folgen die beiden Gesamtberichte und ihr Nachweispaket. In Runde drei wurden die weiteren 194 Dateien einschließlich der kleingeschriebenen Namen gesichtet. Die [Entscheidung zu F01 bis F13 und den früheren Unterlagen](BANDUEBERGREIFENDER_ABGLEICH.md) ist mit den heutigen Buchstellen verknüpft.
+
 ## Welche Unterlagen liegen vor?
 
-[Die 212 Dateien](SPACE_INPUTS.json) bilden 198 verschiedene Bytefolgen. Der Katalog enthaelt Dateinamen, Groesse und SHA-256. Bei ZIP-Dateien wurden die Eintraege vollstaendig dekomprimiert und gegen ihre CRC geprueft. Die Anzahl bytegleicher Eintraege im Git-Baum bezieht sich auf den oben genannten Ausgangsstand. Ein Hashvergleich beantwortet die Frage nach der Datenidentitaet. Fuer die fachliche Uebertragbarkeit muessen etwa Randbedingungen und Bezugsnorm zusaetzlich zusammenpassen.
+[Die 214 Dateien](SPACE_INPUTS.json) bilden 200 verschiedene Bytefolgen. Der Katalog enthaelt Dateinamen, Groesse und SHA-256. Bei ZIP-Dateien wurden die Eintraege vollstaendig dekomprimiert und gegen ihre CRC geprueft. Die Anzahl bytegleicher Eintraege im Git-Baum bezieht sich auf den oben genannten Ausgangsstand. Ein Hashvergleich beantwortet die Frage nach der Datenidentitaet. Fuer die fachliche Uebertragbarkeit muessen etwa Randbedingungen und Bezugsnorm zusaetzlich zusammenpassen.
 
 [Die Originale der beiden banduebergreifenden Dokumente](banduebergreifende_originale_utf8.zip) enthalten den Gesamtbericht sowie das Korrekturpaket mit den urspruenglichen Formeln und Quellverweisen. Die elf bereits archivierten [Einzelberichte](original_reviews_utf8.zip) bleiben ueber ihr [Quellenmanifest](report_source_manifest.json) erreichbar. Die 13 F-Nummern des Gesamtberichts werden getrennt von den 165 Befundgruppen der Einzelberichte nachgewiesen. Derselbe Rechenfehler kann in mehreren Berichten vorkommen.
 

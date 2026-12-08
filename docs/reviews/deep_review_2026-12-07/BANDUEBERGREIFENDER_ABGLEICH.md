@@ -1,0 +1,33 @@
+# Welche Aussagen gelten über alle drei Bände?
+
+Der Gesamtbericht vom 7. Dezember enthält 13 fachliche Befunde. Das zweite Dokument mit allen drei Bänden im Titel schlägt Ersatztexte und einen Lehrgang am Wärmestab vor. Beide beziehen sich auf frühere Buchstände. Die Tabelle nennt die Stelle der heutigen Darstellung und die Rechnung oder Beobachtung, an der sich die Aussage prüfen lässt. Die [Originaldokumente](banduebergreifende_originale_utf8.zip) erhalten die damaligen Fundstellen.
+
+| Befund | Heutige Fundstelle | Entscheidung und Gegenprobe |
+|---|---|---|
+| F01 | III.9, Anhang D, Klasse `HybridCorrectedSolver` | Der Monitor kann eine zusätzliche Rechnung auslösen. Bei einem glatten Eingabefeld kann eine geänderte Diffusivität unbemerkt bleiben. Der relative Fehler 0,65851 in diesem Versuch zeigt die Grenze der Heuristik. |
+| F02 | II.7, QSS1-Übergang | Zuerst werden die neuen quantisierten Werte gemeinsam eingesetzt. Dann werden die betroffenen rechten Seiten einschließlich der eigenen neu ausgewertet. Für die Gleichung eines einzelnen abklingenden Zustands und für zwei gleichzeitige Übergänge werden die folgenden Ereignisse nachgerechnet. |
+| F03 | II.2, adaptive Schrittsteuerung | Nach Ablehnung muss der nächste zulässige Versuch kürzer sein. Der Test unterscheidet einen noch möglichen Schritt an der Untergrenze von einer bereits abgelehnten Untergrenze und einem kurzen Rest zum Endzeitpunkt. |
+| F04 | III.8, Gittertransfer | Das Quadrieren eines aufgelösten Modus erzeugt die doppelte Frequenz. Auf acht Punkten erscheint ein Anteil bei Mode 2, auf sechzehn Punkten verschwindet er dort. So wird die interne Diskretisierung des Netzes im Fehlerbudget sichtbar. |
+| F05 | III.8, Randbehandlung | Ein komplexer Fouriermultiplikator kann einen Sinusanteil in einen Kosinusanteil drehen. Die Gegenrechnung auf vier Punkten liefert Randwerte 1 und −1. Homogene Dirichlet-Werte erfordern eine geeignete Konstruktion oder eine explizite Projektion. |
+| F06 | III.8 und Anhang D | Das Buch benennt beim lokalen Prototyp die geschätzten Größen und die Kalibrierung. Die Publikation zur UQNO-Familie und die gemessene Leistung der eigenen Variante sind getrennt zugeordnet. |
+| F07 | Vorwort Band I und I.1 | Im linearen Pendel ersetzt der Winkel seinen Sinus. Bei 60° ergeben sich etwa 2,00607 s und 2,15287 s für das linearisierte und das nichtlineare Modell. Der Nenner des relativen Fehlers steht neben der Prozentzahl. |
+| F08 | III.4 und zugehörige Musterlösung | Der Quotient log(4)/log(8) beträgt 2/3. Die Halbierung beider Gitterabstände viertelt die Zellfläche. Bei gleichem Quellenstrom vervierfacht sich die zugeführte Menge je Fläche. Für eine Konzentrationsmessung ist das passende Sensorfunktional erforderlich. |
+| F09 | III.10, LQR | Ein bereits stabiler, unbeeinflussbarer Modus darf bestehen bleiben. Die Gegenprobe löst die beiden Riccati-Gleichungen des Beispiels und prüft die Eigenwerte des geregelten Systems. |
+| F10 | III.8, LocalNO-Gitterversuch | Der gemessene Fehler gilt für die getestete Gitteränderung. Welcher Anteil dem lokalen Faltungsfilter zuzurechnen ist, ließe sich mit einzeln variierten Modellteilen untersuchen. |
+| F11 | III.8, Zeitvergleich, Anhang D | Gemessen wurde die Zeit eines Batches, geteilt durch seine Feldzahl. Für die Latenz einer einzelnen Abfrage wäre eine Zeitmessung mit genau einem Feld erforderlich. |
+| F12 | III.8, Verfahrenstabelle, Anhang D | Die klassische Referenz verwendet Strang-Aufteilung mit diskreter Sinustransformation. Punktwolken und reguläre Gitter besitzen eigene Referenzen und bilden verschiedene Vergleichsgruppen. |
+| F13 | II.7 und Anhang C | Zwischen berechneter Kurve und exakter Lösung treten Quantisierungsfehler, Anfangsfehler und integrierter Gleichungsdefekt auf. Auf festem Zeithorizont liefert Gronwall die Größenordnung des Quants, wenn auch Anfangsfehler und Defektintegral so skalieren. Eine Kurve mit beschränktem Defekt und Endfehler 1 macht die fehlende Voraussetzung sichtbar. |
+
+## Wie wird aus dem Wärmestab ein Operatorbeispiel?
+
+Die Eingabe in III.8 ist ein anfängliches Temperaturprofil entlang eines Stabes. Die gesuchte Ausgabe ist das Temperaturprofil nach einer vorgegebenen Zeit. Die ersten beiden Sinusmoden machen die Abbildung von Hand berechenbar. Bei 0,2 s verbleiben von 1 K und 0,5 K noch 0,82087 K und 0,22702 K. In der Stabmitte verschwindet die zweite Mode. Wer allein dort misst, kann ihre Anfangsamplitude nicht rekonstruieren.
+
+Mit den beiden Messstellen bei einem Viertel und bei drei Vierteln der Stablänge sieht man die zweite Mode mit entgegengesetzten Vorzeichen. Ihre Differenz legt die zweite Amplitude fest, ihre Summe die erste. Im DeepONet-Beispiel verarbeitet der Branch die beiden Messwerte und der Trunk die gewünschte Ausgabekoordinate. Die exakte Fortschreibung der zwei Moden liefert den Prüfwert. Kapitel III.12 greift dieselbe Frage bei der Sensorwahl auf und zeigt an D2Q9, dass dieselben makroskopischen Momente unterschiedliche Populationen zulassen.
+
+Die Gegenrechnungen sind in [Band I und II](../../../tests/test_textbook_review_band12.py) und [Band III](../../../tests/test_book_review_band3.py) ausführbar. Die [Einzelbefunde](implementation_status.json) verknüpfen die jeweils weiterreichenden Prüfungen mit den Quelltexten. Die unabhängige fachliche Gesamtabnahme wird in [Issue 132](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/132) geführt.
+
+## Was bringt die dritte Sichtung hinzu?
+
+Der [Eingangskatalog](SPACE_INPUTS.json) beschreibt jede der 214 Dateien mit eigenem Namen und Prüfsumme. In Runde drei kamen 194 frühere Buchfassungen, Studien, Nachweispakete und Illustrationen hinzu. Die früheren Listen mit 255 Befunden und 203 Arbeitszeilen beziehen sich auf die damaligen Kapitel. Ihr Umfang wird im Katalog festgehalten. Bei alten Messungen entscheidet etwa die Lage der Kavitätswand darüber, ob eine Zeitachse mit N oder N−1 zu normieren ist.
+
+Zehn verschiedene Textpatches wurden am integrierten Quellstand in beiden Richtungen geprüft. Für die QSS3/4-Kontaktkorrektur war die Rückrichtung anwendbar. Die neun übrigen Patches passten in keiner Richtung unverändert. Der große binäre PR96-Patch wurde über die enthaltenen Dateien dem Kavitätslabor zugeordnet. Die heutigen Tests für Energie, QSS-Kontakte, Scheduler, Cloud-PDF-Prüfung und W08 umfassten in dieser Sichtung 56 erfolgreiche Fälle. Die neueren Nachweise zu PR141 führten zusätzlich zu einem strengeren Vergleich zwischen Git-Baum und ausgeliefertem Labor. Die älteren Forschungsprogramme zu Zylinderströmung und neuronalen Operatoren liefern konkrete Fragestellungen für III.8 und III.12. Ein Forschungsplan liefert noch keine Messreihe für eine Rangfolge von Solvern.
