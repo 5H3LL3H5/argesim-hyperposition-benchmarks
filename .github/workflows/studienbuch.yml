@@ -11,6 +11,8 @@ on:
       - 'docs/ARGESIM_*'
       - 'docs/evidence/cp2-operators.json'
       - 'scripts/build_studienbuch*.py'
+      - 'scripts/release_archive_guard.py'
+      - 'tests/test_release_archive_guard.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
       - 'argesim_benchmarks/**'
@@ -39,6 +41,8 @@ on:
       - 'docs/ARGESIM_*'
       - 'docs/evidence/cp2-operators.json'
       - 'scripts/build_studienbuch*.py'
+      - 'scripts/release_archive_guard.py'
+      - 'tests/test_release_archive_guard.py'
       - 'scripts/pruefe_studienbuch_befunde.py'
       - 'scripts/cp2_accuracy/**'
       - 'argesim_benchmarks/**'
@@ -90,6 +94,7 @@ jobs:
         run: |
           python -m unittest \
             tests.test_studienbuch \
+            tests.test_release_archive_guard \
             tests.test_studienbuch_befunde \
             tests.test_print_lab_brent \
             tests.test_textbook_selection_holdout \

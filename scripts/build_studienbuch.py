@@ -17,7 +17,7 @@ import zipfile
 from collections import Counter
 from contextlib import contextmanager, nullcontext
 from pathlib import Path, PurePosixPath
-from typing import BinaryIO, Iterator, TypedDict
+from typing import BinaryIO, Callable, Iterator, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -26,6 +26,7 @@ if str(ROOT) not in sys.path:
 from book.build import build_books  # noqa: E402
 from labs._shared import field_loader  # noqa: E402
 from scripts import build_studienbuch_kompakt as compact  # noqa: E402
+from scripts import release_archive_guard  # noqa: E402
 
 DOCS = ROOT / "docs"
 BOOK = ROOT / "book"
@@ -165,6 +166,7 @@ def canonical_source_files() -> list[Path]:
         EDITION / MANUSCRIPT,
         ROOT / "tests" / "test_qss_calendar_regressions.py",
         ROOT / "scripts" / "build_studienbuch_kompakt.py",
+        ROOT / "scripts" / "release_archive_guard.py",
         Path(__file__).resolve(),
     ):
         if extra.is_file():
@@ -213,20 +215,6 @@ class _PackageSnapshot:
 
     def read(self, path: Path) -> bytes:
         return b"".join(self.blocks(path))
-
-
-def _has_git_head() -> bool:
-    git = shutil.which("git")
-    if git is None:
-        return False
-    proc = subprocess.run(
-        [git, "--no-replace-objects", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
-    return proc.returncode == 0
 
 
 @contextmanager
@@ -376,6 +364,10 @@ def check(out: Path) -> None:
         raise ValueError(
             "Textbook sources, PDFs or labs changed. Rebuild and commit the edition together."
         )
+    release_archive_guard.verify_archive(
+        ROOT, out / LAB, expected_commit=_release_head(), edition=REVISION,
+        manifest=out / RECORD, allow_ancestor=True,
+    )
 
 
 def _zip_info(name: str, compression: int) -> zipfile.ZipInfo:
@@ -513,6 +505,7 @@ def _write_entries_zip(
     snapshot: _PackageSnapshot | None = None,
     fields: dict[str, _FieldRecord] | None = None,
     expand_fields: bool = False,
+    validate: Callable[[Path], object] | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
@@ -536,7 +529,9 @@ def _write_entries_zip(
             if fields is not None:
                 assert snapshot is not None
                 _write_field_parts(archive, snapshot, fields, expand=expand_fields)
-        if expand_fields:
+        if validate is not None:
+            validate(tmp_path)
+        elif expand_fields:
             with zipfile.ZipFile(tmp_path) as archive:
                 if bad := archive.testzip():
                     raise ValueError(f"Invalid full lab archive member: {bad}")
@@ -724,16 +719,11 @@ def core_lab(path: Path, *, core_all: bool = False) -> None:
     _offline_lab(path, variant="core", core_all=core_all)
 
 
-def _publication_core_lab(path: Path) -> None:
-    # Fallback ONLY for git-less typesetting containers (e.g., the debian:trixie-slim
-    # container in .github/workflows/studienbuch.yml) where _has_git_head() is False.
-    # Git checkouts must use core_lab() so the published core ZIP comes from Git HEAD.
-    entries: Entries = {}
-    _collect_core_bachelor_entries(entries)
-    _collect_lab_tree(entries, CORE_LABS)
-    _collect_solver_copies(entries)
-    _collect_core_compatibility(entries, None)
-    _write_entries_zip(path, entries)
+def _release_head() -> str:
+    root = Path(os.fsdecode(release_archive_guard.git(ROOT, "rev-parse", "--show-toplevel")).strip())
+    if root.resolve() != ROOT.resolve():
+        raise ValueError("Release requires the actual ARGESIM Git checkout.")
+    return release_archive_guard.git(ROOT, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
 
 
 def operator_lab(path: Path) -> None:
@@ -829,11 +819,18 @@ def _offline_lab(path: Path, *, variant: str, core_all: bool = False) -> None:
         metadata = {
             "schema_version": 1,
             "commit": snapshot.commit,
+            "edition": REVISION,
             "variant": variant,
             "core_all": core_all,
         }
         _add_unique(entries, M14_BUILD, (json.dumps(metadata, indent=2) + "\n").encode("ascii"))
-        _write_entries_zip(path, entries, snapshot=snapshot, fields=fields, expand_fields=full)
+        _write_entries_zip(
+            path, entries, snapshot=snapshot, fields=fields, expand_fields=full,
+            validate=lambda staged: release_archive_guard.verify_archive(
+                ROOT, staged, expected_commit=snapshot.commit, edition=REVISION,
+                variant=variant, core_all=core_all,
+            ),
+        )
 
 
 def full_lab(target: Path) -> None:
@@ -1013,6 +1010,7 @@ def resolve_volumes(volume_arg: str) -> list[str]:
 
 def package_existing(out: Path) -> None:
     """Attach embedded payloads to compiled Gesamtausgabe PDF, build ZIPs, and lock Buchstand."""
+    _release_head()
     verify_measurements()
     out.mkdir(parents=True, exist_ok=True)
     for pdf_name in ALL_PDFS:
@@ -1035,10 +1033,7 @@ def package_existing(out: Path) -> None:
 
         if out.resolve() == DOCS.resolve():
             assemble_laborquellen(LABORQUELLEN_ZIP)
-        if _has_git_head():
-            core_lab(stage / LAB)
-        else:
-            _publication_core_lab(stage / LAB)
+        core_lab(stage / LAB)
         operator_lab(stage / OPERATOR_LAB)
         _publish_replace(stage / LAB, out / LAB)
         _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
@@ -1051,6 +1046,8 @@ def package_existing(out: Path) -> None:
 
 
 def build(out: Path, *, volume: str = "all") -> None:
+    if volume == "all":
+        _release_head()
     verify_measurements()
     out.mkdir(parents=True, exist_ok=True)
     volumes = resolve_volumes(volume)
@@ -1085,10 +1082,7 @@ def build(out: Path, *, volume: str = "all") -> None:
         if volume == "all":
             if out.resolve() == DOCS.resolve():
                 assemble_laborquellen(LABORQUELLEN_ZIP)
-            if _has_git_head():
-                core_lab(stage / LAB)
-            else:
-                _publication_core_lab(stage / LAB)
+            core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
             _publish_replace(stage / LAB, out / LAB)
             _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
