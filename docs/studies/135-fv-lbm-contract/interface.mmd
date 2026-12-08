@@ -1,0 +1,24 @@
+flowchart LR
+    FV[Finite Volume: cell-integrated state]
+    LBM[LBM: outgoing populations and local state]
+    F[Classical common flux register: area and time integrated]
+    R[Classical incoming reconstruction f*]
+    V{Baseline finite, realizable and flux consistent?}
+    X[Reject step or classical recoupling]
+    M[Optional causal model: raw amplitude]
+    P[Project amplitude into feasible set]
+    C{Check positivity, moments and safety policy}
+    Z[Fallback to valid f*]
+    A[Accepted incoming populations]
+    U[Opposite signed updates on both sides]
+    FV --> F
+    LBM --> F
+    F --> R --> V
+    V -->|no| X
+    V -->|yes| M --> P --> C
+    V -->|baseline| Z
+    C -->|no| Z
+    C -->|yes| A
+    Z --> A
+    A --> U
+    F --> U
