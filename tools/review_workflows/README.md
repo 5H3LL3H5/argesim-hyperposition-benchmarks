@@ -1,10 +1,38 @@
 # ARGESIM v11.0 Persistent Review Workflows (`W01`-`W10`) & Project Control
 
+## Goldstandard
+
+Start with the existing deterministic tool. Use an agent only for a decision
+that needs judgment, such as whether a numerical claim follows from its evidence.
+Fix a defect at the first producer that knows the required inputs and controls
+the output. Add a branch or check only for an observed failure that existing
+checks miss.
+
+**v12 example.** From a clean checkout of the accepted source commit, run
+`python3 scripts/build_studienbuch.py --volume all --output-dir DIR` to build
+all four PDFs once in an empty staging directory. Reuse PDFs in `package_existing`
+only with a receipt from the actual successful render that binds that source
+commit to the hashes of those PDFs. A freshly computed manifest records the
+bytes on disk. It cannot establish which source was compiled. At the prototype
+base, `docs/ARGESIM_Buchstand.json` records v11.1 while v12.0 is required.
+
+At handoff, check once that the delivered bytes match the evidence for the
+accepted candidate. Carry those exact staged files and evidence into the next
+step. W10/#132 independently checks release evidence and signed acceptance.
+[Release acceptance](w10_final_release_acceptance.py)
+
+For each immediate improvement, the reviewer cites the repository path and
+function or section, the observed problem, and where to fix it. Group the findings
+for one implementation pass. If an exception prevents the normal path, name
+the blocked operation and the specific missing input, evidence, or decision.
+
+For v12, apply the [Harness rules](../../docs/quality/didactic_excellence/v12/harness.md) before authoring, reviewing or publishing.
+
+## Modules
+
 Pure 7-bit ASCII, zero-extra-dependency (Python `>=3.10`, optional PyYAML `6.0.3`
 with strict fallback) workflow, resource-control, and forecasting engine for the
 ARGESIM `v11.0` Revision (`M8`-`M14`).
-
-## Modules
 
 - `resource_controller.py`: Dynamic 4-tier host admission controller (`GREEN`,
   `YELLOW`, `ORANGE`, `RED`) with file-backed cross-process persistent

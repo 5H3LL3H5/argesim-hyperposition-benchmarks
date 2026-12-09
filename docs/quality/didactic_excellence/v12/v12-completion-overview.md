@@ -1,5 +1,7 @@
 # v12 completion overview after the targeted author corrections
 
+Use the [pre-v12 Harness rules](harness.md) for issue, source and artifact handoffs.
+
 Scope: local candidate descended from d80138f446334c474242116339b1ef7bc0ae5a44,
 identified by commit/tree in the private delivery receipt. Author evidence,
 not Astra acceptance. The read-only private issue matrix (SHA-256
