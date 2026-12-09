@@ -1,4 +1,4 @@
-"""Publish or verify the canonical v11.1 3-volume textbook and offline labs."""
+"""Publish or verify the canonical v12.0 3-volume textbook and offline labs."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ LAB = "ARGESIM_Bachelor_Rechenlabor.zip"
 OPERATOR_LAB = "ARGESIM_Operatoren_Vergleichsstudie.zip"
 LABORQUELLEN_ZIP = PACKAGES / "Laborquellen.zip"
 RECORD = "ARGESIM_Buchstand.json"
-REVISION = "v11.1"
+REVISION = "v12.0"
 DATE = (2026, 12, 4, 0, 0, 0)
 M14_BUILD = "M14_BUILD.json"
 FIELD_INDEX = PACKAGES / "Feldpakete.json"

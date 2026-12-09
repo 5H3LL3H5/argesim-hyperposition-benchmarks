@@ -1,22 +1,21 @@
-# Version declaration review (no artifact relabelling)
+# Separate v12.0 source-edition delta (no build)
 
-The author candidate is intended for later v12.0 review/build, but the release
-producer still declares `REVISION = "v11.1"` at
-`scripts/build_studienbuch.py:61`; its module description also says v11.1.
-The constant feeds metadata/manifest edition and verification (notably
-`_assert_release_policy`, edition values at lines 349, 366, 726-728,
-827-837 at the base). A later authorized version delta must change this
-producer declaration to v12.0 and validate the release-contract tests before
-building. Merely passing a new edition is rejected by the producer contract.
+This separately committed delta changes only the release producer description
+and `REVISION = "v12.0"` at `scripts/build_studienbuch.py:61`, plus this receipt.
+The preceding source-correction commit remains separately identifiable in Git.
+No PDF, ZIP, artifact hash, old manifest or historical figure name is relabelled.
+No not-yet-built book manifest is created.
 
-`book/build/build_books.py` is the canonical PDF builder; the four masters in
-`book/masters/` have titles and metadata but no v11.1 edition literal.
-No canonical TeX v11.1 edition literal was found. Existing figure filenames
-with v11 suffixes identify provenance and must not be renamed as a shortcut.
-Historical manifests, PDFs and archives remain bound to their original pins.
+The convention is explicit: `scripts/release_archive_guard.py::revision` reads
+one constant REVISION assignment from the immutable Git producer blob.
+`scripts/build_studienbuch.py::_assert_release_policy` compares the requested
+edition, loaded producer edition and Git source edition before publication.
+The guard accepts an explicit version string, not a hard-coded v11.1 format.
+Targeted fixture tests check rejection of old/mismatched editions; the private
+package additionally records the final HEAD source/runtime v12.0 agreement and
+rejection of requested v11.1 before any build/publication call.
 
-No version delta is applied or offered as a ready release patch: this task
-requests identification and makes the delta optional only if clearly expected.
-The author correction scope supplies no separate release/version instruction.
-The producer's v11.1 declaration is therefore an explicit remaining prerequisite
-for a later authorized v12.0 build, not an artificial PASS or relabelled output.
+`book/build/build_books.py` and four `book/masters/` files have no v11.1 edition
+literal. Existing v11 figure identifiers denote provenance and remain intact.
+All build, artifact, PDF/layout and release gates remain NOT VERIFIED. Changing
+the source edition is not an artifact acceptance or a release authorization.
