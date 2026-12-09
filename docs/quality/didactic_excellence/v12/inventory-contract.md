@@ -14,12 +14,12 @@ check reads the working tree and rejects stale data after editing.
 
 Section bytes start at chapter/section/subsection/subsubsection and end just
 before the next such heading, including intervening paragraph/exercise labels.
-The 830 rows include the new DOF section; its anchor list includes the Exitcode
+The [section inventory](section-inventory.csv) includes the DOF section. Its anchors include the Exitcode
 paragraph. The exercise anchor belongs to the unnumbered exercise subsection.
 All three anchors are independently checked for exactly one owning block.
 Listing bytes include begin/end delimiters with outer whitespace stripped,
 matching the historical ledger convention. Nested algorithm/listing blocks
-are both inventoried (82 rows). Inclusive end lines are explicit new fields.
+are both recorded in the [listing inventory](listing-inventory.csv). Inclusive end lines are explicit new fields.
 Editorial kinds remain historical; a changed listing count/order fails rather
 than silently assigning a new kind. This is mechanical currency, not a verdict
 on didactic sufficiency or independent review completion.

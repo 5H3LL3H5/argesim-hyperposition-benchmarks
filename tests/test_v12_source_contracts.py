@@ -119,11 +119,24 @@ def test_atlas_traceability_has_twenty_unique_embedded_drawings():
 
 def test_appendix_covers_every_registered_family_and_cli_task():
     appendix = (CANONICAL / "appendices/appB_argesim_katalog_migration.tex").read_text()
-    assert set(re.findall(r"\\label\{bm:([^}]+)\}", appendix)) == set(CONTRACTS)
+    appendix = re.sub(r"(?<!\\)((?:\\\\)*)%[^\n]*", r"\1", appendix)
+    labels = re.findall(r"\\label\{bm:([^}]+)\}", appendix)
+    assert sorted(labels) == sorted(CONTRACTS)
     assert len(CONTRACTS) == 24
     assert sum(len(family.tasks) for family in CONTRACTS.values()) == 75
-    for identifier in ("C10", "C13", "C19R", "CP2"):
-        assert re.search(r"\\label\{bm:" + identifier + r"\}.*?Quellpilot", appendix, re.DOTALL)
+    assert "lokale Kennungen, keine offizielle numerische Abnahme" in appendix
+    expected_pilots = {
+        "C10": ("C10", "Diese lokale Konvention ist kein Nachweis"),
+        "C13": ("C13R", "Die drei linearen Endpunkte belegen weder das nichtlineare A"),
+        "C19R": ("C19R", r"Die lokale Nahfeldrechnung belegt keine Parit\"at der offiziellen A/B-Profile"),
+        "CP2": ("CP2", "Ein gemeinsamer C2-Feld- und Zeitnachweis zum Originalaufbau ist damit nicht belegt"),
+    }
+    sections = re.split(r"(?m)^\\subsection\{", appendix)
+    for identifier, (pilot, limitation) in expected_pilots.items():
+        section, = (s for s in sections if rf"\label{{bm:{identifier}}}" in s)
+        heading = rf"\textbf{{Lehrpilot {pilot} (SNE~"
+        assert section.count(heading) == 1, identifier
+        assert limitation in " ".join(section.split(heading)[1].split()), identifier
 
 
 def _resolve_drawn_edges(boxes, arrows):

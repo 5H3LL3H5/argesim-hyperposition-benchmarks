@@ -390,7 +390,7 @@ Mit $T_1 = 0{,}03119\,\text{s}$, $T_2 = 0{,}51750\,\text{s}$ und $p = 2$ nach \g
   \overhead(2) &= 2 \cdot 0{,}51750 - 0{,}03119 = 1{,}00381\,\text{s}, \\
   \karpflatt(2) &= \frac{2 \cdot 0{,}51750 - 0{,}03119}{(2 - 1) \cdot 0{,}03119} = \frac{1{,}00381}{0{,}03119} \approx 32{,}18.
 \end{align*}
-Ein serieller Codeanteil nach Amdahl ist per Definition in $[0, 1]$ beschr\"ankt. Ein Wert $\karpflatt > 1$ entsteht immer genau dann, wenn $\Speedup(p) < 1$ (negativer Speedup) gilt -- ein eindeutiges Zeichen f\"ur aktiven Mehraufwand (hier GIL-Mutex-Wettstreit und Thread-Wechselkosten), der weit gr\"o{\ss}er ist als die gesamte Nutzarbeit.
+Ein serieller Codeanteil nach Amdahl ist per Definition in $[0, 1]$ beschr\"ankt. Ein Wert $\karpflatt > 1$ entsteht immer genau dann, wenn $\Speedup(p) < 1$ (negativer Speedup) gilt -- die parallele Ausf\"uhrung dauert hier l\"anger als die serielle. Wie viel Zeit auf GIL-Wartezeiten oder Threadwechsel entf\"allt, wurde nicht getrennt gemessen.
 
 \phantomsection\label{sol:III_6_2}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_2} (Physische Kerne vs.~SMT im Weak Scaling)}
@@ -399,7 +399,7 @@ Nach \glref{eq:III_6_weak_scaling} mit $T(1, N_1) = 0{,}01565\,\text{s}$, $T(2, 
   E_{\text{weak}}(2) &= \frac{0{,}01565}{0{,}02780} \approx 0{,}5629 = 56{,}3\,\%, & S_{\text{weak}}(2) &= 2 \cdot 0{,}5629 \approx 1{,}126, \\
   E_{\text{weak}}(4) &= \frac{0{,}01565}{0{,}05040} \approx 0{,}3105 = 31{,}1\,\%, & S_{\text{weak}}(4) &= 4 \cdot 0{,}3105 \approx 1{,}242.
 \end{align*}
-Weil sowohl $S_{\text{weak}}(2) = 1{,}126 > 1$ als auch $S_{\text{weak}}(4) = 1{,}242 > 1$ gelten (es wird in derselben Zeit pro Arbeiter mehr als die Arbeit eines einzelnen Kerns geschafft, $T_p < p\,T_1$), liegt \textbf{kein negativer Weak-Speedup} vor. Der Einbruch von $E_{\text{weak}} = 56{,}3\,\%$ auf $31{,}1\,\%$ beim \"Ubergang von $p=2$ auf $p=4$ zeigt jedoch die S\"attigung der zwei physischen Rechenkerne unter SMT.
+Weil sowohl $S_{\text{weak}}(2) = 1{,}126 > 1$ als auch $S_{\text{weak}}(4) = 1{,}242 > 1$ gelten (f\"ur die $32p$ Oszillator-IVPs gilt $T_p < p\,T_1$), liegt \textbf{kein negativer Weak-Speedup} vor. Der Einbruch von $E_{\text{weak}} = 56{,}3\,\%$ auf $31{,}1\,\%$ beim \"Ubergang von $p=2$ auf $p=4$ zeigt, dass die Laufzeit bei fester Arbeit je Worker steigt. Der Beitrag der SMT-Konkurrenz bleibt offen.
 
 \phantomsection\label{sol:III_6_3}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_6_3} (QSS gegen RK45 auf kleiner 1D-Diffusion)}

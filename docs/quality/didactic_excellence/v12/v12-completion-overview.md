@@ -45,7 +45,8 @@ No historical finding is silently closed by a static or author-only check.
 See [bounded existing-evidence review](bounded-evidence-review.md) for concrete
 existing pilot controls and the smallest missing per-pilot/per-issue receipts.
 The static catalog has 75 local rows, not 75 independently accepted tasks.
-[Inventory contract](inventory-contract.md) binds 830 section blocks and 82
-listing blocks to the current source, with a stale-paragraph negative test.
+The [inventory contract](inventory-contract.md) binds every row of the generated
+[section](section-inventory.csv) and [listing](listing-inventory.csv) inventories
+to current source. A stale-paragraph test exercises that binding.
 The prior round target is the historical reference; current delivery pin and
 W05 output are recorded in the private package. No total-source PASS follows.
