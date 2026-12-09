@@ -106,14 +106,14 @@ materials, and outcomes. They do not measure learning from this manuscript.
   and keep the mathematical statement independently readable.
   [DOI](https://doi.org/10.1207/S15326985EP3801_6)
 
-| Example | Baseline anchor and issue | Editorial treatment and review status |
+| Example | Source anchor and issue | Editorial treatment and review status |
 | --- | --- | --- |
 | FFT and convolution | I.3 `alg:I_3_radix2_fft`, domain and normalization only implicit at several steps | Use the positive bins of the two-tone signal as control values. Show the wrapped index and retain the FFT/DFT distinction. Integrated. |
-| DAE constraints | I.8, constraint and algebraic initialization | Start with the algebraic constraint, substitute consistent initial values, then differentiate. Check that differentiating alone permits a nonzero initial constraint. Application through I.8 remains OPEN. |
+| DAE constraints | #133 I.8 [`bsp:I_8_rattle_hand`](../../../../book/canonical/band1/ch08_dae_zwangsbedingungen.tex) in `sec:I_8_beispiele`, `7f8f214197ff5c9ed35d8c0e2b65a91965af150b984f4e08597ae7bc4fe67eda` | Start with consistent position and velocity, then check both after projection. PROOF-03 reconstructed this step with a consistent horizontal unit pendulum, initial tangential speed 2 m/s, gravity 9.81 m/s^2 and h=0.1 s. The transverse predictor is 0.15095 m. The positive root restores unit length, and the final velocity is tangent. The example's change since review corrects the projection coefficient to 1/s (q.w divided by q.q). Application of the rubric from the opening constraint through the exercise/control pair across I.8 remains NOT VERIFIED. |
 | QSS Taylor updates | II.7 `sec:II_7_hysterese`, scalar rate conflated with stiffness | Show the step ratio and reference error for a scalar rate change. Scope any scalar root restart to its assumptions. Integrated for F03. General coupled-calendar parity remains NOT VERIFIED. |
 | LBM transport | II.11 `alg:II_11_d2q9_step`, C++ listing as algorithm | State old/new buffers, positive density, streaming and signed reflection before the preserved C++ listing. Integrated. |
 | FNO and physics layer | III.8 `subsec:III_8_bildatlas`, sparse coverage of visual paths | Give each card its own diagram and a hand check or explicit control. Separate teaching use of a Dirichlet basis, stored complex weights and empirical results. Integrated. |
-| MPC | III.11, controller optimization and cost | Predict the sign of a first unconstrained control move, then check saturation and the model's feasibility conditions separately. Full chapter application remains OPEN. |
+| MPC | #133 III.11 [`bsp:III_11_qp_hand`](../../../../book/canonical/band3/ch33_mpc_kranregelung_c13.tex) in `sec:III_11_handrechnung`, `1cd80b8e34029776c8924263c5fe75351cf9c3816f56b2fdd8ea6216b035cf06` | Predict the first unconstrained move, then check the active constraint. PROOF-07 reconstructed this two-step double-integrator example. With dt=1/2, Q=P=diag(10,1), R=1/10, initial state (-1,0) and previous input zero, det(H)=14801/25600. Under input bound 3/2 and step bound 1 the optimum is (1,85/81). The first slew limit has multiplier 26999/12960 and the second gradient component is zero. The separate stationary calculation at wind force -40 N gives angle -40/981 rad and holding force +40 N. These hand results do not reproduce the archived closed-loop trajectory. Application of the rubric through the full C13 controller, fallback and exercises remains NOT VERIFIED. |
 
 | Review question | Source check | Independent review |
 | --- | --- | --- |
@@ -122,6 +122,18 @@ materials, and outcomes. They do not measure learning from this manuscript.
 | Is the figure meaningful in print? | Verify origin, axes or node labels, hashes and non-colour cues. | Inspect size, contrast, legend, page breaks and greyscale. |
 | Are the evidence claims scoped? | Identify analytic, schematic, archival, and measured items. | Check applicability and source version rather than assign a readability score. |
 
-The earlier [independent editorial pilot](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/133#issuecomment-7479061304)
-belongs to its frozen bytes. Independent evaluation of the new source and
-typeset pages is NOT VERIFIED.
+[Proof records and source pin](v12-completion-overview.md#anchor-evidence-at-a6b91e26)
+identify the mathematical facets above. At `626456e6f2127167b7db0e244ca22726bf40cd48`
+the [independent editorial pilot](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/133#issuecomment-7479061304)
+reported six rubric deltas and seven of ten selected example facets passing
+(recheck SHA-256 `10dce05cfa9d061a490541c4eea45c291587f5f4016d1d682162f798d2449b2a`).
+It did not rereview DAE, LBM or MPC. The later L5 reading established the presence
+of the guide. Independent before/after application to the I.8 and III.11
+chapters remains NOT VERIFIED.
+
+For the second sample, compare the [Waermestab/FNO pages 1-2](additional-pdf-transfer.md)
+with the current two-mode example at [`subsec:III_8_fno`](../../../../book/canonical/band3/ch30_neural_operators.tex), `b15b89d45825cb0fcddb4a26b03399ccfb9847a3f5a66c45c95d80cce54320ae`. Can the reader follow the change from analytic
+two-mode damping to a learned operator and identify the boundary assumption?
+The sample hash is recorded above. Its page intake is established. An
+independent before/after rubric judgment using this sample and review of the
+actual typeset pages remain NOT VERIFIED.
