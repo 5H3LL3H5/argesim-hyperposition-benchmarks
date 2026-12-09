@@ -59,5 +59,13 @@ jobs:
           python -m pip install ruff==0.15.21
           ruff check --no-fix .
       - name: Fast quality gate
+        id: fast_gate
         if: matrix.python-version == '3.13'
-        run: python scripts/run_quality_gates.py --gate fast
+        run: python scripts/run_quality_gates.py --gate fast --output-dir "$RUNNER_TEMP/quality-gates"
+      - name: Retain detached fast gate report
+        if: ${{ !cancelled() && (steps.fast_gate.outcome == 'success' || steps.fast_gate.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-gate
+          path: ${{ runner.temp }}/quality-gates/fast_report.json
+          if-no-files-found: error

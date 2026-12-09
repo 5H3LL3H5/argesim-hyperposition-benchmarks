@@ -174,9 +174,17 @@ jobs:
           BUILD
           python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir "$RUNNER_TEMP/studienbuch"
       - name: Run all unpacked 11-part labs under labs/
+        id: lab_gate
         run: |
           python labs/_shared/field_loader.py --verify
-          python scripts/run_quality_gates.py --gate laboratory
+          python scripts/run_quality_gates.py --gate laboratory --output-dir "$RUNNER_TEMP/quality-gates"
+      - name: Retain detached laboratory gate report
+        if: ${{ !cancelled() && (steps.lab_gate.outcome == 'success' || steps.lab_gate.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: laboratory-gate
+          path: ${{ runner.temp }}/quality-gates/laboratory_report.json
+          if-no-files-found: error
       - name: Assemble all published experiments and field data
         run: python scripts/build_studienbuch.py --expected-edition "$EXPECTED_BOOK_EDITION" --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip"
       - name: Run the shipped offline lab outside the repository
