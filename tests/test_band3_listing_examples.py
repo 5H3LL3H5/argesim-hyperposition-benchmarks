@@ -36,6 +36,31 @@ class BandIIIExamples(unittest.TestCase):
         _, _, velocities, count = cradle([0, 1, 2, 3], [1, 0, 0, 0], 0.5, 0.5, 1, 3)
         self.assertEqual((velocities, count), ([0.203125, 0.234375, 0.5625, 0.0], 3))
 
+    def test_c12_contacts_at_inclusive_horizon(self):
+        cradle = textbook_function(24, "simulate_c12_cradle")
+        x, v = [0, 2, 10, 12], [1, 0, 1, 0]
+        self.assertEqual(cradle(x, v, 0.5, 1, 1), (1, [1, 2, 11, 12], [0, 1, 0, 1], 2))
+        self.assertEqual(cradle(x, v, 0.5, 1, 1, max_events=1),
+                         (1, [1, 2, 11, 12], [0, 1, 1, 0], 1))
+
+    def test_c12_future_contact_does_not_round_onto_horizon(self):
+        cradle = textbook_function(24, "simulate_c12_cradle")
+        # At T=1 the first impact sets the middle sphere moving. Its next
+        # wait is positive, although adding it to 1.0 rounds back to 1.0.
+        right = math.nextafter(0.25, math.inf)
+        self.assertEqual(cradle([-1.25, 0, right], [1, 0, 0], 0.125, 1, 1),
+                         (1, [-0.25, 0, right], [0, 1, 0], 1))
+        # Subtracting the first contact time from T can round the remaining
+        # interval up to the next wait, even though that contact is past T.
+        ulp = math.ulp(1.0)
+        first = 1.5 * ulp
+        end = 1.0 + 3 * ulp
+        t, _, v, count = cradle([-0.25 - first, 0, 1.25 + 2 * ulp], [1, 0, 0], 0.125, 1, end)
+        self.assertEqual((t, v, count), (end, [0, 1, 0], 1))
+        # At T=0 this positive gap divided by the closing speed underflows.
+        self.assertEqual(cradle([0, 3e-300], [1e100, 0], 1e-300, 1, 0),
+                         (0, [0, 3e-300], [1e100, 0], 0))
+
     def test_minmod_concentration_unit_scaling(self):
         rhs = textbook_function(26, "tvd_advection_1d_rhs")
         initial = [1.11, 1.11, 1.10, 0.0, 0.0]

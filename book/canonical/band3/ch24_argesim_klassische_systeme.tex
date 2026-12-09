@@ -238,7 +238,7 @@ F\"ur jedes $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) besitzt $F(
 \section{Implementierung in Python}
 \label{sec:III_2_python}
 
-Das folgende Python-Skript zeigt eine paarweise ereignisgesteuerte Simulation der vier Kugeln f\"ur $e \in (0, 1]$. Es gibt Zeit, Positionen, Geschwindigkeiten und Sto{\ss}zahl zur\"uck. Bei $t < t_{\mathrm{end}}$ ist die Ereignisobergrenze erreicht; der zur\"uckgegebene Zustand liegt dann vor der angeforderten Endzeit.\nopagebreak
+Das folgende Python-Skript zeigt eine paarweise ereignisgesteuerte Simulation der vier Kugeln f\"ur $e \in (0, 1]$. Es gibt Zeit, Positionen, Geschwindigkeiten und Sto{\ss}zahl zur\"uck. Kontakte genau bei $t_{\mathrm{end}}$ werden in der Paarreihenfolge aus~\algref{alg:III_2_c12} abgearbeitet. Sobald \texttt{max\_events} erreicht ist, endet die Rechnung am letzten bearbeiteten Zustand. Selbst bei $t=t_{\mathrm{end}}$ kann dann noch ein gleichzeitiger Kontakt ausstehen.\nopagebreak
 
 \needspace{10\baselineskip}
 \begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
@@ -262,19 +262,22 @@ def simulate_c12_cradle(
     t = 0.0
     collisions = 0
 
-    while t < t_end and collisions < max_events:
+    while t <= t_end and collisions < max_events:
         best_dt = math.inf
         hit_idx = -1
         for i in range(n - 1):
             rel_v = v[i] - v[i + 1]
             if rel_v > 0.0:
                 gap = x[i + 1] - x[i] - 2.0 * radius
+                if t == t_end and gap > 0.0:
+                    continue
                 dt = max(0.0, gap / rel_v)
                 if dt < best_dt:
                     best_dt = dt
                     hit_idx = i
 
-        if hit_idx < 0 or t + best_dt > t_end:
+        # Test the signed overshoot before rounding the absolute event time.
+        if hit_idx < 0 or math.fsum((t, -t_end, best_dt)) > 0.0:
             rem = t_end - t
             x = [xi + vi * rem for xi, vi in zip(x, v)]
             t = t_end
