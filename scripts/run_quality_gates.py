@@ -322,7 +322,7 @@ def run_fast_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
         ),
         _run_step(
             "build_studienbuch_check",
-            [py, "scripts/build_studienbuch.py", "--check"],
+            [py, "scripts/build_studienbuch.py", "--check", "--expected-edition", "v12.0"],
         ),
         _run_step(
             "fast_core_unit_tests",

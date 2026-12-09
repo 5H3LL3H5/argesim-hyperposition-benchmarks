@@ -24,7 +24,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from book.build import build_books  # noqa: E402
-from labs._shared import field_loader  # noqa: E402
 from scripts import build_studienbuch_kompakt as compact  # noqa: E402
 from scripts import release_archive_guard  # noqa: E402
 
@@ -240,6 +239,8 @@ def _source_files(directory: Path, snapshot: _PackageSnapshot | None = None) -> 
 
 
 def verify_measurements() -> None:
+    from labs._shared import field_loader
+
     compact.verify_measurements()
     evidence = json.loads((DOCS / "evidence" / "cp2-operators.json").read_text(encoding="utf-8"))
     for name in ("rope", "cavity"):
@@ -354,16 +355,22 @@ def distribution_record(out: Path) -> dict[str, object]:
 
 def check(out: Path, *, expected_edition: str | None = None) -> None:
     _assert_release_policy(expected_edition)
+    record = release_archive_guard.decode((out / RECORD).read_bytes())
+    edition = expected_edition if expected_edition is not None else REVISION
+    if record.get("edition") != edition:
+        raise ValueError(
+            f"Publication manifest edition {record.get('edition')!r} differs from "
+            f"requested edition {edition!r}. Matching release artifacts are required."
+        )
     verify_measurements()
     if out.resolve() == DOCS.resolve():
         verify_legacy_lab()
-    record = json.loads((out / RECORD).read_text(encoding="utf-8"))
     if record != distribution_record(out):
         raise ValueError(
             "Textbook sources, PDFs or labs changed. Rebuild and commit the edition together."
         )
     release_archive_guard.verify_archive(
-        ROOT, out / LAB, expected_commit=_release_head(), edition=expected_edition or REVISION,
+        ROOT, out / LAB, expected_commit=_release_head(), edition=edition,
         manifest=out / RECORD, allow_ancestor=True,
     )
 
@@ -1118,6 +1125,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
+        "--check-source-edition",
+        action="store_true",
+        help="compare the requested candidate edition with the producer and its Git source",
+    )
+    mode.add_argument(
         "--check",
         action="store_true",
         help="verify the publication without typesetting tools",
@@ -1162,10 +1174,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.core_all and args.core_lab is None:
         parser.error("--core-all requires --core-lab")
+    if args.check_source_edition and not args.expected_edition:
+        parser.error("--check-source-edition requires --expected-edition")
     try:
         out = args.output_dir.resolve()
         if args.expected_edition is not None:
             _assert_release_policy(args.expected_edition)
+        if args.check_source_edition:
+            print(f"Candidate source edition verified: {args.expected_edition}")
+            return 0
         if args.full_lab:
             verify_measurements()
             full_lab(args.full_lab)

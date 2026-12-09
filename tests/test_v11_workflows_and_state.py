@@ -376,7 +376,8 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(report["discovery"]["frontmatter_count"], 3)
         self.assertEqual(report["discovery"]["appendix_count"], 12)
         self.assertTrue(report["exercise_alignment"]["aligned"])
-        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 142)
+        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 143)
+        self.assertEqual(report["exercise_alignment"]["covered_in_appE"], 143)
         self.assertTrue(report["citation_integrity"]["integrity_ok"])
 
         with tempfile.TemporaryDirectory(prefix="argesim-w01-") as tmp:

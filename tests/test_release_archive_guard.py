@@ -458,6 +458,19 @@ class ReleaseArchiveTests(unittest.TestCase):
             scope['check'](self.f.base, expected_edition='v12')
         scope['verify_measurements'].assert_not_called()
 
+    def test_candidate_check_requires_an_independent_edition_without_artifacts(self):
+        scope = load_producer(BASE / PRODUCER, self.f)
+        candidate = ['--check-source-edition', '--output-dir', str(self.f.base)]
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as missing:
+            scope['main'](candidate)
+        self.assertEqual(missing.exception.code, 2)
+        with self.assertRaisesRegex(SystemExit, 'differs from producer'):
+            scope['main'](candidate + ['--expected-edition', 'v11.1'])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(scope['main'](candidate + ['--expected-edition', 'v12']), 0)
+        scope['verify_measurements'].assert_not_called()
+        scope['build_books'].build_books.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

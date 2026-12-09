@@ -3,16 +3,25 @@
 import csv
 import math
 import re
+import subprocess
+import unittest
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
-import pytest
 from scipy.sparse.linalg import minres
 
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "docs/quality/didactic_excellence/v12/source-transfer-matrix.csv"
+# Snapshot in which the current ledger's path:line#label bindings were regenerated.
+BINDING_REVISION = "33dec59b147162faae240705f187e0b38cfecdba"
+
+
+def _active_label_counts(source):
+    # A percent starts a comment after an even number of backslashes, including zero.
+    uncommented = re.sub(r"(?<!\\)((?:\\\\)*)%[^\n]*", r"\1", source)
+    return Counter(re.findall(r"\\label\{([^}]+)\}", uncommented))
 
 
 def test_source_matrix_keeps_physical_addresses_and_resolves_current_book_targets():
@@ -36,13 +45,35 @@ def test_source_matrix_keeps_physical_addresses_and_resolves_current_book_target
     assert sum(" + innerer BELEGE.sha256-Eintrag" in row["integrity_scope"] for row in zip_rows) == 11
 
     addresses = {address for row in rows.values() for address in row["binding_at_integration"].split(" | ")}
-    book_lines = {}
+    historical_lines = {}
+    current_labels = {}
     for address in sorted(addresses):
         location, label = address.split("#", 1)
         path, line = location.rsplit(":", 1)
-        if path not in book_lines:
-            book_lines[path] = (ROOT / path).read_text(encoding="ascii").splitlines()
-        assert rf"\label{{{label}}}" in book_lines[path][int(line) - 1], address
+        if path not in historical_lines:
+            historical_lines[path] = subprocess.check_output(
+                ["git", "--no-replace-objects", "show", f"{BINDING_REVISION}:{path}"],
+                cwd=ROOT, encoding="ascii",
+            ).splitlines()
+            current_labels[path] = _active_label_counts((ROOT / path).read_text(encoding="ascii"))
+        assert 1 <= int(line) <= len(historical_lines[path]), address
+        assert rf"\label{{{label}}}" in historical_lines[path][int(line) - 1], address
+        assert current_labels[path][label] == 1, address
+
+
+def test_commented_out_moved_label_is_no_longer_a_target():
+    label = "subsec:III_5_dfg_wandnetz"
+    declaration = rf"\label{{{label}}}"
+    for prefix in ("%", r"50\% Text %", r"Zeilenende\\%"):
+        source = "\\subsection{Wandnetz}\n\n" + prefix + declaration
+        assert _active_label_counts(source)[label] == 0
+
+
+def test_moved_active_label_still_resolves_after_an_escaped_percent():
+    label = "subsec:III_5_dfg_wandnetz"
+    declaration = rf"\label{{{label}}}"
+    source = "% " + declaration + "\n" + r"Anteil: 50\% " + declaration
+    assert _active_label_counts(source)[label] == 1
 
 
 def test_open_source_rows_separate_teaching_reproduction_and_rights():
@@ -122,8 +153,8 @@ def test_same_probe_difference_opposite_pressure_lift():
         probes = amplitude * (np.cos([np.pi, 0]) + sign * np.sin([np.pi, 0]))
         pressure = amplitude * (np.cos(angles) + sign * np.sin(angles))
         lift = -radius * width * np.dot(pressure, np.sin(angles))
-        assert probes[0] - probes[1] == pytest.approx(-2 * amplitude)
-        assert lift == pytest.approx(-sign * np.pi * radius * amplitude)
+        np.testing.assert_allclose(probes[0] - probes[1], -2 * amplitude)
+        np.testing.assert_allclose(lift, -sign * np.pi * radius * amplitude)
 
 
 def test_spatially_varying_field_mixture_changes_flux_and_divergence():
@@ -157,9 +188,9 @@ def test_small_residual_can_leave_an_order_one_coefficient_error():
     rhs = matrix @ expected
     residual = rhs - matrix @ computed
     dual = np.linalg.solve(matrix.T, [0, 1])
-    assert np.linalg.norm(residual) / np.linalg.norm(rhs) == pytest.approx(1e-8)
+    np.testing.assert_allclose(np.linalg.norm(residual) / np.linalg.norm(rhs), 1e-8)
     assert np.linalg.norm(expected - computed, ord=np.inf) == 1
-    assert dual @ residual == pytest.approx(1)
+    np.testing.assert_allclose(dual @ residual, 1)
 
 
 
@@ -180,7 +211,7 @@ def test_minres_sign_change_includes_nonzero_continuity_rhs():
 
     unchecked, info = minres(symmetric, rhs, M=np.linalg.inv(preconditioner), rtol=1e-12)
     assert info == 0
-    assert (original @ unchecked)[-1] == pytest.approx(-rhs[-1])
+    np.testing.assert_allclose((original @ unchecked)[-1], -rhs[-1])
 
 
 def test_constant_pressure_shift_preserves_probes_but_breaks_zero_outlet_traction():
@@ -207,9 +238,9 @@ def test_same_edge_states_can_yield_different_shear_quadrature():
 
     g1_pressure, g1_shear = forces(1)
     g4_pressure, g4_shear = forces(4)
-    assert g1_pressure == pytest.approx(g4_pressure)
+    np.testing.assert_allclose(g1_pressure, g4_pressure)
     assert g1_shear == 0
-    assert g4_shear == pytest.approx(2 / 3)
+    np.testing.assert_allclose(g4_shear, 2 / 3)
 
 
 def test_mirror_traction_and_reference_status_are_separate():
@@ -221,9 +252,9 @@ def test_mirror_traction_and_reference_status_are_separate():
 
     original, mirrored, reference = 0.098826, -0.098826, -0.009407
     assert (original + mirrored) / 2 == 0
-    assert (original - mirrored) / 2 == pytest.approx(0.098826)
+    np.testing.assert_allclose((original - mirrored) / 2, 0.098826)
     assert 1.3e-13 < 5e-8
-    assert abs(original - reference) == pytest.approx(0.108233)
+    np.testing.assert_allclose(abs(original - reference), 0.108233)
     assert original * reference < 0
 
 
@@ -247,3 +278,11 @@ def test_original_schematics_are_drawn_and_referenced_in_their_chapters():
         [drawing] = re.findall(r"\\begin\{picture\}(.*?)\\end\{picture\}", figure, re.S)
         assert r"\caption{" in figure
         assert all(role in drawing for role in drawing_roles)
+
+
+def load_tests(loader, tests, pattern):
+    """Include the source-transfer controls in the reference-suite unittest runner."""
+    for name, function in sorted(globals().items()):
+        if name.startswith("test_") and callable(function):
+            tests.addTest(unittest.FunctionTestCase(function))
+    return tests
