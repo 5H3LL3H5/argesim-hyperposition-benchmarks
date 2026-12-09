@@ -73,6 +73,8 @@ CORE_LABS = (
     "revisionspruefung",
 )
 RUNTIME_PACKAGES = ("argesim_benchmarks", "nsa_devs")
+C18_TRACES = "argesim_benchmarks/data/c18_figure_traces.csv"
+C18_NOTICE = "docs/C18_FIGURE_RECONSTRUCTION.md"
 RUNTIME_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
 
 Entries = dict[str, tuple[bytes | Path, int]]
@@ -161,6 +163,7 @@ def canonical_source_files() -> list[Path]:
                         if part_path.is_file():
                             files.append(part_path)
     for extra in (
+        ROOT / C18_NOTICE,
         DOCS / "evidence" / "cp2-operators.json",
         EDITION / "kapitel" / "16.md",
         EDITION / MANUSCRIPT,
@@ -489,7 +492,11 @@ def _collect_solver_copies(
     for pkg_name in RUNTIME_PACKAGES:
         for path in _source_files(ROOT / pkg_name, snapshot):
             rel = path.relative_to(ROOT)
-            if include_package:
+            is_c18_trace = rel.as_posix() == C18_TRACES
+            if is_c18_trace:
+                _add_unique(entries, C18_NOTICE, ROOT / C18_NOTICE)
+            # The notice links back to the canonical CSV even in Laborquellen.
+            if include_package or is_c18_trace:
                 _add_unique(entries, rel.as_posix(), path)
             if path.suffix not in RUNTIME_SUFFIXES or rel.parts[:2] == (
                 "argesim_benchmarks", "experiments"

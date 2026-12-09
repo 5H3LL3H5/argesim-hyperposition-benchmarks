@@ -393,6 +393,11 @@ class ReleaseArchiveTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue())['status'], 'FAIL')
 
     def test_actual_producer_builds_all_variants_without_pdf(self):
+        csv_path = 'argesim_benchmarks/data/c18_figure_traces.csv'
+        notice = 'docs/C18_FIGURE_RECONSTRUCTION.md'
+        for path in (csv_path, notice):
+            self.f.put(path, (BASE / path).read_bytes())
+        self.f.commit()
         scope = load_producer(BASE / PRODUCER, self.f)
         for variant, complete in (('core', False), ('core', True), ('full', False)):
             with self.subTest(variant=variant, core_all=complete):
@@ -402,6 +407,17 @@ class ReleaseArchiveTests(unittest.TestCase):
                                               edition='v12', variant=variant, core_all=complete,
                                               require_edition_metadata=True)
                 self.assertEqual(result['minis'], 18)
+                with zipfile.ZipFile(target) as package:
+                    self.assertEqual(package.read(csv_path), self.f.files[csv_path])
+                    self.assertEqual(package.read(notice), self.f.files[notice])
+                    copies = [name for name in package.namelist()
+                              if Path(name).name == Path(notice).name]
+                    self.assertEqual(copies, [notice])
+        # Laborquellen includes solver copies outside the root package tree.
+        entries = {}
+        scope['_collect_solver_copies'](entries, include_package=False)
+        for path in (csv_path, notice):
+            self.assertEqual(entries[path][0], self.f.root / path)
         scope['build_books'].build_books.assert_not_called()
 
     def test_producer_ignores_git_environment_overrides(self):

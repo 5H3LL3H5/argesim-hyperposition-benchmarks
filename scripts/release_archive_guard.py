@@ -217,6 +217,10 @@ def compatibility(root: Path, items: dict[str, str], raw: dict[str, str],
     def paths(prefix: str):
         return (p for p in sorted(items) if p.startswith(prefix) and visible(p))
 
+    if 'argesim_benchmarks/data/c18_figure_traces.csv' in raw:
+        notice = 'docs/C18_FIGURE_RECONSTRUCTION.md'
+        assign(notice, notice)
+
     core = 'labs/core_bachelor/'
     direct = {
         'pruefen.py': core + 'experiments/pruefen.py',
