@@ -1052,6 +1052,29 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(impact["directly_impacted_chapters"], sorted(chapters))
         self.assertEqual(impact["impacted_appendices"], [appendix])
 
+    def test_w09_routes_inline_tex_parents_to_their_w05_figure_ids(self) -> None:
+        cases = {
+            "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex": {"fig_I_7_cn_steigungen"},
+            "book/canonical/band1/ch10_pde_mol_auswahl.tex": {"fig_I_10_feldoperationen"},
+            "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex": {
+                "fig_III_5_dfg_sonden", "fig_III_5_dfg_druckzellen", "fig_III_5_dfg_spiegel",
+            },
+        }
+        inline_ids = set.union(*cases.values())
+        csv_ids = {row["figure_id"] for row in w09_main_delta_review._load_figure_registry(ROOT)}
+        self.assertTrue(csv_ids.isdisjoint(inline_ids))
+        for path, expected in {**cases, "book/figures/style.py": csv_ids}.items():
+            with self.subTest(path=path):
+                delta = [{"status": "M", "path": path}]
+                with mock.patch.object(common, "git_diff_name_status", return_value=delta):
+                    report = w09_main_delta_review.analyze_delta_impact(
+                        root=ROOT, base_sha="a" * 40, head_sha="b" * 40,
+                    )
+                impacted = set(report["impact"]["impacted_figures"])
+                self.assertEqual(impacted & inline_ids, expected & inline_ids)
+                self.assertLessEqual(expected, impacted)
+                self.assertIn("W05", report["applicable_workflows"])
+
     def test_w09_routes_mini_changes_without_standard_lab_alias(self) -> None:
         mini = "labs/_mini_experiments/ME01/run.py"
         std = "labs/lab_fixture/README.md"

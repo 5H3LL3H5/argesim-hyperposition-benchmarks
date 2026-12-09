@@ -2115,13 +2115,13 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_06a_gil_vs_smt_multiprocessing_v11", 960, 660)
     dc.add_header(
         "Parallelisierung: GIL vs. Prozess-Pool & SMT (Kap. III.6)",
-        "Python-Thread-Serialisierung, separate Interpreter, OpenMP-Kerne & Cache-S\u00e4ttigung",
+        "Python-Threads, separate Interpreter und gemeinsam genutzte Ressourcen",
         badge="III.6 | KONKURRENZ",
         badge_role="blue",
     )
 
     # Lane A: ThreadPool (GIL) vs ProcessPool (multiprocessing)
-    dc.add_lane(24, 82, 912, 168, "A: Python ThreadPool (1 GIL-Mutex) vs. ProcessPool (eigene Interpreter)", role="orange")
+    dc.add_lane(24, 82, 912, 168, "A: Python-Threads und Prozesse (Schema und archivierte Laufzeitvergleiche)", role="orange")
 
     # Left sub-block: GIL serialization
     dc.add_box(
@@ -2132,7 +2132,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         "GIL",
         ("1 Mutex", "im Prozess", "blockiert"),
         role="orange",
-        badge="ENGPASS",
+        badge="SCHEMA",
         title_size=16.5,
         body_size=16.0,
     )
@@ -2149,7 +2149,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         dc.add_rect(sx, sy, sw, 26, fill=scol, stroke=PALETTE["ink"], lw=1.0, rx=4.0, alpha=0.94, z=3)
         dc.add_text(sx + sw / 2.0, sy + 13, slbl, size=16.0, bold=True, color=tcol, check_overlap=False)
     dc.add_text(305, 204, "CP1-B p=2: S2 = 0,0603 (3,01 %)", size=16.0, bold=True, color="orange", box_bounds=(152, 126, 306, 108))
-    dc.add_text(305, 223, "Karp-Flatt f_e = 32,18 (Blockade)", size=16.0, color="ink", box_bounds=(152, 126, 306, 108))
+    dc.add_text(305, 223, "f_e = 32,18: langsamer als seriell", size=16.0, color="ink", box_bounds=(152, 126, 306, 108))
 
     # Right sub-block: ProcessPool
     dc.add_box(
@@ -2157,8 +2157,8 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         126,
         214,
         108,
-        "Prozess 0 (Kern 0)",
-        ("eigener GIL + Heap", "IPC nur an Grenzen"),
+        "Python-Prozesspool",
+        ("CP2/C1: 64 IVPs", "unabh. Oszillatoren"),
         role="green",
         badge="MP-POOL",
         title_size=16.0,
@@ -2168,8 +2168,8 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         126,
         214,
         108,
-        "Prozess 1 (Kern 1)",
-        ("CP2 p=2: S2 = 1,188", "E = 59,4 %, f_e = 0,684"),
+        "Strong Scaling",
+        ("2 Prozesse: S2 = 1,188", "4 Prozesse: S4 = 1,246"),
         role="green",
         badge="MP-POOL",
         title_size=16.0,
@@ -2195,7 +2195,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         304,
         128,
         "Shared L3 & RAM-Bus",
-        ("2 phys. / 4 log. SMT-CPUs", "CP2 p=4: S4 = 1,246 (E=31,2 %)", "EPYC: 2,542 -> 0,633 bei Last!"),
+        ("2 phys. / 4 log. CPUs im Schema", "EPYC: 2,542 -> 0,633 bei Last!"),
         role="purple",
         dashed=True,
         badge="BANDWIDTH",
@@ -2219,7 +2219,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
     )
 
     for x, role, lbl, dashed in (
-        (36, "orange", "GIL-Engpass / SMT-Last", False),
+        (36, "orange", "GIL / SMT (Schema)", False),
         (274, "green", "Skalierte Prozesse / Regel", False),
         (542, "blue", "Physische Kerne", False),
         (730, "purple", "Shared L3 / RAM-Bus", True),
