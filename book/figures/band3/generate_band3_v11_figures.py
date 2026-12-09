@@ -1292,8 +1292,8 @@ def build_codano_arch() -> DiagramCanvas:
         "CoDA-NO vs. DPOT (nicht \u00e4quivalent)",
         (
             "CoDA-NO (Rahman 2024): Codomain-Variablen-Attn.",
-            "DPOT (Hao ICML 2024): raum-zeitl. Fourier-Attn.",
-            "f\u00fcr Denoising-Pretraining (separates Lit.-Schema)",
+            "DPOT (Hao 2024): erst zeitliche Aggregation,",
+            "dann r\u00e4umlicher Fourier-Mixer (Literaturschema).",
         ),
         role="slate",
         dashed=True,
@@ -1375,15 +1375,15 @@ def build_dpot_lit() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_NO_DPOT_lit_v11", 960, 480)
     dc.add_header(
         "Externe Literatur: DPOT (Hao et al., ICML 2024)",
-        "Autoregressives Denoising-Pretraining mit Fourier-Attention -- KEIN lokaler Benchmark",
+        "Eigenes Schema nach Abb. 2 und Abschn. 3 der Prim\u00e4rquelle",
         badge="EXTERNE LITERATUR",
         badge_role="slate",
     )
-    dc.add_lane(24, 84, 912, 232, "Schematischer Ablauf (keine lokale Implementierung in operators.py)", role="slate", dashed=True)
-    dc.add_box(40, 140, 206, 102, "Verrauschter Kontext", ("Patch-Embed + Rauschen", "Maskierung [t\u2212K..t]"), role="blue", dashed=True, badge="PRETRAIN")
-    dc.add_box(278, 140, 212, 102, "Fourier-Attention", ("Transformer + FFT-Mix", "raum-zeitliche Token"), role="orange", dashed=True, badge="LIT")
-    dc.add_box(522, 140, 188, 102, "Entrauschter Stand", ("Rekonstruktion u_(t+1)", "Denoising-Ziel"), role="green", dashed=True)
-    dc.add_box(742, 140, 178, 102, "Fine-Tuning Rollout", ("Ziel-PDE-Anpassung", "autoregressiv"), role="purple", dashed=True, badge="DOWNSTR.")
+    dc.add_lane(24, 84, 912, 232, "Vorhersage eines Zeitschritts aus mehreren Eingabefeldern", role="slate", dashed=True)
+    dc.add_box(40, 140, 206, 102, "Einbettung", ("Patches je Zeitstand", "mit Positionscode"), role="blue", dashed=True)
+    dc.add_box(278, 140, 212, 102, "Zeitliche Aggregation", ("Zeitmerkmale je Ort", "zusammenfassen"), role="orange", dashed=True)
+    dc.add_box(522, 140, 188, 102, "Fourier-Bl\u00f6cke", ("r\u00e4umlicher Mixer", "FFN f\u00fcr die Kan\u00e4le"), role="green", dashed=True)
+    dc.add_box(742, 140, 178, 102, "Ausgabeprojektion", ("Feld zum n\u00e4chsten", "Zeitschritt"), role="purple", dashed=True)
     dc.add_arrow(246, 191, 278, 191, role="slate", dashed=True)
     dc.add_arrow(490, 191, 522, 191, role="slate", dashed=True)
     dc.add_arrow(710, 191, 742, 191, role="slate", dashed=True)
@@ -1393,10 +1393,10 @@ def build_dpot_lit() -> DiagramCanvas:
         332,
         912,
         82,
-        "Abgrenzung zu lokalen Benchmark-Familien",
+        "Training der Gewichte",
         (
-            "DPOT ist ein externes Foundation-Model-Pretraining-Konzept (ICML 2024) und unterscheidet sich von CoDA-NO",
-            "(Codomain-Variablen-Attention) in Aufmerksamkeit-Achse, Pretraining-Ziel und fehlender M4-Messung.",
+            "Denoising-Vortraining: verrauschte Eingabefelder, unverrauschtes Folgefeld als Ziel.",
+            "Fine-Tuning: Gewichte mit Daten der Zielaufgabe anpassen.",
         ),
         role="amber",
         dashed=True,
@@ -1461,7 +1461,7 @@ def build_band3_lesewege() -> DiagramCanvas:
         # Row 0: Path 1 Benchmark & Referenzstudien (blue)
         ("III.1 Methodik", ("Evidenz, S <= 1", "Pareto, Dolan-More", "Voraus.: I.3, II.1"), "blue"),
         ("III.2 Klassik C01-21", ("Steifheit, C07-DAE", "C12 Sto\u00df, C21-Falte", "Voraus.: I.7-I.9"), "blue"),
-        ("III.3 DES & Hybrid", ("HyperTime, C02/C10", "C09 ZOH < 21,97 s", "Voraus.: II.5, II.6"), "blue"),
+        ("III.3 DES & Hybrid", ("C02-Fluss, C10-Vorrang", "C09 ZOH < 21,97 s", "Voraus.: II.5, II.6"), "blue"),
         ("III.4 C19R Aquifer", ("Green, Peclet, TVD", "Peaceman, Centers", "Voraus.: I.10, II.11"), "blue"),
         # Row 1: Simulation, HPC & Identifikation (green / orange)
         ("III.5 CP2 Kavit\u00e4t", ("D2Q9 vs Vorticity", "Hankel-Blending 5x", "Voraus.: II.7, II.11"), "green"),
@@ -1703,9 +1703,8 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         badge_role="orange",
     )
     # Top-left: Superdense microsteps (t, m) at t = 7 (Bsp. III.3.2)
-    dc.add_lane(24, 84, 468, 256, "Superdense-Takte t=7 (m logisch, keine Dauer)", role="blue")
-    # Vertical timeline lanes for P0, P1, P2
-    for row_i, (pname, py) in enumerate((("P0", 148), ("P1", 206), ("P2", 264))):
+    dc.add_lane(24, 84, 468, 256, "C10-Lehrmodell bei t=7 (m ohne Dauer)", role="blue")
+    for pname, py in (("S2", 148), ("P1", 206), ("P2", 264)):
         dc.add_text(44, py, pname, size=16.0, bold=True, color="navy", ha="left")
         dc.lines.append(LineItem([(76, py), (474, py)], color=PALETTE["grid"], lw=1.4, z=1))
 
@@ -1714,11 +1713,13 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         dc.lines.append(LineItem([(kx, 118), (kx, 294)], color=PALETTE["slate"], lw=1.2, dotted=True, z=1))
         dc.add_text(kx, 314, klbl, size=16.0, bold=True, color="slate")
 
-    dc.add_box(82, 128, 94, 40, "S0,S1 frei", (), role="green", title_size=16.0)
-    dc.add_box(202, 186, 124, 40, "S1 ok; req S2", (), role="amber", title_size=16.0)
-    dc.add_box(202, 244, 124, 40, "req S2 (links)", (), role="blue", title_size=16.0)
+    dc.add_box(82, 128, 94, 40, "frei", (), role="green", title_size=16.0)
+    dc.add_box(82, 186, 94, 40, "h\u00e4lt S1", (), role="amber", title_size=16.0)
+    dc.add_box(202, 128, 124, 40, "an P2", (), role="green", title_size=16.0)
+    dc.add_box(202, 186, 124, 40, "S2 rechts?", (), role="amber", title_size=16.0)
+    dc.add_box(202, 244, 124, 40, "S2 links?", (), role="blue", title_size=16.0)
     dc.add_box(340, 186, 134, 40, "P1 wartet", (), role="orange", dashed=True, title_size=16.0)
-    dc.add_box(340, 244, 134, 40, "P2 erh\u00e4lt S2!", (), role="green", title_size=16.0)
+    dc.add_box(340, 244, 134, 40, "S3 rechts?", (), role="blue", title_size=16.0)
 
     # Top-right: Resource wait-for graph (C04 / C10)
     dc.add_lane(508, 84, 428, 256, "Wartegraph (P_i \u2192 S_j): Zyklus = Deadlock", role="orange")

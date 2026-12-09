@@ -214,15 +214,15 @@ Gegeben: $A_t = 0{,}020\,\text{m}^2$, $c = 5{,}0 \cdot 10^{-4}\,\text{m}^{5/2}/\
 \end{enumerate}
 
 \phantomsection\label{sol:III_3_2}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_2} (HyperTime-Konflikt bei C10 und C22)}
-Alle vier Ereignisse teilen dieselbe physikalische Uhr $t = 5{,}0$, m\"ussen jedoch kausal streng geordnet werden:
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_2} (Ereignisordnung beim Spurwechsel im Lehrmodell)}
+F\"ur die Warteschlangenregel gilt bei $t=5{,}0$ die Ausf\"uhrungsfolge $B,A,D,C$. Eine Darstellung mit Mikroschritten ist:
 \begin{itemize}
-  \item $B$ (Abfertigungsende): $(5{,}0,\; m=0,\; \text{prio}=0)$ -- macht zuerst den Bedienplatz frei und verringert die eigene Warteschlange.
-  \item $A$ (neue Ankunft): $(5{,}0,\; m=0,\; \text{prio}=1)$ oder $(5{,}0,\; m=1,\; \text{prio}=0)$ -- wird erst nach erfolgter Abfertigung in die aktuelle Schlangenl\"ange aufgenommen (oder falls $B$ vor $A$ priorisiert wird, verhindert dies ein falsches Warten von $A$).
+  \item $B$ (Abfertigungsende): $(5{,}0,\; m=0,\; \text{prio}=0)$ -- gibt zuerst den Bedienplatz frei.
+  \item $A$ (Ankunft): $(5{,}0,\; m=0,\; \text{prio}=1)$ -- ordnet den neuen Kunden nach der Freigabe zu.
   \item $D$ (Neuberechnung der L\"angen): $(5{,}0,\; m=1,\; \text{prio}=1)$ -- liest den vollst\"andig aktualisierten Zustand nach $B$ und $A$.
   \item $C$ (Jockeying-Test, ausgel\"ost durch $B$): $(5{,}0,\; m=2,\; \text{prio}=0)$ -- pr\"uft auf konsistenten L\"angen, ob ein Spurwechsel zul\"assig ist.
 \end{itemize}
-Ohne Mikroindex $m$ k\"onnte $C$ vor $A$ oder $D$ laufen und einen Kunden auf eine scheinbar k\"urzere Schlange umsetzen, die durch $A$ im selben Zeitpunkt schon gleich lang geworden ist.
+L\"auft $C$ vor $D$, kann der Test veraltete L\"angen vergleichen und einen Spurwechsel ausl\"osen, obwohl die Schlangen inzwischen gleich lang sind. Auch eine feste Folge von vier Aktionen bei demselben $t$ liefert das Ergebnis, wenn jede Aktion die vorherigen Zustands\"anderungen sieht.
 
 \phantomsection\label{sol:III_3_3}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_3} (Massen- und Transitbilanz in C14/C20)}

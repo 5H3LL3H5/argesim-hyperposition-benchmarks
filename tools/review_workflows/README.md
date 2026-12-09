@@ -28,6 +28,31 @@ the blocked operation and the specific missing input, evidence, or decision.
 
 For v12, apply the [Harness rules](../../docs/quality/didactic_excellence/v12/harness.md) before authoring, reviewing or publishing.
 
+### Reviewer impact check
+
+Before passing a fix for a confirmed transferable claim about model or
+algorithm semantics, source or rights, quantities or units, guarantees, or a
+shared or generated figure, name the broken assumption, the observable or
+invariant that exposed it, and its source anchor. Local typos and page breaks
+are outside this procedure.
+
+Start with existing W09 path impact. Use one Git or `rg` search for the exact
+IDs or labels and their reverse references, one to three semantic aliases
+from the source or code, and the contrast term that exposed the mismatch.
+Inspect current direct consumers, including the chapter, worked example,
+exercise and solution, figure source and caption, appendices, reference
+implementation and tests where relevant. Follow one further hop only for a
+new concrete alias or anchor, then stop.
+
+In the review receipt, bind the exact revision and record the scope and
+exclusions. Classify each relevant consumer as **matching defect**, **already
+right**, **historical or separately scoped**, or **unverified**. Fix only
+matching defects. A contradicting current consumer or missing decisive
+evidence blocks the affected PASS. Report unverified coverage explicitly
+and limit any partial PASS to the proven scope. A green W09 or an empty
+search cannot establish semantic correctness. The independent reviewer
+makes that judgment on the bounded delta without a whole-book rebuild.
+
 ## Modules
 
 Pure 7-bit ASCII, zero-extra-dependency (Python `>=3.10`, optional PyYAML `6.0.3`

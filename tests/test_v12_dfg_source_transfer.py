@@ -1,6 +1,8 @@
 """Offline controls for the v12 source transfer's independent teaching examples."""
 
 import csv
+import hashlib
+import json
 import math
 import re
 import tempfile
@@ -283,14 +285,22 @@ def test_original_schematics_are_drawn_and_referenced_in_their_chapters():
         "fig:III_5_dfg_druckzellen": ("ch27", ("Zelle 1", "Zelle 2", "Zelle 3", "Druckspuren")),
         "fig:III_5_dfg_spiegel": ("ch27", ("y_o", "H/2", "y_m")),
     }
+    registry = ROOT / "docs/quality/didactic_excellence/figure_audit/figure_registry_v11.json"
+    inline = {row["book_location"]: row for row in json.loads(registry.read_bytes())["figures"]
+              if row.get("source_kind") == "inline_tex"}
     for label, (chapter, drawing_roles) in figures.items():
         path = next((ROOT / "book/canonical").glob(f"band*/{chapter}_*.tex"))
-        source = path.read_text(encoding="ascii")
+        row = inline[label]
+        assert ROOT / row["source_code"] == path
+        register, anchor = row["data_provenance"].split("#")
+        assert anchor == "new-drawings" and label in (ROOT / register).read_text(encoding="ascii")
+        source = path.read_bytes().decode("ascii")
         assert rf"\abbref{{{label}}}" in source
         [figure] = [
-            body for body in re.findall(r"\\begin\{figure\}(.*?)\\end\{figure\}", source, re.S)
+            body for body in re.findall(r"\\begin\{figure\}.*?\\end\{figure\}", source, re.S)
             if rf"\label{{{label}}}" in body
         ]
+        assert hashlib.sha256(figure.encode("ascii")).hexdigest() == row["source_sha256"]
         [drawing] = re.findall(r"\\begin\{picture\}(.*?)\\end\{picture\}", figure, re.S)
         assert r"\caption{" in figure
         assert all(role in drawing for role in drawing_roles)

@@ -974,7 +974,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
         didactic_purpose="Visualize Parallel-DEVS bag collection and confluent dispatch and restore atlas_essverlauf.svg.",
         data_provenance="Chapter II.6 atomic/coupled DEVS definitions eq:II_6_atomic_devs..eq:II_6_hyper_order",
         related_equation="eq:II_6_atomic_devs; eq:II_6_coupled_devs; eq:II_6_hypertime",
-        related_example="ch16 DEVS coupled bag & C04/C10 trace",
+        related_example="ch16 DEVS coupled bag and C04 pair-grant teaching example",
         book_location="Band II, Kap. II.6 (ch16_des_devs_kopplung.tex)",
         finding_ids=("M8-B2A-008", "M8-B2A-009"),
         legacy_svg_paths=("docs/lehrbuch/gesamtausgabe/abbildungen/atlas_essverlauf.svg",),

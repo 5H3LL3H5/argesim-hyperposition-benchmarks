@@ -133,7 +133,7 @@ Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH-
 \section[Geometrische Intuition: Superdense-Zeit und Abtastung]{Geometrische Intuition: Superdense-Zeit, Konfliktgraphen und Abtaststabilit\"at}
 \label{sec:III_3_intuition}
 
-\abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Im C10-Zeitbild erzeugt die Zusage von $S_1$ bei $(7,1)$ die Rechtsanforderung von $P_1$ f\"ur $(7,2)$. Die gezeichnete Linksanforderung von $P_2$ bei $(7,1)$ liegt also fr\"uher. Der Wartegraph zeigt, wie ein Zyklus entstehen kann, wenn jeder Philosoph sein linkes St\"abchen h\"alt. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
+\abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Im Zeitbild zu \bspref{bsp:III_3_c10} h\"alt $P_1$ bereits $S_1$. Bei $(7,1)$ fordern beide $S_2$ an. $P_2$ erh\"alt es mit dem Linksgriff und fordert bei $(7,2)$ rechts $S_3$ an. Der Wartegraph zeigt, wie ein Zyklus entstehen kann, wenn jeder Philosoph sein linkes St\"abchen h\"alt. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
 
 \begin{figure}[!htb]
   \centering
@@ -267,7 +267,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
     C06 & Stoch.~DES & 21~Kennzahlen, 100~Replikationen & Konfidenzbandbreite / Triage \\
     C08 & Superdense DES & \emph{eastmax}/\emph{westmax}, 5~Pl\"ane & \texttt{HyperTime}-Reihenfolge \\
     C09 & Hybrid (ODE + Fuzzy) & 46/57 pass; Euler-Delta $<0{,}084\,\text{mm}$ & $T_{\text{ab}} < 21{,}97\,\text{s}$; Langzeitdrift \\
-    C10 & Konflikte & Konfliktspur, $t_{\text{DL}}$ & Rechter Nachbar vor linkem \\
+    C10 & Konflikte & Konfliktspur, $t_{\text{DL}}$ & Linksgriff bei Konkurrenz um freien Stab \\
     C14 & Lieferkette & $4 \times 4 \times 12$-Netzwerk, Tag 27/30 & Transit-Bestands-Erhaltung \\
     C16 & Agentenbasiert & 3\,000 G\"aste, 30 Rest., 50~Reps & R\"auml.~Dichte $\sum d^{-k}$ \\
     C20 & Produktion & 360~L\"aufe, 3~Auftragsb\"ucher & Nacharbeits-Bilanz in \texttt{HyperTime} \\
@@ -290,7 +290,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
 \end{fehlerquelle}
 
 \begin{merksatz}[Leitregel f\"ur hybride und ereignisdiskrete Studien]
-Trenne Ereigniskausalit\"at strikt durch \texttt{HyperTime} $(t, m)$ mit expliziter Priorit\"atsregel, pr\"ufe kontinuierliche Strecken durch exakte Arbeitspunkt-Linearisierung auf ihre Abtastschranke und protokolliere bei stochastischen Systemen stets Stichprobenumfang und Streuung neben dem Mittelwert.
+Lege bei gleichem $t$ fest, welche Zustands\"anderungen jede Folgeaktion sehen muss (etwa mit Mikroindex $m$ und expliziter Priorit\"at), pr\"ufe kontinuierliche Strecken durch exakte Arbeitspunkt-Linearisierung auf ihre Abtastschranke und protokolliere bei stochastischen Systemen stets Stichprobenumfang und Streuung neben dem Mittelwert.
 \end{merksatz}
 
 % ----------------------------------------------------------------------------
@@ -313,9 +313,9 @@ Ein Tank besitze Querschnittsfl\"ache $A_t = 0{,}020\,\text{m}^2$, Ausflusskonst
 \end{aufgabe}
 
 \par\noindent\begin{minipage}{\linewidth}
-\begin{aufgabe}[Transfer]{HyperTime-Konflikt bei C10 und C22}
+\begin{aufgabe}[Transfer]{Ereignisordnung beim Spurwechsel im Lehrmodell}
 \label{ex:III_3_2}
-Gegeben sind vier Ereignisse an einem gemeinsamen Bedienplatz: Ankunft~$A$ bei $t = 5{,}0$, Abfertigungsende~$B$ bei $t = 5{,}0$, Spurwechsel (\emph{jockeying})~$C$ ausgel\"ost durch~$B$, sowie Neuberechnung der Warteschlangenl\"ange~$D$ vor einem weiteren \emph{jockeying}-Test. Ordnen Sie allen vier Ereignissen eindeutige Tupel $(t, m, \text{prio})$ zu und begr\"unden Sie, warum ohne Mikrozeit~$m$ eine falsche Spurwahl entstehen k\"onnte. \loesungsverweis{sol:III_3_2}
+In einem Lehrbeispiel mit zwei Warteschlangen fallen bei $t=5{,}0$ ein Abfertigungsende~$B$ und eine Ankunft~$A$ zusammen. Die Regel gibt zuerst den Bedienplatz frei und ordnet dann die Ankunft zu. Anschlie{\ss}end werden die L\"angen neu berechnet ($D$), bevor der durch $B$ ausgel\"oste Spurwechseltest ($C$, \emph{jockeying}) sie liest. Geben Sie passende Tupel $(t,m,\text{prio})$ an. Welche falsche Entscheidung kann eine zu fr\"uhe L\"angenpr\"ufung ausl\"osen? \loesungsverweis{sol:III_3_2}
 \end{aufgabe}
 \end{minipage}\par
 

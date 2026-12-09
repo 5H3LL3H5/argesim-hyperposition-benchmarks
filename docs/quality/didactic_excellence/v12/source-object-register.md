@@ -25,6 +25,12 @@ the canonical fonts. Full-size and greyscale print acceptance remain open.
 | III.5 `fig:III_5_dfg_druckzellen` | ST67 and the cellwise pressure-space definition. Two traces can arise at an interior cell face. | Author-drawn conceptual cells. No published or pilot grid. |
 | III.5 `fig:III_5_dfg_spiegel` | ST82-84. Wall midpoint and the original, centered and mirrored cylinder positions. Coordinates of centers in metres. | Author-drawn schematic. Geometry locations are factual summary data from the report. |
 
+The [W05 registry](../figure_audit/figure_registry_v11.json) identifies each
+of these five drawings by `source_kind: inline_tex`, its chapter path and its
+TeX label in `book_location`. Each `source_sha256` covers the exact source
+bytes from `\begin{figure}` through `\end{figure}`, including both delimiters
+and excluding the following newline. These entries require no standalone PDF.
+
 ## Existing III.8 atlas
 
 - **Source and scope.** The [intake](../figure_audit/atlas_v12_intake.json)

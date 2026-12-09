@@ -27,6 +27,25 @@ signals for each muscle have a separate combined signal hash in the CLI output.
 | Publisher's definition PDF | `af31e3a2c385d498529c89482f20764b8629f42e353b25a7017f0bd3d7507886` |
 | [Packaged reconstruction](../argesim_benchmarks/data/c18_figure_traces.csv) | `36ca0ab924cb98d34cd285a2147b358cc941452c6c5c7fafbeb7ae6dd1c75a42` |
 
+### Attribution and rights for the packaged CSV
+
+Ale&scaron; Beli&#269;, *Identification of Nonlinear Dynamics - Neural Networks
+versus Transfer Functions*, Simulation News Europe 15, issue 43 (July 2005),
+pp. 23-24, Figs. 1 and 2. On p. 24 Beli&#269; credits Bo&scaron;tjan &Scaron;imuni&#269;
+for providing the measurement data. [Published definition, pp. 23-24](https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/C18/C18-definition.pdf)
+
+On 2026-11-20 the repository digitized the four published vector curves,
+mapped their axes to the 100 Hz grid and rounded the reconstructed values
+to six decimal places in the CSV identified above. The original measurement
+files were unavailable. The issue imprint reads &copy; ARGESIM / ASIM 2005.
+[Issue imprint](https://www.sne-journal.org/fileadmin/user_upload_sne/SNE_Issues_OA/SNE_15/sne.15.43.pdf#page=2)
+
+As checked on 2026-12-09, SNE lists its journal, &copy; 1990 ARGESIM Vienna -
+ASIM/GI - EUROSIM, under Creative Commons Attribution 4.0 International.
+Object-specific clearance for reuse of the underlying measurement data is
+**NOT VERIFIED**. The acknowledgement identifies the contributor but supplies
+no separate licence for those measurements. [SNE Aims and Scope](https://www.sne-journal.org/aims-and-scope) &middot; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 A recorded digitization check (raw root-level run provenance not independently verified here) solved the cubic polynomials for the 4,712 interior
 sample abscissas on those curves. It compared all 8,000 ordinates against the
 packaged CSV. The maximum difference was 0.00000050, consistent with the
