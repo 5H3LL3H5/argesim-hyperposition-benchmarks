@@ -211,18 +211,18 @@ Impulsbilanz noch einen kleinen Fehler des Ersatzfeldes.
 \needspace{11\baselineskip}
 \begin{algorithmus}[D2Q9-BGK-Kollision, Transport und Wandreflexion]
 \label{alg:III_5_lbm_pseudocode}
-\textbf{Eingabe:} Verteilungen $f_i(x)$, Relaxationszeit $\tau$,
-Deckelgeschwindigkeit $U_0$ in Gittereinheiten.
+\textbf{Eingabe:} Je Knoten neun endliche Populationen $f_i(x)$ auf einem Gitter mit $n_x$ Spalten und $n_y$ Zeilen
+($n_x,n_y$ ganzzahlig), Relaxationszeit $\tau$ und Deckelgeschwindigkeit $U_0$ in Gittereinheiten.
 Seien $c_i$ die neun Gitterrichtungen, $w_i$ ihre Gewichte
 ($4/9$ f\"ur Ruhe, $1/9$ f\"ur Achsen, $1/36$ f\"ur Diagonalen)
 und $\bar i$ die Gegenrichtung ($c_{\bar i}=-c_i$).
 \begin{enumerate}
-\item F\"ur jeden Fluidknoten $x$:
+\item Pr\"ufe $n_x\ge 1$, $n_y\ge 3$, $\tau>1/2$ sowie die Endlichkeit von $\tau$ und $U_0$.
+Ist eine Bedingung verletzt, brich vor der Kollision ab.
+\item Berechne an jedem Fluidknoten $\rho(x)\gets\sum_i f_i(x)$. Brich bei nichtendlicher oder nichtpositiver Dichte ab. Andernfalls setze
 \[
- \rho(x)\gets\sum_i f_i(x),\qquad
  u(x)\gets \frac{\sum_i c_i f_i(x)}{\rho(x)}.
 \]
-Verlange $\rho(x)>0$ und endliche Werte.
 \item F\"ur alle $i$ am Knoten:
 \begin{align*}
  a_i&\gets c_i\cdot u(x),\\
@@ -247,10 +247,10 @@ F\"ur jeden Knoten $x$ und jede Richtung $i$:
 \item Gib den vollst\"andig beschriebenen Zielpuffer zur\"uck.
 \end{enumerate}
 \end{algorithmus}
-Die Eckkonvention entspricht dem Vorrang des Deckels in der
-bisherigen Lehrimplementierung; sie ist keine universelle
-Randbedingung. Die Massenbilanz, Wandgeschwindigkeit und
-Sensitivit\"at gegen Eckbehandlung werden unabh\"angig gepr\"uft.
+Die geschlossene Halbweg-Variante in \texttt{lbm\_d2q9.py} gibt dem Deckel denselben Vorrang und verwendet
+im Wandterm die feste Referenzdichte $\rho_{\mathrm{ref}}=1$ anstelle von $\rho(x)$.
+Der C++-Kern \texttt{cavity\_d2q9.cpp} arbeitet auf einem quadratischen Gitter und behandelt die Deckelecken als ruhende Wand.
+Massenbilanz, Wandgeschwindigkeit und Sensitivit\"at gegen die Eckbehandlung werden unabh\"angig gepr\"uft.
 Die Dichte vor und nach der BGK-Kollision ist in exakter
 Arithmetik identisch; Rundungsabweichungen sind bei einer
 Implementierungspr\"ufung gesondert zu betrachten.
