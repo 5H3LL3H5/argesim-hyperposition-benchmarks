@@ -719,14 +719,15 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
             if name == "canonical_book_build" and cmd:
                 out_idx = cmd.index("--output-dir") + 1
                 out_dir = Path(cmd[out_idx])
-                for pdf_name in (
-                    "ARGESIM_Band_I_Grundlagen.pdf",
-                    "ARGESIM_Band_II_Solvertechnik.pdf",
-                    "ARGESIM_Band_III_Anwendungen.pdf",
-                    "ARGESIM_SOLVER_STUDY.pdf",
-                ):
-                    (out_dir / pdf_name).write_bytes(b"%PDF-1.4\n")
+                hashes = {}
+                for pdf_name in build_studienbuch.ALL_PDFS:
+                    (out_dir / pdf_name).write_bytes(b"finished " + pdf_name.encode())
+                    hashes[pdf_name] = build_studienbuch.sha256(out_dir / pdf_name)
+                (out_dir / build_studienbuch.RECORD).write_text(json.dumps({
+                    "edition": "v12.0", "outputs_sha256": hashes}))
             return {
+                "stdout_tail": json.dumps({"source_commit": fixture.head, "pdf_sha256": hashes})
+                if name == "canonical_book_build" else "",
                 "name": name,
                 "command": cmd,
                 "exit_code": run_quality_gates.EXIT_PASS,
@@ -734,8 +735,15 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
                 "duration_s": 0.0,
             }
 
-        with patch.object(run_quality_gates, "_run_step", side_effect=fake_run_step):
+        from tests.release_fixture import Fixture
+        fixture = Fixture()
+        self.addCleanup(fixture.close)
+        with patch.object(run_quality_gates, "ROOT", fixture.root), patch.object(
+            run_quality_gates, "_run_step", side_effect=fake_run_step
+        ):
             res = run_quality_gates.run_publication_gate(toolchain)
+        self.assertEqual(set(res["pdf_sha256"]), set(build_studienbuch.ALL_PDFS))
+        self.assertEqual(sum("scripts/build_studienbuch.py" in cmd for cmd in recorded_cmds), 1)
         self.assertEqual(res["exit_code"], run_quality_gates.EXIT_PASS)
         docker_render_cmds = [
             c

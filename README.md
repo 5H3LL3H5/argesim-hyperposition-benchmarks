@@ -62,13 +62,20 @@ python3 scripts/build_studienbuch.py --check
 python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v11_1.zip
 ```
 
-Build and verify a candidate in a separate output directory. A candidate
-build is separate from comparing the checked-in release bytes with `--check`.
+For the first v12.0 edition, start from the clean accepted commit and select an
+empty directory outside the checkout. The publication gate compiles all four
+PDFs, embeds the attachments and audits those finished bytes. Keep its report
+as Gate 5 and retain the same stage for handoff.
 
 ```sh
-python3 scripts/build_studienbuch.py --volume all --output-dir /tmp/argesim-book-candidate
-python3 scripts/build_studienbuch.py --verify-pdf --output-dir /tmp/argesim-book-candidate
+stage="$(mktemp -d "$HOME/argesim-edition.XXXXXXXX")" || exit 1
+python3 scripts/run_quality_gates.py --gate publication --expected-edition v12.0 \
+  --publication-stage "$stage" --output-dir "${GATES_DIR:?set a detached gate report directory}"
 ```
+
+The existing Studienbuch manual workflow offers `produce_candidate` for this
+first build. Published-manifest validation applies to the artifact verification
+jobs. Use `book/build/build_books.py` for standalone TeX reproduction.
 
 For v11.1, Git-backed Core and Full package inputs come from
 `HEAD`. Both modes record that source commit in `M14_BUILD.json`.
