@@ -13,6 +13,10 @@ Implementers, reviewers and the publisher read this before acting. GitHub issues
 | Final bytes are available | Independent visual reviewers and W10 signatories, then release owner | Accepted source, four finished PDFs, both ZIPs, bound manifest, W08 evidence and existing W10 inputs | Verify those same bytes. #132 source PASS alone cannot authorize release. The owner controls publication; #123 follows verified public v12. Skips, a previous-edition archive or a self-reported PASS provide no v12 acceptance. |
 | Contradiction, changed pin, missing proof or conflicting reservation | Current handoff owner | Exact mismatch and affected scope | HOLD that handoff and identify the missing evidence. Preserve other reservations and existing gates. #119 stays with AGY; #153-156 and #158 remain blocked post-release and outside this batch. |
 
+The [fixed v12 DAG and per-issue proof requirements](issue-reconciliation.yaml) distinguish packet availability from whole-issue completion. Record the status observer, authenticated reviewer and authorized publisher separately. The issuer of a review must be independent of the author of the reviewed work.
+
+Project control's `validate-dag --plan` checks missing edges and cycles. Its `v12-next --snapshot FILE` reads GitHub REST `issues` and `pr`, independently expected `head` and `base`, observed `active` handoff (or explicitly idle `null`), and optional numeric `priorities` by issue ID. At this pin the CLI returns HOLD without an authenticated observation provider. Only the pure decision function accepts that provider from a trusted caller. An operator can reuse a verified receipt on its exact scope without asking for the same review again.
+
 ### Workflow triggers
 
 At the published #152 baseline `ab1f567`, path filters select a workflow. They do not establish which deliverable passed. The candidate-only selection is local to `b82aa80`; its published-PDF correction is local to `3e435e3`.
