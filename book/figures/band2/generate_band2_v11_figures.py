@@ -853,8 +853,8 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.set_ylabel("$g(\\theta)$", fontsize=16.0)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.7)
 
-    # Panel B: Asymmetric ULP bracket at t = 1e8 s
-    _panel_header(fig, "B", "Asymmetrische ULP-Schranke ($t=10^8$ s)", 494, 622, w_u, h_u)
+    # Panel B: Uniform binary64 spacing inside the binade containing 1e8 s
+    _panel_header(fig, "B", "Gleiche ULP-Abst\u00e4nde ($t=10^8$ s)", 494, 622, w_u, h_u)
     ax_b = _add_rect_ax(fig, 494, 360, 442, 250, w_u, h_u, schematic=True)
     ax_b.plot([36, 406], [148, 148], color=INK, lw=2.6)
     for px, lbl in ((76, "$t_k$"), (218, "$t_{k+1}$"), (360, "$t_{k+2}$")):
@@ -896,7 +896,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     meta = V11FigureMeta(
         figure_id="fig_II_05_hermite_ulp_bracket_v11",
         figure_type="Geometrical mathematical constructions",
-        concept="Cubic Hermite extremum splitting, asymmetric IEEE-754 ULP bracket, QSS grazing roots, and Saltation shift",
+        concept="Cubic Hermite extremum splitting, equal binary64 spacings at 1e8 s, QSS grazing roots, and Saltation shift",
         didactic_purpose="Explain root-isolation pitfalls in StateThreshold/QSS and restore qss_kontakt.svg + k5_saltation.svg.",
         data_provenance="Analytic Hermite extremum splitting, IEEE-754 ulp(1e8), and eq:II_5_saltation",
         related_equation="eq:II_5_time_budget; eq:II_5_iqi; eq:II_5_saltation",
