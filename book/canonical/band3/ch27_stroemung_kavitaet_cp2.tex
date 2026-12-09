@@ -461,6 +461,27 @@ sehen diese Sinusmode nicht. Die Schubkraft ist ein
 separates Integral.
 \end{rechenbeispiel}
 
+\subsubsection{Dokumentierter dreidimensionaler Modellvertrag}
+\label{subsec:III_5_dfg_3d_vertrag}
+Der instation\"are 3D-Pilot in SB, S.~55, beschreibt einen
+Kanal von $2{,}50\,\mathrm m$ L\"ange, mit H\"ohe $H$ und
+Tiefe je $0{,}41\,\mathrm m$ und Zylinderdurchmesser
+$D=0{,}10\,\mathrm m$. Am Auslauf wird eine nat\"urliche
+Randbedingung angesetzt. Die Kraftnormierung verwendet
+$U_{\rm ref}=1\,\mathrm{m/s}$ und die feste projizierte
+Fl\"ache $A_{\rm ref}=DH=0{,}041\,\mathrm{m^2}$.
+Diese Angaben definieren den 3D-Vergleichsfall. Die
+2D-Sondenskizze zeigt die Lage der Sonden im Querschnitt.
+
+Die station\"are Kontrolle bei $\mathrm{Re}=20$ und der
+instation\"are 3D-Vergleich bis $8\,\mathrm s$ stellen
+verschiedene Fragen (SB, S.~13). Drei Tiefenschnitte bei
+$4\,\mathrm s$ zeigen dort Geschwindigkeitsvektoren eines
+Zeitpunkts. Teilchenbahnen erg\"aben sich erst durch zeitliche
+Integration. Ein einzelner passender Auftriebswert sagt wenig
+\"uber den gesamten Kraftverlauf aus. F\"ur eine unabh\"angige
+Reproduktion der Schnitte fehlen Feld- und Konfigurationsdateien.
+
 \subsubsection{Diskretisierung und kontrollierte Eingriffe}
 \label{subsec:III_5_dfg_diskretisierung}
 Physikalisches $P_1^{\rm disc}$ spannt je dreidimensionaler
@@ -529,18 +550,23 @@ Die folgenden Eingriffe sind einzeln zu protokollieren.
   Die dokumentierte F\"unfpunkt-Fortsetzung bis $8\,\mathrm s$
   hat davor einen Dreipunkt-Pr\"afix. Quantifiziere Restfehler
   auch nach einem stabilisierenden Eingriff.
-  \item \textbf{Netz.} ST75 variiert vier gegen acht
-  $z$-Elemente bei gleicher $x/y$-Diskretisierung.
-  Der Auftrieb verschlechtert sich in diesem Versuch.
-  ST76 stellt bei gleicher Zellzahl zwei Verteilungen gegen\"uber:
-  axial feiner oder am Umfang und in anschlie{\ss}enden
-  Querschnittsstreifen feiner. Kleinere Druckdifferenzfehler
-  sind mit verbleibenden Kraftfehlern vereinbar. Gleiche
-  Zellzahl isoliert weder den Wandabstand noch den Aufwand.
-  ST77 verwendet nicht verschachtelte, gekr\"ummte
-  $P_2/P_1$-Tetraedernetze mit 1741, 2626 und 3869 Elementen.
-  Ohne Mesh-Dateien bleiben Netzbilder und eine Aussage zur
-  Konvergenzordnung offen.
+  \item \textbf{Netz.} ST75 verfeinert nur axial von vier auf acht
+  $z$-Elemente bei gleicher $x/y$-Diskretisierung. Die analytische
+  Einlauframpe bleibt gleich, ihre diskrete Darstellung \"andert sich.
+  Bei $t=4\,\mathrm s$ verschlechtert sich der berichtete Auftrieb
+  von $-0{,}01758$ auf $-0{,}02347$. ST76 vergleicht zwei Netze
+  mit je 864 Zellen. Axiale Verfeinerung ergibt $-0{,}02347$,
+  Umfangsverfeinerung mit anschlie{\ss}enden Querschnittsstreifen
+  ergibt $+0{,}01583$. Eine bessere Druckdifferenz kann mit dem
+  falschen Auftriebsvorzeichen einhergehen. Eine kombinierte
+  Netz\"anderung isoliert den Effekt der Winkelaufl\"osung nicht.
+  ST77 beschreibt drei nicht verschachtelte, gekr\"ummte
+  Tetraedernetze mit 1741, 2626 und 3869 Elementen sowie
+  $P_2/P_1$-Funktionen. Die Wandzielma{\ss}e sind
+  $44{,}00$, $36{,}96$ und $31{,}24\,\mathrm{mm}$.
+  Das sind Vorgaben im Bericht. Die Kr\"ummung der
+  Geometrieabbildung kann nur mit den Netzdateien nachgepr\"uft
+  werden, und die Reihe allein liefert keine Konvergenzordnung.
   \item \textbf{Rand.} R\"uckstromd\"ampfung erg\"anzt den
   Auslaufvertrag. Ein typischer zus\"atzlicher d\"ampfender
   Randbeitrag auf der linken Seite der schwachen Impulsbilanz
@@ -553,6 +579,25 @@ Die folgenden Eingriffe sind einzeln zu protokollieren.
   Die D\"ampfung kann den Neustart stabilisieren, ohne die
   signierte $y$-Kraft zu korrigieren (ST81).
 \end{itemize}
+
+\subsubsection{Schichtung und erste Radialzelle}
+\label{subsec:III_5_dfg_wandnetz}
+In SB, S.~36, werden Wandma{\ss} und Schichtung getrennt
+angegeben. Zwei F\"alle mit etwa $14\,\mathrm{mm}$ erster
+Radialdicke ergeben bei $4\,\mathrm s$ berichtete Auftriebsbeiwerte
+von $+0{,}00143$ bei neun Schichten und $-0{,}01879$ bei sechs
+st\"arker gestaffelten Schichten. In SB, S.~56, geh\"oren zum
+432-Zellen-Netz die Einstellungen $12/6/4$ in Winkel-, Radial-
+und $z$-Richtung. Minimum und Median der ersten Radialzellma{\ss}e
+sind $16{,}1$ und $23{,}2\,\mathrm{mm}$. Beim 1170-Zellen-Netz
+mit $20/5/6$ lauten sie $20{,}3$ und $29{,}1\,\mathrm{mm}$.
+Hier hat das zellreichere Netz gr\"o{\ss}ere erste Radialzellen.
+Zur Bestimmung des Abstands des ersten Freiheitsgrades braucht
+man dessen Lage und die Geometrieabbildung. F\"ur den
+Wandparameter $y^+$ kommen Reibungsgeschwindigkeit und
+kinematische Viskosit\"at hinzu. Die r\"aumliche Verteilung
+und die isolierten Ursachen lassen sich ohne Netze und
+Felder nicht aus diesen Angaben rekonstruieren.
 
 \subsubsection{Zeitfenster, Referenzen und Algebra-Nachweise}
 \label{subsec:III_5_dfg_diagnose}
@@ -589,14 +634,21 @@ Koeffizientenfehler von $1{,}86\cdot10^{-5}$ dokumentiert.
 F\"ur die unabh\"angige Reproduktion fehlen geeichte
 Rohmatrix, Vektoren und Fixierung der Laufoptionen.
 
+\subsubsection{Kraftbeiwert und Auswertefunktional}
+\label{subsec:III_5_dfg_kraftvergleich}
 ST78 f\"uhrt f\"ur T1 und T2 Abbr\"uche bei
 $7{,}450$ bzw.\ $6{,}175\,\mathrm s$.
 Die 81 gemeinsamen Ausgaben von $0$ bis $4\,\mathrm s$
 sind eine andere Auswertung als T3 mit 161 Ausgaben bis
 $8\,\mathrm s$. Mantel- und Reaktionskraft sind getrennte
-Funktionale. Ein abgelesener John-Wert mit
-Toleranz $\pm0{,}0002$ und eine sp\"atere Dortmunder
-Kraftspalte sind unterschiedliche numerische Referenzen.
+Funktionale. ST80 berichtet f\"ur T3 bei $4\,\mathrm s$
+den gerundeten Druckanteil $+0{,}26570$ und den Schubanteil
+$+0{,}00081$ des Auftriebsbeiwerts. Die Mantelsumme ist
+$+0{,}26651$, die Auswertung aus der Impulsbilanz ergibt
+$+0{,}27263$. Der abgelesene signierte John-Wert von etwa
+$-0{,}0109$ mit Ablesetoleranz $\pm0{,}0002$ ist eine eigene
+Referenz neben der sp\"ateren Dortmunder Kraftspalte. Die
+berichteten T3-Anteile sind keine nachgerechnete Kraftzeitreihe.
 Die verwendete 3D-Kraftdatei enth\"alt keine
 Druckdifferenzspalte. Der in Z09 dokumentierte 2D3-Vergleich
 bezieht sich auf Johns separate 2D-Referenz. Verglichen werden
@@ -657,15 +709,21 @@ $4{,}40\cdot10^{-11}$ in $C_L$ und $9{,}27\cdot10^{-12}$ in
 $\Delta p$. Das besagt, wie eng die Backendpfade in diesen
 Ausgaben zusammenliegen.
 
-Z05 fasst f\"ur den separaten
-2D2-L2-Fall 14 Zyklen in etwa $25$ bis $30\,\mathrm s$
-zusammen. Mit Periodendauer $T$ ist
-$\mathrm{St}=D/(U_{\rm ref}T)$, berichtet wird ein Mittel
-von etwa $0{,}2960$ und eine Spanne von $0{,}2941$ bis $0{,}2985$.
-Bei $D=0{,}1\,\mathrm m$ und $U_{\rm ref}=1\,\mathrm{m/s}$
-erg\"abe eine Periode von $0{,}34\,\mathrm s$ beispielsweise
-$\mathrm{St}=5/17\approx0{,}2941$. Dazu werden weder eine
-Kraftkurve noch neue Laufdaten ben\"otigt.
+\subsubsection{2D2-L2: Abgetastete Zykluswerte}
+\label{subsec:III_5_dfg_zyklen}
+Z05 dokumentiert f\"ur den separaten 2D2-L2-Fall 14 einzelne
+Zyklen zwischen etwa $25$ und $30\,\mathrm s$. Jede Zeile
+enth\"alt Beginn, Ende, Periode, Strouhal-Zahl und die Minima
+und Maxima der abgetasteten Werte f\"ur $C_D$, $C_L$ und
+$\Delta p$. Im ersten Zyklus ergibt $25{,}5025-25{,}1625$
+eine Periodendauer $T=0{,}34\,\mathrm s$. Bei
+$D=0{,}1\,\mathrm m$ und $U_{\rm ref}=1\,\mathrm{m/s}$
+folgt $\mathrm{St}=D/(U_{\rm ref}T)=5/17\approx0{,}2941$.
+Das berichtete Mittel der 14 Zyklen liegt bei $0{,}2960$.
+F\"ur den ersten Zyklus reichen die abgetasteten Auftriebswerte
+von rund $-1{,}123$ bis $+1{,}087$. Die Zykluszeilen geben
+keine vollst\"andige Zeitreihe, kontinuierlichen Extrema oder
+den Startzustand des archivierten Laufs an.
 
 \subsubsection{2D3-L1: Gleiche Zust\"ande, andere Kraftquadratur}
 \label{subsec:III_5_dfg_g1_g4}

@@ -66,6 +66,31 @@ pr\"ufe das gesamte Pr\"afix gegen eine
 vorab gew\"ahlte Toleranz. Ein einzelner Pr\"afixtest
 ist eine Gegenprobe, kein allgemeiner Kausalit\"atsbeweis.
 
+\subsubsection{Lehrpuls: Modellwahl und Gittertransfer}
+\label{subsubsec:III_9_lehrpuls_ablation}
+SB, S.~17, berichtet eine Auswertung mit 20 getrennten
+Lernpulsen, vier Validierungsf\"allen, sechs F\"allen aus der
+Lernverteilung (ID) und drei au{\ss}erhalb (OOD). F\"ur einen
+bzw. drei FNO-Bl\"ocke werden Feldfehler von $10{,}04\,\%$ und
+$6{,}75\,\%$ berichtet. Der Vergleichsfilter erreicht bei
+gleicher Bildzahl $0{,}39\,\%$. Eine gleiche Zahl von Bildern
+gleicht die Modellkapazit\"at der Verfahren nicht an.
+Eine unabh\"angige Wiederholung erfordert die Puls-IDs,
+Modellgewichte und die zugeh\"origen Split- und Filterartefakte.
+
+\subsubsection{Lehrpuls: Feingitter-Gegenprobe}
+\label{subsubsec:III_9_lehrpuls_feingitter}
+SB, S.~18, stellt eine andere Frage. Je ein Feingitterfall
+vergleicht Direktausgabe und bilineare Interpolation.
+Die berichteten Fehler liegen bei ID bei $9{,}74\,\%$ gegen
+$7{,}18\,\%$, bei OOD bei $11{,}86\,\%$ gegen $9{,}60\,\%$.
+Beide Direktwerte sind hier gr\"o{\ss}er als die entsprechenden
+Interpolationswerte. Die Direktausgabe nutzt das Eingabepr\"afix
+und setzt keinen letzten Netzausgang rekursiv fort. Die zwei
+Vergleiche liefern keinen Superaufl\"osungsnachweis. Zur
+Nachpr\"ufung fehlen die identifizierten F\"alle, Felder und
+der Auswertungscode.
+
 \subsection{Informationstheoretische und modale OOD-Grenzen}
 \label{subsec:III_9_ood}
 

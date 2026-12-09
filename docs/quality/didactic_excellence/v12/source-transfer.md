@@ -46,6 +46,18 @@ The [object register](source-object-register.md) documents new illustrations,
 source lineage, run limits and rights. Source identity, integration, numeric
 reproduction, protected materials and print acceptance have separate statuses.
 
+The independent source recheck of `8332605` corrected the disposition of
+12 unresolved rows. Their `followup_teaching_transfer`,
+`followup_empirical_reproduction` and `followup_object_rights` columns
+record three independent decisions. Their aggregate `OPEN` stays in place
+for reproduction or rights even where the teaching additions are complete.
+`reviewed_evidence_scope` and `reviewed_rights_status` preserve the earlier
+audit wording. In particular, Z05 documents 14 individual cycles and
+sampled extrema. A full time series, continuous extrema, the start state
+and independent replay of the archived run remain open. The follow-up
+package supplies the generator and private references to the two exact
+checksummed review inputs. The package alone does not include those bytes.
+
 The #133 editorial samples are separate editions. Both were opened and
 text-inspected as private inputs during the preceding v12 integration.
 

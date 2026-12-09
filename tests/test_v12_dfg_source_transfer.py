@@ -45,6 +45,46 @@ def test_source_matrix_keeps_physical_addresses_and_resolves_current_book_target
         assert rf"\label{{{label}}}" in book_lines[path][int(line) - 1], address
 
 
+def test_open_source_rows_separate_teaching_reproduction_and_rights():
+    with MATRIX.open(encoding="ascii", newline="") as ledger:
+        rows = list(csv.DictReader(ledger))
+    expected_labels = {
+        "SB-P013": "subsec:III_5_dfg_3d_vertrag",
+        "SB-P017": "subsubsec:III_9_lehrpuls_ablation",
+        "SB-P018": "subsubsec:III_9_lehrpuls_feingitter",
+        "SB-P036": "subsec:III_5_dfg_wandnetz",
+        "SB-P055": "subsec:III_5_dfg_3d_vertrag",
+        "SB-P056": "subsec:III_5_dfg_wandnetz",
+        "ST-P075": "subsec:III_5_dfg_diskretisierung",
+        "ST-P076": "subsec:III_5_dfg_diskretisierung",
+        "ST-P077": "subsec:III_5_dfg_diskretisierung",
+        "ST-P080": "subsec:III_5_dfg_kraftvergleich",
+        "ZIP-Z05": "subsec:III_5_dfg_zyklen",
+        "ZIP-Z15": "subsec:II_12_messvertrag",
+    }
+    open_rows = {row["item_id"]: row for row in rows if row["implementation_status"] == "OPEN"}
+    assert open_rows.keys() == expected_labels.keys()
+    for item_id, label in expected_labels.items():
+        row = open_rows[item_id]
+        assert row["followup_teaching_transfer"].startswith("FIXED:")
+        assert row["followup_empirical_reproduction"].startswith("OPEN:")
+        assert row["followup_object_rights"].startswith("NOT VERIFIED:")
+        bindings = {binding.split("#", 1)[1] for binding in row["binding_at_integration"].split(" | ")}
+        assert label in bindings
+    assert "abgetasteten Extrema" in open_rows["ZIP-Z05"]["group_dispositions"]
+    assert "Kontinuierliche Extrema" in open_rows["ZIP-Z05"]["group_dispositions"]
+
+
+def test_reported_z05_period_and_st80_force_partition_arithmetic():
+    period = Fraction("25.5025") - Fraction("25.1625")
+    assert period == Fraction("0.34")
+    assert Fraction("0.10") / period == Fraction(5, 17)
+
+    surface_force = Fraction("0.26570") + Fraction("0.00081")
+    assert surface_force == Fraction("0.26651")
+    assert Fraction("0.27263") - surface_force == Fraction("0.00612")
+
+
 def test_cn_trapezoid_uses_both_endpoint_slopes():
     h = Fraction(1, 2)
     euler = 1 - h
