@@ -72,7 +72,15 @@ Die globale Massenmatrix $\mat{M}$ ist symmetrisch positiv definit, jedoch tridi
   \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
   \label{eq:II_11_fem_lumping}
 \end{equation}
-Das Verfahren bleibt konsistent zweiter Ordnung f\"ur die r\"aumliche Ableitung (identisch zum zentralen FDM-Stencil) und erm\"oglicht explizite Schritte der Kostenordnung $\mathcal{O}(N)$.
+An inneren Knoten eines \"aquidistanten 1D-Gitters ergibt sich nach Ausklammern
+der Temperaturleitf\"ahigkeit $\lambda/(\rho c_p)$ der zentrale Differenzenquotient
+$(u_{i-1}-2u_i+u_{i+1})/h^2$. Er approximiert $u''(x_i)$ f\"ur glattes $u$
+punktweise mit Fehler $\mathcal{O}(h^2)$. Bei ungleichen Elementl\"angen teilt
+man die Differenz der beiden Elementsteigungen durch den Mittelwert der beiden L\"angen.
+F\"ur die Knoten $(-h,0,2h)$ und $u(x)=x^3$ sind die Steigungen links $h^2$
+und rechts $4h^2$. Der Stencil liefert am mittleren Knoten
+$(4h^2-h^2)/(3h/2)=2h$, w\"ahrend $u''(0)=0$ gilt.
+Die diagonale Massenmatrix erm\"oglicht explizite Schritte mit Aufwand $\mathcal{O}(N)$.
 
 \subsection{Schnelle Poisson-L\"osung per DST-I und Thom-Wandbedingung}
 F\"ur die klassische Referenzl\"osung der angetriebenen Kavit\"at in Vortizit\"ats-Stromfunktions-Form ($\nabla^2 \psi = -\zeta$, $\partial_t \zeta + u\partial_x \zeta + v\partial_y \zeta = \nu \nabla^2 \zeta$) auf einem gleichf\"ormigen Gitter der Schrittweite $h$ l\"asst sich die diskrete Dirichlet-Poisson-Gleichung $\psi|_{\partial\Omega} = 0$ exakt und ohne Iteration mittels der zweidimensionalen Diskreten Sinus-Transformation vom Typ~I (DST-I) in $\mathcal{O}(N^2 \log N)$ l\"osen. Die spektralen Eigenwerte des 5-Punkt-Laplace-Operators lauten
@@ -96,9 +104,22 @@ Diese Formel dient in der Numerik als hochgenauer Referenzma{\ss}stab zum Validi
 \noindent Die Stencilpfeile beschreiben diskrete
 Gittergeschwindigkeiten f\"ur die Verteilungsfunktionen.
 Stromlinien geh\"oren zum rekonstruierten makroskopischen
-Geschwindigkeitsfeld. D3Q19 besitzt eine eigene dreidimensionale
-Nachbarschaft und einen eigenen Randvertrag. Die zweidimensionale
-CP2-Kavit\"at bleibt das Referenzproblem dieses Kapitels.
+Geschwindigkeitsfeld.
+
+Beim D3Q19-Stencil bleibt die Population zum Ruhevektor $(0,0,0)$ beim
+Streaming am Knoten. Sechs Populationen wandern zu den Nachbarn entlang
+der drei Achsen, je eine in positiver und negativer Richtung. Zw\"olf weitere
+wandern entlang der Fl\"achendiagonalen, je vier in der $xy$-, $xz$- und
+$yz$-Ebene. Im ruhenden Gleichgewicht gibt das Gewicht $w_i$ den Anteil
+der jeweiligen Population an der Dichte an. Es betr\"agt $1/3$ f\"ur den
+Ruhevektor, $1/18$ je Achsenrichtung und $1/36$ je Fl\"achendiagonale.
+Zeigt die Wandnormale an einer ebenen Wand in $+x$-Richtung ins Fluid,
+so treten die f\"unf Populationen mit Geschwindigkeiten $(1,0,0)$,
+$(1,\pm1,0)$ und $(1,0,\pm1)$ von der Wand ins Fluid ein. Ihr Gesamtgewicht
+betr\"agt $1/18+4/36=1/6$. Dieses Lehrbeispiel beschreibt die
+3D-Gittergeometrie. Die Validierung eines 3D-L\"osers erfordert eigene
+Randbedingungen und Vergleichsdaten. Referenzproblem dieses Kapitels ist
+die zweidimensionale CP2-Kavit\"at.
 
 
 \begin{definitionbox}[D2Q9: Vektoren, Gewichte und Gegenrichtungen]

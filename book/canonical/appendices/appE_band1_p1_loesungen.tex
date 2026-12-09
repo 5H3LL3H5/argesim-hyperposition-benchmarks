@@ -149,7 +149,9 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \subsection*{L\"osung zu \aufgref{ex:I_3_1}: Ausl\"oschung und Taylor-Restglied}
 \label{sol:I_3_1}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Quadratische Gleichung ohne Ausl\"oschung:} F\"ur $x^2 - 2px + q = 0$ mit $p = 5\cdot 10^7$ und $q = 1$ betr\"agt die Diskriminante $p^2 - q = 2{,}5\cdot 10^{15} - 1$. Da $2{,}5\cdot 10^{15} \approx 2^{51{,}15}$ liegt, betr\"agt der Abstand zweier benachbarter \texttt{binary64}-Zahlen in dieser Gr\"o{\ss}enordnung etwa $2^{51-52} = 0{,}5$, sodass $p^2 - 1$ noch dargestellt wird, nach dem Wurzelziehen $\sqrt{p^2 - 1} \approx 5\cdot 10^7 - 10^{-8}$ aber nur noch wenige Mantissenbits unterhalb von $5\cdot 10^7$ verbleiben. Die direkte Subtraktion $p - \sqrt{p^2 - 1}$ l\"oscht fast alle signifikanten Stellen aus und liefert in \texttt{binary64} rund $7{,}45058\cdot 10^{-9}$ statt exakt $10^{-8}$ ($25{,}5\,\%$ Fehler!).
+  \item \textbf{Quadratische Gleichung ohne Ausl\"oschung:} F\"ur $x^2 - 2px + q = 0$ mit $p = 5\cdot 10^7$ und $q = 1$ betr\"agt die Diskriminante $p^2 - q = 2{,}5\cdot 10^{15} - 1$. Da $2{,}5\cdot 10^{15} \approx 2^{51{,}15}$ liegt, betr\"agt der Abstand zweier benachbarter \texttt{binary64}-Zahlen in dieser Gr\"o{\ss}enordnung etwa $2^{51-52} = 0{,}5$, sodass $p^2 - 1$ noch dargestellt wird, nach dem Wurzelziehen $\sqrt{p^2 - 1} \approx 5\cdot 10^7 - 10^{-8}$ aber nur noch wenige Mantissenbits unterhalb von $5\cdot 10^7$ verbleiben. Die direkte Subtraktion $p - \sqrt{p^2 - 1}$ l\"oscht fast alle signifikanten Stellen aus und liefert in \texttt{binary64} rund $7{,}45058\cdot 10^{-9}$ (relativer Fehler rund $25{,}5\,\%$).
+  Die kleine Wurzel liegt n\"aherungsweise bei $10^{-8}$. Einsetzen dieses
+  N\"aherungswerts ergibt das Residuum $(10^{-8})^2-10^8\cdot10^{-8}+1=10^{-16}$.
   Stabil berechnet man zuerst die gr\"o{\ss}ere Wurzel mit gleichsinniger Addition:
   \[
     x_1 = p + \sqrt{p^2 - 1} \approx 1{,}000000000000\cdot 10^8,
