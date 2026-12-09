@@ -17,7 +17,7 @@ Ein Br\"uckenkran (ARGESIM-Benchmark~C13 \cite{breitenecker1997c13}, Leitbeispie
 \noindent
 In \kapref{ch:III_10} haben wir hochdimensionale Felder mittels POD/Galerkin auf kompakte Zustandsmodelle reduziert und innere Zust\"ande aus partiellen verrauschten Messungen rekonstruiert. Nun schlie{\ss}en wir den Regelkreis (\emph{Closed Loop}). Im Gegensatz zur klassischen zeitunabh\"angigen Zustandsr\"uckf\"uhrung (LQR) l\"ost \emph{Model Predictive Control} (MPC) in jedem Abtasttakt $k$ ein beschr\"anktes Optimalsteuerungsproblem \"uber einen endlichen Pr\"adiktionshorizont $\horizonN$ und setzt ausschlie{\ss}lich den ersten optimalen Stellschritt $\ctrlu_0^\ast$ um (\emph{Receding Horizon}) \cite{rawlings2017mpc}.
 
-Dieses Kapitel leitet das C13-Kranmodell und die Zero-Order-Hold-Diskretisierung her, formuliert das kondensierte quadratische Programm (QP) mit Box- und Ratenbeschr\"ankungen samt FISTA/Dykstra-L\"oser, beweist die station\"are St\"orkompensation von \emph{Offset-free MPC} \cite{pannocchia2003disturbance,maeder2009offsetfree}, untersucht Surrogat-/Neural-Operator-MPC mit R\"uckfall\"uberwachung und pr\"uft alle Varianten am nichtlinearen C13-Kran sowie am thermischen 1D-POD-Modell.
+Dieses Kapitel leitet das C13-Kranmodell und die Zero-Order-Hold-Diskretisierung her, formuliert das kondensierte quadratische Programm (QP) mit Box- und Ratenbeschr\"ankungen samt FISTA/Dykstra-L\"oser, beweist die station\"are St\"orkompensation von \emph{Offset-free MPC} \cite{pannocchia2003disturbance,maeder2009offsetfree}, untersucht Surrogat-/Neural-Operator-MPC mit R\"uckfall\"uberwachung und vergleicht die getesteten Regler am nichtlinearen C13-Kran. Ein eigener Versuch behandelt die Regelung des thermischen 1D-POD-Modells.
 
 % =============================================================================
 \section{Mathematische Herleitung von MPC und St\"orgr\"o{\ss}enkompensation}
@@ -241,16 +241,25 @@ woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero
 \label{sec:III_11_algo_code}
 % =============================================================================
 
-\begin{algorithmus}[Offset-free MPC mit Surrogat-Residuenw\"achter]
+\begin{algorithmus}[Strenger Lehrvertrag f\"ur Offset-free MPC mit Surrogat-Residuenw\"achter]
 \label{alg:III_11_mpc}
 \textbf{Eingabe:} Diskrete Matrizen $(\mat{A}, \mat{B}, \mat{B}_d, \mat{C}_{\mathrm{obs}}, \mat{C}_{\mathrm{track}})$, Schranken $(\ctrlu_{\min}, \ctrlu_{\max}, \Delta\ctrlu_{\min}, \Delta\ctrlu_{\max})$, optionales Surrogat mit Schwelle $\tau_{\mathrm{MPC}}$.
 \begin{enumerate}
   \item \textbf{Erweiterte Beobachter-Aktualisierung:} Pr\"adiziere und korrigiere $\hat{\statevec{x}}_{\mathrm{aug}, k} = (\hat{\statevec{x}}_k\transpose, \disthat_k\transpose)\transpose$ per Joseph-Kalman-Filter~\eqref{eq:III_11_augmented}; im Surrogatmodus l\"auft der Schattenbeobachter per\\ \texttt{\mbox{observe\_only}(y\_meas, u\_applied)} auf dem tats\"achlichen Stellwert mit.
   \item \textbf{Surrogat \"uberwachen.} Pr\"ufe Vorhersage und Fehler auf Endlichkeit und vergleiche den Fehler mit dem erlaubten Schwellenwert. F\"allt die Pr\"ufung aus, \"ubernimmt im selben Takt der mit den tats\"achlichen Stellwerten mitgef\"uhrte physikalische Regler.
-  \item \textbf{Station\"ares Zielpaar bestimmen.} L\"ose das lineare Gleichungssystem~\eqref{eq:III_11_target_calc} per Ausgleichsrechnung. Pr\"ufe das Residuum und die Eingangsgrenzen. Ein zu gro{\ss}er Rest oder ein unerreichbarer Stellwert liefert eine Diagnose. Das Zielpaar ist der Arbeitspunkt f\"ur die folgende Optimierung.
-  \item \textbf{Stellfolge berechnen.} L\"ose das kondensierte Problem~\eqref{eq:III_11_condensed_qp} mit Endgewicht und Projektion auf die zul\"assigen Amplituden- und Ratenbeschr\"ankungen. Sind diese unvereinbar, existiert keine zul\"assige Folge. Gib eine Stellgr\"o{\ss}e erst nach Pr\"ufung von Zul\"assigkeit und Konvergenz aus.
+  \item \textbf{Station\"ares Zielpaar bestimmen.} L\"ose das lineare Zielsystem~\eqref{eq:III_11_target_calc}. Pr\"ufe Endlichkeit, Residuum und Eingangsgrenzen. Ein zu gro{\ss}er Rest oder ein unerreichbarer Stellwert liefert eine Diagnose. Das Zielpaar ist der Arbeitspunkt f\"ur die folgende Optimierung.
+  \item \textbf{Stellfolge berechnen.} L\"ose das kondensierte Problem~\eqref{eq:III_11_condensed_qp} mit Endgewicht und Projektion auf die zul\"assigen Amplituden- und Ratenbeschr\"ankungen. Sind diese unvereinbar, existiert keine zul\"assige Folge. Gib den ersten Stellwert nur aus, wenn die Folge zul\"assig ist und das Konvergenzkriterium des QP-L\"osers erf\"ullt ist.
 \end{enumerate}
 \end{algorithmus}
+
+Im C13-Beispiel l\"ost \texttt{C13OffsetFreeMPC} das lineare $6\times6$-Zielsystem
+mit \texttt{np.linalg.solve} und pr\"uft Endlichkeit, Residuum und Kraftgrenze.
+Die allgemeine Klasse \texttt{OffsetFreeMPC} verwendet hier eine Ausgleichsrechnung
+(\texttt{np.linalg.lstsq}). Beim anschlie{\ss}enden QP verwendet der C13-Regler
+den Standardwert \texttt{require\_convergence=False}. Am Iterationslimit kann der
+L\"oser eine zul\"assige Folge mit \texttt{converged=False} zur\"uckgeben.
+Der Regler \"ubernimmt ihren ersten Stellwert (\texttt{sol.u0[0]}) ohne eigene Statuspr\"ufung.
+Mit \texttt{require\_convergence=True} meldet der L\"oser bei verfehlter Konvergenz einen Fehler.
 
 \needspace{5\baselineskip}
 \begin{lstlisting}[language=Python,lineskip=-0.5pt,aboveskip=4pt,belowskip=4pt,caption={Geschlossener C13-Vergleich von LQR, Standard-MPC, Offset-free MPC und Surrogat-Fallback.}]
@@ -324,7 +333,7 @@ Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\
 
 \begin{fehlerquelle}[Typische Fehlerquellen bei MPC und Kranregelung]
 \begin{enumerate}
-  \item \textbf{Fehlende St\"ormodell-Beobachtbarkeit:} Wird $n_d > p_{\mathrm{obs}}$ gew\"ahlt, ist $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ nicht beobachtbar, und der St\"orsch\"atzer driftet unkontrolliert.
+  \item \textbf{Fehlende St\"ormodell-Beobachtbarkeit:} Bei $n_d > p_{\mathrm{obs}}$ ist das erweiterte Modell~\eqref{eq:III_11_augmented} nicht beobachtbar. Der erweiterte Zustand l\"asst sich aus den Messungen nicht eindeutig rekonstruieren. Ein Sch\"atzfehler in einer unbeobachtbaren Richtung zum Eigenwert eins kann konstant bleiben. Wirken fortlaufend St\"orungen in dieser Richtung, kann er anwachsen.
   \item \textbf{Fehlender Endkostenterm oder zu kurzer Horizont:} Ohne DARE-Matrix $\pterm$ kann ein endlicher Horizont $\horizonN$ bei schwach ged\"ampftem Pendel instabile R\"uckf\"uhrungen erzeugen.
   \item \textbf{Ungesicherter Surrogat-MPC bei Modellfehlanpassung:} Ein Surrogat ohne Residuenw\"achter destabilisiert den Kran bei $3\times$-Lastwechsel massiv ($2{,}163\,\unit{rad}$ Pendeln).
   \item \textbf{Klammern der Sollkraft erst nach dem QP:} Werden Box- und Ratenbeschr\"ankungen erst nachtr\"aglich aufgepr\"agt statt im QP~\eqref{eq:III_11_mpc_qp} ber\"ucksichtigt, verliert der Regler Optimalit\"at und Pendeld\"ampfung.
@@ -345,7 +354,7 @@ Offset-free MPC vereint Zustandssch\"atzung, St\"orgr\"o{\ss}enbeobachtung und b
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben das nichtlineare und linearisierte C13-Kranmodell, kondensierte QPs mit Box-/Ratenprojektion, Offset-free MPC mit Kalman-St\"orsch\"atzer sowie Surrogat-MPC mit Residuenw\"achter vollst\"andig hergeleitet und verifiziert. Im abschlie{\ss}enden \kapref{ch:III_12} f\"uhren wir s\"amtliche Ergebnisse aus den B\"anden~I--III in einer systematischen Methodenwahl, der Synthese aller neun Leitbeispiele und den offenen Forschungsfragen zusammen.
+Am C13-Kranmodell haben wir in der Handrechnung die beschr\"ankte Stellfolge des Doppelintegrators und den station\"aren Arbeitspunkt des Krans gepr\"uft. Die berichteten Ergebnisse zur St\"orkompensation und zum Surrogat-R\"uckfall gelten f\"ur die jeweils getesteten Konfigurationen. Im abschlie{\ss}enden \kapref{ch:III_12} f\"uhren wir s\"amtliche Ergebnisse aus den B\"anden~I--III in einer systematischen Methodenwahl, der Synthese aller neun Leitbeispiele und den offenen Forschungsfragen zusammen.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.11]
 \setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}

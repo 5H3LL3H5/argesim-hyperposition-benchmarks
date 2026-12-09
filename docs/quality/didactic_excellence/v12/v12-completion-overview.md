@@ -44,7 +44,7 @@ repeat-count cases and hand calculations are author checks for Astra to review.
 | #128 [`alg:III_3_hypertime_pseudocode`](../../../../book/canonical/band3/ch25_argesim_hybride_des_systeme.tex) in `sec:III_3_python`, `685e0335982bb37dd7fca4f3b098f4d657f4fa969217511b03c874c0fab61a2c` | The #128 crosswalk checked `nsa_devs/hypertime.py` and `nsa_devs/scheduler.py`, both unchanged since its pin. The matching facet is lexicographic macro/micro time, then priority and insertion order among pending events, with past-time rejection. L2 separately read the time-order and cancellation contract at `eq:II_9_sort_key` (section `sec:II_9_kalender`, SHA-256 `a10ba9774cc099f3e31029e0026ffd18e5a121b75b3e65caf8797e5393621c43`, identical to its reviewed block). The III.3 listing describes a teaching calendar. | Tombstone, event-limit and clock-advance equivalence of the whole listing. The C10 production stick scan is a separate implementation. |
 | #128 [`alg:II_11_d2q9_step`](../../../../book/canonical/band2/ch21_pde_lbm_solver.tex) in `sec:II_11_algorithmus`, `0435d3e901949a017da4db05f531dd9bd291df50e8f04d0300004468852ad160` | L2 below checked this exact block for positive input density, old/new buffers, one finite tick and moving-wall reflection. The #128 crosswalk reconciled the negative outgoing push sign with the positive incoming pull sign (opposite lattice vectors). | A runtime density fallback or full-field accuracy. |
 | #128 [`alg:III_5_lbm_pseudocode`](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex) in `sec:III_5_python`, `126ad9acc8c2636a7cb9ea150af7a1c9336a6272f3ee5d352222b69971866c6d` | The crosswalk distinguished north-lid-priority teaching links from stationary production corners. Astra's reviewed change from `7daefb6` to this pin (binary diff SHA-256 `ef5a9035264582094fd429872ba95882ed413eb65c09fba15b7131c9747631fa`) covers the new guards: finite tau > 1/2 and finite lid speed, integer nx >= 1 and ny >= 3, finite positive density before division. `labs/core_bachelor/experiments/beispiele/lbm_d2q9.py` uses reference density one in the link correction. | Numerical equivalence to the stationary-corner production kernel or any full cavity run. |
-| #133 | [DAE and MPC worked examples and reading-sample comparison](source-transfer.md#editorial-standard-133) bind the current anchors to PROOF-03, PROOF-07 and the independent pilot. | Chapter-wide rubric application and the second reading-sample comparison specified there. |
+| #133 | [DAE and MPC worked examples and reading-sample comparison](source-transfer.md#editorial-standard-133) bind the current anchors to PROOF-03, PROOF-07 and the independent pilot. | Independent reread of the corrected III.11 prose and separate print review. The table records the scoped I.8 and Waermestab/FNO source results. |
 
 **Independent inputs.** Each [mathematical reconstruction](../mathematical_reconstruction)
 names its reviewer, premises and source hashes at `4741c21574a58c48247847b1af11e540136f3f19`.
@@ -67,8 +67,19 @@ are LettaHead's scoped source readings at `eec9f956f048899c525ce2184ba0656d4bf13
 **Historical limits.** The [M8 signoff](../reviews/m8_critic_auditor_signoff.md)
 (SHA-256 `188f404a7bc505b14712124f9ae7dd587ee861e7e9582cf7e32161f7220527aa`)
 audited 337 coverage records and 131 findings at `a84b939e0b9598293468337d9d98c9029248ac9a`.
-Astra counted 13 exact eligible text matches. The supplied count has no row IDs.
-Individual M8-to-current bindings remain NOT VERIFIED.
+Astra matched the historical interval hashes at `6b6fb5488208f2c892825cb45e86e523f3d28749`.
+These 13 zero-based JSON pointers identify the reviewed **TEXT INTERVAL** only.
+
+| M8 coverage file | JSON pointers within the file |
+| --- | --- |
+| [m8_band1_p1_coverage.json](../coverage/m8_band1_p1_coverage.json) | `#/coverage_records/9`, `#/coverage_records/16`, `#/coverage_records/17`, `#/coverage_records/31`, `#/coverage_records/59` |
+| [m8_band1_p2_coverage.json](../coverage/m8_band1_p2_coverage.json) | `#/records/21`, `#/records/30`, `#/records/35` |
+| [m8_band2_p1_coverage.json](../coverage/m8_band2_p1_coverage.json) | `#/records/8`, `#/records/43` |
+| [m8_band2_p2_coverage.json](../coverage/m8_band2_p2_coverage.json) | `#/records/2`, `#/records/24`, `#/records/32` |
+
+The II.5 interval (`m8_band2_p1_coverage.json#/records/43`) crosses a current
+section boundary. Whole current sections, labs, figures and runtime are outside
+these interval matches.
 
 The [runtime receipt](../../../reviews/deep_review_2026-12-07/evidence/runtime_acceptance.json)
 (SHA-256 `e8ccd68d52371e5bb70b6cd0aa890283ccc7906ef7810544651ba5805f0b6219`)
