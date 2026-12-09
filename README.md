@@ -96,15 +96,18 @@ and compatibility archive are separate products, not Core or Full.
 
 ## Six Automated Quality Gates
 
-Execute all quality gates via `scripts/run_quality_gates.py`:
+Use one detached report directory per candidate. Run each required gate once
+and retain its report for W10.
 
 ```sh
-python3 scripts/run_quality_gates.py --gate fast
-python3 scripts/run_quality_gates.py --gate numerical
-python3 scripts/run_quality_gates.py --gate laboratory
-python3 scripts/run_quality_gates.py --gate scientific
-python3 scripts/run_quality_gates.py --gate publication
-python3 scripts/run_quality_gates.py --gate extended_research
+GATES_DIR="$(mktemp -d "$HOME/argesim-gates.XXXXXXXX")" || exit 1
+export GATES_DIR
+python3 scripts/run_quality_gates.py --gate fast --output-dir "$GATES_DIR"
+python3 scripts/run_quality_gates.py --gate numerical --output-dir "$GATES_DIR"
+python3 scripts/run_quality_gates.py --gate laboratory --output-dir "$GATES_DIR"
+python3 scripts/run_quality_gates.py --gate scientific --output-dir "$GATES_DIR"
+python3 scripts/run_quality_gates.py --gate publication --output-dir "$GATES_DIR"
+python3 scripts/run_quality_gates.py --gate extended_research --output-dir "$GATES_DIR"
 ```
 
 The extended gate skips unless `--run-extended` is supplied. Opt-in currently

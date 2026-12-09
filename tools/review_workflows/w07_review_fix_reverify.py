@@ -72,21 +72,17 @@ def build_fix_work_packages(
 
 def _infer_affected_tests(source_path: str) -> list[str]:
     tests = ["python3 scripts/check_ascii.py"]
+    gate = "fast"
     if source_path.startswith("book/"):
-        tests.extend(
-            [
-                "python3 -m unittest tests.test_grand_revision_infra",
-                "python3 scripts/run_quality_gates.py --gate fast",
-            ]
-        )
+        tests.append("python3 -m unittest tests.test_grand_revision_infra")
     elif source_path.startswith("labs/"):
-        tests.append("python3 scripts/run_quality_gates.py --gate laboratory")
+        gate = "laboratory"
     elif source_path.startswith("argesim_benchmarks/solvers/sciml"):
-        tests.append("python3 scripts/run_quality_gates.py --gate scientific")
+        gate = "scientific"
     elif source_path.startswith(("argesim_benchmarks/", "nsa_devs/")):
-        tests.append("python3 scripts/run_quality_gates.py --gate numerical")
-    else:
-        tests.append("python3 scripts/run_quality_gates.py --gate fast")
+        gate = "numerical"
+    tests.append(f"python3 scripts/run_quality_gates.py --gate {gate} "
+                 '--output-dir "${GATES_DIR:?set a detached directory for this candidate}"')
     return tests
 
 
