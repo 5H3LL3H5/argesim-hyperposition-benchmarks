@@ -89,7 +89,14 @@ F\"ur ein $s$-stufiges FSAL-Verfahren sinkt die Zahl der Funktionsauswertungen \
   \item \texttt{BS3(2)} ($s = 4$): $1 + 3N$ statt $4N$ Auswertungen (asymptotisch $25\,\%$ Ersparnis);
   \item \texttt{DP5(4)} ($s = 7$): $1 + 6N$ statt $7N$ Auswertungen (asymptotisch $1/7 \approx 14{,}3\,\%$ Ersparnis).
 \end{itemize}
-Bei einer \textbf{Schrittablehnung} bleiben $(t_n, \statevec{y}_n)$ und der zwischengespeicherte Wert $\statevec{k}_1$ unver\"andert g\"ultig (sofern $\statevec{f}$ den zustandslosen Vertrag aus \kapref{ch:II_1} erf\"ullt). Erst ein Modus- oder Parameterwechsel am Ereignis entwertet den FSAL-Puffer und erzwingt eine Neuauswertung von $\statevec{k}_1$ im neuen Vektorfeld.
+Bei einer \textbf{Schrittablehnung} bleiben $(t_n, \statevec{y}_n)$ und der zwischengespeicherte Wert $\statevec{k}_1$ unver\"andert g\"ultig (sofern $\statevec{f}$ den zustandslosen Vertrag aus \kapref{ch:II_1} erf\"ullt). Nach einem Zustandsreset ist der FSAL-Puffer ebenfalls zu verwerfen,
+sofern die bereits berechnete Stufe nicht exakt zum neuen Zustand
+und zum dort geltenden Vektorfeld geh\"ort. Das gilt auch ohne
+Modus- oder Parameterwechsel. Beispielsweise liefert $y'=-2y$
+bei $y^-=1$ die gespeicherte Steigung $-2$; nach dem reinen Reset
+$y^+=3$ muss die neue Anfangssteigung $-6$ sein.
+Ein Wechsel des Vektorfeldes oder seiner Parameter verlangt dieselbe
+G\"ultigkeitspr\"ufung beziehungsweise Neuauswertung.
 \end{satzbox}
 
 \subsection{Toleranzskalierung, Fehlerma{\ss} und Reglertypen (I vs.\ PI)}

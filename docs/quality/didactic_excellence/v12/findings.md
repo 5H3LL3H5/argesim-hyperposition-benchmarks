@@ -97,3 +97,23 @@ The initial source branch `rev/v12-visual-didactics@626456e` is an ancestor
 of the base. Its absent atlas payload was not applied. The asset manifest
 pins the original drawing-source commit for unchanged cards. The six
 corrected cards point to the delta drawing-source commit and their new hashes.
+
+## Targeted follow-up after independent partial review of d80138f
+
+This paragraph supplements, rather than closes, historical findings above.
+See [the per-issue completion overview](v12-completion-overview.md) and the
+[separate selected-PDF register](additional-pdf-transfer.md).
+
+- III.9 exercise: all twelve scores jointly exchangeable and almost surely
+  pairwise distinct; equally likely strict ranks and common-continuous-U
+  counterexample explained. The theorem and A132-UQ-T01 code are unchanged.
+- II.2: pure state reset invalidates a stale FSAL slope even with unchanged
+  mode/parameters (-2 before, -6 after the stated reset).
+- II.3: cubic-RHS interior error separated from exact endpoint quadrature;
+  fixed-T exponential test verifies global endpoint order five.
+- III.5: question before formula, positive force directions, numeric signed
+  exercise, separate official/pilot contract, limited equal-DOF comparison
+  and residual-versus-exitcode bridge. G1/G4 and mirror section retained.
+
+These are author corrections. Independent acceptance of the new candidate,
+PDF/layout, raw empirical reproduction and object rights remain NOT VERIFIED.

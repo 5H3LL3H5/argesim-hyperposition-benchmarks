@@ -66,7 +66,9 @@ text-inspected as private inputs during the preceding v12 integration.
 | Dortmund Referenzsolver | `e32a664b4af734a6dfcc56a2254dda06edcfa5b11dd0169b8463a9434d07fd6c` | In the frequency and operator sections, use a small control problem before transferring to a changed geometry. State the question answered by each metric. |
 | Band III Waermestab Leseprobe FNO | `989c868f554e7b934a5d09fb333fb43221c998519e3c7bd25af047ea2093b7c7` | In the opening heat example distinguish analytic modal attenuation, model structure, soft residuals and solver correction. |
 
-No sample content, sample artwork, or private Drive URL is included in this
+Selected reported facts from physical pages 85-87 now appear in independent
+prose; see [the separate additional-PDF register](additional-pdf-transfer.md).
+No original sample artwork, raw data or private Drive URL is included in this
 checkout. All new atlas visuals are original schematic drawings from
 `book/figures/band3/atlas/cards.csv`. The [atlas intake](../figure_audit/atlas_v12_intake.json)
 records references, source embeddings, input hashes, and each drawing hash.

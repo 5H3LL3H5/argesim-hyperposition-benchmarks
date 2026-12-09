@@ -365,6 +365,18 @@ eigene Vergleichsf\"alle. Eine station\"are Kontrolle bei
 $\mathrm{Re}=20$ beantwortet keine Fehlerfrage zum Transienten
 bei $\mathrm{Re}=100$.
 
+\paragraph{Leitfrage und Prinzip.}
+K\"onnen die beiden Drucksonden stimmen, obwohl der Auftrieb das
+falsche Vorzeichen hat? Die Sonden sehen zwei Punkte; die Druckkraft
+summiert das Druckfeld auf dem ganzen Zylindermantel. Widerstand
+misst die Kraft in Str\"omungsrichtung, Auftrieb die Querkraft.
+Eine passende Druckdifferenz pr\"uft deshalb nur einen Teil der
+Referenz. Das eigene Kreisbeispiel~\ref{bsp:III_5_dfg_druckkraft}
+zeigt den Unterschied ohne Str\"omungsl\"oser.
+Zuerst vereinbaren wir Modell, Rand und Messgr\"o{\ss}en wie in
+\kapref{ch:III_1}; danach trennen wir den algebraischen L\"oserfehler
+nach \kapref{ch:II_3} vom Fehler dieser Zielgr\"o{\ss}en.
+
 \paragraph{Geometrie, Rand und Ausgaben.}
 Im dokumentierten 2D3-SI-Fall gelten $L=2{,}2\,\mathrm m$,
 $H=0{,}41\,\mathrm m$, $(x_c,y_c)=(0{,}2,0{,}2)\,\mathrm m$,
@@ -411,9 +423,9 @@ am Mantel vor und hinter dem Zylinder (\abbref{fig:III_5_dfg_sonden}).
   \put(65,49){$p_{\rm vorn}$}
   \put(156,49){$p_{\rm hinten}$}
   \put(125,50){\vector(0,1){22}}
-  \put(131,68){\small $+y$}
+  \put(131,68){\small $+y$: Auftrieb}
   \put(222,31){\vector(1,0){30}}
-  \put(255,29){\small $+x$}
+  \put(213,19){\small $+x$: Widerstand}
   \put(43,7){\small $z$ entlang der Zylinderachse}
 \end{picture}
 \caption{Zylinderquerschnitt und Lage der Drucksonden. Die Skizze
@@ -470,8 +482,26 @@ $D=0{,}10\,\mathrm m$. Am Auslauf wird eine nat\"urliche
 Randbedingung angesetzt. Die Kraftnormierung verwendet
 $U_{\rm ref}=1\,\mathrm{m/s}$ und die feste projizierte
 Fl\"ache $A_{\rm ref}=DH=0{,}041\,\mathrm{m^2}$.
-Diese Angaben definieren den 3D-Vergleichsfall. Die
-2D-Sondenskizze zeigt die Lage der Sonden im Querschnitt.
+SB, S.~55, nennt ferner Ruhe bei $t=0$ und das Fenster
+$0\le t\le8\,\mathrm s$. Das parabolische Produktprofil hat
+im Zentrum den Spitzenwert $2{,}25\sin(\pi t/(8\,\mathrm s))\,\mathrm{m/s}$.
+Dies ist der dokumentierte Pilotvertrag; die 2D-Sondenskizze zeigt
+nur die Lage der Sonden im Querschnitt.
+
+Davon getrennt belegt die
+\href{https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_flow3d/dfg_flow3d_configuration.html}{offizielle 3D-Benchmarkkonfiguration}
+(Gleichung~3) das Produktprofil
+\[
+ u_x(0,y,z,t)=16U_m\frac{yz(H-y)(H-z)}{H^4}
+             \sin\!\bigl(\pi t/(8\,\mathrm s)\bigr),
+ \qquad U_m=2{,}25\,\mathrm{m/s},\quad u_y=u_z=0.
+\]
+Sie nennt $\nu=10^{-3}\,\mathrm{m^2/s}$, haftende W\"ande und
+nat\"urlichen Auslauf. Der Querschnittsmittelwert bei Profilspitze
+ist $(2/3)^2U_m=1\,\mathrm{m/s}$.
+Die \"Ubereinstimmung dieser Modellbestandteile belegt weder
+dieselbe Diskretisierung noch einen bestandenen 8-s-Pilotlauf.
+Der beidseitige 2D-Archivrand bleibt ein anderer Vertrag.
 
 Die station\"are Kontrolle bei $\mathrm{Re}=20$ und der
 instation\"are 3D-Vergleich bis $8\,\mathrm s$ stellen
@@ -823,6 +853,40 @@ Nachlaufverfeinerung w\"are eine Kontrollprobe. Ein
 vollst\"andiges Spiegelfenster bis $8\,\mathrm s$ ist
 nicht belegt.
 
+\subsubsection{Begrenzte Kontrollprobe bei gleicher Zahl Unbekannter}
+\label{subsec:III_5_dfg_dof_probe}
+Der eigene Arbeitsbericht \emph{Dortmund-Referenzsolver},
+physische S.~85--86 (separates PDF-Transferregister), berichtet
+einen verwandten Vergleich zur eben formulierten Kontrollidee.
+Vom Elternnetz mit $15\,752$ Unbekannten ausgehend haben Wand-
+und Nachlaufvariante jeweils $16\,240$, also $488$ zus\"atzliche
+Unbekannte. Das ist gleiche Systemgr\"o{\ss}e, kein Nachweis gleicher
+Laufzeit. Nur bei $28$ von $160$ Mantelfl\"achen wird die wandseitige
+H\"ohe verk\"urzt; die Druckspur auf den Manteldreiecken bleibt
+unverfeinert. Ein vollst\"andiger Ringtest ist dies nicht.
+
+Auf $34$ gemeinsamen Ausgaben bis $1{,}650\,\mathrm s$ sinkt der
+berichtete Auftriebs-RMS von $0{,}004658$ auf $0{,}003768$
+(Wand, rund $-19{,}1\,\%$); im Nachlauf steigt er auf $0{,}004714$
+(rund $+1{,}2\,\%$). Keine Variante korrigiert das Vorzeichen;
+die Wandprobe vergr\"o{\ss}ert zudem den Widerstandsfehler.
+Die Zahlen sind berichtete Ergebnisse, hier nicht reproduziert.
+Dieses Fenster ist vom Spiegeltest mit $59$ Ausgaben bis
+$2{,}9\,\mathrm s$ getrennt und liefert keine 8-s-Abnahme.
+
+\paragraph{Konvergenz vor Kraftvergleich.}
+\label{par:III_5_dfg_exitcode}
+S.~87 desselben Arbeitsberichts nennt einen FEAT3-Funktionstest
+mit f\"unf konvergierten Schritten bis $0{,}050\,\mathrm s$.
+Im gr\"o{\ss}eren Versuch w\"achst das nichtlineare Residuum dagegen
+von $8{,}61\cdot10^{-5}$ auf $2{,}84\cdot10^7$, obwohl der
+Prozess Exitcode $0$ meldet. Ein regul\"ares Prozessende belegt
+keine gel\"oste Gleichung: Kontrolliere den wahren Defekt nach
+\abschnref{subsec:II_3_frozen_system}, bevor Zielgr\"o{\ss}en nach dem
+Evidenzvertrag in \abschnref{subsec:III_1_dfg_evidenz} verglichen werden.
+Das ist weder eine Reproduktion des historischen FFL1 noch eine
+neue Erkl\"arung f\"ur den 3D-Auftriebsfehler.
+
 \noindent\textbf{Quellen- und Datengrenze.}
 Die Fundstellen RP01--04, SB/ST S.\ 32--65, ST66--84 und Z05--Z16
 sind in der v12-Quellenmatrix mit Dateihashes gebunden.
@@ -846,6 +910,29 @@ Der Benchmark~CP2 demonstriert exemplarisch, wie Gitter-Boltzmann-Automaten, ada
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.5]
+\begin{aufgabe}[Transfer]{Zwei Drucksonden und der ganze Mantel}
+\label{ex:III_5_dfg_druckkraft}
+Verwende die synthetischen Spuren aus
+\bspref{bsp:III_5_dfg_druckkraft} mit $R=0{,}05\,\mathrm m$
+und $p_0=2\,\mathrm{Pa}$. Berechne beide Sondenwerte und die
+Druckauftriebskraft pro L\"ange. Was \"andert sich bei doppeltem
+$p_0$? Erkl\"are, welche Information den Sonden fehlt.
+
+\textbf{Kontrollrechnung.} Vorn ist $\cos\pi=-1$, hinten
+$\cos0=1$; der Sinus verschwindet an beiden Punkten.
+Also sind $p_{\rm vorn}=-2\,\mathrm{Pa}$ und
+$p_{\rm hinten}=+2\,\mathrm{Pa}$, somit in beiden F\"allen
+$\Delta p=-4\,\mathrm{Pa}$. Mit der K\"orpernormalen ins Fluid
+und Drucktraktion $-p\boldsymbol n$ ergibt die Integration
+$F'_{y,p}(p_+)=-0{,}1\pi\,\mathrm{N/m}\approx-0{,}31416\,\mathrm{N/m}$
+und $F'_{y,p}(p_-)=+0{,}1\pi\,\mathrm{N/m}$.
+Bei doppeltem $p_0$ sind es $\Delta p=-8\,\mathrm{Pa}$ und
+$F'_{y,p}(p_\pm)=\mp0{,}2\pi\,\mathrm{N/m}$.
+Die Sonden erfassen den Sinusanteil nicht, das Kraftintegral schon.
+Dies sind Lehrwerte, keine Dortmunder Messdaten; die quellgebundene
+Zyklusrechnung steht in \abschnref{subsec:III_5_dfg_zyklen}.
+\end{aufgabe}
+
 \begin{aufgabe}[Basis]{Reynolds- und BGK-Parametrisierung f\"ur D2Q9}
 \label{ex:III_5_1}
 Eine D2Q9-Kavit\"atssimulation soll bei $\Rey = 400$ auf einem $129 \times 129$-Gitter mit konstanter Deckelgeschwindigkeit $U_0 = 0{,}08$ laufen. Berechnen Sie die Gitterviskosit\"at $\kinvisc$, die Relaxationszeit $\tau$, die Mach-Zahl $\Ma$ sowie die ben\"otigte Tick-Zahl $n$ f\"ur die Konvektionszeit $t^\ast = 80{,}0$. \loesungsverweis{sol:III_5_1}

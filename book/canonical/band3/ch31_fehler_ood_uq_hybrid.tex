@@ -228,8 +228,12 @@ Aufruf ergibt dort denselben Radius wie \texttt{fit} und das Ziel
 bleibt ein simultanes Feldband am festen Horizont.
 
 \paragraph{\"Ubung mit Kontrollwerten.}
-Elf austauschbare Kalibriertrajektorien liefern je einen stetigen
-Score, der zehnfach gespeichert wird. Bestimme bei $\alpha=0{,}1$
+Die neue Trajektorie soll in keiner Ranglage bevorzugt sein:
+Alle zw\"olf Scores (elf Kalibriertrajektorien und die neue Trajektorie)
+seien gemeinsam austauschbar und fast sicher paarweise verschieden,
+etwa i.i.d. mit stetiger Verteilung. Dann sind die zw\"olf strikten
+Ranglagen des neuen Scores gleich wahrscheinlich. Jeder der elf
+Kalibrierscores wird zehnfach gespeichert. Bestimme bei $\alpha=0{,}1$
 den verwendeten Rang bei flacher und gruppierter Kalibrierung.
 Welcher Rang des zw\"olften Trajektorienscores wird jeweils noch
 abgedeckt? Kl\"are den Unterschied zwischen Zeilenrang und Rang der
@@ -237,6 +241,12 @@ Kalibriertrajektorie. \textbf{Kontrollwerte.} Flach gilt $k=100$,
 also der zehnte der elf verschiedenen Kalibrierscores. Zehn der
 zw\"olf m\"oglichen neuen R\"ange sind gedeckt, also $5/6$.
 Gruppiert gilt $k=11$ und damit $11/12$.
+Einzeln stetige Randverteilungen reichen daf\"ur nicht: Sind alle
+zw\"olf Scores dasselbe $U\sim\mathcal U(0,1)$, bleiben sie gemeinsam
+austauschbar und einzeln stetig, sind aber stets gebunden. Beide
+inklusiven B\"ander decken dann mit Wahrscheinlichkeit $1$.
+Das widerspricht der unteren Deckungsschranke in
+Satz~\ref{satz:III_9_conformal} nicht.
 
 \subsection{Austauschbarkeit und Regime-OOD am Leitbeispiel~LB-01 (Feder-Masse-D\"ampfer)}
 \label{subsec:III_9_lb01_uq}

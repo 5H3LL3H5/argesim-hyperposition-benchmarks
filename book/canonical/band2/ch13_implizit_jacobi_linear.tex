@@ -110,7 +110,22 @@ Die letzte Zeile von $\mat{A}$ stimmt mit $\statevec{b}\transpose$ \"uberein (\e
   3600\bigl(\abs{D(z)}^2 - \abs{N(z)}^2\bigr) = w^3 + 18xw^2 + 144x(x+3)w + 480x(x^2 + 3x + 15) \ge 0,
   \label{eq:II_3_radau_lstab}
 \end{equation}
-und wegen $\deg D = 3 > \deg N = 2$ gilt $R(z) \to 0$ f\"ur $\abs{z} \to \infty$ (strenge L-Stabilit\"at). Im affinen Fall $\tdot{y} = \lambda y + g(t)$ reicht eine einzige $3\times 3$-LU-Faktorisierung solange das Produkt $z = \hstep\lambda$ konstant bleibt. Beachten wir jedoch den Unterschied zwischen klassischer Endpunktsordnung~$5$, Stufenordnung~$3$ und der dichten Lagrange-Kollokationskurve $p(\theta) = y_n + \hstep\sum_{j=1}^3 K_j \int_0^\theta \ell_j(s)\dd s$: F\"ur $\tdot{y} = t^3$, $y(0) = 0$ liegt der exakte Wert bei $\theta = 1/2$ um $\hstep^4 \int_0^{1/2} w(s)\dd s = \hstep^4/320$ \"uber der kubischen Kollokationskurve (Ordnung~$4$ im Inneren gegen\"uber Ordnung~$5$ am rechten Rand). Bei einer Verkleinerung von $\hstep$ halbiert sich der Innenfehler dort um den Faktor~$16$, der Endfehler um~$32$.
+und wegen $\deg D = 3 > \deg N = 2$ gilt $R(z) \to 0$ f\"ur $\abs{z} \to \infty$ (strenge L-Stabilit\"at). Im affinen Fall $\tdot{y} = \lambda y + g(t)$ reicht eine einzige $3\times 3$-LU-Faktorisierung solange das Produkt $z = \hstep\lambda$ konstant bleibt. Beachten wir jedoch den Unterschied zwischen klassischer Endpunktsordnung~$5$, Stufenordnung~$3$ und der dichten Lagrange-Kollokationskurve $p(\theta) = y_n + \hstep\sum_{j=1}^3 K_j \int_0^\theta \ell_j(s)\dd s$: F\"ur $\tdot{y} = t^3$, $y(0) = 0$ liegt der exakte Wert bei $\theta = 1/2$ um $\hstep^4 \int_0^{1/2} w(s)\dd s = \hstep^4/320$ \"uber der kubischen Kollokationskurve (lokaler Innenfehler der Ordnung~$4$).
+Halbieren von $\hstep$ verkleinert diesen Innenfehler um den Faktor~$16$.
+Am rechten Rand ist die Radau-Quadratur f\"ur $t^3$ jedoch exakt:
+Der Endpunktfehler ist null, also gibt es hier keinen Fehlerquotienten~$32$.
+
+Die globale Endpunktordnung pr\"uft man stattdessen bei einem festen
+Endzeitpunkt mit mehreren Schritten. F\"ur $y'=-2y$, $y(0)=1$,
+$T=1$ und $\hstep=1/N$ gilt mit der obigen Stabilit\"atsfunktion
+$y_N=R(-2/N)^N$. Gegen $y(1)=\exp(-2)$ ergeben sich f\"ur
+$N=10,20,40$ die absoluten Fehler
+$1{,}16455606\cdot10^{-8}$,
+$3{,}69709732\cdot10^{-10}$ und
+$1{,}16489104\cdot10^{-11}$.
+Die Quotienten sind etwa $31{,}50$ und $31{,}74$ und n\"ahern
+sich $2^5=32$. Diese Rechnung verwendet exakt gel\"oste Stufen;
+Iterations- und Rundungsfehler d\"urfen den Ordnungsvergleich nicht dominieren.
 
 \subsection{Variable-Schrittweite-BDF und der Neustart nach Unstetigkeiten}
 \label{subsec:II_3_bdf}
