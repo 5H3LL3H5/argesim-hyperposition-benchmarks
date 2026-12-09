@@ -17,15 +17,34 @@ The [fixed v12 DAG and per-issue proof requirements](issue-reconciliation.yaml) 
 
 Project control's `validate-dag --plan` checks missing edges and cycles. Its `v12-next --snapshot FILE` reads GitHub REST `issues` and `pr`, independently expected `head` and `base`, observed `active` handoff (or explicitly idle `null`), and optional numeric `priorities` by issue ID. At this pin the CLI returns HOLD without an authenticated observation provider. Only the pure decision function accepts that provider from a trusted caller. An operator can reuse a verified receipt on its exact scope without asking for the same review again.
 
+### Choosing a model for one handoff
+
+Run `python3 tools/review_workflows/project_control.py select-role --task task.json --provider openai --capabilities caps.json`.
+The operator supplies the classification and an opaque task ID unique to the revision and attempt. Use canonical role-instance IDs from the assignment. A reviewer needs a distinct `author_instance` even when both use the same engine.
+
+| Classification | Minimum | Result |
+|---|---|---|
+| Mechanical, e.g. comparing hashes | None | `SCRIPT`, even without an engine or capability file |
+| Routine implementation or review | STANDARD | Select the role's configured model and effort |
+| Planning, math, release judgment or sensitive state transitions | DEEP | Require an explicitly supported DEEP choice |
+
+A sample judgment task is `{"task":"example-r1","kind":"judgment","role":"implementer","instance":"author-1","risk":"routine"}`. Choose a role from `planner`, `implementer` and `reviewer`, and a risk from `routine`, `math`, `release` and `sensitive-state`. An optional `override` repeats the exact `task` and `role` and requests a higher `profile` or an allowed `effort`. For a script, `{"kind":"mechanical"}` suffices.
+
+The [engine mapping](role-models.json) lists the default pair first, followed by any permitted stronger task choices for that role and profile. Supply an alternate table with `--mapping`. The OpenAI example defaults to Sol high for implementation and Astra for planning and deep review. The AGY example uses the tier-specific Neon IDs in the [engine registry](../agent_registry.json). A current operator capability configuration must separately admit the exact provider, profile, model and effort. For the sample task the input shape is `{"openai":{"STANDARD":{"gpt-6.2-sol":["high"]}}}`. Missing support returns `HOLD` (exit 2).
+
+A profile upgrade compares the selected effort with the supported default for this role and risk before the override. It must meet or exceed that default in the provider's declared effort order. Distinct model IDs require a documented common effort scale in `effort_family`, as for the [tier-specific Neon IDs](../decisions/agy_workflow_inspection.md). A weaker or incomparable choice returns `HOLD`.
+
+`selected` is the proposed configuration. CLI output leaves `actual` null. A trusted caller may later supply independently verified invocation readback for the same task attempt, role and instance. A mismatch reports both configurations and returns `HOLD`. Execution and independent review remain separate handoffs.
+
 ### Workflow triggers
 
-At the published #152 baseline `ab1f567`, path filters select a workflow. They do not establish which deliverable passed. The candidate-only selection is local to `b82aa80`; its published-PDF correction is local to `3e435e3`.
+Path filters select a workflow. Consult the [Studienbuch trigger table and rollout prerequisites](../../../../README.md#when-studienbuch-builds-the-full-candidate) to identify the requested deliverable.
 
 | Trigger | Owner | Required input | Result |
 |---|---|---|---|
 | PR, main push or manual [reference-suite](../../../../.github/workflows/reference-suite.yml) | Reference CI | Matching published edition for the four-interpreter matrix | Stable required summary fails for missing, skipped or failed required results. |
 | PR to main or main push except ignored evidence/report paths; manual [didactic-delta-review](../../../../.github/workflows/didactic-delta-review.yml) | W09 | Compared source revisions | Impact analysis for review. Independent acceptance remains outstanding. |
-| Matching PR/main push, book tag, manual or reusable [studienbuch](../../../../.github/workflows/studienbuch.yml) | Book CI | Source and operator checks; published edition, manifest and PDF checks when applicable | Published workflow can still build on ordinary events. Trial keeps ordinary Gate 5 at NOT_REQUESTED. Full stage only on explicit first-candidate dispatch or existing strict dispatch, book tag or strict reusable call. First production validates new bytes without old PDFs. Missing required RC outputs fail. |
+| Matching PR/main push, book tag, manual or reusable [studienbuch](../../../../.github/workflows/studienbuch.yml) | Book CI | Source and operator checks plus published edition, manifest and PDF checks when applicable | Ordinary Gate 5 is NOT_REQUESTED. Explicit first production checks the accepted SHA and edition and validates the new bytes. Strict dispatch, book tag or strict reusable call requires the published checks. Missing required RC outputs fail. |
 | S7 paths on PR; main push or manual [s7-reference](../../../../.github/workflows/s7-reference.yml) | S7 CI | Pinned reference inputs and validators | Reference reproduction and recovery receipts on the configured interpreters. |
 | Explicit [cloud-pdf-validate](../../../../.github/workflows/cloud-pdf-validate.yml) | Authorized preview operator | Accepted cloud snapshot and affected volume | Use the existing volume preview for layout. For an actually changed SVG inspect its bytes; for a changed figure PDF use `scripts/render_pdf_pages.py` on its affected page. Producer/registry changes require an identified figure. Plumbing verification needs its own justification. |
 | Explicit [cp2-qss-langlauf](../../../../.github/workflows/cp2-qss-langlauf.yml) | Authorized benchmark operator | Requested long run and selected checkpoints or published seeds | Checkpointed CP2 integration. A book or ticket edit never requests this run. |

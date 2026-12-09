@@ -74,9 +74,60 @@ exact staged files, use its detached report directory as `GATES_DIR`. Skip
 directory creation and the publication command in the gate runbook. Supply the
 existing successful `publication_report.json` to W10.
 
-The existing Studienbuch manual workflow offers `produce_candidate` for this
-first build. Published-manifest validation applies to the artifact verification
-jobs. Use `book/build/build_books.py` for standalone TeX reproduction.
+### When Studienbuch builds the full candidate
+
+| Event at the selected source | Gate 5 | Required inputs |
+|---|---|---|
+| Ordinary PR, main push, or manual branch dispatch with both flags off | `NOT_REQUESTED` | Existing source, published-artifact, operator and reference checks keep their own results. |
+| Manual `produce_candidate=true` | Build the first candidate once | Supply the independently accepted full `accepted_source_sha` and `expected_edition=v12.0`. The event SHA, checkout and source edition must match. This route skips the published-book job. |
+| Manual `release_check=true` or a `book-v*` release tag | Build once after strict verification | Source and published-book checks must both pass. The tag selects its edition. |
+| Reusable workflow call | `release_check` defaults to true. False selects checks only on a branch. | The caller's event/ref and the called workflow's inputs apply. There is no in-tree caller at this revision. |
+
+A dispatch selecting both flags fails. On a book tag, a first-candidate
+request must also agree with the tag's edition. For a required build, failed prerequisites,
+missing staged outputs or a failed upload block the handoff. Only a successful
+publication report for the six bound files can go forward to W10/#132.
+The separate Full lab ZIP exercise still tests the unpacked lab. Its large
+attachment is uploaded on explicit release checks. The four-interpreter
+reference suite keeps its existing artifact requirements. Use
+`book/build/build_books.py` for standalone TeX reproduction.
+
+Before any live request, obtain current independent #132 acceptance for the
+exact PR head, base and edition. The SHA comparison binds those bytes at
+checkout. Source-delta reviews and cached trigger tests supply no release authority.
+At `fd16647`, the default branch has the Studienbuch workflow with a v11.1
+default and only `release_check` and `expected_edition` dispatch inputs.
+Confirm the dispatch interface accepts the candidate inputs at the selected
+ref before rollout. Keep activation on hold while that capability is unverified.
+The existing event handoff also needs an atomic STARTING reservation and
+reconciliation against an observed matching run. Use a returned run ID only
+with a verified response protocol. An unknown acknowledgement stays on hold.
+
+**Preview an affected figure.** Set `base` and `head` to the two commits being
+reviewed. List surviving changed figure assets at the selected head.
+
+```sh
+git diff --no-renames --name-only --diff-filter=AM "$base" "$head" -- \
+  ':(glob)book/figures/**/*.svg' ':(glob)book/figures/**/*.pdf'
+```
+
+View a listed SVG directly. For a listed one-page PDF set `figure` to its
+exact path and preview those committed bytes outside the checkout.
+
+```sh
+preview=$(mktemp -d)
+git show "$head:$figure" > "$preview/figure.pdf" &&
+  python3 scripts/render_pdf_pages.py "$preview/figure.pdf" --pages 1 --out-dir "$preview"
+```
+
+For generator or data changes, use the W09 impact report, the figure registry
+and the actual diff to identify the affected ID. For example, from the reviewed
+checkout, regenerate a changed Band III v11 figure with
+`python3 book/figures/band3/generate_band3_v11_figures.py --only "$id" --out-dir "$preview"`.
+Shared inputs and generators without a per-figure selector require inspection.
+For layout in context use the affected volume of the existing
+[manual cloud PDF preview and its approval procedure](.github/workflows/README_cloud_pdf.md).
+Prose or CI edits alone require no figure regeneration.
 
 For v11.1, Git-backed Core and Full package inputs come from
 `HEAD`. Both modes record that source commit in `M14_BUILD.json`.

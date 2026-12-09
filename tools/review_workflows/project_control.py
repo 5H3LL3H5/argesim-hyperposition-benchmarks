@@ -842,6 +842,13 @@ def main(argv: list[str] | None = None) -> int:
     p_next = sub.add_parser("v12-next", help="Read-only pre-v12 handoff decision")
     p_next.add_argument("--snapshot", type=Path, required=True, help="GitHub observations and current handoff")
 
+    p_role = sub.add_parser("select-role", help="Select a Harness model or script offline")
+    p_role.add_argument("--task", type=Path, required=True, help="Classified task JSON")
+    p_role.add_argument("--provider", help="Engine chosen by the operator")
+    p_role.add_argument("--mapping", type=Path,
+                        default=REPO_ROOT / common.DIDACTIC_EXCELLENCE_REL / "v12/role-models.json")
+    p_role.add_argument("--capabilities", type=Path, help="Operator-supplied profile/model/effort capabilities")
+
     p_drift = sub.add_parser("check-drift", help="Detect stale or unknown status drift")
     p_drift.add_argument("--root", type=Path, default=REPO_ROOT)
     p_drift.add_argument("--state-dir", type=Path, default=None)
@@ -860,6 +867,23 @@ def main(argv: list[str] | None = None) -> int:
     p_fc.add_argument("--json", action="store_true")
 
     args = parser.parse_args(argv)
+    if args.command == "select-role":
+        from scripts.release_archive_guard import decode
+        from tools.review_workflows.role_selection import select_role
+
+        try:
+            task = decode(args.task.read_bytes())
+            mapping, capabilities = {}, {}
+            if task.get("kind") == "judgment":
+                mapping = decode(args.mapping.read_bytes())
+                if args.capabilities:
+                    capabilities = decode(args.capabilities.read_bytes())
+            decision = select_role(task, args.provider, mapping, capabilities)
+        except (OSError, ValueError) as exc:
+            decision = dict(action="HOLD", reason=str(exc), selected=None, actual=None)
+        print(json.dumps(decision, sort_keys=True))
+        return 2 if decision["action"] == "HOLD" else 0
+
     if args.command == "v12-next":
         from scripts.release_archive_guard import decode
         from tools.review_workflows import v12_issue_handoff
