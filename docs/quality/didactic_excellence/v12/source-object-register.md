@@ -24,7 +24,22 @@ the canonical fonts. Full-size and greyscale print acceptance remain open.
 | III.5 `fig:III_5_dfg_sonden` | RP01, SB06, Z12 and public DFG 2D3 specification. Cylinder section, streamwise and transverse axes, front and rear pressure probes. | Author-drawn schematic, no numerical field or physical mesh. Geometry facts are attributed. |
 | III.5 `fig:III_5_dfg_druckzellen` | ST67 and the cellwise pressure-space definition. Two traces can arise at an interior cell face. | Author-drawn conceptual cells. No published or pilot grid. |
 | III.5 `fig:III_5_dfg_spiegel` | ST82-84. Wall midpoint and the original, centered and mirrored cylinder positions. Coordinates of centers in metres. | Author-drawn schematic. Geometry locations are factual summary data from the report. |
-| Existing III.8 cards | SB22-31 and ST duplicates bind to the 20 pre-existing illustrations and captions in the [atlas intake](../figure_audit/atlas_v12_intake.json). | NO_TRANSFER. Prior delta semantics are covered independently on the integration base for the six corrected cards. Pairing individual original pages and final print proof remain NOT VERIFIED. |
+
+## Existing III.8 atlas
+
+- **Source and scope.** The [intake](../figure_audit/atlas_v12_intake.json)
+  records 20 schematic, author-drawn cards and 20 citation keys; six have an
+  explicit primary-source locator. `NO_TRANSFER` for SB22-31 and their ST
+  aliases means no archived artwork was inserted, not a page-by-page source
+  match. The previous independent delta covered the six corrected cards on
+  its own pin, not every card's semantic or provenance acceptance now.
+- **Rights.** The intake records original artwork and no third-party image
+  or private source bytes in those cards. This is the author provenance
+  statement, not an independent rights clearance. Permissions for any
+  underlying archival or third-party object remain separate by object; the
+  FeatFlow2 license below does not extend to those archives.
+- **Embedding and print.** TeX references and registered IDs are source
+  evidence. Actual PDF embedding, readability and greyscale remain NOT VERIFIED.
 
 ## Quantitative and external objects
 

@@ -12,16 +12,16 @@ Its partial PASS is limited to its stated pin and scope.
 | Issue | Exact current evidence / author disposition | Completion / missing evidence |
 | --- | --- | --- |
 | #124 Band I | `section-inventory.csv`; no Band I delta in this round. | NOT VERIFIED: current complete Band I DoD verdicts and layout receipt. |
-| #125 Band II | II.2 `subsec:II_2_fsal`: pure reset invalidates stale slope (-2 vs -6). II.3 `subsec:II_3_radau`: exact cubic-RHS endpoint distinguished from fixed-T order-5 test. `tests/test_v12_review_corrections.py`. ESDIRK sources unchanged from d80138f. | Targeted corrections only; NOT VERIFIED: disposition of all 23 historical findings and semantic/layout remainder. |
+| #125 Band II | [Scoped source recheck](band-ii-evidence.md): 13 current anchors/checks for the published categories, including the II.5 latch/flags and II.11 wall/corner correction. | NOT VERIFIED: individual disposition of the historical 23 FAIL / 17 NOT VERIFIED; new IDs are not a reconstructed historical ledger. Independent semantic/layout review remains open. |
 | #126 Band III | III.9 exercise beside `satz:III_9_conformal`: all 12 jointly exchangeable and almost surely distinct; common-U counterexample. III.5 `subsec:III_5_dfg`, `ex:III_5_dfg_druckkraft`, `subsec:III_5_dfg_dof_probe`, `par:III_5_dfg_exitcode`. | NOT VERIFIED: full chapter/algorithm DoD and layout outside this delta. UQ theorem and implementation retained. |
 | #127 Atlas | `book/figures/band3/atlas/cards.csv`, `docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json`, `docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json`; no atlas delta. | NOT VERIFIED: independent acceptance of all 20 current cards, embedding/provenance/rights and print readability. Historical 17/17 not transferred. |
 | #128 Listings | `listing-inventory.csv`; no listing conversion in this round. | NOT VERIFIED: complete algorithm/API/lab contract crosswalk, independent remainder disposition and layout. |
 | #131 Sources | `source-transfer-matrix.csv`: original 169 identities/statuses retained, only resolved line bindings regenerated; unchanged checked regenerator. `additional-pdf-transfer.md`: five selected physical pages, new bounded prose plus redundancy decisions. | NOT VERIFIED: empirical reproduction, missing raw objects, object rights and independent acceptance of this new delta. Twelve aggregate OPEN rows remain OPEN. |
 | #133 Guide | `source-transfer.md` editorial standard and `additional-pdf-transfer.md`; two exact sample hashes verified, selected pages text-read. `findings.md` retains FNO-02 FIXED, FNO-05 SUPERSEDED with PDF gate, QSS-03 NOT VERIFIED. | NOT VERIFIED: independent integrated guide/pilot verdict and remaining coupled-calendar parity. No whole-PDF acceptance inferred from selected pages. |
-| #134 Pilots | `catalog-pilots.md` task-level definitions and limitations, `catalog-cli.csv`. v12 scope exclusively C10, C13R (local CLI C13), C19R, CP2. | NOT VERIFIED: four specific independent candidate PASS receipts including data/reference/rights/readability. Missing details below. #153 rest catalog untouched. |
+| #134 Pilots | `catalog-pilots.md`, `catalog-cli.csv`, and Appendix B: v12 teaching scope is C10, C13R (local CLI C13), C19R and CP2. | Independent book/label review NOT VERIFIED. Unverified numerical evidence below goes to #153 after v12; it is not a v12 release gate. |
 | #138 Graphics registry | `book/figures/figure_registry.csv`, `book/figures/figure_registry_band3_v11.csv` (43 rows including 20 atlas cards); current W05 JSON in the private package `logs/w05.log`, atlas intake above. Static checks are recorded separately at the exact candidate. | NOT VERIFIED: consolidated independent registry/provenance/rights/integration and PDF receipt. W05 is not rights clearance. |
 
-## Missing specific pilot evidence (#134 only)
+## Deferred empirical pilot evidence (#153 after v12)
 
 - C10: same-run duration denominators and simultaneous-acquisition event trace;
   at least 50 per-seed deadlock endpoints distinguished from censoring/run limit.
@@ -34,8 +34,8 @@ Its partial PASS is limited to its stated pin and scope.
   with timer/wall convention; C3 printed-time conflict and corrected-variant
   pointwise parity. The Dortmund cylinder supplies none of these pilot PASSes.
 
-No new CFD/training, PDF/hosted CI, push, GitHub post, merge or release.
-The private testmatrix records actual commands, counts, deselections and skips.
+No new CFD/training, PDF/hosted CI, push, merge or release. Author checks do
+not replace the independent source or separately authorized PDF acceptance.
 No historical finding is silently closed by a static or author-only check.
 
 ## Round 2 source follow-up

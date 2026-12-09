@@ -54,7 +54,7 @@ All FIXED entries are author dispositions, pending independent delta review.
 | #124 two-tone DFT and vector calculus | FIXED | I.3 `subsec:I_3_dft_fft_einstieg` fixes displaced ticks, states normalized positive bins and derives the wrap. I.10 `subsec:I_10_nabla_field` computes all operations on one field. |
 | #124 remaining chapter revisions | OPEN | [Section inventory](section-inventory.csv). All 34 chapters plus appendices are inventoried. For unchanged sections, the inventory records bytes. Didactic sufficiency is pending. Other modelling, discretization and illustration requests require targeted review and edits. |
 | #125 heat-to-solver transfer | FIXED | II.3 `subsec:II_3_heat_thomas`: tridiagonal elimination, substitution checks, factor reuse and a conditioned comparison design. |
-| #125 historic 23 source failures and 17 unverified checks | NOT VERIFIED | [Frozen-band review](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/125#issuecomment-7479524720) gives group totals and example categories. The original candidate and full individual finding ledger were unavailable. Recheck observer order, FSAL, Radau/Newton conditions, C13 flags, DEVS confluence, QSS/LIQSS local time and CheQSS ties, scheduler, CMB/Time Warp, D2Q9 corners and M3/CP2 scope on this candidate. |
+| #125 historic 23 source failures and 17 unverified checks | NOT VERIFIED | The [current source recheck](band-ii-evidence.md) assigns new IDs, current anchors and observed witnesses to the categories in the frozen summary. Its scoped outcomes do not reconcile the missing individual historical IDs. |
 | #125 HSP-DEVS and matched DFG matrix comparison | OPEN | II.3 and Band II review. No matched matrix, actual runtime or HSP-DEVS parity supplied by this candidate. |
 | #126 III.9 fallback vs. formal bound | FIXED | III.9 introduction and `alg:III_9_hybrid`. Source distinguishes prototype, separate projection step and dual certificate. |
 | #126 remaining visual/applications sweep | OPEN | [Band III audit](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/126#issuecomment-7473475765) and section inventory. Archived evidence needs matched targets, units, references and timing across the remaining chapters. |
@@ -89,7 +89,7 @@ All FIXED entries are author dispositions, pending independent delta review.
 | #134 CP2-10 | FIXED | Appendix B `bm:CP2` and crosswalk distinguish CEA input/times, printed conflicts and pointwise parity. |
 | #134 C19-03 | OPEN | The C19R helper-labelled outputs still require specific source and data pin review, separate from the CLI adapters. |
 | #134 C13-12 and C13-13 | OPEN | Original harness and model documentation artifacts need their own baseline and reconciliation against the later C13R definition. |
-| #134 remaining official-family and numeric checks | OPEN | Four source pilots are integrated. The other twenty families lack task-by-task mapping of official editions and outputs. Missing C10/C13/C19R/CP2 control references are described individually in the pilot crosswalk. |
+| #134 four teaching pilots | OPEN | Independent checking of source, principle, claims and limits on the current book is still needed. The [pilot crosswalk](catalog-pilots.md) separates the local names and statistics from the originals. Missing empirical references and the remaining catalog go to #153 after v12. |
 | #138 registry and source bindings | FIXED | Consolidated CSV, Band III CSV, W05 registry and traceability index contain the same 20 new IDs. Offline checks cover source snippets, unique IDs, checksums and all figure targets. |
 | #138 independent print and embedding | NOT VERIFIED | Static TeX source and SVG bytes are available. No complete publication PDF or independent visual verification yet. |
 
@@ -117,3 +117,13 @@ See [the per-issue completion overview](v12-completion-overview.md) and the
 
 These are author corrections. Independent acceptance of the new candidate,
 PDF/layout, raw empirical reproduction and object rights remain NOT VERIFIED.
+
+## Narrow rest patch after the private author handoff
+
+- II.5 `alg:II_5_c13_zoh`: sampled latch bypasses the observer and timer;
+  523 intervals and one repeated terminal flag, no continuous guard.
+- II.11 `sec:II_11_raender`: three straight-wall and five corner populations;
+  the C++ corner branch is separate, and measured mass drift is not a corner bound.
+- Appendix B: four teaching pilots with explicit provenance and limits;
+  the local C10 statistics and C19R near-field output are not the official results.
+- See [Band II evidence](band-ii-evidence.md) and the [atlas and rights split](source-object-register.md#existing-iii8-atlas).
