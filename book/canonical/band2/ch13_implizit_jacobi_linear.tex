@@ -142,7 +142,13 @@ Beim \textbf{vereinfachten (modifizierten) Newton-Verfahren} h\"alt man $\mat{M}
 Entscheidend f\"ur die Zuverl\"assigkeit von \texttt{esdirk32} in \texttt{embedded23.py} (\texttt{\_implicit\_stage}) ist die zweistufige skalierte Abbruchpr\"ufung:
 \begin{enumerate}
   \item Man l\"ost $\mat{M}_0\,\Delta\statevec{Y} = \res(\statevec{Y}^{(k)})$, aktualisiert $\statevec{Y}^{(k+1)} = \statevec{Y}^{(k)} + \Delta\statevec{Y}$ und pr\"uft den skalierten Schrittnorm-Indikator $E_{\mathrm{Newt}} = \norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$ (bezogen auf $(\atol, \rtol)$).
-  \item Um bei starker Nichtlinearit\"at einen falschen Fr\"uhabbruch durch einen gealterten Jacobian auszuschlie{\ss}en, wertet \texttt{\_implicit\_stage} am aktualisierten Punkt erneut $\res(\statevec{Y}^{(k+1)})$ aus und fordert auch f\"ur die nachfolgende vereinfachte Korrektur $\norm{\mat{M}_0\inv \res(\statevec{Y}^{(k+1)})}_{\mathrm{RMS}} \le 0{,}01$.
+  \item Werte am aktualisierten Punkt den tats\"achlichen Stufendefekt
+    $d=\res(\statevec{Y}^{(k+1)})$ aus. Akzeptiere die Stufe nur,
+    wenn sowohl $\norm{d}_{\mathrm{RMS}}$ als auch
+    $\norm{\mat{M}_0\inv d}_{\mathrm{RMS}}$ h\"ochstens $0{,}01$
+    sind. Eine gealterte Stufenmatrix kann den Defekt im
+    Korrekturschritt stark d\"ampfen, auch wenn die Stufengleichung
+    selbst noch weit von null entfernt ist.
   \item Scheitert die Iteration nach \texttt{max\_newton\_iterations} (Standard: $8$) oder entstehen nichtendliche Werte, l\"ost \texttt{\_RetryStep} keinen globalen Fehler aus, sondern halbiert kontrolliert die Schrittweite $\hstep \leftarrow 0{,}5\hstep$ und startet den Schrittversuch neu.
 \end{enumerate}
 
@@ -380,7 +386,12 @@ Das Stufenresiduum $\statevec{G}(\statevec{z}) = \statevec{z} - \statevec{y}_0 -
         \item Berechne Defekt $\statevec{d} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y} + \hstep\gamma\,\statevec{r}$. Falls alle Komponenten von $\statevec{d}$ null sind (\texttt{not any(d)}): sofortige R\"uckgabe von $(\statevec{Y}, \statevec{r})$ ohne L\"osen von $\mat{M}$.
         \item L\"ose $\mat{L}\mat{U}\,\Delta\statevec{Y} = \mat{P}\statevec{d}$ und setze $\statevec{Y}_{\mathrm{neu}} \leftarrow \statevec{Y} + \Delta\statevec{Y}$ (Abbruch per \texttt{RetryStep} bei nichtendlichen Werten).
         \item Werte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y}_{\mathrm{neu}})$ aus; pr\"ufe bez\"uglich $(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})$ skaliert $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})} \le 0{,}01$.
-        \item Falls erf\"ullt: berechne neuen Defekt $\statevec{d}_{\mathrm{neu}} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y}_{\mathrm{neu}} + \hstep\gamma\,\statevec{r}$.\\ Pr\"ufe $\norm{\mat{M}\inv\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})} \le 0{,}01$; bei Erfolg akzeptiere $(\statevec{Y}_{\mathrm{neu}}, \statevec{r})$.
+        \item Falls erf\"ullt: berechne neuen Defekt $\statevec{d}_{\mathrm{neu}} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y}_{\mathrm{neu}} + \hstep\gamma\,\statevec{r}$.
+        Akzeptiere $(\statevec{Y}_{\mathrm{neu}}, \statevec{r})$, wenn sowohl
+        $\norm{\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}}$ als auch
+        $\norm{\mat{M}\inv\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}}$
+        bez\"uglich $(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})$
+        skaliert h\"ochstens $0{,}01$ betragen.
         \item Sonst $\statevec{Y} \leftarrow \statevec{Y}_{\mathrm{neu}}$.
       \end{itemize}
     \item Falls $K_{\max}$ erreicht: melde \texttt{RetryStep} ($\hstep \leftarrow 0{,}5\hstep$ im \"au{\ss}eren $q=3$-Regler).
@@ -435,7 +446,10 @@ if __name__ == "__main__":
 \section{Experimentelle Ergebnisse: Steife Folgeregler, Radau~IIA und~BDF}
 \label{sec:II_3_experiment}
 
-\tabref{tab:II_3_experiment} stellt drei unabh\"angig reproduzierbare Experimentserien am steifen Folgeregler $\tdot{y} = -1000(y - \cos t) - \sin t$, $y(0) = 0$ nebeneinander: Serie~1 aus Listing~\ref{lst:II_3_folgeregler} (\texttt{explicit.py} / \texttt{embedded23.py}, $\rtol = 10^{-4}$, $\atol = 10^{-7}$, Vorgabe $\hstep_0 = 0{,}01\unit{s}$), Serie~2 auf dem gemeinsamen $2001$-Punkt-Messgitter aus \texttt{labs/\allowbreak core\_bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak folgeregler.py} (mit \texttt{radau\_iia.py} und \texttt{bdf.py}) sowie Serie~3 aus der archivierten SciPy-$1.17.0$-Vergleichsstudie in \volref[Kapitel~I.7]{I}{ch:I_7} ($\rtol = 10^{-6}$, $\atol = 10^{-8}$, analytische Jacobi $[-1000]$ auf $501$ logarithmischen plus $2001$ \"aquidistanten Messpunkten).
+\tabref{tab:II_3_experiment} stellt drei dokumentierte Experimentserien am steifen Folgeregler $\tdot{y} = -1000(y - \cos t) - \sin t$, $y(0) = 0$ nebeneinander: Serie~1 aus Listing~\ref{lst:II_3_folgeregler} (\texttt{explicit.py} / \texttt{embedded23.py}, $\rtol = 10^{-4}$, $\atol = 10^{-7}$, Vorgabe $\hstep_0 = 0{,}01\unit{s}$), Serie~2 auf dem gemeinsamen $2001$-Punkt-Messgitter aus \texttt{labs/\allowbreak core\_bachelor/\allowbreak experiments/\allowbreak beispiele/\allowbreak folgeregler.py} (mit \texttt{radau\_iia.py} und \texttt{bdf.py}) sowie Serie~3 aus der archivierten SciPy-$1.17.0$-Vergleichsstudie in \volref[Kapitel~I.7]{I}{ch:I_7} ($\rtol = 10^{-6}$, $\atol = 10^{-8}$, analytische Jacobi $[-1000]$ auf $501$ logarithmischen plus $2001$ \"aquidistanten Messpunkten).
+Die ESDIRK-Aufwandszahlen stammen vom Stand vor der zus\"atzlichen
+Pr\"ufung des tats\"achlichen Stufendefekts. Sie wurden hier f\"ur
+den ge\"anderten Stufenl\"oser nicht neu ermittelt.
 
 \begin{table}[htbp]
   \centering
@@ -482,7 +496,9 @@ Ein leistungsf\"ahiger impliziter Solver spart Rechenzeit durch Wiederverwendung
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum ben\"otigt \texttt{esdirk32} innerhalb eines Schrittversuchs unabh\"angig von der Zahl der Newton-Korrekturen nur eine einzige LU-Zerlegung?
-  \item Weshalb pr\"uft \texttt{\_implicit\_stage} nach $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}} \le 0{,}01$ noch einmal \mbox{$\norm{\mat{M}_0\inv \res(\statevec{Y}_{\mathrm{neu}})}_{\mathrm{RMS}} \le 0{,}01$?}
+  \item Weshalb muss nach einer kleinen Newton-Korrektur auch der
+    tats\"achliche Stufendefekt klein sein? Welche Rolle spielt dabei
+    die eingefrorene Stufenmatrix?
   \item Wie viele RHS-Auswertungen ben\"otigt eine gef\"arbte einseitige FD-Jacobi-Matrix f\"ur das 2D-5-Punkt-Stencil auf einem $100\times 100$-Gitter ($d = 10\,000$)?
 \end{enumerate}
 
