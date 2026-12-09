@@ -46,7 +46,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from argesim_benchmarks.models.c09_fuzzy_tanks import c09_run_benchmark  # noqa: E402
+from argesim_benchmarks.models.c09_fuzzy_tanks import C09Controller, simulate_c09  # noqa: E402
 from argesim_benchmarks.models.c12_collision import c12_task_a  # noqa: E402
 from book.figures.style import (  # noqa: E402
     CREATOR_NAME,
@@ -1763,15 +1763,12 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         dc.add_circle(s_pts[k][0], s_pts[k][1], r_s, label=f"S{k}", role="amber", font_size=16.0)
     dc.add_text(520, 322, "S\u2192P h\u00e4lt (gr\u00fcn) | P\u2192S wartet (orange gestr.)", size=16.0, color="ink", ha="left")
 
-    # Bottom: C09 ZOH stepped control vs continuous tank levels h1, h2 (bild_c09_takte)
-    r09 = c09_run_benchmark()
-    tr0 = r09.transients[0]
-    ts = np.asarray(tr0.times)
-    mask = ts <= 1800.0
-    ts_sub = ts[mask] / 1000.0
-    h1_sub = np.asarray(tr0.h1)[mask]
-    h2_sub = np.asarray(tr0.h2)[mask]
-    u_sub = np.asarray(tr0.control)[mask]
+    # C09: the lower panels show only the first 1800 s of the I-FC1 transient.
+    trace = simulate_c09(C09Controller.IFC1, t_bound=1800.0)
+    ts_sub = np.asarray(trace.times) / 1000.0
+    h1_sub = np.asarray(trace.h1)
+    h2_sub = np.asarray(trace.h2)
+    u_sub = np.asarray(trace.control)
 
     ph_h = PlotHelper(
         dc,
