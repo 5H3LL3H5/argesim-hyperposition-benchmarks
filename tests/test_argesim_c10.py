@@ -70,6 +70,27 @@ class C10Tests(unittest.TestCase):
         self.assertEqual(traces[0].chopstick_id, 0)
         self.assertEqual(traces[0].winner_id, 0)
 
+    def test_scan_trace_for_the_textbook_conflict_and_rotated_left_requests(self) -> None:
+        p = PhilosopherState
+        # (Waiting neighbour, eventual eater, neighbour already holds left, contested sticks).
+        cases = ((1, 2, True, [2]), (0, 1, False, [1]), (4, 0, False, []))
+        for neighbour, eater, holds_left, contested in cases:
+            with self.subTest(neighbour=neighbour, eater=eater, holds_left=holds_left):
+                initial = [p.THINKING] * 5
+                initial[neighbour] = p.WAITING_RIGHT if holds_left else p.WAITING_LEFT
+                initial[eater] = p.WAITING_LEFT
+                free = [True] * 5
+                free[neighbour] = not holds_left
+                states, free, eaters, traces = resolve_chopstick_requests(initial, free, time=7)
+                expected = [p.THINKING] * 5
+                expected[neighbour], expected[eater] = p.WAITING_RIGHT, p.EATING
+                self.assertEqual(states, expected)
+                self.assertEqual({i for i in range(5) if not free[i]}, {neighbour, eater, (eater + 1) % 5})
+                self.assertEqual(eaters, (eater,))
+                observed = [(t.time, t.chopstick_id, t.left_philosopher_id, t.right_philosopher_id, t.winner_id)
+                            for t in traces]
+                self.assertEqual(observed, [(7, stick, neighbour, eater, eater) for stick in contested])
+
     def test_task_b_rejects_empty_run_set(self) -> None:
         for value in (0, 1, 49, -1, 1.5, True):
             with self.subTest(value=value), self.assertRaises(ValueError):

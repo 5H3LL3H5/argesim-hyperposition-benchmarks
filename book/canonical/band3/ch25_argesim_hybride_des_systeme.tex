@@ -9,10 +9,10 @@
 \noindent\textbf{Erst verstehen.} In einer Montagelinie warten zwei Maschinen auf dieselbe Palette. Wenn beide eine Ressource halten und jeweils auf die andere warten, kann die Produktion stillstehen. Mehr Paletten helfen nicht zwangsl\"aufig. Wir untersuchen die Regeln f\"ur Ereignisse, Ressourcenzuteilung und kontinuierliche Bewegung gemeinsam.
 
 \begin{leitfrage}[Warum kippt eine Fertigungsstra{\ss}e bei einer einzigen zus\"atzlichen Palette, w\"ahrend eine lineare Tankregelung bei $T_{\text{ab}} > 21{,}97\,\text{s}$ entgleist?]
-In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 gen\"ugt ein gleichzeitiger Zeitstempel bei $t = 7$, um je nach Tie-Break-Reihenfolge zwei v\"ollig verschiedene Wartekaskaden auszul\"osen. Und in einer linearen Einer-Tank-P/ZOH-N\"aherung des geregelten Zweitanksystems~C09 ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) entscheidet ein Abtastintervall unterhalb der Schranke $\ln(3)/0{,}05 \approx 21{,}97\,\text{s}$ \"uber Stabilit\"at oder Oszillation. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
+In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 entscheidet im Lehrbeispiel bei $t = 7$ die Vorrangregel, wer ein gemeinsam angefordertes St\"abchen erh\"alt. Und in einer linearen Einer-Tank-P/ZOH-N\"aherung des geregelten Zweitanksystems~C09 ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) entscheidet ein Abtastintervall unterhalb der Schranke $\ln(3)/0{,}05 \approx 21{,}97\,\text{s}$ \"uber Stabilit\"at oder Oszillation. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
 \end{leitfrage}
 
-Dieses Kapitel behandelt die zehn ereignisdiskreten, logistischen, agentenbasierten und geregelt-hybriden ARGESIM-Benchmarks C02, C04, C06, C08, C09, C10, C14, C16, C20 und~C22. Gemeinsamer Kern aller zehn Modelle ist das Zusammenspiel aus kausaler Ereignisordnung in Superdense-Zeit \cite{zeigler2000theory}, endlichen Ressourcengraphen, stochastischen Replikationsgesetzen und hybrider Abtastregelung \cite{astrom2021feedback}.
+Dieses Kapitel behandelt die zehn ereignisdiskreten, logistischen, agentenbasierten und geregelt-hybriden ARGESIM-Benchmarks C02, C04, C06, C08, C09, C10, C14, C16, C20 und~C22. Zur Beschreibung der Modelle dienen kausale Ereignisordnung in Superdense-Zeit \cite{zeigler2000theory}, endliche Ressourcengraphen, stochastische Replikationsgesetze und hybride Abtastregelung \cite{astrom2021feedback}.
 
 % ----------------------------------------------------------------------------
 \section{Formale DES-Kausalit\"at und die zehn Benchmarkmodelle}
@@ -40,7 +40,7 @@ Die neun reinen bzw.~agentenbasierten DES-Systeme gliedern sich in vier Struktur
     \item \textbf{C20 (Komplexe Produktion)}: F\"unf Stationen f\"uhren sechs Operationen unter drei Auftragsb\"uchern aus ($360$~Konfigurationsl\"aufe). Durch \texttt{HyperTime}-Ablaufsteuerung (\texttt{C20Flow}) bleiben Werkst\"uck-Erhaltungss\"atze inklusive Nacharbeitsschleifen exakt gewahrt.
     \item \textbf{C22 (Nicht-Standard-Warteschlangen)}: Vier Politiken -- \emph{basic}, \emph{jockeying} (Spurwechsel bei K\"urzungsdifferenz zwischen parallelen Schlangen), \emph{reneging} (ungeduldige Abbr\"uche nach Wartezeitlimit) und \emph{classing} (Priorit\"atsklassen) -- werden einheitlich auf einem DEVS-\texttt{AtomicModel} mit \texttt{HyperTime} abgebildet, sodass abgeleitete L\"angenpr\"ufungen stets nach prim\"aren Ankunfts- und Abfertigungsereignissen stattfinden.
   \end{itemize}
-  \item \textbf{Ressourcenkonflikte und Verklemmung (C04, C10)}: Bei den Speisenden Philosophen konkurrieren f\"unf Prozesse $P_0, \dots, P_4$ zyklisch um f\"unf St\"abchen/Gabeln $S_0, \dots, S_4$ (links $S_i$, rechts $S_{(i+1)\bmod 5}$). Sechs Protokolle (\emph{atomic}, \emph{unprotected}, \emph{waiter}, \emph{cleaning}, \emph{requests}, \emph{put-back}) testen in \textbf{C04} die Vermeidung eines geschlossenen Zyklus im Wartegraphen. In~\textbf{C10} greifen Philosophen strikt zuerst links, dann rechts zu; treffen eine Rechts-Anforderung ($P_i$ auf $S_{i+1}$) und eine Links-Anforderung ($P_{i+1}$ auf $S_{i+1}$) zeitgleich zusammen, erh\"alt der rechte Nachbar ($P_{i+1}$ f\"ur sein linkes St\"abchen $S_{i+1}$) den Vorrang (\texttt{c10\_dining\_philosophers.py}). Zwanzig Priorit\"atsspuren quantifizieren Denk-, Warte- und Esszeiten sowie die Blockadedauer $t_{\text{DL}}$.
+  \item \textbf{Ressourcenkonflikte und Verklemmung (C04, C10)}: Bei den Speisenden Philosophen konkurrieren f\"unf Prozesse $P_0, \dots, P_4$ zyklisch um f\"unf St\"abchen/Gabeln $S_0, \dots, S_4$ (links $S_i$, rechts $S_{(i+1)\bmod 5}$, alle Nachbarindizes modulo~5). Sechs Protokolle (\emph{atomic}, \emph{unprotected}, \emph{waiter}, \emph{cleaning}, \emph{requests}, \emph{put-back}) testen in \textbf{C04} die Vermeidung eines geschlossenen Zyklus im Wartegraphen. In~\textbf{C10} greifen Philosophen strikt zuerst links, dann rechts zu; treffen eine Rechts-Anforderung ($P_i$ auf $S_{i+1}$) und eine Links-Anforderung ($P_{i+1}$ auf $S_{i+1}$) zeitgleich zusammen, erh\"alt der rechte Nachbar ($P_{i+1}$ f\"ur sein linkes St\"abchen $S_{i+1}$) den Vorrang (\texttt{c10\_dining\_philosophers.py}). Das Konfliktprotokoll nennt St\"abchen, Bewerber und Gewinner. Die mittleren Denk-, Warte- und Esszeiten ergeben sich aus den Zustandsintervallen.
   \item \textbf{Notaufnahme, Schleusen und Lieferketten (C06, C08, C14)}:
   \begin{itemize}
     \item \textbf{C06 (Notaufnahme)}: Vergleicht FIFO gegen medizinische Triagierung \"uber $21$~Tageskennzahlen und $100$~stochastische Replikationen unter Hoeffding- und Konfidenzkontrolle.
@@ -83,7 +83,7 @@ F\"ur asymptotische Stabilit\"at muss der diskrete Pol im Betrag unter~$1$ bleib
 
 F\"ur hybride und stochastische DES-Benchmarks sichern drei algorithmische Werkzeuge Reproduzierbarkeit:
 \begin{enumerate}
-  \item \textbf{Deterministische \texttt{HyperTime}-Warteschlange}: Die Zeitpaare $(t, m)$ und der vollst\"andige Heap-Schl\"ussel $(t, m, \text{prio}, \text{seq})$ ordnen gleichzeitige Zustands\"uberg\"ange in C08, C10, C20 und C22 eindeutig, sodass Plattformwechsel keine Spurverschiebungen ausl\"osen.
+  \item \textbf{Deterministische \texttt{HyperTime}-Warteschlange}: Im Lehrmodell ordnet der Heap-Schl\"ussel $(t, m, \text{prio}, \text{seq})$ zun\"achst nach physikalischer Zeit und Mikroschritt, dann nach Priorit\"at und Einf\"ugefolge. Damit l\"asst sich etwa die Vorrangregel von C10 ausdr\"ucken.
   \needspace{6\baselineskip}
   \item \textbf{Konservative Erhaltungspr\"ufung in Netzen (C02, C14, C20)}: Zu jedem Zeitpunkt muss gelten\nopagebreak
   {\setlength{\abovedisplayskip}{5pt plus 1pt}\setlength{\belowdisplayskip}{5pt plus 1pt}
@@ -102,13 +102,13 @@ F\"ur hybride und stochastische DES-Benchmarks sichern drei algorithmische Werkz
 \end{enumerate}
 
 \needspace{16\baselineskip}
-\begin{algorithmus}[Deterministischer \texttt{HyperTime}-DES-Kern mit Tie-Break-Regel]
+\begin{algorithmus}[Lehrmodell eines \texttt{HyperTime}-Kalenders mit Vorrangregel]
 \label{alg:III_3_hypertime_des}
 \begin{enumerate}
   \item \textbf{Warteschlange}: Verwalte eine Min-Heap-Queue mit Vergleichsschl\"ussel $(t, m, \text{prio}, \text{seq})$ und separaten Ereignisdaten.
   \item \textbf{Zeitfortschritt}: Entnimm das n\"achste Element $(t, m, \dots)$; falls $t > t_{\text{end}}$, beende den Lauf.
   \item \textbf{Zustands\"ubergang}: F\"uhre den diskreten Zustandswechsel aus; neue abgeleitete Ereignisse zum selben Zeitpunkt erhalten $(t, m + 1)$, neue physikalische Ereignisse nach Dauer $\Delta t > 0$ erhalten $(t + \Delta t, 0)$.
-  \item \textbf{Konfliktaufl\"osung (z.~B.~C10)}: Konkurrieren mehrere Akteure am selben Tupel $(t, m)$, entscheidet die explizite Priorit\"atskennzahl \texttt{prio} (etwa rechter Nachbar vor linkem), niemals die Speicheradresse. Bei gleicher Priorit\"at entscheidet die fortlaufende Einf\"ugesequenz \texttt{seq}, nicht die Speicheradresse.
+  \item \textbf{Konfliktaufl\"osung (z.~B.~C10)}: Fordern zwei Akteure dieselbe freie Ressource bei demselben Paar $(t,m)$ an, kommt die kleinere \texttt{prio} zuerst an die Reihe. F\"ur C10 erh\"alt der Linksgriff die kleinere Kennzahl. Bei gleicher Priorit\"at entscheidet die fortlaufende Einf\"ugenummer \texttt{seq}.
   \item \textbf{Hybride Kopplung (C09)}: Periodische Abtastereignisse $(k T_{\text{ab}}, 0)$ lesen den kontinuierlichen Integratorzustand exakt am Gitterpunkt aus und aktualisieren die konstante Stellgr\"o{\ss}e f\"ur das n\"achste Intervall.
 \end{enumerate}
 \end{algorithmus}
@@ -126,14 +126,14 @@ Im hybriden Vergleichslauf verschmelzen die nichtlineare Elektrodynamik von \emp
 
 Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH- und Pulssteuerung des \textbf{Portalkrans C13} (Leitbeispiel~5) mit denselben diskreten Abtastvertr\"agen, bevor \kapref{ch:III_11} dessen geschlossene Offset-free-MPC-Regelung entwickelt.
 
-\bookfigure[1.0]{../../figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf}{Ereignisdiskrete Konflikt- und Abtastordnung (\kapref{ch:III_3}, \glref{eq:III_3_hypertime}, \glref{eq:III_3_c09_zoh}): \texttt{HyperTime}-Mikroschrittfolge $(t, m)$ mit Ressourcen-Wartegraph der speisenden Philosophen (C10) sowie C09-Tankpegel $h_1, h_2$ unter st\"uckweise konstanter ZOH-Stellspannung $u(t)$.}{fig:III_03_des_v11}
+\bookfigure[1.0]{../../figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf}{Ereignisdiskrete Konflikt- und Abtastordnung (\kapref{ch:III_3}, \glref{eq:III_3_hypertime}, \glref{eq:III_3_c09_zoh}): Lehrskizze zu Mikroschritten $(t,m)$ und zum Ressourcen-Wartegraphen (C10) sowie C09-Tankpegel $h_1, h_2$ unter st\"uckweise konstanter ZOH-Stellspannung $u(t)$.}{fig:III_03_des_v11}
 
 \FloatBarrier
 % ----------------------------------------------------------------------------
 \section[Geometrische Intuition: Superdense-Zeit und Abtastung]{Geometrische Intuition: Superdense-Zeit, Konfliktgraphen und Abtaststabilit\"at}
 \label{sec:III_3_intuition}
 
-\abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Bei~C10 l\"asst sich diese Gleichzeitigkeit als gerichteter Ressourcen-Wartegraph \"uber $(t, m)$ denken: Nur solange der Mikroschritt $m$ Freigaben vor neuen Anforderungen anordnet, bleibt der Graph zyklenfrei. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
+\abbref{fig:III_03_des_v11} zeigt die C10-Ressourcenordnung und die C09-ZOH-Stellgr\"o{\ss}e; \abbref{fig:III_03} stellt Vergleichsergebnisse wie den C02-Palettensweep dar. Bei~C02 kippt der kreisf\"ormige Materialfluss oberhalb der kritischen Palettenzahl schlagartig vom linearen Durchsatzanstieg in einen blockierten S\"attigungsast; genau bei $13$, $14$ und $25$~Paletten treffen Freigabe und Anforderung zeitgleich zusammen. Im C10-Zeitbild erzeugt die Zusage von $S_1$ bei $(7,1)$ die Rechtsanforderung von $P_1$ f\"ur $(7,2)$. Die gezeichnete Linksanforderung von $P_2$ bei $(7,1)$ liegt also fr\"uher. Der Wartegraph zeigt, wie ein Zyklus entstehen kann, wenn jeder Philosoph sein linkes St\"abchen h\"alt. Bei~C09 schlie{\ss}lich bildet die Zero-Order-Hold-Stellgr\"o{\ss}e eine Treppenfunktion, die den gegl\"atteten Torricelli-Ausfluss treibt: In der lokalen P/ZOH-N\"aherung wird der diskrete Pol an der Grenze in \glref{eq:III_3_c09_bound} gleich $-1$; gr\"o{\ss}ere Abtastintervalle sind in diesem Modell instabil.
 
 \begin{figure}[!htb]
   \centering
@@ -167,12 +167,12 @@ Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausfl
 
 \begin{rechenbeispiel}[Gleichzeitigkeitskonflikt bei den Speisenden Philosophen C10]
 \label{bsp:III_3_c10}
-F\"unf Philosophen $P_0, \dots, P_4$ teilen sich f\"unf St\"abchen $S_0, \dots, S_4$ nach der C10-Regel (links $S_i$, rechts $S_{(i+1)\bmod 5}$; \texttt{c10\_dining\_philosophers.py}). Zum Zeitpunkt $t = 7$ beendet $P_0$ das Essen und gibt $S_0$ und $S_1$ frei ($S_2$ ist ebenfalls frei). Genau gleichzeitig bei $t = 7$ werden sowohl $P_1$ (greift links nach $S_1$) als auch $P_2$ (greift links nach $S_2$) hungrig.
+F\"ur $P_i$ ist $S_i$ das linke und $S_{(i+1)\bmod 5}$ das rechte St\"abchen. Betrachten Sie folgenden Ausgangszustand: $P_1$ h\"alt bereits $S_1$ und wartet rechts (\texttt{WAITING\_RIGHT}). $P_2$ wartet links (\texttt{WAITING\_LEFT}). Die anderen drei denken, alle St\"abchen au{\ss}er $S_1$ sind frei. Wer erh\"alt $S_2$?
 \begin{enumerate}
-  \item \textbf{Ohne \texttt{HyperTime}:} Werden Freigabe von $P_0$ und die beiden gleichzeitigen Hunger-Ereignisse von $P_1$ und $P_2$ willk\"urlich nach Speicheradresse sortiert, k\"onnte $P_1$ leer ausgehen oder sich die Reihenfolge an $S_2$ umkehren.
-  \item \textbf{Mit \texttt{HyperTime} und C10-Tie-Break:} Das Freigabeereignis von $P_0$ l\"auft bei $(7, 0)$ und setzt $S_0, S_1$ frei. Bei $(7, 1)$ erh\"alt $P_1$ sein linkes St\"abchen $S_1$ und wechselt in den Zustand \texttt{WAITING\_RIGHT} (Anforderung auf $S_2$); gleichzeitig fordert $P_2$ sein linkes St\"abchen $S_2$ an (\texttt{WAITING\_LEFT}). Am gemeinsamen St\"abchen $S_2$ greift die eindeutige C10-Vorrangregel: Der rechte Nachbar von $S_2$ ($P_2$ mit Linksforderung) erh\"alt $S_2$ zuerst, w\"ahrend $P_1$ (der links von $S_2$ sitzt und sein rechtes St\"abchen w\"unscht) deterministisch wartet.
-    Diese Freigaberegel entscheidet den beschriebenen lokalen Konflikt. Ob das vollst\"andige Protokoll fortschreitet, h\"angt zus\"atzlich von den erlaubten Ressourcenanforderungen ab.
+  \item \textbf{Lehrmodell.} Beide Anforderungen an $S_2$ liegen bei $(7,1)$ vor. $P_2$ ist der rechte Nachbar von $P_1$ und hat mit seinem Linksgriff Vorrang. $P_1$ wartet weiter. Erst bei $(7,2)$ fordert $P_2$ rechts $S_3$ an. H\"atte $P_1$ sein $S_1$ erst bei $(7,1)$ erhalten, entst\"unde auch seine Rechtsanforderung erst f\"ur $(7,2)$.
+  \item \textbf{C10-Implementierung.} Der Ereignisheap ordnet nach ganzzahliger Zeit \texttt{time} und Einf\"ugenummer \texttt{sequence}. Nach allen Hunger- und Essensende-Ereignissen derselben Zeit pr\"uft \texttt{resolve\_chopstick\_requests} die St\"abchen in der Reihenfolge $S_0,\dots,S_4$. Jede Zuteilung \"andert sofort den Arbeitszustand. Die Funktion wiederholt den Durchlauf, bis keine Zuteilung mehr m\"oglich ist. Im Ausgangszustand protokolliert sie bei $t=7$ einen Konflikt an $S_2$ mit Gewinner $P_2$. Schon bei der Pr\"ufung von $S_3$ im selben Durchlauf beginnt $P_2$ zu essen.
 \end{enumerate}
+Zur Gegenprobe seien alle St\"abchen frei und nur $P_0,P_1$ im Zustand \texttt{WAITING\_LEFT}. Nach der Vergabe von $S_0$ an $P_0$ sieht die Funktion an $S_1$ zwei Anforderungen und protokolliert einen Konflikt. Dreht man die Ausgangslage auf $P_4,P_0$, erh\"alt $P_0$ schon $S_0$, bevor $P_4$ sein $S_4$ bekommt. Das Protokoll bleibt leer. In beiden Endzust\"anden wartet der erste Philosoph rechts und der zweite isst.
 \end{rechenbeispiel}
 
 \begin{rechenbeispiel}[Stichprobenumfang f\"ur C06/C16 nach Hoeffding]
@@ -192,7 +192,7 @@ Die Schranke setzt unabh\"angige Wiederholungen und eine sicher bekannte Spannwe
 \section{Algorithmus: Deterministischer Ereigniskalender}
 \label{sec:III_3_python}
 
-Der folgende Pseudocode zeigt den Kern des generischen Ereigniskalenders f\"ur C10 und C22. Die Vorrangregel geh\"ort zum Modell; der Kalender erzwingt die vorgegebene Ordnung. Die Zeitrepr\"asentation muss dabei die ben\"otigte Aufl\"osung erhalten (Band~II, Kapitel~II.6).
+Der folgende Pseudocode konkretisiert den Ereigniskalender des Lehrmodells. Die Vorrangregel geh\"ort zum Modell; der Kalender erzwingt die vorgegebene Ordnung. Die Zeitrepr\"asentation muss dabei die ben\"otigte Aufl\"osung erhalten (Band~II, Kapitel~II.6).
 
 \needspace{5\baselineskip}
 \begin{algorithmus}[Ereignis einf\"ugen und n\"achstes Ereignis ausf\"uhren]
@@ -236,7 +236,7 @@ die exakte Zeitdarstellung sind zus\"atzliche Anforderungen an
 die ausf\"uhrbare Laufzeitumgebung.
 
 \begin{laborbox}[Rechenlabore: QSS-Pr\"ufung und Transferatlas]
-Die deterministischen \texttt{HyperTime}-L\"aufe f\"ur C02, C08, C10, C20 und C22 sowie der hybride Fuzzy-Tankregler~C09 sind in \texttt{labs/qss\_pruefung/} hinterlegt. Dar\"uber hinaus dokumentiert \texttt{labs/transferatlas/} die ereigniskonsistente Kanal- und Methodenwahl \"uber die zehn diskret-hybriden Systeme bis in die abgeleiteten Regelungs- und Operatorstudien.
+Die deterministischen \texttt{HyperTime}-L\"aufe f\"ur C02, C08, C20 und C22 sowie der hybride Fuzzy-Tankregler~C09 sind in \texttt{labs/qss\_pruefung/} hinterlegt. Dar\"uber hinaus dokumentiert \texttt{labs/transferatlas/} die ereigniskonsistente Kanal- und Methodenwahl \"uber die zehn diskret-hybriden Systeme bis in die abgeleiteten Regelungs- und Operatorstudien.
 \end{laborbox}
 
 % ----------------------------------------------------------------------------
@@ -247,7 +247,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
 \begin{itemize}
   \item \textbf{C02 (oben links)}: Der Palettensweep von $10$ bis $36$ zeigt zun\"achst steigende produktive Auslastung, bis oberhalb der S\"attigungsschwelle Blockaden auftreten; an den \"Uberg\"angen $13$, $14$ und $25$ entscheiden feine \texttt{HyperTime}-Reihen\-folgen \"uber Durchsatz vs.~Deadlock.
   \item \textbf{C09 (oben rechts)}: Der Fuzzy-Regler f\"uhrt den F\"ullstand $h_2$ zuverl\"assig auf den Sollwert; in der 57-Konfigurationen-Suite bestehen 46/57~L\"oser das Genauigkeitsziel. Im Kurzzeittest $[0;\, 16]\,\text{s}$ ($u = 0{,}138333\,\text{V}$) betr\"agt der Unterschied zwischen explizitem Euler und \texttt{dop853} maximal $+0{,}0834 / -0{,}0674\,\text{mm}$, w\"ahrend eine vergr\"oberte Langzeitregelung im Fenster $54\,000$--$56\,000\,\text{s}$ eine Driftl\"ucke von $53{,}585\,\text{cm}$ gegen $41{,}916\,\text{cm}$ offenlegt.
-  \item \textbf{C10 (unten links)}: Durchschnittliche Denk-, Warte- und Esszeiten der f\"unf Philosophen $P_0 \dots P_4$ unter deterministischer Tie-Break-Aufl\"osung bei $t = 7$ und dokumentierter Blockadezeit $t_{\text{DL}}$.
+  \item \textbf{C10 (unten links)}: Durchschnittliche Denk-, Warte- und Esszeiten der f\"unf Philosophen $P_0 \dots P_4$ im dargestellten C10-Lauf mit Blockadezeit $t_{\text{DL}}$.
   \item \textbf{C21-Faltpunkt als hybride Kontrastfolie (unten rechts)}: Zum Vergleich mit rein ereignisgesteuerten Umschaltschwellen dokumentiert das vierte Teilbild die nichtlineare DAE-Faltpunkttrajektorie der Shockley-Diode aus \kapref{ch:III_2} ($b_{\text{turn}} = 0{,}280158\,\text{V}$, $z_\ast = 0{,}306158\,\text{V}$), wo ein unzureichender Newton-Pr\"adiktor zu unphysikalischen Zweigspr\"ungen f\"uhrt.
 \end{itemize}
 
@@ -267,7 +267,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
     C06 & Stoch.~DES & 21~Kennzahlen, 100~Replikationen & Konfidenzbandbreite / Triage \\
     C08 & Superdense DES & \emph{eastmax}/\emph{westmax}, 5~Pl\"ane & \texttt{HyperTime}-Reihenfolge \\
     C09 & Hybrid (ODE + Fuzzy) & 46/57 pass; Euler-Delta $<0{,}084\,\text{mm}$ & $T_{\text{ab}} < 21{,}97\,\text{s}$; Langzeitdrift \\
-    C10 & Konflikte & Tie-Break bei $t = 7$, $t_{\text{DL}}$ & Rechter Nachbar vor linkem \\
+    C10 & Konflikte & Konfliktspur, $t_{\text{DL}}$ & Rechter Nachbar vor linkem \\
     C14 & Lieferkette & $4 \times 4 \times 12$-Netzwerk, Tag 27/30 & Transit-Bestands-Erhaltung \\
     C16 & Agentenbasiert & 3\,000 G\"aste, 30 Rest., 50~Reps & R\"auml.~Dichte $\sum d^{-k}$ \\
     C20 & Produktion & 360~L\"aufe, 3~Auftragsb\"ucher & Nacharbeits-Bilanz in \texttt{HyperTime} \\
@@ -282,7 +282,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
 
 \begin{fehlerquelle}[Vier verbreitete Fehlermuster in DES- und Hybridmodellen]
 \begin{enumerate}[itemsep=2pt]
-  \item \textbf{Unbestimmte Gleichzeitigkeit}: Fehlt ein expliziter Mikrozeit-Index $m$ in $(t, m)$, h\"angt das Ergebnis bei C02, C08 oder C10 von zuf\"alligen Einf\"ugereihenfolgen der Heap-Datenstruktur ab.
+  \item \textbf{Unbestimmte Gleichzeitigkeit}: Pr\"ufe, in welcher Reihenfolge Anforderungen bei gleichem $t$ sichtbar werden. Bei C10 kann eine fr\"uhere Zuteilung im selben St\"abchendurchlauf eine neue Anforderung ausl\"osen.
   \item \textbf{Zu wenige stochastische Replikationen}: Einzelne L\"aufe bei C06 oder C16 t\"auschen Scheinkorrelationen vor; erst definierte Konfidenzintervalle oder Hoeffding-Schranken trennen Signale von Rauschen.
   \item \textbf{Versteckte Abtastinstabilit\"at in Hybridreglern}: Wird $T_{\text{ab}}$ in C09 ohne Bezug zur Streckenzeitkonstante gew\"ahlt, schaukelt sich der Regler im P/ZOH-Modell selbst bei exakter ODE-Integration auf.
   \item \textbf{Fehlende Konservierungspr\"ufung}: In C14 und C20 bleiben Fehler in Pufferabg\"angen unentdeckt, wenn keine Gesamtzahl-Invariante nach jedem Ereignis mitl\"auft.

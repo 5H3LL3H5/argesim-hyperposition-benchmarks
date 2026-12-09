@@ -3,9 +3,9 @@
 import csv
 import math
 import re
-import subprocess
+import tempfile
 import unittest
-from collections import Counter
+from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 
@@ -14,14 +14,26 @@ from scipy.sparse.linalg import minres
 
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "docs/quality/didactic_excellence/v12/source-transfer-matrix.csv"
-# Snapshot in which the current ledger's path:line#label bindings were regenerated.
-BINDING_REVISION = "790d39360184803f3b6bf2525a28240d00c78dfa"
 
 
-def _active_label_counts(source):
+def _active_label_lines(source):
     # A percent starts a comment after an even number of backslashes, including zero.
     uncommented = re.sub(r"(?<!\\)((?:\\\\)*)%[^\n]*", r"\1", source)
-    return Counter(re.findall(r"\\label\{([^}]+)\}", uncommented))
+    lines = defaultdict(list)
+    for number, line in enumerate(uncommented.splitlines(), 1):
+        for label in re.findall(r"\\label\{([^}]+)\}", line):
+            lines[label].append(number)
+    return lines
+
+
+def _check_current_addresses(addresses, root):
+    labels = {}
+    for address in sorted(addresses):
+        location, label = address.split("#", 1)
+        path, line = location.rsplit(":", 1)
+        if path not in labels:
+            labels[path] = _active_label_lines((root / path).read_text(encoding="ascii"))
+        assert labels[path][label] == [int(line)], address
 
 
 def test_source_matrix_keeps_physical_addresses_and_resolves_current_book_targets():
@@ -45,20 +57,24 @@ def test_source_matrix_keeps_physical_addresses_and_resolves_current_book_target
     assert sum(" + innerer BELEGE.sha256-Eintrag" in row["integrity_scope"] for row in zip_rows) == 11
 
     addresses = {address for row in rows.values() for address in row["binding_at_integration"].split(" | ")}
-    historical_lines = {}
-    current_labels = {}
-    for address in sorted(addresses):
-        location, label = address.split("#", 1)
-        path, line = location.rsplit(":", 1)
-        if path not in historical_lines:
-            historical_lines[path] = subprocess.check_output(
-                ["git", "--no-replace-objects", "show", f"{BINDING_REVISION}:{path}"],
-                cwd=ROOT, encoding="ascii",
-            ).splitlines()
-            current_labels[path] = _active_label_counts((ROOT / path).read_text(encoding="ascii"))
-        assert 1 <= int(line) <= len(historical_lines[path]), address
-        assert rf"\label{{{label}}}" in historical_lines[path][int(line) - 1], address
-        assert current_labels[path][label] == 1, address
+    _check_current_addresses(addresses, ROOT)
+
+
+def test_one_line_move_invalidates_recorded_matrix_address():
+    label = "subsec:II_3_frozen_system"
+    with MATRIX.open(encoding="ascii", newline="") as ledger:
+        address, = {ref for row in csv.DictReader(ledger) for ref in row["binding_at_integration"].split(" | ")
+                    if ref.endswith("#" + label)}
+    location, _ = address.split("#")
+    path, line = location.rsplit(":", 1)
+    source = (ROOT / path).read_text(encoding="ascii").splitlines(keepends=True)
+    source.insert(int(line) - 1, "\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / path).parent.mkdir(parents=True)
+        (root / path).write_text("".join(source), encoding="ascii")
+        with unittest.TestCase().assertRaisesRegex(AssertionError, re.escape(address)):
+            _check_current_addresses([address], root)
 
 
 def test_commented_out_moved_label_is_no_longer_a_target():
@@ -66,14 +82,14 @@ def test_commented_out_moved_label_is_no_longer_a_target():
     declaration = rf"\label{{{label}}}"
     for prefix in ("%", r"50\% Text %", r"Zeilenende\\%"):
         source = "\\subsection{Wandnetz}\n\n" + prefix + declaration
-        assert _active_label_counts(source)[label] == 0
+        assert _active_label_lines(source)[label] == []
 
 
 def test_moved_active_label_still_resolves_after_an_escaped_percent():
     label = "subsec:III_5_dfg_wandnetz"
     declaration = rf"\label{{{label}}}"
     source = "% " + declaration + "\n" + r"Anteil: 50\% " + declaration
-    assert _active_label_counts(source)[label] == 1
+    assert _active_label_lines(source)[label] == [2]
 
 
 def test_open_source_rows_separate_teaching_reproduction_and_rights():
