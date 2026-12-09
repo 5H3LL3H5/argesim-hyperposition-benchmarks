@@ -497,7 +497,7 @@ Im ebenen Couette-Kanal ($N = 8$, $U = 0{,}04$, $\nuL = 0{,}1$, $704$ Zeitschrit
 
 \begin{table}[htbp]
 \centering
-\caption{Massenbilanz und Zentrumsfeld der D2Q9-Kavit\"at ($\mathrm{Re}=100$) unter verschiedenen Randbedingungen (Legacy-Studie $48^2$ sowie reproduzierbare Referenzl\"aufe aus \texttt{m3\_perf\_scaling\_study.json}).}
+\caption{Archivierte Massenabweichung und Zentrumsgeschwindigkeit der D2Q9-Kavit\"at ($\mathrm{Re}=100$). Das M3-Paar in \texttt{m3\_perf\_scaling\_study.json} belegt skalare Ausgaben, keinen Dichtefeldvergleich.}
 \label{tab:II_11_cavity_mass}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrl@{}}
@@ -508,14 +508,14 @@ $9^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-0{,}86\,\%$ & --- & Masse geht
 $65^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-9{,}23\,\%$ & --- & Schwerer Bilanzdefekt \\
 $257^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-1{,}90\,\%$ & --- & Nicht konservativ \\
 \midrule
-$48^2$, $500$ Schr. & Halbweg-Bounce-Back & $4{,}62 \cdot 10^{-14}$ & $-0{,}06694$ & Exakt massenerhaltend \\
+$48^2$, $500$ Schr. & Halbweg-Bounce-Back & $4{,}62 \cdot 10^{-14}$ & $-0{,}06694$ & Rundungsgr\"o{\ss}e \\
 $48^2$, $500$ Schr. & Zou-He (Knotenrand) & $9{,}97 \cdot 10^{-6}$ & $-0{,}06809$ & Gesamtabweichung \\
-$65^2$, $400$ Schr. (M3) & Zou-He ($\omega = 1{,}4451$) & $3{,}52 \cdot 10^{-4}$ & $-0{,}01089$ & AoS = SoA bis $<10^{-12}$ \\
+$65^2$, $400$ Schr. (M3) & Zou-He ($\omega = 1{,}4451$) & $3{,}52 \cdot 10^{-4}$ & $-0{,}01089$ & Skalare gleich; Feld offen \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Im M3-Referenzlauf (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) betr\"agt die Anfangsmasse exakt $4225{,}000000$ und die Endmasse nach $400$ Schritten $4226{,}488719$ ($\Delta m / m_0 = 3{,}524\cdot 10^{-4}$, $\rho \in [0{,}88491, 1{,}16272]$, kinetische Energie $1{,}040233$, Mittelpunktsgeschwindigkeit $(u_c, v_c) = (-0{,}010888, +0{,}000761)$). Besonders wichtig: Zwischen AoS- und SoA-Datenlayout bleibt die maximale Dichtedifferenz unter $10^{-12}$ --- die numerische L\"osung ist layout-invariant.
+Das M3-Archiv (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) nennt f\"ur AoS und SoA dieselbe Anfangsmasse $4225$, Endmasse $4226{,}488719$, Extremwerte $\rho\in[0{,}88491,1{,}16272]$, kinetische Energie $1{,}040233$ und Zentrumsgeschwindigkeit $(-0{,}010888,0{,}000761)$ zur ausgegebenen Genauigkeit. Gleiche Summen, Extremwerte und Punktwerte belegen keine Gleichheit Zelle f\"ur Zelle. Die Feldnorm dieses Laufs, die isolierte Eckengenauigkeit und die \"Ubertragbarkeit auf den CP2-C2-Volllauf ($257^2$, $350\,000$ Schritte) bleiben offen.
 
 % ------------------------------------------------------------------
 % LEVEL F: Softwareumsetzung (Python + C++20)
@@ -546,7 +546,7 @@ print(f"m0={m0:.6f}, dm_eq={total_mass(g_eq)-m0:.6f}, "
 # Ausgabe: m0=81.000000, dm_eq=-0.041997, dm_bb=-6.821e-13
 \end{lstlisting}
 
-Im produktiven C++20-Kernel (\texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak cavity\_d2q9.cpp}) erfolgen Pull-Streaming, Wandbehandlung und Kollision nacheinander in derselben Zellschleife (mit lokalem Puffer \texttt{f[9]}), um in \kapref{ch:II_12} beide Datenlayouts (AoS vs.\ SoA) mit Dichtevergleich bei Toleranz $10^{-12}$ gegeneinander zu vermessen.
+Im C++20-Kernel \texttt{cavity\_d2q9.cpp} erfolgen Pull-Streaming, Wandbehandlung und Kollision in derselben Zellschleife. \texttt{--bench} gibt Layout-Zeiten und skalare Zusammenfassungen aus. Nur der separate Pfad \texttt{--verify} sammelt beide Dichtefelder und verwirft $\max_i\abs{\rho_{\mathrm{AoS},i}-\rho_{\mathrm{SoA},i}}>10^{-12}$. Diese Toleranz ist ein Pr\"ufkriterium; ohne passend gepinntes \texttt{--verify}-Protokoll ist sie kein Messwert aus M3.
 
 % ------------------------------------------------------------------
 % LEVEL G: Anwendungsleitfaden und Grenzen

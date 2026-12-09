@@ -12,7 +12,7 @@
 
 \begin{leitfrage}[Leitfrage des Kapitels]
 \textbf{Warum macht mehr Parallelit\"at einen numerischen Solver manchmal langsamer --- und weshalb schlagen Cache-Lokalit\"at und Datenlayout oft teure Algorithmik?}\\
-Wer vier Worker-Prozesse oder vier Threads startet, erwartet im Idealfall eine Beschleunigung um den Faktor vier. Reale Messungen in diesem Projekt zeigen jedoch das Gegenteil: Bei feink\"ornigen Python-Threads bricht der Speedup durch den GIL auf $S_2 = 0{,}0603$ (CP1) bzw.\ $S_2 = 0{,}542$ und $S_4 = 0{,}681$ (CP2) ein, w\"ahrend im Prozess-Modus $S_2 = 1{,}188$ ($2$ physische Kerne) beim \"Ubergang auf $4$ SMT-Threads bei steigender Karp-Flatt-Fraktion ($\karpflatt = 0{,}736$) kaum noch auf $S_4 = 1{,}246$ w\"achst. Auf gr\"o{\ss}eren Serverknoten bricht OpenMP-LBM auf einem Xeon-System mit $4$ Threads auf $S_4 = 0{,}396$ ein, und auf einem EPYC-System st\"urzt der Median-Speedup unter gezielter Fremdlast auf CPU~3 von $2{,}542$ auf $0{,}633$ ab; gleichzeitig l\"auft MPI-Zeilenzerlegung ($S_8 = 1{,}343$) trotz identischer Nachrichtenanzahl fast doppelt so schnell wie Spaltenzerlegung ($S_8 = 0{,}774$). Dieses Kapitel legt die speicher- und skalierungstheoretischen Gesetze dahinter offen --- und verbindet sie mit systematischer Verifikation numerischer Software.
+Vier Worker liefern im Idealfall Speedup~$4$. Im M3-Archiv werden die Python-Threads dagegen langsamer: $S_2=0{,}0603$ f\"ur CP1 und $S_2=0{,}542$, $S_4=0{,}681$ f\"ur CP2-Monte-Carlo-Batches. Beim selben CP2-Workload steigt der Prozess-Speedup nur von $1{,}188$ auf $1{,}246$. Der GIL ist eine plausible Ursache f\"ur einen Teil des Thread-Effekts, die Zeiten allein isolieren ihn nicht. An getrennten LBM-Studien lernen wir, Layout und Kommunikation zu unterscheiden, statt diese Prozesszahlen der D2Q9-Kavit\"at zuzuschreiben.
 \end{leitfrage}
 
 Mit diesem Abschlusskapitel von Band~II schlagen wir die Br\"ucke von der algorithmischen Solverkonstruktion (\kapref{ch:II_1}--\kapref{ch:II_11}) zu Hardware-Realit\"at, Leistungsdiagnostik und reproduzierbarer Validierung f\"ur die gro{\ss}en Benchmark-Studien in \volref[Kap.~III.1]{III}{ch:III_1}--\volref[Abschn.~III.5]{III}{ch:III_5}.
@@ -55,7 +55,7 @@ Im AoS-Layout betr\"agt der Schrittabstand (Stride) zwischen benachbarten Zellen
 \end{definitionbox}
 
 \subsection{Cache-Verhalten, Zeilenschritt vs.\ Spaltenschritt und False Sharing}
-Beim Pull-Streaming in Zeilen-Hauptordnung (\texttt{for y ... for x ...}) liest der SoA-Kernel in innerer \texttt{x}-Schleife aus neun je zusammenh\"angenden Teilfeldern $f_k[y N_x + x - c_{kx}]$. Auf einem 256-bit-AVX2-Prozessor passen $4$ \texttt{double}-Werte in ein Vektorregister: SoA erlaubt direktes Vektorladen (\texttt{vmovupd}) und FMA-Berechnung auf $4$ Gitterpunkten gleichzeitig. AoS hingegen erzwingt entweder das Laden aller $9$ Populationen eines Knotens in gemischter Form (ideal f\"ur punktweise Kollision bei kleinem Arbeitssatz im L1-Cache, z.\,B.\ $65^2 \cdot 9 \cdot 8\,\mathrm{B} \approx 304\,\mathrm{kB}$ im L2/L3) oder einen Scatter/Gather-\"Uberschuss beim Richtungsstreaming.
+Beim Pull-Streaming in Zeilen-Hauptordnung liegen Werte f\"ur dieselbe Richtung in SoA zusammenh\"angend. Damit ist Vektorladen \"uber mehrere Zellen m\"oglich (zum Beispiel vier \texttt{double} pro AVX2-Register); AoS gruppiert dagegen die Populationen f\"ur die lokale Kollision. Welche Schleife tats\"achlich vektorisiert ist, muss am Compileroutput gepr\"uft werden. Schon ein Populationspuffer mit $65^2\cdot9\cdot8\,\mathrm{B}$ belegt rund $304\,\mathrm{kB}$; beim Doppelpuffer sind es zwei, zuz\"uglich anderer Daten. Aus dieser Rechnung folgt keine Cache-Residenz und aus dem Layout allein kein Durchsatzvorteil.
 
 Ein subtiler Hardware-Defekt bei Mehrthread-Programmen ist \textbf{False Sharing}: Schreiben \mbox{Thread~0} in \texttt{counter[0]} und \mbox{Thread~1} in \texttt{counter[1]} am selben $64$-Byte-Cacheblock, muss das MESI/MOESI-Koh\"arenzprotokoll die Cache-Zeile bei jedem Schreibzugriff zwischen den L1-Caches invalidieren und hin- und herschieben --- obwohl logisch keine Daten geteilt werden. Abhilfe schafft die explizite Ausrichtung auf Cache-Zeilengrenzen (\texttt{alignas(64)} in C++20 bzw.\ lokales Akkumulieren in Thread-Registern).
 
@@ -275,7 +275,7 @@ Die Klasse \texttt{HostTopology} enth\"alt physische Kerne und logische CPUs. \t
 
 \begin{rechenbeispiel}[Karp-Flatt-Diagnose: Prozesse, SMT und Threads]
 \label{bsp:II_12_karp_flatt}
-Gegeben seien die kontrollierten M3-Strong-Scaling-Laufzeiten der D2Q9-Kavit\"at auf einem Zweikernprozessor mit SMT ($N_{\mathrm{phys}} = 2$, $N_{\mathrm{log}} = 4$) im Prozess-Modus
+Gegeben seien die archivierten M3-Strong-Scaling-Laufzeiten des \emph{CP2-Monte-Carlo-Oszillatorbatches} (feste Gesamtzahl $64$ Einzel-IVPs; kein D2Q9-Lauf) auf einem Zweikernprozessor mit SMT ($N_{\mathrm{phys}}=2$, $N_{\mathrm{log}}=4$) im Prozess-Modus
 \[
   T_{\mathrm{proc}}(1) = 0{,}029743\,\mathrm{s}, \qquad
   T_{\mathrm{proc}}(2) = 0{,}025043\,\mathrm{s}, \qquad
@@ -295,7 +295,7 @@ sowie im Thread-Modus ($p=1 \to 2$): $T_{\mathrm{thr}}(1) = 0{,}029778\,\mathrm{
     \karpflatt(2) = \frac{\frac{1}{1{,}1877} - \frac{1}{2}}{1 - \frac{1}{2}}
                   = \frac{0{,}8420 - 0{,}5}{0{,}5} \approx 0{,}6840.
   \]
-  Obwohl $S(2) > 1$ erreicht wird, entspricht $\karpflatt(2) = 0{,}684$ einem effektiven seriellen Anteil von rund $68\,\%$; Prozessstart und IPC sind m\"ogliche Ursachen.
+  Trotz $S(2)>1$ ist $\karpflatt(2)=0{,}684$ gro{\ss}. Der effektive Anteil b\"undelt serielle Arbeit und Overhead; er misst weder Prozessstart noch IPC getrennt. Das im Quellstand sichtbare Zeitfenster umfasst die Batch-Map nach dem Warm-up.
   \item \emph{Prozess-Modus f\"ur $p = 4$ (SMT-Vollbelegung aller vier logischen CPUs auf zwei physischen Kernen):}
   \[
     S(4) = \frac{0{,}029743}{0{,}023861} \approx 1{,}2465, \qquad
@@ -311,7 +311,7 @@ sowie im Thread-Modus ($p=1 \to 2$): $T_{\mathrm{thr}}(1) = 0{,}029778\,\mathrm{
     S_{\mathrm{thr}}(2) = \frac{0{,}029778}{0{,}054967} \approx 0{,}5417 < 1, \qquad
     \karpflatt(2) = \frac{\frac{1}{0{,}5417} - 0{,}5}{0{,}5} \approx 2{,}6918 > 1.
   \]
-  Hier signalisiert $\karpflatt > 1$ eindeutig einen \emph{negativen Speedup} durch GIL-Konkurrenz.
+  $E_{\mathrm{thr}}(2)=S_{\mathrm{thr}}(2)/2\approx0{,}2709$. $\karpflatt>1$ zeigt Verlangsamung, aber keinen diagnostizierten GIL-Anteil. Daf\"ur fehlen passende Kontrollmessungen.
 \end{enumerate}
 \end{rechenbeispiel}
 
@@ -370,7 +370,7 @@ print(topo.physical_cores, topo.logical_cpus,
 \label{sec:II_12_empirie}
 
 \subsection{Kontrollierte M3-Skalierungsstudie (Intel Core i5-3340M: 2 Kerne, 4 Logische CPUs)}
-Die Datei \texttt{m3\_perf\_scaling\_study.json} dokumentiert reproduzierbare L\"aufe auf einem Dual-Core-System mit SMT (\texttt{physical\_cores = 2}, \texttt{logical\_cpus = 4}, \texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1}, \texttt{MKL\_NUM\_THREADS=1}):
+\texttt{m3\_perf\_scaling\_study.json} archiviert Zeiten auf einem Zweikernsystem mit vier logischen CPUs. Der lesbare Runner \texttt{perf\_scaling.py} trennt CP1/B vom CP2-Monte-Carlo-Oszillator (RK45 bis $0{,}5\,\mathrm{s}$, variierte D\"ampfung). Strong Scaling verarbeitet $64$ Samples je Batch, Weak Scaling $32p$; archiviert sind Medianwerte. Laufzeitrevision und Dirty-Diff des historischen Laufs sind laut Manifest nicht vollst\"andig belegt. Die CP2-Zeilen bezeichnen weder den separaten $65^2$/400-Schritt-Layoutvergleich noch den C2-Kavit\"atsvolllauf auf $257^2$ mit $350\,000$ Schritten.
 
 \begin{table}[htbp]
 \centering
@@ -381,16 +381,16 @@ Die Datei \texttt{m3\_perf\_scaling\_study.json} dokumentiert reproduzierbare L\
 \toprule
 Experiment & Backend / Protokoll & $p$ & $T(p)\,[\mathrm{s}]$ & $S(p)$ & $E(p)$ & $\karpflatt(p)$ & Hardware-Regime \\
 \midrule
-CP1 Task B & Thread (GIL) & $1$ & $0{,}03119$ & $1{,}0000$ & $1{,}0000$ & --- & $1$ Kern \\
-\textbf{CP1 Task B} & \textbf{Thread (GIL)} & $\mathbf{2}$ & $\mathbf{0{,}51750}$ & $\mathbf{0{,}0603}$ & $\mathbf{0{,}0301}$ & $\mathbf{32{,}179}$ & \textbf{2 Kerne (GIL-Thrashing)} \\
+CP1 Task B & Thread & $1$ & $0{,}03119$ & $1{,}0000$ & $1{,}0000$ & --- & $1$ Worker \\
+\textbf{CP1 Task B} & \textbf{Thread} & $\mathbf{2}$ & $\mathbf{0{,}51750}$ & $\mathbf{0{,}0603}$ & $\mathbf{0{,}0301}$ & $\mathbf{32{,}179}$ & \textbf{Kernstufe} \\
 \midrule
 CP2 Strong & Prozess & $1$ & $0{,}02974$ & $1{,}0000$ & $1{,}0000$ & --- & $1$ Kern \\
 CP2 Strong & Prozess & $2$ & $0{,}02504$ & $1{,}1877$ & $0{,}5938$ & $0{,}6840$ & $2$ physische Kerne \\
 CP2 Strong & Prozess & $4$ & $0{,}02386$ & $1{,}2465$ & $0{,}3116$ & $0{,}7364$ & SMT (Stagnation) \\
 \midrule
 CP2 Strong & Thread (Python) & $1$ & $0{,}02978$ & $1{,}0000$ & $1{,}0000$ & --- & $1$ Kern \\
-\textbf{CP2 Strong} & \textbf{Thread (Python)} & $\mathbf{2}$ & $\mathbf{0{,}05497}$ & $\mathbf{0{,}5417}$ & $\mathbf{0{,}2709}$ & $\mathbf{2{,}6918}$ & \textbf{2 Kerne (GIL)} \\
-\textbf{CP2 Strong} & \textbf{Thread (Python)} & $\mathbf{4}$ & $\mathbf{0{,}04374}$ & $\mathbf{0{,}6808}$ & $\mathbf{0{,}1702}$ & $\mathbf{1{,}6251}$ & \textbf{SMT (GIL)} \\
+\textbf{CP2 Strong} & \textbf{Thread (Python)} & $\mathbf{2}$ & $\mathbf{0{,}05497}$ & $\mathbf{0{,}5417}$ & $\mathbf{0{,}2709}$ & $\mathbf{2{,}6918}$ & \textbf{Kernstufe} \\
+\textbf{CP2 Strong} & \textbf{Thread (Python)} & $\mathbf{4}$ & $\mathbf{0{,}04374}$ & $\mathbf{0{,}6808}$ & $\mathbf{0{,}1702}$ & $\mathbf{1{,}6251}$ & \textbf{SMT-Stufe} \\
 \midrule
 CP2 Weak & Prozess & $1$ & $0{,}01565$ & $1{,}0000$ & $1{,}0000$ & --- & $1$ Kern \\
 CP2 Weak & Prozess & $2$ & $0{,}02780$ & $1{,}1262$ & $0{,}5631$ & $0{,}7758$ & $2$ physische Kerne \\
@@ -402,8 +402,8 @@ CP2 Weak & Prozess & $4$ & $0{,}05040$ & $1{,}2424$ & $0{,}3106$ & $0{,}7398$ & 
 \needspace{5\baselineskip}
 \tabref{tab:II_12_m3_scaling} zeigt zwei Lehrbuch-Effekte in Reinform:\nopagebreak
 \begin{itemize}
-  \item \textbf{Weak vs.\ Strong Scaling im Prozess-Modus:} Im Weak Scaling f\"allt die Effizienz von $E(2) = 56{,}31\,\%$ auf $E(4) = 31{,}06\,\%$ ab (mit $T(4) = 0{,}05040\,\mathrm{s} < 4\cdot T(1)$, also keinem negativen Weak-Speedup). Im Strong Scaling sinkt die Prozesseffizienz von $59{,}38\,\%$ bei $p=2$ auf $31{,}16\,\%$ bei $p=4$. Im Kontrast dazu liefern reine Python-Threads wegen des GIL durchweg negative Speedups ($S_2 = 0{,}0603$ bei CP1, $S_2 = 0{,}5417$ bzw.\ $S_4 = 0{,}6808$ bei CP2).
-  \item \textbf{AoS vs.\ SoA im C++20-D2Q9-Kernel (\texttt{cavity\_d2q9.cpp}, \texttt{-std=c++20 -O2}, $n=65$, $400$ Schritte):} Die Laufzeiten betragen $0{,}093390\,\mathrm{s}$ ($18{,}10\,\mathrm{MLUPS}$) f\"ur AoS gegen\"uber $0{,}091768\,\mathrm{s}$ ($18{,}42\,\mathrm{MLUPS}$) f\"ur SoA (Faktor $1{,}018\times$). Bei diesem vollst\"andig L2/L3-residenten $65^2$-Gitter und skalarer Zell-Traversierung mit inneren Randabfragen bleibt der Abstand moderat; erst auf gro{\ss}en Gittern und unter expliziter SIMD/GPU-Vektorisierung setzt sich SoA deutlich ab. Entscheidend bleibt die numerische Invarianz: $\max |\rho_{\mathrm{AoS}} - \rho_{\mathrm{SoA}}| < 10^{-12}$.
+  \item \textbf{Weak vs.\ Strong Scaling im Prozess-Modus:} Im Weak Scaling sinkt $E$ von $56{,}31\,\%$ bei $p=2$ auf $31{,}06\,\%$ bei $p=4$; $T(4)<4T(1)$, der arbeitsnormierte Speedup bleibt \"uber eins. Im Strong Scaling sinkt $E$ von $59{,}38\,\%$ auf $31{,}16\,\%$. Die Thread-Zeilen zeigen $S<1$. Aus den Gesamtzeiten lassen sich GIL, Scheduling, IPC, Affinit\"at und Cache-Effekte nicht getrennt bestimmen.
+  \item \textbf{Separater AoS/SoA-Vergleich im D2Q9-Kernel ($n=65$, $400$ Schritte):} Das M3-Archiv nennt $0{,}093390\,\mathrm{s}$ ($18{,}10\,\mathrm{MLUPS}$) f\"ur AoS und $0{,}091768\,\mathrm{s}$ ($18{,}42\,\mathrm{MLUPS}$) f\"ur SoA, also Faktor $1{,}018$. Der kleine Abstand belegt keine volle L2/L3-Residenz und sagt keinen SoA-Vorteil auf anderen Gittern voraus. Die protokollierten Skalare stimmen zur ausgegebenen Genauigkeit \"uberein. Die zellweise Dichtenorm dieses Laufs ist offen; $10^{-12}$ ist die Toleranz des getrennten \texttt{--verify}-Pfads, kein Archivmesswert.
 \end{itemize}
 
 \subsection{Legacy-HPC-Studien: MPI-D2Q9, Zeilen-/Spaltenstreifen, QSS-Pr\"afixe und Xeon/EPYC}
@@ -458,7 +458,7 @@ Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Ko
   \item \textbf{Keine Parallelisierung vor Einzelkern-Optimierung:} Ein schlecht vektorisierter AoS-Code auf $8$ Kernen ist oft langsamer als ein sauberer SoA-Code auf $1$ Kern.
   \item \textbf{Worker-Zahl an physische Kerne binden:} \texttt{workers <= physical\_cores} w\"ahlen; SMT nur nach expliziter Gegenmessung freigeben.
   \item \textbf{Zerlegungsrichtung an Speicherordnung anpassen:} Bei zeilenweiser Speicherung (C/C++/NumPy) entlang der \"au{\ss}eren Achse $y$ (Zeilenstreifen) zerlegen; erst bei sehr gro{\ss}en Gittern reduziert eine 2D-Kachelzerlegung das Oberfl\"achen-zu-Volumen-Verh\"altnis weiter.
-  \item \textbf{Vierfache Verifikation vor jedem Benchmark:} MMS/Konvergenzordnung, Erhaltungss\"atze, AoS/SoA-Differenz ($<10^{-12}$) und sequentiell/parallel-Parit\"at absichern; erst dann $\Speedup$, $\Efficiency$, $\karpflatt$ und MLUPS interpretieren.
+  \item \textbf{Vierfache Verifikation vor jedem Benchmark:} MMS/Konvergenzordnung, Erhaltungss\"atze, AoS/SoA-Feldvergleich mit vorab gew\"ahlter Toleranz und sequentiell/parallel-Parit\"at absichern. An der M3-Archivzahl ist eine Toleranz noch kein bestandener Feldtest.
   \item \textbf{Verweis auf Band~III:} In den Praktika \texttt{labs/messplanung} und \texttt{labs/revisionspruefung} (\volref[Kap.~III.1]{III}{ch:III_1}, \volref[Abschn.~III.5]{III}{ch:III_5}) werden diese Auswertungen an vollst\"andigen Argesim-Benchmarks angewandt.
 \end{enumerate}
 
@@ -476,7 +476,7 @@ Alle in \tabref{tab:II_12_m3_scaling} dargestellten Hardware-L\"aufe stammen unm
 \label{fq:II_12_scaling_pitfalls}
 Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisch:
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
-  \item \textbf{GIL- und Oversubscription-Falle:} Feink\"ornige \texttt{ThreadPoolExecutor}-L\"aufe in reinem Python serialisieren am GIL ($S_2 = 0{,}0603$ auf CP1). Wenn die Auftr\"age nativen OpenMP-Code aufrufen, k\"onnen dessen zus\"atzliche Teams konkurrieren; \texttt{OMP\_NUM\_THREADS=1} steuert diese Teams, nicht den Python-Executor.
+  \item \textbf{GIL- und Oversubscription-Falle:} In CPython mit GIL kann immer nur ein Thread Python-Bytecode ausf\"uhren. Das erkl\"art eine m\"ogliche Grenze, nicht den gemessenen Betrag $S_2=0{,}0603$ auf CP1. Wenn Aufgaben nativen OpenMP-Code aufrufen, k\"onnen zus\"atzliche Teams konkurrieren; \texttt{OMP\_NUM\_THREADS=1} steuert diese Teams, nicht den Python-Executor.
   \item \textbf{Fehlende Kernbindung und Barriere-Asymmetrie:} L\"aufe ohne CPU-Pinning (oder Container mit \texttt{--oversubscribe --bind-to none}) verdecken Fremdlast auf einzelnen logischen CPUs; schon ein einziger gest\"orter Kern bremst wegen der Taktbarriere alle Arbeiter ($S_4 = 2{,}542 \to 0{,}633$ auf dem EPYC).
   \item \textbf{Unzul\"assige Pr\"afix-Extrapolation:} Kurze $8$-Intervall-Pr\"afixe von QSS3/QSS4 auf der Kavit\"at beschreiben nur den Starttransienten und d\"urfen wegen wachsender Rank-0-Poisson-Nutzlast ($42{,}86 \to 50{,}04\,\mathrm{MB}$ bzw.\ $65{,}37 \to 76{,}38\,\mathrm{MB}$) sowie extremer Randaktivit\"ats-Schiefe nicht linear auf $350\,000$ Schritte hochgerechnet werden.
 \end{enumerate}
@@ -489,7 +489,7 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \vspace{2pt}
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
-  \item Warum erzielt SoA gegen\"uber AoS bei gro{\ss}en, speicherbandbreiten-limitierten Gittern und SIMD-Vektorisierung einen deutlichen Vorteil, w\"ahrend beide Layouts auf einem kleinen L2/L3-residenten $65^2$-Gitter nur um $1{,}8\,\%$ auseinanderliegen?
+  \item Warum kann SoA beim Richtungsstreaming von zusammenh\"angenden SIMD-Zugriffen profitieren? Welche Messung w\"urde die Cache-Residenz beim archivierten $65^2$-Vergleich mit $1{,}8\,\%$ Abstand belegen?
   \item Was folgt aus einem steigenden $\karpflatt(p)$? Welche zus\"atzliche Messung w\"urde zwischen Wartezeit auf Speicher und Wartezeit an einer Barriere unterscheiden?
   \item Warum zeigen MPI-Zeilenstreifen ($S_8 = 1{,}343$) und MPI-Spaltenstreifen ($S_8 = 0{,}774$) auf demselben $257^2$-Gitter bei exakt $10\,766$ ausgetauschten Populationen pro Schritt und $14$ Rangpaaren entgegengesetzte Speedups?
   \item Welche vier Verifikationss\"aulen m\"ussen vor jeder Speedup-Interpretation zwingend bestanden sein?

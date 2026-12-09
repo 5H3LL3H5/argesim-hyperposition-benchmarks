@@ -47,7 +47,7 @@ Im klassischen Protokoll nach Chandy, Misra und Bryant \cite{chandy1979cmb} tr\"
   \qquad (\text{bzw.\ } +\infty,\; \text{falls } \mathrm{in}(i) = \emptyset).
   \label{eq:II_10_lbts}
 \end{equation}
-Jedes Ereignis in der Eingangsqueue von LP~$i$ mit $t_{\mathrm{ev}} < \LBTS_i$ ist streng sicher und darf sofort ausgef\"uhrt werden (bei exakter Gleichheit $t_{\mathrm{ev}} = \LBTS_i$ muss bei konfluenten Beuteln sichergestellt sein, dass alle gleichzeitigen Nachrichten dieses Stempels bereits vorliegen).
+Jedes Ereignis in der Eingangsqueue von LP~$i$ mit $t_{\mathrm{ev}} < \LBTS_i$ ist durch die Kanalschranken freigegeben. Bei $t_{\mathrm{ev}}=\LBTS_i$ sind weitere gleichzeitige Nachrichten noch zul\"assig. Der Referenzkern wartet bei Gleichheit; ein anderer Beutelvertrag br\"auchte f\"ur eine Freigabe einen separaten Vollst\"andigkeitsnachweis.
 
 Wartet jedoch ein LP~$i$ unt\"atig auf Nachrichten seines Vorg\"angers, k\"onnte das Netz zyklisch blockieren (\emph{Deadlock}), obwohl gar keine Nutzereignisse mehr unterwegs sind. Deshalb sendet jeder LP nach Bearbeitung (oder beim Warten) eine leichte \emph{Nullnachricht} $\nullmsg$ ohne Modellwirkung an jeden Nachbarn $j \in \mathrm{out}(i)$ mit seiner fr\"uhesten m\"oglichen Ausgabezeit (\emph{Earliest Output Time}, $\EOT$):
 \begin{equation}
@@ -112,7 +112,7 @@ Kommt eine Anti-Nachricht $\antimsg$ bei einem Ziel-LP an (Methode \texttt{deliv
 
 \subsection{Aggressive vs.\ Lazy Cancellation und lokale Eind\"ammung}
 
-Bei \emph{Aggressive Cancellation} sendet der LP alle Anti-Nachrichten zu abgerollten Ausgaben sofort beim Rollback. Bei \emph{Lazy Cancellation} \cite{lin1991lazy} h\"alt er sie in \texttt{lazy\_pending} zur\"uck und vergleicht beim Replay die neu erzeugten Ausgaben mit den alten (Ziel, Port, \texttt{HyperTime} inkl.\ Mikroschritt, Kausal-ID, Payload): Stimmen sie exakt \"uberein, wird die alte Nachricht weiterverwendet (\texttt{lazy\_hits}) und eine unn\"otige Rollback-Kaskade auf Nachbar-LPs vermieden! (Nur ge\"anderte oder entfallene Ausgaben senden beim Erreichen ihrer alten Zeit ihre Anti-Nachricht.)
+Bei \emph{Aggressive Cancellation} sendet der LP alle Anti-Nachrichten zu abgerollten Ausgaben sofort beim Rollback. Bei \emph{Lazy Cancellation} \cite{lin1991lazy} h\"alt er sie in \texttt{lazy\_pending} zur\"uck. Beim Replay muss der urspr\"ungliche Ausf\"uhrungsschl\"ussel zusammen mit Ziel-LP, exaktem Ausgabeschl\"ussel (\texttt{HyperTime}, Priorit\"at, Ziel, Kausal-ID) und Nutzlast \"ubereinstimmen. Nur dann verwendet der Code die alte Ausgabe weiter (\texttt{lazy\_hits}); andernfalls bleibt sie zur Annullierung vorgemerkt. Die Emissionsschnittstelle kennt Ziel, Zeitstempel, Nutzlast und optionale Priorit\"at; ein Port w\"are eine Erweiterung.
 
 Wann bleibt eine kleine Randst\"orung $\statevec{w}(s)$ beim Replay eines QSS-Teilgebiets rein lokal, ohne Ausgangsw\"achter zu ver\"andern? Sei $\statevec{z}(t) = \statevec{x}_{\mathrm{neu}}(t) - \statevec{x}_{\mathrm{alt}}(t)$ die Differenz zwischen neu gerechneter und zuvor gespeicherter Teilgebiets-Trajektorie ab dem Straggler-Zeitpunkt $\tau$, und sei $\statevec{w}(s)$ die durch den nachgereichten Straggler verursachte Eingangs- bzw.\ Randst\"orung. F\"ur ein lineares Segment mit Eingangsmatrix $\mat{B}$ und $\norm{\mathrm{e}^{\mat{A}s}} \le K\,\mathrm{e}^{-\gamma s}$ ($\gamma > 0$) liefert die Variation der Konstanten $\statevec{z}(t) = \mathrm{e}^{\mat{A}(t-\tau)}\statevec{z}(\tau) + \int_\tau^t \mathrm{e}^{\mat{A}(t-s)}\mat{B}\statevec{w}(s)\,\mathrm{d}s$ die a-priori-Schranke
 \begin{equation}
@@ -180,7 +180,7 @@ Entscheidend ist der zweite Term: Auch alle noch unterwegs befindlichen positive
   \item \emph{Start ($\LBTS_0 = 0, \LBTS_1 = 0$):} Keines der Ereignisse liegt strikt unter $\LBTS$. Beide LPs senden Nullnachrichten nach \glref{eq:II_10_eot}:
   LP~0 verspricht $\EOT_{0\to 1} = \min(0, 1) + 3 = 3\,\unit{s}$ ($C_{01} \leftarrow 3$); LP~1 verspricht $\EOT_{1\to 0} = \min(0, 5) + 2 = 2\,\unit{s}$ ($C_{10} \leftarrow 2$).
   \item \emph{Runde 1 ($\LBTS_0 = 2, \LBTS_1 = 3$):} Jetzt gilt $1 < \LBTS_0 = 2$, also ist $e_A$ bei $t = 1\,\unit{s}$ \textbf{sicher} und wird auf LP~0 ausgef\"uhrt! $e_B$ bei $5\,\unit{s}$ wartet noch ($\LBTS_1 = 3$).
-  \item \emph{Runde 2:} Falls $e_A$ kein Ereignis vor $t = 4\,\unit{s}$ nach LP~1 sendet und $t_{\mathrm{next},0} = \infty$, sendet LP~0 zun\"achst $C_{01} = 2 + 3 = 5\,\unit{s}$ (damit bleibt $e_B$ bei $t = 5\,\unit{s}$ wegen $t_{\mathrm{ev}} < \LBTS$ noch wartend); als n\"achstes erh\"oht LP~1 $C_{10} = \min(5, 5) + 2 = 7\,\unit{s}$ und (falls keine Zwischennachricht eintrifft) LP~0 darauf $C_{01} = 7 + 3 = 10\,\unit{s}$, sodass $5 < 10$ das Ereignis $e_B$ sicher freigibt.
+  \item \emph{Runde 2 ohne Nutzmeldungen:} $e_A$ sendet in dieser Beispielspur keine Nutzmeldung an LP~1, insbesondere keine bei $t=4\,\unit{s}$, und $t_{\mathrm{next},0}=\infty$. Ohne Zwischennachrichten sendet LP~0 $C_{01}=2+3=5\,\unit{s}$. $e_B$ bei $5$ wartet wegen der strikten Ungleichung weiter. LP~1 sendet $C_{10}=\min(5,5)+2=7\,\unit{s}$, dann LP~0 $C_{01}=7+3=10\,\unit{s}$; nun ist $5<10$. W\"are stattdessen eine Nachricht bei $4$ gesendet worden, k\"ame sie per FIFO vor der Nullnachricht mit Schranke $5$. L\"age sie beim n\"achsten Versprechen noch am Queue-Kopf, w\"are $C_{10}=\min(5,4)+2=6$, nicht $7$.
 \end{itemize}
 
 \textbf{2. Optimistischer Time-Warp-Rollback:}\nopagebreak\space LP~1 rechnet optimistisch vor und verarbeitet Ereignisse bei $t = 90\,\unit{s}$ und $t = 110\,\unit{s}$ ($\LVT_1 = 110\,\unit{s}$), wobei er bei $t = 110\,\unit{s}$ eine Nachricht $m_1$ f\"ur $t = 115\,\unit{s}$ an LP~2 sendet. Nun trifft von LP~0 ein Straggler bei $\tau = 80\,\unit{s} < 110\,\unit{s}$ ein. LP~1 setzt den Zustand auf den letzten Checkpoint strikt vor dem Konfliktschl\"ussel ($80\,\unit{s}$) zur\"uck ($\LVT_1 \le 80\,\unit{s}$), legt die Ereignisse $90$ und $110$ wieder in \texttt{unprocessed}, sendet eine Anti-Nachricht $\antimsg_1$ an LP~2 (oder merkt sie bei Lazy Cancellation vor) und f\"uhrt zuerst $\tau = 80\,\unit{s}$ aus. Gilt bei LP~0 inzwischen $\LVT_0 = 85\,\unit{s}$ und bei LP~2 $\LVT_2 = 120\,\unit{s}$, w\"ahrend $\antimsg_1$ bei $115\,\unit{s}$ im Transit ist, betr\"agt $\GVT = \min(85, 80, 120, 115) = 80\,\unit{s}$: Veraltete Logs strikt vor $80\,\unit{s}$ d\"urfen per Fossil Collection gel\"oscht werden (unter Beibehaltung der f\"ur $\tau = 80\,\unit{s}$ ben\"otigten Wiederherstellungsbasis)!
@@ -205,7 +205,7 @@ Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1
 \textbf{Teil B (Optimistisches Time Warp):}
 \begin{enumerate}
   \item Zustellung eingehender Nachrichten $m$ an LP~$i$: Bei Anti-Nachricht pr\"ufe Ausl\"oschung in \texttt{unprocessed} (Fall~1), Rollback + Ausl\"oschung in \texttt{processed} (Fall~2) oder Warten (Fall~3). Bei positiver Nachricht pr\"ufe wartende Anti-Nachricht, sonst Straggler-Check ($k_m < k_{\mathrm{last\_cp}}$) mit \texttt{rollback\_lp}.
-  \item W\"ahle aktiven LP nach Scheduler-Politik, sichere Checkpoint vor Zustandstransition, f\"uhre fr\"uhestes Ereignis in \texttt{unprocessed} aus und lege Emissionen in \texttt{in\_transit}.
+  \item W\"ahle den aktiven LP, sichere vor dem \"Ubergang einen Checkpoint und f\"uhre sein fr\"uhestes Ereignis aus. Melde einen Fehler bei $t_{\mathrm{emit}}<t_{\mathrm{ev}}$ in \texttt{HyperTime}, auch ohne konservativen Lookahead. Bei gleichem \texttt{HyperTime} konstruiere den vollen Kindschl\"ussel mit \texttt{\_next\_order\_path} strikt hinter dem Elternschl\"ussel: Ersetze das erste kleinere Tripel im Elternpfad durch das neue (Priorit\"at, Ziel, Kausal-ID)-Tripel und schneide den Rest ab; gibt es kein kleineres Tripel, h\"ange es an. Es ist kein k\"unstlicher Zeitschritt n\"otig. Stelle die so geordneten Emissionen in \texttt{in\_transit} oder verwende beim Lazy-Replay eine exakt passende alte Ausgabe.
   \item Alle \texttt{gvt\_interval} Schritte berechne $\GVT$ als Minimum aus Transit-Nachrichten, K\"opfen der Eingangsqueues, wartenden Anti-Nachrichten (\texttt{pending\_anti}) und Lazy-Ausgaben (\texttt{lazy\_pending}), best\"atige strikt \"altere Ereignisse ($< \GVT$) unwiderruflich und l\"osche veraltete Checkpoints.
 \end{enumerate}
 \end{algorithmus}
@@ -258,7 +258,7 @@ print(f"Parity checksum={r_seq.checksum}, events={r_seq.telemetry.committed_even
 % =============================================================================
 
 \begin{laborbox}[Rechenlabor: 133\,472-Ereignis-Parit\"at, C19R-Schnitte und PDES-Slowdowns]
-\textbf{1. M3-PDES-Parit\"atsstudie (\texttt{m3\_perf\_scaling\_study.json}):} Auf dem $8$-LP-Ring mit Querkanten (\texttt{until = 24.0}) best\"atigen alle vier Ausf\"uhrungsmodi exakt $133\,472$ Ereignisse mit identischer Trace-Pr\"ufsumme $520\,233\,620$:
+\textbf{1. M3-PDES-Archiv (\texttt{m3\_perf\_scaling\_study.json}):} F\"ur den $8$-LP-Ring mit Querkanten (\texttt{until = 24.0}) sind f\"ur alle vier Ausf\"uhrungsmodi $133\,472$ Ereignisse und dieselbe Trace-Pr\"ufsumme $520\,233\,620$ protokolliert. Das belegt weder gleiche vollst\"andige Ereignisliste noch allgemeine Parit\"at:
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrr@{}}
@@ -319,7 +319,7 @@ Vergleichen Sie die geordnete Ereignisfolge mit der seriellen Referenz, einschli
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-Wir haben das konservative CMB-Protokoll samt strengen QSS-Lookahead-H\"ullen und das optimistische Time-Warp-Verfahren samt Rollback, Anti-Nachrichten, Lazy Cancellation und GVT vollst\"andig hergeleitet und gegen die serielle Referenz verifiziert. Bevor wir im abschlie{\ss}enden \kapref{ch:II_12} alle Leistungs- und Skalierungsgesetze von Band~II zusammenf\"uhren, untersuchen wir im n\"achsten \kapref{ch:II_11} ein ganz anderes, regul\"ar gitterbasiertes Simulationsparadigma f\"ur r\"aumliche Str\"omungs- und Feldgleichungen: die \emph{Lattice-Boltzmann-Methode} (D2Q9) sowie r\"aumliche PDE-Datenstrukturen.
+Die Quellen und Handspuren trennen die konservative Freigabe von der optimistischen Ausf\"uhrung mit Rollback, Anti-Nachrichten, Lazy Cancellation und GVT. Die archivierten Z\"ahler ersetzen keine Laufzeitspur: Rohbelege f\"ur den asymmetrischen Vierer-Ring, C19R-Partitionsfelder und den CP1/C-Gesamtlauf sowie physikalische Validierung bleiben offen. Im n\"achsten \kapref{ch:II_11} betrachten wir die D2Q9-Lattice-Boltzmann-Methode und r\"aumliche PDE-Datenstrukturen.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.10]
 

@@ -169,13 +169,13 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 \begin{rechenbeispiel}[Gekoppelte DEVS-Kaskade in \texttt{HyperTime} und Tie-Breaking-Probe]
 \label{bsp:II_6_devs_hypertime}
 \textbf{Teil 1 --- Gekoppelte Kaskade Generator $\to$ Puffer $\to$ Prozessor $\to$ Monitor:}
-Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$), ein Puffer leite empfangene Auftr\"age mit $\sigma = 0$ (Mikroschritt-Verz\"ogerung $+1\varepsilon$) weiter, ein Prozessor ben\"otige $\tau_{\mathrm{proc}} = 0{,}8\unit{s}$ Bediendauer, und ein Monitor z\"ahle jede Aufnahme. Wir verfolgen den zweiten Takt ab $t = 1{,}0\unit{s}$:
+F\"ur diese Lehrspur startet der Generator bei $t=1\unit{s}$ und wiederholt mit Periode $1\unit{s}$; Puffer und Monitor sind anfangs passiv, der Prozessor ist frei. Die Kopplungen leiten einen Auftrag vom Generator zum Puffer und von dort zum Prozessor, eine Startmeldung vom Prozessor zum Monitor. Puffer, startbereiter Prozessor und angesto{\ss}ener Monitor planen ihren jeweiligen internen \"Ubergang mit $\ta=0$ f\"ur den n\"achsten Mikroschritt. Die Bedienzeit ist $0{,}8\unit{s}$. Der erste Auftrag durchl\"auft bei $t=1$ dieselbe Folge und ist bei $t=1{,}8$ fertig. Der zweite trifft somit auf einen freien Prozessor:
 \begin{enumerate}
   \item $t^{(0)} = 1 + 0\varepsilon$: Generator feuert $\lambda_{\mathrm{gen}}$; setzt interne Restzeit auf $\sigma_{\mathrm{gen}} = 1{,}0\unit{s}$ und plant n\"achsten Takt bei \texttt{t0.after\_finite(1)} $= 2 + 0\varepsilon$.
   \item $t^{(1)} = 2 + 0\varepsilon$: Generator liefert Auftrag an Puffer ($\textfn$: Puffer setzt $\sigma_{\mathrm{buf}} = 0$, geplant auf \texttt{t1.after\_epsilon(1)} $= 2 + 1\varepsilon$).
   \item $t^{(2)} = 2 + 1\varepsilon$: Puffer gibt Auftrag aus und wird wieder passiv ($\sigma_{\mathrm{buf}} = \infty$); Prozessor erh\"alt Auftrag bei $(2, 1\varepsilon)$ und plant eigene Zustellung / Start bei $(2, 2\varepsilon)$.
-  \item $t^{(3)} = 2 + 2\varepsilon$: Prozessor startet Aktivphase (\texttt{busy = 1}), plant Fertigmeldung mit endlicher Dauer \texttt{after\_finite(\textquotedbl{}0.8\textquotedbl{})} $= 2{,}8 + 0\varepsilon$, und meldet Start an Monitor ($(2, 3\varepsilon)$).
-  \item $t^{(4)} = 2 + 3\varepsilon$: Monitor inkrementiert Z\"ahler $+1$; alle Mikroschritt-Ereignisse bei Makrozeit $2\unit{s}$ sind abgearbeitet.
+  \item $t^{(3)} = 2 + 2\varepsilon$: Der startbereite Prozessor gibt die Startmeldung aus und wechselt intern in die Aktivphase (\texttt{busy = 1}). Er plant die Fertigmeldung bei $2{,}8+0\varepsilon$. Der Monitor empf\"angt die Startmeldung noch bei $(2,2)$ extern und plant seinen internen Z\"ahlschritt mit $\ta=0$.
+  \item $t^{(4)} = 2 + 3\varepsilon$: Der Monitor erh\"oht intern seinen Z\"ahler um eins und wird wieder passiv. Die Kaskade bei $t=2\unit{s}$ ist damit abgeschlossen.
   \item $t^{(5)} = 2{,}8 + 0\varepsilon$: Prozessor schlie{\ss}t Auftrag ab (\texttt{busy = 0}); der Mikroschrittz\"ahler startet durch \texttt{after\_finite} wieder bei $0$.
 \end{enumerate}
 
@@ -185,7 +185,7 @@ Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$
 Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum $\dq = 1/4$. F\"ur $k = 1, 2, 3, 4$ werden beide bei $t_k = k/4$ gleichzeitig f\"allig:\par}
 \begin{itemize}
   \item \emph{Falsch (sequentiell ohne Koinzidenz-Sammeln):} R\"uckt der Koordinator nach Meldung~1 ($q_1 = 1/4$) bereits bis zum n\"achsten Ereignis oder einem k\"unstlichen $\dt$ vor, entsteht $x_3 \neq 0$.
-  \item \emph{Richtig (Parallel DEVS / konfluent bei $t_k + 0\varepsilon$):} Beide Ausgaben $\{q_1 \leftarrow k/4,\, q_2 \leftarrow k/4\}$ werden am Vorzustand $t_k$ eingesammelt; die Differenz $q_1 - q_2 = 0$ bleibt zu jedem Zeitpunkt exakt null, unabh\"angig davon, ob Geber~1 oder Geber~2 im Speicher zuerst steht. Bei $t = 1{,}0\unit{s}$ lautet der Zustand exakt $\statevec{x}(1) = (1, 1, 0)\transpose$.
+  \item \emph{Richtig (Parallel DEVS / geb\"undelter externer Eingang):} Der Koordinator sammelt bei $(t_k,0)$ beide Ausgaben aus den Vorzust\"anden in einen Eingangs-Bag. Empf\"anger~3 ist dort nicht intern f\"allig und verarbeitet den Bag in \emph{einem} externen \"Ubergang. Konfluent w\"are der \"Ubergang nur bei zus\"atzlicher eigener F\"alligkeit am selben vollst\"andigen Zeitstempel. Damit bleibt $q_1-q_2=0$ unabh\"angig von der Reihenfolge der Geber; $\statevec{x}(1)=(1,1,0)\transpose$.
 \end{itemize}
 \end{rechenbeispiel}
 
@@ -349,12 +349,12 @@ Startzeitpunkt sei $t_0 = 2^{30}\unit{s}$ mit einem periodischen Reglertakt $T =
 \loesungsverweis{sol:II_6_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Zwei Geber am Differenzintegrator und konfluenter \"Ubergang}
+\begin{aufgabe}[Basis]{Zwei Geber am Differenzintegrator und geb\"undelter Eingang}
 \label{ex:II_6_2}
-Zwei Geber folgen $\tdot{x}_1 = \tdot{x}_2 = 1$ ab $x_1(0) = x_2(0) = 0$ mit Quantum $\dq = 0{,}25$; ein dritter Integrator berechnet $\tdot{x}_3 = q_1 - q_2$ ($x_3(0) = 0$).
+Zwei Geber folgen $\tdot{x}_1 = \tdot{x}_2 = 1$ ab $x_1(0) = x_2(0) = 0$ mit Quantum $\dq = 0{,}25$; ein dritter Integrator ohne eigene F\"alligkeit zu den Geberterminen berechnet $\tdot{x}_3 = q_1 - q_2$ ($x_3(0) = 0$).
 \begin{enumerate}[label=\alph*)]
   \item Zu welchen Makrozeitpunkten in $[0, 1]$ melden die beiden Geber?
-  \item Ein fehlerhafter Simulator verarbeite bei $t = 0{,}25$ zuerst Geber~1, r\"ucke $x_3$ um ein k\"unstliches Kaskadenintervall $\Delta\tau = 0{,}05$ vor und verarbeite erst danach Geber~2. Welcher Fehler entsteht in $x_3$ im Vergleich zur konfluenten DEVS-Regel?
+  \item Ein fehlerhafter Simulator verarbeite bei $t = 0{,}25$ zuerst Geber~1, r\"ucke $x_3$ um ein k\"unstliches Kaskadenintervall $\Delta\tau = 0{,}05$ vor und verarbeite erst danach Geber~2. Welcher Fehler entsteht in $x_3$ im Vergleich zum geb\"undelten externen \"Ubergang?
 \end{enumerate}
 \loesungsverweis{sol:II_6_2}
 \end{aufgabe}

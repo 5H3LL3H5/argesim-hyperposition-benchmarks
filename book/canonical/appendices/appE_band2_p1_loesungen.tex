@@ -368,11 +368,11 @@
   \]
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:II_6_2}: Zwei Geber am Differenzintegrator und konfluenter \"Ubergang}
+\subsection*{L\"osung zu \aufgref{ex:II_6_2}: Zwei Geber am Differenzintegrator und geb\"undelter Eingang}
 \label{sol:II_6_2}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Meldungszeitpunkte:} Da $\tdot{x}_1 = \tdot{x}_2 = 1$ und $\dq = 0{,}25$, erreichen beide Geber bei exakt denselben Zeitpunkten $t_k = 0{,}25\unit{s},\; 0{,}50\unit{s},\; 0{,}75\unit{s},\; 1{,}00\unit{s}$ gleichzeitig ihr Quantum.
-  \item \textbf{Scheinfehler bei sequentiellem Vorr\"ucken:} Wird $x_3$ nach Empfang der ersten Meldung ($q_1 = 0{,}25, q_2 = 0$) f\"alschlich um $\Delta\tau = 0{,}05$ vorger\"uckt, akkumuliert es pro Takt $\Delta x_3 = 0{,}25 \cdot 0{,}05 = 0{,}0125$ (bzw.\ $-0{,}0125$ bei umgekehrter Reihenfolge). Die konfluente Parallel-DEVS-Regel sammelt bei $(t_k, 0)$ beide Ausgaben zuerst ein, sodass $q_1 - q_2 = 0$ und $x_3(t) \equiv 0$ exakt gewahrt bleiben.
+  \item \textbf{Scheinfehler bei sequentiellem Vorr\"ucken:} Wird $x_3$ nach Empfang der ersten Meldung ($q_1 = 0{,}25, q_2 = 0$) f\"alschlich um $\Delta\tau = 0{,}05$ vorger\"uckt, akkumuliert es pro Takt $\Delta x_3 = 0{,}25 \cdot 0{,}05 = 0{,}0125$ (bzw.\ $-0{,}0125$ bei umgekehrter Reihenfolge). Parallel DEVS sammelt bei $(t_k,0)$ beide Ausgaben in einen Bag. Der nicht selbst f\"allige Integrator verarbeitet ihn einmal extern, sodass $q_1-q_2=0$ und $x_3(t)\equiv0$ gewahrt bleiben.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_6_3}: Relaiskette und Pr\"ufsumme in \texttt{nsa\_devs}}

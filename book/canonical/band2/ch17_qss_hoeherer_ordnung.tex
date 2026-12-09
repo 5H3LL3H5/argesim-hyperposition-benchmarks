@@ -364,13 +364,13 @@ Auf der begleitenden Polynom-Integratorkette $\tdot{s} = 1$, $\tdot{x} = s$ ($s(
 
 \subsection{Ursprungsverschiebung bei externen Ereignissen}
 
-Trifft nach verstrichener Zeit $\Delta t_{\mathrm{el}}$ eine Nachbarmeldung ein, d\"urfen die noch laufenden Polynome anderer Komponenten \emph{nicht} im alten lokalen Koordinatensystem verbleiben. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) wertet die neuen Taylor-Koeffizienten am Ursprung $s_0 = \Delta t_{\mathrm{el}}$ mittels Binomialsatz aus:
+Trifft zum Zeitpunkt $t_*$ eine Nachbarmeldung ein, werden im sparsamen Lehrschema die f\"alligen und abh\"angigen Komponenten dauerhaft umgeankert und neu geplant. Eine unbetroffene Komponente $i$ beh\"alt ihren Ursprung $\tau_i$, ihre Version und ihren g\"ultigen Termin: Ein Nachbar liest ihren Wert bei $s=t_* - \tau_i$ oder verschiebt nur eine Arbeitskopie. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) berechnet mit $\Delta t_{\mathrm{el}}=t_*-\tau_i$ die Taylor-Koeffizienten am neuen Ursprung mittels Binomialsatz:
 \begin{equation}
   \tilde{c}_m = \sum_{j=m}^{p} c_j \binom{j}{m} \Delta t_{\mathrm{el}}^{\,j-m},
   \qquad m = 0, \dots, p.
   \label{eq:II_7_shift}
 \end{equation}
-Bei \texttt{QSS2} ($\qstate{}(s) = q_0 + q_1 s$) wird der konstante Term zu $q_0 + q_1\Delta t_{\mathrm{el}}$, w\"ahrend $q_1$ erhalten bleibt; bei \texttt{QSS3} \"andert sich zus\"atzlich der lineare Koeffizient um $2 q_2 \Delta t_{\mathrm{el}}$. Ein vergessener Ursprungswechsel verschiebt den n\"achsten Quantisierungszeitpunkt, obwohl alle Koeffizienten zuvor korrekt waren.
+Bei \texttt{QSS2} ($\qstate{}(s) = q_0 + q_1 s$) wird der konstante Term zu $q_0 + q_1\Delta t_{\mathrm{el}}$, w\"ahrend $q_1$ erhalten bleibt; bei \texttt{QSS3} \"andert sich zus\"atzlich der lineare Koeffizient um $2 q_2 \Delta t_{\mathrm{el}}$. Falsch w\"are es, die alte Darstellung mit dem neuen Ursprung auszuwerten. Der dichte \texttt{qss1}-Kern scannt die Kandidaten; die Gleichwertigkeit des versionierten Mehrkomponentenkalenders ist damit nicht nachgewiesen.
 
 \subsection{Nullstellenisolation, Ausl\"oschung, Subnormale und Sturm-Ketten}
 \label{sec:II_7_wurzeln}
