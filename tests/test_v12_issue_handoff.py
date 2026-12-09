@@ -241,26 +241,41 @@ class V12IssueHandoff(unittest.TestCase):
         del self.receipts[132, "source-acceptance"]
         self.assertEqual(self.ready()["node"], "source-acceptance")
 
-    def test_inactive_bad_packet_or_completion_is_scoped(self):
-        for scope in ("band-II", "whole_issue"):
-            with self.subTest(scope=scope):
-                self.receipts.clear()
-                self.put(125, scope, [], role="Codex" if scope == "band-II" else "Astra")
-                self.snapshot["priorities"] = {"125": -10}
-                result = self.ready()
-                self.assertEqual((result["action"], result.get("issue")), ("READY", 124))
-                self.snapshot["active"] = dict(node="band-II", head=SOURCE, scope="whole_issue")
-                self.assertEqual(self.ready()["action"], "HOLD")
-                self.snapshot["active"] = None
-                for key in PACKETS:
-                    if key != "band-II" or scope == "whole_issue":
-                        self.observe(key)
-                self.assertEqual(self.ready()["action"], "HOLD")
-        self.receipts.clear()
+    def test_inactive_partial_whole_issue_holds_only_its_label(self):
         for key in PACKETS:
             self.observe(key)
+        self.put(125, "whole_issue", ["band_II_complete_semantic_and_findings_review"])
+        self.assertEqual(self.propose(125)["action"], "HOLD")
+        result = self.ready()
+        self.assertEqual((result["action"], result.get("node")), ("READY", "integrated-source"))
+
+        self.observe("integrated-source")
+        self.issues[132]["labels"][1]["name"] = "state:in-review"
+        self.observe("source-acceptance")
+        result = self.ready()
+        self.assertEqual((result["action"], result.get("node")), ("AWAIT_GATE", "candidate-bytes"))
+        self.assertEqual(self.propose(125)["action"], "HOLD")
+        self.snapshot["active"] = dict(node="band-II", head=SOURCE, scope="whole_issue")
+        self.assertEqual(self.ready()["action"], "HOLD")
+
+    def test_partial_source_packet_holds_its_dependents(self):
+        self.put(125, "band-II", [], role="Codex", verdict="OBSERVED")
+        self.snapshot["priorities"] = {"125": -10}
+        result = self.ready()
+        self.assertEqual((result["action"], result.get("issue")), ("READY", 124))
+        for key in PACKETS:
+            if key != "band-II":
+                self.observe(key)
+        self.assertEqual(self.ready()["action"], "HOLD")
+        self.observe("integrated-source")
+        self.issues[132]["labels"][1]["name"] = "state:in-review"
+        self.observe("source-acceptance")
+        self.assertEqual(self.ready()["action"], "HOLD")
         self.receipts[125, "band-II"] = handoff.AuthenticatedReview("Codex", b"{")
         self.assertEqual(self.ready()["action"], "HOLD")
+        self.observe("band-II")
+        result = self.ready()
+        self.assertEqual((result["action"], result.get("node")), ("AWAIT_GATE", "candidate-bytes"))
 
     def test_no_trust_from_snapshot_or_missing_or_contradictory_observations(self):
         self.snapshot["verified"] = True

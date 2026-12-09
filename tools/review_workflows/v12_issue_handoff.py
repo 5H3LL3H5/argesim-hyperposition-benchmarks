@@ -204,9 +204,7 @@ def next_v12_action(snapshot, *, read_verified: ReviewReader | None = None):
         completions = {}
         for key in order:
             node = nodes[key]
-            # A malformed receipt holds its own handoff and descendants. A
-            # missing later visual gate holds only whole-issue completion.
-            if _handoff_held(key, node["dependencies"], held) or "issue_completion_evidence" not in node:
+            if key in held or "issue_completion_evidence" not in node:
                 continue
             number = node["issue"]
             issue = issues[number]
@@ -220,7 +218,8 @@ def next_v12_action(snapshot, *, read_verified: ReviewReader | None = None):
             except OBSERVATION_ERRORS as exc:
                 if node["dependencies"] or current or terminal:
                     raise
-                held[key] = str(exc)
+                # The inactive issue's label can wait while its verified source packet is used.
+                completions[number] = dict(action="HOLD", issue=number, reason=str(exc))
         if active is not None:
             key = active["node"]
             require(key not in held, held.get(key, "pending handoff is held"))
