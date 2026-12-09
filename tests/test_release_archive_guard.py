@@ -441,8 +441,9 @@ class ReleaseArchiveTests(unittest.TestCase):
         scope = load_producer(BASE / PRODUCER, self.f)
         entries = self.f.members()
         del entries[BUILD_INFO]
+        self.f.archive = self.f.base / scope['LAB']
+        self.f.manifest = self.f.base / scope['RECORD']
         self.publish(entries)
-        scope.update(LAB=self.f.archive.name, RECORD=self.f.manifest.name)
         for name in (*scope['ALL_PDFS'], scope['OPERATOR_LAB']):
             (self.f.base / name).write_bytes(b'fixture only, never parsed as PDF')
         self.f.manifest.write_bytes(encoded(scope['distribution_record'](self.f.base)))
@@ -515,6 +516,8 @@ class ReleaseArchiveTests(unittest.TestCase):
         hashes = json.loads((out / scope["RECORD"]).read_bytes())["outputs_sha256"]
         self.assertEqual(hashes[scope["PDF"]], digest(b"raw attached"))
         self.assertEqual(receipt["pdf_sha256"], {name: hashes[name] for name in scope["ALL_PDFS"]})
+        self.assertEqual(receipt["outputs_sha256"], hashes)
+        self.assertEqual(receipt["manifest_sha256"], digest((out / scope["RECORD"]).read_bytes()))
         self.assertEqual(hashes, {name: digest((out / name).read_bytes()) for name in hashes})
 
     def test_candidate_check_requires_an_independent_edition_without_artifacts(self):

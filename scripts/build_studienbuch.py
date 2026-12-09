@@ -55,6 +55,7 @@ ALL_PDFS = (BAND1_PDF, BAND2_PDF, BAND3_PDF, PDF)
 
 LAB = "ARGESIM_Bachelor_Rechenlabor.zip"
 OPERATOR_LAB = "ARGESIM_Operatoren_Vergleichsstudie.zip"
+DISTRIBUTION_OUTPUTS = (*ALL_PDFS, LAB, OPERATOR_LAB)
 LABORQUELLEN_ZIP = PACKAGES / "Laborquellen.zip"
 RECORD = "ARGESIM_Buchstand.json"
 REVISION = "v12.0"
@@ -340,16 +341,19 @@ def verify_legacy_lab() -> None:
                 )
 
 
+def output_hashes(out: Path) -> dict[str, str]:
+    return {name: sha256(out / name) for name in DISTRIBUTION_OUTPUTS}
+
+
 def distribution_record(out: Path) -> dict[str, object]:
     digest = hashlib.sha256()
     for path in canonical_source_files():
         digest.update(path.relative_to(ROOT).as_posix().encode("utf-8") + b"\0")
         digest.update(bytes.fromhex(sha256(path)))
-    outputs = (*ALL_PDFS, LAB, OPERATOR_LAB)
     return {
         "edition": REVISION,
         "sources_sha256": digest.hexdigest(),
-        "outputs_sha256": {name: sha256(out / name) for name in outputs},
+        "outputs_sha256": output_hashes(out),
     }
 
 
@@ -1079,7 +1083,8 @@ def build(out: Path, *, volume: str = "all") -> dict | None:
             core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
             record = distribution_record(stage)
-            (stage / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            manifest = (json.dumps(record, indent=2) + "\n").encode("utf-8")
+            (stage / RECORD).write_bytes(manifest)
             deliver.extend((LAB, OPERATOR_LAB, RECORD))
         for name in deliver:
             _publish_replace(stage / name, out / name)
@@ -1089,8 +1094,12 @@ def build(out: Path, *, volume: str = "all") -> dict | None:
         if not out.resolve().is_relative_to(ROOT):
             release_archive_guard.require(_release_head() == source_commit and not release_archive_guard.git(
                 ROOT, "status", "--porcelain", "--untracked-files=all"), "source changed during build")
-            return {"source_commit": source_commit,
-                    "pdf_sha256": {name: record["outputs_sha256"][name] for name in ALL_PDFS}}
+            return {
+                "source_commit": source_commit,
+                "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+                "outputs_sha256": record["outputs_sha256"],
+                "pdf_sha256": {name: record["outputs_sha256"][name] for name in ALL_PDFS},
+            }
     return None
 
 

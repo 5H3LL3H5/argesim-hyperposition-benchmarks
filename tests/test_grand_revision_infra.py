@@ -720,13 +720,14 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
                 out_idx = cmd.index("--output-dir") + 1
                 out_dir = Path(cmd[out_idx])
                 hashes = {}
-                for pdf_name in build_studienbuch.ALL_PDFS:
-                    (out_dir / pdf_name).write_bytes(b"finished " + pdf_name.encode())
-                    hashes[pdf_name] = build_studienbuch.sha256(out_dir / pdf_name)
+                for output in build_studienbuch.DISTRIBUTION_OUTPUTS:
+                    (out_dir / output).write_bytes(b"finished " + output.encode())
+                    hashes[output] = build_studienbuch.sha256(out_dir / output)
                 (out_dir / build_studienbuch.RECORD).write_text(json.dumps({
                     "edition": "v12.0", "outputs_sha256": hashes}))
             return {
-                "stdout_tail": json.dumps({"source_commit": fixture.head, "pdf_sha256": hashes})
+                "stdout_tail": json.dumps({"source_commit": fixture.head, "outputs_sha256": hashes,
+                                           "manifest_sha256": build_studienbuch.sha256(out_dir / build_studienbuch.RECORD)})
                 if name == "canonical_book_build" else "",
                 "name": name,
                 "command": cmd,

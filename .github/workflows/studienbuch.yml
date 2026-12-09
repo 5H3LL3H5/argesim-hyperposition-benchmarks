@@ -200,7 +200,6 @@ jobs:
           if-no-files-found: error
 
   operators:
-    if: github.event_name != 'workflow_dispatch' || !inputs.produce_candidate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -222,7 +221,8 @@ jobs:
             tests.test_sciml_operators \
             tests.test_deep_review_runtime.OperatorReviewRegressions \
             tests.test_mpc_control -v
-      - name: Check the coupled-diffusion operators and LBM against the reference fields
+      - name: Previous-edition regression for the published Operator ZIP in docs/
+        if: github.event_name != 'workflow_dispatch' || !inputs.produce_candidate
         env:
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
@@ -272,10 +272,10 @@ jobs:
           as_builder git rev-parse --verify 'HEAD^{commit}'
           python3 -m venv /tmp/python
           /tmp/python/bin/pip -q install PyMuPDF==1.26.6
-          as_builder /tmp/python/bin/python -B scripts/run_quality_gates.py --gate publication --publication-stage /out --output-dir /reports --expected-edition "$EXPECTED_BOOK_EDITION"
           if [ "$CHECK_PUBLISHED" = true ]; then
             as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all
           fi
+          as_builder /tmp/python/bin/python -B scripts/run_quality_gates.py --gate publication --publication-stage /out --output-dir /reports --expected-edition "$EXPECTED_BOOK_EDITION"
           chmod -R a+rX /out
           BUILD
       - name: Attach the verified built edition

@@ -62,16 +62,17 @@ python3 scripts/build_studienbuch.py --check
 python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v11_1.zip
 ```
 
-For the first v12.0 edition, start from the clean accepted commit and select an
-empty directory outside the checkout. The publication gate compiles all four
-PDFs, embeds the attachments and audits those finished bytes. Keep its report
-as Gate 5 and retain the same stage for handoff.
+For the first v12.0 edition, use the publication command under
+[Six Automated Quality Gates](#six-automated-quality-gates) once from the clean
+accepted commit. Set `stage` to an empty directory outside the checkout and
+append `--expected-edition v12.0 --publication-stage "$stage"` to that command.
+Use `--output-dir "$GATES_DIR"` for its detached report. Gate 5 checks the
+finished four PDFs, both ZIPs and the publication manifest before handoff.
 
-```sh
-stage="$(mktemp -d "$HOME/argesim-edition.XXXXXXXX")" || exit 1
-python3 scripts/run_quality_gates.py --gate publication --expected-edition v12.0 \
-  --publication-stage "$stage" --output-dir "${GATES_DIR:?set a detached gate report directory}"
-```
+If a local or CI build already completed Gate 5 for this candidate and these
+exact staged files, use its detached report directory as `GATES_DIR`. Skip
+directory creation and the publication command in the gate runbook. Supply the
+existing successful `publication_report.json` to W10.
 
 The existing Studienbuch manual workflow offers `produce_candidate` for this
 first build. Published-manifest validation applies to the artifact verification

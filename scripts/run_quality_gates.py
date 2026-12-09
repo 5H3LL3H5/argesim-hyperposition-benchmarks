@@ -726,6 +726,7 @@ def run_publication_gate(
 
     steps = []
     hashes = {}
+    handoff = {}
     native = toolchain["xelatex"] and toolchain["local_pymupdf"]
     docker = toolchain["docker"] and toolchain["docker_book_image_ready"]
     try:
@@ -759,8 +760,8 @@ def run_publication_gate(
                     # Read the producer process output, never a receipt supplied with staged files.
                     record = guard.decode(build["stdout_tail"].strip().split("\n")[-1])
                     guard.require(record.get("source_commit") == head, "build receipt source mismatch")
-                    expected_hashes = record["pdf_sha256"]
-                    guard.require(set(expected_hashes) == set(book.ALL_PDFS), "incomplete build receipt")
+                    expected_hashes = record["outputs_sha256"]
+                    guard.require(set(expected_hashes) == set(book.DISTRIBUTION_OUTPUTS), "incomplete build receipt")
                     for name in book.ALL_PDFS:
                         path = stage / name
                         expected = expected_hashes[name]
@@ -772,15 +773,18 @@ def run_publication_gate(
                         steps.append(_run_step(f"pdf_visual_text_check_{path.stem}", cmd, timeout_s=600,
                                                preserve_env_blocker=True))
                         hashes[name] = expected
-                    guard.require(all(book.sha256(stage / name) == digest for name, digest in hashes.items()),
-                                  "finished PDFs changed during page audit")
+                    guard.require(book.output_hashes(stage) == expected_hashes,
+                                  "finished distribution changed during page audit")
+                    guard.require(book.sha256(stage / book.RECORD) == record["manifest_sha256"],
+                                  "publication manifest changed during page audit")
                     guard.require(guard.repository_head(ROOT) == head and not guard.git(
                         ROOT, "status", "--porcelain", "--untracked-files=all"), "source changed during build")
+                    handoff = {"outputs_sha256": expected_hashes, "manifest_sha256": record["manifest_sha256"]}
     except (OSError, ValueError, KeyError, TypeError) as exc:
         steps.append(_run_step("publication_handoff", None, missing_reason=str(exc), missing_code=EXIT_FAIL))
     code = _aggregate_code(steps)
     return {"gate": "publication", "exit_code": code, "status": STATUS_FOR_CODE[code],
-            "pdf_sha256": hashes, "steps": steps}
+            "pdf_sha256": hashes, "steps": steps, **handoff}
 
 
 def run_extended_research_gate(
