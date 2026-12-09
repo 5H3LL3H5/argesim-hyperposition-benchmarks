@@ -15,7 +15,7 @@ from scipy.sparse.linalg import minres
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "docs/quality/didactic_excellence/v12/source-transfer-matrix.csv"
 # Snapshot in which the current ledger's path:line#label bindings were regenerated.
-BINDING_REVISION = "33dec59b147162faae240705f187e0b38cfecdba"
+BINDING_REVISION = "790d39360184803f3b6bf2525a28240d00c78dfa"
 
 
 def _active_label_counts(source):
