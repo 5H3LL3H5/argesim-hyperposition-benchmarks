@@ -11,6 +11,9 @@ PACKETS = {"band-I": 124, "band-II": 125, "band-III": 126, "atlas": 127,
            "listings": 128, "source-transfer": 131, "editorial-guide": 133,
            "teaching-pilots": 134, "registry": 138}
 SOURCE = "1" * 40
+VISUAL = {"band-I": "accepted_band_I_layout", "band-II": "accepted_band_II_layout",
+          "band-III": "accepted_band_III_layout", "atlas": "accepted_atlas_embedding_and_layout",
+          "listings": "accepted_listing_layout", "registry": "accepted_registry_pdf_integration"}
 
 
 class V12IssueHandoff(unittest.TestCase):
@@ -40,6 +43,7 @@ class V12IssueHandoff(unittest.TestCase):
     def put(self, number, lookup_scope, keys, role="Astra", verdict="PASS", **changes):
         issue = self.snapshot["pr"] if number == 152 else self.issues[number]
         record = dict(repository=handoff.REPO, issue=number, head=SOURCE, scope=lookup_scope, reviewer_role=role,
+                      base=self.snapshot["base"], edition="v12.0",
                       verdict=verdict, issue_body_sha256=hashlib.sha256(issue["body"].encode()).hexdigest(),
                       evidence={k: hashlib.sha256(k.encode()).hexdigest() for k in keys})
         if lookup_scope == "whole_issue":
@@ -50,6 +54,14 @@ class V12IssueHandoff(unittest.TestCase):
     def observe(self, key):
         node = self.nodes[key]
         self.put(node["issue"], key, [key], node["observation_sources"][0], node.get("observation_verdict", "PASS"))
+
+    def observe_source(self):
+        for key in (*PACKETS, "integrated-source", "source-acceptance"):
+            self.observe(key)
+
+    def visual_review(self, key, **changes):
+        scope = VISUAL[key]
+        self.put(PACKETS[key], scope, [scope, "candidate-bytes"], "W08", **changes)
 
     def ready(self):
         return handoff.next_v12_action(self.snapshot, read_verified=self.read)
@@ -101,21 +113,21 @@ class V12IssueHandoff(unittest.TestCase):
         self.assertEqual(self.propose()["action"], "HOLD")
 
     def test_verified_proposal_preserves_other_labels_and_lost_ack(self):
-        self.put(124, "whole_issue", self.nodes["band-I"]["issue_completion_evidence"])
-        self.observe("band-I")
-        self.snapshot["active"] = dict(node="band-I", head=SOURCE, scope="whole_issue")
+        self.put(134, "whole_issue", self.nodes["teaching-pilots"]["issue_completion_evidence"])
+        self.observe("teaching-pilots")
+        self.snapshot["active"] = dict(node="teaching-pilots", head=SOURCE, scope="whole_issue")
         before = copy.deepcopy(self.snapshot)
-        proposal = self.propose()
+        proposal = self.propose(134)
         self.assertEqual((proposal["action"], proposal["remove"], proposal["add"]),
                          ("PROPOSE_LABELS", ["state:claimed"], ["state:done"]))
-        self.assertEqual(proposal["observed_updated_at"], self.issues[124]["updated_at"])
+        self.assertEqual(proposal["observed_updated_at"], self.issues[134]["updated_at"])
         self.assertEqual(self.ready(), proposal)
         self.assertEqual(self.ready(), proposal)
         self.assertEqual(self.snapshot, before)
-        self.issues[124]["labels"][1]["name"] = "state:done"
-        self.issues[124]["updated_at"] = "2026-12-09T12:05:00Z"
-        self.assertEqual(self.propose()["action"], "NO_CHANGE")
-        self.assertEqual(self.ready()["issue"], 125)
+        self.issues[134]["labels"][1]["name"] = "state:done"
+        self.issues[134]["updated_at"] = "2026-12-09T12:05:00Z"
+        self.assertEqual(self.propose(134)["action"], "NO_CHANGE")
+        self.assertEqual(self.ready()["issue"], 124)
 
     def test_pending_delta_holds_loop_and_packet_never_completes_issue(self):
         self.snapshot["active"] = dict(node="band-I", head=SOURCE, scope="source_delta")
@@ -160,7 +172,95 @@ class V12IssueHandoff(unittest.TestCase):
         for key in PACKETS:
             node = self.nodes[key]
             self.put(node["issue"], "whole_issue", node["issue_completion_evidence"])
+            if key in VISUAL:
+                self.visual_review(key)
         self.assertEqual(self.ready()["action"], "EXHAUSTED")
+
+    def test_receipts_cannot_cross_base_or_release_edition(self):
+        self.issues[132]["labels"][1]["name"] = "state:in-review"
+        self.observe_source()
+        self.assertEqual(self.ready()["node"], "candidate-bytes")
+        self.put(134, "whole_issue", self.nodes["teaching-pilots"]["issue_completion_evidence"])
+        self.assertEqual(self.propose(134)["action"], "PROPOSE_LABELS")
+        old_source = self.receipts[132, "source-acceptance"]
+        self.snapshot["base"] = self.snapshot["pr"]["base"]["sha"] = "3" * 40
+        self.assertEqual(self.propose(134)["action"], "HOLD")
+        self.assertEqual(self.ready()["action"], "HOLD")
+        self.observe_source()
+        del self.receipts[134, "whole_issue"]
+        self.receipts[132, "source-acceptance"] = old_source
+        self.assertEqual(self.ready()["action"], "HOLD")
+        for edition in (None, "v11.1"):
+            with self.subTest(edition=edition):
+                self.put(132, "source-acceptance", ["source-acceptance"], edition=edition)
+                self.assertEqual(self.ready()["action"], "HOLD")
+        self.observe("source-acceptance")
+        self.assertEqual(self.ready()["node"], "candidate-bytes")
+
+    def test_pr_phase_merge_and_open_review(self):
+        pr = self.snapshot["pr"]
+        pr.update(state="closed", merged=True)
+        self.assertEqual(self.ready()["action"], "HOLD")
+        pr.update(state="open", merged=False)
+        for key in PACKETS:
+            self.observe(key)
+        pr["labels"] = [{"name": "phase:post-release"}]
+        self.assertEqual(self.ready()["action"], "HOLD")
+        pr.update(labels=[], draft=False)
+        self.assertEqual(self.ready()["node"], "integrated-source")
+        self.issues[132]["labels"][1]["name"] = "state:in-review"
+        self.observe("integrated-source")
+        self.assertEqual(self.ready()["node"], "source-acceptance")
+        self.observe("source-acceptance")
+        self.assertEqual(self.ready()["node"], "candidate-bytes")
+        for key in ("candidate-bytes", "visual", "final-acceptance"):
+            self.observe(key)
+        pr.update(state="closed", merged=True)
+        self.assertEqual(self.ready()["node"], "publication")
+
+    def test_issue_visual_evidence_matches_approved_finished_bytes(self):
+        self.observe_source()  # Source acceptance precedes any rendered evidence.
+        for key, scope in VISUAL.items():
+            number = PACKETS[key]
+            with self.subTest(issue=number):
+                self.put(number, "whole_issue", self.nodes[key]["issue_completion_evidence"])
+                self.visual_review(key)
+                self.assertEqual(self.propose(number)["action"], "HOLD")
+                self.observe("candidate-bytes")
+                del self.receipts[number, scope]
+                self.assertEqual(self.propose(number)["action"], "HOLD")
+                for wrong in (scope, "candidate-bytes"):
+                    evidence = {k: hashlib.sha256(k.encode()).hexdigest() for k in (scope, "candidate-bytes")}
+                    evidence[wrong] = "f" * 64
+                    self.visual_review(key, evidence=evidence)
+                    self.assertEqual(self.propose(number)["action"], "HOLD")
+                self.visual_review(key)
+                self.assertEqual(self.propose(number)["action"], "PROPOSE_LABELS")
+                del self.receipts[132, "candidate-bytes"]
+        self.issues[132]["labels"][1]["name"] = "state:in-review"
+        del self.receipts[132, "source-acceptance"]
+        self.assertEqual(self.ready()["node"], "source-acceptance")
+
+    def test_inactive_bad_packet_or_completion_is_scoped(self):
+        for scope in ("band-II", "whole_issue"):
+            with self.subTest(scope=scope):
+                self.receipts.clear()
+                self.put(125, scope, [], role="Codex" if scope == "band-II" else "Astra")
+                self.snapshot["priorities"] = {"125": -10}
+                result = self.ready()
+                self.assertEqual((result["action"], result.get("issue")), ("READY", 124))
+                self.snapshot["active"] = dict(node="band-II", head=SOURCE, scope="whole_issue")
+                self.assertEqual(self.ready()["action"], "HOLD")
+                self.snapshot["active"] = None
+                for key in PACKETS:
+                    if key != "band-II" or scope == "whole_issue":
+                        self.observe(key)
+                self.assertEqual(self.ready()["action"], "HOLD")
+        self.receipts.clear()
+        for key in PACKETS:
+            self.observe(key)
+        self.receipts[125, "band-II"] = handoff.AuthenticatedReview("Codex", b"{")
+        self.assertEqual(self.ready()["action"], "HOLD")
 
     def test_no_trust_from_snapshot_or_missing_or_contradictory_observations(self):
         self.snapshot["verified"] = True

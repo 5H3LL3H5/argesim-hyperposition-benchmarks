@@ -29,6 +29,10 @@ sources:
 # Only issue_completion_evidence describes a whole-issue transition. Its keys
 # designate independently verified evidence for the entire applicable issue
 # DoD (including later visual evidence where applicable), not packet readiness.
+# completion_visual names the individual W08/Astra visual verdict in the issue
+# receipt. Its evidence digest must match there, and its candidate-bytes digest
+# must identify the approved Gate 5 report for the same head, base and edition.
+# This applies only to issue completion. Source handoff edges stay as listed.
 #
 # Check with project_control.py validate-dag --plan <this file>. For a label
 # dry run call project_control.propose_v12_issue_completion with fresh GitHub
@@ -52,6 +56,7 @@ milestones:
         acceptance_criteria: Evidence covers each learning step, mathematical claim and exercise; print review follows the build.
         verification_assignment: Astra
         issue_completion_evidence: [band_I_complete_section_and_exercise_review, accepted_band_I_layout]
+        completion_visual: accepted_band_I_layout
       band-II:
         issue: 125
         observation_sources: [LettaHead, Codex, Astra]
@@ -65,6 +70,7 @@ milestones:
         acceptance_criteria: Independent semantic review includes solver contracts and limits; sample and delta passes cover only their anchors.
         verification_assignment: Astra
         issue_completion_evidence: [band_II_complete_semantic_and_findings_review, accepted_band_II_layout]
+        completion_visual: accepted_band_II_layout
       band-III:
         issue: 126
         observation_sources: [LettaHead, Codex, Astra]
@@ -78,6 +84,7 @@ milestones:
         acceptance_criteria: Verify all in-scope sections, equivalent accuracy and evidence limits; visual review needs the final pages.
         verification_assignment: Astra
         issue_completion_evidence: [band_III_complete_application_and_algorithm_review, accepted_band_III_layout]
+        completion_visual: accepted_band_III_layout
       atlas:
         issue: 127
         observation_sources: [LettaHead, Codex, Astra]
@@ -91,6 +98,7 @@ milestones:
         acceptance_criteria: Review all 20 signal paths, applicability and counterchecks, source rights, embedding and print readability.
         verification_assignment: Astra
         issue_completion_evidence: [all_20_cards_semantics_and_rights, accepted_atlas_embedding_and_layout]
+        completion_visual: accepted_atlas_embedding_and_layout
       listings:
         issue: 128
         observation_sources: [LettaHead, Codex, Astra]
@@ -104,6 +112,7 @@ milestones:
         acceptance_criteria: Review the full 34-chapter and appendix crosswalk including preserved runnable examples and presentation.
         verification_assignment: Astra
         issue_completion_evidence: [complete_listing_code_and_notation_crosswalk, accepted_listing_layout]
+        completion_visual: accepted_listing_layout
       source-transfer:
         issue: 131
         observation_sources: [LettaHead, Codex, Astra]
@@ -156,6 +165,7 @@ milestones:
         acceptance_criteria: Check hashes, refs, duplicates, orphan IDs, provenance and print embedding on the integrated candidate.
         verification_assignment: Astra
         issue_completion_evidence: [complete_registry_and_provenance_review, accepted_registry_pdf_integration]
+        completion_visual: accepted_registry_pdf_integration
       integrated-source:
         issue: 152
         observation_sources: [GitHub]
