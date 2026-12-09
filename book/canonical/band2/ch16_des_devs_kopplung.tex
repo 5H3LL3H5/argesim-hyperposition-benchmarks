@@ -98,6 +98,48 @@ Wir konstruieren s\"amtliche acht Komponenten von $\mathcal{M}_{\mathcal{N}} = \
 Da f\"ur jedes $j$ stets $0 \le e_j' \le \ta_j(s_j')$ gewahrt bleibt, erf\"ullt $\mathcal{M}_{\mathcal{N}}$ alle Axiome eines atomaren Parallel-DEVS-Modells nach \defref{def:II_6_atomic_devs}, was beliebige hierarchische Modellb\"aume erm\"oglicht.
 \end{proof}
 
+\subsection{Hybrid-PDEVS nach Deatcu und Pawletta}
+\label{subsec:II_6_hybrid_pdevs}
+
+Eine Abfrage kann im Kalender stehen, bevor man wei{\ss}, wann ein kontinuierlicher
+Zustand seine Schaltschwelle erreicht. Deatcu und Pawletta vergleichen zwei
+Ans\"atze zur Kopplung der kontinuierlichen Dynamik mit DEVS
+\cite[Abschn.~2 und~4]{deatcu2012hybrid}. Bei Hybrid-PDEVS w\"ahlt der
+Wurzelkoordinator die n\"achste Simulationsphase. Der Wrapper stellt dem
+ODE-L\"oser die Ableitungs- und Zustandsereignisfunktionen des gekoppelten
+Modells bereit. Der ODE-L\"oser lokalisiert den Schwellen\"ubertritt als
+Nullstelle der zugeh\"origen Ereignisfunktion
+\cite[Abschn.~2.2, Abb.~2 und Listing~1, S.~18--20]{deatcu2012hybrid}.
+Erreicht der Zustand die Schaltschwelle vor dem
+n\"achsten Kalendertermin, endet der Integrationsabschnitt am Schwellen\"ubertritt.
+
+\emph{Eigenes Lehrbeispiel zur Handrechnung.} In normierten Einheiten gelte
+$x(0)=0$ im Schaltmodus $q=\mathrm{ein}$. F\"ur $t=2$ ist eine externe Abfrage
+des Zustands vorgemerkt. Zwischen den Ereignissen gilt
+\[
+  \tdot{x} =
+  \begin{cases}
+     2 & \text{f\"ur } q=\mathrm{ein},\\
+    -1 & \text{f\"ur } q=\mathrm{aus}.
+  \end{cases}
+\]
+Im Modus $\mathrm{ein}$ l\"ost das Erreichen von $x=3$ von unten den Schaltvorgang
+aus. Aus $x(t)=2t$ folgt die Ereigniszeit $t_s=3/2<2$. Unmittelbar vor dem
+Schalten gilt $x(t_s^-)=3$. Beim Reset setzt das betroffene atomare Modell
+$x(t_s^+)=1$ und schaltet auf $q=\mathrm{aus}$. Der Wurzelkoordinator
+veranlasst die Fortsetzung der Integration bei $t_s$ mit diesem Anfangswert
+und der neuen Steigung $-1$. Damit liest die Abfrage
+$x(2)=1-(2-3/2)=1/2$ ab. Fielen Abfrage und Schwellen\"ubertritt zusammen,
+m\"usste das Modell in seinem konfluenten \"Ubergang festlegen, ob die Abfrage
+den Wert vor oder nach dem Reset liest \cite[Abschn.~2.1, Gl.~(7)]{deatcu2012hybrid}.
+Eine m\"ogliche Regel in diesem \"Ubergang g\"abe der Abfrage Vorrang vor dem Reset.
+
+Bei QSS \"ubernehmen atomare Komponenten die zustandsquantisierte Integration
+im Modell. Aktualisiert ein Quantisierer seine Zustandsn\"aherung, meldet er
+die \"Anderung als Ereignis an die gekoppelten Komponenten. F\"ur eine
+physikalische Schaltschwelle wie $x=3$ muss das Modell eigens festlegen,
+wie es den Schwellen\"ubertritt erkennt und den Reset ausl\"ost.
+
 % =============================================================================
 \section{Superdichte Zeit: \texttt{HyperTime} und kausale Ordnung}
 \label{sec:II_6_hypertime}
