@@ -86,6 +86,25 @@ class BandIIIExamples(unittest.TestCase):
                 final_t, _, final_v, count = cradle(x, v, 0.5, 1, end)
                 self.assertEqual((final_t, final_v, count), (end, expected_v, expected_count))
 
+    def test_c12_drift_does_not_readmit_excluded_disjoint_pair(self):
+        cradle = textbook_function(24, "simulate_c12_cradle")
+        end = 1 + 1 / 6
+        right_v = 1 + 14 * 2.0**-52
+        x, v = [9, 11, 18, math.nextafter(20.0, -math.inf)], [7, 7, 1, right_v]
+        t, y, w, count = cradle(x, v, 0.5, 1, end, max_events=1)
+        self.assertEqual((t, count), (1, 1))
+        right_dt = (y[3] - y[2] - 1) / (w[2] - w[3])
+        self.assertEqual(t + right_dt, end)
+        self.assertEqual(math.fsum((t, -end, right_dt)), 2.0**-55)
+        final_t, positions, final_v, count = cradle(x, v, 0.5, 1, end)
+        self.assertEqual(positions[3] - positions[2] - 1, 0)
+        self.assertEqual((final_t, final_v, count), (end, [1, 7, 7, right_v], 2))
+
+        d = 2.0**-52
+        _, positions, velocities, count = cradle([0, 2, 14, 16], [1, 0, 1 - d, 0], 0.5, 1, 1)
+        self.assertEqual(positions[3] - positions[2] - 1, 0)
+        self.assertEqual((velocities, count), ([0, 1, 1 - d, 0], 1))
+
     def test_c12_rechecks_affected_pairs_at_horizon(self):
         cradle = textbook_function(24, "simulate_c12_cradle")
         d = 5 * 2.0**-51
@@ -97,6 +116,12 @@ class BandIIIExamples(unittest.TestCase):
         # A newly closing pair with zero gap still counts at the endpoint.
         self.assertEqual(cradle([0, 2, 3], [1, 0, 0], 0.5, 1, 1),
                          (1, [1, 2, 3], [0, 0, 1], 2))
+        # The right pair was past the horizon before the left reset.
+        # It shares a sphere with that reset, so the new zero gap counts.
+        d = 2.0**-52
+        _, positions, velocities, count = cradle([0, 2, 4], [2 - d, 1 - d, 0], 0.5, 1, 1)
+        self.assertEqual(positions[2] - positions[1] - 1, 0)
+        self.assertEqual((velocities, count), ([1 - d, 0, 2 - d], 2))
 
     def test_c12_future_contact_does_not_round_onto_horizon(self):
         cradle = textbook_function(24, "simulate_c12_cradle")
