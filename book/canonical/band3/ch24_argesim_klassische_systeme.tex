@@ -265,7 +265,8 @@ def simulate_c12_cradle(
 
     while t <= t_end and collisions < max_events:
         best_dt = math.inf
-        tied_pairs = []
+        hit_idx = -1
+        candidate_waits = []
         for i in range(n - 1):
             if i in due_at_end:
                 dt = 0.0
@@ -277,27 +278,31 @@ def simulate_c12_cradle(
                 if t == t_end and gap > 0.0:
                     continue
                 dt = max(0.0, gap / rel_v)
+            if dt < math.inf:
+                candidate_waits.append((i, dt))
             if dt < best_dt:
-                best_dt, tied_pairs = dt, [i]
-            elif tied_pairs and dt == best_dt:
-                tied_pairs.append(i)
+                best_dt, hit_idx = dt, i
 
         # Test the signed overshoot before rounding the absolute event time.
-        overshoot = math.fsum((t, -t_end, best_dt)) if tied_pairs else math.inf
+        overshoot = math.fsum((t, -t_end, best_dt)) if hit_idx >= 0 else math.inf
         if overshoot > 0.0:
             rem = t_end - t
             x = [xi + vi * rem for xi, vi in zip(x, v)]
             t = t_end
             break
 
-        # Save the endpoint batch before rounding the drift. A reset
-        # invalidates only contact times involving either affected sphere.
-        hit_idx = tied_pairs[0]
-        if t < t_end and overshoot == 0.0:
-            due_at_end.update(tied_pairs)
+        next_t = t + best_dt
+        if t < t_end and next_t == t_end:
+            # The earliest wait rounded to the endpoint clock. Every
+            # later wait admitted by the same signed test lands there too.
+            due_at_end.update(
+                i for i, dt in candidate_waits
+                if math.fsum((t, -t_end, dt)) <= 0.0
+            )
+        # A reset invalidates only times involving either affected sphere.
         due_at_end.difference_update((hit_idx - 1, hit_idx, hit_idx + 1))
         x = [xi + vi * best_dt for xi, vi in zip(x, v)]
-        t += best_dt
+        t = next_t
         v1, v2 = v[hit_idx], v[hit_idx + 1]
         v[hit_idx] = 0.5 * ((1.0 - restitution) * v1 + (1.0 + restitution) * v2)
         v[hit_idx + 1] = 0.5 * ((1.0 + restitution) * v1 + (1.0 - restitution) * v2)

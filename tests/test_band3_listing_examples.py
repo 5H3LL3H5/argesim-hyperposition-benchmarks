@@ -57,6 +57,35 @@ class BandIIIExamples(unittest.TestCase):
         t, _, velocities, count = cradle(x, [3, 0, 5, 2], 0.5, 1, 1 / 3)
         self.assertEqual((t, velocities, count), (1 / 3, [0, 3, 2, 5], 2))
 
+    def test_c12_keeps_only_admitted_waits_when_clock_rounds_to_horizon(self):
+        cradle = textbook_function(24, "simulate_c12_cradle")
+        end = 1 + 1 / 6
+        # Review witness, then distinct waits that round to the same clock.
+        # The last right pair rounds onto the clock but is strictly later.
+        cases = (
+            ("equal waits", 4, 1, [1, 7, 1, 7], 3),
+            ("distinct admitted waits", math.nextafter(4.0, -math.inf), 1 + 3 * 2.0**-52,
+             [1, 7, 1 + 3 * 2.0**-52, 7], 3),
+            ("right wait past endpoint", 4 - 14 * 2.0**-52, 1 + 14 * 2.0**-52,
+             [1, 7, 7, 1 + 14 * 2.0**-52], 2),
+        )
+        for name, right, right_v, expected_v, expected_count in cases:
+            with self.subTest(case=name):
+                x, v = [-7, -5, 2, right], [7, 7, 1, right_v]
+                t, y, w, count = cradle(x, v, 0.5, 1, end, max_events=1)
+                self.assertEqual((t, count), (1, 1))
+                left_dt = (y[1] - y[0] - 1) / (w[0] - w[1])
+                right_dt = (y[3] - y[2] - 1) / (w[2] - w[3])
+                self.assertEqual(t + left_dt, t + right_dt)
+                self.assertEqual(t + left_dt, end)
+                if name == "equal waits":
+                    self.assertEqual(left_dt, right_dt)
+                else:
+                    self.assertGreater(right_dt, left_dt)
+                self.assertEqual(math.fsum((t, -end, right_dt)) > 0.0, expected_count == 2)
+                final_t, _, final_v, count = cradle(x, v, 0.5, 1, end)
+                self.assertEqual((final_t, final_v, count), (end, expected_v, expected_count))
+
     def test_c12_rechecks_affected_pairs_at_horizon(self):
         cradle = textbook_function(24, "simulate_c12_cradle")
         d = 5 * 2.0**-51
