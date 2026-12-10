@@ -1528,8 +1528,8 @@ def build_v11_11() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.add_patch(Circle(node_b, 9.0, facecolor=BLUE, edgecolor=NAVY, lw=2.0, zorder=5))
     _draw_arrow(ax_b, node_b, (272.0, 182.0), color=ORANGE, lw=2.4)
     _draw_arrow(ax_b, (272.0, 182.0), (221.0, 122.0), color=GREEN, lw=2.4, ls="--")
-    ax_b.text(302, 146, "$f_i^*(t)$\n$\\to f_{\\bar{\\imath}}$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
-    ax_b.text(221, 36, "$+6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center")
+    ax_b.text(302, 146, "$f_i^*(t)\\to f_{\\bar{\\imath}}$\n$i$ auslaufend", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
+    ax_b.text(221, 36, "$-6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center")
 
     _panel_header(fig, "C", "Zou-He am Deckel", 494, 296, w_u, h_u)
     ax_c = _add_rect_ax(fig, 494, 26, 442, 256, w_u, h_u, schematic=True)
