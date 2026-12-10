@@ -335,13 +335,13 @@ Alle geregelten L\"aufe halten s\"amtliche harten Aktuatorgrenzen strikt ein ($\
 \begin{enumerate}
   \item \textbf{Fehlende St\"ormodell-Beobachtbarkeit:} Bei $n_d > p_{\mathrm{obs}}$ ist das erweiterte Modell~\eqref{eq:III_11_augmented} nicht beobachtbar. Der erweiterte Zustand l\"asst sich aus den Messungen nicht eindeutig rekonstruieren. Ein Sch\"atzfehler in einer unbeobachtbaren Richtung zum Eigenwert eins kann konstant bleiben. Wirken fortlaufend St\"orungen in dieser Richtung, kann er anwachsen.
   \item \textbf{Fehlender Endkostenterm oder zu kurzer Horizont:} Ohne DARE-Matrix $\pterm$ kann ein endlicher Horizont $\horizonN$ bei schwach ged\"ampftem Pendel instabile R\"uckf\"uhrungen erzeugen.
-  \item \textbf{Ungesicherter Surrogat-MPC bei Modellfehlanpassung:} Ein Surrogat ohne Residuenw\"achter destabilisiert den Kran bei $3\times$-Lastwechsel massiv ($2{,}163\,\unit{rad}$ Pendeln).
+  \item \textbf{Ungesicherter Surrogat-MPC bei Modellfehlanpassung:} Im Versuch aus \abbref{fig:III_11} erreicht der Lauf ohne W\"achter mit dreifacher Lastmasse im Pr\"adiktor und einem Lastpuls einen maximalen Pendelwinkel von $2{,}163\,\unit{rad}$.
   \item \textbf{Klammern der Sollkraft erst nach dem QP:} Werden Box- und Ratenbeschr\"ankungen erst nachtr\"aglich aufgepr\"agt statt im QP~\eqref{eq:III_11_mpc_qp} ber\"ucksichtigt, verliert der Regler Optimalit\"at und Pendeld\"ampfung.
 \end{enumerate}
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu Kapitel~III.11]
-Offset-free MPC vereint Zustandssch\"atzung, St\"orgr\"o{\ss}enbeobachtung und beschr\"ankte Optimierung mit Endkosten-Stabilit\"at. Lernbasierte Surrogate k\"onnen als Pr\"adiktionsmodelle dienen, erfordern im geschlossenen Regelkreis jedoch zwingend einen harten Ein-Schritt-Residuenw\"achter mit R\"uckfall auf das verifizierte physikalische Modell.
+Offset-free MPC vereint Zustandssch\"atzung, St\"orgr\"o{\ss}enbeobachtung und beschr\"ankte Optimierung mit Endkosten-Stabilit\"at. Im Fehlanpassungsversuch aus \abbref{fig:III_11} l\"oste der Ein-Schritt-Residuenw\"achter die Umschaltung auf \texttt{C13OffsetFreeMPC} aus. Bei dreifacher Lastmasse im Pr\"adiktor und einem Lastpuls sank der beobachtete maximale Pendelwinkel von $2{,}163$ auf $0{,}210\,\unit{rad}$.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

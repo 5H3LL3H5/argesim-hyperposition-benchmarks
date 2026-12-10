@@ -98,19 +98,30 @@ def test_atlas_traceability_has_twenty_unique_embedded_drawings():
     bib = "\n".join(path.read_text() for path in CANONICAL.glob("*.bib"))
     bibliography_keys = set(re.findall(r"^@\w+\{([^,]+),", bib, re.MULTILINE))
     chapter = (ROOT / records[0]["chapter"]).read_text()
+    atlas_dimensions = {}
+    explicit_ids = set()
     for item in records:
         assert chapter.count(r"\label{" + item["anchor"] + "}") == 1
         diagram = ElementTree.parse(ROOT / item["svg"]).getroot()
         height = 180 if "primary_source" in item else 150
         assert diagram.attrib["viewBox"] == f"0 0 700 {height}"
+        atlas_dimensions[item["figure_id"]] = ("700", str(height))
+        if "primary_source" in item:
+            explicit_ids.add(item["figure_id"])
         assert diagram.find("{*}desc") is not None
         source = item["architecture_source"]
         assert source in bibliography_keys or source == "HybridCorrectedSolver in operators.py"
     for filename in ("figure_registry.csv", "figure_registry_band3_v11.csv"):
         with (ROOT / "book/figures" / filename).open(newline="") as handle:
-            registered = [row["figure_id"] for row in csv.DictReader(handle)]
-        assert len(set(registered)) == len(registered)
-        assert ids <= set(registered)
+            rows = list(csv.DictReader(handle))
+        registered = {row["figure_id"]: row for row in rows}
+        assert len(registered) == len(rows)
+        assert ids <= registered.keys()
+        for fig, dimensions in atlas_dimensions.items():
+            row = registered[fig]
+            assert (row["print_width_pt"], row["print_height_pt"]) == dimensions
+            if fig in explicit_ids:
+                assert "book/figures/band3/atlas/signal_paths.json" in row["input_data_paths"].split(";")
     audit = json.loads((QUALITY / "figure_audit/figure_registry_v11.json").read_text())
     registered = [row["figure_id"] for row in audit["figures"]]
     assert len(set(registered)) == len(registered) == audit["counts"]["total_figures"]
@@ -219,8 +230,10 @@ def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
             "Geliftetes Feld v|Punktweise Wv|Addition",
         ),
         "codano": (
-            "Publ.: Feldtokens|Q, K, V als Felder|Feldprodukt L2|Feld-Softmax|Publ.: Ausgabefeld",
-            "Lokal: Feldtokens|Q, K, V je Punkt|Produkt je Punkt|Softmax je Punkt|Lokal: Ausgabefeld",
+            "Publ.: Feldtokens|Q, K als Felder|L2 + Softmax|V-Summe mit A|Publ.: Ausgabefeld",
+            "Publ.: Feldtokens|V als Felder|V-Summe mit A",
+            "Lokal: Feldtokens|Q, K je Punkt|Punktprod. + Softmax|V-Summe mit A(x)|Lokal: Ausgabefeld",
+            "Lokal: Feldtokens|V je Punkt|V-Summe mit A(x)",
         ),
         "uqno": (
             "Publ.: Eingabefeld|Loesungsop. G|Risikoband",
@@ -241,6 +254,22 @@ def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
             "Geliftetes Feld v|IN + Wavelet|Gewichtete Fusion",
             "Geliftetes Feld v|Lokal Wloc v|Addition",
         ),
+        "hybrid": (
+            "Eingabe x|Physik P (aktiv)|Addition P + sR|Auswahl / Mischung|Ausgabefeld",
+            "Eingabe x|Korrektur sR (aktiv)|Addition P + sR",
+            "Eingabe x|Fallback bei Bedarf|Auswahl / Mischung",
+            "Eingabe x|OOD / Gewicht|Auswahl / Mischung",
+        ),
+        "pinn": (
+            "Ort und Zeit|Instanznetz|Loesungsfunktion u|Auswertung",
+            "Loesungsfunktion u|u + Ableitungen (AD)|PDE-Residuum|Physikverlust",
+            "PDE-Vorgabe|PDE-Residuum",
+        ),
+        "pino": (
+            "PDE-Eingabefeld|Gelernter Operator|Vorhersagefeld|Abfragefeld",
+            "Vorhersagefeld|Feld + Ableitungen|PDE-Residuum|Physikverlust",
+            "PDE und Parameter|PDE-Residuum",
+        ),
     }
     tex = (CANONICAL / "band3/atlas_diagrams_v12.tex").read_text()
     for key, chains in expected.items():
@@ -251,4 +280,6 @@ def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
         for boxes, edges in (_svg_atlas_graph(svg), _tex_atlas_graph(tex, key)):
             assert len(boxes) == len(required_nodes), key
             assert {label for _, label in boxes} == required_nodes, key
-            assert edges == required_edges, key
+            missing = required_edges - edges
+            unexpected = edges - required_edges
+            assert not (missing or unexpected), (key, missing, unexpected)

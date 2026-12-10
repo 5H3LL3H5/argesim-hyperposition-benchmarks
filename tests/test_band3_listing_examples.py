@@ -43,6 +43,32 @@ class BandIIIExamples(unittest.TestCase):
         self.assertEqual(cradle(x, v, 0.5, 1, 1, max_events=1),
                          (1, [1, 2, 11, 12], [0, 1, 1, 0], 1))
 
+    def test_c12_preserves_independent_appointments_at_horizon(self):
+        cradle = textbook_function(24, "simulate_c12_cradle")
+        d = 5 * 2.0**-51
+        x, v = [0, 2, 14, 16], [1, 0, 1 + d, d]
+        t, positions, velocities, count = cradle(x, v, 0.5, 1, 1)
+        self.assertEqual(positions[3] - positions[2] - 1, 2.0**-49)
+        self.assertEqual((t, velocities, count), (1, [0, 1, d, 1 + d], 2))
+        _, _, limited_v, limited_count = cradle(x, v, 0.5, 1, 1, max_events=1)
+        self.assertEqual((limited_v, limited_count), ([0, 1, 1 + d, d], 1))
+
+        # Both computed waits round down to the same Binary64 endpoint.
+        t, _, velocities, count = cradle(x, [3, 0, 5, 2], 0.5, 1, 1 / 3)
+        self.assertEqual((t, velocities, count), (1 / 3, [0, 3, 2, 5], 2))
+
+    def test_c12_rechecks_affected_pairs_at_horizon(self):
+        cradle = textbook_function(24, "simulate_c12_cradle")
+        d = 5 * 2.0**-51
+        # These two appointments share a sphere. After the reset a
+        # positive computed gap makes the affected second pair ineligible.
+        t, positions, velocities, count = cradle([12, 14, 16], [2 + d, 1 + d, d], 0.5, 1, 1)
+        self.assertEqual(positions[2] - positions[1] - 1, 2.0**-49)
+        self.assertEqual((t, velocities, count), (1, [1 + d, 2 + d, d], 1))
+        # A newly closing pair with zero gap still counts at the endpoint.
+        self.assertEqual(cradle([0, 2, 3], [1, 0, 0], 0.5, 1, 1),
+                         (1, [1, 2, 3], [0, 0, 1], 2))
+
     def test_c12_future_contact_does_not_round_onto_horizon(self):
         cradle = textbook_function(24, "simulate_c12_cradle")
         # At T=1 the first impact sets the middle sphere moving. Its next

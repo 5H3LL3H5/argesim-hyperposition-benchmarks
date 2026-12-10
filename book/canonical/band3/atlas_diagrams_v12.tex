@@ -138,21 +138,31 @@
 \put(128,131){\vector(1,0){22}}
 \put(266,131){\vector(1,0){22}}
 \put(404,131){\vector(1,0){22}}
+\put(70,118){\line(0,-1){23}}
+\put(70,95){\vector(1,0){80}}
+\put(266,95){\line(1,0){218}}
+\put(484,95){\vector(0,1){23}}
 \put(542,131){\vector(1,0){22}}
 \put(128,59){\vector(1,0){22}}
 \put(266,59){\vector(1,0){22}}
 \put(404,59){\vector(1,0){22}}
+\put(70,46){\line(0,-1){23}}
+\put(70,23){\vector(1,0){80}}
+\put(266,23){\line(1,0){218}}
+\put(484,23){\vector(0,1){23}}
 \put(542,59){\vector(1,0){22}}
 \put(12,118){\framebox(116,25){Publ.: Feldtokens}}
-\put(150,118){\framebox(116,25){Q, K, V als Felder}}
-\put(288,118){\framebox(116,25){Feldprodukt L2}}
-\put(426,118){\framebox(116,25){Feld-Softmax}}
+\put(150,118){\framebox(116,25){Q, K als Felder}}
+\put(288,118){\framebox(116,25){L2 + Softmax}}
+\put(426,118){\framebox(116,25){V-Summe mit A}}
 \put(564,118){\framebox(116,25){Publ.: Ausgabefeld}}
+\put(150,82){\framebox(116,25){V als Felder}}
 \put(12,46){\framebox(116,25){Lokal: Feldtokens}}
-\put(150,46){\framebox(116,25){Q, K, V je Punkt}}
-\put(288,46){\framebox(116,25){Produkt je Punkt}}
-\put(426,46){\framebox(116,25){Softmax je Punkt}}
+\put(150,46){\framebox(116,25){Q, K je Punkt}}
+\put(288,46){\framebox(116,25){Punktprod. + Softmax}}
+\put(426,46){\framebox(116,25){V-Summe mit A(x)}}
 \put(564,46){\framebox(116,25){Lokal: Ausgabefeld}}
+\put(150,10){\framebox(116,25){V je Punkt}}
 \end{picture}\endgroup%
 }
 \expandafter\def\csname argeatlasuqno\endcsname{%
@@ -325,58 +335,71 @@
 \end{picture}\endgroup%
 }
 \expandafter\def\csname argeatlaspino\endcsname{%
-\begingroup\sffamily\fontsize{13}{14}\selectfont\setlength{\unitlength}{1pt}%
-\begin{picture}(700,150)
-\put(162,94){\vector(1,0){29}}
-\put(336,94){\vector(1,0){29}}
-\put(510,94){\vector(1,0){29}}
-\put(162,35){\vector(1,0){29}}
-\put(336,35){\vector(1,0){29}}
-\put(437,77){\vector(0,-1){25}}
-\put(17,77){\framebox(145,34){PDE-Fallfamilie}}
-\put(191,77){\framebox(145,34){Operator}}
-\put(365,77){\framebox(145,34){Vorhersagefeld}}
-\put(539,77){\framebox(145,34){Abfragefeld}}
-\put(17,18){\framebox(145,34){Gleichung und Rand}}
-\put(191,18){\framebox(145,34){Residuum}}
-\put(365,18){\framebox(145,34){Trainingsverlust}}
+\begingroup\sffamily\fontsize{11}{12}\selectfont\setlength{\unitlength}{1pt}%
+\begin{picture}(700,180)
+\put(128,131){\vector(1,0){22}}
+\put(266,131){\vector(1,0){22}}
+\put(404,131){\vector(1,0){160}}
+\put(346,118){\vector(0,-1){11}}
+\put(404,95){\vector(1,0){22}}
+\put(484,71){\vector(0,1){11}}
+\put(542,95){\vector(1,0){22}}
+\put(12,118){\framebox(116,25){PDE-Eingabefeld}}
+\put(150,118){\framebox(116,25){Gelernter Operator}}
+\put(288,118){\framebox(116,25){Vorhersagefeld}}
+\put(564,118){\framebox(116,25){Abfragefeld}}
+\put(288,82){\framebox(116,25){Feld + Ableitungen}}
+\put(426,82){\framebox(116,25){PDE-Residuum}}
+\put(564,82){\framebox(116,25){Physikverlust}}
+\put(426,46){\framebox(116,25){PDE und Parameter}}
 \end{picture}\endgroup%
 }
 \expandafter\def\csname argeatlaspinn\endcsname{%
-\begingroup\sffamily\fontsize{13}{14}\selectfont\setlength{\unitlength}{1pt}%
-\begin{picture}(700,150)
-\put(162,94){\vector(1,0){29}}
-\put(336,94){\vector(1,0){29}}
-\put(510,94){\vector(1,0){29}}
-\put(162,35){\vector(1,0){29}}
-\put(336,35){\vector(1,0){29}}
-\put(437,77){\vector(0,-1){25}}
-\put(17,77){\framebox(145,34){Ort und Zeit}}
-\put(191,77){\framebox(145,34){Instanznetz}}
-\put(365,77){\framebox(145,34){Loesungswert}}
-\put(539,77){\framebox(145,34){Auswertung}}
-\put(17,18){\framebox(145,34){Gleichung und Rand}}
-\put(191,18){\framebox(145,34){Ableitungen}}
-\put(365,18){\framebox(145,34){Trainingsverlust}}
+\begingroup\sffamily\fontsize{11}{12}\selectfont\setlength{\unitlength}{1pt}%
+\begin{picture}(700,180)
+\put(128,131){\vector(1,0){22}}
+\put(266,131){\vector(1,0){22}}
+\put(404,131){\vector(1,0){160}}
+\put(346,118){\vector(0,-1){11}}
+\put(404,95){\vector(1,0){22}}
+\put(484,71){\vector(0,1){11}}
+\put(542,95){\vector(1,0){22}}
+\put(12,118){\framebox(116,25){Ort und Zeit}}
+\put(150,118){\framebox(116,25){Instanznetz}}
+\put(288,118){\framebox(116,25){Loesungsfunktion u}}
+\put(564,118){\framebox(116,25){Auswertung}}
+\put(288,82){\framebox(116,25){u + Ableitungen (AD)}}
+\put(426,82){\framebox(116,25){PDE-Residuum}}
+\put(564,82){\framebox(116,25){Physikverlust}}
+\put(426,46){\framebox(116,25){PDE-Vorgabe}}
 \end{picture}\endgroup%
 }
 \expandafter\def\csname argeatlashybrid\endcsname{%
-\begingroup\sffamily\fontsize{13}{14}\selectfont\setlength{\unitlength}{1pt}%
-\begin{picture}(700,150)
-\put(162,94){\vector(1,0){29}}
-\put(336,94){\vector(1,0){29}}
-\put(510,94){\vector(1,0){29}}
-\put(162,35){\vector(1,0){29}}
-\put(336,35){\vector(1,0){29}}
-\put(510,35){\vector(1,0){29}}
-\put(611,77){\vector(0,-1){25}}
-\put(17,77){\framebox(145,34){Ausgangszustand}}
-\put(191,77){\framebox(145,34){Klassischer Schritt}}
-\put(365,77){\framebox(145,34){Gelernte Korrektur}}
-\put(539,77){\framebox(145,34){Mischvorschlag}}
-\put(17,18){\framebox(145,34){OOD-Indikator}}
-\put(191,18){\framebox(145,34){Gewicht}}
-\put(365,18){\framebox(145,34){Rueckfallschritt}}
-\put(539,18){\framebox(145,34){Akzeptierte Ausgabe}}
+\begingroup\sffamily\fontsize{11}{12}\selectfont\setlength{\unitlength}{1pt}%
+\begin{picture}(700,180)
+\put(70,107){\line(0,1){24}}
+\put(70,131){\vector(1,0){80}}
+\put(128,95){\vector(1,0){22}}
+\put(70,82){\line(0,-1){23}}
+\put(70,59){\vector(1,0){80}}
+\put(70,82){\line(0,-1){59}}
+\put(70,23){\vector(1,0){80}}
+\put(266,95){\line(1,0){80}}
+\put(346,95){\vector(0,-1){24}}
+\put(266,59){\vector(1,0){22}}
+\put(404,59){\vector(1,0){22}}
+\put(266,131){\line(1,0){218}}
+\put(484,131){\vector(0,-1){60}}
+\put(266,23){\line(1,0){218}}
+\put(484,23){\vector(0,1){23}}
+\put(542,59){\vector(1,0){22}}
+\put(12,82){\framebox(116,25){Eingabe x}}
+\put(150,118){\framebox(116,25){OOD / Gewicht}}
+\put(150,82){\framebox(116,25){Physik P (aktiv)}}
+\put(150,46){\framebox(116,25){Korrektur sR (aktiv)}}
+\put(288,46){\framebox(116,25){Addition P + sR}}
+\put(150,10){\framebox(116,25){Fallback bei Bedarf}}
+\put(426,46){\framebox(116,25){Auswahl / Mischung}}
+\put(564,46){\framebox(116,25){Ausgabefeld}}
 \end{picture}\endgroup%
 }

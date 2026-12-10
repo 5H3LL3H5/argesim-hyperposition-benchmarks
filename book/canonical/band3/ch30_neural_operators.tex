@@ -630,7 +630,7 @@ dieselbe Ausgabeaufl\"osung.
 
 
 \begin{merksatz}[PINO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Eingabefeld $\to$ Operator; Daten- und PDE-Residuen $\to$ Training.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Der Operator liefert ein Vorhersagefeld zur Abfrage. Im Training gehen das Feld und seine Ableitungen in das PDE-Residuum ein.\par\smallskip
 \textbf{Wann hilfreich?} L\"osungsfamilien mit bekannten Gleichungen und Randbedingungen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Weiche Residuen sind keine harte Garantie. Pr\"ufen Sie unabh\"angige Residuen im Fluid, Haftbedingung, Druckreferenz und Kr\"afte bei gleichem Netzrumpf und Datensplit.\par
 \textbf{Nachweisstand:} SciML-Methodenklasse; W\"armestab in Kapitel~III.7; DFG-Transfer offen.
@@ -650,7 +650,7 @@ dieselbe Ausgabeaufl\"osung.
 
 
 \begin{merksatz}[PINN]
-\textcolor{argesea}{\textbf{Signalpfad:}} Koordinaten $\to$ Netz $\to$ L\"osungsfunktion einer Instanz.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Das Instanznetz liefert eine L\"osungsfunktion. Ihre Ableitungen per automatischer Differentiation gehen in das PDE-Residuum f\"ur das Training ein.\par\smallskip
 \textbf{Wann hilfreich?} Ein festes PDE-Problem mit bekannten Rand- und Anfangswerten.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Bei einer neuen Instanz ist gew\"ohnlich erneute Optimierung n\"otig. Vergleichen Sie Gesamtzeit einschlie{\ss}lich Training und Fehler an unbenutzten Punkten mit einem klassischen Solver.\par
 \textbf{Nachweisstand:} Einzelfall-Baseline, kein Operator f\"ur eine Fallfamilie.
@@ -670,7 +670,7 @@ dieselbe Ausgabeaufl\"osung.
 
 
 \begin{merksatz}[Hybrid]
-\textcolor{argesea}{\textbf{Signalpfad:}} Klassischer Schritt $\to$ lernbare Korrektur $\to$ Pr\"ufung.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Physikoperator und gelernte Korrektur erhalten dieselbe aktive Eingabe. Ihre Summe ergibt den Rohvorschlag.\par\smallskip
 \textbf{Wann hilfreich?} Korrektur eines groben Solvers oder Warmstart einer Iteration.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein kleiner Ein-Schritt-Fehler beweist keine Langzeitstabilit\"at. Vergleichen Sie grob, hybrid und fein bei gleichem Fehler, inklusive R\"ustzeit, Bilanz, Residuen und Fallback.\par
 \textbf{Nachweisstand:} Methodenklasse und lokale Hybridstudien; DFG-Beschleunigung offen.
@@ -684,9 +684,9 @@ dieselbe Ausgabeaufl\"osung.
     \label{fig:III_08_atlas_hybrid}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Vorschlag und R\"uckfall leben auf dem gleichen Zielgitter. F\"ur g\"ultige Felder lautet die Mischung $v=w v_{\rm korr}+(1-w)v_{\rm klass}$ mit $0\le w\le 1$. Die Kosten enthalten ausgewertete Korrektur- und R\"uckfallzweige entsprechend ihrer H\"aufigkeit. Ein R\"uckfallpfad ben\"otigt definierte G\"ultigkeitspr\"ufungen und Diagnoseausgaben.
+\noindent\textbf{Modellkern und Aufwand.} Vorschlag und R\"uckfall leben auf dem gleichen Zielgitter. Sind ein konfigurierter R\"uckfall und eine Mischung erforderlich, wird der R\"uckfalloperator separat auf die urspr\"ungliche Eingabe angewandt. F\"ur g\"ultige Felder lautet die Mischung $v=w v_{\rm roh}+(1-w)v_{\rm fb}$ mit $0\le w\le 1$. Die Kosten enthalten die tats\"achlich ausgewerteten Zweige. Ein R\"uckfallpfad ben\"otigt definierte G\"ultigkeitspr\"ufungen und Diagnoseausgaben.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Bei Gewicht null und verfuegbarem gueltigem Rueckfall wird das klassische Feld verwendet. Die heuristische Entscheidung enthaelt keine mathematische Zielgroessenschranke. Die Schranke f\"ur das lineare Zweiknotenmodell in III.9 hat eigene Voraussetzungen.
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei Gewicht null und verfuegbarem gueltigem Rueckfall wird dessen Feld verwendet. Die heuristische Entscheidung enthaelt keine mathematische Zielgroessenschranke. Die Schranke f\"ur das lineare Zweiknotenmodell in III.9 hat eigene Voraussetzungen.
 
 
 \noindent\textbf{Erst entscheiden, dann trainieren.}

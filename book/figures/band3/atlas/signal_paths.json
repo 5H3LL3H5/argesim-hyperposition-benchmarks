@@ -26,24 +26,30 @@
     "locator": "Sec. 3.2, Fig. 2a and Eqs. (4)-(6)",
     "nodes": {
       "paper_fields": {"cell": [0, 0], "label": "Publ.: Feldtokens"},
-      "paper_qkv": {"cell": [0, 1], "label": "Q, K, V als Felder"},
-      "paper_score": {"cell": [0, 2], "label": "Feldprodukt L2"},
-      "paper_mix": {"cell": [0, 3], "label": "Feld-Softmax"},
+      "paper_qk": {"cell": [0, 1], "label": "Q, K als Felder"},
+      "paper_weights": {"cell": [0, 2], "label": "L2 + Softmax"},
+      "paper_mix": {"cell": [0, 3], "label": "V-Summe mit A"},
       "paper_out": {"cell": [0, 4], "label": "Publ.: Ausgabefeld"},
+      "paper_values": {"cell": [1, 1], "label": "V als Felder"},
       "local_fields": {"cell": [2, 0], "label": "Lokal: Feldtokens"},
-      "local_qkv": {"cell": [2, 1], "label": "Q, K, V je Punkt"},
-      "local_score": {"cell": [2, 2], "label": "Produkt je Punkt"},
-      "local_mix": {"cell": [2, 3], "label": "Softmax je Punkt"},
-      "local_out": {"cell": [2, 4], "label": "Lokal: Ausgabefeld"}
+      "local_qk": {"cell": [2, 1], "label": "Q, K je Punkt"},
+      "local_weights": {"cell": [2, 2], "label": "Punktprod. + Softmax"},
+      "local_mix": {"cell": [2, 3], "label": "V-Summe mit A(x)"},
+      "local_out": {"cell": [2, 4], "label": "Lokal: Ausgabefeld"},
+      "local_values": {"cell": [3, 1], "label": "V je Punkt"}
     },
     "edges": [
-      ["paper_fields", "paper_qkv"],
-      ["paper_qkv", "paper_score"],
-      ["paper_score", "paper_mix"],
+      ["paper_fields", "paper_qk"],
+      ["paper_qk", "paper_weights"],
+      ["paper_weights", "paper_mix"],
+      ["paper_fields", "paper_values", "vh"],
+      ["paper_values", "paper_mix", "hv"],
       ["paper_mix", "paper_out"],
-      ["local_fields", "local_qkv"],
-      ["local_qkv", "local_score"],
-      ["local_score", "local_mix"],
+      ["local_fields", "local_qk"],
+      ["local_qk", "local_weights"],
+      ["local_weights", "local_mix"],
+      ["local_fields", "local_values", "vh"],
+      ["local_values", "local_mix", "hv"],
       ["local_mix", "local_out"]
     ]
   },
@@ -131,6 +137,78 @@
       ["fusion", "sum"],
       ["skip", "sum", "hv"],
       ["sum", "output"]
+    ]
+  },
+  "pino": {
+    "paper": "https://arxiv.org/abs/2111.03794",
+    "locator": "Secs. 3.1-3.3, Fig. 1 and Eq. (8); forward evaluation and equation loss",
+    "nodes": {
+      "input": {"cell": [0, 0], "label": "PDE-Eingabefeld"},
+      "operator": {"cell": [0, 1], "label": "Gelernter Operator"},
+      "prediction": {"cell": [0, 2], "label": "Vorhersagefeld"},
+      "evaluation": {"cell": [0, 4], "label": "Abfragefeld"},
+      "derivatives": {"cell": [1, 2], "label": "Feld + Ableitungen"},
+      "residual": {"cell": [1, 3], "label": "PDE-Residuum"},
+      "loss": {"cell": [1, 4], "label": "Physikverlust"},
+      "equation": {"cell": [2, 3], "label": "PDE und Parameter"}
+    },
+    "edges": [
+      ["input", "operator"],
+      ["operator", "prediction"],
+      ["prediction", "evaluation"],
+      ["prediction", "derivatives"],
+      ["derivatives", "residual"],
+      ["equation", "residual"],
+      ["residual", "loss"]
+    ]
+  },
+  "pinn": {
+    "paper": "https://arxiv.org/abs/1711.10561",
+    "locator": "Forward-method preprint, Sec. 2, Eqs. (1)-(2) and Burgers example",
+    "nodes": {
+      "input": {"cell": [0, 0], "label": "Ort und Zeit"},
+      "network": {"cell": [0, 1], "label": "Instanznetz"},
+      "prediction": {"cell": [0, 2], "label": "Loesungsfunktion u"},
+      "evaluation": {"cell": [0, 4], "label": "Auswertung"},
+      "derivatives": {"cell": [1, 2], "label": "u + Ableitungen (AD)"},
+      "residual": {"cell": [1, 3], "label": "PDE-Residuum"},
+      "loss": {"cell": [1, 4], "label": "Physikverlust"},
+      "equation": {"cell": [2, 3], "label": "PDE-Vorgabe"}
+    },
+    "edges": [
+      ["input", "network"],
+      ["network", "prediction"],
+      ["prediction", "evaluation"],
+      ["prediction", "derivatives"],
+      ["derivatives", "residual"],
+      ["equation", "residual"],
+      ["residual", "loss"]
+    ]
+  },
+  "hybrid": {
+    "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+    "locator": "HybridCorrectedSolver.forward_with_diagnostics",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Eingabe x"},
+      "monitor": {"cell": [0, 1], "label": "OOD / Gewicht"},
+      "physics": {"cell": [1, 1], "label": "Physik P (aktiv)"},
+      "correction": {"cell": [2, 1], "label": "Korrektur sR (aktiv)"},
+      "sum": {"cell": [2, 2], "label": "Addition P + sR"},
+      "fallback": {"cell": [3, 1], "label": "Fallback bei Bedarf"},
+      "blend": {"cell": [2, 3], "label": "Auswahl / Mischung"},
+      "output": {"cell": [2, 4], "label": "Ausgabefeld"}
+    },
+    "edges": [
+      ["input", "monitor", "vh"],
+      ["input", "physics"],
+      ["input", "correction", "vh"],
+      ["input", "fallback", "vh"],
+      ["physics", "sum", "hv"],
+      ["correction", "sum"],
+      ["sum", "blend"],
+      ["monitor", "blend", "hv"],
+      ["fallback", "blend", "hv"],
+      ["blend", "output"]
     ]
   }
 }

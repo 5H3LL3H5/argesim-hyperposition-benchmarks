@@ -1,35 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 180" role="img" aria-labelledby="title description">
 <title id="title">CoDA-NO</title>
-<desc id="description">Lehrschema. Die Publikation bildet Attention-Gewichte aus globalen L2-Skalarprodukten zwischen Query- und Key-Feldern. Der lokale Prototyp berechnet eigene Gewichte je Rasterpunkt.</desc>
+<desc id="description">Lehrschema. Globale L2-Produkte aus Q und K liefern in der Publikation Gewichte fuer ganze Felder. Lokal entstehen Gewichte je Rasterpunkt. In beiden Pfaden geht V erst in die gewichtete Mischung ein.</desc>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#192a38"/></marker></defs>
 <rect width="700" height="180" fill="white"/>
 <text x="17" y="24" font-size="16" font-family="sans-serif" fill="#192a38">CoDA-NO | Signalpfad</text>
 <path d="M128 49 L150 49" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M266 49 L288 49" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M404 49 L426 49" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M70 62 L70 85 L150 85" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M266 85 L484 85 L484 62" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M542 49 L564 49" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M128 121 L150 121" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M266 121 L288 121" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M404 121 L426 121" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M70 134 L70 157 L150 157" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M266 157 L484 157 L484 134" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <path d="M542 121 L564 121" fill="none" stroke="#192a38" stroke-width="1.7" marker-end="url(#arrow)"/>
 <rect x="12" y="37" width="116" height="25" rx="4" fill="#e7f0f3" stroke="#192a38"/>
 <text x="70.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Publ.: Feldtokens</text>
 <rect x="150" y="37" width="116" height="25" rx="4" fill="#e7f0f3" stroke="#192a38"/>
-<text x="208.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Q, K, V als Felder</text>
+<text x="208.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Q, K als Felder</text>
 <rect x="288" y="37" width="116" height="25" rx="4" fill="#e7f0f3" stroke="#192a38"/>
-<text x="346.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Feldprodukt L2</text>
+<text x="346.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">L2 + Softmax</text>
 <rect x="426" y="37" width="116" height="25" rx="4" fill="#e7f0f3" stroke="#192a38"/>
-<text x="484.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Feld-Softmax</text>
+<text x="484.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">V-Summe mit A</text>
 <rect x="564" y="37" width="116" height="25" rx="4" fill="#e7f0f3" stroke="#192a38"/>
 <text x="622.0" y="54" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Publ.: Ausgabefeld</text>
+<rect x="150" y="73" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
+<text x="208.0" y="90" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">V als Felder</text>
 <rect x="12" y="109" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
 <text x="70.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Lokal: Feldtokens</text>
 <rect x="150" y="109" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
-<text x="208.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Q, K, V je Punkt</text>
+<text x="208.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Q, K je Punkt</text>
 <rect x="288" y="109" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
-<text x="346.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Produkt je Punkt</text>
+<text x="346.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Punktprod. + Softmax</text>
 <rect x="426" y="109" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
-<text x="484.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Softmax je Punkt</text>
+<text x="484.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">V-Summe mit A(x)</text>
 <rect x="564" y="109" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
 <text x="622.0" y="126" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">Lokal: Ausgabefeld</text>
+<rect x="150" y="145" width="116" height="25" rx="4" fill="#f7f4eb" stroke="#192a38"/>
+<text x="208.0" y="162" font-size="10.5" font-family="sans-serif" text-anchor="middle" fill="#192a38">V je Punkt</text>
 </svg>
