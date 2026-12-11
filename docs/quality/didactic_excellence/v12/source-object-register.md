@@ -35,11 +35,13 @@ and excluding the following newline. These entries require no standalone PDF.
 
 - **Source and scope.** The [intake](../figure_audit/atlas_v12_intake.json)
   records 20 schematic, author-drawn cards with 19 bibliography keys and
-  one local-code source. Twelve cards have an explicit source locator.
-  FNOGNO binds the upstream and local forward paths, RNO binds the
-  angle-weighted Radon block, and FMNO binds the wavenumber-space transform
-  and per-mode weights. The intake still has only bibliography keys for
-  TFNO, SFNO, UNO, GINO, LocalNO, Modal, LNO and WNO.
+  one local-code source. All 20 cards have a source locator in the intake.
+  TFNO, UNO, GINO, LocalNO and Modal use local methods. SFNO, LNO and
+  WNO use pinned primary papers. The WNO locator supports learned mixing
+  at the last decomposition level. Learned coupling between different
+  decomposition levels remains unverified. FNOGNO binds the upstream and
+  local forward paths, RNO binds the transformed branch of the Radon
+  block, and FMNO binds the wavenumber-space transform and per-mode weights.
   `NO_TRANSFER` for SB22-31 and their ST aliases records that no archived
   artwork was inserted. The previous independent delta covered six cards
   on its own pin.

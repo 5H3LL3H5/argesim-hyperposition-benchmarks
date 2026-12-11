@@ -9,7 +9,7 @@
 \noindent\textbf{Erst verstehen.} In einer Montagelinie warten zwei Maschinen auf dieselbe Palette. Wenn beide eine Ressource halten und jeweils auf die andere warten, kann die Produktion stillstehen. Mehr Paletten helfen nicht zwangsl\"aufig. Wir untersuchen die Regeln f\"ur Ereignisse, Ressourcenzuteilung und kontinuierliche Bewegung gemeinsam.
 
 \begin{leitfrage}[Warum kippt eine Fertigungsstra{\ss}e bei einer einzigen zus\"atzlichen Palette, w\"ahrend eine lineare Tankregelung bei $T_{\text{ab}} > 21{,}97\,\text{s}$ entgleist?]
-In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 entscheidet im Lehrbeispiel bei $t = 7$ die Vorrangregel, wer ein gemeinsam angefordertes St\"abchen erh\"alt. Und im linearen Eintank-Lehrmodell mit P/ZOH-Regelung ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) entscheidet ein Abtastintervall unterhalb der Schranke $\ln(3)/0{,}05 \approx 21{,}97\,\text{s}$ \"uber Stabilit\"at oder Oszillation. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
+In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 entscheidet im Lehrbeispiel bei $t = 7$ die Vorrangregel, wer ein gemeinsam angefordertes St\"abchen erh\"alt. Im linearen Eintank-Lehrmodell mit P/ZOH-Regelung ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) ist der Regelkreis f\"ur $0 < T_{\text{ab}} < \ln(3)/\alpha \approx 21{,}97\,\text{s}$ asymptotisch stabil. Bei $T_{\text{ab}} = 10\,\text{s}$ ist der Pol etwa $-0{,}1804$. Der Fehler wechselt an den Abtastpunkten sein Vorzeichen und klingt ab. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
 \end{leitfrage}
 
 Dieses Kapitel behandelt die zehn ereignisdiskreten, logistischen, agentenbasierten und geregelt-hybriden ARGESIM-Benchmarks C02, C04, C06, C08, C09, C10, C14, C16, C20 und~C22. Zur Beschreibung der Modelle dienen kausale Ereignisordnung in Superdense-Zeit \cite{zeigler2000theory}, endliche Ressourcengraphen, stochastische Replikationsgesetze und hybride Abtastregelung \cite{astrom2021feedback}.
@@ -160,7 +160,7 @@ Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausfl
   \[
     T_{\text{ab},\max} = \frac{\ln 3}{0{,}05\,\text{s}^{-1}} \approx \frac{1{,}09861}{0{,}05} = 21{,}97\,\text{s}.
   \]\nopagebreak
-  Bei kleineren Abtastzeiten ($T_{\text{ab}} \le 1\,\text{s}$) bleibt der Regler weit innerhalb der Stabilit\"atsgrenze; bei $T_{\text{ab}} > 21{,}97\,\text{s}$ \"ubersteuert jeder Schaltzyklus.
+  F\"ur $\ln(3/2)/\alpha < T_{\text{ab}} < \ln(3)/\alpha$ liegt der Pol zwischen $-1$ und $0$. Der Abtastfehler klingt mit wechselndem Vorzeichen ab. Am oberen Grenzwert alterniert der Fehler mit konstantem Betrag, dar\"uber w\"achst sein Betrag.
 \end{enumerate}
 \end{rechenbeispiel}
 \FloatBarrier
@@ -284,7 +284,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
 \begin{enumerate}[itemsep=2pt]
   \item \textbf{Unbestimmte Gleichzeitigkeit}: Pr\"ufe, in welcher Reihenfolge Anforderungen bei gleichem $t$ sichtbar werden. Bei C10 kann eine fr\"uhere Zuteilung im selben St\"abchendurchlauf eine neue Anforderung ausl\"osen.
   \item \textbf{Zu wenige stochastische Replikationen}: Einzelne L\"aufe bei C06 oder C16 t\"auschen Scheinkorrelationen vor; erst definierte Konfidenzintervalle oder Hoeffding-Schranken trennen Signale von Rauschen.
-  \item \textbf{Versteckte Abtastinstabilit\"at in Hybridreglern}: Wird $T_{\text{ab}}$ in C09 ohne Bezug zur Streckenzeitkonstante gew\"ahlt, schaukelt sich der Regler im P/ZOH-Modell selbst bei exakter ODE-Integration auf.
+  \item \textbf{Versteckte Abtastinstabilit\"at in Hybridreglern}: Im Eintank-Lehrmodell w\"achst der Abtastfehler bei $T_{\text{ab}} > \ln(3)/\alpha$ und $\gamma=2$ selbst bei exakter ODE-Integration.
   \item \textbf{Fehlende Konservierungspr\"ufung}: In C14 und C20 bleiben Fehler in Pufferabg\"angen unentdeckt, wenn keine Gesamtzahl-Invariante nach jedem Ereignis mitl\"auft.
 \end{enumerate}
 \end{fehlerquelle}
@@ -302,14 +302,14 @@ Ereignisdiskrete und hybride ARGESIM-Benchmarks zeigen, wie stark Schaltordnung,
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
   \item Warum gen\"ugt bei gleichzeitigen Ereignissen ein Tie-Breaking \"uber die Speicheradresse der Ereignisobjekte nicht?
-  \item Welche Rolle spielt der Term $\ln 3$ in der Abtastschranke $T_{\text{ab}} < \ln(3) / \abs{\lambda}$ bei~C09?
+  \item Welche Rolle spielt der Term $\ln 3$ in der Abtastschranke $T_{\text{ab}} < \ln(3) / \abs{\lambda}$ des Eintank-Lehrmodells?
   \item Warum untersch\"atzt der Zentrale Grenzwertsatz bei schiefer Wartezeitverteilung in~C06 gelegentlich den nach Hoeffding garantierten Stichprobenumfang?
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.3]
-\begin{aufgabe}[Basis]{Abtaststabilit\"at der Zweitankstrecke C09}
+\begin{aufgabe}[Basis]{Abtaststabilit\"at im Eintank-Lehrmodell}
 \label{ex:III_3_1}
-Ein Tank besitze Querschnittsfl\"ache $A_t = 0{,}020\,\text{m}^2$, Ausflusskonstante $c = 5{,}0 \cdot 10^{-4}\,\text{m}^{5/2}/\text{s}$ und Arbeitspunkt $H_0 = 0{,}16\,\text{m}$. Berechnen Sie die lineare Abklingrate $\abs{\lambda}$ sowie das nach \glref{eq:III_3_c09_bound} maximal zul\"assige Abtastintervall $T_{\text{ab},\max}$. \loesungsverweis{sol:III_3_1}
+Ein Tank besitze Querschnittsfl\"ache $A_t = 0{,}020\,\text{m}^2$, eine konstante Ausflusskonstante $c = 5{,}0 \cdot 10^{-4}\,\text{m}^{5/2}/\text{s}$ und den Arbeitspunkt $H_0 = 0{,}16\,\text{m}$. Berechnen Sie die lineare Abklingrate $\abs{\lambda}$ sowie die obere Grenze f\"ur asymptotisch stabile Abtastintervalle bei $\gamma=2$ nach \glref{eq:III_3_c09_bound}. \loesungsverweis{sol:III_3_1}
 \end{aufgabe}
 
 \par\noindent\begin{minipage}{\linewidth}
@@ -335,7 +335,7 @@ In C06 streut eine t\"agliche Aufenthaltskennzahl innerhalb $[20;\, 180]\,\text{
 \label{ex:III_3_5}
 \begin{enumerate}
   \item Begr\"unden Sie f\"ur eine Montagezelle~C02 mit $P = 25$ Paletten, weshalb ein Vertauschen zweier gleichzeitig zum Zeitpunkt $t^\ast$ stattfindender Ereignisse (Freigabe von Puffer~4 vs.\ Blockadeabfrage auf Station~5) einen dauerhaften Durchsatzsprung \mbox{hervorruft.} Nennen Sie eine konfliktfreie Ereignisreihenfolge f\"ur diesen Fall.
-  \item Zeigen Sie f\"ur zwei gekoppelte Torricelli-Tanks \glref{eq:III_3_c09_tanks} um einen station\"aren Arbeitspunkt mit $H_{1,0} \neq H_{2,0}$ und $H_{2,0} > 0$, wie sich die ZOH-Stabilit\"atsbedingung bei \"uber jedes Abtastintervall konstant gehaltenem P-Regler ergibt. Welche Parameter werden f\"ur einen Vergleich mit der Ein-Tank-Schranke ben\"otigt?
+  \item Zeigen Sie f\"ur zwei gekoppelte Torricelli-Tanks \glref{eq:III_3_c09_tanks} um einen station\"aren Arbeitspunkt mit $H_{1,0}\ne H_{2,0}$, $H_{2,0}>0$ und $H_{2,0}\ne 0{,}16\,\text{m}$, wie sich auf dem glatten Zweig die ZOH-Stabilit\"atsbedingung bei \"uber jedes Abtastintervall konstant gehaltenem P-Regler ergibt. Welche Parameter werden f\"ur einen Vergleich mit der Ein-Tank-Schranke ben\"otigt?
 \end{enumerate}
 \loesungsverweis{sol:III_3_5}
 \end{aufgabe}

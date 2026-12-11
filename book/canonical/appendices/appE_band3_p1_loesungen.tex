@@ -200,17 +200,18 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
 \label{sec:sol_III_3}
 
 \phantomsection\label{sol:III_3_1}
-\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_1} (Abtaststabilit\"at der Zweitankstrecke C09)}
+\subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_1} (Abtaststabilit\"at im Eintank-Lehrmodell)}
 Gegeben: $A_t = 0{,}020\,\text{m}^2$, $c = 5{,}0 \cdot 10^{-4}\,\text{m}^{5/2}/\text{s}$, $H_0 = 0{,}16\,\text{m}$ ($\sqrt{H_0} = 0{,}40\,\text{m}^{1/2}$).
 \begin{enumerate}
   \item Lineare Abklingrate im Arbeitspunkt $H_0$:
   \[
     \abs{\lambda} = \frac{c}{2 A_t \sqrt{H_0}} = \frac{5{,}0 \cdot 10^{-4}}{2 \cdot 0{,}020 \cdot 0{,}40} = \frac{5{,}0 \cdot 10^{-4}}{0{,}016} = 0{,}03125\,\text{s}^{-1}.
   \]
-  \item Maximal zul\"assiges Abtastintervall gem\"a{\ss} \glref{eq:III_3_c09_bound} f\"ur das Standard-Verst\"arkungs\-verh\"altnis $\gamma = K / (A_t \abs{\lambda}) = 2$:
+  \item Obere Stabilit\"atsgrenze gem\"a{\ss} \glref{eq:III_3_c09_bound} f\"ur $\gamma = K / (A_t \abs{\lambda}) = 2$:
   \[
-    T_{\text{ab},\max} = \frac{\ln 3}{\abs{\lambda}} = \frac{1{,}0986123}{0{,}03125\,\text{s}^{-1}} \approx 35{,}1556\,\text{s}.
+    T_{\text{krit}} = \frac{\ln 3}{\abs{\lambda}} \approx \frac{1{,}0986123}{0{,}03125\,\text{s}^{-1}} \approx 35{,}1556\,\text{s}.
   \]
+  Der diskrete Pol $3\mathrm{e}^{-\abs{\lambda}T_{\text{ab}}}-2$ liegt f\"ur $\ln(3/2)/\abs{\lambda}<T_{\text{ab}}<T_{\text{krit}}$ in $(-1,0)$. Der Fehler klingt mit wechselndem Vorzeichen ab. Bei $T_{\text{ab}}=T_{\text{krit}}$ ist der Pol $-1$ und die Schwingung klingt nicht mehr ab.
 \end{enumerate}
 
 \phantomsection\label{sol:III_3_2}
@@ -256,7 +257,7 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_3_5} (Superdense-Deadlock und gekoppelte Zweitank-Drift in~C09)}
 \begin{enumerate}
   \item \textbf{Kausale \texttt{HyperTime}-Ordnung bei C02 ($P = 25$)}: Wird zum selben physikalischen Zeitpunkt $t^\ast$ zuerst die Aufnahmepr\"ufung von Station~5 ausgef\"uhrt, findet sie einen noch vollen Puffer~4 vor und geht in den Blockadezustand; wird stattdessen zuerst die Freigabe auf Puffer~4 zum Mikroindex $(t^\ast, 0)$ und danach die Aufnahme auf $(t^\ast, 1)$ verarbeitet, l\"auft der Materialfluss ohne Deadlock weiter. Zyklenfreie Priorit\"at verlangt stets: \emph{Freigabe/Abfertigung} $(t, m)$ strikt vor \emph{Neuaufnahme/Nachforderung} $(t, m+1)$ bzw.\ kleinerer \texttt{prio}-Rang im Wartegraphen.
-  \item \textbf{Zweitank-Kaskade in C09}: Um einen station\"aren Arbeitspunkt mit $H_{1,0} \neq H_{2,0}$ und $H_{2,0} > 0$ liefert die Linearisierung von~\eqref{eq:III_3_c09_tanks} mit $a = k_{12}/(2\sqrt{\abs{H_{1,0} - H_{2,0}}})$ und $b = k_a/(2\sqrt{H_{2,0}})$ die Matrizen $\mat{A} = A_t^{-1}\bigl(\begin{smallmatrix} -a & a \\ a & -a - b \end{smallmatrix}\bigr)$ und $\mat{B} = A_t^{-1}(1, 0)\transpose$. Unter P-Regelung $q_{\mathrm{zu}} = q_0 - K(H_2 - H_{2,0})$, die \"uber jedes Abtastintervall $T$ konstant gehalten wird (Zero-Order Hold), ist der geschlossene Kreis genau dann stabil, wenn der Spektralradius $\rho\bigl(\mathrm{e}^{\mat{A} T} - K(\int_0^T \mathrm{e}^{\mat{A} s}\mat{B}\dd s)(0, 1)\bigr) < 1$ erf\"ullt ist; f\"ur einen konkreten Vergleich mit der Ein-Tank-Schranke m\"ussen der Arbeitspunkt $(H_{1,0}, H_{2,0})$, die Parameter $(k_{12}, k_a, A_t)$ und die Reglerverst\"arkung $K$ vorgegeben sein.
+  \item \textbf{Zweitank-Kaskade in C09}: Am station\"aren Arbeitspunkt gelte $H_{1,0}\ne H_{2,0}$, $H_{2,0}>0$ und $H_{2,0}\ne 0{,}16\,\text{m}$. Auf diesem glatten Zweig ist $k_a(H_2)$ lokal konstant, mit $k_a(H_{2,0})=1{,}2\,k_a^{(0)}$ unterhalb und $k_a^{(0)}$ oberhalb der Umschaltschwelle. Dort liefert die Linearisierung von~\eqref{eq:III_3_c09_tanks} mit $a = k_{12}/(2\sqrt{\abs{H_{1,0} - H_{2,0}}})$ und $b = k_a(H_{2,0})/(2\sqrt{H_{2,0}})$ die Matrizen $\mat{A} = A_t^{-1}\bigl(\begin{smallmatrix} -a & a \\ a & -a - b \end{smallmatrix}\bigr)$ und $\mat{B} = A_t^{-1}(1, 0)\transpose$. Am Ausflusssprung selbst existiert keine klassische Jacobimatrix. Unter P-Regelung $q_{\mathrm{zu}} = q_0 - K(H_2 - H_{2,0})$, die \"uber jedes Abtastintervall $T$ konstant gehalten wird (Zero-Order Hold), ist das linearisierte Abtastsystem genau dann asymptotisch stabil, wenn $\rho\bigl(\mathrm{e}^{\mat{A} T} - K(\int_0^T \mathrm{e}^{\mat{A} s}\mat{B}\dd s)(0, 1)\bigr) < 1$. F\"ur den Vergleich mit der Eintank-Schranke braucht man den Arbeitspunkt, $(k_{12}, k_a^{(0)}, A_t)$ und die Reglerverst\"arkung $K$.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -321,7 +322,14 @@ Green-Punktwert: $c_{\mathrm{Punkt}} = 45\,021{,}623\,\text{mg/m}^3$.
     \Delta_{\text{Diskr}} &= 44\,134{,}387 - 44\,104{,}473 = +29{,}914\,\text{mg/m}^3.
   \end{align*}
   Der positive numerische Beitrag kompensiert einen kleinen Teil der negativen Beobachtungsdifferenz. Die numerische Abweichung enth\"alt Raum- und Zeitdiskretisierung gemeinsam.
-  \item \textbf{Quer-Quellstencil $(1/4, 1/2, 1/4)$}: Die Gewichtssumme betr\"agt $\frac{1}{4} + \frac{1}{2} + \frac{1}{4} = 1$, sodass das Volumenintegral $\eta b \dx \dy \sum q_{0,j} = \dot{m}$ exakt erhalten bleibt. Die Gewichte verteilen die Einspeisung quer zur Str\"omungsrichtung. Die Differenz von $-1\,190{,}48\,\text{mg/m}^3$ ist der Wert mit verbreiterter Quelle minus dem Wert mit bilinearer Quelle am Sensor. Das Feldminimum betr\"agt in beiden F\"allen null.
+  \item \textbf{Quellstencil in beiden Achsen}: Der Erzeuger faltet $w_x$ und $w_y$ getrennt mit $s=(1/4,1/2,1/4)$ zu $\widetilde w_x=s*w_x$ und $\widetilde w_y=s*w_y$. Auf diesem Gitter liegt der gesamte Stencil im Gebiet. Daher hat jeder gefaltete Gewichtsvektor weiter die Summe eins. Die Quellrate der Zelle $(i,j)$ lautet $q_{ij}=\dot m\,\widetilde w_{x,i}\widetilde w_{y,j}/(\eta b \dx\dy)$ und erf\"ullt
+  \[
+    \eta b \dx\dy \sum_{i,j} q_{ij}
+    = \dot m \left(\sum_i\widetilde w_{x,i}\right)
+             \left(\sum_j\widetilde w_{y,j}\right)
+    = \dot m .
+  \]
+  Die Differenz von $-1\,190{,}48\,\text{mg/m}^3$ ist der Wert mit verbreiterter Quelle minus dem Wert mit bilinearer Quelle am Sensor. Das bei null initialisierte laufende Minimum \"uber die Runge--Kutta-Stufen und Zeitschritte bleibt in beiden L\"aufen null.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------

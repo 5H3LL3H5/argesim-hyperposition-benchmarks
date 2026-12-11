@@ -1,4 +1,38 @@
 {
+  "source_locators": {
+    "tfno": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "TuckerSpectralConv2d._reconstruct_weight and .forward: contract the Tucker core and four factors into the spectral weights, then mix field modes with those reconstructed weights. The schematic groups the same contractions by factor."
+    },
+    "sfno": {
+      "paper": "https://proceedings.mlr.press/v202/bonev23a/bonev23a.pdf",
+      "locator": "Bonev et al., ICML 2023, Sec. 3.4, Eq. (8); Sec. 4.1, Eq. (11); App. B.1, Eqs. (24)-(27): spherical projection, learned mode filter and latitude quadrature after the azimuthal FFT."
+    },
+    "uno": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "UNO2d.forward: preserve h_enc, upsample the bottleneck to the encoder grid, concatenate h_up and h_enc on the channel axis, then apply up_proj and dec1."
+    },
+    "gino": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "GINO.forward: concatenate source coordinates with point features before encoding and append the unsigned nearest-sample distance to the latent grid before FNO2d."
+    },
+    "localno": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "LocalNO2d.__init__ and .forward; SpectralConv2d.forward: sum the FFT filter, 3-by-3 local convolution and 1-by-1 skip before GELU. The card depicts the spectral and local stencil branches."
+    },
+    "modal": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "ModalPhysicsOperator._basis and .forward: Dirichlet sine-product basis, scaled projection onto selected DST-I modes, torch.matrix_exp of each modal generator and sine synthesis."
+    },
+    "lno": {
+      "paper": "https://arxiv.org/pdf/2303.10528v1",
+      "locator": "Cao et al., arXiv:2303.10528v1, Sec. 2.2, Fig. 1(b), Eqs. (8)-(9) and (13)-(18): Laplace kernel with trainable poles and residues, transient and steady-state response, then inverse transform."
+    },
+    "wno": {
+      "paper": "https://arxiv.org/pdf/2205.02191v1",
+      "locator": "Tripura and Chakraborty, arXiv:2205.02191v1, Fig. 1(b) and Eqs. (9), (10) and (14): multilevel decomposition, learned channel mixing at the last decomposition level and inverse transform. Learned coupling between different decomposition levels is not located."
+    }
+  },
   "fno": {
     "paper": "https://arxiv.org/abs/2010.08895",
     "locator": "Sec. 3, Fig. 2 and Eq. (2)",
@@ -237,7 +271,7 @@
   },
   "rno": {
     "paper": "https://openreview.net/pdf?id=3d4wuHgeon#page=5",
-    "locator": "Lu et al., Sec. 3.2 and Figs. 3-4 (Radon block: angle weighting and sinogram-domain convolution before inverse Radon).",
+    "locator": "Lu et al., Secs. 3.2 and 3.4, Eq. (5) and Figs. 4-5: transformed branch with angle weighting and sinogram convolution before inverse Radon; Fig. 4 also shows the full block's skip connection.",
     "nodes": {
       "upper_0": {"cell": [0, 0], "label": "Eingabefeld"},
       "upper_1": {"cell": [0, 1], "label": "Radon-Projektion"},

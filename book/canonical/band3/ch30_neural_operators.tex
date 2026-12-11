@@ -259,7 +259,7 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
     \label{fig:III_08_atlas_tfno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Faktoriere $R\in\mathbb C^{C\times D\times M_x\times M_y}$ entlang seiner vier Achsen. Aus $R_{cdkl}=\sum_{a,b,i,j}G_{abij}U_{ca}V_{db}P_{ki}Q_{lj}$ folgt die Parameterzahl als Produkt der vier R\"ange plus Summe der vier Faktormatrixgr\"o{\ss}en. Diese Z\"ahlung enth\"alt keinen FFT-Aufwand und h\"angt nicht von der Reihenfolge der Kontraktionen ab.
+\noindent\textbf{Modellkern und Aufwand.} Faktoriere $R\in\mathbb C^{C\times D\times M_x\times M_y}$ entlang seiner vier Achsen. Aus $R_{cdkl}=\sum_{a,b,i,j}G_{abij}U_{ca}V_{db}P_{ki}Q_{lj}$ folgt die Parameterzahl als Produkt der vier R\"ange plus Summe der vier Faktormatrixgr\"o{\ss}en. Diese Z\"ahlung enth\"alt keinen FFT-Aufwand und h\"angt nicht von der Reihenfolge der Kontraktionen ab. Die Karte gruppiert die Kontraktionen nach Faktoren. Der lokale Prototyp rekonstruiert mit \texttt{TuckerSpectralConv2d.\_reconstruct\_weight} zuerst $R$ und mischt danach die Feldmoden.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Ein Gewichtstensor der Form $(8,8,4,4)$ hat 1024 dichte Eintr\"age. Tucker-Rang $(2,2,2,2)$ ergibt $2^4=16$ Kerneintr\"age und $2(8+8+4+4)=48$ Faktoreintr\"age pro Gewichtstensor. Die 64 komplexen Eintr\"age entsprechen 128 reellen Freiheitsgraden.
 
@@ -516,7 +516,7 @@ Ihre Ausgaben gehen gemeinsam ins Skalarprodukt.\par\smallskip
     \label{fig:III_08_atlas_wno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Eine diskrete Wavelet-Analyse bildet $N$ reelle Werte auf approximative und detaillierte Koeffizienten verschiedener Skalen ab. Die Gef\"alle an einer Front stecken in lokalisierten Details. Bei festem kurzen Filter kostet eine dyadische Analysestufe proportional zur Eingabel\"ange und die geometrische Summe aller Stufen $O(N)$; die gelernte Mischung ist darin nicht enthalten.
+\noindent\textbf{Modellkern und Aufwand.} Eine diskrete Wavelet-Analyse bildet $N$ reelle Werte auf approximative und detaillierte Koeffizienten verschiedener Skalen ab. Die Gef\"alle an einer Front stecken in lokalisierten Details. Die als Skalenmischung bezeichnete Operation der Karte mischt im publizierten Wavelet-Zweig Kan\"ale auf der letzten Zerlegungsstufe vor der inversen Transformation. Bei festem kurzen Filter kostet eine dyadische Analysestufe proportional zur Eingabel\"ange und die geometrische Summe aller Stufen $O(N)$; die gelernte Mischung ist darin nicht enthalten.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Im orthonormalen Haar-Paar liefert (3,1) einen Mittelanteil 4 geteilt durch Wurzel 2 und einen Detailanteil 2 geteilt durch Wurzel 2. Die inverse Transformation rekonstruiert beide Werte nur, wenn beide Anteile erhalten bleiben.
 
@@ -556,7 +556,7 @@ $K(x-y)-K(x+y)$; f\"ur gerades $K$ verschwindet er bei $x=0$.
 
 
 \begin{merksatz}[RNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Radon-Projektion $\to$ Sinogramm $\to$ gelernte Winkelgewichtung mit Sinogramm-Faltung $\to$ inverse Radon-Transformation.\par\smallskip
+\textcolor{argesea}{\textbf{Transformierter Zweig:}} Feld $\to$ Radon-Projektion $\to$ Sinogramm $\to$ gelernte Winkelgewichtung mit Sinogramm-Faltung $\to$ inverse Radon-Transformation.\par\smallskip
 \textbf{Wann hilfreich?} Tomographische Projektionen oder richtungsgebundene Messungen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Wenige Winkel verlieren Information. Der offizielle DFG-Fall ist keine Tomographieaufgabe; definieren Sie ein separates Sensorproblem und vergleichen Sie mit klassischer Rekonstruktion.\par
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, DFG-Transfer nur Konzept. \cite{lu2025rno}
@@ -566,11 +566,11 @@ $K(x-y)-K(x+y)$; f\"ur gerades $K$ verschwindet er bei $x=0$.
   \begin{minipage}{\linewidth}
     \centering
     \resizebox{0.96\linewidth}{!}{\csname argeatlasrno\endcsname}
-    \captionof{figure}{RNO. Eigenes Lehrschema \cite{lu2025rno}.}
+    \captionof{figure}{RNO. Eigenes Lehrschema des transformierten Zweigs. Im vollst\"andigen Radon-Block verl\"auft dazu parallel eine Skip-Verbindung \cite[Abb.~4]{lu2025rno}.}
     \label{fig:III_08_atlas_rno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Die Radon-Transformation sammelt Linienintegrale $(\mathcal R f)(\theta,s)$ bei Winkel $\theta$ und Abstand $s$. Bei $A$ Winkeln und $S$ Abst\"anden ist das Sinogramm ein Feld $A\times S$. Direkte Abtastung mit $J$ Werten pro Strahl kostet $O(ASJ)$. Im Radon-Block erzeugt das Gewichtsnetz mit Sinogramm-Faltung die Winkelgewichte vor der inversen Radon-Transformation \cite[Abschn.~3.2, Abb.~3--4]{lu2025rno}.
+\noindent\textbf{Modellkern und Aufwand.} Die Radon-Transformation sammelt Linienintegrale $(\mathcal R f)(\theta,s)$ bei Winkel $\theta$ und Abstand $s$. Bei $A$ Winkeln und $S$ Abst\"anden ist das Sinogramm ein Feld $A\times S$. Direkte Abtastung mit $J$ Werten pro Strahl kostet $O(ASJ)$. Im transformierten Zweig erzeugt das Gewichtsnetz mit Sinogramm-Faltung die Winkelgewichte vor der inversen Radon-Transformation \cite[Abschn.~3.2 und~3.4, Abb.~4--5]{lu2025rno}.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine Linienprojektion eines konstanten Feldes der Staerke c ueber eine Strecke L liefert c L. Wenige Projektionsrichtungen bestimmen das Feld im Allgemeinen nicht eindeutig.
 

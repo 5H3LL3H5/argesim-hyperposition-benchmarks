@@ -250,7 +250,7 @@ Alternativ sucht ein \emph{dualer affiner Zeuge} $c + \statevec{z}\transpose \st
   r = \max_{\theta \in \text{Katalog}} \abs{q_\theta - c - (\mat{H}_S \statevec{z})_\theta} \le 1
   \label{eq:III_1_dual_witness}
 \end{equation}
-zusammen mit eindeutiger Ereigniskategorie, nachgepr\"uft in exakter Rationalarithmetik. Wo diese globale Linearisierung nicht gen\"ugt, entscheidet die Intervallh\"ulle $S(A) \le 1$. F\"ur gro{\ss}e Kataloge n\"ahert schlie{\ss}lich ein \emph{Aktionsnetz} (eine kompakte Bewertungs-Policy, die aus den aktuellen Kanalstatistiken $(L_j, U_j, \abs{A})$ den n\"achsten Kanalindex $i$ w\"ahlt, ohne den gesamten DP-Baum zu speichern) die Katalogstrategie mit szenariengewichteten Kosten an. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
+zusammen mit eindeutiger Ereigniskategorie, nachgepr\"uft in exakter Rationalarithmetik. Wo diese globale Linearisierung nicht gen\"ugt, entscheidet die Intervallh\"ulle $S(A) \le 1$. Das \emph{Aktionsnetz} bewertet jeden zul\"assigen Kanal mit acht Merkmalen aus \texttt{Bank.features} in \path{labs/transferatlas/experiments/katalog.py}. Bei $M$ Kan\"alen sind das die durch $M$ geteilten nullbasierten Positionen $k$, $i$ und der Sprung $i-k$. Mit $n=\abs{A}$ folgen die Zahl der nichtleeren Zweige geteilt durch $n$, die gr\"o{\ss}te Zweiggr\"o{\ss}e geteilt durch $n$, die Summe der quadrierten Zweiggr\"o{\ss}en geteilt durch $n^2$, der Szenarioanteil in sofort stoppf\"ahigen Zweigen und der verbleibende Kataloganteil $n/\abs{\Theta}$. Das Netz sch\"atzt daraus die szenariengewichteten Kosten des Kanals. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
 
 Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{,}6\,\text{g}$ Gesamtmasse, maximale Rate $1\,\text{mg/s}$ in 20 Abschnitten zu je $90\,\text{min}$ zwischen Tag~$3{,}75$ und Tag~$5{,}0$, mit den 19~Kandidatenzeitpunkten $t_k = 3{,}75 + k/16\,\text{d}$ f\"ur $k=1,\dots,19$ in \texttt{labs/messplanung/}) liegt der maximale relative Fehler ohne Ablesung bei $13{,}26\,\%$. Die st\"arkste Einzelablesung an Tag~$4{,}75$ dr\"uckt ihn auf $8{,}51\,\%$. F\"ur ein striktes $1\,\%$-Budget ben\"otigen die drei Messpl\"ane \emph{gleichm\"a{\ss}ig / fest zielgerichtet / adaptiv} (\textbf{G/F/A}) maximal $14 / 13 / 13$ Ablesungen (alle $\binom{19}{12} = 50\,388$ festen Pl\"ane mit $12$ Ablesungen aus diesem Zeitgitter scheitern); \"uber $5\,101$ Pr\"ufraten-Szenarien (diskrete Quellverl\"aufe) sinkt der Mittelwert adaptiv auf $9{,}48$ gegen\"uber $11{,}65$ beim gleichm\"a{\ss}igen Plan (und bis auf $3$ Ablesungen bei einem fr\"uhen Puls).
 
@@ -475,7 +475,8 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 F\"ur die Katalogtabelle minimiert \texttt{Bank.continuation} in
 \path{labs/transferatlas/experiments/katalog.py} die mittlere Ablesezahl pro
 Szenario mit der Zweiggewichtung aus \texttt{Bank.cost}.
-Bei gleicher Kanalreihenfolge und erfolgreichen Stoppbl\"attern gilt
+F\"ur die erf\"ullbaren Archivauftr\"age gilt mit der Kanalauswahl
+aus \texttt{Bank.choices}
 \begin{equation}
   C_{\mathrm{mittel}}(A,k)
   = \min_{i\ \mathrm{zul.}}\!
@@ -483,13 +484,24 @@ Bei gleicher Kanalreihenfolge und erfolgreichen Stoppbl\"attern gilt
         \frac{\abs{A_{i,v}}}{\abs{A}} C_{\mathrm{mittel}}(A_{i,v},i+1)\right).
   \label{eq:III_1_dp_mean}
 \end{equation}
-Am Stoppblatt betragen die Restkosten null. Die zul\"assigen Kan\"ale trennen
-die noch offenen Szenarien und lassen auf jedem Ast eine Fortsetzung bis
-zur Vertragserf\"ullung zu. Die endlichen Katalogzeilen summieren die Ablesungen aus
+Am Stoppblatt betragen die Restkosten null. Bei offenem Vertrag muss
+Kanal $i\ge k$ mindestens zwei nichtleere Zweige erzeugen. Schreibe
+$H_{k:}(\theta)=(H_k(\theta),\ldots,H_{K_{\max}}(\theta))$ f\"ur die
+verbleibende Sensorsignatur. F\"ur alle Paare $a,b\in A$ fordert die
+Auswahlregel
+\[
+  H_{k:}(a)\ne H_{k:}(b) \quad\Longrightarrow\quad
+  H_{i:}(a)\ne H_{i:}(b).
+\]
+Beim \"Uberspringen von Kan\"alen muss also jede bisher m\"ogliche
+Unterscheidung erhalten bleiben, auch wenn ein gemeinsames Stoppblatt
+f\"ur das Paar den Vertrag erf\"ullen w\"urde. Die Regel gilt bei offenem
+Vertrag. Auf einem Stoppblatt d\"urfen verschiedene Signaturen
+verbleiben. Die endlichen Katalogzeilen summieren die Ablesungen aus
 \path{labs/transferatlas/results/messung/katalog.csv}.
 
 \begin{sloppypar}
-\tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Von den 27 Aufgaben des endlichen Katalogs bestehen 23 mit der Basis\-kanalliste. Vier Aufgaben (C01, C02, C03, C13) brauchen Zusatz\-kan\"ale, um unentscheidbare Szenario\-paare zu trennen. Mit ihnen sind alle 27 Auftr\"age erf\"ullbar. C19R ist der gesonderte 28.\ Auftrag. \"Uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (szenariengewichtetes DP-Optimum nach \glref{eq:III_1_dp_mean}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
+\tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Von den 27 Aufgaben des endlichen Katalogs bestehen 23 mit der Basis\-kanalliste. Vier Aufgaben (C01, C02, C03, C13) brauchen Zusatz\-kan\"ale, um unentscheidbare Szenario\-paare zu trennen. Mit ihnen sind alle 27 Auftr\"age erf\"ullbar. C19R ist der gesonderte 28.\ Auftrag. \"Uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (szenariengewichtetes DP-Optimum unter der Signaturregel zu \glref{eq:III_1_dp_mean}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
 \end{sloppypar}
 
 \FloatBarrier
