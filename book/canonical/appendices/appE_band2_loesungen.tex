@@ -232,11 +232,11 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_3}}
 \label{sol:II_9_3}
 \begin{enumerate}[label=\alph*)]
-  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten betragen die Baumh\"ohen $h_d = \lceil \log_d N \rceil$:
+  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten ergeben sich die folgenden Schranken aus $H_d = \lceil \log_d N \rceil$:
   \begin{itemize}
-    \item $d = 2$: $h_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
-    \item $d = 4$: $h_4 = \log_4(2^{16}) = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche ($2\times$ flacher!), ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene).
-    \item $d = 8$: $h_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. Die Schranken zeigen den Zielkonflikt zwischen Baumh\"ohe und Vergleichen je Ebene. Die gemessene Laufzeit h\"angt auch von der Operationsmischung und den Speicherzugriffen ab.
+    \item $d = 2$: $H_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
+    \item $d = 4$: $H_4 = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche, ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene).
+    \item $d = 8$: $H_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. Die Schranken zeigen den Zielkonflikt zwischen Baumh\"ohe und Vergleichen je Ebene. Ein \texttt{push} kann bei jedem $d$ schon nach einem Elternvergleich enden. Die Schranken geben keinen festen Faktor f\"ur die tats\"achlichen Vergleichszahlen oder Speicherzugriffe vor.
   \end{itemize}
   \item Mit seriell/unbeschleunigtem Restanteil $1 - f_{\mathrm{cal}} = 0{,}92$ und perfekt auf Kosten $0$ beschleunigtem Kalender ($f_{\mathrm{cal}} = 0{,}08$) liegt die Amdahl-Obergrenze bei
   \[
