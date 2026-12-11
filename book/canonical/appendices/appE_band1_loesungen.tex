@@ -285,7 +285,7 @@ Beide Versprechen werden verletzt! Nach \glref{eq:I_9_zeno_cutoff} ist das stren
 \vspace{-4pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_2} (Exakte Gitterverschiebung)}
 \label{sol:I_10_2}
-Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschritt $\hstep$ um genau $+\dx$ nach rechts. Sie entspricht der exakten Charakteristik $x(t+\hstep) = x(t) + a\hstep$ auf dem periodischen Gitter f\"ur beliebige Profile genau dann, wenn die ganzzahlige Courant-Zahl $\CFL=a\hstep/\dx$ kongruent zu $1$ modulo $N$ ist. Bei $N=4$ erzeugen etwa $-3$ und $+1$ dieselbe Abtastung. F\"ur die tats\"achliche Verschiebung um genau eine Zelle nach rechts ohne Umlauf folgt $a=\dx/\hstep>0$ und $\CFL=1$.
+Die Verschiebung $U_{j+1}^{n+1} = U_j^n$ transportiert das Profil pro Zeitschritt $\hstep$ um genau $+\dx$ nach rechts. Sie entspricht der exakten Charakteristik $x(t+\hstep) = x(t) + a\hstep$ auf dem periodischen Gitter f\"ur beliebige Profile genau dann, wenn die vorzeichenbehaftete Verschiebung $s=a\hstep/\dx$ ganzzahlig ist und $s\equiv 1\pmod N$ gilt. Die Courant-Zahl ist $\CFL=|s|=|a|\hstep/\dx$. Bei $N=4$ erzeugen etwa $-3$ und $+1$ dieselbe Abtastung. F\"ur die tats\"achliche Verschiebung um genau eine Zelle nach rechts ohne Umlauf gilt $s=1$, also $a=\dx/\hstep>0$ und $\CFL=1$.
 
 \vspace{-4pt}
 \subsection*{L\"osung zu \aufgref{ex:I_10_3} (FV-Flussbilanz und Advektion-Diffusion)}
