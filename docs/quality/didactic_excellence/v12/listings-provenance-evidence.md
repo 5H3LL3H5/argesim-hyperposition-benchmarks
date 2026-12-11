@@ -46,7 +46,7 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 11 | I.5:476-537 | Heun experiment | Oracle for the study driver across its data sets | Direct order, clipped step, nonfinite states and budget in B1 |
 | 12 | I.6:375-398 | Adaptive RK | Trace of accept, reject, retry and stop for the stated controller | - |
 | 13 | I.6:405-436 | RK45 and Hermite sample | Dense output error oracle and endpoint handling | - |
-| 14 | I.7:435-451 | Adaptive ESDIRK | Exact adaptive and Newton failure trace and work bound | W04 stiff decay and stability on its reconstruction |
+| 14 | I.7:435-451 | Fixed-tableau adaptive ESDIRK 3/2a | Exact adaptive and Newton failure trace and work bound | Author quadrature check for $y'=t(t-2\gamma)$, $t_0=y_0=0$, $h=1$: $Y_3=0.05590727236$ (rounded), versus $0.06413347849$ with excluded low weights $(1/2,0,1/2,0)$. W04 stiff decay and stability on its reconstruction |
 | 15 | I.7:456-478 | Stiff RK45/ESDIRK comparison | Reference errors and acceptance of all reported costs | - |
 | 16 | I.8:321-336 | RATTLE pendulum | Constraint-root branch and tolerance or failure evidence for the entire step sequence | Historical PROOF-03 source pin differs |
 | 17 | I.8:340-359 | RATTLE invocation | Pinned exception and invariant oracles for the shown call | - |
