@@ -145,21 +145,24 @@
     {
       "artifact_id": "m6:fig:fig_II_05_event_localization_brent",
       "artifact_type": "figure",
-      "git_commit": "5e6cdea9174c491afb6fd07d564b91faa9ff3b90",
+      "git_commit": "f23abe6e97808aea25866d0056cd21975c723fbf",
       "experiment_id": "m6_fig_band2",
       "config_path": "book/figures/band2/generate_band2_figures.py",
       "solver_id": "brentq",
-      "solver_version": "argesim-m6-fig-v1",
-      "seed": 0,
+      "solver_version": "Python 3.14.7; Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "seed": null,
       "command": [
         "python3",
-        "book/figures/band2/generate_band2_figures.py"
+        "-B",
+        "-c",
+        "from pathlib import Path; import sys; from book.figures.band2.generate_band2_figures import fig_05_event_localization_brent; print(fig_05_event_localization_brent(Path(sys.argv[1])))",
+        "book/figures/band2"
       ],
       "data_path": "book/figures/band2/fig_II_05_event_localization_brent.pdf",
-      "data_sha256": "21385bf92296d844f83e0d22b027e2948709a51e8d9fcc9b4b1ce8c608e82087",
+      "data_sha256": "5df940a7d45bd1571ae5bb09761ad25931b5d8699b8c2c4d9773682e6917bf9f",
       "figure_id": "fig_II_05_event_localization_brent",
       "book_section": "II.5",
-      "verified_utc": "2026-12-05T04:55:00Z",
+      "verified_utc": "2026-12-11T22:55:48+00:00",
       "legacy_migrated_ids": [
         "Abb. 5.1",
         "Abb. 5.2",
@@ -170,7 +173,13 @@
         "book/figures/band2/fig_II_05_event_localization_brent.svg"
       ],
       "input_data_path": "argesim_benchmarks/solvers/roots.py",
-      "input_data_sha256": "881cdf3bc22e0c630c9a0ad3073c0095c8a75c8ad6595abfad986bddb886127d"
+      "input_data_sha256": "881cdf3bc22e0c630c9a0ad3073c0095c8a75c8ad6595abfad986bddb886127d",
+      "config_sha256": "bcc0efc0f40d08cba41c8a14182e3fb9a6add8b0675d9eaaf5b304c4b5568ba7",
+      "style_path": "book/figures/style.py",
+      "style_sha256": "8e5482b0463ecaff5795a5140fe3a881d100f7a7598b4fc31bde65b87791020a",
+      "svg_path": "book/figures/band2/fig_II_05_event_localization_brent.svg",
+      "svg_sha256": "a2213263fbb98348bd1a5e44760e738bd52344209910d71112bde0f33ec7d86d",
+      "notes": "Generated from the working tree based on git_commit. The generator differed from that commit and is bound by config_sha256. Panel B compares both sets of guard evaluations (27 bisection and 36 Brent) against math.acos(0.35) = 1.2132252231493863 s. The first midpoint distance is 0.3632252231493863 s. Brent evaluation 8 matches the Binary64 reference. The standalone PDF was rendered and inspected by the author. Independent review is pending."
     },
     {
       "artifact_id": "m6:fig:fig_II_06_devs_hypertime",
