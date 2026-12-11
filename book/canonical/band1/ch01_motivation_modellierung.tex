@@ -286,8 +286,8 @@ In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordn
 
 \begin{algorithmus}[F\"unfstufiger Simulationsworkflow]
 \label{alg:I_1_workflow}
-\textbf{Eingabe:} Physikalisches System, Beobachtungsgr\"o{\ss}en (Observablen), Toleranzbudget $\mathrm{tol}$, Zeitintervall $[\tzero, \tend]$.\\
-\textbf{Ausgabe:} Verifizierte und validierte Simulationsergebnisse samt Reproduzierbarkeitsprotokoll.
+\textbf{Eingabe:} Physikalisches System, Beobachtungsgr\"o{\ss}en (Observablen), ggf.\ unabh\"angige Messdaten, Toleranzbudget $\mathrm{tol}$, Zeitintervall $[\tzero, \tend]$.\\
+\textbf{Ausgabe:} Simulationsergebnisse mit Verifikations- und Validierungsbefund samt Reproduzierbarkeitsprotokoll.
 \begin{enumerate}
   \item \textbf{Modellformulierung und Skalierung:} Zustandsvektor $\statevec{y}$ festlegen, Erhaltungss\"atze und konstitutive Gesetze aufstellen, Einheiten konsistent machen und charakteristische Zeitskalen (z.\,B.\ $\tau$) bestimmen.
   \item \textbf{Problemklassifikation:} Nach \defref{def:I_1_klassen} pr\"ufen, ob eine nicht-steife ODE, eine steife ODE, eine DAE, ein hybrides System (Ereignisse), ein rein ereignisdiskretes System (DES) oder eine PDE vorliegt.
@@ -295,9 +295,9 @@ In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordn
   \item \textbf{Numerische Verifikation:}
     \begin{itemize}
       \item Konvergenzprobe durch Schrittweitenhalbierung (Verifikation der erwarteten Ordnung).
-      \item Unabh\"angige Pr\"ufung von Erhaltungsgr\"o{\ss}en (Masse, Ladung, Energie) oder Vergleich mit einem zweiten, unabh\"angigen Verfahren.
+      \item Unabh\"angige Pr\"ufung von Erhaltungsgr\"o{\ss}en (Masse, Ladung, Energie) oder Vergleich mit analytischen Modellgrenzf\"allen bzw.\ einem zweiten, unabh\"angigen Verfahren.
     \end{itemize}
-  \item \textbf{Validierung und Dokumentation:} Vergleich mit Messdaten oder physikalischen Grenz\-f\"allen; Parameter, Softwareversion, Seed und Datenpr\"ufsummen protokollieren.
+  \item \textbf{Validierung und Dokumentation:} Physikalische Validierung anhand unabh\"angiger Messdaten im vorgesehenen Einsatzbereich. Fehlen diese, bleibt die Validierung offen. Parameter, Softwareversion, Seed und Datenpr\"ufsummen protokollieren.
 \end{enumerate}
 \end{algorithmus}
 

@@ -110,11 +110,11 @@ Bestimmen wir den Differentiationsindex dieses Systems Schritt f\"ur Schritt:
   \item \textbf{2.~Ableitung (Beschleunigungsbindung):} Nochmaliges Differenzieren von \glref{eq:I_8_pend_vel_constraint} liefert mit $\tdot{\statevec{q}} = \statevec{v}$ und \glref{eq:I_8_pend_v}:
   \begin{equation}
     0 = \tddot{g} = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \tdot{\statevec{v}}
-      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a} - \frac{\lambda}{m}\,\statevec{q}\transpose \statevec{q}
-      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a} - \frac{\lambda}{m}\,\ell^2.
+      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}
+      - \frac{\lambda}{m}\,\statevec{q}\transpose \statevec{q}.
     \label{eq:I_8_pend_acc_constraint}
   \end{equation}
-  Daraus l\"asst sich $\lambda = \frac{m}{\ell^2}\bigl(\statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}\bigr)$ eindeutig algebraisch aufl\"osen ($\partial \tddot{g}/\partial\lambda = -\ell^2/m \neq 0$). Das System \eqref{eq:I_8_pend_q}, \eqref{eq:I_8_pend_v}, \eqref{eq:I_8_pend_acc_constraint} besitzt damit Index~$1$.
+  Daraus l\"asst sich $\lambda = \frac{m}{\statevec{q}\transpose\statevec{q}}\bigl(\statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}\bigr)$ eindeutig algebraisch aufl\"osen ($\partial \tddot{g}/\partial\lambda = -\statevec{q}\transpose\statevec{q}/m \ne 0$ f\"ur $\statevec{q}\ne\zero$). Nur auf der Bindungsfl\"ache gilt $\statevec{q}\transpose\statevec{q}=\ell^2$. Das System \eqref{eq:I_8_pend_q}, \eqref{eq:I_8_pend_v}, \eqref{eq:I_8_pend_acc_constraint} besitzt damit Index~$1$.
   \item \textbf{3.~Ableitung:} Erst eine dritte Differentiation nach $t$ liefert $\tdot{\lambda}$ explizit. Folglich hat das urspr\"ungliche kartesische Pendel~\eqref{eq:I_8_pendulum} den \textbf{Differentiationsindex~$3$}.
 \end{enumerate}
 

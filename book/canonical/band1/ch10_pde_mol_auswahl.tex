@@ -372,10 +372,10 @@ Bei vier geschlossenen Finite-Volumen-Zellen mit inneren Grenzfl\"ussen $F_{3/2}
   \item \textbf{Strukturpr\"ufung:}
   \begin{enumerate}
     \item Gibt es r\"aumliche Ableitungen? Falls ja: w\"ahle MOL (FD/FV/FEM) gem\"a{\ss} Geometrie und Erhaltungsform (bzw.\ LBM bei komplexer Str\"omung) und pr\"ufe Randtyp (Dirichlet/Neumann/Robin/Einlass).
-    \item Treten algebraische Bindungen auf? Bestimme den Differentiationsindex $\nu$: Bei $\nu = 1$ direkt DAE-Solver (\texttt{IDA}/\texttt{Radau}), bei $\nu \ge 2$ Indexreduktion oder symplektische Projektion (\texttt{RATTLE}).
+    \item Treten algebraische Bindungen auf? Bestimme den Differentiationsindex $\nu$: Bei $\nu = 1$ direkt DAE-Solver (\texttt{IDA}/\texttt{Radau}), bei $\nu \ge 2$ Indexreduktion pr\"ufen. F\"ur regul\"are holonome mechanische Systeme kommt auch \texttt{RATTLE} in Frage.
     \item Treten Schaltereignisse oder St\"o{\ss}e auf? Definiere Modi, gerichtete W\"achter und Reset-Regeln inklusive Zeno-Abbruchkriterium.
   \end{enumerate}
-  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Sch\"atze $\hstep_{\mathrm{Beob}}\cdot \abs{\lambda_{\max}}$ (bei MOL-Diffusion $\sim 4\alpha\hstep/\dx^2$). Falls $\gg 1$: w\"ahle L-stabiles implizites Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}, \texttt{BDF}); sonst explizites eingebettetes Paar (\texttt{DP5(4)}, \texttt{BS3(2)}).
+  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Sch\"atze $\hstep_{\mathrm{Beob}}\cdot \abs{\lambda_{\max}}$ (bei MOL-Diffusion $\sim 4\alpha\hstep/\dx^2$). Falls $\gg 1$: w\"ahle L-stabiles implizites Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}) oder \texttt{BDF} nach Stabilit\"atsgebiet der Ordnung (\kapref{ch:I_7}: A-stabil mit steifer D\"ampfung f\"ur Ordnung~1--2, $A(\alpha)$-stabil f\"ur Ordnung~3--6), sonst explizites eingebettetes Paar (\texttt{DP5(4)}, \texttt{BS3(2)}).
   \item \textbf{Verifikation:} Trenne bei PDEs Raumfehler ($\dx$-Studie bei kleinem $\hstep$) und Zeitfehler ($\hstep$-Studie bei festem Gitter) und pr\"ufe Erhaltungsgr\"o{\ss}en (Masse, Energie, TVD).
 \end{enumerate}
 \end{algorithmus}
@@ -475,7 +475,7 @@ Drei benachbarte Knoten eines eindimensionalen Metallstabs weisen die Temperatur
 \needspace{7\baselineskip}
 \begin{aufgabe}[\"Ubung]{Exakte Gitterverschiebung und CFL-Bedingung}
 \label{ex:I_10_2}
-Ein Entwickler kopiert vor jedem Zeitschritt auf einem periodischen eindimensionalen Gitter mit Abstand $\dx$ einfach den Zellwert $U_j^n$ unver\"andert in die Nachbarzelle $U_{j+1}^{n+1} \leftarrow U_j^n$. F\"ur welche Transportrichtung (Vorzeichen von $a$), welche Geschwindigkeit $a$ und welche Courant-Zahl $\CFL$ ist dies eine \emph{exakte} L\"osung der linearen Advektionsgleichung $u_t + a u_x = 0$?
+Ein Entwickler kopiert vor jedem Zeitschritt auf einem periodischen eindimensionalen Gitter mit $N$ Knoten und Abstand $\dx$ einfach den Zellwert $U_j^n$ unver\"andert in die Nachbarzelle $U_{j+1}^{n+1} \leftarrow U_j^n$. F\"ur welche Transportrichtung (Vorzeichen von $a$), welche Geschwindigkeit $a$ und welche Courant-Zahl $\CFL$ stimmt dies f\"ur beliebige Profile mit der exakten Abtastung der linearen Advektion $u_t + a u_x = 0$ \"uberein? Bestimmen Sie die ganzzahligen Verschiebungen modulo $N$ und den Fall ohne Umlauf.
 \loesungsverweis{sol:I_10_2}
 \end{aufgabe}
 

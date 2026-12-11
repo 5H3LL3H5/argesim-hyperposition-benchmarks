@@ -148,10 +148,10 @@ Ein eingebettetes Runge-Kutta-Paar mit $c_s = 1$ erf\"ullt die \emph{FSAL-Eigens
   \statevec{k}_s = \statevec{f}\!\left(t_n + \hstep,\; \statevec{y}_n + \hstep \sum_{j=1}^{s-1} b_j \statevec{k}_j\right)
   = \statevec{f}(t_{n+1}, \statevec{y}_{n+1}).
 \]
-Wird der Schritt akzeptiert, ist $\statevec{k}_s$ identisch mit der ersten Stufe $\statevec{k}_1$ des n\"achsten Schritts.
+Wird der Schritt akzeptiert und am selben Endzeitpunkt mit unver\"andertem Zustand und Vektorfeld fortgesetzt, ist $\statevec{k}_s$ identisch mit der ersten Stufe $\statevec{k}_1$ des n\"achsten Schritts.
 \end{definitionbox}
 
-Beachten wir einen subtilen Punkt bei \defref{def:I_6_fsal}: Solange ein Schrittvorschlag \emph{abgelehnt} wird, bleiben $(t_n, \statevec{y}_n)$ unver\"andert --- damit darf die alte Anfangssteigung $\statevec{k}_1$ am unver\"anderten Startpunkt ebenfalls beibehalten werden! Erst bei einem Modus- oder Parameterwechsel (\kapref{ch:I_9}) verliert der zwischengespeicherte Wert $\statevec{k}_s$ seine G\"ultigkeit und muss neu aus dem aktuellen Vektorfeld ausgewertet werden.
+Beachten wir einen subtilen Punkt bei \defref{def:I_6_fsal}: Solange ein Schrittvorschlag \emph{abgelehnt} wird, bleiben $(t_n, \statevec{y}_n)$ unver\"andert --- damit darf die alte Anfangssteigung $\statevec{k}_1$ am unver\"anderten Startpunkt ebenfalls beibehalten werden! Nach einem Zustandsreset oder Wechsel des Vektorfelds (z.\,B.\ durch Modus- oder Parameterwechsel, \kapref{ch:I_9}) ist die Anfangssteigung neu auszuwerten. Bei $\dot y=-2y$ \"andert allein der Reset $y^-=1\to y^+=3$ die Steigung von $-2$ auf $-6$.
 
 \subsection{Das Paar BS3(2) nach Bogacki und Shampine}
 
