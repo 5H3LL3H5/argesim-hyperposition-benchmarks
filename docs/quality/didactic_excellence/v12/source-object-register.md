@@ -35,11 +35,14 @@ and excluding the following newline. These entries require no standalone PDF.
 
 - **Source and scope.** The [intake](../figure_audit/atlas_v12_intake.json)
   records 20 schematic, author-drawn cards with 19 bibliography keys and
-  one local-code source. Nine cards have an explicit primary-source locator,
-  including the local-code locator. `NO_TRANSFER` for SB22-31 and their ST
-  aliases means no archived artwork was inserted, not a page-by-page source
-  match. The previous independent delta covered the six corrected cards on
-  its own pin, not every card's semantic or provenance acceptance now.
+  one local-code source. Twelve cards have an explicit source locator.
+  FNOGNO binds the upstream and local forward paths, RNO binds the
+  angle-weighted Radon block, and FMNO binds the wavenumber-space transform
+  and per-mode weights. The intake still has only bibliography keys for
+  TFNO, SFNO, UNO, GINO, LocalNO, Modal, LNO and WNO.
+  `NO_TRANSFER` for SB22-31 and their ST aliases records that no archived
+  artwork was inserted. The previous independent delta covered six cards
+  on its own pin.
 - **Rights.** The intake records original artwork and no third-party image
   or private source bytes in those cards. This is the author provenance
   statement, not an independent rights clearance. Permissions for any
@@ -47,6 +50,13 @@ and excluding the following newline. These entries require no standalone PDF.
   FeatFlow2 license below does not extend to those archives.
 - **Embedding and print.** TeX references and registered IDs are source
   evidence. Actual PDF embedding, readability and greyscale remain NOT VERIFIED.
+
+## III.12 decision map
+
+The current [TeX map](../../../../book/canonical/band3/method_selection_map_v12.tex)
+uses the two finite M4 runtime thresholds and the measured C13 actuator
+limits. The W05 source locator is the inline figure with label
+`fig:III_12`. The registered M6 PDF and SVG document the earlier map.
 
 ## Quantitative and external objects
 

@@ -74,7 +74,7 @@ mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke: $\vorticity_{\text{Wand}}
 
 Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
 
-Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost m\"oglicherweise auch durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$). Hinzu kommen die unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel (inklusive Halb-Zellen- vs.\ Knotenrandlage) sowie Einfl\"usse der \mbox{Wandviskosit\"at}.
+Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$. M\"ogliche Beitr\"age sind Kompressibilit\"at, Eckbehandlung und Wandlage. Die beiden Vergleichsl\"aufe isolieren diese Beitr\"age nicht.
 Der Feldvergleich ver\"andert zugleich r\"aumlichen Operator, Randlage und Eckbehandlung. Welche Anteile auf Kompressibilit\"at, Wandmodell oder Diskretisierung zur\"uckgehen, l\"asst sich nur mit getrennten Variationen bei sonst gleicher Geometrie bestimmen.
 
 \subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und Laufzeitkorrektur}
@@ -95,9 +95,9 @@ Erg\"anzend zeigen $14$~Operatorvarianten f\"ur $\Rey = 100$ bis zu $421^2$-Gitt
 Im Anlauf der Kavit\"at aus Ruhezustand $\statevec{u}(0) = \statevec{0}$ bei konstanter Deckelgeschwindigkeit $U_0 = 0{,}1$ muss das feine $257^2$-Gitter zun\"achst die d\"unne Scherschicht am Deckel aufl\"osen; zu sp\"ateren Zeiten erreicht dagegen ein viel g\"unstigeres $65^2$-D2Q9-Grobgitter (mit $87\,500$ Grobticks bis zum identischen Horizont $t^\ast = 136{,}71875$) zusammen mit einer eingefrorenen 24-Moden-POD-Hankel-Korrektur
 \begin{samepage}
 \[
-  \statevec{u}_{\mathrm{Hankel}}(n) = \bar{\statevec{u}}_{\mathrm{fein}} + \mathcal{I}_{65 \to 257}\!\bigl(\statevec{u}_{65}(n_{65})\bigr) + \mat{\Phi}_{24}\,\hat{\podcoord}_{\mathrm{Hankel}}(n),
+  \statevec{u}_{\mathrm{Hankel}}(n) = \mathcal{I}_{65 \to 257}\!\bigl(\statevec{u}_{65}(n_{65})\bigr) + \mat{\Phi}_{24}\,\hat{\podcoord}_{\mathrm{Hankel}}(n),
 \]
-wobei $\mathcal{I}_{65\to 257}$ auf das $257^2$-Gitter interpoliert und $\hat{\podcoord}_{\mathrm{Hankel}}$ ein aus Zeitverz\"ogerungs-\allowbreak (Hankel-)Snapshots gesch\"atztes $24$-Moden-Residuum liefert (ohne sp\"atere Feingittermessungen!), das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).
+wobei $\mathcal{I}_{65\to 257}$ auf das $257^2$-Gitter interpoliert und $\hat{\podcoord}_{\mathrm{Hankel}}$ ein aus Zeitverz\"ogerungs-\allowbreak (Hankel-)Snapshots gesch\"atztes $24$-Moden-Residuum liefert (ohne sp\"atere Feingittermessungen, siehe \texttt{Frozen.predict} in \path{labs/kavitaet_verlauf/experiments/src/fields.py}), das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).
 \end{samepage}
 
 Schaltet man jedoch bei $k = 32\,768$ abrupt von $\statevec{u}_{\text{fein}}$ auf $\statevec{u}_{\text{Hankel}}$ um, entsteht im ersten Vier-Tick-Intervall bei $\Rey = 975$ ein abrupter Vier-Tick-Zuwachs $\norm{\Delta_4\statevec{u}_{\text{hart}}}_\infty = 0{,}00739792\,U_0$ bzw.\ ein Vier-Tick-Zuwachsfehler $\norm{\Delta_4\statevec{u}_{\text{hart}} - \Delta_4\statevec{u}_{\text{ref}}}_\infty = 0{,}00739746\,U_0$ gegen\"uber der Referenz\"anderung $0{,}00008282\,U_0$ (Faktor~$\approx 89$). Die kubische Hermite-\"Uberblendung zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$ ($t^\ast = 12{,}8$ bis $25{,}6$) mischt beide L\"osungsfelder glatt nach
@@ -184,7 +184,7 @@ Auf dem $255 \times 255$-Innenraum betr\"agt der gemessene Unterschied zwischen 
 \[
   \frac{\delta_{\text{Modell}}}{\delta_{\text{Zeit}}} = \frac{15{,}77}{0{,}000391} \approx 40\,332.
 \]
-Eine Versch\"arfung des Zeitquants $\dq$ um den Faktor $10$ \"andert im dargestellten Fehlerbudget daher praktisch nichts am Modellabstand von $15{,}77\,\%$ --- allein Gitterverfeinerung, Eckensingularit\"at und Kompressibilit\"at bestimmen diese L\"ucke.
+Der gro{\ss}e Abstand vergleicht zwei diskrete Modelle, der kleine zwei Zeitintegratoren derselben Wirbel-Stromfunktions-Diskretisierung. Um einen Anteil des Modellabstands etwa der Wandlage zuzuordnen, m\"usste man sie bei sonst gleichen Bedingungen variieren (vgl.~\abbref{fig:III_05_stream_v11}).
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -342,7 +342,7 @@ Ein strenges Endbild-Kriterium t\"auscht h\"aufig vollst\"andige Verlaufs\-treue
 
 \begin{fehlerquelle}[Vier kritische Stolpersteine bei Str\"omungsvergleichen (CP2)]
 \begin{enumerate}
-  \item \textbf{Verwechslung von Modell- und Integrationsfehler}: Wer $15{,}77\,\%$ Differenz zwischen LBM und Vorticity-MoL dem Zeitschrittverfahren anlastet, \"ubersieht die zugrundeliegende Gleichungsdifferenz ($\Ma = 0{,}173$, Eckensingularit\"at, Randschema) und die Abweichung von $13{,}12\,\%$ gegen die kontinuierliche Hilfs-ODE \glref{eq:III_5_lbm_aux_ode}.
+  \item \textbf{Verwechslung von Modell- und Integrationsfehler}: Die $15{,}77\,\%$ vergleichen LBM und Wirbel-Stromfunktions-MoL. Ein Zeitintegrationsvergleich h\"alt das diskrete Raummodell fest.
   \item \textbf{Abrupte Grob-Fein-\"Ubergabe ohne Blending}: Schaltet man bei $k = 32\,768$ hart vom $257^2$-Feingitter auf das $65^2$-Hankel-Feld um, entsteht (im $\Rey = 975$-Lauf) ein 4-Tick-Zuwachsfehler von $0{,}00739746\,U_0$ (89-fache Referenz\"anderung).
   \item \textbf{Ungepr\"ufte Massenerhaltung am Gleichgewichtsrand}: Auf groben Gittern ($65^2$) verliert der reine Gleichgewichtsrand \"uber $9\,\%$ der Startmasse; f\"ur geschlossene Gebiete empfiehlt sich \emph{Bounce-Back}.
   \item \textbf{Ecken-Randknoten und Endfeld-Scheinerfolg}: Selbst bei $442/442$ bestandenen Innenpunkten bleibt direkt neben der Deckelecke bei $(256, 252)$ eine lokale Grenzabweichung von $0{,}01358\,U_0$; au{\ss}erdem verdecken $8/14$ bestandene Endfelder beim Zeittransfer das $0/14$-Versagen \"uber alle $315$ Zeitpunkte.
@@ -908,7 +908,7 @@ Der Benchmark~CP2 demonstriert exemplarisch, wie Gitter-Boltzmann-Automaten, ada
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
-  \item Warum betr\"agt der Unterschied zwischen D2Q9-LBM und Vorticity-MoL auf demselben $257^2$-Gitter $15{,}77\,\%$, obwohl Gruppen-QSS4 und \texttt{dop853} bis auf $0{,}000391\,\%$ \"ubereinstimmen?
+  \item Welche beiden diskreten Modelle werden auf dem gemeinsamen $255^2$-Innenfeld beim Abstand von $15{,}77\,\%$ verglichen? Was wird bei der Abweichung von $0{,}000391\,\%$ konstant gehalten?
   \item Was belegt die Abweichung von $13{,}12\,\%$ zwischen einem D2Q9-Schritt $G(\statevec{f})$ und der eng integrierten Hilfs-ODE $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$?
   \item Warum bestehen im Zeittransfer-Vergleich zwar $8/14$ Varianten im Endfeld, aber $0/14$ \"uber alle $315$ Zeitpunkte?
   \item Weshalb w\"ahlt man f\"ur die Grob-Fein-\"Uberblendung \glref{eq:III_5_hermite_blend} gerade $w'(0) = w'(1) = 0$?

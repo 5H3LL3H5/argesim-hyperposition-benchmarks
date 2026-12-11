@@ -9,7 +9,7 @@
 \noindent\textbf{Erst verstehen.} In einer Montagelinie warten zwei Maschinen auf dieselbe Palette. Wenn beide eine Ressource halten und jeweils auf die andere warten, kann die Produktion stillstehen. Mehr Paletten helfen nicht zwangsl\"aufig. Wir untersuchen die Regeln f\"ur Ereignisse, Ressourcenzuteilung und kontinuierliche Bewegung gemeinsam.
 
 \begin{leitfrage}[Warum kippt eine Fertigungsstra{\ss}e bei einer einzigen zus\"atzlichen Palette, w\"ahrend eine lineare Tankregelung bei $T_{\text{ab}} > 21{,}97\,\text{s}$ entgleist?]
-In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 entscheidet im Lehrbeispiel bei $t = 7$ die Vorrangregel, wer ein gemeinsam angefordertes St\"abchen erh\"alt. Und in einer linearen Einer-Tank-P/ZOH-N\"aherung des geregelten Zweitanksystems~C09 ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) entscheidet ein Abtastintervall unterhalb der Schranke $\ln(3)/0{,}05 \approx 21{,}97\,\text{s}$ \"uber Stabilit\"at oder Oszillation. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
+In der ereignisdiskreten Montagelinie~C02 trennt oft eine einzige Palette (etwa bei $13$, $14$ oder $25$~Paletten) produktiven Durchsatz von vollst\"andiger Blockade (\emph{Deadlock}). Bei den Speisenden Philosophen~C10 entscheidet im Lehrbeispiel bei $t = 7$ die Vorrangregel, wer ein gemeinsam angefordertes St\"abchen erh\"alt. Und im linearen Eintank-Lehrmodell mit P/ZOH-Regelung ($\gamma = 2$, $\alpha = 0{,}05\,\text{s}^{-1}$) entscheidet ein Abtastintervall unterhalb der Schranke $\ln(3)/0{,}05 \approx 21{,}97\,\text{s}$ \"uber Stabilit\"at oder Oszillation. Welche formalen Mechanismen beherrschen diese diskret-hybriden Empfindlichkeiten?
 \end{leitfrage}
 
 Dieses Kapitel behandelt die zehn ereignisdiskreten, logistischen, agentenbasierten und geregelt-hybriden ARGESIM-Benchmarks C02, C04, C06, C08, C09, C10, C14, C16, C20 und~C22. Zur Beschreibung der Modelle dienen kausale Ereignisordnung in Superdense-Zeit \cite{zeigler2000theory}, endliche Ressourcengraphen, stochastische Replikationsgesetze und hybride Abtastregelung \cite{astrom2021feedback}.
@@ -57,13 +57,13 @@ Das hybride Referenzsystem~C09 koppelt zwei zylindrische Tanks mit Querschnittsf
 \begin{equation}
   \begin{aligned}
     A_t \dot{H}_1 &= q_{\text{zu}}(u) - k_{12} \operatorname{sign}(H_1 - H_2) \sqrt{\abs{H_1 - H_2}}, \\
-    A_t \dot{H}_2 &= k_{12} \operatorname{sign}(H_1 - H_2) \sqrt{\abs{H_1 - H_2}} - k_a \sqrt{H_2},
+    A_t \dot{H}_2 &= k_{12} \operatorname{sign}(H_1 - H_2) \sqrt{\abs{H_1 - H_2}} - k_a(H_2) \sqrt{\max(0,H_2)},
   \end{aligned}
   \label{eq:III_3_c09_tanks}
 \end{equation}
-mit Kopplungskoeffizient $k_{12}$, Ausflusskoeffizient $k_a$ und Pumpenspannung $u$ (Anfahrvorgang $t \in [0;\, 16]\,\text{s}$ bei $u = 0{,}138333\,\text{V}$). Ein zeitdiskreter Fuzzy-Regler tastet die H\"ohendifferenz zum Sollwert im Intervall $T_{\text{ab}}$ ab und h\"alt $u(t)$ st\"uckweise konstant (Zero-Order-Hold).
+mit Kopplungskoeffizient $k_{12}$ und Pumpenspannung $u$. Der Ausflusskoeffizient $k_a(H_2)$ ist $1{,}2\,k_a^{(0)}$ unterhalb von $H_2=0{,}16\,\text{m}$ und sonst $k_a^{(0)}$, siehe \texttt{c09\_plant\_rhs} in \path{argesim_benchmarks/models/c09_fuzzy_tanks.py}. F\"ur den Anfahrversuch gilt konstante Pumpenspannung $u = 0{,}138333\,\text{V}$ auf $[0;\,16]\,\text{s}$. Ein zeitdiskreter Fuzzy-Regler tastet die H\"ohendifferenz zum Sollwert im Intervall $T_{\text{ab}}$ ab und h\"alt $u(t)$ st\"uckweise konstant (Zero-Order-Hold).
 
-\begin{satzbox}[Abtaststabilit\"at der linearen N\"aherung von C09]
+\begin{satzbox}[Abtaststabilit\"at im linearen Eintank-Lehrmodell]
 \label{satz:III_3_c09_sampling}
 Linearisiert man die Einer-Tank-Bilanz $A_t \dot{H} = u - c\sqrt{H}$ um einen station\"aren Arbeitspunkt $H_0 > 0$, so erf\"ullt die Abweichung $\delta H = H - H_0$ unter einer st\"uckweise konstanten Zero-Order-Hold-P-Regelung $\delta u_k = -K\,\delta H_k$ auf dem Abtastintervall $[t_k, t_k + T_{\text{ab}})$ die lineare ODE $\delta\dot{H} = -\alpha\,\delta H - (K/A_t)\delta H_k$ mit Abklingrate $\alpha = c / (2 A_t \sqrt{H_0}) > 0$. Exakte Integration \"uber ein Abtastintervall $T_{\text{ab}}$ ergibt mit dem dimensionslosen Verst\"arkungsverh\"altnis $\gamma = K / (A_t \alpha)$ die diskrete Abbildung
 \begin{equation}
@@ -147,7 +147,7 @@ Erg\"anzend verkn\"upft der Benchmark-Katalog in \kapref{ch:III_1} auch die ZOH-
 \section{Handrechnungen und Rechenbeispiele}
 \label{sec:III_3_beispiele}
 
-\begin{rechenbeispiel}[Linearisierung und Abtastgrenze in der Ein-Tank-N\"aherung von C09]
+\begin{rechenbeispiel}[Linearisierung und Abtastgrenze im Eintank-Lehrmodell]
 \label{bsp:III_3_c09}
 Ein einzelner Tank habe Querschnittsfl\"ache $A_t = 0{,}0154\,\text{m}^2$, Ausflusskonstante $c = 4{,}62 \cdot 10^{-4}\,\text{m}^{5/2}/\text{s}$ und arbeite im Arbeitspunkt $H_0 = 0{,}09\,\text{m}$ ($\sqrt{H_0} = 0{,}30\,\text{m}^{1/2}$).
 \begin{enumerate}
@@ -246,7 +246,7 @@ Die deterministischen \texttt{HyperTime}-L\"aufe f\"ur C02, C08, C20 und C22 sow
 Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der ereignisdiskreten und hybriden Studien zusammen:
 \begin{itemize}
   \item \textbf{C02 (oben links)}: Der Palettensweep von $10$ bis $36$ zeigt zun\"achst steigende produktive Auslastung, bis oberhalb der S\"attigungsschwelle Blockaden auftreten; an den \"Uberg\"angen $13$, $14$ und $25$ entscheiden feine \texttt{HyperTime}-Reihen\-folgen \"uber Durchsatz vs.~Deadlock.
-  \item \textbf{C09 (oben rechts)}: Der Fuzzy-Regler f\"uhrt den F\"ullstand $h_2$ zuverl\"assig auf den Sollwert; in der 57-Konfigurationen-Suite bestehen 46/57~L\"oser das Genauigkeitsziel. Im Kurzzeittest $[0;\, 16]\,\text{s}$ ($u = 0{,}138333\,\text{V}$) betr\"agt der Unterschied zwischen explizitem Euler und \texttt{dop853} maximal $+0{,}0834 / -0{,}0674\,\text{mm}$, w\"ahrend eine vergr\"oberte Langzeitregelung im Fenster $54\,000$--$56\,000\,\text{s}$ eine Driftl\"ucke von $53{,}585\,\text{cm}$ gegen $41{,}916\,\text{cm}$ offenlegt.
+  \item \textbf{C09 (oben rechts)}: Der Fuzzy-Regler steuert den F\"ullstand $h_2$; in der 57-Konfigurationen-Suite bestehen 46/57~L\"oser das Genauigkeitsziel. Im Kurzzeittest $[0;\, 16]\,\text{s}$ ($u = 0{,}138333\,\text{V}$) betr\"agt der Unterschied zwischen explizitem Euler und \texttt{dop853} maximal $+0{,}0834 / -0{,}0674\,\text{mm}$. Im Fenster $54\,000$--$56\,000\,\text{s}$ betr\"agt der P-FC-Median bei registriertem $1\,\text{s}$-Reglertakt $53{,}585\,\text{cm}$, gegen\"uber $41{,}916\,\text{cm}$ aus der Vergleichsfigur~9 (\path{docs/C09_FIGURE_CHECKS.md}).
   \item \textbf{C10 (unten links)}: Durchschnittliche Denk-, Warte- und Esszeiten der f\"unf Philosophen $P_0 \dots P_4$ im dargestellten C10-Lauf mit Blockadezeit $t_{\text{DL}}$.
   \item \textbf{C21-Faltpunkt als hybride Kontrastfolie (unten rechts)}: Zum Vergleich mit rein ereignisgesteuerten Umschaltschwellen dokumentiert das vierte Teilbild die nichtlineare DAE-Faltpunkttrajektorie der Shockley-Diode aus \kapref{ch:III_2} ($b_{\text{turn}} = 0{,}280158\,\text{V}$, $z_\ast = 0{,}306158\,\text{V}$), wo ein unzureichender Newton-Pr\"adiktor zu unphysikalischen Zweigspr\"ungen f\"uhrt.
 \end{itemize}
@@ -266,7 +266,7 @@ Die vier Teilbilder von \abbref{fig:III_03} fassen die quantitativen Befunde der
     C04 & Ressourcensystem & 6~Protokolle, Zyklusfreiheit & Deadlock-Wartegraph \\
     C06 & Stoch.~DES & 21~Kennzahlen, 100~Replikationen & Konfidenzbandbreite / Triage \\
     C08 & Superdense DES & \emph{eastmax}/\emph{westmax}, 5~Pl\"ane & \texttt{HyperTime}-Reihenfolge \\
-    C09 & Hybrid (ODE + Fuzzy) & 46/57 pass; Euler-Delta $<0{,}084\,\text{mm}$ & $T_{\text{ab}} < 21{,}97\,\text{s}$; Langzeitdrift \\
+    C09 & Hybrid (ODE + Fuzzy) & 46/57 pass; Euler-Delta $<0{,}084\,\text{mm}$ & Langzeitabweichung bei $1\,\text{s}$ Reglertakt \\
     C10 & Konflikte & Konfliktspur, $t_{\text{DL}}$ & Linksgriff bei Konkurrenz um freien Stab \\
     C14 & Lieferkette & $4 \times 4 \times 12$-Netzwerk, Tag 27/30 & Transit-Bestands-Erhaltung \\
     C16 & Agentenbasiert & 3\,000 G\"aste, 30 Rest., 50~Reps & R\"auml.~Dichte $\sum d^{-k}$ \\

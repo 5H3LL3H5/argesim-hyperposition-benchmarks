@@ -305,7 +305,7 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
 
 
 \begin{merksatz}[FNOGNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Raster $\to$ FFT $\to$ Graphdecoder $\to$ Abfrage.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Raster $\to$ FNO $\to$ Graphdecoder $\to$ Abfrage. Lokal erzeugt ein Graphencoder das Raster f\"ur \texttt{FNO2d}.\par\smallskip
 \textbf{Wann hilfreich?} Druck an unregelm\"a{\ss}igen Sonden aus einem bekannten Rasterfeld.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Freie Abfrage ist keine zus\"atzliche Beobachtung. Der lokale Prototyp besitzt auch einen Punktwolken-Encoder (siehe unten); die Raster-zu-Punkt-Variante ist ein eigener Vergleich. Testen Sie verdeckte Abfragepunkte gegen Interpolation.\par
 \textbf{Nachweisstand:} Literaturbezug und lokale Variante. \cite{li2020gno}
@@ -315,11 +315,11 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
   \begin{minipage}{\linewidth}
     \centering
     \resizebox{0.96\linewidth}{!}{\csname argeatlasfnogno\endcsname}
-    \captionof{figure}{FNOGNO. Eigenes Lehrschema \cite{li2020gno}.}
+    \captionof{figure}{FNOGNO. Oben Raster-zu-Punkt-Pfad aus dem \href{https://neuraloperator.github.io/dev/_modules/neuralop/models/fnogno.html\#FNOGNO.forward}{Upstream-Code}, unten lokaler Punkt-zu-Punkt-Pfad mit Graphkern nach \cite{li2020gno}.}
     \label{fig:III_08_atlas_fnogno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Beim Raster-zu-Abfrage-Schema liegen $N$ Rasterpunkte und $Q$ Abfragen getrennt vor. Eine Lehrform des Decoders ist $z(q)=\sum_{j\in\mathcal N(q)}w(q,p_j)v(p_j)$. Das Rechnen auf gefundenen Nachbarschaften kostet bei skalarer Mischung proportional zur Zahl der Kanten; die Nachbarschaftssuche ist gesondert zu z\"ahlen. Der lokale Punkt-Encoder ist ein zus\"atzlicher Schritt.
+\noindent\textbf{Modellkern und Aufwand.} Beim Raster-zu-Abfrage-Schema liegen $N$ Rasterpunkte und $Q$ Abfragen getrennt vor. Eine Lehrform des Decoders ist $z(q)=\sum_{j\in\mathcal N(q)}w(q,p_j)v(p_j)$. Das Rechnen auf gefundenen Nachbarschaften kostet bei skalarer Mischung proportional zur Zahl der Kanten; die Nachbarschaftssuche ist gesondert zu z\"ahlen. Der lokale Punkt-Encoder ist ein zus\"atzlicher Schritt vor \texttt{FNO2d}, siehe \texttt{FNOGNO.forward} in \path{argesim_benchmarks/solvers/sciml/operators.py}.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Der obere Pfad startet auf dem Raster. Der lokale Prototyp unten enkodiert zus\"atzlich unregelmaessige Eingaben. Ein Decoder mit zwei normierten Gewichten 1/4 und 3/4 gibt aus den Werten 2 und 6 den Wert 5 aus.
 
@@ -556,7 +556,7 @@ $K(x-y)-K(x+y)$; f\"ur gerades $K$ verschwindet er bei $x=0$.
 
 
 \begin{merksatz}[RNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Linienintegrale $\to$ Sinogramm $\to$ Rekonstruktion.\par\smallskip
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Radon-Projektion $\to$ Sinogramm $\to$ gelernte Winkelgewichtung mit Sinogramm-Faltung $\to$ inverse Radon-Transformation.\par\smallskip
 \textbf{Wann hilfreich?} Tomographische Projektionen oder richtungsgebundene Messungen.\par
 \textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Wenige Winkel verlieren Information. Der offizielle DFG-Fall ist keine Tomographieaufgabe; definieren Sie ein separates Sensorproblem und vergleichen Sie mit klassischer Rekonstruktion.\par
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, DFG-Transfer nur Konzept. \cite{lu2025rno}
@@ -570,7 +570,7 @@ $K(x-y)-K(x+y)$; f\"ur gerades $K$ verschwindet er bei $x=0$.
     \label{fig:III_08_atlas_rno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Die Radon-Transformation sammelt Linienintegrale $(\mathcal R f)(\theta,s)$ bei Winkel $\theta$ und Abstand $s$. Bei $A$ Winkeln und $S$ Abst\"anden ist das Sinogramm ein Feld $A\times S$. Direkte Abtastung mit $J$ Werten pro Strahl kostet $O(ASJ)$ vor einer Rekonstruktion; fehlende Winkel bleiben eine Beobachtungsgrenze.
+\noindent\textbf{Modellkern und Aufwand.} Die Radon-Transformation sammelt Linienintegrale $(\mathcal R f)(\theta,s)$ bei Winkel $\theta$ und Abstand $s$. Bei $A$ Winkeln und $S$ Abst\"anden ist das Sinogramm ein Feld $A\times S$. Direkte Abtastung mit $J$ Werten pro Strahl kostet $O(ASJ)$. Im Radon-Block erzeugt das Gewichtsnetz mit Sinogramm-Faltung die Winkelgewichte vor der inversen Radon-Transformation \cite[Abschn.~3.2, Abb.~3--4]{lu2025rno}.
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Eine Linienprojektion eines konstanten Feldes der Staerke c ueber eine Strecke L liefert c L. Wenige Projektionsrichtungen bestimmen das Feld im Allgemeinen nicht eindeutig.
 
@@ -610,9 +610,9 @@ dieselbe Ausgabeaufl\"osung.
 
 
 \begin{merksatz}[FMNO]
-\textcolor{argesea}{\textbf{Signalpfad:}} Feld $\to$ Log-Polar-Merkmale $\to$ Fourier-Mellin-Pfad.\par\smallskip
-\textbf{Wann hilfreich?} Lokale Muster um ein bekanntes Zentrum.\par
-\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kanalw\"ande, Einlauf und Blockage brechen Rotations- und Skalensymmetrien. Variieren Sie Zentrum und Geometrie und vergleichen Sie kartesische Merkmale mit Log-Polar-Merkmalen.\par
+\textcolor{argesea}{\textbf{Signalpfad:}} Feld-FFT $\to$ Log-Polarkoordinaten im Wellenzahlraum $\to$ Fourier-Mellin-Moden $\to$ gelernte Gewichtung $\to$ Decoder.\par\smallskip
+\textbf{Wann hilfreich?} Skalierungs- und Rotationsbeziehungen im Feldspektrum.\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kanalw\"ande, Einlauf und Blockage brechen Rotations- und Skalensymmetrien. Variieren Sie die Skalierung und Geometrie, und messen Sie den Rekonstruktionsfehler nach der spektralen Interpolation.\par
 \textbf{Nachweisstand:} Literaturbezug und Vorstudie, Transferkonzept. \cite{alvez2026fmno}
 \end{merksatz}
 
@@ -624,9 +624,9 @@ dieselbe Ausgabeaufl\"osung.
     \label{fig:III_08_atlas_fmno}
   \end{minipage}
 \end{center}
-\noindent\textbf{Modellkern und Aufwand.} Die Abbildung $r=e^\rho$ wandelt eine Skalierung bei festem Zentrum in eine Verschiebung von $\rho$ um. Ein log-polares Feld mit $H_\rho\times W_\theta$ Abtastungen erlaubt Fourier-Merkmale auf diesen Koordinaten. Die Interpolation in das neue Raster ist zus\"atzlicher Aufwand; das Zentrum $r=0$ verlangt eine gesonderte Behandlung.
+\noindent\textbf{Modellkern und Aufwand.} Nach der Feld-FFT werden die Wellenzahlen auf $(\log\abs{k},\arg k)$ interpoliert. Die Fourier-Transformation in diesen Koordinaten liefert die Fourier-Mellin-Moden, die je ein gelerntes Gewicht erhalten. Der Decoder f\"uhrt zur\"uck auf kartesische Wellenzahlen und in den Ortsraum. Interpolation und R\"ucktransformation kosten zus\"atzliche Rechenzeit \cite[Abschn.~III.4, Gl.~(34)--(39)]{alvez2026fmno}.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Eine Skalierung r zu 2r verschiebt log(r) um log(2). Die Aussage setzt dasselbe Zentrum und einen positiven Radius voraus. Kanalwaende und Einlauf k\"onnen diese Symmetrie brechen.
+\noindent\textbf{Gegencheck zum Signalpfad.} Die Abbildung $k\mapsto 2k$ verschiebt $\log\abs{k}$ um $\log 2$ und l\"asst den Winkel gleich. Die Logarithmuskoordinate setzt $k\ne0$ voraus.
 
 
 \begin{merksatz}[PINO]
@@ -927,7 +927,7 @@ Um Fehlinterpretationen bei Literaturvergleichen und Algorithmus-Rekonstruktione
     \toprule
     \textbf{Familie} & \textbf{Approximation \& Transfer} & \textbf{Training \& Kosten} & \textbf{Rollout \& OOD} & \textbf{Physiktreue \& Hauptgrenze} \\
     \midrule
-    \texttt{FNO} & Glatte Felder; rel.\ $L_2$ $0{,}205/0{,}211$ & $4{,}36\,\unit{s}$; Batch-Zeit \"uber DST-Strang & $19{,}67\times$ Blowup; OOD $2{,}27$ & Periodisch; Aliasing- und Randabbruch \\
+    \texttt{FNO} & Glatte Felder; rel.\ $L_2$ $0{,}205/0{,}211$ & $4{,}36\,\unit{s}$; Batch-Zeit \"uber DST-Strang & 1D-Rollout: $19{,}67\times$ Blowup; OOD $2{,}27$ & Periodisch; Aliasing- und Randabbruch \\
     \texttt{TFNO} & $90\,\%$ weniger Gewichte; stabil $25^2$ & Langsamer ($6{,}37\,\unit{s}$) trotz Kompression & OOD $2{,}50$; \"ahnlich FNO & Keine Laufzeiterleichterung durch Entfaltung \\
     \texttt{SFNO} & Kugel- und Breitengeometrie; stabil $25^2$ & $5{,}26\,\unit{s}$, $0{,}417\,\unit{ms}$ & OOD $2{,}54$; hohe Varianz & Prototyp nicht rotations\"aquivariant \\
     \texttt{UNO} & Stark bei Mehrfachskalen; $18\,\%$ ($25^2$) & $4{,}74\,\unit{s}$, $0{,}485\,\unit{ms}$ & OOD $2{,}06$; Grob-Skala & Bilineare Unterabtastung ohne Anti-Alias \\
@@ -991,7 +991,7 @@ mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda
 \label{sec:III_8_geometrie}
 % =============================================================================
 
-\abbref{fig:III_08} macht die Hierarchie der Induktionsannahmen sichtbar: In Teilbild~A erreichen reine Black-Box-Operatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{UNO2d}, \texttt{UQNO2d}, \texttt{LocalNO2d}, \texttt{CoDANO2d}) auf $75$ Trainingsfeldern (vierfach disjunkter Split $75/19/19/23$ mit von der Modellwahl streng getrennter Konformkalibrierung) nach 35~Epochen mittlere relative $L_2$-Testfehler zwischen $17{,}0\,\%$ und $22{,}6\,\%$ (\texttt{UQNO2d}: $0{,}2316$ bzw.\ $0{,}2207$ je Seed). Beim Aufl\"osungstransfer auf $25\times 25$ bleiben die spektralen Architekturen im selben Fehlerband --- ein Befund f\"ur die zwei untersuchten Stichproben auf $13\times 13$ und $25\times 25$ (kein allgemeiner Beleg universeller Gitterinvarianz, wie die Parseval-Abbruchgrenze \glref{eq:III_8_error_split} sowie der Anstieg von \texttt{LocalNO2d} von $0{,}1887$ auf $0{,}2339$ bei zugleich gewechseltem Testsatz illustrieren). \texttt{ModalPhysicsOperator} mit lediglich drei physikalischen Parametern erreicht bereits $3{,}19$--$3{,}20\,\%$ (Mittel $3{,}20\,\%$), w\"ahrend \texttt{HybridCorrectedSolver} den Fehler auf $0{,}41$--$0{,}80\,\%$ (Mittel $0{,}61\,\%$) unter das reine Strang-Splitting ($1{,}28\,\%$) dr\"uckt.
+\abbref{fig:III_08} vergleicht sieben gelernte Gitteroperatoren (\texttt{FNO2d}, \texttt{TFNO2d}, \texttt{SFNO2d}, \texttt{UNO2d}, \texttt{UQNO2d}, \texttt{LocalNO2d}, \texttt{CoDANO2d}) nach 35~Epochen auf $75$ Trainingsfeldern. Ihre mittleren relativen $L_2$-Fehler reichen auf $13^2$ von $16{,}963\,\%$ bis $22{,}611\,\%$ (23 Testfelder), auf $25^2$ von $18{,}277\,\%$ bis $23{,}874\,\%$ (24 andere Testfelder). Mit der Aufl\"osung \"andert sich also auch die Teststichprobe, siehe \path{argesim_benchmarks/experiments/sciml_operator_study.py}. \texttt{ModalPhysicsOperator} erreicht auf $13^2$ im Mittel $3{,}20\,\%$, \texttt{HybridCorrectedSolver} $0{,}61\,\%$ und Strang-Splitting $1{,}28\,\%$.
 
 Teilbild~B zeigt auf dem $13\times 13$-Gitter f\"ur DST-Strang
 $0{,}165\,\unit{ms}$ Batch-Zeit pro Profil gegen\"uber

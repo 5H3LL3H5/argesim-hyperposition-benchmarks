@@ -10,7 +10,7 @@
 
 \phantomsection\label{sec:III_1_leitfrage}
 \begin{leitfrage}[Warum besteht \texttt{rk45} sieben von acht Benchmarks, scheitert aber am achten?]
-In einer systematischen Vergleichsstudie \"uber 57 fest parametrisierte L\"oser-Konfigurationen und acht ausgew\"ahlte ARGESIM-Benchmarks (456~L\"aufe) erreicht das explizite Runge-Kutta-Verfahren \texttt{rk45} bei sieben von acht Aufgaben das volle Genauigkeitsziel und belegt im Leistungsprofil den ersten Rang. Auf dem achten Problem, dem steifen Hystereseschalter~C05, scheitert dasselbe Verfahren hingegen vollst\"andig -- ebenso wie alle \"ubrigen 56~Konfigurationen dieser Standardauswahl. Erst eine gezielte Steifigkeitsstudie mit impliziten Verfahren wie \texttt{radau}, \texttt{bdf} oder \texttt{esdirk32} l\"ost C05 zuverl\"assig. Wie lassen sich L\"oser-Vergleiche so gestalten, dass sie weder durch g\"unstige Beispielwahl gesch\"ont noch durch unfaire Kostenma{\ss}e verzerrt werden?
+In einer systematischen Vergleichsstudie \"uber 57 fest parametrisierte L\"oser-Konfigurationen und acht ausgew\"ahlte ARGESIM-Benchmarks (456~L\"aufe) erreicht das explizite Runge-Kutta-Verfahren \texttt{rk45} bei sieben von acht Aufgaben das volle Genauigkeitsziel und belegt im Leistungsprofil den ersten Rang. Auf dem achten Problem, dem steifen Hystereseschalter~C05, scheitern alle 57~Konfigurationen der Erweiterungssuite. In der separaten Auswahlsuite bestehen \texttt{bdf} und \texttt{radau} C05. Wie lassen sich L\"oser-Vergleiche so gestalten, dass sie weder durch g\"unstige Beispielwahl gesch\"ont noch durch unfaire Kostenma{\ss}e verzerrt werden?
 \end{leitfrage}
 
 Die Antwort verlangt eine verbindliche Methodik f\"ur numerische und ereignisdiskrete Vergleichsstudien. Ein seri\"oser Benchmark darf kein einzelnes Leistungsma{\ss} verabsolutieren: Laufzeit ohne Genauigkeitszertifikat belohnt unbrauchbare Grobschritt-L\"osungen; Genauigkeit ohne Rechenzeitbudget beg\"unstigt unbezahlbar kleine Schrittweiten; und Mittelwerte \"uber gemischte Problemklassen verschleiern systematische Strukturbr\"uche bei Steifigkeit, Unstetigkeiten oder Erhaltungsgr\"o{\ss}en. Dieses Kapitel verankert die Evidenzstufen, Fehlerbudgets, Dominanzbegriffe, Leistungsprofile und Messplanungsregeln, die allen Vergleichsstudien von Band~III zugrunde liegen.
@@ -197,7 +197,7 @@ Aus vier historisch dokumentierten Messregistern des Lehrwerks entsteht eine kon
 \end{sloppypar}
 
 \begin{merksatz}[Historische mLIQSS-Zeit\"uberschreitungen in den 1\,513 Kampagnendaten]
-In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} insgesamt 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Ursache war keine mathematische Schw\"ache des modifizierten LIQSS-Prinzips, sondern eine Implementierungsengstelle im damaligen Kern: Beim Aufbau modifizierter Zustandspaare wurde bei jedem Ereignis unn\"otig ein vollst\"andiger $\bigO(N^3)$-Abgleich \"uber inaktive Zustandskomponenten ohne Zustands\"anderung ausgef\"uhrt. Nach Behebung dieses Fehlers durch gecachte Zeilenskalierung und Abbruch bei verschwindendem Delta (vgl.~\volref[Kap.~II.8]{II}{ch:II_8}) treten diese Zeit\"uberschreitungen nicht mehr auf. Die hier genannten Z\"ahlwerte werden daher strikt als \emph{historische Kampagnenergebnisse} protokolliert.
+In den historischen Kampagnendatens\"atzen treten bei \texttt{mliqss} 4 von 63 (Baseline), 15 von 72 (Erweiterung) und 9 von 45 (Auswahl) Zeit\"uberschreitungen auf. Die Untersuchung des CP2-Gitters in \volref[Kap.~II.8]{II}{ch:II_8} belegt einen Initialisierungsengpass f\"ur das dort untersuchte Gitter. F\"ur die historischen Zeit\"uberschreitungen fehlen gepaarte Wiederholungsl\"aufe mit und ohne Korrektur.
 F\"ur den historischen Vergleich stammen Basis-, Auswahl- und RK23-L\"aufe aus \texttt{kontakt\_v919}, die Erweiterung aus \texttt{labs/core\_bachelor/results/qss-extension.csv}. Gez\"ahlt werden L\"aufe, also Kombinationen aus Aufgabe, L\"oser und Budget. Eine vollst\"andige Liste der vier Dateipfade und Pr\"ufsummen steht im Repositorium in \texttt{historische\_vergleichsdaten.json}.
 \end{merksatz}
 
@@ -245,12 +245,12 @@ F\"ur zeitlich geordnete Kan\"ale $k \le i \le K_{\max}$ bestimmt die dynamische
 \end{equation}
 \emph{Konkretes 4-Szenarien-Beispiel:} Die vier Szenarien $\theta_1, \dots, \theta_4$ haben dieselbe Ereigniskategorie und die Zielwerte $Q = (1{,}0;\, 1{,}4;\, 3{,}4;\, 3{,}5)$ bei $b = 0{,}15$ ($2b = 0{,}30$). Die drei erlaubten Kan\"ale liefern in dieser Szenarienreihenfolge die Codefolgen $H_1 = (0, 0, 1, 1)$, $H_2 = (0, 1, 0, 0)$ und $H_3 = (0, 0, 0, 1)$ (vgl.~\aufgref{ex:III_1_5}). Kanal~1 verzweigt in $A_{1,0} = \{\theta_1, \theta_2\}$ (Spannweite $0{,}4 > 2b$; Kanal~2 trennt das Paar, also $C(A_{1,0}, 2) = 1$) und $A_{1,1} = \{\theta_3, \theta_4\}$ (Spannweite $0{,}1 \le 2b$; Stopp mit $\hat{Q}^{\mathrm{MM}} = 3{,}45$, $C(A_{1,1}, 2) = 0$). Beginnt man mit Kanal~2 oder~3, bleiben $\theta_1$ und $\theta_3$ mit gleichem Code und einer Zielwertdifferenz $2{,}4 > 2b$ auf allen dann noch erlaubten Kan\"alen ununterscheidbar. Damit ist Kanal~1 optimal und $C(A, 1) = 1 + \max(1, 0) = 2$.
 
-Alternativ sucht ein \emph{dualer affiner Zeuge} $c + \statevec{z}\transpose \statevec{y}(\theta)$ f\"ur eine einzelne skalare Zielgr\"o{\ss}e \"uber eine feste Kanalmenge $S$ mit Beobachtungsvektor $\statevec{y}(\theta) = (H_i(\theta))_{i \in S}$ (Matrix $\mat{H}_S$ mit den Zeilen $\statevec{y}(\theta)\transpose$) und normiertem Zielwert $q_\theta = Q(\theta)/b$ je Szenario Gewichte $(c, \statevec{z})$ aus der Minimierung des Worst-Case-Residuums (LP-Dualit\"at):
+Alternativ sucht ein \emph{dualer affiner Zeuge} $c + \statevec{z}\transpose \statevec{y}(\theta)$ f\"ur eine einzelne skalare Zielgr\"o{\ss}e \"uber eine feste Kanalmenge $S$ mit Beobachtungsvektor $\statevec{y}(\theta) = (H_i(\theta))_{i \in S}$ (Matrix $\mat{H}_S$ mit den Zeilen $\statevec{y}(\theta)\transpose$) und normiertem Zielwert $q_\theta = Q(\theta)/b$ je Szenario Gewichte $(c, \statevec{z})$. Der Katalogerzeuger passt sie mit regularisierten kleinsten Quadraten auf den Trainingszeilen an. Nach Rundung der Koeffizienten pr\"uft er auf dem gesamten endlichen Katalog:
 \begin{equation}
   r = \max_{\theta \in \text{Katalog}} \abs{q_\theta - c - (\mat{H}_S \statevec{z})_\theta} \le 1
   \label{eq:III_1_dual_witness}
 \end{equation}
-zusammen mit eindeutiger Ereigniskategorie, nachgepr\"uft in exakter Rationalarithmetik. Wo diese globale Linearisierung nicht gen\"ugt, entscheidet die Intervallh\"ulle $S(A) \le 1$. F\"ur gro{\ss}e Kataloge n\"ahert schlie{\ss}lich ein \emph{Aktionsnetz} (eine kompakte Bewertungs-Policy, die aus den aktuellen Kanalstatistiken $(L_j, U_j, \abs{A})$ den n\"achsten Kanalindex $i$ w\"ahlt, ohne den gesamten DP-Baum zu speichern) den optimalen Baum $C(A, k)$ an. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
+zusammen mit eindeutiger Ereigniskategorie, nachgepr\"uft in exakter Rationalarithmetik. Wo diese globale Linearisierung nicht gen\"ugt, entscheidet die Intervallh\"ulle $S(A) \le 1$. F\"ur gro{\ss}e Kataloge n\"ahert schlie{\ss}lich ein \emph{Aktionsnetz} (eine kompakte Bewertungs-Policy, die aus den aktuellen Kanalstatistiken $(L_j, U_j, \abs{A})$ den n\"achsten Kanalindex $i$ w\"ahlt, ohne den gesamten DP-Baum zu speichern) die Katalogstrategie mit szenariengewichteten Kosten an. F\"ur stochastische Ereigniswahrscheinlichkeiten liefert Hoeffdings Ungleichung $\Pr(\abs{\hat{p}-p} \ge b) \le 2 e^{-2 n b^2}$ bei $b = 0{,}05$ und $5\,\%$ Irrtumswahrscheinlichkeit die erforderliche Stichprobenzahl $n = 738$ unabh\"angiger Wiederholungen.
 
 Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{,}6\,\text{g}$ Gesamtmasse, maximale Rate $1\,\text{mg/s}$ in 20 Abschnitten zu je $90\,\text{min}$ zwischen Tag~$3{,}75$ und Tag~$5{,}0$, mit den 19~Kandidatenzeitpunkten $t_k = 3{,}75 + k/16\,\text{d}$ f\"ur $k=1,\dots,19$ in \texttt{labs/messplanung/}) liegt der maximale relative Fehler ohne Ablesung bei $13{,}26\,\%$. Die st\"arkste Einzelablesung an Tag~$4{,}75$ dr\"uckt ihn auf $8{,}51\,\%$. F\"ur ein striktes $1\,\%$-Budget ben\"otigen die drei Messpl\"ane \emph{gleichm\"a{\ss}ig / fest zielgerichtet / adaptiv} (\textbf{G/F/A}) maximal $14 / 13 / 13$ Ablesungen (alle $\binom{19}{12} = 50\,388$ festen Pl\"ane mit $12$ Ablesungen aus diesem Zeitgitter scheitern); \"uber $5\,101$ Pr\"ufraten-Szenarien (diskrete Quellverl\"aufe) sinkt der Mittelwert adaptiv auf $9{,}48$ gegen\"uber $11{,}65$ beim gleichm\"a{\ss}igen Plan (und bis auf $3$ Ablesungen bei einem fr\"uhen Puls).
 
@@ -451,11 +451,11 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
 
 \abbref{fig:III_01} fasst die Erweiterungsstudie (\texttt{qss-extension.csv}, 456~L\"aufe = $8 \times 57$ Konfigurationen) zusammen. Von den 456~L\"aufen beenden 350 den Durchlauf mit numerischen Paaren (\mbox{Laufzeit $T$}, $S$) und bilden die Punktwolke im linken Teilbild. Die gestrichelte Waagerechte $S = 1$ trennt zuverl\"assige (\texttt{pass}) von unzureichenden (\texttt{accuracy\_miss}) L\"aufen; links unten (bei kleiner Laufzeit $T$ und kleinem Fehler $S \le 1$) liegt die zul\"assige Pareto-Front. Das rechte Teilbild zeigt die Dolan--Mor\'e-Leistungsprofile $\rho_s(\tau)$ \"uber alle $\abs{\mathcal{P}} = 8$ Probleme. Kein Verfahren erreicht $\rho_s(\tau) = 1$, weil C05 in dieser Suite $0/57$ Treffer aufweist; \texttt{rk45} dominiert ab $\tau \approx 1$ und erreicht $\rho = 7/8 = 0{,}875$, w\"ahrend \texttt{qss2(0.0002)}, \texttt{liqss-bdf(0.005)} und \texttt{cheqss2(0.001)} unterschiedliche Robustheits-Geschwindigkeits-Kompromisse belegen.
 
-\tabref{tab:III_1_suites} belegt die vollst\"andige Bilanz aller vier Vergleichssuiten (1\,513 L\"aufe). Besonders lehrreich ist der Kontrast zwischen der breiten Erweiterungsstudie (224/456 bestanden, 81 Zeit\"uberschreitungen) und der gezielten Steifigkeitsstudie (108/138 bestanden), die erst durch Hinzunahme von \texttt{radau}, \texttt{bdf} und \texttt{esdirk32} die L\"ucke bei C05 schlie{\ss}t.
+\tabref{tab:III_1_suites} belegt die vollst\"andige Bilanz aller vier Vergleichssuiten (1\,513 L\"aufe). Besonders lehrreich ist der Kontrast zwischen der breiten Erweiterungsstudie (224/456 bestanden, 81 Zeit\"uberschreitungen) und der gezielten Steifigkeitsstudie (108/138 bestanden), die implizite Verfahren wie \texttt{radau}, \texttt{bdf} und \texttt{esdirk32} gezielt untersucht. In der 520er-Auswahlsuite bestehen bereits \texttt{radau} und \texttt{bdf} C05.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Statusbilanz der vier dokumentierten Benchmarksuiten (insgesamt 1\,513 L\"aufe; \texttt{mliqss}-Timeouts stammen aus historischen Kampagnen vor Behebung des $\bigO(N^3)$-Initialisierungsengpasses).}
+  \caption{Statusbilanz der vier dokumentierten Benchmarksuiten (insgesamt 1\,513 L\"aufe; einschlie{\ss}lich der historischen \texttt{mliqss}-Timeouts).}
   \label{tab:III_1_suites}
   {\scriptsize\setlength{\tabcolsep}{3.5pt}
   \begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
@@ -472,8 +472,24 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
   \end{tabularx}}
 \end{table}
 
+F\"ur die Katalogtabelle minimiert \texttt{Bank.continuation} in
+\path{labs/transferatlas/experiments/katalog.py} die mittlere Ablesezahl pro
+Szenario mit der Zweiggewichtung aus \texttt{Bank.cost}.
+Bei gleicher Kanalreihenfolge und erfolgreichen Stoppbl\"attern gilt
+\begin{equation}
+  C_{\mathrm{mittel}}(A,k)
+  = \min_{i\ \mathrm{zul.}}\!
+      \left(1 + \sum_{v:\,A_{i,v}\ne\varnothing}
+        \frac{\abs{A_{i,v}}}{\abs{A}} C_{\mathrm{mittel}}(A_{i,v},i+1)\right).
+  \label{eq:III_1_dp_mean}
+\end{equation}
+Am Stoppblatt betragen die Restkosten null. Die zul\"assigen Kan\"ale trennen
+die noch offenen Szenarien und lassen auf jedem Ast eine Fortsetzung bis
+zur Vertragserf\"ullung zu. Die endlichen Katalogzeilen summieren die Ablesungen aus
+\path{labs/transferatlas/results/messung/katalog.csv}.
+
 \begin{sloppypar}
-\tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Mit der Basis\-kanalliste besteht der Vertrag in $24/28$ Aufgaben; vier F\"alle (C01, C02, C03, C13) bleiben bis zur Freigabe der Zusatz\-kan\"ale \emph{offen} (unentscheidbare Szenario\-paare). Mit den vier Zusatz\-kan\"alen sind alle $28/28$ Auftr\"age erf\"ullbar; \"uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (DP-Optimum nach \glref{eq:III_1_dp_recursion}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
+\tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Von den 27 Aufgaben des endlichen Katalogs bestehen 23 mit der Basis\-kanalliste. Vier Aufgaben (C01, C02, C03, C13) brauchen Zusatz\-kan\"ale, um unentscheidbare Szenario\-paare zu trennen. Mit ihnen sind alle 27 Auftr\"age erf\"ullbar. C19R ist der gesonderte 28.\ Auftrag. \"Uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (szenariengewichtetes DP-Optimum nach \glref{eq:III_1_dp_mean}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
 \end{sloppypar}
 
 \FloatBarrier
@@ -538,7 +554,7 @@ Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projekta
   \item \textbf{Verzerrter Dolan--Mor\'e-Nenner}: Wird $\rho_s(\tau)$ nur \"uber gel\"oste Aufgaben statt \"uber $\abs{\mathcal{P}}$ berechnet, verdeckt man komplettes Verfahrensversagen (wie $0/57$ bei C05).
   \item \textbf{Fehlendes Ereignistor}: Wer nur Endwerte vergleicht, \"ubersieht falsche Schaltreihenfolgen (\texttt{event\_mismatch}) mit zuf\"allig \"ahnlichem Endwert.
   \item \textbf{Nachtr\"agliches Ausw\"ahlen von Toleranzen}: Nur fest definierte Konfigurationen ohne problemspezifisches Finetuning geh\"oren in ein gemeinsames Dolan--Mor\'e-Profil.
-  \item \textbf{Vermischung von Implementierungs-Bug und Verfahrensgrenze}: Historische Timeouts (wie der $\bigO(N^3)$-Engpass bei \texttt{mliqss}) d\"urfen nach Bugfix nicht als prinzipielle Grenze fortgeschrieben werden.
+  \item \textbf{Timeouts als Verfahrensgrenze deuten}: Protokollieren Sie Kampagnenversion und Budget. Eine Ursache oder Wirkung eines Bugfixes ist mit gepaarten L\"aufen zu pr\"ufen.
 \end{enumerate}
 \end{fehlerquelle}
 

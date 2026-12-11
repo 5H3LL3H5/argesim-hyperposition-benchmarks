@@ -62,16 +62,16 @@ Bei $\tau = 1$ misst $\rho_s(1)$ den Anteil der Aufgaben, auf denen $s$ am schne
 
 \abbref{fig:III_12} b\"undelt die gesamte Taxonomie des dreib\"andigen Werkes in zwei orthogonalen Entwurfsr\"aumen:
 \begin{itemize}
-  \item \textbf{Teilbild~A (Klassische Solver):} Nichtsteife, dicht gekoppelte ODEs geh\"oren zu expliziten eingebetteten Runge--Kutta-Verfahren (\texttt{rk23}, \texttt{rk45} mit FSAL und \texttt{brentq}-Ereignis\-suche). Steife Systeme ($\kappa \gg 10^2$) und algebraische Bindungen verlangen L-stabile implizite L\"oser (\texttt{esdirk32}, \texttt{Radau~IIA}, \texttt{BDF}) oder geometrische Projektion (\texttt{RATTLE}, \texttt{IDAS}). Bei d\"unner Kopplung oder lokalen Zustandsereignissen treten explizite QSS1--4, DEVS/HyperTime bzw.\ \texttt{D2Q9-LBM} sowie bei gleichzeitiger Steifigkeit \texttt{LIQSS}, \texttt{mLIQSS}, \texttt{LIQSS-BDF} und konservative/optimistische PDES-Kalender auf den Plan.
-  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Bei wenigen Anfragen oder kleinen Gittern bleiben klassische L\"oser und projektive POD-ROMs ohne langes Training unschlagbar. Erst jenseits des gemessenen Break-Even-Punkts $\breakeven$ bei vertrauter Verteilung lohnen sich spezialisierte Neural Operators (\texttt{Modal}, \texttt{TFNO}, \texttt{UNO}). Sobald harte Stell- und Zustandsgrenzen, unbekannte St\"orungen oder OOD-Risiken auftreten, f\"uhren \texttt{OffsetFreeMPC}, \mbox{Kalman-Beobachter} und der residuengesicherte \texttt{HybridCorrectedSolver} mit konformer UQ zur belastbaren L\"osung.
+  \item \textbf{Teilbild~A (Klassische Solver):} Nichtsteife, dicht gekoppelte ODEs eignen sich f\"ur explizite eingebettete Runge--Kutta-Verfahren. F\"ur steife ODEs kommen implizite Verfahren wie Radau oder BDF infrage. \texttt{IDAS} l\"ost residualbasierte DAEs mit BDF, siehe \volref[Kap.~II.4]{II}{ch:II_4}. Geometrische Projektion wie \texttt{RATTLE} nutzt eine mechanische Zwangsstruktur. Bei lokaler Kopplung oder Zustandsereignissen sind QSS, LBM und ereignisdiskrete Kalender Kandidaten.
+  \item \textbf{Teilbild~B (SciML, ROM und Regelung):} Im M4-Laufzeitvergleich (Abschnitt~\ref{sec:III_8_labor}) liegen die endlichen Amortisationsschwellen bei 334~Anfragen f\"ur \texttt{Classical-POD-Linear} und im Seed-Mittel bei 4\,180 f\"ur \texttt{ModalPhysicsOperator}. Die Verfahrenswahl verlangt ein gemeinsames erf\"ulltes Fehlerbudget. Die C13-Studie pr\"uft Stellkraft und Stellrate. Der \texttt{HybridCorrectedSolver} kann bei gesetztem Monitor und konfiguriertem R\"uckfall auf die Referenz wechseln. Konforme UQ setzt Austauschbarkeit auf der verwendeten Kalibriereinheit voraus (\kapref{ch:III_9}).
 \end{itemize}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_12_method_selection_map.pdf}
-  \caption{Die Methodenwahl beginnt mit Modellstruktur, Daten und zul\"assigem Fehler. Wer harte Grenzen einhalten muss, pr\"uft zus\"atzlich den Eingangsmonitor, ein Fehlerkriterium und den sicheren R\"uckfall. Eine heuristische Mischung und ein konformes Band k\"onnen f\"ur sich allein keine Grenze in jedem Einzelfall garantieren.}
-  \label{fig:III_12}
-\end{figure}
+% The archived M6 PDF and SVG document the earlier map.
+\IfFileExists{book/canonical/band3/method_selection_map_v12.tex}{%
+  \input{book/canonical/band3/method_selection_map_v12.tex}%
+}{%
+  \input{method_selection_map_v12.tex}%
+}
 
 \FloatBarrier
 \needspace{12\baselineskip}
@@ -170,7 +170,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 \begin{itemize}[itemsep=1.5pt,topsep=2pt]
   \item \textbf{456er-Archiv:} $224$ bestanden ($49{,}1\,\%$ aller begonnenen, $64{,}0\,\%$ der $350$ numerisch bewerteten L\"aufe), $126$ Budget verfehlt, $13$ falsche Beobachtungszahl, $81$ Zeitlimit, $12$ Solverfehler. Auf \textbf{C05} bestehen $0/57$ unter der regul\"aren Zeit- und Toleranzkonfiguration (erst mit $\mathrm{rtol}=10^{-5}$ bzw.\ $10^{-7}$ liefern \texttt{Radau~IIA} Score $0{,}00630$ / $5{,}07\cdot 10^{-5}$, \texttt{ESDIRK32} $0{,}0889$ / $9{,}47\cdot 10^{-4}$ und \texttt{BDF} $0{,}1755$ / $0{,}00693$ in der 138er-Steifigkeitsstudie, w\"ahrend \texttt{RK23} dreimal das Zeitlimit rei{\ss}t).
   \item \textbf{Leave-One-Model-Out (LOMO) auf 17 gemeinsamen Einstellungen:} In allen 8 Faltungen w\"ahlt die Regel \texttt{RK45} und besteht auf $7/8$ ungesehenen Modellen --- sie scheitert allein am steifen Schaltmodell C05 ($50\,300$ vs.\ $148$/$89$ RHS-Aufrufe bei \texttt{Radau}/\texttt{BDF} auf der steifen Gegenprobe!).
-  \item \textbf{\"Ubrige Reihen und Transferatlas:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden) sowie die 28-Aufgaben-Synthese in \texttt{labs/\allowbreak transferatlas/\allowbreak evaluate.py} (352 endliche Szenarien + $5\,101$ C19R-Raten, Aktionsnetz $538$ vs.\ DP-Optimum $528$ Ablesungen) --- zusammen mit den Verifikations-, Labor- und SciML-Suiten \"uber $1\,500$ gepr\"ufte Konfigurationen.
+  \item \textbf{\"Ubrige Reihen und Transferatlas:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden) sowie die 28-Aufgaben-Synthese in \texttt{labs/\allowbreak transferatlas/\allowbreak evaluate.py} (352 endliche Szenarien + $5\,101$ C19R-Raten, Aktionsnetz $538$ vs.\ szenariengewichtetes DP-Optimum $528$ Ablesungen im endlichen Katalog) --- zusammen mit den Verifikations-, Labor- und SciML-Suiten \"uber $1\,500$ gepr\"ufte Konfigurationen.
 \end{itemize}
 \end{laborbox}
 

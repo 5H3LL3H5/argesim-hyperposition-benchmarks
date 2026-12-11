@@ -75,7 +75,7 @@ Beim Stiftpendel~C07 schwingt eine Punktmasse $m = 1{,}02\,\text{kg}$ (viskose D
   \dot{\phi} = \omega, \qquad \dot{\omega} = -\frac{g}{L_k} \sin\phi - \frac{d}{m}\omega, \qquad k \in \{1, 2\}
   \label{eq:III_2_c07_ode}
 \end{equation}
-(im unged\"ampften Sonderfall zur Isolation des Geschwindigkeitssprungs mit $d = 0$). Da der Stift eine Normalkraft radial zum neuen Drehpunkt aus\"ubt, bleibt beim \"Ubergang $\phi = \phi_p$ die Bahngeschwindigkeit $v = L_k \omega$ stetig, woraus sich die exakte Winkelgeschwindigkeits-Sprungbedingung
+(im unged\"ampften Sonderfall zur Isolation des Geschwindigkeitssprungs mit $d = 0$). Da der Stift eine Normalkraft radial zum neuen Drehpunkt aus\"ubt, bleiben beim \"Ubergang $\phi = \phi_p$ die Bahngeschwindigkeit $v = L_k \omega$ und der Drehimpuls um den Stift stetig, woraus sich die exakte Winkelgeschwindigkeits-Sprungbedingung
 \begin{equation}
   L_1 \omega^- = L_2 \omega^+ \quad \Longrightarrow \quad \omega^+ = \frac{L_1}{L_2}\omega^- = \frac{10}{3}\omega^-
   \label{eq:III_2_c07_jump}
@@ -195,9 +195,9 @@ Die exakte gekoppelte Auswertung liefert die ersten drei Schaltzeitpunkte $t_1 =
 \end{rechenbeispiel}
 
 \needspace{14\baselineskip}
-\begin{rechenbeispiel}[Drehimpulssprung am Stiftpendel C07 und Zeno-Reihe beim H\"upfball C21]
+\begin{rechenbeispiel}[Sprung der Winkelgeschwindigkeit am Stiftpendel C07 und Zeno-Reihe beim H\"upfball C21]
 \label{bsp:III_2_c07_c21}
-\textbf{Teil~(a) Stiftpendel C07 (unged\"ampfter Grenzfall $d = 0$):} Zur reinen Verifikation des Drehimpulssprungs setzen wir $d = 0$. Kurz vor dem Aufprall auf den Stift bei $\phi_p = -\pi/12$ besitze die Masse am Seil $L_1 = 1{,}0\,\text{m}$ aus Startwinkel $\phi_0 = \pi/2$ die Winkelgeschwindigkeit aus Energieerhaltung $\frac{1}{2} L_1^2 (\omega^-)^2 = g L_1 (\cos\phi_p - \cos\phi_0)$:
+\textbf{Teil~(a) Stiftpendel C07 (unged\"ampfter Grenzfall $d = 0$):} Zur Untersuchung des Sprungs der Winkelgeschwindigkeit setzen wir $d = 0$. Kurz vor dem Aufprall auf den Stift bei $\phi_p = -\pi/12$ besitze die Masse am Seil $L_1 = 1{,}0\,\text{m}$ aus Startwinkel $\phi_0 = \pi/2$ die Winkelgeschwindigkeit aus Energieerhaltung $\frac{1}{2} L_1^2 (\omega^-)^2 = g L_1 (\cos\phi_p - \cos\phi_0)$:
 \[
   \omega^- = -\sqrt{\frac{2 \cdot 9{,}81}{1{,}0}\bigl(\cos(-\pi/12) - \cos(\pi/2)\bigr)}
   = -\sqrt{19{,}62 \cdot 0{,}965926} \approx -4{,}3533\,\text{rad/s}.
@@ -357,7 +357,7 @@ Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, zeigt die vollst\"andige Aus
 \begin{fehlerquelle}[Typische Fallstricke bei klassischen ARGESIM-Benchmarks]
 \begin{enumerate}[nosep]
   \item \textbf{Versteckte Steifigkeit in Schaltnetzen (C03/C05)}: Ein unauff\"alliges Zwei- oder Vier-Zustandsmodell kann durch $R_{\text{off}}/R_{\text{on}} = 10^8$ oder $a = 2{,}7 \cdot 10^6\,\text{s}^{-1}$ explizite Verfahren zu Millionen von Mikroschritten zwingen.
-  \item \textbf{Fehlende Impulstransformation bei L\"angenwechsel (C07)}: Wer beim Stiftkontakt lediglich $L_1 \to L_2$ umschaltet, ohne $\omega^+ = (L_1/L_2)\omega^-$ zu setzen, verletzt die Drehimpulserhaltung massiv.
+  \item \textbf{Fehlende Impulstransformation bei L\"angenwechsel (C07)}: Wer beim Stiftkontakt lediglich $L_1 \to L_2$ umschaltet, ohne $\omega^+ = (L_1/L_2)\omega^-$ zu setzen, verletzt die Erhaltung des Drehimpulses um den Stift.
   \item \textbf{Ereignisse pr\"ufen.} Nach jedem Reset muss die n\"achste freie Flugphase wieder ein positives Zeitintervall besitzen. Ein Wechsel des Guardvorzeichens isoliert einen einfachen Aufprall. Ein blo{\ss}er Ber\"uhrpunkt verlangt zus\"atzliche Information etwa \"uber Extrema der interpolierten Bahn.
   \item \textbf{Inkonsistente Zellularautomaten-Kalibrierung (C17R)}: Lineares Gleichsetzen $\gamma = c\alpha/N$ statt der logarithmischen Zuordnung \glref{eq:III_2_c17r_calib} erzeugt bei gr\"o{\ss}eren Infektionswahrscheinlichkeiten systematischen Zeitversatz.
 \end{enumerate}
