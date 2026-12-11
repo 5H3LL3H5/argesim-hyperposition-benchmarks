@@ -388,32 +388,32 @@ Das Stufenresiduum $\statevec{G}(\statevec{z}) = \statevec{z} - \statevec{y}_0 -
 
 \begin{algorithmus}[ESDIRK-Stufenl\"oser mit vereinfachtem Newton und Schrittwiederholung]
 \label{alg:II_3_esdirk}
-\textbf{Eingabe:} Problem $(\statevec{f}, t_n, \statevec{y}_n, \hstep)$, optionale analytische Jacobi $\jac_{\mathrm{fn}}$ (sonst zentrale FD mit $\delta_{\mathrm{FD}}$), ESDIRK-Tableau $(\gamma, \mat{A}, \statevec{c})$, Toleranzen $(\atol, \rtol)$, Iterationslimit $K_{\max}$.\\
-\textbf{Ausgabe:} Stufenendwert $\statevec{y}_{\mathrm{hi}}$, eingebetteter Sch\"atzer $\statevec{y}_{\mathrm{lo}}$, neue Endsteigung $\statevec{k}_s$ oder \texttt{RetryStep}.
+\textbf{Eingabe:} Problem $(\statevec{f}, t_n, \statevec{y}_n, \hstep)$, optionale analytische Jacobi $\jac_{\mathrm{fn}}$ (sonst zentrale FD mit $\delta_{\mathrm{FD}}$), festes Tableau der ESDIRK~3/2a aus \glref{eq:II_3_esdirk_tableau}, Toleranzen $(\atol, \rtol)$, Iterationslimit $K_{\max}$.\\
+\textbf{Ausgabe:} Schrittendwert $\statevec{y}_{\mathrm{hi}}$, eingebetteter Sch\"atzer $\statevec{y}_{\mathrm{lo}}$, neue Endsteigung $\statevec{k}_4$ oder \texttt{RetryStep}.
 \begin{enumerate}
   \item Berechne (oder reuse FSAL) $\statevec{k}_1 \leftarrow \statevec{f}(t_n, \statevec{y}_n)$.
   \item Ermittle $\jac$ bei $(t_n, \statevec{y}_n)$ analytisch oder per zentraler FD ($\delta_j = \delta_{\mathrm{FD}}\max(1, \abs{y_{n,j}})$).
   \item Bilde $\mat{M} = \eye - \hstep\gamma\,\jac$ und faktorisiere $\mat{P}\mat{M} = \mat{L}\mat{U}$; bei Singularit\"at melde \texttt{RetryStep} ($\hstep \leftarrow \hstep/2$).
-  \item Setze Startsch\"atzung $\statevec{Y} \leftarrow \statevec{y}_n$. F\"ur jede implizite Stufe $i = 2, \dots, s$:
+  \item Setze $\statevec{Y}_1 \leftarrow \statevec{y}_n$ und starte mit $\statevec{Y} \leftarrow \statevec{Y}_1$. F\"ur jede implizite Stufe $i = 2, 3, 4$:
   \begin{enumerate}
     \item Bilde explizite Stufenbasis $\statevec{b}_{\mathrm{basis}} \leftarrow \statevec{y}_n + \hstep\sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$ (Startsch\"atzung $\statevec{Y}$ bleibt die konvergierte Vorstufe $\statevec{Y}_{i-1}$!).
-    \item Starte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y})$.
+    \item Markiere die Stufe als offen und starte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y})$.
     \item F\"ur $k = 1, \dots, K_{\max}$:
       \begin{itemize}
-        \item Berechne Defekt $\statevec{d} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y} + \hstep\gamma\,\statevec{r}$. Falls alle Komponenten von $\statevec{d}$ null sind (\texttt{not any(d)}): sofortige R\"uckgabe von $(\statevec{Y}, \statevec{r})$ ohne L\"osen von $\mat{M}$.
+        \item Berechne Defekt $\statevec{d} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y} + \hstep\gamma\,\statevec{r}$. Falls alle Komponenten null sind: Speichere $(\statevec{Y}_i, \statevec{k}_i) \leftarrow (\statevec{Y}, \statevec{r})$, markiere die Stufe als akzeptiert und verlasse die Newton-Schleife ohne lineares L\"osen.
         \item L\"ose $\mat{L}\mat{U}\,\Delta\statevec{Y} = \mat{P}\statevec{d}$ und setze $\statevec{Y}_{\mathrm{neu}} \leftarrow \statevec{Y} + \Delta\statevec{Y}$ (Abbruch per \texttt{RetryStep} bei nichtendlichen Werten).
         \item Werte $\statevec{r} \leftarrow \statevec{f}(t_n + c_i\hstep, \statevec{Y}_{\mathrm{neu}})$ aus; pr\"ufe bez\"uglich $(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})$ skaliert $\norm{\Delta\statevec{Y}}_{\mathrm{RMS}(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})} \le 0{,}01$.
         \item Falls erf\"ullt: berechne neuen Defekt $\statevec{d}_{\mathrm{neu}} \leftarrow \statevec{b}_{\mathrm{basis}} - \statevec{Y}_{\mathrm{neu}} + \hstep\gamma\,\statevec{r}$.
-        Akzeptiere $(\statevec{Y}_{\mathrm{neu}}, \statevec{r})$, wenn sowohl
+        Wenn sowohl
         $\norm{\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}}$ als auch
         $\norm{\mat{M}\inv\statevec{d}_{\mathrm{neu}}}_{\mathrm{RMS}}$
         bez\"uglich $(\statevec{Y}, \statevec{Y}_{\mathrm{neu}})$
-        skaliert h\"ochstens $0{,}01$ betragen.
-        \item Sonst $\statevec{Y} \leftarrow \statevec{Y}_{\mathrm{neu}}$.
+        skaliert h\"ochstens $0{,}01$ betragen, speichere $(\statevec{Y}_i, \statevec{k}_i) \leftarrow (\statevec{Y}_{\mathrm{neu}}, \statevec{r})$, markiere die Stufe als akzeptiert und verlasse die Newton-Schleife.
+        \item Ist die Stufe noch offen, setze $\statevec{Y} \leftarrow \statevec{Y}_{\mathrm{neu}}$.
       \end{itemize}
-    \item Falls $K_{\max}$ erreicht: melde \texttt{RetryStep} ($\hstep \leftarrow 0{,}5\hstep$ im \"au{\ss}eren $q=3$-Regler).
+    \item Ist die Stufe nach der Newton-Schleife noch offen, melde \texttt{RetryStep} ($\hstep \leftarrow 0{,}5\hstep$ im \"au{\ss}eren $q=3$-Regler). Andernfalls setze $\statevec{Y} \leftarrow \statevec{Y}_i$ und fahre mit der Stufenschleife fort, auch bei Akzeptanz in Iteration $K_{\max}$.
   \end{enumerate}
-  \item Liefere $\statevec{y}_{\mathrm{hi}} = \statevec{Y}_s$, $\statevec{y}_{\mathrm{lo}} = \statevec{Y}_{s-1}$ (aus $c_{s-1}=c_s=1$) und FSAL-Steigung $\statevec{k}_s$.
+  \item Liefere nach allen Stufen $\statevec{y}_{\mathrm{hi}} = \statevec{Y}_4$, $\statevec{y}_{\mathrm{lo}} = \statevec{Y}_3$ und die FSAL-Steigung $\statevec{k}_4$. In diesem Tableau sind die Endgewichte $\statevec{b}^{[3]}$ und $\statevec{b}^{[2]}$ die Zeilen~$4$ und~$3$ von $\mat{A}$.
 \end{enumerate}
 \end{algorithmus}
 

@@ -3,10 +3,11 @@
 Author evidence for [#128](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/128)
 and [#131](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/131).
 Draft base `e0f4db7f9f5db94bcd9584ec8f6117f5d5b4adbd`, tree
-`3ca6041c06de2a25c8ac5644e558892f0e216a08`. The current round corrects
-one Appendix E solution and adds a focused regression. The listing inventory
-and all twelve source-transfer records are byte-identical to the draft base.
-Independent acceptance of this round and full source acceptance remain open.
+`3ca6041c06de2a25c8ac5644e558892f0e216a08`. The preceding D2Q9 round
+corrected one Appendix E solution and added a focused regression. In that
+round the listing inventory and all twelve source-transfer records were
+byte-identical to the draft base. Independent acceptance of that round and
+full source acceptance remain open.
 
 ## #128 listing coverage
 
@@ -60,7 +61,7 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 26 | II.2:311-350 | FSAL and Hermite example | Independent receipt for the printed counter and interpolation experiment | Inline FSAL and Hermite checks |
 | 27 | II.3:242-251 | Coloring and band factorization | Pattern and bandwidth preconditions and collision or pivot failure oracles | - |
 | 28 | II.3:253-270 | JFNK | Finite-difference breakdown, preconditioner limits and stopping evidence | - |
-| 29 | II.3:389-418 | ESDIRK stages | Independent stage and failure trace for both Jacobian paths | - |
+| 29 | II.3:389-418 | ESDIRK stages | Independent stage and failure trace for both Jacobian paths | Author trace of zero defect, final-iteration acceptance and exhaustion |
 | 30 | II.3:432-461 | Stiff follower experiment | Matched accuracy, repeatability and cost oracles for both Jacobian modes | - |
 | 31 | II.4:261-278 | Consistent DAE initialization | Rank failure and admissible initialization evidence across stated premises | Historical PROOF-03 source pin differs |
 | 32 | II.4:292-327 | DAE init and RATTLE reversibility | Tolerance portability and independent execution receipt | Inline constraint and reversibility checks |
@@ -78,8 +79,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 44 | II.9:193-201 | Calendar resize | Bucket origin, wraparound and unchanged next event across edge cases | - |
 | 45 | II.9:203-215 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
 | 46 | II.9:219-249 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
-| 47 | II.10:197-211 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | - |
-| 48 | II.10:216-253 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
+| 47 | II.10:197-216 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
+| 48 | II.10:221-258 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
 | 49 | II.11:350-371 | D2Q9 one-step algorithm | Whole-tick executable parity, density failure and full-field evidence | Reused source facet F3 and local lid/side corner witness |
 | 50 | II.11:375-413 | D2Q9 C++ push excerpt | Compiled excerpt, signed one-tick population oracle and density failure handling | Local corner classification in matching teaching code |
 | 51 | II.11:550-568 | CP2 mass example | Roundoff tolerance and production boundary-path parity for the printed call | - |
@@ -121,6 +122,26 @@ B12 is [`test_textbook_review_band12.py`](../../../../tests/test_textbook_review
 and B3 is [`test_band3_listing_examples.py`](../../../../tests/test_band3_listing_examples.py).
 Existing tests named in the table were located by source inspection. Current
 executions are listed below.
+
+### Author checks for rows 29 and 47
+
+Base `66686d4b5383b21331a8a7c13824a74c0474a8a1`. Independent acceptance
+of these corrections remains open.
+
+- Row 29. For `y' = t(t - 2*gamma)`, `t0 = y0 = 0`, `h = 1` and
+  `gamma = 0.435866521508459`, a trace of `_esdirk_trial` matched the
+  printed tableau with both a zero analytic Jacobian and central differences.
+  Stages 2, 3 and 4 completed in order. Stage 2 had zero defect and no
+  linear solve. The trial returned `y_hi = -0.10253318817512577`,
+  `y_lo = 0.05590727236469109` and `k4 = 0.128266956983082`.
+  For a stage with RHS `1 - y`, zero base and guess, weight `gamma`,
+  matrix `M = 1`, `atol = 20` and `rtol = 0`, the scaled correction
+  and defect checks accepted in iteration 2 with `K_max = 2`.
+  `K_max = 1` raised `RetryStep` on exhaustion.
+- Row 47. With one seed at `t = 0`, no emissions and `gvt_interval = 8`,
+  both Time Warp cancellation modes performed one GVT computation and
+  returned one committed record. The trace and end state matched the serial
+  reference.
 
 ### Receipt reuse and its limits
 
