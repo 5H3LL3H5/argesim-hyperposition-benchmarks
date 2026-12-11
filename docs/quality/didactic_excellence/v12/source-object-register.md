@@ -34,8 +34,9 @@ and excluding the following newline. These entries require no standalone PDF.
 ## Existing III.8 atlas
 
 - **Source and scope.** The [intake](../figure_audit/atlas_v12_intake.json)
-  records 20 schematic, author-drawn cards and 20 citation keys; six have an
-  explicit primary-source locator. `NO_TRANSFER` for SB22-31 and their ST
+  records 20 schematic, author-drawn cards with 19 bibliography keys and
+  one local-code source. Nine cards have an explicit primary-source locator,
+  including the local-code locator. `NO_TRANSFER` for SB22-31 and their ST
   aliases means no archived artwork was inserted, not a page-by-page source
   match. The previous independent delta covered the six corrected cards on
   its own pin, not every card's semantic or provenance acceptance now.
