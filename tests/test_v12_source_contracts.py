@@ -2,6 +2,7 @@
 
 import cmath
 import csv
+import hashlib
 import json
 import math
 import re
@@ -92,22 +93,22 @@ def test_two_node_dual_witness_is_scoped_and_recomputes_exactly():
 
 def test_atlas_traceability_has_twenty_unique_embedded_drawings():
     intake_path = QUALITY / "figure_audit/atlas_v12_intake.json"
-    records = json.loads(intake_path.read_text())["figures"]
+    intake = json.loads(intake_path.read_text())
+    records = intake["figures"]
+    paths = json.loads((ROOT / intake["signal_paths"]).read_text())
+    explicit_ids = {f"fig_III_08_atlas_{key}" for key in paths if key != "source_locators"}
     ids = {item["figure_id"] for item in records}
     assert len(records) == len(ids) == 20
     bib = "\n".join(path.read_text() for path in CANONICAL.glob("*.bib"))
     bibliography_keys = set(re.findall(r"^@\w+\{([^,]+),", bib, re.MULTILINE))
     chapter = (ROOT / records[0]["chapter"]).read_text()
     atlas_dimensions = {}
-    explicit_ids = set()
     for item in records:
         assert chapter.count(r"\label{" + item["anchor"] + "}") == 1
         diagram = ElementTree.parse(ROOT / item["svg"]).getroot()
-        height = 180 if "primary_source" in item else 150
+        height = 180 if item["figure_id"] in explicit_ids else 150
         assert diagram.attrib["viewBox"] == f"0 0 700 {height}"
         atlas_dimensions[item["figure_id"]] = ("700", str(height))
-        if "primary_source" in item:
-            explicit_ids.add(item["figure_id"])
         assert diagram.find("{*}desc") is not None
         source = item["architecture_source"]
         assert source in bibliography_keys or source == "HybridCorrectedSolver in operators.py"
@@ -126,6 +127,28 @@ def test_atlas_traceability_has_twenty_unique_embedded_drawings():
     registered = [row["figure_id"] for row in audit["figures"]]
     assert len(set(registered)) == len(registered) == audit["counts"]["total_figures"]
     assert ids <= set(registered)
+
+
+def test_atlas_current_intake_matches_the_traceability_records():
+    intake_path = QUALITY / "figure_audit/atlas_v12_intake.json"
+    intake = intake_path.read_bytes()
+    figures = {row["figure_id"]: row for row in json.loads(intake)["figures"]}
+    traceability = ROOT / "docs/quality/grand_revision/traceability"
+    fragment = json.loads((traceability / "manifests/v12_fig_atlas.json").read_text())
+    index = json.loads((traceability / "manifest_index.json").read_text())
+    indexed = {row["artifact_id"]: row for row in index["records"]}
+    rows = {row["figure_id"]: row for row in fragment["records"]}
+    current_intake = {
+        "path": intake_path.relative_to(ROOT).as_posix(),
+        "sha256": hashlib.sha256(intake).hexdigest(),
+    }
+    for key in ("uno", "localno", "fnogno", "rno", "fmno"):
+        figure_id = f"fig_III_08_atlas_{key}"
+        row = rows[figure_id]
+        assert row["current_intake"] == current_intake
+        assert row["data_path"] == figures[figure_id]["svg"]
+        assert row["data_sha256"] == figures[figure_id]["svg_sha256"]
+        assert indexed[row["artifact_id"]] == row
 
 
 def test_appendix_covers_every_registered_family_and_cli_task():
@@ -225,6 +248,15 @@ def _tex_atlas_graph(tex, key):
 def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
     # Chains encode the expected architecture independently of the generator's graph inputs.
     expected = {
+        "uno": (
+            "Encodermerkmale|Verkleinerung|Grober Operator|Hochskalierung|Fusion (Concat)|Feiner Decoder",
+            "Encodermerkmale|Feiner Encoder-Skip|Fusion (Concat)",
+        ),
+        "localno": (
+            "Rastermerkmale|FFT|Modenmischung|iFFT|Addition|GELU",
+            "Rastermerkmale|Lokalfilter 3x3|Addition",
+            "Rastermerkmale|Skip 1x1|Addition",
+        ),
         "fno": (
             "Geliftetes Feld v|FFT|Modenmischung R|iFFT|Addition|Aktivierung",
             "Geliftetes Feld v|Punktweise Wv|Addition",

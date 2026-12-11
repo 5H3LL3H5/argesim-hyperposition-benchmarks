@@ -101,7 +101,7 @@ Hat man eine echte Vorzeichenklammer $[a, b] \subseteq (t_n, t_{n+1}]$ ($\phi(a)
     + c\,\frac{\phi_a \phi_b}{(\phi_c - \phi_a)(\phi_c - \phi_b)}.
   \]
   \item \textbf{Sekantenschritt (sonst):} $s_{\mathrm{Sek}} = b - \phi_b\,\frac{b - a}{\phi_b - \phi_a}$.
-  \item \textbf{R\"uckfallkriterium auf Bisektion:} Der schnelle Kandidat $s$ wird nur akzeptiert, falls er streng im inneren Drei-Viertel-Bereich zwischen $b$ und $b + 0{,}75(a-b)$ liegt \emph{und} sein Schritt $\abs{s - b}$ kleiner als die H\"alfte des vorangegangenen Schrittabstands ($\abs{b - c}$ nach Bisektion bzw.\ $\abs{c - d}$ nach Interpolation) bleibt; andernfalls erzwingt der Algorithmus den sicheren Bisektionsschritt $s \leftarrow m$.
+  \item \textbf{R\"uckfallkriterium auf Bisektion:} Der schnelle Kandidat $s$ und der vorangegangene Schrittabstand ($\abs{b-c}$ nach Bisektion bzw.\ $\abs{c-d}$ nach Interpolation) m\"ussen endlich sein. Der Abstand muss $\mathrm{tol}$ \"ubersteigen, und $\abs{s-b}$ muss kleiner als seine H\"alfte sein. Au{\ss}erdem muss $s$ streng zwischen $b$ und der Grenze $G = b + 0{,}75(a-b)$ liegen. Bei \"Uberlauf berechnet der Algorithmus $G = 0{,}25b + 0{,}75a$. Ein verworfener Kandidat f\"uhrt zur Bisektion mit dem \"uberlaufgesch\"utzten Mittelpunkt aus \algref{alg:I_3_brent}.
 \end{itemize}
 {\sloppy
 Trifft die Klammerbreite die IEEE-754-Aufl\"osung benachbarter Gleitkommazahlen oberhalb von $\mathrm{tol}$, meldet \texttt{brentq(..., \allowbreak return\_\allowbreak bracket=True)} dies sauber als \texttt{EventBracket(..., \allowbreak diagnosis=\allowbreak \textquotedbl{}time\_\allowbreak resolution\textquotedbl{})}.\par}

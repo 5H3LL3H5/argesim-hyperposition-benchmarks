@@ -61,7 +61,7 @@ Aus drei St\"utzpaaren $(a, f_a), (b, f_b), (c, f_c)$ mit aktueller bester N\"ah
   s_{\mathrm{Sek}} &= b - (b-a)\frac{v}{v - u}.
   \label{eq:II_5_iqi}
 \end{align}
-Der schnelle Vorschlag $s$ wird genau dann akzeptiert, wenn er streng zwischen $b$ und der Dreiviertel-Schutzmarke $g_{\mathrm{guard}} = b + \frac{3}{4}(a - b)$ liegt und mindestens doppelt so schnell schrumpft wie der vorletzte Schritt ($\abs{s - b} < \frac{1}{2}\text{previous}$); anderenfalls erzwingt der Algorithmus einen sicheren Bisektionsschritt $s = \mathrm{mid}$.
+Der schnelle Vorschlag $s$ und der Vergleichsabstand \texttt{previous} m\"ussen endlich sein. Der Vorschlag muss streng zwischen $b$ und der Schutzmarke $g_{\mathrm{guard}} = b + \frac{3}{4}(a - b)$ liegen und $\abs{s - b} < \frac{1}{2}\text{previous}$ bei $\text{previous} > \mathrm{tol}$ erf\"ullen. Bei \"Uberlauf der Schutzmarke verwendet der Algorithmus $\frac{1}{4}b + \frac{3}{4}a$. Ein verworfener Vorschlag f\"uhrt zur Bisektion $s = \mathrm{mid}$.
 
 \subsection{Das ULP-Problem und der \texttt{EventBracket}-Vertrag}
 \label{subsec:II_5_ulp_guard}
@@ -74,7 +74,7 @@ Zwei benachbarte Gleitkommazahlen $\mathrm{lo}$ und $\mathrm{hi}$ k\"onnen also 
 
 \texttt{argesim\_benchmarks/solvers/roots.py} l\"ost beide Defekte durch drei Ma{\ss}nahmen:
 \begin{enumerate}
-  \item \textbf{Asymmetrische Halbkantenpr\"ufung in exakter \texttt{Fraction}-Arithmetik:} Ein Mittelpunkt $\mathrm{mid} = \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$ beendet die Suche regul\"ar nur, wenn
+  \item \textbf{Asymmetrische Halbkantenpr\"ufung in exakter \texttt{Fraction}-Arithmetik:} Berechne $\mathrm{mid} = \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$, bei \"Uberlauf $\mathrm{mid} = 0{,}5\,\mathrm{lo} + 0{,}5\,\mathrm{hi}$. Der Mittelpunkt beendet die Suche regul\"ar nur, wenn
   \[
     \max\bigl(\abs{\mathrm{mid} - \mathrm{lo}},\, \abs{\mathrm{hi} - \mathrm{mid}}\bigr) \le \mathrm{tol}
   \]
@@ -248,12 +248,12 @@ Jeder Versuch eines Mittelpunkts ergibt entweder $\mathrm{mid} = \mathrm{lo}$ od
   \item Falls $\abs{f_a} < \abs{f_b}$: tausche $(a, f_a) \leftrightarrow (b, f_b)$. Setze $c \leftarrow a$, $f_c \leftarrow f_a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, N_{\max}$:
   \begin{enumerate}
-    \item Ordne R\"ander $(\mathrm{lo}, f_{\mathrm{lo}}, \mathrm{hi}, f_{\mathrm{hi}}) \leftarrow (a, f_a, b, f_b)$ falls $a < b$, sonst $(b, f_b, a, f_a)$; bilde $\mathrm{mid} \leftarrow \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$.
+    \item Ordne R\"ander $(\mathrm{lo}, f_{\mathrm{lo}}, \mathrm{hi}, f_{\mathrm{hi}}) \leftarrow (a, f_a, b, f_b)$ falls $a < b$, sonst $(b, f_b, a, f_a)$; bilde $\mathrm{mid} \leftarrow \mathrm{lo} + 0{,}5(\mathrm{hi} - \mathrm{lo})$. Ist $\mathrm{mid}$ nicht endlich, setze $\mathrm{mid} \leftarrow 0{,}5\,\mathrm{lo} + 0{,}5\,\mathrm{hi}$.
     \item \textbf{Asymmetrische Toleranzpr\"ufung:} Falls $\max(\abs{\mathrm{mid}-\mathrm{lo}}, \abs{\mathrm{hi}-\mathrm{mid}}) \le \mathrm{tol}$ und exakte \texttt{Fraction}-Halbkanten $\le \mathrm{tol}$: gib $\mathrm{mid}$ zur\"uck.
     \item \textbf{IEEE-754-ULP-Schutz:} Falls $\mathrm{mid} = \mathrm{lo}$ oder $\mathrm{mid} = \mathrm{hi}$:
       gib \texttt{EventBracket(lo, hi, flo, fhi, \textquotedbl{}time\_resolution\textquotedbl{})} zur\"uck (falls \texttt{return\_bracket}), sonst den Rand mit kleinerem $\abs{f}$.
-    \item Skaliere $u, v, w$ durch $S = \max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ und berechne $s$ via IQI (falls $u, v, w$ paarweise verschieden) oder Sekante~\eqref{eq:II_5_iqi} (bei Division durch null: $s \leftarrow \mathrm{mid}$).
-    \item Setze $\mathrm{previous} \leftarrow \abs{b - c}$ falls $\mathrm{bisected}$, sonst $\abs{c - d}$, und $g_{\mathrm{guard}} \leftarrow b + 0{,}75(a - b)$. Pr\"ufe $\mathrm{safe} := \mathrm{finite}(s) \land \mathrm{finite}(\mathrm{previous}) \land s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}})) \land \abs{s - b} < 0{,}5\,\mathrm{previous} \land \mathrm{previous} > \mathrm{tol}$.\\ Setze $\mathrm{bisected} \leftarrow \neg\mathrm{safe}$; \mbox{falls $\mathrm{bisected}$: $s \leftarrow \mathrm{mid}$}.
+    \item Skaliere $u, v, w$ durch $S = \max(\abs{f_a}, \abs{f_b}, \abs{f_c})$ und berechne $s$ via IQI (falls $u, v, w$ paarweise verschieden) oder Sekante~\eqref{eq:II_5_iqi}. Bei Division durch null oder Rechen\"uberlauf setze $s \leftarrow \mathrm{mid}$.
+    \item Setze $\mathrm{previous} \leftarrow \abs{b - c}$ falls $\mathrm{bisected}$, sonst $\abs{c - d}$, und $g_{\mathrm{guard}} \leftarrow b + 0{,}75(a - b)$. Ist $g_{\mathrm{guard}}$ nicht endlich, setze $g_{\mathrm{guard}} \leftarrow 0{,}25b + 0{,}75a$. Pr\"ufe $\mathrm{safe} := \mathrm{finite}(s) \land \mathrm{finite}(\mathrm{previous}) \land s \in (\min(b, g_{\mathrm{guard}}),\, \max(b, g_{\mathrm{guard}})) \land \abs{s - b} < 0{,}5\,\mathrm{previous} \land \mathrm{previous} > \mathrm{tol}$.\\ Setze $\mathrm{bisected} \leftarrow \neg\mathrm{safe}$; \mbox{falls $\mathrm{bisected}$: $s \leftarrow \mathrm{mid}$}.
     \item Werte $f_s \leftarrow f(s)$ aus; falls $f_s = 0$ gib $s$ zur\"uck. Aktualisiere Vorg\"anger $d \leftarrow c$, $c \leftarrow b$, $f_c \leftarrow f_b$. Falls $(f_a > 0) \neq (f_s > 0)$: setze $b \leftarrow s, f_b \leftarrow f_s$; sonst $a \leftarrow s, f_a \leftarrow f_s$. Falls $\abs{f_a} < \abs{f_b}$: tausche $(a, f_a) \leftrightarrow (b, f_b)$.
   \end{enumerate}
   \item Nach $N_{\max}$ Schritten: Fehler (\texttt{IntegrationError}).

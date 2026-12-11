@@ -170,7 +170,7 @@ F\"ur $(x_1,x_2,x_3,x_4)=(0,2,10,13)$, $v=(1,0,1,0)$ und $r=0{,}5$ stehen anfang
 
 \abbref{fig:III_02} macht sichtbar, weshalb die neun Modellfamilien so unterschiedlich auf Zeitschrittweiten reagieren. Bei~C01 trennt die logarithmisch gestaffelte Verlustrate einzelner F-Zentren $L_{\text{loss}}$ den schnellen Zerfall von der langsameren Trimer-Dimer-Umwandlung. Bei~C05 liegen die beiden Schaltschwellen $y_{1,\min} = 2{,}5$ und $y_{1,\max} = 5{,}8$ als vertikale Schaltgeraden in der $(y_1, y_2)$-Phasenebene (\abbref{fig:III_02}B): Nach jedem Moduswechsel schnellt $y_1$ wegen $a = 2{,}7 \cdot 10^6\,\text{s}^{-1}$ nahezu waagerecht innerhalb von Mikrosekunden auf die neue Quasi-Gleichgewichtsdiagonale $y_1 \approx y_2 + c_2$, w\"ahrend $y_2$ anschlie{\ss}end langsam entlang der Fluchtlinie wandert --- explizite Verfahren bleiben dennoch w\"ahrend des gesamten glatten Driftabschnitts durch die steile Querkontraktion gefesselt. Beim Stiftpendel~C07 zeigt das Phasenportr\"at einen vertikalen Sprung in $\omega$ entlang der Geraden $\phi = -\pi/12$, und bei der Kugelwiege~C12 konzentrieren sich die Spaltber\"uhrungen $y_i$ mit $e = 0{,}2$ in geometrisch verdichteten Sto{\ss}clustern.
 
-\bookfigure[0.96]{../../figures/band3/fig_III_02_argesim_classic_benchmarks.pdf}{Vier klassische ARGESIM-Benchmarks: C01 Defektkinetik in Lithiumfluorid (oben links), C05 steifes Hysteresefeld (oben rechts), C07 Stiftpendel-Phasenraum mit Knick bei $\phi_p = -\pi/12$ (unten links) und C12 Spalttrajektorien der Kugelwiege bei $e = 0{,}2$ (unten rechts).}{fig:III_02}
+\bookfigure[0.96]{../../figures/band3/fig_III_02_argesim_classic_benchmarks.pdf}{Vier klassische ARGESIM-Benchmarks: C01 Defektkinetik in Lithiumfluorid (oben links), C05 steifes Hysteresefeld (oben rechts), C07 Stiftpendel mit polarem RK45 und Reset bei $\phi_p = -\pi/12$ (unten links) und C12 Spalttrajektorien der Kugelwiege bei $e = 0{,}2$ (unten rechts).}{fig:III_02}
 
 % ----------------------------------------------------------------------------
 \FloatBarrier
@@ -321,7 +321,7 @@ S\"amtliche Referenzmodelle (\texttt{\mbox{c01\_lithium\_cluster.py}}, \texttt{\
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_2_experimente}
 
-Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, zeigt die vollst\"andige Auswertung die scharfe Trennung der neun Systemklassen entlang Steifigkeit, Invarianten und Ereignisdichte: Bei~C01 werden die Konzentrationskurven $(r, 10\,m, 10\,f)$ von nahezu allen L\"osern bestanden; bei~C05 f\"ullt die Bahn das Hystereseband $[2{,}5;\, 5{,}8]$ bis $t = 3{,}5\,\text{s}$; bei~C07 bildet \texttt{rattle} die Unstetigkeit an $\phi_p = -\pi/12$ auf Maschinengenauigkeit ab; und bei~C12 verdichten sich die St\"o{\ss}e $y_1, y_2, y_3$ f\"ur $e = 0{,}2$.
+Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, unterscheiden sich die Modelle in Steifigkeit, Invarianten und Ereignisdichte. Bei~C01 werden die Konzentrationskurven $(r, 10\,m, 10\,f)$ von nahezu allen L\"osern bestanden. Bei~C05 f\"ullt die Bahn das Hystereseband $[2{,}5;\, 5{,}8]$ bis $t = 3{,}5\,\text{s}$. F\"ur das C07-Phasenportr\"at integriert \texttt{c07\_task\_a()} die polaren Teilbahnen mit \texttt{rk45}. Beim lokalisierten Stiftwechsel setzt der Reset $\phi$ auf $\phi_p = -\pi/12$ und skaliert $\omega$ mit dem Verh\"altnis der Fadenl\"angen vor und nach dem Wechsel. Das getrennte kartesische RATTLE-Labor misst das Bindungsresiduum am festen Kreis. Bei~C12 verdichten sich die St\"o{\ss}e in den Spalttrajektorien $y_1, y_2, y_3$ f\"ur $e = 0{,}2$.
 
 \tabref{tab:III_2_matrix} fasst die empirische Bew\"ahrung aller neun Systeme zusammen. Am sch\"arfsten tritt die Spaltung bei~C03 (nur $4/57$ erfolgreiche Standardkonfigurationen; \texttt{rk45} erzielt $S$-Fehler von $1{,}06 \cdot 10^{-6}$, w\"ahrend unskaliertes QSS2 auf $7{,}738$ abf\"allt) und bei~C05 ($0/57$ in der Standardauswahl, bestandene Radau- und BDF-Konfigurationen bei passenden Toleranzen) hervor. Bei C07 weichen eigene Polarkoordinaten-Referenzl\"aufe \"uber alle acht Schaltzeiten h\"ochstens um $0{,}611\,\text{ms}$ von Grujic \cite{grujic2021c07} ab, w\"ahrend eine unzul\"assige Linearisierung von $\sin\phi$ zu Phasenfehlern von $11{,}44$ bis $116{,}65\,\text{ms}$ f\"uhrt.
 
@@ -338,7 +338,7 @@ Wie in \abbref{fig:III_02} qualitativ eingef\"uhrt, zeigt die vollst\"andige Aus
     C01 & Bilin.\ Reaktions-ODE & Zuverl\"assig bei allen f\"unf Verlustraten & \texttt{rk45}, QSS2/QSS3 \\
     C03 & Steife Schalt-ODE ($10^8$) & 4/57; \texttt{rk45} $1{,}06 \cdot 10^{-6}$, QSS2 $7{,}738$ & Affine Matrixexp., BDF/Radau \\
     C05 & Steife Hysterese & 0/57 Standard; erst \texttt{radau}/\texttt{bdf} bestehen & Implizite DAE/ODE + Ereignistor \\
-    C07 & Geschaltete ODE / DAE & 26/57; $\Delta t_{\text{Grujic}} \le 0{,}611\,\text{ms}$ & DOP853 (polar), RATTLE (kart.) \\
+    C07 & Geschaltete ODE / DAE & 26/57; $\Delta t_{\text{Grujic}} \le 0{,}611\,\text{ms}$ & Polares RK mit Ereignis-Reset \\
     C11 & 9D-SCARA-Robotik & 49/57 im $0{,}1\,\text{ms}$-Fenster & Adaptives RK + Ereignisfilter \\
     C12 & Kollisionskaskade & 51/57; QSS2 36 RHS vs.~\texttt{rk45} 148 RHS & Ereigniskalender / QSS2 \\
     C15 & St\"uckw. Bolus-ODE & Exakt bei Spaltung an $k\tau$ & Phasenspalt-RK + MC (1000) \\

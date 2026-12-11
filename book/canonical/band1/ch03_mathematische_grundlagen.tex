@@ -762,15 +762,18 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
   \item Gib bei $g(a)=0$ bzw.\ $g(b)=0$ den betreffenden Endpunkt zur\"uck. Falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, \mathrm{maxiter}$:
   \begin{enumerate}
-    \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$.
-    \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ (gepr\"uft gegen Rundungsartefakte), gib $m$ zur\"uck.
+    \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$. Ist $m$ nicht endlich, setze $m \leftarrow 0{,}5a_{\mathrm{lo}} + 0{,}5a_{\mathrm{hi}}$.
+    \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ auch bei exakter rationaler Nachpr\"ufung, gib $m$ zur\"uck.
     \item \textbf{Aufl\"osungsgrenze:} Falls $m = a_{\mathrm{lo}}$ oder $m = a_{\mathrm{hi}}$ (benachbarte Gleitkommazahlen), gib \texttt{EventBracket}$(a_{\mathrm{lo}}, a_{\mathrm{hi}})$ zur\"uck (oder Endpunkt mit kleinerem $\abs{g}$).
-    \item Berechne Kandidat $s$ per inverser quadratischer Interpolation (wenn $g(a), g(b), g(c)$ paarweise verschieden) bzw.\ Sekante; pr\"ufe, ob $s$ streng zwischen $b$ und $b + 0{,}75(a-b)$ liegt und hinreichend schrumpft. Sonst setze $s \leftarrow m$ (Bisektion).
-    \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Andernfalls aktualisiere $(a, b, c, d)$ so, dass $g(a)\cdot g(b) < 0$ und $\abs{g(b)} \le \abs{g(a)}$ erhalten bleiben.
+    \item Skaliere die drei Funktionswerte durch ihren gr\"o{\ss}ten Betrag und berechne daraus $s$ per inverser quadratischer Interpolation bei paarweise verschiedenen skalierten Werten, sonst per Sekante. Setze bei Rechenfehler (Division durch null oder \"Uberlauf) $s \leftarrow m$.
+    \item Setze $G = b + 0{,}75(a-b)$, bei nicht endlichem $G$ ersatzweise $G = 0{,}25b + 0{,}75a$. Setze $p = \abs{b-c}$ nach Bisektion bzw.\ $p = \abs{c-d}$ nach Interpolation. Akzeptiere $s$ nur, wenn $s$ und $p$ endlich sind, $s$ streng zwischen $b$ und $G$ liegt, $p > \mathrm{tol}$ und $\abs{s-b} < p/2$ gilt. Setze \texttt{bisected} genau dann, wenn der Test scheitert, und verwende in diesem Fall $s \leftarrow m$.
+    \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Setze sonst $d \leftarrow c$ und $c \leftarrow b$, aktualisiere die Klammer per Vorzeichenvergleich und ordne ihre R\"ander wieder nach $\abs{g(b)} \le \abs{g(a)}$.
   \end{enumerate}
   \item Nach $\mathrm{maxiter}$ erfolglosen Versuchen: melde die Ersch\"opfung des Iterationsbudgets.
 \end{enumerate}
 \end{algorithmus}
+
+Bei $g(s)=s$ auf $[-10^{308},10^{308}]$ l\"auft die Differenz der endlichen R\"ander in \texttt{binary64} \"uber. Die einzeln halbierten R\"ander ergeben den Mittelpunkt $0$, an dem $g(0)=0$ gilt.
 
 \section{Softwareumsetzung: IEEE-754-Sonde und Wurzelklammerung}
 \label{sec:I_3_software}

@@ -16,7 +16,7 @@ Eine gro{\ss}e DEVS- oder QSS-Simulation verwaltet Zehntausende geplanter Ereign
 \noindent
 In den Kapiteln~\ref{ch:II_6} bis~\ref{ch:II_8} haben wir gesehen, wie atomare DEVS-\allowbreak Mo\-del\-le und QSS-\allowbreak Kom\-po\-nen\-ten ihre n\"achsten F\"alligkeitstermine vorhersagen. In portablen Prototypen (wie der dichten Minimumsuche in \texttt{qss.py}) bestimmt eine einfache Schleife den fr\"uhesten Termin in $\Theta(d)$ Zeit. Bei $d = 65\,025$ Gitterpunkten wird diese Suche selbst zu einem Engpass. In einer produktiven Ereignissimulation verwaltet daher eine spezialisierte Priorit\"atswarteschlange --- der \emph{Ereigniskalender} (\emph{Future Event List}, FEL) --- alle aktiven Termine.
 
-Dieses Kapitel untersucht alle sieben im Modul \texttt{nsa\_devs/calendars.py} und im C++20-Kernel \texttt{argesim\_benchmarks/kernels/calendar\_bench.cpp} implementierten Kalenderarchitekturen: den versionierten bin\"aren Heap, den intrusiven indizierten Heap, den $d$-\"aren Heap ($d = 4$), Browns \texttt{CalendarQueue}, die dreistufige \texttt{LadderQueue}, den fest begrenzten \texttt{BucketCalendar} sowie den zweistufigen hierarchischen Kalender (\texttt{HierarchicalCalendar} bzw.\ \texttt{PartitionedCalendar}). Wir leiten ihre asymptotischen Kostenformeln her, diskutieren Cache-Verhalten und \emph{Lazy Cancellation}, rechnen konkrete Heap- und Bucket-Abl\"aufe von Hand durch und vergleichen alle sieben Datenstrukturen anhand unserer realen M3-Benchmarks in Python und C++20.
+Dieses Kapitel untersucht alle sieben im Modul \texttt{nsa\_devs/calendars.py} und im C++20-Kernel \texttt{argesim\_benchmarks/kernels/calendar\_bench.cpp} implementierten Kalenderarchitekturen: den versionierten bin\"aren Heap, den intrusiven indizierten Heap, den $d$-\"aren Heap ($d = 4$), Browns \texttt{CalendarQueue}, die dreistufige \texttt{LadderQueue}, den fest begrenzten \texttt{BucketCalendar} sowie den zweistufigen \texttt{HierarchicalCalendar} mit Zeitepochen. Die Modellpartitionen des \texttt{PartitionedCalendar} dienen als gesonderter Vergleich. Wir leiten asymptotische Kostenformeln her, diskutieren Cache-Verhalten und \emph{Lazy Cancellation}, rechnen konkrete Heap- und Bucket-Abl\"aufe von Hand durch und vergleichen die sieben Datenstrukturen anhand unserer realen M3-Benchmarks in Python und C++20.
 
 % =============================================================================
 \section{Schnittstellenvertrag und Komplexit\"atsanalyse der Kalenderarbeit}
@@ -62,7 +62,7 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
 \begin{table}[!htbp]
   \centering
   \small
-  \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $P$: Partitionen).}
+  \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $E$: Eintr\"age im Epochen-Heap, $M_e$: Ereignisse im lokalen Heap der Epoche $e$).}
   \label{tab:II_9_calendars}
   \begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}X@{}}
     \toprule
@@ -74,7 +74,7 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
     \texttt{CalendarQueue} (Brown 1988) & amort.\ $O(1)$ (beschr.\ Belegung) & $O(1)$ + Bucket-Heap $O(\log K)$ & Zyklischer Zeitring; bei $K$ geballten/gleichen Zeiten $O(\log K)$ im Bucket, sonst $O(N)$-Resizes. \\
     \texttt{LadderQueue} (Tang et al.\ 2005) & amort.\ $O(1)$ (beschr.\ Belegung) & $O(1)$ + Tombstones & 3 Ebenen (\texttt{Top}/\texttt{Rungs}/\texttt{Bottom}); keine globalen Resizes, aber $O(\log K)$ bei $K$ zeitgleichen Eintr\"agen im Bucket. \\
     \texttt{BucketCalendar} (fester Horizont) & $O(1)$ (beschr.\ Bucket-Belegung, kurze Scans) & $O(1)$ + Tombstones & Direktindizierung auf $[t_0, t_0+Bw)$ plus Under-/Overflow-Heaps. \\
-    \texttt{HierarchicalCalendar} ($P$ Partitionen) & $O(\log M_p + \log P)$ & $O(\log M_p)$ lokal, Verzeichnis $O(\log P)$ & Verzeichnis-Update entf\"allt, wenn Partitionsminimum stabil bleibt. \\
+    \texttt{HierarchicalCalendar} (Zeitepochen) & $O(\log M_e)$ lokal; $O(\log E)$ je eingef\"ugter oder entfernter Epochen-ID & $O(\log M_e)$ lokal; bei Epochenwechsel ggf.\ neuer Epochen-Eintrag & Oberer Heap ordnet Epochen-IDs. Leere Epochen werden am Kopf bei \texttt{peek}/\texttt{pop} verworfen. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -116,7 +116,9 @@ Unter einem positiven endlichen mittleren Priorit\"atszuwachs \emph{und beschr\"
 
 Der \textbf{\texttt{BucketCalendar}} verzichtet auf zyklisches Wrap-Around und teilt ein bekanntes Simulationsfenster $[t_{\mathrm{start}},\, t_{\mathrm{start}} + \nbuckets\calwidth)$ in $\nbuckets$ feste F\"acher; Ereignisse vor oder nach dem Fenster landen in einem \texttt{underflow}- bzw.\ \texttt{overflow}-Min-Heap. Dies ist besonders schnell, wenn der Zeithorizont (wie in einem begrenzten PDES-Fenster) vorab bekannt ist.
 
-Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gruppiert nach Epochen-IDs in einem oberen Heap, w\"ahrend der zweistufige \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak qss\_\allowbreak pdes\_\allowbreak calendar.py} die Ereignisse auf $P$ Modellpartitionen aufteilt: Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$, w\"ahrend ein versioniertes oberes Verzeichnis genau ein g\"ultiges Minimum je aktiver Partition f\"uhrt. \"Andert ein lokales Ereignis in \texttt{PartitionedCalendar} das Partitionsminimum nicht, entf\"allt jeder Zugriff auf das Verzeichnis; andernfalls betragen die Verzeichniskosten amortisiert $O(k\log(2+P))$ f\"ur $k$ ge\"anderte Minima (exklusive gestaffelter Stale-Verzeichnis-Pops/Rebuilds).
+Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} ordnet Ereignisse nach ihrer Makrozeit festen Epochen zu. Der obere Heap speichert die Epochen-IDs, der indizierte Heap jeder Epoche ordnet die vollst\"andigen Ereignisschl\"ussel. Das Einf\"ugen in eine vorhandene Epoche \"andert nur ihren lokalen Heap, auch wenn dabei ein neues lokales Minimum entsteht. \texttt{peek} und \texttt{pop} entfernen bei Bedarf verwaiste IDs am oberen Kopf, bevor sie den lokalen Heap der ersten belegten Epoche lesen.
+
+Der \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak qss\_\allowbreak pdes\_\allowbreak calendar.py} teilt die Ereignisse auf $P$ Modellpartitionen auf. Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$. Ein versioniertes oberes Verzeichnis f\"uhrt ein g\"ultiges Minimum je aktiver Partition. Bei stabilem Partitionsminimum ist kein Update dieses Verzeichnisses n\"otig. F\"ur $k$ ge\"anderte Minima fallen im Kostenmodell $O(k\log(2+P))$ an, zu denen das Verwerfen veralteter Eintr\"age und Rebuilds hinzukommen.
 
 % =============================================================================
 \section{Geometrische Anschauung und Laufzeitvergleich}
@@ -324,7 +326,7 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu Ereigniskalendern]
-Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heaps ($d = 4$) liefern in kompiliertem Code vorteilhafte Cache-Nutzung und deterministische $O(d\log_d N)$-Worst-Case-Garantien ohne Tombstone-M\"ull; \texttt{LadderQueue} und \texttt{BucketCalendar} gl\"anzen bei gro{\ss}en, zeitlich gut verteilten Ereignismengen mit beschr\"ankter Bucket-Belegung ($O(1)$ amortisiert ohne geh\"aufte Gleichzeiten), w\"ahrend zweistufige hierarchische Kalender Partitionen erst dann entlasten, wenn lokale Umplanungen das Partitionsminimum unver\"andert lassen.
+Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heaps ($d = 4$) liefern in kompiliertem Code vorteilhafte Cache-Nutzung und deterministische $O(d\log_d N)$-Worst-Case-Garantien ohne Tombstone-M\"ull; \texttt{LadderQueue} und \texttt{BucketCalendar} profitieren von beschr\"ankter Bucket-Belegung ($O(1)$ amortisiert ohne geh\"aufte Gleichzeiten). Beim \texttt{HierarchicalCalendar} bleiben Umplanungen innerhalb einer Epoche lokal. Beim \texttt{PartitionedCalendar} bestimmt die \"Anderung des Partitionsminimums, ob das obere Verzeichnis aktualisiert wird.
 \end{merksatz}
 
 \vspace{-4pt}
@@ -333,7 +335,7 @@ Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heap
   \item Warum ben\"otigt \texttt{BinaryHeapCalendar} eine periodische Kompaktifizierung, w\"ahrend \mbox{\texttt{IndexedHeapCalendar}} ohne sie auskommt?
   \item Weshalb schneidet \texttt{DaryHeap4} in C++20 bei $20\,000$ Ereignissen schneller ab als \texttt{IndexedHeap} ($d=2$), obwohl pro Abstiegsstufe doppelt so viele Kind-Vergleiche anfallen?
   \item Wie vermeidet die \texttt{LadderQueue} die $O(N)$-Resize-Einbr\"uche der klassischen \mbox{\texttt{CalendarQueue}}?
-  \item Wann sinkt der Verzeichnisaufwand eines zweistufigen \texttt{HierarchicalCalendar} bei einem lokalen Ereignis auf null?
+  \item Warum bleibt der obere Heap des \texttt{HierarchicalCalendar} beim Umplanen innerhalb derselben Epoche unver\"andert, selbst wenn sich deren Minimum \"andert?
 \end{enumerate}
 
 \vspace{-4pt}
@@ -384,8 +386,8 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 \label{ex:II_9_4}
 Betrachten Sie ein Gitter mit $d = 10\,000$ Knoten, in dem jedes Ereignis im Mittel genau $5$ Nachbarn beeinflusst ($b = 1, u = 6, a = 5$).
 \begin{enumerate}[label=\alph*)]
-  \item Vergleichen Sie die asymptotische Arbeit pro Ereignis gem\"a{\ss} \glref{eq:II_9_bag_cost} f\"ur (i) einen naiven linearen Kandidatenscan ($\Theta(d)$), (ii) einen sp\"arlichen \texttt{IndexedHeapCalendar} und (iii) eine zweistufige Partitionierung in $P = 100$ Teilgebiete (Annahme: $5/6$ aller Nachbarn liegen in derselben Partition und \"andern das dortige Minimum in $20\,\%$ der F\"alle).
-  \item Erkl\"aren Sie anhand der gemessenen M3-Zahlen aus \abschnref{sec:II_9_labor}, warum \mbox{\texttt{HierarchicalCalendar}} bei rein zuf\"alligen Einzel-Pushes/Pops in Python langsamer als \mbox{\texttt{LadderQueue}} war, obwohl er asymptotisch bei lokalen Partitionen skaliert.
+  \item Vergleichen Sie die asymptotische Arbeit pro Ereignis gem\"a{\ss} \glref{eq:II_9_bag_cost} f\"ur (i) einen naiven linearen Kandidatenscan ($\Theta(d)$), (ii) einen sp\"arlichen \texttt{IndexedHeapCalendar} und (iii) einen \texttt{PartitionedCalendar} mit $P = 100$ gleich gro{\ss}en Modellpartitionen. Geben Sie die Verzeichniskosten in Abh\"angigkeit von der Zahl $k$ ge\"anderter Partitionsminima an.
+  \item Der \texttt{HierarchicalCalendar} mit Epochenbreite $10$ enth\"alt bereits Termine f\"ur $t=5$ und $t=7$. Was \"andert das Einf\"ugen bei $t=3$ im lokalen Heap und im oberen Heap? Vergleichen Sie anschlie{\ss}end die gemessenen M3-Zeiten f\"ur \texttt{HierarchicalCalendar} und \texttt{LadderQueue} aus \abschnref{sec:II_9_labor}. Welche Zusatzarbeit der Epochenstruktur ist m\"oglich, und was l\"asst sich aus den Gesamtzeiten allein ablesen?
 \end{enumerate}
 \loesungsverweis[II]{sol:II_9_4}
 \end{aufgabe}

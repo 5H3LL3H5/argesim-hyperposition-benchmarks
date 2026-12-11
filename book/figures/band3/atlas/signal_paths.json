@@ -8,17 +8,9 @@
       "paper": "https://proceedings.mlr.press/v202/bonev23a/bonev23a.pdf",
       "locator": "Bonev et al., ICML 2023, Sec. 3.4, Eq. (8); Sec. 4.1, Eq. (11); App. B.1, Eqs. (24)-(27): spherical projection, learned mode filter and latitude quadrature after the azimuthal FFT."
     },
-    "uno": {
-      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
-      "locator": "UNO2d.forward: preserve h_enc, upsample the bottleneck to the encoder grid, concatenate h_up and h_enc on the channel axis, then apply up_proj and dec1."
-    },
     "gino": {
       "paper": "argesim_benchmarks/solvers/sciml/operators.py",
       "locator": "GINO.forward: concatenate source coordinates with point features before encoding and append the unsigned nearest-sample distance to the latent grid before FNO2d."
-    },
-    "localno": {
-      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
-      "locator": "LocalNO2d.__init__ and .forward; SpectralConv2d.forward: sum the FFT filter, 3-by-3 local convolution and 1-by-1 skip before GELU. The card depicts the spectral and local stencil branches."
     },
     "modal": {
       "paper": "argesim_benchmarks/solvers/sciml/operators.py",
@@ -50,6 +42,53 @@
       ["fft", "modes"],
       ["modes", "ifft"],
       ["ifft", "sum"],
+      ["input", "skip", "vh"],
+      ["skip", "sum", "hv"],
+      ["sum", "activation"]
+    ]
+  },
+  "uno": {
+    "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+    "locator": "UNO2d.forward: preserve h_enc, upsample the bottleneck to the encoder grid, concatenate h_up and h_enc on the channel axis, then apply up_proj and dec1.",
+    "nodes": {
+      "encoder": {"cell": [1, 0], "label": "Encodermerkmale"},
+      "down": {"cell": [0, 1], "label": "Verkleinerung"},
+      "coarse": {"cell": [0, 2], "label": "Grober Operator"},
+      "up": {"cell": [0, 3], "label": "Hochskalierung"},
+      "skip": {"cell": [2, 1], "label": "Feiner Encoder-Skip"},
+      "fusion": {"cell": [1, 3], "label": "Fusion (Concat)"},
+      "decoder": {"cell": [1, 4], "label": "Feiner Decoder"}
+    },
+    "edges": [
+      ["encoder", "down", "vh"],
+      ["down", "coarse"],
+      ["coarse", "up"],
+      ["up", "fusion"],
+      ["encoder", "skip", "vh"],
+      ["skip", "fusion", "hv"],
+      ["fusion", "decoder"]
+    ]
+  },
+  "localno": {
+    "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+    "locator": "LocalNO2d.__init__ and .forward; SpectralConv2d.forward: sum the FFT filter, 3-by-3 local convolution and 1-by-1 skip before GELU.",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Rastermerkmale"},
+      "fft": {"cell": [0, 1], "label": "FFT"},
+      "modes": {"cell": [0, 2], "label": "Modenmischung"},
+      "ifft": {"cell": [0, 3], "label": "iFFT"},
+      "local": {"cell": [1, 1], "label": "Lokalfilter 3x3"},
+      "skip": {"cell": [2, 1], "label": "Skip 1x1"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "activation": {"cell": [1, 4], "label": "GELU"}
+    },
+    "edges": [
+      ["input", "fft", "vh"],
+      ["fft", "modes"],
+      ["modes", "ifft"],
+      ["ifft", "sum"],
+      ["input", "local"],
+      ["local", "sum"],
       ["input", "skip", "vh"],
       ["skip", "sum", "hv"],
       ["sum", "activation"]

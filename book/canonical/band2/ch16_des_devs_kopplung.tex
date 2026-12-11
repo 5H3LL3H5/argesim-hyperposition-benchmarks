@@ -246,7 +246,7 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
   \item \textbf{Absage (\texttt{cancel(e)}):} Setze $e.\mathrm{cancelled} \leftarrow \mathrm{true}$ (idempotent in $\bigO(1)$).
   \item \textbf{Hauptschleife (\texttt{run(t\_end)}):} $n_{\mathrm{proc}} \leftarrow 0$. Solange $H \neq \emptyset$:
   \begin{enumerate}
-    \item Verwerfe stornierte Eintr\"age am Kopf von $H$ (\texttt{while H[0].cancelled: heappop(H)}).
+    \item Verwerfe stornierte Eintr\"age am Kopf von $H$ (\texttt{while H and H[0].cancelled: heappop(H)}).
     \item Falls $H = \emptyset$ oder $H[0].t.\mathrm{macro} > t_{\mathrm{end}}$: Schleife beenden.
     \item Falls $n_{\mathrm{proc}} \ge N_{\max}$: Abbruch (\texttt{max\_events}).
     \item Im seriellen Callback-Scheduler gilt folgender Schritt. Entnehme $e \leftarrow \mathrm{heappop}(H)$, setze $t_{\mathrm{akt}} \leftarrow e.t$, f\"uhre $e.\mathrm{fn}()$ aus (kann neue Ereignisse f\"ur $t' \ge t_{\mathrm{akt}}$ planen), $n_{\mathrm{proc}} \leftarrow n_{\mathrm{proc}} + 1$.
