@@ -203,9 +203,10 @@ identifies the archival originals at `803ad2fff0f864aef5fab608453cbd666a9f9269`
 and tree `7c4dea07dbeec2700b9ca3bf57743161b8500a5b`. This round used the
 receipt and the [resolved source matrix](source-transfer-matrix.csv) instead
 of rereading the private objects. For the twelve rows, the ten distinct
-current labeled spans resolve uniquely at their recorded lines. Their
-heading-to-heading bytes match the source-binding refresh
-`575d3946faa93431f30f93d47e390e12878fc2a4`. Exact SHA-256 values are in
+current labeled spans resolve uniquely at their recorded lines. Nine spans
+match the source-binding refresh `575d3946faa93431f30f93d47e390e12878fc2a4`
+byte for byte. The ST-P080 span carries the citation correction below. Exact
+SHA-256 values are in
 [the section inventory](section-inventory.csv). SB/ST addresses refer to
 physical PDF pages. Z05 has both outer ZIP and inner checksum evidence.
 Z15 is covered by the outer ZIP and has a recorded entry digest, with no
@@ -222,7 +223,7 @@ individual entry in the inner `BELEGE.sha256` file.
 | ST-P075 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L516), [3D contract context](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L477) | Paraphrases axial 4-to-8 refinement, ramp distinction and reported signed lift. Missing meshes, states, time series and convergence evidence. Original curves and data rights unverified. |
 | ST-P076 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L516) | Paraphrases two 864-cell meshes and signed lifts for axial vs angular-plus-cross-strip refinement. Missing layouts, fields and local errors. Curves and pilot-data rights unverified. |
 | ST-P077 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L516) | Paraphrases the 1741/2626/3869 element counts and wall targets. Meshes, geometric maps and generator are missing for measuring curvature and first-cell size. Original graphics and data rights unverified. |
-| ST-P080 | [III.5 force comparison](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L668) | Paraphrases signed numerical references and the rounded T3 pressure/shear/mantle and momentum-balance values. Missing force time series, fields and evaluation chain. Rights to archive force assets and the third-party John/Wiley figure are unverified. The adjacent 2D3 table belongs to Z09. |
+| ST-P080 | [III.5 force comparison](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L668) | Reports the ST80 graphical estimate of signed 3D lift (about -0.0109, reading tolerance +/-0.0002), citing John (2006), Fig. 2, p. 848, DOI 10.1002/fld.1080. The figure is referenced; no prose or artwork is reproduced. The rounded T3 pressure/shear/mantle and momentum-balance values are archive pilot aggregates. Force time series, fields and the evaluation chain remain missing. Rights to archive force assets and the John/Wiley figure are unverified. The adjacent Z09 2D3 table uses John (2004), DOI 10.1002/fld.679. |
 | ZIP-Z05 | [III.5 cycles](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L743) | Paraphrases 14 sampled cycles in `belege/dortmund_2d2_L2_cycles.json` and derives the first-period `T=0.34 s` and `St=5/17`. Missing full series, continuous extrema, starting field and historical run attribution. Rights to the JSON and underlying data unverified. |
 | ZIP-Z15 | [II.12 archive-wrapper paragraph](../../../../book/canonical/band2/ch22_speicher_parallel_performance.tex#L204) | Describes monotonic walltime, child CPU/RSS and exit status from a static reading of `measure_run.py`. Missing command, rank/phase accounting, `timing.json` and `process.log`. Script redistribution rights unverified. |
 
@@ -239,9 +240,9 @@ supply neither an object-specific license nor a numerical reproduction receipt.
 The offline pytest selection ran the upper-corner regression, source-matrix
 address resolution, separation of teaching/reproduction/rights statuses,
 Z05 and ST80 arithmetic and exact inventory binding. Five tests and both
-corner subtests passed. The inventory refresh changes only the
+corner subtests passed. That D2Q9 inventory refresh changed only the
 `sol:II_11_4` section row; the listing inventory and source-transfer matrix
-remain byte-identical. As a negative control the new regression rejects the
+were byte-identical in that round. As a negative control the new regression rejects the
 pinned old solution at the missing side-only classification. Git whitespace,
 ASCII, Python lint and the ledger's local links were checked. The next
 independent check can compare this ledger with the exact child, confirm the
