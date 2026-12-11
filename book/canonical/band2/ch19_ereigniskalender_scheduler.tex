@@ -192,11 +192,11 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
 
 \begin{algorithmus}[Breitensch\"atzung und Re-Sizing in \texttt{CalendarQueue}]
 \label{alg:II_9_calendar_resize}
-\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, neue Bucketzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ (nach $N > 2\nbuckets \Rightarrow 2\nbuckets$, $N < \nbuckets/2 \Rightarrow \nbuckets/2$ oder Tombstone-Kompaktifizierung).
+\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, bisherige Fachbreite $\calwidth$, neue Bucketzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ (nach $N > 2\nbuckets \Rightarrow 2\nbuckets$, $N < \nbuckets/2 \Rightarrow \nbuckets/2$ oder Tombstone-Kompaktifizierung).
 \begin{enumerate}
   \item \textbf{Stichprobe:} Extrahiere die $m = \min(N, 25)$ kleinsten Makrozeiten $t_{(0)} \le \dots \le t_{(m-1)}$ aus $\mathcal{A}$.
-  \item \textbf{Ausrei{\ss}er-Filter:} Bilde positive Abst\"ande $\mathcal{D} = \{d_k = t_{(k+1)} - t_{(k)} > 0\}$. Falls $\mathcal{D} \neq \emptyset$, berechne $\bar{d} = \mathrm{mean}(\mathcal{D})$ und setze die neue Fachbreite $\calwidth' = \mathrm{mean}\{d \in \mathcal{D} : d \le 3\bar{d}\}$ (sonst $\calwidth' \leftarrow \bar{d}$ bzw.\ $1{,}0$).
-  \item \textbf{Re-Hashing:} Allokiere $\nbuckets'$ leere Bucket-Heaps, f\"uge jeden aktiven Eintrag $e \in \mathcal{A}$ in Bucket $\lfloor t_e / \calwidth' \rfloor \bmod \nbuckets'$ ein und setze $\calepoch_{\mathrm{cur}} \leftarrow \min_{e \in \mathcal{A}} \lfloor t_e / \calwidth' \rfloor$.
+  \item \textbf{Breite:} F\"ur $m<2$ behalte $\calwidth'=\calwidth$. Sonst sammle die positiven endlichen Nachbarabst\"ande $\mathcal{D}$ und setze bei $\mathcal{D}=\emptyset$ die Breite auf $1{,}0$. Andernfalls berechne $\bar d=\mathrm{mean}(\mathcal{D})$ und verwende den Mittelwert der Abst\"ande $d\le3\bar d$ (bei leerem Filter verwende $\bar d$). Ist das Ergebnis nicht positiv und endlich, verwende $1{,}0$.
+  \item \textbf{Re-Hashing:} Allokiere $\nbuckets'$ leere Bucket-Heaps, f\"uge jeden aktiven Eintrag $e \in \mathcal{A}$ in Bucket $\lfloor t_e / \calwidth' \rfloor \bmod \nbuckets'$ ein und setze $\calepoch_{\mathrm{cur}}$ auf die kleinste Epoche der eingef\"ugten Eintr\"age, bei $\mathcal{A}=\emptyset$ auf $0$.
 \end{enumerate}
 \end{algorithmus}
 

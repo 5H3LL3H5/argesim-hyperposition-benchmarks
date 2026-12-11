@@ -79,13 +79,13 @@ folgt unmittelbar die Restgliedabsch\"atzung $\abs{\int_t^{t+h}\cdots\,\mathrm{d
   = \sum_{k=1}^{p-1}\frac{\abs{d_i^{(k)}(t^+)}}{k!}\,h^k + \frac{B_p}{p!}\,h^p.
   \label{eq:II_10_qss_envelope}
 \end{equation}
-F\"ur alle strikt fr\"uheren Zeiten als das erste Erreichen von $E_p(h) = r_i$ (bei Gleichheit $E_p(h) = r_i$ ist erst ein Randkontakt m\"oglich, vorher kein Ausgang) liefert jedes solche $h \le H$ einen zertifizierten Ausgabeschutz! Bei exakt abgeglichenen Startableitungen ($d_i^{(1..p-1)}(t^+) = 0$) vereinfacht sich die garantierte Dauer auf
+F\"ur alle strikt fr\"uheren Zeiten als das erste Erreichen von $E_p(h) = r_i$ (bei Gleichheit $E_p(h) = r_i$ ist erst ein Randkontakt m\"oglich, vorher kein Ausgang) liefert jedes solche $h \le H$ einen zertifizierten Ausgabeschutz! Bei exakt abgeglichenen Startableitungen ($d_i^{(1..p-1)}(t^+) = 0$) ergeben sich die ungekappten H\"ullenwurzeln
 \[
-  h_{\mathrm{QSS1}} = \frac{r_i}{B_1}, \qquad
-  h_{\mathrm{QSS2}} = \sqrt{\frac{2 r_i}{B_2}}, \qquad
-  h_{\mathrm{QSS3}} = \sqrt[3]{\frac{6 r_i}{B_3}}.
+  s_{\mathrm{QSS1}} = \frac{r_i}{B_1}, \qquad
+  s_{\mathrm{QSS2}} = \sqrt{\frac{2 r_i}{B_2}}, \qquad
+  s_{\mathrm{QSS3}} = \sqrt[3]{\frac{6 r_i}{B_3}}.
 \]
-\"Uber alle auf Kanal $i \to j$ sichtbaren Ausg\"ange $D_{ij}$ (plus etwaiger direkter Steigungsweiterleitungen $F_{ij}$) gilt $\lookahead_{ij} = \min\bigl(F_{ij},\, \min_{a \in D_{ij}} h_a\bigr)$ (mit gerichteter Abrundung im bin\"aren Zeitformat). Beachte zwei wichtige Grenzen: Erstens kann bei schrumpfender Reserve $r_i \propto 2^{-n}$ eine unendliche Zeno-Folge kleiner Fortschritte entstehen; zweitens koppelt eine elliptische Poisson-Gleichung (wie in CP2) sofort alle Zellen global, sodass der geometrische Lookahead verschwindet und auf dem $257^2$-Gitter nur ein medianer Abstand von $\scinum{1{,}03}{-9}$ in $t^*$ verbleibt. (Verfahren mit kontrolliertem Zeitversatz ohne strikte Synchronisation wie bei Bergero, Kofman und Cellier \cite{bergero2013parallelqss} erzeugen einen eigenen numerischen Zusatzfehler und ben\"otigen daher ein eigenes Fehlerbudget.)
+Begrenze f\"ur jeden Ausgang $a$ die erste H\"ullenwurzel $s_a$ (oder $\infty$ ohne Wurzel) auf seinen zertifizierten Horizont: $h_a = \min(H_a,s_a)$. Bei $r_a=1$, $B_1=1/4$ und $H_a=1$ ergibt die QSS1-Wurzel $4$, abgesichert ist $h_a=1$ (vgl.\ \texttt{qss\_pdes\_calendar.py}, \abschnref{sol:II_10_3}). \"Uber alle auf Kanal $i \to j$ sichtbaren Ausg\"ange $D_{ij}$ (plus etwaiger direkter Steigungsweiterleitungen $F_{ij}$) gilt $\lookahead_{ij} = \min\bigl(F_{ij},\, \min_{a \in D_{ij}} h_a\bigr)$ (mit gerichteter Abrundung im bin\"aren Zeitformat). Beachte zwei wichtige Grenzen: Erstens kann bei schrumpfender Reserve $r_i \propto 2^{-n}$ eine unendliche Zeno-Folge kleiner Fortschritte entstehen; zweitens koppelt eine elliptische Poisson-Gleichung (wie in CP2) sofort alle Zellen global, sodass der geometrische Lookahead verschwindet und auf dem $257^2$-Gitter nur ein medianer Abstand von $\scinum{1{,}03}{-9}$ in $t^*$ verbleibt. (Verfahren mit kontrolliertem Zeitversatz ohne strikte Synchronisation wie bei Bergero, Kofman und Cellier \cite{bergero2013parallelqss} erzeugen einen eigenen numerischen Zusatzfehler und ben\"otigen daher ein eigenes Fehlerbudget.)
 
 % =============================================================================
 \section{Optimistische Synchronisation: Time Warp, Rollbacks und GVT}
