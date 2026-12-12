@@ -4,9 +4,9 @@ import unittest
 from pathlib import Path
 
 from argesim_benchmarks.models.c18_nonlinear_identification import (
-    C18_FIGURE_PDF_SHA256,
+    C18_SYNTHETIC_CSV_SHA256,
     C18DataSet,
-    c18_digitized_data,
+    c18_synthetic_data,
     load_c18_csv,
     run_c18_tasks,
 )
@@ -15,7 +15,7 @@ from argesim_benchmarks.runner import _suite_arguments
 
 class C18DataTests(unittest.TestCase):
     def test_missing_data_are_never_silently_reconstructed(self):
-        training, validation = c18_digitized_data(sampling_hz=5)
+        training, validation = c18_synthetic_data(sampling_hz=5)
         for args in ({}, {"training": training}, {"validation": validation}):
             with (
                 self.subTest(args=tuple(args)),
@@ -24,7 +24,7 @@ class C18DataTests(unittest.TestCase):
                 run_c18_tasks(**args, epochs=1)
         with self.assertRaisesRegex(ValueError, "cannot be combined"):
             run_c18_tasks(training, validation, use_digitized=True)
-        self.assertTrue(_suite_arguments("smoke")[("C18", "all")]["use_digitized"])
+        self.assertTrue(_suite_arguments("smoke")[("C18", "all")]["use_synthetic"])
         self.assertNotIn(("C18", "all"), _suite_arguments("definition"))
 
     def test_data_are_immutable_snapshots(self):
@@ -35,7 +35,7 @@ class C18DataTests(unittest.TestCase):
         self.assertIsInstance(data.force, tuple)
 
     def test_mixed_sampling_rates_and_digitized_sources_are_rejected(self):
-        training, validation = c18_digitized_data(sampling_hz=5)
+        training, validation = c18_synthetic_data(sampling_hz=5)
         other_rate = C18DataSet(
             validation.thickening, validation.force, sampling_hz=100
         )
@@ -48,31 +48,31 @@ class C18DataTests(unittest.TestCase):
             run_c18_tasks(training, other_source)
 
     def test_results_carry_both_data_identities(self):
-        training, validation = c18_digitized_data(sampling_hz=5)
+        training, validation = c18_synthetic_data(sampling_hz=5)
         result = run_c18_tasks(training, validation, epochs=1)
-        self.assertEqual(result.training_data.kind, "digitized")
+        self.assertEqual(result.training_data.kind, "synthetic")
         self.assertEqual(result.validation_data.sampling_hz, 5)
         self.assertEqual(result.training_data.samples, len(training.force))
         self.assertNotEqual(
             result.training_data.signal_sha256, result.validation_data.signal_sha256
         )
         self.assertEqual(len(result.training_data.signal_sha256), 64)
-        self.assertEqual(result.training_data.source_sha256, C18_FIGURE_PDF_SHA256)
-        self.assertEqual(result.validation_data.source_sha256, C18_FIGURE_PDF_SHA256)
+        self.assertEqual(result.training_data.source_sha256, C18_SYNTHETIC_CSV_SHA256)
+        self.assertEqual(result.validation_data.source_sha256, C18_SYNTHETIC_CSV_SHA256)
 
-    def test_vector_figure_grid_preserves_endpoints_and_sub_200_ms_structure(self):
-        training, validation = c18_digitized_data()
-        low, _ = c18_digitized_data(sampling_hz=5)
-        double, _ = c18_digitized_data(sampling_hz=200)
+    def test_synthetic_grid_preserves_subsample_and_interpolation(self):
+        training, validation = c18_synthetic_data()
+        low, _ = c18_synthetic_data(sampling_hz=5)
+        double, _ = c18_synthetic_data(sampling_hz=200)
         self.assertEqual(len(low.force), 100)
         self.assertEqual(low.force, training.force[::20])
         self.assertEqual(double.force[::2], training.force)
-        self.assertEqual((training.force[0], validation.force[0]), (0.298535, 0.010657))
-        self.assertEqual(
-            (training.force[-1], validation.force[-1]), (0.036499, 0.135793)
-        )
-        linear_midpoint = (training.force[0] + training.force[20]) / 2
-        self.assertGreater(abs(training.force[10] - linear_midpoint), 0.05)
+        self.assertEqual((training.force[0], validation.force[0]), (0.0, 0.0))
+        self.assertNotEqual(training.force, validation.force)
+        with self.assertRaisesRegex(ValueError, "local"):
+            run_c18_tasks(use_digitized=True, epochs=1)
+        with self.assertRaisesRegex(ValueError, "cannot be combined"):
+            run_c18_tasks(use_synthetic=True, use_digitized=True, epochs=1)
 
     def test_distinct_filenames_cannot_turn_training_into_validation(self):
         header = "time_s,thickening,force\n"

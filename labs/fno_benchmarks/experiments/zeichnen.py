@@ -81,4 +81,4 @@ if __name__ == "__main__":
     plt.rcParams.update({"font.size": 9.5, "font.family": "DejaVu Sans", "axes.spines.top": False,
                          "axes.spines.right": False, "text.color": INK, "svg.hashsalt": "argesim-fno-2026"})
     groundwater()
-    identification()
+    # Historical identification() is private, opt-in and not part of this distribution.

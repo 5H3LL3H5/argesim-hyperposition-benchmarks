@@ -5,9 +5,8 @@ from argesim_benchmarks.catalog import BenchmarkStatus, benchmark
 from argesim_benchmarks.models.c18_nonlinear_identification import (
     C18_PUBLISHED_TRANSFER,
     C18DataSet,
-    C18LinearModel,
     c18_correlation,
-    c18_digitized_data,
+    c18_synthetic_data,
     c18_error_trend,
     fit_c18_linear,
     predict_c18_linear,
@@ -16,29 +15,21 @@ from argesim_benchmarks.models.c18_nonlinear_identification import (
 
 
 class C18Tests(unittest.TestCase):
-    def test_digitized_provenance_and_published_scale_correlations(self) -> None:
+    def test_synthetic_provenance_and_recurrence(self) -> None:
         self.assertEqual(benchmark("C18").status, BenchmarkStatus.SPECIFIED)
-        training, validation = c18_digitized_data()
+        training, validation = c18_synthetic_data()
         self.assertEqual(len(training.force), 2000)
         self.assertEqual(len(validation.force), 2000)
-        self.assertIn("digitized", training.provenance)
-        model = fit_c18_linear(training)
         self.assertEqual(C18_PUBLISHED_TRANSFER, (1.586, -0.5985, 0.5289, -0.5206))
-        # Apply the published coefficients without fitting to these curves.
-        published = C18LinearModel(*C18_PUBLISHED_TRANSFER)
-        for data, reference, refitted in (
-            (training, 0.95347, 0.9418),
-            (validation, 0.94231, 0.9331),
-        ):
-            self.assertAlmostEqual(
-                c18_correlation(data.force, predict_c18_linear(published, data)),
-                reference, delta=0.000005,
-            )
-            self.assertAlmostEqual(
-                c18_correlation(data.force, predict_c18_linear(model, data)),
-                refitted,
-                delta=0.0001,
-            )
+        for data in (training, validation):
+            self.assertEqual(data.kind, "synthetic")
+            self.assertIn("C18-SYNTHETIC-v1", data.provenance)
+            for i in range(2, len(data.force)):
+                u, y = data.thickening, data.force
+                expected = 0.6*y[i-1] - 0.15*y[i-2] + 0.2*u[i] + 0.1*u[i-1] + 0.25*u[i]**2
+                self.assertLessEqual(abs(y[i] - expected), 1.02e-6)
+        model = fit_c18_linear(training)
+        self.assertGreater(c18_correlation(validation.force, predict_c18_linear(model, validation)), 0.9)
 
     def test_arx_estimator_recovers_known_system(self) -> None:
         rng = random.Random(18)
@@ -57,7 +48,7 @@ class C18Tests(unittest.TestCase):
             self.assertAlmostEqual(actual, reference, delta=1.0e-8)
 
     def test_all_identification_paths_execute_deterministically(self) -> None:
-        training, validation = c18_digitized_data(sampling_hz=5)
+        training, validation = c18_synthetic_data(sampling_hz=5)
         first = run_c18_tasks(training, validation, epochs=20)
         second = run_c18_tasks(training, validation, epochs=20)
         self.assertEqual(first, second)

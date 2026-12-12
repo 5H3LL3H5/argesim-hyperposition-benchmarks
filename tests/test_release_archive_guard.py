@@ -394,7 +394,7 @@ class ReleaseArchiveTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue())['status'], 'FAIL')
 
     def test_actual_producer_builds_all_variants_without_pdf(self):
-        csv_path = 'argesim_benchmarks/data/c18_figure_traces.csv'
+        csv_path = 'argesim_benchmarks/data/c18_synthetic_traces.csv'
         notice = 'docs/C18_FIGURE_RECONSTRUCTION.md'
         for path in (csv_path, notice):
             self.f.put(path, (BASE / path).read_bytes())

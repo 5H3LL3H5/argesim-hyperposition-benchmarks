@@ -120,6 +120,30 @@ class SciMLDiagnosticsTests(unittest.TestCase):
         for trajectory in range(20):
             self.assertEqual(assignments[trajectory], assignments[trajectory + 20])
 
+    def test_negative_study_c18_uses_synthetic_5_hz_pair(self) -> None:
+        from argesim_benchmarks.experiments.sciml_operator_study import (
+            _load_c18_negative_study_data,
+        )
+        from argesim_benchmarks.models.c18_nonlinear_identification import (
+            C18_SYNTHETIC_CSV_SHA256,
+            c18_synthetic_data,
+        )
+
+        selected = _load_c18_negative_study_data()
+        full = c18_synthetic_data(sampling_hz=100)
+        for role, low, high in zip(("training", "validation"), selected, full, strict=True):
+            with self.subTest(role=role):
+                self.assertEqual(low.kind, "synthetic")
+                self.assertEqual(low.source_sha256, C18_SYNTHETIC_CSV_SHA256)
+                self.assertIn(f"C18-SYNTHETIC-v1; {role}; 5 Hz from 100 Hz source grid",
+                              low.provenance)
+                self.assertEqual(low.sampling_hz, 5.0)
+                self.assertEqual(len(low.force), 100)
+                self.assertEqual(low.thickening, high.thickening[::20])
+                self.assertEqual(low.force, high.force[::20])
+        self.assertNotEqual(selected[0].thickening, selected[1].thickening)
+        self.assertNotEqual(selected[0].force, selected[1].force)
+
 
 @unittest.skipUnless(TORCH_AVAILABLE, "requires PyTorch")
 class SciMLOperatorTests(unittest.TestCase):
@@ -775,7 +799,11 @@ class SciMLOperatorTests(unittest.TestCase):
         self.assertTrue(neg["autoregressive_rollout_1d"]["blew_up"])
         self.assertGreater(neg["autoregressive_rollout_1d"]["error_growth_ratio"], 2.0)
         self.assertTrue(neg["small_sample_budget_n8"]["classical_wins"])
-        self.assertIn("digitized", neg["c18_identification_gap"]["provenance"])
+        c18 = neg["c18_identification_gap"]
+        self.assertEqual(c18["kind"], "synthetic")
+        self.assertEqual(c18["sampling_hz"], 5.0)
+        self.assertIn("C18-SYNTHETIC-v1; training; 5 Hz from 100 Hz source grid",
+                      c18["provenance"])
 
 
 if __name__ == "__main__":

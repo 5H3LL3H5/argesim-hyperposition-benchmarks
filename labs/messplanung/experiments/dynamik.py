@@ -367,7 +367,7 @@ def sir():
 
 
 def identification():
-    _, data = c18.c18_digitized_data()
+    _, data = c18.c18_synthetic_data()
     offsets = (0, 4, 8, 12, 16, 20, 24)
     rows = []
     for start in range(100, 1700, 80):
@@ -381,12 +381,12 @@ def identification():
         )
     return case(
         "C18",
-        "Zwanzig getrennte Zeitfenster der rekonstruierten Pr\u00fcfkurve",
-        "C18 publizierte Abbildung, rekonstruierte Werte bei 100 Hz",
+        "Zwanzig Zeitfenster der synthetischen Testreihe",
+        "C18-SYNTHETIC-v1, dimensionslose Werte bei 100 Hz",
         [Quantity("Kraft 450 ms nach Fensterbeginn", "Datenskala", 0.04)],
         probes("Verdickung", "Datenskala", 0.05, [10 * i for i in offsets], "ms"),
         rows,
-        "rekonstruierte Kurvenspur",
+        "synthetische Kurvenspur",
     )
 
 

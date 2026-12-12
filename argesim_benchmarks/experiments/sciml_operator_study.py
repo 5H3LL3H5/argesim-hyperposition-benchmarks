@@ -15,7 +15,8 @@ from typing import Any
 import numpy as np
 
 from ..models.c18_nonlinear_identification import (
-    c18_digitized_data,
+    C18DataSet,
+    c18_synthetic_data,
     run_c18_tasks,
 )
 from ..solvers.control.rom import build_heat_1d_operators, compute_pod
@@ -565,6 +566,11 @@ def _run_pointcloud_geometry_benchmark(*, seed: int, epochs: int) -> dict[str, A
     return results
 
 
+def _load_c18_negative_study_data() -> tuple[C18DataSet, C18DataSet]:
+    """Use independent synthetic training/validation signals on the 5 Hz grid."""
+    return c18_synthetic_data(sampling_hz=5)
+
+
 def _run_negative_results_study(*, seed: int, epochs: int) -> dict[str, Any]:
     """Document explicit SciML negative results: rollout blowup, small-N, C18 gap."""
     # 1. Long-horizon 1D heat/advection autoregressive rollout blowup
@@ -630,7 +636,7 @@ def _run_negative_results_study(*, seed: int, epochs: int) -> dict[str, Any]:
         modal_sm_err = _rel_l2(modal_sm(torch.from_numpy(x_sm[te_s])).numpy(), y_sm[te_s])
 
     # 3. C18 nonlinear identification: teacher-forced vs free-run gap & data provenance
-    tr_c18, va_c18 = c18_digitized_data(sampling_hz=5)
+    tr_c18, va_c18 = _load_c18_negative_study_data()
     c18_res = run_c18_tasks(tr_c18, va_c18, epochs=25)
 
     return {
@@ -649,6 +655,9 @@ def _run_negative_results_study(*, seed: int, epochs: int) -> dict[str, Any]:
             "classical_wins": modal_sm_err < fno_sm_err,
         },
         "c18_identification_gap": {
+            "kind": c18_res.training_data.kind,
+            "training_signal_sha256": c18_res.training_data.signal_sha256,
+            "validation_signal_sha256": c18_res.validation_data.signal_sha256,
             "provenance": c18_res.training_data.provenance,
             "sampling_hz": c18_res.training_data.sampling_hz,
             "linear_arx_val_corr": c18_res.linear.validation_correlation,

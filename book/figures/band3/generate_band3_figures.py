@@ -38,7 +38,8 @@ from argesim_benchmarks.models.c09_fuzzy_tanks import c09_run_benchmark  # noqa:
 from argesim_benchmarks.models.c10_dining_philosophers import c10_task_a  # noqa: E402
 from argesim_benchmarks.models.c12_collision import c12_task_a  # noqa: E402
 from argesim_benchmarks.models.c18_nonlinear_identification import (  # noqa: E402
-    c18_digitized_data,
+    c18_synthetic_data,
+    run_c18_tasks,
 )
 from argesim_benchmarks.models.c19_groundwater import (  # noqa: E402
     c19_analytical_transient,
@@ -924,21 +925,27 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
 
 
 def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
-    """III.7: C18 digitized 100 Hz identification (ARX vs static/recurrent ANN)."""
-    train_ds, val_ds = c18_digitized_data()
-    sciml = json.loads(DATA_M4_SCIML.read_text(encoding="ascii"))
-    c18_gap = sciml["negative_results"]["c18_identification_gap"]
+    """III.7: synthetic C18-style identification; not a measurement replay."""
+    train_ds, val_ds = c18_synthetic_data()
+    tr, va = c18_synthetic_data(sampling_hz=5)
+    res = run_c18_tasks(tr, va, epochs=25)
+    c18_gap = {
+        "linear_arx_val_corr": res.linear.validation_correlation,
+        "parallel_ann_val_corr": res.parallel_ann.validation_correlation,
+        "dynamic_ann_one_step_val_corr": res.dynamic_ann_one_step.validation_correlation,
+        "dynamic_ann_free_run_val_corr": res.dynamic_ann.validation_correlation,
+    }
 
     fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.58)
     fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
 
-    # Panel A: Digitized 100 Hz force signal (validation segment) & thickening
+    # Panel A: Synthetic 100 Hz force signal (validation segment) & thickening
     t_val = np.arange(len(val_ds.force)) / val_ds.sampling_hz
     t_tr = np.arange(len(train_ds.force)) / train_ds.sampling_hz
     ax_a.plot(t_tr[:800], train_ds.force[:800], color=PALETTE["slate"], alpha=0.75, lw=1.0, label="Training: Kraft F (100 Hz)")
     ax_a.plot(t_val[:800], val_ds.force[:800], color=PALETTE["blue"], lw=1.2, label="Validierung: Kraft F (100 Hz)")
     ax_a.plot(t_val[:800], np.asarray(val_ds.thickening[:800]) * 5.0, "--", color=PALETTE["orange"], lw=1.0, label="Validierung: 5\u00b7Verdickung u(t)")
-    _panel_title(ax_a, "A", "C18: 100-Hz-Signale (digitalisiert)")
+    _panel_title(ax_a, "A", "C18: 100-Hz-Signale (synthetisch)")
     ax_a.set_xlabel("Zeit t [s]")
     ax_a.set_ylabel("Normierte Amplitude [1]")
     ax_a.set_ylim(-0.3, 5.5)
@@ -958,23 +965,14 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
         c18_gap["dynamic_ann_one_step_val_corr"],
         c18_gap["dynamic_ann_free_run_val_corr"],
     ]
-    pub_refs = [0.94, 0.98, 0.98, 0.98]
     x_pos = np.arange(len(models)) * 1.75
     w = 0.36
     b1 = ax_b.bar(
-        x_pos - w * 1.12,
+        x_pos,
         corrs,
         width=w,
         color=PALETTE["blue"],
-        label="5-Hz-Unterabtastung (Rekonstr.)",
-    )
-    b2 = ax_b.bar(
-        x_pos + w * 1.12,
-        pub_refs,
-        width=w,
-        color=PALETTE["grid"],
-        edgecolor=PALETTE["slate"],
-        label="Histor. 100-Hz-Lit. (Beli\u010d)",
+        label="5-Hz-Unterabtastung (synthetisch)",
     )
     ax_b.bar_label(
         b1,
@@ -983,17 +981,10 @@ def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
         fontsize=6.2,
         color=PALETTE["ink"],
     )
-    ax_b.bar_label(
-        b2,
-        labels=[format_de_number(v, 3) for v in pub_refs],
-        padding=4,
-        fontsize=6.2,
-        color=PALETTE["slate"],
-    )
     ax_b.set_xticks(x_pos)
     ax_b.set_xticklabels(models, fontsize=7.2)
     ax_b.set_xlim(-0.88, x_pos[-1] + 0.88)
-    ax_b.set_ylim(0.0, 1.22)
+    ax_b.set_ylim(-1.1, 1.22)
     _panel_title(ax_b, "B", "Identifikationsl\u00fccke (Validierung)")
     ax_b.set_ylabel("Korrelationskoeffizient r [1]")
     format_de_axis(ax_b, axis="y")

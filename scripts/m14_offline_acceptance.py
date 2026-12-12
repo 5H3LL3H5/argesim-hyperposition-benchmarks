@@ -59,7 +59,7 @@ FIELD_LOADER = "labs/_shared/field_loader.py"
 RUNTIME = ("argesim_benchmarks", "nsa_devs")
 RUNTIME_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
 BUILD_RECORD = "M14_BUILD.json"
-C18_TRACES = "argesim_benchmarks/data/c18_figure_traces.csv"
+C18_TRACES = "argesim_benchmarks/data/c18_synthetic_traces.csv"
 C18_NOTICE = "docs/C18_FIGURE_RECONSTRUCTION.md"
 ASCII_SOURCES = (
     "scripts/build_studienbuch.py", "scripts/m14_offline_acceptance.py",

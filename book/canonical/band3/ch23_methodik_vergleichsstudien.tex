@@ -439,7 +439,7 @@ def dolan_more_profile(
 \begin{laborbox}[Rechenlabore zu Messplanung, Revisions- und Bildpr\"ufung]
 Die vollst\"andigen Vergleichsskripte und CSV/JSON-Protokolle liegen im Projektarchiv in drei spezialisierten Laboren vor:
 \begin{itemize}
-  \item \texttt{labs/messplanung/}: Reproduziert die DP-Auswahlregeln $C(A,k)$, unentscheidbare Paare, den dualen rationalen Zeugen $r \le 1$, die 28-Aufgaben-Matrix (\tabref{tab:III_1_messplanung}) sowie den kontinuierlichen C19R-Schrankentest \"uber $5\,101$ Raten und $50\,388$ verworfene 12er-Pl\"ane (\texttt{messplanung.csv}, \texttt{messplanung.json}).
+  \item \texttt{labs/messplanung/}: Reproduziert die DP-Auswahlregeln $C(A,k)$, unentscheidbare Paare, den dualen rationalen Zeugen $r \le 1$, die Ablesemaxima des Basisvertrags f\"ur 28 Aufgaben sowie den kontinuierlichen C19R-Schrankentest \"uber $5\,101$ Raten und $50\,388$ verworfene 12er-Pl\"ane (\texttt{messplanung.csv}, \texttt{messplanung.json}). Bei C18 ergeben die synthetischen Daten unver\"andert $2/2/2$ als Maxima und insgesamt 28 adaptive Ablesungen. Die C18-Summen $30/30/30$ und die Katalogsummen in \tabref{tab:III_1_messplanung} sind dagegen Archivwerte.
   \item \texttt{labs/revisionspruefung/}: Protokolliert die historischen und bereinigten Statusbilanzen \"uber alle $1\,513$ Vergleichsl\"aufe sowie Katalogvertr\"age.
   \item \texttt{labs/bildpruefung/}: Pr\"uft numerische Abweichungen gegen die Referenzabbildungen und Kurvenextrakte der Benchmarkserie.
 \end{itemize}
@@ -501,14 +501,14 @@ verbleiben. Die endlichen Katalogzeilen summieren die Ablesungen aus
 \path{labs/transferatlas/results/messung/katalog.csv}.
 
 \begin{sloppypar}
-\tabref{tab:III_1_messplanung} dokumentiert die Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Von den 27 Aufgaben des endlichen Katalogs bestehen 23 mit der Basis\-kanalliste. Vier Aufgaben (C01, C02, C03, C13) brauchen Zusatz\-kan\"ale, um unentscheidbare Szenario\-paare zu trennen. Mit ihnen sind alle 27 Auftr\"age erf\"ullbar. C19R ist der gesonderte 28.\ Auftrag. \"Uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (szenariengewichtetes DP-Optimum unter der Signaturregel zu \glref{eq:III_1_dp_mean}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
+\tabref{tab:III_1_messplanung} dokumentiert die historische Auswertung aller 28 Katalog\-aufgaben im Messplanungs-Benchmark. Von den 27 Aufgaben des endlichen Katalogs bestehen 23 mit der Basis\-kanalliste. Vier Aufgaben (C01, C02, C03, C13) brauchen Zusatz\-kan\"ale, um unentscheidbare Szenario\-paare zu trennen. Mit ihnen sind alle 27 Auftr\"age erf\"ullbar. C19R ist der gesonderte 28.\ Auftrag. \"Uber die 352 endlichen Katalog\-szenarien ben\"otigt das gelernte Aktions\-netz insgesamt 538 Ablesungen gegen\"uber 535 (gierige Regel), 528 (szenariengewichtetes DP-Optimum unter der Signaturregel zu \glref{eq:III_1_dp_mean}) und 1\,014 (chronologisches Ablesen). Dabei erhalten 60 F\"alle einen direkten rationalen dualen Zeugen $r \le 1$ (davon 12 konstante Freigaben auf~C05), w\"ahrend 292 F\"alle \"uber die Intervall\-h\"ulle $S(A) \le 1$ zertifiziert werden. Bei CP1/A ben\"otigt das Aktions\-netz 31 Ablesungen (Mittel $2{,}58$) gegen\"uber 22 (Mittel $1{,}83$) f\"ur die gierige Regel und das Optimum.
 \end{sloppypar}
 
 \FloatBarrier
 
 \begin{table}[hbp]
   \centering
-  \caption{28-Aufgaben-Katalog der zielgerichteten Messplanung (\texttt{labs/messplanung/}): \textbf{F.} = Fallzahl, \textbf{G/F/A} = maximale Ablesezahl im Basisvertrag (gleichm\"a{\ss}ig/fest/adaptiv), \textbf{D/H} = Zertifizierung \"uber Dualen Zeugen vs.\ Intervallh\"ulle sowie \textbf{N/G/O} = Ablesesummen Aktionsnetz/Gierig/DP-Optimum \"uber 352 endliche Szenarien.}
+  \caption{Archivkatalog der zielgerichteten Messplanung (28 Aufgaben): \textbf{F.} = Fallzahl, \textbf{G/F/A} = maximale Ablesezahl im Basisvertrag (gleichm\"a{\ss}ig/fest/adaptiv), \textbf{D/H} = Zertifizierung \"uber Dualen Zeugen vs.\ Intervallh\"ulle sowie \textbf{N/G/O} = Ablesesummen Aktionsnetz/Gierig/DP-Optimum \"uber 352 endliche Szenarien.}
   \label{tab:III_1_messplanung}
   {\footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}rrrr@{}}

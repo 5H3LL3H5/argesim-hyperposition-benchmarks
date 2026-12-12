@@ -705,10 +705,20 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertTrue(conflicts2)
 
     def test_w08_manifest_generation(self) -> None:
-        report = w08_pdf_page_audit.run_w08(root=ROOT, dry_run=True)
-        self.assertEqual(report["status"], "pass", report)
-        self.assertEqual(len(report["volumes"]), 4)
-        self.assertTrue(report["serialized_lock_enforced"])
+        with tempfile.TemporaryDirectory(prefix="argesim-w08-manifest-") as tmp:
+            root = Path(tmp)
+            for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                _write_minimal_pdf(root / rel_pdf, page_count=1, tag=edition)
+            report = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+            self.assertEqual(report["status"], "pass", report)
+            self.assertEqual(len(report["volumes"]), 4)
+            self.assertTrue(report["serialized_lock_enforced"])
+
+            _, missing_pdf = w08_pdf_page_audit.VOLUME_PDFS[-1]
+            (root / missing_pdf).unlink()
+            report = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+            self.assertEqual(report["status"], "fail", report)
+            self.assertEqual(report["missing_pdfs"], [missing_pdf])
 
     def test_w08_render_command_table_at_96_dpi(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-w08-command-") as tmp:
@@ -1224,6 +1234,16 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
 
         # Fixture evaluation of G-DID-01..G-DID-08 on synthetic complete state
         with tempfile.TemporaryDirectory(prefix="argesim-gates-fix-") as tmp:
+            fixture_root = Path(tmp) / "w10_dry_run"
+            fixture_docs = fixture_root / "docs"
+            fixture_outputs = _write_w10_buchstand_fixture(fixture_root)
+            for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                path = fixture_root / rel_pdf
+                _write_minimal_pdf(path, page_count=1, tag=edition)
+                fixture_outputs[path.name] = common.sha256_file(path)
+            common.write_json_ascii(fixture_docs / "ARGESIM_Buchstand.json", {
+                "outputs_sha256": fixture_outputs,
+            })
             sdir = Path(tmp) / "state"
             (sdir / "coverage").mkdir(parents=True)
             cov_records = [
@@ -1234,7 +1254,7 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 json.dumps(cov_records), encoding="ascii"
             )
             (sdir / "coverage" / "w08_page_coverage_matrix.json").write_text(
-                json.dumps(_build_complete_w08_matrix(ROOT / "docs")), encoding="ascii"
+                json.dumps(_build_complete_w08_matrix(fixture_docs)), encoding="ascii"
             )
             (sdir / "figure_audit").mkdir(parents=True)
             (sdir / "figure_audit" / "figure_registry_v11.json").write_text(
@@ -1265,7 +1285,7 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 g3 = run_didactic_gates.evaluate_gate("G-DID-03", root=ROOT, state_dir=sdir)
                 g5 = run_didactic_gates.evaluate_gate("G-DID-05", root=ROOT, state_dir=sdir)
                 g7 = run_didactic_gates.evaluate_gate("G-DID-07", root=ROOT, state_dir=sdir)
-                g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT, state_dir=sdir)
+                g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=fixture_root, state_dir=sdir)
             self.assertEqual(g1["status"], "PASS", g1)
             # Only I_1 has reconstruction_result.json; missing W04 chapters must fail G-DID-03
             self.assertEqual(g3["status"], "FAIL", g3)
@@ -1280,6 +1300,8 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(g7["status"], "PASS", g7)
             # This fixture deliberately provides no actual rendered-page inventory.
             self.assertEqual(g8["status"], "FAIL", g8)
+            self.assertEqual(g8["checks"]["w08"]["missing_pdfs"], [])
+            self.assertIn("missing or unsafe render_root; release requires actual PNGs", g8["errors"])
 
             # Write reports explicitly to temp output_dir
             out_dir = Path(tmp) / "out_gates"
@@ -1322,13 +1344,14 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
 
             # W10 emits machine-readable verdict structure
             verdict = w10_final_release_acceptance.run_w10(
-                root=ROOT, state_dir=sdir, dry_run=True
+                root=fixture_root, state_dir=sdir, dry_run=True
             )
-            self.assertIn(verdict["release_verdict"], {"PASS", "FAIL"})
+            self.assertEqual(verdict["release_verdict"], "FAIL")
             self.assertIn("didactic_gates_summary", verdict)
             self.assertIn("w08_provenance", verdict)
             self.assertEqual(verdict["w08_provenance"]["render_provenance"], "not_verified")
             self.assertTrue(verdict["buchstand_check"]["ok"])
+            self.assertEqual(verdict["buchstand_check"]["artifact_sha256"], fixture_outputs)
 
             # W10 active non-dry mode forwards pdf_dir/w08_matrix_path/render_root and dry_run=False
             # to evaluate_all_gates, propagates G-DID-08 provenance, and still fails closed on

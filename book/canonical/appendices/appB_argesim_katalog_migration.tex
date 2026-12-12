@@ -412,11 +412,11 @@ Bleiben alle beim zweiten Stab blockiert und steht keine Freigabe mehr aus, soll
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Aus der normierten Muskelverdickung $u_n$ soll die Kraft $y_n$ auf einem $100$-Hz-Raster ($2\,000$ Werte, $t \in [0;\, 19{,}99]\unit{s}$) frei vorhergesagt werden.
-  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Die lokale 100-Hz-Rekonstruktion und ihre 5-Hz-Teilstichprobe beruhen auf den vier Vektorkurven f\"ur Verdickung und Kraft der beiden Muskeln in den Abbildungen~1 und~2 der Originaldefinition~\cite{belic2002c18} (PDF-SHA-256 \texttt{af31e3a2...}). Die Originalmessdateien liegen hier nicht vor. Die publizierten Vergleichswerte sind Literaturangaben.
-  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all}:\\
+  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Das Lehrlabor verwendet zwei dimensionslose Reihen aus \texttt{C18-SYNTHETIC-v1}, keine Messdaten. Die fr\"uhere Rekonstruktion aus den Abbildungen von Beli\v{c}~\cite{belic2002c18} wird nicht mitgeliefert.
+  \item \textbf{H\"artefall und CLI:} Vergleichen Sie Ein-Schritt-Prognose und freien Lauf auf der zweiten synthetischen Reihe. Aufgabe \texttt{all}:\\
   {\raggedright\texttt{python3 -m argesim\_benchmarks.cli run C18 all --kwargs-json \textbackslash}\\
-  \hspace*{1.5em}\texttt{\textquotesingle\{\textquotedbl{}use\_digitized\textquotedbl{}:true\}\textquotesingle}\\
-  Status: \texttt{specified}.\par}
+  \hspace*{1.5em}\texttt{\textquotesingle\{\textquotedbl{}use\_synthetic\textquotedbl{}:true\}\textquotesingle}\\
+  Der getrennte lokale Modus \texttt{use\_digitized} verlangt eine eigene Rekonstruktionsdatei mit explizitem \texttt{digitized\_path}. Er ist kein Ersatz f\"ur Originalmessungen. Status: \texttt{specified}.\par}
 \end{itemize}
 
 \subsection{B.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}

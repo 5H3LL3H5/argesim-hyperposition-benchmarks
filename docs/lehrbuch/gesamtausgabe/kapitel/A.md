@@ -488,13 +488,13 @@ Prüfen Sie die Bilanz der Gesamtpopulation, die Anfangsbelegung, den Zufallssta
 
 <a id="atlas-mess-c17"></a>
 
-## Bildversuch · Modellbestand, Kraft, Durchlaufzeit und Kontakt
+## Bildversuch · Modellbestand, Signal, Durchlaufzeit und Kontakt
 
-Bei C18 stehen Verdickung und Kraft in der Datenskala der rekonstruierten Kurven. In C20 ist die Laufzeit des ersten Auftrags ein anderer statistischer Gegenstand als der Median aller fertiggestellten Aufträge. In C21 dient eine frühe Höhe als Hinweis auf den dritten Kontakt. Sein Zeitpunkt wird am Ereignis der Referenzbahn bestimmt.
+C18 verwendet 20 Fenster der synthetischen Validierungsreihe (Startwert 941, 100 Hz). Beide Signale sind dimensionslos. In C20 ist die Laufzeit des ersten Auftrags ein anderer statistischer Gegenstand als der Median aller fertiggestellten Aufträge. In C21 dient eine frühe Höhe als Hinweis auf den dritten Kontakt. Sein Zeitpunkt wird am Ereignis der Referenzbahn bestimmt.
 
-![Abbildung A.6. Erster verfügbarer Kanal und erster Referenzzielwert je Szenario. Jedes Teilbild verwendet die Größen und Einheiten seiner eigenen Aufgabe. ZE bezeichnet eine Modellzeiteinheit.](../abbildungen/atlas_mess_c17.svg)
+![Abbildung A.6. Erster gerundeter Eingang und erster Zielwert je Szenario. C17R, C20 und C21 zeigen Modellfälle, C18 zeigt synthetische Signale statt Messdaten. ZE bezeichnet eine Modellzeiteinheit.](../abbildungen/atlas_mess_c17.svg)
 
-Das C18-Teilbild zeigt eine einzelne Verdickungsablesung und eine Kraft bei 450 ms. Die kausale Schätzung in Anhang C verwendet jeweils eine Vorgeschichte von 64 Werten.
+Bei C18 gehört zu jedem gerundeten Eingang am Fensterbeginn der Ausgang 450 ms später. Gleiche Eingangscodes können zu verschiedenen Zielwerten führen. Die Punkte sind keine Modellprognosen.
 
 
 Lesen Sie das Diagramm von links nach rechts. Auf der waagerechten Achse steht der erste auf seine Geräteauflösung gerundete Messwert, auf der senkrechten Achse die erste Zielgröße der Referenz. Die Punktfläche wächst mit der Zahl gleicher Paare. Weder eine Verbindung der Punkte in der Zeit noch ein Mittelwert über mehrere Einheiten ist vorausgesetzt. Die weiteren Sensoren und Ereignislabels gehen in die [Auswahlregel](../lehrbuch_numerische_simulation.md#atlas-kosten) ein.

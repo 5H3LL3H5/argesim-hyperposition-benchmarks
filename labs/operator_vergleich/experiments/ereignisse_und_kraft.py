@@ -253,12 +253,13 @@ def c09(output, transfer, prepared, transforms):
 
 
 def muscle(output, old, transforms):
-    (time_train, input_train, target), (time_test, input_test, measured), provenance = (
-        c18.load_sequences(None, None)
-    )
+    train_data, validation_data, provenance, controls = c18.load_operator_comparison(old)
+    time_train, input_train, target = train_data
+    time_test, input_test, measured = validation_data
+    first = c18.FIRST_SCORED_INDEX
     arx = c18.fit_arx(input_train, target)
-    base_train = c18.rollout_arx(input_train, target[:2], arx)
-    base_test = c18.rollout_arx(input_test, measured[:2], arx)
+    base_train = c18.rollout_arx(input_train, target[:first], arx)
+    base_test = c18.rollout_arx(input_test, measured[:first], arx)
     train = history_windows(input_train, c18.WINDOW)[:, :, None]
     test = history_windows(input_test, c18.WINDOW)[:, :, None]
     cutoff = len(input_test) // 2
@@ -281,16 +282,16 @@ def muscle(output, old, transforms):
             "iterations": c18.MAX_ITERATIONS,
         }
         direct, direct_fit = train_window(
-            basis, train[2:], target[2:, None], 1810, **config
+            basis, train[first:], target[first:, None], 1810, **config
         )
         residual, residual_fit = train_window(
-            basis, train[2:], (target - base_train)[2:, None], 1810, **config
+            basis, train[first:], (target - base_train)[first:, None], 1810, **config
         )
         fit_seconds = perf_counter() - started
         estimate = direct.predict(test)[:, 0]
         hybrid = base_test + residual.predict(test)[:, 0]
         changed_hybrid = (
-            c18.rollout_arx(changed, measured[:2], arx) + residual.predict(future)[:, 0]
+            c18.rollout_arx(changed, measured[:first], arx) + residual.predict(future)[:, 0]
         )
         assert np.allclose(
             direct.predict(future)[:cutoff, 0], estimate[:cutoff], rtol=0, atol=1e-12
@@ -313,12 +314,11 @@ def muscle(output, old, transforms):
     return {
         "methods": report,
         "provenance": provenance,
-        "training_samples": len(train) - 2,
-        "scored_samples": len(measured) - 2,
+        "training_samples": len(train) - first,
+        "scored_samples": len(measured) - first,
         "tests": 1,
-        "sampling_hz": 100,
-        "controls": {
-            key: val["validation"] for key, val in old["c18"]["methods"].items()
-        },
-        "contract": "RMSE between measured and predicted force on the other published curve",
+        "sampling_hz": c18.SAMPLING_HZ,
+        "first_scored_index": first,
+        "controls": controls,
+        "contract": "RMSE of the dimensionless output on the independent synthetic validation sequence",
     }

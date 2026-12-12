@@ -73,7 +73,7 @@ CORE_LABS = (
     "revisionspruefung",
 )
 RUNTIME_PACKAGES = ("argesim_benchmarks", "nsa_devs")
-C18_TRACES = "argesim_benchmarks/data/c18_figure_traces.csv"
+C18_TRACES = "argesim_benchmarks/data/c18_synthetic_traces.csv"
 C18_NOTICE = "docs/C18_FIGURE_RECONSTRUCTION.md"
 RUNTIME_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
 
@@ -170,6 +170,7 @@ def canonical_source_files() -> list[Path]:
         ROOT / "tests" / "test_qss_calendar_regressions.py",
         ROOT / "scripts" / "build_studienbuch_kompakt.py",
         ROOT / "scripts" / "release_archive_guard.py",
+        ROOT / "scripts" / "c18_rights_guard.py",
         Path(__file__).resolve(),
     ):
         if extra.is_file():
@@ -492,11 +493,11 @@ def _collect_solver_copies(
     for pkg_name in RUNTIME_PACKAGES:
         for path in _source_files(ROOT / pkg_name, snapshot):
             rel = path.relative_to(ROOT)
-            is_c18_trace = rel.as_posix() == C18_TRACES
-            if is_c18_trace:
+            is_c18_synthetic = rel.as_posix() == C18_TRACES
+            if is_c18_synthetic:
                 _add_unique(entries, C18_NOTICE, ROOT / C18_NOTICE)
             # The notice links back to the canonical CSV even in Laborquellen.
-            if include_package or is_c18_trace:
+            if include_package or is_c18_synthetic:
                 _add_unique(entries, rel.as_posix(), path)
             if path.suffix not in RUNTIME_SUFFIXES or rel.parts[:2] == (
                 "argesim_benchmarks", "experiments"
@@ -556,6 +557,10 @@ def _write_entries_zip(
             with zipfile.ZipFile(tmp_path) as archive:
                 if bad := archive.testzip():
                     raise ValueError(f"Invalid full lab archive member: {bad}")
+        # Core/full use the independent archive verifier; the other ZIPs
+        # (Laborquellen and operator study) require the same exclusion policy.
+        if validate is None:
+            release_archive_guard.c18_rights_guard.check_archive(tmp_path)
         _publish_replace(tmp_path, path)
     except Exception:
         tmp_path.unlink(missing_ok=True)

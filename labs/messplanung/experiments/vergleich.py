@@ -120,7 +120,10 @@ def run(selected=None):
                 else " \u2192 offen mit Zusatzkanal"
             )
         print(f"{key}: {result['scenarios']} Verlaeufe, {costs}", flush=True)
-    return {"project_commit": PROJECT, "cases": cases}
+    report = {"project_commit": PROJECT, "cases": cases}
+    if "C18" in registry:
+        report["C18_scope"] = 'C18-SYNTHETIC-v1 / validation seed 941; project_commit is the historical base only'
+    return report
 
 
 def to_csv(report, path):

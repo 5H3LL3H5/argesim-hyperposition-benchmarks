@@ -163,7 +163,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=RESULTS)
     args = parser.parse_args()
-    with np.load(LAB/'operator_vergleich/messung/c18.npz') as archive:
+    with np.load(LAB/'operator_vergleich/messung/basis64.npz') as archive:
         dictionaries = {k:archive['direct_'+k+'_basis'] for k in KINDS}
     for problem in ('population','kavitaet'):
         study(problem, args.out, dictionaries)

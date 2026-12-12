@@ -40,10 +40,14 @@ class LabContractTest(unittest.TestCase):
         time_s, u_val, y_val = test
         self.assertEqual(len(time_s), 2000)
 
-        # Published 2-lag ARX model one-step-ahead check on validation trace
-        a1, a2, b1, b2 = c18.PUBLISHED_ARX
-        y_hat = a1 * y_val[1:-1] + a2 * y_val[:-2] + b1 * u_val[1:-1] + b2 * u_val[:-2]
-        rmse = float(np.sqrt(np.mean((y_hat - y_val[2:]) ** 2)))
+        self.assertEqual(meta["kind"], "synthetic")
+        expected = (0.6*y_val[1:-1] - 0.15*y_val[:-2] + 0.2*u_val[2:]
+                    + 0.1*u_val[1:-1] + 0.25*u_val[2:]**2)
+        self.assertLessEqual(float(np.max(np.abs(expected - y_val[2:]))), 1.02e-6)
+        # Retain empirical tolerances, now applied only to a refit on synthetic data.
+        a1, a2, b1, b2 = c18.fit_arx(train[1], train[2])
+        y_hat = a1*y_val[1:-1] + a2*y_val[:-2] + b1*u_val[2:] + b2*u_val[1:-1]
+        rmse = float(np.sqrt(np.mean((y_hat - y_val[2:])**2)))
         corr = float(np.corrcoef(y_hat, y_val[2:])[0, 1])
         self.assertLess(rmse, float(tols["c18_val_rmse_max"]))
         self.assertGreater(corr, float(tols["c18_corr_min"]))

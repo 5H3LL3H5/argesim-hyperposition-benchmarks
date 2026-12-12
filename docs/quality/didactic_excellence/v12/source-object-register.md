@@ -31,6 +31,18 @@ TeX label in `book_location`. Each `source_sha256` covers the exact source
 bytes from `\begin{figure}` through `\end{figure}`, including both delimiters
 and excluding the following newline. These entries require no standalone PDF.
 
+III.7 `fig:III_07` follows the same inline source-hash rule, but uses a TeX
+table inside the figure. The former external C18 plot is retired. No digitized
+measurements enter this example. Both states use the training series of
+C18-SYNTHETIC-v1 (seed 173, 100 Hz, zero-based indices 1056 and 1234).
+The input is identical in integer millionths; the outputs differ by 40092
+millionths. Reproduce the values with `argesim_benchmarks/models/c18_synthetic.py`
+and `recording(173)`. The generated CSV `argesim_benchmarks/data/c18_synthetic_traces.csv`
+has SHA-256 `c6c65761b0261141d7dc439b14bd68df928229430b607c52dacc412494a65d17`.
+These are not muscle measurements or validation results. The legacy A.6
+and C.2 examples use a different series (validation seed 941). Print review
+of the inline figure remains pending.
+
 ## Existing III.8 atlas
 
 - **Source and scope.** The [intake](../figure_audit/atlas_v12_intake.json)
