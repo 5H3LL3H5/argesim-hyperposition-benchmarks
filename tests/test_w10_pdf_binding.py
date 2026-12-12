@@ -178,10 +178,34 @@ class TestW10AdversarialTrustRoots(unittest.TestCase):
         self.gate_digests: dict[str, str] = {}
         for gate in w10.REQUIRED_GATES_1_TO_5:
             gpath = gates_dir / f"{gate}_report.json"
-            w10.common.write_json_ascii(
-                gpath,
-                {"git_commit": self.candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"},
-            )
+            report = {"git_commit": self.candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"}
+            if gate == "publication":
+                # The pre-receipt report at f5a546d verified the published solver study.
+                report["steps"] = [
+                    {
+                        "name": "verify_published_pdf_docker",
+                        "command": [
+                            "/usr/bin/docker", "run", "--rm", "-v", "/checkout:/work:ro",
+                            "argesim-book-toolchain:trixie", "python3",
+                            "scripts/build_studienbuch.py", "--verify-pdf",
+                        ],
+                        "exit_code": 0,
+                        "status": "PASS",
+                        "stdout_tail": "",
+                    },
+                    {
+                        "name": "pdf_visual_text_check_ARGESIM_SOLVER_STUDY",
+                        "command": [
+                            "/usr/bin/python3", "scripts/render_pdf_pages.py",
+                            "/checkout/docs/ARGESIM_SOLVER_STUDY.pdf", "--pages", "1-5", "--dpi", "72",
+                            "--require-german-umlauts", "--docker-pymupdf",
+                        ],
+                        "exit_code": 0,
+                        "status": "PASS",
+                        "stdout_tail": "PDF render/check PASS: 5 page(s), 0 blank, 0 edge-clipped, NFC clean.\n",
+                    },
+                ]
+            w10.common.write_json_ascii(gpath, report)
             self.gate_digests[f"gates_1_to_5_{gate}"] = w10.common.sha256_file(gpath)
         self.full_zip_path = self.scratch / "ARGESIM_Full_Rechenlabor.zip"
         self.full_zip_path.write_text("Fixture full offline archive\n", encoding="ascii")

@@ -69,39 +69,53 @@ append `--expected-edition v12.0 --publication-stage "$stage"` to that command.
 Use `--output-dir "$GATES_DIR"` for its detached report. Gate 5 checks the
 finished four PDFs, both ZIPs and the publication manifest before handoff.
 
-If a local or CI build already completed Gate 5 for this candidate and these
-exact staged files, use its detached report directory as `GATES_DIR`. Skip
-directory creation and the publication command in the gate runbook. Supply the
-existing successful `publication_report.json` to W10.
+Keep the original `publication_report.json` detached from the checkout. For a
+one-build handoff, commit the finished manifest, four PDFs and two ZIPs under
+`docs/` in a single artifact-only child of the source used by Gate 5. From a
+clean checkout of that child, supply the original report with the other gate
+reports to W10 via `--gates-dir`. W10 checks the digest authenticated by the
+existing signoffs, the producer receipt and the committed and checked-out
+artifact bytes. Gates 1-4 and the signoffs still name the child. W10 runs its
+final checks there, including W08 page evidence and the M14 and Full ZIP
+bindings. A bound publication handoff establishes provenance for Gate 5 only.
+Release still requires full W10 acceptance and the release owner's authorization.
 
 ### When Studienbuch builds the full candidate
 
 | Event at the selected source | Gate 5 | Required inputs |
 |---|---|---|
 | Ordinary PR, main push, or manual branch dispatch with both flags off | `NOT_REQUESTED` | Existing source, published-artifact, operator and reference checks keep their own results. |
-| Manual `produce_candidate=true` | Build the first candidate once | Supply the independently accepted full `accepted_source_sha` and `expected_edition=v12.0`. The event SHA, checkout and source edition must match. This route skips the published-book job. |
-| Manual `release_check=true` or a `book-v*` release tag | Build once after strict verification | Source and published-book checks must both pass. The tag selects its edition. |
-| Reusable workflow call | `release_check` defaults to true. False selects checks only on a branch. | The caller's event/ref and the called workflow's inputs apply. There is no in-tree caller at this revision. |
+| Direct dispatch with `produce_candidate=true` on `codex/v12-integration` | First candidate production, currently blocked | Requires independent #132 acceptance and a trusted STARTING reservation. The full `accepted_source_sha` must match the event and checkout. `expected_edition` and the source edition must both be `v12.0`. |
+| Manual `release_check=true` or a `book-v*` release tag | Strict verification of existing release bytes | Requires source, published-book and detached acceptance checks. The tag selects the edition. |
+| Reusable workflow call | Strict verification by default | `release_check=false` selects ordinary checks on a branch. Book tags always select strict verification. The reusable interface has no production input. |
 
-A dispatch selecting both flags fails. On a book tag, a first-candidate
-request must also agree with the tag's edition. For a required build, failed prerequisites,
-missing staged outputs or a failed upload block the handoff. Only a successful
-publication report for the six bound files can go forward to W10/#132.
-The separate Full lab ZIP exercise still tests the unpacked lab. Its large
-attachment is uploaded on explicit release checks. The four-interpreter
-reference suite keeps its existing artifact requirements. Use
-`book/build/build_books.py` for standalone TeX reproduction.
+A production request with both flags set, on a tag, or outside the authorized
+branch fails. Once authorized, candidate production uses a single Gate 5
+invocation after the operator source checks pass, on the first run attempt.
+It stages the four PDFs, Core and Operator ZIPs, bound manifest and publication
+report. Ordinary checks exercise the unpacked labs under `labs/`. Strict
+verification uses the existing Full ZIP for the packaged offline checks.
 
-Before any live request, obtain current independent #132 acceptance for the
-exact PR head, base and edition. The SHA comparison binds those bytes at
-checkout. Source-delta reviews and cached trigger tests supply no release authority.
-At `fd16647`, the default branch has the Studienbuch workflow with a v11.1
-default and only `release_check` and `expected_edition` dispatch inputs.
-Confirm the dispatch interface accepts the candidate inputs at the selected
-ref before rollout. Keep activation on hold while that capability is unverified.
-The existing event handoff also needs an atomic STARTING reservation and
-reconciliation against an observed matching run. Use a returned run ID only
-with a verified response protocol. An unknown acknowledgement stays on hold.
+Before a live production request, independently review the routing change and
+verify the deployed dispatch interface against the selected workflow and ref.
+The operator needs current authenticated Astra #132 full source acceptance
+for the exact Draft #152 head, base and edition, including the required source
+gates and finding disposition. A live authority must implement the existing
+atomic STARTING contract, admit only the initial reservation and reconcile it
+against the exact observed run. Reuse an existing matching run. An unknown
+acknowledgement, ambiguous match or failed run stays on hold. The workflow
+blocks production until that authority can verify the dispatch binding.
+
+Strict verification stays blocked until a trusted transport can stage the
+exact candidate's detached evidence under `$RUNNER_TEMP/argesim-release-evidence`.
+W10 needs `gates/` with the five executed gate reports, `state/` with the
+findings state, W08 matrix and W10 signoffs, `renders/` with genuine W08 page
+renders, `m14_offline_acceptance.json`, and `ARGESIM_Full_Rechenlabor.zip`.
+Provision trusted public keys independently at
+`$RUNNER_TEMP/argesim-release-trust-roots.json`. W10 checks the selected checkout
+and verifies the signed bindings before the workflow extracts that same Full
+archive into a temporary directory outside the checkout. The strict route
+requires both W10 and the packaged offline checks to pass.
 
 **Preview an affected figure.** Set `base` and `head` to the two commits being
 reviewed. List surviving changed figure assets at the selected head.
