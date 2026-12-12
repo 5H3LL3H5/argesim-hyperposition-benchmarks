@@ -22,6 +22,7 @@ from scripts import m14_offline_acceptance as acceptance
 
 REPO = Path(__file__).resolve().parents[1]
 BASE_COMMIT = "c2359c59a02970d533c25f5f3cb650f4ff4c1353"
+EXPECTED_EDITION = "v12.0"
 FIELD_INDEX = "docs/lehrbuch/gesamtausgabe/pakete/Feldpakete.json"
 MINI_ROOT = "labs/_mini_experiments"
 CORE_LABS = frozenset({
@@ -100,6 +101,7 @@ def _build_metadata(variant: str, commit: str, *, core_all: bool = False) -> byt
     return json.dumps({
         "commit": commit,
         "schema_version": 1,
+        "edition": EXPECTED_EDITION,
         "variant": variant,
         "core_all": core_all,
     }).encode("ascii")
@@ -296,8 +298,11 @@ class AcceptanceCliTests(NoExtractionTestCase):
         directory = FIELD_INDEX.rsplit("/", 1)[0]
         for part, content in zip(parts, (data[:midpoint], data[midpoint:])):
             cls.canonical[f"{directory}/{part}"] = content
+        cls.canonical[acceptance.C18_TRACES] = b"time_s,thickening,force\n0.0,0.0,0.0\n"
+        cls.canonical[acceptance.C18_NOTICE] = b"# Fixture provenance\n"
         cls.tree = {name: ("100644", "blob", "", len(data))
                     for name, data in cls.canonical.items()}
+        cls.tree[acceptance.release_archive_guard.BUILDER] = ("100644", "blob", "producer", 32)
 
     @staticmethod
     def mock_runtime_success(report, *_args) -> None:
@@ -306,7 +311,7 @@ class AcceptanceCliTests(NoExtractionTestCase):
 
     def verdict(
         self, *, core_labs=CORE_LABS, full_labs=FULL_LABS, drop_mini=None,
-        extra_mini=None, tamper=False, block=False,
+        extra_mini=None, tamper=False, block=False, omit_c18_notice=False, alter_c18_notice=False,
     ) -> tuple[int, dict]:
         variants = {}
         for variant, labs in (("core", core_labs), ("full", full_labs)):
@@ -319,6 +324,10 @@ class AcceptanceCliTests(NoExtractionTestCase):
             if variant == "full":
                 files[self.field_name] = self.field_bytes
             variants[variant] = files
+        if omit_c18_notice:
+            del variants["core"][acceptance.C18_NOTICE]
+        if alter_c18_notice:
+            variants["full"][acceptance.C18_NOTICE] = b"Altered fixture provenance\n"
         if drop_mini:
             files = variants["full"]
             for path in list(files):
@@ -349,6 +358,9 @@ class AcceptanceCliTests(NoExtractionTestCase):
                 path = directory / f"{variant}.zip"
                 path.write_bytes(_zip_bytes(entries))
                 argv.extend([f"--{variant}", str(path)])
+            stack.enter_context(mock.patch.object(
+                acceptance.release_archive_guard, "revision", return_value=EXPECTED_EDITION,
+            ))
             stack.enter_context(mock.patch.multiple(
                 acceptance,
                 confirm_commit=mock.Mock(return_value="fixture-tree"),
@@ -416,6 +428,19 @@ class AcceptanceCliTests(NoExtractionTestCase):
             f"{mini}/README.md", f"{mini}/SHA256SUMS",
         ])
 
+    def test_c18_notice_is_required_and_byte_checked(self) -> None:
+        code, report = self.verdict(omit_c18_notice=True, alter_c18_notice=True)
+        self.assertEqual((code, report["status"]), (1, "FAIL"))
+        variants = report["gates"]["A04"]["evidence"]["variants"]
+        self.assertEqual(variants["core"]["missing"], [acceptance.C18_NOTICE])
+        self.assertEqual(variants["full"]["changed"], [acceptance.C18_NOTICE])
+
+    def test_c18_notice_not_packaged_without_the_canonical_trace(self) -> None:
+        tree = {acceptance.C18_NOTICE: ("100644", "blob", "", 0)}
+        self.assertNotIn(acceptance.C18_NOTICE, acceptance.select_members(tree, CORE_LABS, {}))
+        with self.assertRaisesRegex(acceptance.Invalid, "C18 traces"):
+            acceptance.select_members({acceptance.C18_TRACES: ("100644", "blob", "", 0)}, CORE_LABS, {})
+
     def test_unavailable_offline_runner_reports_environment_blocker(self) -> None:
         code, report = self.verdict(block=True)
         self.assertEqual((code, report["status"], report["exit_code"]),
@@ -433,14 +458,25 @@ class BuildMetadataTests(NoExtractionTestCase):
         data = _zip_bytes({name: content})
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             return acceptance.build_metadata(
-                archive, variant, BASE_COMMIT, {name: _sha(content)},
+                archive, variant, BASE_COMMIT, EXPECTED_EDITION, {name: _sha(content)},
             )
 
     def test_full_metadata_labels_full_without_core_all(self) -> None:
         metadata = self.check_metadata(_build_metadata("full", BASE_COMMIT), "full")
         self.assertEqual(metadata["commit"], BASE_COMMIT)
+        self.assertEqual(metadata["edition"], EXPECTED_EDITION)
         self.assertEqual(metadata["schema_version"], 1)
         self.assertIs(metadata["core_all"], False)
+
+    def test_mismatched_or_missing_edition_is_rejected(self) -> None:
+        metadata = json.loads(_build_metadata("core", BASE_COMMIT))
+        for edition in ("v11.1", None):
+            with self.subTest(edition=edition):
+                candidate = dict(metadata, edition=edition)
+                if edition is None:
+                    del candidate["edition"]
+                with self.assertRaisesRegex(acceptance.Invalid, "edition"):
+                    self.check_metadata(json.dumps(candidate).encode("ascii"))
 
     def test_archive_of_wrong_variant_is_rejected(self) -> None:
         with self.assertRaisesRegex(acceptance.Invalid, "variant"):

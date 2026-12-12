@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
+from scripts import m14_offline_acceptance as m14
 from scripts import release_archive_guard as guard
 from tests.release_fixture import (
     ALL_NAMES, BUILD_INFO, CORE_NAMES, EXPERIMENTS, F, FIELD_INDEX, FIELD_ROOT,
@@ -419,6 +420,23 @@ class ReleaseArchiveTests(unittest.TestCase):
         for path in (csv_path, notice):
             self.assertEqual(entries[path][0], self.f.root / path)
         scope['build_books'].build_books.assert_not_called()
+
+    def test_actual_producer_archives_pass_m14_metadata_and_git_provenance(self):
+        for path in (m14.C18_TRACES, m14.C18_NOTICE,
+                     "labs/qss_pruefung/results/messung/extension.csv"):
+            self.f.put(path, (BASE / path).read_bytes())
+        self.f.commit()
+        scope = load_producer(BASE / PRODUCER, self.f)
+        core, full = (self.f.base / name for name in ("core.zip", "full.zip"))
+        scope["_offline_lab"](core, variant="core")
+        scope["_offline_lab"](full, variant="full")
+        # This small producer fixture covers metadata and canonical bytes,
+        # not actual offline lab execution.
+        with mock.patch.object(m14, "_accept_execution"):
+            report = m14.accept(self.f.root, self.f.head, core, full, 5)
+        for gate in ("A01", "A04"):
+            self.assertEqual(report["gates"][gate]["status"], "PASS", report["gates"][gate])
+        scope["build_books"].build_books.assert_not_called()
 
     def test_producer_ignores_git_environment_overrides(self):
         scope = load_producer(BASE / PRODUCER, self.f)

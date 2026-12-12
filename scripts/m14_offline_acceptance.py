@@ -23,6 +23,11 @@ import unicodedata
 import zipfile
 import zlib
 
+if __package__:
+    from . import release_archive_guard
+else:
+    import release_archive_guard
+
 
 FULL_LABS = frozenset({
     "bildpruefung", "codano", "core_bachelor", "cp2_feldlabor", "cp2_genauigkeit",
@@ -54,6 +59,8 @@ FIELD_LOADER = "labs/_shared/field_loader.py"
 RUNTIME = ("argesim_benchmarks", "nsa_devs")
 RUNTIME_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
 BUILD_RECORD = "M14_BUILD.json"
+C18_TRACES = "argesim_benchmarks/data/c18_figure_traces.csv"
+C18_NOTICE = "docs/C18_FIGURE_RECONSTRUCTION.md"
 ASCII_SOURCES = (
     "scripts/build_studienbuch.py", "scripts/m14_offline_acceptance.py",
     FIELD_LOADER, "tests/test_m14_offline_acceptance.py",
@@ -269,14 +276,15 @@ def read_zip_json(archive, name, hashes):
     return json_object(read_zip_control(archive, name, hashes))
 
 
-def build_metadata(archive, variant, commit, hashes):
+def build_metadata(archive, variant, commit, edition, hashes):
     data = read_zip_json(archive, BUILD_RECORD, hashes)
-    require(data.keys() == {"schema_version", "commit", "variant", "core_all"},
-            "Unexpected or missing M14_BUILD.json keys")
+    require(data.keys() == {"schema_version", "commit", "edition", "variant", "core_all"},
+            "Unexpected or missing M14_BUILD.json keys (edition is required)")
     require(type(data.get("schema_version")) is int and data["schema_version"] == 1,
             "Invalid M14_BUILD.json schema_version")
     require(data.get("variant") == variant, f"Build variant must be {variant!r}")
     require(data.get("commit") == commit, f"Build commit does not match {commit}")
+    require(data.get("edition") == edition, f"Build edition does not match source edition {edition}")
     require(type(data.get("core_all")) is bool, "Build core_all must be a JSON boolean")
     require(variant == "core" or not data["core_all"], "core_all is only valid for core ZIPs")
     return data
@@ -311,7 +319,8 @@ def confirm_commit(repo, commit):
 
 def git_tree(repo, commit):
     rows = git_output(repo, "ls-tree", "-r", "-l", "-z", commit, "--", "labs", *RUNTIME,
-                      EDITION, MATERIAL, "book/figures", "tests/test_qss_calendar_regressions.py")
+                      EDITION, MATERIAL, C18_NOTICE, release_archive_guard.BUILDER,
+                      "book/figures", "tests/test_qss_calendar_regressions.py")
     items = {}
     for row in rows.split(b"\0"):
         if not row:
@@ -351,6 +360,9 @@ def select_members(tree, labs, fields):
     """Specify the M14 canonical snapshot without consulting the builder."""
     lab_dirs = {"_shared", "_mini_experiments", *labs}
     selected = {FIELD_INDEX, *(f"{PACKAGES}/{p}" for f in fields.values() for p in f["parts"])}
+    if C18_TRACES in tree:
+        require(C18_NOTICE in tree, "C18 traces require their Git provenance notice")
+        selected.add(C18_NOTICE)
     for path in tree:
         parts = path.split("/")
         if is_source(path) and (parts[0] in RUNTIME or (
@@ -868,8 +880,13 @@ def accept(repo, commit, core, full, timeout):
             evidence = {"resolved_commit": commit, "tree": trusted["tree_id"], "variants": {}}
             if not archive_ok:
                 return evidence | {"status": "NOT_RUN", "reason": "A08 prevents build metadata validation"}
+            producer = release_archive_guard.BUILDER
+            mode, kind, oid, size = trusted["tree"][producer]
+            require(mode in {"100644", "100755"} and kind == "blob" and 0 <= size <= MAX_JSON,
+                    "Expected a bounded regular Git producer source")
+            edition = release_archive_guard.revision(repo, {producer: oid})
             for variant, (archive, _, hashes) in packages.items():
-                metadata = build_metadata(archive, variant, commit, hashes)
+                metadata = build_metadata(archive, variant, commit, edition, hashes)
                 evidence["variants"][variant] = metadata
                 selection[variant] = FULL_LABS if variant == "full" or metadata["core_all"] else CORE_LABS
             return evidence
