@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts import release_archive_guard  # noqa: E402
 from tools.review_workflows import common  # noqa: E402
 from tools.review_workflows import run_didactic_gates  # noqa: E402
 from tools.review_workflows import w08_pdf_page_audit  # noqa: E402
@@ -40,6 +42,11 @@ REQUIRED_GATES_1_TO_5: tuple[str, ...] = (
     "scientific",
     "publication",
 )
+PUBLICATION_MANIFEST = "ARGESIM_Buchstand.json"
+PUBLICATION_GATE_EVIDENCE = "gates_1_to_5_publication"
+PUBLICATION_BUILD_STEP = "canonical_book_build"
+PUBLICATION_DIGEST_FIELDS = frozenset({"manifest_sha256", "outputs_sha256", "pdf_sha256"})
+PUBLICATION_RECEIPT_FIELDS = PUBLICATION_DIGEST_FIELDS | {"source_commit"}
 
 REQUIRED_ADVERSARIAL_ROLES: tuple[str, ...] = (
     "critic",
@@ -74,7 +81,7 @@ def _read_object(path: Path) -> tuple[dict[str, Any], str]:
 
 def _check_buchstand(root: Path) -> dict[str, Any]:
     docs_dir = root / "docs"
-    buch_path = docs_dir / "ARGESIM_Buchstand.json"
+    buch_path = docs_dir / PUBLICATION_MANIFEST
     if not buch_path.is_file():
         return {"present": False, "ok": False, "errors": ["Missing ARGESIM_Buchstand.json"]}
     try:
@@ -209,16 +216,162 @@ def _check_findings_closure(state_dir: Path) -> dict[str, Any]:
     }
 
 
+def _require_plain_file(path: Path) -> None:
+    if path.absolute() != path.resolve(strict=True) or not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError(f"Expected a regular file at a path without symlinks or traversal: {path}")
+
+
+def _is_legacy_publication_report(report: dict[str, Any]) -> bool:
+    """Recognize same-head reports from before Gate 5 emitted a producer receipt."""
+    steps = report.get("steps")
+    if (PUBLICATION_RECEIPT_FIELDS & report.keys()
+            or not isinstance(steps, list) or len(steps) not in (2, 6)):
+        return False
+    for step in steps:
+        if (not isinstance(step, dict) or step.get("status") != "PASS"
+                or type(step.get("exit_code")) is not int or step["exit_code"] != 0):
+            return False
+        command = step.get("command")
+        if not isinstance(command, list) or not all(common.is_nonempty_str(arg) for arg in command):
+            return False
+        stdout_tail = step.get("stdout_tail")
+        if not isinstance(stdout_tail, str) or any(
+            line.lstrip().startswith("{") for line in stdout_tail.splitlines()
+        ):
+            return False
+
+    def script_args(command: list[str]) -> list[str]:
+        if command[1:3] == ["run", "--rm"] and "python3" in command:
+            return command[command.index("python3") + 1:]
+        return command[1:]
+
+    # f5a546d checked one PDF. 06a3f49 recorded the builder and all four audits.
+    # The historical runner also emitted these steps with native Python.
+    verify, *remaining = steps
+    verify_command = verify["command"]
+    mode = "docker" if verify_command[1:3] == ["run", "--rm"] else "native"
+    verify_args = script_args(verify_command)
+    verify_pdf = ["scripts/build_studienbuch.py", "--verify-pdf"]
+    if verify.get("name") != f"verify_published_pdf_{mode}" or verify_args not in (
+        verify_pdf, verify_pdf + ["--volume", "all"]
+    ):
+        return False
+
+    pdfs = [Path(path) for _, path in w08_pdf_page_audit.VOLUME_PDFS]
+    if len(steps) == 2:
+        if verify_args != verify_pdf:
+            return False
+        pdfs = [pdfs[-1]]
+    else:
+        build, *remaining = remaining
+        command = build["command"]
+        if (build.get("name") != PUBLICATION_BUILD_STEP or len(command) not in (2, 4)
+                or not f"/{command[1]}".endswith("/book/build/build_books.py")
+                or (len(command) == 4 and command[2] != "--output-dir")):
+            return False
+
+    for step, pdf in zip(remaining, pdfs, strict=True):
+        args = script_args(step["command"])
+        if (step.get("name") != f"pdf_visual_text_check_{pdf.stem}"
+                or len(args) < 2 or args[0] != "scripts/render_pdf_pages.py"
+                or Path(args[1]).name != pdf.name):
+            return False
+    return True
+
+
+def _check_publication_receipt(
+    report: dict[str, Any], source_sha: str, buchstand: dict[str, Any]
+) -> None:
+    require = release_archive_guard.require
+    outputs = buchstand.get("artifact_sha256", {})
+    require(buchstand["ok"] and set(outputs) == set(REQUIRED_BUCHSTAND_OUTPUTS),
+            "Buchstand must validate exactly the six publication outputs")
+    pdfs = {Path(rel).name: outputs[Path(rel).name] for _, rel in w08_pdf_page_audit.VOLUME_PDFS}
+    expected_steps = [PUBLICATION_BUILD_STEP, *(f"pdf_visual_text_check_{Path(name).stem}" for name in pdfs)]
+    steps = report.get("steps")
+    require(isinstance(steps, list) and all(isinstance(step, dict) for step in steps)
+            and [step.get("name") for step in steps] == expected_steps
+            and all(type(step.get("exit_code")) is int and step["exit_code"] == 0
+                    and step.get("status") == "PASS" for step in steps),
+            "publication report must record one successful producer and four successful PDF audits")
+    stdout_tail = steps[0].get("stdout_tail")
+    require(isinstance(stdout_tail, str) and stdout_tail.strip(), "missing producer output")
+    receipt = release_archive_guard.decode(stdout_tail.strip().rsplit("\n", 1)[-1])
+    digests = {"manifest_sha256": buchstand["manifest_sha256"], "outputs_sha256": outputs, "pdf_sha256": pdfs}
+    require(receipt == {"source_commit": source_sha, **digests},
+            "producer receipt must bind the publication source, Buchstand and all six outputs")
+    require(report.get("source_commit", source_sha) == source_sha,
+            "publication report source_commit must match git_commit")
+    require(all(report.get(key) == digest for key, digest in digests.items()),
+            "publication report digests disagree with the producer receipt")
+
+
+def _bind_publication_handoff(
+    root: Path,
+    candidate_sha: str,
+    report: dict[str, Any],
+    report_sha: str,
+    buchstand: dict[str, Any],
+    signoffs: dict[str, Any],
+) -> dict[str, Any]:
+    """Bind producer evidence from the source parent to the artifact checkout."""
+    guard = release_archive_guard
+    signed_ext = signoffs.get("signed_external_sha256")
+    guard.require(signoffs.get("ok") and isinstance(signed_ext, dict)
+                  and signed_ext.get(PUBLICATION_GATE_EVIDENCE) == report_sha,
+                  "original publication report digest must match the verified candidate signoffs")
+
+    source_sha = guard.commit(root, report.get("git_commit"))
+    guard.require(guard.repository_head(root) == candidate_sha, "candidate must be the worktree HEAD")
+    headers = guard.git(root, "cat-file", "commit", candidate_sha).split(b"\n\n", 1)[0].splitlines()
+    parents = [line for line in headers if line.startswith(b"parent ")]
+    guard.require(parents == [b"parent " + source_sha.encode("ascii")],
+                  "candidate must have the publication source as its sole direct parent")
+
+    _check_publication_receipt(report, source_sha, buchstand)
+    files = {f"docs/{name}": digest for name, digest in buchstand["artifact_sha256"].items()}
+    manifest_sha = buchstand["manifest_sha256"]
+    files[f"docs/{PUBLICATION_MANIFEST}"] = manifest_sha
+    changed = guard.git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z",
+                        "--no-renames", "--ignore-submodules=none", source_sha, candidate_sha)
+    paths = {os.fsdecode(name) for name in changed.split(b"\0") if name}
+    guard.require(paths and paths <= files.keys(), "candidate delta must contain only publication artifacts")
+
+    entries = guard.git(root, "ls-tree", "--full-tree", "-z", candidate_sha, "--", *files)
+    verified = set()
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_path = entry.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        rel = os.fsdecode(raw_path)
+        guard.require(rel in files and mode == "100644" and kind == "blob",
+                      f"candidate artifact must be a regular non-executable Git blob: {rel}")
+        _require_plain_file(root / rel)
+        git_sha = hashlib.sha256(guard.blob(root, oid)).hexdigest()
+        guard.require(git_sha == files[rel], f"worktree artifact differs from candidate Git blob: {rel}")
+        verified.add(rel)
+    guard.require(verified == files.keys(), "candidate Git tree is missing publication artifacts")
+    guard.require(not guard.git(root, "-c", "core.fsmonitor=false", "status", "--porcelain",
+                                "--untracked-files=all", "--ignore-submodules=none"),
+                  "candidate worktree must be clean")
+    return {"status": "bound", "source_commit": source_sha, "candidate_commit": candidate_sha,
+            "report_sha256": report_sha, "manifest_sha256": manifest_sha}
+
+
 def _check_gates_1_to_5(
     root: Path,
     candidate_sha: str | None,
     *,
+    buchstand: dict[str, Any],
+    signoffs: dict[str, Any],
     gates_dir: Path | None = None,
 ) -> dict[str, Any]:
     eff_gates_dir = gates_dir or (root / common.GRAND_REVISION_REL / "gates")
     statuses: dict[str, str] = {}
     digests: dict[str, str] = {}
     errors: list[str] = []
+    handoff = None
     for gname in REQUIRED_GATES_1_TO_5:
         rpath = eff_gates_dir / f"{gname}_report.json"
         if not rpath.is_file():
@@ -226,22 +379,40 @@ def _check_gates_1_to_5(
             errors.append(f"Missing gate report: {rpath}")
             continue
         try:
+            if gname == "publication":
+                _require_plain_file(rpath)
             data, digests[gname] = _read_object(rpath)
-        except (OSError, ValueError) as exc:
+        except (OSError, RuntimeError, ValueError) as exc:
             statuses[gname] = "INVALID"
             errors.append(f"{rpath}: {exc}")
             continue
-        if not candidate_sha or data.get("git_commit") != candidate_sha:
-            errors.append(f"Gate {gname}: git_commit must match candidate HEAD")
+        gate_errors = []
         if data.get("gate") != gname or type(data.get("exit_code")) is not int or data["exit_code"] != 0:
-            errors.append(f"Gate {gname}: expected a successful execution of this gate")
+            gate_errors.append(f"Gate {gname}: expected a successful execution of this gate")
         if data.get("dry_run", False) is not False:
-            errors.append(f"Gate {gname}: dry run does not count as execution")
+            gate_errors.append(f"Gate {gname}: dry run does not count as execution")
         st = str(data.get("status", "UNKNOWN"))
         statuses[gname] = st
         if st != "PASS":
-            errors.append(f"Gate {gname} status is {st!r} (expected 'PASS')")
-    return {"statuses": statuses, "report_sha256": digests, "errors": errors, "ok": not errors}
+            gate_errors.append(f"Gate {gname} status is {st!r} (expected 'PASS')")
+        if not candidate_sha or data.get("git_commit") != candidate_sha:
+            if gname == "publication" and candidate_sha and not gate_errors:
+                try:
+                    handoff = _bind_publication_handoff(
+                        root, candidate_sha, data, digests[gname], buchstand, signoffs
+                    )
+                except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+                    gate_errors.append(f"Gate publication handoff: {exc}")
+            else:
+                gate_errors.append(f"Gate {gname}: git_commit must match candidate HEAD")
+        elif gname == "publication" and not gate_errors and not _is_legacy_publication_report(data):
+            try:
+                _check_publication_receipt(data, candidate_sha, buchstand)
+            except ValueError as exc:
+                gate_errors.append(f"Gate publication: {exc}")
+        errors.extend(gate_errors)
+    return {"statuses": statuses, "report_sha256": digests, "publication_handoff": handoff,
+            "errors": errors, "ok": not errors}
 
 
 def _ed25519_spki_der(pem: Any) -> bytes:
@@ -464,7 +635,7 @@ REQUIRED_EXTERNAL_EVIDENCE_KEYS: tuple[str, ...] = (
     "gates_1_to_5_numerical",
     "gates_1_to_5_laboratory",
     "gates_1_to_5_scientific",
-    "gates_1_to_5_publication",
+    PUBLICATION_GATE_EVIDENCE,
 )
 
 
@@ -565,7 +736,7 @@ def _check_adversarial_signoffs(
             continue
         evidence = data.get("evidence_sha256")
         if (not isinstance(evidence, dict) or not manifest_sha
-                or evidence.get("docs/ARGESIM_Buchstand.json") != manifest_sha):
+                or evidence.get(f"docs/{PUBLICATION_MANIFEST}") != manifest_sha):
             errors.append(f"{path}: evidence_sha256 must bind the release artifact manifest")
             continue
         evidence_errors = []
@@ -922,7 +1093,6 @@ def run_w10(
 
     buchstand = _check_buchstand(root)
     pdf_binding = _check_g_did_08_pdf_binding(eff_pdf_dir, buchstand)
-    gates_1_5 = _check_gates_1_to_5(root, head_sha, gates_dir=gates_dir)
     try:
         didactic_gates = run_didactic_gates.evaluate_all_gates(
             root=root,
@@ -941,6 +1111,9 @@ def run_w10(
         head_sha,
         buchstand.get("manifest_sha256"),
         trust_roots=eff_trust_roots,
+    )
+    gates_1_5 = _check_gates_1_to_5(
+        root, head_sha, buchstand=buchstand, signoffs=signoffs, gates_dir=gates_dir
     )
     ext_binding = _check_external_evidence_binding(
         root=root,
@@ -1032,7 +1205,7 @@ def main(argv: list[str] | None = None) -> int:
     verdict = run_w10(
         root=args.root.resolve(),
         state_dir=args.state_dir.resolve() if args.state_dir else None,
-        gates_dir=args.gates_dir.resolve() if args.gates_dir else None,
+        gates_dir=args.gates_dir,
         pdf_dir=args.pdf_dir.resolve() if args.pdf_dir else None,
         w08_matrix_path=args.w08_matrix_path.resolve() if args.w08_matrix_path else None,
         render_root=Path(os.path.abspath(args.render_root)) if args.render_root else None,

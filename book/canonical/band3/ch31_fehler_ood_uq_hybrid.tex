@@ -16,7 +16,16 @@ Ein trainierter 1D-Fourier-Operator sagt einen einzelnen kurzen Zeitschritt mit 
 \noindent
 Im vorangehenden \kapref{ch:III_8} haben wir gesehen, wie Neural Operators L\"osungsabbildungen auf regul\"aren Gittern und Punktwolken erlernen. In der praktischen Simulation gen\"ugt eine einzige In-Distribution-Auswertung jedoch fast nie: Ein Zeitintegrator muss Dutzende oder Hunderte Schritte aneinanderh\"angen (\emph{autoregressiver Rollout}); ein technischer Entwurf ver\"andert Frequenzen, Reynolds-Zahlen oder Randbedingungen (\emph{Out-of-Distribution}, OOD); und ein Sicherheitsnachweis verlangt kalibrierte Fehlerschranken (\emph{Uncertainty Quantification}, UQ) oder eine automatische R\"uckfallebene auf den klassischen L\"oser.
 
-Dieses Kapitel vereint die Stabilit\"ats- und Generalisierungsanalyse neuronaler Operatoren mit den konform projizierten Physik-Residual-Methoden aus der ARGESIM-Studie \cite{vovk2005conformal,ma2024uqno}: Wir leiten Fehlerfortpflanzung, OOD-Informationsschranken, Split-Conformal-UQ, OOD-gewichtete Hybrid-\"Uberblendung sowie duale Fehlerzertifikate exakt her und belegen alle Ph\"anomene --- einschlie{\ss}lich drastischer negativer Resultate --- mit den verifizierten Vergleichs- und Rechenlabor-Daten.
+Wir untersuchen Fehlerfortpflanzung, OOD,
+Split-Conformal-UQ und hybride Korrekturen
+\cite{vovk2005conformal,ma2024uqno}. Die Aussagen zum Hybrid mit
+R\"uckfall beruhen auf empirischen Gegenproben unter den jeweils
+angegebenen Testbedingungen. Die separate mathematische
+Zielgr\"o{\ss}enschranke wird an einem linearen Zweiknotenmodell mit
+bekanntem diskretem Operator und zugeh\"origem adjungiertem Problem
+hergeleitet. Ihre Voraussetzungen sind f\"ur dieses Beispiel
+gegeben; f\"ur einen CFD-Fall oder einen FNO-Rollout ist dadurch
+kein Zertifikat nachgewiesen.
 
 % =============================================================================
 \section{Rollout-Stabilit\"at, OOD-Schranken, UQ und Hybridarchitektur}
@@ -38,6 +47,49 @@ Betrachten wir einen zeitdiskreten physikalischen Propagator $\statevec{u}_{n+1}
   Wer nach jedem Schritt nur $q$ weiterreicht und $v = 0$ setzt, ersetzt die Drehung durch $\cos(\omega h)^{32}$: Bei Mode~3 ($32$ Schritte \`a $25\,\unit{ms}$, gesamte Phase $3\pi$) liefert dies $+0{,}24452$ statt exakt $-1$ --- sogar das Vorzeichen kippt!
   \item \textbf{Spektraler R\"uckkopplungsfehler bei \texttt{FNO1d}:} Nichtlineare Aktivierungen zwischen Spektralschichten streuen Energie in hohe Moden, die beim n\"achsten Aufruf auf einem endlichen Gitter als \emph{Aliasing} in niedrige Moden zur\"uckfalten k\"onnen; kontrollierte Mehrschritt-Messungen \"uber $30$~Schritte zeigen einen schnellen kumulativen Fehleranstieg (wobei die genaue Wachstumsrate von der konkreten Kopplung und den Anfangsdaten abh\"angt).
 \end{enumerate}
+
+\subsubsection{Endzeit, Direktausgabe und Rollout}
+\label{subsec:III_9_kausalpraefix}
+Eine Endzeitabbildung liefert nur den Zustand bei $T$.
+Bei einer zeitparametrisierten Direktausgabe wird jeder
+Zeitpunkt aus den Eingabedaten abgefragt. Ein Rollout
+benutzt seine vorherige Ausgabe als n\"achste Eingabe
+und kann Fehler aufschaukeln. F\"ur einen Kausalit\"atstest
+betrachte zwei Eingabefolgen $(1,2,3)$ und $(1,2,9)$.
+Der kausale Kontrollfilter $v_i=(a_i+a_{i-1})/2$
+mit $a_{-1}=0$ liefert bis Index 1 in beiden F\"allen
+$(1/2,3/2)$. Die bewusst zukunftsnutzende Kontrolle
+$w_i=(a_i+a_{i+1})/2$ liefert bei Index 1 dagegen
+$5/2$ und $11/2$. Fixiere die Abfrage- und Eingabezeiten,
+variiere nur die Werte nach dem gemeinsamen Pr\"afix und
+pr\"ufe das gesamte Pr\"afix gegen eine
+vorab gew\"ahlte Toleranz. Ein einzelner Pr\"afixtest
+ist eine Gegenprobe, kein allgemeiner Kausalit\"atsbeweis.
+
+\subsubsection{Lehrpuls: Modellwahl und Gittertransfer}
+\label{subsubsec:III_9_lehrpuls_ablation}
+SB, S.~17, berichtet eine Auswertung mit 20 getrennten
+Lernpulsen, vier Validierungsf\"allen, sechs F\"allen aus der
+Lernverteilung (ID) und drei au{\ss}erhalb (OOD). F\"ur einen
+bzw. drei FNO-Bl\"ocke werden Feldfehler von $10{,}04\,\%$ und
+$6{,}75\,\%$ berichtet. Der Vergleichsfilter erreicht bei
+gleicher Bildzahl $0{,}39\,\%$. Eine gleiche Zahl von Bildern
+gleicht die Modellkapazit\"at der Verfahren nicht an.
+Eine unabh\"angige Wiederholung erfordert die Puls-IDs,
+Modellgewichte und die zugeh\"origen Split- und Filterartefakte.
+
+\subsubsection{Lehrpuls: Feingitter-Gegenprobe}
+\label{subsubsec:III_9_lehrpuls_feingitter}
+SB, S.~18, stellt eine andere Frage. Je ein Feingitterfall
+vergleicht Direktausgabe und bilineare Interpolation.
+Die berichteten Fehler liegen bei ID bei $9{,}74\,\%$ gegen
+$7{,}18\,\%$, bei OOD bei $11{,}86\,\%$ gegen $9{,}60\,\%$.
+Beide Direktwerte sind hier gr\"o{\ss}er als die entsprechenden
+Interpolationswerte. Die Direktausgabe nutzt das Eingabepr\"afix
+und setzt keinen letzten Netzausgang rekursiv fort. Die zwei
+Vergleiche liefern keinen Superaufl\"osungsnachweis. Zur
+Nachpr\"ufung fehlen die identifizierten F\"alle, Felder und
+der Auswertungscode.
 
 \subsection{Informationstheoretische und modale OOD-Grenzen}
 \label{subsec:III_9_ood}
@@ -72,7 +124,7 @@ Gleichung~\eqref{eq:III_9_subspace_bound} erkl\"art unmittelbar, weshalb rein da
 \subsection{Split-Conformal Uncertainty Quantification (UQNO)}
 \label{subsec:III_9_uq}
 
-Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$ (in den physikalischen Einheiten des Zielfelds), die sowohl bei der Kalibrierung als auch bei der Intervallbildung identisch nach unten begrenzt wird: $\hat{\sigma}_{\mathrm{eff}}(x) = \max(\hat{\sigma}(x),\, 10^{-6})$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der eigene Kalibrierungssplit \texttt{conformal\_cal} mit $19$ Trajektorien, strikt getrennt vom Modellauswahl-Split \texttt{select\_val}) definieren wir im \texttt{sample\_max}-Modus (simultane Gesamtfeld-Abdeckung \"uber alle Gitterpunkte $\xi \in \Omega_h$ und physikalischen Kan\"ale $c \in \{1, \dots, c_{\mathrm{out}}\}$) bzw.\ im punktweisen \texttt{pixel\_wise}-Modus je $(\xi, c)$ getrennt die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
+Um Unsicherheiten quantitativ abzusichern, liefert \texttt{UQNO2d} eine mittlere Vorhersage $\hat{\mu}(x)$ und eine positive lokale Skala $\hat{\sigma}(x) > 0$ (in den physikalischen Einheiten des Zielfelds), die sowohl bei der Kalibrierung als auch bei der Intervallbildung identisch nach unten begrenzt wird: $\hat{\sigma}_{\mathrm{eff}}(x) = \max(\hat{\sigma}(x),\, 10^{-6})$. Auf einem streng getrennten Kalibrierdatensatz $\{(x_i, y_i)\}_{i=1}^n$ (in \texttt{sciml\_operator\_study.py} der eigene Kalibrierungssplit \texttt{conformal\_cal} im dokumentierten Versuch mit $19$ Trajektorien und einem Feld pro Trajektorie, strikt getrennt vom Modellauswahl-Split \texttt{select\_val}) definieren wir im \texttt{sample\_max}-Modus (simultane Gesamtfeld-Abdeckung \"uber alle Gitterpunkte $\xi \in \Omega_h$ und physikalischen Kan\"ale $c \in \{1, \dots, c_{\mathrm{out}}\}$) bzw.\ im punktweisen \texttt{pixel\_wise}-Modus je $(\xi, c)$ getrennt die skalierten \emph{Nichtkonformit\"atspunkte} (engl.\ \emph{nonconformity scores}) \cite{vovk2005conformal,angelopoulos2023conformal,ma2024uqno}:
 \begin{equation}
 \begin{aligned}
   s_i^{\mathrm{sample\_max}} &= \max_{\xi \in \Omega_h,\; c} \frac{\abs{y_{i,c}(\xi) - \hat{\mu}_c(x_i)(\xi)}}{\hat{\sigma}_{\mathrm{eff},c}(x_i)(\xi)}, \\
@@ -105,6 +157,96 @@ Sind die Kalibrierpaare $(X_1, Y_1), \dots, (X_n, Y_n)$ und der neue Testpunkt $
 \begin{proof}
 Da die Scores $S_1, \dots, S_n, S_{n+1}$ unter Vertauschung der Indizes dieselbe gemeinsame Verteilung besitzen und in Kalibrierung und Intervall identisches $\hat{\sigma}_{\mathrm{eff}}(x) = \max(\hat{\sigma}(x), 10^{-6})$ verwendet wird, ist $Y_{n+1} \in C(X_{n+1})$ (simultan \"uber alle $(\xi, c)$ bei \texttt{sample\_max}) exakt \"aquivalent zu $S_{n+1} \le \conformalq$ (f\"ur $k = n + 1$ ist das Intervall unbeschr\"ankt und enth\"alt $Y_{n+1}$ mit Wahrscheinlichkeit~$1$). Bei $k \le n$ und fehlenden Bindungen ist $S_{n+1} \le s_{(k)}$ genau dann erf\"ullt, wenn der Rang von $S_{n+1}$ unter $\{S_1, \dots, S_{n+1}\}$ h\"ochstens $k$ betr\"agt; durch Austauschbarkeit ist dieser Rang gleichverteilt auf $\{1, \dots, n+1\}$, was die Wahrscheinlichkeit $k/(n+1) \in [1 - \alpha,\; 1 - \alpha + 1/(n+1)]$ ergibt. Treten Bindungen auf, w\"ahlt eine gleichm\"a{\ss}ige Zufalls-Tie-Break-Ordnung einen Rang gleichverteilt auf $\{1, \dots, n+1\}$, und aus $\mathrm{Rang}(S_{n+1}) \le k$ folgt stets das inklusive Ereignis $S_{n+1} \le s_{(k)}$, sodass mindestens die untere Schranke $k/(n+1) \ge 1 - \alpha$ erhalten bleibt.
 \end{proof}
+
+\subsubsection{Kalibriereinheit: eine ganze Trajektorie}
+\label{subsubsec:III_9_conformal_trajectories}
+Ein einzelner Verlauf kann viele gespeicherte Zeilen enthalten. F\"ur
+\satzref{satz:III_9_conformal} z\"ahlen die austauschbaren Objekte.
+Ein Gruppensplit h\"alt alle Zeilen derselben Trajektorie in einem
+Datensplit. Die Kalibrierung muss zus\"atzlich einen Score je
+Trajektorie bilden. Die IDs ordnen Zeilen einem Verlauf zu. Ob die
+Verl\"aufe nach fester Modellwahl gemeinsam austauschbar sind, folgt
+aus dem Erhebungs- und Beobachtungsmodell.
+
+Betrachte zwei unabh\"angige, identisch verteilte stetige
+Trajektorienfehler $Z_1,Z_2$. Beide seien zehnfach als Scores
+abgelegt. Wer 20 Zeilen z\"ahlt, erh\"alt f\"ur $\alpha=0{,}1$ den
+Rang $k=19$ und damit $\conformalq=\max(Z_1,Z_2)$. Ein dritter
+unabh\"angiger Fehler $Z_3$ wird genau dann verfehlt, wenn er der
+gr\"o{\ss}te der drei ist. Vier von sechs gleich wahrscheinlichen
+Anordnungen sind gedeckt, also genau $2/3$. Die zehn Kopien pro
+Objekt \"andern den Informationsgehalt nicht.
+
+Sind ganze Trajektorien die austauschbaren Objekte, sei $\mathcal O_i$
+die vereinbarte Beobachtungsmenge des Verlaufs $i$ mit Koordinaten
+$(t,c,\xi)$ f\"ur Zeit, Kanal und Ort. Normiere jeden Fehler mit
+seiner eigenen effektiven Skala und bilde erst danach das Maximum:
+\begin{equation}
+ S_i=\max_{(t,c,\xi)\in\mathcal O_i}
+ \frac{|y_i(t,c,\xi)-\widehat\mu_i(t,c,\xi)|}
+ {\max(\widehat\sigma_i(t,c,\xi),10^{-6})}.
+ \label{eq:III_9_trajectory_score}
+\end{equation}
+Ordne die $m$ Trajektorienscores und setze
+$k=\lceil(m+1)(1-\alpha)\rceil$. In exakter Arithmetik deckt das
+Band alle vereinbarten Koordinaten genau dann, wenn $S_{m+1}\le\conformalq$.
+Sind die $m+1$ Trajektorien samt ihrer nach derselben Regel erhobenen
+Beobachtungen austauschbar, sind es auch ihre Scores. Wie im Beweis
+zu \satzref{satz:III_9_conformal} ist der Rang des neuen Scores ohne
+Bindungen gleichverteilt. F\"ur $k\le m$ ergibt sich die Deckung
+$k/(m+1)\ge 1-\alpha$. Mit Bindungen kann die inklusive Deckung
+h\"oher sein. Zeiten innerhalb eines Verlaufs d\"urfen abh\"angig
+sein und brauchen untereinander keine Austauschbarkeit.
+
+F\"ur eine endliche beobachtete 90-Prozent-Schwelle muss
+$\lceil 0{,}9(m+1)\rceil\le m$ gelten. Das ist ab $m=9$
+erf\"ullt. Bei $m=8$ ist $k=9$, bei $m=2$ ist $k=3$.
+Der Kalibrator lehnt in diesen F\"allen standardm\"a{\ss}ig ab.
+Nur mit \texttt{allow\_insufficient=True} verwendet er die
+unbeschr\"ankte Schwelle $+\infty$.
+
+\paragraph{Achse und Abdeckungsziel.}
+Marginal bedeutet hier, dass die Wahrscheinlichkeit \"uber die
+gezogenen Kalibrierobjekte und das neue Objekt gebildet wird.
+\texttt{pixel\_wise} betrachtet je eine feste Koordinate.
+Ein simultanes Feldband deckt alle Kan\"ale und Orte eines Feldes.
+Ein simultanes Trajektorienband deckt zus\"atzlich alle vereinbarten
+Zeitpunkte. Bei all diesen Zielen gilt der Nachweis f\"ur die
+angegebene Beobachtungsregel. Zwischenzeiten und verl\"angerte
+Horizonte brauchen einen eigenen Vertrag.
+
+Bei Daten der Form $(m,T,C,H,W)$ bildet \texttt{fit} im Modus
+\texttt{sample\_max} bereits das Maximum \"uber Zeit, Kan\"ale und
+Raum je Eintrag der ersten Achse. Bei flachen Daten der Form
+$(mT,C,H,W)$ verwendet \texttt{fit\_trajectories} die IDs,
+um denselben Score pro Verlauf zu bilden. Verschachtelte Zeilen und
+unterschiedlich viele Beobachtungen pro ID sind zul\"assig, sofern
+sie zur vereinbarten Beobachtungsregel passen. Der gruppierte Weg
+setzt \texttt{sample\_max} voraus. Im Diffusionsversuch tr\"agt jede
+ID genau ein Zielfeld am festen Horizont $0{,}4$. Der gruppierte
+Aufruf ergibt dort denselben Radius wie \texttt{fit} und das Ziel
+bleibt ein simultanes Feldband am festen Horizont.
+
+\paragraph{\"Ubung mit Kontrollwerten.}
+Die neue Trajektorie soll in keiner Ranglage bevorzugt sein:
+Alle zw\"olf Scores (elf Kalibriertrajektorien und die neue Trajektorie)
+seien gemeinsam austauschbar und fast sicher paarweise verschieden,
+etwa i.i.d. mit stetiger Verteilung. Dann sind die zw\"olf strikten
+Ranglagen des neuen Scores gleich wahrscheinlich. Jeder der elf
+Kalibrierscores wird zehnfach gespeichert. Bestimme bei $\alpha=0{,}1$
+den verwendeten Rang bei flacher und gruppierter Kalibrierung.
+Welcher Rang des zw\"olften Trajektorienscores wird jeweils noch
+abgedeckt? Kl\"are den Unterschied zwischen Zeilenrang und Rang der
+Kalibriertrajektorie. \textbf{Kontrollwerte.} Flach gilt $k=100$,
+also der zehnte der elf verschiedenen Kalibrierscores. Zehn der
+zw\"olf m\"oglichen neuen R\"ange sind gedeckt, also $5/6$.
+Gruppiert gilt $k=11$ und damit $11/12$.
+Einzeln stetige Randverteilungen reichen daf\"ur nicht: Sind alle
+zw\"olf Scores dasselbe $U\sim\mathcal U(0,1)$, bleiben sie gemeinsam
+austauschbar und einzeln stetig, sind aber stets gebunden. Beide
+inklusiven B\"ander decken dann mit Wahrscheinlichkeit $1$.
+Das widerspricht der unteren Deckungsschranke in
+Satz~\ref{satz:III_9_conformal} nicht.
 
 \subsection{Austauschbarkeit und Regime-OOD am Leitbeispiel~LB-01 (Feder-Masse-D\"ampfer)}
 \label{subsec:III_9_lb01_uq}
@@ -176,6 +318,24 @@ Residuenwert ohne Stabilit\"atsbeleg und ein konformes Band sind
 jeweils f\"ur sich kein deterministisches Einzelfallzertifikat.
 
 % =============================================================================
+\subsubsection{Direkte Feldmischung braucht eine eigene Bilanz}
+\label{subsec:III_9_feldmischung}
+Mische zwei solenoidale Geschwindigkeiten als
+$\boldsymbol u=\gamma\boldsymbol u_1+(1-\gamma)\boldsymbol u_2$.
+Dann liefert die Produktregel
+$\nabla\cdot\boldsymbol u=\nabla\gamma\cdot
+(\boldsymbol u_1-\boldsymbol u_2)$. Auf dem
+Einheitsquadrat ergibt $\gamma=x$, $\boldsymbol u_1=(1,0)$
+und $\boldsymbol u_2=(0,0)$ aus zwei quellenfreien Feldern
+ein Mischfeld mit Divergenz eins. Innere Netzmerkmale
+haben keinen unmittelbaren physikalischen Massenvertrag.
+Ist der Randfluss einer Korrektur festgehalten, ist
+auch das Integral ihrer Divergenz durch diesen Fluss
+festgelegt. Eine Korrektur mit Nullrandfluss kann
+einen Fehler des mittleren Divergenzintegrals nicht
+ausgleichen. Pr\"ufe Fl\"achenfl\"usse, lokale Punkte
+und Kraftanteile separat.
+
 \section{Wie ver\"andern hohe Frequenzen, gro{\ss}e Amplituden und wiederholte Schritte den Fehler?}
 \label{sec:III_9_geometrie}
 % =============================================================================
@@ -313,7 +473,7 @@ print("q_hat:", round(q_hat, 4), "fallback_triggered:", diag["fallback_triggered
 \textbf{2. Legacy-Hybrid-, Zeugen- und Aktionsnetzstudien (\texttt{\mbox{labs/physik\_residual}/}, \texttt{\mbox{labs/fno\_transfer}/}, \texttt{\mbox{labs/modaloperator}/}):}
 \begin{itemize}
   \item \textbf{Duales Saitenzertifikat, Chebyshev-Kontrolle und C++20/GMP (\texttt{9.29}--\texttt{9.32}):} Gegen\"uber $K = I + \mu L$ im Newmark-Schritt liefert die erzeugende Funktion der Chebyshev-Polynome mit $s = \sqrt{1 + 4\mu}$ und $\rho = 2\mu / (1 + 2\mu + s)$ die geschlossenen dualen Filtergewichte $1/s$ sowie $2\rho^j / s$ ($j \ge 1$). In der exakten rationalen Arithmetik (Gitter $10^{-9}$) stimmen Python und eine unabh\"angige C++20/GMP-Referenz \"uber alle $\mathbf{481}$ Eingaben (480 F\"alle plus $>50$-stelliger Testfall) bitgenau \"uberein. Auf $\mathbf{432}$ neuen Saitenauftr\"agen ($81, 161, 501$ Knoten) erzielt der gelernte Zeuge $130$ sofortige Freigaben mit $106$ Bandl\"osungen (Nullzeuge $0$ sofort / $420$ Bandl\"osungen), w\"ahrend der analytische Chebyshev-Zeuge $171$ sofortige Freigaben mit nur $33$ Bandl\"osungen ben\"otigt. In der Wandzeit auf $26$ Saitenauftr\"agen liegt der Hybrid bei $1{,}985\,\unit{ms}$ gegen\"uber $0{,}567\,\unit{ms}$ f\"ur die direkte Bandl\"osung ($29$ Brunnenauftr\"age: $0{,}219$ vs.\ $0{,}083\,\unit{ms}$; Trainingsvorlauf $4{,}05\,\unit{s}$) --- ohne Amortisationspunkt. Im versch\"arften Brunnentest ($\sigma_2 = 0{,}04$) bleiben $\mathbf{121/162}$ Auftr\"age wegen mehrdeutiger Pulsverl\"aufe offen.
-  \item \textbf{Sieben-Kerne-Vergleich und Overfitting-Befund (\texttt{9.34}--\texttt{9.36}):} Auf dem 28-Aufgaben-Aktionsvergleich ($352$ endliche Szenarien + $5\,101$ C19R-Raten) f\"uhrt im endlichen Teil \texttt{Wavelet} mit $190/352$ direkten Freigaben vor \texttt{Radon} ($189$) und \texttt{Fourier} ($186$); auf $5\,101$ C19R-Quellen siegt \texttt{Radon} ($4\,603$) vor \texttt{Fourier--Mellin} ($4\,584$), \texttt{Wavelet} ($4\,410$) und \texttt{Fourier} ($4\,314$). Eine Erh\"ohung von $200$ auf $800$ L-BFGS-B-Iterationen verschlechtert \texttt{Wavelet} auf C19R von $4\,410$ auf $\mathbf{4\,172}$ (w\"ahrend \texttt{Fourier} leicht auf $4\,388$ steigt) --- ein direkter Nachweis von \"Uberanpassung am Messkanal.
+  \item \textbf{Sieben-Kerne-Vergleich und Optimierungsbudget (\texttt{9.34}--\texttt{9.36}):} Auf dem 28-Aufgaben-Aktionsvergleich ($352$ endliche Szenarien + $5\,101$ C19R-Raten) f\"uhrt im endlichen Teil \texttt{Wavelet} mit $190/352$ direkten Freigaben vor \texttt{Radon} ($189$) und \texttt{Fourier} ($186$); auf $5\,101$ C19R-Quellen siegt \texttt{Radon} ($4\,603$) vor \texttt{Fourier--Mellin} ($4\,584$), \texttt{Wavelet} ($4\,410$) und \texttt{Fourier} ($4\,314$). Bei $800$ statt $200$ zugelassenen L-BFGS-B-Iterationen sinkt die Zahl direkter \texttt{Wavelet}-Freigaben auf C19R von $4\,410$ auf $4\,172$. F\"ur den 800er-Lauf meldet \path{labs/transferatlas/results/messung/trainingsdauer.csv} \texttt{konvergiert\_800=0}. Der Vergleich bestimmt die Ursache der geringeren Freigabezahl nicht.
   \item \textbf{CP1/B R\"auber--Beute-Gipfel trotz treffendem Endwert (\texttt{9.38}):} Auf $401$ Zeitpunkten bis $t = 100$ ($10$ Populationen, $32$ POD-Moden) besteht die affine Kontrolle beim Start $v_1(0) = 0{,}807393$, $z_2(0) = 1{,}075915$ sowohl den Endwert ($0{,}006578 \le 0{,}02$), den Sensor $z_2(10)$ ($0{,}002531 \le 0{,}06$) als auch den relativen Bahnfehler ($0{,}55034\,\% \le 1\,\%$), \"uberschie{\ss}t jedoch bei $t = 15{,}5$ die fr\"uhe Spitze $v_2$ mit $6{,}68025$ gegen\"uber \texttt{DOP853} $6{,}35586$ (Defekt $0{,}32439$, Budgetscore $S = 3{,}244 \implies$ verworfen; und auf allen $8$ Au{\ss}enstarts scheitern alle $7$ Zeitkerne mit Scores $3{,}84$--$45{,}48$). Der \texttt{RBF-POD}-Operator rechnet in $0{,}110\,\unit{ms}$ gegen\"uber $87{,}7\,\unit{ms}$ (\texttt{DOP853}, Break-Even $84$ Anfragen bei $7{,}33\,\unit{s}$ Vorlauf).
   \item \textbf{C15-Kompartimentmodell mit Taylor-Budget:} Bei verdreifachter Austauschrate erkennt die rationale Taylor-Fehlerpr\"ufung den Fehler und \"ubergibt $2\,872$ von $2\,880$ Schritten an die klassische Rechnung ($L_1$-Fehler $2{,}335 \le 2{,}458 < 2{,}5$), w\"ahrend der ungepr\"ufte Vorschlag auf $59{,}61$ wegl\"auft. Laufzeitkosten: Hybrid $74{,}49\,\unit{ms}$ vs.\ abgesicherte klassische Taylorrechnung $51{,}83\,\unit{ms}$ (keine Amortisation!).
   \item \textbf{C07-Stiftpendel und C09-Tanks:} Mit explizitem Euler-Grundschritt versagt das FNO-Hybrid bei C07 in allen L\"aufen ($0/12$); mit Mittelpunktsbasis und klassischem Kontakt-Reset bestehen alle zw\"olf Bahnen ($\max S = 0{,}0696$). Bei C09 \"ubernimmt das Hybrid $134/160$ Takte ($83{,}75\,\%$) und greift in $26/160$ Takten (z.\,B.\ au{\ss}erhalb des Trainingsbereichs) auf DOP853 zur\"uck; dennoch ist ein reiner RK4-Stapel mit $0{,}891\,\unit{ms}$ fast achtmal schneller als der Hybridstapel ($6{,}656\,\unit{ms}$).

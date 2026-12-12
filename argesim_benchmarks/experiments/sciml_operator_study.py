@@ -23,8 +23,6 @@ from ..solvers.sciml.diagnostics import (
     ChronologicalGroupSplit,
     ComputeBudgetRecord,
     ParameterHoldoutSplit,
-    array_row_hashes,
-    assert_disjoint_splits,
     compute_ood_shift,
     evaluate_rollout,
 )
@@ -49,6 +47,7 @@ MANIFEST_DIR = (
     ROOT / "docs" / "quality" / "grand_revision" / "traceability" / "manifests"
 )
 
+DIFFUSION_HORIZON = 0.4
 DIFFUSION_MODES = ((1, 1), (2, 1), (1, 2), (2, 2), (3, 1), (1, 3))
 OOD_MODES = ((3, 2), (2, 3), (4, 1))
 
@@ -87,7 +86,7 @@ def _coupled_diffusion_propagator(
     du: float = 0.03,
     dv: float = 0.06,
     rate: float = 1.25,
-    horizon: float = 0.4,
+    horizon: float = DIFFUSION_HORIZON,
 ) -> np.ndarray:
     k = np.asarray(modes, dtype=np.float64)
     lam = (np.pi**2) * np.sum(k * k, axis=1)
@@ -107,7 +106,7 @@ def generate_coupled_diffusion_dataset(
     du: float = 0.03,
     dv: float = 0.06,
     rate: float = 1.25,
-    horizon: float = 0.4,
+    horizon: float = DIFFUSION_HORIZON,
 ) -> tuple[np.ndarray, np.ndarray, list[int]]:
     rng = np.random.default_rng(seed)
     decay = np.arange(1, len(modes) + 1, dtype=np.float64) ** 1.2
@@ -129,7 +128,7 @@ def _strang_coupled_step(
     du: float = 0.03,
     dv: float = 0.06,
     rate: float = 1.25,
-    horizon: float = 0.4,
+    horizon: float = DIFFUSION_HORIZON,
 ) -> np.ndarray:
     """Classical discrete-sine Strang-splitting propagator on grid."""
     n = x.shape[-1]
@@ -173,6 +172,8 @@ def _train_torch_operator(
     epochs: int,
     lr: float = 3e-3,
 ) -> tuple[Any, float, int]:
+    if epochs <= 0:
+        raise ValueError("epochs must be positive to select a validation checkpoint")
     torch.manual_seed(seed)
     gen = torch.Generator().manual_seed(seed)
     if family == "FNO2d":
@@ -254,13 +255,14 @@ def _train_torch_operator(
         with torch.inference_mode():
             v_pred = model(vx)
             v_loss = float(F.mse_loss(v_pred, vy).item())
-        if v_loss < best_loss:
+        if math.isfinite(v_loss) and v_loss < best_loss:
             best_loss = v_loss
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
 
     train_s = time.perf_counter() - t0
-    if best_state is not None:
-        model.load_state_dict(best_state)
+    if best_state is None:
+        raise RuntimeError(f"{family}: no valid checkpoint with finite validation loss")
+    model.load_state_dict(best_state)
     model.eval()
     return model, train_s, epochs * ((len(tx) + 15) // 16)
 
@@ -271,47 +273,28 @@ def split_train_select_cal_test(
     *,
     seed: int = 2027,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Produce 4 strictly pairwise-disjoint splits: train, select_val, cal, test."""
+    """Split unique samples into four partitions grouped by trajectory ID."""
+    if inputs.ndim < 1 or len(inputs) != len(keys):
+        raise ValueError("one trajectory ID is required for each input sample")
+    # Hash before partitioning: equal rows within one trajectory are duplicates too.
+    rows = np.ascontiguousarray(inputs)
+    hashes = {hashlib.sha256(row.tobytes()).digest() for row in rows}
+    if len(hashes) != len(keys):
+        raise ValueError("duplicate input samples are not allowed")
+
     outer = ParameterHoldoutSplit(train_frac=0.55, val_frac=0.28, seed=seed)
-    tr_idx, hold_val_idx, te_idx = outer.split(keys, inputs=inputs)
-    outer.validate(keys, tr_idx, hold_val_idx, te_idx, inputs=inputs)
+    tr_idx, hold_val_idx, te_idx = outer.split(keys)
+    hold_groups: dict[int, list[int]] = {}
+    for idx in hold_val_idx.tolist():
+        hold_groups.setdefault(keys[idx], []).append(idx)
+    if len(hold_groups) < 2:
+        raise ValueError("need two held-out trajectory IDs for selection and calibration")
 
-    # Split hold_val_idx into disjoint selection-val and conformal-cal halves.
-    rng = np.random.default_rng(seed + 1)
-    perm_val = rng.permutation(len(hold_val_idx))
-    half = max(1, len(hold_val_idx) // 2)
-    sel_idx = hold_val_idx[perm_val[:half]]
-    cal_idx = hold_val_idx[perm_val[half:]]
-
-    hashes = array_row_hashes(inputs)
-    splits = {
-        "train": tr_idx,
-        "select_val": sel_idx,
-        "conformal_cal": cal_idx,
-        "test": te_idx,
-    }
-    names = list(splits)
-    for i in range(len(names)):
-        for j in range(i + 1, len(names)):
-            a_name, b_name = names[i], names[j]
-            a_idx, b_idx = splits[a_name], splits[b_name]
-            # Validate pairwise disjointness across indices, keys, and sample hashes.
-            dummy = np.array([-1], dtype=np.int64)
-            assert_disjoint_splits(
-                a_idx, b_idx, dummy, label=f"4way.{a_name}_vs_{b_name}.idx"
-            )
-            assert_disjoint_splits(
-                [keys[int(k)] for k in a_idx],
-                [keys[int(k)] for k in b_idx],
-                ["__dummy__"],
-                label=f"4way.{a_name}_vs_{b_name}.keys",
-            )
-            assert_disjoint_splits(
-                [hashes[int(k)] for k in a_idx],
-                [hashes[int(k)] for k in b_idx],
-                ["__dummy_hash__"],
-                label=f"4way.{a_name}_vs_{b_name}.hashes",
-            )
+    groups = list(hold_groups.values())
+    perm = np.random.default_rng(seed + 1).permutation(len(groups))
+    half = len(groups) // 2
+    sel_idx = np.array([idx for group in perm[:half] for idx in groups[group]], dtype=np.int64)
+    cal_idx = np.array([idx for group in perm[half:] for idx in groups[group]], dtype=np.int64)
     return tr_idx, sel_idx, cal_idx, te_idx
 
 
@@ -333,6 +316,7 @@ def _run_coupled_diffusion_benchmark(
     x_tr, y_tr = x_all[tr_idx], y_all[tr_idx]
     x_sel, y_sel = x_all[sel_idx], y_all[sel_idx]
     x_cal, y_cal = x_all[cal_idx], y_all[cal_idx]
+    cal_trajectory_ids = [keys[i] for i in cal_idx]
     x_te, y_te = x_all[te_idx], y_all[te_idx]
 
     # Untouched conformal calibration holdout (x_cal, y_cal) excluded from training/selection.
@@ -427,7 +411,9 @@ def _run_coupled_diffusion_benchmark(
                 if family == "UQNO2d" and seed == seeds[0]:
                     cal = ConformalUQCalibrator(alpha=0.10, mode="sample_max")
                     mu_cal, sig_cal = model.forward_with_uncertainty(torch.from_numpy(x_cal))
-                    q_hat = cal.fit(mu_cal, sig_cal, y_cal)
+                    q_hat = cal.fit_trajectories(
+                        mu_cal, sig_cal, y_cal, trajectory_ids=cal_trajectory_ids
+                    )
                     mu_te, sig_te = model.forward_with_uncertainty(torch.from_numpy(x_te))
                     lo_te, hi_te = cal.intervals(mu_te, sig_te)
                     cov_in = float(np.mean((y_te >= lo_te) & (y_te <= hi_te)))
@@ -443,6 +429,10 @@ def _run_coupled_diffusion_benchmark(
                     lo_hf, hi_hf = cal.intervals(mu_hf, sig_hf)
                     cov_ood = float(np.mean((y_ood_hf >= lo_hf) & (y_ood_hf <= hi_hf)))
                     uq_calibration_summary = {
+                        **cal.calibration_metadata,
+                        "coverage_target": "simultaneous_field_at_fixed_horizon",
+                        "observation_rule": "all_channels_and_grid_coordinates_at_fixed_horizon_per_trajectory",
+                        "observation_horizon": DIFFUSION_HORIZON,
                         "target_coverage": 0.90,
                         "conformal_mode": "sample_max",
                         "conformal_cal_samples": len(x_cal),

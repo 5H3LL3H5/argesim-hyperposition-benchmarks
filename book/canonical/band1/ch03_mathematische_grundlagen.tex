@@ -320,6 +320,17 @@ Warum verwenden wir eine Reihe? Nach dem Kriterium von Liouville f\"ur eine Expo
 \subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
 \label{subsec:I_3_dft_fft_einstieg}
 
+\noindent\textbf{Zeitfenster und Frequenzraster.}
+Das Buchbild verwendet $N=160$ Werte mit $f_s=4000\,\mathrm{Hz}$,
+also ein Raster von $25\,\mathrm{Hz}$ im Fenster von $40\,\mathrm{ms}$.
+Die Originaldarstellung (SB/ST, physische S.~2--3) betrachtet eine Sekunde.
+F\"ur ein vollst\"andiges Sekundenfenster betr\"agt der Binabstand $1\,\mathrm{Hz}$.
+Die T\"one $50$ und $200\,\mathrm{Hz}$ liegen im Buch bei $k=2,8$,
+im Sekundenfenster bei $k=50,200$. Vergleiche Amplituden erst
+nach gleicher Normierung. Das Frequenzraster ist $f_s/N$,
+die Abtastgrenze ist $f_s/2$.
+
+
 \textbf{Zwei T\"one, zwei Bilder.}
 Ein Mikrofon registriert die Summe zweier Cosinuswellen,
 \[
@@ -504,8 +515,8 @@ die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \put(84,5){\vector(1,0){54}}
 \put(84,5){\vector(0,1){26}}
 \put(83,1){\scriptsize $0$}
-\put(104,4){\line(0,1){2}}
-\put(114,4){\line(0,1){2}}
+\put(94,4){\line(0,1){2}}
+\put(124,4){\line(0,1){2}}
 \put(94,5){\color{argeblue}\rule{2pt}{19mm}}
 \put(124,5){\color{argeorange}\rule{2pt}{9.5mm}}
 \put(91,1){\scriptsize $50$}
@@ -516,7 +527,13 @@ die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \end{center}
 \noindent\textit{Lesebild:} Links ist die aus der Signalgleichung berechnete
 \"Uberlagerung als Polygonzug dargestellt, rechts die beiden exakten
-einseitigen Linienamplituden. Keine Messdaten.
+einseitigen Linienamplituden. Bei $f_s=4000\,\mathrm{Hz}$ und
+$N=160$ betr\"agt der Frequenzabstand $25\,\mathrm{Hz}$. Die beiden
+Balken stehen bei den positiven Bins $k=2$ und $k=8$. In der
+Normierung $X=F/N$ sind die Betr\"age dort $1/2$ bzw.\ $1/4$.
+Verdoppeln liefert $1$ bzw.\ $1/2$, weil zu beiden ein negativer
+Partner geh\"ort. DC und der Nyquist-Bin werden nicht verdoppelt.
+Die Kurve und die Balken sind aus der Signalgleichung berechnet.
 
 \paragraph{Eine Periode in zwanzig Abtastschritten.}
 Bei $4000$ Abtastungen pro Sekunde liegen zwischen zwei
@@ -565,6 +582,9 @@ erst am Ende durch $N$.
 \textbf{Eingabe:} Folge $a=(a_0,\ldots,a_{N-1})$, $N=2^m$, $m\geq0$.\\
 \textbf{Ausgabe:} unnormierte DFT $F(a)$.
 \begin{enumerate}
+\item Falls die Folge leer ist oder ihre L\"ange keine Zweierpotenz
+  ist, melde einen Eingabefehler. F\"ur andere positive L\"angen
+  kann der Aufrufer die direkte DFT verwenden.
 \item Falls $N=1$: gib $(a_0)$ zur\"uck.
 \item $E\gets F(a_0,a_2,\ldots,a_{N-2})$;
       $O\gets F(a_1,a_3,\ldots,a_{N-1})$.
@@ -586,7 +606,11 @@ Zweierpotenzen sind.
 Ein Mittelwertfilter mit $M=20$ Koeffizienten
 $h_j=1/M$ f\"ur $j=0,\ldots,M-1$ (sonst null) berechnet
 $y_n=\sum_{j=0}^{N-1}h_jx_{(n-j)\bmod N}$.
-Einsetzen in die DFT und Vertauschen der endlichen Summen liefert
+Setze f\"ur jedes feste $j$ den Index $m=(n-j)\bmod N$.
+Dabei durchl\"auft $m$ alle $N$ Indizes genau einmal. Im
+Exponentialfaktor darf $n$ durch $m+j$ ersetzt werden, denn eine
+Verschiebung um $N$ l\"asst ihn unver\"andert. So faktorisiert
+die Summe in den Anteil von $x$ und den von $h$:
 \[
   Y_k=X_k H_k,\qquad
   H_k=\sum_{j=0}^{N-1}h_j e^{-2\pi\mathrm{i}kj/N}.
@@ -654,6 +678,15 @@ Betrachtet man ein periodisches Feld auf $[0, L]$ und tastet es an $N$ \"aquidis
   \label{eq:I_3_aliasing}
 \end{equation}
 Zwei physikalisch v\"ollig verschiedene Wellen (etwa $k = 1$ und $k = 5$ auf einem $N=4$-Punkt-Gitter) erzeugen dieselben Abtastwerte $(0, 1, 0, -1)$ beim Imagin\"arteil $\sin(2\pi k x_j / L)$. Dieses Ph\"anomen hei{\ss}t \textbf{Aliasing}: Ein Gitter mit $N$ Knoten kann reelle Schwingungen nur bis zur \textbf{Nyquist-Grenze} $\abs{k} < N/2$ eindeutig aufl\"osen.
+
+\paragraph{Beobachten und Abfragen.}
+Auf $x_j=j/N$ stimmen die Beobachtungen von $\cos(2\pi kx)$
+und $\cos(2\pi(k+N)x)$ \"uberein. Bei $x=1/(2N)$ sind sie
+gegensinnig, sofern der erste Kosinus dort ungleich null ist.
+Ein dichteres Ausgabegitter kann also zwei unbekannte Eing\"ange
+mit gleicher Beobachtung nicht unterscheiden. Vergleiche ein
+gelerntes Feld auf denselben Abfragepunkten mit Interpolation und
+mit einer unabh\"angig fein berechneten Referenz.
 
 \subsection{Messdaten, Fehlerma{\ss}e und lineare Regression (Kleinste Quadrate)}
 \label{subsubsec:I_3_kleinste_quadrate}
@@ -729,15 +762,18 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
   \item Gib bei $g(a)=0$ bzw.\ $g(b)=0$ den betreffenden Endpunkt zur\"uck. Falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, \mathrm{maxiter}$:
   \begin{enumerate}
-    \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$.
-    \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ (gepr\"uft gegen Rundungsartefakte), gib $m$ zur\"uck.
+    \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$. Ist $m$ nicht endlich, setze $m \leftarrow 0{,}5a_{\mathrm{lo}} + 0{,}5a_{\mathrm{hi}}$.
+    \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ auch bei exakter rationaler Nachpr\"ufung, gib $m$ zur\"uck.
     \item \textbf{Aufl\"osungsgrenze:} Falls $m = a_{\mathrm{lo}}$ oder $m = a_{\mathrm{hi}}$ (benachbarte Gleitkommazahlen), gib \texttt{EventBracket}$(a_{\mathrm{lo}}, a_{\mathrm{hi}})$ zur\"uck (oder Endpunkt mit kleinerem $\abs{g}$).
-    \item Berechne Kandidat $s$ per inverser quadratischer Interpolation (wenn $g(a), g(b), g(c)$ paarweise verschieden) bzw.\ Sekante; pr\"ufe, ob $s$ streng zwischen $b$ und $b + 0{,}75(a-b)$ liegt und hinreichend schrumpft. Sonst setze $s \leftarrow m$ (Bisektion).
-    \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Andernfalls aktualisiere $(a, b, c, d)$ so, dass $g(a)\cdot g(b) < 0$ und $\abs{g(b)} \le \abs{g(a)}$ erhalten bleiben.
+    \item Skaliere die drei Funktionswerte durch ihren gr\"o{\ss}ten Betrag und berechne daraus $s$ per inverser quadratischer Interpolation bei paarweise verschiedenen skalierten Werten, sonst per Sekante. Setze bei Rechenfehler (Division durch null oder \"Uberlauf) $s \leftarrow m$.
+    \item Setze $G = b + 0{,}75(a-b)$, bei nicht endlichem $G$ ersatzweise $G = 0{,}25b + 0{,}75a$. Setze $p = \abs{b-c}$ nach Bisektion bzw.\ $p = \abs{c-d}$ nach Interpolation. Akzeptiere $s$ nur, wenn $s$ und $p$ endlich sind, $s$ streng zwischen $b$ und $G$ liegt, $p > \mathrm{tol}$ und $\abs{s-b} < p/2$ gilt. Setze \texttt{bisected} genau dann, wenn der Test scheitert, und verwende in diesem Fall $s \leftarrow m$.
+    \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Setze sonst $d \leftarrow c$ und $c \leftarrow b$, aktualisiere die Klammer per Vorzeichenvergleich und ordne ihre R\"ander wieder nach $\abs{g(b)} \le \abs{g(a)}$.
   \end{enumerate}
   \item Nach $\mathrm{maxiter}$ erfolglosen Versuchen: melde die Ersch\"opfung des Iterationsbudgets.
 \end{enumerate}
 \end{algorithmus}
+
+Bei $g(s)=s$ auf $[-10^{308},10^{308}]$ l\"auft die Differenz der endlichen R\"ander in \texttt{binary64} \"uber. Die einzeln halbierten R\"ander ergeben den Mittelpunkt $0$, an dem $g(0)=0$ gilt.
 
 \section{Softwareumsetzung: IEEE-754-Sonde und Wurzelklammerung}
 \label{sec:I_3_software}
@@ -894,7 +930,7 @@ Dieses Kapitel hat die vier tragenden mathematischen Werkzeuge des wissenschaftl
 \begin{aufgabe}[Vertiefung]{Optimaler Differenzenabstand und Aliasing-Schutz}
 \label{ex:I_3_4}
 \begin{enumerate}[label=\alph*)]
-  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (ohne abschlie{\ss}ende Rundung $\bigO(u\abs{f'(x)})$), die allgemeine Fehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (lokal $\le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Bestimmen Sie durch Ableiten des asymptotischen Ausdrucks nach $h$ das optimale $h_{\mathrm{opt}}$ und vergleichen Sie diesen Wert f\"ur $f(x)=\sin(x)$ an $x=1{,}0$ sowohl mit globalem $M_3 = 1$ als auch mit lokalem $M_3 = \abs{\cos(1)}$ gegen \tabref{tab:I_3_fd_crossover}.
+  \item Zeigen Sie f\"ur den zentralen Differenzenquotienten $D_h f(x) = \frac{f(x+h)-f(x-h)}{2h}$ einer dreimal stetig differenzierbaren Funktion mit relativen Auswertungsfehlern $\tilde{f}(x \pm h) = f(x \pm h)(1 + \delta_{\pm})$, $\abs{\delta_{\pm}} \le u$ (ohne abschlie{\ss}ende Rundung $\bigO(u\abs{f'(x)})$), die allgemeine Fehlerschranke $E(h) \le \frac{M_3}{6}h^2 + \frac{u(\abs{f(x+h)} + \abs{f(x-h)})}{2h}$ (lokal $\le \frac{M_3}{6}h^2 + \frac{u M_0}{h}$ mit $M_0 = \max_{[x-h,x+h]}\abs{f}$, asymptotisch $\approx \frac{M_3}{6}h^2 + \frac{u\abs{f(x)}}{h}$ f\"ur $f(x) \neq 0$). Setzen Sie $M_3=\sup_{[x-h,x+h]}\abs{f^{(3)}}$. Bestimmen Sie f\"ur $f(x)=\sin(x)$ bei $x=1$ die Intervallschranke f\"ur kleine $h$. Sch\"atzen Sie die Skala von $h_{\mathrm{opt}}$ aus dem asymptotischen Ausdruck mit $M_3=1$ bzw.\ dem Grenzwert $\abs{\cos(1)}$ und vergleichen Sie mit dem abgetasteten Verlauf in \tabref{tab:I_3_fd_crossover}.
   \item Auf einem periodischen Gitter mit $N = 8$ Knoten wird eine Welle $u(x) = \sin(2\pi k x / L)$ abgetastet. F\"ur welche Wellenzahlen $k \in \{1, \dots, 15\}$ erzeugt das Gitter genau dieselbe oder nur im Vorzeichen gespiegelte Knotenfolge wie f\"ur $k = 2$?
 \end{enumerate}
 \loesungsverweis{sol:I_3_4}

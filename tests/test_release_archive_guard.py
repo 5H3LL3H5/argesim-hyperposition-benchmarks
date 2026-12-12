@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
+from scripts import m14_offline_acceptance as m14
 from scripts import release_archive_guard as guard
 from tests.release_fixture import (
     ALL_NAMES, BUILD_INFO, CORE_NAMES, EXPERIMENTS, F, FIELD_INDEX, FIELD_ROOT,
@@ -393,6 +394,11 @@ class ReleaseArchiveTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue())['status'], 'FAIL')
 
     def test_actual_producer_builds_all_variants_without_pdf(self):
+        csv_path = 'argesim_benchmarks/data/c18_figure_traces.csv'
+        notice = 'docs/C18_FIGURE_RECONSTRUCTION.md'
+        for path in (csv_path, notice):
+            self.f.put(path, (BASE / path).read_bytes())
+        self.f.commit()
         scope = load_producer(BASE / PRODUCER, self.f)
         for variant, complete in (('core', False), ('core', True), ('full', False)):
             with self.subTest(variant=variant, core_all=complete):
@@ -402,7 +408,35 @@ class ReleaseArchiveTests(unittest.TestCase):
                                               edition='v12', variant=variant, core_all=complete,
                                               require_edition_metadata=True)
                 self.assertEqual(result['minis'], 18)
+                with zipfile.ZipFile(target) as package:
+                    self.assertEqual(package.read(csv_path), self.f.files[csv_path])
+                    self.assertEqual(package.read(notice), self.f.files[notice])
+                    copies = [name for name in package.namelist()
+                              if Path(name).name == Path(notice).name]
+                    self.assertEqual(copies, [notice])
+        # Laborquellen includes solver copies outside the root package tree.
+        entries = {}
+        scope['_collect_solver_copies'](entries, include_package=False)
+        for path in (csv_path, notice):
+            self.assertEqual(entries[path][0], self.f.root / path)
         scope['build_books'].build_books.assert_not_called()
+
+    def test_actual_producer_archives_pass_m14_metadata_and_git_provenance(self):
+        for path in (m14.C18_TRACES, m14.C18_NOTICE,
+                     "labs/qss_pruefung/results/messung/extension.csv"):
+            self.f.put(path, (BASE / path).read_bytes())
+        self.f.commit()
+        scope = load_producer(BASE / PRODUCER, self.f)
+        core, full = (self.f.base / name for name in ("core.zip", "full.zip"))
+        scope["_offline_lab"](core, variant="core")
+        scope["_offline_lab"](full, variant="full")
+        # This small producer fixture covers metadata and canonical bytes,
+        # not actual offline lab execution.
+        with mock.patch.object(m14, "_accept_execution"):
+            report = m14.accept(self.f.root, self.f.head, core, full, 5)
+        for gate in ("A01", "A04"):
+            self.assertEqual(report["gates"][gate]["status"], "PASS", report["gates"][gate])
+        scope["build_books"].build_books.assert_not_called()
 
     def test_producer_ignores_git_environment_overrides(self):
         scope = load_producer(BASE / PRODUCER, self.f)
@@ -441,8 +475,9 @@ class ReleaseArchiveTests(unittest.TestCase):
         scope = load_producer(BASE / PRODUCER, self.f)
         entries = self.f.members()
         del entries[BUILD_INFO]
+        self.f.archive = self.f.base / scope['LAB']
+        self.f.manifest = self.f.base / scope['RECORD']
         self.publish(entries)
-        scope.update(LAB=self.f.archive.name, RECORD=self.f.manifest.name)
         for name in (*scope['ALL_PDFS'], scope['OPERATOR_LAB']):
             (self.f.base / name).write_bytes(b'fixture only, never parsed as PDF')
         self.f.manifest.write_bytes(encoded(scope['distribution_record'](self.f.base)))
@@ -457,6 +492,80 @@ class ReleaseArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Requested edition'):
             scope['check'](self.f.base, expected_edition='v12')
         scope['verify_measurements'].assert_not_called()
+
+    def test_manifest_edition_preflight_has_no_artifact_or_toolchain_dependency(self):
+        scope = load_producer(BASE / PRODUCER, self.f)
+        cmd = ["--check-manifest-edition", "--expected-edition", "v12.0", "--output-dir", str(self.f.base)]
+        manifest = self.f.base / scope["RECORD"]
+        for edition, proceed in (("v11.1", False), ("v12.0", True)):
+            manifest.write_bytes(encoded({"edition": edition}))
+            with self.subTest(edition=edition):
+                if proceed:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(scope["main"](cmd), 0)
+                else:
+                    with self.assertRaisesRegex(SystemExit, "manifest edition"):
+                        scope["main"](cmd)
+        scope["verify_measurements"].assert_not_called()
+        scope["build_books"].build_books.assert_not_called()
+
+    def test_package_only_cannot_rehash_or_write(self):
+        scope = load_producer(BASE / PRODUCER, self.f)
+        directory = self.f.base / "old-edition"
+        directory.mkdir()
+        pdf = directory / scope["PDF"]
+        pdf.write_bytes(b"previous bytes")
+        with self.assertRaisesRegex(SystemExit, "same-source render receipt"):
+            scope["main"](["--package-only", "--output-dir", str(directory)])
+        self.assertEqual(list(directory.iterdir()), [pdf])
+        self.assertEqual(pdf.read_bytes(), b"previous bytes")
+        scope["verify_measurements"].assert_not_called()
+
+    def test_dirty_source_blocks_build_before_output(self):
+        scope = load_producer(BASE / PRODUCER, self.f)
+        self.f.put("unreviewed", b"new input")
+        target = self.f.base / "fresh"
+        with self.assertRaisesRegex(ValueError, "clean source"):
+            scope["build"](target)
+        self.assertFalse(target.exists())
+        scope["build_books"].build_books.assert_not_called()
+
+    def test_all_volume_build_records_the_finished_attached_bytes(self):
+        scope = load_producer(BASE / PRODUCER, self.f)
+        out = self.f.base / "fresh"
+        def compile_once(*, output_dir, **kwargs):
+            self.assertFalse(any(output_dir.iterdir()))
+            for name in scope["ALL_PDFS"]:
+                (output_dir / name).write_bytes(b"raw")
+            return 0, {}
+        compiler = scope["build_books"].build_books
+        compiler.side_effect = compile_once
+        scope.update(expected_attachments=lambda: {}, verify_published_pdf=mock.Mock(),
+                     publish_pdf=lambda raw, dest, attachments: dest.write_bytes(raw.read_bytes() + b" attached"),
+                     core_lab=lambda target: target.write_bytes(b"core"),
+                     operator_lab=lambda target: target.write_bytes(b"operator"), check=mock.Mock())
+        receipt = scope["build"](out)
+        self.assertEqual(receipt["source_commit"], self.f.head)
+        compiler.assert_called_once()
+        hashes = json.loads((out / scope["RECORD"]).read_bytes())["outputs_sha256"]
+        self.assertEqual(hashes[scope["PDF"]], digest(b"raw attached"))
+        self.assertEqual(receipt["pdf_sha256"], {name: hashes[name] for name in scope["ALL_PDFS"]})
+        self.assertEqual(receipt["outputs_sha256"], hashes)
+        self.assertEqual(receipt["manifest_sha256"], digest((out / scope["RECORD"]).read_bytes()))
+        self.assertEqual(hashes, {name: digest((out / name).read_bytes()) for name in hashes})
+
+    def test_candidate_check_requires_an_independent_edition_without_artifacts(self):
+        scope = load_producer(BASE / PRODUCER, self.f)
+        candidate = ['--check-source-edition', '--output-dir', str(self.f.base)]
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as missing:
+            scope['main'](candidate)
+        self.assertEqual(missing.exception.code, 2)
+        with self.assertRaisesRegex(SystemExit, 'differs from producer'):
+            scope['main'](candidate + ['--expected-edition', 'v11.1'])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(scope['main'](candidate + ['--expected-edition', 'v12']), 0)
+        scope['verify_measurements'].assert_not_called()
+        scope['build_books'].build_books.assert_not_called()
 
 
 if __name__ == '__main__':

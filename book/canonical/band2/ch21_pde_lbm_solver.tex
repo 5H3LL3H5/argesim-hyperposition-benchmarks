@@ -72,7 +72,15 @@ Die globale Massenmatrix $\mat{M}$ ist symmetrisch positiv definit, jedoch tridi
   \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
   \label{eq:II_11_fem_lumping}
 \end{equation}
-Das Verfahren bleibt konsistent zweiter Ordnung f\"ur die r\"aumliche Ableitung (identisch zum zentralen FDM-Stencil) und erm\"oglicht explizite Schritte der Kostenordnung $\mathcal{O}(N)$.
+An inneren Knoten eines \"aquidistanten 1D-Gitters ergibt sich nach Ausklammern
+der Temperaturleitf\"ahigkeit $\lambda/(\rho c_p)$ der zentrale Differenzenquotient
+$(u_{i-1}-2u_i+u_{i+1})/h^2$. Er approximiert $u''(x_i)$ f\"ur glattes $u$
+punktweise mit Fehler $\mathcal{O}(h^2)$. Bei ungleichen Elementl\"angen teilt
+man die Differenz der beiden Elementsteigungen durch den Mittelwert der beiden L\"angen.
+F\"ur die Knoten $(-h,0,2h)$ und $u(x)=x^3$ sind die Steigungen links $h^2$
+und rechts $4h^2$. Der Stencil liefert am mittleren Knoten
+$(4h^2-h^2)/(3h/2)=2h$, w\"ahrend $u''(0)=0$ gilt.
+Die diagonale Massenmatrix erm\"oglicht explizite Schritte mit Aufwand $\mathcal{O}(N)$.
 
 \subsection{Schnelle Poisson-L\"osung per DST-I und Thom-Wandbedingung}
 F\"ur die klassische Referenzl\"osung der angetriebenen Kavit\"at in Vortizit\"ats-Stromfunktions-Form ($\nabla^2 \psi = -\zeta$, $\partial_t \zeta + u\partial_x \zeta + v\partial_y \zeta = \nu \nabla^2 \zeta$) auf einem gleichf\"ormigen Gitter der Schrittweite $h$ l\"asst sich die diskrete Dirichlet-Poisson-Gleichung $\psi|_{\partial\Omega} = 0$ exakt und ohne Iteration mittels der zweidimensionalen Diskreten Sinus-Transformation vom Typ~I (DST-I) in $\mathcal{O}(N^2 \log N)$ l\"osen. Die spektralen Eigenwerte des 5-Punkt-Laplace-Operators lauten
@@ -92,6 +100,27 @@ Diese Formel dient in der Numerik als hochgenauer Referenzma{\ss}stab zum Validi
 
 \section{Das D2Q9-Gitter, Gleichgewichtsverteilung und Chapman-Enskog-Theorie}
 \label{sec:II_11_d2q9}
+
+\noindent Die Stencilpfeile beschreiben diskrete
+Gittergeschwindigkeiten f\"ur die Verteilungsfunktionen.
+Stromlinien geh\"oren zum rekonstruierten makroskopischen
+Geschwindigkeitsfeld.
+
+Beim D3Q19-Stencil bleibt die Population zum Ruhevektor $(0,0,0)$ beim
+Streaming am Knoten. Sechs Populationen wandern zu den Nachbarn entlang
+der drei Achsen, je eine in positiver und negativer Richtung. Zw\"olf weitere
+wandern entlang der Fl\"achendiagonalen, je vier in der $xy$-, $xz$- und
+$yz$-Ebene. Im ruhenden Gleichgewicht gibt das Gewicht $w_i$ den Anteil
+der jeweiligen Population an der Dichte an. Es betr\"agt $1/3$ f\"ur den
+Ruhevektor, $1/18$ je Achsenrichtung und $1/36$ je Fl\"achendiagonale.
+Zeigt die Wandnormale an einer ebenen Wand in $+x$-Richtung ins Fluid,
+so treten die f\"unf Populationen mit Geschwindigkeiten $(1,0,0)$,
+$(1,\pm1,0)$ und $(1,0,\pm1)$ von der Wand ins Fluid ein. Ihr Gesamtgewicht
+betr\"agt $1/18+4/36=1/6$. Dieses Lehrbeispiel beschreibt die
+3D-Gittergeometrie. Die Validierung eines 3D-L\"osers erfordert eigene
+Randbedingungen und Vergleichsdaten. Referenzproblem dieses Kapitels ist
+die zweidimensionale CP2-Kavit\"at.
+
 
 \begin{definitionbox}[D2Q9: Vektoren, Gewichte und Gegenrichtungen]
 \label{def:II_11_d2q9}
@@ -270,7 +299,7 @@ an, erzeugt ein einziger expliziter Euler-Schritt der Schrittweite $\Delta t$ ex
 \section{Randbedingungen im Vergleich: Bounce-Back, Zou-He und Gleichgewichtsfalle}
 \label{sec:II_11_raender}
 
-Nach dem Streaming auf das Innengitter sind an jeder Wandzelle drei einlaufende Populationen unbekannt, weil dort keine au{\ss}erhalb liegende Nachbarzelle existiert. F\"ur die Deckel-angetriebene Kavit\"at sind drei Randformulierungen gebr\"auchlich:
+An der geraden Deckelwand fehlen beim Pull-Streaming die Vorg\"anger f\"ur drei Populationen. An einer Ecke fehlen f\"unf: Zu den drei Deckelrichtungen kommen zwei weitere durch die Seitenwand hinzu, da eine Diagonale beide W\"ande kreuzt. F\"ur die Kavit\"at sind drei Randformulierungen gebr\"auchlich:
 
 \subsection{Halbweg-Bounce-Back mit Ladd-Impulskorrektur (exakt massenerhaltend)}
 Bei einer ruhenden Wand ($\vec{u}_w = \vec{0}$) auf halbem Abstand zwischen Fluidknoten $\vec{x}_f$ und Festk\"orperknoten prallt jede post-kollision\"are Population $\fpost{\bar{\imath}}(\vec{x}_f)$ mit genau umgekehrtem Impuls in denselben Fluidknoten zur\"uck:
@@ -289,7 +318,7 @@ Bewegt sich die Wand mit Geschwindigkeit $\vec{u}_w$ (z.\,B.\ $\vec{u}_w = (U_0,
 wobei $\rho_w$ die lokale Fluiddichte (oder die Referenzdichte $\rho_0 = 1$) bezeichnet. Da f\"ur den horizontal bewegten Norddeckel $\vec{c}_4\cdot \vec{u}_w = 0$ gilt und bei $\vec{c}_7\cdot\vec{u}_w = -U_0$, $\vec{c}_8\cdot\vec{u}_w = +U_0$ sich die Korrekturterme $-6 w_7 \rho_w U_0 + 6 w_8 \rho_w U_0 = 0$ exakt aufheben, wird \emph{keine einzige Masseeinheit} k\"unstlich erzeugt oder vernichtet!
 
 \subsection{Zou-He-Geschwindigkeitsrandbedingung (Knoten-exakt)}
-Alternativ sitzen bei Zou-He die physikalischen R\"ander exakt auf den Randknoten ($L = N - 1$). Am oberen Deckel mit vorgegebener Geschwindigkeit $(u_x, u_y) = (U_{\mathrm{lid}}, 0)$ sind nach dem Streaming $f_0, f_1, f_2, f_3, f_5, f_6$ bekannt und $f_4, f_7, f_8$ gesucht. Aus den beiden Momentengleichungen f\"ur $\rho u_y = 0$ und $\rho$ folgt zun\"achst durch Subtraktion der bekannten von den unbekannten Nord/S\"ud-Str\"omen:
+Alternativ sitzen bei Zou-He die physikalischen R\"ander exakt auf den Randknoten ($L = N - 1$). An einem Deckelknoten \emph{abseits der Ecken} mit $(u_x, u_y) = (U_{\mathrm{lid}}, 0)$ sind nach dem Streaming $f_0, f_1, f_2, f_3, f_5, f_6$ bekannt und $f_4, f_7, f_8$ gesucht. Aus den beiden Momentengleichungen f\"ur $\rho u_y = 0$ und $\rho$ folgt durch Subtraktion der bekannten von den unbekannten Nord/S\"ud-Str\"omen:
 \begin{equation}
   \rho = f_0 + f_1 + f_3 + 2\bigl(f_2 + f_5 + f_6\bigr).
   \label{eq:II_11_zouhe_rho}
@@ -300,7 +329,7 @@ Durch Annahme eines Bounce-Back des \emph{Nichtgleichgewichtsanteils} normal zur
   f_7 &= f_5 + \frac{1}{2}(f_1 - f_3) - \frac{1}{2}\,\rho\,U_{\mathrm{lid}}, \label{eq:II_11_zouhe_f7} \\
   f_8 &= f_6 - \frac{1}{2}(f_1 - f_3) + \frac{1}{2}\,\rho\,U_{\mathrm{lid}}. \label{eq:II_11_zouhe_f8}
 \end{align}
-Summiert man $f_4 + f_7 + f_8$, ergibt sich $f_2 + f_5 + f_6$ und die Summe aller neun Populationen stimmt exakt mit \glref{eq:II_11_zouhe_rho} \"uberein. Lediglich durch die Kopplung an den lokalen Druck an Ecken treten sehr kleine Randeffekte von $\mathcal{O}(10^{-4})$ auf.
+Summiert man $f_4 + f_7 + f_8$, ergibt sich $f_2 + f_5 + f_6$ und die Summe aller neun Populationen stimmt exakt mit \glref{eq:II_11_zouhe_rho} \"uberein. Dies ist eine lokale Bilanz an der geraden Wand. \texttt{step\_d2q9} im C++-Kernel verwendet die drei Zou-He-Gleichungen nur f\"ur $y=N-1$ und $0<x<N-1$. An den Deckelecken reflektiert der separate Zweig alle fehlenden Richtungen wie an einer ruhenden Wand; er setzt die Deckelformeln dort nicht ein. Die Gesamtmassenabweichung in \tabref{tab:II_11_cavity_mass} isoliert keinen Eckenfehler.
 
 \begin{fehlerquelle}[Gleichgewichts-Randbedingung am Deckel (\texttt{equilibrium}-Falle)]
 Beim Ersetzen aller neun Populationen durch $f_i^{\rm eq}(\rho_{\rm loc},U,0)$ bleibt ihre Summe $\rho_{\rm loc}$ erhalten. Der vertikale Impuls ist null, weil die nach oben und unten gerichteten Beitr\"age einander aufheben. Woher kommt dann der beobachtete Massendrift? Beim nachfolgenden historischen Streaming werden fehlende Nachbarquellen am Rand durch lokale Werte ersetzt. Damit bildet der Transport keine umkehrbare Zuordnung der Populationen in der geschlossenen Kavit\"at. Eine fest aufgepr\"agte Dichte $\rho_0$ kann die lokale Masse zus\"atzlich schon vor dem Streaming \"andern. Zur Diagnose summiert man die Masse vor dem Randupdate, danach und nach dem Transport getrennt.
@@ -320,6 +349,29 @@ Beim Ersetzen aller neun Populationen durch $f_i^{\rm eq}(\rho_{\rm loc},U,0)$ b
 
 \begin{algorithmus}[D2Q9-BGK: Zeitschritt mit Push-Streaming und Randbehandlung]
 \label{alg:II_11_d2q9_step}
+\textbf{Eingabe:} $N^2$ Fluidknoten mit neun Populationen,
+positive Knotendichten, Kollisionsrate $\omega$ und Deckelgeschwindigkeit
+$u_{\mathrm{lid}}$.\par
+\textbf{Ausgabe:} Populationen nach einem Takt. Der Eingabepuffer
+bleibt bis zum Puffertausch lesbar.
+\begin{enumerate}
+\item F\"ur jeden Knoten berechne $\rho$ und $\rho\vec u$
+  aus den neun alten Populationen. Bei nichtpositiver Dichte
+  ist der Divisionsschritt undefiniert.
+\item Bestimme je Richtung $i$ das Gleichgewicht $f_i^{\mathrm{eq}}$
+  und setze $f_i^*\gets f_i+\omega(f_i^{\mathrm{eq}}-f_i)$.
+\item Liegt das Ziel im Inneren, schreibe $f_i^*$ an den
+  Zielknoten in Richtung $i$. Sonst schreibe an den Ursprung
+  in Gegenrichtung $\bar\imath$. Ziehe f\"ur den bewegten Deckel
+  $6w_i\rho c_{ix}u_{\mathrm{lid}}$ ab.
+\item Tausche nach allen Zuweisungen die Puffer.
+  Jede Ankunftskomponente wird bei diesen Randregeln einmal belegt.
+  Der Takt braucht $O(N^2)$ Arbeit und $O(N^2)$ Speicher.
+\end{enumerate}
+\end{algorithmus}
+
+Die C++-Skizze konkretisiert die Indexierung f\"ur g\"ultige
+Eingaben. In ihr wird die Dichtevoraussetzung vorausgesetzt.
 \begin{lstlisting}[language=C++, basicstyle=\ttfamily\small]
 // Layout SoA oder AoS; f[idx(x, y, k)] und f_next[...] getrennt (Double-Buffering)
 // Konstanten: kCx[9], kCy[9], kOpp[9], kW[9]
@@ -359,7 +411,6 @@ for (int y = 0; y < N; ++y) {
 }
 std::swap(f, f_next);
 \end{lstlisting}
-\end{algorithmus}
 
 Beachte das Minuszeichen in der Bounce-Back-Zuweisung \texttt{fpost - lid\_corr}: Beim Verlassen \"uber den Deckel ($ny = N$) zeigt $\vec{c}_k$ nach Norden ($k \in \{2,5,6\}$), sodass $\vec{c}_k \cdot \vec{u}_w = kCx[k] \cdot u_{\mathrm{lid}}$ positiv f\"ur $k=5$ ($+1$) und negativ f\"ur $k=6$ ($-1$) ist; die r\"ucklaufende Richtung ist $k_{\mathrm{opp}} = 7$ bzw.\ $8$ mit $\vec{c}_{k_{\mathrm{opp}}} = -\vec{c}_k$, was exakt \glref{eq:II_11_ladd_bb} entspricht. Im Projektbenchmark \texttt{cavity\_d2q9.cpp} (Zou-He-Variante) wird stattdessen nach dem reinen Pull-Streaming auf dem Rand eine gesonderte Zou-He-Schleife ausgef\"uhrt.
 
@@ -467,7 +518,7 @@ Im ebenen Couette-Kanal ($N = 8$, $U = 0{,}04$, $\nuL = 0{,}1$, $704$ Zeitschrit
 
 \begin{table}[htbp]
 \centering
-\caption{Massenbilanz und Zentrumsfeld der D2Q9-Kavit\"at ($\mathrm{Re}=100$) unter verschiedenen Randbedingungen (Legacy-Studie $48^2$ sowie reproduzierbare Referenzl\"aufe aus \texttt{m3\_perf\_scaling\_study.json}).}
+\caption{Archivierte Massenabweichung und Zentrumsgeschwindigkeit der D2Q9-Kavit\"at ($\mathrm{Re}=100$). Das M3-Paar in \texttt{m3\_perf\_scaling\_study.json} belegt skalare Ausgaben, keinen Dichtefeldvergleich.}
 \label{tab:II_11_cavity_mass}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrl@{}}
@@ -478,14 +529,14 @@ $9^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-0{,}86\,\%$ & --- & Masse geht
 $65^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-9{,}23\,\%$ & --- & Schwerer Bilanzdefekt \\
 $257^2$ (CP2-Test) & \texttt{equilibrium} (CEA) & $-1{,}90\,\%$ & --- & Nicht konservativ \\
 \midrule
-$48^2$, $500$ Schr. & Halbweg-Bounce-Back & $4{,}62 \cdot 10^{-14}$ & $-0{,}06694$ & Exakt massenerhaltend \\
-$48^2$, $500$ Schr. & Zou-He (Knotenrand) & $9{,}97 \cdot 10^{-6}$ & $-0{,}06809$ & Eckenfehler $\mathcal{O}(10^{-5})$ \\
-$65^2$, $400$ Schr. (M3) & Zou-He ($\omega = 1{,}4451$) & $3{,}52 \cdot 10^{-4}$ & $-0{,}01089$ & AoS = SoA bis $<10^{-12}$ \\
+$48^2$, $500$ Schr. & Halbweg-Bounce-Back & $4{,}62 \cdot 10^{-14}$ & $-0{,}06694$ & Rundungsgr\"o{\ss}e \\
+$48^2$, $500$ Schr. & Zou-He (Knotenrand) & $9{,}97 \cdot 10^{-6}$ & $-0{,}06809$ & Gesamtabweichung \\
+$65^2$, $400$ Schr. (M3) & Zou-He ($\omega = 1{,}4451$) & $3{,}52 \cdot 10^{-4}$ & $-0{,}01089$ & Skalare gleich; Feld offen \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Im M3-Referenzlauf (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) betr\"agt die Anfangsmasse exakt $4225{,}000000$ und die Endmasse nach $400$ Schritten $4226{,}488719$ ($\Delta m / m_0 = 3{,}524\cdot 10^{-4}$, $\rho \in [0{,}88491, 1{,}16272]$, kinetische Energie $1{,}040233$, Mittelpunktsgeschwindigkeit $(u_c, v_c) = (-0{,}010888, +0{,}000761)$). Besonders wichtig: Zwischen AoS- und SoA-Datenlayout bleibt die maximale Dichtedifferenz unter $10^{-12}$ --- die numerische L\"osung ist layout-invariant.
+Das M3-Archiv (\texttt{n=65, steps=400, Re=100, omega=1.445086705}) nennt f\"ur AoS und SoA dieselbe Anfangsmasse $4225$, Endmasse $4226{,}488719$, Extremwerte $\rho\in[0{,}88491,1{,}16272]$, kinetische Energie $1{,}040233$ und Zentrumsgeschwindigkeit $(-0{,}010888,0{,}000761)$ zur ausgegebenen Genauigkeit. Gleiche Summen, Extremwerte und Punktwerte belegen keine Gleichheit Zelle f\"ur Zelle. Die Feldnorm dieses Laufs, die isolierte Eckengenauigkeit und die \"Ubertragbarkeit auf den CP2-C2-Volllauf ($257^2$, $350\,000$ Schritte) bleiben offen.
 
 % ------------------------------------------------------------------
 % LEVEL F: Softwareumsetzung (Python + C++20)
@@ -516,7 +567,7 @@ print(f"m0={m0:.6f}, dm_eq={total_mass(g_eq)-m0:.6f}, "
 # Ausgabe: m0=81.000000, dm_eq=-0.041997, dm_bb=-6.821e-13
 \end{lstlisting}
 
-Im produktiven C++20-Kernel (\texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak cavity\_d2q9.cpp}) erfolgen Pull-Streaming, Wandbehandlung und Kollision nacheinander in derselben Zellschleife (mit lokalem Puffer \texttt{f[9]}), um in \kapref{ch:II_12} beide Datenlayouts (AoS vs.\ SoA) mit Dichtevergleich bei Toleranz $10^{-12}$ gegeneinander zu vermessen.
+Im C++20-Kernel \texttt{cavity\_d2q9.cpp} erfolgen Pull-Streaming, Wandbehandlung und Kollision in derselben Zellschleife. \texttt{--bench} gibt Layout-Zeiten und skalare Zusammenfassungen aus. Nur der separate Pfad \texttt{--verify} sammelt beide Dichtefelder und verwirft $\max_i\abs{\rho_{\mathrm{AoS},i}-\rho_{\mathrm{SoA},i}}>10^{-12}$. Diese Toleranz ist ein Pr\"ufkriterium; ohne passend gepinntes \texttt{--verify}-Protokoll ist sie kein Messwert aus M3.
 
 % ------------------------------------------------------------------
 % LEVEL G: Anwendungsleitfaden und Grenzen
@@ -554,7 +605,7 @@ Die Verifikationsl\"aufe nutzen \texttt{argesim\_benchmarks/\allowbreak kernels/
 \needspace{4\baselineskip}
 \vspace{-7pt}
 \subsection*{Zusammenfassung}\nopagebreak
-In diesem Kapitel wurden klassische PDE-Datenstrukturen (Geisterzellen, masselose Randknoten, FEM-Massenlumping, spektrale DST-I-Poisson-L\"oser mit Thom-Rand) der mesoskopischen D2Q9-Lattice-Boltzmann-Methode gegen\"ubergestellt. Aus den Isotropiebedingungen bis zur vierten Ordnung und der Chapman-Enskog-Entwicklung folgt direkt $\nuL = \frac{1}{3}(\tauL - \frac{1}{2})$ samt Bedingung positiver Gitterviskosit\"at $\tauL > \frac{1}{2}$ (allein nicht hinreichend: ohne Mach-Begrenzung oder MRT/Entropic-Operator k\"onnen nahe $\tauL \to 0{,}5$ negative Populationen und Oszillationen auftreten). Entscheidend f\"ur Konsistenz ist neben der inneren Kollision die Massen- und Impulsbilanz am Rand: W\"ahrend eine naive \texttt{equilibrium}-Vorgabe auf dem $65^2$-Gitter $9{,}23\,\%$ Masse verliert, bleibt Halbweg-Bounce-Back mit Ladd-Impulskorrektur auf $\mathcal{O}(10^{-14})$ exakt konservativ und Zou-He bis auf $\mathcal{O}(10^{-5})$--$\mathcal{O}(10^{-4})$ Eckenartefakte stabil.
+In diesem Kapitel wurden klassische PDE-Datenstrukturen (Geisterzellen, masselose Randknoten, FEM-Massenlumping, spektrale DST-I-Poisson-L\"oser mit Thom-Rand) der mesoskopischen D2Q9-Lattice-Boltzmann-Methode gegen\"ubergestellt. Aus den Isotropiebedingungen bis zur vierten Ordnung und der Chapman-Enskog-Entwicklung folgt direkt $\nuL = \frac{1}{3}(\tauL - \frac{1}{2})$ samt Bedingung positiver Gitterviskosit\"at $\tauL > \frac{1}{2}$ (allein nicht hinreichend: ohne Mach-Begrenzung oder MRT/Entropic-Operator k\"onnen nahe $\tauL \to 0{,}5$ negative Populationen und Oszillationen auftreten). Neben der Kollision entscheidet die Randbehandlung \"uber die Massen- und Impulsbilanz. Die Werte in \tabref{tab:II_11_cavity_mass} beschreiben den jeweiligen Lauf, nicht eine allgemeine Genauigkeitsordnung oder Stabilit\"at an den Zou-He-Ecken.
 
 \vspace{-6pt}
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.11]

@@ -71,6 +71,42 @@ Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}
 \end{fehlerquelle}
 
 % =============================================================================
+\begin{rechenbeispiel}[Zwei Steigungen beim Crank--Nicolson-Schritt]
+\label{bsp:I_7_cn_zwei_steigungen}
+Das Steigungstrapez in \abbref{fig:I_7_cn_steigungen} liefert die gemittelte \"Anderung.
+F\"ur $y'=-y$, $y_0=1$, $h=1/2$ ergibt expliziter Euler
+$1+h(-1)=1/2$. R\"uckw\"arts-Euler benutzt $-y_1$ und liefert
+$y_1=1/(1+h)=2/3$. Crank--Nicolson mittelt $-1$ und $-y_1$:
+\[
+  y_1=1-\tfrac h2(1+y_1),\qquad y_1=\frac{1-h/2}{1+h/2}=\frac35 .
+\]
+Die exakte L\"osung ist $\exp(-1/2)\approx0{,}60653066$. Die
+Fl\"ache des Steigungstrapezes liefert den Zuwachs $-0{,}4$.
+Mehr Stufen zur Zeitintegration und mehr Iterationen zur L\"osung
+der Stufengleichung sind verschiedene Entscheidungen.
+\end{rechenbeispiel}
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.85pt}
+\begin{picture}(262,100)
+  \put(30,75){\vector(1,0){202}}
+  \put(50,20){\vector(0,1){70}}
+  \put(235,73){$t$}
+  \put(28,85){$f$}
+  \put(50,25){\line(0,1){50}}
+  \put(196,45){\line(0,1){30}}
+  \qbezier(50,25)(123,35)(196,45)
+  \put(8,21){$-1$}
+  \put(200,40){$-0{,}6$}
+  \put(60,79){$0$}
+  \put(188,79){$h$}
+  \put(87,51){Steigungstrapez}
+\end{picture}
+\caption{Crank--Nicolson verwendet beim linearen Testproblem die
+Steigungen am Anfang und am berechneten Ende. Eigenes Schema.}
+\label{fig:I_7_cn_steigungen}
+\end{figure}
+
 \section{Nichtlineare Gleichungssysteme und Newton-Iteration im Zeitschritt}
 \label{sec:I_7_newton}
 % =============================================================================
@@ -233,7 +269,7 @@ F\"ur jedes $z \in \Cset^- \setminus \{0\}$ ist mindestens $x > 0$ oder $w = \et
 
 Beachten wir f\"ur die Implementierung und das Schrittinnere zwei wichtige Eigenschaften:
 \begin{enumerate}
-  \item \textbf{Innere Stufenwerte und Kollokationsdefekt:} Am Temperaturf\"uhler $\tdot{d} = -1000\,d$ ($\hstep = 10\,\unit{ms}$, $z = -10$) nimmt die zweite Stufe bei $c_2 \hstep \approx 6{,}4495\,\unit{ms}$ den leicht negativen Wert $Y_2 \approx -0{,}06074$ an, obwohl die exakte L\"osung stets positiv bleibt --- erst am Schrittende $c_3 = 1$ stellt \texttt{Radau~IIA} den positiven D\"ampfungsfaktor $R(-10) = 3/58 \approx 0{,}051724$ her. Zudem erf\"ullt das kubische Kollokationspolynom $\statevec{p}(\theta)$ die Differentialgleichung \emph{nur} an den drei Knoten $c_1, c_2, c_3$, nicht \"uberall im Schrittinneren (Stufenordnung~$3$, Innenfehler $\bigO(\hstep^4)$, wie an $\tdot{y} = t^3$ mit Mittelfehler $\hstep^4/320$ pr\"ufbar).
+  \item \textbf{Innere Stufenwerte und Kollokationsdefekt:} Am Temperaturf\"uhler $\tdot{d} = -1000\,d$ ($\hstep = 10\,\unit{ms}$, $z = -10$) nimmt die zweite Stufe bei $c_2 \hstep \approx 6{,}4495\,\unit{ms}$ den leicht negativen Wert $Y_2 \approx -0{,}06074$ an, obwohl die exakte L\"osung stets positiv bleibt --- erst am Schrittende $c_3 = 1$ stellt \texttt{Radau~IIA} den positiven D\"ampfungsfaktor $R(-10) = 3/58 \approx 0{,}051724$ her. Zudem erf\"ullt das kubische Kollokationspolynom $\statevec{p}(\theta)$ die Differentialgleichung \emph{nur} an den drei Knoten $c_1, c_2, c_3$, nicht \"uberall im Schrittinneren. Die Kollokationsidentit\"aten an diesen Knoten ergeben Stufenordnung~$3$ (Anhang~E, \ref{sol:I_7_4}). Der Mittelfehler $\hstep^4/320$ bei $\tdot{y}=t^3$ illustriert separat den Fehler der dichten Ausgabe bei $\theta=1/2$.
   \item \textbf{Gekoppelte Radau-Stufen.} Jede Stufe $i$ h\"angt \"uber $a_{ij}$ von allen Stufenwerten $Y_j$ ab. Differenziert man das Residuum $G_i=Y_i-y_n-h\sum_j a_{ij}f(t_n+c_jh,Y_j)$ nach $Y_j$, erh\"alt man den Block $\delta_{ij}\eye_d-ha_{ij}J_j$ mit $J_j=f_y(t_n+c_jh,Y_j)$. Die $J_j$ k\"onnen verschieden sein. Beim vereinfachten Newton-Verfahren friert man eine gemeinsame Matrix $J$ ein. Erst dann besitzt das System die Form $\eye_3\otimes\eye_d-h\mat A\otimes J$ und l\"asst sich \"uber die Stufenmatrix in ein reelles und ein komplexes System der Dimension $d$ zerlegen \cite{hairer1996stiff}. F\"ur ein lineares System mit konstantem Jacobian ist diese Darstellung exakt. Rosenbrock--Euler l\"ost f\"ur ein autonomes System nur $(\eye-hJ_n)k=f(y_n)$ und setzt $y_{n+1}=y_n+hk$.
 \end{enumerate}
 
@@ -398,7 +434,7 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
 
 \begin{algorithmus}[Adaptives ESDIRK-Verfahren mit vereinfachtem Newton]
 \label{alg:I_7_esdirk}
-\textbf{Eingabe:} RHS $\statevec{f}$, optionale analytische Jacobi-Funktion $\jac$ (sonst zentrale Differenzen), Startwert $(t_0, \statevec{y}_0)$, Butcher-Tableau $(\statevec{c}, \mat{A}, \statevec{b}^{[3]}, \statevec{b}^{[2]})$ mit Diagonaleintrag $\gamma = a_{ii}$ ($i \ge 2$, hier~\eqref{eq:I_7_esdirk32_tableau}), Toleranzen $(\atol, \rtol)$, Newton-Limit $K_{\max}$.
+\textbf{Eingabe:} RHS $\statevec{f}$, optionale analytische Jacobi-Funktion $\jac$ (sonst zentrale Differenzen), Startwert $(t_0, \statevec{y}_0)$, Toleranzen $(\atol, \rtol)$, Newton-Limit $K_{\max}$. Fest vorgegeben ist das ESDIRK-3/2a-Tableau~\eqref{eq:I_7_esdirk32_tableau} mit $s = 4$ und beiden Gewichtsvektoren.
 \begin{enumerate}
   \item Initialisiere $\statevec{k}_1 \leftarrow \statevec{f}(t_0, \statevec{y}_0)$ (explizite Stufe~1, da $a_{11} = 0$).
   \item \textbf{F\"ur jeden Schrittversuch $(t, \statevec{y}, \hstep)$:}

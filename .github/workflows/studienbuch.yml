@@ -1,4 +1,8 @@
 name: Studienbuch
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' &&
+      format('Studienbuch candidate={0} release={1} {2}', inputs.produce_candidate, inputs.release_check,
+             inputs.expected_edition || 'v12.0') || '' }}
 on:
   pull_request:
     paths:
@@ -62,19 +66,26 @@ on:
       - '.github/workflows/studienbuch.yml'
   workflow_dispatch:
     inputs:
+      produce_candidate:
+        description: Request first candidate production on the authorized source branch
+        type: boolean
+        default: false
+      accepted_source_sha:
+        description: Full independently accepted commit SHA, required for produce_candidate
+        type: string
       expected_edition:
         description: Edition to verify for this release
         type: string
-        default: v11.1
+        default: v12.0
       release_check:
-        description: Require all automated finding checks to pass
+        description: Verify the already built release and its detached acceptance evidence
         type: boolean
         default: false
   workflow_call:
     inputs:
       expected_edition:
         type: string
-        default: v11.1
+        default: v12.0
       release_check:
         type: boolean
         default: true
@@ -83,12 +94,36 @@ permissions:
   contents: read
 
 jobs:
-  book:
+  source:
+    outputs:
+      publication_mode: ${{ steps.publication.outputs.mode }}
+      edition: ${{ steps.edition.outputs.value }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 5
     env:
-      EXPECTED_BOOK_EDITION: ${{ inputs.expected_edition || 'v11.1' }}
+      EXPECTED_BOOK_EDITION: ${{ inputs.expected_edition || 'v12.0' }}
     steps:
+      - name: Select the Studienbuch route
+        id: publication
+        env:
+          PRODUCE_CANDIDATE: ${{ inputs.produce_candidate }}
+          RELEASE_CHECK: ${{ inputs.release_check }}
+        run: |
+          mode=NOT_REQUESTED
+          if [[ "$PRODUCE_CANDIDATE" == true ]]; then
+            if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$RELEASE_CHECK" == true ||
+                  "$GITHUB_REPOSITORY" != 5H3LL3H5/argesim-hyperposition-benchmarks ||
+                  "$GITHUB_REF" != refs/heads/codex/v12-integration ||
+                  "$GITHUB_WORKFLOW_REF" != "$GITHUB_REPOSITORY/.github/workflows/studienbuch.yml@$GITHUB_REF" ]]; then
+              echo "::error::Candidate production requires a direct dispatch of Studienbuch on the authorized branch with release_check=false"
+              exit 1
+            fi
+            mode=candidate
+          elif [[ "$RELEASE_CHECK" == true || "$GITHUB_REF" == refs/tags/book-v* ]]; then
+            mode=strict
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Studienbuch route: $mode" >> "$GITHUB_STEP_SUMMARY"
       - name: Select the edition named in a book release tag
         if: startsWith(github.ref, 'refs/tags/book-v')
         shell: bash
@@ -98,18 +133,67 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+      - name: Bind candidate production to the accepted source and edition
+        if: steps.publication.outputs.mode == 'candidate'
+        env:
+          ACCEPTED_SOURCE_SHA: ${{ inputs.accepted_source_sha }}
+          REQUESTED_EDITION: ${{ inputs.expected_edition }}
+        run: |
+          checkout_sha=$(git rev-parse --verify 'HEAD^{commit}')
+          if [[ ! "$ACCEPTED_SOURCE_SHA" =~ ^[0-9a-fA-F]{40}$ || "${ACCEPTED_SOURCE_SHA,,}" != "$GITHUB_SHA" || "$GITHUB_SHA" != "$checkout_sha" ]]; then
+            echo "::error::Candidate requires the accepted full SHA at the event checkout"; exit 1
+          fi
+          if [[ "$REQUESTED_EDITION" != v12.0 || "$REQUESTED_EDITION" != "$EXPECTED_BOOK_EDITION" ]]; then
+            echo "::error::Candidate production requires the requested source edition v12.0"; exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check candidate source edition against the requested edition
+        run: python scripts/build_studienbuch.py --check-source-edition --expected-edition "$EXPECTED_BOOK_EDITION"
+      - name: Require authenticated source acceptance and the STARTING reservation
+        if: steps.publication.outputs.mode == 'candidate'
+        run: |
+          echo "::error::Candidate production blocked: no live authority verifies current independent #132 acceptance and binds this dispatch to the atomic STARTING reservation for the exact Draft #152 head, base, edition and mode"
+          exit 1
+      - id: edition
+        run: echo "value=$EXPECTED_BOOK_EDITION" >> "$GITHUB_OUTPUT"
+
+  book:
+    needs: source
+    if: needs.source.outputs.publication_mode != 'candidate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EXPECTED_BOOK_EDITION: ${{ needs.source.outputs.edition }}
+      PUBLICATION_MODE: ${{ needs.source.outputs.publication_mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check published manifest edition before installing artifact dependencies
+        run: |
+          case "$PUBLICATION_MODE" in
+            NOT_REQUESTED|strict) ;;
+            *) echo "::error::Missing or invalid published-book route"; exit 1 ;;
+          esac
+          python scripts/build_studienbuch.py --check-manifest-edition --expected-edition "$EXPECTED_BOOK_EDITION"
       - name: Install Poppler for the textbook PDF tests
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends poppler-utils
           pdftotext -v
       - name: Install the PDF and figure test dependencies
-        run: python -m pip install numpy==2.2.6 scipy==1.17.0 pypdf==6.21.4 matplotlib==3.10.8 mpmath==1.3.0
-      - name: Check textbook manifest and distribution archives
+        run: python -m pip install numpy==2.2.6 scipy==1.17.0 pypdf==6.21.4 matplotlib==3.10.8 mpmath==1.3.0 PyMuPDF==1.26.6
+      - name: Verify published release manifest, artifacts and archive provenance
         run: python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION"
+      - name: Verify navigation and embedded lab files in the published edition
+        run: python -B scripts/build_studienbuch.py --verify-pdf --volume all
       - name: Test the textbook, lab contract, and finding checks
         run: |
           python -m unittest \
@@ -129,11 +213,9 @@ jobs:
       - name: Verify the edition and check findings
         id: findings
         shell: bash
-        env:
-          RELEASE_CHECK: ${{ inputs.release_check || startsWith(github.ref, 'refs/tags/book-v') }}
         run: |
           args=()
-          if [[ "$RELEASE_CHECK" == true ]]; then args+=(--strict); fi
+          if [[ "$PUBLICATION_MODE" == strict ]]; then args+=(--strict); fi
           expected_commit="$(git rev-parse --verify "${GITHUB_SHA}^{commit}")"
           python scripts/pruefe_studienbuch_befunde.py \
             --expected-commit "$expected_commit" \
@@ -146,68 +228,48 @@ jobs:
           name: ARGESIM-Lehrbuchbefunde
           path: ${{ runner.temp }}/ARGESIM_Lehrbuchbefunde.json
           if-no-files-found: warn
-      - name: Build and verify canonical Band I, II, III, and Gesamtausgabe PDFs
-        run: |
-          mkdir -p "$RUNNER_TEMP/studienbuch"
-          docker run --rm -i \
-            --env HOST_UID="$(id -u)" \
-            --env EXPECTED_BOOK_EDITION \
-            --env HOST_GID="$(id -g)" \
-            --volume "$GITHUB_WORKSPACE:/work:rw" \
-            --volume "$RUNNER_TEMP/studienbuch:/out:rw" \
-            --workdir /work debian:trixie-slim sh -se <<'BUILD'
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get -qq update
-          apt-get install -y --no-install-recommends git util-linux python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
-          mkdir -p /tmp/book-home
-          chown "$HOST_UID:$HOST_GID" /tmp/book-home
-          as_builder() {
-            setpriv --reuid="$HOST_UID" --regid="$HOST_GID" --clear-groups env HOME=/tmp/book-home "$@"
-          }
-          as_builder git rev-parse --verify 'HEAD^{commit}'
-          python3 -m venv /tmp/python
-          /tmp/python/bin/pip -q install PyMuPDF==1.26.6
-          as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --volume all --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir /out
-          as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all --output-dir /out
-          as_builder /tmp/python/bin/python -B scripts/build_studienbuch.py --verify-pdf --volume all
-          chmod -R a+rX /out
-          BUILD
-          python scripts/build_studienbuch.py --check --expected-edition "$EXPECTED_BOOK_EDITION" --output-dir "$RUNNER_TEMP/studienbuch"
       - name: Run all unpacked 11-part labs under labs/
         run: |
           python labs/_shared/field_loader.py --verify
-          python scripts/run_quality_gates.py --gate laboratory
-      - name: Assemble all published experiments and field data
-        run: python scripts/build_studienbuch.py --expected-edition "$EXPECTED_BOOK_EDITION" --full-lab "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip"
-      - name: Run the shipped offline lab outside the repository
+          python scripts/run_quality_gates.py --gate laboratory \
+            --output-dir "$RUNNER_TEMP/argesim-local-laboratory-reports"
+      - name: Require trusted detached release evidence
+        if: needs.source.outputs.publication_mode == 'strict'
         run: |
+          echo "::error::Strict verification blocked: no trusted transport supplies the existing Full ZIP, M14 receipt, Gates 1-5 reports, W08 matrix and renders, W10 signoffs and independently provisioned trust roots for this checkout"
+          exit 1
+      - name: Verify the detached evidence and run the existing offline lab
+        id: strict_verification
+        if: needs.source.outputs.publication_mode == 'strict'
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/argesim-release-evidence"
+          full_zip="$evidence/ARGESIM_Full_Rechenlabor.zip"
+          python -B tools/review_workflows/w10_final_release_acceptance.py --execute \
+            --state-dir "$evidence/state" --gates-dir "$evidence/gates" \
+            --w08-matrix-path "$evidence/state/coverage/w08_page_coverage_matrix.json" \
+            --render-root "$evidence/renders" \
+            --trust-roots "$RUNNER_TEMP/argesim-release-trust-roots.json" \
+            --m14-report "$evidence/m14_offline_acceptance.json" --full-zip "$full_zip" \
+            --output "$RUNNER_TEMP/release_verdict.json"
           lab="$(mktemp -d "$RUNNER_TEMP/argesim-lab.XXXXXX")"
-          python -I -B -m zipfile -e "$RUNNER_TEMP/ARGESIM_Rechenlabor_${EXPECTED_BOOK_EDITION}.zip" "$lab"
+          python -I -B -m zipfile -e "$full_zip" "$lab"
           cd "$lab"
           env -u PYTHONPATH -u PYTHONHOME python -I -B pruefen.py
-          python -B rechenlabor/kavitaet_verlauf/src/test_figures.py -v
-      - name: Attach the complete offline lab
-        uses: actions/upload-artifact@v4
-        with:
-          name: ARGESIM-Rechenlabor-${{ env.EXPECTED_BOOK_EDITION }}
-          path: ${{ runner.temp }}/ARGESIM_Rechenlabor_${{ env.EXPECTED_BOOK_EDITION }}.zip
-          compression-level: 0
-          if-no-files-found: error
-      - name: Attach the verified built edition
-        uses: actions/upload-artifact@v4
-        with:
-          name: ARGESIM-Studienbuch
-          path: |
-            ${{ runner.temp }}/studienbuch/ARGESIM_Band_I_Grundlagen.pdf
-            ${{ runner.temp }}/studienbuch/ARGESIM_Band_II_Solvertechnik.pdf
-            ${{ runner.temp }}/studienbuch/ARGESIM_Band_III_Anwendungen.pdf
-            ${{ runner.temp }}/studienbuch/ARGESIM_SOLVER_STUDY.pdf
-            ${{ runner.temp }}/studienbuch/ARGESIM_Bachelor_Rechenlabor.zip
-            ${{ runner.temp }}/studienbuch/ARGESIM_Operatoren_Vergleichsstudie.zip
-            ${{ runner.temp }}/studienbuch/ARGESIM_Buchstand.json
-          if-no-files-found: error
+          env -u PYTHONPATH -u PYTHONHOME python -B rechenlabor/kavitaet_verlauf/src/test_figures.py -v
+      - name: Require strict verification to have completed successfully
+        if: ${{ !cancelled() && needs.source.outputs.publication_mode == 'strict' }}
+        env:
+          VERIFICATION: ${{ steps.strict_verification.outcome }}
+        run: |
+          if [[ "$VERIFICATION" != success ]]; then
+            echo "::error::Strict verification requires successful W10 evidence and offline lab checks"
+            exit 1
+          fi
 
   operators:
+    needs: source
+    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.produce_candidate || needs.source.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -229,7 +291,8 @@ jobs:
             tests.test_sciml_operators \
             tests.test_deep_review_runtime.OperatorReviewRegressions \
             tests.test_mpc_control -v
-      - name: Check the coupled-diffusion operators and LBM against the reference fields
+      - name: Previous-edition regression for the published Operator ZIP in docs/
+        if: needs.source.outputs.publication_mode != 'candidate'
         env:
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
@@ -240,3 +303,71 @@ jobs:
           cd "$lab/rechenlabor/modaloperator"
           sha256sum --quiet -c SHA256SUMS
           python -B -m unittest -v
+
+  build:
+    needs: [source, operators]
+    if: ${{ !cancelled() && needs.source.result == 'success' && needs.source.outputs.publication_mode == 'candidate' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EXPECTED_BOOK_EDITION: ${{ needs.source.outputs.edition }}
+    steps:
+      - name: Require the first authorized candidate attempt and operator checks
+        env:
+          OPERATORS: ${{ needs.operators.result }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 || "$OPERATORS" != success ]]; then
+            echo "::error::Candidate production requires the first run attempt and successful operator source checks"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Build and verify canonical Band I, II, III, and Gesamtausgabe PDFs
+        run: |
+          test "$(git rev-parse --verify 'HEAD^{commit}')" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/studienbuch" "$RUNNER_TEMP/quality-gates"
+          docker run --rm -i \
+            --env HOST_UID="$(id -u)" \
+            --env EXPECTED_BOOK_EDITION \
+            --env HOST_GID="$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/work:rw" \
+            --volume "$RUNNER_TEMP/studienbuch:/out:rw" \
+            --volume "$RUNNER_TEMP/quality-gates:/reports:rw" \
+            --workdir /work debian:trixie-slim sh -se <<'BUILD'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get -qq update
+          apt-get install -y --no-install-recommends git util-linux python3-venv ca-certificates pandoc poppler-utils texlive-xetex texlive-latex-extra texlive-lang-german texlive-fonts-recommended fonts-noto-core fonts-noto-extra fonts-dejavu-core fonts-lmodern
+          mkdir -p /tmp/book-home
+          chown "$HOST_UID:$HOST_GID" /tmp/book-home
+          as_builder() {
+            setpriv --reuid="$HOST_UID" --regid="$HOST_GID" --clear-groups env HOME=/tmp/book-home "$@"
+          }
+          as_builder git rev-parse --verify 'HEAD^{commit}'
+          python3 -m venv /tmp/python
+          /tmp/python/bin/pip -q install PyMuPDF==1.26.6
+          as_builder /tmp/python/bin/python -B scripts/run_quality_gates.py --gate publication --publication-stage /out --output-dir /reports --expected-edition "$EXPECTED_BOOK_EDITION"
+          chmod -R a+rX /out
+          BUILD
+      - name: Attach the verified built edition
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARGESIM-Studienbuch
+          path: |
+            ${{ runner.temp }}/studienbuch/ARGESIM_Band_I_Grundlagen.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_Band_II_Solvertechnik.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_Band_III_Anwendungen.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_SOLVER_STUDY.pdf
+            ${{ runner.temp }}/studienbuch/ARGESIM_Bachelor_Rechenlabor.zip
+            ${{ runner.temp }}/studienbuch/ARGESIM_Operatoren_Vergleichsstudie.zip
+            ${{ runner.temp }}/studienbuch/ARGESIM_Buchstand.json
+          if-no-files-found: error
+      - name: Attach publication gate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-gate
+          path: ${{ runner.temp }}/quality-gates/publication_report.json
+          if-no-files-found: error

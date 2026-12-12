@@ -49,6 +49,78 @@ Die Diskriminante $\Delta_{\mathrm{PDE}} = B^2 - 4AC$ bestimmt den mathematische
 
 Auch ein einzelner falsch modellierter Randknoten ver\"andert den Gleichungstyp. Verkn\"upft eine masselose Oberfl\"achentemperatur $T_{\mathrm{b}}$ eine letzte thermische Speicherzelle $T_N$ (Leitwert $K = kA/d$) mit einer Umgebung $T_{\mathrm{a}}$ (\"Ubergangsleitwert $G$), gilt ohne Speicherkapazit\"at $K(T_N - T_{\mathrm{b}}) = G(T_{\mathrm{b}} - T_{\mathrm{a}})$. Man erh\"alt die algebraische Randbedingung $T_{\mathrm{b}} = \frac{K T_N + G T_{\mathrm{a}}}{K + G}$ und den W\"armestrom $\dot{Q} = \frac{T_N - T_{\mathrm{a}}}{1/K + 1/G}$ --- entweder eliminiert eingesetzt (ODE) oder explizit beibehalten (Index-$1$-DAE). F\"ur $K = 2\,\unit{W/K}$, $G = 1\,\unit{W/K}$, $T_N = 19\,\unit{^\circ C}$ und $T_{\mathrm{a}} = 10\,\unit{^\circ C}$ ergeben beide Formulierungen exakt $T_{\mathrm{b}} = 16\,\unit{^\circ C}$ und $\dot{Q} = 6\,\unit{W}$.
 
+\subsection{Nabla als Ableitung an einem gemeinsamen Feld}
+\label{subsec:I_10_nabla_field}
+\begin{rechenbeispiel}[Gradient, Divergenz, Rotation und Laplace-Operator]
+Nehmen wir dimensionslose kartesische Koordinaten und das Feld
+$\statevec{v}(x,y,z)=(x^2-y,\,x+y^2,\,z^2)\transpose$.
+Seine erste Komponente ist das Skalarfeld $\phi=x^2-y$.
+Mit $\nabla=(\partial_x,\partial_y,\partial_z)\transpose$ ergeben die
+vier Anwendungen
+\begin{align*}
+\nabla\phi&=(2x,-1,0)\transpose,\\
+\nabla\mathbin{\cdot}\statevec{v}&=2x+2y+2z,\\
+\nabla\mathbin{\times}\statevec{v}
+  &=(0,0,\partial_x(x+y^2)-\partial_y(x^2-y))\transpose
+    =(0,0,2)\transpose,\\
+\Delta\phi&=\nabla\mathbin{\cdot}(\nabla\phi)=2.
+\end{align*}
+Bei $(1,2,0)$ zeigt der Gradient $(2,-1,0)\transpose$ in Richtung
+des st\"arksten Anstiegs von $\phi$. Die Divergenz ist dort $6$,
+die Rotation zeigt entlang der positiven $z$-Achse. Als
+Gegenprobe hat das Gradientenfeld von $\phi$ die Rotation null.
+Im W\"armestab unten bleibt aus $\Delta$ nur $\partial_{xx}$.
+\end{rechenbeispiel}
+
+\paragraph{Typen und Einheiten.}
+Der Druckgradient bildet $p$ in $\mathrm{Pa}$ auf einen Vektor
+in $\mathrm{Pa/m}$ ab. Die daraus folgende Beschleunigung ist
+$-\nabla p/\rho$. F\"ur Geschwindigkeit $\boldsymbol u$ in
+$\mathrm{m/s}$ misst $\nabla\cdot\boldsymbol u$ lokale Dilatation
+in $\mathrm{s^{-1}}$, w\"ahrend $\nabla\times\boldsymbol u$ ein
+Vektor in $\mathrm{s^{-1}}$ ist. So hat starre Rotation
+$\boldsymbol u=(-\omega y,\omega x,0)$ Divergenz null und
+Rotation $(0,0,2\omega)$. Der skalare Laplace-Operator bildet eine
+Temperatur auf eine Gr\"o{\ss}e in $\mathrm{K/m^2}$ ab. Erst der
+Faktor $\alpha$ in $\mathrm{m^2/s}$ ergibt $\mathrm{K/s}$.
+\abbref{fig:I_10_feldoperationen} ordnet die vier Abbildungen nach ihrem Ausgabetyp.
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.9pt}
+\begin{picture}(340,80)
+  \put(2,47){\framebox(163,28){\shortstack{Gradient $p\mapsto\nabla p$\\Steigung $\longrightarrow$ Vektor}}}
+  \put(173,47){\framebox(163,28){\shortstack{Divergenz $\boldsymbol u\mapsto\nabla\cdot\boldsymbol u$\\Nettofluss $\longrightarrow$ Skalar}}}
+  \put(2,10){\framebox(163,28){\shortstack{Rotation $\boldsymbol u\mapsto\nabla\times\boldsymbol u$\\Umlauf $\longrightarrow$ Vektor}}}
+  \put(173,10){\framebox(163,28){\shortstack{Laplace $T\mapsto\Delta T$\\Kr\"ummungssumme $\longrightarrow$ Skalar}}}
+\end{picture}
+\caption{Vier Feldoperationen und ihre Ausgabetypen. Eigenes Schema.}
+\label{fig:I_10_feldoperationen}
+\end{figure}
+
+\subsection{Drei Transportformen}
+\label{subsec:I_10_transportformen}
+Komponentenweise liefert die Produktregel
+$\partial_j(u_i u_j)=u_j\partial_j u_i+u_i\partial_j u_j$.
+Damit unterscheiden sich die advektive Form
+$(\boldsymbol u\cdot\nabla)\boldsymbol u$, die schiefsymmetrische
+Form mit Zusatz $\tfrac12\boldsymbol u\,\nabla\cdot\boldsymbol u$
+und die konservative Form mit ganzem Zusatz
+$\boldsymbol u\,\nabla\cdot\boldsymbol u$. F\"ur exakt
+divergenzfreie Felder stimmen sie \"uberein. Die Entscheidung
+zwischen den Formen ist von der Wahl der Zeitstufe f\"ur den
+Transport getrennt. Im kinetischen Energieprodukt wird die
+schiefsymmetrische Form zum Randfluss:
+\[
+ \boldsymbol u\cdot\left[(\boldsymbol u\cdot\nabla)\boldsymbol u
+       +\tfrac12\boldsymbol u\,\nabla\cdot\boldsymbol u\right]
+   =\nabla\cdot\left(\tfrac12|\boldsymbol u|^2\boldsymbol u\right).
+\]
+Beim Integrieren verschwindet ihr Beitrag bei periodischen
+R\"andern oder wenn $\boldsymbol u\cdot\boldsymbol n=0$.
+Eine r\"aumliche Diskretisierung braucht eine zu dieser
+Identit\"at passende Bilanz. Die Energiebilanz eines
+BDF2-Schritts muss zus\"atzlich die Zeitdiskretisierung enthalten.
+
 \subsection{Finite Differenzen, diskrete Eigenwerte und Stabilit\"atsgrenze}
 
 Die Idee der \emph{Linienmethode} (\emph{Method of Lines}, MOL) ist denkbar klar: Diskretisiere zun\"achst \emph{ausschlie{\ss}lich den Raum} auf einem Gitter $x_j = j\,\dx$ ($j = 0, \dots, N$ mit $\dx = L/N$) und behalte die Zeit $t$ kontinuierlich \cite{leveque2007fdm}! F\"ur eine hinreichend glatte Funktion $T(x,t)$ liefert die Taylor-Entwicklung nach rechts und links um $x_j$:
@@ -119,6 +191,19 @@ entsteht $U_j^{n+1} = (1 - \CFL)\,U_j^n + \CFL\,U_{j-1}^n$. Geometrisch folgt de
   = 1 - 4\CFL(1 - \CFL)\sin^2\!\left(\frac{\theta}{2}\right) \le 1
   \iff 0 \le \CFL \le 1.
 \]
+
+\subsection{Zellfluss und lokale Divergenz}
+\label{subsec:I_10_zellbilanz}
+Auf einer Kontrollzelle $K$ liefert der konstante Test die Bilanz
+$\int_{\partial K}\boldsymbol u\cdot\boldsymbol n =
+\int_K\nabla\cdot\boldsymbol u$. Auf dem Einheitsquadrat ist zum
+Beispiel f\"ur $\boldsymbol u=(x^2-x,0)$ der Zellnettofluss null,
+obwohl $\nabla\cdot\boldsymbol u=2x-1$ im Inneren variiert.
+Eine schwache Kontinuit\"atsgleichung pr\"uft die gewichteten
+Divergenzmomente ihres Drucktestraums. Ohne konstante Zelltests
+folgt daraus auch die separate Zellnettofluss-Bedingung im
+Allgemeinen nicht. Siehe die Druckr\"aume in
+\volref[III.5]{III}{subsec:III_5_dfg_diskretisierung}.
 
 \subsection{Upwind vs.\ Lax--Wendroff, modifizierte PDE und Minmod-TVD}
 
@@ -228,8 +313,8 @@ Nicht jedes dynamische System l\"asst sich am besten durch synchrone ODE- oder P
     \midrule
     Glatt, nichtsteif, kleiner/mittlerer Horizont & $\hstep\abs{\lambda_{\max}} \sim \bigO(1)$, keine Zwangsbedingungen & \texttt{BS3(2)}, \texttt{DP5(4)} (\texttt{rk45}), \texttt{DOP853} & \kapref{ch:I_6}; \volref[Kap.~II.2]{II}{sec:II_2_adaptive} \\ \addlinespace[3pt]
     Steif, schnelle abklingende Moden & $\kappa_{\mathrm{steif}} \gg 1$, $\hstep_{\mathrm{Beob}}\abs{\lambda_{\max}} \gg 1$ & \texttt{ESDIRK32}, \texttt{Radau~IIA}, \texttt{BDF1}--\texttt{BDF5} & \kapref{ch:I_7}; \volref[Kap.~II.3]{II}{sec:II_3_implicit} \\ \addlinespace[3pt]
-    Algebraische Bindungen (Index $1$--$3$) & $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}})=\statevec{0}$, $\convec(\statevec{q})=\statevec{0}$ & \texttt{IDA}/\texttt{Radau} (Index~1); Indexreduktion oder \texttt{RATTLE} (Index~3) & \kapref{ch:I_8}; \volref[Kap.~II.4]{II}{sec:II_4_dae} \\ \addlinespace[3pt]
-    Konservativ / Hamiltonsch (Langzeit) & Periodische Bahnen, beschr\"ankter Energiefehler (exakte mod.\ Invariante im Linearfall) & St\"ormer--Verlet, \texttt{RATTLE} (symplektisch) & \kapref{ch:I_8}; \volref[Kap.~III.2]{III}{ch:III_2} \\ \addlinespace[3pt]
+    Algebraische Bindungen (Index $1$--$3$) & $\statevec{F}(t,\statevec{y},\tdot{\statevec{y}})=\statevec{0}$, $\convec(\statevec{q})=\statevec{0}$ & \texttt{IDA}/\texttt{Radau} (Index~1); Indexreduktion pr\"ufen, \texttt{RATTLE} bei regul\"aren holonomen mechanischen Bindungen & \kapref{ch:I_8}; \volref[Kap.~II.4]{II}{sec:II_4_dae} \\ \addlinespace[3pt]
+    Konservativ / Hamiltonsch (Langzeit) & Periodische Bahnen, beschr\"ankter Energiefehler (exakte mod.\ Invariante im Linearfall) & St\"ormer--Verlet, \texttt{RATTLE} (bei regul\"aren holonomen mechanischen Bindungen) & \kapref{ch:I_8}; \volref[Kap.~III.2]{III}{ch:III_2} \\ \addlinespace[3pt]
     Schaltfl\"achen, St\"o{\ss}e, Zeno & Unstetigkeiten in $\statevec{f}$ oder $\statevec{x}$, Guards $g=0$ & Dichte Ausgabe + Extrema + \texttt{brentq} + Modus-Neustart & \kapref{ch:I_9}; \volref[Kap.~II.5]{II}{sec:II_5_events} \\ \addlinespace[3pt]
     Parabolische / hyperbolische PDEs & Diffusions- oder Transportfelder in 1D--3D & MOL + impl.\ L\"oser (Diffusion) bzw.\ FV-TVD (Advektion) & \kapref{ch:I_10}; \volref[Kap.~II.11]{II}{sec:II_11_lbm} \\ \addlinespace[3pt]
     Sp\"arlich gekoppelt / viele lokale Events / Fluid / Surrogat & Asynchrone Aktivierungen, Gitterstr\"omung, Echtzeit-Surrogat & QSS/LIQSS/DEVS, D2Q9-LBM, Neural Operators + phys.\ Pr\"ufung & \volrefrange[Kap.~II.7--II.11]{II}{ch:II_7}{ch:II_11}, \volref[Kap.~III.8]{III}{ch:III_8} \\
@@ -287,10 +372,10 @@ Bei vier geschlossenen Finite-Volumen-Zellen mit inneren Grenzfl\"ussen $F_{3/2}
   \item \textbf{Strukturpr\"ufung:}
   \begin{enumerate}
     \item Gibt es r\"aumliche Ableitungen? Falls ja: w\"ahle MOL (FD/FV/FEM) gem\"a{\ss} Geometrie und Erhaltungsform (bzw.\ LBM bei komplexer Str\"omung) und pr\"ufe Randtyp (Dirichlet/Neumann/Robin/Einlass).
-    \item Treten algebraische Bindungen auf? Bestimme den Differentiationsindex $\nu$: Bei $\nu = 1$ direkt DAE-Solver (\texttt{IDA}/\texttt{Radau}), bei $\nu \ge 2$ Indexreduktion oder symplektische Projektion (\texttt{RATTLE}).
+    \item Treten algebraische Bindungen auf? Bestimme den Differentiationsindex $\nu$: Bei $\nu = 1$ direkt DAE-Solver (\texttt{IDA}/\texttt{Radau}), bei $\nu \ge 2$ Indexreduktion pr\"ufen. F\"ur regul\"are holonome mechanische Systeme kommt auch \texttt{RATTLE} in Frage.
     \item Treten Schaltereignisse oder St\"o{\ss}e auf? Definiere Modi, gerichtete W\"achter und Reset-Regeln inklusive Zeno-Abbruchkriterium.
   \end{enumerate}
-  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Sch\"atze $\hstep_{\mathrm{Beob}}\cdot \abs{\lambda_{\max}}$ (bei MOL-Diffusion $\sim 4\alpha\hstep/\dx^2$). Falls $\gg 1$: w\"ahle L-stabiles implizites Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}, \texttt{BDF}); sonst explizites eingebettetes Paar (\texttt{DP5(4)}, \texttt{BS3(2)}).
+  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Sch\"atze $\hstep_{\mathrm{Beob}}\cdot \abs{\lambda_{\max}}$ (bei MOL-Diffusion $\sim 4\alpha\hstep/\dx^2$). Falls $\gg 1$: w\"ahle L-stabiles implizites Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}) oder \texttt{BDF} nach Stabilit\"atsgebiet der Ordnung (\kapref{ch:I_7}: A-stabil mit steifer D\"ampfung f\"ur Ordnung~1--2, $A(\alpha)$-stabil f\"ur Ordnung~3--6), sonst explizites eingebettetes Paar (\texttt{DP5(4)}, \texttt{BS3(2)}).
   \item \textbf{Verifikation:} Trenne bei PDEs Raumfehler ($\dx$-Studie bei kleinem $\hstep$) und Zeitfehler ($\hstep$-Studie bei festem Gitter) und pr\"ufe Erhaltungsgr\"o{\ss}en (Masse, Energie, TVD).
 \end{enumerate}
 \end{algorithmus}
@@ -390,7 +475,7 @@ Drei benachbarte Knoten eines eindimensionalen Metallstabs weisen die Temperatur
 \needspace{7\baselineskip}
 \begin{aufgabe}[\"Ubung]{Exakte Gitterverschiebung und CFL-Bedingung}
 \label{ex:I_10_2}
-Ein Entwickler kopiert vor jedem Zeitschritt auf einem periodischen eindimensionalen Gitter mit Abstand $\dx$ einfach den Zellwert $U_j^n$ unver\"andert in die Nachbarzelle $U_{j+1}^{n+1} \leftarrow U_j^n$. F\"ur welche Transportrichtung (Vorzeichen von $a$), welche Geschwindigkeit $a$ und welche Courant-Zahl $\CFL$ ist dies eine \emph{exakte} L\"osung der linearen Advektionsgleichung $u_t + a u_x = 0$?
+Ein Entwickler kopiert vor jedem Zeitschritt auf einem periodischen eindimensionalen Gitter mit $N$ Knoten und Abstand $\dx$ einfach den Zellwert $U_j^n$ unver\"andert in die Nachbarzelle $U_{j+1}^{n+1} \leftarrow U_j^n$. F\"ur welche Transportrichtung (Vorzeichen von $a$), welche Geschwindigkeit $a$ und welche Courant-Zahl $\CFL$ stimmt dies f\"ur beliebige Profile mit der exakten Abtastung der linearen Advektion $u_t + a u_x = 0$ \"uberein? Bestimmen Sie die ganzzahligen Verschiebungen modulo $N$ und den Fall ohne Umlauf.
 \loesungsverweis{sol:I_10_2}
 \end{aufgabe}
 

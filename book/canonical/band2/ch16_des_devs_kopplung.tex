@@ -98,6 +98,48 @@ Wir konstruieren s\"amtliche acht Komponenten von $\mathcal{M}_{\mathcal{N}} = \
 Da f\"ur jedes $j$ stets $0 \le e_j' \le \ta_j(s_j')$ gewahrt bleibt, erf\"ullt $\mathcal{M}_{\mathcal{N}}$ alle Axiome eines atomaren Parallel-DEVS-Modells nach \defref{def:II_6_atomic_devs}, was beliebige hierarchische Modellb\"aume erm\"oglicht.
 \end{proof}
 
+\subsection{Hybrid-PDEVS nach Deatcu und Pawletta}
+\label{subsec:II_6_hybrid_pdevs}
+
+Eine Abfrage kann im Kalender stehen, bevor man wei{\ss}, wann ein kontinuierlicher
+Zustand seine Schaltschwelle erreicht. Deatcu und Pawletta vergleichen zwei
+Ans\"atze zur Kopplung der kontinuierlichen Dynamik mit DEVS
+\cite[Abschn.~2 und~4]{deatcu2012hybrid}. Bei Hybrid-PDEVS w\"ahlt der
+Wurzelkoordinator die n\"achste Simulationsphase. Der Wrapper stellt dem
+ODE-L\"oser die Ableitungs- und Zustandsereignisfunktionen des gekoppelten
+Modells bereit. Der ODE-L\"oser lokalisiert den Schwellen\"ubertritt als
+Nullstelle der zugeh\"origen Ereignisfunktion
+\cite[Abschn.~2.2, Abb.~2 und Listing~1, S.~18--20]{deatcu2012hybrid}.
+Erreicht der Zustand die Schaltschwelle vor dem
+n\"achsten Kalendertermin, endet der Integrationsabschnitt am Schwellen\"ubertritt.
+
+\emph{Eigenes Lehrbeispiel zur Handrechnung.} In normierten Einheiten gelte
+$x(0)=0$ im Schaltmodus $q=\mathrm{ein}$. F\"ur $t=2$ ist eine externe Abfrage
+des Zustands vorgemerkt. Zwischen den Ereignissen gilt
+\[
+  \tdot{x} =
+  \begin{cases}
+     2 & \text{f\"ur } q=\mathrm{ein},\\
+    -1 & \text{f\"ur } q=\mathrm{aus}.
+  \end{cases}
+\]
+Im Modus $\mathrm{ein}$ l\"ost das Erreichen von $x=3$ von unten den Schaltvorgang
+aus. Aus $x(t)=2t$ folgt die Ereigniszeit $t_s=3/2<2$. Unmittelbar vor dem
+Schalten gilt $x(t_s^-)=3$. Beim Reset setzt das betroffene atomare Modell
+$x(t_s^+)=1$ und schaltet auf $q=\mathrm{aus}$. Der Wurzelkoordinator
+veranlasst die Fortsetzung der Integration bei $t_s$ mit diesem Anfangswert
+und der neuen Steigung $-1$. Damit liest die Abfrage
+$x(2)=1-(2-3/2)=1/2$ ab. Fielen Abfrage und Schwellen\"ubertritt zusammen,
+m\"usste das Modell in seinem konfluenten \"Ubergang festlegen, ob die Abfrage
+den Wert vor oder nach dem Reset liest \cite[Abschn.~2.1, Gl.~(7)]{deatcu2012hybrid}.
+Eine m\"ogliche Regel in diesem \"Ubergang g\"abe der Abfrage Vorrang vor dem Reset.
+
+Bei QSS \"ubernehmen atomare Komponenten die zustandsquantisierte Integration
+im Modell. Aktualisiert ein Quantisierer seine Zustandsn\"aherung, meldet er
+die \"Anderung als Ereignis an die gekoppelten Komponenten. F\"ur eine
+physikalische Schaltschwelle wie $x=3$ muss das Modell eigens festlegen,
+wie es den Schwellen\"ubertritt erkennt und den Reset ausl\"ost.
+
 % =============================================================================
 \section{Superdichte Zeit: \texttt{HyperTime} und kausale Ordnung}
 \label{sec:II_6_hypertime}
@@ -146,7 +188,7 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
   \item \textbf{Idempotente Lazy Cancellation:} \texttt{Des\allowbreak Scheduler.\allowbreak cancel(\allowbreak event)} markiert nur \texttt{event.\allowbreak cancelled = True} in $\bigO(1)$ statt den bin\"aren Min-Heap zu durchsuchen. Abgesagte Eintr\"age am Kopf des Heaps werden in \texttt{\_discard\_\allowbreak cancelled} und \texttt{\_process\_\allowbreak next} effizient verworfen.
   \item \textbf{Makro-Horizont inklusive Kaskaden (\texttt{run(until)}):} Ein Aufruf von \texttt{run(until)} verarbeitet \emph{alle} Ereignisse mit $\mathrm{time.macro} \le \mathrm{until}$, einschlie{\ss}lich s\"amtlicher bei $t = \mathrm{until}$ ausgel\"osten Mikroschritt-Kaskaden $(t, k > 0)$, bevor die Uhr bis \texttt{until} aufschlie{\ss}t.
   \item \textbf{Mealy-Relaisketten-Vertrag (\texttt{run\_\allowbreak relay\_\allowbreak chain}):} Als geschlossene Referenzkette ohne Makrozeitverbrauch modelliert \texttt{run\_\allowbreak relay\_\allowbreak chain(length, initial\_\allowbreak payload, start\_\allowbreak time, input\_\allowbreak delay\_\allowbreak microsteps)} eine azyklische Kette aus $L$ Mealy-Relais $c \in \{0, \dots, L-1\}$. Trifft am Relais $c$ ein Paket mit Nutzlast $p_{\mathrm{in}}$ zur Zeit $t_{\mathrm{in}}$ ein, so emittiert es nach genau \texttt{input\_delay\_microsteps} Mikroschritten bei $t_{\mathrm{out}} = t_{\mathrm{in}}.\mathrm{after\_epsilon}(\mathrm{delay})$ die erh\"ohte Nutzlast $p_{\mathrm{out}} = p_{\mathrm{in}} + 1$ an $c + 1$ und protokolliert einen Eintrag \texttt{ProcessedEvent(c, t\_in, t\_out, p\_in, p\_out)}. Aus der vollst\"andigen Spur berechnet \texttt{RelayResult.checksum} eine modulo-Pr\"ufsumme \"uber Komponente, Mikroschrittindex $t_{\mathrm{out}}.\mathrm{micro}$ und $p_{\mathrm{out}}$ zur schnellen Regressionserkennung.
-  \item \textbf{Ressourcenkonflikte und Synchronisation (ARGESIM~C04 / C10):} Bei den speisenden Philosophen (ARGESIM~C04) f\"uhrt ein naives sequentielles Nehmen zuerst des linken, dann des rechten St\"abchens bei $5$ gleichzeitig hungrigen Akteuren zum Deadlock; erst atomare paarweise Vergabe durch den Scheduler (und im Konfliktfall explizite Priorit\"aten wie bei C10) l\"ost die Sperre auf ($16$ abgeschlossene Mahlzeiten in $8$ Zeiteinheiten bei Seed~$21$).
+  \item \textbf{Ressourcenkonflikte und Synchronisation (ARGESIM~C04 / C10):} Halten in C04 alle f\"unf Philosophen ihr linkes St\"abchen und warten auf das rechte, entsteht ein Wartezyklus. Die atomare Paarvergabe verhindert diesen Zwischenzustand. Der aufgezeichnete C04-Lauf mit dieser Strategie erreicht bei Seed~$21$ in $8$ Zeiteinheiten $16$ abgeschlossene Mahlzeiten. In C10 entscheidet der Linksgriff nur den Gleichstand zweier Anforderungen an \emph{ein freies} St\"abchen. In einem bereits geschlossenen Wartezyklus gibt diese Regel kein gehaltenes St\"abchen frei.
 \end{enumerate}
 
 % =============================================================================
@@ -169,13 +211,13 @@ Hinweis zur Abgrenzung: \texttt{HyperTime} erhebt ausdr\"ucklich keinen Anspruch
 \begin{rechenbeispiel}[Gekoppelte DEVS-Kaskade in \texttt{HyperTime} und Tie-Breaking-Probe]
 \label{bsp:II_6_devs_hypertime}
 \textbf{Teil 1 --- Gekoppelte Kaskade Generator $\to$ Puffer $\to$ Prozessor $\to$ Monitor:}
-Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$), ein Puffer leite empfangene Auftr\"age mit $\sigma = 0$ (Mikroschritt-Verz\"ogerung $+1\varepsilon$) weiter, ein Prozessor ben\"otige $\tau_{\mathrm{proc}} = 0{,}8\unit{s}$ Bediendauer, und ein Monitor z\"ahle jede Aufnahme. Wir verfolgen den zweiten Takt ab $t = 1{,}0\unit{s}$:
+F\"ur diese Lehrspur startet der Generator bei $t=1\unit{s}$ und wiederholt mit Periode $1\unit{s}$; Puffer und Monitor sind anfangs passiv, der Prozessor ist frei. Die Kopplungen leiten einen Auftrag vom Generator zum Puffer und von dort zum Prozessor, eine Startmeldung vom Prozessor zum Monitor. Puffer, startbereiter Prozessor und angesto{\ss}ener Monitor planen ihren jeweiligen internen \"Ubergang mit $\ta=0$ f\"ur den n\"achsten Mikroschritt. Die Bedienzeit ist $0{,}8\unit{s}$. Der erste Auftrag durchl\"auft bei $t=1$ dieselbe Folge und ist bei $t=1{,}8$ fertig. Der zweite trifft somit auf einen freien Prozessor:
 \begin{enumerate}
   \item $t^{(0)} = 1 + 0\varepsilon$: Generator feuert $\lambda_{\mathrm{gen}}$; setzt interne Restzeit auf $\sigma_{\mathrm{gen}} = 1{,}0\unit{s}$ und plant n\"achsten Takt bei \texttt{t0.after\_finite(1)} $= 2 + 0\varepsilon$.
   \item $t^{(1)} = 2 + 0\varepsilon$: Generator liefert Auftrag an Puffer ($\textfn$: Puffer setzt $\sigma_{\mathrm{buf}} = 0$, geplant auf \texttt{t1.after\_epsilon(1)} $= 2 + 1\varepsilon$).
   \item $t^{(2)} = 2 + 1\varepsilon$: Puffer gibt Auftrag aus und wird wieder passiv ($\sigma_{\mathrm{buf}} = \infty$); Prozessor erh\"alt Auftrag bei $(2, 1\varepsilon)$ und plant eigene Zustellung / Start bei $(2, 2\varepsilon)$.
-  \item $t^{(3)} = 2 + 2\varepsilon$: Prozessor startet Aktivphase (\texttt{busy = 1}), plant Fertigmeldung mit endlicher Dauer \texttt{after\_finite(\textquotedbl{}0.8\textquotedbl{})} $= 2{,}8 + 0\varepsilon$, und meldet Start an Monitor ($(2, 3\varepsilon)$).
-  \item $t^{(4)} = 2 + 3\varepsilon$: Monitor inkrementiert Z\"ahler $+1$; alle Mikroschritt-Ereignisse bei Makrozeit $2\unit{s}$ sind abgearbeitet.
+  \item $t^{(3)} = 2 + 2\varepsilon$: Der startbereite Prozessor gibt die Startmeldung aus und wechselt intern in die Aktivphase (\texttt{busy = 1}). Er plant die Fertigmeldung bei $2{,}8+0\varepsilon$. Der Monitor empf\"angt die Startmeldung noch bei $(2,2)$ extern und plant seinen internen Z\"ahlschritt mit $\ta=0$.
+  \item $t^{(4)} = 2 + 3\varepsilon$: Der Monitor erh\"oht intern seinen Z\"ahler um eins und wird wieder passiv. Die Kaskade bei $t=2\unit{s}$ ist damit abgeschlossen.
   \item $t^{(5)} = 2{,}8 + 0\varepsilon$: Prozessor schlie{\ss}t Auftrag ab (\texttt{busy = 0}); der Mikroschrittz\"ahler startet durch \texttt{after\_finite} wieder bei $0$.
 \end{enumerate}
 
@@ -185,7 +227,7 @@ Ein Generator sende mit Periode $1{,}0\unit{s}$ (Start bei $t_0 = 1{,}0\unit{s}$
 Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum $\dq = 1/4$. F\"ur $k = 1, 2, 3, 4$ werden beide bei $t_k = k/4$ gleichzeitig f\"allig:\par}
 \begin{itemize}
   \item \emph{Falsch (sequentiell ohne Koinzidenz-Sammeln):} R\"uckt der Koordinator nach Meldung~1 ($q_1 = 1/4$) bereits bis zum n\"achsten Ereignis oder einem k\"unstlichen $\dt$ vor, entsteht $x_3 \neq 0$.
-  \item \emph{Richtig (Parallel DEVS / konfluent bei $t_k + 0\varepsilon$):} Beide Ausgaben $\{q_1 \leftarrow k/4,\, q_2 \leftarrow k/4\}$ werden am Vorzustand $t_k$ eingesammelt; die Differenz $q_1 - q_2 = 0$ bleibt zu jedem Zeitpunkt exakt null, unabh\"angig davon, ob Geber~1 oder Geber~2 im Speicher zuerst steht. Bei $t = 1{,}0\unit{s}$ lautet der Zustand exakt $\statevec{x}(1) = (1, 1, 0)\transpose$.
+  \item \emph{Richtig (Parallel DEVS / geb\"undelter externer Eingang):} Der Koordinator sammelt bei $(t_k,0)$ beide Ausgaben aus den Vorzust\"anden in einen Eingangs-Bag. Empf\"anger~3 ist dort nicht intern f\"allig und verarbeitet den Bag in \emph{einem} externen \"Ubergang. Konfluent w\"are der \"Ubergang nur bei zus\"atzlicher eigener F\"alligkeit am selben vollst\"andigen Zeitstempel. Damit bleibt $q_1-q_2=0$ unabh\"angig von der Reihenfolge der Geber; $\statevec{x}(1)=(1,1,0)\transpose$.
 \end{itemize}
 \end{rechenbeispiel}
 
@@ -197,21 +239,21 @@ Beide Geber starten bei $x_1 = x_2 = q_1 = q_2 = 0$ mit Steigung $1$ und Quantum
 \begin{algorithmus}[Deterministischer \texttt{HyperTime}-DEVS-Scheduler]
 \label{alg:II_6_devs_scheduler}
 \textbf{Eingabe:} Anfangszeit $t_{\mathrm{init}} \in \mathcal{T}_{\mathrm{HT}}$, Min-Heap $H = \emptyset$, Sequenzz\"ahler $s \leftarrow 0$, Horizont $t_{\mathrm{end}} \in \mathbb{Q}_{\ge 0}$, Limit $N_{\max}$.\\
-\textbf{Ausgabe:} Kausal geordnete Ereignisspur und verarbeitete Ereignisanzahl $n_{\mathrm{proc}}$.
+\textbf{Ausgabe:} Kausal geordnete Ereignisspur und $n_{\mathrm{proc}}$ (ein Z\"ahlschritt je seriellem Callback bzw.\ je vollst\"andig verarbeitetem Parallel-DEVS-Beutel am selben \texttt{HyperTime}-Termin).
 \begin{enumerate}
   \item \textbf{Planung (\texttt{schedule\_at(t, prio, fn)}):}
     Pr\"ufe $t \ge t_{\mathrm{akt}}$ (sonst Fehler \enquote{Vergangenheit}); erzeuge $e = (t, \mathrm{prio}, s, \mathrm{fn}, \mathrm{cancelled}=\mathrm{false})$, schiebe $e$ in $H$, $s \leftarrow s + 1$.
   \item \textbf{Absage (\texttt{cancel(e)}):} Setze $e.\mathrm{cancelled} \leftarrow \mathrm{true}$ (idempotent in $\bigO(1)$).
   \item \textbf{Hauptschleife (\texttt{run(t\_end)}):} $n_{\mathrm{proc}} \leftarrow 0$. Solange $H \neq \emptyset$:
   \begin{enumerate}
-    \item Verwerfe stornierte Eintr\"age am Kopf von $H$ (\texttt{while H[0].cancelled: heappop(H)}).
+    \item Verwerfe stornierte Eintr\"age am Kopf von $H$ (\texttt{while H and H[0].cancelled: heappop(H)}).
     \item Falls $H = \emptyset$ oder $H[0].t.\mathrm{macro} > t_{\mathrm{end}}$: Schleife beenden.
     \item Falls $n_{\mathrm{proc}} \ge N_{\max}$: Abbruch (\texttt{max\_events}).
     \item Im seriellen Callback-Scheduler gilt folgender Schritt. Entnehme $e \leftarrow \mathrm{heappop}(H)$, setze $t_{\mathrm{akt}} \leftarrow e.t$, f\"uhre $e.\mathrm{fn}()$ aus (kann neue Ereignisse f\"ur $t' \ge t_{\mathrm{akt}}$ planen), $n_{\mathrm{proc}} \leftarrow n_{\mathrm{proc}} + 1$.
     \item \emph{Alternative f\"ur einen Parallel-DEVS-Koordinator (ersetzt den vorigen Schritt):} Sollen gleichzeitige Ausgaben kausal gekoppelt werden, entnimmt der Koordinator zu $t_{\mathrm{akt}} = H[0].t$ zuerst \emph{alle} f\"alligen internen Komponenten $I_{\min}$ (gleiches $t_{\mathrm{akt}}$):
       \begin{itemize}
         \item \emph{Phase 1 (Ausgaben \& Routing):} Werte f\"ur jedes $d \in I_{\min}$ die Ausgabefunktion $y_d^b \leftarrow \lambda_d(s_d)$ auf dem gemeinsamen Vorzustand aus; leite Ausgaben entlang $\mathrm{EOC}$ nach au{\ss}en und entlang $\mathrm{IC}$ in komponentenweise Eingangs-Bags $x_j^b \leftarrow x_j^b \uplus \mathrm{IC}_{d\to j}(y_d^b)$ (sowie externe Eing\"ange via $\mathrm{EIC}$).
-        \item \emph{Phase 2 (\"Uberg\"ange \& Neuplanung):}\\ F\"ur jede betroffene Komponente \mbox{$j \in I_{\min} \cup \{k : x_k^b \neq \emptyset\}$} aktualisiere den Zustand per $\tint$ ($j \in I_{\min}, x_j^b = \emptyset$), $\tcon$ ($j \in I_{\min}, x_j^b \neq \emptyset$) oder $\textfn$ ($j \notin I_{\min}, x_j^b \neq \emptyset$) mit $e_j \leftarrow t_{\mathrm{akt}} - t_{\mathrm{last},j}$, sage deren alten Heap-Eintrag per \texttt{cancel} ab und plane den neuen Termin $t_{\mathrm{akt}} + \ta_j(s_j')$ (bzw.\ $t_{\mathrm{akt}}.\mathrm{after\_epsilon}(1)$ bei $\ta_j = 0$).
+        \item \emph{Phase 2 (\"Uberg\"ange \& Neuplanung):}\\ F\"ur jede betroffene Komponente \mbox{$j \in I_{\min} \cup \{k : x_k^b \neq \emptyset\}$} aktualisiere den Zustand per $\tint$ ($j \in I_{\min}, x_j^b = \emptyset$), $\tcon$ ($j \in I_{\min}, x_j^b \neq \emptyset$) oder $\textfn$ ($j \notin I_{\min}, x_j^b \neq \emptyset$) mit $e_j \leftarrow t_{\mathrm{akt}} - t_{\mathrm{last},j}$, sage deren alten Heap-Eintrag per \texttt{cancel} ab und plane den neuen Termin $t_{\mathrm{akt}} + \ta_j(s_j')$ (bzw.\ $t_{\mathrm{akt}}.\mathrm{after\_epsilon}(1)$ bei $\ta_j = 0$). Nach beiden Phasen setze $n_{\mathrm{proc}} \leftarrow n_{\mathrm{proc}}+1$. Ein einzelner stets mit $\ta=0$ neu geplanter Prozess bleibt bei derselben Makrozeit; nach $N_{\max}$ Beuteln stoppt die Budgetpr\"ufung vor Phase~1 des n\"achsten Beutels.
       \end{itemize}
   \end{enumerate}
   \item Falls $t_{\mathrm{akt}}.\mathrm{macro} < t_{\mathrm{end}}$: setze $t_{\mathrm{akt}} \leftarrow (t_{\mathrm{end}}, 0)$.
@@ -349,12 +391,12 @@ Startzeitpunkt sei $t_0 = 2^{30}\unit{s}$ mit einem periodischen Reglertakt $T =
 \loesungsverweis{sol:II_6_1}
 \end{aufgabe}
 
-\begin{aufgabe}[Basis]{Zwei Geber am Differenzintegrator und konfluenter \"Ubergang}
+\begin{aufgabe}[Basis]{Zwei Geber am Differenzintegrator und geb\"undelter Eingang}
 \label{ex:II_6_2}
-Zwei Geber folgen $\tdot{x}_1 = \tdot{x}_2 = 1$ ab $x_1(0) = x_2(0) = 0$ mit Quantum $\dq = 0{,}25$; ein dritter Integrator berechnet $\tdot{x}_3 = q_1 - q_2$ ($x_3(0) = 0$).
+Zwei Geber folgen $\tdot{x}_1 = \tdot{x}_2 = 1$ ab $x_1(0) = x_2(0) = 0$ mit Quantum $\dq = 0{,}25$; ein dritter Integrator ohne eigene F\"alligkeit zu den Geberterminen berechnet $\tdot{x}_3 = q_1 - q_2$ ($x_3(0) = 0$).
 \begin{enumerate}[label=\alph*)]
   \item Zu welchen Makrozeitpunkten in $[0, 1]$ melden die beiden Geber?
-  \item Ein fehlerhafter Simulator verarbeite bei $t = 0{,}25$ zuerst Geber~1, r\"ucke $x_3$ um ein k\"unstliches Kaskadenintervall $\Delta\tau = 0{,}05$ vor und verarbeite erst danach Geber~2. Welcher Fehler entsteht in $x_3$ im Vergleich zur konfluenten DEVS-Regel?
+  \item Ein fehlerhafter Simulator verarbeite bei $t = 0{,}25$ zuerst Geber~1, r\"ucke $x_3$ um ein k\"unstliches Kaskadenintervall $\Delta\tau = 0{,}05$ vor und verarbeite erst danach Geber~2. Welcher Fehler entsteht in $x_3$ im Vergleich zum geb\"undelten externen \"Ubergang?
 \end{enumerate}
 \loesungsverweis{sol:II_6_2}
 \end{aufgabe}

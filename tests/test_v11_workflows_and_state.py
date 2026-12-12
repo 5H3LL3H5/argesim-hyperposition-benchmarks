@@ -376,7 +376,8 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(report["discovery"]["frontmatter_count"], 3)
         self.assertEqual(report["discovery"]["appendix_count"], 12)
         self.assertTrue(report["exercise_alignment"]["aligned"])
-        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 142)
+        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 143)
+        self.assertEqual(report["exercise_alignment"]["covered_in_appE"], 143)
         self.assertTrue(report["citation_integrity"]["integrity_ok"])
 
         with tempfile.TemporaryDirectory(prefix="argesim-w01-") as tmp:
@@ -708,6 +709,34 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(report["status"], "pass", report)
         self.assertEqual(len(report["volumes"]), 4)
         self.assertTrue(report["serialized_lock_enforced"])
+
+    def test_w08_render_command_table_at_96_dpi(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w08-command-") as tmp:
+            root = Path(tmp)
+            for _, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                path = root / rel_pdf
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b"inert command fixture")
+            with (
+                mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+                mock.patch.object(w08_pdf_page_audit, "_count_pdf_pages_fast", return_value=2),
+                mock.patch.object(common, "run_serialized_command") as render,
+            ):
+                report = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+            render.assert_not_called()
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(
+            [(volume["edition"], volume["render_command"][2:]) for volume in report["volumes"]],
+            [
+                (edition, [path, "--pages", "all", "--dpi", "96", "--require-german-umlauts", *flags])
+                for edition, path, flags in (
+                    ("band1", "docs/ARGESIM_Band_I_Grundlagen.pdf", ["--allow-even-blank-pages"]),
+                    ("band2", "docs/ARGESIM_Band_II_Solvertechnik.pdf", ["--allow-even-blank-pages"]),
+                    ("band3", "docs/ARGESIM_Band_III_Anwendungen.pdf", ["--allow-even-blank-pages"]),
+                    ("gesamtausgabe", "docs/ARGESIM_SOLVER_STUDY.pdf", []),
+                )
+            ],
+        )
 
     def test_w08_coverage_matrix_and_gdid08_enforcement(self) -> None:
         with (
@@ -1051,6 +1080,29 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(impact["directly_impacted_chapters"], sorted(chapters))
         self.assertEqual(impact["impacted_appendices"], [appendix])
 
+    def test_w09_routes_inline_tex_parents_to_their_w05_figure_ids(self) -> None:
+        cases = {
+            "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex": {"fig_I_7_cn_steigungen"},
+            "book/canonical/band1/ch10_pde_mol_auswahl.tex": {"fig_I_10_feldoperationen"},
+            "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex": {
+                "fig_III_5_dfg_sonden", "fig_III_5_dfg_druckzellen", "fig_III_5_dfg_spiegel",
+            },
+        }
+        inline_ids = set.union(*cases.values())
+        csv_ids = {row["figure_id"] for row in w09_main_delta_review._load_figure_registry(ROOT)}
+        self.assertTrue(csv_ids.isdisjoint(inline_ids))
+        for path, expected in {**cases, "book/figures/style.py": csv_ids}.items():
+            with self.subTest(path=path):
+                delta = [{"status": "M", "path": path}]
+                with mock.patch.object(common, "git_diff_name_status", return_value=delta):
+                    report = w09_main_delta_review.analyze_delta_impact(
+                        root=ROOT, base_sha="a" * 40, head_sha="b" * 40,
+                    )
+                impacted = set(report["impact"]["impacted_figures"])
+                self.assertEqual(impacted & inline_ids, expected & inline_ids)
+                self.assertLessEqual(expected, impacted)
+                self.assertIn("W05", report["applicable_workflows"])
+
     def test_w09_routes_mini_changes_without_standard_lab_alias(self) -> None:
         mini = "labs/_mini_experiments/ME01/run.py"
         std = "labs/lab_fixture/README.md"
@@ -1329,13 +1381,23 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             }
             shutil.copytree(sdir / "findings", candidate_state / "findings")
             gates_dir = candidate / common.GRAND_REVISION_REL / "gates"
-            for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5:
-                common.write_json_ascii(
-                    gates_dir / f"{gate}_report.json",
-                    {"git_commit": candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"},
-                )
             manifest_rel = "docs/ARGESIM_Buchstand.json"
             manifest_sha = common.sha256_file(candidate / manifest_rel)
+            pdf_hashes = {Path(path).name: expected_outputs[Path(path).name]
+                          for _, path in w08_pdf_page_audit.VOLUME_PDFS}
+            publication_digests = {
+                "manifest_sha256": manifest_sha,
+                "outputs_sha256": expected_outputs,
+                "pdf_sha256": pdf_hashes,
+            }
+            for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5:
+                report = {"git_commit": candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"}
+                if gate == "publication":
+                    names = ["canonical_book_build", *(f"pdf_visual_text_check_{Path(name).stem}" for name in pdf_hashes)]
+                    steps = [{"name": name, "exit_code": 0, "status": "PASS"} for name in names]
+                    steps[0]["stdout_tail"] = json.dumps({"source_commit": candidate_sha, **publication_digests})
+                    report.update(publication_digests, steps=steps)
+                common.write_json_ascii(gates_dir / f"{gate}_report.json", report)
             ext_sha = {
                 "m14_offline_acceptance.json": "0" * 64,
                 "ARGESIM_Full_Rechenlabor.zip": "0" * 64,

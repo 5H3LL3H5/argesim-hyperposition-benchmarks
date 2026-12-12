@@ -119,6 +119,39 @@ class Embedded23Tests(unittest.TestCase):
         with self.assertRaisesRegex(IntegrationError, "min_step"):
             esdirk32(p, min_step=h, **kw)
 
+    def test_esdirk_rejects_small_newton_correction_with_large_stage_defect(self):
+        gamma = 0.435866521508459
+
+        def coefficient(t):
+            return ((10**9 - 1) / gamma) * ((1 - t / (2 * gamma)) * (1 - t)) ** 2
+
+        def rhs(t, y):
+            return (1 - coefficient(t) * y[0],)
+
+        accepted = []
+
+        def observe(t0, y0, t1, y1):
+            accepted.append((t1, y1))
+            return False
+
+        # All stage rates are exactly 1 for h=1, regardless of the stage state.
+        # The final stage equation therefore has the unique solution Y=1.
+        problem = InitialValueProblem(rhs, 0, (0,), 1, _stop_after_step=observe)
+        for jacobian in (None, lambda t, y: ((-coefficient(t),),)):
+            with self.subTest(jacobian=jacobian):
+                with self.assertRaisesRegex(IntegrationError, "Newton iteration.*min_step"):
+                    esdirk32(problem, initial_step=1, min_step=1, atol=1e-6,
+                             rtol=1e-6, jacobian=jacobian)
+        self.assertEqual(accepted, [])
+
+    def test_esdirk_accepts_stage_solve_with_small_true_defect(self):
+        # For this constant RHS the exact final stage is y0 + h*f = 1.
+        problem = InitialValueProblem(lambda t, y: (1.0,), 0, (0,), 1)
+        result = esdirk32(problem, initial_step=1, min_step=1, atol=1e-6, rtol=1e-6)
+        self.assertEqual(result.stats.accepted_steps, 1)
+        self.assertEqual(result.stats.rejected_steps, 0)
+        self.assertAlmostEqual(result.final_state[0], 1.0, places=14)
+
     def test_pivoted_stage_matrix_on_a_coupled_system(self):
         # First diagonal entry of I-h*gamma*J is zero; a row exchange is necessary.
         gamma = 0.435866521508459

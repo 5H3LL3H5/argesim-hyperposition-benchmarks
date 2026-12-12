@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -322,7 +323,7 @@ def run_fast_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
         ),
         _run_step(
             "build_studienbuch_check",
-            [py, "scripts/build_studienbuch.py", "--check"],
+            [py, "scripts/build_studienbuch.py", "--check", "--expected-edition", "v12.0"],
         ),
         _run_step(
             "fast_core_unit_tests",
@@ -716,170 +717,74 @@ def run_scientific_gate(toolchain: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_publication_gate(
-    toolchain: dict[str, Any], *, full_pdf: bool = False
+    toolchain: dict[str, Any], *, full_pdf: bool = False,
+    publication_stage: Path | None = None, expected_edition: str = "v12.0",
 ) -> dict[str, Any]:
-    py = toolchain["python"]
-    steps: list[dict[str, Any]] = []
-    native_ok = bool(toolchain["xelatex"] and toolchain["local_pymupdf"])
-    docker_ok = bool(toolchain["docker"] and toolchain["docker_book_image_ready"])
+    """Produce the finished edition once and audit all pages of those same files."""
+    from scripts import build_studienbuch as book
+    from scripts import release_archive_guard as guard
 
-    if not native_ok and not docker_ok:
-        steps.append(
-            _run_step(
-                "book_toolchain_available",
-                None,
-                missing_reason=(
-                    "Neither native xelatex+pymupdf nor Docker image "
-                    f"{DOCKER_BOOK_IMAGE} is available"
-                ),
-                missing_code=EXIT_ENV_BLOCKER,
-            )
-        )
-        return {
-            "gate": "publication",
-            "exit_code": EXIT_ENV_BLOCKER,
-            "status": "ENV_BLOCKER",
-            "steps": steps,
-        }
-
-    if native_ok:
-        steps.append(
-            _run_step(
-                "verify_published_pdf_native",
-                [py, "scripts/build_studienbuch.py", "--verify-pdf", "--volume", "all"],
-            )
-        )
-    else:
-        steps.append(
-            _run_step(
-                "verify_published_pdf_docker",
-                [
-                    str(toolchain["docker"]),
-                    "run",
-                    "--rm",
-                    "-v",
-                    f"{ROOT}:/work:ro",
-                    "-w",
-                    "/work",
-                    DOCKER_BOOK_IMAGE,
-                    "python3",
-                    "scripts/build_studienbuch.py",
-                    "--verify-pdf",
-                    "--volume",
-                    "all",
-                ],
-                timeout_s=180,
-            )
-        )
-
-    masters_dir = ROOT / "book" / "masters"
-    builder = ROOT / "book" / "build" / "build_books.py"
-    volume_names = (
-        "ARGESIM_Band_I_Grundlagen.pdf",
-        "ARGESIM_Band_II_Solvertechnik.pdf",
-        "ARGESIM_Band_III_Anwendungen.pdf",
-        "ARGESIM_SOLVER_STUDY.pdf",
-    )
-
-    with tempfile.TemporaryDirectory(prefix="argesim-pub-gate-") as tmp_pub:
-        stage_out = Path(tmp_pub)
-        if masters_dir.is_dir() and any(masters_dir.glob("*.tex")) and builder.is_file():
-            build_step = _run_step(
-                "canonical_book_build",
-                [py, str(builder), "--output-dir", str(stage_out)],
-                timeout_s=900,
-                preserve_env_blocker=True,
-            )
-            steps.append(build_step)
-            pdf_targets = [
-                stage_out / name for name in volume_names if (stage_out / name).is_file()
-            ]
-            if not pdf_targets:
-                pdf_targets = [
-                    ROOT / "docs" / name
-                    for name in volume_names
-                    if (ROOT / "docs" / name).is_file()
-                ]
-        elif masters_dir.is_dir() and any(masters_dir.glob("*.tex")):
-            pdf_targets = [
-                ROOT / "docs" / name
-                for name in volume_names
-                if (ROOT / "docs" / name).is_file()
-            ]
+    steps = []
+    hashes = {}
+    handoff = {}
+    native = toolchain["xelatex"] and toolchain["local_pymupdf"]
+    docker = toolchain["docker"] and toolchain["docker_book_image_ready"]
+    try:
+        if not native and not docker:
+            steps.append(_run_step("book_toolchain_available", None, missing_reason=(
+                f"Requires native xelatex+pymupdf or Docker image {DOCKER_BOOK_IMAGE}")))
         else:
-            pdf_targets = [ROOT / "docs" / "ARGESIM_SOLVER_STUDY.pdf"]
-
-        for pdf_path in pdf_targets:
-            if not pdf_path.is_file():
-                continue
-            page_spec = "all" if (full_pdf or masters_dir.is_dir()) else "1-5"
-            twoside_blank_flag = (
-                ["--allow-even-blank-pages"]
-                if pdf_path.name != "ARGESIM_SOLVER_STUDY.pdf"
-                else []
-            )
-            if not native_ok and docker_ok:
-                resolved_pdf = pdf_path.resolve()
-                resolved_root = ROOT.resolve()
-                if resolved_pdf.is_relative_to(resolved_root):
-                    mounts = ["-v", f"{resolved_root}:/work:ro"]
-                    container_pdf = f"/work/{resolved_pdf.relative_to(resolved_root).as_posix()}"
-                else:
-                    mounts = [
-                        "-v",
-                        f"{resolved_root}:/work:ro",
-                        "-v",
-                        f"{resolved_pdf.parent}:/stage_out:ro",
-                    ]
-                    container_pdf = f"/stage_out/{resolved_pdf.name}"
-                cmd = [
-                    str(toolchain["docker"]),
-                    "run",
-                    "--rm",
-                    *mounts,
-                    "-w",
-                    "/work",
-                    DOCKER_BOOK_IMAGE,
-                    "python3",
-                    "scripts/render_pdf_pages.py",
-                    container_pdf,
-                    "--pages",
-                    page_spec,
-                    "--dpi",
-                    "72",
-                    "--require-german-umlauts",
-                    "--pymupdf",
-                    *twoside_blank_flag,
-                ]
-            else:
-                cmd = [
-                    py,
-                    "scripts/render_pdf_pages.py",
-                    str(pdf_path),
-                    "--pages",
-                    page_spec,
-                    "--dpi",
-                    "72",
-                    "--require-german-umlauts",
-                    "--pymupdf",
-                    *twoside_blank_flag,
-                ]
-            steps.append(
-                _run_step(
-                    f"pdf_visual_text_check_{pdf_path.stem}",
-                    cmd,
-                    timeout_s=600,
-                    preserve_env_blocker=True,
-                )
-            )
-
+            head = guard.repository_head(ROOT)
+            stage_context = (tempfile.TemporaryDirectory(prefix="argesim-pub-gate-")
+                             if publication_stage is None else nullcontext(publication_stage))
+            with stage_context as directory:
+                stage = Path(directory).resolve()
+                guard.require(not stage.is_relative_to(ROOT), "publication stage must be outside the checkout")
+                stage.mkdir(parents=True, exist_ok=True)
+                guard.require(not any(stage.iterdir()), "publication stage must be empty")
+                python = [toolchain["python"]]
+                if not native:
+                    mounts = ["-v", f"{ROOT}:{ROOT}:ro", "-v", f"{stage}:{stage}:rw"]
+                    common = Path(os.fsdecode(guard.git(ROOT, "rev-parse", "--path-format=absolute",
+                                                        "--git-common-dir")).strip())
+                    if not common.is_relative_to(ROOT):
+                        mounts.extend(["-v", f"{common}:{common}:ro"])
+                    python = [toolchain["docker"], "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}",
+                              *mounts, "-w", str(ROOT), DOCKER_BOOK_IMAGE, "python3"]
+                build = _run_step("canonical_book_build", [
+                    *python, "-B", "scripts/build_studienbuch.py", "--volume", "all",
+                    "--expected-edition", expected_edition, "--output-dir", str(stage),
+                ], timeout_s=1800, preserve_env_blocker=True)
+                steps.append(build)
+                if build["exit_code"] == EXIT_PASS:
+                    # Read the producer process output, never a receipt supplied with staged files.
+                    record = guard.decode(build["stdout_tail"].strip().split("\n")[-1])
+                    guard.require(record.get("source_commit") == head, "build receipt source mismatch")
+                    expected_hashes = record["outputs_sha256"]
+                    guard.require(set(expected_hashes) == set(book.DISTRIBUTION_OUTPUTS), "incomplete build receipt")
+                    for name in book.ALL_PDFS:
+                        path = stage / name
+                        expected = expected_hashes[name]
+                        guard.require(book.sha256(path) == expected, f"finished PDF digest mismatch: {name}")
+                        cmd = [*python, "-B", "scripts/render_pdf_pages.py", str(path),
+                               "--pages", "all", "--dpi", "72", "--require-german-umlauts", "--pymupdf"]
+                        if name != book.PDF:
+                            cmd.append("--allow-even-blank-pages")
+                        steps.append(_run_step(f"pdf_visual_text_check_{path.stem}", cmd, timeout_s=600,
+                                               preserve_env_blocker=True))
+                        hashes[name] = expected
+                    guard.require(book.output_hashes(stage) == expected_hashes,
+                                  "finished distribution changed during page audit")
+                    guard.require(book.sha256(stage / book.RECORD) == record["manifest_sha256"],
+                                  "publication manifest changed during page audit")
+                    guard.require(guard.repository_head(ROOT) == head and not guard.git(
+                        ROOT, "status", "--porcelain", "--untracked-files=all"), "source changed during build")
+                    handoff = {"outputs_sha256": expected_hashes, "manifest_sha256": record["manifest_sha256"]}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        steps.append(_run_step("publication_handoff", None, missing_reason=str(exc), missing_code=EXIT_FAIL))
     code = _aggregate_code(steps)
-    return {
-        "gate": "publication",
-        "exit_code": code,
-        "status": STATUS_FOR_CODE[code],
-        "steps": steps,
-    }
+    return {"gate": "publication", "exit_code": code, "status": STATUS_FOR_CODE[code],
+            "pdf_sha256": hashes, "steps": steps, **handoff}
 
 
 def run_extended_research_gate(
@@ -987,6 +892,8 @@ def execute_gate(
     gate: str,
     *,
     out_dir: Path = GATES_DIR,
+    publication_stage: Path | None = None,
+    expected_edition: str = "v12.0",
     strict_idas: bool = False,
     full_pdf: bool = False,
     run_extended: bool = False,
@@ -1014,7 +921,7 @@ def execute_gate(
         for gname in ALL_GATES:
             code, rep = execute_gate(
                 gname,
-                out_dir=out_dir,
+                out_dir=out_dir, publication_stage=publication_stage, expected_edition=expected_edition,
                 strict_idas=strict_idas,
                 full_pdf=full_pdf,
                 run_extended=run_extended,
@@ -1060,7 +967,8 @@ def execute_gate(
     elif gate == "scientific":
         raw = run_scientific_gate(toolchain)
     elif gate == "publication":
-        raw = run_publication_gate(toolchain, full_pdf=full_pdf)
+        raw = run_publication_gate(toolchain, full_pdf=full_pdf, publication_stage=publication_stage,
+                                   expected_edition=expected_edition)
     elif gate == "extended_research":
         raw = run_extended_research_gate(
             toolchain, hardware, run_extended=run_extended
@@ -1102,11 +1010,13 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Run bounded extended_research tasks instead of skipping",
     )
+    parser.add_argument("--publication-stage", type=Path, help="empty detached directory to retain the built edition")
+    parser.add_argument("--expected-edition", default="v12.0", help="required edition for the publication gate")
     args = parser.parse_args(argv)
 
     code, report = execute_gate(
         args.gate,
-        out_dir=args.output_dir.resolve(),
+        out_dir=args.output_dir.resolve(), publication_stage=args.publication_stage, expected_edition=args.expected_edition,
         strict_idas=args.strict_idas,
         full_pdf=args.full_pdf,
         run_extended=args.run_extended,

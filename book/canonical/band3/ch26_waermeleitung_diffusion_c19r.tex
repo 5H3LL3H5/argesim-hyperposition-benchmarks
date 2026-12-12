@@ -106,8 +106,8 @@ Eine Punktquelle $\dot{m}\,\delta(x)\delta(y)$ speist in einer Finite-Volumen-Ze
 ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeinerung etwa von $4\,\text{m}^3$ auf $1\,\text{m}^3$ geviertelt, vervierfacht sich die lokale Zellquellst\"arke! Daraus folgen drei empirische Schl\"usselph\"anomene von C19R:
 \begin{enumerate}
   \item \textbf{Feste Zellmitten (\emph{fixed centers}) vs.~feste Zellkanten (\emph{fixed faces})}: Liegt der Quell- und Sensorpunkt fest in Zellzentren ($17\times 9 \to 33\times 17 \to 65\times 33$), konvergiert der Sensorwert monoton auf $45\,440{,}70\,\text{mg/m}^3$ ($0{,}931\,\%$ Restabweichung; auf erweitertem Gebiet bis $0{,}125\,\text{m}$ sogar $45\,085{,}52\,\text{mg/m}^3$ bzw.~$0{,}142\,\%$). Bei festen Zellkanten ($17\times 9 \to 34\times 18 \to 68\times 36$) liegt der Punkt bei gerader Zellzahl auf Kanten, was eine bilineare Interpolation erzwingt und zu Oszillationen ($48\,677{,}18 \to 41\,471{,}80 \to 44\,134{,}39\,\text{mg/m}^3$, $1{,}97\,\%$ Abstand) f\"uhrt.
-  \item \textbf{Verbreiterte Quelle.} Bei $\dx=0{,}25\unit{m}$ ergeben die bilineare und die verbreiterte Quelle am Sensor $44\,134{,}39$ und $42\,943{,}91\unit{mg/m^3}$. Subtrahiert man den ersten Wert vom zweiten, erh\"alt man $-1\,190{,}48\unit{mg/m^3}$. Beide Felder haben das Minimum null. Das Minuszeichen beschreibt die \"Anderung der Sensoranzeige.
-  \item \textbf{Welche Gr\"o{\ss}e misst ein Sensor?} Das Integral des Green-Kerns \"uber die Sensorzelle ergibt als Zellmittel $44\,104{,}47\unit{mg/m^3}$. F\"ur einen idealen Punktsensor setzt man dessen Koordinaten in die Punktl\"osung ein. Ein anderes Modell beschreibt den Druck unmittelbar an einem station\"aren radial durchstr\"omten Brunnen. Dort verbindet die logarithmische Peaceman-Relation den Blockdruck mit dem Brunnendruck \cite{peaceman1978well}:
+  \item \textbf{Verbreiterte Quelle.} Bei $\dx=0{,}25\unit{m}$ ergeben die bilineare und die in beiden Achsen verbreiterte Quelle am Sensor $44\,134{,}39$ und $42\,943{,}91\unit{mg/m^3}$. Subtrahiert man den ersten Wert vom zweiten, erh\"alt man $-1\,190{,}48\unit{mg/m^3}$. Das Minuszeichen beschreibt die \"Anderung der Sensoranzeige. Das bei null initialisierte laufende Minimum \"uber die Runge--Kutta-Stufen und Zeitschritte bleibt in beiden L\"aufen null.
+  \item \textbf{Welche Gr\"o{\ss}e misst ein Sensor?} Ein idealer Punktsensor wertet die Green-L\"osung an seiner Koordinate aus. Auf dem $68\times36$-\emph{Fixed-Faces}-Gitter liegt der Sensor zwischen vier Zellzentren. F\"ur die Green-Referenz des diskreten Sensors werden die Mittel \"uber dieselben vier Zellen bilinear interpoliert. Ein anderes Modell beschreibt den Druck unmittelbar an einem station\"aren radial durchstr\"omten Brunnen. Dort verbindet die logarithmische Peaceman-Relation den Blockdruck mit dem Brunnendruck \cite{peaceman1978well}:
   {\setlength{\abovedisplayskip}{5pt plus 1pt}\setlength{\belowdisplayskip}{5pt plus 1pt}
   \begin{equation}
     p_{\text{Brunnen}} - p_{\text{Block}} = \frac{\mu Q}{2\pi k b} \ln\!\left(\frac{r_e}{r_w}\right), \qquad
@@ -132,11 +132,11 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \section[Geometrische Intuition: Fahne, P\'eclet und Verankerung]{Geometrische Intuition: Schadstofffahne, P\'eclet-Zahl und Gitterverankerung}
 \label{sec:III_4_intuition}
 
-\abbref{fig:III_04} veranschaulicht das Zusammenspiel von Advektion, transversaler Dispersion und r\"aumlicher Aufl\"osung am Querschnitt $x = 50\,\text{m}$. Mit zunehmender Zeit ($t = 50, 100, 150\,\text{d}$) wandert das Konzentrationsmaximum stromabw\"arts vorbei, w\"ahrend sich die glockenf\"ormige Querverteilung als altersgewichtetes Profil der Dauerquelle symmetrisch um $y = 0$ verbreitert (ein einzelnes Paket des Alters $a$ besitzt $\sigma_y(a) = \sqrt{2 D_y a}$, die Dauerquelle insgesamt $\sigma_y(t) = \sqrt{D_y t}$). In der rechten Konvergenzkurve (\texttt{c19\_task\_a} mit festen Vorgabegittern $10\times 6$, $19\times 11$ und $36\times 21$ f\"ur $\dx = 8, 4, 2\,\text{m}$) f\"allt der relative $L_2$- und Scheitelfehler von $\dx = 8\,\text{m}$ auf $\dx = 4\,\text{m}$ ab, steigt bei $\dx = 2\,\text{m}$ ($36\times 21$) jedoch leicht an --- infolge der inkonsistenten Quell- und Randanordnung dieser drei Vorgabegitter mit festem Offset $x_0 = -10\,\text{m}$ (die Quellzelle springt von $(-2,+4)\,\text{m}$ \"uber $(+2,0)\,\text{m}$ auf $(0,0)\,\text{m}$, w\"ahrend sich die Quellzellfl\"ache $\dx\dy$ bei jeder Halbierung beider Gitterweiten auf ein Viertel sinkt und der Abstromrand von $62\,\text{m}$ auf $60\,\text{m}$ r\"uckt; allgemein verschiebt erst eine gerade Zellzahl $N_x$ bei symmetrischer Gebietswahl den Mittelpunkt auf eine Zellkante). Erst eine konsequente \emph{Fixed-Center}-Folge ungerader Gitter zeigt glatten monotonen Abfall.
+\abbref{fig:III_04} veranschaulicht das Zusammenspiel von Advektion, transversaler Dispersion und r\"aumlicher Aufl\"osung am Querschnitt $x = 50\,\text{m}$. Bei konstanter Dauerquelle w\"achst die Konzentration am festen Sensor mit $t$, weil der Integrand in \glref{eq:III_4_green} positiv ist. Die symmetrische Querverteilung mischt Beitr\"age verschiedenen Alters $a$, jeweils mit $\sigma_y(a) = \sqrt{2 D_y a}$. In der rechten Konvergenzkurve (\texttt{c19\_task\_a} mit festen Vorgabegittern $10\times 6$, $19\times 11$ und $36\times 21$ f\"ur $\dx = 8, 4, 2\,\text{m}$) f\"allt der relative $L_2$- und Scheitelfehler von $\dx = 8\,\text{m}$ auf $\dx = 4\,\text{m}$ ab, steigt bei $\dx = 2\,\text{m}$ ($36\times 21$) jedoch leicht an --- infolge der inkonsistenten Quell- und Randanordnung dieser drei Vorgabegitter mit festem Offset $x_0 = -10\,\text{m}$ (die Quellzelle springt von $(-2,+4)\,\text{m}$ \"uber $(+2,0)\,\text{m}$ auf $(0,0)\,\text{m}$, w\"ahrend die Quellzellfl\"ache $\dx\dy$ bei jeder Halbierung beider Gitterweiten auf ein Viertel sinkt und der Abstromrand von $62\,\text{m}$ auf $60\,\text{m}$ r\"uckt; allgemein verschiebt erst eine gerade Zellzahl $N_x$ bei symmetrischer Gebietswahl den Mittelpunkt auf eine Zellkante). Erst eine konsequente \emph{Fixed-Center}-Folge ungerader Gitter zeigt glatten monotonen Abfall.
 
 \bookfigure[0.96]{../../figures/band3/fig_III_04_c19r_grid_peaceman_v11.pdf}{C19R auf zwei Gitterlagen. Quellmasse, Zellfl\"ache und das Messfunktional bestimmen den Konzentrationsvergleich. Rechts unten zeigt das Paketalter, wie sich Dauerquelle und Einzelpuls unterscheiden. Links unten ist ein eigenes Druckmodell dargestellt. Der logarithmische Peaceman-Ausdruck verkn\"upft Zell- und Bohrlochdruck.}{fig:III_04_peaceman_v11}
 
-\bookfigure[1.0]{../../figures/band3/fig_III_04_c19r_groundwater.pdf}{ARGESIM C19R Grundwassertransport: Querprofile bei $x = 50\,\text{m}$ f\"ur $t = 50,\, 100,\, 150\,\text{d}$ (links, analytisch vs.~MoL $\dx = 4\,\text{m}$) sowie Gitterkonvergenz $\dx = 8,\, 4,\, 2\,\text{m}$ (rechts, relativer $L_2$- und Scheitelfehler).}{fig:III_04}
+\bookfigure[1.0]{../../figures/band3/fig_III_04_c19r_groundwater.pdf}{ARGESIM C19R Grundwassertransport: Querprofile bei $x = 50\,\text{m}$ f\"ur $t = 50,\, 100,\, 150\,\text{d}$ (links, erfc-N\"aherung und MoL bei $\dx=4\,\text{m}$). Rechts: relativer $L_2$- und Scheitelfehler f\"ur $\dx=8,4,2\,\text{m}$ gegen die Green-Quadratur bei $t=150\,\text{d}$.}{fig:III_04}
 
 % ----------------------------------------------------------------------------
 \section{Handrechnungen und Rechenbeispiele}
@@ -274,9 +274,9 @@ Die 1D/2D-TVD-Referenzl\"aufe von~C19R, die exakte Green-Quadratur sowie die Sen
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_4_experimente}
 
-Die in \abbref{fig:III_04} gezeigte Task-A-Validierung auf dem Str\"omungsquerschnitt bei $x = 50\,\text{m}$ belegt in Panel~A die enge \"Ubereinstimmung von MoL ($\dx = 4\,\text{m}$) und analytischem Green-Kern f\"ur $t = 50, 100, 150\,\text{d}$; Panel~B demonstriert zugleich die Empfindlichkeit gegen\"uber gerader Zellzahlverankerung bei $\dx = 2\,\text{m}$, w\"ahrend \tabref{tab:III_4_grid_convergence} die saubere monotone Verfeinerung unter \emph{fixed centers} bis $65\times 33$ dokumentiert.
+Die Task-A-Validierung am Querschnitt $x = 50\,\text{m}$ in \abbref{fig:III_04} verwendet in Panel~A die erfc-N\"aherung (\texttt{c19\_analytical\_transient}) f\"ur $t=50,100,150\,\text{d}$. Panel~B verwendet f\"ur die Fehler bei $t=150\,\text{d}$ die Green-Quadratur der homogenen Ebene (\texttt{c19\_homogeneous\_transient}). Beide Referenzaufrufe stehen in \path{book/figures/band3/generate_band3_figures.py} (\texttt{fig\_04\_c19r\_groundwater}).
 
-F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t = 10\,\text{d}$ (analytische Punktreferenz $45\,021{,}6231\,\text{mg/m}^3$, Green-Zellmittel $44\,104{,}47\,\text{mg/m}^3$) fasst \tabref{tab:III_4_grid_convergence} die systematische Verfeinerung unter \emph{fixed centers} und \emph{fixed faces} zusammen.
+F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t = 10\,\text{d}$ fasst \tabref{tab:III_4_grid_convergence} die Verfeinerung unter \emph{fixed centers} und \emph{fixed faces} zusammen. Die Zeile zur Green-Zellreferenz geh\"ort zum $68\times36$-Sensor. Seine beiden Referenzwerte und die numerische Beobachtung stehen in \path{labs/revisionspruefung/results/messung/c19_quellprojektion.json} (Zeile mit \texttt{h\_m=0.25} und \texttt{source=bilinear}).
 
 \begin{table}[hbp]
   \centering
@@ -296,7 +296,7 @@ F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t =
     Fixed Faces & $34 \times 18$ & $41\,471{,}80$ & $7{,}88\,\%$ & Bilineare Kantenl\"ucke \\
     Fixed Faces & $68 \times 36$ & $44\,134{,}39$ & $1{,}97\,\%$ & Noch $> 1\,\%$-Grenze \\
     \midrule
-    Green-Zellmittel & Sensorzelle & $44\,104{,}47$ & $2{,}04\,\%$ & Erkl\"art Subgrid-Anteil \\
+    Green-Zellreferenz & $68 \times 36$ & $44\,104{,}47$ & $2{,}04\,\%$ & Vier Zellmittel, bilinear \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -315,7 +315,7 @@ F\"ur die Nahfeld-Punktquelle am Sensor $(5\,\text{m},\, 0\,\text{m})$ nach $t =
 \end{fehlerquelle}
 
 \begin{merksatz}[Checkliste f\"ur konservative Transport- und Diffusionsl\"oser]
-Pr\"ufen Sie erstens im geschlossenen System ohne Zerfall und Netto-Randfluss ($\lambda = 0$) die globale Massenbilanz $\eta b \sum c_{i,j} \dx \dy = \dot{m} t$ zu mehreren Zeiten (sonst sind Anfangsmasse, Netto-Randfluss und Abbau zu bilanzieren); kontrollieren Sie zweitens $\Pe_h$ sowie die Positivit\"atsschranke \glref{eq:III_4_positivity}; nutzen Sie drittens TVD-Flussbegrenzer mit \emph{fixed-center}-Ausrichtung; trennen Sie viertens konsequent zwischen Subgrid-Zellmittelungsdifferenz ($44\,104{,}47$ vs.~$45\,021{,}62\,\text{mg/m}^3$) und Zeitintegrationsfehler.
+Pr\"ufen Sie erstens im geschlossenen System ohne Zerfall und Netto-Randfluss ($\lambda = 0$) die globale Massenbilanz $\eta b \sum c_{i,j} \dx \dy = \dot{m} t$ zu mehreren Zeiten (sonst sind Anfangsmasse, Netto-Randfluss und Abbau zu bilanzieren); kontrollieren Sie zweitens $\Pe_h$ sowie die Positivit\"atsschranke \glref{eq:III_4_positivity}; nutzen Sie drittens TVD-Flussbegrenzer mit \emph{fixed-center}-Ausrichtung; trennen Sie viertens die Differenz zwischen Green-Zellreferenz und Green-Punktwert von der numerischen Abweichung gegen die gittergleiche Zellreferenz. F\"ur den reinen Zeitfehler ist eine Zeitverfeinerung auf festem Gitter erforderlich.
 \end{merksatz}
 
 % ----------------------------------------------------------------------------
@@ -329,7 +329,7 @@ Der Grundwasserbenchmark~C19R vereint nahezu alle Konfliktfelder der numerischen
 \begin{enumerate}\setlength{\itemsep}{3pt plus 1pt}\setlength{\parskip}{0pt}
   \item Warum f\"uhrt zentrale Advektionsdifferenzierung oberhalb von $\Pe_h = 2$ zum Verlust des diskreten Maximumprinzips?
   \item Weshalb darf das klassische \texttt{rk4}-Verfahren bei steilen Fronten mit TVD-Limiter nicht ohne Weiteres als positivit\"atserhaltend gelten?
-  \item Wie zerlegt man $c_{\mathrm{MoL}} - c_{\mathrm{Punkt}}$ zwischen $45\,440{,}70$ ($65 \times 33$-MoL) und $45\,021{,}62\,\text{mg/m}^3$ (Green-Punkt) in den vorzeichenbehafteten Zellmittelungsanteil ($c_{\mathrm{Zell}} = 44\,104{,}47\,\text{mg/m}^3$) und die verbleibende r\"aumlich-zeitliche Diskretisierungsabweichung? Warum trennt diese Rechnung Raum- und Zeitfehler nicht?
+  \item Wie zerlegt man die Abweichung des $68\times36$-Sensors vom Green-Punktwert in die Differenz der Beobachtungsgr\"o{\ss}en und die numerische Abweichung gegen die gittergleiche Green-Zellreferenz? Warum trennt diese Rechnung Raum- und Zeitfehler nicht?
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.4]
@@ -353,14 +353,14 @@ Eine Punktquelle injiziert $\dot{m} = 172\,800\,\text{mg/d}$ in einen Aquifer mi
 
 \begin{aufgabe}[Transfer]{Peaceman-Radius und Subgrid-Analyse}
 \label{ex:III_4_4}
-Vergleichen Sie den exakten Punktwert $45\,021{,}62\,\text{mg/m}^3$ am Sensor $(5,0)$ mit dem auf dem $65 \times 33$-Gitter berechneten Wert $45\,440{,}70\,\text{mg/m}^3$ und dem Green-Zellmittelwert $44\,104{,}47\,\text{mg/m}^3$. Berechnen Sie beide relativen Abweichungen und beurteilen Sie anhand der gew\"ahlten Beobachtungsgr\"o{\ss}e, warum sich Punkt- und Zellwerte unterscheiden. \loesungsverweis{sol:III_4_4}
+Vergleichen Sie den Green-Punktwert $45\,021{,}623\,\text{mg/m}^3$ am Sensor $(5,0)$ mit der numerischen Beobachtung $44\,134{,}387\,\text{mg/m}^3$ auf dem $68\times36$-\emph{Fixed-Faces}-Gitter und ihrer Green-Zellreferenz $44\,104{,}473\,\text{mg/m}^3$. Berechnen Sie beide relativen Abweichungen vom Punktwert. Welche Beobachtungsgr\"o{\ss}e liegt der Green-Zellreferenz zugrunde? \loesungsverweis{sol:III_4_4}
 \end{aufgabe}
 
 \begin{aufgabe}[Vertiefung]{Quellstencil-Gl\"attung und Subgrid-Fehlertrennung am Green-Kern}
 \label{ex:III_4_5}
 \begin{enumerate}[itemsep=1pt,topsep=1pt]
-  \item Zerlegen Sie am Sensor $(5,0)$ f\"ur das $65 \times 33$-\emph{Fixed-Center}-Gitter den gesamten Punktfehler $\Delta_{\text{ges}} = c_{\text{MoL}} - c_{\text{Punkt}} = (45\,440{,}70 - 45\,021{,}62)\,\text{mg/m}^3$ in den r\"aumlich-zeitlichen Diskretisierungsfehler gegen\"uber dem Green-Zellmittel ($c_{\text{Zell}} = 44\,104{,}47\,\text{mg/m}^3$) und den reinen Subgrid-Mittelungsanteil ($c_{\text{Zell}} - c_{\text{Punkt}}$).
-  \item Pr\"ufen Sie anhand des Quer-Quellstencils $(1/4, 1/2, 1/4)$ mit Massenbilanzgewichtung, dass die globale Einspeisung $\dot{m}$ exakt erhalten bleibt und erkl\"aren Sie, warum damit ein zweiter Fehlerbeitrag (starke Nahfeldkr\"ummung in $y$-Richtung) ged\"ampft wird.
+  \item Zerlegen Sie am selben $68\times36$-Sensor die Gesamtabweichung $\Delta_{\mathrm{ges}}=c_{\mathrm{MoL}}-c_{\mathrm{Punkt}}$ in die numerische Abweichung $c_{\mathrm{MoL}}-c_{\mathrm{Zell}}$ und den Beobachtungsanteil $c_{\mathrm{Zell}}-c_{\mathrm{Punkt}}$. Verwenden Sie die Werte aus \aufgref{ex:III_4_4}.
+  \item Der archivierte Vergleich faltet die bilinearen Quellgewichte $w_x$ und $w_y$ jeweils mit $(1/4,1/2,1/4)$ und bildet daraus das \mbox{\"au{\ss}ere} Produkt (siehe \texttt{compare\_sources} in \path{labs/revisionspruefung/experiments/transport_varianten.py}). Zeigen Sie mit der Bilanz \"uber alle Zellen, dass die Einspeisung $\dot{m}$ erhalten bleibt. Wie ist die Sensordifferenz $-1\,190{,}48\,\text{mg/m}^3$ bei $\dx=0{,}25\,\text{m}$ zu deuten, wenn das laufende Minimum in beiden L\"aufen null bleibt?
 \end{enumerate}
 \loesungsverweis{sol:III_4_5}
 \end{aufgabe}

@@ -1,4 +1,4 @@
-"""Publish or verify the canonical v11.1 3-volume textbook and offline labs."""
+"""Publish or verify the canonical v12.0 3-volume textbook and offline labs."""
 
 from __future__ import annotations
 
@@ -24,7 +24,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from book.build import build_books  # noqa: E402
-from labs._shared import field_loader  # noqa: E402
 from scripts import build_studienbuch_kompakt as compact  # noqa: E402
 from scripts import release_archive_guard  # noqa: E402
 
@@ -56,9 +55,10 @@ ALL_PDFS = (BAND1_PDF, BAND2_PDF, BAND3_PDF, PDF)
 
 LAB = "ARGESIM_Bachelor_Rechenlabor.zip"
 OPERATOR_LAB = "ARGESIM_Operatoren_Vergleichsstudie.zip"
+DISTRIBUTION_OUTPUTS = (*ALL_PDFS, LAB, OPERATOR_LAB)
 LABORQUELLEN_ZIP = PACKAGES / "Laborquellen.zip"
 RECORD = "ARGESIM_Buchstand.json"
-REVISION = "v11.1"
+REVISION = "v12.0"
 DATE = (2026, 12, 4, 0, 0, 0)
 M14_BUILD = "M14_BUILD.json"
 FIELD_INDEX = PACKAGES / "Feldpakete.json"
@@ -73,6 +73,8 @@ CORE_LABS = (
     "revisionspruefung",
 )
 RUNTIME_PACKAGES = ("argesim_benchmarks", "nsa_devs")
+C18_TRACES = "argesim_benchmarks/data/c18_figure_traces.csv"
+C18_NOTICE = "docs/C18_FIGURE_RECONSTRUCTION.md"
 RUNTIME_SUFFIXES = {".py", ".cpp", ".hpp", ".h", ".csv", ".json"}
 
 Entries = dict[str, tuple[bytes | Path, int]]
@@ -161,6 +163,7 @@ def canonical_source_files() -> list[Path]:
                         if part_path.is_file():
                             files.append(part_path)
     for extra in (
+        ROOT / C18_NOTICE,
         DOCS / "evidence" / "cp2-operators.json",
         EDITION / "kapitel" / "16.md",
         EDITION / MANUSCRIPT,
@@ -240,6 +243,8 @@ def _source_files(directory: Path, snapshot: _PackageSnapshot | None = None) -> 
 
 
 def verify_measurements() -> None:
+    from labs._shared import field_loader
+
     compact.verify_measurements()
     evidence = json.loads((DOCS / "evidence" / "cp2-operators.json").read_text(encoding="utf-8"))
     for name in ("rope", "cavity"):
@@ -339,31 +344,45 @@ def verify_legacy_lab() -> None:
                 )
 
 
+def output_hashes(out: Path) -> dict[str, str]:
+    return {name: sha256(out / name) for name in DISTRIBUTION_OUTPUTS}
+
+
 def distribution_record(out: Path) -> dict[str, object]:
     digest = hashlib.sha256()
     for path in canonical_source_files():
         digest.update(path.relative_to(ROOT).as_posix().encode("utf-8") + b"\0")
         digest.update(bytes.fromhex(sha256(path)))
-    outputs = (*ALL_PDFS, LAB, OPERATOR_LAB)
     return {
         "edition": REVISION,
         "sources_sha256": digest.hexdigest(),
-        "outputs_sha256": {name: sha256(out / name) for name in outputs},
+        "outputs_sha256": output_hashes(out),
     }
+
+
+def read_edition_manifest(out: Path, edition: str) -> dict:
+    record = release_archive_guard.decode((out / RECORD).read_bytes())
+    if record.get("edition") != edition:
+        raise ValueError(
+            f"Publication manifest edition {record.get('edition')!r} differs from "
+            f"requested edition {edition!r}. Matching release artifacts are required."
+        )
+    return record
 
 
 def check(out: Path, *, expected_edition: str | None = None) -> None:
     _assert_release_policy(expected_edition)
+    edition = expected_edition if expected_edition is not None else REVISION
+    record = read_edition_manifest(out, edition)
     verify_measurements()
     if out.resolve() == DOCS.resolve():
         verify_legacy_lab()
-    record = json.loads((out / RECORD).read_text(encoding="utf-8"))
     if record != distribution_record(out):
         raise ValueError(
             "Textbook sources, PDFs or labs changed. Rebuild and commit the edition together."
         )
     release_archive_guard.verify_archive(
-        ROOT, out / LAB, expected_commit=_release_head(), edition=expected_edition or REVISION,
+        ROOT, out / LAB, expected_commit=_release_head(), edition=edition,
         manifest=out / RECORD, allow_ancestor=True,
     )
 
@@ -473,7 +492,11 @@ def _collect_solver_copies(
     for pkg_name in RUNTIME_PACKAGES:
         for path in _source_files(ROOT / pkg_name, snapshot):
             rel = path.relative_to(ROOT)
-            if include_package:
+            is_c18_trace = rel.as_posix() == C18_TRACES
+            if is_c18_trace:
+                _add_unique(entries, C18_NOTICE, ROOT / C18_NOTICE)
+            # The notice links back to the canonical CSV even in Laborquellen.
+            if include_package or is_c18_trace:
                 _add_unique(entries, rel.as_posix(), path)
             if path.suffix not in RUNTIME_SUFFIXES or rel.parts[:2] == (
                 "argesim_benchmarks", "experiments"
@@ -721,7 +744,7 @@ def _release_head() -> str:
     return release_archive_guard.repository_head(ROOT)
 
 
-def _assert_release_policy(expected_edition: str | None) -> None:
+def _assert_release_policy(expected_edition: str | None) -> str:
     head = _release_head()
     approved = REVISION if expected_edition is None else expected_edition
     if not approved or approved != REVISION:
@@ -731,6 +754,7 @@ def _assert_release_policy(expected_edition: str | None) -> None:
     )
     if source_edition != approved:
         raise ValueError("Producer edition differs from immutable Git source edition.")
+    return head
 
 
 def operator_lab(path: Path) -> None:
@@ -1016,45 +1040,18 @@ def resolve_volumes(volume_arg: str) -> list[str]:
 
 
 def package_existing(out: Path) -> None:
-    """Attach embedded payloads to compiled Gesamtausgabe PDF, build ZIPs, and lock Buchstand."""
+    """Reject unbound PDFs before writing any package outputs."""
     _assert_release_policy(None)
-    verify_measurements()
-    out.mkdir(parents=True, exist_ok=True)
-    for pdf_name in ALL_PDFS:
-        if not (out / pdf_name).is_file():
-            raise FileNotFoundError(f"Missing compiled canonical PDF: {out / pdf_name}")
-
-    attachments = expected_attachments()
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        stage = Path(tmp)
-        published_pdf = stage / PDF
-        publish_pdf(out / PDF, published_pdf, attachments)
-        _publish_replace(published_pdf, out / PDF)
-
-        for vol, pdf_name in VOLUME_PDF_NAMES.items():
-            verify_published_pdf(
-                out / pdf_name,
-                attachments if vol == "gesamtausgabe" else None,
-                volume=vol,
-            )
-
-        if out.resolve() == DOCS.resolve():
-            assemble_laborquellen(LABORQUELLEN_ZIP)
-        core_lab(stage / LAB)
-        operator_lab(stage / OPERATOR_LAB)
-        _publish_replace(stage / LAB, out / LAB)
-        _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
-        (stage / RECORD).write_text(
-            json.dumps(distribution_record(out), indent=2) + "\n", encoding="utf-8"
-        )
-        _publish_replace(stage / RECORD, out / RECORD)
-
-    check(out)
+    raise ValueError("Existing PDFs have no verified same-source render receipt. "
+                     "Use --volume all --output-dir with an empty staging directory.")
 
 
-def build(out: Path, *, volume: str = "all") -> None:
+def build(out: Path, *, volume: str = "all") -> dict | None:
     if volume == "all":
-        _assert_release_policy(None)
+        source_commit = _assert_release_policy(None)
+        release_archive_guard.require(not release_archive_guard.git(ROOT, "status", "--porcelain",
+                                                                   "--untracked-files=all"),
+                                      "all-volume build requires a clean source checkout")
     verify_measurements()
     out.mkdir(parents=True, exist_ok=True)
     volumes = resolve_volumes(volume)
@@ -1077,6 +1074,7 @@ def build(out: Path, *, volume: str = "all") -> None:
             publish_pdf(raw_pdf, published_pdf, attachments)
             _publish_replace(published_pdf, raw_pdf)
 
+        deliver = []
         for vol in volumes:
             pdf_name = VOLUME_PDF_NAMES[vol]
             verify_published_pdf(
@@ -1084,22 +1082,32 @@ def build(out: Path, *, volume: str = "all") -> None:
                 expected_attachments() if vol == "gesamtausgabe" else None,
                 volume=vol,
             )
-            _publish_replace(stage / pdf_name, out / pdf_name)
+            deliver.append(pdf_name)
 
         if volume == "all":
             if out.resolve() == DOCS.resolve():
                 assemble_laborquellen(LABORQUELLEN_ZIP)
             core_lab(stage / LAB)
             operator_lab(stage / OPERATOR_LAB)
-            _publish_replace(stage / LAB, out / LAB)
-            _publish_replace(stage / OPERATOR_LAB, out / OPERATOR_LAB)
-            (stage / RECORD).write_text(
-                json.dumps(distribution_record(out), indent=2) + "\n", encoding="utf-8"
-            )
-            _publish_replace(stage / RECORD, out / RECORD)
+            record = distribution_record(stage)
+            manifest = (json.dumps(record, indent=2) + "\n").encode("utf-8")
+            (stage / RECORD).write_bytes(manifest)
+            deliver.extend((LAB, OPERATOR_LAB, RECORD))
+        for name in deliver:
+            _publish_replace(stage / name, out / name)
 
     if volume == "all":
         check(out)
+        if not out.resolve().is_relative_to(ROOT):
+            release_archive_guard.require(_release_head() == source_commit and not release_archive_guard.git(
+                ROOT, "status", "--porcelain", "--untracked-files=all"), "source changed during build")
+            return {
+                "source_commit": source_commit,
+                "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+                "outputs_sha256": record["outputs_sha256"],
+                "pdf_sha256": {name: record["outputs_sha256"][name] for name in ALL_PDFS},
+            }
+    return None
 
 
 def verify_pdf_command(out: Path, *, volume: str = "all") -> None:
@@ -1117,6 +1125,13 @@ def verify_pdf_command(out: Path, *, volume: str = "all") -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-manifest-edition", action="store_true",
+                      help="compare only the publication manifest edition with --expected-edition")
+    mode.add_argument(
+        "--check-source-edition",
+        action="store_true",
+        help="compare the requested candidate edition with the producer and its Git source",
+    )
     mode.add_argument(
         "--check",
         action="store_true",
@@ -1147,7 +1162,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument(
         "--package-only",
         action="store_true",
-        help="embed PDF attachments, assemble ZIPs, and lock Buchstand using existing PDFs",
+        help="unsupported for unbound PDFs; use --volume all for a fresh build",
     )
     parser.add_argument(
         "--volume",
@@ -1162,10 +1177,21 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.core_all and args.core_lab is None:
         parser.error("--core-all requires --core-lab")
+    if args.check_source_edition and not args.expected_edition:
+        parser.error("--check-source-edition requires --expected-edition")
+    if args.check_manifest_edition and not args.expected_edition:
+        parser.error("--check-manifest-edition requires --expected-edition")
     try:
         out = args.output_dir.resolve()
+        if args.check_manifest_edition:
+            read_edition_manifest(out, args.expected_edition)
+            print(f"Publication manifest edition verified: {args.expected_edition}")
+            return 0
         if args.expected_edition is not None:
             _assert_release_policy(args.expected_edition)
+        if args.check_source_edition:
+            print(f"Candidate source edition verified: {args.expected_edition}")
+            return 0
         if args.full_lab:
             verify_measurements()
             full_lab(args.full_lab)
@@ -1179,7 +1205,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.check:
             check(out, expected_edition=args.expected_edition)
         else:
-            build(out, volume=args.volume)
+            receipt = build(out, volume=args.volume)
+            if receipt is not None:
+                print(json.dumps(receipt, sort_keys=True))
     except (
         OSError,
         ValueError,

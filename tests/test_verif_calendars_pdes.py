@@ -81,6 +81,20 @@ def _build_all_kernels_cached() -> dict[str, Path]:
 
 
 class CalendarPropertyVerificationTests(unittest.TestCase):
+    def test_hierarchical_earlier_event_within_epoch_keeps_outer_heap(self) -> None:
+        calendar = HierarchicalCalendar(epoch_width=10)
+        for time in (5, 7):
+            calendar.push(HyperTime.at(time), f"event_{time}", lambda: None)
+        self.assertEqual(calendar._epoch_heap, [0])
+        self.assertEqual(calendar.peek().time, HyperTime.at(5))
+
+        calendar.push(HyperTime.at(3), "event_3", lambda: None)
+        self.assertEqual(calendar._epoch_heap, [0])
+        self.assertEqual(calendar.peek().time, HyperTime.at(3))
+        self.assertEqual([calendar.pop().time for _ in range(3)],
+                         [HyperTime.at(time) for time in (3, 5, 7)])
+        self.assertIsNone(calendar.pop())
+
     def test_sorted_calendar_classes_covers_all_seven_calendars(self) -> None:
         expected = {
             BinaryHeapCalendar,

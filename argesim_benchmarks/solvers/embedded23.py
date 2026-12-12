@@ -83,11 +83,12 @@ def _implicit_stage(problem, time, base, guess, weight, matrix, atol, rtol, limi
         rate = problem.evaluate(time, updated)
         norm = _rms_error(correction, guess, updated, atol, rtol, "esdirk32")
         if norm <= 0.01:
-            # Check the nonlinear equation again at the corrected point.
+            # A stale stage matrix can make the simplified correction small
+            # even if the corrected point still has a large equation residual.
             defect = [b - x + weight * f for b, x, f in zip(base, updated, rate)]
             if (
-                _rms_error(matrix.solve(defect), guess, updated, atol, rtol, "esdirk32")
-                <= 0.01
+                _rms_error(defect, guess, updated, atol, rtol, "esdirk32") <= 0.01
+                and _rms_error(matrix.solve(defect), guess, updated, atol, rtol, "esdirk32") <= 0.01
             ):
                 return updated, rate
         guess = updated

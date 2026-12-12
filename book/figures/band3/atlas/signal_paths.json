@@ -1,0 +1,345 @@
+{
+  "source_locators": {
+    "tfno": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "TuckerSpectralConv2d._reconstruct_weight and .forward: contract the Tucker core and four factors into the spectral weights, then mix field modes with those reconstructed weights. The schematic groups the same contractions by factor."
+    },
+    "sfno": {
+      "paper": "https://proceedings.mlr.press/v202/bonev23a/bonev23a.pdf",
+      "locator": "Bonev et al., ICML 2023, Sec. 3.4, Eq. (8); Sec. 4.1, Eq. (11); App. B.1, Eqs. (24)-(27): spherical projection, learned mode filter and latitude quadrature after the azimuthal FFT."
+    },
+    "gino": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "GINO.forward: concatenate source coordinates with point features before encoding and append the unsigned nearest-sample distance to the latent grid before FNO2d."
+    },
+    "modal": {
+      "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+      "locator": "ModalPhysicsOperator._basis and .forward: Dirichlet sine-product basis, scaled projection onto selected DST-I modes, torch.matrix_exp of each modal generator and sine synthesis."
+    },
+    "lno": {
+      "paper": "https://arxiv.org/pdf/2303.10528v1",
+      "locator": "Cao et al., arXiv:2303.10528v1, Sec. 2.2, Fig. 1(b), Eqs. (8)-(9) and (13)-(18): Laplace kernel with trainable poles and residues, transient and steady-state response, then inverse transform."
+    },
+    "wno": {
+      "paper": "https://arxiv.org/pdf/2205.02191v1",
+      "locator": "Tripura and Chakraborty, arXiv:2205.02191v1, Fig. 1(b) and Eqs. (9), (10) and (14): multilevel decomposition, learned channel mixing at the last decomposition level and inverse transform. Learned coupling between different decomposition levels is not located."
+    }
+  },
+  "fno": {
+    "paper": "https://arxiv.org/abs/2010.08895",
+    "locator": "Sec. 3, Fig. 2 and Eq. (2)",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Geliftetes Feld v"},
+      "fft": {"cell": [0, 1], "label": "FFT"},
+      "modes": {"cell": [0, 2], "label": "Modenmischung R"},
+      "ifft": {"cell": [0, 3], "label": "iFFT"},
+      "skip": {"cell": [2, 1], "label": "Punktweise Wv"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "activation": {"cell": [1, 4], "label": "Aktivierung"}
+    },
+    "edges": [
+      ["input", "fft", "vh"],
+      ["fft", "modes"],
+      ["modes", "ifft"],
+      ["ifft", "sum"],
+      ["input", "skip", "vh"],
+      ["skip", "sum", "hv"],
+      ["sum", "activation"]
+    ]
+  },
+  "uno": {
+    "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+    "locator": "UNO2d.forward: preserve h_enc, upsample the bottleneck to the encoder grid, concatenate h_up and h_enc on the channel axis, then apply up_proj and dec1.",
+    "nodes": {
+      "encoder": {"cell": [1, 0], "label": "Encodermerkmale"},
+      "down": {"cell": [0, 1], "label": "Verkleinerung"},
+      "coarse": {"cell": [0, 2], "label": "Grober Operator"},
+      "up": {"cell": [0, 3], "label": "Hochskalierung"},
+      "skip": {"cell": [2, 1], "label": "Feiner Encoder-Skip"},
+      "fusion": {"cell": [1, 3], "label": "Fusion (Concat)"},
+      "decoder": {"cell": [1, 4], "label": "Feiner Decoder"}
+    },
+    "edges": [
+      ["encoder", "down", "vh"],
+      ["down", "coarse"],
+      ["coarse", "up"],
+      ["up", "fusion"],
+      ["encoder", "skip", "vh"],
+      ["skip", "fusion", "hv"],
+      ["fusion", "decoder"]
+    ]
+  },
+  "localno": {
+    "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+    "locator": "LocalNO2d.__init__ and .forward; SpectralConv2d.forward: sum the FFT filter, 3-by-3 local convolution and 1-by-1 skip before GELU.",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Rastermerkmale"},
+      "fft": {"cell": [0, 1], "label": "FFT"},
+      "modes": {"cell": [0, 2], "label": "Modenmischung"},
+      "ifft": {"cell": [0, 3], "label": "iFFT"},
+      "local": {"cell": [1, 1], "label": "Lokalfilter 3x3"},
+      "skip": {"cell": [2, 1], "label": "Skip 1x1"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "activation": {"cell": [1, 4], "label": "GELU"}
+    },
+    "edges": [
+      ["input", "fft", "vh"],
+      ["fft", "modes"],
+      ["modes", "ifft"],
+      ["ifft", "sum"],
+      ["input", "local"],
+      ["local", "sum"],
+      ["input", "skip", "vh"],
+      ["skip", "sum", "hv"],
+      ["sum", "activation"]
+    ]
+  },
+  "codano": {
+    "paper": "https://arxiv.org/abs/2403.12553",
+    "locator": "Sec. 3.2, Fig. 2a and Eqs. (4)-(6)",
+    "nodes": {
+      "paper_fields": {"cell": [0, 0], "label": "Publ.: Feldtokens"},
+      "paper_qk": {"cell": [0, 1], "label": "Q, K als Felder"},
+      "paper_weights": {"cell": [0, 2], "label": "L2 + Softmax"},
+      "paper_mix": {"cell": [0, 3], "label": "V-Summe mit A"},
+      "paper_out": {"cell": [0, 4], "label": "Publ.: Ausgabefeld"},
+      "paper_values": {"cell": [1, 1], "label": "V als Felder"},
+      "local_fields": {"cell": [2, 0], "label": "Lokal: Feldtokens"},
+      "local_qk": {"cell": [2, 1], "label": "Q, K je Punkt"},
+      "local_weights": {"cell": [2, 2], "label": "Punktprod. + Softmax"},
+      "local_mix": {"cell": [2, 3], "label": "V-Summe mit A(x)"},
+      "local_out": {"cell": [2, 4], "label": "Lokal: Ausgabefeld"},
+      "local_values": {"cell": [3, 1], "label": "V je Punkt"}
+    },
+    "edges": [
+      ["paper_fields", "paper_qk"],
+      ["paper_qk", "paper_weights"],
+      ["paper_weights", "paper_mix"],
+      ["paper_fields", "paper_values", "vh"],
+      ["paper_values", "paper_mix", "hv"],
+      ["paper_mix", "paper_out"],
+      ["local_fields", "local_qk"],
+      ["local_qk", "local_weights"],
+      ["local_weights", "local_mix"],
+      ["local_fields", "local_values", "vh"],
+      ["local_values", "local_mix", "hv"],
+      ["local_mix", "local_out"]
+    ]
+  },
+  "uqno": {
+    "paper": "https://arxiv.org/abs/2402.01960",
+    "locator": "Secs. 3.1-3.3, Fig. 1 and Algorithm 1",
+    "nodes": {
+      "paper_input": {"cell": [1, 0], "label": "Publ.: Eingabefeld"},
+      "base": {"cell": [0, 1], "label": "Loesungsop. G"},
+      "radius": {"cell": [2, 1], "label": "Residualop. E"},
+      "paper_band": {"cell": [1, 3], "label": "Risikoband"},
+      "local_input": {"cell": [3, 0], "label": "Lokal: Eingabefeld"},
+      "trunk": {"cell": [3, 1], "label": "FNO-Rumpf"},
+      "heads": {"cell": [3, 2], "label": "Mittel und Skala"},
+      "local_band": {"cell": [3, 3], "label": "Konformes Band"}
+    },
+    "edges": [
+      ["paper_input", "base", "vh"],
+      ["paper_input", "radius", "vh"],
+      ["base", "paper_band", "hv"],
+      ["radius", "paper_band", "hv"],
+      ["local_input", "trunk"],
+      ["trunk", "heads"],
+      ["heads", "local_band"]
+    ]
+  },
+  "deeponet": {
+    "paper": "https://arxiv.org/abs/1910.03193",
+    "locator": "Fig. 1D and Eq. (2)",
+    "nodes": {
+      "sensors": {"cell": [0, 0], "label": "Eingabesensoren"},
+      "branch": {"cell": [0, 1], "label": "Branch b"},
+      "coords": {"cell": [2, 0], "label": "Abfragekoordinate"},
+      "trunk": {"cell": [2, 1], "label": "Trunk t"},
+      "dot": {"cell": [1, 3], "label": "Skalarprodukt"},
+      "output": {"cell": [1, 4], "label": "Punktwert"}
+    },
+    "edges": [
+      ["sensors", "branch"],
+      ["coords", "trunk"],
+      ["branch", "dot", "hv"],
+      ["trunk", "dot", "hv"],
+      ["dot", "output"]
+    ]
+  },
+  "hno": {
+    "paper": "https://arxiv.org/abs/2611.13989",
+    "locator": "Theorem 4, Definition 8, Eqs. (8)-(11) and Fig. 1",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Geliftetes Feld v"},
+      "toeplitz": {"cell": [0, 1], "label": "Toeplitz-Faltung"},
+      "hankel": {"cell": [1, 1], "label": "Hankel-Randterm"},
+      "skip": {"cell": [2, 1], "label": "Lokal Wv + b"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "activation": {"cell": [1, 4], "label": "Aktivierung"}
+    },
+    "edges": [
+      ["input", "toeplitz", "vh"],
+      ["input", "hankel"],
+      ["input", "skip", "vh"],
+      ["toeplitz", "sum", "hv"],
+      ["hankel", "sum"],
+      ["skip", "sum", "hv"],
+      ["sum", "activation"]
+    ]
+  },
+  "wlno": {
+    "paper": "https://arxiv.org/abs/2605.24658",
+    "locator": "Sec. 3.5, Eqs. (10)-(13) and Fig. 1",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Geliftetes Feld v"},
+      "laplace": {"cell": [0, 1], "label": "IN + Laplace"},
+      "wavelet": {"cell": [1, 1], "label": "IN + Wavelet"},
+      "skip": {"cell": [2, 1], "label": "Lokal Wloc v"},
+      "fusion": {"cell": [1, 2], "label": "Gewichtete Fusion"},
+      "sum": {"cell": [1, 3], "label": "Addition"},
+      "output": {"cell": [1, 4], "label": "Ausgabefeld"}
+    },
+    "edges": [
+      ["input", "laplace", "vh"],
+      ["input", "wavelet"],
+      ["input", "skip", "vh"],
+      ["laplace", "fusion", "hv"],
+      ["wavelet", "fusion"],
+      ["fusion", "sum"],
+      ["skip", "sum", "hv"],
+      ["sum", "output"]
+    ]
+  },
+  "pino": {
+    "paper": "https://arxiv.org/abs/2111.03794",
+    "locator": "Secs. 3.1-3.3, Fig. 1 and Eq. (8); forward evaluation and equation loss",
+    "nodes": {
+      "input": {"cell": [0, 0], "label": "PDE-Eingabefeld"},
+      "operator": {"cell": [0, 1], "label": "Gelernter Operator"},
+      "prediction": {"cell": [0, 2], "label": "Vorhersagefeld"},
+      "evaluation": {"cell": [0, 4], "label": "Abfragefeld"},
+      "derivatives": {"cell": [1, 2], "label": "Feld + Ableitungen"},
+      "residual": {"cell": [1, 3], "label": "PDE-Residuum"},
+      "loss": {"cell": [1, 4], "label": "Physikverlust"},
+      "equation": {"cell": [2, 3], "label": "PDE und Parameter"}
+    },
+    "edges": [
+      ["input", "operator"],
+      ["operator", "prediction"],
+      ["prediction", "evaluation"],
+      ["prediction", "derivatives"],
+      ["derivatives", "residual"],
+      ["equation", "residual"],
+      ["residual", "loss"]
+    ]
+  },
+  "pinn": {
+    "paper": "https://arxiv.org/abs/1711.10561",
+    "locator": "Forward-method preprint, Sec. 2, Eqs. (1)-(2) and Burgers example",
+    "nodes": {
+      "input": {"cell": [0, 0], "label": "Ort und Zeit"},
+      "network": {"cell": [0, 1], "label": "Instanznetz"},
+      "prediction": {"cell": [0, 2], "label": "Loesungsfunktion u"},
+      "evaluation": {"cell": [0, 4], "label": "Auswertung"},
+      "derivatives": {"cell": [1, 2], "label": "u + Ableitungen (AD)"},
+      "residual": {"cell": [1, 3], "label": "PDE-Residuum"},
+      "loss": {"cell": [1, 4], "label": "Physikverlust"},
+      "equation": {"cell": [2, 3], "label": "PDE-Vorgabe"}
+    },
+    "edges": [
+      ["input", "network"],
+      ["network", "prediction"],
+      ["prediction", "evaluation"],
+      ["prediction", "derivatives"],
+      ["derivatives", "residual"],
+      ["equation", "residual"],
+      ["residual", "loss"]
+    ]
+  },
+  "hybrid": {
+    "paper": "argesim_benchmarks/solvers/sciml/operators.py",
+    "locator": "HybridCorrectedSolver.forward_with_diagnostics",
+    "nodes": {
+      "input": {"cell": [1, 0], "label": "Eingabe x"},
+      "monitor": {"cell": [0, 1], "label": "OOD / Gewicht"},
+      "physics": {"cell": [1, 1], "label": "Physik P (aktiv)"},
+      "correction": {"cell": [2, 1], "label": "Korrektur sR (aktiv)"},
+      "sum": {"cell": [2, 2], "label": "Addition P + sR"},
+      "fallback": {"cell": [3, 1], "label": "Fallback bei Bedarf"},
+      "blend": {"cell": [2, 3], "label": "Auswahl / Mischung"},
+      "output": {"cell": [2, 4], "label": "Ausgabefeld"}
+    },
+    "edges": [
+      ["input", "monitor", "vh"],
+      ["input", "physics"],
+      ["input", "correction", "vh"],
+      ["input", "fallback", "vh"],
+      ["physics", "sum", "hv"],
+      ["correction", "sum"],
+      ["sum", "blend"],
+      ["monitor", "blend", "hv"],
+      ["fallback", "blend", "hv"],
+      ["blend", "output"]
+    ]
+  },
+  "fnogno": {
+    "paper": "https://neuraloperator.github.io/dev/_modules/neuralop/models/fnogno.html#FNOGNO.forward",
+    "locator": "Upstream FNOGNO.forward, latent_embedding and integrate_latent (top); argesim_benchmarks/solvers/sciml/operators.py, FNOGNO.forward (bottom).",
+    "nodes": {
+      "upper_0": {"cell": [0, 0], "label": "Regulaeres Raster"},
+      "upper_1": {"cell": [0, 1], "label": "FNO auf Raster"},
+      "upper_2": {"cell": [0, 2], "label": "Graphdecoder"},
+      "upper_3": {"cell": [0, 3], "label": "Abfragepunkte"},
+      "local_0": {"cell": [1, 0], "label": "Eingabepunkte"},
+      "local_1": {"cell": [1, 1], "label": "Punkt-Encoder"},
+      "local_2": {"cell": [1, 2], "label": "FNO im Latentraster"},
+      "local_3": {"cell": [1, 3], "label": "Graphdecoder"},
+      "local_4": {"cell": [1, 4], "label": "Abfragepunkte"}
+    },
+    "edges": [
+      ["upper_0", "upper_1"],
+      ["upper_1", "upper_2"],
+      ["upper_2", "upper_3"],
+      ["local_0", "local_1"],
+      ["local_1", "local_2"],
+      ["local_2", "local_3"],
+      ["local_3", "local_4"]
+    ]
+  },
+  "rno": {
+    "paper": "https://openreview.net/pdf?id=3d4wuHgeon#page=5",
+    "locator": "Lu et al., Secs. 3.2 and 3.4, Eq. (5) and Figs. 4-5: transformed branch with angle weighting and sinogram convolution before inverse Radon; Fig. 4 also shows the full block's skip connection.",
+    "nodes": {
+      "upper_0": {"cell": [0, 0], "label": "Eingabefeld"},
+      "upper_1": {"cell": [0, 1], "label": "Radon-Projektion"},
+      "upper_2": {"cell": [0, 2], "label": "Sinogramm"},
+      "upper_3": {"cell": [0, 3], "label": "Faltung + Winkel"},
+      "upper_4": {"cell": [0, 4], "label": "Inverse Radon-Abb."}
+    },
+    "edges": [
+      ["upper_0", "upper_1"],
+      ["upper_1", "upper_2"],
+      ["upper_2", "upper_3"],
+      ["upper_3", "upper_4"]
+    ]
+  },
+  "fmno": {
+    "paper": "https://arxiv.org/html/2601.14810v1#S3.SS4",
+    "locator": "Alvez-Canepa et al., Sec. III.4, Eqs. (34)-(39), and App. A.3.",
+    "nodes": {
+      "upper_0": {"cell": [0, 0], "label": "Feld-FFT"},
+      "upper_1": {"cell": [0, 1], "label": "Log-Polar in k"},
+      "upper_2": {"cell": [0, 2], "label": "FFT in Log-Polar"},
+      "upper_3": {"cell": [0, 3], "label": "Gewicht je FM-Mode"},
+      "upper_4": {"cell": [0, 4], "label": "FM-Decoder"}
+    },
+    "edges": [
+      ["upper_0", "upper_1"],
+      ["upper_1", "upper_2"],
+      ["upper_2", "upper_3"],
+      ["upper_3", "upper_4"]
+    ]
+  }
+}

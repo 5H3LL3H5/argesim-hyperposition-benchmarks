@@ -1,0 +1,19 @@
+\begin{figure}[htbp]
+  \centering
+  {\small
+  \begin{tabularx}{\linewidth}{@{}lXX@{}}
+    \toprule
+    \textbf{A. Struktur} & \textbf{Nichtsteif} & \textbf{Steif oder mit Zwang} \\
+    \midrule
+    Dicht gekoppelt & Explizite RK & Radau, BDF. Residual-DAE: IDAS. Mechanischer Zwang: RATTLE. \\
+    Lokal, ereignisreich & QSS, DEVS, LBM & LIQSS, steife QSS-Varianten, PDES \\
+    \midrule
+    \textbf{B. Datenlage} & \textbf{Wenige Anfragen} & \textbf{Viele Anfragen} \\
+    \midrule
+    Vertraute Verteilung & Klassische Referenz, POD & M4-Laufzeit: POD ab 334, Modal im Mittel ab 4\,180. \\
+    Grenzen oder OOD & MPC: Stellkraft und Stellrate pr\"ufen & Hybrid: optionaler R\"uckfall. Konforme UQ: Austauschbarkeit pr\"ufen. \\
+    \bottomrule
+  \end{tabularx}}
+  \caption{Methodenwahl nach Modellstruktur und Datenlage. Die M4-Schwellen beziehen sich auf die gemessene Batch-Last. Die genannten Pr\"ufungen f\"ur MPC, Hybrid und UQ sind eigenst\"andige Bedingungen.}
+  \label{fig:III_12}
+\end{figure}

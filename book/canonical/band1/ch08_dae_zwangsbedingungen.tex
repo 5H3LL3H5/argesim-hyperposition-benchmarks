@@ -110,11 +110,11 @@ Bestimmen wir den Differentiationsindex dieses Systems Schritt f\"ur Schritt:
   \item \textbf{2.~Ableitung (Beschleunigungsbindung):} Nochmaliges Differenzieren von \glref{eq:I_8_pend_vel_constraint} liefert mit $\tdot{\statevec{q}} = \statevec{v}$ und \glref{eq:I_8_pend_v}:
   \begin{equation}
     0 = \tddot{g} = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \tdot{\statevec{v}}
-      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a} - \frac{\lambda}{m}\,\statevec{q}\transpose \statevec{q}
-      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a} - \frac{\lambda}{m}\,\ell^2.
+      = \statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}
+      - \frac{\lambda}{m}\,\statevec{q}\transpose \statevec{q}.
     \label{eq:I_8_pend_acc_constraint}
   \end{equation}
-  Daraus l\"asst sich $\lambda = \frac{m}{\ell^2}\bigl(\statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}\bigr)$ eindeutig algebraisch aufl\"osen ($\partial \tddot{g}/\partial\lambda = -\ell^2/m \neq 0$). Das System \eqref{eq:I_8_pend_q}, \eqref{eq:I_8_pend_v}, \eqref{eq:I_8_pend_acc_constraint} besitzt damit Index~$1$.
+  Daraus l\"asst sich $\lambda = \frac{m}{\statevec{q}\transpose\statevec{q}}\bigl(\statevec{v}\transpose \statevec{v} + \statevec{q}\transpose \statevec{a}\bigr)$ eindeutig algebraisch aufl\"osen ($\partial \tddot{g}/\partial\lambda = -\statevec{q}\transpose\statevec{q}/m \ne 0$ f\"ur $\statevec{q}\ne\zero$). Nur auf der Bindungsfl\"ache gilt $\statevec{q}\transpose\statevec{q}=\ell^2$. Das System \eqref{eq:I_8_pend_q}, \eqref{eq:I_8_pend_v}, \eqref{eq:I_8_pend_acc_constraint} besitzt damit Index~$1$.
   \item \textbf{3.~Ableitung:} Erst eine dritte Differentiation nach $t$ liefert $\tdot{\lambda}$ explizit. Folglich hat das urspr\"ungliche kartesische Pendel~\eqref{eq:I_8_pendulum} den \textbf{Differentiationsindex~$3$}.
 \end{enumerate}
 
@@ -129,7 +129,7 @@ Automatische Indexreduktionsalgorithmen wie der Pantelides-Algorithmus werten au
 
 Warum driften unstabilisierte Verfahren eigentlich vom Kreis weg? Betrachten wir einen Punkt auf dem Einheitskreis $\statevec{q}_0 = (1, 0)\transpose\,\unit{m}$ mit korrekter tangentialer Geschwindigkeit $\statevec{v}_0 = (0, 2)\transpose\,\unit{m/s}$. H\"alt ein freier Tangentenschritt die Geschwindigkeit f\"ur $\hstep = 0{,}1\,\unit{s}$ fest, landet er bei $(1,\; 0{,}2)\transpose\,\unit{m}$ im Abstand $\sqrt{1{,}04}\,\unit{m} \approx 1{,}0198\,\unit{m}$ au{\ss}erhalb des Kreises! Die zweite Zeitableitung $\statevec{v}\transpose\statevec{v} + \statevec{q}\transpose\tdot{\statevec{v}} = 0$ verlangt genau eine nach innen gerichtete Normalbeschleunigung $\tdot{v}_x = -4\,\unit{m/s}^2$, damit sich die Tangentenrichtung mit dem Ort mitdreht.
 
-Ersetzen wir die Ortsbindung~\eqref{eq:I_8_pend_g} durch die zweifach differenzierte Index-$1$-Gleichung $\tddot{g} = 0$ (\glref{eq:I_8_pend_acc_constraint}), k\"onnen wir $\lambda$ eliminieren und mit jedem ODE-Verfahren integrieren. Allerdings besitzt die Differentialgleichung $\tddot{g} = 0$ die allgemeine L\"osung $g(t) = g(0) + \tdot{g}(0)\,t$. Kleine numerische Rundungs- oder Diskretisierungsfehler in $\tdot{g}$ oder $g$ werden \emph{nicht} ged\"ampft, sondern f\"uhren zu einem quadratisch oder linear anwachsenden \emph{Constraint Drift} (die Masse wandert vom Kreis weg).
+Ersetzen wir die Ortsbindung~\eqref{eq:I_8_pend_g} durch die zweifach differenzierte Index-$1$-Gleichung $\tddot{g} = 0$ (\glref{eq:I_8_pend_acc_constraint}), k\"onnen wir $\lambda$ eliminieren und mit jedem ODE-Verfahren integrieren. Allerdings besitzt die Differentialgleichung $\tddot{g} = 0$ die allgemeine L\"osung $g(t) = g(0) + \tdot{g}(0)\,t$. Ein Fehler in $g(0)$ bleibt als konstanter Versatz erhalten, ein Fehler in $\tdot{g}(0)$ bewirkt linearen \emph{Constraint Drift}, und bei einem konstanten Beschleunigungsfehler $\tddot{g}=\varepsilon\ne 0$ kommt der quadratische Term $\varepsilon t^2/2$ hinzu.
 
 Die klassische \emph{Baumgarte-Stabilisierung} \cite{baumgarte1972stabilization} ersetzt daher $\tddot{g} = 0$ durch einen k\"unstlich ged\"ampften Fehleroszillator mit positiven Parametern $\baumgartealpha, \baumgartebeta > 0$ (Einheit $\unit{s}^{-1}$):
 \begin{equation}
@@ -255,7 +255,7 @@ Betrachten wir im Vergleich dazu die reine radiale R\"uckprojektion eines expliz
 
 \bookfigure[0.96]{../../figures/band1/fig_I_08_dae_geometric.pdf}{Zwangsbedingungen, Constraint Drift und geometrische Integration am kartesischen Pendel ($t \in [0, 40]\,\unit{s}$, $\hstep = 0{,}02\,\unit{s}$). \textbf{A:}~Positionsfehler $\abs{\norm{\statevec{q}} - \ell}$ bei Index-1-Euler, Index-1-\texttt{RK4}, Baumgarte-\texttt{RK4} ($\baumgartealpha = \baumgartebeta = 8\,\unit{s}^{-1}$) und symplektischem \texttt{RATTLE}. \textbf{B:}~Normierter Energiedrift $(E - E_0)/(mg\ell)$: positive s\"akulare Energiedrift bei Index-1-\texttt{RK4} und leichte D\"ampfung bei Baumgarte-\texttt{RK4} gegen\"uber fehlender s\"akularer Drift bei \texttt{RATTLE}. \textbf{C:}~Konfigurationsraum $(x, y)$: Ausbruch des unprojizierten Index-1-Euler-Schritts ($t \le 7\,\unit{s}$) gegen\"uber exakter Kreisbahn von \texttt{RATTLE} \"uber $40\,\unit{s}$.}{fig:I_08}
 
-\bookfigure[0.96]{../../figures/common/fig_LB_04_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-04 (Mechanisches und Stiftpendel / ARGESIM~C07): Vom Ein-Meter-Pendel im Vorwort und der Index-3-DAE mit \texttt{RATTLE} in Band~I \"uber konsistente DAE-Initialisierung und \texttt{brentq}-ULP-Ereignissuche in Band~II bis zur Polarsprung- und Konformabdeckungsstudie in Band~III.}{fig:LB_04_map}
+\bookfigure[0.96]{../../figures/common/fig_LB_04_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-04 (Mechanisches und Stiftpendel / ARGESIM~C07): Vom Ein-Meter-Pendel im Vorwort und der Index-3-DAE mit \texttt{RATTLE} in Band~I \"uber konsistente DAE-Initialisierung und hybride Ereignissuche in Band~II bis zur Polarsprung- und Konformabdeckungsstudie in Band~III. Die Karte nennt den allgemeinen Brent-ULP-Schutz. Bei C07 verwendet Brent die Zeittoleranz $10^{-10}\unit{s}$ nur bei strikt entgegengesetzten Vorzeichen des interpolierten W\"achters an den Intervallgrenzen. Liegt das Residuum am Intervallende innerhalb der W\"achtertoleranz in Radiant, kann die Laufzeit den Endpunkt ohne Brent-Aufruf als Kontakt akzeptieren (\volref[II.5]{II}{subsec:II_5_c07_c21}).}{fig:LB_04_map}
 
 % =============================================================================
 \section{Durchgerechnete Zahlenbeispiele}

@@ -74,7 +74,7 @@ mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke: $\vorticity_{\text{Wand}}
 
 Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
 
-Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$ -- ausgel\"ost m\"oglicherweise auch durch schwach kompressible Mach-Effekte ($\Ma = 0{,}173$). Hinzu kommen die unterschiedliche Eckensingularit\"atsbehandlung am bewegten Deckel (inklusive Halb-Zellen- vs.\ Knotenrandlage) sowie Einfl\"usse der \mbox{Wandviskosit\"at}.
+Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$. M\"ogliche Beitr\"age sind Kompressibilit\"at, Eckbehandlung und Wandlage. Die beiden Vergleichsl\"aufe isolieren diese Beitr\"age nicht.
 Der Feldvergleich ver\"andert zugleich r\"aumlichen Operator, Randlage und Eckbehandlung. Welche Anteile auf Kompressibilit\"at, Wandmodell oder Diskretisierung zur\"uckgehen, l\"asst sich nur mit getrennten Variationen bei sonst gleicher Geometrie bestimmen.
 
 \subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und Laufzeitkorrektur}
@@ -95,9 +95,9 @@ Erg\"anzend zeigen $14$~Operatorvarianten f\"ur $\Rey = 100$ bis zu $421^2$-Gitt
 Im Anlauf der Kavit\"at aus Ruhezustand $\statevec{u}(0) = \statevec{0}$ bei konstanter Deckelgeschwindigkeit $U_0 = 0{,}1$ muss das feine $257^2$-Gitter zun\"achst die d\"unne Scherschicht am Deckel aufl\"osen; zu sp\"ateren Zeiten erreicht dagegen ein viel g\"unstigeres $65^2$-D2Q9-Grobgitter (mit $87\,500$ Grobticks bis zum identischen Horizont $t^\ast = 136{,}71875$) zusammen mit einer eingefrorenen 24-Moden-POD-Hankel-Korrektur
 \begin{samepage}
 \[
-  \statevec{u}_{\mathrm{Hankel}}(n) = \bar{\statevec{u}}_{\mathrm{fein}} + \mathcal{I}_{65 \to 257}\!\bigl(\statevec{u}_{65}(n_{65})\bigr) + \mat{\Phi}_{24}\,\hat{\podcoord}_{\mathrm{Hankel}}(n),
+  \statevec{u}_{\mathrm{Hankel}}(n) = \mathcal{I}_{65 \to 257}\!\bigl(\statevec{u}_{65}(n_{65})\bigr) + \mat{\Phi}_{24}\,\hat{\podcoord}_{\mathrm{Hankel}}(n),
 \]
-wobei $\mathcal{I}_{65\to 257}$ auf das $257^2$-Gitter interpoliert und $\hat{\podcoord}_{\mathrm{Hankel}}$ ein aus Zeitverz\"ogerungs-\allowbreak (Hankel-)Snapshots gesch\"atztes $24$-Moden-Residuum liefert (ohne sp\"atere Feingittermessungen!), das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).
+wobei $\mathcal{I}_{65\to 257}$ auf das $257^2$-Gitter interpoliert und $\hat{\podcoord}_{\mathrm{Hankel}}$ ein aus Zeitverz\"ogerungs-\allowbreak (Hankel-)Snapshots gesch\"atztes $24$-Moden-Residuum liefert (ohne sp\"atere Feingittermessungen, siehe \texttt{Frozen.predict} in \path{labs/kavitaet_verlauf/experiments/src/fields.py}), das Feldbudget ($\le 1\,\%$ relativer $L_2$-Fehler und $\le 0{,}01\,U_0$ lokal im $255^2$-Innenfeld).
 \end{samepage}
 
 Schaltet man jedoch bei $k = 32\,768$ abrupt von $\statevec{u}_{\text{fein}}$ auf $\statevec{u}_{\text{Hankel}}$ um, entsteht im ersten Vier-Tick-Intervall bei $\Rey = 975$ ein abrupter Vier-Tick-Zuwachs $\norm{\Delta_4\statevec{u}_{\text{hart}}}_\infty = 0{,}00739792\,U_0$ bzw.\ ein Vier-Tick-Zuwachsfehler $\norm{\Delta_4\statevec{u}_{\text{hart}} - \Delta_4\statevec{u}_{\text{ref}}}_\infty = 0{,}00739746\,U_0$ gegen\"uber der Referenz\"anderung $0{,}00008282\,U_0$ (Faktor~$\approx 89$). Die kubische Hermite-\"Uberblendung zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$ ($t^\ast = 12{,}8$ bis $25{,}6$) mischt beide L\"osungsfelder glatt nach
@@ -184,7 +184,7 @@ Auf dem $255 \times 255$-Innenraum betr\"agt der gemessene Unterschied zwischen 
 \[
   \frac{\delta_{\text{Modell}}}{\delta_{\text{Zeit}}} = \frac{15{,}77}{0{,}000391} \approx 40\,332.
 \]
-Eine Versch\"arfung des Zeitquants $\dq$ um den Faktor $10$ \"andert im dargestellten Fehlerbudget daher praktisch nichts am Modellabstand von $15{,}77\,\%$ --- allein Gitterverfeinerung, Eckensingularit\"at und Kompressibilit\"at bestimmen diese L\"ucke.
+Der gro{\ss}e Abstand vergleicht zwei diskrete Modelle, der kleine zwei Zeitintegratoren derselben Wirbel-Stromfunktions-Diskretisierung. Um einen Anteil des Modellabstands etwa der Wandlage zuzuordnen, m\"usste man sie bei sonst gleichen Bedingungen variieren (vgl.~\abbref{fig:III_05_stream_v11}).
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -211,18 +211,18 @@ Impulsbilanz noch einen kleinen Fehler des Ersatzfeldes.
 \needspace{11\baselineskip}
 \begin{algorithmus}[D2Q9-BGK-Kollision, Transport und Wandreflexion]
 \label{alg:III_5_lbm_pseudocode}
-\textbf{Eingabe:} Verteilungen $f_i(x)$, Relaxationszeit $\tau$,
-Deckelgeschwindigkeit $U_0$ in Gittereinheiten.
+\textbf{Eingabe:} Je Knoten neun endliche Populationen $f_i(x)$ auf einem Gitter mit $n_x$ Spalten und $n_y$ Zeilen
+($n_x,n_y$ ganzzahlig), Relaxationszeit $\tau$ und Deckelgeschwindigkeit $U_0$ in Gittereinheiten.
 Seien $c_i$ die neun Gitterrichtungen, $w_i$ ihre Gewichte
 ($4/9$ f\"ur Ruhe, $1/9$ f\"ur Achsen, $1/36$ f\"ur Diagonalen)
 und $\bar i$ die Gegenrichtung ($c_{\bar i}=-c_i$).
 \begin{enumerate}
-\item F\"ur jeden Fluidknoten $x$:
+\item Pr\"ufe $n_x\ge 1$, $n_y\ge 3$, $\tau>1/2$ sowie die Endlichkeit von $\tau$ und $U_0$.
+Ist eine Bedingung verletzt, brich vor der Kollision ab.
+\item Berechne an jedem Fluidknoten $\rho(x)\gets\sum_i f_i(x)$. Brich bei nichtendlicher oder nichtpositiver Dichte ab. Andernfalls setze
 \[
- \rho(x)\gets\sum_i f_i(x),\qquad
  u(x)\gets \frac{\sum_i c_i f_i(x)}{\rho(x)}.
 \]
-Verlange $\rho(x)>0$ und endliche Werte.
 \item F\"ur alle $i$ am Knoten:
 \begin{align*}
  a_i&\gets c_i\cdot u(x),\\
@@ -247,10 +247,10 @@ F\"ur jeden Knoten $x$ und jede Richtung $i$:
 \item Gib den vollst\"andig beschriebenen Zielpuffer zur\"uck.
 \end{enumerate}
 \end{algorithmus}
-Die Eckkonvention entspricht dem Vorrang des Deckels in der
-bisherigen Lehrimplementierung; sie ist keine universelle
-Randbedingung. Die Massenbilanz, Wandgeschwindigkeit und
-Sensitivit\"at gegen Eckbehandlung werden unabh\"angig gepr\"uft.
+Die geschlossene Halbweg-Variante in \texttt{lbm\_d2q9.py} gibt dem Deckel denselben Vorrang und verwendet
+im Wandterm die feste Referenzdichte $\rho_{\mathrm{ref}}=1$ anstelle von $\rho(x)$.
+Der C++-Kern \texttt{cavity\_d2q9.cpp} arbeitet auf einem quadratischen Gitter und behandelt die Deckelecken als ruhende Wand.
+Massenbilanz, Wandgeschwindigkeit und Sensitivit\"at gegen die Eckbehandlung werden unabh\"angig gepr\"uft.
 Die Dichte vor und nach der BGK-Kollision ist in exakter
 Arithmetik identisch; Rundungsabweichungen sind bei einer
 Implementierungspr\"ufung gesondert zu betrachten.
@@ -342,7 +342,7 @@ Ein strenges Endbild-Kriterium t\"auscht h\"aufig vollst\"andige Verlaufs\-treue
 
 \begin{fehlerquelle}[Vier kritische Stolpersteine bei Str\"omungsvergleichen (CP2)]
 \begin{enumerate}
-  \item \textbf{Verwechslung von Modell- und Integrationsfehler}: Wer $15{,}77\,\%$ Differenz zwischen LBM und Vorticity-MoL dem Zeitschrittverfahren anlastet, \"ubersieht die zugrundeliegende Gleichungsdifferenz ($\Ma = 0{,}173$, Eckensingularit\"at, Randschema) und die Abweichung von $13{,}12\,\%$ gegen die kontinuierliche Hilfs-ODE \glref{eq:III_5_lbm_aux_ode}.
+  \item \textbf{Verwechslung von Modell- und Integrationsfehler}: Die $15{,}77\,\%$ vergleichen LBM und Wirbel-Stromfunktions-MoL. Ein Zeitintegrationsvergleich h\"alt das diskrete Raummodell fest.
   \item \textbf{Abrupte Grob-Fein-\"Ubergabe ohne Blending}: Schaltet man bei $k = 32\,768$ hart vom $257^2$-Feingitter auf das $65^2$-Hankel-Feld um, entsteht (im $\Rey = 975$-Lauf) ein 4-Tick-Zuwachsfehler von $0{,}00739746\,U_0$ (89-fache Referenz\"anderung).
   \item \textbf{Ungepr\"ufte Massenerhaltung am Gleichgewichtsrand}: Auf groben Gittern ($65^2$) verliert der reine Gleichgewichtsrand \"uber $9\,\%$ der Startmasse; f\"ur geschlossene Gebiete empfiehlt sich \emph{Bounce-Back}.
   \item \textbf{Ecken-Randknoten und Endfeld-Scheinerfolg}: Selbst bei $442/442$ bestandenen Innenpunkten bleibt direkt neben der Deckelecke bei $(256, 252)$ eine lokale Grenzabweichung von $0{,}01358\,U_0$; au{\ss}erdem verdecken $8/14$ bestandene Endfelder beim Zeittransfer das $0/14$-Versagen \"uber alle $315$ Zeitpunkte.
@@ -354,6 +354,553 @@ Pr\"ufen Sie erstens $\Ma = \sqrt{3}\,U_0 \le 0{,}2$ und $\tau > 0{,}55$; kontro
 \end{merksatz}
 
 % ----------------------------------------------------------------------------
+\subsection{Externe DFG-Fallstudie: Zylinderstr\"omung nach Dortmund und John}
+\label{subsec:III_5_dfg}
+
+Diese Fallstudie betrachtet einen umstr\"omten Zylinder in einem Kanal mit Ein- und Auslauf.
+Die CP2-Kavit\"at oben hat einen getriebenen Deckel und einen
+eigenen Modellvertrag. Auch die 2D-Zylinderf\"alle, der
+instation\"are 3D-Fall bei John und der lokale Lehrpuls sind
+eigene Vergleichsf\"alle. Eine station\"are Kontrolle bei
+$\mathrm{Re}=20$ beantwortet keine Fehlerfrage zum Transienten
+bei $\mathrm{Re}=100$.
+
+\paragraph{Leitfrage und Prinzip.}
+K\"onnen die beiden Drucksonden stimmen, obwohl der Auftrieb das
+falsche Vorzeichen hat? Die Sonden sehen zwei Punkte; die Druckkraft
+summiert das Druckfeld auf dem ganzen Zylindermantel. Widerstand
+misst die Kraft in Str\"omungsrichtung, Auftrieb die Querkraft.
+Eine passende Druckdifferenz pr\"uft deshalb nur einen Teil der
+Referenz. Das eigene Kreisbeispiel~\ref{bsp:III_5_dfg_druckkraft}
+zeigt den Unterschied ohne Str\"omungsl\"oser.
+Zuerst vereinbaren wir Modell, Rand und Messgr\"o{\ss}en wie in
+\kapref{ch:III_1}; danach trennen wir den algebraischen L\"oserfehler
+nach \volref[Kap.~II.3]{II}{ch:II_3} vom Fehler dieser Zielgr\"o{\ss}en.
+
+\paragraph{Geometrie, Rand und Ausgaben.}
+Im dokumentierten 2D3-SI-Fall gelten $L=2{,}2\,\mathrm m$,
+$H=0{,}41\,\mathrm m$, $(x_c,y_c)=(0{,}2,0{,}2)\,\mathrm m$,
+$D=0{,}1\,\mathrm m$, $\rho=1\,\mathrm{kg/m^3}$ und
+$\nu=10^{-3}\,\mathrm{m^2/s}$. Der Pr\"ufzeitraum endet bei
+$8\,\mathrm s$. Der Einlauf hat einen Spitzenwert
+$1{,}5\,\mathrm{m/s}$. Die in Z12 dokumentierte SI-Basis
+verwendet $\Delta t=0{,}00125\,\mathrm s$ und $6400$ Schritte.
+Spezifische L\"aufe k\"onnen davon abweichen. Im DFG-Webfall haftet das Fluid an Kanalw\"anden und Zylinder.
+Am Auslauf gilt die nat\"urliche Bedingung
+$\nu\partial_{\boldsymbol n}\boldsymbol u-(p/\rho)\boldsymbol n=0$.
+Der mittlere Einlaufwert zum Zeitpunkt der Profilspitze betr\"agt
+$U_{\rm ref}=2\cdot1{,}5/3=1\,\mathrm{m/s}$, also
+$\mathrm{Re}=U_{\rm ref}D/\nu=100$.
+\href{https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark3_re100.html}{DFG-Webdefinition 2D3.}
+Im gesonderten CC2D-Archivdeck (Z06) ist an beiden Kanalenden
+das horizontale Profil
+\[
+  1{,}5\,\mathrm{m/s}\,
+  \sin\!\bigl(\pi t/(8\,\mathrm s)\bigr)\frac{4y(H-y)}{H^2}
+\]
+vorgegeben. Das Deck dokumentiert Nullstart, $\theta=1/2$ und
+$\Delta t=0{,}000625\,\mathrm s$, Typ 4 und Netzstufe L1.
+Der archivierte Codeparameter \texttt{RE=1000} ist nur mit
+seiner Viskosit\"atskonvention interpretierbar.
+Berichte den tats\"achlichen Writer-Zeitstempel einschlie{\ss}lich
+etwaiger Halbschrittausgaben. Volumenstrom in
+$\mathrm{m^3/s}$ ist in 2D als Volumenstrom pro Tiefe in
+$\mathrm{m^2/s}$ auszuwerten. Die beiden Drucksonden liegen
+am Mantel vor und hinter dem Zylinder (\abbref{fig:III_5_dfg_sonden}).
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.94pt}
+\begin{picture}(318,109)
+  \put(16,18){\line(1,0){278}}
+  \put(16,82){\line(1,0){278}}
+  \put(16,50){\vector(1,0){35}}
+  \put(16,91){\small Einlauf}
+  \put(249,91){\small Auslauf}
+  \put(125,50){\circle{34}}
+  \put(108,50){\circle*{3}}
+  \put(142,50){\circle*{3}}
+  \put(65,49){$p_{\rm vorn}$}
+  \put(156,49){$p_{\rm hinten}$}
+  \put(125,50){\vector(0,1){22}}
+  \put(131,68){\small $+y$: Auftrieb}
+  \put(222,31){\vector(1,0){30}}
+  \put(213,19){\small $+x$: Widerstand}
+  \put(43,7){\small $z$ entlang der Zylinderachse}
+\end{picture}
+\caption{Zylinderquerschnitt und Lage der Drucksonden. Die Skizze
+zeigt Anordnung und Achsen, ohne Ma{\ss}stab. Der konkrete
+Auslaufvertrag wird pro Referenz festgelegt. Eigenes Schema.}
+\label{fig:III_5_dfg_sonden}
+\end{figure}
+
+\paragraph{Messgr\"o{\ss}en und Kraftnormierung.}
+Setze $\Delta p=p_{\rm vorn}-p_{\rm hinten}$ bei gleichem
+Zeitstempel. Ein konstanter Druckeichwert f\"allt in dieser
+Differenz weg. F\"ur einzelne Sonden oder Felder muss die
+Eichung festliegen. Kinematischer Druck $p/\rho$ hat die
+Einheit $\mathrm{m^2/s^2}$ und wird durch Multiplikation mit
+$\rho$ zu Druck in $\mathrm{Pa}$. W\"ahle die nach au{\ss}en
+in das Fluid zeigende K\"orpernormale $\boldsymbol n$ und
+integriere $-p\boldsymbol n$ sowie den viskosen
+Spannungsanteil getrennt. In 2D gilt pro Tiefeneinheit
+$C_D=F_x'/(\tfrac12\rho U_{\rm ref}^2D)$ und analog
+$C_L$ f\"ur $F_y'$, jeweils mit der im Fall vereinbarten
+Referenzgeschwindigkeit $U_{\rm ref}$. In 3D wird die Kraft
+in $\mathrm N$ mit $\tfrac12\rho U_{\rm ref}^2 A_{\rm ref}$
+normiert, mit explizit genannter projizierter Bezugsfl\"ache
+$A_{\rm ref}$. Der Einlaufspitzenwert ersetzt den vertraglich
+vereinbarten Mittelwert nicht.
+
+\begin{rechenbeispiel}[Gleiche Drucksonden, entgegengesetzte Kraft]
+\label{bsp:III_5_dfg_druckkraft}
+Auf einem Kreis mit Radius $R$ sei $\theta=0$ hinten
+und $\theta=\pi$ vorn. Die nach au{\ss}en zeigende
+Normalkomponente ist $n_y=\sin\theta$. F\"ur die zwei
+synthetischen Druckspuren $p_\pm=p_0(\cos\theta\pm\sin\theta)$
+mit $p_0>0$ in $\mathrm{Pa}$ gilt jeweils $\Delta p=-2p_0$.
+Dagegen ist die Druckkraft pro Tiefe
+\[
+ F'_{y,p}=-R\int_0^{2\pi}p_\pm(\theta)\sin\theta\,\mathrm d\theta
+          =\mp \pi R p_0 \quad [\mathrm{N/m}].
+\]
+Das Kreuzprodukt der beiden Moden integriert sich zu null,
+und $\int_0^{2\pi}\sin^2\theta\,\mathrm d\theta=\pi$.
+Hat der Druck auf dem zylindrischen Mantel den ersten
+Sinuskoeffizienten $b_1(z)$, gilt entsprechend
+$F_{y,p}=-\pi R\int b_1(z)\,\mathrm dz$. Die Sonden
+sehen diese Sinusmode nicht. Die Schubkraft ist ein
+separates Integral.
+\end{rechenbeispiel}
+
+\subsubsection{Dokumentierter dreidimensionaler Modellvertrag}
+\label{subsec:III_5_dfg_3d_vertrag}
+Der instation\"are 3D-Pilot in SB, S.~55, beschreibt einen
+Kanal von $2{,}50\,\mathrm m$ L\"ange, mit H\"ohe $H$ und
+Tiefe je $0{,}41\,\mathrm m$ und Zylinderdurchmesser
+$D=0{,}10\,\mathrm m$. Am Auslauf wird eine nat\"urliche
+Randbedingung angesetzt. Die Kraftnormierung verwendet
+$U_{\rm ref}=1\,\mathrm{m/s}$ und die feste projizierte
+Fl\"ache $A_{\rm ref}=DH=0{,}041\,\mathrm{m^2}$.
+SB, S.~55, nennt ferner Ruhe bei $t=0$ und das Fenster
+$0\le t\le8\,\mathrm s$. Das parabolische Produktprofil hat
+im Zentrum den Spitzenwert $2{,}25\sin(\pi t/(8\,\mathrm s))\,\mathrm{m/s}$.
+Dies ist der dokumentierte Pilotvertrag; die 2D-Sondenskizze zeigt
+nur die Lage der Sonden im Querschnitt.
+
+Davon getrennt belegt die
+\href{https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_flow3d/dfg_flow3d_configuration.html}{offizielle 3D-Benchmarkkonfiguration}
+(Gleichung~3) das Produktprofil
+\[
+ u_x(0,y,z,t)=16U_m\frac{yz(H-y)(H-z)}{H^4}
+             \sin\!\bigl(\pi t/(8\,\mathrm s)\bigr),
+ \qquad U_m=2{,}25\,\mathrm{m/s},\quad u_y=u_z=0.
+\]
+Sie nennt $\nu=10^{-3}\,\mathrm{m^2/s}$, haftende W\"ande und
+nat\"urlichen Auslauf. Der Querschnittsmittelwert bei Profilspitze
+ist $(2/3)^2U_m=1\,\mathrm{m/s}$.
+Die \"Ubereinstimmung dieser Modellbestandteile belegt weder
+dieselbe Diskretisierung noch einen bestandenen 8-s-Pilotlauf.
+Der beidseitige 2D-Archivrand bleibt ein anderer Vertrag.
+
+Die station\"are Kontrolle bei $\mathrm{Re}=20$ und der
+instation\"are 3D-Vergleich bis $8\,\mathrm s$ stellen
+verschiedene Fragen (SB, S.~13). Drei Tiefenschnitte bei
+$4\,\mathrm s$ zeigen dort Geschwindigkeitsvektoren eines
+Zeitpunkts. Teilchenbahnen erg\"aben sich erst durch zeitliche
+Integration. Ein einzelner passender Auftriebswert sagt wenig
+\"uber den gesamten Kraftverlauf aus. F\"ur eine unabh\"angige
+Reproduktion der Schnitte fehlen Feld- und Konfigurationsdateien.
+
+\subsubsection{Diskretisierung und kontrollierte Eingriffe}
+\label{subsec:III_5_dfg_diskretisierung}
+Physikalisches $P_1^{\rm disc}$ spannt je dreidimensionaler
+Zelle $\{1,x,y,z\}$ auf. DG-$Q_1$ auf Hexaedern benutzt acht
+trilineare Referenzfunktionen je Zelle. $Q_1+P_0$ kombiniert
+einen stetigen Anteil mit Zellkonstanten, wobei redundante
+Freiheitsgrade und Eichung zu behandeln sind. Zwei numerische
+Druckspuren an einer Zellgrenze postulieren keinen
+physikalischen Drucksprung (\abbref{fig:III_5_dfg_druckzellen}).
+Pr\"ufe getrennt die schwachen
+Momente, den Zellnettofluss und lokale Divergenz oder
+Geschwindigkeitsspitzen
+(\volref[I.10]{I}{subsec:I_10_zellbilanz}). Auf ST70
+endet ein Lauf trotz Zellbilanz bei $3{,}851875\,\mathrm s$
+mit einer lokalen Geschwindigkeit von rund $10{,}09\,\mathrm{m/s}$.
+Auf einer abgebrochenen Bahn ist ein Benchmarkurteil f\"ur
+die Vollkurve offen.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.93pt}
+\begin{picture}(318,79)
+ \put(12,21){\framebox(85,39){}}
+ \put(97,21){\framebox(85,39){}}
+ \put(182,21){\framebox(85,39){}}
+ \qbezier(12,30)(54.5,35.5)(97,41)
+ \qbezier(97,46)(139.5,39)(182,32)
+ \qbezier(182,37)(224.5,41)(267,45)
+ \put(97,41){\circle*{2.5}}
+ \put(97,46){\circle*{2.5}}
+ \put(182,32){\circle*{2.5}}
+ \put(182,37){\circle*{2.5}}
+ \put(34,7){Zelle 1}
+ \put(121,7){Zelle 2}
+ \put(208,7){Zelle 3}
+ \put(84,66){\small zwei Druckspuren an der Fl\"ache}
+\end{picture}
+\caption{Ein Schnitt durch drei unabh\"angige lineare
+Zelldruckans\"atze. Das Diagramm zeigt Freiheitsgrade des
+diskreten Ansatzes. Eigenes Schema.}
+\label{fig:III_5_dfg_druckzellen}
+\end{figure}
+
+Die folgenden Eingriffe sind einzeln zu protokollieren.
+\begin{itemize}
+  \item \textbf{Transport.} Advektive, schiefsymmetrische und
+  konservative Form unterscheiden sich bei diskreter Divergenz.
+  Ob der Term implizit, iteriert oder extrapoliert ausgewertet
+  wird, ist eine zweite Entscheidung
+  (\volref[I.10]{I}{subsec:I_10_transportformen}).
+  Der auf ST69 dokumentierte Picard-Vergleich (12800 Schritte
+  bis $8\,\mathrm s$) und die feste Stokes-LU-Defektkorrektur
+  bis $2{,}900\,\mathrm s$ auf ST79 betreffen verschiedene
+  Gleichungsl\"osungen und Fenster. Berichtet werden maximale
+  $C_L$-\"Anderungen von $3{,}14\cdot10^{-7}$ bzw.\
+  $5{,}5\cdot10^{-7}$ unter den jeweiligen Kontrollen.
+  F\"ur den Picard-Vergleich meldet ST69 zudem eine maximale
+  \"Anderung von $\Delta p$ um $2{,}04\cdot10^{-7}$.
+  \item \textbf{Quadratur.} Der dokumentierte Neustart
+  ST71 beginnt bei $3{,}75\,\mathrm s$. Gegen die
+  Siebenpunkt-Auswertung unterscheiden sich die Lastvektoren
+  bei drei bzw.\ vier Punkten um $11{,}75\,\%$ bzw.\
+  $0{,}00286\,\%$, bei f\"unf im Rundungsbereich.
+  Vier und f\"unf Punkte reichen in dieser Diagnose bis
+  $4{,}2\,\mathrm s$, mit $C_L$ etwa $+0{,}1111$.
+  Die dokumentierte F\"unfpunkt-Fortsetzung bis $8\,\mathrm s$
+  hat davor einen Dreipunkt-Pr\"afix. Quantifiziere Restfehler
+  auch nach einem stabilisierenden Eingriff.
+  \item \textbf{Netz.} ST75 verfeinert nur axial von vier auf acht
+  $z$-Elemente bei gleicher $x/y$-Diskretisierung. Die analytische
+  Einlauframpe bleibt gleich, ihre diskrete Darstellung \"andert sich.
+  Bei $t=4\,\mathrm s$ verschlechtert sich der berichtete Auftrieb
+  von $-0{,}01758$ auf $-0{,}02347$. ST76 vergleicht zwei Netze
+  mit je 864 Zellen. Axiale Verfeinerung ergibt $-0{,}02347$,
+  Umfangsverfeinerung mit anschlie{\ss}enden Querschnittsstreifen
+  ergibt $+0{,}01583$. Eine bessere Druckdifferenz kann mit dem
+  falschen Auftriebsvorzeichen einhergehen. Eine kombinierte
+  Netz\"anderung isoliert den Effekt der Winkelaufl\"osung nicht.
+  ST77 beschreibt drei nicht verschachtelte, gekr\"ummte
+  Tetraedernetze mit 1741, 2626 und 3869 Elementen sowie
+  $P_2/P_1$-Funktionen. Die Wandzielma{\ss}e sind
+  $44{,}00$, $36{,}96$ und $31{,}24\,\mathrm{mm}$.
+  Das sind Vorgaben im Bericht. Die Kr\"ummung der
+  Geometrieabbildung kann nur mit den Netzdateien nachgepr\"uft
+  werden, und die Reihe allein liefert keine Konvergenzordnung.
+  \item \textbf{Rand.} R\"uckstromd\"ampfung erg\"anzt den
+  Auslaufvertrag. Ein typischer zus\"atzlicher d\"ampfender
+  Randbeitrag auf der linken Seite der schwachen Impulsbilanz
+  hat die Form $\beta\int_{\Gamma_{\rm out}}
+  (\boldsymbol u\cdot\boldsymbol n)_-
+  \boldsymbol u\cdot\boldsymbol v\,\mathrm dS$,
+  mit $(a)_-=\max(0,-a)$ und $\beta\ge0$. Er verschwindet
+  bei reinem Ausstrom. Das ist ein Lehrterm; f\"ur einen
+  Lauf muss sein tats\"achlicher Koeffizient dokumentiert werden.
+  Die D\"ampfung kann den Neustart stabilisieren, ohne die
+  signierte $y$-Kraft zu korrigieren (ST81).
+\end{itemize}
+
+\subsubsection{Schichtung und erste Radialzelle}
+\label{subsec:III_5_dfg_wandnetz}
+In SB, S.~36, werden Wandma{\ss} und Schichtung getrennt
+angegeben. Zwei F\"alle mit etwa $14\,\mathrm{mm}$ erster
+Radialdicke ergeben bei $4\,\mathrm s$ berichtete Auftriebsbeiwerte
+von $+0{,}00143$ bei neun Schichten und $-0{,}01879$ bei sechs
+st\"arker gestaffelten Schichten. In SB, S.~56, geh\"oren zum
+432-Zellen-Netz die Einstellungen $12/6/4$ in Winkel-, Radial-
+und $z$-Richtung. Minimum und Median der ersten Radialzellma{\ss}e
+sind $16{,}1$ und $23{,}2\,\mathrm{mm}$. Beim 1170-Zellen-Netz
+mit $20/5/6$ lauten sie $20{,}3$ und $29{,}1\,\mathrm{mm}$.
+Hier hat das zellreichere Netz gr\"o{\ss}ere erste Radialzellen.
+Zur Bestimmung des Abstands des ersten Freiheitsgrades braucht
+man dessen Lage und die Geometrieabbildung. F\"ur den
+Wandparameter $y^+$ kommen Reibungsgeschwindigkeit und
+kinematische Viskosit\"at hinzu. Die r\"aumliche Verteilung
+und die isolierten Ursachen lassen sich ohne Netze und
+Felder nicht aus diesen Angaben rekonstruieren.
+
+\subsubsection{Zeitfenster, Referenzen und Algebra-Nachweise}
+\label{subsec:III_5_dfg_diagnose}
+Vergleiche ein eingefrorenes System oder eine unabh\"angige
+Assemblierung mit festgelegter Basis, Quadratur und
+Randbehandlung (\volref[II.3]{II}{subsec:II_3_frozen_system}
+und \abschnref{subsec:III_1_dfg_evidenz}). Ein aus FP32
+eingelesenes Feld bleibt in seiner Eingangsgenauigkeit
+begrenzt, auch bei FP64-Auswertung. ST72 vergleicht
+Assembly-Beitr\"age auf demselben Feld. ST73 dokumentiert
+diskrete Vergleichsl\"aufe getrennt nach Druckraum,
+mit Start durch R\"uckw\"arts-Euler, BDF2,
+$\Delta t=0{,}625\,\mathrm{ms}$ und FP64.
+Ein gemeinsamer Diskretisierungsfehler kann bestehen bleiben.
+Johns publizierte 3D-Studie verwendet Crank--Nicolson,
+$Q_2/P_1^{\rm disc}$ und gekoppelte Mehrgitterverfahren mit
+Vanka-Gl\"attung. Der lokale BDF2-Versuch mit anderer Druckbasis
+oder LU ist ein eigener Vergleich.
+\href{https://doi.org/10.1002/fld.1080}{John (2006).}
+
+Die beiden eingefrorenen Systeme des Quellen-ZIP sind
+getrennte Belege. Z14 ist 2D2 bei $6{,}005\,\mathrm s$,
+Z13 ist 2D3 bei $8{,}005\,\mathrm s$. Beide werden mit
+8408 Zeilen und 227836 Nichtnullen beschrieben.
+Mit PETSc 3.25.6 meldet Z13 f\"ur MUMPS und FGMRES wahre
+relative Residuen von etwa $9{,}85\cdot10^{-14}$ bzw.\
+$6{,}88\cdot10^{-15}$. Z14 meldet
+$3{,}96\cdot10^{-16}$ bzw.\ $4{,}42\cdot10^{-14}$.
+Das sind algebraische Vergleichszust\"ande. Insbesondere
+ist die Zeit $8{,}005\,\mathrm s$ kein Endwert bei
+$8\,\mathrm s$. Beim ST74-Zeugen ist trotz
+$7{,}84\cdot10^{-12}$ relativem Rest ein maximaler
+Koeffizientenfehler von $1{,}86\cdot10^{-5}$ dokumentiert.
+F\"ur die unabh\"angige Reproduktion fehlen geeichte
+Rohmatrix, Vektoren und Fixierung der Laufoptionen.
+
+\subsubsection{Kraftbeiwert und Auswertefunktional}
+\label{subsec:III_5_dfg_kraftvergleich}
+ST78 f\"uhrt f\"ur T1 und T2 Abbr\"uche bei
+$7{,}450$ bzw.\ $6{,}175\,\mathrm s$.
+Die 81 gemeinsamen Ausgaben von $0$ bis $4\,\mathrm s$
+sind eine andere Auswertung als T3 mit 161 Ausgaben bis
+$8\,\mathrm s$. Mantel- und Reaktionskraft sind getrennte
+Funktionale. ST80 berichtet f\"ur T3 bei $4\,\mathrm s$
+den gerundeten Druckanteil $+0{,}26570$ und den Schubanteil
+$+0{,}00081$ des Auftriebsbeiwerts. Die Mantelsumme ist
+$+0{,}26651$, die Auswertung aus der Impulsbilanz ergibt
+$+0{,}27263$. ST80 gibt als grafisch abgelesene signierte 3D-Referenz
+etwa $-0{,}0109$ nahe $4\,\mathrm s$ mit Ablesetoleranz $\pm0{,}0002$ an:
+\href{https://doi.org/10.1002/fld.1080}{John (2006)}, Int.\ J.\ Numer.\ Meth.\ Fluids 50:845--862,
+\href{https://wias-berlin.de/people/john/ELECTRONIC_PAPERS/Joh06.IJNMF.pdf}{Abb.~2, S.~848 (Autorenkopie)}. Den zeitgleichen Vergleich liefert separat die \href{https://wwwold.mathematik.tu-dortmund.de/~featflow/media/dfg_flow3d/BenchValues.txt}{Dortmunder Referenzreihe \texttt{BenchValues}} mit $C_L(4{,}000\,\mathrm s)=-0{,}011000185$.
+\par Die projizierte Bezugsfl\"ache liefert $qA=\tfrac12\rho U_{\mathrm{ref}}^2 D L=0{,}0205\,\mathrm N$ mit $D=0{,}1\,\mathrm m$, Spannweite $L=0{,}41\,\mathrm m$, $\rho=1\,\mathrm{kg/m^3}$ und konstantem $U_{\mathrm{ref}}=1\,\mathrm{m/s}$. Der hypothetische Faktor $-0{,}041$ ergibt aus der T3-Mantelsumme bei $4\,\mathrm s$ den Wert $-0{,}01092691$ (Abweichung $+0{,}000073275$ zur Dortmunder Referenz). Beim Stichprobenmaximum $\max_i |C_L(t_i)|$ f\"ur $0\le t_i\le 8\,\mathrm s$ stehen dagegen $0{,}01222579$ gegen $0{,}01103$, auch mit Rundung ein Abstand von mehr als $0{,}00119$. Die Skalierung dient nur der Diagnose. Die Archivwerte bleiben unver\"andert.
+\par ST84 berichtet f\"ur dieselbe Druckspur die Quadraturwerte $0{,}265698409$ am tats\"achlichen und $0{,}265706903$ am idealen Mantel. Die Differenz $8{,}494\cdot10^{-6}$ (rund $0{,}0032\,\%$) schw\"acht Erkl\"arungen allein durch die Kraftausgabe oder die Geometrie in der Integration. Gemeinsame Normierungs- oder Vorzeichenfehler bleiben m\"oglich. Originalfelder, SI-Kraftintegrale und Kraftzeitreihen sowie die genaue T3-Revision und Nachverarbeitung fehlen. Ursache und Reproduktion bleiben offen. Die 3D-Kraftdatei enth\"alt keine Druckdifferenzspalte. \par
+Der separate 2D3-Vergleich in Z09 verwendet die 2D-Referenz von
+\href{https://doi.org/10.1002/fld.679}{John (2004)}.
+Verglichen werden im Volumenfunktional die jeweiligen Maxima.
+F\"ur einen Vergleich zum selben Zeitpunkt m\"ussen die zugeh\"origen
+Peakzeiten mit angegeben werden.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Dokumentierte 2D3-Peaks aus Z09. Die Differenz ist
+  relativ zum Publikationswert angegeben.}
+ \label{tab:III_5_dfg_john_2d}
+ \begin{tabular}{lrrr}
+ \toprule
+ Gr\"o{\ss}e & Lauf & Referenz & Differenz \\
+ \midrule
+ $C_D$ & $2{,}9507398421$ & $2{,}9507178$ & $+0{,}000747\,\%$ \\
+ $C_L$ & $0{,}4197643469$ & $0{,}41977686$ & $-0{,}002981\,\%$ \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+Die getrennt berichteten Traktionspeaks $2{,}9379693219$ und
+$0{,}4190953631$ haben eigene Peakzeiten. F\"ur den Druck ist
+$7{,}999375\,\mathrm s$ der letzte Rohzeitpunkt, $8\,\mathrm s$
+liegt auf der Extrapolationsspur.
+
+Ein Beispiel f\"ur getrennte Fehlermetriken ist das
+2D3-Archiv-Stitch (Z16): Der letzte dokumentierte
+Zeitstempel ist $7{,}9996875\,\mathrm s$, und
+$\max|\delta\Delta p|\simeq2{,}205\cdot10^{-8}\,\mathrm{Pa}$.
+Die berichteten relativen Peakabweichungen f\"ur
+$C_D$ und $C_L$ sind $+1{,}58\,\%$ bzw.\ $+1{,}66\,\%$.
+Die Peakpaare lauten $2{,}344309606$ gegen $2{,}3078383956$
+und $0{,}0048130757256$ gegen $0{,}0047345418954$.
+Die einzelnen Druckdifferenzen der Sonden zwischen den L\"aufen
+liegen mit Maximalbetr\"agen von etwa $2{,}27\cdot10^{-7}$ und
+$2{,}15\cdot10^{-7}\,\mathrm{Pa}$ oberhalb der Abweichung
+von $\Delta p$. Die 128 Restart-\"Uberlappungszeilen pr\"ufen
+Anschluss. Die maximalen Abweichungen liegen dort bei ungef\"ahr
+$8\cdot10^{-10}$ f\"ur die Kraftausgaben und $7{,}8\cdot10^{-9}$
+f\"ur die Sondenausgaben. Der sp\"atere Vergleich auf
+denselben Zust\"anden kl\"art die zuvor offene Ursache
+f\"ur die anf\"angliche 2D3-L1-Kraftabweichung
+(\abschnref{subsec:III_5_dfg_g1_g4}).
+
+Der 80-Schritte-Vorlauf Z08 reicht bis $0{,}0496875\,\mathrm s$.
+Seine maximalen Abweichungen betragen etwa $1{,}5\cdot10^{-10}$
+f\"ur $\Delta p$ und $8{,}26\cdot10^{-4}$ f\"ur $C_D$.
+Z10 f\"uhrt Kraft- und Druckarchive getrennt und zitiert f\"ur
+den letzten Halbschritt $7{,}9996875\,\mathrm s$ die
+Druckdifferenzen $-0{,}13133949348$ (L1) und $-0{,}11154138872$
+(L6). Vergleiche zuerst dieselbe Stufe und dieselbe Vorzeichenregel.
+Der dokumentierte Backendvergleich Z11 am gleichen Netz und
+SI-Vertrag umfasst 6400 Schritte bis $8\,\mathrm s$ und maximale
+absolute Differenzen rund $1{,}51\cdot10^{-11}$ in $C_D$,
+$4{,}40\cdot10^{-11}$ in $C_L$ und $9{,}27\cdot10^{-12}$ in
+$\Delta p$. Das besagt, wie eng die Backendpfade in diesen
+Ausgaben zusammenliegen.
+
+\subsubsection{2D2-L2: Abgetastete Zykluswerte}
+\label{subsec:III_5_dfg_zyklen}
+Z05 dokumentiert f\"ur den separaten 2D2-L2-Fall 14 einzelne
+Zyklen zwischen etwa $25$ und $30\,\mathrm s$. Jede Zeile
+enth\"alt Beginn, Ende, Periode, Strouhal-Zahl und die Minima
+und Maxima der abgetasteten Werte f\"ur $C_D$, $C_L$ und
+$\Delta p$. Im ersten Zyklus ergibt $25{,}5025-25{,}1625$
+eine Periodendauer $T=0{,}34\,\mathrm s$. Bei
+$D=0{,}1\,\mathrm m$ und $U_{\rm ref}=1\,\mathrm{m/s}$
+folgt $\mathrm{St}=D/(U_{\rm ref}T)=5/17\approx0{,}2941$.
+Das berichtete Mittel der 14 Zyklen liegt bei $0{,}2960$.
+F\"ur den ersten Zyklus reichen die abgetasteten Auftriebswerte
+von rund $-1{,}123$ bis $+1{,}087$. Die Zykluszeilen geben
+keine vollst\"andige Zeitreihe, kontinuierlichen Extrema oder
+den Startzustand des archivierten Laufs an.
+
+\subsubsection{2D3-L1: Gleiche Zust\"ande, andere Kraftquadratur}
+\label{subsec:III_5_dfg_g1_g4}
+FeatFlow2 wechselte bei der Zylinderkraft-Auswertung von
+\texttt{CUB\_G1\_1D} auf \texttt{CUB\_G4\_1D}, also von einem
+auf vier Gau{\ss}punkte pro Randkante. Im dokumentierten nativen
+A/B-Vergleich wurden beide Regeln auf dieselben 12800
+Str\"omungszust\"ande des 2D3-L1-Archivaufbaus angewendet.
+L\"oser, Randbedingungen, Netz und Zeitschritt blieben gleich.
+Der Druckanteil stimmte bis auf Rundung \"uberein. Die Differenz
+lag in der integrierten viskosen Wandkraft. Verwende G1 f\"ur
+die Archivregression und G4 als gemeinsame diskrete
+Kraftreferenz f\"ur genau diesen Aufbau. Die 3D-Spiegelprobe
+hat ein eigenes Netz, Kraftfunktional und Referenzfenster.
+\href{https://github.com/tudo-math-ls3/FeatFlow2/commit/3cbcc2e66296a4196e48ff4fb1c7164004ec5bd5}{FeatFlow2-Quell\"anderung.}
+\href{https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/119}{Dokumentierter A/B-Vergleich.}
+
+\subsubsection{Spiegelprobe mit eigenem Referenzstatus}
+\label{subsec:III_5_dfg_spiegel}
+Die drei Zentrumslagen zeigt \abbref{fig:III_5_dfg_spiegel}.
+F\"ur $H=0{,}41\,\mathrm m$ spiegelt
+$\mathcal R(x,y,z)=(x,H-y,z)$ an $y=H/2$.
+Mit $S=\operatorname{diag}(1,-1,1)$ verlangen passend
+gespiegelte Geometrie, Anfangs- und Randdaten und eine
+entsprechend symmetrische Diskretisierung
+\[
+ \boldsymbol u_m(\mathcal R x)=S\boldsymbol u_o(x),\qquad
+ p_m(\mathcal R x)=p_o(x)
+\]
+f\"ur entsprechende L\"osungszweige. Beim nat\"urlichen
+Nulltraktionsauslauf fixiert die Randbedingung den Druckpegel.
+Die Verschiebung $p\mapsto p+c$ w\"urde die Auslauftraktion
+pro Dichte um $-(c/\rho)\boldsymbol n$ ver\"andern. Deshalb
+muss hier $c=0$ gelten. Wo der Randvertrag einen freien
+Druckpegel l\"asst, vergleiche die Felder mit gemeinsam
+gew\"ahlter Eichung.
+Die K\"orpernormale transformiert mit $S$. Der Spannungstensor
+transformiert mit $S$ auf beiden Seiten, und das
+Fl\"achenma{\ss} bleibt erhalten. Damit gilt f\"ur dieselbe
+Normierung $C_{D,m}=C_{D,o}$ und $C_{L,m}=-C_{L,o}$.
+Der zentrierte symmetrische Zweig hat $C_L=0$. Das setzt
+den symmetrischen Zweig voraus.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.96pt}
+\begin{picture}(308,86)
+ \put(33,16){\vector(0,1){62}}
+ \put(39,77){\small $+y$}
+ \multiput(42,44)(13,0){19}{\line(1,0){7}}
+ \put(82,26){\circle{10}}
+ \put(145,44){\circle{10}}
+ \put(208,63){\circle{10}}
+ \put(52,12){$y_o=0{,}200$}
+ \put(119,28){$H/2=0{,}205$}
+ \put(183,71){$y_m=0{,}210$}
+ \put(251,20){\vector(1,0){32}}
+ \put(284,18){\small $+x$}
+\end{picture}
+\caption{Drei Zentrumslagen in Metern, einzeln zu lesen.
+Die gestrichelte Linie bezeichnet die Spiegelebene im
+$x/y$-Schnitt. Alle drei F\"alle haben dasselbe $x_c$; zur
+Lesbarkeit sind die Zeichen horizontal versetzt. Die
+Str\"omungsrichtung ist $+x$, die
+Zylinderachse verl\"auft in $z$-Richtung. Eigenes Schema.}
+\label{fig:III_5_dfg_spiegel}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lc}
+Fall & $C_L$ am letzten gemeinsamen Zeitpunkt\\ \hline
+Original bei $y_c=0{,}200\,\mathrm m$ & $+0{,}098826$\\
+Spiegel bei $y_c=0{,}210\,\mathrm m$ & $-0{,}098826$\\
+Zentriert bei $y_c=0{,}205\,\mathrm m$ & $\approx 0$\\
+Dortmunder Referenz (Originalposition) & $-0{,}009407$
+\end{tabular}
+\end{center}
+Die Werte sind ein dokumentarischer Auszug aus dem
+unabh\"angigen Quellenbefund zu ST82--84, keine
+nachgerechneten CFD-Daten. Er umfasst 59 gemeinsame
+Ausgaben bis $2{,}900\,\mathrm s$. Der maximale
+Mantel-Spiegelrest von $1{,}3\cdot10^{-13}$ besteht die
+dokumentierte Toleranz $5\cdot10^{-8}$ (Symmetrie-PASS).
+Die Originalkraft hat einen absoluten Referenzfehler von
+$0{,}108233$ und das falsche Vorzeichen
+(Referenzkraft-FAIL im dokumentierten Vergleich).
+Der gerade Offset $(C_{L,o}+C_{L,m})/2$ liegt nahe null,
+der ungerade Anteil $(C_{L,o}-C_{L,m})/2$ ist
+$0{,}098826$. Ein additiver spiegelgerader Offset kann
+den Fehler damit nicht allein erkl\"aren.
+Die dokumentierte Auswertung derselben Druckspur auf
+tats\"achlichem Mantel und idealem Kreis unterscheidet
+sich um $8{,}494\cdot10^{-6}$. Die Geometriewirkung auf
+das \emph{gel\"oste Feld} und die Rolle lokaler Divergenz
+bleiben offen. Ringverfeinerung mit gleich teurer
+Nachlaufverfeinerung w\"are eine Kontrollprobe. Ein
+vollst\"andiges Spiegelfenster bis $8\,\mathrm s$ ist
+nicht belegt.
+
+\subsubsection{Begrenzte Kontrollprobe bei gleicher Zahl Unbekannter}
+\label{subsec:III_5_dfg_dof_probe}
+Der eigene Arbeitsbericht \emph{Dortmund-Referenzsolver},
+physische S.~85--86 (separates PDF-Transferregister), berichtet
+einen verwandten Vergleich zur eben formulierten Kontrollidee.
+Vom Elternnetz mit $15\,752$ Unbekannten ausgehend haben Wand-
+und Nachlaufvariante jeweils $16\,240$, also $488$ zus\"atzliche
+Unbekannte. Das ist gleiche Systemgr\"o{\ss}e, kein Nachweis gleicher
+Laufzeit. Nur bei $28$ von $160$ Mantelfl\"achen wird die wandseitige
+H\"ohe verk\"urzt. Unver\"andert bleibt der st\"uckweise lineare
+Druckspurraum auf denselben Manteldreiecken, nicht die berechneten
+Druckwerte. Bei $1{,}650\,\mathrm s$ betragen die berichteten
+Druckanteile am Mantelauftrieb f\"ur Elternnetz, Wand und Nachlauf
+$0{,}009093$, $0{,}006085$ und $0{,}009386$.
+Ein vollst\"andiger Ringtest ist dies nicht.
+
+Der berichtete RMS-Fehler des Mantelauftriebs gegen\"uber der
+vorzeichenbehafteten Dortmunder Referenzreihe \"uber $34$ gemeinsame
+Ausgaben bis $1{,}650\,\mathrm s$ sinkt von $0{,}004658$ auf $0{,}003768$
+(Wand, rund $-19{,}1\,\%$); im Nachlauf steigt er auf $0{,}004714$
+(rund $+1{,}2\,\%$). Keine Variante korrigiert das Vorzeichen;
+die Wandprobe vergr\"o{\ss}ert zudem den Widerstandsfehler.
+Die Zahlen sind berichtete Ergebnisse, hier nicht reproduziert.
+Dieses Fenster ist vom Spiegeltest mit $59$ Ausgaben bis
+$2{,}9\,\mathrm s$ getrennt und liefert keine 8-s-Abnahme.
+
+\paragraph{Konvergenz vor Kraftvergleich.}
+\label{par:III_5_dfg_exitcode}
+S.~87 desselben Arbeitsberichts nennt einen FEAT3-Funktionstest
+mit f\"unf konvergierten Schritten bis $0{,}050\,\mathrm s$.
+Im gr\"o{\ss}eren Versuch w\"achst das nichtlineare Residuum dagegen
+von $8{,}61\cdot10^{-5}$ auf $2{,}84\cdot10^7$, obwohl der
+Prozess Exitcode $0$ meldet. Ein regul\"ares Prozessende belegt
+keine gel\"oste Gleichung: Kontrolliere den wahren Defekt nach
+\volref[Abschnitt~II.3]{II}{subsec:II_3_frozen_system}, bevor Zielgr\"o{\ss}en nach dem
+Evidenzvertrag in \abschnref{subsec:III_1_dfg_evidenz} verglichen werden.
+Das ist weder eine Reproduktion des historischen FFL1 noch eine
+neue Erkl\"arung f\"ur den 3D-Auftriebsfehler.
+
+\noindent\textbf{Quellen- und Datengrenze.}
+Die Fundstellen RP01--04, SB/ST S.\ 32--65, ST66--84 und Z05--Z16
+sind in der v12-Quellenmatrix mit Dateihashes gebunden.
+Die Zahlen beziehen sich auf die dokumentierten
+Konfigurationen. Rohfelder, Kraftkurven, Netze, eingefrorene
+Matrizen und weitere Deck-Eingaben m\"ussen vor einer
+Reproduktion oder Wiederverwendung empirischer Grafiken
+objektbezogen nachgewiesen werden.
+
 \section{Zusammenfassung und gestufte \"Ubungsaufgaben}
 \label{sec:III_5_zusammenfassung}
 
@@ -361,16 +908,41 @@ Der Benchmark~CP2 demonstriert exemplarisch, wie Gitter-Boltzmann-Automaten, ada
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}
-  \item Warum betr\"agt der Unterschied zwischen D2Q9-LBM und Vorticity-MoL auf demselben $257^2$-Gitter $15{,}77\,\%$, obwohl Gruppen-QSS4 und \texttt{dop853} bis auf $0{,}000391\,\%$ \"ubereinstimmen?
+  \item Welche beiden diskreten Modelle werden auf dem gemeinsamen $255^2$-Innenfeld beim Abstand von $15{,}77\,\%$ verglichen? Was wird bei der Abweichung von $0{,}000391\,\%$ konstant gehalten?
   \item Was belegt die Abweichung von $13{,}12\,\%$ zwischen einem D2Q9-Schritt $G(\statevec{f})$ und der eng integrierten Hilfs-ODE $\dot{\statevec{f}} = (G(\statevec{f}) - \statevec{f})/\dt$?
   \item Warum bestehen im Zeittransfer-Vergleich zwar $8/14$ Varianten im Endfeld, aber $0/14$ \"uber alle $315$ Zeitpunkte?
   \item Weshalb w\"ahlt man f\"ur die Grob-Fein-\"Uberblendung \glref{eq:III_5_hermite_blend} gerade $w'(0) = w'(1) = 0$?
 \end{enumerate}
 
 \begin{uebungsblock}[\"Ubungen zu Kapitel III.5]
+\begin{aufgabe}[Transfer]{Zwei Drucksonden und der ganze Mantel}
+\label{ex:III_5_dfg_druckkraft}
+Verwende die synthetischen Spuren aus
+\bspref{bsp:III_5_dfg_druckkraft} mit $R=0{,}05\,\mathrm m$
+und $p_0=2\,\mathrm{Pa}$. Berechne beide Sondenwerte und die
+Druckauftriebskraft pro L\"ange. Was \"andert sich bei doppeltem
+$p_0$? Erkl\"are, welche Information den Sonden fehlt.
+
+\textbf{Kontrollrechnung.} Vorn ist $\cos\pi=-1$, hinten
+$\cos0=1$; der Sinus verschwindet an beiden Punkten.
+Also sind $p_{\rm vorn}=-2\,\mathrm{Pa}$ und
+$p_{\rm hinten}=+2\,\mathrm{Pa}$, somit in beiden F\"allen
+$\Delta p=-4\,\mathrm{Pa}$. Mit der K\"orpernormalen ins Fluid
+und Drucktraktion $-p\boldsymbol n$ ergibt die Integration
+$F'_{y,p}(p_+)=-0{,}1\pi\,\mathrm{N/m}\approx-0{,}31416\,\mathrm{N/m}$
+und $F'_{y,p}(p_-)=+0{,}1\pi\,\mathrm{N/m}$.
+Bei doppeltem $p_0$ sind es $\Delta p=-8\,\mathrm{Pa}$ und
+$F'_{y,p}(p_\pm)=\mp0{,}2\pi\,\mathrm{N/m}$.
+Die Sonden erfassen den Sinusanteil nicht, das Kraftintegral schon.
+Dies sind Lehrwerte, keine Dortmunder Messdaten; die quellgebundene
+Zyklusrechnung steht in \abschnref{subsec:III_5_dfg_zyklen}.
+\end{aufgabe}
+
 \begin{aufgabe}[Basis]{Reynolds- und BGK-Parametrisierung f\"ur D2Q9}
 \label{ex:III_5_1}
-Eine D2Q9-Kavit\"atssimulation soll bei $\Rey = 400$ auf einem $129 \times 129$-Gitter mit konstanter Deckelgeschwindigkeit $U_0 = 0{,}08$ laufen. Berechnen Sie die Gitterviskosit\"at $\kinvisc$, die Relaxationszeit $\tau$, die Mach-Zahl $\Ma$ sowie die ben\"otigte Tick-Zahl $n$ f\"ur die Konvektionszeit $t^\ast = 80{,}0$. \loesungsverweis{sol:III_5_1}
+Eine D2Q9-Kavit\"atssimulation soll bei $\Rey = 400$ auf einem $129 \times 129$-Gitter mit konstanter Deckelgeschwindigkeit $U_0 = 0{,}08$ laufen.
+Verwenden Sie die Wandknoten-Konvention. Die W\"ande liegen auf den \"au{\ss}ersten Knoten und haben daher in Gittereinheiten den Abstand $L=N-1=128$.
+Berechnen Sie die Gitterviskosit\"at $\kinvisc$, die Relaxationszeit $\tau$, die Mach-Zahl $\Ma$ sowie die ben\"otigte Tick-Zahl $n$ f\"ur die Konvektionszeit $t^\ast = 80{,}0$. \loesungsverweis{sol:III_5_1}
 \end{aufgabe}
 
 \begin{aufgabe}[Transfer]{Massenerhaltung und Konvergenzrate gegen Ghia}

@@ -6,6 +6,14 @@ from nsa_devs import DesEvent, DesScheduler, HyperTime
 
 
 class DesSchedulerTests(unittest.TestCase):
+    def test_only_event_cancelled_before_run(self) -> None:
+        scheduler = DesScheduler()
+        event = scheduler.schedule(1, "cancelled", self.fail, "cancelled handler ran")
+        scheduler.cancel(event)
+        self.assertEqual(scheduler.run(until=2), 0)
+        self.assertEqual(scheduler.time, HyperTime.at(2))
+        self.assertEqual(scheduler.events, [])
+
     def test_same_time_priorities_are_independent_of_enqueue_order(self) -> None:
         for order in itertools.permutations(("abort", "result", "audit")):
             for drain in (False, True):

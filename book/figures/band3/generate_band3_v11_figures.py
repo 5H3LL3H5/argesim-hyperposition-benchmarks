@@ -46,7 +46,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from argesim_benchmarks.models.c09_fuzzy_tanks import c09_run_benchmark  # noqa: E402
+from argesim_benchmarks.models.c09_fuzzy_tanks import C09Controller, simulate_c09  # noqa: E402
 from argesim_benchmarks.models.c12_collision import c12_task_a  # noqa: E402
 from book.figures.style import (  # noqa: E402
     CREATOR_NAME,
@@ -1292,8 +1292,8 @@ def build_codano_arch() -> DiagramCanvas:
         "CoDA-NO vs. DPOT (nicht \u00e4quivalent)",
         (
             "CoDA-NO (Rahman 2024): Codomain-Variablen-Attn.",
-            "DPOT (Hao ICML 2024): raum-zeitl. Fourier-Attn.",
-            "f\u00fcr Denoising-Pretraining (separates Lit.-Schema)",
+            "DPOT (Hao 2024): erst zeitliche Aggregation,",
+            "dann r\u00e4umlicher Fourier-Mixer (Literaturschema).",
         ),
         role="slate",
         dashed=True,
@@ -1375,15 +1375,15 @@ def build_dpot_lit() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_NO_DPOT_lit_v11", 960, 480)
     dc.add_header(
         "Externe Literatur: DPOT (Hao et al., ICML 2024)",
-        "Autoregressives Denoising-Pretraining mit Fourier-Attention -- KEIN lokaler Benchmark",
+        "Eigenes Schema nach Abb. 2 und Abschn. 3 der Prim\u00e4rquelle",
         badge="EXTERNE LITERATUR",
         badge_role="slate",
     )
-    dc.add_lane(24, 84, 912, 232, "Schematischer Ablauf (keine lokale Implementierung in operators.py)", role="slate", dashed=True)
-    dc.add_box(40, 140, 206, 102, "Verrauschter Kontext", ("Patch-Embed + Rauschen", "Maskierung [t\u2212K..t]"), role="blue", dashed=True, badge="PRETRAIN")
-    dc.add_box(278, 140, 212, 102, "Fourier-Attention", ("Transformer + FFT-Mix", "raum-zeitliche Token"), role="orange", dashed=True, badge="LIT")
-    dc.add_box(522, 140, 188, 102, "Entrauschter Stand", ("Rekonstruktion u_(t+1)", "Denoising-Ziel"), role="green", dashed=True)
-    dc.add_box(742, 140, 178, 102, "Fine-Tuning Rollout", ("Ziel-PDE-Anpassung", "autoregressiv"), role="purple", dashed=True, badge="DOWNSTR.")
+    dc.add_lane(24, 84, 912, 232, "Vorhersage eines Zeitschritts aus mehreren Eingabefeldern", role="slate", dashed=True)
+    dc.add_box(40, 140, 206, 102, "Einbettung", ("Patches je Zeitstand", "mit Positionscode"), role="blue", dashed=True)
+    dc.add_box(278, 140, 212, 102, "Zeitliche Aggregation", ("Zeitmerkmale je Ort", "zusammenfassen"), role="orange", dashed=True)
+    dc.add_box(522, 140, 188, 102, "Fourier-Bl\u00f6cke", ("r\u00e4umlicher Mixer", "FFN f\u00fcr die Kan\u00e4le"), role="green", dashed=True)
+    dc.add_box(742, 140, 178, 102, "Ausgabeprojektion", ("Feld zum n\u00e4chsten", "Zeitschritt"), role="purple", dashed=True)
     dc.add_arrow(246, 191, 278, 191, role="slate", dashed=True)
     dc.add_arrow(490, 191, 522, 191, role="slate", dashed=True)
     dc.add_arrow(710, 191, 742, 191, role="slate", dashed=True)
@@ -1393,10 +1393,10 @@ def build_dpot_lit() -> DiagramCanvas:
         332,
         912,
         82,
-        "Abgrenzung zu lokalen Benchmark-Familien",
+        "Training der Gewichte",
         (
-            "DPOT ist ein externes Foundation-Model-Pretraining-Konzept (ICML 2024) und unterscheidet sich von CoDA-NO",
-            "(Codomain-Variablen-Attention) in Aufmerksamkeit-Achse, Pretraining-Ziel und fehlender M4-Messung.",
+            "Denoising-Vortraining: verrauschte Eingabefelder, unverrauschtes Folgefeld als Ziel.",
+            "Fine-Tuning: Gewichte mit Daten der Zielaufgabe anpassen.",
         ),
         role="amber",
         dashed=True,
@@ -1461,7 +1461,7 @@ def build_band3_lesewege() -> DiagramCanvas:
         # Row 0: Path 1 Benchmark & Referenzstudien (blue)
         ("III.1 Methodik", ("Evidenz, S <= 1", "Pareto, Dolan-More", "Voraus.: I.3, II.1"), "blue"),
         ("III.2 Klassik C01-21", ("Steifheit, C07-DAE", "C12 Sto\u00df, C21-Falte", "Voraus.: I.7-I.9"), "blue"),
-        ("III.3 DES & Hybrid", ("HyperTime, C02/C10", "C09 ZOH < 21,97 s", "Voraus.: II.5, II.6"), "blue"),
+        ("III.3 DES & Hybrid", ("C02-Fluss, C10-Vorrang", "C09 ZOH < 21,97 s", "Voraus.: II.5, II.6"), "blue"),
         ("III.4 C19R Aquifer", ("Green, Peclet, TVD", "Peaceman, Centers", "Voraus.: I.10, II.11"), "blue"),
         # Row 1: Simulation, HPC & Identifikation (green / orange)
         ("III.5 CP2 Kavit\u00e4t", ("D2Q9 vs Vorticity", "Hankel-Blending 5x", "Voraus.: II.7, II.11"), "green"),
@@ -1703,9 +1703,8 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         badge_role="orange",
     )
     # Top-left: Superdense microsteps (t, m) at t = 7 (Bsp. III.3.2)
-    dc.add_lane(24, 84, 468, 256, "Superdense-Takte t=7 (m logisch, keine Dauer)", role="blue")
-    # Vertical timeline lanes for P0, P1, P2
-    for row_i, (pname, py) in enumerate((("P0", 148), ("P1", 206), ("P2", 264))):
+    dc.add_lane(24, 84, 468, 256, "C10-Lehrmodell bei t=7 (m ohne Dauer)", role="blue")
+    for pname, py in (("S2", 148), ("P1", 206), ("P2", 264)):
         dc.add_text(44, py, pname, size=16.0, bold=True, color="navy", ha="left")
         dc.lines.append(LineItem([(76, py), (474, py)], color=PALETTE["grid"], lw=1.4, z=1))
 
@@ -1714,11 +1713,13 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         dc.lines.append(LineItem([(kx, 118), (kx, 294)], color=PALETTE["slate"], lw=1.2, dotted=True, z=1))
         dc.add_text(kx, 314, klbl, size=16.0, bold=True, color="slate")
 
-    dc.add_box(82, 128, 94, 40, "S0,S1 frei", (), role="green", title_size=16.0)
-    dc.add_box(202, 186, 124, 40, "S1 ok; req S2", (), role="amber", title_size=16.0)
-    dc.add_box(202, 244, 124, 40, "req S2 (links)", (), role="blue", title_size=16.0)
+    dc.add_box(82, 128, 94, 40, "frei", (), role="green", title_size=16.0)
+    dc.add_box(82, 186, 94, 40, "h\u00e4lt S1", (), role="amber", title_size=16.0)
+    dc.add_box(202, 128, 124, 40, "an P2", (), role="green", title_size=16.0)
+    dc.add_box(202, 186, 124, 40, "S2 rechts?", (), role="amber", title_size=16.0)
+    dc.add_box(202, 244, 124, 40, "S2 links?", (), role="blue", title_size=16.0)
     dc.add_box(340, 186, 134, 40, "P1 wartet", (), role="orange", dashed=True, title_size=16.0)
-    dc.add_box(340, 244, 134, 40, "P2 erh\u00e4lt S2!", (), role="green", title_size=16.0)
+    dc.add_box(340, 244, 134, 40, "S3 rechts?", (), role="blue", title_size=16.0)
 
     # Top-right: Resource wait-for graph (C04 / C10)
     dc.add_lane(508, 84, 428, 256, "Wartegraph (P_i \u2192 S_j): Zyklus = Deadlock", role="orange")
@@ -1762,15 +1763,12 @@ def build_des_microsteps_waitfor() -> DiagramCanvas:
         dc.add_circle(s_pts[k][0], s_pts[k][1], r_s, label=f"S{k}", role="amber", font_size=16.0)
     dc.add_text(520, 322, "S\u2192P h\u00e4lt (gr\u00fcn) | P\u2192S wartet (orange gestr.)", size=16.0, color="ink", ha="left")
 
-    # Bottom: C09 ZOH stepped control vs continuous tank levels h1, h2 (bild_c09_takte)
-    r09 = c09_run_benchmark()
-    tr0 = r09.transients[0]
-    ts = np.asarray(tr0.times)
-    mask = ts <= 1800.0
-    ts_sub = ts[mask] / 1000.0
-    h1_sub = np.asarray(tr0.h1)[mask]
-    h2_sub = np.asarray(tr0.h2)[mask]
-    u_sub = np.asarray(tr0.control)[mask]
+    # C09: the lower panels show only the first 1800 s of the I-FC1 transient.
+    trace = simulate_c09(C09Controller.IFC1, t_bound=1800.0)
+    ts_sub = np.asarray(trace.times) / 1000.0
+    h1_sub = np.asarray(trace.h1)
+    h2_sub = np.asarray(trace.h2)
+    u_sub = np.asarray(trace.control)
 
     ph_h = PlotHelper(
         dc,
@@ -2114,13 +2112,13 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_06a_gil_vs_smt_multiprocessing_v11", 960, 660)
     dc.add_header(
         "Parallelisierung: GIL vs. Prozess-Pool & SMT (Kap. III.6)",
-        "Python-Thread-Serialisierung, separate Interpreter, OpenMP-Kerne & Cache-S\u00e4ttigung",
+        "Python-Threads, separate Interpreter und gemeinsam genutzte Ressourcen",
         badge="III.6 | KONKURRENZ",
         badge_role="blue",
     )
 
     # Lane A: ThreadPool (GIL) vs ProcessPool (multiprocessing)
-    dc.add_lane(24, 82, 912, 168, "A: Python ThreadPool (1 GIL-Mutex) vs. ProcessPool (eigene Interpreter)", role="orange")
+    dc.add_lane(24, 82, 912, 168, "A: Python-Threads und Prozesse (Schema und archivierte Laufzeitvergleiche)", role="orange")
 
     # Left sub-block: GIL serialization
     dc.add_box(
@@ -2131,7 +2129,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         "GIL",
         ("1 Mutex", "im Prozess", "blockiert"),
         role="orange",
-        badge="ENGPASS",
+        badge="SCHEMA",
         title_size=16.5,
         body_size=16.0,
     )
@@ -2148,7 +2146,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         dc.add_rect(sx, sy, sw, 26, fill=scol, stroke=PALETTE["ink"], lw=1.0, rx=4.0, alpha=0.94, z=3)
         dc.add_text(sx + sw / 2.0, sy + 13, slbl, size=16.0, bold=True, color=tcol, check_overlap=False)
     dc.add_text(305, 204, "CP1-B p=2: S2 = 0,0603 (3,01 %)", size=16.0, bold=True, color="orange", box_bounds=(152, 126, 306, 108))
-    dc.add_text(305, 223, "Karp-Flatt f_e = 32,18 (Blockade)", size=16.0, color="ink", box_bounds=(152, 126, 306, 108))
+    dc.add_text(305, 223, "f_e = 32,18: langsamer als seriell", size=16.0, color="ink", box_bounds=(152, 126, 306, 108))
 
     # Right sub-block: ProcessPool
     dc.add_box(
@@ -2156,8 +2154,8 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         126,
         214,
         108,
-        "Prozess 0 (Kern 0)",
-        ("eigener GIL + Heap", "IPC nur an Grenzen"),
+        "Python-Prozesspool",
+        ("CP2/C1: 64 IVPs", "unabh. Oszillatoren"),
         role="green",
         badge="MP-POOL",
         title_size=16.0,
@@ -2167,8 +2165,8 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         126,
         214,
         108,
-        "Prozess 1 (Kern 1)",
-        ("CP2 p=2: S2 = 1,188", "E = 59,4 %, f_e = 0,684"),
+        "Strong Scaling",
+        ("2 Prozesse: S2 = 1,188", "4 Prozesse: S4 = 1,246"),
         role="green",
         badge="MP-POOL",
         title_size=16.0,
@@ -2194,7 +2192,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
         304,
         128,
         "Shared L3 & RAM-Bus",
-        ("2 phys. / 4 log. SMT-CPUs", "CP2 p=4: S4 = 1,246 (E=31,2 %)", "EPYC: 2,542 -> 0,633 bei Last!"),
+        ("2 phys. / 4 log. CPUs im Schema", "EPYC: 2,542 -> 0,633 bei Last!"),
         role="purple",
         dashed=True,
         badge="BANDWIDTH",
@@ -2218,7 +2216,7 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
     )
 
     for x, role, lbl, dashed in (
-        (36, "orange", "GIL-Engpass / SMT-Last", False),
+        (36, "orange", "GIL / SMT (Schema)", False),
         (274, "green", "Skalierte Prozesse / Regel", False),
         (542, "blue", "Physische Kerne", False),
         (730, "purple", "Shared L3 / RAM-Bus", True),

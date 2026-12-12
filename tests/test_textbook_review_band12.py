@@ -134,8 +134,16 @@ class TestTextbookReviewBand12(unittest.TestCase):
             r"\textbf{Fall $E_n > 1$ (Ablehnung):}",
             r"\end{algorithmus}",
         )
-        self.assertIn(r"\hstep_{\mathrm{neu}}\ge\hstep", adaptive)
-        self.assertIn(r"\max(\hmin,\,\hstep_{\mathrm{raw}})", adaptive)
+        self.assertIn(r"\texttt{rk23} bricht bei $\hstep\le\hmin$ ab", adaptive)
+        self.assertIn(r"\hstep\leftarrow\max(\hmin,\hstep_{\mathrm{raw}})", adaptive)
+        self.assertIn(r"\texttt{rk45} speichert den verkleinerten Vorschlag ohne unteres Klemmen", adaptive)
+        before_trial = excerpt(
+            "band2/ch12_ode_solver_adaptiv.tex",
+            r"Setze $R \leftarrow \tend-t$",
+            r"\item Berechne die Stufen",
+        )
+        self.assertIn(r"brich bei $t_+\le t$ ab", before_trial)
+        self.assertIn(r"$t+\hstep=t$ oder $\hstep<\min(\hmin,R)$", before_trial)
 
 
 if __name__ == "__main__":

@@ -853,8 +853,8 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_a.set_ylabel("$g(\\theta)$", fontsize=16.0)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=2, fontsize=16.0, frameon=False, columnspacing=0.7)
 
-    # Panel B: Asymmetric ULP bracket at t = 1e8 s
-    _panel_header(fig, "B", "Asymmetrische ULP-Schranke ($t=10^8$ s)", 494, 622, w_u, h_u)
+    # Panel B: Uniform binary64 spacing inside the binade containing 1e8 s
+    _panel_header(fig, "B", "Gleiche ULP-Abst\u00e4nde ($t=10^8$ s)", 494, 622, w_u, h_u)
     ax_b = _add_rect_ax(fig, 494, 360, 442, 250, w_u, h_u, schematic=True)
     ax_b.plot([36, 406], [148, 148], color=INK, lw=2.6)
     for px, lbl in ((76, "$t_k$"), (218, "$t_{k+1}$"), (360, "$t_{k+2}$")):
@@ -896,7 +896,7 @@ def build_v11_05() -> tuple[V11FigureMeta, dict[str, Any]]:
     meta = V11FigureMeta(
         figure_id="fig_II_05_hermite_ulp_bracket_v11",
         figure_type="Geometrical mathematical constructions",
-        concept="Cubic Hermite extremum splitting, asymmetric IEEE-754 ULP bracket, QSS grazing roots, and Saltation shift",
+        concept="Cubic Hermite extremum splitting, equal binary64 spacings at 1e8 s, QSS grazing roots, and Saltation shift",
         didactic_purpose="Explain root-isolation pitfalls in StateThreshold/QSS and restore qss_kontakt.svg + k5_saltation.svg.",
         data_provenance="Analytic Hermite extremum splitting, IEEE-754 ulp(1e8), and eq:II_5_saltation",
         related_equation="eq:II_5_time_budget; eq:II_5_iqi; eq:II_5_saltation",
@@ -974,7 +974,7 @@ def build_v11_06() -> tuple[V11FigureMeta, dict[str, Any]]:
         didactic_purpose="Visualize Parallel-DEVS bag collection and confluent dispatch and restore atlas_essverlauf.svg.",
         data_provenance="Chapter II.6 atomic/coupled DEVS definitions eq:II_6_atomic_devs..eq:II_6_hyper_order",
         related_equation="eq:II_6_atomic_devs; eq:II_6_coupled_devs; eq:II_6_hypertime",
-        related_example="ch16 DEVS coupled bag & C04/C10 trace",
+        related_example="ch16 DEVS coupled bag and C04 pair-grant teaching example",
         book_location="Band II, Kap. II.6 (ch16_des_devs_kopplung.tex)",
         finding_ids=("M8-B2A-008", "M8-B2A-009"),
         legacy_svg_paths=("docs/lehrbuch/gesamtausgabe/abbildungen/atlas_essverlauf.svg",),
@@ -1528,8 +1528,8 @@ def build_v11_11() -> tuple[V11FigureMeta, dict[str, Any]]:
     ax_b.add_patch(Circle(node_b, 9.0, facecolor=BLUE, edgecolor=NAVY, lw=2.0, zorder=5))
     _draw_arrow(ax_b, node_b, (272.0, 182.0), color=ORANGE, lw=2.4)
     _draw_arrow(ax_b, (272.0, 182.0), (221.0, 122.0), color=GREEN, lw=2.4, ls="--")
-    ax_b.text(302, 146, "$f_i^*(t)$\n$\\to f_{\\bar{\\imath}}$", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
-    ax_b.text(221, 36, "$+6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center")
+    ax_b.text(302, 146, "$f_i^*(t)\\to f_{\\bar{\\imath}}$\n$i$ auslaufend", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="left", va="center")
+    ax_b.text(221, 36, "$-6w_i\\rho_w(\\mathbf{c}_i\\cdot\\mathbf{u}_w)$: exakt massentreu!", fontsize=16.0, fontweight="bold", color=DARK_GREEN, ha="center")
 
     _panel_header(fig, "C", "Zou-He am Deckel", 494, 296, w_u, h_u)
     ax_c = _add_rect_ax(fig, 494, 26, 442, 256, w_u, h_u, schematic=True)

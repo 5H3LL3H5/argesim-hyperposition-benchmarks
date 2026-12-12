@@ -232,11 +232,11 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_3}}
 \label{sol:II_9_3}
 \begin{enumerate}[label=\alph*)]
-  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten betragen die Baumh\"ohen $h_d = \lceil \log_d N \rceil$:
+  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten ergeben sich die folgenden Schranken aus $H_d = \lceil \log_d N \rceil$:
   \begin{itemize}
-    \item $d = 2$: $h_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
-    \item $d = 4$: $h_4 = \log_4(2^{16}) = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche ($2\times$ flacher!), ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene), allerdings liegen alle $4$ Kinder in ein oder zwei Cache-Zeilen nebeneinander.
-    \item $d = 8$: $h_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. F\"ur gemischte \texttt{push}/\texttt{pop}-Lasten ist $d = 4$ daher meist optimal.
+    \item $d = 2$: $H_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
+    \item $d = 4$: $H_4 = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche, ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene).
+    \item $d = 8$: $H_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. Die Schranken zeigen den Zielkonflikt zwischen Baumh\"ohe und Vergleichen je Ebene. Ein \texttt{push} kann bei jedem $d$ schon nach einem Elternvergleich enden. Die Schranken geben keinen festen Faktor f\"ur die tats\"achlichen Vergleichszahlen oder Speicherzugriffe vor.
   \end{itemize}
   \item Mit seriell/unbeschleunigtem Restanteil $1 - f_{\mathrm{cal}} = 0{,}92$ und perfekt auf Kosten $0$ beschleunigtem Kalender ($f_{\mathrm{cal}} = 0{,}08$) liegt die Amdahl-Obergrenze bei
   \[
@@ -254,7 +254,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     \item Auch bei $100$ lokalen Heaps bleiben diese sieben Operationen erhalten. Jede kostet bis zu $\log_2(100)$ Einheiten. \"Andert sich dabei in $k$ F\"allen das jeweilige Partitionsminimum, kommen $k\log_2(100)$ f\"ur das Verzeichnis hinzu, bei einer separaten Aktualisierung je Operation $0\le k\le7$. Die Zahl lokaler Nachbarn legt $k$ nicht fest. F\"ur eine Cachetrefferquote ben\"otigt man Datenlayout, Arbeitsmenge und eine Messung am Rechner.
   \end{enumerate}
   \needspace{4\baselineskip}
-  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide \mbox{Hierarchiestufen} (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
+  \item Bei Breite $10$ geh\"oren $3$, $5$ und $7$ zur Epoche $0$. Das lokale Minimum sinkt von $5$ auf $3$, der obere Heap bleibt $[0]$. Die Entnahmereihenfolge lautet $3,5,7$. Zum lokalen Heap kommen beim \texttt{HierarchicalCalendar} Epochen-Lookups sowie Heap-Operationen f\"ur neue Epochen-IDs oder verwaiste IDs am Kopf hinzu. Im angegebenen M3-Lauf mit $N=3000$ dauerte der Lauf mit \texttt{HierarchicalCalendar} $155{,}75\,\unit{ms}$, mit \texttt{LadderQueue} $84{,}15\,\unit{ms}$. Die Gesamtzeiten geben die Rangfolge f\"ur diese Last an. Die Kosten der einzelnen Operationen erfordern separate Messungen.
 \end{enumerate}
 
 % ==========================================================================
@@ -394,7 +394,7 @@ An der ruhenden Westwand ($x = 0$, $u_x = u_y = 0$) sind nach dem Streaming $f_0
     = -\bigl(6 w_2 \rho (0) + 6 w_5 \rho (+1) + 6 w_6 \rho (-1)\bigr)\,u_{\mathrm{lid}}
     = -6\rho u_{\mathrm{lid}}\left(\frac{1}{36} - \frac{1}{36}\right) = 0.
   \]
-  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0, N-1)$ verlassen $k=5$ ($ny=N$), $k=2$ ($ny=N$) und $k=6$ (\mbox{$nx=-1$} \emph{und} \mbox{$ny=N$}), sowie an der Seitenwand $k=3$ (\mbox{$nx=-1$}) das Gebiet. Nur wenn die linke/rechte Ecke entweder den Seitenwand-Anteil ($u_w=0$) oder konsequent genau die Deckel-Korrektur f\"ur beide diagonalen Deckelaustritte $k \in \{5, 6\}$ symmetrisch anwendet ($c_{5x} + c_{6x} = 0$, also kein einseitiges Abschneiden von $k=6$ links bzw.\ $k=5$ rechts!), bleibt die Summe der Ladd-Terme auch in den zwei Eckzellen exakt null.
+  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0,N-1)$ kreuzen $k\in\{2,5,6\}$ den Deckel ($ny=N$). Bei $k=6$ liegt das Ziel zugleich links au{\ss}erhalb des Gitters. $k\in\{3,7\}$ kreuzen allein die linke Seitenwand ($nx=-1$); f\"ur $k=7$ gilt $ny=N-2$. In der C++-Skizze entscheidet $ny=N$ \"uber die Ladd-Korrektur. Damit kompensieren sich auch in den Ecken die Beitr\"age der beiden Deckeldiagonalen $k=5,6$; f\"ur die reinen Seitenwandaustritte bleibt es bei der Reflexion. Bei einer ruhenden Eckkonvention entfallen beide Deckelkorrekturen. Das einseitige Weglassen von $k=6$ links oder $k=5$ rechts zerst\"ort den Ausgleich.
 \end{enumerate}
 
 % ==========================================================================

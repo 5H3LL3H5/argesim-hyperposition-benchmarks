@@ -21,7 +21,7 @@ CHAPTERS = run_path(str(CORE_EXP / "kapitelproben.py"))
 
 class TextbookTests(unittest.TestCase):
     def test_published_textbook_and_lab_match_their_inputs(self):
-        book.check(book.DOCS)
+        book.check(book.DOCS, expected_edition="v12.0")
 
     def test_published_core_lab_contains_required_offline_inputs(self):
         expected_minis = {
@@ -676,7 +676,9 @@ class TextbookTests(unittest.TestCase):
         ch13_txt = (
             book.CANONICAL / "band2" / "ch13_implizit_jacobi_linear.tex"
         ).read_text(encoding="ascii")
-        self.assertIn("b = n_x = 65", ch13_txt)
+        self.assertIn(r"$65\times33$ ($d=2145$)", ch13_txt)
+        self.assertIn(r"($j n_x+i$) ist die Halbbandbreite durch $\max(n_x,2)$", ch13_txt)
+        self.assertIn(r"Abstand $2n_y$", ch13_txt)
 
         ch18_txt = (
             book.CANONICAL / "band2" / "ch18_liqss_stiff_qss.tex"

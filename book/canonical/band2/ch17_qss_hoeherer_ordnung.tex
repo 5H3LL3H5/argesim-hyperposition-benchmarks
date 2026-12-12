@@ -162,7 +162,22 @@ Die n\"achste Meldung wird nun an der oberen Bandgrenze $q(t_1^+) + \dq = r\,\dq
 vergeht. Damit betr\"agt die exakte Periode $\qssperiod(r) = \Delta t_1 + \Delta t_2 = \frac{1}{a}(\frac{1}{r} + \frac{1}{1-r}) = \frac{1}{a\,r(1-r)}$. Da $r(1-r) = \frac{1}{4} - (r - \frac{1}{2})^2 \le \frac{1}{4}$ gilt, folgt $\qssperiod(r) \ge 4/a$ mit Gleichheit genau bei $r = 1/2$. Im Spezialfall $q = 0$ ist $\tdot{x} \equiv 0$, und es tritt kein weiteres Ereignis auf. Da sich $\dq$ in beiden Halbzeiten herausk\"urzt, bleibt $\qssperiod(r)$ unabh\"angig von der Quantenbreite.
 \end{proof}
 
-Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} werden wir sehen, wie gerade diese k\"unstliche Hysterese-Oszillation bei gro{\ss}en Raten $a \gg 1$ (steife Systeme!) zur expliziten Chattering-Katastrophe f\"uhrt und wie \texttt{LIQSS} sie behebt.
+Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} untersuchen wir, wann solche schnellen Ereignisse die Kosten dominieren und wie \texttt{LIQSS} beim linearen Testproblem die Bandverletzung behandelt.
+
+Eine dimensionsbehaftete Rate $a$ alleine kennzeichnet keine
+Steifigkeit. Entscheidend ist, ob der stabilit\"atsbedingt notwendige
+Schritt viel kleiner als der zur Aufl\"osung der interessierenden
+Dynamik erforderliche Schritt ist. Bei $\tdot{x}=-ax$, $x(0)=1$,
+Endzeit $T=1/a$ und 100 expliziten Euler-Schritten gilt
+\[
+  h=T/100,\qquad \frac{h}{2/a}=\frac{1}{200},\qquad
+  x_{100}=(1-ah)^{100}=0{,}99^{100}\approx 0{,}36603234.
+\]
+F\"ur $a=1\,\mathrm{s}^{-1}$ und $a=10^6\,\mathrm{s}^{-1}$ sind
+das Schrittverh\"altnis und die Abweichung von $\mathrm e^{-1}$
+gleich. Anders liegt der Fall, wenn eine schnelle abklingende Mode
+die Stabilit\"atsgrenze bestimmt, w\"ahrend eine wesentlich langsamere
+Mode die beobachtete Dynamik vorgibt.
 
 % =============================================================================
 \section{Globale Fehlerschranke: Vom lokalen Quantum zur Bahn}
@@ -349,13 +364,13 @@ Auf der begleitenden Polynom-Integratorkette $\tdot{s} = 1$, $\tdot{x} = s$ ($s(
 
 \subsection{Ursprungsverschiebung bei externen Ereignissen}
 
-Trifft nach verstrichener Zeit $\Delta t_{\mathrm{el}}$ eine Nachbarmeldung ein, d\"urfen die noch laufenden Polynome anderer Komponenten \emph{nicht} im alten lokalen Koordinatensystem verbleiben. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) wertet die neuen Taylor-Koeffizienten am Ursprung $s_0 = \Delta t_{\mathrm{el}}$ mittels Binomialsatz aus:
+Trifft zum Zeitpunkt $t_*$ eine Nachbarmeldung ein, werden im sparsamen Lehrschema die f\"alligen und abh\"angigen Komponenten dauerhaft umgeankert und neu geplant. Eine unbetroffene Komponente $i$ beh\"alt ihren Ursprung $\tau_i$, ihre Version und ihren g\"ultigen Termin: Ein Nachbar liest ihren Wert bei $s=t_* - \tau_i$ oder verschiebt nur eine Arbeitskopie. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) berechnet mit $\Delta t_{\mathrm{el}}=t_*-\tau_i$ die Taylor-Koeffizienten am neuen Ursprung mittels Binomialsatz:
 \begin{equation}
   \tilde{c}_m = \sum_{j=m}^{p} c_j \binom{j}{m} \Delta t_{\mathrm{el}}^{\,j-m},
   \qquad m = 0, \dots, p.
   \label{eq:II_7_shift}
 \end{equation}
-Bei \texttt{QSS2} ($\qstate{}(s) = q_0 + q_1 s$) wird der konstante Term zu $q_0 + q_1\Delta t_{\mathrm{el}}$, w\"ahrend $q_1$ erhalten bleibt; bei \texttt{QSS3} \"andert sich zus\"atzlich der lineare Koeffizient um $2 q_2 \Delta t_{\mathrm{el}}$. Ein vergessener Ursprungswechsel verschiebt den n\"achsten Quantisierungszeitpunkt, obwohl alle Koeffizienten zuvor korrekt waren.
+Bei \texttt{QSS2} ($\qstate{}(s) = q_0 + q_1 s$) wird der konstante Term zu $q_0 + q_1\Delta t_{\mathrm{el}}$, w\"ahrend $q_1$ erhalten bleibt; bei \texttt{QSS3} \"andert sich zus\"atzlich der lineare Koeffizient um $2 q_2 \Delta t_{\mathrm{el}}$. Falsch w\"are es, die alte Darstellung mit dem neuen Ursprung auszuwerten. Der dichte \texttt{qss1}-Kern scannt die Kandidaten; die Gleichwertigkeit des versionierten Mehrkomponentenkalenders ist damit nicht nachgewiesen.
 
 \subsection{Nullstellenisolation, Ausl\"oschung, Subnormale und Sturm-Ketten}
 \label{sec:II_7_wurzeln}
@@ -484,10 +499,10 @@ Da alle Eintr\"age f\"ur $t \ge 0$ nichtnegativ sind und beide Zeilensummen exak
 \label{alg:II_7_qss}
 \textbf{Eingabe:} Autonome RHS $\statevec{f}(\statevec{q})$, Startwert $\statevec{y}_0$, Quanten $\dq_i$, Ordnung $p \in \{1..4\}$, Abh\"angigkeitsgraph $\mathcal{D}(i)$.
 \begin{enumerate}
-  \item \textbf{Bootstrap:} Setze $t \leftarrow \tzero$ und f\"ur jede Komponente den Segmentursprung $\tau_i\leftarrow \tzero$, $x_i[0] \leftarrow y_{0,i}$, bestimme anf\"angliche Taylor-Polynome $\xpoly{i}, \qpoly{i}$ (\glref{eq:II_7_state_taylor}), setze $\mathrm{ver}_i \leftarrow 0$ und plane f\"ur alle $i$ die fr\"uheste positive Wurzel von \glref{eq:II_7_root_eq} in den Ereigniskalender.
+  \item \textbf{Bootstrap:} Setze $t \leftarrow \tzero$ und f\"ur jede Komponente den Segmentursprung $\tau_i\leftarrow \tzero$, $x_i[0] \leftarrow y_{0,i}$, bestimme anf\"angliche Taylor-Polynome $\xpoly{i}, \qpoly{i}$ (\glref{eq:II_7_state_taylor}), setze $\mathrm{ver}_i \leftarrow 0$ und bestimme f\"ur jede Komponente $j$ die fr\"uheste positive lokale Wurzel $s$ von \glref{eq:II_7_root_eq}. Trage bei endlichem $s$ den Kalendereintrag $(\tau_j+s, j, \mathrm{ver}_j)$ ein.
   \item \textbf{N\"achsten Beutel w\"ahlen:} Entnimm den fr\"uhesten g\"ultigen Zeitpunkt $t_*$ (\"uberspringe Eintr\"age mit $\mathrm{ver} \neq \mathrm{ver}_i$) und sammle alle gleichzeitig f\"alligen Indizes $I = \{i : t_i = t_* \land \mathrm{ver} = \mathrm{ver}_i\}$. Ist der Kalender leer oder $t_* \ge \tend$, werte jedes $\xpoly{i}$ bei $\tend - \tau_i$ aus und beende.
   \item \textbf{Phase 1 (Fortschreiben \& Ausgaben):} F\"ur alle beeinflussten Indizes $J = I \cup \bigcup_{i \in I}\mathcal{D}(i)$ verschiebe $\xpoly{j}, \qpoly{j}$ per \glref{eq:II_7_shift} um $t_*-\tau_j$ und setze $\tau_j\leftarrow t_*$. Lies ben\"otigte Nachbarwerte ebenfalls relativ zu deren eigenem Ursprung. Setze $t \leftarrow t_*$ und f\"ur jedes $i \in I$ aktualisiere $\qpoly{i} \leftarrow \xpoly{i}[0:p-1]$ (bei relativen Quanten passe $\dq_i$ nach \glref{eq:II_7_rel_quantum} an).
-  \item \textbf{Phase 2 (Neuplanung):} Berechne die neuen lokalen Taylor-Koeffizienten der rechten Seite f\"ur alle $j \in J$, aktualisiere $\xpoly{j}$, erh\"ohe $\mathrm{ver}_j \leftarrow \mathrm{ver}_j + 1$ und trage die neue Wurzel von \glref{eq:II_7_root_eq} (falls $<\infty$) mit $\mathrm{ver}_j$ ein. Gehe zu Schritt~2.
+  \item \textbf{Phase 2 (Neuplanung):} Berechne die neuen lokalen Taylor-Koeffizienten der rechten Seite f\"ur alle $j \in J$, aktualisiere $\xpoly{j}$, erh\"ohe $\mathrm{ver}_j \leftarrow \mathrm{ver}_j + 1$ und trage f\"ur die neue endliche lokale Wurzel $s$ von \glref{eq:II_7_root_eq} den Eintrag $(\tau_j+s, j, \mathrm{ver}_j)$ ein. Bei $\tau_j=1/4$ und $s=1/3$ ist der absolute Termin $7/12$. Gehe zu Schritt~2.
 \end{enumerate}
 \end{algorithmus}
 Warum hat jede Komponente eine eigene Uhr? F\"ur $\dot x_1=1$, $\dot x_2=2$, $x(0)=(0,0)$ und $\Delta Q=1$ meldet die zweite Komponente erstmals bei $t=0{,}5$. Die erste hat dort keine \"Anderung erfahren. Bei $T=0{,}75$ erh\"alt man $x_1=0+1\cdot0{,}75=0{,}75$ und $x_2=1+2(0{,}75-0{,}5)=1{,}5$. Der letzte globale Ereigniszeitpunkt w\"are f\"ur die erste Komponente der falsche Ursprung.

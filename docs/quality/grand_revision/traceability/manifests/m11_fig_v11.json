@@ -396,19 +396,23 @@
       "book_section": "II.5",
       "command": [
         "python3",
-        "book/figures/band2/generate_band2_v11_figures.py"
+        "-B",
+        "-c",
+        "from book.figures.band2.generate_band2_v11_figures import build_v11_05; build_v11_05()"
       ],
       "config_path": "book/figures/band2/generate_band2_v11_figures.py",
       "data_path": "book/figures/band2/fig_II_05_hermite_ulp_bracket_v11.pdf",
-      "data_sha256": "b395e4d93a80ce98b44c6a62aa7fe5863a0f519893f2198802255cd7a64ae1a6",
+      "data_sha256": "90c7f3d8f1c16dc38f9cfb5cd85a3f1b21165edef311db9771afc5faa30d8e15",
       "experiment_id": "m11_band2_fig_II_05_hermite_ulp_bracket_v11",
       "figure_id": "fig_II_05_hermite_ulp_bracket_v11",
-      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
-      "notes": "Cubic Hermite extremum splitting, asymmetric IEEE-754 ULP bracket, QSS grazing roots, and Saltation shift (Geometrical mathematical constructions)",
-      "seed": 42,
+      "git_commit": "1ae89e0dee79483ee2b7d0d3ad8d0df35de79586",
+      "notes": "Cubic Hermite extremum splitting, equal binary64 spacings at 1e8 s, QSS grazing roots, and Saltation shift. Only build_v11_05 was run, with the unchanged book style. The author used an isolated wrapper omitting four unused ARGESIM imports. Standalone figure checked; independent review pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:10:00Z"
+      "solver_version": "Matplotlib 3.10.9; NumPy 1.26.4",
+      "svg_path": "book/figures/band2/fig_II_05_hermite_ulp_bracket_v11.svg",
+      "svg_sha256": "32fd856b324677c524732fc540c0bdedc70757109fa7e9e42b597420f9ad6562",
+      "verified_utc": "2026-12-09T06:33:55Z"
     },
     {
       "artifact_id": "m11:fig:fig_II_06_pdevs_collect_confluent_v11",
@@ -640,10 +644,10 @@
       ],
       "config_path": "book/figures/band2/generate_band2_v11_figures.py",
       "data_path": "book/figures/band2/fig_II_11_d2q9_collide_stream_bc_v11.pdf",
-      "data_sha256": "0562872dbf16ce01f8ff0bdf107042de5c0ea6b04ca42be50e6fabcef73e439b",
+      "data_sha256": "592959a2759a0ac6720b8297f2f8cec8cd295d966b1ce9abe2308e26d51e5550",
       "experiment_id": "m11_band2_fig_II_11_d2q9_collide_stream_bc_v11",
       "figure_id": "fig_II_11_d2q9_collide_stream_bc_v11",
-      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
+      "git_commit": "66686d4b5383b21331a8a7c13824a74c0474a8a1",
       "notes": "D2Q9 BGK collide-then-stream cycle and half-way bounce-back/Ladd vs node-centered Zou-He boundary conditions (Algorithm execution diagrams)",
       "seed": 42,
       "solver_id": "matplotlib+style.py",
@@ -856,19 +860,24 @@
       "book_section": "III.8",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_08_codano_architecture_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_08_codano_architecture_v11.pdf",
-      "data_sha256": "1590855d048b4dda7c66b0415f1d08814ca2e87c6b5dd34ce710db10f574407f",
+      "data_sha256": "f34e5bd853ad5392bcf6a68a5d9d9e02aa0e2a8ddbfdae64e6b3b4ae543e11c6",
       "experiment_id": "m11_band3_fig_III_08_codano_architecture_v11",
       "figure_id": "fig_III_08_codano_architecture_v11",
-      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
-      "notes": "CoDANO2d codomain variable-token V x V multi-head attention vs. spatial HW x HW attention (Data-flow diagrams)",
-      "seed": 42,
+      "git_commit": "f0f9570214c0796ffa28fc9a8be0417d1ce4dc89",
+      "notes": "CoDANO architecture and a DPOT inset distinguishing temporal aggregation from spatial Fourier mixing. Standalone author render and visual inspection; independent page review pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:10:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-09T17:39:16Z",
+      "svg_path": "book/figures/band3/fig_III_08_codano_architecture_v11.svg",
+      "svg_sha256": "404d0ee61cacaf7b030ffd16baac6be4f2978f38508f37b1603c07aac898cb14"
     },
     {
       "artifact_id": "m11:fig:fig_III_08_modal_physics_architecture_v11",
@@ -896,19 +905,24 @@
       "book_section": "III.8",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_NO_DPOT_lit_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_NO_DPOT_lit_v11.pdf",
-      "data_sha256": "bdaa0f624b1892e9d1608fb8122c29a0a30ec7ae5f839904b505f09205ab5fc1",
+      "data_sha256": "66a88427f531ec2a066ce738e635490b37a987f0761706c51b037f6b1bf1008a",
       "experiment_id": "m11_band3_fig_III_NO_DPOT_lit_v11",
       "figure_id": "fig_III_NO_DPOT_lit_v11",
-      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
-      "notes": "External literature DPOT (Hao et al., ICML 2024) denoising pretraining + Fourier attention (Data-flow diagrams)",
-      "seed": 42,
+      "git_commit": "f0f9570214c0796ffa28fc9a8be0417d1ce4dc89",
+      "notes": "Original DPOT literature schematic after Hao et al., ICML 2024, Fig. 2 and Sec. 3. Forward prediction and weight training are shown separately. Standalone author render and visual inspection; independent page review pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:10:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-09T17:39:16Z",
+      "svg_path": "book/figures/band3/fig_III_NO_DPOT_lit_v11.svg",
+      "svg_sha256": "60ac4b6c4002f8f95c02868763b76dc71a550a63c51f0bd000f2ce01afb479bd"
     },
     {
       "artifact_id": "m11:fig:fig_III_NO_PCM_lit_v11",
@@ -936,19 +950,24 @@
       "book_section": "III.0",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_00_band3_lesewege_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_00_band3_lesewege_v11.pdf",
-      "data_sha256": "2810afdeb0625fd69b5744da551722ea24274cab1e6c31998c8fb3e5f96775ba",
+      "data_sha256": "b408f2b85951010fd24e95c76bf71d32fdffdc673087329f04ab0151eb879065",
       "experiment_id": "m11_band3_fig_III_00_band3_lesewege_v11",
       "figure_id": "fig_III_00_band3_lesewege_v11",
-      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
-      "notes": "Band III 3x4 chapter learning map with Band I/II prerequisites and three reading paths (Cross-volume learning maps)",
-      "seed": 42,
+      "git_commit": "f0f9570214c0796ffa28fc9a8be0417d1ce4dc89",
+      "notes": "Band III reading map with C02 flow and C10 priority. Standalone author render and visual inspection; independent page review pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:10:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-09T17:39:16Z",
+      "svg_path": "book/figures/band3/fig_III_00_band3_lesewege_v11.svg",
+      "svg_sha256": "fcf22c39e60be33c51528b06db416669eaa9b544076ad75bee6ca3ba19f6d799"
     },
     {
       "artifact_id": "m11:fig:fig_III_01_evidence_gates_error_budget_v11",
@@ -1016,19 +1035,24 @@
       "book_section": "III.3",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_03_des_microsteps_waitfor_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_03_des_microsteps_waitfor_v11.pdf",
-      "data_sha256": "fa21d3127161e9a0b18d5126c40ea0940b17c117908548cfed8569dc45645023",
+      "data_sha256": "70464d3bf1e99dc311c195c47a7b34495d42c0df3844b54ded55e407c50aa94b",
       "experiment_id": "m11_band3_fig_III_03_des_microsteps_waitfor_v11",
       "figure_id": "fig_III_03_des_microsteps_waitfor_v11",
-      "git_commit": "853bef74a838a04c47993d69805b5800ef42fb9b",
-      "notes": "Superdense (t, k) microsteps at t=7, C04/C10 wait-for cycle graph, and C09 ZOH stepped control (Event timelines)",
-      "seed": 42,
+      "git_commit": "652ff884d32acdc49e468381965260c96fb89a98",
+      "notes": "C10 teaching timeline with P1 holding S1 and S2 free. The C09 lower panels show I-FC1 at 19 output times, 0 to 1800 s; their SVG geometry and labels match the previous drawing. Standalone author render and visual inspection; independent page review pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:10:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-09T17:55:39Z",
+      "svg_path": "book/figures/band3/fig_III_03_des_microsteps_waitfor_v11.svg",
+      "svg_sha256": "f77c1f21f261d5808b6e6e31c6cd6772936441720627dadb4199d41b78f802cc"
     },
     {
       "artifact_id": "m11:fig:fig_III_04_c19r_grid_peaceman_v11",
@@ -1096,19 +1120,24 @@
       "book_section": "III.6",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_06a_gil_vs_smt_multiprocessing_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.pdf",
-      "data_sha256": "24f8c5a6f3c96bb7116f0c7d931fa973ce6f12668f89afe4c102a9003b5831f8",
+      "data_sha256": "7ae14048b415c67fbf5bd6437b625c966da67a8b1a84dfdd3a2c272ff9d5c018",
       "experiment_id": "m13_band3_fig_III_06a_gil_vs_smt_multiprocessing_v11",
       "figure_id": "fig_III_06a_gil_vs_smt_multiprocessing_v11",
-      "git_commit": "42ea24e6681a0b2221300c0f03363928da4df7bb",
-      "notes": "Regenerated from the indicated source revision. Karp-Flatt values describe measured overhead; causal interpretations require a controlled comparison.",
-      "seed": 42,
+      "git_commit": "3e0daffa6ee484a024a15b1611b08bebe0ab3f56",
+      "notes": "CP1 thread slowdown and CP2/C1 64 independent oscillator IVPs in the Python process pool, separate from OpenMP. Standalone author render and visual inspection; independent page review pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-08T03:03:31Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-09T17:44:59Z",
+      "svg_path": "book/figures/band3/fig_III_06a_gil_vs_smt_multiprocessing_v11.svg",
+      "svg_sha256": "8167dc19b6e8f0301e014d53b7020fb29bd27bbdd75764d0c53feecf8570e796"
     },
     {
       "artifact_id": "m11:fig:fig_III_06b_mpi_row_vs_tile_halo_v11",
