@@ -72,6 +72,37 @@ authority directory, and an authorized producer with verified durable
 readback. The GitHub workflow has its own live authority and dispatch
 binding requirement.
 
+#### Offline provider admission prototype
+
+The trusted launcher selects a protected policy outside the checkout. The
+provider policy uses `algorithm=provider`, the same repository, PR, head,
+tree, base, role, purpose, source author and review age fields, and adds
+`edition`, `issuer_id`, `reviewer_id`, `workflow_ids` and
+`max_status_age_seconds`. The owner supplies canonical immutable IDs in one
+identity scheme, including the author and all workflow and CI principals,
+and establishes independent control of the issuer and reviewer. The shared
+receipt format retains the logical reviewer name `Astra`. Authentication
+uses the immutable issuer and reviewer IDs.
+
+The launcher binds `verify_provider_review` and passes a lookup `review_id`.
+The verifier must authenticate the receipt and all three IDs, and check the
+authoritative current status for the exact candidate's source review scope,
+including competing records and revocation. Return a `ProviderSourceReview`
+with one active record, explicit revocation and conflict flags, and the UTC
+Unix time of the authoritative status observation. An incomplete observation,
+dispatch claim, PR comment or ordinary CI outcome cannot supply this proof.
+Provide either the provider inputs or the detached Ed25519 receipt/signature
+inputs for the matching policy.
+
+The verifier runs before locking. Admission checks both age limits after
+local readback under the lock and again before a new launch after syncing
+STARTING. Freshness is bounded by the observation window. Expiry after
+STARTING retains the reservation for reconciliation. The launcher still
+supplies the clean detached checkout, independent current pins, local worker
+and verified readback under the existing runner contract. The prototype
+supplies the interface and synthetic tests. The owner must supply policy and
+the authoritative verifier before local operation.
+
 ### Choosing a model for one handoff
 
 Run `python3 tools/review_workflows/project_control.py select-role --task task.json --provider openai --capabilities caps.json`.

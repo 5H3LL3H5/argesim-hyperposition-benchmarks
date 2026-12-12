@@ -13,6 +13,8 @@ import re
 import secrets
 import shutil
 import time
+from dataclasses import dataclass
+from typing import Protocol
 
 from scripts import v12_candidate_readiness as readiness
 from scripts.release_archive_guard import SHA, require, unique_object
@@ -28,6 +30,30 @@ MODE = "produce_candidate"
 ROLE = "independent_source_reviewer"
 PURPOSE = "gate5_local_candidate"
 RUN_STATUSES = ("queued", "in_progress", "completed")
+PROVIDER_FIELDS = {"issuer_id", "reviewer_id", "workflow_ids", "max_status_age_seconds"}
+
+
+@dataclass(frozen=True)
+class ProviderSourceReview:
+    issuer_id: str
+    reviewer_id: str
+    review_id: str
+    status: str
+    active_count: int
+    revoked: bool
+    conflicting: bool
+    observed_at: int
+    receipt: bytes
+
+
+class ProviderReviewVerifier(Protocol):
+    def __call__(self, *, issuer_id: str, reviewer_id: str, candidate_key: dict,
+                 review_id: str) -> ProviderSourceReview | None:
+        """Bind the receipt to authenticated IDs and observe full candidate review status.
+
+        Account for other active or conflicting records in the candidate's source
+        review scope. Return None or raise when authoritative status is incomplete.
+        """
 
 
 def _reject_json_constant(value):
@@ -41,10 +67,15 @@ def _object(raw):
     return data
 
 
-def _check_freshness(issued_at, max_age):
+def _check_freshness(issued_at, max_age, subject="source review"):
     now = int(time.time())
     require(type(issued_at) is int and now - max_age <= issued_at <= now,
-            "source review is stale or future-dated")
+            f"{subject} is stale or future-dated")
+
+
+def _check_admission_freshness(checks):
+    for check in checks:
+        _check_freshness(*check)
 
 
 def _candidate_key(trust, checkout_head, checkout_tree, draft):
@@ -78,16 +109,58 @@ def _verify_source_review(trust, key, receipt, signature):
     verified, _ = _verify_ed25519_signature(openssl, pem, receipt, signature)
     require(verified, "source review signature verification failed")
 
-    review = _object(receipt)
+    issued_at = _validate_source_review(_object(receipt), key, author)
+    _check_freshness(issued_at, max_age)
+    return issued_at, max_age
+
+
+def _validate_source_review(review, key, author):
     scope = dict(issue=132, scope="SOURCE_132", verdict="PASS", tree=key["tree"], mode=key["mode"],
                  role=ROLE, purpose=PURPOSE, author=author)
     require(type(review.get("issue")) is int and type(review.get("pr")) is int
             and all(review.get(field) == value for field, value in scope.items()),
             "source review scope, tree, mode or author mismatch")
     readiness.validate_source_review(review, key["head"], key["base"])
-    issued_at = review.get("issued_at")
-    _check_freshness(issued_at, max_age)
-    return issued_at, max_age
+    return review.get("issued_at")
+
+
+def _provider_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[!-~]+", value) is not None
+
+
+def _verify_provider_source_review(trust, key, review_id, verifier):
+    require(trust.keys() == PROVIDER_FIELDS | {
+        "algorithm", "repository", "pr", "head", "tree", "base", "edition",
+        "role", "purpose", "source_author", "max_age_seconds",
+    }, "invalid provider policy fields")
+    require(trust["role"] == ROLE and trust["purpose"] == PURPOSE and trust["edition"] == key["edition"],
+            "provider policy role, purpose or edition mismatch")
+    issuer, reviewer, author = (trust[field] for field in ("issuer_id", "reviewer_id", "source_author"))
+    workflows = trust["workflow_ids"]
+    require(isinstance(workflows, list) and workflows
+            and all(_provider_id(value) for value in (issuer, reviewer, author, *workflows))
+            and issuer != reviewer and all(identity not in (author, *workflows) for identity in (issuer, reviewer)),
+            "independent immutable issuer and reviewer IDs required")
+    max_age, status_age = trust["max_age_seconds"], trust["max_status_age_seconds"]
+    require(all(type(age) is int and age > 0 for age in (max_age, status_age)),
+            "positive review and status age limits required")
+    require(_provider_id(review_id) and callable(verifier), "provider review ID and launcher verifier required")
+    try:
+        review = verifier(issuer_id=issuer, reviewer_id=reviewer, candidate_key=key.copy(), review_id=review_id)
+    except Exception as exc:
+        raise ValueError("authoritative provider source review unavailable") from exc
+    require(type(review) is ProviderSourceReview
+            and (review.issuer_id, review.reviewer_id, review.review_id) == (issuer, reviewer, review_id),
+            "provider source review identity mismatch")
+    require(review.status == "active" and type(review.active_count) is int and review.active_count == 1
+            and review.revoked is False and review.conflicting is False,
+            "unique active provider source review required")
+    require(isinstance(review.receipt, bytes), "provider source review bytes required")
+    issued_at = _validate_source_review(_object(review.receipt), key, author)
+    freshness = ((issued_at, max_age), (review.observed_at, status_age, "provider status observation"))
+    _check_admission_freshness(freshness)
+    require(issued_at <= review.observed_at, "provider status predates the source review")
+    return freshness
 
 
 def _run_identity(run_id, attempt):
@@ -143,37 +216,49 @@ def _bind(path, record, runs):
     return dict(state="EXISTING_RUN", run_id=run_id, attempt=attempt, status=status)
 
 
-def local_gate5(directory, *, trust_path, checkout_head, checkout_tree, draft, receipt, signature,
+def local_gate5(directory, *, trust_path, checkout_head, checkout_tree, draft, receipt=None, signature=None,
+                review_id=None, verify_provider_review: ProviderReviewVerifier | None = None,
                 read_runs, producer=None):
     """Reserve and invoke once, or reconcile a persisted reservation.
 
     The caller supplies owner-protected trust_path outside the checkout and
     the current pins from the candidate checkout and an authorized Draft lookup.
+    Only the trusted launcher supplies verify_provider_review. The review_id
+    selects a record for lookup and conveys no authority on its own.
     read_runs(key) returns the complete, verified local history for the key.
     producer(key, reservation_id) acknowledges with (run_id, attempt).
     """
     try:
         trust = _object(trust_path.read_bytes())
         key = _candidate_key(trust, checkout_head, checkout_tree, draft)
-        freshness = _verify_source_review(trust, key, receipt, signature)
+        provider_mode = trust.get("algorithm") == "provider"
+        if provider_mode:
+            require(receipt is None and signature is None, "mixed source review modes")
+            freshness = _verify_provider_source_review(trust, key, review_id, verify_provider_review)
+        else:
+            require(review_id is None and verify_provider_review is None
+                    and not PROVIDER_FIELDS & trust.keys(), "mixed source review modes")
+            freshness = (_verify_source_review(trust, key, receipt, signature),)
         require(directory.is_dir(), "existing single-authority directory required")
         path = directory / "first-candidate.json"
         with common.serialized_heavy_lock(directory / "first-candidate.lock"):
             record = _read_reservation(path, key)
             runs = read_runs(key.copy())
-            _check_freshness(*freshness)
+            _check_admission_freshness(freshness)
             require(isinstance(runs, list), "local run history unavailable")
             if record is None:
                 require(not runs, "unreserved local run requires reconciliation")
                 require(producer is not None, "no local reservation to reconcile")
                 record = dict(key=key, reservation_id=secrets.token_hex(16), state="STARTING")
                 _persist(path, record)
+                if provider_mode:
+                    _check_admission_freshness(freshness)
                 ack = producer(key.copy(), record["reservation_id"])
                 require(isinstance(ack, tuple) and len(ack) == 2, "producer acknowledgement unavailable")
                 record = dict(record, ack=_run_identity(*ack))
                 _persist(path, record)
                 runs = read_runs(key.copy())
-                _check_freshness(*freshness)
+                _check_admission_freshness(freshness)
                 require(isinstance(runs, list), "local run history unavailable")
             return _bind(path, record, runs)
     except Exception as exc:

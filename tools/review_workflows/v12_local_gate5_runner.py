@@ -6,13 +6,17 @@ from tools.review_workflows.v12_candidate_reservation import _persist
 
 
 def local_publication(directory, *, checkout, trust_path, checkout_head, checkout_tree,
-                      draft, receipt, signature, launch_gate=None, verify_active=None):
+                      draft, receipt=None, signature=None, review_id=None,
+                      verify_provider_review: gate5.ProviderReviewVerifier | None = None,
+                      launch_gate=None, verify_active=None):
     """Start once through the adapter, or reconcile with launch_gate omitted.
 
     The owner launcher supplies a protected authority directory, a clean
     detached checkout, and independent current checkout and Draft observations
     as required by local_gate5. Preserve the directory, lock, reservation, run
     record and original Gate 5 output across restarts.
+    The launcher supplies verify_provider_review for an owner-selected provider
+    policy. This verifier runs before the reservation lock is acquired.
 
     The owner-authorized launch_gate(argv, cwd=checkout, run=run,
     record_run=record_run) checks the runtime pins and accepts exactly one job
@@ -36,6 +40,9 @@ def local_publication(directory, *, checkout, trust_path, checkout_head, checkou
         checkout = checkout.resolve(strict=True)
         require(directory.is_dir() and checkout.is_dir(), "existing authority and checkout required")
         require(not directory.is_relative_to(checkout), "authority must be outside the checkout")
+        if review_id is not None or verify_provider_review is not None:
+            trust_path = trust_path.resolve(strict=True)
+            require(not trust_path.is_relative_to(checkout), "provider policy must be outside the checkout")
     except (OSError, RuntimeError, ValueError) as exc:
         return dict(state="HOLD", reason=str(exc))
 
@@ -87,6 +94,7 @@ def local_publication(directory, *, checkout, trust_path, checkout_head, checkou
     result = gate5.local_gate5(
         directory, trust_path=trust_path, checkout_head=checkout_head,
         checkout_tree=checkout_tree, draft=draft, receipt=receipt, signature=signature,
+        review_id=review_id, verify_provider_review=verify_provider_review,
         read_runs=read_runs, producer=produce if launch_gate is not None and verify_active is not None else None,
     )
     if result.get("status") == "completed":
