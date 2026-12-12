@@ -9,7 +9,9 @@ import numpy as np
 
 def test_fsal_state_reset_changes_required_first_slope():
     # Same autonomous vector field, no mode or parameter change.
-    rhs = lambda y: -2 * y
+    def rhs(y):
+        return -2 * y
+
     assert rhs(1) == -2
     assert rhs(3) == -6
     assert rhs(1) != rhs(3)
@@ -20,7 +22,9 @@ def test_radau_cubic_rhs_has_interior_error_but_exact_endpoint():
     # Integrate the interpolated derivative, independently of a solver.
     derivative = np.polynomial.Polynomial.fit(c, c**3, 2).convert()
     integral = derivative.integ()
-    p = lambda theta: integral(theta) - integral(0)
+    def p(theta):
+        return integral(theta) - integral(0)
+
     assert math.isclose(p(1), 1 / 4, abs_tol=1e-15)
     assert math.isclose((0.5**4 / 4) - p(0.5), 1 / 320, abs_tol=1e-15)
     assert Fraction(1, 320) / (Fraction(1, 2)**4 / 320) == 16

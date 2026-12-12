@@ -43,12 +43,16 @@ def blocks(text, kind):
                'end_line': text.count('\n', 0, end-1)+1,
                'sha256': digest(body if kind == 'section' else body.strip())}
         if kind == 'section':
-            pos = match.end(); depth = 1; stop = pos
+            pos = match.end()
+            depth = 1
+            stop = pos
             while depth:
                 if stop >= len(text):
                     raise ValueError('Unclosed heading')
-                if text[stop] == '{': depth += 1
-                if text[stop] == '}': depth -= 1
+                if text[stop] == '{':
+                    depth += 1
+                if text[stop] == '}':
+                    depth -= 1
                 stop += 1
             row.update(heading=text[pos:stop-1], anchors=';'.join(re.findall(r'\\label\{([^}]+)\}', body)))
         else:
@@ -62,7 +66,8 @@ def generate(root, kind, overrides=None, revision=None):
     relative = f'{DIRECTORY}/{kind}-inventory.csv'
     seed = list(csv.DictReader(io.StringIO(git_text(root, SEED, relative))))
     by_path = defaultdict(list)
-    for row in seed: by_path[row['path']].append(row)
+    for row in seed:
+        by_path[row['path']].append(row)
     output = []
     for path, old_rows in by_path.items():
         historical = blocks(git_text(root, BASE, path), kind)
@@ -79,7 +84,9 @@ def generate(root, kind, overrides=None, revision=None):
         seen = defaultdict(int)
         for index, item in enumerate(current):
             if kind == 'section':
-                key = item['heading']; occurrence = seen[key]; seen[key] += 1
+                key = item['heading']
+                occurrence = seen[key]
+                seen[key] += 1
                 matches = [r for r in old_rows if r['heading'] == key]
                 old = matches[occurrence] if occurrence < len(matches) else None
             else:
@@ -91,8 +98,10 @@ def generate(root, kind, overrides=None, revision=None):
             base_hash = baseline['sha256'] if baseline else ''
             identical = base_hash == item['sha256']
             row = {'path':path}
-            if kind == 'section': row.update(heading=item['heading'], anchors=item['anchors'])
-            else: row.update(form=item['form'], kind=old['kind'])
+            if kind == 'section':
+                row.update(heading=item['heading'], anchors=item['anchors'])
+            else:
+                row.update(form=item['form'], kind=old['kind'])
             row.update(base_line=base_line, candidate_line=item['line'],
                        base_sha256=base_hash, candidate_sha256=item['sha256'],
                        status=('BYTE_IDENTICAL' if kind == 'section' else 'CODE_BYTES_PRESERVED') if identical else 'SOURCE_DELTA_REVIEW_PENDING',
@@ -100,7 +109,8 @@ def generate(root, kind, overrides=None, revision=None):
             output.append(row)
     stream = io.StringIO(newline='')
     writer = csv.DictWriter(stream, fieldnames=list(output[0]), lineterminator='\n')
-    writer.writeheader();writer.writerows(output)
+    writer.writeheader()
+    writer.writerows(output)
     return stream.getvalue()
 
 
@@ -115,8 +125,10 @@ def main():
         if args.check:
             if path.read_text(encoding='ascii') != expected:
                 raise SystemExit(f'STALE {path}: candidate lines, boundaries, hashes or coverage differ')
-        else: path.write_text(expected, encoding='ascii')
+        else:
+            path.write_text(expected, encoding='ascii')
         print(f'{kind}: {len(list(csv.DictReader(io.StringIO(expected))))} current blocks verified')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()
