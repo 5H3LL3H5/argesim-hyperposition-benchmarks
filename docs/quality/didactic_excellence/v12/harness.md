@@ -17,6 +17,61 @@ The [fixed v12 DAG and per-issue proof requirements](issue-reconciliation.yaml) 
 
 Project control's `validate-dag --plan` checks missing edges and cycles. Its `v12-next --snapshot FILE` reads GitHub REST `issues` and `pr`, independently expected `head` and `base`, observed `active` handoff (or explicitly idle `null`), and optional numeric `priorities` by issue ID. At this pin the CLI returns HOLD without an authenticated observation provider. Only the pure decision function accepts that provider from a trusted caller. An operator can reuse a verified receipt on its exact scope without asking for the same review again.
 
+### Offline local Gate 5 operator fixture
+
+Exercise the local adapter with
+`python3 -B -m unittest tests.test_v12_local_gate5` from the checkout root
+with OpenSSL available. The fixture uses ephemeral Ed25519 keys, a temporary
+authority directory and a fake producer. Its results cover local
+reservation and recovery.
+
+The local operator calls `tools.review_workflows.v12_local_gate5.local_gate5`
+with `directory`, `trust_path`, `checkout_head`, `checkout_tree`, `draft`,
+`receipt`, `signature`, `read_runs` and, for first production, `producer`.
+The caller must supply `trust_path` from protected owner deployment
+configuration outside the checkout. Its JSON binds
+`repository=5H3LL3H5/argesim-hyperposition-benchmarks`, `pr=152` and the
+expected `head`, `tree` and `base` as full Git hashes. It also supplies
+`role=independent_source_reviewer`, `purpose=gate5_local_candidate`,
+`reviewer=Astra`, `algorithm=ed25519`, the `source_author` identity, a
+positive integer `max_age_seconds` and a dedicated Ed25519 SPKI
+`public_key_pem`.
+
+At launch, the authorized caller resolves `HEAD` and `HEAD^{tree}` from the
+clean candidate checkout and obtains the current Draft #152 PR object through
+an authenticated, authorized lookup. Pass those independent observations as
+`checkout_head`, `checkout_tree` and `draft`. The adapter compares them
+with the deployment pins before checking the signed review. When the pins
+change, the owner supplies fresh configuration and a matching current review.
+
+Supply the exact ASCII JSON receipt bytes and the detached 64-byte signature
+for that receipt. The receipt binds repository, PR, head, tree, base and
+edition. It records `reviewer=Astra`,
+`decision=accepted_for_produce_candidate`, `issue=132`, `scope=SOURCE_132`,
+`verdict=PASS`, `mode=produce_candidate`, the configured role, purpose and
+author, the required source gate results and finding disposition, and an
+integer UTC Unix `issued_at`.
+
+For the local path, all callers use one pre-existing owner-controlled
+directory outside Git on the same local POSIX filesystem. Preserve its
+`first-candidate.lock` inode and `first-candidate.json` across restarts.
+`read_runs(key)` supplies the complete verified local history for that key,
+which includes the validated head, tree and base.
+An empty list attests empty history. Return `None` or raise if readback is
+unavailable. Each run supplies `key`, `reservation_id`, `run_id`,
+`attempt`, `status` and `conclusion`. Under the lock, the adapter syncs
+STARTING before calling `producer(key, reservation_id)`. The producer
+preserves the reservation ID in durable history and returns the
+`(run_id, attempt)` acknowledgement. For lost acknowledgement, omit
+`producer` and supply readback to reconcile a unique matching run.
+Unknown, conflicting or legacy state requires reconciliation on HOLD.
+
+Live local operation requires separately provisioned Astra trust, a current
+signed #132 receipt for the selected pins, an owner-designated shared
+authority directory, and an authorized producer with verified durable
+readback. The GitHub workflow has its own live authority and dispatch
+binding requirement.
+
 ### Choosing a model for one handoff
 
 Run `python3 tools/review_workflows/project_control.py select-role --task task.json --provider openai --capabilities caps.json`.
