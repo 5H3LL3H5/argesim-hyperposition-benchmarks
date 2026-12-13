@@ -141,7 +141,7 @@ Bei kleinem Zeitfaktor ($\tau < 2$) f\"uhrt $X$ ($75\,\%$ vs.\ $50\,\%$); hinsic
 % =============================================================================
 
 \begin{laborbox}[Synthese 1: Vollst\"andige Acht-F\"alle-Matrix]
-Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~Konfigurationen, 138/520-Studien und Transferatlas) pr\"uft $18$ QSS-Verfahren ($3$ Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$) sowie $3$ zeitgesteuerte Kontrollen (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) auf acht definierten Modellfenstern ($8 \times 57 = 456$ L\"aufe; \texttt{kontakt\_v919/extension.csv}, Bucharchiv SHA-256 \texttt{56d65b536115...}, in \texttt{labs/\allowbreak qss\_pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}):
+Die historische ARGESIM-Erweiterungsstudie mit 456~Konfigurationen pr\"uft $18$ QSS-Verfahren ($3$ Quantenfaktoren $0{,}005;\; 0{,}001;\; 0{,}0002$) sowie $3$ zeitgesteuerte Kontrollen (\texttt{euler}, \texttt{rk4}, \texttt{rk45}) auf acht definierten Modellfenstern ($8 \times 57 = 456$ L\"aufe; \texttt{kontakt\_v919/extension.csv}, Bucharchiv SHA-256 \texttt{56d65b536115...}, in \texttt{labs/\allowbreak qss\_pruefung/\allowbreak results/\allowbreak messung/\allowbreak kontakt\_v919/\allowbreak extension.csv}):
 
 \begin{center}
 \scriptsize
@@ -170,7 +170,7 @@ Die historische und im Repository nachgerechnete ARGESIM-Vergleichsstudie (456~K
 \begin{itemize}[itemsep=1.5pt,topsep=2pt]
   \item \textbf{456er-Archiv:} $224$ bestanden ($49{,}1\,\%$ aller begonnenen, $64{,}0\,\%$ der $350$ numerisch bewerteten L\"aufe), $126$ Budget verfehlt, $13$ falsche Beobachtungszahl, $81$ Zeitlimit, $12$ Solverfehler. Auf \textbf{C05} bestehen $0/57$ in der Erweiterungssuite. In der separaten 520er-Auswahlstudie bestehen \texttt{BDF} und \texttt{Radau}. In der 138er-Steifigkeitsstudie besteht \texttt{Radau~IIA} bereits auf Stufe~0 mit Score $0{,}416815$. Bei $\mathrm{rtol}=10^{-5}$ bzw.\ $10^{-7}$ ergeben sich die Scores $0{,}00630$ / $5{,}07\cdot 10^{-5}$ f\"ur \texttt{Radau~IIA}, $0{,}0889$ / $9{,}47\cdot 10^{-4}$ f\"ur \texttt{ESDIRK32} und $0{,}1755$ / $0{,}00693$ f\"ur \texttt{BDF}. \texttt{RK23} \"uberschreitet in dieser Studie auf C05 dreimal die Schrittgrenze.
   \item \textbf{Leave-One-Model-Out (LOMO) auf 17 gemeinsamen Einstellungen:} In allen 8 Faltungen w\"ahlt die Regel \texttt{RK45} und besteht auf $7/8$ ungesehenen Modellen --- sie scheitert allein am steifen Schaltmodell C05 ($50\,300$ vs.\ $148$/$89$ RHS-Aufrufe bei \texttt{Radau}/\texttt{BDF} auf der steifen Gegenprobe!).
-  \item \textbf{\"Ubrige Reihen und Transferatlas:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden) sowie die 28-Aufgaben-Synthese in \texttt{labs/\allowbreak transferatlas/\allowbreak evaluate.py} (352 endliche Szenarien + $5\,101$ C19R-Raten). Im endlichen Katalog ben\"otigt das Aktionsnetz $538$ Ablesungen. Das szenariengewichtete DP-Optimum unter der Signaturregel zu \glref{eq:III_1_dp_mean} betr\"agt $528$ Ablesungen. Zusammen mit den Verifikations-, Labor- und SciML-Suiten umfasst der Vergleich \"uber $1\,500$ gepr\"ufte Konfigurationen.
+  \item \textbf{\"Ubrige Reihen und Transferatlas:} 399er-Basisreihe ($167$ bestanden), 520er-Auswahlstudie ($285$ bestanden), 138er-Steifigkeitsstudie ($108$ bestanden). Der historische Messkatalog umfasst 28 Aufgaben. F\"ur die 352 endlichen Szenarien ben\"otigte das Aktionsnetz $538$ Ablesungen, das szenariengewichtete DP-Optimum unter der Signaturregel zu \glref{eq:III_1_dp_mean} dagegen $528$ (\tabref{tab:III_1_messplanung}). Diese Ablesesummen sind Archivwerte, keine Ergebnisse des heutigen Lehrlabors mit synthetischen C18-Daten. Die $5\,101$ C19R-Raten z\"ahlen separat. Zusammen mit den Verifikations-, Labor- und SciML-Suiten umfasst der Vergleich \"uber $1\,500$ gepr\"ufte Konfigurationen.
 \end{itemize}
 \end{laborbox}
 
@@ -244,7 +244,7 @@ Eine ehrliche wissenschaftliche Darstellung verschweigt weder methodische Fehlsc
   \needspace{4\baselineskip}
   \item \textbf{R\"aumlich variable Materialgesetze in hybriden Operatoren:} Wie in \kapref{ch:III_8} gezeigt, zerf\"allt die Entkopplung von \texttt{ModalPhysicsOperator}, sobald Koeffizienten wie $d_u(x,y)$ ortsabh\"angig sind; ob gelernte duale Zeugen (\kapref{ch:III_9}) dort die Kosten klassischer Mehrgitterl\"oser dauerhaft unterbieten, ist eine offene Frage.
   \item \textbf{Automatische Lookahead-Bestimmung in PDES und Mixed-Precision-Hardware:} Wie Dravins u.\,a.~\cite{dravins2026mixed} belegen, h\"angen Laufzeit-Pareto-Fronten empfindlich von Speicherbandbreite, Cache-Hierarchie und Rechengenauigkeit der Zielplattform ab; zudem ist auf 2-Kern-/4-SMT-Systemen der Overhead feink\"orniger QSS-Migration rasch dominant.
-  \item \textbf{Authentizit\"atsl\"ucken historischer Daten:} Bei ARGESIM~C18 (\kapref{ch:III_7}) bleiben die originalen 100-Hz-Rohdaten verschollen; eine Re-Validierung auf Prim\"ardaten bleibt ausdr\"ucklich vorbehalten.
+  \item \textbf{Grenzen der Datenpr\"ufung:} F\"ur ARGESIM~C18 (\kapref{ch:III_7}) standen die originalen 100-Hz-Messreihen f\"ur diese Ausgabe nicht zur Verf\"ugung. Eine Validierung an diesen Prim\"ardaten steht aus.
 \end{enumerate}
 
 \begingroup
