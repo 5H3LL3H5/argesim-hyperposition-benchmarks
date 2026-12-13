@@ -99,6 +99,21 @@ class QssCalendarRegressionTests(unittest.TestCase):
                 result = solve_ivp(problem, method, options={'quantum': 1.})
                 self.assertLessEqual(math.dist(result.final_state, (1.5, .75)), 2e-12)
 
+    def test_qss1_exact_and_tolerant_near_ties_can_change_coupled_state(self):
+        c = math.nextafter(1.0, 0.0)
+        problem = InitialValueProblem(
+            lambda _t, q: (1.0 + q[1], c * (1.0 - q[0])),
+            0.0, (0.0, 0.0), 1.25, autonomous=True,
+        )
+        tolerant = solve_ivp(problem, 'qss1', options={'quantum': 1.0})
+        exact = solve_ivp(problem, 'qss1', options={
+            'quantum': 1.0, 'simultaneous_tolerance': 0.0,
+        })
+        self.assertEqual(tolerant.stats.accepted_steps, 2)
+        self.assertEqual(exact.stats.accepted_steps, 1)
+        self.assertEqual(tolerant.final_state[0], 1.5)
+        self.assertEqual(exact.final_state[0], 1.25)
+
     def test_negative_quadratic_root_cannot_schedule_a_zero_time_event(self):
         problem = InitialValueProblem(lambda t, y: (y[1], 2e26), 0., (0., 0.), 1.5e-13, autonomous=True)
         result = solve_ivp(problem, 'qss2', options={'quantum': (1., 1e20), 'max_events': 10})
