@@ -646,7 +646,7 @@ dieselbe Ausgabeaufl\"osung.
 \end{center}
 \noindent\textbf{Modellkern und Aufwand.} F\"ur $B$ PDE-Instanzen und $Q$ Kollokationspunkte liefert der Operator Felder geeigneter Dimension. Der Trainingsverlust enth\"alt Datenfehler und Terme f\"ur PDE, Anfang und Rand. Zus\"atzliche Residualpunkte erh\"ohen Training und Ableitungsaufwand; die Vorw\"artsauswertung einer neuen Instanz braucht diese Punkte nicht als Optimierungsschritte.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Bei der Waermegleichung ist das innere Residuum u_t minus D mal u_xx. Ein kleiner mittlerer innerer Verlust enthaelt keine Information ueber eine ausgelassene Randbedingung.
+\noindent\textbf{Gegencheck zum Signalpfad.} Bei der Waermegleichung ist das innere Residuum \(u_t-Du_{xx}\). Ein kleiner mittlerer innerer Verlust enthaelt keine Information ueber eine ausgelassene Randbedingung.
 
 
 \begin{merksatz}[PINN]
@@ -666,7 +666,7 @@ dieselbe Ausgabeaufl\"osung.
 \end{center}
 \noindent\textbf{Modellkern und Aufwand.} Aus $Q$ Koordinatenabfragen entsteht ein Feld derselben Instanz. Automatische Differentiation liefert die f\"ur die Differentialgleichung ben\"otigten Ableitungen an Kollokationspunkten. Vergleiche die Kosten vieler Optimierungsschritte samt Ableitungen mit der L\"osung eines klassischen diskreten Systems; reine Netz-Auswertezeit reicht f\"ur den Einzelfall nicht.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Fuer den Kandidaten u(x)=x bei u_xx=0 verschwindet das innere Residuum, doch u(1)=1 kann eine geforderte homogene Randbedingung verletzen. Randwerte haben deshalb eigene Verlustterme oder eine harte Parametrisierung.
+\noindent\textbf{Gegencheck zum Signalpfad.} Fuer den Kandidaten \(u(x)=x\) bei \(u_{xx}=0\) verschwindet das innere Residuum, doch \(u(1)=1\) kann eine geforderte homogene Randbedingung verletzen. Randwerte haben deshalb eigene Verlustterme oder eine harte Parametrisierung.
 
 
 \begin{merksatz}[Hybrid]
