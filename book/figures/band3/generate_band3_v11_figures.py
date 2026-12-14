@@ -2230,14 +2230,14 @@ def build_hpc_gil_smt_mp() -> DiagramCanvas:
 def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
     dc = DiagramCanvas("fig_III_06b_mpi_row_vs_tile_halo_v11", 960, 660)
     dc.add_header(
-        "MPI-Gebietszerlegung: 1D-Streifen vs. 2D-Kacheln",
-        "Halo-Umfang 2N vs. 4N/sqrt(P), Cache-Kontiguit\u00e4t (D2Q9) & C19R-Schnitt (Kap. III.6)",
-        badge="III.6 | HALO & CACHE",
+        "Beschleunigt ein kleinerer Halo den MPI-Lauf?",
+        "CP2 mit 257 x 257 Knoten und acht R\u00e4ngen. Je drei L\u00e4ufe pro Zerlegung.",
+        badge="III.6 | MPI und PDES",
         badge_role="blue",
     )
 
     # Left panel: 1D row strips (1x8)
-    dc.add_lane(24, 82, 444, 346, "A: 1D-Streifen (1 x 8 Zeilen, 257 x 257 D2Q9)", role="orange")
+    dc.add_lane(24, 82, 444, 346, "A   Zeilenstreifen (1 x 8)", role="orange")
     gx1, gy1, gw, gh = 48.0, 134.0, 192.0, 192.0
     strip_h = gh / 8.0
     for idx in range(8):
@@ -2248,30 +2248,25 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
     dc.add_rect(gx1, gy1 + 3 * strip_h - 6.0, gw, 6.0, fill="none", stroke=PALETTE["purple"], lw=1.4, dashed=True, rx=0.0, z=4)
     dc.add_rect(gx1, gy1 + 4 * strip_h, gw, 6.0, fill="none", stroke=PALETTE["purple"], lw=1.4, dashed=True, rx=0.0, z=4)
     dc.add_rect(gx1, gy1, gw, gh, fill="none", stroke=PALETTE["ink"], lw=1.8, rx=0.0, z=4)
-    dc.add_text(gx1 + gw / 2.0, gy1 + gh + 20, "7 horizontale Schnitte", size=16.0, color="orange")
+    dc.add_text(gx1 + gw / 2.0, gy1 + gh + 20, "7 innere Schnittlinien", size=16.0, color="orange")
 
     dc.add_box(
         258,
         134,
         194,
         192,
-        "1D-Bilanz (1x8)",
-        (
-            "Halo: 2 N / Streifen",
-            "10.766 Pop./Takt",
-            "30,145 GB / 350k",
-            "Cache: Row-Major",
-            "1024T: S8 = 1,343",
-        ),
+        "Halo pro Takt",
+        ("10.766 Populationen", "14 gerichtete", "Rangpaare"),
         role="orange",
-        badge="ZEILEN",
-        title_size=16.5,
-        body_size=16.5,
+        badge="D2Q9",
+        title_size=17.0,
     )
-    dc.add_text(246, 404, "Row-Major schnell (Kurzlauf), aber +75 % Halo!", size=16.0, bold=True, color="ink", box_bounds=(24, 82, 444, 346))
+    dc.add_text(355, 346, "30,145 GB*", size=16.0, color="orange")
+    dc.add_text(246, 381, "1.024 Takte", size=16.0, color="ink")
+    dc.add_text(246, 405, "S\u2088 = 1,343", size=20.0, bold=True, color="ink", box_bounds=(24, 82, 444, 346))
 
     # Right panel: 2D tiles (2x4)
-    dc.add_lane(492, 82, 444, 346, "B: 2D-Kacheln (2 x 4 Kacheln, 257 x 257 D2Q9)", role="blue")
+    dc.add_lane(492, 82, 444, 346, "B   Kacheln (2 x 4)", role="blue")
     gx2, gy2 = 516.0, 134.0
     tile_w = gw / 2.0
     tile_h = gh / 4.0
@@ -2280,79 +2275,70 @@ def build_mpi_row_vs_tile_halo() -> DiagramCanvas:
             is_focus = (ry == 1 and cx == 0)
             fill_c = "#D6EAF8" if is_focus else ("#EEF4F8" if (ry + cx) % 2 == 0 else "#F7FAFC")
             dc.add_rect(gx2 + cx * tile_w, gy2 + ry * tile_h, tile_w, tile_h, fill=fill_c, stroke=PALETTE["slate"], lw=0.8, rx=0.0, z=2)
-    # 4-sided halo around tile (row=1, col=0)
-    dc.add_rect(gx2 - 5.0, gy2 + tile_h - 5.0, tile_w + 10.0, tile_h + 10.0, fill="none", stroke=PALETTE["green"], lw=1.6, dashed=True, rx=0.0, z=4)
+    # The left edge is a physical wall. Only the other three sides have neighbors.
+    dc.add_polyline(
+        [
+            (gx2, gy2 + tile_h - 5.0),
+            (gx2 + tile_w + 5.0, gy2 + tile_h - 5.0),
+            (gx2 + tile_w + 5.0, gy2 + 2 * tile_h + 5.0),
+            (gx2, gy2 + 2 * tile_h + 5.0),
+        ],
+        role="purple",
+        dashed=True,
+        lw=1.6,
+    )
     dc.add_rect(gx2, gy2 + tile_h, tile_w, tile_h, fill="none", stroke=PALETTE["blue"], lw=2.0, rx=0.0, z=4)
     dc.add_rect(gx2, gy2, gw, gh, fill="none", stroke=PALETTE["ink"], lw=1.8, rx=0.0, z=4)
-    dc.add_text(gx2 + gw / 2.0, gy2 + gh + 20, "1 vert. + 3 hor. Schnitte", size=16.0, color="blue")
+    dc.add_text(gx2 + gw / 2.0, gy2 + gh + 20, "4 innere Schnittlinien", size=16.0, color="blue")
 
     dc.add_box(
         726,
         134,
         194,
         192,
-        "2D-Bilanz (2x4)",
-        (
-            "Halo: 4 N / sqrt(P)",
-            "6.140 Pop./Takt",
-            "17,192 GB / 350k",
-            "Langlauf (350k):",
-            "S8 = 2,553 (Sieger)",
-        ),
+        "Halo pro Takt",
+        ("6.140 Populationen", "32 gerichtete", "Rangpaare"),
         role="blue",
-        badge="KACHELN",
-        title_size=16.5,
-        body_size=16.5,
+        badge="D2Q9",
+        title_size=17.0,
     )
-    dc.add_text(714, 404, "-43 % MPI-Volumen; Spalten-Stride bei Kurzlauf.", size=16.0, bold=True, color="ink", box_bounds=(492, 82, 444, 346))
+    dc.add_text(823, 346, "17,192 GB*", size=16.0, color="blue")
+    dc.add_text(714, 381, "1.024 Takte", size=16.0, color="ink")
+    dc.add_text(714, 405, "S\u2088 = 1,059", size=20.0, bold=True, color="ink", box_bounds=(492, 82, 444, 346))
 
-    # Bottom lane: C19R graph partition cut edges (231 vs 164) + design decision rule
-    dc.add_lane(24, 444, 912, 164, "C: PDES-Partitionierung (C19R 8 LP): Gleichm\u00e4\u00dfige Streifen vs. Last-/Topologie-Schnitt", role="green")
-
+    # C19R nominal case, eight LPs. The graph cut and committed exports rank oppositely.
+    dc.add_lane(24, 444, 912, 164, "C   C19R mit acht logischen Prozessen im konservativen Verfahren", role="green")
     dc.add_box(
         42,
-        490,
-        262,
-        102,
-        "Naive 1D-Zerlegung",
-        ("231 Schnittkanten", "hohe LP-Fernkoppelung"),
+        484,
+        270,
+        106,
+        "Gewichtete Streifen",
+        ("231 Schnittkanten", "14.609 Grenzmeldungen"),
         role="orange",
-        badge="231 KANTEN",
-        title_size=16.0,
-    )
-    dc.add_arrow(304, 541, 352, 541, role="green", lw=2.4)
-    dc.add_box(
-        352,
-        490,
-        262,
-        102,
-        "Ereignis-Schnitt",
-        ("164 Schnittkanten (-29 %)", "reduziert Sync-Nachrichten"),
-        role="green",
-        badge="164 KANTEN",
-        title_size=16.0,
     )
     dc.add_box(
-        642,
-        490,
-        276,
-        102,
-        "Entwurfsregel (Bsp. III.6.2)",
-        ("Langlauf: min. Halo-Fl\u00e4che", "Kurzlauf: Cache-Kontiguit\u00e4t"),
+        334,
+        484,
+        270,
+        106,
+        "Kacheln",
+        ("164 Schnittkanten", "31.848 Grenzmeldungen"),
         role="blue",
-        badge="REGEL",
-        title_size=16.0,
+    )
+    dc.add_box(
+        626,
+        484,
+        292,
+        106,
+        "Aktivit\u00e4t am Rand",
+        ("Die Streifen schneiden mehr", "Kanten und senden weniger", "Meldungen \u00fcber die Grenze."),
+        role="green",
     )
 
-    for x, role, lbl, dashed in (
-        (36, "orange", "1D-Streifen / hoher Schnitt", False),
-        (288, "blue", "2D-Kacheln / Regel", False),
-        (492, "green", "Optimierter Schnitt / Halo", False),
-        (742, "purple", "1D-Halo-Austausch", True),
-    ):
-        stroke, fill = ROLE_COLORS[role]
-        dc.rects.append(RectItem(x, 623, 20, 18, fill=fill, stroke=stroke, lw=1.6, rx=3.0, dashed=dashed, z=3))
-        dc.add_text(x + 28, 632, lbl, size=16.0, bold=False, color=PALETTE["ink"], ha="left", va="middle", group="legend")
+    dc.add_polyline([(30, 633), (68, 633)], role="purple", dashed=True, lw=2.0)
+    dc.add_text(78, 633, "Halo am markierten Teilgebiet", size=16.0, color="ink", ha="left", group="legend")
+    dc.add_text(920, 633, "* Nutzdaten f\u00fcr 350.000 Takte bei acht Byte je Population", size=16.0, color="ink", ha="right", group="legend")
     return dc
 
 

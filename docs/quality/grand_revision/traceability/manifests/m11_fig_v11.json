@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-14T14:40:04Z",
+  "generated_utc": "2026-12-14T21:27:29Z",
   "provenance": {
     "artifact_ids": [
       "m11:fig:fig_III_06b_mpi_row_vs_tile_halo_v11"
     ],
     "archive_snapshot": "02a6b3ae0bda79344d8d7f16dd7f1142e4983c8f",
-    "notes": "The record git_commit is the declared source revision. The exact runtime revision and original artifact creation or archival attribution are unknown. At the archive snapshot, data_path and data_sha256 identify the checked-in artifact. Issue #107 evidence comment 7438046132 reports that these PDF paths are absent at the declared git_commit. The archive digest identifies the checked-in PDF bytes.",
+    "notes": "The archive attribution applies only to the historical records below. Their git_commit is the declared source revision. The runtime revision and original creation or archival attribution are unknown. Issue #107 evidence comment 7438046132 reports that these PDF paths are absent at that revision. The archive snapshot identifies the earlier bytes. The current records document later revisions.",
     "historical_06c_record": {
       "artifact_id": "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11",
       "artifact_type": "figure",
@@ -27,7 +27,39 @@
       "solver_version": "argesim-v11-m11",
       "verified_utc": "2026-12-05T05:18:00Z"
     },
-    "historical_06c_scope": "The archive attribution above also applies to this earlier record. Its digest differs from the PDF at the current base. It does not describe the revised CMB and Time Warp figure."
+    "historical_06c_scope": "The archive attribution above also applies to this earlier record. Its digest differs from the PDF at the current base. It does not describe the revised CMB and Time Warp figure.",
+    "historical_06b_record": {
+      "artifact_id": "m11:fig:fig_III_06b_mpi_row_vs_tile_halo_v11",
+      "artifact_type": "figure",
+      "book_section": "III.6",
+      "command": [
+        "python3",
+        "book/figures/band3/generate_band3_v11_figures.py"
+      ],
+      "config_path": "book/figures/band3/generate_band3_v11_figures.py",
+      "data_path": "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf",
+      "data_sha256": "0ff489634e317e007845ab2bfb20cfbbf20f220a9a0d8476a14c8bcd27cc2206",
+      "experiment_id": "m13_band3_fig_III_06b_mpi_row_vs_tile_halo_v11",
+      "figure_id": "fig_III_06b_mpi_row_vs_tile_halo_v11",
+      "git_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "notes": "MPI 1D row-strip vs 2D tile domain decomposition, halo perimeter vs cache contiguity, and C19R partition cut edges (Data-flow diagrams)",
+      "seed": 42,
+      "solver_id": "matplotlib+style.py",
+      "solver_version": "argesim-v11-m11",
+      "verified_utc": "2026-12-05T05:18:00Z"
+    },
+    "historical_06b_scope": "The archive digest identifies the earlier PDF at archive_snapshot. The previous producer record in the active entry identifies the subsequent base before the MPI and C19R correction.",
+    "shared_generator_replay": {
+      "artifact_ids": [
+        "m11:fig:fig_III_08_modal_physics_architecture_v11",
+        "m11:fig:fig_III_00_band3_lesewege_v11",
+        "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11"
+      ],
+      "original_config_at": "377a7cb62081bb81b28fe586846a6793afb70d56",
+      "original_config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a",
+      "replay_config_sha256": "ca74a3f98d7c933ccfb1c5db3578988a5f168973422164918e0e9ccc66ff555f",
+      "notes": "The three original generator hashes remain historical. The revised III.6 generator reproduced all six PDF and SVG outputs byte for byte in an isolated directory."
+    }
   },
   "records": [
     {
@@ -1184,19 +1216,37 @@
       "book_section": "III.6",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_06b_mpi_row_vs_tile_halo_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.pdf",
-      "data_sha256": "ddeb314b4b92cb82114a372d4374cc95e02c004a98f03f4db816e7797485ccae",
+      "data_sha256": "fe873b6724086c841e0a756260eccd54a5e2058fa02c62a5d726a89fc6445ffb",
       "experiment_id": "m13_band3_fig_III_06b_mpi_row_vs_tile_halo_v11",
       "figure_id": "fig_III_06b_mpi_row_vs_tile_halo_v11",
-      "git_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
-      "notes": "MPI 1D row-strip vs 2D tile domain decomposition, halo perimeter vs cache contiguity, and C19R partition cut edges (Data-flow diagrams)",
-      "seed": 42,
+      "git_commit": "377a7cb62081bb81b28fe586846a6793afb70d56",
+      "notes": "Author render from the edited working tree based on git_commit. The short comparison uses median kernel times from three runs per layout. At 350000 ticks only the 2x4 layout has an eight-rank timing. C19R labels pair each graph cut with the corresponding committed exports. Independent page review remains pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:18:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1, NumPy 2.4.6",
+      "verified_utc": "2026-12-14T21:27:29Z",
+      "previous_producer_record": {
+        "git_commit": "377a7cb62081bb81b28fe586846a6793afb70d56",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_06b_mpi_row_vs_tile_halo_v11",
+        "base_pdf_sha256": "ddeb314b4b92cb82114a372d4374cc95e02c004a98f03f4db816e7797485ccae",
+        "base_svg_sha256": "3fbb4b81eca53373dad6b031c494979ba42b15c01eef1f00e9626276e620b895"
+      },
+      "config_sha256": "ca74a3f98d7c933ccfb1c5db3578988a5f168973422164918e0e9ccc66ff555f",
+      "svg_path": "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.svg",
+      "svg_sha256": "e978b1ec953c8e14cd87e26c9cf13ee51946553881ce5723ddcf396ca01952a7",
+      "input_sha256": {
+        "docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/PDES_Partitionierung_Messpaket.zip": "f99137f780dd7f270fd9b265059f3a48a7babc363338be99b01ce586ab7b16ff",
+        "docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip": "2349147a9d48f53c4308acf43bf36495398d6d0f12438b2641bac78856830d4f",
+        "labs/pdes_partitionierung/experiments/skalierungsanalyse/ergebnisse/kennzahlen.csv": "2f16e805b6db4295839ff53d2eddf6a4a736d01fc31cdf00c204c1ee94dbd3fb"
+      }
     },
     {
       "artifact_id": "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11",

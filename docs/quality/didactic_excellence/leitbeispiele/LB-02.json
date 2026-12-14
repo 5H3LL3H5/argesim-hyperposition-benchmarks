@@ -79,7 +79,7 @@
     "RC step jump invariant: u^+ = u^-, i^+ - i^- = (U_src^+ - U_src^-) / R (eq:I_2_rc_stromsprung)",
     "C21 Shockley fold point: z_* = U_T * ln(U_T / (R2*I_S)) = 0.306158 V, b_turn = z_* - U_T + R2*I_S = 0.280158 V (eq:III_2_c21_fold)",
     "C21 two-branch proof for 0 < b < b_turn (e.g., b=0.20 V gives roots 0.200446 V and 0.352082 V); strict bound z < 0.1 V for |b| < 0.05960 V",
-    "C21 reference 149 mode switches over 500 us with IDAS residual 2.193e-10"
+    "C21 archive c21-idas.json (75960 output times, 500 us) records 149 mode switches and a maximum IDAS residual <= 2.193e-10"
   ],
   "solver_interfaces": [
     "argesim_benchmarks/models/c21_state_events.py (C21RLCDiodeParameters, c21_rlc_diode_locking, c21_rlc_diode_conducting_shortcut, c21_rlc_diode_conducting_explicit, simulate_c21_rlc_diode)",
@@ -151,7 +151,7 @@
     "07_numerical_method": "Stiffly accurate implicit RK (ESDIRK32, Radau IIA), BDF/IDAS, damped Newton with line search, and stiff LIQSS/mLIQSS (ch07, ch13, ch14, ch18).",
     "08_solver_algorithm": "Modified Newton Jacobian M = F_y + (alpha_0/h)*F_y_dot, IDACalcIC branch selection, and root-bracketed switching (ch08 eq:I_8_dae_newton, ch14, ch15).",
     "09_software_implementation": "c21_rlc_diode_locking / conducting_shortcut / conducting_explicit in c21_state_events.py and DAE residual interfaces in dae.py (ch13, ch14).",
-    "10_numerical_verification": "Zero algebraic loop residual after steps, fold-singularity guard check, and 149-switch IDAS reference check (2.193e-10) (ch24).",
+    "10_numerical_verification": "Zero algebraic loop residual after steps, fold-singularity guard check, and archived C21 run (c21-idas.json, 149 switches in 500 us, maximum IDAS residual <= 2.193e-10, ch24).",
     "11_experiments": "C21 rlc-diode CLI benchmark, stiff Newton damping step tests, and 456-matrix switched circuit runs (ch24, ch25, ch34).",
     "12_comparison": "Explicit RK collapse vs Radau/BDF/IDAS vs LIQSS/mLIQSS on C21 and C03 (ch18, ch24, ch34).",
     "13_interpretation": "Why singular M forces consistent initial values and why explicit DAE index reduction fails at fold singularities (ch08, ch24).",

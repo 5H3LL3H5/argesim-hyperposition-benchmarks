@@ -419,12 +419,12 @@ Die in \cite{jammer2022cp2,jammer2023cp2mpi,argesim_benchmarks} durchgef\"uhrten
 Versuch / Zerlegung & $p$ & Zeit $[\mathrm{s}]$ & Speedup & Effizienz & Kommunikation / Metrik & Deutung \\
 \midrule
 MPI D2Q9 ($257^2$, $350\text{k}$) & $1$ & $49{,}39$ & $1{,}00$ & $100{,}0\,\%$ & $468\,\mathrm{MLUPS}$ & Basis \\
-MPI D2Q9 ($257^2$, $350\text{k}$) & $2$ & $28{,}46$ & $1{,}74$ & $86{,}8\,\%$ & $\karpflatt = 15{,}23\,\%$ & Moderater Halo-Overhead \\
+MPI D2Q9 ($257^2$, $350\text{k}$) & $2$ & $28{,}46$ & $1{,}74$ & $86{,}8\,\%$ & $\karpflatt = 15{,}23\,\%$ & $1\,538$ Pop./Schritt \\
 MPI D2Q9 ($257^2$, $350\text{k}$) & $4$ & $22{,}00$ & $2{,}25$ & $56{,}1\,\%$ & $\karpflatt = 26{,}05\,\%$ & Geringere Skalierung \\
-MPI D2Q9 ($257^2$, $350\text{k}$) & $8$ & $19{,}35$ & $2{,}55$ & $31{,}9\,\%$ & $1195\,\mathrm{MLUPS}$, $17{,}19\,\mathrm{GB}$ Halo, $6140\,\mathrm{pops/step}$ & $\karpflatt = 30{,}48\,\%$, Bandbreiten- \& Sync-Grenze \\
+MPI D2Q9 ($257^2$, $350\text{k}$) & $8$ & $19{,}35$ & $2{,}55$ & $31{,}9\,\%$ & $1195\,\mathrm{MLUPS}$, $17{,}19\,\mathrm{GB}$ Halo, $6140\,\mathrm{pops/step}$ & $\karpflatt = 30{,}48\,\%$, $32$ gerichtete Rangbeziehungen \\
 \midrule
-MPI Zeilenstreifen ($1024\text{ St.}$) & $8$ & --- & $1{,}343$ & $16{,}8\,\%$ & $10\,766\,\mathrm{pops/step}$, $7$ Rangpaare & Zusammenh\"angende MPI-Puffer \\
-MPI Spaltenstreifen ($1024\text{ St.}$) & $8$ & --- & $0{,}774$ & $9{,}7\,\%$ & $10\,766\,\mathrm{pops/step}$, $7$ Rangpaare & Strided Packen im Cache \\
+MPI Zeilenstreifen ($1024\text{ St.}$) & $8$ & --- & $1{,}343$ & $16{,}8\,\%$ & $10\,766\,\mathrm{pops/step}$, $7$ Rangpaare & Ganze Gitterzeilen \\
+MPI Spaltenstreifen ($1024\text{ St.}$) & $8$ & --- & $0{,}774$ & $9{,}7\,\%$ & $10\,766\,\mathrm{pops/step}$, $7$ Rangpaare & Kurze Zeilenabschnitte \\
 \midrule
 OpenMP Xeon ($p=1 \to 4$) & $4$ & $296{,}3 \to 748{,}5$ & $0{,}396$ & $9{,}9\,\%$ & $4{,}49\times$ CPU-Zeit ($1{,}69\,\mathrm{CPU\text{-}s/s}$) & Barriere-/Fremdlast-Verdacht \\
 OpenMP EPYC (voll, $p=1 \to 4$) & $4$ & $58{,}71 \to 23{,}35$ & $2{,}515$ & $62{,}9\,\%$ & Affinit\"at: $2{,}72$ vs.\ $1{,}48$ & Hohe Bandbreite + Pinning \\
@@ -434,7 +434,7 @@ OpenMP EPYC (CPU-3-Last) & $4$ & $0{,}270 \to 1{,}111$ & $2{,}542 \to 0{,}633$ &
 \end{table}
 \FloatBarrier
 
-Der Vergleich \emph{Zeilenstreifen gegen Spaltenstreifen} belegt eindrucksvoll das Prinzip aus \abschnref{sec:II_12_speicher}: Beide Zerlegungen senden exakt gleich viele Populationen pro Schritt ($10\,766$) zwischen exakt gleich vielen Nachbarn ( $14$ gerichtete Rangbeziehungen; im $2\times 4$-Vollversuch sind es $6140\,\mathrm{pops/step}$ zwischen $32$ gerichteten Rangbeziehungen, und in einer fr\"uheren Partitionsreihe erreichten Kacheln $S_8 = 1{,}06$ bzw.\ $1{,}13$). Doch beim Zeilenstreifen liegt der Halo als geschlossener Speicherblock hintereinander, w\"ahrend der Spaltenstreifen jeden Randpunkt mit Abstand $N_x$ einsammeln muss --- der gemessene Unterschied ist bei identischer Austauschmenge ($10\,766\,\mathrm{pops/step}$, $14$ gerichtete Rangbeziehungen) mit dem Packaufwand des Datenlayouts vereinbar: Gewinn ($S_8 = 1{,}343$ gegen\"uber $S_8 = 0{,}774$). Auf dem Xeon steigt die CPU-Zeit auf das $4{,}49$-Fache ($S_4 = 0{,}396$); den Mechanismus belegt erst die kontrollierte Gegenprobe auf dem AMD~EPYC: Werden drei konkurrierende Prozesse gezielt auf CPU~$3$ gesetzt, bremst jede OpenMP-Taktbarriere das gesamte Vierer-Team von $0{,}270\,\mathrm{s}$ auf $1{,}111\,\mathrm{s}$ ($S_4$ st\"urzt von $2{,}542$ auf $0{,}633$), w\"ahrend die Affinit\"atsbindung im EPYC-Paarvergleich $S_4 = 2{,}72$ gegen\"uber $1{,}48$ liefert.
+Zeilen- und Spaltenstreifen senden auf dem $257^2$-Gitter je $10\,766$ Populationen pro Schritt zwischen $7$ Rangpaaren ($14$ gerichtete Beziehungen). Trotzdem ergeben die Mediane aus je drei L\"aufen \"uber $1\,024$ Schritte $S_8=1{,}343$ bzw.\ $0{,}774$. Der C++-Kern (\texttt{d2q9\_halos.cpp}) speichert jede Richtung in einer eigenen Ebene. Die Zeilenanf\"ange liegen durch Auff\"ullung $272$ Werte auseinander. Zeilenstreifen erhalten ganze Zeilen f\"ur die innere Schleife. Beide Zerlegungen sammeln die Halowerte per Indexliste in einem zusammenh\"angenden Sendepuffer f\"ur \texttt{MPI\_Alltoallv}. Welche Rolle dabei die Lokalit\"at spielt (\abschnref{sec:II_12_speicher}), lie{\ss}e sich mit getrennten Zeiten f\"ur Rechnen, Packen und Kommunikation sowie mit Hardwarez\"ahlern pr\"ufen. Auf dem Xeon steigt die CPU-Zeit auf das $4{,}49$-Fache ($S_4 = 0{,}396$); den Mechanismus belegt erst die kontrollierte Gegenprobe auf dem AMD~EPYC: Werden drei konkurrierende Prozesse gezielt auf CPU~$3$ gesetzt, bremst jede OpenMP-Taktbarriere das gesamte Vierer-Team von $0{,}270\,\mathrm{s}$ auf $1{,}111\,\mathrm{s}$ ($S_4$ st\"urzt von $2{,}542$ auf $0{,}633$), w\"ahrend die Affinit\"atsbindung im EPYC-Paarvergleich $S_4 = 2{,}72$ gegen\"uber $1{,}48$ liefert.
 
 {\clubpenalty=10000
 Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Komponentweise QSS3/QSS4 wurden lediglich \"uber kurze $8$-Intervall-Pr\"afixe ($t^* = 0{,}000894$ bzw.\ $0{,}001850$, serielle Fortsetzungen $111{,}29/42{,}88\,\mathrm{s}$ bzw.\ $258{,}34/103{,}17\,\mathrm{s}$) vermessen und d\"urfen nicht auf volle $350\,000$ Schritte extrapoliert werden. Zwar zeigt $p=2$ leichte Cache-Effekte (\"uberlineare $\karpflatt(2) = -1{,}59\,\%$ bzw.\ $-4{,}86\,\%$), doch stagniert QSS4 zwischen $p=4$ und $p=8$ auf einem Plateau ($S_4 = 3{,}750 \to S_8 = 3{,}805$), w\"ahrend das globale Poisson-Teilfeld auf Rang~$0$ die Kommunikationslast von $42{,}86$ auf $50{,}04\,\mathrm{MB}$ (QSS3) bzw.\ $65{,}37$ auf $76{,}38\,\mathrm{MB}$ (QSS4) treibt. Gleichzeitig konzentriert die Deckelbewegung alle $8$ Bandkontakte auf den letzten Zeilenstreifen (QSS3) bzw.\ im Verh\"altnis $4:3:1$ auf die LPs~$4,5,7$ (QSS4), in $32$-Intervall-L\"aufen entstehen $31/96/224$ bzw.\ $0/96/224$ Rollbacks, und ungebundene Container-L\"aufe mit \texttt{--oversubscribe --bind-to none} liefern keine saubere Kernbindung.
@@ -457,7 +457,7 @@ Erg\"anzende Vorsicht ist bei \textbf{QSS-Pr\"afixmessungen auf CP2} geboten: Ko
 \begin{enumerate}[nosep,leftmargin=1.8em]
   \item \textbf{Keine Parallelisierung vor Einzelkern-Optimierung:} Ein schlecht vektorisierter AoS-Code auf $8$ Kernen ist oft langsamer als ein sauberer SoA-Code auf $1$ Kern.
   \item \textbf{Worker-Zahl an physische Kerne binden:} \texttt{workers <= physical\_cores} w\"ahlen; SMT nur nach expliziter Gegenmessung freigeben.
-  \item \textbf{Zerlegungsrichtung an Speicherordnung anpassen:} Bei zeilenweiser Speicherung (C/C++/NumPy) entlang der \"au{\ss}eren Achse $y$ (Zeilenstreifen) zerlegen; erst bei sehr gro{\ss}en Gittern reduziert eine 2D-Kachelzerlegung das Oberfl\"achen-zu-Volumen-Verh\"altnis weiter.
+  \item \textbf{Zerlegungen vergleichen.} Zeilenstreifen erhalten lange Schleifen in Zeilenrichtung. Kacheln k\"onnen schon bei kleinen Gittern das Halo-Volumen senken (Aufgabe~\ref{ex:II_12_4}). Vergleichen Sie Laufzeit, Datenmenge und Zahl der Nachbarn bei gleicher Rangzahl.
   \item \textbf{Vierfache Verifikation vor jedem Benchmark:} MMS/Konvergenzordnung, Erhaltungss\"atze, AoS/SoA-Feldvergleich mit vorab gew\"ahlter Toleranz und sequentiell/parallel-Parit\"at absichern. An der M3-Archivzahl ist eine Toleranz noch kein bestandener Feldtest.
   \item \textbf{Verweis auf Band~III:} In den Praktika \texttt{labs/messplanung} und \texttt{labs/revisionspruefung} (\volref[Kap.~III.1]{III}{ch:III_1}, \volref[Abschn.~III.5]{III}{ch:III_5}) werden diese Auswertungen an vollst\"andigen Argesim-Benchmarks angewandt.
 \end{enumerate}
@@ -491,7 +491,7 @@ Drei typische Messartefakte verf\"alschen parallele Leistungsstudien systematisc
 \begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=0pt]
   \item Warum kann SoA beim Richtungsstreaming von zusammenh\"angenden SIMD-Zugriffen profitieren? Welche Messung w\"urde die Cache-Residenz beim archivierten $65^2$-Vergleich mit $1{,}8\,\%$ Abstand belegen?
   \item Was folgt aus einem steigenden $\karpflatt(p)$? Welche zus\"atzliche Messung w\"urde zwischen Wartezeit auf Speicher und Wartezeit an einer Barriere unterscheiden?
-  \item Warum zeigen MPI-Zeilenstreifen ($S_8 = 1{,}343$) und MPI-Spaltenstreifen ($S_8 = 0{,}774$) auf demselben $257^2$-Gitter bei exakt $10\,766$ ausgetauschten Populationen pro Schritt und $7$ Rangpaaren entgegengesetzte Speedups?
+  \item Zeilen- und Spaltenstreifen tauschen auf dem $257^2$-Gitter jeweils $10\,766$ Populationen pro Schritt zwischen $7$ Rangpaaren aus. Wie w\"urden Sie pr\"ufen, ob der Unterschied zwischen $S_8=1{,}343$ und $S_8=0{,}774$ schon in der Rechenschleife entsteht?
   \item Welche vier Verifikationss\"aulen m\"ussen vor jeder Speedup-Interpretation zwingend bestanden sein?
 \end{enumerate}
 
@@ -544,7 +544,7 @@ Um einen 1D-W\"armeleitungsl\"oser $\partial_t u = \alpha \partial_{xx} u + q(x,
 Ein $N\times N$-D2Q9-Gitter werde einmal in horizontale Zeilenstreifen (je $(N/p) \times N$) und einmal in quadratische 2D-Kacheln (je $(N/\sqrt{p}) \times (N/\sqrt{p})$) zerlegt ($p = m^2$ mit $m \ge 2$, $p \mid N$, nichtperiodische Au{\ss}enr\"ander). Z\"ahlen Sie gesendete Populationen in beiden Richtungen getrennt, ungeordnete Nachbar-Rangpaare aber jeweils nur einmal.
 \begin{enumerate}
   \item[(a)] Wie viele Gitter-Populationen werden pro Zeitschritt insgesamt bidirektional \"uber alle gerichteten Nachbarschaftskanten gesendet (ohne Ecken bzw.\ mit Diagonalecken, jede D2Q9-Population einmal direkt an ihren Zielrang)? Ab welchem $p$ tauscht die 2D-Kachelzerlegung weniger Daten aus als die 1D-Streifenzerlegung?
-  \item[(b)] Vergleichen Sie zudem die Nachbaranzahl ($2$ vs.\ bis zu $8$) bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$ und erkl\"aren Sie anhand von \tabref{tab:II_12_legacy_hpc}, warum Zeilen- und Spaltenstreifen trotz identischen Datenvolumens drastisch verschiedene Speedups zeigen.
+  \item[(b)] Vergleichen Sie die Zahl der Nachbarr\"ange (h\"ochstens $2$ bzw.\ $8$) bei hoher Netzwerklatenz $\alpha_{\mathrm{net}}$. Nennen Sie anhand von \tabref{tab:II_12_legacy_hpc} eine Hypothese f\"ur die unterschiedlichen Speedups von Zeilen- und Spaltenstreifen und eine passende Kontrollmessung.
 \end{enumerate}
 \loesungsverweis[II]{sol:II_12_4}
 \end{aufgabe}

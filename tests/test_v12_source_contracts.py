@@ -9,6 +9,8 @@ import math
 import re
 from fractions import Fraction
 from pathlib import Path
+from statistics import median
+from zipfile import ZipFile
 from xml.etree import ElementTree
 
 from argesim_benchmarks.runner import CONTRACTS
@@ -136,6 +138,78 @@ def test_d2q9_neighbors_and_measured_layout_ratio():
     row, = (line for line in studies.splitlines() if "Lokal: LBM C++20" in line)
     assert f"{ratio:.3f}".replace(".", "{,}") in row
     assert "L2/L3-resident" not in row
+
+
+def test_mpi_halo_layouts_use_their_own_measurements():
+    data = ROOT / "docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung"
+    with ZipFile(data / "PDES_Partitionierung_Messpaket.zip") as archive:
+        runs = [json.loads(line) for line in archive.read("d2q9_paired.jsonl").splitlines()]
+        kernel = archive.read("d2q9_halos.cpp")
+    assert b"st=(n+15)/16*16" in kernel and b"sb[i]=b[si[i]]" in kernel
+    assert all(r["steps"] == 1024 and r["equal_published_solver"] for r in runs)
+
+    def runtime(px, py):
+        times = [r["kernel_s"] for r in runs if (r["px"], r["py"]) == (px, py)]
+        assert len(times) == 3
+        return median(times)
+
+    studies = next((CANONICAL / "band3").glob("ch28_*.tex")).read_text()
+    solution = (CANONICAL / "appendices/appE_band3_p1_loesungen.tex").read_text()
+    performance = next((CANONICAL / "band2").glob("ch22_*.tex")).read_text()
+    assert "geschlossener Speicherblock" not in performance and "Strided Packen im Cache" not in performance
+    assert r"$272$" in performance and r"\texttt{MPI\_Alltoallv}" in performance
+    assert "C/NumPy-Row-Major" not in solution and "Langlaufsieger" not in studies
+    assert r'Nicht-zusammenh\"angendes Kopieren' not in studies
+    svg = ROOT / "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.svg"
+    labels = [node.text for node in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}text")]
+    assert not any("Cache" in label or "Sieger" in label for label in labels)
+    for px, py in ((1, 8), (2, 4), (4, 2), (8, 1)):
+        ratio = f"{runtime(1, 1) / runtime(px, py):.3f}"
+        value = ratio.replace(".", "{,}")
+        pair = rf"${px}\times {py}$ (${value}$)"
+        assert pair in studies and pair in solution
+        if py >= 4:
+            assert "S\u2088 = " + ratio.replace(".", ",") in labels
+    with ZipFile(data / "Skalierung_Messdaten.zip") as archive:
+        base, full = (json.loads(archive.read(f"mpi/log-{p}.json")) for p in (1, 8))
+    assert base["steps"] == full["steps"] == 350000
+    assert (full["px"], full["py"]) == (2, 4)
+    assert round(base["kernel_s"] / full["kernel_s"], 3) == 2.553
+
+
+def test_c19r_graph_cuts_and_committed_exports_stay_paired():
+    data = ROOT / "docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung"
+    with ZipFile(data / "PDES_Partitionierung_Messpaket.zip") as archive:
+        cuts = json.loads(archive.read("c19_nom/maps.json"))
+        runs = [json.loads(line) for line in archive.read("c19_nom/cons.jsonl").splitlines()]
+    svg = ROOT / "book/figures/band3/fig_III_06b_mpi_row_vs_tile_halo_v11.svg"
+    labels = [node.text for node in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}text")]
+    for layout, title in (("weighted", "Gewichtete Streifen"), ("tiles", "Kacheln")):
+        grid, = (r for r in cuts if r["ranks"] == 8 and r["layout"] == layout)
+        run, = (r for r in runs if r["ranks"] == 8 and r["layout"] == layout)
+        assert run["verified"] and run["mode"] == "conservative"
+        edges = 33 * len(grid["cx"]) + 65 * len(grid["cy"])
+        assert edges == grid["physical_edges"]
+        exports = f"{run['committed_exports']:,}".replace(",", ".")
+        first = labels.index(title)
+        assert labels[first + 1:first + 3] == [f"{edges} Schnittkanten", f"{exports} Grenzmeldungen"]
+
+
+def test_c21_residual_bound_matches_the_archived_run():
+    archive = ROOT / "docs/evidence/c21-idas.json"
+    run = json.loads(archive.read_bytes(), parse_float=Fraction)
+    assert run["samples"] == 75960 and run["duration_s"] == Fraction(500, 10**6)
+    assert run["idas_events"] == 149
+    assert 0 <= Fraction("2.193e-10") - run["max_residual"] < Fraction("1e-13")
+    chapter = next((CANONICAL / "band3").glob("ch24_*.tex")).read_text()
+    reference, = (line for line in chapter.splitlines() if archive.name in line)
+    assert r"75\,960" in reference and r"\le 2{,}193 \cdot 10^{-10}" in reference
+    guide = json.loads((QUALITY / "leitbeispiele/LB-02.json").read_bytes())
+    for entry in (
+        next(s for s in guide["analytical_references"] if "IDAS" in s),
+        guide["learning_progression_14_stages"]["10_numerical_verification"],
+    ):
+        assert archive.name in entry and "<= 2.193e-10" in entry
 
 
 def test_dortmund_report_is_identified_before_page_references():

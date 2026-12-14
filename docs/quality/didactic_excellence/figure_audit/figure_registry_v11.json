@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-14T14:40:04Z",
+  "generated_utc": "2026-12-14T21:27:29Z",
   "work_package": "WP-M13-02-INT",
   "counts": {
     "total_figures": 127,
@@ -1404,11 +1404,11 @@
     {
       "figure_id": "fig_III_06b_mpi_row_vs_tile_halo_v11",
       "figure_type": "Data-flow diagrams",
-      "concept": "MPI 1D row-strip vs 2D tiled domain decomposition (halo perimeter 2N vs 4N/sqrt(P), cache contiguity, and C19R graph cut edges)",
-      "didactic_purpose": "Illustrate the volume-vs-stride tradeoff on 257x257 D2Q9-MPI (1x8 row strips 10,766 pop/tick, 30.145 GB, S8=1.343 @1024T vs 2x4 tiles 6,140 pop/tick, 17.192 GB, S8=2.553 @350kT) and C19R partition cut reduction (231 vs 164 cut edges).",
+      "concept": "D2Q9 halo traffic and speedup for row strips and tiles. C19R cut edges and committed exports for weighted strips and tiles.",
+      "didactic_purpose": "Compare 1x8 and 2x4 at 1024 ticks (S8 1.343 and 1.059). At 350000 ticks the payloads are calculated from the populations per tick. The C19R strips cut more edges but send fewer committed exports than the tiles.",
       "source_code": "book/figures/band3/generate_band3_v11_figures.py",
-      "data_provenance": "labs/pdes_partitionierung/ & D2Q9-MPI 257x257 benchmark logs; book/canonical/band3/ch28_parallelisierungsstudien.tex",
-      "related_equation": "eq:III_6_scaling_metrics;eq:III_6_weak_scaling",
+      "data_provenance": "docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/PDES_Partitionierung_Messpaket.zip (d2q9_paired.jsonl, d2q9_halos.cpp, c19_nom/maps.json, c19_nom/cons.jsonl), docs/lehrbuch/gesamtausgabe/rechenlabor/pdes_partitionierung/Skalierung_Messdaten.zip (mpi/log-1.json, mpi/log-8.json) and labs/pdes_partitionierung/experiments/skalierungsanalyse/ergebnisse/kennzahlen.csv",
+      "related_equation": "eq:III_6_scaling_metrics",
       "related_example": "bsp:III_6_mpi_halo",
       "book_location": "Band III, Kap. III.6 (ch28_parallelisierungsstudien.tex, fig:III_06b_mpi_row_vs_tile_halo_v11)",
       "author": "Band III Visual Engineering Implementer (WP-M13-02-FIGS)",
