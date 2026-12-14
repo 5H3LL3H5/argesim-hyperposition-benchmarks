@@ -738,7 +738,9 @@ def cp2_task2_lid_driven_cavity(
     """Run official CP2 Task 2 with D2Q9 BGK and wall bounce-back.
 
     Defaults encode the published workload; reduced values are useful for CI
-    and correctness studies. The returned timing covers only time stepping.
+    and correctness studies. The timer includes time stepping and entry to
+    and exit from OrderedExecutor. Initialization and final field extraction
+    are outside the timed interval.
     """
 
     if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 0:
@@ -981,7 +983,10 @@ def cp2_task3_swinging_rope(
     surface_step: float = 0.1,
     terms: int = 100,
 ) -> CP2RopeStudy:
-    """Run the corrected complete CP2 Task-3 output study.
+    """Return traces, profiles and a surface for the corrected Task-3 variant.
+
+    This Python helper is separate from the CLI comparison and does not
+    measure speedup.
 
     The 2022 peer-reviewed solution resolves inconsistencies in the 2007
     printing: ``nu=0.06``, a 0--10 s horizon, and spatial profiles at 5 s and
@@ -1074,7 +1079,10 @@ def cp2_task3_compare(
     positions: Sequence[float] = (0.375, 0.25),
     terms: int = 400,
 ) -> CP2RopeComparison:
-    """Evaluate Task-3 output locations against the independent exact series.
+    """Compare numerical and analytical samples for the CP2 3 CLI task.
+
+    Defaults give two positions at four times and the maximum absolute
+    discrepancy. For traces, profiles and a surface use cp2_task3_swinging_rope.
 
     The analytical reference avoids conflating output interval ``0.01`` with
     the much smaller stable internal step required by a 500-point explicit MOL.

@@ -279,6 +279,7 @@ def test_mirror_traction_and_reference_status_are_separate():
 
 def test_original_schematics_are_drawn_and_referenced_in_their_chapters():
     figures = {
+        "fig:I_3_zwei_toene": ("ch03", ("DFT", "Einseitige Amplitude", r"\qbezier")),
         "fig:I_7_cn_steigungen": ("ch07", ("Steigungstrapez", r"\qbezier")),
         "fig:I_10_feldoperationen": ("ch10", ("Gradient", "Divergenz", "Rotation", "Laplace")),
         "fig:III_5_dfg_sonden": ("ch27", ("vorn", "hinten", "+x", "+y")),

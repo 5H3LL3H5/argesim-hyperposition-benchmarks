@@ -320,18 +320,7 @@ Warum verwenden wir eine Reihe? Nach dem Kriterium von Liouville f\"ur eine Expo
 \subsection{Vom Zeitbild zum Frequenzbild: DFT, FFT und Faltung}
 \label{subsec:I_3_dft_fft_einstieg}
 
-\noindent\textbf{Zeitfenster und Frequenzraster.}
-Das Buchbild verwendet $N=160$ Werte mit $f_s=4000\,\mathrm{Hz}$,
-also ein Raster von $25\,\mathrm{Hz}$ im Fenster von $40\,\mathrm{ms}$.
-Die Originaldarstellung (SB/ST, physische S.~2--3) betrachtet eine Sekunde.
-F\"ur ein vollst\"andiges Sekundenfenster betr\"agt der Binabstand $1\,\mathrm{Hz}$.
-Die T\"one $50$ und $200\,\mathrm{Hz}$ liegen im Buch bei $k=2,8$,
-im Sekundenfenster bei $k=50,200$. Vergleiche Amplituden erst
-nach gleicher Normierung. Das Frequenzraster ist $f_s/N$,
-die Abtastgrenze ist $f_s/2$.
-
-
-\textbf{Zwei T\"one, zwei Bilder.}
+\noindent\textbf{Zwei T\"one, zwei Bilder.}
 Ein Mikrofon registriert die Summe zweier Cosinuswellen,
 \[
   x(t)=\cos(2\pi\,50t)+\tfrac12\cos(2\pi\,200t).
@@ -341,7 +330,15 @@ $200\,\mathrm{Hz}$. Die erste Welle wiederholt sich nach $20\,\mathrm{ms}$,
 die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \"ubereinander. Im Frequenzbild suchen wir ihre Anteile getrennt.
 
-\begin{center}
+Wir tasten das Signal mit $f_s=4000\,\mathrm{Hz}$ ab.
+Die $N=160$ Werte $x_n=x(n/f_s)$ f\"ur $n=0,\ldots,159$ erfassen
+ein Zeitfenster der L\"ange $N/f_s=40\,\mathrm{ms}$. Darin
+schwingt der erste Ton zweimal und der zweite achtmal.
+\abbref{fig:I_3_zwei_toene} zeigt, wie die diskrete
+Fourier-Transformation (DFT) die beiden Anteile trennt.
+
+\begin{figure}[htbp]
+\centering
 \setlength{\unitlength}{0.85mm}
 \begin{picture}(142,43)
 \put(3,36){\small Zeitbild: $40\,\mathrm{ms}$}
@@ -524,16 +521,12 @@ die zweite nach $5\,\mathrm{ms}$. Im Zeitbild liegen beide Wellen
 \put(88,28){\scriptsize $1$}
 \put(116,18){\scriptsize $0{,}5$}
 \end{picture}
-\end{center}
-\noindent\textit{Lesebild:} Links ist die aus der Signalgleichung berechnete
-\"Uberlagerung als Polygonzug dargestellt, rechts die beiden exakten
-einseitigen Linienamplituden. Bei $f_s=4000\,\mathrm{Hz}$ und
-$N=160$ betr\"agt der Frequenzabstand $25\,\mathrm{Hz}$. Die beiden
-Balken stehen bei den positiven Bins $k=2$ und $k=8$. In der
-Normierung $X=F/N$ sind die Betr\"age dort $1/2$ bzw.\ $1/4$.
-Verdoppeln liefert $1$ bzw.\ $1/2$, weil zu beiden ein negativer
-Partner geh\"ort. DC und der Nyquist-Bin werden nicht verdoppelt.
-Die Kurve und die Balken sind aus der Signalgleichung berechnet.
+\caption{Zwei T\"one im selben Zeitfenster. Links verbindet der
+Polygonzug die Werte bis zum Fensterrand bei $40\,\mathrm{ms}$.
+Rechts zeigen die Balken die einseitigen Amplituden $1$ und $0{,}5$
+bei $50$ und $200\,\mathrm{Hz}$.}
+\label{fig:I_3_zwei_toene}
+\end{figure}
 
 \paragraph{Eine Periode in zwanzig Abtastschritten.}
 Bei $4000$ Abtastungen pro Sekunde liegen zwischen zwei
@@ -553,11 +546,22 @@ komplexe Koeffizienten
 Jeder Koeffizient beschreibt eine diskrete Schwingung. Sein Betrag
 beschreibt die St\"arke, sein Argument die Phase. F\"ur reelle Daten
 gilt $X_{N-k}=\overline{X_k}$ (Indizes modulo $N$).
-Bei einer Sekunde Messdauer betr\"agt der Frequenzabstand
-$f_s/N=1\,\mathrm{Hz}$. Unsere T\"one liegen exakt auf Bins.
-Die einseitige Amplitude $2|X_k|$ gilt f\"ur positive Frequenzen
-unterhalb der Nyquist-Frequenz; Gleichanteil und der Nyquist-Bin bei
-geradem $N$ werden nicht verdoppelt.
+
+\paragraph{Zeitfenster und Frequenzraster.}
+Der Index $k$ z\"ahlt die Schwingungen im Fenster. Benachbarte
+Frequenzstellen (Bins) haben den Abstand $f_s/N$. Bei $40\,\mathrm{ms}$
+sind das $25\,\mathrm{Hz}$, also liegen unsere T\"one bei $k=2$ und $k=8$.
+Bei einer Sekunde und derselben Abtastrate sind es $N=4000$ Werte,
+$1\,\mathrm{Hz}$ Abstand und die Bins $k=50$ und $k=200$. Die Nyquist-Frequenz
+$f_s/2=2000\,\mathrm{Hz}$ bleibt gleich.
+
+In beiden Fenstern fallen die T\"one genau auf das Raster. Jeder
+Cosinus verteilt seine Amplitude zu gleichen Teilen auf ein Paar
+entgegengesetzter Frequenzen. Im kurzen Fenster gilt deshalb
+$\abs{X_2}=1/2$ und $\abs{X_8}=1/4$. Die einseitigen Amplituden
+$2\abs{X_k}$ ergeben die Balkenh\"ohen in \abbref{fig:I_3_zwei_toene}.
+Der Gleichanteil und bei geradem $N$ der Nyquist-Bin sind jeweils
+ihr eigener Partner und werden nicht verdoppelt.
 
 \begin{rechenbeispiel}[Vier Abtastwerte von Hand]
 F\"ur $(x_0,x_1,x_2,x_3)=(1,0,-1,0)$ ergibt die DFT

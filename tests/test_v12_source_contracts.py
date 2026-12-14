@@ -1,5 +1,6 @@
 """Offline v12 source checks, with no build, training or CFD run."""
 
+import ast
 import cmath
 import csv
 import hashlib
@@ -91,6 +92,92 @@ def test_two_node_dual_witness_is_scoped_and_recomputes_exactly():
     assert "1/72" in chapter
 
 
+def test_listing_crosswalk_uses_exact_inventory_spans():
+    inventory = QUALITY / "v12/listing-inventory.csv"
+    with inventory.open(newline="", encoding="ascii") as handle:
+        rows = list(csv.DictReader(handle))
+    evidence = (QUALITY / "v12/listings-provenance-evidence.md").read_text(encoding="ascii")
+    spans = re.findall(r"^\| (\d+) \| ([^:|]+):(\d+)-(\d+) \|", evidence, re.MULTILINE)
+    assert len(spans) == len(rows) == 82
+    for ordinal, (span, row) in enumerate(zip(spans, rows, strict=True), 1):
+        number, chapter, first, last = span
+        source = ROOT / row["path"]
+        if source.parent.name == "appendices":
+            expected = source.name[3]
+        else:
+            band = int(source.parent.name[-1])
+            expected = "I" * band + "." + str(int(source.name[2:4]) - (0, 10, 22)[band - 1])
+        assert (int(number), chapter) == (ordinal, expected)
+        assert (first, last) == (row["candidate_line"], row["candidate_end_line"])
+        lines = source.read_bytes().splitlines(keepends=True)
+        body = b"".join(lines[int(first) - 1:int(last)]).strip()
+        # Some environments share their final line with a following \endgroup.
+        end = ("\\end{" + row["form"] + "}").encode("ascii")
+        assert body.startswith(("\\begin{" + row["form"] + "}").encode("ascii"))
+        assert body.index(end) >= len(body) - len(lines[int(last) - 1])
+        block = body[:body.index(end) + len(end)]
+        assert hashlib.sha256(block).hexdigest() == row["candidate_sha256"]
+
+
+def test_generated_figures_and_inline_replacements_are_disjoint():
+    directory = ROOT / "book/figures"
+    registry = json.loads((QUALITY / "figure_audit/figure_registry_v11.json").read_bytes())
+    drawings = {r["figure_id"]: r for r in registry["figures"]}
+    assert len(drawings) == len(registry["figures"])
+    for path in (QUALITY / "leitbeispiele").glob("LB-*.json"):
+        diagram = json.loads(path.read_bytes())["system_diagram"]
+        assert diagram["primary_figure"] in drawings, path
+        assert set(diagram.get("supporting_figures", [])) <= drawings.keys(), path
+    inline = {k for k, r in drawings.items() if r.get("source_kind") == "inline_tex"}
+    with (directory / "figure_registry.csv").open(newline="", encoding="ascii") as handle:
+        rows = list(csv.DictReader(handle))
+    generated = {r["figure_id"]: r for r in rows}
+    assert len(rows) == len(generated)
+    assert drawings.keys() - inline == generated.keys()
+    index = ROOT / "docs/quality/grand_revision/traceability/manifest_index.json"
+    records = {r["figure_id"]: r for r in json.loads(index.read_bytes())["records"] if r["figure_id"]}
+    assert records.keys() == generated.keys()
+    for key, row in generated.items():
+        assert row["traceability_id"] == records[key]["artifact_id"]
+        if drawings[key]["verification_result"] == "pending":
+            assert row["visual_check_status"] in {"pending", "pending_w05_w08"}
+    for key in inline:
+        row = drawings[key]
+        source = (ROOT / row["source_code"]).read_bytes()
+        label = ("\\label{" + row["book_location"] + "}").encode("ascii")
+        block, = (b for b in re.findall(rb"\\begin\{figure\}.*?\\end\{figure\}", source, re.S)
+                  if label in b)
+        assert hashlib.sha256(block).hexdigest() == row["source_sha256"]
+    assert {"fig_I_3_zwei_toene", "fig_III_07_c18_memory_v12", "fig_III_12_decision_map_v12"} <= inline
+    retired = {"fig_III_07_sciml_c18_ident", "fig_III_12_method_selection_map"}
+    assert retired.isdisjoint(drawings)
+    assert all(not (directory / "band3" / f"{key}.svg").exists() for key in retired)
+    script = "book/figures/band3/generate_band3_figures.py"
+    tree = ast.parse((ROOT / script).read_bytes())
+    generators, = (node.value for node in tree.body if isinstance(node, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == "GENERATORS" for t in node.targets))
+    assert {row.elts[0].value for row in generators.elts} == {
+        key for key, row in generated.items() if row["generator_script"] == script
+    }
+    groups = {
+        "band0_learning_maps": {k for k in generated if k.startswith("fig_LB_")},
+        "v11_new": {k for k in generated if k.endswith("_v11")},
+        "v12_atlas": {k for k in generated if "_atlas_" in k},
+        "v12_inline_tex": inline,
+    }
+    groups["v10_regenerated"] = drawings.keys() - set.union(*groups.values())
+    assert registry["counts"] == {"total_figures": len(drawings), **{k: len(v) for k, v in groups.items()}}
+
+
+def test_source_transfer_overview_fragment_tracks_its_heading():
+    transfer = (QUALITY / "v12/source-transfer.md").read_text(encoding="ascii")
+    overview = (QUALITY / "v12/v12-completion-overview.md").read_text(encoding="ascii")
+    fragments = re.findall(r"\]\(v12-completion-overview\.md#([^)]+)\)", transfer)
+    headings = re.findall(r"^## (Anchor evidence .+)$", overview, re.MULTILINE)
+    assert len(headings) == 1
+    assert headings[0].lower().replace(" ", "-") in fragments
+
+
 def test_atlas_traceability_has_twenty_unique_embedded_drawings():
     intake_path = QUALITY / "figure_audit/atlas_v12_intake.json"
     intake = json.loads(intake_path.read_text())
@@ -142,9 +229,9 @@ def test_atlas_current_intake_matches_the_traceability_records():
         "path": intake_path.relative_to(ROOT).as_posix(),
         "sha256": hashlib.sha256(intake).hexdigest(),
     }
-    for key in ("uno", "localno", "fnogno", "rno", "fmno"):
-        figure_id = f"fig_III_08_atlas_{key}"
-        row = rows[figure_id]
+    assert rows.keys() == figures.keys()
+    for figure_id, row in rows.items():
+        assert row["config_sha256"] == hashlib.sha256((ROOT / row["config_path"]).read_bytes()).hexdigest()
         assert row["current_intake"] == current_intake
         assert row["data_path"] == figures[figure_id]["svg"]
         assert row["data_sha256"] == figures[figure_id]["svg_sha256"]
@@ -166,6 +253,19 @@ def test_appendix_covers_every_registered_family_and_cli_task():
         "CP2": ("CP2", "Ein gemeinsamer C2-Feld- und Zeitnachweis zum Originalaufbau ist damit nicht belegt"),
     }
     sections = re.split(r"(?m)^\\subsection\{", appendix)
+    with (QUALITY / "v12/catalog-cli.csv").open(newline="", encoding="ascii") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 75
+    assert {(r["family"], r["local_cli_task"], r["local_entrypoint"], r["appendix_anchor"])
+            for r in rows} == {
+        (family, name, task.entrypoint, f"bm:{family}")
+        for family, contract in CONTRACTS.items() for name, task in contract.tasks.items()
+    }
+    for family, contract in CONTRACTS.items():
+        section, = (s for s in sections if rf"\label{{bm:{family}}}" in s)
+        item, = (line for line in section.splitlines() if r"\item" in line and "CLI" in line)
+        names = set(re.findall(r"\\texttt\{([^}]+)\}", item.replace(r"\allowbreak ", "")))
+        assert contract.tasks.keys() <= names, (family, contract.tasks.keys() - names)
     for identifier, (pilot, limitation) in expected_pilots.items():
         section, = (s for s in sections if rf"\label{{bm:{identifier}}}" in s)
         heading = rf"\textbf{{Lehrpilot {pilot} (SNE~"
@@ -226,6 +326,7 @@ def _tex_atlas_graph(tex, key):
         r"\\put\((\d+),(\d+)\)\{\\framebox\((\d+),(\d+)\)\{([^}]+)\}", body,
     ):
         x, y, w, h = map(int, (x, y, w, h))
+        label = label.replace(r'\"a', "\u00e4").replace(r'\"o', "\u00f6").replace(r'\"u', "\u00fc")
         boxes.append(((x, height - y - h, x + w, height - y), label))
     arrows, points = [], []
     for x, y, kind, dx, dy, length in re.findall(
@@ -243,6 +344,21 @@ def _tex_atlas_graph(tex, key):
             points = []
     assert not points
     return boxes, _resolve_drawn_edges(boxes, arrows)
+
+
+def test_atlas_accents_match_in_svg_and_tex():
+    tex = (CANONICAL / "band3/atlas_diagrams_v12.tex").read_text()
+    for key, label in {
+        "fnogno": "Regul\u00e4res Raster",
+        "lno": "Kausalit\u00e4tstest",
+        "pinn": "L\u00f6sungsfunktion u",
+        "uqno": "L\u00f6sungsop. G",
+    }.items():
+        svg = ROOT / f"book/figures/band3/atlas/fig_III_08_atlas_{key}.svg"
+        assert label in {node.text for node in ElementTree.parse(svg).findall("{*}text")}
+        macro = tex.split(rf"\csname argeatlas{key}\endcsname", 1)[1].split(r"\end{picture}", 1)[0]
+        escaped = label.replace("\u00e4", r'\"a').replace("\u00f6", r'\"o')
+        assert "{" + escaped + "}" in macro
 
 
 def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
@@ -268,7 +384,7 @@ def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
             "Lokal: Feldtokens|V je Punkt|V-Summe mit A(x)",
         ),
         "uqno": (
-            "Publ.: Eingabefeld|Loesungsop. G|Risikoband",
+            "Publ.: Eingabefeld|L\u00f6sungsop. G|Risikoband",
             "Publ.: Eingabefeld|Residualop. E|Risikoband",
             "Lokal: Eingabefeld|FNO-Rumpf|Mittel und Skala|Konformes Band",
         ),
@@ -293,8 +409,8 @@ def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
             "Eingabe x|OOD / Gewicht|Auswahl / Mischung",
         ),
         "pinn": (
-            "Ort und Zeit|Instanznetz|Loesungsfunktion u|Auswertung",
-            "Loesungsfunktion u|u + Ableitungen (AD)|PDE-Residuum|Physikverlust",
+            "Ort und Zeit|Instanznetz|L\u00f6sungsfunktion u|Auswertung",
+            "L\u00f6sungsfunktion u|u + Ableitungen (AD)|PDE-Residuum|Physikverlust",
             "PDE-Vorgabe|PDE-Residuum",
         ),
         "pino": (

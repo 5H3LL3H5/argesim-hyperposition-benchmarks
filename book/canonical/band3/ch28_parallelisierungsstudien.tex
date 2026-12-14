@@ -185,7 +185,7 @@ In der realen $257 \times 257$-D2Q9-MPI-Studie \"uber $N_{\text{ticks}} = 350\,0
 \end{enumerate}
 \end{rechenbeispiel}
 
-\begin{rechenbeispiel}[Time-Warp-Rollback-Quote auf C19R]
+\begin{rechenbeispiel}[Vorw\"arts- und Verwurfsquote bei Time Warp auf C19R]
 \label{bsp:III_6_rollback}
 In der Acht-LP-Clusterstudie zu~C19R werden genau $791\,673$ Ereignisse verarbeitet, davon $726\,381$ anschlie{\ss}end durch $2\,284$ Rollbacks verworfen ($65\,292$ best\"atigte Ereignisse). Die effektive Vorw\"artsquote betr\"agt daher
 \[
@@ -338,7 +338,7 @@ Auf einer $N = 20$-Diffusionskette ($t_{\text{end}} = 0{,}25$) ben\"otigt \textt
 
 \begin{aufgabe}[Transfer]{MPI-Haloverkehr und PDES-Lookahead-Planung}
 \label{ex:III_6_4}
-Ein $513 \times 513$-D2Q9-Feld werde auf $p = 16$ Prozesse verteilt. Vergleichen Sie den pro-Tick-Halo-Austausch (in Bytes/Tick bei $24\,\text{Byte}$ pro Kantenknoten) (reine Kanten-Halo-N\"aherung ohne diagonale Eckkopplungen) zwischen einer 1D-Streifenzerlegung ($16 \times 1$) und einer quadratischen $4 \times 4$-Blockzerlegung. Welches Prinzip aus PDES l\"asst sich spiegelbildlich \"ubertragen, um wie bei~C19R $91{,}7\,\%$ Rollback-Verschnitt zu vermeiden? \loesungsverweis{sol:III_6_4}
+Ein $513 \times 513$-D2Q9-Feld werde auf $p = 16$ Prozesse verteilt. Vergleichen Sie den pro-Tick-Halo-Austausch (in Bytes/Tick bei $24\,\text{Byte}$ pro Kantenknoten) (reine Kanten-Halo-N\"aherung ohne diagonale Eckkopplungen) zwischen einer 1D-Streifenzerlegung ($16 \times 1$) und einer quadratischen $4 \times 4$-Blockzerlegung. Im Time-Warp-Lauf zu C19R wurden $91{,}8\,\%$ der bearbeiteten Ereignisse verworfen. Wie k\"onnte eine geeignete Zerlegung diese Verwurfsquote in PDES senken? \loesungsverweis{sol:III_6_4}
 \end{aufgabe}
 
 \begin{aufgabe}[Forschung]{Rank-0-Poisson-IPC und MPI-Kacheln vs.~Streifen}

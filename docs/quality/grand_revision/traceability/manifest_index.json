@@ -11,10 +11,10 @@
     "m9_fig_maps.json",
     "v12_fig_atlas.json"
   ],
-  "total_records": 124,
+  "total_records": 123,
   "by_artifact_type": {
     "dataset": 2,
-    "figure": 120,
+    "figure": 119,
     "table": 2
   },
   "records": [
@@ -31,17 +31,24 @@
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_00_band3_lesewege_v11.pdf",
-      "data_sha256": "b408f2b85951010fd24e95c76bf71d32fdffdc673087329f04ab0151eb879065",
+      "data_sha256": "ec8378b0235b65b66f71100e7e884331619e5be2d1cf7d50febe608458c6ae05",
       "experiment_id": "m11_band3_fig_III_00_band3_lesewege_v11",
       "figure_id": "fig_III_00_band3_lesewege_v11",
-      "git_commit": "f0f9570214c0796ffa28fc9a8be0417d1ce4dc89",
-      "notes": "Band III reading map with C02 flow and C10 priority. Standalone author render and visual inspection; independent page review pending.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Band III routes distinguish the single-tank sampling bound, synthetic C18 and the C13R crane. Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
       "seed": null,
       "solver_id": "matplotlib+style.py",
       "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
-      "verified_utc": "2026-12-09T17:39:16Z",
+      "verified_utc": "2026-12-14T14:40:04Z",
       "svg_path": "book/figures/band3/fig_III_00_band3_lesewege_v11.svg",
-      "svg_sha256": "fcf22c39e60be33c51528b06db416669eaa9b544076ad75bee6ca3ba19f6d799"
+      "svg_sha256": "156f9d0e982fae23713b2a7db0ee526a834d4a4ad160834ba4b3495ace8da07d",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_00_band3_lesewege_v11",
+        "base_pdf_sha256": "b408f2b85951010fd24e95c76bf71d32fdffdc673087329f04ab0151eb879065"
+      },
+      "config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a"
     },
     {
       "artifact_id": "m11:fig:fig_III_01_dp_policy_tree_v11",
@@ -219,19 +226,31 @@
       "book_section": "III.6",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_06c_cmb_timewarp_parallel_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf",
-      "data_sha256": "48159358f4e7bb4896d54367f47eb63807f6b10019d8dc22780fccc5e421818e",
+      "data_sha256": "ba69e0ca38ea370616703bd7f2ff69699e4094d49a4728b804acfc9fb0faae52",
       "experiment_id": "m13_band3_fig_III_06c_cmb_timewarp_parallel_v11",
       "figure_id": "fig_III_06c_cmb_timewarp_parallel_v11",
-      "git_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
-      "notes": "Conservative CMB lookahead + null messages vs optimistic Time Warp LVT speculation, straggler rollback, anti-messages, and GVT (Event timelines)",
-      "seed": 42,
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Strict CMB release and weighted C19R discard counts (726381 of 791673 events, 2284 rollbacks). Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:18:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11",
+        "base_pdf_sha256": "1faa5caa8ba9af10a2fffdd5ad96e6a98e0c2ebff6f81b6030f911ee22bbca1b"
+      },
+      "config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a",
+      "svg_path": "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.svg",
+      "svg_sha256": "85ac6f8152f4458f8fe4d908029f959de71e0de1692b1763022514d4387ef275"
     },
     {
       "artifact_id": "m11:fig:fig_III_08_codano_architecture_v11",
@@ -344,19 +363,31 @@
       "book_section": "III.8",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_08_modal_physics_architecture_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_08_modal_physics_architecture_v11.pdf",
-      "data_sha256": "acabb3c013c576f59f003fe0572874f0183fe2f90338be6d436e347fbabbc398",
+      "data_sha256": "ac8396bfd2a7004758a418fd95e10e834348b07f6761aaf1b6a9c4c422621406",
       "experiment_id": "m11_band3_fig_III_08_modal_physics_architecture_v11",
       "figure_id": "fig_III_08_modal_physics_architecture_v11",
-      "git_commit": "42ea24e6681a0b2221300c0f03363928da4df7bb",
-      "notes": "ModalPhysicsOperator Dirichlet DST-I projection and exact matrix-exponential exp(T A_lambda) propagation (Data-flow diagrams)",
-      "seed": 42,
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Two-field DST-I model with a finite nonnegative parameter check and projection limits. Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-08T03:03:31Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_08_modal_physics_architecture_v11",
+        "base_pdf_sha256": "acabb3c013c576f59f003fe0572874f0183fe2f90338be6d436e347fbabbc398"
+      },
+      "config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a",
+      "svg_path": "book/figures/band3/fig_III_08_modal_physics_architecture_v11.svg",
+      "svg_sha256": "aaf5afe90688d70fb45f493243e85a9f98d57720eb3aa26726ab43b42470f43b"
     },
     {
       "artifact_id": "m11:fig:fig_III_08_sfno_architecture_v11",
@@ -1287,7 +1318,7 @@
       "figure_id": null,
       "book_section": "III.8",
       "verified_utc": "2026-12-04T08:19:26Z",
-      "notes": "Leakage-free multi-seed comparison across 9+ operator families + negative results"
+      "notes": "Archived multi-seed operator comparison. The C18 identification gap is a historical aggregate only. It is not a validation result for the current 5 Hz synthetic inputs. See provenance.c18_scope in the M4 manifest."
     },
     {
       "artifact_id": "m5:fig:I_01",
@@ -1607,7 +1638,9 @@
         "book/figures/band3/fig_III_03_argesim_des_hybrid.svg"
       ],
       "input_data_path": "argesim_benchmarks/models/c21_state_events.py",
-      "input_data_sha256": "f1e5c35858954b640e94bf8325dcaec9675bb2f6aa6d2810fc2dff9c26baa420"
+      "input_data_sha256": "6790e78ec2b0ad7f6f25a162b960c91da13d07d8a6a13b12b51a200ec7b9af01",
+      "previous_input_data_sha256": "f1e5c35858954b640e94bf8325dcaec9675bb2f6aa6d2810fc2dff9c26baa420",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_III_04_c19r_groundwater",
@@ -1841,34 +1874,6 @@
       "input_data_sha256": "18c117e530e4c793ba4dd385c4f7101c3055ae5d0bf9973b984889735c0f5c9b"
     },
     {
-      "artifact_id": "m6:fig:fig_III_12_method_selection_map",
-      "artifact_type": "figure",
-      "git_commit": "42ea24e6681a0b2221300c0f03363928da4df7bb",
-      "experiment_id": "m6_fig_band3",
-      "config_path": "book/figures/band3/generate_band3_figures.py",
-      "solver_id": "argesim-synthesis-map",
-      "solver_version": "argesim-m6-fig-v1",
-      "seed": 0,
-      "command": [
-        "python3",
-        "book/figures/band3/generate_band3_figures.py"
-      ],
-      "data_path": "book/figures/band3/fig_III_12_method_selection_map.pdf",
-      "data_sha256": "955af8d4e69bc3ecbb3f1001d833fefa5a28d475306fa5e6bc9c0ea8b7de8bcb",
-      "figure_id": "fig_III_12_method_selection_map",
-      "book_section": "III.12",
-      "verified_utc": "2026-12-08T03:03:31Z",
-      "legacy_migrated_ids": [
-        "Abb. 17.2"
-      ],
-      "output_paths": [
-        "book/figures/band3/fig_III_12_method_selection_map.pdf",
-        "book/figures/band3/fig_III_12_method_selection_map.svg"
-      ],
-      "input_data_path": "docs/quality/grand_revision/traceability/data/m4_sciml_operator_study.json",
-      "input_data_sha256": "7d82078685567d45caba44b3bc3f24f82e5dd62acedbbb813da6d0cb6b2d12ec"
-    },
-    {
       "artifact_id": "m6:fig:fig_II_01_software_architecture",
       "artifact_type": "figure",
       "git_commit": "5e6cdea9174c491afb6fd07d564b91faa9ff3b90",
@@ -1923,7 +1928,9 @@
         "book/figures/band2/fig_II_02_adaptive_fsal_dense.svg"
       ],
       "input_data_path": "argesim_benchmarks/solvers/embedded23.py",
-      "input_data_sha256": "81138235e2321a09e5ce8113ed031f1fdd75c8070ead6d287a860dffbe6e8f80"
+      "input_data_sha256": "09f9c5487b2a177e5667c65f056ed422412bb3367748b4d863451b4e016ae7e6",
+      "previous_input_data_sha256": "81138235e2321a09e5ce8113ed031f1fdd75c8070ead6d287a860dffbe6e8f80",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_03_implicit_newton_jacobian",
@@ -2006,7 +2013,9 @@
         }
       },
       "input_data_path": "argesim_benchmarks/solvers/dae.py",
-      "input_data_sha256": "6b7eb76e1b0af49fde029c880d5e02b424fc180f35265e2b86f56ec067b17147"
+      "input_data_sha256": "926bac28f02a2ba13ee8e783ca3fcf4c70346c798c6aa95d25d5481b3d8d1a72",
+      "previous_input_data_sha256": "6b7eb76e1b0af49fde029c880d5e02b424fc180f35265e2b86f56ec067b17147",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_05_event_localization_brent",
@@ -2104,7 +2113,9 @@
         "book/figures/band2/fig_II_07_qss_order_hysteresis.svg"
       ],
       "input_data_path": "argesim_benchmarks/solvers/qss.py",
-      "input_data_sha256": "4c2c9c5a561e00d2ac1e7c2ddbd11d81fd6efc5f9fba32e65e6983880f28a2f9"
+      "input_data_sha256": "eaa879801d751f463ea93ed4a7c0bec56cab639b0776271783e96ba84f6e8d31",
+      "previous_input_data_sha256": "4c2c9c5a561e00d2ac1e7c2ddbd11d81fd6efc5f9fba32e65e6983880f28a2f9",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_08_liqss_stiff_qss",
@@ -2224,7 +2235,9 @@
         "book/figures/band2/fig_II_11_lbm_d2q9.svg"
       ],
       "input_data_path": "argesim_benchmarks/models/cp2_parallel_and_distributed.py",
-      "input_data_sha256": "21d6860640001e1e5cc0daa9d04dafb3f4c9dd9c9a57111d4ae5a865206d7c79"
+      "input_data_sha256": "f5c831dca56dbde1c8a12e674c1a2ea6de8eb5da4f781072416f67fe0bd2c305",
+      "previous_input_data_sha256": "21d6860640001e1e5cc0daa9d04dafb3f4c9dd9c9a57111d4ae5a865206d7c79",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_12_hpc_scaling_aos_soa",
@@ -2282,19 +2295,32 @@
       "book_section": "LB-02",
       "command": [
         "python3",
-        "book/figures/common/generate_map_figures.py"
+        "-B",
+        "book/figures/common/generate_map_figures.py",
+        "--figures-only",
+        "--only",
+        "LB-02"
       ],
       "config_path": "book/figures/common/generate_map_figures.py",
       "data_path": "book/figures/common/fig_LB_02_map.pdf",
-      "data_sha256": "77bb5ba45c39e866b8242095f079b0a53e6e535a3650f303c41892ec8f346f7b",
+      "data_sha256": "37125145e35c841a388911146692b9da919ec13bc5b705f463fdeac0a520f284",
       "experiment_id": "m9_learning_map_lb_02",
       "figure_id": "fig_LB_02_map",
-      "git_commit": "1fd943efe146a70d3575778133ebfe670a27fa60",
-      "notes": "Cross-volume 14-stage learning map for LB-02 Elektrischer Schwingkreis",
-      "seed": 42,
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "The C21 transition count belongs to the 500 microsecond Shockley DAE run. Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
+      "seed": null,
       "solver_id": "c21_state_events+dae+embedded23+mixed_qss",
-      "solver_version": "argesim-v11-m9",
-      "verified_utc": "2026-12-05T21:45:06Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m9_fig_maps.json",
+        "artifact_id": "m9:fig:LB_02_map",
+        "base_pdf_sha256": "77bb5ba45c39e866b8242095f079b0a53e6e535a3650f303c41892ec8f346f7b"
+      },
+      "config_sha256": "1a032450151406295facdb36f9a17e326869df85febac006611968bafa68dce8",
+      "svg_path": "book/figures/common/fig_LB_02_map.svg",
+      "svg_sha256": "24d5c57476d6d001bf37a1b0b8b942e9b0ee7fa984fea032e452f143a27cd184"
     },
     {
       "artifact_id": "m9:fig:LB_03_map",
@@ -2447,15 +2473,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_codano.svg",
-      "data_sha256": "0f82be3c6f77ccbfc8f248f0435e325aa2bbc7f03341d8bceda409fa1c193b76",
+      "data_sha256": "7058a0bf3243a7294b92da8aa368602f123b4e40f82ef6ea204879d5c9e501ab",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_codano",
-      "git_commit": "6a04edab462b55c5ff277c8da2930a05dea34276",
-      "notes": "Primary-source scheme, with accessible descriptions in book/figures/band3/atlas/cards.csv.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-10T12:33:00+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_codano"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_deeponet",
@@ -2471,12 +2507,22 @@
       "data_sha256": "199fdd38a836d1b90920b2e43acfacc745cb1c0034e558d57ab89031e18d1982",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_deeponet",
-      "git_commit": "5add392019abd668be4feb57802b6499157bbc47",
-      "notes": "Primary-source scheme, with accessible descriptions in book/figures/band3/atlas/cards.csv.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T20:30:29+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_deeponet"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_fmno",
@@ -2489,20 +2535,24 @@
       ],
       "config_path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_fmno.svg",
-      "data_sha256": "4304a3c120cf4c0cbe3b6513e6a1ae518392f213b013c3d8e7d6145e5dc65590",
+      "data_sha256": "ed3661cdaa11a7fb262d38ce24f172ffa856f730e40e55e2468f58ba2cefb732",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_fmno",
-      "git_commit": "675084c0fa27d60ac9801a9a1f015cb3590ef761",
-      "notes": "Generator verified on the working tree based on git_commit. That commit identifies the unchanged generator and the starting revision. The hashed intake binds the modified input files, SVG and TeX macro. Source-byte check only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-11T21:18:05+00:00",
-      "config_sha256": "e6fa7ffba43175bf46f43a8021b0227dca22eecd82e5fcfa977c872e06cf0fa3",
-      "config_git_commit": "b6ac675a124a256cf0c71e7a82c16a9e284a299a",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8",
       "current_intake": {
         "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
-        "sha256": "26fe161a4056ecc0af8465bf31d1f45da3ac0d313ebd963fec3df9c4dd1b57d7"
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_fmno"
       }
     },
     {
@@ -2516,15 +2566,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_fno.svg",
-      "data_sha256": "c744e8b2f60569f783672784fa779282368bb32e38f0dbf4cb3b143583975d40",
+      "data_sha256": "8e3d1c5993159fa48896f739bc8611532de32faa77c343cdf21e3941add9796d",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_fno",
-      "git_commit": "5add392019abd668be4feb57802b6499157bbc47",
-      "notes": "Primary-source scheme, with accessible descriptions in book/figures/band3/atlas/cards.csv.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T20:30:29+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_fno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_fnogno",
@@ -2537,20 +2597,24 @@
       ],
       "config_path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_fnogno.svg",
-      "data_sha256": "8ff9909398657e56e296835bb6cd55bf0f26fe650c5884601dd0bb773370bad2",
+      "data_sha256": "b60932636b671c8206ebbf006e4452037966bd66309a8c149001b7e5313f06c6",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_fnogno",
-      "git_commit": "675084c0fa27d60ac9801a9a1f015cb3590ef761",
-      "notes": "Generator verified on the working tree based on git_commit. That commit identifies the unchanged generator and the starting revision. The hashed intake binds the modified input files, SVG and TeX macro. Source-byte check only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-11T21:18:05+00:00",
-      "config_sha256": "e6fa7ffba43175bf46f43a8021b0227dca22eecd82e5fcfa977c872e06cf0fa3",
-      "config_git_commit": "b6ac675a124a256cf0c71e7a82c16a9e284a299a",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8",
       "current_intake": {
         "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
-        "sha256": "26fe161a4056ecc0af8465bf31d1f45da3ac0d313ebd963fec3df9c4dd1b57d7"
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_fnogno"
       }
     },
     {
@@ -2564,15 +2628,25 @@
       ],
       "config_path": "book/figures/band3/atlas/cards.csv",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_gino.svg",
-      "data_sha256": "4580e26a5736a521bedfa01df89efe1ca8eed54775a6f57ebf830b42d2c3d1d1",
+      "data_sha256": "36fa735aff25306f85db01eb08451a041dc68efd75068ea2623ae51f1b5ae3d3",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_gino",
-      "git_commit": "7a59b9a756342044d2a4692b8e3089a73f5224cf",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T19:28:41+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "b51ae76261a6e1140a53532b42eeca147b2cb52c0b39d32f9b2748e606762a17",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_gino"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_hno",
@@ -2588,12 +2662,22 @@
       "data_sha256": "c59e7993852baa30dd61f85a6bcfd34e3b0036d5abd7875d57551413c56db8fd",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_hno",
-      "git_commit": "5add392019abd668be4feb57802b6499157bbc47",
-      "notes": "Primary-source scheme, with accessible descriptions in book/figures/band3/atlas/cards.csv.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T20:30:29+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_hno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_hybrid",
@@ -2606,15 +2690,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_hybrid.svg",
-      "data_sha256": "a0542d5312097c879cd62070c36e2973a956f53cda15cf5180c9954a583e74d4",
+      "data_sha256": "709b39f163fdc7f8642981ab6b8560b5f0d2a84149c5bf9b49f53025fe1bbcfc",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_hybrid",
-      "git_commit": "6a04edab462b55c5ff277c8da2930a05dea34276",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-10T12:33:00+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_hybrid"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_lno",
@@ -2627,15 +2721,25 @@
       ],
       "config_path": "book/figures/band3/atlas/cards.csv",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_lno.svg",
-      "data_sha256": "0e428e916110de530ea054b5c9dca54943a247d8e94015b88d083675dad1d2f6",
+      "data_sha256": "7fc1427762cf5bb2b657398c634939ba6cfd3bbd4650a4f7b2bd68af894e51c5",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_lno",
-      "git_commit": "7a59b9a756342044d2a4692b8e3089a73f5224cf",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T19:28:41+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "b51ae76261a6e1140a53532b42eeca147b2cb52c0b39d32f9b2748e606762a17",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_lno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_localno",
@@ -2648,22 +2752,22 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_localno.svg",
-      "data_sha256": "3aa4c778f810de833fccdce66a3a17f2ce69ee88c164782b1a2cd73b9c9f17cd",
+      "data_sha256": "72903a18c8ba5c1590a47b8afe3094238368fbf2ab161af12a046bcdff8778ee",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_localno",
-      "git_commit": "d974b0130812c1b955375b3f19be6a77c89e9a69",
-      "notes": "The generator ran with the amended input on the working tree based on git_commit. The current intake binds the input hashes and both SVG and TeX output. Source-byte check only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-11T22:32:32+00:00",
-      "config_sha256": "9338358067cfc76e61d74ce3f3c621fd18ea0efda9f1ad62a75c52e118e88663",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
       "current_intake": {
         "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
-        "sha256": "26fe161a4056ecc0af8465bf31d1f45da3ac0d313ebd963fec3df9c4dd1b57d7"
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
       },
       "previous_producer_record": {
-        "git_commit": "d974b0130812c1b955375b3f19be6a77c89e9a69",
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
         "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
         "artifact_id": "v12:fig:fig_III_08_atlas_localno"
       }
@@ -2679,15 +2783,25 @@
       ],
       "config_path": "book/figures/band3/atlas/cards.csv",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_modal.svg",
-      "data_sha256": "f435bf22f27436f54ee603829f741f7c1a64da7205be12a0d074b1df60e8b522",
+      "data_sha256": "e3b6b6b637984647777a619c3de6c0cc6d306e152a1fbdd4ca23c5f2bc96d866",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_modal",
-      "git_commit": "7a59b9a756342044d2a4692b8e3089a73f5224cf",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T19:28:41+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "b51ae76261a6e1140a53532b42eeca147b2cb52c0b39d32f9b2748e606762a17",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_modal"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_pinn",
@@ -2700,15 +2814,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_pinn.svg",
-      "data_sha256": "f8d59e59d9daa9830500a043d164378570303f1a2db68c8b45123fec07192912",
+      "data_sha256": "fdbb4abc109a40d6bfc1cc8d706090e7d753e0cdab983dbdead8d5f54b43169d",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_pinn",
-      "git_commit": "6a04edab462b55c5ff277c8da2930a05dea34276",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-10T12:33:00+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_pinn"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_pino",
@@ -2721,15 +2845,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_pino.svg",
-      "data_sha256": "de01621b4fd04f70b2b7e2a20667db74d5e12ba2b401efb112aa408505d32fed",
+      "data_sha256": "174e2dc58c46362065a656ea4bb8cc56b546f5290b503f666888e280149d051f",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_pino",
-      "git_commit": "6a04edab462b55c5ff277c8da2930a05dea34276",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-10T12:33:00+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_pino"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_rno",
@@ -2742,20 +2876,24 @@
       ],
       "config_path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_rno.svg",
-      "data_sha256": "c83668e67a03dbaeb4312c64b3c57d32fcc7d1de12b34462f779ea15f7b7c816",
+      "data_sha256": "d86a287ac825d799c63ff7c7b71d1f2dc8b378d261c6a93bcca6d3ba2e978b84",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_rno",
-      "git_commit": "675084c0fa27d60ac9801a9a1f015cb3590ef761",
-      "notes": "Generator verified on the working tree based on git_commit. That commit identifies the unchanged generator and the starting revision. The hashed intake binds the modified input files, SVG and TeX macro. Source-byte check only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-11T21:18:05+00:00",
-      "config_sha256": "e6fa7ffba43175bf46f43a8021b0227dca22eecd82e5fcfa977c872e06cf0fa3",
-      "config_git_commit": "b6ac675a124a256cf0c71e7a82c16a9e284a299a",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8",
       "current_intake": {
         "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
-        "sha256": "26fe161a4056ecc0af8465bf31d1f45da3ac0d313ebd963fec3df9c4dd1b57d7"
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_rno"
       }
     },
     {
@@ -2772,12 +2910,22 @@
       "data_sha256": "ec9d64d0a3bdb2f0ac5512a7bd32a63978842dc7d2ea1ecc96523504bad337a9",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_sfno",
-      "git_commit": "7a59b9a756342044d2a4692b8e3089a73f5224cf",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T19:28:41+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "b51ae76261a6e1140a53532b42eeca147b2cb52c0b39d32f9b2748e606762a17",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_sfno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_tfno",
@@ -2790,15 +2938,25 @@
       ],
       "config_path": "book/figures/band3/atlas/cards.csv",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_tfno.svg",
-      "data_sha256": "f8a5e7a3455fb63f2f6b227a65b0ef195e63e59d533e955c69f65669460e41c5",
+      "data_sha256": "401da82aa8c9a59af30e9f7507835c1d5b0e1786f8ccd78ce8bfe4fba98aaea0",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_tfno",
-      "git_commit": "7a59b9a756342044d2a4692b8e3089a73f5224cf",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T19:28:41+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "b51ae76261a6e1140a53532b42eeca147b2cb52c0b39d32f9b2748e606762a17",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_tfno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_uno",
@@ -2811,22 +2969,22 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_uno.svg",
-      "data_sha256": "75949677ccf0f5ba03aadebf778e41443e3664b93cd65fb4d4320fded3687454",
+      "data_sha256": "092a551a9207a5522c0f27ee918fd64535f7142732e2a506ad482d7a8c652ba9",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_uno",
-      "git_commit": "d974b0130812c1b955375b3f19be6a77c89e9a69",
-      "notes": "The generator ran with the amended input on the working tree based on git_commit. The current intake binds the input hashes and both SVG and TeX output. Source-byte check only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-11T22:32:32+00:00",
-      "config_sha256": "9338358067cfc76e61d74ce3f3c621fd18ea0efda9f1ad62a75c52e118e88663",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
       "current_intake": {
         "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
-        "sha256": "26fe161a4056ecc0af8465bf31d1f45da3ac0d313ebd963fec3df9c4dd1b57d7"
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
       },
       "previous_producer_record": {
-        "git_commit": "d974b0130812c1b955375b3f19be6a77c89e9a69",
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
         "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
         "artifact_id": "v12:fig:fig_III_08_atlas_uno"
       }
@@ -2842,15 +3000,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_uqno.svg",
-      "data_sha256": "10b7a0c70eeaf54dd058069eb7142af1a98b719faa448ec470c66851dd130489",
+      "data_sha256": "fff2fbbf3f1ae26129e3692667587136e2a7d692aea209abd7d99c3309132c0d",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_uqno",
-      "git_commit": "5add392019abd668be4feb57802b6499157bbc47",
-      "notes": "Primary-source scheme, with accessible descriptions in book/figures/band3/atlas/cards.csv.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T20:30:29+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_uqno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_wlno",
@@ -2863,15 +3031,25 @@
       ],
       "config_path": "book/figures/band3/atlas/signal_paths.json",
       "data_path": "book/figures/band3/atlas/fig_III_08_atlas_wlno.svg",
-      "data_sha256": "e30d3a7028da92a91748faa7265e26670a430fb6a2d4183c45ccaf368695f3af",
+      "data_sha256": "27acda29bf73e4f0b71c8c41c8aa92a7f16955228aaac7c84f7cf5ffbe8ef2ff",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_wlno",
-      "git_commit": "5add392019abd668be4feb57802b6499157bbc47",
-      "notes": "Primary-source scheme, with accessible descriptions in book/figures/band3/atlas/cards.csv.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T20:30:29+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "d7b75a56a0d9a06adfb6b89692f7aa2ba2433d2d70bd5a63a7fa7755775fa6b4",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_wlno"
+      }
     },
     {
       "artifact_id": "v12:fig:fig_III_08_atlas_wno",
@@ -2887,12 +3065,22 @@
       "data_sha256": "ecab063b382219eee558201447519648736d90a6d19f46d0a9ed166741e25e3f",
       "experiment_id": "v12_atlas_source",
       "figure_id": "fig_III_08_atlas_wno",
-      "git_commit": "7a59b9a756342044d2a4692b8e3089a73f5224cf",
-      "notes": "Original teaching schematic; deterministic source bytes only.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Generated and byte-checked on the edited working tree based on git_commit. The current intake binds both inputs, the SVG and TeX. Print review is pending.",
       "seed": null,
       "solver_id": "no-solver-schematic",
       "solver_version": "v12",
-      "verified_utc": "2026-12-08T19:28:41+00:00"
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "config_sha256": "b51ae76261a6e1140a53532b42eeca147b2cb52c0b39d32f9b2748e606762a17",
+      "current_intake": {
+        "path": "docs/quality/didactic_excellence/figure_audit/atlas_v12_intake.json",
+        "sha256": "e7be34828eed50013351c1d01252e09ae6e47c21fce937cf37171577e02006f8"
+      },
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/v12_fig_atlas.json",
+        "artifact_id": "v12:fig:fig_III_08_atlas_wno"
+      }
     }
   ]
 }

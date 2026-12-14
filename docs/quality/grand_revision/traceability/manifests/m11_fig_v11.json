@@ -1,13 +1,33 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T05:10:00Z",
+  "generated_utc": "2026-12-14T14:40:04Z",
   "provenance": {
     "artifact_ids": [
-      "m11:fig:fig_III_06b_mpi_row_vs_tile_halo_v11",
-      "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11"
+      "m11:fig:fig_III_06b_mpi_row_vs_tile_halo_v11"
     ],
     "archive_snapshot": "02a6b3ae0bda79344d8d7f16dd7f1142e4983c8f",
-    "notes": "The record git_commit is the declared source revision. The exact runtime revision and original artifact creation or archival attribution are unknown. At the archive snapshot, data_path and data_sha256 identify the checked-in artifact. Issue #107 evidence comment 7438046132 reports that these PDF paths are absent at the declared git_commit. The archive digest identifies the checked-in PDF bytes."
+    "notes": "The record git_commit is the declared source revision. The exact runtime revision and original artifact creation or archival attribution are unknown. At the archive snapshot, data_path and data_sha256 identify the checked-in artifact. Issue #107 evidence comment 7438046132 reports that these PDF paths are absent at the declared git_commit. The archive digest identifies the checked-in PDF bytes.",
+    "historical_06c_record": {
+      "artifact_id": "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11",
+      "artifact_type": "figure",
+      "book_section": "III.6",
+      "command": [
+        "python3",
+        "book/figures/band3/generate_band3_v11_figures.py"
+      ],
+      "config_path": "book/figures/band3/generate_band3_v11_figures.py",
+      "data_path": "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf",
+      "data_sha256": "48159358f4e7bb4896d54367f47eb63807f6b10019d8dc22780fccc5e421818e",
+      "experiment_id": "m13_band3_fig_III_06c_cmb_timewarp_parallel_v11",
+      "figure_id": "fig_III_06c_cmb_timewarp_parallel_v11",
+      "git_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
+      "notes": "Conservative CMB lookahead + null messages vs optimistic Time Warp LVT speculation, straggler rollback, anti-messages, and GVT (Event timelines)",
+      "seed": 42,
+      "solver_id": "matplotlib+style.py",
+      "solver_version": "argesim-v11-m11",
+      "verified_utc": "2026-12-05T05:18:00Z"
+    },
+    "historical_06c_scope": "The archive attribution above also applies to this earlier record. Its digest differs from the PDF at the current base. It does not describe the revised CMB and Time Warp figure."
   },
   "records": [
     {
@@ -885,19 +905,31 @@
       "book_section": "III.8",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_08_modal_physics_architecture_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_08_modal_physics_architecture_v11.pdf",
-      "data_sha256": "acabb3c013c576f59f003fe0572874f0183fe2f90338be6d436e347fbabbc398",
+      "data_sha256": "ac8396bfd2a7004758a418fd95e10e834348b07f6761aaf1b6a9c4c422621406",
       "experiment_id": "m11_band3_fig_III_08_modal_physics_architecture_v11",
       "figure_id": "fig_III_08_modal_physics_architecture_v11",
-      "git_commit": "42ea24e6681a0b2221300c0f03363928da4df7bb",
-      "notes": "ModalPhysicsOperator Dirichlet DST-I projection and exact matrix-exponential exp(T A_lambda) propagation (Data-flow diagrams)",
-      "seed": 42,
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Two-field DST-I model with a finite nonnegative parameter check and projection limits. Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-08T03:03:31Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_08_modal_physics_architecture_v11",
+        "base_pdf_sha256": "acabb3c013c576f59f003fe0572874f0183fe2f90338be6d436e347fbabbc398"
+      },
+      "config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a",
+      "svg_path": "book/figures/band3/fig_III_08_modal_physics_architecture_v11.svg",
+      "svg_sha256": "aaf5afe90688d70fb45f493243e85a9f98d57720eb3aa26726ab43b42470f43b"
     },
     {
       "artifact_id": "m11:fig:fig_III_NO_DPOT_lit_v11",
@@ -957,17 +989,24 @@
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_00_band3_lesewege_v11.pdf",
-      "data_sha256": "b408f2b85951010fd24e95c76bf71d32fdffdc673087329f04ab0151eb879065",
+      "data_sha256": "ec8378b0235b65b66f71100e7e884331619e5be2d1cf7d50febe608458c6ae05",
       "experiment_id": "m11_band3_fig_III_00_band3_lesewege_v11",
       "figure_id": "fig_III_00_band3_lesewege_v11",
-      "git_commit": "f0f9570214c0796ffa28fc9a8be0417d1ce4dc89",
-      "notes": "Band III reading map with C02 flow and C10 priority. Standalone author render and visual inspection; independent page review pending.",
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Band III routes distinguish the single-tank sampling bound, synthetic C18 and the C13R crane. Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
       "seed": null,
       "solver_id": "matplotlib+style.py",
       "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
-      "verified_utc": "2026-12-09T17:39:16Z",
+      "verified_utc": "2026-12-14T14:40:04Z",
       "svg_path": "book/figures/band3/fig_III_00_band3_lesewege_v11.svg",
-      "svg_sha256": "fcf22c39e60be33c51528b06db416669eaa9b544076ad75bee6ca3ba19f6d799"
+      "svg_sha256": "156f9d0e982fae23713b2a7db0ee526a834d4a4ad160834ba4b3495ace8da07d",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_00_band3_lesewege_v11",
+        "base_pdf_sha256": "b408f2b85951010fd24e95c76bf71d32fdffdc673087329f04ab0151eb879065"
+      },
+      "config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a"
     },
     {
       "artifact_id": "m11:fig:fig_III_01_evidence_gates_error_budget_v11",
@@ -1165,19 +1204,31 @@
       "book_section": "III.6",
       "command": [
         "python3",
-        "book/figures/band3/generate_band3_v11_figures.py"
+        "-B",
+        "book/figures/band3/generate_band3_v11_figures.py",
+        "--only",
+        "fig_III_06c_cmb_timewarp_parallel_v11"
       ],
       "config_path": "book/figures/band3/generate_band3_v11_figures.py",
       "data_path": "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf",
-      "data_sha256": "48159358f4e7bb4896d54367f47eb63807f6b10019d8dc22780fccc5e421818e",
+      "data_sha256": "ba69e0ca38ea370616703bd7f2ff69699e4094d49a4728b804acfc9fb0faae52",
       "experiment_id": "m13_band3_fig_III_06c_cmb_timewarp_parallel_v11",
       "figure_id": "fig_III_06c_cmb_timewarp_parallel_v11",
-      "git_commit": "09a61cd18425a4c8e3a1f7a72b7472fc561db85c",
-      "notes": "Conservative CMB lookahead + null messages vs optimistic Time Warp LVT speculation, straggler rollback, anti-messages, and GVT (Event timelines)",
-      "seed": 42,
+      "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+      "notes": "Strict CMB release and weighted C19R discard counts (726381 of 791673 events, 2284 rollbacks). Generated with the edited working tree based on git_commit. The hashes identify the generator and isolated figure outputs. Print review is pending.",
+      "seed": null,
       "solver_id": "matplotlib+style.py",
-      "solver_version": "argesim-v11-m11",
-      "verified_utc": "2026-12-05T05:18:00Z"
+      "solver_version": "Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "verified_utc": "2026-12-14T14:40:04Z",
+      "previous_producer_record": {
+        "git_commit": "a2a5a656e80be78de3881602dacbb77b2146df5a",
+        "manifest_path": "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json",
+        "artifact_id": "m11:fig:fig_III_06c_cmb_timewarp_parallel_v11",
+        "base_pdf_sha256": "1faa5caa8ba9af10a2fffdd5ad96e6a98e0c2ebff6f81b6030f911ee22bbca1b"
+      },
+      "config_sha256": "8b34decddc322b7dd3ee343162b0a6c6384492ec5134b10d6cf252029a1ea71a",
+      "svg_path": "book/figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.svg",
+      "svg_sha256": "85ac6f8152f4458f8fe4d908029f959de71e0de1692b1763022514d4387ef275"
     }
   ]
 }

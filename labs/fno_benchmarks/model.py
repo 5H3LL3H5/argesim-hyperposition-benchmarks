@@ -34,7 +34,7 @@ MODEL_SPEC = LabModelSpec(
     ),
     governing_equations=(
         'C18 ARX baseline: y_k = a1*y_{k-1} + a2*y_{k-2} + b0*u_k + b1*u_{k-1}, k >= 2',
-        'Causal Fourier window operator over WINDOW=64 samples with MODES=12 spectral modes and ridge=5e-4',
+        'Causal Fourier window operator over WINDOW=64 samples with DC and MODES=12 positive frequencies and ridge=5e-4',
     ),
 )
 

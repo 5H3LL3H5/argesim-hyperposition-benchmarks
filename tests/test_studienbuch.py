@@ -635,7 +635,14 @@ class TextbookTests(unittest.TestCase):
             book.CANONICAL / "band3" / "ch30_neural_operators.tex"
         ).read_text(encoding="ascii")
         self.assertIn("allow\\_insufficient=False", ch30_txt)
-        self.assertIn("333{,}98", ch30_txt)
+        archive = book.ROOT / "docs/quality/grand_revision/traceability/data/m4_sciml_operator_study.json"
+        rows = json.loads(archive.read_bytes())["coupled_diffusion_study"]["rows"]
+        pod, = (r["budget"] for r in rows if r["model"] == "Classical-POD-Linear")
+        saving = pod["classical_wall_s_per_query"] - pod["inference_wall_s_per_query"]
+        threshold = (pod["train_wall_s"] + pod["data_gen_wall_s"]) / saving
+        self.assertAlmostEqual(threshold, pod["breakeven_queries"])
+        self.assertEqual(round(threshold, 2), 333.96)
+        self.assertIn(r"$333{,}96$, also ab $334$~Abfragen", ch30_txt)
         ch32_txt = (
             book.CANONICAL / "band3" / "ch32_modellreduktion_zustandsschaetzung.tex"
         ).read_text(encoding="ascii")
@@ -1220,6 +1227,17 @@ def _canonical_volume_inputs() -> dict[str, list[Path]]:
             app / "appE_band2_p1_loesungen.tex",
         ]
     )
+    # Include the atlas and the inline decision map only when a chapter
+    # actually inputs them. Each also has a relative-path fallback.
+    band3_chapters = sorted((canon / "band3").glob("ch*.tex"))
+    band3_includes = sorted({
+        book.ROOT / path
+        for chapter in band3_chapters
+        for path in re.findall(
+            r"\\input\{(book/canonical/band3/[^{}]+\.tex)\}",
+            _strip_tex_comments_and_verbatim(chapter.read_text(encoding="ascii")),
+        )
+    })
     band3 = (
         [
             masters / "band3_anwendungen.tex",
@@ -1228,7 +1246,7 @@ def _canonical_volume_inputs() -> dict[str, list[Path]]:
             canon / "notation_band3.tex",
             canon / "band3" / "00_frontmatter.tex",
         ]
-        + sorted((canon / "band3").glob("ch*.tex"))
+        + band3_chapters + band3_includes
         + [
             app / "appA_notation_glossar.tex",
             app / "appB_argesim_katalog_migration.tex",
@@ -1251,7 +1269,7 @@ def _canonical_volume_inputs() -> dict[str, list[Path]]:
         ]
         + sorted((canon / "band1").glob("ch*.tex"))
         + sorted((canon / "band2").glob("ch*.tex"))
-        + sorted((canon / "band3").glob("ch*.tex"))
+        + band3_chapters + band3_includes
         + [
             app / "appA_notation_glossar.tex",
             app / "appB_argesim_katalog_migration.tex",

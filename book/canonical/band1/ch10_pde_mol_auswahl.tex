@@ -75,23 +75,23 @@ Im W\"armestab unten bleibt aus $\Delta$ nur $\partial_{xx}$.
 \paragraph{Typen und Einheiten.}
 Der Druckgradient bildet $p$ in $\mathrm{Pa}$ auf einen Vektor
 in $\mathrm{Pa/m}$ ab. Die daraus folgende Beschleunigung ist
-$-\nabla p/\rho$. F\"ur Geschwindigkeit $\boldsymbol u$ in
-$\mathrm{m/s}$ misst $\nabla\cdot\boldsymbol u$ lokale Dilatation
-in $\mathrm{s^{-1}}$, w\"ahrend $\nabla\times\boldsymbol u$ ein
-Vektor in $\mathrm{s^{-1}}$ ist. So hat starre Rotation
-$\boldsymbol u=(-\omega y,\omega x,0)$ Divergenz null und
-Rotation $(0,0,2\omega)$. Der skalare Laplace-Operator bildet eine
+$-\nabla p/\rho$. F\"ur Geschwindigkeit $\statevec{u}$ in
+$\mathrm{m/s}$ misst $\nabla\cdot\statevec{u}$ lokale Dilatation
+in $\mathrm{s^{-1}}$, w\"ahrend $\nabla\times\statevec{u}$ ein
+Vektor in $\mathrm{s^{-1}}$ ist. So hat starre Rotation mit Winkelgeschwindigkeit $\Omega_z$
+$\statevec{u}=(-\Omega_z y,\Omega_z x,0)$ Divergenz null und
+Rotation $(0,0,2\Omega_z)$. Der skalare Laplace-Operator bildet eine
 Temperatur auf eine Gr\"o{\ss}e in $\mathrm{K/m^2}$ ab. Erst der
 Faktor $\alpha$ in $\mathrm{m^2/s}$ ergibt $\mathrm{K/s}$.
 \abbref{fig:I_10_feldoperationen} ordnet die vier Abbildungen nach ihrem Ausgabetyp.
 \begin{figure}[htbp]
 \centering
-\setlength{\unitlength}{0.9pt}
+\small\setlength{\unitlength}{0.9pt}
 \begin{picture}(340,80)
   \put(2,47){\framebox(163,28){\shortstack{Gradient $p\mapsto\nabla p$\\Steigung $\longrightarrow$ Vektor}}}
-  \put(173,47){\framebox(163,28){\shortstack{Divergenz $\boldsymbol u\mapsto\nabla\cdot\boldsymbol u$\\Nettofluss $\longrightarrow$ Skalar}}}
-  \put(2,10){\framebox(163,28){\shortstack{Rotation $\boldsymbol u\mapsto\nabla\times\boldsymbol u$\\Umlauf $\longrightarrow$ Vektor}}}
-  \put(173,10){\framebox(163,28){\shortstack{Laplace $T\mapsto\Delta T$\\Kr\"ummungssumme $\longrightarrow$ Skalar}}}
+  \put(173,47){\framebox(163,28){\shortstack{Divergenz $\statevec{u}\mapsto\nabla\cdot\statevec{u}$\\Nettofluss $\longrightarrow$ Skalar}}}
+  \put(2,10){\framebox(163,28){\shortstack{Rotation $\statevec{u}\mapsto\nabla\times\statevec{u}$\\Umlauf $\longrightarrow$ Vektor}}}
+  \put(173,10){\framebox(163,28){\shortstack{Laplace $T\mapsto\Delta T$\\$\nabla\cdot(\nabla T)\longrightarrow$ Skalar}}}
 \end{picture}
 \caption{Vier Feldoperationen und ihre Ausgabetypen. Eigenes Schema.}
 \label{fig:I_10_feldoperationen}
@@ -99,24 +99,29 @@ Faktor $\alpha$ in $\mathrm{m^2/s}$ ergibt $\mathrm{K/s}$.
 
 \subsection{Drei Transportformen}
 \label{subsec:I_10_transportformen}
-Komponentenweise liefert die Produktregel
-$\partial_j(u_i u_j)=u_j\partial_j u_i+u_i\partial_j u_j$.
+F\"ur die $i$-te Komponente in $d$ Raumrichtungen ergibt die
+Produktregel mit $\partial_j=\partial/\partial x_j$
+\[
+  \sum_{j=1}^d \partial_j(u_i u_j)
+  =\sum_{j=1}^d u_j\partial_j u_i + u_i\sum_{j=1}^d\partial_j u_j.
+\]
 Damit unterscheiden sich die advektive Form
-$(\boldsymbol u\cdot\nabla)\boldsymbol u$, die schiefsymmetrische
-Form mit Zusatz $\tfrac12\boldsymbol u\,\nabla\cdot\boldsymbol u$
+$(\statevec{u}\cdot\nabla)\statevec{u}$, die schiefsymmetrische
+Form mit Zusatz $\tfrac12\statevec{u}\,\nabla\cdot\statevec{u}$
 und die konservative Form mit ganzem Zusatz
-$\boldsymbol u\,\nabla\cdot\boldsymbol u$. F\"ur exakt
+$\statevec{u}\,\nabla\cdot\statevec{u}$. F\"ur exakt
 divergenzfreie Felder stimmen sie \"uberein. Die Entscheidung
 zwischen den Formen ist von der Wahl der Zeitstufe f\"ur den
 Transport getrennt. Im kinetischen Energieprodukt wird die
 schiefsymmetrische Form zum Randfluss:
 \[
- \boldsymbol u\cdot\left[(\boldsymbol u\cdot\nabla)\boldsymbol u
-       +\tfrac12\boldsymbol u\,\nabla\cdot\boldsymbol u\right]
-   =\nabla\cdot\left(\tfrac12|\boldsymbol u|^2\boldsymbol u\right).
+ \statevec{u}\cdot\left[(\statevec{u}\cdot\nabla)\statevec{u}
+       +\tfrac12\statevec{u}\,\nabla\cdot\statevec{u}\right]
+   =\nabla\cdot\left(\tfrac12|\statevec{u}|^2\statevec{u}\right).
 \]
 Beim Integrieren verschwindet ihr Beitrag bei periodischen
-R\"andern oder wenn $\boldsymbol u\cdot\boldsymbol n=0$.
+R\"andern oder wenn $\statevec{u}\cdot\statevec{n}=0$.
+Dabei ist $\statevec{n}$ die nach au{\ss}en gerichtete Einheitsnormale am Rand.
 Eine r\"aumliche Diskretisierung braucht eine zu dieser
 Identit\"at passende Bilanz. Die Energiebilanz eines
 BDF2-Schritts muss zus\"atzlich die Zeitdiskretisierung enthalten.
@@ -195,10 +200,10 @@ entsteht $U_j^{n+1} = (1 - \CFL)\,U_j^n + \CFL\,U_{j-1}^n$. Geometrisch folgt de
 \subsection{Zellfluss und lokale Divergenz}
 \label{subsec:I_10_zellbilanz}
 Auf einer Kontrollzelle $K$ liefert der konstante Test die Bilanz
-$\int_{\partial K}\boldsymbol u\cdot\boldsymbol n =
-\int_K\nabla\cdot\boldsymbol u$. Auf dem Einheitsquadrat ist zum
-Beispiel f\"ur $\boldsymbol u=(x^2-x,0)$ der Zellnettofluss null,
-obwohl $\nabla\cdot\boldsymbol u=2x-1$ im Inneren variiert.
+$\int_{\partial K}\statevec{u}\cdot\statevec{n}\,\mathrm{d}S =
+\int_K\nabla\cdot\statevec{u}\,\mathrm{d}V$. Auf dem Einheitsquadrat ist zum
+Beispiel f\"ur $\statevec{u}=(x^2-x,0)$ der Zellnettofluss null,
+obwohl $\nabla\cdot\statevec{u}=2x-1$ im Inneren variiert.
 Eine schwache Kontinuit\"atsgleichung pr\"uft die gewichteten
 Divergenzmomente ihres Drucktestraums. Ohne konstante Zelltests
 folgt daraus auch die separate Zellnettofluss-Bedingung im

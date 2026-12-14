@@ -9,6 +9,11 @@ round the listing inventory and all twelve source-transfer records were
 byte-identical to the draft base. Independent acceptance of that round and
 full source acceptance remain open.
 
+The spans below follow the working sources based on
+`a2a5a656e80be78de3881602dacbb77b2146df5a`. Listing bytes changed in
+rows 01, 44, 69 and 82. The evidence and open questions retain their
+original scope. Updated lines and hashes confer no additional coverage.
+
 ## #128 listing coverage
 
 The crosswalk uses the 82 existing [inventory](listing-inventory.csv) rows
@@ -37,9 +42,9 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 02 | I.1:315-368 | Cooling experiment | Pinned settings and numeric pass threshold for the reported run | - |
 | 03 | I.2:358-370 | Model construction from balances | Acceptance of a model against independent observations | - |
 | 04 | I.2:381-482 | Oscillator and RC circuit | Success and rejection domains of the combined experiment | Inline conservation and residual checks |
-| 05 | I.3:580-598 | Radix-2 FFT | Executable parity and error envelope in the supported domain | Reused source facet F1 |
-| 06 | I.3:756-773 | Brent root algorithm | Independent evidence on all stop outcomes and failure paths | - |
-| 07 | I.3:784-828 | Binary64, differences and roots | Expected cancellation and crossover results across the chosen sample range | Direct adjacent bracketing in B1 |
+| 05 | I.3:584-602 | Radix-2 FFT | Executable parity and error envelope in the supported domain | Reused source facet F1 |
+| 06 | I.3:760-778 | Brent root algorithm | Independent evidence on all stop outcomes and failure paths | - |
+| 07 | I.3:791-835 | Binary64, differences and roots | Expected cancellation and crossover results across the chosen sample range | Direct adjacent bracketing in B1 |
 | 08 | I.4:314-327 | State-space conversion | Independent equivalence of the general conversion and its failure domain | - |
 | 09 | I.4:340-419 | Order reduction and phase portraits | Finite-difference Jacobian and general order-reduction oracles | Direct phase classification in B1 |
 | 10 | I.5:447-465 | Explicit RK step | Executable stage parity for arbitrary permitted tableaux | - |
@@ -52,8 +57,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 17 | I.8:340-359 | RATTLE invocation | Pinned exception and invariant oracles for the shown call | - |
 | 18 | I.9:267-282 | Hybrid mode/reset loop | Independent contract for simultaneous guards and exhausted budget | - |
 | 19 | I.9:289-320 | Bouncing body | Full event and final-state oracle at the illustrated cutoffs | - |
-| 20 | I.10:368-381 | Method selection and MOL | Selection and acceptance when several constraints bind | W04 selection and separate space/time studies on its reconstruction |
-| 21 | I.10:385-405 | Heat equation MOL | Bound output error and cross-check for the shown grid/time pair | - |
+| 20 | I.10:373-386 | Method selection and MOL | Selection and acceptance when several constraints bind | W04 selection and separate space/time studies on its reconstruction |
+| 21 | I.10:390-410 | Heat equation MOL | Bound output error and cross-check for the shown grid/time pair | - |
 | 22 | II.1:187-202 | RHS guard | Executable C++ parity and complete resource and error coverage | W04 bit repeatability, statefulness, mutation and bad dimension on its reconstruction |
 | 23 | II.1:222-267 | Python RHS guards | External execution receipt and negative-case completeness | Inline good and bad RHS controls |
 | 24 | II.1:272-329 | C++ RHS excerpt | Compile and bind the printed excerpt, including failed contract inputs | Kernel self-check in `test_verif_calendars_pdes.py` |
@@ -75,10 +80,10 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 40 | II.7:512-543 | QSS1-QSS4 comparison | Pinned trajectory error and event-work oracles for all four orders | - |
 | 41 | II.8:237-250 | mLIQSS coupling | Coupling-choice, singular and exhausted-iteration evidence | - |
 | 42 | II.8:255-279 | Coupled stiff example | Pinned error and work controls for the stiff comparison | - |
-| 43 | II.9:182-191 | d-ary heap key update | Invalid handle and heap/position invariants after all transitions | - |
-| 44 | II.9:193-201 | Calendar resize | Bucket origin, wraparound and unchanged next event across edge cases | - |
-| 45 | II.9:203-215 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
-| 46 | II.9:219-249 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
+| 43 | II.9:184-193 | d-ary heap key update | Invalid handle and heap/position invariants after all transitions | - |
+| 44 | II.9:195-203 | Calendar resize | Bucket origin, wraparound and unchanged next event across edge cases | - |
+| 45 | II.9:217-229 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
+| 46 | II.9:233-263 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
 | 47 | II.10:197-216 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
 | 48 | II.10:221-258 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
 | 49 | II.11:350-371 | D2Q9 one-step algorithm | Whole-tick executable parity, density failure and full-field evidence | Reused source facet F3 and local lid/side corner witness |
@@ -99,22 +104,22 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 64 | III.5:212-249 | Teaching D2Q9 | Whole-field accuracy and production-corner equivalence | Reused source facet F4 and local teaching-corner regression |
 | 65 | III.6:79-100 | Parallel diagnosis protocol | Reproduced timings, nondiagnostic outcomes and attribution of bottlenecks | Reused source facet F5 |
 | 66 | III.6:206-247 | CPU pool measurement | Accuracy and timing oracle on pinned worker and hardware settings | - |
-| 67 | III.7:291-301 | Identification protocol | Identifiability and split acceptance through a full run | - |
-| 68 | III.7:306-326 | C18 identifiability example | Pinned split and independent parameter, rollout and cost oracle | - |
-| 69 | III.8:1066-1109 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
-| 70 | III.8:1116-1144 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
+| 67 | III.7:314-324 | Identification protocol | Identifiability and split acceptance through a full run | - |
+| 68 | III.7:329-349 | C18 identifiability example | Pinned split and independent parameter, rollout and cost oracle | - |
+| 69 | III.8:1077-1120 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
+| 70 | III.8:1127-1155 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
 | 71 | III.9:407-423 | Hybrid proposal and fallback | Independent end-to-end accuracy, conservation and quality bounds | Reused source facet F6 |
 | 72 | III.9:428-455 | Rollout/OOD/UQ/fallback example | Dataset, split/group assumptions and outcome oracle for the joint example | - |
 | 73 | III.10:286-301 | POD-Galerkin and Joseph Kalman | Rank limit, observability and covariance verification through transitions | - |
-| 74 | III.10:303-338 | ROM and filter example | Error/reduction and innovation/covariance oracle at fixed inputs | - |
+| 74 | III.10:307-342 | ROM and filter example | Error/reduction and innovation/covariance oracle at fixed inputs | - |
 | 75 | III.11:244-253 | Offset-free MPC guard | Independent constrained feasibility, observer and fallback traces | Historical PROOF-07 source pin differs |
 | 76 | III.11:265-296 | Closed-loop C13 comparison | Pinned disturbances, constraint trajectories and replay oracles | - |
 | 77 | III.12:110-121 | Seven-step verification protocol | Completion criteria for each project gate under representative failure | - |
 | 78 | III.12:124-136 | Quality-gate commands | Exact CLI/output oracles for each shown action | - |
-| 79 | B:335-338 | C02 CLI invocation | Printed arguments, output contract and failure behavior in one receipt | - |
-| 80 | B:366-369 | C08 CLI invocation | Printed replication arguments, output and invalid-case oracle | - |
-| 81 | B:429-432 | C20 CLI invocation | Printed scenario arguments and independent replication/output oracle | - |
-| 82 | C:418-440 | C++20 RHS API example | Executable binding of this exact example and forbidden-allocation case | Kernel self-check in `test_verif_calendars_pdes.py` |
+| 79 | B:347-350 | C02 CLI invocation | Printed arguments, output contract and failure behavior in one receipt | - |
+| 80 | B:378-381 | C08 CLI invocation | Printed replication arguments, output and invalid-case oracle | - |
+| 81 | B:441-444 | C20 CLI invocation | Printed scenario arguments and independent replication/output oracle | - |
+| 82 | C:418-441 | C++20 RHS API example | Executable binding of this exact example and forbidden-allocation case | Kernel self-check in `test_verif_calendars_pdes.py` |
 
 
 B1 is [`test_band1_review_examples.py`](../../../../tests/test_band1_review_examples.py),
@@ -145,6 +150,9 @@ of these corrections remains open.
 
 ### Receipt reuse and its limits
 
+The following comparisons describe the earlier draft. They were not
+repeated for the current chapter files.
+
 - The [historical #128 assessment](https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/128#issuecomment-7479194002)
   indexed 64 outer entries and 65 environment spans at `626456e6f2127167b7db0e244ca22726bf40cd48`.
   It remains historical. Current 82-row coverage comes from the current inventory.
@@ -168,9 +176,9 @@ of these corrections remains open.
   the completion overview. [Proof inputs](../mathematical_reconstruction)
 - Astra's independent SOURCE_DELTA PASS for the five fixes at this exact
   draft base, session `01a25ff2-e97d-77b2-b8ef-5a6ae46eac67`, covers the C12
-  endpoint behavior. The allowed patch leaves the C12 chapter and tests
-  byte-identical to that pin. The independent result concerns the tested
-  endpoint domain only.
+  endpoint behavior. The current edit changes other examples in III.2.
+  The two C12 listings retain their bytes. The independent result concerns
+  the tested endpoint domain only.
 
 | Facet | Dependency and result carried forward |
 | --- | --- |
@@ -203,9 +211,10 @@ identifies the archival originals at `803ad2fff0f864aef5fab608453cbd666a9f9269`
 and tree `7c4dea07dbeec2700b9ca3bf57743161b8500a5b`. This round used the
 receipt and the [resolved source matrix](source-transfer-matrix.csv) instead
 of rereading the private objects. For the twelve rows, the ten distinct
-current labeled spans resolve uniquely at their recorded lines. Nine spans
-match the source-binding refresh `575d3946faa93431f30f93d47e390e12878fc2a4`
-byte for byte. The ST-P080 span carries the citation correction below. Exact
+current labeled spans resolve uniquely at their recorded lines. The earlier comparison with the source-binding refresh
+`575d3946faa93431f30f93d47e390e12878fc2a4` predates the current source
+edits, including the archive-wrapper attribution in II.12.
+The ST-P080 span carries the citation correction below. Exact
 SHA-256 values are in
 [the section inventory](section-inventory.csv). SB/ST addresses refer to
 physical PDF pages. Z05 has both outer ZIP and inner checksum evidence.

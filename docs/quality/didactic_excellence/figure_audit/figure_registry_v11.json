@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T05:19:00Z",
+  "generated_utc": "2026-12-14T14:40:04Z",
   "work_package": "WP-M13-02-INT",
   "counts": {
-    "total_figures": 126,
+    "total_figures": 127,
     "band0_learning_maps": 9,
-    "v10_regenerated": 34,
+    "v10_regenerated": 33,
     "v11_new": 57,
     "v12_atlas": 20,
-    "v12_inline_tex": 6
+    "v12_inline_tex": 8
   },
   "figures": [
     {
@@ -544,7 +544,7 @@
       "verification_result": "pending"
     },
     {
-      "figure_id": "fig_III_07_sciml_c18_ident",
+      "figure_id": "fig_III_07_c18_memory_v12",
       "figure_type": "Typical misconception illustrations",
       "concept": "Equal current inputs need not imply equal outputs in a system with memory.",
       "didactic_purpose": "Compare two input histories at the same current input and bound the error of any memoryless predictor.",
@@ -616,7 +616,7 @@
       "verification_result": "pending"
     },
     {
-      "figure_id": "fig_III_12_method_selection_map",
+      "figure_id": "fig_III_12_decision_map_v12",
       "figure_type": "Cross-volume learning maps",
       "concept": "Two-panel source map for model structure, query budgets and safeguards.",
       "didactic_purpose": "Provide a unified decision map synthesizing classical, QSS/PDES, Neural Operator, and hybrid control methods.",
@@ -1237,7 +1237,7 @@
       "figure_id": "fig_III_08_modal_physics_architecture_v11",
       "figure_type": "Data-flow diagrams",
       "concept": "ModalPhysicsOperator Dirichlet DST-I projection and exact matrix-exponential exp(T A_lambda) propagation",
-      "didactic_purpose": "Illustrate 3-parameter modal propagation, C=2 coupling restriction, retained vs. excluded subspace (100% OOD when y_parallel=0), and softplus branch jump (DID-004).",
+      "didactic_purpose": "Explain the three physical parameters for two coupled fields, the projection error outside the retained subspace and the finite nonnegative parameter check. Zero is allowed.",
       "source_code": "book/figures/band3/generate_band3_v11_figures.py",
       "data_provenance": "argesim_benchmarks/solvers/sciml/operators.py (ModalPhysicsOperator)",
       "related_equation": "eq:III_8_modal_2x2;eq:III_8_exact_propagator",
@@ -1419,7 +1419,7 @@
       "figure_id": "fig_III_06c_cmb_timewarp_parallel_v11",
       "figure_type": "Event timelines",
       "concept": "Conservative Chandy-Misra-Bryant (lookahead + null messages) vs optimistic Time Warp (LVT speculation, straggler rollback, anti-messages, GVT)",
-      "didactic_purpose": "Explain deadlock-free CMB safe channel horizon advancement (640 null msgs, S=0.841 local; C19R S8=0.098) versus speculative Time Warp rollback cascades triggered by stragglers t_s < LVT (C19R: 2284 rollbacks discard 726381 of 791673 processed events, leaving 65292 committed, q_eff about 8.25%, S8=0.052).",
+      "didactic_purpose": "Explain strict CMB release before the incoming horizon and positive macro progress per cycle (640 null msgs, S=0.841 local; C19R S8=0.098) versus speculative Time Warp rollback cascades triggered by stragglers t_s < LVT (C19R: 2284 rollbacks discard 726381 of 791673 processed events, leaving 65292 committed, q_eff about 8.25%, S8=0.052).",
       "source_code": "book/figures/band3/generate_band3_v11_figures.py",
       "data_provenance": "labs/pdes_partitionierung/experiments/skalierungsanalyse/ergebnisse/diagnose_pdes.csv (C19R, 8 ranks, weighted, repeats 1-5) and local 8-LP example in book/canonical/band3/ch28_parallelisierungsstudien.tex",
       "related_equation": "eq:III_6_scaling_metrics",
@@ -1710,6 +1710,22 @@
       "verification_result": "pending"
     },
     {
+      "figure_id": "fig_I_3_zwei_toene",
+      "figure_type": "Geometrical mathematical constructions",
+      "concept": "Two sampled cosine waves and their one-sided amplitudes.",
+      "didactic_purpose": "Relate the 40 ms window to the frequency spacing and recover the two amplitudes using conjugate pairs.",
+      "source_kind": "inline_tex",
+      "source_code": "book/canonical/band1/ch03_mathematische_grundlagen.tex",
+      "source_sha256": "9f1eca0fc77006366bc9249d5e1f5b9ed0c984c97d897e57b80408dc9cec7df9",
+      "data_provenance": "docs/quality/didactic_excellence/v12/source-object-register.md#new-drawings",
+      "related_equation": "subsec:I_3_dft_fft_einstieg",
+      "related_example": "Two tones at 50 and 200 Hz",
+      "book_location": "fig:I_3_zwei_toene",
+      "author": "Original drawing by the chapter author",
+      "independent_reviewer": "pending_w05_w08",
+      "verification_result": "pending"
+    },
+    {
       "figure_id": "fig_I_7_cn_steigungen",
       "figure_type": "Geometrical mathematical constructions",
       "concept": "Endpoint slopes in the Crank-Nicolson trapezoid.",
@@ -1732,7 +1748,7 @@
       "didactic_purpose": "Distinguish a scalar field from a vector field before applying the next operator.",
       "source_kind": "inline_tex",
       "source_code": "book/canonical/band1/ch10_pde_mol_auswahl.tex",
-      "source_sha256": "5f7734b1a3a7b7eb11251fb8cbd92e136ea757ebd7367732db743ca01d9dbebc",
+      "source_sha256": "0aa43503ca89b575514ea2c0af38d0d3a7a96b54affa2352ff3987fef1ba6870",
       "data_provenance": "docs/quality/didactic_excellence/v12/source-object-register.md#new-drawings",
       "related_equation": "subsec:I_10_nabla_field",
       "related_example": "Analytic fields (SB57, group SB24)",

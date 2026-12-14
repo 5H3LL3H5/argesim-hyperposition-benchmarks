@@ -41,18 +41,30 @@ class LabContractTest(unittest.TestCase):
         self.assertEqual(len(time_s), 2000)
 
         self.assertEqual(meta["kind"], "synthetic")
+        self.assertEqual(meta["generator"], "C18-SYNTHETIC-v1")
+        self.assertEqual(len(train[0]), 2000)
         expected = (0.6*y_val[1:-1] - 0.15*y_val[:-2] + 0.2*u_val[2:]
                     + 0.1*u_val[1:-1] + 0.25*u_val[2:]**2)
         self.assertLessEqual(float(np.max(np.abs(expected - y_val[2:]))), 1.02e-6)
         # Retain empirical tolerances, now applied only to a refit on synthetic data.
-        a1, a2, b1, b2 = c18.fit_arx(train[1], train[2])
-        y_hat = a1*y_val[1:-1] + a2*y_val[:-2] + b1*u_val[2:] + b2*u_val[1:-1]
+        a1, a2, b0, b1 = c18.fit_arx(train[1], train[2])
+        y_hat = a1*y_val[1:-1] + a2*y_val[:-2] + b0*u_val[2:] + b1*u_val[1:-1]
         rmse = float(np.sqrt(np.mean((y_hat - y_val[2:])**2)))
         corr = float(np.corrcoef(y_hat, y_val[2:])[0, 1])
         self.assertLess(rmse, float(tols["c18_val_rmse_max"]))
         self.assertGreater(corr, float(tols["c18_corr_min"]))
 
-        # Verify causal Fourier window shape & pinned comparison report
+        # Isolate both input lags independently of the fitted coefficients.
+        for b0, b1, target in ((1.0, 0.0, u_val[2:]), (0.0, 1.0, u_val[1:-1])):
+            rollout = c18.rollout_arx(u_val, y_val[:2], (0.0, 0.0, b0, b1))
+            np.testing.assert_array_equal(rollout[2:], target)
+        c18.check_layer()
+        changed = u_val.copy()
+        changed[100:] += 1.0
+        np.testing.assert_array_equal(c18.history_features(u_val)[:100],
+                                      c18.history_features(changed)[:100])
+
+        # Only the C19R part of this archived report supplies control values.
         vergleich = json.loads(
             (LAB_DIR / "results" / "messung" / "vergleich.json").read_text(encoding="ascii")
         )

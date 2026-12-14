@@ -432,7 +432,8 @@ void check_const_invariance_and_zero_alloc(
            std::span<double>(rate_out));
     }
     if (g_eval_allocs.load(std::memory_order_acquire) != 0)
-        throw std::runtime_error("heap allocation inside RHS");
+        throw std::runtime_error(
+            "heap allocation detected inside RHS evaluation");
     for (std::size_t i = 0; i < N; ++i)
         if (y_const[i] != y_init[i])
             throw std::runtime_error("const state invariance violated");

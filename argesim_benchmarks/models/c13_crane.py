@@ -1,6 +1,8 @@
 """ARGESIM C13: Crane and Embedded Control.
 
-SNE 16(1), 2006, 27-29. https://www.sne-journal.org/benchmarks/c13/definition/c13-crane-and-embedded-control-revised-definition
+C13R, SNE 17(1), 2007, 49-52. The defaults use d_l = 0.001 kg/s
+and a 0.1 s controller period. The 2006 definition used d_l = 0.01 kg/s.
+https://www.sne-journal.org/fileadmin/user_upload_sne/benchmarks/C13/C13-definition-2.pdf
 """
 
 from __future__ import annotations

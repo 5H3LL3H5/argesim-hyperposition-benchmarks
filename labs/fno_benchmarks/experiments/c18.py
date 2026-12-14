@@ -1,4 +1,7 @@
-"""C18: predict force from thickening with a causal Fourier operator and ARX."""
+"""Causal Fourier operator and ARX on dimensionless C18-SYNTHETIC-v1 by default.
+
+The legacy column names identify input u and output y. External recordings
+must be supplied as an independent pair and remain unverified."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -17,6 +20,7 @@ CURVES_SHA = "c6c65761b0261141d7dc439b14bd68df928229430b607c52dacc412494a65d17"
 SAMPLING_HZ = 100
 SAMPLES_PER_SEQUENCE = 2000
 FIRST_SCORED_INDEX = 2
+# Historical comparator only. The synthetic recurrence has different coefficients.
 PUBLISHED_ARX = np.array([1.586, -0.5985, 0.5289, -0.5206])
 WINDOW = 64
 MODES = 12

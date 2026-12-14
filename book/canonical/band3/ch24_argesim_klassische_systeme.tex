@@ -70,7 +70,7 @@ Selbst das explizite Dormand--Prince-Verfahren \texttt{dop54} mit Stabilit\"atsg
 \subsection{C07 -- Stiftpendel als geschaltete ODE und Index-3-DAE}
 \label{subsec:III_2_c07}
 
-Beim Stiftpendel~C07 schwingt eine Punktmasse $m = 1{,}02\,\text{kg}$ (viskose D\"ampfung $d = 0{,}2\,\unit{kg/s}$) zun\"achst an einem Faden der L\"ange $L_1 = 1{,}0\,\text{m}$ unter Erdbeschleunigung $g = 9{,}81\,\text{m/s}^2$, bis der Faden beim Winkel $\phi_p = -\pi / 12$ auf einen Stift im Abstand $l_p = 0{,}7\,\unit{m}$ prallt und sich die freie Pendell\"ange schlagartig auf $L_2 = l - l_p = 0{,}3\,\text{m}$ verk\"urzt \cite{grujic2021c07} (\texttt{c07\_constrained\_pendulum.py}). Die Bewegungsgleichung lautet in Polarkoordinaten $(\phi, \omega)$ jeweils
+Beim Stiftpendel~C07 schwingt eine Punktmasse $m = 1{,}02\,\text{kg}$ (viskose D\"ampfung $d = 0{,}2\,\unit{kg/s}$) zun\"achst an einem Faden der L\"ange $L_1 = 1{,}0\,\text{m}$ unter Erdbeschleunigung $g = 9{,}81\,\text{m/s}^2$, bis der Faden beim Winkel $\phi_p = -\pi / 12$ auf einen Stift im Abstand $l_p = 0{,}7\,\unit{m}$ prallt und sich die freie Pendell\"ange schlagartig auf $L_2 = L_1 - l_p = 0{,}3\,\text{m}$ verk\"urzt \cite{grujic2021c07} (\texttt{c07\_constrained\_pendulum.py}). Die Bewegungsgleichung lautet in Polarkoordinaten $(\phi, \omega)$ jeweils
 \begin{equation}
   \dot{\phi} = \omega, \qquad \dot{\omega} = -\frac{g}{L_k} \sin\phi - \frac{d}{m}\omega, \qquad k \in \{1, 2\}
   \label{eq:III_2_c07_ode}
@@ -137,7 +137,7 @@ Drei weitere Klassiker vervollst\"andigen das Spektrum:
     b_{\text{turn}} = z_\ast - U_T + R_2 I_S \approx 0{,}280158\,\text{V}
     \label{eq:III_2_c21_fold}
   \end{equation}
-  f\"uhrt. F\"ur $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) existieren genau zwei Diodenwurzeln ($0{,}200446\,\text{V}$ und $0{,}352082\,\text{V}$). Auf dem unteren Wurzelzweig gilt insbesondere f\"ur $\abs{b} < 0{,}05960\,\text{V}$ die Schranke $z < 0{,}1\,\text{V}$. In $500\,\mu\text{s}$ treten 149~Schaltungen auf (IDAS-Residuum $2{,}193 \cdot 10^{-10}$). Erg\"anzend pr\"uft der H\"upfball ($\ddot{y} = -g$, Restitution $e = 0{,}9$) mit erstem Aufprall $t_1 = 1{,}427843\,\text{s}$, zweitem Aufprall $t_2 = 3{,}997961\,\text{s}$ und Zeno-H\"aufungspunkt $T_\ast = \frac{1+e}{1-e} t_1 = 19\,t_1 = 27{,}129019\,\text{s}$ die Robustheit von Ereignissuchern.
+  f\"uhrt. F\"ur $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) existieren genau zwei Diodenwurzeln ($0{,}200446\,\text{V}$ und $0{,}352082\,\text{V}$). Auf dem unteren Wurzelzweig gilt insbesondere f\"ur $\abs{b} < 0{,}05960\,\text{V}$ die Schranke $z < 0{,}1\,\text{V}$. Im Referenzlauf der Standard-Shockley-DAE treten in $500\,\mu\text{s}$ insgesamt 149~Schaltungen auf (IDAS-Residuum $2{,}193 \cdot 10^{-10}$). Erg\"anzend pr\"uft der H\"upfball ($\ddot{y} = -g$, Restitution $e = 0{,}9$) mit erstem Aufprall $t_1 = 1{,}427843\,\text{s}$, zweitem Aufprall $t_2 = 3{,}997961\,\text{s}$ und Zeno-H\"aufungspunkt $T_\ast = \frac{1+e}{1-e} t_1 = 19\,t_1 = 27{,}129019\,\text{s}$ die Robustheit von Ereignissuchern.
 \end{itemize}
 
 % ----------------------------------------------------------------------------
@@ -410,7 +410,7 @@ Ein Pendel der L\"ange $L_1 = 1{,}0\,\text{m}$ startet ruhend bei $\phi_0 = \pi/
 
 \begin{aufgabe}[Transfer]{Inelastische Kugelwiege C12 und SIR-Kalibrierung C17R}
 \label{ex:III_2_3}
-Vier gleiche Kugeln ($r = 0{,}05\,\text{m}$) liegen bei $x_0 = (0{,}0;\, 0{,}1;\, 0{,}2;\, 0{,}3)\,\text{m}$, bis Kugel~1 mit $v_1(0) = 1{,}0\,\text{m/s}$ aufruhende Kugeln st\"o{\ss}t. Berechnen Sie die Geschwindigkeiten nach den ersten drei paarweisen St\"o{\ss}en f\"ur $e = 0{,}5$. Kalibrieren Sie au{\ss}erdem f\"ur~C17R ($N = 10\,000, c = 8, \alpha = 0{,}05, \beta = 0{,}10$) die exakten ODE-Konstanten $(\gamma, \delta)$ im Vergleich zur linearen N\"aherung. Bei simultanen Kontakten verwende wie im Listing den kleinsten Paarindex. \loesungsverweis{sol:III_2_3}
+Vier gleiche Kugeln ($r = 0{,}05\,\text{m}$) liegen bei $x_0 = (0{,}0;\, 0{,}1;\, 0{,}2;\, 0{,}3)\,\text{m}$, bis Kugel~1 mit $v_1(0) = 1{,}0\,\text{m/s}$ auf ruhende Kugeln st\"o{\ss}t. Berechnen Sie die Geschwindigkeiten nach den ersten drei paarweisen St\"o{\ss}en f\"ur $e = 0{,}5$. Kalibrieren Sie au{\ss}erdem f\"ur~C17R ($N = 10\,000, c = 8, \alpha = 0{,}05, \beta = 0{,}10$) die exakten ODE-Konstanten $(\gamma, \delta)$ im Vergleich zur linearen N\"aherung. Bei simultanen Kontakten verwende wie im Listing den kleinsten Paarindex. \loesungsverweis{sol:III_2_3}
 \end{aufgabe}
 
 \begin{aufgabe}[Transfer]{Zeno-Grenze und Shockley-Faltpunkt C21}

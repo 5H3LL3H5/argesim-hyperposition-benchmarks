@@ -172,8 +172,8 @@ MAP_SPECS: tuple[MapSpec, ...] = (
         ),
         band3_anchors="Kap. III.2, III.3, III.12, Anh. B.13",
         band3_cards=(
-            ("11 Experimente & Labore", "CLI run C21 rlc-diode (149 Schalter / 500 us), qss_pruefung."),
-            ("12-13 Vergleich & Deutung", "Explizite Reduktion bricht an Falte (0,280 V); IDAS/Radau stabil."),
+            ("11 Experimente & Labore", "CLI C21 rlc-diode: 149 Wechsel in 500 \u00b5s (Shockley-DAE). qss_pruefung."),
+            ("12-13 Vergleich & Deutung", "Falte bei b = 0,280 V: Aufl\u00f6sung nach z singul\u00e4r. Astwahl pr\u00fcfen."),
             ("14 Anwendung", "Leistungselektronik (C03 Klasse-E, $10^8$ R-Kontrast) & Schaltnetze."),
         ),
         transition_12="DAE",
@@ -874,6 +874,9 @@ def render_learning_map(spec: MapSpec) -> dict[str, Any]:
         description=spec.description_ascii,
         close=True,
     )
+    # Preserve the rendered accents and units in an ASCII XML source.
+    svg = saved["svg"]
+    svg.write_bytes(svg.read_text(encoding="utf-8").encode("ascii", "xmlcharrefreplace"))
     pdf_path = saved["pdf"]
     print_w, print_h = _pdf_mediabox_pt(pdf_path)
     return {
@@ -932,7 +935,7 @@ def main(argv: list[str] | None = None) -> int:
                 "chapter": spec.example_id,
                 "print_width_pt": pw,
                 "print_height_pt": ph,
-                "visual_check_status": "verified",
+                "visual_check_status": "pending_w05_w08",
                 "legacy_migrated_ids": "",
                 "superseded_note": "",
             }

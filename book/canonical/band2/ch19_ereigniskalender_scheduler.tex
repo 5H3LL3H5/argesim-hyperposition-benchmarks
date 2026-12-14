@@ -98,7 +98,7 @@ Beim \textbf{$d$-\"aren Heap} besitzt jeder Knoten bis zu $d$ Kinder an den Indi
 Die \emph{Calendar Queue} nach Brown \cite{brown1988calendar} ahmt einen Schreibtischkalender mit $\nbuckets$ zyklischen Zeitf\"achern der Breite $\calwidth$ nach. Ein Ereignis zur Zeit $t$ f\"allt in die Epoche $\calepoch(t) = \lfloor t / \calwidth \rfloor$ und damit in den Ring-Bucket $\calepoch(t) \bmod \nbuckets$.
 \begin{itemize}
   \item Sind die Ereignisse gleichm\"a{\ss}ig mit beschr\"ankter Belegung ($\approx 1$ bzw.\ $O(1)$ pro Bucket) und ohne lange leere Epochen-Scans verteilt, treffen \texttt{push} und \texttt{pop} ihr Fach in $O(1)$.
-  \item Bei Abweichungen ($N > 2\nbuckets$ oder $N < \nbuckets/2$) verdoppelt bzw.\ halbiert \texttt{CalendarQueue} die Bucket-Zahl und sch\"atzt $\calwidth$ neu aus den mittleren Abst\"anden der n\"achsten $25$ Ereignisse (wobei Ausrei{\ss}er $> 3\times$ Mittelwert gefiltert werden, vgl.\ Dynamic Calendar Queue nach Oh und Ahn \cite{oh1999dcq} sowie \algref{alg:II_9_calendar_resize}).
+  \item Bei Abweichungen ($N > 2\nbuckets$ oder $N < \nbuckets/2$) verdoppelt bzw.\ halbiert \texttt{CalendarQueue} die Bucket-Zahl und sch\"atzt $\calwidth$ neu aus den positiven endlichen Makrozeitabst\"anden der n\"achsten bis zu $25$ Ereignisse (wobei Ausrei{\ss}er $> 3\times$ Mittelwert gefiltert werden, vgl.\ Dynamic Calendar Queue nach Oh und Ahn \cite{oh1999dcq} sowie \algref{alg:II_9_calendar_resize}).
   \item \textbf{Die Gefahr bei multimodalen oder QSS-Verteilungen:} Springt der Zeitma{\ss}stab durch einen Quellsprung oder liegen viele Ereignisse auf einer Epoche und ein einzelnes weit in der Zukunft, scannt \texttt{\_find\_next\_slot} bis zu $\nbuckets$ leere F\"acher oder l\"ost ganze Serien von $O(N)$-Rehashes (\texttt{resizes}) aus. Zudem landen bei ung\"unstiger Fachbreite oder $K$ zeitgleichen Ereignissen alle $K$ Eintr\"age im selben Bucket; da jeder Bucket als eigener Min-Heap verwaltet wird, skaliert das Herausziehen aus diesem Bucket dann mit $O(\log K)$ statt $O(1)$.
 \end{itemize}
 
@@ -192,7 +192,7 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
 \end{enumerate}
 \end{algorithmus}
 
-\begin{algorithmus}[Breitensch\"atzung und Re-Sizing in \texttt{CalendarQueue}]
+\begin{algorithmus}[Breitensch\"atzung der Python-\texttt{CalendarQueue} beim Resize]
 \label{alg:II_9_calendar_resize}
 \textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, bisherige Fachbreite $\calwidth$, neue Bucketzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ (nach $N > 2\nbuckets \Rightarrow 2\nbuckets$, $N < \nbuckets/2 \Rightarrow \nbuckets/2$ oder Tombstone-Kompaktifizierung).
 \begin{enumerate}
@@ -201,6 +201,18 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
   \item \textbf{Re-Hashing:} Allokiere $\nbuckets'$ leere Bucket-Heaps, f\"uge jeden aktiven Eintrag $e \in \mathcal{A}$ in Bucket $\lfloor t_e / \calwidth' \rfloor \bmod \nbuckets'$ ein und setze $\calepoch_{\mathrm{cur}}$ auf die kleinste Epoche der eingef\"ugten Eintr\"age, bei $\mathcal{A}=\emptyset$ auf $0$.
 \end{enumerate}
 \end{algorithmus}
+
+\noindent\textbf{Gleiche Makrozeiten.}
+Liegen mindestens zwei Eintr\"age vor und haben alle Stichprobenwerte
+dieselbe Makrozeit, so ist $\mathcal{D}=\emptyset$.
+In \path{nsa_devs/calendars.py} wird die Fachbreite dann $1{,}0$.
+Im C++20-Kern \path{calendar_bench.cpp} aktualisiert
+\texttt{CalendarQueue::resize} die Breite nur bei einem positiven
+endlichen Abstand. Eine bisherige Breite von $0{,}5$ bleibt dort
+also $0{,}5$. Die Breite bestimmt die Fachzuordnung. Die Entnahme
+richtet sich in Python nach \texttt{HyperTime} (Makrozeit, Mikroschritt),
+Priorit\"at und Sequenznummer, im C++-Benchmark nach skalarer Zeit,
+Priorit\"at und Sequenznummer.
 
 \begin{algorithmus}[Sprossenerzeugung und Promotion in \texttt{LadderQueue}]
 \label{alg:II_9_ladder_rung}

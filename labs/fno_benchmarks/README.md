@@ -6,7 +6,7 @@
 
 ## Mathematical & Algorithmic Summary
 
-Evaluates FNO, linear, and projection surrogates on ARGESIM C18 dynamic system identification traces and C19R groundwater advection-dispersion.
+Evaluates FNO, linear, and projection surrogates on dimensionless C18-SYNTHETIC-v1 identification traces and C19R groundwater advection-dispersion.
 
 ## 11-Part Directory Layout
 

@@ -19,6 +19,7 @@ the canonical fonts. Full-size and greyscale print acceptance remain open.
 
 | Object and TeX label | Source and pedagogical content | Evidence and rights basis |
 | --- | --- | --- |
+| I.3 `fig:I_3_zwei_toene` | The chapter's two cosines at 50 and 200 Hz, sampled at 4000 Hz. The line closes at 40 ms. The 160-point DFT excludes that repeated endpoint. | Existing TeX drawing computed from the signal equation. No external waveform or image is embedded. |
 | I.7 `fig:I_7_cn_steigungen` | ST68 and the author's linear test equation. Two endpoint slopes of magnitudes 1 and 0.6 over the 0.5 interval. | Author-drawn independent trapezoid. Slope values are analytic. |
 | I.10 `fig:I_10_feldoperationen` | SB57 (group SB24). Gradient, divergence, curl and Laplacian with their roles and types. | Author-drawn analytic diagrams. They use no image from the original page. |
 | III.5 `fig:III_5_dfg_sonden` | RP01, SB06, Z12 and public DFG 2D3 specification. Cylinder section, streamwise and transverse axes, front and rear pressure probes. | Author-drawn schematic, no numerical field or physical mesh. Geometry facts are attributed. |
@@ -26,13 +27,18 @@ the canonical fonts. Full-size and greyscale print acceptance remain open.
 | III.5 `fig:III_5_dfg_spiegel` | ST82-84. Wall midpoint and the original, centered and mirrored cylinder positions. Coordinates of centers in metres. | Author-drawn schematic. Geometry locations are factual summary data from the report. |
 
 The [W05 registry](../figure_audit/figure_registry_v11.json) identifies each
-of these five drawings by `source_kind: inline_tex`, its chapter path and its
+of these six drawings by `source_kind: inline_tex`, its chapter path and its
 TeX label in `book_location`. Each `source_sha256` covers the exact source
 bytes from `\begin{figure}` through `\end{figure}`, including both delimiters
 and excluding the following newline. These entries require no standalone PDF.
+The CSV registries cover generated assets, including the atlas. W05 also
+indexes inline TeX by source file and label. W09 uses the inline entries to
+route chapter edits. The two replacement IDs below refer only to inline TeX.
+The external generators and current artifact lists exclude both old IDs.
 
 III.7 `fig:III_07` follows the same inline source-hash rule, but uses a TeX
-table inside the figure. The former external C18 plot is retired. No digitized
+table inside the figure. Its active ID is `fig_III_07_c18_memory_v12`.
+The former `fig_III_07_sciml_c18_ident` plot remains retired. No digitized
 measurements enter this example. Both states use the training series of
 C18-SYNTHETIC-v1 (seed 173, 100 Hz, zero-based indices 1056 and 1234).
 The input is identical in integer millionths; the outputs differ by 40092
@@ -70,7 +76,20 @@ of the inline figure remains pending.
 The current [TeX map](../../../../book/canonical/band3/method_selection_map_v12.tex)
 uses the two finite M4 runtime thresholds and the measured C13 actuator
 limits. The W05 source locator is the inline figure with label
-`fig:III_12`. The registered M6 PDF and SVG document the earlier map.
+`fig:III_12`. Its active ID is `fig_III_12_decision_map_v12`.
+Its source digest covers the figure delimiters in the included file.
+
+For historical provenance only, the M6 record for the retired
+`fig_III_12_method_selection_map` is in
+`docs/quality/grand_revision/traceability/manifests/m6_fig_band23.json`
+at `a2a5a656e80be78de3881602dacbb77b2146df5a`. It reports PDF SHA-256
+`955af8d4e69bc3ecbb3f1001d833fefa5a28d475306fa5e6bc9c0ea8b7de8bcb`.
+The SVG at that revision has SHA-256
+`1cd211a38a96b2defc1d89398f8d51ba13201bf84bd4edd22c607450526dffc9`.
+The old field tying this map to Abb. 17.2 is superseded. The
+[migration matrix](../../grand_revision/migration_matrix.csv) assigns FIG-17.2
+to measurement planning. These identifiers do not authorize reuse of
+historical artwork.
 
 ## Quantitative and external objects
 

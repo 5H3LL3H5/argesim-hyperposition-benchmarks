@@ -1327,7 +1327,7 @@ def build_modal_arch() -> DiagramCanvas:
     dc.add_box(28, 126, 200, 108, "Dirichlet-Projektion", ("(B, C, H, H) -> (B, C, K)", "sin(m\u03c0x) sin(n\u03c0y)", "Skala 4/(H-1)\u00b2 (DST-I)"), role="green", badge="FIX")
     dc.add_box(256, 126, 216, 108, "Generator A_\u03bb", ("3 Parameter: (d_u, d_v, \u03ba)", "Diagonal: -\u03bbd_u,v - \u03ba", "Nebendiagonalen: +\u03ba"), role="orange", badge="3 PAR")
     dc.add_box(500, 126, 200, 108, "Matrixexponential", ("torch.linalg.matrix_exp", "E_k = exp(T * A_lambda)", "bei passender DST-Basis"), role="green", badge="EXAKT")
-    dc.add_box(732, 126, 204, 108, "Rekonstruktion", ("(B, C, K) -> (B,C,H,H)", "In-Dist: 3,20% (0,029 ms)"), role="purple", badge="OUT")
+    dc.add_box(732, 126, 204, 108, "Rekonstruktion", ("(B, C, K) -> (B,C,H,H)", "M4: 3,20 % (0,029 ms)"), role="purple", badge="OUT")
 
     dc.add_arrow(228, 180, 256, 180, role="ink")
     dc.add_arrow(472, 180, 500, 180, role="ink")
@@ -1340,8 +1340,8 @@ def build_modal_arch() -> DiagramCanvas:
         138,
         "Erhaltene vs. ausgeschlossene Moden (y_perp)",
         (
-            "Behalten: K = 6 Basis-Moden ((1,1)..(1,3))",
-            "Ausgeschlossen (OOD y_parallel = 0): 100 % Fehler!",
+            "K = 6: (1,1), (2,1), (1,2), (2,2), (3,1), (1,3)",
+            "y \u2260 0, y_parallel = 0: Projektionsfehler 100 %",
             "Zweifeld-Kopplung im Code nur f\u00fcr C=2 aufgebaut",
         ),
         role="amber",
@@ -1352,11 +1352,11 @@ def build_modal_arch() -> DiagramCanvas:
         270,
         440,
         138,
-        "Implementierungshinweis & Anhang D",
+        "Parameter und Anhang D",
         (
-            "Positivit\u00e4tszweig p < 0 -> softplus(p) springt bei 0",
-            "Vorstudien (LNO, WNO, HNO, RNO, WLNO, FMNO)",
-            "sind alternative Kerne, keine extra Hauptklassen",
+            "Negativ oder nicht endlich: ValueError",
+            "Null ist erlaubt. Weitere Kerne (Anhang D):",
+            "LNO, WNO, HNO, RNO, WLNO, FMNO",
         ),
         role="slate",
         dashed=True,
@@ -1461,17 +1461,17 @@ def build_band3_lesewege() -> DiagramCanvas:
         # Row 0: Path 1 Benchmark & Referenzstudien (blue)
         ("III.1 Methodik", ("Evidenz, S <= 1", "Pareto, Dolan-More", "Voraus.: I.3, II.1"), "blue"),
         ("III.2 Klassik C01-21", ("Steifheit, C07-DAE", "C12 Sto\u00df, C21-Falte", "Voraus.: I.7-I.9"), "blue"),
-        ("III.3 DES & Hybrid", ("C02-Fluss, C10-Vorrang", "C09 ZOH < 21,97 s", "Voraus.: II.5, II.6"), "blue"),
+        ("III.3 DES & Hybrid", ("C02-Fluss, C10-Vorrang", "Ein Tank: T_ab<21,97 s", "Voraus.: II.5, II.6"), "blue"),
         ("III.4 C19R Aquifer", ("Green, Peclet, TVD", "Peaceman, Centers", "Voraus.: I.10, II.11"), "blue"),
         # Row 1: Simulation, HPC & Identifikation (green / orange)
         ("III.5 CP2 Kavit\u00e4t", ("D2Q9 vs Vorticity", "Hankel-Blending 5x", "Voraus.: II.7, II.11"), "green"),
         ("III.6 HPC & PDES", ("Threads vs MPI", "Time Warp, QSS-N20", "Voraus.: II.9, II.10"), "green"),
-        ("III.7 SciML & C18", ("Identifikation 5 Hz", "ARX vs ANN-L\u00fccke", "Voraus.: I.3, III.1"), "orange"),
+        ("III.7 SciML & C18", ("Synthetische Daten", "ARX, ANN: 100 und 5 Hz", "Voraus.: I.3, III.1"), "orange"),
         ("III.8 10 NO-Klassen", ("FNO..Modal (10 Kl.)", "In-Dist vs Transfer", "Voraus.: III.4, III.5"), "orange"),
         # Row 2: Sicherheit, Reduktion & Regelung (purple)
         ("III.9 OOD, UQ, Hybrid", ("Rollout 19,67x", "Conformal & alpha", "Voraus.: III.8"), "purple"),
         ("III.10 POD & Kalman", ("Galerkin-ROM", "PBH, Joseph-KF", "Voraus.: I.4, III.5"), "purple"),
-        ("III.11 Kran-MPC (C13)", ("FISTA/QP, Offset-Free", "Surrogat-W\u00e4chter", "Voraus.: III.10"), "purple"),
+        ("III.11 Kran-MPC C13R", ("FISTA/QP, Offset-Free", "Surrogat-W\u00e4chter", "Voraus.: III.10"), "purple"),
         ("III.12 Methodenwahl", ("Gesamt-Landkarte", "Offene Forschung", "Voraus.: I-III gesamt"), "navy"),
     ]
 
@@ -2386,17 +2386,17 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
     dc.add_text(269, 241, "blockiert (warte t_link)", size=16.0, color="orange", box_bounds=(144, 224, 250, 34))
     dc.add_rect(416, 224, 174, 34, fill="#D5EFE6", stroke=PALETTE["green"], lw=1.8, rx=6.0, z=3)
     dc.add_text(503, 241, "Freigabe (sicher)", size=16.0, bold=True, color="green", box_bounds=(416, 224, 174, 34))
-    dc.add_text(358, 302, "Regel: verarbeite e erst wenn min_j t_link(j->i) >= t(e)", size=16.0, bold=True, color="navy")
+    dc.add_text(358, 302, "Freigabe nur f\u00fcr t(e) < min_j t_link(j->i)", size=16.0, bold=True, color="navy")
 
     dc.add_box(
         640,
         124,
         280,
         186,
-        "CMB-Bilanz (Bsp. III.6.3)",
+        "CMB-Bilanz",
         (
-            "Kein Rollback, aber",
-            "Lookahead L > 0 n\u00f6tig.",
+            "Jeder Zyklus braucht",
+            "positiven Makrovorlauf.",
             "Lokal (8 LP): 640 Null-Msgs,",
             "S = 0,841 (8,987 s vs 7,562 s)",
             "C19R: 297.710 Probes, S8=0,098",
@@ -2447,7 +2447,7 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
         "Time-Warp-Bilanz (Bsp. III.6.3)",
         (
             "State-Restore + Anti-Msg(-)",
-            "bei Straggler t_s < LVT.",
+            "z. B. bei t_s < LVT.",
             "Lokal: 12 Rollbacks, S=0,732.",
             f"C19R: {discarded:,} / {processed:,} verw.".replace(",", "."),
             f"2.284 Rollb., q_eff = {format_de_number(q_eff_percent, 3)} %",

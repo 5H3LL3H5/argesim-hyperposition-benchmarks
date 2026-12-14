@@ -206,7 +206,7 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Zwei gekoppelte zylindrische Tanks werden \"uber einen zeitdiskreten Fuzzy-Regler (Sample-and-Hold im Takt $T_{\mathrm{ab}}$) auf Sollpegel geregelt.
-  \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t = 0{,}0154\unit{m^2}$, Ausflusskonstanten $k_{12}, k_a$, Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}) . Im lokalen Ein-Tank-Modell mit proportionalem Regler und Halteglied gilt f\"ur das im Kapitel gew\"ahlte Reglerverh\"altnis $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
+  \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t$, Kopplung $k_{12}$, Ausfluss $k_a(H_2)$ und Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}). In \texttt{c09\_plant\_rhs} sind die Koeffizienten bereits auf die Querschnittsfl\"ache bezogen. Im separaten Ein-Tank-Beispiel mit $A_t=0{,}0154\unit{m^2}$, proportionalem Regler und Halteglied gilt f\"ur das im Kapitel gew\"ahlte Reglerverh\"altnis $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Taktverz\"ogerung, Fehlervorzeichen und Einheitenwechsel ($\unit{cm}$ vs.\ $\unit{m}$) verzerren das Langzeitplateau ($53{,}585\unit{cm}$ vs.\ $41{,}916\unit{cm}$ im Fenster $54\,000$--$56\,000\unit{s}$). Kontrolle durch \texttt{DOP853} mit identisch \mbox{abgetastetem Regler.}
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{run}, \texttt{validate} (\texttt{python3}~\texttt{-m} \mbox{\texttt{argesim\_benchmarks.cli}} \texttt{run C09 validate}). Im 16-Takt-Fenster bestehen \textbf{46 von 57} Einstellungen.
 \end{itemize}
@@ -310,9 +310,9 @@ $10^{-5}\,\mathrm{m/s}\cdot 86400\,\mathrm{s/d} =
   \item \textbf{CLI und lokale Katalogkennung:} Aufgaben \texttt{1}, \texttt{2}, \texttt{3} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP2 2}). Lokal \texttt{validated}; keine offizielle Abnahme aller drei F\"alle.
 \end{itemize}
 
-\noindent\textbf{Lehrpilot CP2 (SNE~17(1), 2007, S.~53--56).} Die Teile C1 bis C3 werden den
-lokalen Aufrufen 1 bis 3 zugeordnet. C1 zieht $d$ pro Bahn;
-aus $m$ und $k$ folgt $\omega_0=\sqrt{k/m}=\sqrt{20}\,\mathrm{s}^{-1}$.
+\noindent\textbf{Lehrpilot CP2 (SNE~17(1), 2007, S.~53--56).} Die Aufrufe \texttt{1} und \texttt{2} betreffen C1 und C2.
+C1 zieht $d$ pro Bahn.
+Aus $m$ und $k$ folgt $\omega_0=\sqrt{k/m}=\sqrt{20}\,\mathrm{s}^{-1}$.
 C2 ist die deckelgetriebene Kavit\"at. Die Definition verlangt
 ein Raster mit $257\times257$ Gitterpl\"atzen, 350\,000 Takte,
 $\Rey=1000$, Deckelgeschwindigkeit $0{,}1$ in Gittereinheiten
@@ -323,7 +323,19 @@ Varianten der Implementierung und der Lehrstudien. CEA-Zeitmessungen
 und der lokale Timer sind getrennt zu lesen. Der lokale Timer
 umfasst die Schritte und gegebenenfalls den Executor-Lebenszyklus,
 w\"ahrend Initialisierung, Endextraktion und CLI-Ausgabe au\ss{}erhalb
-liegen. Ein gemeinsamer C2-Feld- und Zeitnachweis zum Originalaufbau ist damit nicht belegt. F\"ur C3 sind die gedruckt verlangten Profile bei $15$ und $30\unit{s}$ von den Profilen bei $5$ und $8\unit{s}$ der korrigierten Variante zu trennen. Einstellungen und Ausgabezeiten belegen keine Punktparit\"at. Der Dortmunder DFG-Zylinder ist ein externes Transferbeispiel, keine CP2-Referenz.
+liegen. Ein gemeinsamer C2-Feld- und Zeitnachweis zum Originalaufbau ist damit nicht belegt.
+
+F\"ur C3 ruft \texttt{CP2 3} die Funktion \path{cp2_task3_compare} auf.
+Sie vergleicht standardm\"a{\ss}ig numerische und analytische Werte bei
+$3L/4$ und $L/2$ zu den Zeiten $0$, $5$, $8$ und $10\unit{s}$ und gibt
+auch den maximalen Absolutfehler aus. Die separate Python-Funktion
+\path{cp2_task3_swinging_rope} liefert Zeitreihen, Ortsprofile bei $5$
+und $8\unit{s}$ sowie eine Raum-Zeit-Fl\"ache bis $10\unit{s}$.
+Sie hat keinen eigenen CLI-Aufruf. Beide verwenden als Vorgabe die
+korrigierte Variante mit $\nu=0{,}06$. Die Druckfassung nennt
+$\nu=0{,}6$ und verlangt Profile bei $15$ und $30\unit{s}$.
+Keiner der beiden Aufrufe misst den Speedup. Die Wahl der Ausgabezeiten
+belegt keine Punktparit\"at. Der Dortmunder DFG-Zylinder ist ein externes Transferbeispiel, keine CP2-Referenz.
 
 \subsection{B.15 \textperiodcentered\ C02 \textperiodcentered\ Flexible Montageanlage}
 \label{bm:C02}\label{sec:appB_A15}
@@ -331,7 +343,7 @@ liegen. Ein gemeinsamer C2-Feld- und Zeitnachweis zum Originalaufbau ist damit n
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Werkst\"ucke auf Paletten durchlaufen acht ringf\"ormig gekoppelte Stationen \"uber endliche F\"orderer ($v = 18\unit{m/min}$, Palettenl\"ange $0{,}36\unit{m}$, Umsetzerzeit $2{,}0\unit{s}$, Warmlauf $120\unit{min}$, Ende $600\unit{min}$).
   \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Bei Palettensweeps von $10$ bis $36$ f\"uhren gleichzeitige Freigaben bei $13, 14, 25$ Paletten zu 11 dokumentierten Abweichungen zwischen \texttt{CSIM}- und \texttt{SimEvents}-Konventionen.
-  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+  \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{main}, \texttt{study}. Der folgende Befehl startet \texttt{main} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C02 main \
   --kwargs-json '{"num_pallets":10}'
@@ -362,7 +374,7 @@ python3 -m argesim_benchmarks.cli run C02 main \
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Schiffe laufen ost- und westw\"arts auf eine gemeinsame Schleuse zu; wie steuern \texttt{eastmax}- und \texttt{westmax}-Politiken Fahrtrichtungswechsel und Leerfahrten?
   \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-DES (\texttt{c08\_\allowbreak canal\_\allowbreak and\_\allowbreak lock.py}) mit f\"unf deterministischen Ankunftspl\"anen plus stochastischem Betrieb; Gleichzeitigkeiten verlangen strikte Tie-Break-Ordnung.
-  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+  \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{replication}, \texttt{C}. Der folgende Befehl startet \texttt{replication} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C08 replication \
   --kwargs-json '{"eastmax":3,"westmax":3}'
@@ -425,7 +437,7 @@ Bleiben alle beim zweiten Stab blockiert und steht keine Freigabe mehr aus, soll
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} F\"unf Stationen mit begrenzten Puffern, Transportstrecken und Nacharbeitsschleifen fertigen sechs Operationen; wie verteilen sich Durchlaufzeit und Auslastung?
   \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-Anlage (\texttt{c20\_\allowbreak complex\_\allowbreak production.py}), 360~L\"aufe \"uber drei Auftragsb\"ucher mit 36~Replay-Gegenproben. Werkst\"ucke in Nacharbeit bleiben im Systembestand und d\"urfen nicht doppelt gez\"ahlt werden.
-  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+  \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{replication}, \texttt{experiment}. Der folgende Befehl startet \texttt{replication} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C20 replication \
   --kwargs-json '{"order_scenario":"OSc1","plant_scenario":"PSc1"}'

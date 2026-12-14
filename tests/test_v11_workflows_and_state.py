@@ -1092,7 +1092,10 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
 
     def test_w09_routes_inline_tex_parents_to_their_w05_figure_ids(self) -> None:
         cases = {
+            "book/canonical/band1/ch03_mathematische_grundlagen.tex": {"fig_I_3_zwei_toene"},
             "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex": {"fig_I_7_cn_steigungen"},
+            "book/canonical/band3/ch29_sciml_grundlagen_c18.tex": {"fig_III_07_c18_memory_v12"},
+            "book/canonical/band3/method_selection_map_v12.tex": {"fig_III_12_decision_map_v12"},
             "book/canonical/band1/ch10_pde_mol_auswahl.tex": {"fig_I_10_feldoperationen"},
             "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex": {
                 "fig_III_5_dfg_sonden", "fig_III_5_dfg_druckzellen", "fig_III_5_dfg_spiegel",

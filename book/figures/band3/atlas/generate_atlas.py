@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+from html import unescape
 import json
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -128,7 +129,8 @@ def svg(card, boxes, arrows, box_width, box_height, height):
             f'font-size="{text_size}" '
             f'font-family="sans-serif" text-anchor="middle" fill="#192a38">{escape(label)}</text>',
         ])
-    return "\n".join([*items, "</svg>", ""])
+    document = "\n".join([*items, "</svg>", ""])
+    return document.encode("ascii", "xmlcharrefreplace").decode("ascii")
 
 
 def tex(card, boxes, arrows, box_width, box_height, height):
@@ -144,7 +146,9 @@ def tex(card, boxes, arrows, box_width, box_height, height):
             size = abs(ex - x) + abs(ey - y)
             command = "vector" if i == len(points) - 1 else "line"
             body.append(rf'\put({x},{height - y}){{\{command}({direction[0]},{direction[1]}){{{size}}}}}')
+    accents = str.maketrans({"\u00e4": r'\"a', "\u00f6": r'\"o', "\u00fc": r'\"u', "\u00df": r"{\ss}"})
     for x, y, label in boxes:
+        label = label.translate(accents)
         body.append(
             rf'\put({x},{height - y - box_height})'
             rf'{{\framebox({box_width},{box_height}){{{label}}}}}'
@@ -157,7 +161,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare regenerated source bytes")
     args = parser.parse_args()
     with (ATLAS / "cards.csv").open(newline="", encoding="ascii") as handle:
-        cards = list(csv.DictReader(handle))
+        # Numeric character references keep the CSV ASCII, like the JSON escapes.
+        cards = [{key: unescape(value) for key, value in row.items()} for row in csv.DictReader(handle)]
     paths_file = ATLAS / "signal_paths.json"
     explicit = json.loads(paths_file.read_text(encoding="ascii"))
     source_locators = explicit.pop("source_locators")
