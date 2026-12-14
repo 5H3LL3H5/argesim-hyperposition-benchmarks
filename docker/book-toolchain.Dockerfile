@@ -25,3 +25,9 @@ RUN apt-get -qq update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /work
+
+# Read the pinned source commit and lab inputs from Git during publication.
+RUN apt-get -qq update \
+    && apt-get install -y --no-install-recommends git \
+    && git --version \
+    && rm -rf /var/lib/apt/lists/*
