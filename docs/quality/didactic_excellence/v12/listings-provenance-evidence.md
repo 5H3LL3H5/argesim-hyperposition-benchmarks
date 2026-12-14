@@ -98,7 +98,7 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 63 | III.5:197-206 | Field blend | Endpoint and invariant oracles for the fields and weights | - |
 | 64 | III.5:212-249 | Teaching D2Q9 | Whole-field accuracy and production-corner equivalence | Reused source facet F4 and local teaching-corner regression |
 | 65 | III.6:79-100 | Parallel diagnosis protocol | Reproduced timings, nondiagnostic outcomes and attribution of bottlenecks | Reused source facet F5 |
-| 66 | III.6:206-248 | CPU pool measurement | Accuracy and timing oracle on pinned worker and hardware settings | - |
+| 66 | III.6:206-247 | CPU pool measurement | Accuracy and timing oracle on pinned worker and hardware settings | - |
 | 67 | III.7:291-301 | Identification protocol | Identifiability and split acceptance through a full run | - |
 | 68 | III.7:306-326 | C18 identifiability example | Pinned split and independent parameter, rollout and cost oracle | - |
 | 69 | III.8:1066-1109 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
@@ -149,7 +149,7 @@ of these corrections remains open.
   indexed 64 outer entries and 65 environment spans at `626456e6f2127167b7db0e244ca22726bf40cd48`.
   It remains historical. Current 82-row coverage comes from the current inventory.
   The six facets below use the exact listing hashes documented in the
-  [completion overview](v12-completion-overview.md#anchor-evidence-at-a6b91e26).
+  [completion overview](v12-completion-overview.md#anchor-evidence-since-a6b91e26).
   The referenced implementation files were compared byte-for-byte at the stated
   documentation pin `a6b91e26fbdded4f39964c61c7ee38ae006963fd` and at the draft base.
 - Regenerating only the extracted W04 specification, prerequisites and manifest

@@ -127,7 +127,7 @@ In PDES trennt \abbref{fig:III_06c_cmb_timewarp_parallel_v11} schlie{\ss}lich di
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=1.0\linewidth]{../../figures/band3/fig_III_06c_cmb_timewarp_parallel_v11.pdf}
-  \caption{PDES-Synchronisation im Vergleich (\bspref{bsp:III_6_rollback}). \textbf{A:}~Konservatives Chandy-Misra-Bryant-(CMB-)Protokoll mit Lookahead~$L$ und Null-Nachrichten bis zum sicheren Kanal-Horizont (lokal $640$~Null-Nachrichten, $S = 0{,}841$; C19R $S_8 = 0{,}098$). \textbf{B:}~Optimistisches Time-Warp-Protokoll mit GVT-Grenze, spekulativem LVT-Vorlauf, Straggler-$t_s < \mathrm{LVT}$-Rollback und Anti-Nachrichten (C19R: $726\text{k}/792\text{k}\text{ verworfene Ereignisse}, 2\,284\text{ Rollbacks}$, $q_{\text{eff}} = 8{,}33\,\%$, $S_8 = 0{,}052$).}
+  \caption{PDES-Synchronisation im Vergleich (\bspref{bsp:III_6_rollback}). \textbf{A:}~Konservatives Chandy-Misra-Bryant-(CMB-)Protokoll mit Lookahead~$L$ und Null-Nachrichten bis zum sicheren Kanal-Horizont (lokal $640$~Null-Nachrichten, $S = 0{,}841$; C19R $S_8 = 0{,}098$). \textbf{B:}~Optimistisches Time-Warp-Protokoll mit GVT-Grenze, spekulativem LVT-Vorlauf, Straggler-$t_s < \mathrm{LVT}$-Rollback und Anti-Nachrichten (C19R: $726\,381/791\,673\text{ verworfene Ereignisse}, 2\,284\text{ Rollbacks}$, $q_{\text{eff}} \approx 8{,}25\,\%$, $S_8 = 0{,}052$).}
   \label{fig:III_06c_cmb_timewarp_parallel_v11}
 \end{figure}
 
@@ -198,16 +198,15 @@ Nur wenn verworfene und best\"atigte Ereignisse gleich teuer sind, entspricht di
 \section{Implementierung in Python}
 \label{sec:III_6_python}
 
-Das folgende Python-Hilfsmodul setzt exakt die Skalierungs- und Karp-Flatt-Auswertung sowie den Vergleich zwischen \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} bei auf~1 gesetztem \texttt{OMP\_NUM\_THREADS} (ohne separates BLAS- oder CPU-Pinning) um. Bei $p=1$ ist die Karp-Flatt-Zahl wegen $0/0$ undefiniert. Das Listing gibt f\"ur diese Komponente den Platzhalter $0$ zur\"uck.\nopagebreak
+Das Python-Hilfsmodul berechnet die Skalierungskennzahlen und die Karp-Flatt-Zahl. Es vergleicht \texttt{ThreadPoolExecutor} und \texttt{ProcessPoolExecutor} anhand eines reinen Python-Kerns ohne BLAS- oder OpenMP-Threads und ohne CPU-Pinning. Bei $p=1$ ist die Karp-Flatt-Zahl wegen $0/0$ undefiniert. Das Listing gibt f\"ur diese Komponente den Platzhalter $0$ zur\"uck.\nopagebreak
 Das folgende Listing startet jeden Pool einmal und schlie{\ss}t seine Startkosten ein. Es demonstriert die Aufrufwege. F\"ur einen belastbaren Durchsatzvergleich sind aufgew\"armte Wiederholungen und getrennte Angaben f\"ur Poolstart und Nutzarbeit n\"otig.
 
 \needspace{8\baselineskip}
 \begingroup\tcbset{before skip=4pt,after skip=4pt,top=3pt,bottom=3pt}%
 \begin{argesimlisting}[language=Python,basicstyle=\ttfamily\scriptsize,lineskip=-0.6pt]{Skalierungs-, Karp-Flatt- und Thread-vs-Process-Auswertung (Python).}
-import os
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 
 def karp_flatt_metrics(t1: float, tp: float, p: int) -> Tuple[float, float, float, float]:

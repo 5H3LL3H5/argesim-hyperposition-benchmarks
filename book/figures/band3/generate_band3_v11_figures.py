@@ -2436,6 +2436,9 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
     dc.add_rect(448, 504, 146, 32, fill="#F5E6F0", stroke="#882255", lw=1.6, dashed=True, rx=6.0, z=3)
     dc.add_text(521, 520, "storniert", size=16.0, bold=True, color="#882255")
 
+    # C19R, 8 LPs, optimistic: diagnose_pdes.csv (weighted, repeats 1-5).
+    discarded, processed = 726_381, 791_673
+    q_eff_percent = 100 * (processed - discarded) / processed
     dc.add_box(
         640,
         388,
@@ -2446,8 +2449,8 @@ def build_cmb_timewarp_parallel() -> DiagramCanvas:
             "State-Restore + Anti-Msg(-)",
             "bei Straggler t_s < LVT.",
             "Lokal: 12 Rollbacks, S=0,732.",
-            "C19R: 726.381 / 791.673 verw.",
-            "2.284 Rollb., q_eff = 8,33 %",
+            f"C19R: {discarded:,} / {processed:,} verw.".replace(",", "."),
+            f"2.284 Rollb., q_eff = {format_de_number(q_eff_percent, 3)} %",
             "Speedup S8 = 0,052!",
         ),
         role="orange",
