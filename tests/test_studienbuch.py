@@ -20,6 +20,10 @@ CHAPTERS = run_path(str(CORE_EXP / "kapitelproben.py"))
 
 
 class TextbookTests(unittest.TestCase):
+    def test_legacy_solver_copies_and_calendar_test_match_before_publication(self):
+        self.assertTrue(book.LABORQUELLEN_ZIP.is_file())
+        book.verify_legacy_lab()
+
     def test_published_textbook_and_lab_match_their_inputs(self):
         book.check(book.DOCS, expected_edition="v12.0")
 

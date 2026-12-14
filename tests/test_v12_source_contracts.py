@@ -119,6 +119,65 @@ def test_listing_crosswalk_uses_exact_inventory_spans():
         assert hashlib.sha256(block).hexdigest() == row["candidate_sha256"]
 
 
+def test_d2q9_neighbors_and_measured_layout_ratio():
+    performance = next((CANONICAL / "band2").glob("ch22_*.tex")).read_text()
+    studies = next((CANONICAL / "band3").glob("ch28_*.tex")).read_text()
+    # Each internal crossing adds two diagonal neighbors. Each pair sends both ways.
+    for rows, cols, expected in ((1, 8, 10766), (2, 4, 6140)):
+        cuts = rows + cols - 2
+        crossings = (rows - 1) * (cols - 1)
+        pairs = (rows - 1) * cols + (cols - 1) * rows + 2 * crossings
+        assert 2 * cuts * (3 * 257 - 2) - 4 * crossings == expected
+        assert f"${2 * pairs}$ gerichtete Rangbeziehungen" in studies
+    assert r"$7$ Rangpaaren" in performance
+    archive = ROOT / "docs/quality/grand_revision/traceability/data/m3_perf_scaling_study.json"
+    layout = json.loads(archive.read_bytes())["benchmarks"]["lbm_d2q9_aos_vs_soa"]
+    ratio = layout["aos"]["wall_s"] / layout["soa"]["wall_s"]
+    row, = (line for line in studies.splitlines() if "Lokal: LBM C++20" in line)
+    assert f"{ratio:.3f}".replace(".", "{,}") in row
+    assert "L2/L3-resident" not in row
+
+
+def test_dortmund_report_is_identified_before_page_references():
+    for chapter in ("ch27", "ch31"):
+        text = next((CANONICAL / "band3").glob(f"{chapter}_*.tex")).read_text()
+        assert text.index("Dortmund-Solverbausteine") < text.index("SB, S.~")
+
+
+def test_c10_documented_seed_42_matches_the_pooled_statistics():
+    from argesim_benchmarks.models.c10_dining_philosophers import c10_task_a
+
+    report = (ROOT / "argesim_benchmarks/models/c10_validation.md").read_text()
+    result = c10_task_a()
+    row, = (line for line in report.splitlines() if "Our Model Output" in line)
+    assert "`seed=42`" in row
+    assert f"| {result.overall_avg_waiting_time:.6f} time units |" in row
+    assert f"| {result.overall_chopstick_utilisation:.6%} |" in row
+    assert f"deadlock time {result.termination_time}." in report
+
+
+def test_des_examples_distinguish_reference_errors_and_generated_order_books():
+    chapter = next((CANONICAL / "band3").glob("ch25_*.tex")).read_text()
+    solution = (CANONICAL / "appendices/appE_band3_p1_loesungen.tex").read_text()
+    solution = solution.split(r"\label{sol:III_3_5}", 1)[1].split(r"\end{enumerate}", 1)[0]
+    catalog = (CANONICAL / "appendices/appB_argesim_katalog_migration.tex").read_text()
+    runs = json.loads((ROOT / "docs/C02_PALLET_STUDY_20261120.json").read_bytes())["runs"]
+    by_load = {r["num_pallets"]: r for r in runs}
+    assert all(not by_load[n]["deadlock"] for n in (13, 14, 25, 49))
+    assert by_load[50]["deadlock"]
+    for field, target in (("throughput", 1439), ("average_throughput_time", 396)):
+        deviation = 100 * (by_load[25][field] / target - 1)
+        assert f"{deviation:+.2f}".replace(".", "{,}") in solution
+    archive = json.loads((ROOT / "docs/C20_EXPERIMENT_20261120.json").read_bytes())
+    books = {r["order_book_sha256"] for r in archive["runs"]}
+    assert len(books) == 9 and len(archive["runs"]) == 360
+    assert r"$3\cdot3\cdot4\cdot10=360$" in catalog
+    assert r"$360$~Archivl\"aufe, $36$~Transportpr\"ufungen" in chapter
+    assert sum(r["flow_audit"] is not None for r in archive["runs"]) == 36
+    assert "11~Abw." not in chapter
+    assert r"Nacharbeits-Bilanz in \texttt{HyperTime}" not in chapter
+
+
 def test_generated_figures_and_inline_replacements_are_disjoint():
     directory = ROOT / "book/figures"
     registry = json.loads((QUALITY / "figure_audit/figure_registry_v11.json").read_bytes())
@@ -151,7 +210,9 @@ def test_generated_figures_and_inline_replacements_are_disjoint():
     assert {"fig_I_3_zwei_toene", "fig_III_07_c18_memory_v12", "fig_III_12_decision_map_v12"} <= inline
     retired = {"fig_III_07_sciml_c18_ident", "fig_III_12_method_selection_map"}
     assert retired.isdisjoint(drawings)
-    assert all(not (directory / "band3" / f"{key}.svg").exists() for key in retired)
+    for key in retired:
+        for suffix in (".svg", ".pdf"):
+            assert not (directory / "band3" / f"{key}{suffix}").exists()
     script = "book/figures/band3/generate_band3_figures.py"
     tree = ast.parse((ROOT / script).read_bytes())
     generators, = (node.value for node in tree.body if isinstance(node, ast.Assign)

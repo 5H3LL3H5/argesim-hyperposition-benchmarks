@@ -342,7 +342,7 @@ belegt keine Punktparit\"at. Der Dortmunder DFG-Zylinder ist ein externes Transf
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Werkst\"ucke auf Paletten durchlaufen acht ringf\"ormig gekoppelte Stationen \"uber endliche F\"orderer ($v = 18\unit{m/min}$, Palettenl\"ange $0{,}36\unit{m}$, Umsetzerzeit $2{,}0\unit{s}$, Warmlauf $120\unit{min}$, Ende $600\unit{min}$).
-  \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Bei Palettensweeps von $10$ bis $36$ f\"uhren gleichzeitige Freigaben bei $13, 14, 25$ Paletten zu 11 dokumentierten Abweichungen zwischen \texttt{CSIM}- und \texttt{SimEvents}-Konventionen.
+  \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Im Vergleich mit zw\"olf SimEvents-F\"allen \"uberschreitet die Standardvariante bei $13$, $14$ und $25$ Paletten die $6\,\%$-Toleranz f\"ur mindestens eine Gr\"o{\ss}e. Alle zw\"olf L\"aufe bleiben produktiv. Die elf Lastf\"alle der CSIM-Tabelle verwenden im lokalen Vergleich eine andere Zeitkonvention.
   \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{main}, \texttt{study}. Der folgende Befehl startet \texttt{main} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C02 main \
@@ -436,7 +436,7 @@ Bleiben alle beim zweiten Stab blockiert und steht keine Freigabe mehr aus, soll
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} F\"unf Stationen mit begrenzten Puffern, Transportstrecken und Nacharbeitsschleifen fertigen sechs Operationen; wie verteilen sich Durchlaufzeit und Auslastung?
-  \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-Anlage (\texttt{c20\_\allowbreak complex\_\allowbreak production.py}), 360~L\"aufe \"uber drei Auftragsb\"ucher mit 36~Replay-Gegenproben. Werkst\"ucke in Nacharbeit bleiben im Systembestand und d\"urfen nicht doppelt gez\"ahlt werden.
+  \item \textbf{Modell und H\"artefall:} Im physischen Modell ordnet \texttt{C20Flow} gleichzeitige Ereignisse nach Einf\"ugefolge. Das Archiv vom 20.~November 2026 umfasst drei erzeugte Auftragsb\"ucher je Auftragsszenario. Bei drei Auftrags- und vier Anlagenszenarien mit je zehn Wiederholungen ergibt das $3\cdot3\cdot4\cdot10=360$ L\"aufe und $36$ interne Transportpr\"ufungen.
   \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{replication}, \texttt{experiment}. Der folgende Befehl startet \texttt{replication} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C20 replication \

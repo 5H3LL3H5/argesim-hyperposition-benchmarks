@@ -129,6 +129,20 @@ class QSSCalendarReviewRegressions(unittest.TestCase):
         self.assertGreater(result.stats.rejected_steps, 0)
         self.assertEqual(result.stats.rhs_evaluations, calls)
 
+    def test_calendar_queue_width_when_macro_times_coincide(self) -> None:
+        from nsa_devs.calendars import CalendarQueue
+        from nsa_devs.hypertime import HyperTime
+
+        queue = CalendarQueue(initial_buckets=4, initial_width=0.5)
+        self.assertEqual(queue._estimate_width([8.0]), 0.5)
+        self.assertEqual(queue._estimate_width([8.0, 8.0, 8.25]), 0.25)
+        times = [HyperTime.at(8, micro) for micro in range(9)]
+        for time in reversed(times):
+            queue.push(time, "tie", lambda: None)
+        # Nine live entries force a resize with no positive macro gap.
+        self.assertEqual(queue._width, 1.0)
+        self.assertEqual([queue.pop().time for _ in times], times)
+
     def test_all_calendars_preserve_huge_exact_time_order(self) -> None:
         from nsa_devs.calendars import sorted_calendar_classes
         from nsa_devs.hypertime import HyperTime
@@ -364,6 +378,53 @@ class OperatorReviewRegressions(unittest.TestCase):
         self.assertEqual(diagnostics["blend_alpha"], [0.0, 0.0])
         self.assertEqual(diagnostics["hybrid_evaluated_count"], 0)
         self.assertEqual(diagnostics["fallback_evaluated_count"], 2)
+
+    def test_modal_physical_parameters_are_checked_again_on_forward(self) -> None:
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import ModalPhysicsOperator
+
+        x = torch.ones(1, 2, 5, 5)
+        with torch.no_grad():
+            operator = ModalPhysicsOperator(init_diffusivities=(0.0, 0.0), init_rate=0.0)
+            self.assertTrue(torch.isfinite(operator(x)).all())
+            for value in (-0.01, float("nan"), float("inf")):
+                for key in ("horizon", "init_diffusivities", "init_rate"):
+                    with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                        arg = (0.0, value) if key == "init_diffusivities" else value
+                        ModalPhysicsOperator(**{key: arg})
+                for name in ("diffusivities", "coupling_rate"):
+                    parameter = getattr(operator, name)
+                    parameter.fill_(value)
+                    with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                        operator(x)
+                    parameter.zero_()
+
+    def test_small_grid_spectral_overlap_uses_second_write(self) -> None:
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import SpectralConv2d, TuckerSpectralConv2d
+
+        # A constant input has only a DC component. The two slices scale it by
+        # 2 and 5 respectively when they include row zero.
+        cases = ((1, 1, 5), (2, 1, 2), (2, 2, 5), (3, 3, 2), (4, 4, 2))
+        with torch.random.fork_rng(devices=[]), torch.no_grad():
+            for kind in (SpectralConv2d, TuckerSpectralConv2d):
+                for height, modes, expected in cases:
+                    with self.subTest(layer=kind.__name__, height=height, modes=modes):
+                        layer = kind(1, 1, modes, 1)
+                        for parameter in layer.parameters():
+                            parameter.zero_()
+                        if kind is SpectralConv2d:
+                            layer.weights1[..., 0] = 2
+                            layer.weights2[..., 0] = 5
+                        else:
+                            for factor in (layer.u_in, layer.u_out, layer.u_m1, layer.u_m2):
+                                factor[:, 0] = 1
+                            layer.core1[0, 0, 0, 0, 0] = 2
+                            layer.core2[0, 0, 0, 0, 0] = 5
+                        x = torch.ones(1, 1, height, 3)
+                        torch.testing.assert_close(layer(x), expected * x)
 
     def test_modal_grid_and_unique_mode_contract(self) -> None:
         import torch
