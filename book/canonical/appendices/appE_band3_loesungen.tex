@@ -40,11 +40,11 @@ Mit $\det(\mat{\Phi}\transpose\mat{\Phi}) = 1{,}69\cdot 6 - 2{,}9^2 = 10{,}14 - 
   \qquad
   b_0 = \frac{1{,}69\cdot 5{,}90 - 2{,}9\cdot 3{,}12}{1{,}73} = \frac{0{,}923}{1{,}73} \approx 0{,}533526.
 \]
-Der freie geschlossene Rollout ab $\hat{y}_0 = 0$ liefert:
+Der freie Rollout startet bei $\hat{y}_0=0$. Wir rechnen mit den exakten Koeffizienten und runden erst die angezeigten Werte.
 \begin{align*}
-  \hat{y}_1 &= 0{,}930636\cdot 0 + 0{,}533526\cdot 1 = 0{,}533526, \\
-  \hat{y}_2 &= 0{,}930636\cdot 0{,}533526 + 0{,}533526\cdot 1 = 1{,}030044, \\
-  \hat{y}_3 &= 0{,}930636\cdot 1{,}030044 + 0{,}533526\cdot 2 = 2{,}025648.
+  \hat{y}_1 &= b_0 \approx 0{,}533526, \\
+  \hat{y}_2 &= a_1\hat{y}_1 + b_0 \approx 1{,}030044, \\
+  \hat{y}_3 &= a_1\hat{y}_2 + 2b_0 \approx 2{,}025648.
 \end{align*}
 
 \subsection*{L\"osung zu \aufgref{ex:III_7_2} (Rollout-Fehlerakkumulation)}
@@ -218,7 +218,7 @@ Analog zu \bspref{bsp:III_11_qp_hand} folgt aus $\dot{x}_c = \ddot{x}_c = \dot{\
   \qquad
   u_{\mathrm{ss}} = -f_d = +60{,}0\,\unit{N}.
 \]
-Die resultierende Lastposition betr\"agt $x_{\mathrm{Last,ss}} = 5{,}0\,\unit{m} + 4{,}0\,\unit{m}\cdot\sin(-0{,}076453) \approx 4{,}694487\,\unit{m}$.
+Die resultierende Lastposition betr\"agt $x_{\mathrm{Last,ss}} = 5{,}0\,\unit{m} + 4{,}0\,\unit{m}\cdot\sin(\swayalpha_{\mathrm{ss}}) \approx 4{,}694487\,\unit{m}$.
 
 \subsection*{L\"osung zu \aufgref{ex:III_11_2} (2-Schritt-MPC mit neuer Anfangsauslenkung)}
 \label{sol:III_11_2}

@@ -1221,3 +1221,141 @@ def test_m3_weak_scaling_drop_uses_the_two_process_baseline():
     row = next(s for s in section.splitlines() if s.startswith("CP2 Weak") and "$4$" in s)
     assert "SMT" in row and "Halbierung" not in row
     assert r"relativ um rund $44{,}84\,\%$" in section
+
+
+def _solution_part(filename, key):
+    text = (CANONICAL / "appendices" / filename).read_text(encoding="ascii")
+    return text.split(r"\label{sol:" + key + "}", 1)[1].split(r"\label{sol:", 1)[0]
+
+
+def test_conditioning_example_uses_the_unrounded_input_perturbation():
+    text = next((CANONICAL / "band1").glob("ch03_*.tex")).read_text(encoding="ascii")
+    gain = Fraction("0.2") / (Fraction("0.002") / Fraction("2.01"))
+    assert gain == 201
+    assert r"0{,}2/(0{,}002/2{,}01)=201" in text
+
+
+def test_zeno_time_rounds_after_the_geometric_sum():
+    text = next((CANONICAL / "band1").glob("ch09_*.tex")).read_text(encoding="ascii")
+    example = text.split(r"\label{bsp:I_9_filippov_zeno}", 1)[1].split(r"\end{rechenbeispiel}", 1)[0]
+    factor = Fraction(185, 15)
+    assert round(math.sqrt(4 / 9.81) * factor, 9) == 7.875460567
+    assert round(0.638550857 * factor, 9) == 7.875460570
+    assert r"\sqrt{4/9{,}81}\cdot\frac{1{,}85}{0{,}15}" in example
+    assert r"\approx 7{,}875460567" in example
+
+
+def test_pi_retry_uses_the_controller_values_before_rounding():
+    part = _solution_part("appE_band2_p1_loesungen.tex", "II_2_2")
+    retry = 0.18 * 3.2 ** (-1 / 5)
+    factor = 0.9 * 0.25 ** (-0.7 / 5) * 0.5 ** (0.4 / 5)
+    assert round(retry * factor, 6) == 0.147466
+    assert round(round(retry, 6) * round(factor, 6), 6) == 0.147465
+    assert r"0{,}18\unit{s} \cdot 3{,}2^{-1/5}" in part
+    assert r"\hstep_{\mathrm{neu}}\cdot\mathrm{factor} \approx 0{,}147466" in part
+
+
+def test_ball_crossing_distinguishes_the_exact_root_from_brent_tolerance():
+    from argesim_benchmarks.solvers.roots import brentq
+
+    part = _solution_part("appE_band2_p1_loesungen.tex", "II_5_1")
+    root = brentq(lambda t: t - t * t, 0.5, 1.25)
+    assert abs(root - 1) <= 1e-12
+    assert r"analytisch $t_*=1\unit{s}$" in part
+    assert r"Standardtoleranz $10^{-12}\unit{s}$" in part
+    assert r"\texttt{brentq} den Treffer exakt" not in part
+
+
+def test_cmb_example_conditions_the_reply_on_the_message_trace():
+    part = _solution_part("appE_band2_loesungen.tex", "II_10_1")
+    first = (min(0, 3) + 2, min(0, 7) + 4)
+    assert first == (2, 4)
+    bound = first[1] + 2
+    assert min(bound, 7) + 4 == 10
+    assert min(bound, 3 + 2) + 4 == 9
+    assert "ohne weitere Nutzmeldungen" in part and "angegebenen Reihenfolge" in part
+    assert r"\min(6, 7) + 4 = 10" in part
+
+
+def test_time_warp_example_uses_the_full_cut_key_and_delivery_state():
+    part = _solution_part("appE_band2_loesungen.tex", "II_10_2")
+    assert r'sp\"aterem Ereignisschl\"ussel' in part
+    assert r"Straggler verarbeitet hat, gilt $\LVT_1=60$" in part
+    assert r"pending\_anti" in part and "schon verarbeitet" in part
+    assert r'bis vor dieses Ereignis zur\"uckrollen' in part
+    assert r"95\} = 50" in part
+
+
+def test_amdahl_zero_share_and_aggregate_slowdown():
+    text = next((CANONICAL / "band2").glob("ch22_*.tex")).read_text(encoding="ascii")
+    for p in (1, 2, 4, 8):
+        for share in (Fraction(0), Fraction(1, 10), Fraction(1)):
+            for extra in (0, Fraction(1, 10), 1):
+                speed = 1 / (share + (1 - share) / p + extra)
+                assert speed <= p
+                if share:
+                    assert speed <= 1 / share
+    assert r"T_{\mathrm{ovh}}(p)\ge 0" in text and r"\le p$ auch bei $f_s=0$" in text
+    assert r'$f_s>0$ gilt zus\"atzlich $S_{\mathrm{Amdahl}}(p)\le 1/f_s$' in text
+    assert "Jeder eingesetzte Worker" not in text
+    exercise = text.split(r"\label{ex:II_12_2}", 1)[1].split(r"\end{aufgabe}", 1)[0]
+    assert "allein aus den Zeiten entscheiden" in exercise and "serielle Schwelle" not in exercise
+
+
+def test_c05_step_count_uses_stability_radii_inside_the_ceiling():
+    chapter = next((CANONICAL / "band3").glob("ch24_*.tex")).read_text(encoding="ascii")
+    part = _solution_part("appE_band3_p1_loesungen.tex", "III_2_1")
+    t = Fraction("3.5")
+    scaled = t * 2_700_000
+    assert [math.ceil(scaled / x) for x in (2, Fraction("3.306568"))] == [4_725_000, 2_857_949]
+    rounded = (Fraction("7.4074e-7"), Fraction("1.224655e-6"))
+    assert [math.ceil(t / h) for h in rounded] == [4_725_005, 2_857_948]
+    assert r"10^6) \approx 1{,}22465" in chapter
+    assert r"\lceil T\abs{\lambda_1}/2 \rceil = 4\,725\,000" in part
+    assert r"\lceil T\abs{\lambda_1}/x_5 \rceil = 2\,857\,949" in part
+
+
+def test_arx_rollout_keeps_the_fitted_coefficients():
+    part = _solution_part("appE_band3_loesungen.tex", "III_7_1")
+    a, b = Fraction(161, 173), Fraction(923, 1730)
+    state = 0
+    values = []
+    for u in (1, 1, 2):
+        state = a * state + b * u
+        values.append(f"{float(state):.6f}".replace(".", "{,}"))
+    assert all(r"\approx " + value in part for value in values)
+    assert r"a_1\hat{y}_1 + b_0" in part and r"a_1\hat{y}_2 + 2b_0" in part
+
+
+def test_crane_position_uses_the_unrounded_equilibrium_angle():
+    part = _solution_part("appE_band3_loesungen.tex", "III_11_1")
+    angle = -60 / (80 * 9.81)
+    assert round(5 + 4 * math.sin(angle), 6) == 4.694487
+    assert round(5 + 4 * math.sin(round(angle, 6)), 6) == 4.694486
+    assert r"\sin(\swayalpha_{\mathrm{ss}}) \approx 4{,}694487" in part
+
+
+def test_time_warp_cancellation_preserves_the_clock_at_delivery():
+    part = _solution_part("appE_band2_loesungen.tex", "II_10_2")
+    clocks = []
+    for order in (("anti", 77), (77, "anti")):
+        clock = 75
+        queued = {77, 80}
+        for event in order:
+            if event == "anti":
+                queued.remove(80)
+                clocks.append(clock)
+            else:
+                assert event == min(queued)
+                queued.remove(event)
+                clock = event
+        assert not queued
+    assert clocks == [75, 77]
+    assert r'Die lokale Uhr beh\"alt dabei ihren aktuellen Wert' in part
+    assert r"Ohne Zwischenschritt auf LP~2 bleibt $\LVT_2=75$" in part
+    assert r'bei $77$, bleibt die Uhr beim L\"oschen auf $77$' in part
+    assert r'vor dem letzten verarbeiteten Schl\"ussel' in part
+    assert "bereits die Ankunft von $m_b$ einen Rollback" in part
+    assert "Unmittelbar nach Verarbeitung des Stragglers" in part
+    assert "noch vor weiteren Schritten auf LP~0 und LP~2" in part
+    assert min(50, 60, 75, 77, 80, 95) == 50

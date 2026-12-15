@@ -264,7 +264,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_1}}
 \label{sol:II_10_1}
-Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookahead_{01} = 2$, $\lookahead_{10} = 4$.
+Wir betrachten eine Spur ohne weitere Nutzmeldungen. Beide LPs senden das erste Paar von Nullnachrichten auf Basis der Anfangswerte. Danach antworten sie in der angegebenen Reihenfolge. Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookahead_{01} = 2$, $\lookahead_{10} = 4$.
 \begin{enumerate}[label=\alph*)]
   \item \emph{Initiale LBTS-Werte:} $\LBTS_0 = C_{10} = 0$, $\LBTS_1 = C_{01} = 0$. Weder $3 < 0$ noch $7 < 0$ ist erf\"ullt; beide LPs bleiben somit blockiert.
   \item \emph{Runde 1 (Nullnachrichten):}
@@ -281,13 +281,13 @@ Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookah
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_2}}
 \label{sol:II_10_2}
 \begin{enumerate}[label=\alph*)]
-  \item Beim Eintreffen des Stragglers $\tau = 60 < \LVT_1 = 90$ rollt LP~1 alle verarbeiteten Ereignisse mit Zeitstempel $> 60$ zur\"uck --- also insbesondere die beiden Ereignisse bei $t = 65$ und $t = 85$ --- und stellt den Zustand auf den j\"ungsten Checkpoint mit $t_{\mathrm{cp}} \le 60$ wieder her ($\LVT_1 \gets 60$). Unter \emph{Aggressive Cancellation} sendet LP~1 sofort f\"ur jede im Intervall $(60, 90]$ versandte Nachricht aus der Output-Queue eine Anti-Nachricht: $\overline{m}_a$ (an LP~2, Zeit $80$) und $\overline{m}_b$ (an LP~0, Zeit $95$).
-  \item \emph{Reaktion:}
+  \item LP~1 setzt beim Eintreffen des Stragglers $\tau=60<\LVT_1=90$ alle Ereignisse mit sp\"aterem Ereignisschl\"ussel zur\"uck, darunter die bei $65$ und $85$. Bei gleicher Zeit entscheidet der restliche Schl\"ussel. LP~1 stellt den Zustand vor dem Konflikt wieder her. Sobald LP~1 den Straggler verarbeitet hat, gilt $\LVT_1=60$. Bei \emph{Aggressive Cancellation} versendet LP~1 schon beim Rollback die Anti-Nachrichten zu den zur\"uckgenommenen Ausgaben, hier $\overline{m}_a$ an LP~2 mit Zielzeit $80$ und $\overline{m}_b$ an LP~0 mit Zielzeit $95$.
+  \item Trifft die Anti-Nachricht auf das noch unverarbeitete Original oder umgekehrt, heben sich beide auf. Die lokale Uhr beh\"alt dabei ihren aktuellen Wert. Hat der Empf\"anger das Original schon verarbeitet, muss er bis vor dieses Ereignis zur\"uckrollen.
   \begin{itemize}
-    \item LP~2 findet $m_a$ noch unverarbeitet in \texttt{unprocessed}: Beide vernichten sich direkt (\emph{Annihilation in Queue}), \textbf{kein Rollback auf LP~2} ($\LVT_2 = 75$ bleibt).
-    \item LP~0 hatte $\LVT_0 = 50$, $m_b$ ist noch im Transit mit Zeit $95$: Sobald $\overline{m}_b$ und $m_b$ sich treffen (oder $m_b$ vor $\overline{m}_b$ in der Queue von LP~0 landet, da $95 > 50$), l\"oschen sie sich gegenseitig aus, \textbf{ohne Rollback auf LP~0}.
+    \item Findet $\overline{m}_a$ die Nachricht $m_a$ noch in \texttt{unprocessed}, l\"oscht LP~2 sie. Ohne Zwischenschritt auf LP~2 bleibt $\LVT_2=75$. Verarbeitet LP~2 dazwischen nur ein Ereignis bei $77$, bleibt die Uhr beim L\"oschen auf $77$.
+    \item Trifft $\overline{m}_b$ zuerst bei LP~0 ein, wartet sie in \texttt{pending\_anti} auf $m_b$. Trifft $m_b$ zuerst ein und liegt sein Schl\"ussel vor dem letzten verarbeiteten Schl\"ussel, l\"ost bereits die Ankunft von $m_b$ einen Rollback aus. Bei konfliktfreier Ankunft vor $\overline{m}_b$ gelangt $m_b$ direkt in die Eingangsqueue.
   \end{itemize}
-  \emph{GVT-Bestimmung:} $\GVT$ ist das Minimum aller aktuellen LVTs und aller noch im Transit bzw.\ unverarbeitet mit geringerer Zeit schwebenden Nachrichten (Anti-Nachricht $\overline{m}_a$ bei $80$, Transit $m_b/\overline{m}_b$ bei $95$, Straggler bei $60$ bereits an LP~1):
+  \emph{GVT-Bestimmung:} Unmittelbar nach Verarbeitung des Stragglers, noch vor weiteren Schritten auf LP~0 und LP~2, bilden wir das Minimum der lokalen Uhren und der Zeitstempel aller ausstehenden Nachrichten. F\"ur $m_a$ und $\overline{m}_a$ gilt $80$, f\"ur $m_b$ und $\overline{m}_b$ gilt $95$:
   \[
     \GVT = \min\{\LVT_0 = 50,\; \LVT_1 = 60,\; \LVT_2 = 75,\; 80,\; 95\} = 50\,\unit{s}.
   \]

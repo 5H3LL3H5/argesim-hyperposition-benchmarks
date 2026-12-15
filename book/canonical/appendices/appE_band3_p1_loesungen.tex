@@ -100,12 +100,12 @@ Gegeben sind $\lambda_1 = -2{,}7 \cdot 10^6\,\text{s}^{-1}$ und $T = 3{,}5\,\tex
   \[
     h_{\max}^{\text{Euler}} = \frac{2}{2{,}7 \cdot 10^6\,\text{s}^{-1}} \approx 7{,}4074 \cdot 10^{-7}\,\text{s} = 0{,}74074\,\mu\text{s}.
   \]
-  Mindestschrittzahl: $N_{\text{Euler}} = \lceil 3{,}5 / (7{,}4074 \cdot 10^{-7}) \rceil = 4\,725\,000$ Schritte.
+  Mit der ungerundeten Stabilit\"atsgrenze ergibt sich $N_{\text{Euler}} = \lceil T\abs{\lambda_1}/2 \rceil = 4\,725\,000$ als Mindestschrittzahl.
   \item \textbf{DOP54}: Mit Stabilit\"atsgrenze $x_5 = 3{,}306568$ gilt
   \[
     h_{\max}^{\text{DOP54}} = \frac{3{,}306568}{2{,}7 \cdot 10^6\,\text{s}^{-1}} \approx 1{,}224655 \cdot 10^{-6}\,\text{s} = 1{,}224655\,\mu\text{s},
   \]
-  woraus mindestens $N_{\text{DOP54}} = \lceil 3{,}5 / (1{,}224655 \cdot 10^{-6}) \rceil = 2\,857\,949$ Schritte folgen.
+  woraus mindestens $N_{\text{DOP54}} = \lceil T\abs{\lambda_1}/x_5 \rceil = 2\,857\,949$ Schritte folgen.
 Das ist eine rechnerische Untergrenze f\"ur die angenommene konstante Stabilit\"atsschranke. Die tats\"achliche Zahl an Schritten m\"usste ein abgeschlossener Lauf mit genau diesen Parametern liefern.
 \end{enumerate}
 

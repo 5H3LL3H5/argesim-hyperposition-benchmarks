@@ -108,10 +108,10 @@ Ist $\Speedup(p) < 1$ bei Strong Scaling (bzw.\ $T(p, pN_0) > p\,T(1, N_0)$ bei 
 \subsection{Amdahls Gesetz, Gustafsons Gesetz und der experimentell bestimmte serielle Anteil}
 \begin{satzbox}[Amdahl (1967), Gustafson (1988) und Karp-Flatt-Metrik (1990)]
 \label{satz:II_12_karp_flatt}
-Bezeichnet $f_s \in [0, 1]$ den streng seriellen Programmanteil bei fester Gesamtproblemgr\"o{\ss}e, $T_{\mathrm{ovh}}(p)$ den Synchronisations-/Kommunikations-Overhead und $\alpha \in [0, 1]$ den gemessenen seriellen Zeitanteil in der skalierten parallelen Ausf\"uhrung (begrifflich getrennt von der Amdahlschen Festgr\"o{\ss}en-Fraktion $f_s$), gelten nach Amdahl~\cite{amdahl1967law} und Gustafson~\cite{gustafson1988reevaluating}:
+Bei fester Gesamtarbeit sei $f_s\in[0,1]$ der streng serielle Zeitanteil und $T_{\mathrm{ovh}}(p)\ge 0$ der Zeitaufwand f\"ur Synchronisation und Kommunikation. Der Nenner in Amdahls Formel ist mindestens $1/p$ und mindestens $f_s$. Daher gilt $S_{\mathrm{Amdahl}}(p)\le p$ auch bei $f_s=0$. F\"ur $f_s>0$ gilt zus\"atzlich $S_{\mathrm{Amdahl}}(p)\le 1/f_s$. Bei Gustafson bezeichnet $\alpha\in[0,1]$ den gemessenen seriellen Zeitanteil des skalierten Parallellaufs. Die beiden Modelle ergeben nach Amdahl~\cite{amdahl1967law} und Gustafson~\cite{gustafson1988reevaluating}
 \begin{align}
   \text{Amdahl (Strong):}\qquad
-  S_{\mathrm{Amdahl}}(p) &= \frac{1}{f_s + \frac{1 - f_s}{p} + \frac{T_{\mathrm{ovh}}(p)}{T(1)}} \le \frac{1}{f_s},
+  S_{\mathrm{Amdahl}}(p) &= \frac{1}{f_s + \frac{1 - f_s}{p} + \frac{T_{\mathrm{ovh}}(p)}{T(1)}} \le p,
   \label{eq:II_12_amdahl} \\
   \text{Gustafson (Weak):}\qquad
   S_{\mathrm{Gustafson}}(p) &= p - \alpha(p - 1) = (1 - \alpha)p + \alpha.
@@ -141,7 +141,7 @@ Setzt man $S(p) = p \cdot E(p)$, wird der Z\"ahler zu $(1/(pE) - 1/p) = (1/E - 1
 \begin{itemize}
   \item Ein nahezu konstanter Wert ist mit einem festen seriellen Programmanteil vereinbar. Auch Kommunikationskosten mit passender Skalierung k\"onnen dieselbe Kurve erzeugen.
   \item Steigt $\karpflatt(p)$, beschreibt ein einziger konstanter Amdahl-Anteil die Zeiten nicht. Erst Messungen etwa von Wartezeit an Barrieren, Speicherbandbreite oder Kernbelegung k\"onnen die Ursachen unterscheiden.
-  \item Gilt im Strong-Scaling $\karpflatt(p) > 1$ (\"aquivalent zu $\Speedup(p) < 1$; im Weak-Scaling bezieht sich die Definition auf den skalierten Speedup $p E_{\mathrm{weak}}(p)$), liegt ein negativer Speedup (Verlangsamung) vor: Jeder eingesetzte Worker richtet netto Schaden an.
+  \item F\"ur $p>1$ bedeutet $\karpflatt(p)>1$ beim Strong Scaling, dass $\Speedup(p)<1$ ist. Der gesamte Parallellauf dauert bei gleicher Arbeit l\"anger als der serielle Lauf. Beim Weak Scaling entspricht $f_e^{\mathrm{weak}}(p)>1$ einem skalierten Speedup $p E_{\mathrm{weak}}(p)<1$.
 \end{itemize}
 
 \subsection{Python-GIL, Prozesse, Threads und physische Kerne vs.\ SMT}
@@ -522,7 +522,7 @@ Ein D2Q9-Gitter habe die Gr\"o{\ss}e $N_x = 128$, $N_y = 64$.
 Ein Prozess-Parallel-Benchmark auf einem 4-Kern-Rechner liefere die gemessenen Laufzeiten: $T(1) = 1{,}20\,\mathrm{s}$, $T(2) = 0{,}66\,\mathrm{s}$, $T(4) = 0{,}55\,\mathrm{s}$ und bei $p = 8$ (SMT) $T(8) = 1{,}32\,\mathrm{s}$.
 \begin{enumerate}
   \item[(a)] Berechnen Sie $S(p)$, $E(p)$ und $\karpflatt(p)$ f\"ur $p \in \{2, 4, 8\}$.
-  \item[(b)] Bestimmen Sie anhand des Verlaufs von $\karpflatt(p)$, ob ein konstanter Amdahl-Anteil oder wachsender Overhead vorliegt, und sch\"atzen Sie die serielle Schwelle ab, bei der ein reiner Lock- oder Bandbreiteneffekt dominiert.
+  \item[(b)] Kann ein konstanter serieller Anteil im idealen Amdahl-Modell den Verlauf von $\karpflatt(p)$ erkl\"aren? Bei welcher der gemessenen Workerzahlen dauert der Lauf l\"anger als mit einem Worker? L\"asst sich allein aus den Zeiten entscheiden, ob Sperren oder die Speicherbandbreite die Leistung begrenzen?
 \end{enumerate}
 \loesungsverweis[II]{sol:II_12_2}
 \end{aufgabe}
