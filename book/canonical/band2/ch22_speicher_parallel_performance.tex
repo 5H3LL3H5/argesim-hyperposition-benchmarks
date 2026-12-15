@@ -284,32 +284,32 @@ Gegeben seien die archivierten M3-Strong-Scaling-Laufzeiten des \emph{CP2-Monte-
 sowie im Thread-Modus ($p=1 \to 2$): $T_{\mathrm{thr}}(1) = 0{,}029778\,\mathrm{s}$, $T_{\mathrm{thr}}(2) = 0{,}054967\,\mathrm{s}$. Berechne jeweils Speedup $S(p)$, Effizienz $E(p)$ und Karp-Flatt-Fraktion $\karpflatt(p)$ und diagnostiziere den Regimewechsel.
 
 \par\nopagebreak\needspace{5\baselineskip}
-\textbf{L\"osung:}\keepnestedlist
+\textbf{L\"osung:} Aus $S(p)=T(1)/T(p)$ folgt $\karpflatt(p)=[pT(p)-T(1)]/[(p-1)T(1)]$. Wir setzen die angegebenen Zeiten ohne Zwischenrundung ein.\keepnestedlist
 \begin{enumerate}
   \item \emph{Prozess-Modus f\"ur $p = 2$ (beide physische Kerne):}
   \[
     S(2) = \frac{0{,}029743}{0{,}025043} \approx 1{,}1877, \qquad
-    E(2) = \frac{1{,}1877}{2} \approx 0{,}5938\;(59{,}4\,\%),
+    E(2) = \frac{S(2)}{2} \approx 0{,}5938\;(59{,}4\,\%),
   \]
   \[
-    \karpflatt(2) = \frac{\frac{1}{1{,}1877} - \frac{1}{2}}{1 - \frac{1}{2}}
-                  = \frac{0{,}8420 - 0{,}5}{0{,}5} \approx 0{,}6840.
+    \karpflatt(2) = \frac{2\cdot 0{,}025043 - 0{,}029743}{0{,}029743}
+                  \approx 0{,}6840.
   \]
   Trotz $S(2)>1$ ist $\karpflatt(2)=0{,}684$ gro{\ss}. Der effektive Anteil b\"undelt serielle Arbeit und Overhead; er misst weder Prozessstart noch IPC getrennt. Das im Quellstand sichtbare Zeitfenster umfasst die Batch-Map nach dem Warm-up.
   \item \emph{Prozess-Modus f\"ur $p = 4$ (SMT-Vollbelegung aller vier logischen CPUs auf zwei physischen Kernen):}
   \[
     S(4) = \frac{0{,}029743}{0{,}023861} \approx 1{,}2465, \qquad
-    E(4) = \frac{1{,}2465}{4} \approx 0{,}3116\;(31{,}2\,\%),
+    E(4) = \frac{S(4)}{4} \approx 0{,}3116\;(31{,}2\,\%),
   \]
   \[
-    \karpflatt(4) = \frac{\frac{1}{1{,}2465} - \frac{1}{4}}{1 - \frac{1}{4}}
-                  = \frac{0{,}8022 - 0{,}25}{0{,}75} \approx 0{,}7363.
+    \karpflatt(4) = \frac{4\cdot 0{,}023861 - 0{,}029743}{3\cdot 0{,}029743}
+                  \approx 0{,}7363.
   \]
   Der Sprung von $p=2$ auf $p=4$ Prozesse unter SMT halbiert die Effizienz fast ($59{,}4\,\% \to 31{,}2\,\%$), w\"ahrend $\karpflatt$ (aus den ungerundeten Zeitwerten $0{,}7364$) ansteigt.
   \item \emph{Kontrast mit Python-Threads ($p = 2$):}
   \[
     S_{\mathrm{thr}}(2) = \frac{0{,}029778}{0{,}054967} \approx 0{,}5417 < 1, \qquad
-    \karpflatt(2) = \frac{\frac{1}{0{,}5417} - 0{,}5}{0{,}5} \approx 2{,}6918 > 1.
+    \karpflatt(2) = \frac{2\cdot 0{,}054967 - 0{,}029778}{0{,}029778} \approx 2{,}6918 > 1.
   \]
   $E_{\mathrm{thr}}(2)=S_{\mathrm{thr}}(2)/2\approx0{,}2709$. $\karpflatt>1$ zeigt Verlangsamung, aber keinen diagnostizierten GIL-Anteil. Daf\"ur fehlen passende Kontrollmessungen.
 \end{enumerate}

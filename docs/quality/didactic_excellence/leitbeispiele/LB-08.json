@@ -91,7 +91,7 @@
   ],
   "verification_criteria": [
     "Half-way bounce-back total mass conservation |m(t_end) - m(0)| <= 1e-12 vs equilibrium-wall ~1.9% mass loss at 257^2",
-    "Second-order spatial convergence against Ghia (1982) u(0.5, y) RMS: 0.04440 (65^2) -> 0.01986 (129^2) -> 0.00961 (257^2)",
+    "Ghia (1982) u(0.5, y) RMS errors decrease from 0.04440 (65^2) to 0.01986 (129^2) to 0.00961 (257^2), with observed orders 1.161 and 1.047. The v(x, 0.5) RMS error rises on the last refinement.",
     "Grouped-QSS4 vs DOP853 temporal agreement of 0.000391% on 65025-node vorticity MOL",
     "442/442 interior field checks pass (L2 <= 1%, L_inf <= 0.01*U0, 4-tick jump 3.31e-10*U0) across Re in {975, 1000, 1025}",
     "Deterministic serial vs parallel population equality (cp2_task2_compare_execution)"
@@ -157,7 +157,7 @@
     "07_numerical_method": "D2Q9 collision-streaming, DOP853, Grouped-QSS1..4, 19 component QSS/LIQSS, POD-Galerkin, and Residual-FNO (ch17, ch21, ch27, ch30).",
     "08_solver_algorithm": "AoS vs SoA D2Q9 loop, OpenMP/MPI domain partitioning, and coarse-fine Hermite-Hankel blending alg:III_5_d2q9_hermite (ch21, ch22, ch27).",
     "09_software_implementation": "cp2_parallel_and_distributed.py, cavity_d2q9.cpp, gruppen_qss34.cpp (ch21, ch22, ch27).",
-    "10_numerical_verification": "Ghia (1982) quadratic grid convergence, zero mass error under bounce-back, 0.000391% QSS4-vs-DOP853 check, 442/442 blend check (ch27).",
+    "10_numerical_verification": "Observed u RMS orders of 1.161 and 1.047 against Ghia (1982), nonmonotone v RMS error, mass conservation under half-way bounce-back, 0.000391% QSS4-vs-DOP853 check, 442/442 blend check (ch27).",
     "11_experiments": "65^2/129^2/257^2 LBM runs, 19-solver QSS 240s campaign, Re={975,1000,1025} Hankel blending, and HPC scaling (ch27, ch28).",
     "12_comparison": "Model gap (15.77% D2Q9 vs Vorticity) vs time-integration gap (0.000391%); Rank-24 ROM (18.26% truncation) vs Hermite-Hankel (<1% interior) (ch27).",
     "13_interpretation": "Distinguishing model discrepancy (Ma=0.173, corners), boundary mass loss, and historical mLIQSS O(N^3) bug fix from true solver accuracy (ch27).",

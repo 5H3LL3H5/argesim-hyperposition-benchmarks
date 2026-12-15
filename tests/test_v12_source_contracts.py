@@ -2205,3 +2205,224 @@ def test_c21_catalog_points_to_the_diode_equation_in_volume_one():
     catalog, = (CANONICAL / "appendices").glob("appB_*.tex")
     entry = catalog.read_text(encoding="ascii").split(r"\label{sec:appB_A13}", 1)[1].split(r"\section", 1)[0]
     assert r"\volref[Gl.~(8.4)]{I}{eq:I_8_c21_diode_dae}" in entry
+
+
+def test_bs32_rejection_uses_the_unrounded_pair_difference():
+    chapter, = (CANONICAL / "band1").glob("ch06_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    trial = text.split(r"\label{bsp:I_6_bs32_hand}")[1].split("Schrittversuch 2")[0]
+    h = Fraction(2, 5)
+    k1 = -2
+    k2 = -2 * (1 + h * k1 / 2)
+    k3 = -2 * (1 + 3 * h * k2 / 4)
+    third = 1 + h * (2 * k1 + 3 * k2 + 4 * k3) / 9
+    k4 = -2 * third
+    second = 1 + h * (7 * k1 + 6 * k2 + 8 * k3 + 3 * k4) / 24
+    delta = third - second
+    error = abs(delta) / Fraction(1, 500)
+    assert (third, second) == (Fraction(163, 375), Fraction(811, 1875))
+    assert (delta, error) == (Fraction(4, 1875), Fraction(16, 15))
+    assert r"= 163/375 \approx 0{,}43466667" in trial
+    assert r"k_4 &= -2\,y^{[3]} = -326/375 \approx -0{,}86933333" in trial
+    assert r"- \frac{1}{8}\cdot\frac{326}{375}\right) = 811/1875 \approx 0{,}43253333" in trial
+    assert r"y^{[3]} - y^{[2]} = 4/1875 \approx 0{,}00213333" in trial
+    assert r"\frac{4/1875}{1/500} = \frac{16}{15} \approx 1{,}066667 > 1" in trial
+    assert round(float(h) * 0.9 * float(error) ** (-1 / 3), 6) == 0.352338
+    assert r"(16/15)^{-1/3}" in trial
+    assert r"\approx 0{,}4\cdot 0{,}880845\,\unit{s} \approx 0{,}352338" in trial
+
+
+def _tex_decimal(number, digits):
+    return f"{float(number):.{digits}f}".replace(".", "{,}")
+
+
+def test_brent_hand_trace_rounds_the_scaled_residual_only_for_display():
+    from argesim_benchmarks.solvers.roots import brentq
+
+    calls = []
+
+    def residual(t):
+        value = math.cos(t) - 0.35
+        calls.append((t, value))
+        return value
+
+    brentq(residual, 0.2, 1.5)
+    (a, fa), (b, fb) = calls[:2]
+    assert (a, b) == (0.2, 1.5) and fa > -fb > 0
+    assert round(fb / fa, 6) == round(round(fb, 6) / round(fa, 6), 6) == -0.443227
+    chapter, = (CANONICAL / "band2").glob("ch15_*.tex")
+    trace = chapter.read_text(encoding="ascii").split(r"\label{bsp:II_5_brent_ulp}")[1].split("Teil 2")[0]
+    assert "Wir runden nur die Anzeige und rechnen mit voller Genauigkeit weiter." in trace
+    assert r"g(0{,}2) \approx +" + _tex_decimal(fa, 6) in trace
+    assert r"g(1{,}5) \approx " + _tex_decimal(fb, 6) in trace
+    assert r"v = g(b)/g(a) \approx -0{,}443227" in trace
+    assert r"\frac{-0{,}443227}{-0{,}443227 - 1{,}0}" in trace
+    assert "-0{,}443228" not in trace
+    assert len(calls) >= 5
+    for i, (t, value) in enumerate(calls[2:5], start=1):
+        step = trace.split(f"$s_{i}" if i > 1 else r"s_1 \approx", 1)[1].split("g(s_", 1)[0]
+        assert _tex_decimal(t, 6) in step
+        if i == 1:
+            assert r"g(s_1) \approx +" + _tex_decimal(value, 6) in trace
+        else:
+            exp = -3 if i == 2 else -5
+            mantissa = _tex_decimal(value * 10 ** -exp, 4)
+            sign = "+" if value > 0 else ""
+            assert rf"g(s_{i}) = {sign}{mantissa}\cdot 10^{{{exp}}}" in trace
+
+
+def test_cp2_karp_flatt_uses_given_times_before_rounding():
+    path = ROOT / "docs/quality/grand_revision/traceability/data/m3_perf_scaling_study.json"
+    data = json.loads(path.read_text(encoding="utf-8"))["benchmarks"]
+    runs = data["cp1_cp2_worker_scaling"]["cp2_strong_scaling"]
+    chapter, = (CANONICAL / "band2").glob("ch22_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    example = text.split(r"\label{bsp:II_12_karp_flatt}")[1].split(r"\end{rechenbeispiel}")[0]
+    parts = example.split(r"\item ")
+    assert len(parts) == 4
+    assert r"\karpflatt(p)=[pT(p)-T(1)]/[(p-1)T(1)]" in parts[0]
+    assert "die angegebenen Zeiten ohne Zwischenrundung" in parts[0]
+    for part, (mode, workers) in zip(parts[1:], [("process", 2), ("process", 4), ("thread", 2)]):
+        row, = (r for r in runs[mode]["points"] if r["workers"] == workers)
+        serial, parallel = (round(1e6 * row[key]) for key in ("serial_seconds", "parallel_seconds"))
+        speed = Fraction(serial, parallel)
+        fraction = (workers / speed - 1) / (workers - 1)
+        one, many = (f"0{{,}}{us:06d}" for us in (serial, parallel))
+        denom = one if workers == 2 else rf"3\cdot {one}"
+        tag = "proc" if mode == "process" else "thr"
+        assert rf"T_{{\mathrm{{{tag}}}}}(1) = {one}\," in parts[0]
+        assert rf"T_{{\mathrm{{{tag}}}}}({workers}) = {many}\," in parts[0]
+        suffix = "" if mode == "process" else r"_{\mathrm{thr}}"
+        symbol = f"S{suffix}({workers})"
+        assert rf"{symbol} = \frac{{{one}}}{{{many}}} \approx " + _tex_decimal(speed, 4) in part
+        efficiency = _tex_decimal(speed / workers, 4)
+        if mode == "process":
+            assert rf"E({workers}) = \frac{{{symbol}}}{{{workers}}} \approx {efficiency}" in part
+        else:
+            assert rf"E{suffix}(2)={symbol}/2\approx{efficiency}" in part
+        formula = rf"\karpflatt({workers}) = \frac{{{workers}\cdot {many} - {one}}}{{{denom}}}"
+        value = _tex_decimal(fraction, 4)
+        assert formula + r" \approx " + value in " ".join(part.split())
+        if workers == 4:
+            assert value == "0{,}7363" and round(row["karp_flatt_fe"], 4) == 0.7364
+            assert "ungerundeten Zeitwerten $0{,}7364$" in part
+
+
+def test_ghia_observed_orders_do_not_identify_the_boundary_error_source():
+    chapter, = (CANONICAL / "band3").glob("ch27_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    section = text.split(r"\label{subsec:III_5_ghia}")[1].lstrip().split("\n\n")[0]
+    assert r"1{,}05$--$1{,}16" in section
+    assert r'Deckelecken-Singularit\"at und die Wandbehandlung kommen als Ursachen infrage.' in section
+    assert r'Die drei RMS-Werte trennen ihre Beitr\"age nicht.' in section
+    assert "wegen der Deckelecken" not in section
+
+
+def test_cp2_ghia_error_decreases_monotonically_only_for_u_on_the_three_grids():
+    archive = ROOT / "labs/cp2_genauigkeit/results/kavitaet_stationaer.json"
+    grids = json.loads(archive.read_text(encoding="ascii"))["grids"]
+    assert [g["n"] for g in grids] == [65, 129, 257]
+    assert all(g["t_convective"] == 136.71875 for g in grids)
+    u = [g["u_rms"] for g in grids]
+    v = [g["v_rms"] for g in grids]
+    assert u[0] > u[1] > u[2] and v[0] > v[1] < v[2]
+    assert [round(math.log2(a / b), 2) for a, b in zip(u, u[1:])] == [1.16, 1.05]
+    assert round(100 * (v[2] / v[1] - 1), 2) == 1.07
+
+    chapter, = (CANONICAL / "band3").glob("ch27_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    summary = text.split(r"\label{subsec:III_5_ghia}")[1].lstrip().split("\n\n")[0]
+    assert r"im Mittellinienschnitt $u(0{,}5, y)$ monoton sinkt" in summary
+    for g, eu in zip(grids, u):
+        assert rf"${_tex_decimal(eu, 5)}$ (${g['n']}^2$" in summary
+    assert r"v_{\text{rms}} = " + _tex_decimal(v[-1], 5) in summary
+    experiment = text.split(r"\label{sec:III_5_experimente}")[1].lstrip().split("\n\n")[0]
+    assert r"$u(0{,}5, y)$ auf allen drei Gittern dargestellt, $v(x, 0{,}5)$ nur auf dem $257^2$-Gitter" in experiment
+    assert r"Nur bei $u$ sinkt der RMS-Fehler gegen Ghia" in experiment
+    assert r"monoton (beobachtete Ordnung $1{,}05$--$1{,}16$)" in experiment
+    assert r'Bei $v$ nimmt der Fehler zun\"achst ab und steigt von $129^2$ auf $257^2$' in experiment
+    assert r"um $1{,}07\,\%$ (ungerundete Archivwerte)" in experiment
+    assert r"$t^\ast = 136{,}71875$ noch $1{,}35 \cdot 10^{-6}$" in experiment
+    table = text.split(r"\label{tab:III_5_ghia}")[1].split(r"\end{table}")[0]
+    assert r"$u_{\text{rms}}$ vs.~Ghia & $v_{\text{rms}}$ vs.~Ghia & $m/m_0$ & Rel.~Endfenster" in table
+    for g, eu, ev in zip(grids, u, v):
+        n = g["n"]
+        assert g["steps"] / (10 * (n - 1)) == g["t_convective"]
+        assert g["approach_to_last"][-1] == [g["steps"], 0.0]
+        assert g["approach_to_last"][-2][1] == g["relative_last_window"]
+        ticks = f"{g['steps']:,}".replace(",", r"\,")
+        window = _tex_decimal(g["relative_last_window"] * 1e6, 2)
+        row = (
+            rf"${n} \times {n}$ & ${_tex_decimal(eu, 5)}$ & ${_tex_decimal(ev, 5)}$ & "
+            rf"${_tex_decimal(g['mass_ratio'], 5)}$ & ${window} \cdot 10^{{-6}}$ (${ticks}$ Ticks)"
+        )
+        assert row in table
+
+
+def test_lb08_ghia_orders_match_the_profiles_and_exercise():
+    spec = json.loads((QUALITY / "leitbeispiele/LB-08.json").read_text(encoding="ascii"))
+    archive = ROOT / "labs/cp2_genauigkeit/results/kavitaet_stationaer.json"
+    grids = json.loads(archive.read_text(encoding="ascii"))["grids"]
+    assert spec["system_diagram"]["primary_figure"] == "fig_III_05_cp2_cavity_study"
+    assert [g["n"] for g in grids] == [65, 129, 257]
+    u = [g["u_rms"] for g in grids]
+    v = [g["v_rms"] for g in grids]
+    assert v[0] > v[1] < v[2]
+    orders = [f"{math.log2(x / y):.3f}" for x, y in zip(u, u[1:])]
+    assert orders == ["1.161", "1.047"]
+    progression = spec["learning_progression_14_stages"]["10_numerical_verification"]
+    pair = " and ".join(orders)
+    sequence = " to ".join(f"{g['u_rms']:.5f} ({g['n']}^2)" for g in grids)
+    criterion, = (s for s in spec["verification_criteria"] if "Ghia" in s)
+    assert criterion == (
+        f"Ghia (1982) u(0.5, y) RMS errors decrease from {sequence}, with observed orders {pair}. "
+        "The v(x, 0.5) RMS error rises on the last refinement."
+    )
+    assert progression.startswith(f"Observed u RMS orders of {pair} against Ghia (1982), nonmonotone v RMS error,")
+    solution = (CANONICAL / "appendices/appE_band3_p1_loesungen.tex").read_text(encoding="ascii")
+    exercise = solution.split(r"\label{sol:III_5_2}")[1].split(r"\end{align*}")[0]
+    for e in u:
+        assert _tex_decimal(e, 5) in exercise
+    for i, (x, y) in enumerate(zip(u, u[1:])):
+        rounded = math.log2(round(x, 5) / round(y, 5))
+        assert f"{rounded:.3f}" == orders[i]
+        assert rf"p_{{{i+1}{i+2}}}" in exercise and r"\approx " + _tex_decimal(rounded, 3) in exercise
+
+
+def test_cp2_ghia_figure_describes_the_exported_panels():
+    figures = ROOT / "book/figures"
+    name = "fig_III_05_cp2_cavity_study"
+    audit = json.loads((QUALITY / "figure_audit/figure_registry_v11.json").read_text())
+    record, = (r for r in audit["figures"] if r["figure_id"] == name)
+    svg = ElementTree.parse(figures / "band3" / (name + ".svg"))
+    labels = {"".join(t.itertext()) for t in svg.findall(".//{*}text")}
+    assert {"Ghia u (Re=1000)", "Ghia v (Re=1000)", "Rel. Differenz zum Endfeld [1]"} <= labels
+    assert {t for t in labels if t.startswith("D2Q9 ")} == {
+        "D2Q9 65\xb2: u(0,5; y)", "D2Q9 129\xb2: u(0,5; y)",
+        "D2Q9 257\xb2: u(0,5; y)", "D2Q9 257\xb2: v(x; 0,5)",
+    }
+    assert {f"Gitter {n}\xd7{n}" for n in (65, 129, 257)} <= labels
+    chapter, = (CANONICAL / "band3").glob("ch27_*.tex")
+    caption, = (line for line in chapter.read_text(encoding="ascii").splitlines() if name + ".pdf" in line)
+    assert r"\Rey=1000" in caption and "{fig:III_05}" in caption
+    assert record["figure_type"] == "Scientific result plots"
+    assert record["concept"] == (
+        "CP2 D2Q9 centerline velocities against Ghia at Re=1000 and the approach to each grid's final field"
+    )
+    assert record["didactic_purpose"] == (
+        "Compare u on the 65^2, 129^2 and 257^2 grids and v on the 257^2 grid with the Ghia profiles. "
+        "Distinguish spatial errors from the relative difference to each grid's final field over time."
+    )
+
+
+def test_cp2_ghia_print_dimensions_follow_the_exported_pdf():
+    figures = ROOT / "book/figures"
+    name = "fig_III_05_cp2_cavity_study"
+    pdf = (figures / "band3" / (name + ".pdf")).read_bytes()
+    # This single-page Matplotlib export has one explicit zero-origin MediaBox.
+    box, = re.findall(rb"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]", pdf)
+    dimensions = tuple(f"{float(value):.2f}" for value in box)
+    for filename in ("figure_registry.csv", "figure_registry_band3.csv"):
+        content = (figures / filename).read_text(encoding="ascii")
+        row, = (r for r in csv.DictReader(content.splitlines()) if r["figure_id"] == name)
+        assert (row["print_width_pt"], row["print_height_pt"]) == dimensions

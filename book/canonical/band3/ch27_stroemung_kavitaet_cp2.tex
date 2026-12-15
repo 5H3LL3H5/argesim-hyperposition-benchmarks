@@ -72,7 +72,7 @@ mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke: $\vorticity_{\text{Wand}}
 \subsection{Station\"are Konvergenz gegen Ghia (1982) und Modellabstand}
 \label{subsec:III_5_ghia}
 
-Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
+Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) zeigt, dass der RMS-Fehler im Mittellinienschnitt $u(0{,}5, y)$ monoton sinkt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16$). Die Deckelecken-Singularit\"at und die Wandbehandlung kommen als Ursachen infrage. Die drei RMS-Werte trennen ihre Beitr\"age nicht. Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
 
 Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Die protokollierten Zeiten ohne Programmstart sind $42{,}77$ und $89{,}64\,\text{s}$ f\"ur Gruppen-QSS1 und -2 (Wandzeit) sowie $113{,}46$ und $140{,}06\,\text{s}$ f\"ur Gruppen-QSS3 und -4 (Kernzeit). \"Uber sieben Pr\"ufzeitpunkte betr\"agt der gr\"o{\ss}te relative $L_2$-Abstand der inneren Geschwindigkeitsfelder von Gruppen-QSS4 und \texttt{dop853} rund $0{,}000391\,\%$. Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$. M\"ogliche Beitr\"age sind Kompressibilit\"at, Eckbehandlung und Wandlage. Die beiden Vergleichsl\"aufe isolieren diese Beitr\"age nicht.
 Der Feldvergleich ver\"andert zugleich r\"aumlichen Operator, Randlage und Eckbehandlung. Welche Anteile auf Kompressibilit\"at, Wandmodell oder Diskretisierung zur\"uckgehen, l\"asst sich nur mit getrennten Variationen bei sonst gleicher Geometrie bestimmen.
@@ -300,7 +300,7 @@ Unter \texttt{labs/\allowbreak kavitaet\_vollgitter/} stehen die $257^2$-Vollgit
 \section{Numerische Experimente und empirische Validierung}
 \label{sec:III_5_experimente}
 
-Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x, 0{,}5)$ best\"atigen die monotone Gitterkonvergenz (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$) gegen Ghia~\cite{ghia1982cavity} sowie das Abklingen der station\"aren Fensterdifferenz bis $t^\ast = 136{,}71875$ ($1{,}35 \cdot 10^{-6}$). Die quantitativen Kennwerte von Gitterkonvergenz und L\"oserfamilie fassen \tabref{tab:III_5_ghia} und \tabref{tab:III_5_solvers} zusammen.
+In \abbref{fig:III_05} ist $u(0{,}5, y)$ auf allen drei Gittern dargestellt, $v(x, 0{,}5)$ nur auf dem $257^2$-Gitter. Nur bei $u$ sinkt der RMS-Fehler gegen Ghia~\cite{ghia1982cavity} monoton (beobachtete Ordnung $1{,}05$--$1{,}16$). Bei $v$ nimmt der Fehler zun\"achst ab und steigt von $129^2$ auf $257^2$ um $1{,}07\,\%$ (ungerundete Archivwerte). Das rechte Teilbild zeigt die zeitliche Ann\"aherung an das jeweilige Endfeld. Auf dem feinsten Gitter betr\"agt die relative \"Anderung im letzten Zeitfenster bei $t^\ast = 136{,}71875$ noch $1{,}35 \cdot 10^{-6}$. Die quantitativen Kennwerte von Gitterkonvergenz und L\"oserfamilie fassen \tabref{tab:III_5_ghia} und \tabref{tab:III_5_solvers} zusammen.
 
 \begin{table}[hbp]
   \centering
@@ -311,8 +311,8 @@ Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x
     \toprule
     Gitter $N \times N$ & $u_{\text{rms}}$ vs.~Ghia & $v_{\text{rms}}$ vs.~Ghia & $m/m_0$ & Rel.~Endfenster \\
     \midrule
-    $65 \times 65$ & $0{,}04440$ & -- & $0{,}90772$ & Konvergenzbasis \\
-    $129 \times 129$ & $0{,}01986$ & -- & $0{,}95756$ & Halbfehler best\"atigt \\
+    $65 \times 65$ & $0{,}04440$ & $0{,}00614$ & $0{,}90772$ & $1{,}05 \cdot 10^{-6}$ ($87\,500$ Ticks) \\
+    $129 \times 129$ & $0{,}01986$ & $0{,}00242$ & $0{,}95756$ & $1{,}10 \cdot 10^{-6}$ ($175\,000$ Ticks) \\
     $257 \times 257$ & $0{,}00961$ & $0{,}00244$ & $0{,}98099$ & $1{,}35 \cdot 10^{-6}$ ($350\,000$ Ticks) \\
     \bottomrule
   \end{tabularx}}

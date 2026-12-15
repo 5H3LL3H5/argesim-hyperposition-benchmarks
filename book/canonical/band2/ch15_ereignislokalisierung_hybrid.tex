@@ -212,12 +212,12 @@ Zwei im Lehrlabor \texttt{labs/core\_bachelor/experiments/beispiele/saltation.py
 \begin{rechenbeispiel}[Brent--Dekker-Spur und IEEE-754-\texttt{EventBracket} bei $t = 10^8\unit{s}$]
 \label{bsp:II_5_brent_ulp}
 \textbf{Teil 1 --- Erste drei Iterationen von \texttt{brentq} auf $g(t) = \cos(t) - 0{,}35$ \"uber $[0{,}2;\, 1{,}5]$:}
-Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$.
+Exakte Nullstelle: $t_* = \arccos(0{,}35) \approx 1{,}213225223\unit{s}$. Wir runden nur die Anzeige und rechnen mit voller Genauigkeit weiter.
 \begin{itemize}
-  \item \emph{Initialisierung:} $g(0{,}2) = +0{,}630067$, $g(1{,}5) = -0{,}279263$. Da $\abs{g(1{,}5)} < \abs{g(0{,}2)}$, setzt \texttt{brentq} $a = 0{,}2$, $b = 1{,}5$ (beste N\"aherung) und $c = a = 0{,}2$.
-  \item \emph{Iteration 1 (Sekante, da $c = a$):} $u = 1{,}0$, $v = -0{,}279263/0{,}630067 = -0{,}443228$. Damit folgt nach \glref{eq:II_5_iqi}:
+  \item \emph{Initialisierung:} $g(0{,}2) \approx +0{,}630067$, $g(1{,}5) \approx -0{,}279263$. Da $\abs{g(1{,}5)} < \abs{g(0{,}2)}$, setzt \texttt{brentq} $a = 0{,}2$, $b = 1{,}5$ (beste N\"aherung) und $c = a = 0{,}2$.
+  \item \emph{Iteration 1 (Sekante, da $c = a$):} $u = 1{,}0$, $v = g(b)/g(a) \approx -0{,}443227$. Damit folgt nach \glref{eq:II_5_iqi}:
   \[
-    s_1 = 1{,}5 - (1{,}5 - 0{,}2)\,\frac{-0{,}443228}{-0{,}443228 - 1{,}0} = 1{,}100759, \qquad g(s_1) = +0{,}102920.
+    s_1 \approx 1{,}5 - (1{,}5 - 0{,}2)\,\frac{-0{,}443227}{-0{,}443227 - 1{,}0} \approx 1{,}100759, \qquad g(s_1) \approx +0{,}102920.
   \]
   Der Punkt liegt zwischen $b = 1{,}5$ und $g_{\mathrm{guard}} = 1{,}5 + 0{,}75(0{,}2 - 1{,}5) = 0{,}525$ und verk\"urzt den Schritt deutlich; er wird akzeptiert! Neues Bracket: $a = 1{,}5$, $b = 1{,}100759$, $c = 1{,}5$.
   \item \emph{Iteration 2 (Sekante):} $s_2 = 1{,}208272$ mit $g(s_2) = +4{,}6353\cdot 10^{-3}$ (Abstand zu $t_*$ nur noch $4{,}95\cdot 10^{-3}\unit{s}$). Nun sind alle drei St\"utzstellen $a = 1{,}5$, $b = 1{,}208272$, $c = 1{,}100759$ verschieden!
