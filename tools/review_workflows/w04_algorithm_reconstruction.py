@@ -17,24 +17,76 @@ if str(REPO_ROOT) not in sys.path:
 from tools.review_workflows import common, resource_controller  # noqa: E402
 
 ALGO_BLOCK_RE = re.compile(
-    r"(\\begin\{algorithmus\}(?:\[[^\]]*\])?.*?\\end\{algorithmus\})",
+    r"(\\begin\s*\{algorithmus\}(?:\[[^\]]*\])?.*?\\end\s*\{algorithmus\})",
     re.DOTALL,
 )
 DEF_BLOCK_RE = re.compile(
-    r"(\\begin\{definitionbox\}(?:\[[^\]]*\])?.*?\\end\{definitionbox\})",
+    r"(\\begin\s*\{definitionbox\}(?:\[[^\]]*\])?.*?\\end\s*\{definitionbox\})",
     re.DOTALL,
 )
 SATZ_BLOCK_RE = re.compile(
-    r"(\\begin\{satzbox\}(?:\[[^\]]*\])?.*?\\end\{satzbox\})",
+    r"(\\begin\s*\{satzbox\}(?:\[[^\]]*\])?.*?\\end\s*\{satzbox\})",
     re.DOTALL,
 )
 
 FORBIDDEN_BLIND_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"argesim_benchmarks[/\\.]solvers", re.IGNORECASE),
-    re.compile(r"labs[/\\][^/\s]+[/\\]impl\.(?:py|cpp|hpp|h)", re.IGNORECASE),
+    re.compile(r"labs[/\\](?:[^/\\\s]+[/\\])+impl\.(?:py|cpp|hpp|h)", re.IGNORECASE),
     re.compile(r"from\s+argesim_benchmarks\.solvers\b"),
     re.compile(r"import\s+argesim_benchmarks\.solvers\b"),
 )
+
+
+# A TeX control word here ends before any nonletter, including a digit
+# or underscore. This also applies after normalizing escaped separators.
+_CONTROL_END = r"(?![A-Za-z])"
+
+# Scan the source and a compact spelling of ordinary typeset paths. This
+# is a text check, never macro expansion, file access or TeX execution.
+# A dimension ends at its unit, even when the next character is a
+# letter. Keep that letter for the path check (e.g. \kern0ptbenchmarks).
+_TEX_AMOUNT = r"(?:[+-]\s*)*(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*"
+_TEX_UNIT = r"(?i:(?:true\s*)?(?:pt|pc|bp|in|cm|mm|dd|cc|sp|em|ex))"
+_TEX_LENGTH = _TEX_AMOUNT + _TEX_UNIT
+_TEX_FLEX = _TEX_AMOUNT + r"(?:" + _TEX_UNIT + r"|(?i:fil{1,3}))"
+_TEX_GLUE = (
+    _TEX_LENGTH
+    + r"(?:\s*(?i:plus)\s*" + _TEX_FLEX + r")?"
+    + r"(?:\s*(?i:minus)\s*" + _TEX_FLEX + r")?"
+)
+# Of the layout controls below, only the line break commands take a
+# strength. A literal strength can be grouped, e.g. \linebreak [{0}].
+# Keep brackets printed after other controls as part of the text.
+_TEX_BREAK_OPTION = r"(?:\s*\[[\s{}+-]*\d[\s{}\d]*\])?"
+_PATH_LAYOUT = re.compile(
+    r"\\discretionary\s*\{[^{}]*\}\s*\{[^{}]*\}\s*\{([^{}]*)\}"
+    r"|\\hspace\s*\*?\s*\{[^{}]*\}"
+    r"|\\kern\s*" + _TEX_LENGTH
+    + r"|\\hskip\s*" + _TEX_GLUE
+    + r"|\\penalty\s*[+-]?\s*\d+"
+    r"|\\(?:no)?linebreak" + _CONTROL_END + _TEX_BREAK_OPTION
+    + r"|\\(?:allowbreak|nobreak|break|newline|ttfamily|normalfont|relax)"
+    + _CONTROL_END
+    + r"|\\(?:[a-zA-Z]+\*?\s*(?=\{)|[- ,;:!/\\])"
+)
+
+
+def _forbidden_reference(text: str) -> str | None:
+    for pattern in FORBIDDEN_BLIND_PATTERNS:
+        if pattern.search(text):
+            return pattern.pattern
+
+    # Check with and without comments so neither a literal percent sign
+    # nor a TeX comment that joins two fragments can conceal the path.
+    for view in (text, re.sub(r"%[^\n]*", "", text)):
+        view = re.sub(r"\\_|\\textunderscore" + _CONTROL_END, "_", view)
+        view = re.sub(r"\\(?:slash|textbackslash|backslash)" + _CONTROL_END, "/", view)
+        view = _PATH_LAYOUT.sub(r"\1", view)
+        compact = re.sub(r"[\s{}$~]", "", view)
+        for pattern in FORBIDDEN_BLIND_PATTERNS:
+            if pattern.search(compact):
+                return pattern.pattern
+    return None
 
 
 def _sanitize_text_for_blind_bundle(text: str) -> str:
@@ -42,7 +94,108 @@ def _sanitize_text_for_blind_bundle(text: str) -> str:
     cleaned = text
     for pat in FORBIDDEN_BLIND_PATTERNS:
         cleaned = pat.sub("[REDACTED_IMPLEMENTATION_REF]", cleaned)
+    if _forbidden_reference(cleaned):
+        raise ValueError("Unsafe W04 typeset implementation path")
     return cleaned
+
+
+# Lex the whole chapter before selecting textbook blocks. Every mask
+# preserves offsets. A doubled backslash must not start a TeX command.
+_LITERAL_NAMES = r"(?:argesimlisting|lstlisting|verbatim|Verbatim|minted|comment)\*?"
+_NON_PROSE = re.compile(
+    r"(?P<linebreak>\\\\)|(?P<percent>\\%)|(?P<comment>%[^\n]*)"
+    r"|\\begin(?:\s|%[^\n]*\n)*\{(?P<code>" + _LITERAL_NAMES + r")\}"
+    r".*?(?:(?P<closed>^[ \t]*\\end\{(?P=code)\})|\Z)"
+    r"|\\(?:verb(?:\*|(?!\*))|lstinline(?:\[[^\]\n]*\]|(?!\[)))"
+    r"(?P<delim>[^\sA-Za-z{}])[^\n]*?(?P=delim)"
+    r"|(?P<unsupported>\\(?:verb|lstinline|mintinline)" + _CONTROL_END
+    + r"|\\end\s*\{" + _LITERAL_NAMES + r"\})",
+    re.DOTALL | re.MULTILINE,
+)
+_CLOSING_SUFFIX = re.compile(r"[ \t]*(?:\\endgroup[ \t]*)?(?:%[^\n]*)?(?:\n|\Z)")
+_DISPLAY = re.compile(r"\\begin\s*\{(equation|align)\}.*?\\end\s*\{\1\}", re.DOTALL)
+_EQ_REF = re.compile(r"\\(?:glref|eqref)\s*\{(eq:[\w:.-]+)\}")
+_EQ_LABEL = re.compile(r"\\label\s*\{(eq:[\w:.-]+)\}")
+_FILE_COMMAND = re.compile(
+    r"\\(?:input|include|includegraphics|lstinputlisting|inputminted|verbatiminput|verb|lstinline|mintinline|write|read)"
+    + _CONTROL_END
+)
+_UNSAFE_ENV = re.compile(
+    r"\\(?:begin|end)\s*\{(?!equation\}|align\}|aligned\}|array\}|cases\}|[bBpPvV]?matrix\})"
+)
+
+
+def _math_prose(text: str) -> str:
+    if "\x00" in text or "\x01" in text:
+        raise ValueError("Invalid W04 chapter control character")
+
+    def mask(match: re.Match[str]) -> str:
+        if match["unsupported"] or (match["code"] and (
+            not match["closed"] or not _CLOSING_SUFFIX.match(text, match.end())
+        )):
+            raise ValueError("Ambiguous W04 literal boundary")
+        if match["percent"]:
+            return match[0]
+        if match["linebreak"]:
+            return "\x01\x01"
+        # Do not silently drop a literal from a selected math block.
+        return (" " if match["comment"] else "\x00") * len(match[0])
+
+    return _NON_PROSE.sub(mask, text)
+
+
+def _block_text(block: str) -> str:
+    if "\x00" in block or _FILE_COMMAND.search(block):
+        raise ValueError("Unsafe W04 textbook block")
+    return block.replace("\x01", "\\")
+
+
+def _referenced_equations(
+    chapter: str, algorithms: list[str], prerequisites: list[str]
+) -> list[str]:
+    """Collect direct local math references once, without following TeX includes."""
+    return _active_equations(
+        _math_prose(chapter), [_math_prose(s) for s in algorithms],
+        [_math_prose(s) for s in prerequisites],
+    )
+
+
+def _active_equations(
+    prose: str, algorithms: list[str], prerequisites: list[str]
+) -> list[str]:
+    wanted = set(_EQ_REF.findall("\n".join(algorithms)))
+    wanted.difference_update(_EQ_LABEL.findall("\n".join(algorithms + prerequisites)))
+    if not wanted:
+        return []
+
+    equations = []
+    seen: set[str] = set()
+    for match in _DISPLAY.finditer(prose):
+        block = match[0]
+        labels = [label for label in _EQ_LABEL.findall(block) if label in wanted]
+        if not labels:
+            continue
+        if seen.intersection(labels) or len(labels) != len(set(labels)):
+            raise ValueError(f"Ambiguous W04 equation label in {labels}")
+        equation = _block_text(block)
+        if _UNSAFE_ENV.search(block) or _forbidden_reference(equation):
+            raise ValueError(f"Unsafe W04 textbook equation in {labels}")
+        seen.update(labels)
+        equations.append(equation)
+    return equations
+
+
+def _read_chapter(chapter_path: Path, root: Path) -> tuple[str, str, list[str]]:
+    rel = (
+        chapter_path.relative_to(root).as_posix()
+        if chapter_path.is_relative_to(root)
+        else chapter_path.as_posix()
+    )
+    if _forbidden_reference(rel) or re.search(r"labs/.+/impl\.", rel):
+        raise ValueError(f"Refusing to extract blind bundle from implementation path: {rel}")
+
+    active = _math_prose(chapter_path.read_text(encoding="utf-8"))
+    return rel, active, ALGO_BLOCK_RE.findall(active)
 
 
 def extract_blind_algorithm_bundle(
@@ -53,26 +206,23 @@ def extract_blind_algorithm_bundle(
     root: Path = REPO_ROOT,
 ) -> dict[str, Any]:
     """Extract ONLY textbook algorithm descriptions & prerequisites into output_dir."""
-    rel = (
-        chapter_path.relative_to(root).as_posix()
-        if chapter_path.is_relative_to(root)
-        else chapter_path.as_posix()
+    rel, active, algorithms = _read_chapter(chapter_path, root)
+    return _write_blind_bundle(
+        rel, active, algorithms, output_dir, algo_id or chapter_path.stem
     )
-    if "argesim_benchmarks/solvers" in rel or re.search(r"labs/.+/impl\.", rel):
-        raise ValueError(f"Refusing to extract blind bundle from implementation path: {rel}")
 
-    raw_text = chapter_path.read_text(encoding="utf-8")
-    algo_blocks = [
-        _sanitize_text_for_blind_bundle(blk) for blk in ALGO_BLOCK_RE.findall(raw_text)
-    ]
-    def_blocks = [
-        _sanitize_text_for_blind_bundle(blk) for blk in DEF_BLOCK_RE.findall(raw_text)
-    ]
-    satz_blocks = [
-        _sanitize_text_for_blind_bundle(blk) for blk in SATZ_BLOCK_RE.findall(raw_text)
-    ]
 
-    bundle_id = algo_id or chapter_path.stem
+def _write_blind_bundle(
+    rel: str, active: str, algorithms: list[str], output_dir: Path, bundle_id: str
+) -> dict[str, Any]:
+    if _forbidden_reference(bundle_id):
+        raise ValueError("Unsafe W04 bundle identifier")
+    definitions = DEF_BLOCK_RE.findall(active) + SATZ_BLOCK_RE.findall(active)
+    equations = _active_equations(active, algorithms, definitions)
+    algo_blocks = [_sanitize_text_for_blind_bundle(_block_text(b)) for b in algorithms]
+    prerequisites = [_sanitize_text_for_blind_bundle(_block_text(b)) for b in definitions]
+    prerequisites.extend(equations)
+
     bundle_dir = output_dir / bundle_id
     bundle_dir.mkdir(parents=True, exist_ok=True)
 
@@ -88,7 +238,7 @@ def extract_blind_algorithm_bundle(
         spec_lines.append("NO \\begin{algorithmus} BLOCK FOUND IN CHAPTER.")
 
     prereq_lines = [f"# Mathematical Prerequisites: {bundle_id}", ""]
-    for idx, blk in enumerate(def_blocks + satz_blocks, start=1):
+    for idx, blk in enumerate(prerequisites, start=1):
         prereq_lines.extend([f"## Prerequisite Block {idx}", "```latex", blk, "```", ""])
 
     spec_path = bundle_dir / "algorithm_spec.md"
@@ -106,7 +256,7 @@ def extract_blind_algorithm_bundle(
         "bundle_id": bundle_id,
         "source_chapter": rel,
         "algorithm_blocks_count": len(algo_blocks),
-        "prerequisite_blocks_count": len(def_blocks) + len(satz_blocks),
+        "prerequisite_blocks_count": len(prerequisites),
         "isolation_mode": "textbook_only_blind_bundle",
         "files": ["algorithm_spec.md", "prerequisites.md"],
     }
@@ -134,11 +284,9 @@ def verify_blind_bundle_isolation(bundle_dir: Path) -> list[str]:
             violations.append(f"Forbidden implementation file in bundle: {rel}")
             continue
         content = path.read_text(encoding="utf-8", errors="replace")
-        for pat in FORBIDDEN_BLIND_PATTERNS:
-            if pat.search(content):
-                violations.append(
-                    f"Forbidden solver/impl reference ({pat.pattern}) in {rel}"
-                )
+        forbidden = _forbidden_reference(content)
+        if forbidden:
+            violations.append(f"Forbidden solver/impl reference ({forbidden}) in {rel}")
     return violations
 
 
@@ -218,9 +366,9 @@ def run_w04(
     ]
 
     discovered_algos: list[dict[str, Any]] = []
+    bundles: list[dict[str, Any]] = []
     for ch in selected:
-        raw = (root / ch["source_path"]).read_text(encoding="utf-8")
-        blocks = ALGO_BLOCK_RE.findall(raw)
+        rel, active, blocks = _read_chapter(root / ch["source_path"], root)
         if blocks:
             discovered_algos.append(
                 {
@@ -229,18 +377,10 @@ def run_w04(
                     "algorithm_count": len(blocks),
                 }
             )
-
-    bundles: list[dict[str, Any]] = []
-    if bundle_out_dir is not None and not dry_run:
-        for ch in selected:
-            raw = (root / ch["source_path"]).read_text(encoding="utf-8")
-            if ALGO_BLOCK_RE.search(raw):
+            if bundle_out_dir is not None and not dry_run:
                 bundles.append(
-                    extract_blind_algorithm_bundle(
-                        root / ch["source_path"],
-                        output_dir=bundle_out_dir,
-                        algo_id=ch["chapter_id"].replace(".", "_"),
-                        root=root,
+                    _write_blind_bundle(
+                        rel, active, blocks, bundle_out_dir, ch["chapter_id"].replace(".", "_")
                     )
                 )
 

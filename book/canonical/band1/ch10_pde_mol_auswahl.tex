@@ -189,12 +189,12 @@ F\"ur die lineare Advektion $u_t + a u_x = 0$ ($a > 0$) w\"ahlt das \emph{Upwind
   \CFL := \frac{\abs{a}\,\hstep}{\dx}
   \label{eq:I_10_cfl_def}
 \end{equation}
-entsteht $U_j^{n+1} = (1 - \CFL)\,U_j^n + \CFL\,U_{j-1}^n$. Geometrisch folgt der exakte Wert bei $(x_j, t_n + \hstep)$ aus dem charakteristischen Fu{\ss}punkt $(x_j - a\hstep, t_n)$; nur f\"ur $0 \le \CFL \le 1$ liegt dieser Fu{\ss}punkt innerhalb des numerischen Einzugsintervalls $[x_{j-1}, x_j]$ und bildet eine konvexe Kombination ohne neue Extrema! Die Von-Neumann-Stabilit\"atsanalyse f\"ur die Fourier-Mode $U_j^n = \mathrm{e}^{\mathrm{i}j\theta}$ liefert den komplexen Verst\"arkungsfaktor $G(\theta) = 1 - \CFL + \CFL\mathrm{e}^{-\mathrm{i}\theta}$, also
+entsteht $U_j^{n+1}=(1-\CFL)U_j^n+\CFL\,U_{j-1}^n$. F\"ur $0\le\CFL\le1$ liegt der charakteristische Fu{\ss}punkt $x_j-a\hstep$ in $[x_{j-1},x_j]$, und das Update ist eine konvexe Kombination ohne neue Extrema. Auf einem periodischen \"aquidistanten Gitter mit mindestens zwei Zellen diagonalisiert die diskrete Fourier-Transformation die Verschiebung. Die diskrete Zweinorm w\"achst f\"ur keine Anfangsdaten genau dann, wenn $\abs{G(\theta)}\le1$ f\"ur alle Gittermoden gilt. Andere Randbedingungen erfordern eine eigene Pr\"ufung. Einsetzen von $U_j^n=\mathrm{e}^{\mathrm{i}j\theta}$ liefert $G(\theta)=1-\CFL+\CFL\mathrm{e}^{-\mathrm{i}\theta}$ und damit
 \[
-  \abs{G(\theta)}^2
-  = (1 - \CFL + \CFL\cos\theta)^2 + (\CFL\sin\theta)^2
-  = 1 - 4\CFL(1 - \CFL)\sin^2\!\left(\frac{\theta}{2}\right) \le 1
-  \iff 0 \le \CFL \le 1.
+  \begin{aligned}\abs{G(\theta)}^2 &=(1-\CFL+\CFL\cos\theta)^2+(\CFL\sin\theta)^2\\
+  &=1-4\CFL(1-\CFL)\sin^2(\theta/2)\le1
+  \quad\text{f\"ur alle Gittermoden}
+  \quad\iff\quad 0\le\CFL\le1.\end{aligned}
 \]
 
 \subsection{Zellfluss und lokale Divergenz}
@@ -212,7 +212,7 @@ Allgemeinen nicht. Siehe die Druckr\"aume in
 
 \subsection{Upwind vs.\ Lax--Wendroff, modifizierte PDE und Minmod-TVD}
 
-Warum schmiert Upwind scharfe Fronten so stark aus, und warum oszilliert ein Verfahren zweiter Ordnung? Das kl\"art die Herleitung der \emph{modifizierten Differentialgleichung}: Wir setzen eine glatte Funktion $u(x,t)$ in das diskrete Schema ein, entwickeln nach Taylor in $\hstep$ und $\dx$ und ersetzen alle h\"oheren Zeitableitungen systematisch durch Raumableitungen mithilfe der Ausgangs-PDE $u_t = -a u_x$ ($u_{tt} = (-a u_x)_t = a^2 u_{xx}$, $u_{ttt} = -a^3 u_{xxx}$) \cite{leveque2002fvm}:
+Wir betrachten weiterhin $a>0$, periodische R\"ander und festes $0<\CFL\le1$. F\"ur $a<0$ sind Auf- und Abstromseite zu vertauschen. Warum verbreitert Upwind eine Front, w\"ahrend Lax--Wendroff oszillieren kann? F\"ur die \emph{modifizierte Differentialgleichung} setzen wir eine glatte Funktion $u(x,t)$ ein und entwickeln in $\hstep$ und $\dx$. Die Gleichung $u_t=-a u_x$ liefert in f\"uhrender Ordnung $u_{tt}=a^2u_{xx}$ und $u_{ttt}=-a^3u_{xxx}$ \cite{leveque2002fvm}.
 \begin{itemize}
   \item \textbf{Upwind (1.~Ordnung):} Entwickeln der Differenzen in $\frac{u(x, t+\hstep)-u(x,t)}{\hstep} + a\frac{u(x,t)-u(x-\dx,t)}{\dx} = 0$ ergibt
   \[
@@ -223,12 +223,12 @@ Warum schmiert Upwind scharfe Fronten so stark aus, und warum oszilliert ein Ver
     u_t + a\,u_x = \frac{a\,\dx}{2}\,u_{xx} - \frac{a^2\hstep}{2}\,u_{xx} + \bigO(\dx^2)
     = \underbrace{\frac{a\,\dx}{2}(1 - \CFL)}_{\kappa_{\mathrm{num}} \ge 0}\,u_{xx} + \bigO(\dx^2).
   \]
-  Der zus\"atzliche Diffusionsterm mit k\"unstlicher Viskosit\"at $\kappa_{\mathrm{num}}$ d\"ampft hohe Frequenzen (keine neuen Extrema, Positivit\"at bleibt erhalten!), verbreitert aber jede Sprungfront (\emph{numerische Diffusion}).
-  \item \textbf{Lax--Wendroff (2.~Ordnung):} Das Verfahren basiert auf der Zeitreihe $u(x, t+\hstep) = u - \hstep a u_x + \frac{\hstep^2 a^2}{2}u_{xx} - \frac{\hstep^3 a^3}{6}u_{xxx} + \dots$, ersetzt $u_x$ und $u_{xx}$ durch zentrale Differenzen (entsprechend dem Fluss $F_{j+1/2}^{\mathrm{LW}} = \frac{a}{2}(U_j^n + U_{j+1}^n) - \frac{a\CFL}{2}(U_{j+1}^n - U_j^n)$). Dadurch hebt sich der $\frac{\hstep a^2}{2}u_{xx}$-Term gegen $\frac{\hstep}{2}u_{tt}$ exakt auf! \"Ubrig bleiben der f\"uhrende Raumfehler $\frac{a\dx^2}{6}u_{xxx}$ der zentralen Differenz und der kubische Zeitrest $-\frac{a^3\hstep^2}{6}u_{xxx}$ (weil $\frac{u(x,t+\hstep)-u(x,t)}{\hstep} = u_t + \frac{\hstep}{2}u_{tt} + \frac{\hstep^2}{6}u_{ttt}$):
+  Bei $0<\CFL<1$ d\"ampft die k\"unstliche Viskosit\"at hohe Frequenzen und verbreitert Sprungfronten. Bei $\CFL=1$ verschiebt Upwind das Profil exakt um eine Zelle. Die Positivit\"at folgt direkt aus den konvexen Gewichten.
+  \item \textbf{Lax--Wendroff (2.~Ordnung).} Taylor-Entwicklung in der Zeit bis zum quadratischen Term und zentrale Differenzen f\"ur $u_x,u_{xx}$ ergeben den Fluss $F_{j+1/2}^{\mathrm{LW}}=\tfrac{a}{2}(U_j^n+U_{j+1}^n)-\tfrac{\abs{a}\CFL}{2}(U_{j+1}^n-U_j^n)$. Der zweite Koeffizient ist f\"ur beide Richtungen $\abs{a}\CFL/2=a^2\hstep/(2\dx)$. Damit hebt sich der Term $\hstep a^2u_{xx}/2$ gegen $\hstep u_{tt}/2$ auf. Der Raumfehler $a\dx^2u_{xxx}/6$ und der Zeitrest $-a^3\hstep^2u_{xxx}/6$ liefern
   \[
     u_t + a\,u_x = -\frac{a\,\dx^2}{6}(1 - \CFL^2)\,u_{xxx} + \bigO(\dx^3).
   \]
-  Ein Term mit $u_{xxx}$ ver\"andert die Phasengeschwindigkeit je nach Wellenzahl (\emph{numerische Dispersion}): Kurze Wellen laufen der Front hinterher und erzeugen charakteristische, unphysikalische Nachlauf-Oszillationen (\emph{Gibbs-Ringing}) sowie negative Konzentrationen!
+  Es gilt $\abs{G_{\mathrm{LW}}}^2=1-4\CFL^2(1-\CFL^2)\sin^4(\theta/2)$. Auch bei stabiler Schrittweite kann der Term mit $u_{xxx}$ die Phasengeschwindigkeit je nach Wellenzahl ver\"andern (\emph{numerische Dispersion}). Nahe steilen Fronten sind dann \"Uber- und Unterschwinger bis hin zu negativen Konzentrationen m\"oglich.
 \end{itemize}
 Die L\"osung dieses Konflikts (Satz von Godunov: kein lineares Schema zweiter Ordnung ist monotonieerhaltend!) sind nichtlineare \emph{TVD-Limiter} (\emph{Total Variation Diminishing}) \cite{leveque2002fvm}. Wir rekonstruieren in jeder Zelle eine st\"uckweise lineare Steigung $\sigma_j$ mithilfe des \emph{Minmod-Limiters}:
 \[
@@ -238,15 +238,15 @@ Die L\"osung dieses Konflikts (Satz von Godunov: kein lineares Schema zweiter Or
     0, & a b \le 0.
   \end{cases}
 \]
-Am glatten Profil liefert der vorhergesagte Grenzfluss $F_{j+1/2} = a\bigl(U_j^n + \frac{1}{2}(1-\CFL)\sigma_j\bigr)$ nahezu volle zweite Ordnung, schaltet aber an lokalen Extrema ($a b \le 0$) selbstst\"andig auf $\sigma_j = 0$ (Upwind) zur\"uck. Dadurch sinkt die Gesamtvariation $TV(U) = \sum_j \abs{U_j - U_{j-1}}$ monoton ($TV(U^{n+1}) \le TV(U^n)$) und Positivit\"at sowie Massenerhaltung bleiben garantiert!
+F\"ur $a>0$ verwenden wir $F_{j+1/2}=a(U_j^n+\tfrac12(1-\CFL)\sigma_j)$. An lokalen Extrema verschwindet $\sigma_j$. Setze $D_j=U_j^n-U_{j-1}^n$. F\"ur $D_j\ne0$ liegen $\sigma_j/D_j$ und $\sigma_{j-1}/D_j$ beide in $[0,1]$. Damit gilt $U_j^{n+1}=U_j^n-Q_jD_j$ mit $Q_j=\CFL[1+\tfrac12(1-\CFL)(\sigma_j-\sigma_{j-1})/D_j]$. F\"ur $D_j=0$ verschwinden beide Steigungen und wir setzen $Q_j=0$. Aus $0\le\CFL\le1$ folgt $0\le Q_j\le\CFL(3-\CFL)/2\le1$. Das Update ist konvex und erh\"alt nichtnegative Werte. Wegen $D_j^{\mathrm{neu}}=(1-Q_j)D_j+Q_{j-1}D_{j-1}$ liefert die Dreiecksungleichung bei periodischer Summation $TV(U^{n+1})\le TV(U^n)=\sum_j\abs{D_j}$. Die Masse bleibt durch die gemeinsamen Grenzfl\"usse erhalten.
 
-Kombinieren wir Advektion und physikalische Diffusion $u_t + a u_x = \kappa u_{xx}$ explizit (Upwind + zentrale Differenz), ergibt sich
+F\"ur $a\ge0$ und $\kappa\ge0$ kombinieren wir in $u_t+a u_x=\kappa u_{xx}$ das Upwind-Verfahren erster Ordnung mit der zentralen Differenz f\"ur die Diffusion. Ein expliziter Euler-Schritt ergibt
 \begin{equation}
   U_j^{n+1} = (\CFL + r)\,U_{j-1}^n + (1 - \CFL - 2r)\,U_j^n + r\,U_{j+1}^n,
   \qquad \CFL = \frac{a\hstep}{\dx},\quad r = \frac{\kappa\hstep}{\dx^2}.
   \label{eq:I_10_adv_diff}
 \end{equation}
-F\"ur Positivit\"at (konvexe Gewichte) m\"ussen sich beide Prozesse das Schrittbudget teilen: $\CFL + 2r \le 1$ --- getrennte Pr\"ufungen von $\CFL \le 1$ und $r \le 1/2$ gen\"ugen nicht! Das Verh\"altnis von Advektion zu Diffusion auf Zellskala ist die \emph{Zell-P\'eclet-Zahl} $\Pe_{\dx} = a\dx/\kappa$. Bei $\Pe_{\dx} > 2$ verlieren rein zentrierte station\"are Gitterapproximationen ihre Positivit\"at.
+F\"ur Positivit\"at (konvexe Gewichte) m\"ussen sich beide Prozesse das Schrittbudget teilen: $\CFL + 2r \le 1$ --- getrennte Pr\"ufungen von $\CFL \le 1$ und $r \le 1/2$ gen\"ugen nicht! Das Verh\"altnis von Advektion zu Diffusion auf Zellskala ist f\"ur $\kappa>0$ die \emph{Zell-P\'eclet-Zahl} $\Pe_{\dx} = a\dx/\kappa$. Bei $\Pe_{\dx} > 2$ verlieren rein zentrierte station\"are Gitterapproximationen ihre Positivit\"at.
 
 \subsection{Kurzer Ausblick auf Finite Elemente (FEM) und gekoppelten Wirbeltransport}
 
@@ -304,7 +304,7 @@ Nicht jedes dynamische System l\"asst sich am besten durch synchrone ODE- oder P
   \item \textbf{Scientific Machine Learning (SciML):} Ein Neural Operator approximiert eine Abbildung zwischen Funktionenr\"aumen. Bei der W\"armeleitung kann die Eingabe das Anfangsfeld $u_0(x)$ sein und die Ausgabe das Temperaturfeld $u(x,T)$ nach einer festgelegten Zeit $T$. Im Rechner werden beide Felder durch endlich viele Werte dargestellt. Beispiele f\"ur solche Architekturen sind \texttt{FNO}, \texttt{TFNO}, \texttt{SFNO}, \texttt{UNO} und \texttt{CoDA-NO} \cite{li2021fno,kovachki2023neuralop} (weitere Varianten in \volrefrange[Kap.~III.7--III.9]{III}{ch:III_7}{ch:III_9}). Ein physik-informiertes neuronales Netz (PINN \cite{raissi2019pinn}) kann dagegen eine einzelne L\"osungsfunktion f\"ur gegebene Daten approximieren und das PDE-Residuum beim Training auswerten. Auch ein Neural Operator kann solche Residuen zus\"atzlich zu Trainingsdaten nutzen. Nach dem Training kann ein Surrogat neue Anfangs- oder Parameterfelder schneller auswerten als eine erneute Simulation, sofern es die erforderliche Genauigkeit erreicht. Die Laufzeit h\"angt von Aufl\"osung, Hardware und Pr\"ufaufwand ab; Datenerzeugung und Training lohnen sich erst bei gen\"ugend vielen Auswertungen. Eine Anwendung ist die modellpr\"adiktive Regelung (\volref[Kap.~III.11]{III}{ch:III_11}). Architektur und Training allein gew\"ahrleisten keine konkrete Stabilit\"ats- oder Fehlergarantie. Dazu braucht es eigene Voraussetzungen und Nachweise. Residualpr\"ufung oder ein klassischer R\"uckfallpfad k\"onnen die Risiken reduzieren, ersetzen diesen Nachweis aber nicht.
 \end{enumerate}
 
-\bookfigure[0.92]{../../figures/band1/fig_I_10_pde_mol_paradigms.pdf}{Method of Lines f\"ur parabolische und hyperbolische PDEs. \textbf{A:}~1D-W\"armeleitung mit \texttt{heat\_1d\_ivp} und \texttt{esdirk32} zu den Zeitpunkten $t = 0;\; 0{,}05;\; 0{,}15;\; 0{,}30\,\unit{s}$ im Vergleich zur exakten Sinusmode. \textbf{B:}~R\"aumliche Konvergenzordnung $\bigO(\dx^2)$ bei $t = 0{,}05\,\unit{s}$ f\"ur \texttt{esdirk32} und expliziten Euler ($r = 0{,}45 \le 0{,}5$) gegen\"uber dem explodierenden Stabilit\"atsbruch der Diffusionszahl bei $r = 0{,}52 > 0{,}5$. \textbf{C:}~Raum-Zeit-Ausbreitung eines Gau{\ss}-Pulses in der 1D-Wellengleichung (\texttt{wave\_1d\_ivp} + \texttt{rk4}): Charakteristiken und Reflexion an den R\"andern.}{fig:I_10}
+\bookfigure[0.92]{../../figures/band1/fig_I_10_pde_mol_paradigms.pdf}{Method of Lines f\"ur parabolische und hyperbolische PDEs. \textbf{A:}~1D-W\"armeleitung mit \texttt{heat\_1d\_ivp} und \texttt{esdirk32} zu den Zeitpunkten $t = 0;\; 0{,}05;\; 0{,}15;\; 0{,}30\,\unit{s}$ im Vergleich zur exakten Sinusmode. \textbf{B:}~R\"aumliche Konvergenzordnung $\bigO(\dx^2)$ bei $t = 0{,}05\,\unit{s}$ f\"ur \texttt{esdirk32} und expliziten Euler ($r = 0{,}45 \le 0{,}5$) gegen\"uber dem explodierenden Stabilit\"atsbruch der Diffusionszahl bei $r = 0{,}52 > 0{,}5$. \textbf{C:}~Raum-Zeit-Ausbreitung eines Gau{\ss}-Pulses in der 1D-Wellengleichung (\texttt{wave\_1d\_ivp} + \texttt{rk4}): Charakteristiken und Reflexion an den R\"andern. Die Skala zeigt alle Werte unter $-0{,}6$ in derselben Randfarbe. Das diskrete Minimum liegt bei etwa $-0{,}993$ ($t=1\,\unit{s}$).}{fig:I_10}
 
 \bookfigure[0.86]{../../figures/common/fig_LB_07_map.pdf}{Dreib\"andige Lernlandkarte zu Leitbeispiel~LB-07 (W\"armeleitung und Diffusion / ARGESIM~C19R): Vom Abk\"uhlsensor (\kapref{ch:I_1}), Fourierscher Kontinuumsbilanz (\kapref{ch:I_2}) und Method of Lines (\kapref{ch:I_10}) \"uber gef\"arbte Band-Jacobimatrizen und PDES-Partitionierung in Band~II bis zur C19R-Grundwasserstudie, zehn Neural Operators und POD-ROM in Band~III.}{fig:LB_07_map}
 
@@ -417,7 +417,7 @@ for n_int in (8, 16, 32):
 \begin{laborbox}[Rechenlabor: Getrennte Raum-/Zeitfehler und TVD-Transport]
 Das Skript \texttt{labs/core\_bachelor/experiments/beispiele/linienmethode.py} (erg\"anzt durch \texttt{gegenproben.py} sowie die weiterf\"uhrenden PDE-/QSS-Labore \texttt{labs/pdes\_partitionierung/} und \texttt{labs/kavitaet\_kleingitter/}) liefert folgende deterministisch reproduzierbare Verifikationsdaten:
 
-\textbf{1. 1D-W\"armeleitung bei festem Diffusionsfaktor $r = 1/4$ bis $t = 1/32\,\unit{s}$ ($L = 1\,\unit{m}$, $\alpha = 1\,\unit{m^2/s}$, $\sin(\pi x)$):}
+\textbf{1. 1D-W\"armeleitung bei festem Diffusionsfaktor $r = 1/4$ bis $t = 1/32\,\unit{s}$ ($L = 1\,\unit{m}$, $\alpha = 1\,\unit{m^2/s}$, $\sin(\pi x/L)$):}
 \begin{center}
 \begin{tabular}{@{}rrrr@{}}
   \toprule
@@ -429,7 +429,7 @@ Das Skript \texttt{labs/core\_bachelor/experiments/beispiele/linienmethode.py} (
   \bottomrule
 \end{tabular}
 \end{center}
-Beim Vervierfachen der Raumaufl\"osung ($N: 8 \to 32$) sinkt der Raumfehler um Faktor $15{,}95 \approx 4^2$, w\"ahrend sich die Schrittzahl versechzehnfacht ($8 \to 128$) --- best\"atigt durch die analytischen Schranken $t\pi^4/(12 N^2)$ (aus $\sin^2 z \ge z^2 - z^4/3$) f\"ur den Raumfehler sowie $n(\hstep\lambda_1)^2/2$ f\"ur den Zeitfehler!
+Beim \"Ubergang von $N=8$ zu $N=32$ sinkt der Raumfehler um den Faktor $15{,}95\approx4^2$. Die Zahl der Zeitschritte steigt von $8$ auf $128$. F\"ur die normierte Amplitude folgt aus $\sin^2 z\ge z^2-z^4/3$ und $\abs{\mathrm{e}^{-u}-\mathrm{e}^{-v}}\le\abs{u-v}$ f\"ur $u,v\ge0$ die dimensionslose Raumschranke $\alpha t\pi^4/(12L^2N^2)$. F\"ur $0\le-\hstep\lambda_1\le2$ sind Euler- und Exponentialfaktor betragsm\"a{\ss}ig h\"ochstens eins. Der Taylor-Rest pro Schritt summiert sich daher zu h\"ochstens $n(\hstep\lambda_1)^2/2$. Hier gilt $-\hstep\lambda_1=\sin^2(\pi/(2N))$.
 
 \begin{samepage}
 \textbf{2. Periodischer Minmod-TVD-Transport ($40$ Zellen, $\CFL = 0{,}5$, $80$ Schritte = $1$ Umlauf):} Ausgehend von einem Rechteckprofil der H\"ohe $1$ ($12$ Zellen mit Wert $1$, Gesamtmasse $12{,}0$, Gesamtvariation $TV = 2{,}0$) betragen nach einem vollen Umlauf die Gesamtmasse exakt $12{,}000000000$, der Wertebereich $[0{,}0000;\; 0{,}9721]$ (null Unterschwinger, null \"Uberschwinger!) und die Gesamtvariation $TV = 1{,}944260 \le 2{,}0$. Bei $\CFL = 1$ reproduziert das Schema die exakt um eine Zelle verschobene Startverteilung ohne jeden Fehler.\par

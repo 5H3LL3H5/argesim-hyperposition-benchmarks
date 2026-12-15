@@ -23,6 +23,7 @@ from argesim_benchmarks.solvers._polynomial import first_positive_root
 from argesim_benchmarks.solvers.advanced_qss import (
     _difference_coefficients,
     _first_positive_unbounded_root,
+    _liqss_candidate,
 )
 
 
@@ -80,6 +81,129 @@ class AdvancedQssTests(unittest.TestCase):
             coefficients, 1.0, time_tolerance=1.0e-13
         )
         self.assertAlmostEqual(root, first, places=8)
+
+    def test_liqss2_decides_on_the_original_message_and_rhs(self) -> None:
+        # x=1, a=-1, q_old=(1,v), r=(v,-v). In exact arithmetic
+        # q*=(1+v,0). Rounding u0=1+v can reverse the edge decision.
+        for v in (0.2, 0.1, -0.2, -0.1):
+            smaller = math.nextafter(abs(v), 0.0)
+            larger = math.nextafter(abs(v), math.inf)
+            for delta in (smaller, abs(v), larger):
+                expected = (
+                    [1.0 - math.copysign(delta, v), v]
+                    if delta < abs(v) else [1.0 + v, 0.0]
+                )
+                candidate = _liqss_candidate(
+                    0, [[1.0, v, -v / 2]], [[1.0, v]],
+                    [[v, -v]], [[-1.0]], delta, 2,
+                )
+                self.assertEqual(candidate, expected, (v, delta))
+
+    def test_liqss2_unrepresentable_input_difference_has_a_finite_solution(self) -> None:
+        # u0=2*X overflows if rounded, but the equilibrium is exactly X.
+        self.assertEqual(
+            _liqss_candidate(
+                0, [[1e308, 0.0, 0.0]], [[1e308, 0.0]],
+                [[0.0, 0.0]], [[-2.0]], 1.0, 2,
+            ),
+            [1e308, 0.0],
+        )
+
+    def test_liqss2_lower_edge_matches_public_single_segment(self) -> None:
+        problem = InitialValueProblem(
+            lambda _t, z: (0.2 - (z[0] - 1.0),),
+            0.0, (1.0,), 1.0, autonomous=True,
+        )
+        for method in (liqss2, mliqss2):
+            out = method(
+                problem, math.nextafter(0.2, 0.0),
+                derivative_step=5 * 2.0**-20, max_events=8,
+                jacobian=lambda _t, _x: ((-1.0,),),
+            )
+            # q(s)=0.8+0.2s, so x(s)=1+0.4s-0.1s**2 on this segment.
+            self.assertEqual(out.times, (0.0, 1.0))
+            self.assertAlmostEqual(out.final_state[0], 1.3, places=14)
+
+    def test_liqss2_equilibrium_including_both_edges(self) -> None:
+        # x' = -8 q + u0 + 8 s, q_old = 0. The left acceleration is
+        # positive even for a negative equilibrium intercept.
+        for intercept in (-0.125, -0.0625, 0.0, 0.0625, 0.125):
+            force = 1.0 + 8.0 * intercept
+            candidate = _liqss_candidate(
+                0, [[0.0, force, 4.0]], [[0.0, 0.0]],
+                [[force, 8.0]], [[-8.0]], 0.125, 2,
+            )
+            self.assertEqual(candidate, [intercept, 1.0], intercept)
+        # The old polynomial can also have zero second derivative.
+        self.assertEqual(
+            _liqss_candidate(
+                0, [[0.0, 0.5, 0.0]], [[0.0, 0.0]],
+                [[0.5, 0.0]], [[-8.0]], 0.125, 2,
+            ),
+            [0.0625, 0.0],
+        )
+
+    def test_liqss2_outside_band_uses_predictor_and_preserves_left_slope(self) -> None:
+        # D(z, 0) = 64(z - b). Just outside the closed band, choose
+        # the edge by the common sign at both ends, even if d0 disagrees.
+        for sign in (-1.0, 1.0):
+            b = sign * (0.125 + 2.0**-40)
+            force = 1.0 + 8.0 * b
+            self.assertEqual(
+                _liqss_candidate(
+                    0, [[0.0, force, 4.0]], [[0.0, 0.0]],
+                    [[force, 8.0]], [[-8.0]], 0.125, 2,
+                ),
+                [-sign * 0.125, force],
+            )
+
+    def test_liqss2_rounded_intercept_cannot_hide_a_strict_sign(self) -> None:
+        # The exact intercept is 3/10, just larger than binary64 0.3.
+        # Rounding before the comparison would select the opposite edge.
+        for quantum, expected in (
+            (0.3, [-0.3, 4.0]),
+            (math.nextafter(0.3, math.inf), [0.3, 1.0]),
+        ):
+            self.assertEqual(
+                _liqss_candidate(
+                    0, [[0.0, 4.0, 5.0]], [[0.0, 0.0]],
+                    [[4.0, 10.0]], [[-10.0]], quantum, 2,
+                ),
+                expected,
+            )
+
+    def test_liqss2_finite_decision_despite_intermediate_overflow(self) -> None:
+        # An exterior equilibrium slope need not fit in binary64.
+        self.assertEqual(
+            _liqss_candidate(
+                0, [[0.0, 0.0, 7.5e307]], [[0.0, 0.0]],
+                [[0.0, 1.5e308]], [[-0.5]], 0.125, 2,
+            ),
+            [0.125, 0.0],
+        )
+        # The numerator can also overflow while both coefficients fit.
+        self.assertEqual(
+            _liqss_candidate(
+                0, [[0.0, -1.42e308, 6.1e307]], [[0.0, 0.0]],
+                [[-1.42e308, 1.22e308]], [[-2.0]], 1.2e308, 2,
+            ),
+            [-1.015e308, 6.1e307],
+        )
+
+    def test_liqss2_decay_stops_inside_one_quantum(self) -> None:
+        problem = InitialValueProblem(
+            lambda _t, x: (-1024.0 * x[0],),
+            0.0, (0.0078125,), 1.0, autonomous=True,
+        )
+        for solver in (liqss2, mliqss2):
+            result = solver(
+                problem, 0.015625, jacobian=lambda _t, _x: ((-1024.0,),),
+                derivative_step=2.0**-12, max_events=4,
+            )
+            self.assertEqual(result.times, (0.0, 1.0))
+            self.assertEqual(result.final_state, problem.y0)
+            exact = problem.y0[0] * math.exp(-1024.0)
+            self.assertLess(abs(result.final_state[0] - exact), 0.015625)
 
     def test_liqss_orders_converge_on_a_stiff_triangular_system(self) -> None:
         problem = InitialValueProblem(

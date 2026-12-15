@@ -394,7 +394,7 @@ CP2 Strong & Thread (Python) & $1$ & $0{,}02978$ & $1{,}0000$ & $1{,}0000$ & ---
 \midrule
 CP2 Weak & Prozess & $1$ & $0{,}01565$ & $1{,}0000$ & $1{,}0000$ & --- & $1$ Kern \\
 CP2 Weak & Prozess & $2$ & $0{,}02780$ & $1{,}1262$ & $0{,}5631$ & $0{,}7758$ & $2$ physische Kerne \\
-CP2 Weak & Prozess & $4$ & $0{,}05040$ & $1{,}2424$ & $0{,}3106$ & $0{,}7398$ & SMT (Halbierung $E$) \\
+CP2 Weak & Prozess & $4$ & $0{,}05040$ & $1{,}2424$ & $0{,}3106$ & $0{,}7398$ & SMT \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -402,7 +402,7 @@ CP2 Weak & Prozess & $4$ & $0{,}05040$ & $1{,}2424$ & $0{,}3106$ & $0{,}7398$ & 
 \needspace{5\baselineskip}
 \tabref{tab:II_12_m3_scaling} zeigt zwei Lehrbuch-Effekte in Reinform:\nopagebreak
 \begin{itemize}
-  \item \textbf{Weak vs.\ Strong Scaling im Prozess-Modus:} Im Weak Scaling sinkt $E$ von $56{,}31\,\%$ bei $p=2$ auf $31{,}06\,\%$ bei $p=4$; $T(4)<4T(1)$, der arbeitsnormierte Speedup bleibt \"uber eins. Im Strong Scaling sinkt $E$ von $59{,}38\,\%$ auf $31{,}16\,\%$. Die Thread-Zeilen zeigen $S<1$. Aus den Gesamtzeiten lassen sich GIL, Scheduling, IPC, Affinit\"at und Cache-Effekte nicht getrennt bestimmen.
+  \item \textbf{Weak vs.\ Strong Scaling im Prozess-Modus:} Im Weak Scaling sinkt $E$ von $56{,}31\,\%$ bei $p=2$ auf $31{,}06\,\%$ bei $p=4$, also relativ um rund $44{,}84\,\%$. Wegen $T(4)<4T(1)$ bleibt der arbeitsnormierte Speedup \"uber eins. Im Strong Scaling sinkt $E$ von $59{,}38\,\%$ auf $31{,}16\,\%$. Die Thread-Zeilen zeigen $S<1$. Aus den Gesamtzeiten lassen sich GIL, Scheduling, IPC, Affinit\"at und Cache-Effekte nicht getrennt bestimmen.
   \item \textbf{Separater AoS/SoA-Vergleich im D2Q9-Kernel ($n=65$, $400$ Schritte):} Das M3-Archiv nennt $0{,}093390\,\mathrm{s}$ ($18{,}10\,\mathrm{MLUPS}$) f\"ur AoS und $0{,}091768\,\mathrm{s}$ ($18{,}42\,\mathrm{MLUPS}$) f\"ur SoA, also Faktor $1{,}018$. Der kleine Abstand belegt keine volle L2/L3-Residenz und sagt keinen SoA-Vorteil auf anderen Gittern voraus. Die protokollierten Skalare stimmen zur ausgegebenen Genauigkeit \"uberein. Die zellweise Dichtenorm dieses Laufs ist offen; $10^{-12}$ ist die Toleranz des getrennten \texttt{--verify}-Pfads, kein Archivmesswert.
 \end{itemize}
 

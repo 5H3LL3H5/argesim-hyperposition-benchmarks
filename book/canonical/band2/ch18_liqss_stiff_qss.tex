@@ -14,10 +14,10 @@ Eine schnelle thermische oder elektrische R\"uckkopplung $\tdot{x} = 1000\,(0{,}
 \end{leitfrage}
 
 \noindent
-Im \kapref{ch:II_7} haben wir mit \satzref{satz:II_7_hysterese_4a} bewiesen, dass \texttt{QSS1} am ged\"ampften Speicher $\tdot{x} = -a q$ eine von $\dq$ unabh\"angige k\"unstliche Grenzschwingung der Periode $\qssperiod = 4/a$ erzeugt. Bei moderaten Raten $a \sim 1\,\unit{s}^{-1}$ f\"allt dies kaum ins Gewicht. In steifen Systemen ($a \gg 1$) dagegen durchl\"auft die explizite Bahn das Band $\pm\dq$ in Mikrosekunden, weil $\qstate{}$ stets auf dem zuletzt erreichten Rand verharrt und dadurch das Vorzeichen der Ableitung bei jedem Treffer umkehrt --- ein Zustand hoher Ereignisarbeit bei faktisch ruhender Physik.
+Beim ged\"ampften Speicher $\tdot{x}=-a q$ kann \texttt{QSS1} in einen k\"unstlichen Grenzzyklus eintreten (\satzref{satz:II_7_hysterese_4a}). Nach jedem Treffer wechselt dann das Vorzeichen der Ableitung. Mit wachsendem $a$ sinkt die Periodendauer, und selbst bei kleiner Amplitude steigt der Ereignisaufwand.
 F\"ur die dort hergeleitete Periodendauer $4/a$ liegt das Gleichgewicht mittig zwischen zwei Werten. Zwei Meldungen schlie{\ss}en einen Zyklus.
 
-Dieses Kapitel entwickelt s\"amtliche steifen und spezialisierten QSS-Verfahrensfamilien unseres Frameworks: Wir beginnen mit der zentrierten Gitterquantisierung \texttt{CQSS1} und ihrer Hamiltonschen Spezialisierung, gehen \"uber zum r\"uckw\"artsgerichteten \texttt{BQSS1} ohne Jacobimatrix, leiten das linear implizite \texttt{LIQSS1}--\texttt{LIQSS3} samt Gleichgewichtsklemmung her, zeigen anhand einer Koordinatendrehung das Versagen rein diagonaler Ans\"atze und l\"osen es durch gekoppeltes \texttt{mLIQSS} (einschlie{\ss}lich des im Meilenstein M2 behobenen $O(N^3) \to O(N)$-Engpasses). Darauf folgen die verallgemeinerten Bandform-Verfahren \texttt{eLIQSS} und \texttt{CheQSS} sowie das gemischte Zustand-Zeit-Verfahren \texttt{LIQSS-BDF}.
+Dieses Kapitel entwickelt s\"amtliche steifen und spezialisierten QSS-Verfahrensfamilien unseres Frameworks: Wir beginnen mit der zentrierten Gitterquantisierung \texttt{CQSS1} und ihrer Hamiltonschen Spezialisierung, gehen \"uber zum r\"uckw\"artsgerichteten \texttt{BQSS1} ohne Jacobimatrix, leiten das linear implizite \texttt{LIQSS1}--\texttt{LIQSS3} samt Gleichgewichtsklemmung her und untersuchen an gedrehten Koordinaten, wann ein gemeinsames Update mit \texttt{mLIQSS} die gegenseitige Anregung zweier Komponenten verringern kann. Darauf folgen die verallgemeinerten Bandform-Verfahren \texttt{eLIQSS} und \texttt{CheQSS} sowie das gemischte Zustand-Zeit-Verfahren \texttt{LIQSS-BDF}.
 
 % =============================================================================
 \section{Zentrierte und r\"uckw\"artsgerichtete QSS: \texttt{CQSS1} und~\texttt{BQSS1}}
@@ -56,36 +56,36 @@ Betrachten wir als Beispiel $\tdot{x} = -10x$ mit $x(0) = 0{,}1$ und $\dq = 0{,}
 \label{sec:II_8_liqss}
 % =============================================================================
 
-Um die Genauigkeit h\"oherer Ordnung mit Steifigkeitsstabilit\"at zu verbinden, f\"uhrten Migoni, Bortolotto, Kofman und Cellier \cite{migoni2013liqss} \emph{Linearly Implicit QSS} (\texttt{LIQSS}) ein. Ausgangspunkt ist die lokale Linearisierung der $i$-ten Zustandsgleichung um den aktuellen Zustand:
+Migoni, Bortolotto, Kofman und Cellier \cite{migoni2013liqss} verwenden bei \emph{Linearly Implicit QSS} (\texttt{LIQSS}) die lokale Diagonale, um schnelle R\"uckstellkr\"afte schon bei der Wahl der Meldung zu ber\"ucksichtigen. F\"ur die Komponente $i$ lautet das Modell
 \begin{equation}
   \tdot{x}_i(t) \approx a_{ii}\,\qstate{i}(t) + u_i(t),
   \qquad a_{ii} = \pderiv{f_i}{x_i}\bigl(t, \statevec{q}(t)\bigr),
   \label{eq:II_8_liqss_local}
 \end{equation}
-wobei $u_i(t) = f_i(\statevec{q}(t)) - a_{ii}\,\qstate{i}(t)$ die Summe aller \"au{\ss}eren Eing\"ange und Kopplungen anderer Komponenten zusammenfasst. Ist $a_{ii} < 0$ (starke lokale D\"ampfung), besitzt \glref{eq:II_8_liqss_local} ein anziehendes lokales Gleichgewicht $\qstate{i}^* = -u_i / a_{ii}$.
+Der Rest $u_i(t)=f_i(t,\statevec{q}(t))-a_{ii}\,\qstate{i}(t)$ enth\"alt Eing\"ange und Kopplungen. Nur bei festem $u_i$ und $a_{ii}<0$ ist $-u_i/a_{ii}$ ein anziehendes Gleichgewicht der entsprechenden stetigen skalaren Gleichung.
 
-\begin{definitionbox}[\texttt{LIQSS1}-Auswahlregel und Verallgemeinerung auf Ordnung $p$]
+\begin{definitionbox}[Wahl des lokalen Meldepolynoms bei \texttt{LIQSS}]
 \label{def:II_8_liqss}
-Zur Sch\"atzung des Richtungsverlaufs am gegen\"uberliegenden Bandrand $q_{\mathrm{fut}} = x_i(t) + \mathrm{dir}\,\dq_i$ (mit $d_0 = p!\,x_{i,p}$ als aktueller $p$-ter Ableitung von $x_i$ am Ereigniszeitpunkt und $\mathrm{dir} = \mathrm{sgn}(d_0)$) betrachtet \texttt{LIQSS}$p$ die \emph{stetige lokale Fortsetzung} $\tdot{y}_i(s) = a_{ii}\,y_i(s) + u_i(s)$ ab dem Startwert $y_i(0) = q_{\mathrm{fut}}$ bei eingefrorenem Eingangsanteil $u_i(s) = \sum_{k=0}^{p-1} u_{i,k} s^k$. (Bei w\"ortlich konstant gehaltenem $q_i(s) \equiv q_{\mathrm{fut}}$ w\"are $\tddot{x}_i = \sprime{u}_i$ ohne $a_{ii}^2$-Term; erst die stetige Fortsetzung $y_i$ erzeugt die implizite Pr\"adiktor-Kette $\tdot{y}_i(0) = a_{ii} q_{\mathrm{fut}} + u_{i,0}$, $\tddot{y}_i(0) = a_{ii}\tdot{y}_i(0) + u_{i,1} = a_{ii}^2 q_{\mathrm{fut}} + a_{ii} u_{i,0} + u_{i,1}$ und induktiv:)
+Setze am Ereignis $X=x_i(t)$, $a=a_{ii}$ und $\Delta=\dq_i$. Werte am Ereignis die rechte Seite an den noch unver\"anderten Meldungen neu aus. Aus diesen frischen Koeffizienten und den alten Meldungen bilde $u_{i,k}=r_{i,k}-a q_{i,k}^{\mathrm{alt}}$ und $u_i(s)=\sum_{k=0}^{p-1}u_{i,k}s^k$. Die so vor dem Update bestimmte $p$-te Zustandsableitung ist $d_0=p!\,x_{i,p}$. F\"ur die stetige Fortsetzung $\tdot y_i=a y_i+u_i$ ab $y_i(0)=z$ folgt durch wiederholtes Ableiten
 \begin{equation}
-  \hat{d}_{\mathrm{fut}} = y_i^{(p)}(0) = a_{ii}^p\,q_{\mathrm{fut}} + \sum_{m=1}^{p} a_{ii}^{m-1}\,(p - m)!\,u_{i,\,p-m}.
+  D_i(z,s)=a^p z+\sum_{m=1}^p a^{m-1}u_i^{(p-m)}(s),\qquad y_i^{(p)}(s)=D_i(y_i(s),s).
   \label{eq:II_8_dfut}
 \end{equation}
-Die Auswahlregel pr\"uft das Produkt $d_0 \cdot \hat{d}_{\mathrm{fut}}$:
+Bei einem Randschritt wird nur der Konstantterm versetzt. F\"ur $1\le k<p$ gilt dann $q_{i,k}=x_{i,k}=r_{i,k-1}/k$ aus der frischen Auswertung vor dem Update. Die Steigung des ankommenden Segments kann davon abweichen. F\"ur $a\ne0$ liefert dagegen die Bedingung $\tdot q_i^*=a q_i^*+u_i$ durch Koeffizientenvergleich das eindeutige Polynom vom Grad h\"ochstens $p-1$.
+\begin{equation}
+  q^*_{i,p-1}=-\frac{u_{i,p-1}}a,\qquad q^*_{i,k}=\frac{(k+1)q^*_{i,k+1}-u_{i,k}}a\quad(k=p-2,\ldots,0).
+  \label{eq:II_8_liqss_poly}
+\end{equation}
+Weil $(q_i^*)^{(p)}=0$, gilt $D_i(z,0)=a^p(z-q^*_{i,0})$. Die numerischen Schwellen beziehen sich auf dimensionslos skalierte Zeiten, Zust\"ande und Meldungen. Die Skalen bleiben fest. Die Eins in einem Maximum setzt eine Untergrenze in diesen Koordinaten. In der Referenz ist $\varepsilon_{\mathrm{diag}}=512\,\macheps\max(1,\abs{a})$.
 \begin{enumerate}
-  \item \textbf{Gleiches Vorzeichen ($d_0 \cdot \hat{d}_{\mathrm{fut}} > 0$ oder $\abs{a_{ii}} \le \varepsilon_{\mathrm{diag}}$):} F\"ur $p = 1$ mit eingefrorenem $u_i$ schlie{\ss}t dies ein lokales Gleichgewicht zwischen der bisherigen Meldung und $q_{\mathrm{fut}}$ monoton aus; f\"ur $p > 1$ bedeutet dies lediglich, dass die aktuelle Ableitung $d_0$ und der Fortsetzungspr\"adiktor $\hat{d}_{\mathrm{fut}}$ bei $q_{\mathrm{fut}}$ dasselbe Vorzeichen tragen. Es wird wie bei \texttt{QSS} der volle Randwert $q_{\mathrm{fut}}$ (zusammen mit den h\"oheren Koeffizienten $x_{i,1..p-1}$) gew\"ahlt.
-  \item \textbf{Vorzeichenwechsel ($d_0 \cdot \hat{d}_{\mathrm{fut}} \le 0$):} F\"ur $p = 1$ bei eingefrorenem $u_i$ (und $a_{ii} < 0$) liegt das lokale Gleichgewicht $\qstate{i}^* = -u_{i,0}/a_{ii}$ zwischen alter Meldung und $q_{\mathrm{fut}}$ (und innerhalb $[x_i - \dq_i,\, x_i + \dq_i]$, sofern $\abs{q_{i,0} - x_i(t)} \le \dq_i$). F\"ur $p > 1$ vergleicht der Test hingegen $d_0$ (am alten Polynom $\qpoly{i}^{\mathrm{alt}}$) mit $\hat{d}_{\mathrm{fut}}$ (bei $q_{\mathrm{fut}}$): Er beweist dort weder eine physikalische Ruhelage von $x_i$ noch zwingend eine Nullstelle des Pr\"adiktors $q \mapsto \hat{d}(q)$ im Intervall (etwa liefert $p=2, a_{ii}=-1, u=0, x_0=2, \dq=0{,}5, q_{\mathrm{alt}}(s)=2{,}5+s$ zwar $d_0 = -1$ und $\hat{d}_{\mathrm{fut}} = +1{,}5$, doch besitzt $\hat{d}(q) = q$ keine Nullstelle auf $[1{,}5;\, 2{,}5]$). Vielmehr bestimmt \texttt{LIQSS}$p$ die Koeffizienten von $\qstate{i}(s) = \sum_{k=0}^{p-1} q_{i,k} s^k$ r\"uckw\"arts aus $a_{ii}\sum_{k=0}^{p-1} q_{i,k} s^k + \sum_{k=0}^{p-1} u_{i,k} s^k \equiv \sum_{k=0}^{p-2} (k+1) q_{i,k+1} s^k$ (sodass die $p$-te Ableitung der lokalen Fortsetzung verschwindet):
-  \begin{equation}
-    q_{i,\,p-1} = -\frac{u_{i,\,p-1}}{a_{ii}},
-    \qquad
-    q_{i,k} = \frac{(k+1)\,q_{i,k+1} - u_{i,k}}{a_{ii}} \quad (k = p-2, \dots, 0),
-    \label{eq:II_8_liqss_poly}
-  \end{equation}
-  sofern die ausdr\"uckliche Bandpr\"ufung $\abs{q_{i,0} - x_i(t)} \le \dq_i$ erf\"ullt bleibt (andernfalls R\"uckfall auf $q_{\mathrm{fut}}$).
-\end{enumerate}
-F\"ur die Band\"uberwachung speichert \texttt{LIQSS} neben $\qstate{i}$ den verschobenen Referenzstart $\qstate{i}^- = [x_i(t), q_{i,1}, \dots, q_{i,p-1}]$ und plant als n\"achstes Ereignis das Minimum aus dem Banddurchtritt $\abs{x_i - q_i^-} = \dq_i$ und dem lokalen Richtungswechsel $\hat{d}(s) = 0$. Da \mbox{$\abs{q_{i,0} - x_i(t)} \le \dq_i$} am Start des Segments gilt, betr\"agt der tats\"achliche Abstand zwischen Zustand und Meldung gem\"a{\ss} Dreiecksungleichung h\"ochstens $\abs{q_i(t) - x_i(t)} \le \abs{q_i(t) - q_i^-(t)} + \abs{q_i^-(t) - x_i(t)} \le 2\,\dq_i$ (bei $p=1$ mit unver\"anderten h\"oheren Termen $\abs{q_i - x_i} \le 2\dq_i$ bis zum Durchtritt von $q_i^-$).
+  \item \textbf{Ged\"ampftes \texttt{LIQSS2}.} Bei $p=2$ und $a<-\varepsilon_{\mathrm{diag}}$ pr\"ufe beide R\"ander gem\"a{\ss} \cite[Gl.~(8)--(9)]{migoni2013liqss}. Liegt $q^*_{i,0}$ im abgeschlossenen Band $[X-\Delta,X+\Delta]$, setze $q_i=q_i^*$. Sonst haben $D_i(X\pm\Delta,0)$ dasselbe strenge Vorzeichen. Bei positivem Vorzeichen w\"ahle $X+\Delta$, sonst $X-\Delta$. Der Vergleich mit $q^*_{i,0}$ erspart das Produkt der Randwerte. Der Solver behandelt hier die gespeicherten Werte von $r$, $q^{\mathrm{alt}}$, $a$, $X$ und $\Delta$ als exakte rationale Zahlen. Er bildet bereits $u_{i,k}$ ohne Zwischenrundung und rundet erst die gew\"ahlten Koeffizienten auf Binary64. Diese Regel betrifft die Einzelmeldung, nicht die anschlie{\ss}ende Prognose.
+  \item \textbf{\"Ubrige F\"alle.} Die Implementierung folgt hier dem Ablauf in \cite[Abschn.~3.4]{migoni2013liqss} mit numerischen Schutzpr\"ufungen. Bei $\abs{d_0}\le512\,\macheps\max(1,\abs{d_0},\max_k\abs{r_{i,k}})$ \"ubernimm $x_{i,k}$ f\"ur $0\le k<p$. Andernfalls teste $z=X+\mathrm{sgn}(d_0)\Delta$. W\"ahle den Rand $z$, wenn $\abs{a}\le\varepsilon_{\mathrm{diag}}$ oder $d_0 D_i(z,0)>0$.
+  Im anderen Fall verwende $q_i^*$ nur bei endlichen Koeffizienten und $\abs{q^*_{i,0}-X}\le\Delta$ (im Code mit relativem Spielraum $10^{-9}$), sonst ebenfalls den Rand $z$.
+  F\"ur $p=2$ und $\abs{q^*_{i,0}-X}<\Delta$ h\"atte $D_i(z,0)$ wegen $a^2>0$ bei $d_0\ne0$ stets das Vorzeichen von $d_0$. Darum w\"urde ein Test nur an diesem Rand die innere Nullstelle \"ubersehen.
+\end{enumerate} Setze nur f\"ur jede tats\"achlich aktualisierte Meldung $q_i^-(s)=X+\sum_{k=1}^{p-1}q_{i,k}s^k$. Bestimme mit den neu berechneten Koeffizienten den fr\"uhesten positiven Bandkontakt $\abs{x_i(s)-q_i^-(s)}=\Delta$ und die erste isolierte positive Nullstelle von $\hat d_i(s)=D_i(q_i(s),s)$. Das Minimum ist die Wartezeit bis zum n\"achsten Termin. Ist bei der Prognose das Band schon ausgesch\"opft, also $\abs{x_i(0)-q_i^-(0)}\ge\Delta$, meldet die Implementierung sofort Wartezeit null. Das ist eine gesonderte Behandlung des Startpunkts. Fehlende Treffer und ein identisch verschwindender Pr\"adiktor liefern jeweils $+\infty$.
 \end{definitionbox}
-
+\begin{satzbox}[Skalare Klemmung und bedingte Fehlerschranke]\label{satz:II_8_capture} Bei $\tdot x=a q+u_0$ mit $a<0$ und konstantem $u_0$ erreicht \texttt{LIQSS1} bei festem $\Delta>0$ in exakter Rechnung ohne numerische Schwellen nach endlich vielen Meldungen $q^*=-u_0/a$, wenn $q_{\mathrm{alt}}=X$ am Start gilt. Allgemeiner darf in \satzref{satz:II_7_global_error} bei Maximalnorm und intaktem Referenzband $\dq$ durch $2\max_i\dq_i$ ersetzt werden, sofern jeder Startversatz h\"ochstens $\dq_i$ betr\"agt.\end{satzbox}
+\begin{proof}Liegt $q^*$ weiter als $\Delta$ entfernt, zeigt $a(q_{\mathrm{alt}}-q^*)$ zum Ziel. Die Randmeldung $q=X\pm\Delta$ bleibt auf derselben Seite. Die konstante Geschwindigkeit $a(q-q^*)$ tr\"agt $x$ in endlicher Zeit $\Delta/\abs{a(q-q^*)}$ genau bis $q$. Beim n\"achsten Update gilt also wieder $q_{\mathrm{alt}}=X$, und der Abstand ist um $\Delta$ gesunken. Bei Abstand h\"ochstens $\Delta$ wird direkt $q^*$ gew\"ahlt, auch bei Gleichheit. Dann ruht $x$, unter Umst\"anden neben $q^*$. F\"ur jede Ordnung bleibt $q_i-q_i^-=q_{i,0}-X$ konstant, auch bei gemeinsamer Verschiebung des Zeitursprungs durch fremde Ereignisse. Eine neue Meldung setzt beide Polynome neu an. Somit folgt $\abs{x_i-q_i}\le\abs{x_i-q_i^-}+\abs{q_i^--q_i}\le2\dq_i$. Unter den \"ubrigen Satzannahmen, insbesondere ohne zus\"atzlichen Defekt, folgt die Schranke.\end{proof}
 \subsection{Grenze diagonaler Verfahren: Koordinatendrehung und \texttt{mLIQSS}}
 
 Warum gen\"ugt \texttt{LIQSS} dennoch nicht f\"ur alle steifen Systeme? Betrachten wir zwei entkoppelte lineare Moden mit Eigenwerten $-1\,\unit{s}^{-1}$ und $-1000\,\unit{s}^{-1}$, die durch eine orthogonale Koordinatendrehung um $45^\circ$ gemischt werden:
@@ -96,9 +96,9 @@ Warum gen\"ugt \texttt{LIQSS} dennoch nicht f\"ur alle steifen Systeme? Betracht
   = \begin{pmatrix} -500{,}5 & +499{,}5 \\ +499{,}5 & -500{,}5 \end{pmatrix}.
   \label{eq:II_8_rotated}
 \end{equation}
-Die Eigenwerte bleiben $-1$ und $-1000$, doch nun sind die Nebendiagonal-Kopplungen $a_{12} = a_{21} = +499{,}5$ fast so gro{\ss} wie die Diagonalen! Jede Aktualisierung von $\qstate{1}$ verschiebt unmittelbar das Gleichgewicht von $x_2$ und umgekehrt --- ein rein diagonales \texttt{LIQSS} oszilliert zwischen beiden Komponenten hin und her.
+Die Eigenwerte bleiben $-1$ und $-1000$, doch die Kopplungen $a_{12}=a_{21}=499{,}5$ sind fast so gro{\ss} wie die Diagonalbetr\"age. Jede \"Anderung einer Meldung verschiebt den lokalen Gleichgewichtswert der anderen Komponente. Getrennte Updates k\"onnen einander dadurch immer wieder ausl\"osen.
 
-Die L\"osung ist das von Di Pietro, Migoni und Kofman \cite{dipietro2019mliqss} vorgeschlagene \emph{Modified LIQSS} (\texttt{mLIQSS}). Erkennt der Solver f\"ur eine f\"allige Komponente $i$ einen stark r\"uckgekoppelten Partner $j \neq i$ --- pr\"aziser: $\abs{J_{ij}} > \mathrm{tol}_{\mathrm{cpl}}\,\mathrm{scale}_i$ \emph{und} $\abs{J_{ji}} > \mathrm{tol}_{\mathrm{cpl}}\,\mathrm{scale}_j$ mit gegenseitiger signifikanter \"Anderung der Polynomkoeffizienten ---, l\"ost \texttt{mLIQSS}$p$ f\"ur das Paar $(i, j)$ gemeinsam ein $2p \times 2p$-Gleichungssystem, das an einem Zukunftshorizont $H > 0$ beide gemeldeten Polynome mit den zugeh\"origen Zustandsableitungen abgleicht:
+Einen gemeinsamen Schritt erm\"oglicht das von Di Pietro, Migoni und Kofman \cite{dipietro2019mliqss} vorgeschlagene \emph{Modified LIQSS} (\texttt{mLIQSS}). Erkennt der Solver f\"ur eine f\"allige Komponente $i$ einen stark r\"uckgekoppelten Partner $j \neq i$ --- pr\"aziser: $\abs{J_{ij}} > \mathrm{tol}_{\mathrm{cpl}}\,\mathrm{scale}_i$ \emph{und} $\abs{J_{ji}} > \mathrm{tol}_{\mathrm{cpl}}\,\mathrm{scale}_j$ mit gegenseitiger signifikanter \"Anderung der Polynomkoeffizienten ---, l\"ost \texttt{mLIQSS}$p$ f\"ur das Paar $(i, j)$ gemeinsam ein $2p \times 2p$-Gleichungssystem, das an einem Zukunftshorizont $H > 0$ beide gemeldeten Polynome mit den zugeh\"origen Zustandsableitungen abgleicht:
 \begin{equation}
   \qstate{\alpha}^{(m)}(H) = x_{\alpha}^{(m)}(H)
   \quad \text{f\"ur } \alpha \in \{i, j\},\; m = 0, \dots, p-1.
@@ -113,7 +113,7 @@ F\"ur $p=1$ ($2 \times 2$-System) mit $\statevec{q}_{\mathrm{pair}} = (q_i, q_j)
   \label{eq:II_8_mliqss1_system}
 \end{equation}
 F\"ur $p=2$ koppelt \glref{eq:II_8_mliqss_matching} Werte und Steigungen in einem $4\times4$-System; \texttt{mliqss3} erweitert diesen Ansatz experimentell auf $6\times6$. In \texttt{\_bounded\_coupled\_update} misst $V(H)=\max_\alpha\abs{q_\alpha(0)-x_\alpha(0)}/\dq_\alpha$ nur die Startabweichung des Kandidaten am gew\"ahlten Horizont $H$. Unl\"osbare Systeme gelten als unzul\"assig. Bei $H=R=\tend-t$ akzeptiert der Code $V\le1+10^{-10}$ sofort. Andernfalls muss dieselbe Pr\"ufung zun\"achst f\"ur $H=0$ bestehen. Danach verschiebt die Routine in $72$ Bisektionsschritten die Untergrenze nur f\"ur eine Mitte mit $V\le1$. Bleibt die Untergrenze bei h\"ochstens $1024\,\macheps\max(1,R)$, beh\"alt sie die Einzelkandidaten.
-
+\par\textbf{Wann ist der Abgleich eindeutig?} Sei $A=\mat{A}_{ij}$ eine Hurwitz-Matrix, also $\Re\lambda(A)<0$ f\"ur alle Eigenwerte. Betrachte die Differenz zweier L\"osungen mit denselben Daten. Dann ist $x(0)=0$ und $\tdot x=Aq$. Nach \glref{eq:II_8_mliqss_matching} folgt $x^{(m)}(H)=A^m x(H)$ f\"ur $0\le m\le p$. Da $x$ h\"ochstens Grad $p$ hat, liefert die Taylor-Entwicklung zur\"uck bis null exakt $0=P_p(-HA)x(H)$ mit $P_p(z)=\sum_{m=0}^p z^m/m!$. Die Nullstellen von $P_1,P_2$ sind $-1$ bzw.\ $-1\pm\mathrm{i}$. F\"ur $6P_3(z)=z^3+3z^2+6z+6$ ergibt das Hurwitz-Kriterium wegen positiver Koeffizienten und $3\cdot6>6$ ebenfalls negative Realteile. Daher ist $P_p(-HA)$ f\"ur $H\ge0$ und $1\le p\le3$ invertierbar. Es folgt $x(H)=0$ und alle Ableitungen von $q$ bis Grad $p-1$ verschwinden dort. Das lineare System mit $2p$ Gleichungen und $2p$ Unbekannten hat also trivialen Kern und ist eindeutig l\"osbar. Das sagt nichts \"uber Kondition oder Bandtreue aus.\par
 Der Test ist im Allgemeinen nicht monoton in $H$. F\"ur $p=1$ mit $\mat{A}_{ij}=\bigl(\begin{smallmatrix}-2&1\\1&-2\end{smallmatrix}\bigr)$, $\statevec{x}_0=\zero$, $\statevec{u}_0=(1,-2)\transpose$ und $\dq=(0{,}1;0{,}756)$ sind beispielsweise $H=0$ und $1{,}9$ zul\"assig, $H=1$ und $2$ nicht. Die Bisektion sucht einen zul\"assigen Kandidaten, nicht notwendig den gr\"o{\ss}ten m\"oglichen Horizont. F\"ur $p=1$ verl\"auft $x_\alpha$ im eingefrorenen affinen Modell zwischen $x_\alpha(0)$ und der konstanten Meldung $q_\alpha$ am Horizont. F\"ur h\"ohere Ordnungen folgt aus dem Startwerttest keine Aussage \"uber jedes innere Extremum.
 
 Der Ereignisw\"achter pr\"uft das \emph{Referenzband} $\abs{x_\alpha-q_\alpha^-}=\dq_\alpha$. Da $q^-_\alpha$ nur den Konstantterm von $q_\alpha$ ersetzt, ist $c_\alpha=q_\alpha(0)-x_\alpha(0)$ ihr konstanter Abstand. Solange das Referenzband h\"alt, gilt $\abs{x_\alpha-q_\alpha}\le\dq_\alpha+\abs{c_\alpha}$ (zuz\"uglich numerischer Spielr\"aume). Die Schwelle garantiert weder einen sofortigen Treffer am tats\"achlichen $\dq_\alpha$-Band noch globale Bandinvarianz. Einseitige Kopplungen bestehen den beidseitigen Paartest nicht.
@@ -130,17 +130,17 @@ Auf dem CP2-Gitter mit $65\,025$ inneren Knoten endeten die historischen L\"aufe
 
 Au{\ss}erhalb der Gleichgewichtsklemmung w\"ahlt bereits gew\"ohnliches LIQSS einen Randwert $q=x\pm\Delta Q$. F\"ur die Dauer des n\"achsten Segments z\"ahlt die Form der Differenz $x-q$. Bei eLIQSS2 beschreibt $\sigma\Delta Q(2s-1)^2$ mit $0\le s\le1$ und $\sigma=\pm1$ einen Weg vom Rand zur Null und wieder zur\"uck. Die Spannweite ist $\Delta Q$. Ein passend skaliertes Chebyshev-Polynom zweiter Ordnung erreicht dagegen beide Vorzeichen und hat die Spannweite $2\Delta Q$ \cite{bergonzi2026genliqss}.
 
-Sei $s = (t - t_k)/H \in [0, 1]$ die normierte Segmentkoordinate \"uber den geplanten Selbst-Horizont $H$ (mit $H = 2\tau$ bei \texttt{eLIQSS} und $H = \tau$ bei \texttt{CheQSS}). Im lokalen linearen Modell $\tdot{x}_i = a_{ii} q_i + u_i$ lautet die Fehler-ODE f\"ur $p_i(t) = x_i(t) - q_i(t)$ somit $\tdot{p}_i + a_{ii} p_i = a_{ii} x_i + u_i - \tdot{q}_i$, bzw.\ $\tdot{q}_i = \tdot{x}_i - \tdot{p}_i$. Verlangt man eine der beiden Formen f\"ur den normierten Defekt $p_i(t)/\dq_i$ (mit Vorzeichen $\sigma = \mathrm{sgn}(f_i^{(p)}) = \pm 1$):
+Sei $s=(t-t_k)/H\in[0,1]$ mit $H=2\tau$ bei \texttt{eLIQSS} und $H=\tau$ bei \texttt{CheQSS}. Schreibe $0$ f\"ur den lokalen Zeitursprung und $a=a_{ii}$, $X=x_i(0)$. Die stetige Vergleichsbahn $\tdot y_i=a y_i+u_i$ mit $y_i(0)=X$ liefert $d=y_i^{(p)}(0)=D_i(X,0)$, also die $(p-1)$-te Ableitung ihrer rechten Seite. Der Solver pr\"uft zuerst, ob das Polynom aus \glref{eq:II_8_liqss_poly} im Startband liegt (f\"ur hinreichend gro{\ss}es $\abs{a}$). Bei verschwindendem $d$ entf\"allt ebenfalls die Formwahl. Sonst bestimmt $\sigma=\mathrm{sgn}(d)$ die Form des Fehlers $p_i=x_i-q_i$ im neuen Segment $\tdot x_i=a q_i+u_i$.
 \begin{align}
   \text{\texttt{eLIQSS}$p$:} \qquad & p_i(t) = \sigma\,\dq_i\,(2s - 1)^p,
   \label{eq:II_8_eliqss_poly} \\
   \text{\texttt{CheQSS}$p$:} \qquad & p_i(t) = \sigma\,\dq_i\,\chebpoly{p}(2s - 1),
   \label{eq:II_8_cheqss_poly}
 \end{align}
-wobei $\chebpoly{p}(z)$ das Tschebyscheff-Polynom erster Art vom Grad $p$ ist ($\chebpoly{1}(z) = z$, $\chebpoly{2}(z) = 2z^2 - 1$, $\chebpoly{3}(z) = 4z^3 - 3z$), so folgt der Segmenthorizont direkt aus der Abgleichgleichung der $p$-ten Ableitung von $q_i = x_i - p_i$ (da $q_i$ nur Grad $p-1$ hat, gilt $q_i^{(p)} \equiv 0$, also $x_i^{(p)} \equiv p_i^{(p)}$):
+Hier ist $\chebpoly{p}$ das Tschebyscheff-Polynom erster Art mit $\chebpoly{1}(z)=z$, $\chebpoly{2}(z)=2z^2-1$ und $\chebpoly{3}(z)=4z^3-3z$. Aus $\tdot q_i=\tdot x_i-\tdot p_i$ und $\deg q_i<p$ folgt $x_i^{(p)}=p_i^{(p)}$. Diese Segmentableitung ist im Allgemeinen verschieden von $d$.
 \begin{itemize}
-  \item F\"ur $p=1$ ist $p_i(0)=-\sigma\dq_i$ und $\tdot{p}_i=2\sigma\dq_i/H$; bei der Vorlaufwahl $q_i(0)=x_i(0)+\sigma\dq_i$ gilt lokal $\tdot{x}_i(0)=d_0+\sigma a_{ii}\dq_i$. Gleichsetzen liefert au{\ss}erhalb der Gleichgewichtsklemmung mit $\mathrm{ratio}=\abs{d_0}/\dq_i$ und positivem Nenner die gleiche physische Dauer $H=2/(\mathrm{ratio}+a_{ii})$ f\"ur beide Familien. \texttt{\_generalised\_segment\_times} gibt aber getrennte Formparameter zur\"uck: $\tau=H/2$ f\"ur \texttt{eLIQSS1} und $\tau=H$ f\"ur \texttt{CheQSS1}.
-  \item F\"ur $p = 2, 3$ liefert dieselbe Bedingung $x_i^{(p)}(0) = p_i^{(p)}$ in \texttt{\_generalised\_segment\_times} genau ein quadratisches bzw.\ kubisches Polynom f\"ur die positive kleinste Wurzel $\tau$ bzw.\ $H$ (z.\,B.\ $-16 + 8 a_{ii} H + (\abs{x_i''}/\dq_i - a_{ii}^2) H^2 = 0$ bei \texttt{CheQSS2} wegen $\mathrm{d}^2(\dq_i \chebpoly{2}(2t/H - 1))/\mathrm{d}t^2 = 16\,\dq_i / H^2$).
+  \item F\"ur $p=1$ ist $p_i(0)=-\sigma\dq_i$, $\tdot p_i=2\sigma\dq_i/H$ und $\tdot x_i(0)=d+\sigma a\dq_i$. Gleichsetzen liefert bei positivem Nenner $H=2/(\abs{d}/\dq_i+a)$ f\"ur beide Familien. Die Formparameter sind $\tau=H/2$ f\"ur \texttt{eLIQSS1} und $\tau=H$ f\"ur \texttt{CheQSS1}.
+  \item Bei \texttt{CheQSS2} gilt $d=a^2X+a u_{i,0}+u_{i,1}$. Die Fehlerform ergibt $p_i(0)=\sigma\dq_i$, $\tdot p_i(0)=-8\sigma\dq_i/H$ und $\tddot p_i=16\sigma\dq_i/H^2$. Daher ist $\tddot x_i(0)=a\{a(X-\sigma\dq_i)+u_{i,0}+8\sigma\dq_i/H\}+u_{i,1}$. Gleichsetzen mit $\tddot p_i$ und Multiplikation mit $H^2/(\sigma\dq_i)$ liefert $-16+8aH+(\abs{d}/\dq_i-a^2)H^2=0$. Die Routine \texttt{\_generalised\_segment\_times} sucht die kleinste positive Nullstelle, bei Ordnung drei entsprechend die einer kubischen Gleichung.
 \end{itemize}
 Daraus folgen zwei weitere strukturelle Einsichten:
 \begin{itemize}
@@ -205,18 +205,18 @@ Betrachten wir eine schnelle R\"uckf\"uhrung $\tdot{x} = 1000\,(0{,}03 - q)\,\un
 \begin{rechenbeispiel}[Handrechnung \texttt{LIQSS2} am linearen Rampenantrieb und $2\times 2$-\texttt{mLIQSS1}-Paar]
 \label{bsp:II_8_mliqss_liqss2_hand}
 \begin{enumerate}
-  \item \textbf{\texttt{LIQSS2} an $\tdot{x}_1 = -10\,q_1 + 10\,u$, $\tdot{u} = 1$ ($x_1(0) = 0$, $u(0) = 0{,}2$, $\qstate{1} = 0$, $\dq_1 = 0{,}1$):}
-  Am Start gilt $a_{11} = -10$, $u_{1,0} = 10\cdot 0{,}2 = 2$ und $u_{1,1} = 10\cdot 1 = 10$ (da $u(s) = 0{,}2 + s$). Mit $\tdot{x}_1(0) = 2$ und $\tddot{x}_1(0) = a_{11} q_{1,1} + u_{1,1} = 10 = d_0 > 0$ pr\"uft \texttt{LIQSS2} nach \glref{eq:II_8_dfut} die rechte Bandkante $q_{\mathrm{fut}} = x_1(0) + \dq_1 = +0{,}1$:
+  \item \textbf{\texttt{LIQSS2} an einer Rampe.} Betrachte ein einzelnes Update f\"ur $\tdot{x}_1=-10q_1+10u$, $\tdot u=1$, $x_1(0)=0$, $u(0)=0{,}2$ und $\dq_1=0{,}1$. Das alte Polynom $q_1^{\mathrm{alt}}(s)=0$ ist hier vorgegeben. Beim regul\"aren Start berechnet der Solver dagegen auch die Anfangssteigung.
+  Es gilt $a_{11}=-10$, $u_{1,0}=2$, $u_{1,1}=10$ und $d_0=10$. Damit pr\"uft man nach \glref{eq:II_8_dfut} die beiden Kanten.
   \[
-    \hat{d}_{\mathrm{fut}} = (-10)^2(0{,}1) + (-10)(2) + 10 = 10 - 20 + 10 = 0.
+    D_1(-0{,}1,0)=-10-20+10=-20,\qquad D_1(0{,}1,0)=10-20+10=0.
   \]
-  Wegen $d_0 \cdot \hat{d}_{\mathrm{fut}} = 0 \le 0$ greift unmittelbar die R\"uckw\"artsrekursion~\eqref{eq:II_8_liqss_poly}:
+  Die rechte Kante ist die Nullstelle. Aus \glref{eq:II_8_liqss_poly} folgt
   \[
     q_{1,1} = -\frac{u_{1,1}}{a_{11}} = -\frac{10}{-10} = +1,
     \qquad
     q_{1,0} = \frac{1\cdot q_{1,1} - u_{1,0}}{a_{11}} = \frac{1 - 2}{-10} = +0{,}1 \in [-0{,}1,\, +0{,}1].
   \]
-  Mit $\qstate{1}(s) = 0{,}1 + s$ wird die rechte Seite exakt $\tdot{x}_1(s) = -10(0{,}1 + s) + (2 + 10 s) \equiv +1$, d.\,h.\ $x_1(s) = s$ und $q_1(s) = 0{,}1 + s$ laufen dauerhaft im konstanten Abstand $q_1 - x_1 \equiv +0{,}1$ der Rampe nach --- v\"ollig ohne steifes Chattering!
+  Somit gilt $\tdot x_1=-10(0{,}1+s)+2+10s=1$, also $x_1=s$ bei konstantem Abstand $0{,}1$. Setzt man stattdessen $u(0)=0{,}19$, so sind die Randwerte $-19$ und $+1$. Der rechte Wert hat dasselbe Vorzeichen wie $d_0$. Dennoch liegt $q^*_{1,0}=0{,}09$ im Band. Die Meldung $0{,}09+s$ ergibt wieder $\tdot x_1=1$.
   \item \textbf{Gekoppelte Paarl\"osung mit \texttt{mLIQSS1} an gedrehter $2 \times 2$-Matrix:}
   Betrachte $\tdot{\statevec{x}} = \mat{A}\statevec{x}$ mit $\mat{A} = \bigl(\begin{smallmatrix} -20{,}5 & +19{,}5 \\ +19{,}5 & -20{,}5 \end{smallmatrix}\bigr)$ (Eigenwerte $-1$ und $-40$), Startwert $\statevec{x}(0) = (1, 0)\transpose$, Quantum $\dq = 0{,}1$ und Horizont $H = 0{,}005\,\unit{s}$. Das explizite $2 \times 2$-System~\eqref{eq:II_8_mliqss1_system} $(\eye_2 - H\mat{A})\statevec{q} = \statevec{x}(0)$ lautet:
   \[
@@ -236,16 +236,16 @@ Betrachten wir eine schnelle R\"uckf\"uhrung $\tdot{x} = 1000\,(0{,}03 - q)\,\un
 
 \begin{algorithmus}[\texttt{LIQSS}/\texttt{mLIQSS}-Ereignisupdate mit Paar-Erkennung]
 \label{alg:II_8_mliqss}
-\textbf{Eingabe:} Aktuelle Zust\"ande $\xpoly{}$, Meldungen $\qpoly{}$, lineare Koeffizienten $\mat{J}$, f\"allige Indizes $I$, Kopplungstoleranz $\mathrm{tol}_{\mathrm{cpl}}$.
+\textbf{Eingabe.} Variante, Ordnung $p\in\{1,2,3\}$, Ereigniszeit $t$, seit dem Segmentstart verstrichene Zeit $h$, Restzeit $R>0$, Quanten $\dq_i>0$, bisherige Polynome $x_i,q_i,q_i^-$, geordnete f\"allige Indizes $I$ und Kopplungstoleranz $\mathrm{tol}_{\mathrm{cpl}}$. Gegeben sei eine Routine $\mathcal{L}(t,q)$ f\"ur die Taylor-Koeffizienten $r_{i,k}$ von $f_i(t+s,q(s))$ bis $k=p-1$ und die Jacobimatrix $\mat{J}=f_q(t,q(0))$. Die Routine legt auch die numerische Ableitungsbildung fest. Alle Daten seien dimensionslos skaliert.
 \begin{enumerate}
-  \item \textbf{Einzelkandidaten (\texttt{LIQSS}$p$):} Berechne f\"ur jedes $i \in I$ nach \defref{def:II_8_liqss} das Einzelpolynom $\qpoly{i}^{\mathrm{cand}}$ und setze $\Delta q_i = \qpoly{i}^{\mathrm{cand}} - \qpoly{i}$.
-  \item \textbf{Paar-Pr\"ufung (\texttt{mLIQSS}, Aufruf-lokal $O((\abs{\mathrm{due}}+R)N)$ durch Zeilen-Caching):} F\"ur jedes $i \in I$ mit $\Delta q_i \neq \zero$ und bereits zwischengespeicherter Zeilenskala $S_i = \max(1, \normt{\mat{J}_{i,\cdot}}{\infty})$:
+  \item \textbf{Einzelkandidaten.} Verschiebe alle drei Polynome von $s$ nach $h+s$. Setze $X_i=x_i(0)$ im neuen Zeitursprung. Bestimme $(r,\mat{J})=\mathcal{L}(t,q)$ mit den alten Meldungen neu und setze $x_{i,0}=X_i$ sowie $x_{i,k+1}=r_{i,k}/(k+1)$ f\"ur $0\le k<p$. Berechne f\"ur jedes $i\in I$ nach \defref{def:II_8_liqss} mit $a=J_{ii}$ das Meldepolynom $\qpoly{i}^{\mathrm{cand}}$ und setze $\Delta q_i=\qpoly{i}^{\mathrm{cand}}-\qpoly{i}$. Nutze bis zur gemeinsamen \"Ubernahme dieselben alten Daten.
+  \item \textbf{Paarpr\"ufung nur bei \texttt{mLIQSS}.} Gehe $I$ in der gegebenen Reihenfolge durch. \"Uberspringe bereits gebundene $i$ und $\Delta q_i=\zero$. Berechne je ben\"otigter Zeile $S_i=\max(1,\normt{\mat{J}_{i,\cdot}}{\infty})$ nur einmal.
   \begin{enumerate}
-    \item Pr\"ufe je ungebundenem $j\ne i$ beide Kopplungsschwellen $\abs{J_{ij}}>\mathrm{tol}_{\mathrm{cpl}} S_i$ und $\abs{J_{ji}}>\mathrm{tol}_{\mathrm{cpl}} S_j$. Vorw\"arts vergleiche Koeffizienten von $r_j$ mit $r_j+J_{ji}\Delta q_i$ ($r$ sind RHS-Koeffizienten). Bilde den Partnervorschlag $q_j^*$ aus $x_j$ mit Randversatz $\pm\dq_j$ nach dem Vorzeichen des h\"ochsten neuen RHS-Koeffizienten, ersatzweise des Konstantterms (null gilt positiv).
+    \item Pr\"ufe in aufsteigender Indexfolge je ungebundenem $j\ne i$ beide Kopplungsschwellen $\abs{J_{ij}}>\mathrm{tol}_{\mathrm{cpl}} S_i$ und $\abs{J_{ji}}>\mathrm{tol}_{\mathrm{cpl}} S_j$. Vorw\"arts vergleiche Koeffizienten von $r_j$ mit $r_j+J_{ji}\Delta q_i$ ($r$ sind RHS-Koeffizienten). Bilde den Partnervorschlag $q_j^*$ aus $x_j$ mit Randversatz $\pm\dq_j$ nach dem Vorzeichen des h\"ochsten neuen RHS-Koeffizienten, ersatzweise des Konstantterms (null gilt positiv).
     \item R\"uckw\"arts vergleiche $r_i+J_{ii}\Delta q_i$ mit $r_i+J_{ii}\Delta q_i+J_{ij}(q_j^*-q_j)$, nicht mit dem alten $r_i$. In jeder Richtung muss mindestens ein Vergleichspaar $(u,v)$ die Bedingung $\abs{u-v}>\tfrac12\abs{u+v}+1024\,\macheps\max(1,\abs{u},\abs{v})$ erf\"ullen. Ein R\"ucktest $0\to0{,}5$ besteht, auch wenn der Vergleich vor der eigenen Aktualisierung $1\to1{,}5$ nicht bestehen w\"urde.
-    \item W\"ahle den Partner mit dem gr\"o{\ss}ten $\abs{u-v}/\max(1,\abs{u},\abs{v})$ unter den Vergleichen beider Richtungen. Bei Gleichstand bleibt der zuerst gescannte Index. Versuche nur f\"ur dieses Paar das System~\eqref{eq:II_8_mliqss_matching} mit dem Startwerttest und gegebenenfalls der Bisektion auf $H$. Nur bei Erfolg ver\"offentliche beide Polynome gemeinsam; sonst bleiben die Einzelkandidaten.
+    \item W\"ahle den Partner mit gr\"o{\ss}tem Quotienten $\abs{u-v}/\max(1,\abs{u},\abs{v})$ \"uber alle Vergleichspaare beider Richtungen. Bei Gleichstand gewinnt der erste. Nur f\"ur diesen Partner bilde die Paarmatrix $A=J_{\{i,j\},\{i,j\}}$ und $u=r_{\rm Paar}-Aq_{\rm Paar}$. Integriere $\tdot x=Aq+u$ mit unbekanntem Meldepolynom vom Grad $<p$ und l\"ose \eqref{eq:II_8_mliqss_matching}. Ein unl\"osbares System hat $V=\infty$, sonst $V(H)=\max_{\alpha=i,j}\abs{q_\alpha(0)-x_\alpha(0)}/\dq_\alpha$. Bei $V(R)\le1+10^{-10}$ nutze $H=R$. Sonst verlange $V(0)\le1+10^{-10}$ und halbiere $[0,R]$ genau 72-mal. Ersetze bei $V(\mathrm{Mitte})\le1$ die Untergrenze, sonst die Obergrenze. Akzeptiere die letzte Untergrenze nur oberhalb $1024\,\macheps\max(1,R)$. Bei Erfolg binde beide Indizes und ersetze ihre Kandidaten. Ohne Erfolg bleiben die Einzelmeldungen bestehen.
   \end{enumerate}
-  \item \textbf{Prognose:} Plane f\"ur alle aktualisierten Komponenten das Minimum aus Bandkontakt $\abs{\xpoly{k} - \qpoly{k}^-} = \dq_k$ und Richtungswechsel $\hat{d}_k(s) = 0$.
+  \item \textbf{Prognose.} \"Ubernimm alle f\"alligen und gebundenen Meldungen gleichzeitig. Setze nur dort $q_i^-$ gem\"a{\ss} \defref{def:II_8_liqss} neu an. Behalte sonst $q_i$ und $q_i^-$ in ihrer verschobenen Form. Werte $\mathcal{L}(t,q)$ mit den neuen Meldungen erneut aus und bilde alle $x_i$ wie im ersten Schritt mit unver\"anderten $X_i$. Berechne daraus mit den neuen $r$, $\mat{J}$ und $q$ die Wartezeiten nach \defref{def:II_8_liqss} einschlie{\ss}lich $\hat d_i(s)=D_i(q_i(s),s)$ aus \glref{eq:II_8_dfut}. Suche positive Treffer nur bis $R$. Gib $x_i,q_i,q_i^-$ und die Wartezeiten zur\"uck. Liegt keine Wartezeit unter $R$, werte $x_i(R)$ ohne weitere Meldung am Endpunkt aus.
 \end{enumerate}
 \end{algorithmus}
 
@@ -297,7 +297,7 @@ for name, res in (
   \bottomrule
 \end{tabular}
 \end{center}
-Man erkennt unmittelbar die exakte Gleichheit \texttt{eLIQSS1} $=$ \texttt{CheQSS1} ($49$ Ereignisse) sowie die weitere Reduktion um ein Drittel gegen\"uber \texttt{eLIQSS} ($6 \to 4$ bzw.\ $3 \to 2$) bei \texttt{CheQSS2/3} durch die optimale Tschebyscheff-Verteilung.
+In diesem Versuch z\"ahlen \texttt{eLIQSS1} und \texttt{CheQSS1} jeweils $49$ Ereignisse. Gegen\"uber \texttt{eLIQSS} sinkt die Zahl bei \texttt{CheQSS} f\"ur Ordnung zwei und drei jeweils um ein Drittel ($6\to4$ und $3\to2$). Die Zahlen allein vergleichen weder die gesamte Bahn noch die Laufzeit.
 
 \textbf{2. M3-Studie auf der $N=20$-Diffusionskette (\texttt{m3\_perf\_scaling\_study.json}):} W\"ahrend \texttt{liqss1} ($1532$ Ereignisse, Rel.-$L^2$-Fehler $\scinum{4{,}106}{-4}$) und \texttt{liqss2} ($183$ Ereignisse, Fehler $\scinum{6{,}189}{-4}$) die akzeptierten Ereigniszahlen deutlich senken, verursachen die dichten zentrierten Finite-Differenzen-Jacobimatrizen im portablen Python-Referenzsolver $62\,896$ bzw.\ $12\,995$ RHS-Auswertungen ($1{,}439\,\unit{s}$ bzw.\ $0{,}470\,\unit{s}$). Mit analytischer oder sp\"arlicher Jacobimatrix verschwindet dieser Referenz-Overhead.
 
@@ -335,7 +335,7 @@ Warum klassische explizite QSS2/QSS3-Verfahren auf steifen chemischen oder elekt
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu steifen QSS-Verfahren]
-Steife R\"uckkopplungen erfordern implizite Quantisierung: \texttt{LIQSS} vermeidet Oszillationen bei diagonaler Steifigkeit durch lokale Gleichgewichtsklemmung, \texttt{mLIQSS} koppelt stark r\"uckgekoppelte Zustandspaare im $2p\times 2p$-System, \texttt{eLIQSS}/\texttt{CheQSS} dehnen Segmente durch Bandformung gem\"a{\ss} der jeweiligen Polynomform innerhalb der Grenzen $\pm\dq$, und \texttt{LIQSS-BDF} delegiert hochgekoppelte steife Bl\"ocke sauber an einen impliziten Zeitschrittl\"oser.
+Im skalaren ged\"ampften Modell mit festem Eingang erreicht \texttt{LIQSS1} die Gleichgewichtsmeldung nach endlich vielen Updates (\satzref{satz:II_8_capture}). \texttt{mLIQSS} gleicht r\"uckgekoppelte Paare gemeinsam ab. Die L\"osbarkeit des $2p\times2p$-Systems beweist keine allgemeine Stabilit\"at. \texttt{eLIQSS} und \texttt{CheQSS} formen den Segmentfehler, \texttt{LIQSS-BDF} behandelt ausgew\"ahlte Bl\"ocke mit einem impliziten Zeitschrittverfahren.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

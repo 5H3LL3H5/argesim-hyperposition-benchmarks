@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import sys
 from collections.abc import Sequence
+from fractions import Fraction
 
 from ..ivp import InitialValueProblem, IntegrationError, IntegrationResult, SolverStats
 from ._clock import _on_elapsed_clock
@@ -685,6 +686,37 @@ def _generalised_liqss_candidate(
     return candidate, horizon
 
 
+def _damped_liqss2_candidate(
+    state: Sequence[float],
+    old_message: Sequence[float],
+    rhs: Sequence[float],
+    diagonal: float,
+    quantum: float,
+) -> list[float]:
+    # Migoni et al. (2013), Eqs. (8)-(9): compare both band edges.
+    # D(z) = a**2 * (z - intercept). Even rounding r - a*q_old
+    # before the comparison can reverse the decision by one ulp.
+    value, left_slope = state[:2]
+    if not all(math.isfinite(v) for v in (*old_message, *rhs, value, quantum)):
+        raise IntegrationError("LIQSS2 input coefficients are not finite")
+    a = Fraction(diagonal)
+    u0 = Fraction(rhs[0]) - a * Fraction(old_message[0])
+    u1 = Fraction(rhs[1]) - a * Fraction(old_message[1])
+    slope = -u1 / a
+    intercept = (slope - u0) / a
+    offset = intercept - Fraction(value)
+    if abs(offset) <= Fraction(quantum):
+        try:
+            return [float(intercept), float(slope)]
+        except OverflowError as exc:
+            raise IntegrationError("LIQSS2 equilibrium is not finite") from exc
+
+    edge = value + quantum if offset < 0 else value - quantum
+    if not math.isfinite(edge):
+        raise IntegrationError("LIQSS2 band edge is not finite")
+    return [edge, left_slope]
+
+
 def _liqss_candidate(
     state_index: int,
     x: Sequence[Sequence[float]],
@@ -695,6 +727,13 @@ def _liqss_candidate(
     order: int,
 ) -> list[float]:
     diagonal = jacobian[state_index][state_index]
+    diagonal_floor = 512.0 * sys.float_info.epsilon * max(1.0, abs(diagonal))
+    if order == 2 and diagonal < -diagonal_floor:
+        return _damped_liqss2_candidate(
+            x[state_index], q[state_index], rhs_coefficients[state_index],
+            diagonal, quantum,
+        )
+
     inputs = _input_coefficients(
         state_index, q, rhs_coefficients, jacobian, order
     )
@@ -717,7 +756,6 @@ def _liqss_candidate(
             * inputs[derivative_order]
             * math.factorial(derivative_order)
         )
-    diagonal_floor = 512.0 * sys.float_info.epsilon * max(1.0, abs(diagonal))
     if actual_derivative * estimate > 0.0 or abs(diagonal) <= diagonal_floor:
         return [future_value] + list(x[state_index][1:order])
 

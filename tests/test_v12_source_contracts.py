@@ -23,6 +23,60 @@ CANONICAL = ROOT / "book/canonical"
 QUALITY = ROOT / "docs/quality/didactic_excellence"
 
 
+def test_workflow_and_balance_checks_survive_blind_extraction(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    def algorithm(chapter):
+        path, = (CANONICAL / "band1").glob(f"ch{chapter:02}_*.tex")
+        target = tmp_path / str(chapter)
+        extract_blind_algorithm_bundle(path, output_dir=target, root=ROOT)
+        return (target / path.stem / "algorithm_spec.md").read_text(encoding="ascii")
+
+    workflow = algorithm(1)
+    assert r"\log_2(D(h)/D(h/2))" in workflow
+    assert "Ereignisfolge" in workflow and "Referenzablauf" in workflow
+    model = algorithm(2)
+    assert r"\dot{B}_{\mathrm{ein}}-\dot{B}_{\mathrm{aus}}+\Sigma_B" in model
+    assert r"i^+-i^-=(\Usrc^+-\Usrc^-)/\Rres" in model
+    assert r"\partial g/\partial z" in model
+
+
+def test_brent_scaled_secant_and_resolution_modes_match_the_printed_algorithms():
+    from argesim_benchmarks.solvers.roots import EventBracket, brentq
+
+    calls = []
+
+    def linear(x):
+        calls.append(x)
+        return x - 1.5
+
+    assert brentq(linear, 0.0, 4.0) == 1.5
+    assert calls[:3] == [0.0, 4.0, math.nextafter(1.5, 0.0)]
+    lo, hi = 1.0, math.nextafter(1.0, math.inf)
+    target = (Fraction(lo) + Fraction(hi)) / 2
+
+    def residual(x):
+        return float(Fraction(x) - target)
+
+    for a, b in ((lo, hi), (hi, lo)):
+        assert brentq(residual, a, b, tol=2.0**-54) == lo
+        bracket = brentq(residual, a, b, tol=2.0**-54, return_bracket=True)
+        assert bracket == EventBracket(lo, hi, residual(lo), residual(hi))
+
+    for glob, label in (("band1/ch03_*.tex", "I_3_brent"), ("band2/ch15_*.tex", "II_5_brent_ulp")):
+        path, = CANONICAL.glob(glob)
+        text = path.read_text(encoding="ascii")
+        block = text.split(r"\label{alg:" + label + "}", 1)[1].split(r"\end{algorithmus}", 1)[0]
+        assert r"s=a L(u,v,w)+b L(v,u,w)+c L(w,u,v)" in block
+        assert r"s=b-\frac{(b-a)v}{v-u}" in block
+        assert r"return\_bracket" in block.split(r"\textbf{Ausgabe:", 1)[0]
+        assert "bei Gleichstand den linken" in block
+        if label == "I_3_brent":
+            assert repr(calls[2]).replace(".", "{,}") in block
+
+
 def test_cp2_string_profile_errors_keep_grid_and_time_distinct():
     from argesim_benchmarks.models.cp2_parallel_and_distributed import (
         CP2SwingingRopeParameters,
@@ -712,3 +766,458 @@ def test_astra_atlas_delta_draws_the_required_node_roles_and_edges():
             missing = required_edges - edges
             unexpected = edges - required_edges
             assert not (missing or unexpected), (key, missing, unexpected)
+
+
+def test_equilibrium_and_adaptive_steps_have_standalone_inputs(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    def read_pair(number):
+        path, = (CANONICAL / "band1").glob(f"ch{number:02}_*.tex")
+        extract_blind_algorithm_bundle(path, output_dir=tmp_path, root=ROOT)
+        directory = tmp_path / path.stem
+        spec = (directory / "algorithm_spec.md").read_text(encoding="ascii")
+        prereqs = (directory / "prerequisites.md").read_text(encoding="ascii")
+        for label in re.findall(r"\\(?:eqref|glref)\{(eq:I_\d+_\w+)\}", spec):
+            assert prereqs.count(rf"\label{{{label}}}") == 1, label
+        assert "Ausgabe" in spec
+        return spec
+
+    equilibrium = read_pair(4)
+    for token in (r"\mathrm{tol}>0", r"K_{\max}", r"\hat a-a", r"\varepsilon", "unentschieden"):
+        assert token in equilibrium
+    explicit = read_pair(6)
+    for token in (r"q=\hat p+1", r"E=0", r"\max(E,10^{-14})", "Hermite"):
+        assert token in explicit
+    implicit = read_pair(7)
+    for token in (r"Z=Y+\Delta", r"\mat{M}^{-1}r(Z)", r"\le0{,}01", r"E^{-1/3}", "Nullpivot"):
+        assert token in implicit
+
+
+def test_convergence_bound_and_embedded_error_have_their_validity_ranges():
+    def source(number):
+        path, = (CANONICAL / "band1").glob(f"ch{number:02}_*.tex")
+        return path.read_text(encoding="ascii")
+
+    convergence = source(5).split(r"\label{satz:I_5_konvergenz}", 1)[1].split(r"\end{satzbox}", 1)[0]
+    assert r"\le\min(\hstep_0,\hmax)" in convergence
+    # The increment h**2 on y'=0 has local error h**3, with C=0.1 only for small h.
+    c = Fraction(1, 10)
+    assert c**3 <= c * c**2 and 1**3 > c * 1**2
+
+    adaptive = source(6)
+    nodes = (0, Fraction(1, 2), Fraction(3, 4), 1)
+    weights = (Fraction(7, 24), Fraction(1, 4), Fraction(1, 3), Fraction(1, 8))
+    defect = sum(w * t**2 for w, t in zip(weights, nodes)) - Fraction(1, 3)
+    assert defect == Fraction(1, 24) and r"\hstep^3/24" in adaptive
+    assert Fraction(1, 600) - Fraction(1, math.factorial(6)) == Fraction(1, 3600)
+    assert r"\hstep^6/3600" in adaptive and r"\hstep^6/600" in adaptive
+    # Static log-error model, without clipping. I converges, PI has a root below -1.
+    k = Fraction(19, 10)
+    assert abs(1 - k) < 1 and 2 - Fraction(11, 10) * k < 0
+    assert r"P(-1)=-0{,}09" in adaptive
+
+
+def test_bdf_and_transport_boundary_cases():
+    stability, = (CANONICAL / "band1").glob("ch07_*.tex")
+    bdf = stability.read_text(encoding="ascii")
+    r = 1 + math.sqrt(2)
+    assert math.isclose(r**2 / (1 + 2 * r), 1.0, rel_tol=1e-15)
+    assert "doppelte Wurzel" in bdf and r"y_n=y_0+n d_0" in bdf
+
+    transport, = (CANONICAL / "band1").glob("ch10_*.tex")
+    pde = transport.read_text(encoding="ascii")
+    # Alternating Fourier mode with a < 0 and |a| h / dx = 1/2.
+    a, nu = -1, Fraction(1, 2)
+
+    def gain(speed):
+        return 1 - nu * (speed * nu - (-speed * nu)) / abs(a)
+
+    assert gain(a) == Fraction(3, 2) and gain(abs(a)) == Fraction(1, 2)
+    assert r"\tfrac{\abs{a}\CFL}{2}" in pde and r"\CFL(3-\CFL)/2\le1" in pde
+    assert r"\alpha t\pi^4/(12L^2N^2)" in pde and r"0\le-\hstep\lambda_1\le2" in pde
+
+
+def test_rattle_on_the_circle_matches_the_angle_map_and_indexed_grid(tmp_path):
+    from argesim_benchmarks.solvers.dae import rattle_circle_step, solve_rattle_pendulum
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    ch, = (CANONICAL / "band1").glob("ch08_*.tex")
+    extract_blind_algorithm_bundle(ch, output_dir=tmp_path, root=ROOT)
+    bundle = tmp_path / ch.stem
+    algorithm = (bundle / "algorithm_spec.md").read_text(encoding="ascii")
+    theorem = (bundle / "prerequisites.md").read_text(encoding="ascii")
+    for marker in (r"\statevec{a}=(0,-g_0)", r"s=k\hstep", r"10^{-12}\hstep", r"256\cdot2^{-52}"):
+        assert marker in algorithm
+    assert r"\arcsin(\hstep\nu)" in theorem and r"\dd\theta\wedge\dd\omega" in theorem
+    sol = solve_rattle_pendulum(t_bound=10, step=0.01)
+    assert len(sol.times) == 1001 and sol.times[-1] == 10
+    assert all(0.009 < b - a < 0.011 for a, b in zip(sol.times, sol.times[1:]))
+    for h in (0.04, -0.04):
+        length, g, angle, omega = 1.2, 9.81, 0.6, -0.2
+        q = (length * math.sin(angle), -length * math.cos(angle))
+        v = (omega * -q[1], omega * q[0])
+        pos, vel = rattle_circle_step(q, v, h, length=length, acceleration=(0, -g))
+        half = omega - 0.5 * h * g * math.sin(angle) / length
+        end = angle + math.asin(h * half)
+        rate = half - 0.5 * h * g * math.sin(end) / length
+        assert math.dist(pos, (length * math.sin(end), -length * math.cos(end))) < 1e-14
+        assert math.dist(vel, (-rate * pos[1], rate * pos[0])) < 1e-13
+
+
+def test_rattle_experiments_keep_their_own_time_and_residual_scale():
+    from argesim_benchmarks.solvers.dae import solve_rattle_pendulum
+
+    path, = (CANONICAL / "band2").glob("ch14_*.tex")
+    chapter = path.read_text(encoding="ascii")
+    assert r"\dd S=-p\transpose\dd q+P\transpose\dd Q" in chapter
+    assert "zweier symplektischer Euler-Halbschritte" not in chapter
+    rotor = chapter.split(r"\label{eq:II_4_rattle_v}", 1)[1].split(r"\end{enumerate}", 1)[0]
+    assert r"z=\hstep\norm{\statevec{v}}/\ell" in rotor
+    for steps in (10, 20):
+        phase = steps * (math.asin(1 / steps) - 1 / steps)
+        assert f"{phase:.8f}".replace(".", "{,}") in rotor
+        assert f"n={steps}" in rotor
+
+    result = solve_rattle_pendulum(t_bound=10.0, step=0.04)
+    assert len(result.times) == 251
+    energy = [0.5 * (vx**2 + vy**2) + 9.81 * y for _, y, vx, vy in result.differential]
+    assert round(max(map(abs, energy)), 4) == 0.0579
+    assert result.max_residual <= 4 * math.ulp(1.0)
+    # The table records the observed run, not a platform-independent error bound.
+    row, = (s for s in chapter.splitlines() if s.strip().startswith(r"\texttt{RATTLE} (symplektisch, nativ)"))
+    for number in (r"2{,}22\cdot 10^{-16}", r"4{,}44\cdot 10^{-16}", r"5{,}79\cdot 10^{-2}"):
+        assert number in row
+
+
+def test_qss_sweep_separates_event_growth_from_error_reduction():
+    chapter, = (CANONICAL / "band2").glob("ch17_*.tex")
+    table = chapter.read_text(encoding="ascii").split(
+        r"\label{tab:II_7_me08_sweep}", 1
+    )[1].split(r"\bottomrule", 1)[0]
+    manifest = ROOT / "book/figures/band2/me08_v11_plot_manifest.json"
+    data = json.loads(manifest.read_text(encoding="ascii"))["sweep"]["corrected"]
+    series = [data[f"qss{order}"] for order in range(1, 4)]
+    ratios = [v[-1]["events"] / v[0]["events"] for v in series]
+    ratios.extend(v[0]["abs_err"] / v[-1]["abs_err"] for v in series)
+    for name, numbers, places in (
+        ("Quot.", ratios, 2),
+        ("Exponent", [math.log(r, 64) for r in ratios], 4),
+    ):
+        row, = (line for line in table.splitlines() if name in line and "&" in line)
+        cells = [v.strip().strip("$") for v in row.split("\\\\")[0].split("&")[1:]]
+        assert cells == [format(v, f".{places}f").replace(".", "{,}") for v in numbers]
+
+
+def test_qss_truncation_and_two_edge_rule_are_available_to_the_reader(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    explicit, = (CANONICAL / "band2").glob("ch17_*.tex")
+    implicit, = (CANONICAL / "band2").glob("ch18_*.tex")
+    for chapter in (explicit, implicit):
+        extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+    text = explicit.read_text(encoding="ascii")
+    assert r"\statevec{R}_p(s)" in text and r"r=-s^2" in text
+    spec = (tmp_path / explicit.stem / "algorithm_spec.md").read_text(encoding="ascii")
+    assert r"q_{i,m}\leftarrow x_{i,m}" in spec and "[0:p-1]" not in spec
+    prereq = (tmp_path / implicit.stem / "prerequisites.md").read_text(encoding="ascii")
+    for token in (r"\label{satz:II_8_capture}", r"D_i(z,s)", r"D_i(X\pm\Delta,0)"):
+        assert token in prereq
+    derivation = implicit.read_text(encoding="ascii")
+    assert r"d=a^2X+a u_{i,0}+u_{i,1}" in derivation
+    assert r"-16+8aH+(\abs{d}/\dq_i-a^2)H^2" in derivation
+
+
+def test_sine_amplitudes_and_orthonormal_coefficients_have_distinct_norms():
+    chapter, = (CANONICAL / "band3").glob("ch30_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    theorem = text.split(r"\label{satz:III_8_parseval}", 1)[1].split(r"\end{satzbox}", 1)[0]
+    assert r"\sqrt{2/L}\sin(k\pi x/L)" in theorem and r"\sum_{k\notin I_K}" in theorem
+    key = (CANONICAL / "appendices/appE_band3_loesungen.tex").read_text(encoding="ascii")
+    answer = key.split(r"\label{sol:III_8_2}", 1)[1].split(r"\subsection", 1)[0]
+    assert r"\normt{a}{2}^2=E_{\mathrm{ges}}/2" in answer
+    # Integrate the square of the tent 2*min(x, 1-x) over both halves.
+    norm_squared = 2 * 4 * Fraction(1, 2)**3 / 3
+    assert 2 * norm_squared == Fraction(2, 3)
+    retained = sum((8 / (math.pi * k)**2)**2 / 2 for k in (1, 3))
+    relative = math.sqrt(1 - retained / norm_squared)
+    assert round(relative, 6) == 0.047944 and r"0{,}047944" in answer
+
+
+def test_strang_coupling_uses_the_cubic_local_error_and_the_zero_frequency_limit():
+    chapter, = (CANONICAL / "band3").glob("ch30_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    key = (CANONICAL / "appendices/appE_band3_loesungen.tex").read_text(encoding="ascii")
+    answer = key.split(r"\label{sol:III_8_3}", 1)[1].split(r"\subsection", 1)[0]
+    task = text.split(r"\label{ex:III_8_3}", 1)[1].split(r"\end{aufgabe}", 1)[0]
+    assert r"\bigO(T^3[\mat{D},\mat{K}])" not in "".join(task.split())
+    assert r"-\frac{[D,[D,K]]}{24}+\frac{[K,[K,D]]}{12}" in text
+    assert r"\sinh(\omega T)/\omega" in text and "Grenzwert $T$" in text
+    assert r"-T^3\kappa\lambda^2(d_v-d_u)^2/24" in answer
+    lam, kappa = 2 * math.pi**2, 1.25
+    delta = lam * (0.06 - 0.03) / 2
+    omega = math.hypot(delta, kappa)
+    for t in (0.4, 0.002, 0.001):
+        damping = math.exp(-t * (kappa + lam * (0.06 + 0.03) / 2))
+        exact = damping * kappa * math.sinh(omega * t) / omega
+        split = damping * math.sinh(kappa * t)
+        if t == 0.4:
+            assert round(exact, 7) == 0.2220552 and round(split, 7) == 0.2215453
+        else:
+            assert math.isclose((split - exact) / t**3, -kappa * delta**2 / 6, rel_tol=0.005)
+
+
+def test_kalman_innovation_covariance_and_state_update_are_available(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    chapter, = (CANONICAL / "band3").glob("ch32_*.tex")
+    extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+    prereq = (tmp_path / chapter.stem / "prerequisites.md").read_text(encoding="ascii")
+    for label in ("kf_predict", "kf_update", "joseph"):
+        assert prereq.count(r"\label{eq:III_10_" + label + "}") == 1
+    assert r"\statevec{w}_j\statevec{v}_k\transpose" in prereq
+    # Correlation changes both the gain and the error variance.
+    gain = Fraction(1 + 1, 1 + 4 + 2)
+    assert gain == Fraction(2, 7)
+    assert (1 - 2*gain)**2 + 3*gain**2 == Fraction(3, 7) < Fraction(12, 25)
+
+
+def test_kalman_steady_state_distinguishes_prior_and_posterior():
+    from argesim_benchmarks.solvers.control.estimators import KalmanFilter
+
+    q, r = 0.09, 0.16
+    prior = (q + math.sqrt(q*q + 4*q*r)) / 2
+    gain = prior / (prior + r)
+    posterior = (1 - gain)**2 * prior + gain**2 * r
+    assert math.isclose(posterior + q, prior)
+    for start in (0.0, 1.0, 1e8):
+        kf = KalmanFilter([[1.0]], None, [[1.0]], [[q]], [[r]], p0=[[start]])
+        for _ in range(60):
+            kf.predict()
+            predicted = kf.p[0, 0]
+            kf.update(0.0)
+        assert math.isclose(predicted, prior) and math.isclose(kf.p[0, 0], posterior)
+    chapter, = (CANONICAL / "band3").glob("ch32_*.tex")
+    question = chapter.read_text(encoding="ascii").split(r"\label{ex:III_10_3}", 1)[1]
+    assert all(mark in question.split(r"\end{aufgabe}", 1)[0] for mark in (r"p^-_\infty", r"p^+_\infty"))
+    key = (CANONICAL / "appendices/appE_band3_loesungen.tex").read_text(encoding="ascii")
+    answer = key.split(r"\label{sol:III_10_3}", 1)[1].split(r"\subsection", 1)[0]
+    assert all(f"{x:.6f}".replace(".", "{,}") in answer for x in (prior, gain, posterior))
+
+
+def test_crane_static_load_target_uses_the_matching_equilibrium():
+    from argesim_benchmarks.models.c13_crane import c13_linear_rhs, c13_nonlinear_rhs
+    from argesim_benchmarks.solvers.control.crane_c13 import C13OffsetFreeMPC
+
+    ctrl = C13OffsetFreeMPC(track_load=True)
+    state, command = ctrl.steady_state_targets(3.0, -40.0)
+    z = -40 / 981
+    assert math.isclose(state[0], 3 - 5*z) and math.isclose(command[0], 40)
+    lin = c13_linear_rhs(fc_desired=40.0, fd=-40.0)
+    full = c13_nonlinear_rhs(fc_desired=40.0, fd=-40.0)
+    assert max(map(abs, lin(0.0, state))) < 1e-10
+    angle = math.atan(z)
+    cart = 3 - 5*math.sin(angle)
+    assert max(map(abs, full(0.0, (cart, 0, angle, 0, 40)))) < 1e-12
+    assert max(map(abs, full(0.0, (3 - 5*math.sin(z), 0, z, 0, 40)))) > 1e-3
+    key = (CANONICAL / "appendices/appE_band3_loesungen.tex").read_text(encoding="ascii")
+    answer = key.split(r"\label{sol:III_11_3}", 1)[1].split(r"\subsection", 1)[0]
+    assert r"\arctan z" in answer
+    for target in (state[0], cart):
+        assert f"{target:.6f}".replace(".", "{,}") in answer
+
+
+def test_offset_free_control_needs_a_closed_loop_condition_and_the_previous_input(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    chapter, = (CANONICAL / "band3").glob("ch33_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    proof = text.split(r"\label{satz:III_11_offset_free}", 1)[1].split(r"\end{proof}", 1)[0]
+    assert r"\rho(M)<1" in proof and r"\eta=-K_x\xi-K_u\eta" in proof
+    assert r"\Delta\ctrlu_{\min}<\zero<\Delta\ctrlu_{\max}" in proof
+    assert r"\pterm\succeq\zero" in text
+    extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+    prereq = (tmp_path / chapter.stem / "prerequisites.md").read_text(encoding="ascii")
+    for label in ("stacked", "mpc_qp", "target_calc", "augmented", "condensed_qp"):
+        assert prereq.count(r"\label{eq:III_11_" + label + "}") == 1
+
+
+def test_radau_decoupling_requires_a_common_stage_jacobian():
+    from labs.core_bachelor.experiments.beispiele.radau_iia import A
+
+    # A and diag(J_i) must commute if they share an eigenbasis.
+    def commutator(jacobians):
+        return [
+            A[i][j] * (jacobians[j] - jacobians[i])
+            for i in range(3)
+            for j in range(3)
+        ]
+
+    assert not any(commutator([4, 4, 4]))
+    assert any(commutator([2, 4, 6]))  # y'=y^2 at trial stages 1, 2, 3
+    chapter = next((CANONICAL / "band2").glob("ch13_*.tex")).read_text(encoding="ascii")
+    section = chapter.split(r"\label{subsec:II_3_radau}", 1)[1].split(r"\subsection", 1)[0]
+    assert "dieselbe reelle Jacobi-Matrix" in section
+    assert "Im vollen Newton-Verfahren" in section
+    assert "komplexe Eigenzerlegung" in section and "durch Konjugation" in section
+    assert "jeder Newton-Schritt" not in section
+
+
+def test_zou_he_reconstruction_follows_pull_before_collision_inside_cell():
+    kernel = (ROOT / "argesim_benchmarks/kernels/cavity_d2q9.cpp").read_text(encoding="ascii")
+    step = kernel.split("void step_d2q9(", 1)[1].split("void compute_diagnostics", 1)[0]
+    assert step.count("for (int x = 0; x < n; ++x)") == 1
+    assert step.index("src.get(sx, sy, k)") < step.index("if (y == n - 1 && x > 0 && x < n - 1)")
+    assert step.index("f[7] = f[5]") < step.index("else if (y == n - 1") < step.index("bgk_collide(")
+    assert step.index("bgk_collide(") < step.index("dst.set(x, y, k")
+    chapter = next((CANONICAL / "band2").glob("ch21_*.tex")).read_text(encoding="ascii")
+    section = chapter.split(r"\label{sec:II_11_algorithmus}", 1)[1].split(r"\section", 1)[0]
+    assert "fpost - lid_corr" in section
+    assert "oberen Rand ohne die Ecken nach Zou-He" in section
+    assert "in derselben Zellschleife nach dem Pull-Streaming und vor der Kollision" in section
+    assert "gesonderte Zou-He-Schleife" not in chapter
+
+
+def test_wave_panel_identifies_saturation_and_discrete_minimum():
+    from argesim_benchmarks.pde import wave_1d_ivp
+    from argesim_benchmarks.solvers import rk4
+
+    n = 100
+    dx = 1.0 / (n + 1)
+    u = tuple(math.exp(-150.0 * ((i+1)*dx - 0.5)**2) for i in range(n))
+    ivp = wave_1d_ivp(u, (0.0,)*n, 1.0, wave_speed=1.0, length=1.0)
+    wave = rk4(ivp, 0.004)
+    samples = [(value, t) for t, state in zip(wave.times, wave.states) for value in state[:n]]
+    low, when = min(samples)
+    assert len(samples) == 25100 and sum(v < -0.6 for v, _ in samples) == 174
+    assert (round(low, 3), when) == (-0.993, 1.0)
+    generator = (ROOT / "book/figures/band1/generate_band1_figures.py").read_text()
+    assert "vmin=-0.6" in generator.split("def build_fig_10(", 1)[1]
+    chapter = next((CANONICAL / "band1").glob("ch10_*.tex")).read_text(encoding="ascii")
+    caption, = [line for line in chapter.splitlines() if "fig_I_10_pde_mol_paradigms.pdf" in line]
+    assert "unter $-0{,}6$ in derselben Randfarbe" in caption
+    assert r"Minimum liegt bei etwa $-0{,}993$ ($t=1\,\unit{s}$)" in caption
+
+
+def test_liqss_update_includes_fresh_dynamics_and_carried_reference(tmp_path):
+    from argesim_benchmarks import InitialValueProblem, liqss1
+    from argesim_benchmarks.solvers.advanced_qss import _boundary_time
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    # Both functions agree in value and derivative at q=2, not at q_new=1.
+    for b, times in ((0.0, (0.0, 1.0, 1.25)), (1.0, (0.0, 1.25))):
+        ivp = InitialValueProblem(
+            lambda t, z, b=b: (-z[0] + b*(z[0] - 2)**2,),
+            0.0, (2.0,), 1.25, autonomous=True,
+        )
+        trajectory = liqss1(
+            ivp, 1.0, max_events=5,
+            jacobian=lambda t, z, b=b: ((-1.0 + 2*b*(z[0] - 2),),),
+        )
+        assert trajectory.times == times
+    assert [_boundary_time([2.0, -1.0], [ref], 1.0, 2.0)
+            for ref in (1.5, 2.0, 1.0, 0.9)] == [1.5, 1.0, 0.0, 0.0]
+
+    chapter, = (CANONICAL / "band2").glob("ch18_*.tex")
+    extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+    spec = (tmp_path / chapter.stem / "algorithm_spec.md").read_text(encoding="ascii")
+    prereq = (tmp_path / chapter.stem / "prerequisites.md").read_text(encoding="ascii")
+    assert r"Ereigniszeit $t$" in spec and r"Polynome $x_i,q_i,q_i^-$" in spec
+    assert spec.count(r"\mathcal{L}(t,q)") == 3
+    assert r"x_{i,k+1}=r_{i,k}/(k+1)" in spec
+    assert r"Behalte sonst $q_i$ und $q_i^-$" in spec
+    assert "Wartezeit null" in prereq and "dimensionslos" in prereq
+    assert "ohne Zwischenrundung" in prereq and "ankommenden Segments" in prereq
+
+
+def test_index_one_switch_checks_rates_and_prescribed_storage_state(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    # No impulse, no reset, y_minus=1, U_plus=3, y'=z, g=y+z-U.
+    triples = ((1, 2, 2), (1, 2, 0), (2, 1, 1))
+    checks = [(y + z - 3, rate - z, y - 1) for y, z, rate in triples]
+    assert checks == [(0, 0, 0), (0, -2, 0), (0, 0, 1)]
+    chapter, = CANONICAL.glob("band1/ch02_*.tex")
+    extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+    spec = (tmp_path / chapter.stem / "algorithm_spec.md").read_text(encoding="ascii")
+    assert "ohne Impuls und ohne Reset" in spec and r"y^+=y^-" in spec
+    assert "Anfangs- oder Resetvorgabe" in spec and r"\tdot{y}-F" in spec
+    assert "Konsistenz- oder Sprungbedingungen" in spec
+
+
+def test_binary64_iqi_order_and_nonlinear_iteration_budget(tmp_path):
+    from argesim_benchmarks.solvers.roots import IntegrationError, brentq
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+    )
+
+    for budget, count in ((7, 9), (8, 10), (100, 39)):
+        calls = []
+
+        def nonlinear(x):
+            calls.append(x)
+            return x*x - 10.0
+
+        try:
+            root = brentq(nonlinear, 0.0, 4.0, tol=1e-12, maxiter=budget)
+        except IntegrationError as error:
+            assert budget in (7, 8) and "maxiter" in str(error)
+        else:
+            assert budget == 100 and abs(root - math.sqrt(10.0)) <= 1e-12
+        assert calls[4] == 3.164629223849614 and len(calls) == count
+
+    for pattern in ("band1/ch03_*.tex", "band2/ch15_*.tex"):
+        chapter, = CANONICAL.glob(pattern)
+        extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+        spec = (tmp_path / chapter.stem / "algorithm_spec.md").read_text(encoding="ascii")
+        assert r"$(t\cdot(y/(x-y)))\cdot(z/(x-z))$" in spec
+        assert "zuerst den $a$- und den $b$-Term, dann den $c$-Term" in spec
+        assert "Runde nach jeder einzelnen Operation" in spec
+
+
+
+def test_atlas_codano_softmax_label_has_room_inside_svg_frame():
+    atlas = ROOT / "book/figures/band3/atlas"
+    nodes = list(ElementTree.parse(atlas / "fig_III_08_atlas_codano.svg").getroot())
+    (label,) = (node for node in nodes if node.text == "Punktprod. + Softmax")
+    box = nodes[nodes.index(label) - 1]
+    assert box.tag.endswith("}rect")
+    width = float(box.attrib["width"])
+    assert float(label.attrib["x"]) == float(box.attrib["x"]) + width / 2
+    assert label.attrib["text-anchor"] == "middle"
+    # DejaVu Sans regular, shaped advance 22606 units at 2048 units per em.
+    # Allow at least two units of margin on each side inside the stroke.
+    size = float(label.attrib["font-size"])
+    stroke = float(box.get("stroke-width", "1"))
+    assert size >= 10
+    assert size * 22606 / 2048 + 4 <= width - stroke
+
+
+def test_m3_weak_scaling_drop_uses_the_two_process_baseline():
+    data = ROOT / "docs/quality/grand_revision/traceability/data"
+    study = json.loads((data / "m3_perf_scaling_study.json").read_bytes())
+    suite = study["benchmarks"]["cp1_cp2_worker_scaling"]
+    series = suite["cp2_weak_scaling_process"]["points"]
+    two, four = (next(v for v in series if v["workers"] == p) for p in (2, 4))
+    assert two["serial_seconds"] == four["serial_seconds"]
+    # Weak scaling efficiency is T(1)/T(p). The serial time cancels.
+    drop = 1 - two["parallel_seconds"] / four["parallel_seconds"]
+    assert round(100 * drop, 2) == 44.84
+    chapter = next((CANONICAL / "band2").glob("ch22_*.tex")).read_text(encoding="ascii")
+    section = chapter.split(r"\label{tab:II_12_m3_scaling}", 1)[1].split(r"\subsection", 1)[0]
+    row = next(s for s in section.splitlines() if s.startswith("CP2 Weak") and "$4$" in s)
+    assert "SMT" in row and "Halbierung" not in row
+    assert r"relativ um rund $44{,}84\,\%$" in section

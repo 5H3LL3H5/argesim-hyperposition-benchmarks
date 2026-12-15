@@ -286,18 +286,18 @@ In der Praxis ist der eigentliche Integrationsschritt nur ein Glied einer geordn
 
 \begin{algorithmus}[F\"unfstufiger Simulationsworkflow]
 \label{alg:I_1_workflow}
-\textbf{Eingabe:} Physikalisches System, Beobachtungsgr\"o{\ss}en (Observablen), ggf.\ unabh\"angige Messdaten, Toleranzbudget $\mathrm{tol}$, Zeitintervall $[\tzero, \tend]$.\\
+\textbf{Eingabe:} Physikalisches System, Observablen, Zeitintervall $[\tzero,\tend]$, Fehlerbudget $\mathrm{tol}$ und ggf.\ unabh\"angige Messdaten. Legen Sie vorab Vergleichszeitpunkte, Norm, Pr\"ufgrenzen und die zul\"assige Abweichung von Messdaten fest.\\
 \textbf{Ausgabe:} Simulationsergebnisse mit Verifikations- und Validierungsbefund samt Reproduzierbarkeitsprotokoll.
 \begin{enumerate}
   \item \textbf{Modellformulierung und Skalierung:} Zustandsvektor $\statevec{y}$ festlegen, Erhaltungss\"atze und konstitutive Gesetze aufstellen, Einheiten konsistent machen und charakteristische Zeitskalen (z.\,B.\ $\tau$) bestimmen.
-  \item \textbf{Problemklassifikation:} Nach \defref{def:I_1_klassen} pr\"ufen, ob eine nicht-steife ODE, eine steife ODE, eine DAE, ein hybrides System (Ereignisse), ein rein ereignisdiskretes System (DES) oder eine PDE vorliegt.
-  \item \textbf{Diskretisierung und Solverwahl:} Passendes Verfahren (z.\,B.\ explizites RK, implizites ESDIRK/Radau, RATTLE, ereignisgesteuerter Solver) sowie Schrittweite oder relative und absolute Toleranz $(\rtol, \atol)$ w\"ahlen.
+  \item \textbf{Problemklassifikation:} Nach \defref{def:I_1_klassen} zwischen ODE, DAE, PDE, DES und hybridem System unterscheiden. Bei einer ODE gesondert die Steifheit beurteilen. Muss ein explizites Verfahren aus Stabilit\"atsgr\"unden wesentlich kleinere Schritte nehmen als f\"ur die gew\"unschte Genauigkeit n\"otig, spricht das f\"ur Steifheit.
+  \item \textbf{Diskretisierung und Solverwahl:} Verfahren und Parameter begr\"unden. Beispiele sind explizite Runge-Kutta-Verfahren f\"ur nichtsteife ODEs, implizite f\"ur steife und geeignete DAE-Verfahren bei algebraischen Bindungen. F\"ur PDEs auch die Ortsdiskretisierung, f\"ur DES die Ereignisreihenfolge und f\"ur hybride Systeme Schaltbedingungen und Zustandswechsel festlegen. Schrittweite $h$ oder lokale Toleranzen $(\rtol,\atol)$ sind Stellgr\"o{\ss}en. Ob die Abweichung im Budget $\mathrm{tol}$ bleibt, ist eigens zu pr\"ufen.
   \item \textbf{Numerische Verifikation:}
     \begin{itemize}
-      \item Konvergenzprobe durch Schrittweitenhalbierung (Verifikation der erwarteten Ordnung).
-      \item Unabh\"angige Pr\"ufung von Erhaltungsgr\"o{\ss}en (Masse, Ladung, Energie) oder Vergleich mit analytischen Modellgrenzf\"allen bzw.\ einem zweiten, unabh\"angigen Verfahren.
+      \item Bei festen Schritten $h,h/2,h/4$ die Observablen $Q$ an denselben Zeiten vergleichen. F\"ur $D(h)=\lVert Q_h-Q_{h/2}\rVert$ sch\"atzt $\log_2(D(h)/D(h/2))$ die Ordnung im asymptotischen Bereich mit dominierendem Fehlerterm. Nur bei positiven Differenzen auswerten und mit dem vorab gew\"ahlten Ordnungsintervall vergleichen. Bei adaptiven Schritten die Toleranzen versch\"arfen, bei DES die Ereignisfolge mit einem Referenzablauf vergleichen.
+      \item Zus\"atzlich eine Erhaltungsgr\"o{\ss}e, einen analytischen Grenzfall oder eine unabh\"angige Referenzl\"osung pr\"ufen. F\"ur jede Probe Abweichung und Grenze angeben. \"Uberschreitet die Abweichung die Grenze, Ursache kl\"aren und ab dem betroffenen Schritt wiederholen. Fehlt ein tragf\"ahiger Vergleich, bleibt der Nachweis offen.
     \end{itemize}
-  \item \textbf{Validierung und Dokumentation:} Physikalische Validierung anhand unabh\"angiger Messdaten im vorgesehenen Einsatzbereich. Fehlen diese, bleibt die Validierung offen. Parameter, Softwareversion, Seed und Datenpr\"ufsummen protokollieren.
+  \item \textbf{Validierung und Dokumentation:} Erst nach erfolgreicher Verifikation die Abweichung von unabh\"angigen Messdaten im Einsatzbereich unter Ber\"ucksichtigung der Messunsicherheit mit der vereinbarten Grenze vergleichen. Bei \"Uberschreitung Modell und Einsatzbereich pr\"ufen. Fehlen die Daten, bleibt die Validierung offen. In jedem Fall Parameter, Softwareversion, ggf.\ Zufallsstartwert, Datenpr\"ufsummen und Befunde protokollieren.
 \end{enumerate}
 \end{algorithmus}
 

@@ -14,8 +14,9 @@ import time
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
-from typing import Generic, TypeVar
+from typing import Generic, NamedTuple, TypeVar
 
 InputT = TypeVar("InputT")
 OutputT = TypeVar("OutputT")
@@ -129,6 +130,38 @@ class ScalingMetrics:
         }
 
 
+class _ScalingValues(NamedTuple):
+    speedup: float
+    efficiency: float
+    karp_flatt_fe: float | None
+    negative_speedup: bool
+
+
+def _rounded_metric(value: Fraction) -> float:
+    try:
+        return float(value)
+    except OverflowError:
+        return math.inf if value > 0 else -math.inf
+
+
+def _scaling_values(t1: float, tp: float, workers: int, *, weak: bool) -> _ScalingValues:
+    if tp == 0.0:
+        return _ScalingValues(math.inf, math.inf, None, False)
+
+    # Work with the measured binary64 values exactly. Intermediate products
+    # such as workers * tp may overflow even when every metric is finite.
+    baseline = Fraction(t1) * (workers if weak else 1)
+    elapsed = Fraction(tp)
+    ratio = baseline / elapsed
+    speedup = _rounded_metric(ratio)
+    efficiency = _rounded_metric(ratio / workers)
+    fraction = None
+    if workers > 1 and math.isfinite(speedup) and speedup > 0.0:
+        # (p/S - 1)/(p - 1) applies to both choices of the baseline.
+        fraction = _rounded_metric((workers / ratio - 1) / (workers - 1))
+    return _ScalingValues(speedup, efficiency, fraction, workers > 1 and elapsed > baseline)
+
+
 def compute_scaling_metrics(
     serial_seconds: float,
     parallel_seconds: float,
@@ -150,40 +183,17 @@ def compute_scaling_metrics(
         raise ValueError("parallel_seconds must be non-negative and finite")
 
     worker_mode = classify_worker_mode(worker_count, topology)
-    if tp == 0.0:
-        speedup = math.inf
-        efficiency = math.inf
-    elif scaling_type == "strong":
-        speedup = t1 / tp
-        efficiency = speedup / worker_count
-    else:
-        # Weak scaling (Gustafson): efficiency = T(1) / T(p), scaled speedup = p * efficiency.
-        efficiency = t1 / tp
-        speedup = worker_count * efficiency
-
-    karp_flatt_fe: float | None
-    if worker_count == 1 or t1 == 0.0 or not math.isfinite(speedup) or speedup == 0.0:
-        karp_flatt_fe = None
-    elif scaling_type == "strong":
-        karp_flatt_fe = (worker_count * tp - t1) / ((worker_count - 1) * t1)
-    else:
-        # Under weak scaling, Karp-Flatt serial fraction corresponds to (1/efficiency - 1)/(p - 1).
-        karp_flatt_fe = (tp / t1 - 1.0) / (worker_count - 1)
-
-    if scaling_type == "weak":
-        negative_speedup = bool(worker_count > 1 and tp > worker_count * t1)
-    else:
-        negative_speedup = bool(worker_count > 1 and tp > t1)
+    values = _scaling_values(t1, tp, worker_count, weak=scaling_type == "weak")
     return ScalingMetrics(
         workers=worker_count,
         worker_mode=worker_mode,
         scaling_type=scaling_type,
         serial_seconds=t1,
         parallel_seconds=tp,
-        speedup=speedup,
-        efficiency=efficiency,
-        karp_flatt_fe=karp_flatt_fe,
-        negative_speedup=negative_speedup,
+        speedup=values.speedup,
+        efficiency=values.efficiency,
+        karp_flatt_fe=values.karp_flatt_fe,
+        negative_speedup=values.negative_speedup,
     )
 
 
@@ -235,7 +245,11 @@ class TimingSummary:
 
     @property
     def median(self) -> float:
-        return float(statistics.median(self.samples))
+        middle = float(statistics.median(self.samples))
+        if math.isfinite(middle):
+            return middle
+        # The sum of the two central observations overflowed before averaging.
+        return float(statistics.median(map(Fraction, self.samples)))
 
     @property
     def minimum(self) -> float:
@@ -258,31 +272,30 @@ class ParallelRun(Generic[OutputT]):
     backend: str
     maximum_error: float
 
+    def _effective_workers(self) -> int:
+        return 1 if self.backend == "serial" else self.workers
+
+    def _strong_values(self) -> _ScalingValues:
+        return _scaling_values(
+            self.serial_timing.median, self.parallel_timing.median,
+            self._effective_workers(), weak=False,
+        )
+
     @property
     def speedup(self) -> float:
-        parallel = self.parallel_timing.median
-        return math.inf if parallel == 0.0 else self.serial_timing.median / parallel
+        return self._strong_values().speedup
 
     @property
     def efficiency(self) -> float:
-        return self.speedup / self.workers
+        return self._strong_values().efficiency
 
     @property
     def karp_flatt_fe(self) -> float | None:
-        if self.workers <= 1:
-            return None
-        t1 = self.serial_timing.median
-        tp = self.parallel_timing.median
-        if t1 <= 0.0 or tp <= 0.0:
-            return None
-        return (self.workers * tp - t1) / ((self.workers - 1) * t1)
+        return self._strong_values().karp_flatt_fe
 
     @property
     def negative_speedup(self) -> bool:
-        return bool(
-            self.workers > 1
-            and self.parallel_timing.median > self.serial_timing.median
-        )
+        return self._strong_values().negative_speedup
 
     def worker_mode(self, topology: HostTopology | None = None) -> str:
         if self.backend == "serial":
@@ -295,11 +308,10 @@ class ParallelRun(Generic[OutputT]):
         scaling_type: str = "strong",
         topology: HostTopology | None = None,
     ) -> ScalingMetrics:
-        effective_workers = 1 if self.backend == "serial" else self.workers
         return compute_scaling_metrics(
             self.serial_timing.median,
             self.parallel_timing.median,
-            effective_workers,
+            self._effective_workers(),
             scaling_type=scaling_type,
             topology=topology,
         )

@@ -91,16 +91,16 @@ Einsetzen von $\delta = 0{,}01$, $e_0 = 0$ und $n = 20$ in \glref{eq:III_7_rollo
 
 \subsection*{L\"osung zu \aufgref{ex:III_8_2} (Parseval-Abbruchfehler am Dreieck)}
 \label{sol:III_8_2}
-Die Gesamtenergie in den Sinuskoeffizienten betr\"agt nach der gegebenen Reihe:
+Die gegebenen $a_k$ multiplizieren die unnormierten Funktionen $\sin(k\pi x)$. Da jede auf $[0,1]$ das Normquadrat $1/2$ hat, ist $\normt{a}{2}^2=E_{\mathrm{ges}}/2$ mit der Koeffizientensumme
 \[
   E_{\mathrm{ges}} = \sum_{m=0}^{\infty} \frac{64}{\pi^4 (2m+1)^4}
   = \frac{64}{\pi^4}\cdot \frac{\pi^4}{96} = \frac{2}{3} \approx 0{,}666667.
 \]
-Behalten werden die Moden $k = 1$ ($m = 0$) und $k = 3$ ($m = 1$) mit Energieanteil $\frac{64}{\pi^4}(1 + \frac{1}{81}) = \frac{64\cdot 82}{81\pi^4} \approx 0{,}665134$. Die abgeschnittene Restenergie lautet $E_{\mathrm{rest}} = \frac{2}{3} - 0{,}665134 \approx 0{,}00153241$, sodass der relative $L^2$-Abbruchfehler gem\"a{\ss} \satzref{satz:III_8_parseval} exakt
+Bis $K=3$ tragen $k=1,3$ die Summe $E_3=64\cdot82/(81\pi^4)\approx0{,}665134$. Der Rest $E_{\mathrm{rest}}=2/3-E_3\approx0{,}00153241$ ergibt sich vor Rundung. Im relativen Fehler k\"urzt sich der Faktor $1/2$ aus beiden Normquadraten. Mit \satzref{satz:III_8_parseval} folgt
 \[
-  \frac{\normt{(\eye - P_3)a}{2}}{\normt{a}{2}} = \sqrt{\frac{0{,}00153241}{0{,}666667}} \approx 0{,}047944 \;\; (4{,}794\,\%)
+  \frac{\normt{(\eye-P_3)a}{2}}{\normt{a}{2}}=\sqrt{1-\tfrac32 E_3}\approx0{,}047944\quad(4{,}794\,\%).
 \]
-betr\"agt --- v\"ollig unabh\"angig von der Zahl der Gitterpunkte!
+Dies ist der kontinuierliche Projektionsfehler. Ein Abtastfehler kommt erst beim \"Ubergang zur Gitterauswertung hinzu.
 
 \subsection*{L\"osung zu \aufgref{ex:III_8_3} (Strang-Splitting vs.\ exakter Propagator)}
 \label{sol:III_8_3}
@@ -110,8 +110,8 @@ F\"ur $\lambda = 2\pi^2 \approx 19{,}739209$, $T = 0{,}4$, $d_u = 0{,}03$, $d_v 
   h_v &= \mathrm{e}^{-0{,}5\cdot 0{,}4\cdot 0{,}06\cdot 19{,}739209} \approx 0{,}789093, \qquad
   b = \frac{1 - \mathrm{e}^{-1{,}0}}{2} \approx 0{,}316060.
 \end{align*}
-Damit ist $S_{12} = h_u\, b\, h_v \approx 0{,}888309 \cdot 0{,}316060 \cdot 0{,}789093 \approx 0{,}2215453$. Gegen\"uber dem exakten Wert $E_{12} \approx 0{,}2220552$ betr\"agt die Abweichung lediglich $0{,}0005099$ ($0{,}23\,\%$). Im Kleinschritt-Kommutatorregime ($\lambda T \ll 1$) w\"achst die Baker--Campbell--Hausdorff-Abweichung durch $[\mat{D}, \mat{K}] \propto \lambda\kappa(d_v - d_u)$ mit $\lambda$; bei festem $T = 0{,}4$ und $\lambda \to \infty$ d\"ampft die starke Diffusion hingegen sowohl $S_{12}$ als auch $E_{12}$ exponentiell auf null, sodass auch $\abs{S_{12} - E_{12}} \to 0$ abklingt.
-
+Vor Rundung ergibt sich $S_{12}=h_u b h_v\approx0{,}2215453$. Der Betrag der Differenz zu $E_{12}\approx0{,}2220552$ ist $0{,}0005099$ (rund $0{,}23\,\%$). F\"ur feste Mode und $T(\norm{\mat{D}}+\norm{\mat{K}})\ll1$ ist $[\mat{K},[\mat{K},\mat{D}]]$ diagonal. Der Eintrag $(1,2)$ von $[\mat{D},[\mat{D},\mat{K}]]$ ist $(D_{11}-D_{22})^2 K_{12}=\lambda^2(d_v-d_u)^2\kappa$. Somit gilt $S_{12}-E_{12}=-T^3\kappa\lambda^2(d_v-d_u)^2/24+\bigO(T^4)$. Der Leitkoeffizient w\"achst quadratisch mit $\lambda$.
+Bei festem $T>0$ gilt dagegen f\"ur $d_*=\min(d_u,d_v)>0$ in Spektralnorm $\max(\normt{\strangop_\lambda}{2},\normt{\mat{E}_\lambda}{2})\le\mathrm{e}^{-\lambda d_*T}$. Denn der Austausch ist kontraktiv, und der gr\"o{\ss}te Eigenwert von $\mat{D}+\mat{K}$ liegt bei h\"ochstens $-\lambda d_*$. Damit ist auch die Differenz exponentiell ged\"ampft. F\"ur $d_u=0<d_v$ und $\kappa>0$ gilt hingegen $s-\omega\to\kappa$ und $2\omega\sim\lambda d_v$. Aus \glref{eq:III_8_exact_propagator} folgt $E_{12}\sim\kappa\mathrm{e}^{-\kappa T}/(\lambda d_v)$, w\"ahrend $S_{12}$ exponentiell abnimmt.
 \subsection*{L\"osung zu \aufgref{ex:III_8_4} (Architekturauswahl und Gegenproben)}
 \label{sol:III_8_4}
 \begin{enumerate}[label=\alph*)]
@@ -240,7 +240,7 @@ Weil das Absenken von $u_0$ von $0{,}564827\,\unit{N}$ auf $0{,}50\,\unit{N}$ di
 
 \subsection*{L\"osung zu \aufgref{ex:III_11_3} (Regelung auf Lastposition)}
 \label{sol:III_11_3}
-Die linearisierte Lastposition lautet $x_{\mathrm{Last}} = \cartx + r\swayalpha$, also $\mat{C}_{\mathrm{track}} = (1,\; 0,\; r,\; 0,\; 0)$ (genau so implementiert in \texttt{C13OffsetFreeMPC(..., track\_load=True)}). Bei $f_d = -40\,\unit{N}$, $m_l = 100\,\unit{kg}$, $r = 5{,}0\,\unit{m}$ gilt $\swayalpha_{\mathrm{ss}} \approx -0{,}040775\,\unit{rad}$. Um $x_{\mathrm{Last}} = 3{,}0\,\unit{m}$ einzuhalten, stellt der Offset-free MPC die Laufkatze exakt um $+r\abs{\swayalpha_{\mathrm{ss}}} \approx +0{,}203874\,\unit{m}$ weiter nach rechts auf $\cartx^{\mathrm{ss}} \approx 3{,}203874\,\unit{m}$ (nichtlinear mit $\sin$: $3{,}203817\,\unit{m}$).
+F\"ur die lineare Lastposition $\cartx+r\swayalpha$ ist $\mat{C}_{\mathrm{track}}=(1,0,r,0,0)$, wie bei \texttt{C13OffsetFreeMPC} mit \texttt{track\_load=True}. Setze $z=f_d/(m_l g)=-40/981$. Mit $\swayalpha_{\mathrm{lin}}=z$ folgt der lineare Zielwert $\cartx^{\mathrm{ss}}=3-5z\approx3{,}203874\,\unit{m}$. Im nichtlinearen statischen Gleichgewicht gilt $f_c=-f_d$. Die horizontale und vertikale Komponente der Seilkraft liefern $\tan\swayalpha=f_d/(m_lg)$, also auf dem h\"angenden Ast $\swayalpha=\arctan z\approx-0{,}040752\,\unit{rad}$. Die Last liegt bei $\cartx+r\sin\swayalpha$. Somit erfordert die genaue Geometrie $\cartx^{\mathrm{ss}}=3-5z/\sqrt{1+z^2}\approx3{,}203704\,\unit{m}$. Nur den Sinus einzusetzen und den linearen Winkel beizubehalten erg\"abe $3{,}203817\,\unit{m}$ und verletzte das Momentengleichgewicht. Die beiden Zielwerte sind statische Rechnungen. Ob ein Regler sie erreicht, ist gesondert zu pr\"ufen.
 
 \subsection*{L\"osung zu \aufgref{ex:III_11_4} (POD-ROM + Offset-free MPC am Batterie-/Ofenmodell)}
 \label{sol:III_11_4}

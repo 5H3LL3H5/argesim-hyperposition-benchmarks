@@ -313,16 +313,16 @@ Damit ist die obere Ruhelage ein \textbf{instabiler Sattelpunkt}. Ein Eigenvekto
 
 \begin{algorithmus}[Zustandsreduktion und Gleichgewichtsanalyse]
 \label{alg:I_4_zustandsraum}
-\textbf{Eingabe:} Skalar- oder Vektorgleichung $q^{(r)} = G(t, q, \dots, q^{(r-1)})$, Sch\"atzwert $\statevec{y}_{\mathrm{guess}}$, St\"orung $h_{\mathrm{FD}}$ in skalierten Koordinaten (bei zentralen Differenzen als Startwert von der Gr\"o{\ss}enordnung $\macheps^{1/3}$).\\
-\textbf{Ausgabe:} Zustands-RHS $\statevec{f}(t,\statevec{y})$, Gleichgewicht $\statevec{y}^\ast$, Jacobi-Matrix $\jac$ und Stabilit\"atstyp.
+\textbf{Eingabe} ist eine Skalar- oder Vektorgleichung $q^{(r)}=G(t,q,\dots,q^{(r-1)})$. F\"ur die Gleichgewichtssuche seien Zeit und Zustand mit festen positiven Bezugsgr\"o{\ss}en dimensionslos gemacht. Gib Startsch\"atzung $\statevec{y}_{\mathrm{guess}}$, $\mathrm{tol}>0$, ganzzahliges $K_{\max}\ge 1$ und die analytische Jacobi-Funktion oder $h_{\mathrm{FD}}>0$ (etwa $\macheps^{1/3}$) vor. Ben\"otigt werden ein L\"oser f\"ur lineare Systeme und bei $d>2$ eine Routine f\"ur alle Eigenwerte einer reellen $d\times d$-Matrix.\\
+\textbf{Ausgabe} sind die Zustands-RHS und im autonomen Fall ein N\"aherungswert mit Residualnorm, Jacobi-Matrix und Spektralbefund. Ung\"ultige Eingaben, nicht endliche Werte oder ein fehlgeschlagener Bibliotheksaufruf f\"uhren zur Fehlermeldung.
 \begin{enumerate}
-  \item \textbf{Ordnungsreduktion:} Ordne $\statevec{y} = (y_1,\dots,y_r)$ mit $y_j = q^{(j-1)}$ und liefere $\tdot{\statevec{y}} = (y_2,\dots,y_r, G(t, y_1,\dots,y_r))$.
-  \item \textbf{Gleichgewichtssuche (autonomes $\statevec{f}$):} Suche $\statevec{f}(\statevec{y}^\ast) = \zero$ mittels Newton-Verfahren $\statevec{y}^{(k+1)} = \statevec{y}^{(k)} - \jac(\statevec{y}^{(k)})\inv \statevec{f}(\statevec{y}^{(k)})$ bis $\norm{\statevec{f}(\statevec{y}^{(k)})}_\infty \le \mathrm{tol}$.
-  \item \textbf{Jacobi-Approximation:} Berechne Spalte $j$ durch zentrale Differenzen (unter Beachtung der Rundungsgrenze aus \kapref{ch:I_3}) oder analytisch:
+  \item \textbf{Ordnungsreduktion:} Ordne $\statevec{y} = (y_1,\dots,y_r)$ mit $y_j = q^{(j-1)}$ und liefere $\tdot{\statevec{y}} = (y_2,\dots,y_r, G(t, y_1,\dots,y_r))$. H\"angt die rechte Seite explizit von $t$ ab, endet der Ablauf hier.
+  \item \textbf{Gleichgewichtssuche.} Starte mit $\statevec{u}=\statevec{y}_{\mathrm{guess}}$. Pr\"ufe vor jeder Korrektur und nach der letzten, ob $\norm{\statevec{f}(\statevec{u})}_\infty\le\mathrm{tol}$. Bei Erfolg gehe mit $\statevec{u}$ zu Schritt~4. Andernfalls l\"ose $\jac(\statevec{u})\statevec{v}=-\statevec{f}(\statevec{u})$ mit der Matrix aus Schritt~3 und setze $\statevec{u}\leftarrow\statevec{u}+\statevec{v}$. Bei singul\"arem System oder nach $K_{\max}$ erfolglosen Korrekturen melde einen Fehler.
+  \item \textbf{Jacobi-Matrix.} Verwende jeweils die analytische Matrix, sofern gegeben. Sonst setze $\delta_j=h_{\mathrm{FD}}\max(1,\abs{u_j})$. Pr\"ufe, ob beide St\"utzstellen im Definitionsbereich liegen und sich vom Mittelpunkt unterscheiden. Bei Verletzung brich ab. Mit dem Einheitsvektor $\statevec{e}_j$ gilt
   \[
-    \jac_{:,j}(\statevec{y}^\ast) \approx \frac{\statevec{f}(\statevec{y}^\ast + h_{\mathrm{FD}}\statevec{e}_j) - \statevec{f}(\statevec{y}^\ast - h_{\mathrm{FD}}\statevec{e}_j)}{2h_{\mathrm{FD}}}.
+    \jac_{:,j}(\statevec{u}) \approx \frac{\statevec{f}(\statevec{u}+\delta_j\statevec{e}_j)-\statevec{f}(\statevec{u}-\delta_j\statevec{e}_j)}{2\delta_j}.
   \]
-  \item \textbf{Spektralklassifikation:} Bestimme Eigenwerte $\lambda_i$ von $\jac$ (f\"ur $d = 2$ direkt \"uber \glref{eq:I_4_spur_det}, f\"ur allgemeines $d > 2$ numerisch mittels Hessenberg-QR-Iteration). Falls $\max_i \operatorname{Re}(\lambda_i) < 0$: asymptotisch stabil; falls $\exists i: \operatorname{Re}(\lambda_i) > 0$: instabil; falls $\max_i \operatorname{Re}(\lambda_i) = 0$: Grenzfall (nichtlinear pr\"ufen!).
+  \item \textbf{Spektrum.} Bilde $\jac$ am gefundenen Punkt erneut. Nutze f\"ur $d=1$ den Eintrag $J_{11}$, f\"ur $d=2$ \glref{eq:I_4_spur_det} mit Spur $\tau$ und Determinante $\Delta$ und sonst die Eigenwertroutine. Berechne $\hat a=\max_i\operatorname{Re}\lambda_i$. F\"ur ein autonomes $C^1$-Feld am wahren Gleichgewicht bedeutet $a<0$ lokale asymptotische Stabilit\"at, $a>0$ Instabilit\"at. Bei $a=0$ bleibt die Frage offen. Deckt eine vorgegebene Schranke $\varepsilon\ge0$ in $\abs{\hat a-a}\le\varepsilon$ auch Orts-, Differenzen- und Rechenfehler ab, entscheide nur bei $\hat a<-\varepsilon$ oder $\hat a>\varepsilon$. Sonst gib den Befund als unentschieden aus. Ohne Schranke ist das Vorzeichen nur ein Hinweis.
 \end{enumerate}
 \end{algorithmus}
 

@@ -412,7 +412,7 @@ for (int y = 0; y < N; ++y) {
 std::swap(f, f_next);
 \end{lstlisting}
 
-Beachte das Minuszeichen in der Bounce-Back-Zuweisung \texttt{fpost - lid\_corr}: Beim Verlassen \"uber den Deckel ($ny = N$) zeigt $\vec{c}_k$ nach Norden ($k \in \{2,5,6\}$), sodass $\vec{c}_k \cdot \vec{u}_w = kCx[k] \cdot u_{\mathrm{lid}}$ positiv f\"ur $k=5$ ($+1$) und negativ f\"ur $k=6$ ($-1$) ist; die r\"ucklaufende Richtung ist $k_{\mathrm{opp}} = 7$ bzw.\ $8$ mit $\vec{c}_{k_{\mathrm{opp}}} = -\vec{c}_k$, was exakt \glref{eq:II_11_ladd_bb} entspricht. Im Projektbenchmark \texttt{cavity\_d2q9.cpp} (Zou-He-Variante) wird stattdessen nach dem reinen Pull-Streaming auf dem Rand eine gesonderte Zou-He-Schleife ausgef\"uhrt.
+Beachte das Minuszeichen in der Bounce-Back-Zuweisung \texttt{fpost - lid\_corr}: Beim Verlassen \"uber den Deckel ($ny = N$) zeigt $\vec{c}_k$ nach Norden ($k \in \{2,5,6\}$), sodass $\vec{c}_k \cdot \vec{u}_w = kCx[k] \cdot u_{\mathrm{lid}}$ positiv f\"ur $k=5$ ($+1$) und negativ f\"ur $k=6$ ($-1$) ist; die r\"ucklaufende Richtung ist $k_{\mathrm{opp}} = 7$ bzw.\ $8$ mit $\vec{c}_{k_{\mathrm{opp}}} = -\vec{c}_k$, was exakt \glref{eq:II_11_ladd_bb} entspricht. Im Projektbenchmark \texttt{cavity\_d2q9.cpp} rekonstruiert der Kernel die fehlenden Populationen am oberen Rand ohne die Ecken nach Zou-He. Das geschieht in derselben Zellschleife nach dem Pull-Streaming und vor der Kollision. An den beiden oberen Ecken gilt der Randzweig f\"ur ruhende W\"ande.
 
 % ------------------------------------------------------------------
 % LEVEL E: Handrechenbeispiele

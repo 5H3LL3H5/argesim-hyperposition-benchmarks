@@ -132,7 +132,7 @@ F\"ur einen Stapel der Gr\"o{\ss}e $B = 2$, $c_{\mathrm{in}} = 2$ Kan\"ale, $H =
 
 \begin{satzbox}[Idealisierte Fehlerzerlegung und Parseval-Budget]
 \label{satz:III_8_parseval}
-Sei $G$ der (im Allgemeinen nichtlineare) L\"osungsoperator, $G_\theta$ ein gelerntes Surrogatmodell, $P_K$ die orthogonale Projektion auf die ersten $K$ Orthonormalmoden (z.\,B.\ $\sin(k\pi x/L)$ bei der Saite) und $P_{N,K}$ deren diskrete Abtastsch\"atzung aus $N+1$ Gitterpunkten. Dann gilt f\"ur jedes Eingangsprofil $a$ exakt die nichtlineare Teleskopzerlegung
+Sei $P_K$ die orthogonale Projektion auf die Moden $k\in I_K$ einer vollst\"andigen Orthonormalbasis von $L^2(0,L)$. Bei der Saite verwenden wir $\sqrt{2/L}\sin(k\pi x/L)$ mit $I_K=\{1,\ldots,K\}$, im periodischen Fall $\mathrm{e}^{2\pi\mathrm{i}kx/L}/\sqrt L$ mit $I_K=\{-K,\ldots,K\}$, also $2K+1$ Moden. Die aus Gitterwerten berechnete N\"aherung $P_{N,K}a$ sei im selben Raum rekonstruiert. Punktwerte setzen etwa einen stetigen Repr\"asentanten voraus. Seien $a,P_K a$ im Definitionsbereich des L\"osungsoperators $G$ und $P_K a,P_{N,K}a$ im Bereich des Surrogats $G_\theta$, mit gemeinsamem Ausgaberaum. Dann gilt
 \begin{equation}
 \begin{aligned}
   G(a) - G_\theta(P_{N,K} a)
@@ -142,15 +142,15 @@ Sei $G$ der (im Allgemeinen nichtlineare) L\"osungsoperator, $G_\theta$ ein gele
 \end{aligned}
   \label{eq:III_8_error_split}
 \end{equation}
-Sind $G$ bzw.\ $G_\theta$ auf dem betrachteten Bereich Lipschitz-stetig mit Konstanten $L_G$ bzw.\ $L_\theta$ (im linearen Spezialfall gelten $G(a) - G(P_K a) = G(\eye - P_K)a$ sowie entsprechend f\"ur $G_\theta$), so folgt durch Dreiecksungleichung $\normt{G(a) - G_\theta(P_{N,K} a)}{L^2} \le L_G\normt{(\eye - P_K)a}{L^2} + \normt{(G - G_\theta)(P_K a)}{L^2} + L_\theta\normt{(P_K - P_{N,K})a}{L^2}$. In einer orthonormalen Basis liefert der Satz von Parseval f\"ur den Eingangs-Abbruchterm exakt
+Gelten auf diesen Eingaben Lipschitz-Schranken mit Konstanten $L_G,L_\theta$ in den jeweiligen $L^2$-Normen, so ist $\normt{G(a)-G_\theta(P_{N,K}a)}{L^2}\le L_G\normt{(\eye-P_K)a}{L^2}+\normt{(G-G_\theta)(P_Ka)}{L^2}+L_\theta\normt{(P_K-P_{N,K})a}{L^2}$. F\"ur jedes $v\in L^2(0,L)$ mit den Orthonormalkoeffizienten $\hat v_k=\langle v,\phi_k\rangle$ (linear im ersten Argument) gilt
 \begin{equation}
-  \normt{(\eye - P_K)v}{L^2}^2 = \sum_{\abs{k} > K} \abs{\hat{v}_k}^2.
+  \normt{(\eye-P_K)v}{L^2}^2=\sum_{k\notin I_K}\abs{\hat v_k}^2.
   \label{eq:III_8_parseval}
 \end{equation}
 \end{satzbox}
 
 \begin{proof}
-Addieren und Subtrahieren der beiden Zwischenterme $G(P_K a)$ und $G_\theta(P_K a)$ ergibt ohne Linearit\"atsannahme an $G$ oder $G_\theta$ unmittelbar die Teleskopidentit\"at~\eqref{eq:III_8_error_split}; die Normabsch\"atzung folgt mittels Dreiecksungleichung und den Lipschitz-Konstanten $L_G, L_\theta$ (im linearen Fall vereinfachen sich erste und dritte Differenz zu $G(\eye - P_K)a$ bzw.\ $G_\theta(P_K - P_{N,K})a$). Da die Basis orthonormiert ist, stehen die Moden $\abs{k} > K$ paarweise orthogonal zu $P_K v$, sodass $\normt{v - P_K v}{L^2}^2$ exakt der Summe der abgeschnittenen quadrierten Betr\"age~\eqref{eq:III_8_parseval} entspricht.
+Die Zwischenterme $G(P_K a)$ und $G_\theta(P_K a)$ heben sich in \glref{eq:III_8_error_split} auf. Die Dreiecksungleichung und die beiden Lipschitz-Schranken liefern die Absch\"atzung ohne Linearit\"atsannahme. Die vollst\"andige Basisentwicklung von $v-P_Kv$ enth\"alt genau die ausgelassenen Indizes $k\notin I_K$. Parseval ergibt \glref{eq:III_8_parseval}. Bei der Saite wird also \"uber $k>K$ summiert, bei periodischen Moden \"uber $\abs{k}>K$.
 \end{proof}
 
 F\"ur die implementierte Netzauswertung kommt ein vierter Term hinzu:
@@ -967,12 +967,12 @@ Als neutraler Pr\"ufstand f\"ur Mehrfeld-Operatoren (\texttt{CoDA-NO}, \texttt{F
 \end{aligned}
   \label{eq:III_8_coupled_diff}
 \end{equation}
-Testen wir mit $u$ bzw.\ $v$ und integrieren partiell, verschwinden die Randterme, und es gilt die strikte Energiedissipation:
+F\"ur $u,v\in H_0^1(\Omega)$ mit stetiger Zeitableitung in $L^2$ teste die Gleichungen mit $u$ und $v$. Die Randterme verschwinden bei partieller Integration. F\"ur nichtnegative Koeffizienten gilt
 \[
   \frac{1}{2}\dderiv{}{t}\bigl(\normt{u}{L^2}^2 + \normt{v}{L^2}^2\bigr)
   = -d_u\normt{\nabla u}{L^2}^2 - d_v\normt{\nabla v}{L^2}^2 - \kappa\normt{u - v}{L^2}^2 \le 0.
 \]
-Mit den Dirichlet-Eigenfunktionen $\modalphi_{mn}(x, y) = \sin(m\pi x)\sin(n\pi y)$ gilt $-\Delta\modalphi_{mn} = \lambda_{mn}\modalphi_{mn}$ mit $\lambda_{mn} = \pi^2(m^2 + n^2)$. F\"ur jedes Modenpaar $\podcoord_k(t) = (a_k(t), b_k(t))\transpose$ entkoppelt die PDE exakt in ein $2\times 2$-ODE-System:
+F\"ur einen von null verschiedenen Zustand ist die Ableitung strikt negativ, wenn beide Diffusivit\"aten positiv sind. Bei nur einer positiven Diffusivit\"at gen\"ugt zus\"atzlich $\kappa>0$. Denn ein verschwindender Gradient erzwingt wegen der Randwerte das Nullfeld, und ein verschwindender Austauschterm bei $\kappa>0$ erzwingt $u=v$. Die Dirichlet-Eigenfunktionen $\modalphi_{mn}=\sin(m\pi x)\sin(n\pi y)$ erf\"ullen $-\Delta\modalphi_{mn}=\lambda_{mn}\modalphi_{mn}$ mit $\lambda_{mn}=\pi^2(m^2+n^2)$. F\"ur $\podcoord_k(t)=(a_k(t),b_k(t))\transpose$ folgt
 \begin{equation}
   \tdot{\podcoord}_k = \mat{A}_\lambda \podcoord_k, \qquad
   \mat{A}_\lambda = \begin{pmatrix} -\lambda d_u - \kappa & \kappa \\ \kappa & -\lambda d_v - \kappa \end{pmatrix}, \qquad
@@ -985,19 +985,19 @@ Um die Matrixexponentialfunktion $\mat{E}_\lambda(T) = \exp(T\mat{A}_\lambda)$ g
   \mat{B} = \begin{pmatrix} \delta & \kappa \\ \kappa & -\delta \end{pmatrix}
   \implies \mat{B}^2 = \begin{pmatrix} \delta^2+\kappa^2 & 0 \\ 0 & \delta^2+\kappa^2 \end{pmatrix} = \omega^2\eye_2.
 \]
-Da $-s\eye_2$ und $\mat{B}$ kommutieren, liefert die Taylor-Reihe der Matrixexponentialfunktion f\"ur gerade Potenzen $\cosh(\omega T)\eye_2$ und f\"ur ungerade Potenzen $\frac{\sinh(\omega T)}{\omega}\mat{B}$:
+Da $-s\eye_2$ und $\mat{B}$ kommutieren, k\"onnen wir die Exponentialreihe nach geraden und ungeraden Potenzen von $\mat{B}$ aufteilen. F\"ur $\omega=0$ ist $\mat{B}=0$ und $\sinh(\omega T)/\omega$ mit dem Grenzwert $T$ fortzusetzen. Damit gilt auch f\"ur $d_u=d_v$ und $\kappa=0$
 \begin{equation}
   \mat{E}_\lambda(T) = \mathrm{e}^{-sT}\left[\cosh(\omega T)\eye_2 + \frac{\sinh(\omega T)}{\omega}\mat{B}\right].
   \label{eq:III_8_exact_propagator}
 \end{equation}
-Ein \emph{Strang-Splitting}~\cite{strang1968splitting} approximiert denselben Schritt durch halbe Diffusion, vollen Austausch und halbe Diffusion:
+Setze $\mat{D}=-\lambda\,\mathrm{diag}(d_u,d_v)$ und $\mat{K}=\mat{A}_\lambda-\mat{D}$. Auf den Richtungen $(1,1)\transpose$ und $(1,-1)\transpose$ hat $\mat{K}$ die Eigenwerte $0$ und $-2\kappa$. Die Exponentialfunktion erh\"alt also den Mittelwert und multipliziert die Differenz mit $\mathrm{e}^{-2\kappa T}$. Mit $b=(1-\mathrm{e}^{-2\kappa T})/2$ und $\mat{H}=\exp(T\mat{D}/2)$ ergibt der symmetrische Schritt aus halber Diffusion, Austausch und halber Diffusion \cite{strang1968splitting}
 \begin{equation}
   \strangop_\lambda(T) = \mathrm{e}^{T\mat{D}/2}\mathrm{e}^{T\mat{K}}\mathrm{e}^{T\mat{D}/2}
   = \mat{H}\begin{pmatrix} 1 - b & b \\ b & 1 - b \end{pmatrix}\mat{H},
   \label{eq:III_8_strang}
 \end{equation}
-mit $\mat{H} = \mathrm{diag}(\mathrm{e}^{-\lambda d_u T/2}, \mathrm{e}^{-\lambda d_v T/2})$ und $b = \frac{1}{2}(1 - \mathrm{e}^{-2\kappa T})$. Die Differenz $\strangop_\lambda - \mat{E}_\lambda$ beginnt bei Ordnung $T^3$ mit Kommutatortensor $T^3(-[\mat{D}, [\mat{D}, \mat{K}]]/24 + [\mat{K}, [\mat{K}, \mat{D}]]/12)$ und liefert ein physikalisch sauberes Grundmodell mit bekanntem Splittingfehler.
-
+Zur Fehlerrechnung schreibe $D=\mat{D}$, $K=\mat{K}$ und $[D,K]=DK-KD$. Multipliziert man die drei Reihen aus, stimmen die Terme bis Grad zwei mit $\exp(T(D+K))$ \"uberein. Bei $D^2K$ ist der kubische Koeffizient $1/8$ statt $1/6$, bei $DKD$ ist er $1/4$ statt $1/6$. In der Reihenfolge $D^2K,DKD,KD^2,K^2D,KDK,DK^2$ lauten die Differenzen $(-1,2,-1,2,-4,2)/24$. Reine Potenzen fallen weg. Deshalb ist bei festen Matrizen der lokale Fehler
+\[ \strangop_\lambda(T)-\mat{E}_\lambda(T)=T^3\left(-\frac{[D,[D,K]]}{24}+\frac{[K,[K,D]]}{12}\right)+\bigO(T^4). \]
 % =============================================================================
 \section{Geometrische Intuition und Gesamtvergleich}
 \label{sec:III_8_geometrie}
@@ -1267,14 +1267,14 @@ Eine komplexe 2D-FNO-Schicht besitze $c_h = 16$ Kan\"ale und behalte $k_{\max,1}
 
 \begin{aufgabe}[Basis]{Parseval-Abbruchfehler am Saitenknick}
 \label{ex:III_8_2}
-Eine symmetrisch in der Mitte gezupfte Saite auf $[0, 1]$ hat f\"ur ungerade Moden $k = 2m+1$ die Sinusamplituden $a_k = \frac{8}{\pi^2 k^2}(-1)^m$ und f\"ur gerade $k$ jeweils $a_k = 0$. Berechnen Sie den gesamten quadrierten Energiegehalt $\sum_{k=1}^{\infty} a_k^2$ (Hinweis: $\sum_{m=0}^\infty (2m+1)^{-4} = \pi^4/96$) sowie den exakten relativen $L^2$-Abbruchfehler $\normt{(\eye - P_K)a}{2}/\normt{a}{2}$ f\"ur $K = 3$ (behalten werden $k = 1, 3$).
+Eine mittig gezupfte Saite auf $[0,1]$ hat in der Basis $\sin(k\pi x)$ f\"ur ungerade $k=2m+1$ die Amplituden $a_k=8(-1)^m/(\pi^2 k^2)$, f\"ur gerade $k$ gilt $a_k=0$. Berechnen Sie $\sum_{k\ge1}a_k^2$ und das Normquadrat $\normt{a}{2}^2$. Wie gro{\ss} ist der exakte relative $L^2$-Abbruchfehler $\normt{(\eye-P_3)a}{2}/\normt{a}{2}$? Verwenden Sie $\sum_{m=0}^\infty(2m+1)^{-4}=\pi^4/96$.
 \loesungsverweis{sol:III_8_2}
 \end{aufgabe}
 
 \Needspace{22\baselineskip}
 \begin{aufgabe}[Transfer]{Strang-Splitting-Fehler vs.\ exakte Zweifeld-Modenmatrix}
 \label{ex:III_8_3}
-Berechnen Sie f\"ur Mode $(1,1)$ ($\lambda = 2\pi^2$), $d_u = 0{,}03$, $d_v = 0{,}06$, $\kappa = 1{,}25$ und $T = 0{,}4$ den ersten Zeitschritt mit dem Strang-Splitting~\eqref{eq:III_8_strang}. Vergleichen Sie den berechneten Kopplungseintrag $S_{12}$ mit dem exakten Wert $E_{12} \approx 0{,}2220552$ aus \bspref{bsp:III_8_dft_modal}. Warum bleibt der Fehler bei moderaten Moden im Kleinschritt-Kommutatorregime ($\lambda T \ll 1$) nach Baker--Campbell--Hausdorff mit wachsendem $\lambda$ zun\"achst klein ($\bigO(T^3 [\mat{D}, \mat{K}])$) und steigt dort mit $\lambda$, w\"ahrend f\"ur festes $T > 0$ und $\lambda \to \infty$ die starke Diffusion beide Eintr\"age $S_{12}, E_{12}$ --- und damit auch ihren absoluten Abstand --- exponentiell gegen null d\"ampft?
+Berechnen Sie den Schritt \eqref{eq:III_8_strang} f\"ur Mode $(1,1)$, $\lambda=2\pi^2$, $d_u=0{,}03$, $d_v=0{,}06$, $\kappa=1{,}25$ und $T=0{,}4$. Vergleichen Sie $S_{12}$ mit $E_{12}\approx0{,}2220552$ aus \bspref{bsp:III_8_dft_modal}. Bestimmen Sie aus den verschachtelten Kommutatoren den Leitkoeffizienten von $S_{12}-E_{12}$ f\"ur $T\to0$ bei fester Mode. Wie h\"angt er von $\lambda$ ab? Begr\"unden Sie f\"ur festes $T>0$ die exponentielle D\"ampfung beider Eintr\"age bei $\lambda\to\infty$ und positiven Diffusivit\"aten. Was \"andert sich f\"ur $d_u=0<d_v$ und $\kappa>0$?
 \loesungsverweis{sol:III_8_3}
 \end{aufgabe}
 

@@ -16,7 +16,7 @@ Ein r\"aumlich diskretisiertes W\"armeleitungs- oder Str\"omungsmodell besitzt l
 \noindent
 W\"ahrend die Neural Operators in \kapref{ch:III_8} und \kapref{ch:III_9} gro{\ss}e Datenmengen durch tiefe nichtlineare Netze abbilden, verfolgt die projektionsbasierte \emph{Modellordnungsreduktion} (engl.\ \emph{Reduced-Order Modeling}, ROM) einen streng algebraischen, aus den Erhaltungsgleichungen selbst abgeleiteten Weg \cite{benner2015pod,brunton2019datadriven}. Sie trennt r\"aumliche Moden optimal nach ihrem Energiegehalt und projiziert die bekannten Differentialgleichungen direkt auf diesen Unterraum.
 
-Im zweiten Teil dieses Kapitels l\"osen wir das komplement\"are Problem der \emph{Zustandssch\"atzung}: Bevor ein Zustandsregler oder ein MPC-Algorithmus (\kapref{ch:III_11}) Stellgr\"o{\ss}en berechnen kann, muss er aus wenigen Ausgangssensoren $\statevec{y}_k = \mat{C}\statevec{x}_k + \statevec{v}_k$ auf alle inneren Geschwindigkeiten, Winkel oder Temperaturen schlie{\ss}en. Wir leiten Beobachtbarkeit (Kalman-Matrix und numerisch robustes PBH-Kriterium), Polvorgabe nach Ackermann bzw.\ Luenberger sowie die Joseph-stabilisierte Kalman- und Extended-Kalman-Filterung l\"uckenlos her.
+Im zweiten Teil dieses Kapitels l\"osen wir das komplement\"are Problem der \emph{Zustandssch\"atzung}: Bevor ein Zustandsregler oder ein MPC-Algorithmus (\kapref{ch:III_11}) Stellgr\"o{\ss}en berechnen kann, muss er aus wenigen Ausgangssensoren $\statevec{y}_k = \mat{C}\statevec{x}_k + \statevec{v}_k$ auf alle inneren Geschwindigkeiten, Winkel oder Temperaturen schlie{\ss}en. Wir untersuchen Beobachtbarkeit und Polvorgabe, leiten den linearen Kalman-Filter mit Joseph-Form her und zeigen, was bei der lokalen Linearisierung im Extended Kalman Filter verloren geht.
 
 % =============================================================================
 \section{Modellreduktion: POD, Eckart--Young--Mirsky und Galerkin-ROM}
@@ -171,32 +171,32 @@ F\"ur Mehrgr\"o{\ss}enausg\"ange ($p > 1$) nutzt man die Dualit\"at $(\mat{A}\tr
 
 \subsection{Diskreter Kalman-Filter mit Joseph-Form und Extended Kalman Filter}
 \label{subsec:III_10_kalman}
-
-Das \emph{Kalman-Filter} \cite{kalman1960filter} l\"ost diesen Zielkonflikt optimal im Sinne des kleinsten mittleren quadratischen Fehlers ($\min \mathbb{E}[\normt{\statevec{x}_k - \hat{\statevec{x}}_k}{2}^2]$): Unter gemeinsam Gau{\ss}schem wei{\ss}em Prozess- und Messrauschen $\statevec{w}_k \sim (\zero, \procQ)$, $\statevec{v}_k \sim (\zero, \measR)$ ($\procQ \succeq \zero$, $\measR \succ \zero$, gemeinsam Gau{\ss}sch mit einem Gau{\ss}schen Anfangszustandsvorwissen oder bekanntem $\statevec{x}_0$ und unkorreliert mit dem Anfangsfehler) liefert es das globale MMSE-Optimum (ohne Gau{\ss}-Annahme weiterhin den besten \emph{affinen} MMSE-Sch\"atzer):
-\begin{enumerate}
-  \item \textbf{Pr\"adiktion (Time Update):}
+\begin{satzbox}[Optimalit\"at des linearen Kalman-Filters]\label{satz:III_10_kalman} Betrachte $\statevec{x}_k=\mat{A}\statevec{x}_{k-1}+\mat{B}\ctrlu_{k-1}+\statevec{w}_{k-1}$, $\statevec{y}_k=\mat{C}\statevec{x}_k+\statevec{v}_k$ mit bekannten deterministischen Eing\"angen und endlichen zweiten Momenten. Beide Rauschfolgen seien mittelwertfrei, zeitlich wei{\ss} und mit dem Anfangsfehler unkorreliert. Ihre Kovarianzen seien $\procQ=\procQ\transpose\succeq\zero$ und $\measR=\measR\transpose\succ\zero$. Zus\"atzlich gelte $\mathbb{E}[\statevec{w}_j\statevec{v}_k\transpose]=\zero$ f\"ur alle $j,k$. Starte mit $\hat{\statevec{x}}_{0|0}=\mathbb E[\statevec{x}_0]$ und $\covP_{0|0}=\mathrm{Cov}(\statevec{x}_0)\succeq\zero$ (null bei bekanntem Start).
+Schreibe $\errvec_{k|j}=\statevec{x}_k-\hat{\statevec{x}}_{k|j}$ und $\covP_{k|j}=\mathbb E[\errvec_{k|j}\errvec_{k|j}\transpose]$. Unter allen affinen Funktionen der Messungen $Y_k=(\statevec{y}_1,\ldots,\statevec{y}_k)$ minimiert der Kalman-Filter \cite{kalman1960filter} mit $\hat{\statevec{x}}_{k|k}$ die Fehlermatrix $\covP_{k|k}$ in der Ordnung $\preceq$. Damit minimiert er auch $\mathbb E[\errvec_{k|k}\transpose W\errvec_{k|k}]=\mathrm{tr}(W\covP_{k|k})$ f\"ur jedes einheitengerechte $W\succeq0$, etwa $W=\eye$ nach Entdimensionalisierung. Sind Anfangszustand und s\"amtliche Rauschgr\"o{\ss}en gemeinsam gau{\ss}verteilt, gilt die Aussage f\"ur alle quadratintegrierbaren Sch\"atzer, die bez\"uglich $Y_k$ messbar sind.\end{satzbox}
+\begin{proof}Wir zeigen induktiv, dass der Fehler zu allen affinen Funktionen der bisherigen Messungen orthogonal ist. Am Start gilt dies f\"ur Konstanten.\begin{enumerate}
+  \item \textbf{Pr\"adiktion.} Aus $\errvec_{k|k-1}=\mat{A}\errvec_{k-1|k-1}+\statevec{w}_{k-1}$ folgt die Orthogonalit\"at zum bisherigen Messraum, denn der neue Rauschterm ist mit Anfangszustand und allen bisherigen Rauschgr\"o{\ss}en unkorreliert. Die Kreuzterme verschwinden. Daher gilt mit $\covP_{k|k-1}\succeq\zero$
   \begin{equation}
     \hat{\statevec{x}}_{k|k-1} = \mat{A}\hat{\statevec{x}}_{k-1|k-1} + \mat{B}\ctrlu_{k-1}, \qquad
     \covP_{k|k-1} = \mat{A}\covP_{k-1|k-1}\mat{A}\transpose + \procQ.
     \label{eq:III_10_kf_predict}
   \end{equation}
-  \item \textbf{Kalman-Verst\"arkung und Zustandskorrektur (Measurement Update):}
+  \item \textbf{Innovation.} Setze $P^-=\covP_{k|k-1}$ und $C=\mat{C}$. Die Innovation $\nu=\statevec{y}_k-C\hat{\statevec{x}}_{k|k-1}=C\errvec_{k|k-1}+\statevec{v}_k$ ist orthogonal zum alten Messraum. Es gilt $\mathbb E[\errvec_{k|k-1}\nu\transpose]=P^-C\transpose$. Die Innovationskovarianz $\mat{S}_k$ ist wegen $\measR\succ\zero$ positiv definit. Die Forderung $\mathbb E[(\errvec_{k|k-1}-\kalmanK_k\nu)\nu\transpose]=\zero$ ergibt
   \begin{equation}
     \mat{S}_k = \mat{C}\covP_{k|k-1}\mat{C}\transpose + \measR, \qquad
     \kalmanK_k = \covP_{k|k-1}\mat{C}\transpose \mat{S}_k\inv, \qquad
     \hat{\statevec{x}}_{k|k} = \hat{\statevec{x}}_{k|k-1} + \kalmanK_k\bigl(\statevec{y}_k - \mat{C}\hat{\statevec{x}}_{k|k-1}\bigr).
     \label{eq:III_10_kf_update}
   \end{equation}
-  \item \textbf{Numerisch stabile Joseph-Kovarianzaktualisierung:} Die algebraisch verk\"urzte Formel $\covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}$ kann durch Gleitkomma-Ausl\"oschung ihre Symmetrie oder positive Definitheit verlieren. Einsetzen der exakten Fehlerdynamik $\errvec_{k|k} = (\eye - \kalmanK_k\mat{C})\errvec_{k|k-1} - \kalmanK_k\statevec{v}_k$ liefert die in exakter Arithmetik symmetrische und positiv semidefinite \emph{Joseph-Form}:
+  \item \textbf{Joseph-Form.} Bei beliebiger Verst\"arkung $L$ lautet der Fehler $(\eye-LC)\errvec_{k|k-1}-L\statevec{v}_k$. Da $\mathbb E[\errvec_{k|k-1}\statevec{v}_k\transpose]=\zero$, ist seine Fehlermatrix $J(L)$ die Summe zweier positiv semidefiniter Kongruenzen. F\"ur $L=\kalmanK_k$ erh\"alt man
   \begin{equation}
     \covP_{k|k} = (\eye - \kalmanK_k\mat{C})\covP_{k|k-1}(\eye - \kalmanK_k\mat{C})\transpose + \kalmanK_k\measR\kalmanK_k\transpose.
     \label{eq:III_10_joseph}
   \end{equation}
-  In endlicher Gleitkommaarithmetik l\"ost man $\mat{S}_k \kalmanK_k\transpose = \mat{C}\covP_{k|k-1}$ als lineares System (ohne explizite Matrixinverse), erzwingt Symmetrie durch $\covP \leftarrow \frac{1}{2}(\covP + \covP\transpose)$ und pr\"uft positive Semidefinitheit explizit (da Symmetrisierung allein winzige negative Rundungseigenwerte nicht ausschlie{\ss}t).
-\end{enumerate}
-
-F\"ur nichtlineare Systeme $\statevec{x}_{k+1} = \statevec{f}(\statevec{x}_k, \ctrlu_k) + \statevec{w}_k$ und $\statevec{y}_k = \statevec{h}(\statevec{x}_k) + \statevec{v}_k$ linearisiert das \textbf{Extended Kalman Filter (EKF)} lokal um die aktuelle Sch\"atzung mithilfe der Jacobi-Matrizen $\mat{F}_k = \frac{\partial \statevec{f}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k-1|k-1}}$ bzw.\ $\mat{H}_k = \frac{\partial \statevec{h}}{\partial \statevec{x}}\big|_{\hat{\statevec{x}}_{k|k-1}}$ in den Kovarianzgleichungen \eqref{eq:III_10_kf_predict}--\eqref{eq:III_10_joseph}, w\"ahrend die Zustandspr\"adiktion und Innovation mit den nichtlinearen Abbildungen $\statevec{f}$ und $\statevec{h}$ selbst ausgewertet werden (als lokale Linearisierung besitzt das EKF jedoch keine globale Optimalit\"ats- oder Konvergenzgarantie).
-
+  Ausmultiplizieren mit $K=\kalmanK_k$, $S=\mat{S}_k$ und $KS=P^-C\transpose$ liefert $J(K)=P^--KSK\transpose$ und $J(L)-J(K)=(L-K)S(L-K)\transpose\succeq\zero$. Numerisch l\"ost man $SK\transpose=CP^-$, nutzt \glref{eq:III_10_joseph}, symmetrisiert und pr\"uft auf positive Semidefinitheit. Die verk\"urzte Subtraktion kann durch Ausl\"oschung ungenau werden.
+\end{enumerate}Der neue Fehler ist zum alten Messraum und zur Innovation orthogonal, also zum gesamten affinen Messraum von $Y_k$. Jeder weitere affine Korrekturterm $g(Y_k)$ erh\"oht die Fehlermatrix um $\mathbb E[gg\transpose]\succeq\zero$. Im gau{\ss}schen Fall ist der zentrierte Fehler sogar unabh\"angig von $Y_k$. Dann ist $\hat{\statevec{x}}_{k|k}=\mathbb E[\statevec{x}_k\mid Y_k]$ und derselbe Orthogonalit\"atsschluss gilt f\"ur jede quadratintegrierbare Korrektur.\end{proof}
+\textbf{Warum die Kreuzkorrelation z\"ahlt.} Bei $x_1=w_0$, $y_1=x_1+v_1$, Varianzen $1,4$ und Kovarianz $\mathrm{Cov}(w_0,v_1)=1$ ist der optimale lineare Gewinn $2/7$ statt $1/5$, denn $\mathrm{Cov}(x_1,y_1)=2$ und $\mathrm{Var}(y_1)=7$. Zeitliche Wei{\ss}heit allein reicht nicht.\par
+\textbf{Extended Kalman Filter.} Ersetze die linearen Abbildungen durch differenzierbare Funktionen $f(x,u)$ und $h(x)$ bei additivem Rauschen. Linearisierung um $\hat x_{k-1|k-1}$ bei gegebenem $u_{k-1}$ ergibt f\"ur den Pr\"adiktionsfehler n\"aherungsweise $F_k e_{k-1|k-1}+w_{k-1}$ mit $F_k=\partial_x f$ an diesem Punkt. Entsprechend wird $\nu\approx H_k e_{k|k-1}+v_k$ mit $H_k=\partial_x h(\hat x_{k|k-1})$. Die Kovarianzformeln verwenden $F_k,H_k$ statt $A,C$. F\"ur die Zustandspr\"adiktion und die Innovation $y_k-h(\hat x_{k|k-1})$ bleiben $f$ und $h$ selbst erhalten. Die vernachl\"assigten Taylor-Reste verhindern den allgemeinen Optimalit\"atsschluss.\par
+\textbf{Station\"arer Fall.} Im zeitinvarianten Modell erf\"ullt eine station\"are Pr\"adiktionskovarianz $P^-$ mit $S=CP^-C\transpose+\measR$ die Riccati-Gleichung $P^-=A(P^--P^-C\transpose S\inv CP^-)A\transpose+\procQ$. Die Klammer ist die korrigierte Kovarianz $P^+$. F\"ur $a=c=1$ und $q,r>0$ ist die Rekursion $p^-_{k+1}=q+r p^-_k/(p^-_k+r)$. Sie bildet $[0,\infty)$ nach $[q,q+r]$ ab und hat dort eine Ableitung von h\"ochstens $(r/(q+r))^2<1$. Daher konvergiert sie zum eindeutigen nichtnegativen Fixpunkt.
 \subsection[PBH-Beobachtbarkeit, Steuerbarkeit und St\"orsch\"atzer am Kranmodell C13 (LB-05)]{PBH-Beobachtbarkeit, Steuerbarkeit und St\"orsch\"atzer am \mbox{Kranmodell C13 (LB-05)}}
 \label{subsec:III_10_c13_pbh}
 
@@ -294,8 +294,8 @@ Um diese $6$ Zust\"ande im geschlossenen Regelkreis schnell und ohne numerische 
 \textbf{Teil~B (Joseph-Kalman-Filter):}
 \par\noindent\begin{minipage}{\linewidth}
 \begin{enumerate}
-  \item Pr\"ufe vorab $(\mat{A}, \mat{C})$ per PBH-Minimalsingul\"arwertprobe~\eqref{eq:III_10_pbh} auf Beobachtbarkeit.
-  \item Berechne in jedem Takt Pr\"adiktion~\eqref{eq:III_10_kf_predict}, Gain via $\mat{S}_k\kalmanK_k\transpose = \mat{C}\covP_{k|k-1}$ und Joseph-Kovarianz~\eqref{eq:III_10_joseph} samt Symmetrisierung $\frac{1}{2}(\covP + \covP\transpose)$ und PSD-Pr\"ufung.
+  \item Verwende ein diskretes Modell $\mat{A},\mat{B},\mat{C}$, die Kovarianzen und die Initialisierung aus \satzref{satz:III_10_kalman}. Pr\"ufe Beobachtbarkeit per PBH-Test~\eqref{eq:III_10_pbh}. Ein nicht beobachtbarer stabiler Modus macht die endliche Filterrekursion nicht undefiniert.
+  \item Berechne je Takt mit $\ctrlu_{k-1}$ die Pr\"adiktion~\eqref{eq:III_10_kf_predict}. L\"ose $\mat{S}_k\kalmanK_k\transpose=\mat{C}\covP_{k|k-1}$, korrigiere den Zustand mit $\statevec{y}_k$ nach \eqref{eq:III_10_kf_update} und bilde die Joseph-Kovarianz~\eqref{eq:III_10_joseph}. Symmetrisiere mit $(\covP+\covP\transpose)/2$ und pr\"ufe auf positive Semidefinitheit. Gib Zustand und Kovarianz nach der Korrektur aus.
 \end{enumerate}
 \end{minipage}\par
 \end{algorithmus}
@@ -366,7 +366,7 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 \begin{fehlerquelle}[Typische Fehlerquellen bei POD-ROM und Zustandssch\"atzung]
 \setlength{\parskip}{1pt}
 \begin{enumerate}[nosep]
-  \item \textbf{Verwendung der naiven Kovarianzformel $\covP = (\eye - \kalmanK\mat{C})\covP$:} In \texttt{binary64} verliert die Subtraktion bei stark unterschiedlichen Eigenwerten Symmetrie und positive Definitheit; die Joseph-Form~\eqref{eq:III_10_joseph} mildert dieses Problem, garantiert in exakter Arithmetik Symmetrie sowie positive Semidefinitheit und wird numerisch durch Symmetrisierung und PSD-Pr\"ufung erg\"anzt.
+  \item \textbf{Verwendung der naiven Kovarianzformel $\covP = (\eye - \kalmanK\mat{C})\covP$:} In \texttt{binary64} kann die Subtraktion bei stark unterschiedlichen Eigenwerten Symmetrie und positive Semidefinitheit verlieren; die Joseph-Form~\eqref{eq:III_10_joseph} mildert dieses Problem, garantiert in exakter Arithmetik Symmetrie sowie positive Semidefinitheit und wird numerisch durch Symmetrisierung und PSD-Pr\"ufung erg\"anzt.
   \item \textbf{Vertrauen in hohe R\"ange der Kalman-Beobachtbarkeitsmatrix $\obsvmat$:} Ab $n \ge 8$ wird $\obsvmat$ oft numerisch schlecht konditioniert; das PBH-Kriterium~\eqref{eq:III_10_pbh} pr\"uft Beobachtbarkeit stabil am Spektrum.
   \item \textbf{Unzentrierte vs.\ zentrierte POD ohne konstanten Term $\statevec{c}_r$:} Wird um $\podmean \neq \zero$ zentriert, aber $\statevec{c}_r = \podbasis_r\transpose(\mat{A}\podmean + \statevec{c})$ im Galerkin-ROM vergessen, verschiebt sich der station\"are Fixpunkt falsch.
   \item \textbf{Zu aggressive Luenberger-Pole bei Messrauschen:} Schnelle Pole nahe null verst\"arken Sensorrauschen $\obsL\statevec{v}_k$ massiv und destabilisieren nachgeschaltete Regler.
@@ -375,7 +375,7 @@ x_hat, innov = kf.step(y=np.array([0.12]), u=np.array([1.0, 0.0]))
 
 \vspace{-6pt}
 \begin{merksatz}[Merksatz zu Kapitel~III.10]
-Die Snapshot-POD liefert die nach Eckart--Young--Mirsky optimale lineare Rang-$r$-Basis, und die Galerkin-Projektion \"ubertr\"agt unter den geeigneten Strukturannahmen (wie der oben gezeigten symmetrisch negativ definiten D\"ampfung) physikalische Erhaltungs- und D\"ampfungseigenschaften auf das reduzierte Modell. F\"ur die R\"uckgewinnung unbeobachteter Zust\"ande verbindet der Kalman-Filter mit Joseph-Kovarianzaktualisierung die PBH-gepr\"ufte Beobachtbarkeit mit optimaler Rauschunterdr\"uckung.
+Die Snapshot-POD liefert die nach Eckart--Young--Mirsky optimale lineare Rang-$r$-Basis, und die Galerkin-Projektion \"ubertr\"agt unter den geeigneten Strukturannahmen (wie der oben gezeigten symmetrisch negativ definiten D\"ampfung) physikalische Erhaltungs- und D\"ampfungseigenschaften auf das reduzierte Modell. Der PBH-Test zeigt, welche Moden die Sensoren erfassen. Unter den Annahmen von \satzref{satz:III_10_kalman} minimiert der lineare Kalman-Filter die Fehlermatrix in der angegebenen Sch\"atzerklasse.
 \end{merksatz}
 
 \vspace{-5pt}
@@ -421,7 +421,7 @@ Gegeben sei $\tdot{\statevec{x}} = \mat{A}\statevec{x} + \mat{B} u$ mit $\mat{A}
 \needspace{4\baselineskip}
 \begin{aufgabe}[Transfer]{PBH-Test bei ausgefallenem Sensor und station\"arer Kalman-Gewinn}
 \label{ex:III_10_3}
-Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A} = \begin{psmallmatrix} 0{,}8 & 0 \\ 0 & 0{,}5 \end{psmallmatrix}$ mit Ausgang $\mat{C} = \begin{psmallmatrix} 1 & 0 \end{psmallmatrix}$ beobachtbar ist. Bestimmen Sie anschlie{\ss}end f\"ur einen einzelnen Skalarzustand $x_{k+1} = x_k + w_k$, $y_k = x_k + v_k$ ($a = c = 1$, $q = 0{,}09$, $r = 0{,}16$) die station\"are Kovarianz $p_\infty$ aus der diskreten Riccati-Gleichung sowie den station\"aren Kalman-Gewinn $K_\infty$.
+Pr\"ufen Sie mit dem PBH-Kriterium~\eqref{eq:III_10_pbh}, ob das System $\mat{A} = \begin{psmallmatrix} 0{,}8 & 0 \\ 0 & 0{,}5 \end{psmallmatrix}$ mit Ausgang $\mat{C} = \begin{psmallmatrix} 1 & 0 \end{psmallmatrix}$ beobachtbar ist. Bestimmen Sie anschlie{\ss}end f\"ur einen einzelnen Skalarzustand $x_{k+1} = x_k + w_k$, $y_k = x_k + v_k$ ($a = c = 1$, $q = 0{,}09$, $r = 0{,}16$) aus der skalaren Riccati-Rekursion die station\"are Pr\"adiktionsvarianz $p^-_\infty$, die korrigierte Varianz $p^+_\infty$ und den Kalman-Gewinn $K_\infty$.
 \loesungsverweis{sol:III_10_3}
 \end{aufgabe}
 

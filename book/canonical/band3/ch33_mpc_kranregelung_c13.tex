@@ -82,7 +82,7 @@ Gegeben seien der aktuelle Zustand $\statevec{x}_0$ (bzw.\ seine Sch\"atzung $\h
   \mat{X} = \mat{\Phi}\statevec{x}_0 + \mat{\Gamma}\mat{U} + \mat{\Gamma}_c \statevec{c}_{\mathrm{aff}},
   \label{eq:III_11_stacked}
 \end{equation}
-mit den Blockzeilen $\mat{\Phi}_k = \mat{A}^k$, $\mat{\Gamma}_{k,j} = \mat{A}^{k-1-j}\mat{B}$ ($j < k$, sonst $\zero$) und $\mat{\Gamma}_{c,k} = \sum_{j=0}^{k-1} \mat{A}^j$. Mit der effektiven Zustandsgewichtung $\qmat_{\mathrm{eff}} = \qmat + \mat{C}\transpose\qmat_y\mat{C}$, der aus der DARE~\eqref{eq:III_11_dare} f\"ur $(\mat{A}, \mat{B}, \qmat_{\mathrm{eff}}, \rmat + 10^{-9}\eye_m)$ bestimmten Endkostenmatrix $\pterm \succ \zero$ (die im unbeschr\"ankten Auslauf bzw.\ bei hinreichend langem Horizont mit zul\"assigem Endzustand das Restkosten-Lyapunov-Budget liefert \cite{rawlings2017mpc}), der Stellgewichtung $\rmat \succ \zero$ und der Stellratengewichtung $\rmat_{\Delta u} \succeq \zero$ (Differenzmatrix $\mat{D}\mat{U} - \mat{D}_0\ctrlu_{\mathrm{prev}}$) bilden wir f\"ur $\horizonN \ge 1$ gem\"a{\ss} \texttt{mpc.py} die blockdiagonalen Stapelgewichte $\bar{\qmat} = \mathrm{blkdiag}(\eye_{\horizonN-1} \otimes \qmat_{\mathrm{eff}},\; \pterm)$ ($\pterm$ f\"ur $\horizonN = 1$), $\bar{\rmat} = \eye_{\horizonN} \otimes \rmat$ und $\bar{\rmat}_{\Delta u} = \eye_{\horizonN} \otimes \rmat_{\Delta u}$. Damit wird das Optimalsteuerungsproblem
+mit den Blockzeilen $\mat{\Phi}_k=\mat{A}^k$, $\mat{\Gamma}_{k,j}=\mat{A}^{k-1-j}\mat{B}$ f\"ur $j<k$ (sonst $\zero$) und $\mat{\Gamma}_{c,k}=\sum_{j=0}^{k-1}\mat{A}^j$. Die Matrix $\mat{D}$ hat die Bl\"ocke $\eye_m$ auf der Diagonalen und $-\eye_m$ direkt darunter, sonst Nullen. $\mat{D}_0$ hat nur oben einen Einheitsblock. Damit beginnt $\mat{D}\mat{U}-\mat{D}_0\ctrlu_{\mathrm{prev}}$ mit $\ctrlu_0-\ctrlu_{\mathrm{prev}}$. Setze $\qmat_{\mathrm{eff}}=\qmat+\mat{C}_{\mathrm{track}}\transpose\qmat_y\mat{C}_{\mathrm{track}}$, $\qmat,\qmat_y,\rmat_{\Delta u}\succeq\zero$ und $\rmat\succ\zero$. Ohne vorgegebenes Endgewicht verwendet \texttt{mpc.py} die stabilisierende L\"osung von \eqref{eq:III_11_dare} mit $\qmat_{\mathrm{eff}}$ und $\rmat+10^{-9}\eye_m$. Unter Stabilisierbarkeit und Detektierbarkeit wie oben gilt $\pterm\succeq\zero$. F\"ur $\qmat_{\mathrm{eff}}\succ\zero$ folgt $\pterm\succ\zero$. Eine stabile ungewichtete Mode kann dagegen Endkosten null haben. Mit Ratenstrafe liefert diese DARE allein keinen Stabilit\"atsbeweis \cite{rawlings2017mpc}. F\"ur $\horizonN\ge1$ setzen wir $\bar{\qmat}=\mathrm{blkdiag}(\eye_{\horizonN-1}\otimes\qmat_{\mathrm{eff}},\pterm)$ (nur $\pterm$ bei Horizont eins), $\bar{\rmat}=\eye_{\horizonN}\otimes\rmat$ und $\bar{\rmat}_{\Delta u}=\eye_{\horizonN}\otimes\rmat_{\Delta u}$. Damit wird das Optimalsteuerungsproblem
 \begin{align}
   \min_{\mat{U}} \quad & \frac{1}{2}\Bigl[
     (\mat{X} - \mat{X}_{\mathrm{ref}})\transpose \bar{\qmat}(\mat{X} - \mat{X}_{\mathrm{ref}})
@@ -95,7 +95,7 @@ mit den Blockzeilen $\mat{\Phi}_k = \mat{A}^k$, $\mat{\Gamma}_{k,j} = \mat{A}^{k
   &\quad (j = 0, \dots, \horizonN - 1,\; \ctrlu_{-1} = \ctrlu_{\mathrm{prev}})
   \label{eq:III_11_mpc_qp}
 \end{align}
-nach Einsetzen von~\eqref{eq:III_11_stacked} zu einem strikt konvexen QP mit symmetrisch positiv definiter Hesse-Matrix $\mat{H} = \mat{\Gamma}\transpose\bar{\qmat}\mat{\Gamma} + \bar{\rmat} + \mat{D}\transpose\bar{\rmat}_{\Delta u}\mat{D} \succ \zero$:
+nach Einsetzen von \eqref{eq:III_11_stacked} zu einem strikt konvexen QP. Die Hesse-Matrix $\mat{H}=\mat{\Gamma}\transpose\bar{\qmat}\mat{\Gamma}+\bar{\rmat}+\mat{D}\transpose\bar{\rmat}_{\Delta u}\mat{D}$ ist positiv definit, weil $\bar{\rmat}\succ\zero$ zu zwei positiv semidefiniten Termen addiert wird.
 \begin{equation}
   \min_{\mat{U} \in \mathcal{C}_{\mathrm{adm}}} \costJ(\mat{U}) = \frac{1}{2}\mat{U}\transpose\mat{H}\mat{U} + \statevec{g}\transpose\mat{U}.
   \label{eq:III_11_condensed_qp}
@@ -105,7 +105,7 @@ Der Gradient lautet $\mat{H}\mat{U}+\statevec{g}$. Eine kleine \"Anderung der St
 \subsection{St\"orgr\"o{\ss}ensch\"atzung und Offset-free MPC}
 \label{subsec:III_11_offset_free}
 
-Wirkt auf die reale Anlage eine unbekannte konstante St\"orung $\distvec \neq \zero$ (oder liegt ein station\"arer Modellfehler vor), f\"uhrt ein nominaler Standard-MPC um $\statevec{x}_{\mathrm{ref}} = (\cartx^{\mathrm{ref}}, 0, \dots, 0)\transpose$, $\ctrlu_{\mathrm{ref}} = \zero$ bei anregender St\"orung im Regelkanal im Allgemeinen auf einen bleibenden Regelfehler (\emph{Steady-State Offset}). Um diesen exakt zu beseitigen, erweitert \textbf{Offset-free MPC} \cite{pannocchia2003disturbance,maeder2009offsetfree} den Modellzustand um eine integrierende St\"orgr\"o{\ss}e $\distvec_k \in \R^{n_d}$:
+Bei einer konstanten St\"orung kann ein nominaler Regler einen bleibenden Fehler zulassen. Offset-free MPC \cite{pannocchia2003disturbance,maeder2009offsetfree} erweitert das Modell um eine konstante oder als Zufallsweg modellierte St\"orung $\distvec_k\in\R^{n_d}$. Wir unterscheiden die Messung $\statevec{y}_k=\statevec{y}_{\mathrm{obs},k}$ vom geregelten Ausgang mit Modellwert $\statevec{y}_{\mathrm{track},k}=\mat{C}_{\mathrm{track}}\statevec{x}_k+\mat{C}_{d,\mathrm{track}}\distvec_k$. F\"ur Zustand und Messung gilt
 \begin{equation}
   \begin{bmatrix} \statevec{x}_{k+1} \\ \distvec_{k+1} \end{bmatrix}
   = \underbrace{\begin{bmatrix} \mat{A} & \mat{B}_d \\ \zero & \eye_{n_d} \end{bmatrix}}_{\mat{A}_{\mathrm{aug}}}
@@ -116,23 +116,23 @@ Wirkt auf die reale Anlage eine unbekannte konstante St\"orung $\distvec \neq \z
     \begin{bmatrix} \statevec{x}_k \\ \distvec_k \end{bmatrix} + \statevec{v}_k.
   \label{eq:III_11_augmented}
 \end{equation}
-
-\begin{satzbox}[Station\"are Fehlerfreiheit von Offset-free MPC]
+Schreibe $A_a,B_a,C_a$ f\"ur die drei erweiterten Matrizen. Die Innovation ist $\nu_k=y_{\mathrm{obs},k}-C_a z_k^-$, die Korrektur $z_k^+=z_k^-+K_k\nu_k=(\hat x_k\transpose,\hat d_k\transpose)\transpose$. Mit dem tats\"achlichen Stellwert folgt $z_{k+1}^-=A_a z_k^++B_a u_k$. F\"ur $K_k\to K$ ist der Grenzgewinn in Pr\"adiktorform $L=A_aK$, mit unteren $n_d$ Zeilen $L_d$.
+\begin{satzbox}[Wann verschwindet der station\"are Regelfehler?]
 \label{satz:III_11_offset_free}
-Sei $(\mat{A}_{\mathrm{aug}}, \mat{C}_{\mathrm{aug}})$ nach dem PBH-Kriterium beobachtbar (notwendig $n_d \le p_{\mathrm{obs}}$), sei der reale station\"are Anlagenversatz durch das St\"ormodell $(\mat{B}_d, \mat{C}_{d,\mathrm{obs}}, \mat{C}_{d,\mathrm{track}})$ darstellbar, stimme $\mat{C}_{\mathrm{track}}$ mit der real geregelten Ausgangsgr\"o{\ss}e \"uberein und besitze das station\"are Zielsystem
+Betrachte einen rauschfreien Lauf mit festem Sollwert, der gegen einen station\"aren Betriebspunkt konvergiert, einschlie{\ss}lich Beobachter und Stellwert. Im Grenzfall gelte $F=A_a-LC_a$ mit $\rho(F)<1$. F\"ur die stabilisierende Kalman-L\"osung gen\"ugen Detektierbarkeit von $(A_a,C_a)$, Stabilisierbarkeit von $(A_a,Q_{\mathrm{aug}}^{1/2})$ und $R_v\succ0$ unter den Rauschannahmen von \satzref{satz:III_10_kalman} f\"ur den Entwurf. Die station\"aren Mess- und Regelausg\"ange seien durch das Modell darstellbar. Das Zielsystem
 \begin{equation}
   \begin{bmatrix} \eye_n - \mat{A} & -\mat{B} \\ \mat{C}_{\mathrm{track}} & \zero \end{bmatrix}
   \begin{bmatrix} \statevec{x}_{\mathrm{ss}} \\ \ctrlu_{\mathrm{ss}} \end{bmatrix}
   = \begin{bmatrix} \mat{B}_d \disthat_k \\ \statevec{y}_{\mathrm{ref}} - \mat{C}_{d,\mathrm{track}} \disthat_k \end{bmatrix}
   \label{eq:III_11_target_calc}
 \end{equation}
-eine eindeutige zul\"assige L\"osung im Inneren der Aktuator- und Ausgangsschranken ($\ctrlu_{\mathrm{ss}} \in (\ctrlu_{\min}, \ctrlu_{\max})$). Ist der geschlossene Regelkreis aus Kalman-Beobachter zum Modell~\eqref{eq:III_11_augmented} und MPC~\eqref{eq:III_11_mpc_qp} um $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}}, \statevec{c}_{\mathrm{aff}} = \mat{B}_d\disthat_k)$ asymptotisch stabil (sodass im Gleichgewicht die optimale Folge im unbeschr\"ankten Inneren liegt), dann verschwindet im rauschfreien station\"aren Gleichgewicht der geregelten Ausgangsgr\"o{\ss}e jeder station\"are Versatz exakt: $\lim_{k\to\infty} \statevec{y}_{\mathrm{track}, k} = \statevec{y}_{\mathrm{ref}}$.
+habe f\"ur $\hat d_\infty$ eine eindeutige L\"osung, etwa bei $p_{\mathrm{track}}=m$ und regul\"arer Blockmatrix. Es gelte $\ctrlu_{\min}<\ctrlu_{\mathrm{ss}}<\ctrlu_{\max}$ und $\Delta\ctrlu_{\min}<\zero<\Delta\ctrlu_{\max}$. Verwende \eqref{eq:III_11_mpc_qp} mit $\statevec{c}_{\mathrm{aff}}=\mat{B}_d\disthat_k$ und den \"uber den Horizont wiederholten Zielwerten. Das exakte Optimum am Grenzpunkt sei im Inneren aller Schranken, die unten definierte R\"uckf\"uhrmatrix $M$ sei Schur-stabil. Dann gilt $\lim_{k\to\infty}y_{\mathrm{track},k}=y_{\mathrm{ref}}$. Der Satz setzt die Konvergenz voraus. Er beweist sie nicht f\"ur beliebige Anfangszust\"ande.
 \end{satzbox}
-
-\begin{proof}
-Bei asymptotisch stabiler Fehlerdynamik des Kalman-Beobachters zum Modell~\eqref{eq:III_11_augmented} und darstellbarem station\"arem Anlagenversatz verschwindet im rauschfreien Gleichgewicht die gemessene Innovation ($\hat{\statevec{y}}_{\mathrm{obs},\infty} = \mat{C}_{\mathrm{obs}}\hat{\statevec{x}}_\infty + \mat{C}_{d,\mathrm{obs}}\disthat_\infty = \statevec{y}_{\mathrm{obs},\infty}$), und der gesch\"atzte Zustand erf\"ullt $\hat{\statevec{x}}_\infty = \mat{A}\hat{\statevec{x}}_\infty + \mat{B}\ctrlu_\infty + \mat{B}_d\disthat_\infty$. Im QP werden zus\"atzlich etwaige Ausgangsschranken um den St\"oranteil $\statevec{y}_{\mathrm{offset}} = \mat{C}_{d,\mathrm{track}}\disthat_k$ verschoben, w\"ahrend eine unerreichbare station\"are Vorgabe im implementierten linearen Zielrechner eine Diagnose ausl\"ost. Da der MPC-Regler im vorausgesetzten unbeschr\"ankten Inneren auf das Zielpaar $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$ aus~\eqref{eq:III_11_target_calc} regelt, stimmt der Fixpunkt $(\hat{\statevec{x}}_\infty, \ctrlu_\infty)$ aufgrund der eindeutigen Zielabbildung mit $(\statevec{x}_{\mathrm{ss}}, \ctrlu_{\mathrm{ss}})$ \"uberein; weil die Anlagen- und Modell-Ausgangsabbildungen konsistent sind ($\statevec{y}_{\mathrm{track},\infty} = \mat{C}_{\mathrm{track}}\hat{\statevec{x}}_\infty + \mat{C}_{d,\mathrm{track}}\disthat_\infty$), folgt aus der zweiten Blockzeile von~\eqref{eq:III_11_target_calc} unmittelbar $\statevec{y}_{\mathrm{track},\infty} = \statevec{y}_{\mathrm{ref}}$. Bei anhaltendem mittelwertfreiem Messrauschen gilt dies unter Linearit\"at im unbeschr\"ankten Inneren (d.\,h.\ bei unverzerrtem Sch\"atzer ohne nichtlineare stell- oder ausgangsbeschr\"ankungsbedingte Verzerrung) analog im Erwartungswert bzw.\ bis auf station\"are Sch\"atzstreuung.
-\end{proof}
-
+Darstellbarkeit bedeutet, dass es zum wirklichen $u_\infty$ ein $z_*=(x_*^\top,d_*^\top)^\top$ mit $z_*=A_a z_*+B_a u_\infty$, $y_{\mathrm{obs},\infty}=C_a z_*$ und $y_{\mathrm{track},\infty}=C_{\mathrm{track}}x_*+C_{d,\mathrm{track}}d_*$ gibt. Die Sollwertgleichung wird hier noch nicht verlangt.
+\begin{proof}Subtraktion der Beobachtergleichung im Grenzwert liefert $(\eye-F)(z_\infty^--z_*)=0$. Da $1$ kein Eigenwert ist, stimmen beide Vektoren \"uberein. Die Innovation ist null und $z_\infty^+=z_\infty^-$. Somit erf\"ullt auch die Sch\"atzung die station\"are Dynamik. Mit $\xi=\hat x_\infty-x_{\mathrm{ss}}$ und $\eta=u_\infty-u_{\mathrm{ss}}$ folgt aus der ersten Zielzeile $\xi=A\xi+B\eta$.
+Bei $\xi=\eta=0$ ist die konstante Zielfolge zul\"assig und hat in \glref{eq:III_11_mpc_qp} die Kosten null. Wegen strikter Konvexit\"at ist sie eindeutig optimal. Im Inneren ist der Gradient in Abweichungskoordinaten $H\delta U+\Gamma\transpose\bar Q\Phi\xi-D\transpose\bar R_{\Delta u}D_0\eta$. Aus dem ersten Block der L\"osung bei Gradient null folgt das lineare Gesetz $\eta=-K_x\xi-K_u\eta$, denn im Grenzwert ist auch die vorige Stellabweichung $\eta$. Zusammengenommen ist $(\xi^\top,\eta^\top)^\top$ ein Fixpunkt von $M=\left(\begin{smallmatrix}A-BK_x&-BK_u\\-K_x&-K_u\end{smallmatrix}\right)$. Wegen $\rho(M)<1$ bleibt nur der Nullvektor. Die zweite Zielzeile und die Darstellbarkeit liefern nun die Behauptung.\end{proof}
+\textbf{Alternative bei Modellfehlern.} Wenn $n_d=p_{\mathrm{obs}}$, ist $L_d$ quadratisch und unter $\rho(F)<1$ invertierbar. Ein nichttrivialer linker Nullvektor w\"are, vorne mit Nullen erg\"anzt, linker Eigenvektor von $F$ zum Eigenwert eins. Aus der unteren station\"aren Zeile $L_d\nu_\infty=0$ folgt also auch ohne Darstellbarkeit $\nu_\infty=0$. Ist f\"ur Anlage und Modell $y_{\mathrm{track}}=H_y y_{\mathrm{obs}}$ mit derselben Matrix $H_y$, so stimmen die geregelten Ausg\"ange ebenfalls \"uberein und der Fixpunktbeweis greift. Bei C13 mit Winkelmessung gilt dagegen $n_d=1<2=p_{\mathrm{obs}}$. Der lineare Winkel weicht vom nichtlinearen Gleichgewicht um einen Term dritter Ordnung in $f_d/(m_l g)$ ab. Ein exakter Ausgleich beliebiger Modellfehler folgt daraus nicht.\par
+Optionale Ausgangsgrenzen stehen au{\ss}erhalb des oben angegebenen QP. Im Code wird bei der Pr\"ufung der Ausgangsstrafe zu $C_{\mathrm{track}}x_j$ der Versatz $C_{d,\mathrm{track}}\hat d$ addiert. Das entspricht einer Verschiebung beider Grenzen um den negativen Versatz. Im Beweis d\"urfen solche Strafen lokal nicht wirken.
 \subsection{Neural Operators als Pr\"adiktionsmodelle und Mismatch-Fallback}
 \label{subsec:III_11_surrogate_mpc}
 
@@ -232,7 +232,7 @@ womit sogar das Vorzeichen von $u_1^\ast$ gegen\"uber der unbeschr\"ankten L\"os
   -g\,\swayalpha_{\mathrm{ss}} + \frac{f_d}{m_l} = 0
   \implies \swayalpha_{\mathrm{ss}} = \frac{f_d}{m_l g} = \frac{-40\,\unit{N}}{100\,\unit{kg}\cdot 9{,}81\,\unit{m/s^2}} \approx -0{,}040775\,\unit{rad} \; (-2{,}34^\circ),
 \]
-woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero$) f\"ur \emph{jeden} stabilen Regler die exakt kompensierende Haltekraft $u_{\mathrm{ss}} = -g m_l \swayalpha_{\mathrm{ss}} = -f_d = +40{,}0\,\unit{N}$ bei $\swayalpha_{\mathrm{ss}} = -40/981\,\unit{rad}$ folgt (ohne $+40{,}0\,\unit{N}$ Antriebskraft w\"urde die Katze unter $f_d = -40\,\unit{N}$ wegdriften). Standard-MPC ohne St\"ormodell setzt jedoch die \emph{nominale Zielvorgabe} $\ctrlu_{\mathrm{ref}} = 0$ (sowie $\statevec{c}_{\mathrm{aff}} = \zero$) statt der st\"orkompensierten Vorgabe~\eqref{eq:III_11_target_calc}: Da jede Stellkraft $u_k \neq 0$ im Kostenfunktional bestraft wird, stellt sich im geschlossenen Regelkreis ein station\"arer Kompromiss mit bleibender Positionsabweichung ein; in der konkret konfigurierten C13-Referenzsimulation (\texttt{C13StandardMPC} mit nominalem Beobachter) werden bei Endzeit $t = 25\,\unit{s}$ ein Restversatz von $0{,}4954\,\unit{m}$ ($\cartx(25\,\unit{s}) = 2{,}5046\,\unit{m}$) und eine Antriebskraft von $u(25\,\unit{s}) = +40{,}0156\,\unit{N}$ gegen das R\"uckstellgewicht beobachtet.
+Im linearisierten Modell folgt $u_{\mathrm{ss}}=-g m_l\swayalpha_{\mathrm{ss}}=-f_d=40\,\unit{N}$. Der nominale Standard-MPC verwendet stattdessen die Vorgabe $\ctrlu_{\mathrm{ref}}=0$ und $\statevec{c}_{\mathrm{aff}}=\zero$. Er bestraft damit auch die zum Halten erforderliche Kraft. Im Versuch mit \texttt{C13StandardMPC} und nominalem Beobachter betr\"agt der Abstand bei $t=25\,\unit{s}$ noch $0{,}4954\,\unit{m}$ ($\cartx=2{,}5046\,\unit{m}$) bei einem Stellwert von $+40{,}0156\,\unit{N}$. Das ist eine Endzeitmessung. F\"ur das nichtlineare Gleichgewicht gilt $\tan\swayalpha_{\mathrm{ss}}=f_d/(m_lg)$, siehe \aufgref{ex:III_11_3}.
 \end{rechenbeispiel}
 
 \FloatBarrier
@@ -243,12 +243,12 @@ woraus im analytischen station\"aren Gleichgewicht ($\tdot{\statevec{x}} = \zero
 
 \begin{algorithmus}[Strenger Lehrvertrag f\"ur Offset-free MPC mit Surrogat-Residuenw\"achter]
 \label{alg:III_11_mpc}
-\textbf{Eingabe:} Diskrete Matrizen $(\mat{A}, \mat{B}, \mat{B}_d, \mat{C}_{\mathrm{obs}}, \mat{C}_{\mathrm{track}})$, Schranken $(\ctrlu_{\min}, \ctrlu_{\max}, \Delta\ctrlu_{\min}, \Delta\ctrlu_{\max})$, optionales Surrogat mit Schwelle $\tau_{\mathrm{MPC}}$.
+\textbf{Eingabe.} Modell \glref{eq:III_11_augmented}, $C_{\mathrm{track}}$, $C_{d,\mathrm{track}}$, Sollwert, Beobachter mit Startwert und Kovarianzen, Messung, tats\"achlicher voriger Stellwert, Horizont, Gewichte, Amplituden- und Ratengrenzen nach \glref{eq:III_11_mpc_qp}, optional ein Surrogat mit Schwelle $\tau_{\mathrm{MPC}}$.
 \begin{enumerate}
   \item \textbf{Erweiterte Beobachter-Aktualisierung:} Pr\"adiziere und korrigiere $\hat{\statevec{x}}_{\mathrm{aug}, k} = (\hat{\statevec{x}}_k\transpose, \disthat_k\transpose)\transpose$ per Joseph-Kalman-Filter~\eqref{eq:III_11_augmented}; im Surrogatmodus l\"auft der Schattenbeobachter per\\ \texttt{\mbox{observe\_only}(y\_meas, u\_applied)} auf dem tats\"achlichen Stellwert mit.
   \item \textbf{Surrogat \"uberwachen.} Pr\"ufe Vorhersage und Fehler auf Endlichkeit und vergleiche den Fehler mit dem erlaubten Schwellenwert. F\"allt die Pr\"ufung aus, \"ubernimmt im selben Takt der mit den tats\"achlichen Stellwerten mitgef\"uhrte physikalische Regler.
-  \item \textbf{Station\"ares Zielpaar bestimmen.} L\"ose das lineare Zielsystem~\eqref{eq:III_11_target_calc}. Pr\"ufe Endlichkeit, Residuum und Eingangsgrenzen. Ein zu gro{\ss}er Rest oder ein unerreichbarer Stellwert liefert eine Diagnose. Das Zielpaar ist der Arbeitspunkt f\"ur die folgende Optimierung.
-  \item \textbf{Stellfolge berechnen.} L\"ose das kondensierte Problem~\eqref{eq:III_11_condensed_qp} mit Endgewicht und Projektion auf die zul\"assigen Amplituden- und Ratenbeschr\"ankungen. Sind diese unvereinbar, existiert keine zul\"assige Folge. Gib den ersten Stellwert nur aus, wenn die Folge zul\"assig ist und das Konvergenzkriterium des QP-L\"osers erf\"ullt ist.
+  \item \textbf{Station\"ares Zielpaar bestimmen.} L\"ose \eqref{eq:III_11_target_calc}. Pr\"ufe Endlichkeit, Residuum und Eingangsgrenzen. Ein zu gro{\ss}er Rest oder ein unerreichbarer Stellwert liefert eine Diagnose. Wiederhole die Zielwerte in den Referenzstapeln und setze $c_{\mathrm{aff}}=B_d\hat d_k$.
+  \item \textbf{Stellfolge berechnen.} Setze die Vorhersage \eqref{eq:III_11_stacked} in \eqref{eq:III_11_mpc_qp} ein und l\"ose \eqref{eq:III_11_condensed_qp} mit Endgewicht und Projektion auf die zul\"assigen Amplituden- und Ratenbeschr\"ankungen. Sind diese unvereinbar, existiert keine zul\"assige Folge. Gib den ersten Stellwert nur aus, wenn die Folge zul\"assig ist und das Konvergenzkriterium des QP-L\"osers erf\"ullt ist.
 \end{enumerate}
 \end{algorithmus}
 
@@ -346,9 +346,9 @@ Offset-free MPC vereint Zustandssch\"atzung, St\"orgr\"o{\ss}enbeobachtung und b
 
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[itemsep=1pt,parsep=0pt]
-  \item Warum reicht bei konstanter St\"orkraft $f_d = -40\,\unit{N}$ ein Integrator in der Zustandsr\"uckf\"uhrung bzw.\ das erweiterte St\"ormodell~\eqref{eq:III_11_augmented}, nicht aber ein reiner Standard-MPC?
+  \item Welche Voraussetzungen braucht das erweiterte St\"ormodell \eqref{eq:III_11_augmented}, damit bei konstanter St\"orkraft ein station\"arer Positionsfehler verschwindet? Warum kann er beim nominalen Standard-MPC bestehen bleiben?
   \needspace{4\baselineskip}
-  \item Warum bleibt in Szenario~2 von C13 der station\"are Pendelwinkel $\swayalpha_{\mathrm{ss}} \approx -0{,}04077\,\unit{rad}$ selbst beim idealen Offset-free MPC von null verschieden, obwohl $\cartx \to 3{,}0\,\unit{m}$?
+  \item Warum bleibt bei $f_d=-40\,\unit{N}$ der station\"are Pendelwinkel im linearisierten Modell mit $\swayalpha_{\mathrm{ss}}\approx-0{,}04077\,\unit{rad}$ selbst dann von null verschieden, wenn $\cartx\to3{,}0\,\unit{m}$ gilt?
   \item Welchen konkreten Zweck erf\"ullt die DARE-Matrix $\pterm$ am Horizontende von~\eqref{eq:III_11_mpc_qp}?
   \item Wann greift die Schwelle~\eqref{eq:III_11_surrogate_guard} im Surrogat-MPC, und warum muss auch der R\"uckfallschritt den Ratenbegrenzer $\Delta\ctrlu_{\max}$ einhalten?
 \end{enumerate}
@@ -375,7 +375,7 @@ F\"ur das System aus \bspref{bsp:III_11_qp_hand} sei nun die Startposition $\sta
 
 \begin{aufgabe}[Transfer]{Regeln auf Lastposition statt Katzenposition}
 \label{ex:III_11_3}
-Wie muss die Zielausgangsmatrix $\mat{C}_{\mathrm{track}}$ in \texttt{C13OffsetFreeMPC} gew\"ahlt werden, damit bei konstanter St\"orkraft $f_d = -40\,\unit{N}$ nicht die Laufkatze $\cartx$, sondern die tats\"achliche h\"angende \emph{Last} $x_{\mathrm{Last}} \approx \cartx + r\swayalpha$ fehlerfrei auf $x_{\mathrm{ref}} = 3{,}0\,\unit{m}$ positioniert wird? Berechnen Sie die resultierende station\"are Katzenposition $\cartx^{\mathrm{ss}}$ f\"ur die C13-Standardparameter ($m_l = 100\,\unit{kg}$, $r = 5{,}0\,\unit{m}$).
+W\"ahlen Sie f\"ur \texttt{C13OffsetFreeMPC} die Zielmatrix $\mat{C}_{\mathrm{track}}$ f\"ur die linearisierte Lastposition $\cartx+r\swayalpha$. Welche station\"are Katzenposition erfordert der Lastsollwert $3{,}0\,\unit{m}$ bei $f_d=-40\,\unit{N}$, $m_l=100\,\unit{kg}$, $r=5{,}0\,\unit{m}$ und $g=9{,}81\,\unit{m/s^2}$? Vergleichen Sie mit der statischen Kr\"aftebilanz des nichtlinearen Modells und der genauen Geometrie $\cartx+r\sin\swayalpha$.
 \loesungsverweis{sol:III_11_3}
 \end{aufgabe}
 

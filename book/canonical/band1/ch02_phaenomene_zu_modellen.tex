@@ -357,15 +357,15 @@ Um vom realen Problem fehlerfrei zu einer ausf\"uhrbaren Zustands- oder Residual
 
 \begin{algorithmus}[Systematische Modellbildung aus Bilanzen]
 \label{alg:I_2_modellierung}
-\textbf{Eingabe:} Physikalisches System und Zielgr\"o{\ss}en.\\
+\textbf{Eingabe:} Physikalisches System, Zielgr\"o{\ss}en, Bauteilgesetze, Anregung und verf\"ugbare Anfangs- und Randdaten.\\
 \textbf{Ausgabe:} Konsistente Modellgleichung (\texttt{rhs} oder \texttt{res}), Anfangsbedingungen und Einheitenvertrag.
 \begin{enumerate}
   \item \textbf{Systemgrenze und Kontrollvolumen festlegen:} Innenraum und Umgebung sauber trennen; positive Koordinaten- und Z\"ahlpfeilrichtungen eindeutig zeichnen.
-  \item \textbf{Bilanzgr\"o{\ss}en identifizieren:} Alle Speichergr\"o{\ss}en (Masse, Impuls, Ladung, Stoffmenge, Energie) benennen und \glref{eq:I_2_allg_bilanz} anschreiben.
+  \item \textbf{Bilanzgr\"o{\ss}en identifizieren:} F\"ur jede Speichergr\"o{\ss}e $B$ nach \glref{eq:I_2_allg_bilanz} die Bilanz $\tdot{B}=\dot{B}_{\mathrm{ein}}-\dot{B}_{\mathrm{aus}}+\Sigma_B$ aufstellen. $\Sigma_B$ ist die innere Erzeugungsrate, bei Abbau negativ und bei strenger Erhaltung null.
   \item \textbf{Konstitutive Gesetze einsetzen:} Fl\"usse und Kr\"afte durch Zustandsgr\"o{\ss}en ausdr\"ucken; Vorzeichen anhand r\"ucktreibender oder dissipativer Wirkung pr\"ufen.
-  \item \textbf{Gleichungsstruktur pr\"ufen.} Formuliere zun\"achst die Bilanzen mit ihren algebraischen Bindungen. Pr\"ufe, welche algebraische Gr\"o{\ss}e sich lokal eindeutig eliminieren l\"asst. Beim RC-Kreis folgt der Strom aus der Maschengleichung. Wer ihn als Schnittstellengr\"o{\ss}e ben\"otigt, kann die Residualform beibehalten.
-  \item \textbf{Anfangs- und Randbedingungen bestimmen:} Bei DAEs algebraische Konsistenz am Start und nach Schaltvorg\"angen (\glref{eq:I_2_rc_stromsprung}) erzwingen.
-  \item \textbf{Dimensions- und Vorzeichenprobe:} Jeden Term auf identische SI-Einheit pr\"ufen und ein Gleichgewicht ($\tdot{\statevec{y}} = \zero$) durch Einsetzen verifizieren.
+  \item \textbf{Gleichungsstruktur pr\"ufen.} Ist an einer L\"osung der stetig differenzierbaren Bindung $g(t,y,z)=0$ die Matrix $\partial g/\partial z$ invertierbar, so ist $z$ lokal eindeutig durch $t,y$ bestimmt. Bei expliziter Aufl\"osung in die Bilanz einsetzen oder die Bindung in der Residualform behalten. Bei singul\"arer Matrix die Struktur gesondert untersuchen.
+  \item \textbf{Anfangs- und Randbedingungen bestimmen:} F\"ur ein regul\"ares semi-explizites Index-1-System den differentiellen Zustand $y$ aus den Anfangsdaten oder dem angegebenen Reset bestimmen. Beim endlichen Schalten ohne Impuls und ohne Reset gilt $y^+=y^-$. Mit den jeweils g\"ultigen Daten zuerst $g(t,y,z)=0$ nach $z$ l\"osen, dann $\tdot{y}=F(t,y,z)$ berechnen. Anfangs- oder Resetvorgabe und beide Residuen $g$ und $\tdot{y}-F$ pr\"ufen. Bei singul\"aren Bindungen oder Impulsen gelten modellspezifische Konsistenz- oder Sprungbedingungen. Beim RC-Kreis mit $\Rres>0$ bleibt die Kondensatorspannung $u$ bei einem endlichen Spannungssprung stetig. Aus $i^+=(\Usrc^+-u^-)/\Rres$ folgt $i^+-i^-=(\Usrc^+-\Usrc^-)/\Rres$ wie in \glref{eq:I_2_rc_stromsprung}.
+  \item \textbf{Dimensions- und Vorzeichenprobe:} Je Gleichung m\"ussen alle Summanden dieselbe SI-Einheit haben. F\"ur konstante Anregung m\"ogliche Gleichgewichte mit $\tdot{\statevec{y}}=\zero$ in Bilanzen und Bindungen einsetzen. Existiert kein Gleichgewicht, die \"Anderungsrichtung an einem bekannten Grenzfall pr\"ufen.
 \end{enumerate}
 \end{algorithmus}
 

@@ -122,11 +122,14 @@ def svg(card, boxes, arrows, box_width, box_height, height):
     text_offset, text_size = (22, 11.5) if legacy else (17, 10.5)
     for x, y, label in boxes:
         fill = "#e7f0f3" if y == accent_y else "#f7f4eb"
+        # Keep the last letter clear of the frame with DejaVu Sans.
+        wide = card["id"] == "codano" and label == "Punktprod. + Softmax"
+        label_size = 10 if wide else text_size
         items.extend([
             f'<rect x="{x}" y="{y}" width="{box_width}" height="{box_height}" rx="4" '
             f'fill="{fill}" stroke="#192a38"/>',
             f'<text x="{x + box_width / 2}" y="{y + text_offset}" '
-            f'font-size="{text_size}" '
+            f'font-size="{label_size}" '
             f'font-family="sans-serif" text-anchor="middle" fill="#192a38">{escape(label)}</text>',
         ])
     document = "\n".join([*items, "</svg>", ""])

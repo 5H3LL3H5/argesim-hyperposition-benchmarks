@@ -760,20 +760,20 @@ Bei einer naiven Umsetzung von Brents Verfahren tritt an extrem schmalen Interva
 \begin{algorithmus}[Abgesicherte Brent-Dekker-Wurzelsuche mit ULP-Schutz]
 \label{alg:I_3_brent}
 \raggedright
-\textbf{Eingabe:} Stetige Funktion $g$, Klammer $[a, b]$ mit einer Randnullstelle oder entgegengesetzten Vorzeichen der Randwerte, Toleranz $\mathrm{tol} > 0$, $\mathrm{maxiter}$.\\
-\textbf{Ausgabe:} Gefundene Nullstelle mit $g(s)=0$, N\"aherung $m$ mit $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ oder \texttt{EventBracket} an der IEEE-754-Aufl\"osungsgrenze.
+\textbf{Eingabe:} Stetige Funktion $g$ mit endlichen Auswertungen, endliche Intervallgrenzen $a,b$ mit Randnullstelle oder Vorzeichenwechsel, $\mathrm{tol}>0$ endlich, positive ganze Zahl $\mathrm{maxiter}$ und Schalter \texttt{return\_bracket} (Vorgabe \texttt{False}).\\
+\textbf{Ausgabe:} Rand- oder Testpunkt mit berechnetem Funktionswert null, Mittelpunkt $m$ mit $\max(\abs{m-a_{\mathrm{lo}}},\abs{a_{\mathrm{hi}}-m})\le\mathrm{tol}$ oder, an der Aufl\"osungsgrenze, je nach Schalter ein Randpunkt oder eine \texttt{EventBracket}-Diagnose.
 \begin{enumerate}
-  \item Gib bei $g(a)=0$ bzw.\ $g(b)=0$ den betreffenden Endpunkt zur\"uck. Falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, Fehler ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
+  \item Gib bei $g(a)=0$ bzw.\ $g(b)=0$ den betreffenden Endpunkt zur\"uck. Falls $\operatorname{sgn}(g(a)) = \operatorname{sgn}(g(b))$, \texttt{ValueError} ausl\"osen. Ordne $(a, b)$ so, dass $\abs{g(b)} \le \abs{g(a)}$ gilt; setze $c \leftarrow a$, $d \leftarrow c$, $\mathrm{bisected} \leftarrow \mathrm{true}$.
   \item F\"ur $k = 1, \dots, \mathrm{maxiter}$:
   \begin{enumerate}
     \item Setze $(a_{\mathrm{lo}}, a_{\mathrm{hi}}) = (\min(a,b), \max(a,b))$ und $m = a_{\mathrm{lo}} + 0{,}5(a_{\mathrm{hi}} - a_{\mathrm{lo}})$. Ist $m$ nicht endlich, setze $m \leftarrow 0{,}5a_{\mathrm{lo}} + 0{,}5a_{\mathrm{hi}}$.
     \item \textbf{Asymmetrischer Toleranztest:} Falls $\max(\abs{m - a_{\mathrm{lo}}}, \abs{a_{\mathrm{hi}} - m}) \le \mathrm{tol}$ auch bei exakter rationaler Nachpr\"ufung, gib $m$ zur\"uck.
-    \item \textbf{Aufl\"osungsgrenze:} Falls $m = a_{\mathrm{lo}}$ oder $m = a_{\mathrm{hi}}$ (benachbarte Gleitkommazahlen), gib \texttt{EventBracket}$(a_{\mathrm{lo}}, a_{\mathrm{hi}})$ zur\"uck (oder Endpunkt mit kleinerem $\abs{g}$).
-    \item Skaliere die drei Funktionswerte durch ihren gr\"o{\ss}ten Betrag und berechne daraus $s$ per inverser quadratischer Interpolation bei paarweise verschiedenen skalierten Werten, sonst per Sekante. Setze bei Rechenfehler (Division durch null oder \"Uberlauf) $s \leftarrow m$.
+    \item \textbf{Aufl\"osungsgrenze:} Liegt $m$ auf einem Rand, sind die R\"ander benachbarte Gleitkommazahlen. Bei \texttt{return\_bracket=True} gib \texttt{EventBracket} mit beiden aufsteigend geordneten R\"andern, ihren Funktionswerten und Diagnose \texttt{time\_resolution} zur\"uck. Sonst w\"ahle den Rand mit kleinerem $\abs{g}$, bei Gleichstand den linken. Die Toleranz ist hier nicht nachgewiesen.
+    \item Setze $S=\max(\abs{g(a)},\abs{g(b)},\abs{g(c)})$ und $(u,v,w)=(g(a),g(b),g(c))/S$. Sind $u,v,w$ paarweise verschieden, werte die inverse quadratische Interpolation bei null aus. Mit $L(x,y,z)=\frac{y}{x-y}\,\frac{z}{x-z}$ ergibt sich $s=a L(u,v,w)+b L(v,u,w)+c L(w,u,v)$. F\"ur die Binary64-Rechnung werte jeden Summanden $t L(x,y,z)$ als $(t\cdot(y/(x-y)))\cdot(z/(x-z))$ aus. Addiere zuerst den $a$- und den $b$-Term, dann den $c$-Term. Runde nach jeder einzelnen Operation. Stimmen mindestens zwei der Werte $u,v,w$ \"uberein, verwende die Sekante. $s=b-\frac{(b-a)v}{v-u}$. Bei Division durch null oder \"Uberlauf setze $s\leftarrow m$.
     \item Setze $G = b + 0{,}75(a-b)$, bei nicht endlichem $G$ ersatzweise $G = 0{,}25b + 0{,}75a$. Setze $p = \abs{b-c}$ nach Bisektion bzw.\ $p = \abs{c-d}$ nach Interpolation. Akzeptiere $s$ nur, wenn $s$ und $p$ endlich sind, $s$ streng zwischen $b$ und $G$ liegt, $p > \mathrm{tol}$ und $\abs{s-b} < p/2$ gilt. Setze \texttt{bisected} genau dann, wenn der Test scheitert, und verwende in diesem Fall $s \leftarrow m$.
     \item Werte $g(s)$ aus. Falls $g(s)=0$, gib $s$ zur\"uck. Setze sonst $d \leftarrow c$ und $c \leftarrow b$, aktualisiere die Klammer per Vorzeichenvergleich und ordne ihre R\"ander wieder nach $\abs{g(b)} \le \abs{g(a)}$.
   \end{enumerate}
-  \item Nach $\mathrm{maxiter}$ erfolglosen Versuchen: melde die Ersch\"opfung des Iterationsbudgets.
+  \item Nach $\mathrm{maxiter}$ erfolglosen Versuchen l\"ose \texttt{IntegrationError} aus. Auch bei einer linearen Funktion kann der skalierte Sekantenschritt runden. Bei $g(x)=x-1{,}5$ auf $[0,4]$ und $\mathrm{tol}=10^{-12}$ ergibt die erste Sekante in \texttt{binary64} nach Vertauschen der R\"ander $s=1{,}4999999999999998$.
 \end{enumerate}
 \end{algorithmus}
 
