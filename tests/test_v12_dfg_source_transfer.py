@@ -62,6 +62,37 @@ def test_source_matrix_keeps_physical_addresses_and_resolves_current_book_target
     _check_current_addresses(addresses, ROOT)
 
 
+def test_followup_book_links_match_the_current_matrix():
+    evidence = MATRIX.with_name("listings-provenance-evidence.md").read_text("ascii")
+    with MATRIX.open(encoding="ascii", newline="") as ledger:
+        rows = [r for r in csv.DictReader(ledger) if r["followup_teaching_transfer"]]
+    assert len(rows) == 12
+    for row in rows:
+        key = row["item_id"]
+        line, = [s for s in evidence.splitlines() if s.startswith(f"| {key} |")]
+        links = re.findall(r"\(\.\./\.\./\.\./\.\./(book/canonical/[^)]+\.tex)#L(\d+)\)", line)
+        targets = [
+            address.split("#")[0].rsplit(":", 1)
+            for address in row["binding_at_integration"].split(" | ")
+        ]
+        if key == "ZIP-Z15":
+            # The evidence links directly to the script paragraph inside the
+            # measurement section. The matrix anchors its enclosing heading.
+            (chapter, anchor), = targets
+            source = (ROOT / chapter).read_text("ascii").splitlines()
+            paragraph, = [
+                str(i) for i, text in enumerate(source, 1)
+                if text.startswith(r"\paragraph{") and r"measure\_run.py" in text
+            ]
+            assert int(anchor) < int(paragraph)
+            assert not any(
+                re.match(r"\\(?:section|subsection)\{", text)
+                for text in source[int(anchor):int(paragraph) - 1]
+            )
+            targets = [[chapter, paragraph]]
+        assert sorted(links) == sorted(map(tuple, targets)), key
+
+
 def test_one_line_move_invalidates_recorded_matrix_address():
     label = "subsec:II_3_frozen_system"
     with MATRIX.open(encoding="ascii", newline="") as ledger:

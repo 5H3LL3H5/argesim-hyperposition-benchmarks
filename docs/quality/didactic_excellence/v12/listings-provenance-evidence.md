@@ -11,7 +11,10 @@ full source acceptance remain open.
 
 The spans below follow the working sources based on
 `a2a5a656e80be78de3881602dacbb77b2146df5a`. Listing bytes changed in
-rows 01, 44, 69 and 82. The evidence and open questions retain their
+rows 01, 44, 45, 69 and 82. Row 44 records the projection and epoch
+limit. Row 45 now bounds the rung index before integer conversion and
+keeps equal projected times on the same side of the upper boundary.
+The evidence and open questions retain their
 original scope. Updated lines and hashes confer no additional coverage.
 
 ## #128 listing coverage
@@ -66,8 +69,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 26 | II.2:311-350 | FSAL and Hermite example | Independent receipt for the printed counter and interpolation experiment | Inline FSAL and Hermite checks |
 | 27 | II.3:242-251 | Coloring and band factorization | Pattern and bandwidth preconditions and collision or pivot failure oracles | - |
 | 28 | II.3:253-270 | JFNK | Finite-difference breakdown, preconditioner limits and stopping evidence | - |
-| 29 | II.3:389-418 | ESDIRK stages | Independent stage and failure trace for both Jacobian paths | Author trace of zero defect, final-iteration acceptance and exhaustion |
-| 30 | II.3:432-461 | Stiff follower experiment | Matched accuracy, repeatability and cost oracles for both Jacobian modes | - |
+| 29 | II.3:405-434 | ESDIRK stages | Independent stage and failure trace for both Jacobian paths | Author trace of zero defect, final-iteration acceptance and exhaustion |
+| 30 | II.3:448-477 | Stiff follower experiment | Matched accuracy, repeatability and cost oracles for both Jacobian modes | - |
 | 31 | II.4:261-278 | Consistent DAE initialization | Rank failure and admissible initialization evidence across stated premises | Historical PROOF-03 source pin differs |
 | 32 | II.4:292-327 | DAE init and RATTLE reversibility | Tolerance portability and independent execution receipt | Inline constraint and reversibility checks |
 | 33 | II.5:125-140 | C13 sampled controller | Trace across hold, saturation and position contacts including final time | - |
@@ -80,10 +83,10 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 40 | II.7:512-543 | QSS1-QSS4 comparison | Pinned trajectory error and event-work oracles for all four orders | - |
 | 41 | II.8:237-250 | mLIQSS coupling | Coupling-choice, singular and exhausted-iteration evidence | - |
 | 42 | II.8:255-279 | Coupled stiff example | Pinned error and work controls for the stiff comparison | - |
-| 43 | II.9:184-193 | d-ary heap key update | Invalid handle and heap/position invariants after all transitions | - |
-| 44 | II.9:195-203 | Calendar resize | Bucket origin, wraparound and unchanged next event across edge cases | - |
-| 45 | II.9:217-229 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
-| 46 | II.9:233-263 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
+| 43 | II.9:200-209 | d-ary heap key update | Invalid handle and heap/position invariants after all transitions | - |
+| 44 | II.9:211-220 | Calendar resize | Float projection, epoch cap, wraparound and exact event order through a resize | - |
+| 45 | II.9:242-288 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
+| 46 | II.9:307-337 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
 | 47 | II.10:197-216 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
 | 48 | II.10:221-258 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
 | 49 | II.11:350-371 | D2Q9 one-step algorithm | Whole-tick executable parity, density failure and full-field evidence | Reused source facet F3 and local lid/side corner witness |
@@ -100,14 +103,14 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 60 | III.4:120-129 | C19R 2D TVD MOL | Boundary fluxes, conservation and admissible grid/source setup end to end | Row 61 supplies partial 1D spatial evidence |
 | 61 | III.4:202-265 | C19R Green's function and TVD APIs | 2D setting and Green/source user-domain coverage | Direct minmod scaling and 1D periodic advection in B3 |
 | 62 | III.5:114-122 | D2Q9 coarse/fine Hankel blend | Pinned basis/model data and timing/error acceptance | - |
-| 63 | III.5:197-206 | Field blend | Endpoint and invariant oracles for the fields and weights | - |
-| 64 | III.5:212-249 | Teaching D2Q9 | Whole-field accuracy and production-corner equivalence | Reused source facet F4 and local teaching-corner regression |
+| 63 | III.5:234-243 | Field blend | Endpoint and invariant oracles for the fields and weights | - |
+| 64 | III.5:249-286 | Teaching D2Q9 | Whole-field accuracy and production-corner equivalence | Reused source facet F4 and local teaching-corner regression |
 | 65 | III.6:79-100 | Parallel diagnosis protocol | Reproduced timings, nondiagnostic outcomes and attribution of bottlenecks | Reused source facet F5 |
 | 66 | III.6:206-247 | CPU pool measurement | Accuracy and timing oracle on pinned worker and hardware settings | - |
 | 67 | III.7:314-324 | Identification protocol | Identifiability and split acceptance through a full run | - |
 | 68 | III.7:329-349 | C18 identifiability example | Pinned split and independent parameter, rollout and cost oracle | - |
-| 69 | III.8:1077-1120 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
-| 70 | III.8:1127-1155 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
+| 69 | III.8:1078-1121 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
+| 70 | III.8:1128-1156 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
 | 71 | III.9:407-423 | Hybrid proposal and fallback | Independent end-to-end accuracy, conservation and quality bounds | Reused source facet F6 |
 | 72 | III.9:428-455 | Rollout/OOD/UQ/fallback example | Dataset, split/group assumptions and outcome oracle for the joint example | - |
 | 73 | III.10:286-301 | POD-Galerkin and Joseph Kalman | Rank limit, observability and covariance verification through transitions | - |
@@ -223,17 +226,17 @@ individual entry in the inner `BELEGE.sha256` file.
 
 | Physical source | Bound book output | Treatment and missing proof |
 | --- | --- | --- |
-| SB-P013 | [III.5 3D contract](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L477), [III.1 evidence context](../../../../book/canonical/band3/ch23_methodik_vergleichsstudien.tex#L39) | Paraphrases the stationary Re=20 control and the transient 3D window, with three velocity slices at 4 s. Missing raw fields, slice planes, configuration and generator. Original plots and pilot-data rights unverified. |
+| SB-P013 | [III.5 3D contract](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L514), [III.1 evidence context](../../../../book/canonical/band3/ch23_methodik_vergleichsstudien.tex#L39) | Paraphrases the stationary Re=20 control and the transient 3D window, with three velocity slices at 4 s. Missing raw fields, slice planes, configuration and generator. Original plots and pilot-data rights unverified. |
 | SB-P017 | [III.9 ablation](../../../../book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex#L70), [III.1 comparison context](../../../../book/canonical/band3/ch23_methodik_vergleichsstudien.tex#L128) | Paraphrases 20/4/6/3 pulse counts, 10.04/6.75 percent model errors and 0.39 percent filter baseline. Pulse IDs, splits, weights and filter artifacts are missing. Rights to the original table and data are unverified. |
 | SB-P018 | [III.9 fine-grid countercheck](../../../../book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex#L82), [III.1 comparison context](../../../../book/canonical/band3/ch23_methodik_vergleichsstudien.tex#L128) | Paraphrases the ID and OOD direct/bilinear pairs, with an input prefix. Identified cases, fields, interpolation/evaluation code and models are missing. Film, figure and data rights are unverified. |
-| SB-P036 | [III.5 wall mesh](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L614), [II.12 measurement context](../../../../book/canonical/band2/ch22_speicher_parallel_performance.tex#L184) | Paraphrases the about-14-mm first layer and nine/six-layer lift results. Missing coordinates, fields, curves and evidence isolating effects. Original plots and data rights unverified. |
-| SB-P055 | [III.5 3D contract](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L477) | Paraphrases the pilot geometry, outlet and normalization. Cites the public 3D configuration separately. Exact pilot deck, mesh and run are missing. Rights to original geometry material and pilot data unverified. |
-| SB-P056 | [III.5 wall mesh](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L614) | Paraphrases 432/1170 cells, directional settings and first radial cell statistics. Missing mesh, generator and exact mapping for wall distances. Rights to original mesh/plot objects and data unverified. |
-| ST-P075 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L516), [3D contract context](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L477) | Paraphrases axial 4-to-8 refinement, ramp distinction and reported signed lift. Missing meshes, states, time series and convergence evidence. Original curves and data rights unverified. |
-| ST-P076 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L516) | Paraphrases two 864-cell meshes and signed lifts for axial vs angular-plus-cross-strip refinement. Missing layouts, fields and local errors. Curves and pilot-data rights unverified. |
-| ST-P077 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L516) | Paraphrases the 1741/2626/3869 element counts and wall targets. Meshes, geometric maps and generator are missing for measuring curvature and first-cell size. Original graphics and data rights unverified. |
-| ST-P080 | [III.5 force comparison](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L668) | Reports the ST80 graphical estimate of signed 3D lift (about -0.0109, reading tolerance +/-0.0002), citing John (2006), Fig. 2, p. 848, DOI 10.1002/fld.1080. The figure is referenced; no prose or artwork is reproduced. The rounded T3 pressure/shear/mantle and momentum-balance values are archive pilot aggregates. The same span independently cites Dortmund BenchValues for the 4.000 s sample and uses a hypothetical scale check and the reported ST84 same-pressure quadrature as diagnostics. Historical SI force integrals, the exact T3 revision and postprocessing remain unavailable. Force time series, fields and the evaluation chain remain missing. Rights to archive force assets and the John/Wiley figure are unverified. The adjacent Z09 2D3 table uses John (2004), DOI 10.1002/fld.679. |
-| ZIP-Z05 | [III.5 cycles](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L743) | Paraphrases 14 sampled cycles in `belege/dortmund_2d2_L2_cycles.json` and derives the first-period `T=0.34 s` and `St=5/17`. Missing full series, continuous extrema, starting field and historical run attribution. Rights to the JSON and underlying data unverified. |
+| SB-P036 | [III.5 wall mesh](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L651), [II.12 measurement context](../../../../book/canonical/band2/ch22_speicher_parallel_performance.tex#L184) | Paraphrases the about-14-mm first layer and nine/six-layer lift results. Missing coordinates, fields, curves and evidence isolating effects. Original plots and data rights unverified. |
+| SB-P055 | [III.5 3D contract](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L514) | Paraphrases the pilot geometry, outlet and normalization. Cites the public 3D configuration separately. Exact pilot deck, mesh and run are missing. Rights to original geometry material and pilot data unverified. |
+| SB-P056 | [III.5 wall mesh](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L651) | Paraphrases 432/1170 cells, directional settings and first radial cell statistics. Missing mesh, generator and exact mapping for wall distances. Rights to original mesh/plot objects and data unverified. |
+| ST-P075 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L553), [3D contract context](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L514) | Paraphrases axial 4-to-8 refinement, ramp distinction and reported signed lift. Missing meshes, states, time series and convergence evidence. Original curves and data rights unverified. |
+| ST-P076 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L553) | Paraphrases two 864-cell meshes and signed lifts for axial vs angular-plus-cross-strip refinement. Missing layouts, fields and local errors. Curves and pilot-data rights unverified. |
+| ST-P077 | [III.5 discretization](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L553) | Paraphrases the 1741/2626/3869 element counts and wall targets. Meshes, geometric maps and generator are missing for measuring curvature and first-cell size. Original graphics and data rights unverified. |
+| ST-P080 | [III.5 force comparison](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L705) | Reports the ST80 graphical estimate of signed 3D lift (about -0.0109, reading tolerance +/-0.0002), citing John (2006), Fig. 2, p. 848, DOI 10.1002/fld.1080. The figure is referenced; no prose or artwork is reproduced. The rounded T3 pressure/shear/mantle and momentum-balance values are archive pilot aggregates. The same span independently cites Dortmund BenchValues for the 4.000 s sample and uses a hypothetical scale check and the reported ST84 same-pressure quadrature as diagnostics. Historical SI force integrals, the exact T3 revision and postprocessing remain unavailable. Force time series, fields and the evaluation chain remain missing. Rights to archive force assets and the John/Wiley figure are unverified. The adjacent Z09 2D3 table uses John (2004), DOI 10.1002/fld.679. |
+| ZIP-Z05 | [III.5 cycles](../../../../book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex#L780) | Paraphrases 14 sampled cycles in `belege/dortmund_2d2_L2_cycles.json` and derives the first-period `T=0.34 s` and `St=5/17`. Missing full series, continuous extrema, starting field and historical run attribution. Rights to the JSON and underlying data unverified. |
 | ZIP-Z15 | [II.12 archive-wrapper paragraph](../../../../book/canonical/band2/ch22_speicher_parallel_performance.tex#L204) | Describes monotonic walltime, child CPU/RSS and exit status from a static reading of `measure_run.py`. Missing command, rank/phase accounting, `timing.json` and `process.log`. Script redistribution rights unverified. |
 
 These rows bind citations, paraphrased facts and original arithmetic. The

@@ -373,8 +373,24 @@ Das Stufenresiduum $\statevec{G}(\statevec{z}) = \statevec{z} - \statevec{y}_0 -
     \Delta z_1^{(0)} &= \frac{11(-0{,}05) + 0{,}1(-4{,}90)}{12{,}08} = -\frac{1{,}04}{12{,}08} \approx -0{,}086093, \\
     \Delta z_2^{(0)} &= \frac{-0{,}2(0{,}05) + 1{,}1(-4{,}90)}{12{,}08} = -\frac{5{,}40}{12{,}08} \approx -0{,}447020.
   \end{align*}
-  Damit erhalten wir $\statevec{z}^{(1)} = (0{,}913907;\; 0{,}052980)\transpose$. Einsetzen in $\statevec{G}$ zeigt: $G_1(\statevec{z}^{(1)}) = 0$ (linear!) und $G_2(\statevec{z}^{(1)}) = -0{,}1(0{,}913907)^2 + 11(0{,}052980) - 0{,}5 = -7{,}412\cdot 10^{-4}$.
-  \item \textbf{Zweite vereinfachte Korrektur (ohne neue Jacobi-Matrix oder LU!):} Mit derselben $\mat{L}\mat{U}$-Zerlegung und rechter Seite $(0;\; +7{,}412\cdot 10^{-4})\transpose$ folgen sofort $\Delta\statevec{z}^{(1)} = (+6{,}136\cdot 10^{-6};\; +6{,}749\cdot 10^{-5})\transpose$ und $\statevec{z}^{(2)} = (0{,}913913;\; 0{,}053048)\transpose$ mit Restnorm $\norm{\statevec{G}(\statevec{z}^{(2)})}_2 = 1{,}056\cdot 10^{-7}$ --- eine Reduktion um sieben Gr\"o{\ss}enordnungen bei einer einzigen Faktorisierung!
+  Die erste Zeile ist linear. Mit den exakten Br\"uchen erhalten wir
+  \begin{align*}
+    \statevec{z}^{(1)}&=\frac{1}{151}\begin{pmatrix}138\\8\end{pmatrix},
+    \qquad G_1(\statevec{z}^{(1)})=0,\\
+    G_2(\statevec{z}^{(1)})&=-\frac{169}{228010}\approx -7{,}412\cdot 10^{-4}.
+  \end{align*}
+  \item \textbf{Zweite Korrektur mit denselben LU-Faktoren.}
+  Aus der ersten Zeile folgt $\Delta z_2^{(1)}=11\Delta z_1^{(1)}$.
+  Die zweite Zeile liefert $(121-0{,}2)\Delta z_1^{(1)}=169/228010$. Damit gilt
+  \[
+    \statevec{z}^{(2)}=\statevec{z}^{(1)}
+       +\frac{169}{27543608}\begin{pmatrix}1\\11\end{pmatrix}
+       \approx\begin{pmatrix}0{,}913913\\0{,}053048\end{pmatrix}.
+  \]
+  Setzt man die Br\"uche in $\statevec{G}$ ein, bleibt
+  $\norm{\statevec{G}(\statevec{z}^{(2)})}_2\approx 1{,}056\cdot 10^{-7}$.
+  Wer schon vor der Probe auf sechs Nachkommastellen rundet, erh\"alt
+  dagegen etwa $4{,}332\cdot 10^{-6}$.
 \end{enumerate}
 \end{rechenbeispiel}
 

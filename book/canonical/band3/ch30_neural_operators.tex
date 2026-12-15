@@ -255,9 +255,9 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
 
 \begin{merksatz}[TFNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Gewichtstensor $\to$ Kern und Faktoren.\par\smallskip
-\textbf{Wann hilfreich?} Spektrale Kanalmischung mit begrenztem Parameterspeicher.\par
-\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kleine Tucker-R\"ange k\"onnen wichtige Wechselwirkungen verlieren. Variieren Sie Rang, Fehler, Spitzen-RAM und gemessene End-to-End-Zeit; weniger Parameter sind kein Laufzeitbeweis.\par
-\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{kossaifi2024tfno}
+\textbf{Wann hilfreich?} Wenn der Speicher f\"ur das dichte FNO knapp ist. Wie weit lassen sich die Tucker-R\"ange senken, ohne die Druckdifferenz zwischen Vorder- und R\"uckseite des Zylinders zu verf\"alschen?\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Kleine R\"ange k\"onnen die Kopplung der Str\"omungsmoden verlieren. Vergleichen Sie jeden Rang mit dem ungek\"urzten FNO bei gleichem Gitter, Modensatz und Trainingsbudget.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. Der Zylindertest steht aus. \cite{kossaifi2024tfno}
 \end{merksatz}
 
 \begin{center}
@@ -272,6 +272,7 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
 
 \noindent\textbf{Gegencheck zum Signalpfad.} Ein Gewichtstensor der Form $(8,8,4,4)$ hat 1024 dichte Eintr\"age. Tucker-Rang $(2,2,2,2)$ ergibt $2^4=16$ Kerneintr\"age und $2(8+8+4+4)=48$ Faktoreintr\"age pro Gewichtstensor. Die 64 komplexen Eintr\"age entsprechen 128 reellen Freiheitsgraden.
 
+\noindent\textbf{Messplan.} Legen Sie vorab eine Fehlerschranke f\"ur die Druckdifferenz fest. Verwenden Sie dieselben ungesehenen Einstr\"omprofile, Messpunkte und Zeitpunkte f\"ur beide Netze. Eine Rangwahl spart Speicher bei ausreichender Genauigkeit, wenn der gr\"o{\ss}te absolute Fehler gegen die feine Str\"omungsreferenz unter der Schranke bleibt und der gemessene Spitzenbedarf kleiner als beim FNO ist. Messen Sie die gesamte Laufzeit gesondert.
 
 \begin{merksatz}[SFNO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Kugelfeld $\to$ Kugelmoden $\to$ Kugelfeld.\par\smallskip
@@ -335,9 +336,9 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
 
 \begin{merksatz}[GINO]
 \textcolor{argesea}{\textbf{Signalpfad:}} Punkte und Geometrie $\to$ latentes Raster $\to$ Punkte.\par\smallskip
-\textbf{Wann hilfreich?} Unterschiedliche K\"orperformen und Sensorpositionen.\par
-\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Eine einzelne Geometrie belegt keinen Transfer. Halten Sie ganze Radien oder Positionen zur\"uck; vergleichen Sie mit einem geometriekonditionierten Raster-FNO. Ge\"anderte Geometrien sind keine offiziellen DFG-Referenzf\"alle.\par
-\textbf{Nachweisstand:} Literatur und lokaler Prototyp. \cite{li2023gino}
+\textbf{Wann hilfreich?} Wenn sich die Geometrie zwischen den Rechnungen \"andert. Wie gut trifft das Modell nach einer Verschiebung des Zylinders die Haftbedingung und die Druckdifferenz zwischen Vorder- und R\"uckseite?\par
+\textbf{Wo kann es scheitern, und wie pr\"ufen wir das?} Ein Netz kann eine feste Geometrie auswendig lernen. Halten Sie ganze Radien oder Positionen zur\"uck. Vergleichen Sie mit einem geometriekonditionierten Raster-FNO unter denselben Randbedingungen. Ge\"anderte Geometrien sind keine offiziellen DFG-Referenzf\"alle.\par
+\textbf{Nachweisstand:} Literatur und lokaler Prototyp. Der Geometrietransfer ist offen. \cite{li2023gino}
 \end{merksatz}
 
 \begin{center}
@@ -350,7 +351,7 @@ Die FFT kostet je Kanal $O(N\log N)$, die dichte Modenmischung $O(MCD)$ f\"ur $M
 \end{center}
 \noindent\textbf{Modellkern und Aufwand.} Ein irregul\"ares Eingabefeld mit $N_p$ Punkten wird \"uber Graphkanten auf $N_g=HW$ latente Gitterknoten kodiert. Dort wirken Gitterspektralbl\"ocke, anschlie{\ss}end fragt ein Decoder $N_q$ Punkte ab. Ein Geometriekanal kennzeichnet am Gitter den Abstand. Encoder- und Decoderkanten sowie Rasterkosten m\"ussen getrennt angegeben werden.
 
-\noindent\textbf{Gegencheck zum Signalpfad.} Die Kodierung fasst Nachbarschaften im physikalischen Raum auf einem latenten Gitter zusammen. Distanzinformation kennzeichnet Geometrie, erzwingt aber keine Haftbedingung. F\"ur den Geometrietest h\"alt man alle Beispiele mit einem bestimmten Radius oder einer bestimmten Lage zur\"uck.
+\noindent\textbf{Gegencheck zum Signalpfad.} Der Abstand zum n\"achsten Messpunkt erzwingt keine Haftung. Pr\"ufen Sie beide Modelle bei gleichem Trainingsbudget an denselben Wandpunkten und Ausgabezeiten jeder zur\"uckgehaltenen Geometrie. Messen Sie getrennt die maximale Geschwindigkeit an der ruhenden Wand und den maximalen absoluten Fehler der Druckdifferenz gegen eine unabh\"angige feine Referenz dieser Geometrie. Ein Vorteil von GINO gilt in diesem Test nur, wenn beide Werte f\"ur jede Testgeometrie kleiner sind.
 
 
 \begin{merksatz}[LocalNO]

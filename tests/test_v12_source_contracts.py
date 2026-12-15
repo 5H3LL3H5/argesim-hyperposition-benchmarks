@@ -15,10 +15,93 @@ from xml.etree import ElementTree
 
 from argesim_benchmarks.runner import CONTRACTS
 from argesim_benchmarks.solvers.sciml.diagnostics import ComputeBudgetRecord
+from nsa_devs.calendars import LadderQueue
+from nsa_devs.hypertime import HyperTime
 
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT / "book/canonical"
 QUALITY = ROOT / "docs/quality/didactic_excellence"
+
+
+def test_cp2_string_profile_errors_keep_grid_and_time_distinct():
+    from argesim_benchmarks.models.cp2_parallel_and_distributed import (
+        CP2SwingingRopeParameters,
+        cp2_swinging_rope_implicit,
+    )
+
+    source = next((CANONICAL / "band3").glob("ch27_*.tex")).read_text(encoding="ascii")
+    section = source.split(r"\label{subsec:III_5_string}", 1)[1].split(r"\bookfigure", 1)[0]
+    archive = json.loads((ROOT / "docs/evidence/cp2-operators.json").read_bytes())["rope"]["canonical"]
+
+    def pluck(x):
+        # Odd, 2L-periodic extension of the initial triangle (L = 0.5 m).
+        y = (x + 0.5) % 1.0 - 0.5
+        return math.copysign(0.2 * min(abs(y), 0.5 - abs(y)), y)
+
+    def norm(field):
+        return math.sqrt(math.fsum(x * x for x in field))
+
+    def error(field, reference):
+        return norm(a - b for a, b in zip(field, reference, strict=True)) / norm(reference)
+
+    rows = []
+    for nodes in (65, 501):
+        parameters = CP2SwingingRopeParameters(interior_points=nodes - 2)
+        assert (parameters.length, parameters.nu, parameters.h) == (0.5, 0.06, 0.05)
+        h = 0.01
+        result = cp2_swinging_rope_implicit(
+            parameters=parameters, time_step=h, t_bound=8, positions=(), snapshot_times=(5, 8)
+        )
+        x = result.snapshot_positions
+        assert len(x) == nodes
+        # Central differences with the half acceleration term on the first step.
+        previous = current = list(map(pluck, x))
+        courant = h * parameters.nu * (nodes - 1) / parameters.length
+        for step in range(1, 801):
+            scale = courant**2 * (0.5 if step == 1 else 1.0)
+            interior = [
+                2 * current[j] - previous[j]
+                + scale * (current[j - 1] - 2 * current[j] + current[j + 1])
+                for j in range(1, nodes - 1)
+            ]
+            previous, current = current, [0.0, *interior, 0.0]
+            if step not in (500, 800):
+                continue
+            t = step // 100
+            i = int(step == 800)
+            ref = [(pluck(p - 0.06 * t) + pluck(p + 0.06 * t)) / 2 for p in x]
+            newmark, verlet = error(result.snapshots[i], ref), error(current, ref)
+            item = archive[str(nodes)][i]
+            assert item["time_s"] == t
+            assert math.isclose(newmark, item["newmark_relative_l2"], abs_tol=1e-11)
+            rows.append(f"{nodes} & {t} & {100 * newmark:.3f} & {100 * verlet:.3f}")
+    actual = [line.strip().removesuffix(r"\\").strip().replace("{,}", ".")
+              for line in section.splitlines() if re.match(r"\s*(65|501)\s*&", line)]
+    assert actual == rows
+    assert "Auslenkung" in section and "d'Alembert" in section
+    assert "Energie-/Profilfehler" not in section
+
+
+def test_simplified_newton_uses_unrounded_vectors_for_residuals():
+    source = next((CANONICAL / "band2").glob("ch13_*.tex")).read_text(encoding="ascii")
+    example = source.split(r"\label{bsp:II_3_newton_fd}", 1)[1].split(r"\end{rechenbeispiel}", 1)[0]
+
+    def residual(x, y):
+        return (11 * x - y) / 10 - 1, 11 * y - x**2 / 10 - Fraction(1, 2)
+
+    x, y = Fraction(138, 151), Fraction(8, 151)
+    first, second = residual(x, y)
+    assert first == 0 and second == Fraction(-169, 228010)
+    # First row enforces dy = 11 dx. The second row is frozen at x = 1.
+    dx = -second / (121 - Fraction(1, 5))
+    assert dx == Fraction(169, 27543608)
+    u, v = residual(x + dx, y + 11 * dx)
+    assert u == 0 and math.isclose(float(v), 1.05644477698e-7, rel_tol=1e-10)
+    rounded = residual(Fraction("0.913913"), Fraction("0.053048"))
+    assert math.hypot(*rounded) > 40 * float(v)
+    for term in (r"\frac{1}{151}", r"-\frac{169}{228010}", r"\frac{169}{27543608}",
+                 r"1{,}056\cdot 10^{-7}"):
+        assert term in example
 
 
 def test_two_tone_figure_tracks_its_signal_and_one_sided_amplitudes():
@@ -250,6 +333,69 @@ def test_des_examples_distinguish_reference_errors_and_generated_order_books():
     assert sum(r["flow_audit"] is not None for r in archive["runs"]) == 36
     assert "11~Abw." not in chapter
     assert r"Nacharbeits-Bilanz in \texttt{HyperTime}" not in chapter
+
+
+def test_ladder_direct_refill_discards_the_old_horizon():
+    queue = LadderQueue(threshold=2)
+    for t in (1, 2, 3, 4):
+        queue.push(HyperTime.at(t), str(t), lambda: None)
+    assert queue.pop().time == HyperTime.at(1)
+    assert queue._top_start == 5
+    for t in (7, 9):
+        queue.push(HyperTime.at(t), str(t), lambda: None)
+    assert [queue.pop().time.macro for _ in range(4)] == [2, 3, 4, 7]
+    assert queue._top_start is None
+    queue.push(HyperTime.at(8), "8", lambda: None)
+    assert [queue.pop().time.macro for _ in range(2)] == [8, 9]
+
+    algorithm = _ladder_algorithm()
+    assert r"l\"osche $h$" in algorithm and r"h=\max(" in algorithm
+
+
+def _ladder_algorithm():
+    chapter = (CANONICAL / "band2/ch19_ereigniskalender_scheduler.tex").read_text(encoding="ascii")
+    return chapter.split(r"\label{alg:II_9_ladder_rung}", 1)[1].split(r"\end{algorithmus}", 1)[0]
+
+
+def test_ladder_group_size_and_bucket_count_are_distinct():
+    queue = LadderQueue(threshold=2)
+    for t in (1, 2, 3):
+        queue.push(HyperTime.at(t), str(t), lambda: None)
+    assert queue.peek().time == HyperTime.at(1)
+    assert queue._rungs[0].nbuckets == 4
+    algorithm = _ladder_algorithm()
+    assert r"\abs{G}" in algorithm and r"\in G" in algorithm and r"\abs{B}" not in algorithm
+
+
+def test_ladder_diagram_distinguishes_refill_threshold_from_capacity():
+    queue = LadderQueue()
+    for t in range(1, 33):
+        queue.push(HyperTime.at(t), str(t), lambda: None)
+    assert queue.peek().time == HyperTime.at(1)
+    queue.push(HyperTime.at(33), "33", lambda: None)
+    assert len(queue._bottom) == 33
+    assert [queue.pop().time.macro for _ in range(33)] == list(range(1, 34))
+
+    drawing = ROOT / "book/figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.svg"
+    labels = ElementTree.parse(drawing).iterfind(".//{*}text")
+    text = " ".join("".join(node.itertext()).strip() for node in labels)
+    assert "Standardschwelle" in text and "32" in text and "33" in text
+    assert not re.search(r"\u2264\s*32", text)
+
+
+def test_picard_uniqueness_metadata_agrees_with_the_generator():
+    figure = "fig_I_04_picard_contraction_v11"
+    folder = ROOT / "book/figures/band1"
+    registry = json.loads((QUALITY / "figure_audit/figure_registry_v11.json").read_bytes())
+    (record,) = (r for r in registry["figures"] if r["figure_id"] == figure)
+    purpose = record["didactic_purpose"]
+    assert "can permit non-uniqueness" in purpose
+    source = (ROOT / record["source_code"]).read_text(encoding="ascii")
+    assert purpose in source
+    svg = ElementTree.parse(folder / (figure + ".svg"))
+    assert svg.findtext(".//{http://purl.org/dc/elements/1.1/}description") == purpose
+    pdf = (folder / (figure + ".pdf")).read_bytes()
+    assert b"/Subject (" + purpose.encode("ascii") + b")" in pdf
 
 
 def test_generated_figures_and_inline_replacements_are_disjoint():

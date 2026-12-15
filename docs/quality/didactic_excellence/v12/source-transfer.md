@@ -77,6 +77,10 @@ visual proofing at publication size and grey-scale print review await #132.
 
 ## Editorial standard (#133)
 
+The [six worked comparisons](editorial-examples.md) connect the evidence
+to actual examples in all three volumes. Each includes a countercheck
+and identifies the base and current text in the section inventory.
+
 Start with the modelled phenomenon and the technical question. Use the figure
 to establish the objects or relationships that the equations will express.
 Define each symbol and its unit before using it. Derive the operation from the

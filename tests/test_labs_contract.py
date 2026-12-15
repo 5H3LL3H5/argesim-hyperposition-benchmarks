@@ -185,7 +185,9 @@ class LabsContractTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("g++") is not None, "requires g++ compiler")
     def test_cpp_lab_implementations_compile_strictly(self) -> None:
-        from labs.core_bachelor.impl import run_cpp_self_check
+        # A lab entry point prepends its own tests package to the spawn path.
+        # Use the shared checker with each implementation's actual configuration.
+        from labs._shared.lab_runtime import run_cpp_self_check
 
         for lab_name in (
             "core_bachelor",
@@ -197,7 +199,7 @@ class LabsContractTests(unittest.TestCase):
             "physik_residual",
         ):
             with self.subTest(lab=lab_name):
-                res = run_cpp_self_check(LABS_DIR / lab_name / "impl.cpp")
+                res = run_cpp_self_check(LABS_DIR / lab_name)
                 self.assertIn(res["status"], {"ok", "compiled_ok"})
 
     def test_field_loader_cache_verification_and_security(self) -> None:

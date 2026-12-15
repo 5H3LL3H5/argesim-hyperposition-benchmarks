@@ -1313,11 +1313,15 @@ def build_v11_09() -> tuple[V11FigureMeta, dict[str, Any]]:
     _draw_box(ax_c, 336, 118, 252, 96, fc=LIGHT_AMBER, ec=AMBER, lw=2.4, pad=2)
     ax_c.text(462, 166, "2. Rungs\nlokale Buckets", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_c, 672, 118, 214, 96, fc=LIGHT_GREEN, ec=GREEN, lw=2.4, pad=2)
-    ax_c.text(779, 166, "3. Bottom\nMin-Heap ($\\leq 32$)", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
+    ax_c.text(779, 166, "3. Bottom\nMin-Heap", fontsize=16.0, color=DARK_GREEN, ha="center", va="center")
     _draw_arrow(ax_c, (254, 166), (332, 166), color=INK, lw=2.4)
     _draw_arrow(ax_c, (592, 166), (668, 166), color=INK, lw=2.4)
-    ax_c.text(456, 44, "Bei $K$ zeitgleichen Ereignissen im selben Bucket skaliert der lokale Heap mit $O(\\log K)$.",
-              fontsize=16.0, color=SLATE, ha="center", va="center")
+    ax_c.text(
+        456, 48,
+        "Beim Nachf\u00fcllen kommen Gruppen bis zur Schwelle direkt in den Heap.\n"
+        "Die Standardschwelle betr\u00e4gt 32. Nach dem Einf\u00fcgen kann der Heap 33 Eintr\u00e4ge enthalten.",
+        fontsize=16.0, color=SLATE, ha="center", va="center",
+    )
 
     meta = V11FigureMeta(
         figure_id="fig_II_09_scheduler_heap_calendar_ladder_v11",

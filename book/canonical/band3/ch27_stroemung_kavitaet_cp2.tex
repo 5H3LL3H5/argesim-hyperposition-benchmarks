@@ -124,7 +124,44 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 \subsection{CP2/3 -- Gezupfte Saite im gemeinsamen Vergleichsrahmen}
 \label{subsec:III_5_string}
 
-Als zweiter Zweig des erweiterten~CP2-Pakets vergleicht die eindimensionale Wellengleichung einer gezupften Saite $\partial_{tt} u = c^2 \partial_{xx} u$ auf $[0, L]$ ($u(0, t) = u(L, t) = 0$) \cite{jammer2022cp2,breitenecker2007cp2} die exakte d'Alembert-L\"osung gegen implizite und symplektische Zeitschrittverfahren. Dabei erreicht Newmark-$\beta$ ($\beta = 1/4, \gamma = 1/2$, implizit trapezf\"ormig) relative Energie-/Profilfehler von $0{,}374\,\%$ (grob) bzw.~$0{,}152\,\%$ (verfeinert), w\"ahrend das explizite symplektische St\"ormer-Verlet-Verfahren auf demselben Gitter $0{,}231\,\%$ bzw.~$0{,}095\,\%$ liefert und die Bedeutung symplektischer Langzeiterhaltung unterstreicht.
+Wie trennt man bei einer schwingenden Saite den Einfluss der Gitterweite
+vom Einfluss des Beobachtungszeitpunkts? Im lokalen Vergleich zu CP2/C3
+\cite{jammer2022cp2,breitenecker2007cp2} l\"osen wir
+$\partial_{tt}u=c^2\partial_{xx}u$ mit festen Enden $u(0,t)=u(L,t)=0$.
+Die anfangs ruhende Saite der L\"ange $L=0{,}5\unit{m}$ hat ein
+Dreiecksprofil mit $0{,}05\unit{m}$ Auslenkung in der Mitte. Wir verwenden
+wie Jammer et al.\ im Jahr 2022 den Wert $c=0{,}06\unit{m/s}$.
+Die Druckfassung von 2007 nennt $\nu=0{,}6$ und fordert Profile bei
+$15$ und $30\unit{s}$, obwohl der Rechenzeitraum bei $10\unit{s}$ endet.
+Wir vergleichen die Zeitpunkte $5$ und $8\unit{s}$ aus der
+Bildunterschrift zu Abbildung~7 der Aufgabe (vgl.\ Anhang~B, CP2).
+
+Auf $N$ gleichabst\"andigen Knoten einschlie{\ss}lich der Enden verwenden
+beide Verfahren zentrale Raumdifferenzen und $\hstep=0{,}01\unit{s}$.
+F\"ur die Auslenkung $U(t)$ messen wir den relativen Profilfehler
+$\norm{U(t)-u_{\mathrm{ref}}(t)}_2/\norm{u_{\mathrm{ref}}(t)}_2$ an denselben Knoten.
+Die Referenz ist die d'Alembert-L\"osung. Dazu setzt man das Anfangsprofil
+ungerade und $2L$-periodisch fort und mittelt seine Werte bei $x-ct$ und $x+ct$.
+
+\begin{center}
+\begin{tabular}{rrrr}
+  \toprule
+  $N$ & $t$ in s & Newmark in \% & St\"ormer--Verlet in \% \\
+  \midrule
+  65 & 5 & 2{,}504 & 2{,}484 \\
+  65 & 8 & 0{,}937 & 0{,}931 \\
+  501 & 5 & 0{,}374 & 0{,}231 \\
+  501 & 8 & 0{,}152 & 0{,}095 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Bei $5\unit{s}$ sinkt der Fehler von Newmark ($\beta=1/4$, $\gamma=1/2$)
+durch Gitterverfeinerung von $2{,}504\,\%$ auf $0{,}374\,\%$.
+Der Wechsel von $0{,}374\,\%$ auf $0{,}152\,\%$ betrifft dagegen zwei
+Zeitpunkte auf demselben Gitter. F\"ur eine Aussage zur Energieerhaltung
+m\"ussten wir auch die Geschwindigkeit und die r\"aumliche Steigung
+der Saite \"uber den betrachteten Zeitraum auswerten.
 
 \bookfigure[1.0]{../../figures/band3/fig_III_05_cp2_stream_vorticity_v11.pdf}{D2Q9-Kavit\"at und Wirbel-Stromfunktionsmodell. Der Abstand von $15{,}77\,\%$ beschreibt den Vergleich der beiden diskreten Modelle. Der kleinere Zeitintegrationsfehler vergleicht zwei L\"osungen derselben Raumdiskretisierung. Um einen Teil des Modellabstands etwa der Wandlage zuzuordnen, m\"usste man diese bei sonst festen Bedingungen gezielt variieren.}{fig:III_05_stream_v11}
 
