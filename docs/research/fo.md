@@ -36,6 +36,85 @@ Diese Notiz und die Vorschlaege sind unabhaengig von der Freigabe von v12.
 
 ## 1. SciML und Messplanung
 
+### Wo wird SciML eingesetzt und mit welchem Erfolg?
+
+Ein Entwurfsteam will in einer Minute wissen, welche Dachlinie weniger
+Luftwiderstand verspricht. Fuer die Freigabe des Fahrzeugs muss es wissen,
+wie genau der Widerstandsbeiwert stimmt. Fuer diese beiden Entscheidungen
+braucht es unterschiedliche Nachweise.
+
+Scientific Machine Learning (SciML) umfasst hier auch gelernte Teilmodelle
+und Ersatzmodelle. Neuronale Operatoren (NOs) bilden Funktionen auf
+Funktionen ab, etwa einen Wellenverlauf auf die Bewegung eines Schwimmkoerpers.
+Die folgenden Ergebnisse stammen aus den verlinkten Quellen. Stand der
+Auswertung ist der 15. Dezember 2026.
+
+RMSE bezeichnet die Wurzel des mittleren quadratischen Fehlers.
+
+#### Was wird in der Praxis genutzt?
+
+| Anwender und Aufgabe | Was gelang? | Wo endet der Nachweis? |
+| --- | --- | --- |
+| [ECMWF, Wettervorhersage mit AIFS][ecifs] | Seit dem 25. Februar 2025 erstellt das Zentrum KI-Prognosen parallel zum physikbasierten IFS. Bei der Einfuehrung meldete es fuer mehrere Guetemasse Verbesserungen bis zu 20 %, darunter bei Zugbahnen tropischer Wirbelstuerme. | Im Betrieb erprobt. Die 20 % gelten fuer einzelne Vergleiche. |
+| [ECMWF, FourCastNet von NVIDIA][ecflab] | Anfang 2026 liefen zweimal taeglich experimentelle Prognosen. [FourCastNetv2-small][ecfarch] nutzt sphaerische Fourier-Operatoren (SFNO). | Das Zentrum beschloss, die externen Echtzeitlaeufe mit IFS 50r1 einzustellen. Fuer FourCastNet selbst war der Einfluss der neuen Anfangsdaten weitgehend neutral. Neuere Modelle standen zur Verfuegung. |
+| [General Motors, virtueller Windkanal][gmworkflow] | Laut GM schaetzen Designer den Luftwiderstand direkt im Entwurfswerkzeug ab. Im gezeigten Beispiel lag das Ergebnis in weniger als einer Minute vor. GM trainierte mit eigenen Stroemungssimulationen (CFD). | Die Genauigkeit bleibt offen. Ob das Werkzeug den unten untersuchten Operator DoMINO verwendet, geht aus dem Bericht nicht hervor. |
+| [OpenSwells, Wellenvorhersage mit SFNO][opwaves] | Nutzer koennen SFNO auswaehlen. Der Betreiber verglich vier Vorhersagelaeufe aus dem Fruehjahr 2024 mit Messungen an 40 Bojen. Der RMSE der signifikanten Wellenhoehe lag bei 0,459 m fuer SFNO v2 und 0,305 m fuer NOAA GFS-Wave. | GFS-Wave blieb die Voreinstellung. Die Stichproben unterscheiden sich (2 357 und 2 771 Paare). Fuer einen fairen Vergleich muessen Bojen und Zeitpunkte uebereinstimmen. |
+
+#### Was zeigen Laborversuche und Felddaten?
+
+**Wellenenergie mit DeepONet.** Die Universitaeten Warwick und Plymouth
+prueften die Bewegung eines zweiteiligen Wellenenergiewandlers in neuen
+Wellenkanalversuchen. Vier Seegaenge und drei Bewegungsgroessen ergaben
+zwoelf Vergleiche. Der auf die jeweilige Spannweite normierte RMSE von
+DeepONet lag zwischen 2,9 und 6,3 %. In **sieben von zwoelf** Zeilen
+lieferte DeepONet den kleinsten Fehler unter sechs Verfahren. Diese eigene
+Auszaehlung aus [Zhang et al., Tabelle 4][wavewec] verwendet die RMSE-Werte
+in Metern bzw. Grad vor der Rundung auf Prozent. Im dritten Seegang lag
+DeepONet bei allen drei Bewegungsgroessen hinter mindestens einer Alternative.
+Fuer die Auslegung entscheidet daher auch, welcher Seegang zu erwarten ist.
+
+**Mikroseismik mit dem Quake Neural Operator (QNO).** Hongyu Sun wertete
+zehn Tage Messdaten aus dem kalifornischen Geothermiefeld The Geysers
+aus. Bei einer Erkennungsschwelle von 0,6 meldete das Modell 10 167
+Ereigniskandidaten. Der Katalog des Northern California Earthquake Data
+Center enthielt 874 Ereignisse im selben Zeitraum. Die [Studie][seismic]
+zeigt, wie man weitere schwache Signale zur Pruefung finden kann. Die
+wahre Ereigniszahl ist unbekannt. Aus der Anzahl der Meldungen allein
+folgt keine Trefferquote.
+
+#### Wie gut ersetzen die Modelle aufwendige Simulationen?
+
+| Studie und Zielgroesse | Ergebnis gegen die jeweilige Referenz | Was laesst sich damit entscheiden? |
+| --- | --- | --- |
+| Stanford, [Nested Fourier Neural Operator fuer geologische CO2-Speicherung][ccstest] | Im Test betrug der mittlere Gassaettigungsfehler 1,8 % und der relative Fehler des Druckanstiegs 0,5 %. Eine Vorhersage dauerte [25 bis 85 ms][ccstime]. Die Autoren berichten je nach Bohrlochzahl eine 400 000- bis 700 000-fache Beschleunigung gegenueber ECLIPSE. | Viele Injektionsvarianten lassen sich im untersuchten Bereich vorsortieren. Die Zahlen vergleichen Modellabfragen mit Simulationen. Ein neuer Standort erfordert eine Validierung mit Messdaten. |
+| [Li et al., GINO fuer Fahrzeugumstroemung][ginoahmed] | Am Ahmed-Koerper betrug der Druckfeldfehler 8,31 %. Fuer den Widerstandsbeiwert berichten die Autoren eine 26 000-fache Beschleunigung im Vergleich mit OpenFOAM auf GPUs. | Feldfehler und Rechenzeit gehoeren zu verschiedenen Zielgroessen. Der lokale GINO muss seine Geometrieabhaengigkeit separat zeigen (Abschnitt 4). |
+| [GM und NVIDIA, DoMINO fuer SUV-Geometrien][domino] | Die Studie nutzt CFD-Simulationen von 102 Geometrievarianten bei 38,89 m/s und festen Randbedingungen. Der Operator liefert Druck- und Stroemungsfelder zur Kraftschaetzung. | Der Versuch stuetzt die Vorauswahl innerhalb der untersuchten Variantenfamilie. Fuer Seitenwind oder andere Anstroemgeschwindigkeiten braucht es eigene Tests. |
+| [RRTMGP-NN 2.0 im ECMWF-Modell][gasopt] | Ein Netz berechnet optische Gaseigenschaften. Die Strahlungstransportgleichungen bleiben erhalten. Die Gasoptik wurde fast dreimal so schnell, das Strahlungsmodul ecRad um Faktor 1,5. | Ein gelernter Teilschritt kann sich lohnen. Fuer den Gewinn der gesamten Wettervorhersage muss man den vollstaendigen Lauf messen. |
+| [Mamud et al., physikinformierte Netze (PINNs) fuer Grundwasser][masspinn] | Bei eindimensionaler gesaettigter Stroemung in homogenen und heterogenen Medien wiesen die untersuchten PINNs groessere lokale und globale Massenbilanzfehler auf als die Finite-Volumen-Referenz. | Ist Massenerhaltung ausschlaggebend, muss die Bilanz auch bei kleinem Trainingsfehler direkt geprueft werden. |
+
+#### Wie wuerde man einen Einsatz in ARGESIM beurteilen?
+
+1. **Ziel festlegen.** Fuer die Vorauswahl entscheidet die Rangfolge der
+   Varianten. Fuer eine Auslegung zaehlt der Fehler der konkreten Kraft,
+   Temperatur oder Flussgroesse in ihrer physikalischen Einheit.
+2. **Physik unabhaengig pruefen.** Randwerte, lokale und globale Bilanzen
+   und gegebenenfalls Stabilitaet ueber viele Schritte getrennt messen.
+   Beim [Waermestab aus Aufgabe 160][sciissue] stimmen die Gesamtbilanz
+   und alle Temperaturproben, waehrend beide Randfluesse bei der
+   konstruierten Gegenprobe um jeweils 100 % falsch sind.
+3. **Einsatzbereich testen.** Ganze Geometrien und Stroemungsregime
+   zurueckhalten. Den Wechsel von ruhiger zu stark veraenderlicher
+   Stroemung einschliessen. Zaehlen, wie oft das Modell eine unbrauchbare
+   Vorhersage akzeptiert und wann der klassische Loeser uebernimmt.
+4. **Kosten bei gleichem Fehlerbudget vergleichen.** Bei vielen aehnlichen
+   Anfragen koennen sich Datenerzeugung und Training amortisieren. Bei
+   wenigen Anfragen, teurer Kontrolle oder haeufigem Rueckfall kann ein
+   direkter klassischer Lauf guenstiger sein. Die Gesamtzeit entscheidet.
+
+Das Ergebnis fuer jede Aufgabe sollte angeben, welche Vorhersage man
+direkt verwenden kann, welche eine Nachrechnung braucht und wann man
+gleich klassisch rechnet.
+
 ### Wie viele Messungen braucht eine verlaessliche Entscheidung?
 
 Ein Sensor in der Mitte eines Stabs mit festen Randwerten sieht die Mode
@@ -980,6 +1059,20 @@ Projektstaende, die genaue Differenz zur Fachliteratur und die verwendeten
 Datenstaende festgehalten werden. Weitere Trainingslaeufe, Aenderungen am
 Buch und Versuche am gekoppelten Loeser sind in dieser Notiz nicht erfolgt.
 
+[sciissue]: https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/issues/160
+[ecifs]: https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational
+[ecfarch]: https://www.ecmwf.int/en/forecasts/datasets/machine-learning-model-data
+[ecflab]: https://www.ecmwf.int/en/about/media-centre/aifs-blog/2026/farewell-external-ai-models
+[gmworkflow]: https://news.gm.com/home.detail.html/Pages/topic/us/en/2026/apr/0416-designers-AI-creative-vision.html
+[domino]: https://saemobilus.sae.org/papers/automotive-aerodynamics-surrogate-modeling-using-nvidia-physicsnemo-mid-sized-suv-gm-dataset-2026-01-0600
+[opwaves]: https://www.openswells.com/research
+[wavewec]: https://tethys-engineering.pnnl.gov/sites/default/files/publications/Zhang_etal_2023.pdf#page=9
+[ginoahmed]: https://proceedings.neurips.cc/paper_files/paper/2023/file/70518ea42831f02afc3a2828993935ad-Paper-Conference.pdf#page=8
+[seismic]: https://www.nature.com/articles/s41467-026-73965-6
+[ccstest]: https://sccs.stanford.edu/sites/g/files/sbiybj17761/files/media/file/d2ee04204e_0.pdf#page=4
+[ccstime]: https://sccs.stanford.edu/sites/g/files/sbiybj17761/files/media/file/d2ee04204e_0.pdf#page=5
+[gasopt]: https://gmd.copernicus.org/articles/16/3241/2023/
+[masspinn]: https://www.nature.com/articles/s41598-024-65472-9
 [public]: https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/0e6fd31390a11f1cec5d519376a1e2ebb2803ac6/docs/ARGESIM_Buchstand.json
 [vatlas]: https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/0e6fd31390a11f1cec5d519376a1e2ebb2803ac6/book/canonical/band3/ch23_methodik_vergleichsstudien.tex#L427-L475
 [vsaite]: https://github.com/5H3LL3H5/argesim-hyperposition-benchmarks/blob/0e6fd31390a11f1cec5d519376a1e2ebb2803ac6/book/canonical/band3/ch31_fehler_ood_uq_hybrid.tex#L281-L285
