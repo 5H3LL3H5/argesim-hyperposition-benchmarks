@@ -115,7 +115,7 @@
   \[
     p(s) = 1000\,\left(s - \frac{1}{5}\right)^2\left(s - \frac{7}{10}\right).
   \]
-  Da $s = 0{,}2$ eine doppelte Ber\"uhrstelle und ein lokales Maximum (auf $[0,\, 0{,}7]$ gilt $p(s) \le 0$) ist, erzeugt bereits eine winzige Rundungsst\"orung von $-10^{-14}$ (Abw\"artsverschiebung) das Verschwinden beider Nullstellen nahe $0{,}2$ ins Komplexe, sodass der n\"achste reelle Termin sprunghaft auf $s = 0{,}7\,\unit{s}$ ($+0{,}5\,\unit{s}$!) rutscht; eine Aufw\"artsverschiebung um $+10^{-14}$ spaltet $s = 0{,}2$ in zwei reelle Wurzeln $0{,}2 \pm \sqrt{10^{-14}/500} \approx 0{,}2 \pm 4{,}47\cdot 10^{-9}$ auf. Eine Sturm-Kette mit Vorzeichenentscheidung oder Ableitungspr\"ufung verhindert das \"Ubersehen solcher Tangenten.
+  Bei $s=0{,}2+z$ gilt $p(s)=-500z^2+1000z^3$. Sei $\delta=10^{-14}$. Da $p\le0$ f\"ur $s\le0{,}7$, hat $p-\delta$ dort keine Nullstelle. Mit $p'(0{,}7)=250$ folgt f\"ur den ersten Termin $s=0{,}7+\delta/250+\bigO(\delta^2)$. Der Sprung betr\"agt also rund $0{,}5\,\unit{s}$. Bei $p+\delta$ liegen dagegen zwei Nullstellen bei $0{,}2\pm\sqrt{\delta/500}+\bigO(\delta)$, in erster N\"aherung $0{,}2\pm4{,}47\cdot10^{-9}$. Eine reine Vorzeichenwechselsuche \"ubersieht die urspr\"ungliche Doppelwurzel. Exakte Sturm-Z\"ahlung kann sie im gegebenen Polynom erkennen, aber keinen Fehler in dessen Koeffizienten r\"uckg\"angig machen.
 \end{enumerate}
 
 % ==========================================================================
@@ -157,7 +157,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     q_1 = \frac{51{,}5}{202} \approx 0{,}25495, \qquad
     q_2 = \frac{49{,}5}{202} \approx 0{,}24505.
   \]
-  In beiden Eigenmoden stimmt das perfekt: Die langsame Mode $(1,1)\transpose/2$ hat $1/(1+1) = 0{,}5$, die schnelle Mode $(1,-1)\transpose/2$ wird auf $1/(1+100) = 1/101$ ged\"ampft: $\frac{1}{2}(0{,}5 + 1/101) = 51{,}5/202$ und $\frac{1}{2}(0{,}5 - 1/101) = 49{,}5/202$. Da $|q_1 - 1| = 0{,}745 > \dq$, skaliert \texttt{mLIQSS1} das maximale $H$ auf den Bandrand $\max(|q_1 - 1|, |q_2|) \le \dq$ herunter (exakte paarweise L\"osung ohne Zickzack-Pendeln).
+  Dies folgt auch aus der Zerlegung in Eigenmoden. Die langsame Mode $(1,1)\transpose/2$ hat $1/(1+1) = 0{,}5$, die schnelle Mode $(1,-1)\transpose/2$ wird auf $1/(1+100) = 1/101$ ged\"ampft: $\frac{1}{2}(0{,}5 + 1/101) = 51{,}5/202$ und $\frac{1}{2}(0{,}5 - 1/101) = 49{,}5/202$. Da $|q_1-1|=150{,}5/202\approx0{,}74505>\dq$, ist der volle Horizont unzul\"assig. Die gekoppelte Teilrechnung von \texttt{mLIQSS1} verkleinert $H$ hier durch Bisektion. Am Bandrand erh\"alt man ungef\"ahr $(0{,}95,0{,}04890)\transpose$. Das begrenzt beide Abweichungen von $\statevec{x}(0)$ in diesem Schritt. Eine Garantie gegen sp\"atere Oszillationen folgt daraus nicht.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_4}}
@@ -307,22 +307,22 @@ Die H\"ullenungleichung \glref{eq:II_10_qss_envelope} f\"ur \texttt{QSS2} lautet
     \quad\Longrightarrow\quad
     h = \frac{-0{,}3 + \sqrt{0{,}09 + 0{,}16}}{2} = \frac{-0{,}3 + 0{,}5}{2} = 0{,}10\,\unit{s}.
   \]
-  Der zertifizierte Lookahead halbiert sich von $0{,}20\,\unit{s}$ auf $0{,}10\,\unit{s}$ --- genau deshalb garantiert erst die Taylor-Integral-H\"ulle mit $|d'(t^+)|$-Term kausale Sicherheit bei St\"orungen.
+  Der zertifizierte Lookahead halbiert sich von $0{,}20\,\unit{s}$ auf $0{,}10\,\unit{s}$. Beide H\"ullen erreichen am jeweiligen Ende $r=0{,}04$. Nur \emph{vor} diesem Termin ist ein Schwellentreffer ausgeschlossen. Am Termin selbst muss die Synchronisation einen m\"oglichen Treffer ber\"ucksichtigen.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_4}}
 \label{sol:II_10_4}
 \begin{enumerate}[label=\alph*)]
-  \item F\"ur $P = 4$ LPs betr\"agt die Rechenzeit pro LP $25\,000 \cdot 2\,\mu\mathrm{s} = 0{,}05\,\unit{s}$. Hinzu kommen $\frac{25\,000}{k}$ Synchronisationsschritte je $12\,\mu\mathrm{s}$, also Gesamtlaufzeit
+  \item F\"ur $P = 4$ LPs betr\"agt die Rechenzeit pro LP $25\,000 \cdot 2\,\mu\mathrm{s} = 0{,}05\,\unit{s}$. Fasst man die Anzahl der Bl\"ocke als kontinuierliche Gr\"o{\ss}e auf, kommen $\frac{25\,000}{k}$ Synchronisationsschritte je $12\,\mu\mathrm{s}$ hinzu. Damit ergibt sich die Laufzeit
   \[
-    T_4(k) = 0{,}05 + \frac{25\,000}{k} \cdot 12\cdot 10^{-6} = 0{,}05 + \frac{0{,}30}{k}\,\unit{s}.
+    T_4(k) \approx \left(0{,}05 + \frac{25\,000}{k} \cdot 12\cdot 10^{-6}\right)\unit{s} = \left(0{,}05 + \frac{0{,}30}{k}\right)\unit{s}.
   \]
-  F\"ur einen positiven Speedup $S_4 = T_1 / T_4 > 1$ mit $T_1 = 0{,}20\,\unit{s}$ muss gelten:
+  Im kontinuierlichen Kostenmodell verlangt $S_4=T_1/T_4>1$ bei $T_1=0{,}20\,\unit{s}$ die Bedingung
   \[
     0{,}05 + \frac{0{,}30}{k} < 0{,}20 \quad\Longleftrightarrow\quad \frac{0{,}30}{k} < 0{,}15 \quad\Longleftrightarrow\quad k > 2.
   \]
-  Ab mindestens $k_{\min} = 3$ lokalen Ereignissen pro Synchronisationsschritt entsteht \"uberhaupt ein Netto-Gewinn (w\"ahrend f\"ur $k = 1$, also feink\"ornige Synchronisation nach jedem einzelnen Ereignis, $T_4(1) = 0{,}35\,\unit{s} > 0{,}20\,\unit{s}$ ein negativer Speedup $S_4 = 0{,}571$ entsteht).
-  \item Im C19R-Grundwasserversuch schneiden sich $P$ LPs im feink\"ornigen Message-Passing durch Latenz und Rollback-Kaskaden selbst ab. Sobald die Ereigniskosten pro Partition unterhalb der IPC-Latenz liegen oder wenige aktive Zellen die Front dominieren (sp\"arliche Aktivit\"at), ist es schneller, Teilgebiete zu gr\"o{\ss}eren LPs zu b\"undeln (um $k \gg k_{\min}$ zu erzwingen), das Modell im gemeinsamen Adressraum mit \texttt{HierarchicalCalendar} oder speziellem Lookahead ohne Rollbacks abzuarbeiten.
+  Bei Synchronisation nach jedem vollen Block sind es genau $\lfloor25\,000/k\rfloor$ Synchronisationen. Auch damit liegt bei $k=2$ Gleichstand vor. Ab $k_{\min}=3$ entsteht ein Zeitgewinn. Bei $k=1$ ergibt $T_4=0{,}35\,\unit{s}$ eine Verlangsamung ($S_4\approx0{,}571$).
+  \item Im C19R-Nennfall ben\"otigte der konservative Lauf mit acht LPs im Median $383{,}7\,\unit{ms}$, der optimistische $501{,}3\,\unit{ms}$ bei $2284$ Rollbacks. Mit einem LP war die Reihenfolge umgekehrt ($37{,}6$ gegen $26{,}2\,\unit{ms}$). Der Verzicht auf Spekulation lohnt sich, wenn eingesparte R\"ucksetzungen und Mehrarbeit die zus\"atzliche Wartezeit \"uberwiegen. Eine B\"undelung hilft, wenn sie mehr Kommunikations- und Synchronisationszeit spart, als durch geringere Parallelit\"at und ungleiche Last verloren geht. Entscheidend ist die gemessene Laufzeit bei gleichen Ergebnissen.
 \end{enumerate}
 
 % ==========================================================================
@@ -363,7 +363,7 @@ Die neun D2Q9-Richtungen besitzen $w_0 = 4/9$ ($\vec{c}_0 = (0,0)$), die vier Ac
   \[
     T = \frac{t^* \, L}{U_L} = \frac{40 \cdot 256}{0{,}05} = 204\,800 \text{ Zeitschritte}.
   \]
-  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: geringe Reserve zur BGK-Grenze, Stabilit\"at im konkreten Lauf pr\"ufen) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Eine Vergr\"o{\ss}erung von $L$ hingegen hebt $\nuL = U_L L / \mathrm{Re}$ an und verbessert sowohl Stabilit\"at als auch r\"aumliche Grenzschichtaufl\"osung.
+  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: geringe Reserve zur BGK-Grenze, Stabilit\"at im konkreten Lauf pr\"ufen) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Ein gr\"o{\ss}eres $L$ erh\"oht bei festem $U_L$ und gleicher Reynolds-Zahl die Gitterviskosit\"at $\nuL=U_L L/\mathrm{Re}$. Die Reserve $\tauL-0{,}5$ w\"achst und die Grenzschicht wird feiner aufgel\"ost. Das allein garantiert keinen stabilen Lauf.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_3}}
@@ -387,7 +387,7 @@ An der ruhenden Westwand ($x = 0$, $u_x = u_y = 0$) sind nach dem Streaming $f_0
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_4}}
 \label{sol:II_11_4}
 \begin{enumerate}[label=\alph*)]
-  \item In Schritt~1/2 des Algorithmus~\ref{alg:II_11_d2q9_step} gilt in jeder Zelle $\sum_{k=0}^{8} \fpost{k} = \sum_{k=0}^{8} f_k$, da das BGK-Gleichgewicht die Masse punktweise erh\"alt ($\sum_k \feq{k} = \rho$). Beim anschlie{\ss}enden Streaming wird jede Population $\fpost{k}(x,y)$ eins zu eins in einen Nachbarknoten (Index $(nx, ny)$ im Inneren) oder per Bounce-Back zur\"uck in dieselbe Zelle $(x,y)$ auf $k_{\mathrm{opp}}$ geschrieben. Bei ruhenden W\"anden ($u_w = 0$) ist das eine exakte Bijektion auf der Menge aller $9 N^2$ Populationen; die Gesamtmasse bleibt bis auf Maschinenrundung exakt konstant ($\Delta M \sim 10^{-14}$).
+  \item In Schritt~1/2 des Algorithmus~\ref{alg:II_11_d2q9_step} gilt in jeder Zelle $\sum_{k=0}^{8} \fpost{k} = \sum_{k=0}^{8} f_k$, da das BGK-Gleichgewicht die Masse punktweise erh\"alt ($\sum_k \feq{k} = \rho$). Beim anschlie{\ss}enden Streaming wird jede Population $\fpost{k}(x,y)$ eins zu eins in einen Nachbarknoten (Index $(nx, ny)$ im Inneren) oder per Bounce-Back zur\"uck in dieselbe Zelle $(x,y)$ auf $k_{\mathrm{opp}}$ geschrieben. Bei ruhenden W\"anden ($u_w = 0$) ist das eine exakte Bijektion auf der Menge aller $9 N^2$ Populationen. In exakter Arithmetik bleibt die Gesamtmasse konstant. Bei Gleitkommarechnung h\"angt der absolute Bilanzfehler unter anderem von der Massenskala, der Gittergr\"o{\ss}e, der Summationsreihenfolge und der Zahl der Schritte ab.
   \item Am bewegten Deckel ($ny = N$) treten aus jeder Randzelle $(x, N-1)$ die Populationen $k \in \{2, 5, 6\}$ aus und erhalten die Ladd-Korrektur $-6 w_k \rho\, c_{kx} u_{\mathrm{lid}}$:
   \[
     \Delta M_{\mathrm{Zelle}}(x, N-1)

@@ -437,7 +437,7 @@ Ein Langzeitexperiment l\"auft bei $t_0 = 2^{30}\unit{s} \approx 1{,}074\cdot 10
 \label{ex:II_5_4}
 \begin{enumerate}[label=\alph*)]
   \item Ein springender Ball ($g_0 = 9{,}81\unit{m/s^2}$, $e = 0{,}85$) soll in den Ruhemodus wechseln, sobald die maximale verbliebene H\"ohe h\"ochstens $\varepsilon_q = 1\,\mu\mathrm{m}$ und die verbliebene Gesamtflugzeit h\"ochstens $\varepsilon_t = 1\unit{ms}$ betragen. Berechnen Sie die zugeh\"origen Geschwindigkeitsschwellen und pr\"ufen Sie, ob ein Programm, das starr bei $u \le 0{,}01\unit{m/s}$ abschaltet, diese Budgets einh\"alt.
-  \item In einer Ballintegration mit Hermite-Suche weicht die lokalisierte Sto{\ss}zeit um $\delta t = 2\cdot 10^{-14}\unit{s}$ vom exakten Treffer ab ($g_0 = 2\unit{m/s^2}$, $e = 0{,}5$, $v_{\mathrm{ref}}^+ = 0{,}5\unit{m/s}$). Stellen Sie gem\"a{\ss} \texttt{labs/core\_bachelor/experiments/beispiele/ball.py} das vollst\"andige Reset-Geschwindigkeitsbudget $e g_0\,\delta t + 4\,\mathrm{ulp}(0{,}5)$ auf und vergleichen Sie die beiden Beitr\"age gr\"o{\ss}enordnungsm\"a{\ss}ig.
+  \item In einer Ballintegration mit Hermite-Suche weicht die lokalisierte Sto{\ss}zeit um $\delta t = 2\cdot 10^{-14}\unit{s}$ vom exakten Treffer ab ($g_0 = 2\unit{m/s^2}$, $e = 0{,}5$, $v_{\mathrm{ref}}^+ = 0{,}5\unit{m/s}$). Nehmen Sie f\"ur diesen einzelnen Sto{\ss} zus\"atzlich eine Rundungsreserve von $4\,\mathrm{ulp}(0{,}5)$ an. Berechnen Sie das Geschwindigkeitsbudget $e g_0\,\delta t+4\,\mathrm{ulp}(0{,}5)$ und vergleichen Sie die beiden Beitr\"age. Im Labor \texttt{ball.py} bezeichnet \texttt{XTOL} die halbe maximale Brent-Klammerbreite. Die Testgrenze f\"ur die Sto{\ss}zeit betr\"agt dort $10^{-9}\unit{s}$.
 \end{enumerate}
 \loesungsverweis{sol:II_5_4}
 \end{aufgabe}

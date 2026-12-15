@@ -1359,3 +1359,627 @@ def test_time_warp_cancellation_preserves_the_clock_at_delivery():
     assert "Unmittelbar nach Verarbeitung des Stragglers" in part
     assert "noch vor weiteren Schritten auf LP~0 und LP~2" in part
     assert min(50, 60, 75, 77, 80, 95) == 50
+
+
+def test_rattle_rest_state_and_turning_points_are_valid_inputs_for_the_next_step():
+    from argesim_benchmarks.solvers.dae import rattle_circle_step, solve_rattle_pendulum
+
+    length = 49 / 64
+    q0, v0 = (0.0, -length), (0.0, 0.0)
+    rest = solve_rattle_pendulum(
+        initial_position=q0, initial_velocity=v0, length=length, gravity=2.0, t_bound=4.0, step=1.0
+    )
+    assert rest.times == (0.0, 1.0, 2.0, 3.0, 4.0)
+    assert all(state == (*q0, *v0) for state in rest.differential)
+    # Choose the initial kick so that the terminal angular velocity is zero.
+    for cosine, sine, norm in ((3, 4, 5), (4, 3, 5), (5, 12, 13), (12, 5, 13)):
+        for h in (1.0, -0.25):
+            for m in range(1, 21):
+                unit = m / 64
+                r = unit * cosine * norm
+                q = (r, 0.0)
+                v = (0.0, unit * (cosine + norm) * sine / h)
+                gravity = 2 * unit * norm * sine / h**2
+                kwargs = dict(acceleration=(0.0, -gravity), length=r)
+                end, speed = rattle_circle_step(q, v, h, **kwargs)
+                target = (r * cosine / norm, r * sine / norm)
+                assert math.dist(target, end) < 1e-13 * r
+                assert math.hypot(*speed) < 1e-13 * math.hypot(*v)
+                start, velocity = rattle_circle_step(end, speed, -h, **kwargs)
+                assert math.dist(start, q) < 1e-12 * r
+                assert math.dist(velocity, v) < 1e-12 * math.hypot(*v)
+
+
+def test_rattle_projection_near_turns_does_not_weaken_initial_tangency():
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.dae import rattle_circle_step
+
+    for length in (49 / 64, 1.0, 2.1):
+        for theta in (0.1, 0.4, 1.0, 1.3):
+            q = (length * math.sin(theta), -length * math.cos(theta), 0.0)
+            v = (0.0, 0.0, 0.0)
+            args = dict(length=length, acceleration=(0.0, -9.81, 0.0))
+            before = rattle_circle_step(q, v, -0.01, **args)
+            turn = rattle_circle_step(*before, 0.01, **args)
+            assert math.dist(turn[0], q) < 1e-13 and math.dist(turn[1], v) < 1e-12
+            rattle_circle_step(*turn, 0.01, **args)
+    for radial in (1.0, 2.0**-200, 2.0**-400):
+        with TestCase().assertRaisesRegex(ValueError, "tangent"):
+            rattle_circle_step((1.0, 0.0), (radial, 0.0), 0.01)
+
+
+def test_rattle_speed_overflow_cannot_turn_the_tangency_check_into_infinity():
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.dae import rattle_circle_step
+
+    assert math.isinf(math.hypot(1.5e308, 1.5e308))
+    for h in (1e-310, 1e-311, 1e-312):
+        with TestCase().assertRaisesRegex(ValueError, "tangent"):
+            rattle_circle_step((1.0, 0.0), (1.5e308, 1.5e308), h, acceleration=(0.0, 0.0))
+
+
+def test_rattle_proof_and_algorithm_distinguish_trial_and_final_scales(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import extract_blind_algorithm_bundle
+
+    path, = (CANONICAL / "band1").glob("ch08_*.tex")
+    extract_blind_algorithm_bundle(path, output_dir=tmp_path, root=ROOT)
+    spec = (tmp_path / path.stem / "algorithm_spec.md").read_text(encoding="ascii")
+    assert r"\epsilon\max(\norm{\statevec{w}},\norm{V})" in spec
+    assert r"V_j=-\sum_{i\ne j}(Q_i/Q_j)V_i" in spec
+    text = path.read_text(encoding="ascii")
+    assert r"C T\exp(LT)\hstep^2" in text
+    assert r"\arctan(z)=z-z^3/3" in text and r"z=\omega_0\hstep" in text
+    assert r"64\,\macheps\ell/\hstep" in text
+    assert "ohne exakte Konservierung von $E$" in text
+    solver = (ROOT / "argesim_benchmarks/solvers/dae.py").read_bytes()
+    with ZipFile(ROOT / "docs/lehrbuch/gesamtausgabe/pakete/Laborquellen.zip") as archive:
+        copies = [f for f in archive.namelist() if f.endswith("/argesim_benchmarks/solvers/dae.py")]
+        assert len(copies) == 4 and all(archive.read(f) == solver for f in copies)
+
+
+def test_rattle_multiplier_away_from_circle_and_cotangent_proof():
+    path, = (CANONICAL / "band2").glob("ch14_*.tex")
+    text = path.read_text(encoding="ascii")
+    acceleration = text.split(r"\label{eq:II_4_pendel_acc}")[0].split(r"\tddot{g}")[-1]
+    assert r"}{\statevec{q}\transpose\statevec{q}}" in acceleration
+    assert r"\dd^2\widehat S=0" in text and r"U=U(u,\pi)" in text
+    # q=(2,0), v=(0,1), vertical acceleration, length 1.
+    assert 1 - 4 * Fraction(1, 4) == 0 and 1 - 4 * Fraction(1, 1) != 0
+
+
+def test_rk_stage_containment_and_field_regularity_not_trajectory_only():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.explicit import rk4
+
+    # Smooth exact solution y=t^2, nonsmooth but Lipschitz field near that solution.
+    for h in (0.25, 0.125, 0.0625):
+        problem = InitialValueProblem(lambda t, y: (2 * t + abs(y[0] - t**2),), 0.0, (0.0,), h)
+        error = rk4(problem, h).final_state[0] - h**2
+        assert math.isclose(error, h**3 / 6 + h**4 / 12 + h**5 / 48, rel_tol=1e-12)
+    ch5, = (CANONICAL / "band1").glob("ch05_*.tex")
+    ch6, = (CANONICAL / "band1").glob("ch06_*.tex")
+    assert r"\statevec{f}\in C^p" in ch5.read_text(encoding="ascii")
+    proof = ch6.read_text(encoding="ascii")
+    assert r"\hstep\max_i\abs{c_i}\le\delta" in proof and "Butcher-Schranke" in proof
+    assert r"CT\exp(L_\Phi T)\hstep^p\le\rho/2" in proof
+
+
+def test_bdf7_instability_certificate_uses_the_printed_rational_point():
+    path, = (CANONICAL / "band1").glob("ch07_*.tex")
+    text = path.read_text(encoding="ascii")
+    match = re.search(r"w=(0\{,\}\d+)\+(1\{,\}\d+)\\,\\mathrm\{i\}", text)
+    assert match and r"\rho^\prime(1)=\sigma(1)" in text
+    x, y = (Fraction(value.replace("{,}", ".")) for value in match.groups())
+    tail = [Fraction((-1) ** j * math.comb(7, j), j) for j in range(1, 8)]
+    real, imag = Fraction(-420 * sum(tail)), Fraction(0)
+    assert real == 1089 and x * x + y * y > Fraction(102, 100) ** 2
+    for coefficient in tail:
+        real, imag = real * x - imag * y + 420 * coefficient, real * y + imag * x
+    assert real**2 + imag**2 < Fraction(1, 10**22)
+    assert 1089 * Fraction(2, 100) ** 7 > Fraction(1, 10**9)
+
+
+def test_centered_heat_remainder_and_all_node_maximum_bound():
+    path, = (CANONICAL / "band1").glob("ch10_*.tex")
+    text = path.read_text(encoding="ascii")
+    assert text.count(r"\frac{\dx^5}{120}") >= 2 and text.count(r"\bigO(\dx^6)") >= 2
+    assert r"E_{n+1}\le E_n+\hstep(C_t\hstep+C_x\dx^2)" in text
+    for ratio in (Fraction(0), Fraction(2, 5), Fraction(1, 2), Fraction(3, 5)):
+        weights = (ratio, 1 - 2 * ratio, ratio)
+        assert sum(weights) == 1 and (sum(map(abs, weights)) == 1) == (ratio <= Fraction(1, 2))
+
+
+def test_decay_event_count_keeps_the_terminal_fraction_and_clamp_sign():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.advanced_qss import cheqss2, eliqss2
+    from labs._mini_experiments.me08_quantization_accuracy.run import iter_qss_decay_segments
+
+    for horizon in (0.125, 0.25, 0.5):
+        segments = list(iter_qss_decay_segments(1, 0.25, horizon))
+        mass = sum(s.duration * abs(s.x_coeffs[0]) / 0.25 for s in segments)
+        assert segments[-1].terminal_evaluation and not segments[-1].is_event
+        assert len(segments) - 1 < mass <= len(segments)
+    for method in (eliqss2, cheqss2):
+        ivp = InitialValueProblem(lambda t, y: (y[0],), 0.0, (0.0625,), 4.0, autonomous=True)
+        result = method(ivp, 0.25, derivative_step=0.125, jacobian=lambda t, y: ((1.0,),))
+        assert result.stats.accepted_steps == 0
+        assert abs(result.final_state[0] - 0.0625 * math.exp(4.0)) > 0.25
+    ch17, = (CANONICAL / "band2").glob("ch17_*.tex")
+    ch18, = (CANONICAL / "band2").glob("ch18_*.tex")
+    assert r"\frac{\Delta t_k}{\tau_k}" in ch17.read_text(encoding="ascii")
+    stiff = ch18.read_text(encoding="ascii")
+    assert r"0<X<\dq_i" in stiff and r"d=a_{11}d_0<0" in stiff and r"\sigma=\mathrm{sgn}(d)" in stiff
+
+
+def test_offset_free_feedback_sign_and_conditional_stability():
+    path, = (CANONICAL / "band3").glob("ch33_*.tex")
+    text = path.read_text(encoding="ascii")
+    theorem = text.split(r"\label{satz:III_11_offset_free}")[1].split(r"\end{satzbox}")[0]
+    assert r"K_k\to K" in theorem and r"\|u_k-D_0\transpose U_k^*\|\to0" in theorem
+    assert r"K_p&=D_0\transpose H^{-1}D\transpose\bar R_{\Delta u}D_0" in theorem
+    assert r"A-BK_x&BK_p\\-K_x&K_p" in theorem
+    assert r"\eta=-K_x\xi+K_p\eta" in text
+    assert r"Endkosten-Stabilit" not in text
+    # A=2, B=Q=R=1. The scalar Riccati weight stabilizes the nominal design.
+    p = 2 + math.sqrt(5)
+    assert math.isclose(p, 1 + 4 * p / (1 + p))
+    for rate in (0, 10):
+        hessian = p + 1 + rate
+        kx, kp = 2 * p / hessian, rate / hessian
+        for xi, eta in ((0, 1), (1, -2), (-2, 1)):
+            u = -kx * xi + kp * eta
+            assert abs(p * (2 * xi + u) + u + rate * (u - eta)) < 1e-13
+        determinant = (2 - kx) * kp + kp * kx
+        if rate:
+            assert determinant > 1
+        else:
+            assert abs(2 - kx) < 1 and kp == 0
+
+
+def test_exercise_distinguishes_manual_reevaluation_from_actual_rk23_retry():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
+    from argesim_benchmarks.solvers import rk23
+
+    calls = []
+
+    def counted(t, y):
+        calls.append(t)
+        return y[1], -y[0] - 0.05 * len(calls) * y[1]
+
+    problem = InitialValueProblem(counted, 0.0, (1.0, 0.0), 0.5)
+    with TestCase().assertRaisesRegex(IntegrationError, "exceeded max_steps"):
+        rk23(problem, initial_step=0.5, max_steps=2, rtol=1e-10, atol=1e-10)
+    assert calls[:4] == [0.0, 0.25, 0.375, 0.5]
+    assert len(calls) == 7 and 0 < calls[4] < calls[1]
+    answer = _solution_part("appE_band2_p1_loesungen.tex", "II_1_2")
+    assert r"c = 6" in answer and r"f\"unfte Aufruf" in answer and "neuen zweiten Stufe" in answer
+
+
+def test_replaying_accepted_endpoints_does_not_change_internal_rk45_counts():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers import rk45
+
+    calls = []
+
+    def decay(t, y):
+        calls.append(t)
+        return (-y[0],)
+
+    problem = InitialValueProblem(decay, 0.0, (1.0,), 1.0)
+    sol = rk45(problem, rtol=1e-9, atol=1e-11, initial_step=0.5)
+    before = len(calls)
+    assert before == sol.stats.rhs_evaluations
+    for t, y in zip(sol.times[1:], sol.states[1:]):
+        assert problem.evaluate(t, y) == (-y[0],)
+    assert len(calls) > before == sol.stats.rhs_evaluations
+    answer = _solution_part("appE_band2_p1_loesungen.tex", "II_1_4")
+    assert r"rhs\_evaluations} bleibt unver\"andert" in answer
+
+
+def test_decay_interpolation_distinguishes_defect_envelope_from_cancellation():
+    h = 0.2
+    end = math.exp(-h)
+    a = (2 * (1 - end) - h * (1 + end)) / h**3
+    b = (3 * (end - 1) + h * (2 + end)) / h**2
+    c, d = 3 * a + b, 2 * b - 1
+
+    def defect(t):
+        return t * (d + t * (c + a * t))
+
+    critical = sorted((-c + s * math.sqrt(c**2 - 3 * a * d)) / (3 * a) for s in (-1, 1))
+    first, second = critical
+    assert [round(t, 6) for t in critical] == [0.042928, 0.158405]
+    assert d < 0 and defect(first) < defect(0.1) < 0 < defect(second)
+    assert abs(defect(h)) < 1e-12
+    bound = max(abs(defect(t)) for t in critical) * math.expm1(0.1)
+    assert round(bound * 1e6, 3) == 6.324
+    answer = _solution_part("appE_band2_p1_loesungen.tex", "II_2_4")
+    assert r"\frac{1 + E}{2}" in answer and r"0{,}158405" in answer
+    assert r"\mathrm{e}^{-(\tau-s)}" in answer and r"0{,}1020" in answer
+
+
+def test_step_ratio_and_banded_operation_count_are_conditional():
+    path, = (CANONICAL / "band2").glob("ch13_*.tex")
+    prompt = path.read_text(encoding="ascii").split(r"\label{ex:II_3_2}")[1].split(r"\end{aufgabe}")[0]
+    assert r"\hstep_{\mathrm{alt}}=\hstep = 0{,}05" in prompt
+    assert [Fraction(r * r, 1 + 2 * r) for r in (1, 2)] == [Fraction(1, 3), Fraction(4, 5)]
+    answer = _solution_part("appE_band2_p1_loesungen.tex", "II_3_3")
+    assert 2145**3 / (2145 * 33**2) == 4225
+    assert "halbe Bandbreite" in answer and "begrenzt den Laufzeitgewinn nicht" in answer
+
+
+def test_pendulum_step_limit_is_not_a_reachable_maximum():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import IntegrationError
+    from argesim_benchmarks.solvers.dae import rattle_circle_step
+
+    for length in (0.25, 1.0, 4.0):
+        for h in (0.25, 1.0, 2.0):
+            g = 2 * length / h**2
+            with TestCase().assertRaisesRegex(IntegrationError, "branch"):
+                rattle_circle_step((length, 0.0), (0.0, 0.0), h, length=length, acceleration=(0.0, -g))
+    answer = _solution_part("appE_band2_p1_loesungen.tex", "II_4_4")
+    assert r"0 < \mathrm{e}^{-s/\epsilon} \le \mathrm{e}^{-s}" in answer and "Supremum" in answer
+
+
+def test_single_bounce_budget_is_an_exercise_assumption():
+    lab = (ROOT / "labs/core_bachelor/experiments/beispiele/ball.py").read_text(encoding="ascii")
+    assert "time_budget = 1e-9" in lab and "2*k*G*time_budget" in lab
+    assert math.isclose(2e-14 / (4 * math.ulp(0.5)), 45.03599627370496)
+    path, = (CANONICAL / "band2").glob("ch15_*.tex")
+    prompt = path.read_text(encoding="ascii").split(r"\label{ex:II_5_4}")[1].split(r"\end{aufgabe}")[0]
+    assert "Rundungsreserve" in prompt and "XTOL" in prompt and r"10^{-9}" in prompt
+
+
+def test_tangent_root_splitting_and_coupled_quantization_band():
+    from argesim_benchmarks.solvers.advanced_qss import _bounded_coupled_update
+
+    def shifted(s):
+        return 1000 * (s - Fraction(1, 5))**2 * (s - Fraction(7, 10)) - Fraction(1, 10**14)
+
+    endpoint = Fraction(7, 10)
+    assert shifted(endpoint) < 0 < shifted(endpoint + Fraction(1, 250 * 10**14))
+    roots = _solution_part("appE_band2_loesungen.tex", "II_7_4")
+    assert r"\delta/250+\bigO(\delta^2)" in roots
+    pair = _bounded_coupled_update(
+        (1.0, 0.0), ((-50.5, 49.5), (49.5, -50.5)), ((0.0,), (0.0,)), (0.05, 0.05), 1, 1.0
+    )
+    assert pair is not None and [round(p[0], 5) for p in pair] == [0.95, 0.0489]
+    band = _solution_part("appE_band2_loesungen.tex", "II_8_3")
+    assert "0{,}04890" in band and "Bisektion" in band
+
+
+def test_safe_lookahead_and_ipc_crossover_respect_equality():
+    for slope, h in ((0, Fraction(1, 5)), (Fraction(3, 10), Fraction(1, 10))):
+        assert slope * h + h**2 == Fraction(1, 25)
+    costs = [50000 + 12 * (25000 // k) for k in (1, 2, 3)]
+    assert costs[0] > costs[1] == 200000 > costs[2]
+    window = _solution_part("appE_band2_loesungen.tex", "II_10_3")
+    assert r"\emph{vor} diesem Termin" in window
+    time = _solution_part("appE_band2_loesungen.tex", "II_10_4")
+    assert all(t in time for t in ("Gleichstand", "383{,}7", "501{,}3", "2284", "Parallelit"))
+
+
+def test_bgk_margin_and_roundoff_are_distinct_from_exact_conservation():
+    tau = [0.5 + 3 * u * 256 / 3200 for u in (0.05, 0.005)]
+    assert tau == [0.512, 0.5012]
+    margin = _solution_part("appE_band2_loesungen.tex", "II_11_2")
+    mass = _solution_part("appE_band2_loesungen.tex", "II_11_4")
+    assert "garantiert keinen stabilen Lauf" in margin
+    assert "Massenskala" in mass and "Summationsreihenfolge" in mass and r"\sim 10^{-14}" not in mass
+
+
+def test_fixed_and_adaptive_observation_budgets_are_not_the_same_average():
+    answer = _solution_part("appE_band3_p1_loesungen.tex", "III_1_5")
+    scenarios = [((0, 0, 0), 10), ((0, 1, 0), 14), ((1, 0, 0), 34), ((1, 0, 1), 35)]
+    possible = []
+    for mask in range(8):
+        groups = {}
+        for sensors, value in scenarios:
+            row = tuple(s for j, s in enumerate(sensors) if mask & (1 << j))
+            groups.setdefault(row, []).append(value)
+        if all(max(v) - min(v) <= 3 for v in groups.values()):
+            possible.append(mask)
+    assert possible == [3, 7]
+    assert sum(2 - row[0] for row, _ in scenarios) / 4 == 1.5
+    assert "gleich wahrscheinlichen" in answer and "Vor jeder Messung" in answer
+
+
+def test_pin_impact_and_analytic_examples_round_only_the_final_values():
+    energy = 9.81 * (math.cos(math.pi / 12) - math.cos(math.pi / 3))
+    assert round(-math.sqrt(2 * energy), 6) == -3.023486
+    assert round(-math.sqrt(2 * round(energy, 6)), 6) == -3.023485
+    cosine = math.cos(math.pi / 12) - energy / (9.81 * 0.4)
+    assert round(-math.degrees(math.acos(cosine * 2 / 3)), 2) == -97.62
+    file = "appE_band3_p1_loesungen.tex"
+    rod = _solution_part(file, "III_2_2")
+    assert "-3{,}023486" in rod and "-97{,}62" in rod
+    assert r"\ln(0{,}95) \approx 4{,}1035" in _solution_part(file, "III_2_3")
+    flight = _solution_part(file, "III_2_4")
+    assert round(9 * math.sqrt(10 / 9.81), 6) == 9.086738
+    assert r"= 2{,}6\,t_1 \approx 2{,}625058" in flight and r"= 9\,t_1 \approx 9{,}086738" in flight
+
+
+def test_common_quantized_lif_state_preserves_the_internal_cancellation():
+    from argesim_benchmarks.models.c01_lithium_cluster import C01Parameters, c01_rhs
+
+    loss = 1e4
+    rhs = c01_rhs(C01Parameters(loss_f=loss, production=2.0))
+    for f in (9.965, 9.975, 9.985):
+        for r, m in ((84.99, 1.674), (84.5, 1.6)):
+            dr, dm, df = rhs(0.0, (r, m, f))
+            defect = 3 * dr + 2 * dm + df - (2 - loss * 9.975)
+            assert math.isclose(defect, loss * (9.975 - f), abs_tol=1e-9)
+    answer = _solution_part("appE_band3_p1_loesungen.tex", "III_2_5")
+    assert r"P-L_{\text{loss}}q_f" in answer and r"L_{\text{loss}}(f-q_f)" in answer
+
+
+def test_c21_two_iterates_are_not_two_exact_roots():
+    def residual(z):
+        return 0.2 - z + 2e-7 * math.expm1(z / 0.026)
+
+    def derivative(z):
+        return -1 + 2e-7 * math.exp(z / 0.026) / 0.026
+
+    for start, signed in ((0.2, 1.017448), (0.36, -0.206215)):
+        z = start
+        for k in range(8):
+            z -= residual(z) / derivative(z)
+            assert derivative(z) * derivative(start) > 0
+            if k == 1 and start == 0.36:
+                assert round(z, 6) == 0.352117
+                assert math.isclose(residual(z), 1.713541087e-4, rel_tol=1e-8)
+        assert abs(residual(z)) < 1e-13
+        assert round(-1 / derivative(z), 6) == signed
+    answer = _solution_part("appE_band3_p1_loesungen.tex", "III_2_5")
+    assert all(v in answer for v in ("1{,}017448", "-0{,}206215", "1{,}71354", "F_{zz}=1/U_T"))
+    chapter, = (CANONICAL / "band3").glob("ch24_*.tex")
+    assert "auf seiner Seite" in chapter.read_text(encoding="ascii")
+
+
+def test_replication_and_injection_require_explicit_assumptions():
+    assert math.ceil(128 * math.log(200)) == 679
+    assert math.ceil((2.576 * 25 / 10)**2) == 42
+    experiment = _solution_part("appE_band3_p1_loesungen.tex", "III_3_4")
+    assert "Korrelation" in experiment and "Normalapproximation garantiert" in experiment
+    for side in (1, 2):
+        pore_volume = 0.25 * 4 * side**2
+        source = 172800 / pore_volume
+        assert source * pore_volume * 10 == 1728000
+    injected = _solution_part("appE_band3_p1_loesungen.tex", "III_4_3")
+    assert "gleicher Anfangsmasse" in injected and "Abfluss oder Abbau" in injected
+
+
+def test_cp2_archived_rom_uses_three_outputs_for_qss4_and_seven_only_for_finishers():
+    data = ROOT / "labs/kavitaet_vollgitter/results/daten"
+    rows = [json.loads(p.read_bytes()) for p in (data / "rom_qss").glob("*.json")]
+    assert len(rows) == 19 and all(r["rank"] == 24 and r["cpu_limit"] == 180 for r in rows)
+    assert sum(r["status"] == "TimeoutError" for r in rows) == 9
+    assert sum(r["status"] == "IntegrationError" for r in rows) == 1
+    completed = [r for r in rows if r["status"] == "Ziel erreicht"]
+    assert len(completed) == 9 and all(len(r["observations"]) == 7 for r in completed)
+    peaks = [100 * max(d["ns_rel"] for d in r["observations"]) for r in completed]
+    assert (round(min(peaks), 2), round(max(peaks), 2)) == (18.06, 84.41)
+    qss4, = (r for r in rows if r["method"] == "qss4")
+    assert qss4["status"] == "TimeoutError" and len(qss4["observations"]) == 3
+    obs = qss4["observations"][-1]
+    assert (obs["step"], obs["t_star"]) == (16384, 6.4)
+    assert round(obs["ns_rel"] * 100, 2) == 18.26 and round(obs["zeit_rel"] * 100, 5) == 0.00243
+    with (data / "galerkin_referenz.csv").open(newline="", encoding="ascii") as f:
+        same, = (r for r in csv.DictReader(f) if int(r["step"]) == obs["step"])
+    assert round(float(same["relative_ns"]) * 100, 2) == 18.26
+    path, = (CANONICAL / "band3").glob("ch27_*.tex")
+    chapter = path.read_text(encoding="ascii")
+    assert all(v in chapter for v in ("18{,}06", "84{,}41", "0{,}00243", "AB2", "Radau"))
+    assert r"x=S^{-1}V\transpose\vorticity" in chapter and "ohne Mittelwertabzug" in chapter
+    answer = _solution_part("appE_band3_p1_loesungen.tex", "III_5_4")
+    assert r"VV\transpose\vorticity" in answer and "reduzierten Modells zur AB2" in answer
+
+
+def test_cp2_component_prefixes_do_not_share_a_common_final_time():
+    csv_path = ROOT / "labs/kavitaet_vollgitter/results/daten/voll_komponenten.csv"
+    with csv_path.open(encoding="ascii", newline="") as stream:
+        runs = {r["method"]: r for r in csv.DictReader(stream)}
+    assert len(runs) == 19 and all(float(v["cpu_limit"]) == 240 for v in runs.values())
+    assert runs["qss3"]["last_time"] != runs["qss4"]["last_time"]
+    path, = (CANONICAL / "band3").glob("ch27_*.tex")
+    chapter = path.read_text(encoding="ascii")
+    for method in ("qss3", "qss4"):
+        assert runs[method]["status"] == "TimeoutError"
+        value = format(100 * float(runs[method]["partial_ns_rel"]), ".5f").replace(".", "{,}")
+        assert chapter.count(value) >= 2
+    assert "Kernzeit" in chapter and r"180\,\text{s}$ CPU" in chapter
+    assert r"voll\_komponenten.csv" in chapter and r"galerkin\_referenz.csv" in chapter
+
+
+def test_time_split_and_transfer_to_an_independent_ride_are_separate_questions():
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.sciml.diagnostics import ChronologicalGroupSplit
+
+    split = ChronologicalGroupSplit(train_frac=0.6, val_frac=0.2, embargo=64)
+    windows = split.split(10000)
+    assert [(int(w[0]), int(w[-1])) for w in windows] == [(0, 5999), (6064, 8063), (8128, 9999)]
+    with TestCase().assertRaisesRegex(ValueError, "data leakage"):
+        split.split(10000, groups=["one"] * 10000)
+    plan = _solution_part("appE_band3_loesungen.tex", "III_7_4")
+    assert "8128" in plan and "getrennte Fahrten" in plan
+
+
+def test_operator_exercise_separates_boundary_and_sample_geometry():
+    points = ((0.0, 0.0), (0.5, 0.5), (1.0, 1.0))
+    assert min(math.dist(points[1], p) for p in points) == 0.0
+    assert min(min(x, 1 - x) for x in points[1]) == 0.5
+    answer = _solution_part("appE_band3_loesungen.tex", "III_8_4")
+    assert "SFNO" in answer and "Windbasis" in answer
+    assert "GINO" in answer and "FNOGNO" not in answer and "allen Eingabepunkten" in answer
+    assert "Sinusentwicklung" in answer
+
+
+def test_projecting_the_mass_balance_does_not_guarantee_nonnegativity():
+    raw = (-0.5, 1.0)
+    projected = [c + (1 - sum(raw)) / 2 for c in raw]
+    assert sum(projected) == 1 and min(projected) < 0
+    assert sum(max(c, 0) for c in projected) > 1
+    answer = _solution_part("appE_band3_loesungen.tex", "III_9_4")
+    assert "Phasen" in answer and "Abschneiden" in answer and "letzten g" in answer
+    assert "sofort erkennt" not in answer and "Fehlalarme" in answer
+
+
+def test_control_and_method_decisions_state_their_validity_checks():
+    control = _solution_part("appE_band3_loesungen.tex", "III_11_4")
+    assert "beispielsweise zwei Thermistoren" in control and "PBH-Rang" in control
+    methods = _solution_part("appE_band3_loesungen.tex", "III_12_2")
+    assert "Gleiche Randvorzeichen" in methods and "Optimierungsstatus" in methods
+    assert "Dirichlet" in methods and "DST-I" in methods
+    chapter, = (CANONICAL / "band3").glob("ch34_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    assert "vorgegebener Fehlertoleranz" in text
+    assert r"jede m\"ogliche Sch\"onung" not in text
+
+
+def test_surrogate_audit_separates_input_ambiguity_from_a_solver_fallback():
+    cost = Fraction(48900, 1226)
+    assert math.ceil(cost) == 40
+    audit = _solution_part("appE_band3_loesungen.tex", "III_12_3")
+    assert "Dissipation" in audit and "GPU" in audit and "Referenz" in audit
+    fallback = _solution_part("appE_band3_loesungen.tex", "III_12_4")
+    assert "fehlende Information" in fallback and "Einzelfall" in fallback
+    assert "Mess- und Rechenfehler" in fallback and "verifizierten Bereichs" in fallback
+
+
+def test_rattle_does_not_admit_a_subnormal_radial_component_at_startup():
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.dae import rattle_circle_step
+
+    q = (math.sqrt(15.0) / 4, -0.25)
+    u = math.ulp(0.0)
+    for vx in (u, -u, 2 * u, -2 * u):
+        with TestCase().assertRaisesRegex(ValueError, "tangent"):
+            rattle_circle_step(q, (0.0, vx), 0.01, acceleration=(0.0, 0.0))
+
+
+def test_rattle_relative_band_has_no_absolute_floor():
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.dae import rattle_circle_step
+
+    u = math.ulp(0.0)
+    vy = math.ldexp(u, 44)
+    for vx in (u, -u):
+        # The two neighboring tangential components straddle the exact tolerance.
+        for value in (vy, math.nextafter(vy, 0.0)):
+            v = (vx, value)
+            inside = (2**44 * Fraction(vx)) ** 2 <= sum(Fraction(x) ** 2 for x in v)
+            if inside:
+                rattle_circle_step((1.0, 0.0), v, 1.0, acceleration=(0.0, 0.0))
+            else:
+                with TestCase().assertRaisesRegex(ValueError, "tangent"):
+                    rattle_circle_step((1.0, 0.0), v, 1.0, acceleration=(0.0, 0.0))
+
+
+def test_rattle_radial_and_tangential_subnormal_kicks_are_distinct():
+    from argesim_benchmarks.ivp import IntegrationError
+    from argesim_benchmarks.solvers.dae import rattle_circle_step
+
+    q = (0.5,) * 4
+    rest = (0.0,) * 4
+    u = math.ulp(0.0)
+    for kick in (u, -u):
+        tangent = (kick, -kick) * 2
+        assert rattle_circle_step(q, rest, 1.0, acceleration=(2 * kick, -2 * kick) * 2) == (q, tangent)
+        try:
+            result = rattle_circle_step(q, rest, 1.0, acceleration=(2 * kick,) * 4)
+        except IntegrationError as exc:
+            assert "tangency" in str(exc)
+        else:
+            assert result == (q, rest)
+
+
+def test_rattle_rechecks_the_rounded_pivot_with_the_strict_bound():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import IntegrationError
+    from argesim_benchmarks.solvers.dae import _finish_circle_velocity
+
+    u = math.ulp(0.0)
+    q = (0.6, 0.8)
+    for k in (u, -u):
+        v = (4 * k, -3 * k)
+        assert _finish_circle_velocity(q, v, (1.0, 0.0), 1.0) == v
+        # The pivot would require -3*k/4, which rounds back to -k.
+        with TestCase().assertRaisesRegex(IntegrationError, "tangency"):
+            _finish_circle_velocity(q, (k, -k), (1.0, 0.0), 1.0)
+
+
+def test_rattle_pendulum_does_not_report_spurious_zero_residual():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import IntegrationError
+    from argesim_benchmarks.solvers.dae import solve_rattle_pendulum
+
+    with TestCase().assertRaisesRegex(IntegrationError, "tangency"):
+        solve_rattle_pendulum(
+            initial_position=(math.sqrt(15.0) / 4, -0.25), t_bound=1.0, step=1.0,
+            gravity=2 * math.ulp(0.0),
+        )
+
+
+def test_rattle_pendulum_checks_tangency_after_damping():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import IntegrationError
+    from argesim_benchmarks.solvers.dae import solve_rattle_pendulum
+
+    with TestCase().assertRaisesRegex(IntegrationError, "tangency"):
+        solve_rattle_pendulum(
+            initial_position=(math.sqrt(15.0) / 4, -0.25), t_bound=1.0, step=1.0,
+            gravity=1.0, damping=1482.0,
+        )
+
+
+def test_rattle_blind_spec_carries_exact_entry_and_trial_scales(tmp_path):
+    from tools.review_workflows.w04_algorithm_reconstruction import extract_blind_algorithm_bundle
+
+    path, = (CANONICAL / "band1").glob("ch08_*.tex")
+    extract_blind_algorithm_bundle(path, output_dir=tmp_path, root=ROOT)
+    spec = (tmp_path / path.stem / "algorithm_spec.md").read_text(encoding="ascii")
+    assert r"(2^{44}A\transpose B)^2\le(A\transpose A)(B\transpose B)" in spec
+    assert r"\max(B\transpose B,C\transpose C)" in spec
+    assert "gerundete Ergebnis" in spec and "Schritt~1" in spec
+
+
+def test_cheqss2_signed_contacts_follow_curvature_in_both_directions():
+    from argesim_benchmarks.solvers.advanced_qss import _generalised_liqss_candidate
+
+    a, dq = -2.0, 0.125
+    for u0 in (2.0, -2.0):
+        sigma = math.copysign(1.0, a * u0)
+        (q0, q1), horizon = _generalised_liqss_candidate(
+            0, [[0.0]], [[0.0, 0.0]], [[u0, 0.0]], [[a]], dq, 2, "chebyshev"
+        )
+        times = (0.0, horizon / 2, horizon)
+        errors = [(a * q0 + u0) * t + a * q1 * t**2 / 2 - q0 - q1 * t for t in times]
+        assert math.dist([p / dq for p in errors], (sigma, -sigma, sigma)) < 1e-10
+        assert abs(a * q0 + u0 + a * q1 * horizon / 2 - q1) < 1e-10
+    path, = (CANONICAL / "band2").glob("ch18_*.tex")
+    text = path.read_text(encoding="ascii")
+    assert r"$p_i/\dq_i$" in text and r"$\sigma,-\sigma,\sigma$" in text
+    assert r"d=a_{11}d_0<0" in text
+
+
+def test_cheqss2_plot_and_worked_polynomial_select_the_positive_start():
+    path, = (CANONICAL / "band2").glob("ch18_*.tex")
+    lines = path.read_text(encoding="ascii").splitlines()
+    caption, = (s for s in lines if s.endswith("{fig:II_08b_bands_v11}"))
+    example, = (s for s in lines if r"p(t) = 0{,}01 - 0{,}16" in s)
+    horizon = Fraction(1, 2)
+    for t, value in zip((0, horizon / 2, horizon), (1, -1, 1)):
+        assert 1 - 16 * t + 32 * t**2 == value
+    assert r"In A--C gilt $\sigma=+1$" in caption and r"$\sigma=+1$" in example

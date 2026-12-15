@@ -231,7 +231,7 @@ Einsetzen in $F(b_{\text{turn}}, z_\ast) = 0$ liefert
   z_\ast &= 0{,}026 \ln(130\,000) \approx 0{,}306158\,\text{V}, \\
   b_{\text{turn}} &= z_\ast - R_2 I_S (e^{z_\ast / U_T} - 1) = z_\ast - U_T + R_2 I_S \approx 0{,}280158\,\text{V}.
 \end{align*}
-F\"ur jedes $0 < b < b_{\text{turn}}$ (z.~B.~$b = 0{,}20\,\text{V}$) besitzt $F(b, z) = 0$ exakt zwei L\"osungszweige ($z_1 = 0{,}200446\,\text{V}$ auf dem unteren Spannungszweig und $z_2 = 0{,}352082\,\text{V}$ auf dem oberen Spannungszweig); ohne geeignete Schrittweiten- oder Astfortsetzungskontrolle springt ein Newton-Verfahren nahe $b_{\text{turn}}$ unbemerkt zwischen den beiden Zweigen.
+F\"ur jedes $0<b<b_{\text{turn}}$ hat $F(b,z)=0$ zwei Wurzeln $z_1<z_\ast<z_2$. Bei $b=0{,}20\,\text{V}$ sind dies $z_1\approx0{,}200446\,\text{V}$ und $z_2\approx0{,}352082\,\text{V}$. Bei festem $b$ bleibt Newton in exakter Arithmetik auf seiner Seite von $z_\ast$. Denn $F_{zz}>0$, die Tangente liegt unter dem Graphen. Links von $z_\ast$ f\"allt sie und schneidet die Achse bei einem Wert $\le z_1$, rechts steigt sie und schneidet bei einem Wert $\ge z_2$. Bei $z_\ast$ ist der Schritt undefiniert. Bei Fortsetzung in $b$ kann bereits ein ungenauer Startwert auf der falschen Seite liegen. Deshalb pr\"ufen wir Zweig und Residuum getrennt.
 \end{rechenbeispiel}
 
 % ----------------------------------------------------------------------------
@@ -421,8 +421,8 @@ Ein H\"upfball startet aus $y_0 = 5{,}0\,\text{m}$ mit Restitution $e = 0{,}8$ (
 \begin{aufgabe}[Forschung]{Erhaltungsinvariante in C01 und Zweigempfindlichkeit in C21}
 \label{ex:III_2_5}
 \begin{enumerate}[nosep]
-  \item Zeigen Sie direkt aus dem Reaktionssystem \glref{eq:III_2_c01}, dass f\"ur die gewichtete Atomzahl $M(t) = 3 r(t) + 2 m(t) + f(t)$ gilt: $\dot{M} = P - L_{\text{loss}} f$. Berechnen Sie den Startwert $M(0)$ f\"ur $(84{,}99;\, 1{,}674;\, 9{,}975)$ und erkl\"aren Sie, warum ein unskalierter QSS-L\"oser diese Erhaltungsgr\"o{\ss}e bei $L_{\text{loss}} = 10^4\,\text{s}^{-1}$ verletzen kann.
-  \item Bestimmen Sie f\"ur C21 ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$) die beiden Zweigwurzeln an $b = 0{,}20\,\text{V}$ mittels zwei Newton-Schritten ab $z^{(0)} = 0{,}20\,\text{V}$ bzw.\ $z^{(0)} = 0{,}36\,\text{V}$ und diskutieren Sie die vorzeichenbehaftete Empfindlichkeit $\mathrm{d}z/\mathrm{d}b = -(\partial F/\partial z)^{-1}$ bzw.\ die absolute Konditionszahl $\kappa_{\mathrm{abs}} = \abs{\mathrm{d}z/\mathrm{d}b} = 1/\abs{\partial F/\partial z}$ nahe $b_{\text{turn}} = 0{,}280158\,\text{V}$. \loesungsverweis{sol:III_2_5}
+  \item Zeigen Sie direkt aus dem Reaktionssystem \glref{eq:III_2_c01}, dass f\"ur die gewichtete Zahl der Defekt\"aquivalente $M(t) = 3 r(t) + 2 m(t) + f(t)$ gilt: $\dot{M} = P - L_{\text{loss}} f$. Berechnen Sie den Startwert $M(0)$ f\"ur $(84{,}99;\, 1{,}674;\, 9{,}975)$ und leiten Sie den Bilanzfehler gegen\"uber $P-L_{\text{loss}}f$ her, wenn QSS alle Reaktionsterme mit demselben quantisierten Vektor auswertet. Was bedeutet $L_{\text{loss}}=10^4\,\text{s}^{-1}$ bei $\abs{f-q_f}\le\dq_f$?
+  \item Bestimmen Sie f\"ur C21 ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$) N\"aherungen an beide Zweigwurzeln bei $b = 0{,}20\,\text{V}$ mittels zwei Newton-Schritten ab $z^{(0)} = 0{,}20\,\text{V}$ bzw.\ $z^{(0)} = 0{,}36\,\text{V}$ und pr\"ufen Sie die Residuen. Diskutieren Sie die vorzeichenbehaftete Empfindlichkeit $\mathrm{d}z/\mathrm{d}b = -(\partial F/\partial z)^{-1}$ bzw.\ die absolute Konditionszahl $\kappa_{\mathrm{abs}} = \abs{\mathrm{d}z/\mathrm{d}b} = 1/\abs{\partial F/\partial z}$ nahe $b_{\text{turn}} \approx 0{,}280158\,\text{V}$. \loesungsverweis{sol:III_2_5}
 \end{enumerate}
 \end{aufgabe}
 \end{uebungsblock}

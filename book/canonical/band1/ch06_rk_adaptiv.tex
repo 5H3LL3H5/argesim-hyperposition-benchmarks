@@ -67,7 +67,7 @@ Beachten wir die physikalischen Einheiten in \glref{eq:I_6_rk_stages} und \glref
 \subsection{Herleitung der Ordnungsbedingungen aus der Taylor-Entwicklung}
 \label{sec:I_6_ordnung}
 
-Wann besitzt ein explizites RK-Verfahren die Konsistenzordnung $p$? Um Auslassungen zu vermeiden, f\"uhren wir die Taylor-Entwicklung f\"ur eine skalare autonome Gleichung $\tdot{y} = f(y)$ bis zur dritten Ordnung explizit aus und setzen $y_n = y(t_n)$. F\"ur die exakte L\"osung $y(t_n + \hstep)$ berechnen wir zun\"achst die Zeitableitungen mittels Kettenregel (Bezeichnung $f_y = \partial f/\partial y$, $f_{yy} = \partial^2 f/\partial y^2$, ausgewertet an $y_n$):
+Wann besitzt ein explizites RK-Verfahren die Konsistenzordnung $p$? Um Auslassungen zu vermeiden, f\"uhren wir die Taylor-Entwicklung f\"ur eine skalare autonome Gleichung $\tdot{y} = f(y)$ bis zur dritten Ordnung explizit unter der Annahme $f\in C^3$ aus und setzen $y_n = y(t_n)$. F\"ur die exakte L\"osung $y(t_n + \hstep)$ berechnen wir zun\"achst die Zeitableitungen mittels Kettenregel (Bezeichnung $f_y = \partial f/\partial y$, $f_{yy} = \partial^2 f/\partial y^2$, ausgewertet an $y_n$):
 \begin{align*}
   \tdot{y}   &= f, \\
   \tddot{y}  &= f_y \tdot{y} = f_y f, \\
@@ -104,7 +104,7 @@ Vergleichen wir \glref{eq:I_6_taylor_rk} mit \glref{eq:I_6_taylor_exact} gliedwe
 
 \begin{satzbox}[Ordnungsbedingungen expliziter Runge-Kutta-Verfahren bis Ordnung~3]
 \label{satz:I_6_ordnung}
-Sei $p\in\{1,2,3\}$. Die L\"osung existiere auf einem festen abgeschlossenen Zeitintervall und $\statevec{f}$ sei $C^p$ auf einer Umgebung der Bahn. W\"ahle die Schritte so klein, dass alle ben\"otigten Zust\"ande und Stufen in einem kompakten Schlauch in dieser Umgebung bleiben. Dort sind die Taylor-Reste gleichm\"a{\ss}ig beschr\"ankt. Bei $c_i=\sum_{j<i}a_{ij}$ gen\"ugen alle folgenden Bedingungen bis einschlie{\ss}lich $p$ f\"ur lokalen Fehler $\bigO(\hstep^{p+1})$. Die gleichm\"a{\ss}ige Lipschitz-Schranke aus \kapref{ch:I_5} liefert bei exaktem Start auf gleichm\"a{\ss}igen Gittern global $\bigO(\hstep^p)$.
+Sei $p\in\{1,2,3\}$. Die L\"osung existiere auf einem festen abgeschlossenen Zeitintervall und $\statevec{f}$ sei $C^p$ auf einer Umgebung der Bahn. F\"ur $p=1,2$ brechen wir die Entwicklungen des Schrittergebnisses nach $\hstep^p$ ab. Die Stufensteigungen brauchen wir nur bis $\hstep^{p-1}$ mit Rest $\bigO(\hstep^p)$. Bei $c_i=\sum_{j<i}a_{ij}$ gen\"ugen alle folgenden Bedingungen bis einschlie{\ss}lich $p$ f\"ur lokalen Fehler $\bigO(\hstep^{p+1})$. Die gleichm\"a{\ss}ige Lipschitz-Schranke aus \kapref{ch:I_5} liefert bei exaktem Start auf gleichm\"a{\ss}igen Gittern global $\bigO(\hstep^p)$.
 \begin{align*}
   p \ge 1:&\quad \sum_{i=1}^s b_i = 1, \\
   p \ge 2:&\quad \sum_{i=1}^s b_i c_i = \frac{1}{2}, \\
@@ -113,7 +113,7 @@ Sei $p\in\{1,2,3\}$. Die L\"osung existiere auf einem festen abgeschlossenen Zei
 F\"ur Ordnung $p = 4$ kommen vier weitere Bedingungen (insgesamt $8$ Gleichungen) und f\"ur Ordnung $p = 5$ neun zus\"atzliche Bedingungen (insgesamt $17$ Gleichungen) hinzu.
 \end{satzbox}
 
-Aus \satzref{satz:I_6_ordnung} folgt eine wichtige strukturelle Erkenntnis: Um Ordnung $p=5$ zu erreichen, reichen f\"unf Stufen nicht aus; nach den Butcher-Schranken ben\"otigt jedes explizite RK-Verfahren f\"unfter Ordnung mindestens $s = 6$ Funktionsauswertungen pro Schritt \cite{hairer1993nonstiff}.
+\emph{Warum bleiben die Stufen in der Umgebung?} Um jeden Bahnpunkt w\"ahlen wir einen abgeschlossenen Zeitbereich vom Radius $\delta$ und eine abgeschlossene Zustandskugel vom Radius $\rho$, beide mit festen positiven Radien. Wegen Kompaktheit k\"onnen wir die Radien so klein w\"ahlen, dass auch die Vereinigung dieser Produkte ganz in der Umgebung liegt. Auf diesem kompakten Schlauch gelten eine Schranke $M$ f\"ur $\norm{\statevec{f}}$ und gleichm\"a{\ss}ige Ableitungsschranken. Die Produkte sind konvex, also gelten dort die Taylor- und Lipschitz-Absch\"atzungen auch entlang der Verbindungsstrecken. F\"ur $\norm{\errvec_n}\le\rho/2$, $\hstep\max_i\abs{c_i}\le\delta$ und $\hstep M\max_i\sum_{j<i}\abs{a_{ij}}\le\rho/2$ liegen alle Stufen im Produkt um den Bahnpunkt zu $t_n$. Das folgt induktiv \"uber die expliziten Stufen, auch bei Stufenzeiten au{\ss}erhalb des Integrationsintervalls. Damit gilt die Fehlerrekursion aus \satzref{satz:I_5_konvergenz} bis zum n\"achsten Gitterpunkt. F\"ur $T=\tend-\tzero$ w\"ahlen wir $\hstep$ zus\"atzlich so klein, dass $CT\exp(L_\Phi T)\hstep^p\le\rho/2$. Bei exaktem Start liefert \glref{eq:I_5_konvergenz} auf dem bisherigen Gitter einschlie{\ss}lich des neuen Schritts genau diese obere Schranke, auch f\"ur $L_\Phi=0$. Das schlie{\ss}t die Induktion \"uber $n$. \par Die Anzahl der Ordnungsbedingungen allein liefert keine Stufenschranke. Die gesonderte algebraische Analyse der Bedingungen bis Ordnung f\"unf ergibt die Butcher-Schranke \cite[Abschn.~II.5]{hairer1993nonstiff}. Jedes explizite Runge-Kutta-Verfahren f\"unfter Ordnung braucht mindestens sechs Stufen.
 
 % =============================================================================
 \section{Eingebettete Paare (\texttt{BS3(2)}, \texttt{DP5(4)}) und FSAL-Prinzip}

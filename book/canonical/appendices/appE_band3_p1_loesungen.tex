@@ -82,7 +82,7 @@ Startbreiten: $W^{(0)} = (12{,}0;\; 8{,}0;\; 5{,}0;\; 2{,}0)$, maximaler Halbwer
 \phantomsection\label{sol:III_1_5}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_1_5} (Dynamische Messbaum-Rekursion, dualer Zeuge und Hoeffding-Schranke)}
 \begin{enumerate}
-  \item \textbf{Worst-Case-Rekursion \glref{eq:III_1_dp_recursion}}: Bei einheitlicher Ereigniskategorie gen\"ugt mit doppeltem Budget $2 b = 0{,}30$ Kanal~1 allein noch nicht ($3{,}5 - 1{,}0 = 2{,}5 > 0{,}30$). Nach Ablesung von Kanal~1 ($k = 1$) teilt sich der Szenariokegel in $A_{1,0} = \{\theta_1, \theta_2\}$ (Spannweite $1{,}4 - 1{,}0 = 0{,}4 > 0{,}30$, ben\"otigt Kanal~2 $\implies C(A_{1,0}, 2) = 1$) und $A_{1,1} = \{\theta_3, \theta_4\}$ (Spannweite $3{,}5 - 3{,}4 = 0{,}1 \le 0{,}30$, Vertrag bereits erf\"ullt $\implies C(A_{1,1}, 2) = 0$). Daher gilt $C(A, 1) = 1 + \max(1, 0) = 2$ im Worst-Case bei einem adaptiven Mittel von $(2 + 2 + 1 + 1)/4 = 1{,}5$ Ablesungen; w\"ahlt man im festen Plan $\{1, 2\}$, sinkt das Mittel nicht unter $2{,}0$ (ohne Kanal~1 ist der Vertrag nicht erf\"ullbar, da in einem kausal geordneten Plan ohne Kanal~1 $\theta_1$ und $\theta_3$ \mbox{ununterscheidbar bleiben).}
+  \item \textbf{Rekursion nach \glref{eq:III_1_dp_recursion}.} Vor jeder Messung ist die Spannweite $3{,}5-1{,}0=2{,}5>2b=0{,}30$. Ohne Kanal~1 bleiben $\theta_1$ und $\theta_3$ auch mit beiden anderen Kan\"alen ununterscheidbar. Nach Messung von Kanal~1 enth\"alt $A_{1,0}$ die Szenarien $\theta_1,\theta_2$ mit Spannweite $0{,}4>2b$. Nur Kanal~2 trennt sie, also $C(A_{1,0},2)=1$. Auf $A_{1,1}=\{\theta_3,\theta_4\}$ gilt $C(A_{1,1},2)=0$. Somit ist $C(A,1)=1+\max(1,0)=2$. Der k\"urzeste feste Plan $\{1,2\}$ ben\"otigt immer zwei Ablesungen. Der adaptive Plan braucht bei vier gleich wahrscheinlichen Szenarien im Mittel $(2+2+1+1)/4=1{,}5$.
   \item \textbf{Vorzeitiger Stopp auf $A_{1,1}$}: Weil $U - L = 3{,}5 - 3{,}4 = 0{,}1 \le 2b = 0{,}30$ erf\"ullt ist, stoppt der Pr\"ufer nach Kanal~1 und gibt den Intervallmittelpunkt $\widehat{Q}^{\text{MM}} = (3{,}4 + 3{,}5)/2 = 3{,}45$ aus (Maximalfehler $0{,}05 \le 0{,}15$; auch jeder duale affine Zeuge $c + z_1 \cdot 1 = 3{,}45$ h\"alt \mbox{$r = 0{,}05 / 0{,}15 = 1/3 \le 1$} auf diesem Ast ein).
   \item \textbf{Hoeffding-Schranke}: $2 \mathrm{e}^{-2 n (0{,}05)^2} \le 0{,}05 \implies n \ge \frac{\ln(40)}{2 \cdot 0{,}0025} = 200 \cdot 3{,}688879 \approx 737{,}78$, also mindestens $n = 738$ unabh\"angige Wiederholungen.
 \end{enumerate}
@@ -115,22 +115,22 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
 \begin{enumerate}
   \item Energieerhaltung vor dem Stiftkontakt ($\omega(\phi_0) = 0$):
   \[
-    \frac{1}{2} L_1^2 (\omega^-)^2 = g L_1 (\cos\phi_p - \cos\phi_0)
-    = 9{,}81 \cdot 1{,}0 \cdot \bigl(0{,}965926 - 0{,}500000\bigr) = 4{,}570732\,\text{m}^2/\text{s}^2.
+    E=\frac{1}{2} L_1^2 (\omega^-)^2 = g L_1 (\cos\phi_p - \cos\phi_0)
+    \approx 4{,}570732\,\text{m}^2/\text{s}^2.
   \]
-  Da der Winkel beim Herabschwingen abnimmt, ist $\omega^-$ negativ:
+  Wir rechnen mit der ungerundeten spezifischen Energie $E$ weiter. Da der Winkel abnimmt, gilt
   \[
-    \omega^- = -\sqrt{2 \cdot 4{,}570732} \approx -3{,}023485\,\text{rad/s}.
+    \omega^-=-\sqrt{2E}/L_1\approx -3{,}023486\,\text{rad/s}.
   \]
-  \item Nach \glref{eq:III_2_c07_jump} bleiben Bahngeschwindigkeit $v=L_1\omega^-=-3{,}0235\,\text{m/s}$ und Drehimpuls um den Stift erhalten:
+  \item Nach \glref{eq:III_2_c07_jump} bleiben Bahngeschwindigkeit $v=L_1\omega^-\approx-3{,}0235\,\text{m/s}$ und Drehimpuls um den Stift erhalten:
   \[
-    \omega^+ = \frac{L_1}{L_2}\,\omega^- = \frac{1{,}0}{0{,}4}(-3{,}023485) \approx -7{,}55871\,\text{rad/s}.
+    \omega^+=\frac{L_1}{L_2}\,\omega^-\approx -7{,}558714\,\text{rad/s}.
   \]
-  \item Maximale Auslenkung im verk\"urzten Schwung: Aus $\frac{1}{2} L_2^2 (\omega^+)^2 = 4{,}570732\,\text{m}^2/\text{s}^2 = g L_2 (\cos\phi_p - \cos\phi_{\min})$ folgt
+  \item Am Umkehrpunkt des starren Pendels gilt $E=\frac12 L_2^2(\omega^+)^2=g L_2(\cos\phi_p-\cos\phi_{\min})$. Damit folgt
   \[
-    \cos\phi_{\min} = \cos\phi_p - \frac{4{,}570732}{9{,}81 \cdot 0{,}4} = 0{,}965926 - 1{,}164815 = -0{,}198889,
+    \cos\phi_{\min} = \cos\phi_p - \frac{E}{g L_2} \approx -0{,}198889,
   \]
-  also $\phi_{\min} = -\arccos(-0{,}198889) \approx -1{,}7710\,\text{rad} \approx -101{,}47^\circ$. Bei einem starren Stab wird dieser Umkehrpunkt erreicht; ein flexibler Faden w\"urde oberhalb der Waagerechten ($\phi < -90^\circ$) erschlaffen, sobald die Zentripetalbeschleunigung $L_2 \omega^2$ kleiner als $-g\cos\phi$ wird.
+  also $\phi_{\min}\approx -1{,}7710\,\text{rad} \approx -101{,}47^\circ$. Ein Faden kann keine Druckkraft \"ubertragen. Vor dem rechnerischen Umkehrpunkt verschwindet bereits die Spannung, wenn $L_2\omega^2+g\cos\phi=0$. Mit $L_2\omega^2=2g(\cos\phi-\cos\phi_{\min})$ folgt $\cos\phi=\tfrac23\cos\phi_{\min}$, hier $\phi\approx-97{,}62^\circ$. Danach gilt die Kreisbahn nicht mehr.
 \end{enumerate}
 
 \phantomsection\label{sol:III_2_3}
@@ -145,8 +145,8 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
   Die Summe der Geschwindigkeiten bleibt $1\,\unit{m/s}$. Bei gleicher Kugelmasse $m$ bleibt damit auch der Impuls $m\sum_i v_i$ erhalten.
   \item \textbf{SIR-Kalibrierung C17R} ($N = 10\,000, c = 8, \alpha = 0{,}05, \beta = 0{,}10$): Nach \glref{eq:III_2_c17r_calib} betragen die exakten Konstanten
   \[
-    \gamma = -\frac{8}{10\,000}\ln(0{,}95) = 8 \cdot 10^{-4} \cdot 0{,}0512933 = 4{,}1035 \cdot 10^{-5}, \qquad
-    \delta = -\ln(0{,}90) = 0{,}105361.
+    \gamma = -\frac{8}{10\,000}\ln(0{,}95) \approx 4{,}1035 \cdot 10^{-5}, \qquad
+    \delta = -\ln(0{,}90) \approx 0{,}105361.
   \]
   Die lineare N\"aherung erg\"abe $\gamma_{\text{lin}} = 4{,}00 \cdot 10^{-5}$ ($2{,}5\,\%$ zu klein) und $\delta_{\text{lin}} = 0{,}100$ ($5{,}1\,\%$ zu klein).
 \end{enumerate}
@@ -156,22 +156,22 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
 \begin{enumerate}
   \item \textbf{H\"upfball}: Mit $y_0 = 5{,}0\,\text{m}$, $e = 0{,}8$, $g = 9{,}81\,\text{m/s}^2$:
   \[
-    t_1 = \sqrt{\frac{2 \cdot 5{,}0}{9{,}81}} = \sqrt{1{,}019368} \approx 1{,}009638\,\text{s},
+    t_1 = \sqrt{\frac{2 \cdot 5{,}0}{9{,}81}} \approx 1{,}009638\,\text{s},
   \]
   \[
-    t_2 = t_1(1 + 2e) = 1{,}009638 \cdot 2{,}6 = 2{,}625058\,\text{s},
+    t_2 = t_1(1+2e) = 2{,}6\,t_1 \approx 2{,}625058\,\text{s},
   \]
   \[
-    T_\ast = t_1\,\frac{1 + e}{1 - e} = 1{,}009638 \cdot \frac{1{,}8}{0{,}2} = 9\,t_1 \approx 9{,}086738\,\text{s}.
+    T_\ast = t_1\,\frac{1+e}{1-e} = 9\,t_1 \approx 9{,}086738\,\text{s}.
   \]
   \item \textbf{Shockley-Faltpunkt}: F\"ur $F(b, z) = b - z + R_2 I_S (\exp(z / U_T) - 1) = 0$ mit $R_2 I_S = 100 \cdot 10^{-8} = 10^{-6}\,\text{V}$ und $U_T = 0{,}025\,\text{V}$ verschwindet die partielle Ableitung am Faltpunkt:
   \begin{align*}
     \frac{\partial F}{\partial z} = -1 + \frac{R_2 I_S}{U_T} e^{z_\ast / U_T} &= 0 \\
     \implies e^{z_\ast / U_T} &= \frac{0{,}025}{10^{-6}} = 25\,000.
   \end{align*}
-  Daraus folgt der kritische Faltpunkt $z_\ast = 0{,}025 \ln(25\,000) = 0{,}025 \cdot 10{,}126631 \approx 0{,}253166\,\text{V}$ und aus $F(b_{\text{turn}}, z_\ast) = 0$ exakt der zugeh\"orige Umkehrwert
+  Daraus folgt der kritische Faltpunkt $z_\ast = 0{,}025 \ln(25\,000) \approx 0{,}253166\,\text{V}$ und aus $F(b_{\text{turn}}, z_\ast) = 0$ exakt der zugeh\"orige Umkehrwert
   \[
-    b_{\text{turn}} = z_\ast - 10^{-6}(25\,000 - 1) = 0{,}253166 - 0{,}024999 = 0{,}228167\,\text{V}.
+    b_{\text{turn}} = z_\ast - 10^{-6}(25\,000 - 1) \approx 0{,}228167\,\text{V}.
   \]
 \end{enumerate}
 
@@ -185,14 +185,14 @@ Gegeben: $L_1 = 1{,}0\,\text{m}$, $L_2 = 0{,}4\,\text{m}$, $\phi_0 = \pi/3$, $\p
     &\quad + (\gamma_r r + 2\gamma_m m - k_r m f - 2k_f f^2 - L_{\text{loss}} f + P) \\
     &= P - L_{\text{loss}} f.
   \end{align*}
-  Alle internen Cluster-Reaktionen $\gamma_r, \gamma_m, k_r, k_f$ heben sich exakt auf! Am Start gilt $M(0) = 3(84{,}99) + 2(1{,}674) + 9{,}975 = 268{,}293$. Bei unskaliertem QSS mit festem Quant $\dq$ verletzt das asynchrone Fortschreiben der drei Komponenten unter $L_{\text{loss}} = 10^4\,\text{s}^{-1}$ die bilineare Gleichgewichtskopplung zwischen einzelnen F-Zentren und aggregierten M-Zentren.
+  Alle internen Cluster-Reaktionen heben sich auf. Am Start gilt $M(0)=3(84{,}99)+2(1{,}674)+9{,}975=268{,}293$. Setzt die rechte Seite in allen drei Gleichungen denselben Vektor $(q_r,q_m,q_f)$ ein, gilt dieselbe K\"urzung. F\"ur die gewichtete Summe der kontinuierlichen Zust\"ande liefert die quantisierte rechte Seite $P-L_{\text{loss}}q_f$. Gegen\"uber $P-L_{\text{loss}}f$ ist der Fehler der Bilanzrate also $L_{\text{loss}}(f-q_f)$. Sein Betrag ist durch $10^4\,\text{s}^{-1}\dq_f$ beschr\"ankt. Ein festes Quant kann damit einen gro{\ss}en Fehler im Verlustterm zulassen, obwohl die internen Reaktionen exakt aus der Bilanz verschwinden.
   \item \textbf{C21-Newton-Zweige bei $b = 0{,}20\,\text{V}$} ($R_2 = 20\,\Omega, I_S = 10^{-8}\,\text{A}, U_T = 0{,}026\,\text{V}$):
   Mit $F(z) = 0{,}20 - z + 2\cdot 10^{-7}(e^{z/0{,}026} - 1)$ und $F'(z) = -1 + \frac{2\cdot 10^{-7}}{0{,}026}e^{z/0{,}026}$:
   \begin{itemize}
-    \item Start $z^{(0)} = 0{,}20\,\text{V}$: $F(0{,}20) \approx +4{,}381\cdot 10^{-4}$, $F'(0{,}20) \approx -0{,}9831 \implies z^{(1)} = 0{,}200446\,\text{V}$, $z^{(2)} = 0{,}200446\,\text{V}$ (unterer Spannungszweig).
-    \item Start $z^{(0)} = 0{,}36\,\text{V}$: $F(0{,}36) \approx +0{,}04622$, $F'(0{,}36) \approx +6{,}9317 \implies z^{(1)} = 0{,}353332\,\text{V}$, $z^{(2)} = 0{,}352117\,\text{V}$ (Grenzkonvergenz gegen $0{,}352082\,\text{V}$, oberer Spannungszweig).
+    \item Start $z^{(0)}=0{,}20\,\text{V}$. Mit $F\approx4{,}381\cdot10^{-4}\,\text{V}$ und $F_z\approx-0{,}9831$ folgt $z^{(1)}\approx0{,}200445597\,\text{V}$, dann $z^{(2)}\approx0{,}200445663\,\text{V}$. Das Residuum am ungerundeten zweiten Iterierten betr\"agt rund $1{,}43\cdot10^{-15}\,\text{V}$.
+    \item Start $z^{(0)}=0{,}36\,\text{V}$. Mit $F\approx0{,}04622\,\text{V}$ und $F_z\approx6{,}9317$ folgt $z^{(1)}\approx0{,}353332\,\text{V}$, dann $z^{(2)}\approx0{,}352117\,\text{V}$. Hier verbleiben rund $1{,}71354\cdot10^{-4}\,\text{V}$ Residuum. Erst weitere Iterationen liefern die obere Wurzel auf sechs Nachkommastellen.
   \end{itemize}
-  Nahe $b_{\text{turn}} = 0{,}280158\,\text{V}$ gilt $F'(z_\ast) = 0$, die Konditionszahl $\abs{F'(z)}^{-1}$ divergiert wie $\bigO(\abs{b_{\text{turn}} - b}^{-1/2})$ und verursacht ohne Schrittl\"angenkontrolle Zweigspr\"unge.
+  An den Wurzeln $z_1\approx0{,}200446\,\text{V}$ und $z_2\approx0{,}352082\,\text{V}$ ist $\mathrm{d}z/\mathrm{d}b=-1/F_z$ rund $+1{,}017448$ bzw.\ $-0{,}206215$. Am Faltpunkt gilt $F_z=0$ und $F_{zz}=1/U_T$. Taylorentwicklung liefert $b_{\text{turn}}-b\sim(z-z_\ast)^2/(2U_T)$ und $F_z\sim(z-z_\ast)/U_T$. Damit w\"achst $\kappa_{\mathrm{abs}}\sim\sqrt{U_T/[2(b_{\text{turn}}-b)]}$ f\"ur $b\uparrow b_{\text{turn}}$ unbegrenzt. Am Faltpunkt gibt es keine endliche Zweigableitung. Bei der Fortsetzung in $b$ kann ein Startwert den falschen Zweig ausw\"ahlen. Bei festem $b$ unterhalb des Faltpunkts verhindert die strikte Konvexit\"at diesen Seitenwechsel im exakten Newton-Schritt.
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
@@ -243,14 +243,14 @@ Intervallbreite $b - a = 180 - 20 = 160\,\text{min}$, Zielhalbbreite $\varepsilo
   \item \textbf{Hoeffding-Schranke \glref{eq:III_3_hoeffding}}:
   \[
     R_{\mathrm{Hoeffding}} \ge \frac{160^2}{2 \cdot 10^2} \ln\!\left(\frac{2}{0{,}01}\right)
-    = 128 \cdot \ln(200) \approx 128 \cdot 5{,}298317 = 678{,}18 \implies 679\text{ L\"aufe}.
+    = 128 \cdot \ln(200) \approx 128 \cdot 5{,}298317 \approx 678{,}18 \implies 679\text{ L\"aufe}.
   \]
   \item \textbf{Zentraler Grenzwertsatz} mit $\sigma = 25\,\text{min}$ und $z_{0{,}995} = 2{,}576$:
   \[
     R_{\text{ZGS}} \ge \left(\frac{z_{0{,}995}\,\sigma}{\varepsilon}\right)^2
     = \left(\frac{2{,}576 \cdot 25}{10}\right)^2 = 6{,}44^2 \approx 41{,}47 \implies 42\text{ L\"aufe}.
   \]
-  Hoeffding ben\"otigt keine Verteilungsannahme, bezahlt diese Voraussetzungsfreiheit aber mit einem rund $16$-fach gr\"o{\ss}eren Stichprobenumfang, weil die Spannweite $160$ viel gr\"o{\ss}er als $2\sigma = 50$ ist.
+  Die $679$ unabh\"angigen, gleich verteilten Wiederholungen mit Werten in $[20,180]\,\text{min}$ gen\"ugen nach Hoeffding ohne Kenntnis der Verteilungsform. Aufeinanderfolgende Tage eines Laufs sind nicht automatisch unabh\"angige Wiederholungen. Bei vollst\"andiger Korrelation w\"urde ihr Mittel ebenso stark streuen wie ein einzelner Tag. Die $42$ L\"aufe sind ein N\"aherungswert zur Planung auf Basis einer empirischen Streuung. Die Normalapproximation garantiert bei dieser Stichprobengr\"o{\ss}e keine \"Uberdeckung von $99\,\%$.
 \end{enumerate}
 
 \phantomsection\label{sol:III_3_5}
@@ -294,7 +294,7 @@ Mit $\dot{m} = 172\,800\,\text{mg/d}$, $\eta = 0{,}25$ und $b = 4{,}0\,\text{m}$
     q_{\text{Zelle}}^{(2)} = \frac{172\,800}{1{,}0 \cdot 2{,}0 \cdot 2{,}0} = 43\,200\,\text{mg}/(\text{m}^3\cdot\text{d}).
   \]
   \item F\"ur $\dx = \dy = 1{,}0\,\text{m}$ vervierfacht sich die lokale Zellrate auf $q_{\text{Zelle}}^{(1)} = 172\,800\,\text{mg}/(\text{m}^3\cdot\text{d})$.
-  \item Bei Integration \"uber das Gesamtgebiet wird jede Zellkonzentration mit dem Zellporenvolumen $\eta b \dx \dy$ gewichtet; der Faktor $(\dx \dy)^{-1}$ der Quellrate k\"urzt sich heraus, sodass die injizierte Gesamtmasse nach $10\,\text{d}$ auf beiden Gittern exakt $1\,728\,000\,\text{mg}$ betr\"agt.
+  \item Bei Integration \"uber das Gesamtgebiet wird jede Zellkonzentration mit dem Zellporenvolumen $\eta b \dx \dy$ gewichtet. Der Faktor $(\dx \dy)^{-1}$ der Quellrate k\"urzt sich heraus, sodass die injizierte Gesamtmasse nach $10\,\text{d}$ auf beiden Gittern exakt $1\,728\,000\,\text{mg}$ betr\"agt. Bei gleicher Anfangsmasse, konservativer Diskretisierung, undurchl\"assigem Rand und ohne weitere Quellen oder Senken nimmt die Masse im Gebiet genau um diesen Betrag zu. Bei Abfluss oder Abbau muss die Bilanz auch diese Beitr\"age enthalten.
 \end{enumerate}
 
 \phantomsection\label{sol:III_4_4}
@@ -375,7 +375,7 @@ Mit $K_1 = 32\,768$, $K_2 = 65\,536$, $\Delta K = 32\,768$ und $w(s) = s^2(3 - 2
 
 \phantomsection\label{sol:III_5_4}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_4} (Fehlerzerlegung in Mehrparadigmen-Studien)}
-Da Gruppen-QSS4 auf dem Vollgitter lediglich $0{,}000391\,\%$ von \texttt{dop853} abweicht, spricht dies stark f\"ur die folgende Arbeitshypothese (vorbehaltlich eines expliziten Cross-Checks): Die QSS4-Zeitintegration ist nahezu exakt, sodass die $18{,}26\,\%$ Abweichung beim Rank-24-Galerkin-ROM voraussichtlich der r\"aumlichen Projektionsabschneidung entstammen ($r = 24$ POD-Moden k\"onnen feinskalige Eckwirbel bei $\Rey = 1000$ nicht aufl\"osen). Kontroll-Experiment zur Pr\"ufung dieser Hypothese: (1) Integriere dasselbe Rank-24-ROM mit \texttt{dop853} und pr\"ufe, ob derselbe $\approx 18{,}26\,\%$-Fehler gegen die Vollgitterreferenz auftritt; (2) erh\"ohe den POD-Rang sukzessive auf $r = 48, 96, 192$ bei konstantem QSS-Quantum. Eine Verkleinerung von $\dq$ kann den r\"aumlichen Projektionsfehler nicht verringern.
+Am dritten Termin betr\"agt schon der Abstand der Radau-L\"osung des reduzierten Modells zur AB2-Vollgitterl\"osung rund $18{,}26\,\%$. Der Wechsel von Radau zu QSS4 im selben Modell \"andert das Feld nur um etwa $0{,}00243\,\%$ bezogen auf Radau. Der Unterschied zum Vollgitter dominiert also an diesem Termin. Aus dem getrennten Gruppen-QSS4-Versuch l\"asst sich sein Ursprung nicht bestimmen.\par \textbf{1. Darstellung.} Projizieren Sie die AB2-Wirbeldichte $\vorticity$ zu jedem Pr\"ufzeitpunkt auf $VV\transpose\vorticity$. Rekonstruieren Sie aus beiden Feldern mit derselben Randbehandlung die Geschwindigkeiten. Messen Sie deren Differenz in der inneren $L_2$-Norm, normiert mit der Vollgittergeschwindigkeit. Die orthogonale Projektion minimiert den Fehler der Wirbeldichte im euklidischen Ma{\ss}, nicht zwingend den Geschwindigkeitsfehler.\par \textbf{2. Dynamik.} Vergleichen Sie in derselben Norm das Feld der projizierten Referenz mit dem Feld der integrierten Galerkin-Bahn. Verfeinern Sie zuerst die Zeitintegration beider Rechnungen zur Kontrolle der Zeitfehler und wiederholen Sie dann beide Vergleiche f\"ur steigenden Rang. Die Fehlervektoren addieren sich, ihre Normen im Allgemeinen nicht. Ein kleineres $\dq$ kann den Zeitfehler von QSS4 beeinflussen. Es erweitert den Unterraum nicht und garantiert keinen monoton kleineren Gesamtfehler.
 
 \phantomsection\label{sol:III_5_5}
 \subsection*{L\"osung zu Aufgabe~\ref{ex:III_5_5} (Hilfs-ODE-Diskretisierung, Verlaufs-Pr\"ufmatrix und POD-Untergrenze)}

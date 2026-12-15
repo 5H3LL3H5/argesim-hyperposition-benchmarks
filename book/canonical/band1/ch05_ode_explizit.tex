@@ -67,7 +67,7 @@ Warum erreichen sowohl die Mittelpunktregel als auch Heuns Verfahren eine h\"ohe
   \statevec{k}_2 = \statevec{f}(t_n + c_2 \hstep,\; \statevec{y}_n + a_{21}\hstep \statevec{k}_1), \qquad
   \statevec{y}_{n+1} = \statevec{y}_n + \hstep(b_1 \statevec{k}_1 + b_2 \statevec{k}_2).
 \]
-Um die Parameter $(c_2, a_{21}, b_1, b_2)$ systematisch so zu w\"ahlen, dass m\"oglichst viele Potenzen von $\hstep$ mit der exakten Taylor-Reihe \"ubereinstimmen, berechnen wir f\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ zun\"achst die exakte zweite Zeitableitung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Nach \satzref{satz:I_3_taylor} lautet die exakte Entwicklung:
+Wir setzen beim lokalen Vergleich $y_n=y(t_n)$ und nehmen $f\in C^2$ in einer Umgebung von $(t_n,y_n)$ an. Um die Parameter $(c_2, a_{21}, b_1, b_2)$ systematisch so zu w\"ahlen, dass m\"oglichst viele Potenzen von $\hstep$ mit der exakten Taylor-Reihe \"ubereinstimmen, berechnen wir f\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ zun\"achst die exakte zweite Zeitableitung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Nach \satzref{satz:I_3_taylor} lautet die exakte Entwicklung:
 \begin{equation}
   y(t_n + \hstep) = y(t_n) + \hstep f + \frac{\hstep^2}{2}(f_t + f_y f) + \bigO(\hstep^3).
   \label{eq:I_5_exakt_taylor2}
@@ -81,7 +81,7 @@ Einsetzen in die zweistufige Fortschrittsformel $y_{n+1} = y_n + \hstep(b_1 k_1 
   y_{n+1} = y_n + \hstep(b_1 + b_2)f + \hstep^2\bigl(b_2 c_2 f_t + b_2 a_{21} f_y f\bigr) + \bigO(\hstep^3).
   \label{eq:I_5_rk_taylor2}
 \end{equation}
-Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert die exakten Bedingungen zweiter Ordnung:
+Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert hinreichende Bedingungen f\"ur mindestens zweite Ordnung. Soll diese f\"ur alle glatten, auch zeitabh\"angigen Gleichungen gelten, sind sie ebenso notwendig. Die Testgleichungen $\tdot y=1$, $\tdot y=t$ und $\tdot y=y$ bei $t_n=0$, $y_n=1$ liefern der Reihe nach
 \[
   b_1 + b_2 = 1, \qquad b_2 c_2 = \frac{1}{2}, \qquad b_2 a_{21} = \frac{1}{2} \quad (\text{also } a_{21} = c_2).
 \]
@@ -158,7 +158,7 @@ Sei $\statevec{y}(t)$ die exakte L\"osung von \glref{eq:I_5_awp} auf dem festen 
     \label{eq:I_5_lokaler_fehler}
   \end{equation}
   und $\statevec{d}_{n+1}(\hstep) = \statevec{\tau}_{n+1}(\hstep)/\hstep$ hei{\ss}t \textbf{normierter lokaler Abschneidefehler}.
-  \item Das Einschrittverfahren hat mindestens \textbf{Konsistenzordnung $p\ge1$}, wenn f\"ur jede hinreichend glatte L\"osung ($\statevec{y}\in C^{p+1}$ bei den folgenden Taylor-Entwicklungen) Konstanten $C>0$ und $\hstep_0>0$ existieren, mit denen f\"ur alle $0<\hstep\le\hstep_0$ und alle $t_n\in[\tzero,\tend-\hstep]$ gleichm\"a{\ss}ig gilt
+  \item Das Einschrittverfahren hat mindestens \textbf{Konsistenzordnung $p\ge1$}, wenn f\"ur jedes betrachtete Anfangswertproblem mit $\statevec{f}\in C^p$ auf einer Umgebung der L\"osungsbahn (damit $\statevec{y}\in C^{p+1}$ wie beim Stufenvergleich in \abschnref{subsec:I_5_rk}) Konstanten $C>0$ und $\hstep_0>0$ existieren, mit denen f\"ur alle $0<\hstep\le\hstep_0$ und alle $t_n\in[\tzero,\tend-\hstep]$ gleichm\"a{\ss}ig gilt
   \begin{equation}
     \norm{\statevec{\tau}_{n+1}(\hstep)} \le C\,\hstep^{p+1}
     \quad\Longleftrightarrow\quad

@@ -74,18 +74,18 @@ mit Thom-Randbedingungen f\"ur die Wandwirbelst\"arke: $\vorticity_{\text{Wand}}
 
 Der Vergleich zwischen D2Q9 und den Literaturdaten von Ghia et al.~\cite{ghia1982cavity} auf $65^2$, $129^2$ und $257^2$ Knoten (\tabref{tab:III_5_ghia}) belegt eine saubere monotone Gitterkonvergenz im Mittellinienschnitt (beobachtete Ordnung $p_{\mathrm{beob}} \approx 1{,}05$--$1{,}16 \approx 1$ wegen der Deckelecken-Singularit\"at): Der RMS-Fehler in $u(0{,}5, y)$ halbiert sich bei jeder Gitterverdopplung ann\"ahernd von $0{,}04440$ ($65^2$) \"uber $0{,}01986$ ($129^2$) auf $0{,}00961$ ($257^2$, mit $v_{\text{rms}} = 0{,}00244$ und relativer Endfenster-\"Anderung \mbox{$1{,}35 \cdot 10^{-6}$}). Gleichzeitig zeigt der Massenquotient $m(t_{\text{end}}) / m(0)$ beim reinen Gleichgewichtsrand einen systematischen Anstieg von $0{,}90772$ auf $0{,}98099$ (nur $1{,}9\,\%$ Verlust auf $257^2$), w\"ahrend \emph{Bounce-Back} die Masse bis auf Maschinengenauigkeit erh\"alt.
 
-Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Gruppen-QSS1--4 erreichen auf demselben Innennetz $42{,}77\,\text{s}$ (QSS1), $89{,}64\,\text{s}$ (QSS2), $113{,}46\,\text{s}$ (QSS3) und $140{,}06\,\text{s}$ (QSS4), wobei die reine Zeitintegrationsabweichung (relativer $L_2$-Abstand) von Gruppen-QSS4 zu \texttt{dop853} nur $0{,}000391\,\%$ betr\"agt! Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$. M\"ogliche Beitr\"age sind Kompressibilit\"at, Eckbehandlung und Wandlage. Die beiden Vergleichsl\"aufe isolieren diese Beitr\"age nicht.
+Auf $65\,025$ inneren Wirbeldichte-Knoten liefert \texttt{dop853} ($11\,218$ Schritte, $135\,074$ RHS-Aufrufe in $205{,}46\,\text{s}$) die kontinuierliche Zeitreferenz. Die protokollierten Zeiten ohne Programmstart sind $42{,}77$ und $89{,}64\,\text{s}$ f\"ur Gruppen-QSS1 und -2 (Wandzeit) sowie $113{,}46$ und $140{,}06\,\text{s}$ f\"ur Gruppen-QSS3 und -4 (Kernzeit). \"Uber sieben Pr\"ufzeitpunkte betr\"agt der gr\"o{\ss}te relative $L_2$-Abstand der inneren Geschwindigkeitsfelder von Gruppen-QSS4 und \texttt{dop853} rund $0{,}000391\,\%$. Demgegen\"uber liegt der grundlegende relative $L_2$-\emph{Modellabstand} auf dem gemeinsamen $255^2$-Innenfeld zwischen D2Q9-LBM ($58{,}71\,\text{s}$ auf 1~Thread bzw.~$23{,}35\,\text{s}$ auf 4~Threads auf dem $257^2$-Gitter) und der diskretisierten Vorticity-Gleichung bei $15{,}77\,\%$. M\"ogliche Beitr\"age sind Kompressibilit\"at, Eckbehandlung und Wandlage. Die beiden Vergleichsl\"aufe isolieren diese Beitr\"age nicht.
 Der Feldvergleich ver\"andert zugleich r\"aumlichen Operator, Randlage und Eckbehandlung. Welche Anteile auf Kompressibilit\"at, Wandmodell oder Diskretisierung zur\"uckgehen, l\"asst sich nur mit getrennten Variationen bei sonst gleicher Geometrie bestimmen.
 
 \subsection{19 Komponenten-QSS-L\"oser, Rank-24-ROM und Laufzeitkorrektur}
 \label{subsec:III_5_komponenten_qss}
 
-Testet man 19 klassische und steife Komponenten-QSS-L\"oser innerhalb eines $240\,\text{s}$-Budgets auf dem $65\,025$-Knoten-Vorticity-Netz, prallen hohe Ereigniszahlen und Initialisierungskosten aufeinander:
+F\"ur die 19 Komponenten-QSS-L\"oser auf dem unreduzierten Netz mit $65\,025$ Wirbeldichtewerten galt je Verfahren ein CPU-Zeitlimit von $240\,\text{s}$. Die folgenden archivierten Versuche unterscheiden sich in Horizont, Modell und Rechenbudget.
 \begin{itemize}
-  \item \textbf{Ohne Reduktion}: QSS3 und QSS4 erzielen auf dem Pr\"afix-Fenster extrem geringe Fehler ($0{,}01776\,\%$ bzw.~$0{,}01323\,\%$ gegen die Vorticity-Referenz), ben\"otigen f\"ur vollst\"andige $t^\ast$-Horizonte jedoch deutlich mehr Wandzeit als Gruppen-QSS oder Vektor-Zeitschrittl\"oser.
+  \item \textbf{Ohne Reduktion.} Komponenten-QSS3 und -4 erreichten bei $\dq=0{,}001$ im CPU-Limit nur $t^\ast\approx0{,}000895$ bzw.\ $0{,}001851$ von angestrebten $136{,}71875$. Die relativen Geschwindigkeitsabweichungen gegen \texttt{dop853} betrugen am jeweiligen Abbruchstand $0{,}01775\,\%$ bzw.\ $0{,}01323\,\%$. Daraus folgt kein Genauigkeitsvergleich am gemeinsamen Zielzeitpunkt.
   \item \textbf{Historische \texttt{mliqss}-Ausf\"alle ($t^\ast = 0$)}: Auf dem CP2-Gitter mit $65\,025$ inneren Knoten kamen \texttt{mliqss1}, \texttt{mliqss2} und \texttt{mliqss3} nicht \"uber die Initialisierung hinaus. Waren alle $N$ Zust\"ande gleichzeitig f\"allig, konnte die wiederholte Zeilenskalierung bei der Partnersuche einen Aufwand von $\bigO(N^3)$ verursachen. Die Korrektur in \texttt{advanced\_qss.py} speichert die Skalen pro Aufruf zwischen und \"uberspringt Zust\"ande mit verschwindender \"Anderung. Dieser CP2-Befund erkl\"art nicht automatisch die Zeit\"uberschreitungen der anderen Studien (\kapref{ch:III_1}).
-  \item \textbf{Rank-24-Galerkin-ROM}: Projiziert man den $65\,025$-dimensionalen Wirbeldichtevektor $\vorticity(t)$ auf eine aus Schnappsch\"ussen per Singul\"arwertzerlegung gewonnene orthonormale $24$-Moden-POD-Basis $\mat{\Phi}_{24} \in \R^{65\,025 \times 24}$ (\kapref{ch:III_10}), so vollenden $9$ der $19$~QSS-L\"oser f\"ur die reduzierten Koordinaten $\podcoord(t) = \mat{\Phi}_{24}\transpose(\vorticity(t) - \bar{\vorticity})$ das volle Intervall bequem im Zeitlimit, bezahlen jedoch eine gesamte ROM-Feldabweichung von $18{,}26\,\%$.
-    Um die Ursachen zu trennen, projiziert man die bekannte Referenzbahn auf dieselbe Basis. Dann vergleicht man diese optimale Projektion mit der tats\"achlich integrierten reduzierten Bahn. Der zweite Abstand enth\"alt auch Fehler der reduzierten Dynamik.
+  \item \textbf{Galerkin-Modell vom Rang 24.} Die POD-Basis $V$ entsteht aus einzeln normierten Wirbeldichtefeldern bei $\Rey=850$ und $1150$ ohne Mittelwertabzug. Auf die Eigenzerlegung der Gram-Matrix folgt eine QR-Orthogonalisierung. F\"ur jede Spalte $v_j$ erfasst $S_{jj}$ den gr\"o{\ss}ten Betrag von $v_j\transpose\vorticity$ in den unnormierten Trainingsfeldern. Mit der Diagonalmatrix $S$ gilt f\"ur die Projektion $x=S^{-1}V\transpose\vorticity$, f\"ur die Rekonstruktion $\vorticity_{24}=VSx$. Die Rangwahl erfolgte bei $\Rey=950$, der Vergleich bei $\Rey=1000$.
+    Mit $\dq=0{,}003$ und je $180\,\text{s}$ CPU-Zeit erreichten neun der 19 Verfahren alle sieben Ausgaben. Neun liefen ins Zeitlimit, bei einem trat ein Integrationsfehler auf. Der jeweils gr\"o{\ss}te relative $L_2$-Abstand der inneren Geschwindigkeitsfelder zur Vollgitterrechnung mit Adams--Bashforth zweiter Ordnung (AB2, zwei Takte je Schritt) lag bei den neun vollst\"andigen L\"aufen zwischen $18{,}06$ und $84{,}41\,\%$. Komponenten-QSS4 erreichte nur drei Ausgaben. Bei der dritten ($t^\ast=6{,}4$) betrug sein Abstand zu AB2 rund $18{,}26\,\%$, zur Radau-L\"osung desselben reduzierten Modells nur $0{,}00243\,\%$.
 \end{itemize}
 Erg\"anzend zeigen $14$~Operatorvarianten f\"ur $\Rey = 100$ bis zu $421^2$-Gittern konsistente Skalierung sowie bei $\Rey = 1000$ eine Beschleunigung durch Grobvorlauf plus Hankel-\"Uberblendung.
 
@@ -293,7 +293,7 @@ Arithmetik identisch; Rundungsabweichungen sind bei einer
 Implementierungspr\"ufung gesondert zu betrachten.
 
 \begin{laborbox}[Rechenlabore: CP2-Feldlabor, CP2-Genauigkeit und QSS-Pr\"ufung]
-Die kompletten D2Q9-Vollgitterl\"aufe ($257^2$, $350\,000$~Ticks), die station\"aren Ghia-Protokolle und die Hankel-\"Uberblendungsreihen f\"ur $\Rey \in \{975, 1000, 1025\}$ liegen unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_feldlabor}/} und \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_genauigkeit}/}. Die 19-L\"oser-QSS- und Rank-24-ROM-Vergleiche auf den $65\,025$~Vorticity-Knoten stehen unter \texttt{\mbox{labs}/\allowbreak\mbox{qss\_pruefung}/}, die Operator-Varianten unter \texttt{\mbox{labs}/\allowbreak\mbox{cp2\_operatoren}/}; den direkten Vergleich von D2Q9-Randbedingungen im Poiseuille-Kanal bietet \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me13\_\allowbreak lbm\_\allowbreak d2q9\_\allowbreak boundary\_\allowbreak conditions/}.
+Unter \texttt{labs/\allowbreak kavitaet\_vollgitter/} stehen die $257^2$-Vollgitterstudie mit $350\,000$ Takten, der Ghia-Vergleich sowie die Komponenten-QSS- und Galerkin-Versuche. Unter \texttt{results/\allowbreak daten/} dieses Labors trennen \texttt{voll\_komponenten.csv}, \texttt{rom\_qss/} und \texttt{galerkin\_referenz.csv} die drei Auswertungen. Die Pr\"uffelder von Gruppen-QSS3/4 und \texttt{dop853} liegen unter \texttt{docs/\allowbreak lehrbuch/\allowbreak gesamtausgabe/\allowbreak rechenlabor/\allowbreak pdes\_partitionierung/}. Die Hankel-Reihen stehen unter \texttt{labs/\allowbreak kavitaet\_verlauf/}, die Operatorvarianten unter \texttt{labs/\allowbreak cp2\_operatoren/}. Den direkten Vergleich von D2Q9-Randbedingungen im Poiseuille-Kanal bietet \texttt{labs/\allowbreak \_mini\_\allowbreak experiments/\allowbreak me13\_\allowbreak lbm\_\allowbreak d2q9\_\allowbreak boundary\_\allowbreak conditions/}.
 \end{laborbox}
 
 % ----------------------------------------------------------------------------
@@ -325,15 +325,15 @@ Die in \abbref{fig:III_05} gezeigten Mittellinienschnitte $u(0{,}5, y)$ und $v(x
   {\footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabularx}{\linewidth}{@{}llrX@{}}
     \toprule
-    Verfahren & Formulierung & Wandzeit & Genauigkeits- / Sonderbefund \\
+    Verfahren & Formulierung & Zeit / Limit & Befund \\
     \midrule
     D2Q9-LBM (1 Thread) & Mesoskopisch & $58{,}71\,\text{s}$ & $15{,}77\,\%$ Modellabstand zu Vorticity \\
     D2Q9-LBM (4 Threads) & Mesoskopisch & $23{,}35\,\text{s}$ & Faktor $2{,}51\times$ schneller als 1~Thread \\
     \texttt{dop853} & Vorticity-MoL & $205{,}46\,\text{s}$ & $11\,218$ Schritte / $135\,074$ RHS (Referenz) \\
     Gruppen-QSS1 / QSS2 & Vorticity-MoL & $42{,}77 / 89{,}64\,\text{s}$ & Robuster asynchroner Durchlauf \\
-    Gruppen-QSS3 / QSS4 & Vorticity-MoL & $113{,}46 / 140{,}06\,\text{s}$ & QSS4 nur $0{,}000391\,\%$ von \texttt{dop853} \\
-    Komponenten-QSS3/4 & Vorticity-Pr\"afix & $240\,\text{s}$-Budget & $0{,}01776\,\%$ / $0{,}01323\,\%$ auf Pr\"afix \\
-    Rank-24-Galerkin-ROM & POD-Reduktion & $< 240\,\text{s}$ (9/19) & $18{,}26\,\%$ ROM-Feldabweichung \\
+    Gruppen-QSS3 / QSS4 & Vorticity-MoL & $113{,}46 / 140{,}06\,\text{s}$ & Kernzeit. QSS4 zu \texttt{dop853} maximal $0{,}000391\,\%$ \\
+    Komponenten-QSS3/4 & Vorticity & $240\,\text{s}$ CPU & Limit erreicht. Am jeweiligen Ende $0{,}01775\,\%$ bzw.\ $0{,}01323\,\%$ \\
+    Galerkin-ROM & Rang 24 & $180\,\text{s}$ CPU & $9/19$ vollst\"andig. Maxima zu AB2 von $18{,}06$ bis $84{,}41\,\%$ \\
     \texttt{mliqss1..3} (hist.) & Impl.~QSS & Timeout ($t^\ast = 0$) & Historisch vor $\bigO(N^3)$-Bugfix \\
     \bottomrule
   \end{tabularx}}
@@ -995,7 +995,7 @@ Zwischen $K_1 = 32\,768$ und $K_2 = 65\,536$ Ticks wird ein $257^2$-Feinfeld $\s
 
 \begin{aufgabe}[Transfer]{Bewertung von Fehlerquellen in Mehrparadigmen-Studien}
 \label{ex:III_5_4}
-Ein Projektteam misst zwischen Rank-24-Galerkin-ROM (gel\"ost mit QSS4) und \texttt{dop853} eine Abweichung von $18{,}26\,\%$, w\"ahrend Vollgitter-Gruppen-QSS4 nur $0{,}000391\,\%$ abweicht. Lokalisieren Sie die dominante Fehlerquelle, entwerfen Sie ein zweistufiges Kontroll-Experiment zur Isolierung des Abschneidefehlers und begr\"unden Sie, warum ein kleineres Quantum $\dq$ die $18{,}26\,\%$ nicht senkt. \loesungsverweis{sol:III_5_4}
+Beim dritten von sieben geplanten Ausgabeterminen ($t^\ast=6{,}4$) weicht Komponenten-QSS4 im Galerkin-Modell vom Rang 24 um $18{,}26\,\%$ von der AB2-Vollgitterreferenz ab. Zum selben reduzierten Modell mit Radau betr\"agt der Abstand $0{,}00243\,\%$. Weitere Ausgaben fehlen wegen des CPU-Limits. Ein eigener Vollgittervergleich von Gruppen-QSS4 mit \texttt{dop853} liefert maximal $0{,}000391\,\%$. Welche Fehlerquelle dominiert beim dritten Termin? Entwerfen Sie eine zweistufige Kontrolle von Projektion und reduzierter Dynamik. Was kann ein kleineres Quantum $\dq$ dabei leisten? \loesungsverweis{sol:III_5_4}
 \end{aufgabe}
 
 \needspace{12\baselineskip}
