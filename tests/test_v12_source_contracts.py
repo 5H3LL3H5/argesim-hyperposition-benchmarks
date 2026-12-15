@@ -2135,7 +2135,8 @@ def test_group_first_hit_panel_uses_the_shared_band_and_restarted_defect():
     caption, = (line for line in path.read_text(encoding="ascii").splitlines() if name + ".pdf" in line)
     for phrase in (
         r"\statevec{u}_0=\zero", "relatives Quantum mit Untergrenze",
-        r"vollst\"andigem Neustart", r"x_i-q_i=x_{i,p}s^p", r"gemeinsamem $\dq>0$",
+        r"vollst\"andigem Neustart", r"x_i-q_i=x_{i,p}s^p",
+        r"In einheitlichen Koordinaten mit gemeinsamem $\dq>0$",
         r"\statevec{x}_p\ne\zero", r"\min(s_*,T-t_k)", r"\statevec{x}_p=\zero",
     ):
         assert phrase in caption
@@ -2159,6 +2160,7 @@ def test_qss_summary_distinguishes_intrinsic_segments_from_a_ramp_without_hits()
     text = path.read_text(encoding="ascii")
     box = text.split("[Merksatz zu QSS1--QSS4]", 1)[1].split(r"\end{merksatz}", 1)[0]
     assert "alle niedrigeren Potenzen" in box and r"x_i-q_i=c_p s^p" in box
+    assert r"$s_*=(\dq_i/|c_p|)^{1/p}$" in box
     assert r"0<c\le |c_p|\le C" in box and r"unabh\"angig vom Quantum" in box
     assert "$c_p=0$" in box and "keinen eigenen Treffer" in box
     assert "fremdes Ereignis" in box and "Zeitende" in box
@@ -2177,5 +2179,29 @@ def test_qss1_local_step_ratio_does_not_determine_finite_event_counts():
     path, = (CANONICAL / "band2").glob("ch17_*.tex")
     text = path.read_text(encoding="ascii")
     assert r"1000$-mal so viele Meldungen" not in text
-    assert r"fester Steigung $v_i\ne0$" in text and r"s_*=\dq_i/|v_i|" in text
-    assert "nicht zwingend um genau diesen Faktor" in text
+    opening = text.split(r"\label{sec:II_7_hoehere_ordnung}", 1)[1].split(r"\begin{equation}", 1)[0]
+    assert r"einen Neustart mit $x_i(t_k)=\qstate{i}(t_k)$" in opening
+    assert r"fester Steigung $v_i\ne0$" in opening and r"s_*=\dq_i/|v_i|" in opening
+    assert "nicht zwingend um genau diesen Faktor" in opening
+
+
+def test_grid_introduction_points_to_the_first_mol_section_in_volume_one():
+    pde, = (CANONICAL / "band1").glob("ch10_*.tex")
+    text = pde.read_text(encoding="ascii")
+    before, after = text.split(r"\label{sec:I_10_mol}")
+    assert before.count(r"\section{") == 1 and r"\label{ch:I_10}" in before
+    assert r"\label{eq:I_10_heat}" in after.split(r"\section{", 1)[0]
+    intro, = (CANONICAL / "band2").glob("ch21_*.tex")
+    line, = (s for s in intro.read_text(encoding="ascii").splitlines() if "{sec:I_10_mol}" in s)
+    assert r"\volref[Abschn.~10.1]{I}{sec:I_10_mol}" in line
+
+
+def test_c21_catalog_points_to_the_diode_equation_in_volume_one():
+    dae, = (CANONICAL / "band1").glob("ch08_*.tex")
+    before, _ = dae.read_text(encoding="ascii").split(r"\label{eq:I_8_c21_diode_dae}")
+    assert r"\label{ch:I_8}" in before
+    assert before.count(r"\begin{equation}") == 4 and before.count(r"\end{equation}") == 3
+    assert "F(b, z) = b - z" in before.rsplit(r"\begin{equation}", 1)[1]
+    catalog, = (CANONICAL / "appendices").glob("appB_*.tex")
+    entry = catalog.read_text(encoding="ascii").split(r"\label{sec:appB_A13}", 1)[1].split(r"\section", 1)[0]
+    assert r"\volref[Gl.~(8.4)]{I}{eq:I_8_c21_diode_dae}" in entry
