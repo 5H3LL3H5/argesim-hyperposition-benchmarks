@@ -1449,6 +1449,83 @@ def test_rattle_multiplier_away_from_circle_and_cotangent_proof():
     assert 1 - 4 * Fraction(1, 4) == 0 and 1 - 4 * Fraction(1, 1) != 0
 
 
+def test_embedded_pair_uses_the_local_solution_from_the_current_iterate():
+    path, = (CANONICAL / "band1").glob("ch06_*.tex")
+    pair = path.read_text(encoding="ascii").split(r"\label{sec:I_6_eingebettet}")[1].split(
+        r"\label{def:I_6_fsal}")[0]
+    # Heun/Euler for y' = -y. The current iterate is 1, the global solution is 0.
+    # Both global errors contain the same propagated offset -exp(-h).
+    for h in (1 / 8, 1 / 16, 1 / 32):
+        low, high, local = 1 - h, 1 - h + h**2 / 2, math.exp(-h)
+        assert 0 < high - local <= h**3 / 6 and 0 < local - low <= h**2 / 2
+        assert min(low, high) > 0.8
+        assert (local - low) - (local - high) == high - low == h**2 / 2
+    assert r"\statevec{z}(t_n)=\statevec{y}_n" in pair
+    assert r"\statevec{z}_*=\statevec{z}(t_n+\hstep)" in pair
+    assert pair.count(r"\statevec{z}_* - \statevec{y}_{n+1}") == 2
+    assert r"\statevec{z}_* - \hat{\statevec{y}}_{n+1}" in pair
+    assert r"\statevec{y}(t_n+\hstep) -" not in pair
+    assert r"\statevec{\delta}_{n+1} &= \statevec{y}_{n+1} - \hat{\statevec{y}}_{n+1}" in pair
+    orders, conclusion = pair.split(r"\label{eq:I_6_delta}")
+    assert r"\statevec{f}\in C^p" in orders
+    assert r"\bigO(\hstep^{p+1})$ bzw.\ $\bigO(\hstep^{\hat p+1})" in orders
+    assert "aufgelaufenen Fehler nicht" in conclusion
+    assert r"Wert $\statevec{y}_{n+1}$ der h\"oheren Ordnung $p$" in conclusion
+
+
+def test_rk_stage_bound_fixes_the_cap_before_closing_induction():
+    path, = (CANONICAL / "band1").glob("ch06_*.tex")
+    proof = path.read_text(encoding="ascii").split(r"\label{satz:I_6_ordnung}")[1].split(
+        r"\label{sec:I_6_eingebettet}")[0]
+    assert (proof.index(r"0<\hmax\le T") < proof.index(r"0<\hstep\le\hmax")
+            < proof.index(r"CT\exp(L_\Phi T)\hstep^p\le\rho/2"))
+    assert r"\hstep\max_i\abs{c_i}\le\delta" in proof
+    assert r"\int_0^{t_{n+1}-\tzero}\exp(L_\Phi r)\,\mathrm{d}r\le T\exp(L_\Phi T)" in proof
+    assert r"L_\Phi=0" in proof and "genau diese obere Schranke" not in proof
+
+
+def test_verlet_quadratic_energy_from_kick_drift_kick():
+    path, = (CANONICAL / "band1").glob("ch05_*.tex")
+    summary = path.read_text(encoding="ascii").split(r"\label{sec:I_5_abschluss}")[1].split(
+        r"\end{merksatz}")[0].rsplit(r"\begin{merksatz}", 1)[1]
+    # u = omega*q. Test the invariant on both axes and their sum (cross term).
+    for s in (Fraction(1, 5), Fraction(3, 2), Fraction(199, 100)):
+        a, b = 1 - s**2 / 2, 1 - s**2 / 4
+        for u, v in ((1, 0), (0, 1), (1, 1)):
+            half = v - s * u / 2
+            x = u + s * half
+            y = half - s * x / 2
+            assert (x, y) == (a * u + s * v, a * v - s * b * u)
+            assert b * x**2 + y**2 == b * u**2 + v**2
+    for term in (r"s=\hstep\angfreq\in(0,2)", "a=1-s^2/2", "b=1-s^2/4", "(au+sv,av-sbu)",
+                 "a^2+s^2b=1", r"\tilde H_{\hstep}=\tfrac{m}{2}(bu^2+v^2)"):
+        assert term in summary
+    assert "oben hergeleitete" not in summary
+
+
+def test_bs32_blind_spot_distinguishes_the_signed_correction_from_its_magnitude():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.embedded23 import _rk23_trial
+
+    path, = (CANONICAL / "band1").glob("ch06_*.tex")
+    chapter = path.read_text(encoding="ascii")
+    before, after = chapter.split(r"\label{eq:I_6_bs32_blindspot}")
+    example = before.rsplit(r"R_2(z) = 1", 1)[1]
+    caption = after.split("fig_I_06a_stage_dag_blindspot_v11.pdf}", 1)[1].split(
+        "{fig:I_06a_stage_dag_v11}", 1)[0]
+    # At z = -1 both signs give zero. Probe either side and reverse the input too.
+    for z, delta in ((Fraction(-1, 2), Fraction(1, 768)), (-1, 0), (-2, Fraction(-1, 6))):
+        for start in (1, -3):
+            problem = InitialValueProblem(lambda t, y: (float(z) * y[0],), 0.0, (float(start),), 1.0)
+            high, low, _ = _rk23_trial(problem, 0.0, (float(start),), 1.0, (float(z * start),), 0.0, 0.0)
+            assert math.isclose(high[0] - low[0], float(start * delta), rel_tol=0.0, abs_tol=1e-14)
+            assert Fraction(-z**3 * (1 + z), 48) == delta
+    assert r"\delta_{n+1}=(R_3(z)-R_2(z))\,y_n" in example
+    assert r"y_n=1" in example and r"R_2(z) - R_3(z) = \frac{z^3(1+z)}{48} = -\delta_{n+1}" in example
+    assert r"\delta_{n+1}=1/768" in after.split(r"\end{enumerate}", 1)[0]
+    assert r"y_n=1" in caption and r"\abs{R_2(z)-R_3(z)}" in caption
+
+
 def test_rk_stage_containment_and_field_regularity_not_trajectory_only():
     from argesim_benchmarks.ivp import InitialValueProblem
     from argesim_benchmarks.solvers.explicit import rk4

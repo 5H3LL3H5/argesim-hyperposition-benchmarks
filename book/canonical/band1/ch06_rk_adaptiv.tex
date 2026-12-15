@@ -113,14 +113,14 @@ Sei $p\in\{1,2,3\}$. Die L\"osung existiere auf einem festen abgeschlossenen Zei
 F\"ur Ordnung $p = 4$ kommen vier weitere Bedingungen (insgesamt $8$ Gleichungen) und f\"ur Ordnung $p = 5$ neun zus\"atzliche Bedingungen (insgesamt $17$ Gleichungen) hinzu.
 \end{satzbox}
 
-\emph{Warum bleiben die Stufen in der Umgebung?} Um jeden Bahnpunkt w\"ahlen wir einen abgeschlossenen Zeitbereich vom Radius $\delta$ und eine abgeschlossene Zustandskugel vom Radius $\rho$, beide mit festen positiven Radien. Wegen Kompaktheit k\"onnen wir die Radien so klein w\"ahlen, dass auch die Vereinigung dieser Produkte ganz in der Umgebung liegt. Auf diesem kompakten Schlauch gelten eine Schranke $M$ f\"ur $\norm{\statevec{f}}$ und gleichm\"a{\ss}ige Ableitungsschranken. Die Produkte sind konvex, also gelten dort die Taylor- und Lipschitz-Absch\"atzungen auch entlang der Verbindungsstrecken. F\"ur $\norm{\errvec_n}\le\rho/2$, $\hstep\max_i\abs{c_i}\le\delta$ und $\hstep M\max_i\sum_{j<i}\abs{a_{ij}}\le\rho/2$ liegen alle Stufen im Produkt um den Bahnpunkt zu $t_n$. Das folgt induktiv \"uber die expliziten Stufen, auch bei Stufenzeiten au{\ss}erhalb des Integrationsintervalls. Damit gilt die Fehlerrekursion aus \satzref{satz:I_5_konvergenz} bis zum n\"achsten Gitterpunkt. F\"ur $T=\tend-\tzero$ w\"ahlen wir $\hstep$ zus\"atzlich so klein, dass $CT\exp(L_\Phi T)\hstep^p\le\rho/2$. Bei exaktem Start liefert \glref{eq:I_5_konvergenz} auf dem bisherigen Gitter einschlie{\ss}lich des neuen Schritts genau diese obere Schranke, auch f\"ur $L_\Phi=0$. Das schlie{\ss}t die Induktion \"uber $n$. \par Die Anzahl der Ordnungsbedingungen allein liefert keine Stufenschranke. Die gesonderte algebraische Analyse der Bedingungen bis Ordnung f\"unf ergibt die Butcher-Schranke \cite[Abschn.~II.5]{hairer1993nonstiff}. Jedes explizite Runge-Kutta-Verfahren f\"unfter Ordnung braucht mindestens sechs Stufen.
+\emph{Warum bleiben die Stufen in der Umgebung?} Um jeden Bahnpunkt w\"ahlen wir einen abgeschlossenen Zeitbereich vom Radius $\delta$ und eine abgeschlossene Zustandskugel vom Radius $\rho$, beide mit festen positiven Radien. Wegen Kompaktheit k\"onnen wir die Radien so klein w\"ahlen, dass auch die Vereinigung dieser Produkte ganz in der Umgebung liegt. Auf diesem kompakten Schlauch gelten eine Schranke $M$ f\"ur $\norm{\statevec{f}}$ und gleichm\"a{\ss}ige Ableitungsschranken. Die Produkte sind konvex, also gelten dort die Taylor- und Lipschitz-Absch\"atzungen auch entlang der Verbindungsstrecken. F\"ur $T=\tend-\tzero>0$ fixieren wir $0<\hmax\le T$ so klein, dass f\"ur jedes $0<\hstep\le\hmax$ die Bedingungen $\hstep\max_i\abs{c_i}\le\delta$ und $\hstep M\max_i\sum_{j<i}\abs{a_{ij}}\le\rho/2$ gelten. Aus $\norm{\errvec_n}\le\rho/2$ folgt dann induktiv \"uber die expliziten Stufen, dass alle Stufen im Produkt um den Bahnpunkt zu $t_n$ liegen, auch bei Stufenzeiten au{\ss}erhalb des Integrationsintervalls. Damit lassen sich die Konstanten $C,\hstep_0$ f\"ur den lokalen Fehler und $L_\Phi$ f\"ur das Inkrement wie in \kapref{ch:I_5} unabh\"angig von $\hstep$ festlegen. Nun w\"ahlen wir $\hstep\le\min(\hstep_0,\hmax)$ so klein, dass $CT\exp(L_\Phi T)\hstep^p\le\rho/2$. Bei exaktem Start ist der Faktor vor $C\hstep^p$ in \glref{eq:I_5_konvergenz} bis zum neuen Gitterpunkt gleich $\int_0^{t_{n+1}-\tzero}\exp(L_\Phi r)\,\mathrm{d}r\le T\exp(L_\Phi T)$. F\"ur $L_\Phi=0$ ist das Integral einfach $t_{n+1}-\tzero$. Somit gilt auch $\norm{\errvec_{n+1}}\le\rho/2$, und die Induktion \"uber $n$ ist geschlossen. \par Die Anzahl der Ordnungsbedingungen allein liefert keine Stufenschranke. Die gesonderte algebraische Analyse der Bedingungen bis Ordnung f\"unf ergibt die Butcher-Schranke \cite[Abschn.~II.5]{hairer1993nonstiff}. Jedes explizite Runge-Kutta-Verfahren f\"unfter Ordnung braucht mindestens sechs Stufen.
 
 % =============================================================================
 \section{Eingebettete Paare (\texttt{BS3(2)}, \texttt{DP5(4)}) und FSAL-Prinzip}
 \label{sec:I_6_eingebettet}
 % =============================================================================
 
-Wie sch\"atzt ein Integrator den lokalen Fehler $\errvec_{\mathrm{lok}}(t_n, \hstep) = \statevec{y}(t_n+\hstep) - \statevec{y}_{n+1}$, wenn er $\statevec{y}(t_n+\hstep)$ nicht kennt? Ein naiver Ansatz w\"are die Schrittverdopplung (ein Schritt mit $\hstep$ verglichen mit zwei Schritten der L\"ange $\hstep/2$). F\"ur \texttt{RK4} kostet ein Grobschritt $4$ Auswertungen und zwei Feinschritte $8$ Auswertungen; mit gemeinsamer Startsteigung fallen somit $11$ Auswertungen statt $4$ an --- fast der dreifache Aufwand.
+F\"ur den einzelnen Schritt betrachten wir die exakte L\"osung $\statevec{z}$ derselben Differentialgleichung mit $\statevec{z}(t_n)=\statevec{y}_n$. Sie startet beim aktuellen numerischen Wert. Wie sch\"atzen wir den lokalen Fehler $\errvec_{\mathrm{lok}}(t_n,\hstep)=\statevec{z}_* - \statevec{y}_{n+1}$, wenn wir den exakten Endwert $\statevec{z}_*=\statevec{z}(t_n+\hstep)$ nicht kennen? Ein naiver Ansatz w\"are die Schrittverdopplung (ein Schritt mit $\hstep$ verglichen mit zwei Schritten der L\"ange $\hstep/2$). F\"ur \texttt{RK4} kostet ein Grobschritt $4$ Auswertungen und zwei Feinschritte $8$ Auswertungen; mit gemeinsamer Startsteigung fallen somit $11$ Auswertungen statt $4$ an --- fast der dreifache Aufwand.
 
 Deutlich effizienter arbeiten \emph{eingebettete Runge-Kutta-Paare} $p(\hat{p})$: Sie nutzen dieselbe Matrix $\mat{A}$ und dieselben Stufensteigungen $\statevec{k}_1, \dots, \statevec{k}_s$, kombinieren daraus aber \emph{zwei} Endn\"aherungen mit zwei verschiedenen Gewichtsvektoren $\statevec{b}$ (Ordnung $p$) und $\hat{\statevec{b}}$ (Ordnung $\hat{p} = p - 1$):
 \begin{equation}
@@ -129,17 +129,17 @@ Deutlich effizienter arbeiten \emph{eingebettete Runge-Kutta-Paare} $p(\hat{p})$
   \hat{\statevec{y}}_{n+1} = \statevec{y}_n + \hstep \sum_{i=1}^s \hat{b}_i \statevec{k}_i.
   \label{eq:I_6_embedded}
 \end{equation}
-Subtrahieren wir beide Ergebnisse, f\"allt der exakte Zustand $\statevec{y}(t_n+\hstep)$ heraus und die Differenz
+F\"ur $\statevec{f}\in C^p$ in einer Umgebung der lokalen L\"osung sind die beiden Schrittfehler von der Ordnung $\bigO(\hstep^{p+1})$ bzw.\ $\bigO(\hstep^{\hat p+1})$. Die gemeinsame Referenz $\statevec{z}_*$ f\"allt beim Subtrahieren weg. Die Differenz
 \begin{equation}
   \begin{aligned}
     \statevec{\delta}_{n+1} &= \statevec{y}_{n+1} - \hat{\statevec{y}}_{n+1}
     = \hstep \sum_{i=1}^s (b_i - \hat{b}_i)\,\statevec{k}_i \\
-    &= \bigl(\statevec{y}(t_n+\hstep) - \hat{\statevec{y}}_{n+1}\bigr) - \bigl(\statevec{y}(t_n+\hstep) - \statevec{y}_{n+1}\bigr)
+    &= \bigl(\statevec{z}_* - \hat{\statevec{y}}_{n+1}\bigr) - \bigl(\statevec{z}_* - \statevec{y}_{n+1}\bigr)
     = \bigO(\hstep^{\hat{p}+1})
   \end{aligned}
   \label{eq:I_6_delta}
 \end{equation}
-sch\"atzt den f\"uhrenden lokalen Fehler des Verfahrens niedrigerer Ordnung $\hat{p}$. Bei der sogenannten \emph{lokalen Extrapolation} wird dennoch der genauere Wert $\statevec{y}_{n+1}$ (Ordnung $p$) als neuer Startpunkt weitergef\"uhrt, da er bei hinreichend glatter L\"osung um eine Ordnung $\hstep$ genauer ist als die Fehlerschranke selbst.
+sch\"atzt damit den lokalen Fehler der niedrigeren Ordnung $\hat p$ bis auf einen Rest $\bigO(\hstep^{p+1})$. Die fortgepflanzte Abweichung $\statevec{y}(t_n+\hstep)-\statevec{z}_*$ ist in beiden Abweichungen von der urspr\"unglichen L\"osung gleich und hebt sich in der Differenz auf. Der Sch\"atzer erfasst daher den aufgelaufenen Fehler nicht. Bei der \emph{lokalen Extrapolation} verwenden wir den Wert $\statevec{y}_{n+1}$ der h\"oheren Ordnung $p$ als neuen Startwert.
 
 \begin{definitionbox}[FSAL-Eigenschaft (First Same As Last)]
 \label{def:I_6_fsal}
@@ -260,15 +260,15 @@ Ein h\"aufiges Missverst\"andnis besteht darin, ein kleines gesch\"atztes $E_n$ 
     R_3(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6}, \qquad
     R_2(z) = 1 + z + \frac{z^2}{2} + \frac{3}{16}z^3 + \frac{1}{48}z^4.
   \]
-  Subtrahiert man beide, ergibt sich f\"ur den gesch\"atzten Fehler exakt
+  Nach \glref{eq:I_6_delta} ist der vorzeichenbehaftete Sch\"atzer $\delta_{n+1}=(R_3(z)-R_2(z))\,y_n$. F\"ur $y_n=1$ ergibt die umgekehrte Differenz
   \begin{equation}
-    R_2(z) - R_3(z) = \frac{z^3(1+z)}{48}.
+    R_2(z) - R_3(z) = \frac{z^3(1+z)}{48} = -\delta_{n+1}.
     \label{eq:I_6_bs32_blindspot}
   \end{equation}
-  Bei $z = -1$ verschwindet die Paardifferenz exakt auf null! Sowohl $y^{[3]}$ als auch $y^{[2]}$ liefern $R_3(-1) = R_2(-1) = 1/3$, w\"ahrend der exakte Wert $\mathrm{e}^{-1} \approx 0{,}367879$ um rund $0{,}03455$ abweicht.
+  Bei $z=-1/2$ gilt zum Beispiel $\delta_{n+1}=1/768$. Bei $z=-1$ verschwindet die Differenz. Beide Verfahren liefern $R_3(-1)=R_2(-1)=1/3$. Der exakte Wert $\mathrm{e}^{-1}\approx 0{,}367879$ liegt um rund $0{,}03455$ dar\"uber.
 \end{enumerate}
 
-\bookfigure[0.96]{../../figures/band1/fig_I_06a_stage_dag_blindspot_v11.pdf}{Stufenabh\"angigkeit und Blindstelle eingebetteter Verfahren (\texttt{BS3(2)}). \textbf{A:}~Gerichteter Stufengraph mit FSAL-Wiederverwendung ($\statevec{k}_4^{(n)} = \statevec{k}_1^{(n+1)}$). \textbf{B:}~Nullstelle des eingebetteten Fehlersch\"atzers $R_2(z) - R_3(z) = z^3(1+z)/48$ (\glref{eq:I_6_bs32_blindspot}) bei $z = -1$ gegen\"uber dem wahren lokalen Fehler $\abs{R_3(z) - \mathrm{e}^z}$.}{fig:I_06a_stage_dag_v11}
+\bookfigure[0.96]{../../figures/band1/fig_I_06a_stage_dag_blindspot_v11.pdf}{Stufenabh\"angigkeit und Blindstelle eingebetteter Verfahren (\texttt{BS3(2)}). \textbf{A:}~Gerichteter Stufengraph mit FSAL-Wiederverwendung ($\statevec{k}_4^{(n)} = \statevec{k}_1^{(n+1)}$). \textbf{B:}~F\"ur $y_n=1$ zeigt die Grafik den Betrag $\abs{R_2(z)-R_3(z)}$ aus \glref{eq:I_6_bs32_blindspot} und den Betrag des wahren lokalen Fehlers $\abs{R_3(z)-\mathrm{e}^z}$. Bei $z=-1$ ist der Sch\"atzbetrag null und auf der logarithmischen Skala als L\"ucke markiert.}{fig:I_06a_stage_dag_v11}
 
 \paragraph{Akkumulation von zehn kleinen Abweichungen.}
 Um den Unterschied zwischen lokalem Schrittfehler und globalem Endfehler an einer konkreten Zahlensumme zu trennen, betrachten wir eine skalare abklingende Mode, bei der jede bereits vorhandene Abweichung pro Schritt durch D\"ampfung auf das $0{,}9$-Fache schrumpft, w\"ahrend jeder neue Schritt h\"ochstens $10^{-4}$ hinzuf\"ugt. Nach zehn gleichgerichteten Schritten (ung\"unstigstes gleiches Vorzeichen) begrenzt die geometrische Summe den Gesamtfehler durch

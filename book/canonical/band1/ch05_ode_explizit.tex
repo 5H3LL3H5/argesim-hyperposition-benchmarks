@@ -590,7 +590,7 @@ Alle drei Verfahren streben sauber gegen ihre theoretischen Ordnungen $1$, $2$ u
 \begin{merksatz}[Konsistenz plus Nullstabilit\"at ergibt Konvergenz]
 Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ f\"uhrt bei hinreichender Regularit\"at der Differentialgleichung, lokaler Konsistenz ($p \ge 1$) und Stabilit\"at (Lipschitz-Stetigkeit der Inkrementfunktion / Nullstabilit\"at) durch Aufsummieren \"uber $N = (\tend - \tzero)/\hstep$ Schritte auf dem festen endlichen Intervall $[\tzero, \tend]$ f\"ur $\hstep \to 0$ zur globalen Konvergenzordnung $\bigO(\hstep^p)$. Auf einem festen Intervall $[0, T]$ konvergiert unter diesen Voraussetzungen so auch eine glatte Gr\"o{\ss}e $E(\statevec{y}(t))$ gegen ihren exakten Wert $E(\statevec{y}_{\mathrm{exakt}}(t))$ (und gegen $E_0$, sofern $E$ eine exakte Invariante der ODE ist).
 
-Bei festem Schritt zeigt \tabref{tab:I_5_energie} den Unterschied zwischen Drift und einer beschr\"ankten Energieschwankung. F\"ur den linearen Oszillator mit $0<h\omega<2$ erh\"alt St\"ormer--Verlet die oben hergeleitete modifizierte quadratische Energie.
+Bei festem Schritt zeigt \tabref{tab:I_5_energie} den Unterschied zwischen Drift und einer beschr\"ankten Energieschwankung. F\"ur den linearen Oszillator setzen wir $u=\angfreq q$, $s=\hstep\angfreq\in(0,2)$, $a=1-s^2/2$ und $b=1-s^2/4>0$. Ein St\"ormer--Verlet-Schritt (Kick--Drift--Kick) bildet $(u,v)$ auf $(au+sv,av-sbu)$ ab. In $b(au+sv)^2+(av-sbu)^2$ heben sich die Mischterme auf. Wegen $a^2+s^2b=1$ bleibt $bu^2+v^2$. Damit erh\"alt das Verfahren die modifizierte Energie $\tilde H_{\hstep}=\tfrac{m}{2}(bu^2+v^2)$.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}
