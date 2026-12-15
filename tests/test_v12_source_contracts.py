@@ -2426,3 +2426,374 @@ def test_cp2_ghia_print_dimensions_follow_the_exported_pdf():
         content = (figures / filename).read_text(encoding="ascii")
         row, = (r for r in csv.DictReader(content.splitlines()) if r["figure_id"] == name)
         assert (row["print_width_pt"], row["print_height_pt"]) == dimensions
+
+
+def test_hankel_and_pcm_no_use_the_primary_arxiv_category():
+    bibliography = (CANONICAL / "bib_band3.bib").read_text(encoding="ascii")
+    # The first subject on each abstract page is primary even if cs.LG is also listed.
+    for key, identifier, subject in (
+        ("barman2026hno", "2611.13989", "physics.flu-dyn"),
+        ("zhou2026pcmno", "2611.19753", "stat.ML"),
+    ):
+        entries = re.findall(
+            r"^@article\{" + key + r",\s*(.*?)^\}", bibliography, re.MULTILINE | re.DOTALL
+        )
+        assert len(entries) == 1, key
+        for field, expected in (("eprint", identifier), ("primaryClass", subject)):
+            values = re.findall(
+                r"^\s*" + field + r"\s*=\s*\{([^}]+)\}", entries[0], re.IGNORECASE | re.MULTILINE
+            )
+            assert values == [expected], key
+
+
+def test_crane_impulse_keeps_the_finite_time_remainder():
+    from decimal import Decimal, localcontext
+
+    chapter = (CANONICAL / "band2/ch17_qss_hoeherer_ordnung.tex").read_text(encoding="ascii")
+    section = chapter.split(r"\label{subsec:II_7_c13_qss_vergleich}", 1)[1].split(r"\begin{table}", 1)[0]
+    # The actuator starts at zero and approaches 160 N with time constant 1/4 s.
+    with localcontext() as ctx:
+        ctx.prec = 50
+        pulse = Decimal(-800) * (7 - 4)
+        drive = 160 * (15 - (1 - Decimal(-60).exp()) / 4)
+        assert 0 < drive - 2360 < Decimal("4e-25")
+        assert pulse + drive > -40
+    assert r"160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) \approx 2360\unit{N\cdot s}" in section
+    assert r"(-800\unit{N})\cdot(7 - 4)\unit{s} = -2400\unit{N\cdot s}" in section
+    assert r'liegt um $40\,\mathrm{e}^{-60}\unit{N\cdot s}$ \"uber dem gerundeten Wert' in section
+    assert r"\approx -40\unit{N\cdot s}" in section
+    assert r"\approx -16{,}129665\unit{N\cdot s}" in section
+    assert r"x_c(15) \approx -47{,}644422\unit{m}" in section
+    assert r"\alpha(15) \approx -0{,}095794\unit{rad}" in section
+    assert r"f_c(15) \approx 160{,}0\unit{N}" in section
+
+
+def _check_operator_pdf_legend(svg):
+    # These one-page Matplotlib exports have a single compressed page stream.
+    # Check actual text positions as well as the two manifest digests.
+    import zlib
+
+    pdf = svg.with_suffix(".pdf").read_bytes()
+    obj, = re.findall(rb"/Contents (\d+) 0 R", pdf)
+    stream, = re.findall(
+        rb"\n" + obj + rb" 0 obj\n<< [^\n]*/Filter /FlateDecode >>\nstream\n", pdf
+    )
+    decoder = zlib.decompressobj()
+    page = decoder.decompress(pdf.split(stream, 1)[1], 1024 * 1024)
+    assert decoder.eof
+    root = ElementTree.fromstring(svg.read_bytes())
+    # 168 mm text width, 0.04 inch padding per side (book/figures/style.py).
+    scale = 168 / 25.4 * 72 / 960
+    for prefix in ("Eingabe / ", "Optional / Lit."):
+        text, = (t for t in root.findall("{*}text") if t.text.startswith(prefix))
+        position, = re.findall(
+            rb"1 0 -?0 1 ([\d.]+) [\d.]+ cm\nBT\n/[^\n]+\n0 0 Td\n\[ \("
+            + re.escape(prefix.encode("utf-16-be")), page,
+        )
+        expected = 0.04 * 72 + float(text.get("x")) * scale
+        assert abs(float(position) - expected) < 0.01, svg.name
+
+
+def test_pcm_figure_uses_the_caption_for_the_projection_reference():
+    name = "fig_III_NO_PCM_lit_v11"
+    folder = ROOT / "book/figures/band3"
+    svg = folder / (name + ".svg")
+    texts = list(ElementTree.fromstring(svg.read_bytes()).itertext())
+    generator = (folder / "generate_band3_v11_figures.py").read_text(encoding="ascii")
+    builder, = (
+        fn for fn in ast.parse(generator).body
+        if isinstance(fn, ast.FunctionDef) and fn.name == "build_pcm_lit"
+    )
+    strings = [
+        n.value for n in ast.walk(builder)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    ]
+    for labels in (strings, texts):
+        subtitle, = (s for s in labels if "metrische Retraktion" in s)
+        assert "Tangentialraum" in subtitle and "KEIN lokaler Benchmark" in subtitle
+        assert not re.search(r"\d+\.\d+", subtitle)
+        assert any("arXiv:2611.19753 Preprint 2026" in s for s in labels)
+        assert all("bis Peer-Review" not in s for s in labels)
+    chapter = (CANONICAL / "band3/ch31_fehler_ood_uq_hybrid.tex").read_text(encoding="ascii")
+    chapter = re.sub(r"(?<!\\)%.*", "", chapter)
+    caption, = (line for line in chapter.splitlines() if name + ".pdf" in line)
+    assert caption.lstrip().startswith(r"\bookfigure")
+    assert r"\glref{eq:III_9_lagrange_proj}" in caption
+    assert chapter.count(r"\label{eq:III_9_lagrange_proj}") == 1
+    equations = re.findall(r"\\begin\{equation\}(.*?)\\end\{equation\}", chapter, re.DOTALL)
+    eq, = (s for s in equations if r"\label{eq:III_9_lagrange_proj}" in s)
+    assert r"\statevec{u}^\star =" in eq and r"\bigr)^\dagger" in eq
+    trace = ROOT / "docs/quality/grand_revision/traceability"
+    records = []
+    for path in (trace / "manifests/m11_fig_v11.json", trace / "manifest_index.json"):
+        row, = (r for r in json.loads(path.read_bytes())["records"] if r.get("figure_id") == name)
+        records.append(row)
+        assert row["config_sha256"] == hashlib.sha256(generator.encode("ascii")).hexdigest()
+        assert row["data_sha256"] != row["previous_producer_record"]["base_pdf_sha256"]
+        assert row["svg_sha256"] == hashlib.sha256(svg.read_bytes()).hexdigest()
+        assert row["data_sha256"] == hashlib.sha256(svg.with_suffix(".pdf").read_bytes()).hexdigest()
+    assert records[0] == records[1]
+    _check_operator_pdf_legend(svg)
+
+
+def _band3_legend_diagrams():
+    folder = ROOT / "book/figures/band3"
+    paths = sorted(folder.glob("fig_III_08_*_architecture_v11.svg"))
+    assert len(paths) == 10
+    paths.extend(folder / f"fig_III_NO_{key}_lit_v11.svg" for key in ("DPOT", "PCM"))
+    return paths, folder / "fig_III_11_mpc_receding_horizon_sampling_v11.svg"
+
+
+def _check_legend_row(path, advances, offset):
+    # DejaVu Sans advances at 16 SVG units, rounded up. PDF text uses a different scale.
+    root = ElementTree.fromstring(path.read_bytes())
+    assert root.get("font-family").split(",")[0] == "DejaVu Sans"
+    left, top, width, height = map(int, root.get("viewBox").split())
+    assert (left, top, width) == (0, 0, 960) and height in (480, 660)
+    y = height - (32 if height == 480 else 28)
+    labels = [t for t in root.findall("{*}text") if float(t.get("y")) == y]
+    keys = [
+        r for r in root.findall("{*}rect")
+        if float(r.get("y")) == y - 9 and float(r.get("height")) == 18
+    ]
+    assert [t.text for t in labels] == list(advances), path.name
+    end = 0
+    for key, label in zip(keys, labels, strict=True):
+        x = float(key.get("x"))
+        assert x >= end + 5 and float(key.get("width")) == 20, path.name
+        assert float(label.get("x")) == x + offset, path.name
+        assert float(label.get("font-size")) == 16 and label.get("text-anchor") == "start"
+        assert label.get("font-weight", "normal") == "normal"
+        end = x + offset + advances[label.text]
+    assert end <= width - 5, path.name
+
+
+def test_operator_legend_fits_the_svg_viewport():
+    advances = {
+        "Eingabe / Feld": 113, "Lernbar (Train)": 118, "Fixe Physik / Norm": 147,
+        "Ausgabe / UQ": 110, "Optional / Lit. (gestr.)": 171,
+    }
+    paths, _ = _band3_legend_diagrams()
+    for path in paths:
+        _check_legend_row(path, advances, 28)
+
+
+def test_crane_legend_fits_the_svg_viewport():
+    advances = {
+        "Exakter Puls / Ziel x_ref": 189, "3s-ZOH / W\u00e4chter (gestr.)": 205,
+        "MPC (N=25) / 6D-Beobachter": 234, "Anlage C13 / u_app, y_k": 193,
+    }
+    _, path = _band3_legend_diagrams()
+    _check_legend_row(path, advances, 26)
+
+
+def _band3_layout_svg(part):
+    file = ROOT / "book/figures/band3" / f"fig_III_{part}_v11.svg"
+    return ElementTree.fromstring(file.read_bytes())
+
+
+def _svg_bounds(rect):
+    x, y, w, h = (float(rect.get(k)) for k in ("x", "y", "width", "height"))
+    pad = float(rect.get("stroke-width", 0)) / 2
+    return x - pad, y - pad, x + w + pad, y + h + pad
+
+
+def test_band3_label_backgrounds_clear_neighboring_frames():
+    for part, labels in (
+        ("01_evidence_gates_error_budget", {"Nein"}),
+        ("06c_cmb_timewarp_parallel", {"Lookahead L"}),
+        ("08_uno_architecture", {"c2=2c1", "bilinear + cat 3c1"}),
+        ("08_uqno_architecture", {"q_hat"}),
+        ("11_mpc_receding_horizon_sampling", {"u_app"}),
+    ):
+        root = _band3_layout_svg(part)
+        found = set()
+        for i, backing in enumerate(root):
+            if "_tbg_" not in backing.get("id", ""):
+                continue
+            label = root[i + 1]
+            assert label.tag.endswith("}text")
+            found.add(label.text)
+            a, b, c, d = _svg_bounds(backing)
+            assert a < float(label.get("x")) < c and b < float(label.get("y")) < d
+            for frame in root.findall("{*}rect"):
+                if frame.get("stroke", "none") == "none" or "_tbg_" in frame.get("id", ""):
+                    continue
+                x, y, u, v = _svg_bounds(frame)
+                # A label can be inside the surrounding lane, clear of its stroke.
+                pad = float(frame.get("stroke-width"))
+                if x + pad < a and c < u - pad and y + pad < b and d < v - pad:
+                    continue
+                assert c < x or u < a or d < y or v < b, (part, label.text)
+        assert labels <= found
+
+
+def test_measurement_tree_rejection_link_clears_its_badge():
+    svg = _band3_layout_svg("01_dp_policy_tree")
+    title, = (t for t in svg.findall("{*}text") if t.text == "ABGELEHNT")
+    tx, ty = float(title.get("x")), float(title.get("y"))
+    badge, = (
+        _svg_bounds(r) for r in svg.findall("{*}rect")
+        if float(r.get("height")) == 24 and float(r.get("y")) + 12 == ty
+    )
+    reject, = (p for p in svg.findall("{*}polyline") if p.get("marker-end") and p.get("stroke-dasharray"))
+    _, bend, tip = reject.get("points").split()
+    x, y = map(float, tip.split(","))
+    assert badge[0] < tx < badge[2] < x - 6 and float(bend.split(",")[0]) == x
+    assert y == ty == 344 and x < 930
+
+
+def test_c10_microstep_grid_stays_outside_state_boxes():
+    svg = _band3_layout_svg("03_des_microsteps_waitfor")
+    boxes = [_svg_bounds(r) for r in svg.findall("{*}rect") if float(r.get("height")) == 40]
+    assert len(boxes) == 7
+    rows, columns = set(), set()
+    for line in svg.findall("{*}polyline"):
+        points = [tuple(map(float, s.split(","))) for s in line.get("points").split()]
+        if not all(x <= 474 and 118 <= y <= 294 for x, y in points):
+            continue
+        (x0, y0), (x1, y1) = points
+        if x0 == x1:
+            columns.add(x0)
+        else:
+            assert y0 == y1
+            rows.add(y0)
+        for a, b, c, d in boxes:
+            assert max(x0, x1) < a or min(x0, x1) > c or max(y0, y1) < b or min(y0, y1) > d
+    assert rows == {148, 206, 264} and columns == {128, 262, 402}
+
+
+def test_c10_wait_arrows_preserve_the_cycle_and_clear_other_nodes():
+    svg = _band3_layout_svg("03_des_microsteps_waitfor")
+    labels = {
+        (float(t.get("x")), float(t.get("y"))): t.text
+        for t in svg.findall("{*}text") if float(t.get("x")) > 508 and re.fullmatch("[PS][0-4]", t.text)
+    }
+    nodes = {}
+    for c in svg.findall("{*}circle"):
+        center = float(c.get("cx")), float(c.get("cy"))
+        nodes[labels[center]] = (center, float(c.get("r")) + float(c.get("stroke-width")) / 2)
+    assert len(nodes) == len(labels) == 10
+
+    def endpoint(point):
+        name, = (k for k, (p, r) in nodes.items() if abs(math.dist(p, point) - r) < 0.02)
+        return name
+
+    edges = []
+    for line in svg.findall("{*}polyline"):
+        if not line.get("marker-end"):
+            continue
+        a, b = [tuple(map(float, s.split(","))) for s in line.get("points").split()]
+        start, end = endpoint(a), endpoint(b)
+        edges.append((start, end))
+        wait = start.startswith("P")
+        assert bool(line.get("stroke-dasharray")) == wait
+        if wait:
+            assert math.dist(a, b) > 30  # Show the dash pattern before the arrowhead.
+        assert line.get("stroke") == ("#9A3412" if wait else "#065F46")
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        for name, ((x, y), radius) in nodes.items():
+            if name in (start, end):
+                continue
+            t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)
+            t = min(1, max(0, t))
+            closest = a[0] + t * dx, a[1] + t * dy
+            assert math.dist((x, y), closest) > radius + 1, (start, end, name)
+    expected = [(f"S{i}", f"P{i}") for i in range(5)]
+    expected += [(f"P{i}", f"S{(i + 1) % 5}") for i in range(5)]
+    assert sorted(edges) == sorted(expected)
+
+
+def test_band3_svg_labels_clear_the_adjacent_panels_and_keys():
+    def bounds(svg, y, height):
+        return sorted(
+            (float(r.get("x")), float(r.get("x")) + float(r.get("width")))
+            for r in svg.findall("{*}rect")
+            if float(r.get("y")) == y and float(r.get("height")) == height
+        )
+
+    def text_x(svg, label, anchor="start", size=16, weight="normal"):
+        t, = (t for t in svg.findall("{*}text") if t.text == label)
+        assert not list(t) and t.get("text-anchor") == anchor
+        assert float(t.get("font-size")) == size and t.get("font-weight", "normal") == weight
+        return float(t.get("x"))
+
+    # Conservative horizontal spans for these fixed strings at the declared SVG sizes.
+    c12 = _band3_layout_svg("02_c12_gap_variants")
+    panel, = bounds(c12, 84, 364)
+    title = text_x(c12, "Konfigurationen: Durchmesser d = 2r & Spalt g_i", weight="bold")
+    assert title + 440 < panel[1] < text_x(c12, "x [m]", "end") - 44
+    task = text_x(c12, "Task A (Katalog): d = 1,0 m, Spalt g_i(0) = 1,0 m", weight="bold")
+    assert task + 436 < panel[1]
+    c09 = _band3_layout_svg("03_des_microsteps_waitfor")
+    title = text_x(c09, "C09 ZOH-Stellspannung u(t) (Treppenform)", "middle", size=16.5, weight="bold")
+    assert text_x(c09, "u [V]", "end") + 5 < title - 201
+    c19 = _band3_layout_svg("04_c19r_grid_peaceman")
+    samples = bounds(c19, 623, 18)
+    assert text_x(c19, "Feste Zentren / Dauerquelle") + 224 < samples[1][0]
+    assert text_x(c19, "Peaceman r_e") + 113 < samples[-1][0]
+    cp2 = _band3_layout_svg("05_cp2_stream_vorticity")
+    assert text_x(cp2, "Referenz |u| / Prim\xe4rwirbel") + 213 < bounds(cp2, 623, 18)[1][0]
+    sfno = _band3_layout_svg("08_sfno_architecture")
+    title = text_x(
+        sfno, "3. Spherical FNO (SFNO2d): Literatur-SHT vs. lokaler Prototyp",
+        size=18.5, weight="bold",
+    )
+    assert title + 650 < bounds(sfno, 14, 32)[0][0]
+    tfno = _band3_layout_svg("08_tfno_architecture")
+    left, right = bounds(tfno, 130, 114)[0]
+    title = text_x(tfno, "4 geteilte Faktoren", "middle", size=16.5, weight="bold")
+    assert left + 90 < title < right - 90
+    policy = _band3_layout_svg("01_dp_policy_tree")
+    left, right = bounds(policy, 238, 86)[-1]
+    stop = text_x(policy, "<= 0,30 -> Stopp Q_MM=3,45, C=0", "middle")
+    assert left + 146 < stop < right - 146
+    fno = _band3_layout_svg("08_fno_architecture")
+    left, right = bounds(fno, 488, 86)[0]
+    assert left + 89 < text_x(fno, "Eingabe (B, c_in, L)", "middle", size=16.5, weight="bold") < right - 89
+    uno = _band3_layout_svg("08_uno_architecture")
+    left, right = bounds(uno, 182, 74)[0]
+    note = text_x(uno, "enc1/dec1 setzen use_mlp=False (Identity) -> GELU(y+y)", "middle")
+    assert left + 231 < note < right - 231
+
+    # The opaque backing is wider than the glyphs. It must clear the dashed frame.
+    frame, = (
+        r for r in uno.findall("{*}rect")
+        if r.get("stroke-dasharray") and float(r.get("y")) == 182
+    )
+    label, = (t for t in uno.findall("{*}text") if t.text == "bilinear + cat 3c1")
+    backing = uno[list(uno).index(label) - 1]
+    assert backing.tag.endswith("}rect") and backing.get("fill") == "#FFFFFF"
+    x, y, w, h = (float(backing.get(k)) for k in ("x", "y", "width", "height"))
+    assert right + float(frame.get("stroke-width")) / 2 < x and x + w < 960
+    assert y < float(label.get("y")) < y + h and w > 140
+    connector, = (
+        line for line in uno.findall("{*}polyline")
+        if line.get("points").endswith("833.00,190.00")
+    )
+    _, bend, tip = connector.get("points").split()
+    cx, bottom = map(float, bend.split(","))
+    tx, top = map(float, tip.split(","))
+    assert top < y < y + h < bottom
+    assert x + w / 2 == text_x(uno, label.text, "middle") == cx == tx
+
+
+def test_band3_legend_outputs_match_their_producer_and_both_manifests():
+    paths, crane = _band3_legend_diagrams()
+    trace = ROOT / "docs/quality/grand_revision/traceability"
+    sources = (trace / "manifests/m11_fig_v11.json", trace / "manifest_index.json")
+    manifests = [json.loads(p.read_bytes())["records"] for p in sources]
+    producer = crane.with_name("generate_band3_v11_figures.py")
+    for svg in paths:
+        _check_operator_pdf_legend(svg)
+    for part in ("01_dp_policy_tree", "01_evidence_gates_error_budget", "02_c12_gap_variants",
+                 "03_des_microsteps_waitfor", "04_c19r_grid_peaceman", "05_cp2_stream_vorticity",
+                 "06c_cmb_timewarp_parallel"):
+        paths.append(crane.with_name(f"fig_III_{part}_v11.svg"))
+    for svg in [*paths, crane]:
+        matches = [[r for r in rows if r.get("figure_id") == svg.stem] for rows in manifests]
+        assert len(matches[0]) == 1 and matches[0] == matches[1], svg.stem
+        record, = matches[0]
+        for field, asset in (("data", svg.with_suffix(".pdf")), ("svg", svg), ("config", producer)):
+            assert record.get(field + "_path") == asset.relative_to(ROOT).as_posix(), svg.stem
+            assert record.get(field + "_sha256") == hashlib.sha256(asset.read_bytes()).hexdigest(), svg.stem
