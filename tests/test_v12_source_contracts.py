@@ -1983,3 +1983,199 @@ def test_cheqss2_plot_and_worked_polynomial_select_the_positive_start():
     for t, value in zip((0, horizon / 2, horizon), (1, -1, 1)):
         assert 1 - 16 * t + 32 * t**2 == value
     assert r"In A--C gilt $\sigma=+1$" in caption and r"$\sigma=+1$" in example
+
+
+def test_multistep_error_bound_keeps_the_lipschitz_rate_separate():
+    path, = (CANONICAL / "band1").glob("ch07_*.tex")
+    text = path.read_text(encoding="ascii")
+    # BDF2 has alpha_0=3/2, sum|beta_j|=1. Time-unit changes leave h*K_L invariant.
+    for scale in (Fraction(1, 1000), Fraction(1), Fraction(1000)):
+        step, rate = scale / 16, 3 / scale
+        for lipschitz in (0, rate):
+            growth = 2 * lipschitz / Fraction(3, 2)
+            assert step * growth == (Fraction(1, 4) if lipschitz else 0)
+            assert step * lipschitz / Fraction(3, 2) <= step * growth <= Fraction(1, 2)
+    assert r"K_L=\frac{ML}{\abs{\alpha_0}}\sum_{j=0}^k\abs{\beta_j}" in text
+    assert r"M(E_{k-1}+d_h)+K_L\hstep\sum_{\ell=k}^{m}E_\ell" in text
+    assert r"2M(E_{k-1}+d_h)\exp(2K_L(\tend-\tzero))" in text
+
+
+def test_lax_convergence_quantifies_over_the_whole_banach_space():
+    path, = (CANONICAL / "band1").glob("ch10_*.tex")
+    text = path.read_text(encoding="ascii")
+    # For S(t)=I, C_n doubles only coordinate n. It is eventually exact on
+    # every finitely supported vector, but fails on v_j=2**(-j) at t=1.
+    for n in (4, 8, 16):
+        v_n = Fraction(1, 2**n)
+        assert 2**n * v_n - v_n == 1 - v_n >= Fraction(15, 16)
+    assert "Banach--Steinhaus" in text and "stark stetige Halbgruppe" in text
+    assert r"\norm{C_\nu^n v-S(n\hstep_\nu)v}" in text
+    assert r"jedes $v\in X$" in text and r"\norm{C_\nu^n}<\infty" in text
+
+
+def test_qss_vector_estimate_uses_scaled_matrix_and_defect_together():
+    path, = (CANONICAL / "band2").glob("ch17_*.tex")
+    text = path.read_text(encoding="ascii")
+    # Change units in the second coordinate of the fixed scaled row (-1, 2).
+    for unit in (Fraction(1, 1000), Fraction(1), Fraction(1000)):
+        d1, d2 = Fraction(1, 8), unit / 4
+        row = (-1, 2 * d1 / d2)
+        assert abs(row[0]) + abs(row[1] * d2 / d1) == 3
+        assert abs((row[0] * -d1 + row[1] * d2) / d1) == 3
+    assert r"D^{-1}\mat{A}D" in text
+    assert r"\norm{D^{-1}\statevec{\delta}}_\infty\le1" in text
+    assert r"\norm{D^{-1}\statevec{e}}_\infty" in text
+
+
+def test_decay_full_event_times_are_bounded_on_every_finite_prefix():
+    from labs._mini_experiments.me08_quantization_accuracy.run import iter_qss_decay_segments
+
+    path, = (CANONICAL / "band2").glob("ch17_*.tex")
+    text = path.read_text(encoding="ascii")
+    horizon, rate, quantum = 0.75, 1.5, 1 / 128
+    for p in (1, 2, 3):
+        q = math.factorial(p) * quantum
+        lower = (q / (1 + quantum)) ** (1 / p) / rate
+        upper = (2 * math.exp(rate * horizon) * q) ** (1 / p) / rate
+        segments = list(iter_qss_decay_segments(p, quantum, horizon, rate=rate))
+        assert 1 < len(segments) <= 1 + horizon / lower
+        for segment in segments:
+            full = (quantum / abs(segment.x_coeffs[-1])) ** (1 / p)
+            assert lower <= full <= upper
+            assert math.isclose(segment.duration, min(full, horizon - segment.t_start))
+    assert r"\frac{p!\,\dq}{1+\dq}" in text and r"2\,\mathrm e^{aT}p!\,\dq" in text
+    assert text.index(r"0<\frac{1}{a}") < text.index(r"\frac{\Delta t_k}{\tau_k}")
+
+
+def test_group_qss_first_hit_requires_a_complete_taylor_restart():
+    path, = (CANONICAL / "band2").glob("ch17_*.tex")
+    text = path.read_text(encoding="ascii")
+    for p in (3, 4):
+        peak = max(map(abs, (0, -(2**p), 1)))
+        hit = Fraction(1, 2)
+        assert peak * hit**p == 1
+        assert peak * hit**p + hit > 1  # With a positive linear defect the hit is earlier.
+    assert r"x_i(t_k+s)-q_i(t_k+s)=x_{i,p}s^p" in text
+    assert r"s_*=(\dq/\norm{\statevec{x}_p}_\infty)^{1/p}" in text
+    assert r"\min(s_*,T-t_k)" in text and r"\statevec{x}_p=\zero" in text
+
+
+def test_matched_pair_defect_decreases_even_at_an_interior_state_minimum():
+    from argesim_benchmarks.solvers.advanced_qss import _coupled_backward_coefficients
+
+    path, = (CANONICAL / "band2").glob("ch18_*.tex")
+    text = path.read_text(encoding="ascii")
+    matrix = ((-2.0, 1.0), (1.0, -2.0))
+    inputs = ((-1.0, 3.0), (-1.0, 3.0))
+    pair = _coupled_backward_coefficients((1.0, 1.0), matrix, inputs, 2, 1.0)
+    for constant, slope in pair:
+        assert abs(constant) < 1e-14 and abs(slope - 1) < 1e-14
+    nodes = [Fraction(j, 8) for j in range(9)]
+    states = [s + (1 - s) ** 2 for s in nodes]
+    defects = [x - s for x, s in zip(states, nodes)]
+    assert defects == sorted(defects, reverse=True)
+    assert states[0] == states[-1] == 1 and min(states) == states[4] == Fraction(3, 4)
+    assert r"x_\alpha(0)-q_\alpha(0)\bigr)(1-s/H)^p" in text
+    assert r"u_\alpha(s)=3s-1" in text and r"x_\alpha(s)=s+(1-s)^2" in text
+
+
+def test_each_solution_target_follows_its_own_heading_in_source_and_inventory():
+    targets = {}
+    for path in (CANONICAL / "appendices").glob("appE_*loesungen.tex"):
+        lines = path.read_text(encoding="ascii").splitlines()
+        for i, line in enumerate(lines):
+            match = re.search(r"\\label\{sol:([^}]+)\}", line)
+            if not match:
+                continue
+            key = match.group(1)
+            assert key not in targets and i > 0
+            assert lines[i - 1].startswith(r"\subsection*") and "{ex:" + key + "}" in lines[i - 1]
+            assert line.startswith(r"\label{sol:")
+            targets[key] = (path.relative_to(ROOT).as_posix(), i)
+    assert len(targets) >= 142
+    indexed = {}
+    with (QUALITY / "v12/section-inventory.csv").open(encoding="ascii") as stream:
+        for row in csv.DictReader(stream):
+            for key in re.findall(r"sol:([A-Za-z0-9_]+)", row["anchors"]):
+                assert key not in indexed and "{ex:" + key + "}" in row["heading"]
+                indexed[key] = (row["path"], int(row["candidate_line"]))
+    assert indexed == targets
+
+
+def test_unnumbered_solution_and_example_titles_get_their_own_destination():
+    text = (CANONICAL / "preamble.tex").read_text(encoding="ascii")
+    for level in ("subsection", "subsubsection"):
+        numbered = "\\titleformat{\\" + level + "}"
+        unnumbered = "\\titleformat{name=\\" + level + ",numberless}"
+        assert text.count(numbered) == text.count(unnumbered) == 1
+        style = text.split(numbered, 1)[1].strip().splitlines()[0]
+        variant = text.split(unnumbered, 1)[1].strip().splitlines()
+        assert variant[0] == style
+        assert variant[1].strip() == r"{}{0pt}{\phantomsection}"
+
+
+def test_group_first_hit_panel_uses_the_shared_band_and_restarted_defect():
+    folder = ROOT / "book/figures/band2"
+    name = "fig_II_08_liqss_mliqss_equilibria_v11"
+    producer = folder / "generate_band2_v11_figures.py"
+    tree = ast.parse(producer.read_bytes())
+    builder, = (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build_v11_08")
+    label = r"$s_* = (\Delta Q/\|\mathbf{x}_p\|_\infty)^{1/p}$"
+    assert any(
+        isinstance(node, ast.Constant) and node.value == "Gruppen-QSS\n" + label
+        for node in ast.walk(builder)
+    )
+    svg = folder / f"{name}.svg"
+    assert f"<!-- {label} -->" in svg.read_text(encoding="utf-8")
+    manifest = ROOT / "docs/quality/grand_revision/traceability/manifests/m11_fig_v11.json"
+    row, = (r for r in json.loads(manifest.read_bytes())["records"] if r.get("figure_id") == name)
+    for path, key in ((svg, "svg_sha256"), (svg.with_suffix(".pdf"), "data_sha256")):
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == row[key]
+    path, = (CANONICAL / "band2").glob("ch18_*.tex")
+    caption, = (line for line in path.read_text(encoding="ascii").splitlines() if name + ".pdf" in line)
+    for phrase in (
+        r"\statevec{u}_0=\zero", "relatives Quantum mit Untergrenze",
+        r"vollst\"andigem Neustart", r"x_i-q_i=x_{i,p}s^p", r"gemeinsamem $\dq>0$",
+        r"\statevec{x}_p\ne\zero", r"\min(s_*,T-t_k)", r"\statevec{x}_p=\zero",
+    ):
+        assert phrase in caption
+    # Residual linear terms and individual component bands change the hit.
+    for s in (Fraction(1, 4), Fraction(1, 2)):
+        assert (s + 8 * s**3 < 1) == (s < Fraction(1, 2))
+    hits = [max(Fraction(1, 20), abs(x) / Fraction(10)) / a for x, a in [(2, 2), (0, 1)]]
+    assert hits == [Fraction(1, 10), Fraction(1, 20)]
+
+
+def test_qss_summary_distinguishes_intrinsic_segments_from_a_ramp_without_hits():
+    from argesim_benchmarks.solvers.qss import InitialValueProblem, qss2
+
+    for horizon in (0.5, 2.0):
+        ramp = InitialValueProblem(lambda t, y: (1.0,), 0.0, (0.0,), horizon, autonomous=True)
+        for exponent in (4, 8, 16, 24, 32):
+            result = qss2(ramp, 2.0**-exponent, max_events=8)
+            assert result.stats.accepted_steps == 0
+            assert result.times == (0.0, horizon) and result.states[-1] == (horizon,)
+    path, = (CANONICAL / "band2").glob("ch17_*.tex")
+    text = path.read_text(encoding="ascii")
+    box = text.split("[Merksatz zu QSS1--QSS4]", 1)[1].split(r"\end{merksatz}", 1)[0]
+    assert "alle niedrigeren Potenzen" in box and r"x_i-q_i=c_p s^p" in box
+    assert r"0<c\le |c_p|\le C" in box and r"unabh\"angig vom Quantum" in box
+    assert "$c_p=0$" in box and "keinen eigenen Treffer" in box
+    assert "fremdes Ereignis" in box and "Zeitende" in box
+
+
+def test_qss1_local_step_ratio_does_not_determine_finite_event_counts():
+    from labs._mini_experiments.me08_quantization_accuracy.run import iter_qss_decay_segments
+
+    for horizon, counts in ((0.1, (0, 761)), (1.0, (5, 5057))):
+        for m, n in zip((8, 8000), counts, strict=True):
+            actual = sum(s.is_event for s in iter_qss_decay_segments(1, 1 / m, horizon, rate=1.0))
+            assert actual == n
+            # At the kth restart q = 1-k/m, hence the next duration is 1/(m-k).
+            t = math.fsum(1 / (m - k) for k in range(n))
+            assert t < horizon < t + 1 / (m - n)
+    path, = (CANONICAL / "band2").glob("ch17_*.tex")
+    text = path.read_text(encoding="ascii")
+    assert r"1000$-mal so viele Meldungen" not in text
+    assert r"fester Steigung $v_i\ne0$" in text and r"s_*=\dq_i/|v_i|" in text
+    assert "nicht zwingend um genau diesen Faktor" in text

@@ -1182,7 +1182,7 @@ def build_v11_08() -> tuple[V11FigureMeta, dict[str, Any]]:
 
     ax_d = _add_rect_ax(fig, 494, 26, 442, 252, w_u, h_u, schematic=True)
     _draw_box(ax_d, 24, 138, 178, 86, fc=LIGHT_AMBER, ec=AMBER, lw=2.2, pad=2)
-    ax_d.text(113, 181, "Gruppen-QSS\n$s = (\\Delta Q/\\|a_p\\|_\\infty)^{1/p}$", fontsize=16.0, color=NAVY, ha="center", va="center")
+    ax_d.text(113, 181, "Gruppen-QSS\n$s_* = (\\Delta Q/\\|\\mathbf{x}_p\\|_\\infty)^{1/p}$", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_box(ax_d, 236, 138, 186, 86, fc=LIGHT_PURPLE, ec=PURPLE, lw=2.2, pad=2)
     ax_d.text(329, 181, "LIQSS-BDF\nWellenform-Koppl.", fontsize=16.0, color=NAVY, ha="center", va="center")
     _draw_arrow(ax_d, (206, 181), (232, 181), color=INK, lw=2.0, style="<->")
