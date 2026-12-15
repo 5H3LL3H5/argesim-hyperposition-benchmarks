@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -20,8 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tests.test_resource_controller import _make_sample  # noqa: E402
 from tools.review_workflows import (  # noqa: E402
     common,
+    resource_controller,
     run_didactic_gates,
     w01_full_chapter_audit,
     w02_leitbeispiel_continuity,
@@ -35,6 +38,18 @@ from tools.review_workflows import (  # noqa: E402
     w09_main_delta_review,
     w10_final_release_acceptance,
 )
+
+
+@contextlib.contextmanager
+def _w04_fixture_admission(mem_available_gib: float = 4.0) -> Iterator[None]:
+    # Keep parser fixtures independent of the host and its persisted admission state.
+    controller = resource_controller.AdmissionController(
+        sampler=lambda: _make_sample(
+            mem_available_gib=mem_available_gib, mem_free_gib=mem_available_gib / 2
+        )
+    )
+    with mock.patch.object(common, "get_admission_controller", return_value=controller):
+        yield
 
 
 def _sample_finding(
@@ -548,6 +563,19 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(bad_report["status"], "fail")
             self.assertEqual(bad_report["boost_escalation_ledger"], [])
 
+    @_w04_fixture_admission(mem_available_gib=0.4)
+    def test_w04_denied_admission_defers_before_discovery(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            with mock.patch.object(common, "discover_canonical_chapters") as discover:
+                report = w04_algorithm_reconstruction.run_w04(root=root, bundle_out_dir=out)
+            discover.assert_not_called()
+            self.assertEqual(report["status"], "resource_deferred")
+            self.assertFalse(report["admission"]["admitted"])
+            self.assertEqual(report["generated_bundles"], [])
+            self.assertFalse(out.exists())
+
     def test_w04_includes_referenced_local_math_without_copying_listings(self) -> None:
         w04 = w04_algorithm_reconstruction
         with tempfile.TemporaryDirectory(prefix="argesim-w04-equations-") as tmp:
@@ -698,6 +726,7 @@ from argesim_benchmarks.solvers import brentq
                 (bundle / "prerequisites.md").write_text(token, encoding="ascii")
                 self.assertTrue(w04.verify_blind_bundle_isolation(bundle))
 
+    @_w04_fixture_admission()
     def test_w04_discovery_and_extraction_use_the_same_active_blocks(self) -> None:
         w04 = w04_algorithm_reconstruction
         with tempfile.TemporaryDirectory() as tmp:
@@ -738,6 +767,7 @@ from argesim_benchmarks.solvers import brentq
                 (folder / "test.md").write_text(token, encoding="ascii")
                 self.assertTrue(w04.verify_blind_bundle_isolation(folder))
 
+    @_w04_fixture_admission()
     def test_w04_masks_digit_and_underscore_delimited_examples(self) -> None:
         w04 = w04_algorithm_reconstruction
         fake = r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}"
@@ -777,6 +807,7 @@ from argesim_benchmarks.solvers import brentq
             with self.subTest(token=token), self.assertRaises(ValueError):
                 w04._block_text(token)
 
+    @_w04_fixture_admission()
     def test_w04_recognizes_controls_adjacent_to_escaped_path_separators(self) -> None:
         w04 = w04_algorithm_reconstruction
         for token in (
@@ -803,6 +834,7 @@ from argesim_benchmarks.solvers import brentq
                 (out / "prerequisites.md").write_text(token, encoding="ascii")
                 self.assertTrue(w04.verify_blind_bundle_isolation(out))
 
+    @_w04_fixture_admission()
     def test_w04_checks_spaced_break_options_in_all_emitted_blocks(self) -> None:
         w04 = w04_algorithm_reconstruction
         for insert in (r"\linebreak[0]", r"\linebreak [2]", "\\linebreak\n[4]"):
@@ -852,6 +884,7 @@ from argesim_benchmarks.solvers import brentq
                     path.write_text(safe, encoding="ascii")
                     self.assertFalse(w04.verify_blind_bundle_isolation(root))
 
+    @_w04_fixture_admission()
     def test_w04_treats_grouped_line_break_strength_as_layout(self) -> None:
         w04 = w04_algorithm_reconstruction
         for insert in (r"\linebreak [{0}]", r"\nolinebreak[{2}]", "\\linebreak\n[{ 4 }]"):
