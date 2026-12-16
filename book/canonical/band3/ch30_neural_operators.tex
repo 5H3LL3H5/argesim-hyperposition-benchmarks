@@ -1089,31 +1089,63 @@ erfolgreicher Kandidat gemeldet.
     exakte Eingabekopien vor der Aufteilung ab, auch innerhalb einer
     Trajektorie. Gruppiere verschiedene Zeitschritte mit derselben ID.
     Teile ganze Gruppen in Training, Auswahlvalidierung, Kalibrierung
-    und Test. Brich bei leerem Pflichtsplit ab.
+    und Test. Alle vier Splits sind auch ohne UQNO Pflicht.
+    Speichere je Zeile ID, Rolle und SHA-256 der Eingabebytes
+    in C-Reihenfolge bei festem Format und Datentyp.
+    F\"ur die Diffusion permutiere die verschiedenen IDs in Reihenfolge ihres
+    ersten Auftretens mit NumPy (\texttt{default\_rng}, Seed 2027).
+    Berechne bei $N$ verschiedenen IDs in Binary64 die Produkte
+    \texttt{0.55 * N} und \texttt{0.28 * N}. Runde erst die gespeicherten
+    Produkte zur n\"achsten ganzen Zahl, bei Gleichstand zur geraden.
+    Nimm so viele IDs zuerst zum Lernen, danach f\"ur Auswahl und Kalibrierung
+    und den Rest zum Testen. Bei $N=110$ ist das erste Produkt knapp
+    gr\"o{\ss}er als $60{,}5$. Damit lautet die Aufteilung nach dem folgenden
+    zweiten Mischen $61/15/16/18$. Fordere $N\ge3$, mindestens eine Test-ID
+    und mindestens zwei IDs in der mittleren Gruppe. Mische diese mit Seed 2028 neu.
+    Die erste H\"alfte (abgerundet) dient der Auswahl, der Rest der Kalibrierung.
+    Alle Zeilen einer ID bleiben zusammen. Brich bei leerem Pflichtsplit ab.
   \item Halte die Splits disjunkt. Passe Modellparameter nur mit
     Trainingsdaten an; w\"ahle Checkpoints ausschlie{\ss}lich mit
     Validierungsdaten. Test, OOD und Kalibrierung liefern keine
     Auswahlentscheidung.
   \item Beende den Epochenlauf am Budget. Sichere den Checkpoint mit
-    kleinstem endlichen Validierungs-MSE. Falls kein g\"ultiger
+    kleinstem endlichen Validierungs-MSE (bei Gleichstand den ersten).
+    Falls kein g\"ultiger
     Checkpoint existiert, brich mit Fehler ab.
-  \item Kalibriere das UQNO-Band am eingefrorenen Modell auf dem
-    Kalibriersplit. \"Ubergib die IDs dieser Zeilen und ordne ein
-    Maximum der lokal normierten Fehler pro Trajektorie.
-    Brich ab, falls der erforderliche Rang die Zahl der Gruppen
-    \"ubersteigt. Berichte im Diffusionsversuch simultane Felddeckung
-    am festen Horizont (\abschnref{subsubsec:III_9_conformal_trajectories}).
+  \item Kalibriere das UQNO-Band am eingefrorenen Modell (Diffusion
+    beim ersten Seed). Setze $\sigma_*=\max(\hat\sigma,10^{-6})$
+    je Koordinate. Bilde je Kalibrier-ID das Maximum von
+    $|y-\hat\mu|/\sigma_*$ \"uber alle zugeh\"origen Zeilen, Orte und
+    Kan\"ale. Sortiere die $n$ Maxima aufsteigend. F\"ur
+    $\alpha=0{,}10$ nimm als $q$ den Wert am Rang
+    $k=\lceil(n+1)(1-\alpha)\rceil$ ab eins (exakt dezimal).
+    Bei $k>n$ oder nichtendlichen Daten brich ab.
+    Berichte den Anteil der Testfelder am festen Horizont, bei
+    denen \emph{alle} Werte im Intervall $\hat\mu\pm q\sigma_*$
+    liegen (\abschnref{subsubsec:III_9_conformal_trajectories}).
   \item Werte den eingefrorenen Checkpoint auf den gehaltenen F\"allen
     aus. Berichte In-Domain-, Aufl\"osungs- und OOD-Fehler getrennt.
-    Z\"ahle reelle Parameter (komplexe Gewichte doppelt). Kennzeichne
-    die Vorw\"arts-FLOP-N\"aherung ohne explizite FFT-, Graph- und
-    Attention-Kosten als Heuristik.
+    Mittle je Split den relativen Fehler
+    $\|\hat y-y\|_2/\max(\|y\|_2,10^{-12})$ pro Feld
+    (alle Kan\"ale und Orte gemeinsam).
+    Z\"ahle $P$ reelle Parameter (komplexe Gewichte doppelt).
+    Bei $M$ r\"aumlichen Eingabepunkten sch\"atze die
+    Vorw\"arts-FLOPs je Feld mit $2P\max(1,\lfloor M/2\rfloor)$.
+    Diese Heuristik erfasst FFT-, Graph- und Attention-Kosten
+    nicht explizit.
   \item Vergleiche bei gleicher Zielgenauigkeit die Gesamtkosten.
     Setze $C=t_{\mathrm{Daten}}+t_{\mathrm{Train}}$ und
     $s=t_{\mathrm{klass}}-t_{\mathrm{infer}}$ pro Profil.
-    F\"ur $C>0$ und $s\le 0$ gibt es keine endliche Amortisation.
-    F\"ur $s>0$ liegt der Kostengleichstand rechnerisch bei $C/s$;
-    ab $\lceil C/s\rceil$ Abfragen ist der Operator h\"ochstens
+    Vergleiche f\"ur ganze $m\ge0$ Abfragen die Differenz $C-ms$ mit null.
+    Nichtpositive Werte bedeuten h\"ochstens gleiche Kosten, nur negative eine Ersparnis.
+    Rechne f\"ur die Aufrundung mit den angegebenen Dezimalzeiten als Br\"uchen.
+    F\"ur $C>0$ und $s\le0$ gibt es keine endliche Amortisation.
+    Bei $C=0$ und $s=0$ herrscht immer Gleichstand, bei $C=0$ und $s<0$
+    nur f\"ur $m=0$. Dann kostet jede positive Anzahl von Abfragen mit dem
+    Operator mehr. Die Kennzahl \texttt{breakeven\_queries} liefert bei
+    $s\le0$ in beiden F\"allen pauschal $+\infty$.
+    F\"ur $s>0$ liegt der Kostengleichstand rechnerisch bei $C/s$.
+    Ab $\lceil C/s\rceil$ Abfragen ist der Operator h\"ochstens
     ebenso teuer. Bei $C=120\,\mathrm{s}$ und Zeiten $0{,}5$ bzw.\
     $0{,}1\,\mathrm{s}$ pro Profil ergibt das 300 Abfragen. Dies ist
     eine Handrechnung, keine Laufzeitmessung.

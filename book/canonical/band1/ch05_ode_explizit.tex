@@ -449,7 +449,7 @@ Die untere Dezimalgrenze ist ab-, die obere aufgerundet. Damit schlie{\ss}t das 
 \textbf{Eingabe:} $\statevec{f}(t,\statevec{y})$, $[\tzero, \tend]$, $\statevec{y}_0$, nominale Schrittweite $\hstep_{\mathrm{nom}} > 0$, Butcher-Tableau $(\mat{A}, \statevec{b}, \statevec{c})$ der Stufenzahl $s$, Maximalzahl Schritte $N_{\max}$.\\
 \textbf{Ausgabe:} Zeitgitter $(t_n)$, Zustandsfolge $(\statevec{y}_n)$, Z\"ahler $(\mathrm{accepted\_steps}, \mathrm{rhs\_evals})$.
 \begin{enumerate}
-  \item Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $n \leftarrow 0$, $\mathrm{evals} \leftarrow 0$.
+  \item Pr\"ufe alle numerischen Eingaben auf Endlichkeit und fordere $\tzero\le\tend$, $\hstep_{\mathrm{nom}}>0$ sowie ganze $N_{\max},s\ge1$. Pr\"ufe die Dimensionen $s\times s,s,s$ von $\mat{A},\statevec{b},\statevec{c}$, $a_{ij}=0$ f\"ur $j\ge i$ und $c_i=\sum_{j<i} a_{ij}$ (numerisch bis zu einer vorgegebenen absoluten Zeilensummentoleranz $\ge0$). Bei Verletzung brich mit Fehler ab. Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $n \leftarrow 0$, $\mathrm{evals} \leftarrow 0$. Speichere $(\tzero,\statevec{y}_0)$ auch bei $\tzero=\tend$.
   \item Solange $t < \tend$:
   \begin{enumerate}
     \item Falls $n \ge N_{\max}$: Fehler (\texttt{max\_steps} \"uberschritten).

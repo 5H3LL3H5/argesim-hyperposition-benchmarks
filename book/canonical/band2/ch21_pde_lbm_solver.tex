@@ -349,21 +349,24 @@ Beim Ersetzen aller neun Populationen durch $f_i^{\rm eq}(\rho_{\rm loc},U,0)$ b
 
 \begin{algorithmus}[D2Q9-BGK: Zeitschritt mit Push-Streaming und Randbehandlung]
 \label{alg:II_11_d2q9_step}
-\textbf{Eingabe:} $N^2$ Fluidknoten mit neun Populationen,
-positive Knotendichten, Kollisionsrate $\omega$ und Deckelgeschwindigkeit
+\textbf{Eingabe:} $N^2$ Fluidknoten mit ganzzahligem $N\ge2$,
+$x,y\in\{0,\dots,N-1\}$ (nach rechts und oben wachsend), neun Populationen je Knoten,
+positive Knotendichten, Kollisionsrate $0<\omega<2$ f\"ur positive Viskosit\"at und Deckelgeschwindigkeit
 $u_{\mathrm{lid}}$.\par
 \textbf{Ausgabe:} Populationen nach einem Takt. Der Eingabepuffer
 bleibt bis zum Puffertausch lesbar.
 \begin{enumerate}
 \item F\"ur jeden Knoten berechne $\rho$ und $\rho\vec u$
-  aus den neun alten Populationen. Bei nichtpositiver Dichte
+  aus den neun alten Populationen nach \glref{eq:II_11_momente}. Bei nichtpositiver Dichte
   ist der Divisionsschritt undefiniert.
 \item Bestimme je Richtung $i$ das Gleichgewicht $f_i^{\mathrm{eq}}$
-  und setze $f_i^*\gets f_i+\omega(f_i^{\mathrm{eq}}-f_i)$.
-\item Liegt das Ziel im Inneren, schreibe $f_i^*$ an den
+  nach \glref{eq:II_11_feq} und setze $f_i^*\gets f_i+\omega(f_i^{\mathrm{eq}}-f_i)$.
+\item Liegt das Ziel $(x+c_{ix},y+c_{iy})$ im Gitter, schreibe $f_i^*$ an den
   Zielknoten in Richtung $i$. Sonst schreibe an den Ursprung
-  in Gegenrichtung $\bar\imath$. Ziehe f\"ur den bewegten Deckel
-  $6w_i\rho c_{ix}u_{\mathrm{lid}}$ ab.
+  in Gegenrichtung $\bar\imath$. Ziehe genau dann
+  $6w_i\rho c_{ix}u_{\mathrm{lid}}$ ab, wenn $y+c_{iy}=N$ gilt.
+  Dieser Deckeltest hat auch beim diagonalen Austritt \"uber eine obere Ecke Vorrang.
+  So heben sich am selben Ursprung die beiden diagonalen Massenkorrekturen auf.
 \item Tausche nach allen Zuweisungen die Puffer.
   Jede Ankunftskomponente wird bei diesen Randregeln einmal belegt.
   Der Takt braucht $O(N^2)$ Arbeit und $O(N^2)$ Speicher.

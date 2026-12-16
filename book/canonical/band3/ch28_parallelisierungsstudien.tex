@@ -26,7 +26,7 @@ F\"ur einen sequentiellen Referenzlauf der Dauer $\Tser$ und einen parallelen La
   \Speedup(p) &= \frac{T_1}{T_p}, \qquad
   \Efficiency(p) = \frac{\Speedup(p)}{p}, \qquad
   \overhead(p) = p\, T_p - T_1, \nonumber \\
-  \karpflatt(p) &= \frac{1/\Speedup(p) - 1/p}{1 - 1/p} = \frac{p\, T_p - T_1}{(p - 1) T_1}.
+  \karpflatt(p) &= \frac{1/\Speedup(p) - 1/p}{1 - 1/p} = \frac{p\, T_p - T_1}{(p - 1) T_1},\quad p\ge2.
   \label{eq:III_6_scaling_metrics}
 \end{align}
 Bei ideal teilbarer Arbeit mit festem seriellem Anteil $f$ gilt $T_p/T_1=f+(1-f)/p$. Umstellen liefert die Karp-Flatt-Zahl. Dieselbe Zeitkurve entsteht aber auch bei vollst\"andig paralleler Arbeit und Zusatzaufwand $\alpha(1-1/p)T_1$. Dann ist $f_{\rm eff}=\alpha$. Die Laufzeiten allein trennen die beiden Ursachen nicht. Bei konstanter Arbeit je Worker betrachtet man
@@ -85,16 +85,11 @@ je Arbeiterzahl, oder ein Abbruchgrund bei fehlender Vergleichbarkeit.
 {\raggedright
 \begin{enumerate}
   \item \textbf{Umgebung fixieren}: F\"ur Einzelthread-Arbeiter setzen wir jeweils \mbox{\texttt{OMP\_NUM\_THREADS=1}}, \mbox{\texttt{MKL\_NUM\_THREADS=1}} und \mbox{\texttt{OPENBLAS\_NUM\_THREADS=1}}, damit Arbeiterprozesse nicht um versteckte Unter-Threads k\"ampfen.
-  \item \textbf{Sequentielle Basis $T_1$ messen}: Miss denselben Codepfad exakt mit $p = 1$ (Median und
-    Interquartilsabstand aus einer ungeraden Zahl von mindestens
-    neun Messl\"aufen nach dem angegebenen Warm-up f\"ur
-    \texttt{measure\_task}).
-  \item \textbf{Physische Kerne vs.~SMT trennen}: F\"uhre $p = 1, 2, \dots, p_{\text{phys}}$ und erst danach $p_{\text{SMT}}$ aus; werte $\Speedup(p)$, $\Efficiency(p)$ und $\karpflatt(p)$ nach \glref{eq:III_6_scaling_metrics} aus.
-  \item \textbf{Bottleneck klassifizieren}: Konstantes $\karpflatt$ ist mit einer reinen Amdahl-Limitierung vereinbar; wachsendes $\karpflatt(p) \in (0, 1)$ deutet auf steigenden Kommunikations- oder Bandbreiten-Overhead hin; $\karpflatt(p) \gg 1$ signalisiert erhebliche Zusatzkosten (z.\,B.\ Lock-/GIL-Konflikt, durch Profiling bzw.\ Kontrolll\"aufe zu pr\"ufen).
+  \item \textbf{Sequentielle Basis messen.} Beginne mit $p=1$. Rufe \texttt{measure\_task} je Benchmark, Aufgabe und Profil mit dem angegebenen Warm-up und einer ungeraden Zahl $n\ge9$ zeitgemessener Wiederholungen auf. Protokolliere Rohzeiten, Median $T_p$ und $Q_{0{,}75}-Q_{0{,}25}$. Interpoliere f\"ur $Q_a$ linear bei Index $(n-1)a$ der ab null aufsteigend sortierten Liste.
+  \item \textbf{Physische Kerne und SMT trennen.} Erh\"ohe $p$ bis $p_{\text{phys}}$, erst danach bis $p_{\text{SMT}}$. Fordere positive Zeiten. F\"ur $p=1$ sind $\Speedup=\Efficiency=1$. Werte $\karpflatt(p)$ nach \glref{eq:III_6_scaling_metrics} nur f\"ur $p\ge2$ aus.
+  \item \textbf{Engpass qualitativ einordnen.} Negative Werte zeigen \"uberlineare Beschleunigung an. Pr\"ufe dann insbesondere Cacheeffekte und Arbeitsgleichheit. Konstantes $\karpflatt$ ist mit einer reinen Amdahl-Limitierung vereinbar; wachsendes $\karpflatt(p) \in (0, 1)$ deutet auf steigenden Kommunikations- oder Bandbreiten-Overhead hin; $\karpflatt(p) \gg 1$ signalisiert erhebliche Zusatzkosten (z.\,B.\ Lock-/GIL-Konflikt, durch Profiling bzw.\ Kontrolll\"aufe zu pr\"ufen).
   \item \textbf{Korrektheit pr\"ufen}: Vergleiche die definierten Zielausgaben und
-    den Arbeitsumfang gegen $p=1$. Verwende bei deterministischen
-    PDES/QSS-Spuren auch eine Pr\"ufsumme. Bei nicht bestandener
-    Vergleichsbedingung keine Beschleunigung ausweisen.
+    den Arbeitsumfang gegen $p=1$ nach der vorab festgelegten Toleranzregel. Pr\"ufe deterministische PDES/QSS-Spuren exakt. Intern vergleicht jeder Messlauf sein Ergebnis per SHA-256 mit der eigenen Referenz (kompaktes JSON mit sortierten Schl\"usseln in UTF-8). Bei gescheitertem Vergleich keine Beschleunigung ausweisen.
 \end{enumerate}
 }
 \end{algorithmus}

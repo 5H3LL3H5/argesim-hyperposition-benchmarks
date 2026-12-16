@@ -287,15 +287,15 @@ Um diese $6$ Zust\"ande im geschlossenen Regelkreis schnell und ohne numerische 
 \label{alg:III_10_rom_kf}
 \textbf{Teil~A (POD-Galerkin-ROM):}
 \begin{enumerate}
-  \item Erzeuge Trainings-Snapshots $\mat{X}$ des FOM unter repr\"asentativen Anregungen und ziehe ggf.\ das Trainingsmittel $\podmean$ ab.
-  \item Berechne die SVD $\mat{X}_c = \mat{U}\mat{\Sigma}\mat{V}\transpose$ und w\"ahle den kleinsten Rang $r$ mit $\eta_r \ge 1 - \varepsilon_{\mathrm{POD}}$ (\glref{eq:III_10_energy}).
-  \item Bilde $\mat{A}_r = \podbasis_r\transpose\mat{A}\podbasis_r$, $\mat{B}_r = \podbasis_r\transpose\mat{B}$, $\statevec{c}_r = \podbasis_r\transpose(\mat{A}\podmean + \statevec{c})$ und \"uberwache w\"ahrend der Integration das FOM-Residuum~\eqref{eq:III_10_fom_res}.
+  \item Ordne die FOM-Trainingszust\"ande als Spalten von $\mat{X}$ an. Ziehe je Spalte das Trainingsmittel $\podmean$ ab oder setze ohne Zentrierung $\podmean=\zero$.
+  \item Berechne $\mat{X}_c=\mat{U}\mat{\Sigma}\mat{V}\transpose$ mit absteigenden Singul\"arwerten. Nimm die ersten $r$ linken Singul\"arvektoren als $\podbasis_r$. Ohne Rangvorgabe w\"ahle das kleinste $r$ mit $\eta_r\ge 1-\varepsilon_{\mathrm{POD}}\in(0,1]$ nach \glref{eq:III_10_energy} (Vergleichstoleranz $10^{-15}$). Bei Gesamtenergie null setze stattdessen $r=1$, $\eta_1=1$ per Konvention. Die Mode ist dann nicht durch die Daten bestimmt.
+  \item Starte mit $\podcoord(0)=\podbasis_r\transpose(\statevec{x}_0-\podmean)$ und integriere \eqref{eq:III_10_galerkin_rom} auf vorgegebenen steigenden Zeiten ab null per klassischem RK4 mit konstantem $\ctrlu_k$ je Schritt. Protokolliere an jedem Knoten die Zweinorm von \eqref{eq:III_10_fom_res} mit dem dortigen Eingang (am Ende ersatzweise dem letzten Schrittwert). Als zus\"atzliche Abnahmeregel verwerfe den ROM-Lauf bei nichtendlichen Werten oder \"Uberschreitung der vorab festgelegten Residuumsgrenze und rechne mit dem FOM nach.
 \end{enumerate}
 \textbf{Teil~B (Joseph-Kalman-Filter):}
 \par\noindent\begin{minipage}{\linewidth}
 \begin{enumerate}
-  \item Verwende ein diskretes Modell $\mat{A},\mat{B},\mat{C}$, die Kovarianzen und die Initialisierung aus \satzref{satz:III_10_kalman}. Pr\"ufe Beobachtbarkeit per PBH-Test~\eqref{eq:III_10_pbh}. Ein nicht beobachtbarer stabiler Modus macht die endliche Filterrekursion nicht undefiniert.
-  \item Berechne je Takt mit $\ctrlu_{k-1}$ die Pr\"adiktion~\eqref{eq:III_10_kf_predict}. L\"ose $\mat{S}_k\kalmanK_k\transpose=\mat{C}\covP_{k|k-1}$, korrigiere den Zustand mit $\statevec{y}_k$ nach \eqref{eq:III_10_kf_update} und bilde die Joseph-Kovarianz~\eqref{eq:III_10_joseph}. Symmetrisiere mit $(\covP+\covP\transpose)/2$ und pr\"ufe auf positive Semidefinitheit. Gib Zustand und Kovarianz nach der Korrektur aus.
+  \item Verwende jetzt das bereits diskretisierte Modell und die Filterdaten aus \satzref{satz:III_10_kalman}. Pr\"ufe \eqref{eq:III_10_pbh} auch f\"ur komplexe Eigenwerte. Nur wenn jeder kleinste Singul\"arwert die vorgegebene positive Toleranz \"ubersteigt, best\"atige numerisch die Beobachtbarkeit. Andernfalls melde den Befund. Ein stabiler unbeobachtbarer Modus verhindert die endliche Rekursion nicht.
+  \item Pr\"adiziere mit $\ctrlu_{k-1}$ nach \eqref{eq:III_10_kf_predict}. L\"ose $\mat{S}_k\kalmanK_k\transpose=\mat{C}\covP_{k|k-1}$, korrigiere mit $\statevec{y}_k$ nach \eqref{eq:III_10_kf_update} und bilde die Joseph-Kovarianz~\eqref{eq:III_10_joseph}. Symmetrisiere $\covP\gets(\covP+\covP\transpose)/2$. Bei nichtendlichen Werten, $\mat{S}_k\not\succ\zero$ oder $\lambda_{\min}(\covP)<-\varepsilon_P$ f\"ur vorgegebenes $\varepsilon_P\ge0$ brich mit Diagnose ab. Sonst gib Zustand und Kovarianz aus.
 \end{enumerate}
 \end{minipage}\par
 \end{algorithmus}

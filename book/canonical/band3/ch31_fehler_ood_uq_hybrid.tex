@@ -264,7 +264,7 @@ Bausteine, danach getrennte mathematische Konstruktionen.
 \begin{enumerate}
   \item \textbf{Physikalische Basis plus lernbares Residuum:}
   $\hat{u}_{\mathrm{hyb}}(x) = \opG_{\mathrm{phys}}(x) + \gamma_{\mathrm{res}}\,\mathcal{R}_\theta(x)$, sodass bei $\mathcal{R}_\theta = 0$ stets das gepr\"ufte Grundmodell (DST-Strang oder exakter Wellenschritt) reproduziert wird.
-  \item \textbf{Spektraler OOD-Detektor und gewichtete \"Uberblendung ($0 < \tau_1 < \tau_2$):} Aus relativer RMS-Verschiebung gegen\"uber dem Trainingsmittel $\bar{e}_{\mathrm{tr}}$ und dem Hochfrequenzenergie-Anteil $\mathrm{HF}(x; k_{\mathrm{cut}})$ aus der oberen H\"alfte der letzten reellen FFT-Achse (kalibriert am Trainingssatz) bildet der L\"oser den Score
+  \item \textbf{Spektraler OOD-Detektor und gewichtete \"Uberblendung ($0 < \tau_1 < \tau_2$):} Aus relativer RMS-Verschiebung gegen\"uber dem gepoolten Trainings-RMS $\bar{e}_{\mathrm{tr}}$ und dem Hochfrequenzenergie-Anteil $\mathrm{HF}(x; k_{\mathrm{cut}})$ aus der oberen H\"alfte der letzten reellen FFT-Achse (kalibriert am Trainingssatz) bildet der L\"oser den Score
   \begin{equation}
     \oodscore(x; k_{\mathrm{cut}}) = \frac{\abs{\mathrm{RMS}(x) - \bar{e}_{\mathrm{tr}}}}{\max(\bar{e}_{\mathrm{tr}}, 10^{-6})} + 4\,\abs{\mathrm{HF}(x; k_{\mathrm{cut}}) - \mathrm{HF}_{\mathrm{tr}}},
     \label{eq:III_9_ood_score}
@@ -273,7 +273,7 @@ Bausteine, danach getrennte mathematische Konstruktionen.
   \begin{align}
     \blendalpha(s) &= \begin{cases}
       1, & s \le \tau_1, \\
-      \exp\!\bigl(-\bigl((s - \tau_1)/\tau_1\bigr)^2\bigr), & \tau_1 < s \le \tau_2, \\
+      \exp\!\left[-\left(\frac{s-\tau_1}{\max(10^{-6},\tau_1)}\right)^2\right], & \tau_1 < s \le \tau_2, \\
       0, & s > \tau_2,
     \end{cases} \nonumber\\
     \hat{u}(x) &= \begin{cases}
@@ -406,17 +406,13 @@ Ein Budget von $0{,}06$ ist in diesem Beispiel ohne Referenzl\"osung nachgewiese
 
 \begin{algorithmus}[Implementierter Hybridvorschlag mit optionalem R\"uckfall]
 \label{alg:III_9_hybrid}
+\textbf{Eingabe.} Endliche, nichtleere Felder $x$ (Stichprobe, Kanal, zwei Raumachsen), Basis $\opG_{\mathrm{phys}}$, Residuum $\mathcal R_\theta$, endlicher Faktor $\gamma_{\rm res}$, feste Schwellen $0<\tau_1<\tau_2$, optional Trainingsstatistik und R\"uckfall. Die Modelle m\"ussen je Eingabe ein Feld desselben vereinbarten Ausgabeformats liefern.\par
+\textbf{Ausgabe.} Feld, Indikator und Gewicht je Stichprobe, dazu R\"uckfallstatus und Anzahl der R\"uckfallauswertungen.
 \begin{enumerate}[itemsep=2pt]
-  \item Berechne Eingabeindikator und Mischgewicht nach
-    \glref{eq:III_9_ood_score} und \glref{eq:III_9_blend};
-    ohne Kalibrierung starte mit Gewicht eins.
-  \item Bei vorhandenem R\"uckfall und hart abgeschaltetem Feld werte nur den R\"uckfall aus. Pr\"ufe f\"ur aktive Felder die Vorhersage von Basis und Residuum. Bei ung\"ultiger Vorhersage setze das Gewicht null.
-  \item Pr\"ufe Gr\"o{\ss}e und Endlichkeit des R\"uckfallfelds. Ohne konfigurierten R\"uckfall wird eine ung\"ultige Vorhersage diagnostiziert.
-  \item Bei g\"ultigen Daten und vorhandenem R\"uckfall
-    werte ihn auf den markierten Feldern aus
-    und verwende die Mischung bzw.\ harte Umschaltung. F\"ur
-    finite Felder mit Gewicht mindestens $0{,}999$ bleibt die
-    rohe Ausgabe erhalten.
+  \item Berechne $\mathrm{RMS}(x)=\sqrt{\mathrm{Mittel}(x^2)}$ und je Kanal $S=|\mathrm{rFFT2}(x)|^2$. Bei $m$ gespeicherten Spalten setze $k_{\rm cut}=\max(1,\lfloor m/2\rfloor)$. F\"ur $\mathrm{HF}$ teile die Summe von $S$ ab Spaltenindex $k_{\rm cut}$ (ab null) durch $\max(\sum S,10^{-12})$, jeweils \"uber alle Kan\"ale und Zeilen. Fasse f\"ur beide Trainingswerte alle Trainingsfelder vor dem Mitteln bzw.\ Quotienten zusammen. Nutze \glref{eq:III_9_ood_score} und \glref{eq:III_9_blend}. Ohne Kalibrierung setze Score null und Gewicht eins.
+  \item Die rohe Vorhersage ist $\hat u_{\rm hyb}=\opG_{\rm phys}(x)+\gamma_{\rm res}\mathcal R_\theta(x)$. Ohne R\"uckfall gib sie auch bei kleinem Mischgewicht mit Ausgabegewicht eins aus. Bei nichtendlichem Score, Gewicht oder Ergebnis brich dann ab.
+  \item Mit R\"uckfall setze bei ung\"ultigem Score oder Gewicht das Gewicht null. Berechne die rohe Vorhersage nur f\"ur Gewichte $>10^{-6}$. Setze bei nichtendlichem Ergebnis das jeweilige Gewicht null, bei abgefangenem Modellfehler alle aktiven Gewichte.
+  \item Werte den R\"uckfall genau f\"ur Gewichte $<0{,}999$ aus. Brich bei falscher Anzahl, abweichender Form gegen\"uber vorhandenen Hybridfeldern oder nichtendlichen R\"uckfallwerten ab. \"Ubernehme bis einschlie{\ss}lich $10^{-6}$ nur den R\"uckfall, ab $0{,}999$ nur die rohe Ausgabe und mische dazwischen nach \glref{eq:III_9_blend}.
 \end{enumerate}
 Der Ablauf enth\"alt keine Projektion, keine Zielgr\"o{\ss}enpr\"ufung
 und keine Zertifikatsentscheidung.

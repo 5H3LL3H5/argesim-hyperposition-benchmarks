@@ -120,11 +120,19 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \begin{algorithmus}[Konservative 2D-TVD-Linienmethode f\"ur C19R]
 \label{alg:III_4_tvd_c19r}
 \begin{enumerate}
-  \item \textbf{Gitteraufbau}: Verankere ein Zellzentrum bei $(0, 0)$ und w\"ahle auf dem gleichf\"ormigen Gitter $5\,\text{m}/\dx \in \mathbb{N}$ sowie ungerade Zellzahlen $(N_x, N_y)$ (symmetrisch um das Zentrum), sodass auch $(5, 0)$ ein Zellzentrum ist und beide Zentren im Gitter liegen.
-  \item \textbf{Quellbelegung}: Weise die Injektionsrate $\dot{m}/(\eta b \dx \dy)$ der Quellzelle (oder dem glatten $(1/4, 1/2, 1/4)$-Querprofil) zu.
-  \item \textbf{Begrenzte Advektionsfl\"usse.} Bilde die Nachbardifferenzen $a=c_i-c_{i-1}$, $b=c_{i+1}-c_i$. Haben sie gleiches von null verschiedenes Vorzeichen, setze $s=\mathrm{sign}(a)\min(|a|,|b|)$, sonst $s=0$. Der linke Kantenwert ist $c_i+s/2$. Bei Vorzeichenwechsel wird eine neue Spitze verhindert und bei Umrechnung der Konzentration in andere Einheiten skaliert $s$ mit.
-  \item \textbf{Dispersionsfl\"usse}: Bilde zentrale 2.-Ordnungs-Fl\"usse $D_x (c_{i+1} - c_i)/\dx$ und $D_y (c_{j+1} - c_j)/\dy$.
-  \item \textbf{Zeitintegration}: Bestimme $h \le h_{\max}$ nach \glref{eq:III_4_positivity} f\"ur explizites SSP-RK3 / Euler oder \"ubergebe das halbdiskrete System an BDF/Radau.
+  \item \textbf{Gitter.} Starte mit $c=0$ auf einem gleichf\"ormigen Gitter mit Zentrum $(0,0)$ und ungeraden Zellzahlen. F\"ur $m=5\,\text{m}/\dx\in\mathbb{N}$ mit $m\ge1$, $N_x\ge 2m+1$ und $N_y\ge 3$ liegt auch $(5,0)$ im Gitter.
+  \item \textbf{Quelle.} F\"ur eine konstante Massenrate $\dot m\ge0$, Porosit\"at $\eta>0$ und M\"achtigkeit $b>0$ setze zun\"achst $Q=0$ und belege nur die mittlere Zelle mit $\dot m/(\eta b\dx\dy)$. F\"ur das Querprofil verteile denselben Wert bei $x=0$ mit Gewichten $(1/4,1/2,1/4)$ auf $y=-\dy,0,\dy$.
+  \item \textbf{Rekonstruktion.} F\"ur $(v_x,0)$ mit $v_x>0$ ben\"otigt jede innere $x$-Fl\"ache den Wert von links. Erg\"anze jede Zeile beidseits mit dem n\"achsten Randwert. Setze $a=c_i-c_{i-1}$, $z=c_{i+1}-c_i$ und bei gleichem, von null verschiedenem Vorzeichen $s=\mathrm{sign}(a)\min(|a|,|z|)$, sonst $s=0$.
+  \item \textbf{Bilanz.} Mit konstanten $D_x,D_y\ge0$ sind die in positiver Achsenrichtung gez\"ahlten inneren Fl\"usse
+  \[
+    F_{i+1/2}=v_x(c_i+s/2)-D_x z/\dx,\qquad
+    G_{j+1/2}=-D_y(c_{j+1}-c_j)/\dy .
+  \]
+  W\"ahle am linken Rand $F=0$, rechts $F=v_x c_{N_x}$ (Zellen ab 1) und oben wie unten $G=0$. Mit $+$ f\"ur rechts bzw.~oben und $-$ f\"ur die Gegenfl\"ache ergibt \glref{eq:III_4_c19r_pde} je Zelle
+  \[
+    R(c)=(F_- - F_+)/\dx+(G_- - G_+)/\dy+Q-\lambda c .
+  \]
+  \item \textbf{Zeitintegration.} Setze $0\le\lambda\le\lambda_{\max}$ und w\"ahle $h>0$ nach \glref{eq:III_4_positivity}. K\"urze den letzten Schritt bis zur Zielzeit. Euler liefert $E(c)=c+hR(c)$. F\"ur SSP-RK3 bilde $Y=E(c)$, $Z=(3c+E(Y))/4$ und $c^{n+1}=(c+2E(Z))/3$ mit $c=c^n$. BDF/Radau sind alternative L\"oser f\"ur $\dot c=R(c)$ mit eigenen Toleranzen und ohne diese Positivit\"atszusage.
 \end{enumerate}
 \end{algorithmus}
 
@@ -194,7 +202,7 @@ Faktor $3/2$. Dies betrifft die Block-Brunnen-Korrektur, keine physikalische Ver
 \section{Implementierung in Python}
 \label{sec:III_4_python}
 
-Das folgende Python-Skript implementiert sowohl die hochgenaue Quadratur des analytischen Green-Kerns \glref{eq:III_4_green} als auch eine r\"aumliche 1D-Minmod-TVD-Rechte-Seite (f\"ur $v_x > 0$; vollst\"andige Zeitschritt- und 2D-Implementierungen liegen in \texttt{labs/messplanung/}).
+Das folgende Python-Skript implementiert die Quadratur des Green-Kerns \glref{eq:III_4_green} und den Transportanteil des Minmod-Beispiels in einer Raumdimension f\"ur $v_x>0$.
 Die Integralformel ist analytisch, ihre Quadratur ist eine N\"aherung. Am Punkt $(5,0)$ und bei $t=10$ Tagen liefert die Rechnung mit 400 Teilintervallen etwa $45\,021{,}625$ gegen\"uber $45\,021{,}623$ bei adaptiver Referenz. Nahe der Quelle konzentriert sich der Integrand auf eine kurze Zeitspanne. Bei $x=10^{-8}$ und sonst normierten Parametern ergibt dieselbe feste Regel $1{,}266$ statt $2{,}996$. Pr\"ufen Sie beim Wechsel des Sensororts die Konvergenz erneut.
 
 \needspace{10\baselineskip}
@@ -266,7 +274,7 @@ def tvd_advection_1d_rhs(c: List[float], vx: float, dx: float, disp_x: float) ->
 \endgroup
 
 \begin{laborbox}[Rechenlabore: Messplanung, FNO-Benchmarks und Revisionspr\"ufung]
-Die 1D/2D-TVD-Referenzl\"aufe von~C19R, die exakte Green-Quadratur sowie die Sensorplatzierung bei unsicherer Quellrate stehen in \texttt{\mbox{labs}/\allowbreak\mbox{messplanung}/} und \texttt{\mbox{labs}/\allowbreak\mbox{revisionspruefung}/} bereit. Dar\"uber hinaus bildet C19R die physikalische Referenzstrecke f\"ur die 2D-Diffusions- und Operator-Benchmarks in \texttt{\mbox{labs}/\allowbreak\mbox{fno\_benchmarks}/} (\kapref{ch:III_8}, \kapref{ch:III_9}); die Gitterkonvergenz von MoL und TVD-Transport vertieft kompakt \path{labs/_mini_experiments/me12_pde_grid_convergence_mol/}.
+Die Sensorplanung in \path{labs/messplanung/} nutzt die Green-Referenz. Die Transportvarianten unterscheiden sich vom Minmod-Beispiel. \path{labs/fno_benchmarks/experiments/c19r.py} verwendet Upwind erster Ordnung, \path{labs/revisionspruefung/experiments/transport_check.py} einen MC-Begrenzer mit RK4 und verschwindendem Normalgradienten auch am Einlass. Dar\"uber hinaus bildet C19R die physikalische Referenzstrecke f\"ur die 2D-Diffusions- und Operator-Benchmarks in \texttt{\mbox{labs}/\allowbreak\mbox{fno\_benchmarks}/} (\kapref{ch:III_8}, \kapref{ch:III_9}); die Gitterkonvergenz von MoL und TVD-Transport vertieft kompakt \path{labs/_mini_experiments/me12_pde_grid_convergence_mol/}.
 \end{laborbox}
 
 % ----------------------------------------------------------------------------

@@ -199,7 +199,7 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
 
 \begin{algorithmus}[Intrusives In-Place-\texttt{reschedule} im $d$-\"aren Heap]
 \label{alg:II_9_dary}
-\textbf{Eingabe:} Heap-Array $\mathrm{heap}[0..N-1]$ von Handles, Positionsfeld $\mathrm{pos}[\cdot]$, Knotenhandle $h$, neue Zeit $t_{\mathrm{neu}}$, neue Priorit\"at $p_{\mathrm{neu}}$.
+\textbf{Eingabe:} Heap-Array $\mathrm{heap}[0..N-1]$ von Handles, Positionsfeld $\mathrm{pos}[\cdot]$, Knotenhandle $h$, neue Zeit $t_{\mathrm{neu}}$, neue Priorit\"at $p_{\mathrm{neu}}$. Der Verzweigungsgrad $d$ ist eine ganze Zahl ab zwei. Vergleiche im Min-Heap lexikographisch nach \texttt{HyperTime} (nichtnegative rationale Makrozeit, nichtnegativer ganzzahliger Mikroschritt), ganzzahliger Priorit\"at und Sequenznummer. \texttt{next\_seq()} liefert bei jedem Einf\"ugen oder Umplanen eine neue, streng gr\"o{\ss}ere Nummer.
 \begin{enumerate}
   \item \textbf{Validierung:} Pr\"ufe $\mathrm{pos}[h] \neq \bot$; falls ung\"ultig, wirf Fehler.
   \item \textbf{Schl\"ussel-Update:} Setze $\mathrm{node}[h].\mathrm{time} \leftarrow t_{\mathrm{neu}}$, $\mathrm{node}[h].\mathrm{prio} \leftarrow p_{\mathrm{neu}}$, $\mathrm{node}[h].\mathrm{seq} \leftarrow \mathrm{next\_seq}()$.
@@ -210,7 +210,7 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
 
 \begin{algorithmus}[Breitensch\"atzung der Python-\texttt{CalendarQueue} beim Resize]
 \label{alg:II_9_calendar_resize}
-\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, bisherige Fachbreite $\calwidth$, neue Fachzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ nach Verdoppeln, Halbieren oder Bereinigen bei gleicher Fachzahl.
+\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, endliche bisherige Fachbreite $\calwidth>0$, neue Fachzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ nach Verdoppeln, Halbieren oder Bereinigen bei gleicher Fachzahl. Verwende Zweierpotenzen ab zwei f\"ur Fachzahlen und Grenzen, standardm\"a{\ss}ig $B=8$ F\"acher mit Grenzen $4$ und $65536$. Verdopple innerhalb der Grenzen nach Einf\"ugen bei $N>2B$, halbiere nach Entnahme oder Absage bei $0<N<B/2$. Bei Umplanung oder Absage ohne Halbierung bereinige, wenn einschlie{\ss}lich veralteter Eintr\"age mehr als $2N+64$ Pl\"atze belegt sind. Jede Zeit ist ein lexikographisch geordnetes Paar aus nichtnegativer rationaler Makrozeit und nichtnegativem ganzzahligem Mikroschritt.
 \begin{enumerate}
   \item \textbf{Zeitprojektion.} Wandle jede nichtnegative Makrozeit $t_e$ in eine Python-Gleitkommazahl $s_e$ (\texttt{float}) um. Bei \"Uberlauf setze $s_e$ auf die gr\"o{\ss}te endliche Zahl dieses Typs (\texttt{sys.float\_info.max}). Verwende die $m=\min(N,25)$ kleinsten $s_e$ in aufsteigender Reihenfolge als Stichprobe.
   \item \textbf{Breite.} F\"ur $m<2$ behalte $\calwidth'=\calwidth$. Sonst sammle die positiven endlichen Nachbarabst\"ande der Stichprobe mit ihren Vielfachheiten in $\mathcal{D}$ und setze bei $\mathcal{D}=\emptyset$ die Breite auf $1{,}0$. Andernfalls berechne $\bar d=\mathrm{mean}(\mathcal{D})$ und verwende den Mittelwert der Abst\"ande $d\le3\bar d$ (bei leerem Filter verwende $\bar d$). Ist das Ergebnis nicht positiv und endlich, verwende $1{,}0$.
@@ -246,7 +246,7 @@ Priorit\"at und Sequenznummer.
 Makrozeit, bei \"Uberlauf der gr\"o{\ss}te endliche Wert. Im Heap z\"ahlen
 exakte Makrozeit, Mikroschritt, Priorit\"at und Sequenznummer in dieser Reihenfolge.
 Die Grenze $h$ (\texttt{\_top\_start}) geh\"ort zur gr\"obsten Sprosse.
-Anfangs ist sie ungesetzt.
+Anfangs ist sie ungesetzt. Makrozeiten sind nichtnegative rationale Zahlen. Verwende ganzzahlige Parameter mit Schwelle mindestens zwei (Vorgabe $32$), Sprossengrenze mindestens eins (Vorgabe $8$) und $\nbuckets_{\max}\ge4$ (Vorgabe $2048$).
 \begin{enumerate}
   \item \textbf{Fachwahl.} F\"ur $s_e\ge a$ in einer Sprosse mit Anfang $a$,
     Breite $\calwidth>0$ und $\nbuckets$ F\"achern berechne $q=(s_e-a)/\calwidth$.
@@ -254,12 +254,12 @@ Anfangs ist sie ungesetzt.
     sonst $\lfloor q\rfloor$.
   \item \textbf{Einf\"ugen.} Ist $h$ gesetzt und $s_e\ge h$, geht der Eintrag
     nach \texttt{Top}. Dorthin geht er auch, wenn es weder Sprossen noch
-    Heap-Eintr\"age gibt. Sonst durchlaufe die Sprossen von grob nach fein.
+    Heap-Eintr\"age gibt. Hier z\"ahlt die tats\"achliche Heap-L\"ange vor dem Bereinigen. Sonst durchlaufe die Sprossen von grob nach fein.
     W\"ahle die erste, bei der $s_e\ge a$ gilt und das bestimmte Fach noch
     nicht abger\"aumt ist. Bleibt keines, f\"uge in \texttt{Bottom} ein.
   \item \textbf{Nachf\"ullen.} Bei leerem Heap entnimm das n\"achste belegte
     Fach der feinsten Sprosse. Verwirf ung\"ultige Eintr\"age, \"uberspringe
-    leere F\"acher und entferne ersch\"opfte Sprossen. Sobald keine Sprosse
+    leere F\"acher und entferne eine Sprosse erst, wenn die Suche dort kein weiteres belegtes Fach findet. Liefert das letzte Fach eine lebende Gruppe, bleibt die Sprosse vorerst auf dem Stapel und z\"ahlt zur Tiefe. Sobald keine Sprosse
     mehr bleibt, l\"osche $h$ und entnimm alle lebenden Eintr\"age aus
     \texttt{Top}. Ist auch diese Gruppe leer, endet die Suche.
   \item \textbf{Gruppenregel.} Nenne die entnommene Gruppe $G$.
@@ -283,7 +283,7 @@ Erreicht \texttt{Bottom} beim Einf\"ugen die doppelte Schwelle, pr\"ufe
 nach dem Entfernen ung\"ultiger Eintr\"age erneut. Bleibt die doppelte Schwelle erreicht
 und unterscheiden sich die Projektionen, gibt es zwei M\"oglichkeiten.
 Ohne Sprossen gelangen diese Eintr\"age zur\"uck nach \texttt{Top} und $h$ wird gel\"oscht.
-Mit Sprossen bilde bei freier Tiefe und positiver Breite eine Untersprosse.
+Mit Sprossen bilde bei freier Tiefe und positiver Breite eine Untersprosse. Berechne Fachzahl und Breite wieder nach Schritt~4.
 In den \"ubrigen F\"allen bleibt der Heap.
 \end{algorithmus}
 

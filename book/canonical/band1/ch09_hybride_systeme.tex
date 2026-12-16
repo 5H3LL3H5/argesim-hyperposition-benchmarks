@@ -266,21 +266,31 @@ Das negative Vorzeichen $\partial_H q(T) < 0$ bedeutet anschaulich: Der etwas h\
 
 \begin{algorithmus}[Hybride Ereignisschleife mit Isolierung, Brent-Suche und Neustart]
 \label{alg:I_9_hybrid}
-\textbf{Eingabe:} Modi $\{\sigma\}$, Anfangsmodus $\sigma_0$, Startzustand $\statevec{x}_0$, Horizont $[t_0, \tend]$, Ereignistoleranz $\varepsilon_{\mathrm{ev}}$, Ereignislimit $M_{\max}$.
+\textbf{Eingabe:} Modi mit Vektorfeldern, geordneten gerichteten W\"achtern, Resets und Zielmodi, Start $(\sigma_0,\statevec{x}_0)$, Horizont $[t_0,\tend]$, W\"achtertoleranz $\varepsilon_g\ge0$, Zeittoleranz $\varepsilon_t>0$, Ereignislimit $M_{\max}$. Als Erweiterung der Zustandsereignisse dient ein optionaler Kalender streng aufsteigender Zeiten in $(t_0,\tend]$ mit je einer Reset- und Modusregel. Der n\"achste Termin hei{\ss}t $\tau_{\mathrm{cal}}$. Bei leerem Kalender ist $\tau_{\mathrm{cal}}=\infty$.\par
+Gib auch eine deterministische Einschrittroutine f\"ur den aktuellen Modus vor, mit Verfahren, Startschritt, Toleranzen, Schrittgrenzen und Versuchsgrenze. Dazu geh\"oren ihre Annahme- und Wiederholungsregel und die Behandlung eines verk\"urzten letzten Schritts. Nach einem Reset startet die Routine mit ihren Startdaten.\par
+\textbf{Z\"ahlregel.} Vor jedem Zustands- oder Zeitereignis wird das Budget gepr\"uft. Bei $M=M_{\max}$ liefert der Algorithmus eine Diagnose, andernfalls erh\"oht er $M$ um eins. Die kontinuierliche Ankunft hat $k=0$. Protokolliere den ersten Reset einer neuen physikalischen Zeit mit $k=1$. Jeder weitere \"Ubergang zur selben Zeit erh\"oht $k$ um eins. Verbrauche jeden ausgef\"uhrten Kalendereintrag und starte nach jedem Reset ohne alte Schrittgeschichte neu.
 \begin{enumerate}
   \item Setze $t \leftarrow t_0$, $\statevec{x} \leftarrow \statevec{x}_0$, $\sigma \leftarrow \sigma_0$. Initialisiere den Ereignisz\"ahler $M=0$ und die Mikrostufe $k=0$.
   \item \textbf{Solange} $t < \tend$:
   \begin{enumerate}
-    \item Begrenze Integrationsschritt auf n\"achstes bekanntes Zeitereignis $\tau_{\mathrm{cal}}$ bzw.\ $\tend$.
-    \item Integriere einen Schritt $[t_n, t_{n+1}]$ im Modus $\sigma$ mit dichter Ausgabe $\statevec{p}(s)$ ($s \in [0, 1]$).
-    \item Isoliere m\"ogliche Durchg\"ange des aktiven W\"achters. Bei einer Koordinatenschwelle (\texttt{StateThreshold}) unterteile das Hermite-Polynom der gew\"ahlten Komponente an seinen inneren Extrema. Bei einem allgemeinen Callback steht diese Struktur nicht zur Verf\"ugung. Benutze begr\"undete monotone Teilintervalle oder zus\"atzliche Informationen \"uber den W\"achter. Pr\"ufe die Richtung und lokalisiere den ersten geklammerten Treffer mit Brent.
+    \item Setze $t_n=t$, $\statevec{x}_n=\statevec{x}$ und $T=\min(\tau_{\mathrm{cal}},\tend)$. Begrenze jeden Versuch auf $T-t_n$.
+    \item Fordere von der Routine den n\"achsten akzeptierten Endpunkt $(t_{n+1},\statevec{x}_{n+1})$ mit $t_n<t_{n+1}\le T$. Nach Ablehnung wiederhole ab demselben Anfang nach ihrer Regel, ohne W\"achter zu testen. Bei Fehlschlag, fehlendem Zeitfortschritt oder ersch\"opftem Versuchslimit brich mit Diagnose ab.
+    Setze $\hstep=t_{n+1}-t_n$ und $s=(t'-t_n)/\hstep$ f\"ur $t'\in[t_n,t_{n+1}]$. Benutze f\"ur alle W\"achter und den Zustand vor dem Reset dasselbe Hermite-Polynom $\statevec{p}$ vom Grad h\"ochstens drei. In der normierten Zeit legen die Randdaten dieses Polynom eindeutig fest.
+    \[
+      \statevec{p}(j)=\statevec{x}_{n+j},\qquad
+      \statevec{p}'(j)=\hstep\,\statevec{f}_{\sigma}(t_{n+j},\statevec{x}_{n+j})
+      \quad(j=0,1).
+    \]
+    Beide Steigungen stammen aus dem bisherigen Modus. Ein kubisches Segment kann selbst bei exakten Randdaten innere Schwellen\"ubertritte verfehlen.
+    \item Untersuche jeden aktiven W\"achter. Teile bei einer Koordinatenschwelle (\texttt{StateThreshold}) das Hermite-Polynom an inneren Extrema mit $\abs{g}>\varepsilon_g$. Bei allgemeinem Callback mit $\abs{g(t_n)}\le\varepsilon_g$ suche nur bei $\abs{g(t_{n+1})}>\varepsilon_g$ und passender Richtung (zum Vorzeichen des Endwerts oder ungerichtet) nach einer R\"uckkehr. Teste dann die relativen Zeiten $s=2^{-1},\dots,2^{-48}$, solange $t_n+s\hstep>t_n$. F\"uge den ersten Punkt ein, der mit dem Schrittende den folgenden Richtungstest besteht. Begrenze die Schrittweite nach dem Modell. Die Suche garantiert keine Erkennung von Ber\"uhrungen oder verborgenen R\"uckkehrern.
+    \item F\"ur die Randwerte $a,b$ eines Teilintervalls gilt fallend $a>\varepsilon_g$ und $b\le\varepsilon_g$, steigend $a<-\varepsilon_g$ und $b\ge-\varepsilon_g$. Ohne Richtungsvorgabe gen\"ugt einer der beiden F\"alle. Eine linke Null allein l\"ost keinen Reset aus. Pr\"ufe die Teilintervalle in Zeitfolge. Bei einem Treffer ohne strikten Vorzeichenwechsel gilt der rechte Rand, ohne Zeitfehlergarantie. Sonst verwende Brent bis zur Nullstelle oder bis beide Klammerr\"ander h\"ochstens $\varepsilon_t$ von der Mitte entfernt sind. Bleibt die Klammer wegen Rundung unteilbar, melde sie und w\"ahle den Rand mit kleinerem Betrag von $g$ (bei Gleichheit links).
+    \item W\"ahle den fr\"uhesten Treffer, bei gleicher Trefferzeit den ersten W\"achter in der Modusliste. Bei Gleichstand mit einem Kalendertermin endet dieser Lehrablauf mit einer Konfliktdiagnose, da eine gemeinsame Reset-Regel hier nicht vorausgesetzt wird.
     \item \textbf{Falls kein Zustandsereignis:} \"ubernimm $(t_{n+1}, \statevec{x}_{n+1})$; bei Erreichen von $\tau_{\mathrm{cal}}$ schalte Zeitereignis.
-    \item \textbf{Sonst (fr\"uhestes Ereignis $j_*$ bei $t_* \in (t_n, t_{n+1}]$):}
-          Verwirf alle Zust\"ande jenseits $t_*$, werte $\statevec{x}^- = \statevec{p}((t_* - t_n)/\hstep)$ aus, berechne $\statevec{x}^+ = \statevec{R}_{j_*}(t_*, \statevec{x}^-)$ und Zielmodus $\sigma'$, protokolliere den Eintrag $(t_*,k)$ nach der unten angegebenen Z\"ahlregel, setze $(t, \statevec{x}, \sigma) \leftarrow (t_*, \statevec{x}^+, \sigma')$ und verwerfe FSAL- bzw.\ BDF-Historie des alten Modus.
+    \item \textbf{Sonst (fr\"uhestes Ereignis $j_*$ bei $t_* \in [t_n, t_{n+1}]$):}
+          Verwirf alle Zust\"ande jenseits $t_*$, werte $\statevec{x}^- = \statevec{p}((t_* - t_n)/\hstep)$ aus, berechne $\statevec{x}^+ = \statevec{R}_{j_*}(t_*, \statevec{x}^-)$ und Zielmodus $\sigma'$, protokolliere den Eintrag $(t_*,k)$ nach der Z\"ahlregel, setze $(t, \statevec{x}, \sigma) \leftarrow (t_*, \statevec{x}^+, \sigma')$ und verwerfe FSAL- bzw.\ BDF-Historie des alten Modus.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
-Vor jedem Zustands- oder Zeitereignis wird das Budget gepr\"uft. Bei $M=M_{\max}$ liefert der Algorithmus eine Diagnose, andernfalls erh\"oht er $M$ um eins. Die kontinuierliche Ankunft hat $k=0$. Die Hybrid-Engine protokolliert den ersten Reset einer neuen physikalischen Zeit mit $k=1$. Jeder weitere \"Ubergang zur selben Zeit erh\"oht $k$ um eins.
 Zum Nachrechnen sei $q(t)=(t-1/4)(t-3/4)$. Obwohl $q(0)$ und $q(1)$ beide positiv sind, liegen im Schritt zwei Durchg\"ange. Das innere Minimum bei $t=1/2$ trennt sie. Eine Koordinatenschwelle erkennt so den ersten Treffer bei $1/4$. Ein allgemeiner Callback mit nur zwei Randwerten \"ubersieht beide. Eine begr\"undete Teilung bei $1/2$ liefert ihm dieselbe erste Klammer.
 
 

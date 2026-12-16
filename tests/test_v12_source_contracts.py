@@ -43,6 +43,386 @@ def test_workflow_and_balance_checks_survive_blind_extraction(tmp_path):
     assert r"\partial g/\partial z" in model
 
 
+def _check_algorithm_excerpts(tmp_path, volume, requirements):
+    """Check the text available to a reader without the adjoining chapters."""
+    from tools.review_workflows.w04_algorithm_reconstruction import (
+        extract_blind_algorithm_bundle,
+        verify_blind_bundle_isolation,
+    )
+
+    missing = {}
+    for number, fragments in requirements.items():
+        chapter, = (CANONICAL / f"band{volume}").glob(f"ch{number:02}_*.tex")
+        target = tmp_path / chapter.stem
+        extract_blind_algorithm_bundle(chapter, output_dir=tmp_path, root=ROOT)
+        assert not verify_blind_bundle_isolation(target)
+        excerpt = "\n".join(
+            (target / name).read_text(encoding="ascii")
+            for name in ("algorithm_spec.md", "prerequisites.md")
+        )
+        absent = [part for part in fragments if part not in excerpt]
+        if absent:
+            missing[chapter.stem] = absent
+    assert not missing, missing
+
+
+def test_model_and_solver_decisions_survive_blind_extraction(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 1, {
+        1: (r"d+U\le L", "d-U>L", "D(h/2)/(2^p-1)"),
+        2: ("skalierten Maximumsnormen", r"Singul\"arwert"),
+        3: (
+            "ZeroDivisionError", "OverflowError", r"left\_value", r"right\_value", "diagnosis",
+            r"brentq(f, a, b, tol=1e-12, maxiter=100, *, return\_bracket=False)", "Funktion $g$",
+        ),
+        4: (r"Zugeh\"origkeit zum Definitionsbereich", r"\varepsilon\ge0"),
+        5: (r"a_{ij}=0", r"\tzero\le\tend", r"Speichere $(\tzero,\statevec{y}_0)$"),
+        9: (
+            r"M=M_{\max}", r"a>\varepsilon_g", r"a<-\varepsilon_g", "Konfliktdiagnose",
+            "akzeptierten Endpunkt", r"ohne W\"achter zu testen", r"$t_n<t_{n+1}\le T$", r"vom Grad h\"ochstens drei",
+            r"\statevec{p}(j)=\statevec{x}_{n+j}",
+            r"\statevec{p}'(j)=\hstep\,\statevec{f}_{\sigma}", "2^{-48}",
+        ),
+        10: (r"\abs{R(h\lambda)}\le1", r"\sum_i\abs{u_{i+1}^{n+1}-u_i^{n+1}}", "DAE-"),
+    })
+
+
+def test_solver_and_calendar_rules_survive_blind_extraction(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        11: (r"\texttt{operator new}", r"$(t'_k,\statevec{v}'_k)$", r"(2\hstep)^5/120+32\cdot 2^{-52}"),
+        12: (
+            r"\atol_i>0", r"\rtol>0", r"$\alpha_{\max}=5$", r"\max(\hmin,\hstep/2)",
+            "positiv darstellbare Gewichte", r"ohne Ausnahme nach $+\infty$", "mit $E_n=0$ akzeptiert",
+            "eine endliche Fehlerkomponente rechnerisch null bei",
+        ),
+        13: (
+            r"\mat{M}\statevec{x}=\statevec{b}", r"Spalten $1,\dots,k-1$", "SVD-Pseudoinverse",
+            r"T=\eta_k", r"\gamma=0{,}435866521508459", "v_j/w_j", r"/(2\delta_j)",
+        ),
+        14: (r"k=K_{\max}", r"\binom{k}{j}/j", r"1+(k+1)\alpha_0"),
+        15: (r"d_{c,\mathrm{Brake}}=100000", r"u>\varepsilon_g", "HybridReset", r"2^{-48}"),
+        16: (r"(a+\ta_j,0)", "(a,m+1)", r"\ta_j=\infty", "RuntimeError"),
+        17: (
+            r"j=1-p,\ldots,p-1", "Sturm-Kette", r"r_i\abs{y_{0,i}}",
+            r"$\abs{x_j(0)-q_j(0)}\ge\dq_j$", "die obere Grenze", "fehlenden Zeitfortschritt",
+            "zweiten Verarbeitung desselben Index",
+            "reellen algebraischen Zahlen", "die obere Grenze nur als Schranke",
+            r"Bilde $t_j=\tau_j+s$ exakt", r"zum Vergleich mit $\tend$",
+            "nur exakt gleiche Termine", r"Runde $\tau_j+s$",
+            r"nicht gr\"o{\ss}er als $\tau_j$ nach derselben Rundung",
+            r"exakte Differenz $t_*-\tau_j$", "Rand mit seinem Vorzeichen",
+            r"vor dem \"Uberschreiben",
+        ),
+        18: (
+            "Nullpolynom", r"256\,\macheps", r"$(p-1)!$", "alle berechneten Koeffizienten null sind",
+            "vor der Rundung auf", r"Richtungswartezeit $+\infty$", r"$\hat d_i(s)=2^{-47}(1-s)$",
+            "$50/49$", "eine echte Nullstelle",
+            r"(a^2 q^*_{i,1}+a u_1)s", "48/2401+s/49",
+        ),
+        19: (r"next\_seq()", "2N+64", "0<N<B/2", "2048", "vor dem Bereinigen"),
+        20: ("(a+b,n)", "(a,m+n)", r"j\bmod m", "ohne Ordnungspfad",
+             "ab dem betroffenen Checkpoint"),
+        21: (r"\label{eq:II_11_feq}", r"\label{eq:II_11_momente}", r"0<\omega<2", r"y+c_{iy}=N"),
+        22: (r"physical\_cores", "smt", "p>l", "Quotienten $0/0$"),
+    })
+
+
+def test_benchmark_and_operator_rules_survive_blind_extraction(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        23: ("identische Messpaare", r"T_{p,s}>T_{\max}", r"a_i\le\tau_i\le b_i"),
+        24: (r"Sto{\ss}budget", r"$0\le e\le1$", r"\varepsilon_x", r"\Delta t_{\min}=0"),
+        25: (r"n\ge B", r"m_e\ge0", "m_e=m+1", "m_e=0"),
+        26: (
+            r"F_{i+1/2}=v_x(c_i+s/2)-D_x z/\dx", r"G_{j+1/2}=-D_y",
+            r"(F_- - F_+)/\dx+(G_- - G_+)/\dy+Q-\lambda c", r"N_x\ge 2m+1",
+            r"N_y\ge 3", r"Z=(3c+E(Y))/4", r"c^{n+1}=(c+2E(Z))/3",
+        ),
+        27: (
+            r"88\,521{,}4", r"n_{65}=n/4", r"n_{65}=n\cdot65/257", "(i/4,j/4)", r"\mat{\Phi}_{24}A(n,\Rey)",
+            r"\sum_p\|r_p\|_2^2", r"\max_p\|e_p\|_2", r"\statevec{u}(n-4)",
+        ),
+        28: (r"p\ge2", "(n-1)a", "Rohzeiten", "SHA-256"),
+        29: (r"J_0=J_1=0", r"J_{n-2}", r"L\transpose r", r"\theta+D^{-1}p", "10^{-5}I_4"),
+        30: (
+            r"\max(\hat\sigma,10^{-6})", r"k=\lceil(n+1)(1-\alpha)\rceil", r"$k>n$",
+            r"\max(\|y\|_2,10^{-12})", r"2P\max(1,\lfloor M/2\rfloor)", "SHA-256 der Eingabebytes",
+            r"\texttt{0.55 * N}", r"\texttt{0.28 * N}", "$61/15/16/18$",
+            "mit Seed 2028 neu", "immer Gleichstand",
+            r"F\"ur $C>0$ und $s\le0$", "Bei $C=0$ und $s=0$", "bei $C=0$ und $s<0$",
+        ),
+        31: (r"\max(10^{-6},\tau_1)", r"k_{\rm cut}=\max(1,\lfloor m/2\rfloor)", r"<0{,}999"),
+        32: (r"\label{eq:III_10_galerkin_rom}", "Gesamtenergie null", r"\lambda_{\min}(\covP)<-\varepsilon_P"),
+        33: (r"\mat{\Phi}_k=", r"\statevec{g}&=", r"\Pi(U-HU-g)", r"e_{\mathrm{surr},0}=0", "10^{-10}"),
+        34: (
+            r"\label{eq:III_12_score}", r"\lceil(n+1)(1-\alpha)\rceil", "Austauschbarkeit", "Machzahl",
+            "geordnete Liste", "ersten Listeneintrag", "bei mehreren Treffern",
+            "alle ermittelten Merkmale",
+            r"\texttt{esdirk32}", "stoppe mit Diagnose",
+        ),
+    })
+
+
+def test_brentq_signature_and_resolution_diagnosis():
+    from inspect import Parameter, signature
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.roots import EventBracket, brentq
+
+    params = signature(brentq).parameters
+    assert tuple(params) == ("f", "a", "b", "tol", "maxiter", "return_bracket")
+    assert all(p.kind == Parameter.POSITIONAL_OR_KEYWORD for p in list(params.values())[:5])
+    assert params["return_bracket"].kind == Parameter.KEYWORD_ONLY
+    assert [params[k].default for k in ("tol", "maxiter", "return_bracket")] == [1e-12, 100, False]
+    assert brentq(f=lambda x: x, a=-1, b=1) == 0
+    with TestCase().assertRaises(TypeError):
+        brentq(float, -1, 1, 1e-12, 100, True)
+    a, b = 1.0, math.nextafter(1.0, math.inf)
+
+    def g(x):
+        return 2 * ((x - a) / (b - a)) - 1
+
+    assert brentq(g, a, b, 2**-54, 100, return_bracket=True) == EventBracket(a, b, -1, 1)
+    assert EventBracket(a, b, -1, 1).diagnosis == "time_resolution"
+    assert EventBracket.__dataclass_params__.frozen
+
+
+def test_hybrid_guard_uses_the_cubic_of_the_accepted_interval():
+    from argesim_benchmarks.hybrid import _hermite_interpolate
+
+    def value(x0, d0, x1, d1, h, s):
+        return _hermite_interpolate((d0,), (x0,), (d1,), (x1,), h, s)[0]
+
+    # 1 - 32*t**2*(1-t)**2 has zero endpoint slopes, but reaches -1 inside.
+    assert value(1, 0, 1, 0, 1, 0.5) == 1
+    assert value(1, 0, -1, 0, 0.5, 0.5) == 0
+    # The normalized derivative of 2*t-t**2 at s=0 is 4 on [0,2].
+    assert [value(0, 2, 0, -2, 2, k/4) for k in range(5)] == [0, 0.75, 1, 0.75, 0]
+
+
+def test_qss_positive_wait_can_stall_the_internal_clock():
+    from unittest import TestCase
+
+    from argesim_benchmarks import InitialValueProblem, qss1
+    from argesim_benchmarks.ivp import IntegrationError
+
+    assert 0 < 2**-54 and 1 + 2**-54 == 1
+    for field in (lambda q: 1 + 2**54*q, lambda q: 1 + 2**54*q*(2-q)):
+        problem = InitialValueProblem(
+            lambda t, z, field=field: (field(z[0]),), 0, (0,), 1+2**-51, autonomous=True,
+        )
+        with TestCase().assertRaisesRegex(IntegrationError, "cannot advance the clock"):
+            qss1(problem, 1, simultaneous_tolerance=0, max_events=6)
+    # Addition of t0 can collapse output stamps while elapsed time advances.
+    shifted = InitialValueProblem(lambda t, z: (1.0,), 1, (0,), 1 + 2**-50, autonomous=True)
+    trace = qss1(shifted, 2**-54, max_events=20)
+    assert trace.times[0] == trace.times[1] and trace.states[1] == (2**-54,)
+    assert trace.states[-1] == (2**-50,)
+
+
+def test_qss_calendar_preserves_the_first_signed_contact():
+    # For affine segments the isolated time can be carried as a rational.
+    from argesim_benchmarks import InitialValueProblem, qss1
+
+    def first(origin, slope, quantum):
+        wait = quantum / abs(slope)
+        due = origin + wait
+        assert math.isfinite(float(due)) and float(due) > float(origin)
+        signed = quantum if slope > 0 else -quantum
+        return due, signed
+
+    # Early, late and exact projections of one event onto a clock of spacing 1.
+    origin = Fraction(2**52)
+    horizon = origin + 2
+    for sign in (-1, 1):
+        for quantum in (Fraction(5, 4), Fraction(3, 4), Fraction(1)):
+            due, signed = first(origin, sign, quantum)
+            assert Fraction(float(due)) - origin == 1
+            assert sign * (due - origin) == signed
+            assert (sign * (Fraction(float(due)) - origin) == signed) == (quantum == 1)
+            final = signed + (sign - signed) * (horizon - due)
+            assert final == sign * (1 if quantum == 1 else Fraction(17, 16))
+            # The implementation uses elapsed time for shifted starts.
+            ivp = InitialValueProblem(
+                lambda t, z, sign=sign: (sign - z[0],),
+                float(origin), (0.,), float(horizon), autonomous=True,
+            )
+            trace = qss1(ivp, float(quantum), simultaneous_tolerance=0.)
+            assert trace.states[1] == (float(signed),)
+            assert trace.final_state == (float(final),)
+
+    # After an input changes at 1, distinct contacts share a float. Another
+    # interior contact rounds to the horizon. Neither comparison may use it.
+    start = Fraction(1)
+    rate = 2**52
+    end = start + Fraction(2, rate)
+    for sign in (-1, 1):
+        slope = sign * rate
+        d = Fraction(5, 4)
+        def field(value, sign=sign):
+            u = sign * value / d
+            return sign * (d * (1-u)**2 + rate*u*(2-u))
+
+        initial, q = first(Fraction(0), field(0), d)
+        assert initial == start and q == sign*d and field(q) == slope
+        events = [first(start, slope, Fraction(k, 4)) for k in (3, 4, 5, 7)]
+        a, b, c, last = (time for time, _ in events)
+        assert a < b < c < last < end
+        assert float(a) == float(b) == float(c) and float(last) == float(end)
+        for time, contact in events:
+            assert slope * (time - start) == contact
+        assert q + slope * (c - initial) == sign * Fraction(5, 2)
+        assert q + slope * (Fraction(float(c)) - initial) == sign * Fraction(9, 4)
+
+
+def test_liqss_exact_affine_forecast_and_stored_forecast():
+    from argesim_benchmarks.solvers import advanced_qss as aq
+
+    # Teaching reference for the unpaired, in-band damped solution.
+    # Preserve the raw affine data, then evaluate with the fresh inputs.
+    def reference(a, old, fresh):
+        slope = -Fraction(old[1], a)
+        offset = (slope - old[0]) / a
+        assert a < 0 and abs(offset) <= 1
+        u0, u1 = fresh
+        p0 = a*a*offset + u1 + a*u0
+        p1 = a*a*slope + a*u1
+        root = -p0 / p1 if p1 else math.inf
+        direction = root if 0 < root <= 2 else math.inf
+        return (offset, slope), (p0, p1), direction
+
+    exact, coeffs, wait = reference(-49, (1, 1), (1, 1))
+    assert exact == (Fraction(48, 2401), Fraction(1, 49))
+    assert coeffs == (0, 0) and wait == math.inf
+    assert -49*exact[0]+1 == exact[1] and -49*exact[1]+1 == 0  # x == q_minus
+    q = aq._damped_liqss2_candidate([0, 1, 0.5], [0, 0], [1, 1], -49., 1.)
+    assert q == list(map(float, exact))
+    residual = [2401*Fraction(q[0])-48, 2401*Fraction(q[1])-49]
+    assert -residual[0] / residual[1] == Fraction(50, 49)
+    rhs = [1 - 49*v for v in q]
+    u = aq._input_coefficients(0, [q], [rhs], [[-49.]], 2)
+    d = aq._estimated_derivative_polynomial(-49., q, u, 2)
+    assert d == [2**-47, -2**-47]
+    assert aq._boundary_time([0, rhs[0], rhs[1]/2], [0, q[1]], 1., 2.) == math.inf
+    assert aq.first_positive_root(d, 2., time_tolerance=1e-12) == 1
+    # A changed input can make precisely the same small coefficients genuine.
+    _, changed, hit = reference(-1, (0, 0), (0, Fraction(1, 2**47)))
+    assert changed == tuple(d) and hit == 1
+    # Recompute after changing a neighbor with a nonzero, rounded old message.
+    for sign, stored_hit in ((-1, math.inf), (1, 0.04)):
+        shift = Fraction(sign, 2**47)
+        fresh = (1, 1 + shift)
+        _, _, raw_hit = reference(-49, (1, 1), fresh)
+        assert raw_hit == Fraction(1, 49)
+        neighbor = list(map(float, fresh))
+        rates = [value - 49*v for value, v in zip(neighbor, q, strict=True)]
+        inputs = aq._input_coefficients(
+            0, [q, neighbor], [rates, [neighbor[1], 0.]], [[-49., 1.], [0., 0.]], 2,
+        )
+        polynomial = aq._estimated_derivative_polynomial(-49., q, inputs, 2)
+        assert aq.first_positive_root(polynomial, 2., time_tolerance=1e-12) == stored_hit
+        assert aq._boundary_time([0., rates[0], rates[1]/2], [0., q[1]], 1., 2.) == math.inf
+    for scale in (1, 2**-500):
+        root = aq.first_positive_root([2.1*scale, -1.1*scale], 2., time_tolerance=1e-12)
+        assert abs(root - 21/11) < 1e-11
+
+
+def test_reference_method_uses_the_first_applicable_complete_entry():
+    # The explicit third-order stability polynomial grows in the stiff pilot.
+    z = Fraction(-10)
+    assert 1 + z + z*z/2 + z**3/6 == Fraction(-377, 3)
+    candidates = [("rk45", {"nonstiff"}), ("esdirk32", {"stiff"}), ("Radau", {"stiff"})]
+
+    def first(ordered, required):
+        return next((name for name, supported in ordered if required <= supported), None)
+
+    assert first(candidates, {"stiff"}) == "esdirk32"
+    assert first(reversed(candidates), {"stiff"}) == "Radau"
+    assert first(candidates, {"stiff", "event"}) is None
+    candidates.append(("Radau + brentq", {"stiff", "event"}))
+    assert first(candidates, {"stiff", "event"}) == "Radau + brentq"
+
+
+def test_fsal_trials_follow_the_two_documented_failure_policies():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
+    from argesim_benchmarks.solvers.embedded23 import rk23
+    from argesim_benchmarks.solvers.explicit import rk45
+
+    zero = InitialValueProblem(lambda t, y: (0.0,), 0, (1,), 1)
+    for kernel, growth in ((rk23, 5), (rk45, 10)):
+        run = kernel(zero, initial_step=1 / 32)
+        assert run.times[:3] == (0, 1 / 32, (1 + growth) / 32)
+        assert run.stats.rejected_steps == 0
+
+    calls = []
+
+    def fail_second_call(t, y):
+        calls.append(t)
+        return (math.nan if len(calls) == 2 else 0.0,)
+
+    problem = InitialValueProblem(fail_second_call, 0, (1,), 1)
+    retry = rk23(problem, initial_step=1 / 4, min_step=1 / 32)
+    assert retry.times[1] == 1 / 8
+    assert retry.stats.rejected_steps == 1
+    assert retry.stats.rhs_evaluations == len(calls)
+    assert calls.count(0) == 1
+
+    for kernel, minimum, reason in (
+        (rk23, 1 / 4, "at min_step"),
+        (rk45, 1 / 32, "non-finite derivative"),
+    ):
+        calls.clear()
+        with TestCase().assertRaisesRegex(IntegrationError, reason):
+            kernel(problem, initial_step=1 / 4, min_step=minimum)
+        assert len(calls) == 2 and calls[0] == 0
+
+    # A finite ratio can silently become zero if the RMS denominator overflows.
+    from argesim_benchmarks.solvers.explicit import _rms_error
+
+    problem = InitialValueProblem(lambda t, y: (1e305*t**5,), 0, (1e308,), 1)
+    assert 1.75e308 + 0.1*1e308 == math.inf
+    for kernel in (rk23, rk45):
+        run = kernel(problem, initial_step=1, min_step=1, atol=1.75e308, rtol=0.1)
+        assert run.times == (0, 1) and run.states[-1][0] > 1e308
+        assert _rms_error([1e305], [1e308], run.states[-1], [1.75e308], 0.1, kernel.__name__) == 0
+    assert Fraction(10**305, 175*10**306 + 10**307) == Fraction(1, 1850)
+
+
+def test_c19_source_scaling_and_mc_flux_differ_from_the_minmod_example():
+    from argesim_benchmarks.models.c19_groundwater import C19Parameters, c19_rhs
+
+    parameters = C19Parameters()
+    rhs = c19_rhs(parameters, 11, 3, 1.0, 1.0, x_offset=-5.0, y_offset=-1.0)
+    # Unit cell, central injection, no decay or facility.
+    source = rhs(0.0, [0.0] * 33)
+    assert source == rhs(0.0, [1.0] * 33)
+    assert source[16] == 2 / (0.25 * 10) and sum(source) == source[16]
+
+    # At (0, 1, 4) Minmod gives slope 1, MC gives 2. Both left traces
+    # at the first interior face vanish. Transverse gradients vanish too.
+    profile = [0.0, 1.0] + [4.0] * 9
+    velocity = parameters.pore_velocity_x
+    dispersion = parameters.dispersivity * velocity
+    minmod_rate = -velocity * (1 + 1 / 2) + dispersion * (4 - 2)
+    assert math.isclose(minmod_rate - rhs(0.0, profile * 3)[1], velocity / 2)
+    chapter, = (CANONICAL / "band3").glob("ch26_*.tex")
+    text = chapter.read_text(encoding="ascii")
+    assert "MC-Begrenzer mit RK4" in text and "Upwind erster Ordnung" in text
+
+
+def test_cavity_tick_mapping_depends_on_wall_placement():
+    # The wall nodes span N-1 intervals. Halfway walls enclose N.
+    assert Fraction(350000 * 64, 256) == 87500
+    halfway = Fraction(350000 * 65, 257)
+    assert 88521 < halfway < 88522
+    assert round(float(halfway), 1) == 88521.4
+    n = 49152
+    expected = float(Fraction(n * 65, 257))
+    through_time = n * 0.05 / 257 * 65 / 0.05
+    assert abs(through_time - expected) <= math.ulp(expected)
+    assert expected != n / 4
+
+
 def test_brent_scaled_secant_and_resolution_modes_match_the_printed_algorithms():
     from argesim_benchmarks.solvers.roots import EventBracket, brentq
 
@@ -208,6 +588,15 @@ def test_pipeline_contract_and_both_amortization_cases():
         budget = ComputeBudgetRecord("fixture", 1, 0, 100, 20, 0.1, classic)
         assert budget.breakeven_queries == expected
 
+    # breakeven_queries uses a sentinel whenever per-query savings are nonpositive.
+    for classic, tied in ((2, [0]), (1, [0, 1, 2]), (0, [0])):
+        budget = ComputeBudgetRecord("zero", 1, 0, 0, 0, 1, classic)
+        assert budget.breakeven_queries == (0 if classic > 1 else math.inf)
+        assert [m for m in range(3) if m == m*classic] == tied
+        assert [m for m in range(3) if m < m*classic] == ([1, 2] if classic > 1 else [])
+    assert math.ceil(50 / (Fraction("0.3") - Fraction("0.1"))) == 250
+    assert math.ceil(50 / (0.3 - 0.1)) == 251
+
 
 def test_two_node_dual_witness_is_scoped_and_recomputes_exactly():
     matrix = ((3, -1), (-1, 3))
@@ -256,6 +645,12 @@ def test_listing_crosswalk_uses_exact_inventory_spans():
         assert body.index(end) >= len(body) - len(lines[int(last) - 1])
         block = body[:body.index(end) + len(end)]
         assert hashlib.sha256(block).hexdigest() == row["candidate_sha256"]
+
+    push, = (r for r in rows if r["path"].endswith("/ch21_pde_lbm_solver.tex")
+             and r["kind"] == "API_OR_IMPLEMENTATION")
+    caption = "[printed push loop]"
+    assert evidence.count(caption) == 1
+    assert f"{caption}(../../../../{push['path']}#L{push['candidate_line']})" in evidence
 
 
 def test_d2q9_neighbors_and_measured_layout_ratio():

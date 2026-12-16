@@ -83,7 +83,7 @@ Sei $Q^\ast = (Q_1^\ast, \dots, Q_m^\ast)$ der Referenzvektor und $Q = (Q_1, \do
     S(Q, Q^\ast) = \max_{j = 1, \dots, m} \frac{\abs{Q_j - Q_j^\ast}}{b_j}.
     \label{eq:III_1_score_S}
   \end{equation}
-  Ein Lauf gilt genau dann als bestanden (\texttt{pass}), wenn das Ereignistor passiert ist und $S(Q, Q^\ast) \le 1$ erf\"ullt ist; bei $S > 1$ liegt ein Genauigkeitsverlust (\texttt{accuracy\_miss}) vor.
+  Das Genauigkeitsziel ist bei $S(Q,Q^\ast)\le1$ erreicht. Ein Lauf besteht (\texttt{pass}), wenn und nur wenn er das Ereignistor passiert, dieses Ziel erreicht und das Zeitlimit $T_{p,s}\le T_{\max}$ einh\"alt. Nach bestandenem Tor protokolliere $S>1$ als \texttt{accuracy\_miss} und $T_{p,s}>T_{\max}$ als \texttt{timeout}, gegebenenfalls beides.
 \end{enumerate}
 \end{definitionbox}
 
@@ -257,11 +257,11 @@ Auf dem Grundwasserbenchmark~C19R (Brunnen bei $x = 5\,\text{m}$ an Tag~10, $21{
 \begin{algorithmus}[Auswertung von Fehlerbudget, Pareto-Front und Dolan--Mor\'e-Profil]
 \label{alg:III_1_evaluation}
 \begin{enumerate}
-  \item \textbf{Eingabe}: Kandidatenl\"aufe $\{(p, s, T_{p,s}, Q_{p,s}, E_{p,s})\}$,\\ Referenzdaten $\{(p, Q_p^\ast, E_p^\ast, \atol_p, \rtol_p)\}$ sowie Zeitlimit $T_{\max}$ und ggf.\ deklariertes Ereignisfenster.
+  \item \textbf{Eingabe}: Kandidatenl\"aufe $\{(p, s, T_{p,s}, Q_{p,s}, E_{p,s})\}$,\\ Referenzdaten $\{(p, Q_p^\ast, E_p^\ast, \atol_p, \rtol_p)\}$ sowie Zeitlimit $T_{\max}$ und ggf.\ deklariertes Ereignisfenster. Verlange positive endliche Laufzeiten f\"ur abgeschlossene L\"aufe, $\atol_{p,j}>0$ und $\rtol_{p,j}\ge0$. Ohne Abschluss bis zum Zeitlimit gilt \texttt{timeout} mit $r_{p,s}=\infty$ und ohne Eintrag in die Front. Ein deklariertes Zeitfenster $[a_i,b_i]$ akzeptiert die zugeh\"orige Schaltzeit $\tau_i$ genau bei $a_i\le\tau_i\le b_i$.
   \item \textbf{F\"ur jedes Paar $(p,s)$}: Pr\"ufe das Ereignistor gegen $E_p^\ast$ einschlie{\ss}lich des gegebenenfalls deklarierten Schaltzeitfensters. Falls nicht bestanden: markiere \texttt{event\_mismatch}, setze $r_{p,s} = \infty$. Sonst berechne $S_{p,s} = \max_j \abs{Q_{p,s,j} - Q_{p,j}^\ast}/(\atol_{p,j} + \rtol_{p,j}\abs{Q_{p,j}^\ast})$. Markiere \texttt{pass} genau dann, wenn $S_{p,s} \le 1$ und $T_{p,s} \le T_{\max}$.
   \item \textbf{Bestzeiten}: F\"ur jedes Problem~$p$ bestimme $t_p^\ast = \min \{T_{p,s} : (p,s)\text{ hat Status \texttt{pass}}\}$ und setze $r_{p,s} = T_{p,s} / t_p^\ast$ f\"ur bestandene L\"aufe, sonst $r_{p,s} = \infty$ (ohne bestandenen Lauf wird kein Minimum gebildet; alle Verh\"altnisse auf $p$ sind dann $\infty$).
   \item \textbf{Dolan--Mor\'e-Kurven}: Sortiere f\"ur jedes $s \in \mathcal{S}$ die endlichen Werte $r_{p,s}$ und berechne $\rho_s(\tau) = \frac{1}{\abs{\mathcal{P}}}\sum_{p \in \mathcal{P}} \mathbf{1}\{r_{p,s} < \infty,\; r_{p,s} \le \tau\}$ f\"ur endliche $\tau \ge 1$.
-  \item \textbf{Pareto-Filter}: Sortiere abgeschlossene Paare mit endlichem $(T, S)$ lexikographisch aufsteigend ($T$ aufsteigend, bei gleichem $T$ sekund\"ar $S$ aufsteigend) und behalte genau jene Punkte, deren $S$-Wert echt kleiner ist als das Minimum aller vorangehenden $S$-Werte. F\"ur die \emph{zul\"assige} Front f\"uhre denselben Filter nur auf bestandenen L\"aufen aus.
+  \item \textbf{Pareto-Filter.} Sortiere f\"ur jedes Problem getrennt die abgeschlossenen L\"aufe mit bestandenem Ereignistor und endlichem $(T,S)$ lexikographisch nach aufsteigender Laufzeit und dann aufsteigendem Fehler. Fasse identische Messpaare zu Gruppen zusammen. Behalte alle Konfigurationen einer Gruppe genau dann, wenn ihr $S$ kleiner ist als das Minimum der fr\"uheren Gruppen (anfangs $+\infty$). F\"ur die \emph{zul\"assige} Front filtere auf dieselbe Weise nur bestandene L\"aufe.
 \end{enumerate}
 \end{algorithmus}
 

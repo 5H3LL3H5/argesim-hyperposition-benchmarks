@@ -22,11 +22,14 @@ NOT VERIFIED. The #133 editions remain distinct.
 The [resolved page and entry matrix](source-transfer-matrix.csv) has 169 data
 rows. Of the 153 physical PDF pages, 88 have distinct contents under the review
 procedure. Each row keeps the historical decision and status at
-`803ad2fff0f864aef5fab608453cbd666a9f9269`. Current bindings were resolved in the
+`803ad2fff0f864aef5fab608453cbd666a9f9269`. Initial bindings were resolved in the
 working tree based on PR #152 head `eec9f956f048899c525ce2184ba0656d4bf13fa9`.
 Treat that commit as the integration base. The PR main base was
 `fd16647b3a08f2453e329d3e4bba21eb95228bbb`. The CSV `binding_at_integration` field
 uses `path:line#label`, with ` | ` separating multiple bindings.
+The W04 corrections based on `324e864ff7036683c4a971cb60c97a71ff409e8e`
+move 14 of the 59 distinct targets. Only the line numbers in that field
+change across 95 rows. Source pages, labels, decisions and rights stay fixed.
 German prose and mathematical symbols in the derived CSV use ASCII spellings.
 The externally supplied CSV digest above the editorial guide identifies the
 original UTF-8 bytes.

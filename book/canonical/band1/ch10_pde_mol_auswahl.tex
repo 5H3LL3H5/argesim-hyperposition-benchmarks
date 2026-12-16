@@ -372,16 +372,16 @@ Bei vier geschlossenen Finite-Volumen-Zellen mit inneren Grenzfl\"ussen $F_{3/2}
 
 \begin{algorithmus}[Systematische Verfahrensauswahl und MOL-L\"osungsablauf]
 \label{alg:I_10_selection}
-\textbf{Eingabe:} Physikalisches Modell (Bilanzgleichungen, Randbedingungen, Schaltbedingungen, Zielgr\"o{\ss}en und Toleranzbudget).
+\textbf{Eingabe:} Physikalisches Modell (Bilanzgleichungen, Randbedingungen, Schaltbedingungen, Zielgr\"o{\ss}en und Toleranzbudget). Lege vorab Vergleichsgr\"o{\ss}en, positive Fehlerbudgets und die Reihenfolge der zul\"assigen Kandidaten bei Gleichstand fest.
 \begin{enumerate}
   \item \textbf{Strukturpr\"ufung:}
   \begin{enumerate}
-    \item Gibt es r\"aumliche Ableitungen? Falls ja: w\"ahle MOL (FD/FV/FEM) gem\"a{\ss} Geometrie und Erhaltungsform (bzw.\ LBM bei komplexer Str\"omung) und pr\"ufe Randtyp (Dirichlet/Neumann/Robin/Einlass).
+    \item Pr\"ufe Randtyp und Erhaltungsform. Vergleiche bei r\"aumlichen Ableitungen passende Ans\"atze: FD auf regul\"aren Gittern, FV f\"ur lokale Flussbilanzen, FEM f\"ur schwache Formen auf angepassten Netzen. LBM ist bei passendem Str\"omungsregime eine Alternative mit eigener Zeittaktung.
     \item Treten algebraische Bindungen auf? Bestimme den Differentiationsindex $\nu$: Bei $\nu = 1$ direkt DAE-Solver (\texttt{IDA}/\texttt{Radau}), bei $\nu \ge 2$ Indexreduktion pr\"ufen. F\"ur regul\"are holonome mechanische Systeme kommt auch \texttt{RATTLE} in Frage.
     \item Treten Schaltereignisse oder St\"o{\ss}e auf? Definiere Modi, gerichtete W\"achter und Reset-Regeln inklusive Zeno-Abbruchkriterium.
   \end{enumerate}
-  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Sch\"atze $\hstep_{\mathrm{Beob}}\cdot \abs{\lambda_{\max}}$ (bei MOL-Diffusion $\sim 4\alpha\hstep/\dx^2$). Falls $\gg 1$: w\"ahle L-stabiles implizites Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}) oder \texttt{BDF} nach Stabilit\"atsgebiet der Ordnung (\kapref{ch:I_7}: A-stabil mit steifer D\"ampfung f\"ur Ordnung~1--2, $A(\alpha)$-stabil f\"ur Ordnung~3--6), sonst explizites eingebettetes Paar (\texttt{DP5(4)}, \texttt{BS3(2)}).
-  \item \textbf{Verifikation:} Trenne bei PDEs Raumfehler ($\dx$-Studie bei kleinem $\hstep$) und Zeitfehler ($\hstep$-Studie bei festem Gitter) und pr\"ufe Erhaltungsgr\"o{\ss}en (Masse, Energie, TVD).
+  \item \textbf{Zeitskalen- und Stabilit\"atspr\"ufung:} Wende die folgende Wahl nur auf nach der Zeitableitung aufgel\"oste ODEs an. Bei verbleibenden algebraischen Bindungen gilt die DAE- oder Zwangsbehandlung aus Schritt~1. F\"ur abklingende Moden warnt $\hstep_{\mathrm{Beob}}\abs{\lambda_{\max}}\gg1$ vor einem Stabilit\"atsengpass. Bei eindimensionaler Diffusion mit zentralen Differenzen liegt der Betrag der schnellsten Eigenrate f\"ur feine Gitter bei etwa $4\alpha/\dx^2$. Pr\"ufe beim gew\"unschten Versuchsschritt $h$ f\"ur jede solche Mode, ob $\abs{R(h\lambda)}\le1$ f\"ur die fortschreibende Formel des expliziten Paares (\texttt{DP5(4)}, \texttt{BS3(2)}) gilt. Das ist ein modaler Test, kein allgemeiner Stabilit\"atsbeweis. Vergleiche bei zu kleinen stabilen Schritten auch L-stabile Verfahren (\texttt{ESDIRK32}, \texttt{Radau~IIA}) oder \texttt{BDF} nach Stabilit\"atsgebiet der Ordnung (\kapref{ch:I_7}: A-stabil mit steifer D\"ampfung f\"ur Ordnung~1--2, $A(\alpha)$-stabil f\"ur Ordnung~3--6).
+  \item \textbf{Verifikation:} Verfeinere bei PDEs das Gitter bei kleinem Zeitschritt und danach die Zeit bei festem Gitter. Vergleiche Zielgr\"o{\ss}en und Bilanzreste mit Referenz und Budget. F\"ur einen skalaren periodischen TVD-Test fordere $\sum_i\abs{u_{i+1}^{n+1}-u_i^{n+1}}\le\sum_i\abs{u_{i+1}^{n}-u_i^{n}}$. Unter allen budgettreuen L\"aufen w\"ahle den schnellsten im gleichen Messprotokoll. Ist keiner zul\"assig, melde dies.
 \end{enumerate}
 \end{algorithmus}
 

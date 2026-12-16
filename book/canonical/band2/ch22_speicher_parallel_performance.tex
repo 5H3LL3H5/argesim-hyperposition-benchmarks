@@ -234,9 +234,9 @@ das akzeptierte Fehlerbudget und den Messumfang
 \begin{enumerate}
 \item Verlange eine positive ganzzahlige Workerzahl und endliche,
 nichtnegative Zeiten. Verlange Strong- oder Weak-Scaling.
-Ordne $p$ anhand der Topologie dem Hardware-Regime zu.
-\item Falls $T_p=0$: Die API gibt $S=E=\infty$ als Sonderwert
-zur\"uck. Eine nicht aufgel\"oste Messdauer ist kein
+Seien $c$ die Zahl physischer Kerne und $l\ge c\ge1$ die Zahl logischer CPUs. Die API meldet bei $p=1$ \texttt{serial}, bei $1<p\le c$ \texttt{physical\_cores} und bei $p>c$ \texttt{smt}. Die letzte Bezeichnung bleibt bei $p>l$ bestehen, obwohl dann \"Uberbelegung vorliegt.
+\item Falls $T_p=0$: Die API gibt $S=E=\infty$ als Sonderwert auch bei $T_1=0$
+zur\"uck. Dies ist eine API-Konvention auch f\"ur den mathematisch undefinierten Quotienten $0/0$. In diesem Zweig bleibt $f_e$ undefiniert und das Verlangsamungsflag ist falsch. Eine nicht aufgel\"oste Messdauer ist kein
 physikalischer Beschleunigungsnachweis.
 \item Sonst berechne
 \[

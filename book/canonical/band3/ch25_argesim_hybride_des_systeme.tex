@@ -105,9 +105,9 @@ F\"ur hybride und stochastische DES-Benchmarks sichern drei algorithmische Werkz
 \begin{algorithmus}[Lehrmodell eines \texttt{HyperTime}-Kalenders mit Vorrangregel]
 \label{alg:III_3_hypertime_des}
 \begin{enumerate}
-  \item \textbf{Warteschlange}: Verwalte eine Min-Heap-Queue mit Vergleichsschl\"ussel $(t, m, \text{prio}, \text{seq})$ und separaten Ereignisdaten.
-  \item \textbf{Zeitfortschritt}: Entnimm das n\"achste Element $(t, m, \dots)$; falls $t > t_{\text{end}}$, beende den Lauf.
-  \item \textbf{Zustands\"ubergang}: F\"uhre den diskreten Zustandswechsel aus; neue abgeleitete Ereignisse zum selben Zeitpunkt erhalten $(t, m + 1)$, neue physikalische Ereignisse nach Dauer $\Delta t > 0$ erhalten $(t + \Delta t, 0)$.
+  \item \textbf{Warteschlange}: Verwalte eine Min-Heap-Queue mit Vergleichsschl\"ussel $(t, m, \text{prio}, \text{seq})$ und separaten Ereignisdaten. Modellspezifische Daten, Handler, ggf.\ Integrator und Regler sowie ein positives ganzzahliges Ereignislimit $B$ pro Aufruf sind vorzugeben. Starte mit $n=0$.
+  \item \textbf{Zeitfortschritt.} Beende den Lauf bei leerer Warteschlange oder wenn die kleinste Zeit nach $t_{\text{end}}$ liegt. Lasse sp\"atere Eintr\"age in der Warteschlange. Andernfalls brich bei $n\ge B$ vor der Entnahme mit Fehler ab. Entnimm das kleinste Element und setze die Uhr auf dessen Paar $(t,m)$.
+  \item \textbf{Zustands\"ubergang}: F\"uhre den diskreten Zustandswechsel aus; neue abgeleitete Ereignisse zum selben Zeitpunkt erhalten $(t, m + 1)$, neue physikalische Ereignisse nach Dauer $\Delta t > 0$ erhalten $(t + \Delta t, 0)$. Erh\"ohe $n$ auch bei reinen Mikroschritten um eins und wiederhole ab Schritt~2. Die folgenden Regeln pr\"azisieren die Verarbeitung.
   \item \textbf{Konfliktaufl\"osung (z.~B.~C10)}: Fordern zwei Akteure dieselbe freie Ressource bei demselben Paar $(t,m)$ an, kommt die kleinere \texttt{prio} zuerst an die Reihe. F\"ur C10 erh\"alt der Linksgriff die kleinere Kennzahl. Bei gleicher Priorit\"at entscheidet die fortlaufende Einf\"ugenummer \texttt{seq}.
   \item \textbf{Hybride Kopplung (C09)}: Periodische Abtastereignisse $(k T_{\text{ab}}, 0)$ lesen den kontinuierlichen Integratorzustand exakt am Gitterpunkt aus und aktualisieren die konstante Stellgr\"o{\ss}e f\"ur das n\"achste Intervall.
 \end{enumerate}
@@ -203,17 +203,17 @@ $(t,m)=(0,0)$, $s=0$.
 \par\smallskip
 \textbf{Prozedur Einf\"ugen} ($t_e,m_e,p_e,\mathrm{Typ},\mathrm{Daten}$):
 \begin{enumerate}
-\item Falls $(t_e,m_e)<_{\mathrm{lex}}(t,m)$: Fehler melden.
+\item Verlange endliche nichtnegative Zeiten und ganzzahlige Mikroschritte $m_e\ge0$. Verwirf $(t_e,m_e)<_{\mathrm{lex}}(t,m)$ mit Fehler. F\"ur ein vom laufenden Handler erzeugtes Ereignis fordere bei $t_e=t$ den Schritt $m_e=m+1$, bei $t_e>t$ den Schritt $m_e=0$. Gemeinsam vorgegebene Anfangsereignisse d\"urfen dasselbe Paar tragen.
 \item $s\gets s+1$; lege das Ereignis mit Schl\"ussel
 $(t_e,m_e,p_e,s)$ in $Q$ ab.
 \end{enumerate}
 \textbf{Prozedur Ausf\"uhren} ($T$):
 \begin{enumerate}
-\item $n\gets0$.
+\item Fordere eine endliche Grenze $T\ge t$ und ein positives ganzzahliges Ereignislimit $B$. Setze $n\gets0$.
 \item Solange $Q\neq\varnothing$ und die kleinste physikalische
 Ereigniszeit in $Q$ h\"ochstens $T$ ist:
   \begin{enumerate}
-  \item $e\gets$ entnimm das Ereignis mit kleinstem
+  \item Bei $n\ge B$ brich vor der Entnahme mit Fehler ab. Sonst $e\gets$ entnimm das Ereignis mit kleinstem
   lexikographischem Schl\"ussel.
   \item $(t,m)\gets(t_e,m_e)$.
   \item F\"uhre den modellabh\"angigen Ereignishandler aus;

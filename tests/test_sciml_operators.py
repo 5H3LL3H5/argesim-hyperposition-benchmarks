@@ -88,6 +88,17 @@ class SciMLDiagnosticsTests(unittest.TestCase):
             for j in range(i + 1, 4):
                 self.assertEqual(sets[i] & sets[j], set())
 
+        # The binary64 product 0.55*110 is just above the exact tie 60.5.
+        keys = list(range(110)) * 2
+        rows = np.arange(440, dtype=np.float64).reshape(220, 2)
+        parts = split_train_select_cal_test(keys, rows, seed=2027)
+        groups = [{keys[i] for i in indices} for indices in parts]
+        self.assertEqual([len(g) for g in groups], [61, 15, 16, 18])
+        self.assertEqual(groups[0], set(np.random.default_rng(2027).permutation(110)[:61]))
+        self.assertIn(59, groups[0])
+        for indices, ids in zip(parts, groups, strict=True):
+            self.assertEqual(set(indices), ids | {i + 110 for i in ids})
+
 
     def test_four_way_split_rejects_exact_duplicate_trajectory_input(self) -> None:
         import numpy as np
@@ -690,6 +701,33 @@ class SciMLOperatorTests(unittest.TestCase):
         self.assertEqual(uq["rank"], baseline.calibration_metadata["rank"])
         self.assertEqual(uq["observation_rule"], "all_channels_and_grid_coordinates_at_fixed_horizon_per_trajectory")
         self.assertEqual(uq["observation_horizon"], 0.4)
+
+    def test_hybrid_solver_uses_a_floor_for_the_blend_width(self) -> None:
+        import math
+
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import HybridCorrectedSolver
+
+        model = HybridCorrectedSolver(
+            physics_op=lambda x: 2 * x,
+            residual_op=torch.nn.Identity(),
+            residual_scale=0.5,
+            fallback_fn=lambda x: -torch.ones_like(x),
+            ood_threshold=5e-7,
+            hard_switch_threshold=0.01,
+        )
+        reference = torch.ones(1, 1, 4, 8, dtype=torch.float64)
+        model.calibrate_ood_baseline(reference)
+        probe = reference * (1 + 1e-6)
+        with torch.inference_mode():
+            output, diagnostics = model.forward_with_diagnostics(probe)
+        score, = diagnostics["ood_score"]
+        alpha, = diagnostics["blend_alpha"]
+        self.assertAlmostEqual(score, 1e-6, delta=1e-12)
+        # With the width floor the exponent is -1/4. The bare threshold gives -1.
+        self.assertAlmostEqual(alpha, math.exp(-0.25), delta=1e-8)
+        torch.testing.assert_close(output, alpha * 2.5 * probe - (1 - alpha))
 
     def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
         import torch

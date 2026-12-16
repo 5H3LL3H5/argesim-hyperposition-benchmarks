@@ -313,13 +313,24 @@ Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckag
 
 \begin{algorithmus}[Leckagefreie Systemidentifikation und Rollout-Pr\"ufung]
 \label{alg:III_7_ident}
-\textbf{Eingabe:} Zeitreihen $\{(u_n, y_n)\}_{n=0}^{N-1}$ oder getrennte Versuchsreihen; Sicherheitsabstand $E$ mindestens in der vollen Spannweite aller verwendeten Vergangenheits- und Zielfenster (bei ARX $E \ge \max(n_a, n_b)$, bei Fensteroperatoren entsprechend der Fensterl\"ange); Modellfamilie.\\
+\textbf{Eingabe:} Zeitreihen $\{(u_n, y_n)\}_{n=0}^{N-1}$ oder getrennte Versuchsreihen; Sicherheitsabstand $E$ mindestens in der vollen Spannweite aller verwendeten Vergangenheits- und Zielfenster (bei ARX $E \ge \max(n_a, n_b)$, bei Fensteroperatoren entsprechend der Fensterl\"ange); Modellfamilie. Im C18-Lehrlabor synthetische Reihen mit bekannter Abtastrate, mindestens vier Werten je Reihe, vorgegebenen Startgewichten je Seed und positivem Epochenbudget.\\
 \textbf{Ausgabe:} Identifizierte Parameter $\paramvec$, getrennte Ein-Schritt- und Freilauf-Metriken, Kostenbilanz.
 \begin{enumerate}
   \item \textbf{Strikte Aufteilung vor der Fensterbildung:} Teile die Zeitreihen zun\"achst chronologisch mit Sicherheitsabstand $E$ (\texttt{ChronologicalGroupSplit}) oder trenne nach Anregung (im Lehrlabor je eine Reihe f\"ur Training und Validierung), sodass jedes vollst\"andige \mbox{Lag-,} Eingangs- und Zielfenster ganz innerhalb seines Splits bleibt. Bestimme Normierungsgr\"o{\ss}en $(\mu, \sigma)$ \emph{ausschlie{\ss}lich} auf den Trainingsdaten.
-  \item \textbf{Klassische Referenz zuerst:} Passe ein lineares ARX-Modell mittels spaltenskalierter Householder-QR-Zerlegung an und werte den freien geschlossenen Rollout~\eqref{eq:III_7_c18_arx} auf dem Testdatensatz aus.
-  \item \textbf{Was wird beim C18-Beispiel angepasst?} Der rekurrente Pr\"adiktor speist die eben vorhergesagte Ausgabe in den n\"achsten Zeitschritt ein. Ein kleiner Fehler kann dadurch auf sp\"atere Vorhersagen wirken. Der C18-Treiber verfolgt die Ableitungen der vollst\"andigen Vorhersagefolge nach den Parametern vorw\"arts und verwendet einen ged\"ampften Gauss--Newton-Schritt. R\"uckw\"artsdifferentiation durch die Zeit (BPTT) berechnet dieselbe Kettenregel in umgekehrter Richtung und ist eine andere Implementierungsoption.
-  \item \textbf{Ehrliche Rollout-Bewertung:} Protokolliere Ein-Schritt-Metriken (\emph{Teacher Forcing}) und geschlossenen Freilauf (\emph{Free Run}) getrennt; dokumentiere Datenherkunft und Pr\"ufsummen.
+  \item \textbf{Klassische Referenz zuerst.} Passe \eqref{eq:III_7_c18_arx} ohne Konstante an die unskalierten Signale an. Verwende ab $n=2$ gemessene Vergangenheitswerte. Erg\"anze die Matrix um $10^{-5}I_4$, die rechte Seite um Nullen und l\"ose per spaltenskalierter Householder-QR-Zerlegung. Starte jeden Freilauf mit den ersten beiden Ausg\"angen der jeweiligen Reihe, verwende danach nur vorhergesagte Ausg\"ange.
+  \item \textbf{Rekurrentes C18-Modell.} Bestimme Mittelwerte und Populationsstreuungen nur an der Trainingsreihe der L\"ange $N$. Zentriere und skaliere damit Ein- und Ausgang getrennt (bei Konstanz Divisor eins). F\"ur die vier Argumente $z_n$ aus \eqref{eq:III_7_dynamic_ann} sei $f_\theta(z)=c+\sum_{j=1}^{10}v_j\tanh(w_j\transpose z+b_j)$. Mit $J_0=J_1=0$ berechne im freien Trainingslauf die Zeilen der Ausgangsableitung vorw\"arts,
+    \[
+      J_n=\partial_\theta f_\theta(z_n)
+            +\partial_1 f_\theta(z_n)J_{n-1}
+            +\partial_2 f_\theta(z_n)J_{n-2}.
+    \]
+    Staple ab $n=2$ die Zeilen $J_n$ und Fehler $r_n=y_n-\hat y_n$. Bilde die Diagonalmatrix $D$ mit $D_{jj}=\max(\|J_{:,j}\|_2,\sqrt{N-2})$, $L=JD^{-1}$. Starte mit $\lambda=10^{-3}$ und l\"ose je Versuch
+    \[
+      (L\transpose L+\lambda I)p=L\transpose r,\qquad
+      \theta'=\theta+D^{-1}p .
+    \]
+    Brich bei nicht endlicher Anfangsnorm ab. Beende die Anpassung bei nicht endlicher Spaltenskalierung. Akzeptiere nur bei kleinerer Fehlernorm $a=\|r\|_2$ und endlichen neuen Ableitungen. Setze dann $\lambda\gets\max(10^{-12},\lambda/3)$, sonst verzehnfache $\lambda$ und wiederhole. Beende bei null Fehler, zw\"olf Fehlschl\"agen in einer Epoche, erreichtem Budget oder $a_{\rm alt}-a\le10^{-10}\max(a,10^{-12})$ nach Annahme. W\"ahle den kleinsten Trainings-RMSE im Freilauf (bei Gleichheit den ersten Seed).
+  \item \textbf{Auf der Originalskala auswerten.} Trenne Ein-Schritt-Prognose mit bekannten vergangenen Ausg\"angen und Freilauf. Berichte je Reihe ab $n=2$ Pearson-Korrelation (bei Konstanz hier null) und lineare Ausgleichssteigung von $y_n-\hat y_n$ gegen die Zeit. Trenne Training und unabh\"angige Validierung. Protokolliere Herkunft und SHA-256 \"uber Abtastrate, Verdickung und Kraft (kompaktes UTF-8-JSON mit sortierten Schl\"usseln). Erg\"anze f\"ur $m$ Anfragen Daten-, Trainings- und $m$-fache Inferenzkosten gegen $m$ Referenzkosten bei gleichem Fehlerbudget.
 \end{enumerate}
 \end{algorithmus}
 
