@@ -36,7 +36,13 @@ def test_workflow_and_balance_checks_survive_blind_extraction(tmp_path):
 
     workflow = algorithm(1)
     assert r"\log_2(D(h)/D(h/2))" in workflow
-    assert "Ereignisfolge" in workflow and "Referenzablauf" in workflow
+    for condition in (
+        "eine Referenzfolge",
+        "identische Ereigniskennungen in derselben Reihenfolge",
+        "aller Wiederholungen",
+        r"jedes Paar endlicher Zeiten $\abs{t_i-t_i^{\rm ref}}\le\delta_t$",
+    ):
+        assert condition in workflow, condition
     model = algorithm(2)
     assert r"\dot{B}_{\mathrm{ein}}-\dot{B}_{\mathrm{aus}}+\Sigma_B" in model
     assert r"i^+-i^-=(\Usrc^+-\Usrc^-)/\Rres" in model
@@ -159,6 +165,271 @@ def test_benchmark_and_operator_rules_survive_blind_extraction(tmp_path):
             r"\texttt{esdirk32}", "stoppe mit Diagnose",
         ),
     })
+
+
+def test_rk_and_event_boundary_rules_in_the_extracted_algorithms(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 1, {
+        1: (
+            "Toleranzen im zweiten Lauf durch zehn", r"\abs{t_i-t_i^{\rm ref}}\le\delta_t",
+            "Wiederholungen", "keine globale Fehlerschranke",
+        ),
+        2: (
+            r"D_g^{-1}(\partial g/\partial z)D_z", r"\max_i(\abs{r_i}/s_i)",
+            r"\min_{\|v\|_2=1}\|Jv\|_2", "einmaliges Ableiten",
+            r'positive Schwelle strikt \"ubersteigen',
+        ),
+        4: (
+            "jedes neu berechnete", "bevor du Feld oder Jacobi-Matrix",
+        ),
+        5: (
+            r"\tau_A\ge0", "mit aufsteigendem $j$", r"t_+=\tend", r"r\le\hstep_{\mathrm{nom}}",
+            "$t_i=t_+$", r"t \leftarrow t_+",
+        ),
+        6: (
+            r"\tau_A\ge0", "mit Rundung nach jeder Addition",
+            "exakt gleichen gespeicherten Werten", "identischer Auswertungszeit",
+        ),
+        9: (
+            "gib diese Mitte", "nur bei Zahlengleichheit", "fasst keine Ereignisse zusammen",
+        ),
+        10: (
+            "P_5(z)+z^6/600", "R(z)=P_3(z)", "an einer Mode", "mindestens zwei Gitter",
+            "mindestens zwei Schrittweiten", r'letzte \"Anderung',
+        ),
+    })
+
+
+def test_solver_and_parallel_event_inputs_in_the_extracted_algorithms(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        11: (
+            r"Teste zur Zeit $\tzero$", "zwei fehlerhaften Testfunktionen", "$d+1$ Nullen",
+            "eigenem Speicher", r'unabh\"angig von $P$ ein skalares Testproblem',
+        ),
+        12: (
+            "Folgezustand und Feld", r"Bei $t=\tend$ ende", r"$\mathrm{evals}$ um eins",
+            r'des vollst\"andigen Versuchs',
+        ),
+        15: (
+            "$N=600$", "durch Multiplikation mit dem ganzen", r"> \texttt{BrakeTimeout}",
+            "geschlossenen Intervalls", r"s_{\mathrm{Sek}} &= b - \frac{(b-a)v}{v - u}",
+            r"left\_value", "gerundeten Quotienten", "nichtendlicher Funktionswert",
+            r"$N_{\max}=100$", r"exact\_guard\_zero", r"time\_tolerance", r"$k\leftarrow0$",
+            "Bei unbekanntem Modus",
+        ),
+        16: (
+            r"e_j=\ta_j=0", "Gleichheit beider Zeitanteile", "auch die Mikroschritte", "math.inf",
+            "Planung in der Vergangenheit", "sie trennt keinen Beutel",
+            r'Zeitpaar, Priorit\"at und Sequenznummer',
+        ),
+        17: (
+            "eine Bibliothek voraus",
+            "alle verschiedenen reellen Wurzeln im angegebenen Intervall", "ohne Zwischenrundung",
+            r"\tend=\tau_j+1/2", "$r_{i,k}$", r"Endwerte $x_i(\tend)$",
+            r'W\"ahle die kleinste positive Wurzel $s$',
+            r'alle verschiedenen reellen Wurzeln, auch Ber\"uhrungen',
+            "bei Gleichstand zur geraden", r'Die gerundeten Werte dienen nur dieser Pr\"ufung',
+            "ob $x_i(0)-q_i(0)$ exakt dem gespeicherten Rand", r"setze $\tau_j\leftarrow t_*$",
+            r"den Eintrag $(\tau_j+s, j, \mathrm{ver}_j)$ ein",
+            r"Kalender leer oder $t_* \ge \tend$",
+            r"Kalendereintrag $(\tau_j+s, j, \mathrm{ver}_j)$ ein",
+            r"um die exakte Differenz $t_*-\tau_j$",
+        ),
+        18: (
+            r"endliche Gleichzeitigkeitstoleranz $\tau\ge0$", "Vorgabe im Rechenkern $10^{-12}$",
+            r"D_m(s^k)-A_{\alpha\beta}D_m b_k", r"\delta_{m0}X_\alpha",
+            "ohne Division durch $m!$", r'erste zul\"assige Zeile',
+        ),
+        19: (
+            "Suchindex $c=0$", r"$b\ge c$", "auch bei leerem Fach", "ersten lebenden Rest",
+        ),
+        20: (
+            r'Index in der vom \"Ubergang zur\"uckgegebenen Folge', "ab null vor jeder Filterung",
+            "nur das eigene Tripel", "dieselben Ausgabepositionen",
+            "nichtnegativer rationaler Makrozeit", "einzelne Schleife", r"\texttt{msg\_id}",
+            "beim Rollback nie", r'beh\"alt ihre ID',
+        ),
+    })
+
+
+def test_study_inputs_and_certificates_in_the_extracted_algorithms(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        23: (
+            "in beiden Fronten", "jenseits des Zeitbudgets", r"accuracy\_miss",
+            r'Beide Vermerke k\"onnen gemeinsam auftreten',
+        ),
+        27: (
+            "$f_k=w_k$", "beider Ecken", r"$z_k=f_{\bar k}$", r"f_k^{\rm neu}(x)=z_k(x)",
+            "auch bei $n=0$", r"$2\cdot257^2$ Zeilen", "$2(257i+j)+c$", "alle Wandknoten",
+            "durch $U_0$ normiert",
+        ),
+        28: (
+            r"raw\_seconds", r"iqr\_seconds", r"ensure\_ascii=True", "ohne Vorrundung",
+            "keine festen Klassengrenzen", r"\karpflatt(p)=0", r"\karpflatt(p)=1",
+        ),
+        29: (
+            r'f\"unf endlichen Wertepaaren', r"sampling\_hz", "thickening",
+            r'Dateipr\"ufsumme der Quelle bleibt getrennt', r"\lfloor bN\rfloor",
+            "u_{n-1},u_{n-2}", "lasse wieder $E$ aus",
+        ),
+        30: (
+            "PCG64", "permutation", "geordneten ID-Listen", "float32", "nativer Bytefolge",
+            "$3/1/1/1$", "$0{,}4$ Zeiteinheiten", "$N=59$",
+        ),
+        31: (
+            "ohne Normierungsfaktor", r"fallback\_triggered", r"blend\_alpha", "$0{,}9995$",
+        ),
+        32: (
+            r"$\tdot{\podcoord}$ an jedem Knoten direkt",
+            r"$\tdot{\statevec{x}}=\mat{A}\statevec{x}", "demselben RK4",
+        ),
+        33: (
+            "Korrekturvektor", r"I_{-1}=\{u_{\rm prev}\}", "$s=(b-a-d)/2$", "Projektionsfehler",
+            "60 Verdopplungen", "W&=I+GY", r"\rho(A-BK)<1-10^{-12}", "$J=I-KC_a$",
+            "Melde dann den Zielfehler", "ganzen Horizont", "Winkelgeschwindigkeit",
+        ),
+        34: (
+            r"\varepsilon_P\ge0", "Endfehlergrenze", "zuerst gegen null",
+            "asymptotische Konvergenz", r'Summe h\"ochstens $\budget_j$', "gemeinsamer Endpunkt",
+        ),
+    })
+
+
+def test_row_rounding_and_shortened_rk_endpoints():
+    # A left fold and a single correctly rounded sum can disagree.
+    row = (1 / 6, 2 / 3, 1 / 6)
+    partial = 0.0
+    for term in row:
+        partial += term
+    assert partial == math.nextafter(1.0, 0.0)
+    assert math.fsum(row) == 1.0
+    assert 0.0 < 1.0 - partial <= 1e-14
+    perturbed = (*row[:2], math.nextafter(row[2], math.inf))
+    assert abs(math.fsum(perturbed) - 1.0) <= 1e-14
+    assert perturbed != row  # Row consistency does not imply the FSAL identity.
+    t, end = -1.0, 2.0**-54
+    assert end - t == 1.0
+    assert t + (end - t) == 0.0 < end
+
+
+def test_modal_stability_from_the_advancing_tableaux():
+    # Evaluate y' = z y for a unit step from y=1, with exact printed fractions.
+    chapter, = (CANONICAL / "band1").glob("ch06_*.tex")
+    lines = chapter.read_text(encoding="ascii").splitlines()
+
+    def entries(line):
+        return [Fraction(item.strip() or "0") for item in line.rstrip("\\ ").split("&")[1:]]
+
+    for order, stages in ((3, 4), (5, 7)):
+        index, = (i for i, line in enumerate(lines) if rf"\statevec{{b}}^{{[{order}]}}" in line and "&" in line)
+        weights = entries(lines[index])
+        rows = [line for line in lines[:index] if "&" in line][-stages:]
+        table = [entries(line) for line in rows]
+        for line, row in zip(rows, table, strict=True):
+            assert sum(row) == Fraction(line.split("&", 1)[0].strip())
+        assert len(table) == len(weights) == stages
+        assert table[-1] == weights
+        for z in range(-5, 3):
+            values = []
+            for i, row in enumerate(table):
+                assert len(row) == stages and not any(row[i:])
+                values.append(1 + z * sum(a * y for a, y in zip(row[:i], values, strict=True)))
+            actual = 1 + z * sum(b * y for b, y in zip(weights, values, strict=True))
+            expected = sum(Fraction(z**k, math.factorial(k)) for k in range(order + 1))
+            if order == 5:
+                expected += Fraction(z**6, 600)
+            assert actual == expected
+            if z == -3:
+                assert (abs(actual) <= 1) == (order == 5)
+
+
+def test_hybrid_excerpt_specifies_stored_calibration_and_field_cast(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        31: (
+            "Zahlenformat der beiden Modellpuffer vor (hier Binary32)",
+            r'Eingabewerte in Binary64 und die Vorw\"artstransformation ohne Normierungsfaktor',
+            "Trainings-RMS und HF-Anteil in Binary64",
+            "runde beide erst beim Speichern auf das jeweilige Pufferformat",
+            "im Score die gespeicherten Werte", "im Format des RMS-Puffers",
+            r"Gewichte $<0{,}999$", r"Ab $0{,}999$ bleibt die rohe Ausgabe",
+            r'ins Zahlenformat des R\"uckfallfeldes',
+            r'Gewicht vor der Umwandlung f\"ur die Feldmischung',
+        ),
+    })
+    # Four constant fields, the last one one binary32 step below 5.
+    power = (3 * 25 + (5 - Fraction(1, 2**21))**2) / 4
+    assert (5 - Fraction(1, 2**22))**2 < power < 25
+    assert 8 / math.sqrt(power) - 1 > 0.6
+    assert Fraction(8 - 5, 5) == Fraction(3, 5)
+    assert math.exp(-((0.6 - 0.595) / 0.595)**2) > 0.999
+
+
+def test_flat_karp_flatt_diagnosis_requires_a_physical_fraction(tmp_path):
+    for times, fraction in (
+        ((12, 18, 20, 21), 2),
+        ((12, 5, Fraction(8, 3), Fraction(3, 2)), Fraction(-1, 6)),
+        ((12, 8, Fraction(20, 3), 6), Fraction(1, 3)),
+        ((12, 6, 4, 3), 0),
+        ((12, 12, 12, 12), 1),
+    ):
+        for p, elapsed in enumerate(times[1:], 2):
+            effective = (p * Fraction(elapsed, times[0]) - 1) / (p - 1)
+            assert effective == fraction
+            assert (0 <= effective <= 1) == (Fraction(times[0], p) <= elapsed <= times[0])
+    common = r"innerhalb der Messunsicherheit mit demselben seriellen Anteil $f_s\in[0,1]$"
+    _check_algorithm_excerpts(tmp_path, 3, {
+        28: (common, r"$\karpflatt(p)>1$", "von $2$ oder $-1/6$", "allein belegt die Ursache nicht"),
+    })
+    chapter = CANONICAL / "band2/ch22_speicher_parallel_performance.tex"
+    diagnosis = chapter.read_text(encoding="ascii").split("Diagnosekraft von", 1)[1]
+    assert common in diagnosis.split(r"\end{itemize}", 1)[0]
+
+
+def test_mliqss_coupling_domain_matches_all_orders(tmp_path):
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.advanced_qss import mliqss1, mliqss2, mliqss3
+
+    problem = InitialValueProblem(lambda t, y: (0.0, 0.0), 0, (1, 2), 0.25, autonomous=True)
+    for solve in (mliqss1, mliqss2, mliqss3):
+        trace = solve(problem, 1, simultaneous_tolerance=0.0, coupling_tolerance=0.0)
+        assert trace.times[-1] == 0.25 and trace.states[-1] == (1, 2)
+        for value in (-1.0, -math.inf, math.inf, math.nan, False):
+            try:
+                solve(problem, 1, simultaneous_tolerance=0.0, coupling_tolerance=value)
+            except (TypeError, ValueError) as error:
+                assert isinstance(error, TypeError if value is False else ValueError)
+                assert "coupling_tolerance" in str(error)
+            else:
+                raise AssertionError((solve.__name__, value))
+    _check_algorithm_excerpts(tmp_path, 2, {
+        18: (
+            r"endliche reelle Kopplungstoleranz $\mathrm{tol}_{\mathrm{cpl}}\ge0$ "
+            "(Vorgabe im Rechenkern $10^{-12}$)",
+            r"Kopplungstoleranz null", r'beide Eintr\"age von null verschieden',
+            r"\abs{J_{ij}}>\mathrm{tol}_{\mathrm{cpl}} S_i",
+            r"\abs{J_{ji}}>\mathrm{tol}_{\mathrm{cpl}} S_j",
+            r"256\,\macheps\max(1,\max_{k,l}\abs{C_{kl}})",
+        ),
+    })
+
+
+def test_c18_minimum_and_signal_checksum_with_synthetic_inputs():
+    from argesim_benchmarks.models.c18_nonlinear_identification import C18DataSet, _data_evidence
+
+    settings = dict(kind="synthetic", provenance="unit test", sampling_hz=2)
+    try:
+        C18DataSet((0, 1, 2, 3), (3, 2, 1, 0), **settings)
+    except ValueError as exc:
+        assert "length >= 5" in str(exc)
+    else:
+        raise AssertionError("Four pairs do not meet the signal length requirement")
+    signals = C18DataSet((0, 1, 2, 3, 4), (4, 3, 2, 1, 0), **settings)
+    serialized = (
+        b'{"force":[4.0,3.0,2.0,1.0,0.0],"sampling_hz":2.0,'
+        b'"thickening":[0.0,1.0,2.0,3.0,4.0]}'
+    )
+    evidence = _data_evidence(signals)
+    assert evidence.signal_sha256 == hashlib.sha256(serialized).hexdigest()
+    assert evidence.source_sha256 is None
 
 
 def test_brentq_signature_and_resolution_diagnosis():

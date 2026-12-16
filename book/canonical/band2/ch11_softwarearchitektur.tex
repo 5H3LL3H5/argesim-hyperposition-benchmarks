@@ -186,10 +186,10 @@ Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - \mathrm{e}^{-
 
 \begin{algorithmus}[Vertrags- und Invarianzpr\"ufung einer RHS-Schnittstelle]
 \label{alg:II_1_rhs_guard}
-\textbf{Eingabe:} Modellproblem $P = (\statevec{f}, \tzero, \statevec{y}_0, \tend)$ mit Dimension $d$, Pr\"ufpunkte $\{(t_m,\statevec{u}_m)\}_{m=1}^M$ und je Punkt eine vorgegebene nichtleere Folge anderer zul\"assiger Punkte $(t'_k,\statevec{v}'_k)$. Setze $\varepsilon_{\mathrm{rep}}=0$ f\"ur exakte Wertgleichheit. F\"ur die C++-Pr\"ufung stehen der Allokationsz\"ahler $A$ und getrennte, vorab reservierte Ausgabepuffer bereit.\\
+\textbf{Eingabe:} Zu pr\"ufen ist die Schnittstelle, die Eingabe und Ergebnis eines austauschbaren Vektorfelds auf Dimension und Endlichkeit kontrolliert. Gib dazu vor: Modellproblem $P = (\statevec{f}, \tzero, \statevec{y}_0, \tend)$ mit Dimension $d$, Pr\"ufpunkte $\{(t_m,\statevec{u}_m)\}_{m=1}^M$ und je Punkt eine vorgegebene nichtleere Folge anderer zul\"assiger Punkte $(t'_k,\statevec{v}'_k)$. Setze $\varepsilon_{\mathrm{rep}}=0$ f\"ur exakte Wertgleichheit. F\"ur die C++-Pr\"ufung stehen der Allokationsz\"ahler $A$ und getrennte, vorab reservierte Ausgabepuffer bereit.\\
 \textbf{Ausgabe:} \texttt{PASS} oder diagnostischer Vertragsfehler.
 \begin{enumerate}
-  \item \textbf{Negativproben an der Grenze:} Teste $\statevec{y}_{\mathrm{NaN}} = (\mathrm{NaN}, \dots)$ und $\statevec{u}_{\mathrm{dim}} \in \R^{d+1}$; beide m\"ussen vor Aufruf von $\statevec{f}$ abgewiesen werden. Pr\"ufe zudem, dass eine falsche R\"uckgabedimension $\dim(\statevec{f}) \neq d$ oder nichtendliche Ableitung eine Ausnahme ausl\"ost.
+  \item \textbf{Negativproben an der Grenze:} Teste zur Zeit $\tzero$ die Zust\"ande $\statevec{y}_{\mathrm{NaN}} = (\mathrm{NaN}, \dots)$ und $\statevec{u}_{\mathrm{dim}} \in \R^{d+1}$; beide m\"ussen vor Aufruf von $\statevec{f}$ abgewiesen werden. Rufe dieselbe Schnittstelle bei $(\tzero,\statevec{y}_0)$ mit zwei fehlerhaften Testfunktionen auf. Die erste liefert $d+1$ Nullen, die zweite $d$ Werte mit einer nichtendlichen Komponente. Fordere jeweils eine Ausnahme. Bei fester C++-Puffergr\"o{\ss}e pr\"ufe die falsche L\"ange am Adapter mit eigenem Speicher f\"ur $d+1$ Werte. Schreibe nie \"uber den Puffer hinaus.
   \item \textbf{Wertsemantik und \emph{const}-Invarianz:} F\"ur jeden Pr\"ufpunkt $(t_m, \statevec{u}_m)$:
   \begin{enumerate}
     \item Erstelle eine schreibgesch\"utzte Kopie $\statevec{u}_{\mathrm{ref}} \leftarrow \mathrm{copy}(\statevec{u}_m)$.
@@ -197,7 +197,7 @@ Damit liegt das beobachtete Ergebnis von \texttt{rk4} ($|y_{100} - \mathrm{e}^{-
     \item Werte die vorgegebene St\"orfolge in ihrer Reihenfolge aus. Sie simuliert verworfene Schritte und FD-Jacobi-St\"orungen. Verwende in C++ einen separaten Puffer.
     \item Werte erneut $\statevec{r}_2 \leftarrow \statevec{f}(t_m, \statevec{u}_m)$ aus und fordere $\normt{\statevec{r}_2 - \statevec{r}_1}{\infty} \le \varepsilon_{\mathrm{rep}}$.
   \end{enumerate}
-  \item \textbf{Endwertbudget:} Integriere $\tdot{y}=-2y$, $y(0)=1$ bis $t=1$ mit $100$ klassischen RK4-Schritten der L\"ange $\hstep=0{,}01$. Pr\"ufe wie in \bspref{bsp:II_1_vertrag}
+  \item \textbf{Endwertbudget:} Verwende unabh\"angig von $P$ ein skalares Testproblem mit derselben gepr\"uften Schnittstelle. Integriere $\tdot{y}=-2y$, $y(0)=1$ bis $t=1$ mit $100$ klassischen RK4-Schritten der L\"ange $\hstep=0{,}01$. Pr\"ufe wie in \bspref{bsp:II_1_vertrag}
   \[
     \abs{y_{100}-\mathrm{e}^{-2}}\le 100\left((2\hstep)^5/120+32\cdot 2^{-52}\right).
   \]

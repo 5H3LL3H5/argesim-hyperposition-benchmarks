@@ -729,6 +729,88 @@ class SciMLOperatorTests(unittest.TestCase):
         self.assertAlmostEqual(alpha, math.exp(-0.25), delta=1e-8)
         torch.testing.assert_close(output, alpha * 2.5 * probe - (1 - alpha))
 
+    def test_hybrid_report_distinguishes_weights_from_executed_branches(self) -> None:
+        import math
+
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import HybridCorrectedSolver
+
+        model = HybridCorrectedSolver(
+            physics_op=lambda x: 2 * x,
+            residual_op=torch.nn.Identity(),
+            residual_scale=0.5,
+            fallback_fn=lambda x: -torch.ones_like(x),
+            ood_threshold=1.0,
+            hard_switch_threshold=10.0,
+        )
+        reference = torch.ones(1, 1, 4, 8, dtype=torch.float64)
+        model.calibrate_ood_baseline(reference)
+        # Constant fields change only RMS energy. Invert the smooth weight.
+        weights = (5e-7, 1e-5, 0.9995, 0.99)
+        probe = torch.cat([reference * (2 + math.sqrt(-math.log(w))) for w in weights])
+        with torch.inference_mode():
+            output, report = model.forward_with_diagnostics(probe)
+        self.assertTrue(report["fallback_triggered"])
+        self.assertEqual(report["fallback_evaluated_count"], 3)
+        self.assertEqual(report["hybrid_evaluated_count"], 3)
+        self.assertEqual(report["blend_alpha"][0], 0.0)
+        for actual, expected in zip(report["blend_alpha"][1:], weights[1:], strict=True):
+            self.assertAlmostEqual(actual, expected, delta=1e-13)
+        torch.testing.assert_close(output[0], -torch.ones_like(probe[0]))
+        torch.testing.assert_close(output[2], 2.5 * probe[2])
+        for i in (1, 3):
+            torch.testing.assert_close(output[i], weights[i] * 2.5 * probe[i] - (1 - weights[i]))
+
+    def test_hybrid_calibration_buffers_control_hard_switch(self) -> None:
+        import math
+
+        import torch
+
+        from argesim_benchmarks.solvers.sciml.operators import HybridCorrectedSolver
+
+        # The four input levels are exact in both formats. Only the buffer varies.
+        levels = torch.tensor([5, 5, 5, 5 - 2**-21], dtype=torch.float32)
+        training = levels[:, None, None, None].expand(-1, 1, 4, 8).contiguous()
+        probe = torch.full((1, 1, 4, 8), 8.0, dtype=torch.float32)
+        rms = math.sqrt(439804630138881 / 17592186044416)
+        self.assertLess(5 - 2**-22, rms)
+        self.assertLess(rms, 5)
+        for dtype in (torch.float32, torch.float64):
+            rounded = dtype == torch.float32
+            energy = 5.0 if rounded else rms
+            score = (8 - energy) / energy
+            for soft in (0.595, 0.25):
+                model = HybridCorrectedSolver(
+                    physics_op=torch.ones_like,
+                    residual_op=torch.nn.Identity(),
+                    residual_scale=0.0,
+                    fallback_fn=torch.zeros_like,
+                    ood_threshold=soft,
+                    hard_switch_threshold=0.6,
+                ).to(dtype=dtype)
+                model.calibrate_ood_baseline(training)
+                self.assertEqual(model.train_energy_mean.dtype, dtype)
+                self.assertEqual(model.train_energy_mean.item(), energy)
+                self.assertEqual(model.train_hf_ratio.item(), 0.0)
+                with torch.inference_mode():
+                    field, diag = model.forward_with_diagnostics(probe)
+                alpha = math.exp(-((0.6 - soft) / soft) ** 2) if rounded else 0.0
+                fallback = not rounded or soft == 0.25
+                self.assertAlmostEqual(diag["ood_score"][0], score, delta=1e-14)
+                self.assertAlmostEqual(diag["blend_alpha"][0], alpha, delta=1e-14)
+                self.assertIs(diag["fallback_triggered"], fallback)
+                self.assertEqual(diag["fallback_evaluated_count"], int(fallback))
+                self.assertEqual(diag["hybrid_evaluated_count"], int(rounded))
+                expected = torch.full_like(probe, alpha if fallback else 1.0)
+                torch.testing.assert_close(field, expected, rtol=0, atol=0)
+
+            # DC and Nyquist powers are in the ratio 9:1 for alternating 1, 2.
+            alternating = torch.tensor([1, 2] * 4, dtype=torch.float64).repeat(1, 1, 4, 1)
+            model.calibrate_ood_baseline(alternating)
+            self.assertEqual(model.train_hf_ratio.dtype, dtype)
+            self.assertEqual(model.train_hf_ratio.item(), torch.tensor(0.1, dtype=dtype).item())
+
     def test_hybrid_solver_ood_fallback_recovers_classical(self) -> None:
         import torch
 

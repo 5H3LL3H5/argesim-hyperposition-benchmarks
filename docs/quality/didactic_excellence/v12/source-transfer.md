@@ -27,9 +27,14 @@ working tree based on PR #152 head `eec9f956f048899c525ce2184ba0656d4bf13fa9`.
 Treat that commit as the integration base. The PR main base was
 `fd16647b3a08f2453e329d3e4bba21eb95228bbb`. The CSV `binding_at_integration` field
 uses `path:line#label`, with ` | ` separating multiple bindings.
-The W04 corrections based on `324e864ff7036683c4a971cb60c97a71ff409e8e`
+The previous W04 corrections based on `324e864ff7036683c4a971cb60c97a71ff409e8e`
 move 14 of the 59 distinct targets. Only the line numbers in that field
 change across 95 rows. Source pages, labels, decisions and rights stay fixed.
+
+The follow-up to the reconstruction at
+`2f628c8e5aa2195169c47ff02976d71a20de66ab` moves 14 of the 59 targets in 95 rows.
+It updates only the line numbers. All 751 addresses keep their paths and
+labels. The source pages and decisions remain unchanged.
 German prose and mathematical symbols in the derived CSV use ASCII spellings.
 The externally supplied CSV digest above the editorial guide identifies the
 original UTF-8 bytes.

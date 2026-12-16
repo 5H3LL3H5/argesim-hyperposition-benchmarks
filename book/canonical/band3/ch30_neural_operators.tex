@@ -1091,9 +1091,9 @@ erfolgreicher Kandidat gemeldet.
     Teile ganze Gruppen in Training, Auswahlvalidierung, Kalibrierung
     und Test. Alle vier Splits sind auch ohne UQNO Pflicht.
     Speichere je Zeile ID, Rolle und SHA-256 der Eingabebytes
-    in C-Reihenfolge bei festem Format und Datentyp.
+    in C-Reihenfolge bei festem Format und Datentyp. Beim Diffusionsgenerator sind das zwei Kan\"ale mit je zwei Raumachsen, die letzte Achse l\"auft am schnellsten. Er liefert \texttt{float32} in nativer Bytefolge (auf der hier betrachteten Little-Endian-Plattform \texttt{<f4}). Protokolliere Format, Form und Bytefolge. Die Aufteilung bildet die Pr\"ufsumme direkt aus der zusammenh\"angenden Zeile ohne Typumwandlung.
     F\"ur die Diffusion permutiere die verschiedenen IDs in Reihenfolge ihres
-    ersten Auftretens mit NumPy (\texttt{default\_rng}, Seed 2027).
+    ersten Auftretens mit NumPy (\texttt{default\_rng}, Seed 2027). Nutze f\"ur beide Mischungen je einen frischen Generator und \texttt{permutation} auf der jeweiligen Gruppenanzahl. Identische IDs erfordern dieselbe Eingabereihenfolge und dieselbe Generator- und Permutationsimplementierung. Halte die NumPy-Version, den Bitgenerator (hier \texttt{PCG64}) und die geordneten ID-Listen fest.
     Berechne bei $N$ verschiedenen IDs in Binary64 die Produkte
     \texttt{0.55 * N} und \texttt{0.28 * N}. Runde erst die gespeicherten
     Produkte zur n\"achsten ganzen Zahl, bei Gleichstand zur geraden.
@@ -1103,7 +1103,7 @@ erfolgreicher Kandidat gemeldet.
     zweiten Mischen $61/15/16/18$. Fordere $N\ge3$, mindestens eine Test-ID
     und mindestens zwei IDs in der mittleren Gruppe. Mische diese mit Seed 2028 neu.
     Die erste H\"alfte (abgerundet) dient der Auswahl, der Rest der Kalibrierung.
-    Alle Zeilen einer ID bleiben zusammen. Brich bei leerem Pflichtsplit ab.
+    Alle Zeilen einer ID bleiben zusammen. Brich bei leerem Pflichtsplit ab. Die erste zul\"assige Gr\"o{\ss}e ist daher $N=6$ mit $3/1/1/1$. Bei $N=3,4,5$ bleibt jeweils nur eine mittlere ID.
   \item Halte die Splits disjunkt. Passe Modellparameter nur mit
     Trainingsdaten an; w\"ahle Checkpoints ausschlie{\ss}lich mit
     Validierungsdaten. Test, OOD und Kalibrierung liefern keine
@@ -1120,6 +1120,7 @@ erfolgreicher Kandidat gemeldet.
     $\alpha=0{,}10$ nimm als $q$ den Wert am Rang
     $k=\lceil(n+1)(1-\alpha)\rceil$ ab eins (exakt dezimal).
     Bei $k>n$ oder nichtendlichen Daten brich ab.
+    W\"ahle f\"ur alle IDs vorab denselben Prognoseabstand. Bei der Diffusion entsteht zu jedem Anfangsfeld genau das Zielfeld nach $0{,}4$ Zeiteinheiten. Der Rang erfordert hier mindestens neun Kalibrier-IDs, erstmals bei $N=59$.
     Berichte den Anteil der Testfelder am festen Horizont, bei
     denen \emph{alle} Werte im Intervall $\hat\mu\pm q\sigma_*$
     liegen (\abschnref{subsubsec:III_9_conformal_trajectories}).

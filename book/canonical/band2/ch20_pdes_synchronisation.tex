@@ -196,13 +196,18 @@ Gegeben sei Reserve $r = 1/8$, H\"ullenkonstante $B_2 = 1$ und Horizont $H \ge 1
 
 \begin{algorithmus}[Konservative CMB-Schleife und Optimistischer Time-Warp-Kern]
 \label{alg:II_10_pdes}
+\textbf{Zeit und Reihenfolge.} In beiden Verfahren ist eine endliche Zeit ein Paar aus nichtnegativer rationaler Makrozeit und nichtnegativer ganzzahliger Mikroschrittzahl. Vergleiche Zeiten und Pfade lexikographisch. Bei einem gemeinsamen Pr\"afix kommt der k\"urzere Pfad zuerst.
+Das Anfangsereignis mit Listenindex $a$ erh\"alt die Kausal-ID $(a)$. H\"ange f\"ur jede Ausgabe ihren Index in der vom \"Ubergang zur\"uckgegebenen Folge an die Kausal-ID des Elternereignisses an. Z\"ahle in beiden Listen ab null vor jeder Filterung nach Endzeit. Beim erneuten Ausf\"uhren bleiben diese Indexpfade f\"ur dieselben Ausgabepositionen gleich.
+Der Ordnungsschl\"ussel besteht aus Zeit und Pfad. Anfangs und bei $t_{\mathrm{emit}}>t_{\mathrm{ev}}$ enth\"alt der Pfad nur das eigene Tripel (Priorit\"at, Ziel, Kausal-ID). Bei Zeitgleichheit gilt die Pfadregel in Teil B auch f\"ur Teil A. Kleinere ganzzahlige Priorit\"aten stehen vorn, Vorgabe ist null.
+
 \textbf{Teil A (Konservatives CMB):}
 \begin{enumerate}
-  \item Pr\"ufe LP-Graph mittels Tarjan-SCC auf Zyklen aus Kanten mit Makro-Lookahead null und melde diese vor Beginn der CMB-Simulation. Bei einem solchen Zyklus brich ab. Initialisiere die Kanaluhren $C_{ij}=(0,0)$. Leere Minima f\"ur Eing\"ange und n\"achste lokale Termine bedeuten $+\infty$, auch nach Addition eines Lookaheads. F\"ur endliche Zeiten gilt $(a,m)+(b,n)=(a+b,n)$ bei $b>0$, sonst $(a,m+n)$ f\"ur $b=0$.
+  \item Pr\"ufe LP-Graph mittels Tarjan-SCC auf Zyklen aus Kanten mit Makro-Lookahead null und melde diese vor Beginn der CMB-Simulation. Eine einzelne Schleife zu demselben LP gen\"ugt. Bei einem solchen Zyklus brich ab. Initialisiere die Kanaluhren $C_{ij}=(0,0)$. Leere Minima f\"ur Eing\"ange und n\"achste lokale Termine bedeuten $+\infty$, auch nach Addition eines Lookaheads. F\"ur endliche Zeiten gilt $(a,m)+(b,n)=(a+b,n)$ bei $b>0$, sonst $(a,m+n)$ f\"ur $b=0$.
   \item Solange Ereignisse verbleiben: F\"uhre auf jedem LP~$i$ alle Eing\"ange mit $t_{\mathrm{ev}} < \LBTS_i = \min_k C_{ki}$ chronologisch aus und versende Emissionen unter Pr\"ufung $t_{\mathrm{emit}} \ge t_{\mathrm{ev}} + \lookahead_{ij}$.
   \item Sende f\"ur jede Kante $(i, j)$ eine Nullnachricht mit $\EOT_{i\to j} = \min(\LBTS_i, t_{\mathrm{next},i}) + \lookahead_{ij}$, falls sie $C_{ij}$ erh\"oht.
 \end{enumerate}
 \textbf{Teil B (Optimistisches Time Warp):}
+Vergib f\"ur jede neue positive Nachricht einschlie{\ss}lich der Anfangsnachrichten eine fortlaufende, global eindeutige \texttt{msg\_id}. Setze den Z\"ahler beim Rollback nie zur\"uck. Eine Anti-Nachricht tr\"agt die \texttt{msg\_id} ihres Originals. Nur diese ID entscheidet \"uber die Ausl\"oschung. Eine beim Lazy-Replay wiederverwendete Nachricht beh\"alt ihre ID. So kann eine neu verschickte Nachricht trotz gleicher Kausal-ID einen fr\"uheren Widerruf \"uberstehen.
 \begin{enumerate}
   \item Wiederhole:
   \begin{enumerate}

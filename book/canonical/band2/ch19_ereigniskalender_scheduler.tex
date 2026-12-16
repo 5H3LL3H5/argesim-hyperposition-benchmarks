@@ -251,15 +251,12 @@ Anfangs ist sie ungesetzt. Makrozeiten sind nichtnegative rationale Zahlen. Verw
   \item \textbf{Fachwahl.} F\"ur $s_e\ge a$ in einer Sprosse mit Anfang $a$,
     Breite $\calwidth>0$ und $\nbuckets$ F\"achern berechne $q=(s_e-a)/\calwidth$.
     Bei \"Uberlauf oder $q\ge\nbuckets$ verwende das letzte Fach $\nbuckets-1$,
-    sonst $\lfloor q\rfloor$.
+    sonst $\lfloor q\rfloor$. Jede neue Sprosse hat einen eigenen Suchindex $c=0$. Er bezeichnet das erste noch ungepr\"ufte Fach.
   \item \textbf{Einf\"ugen.} Ist $h$ gesetzt und $s_e\ge h$, geht der Eintrag
     nach \texttt{Top}. Dorthin geht er auch, wenn es weder Sprossen noch
     Heap-Eintr\"age gibt. Hier z\"ahlt die tats\"achliche Heap-L\"ange vor dem Bereinigen. Sonst durchlaufe die Sprossen von grob nach fein.
-    W\"ahle die erste, bei der $s_e\ge a$ gilt und das bestimmte Fach noch
-    nicht abger\"aumt ist. Bleibt keines, f\"uge in \texttt{Bottom} ein.
-  \item \textbf{Nachf\"ullen.} Bei leerem Heap entnimm das n\"achste belegte
-    Fach der feinsten Sprosse. Verwirf ung\"ultige Eintr\"age, \"uberspringe
-    leere F\"acher und entferne eine Sprosse erst, wenn die Suche dort kein weiteres belegtes Fach findet. Liefert das letzte Fach eine lebende Gruppe, bleibt die Sprosse vorerst auf dem Stapel und z\"ahlt zur Tiefe. Sobald keine Sprosse
+    W\"ahle die erste, bei der $s_e\ge a$ und f\"ur den Fachindex $b$ die Bedingung $b\ge c$ gelten. Bleibt keines, f\"uge in \texttt{Bottom} ein.
+  \item \textbf{Nachf\"ullen.} Bei leerem Heap untersuche die feinste Sprosse. Solange $c<\nbuckets$, entnimm den Inhalt von Fach $c$, leere es und erh\"ohe $c$ um eins, auch bei leerem Fach. Verwirf ung\"ultige Eintr\"age und halte beim ersten lebenden Rest an. Entferne eine Sprosse erst, wenn die Suche dort kein weiteres belegtes Fach findet. Liefert das letzte Fach eine lebende Gruppe, bleibt die Sprosse vorerst auf dem Stapel und z\"ahlt zur Tiefe. Sobald keine Sprosse
     mehr bleibt, l\"osche $h$ und entnimm alle lebenden Eintr\"age aus
     \texttt{Top}. Ist auch diese Gruppe leer, endet die Suche.
   \item \textbf{Gruppenregel.} Nenne die entnommene Gruppe $G$.
