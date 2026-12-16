@@ -6,7 +6,7 @@
 
 ## Mathematical & Algorithmic Summary
 
-Verifies all 100 numbered textbook figures, phase portraits, Dolan-More performance profiles, C05/C09/C12/C19R/C21/CP2 curve data, and SHA-256 consistency between numerical measurements and printed vector figures.
+The historical atlas covers the 100 numbered figures of the v9.22 print edition. The lab includes phase portraits, Dolan-More performance profiles, C05/C09/C12/C19R/C21/CP2 curve data and SHA-256 checks. A separate repository test checks the 127 figure captions in the combined v12.0 PDF.
 
 ## 11-Part Directory Layout
 
@@ -21,6 +21,8 @@ Verifies all 100 numbered textbook figures, phase portraits, Dolan-More performa
 9. `figures/` -- Reproducible plotting scripts
 10. `evaluate.py` -- Standalone verification harness (`python3 evaluate.py`)
 11. `exercises.md` -- Tiered Bachelor / Transfer / Research tasks
+
+See [the edition-specific instructions](experiments/README.md) for the required PDFs and commands. The quick check below runs the lab tests independently of the book PDF.
 
 ## Quick Verification
 
