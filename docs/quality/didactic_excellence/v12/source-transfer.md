@@ -35,6 +35,11 @@ The follow-up to the reconstruction at
 `2f628c8e5aa2195169c47ff02976d71a20de66ab` moves 14 of the 59 targets in 95 rows.
 It updates only the line numbers. All 751 addresses keep their paths and
 labels. The source pages and decisions remain unchanged.
+
+After W04 at `29af6866cdd6cc7497cbe50d4045409f154bcedb`, line numbers
+change for 15 distinct targets in 103 rows. All 751 bindings retain
+their paths and labels. Source pages, decisions and rights remain unchanged.
+
 German prose and mathematical symbols in the derived CSV use ASCII spellings.
 The externally supplied CSV digest above the editorial guide identifies the
 original UTF-8 bytes.

@@ -121,7 +121,12 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
 \label{alg:III_4_tvd_c19r}
 \begin{enumerate}
   \item \textbf{Gitter.} Starte mit $c=0$ auf einem gleichf\"ormigen Gitter mit Zentrum $(0,0)$ und ungeraden Zellzahlen. F\"ur $m=5\,\text{m}/\dx\in\mathbb{N}$ mit $m\ge1$, $N_x\ge 2m+1$ und $N_y\ge 3$ liegt auch $(5,0)$ im Gitter.
-  \item \textbf{Quelle.} F\"ur eine konstante Massenrate $\dot m\ge0$, Porosit\"at $\eta>0$ und M\"achtigkeit $b>0$ setze zun\"achst $Q=0$ und belege nur die mittlere Zelle mit $\dot m/(\eta b\dx\dy)$. F\"ur das Querprofil verteile denselben Wert bei $x=0$ mit Gewichten $(1/4,1/2,1/4)$ auf $y=-\dy,0,\dy$.
+  \item \textbf{Quelle.} W\"ahle genau eine Quellverteilung. F\"ur eine konstante Massenrate $\dot m\ge0$, Porosit\"at $\eta>0$ und M\"achtigkeit $b>0$ setze $Q=0$ in allen Zellen und $q=\dot m/(\eta b\dx\dy)$.
+    \begin{itemize}
+      \item F\"ur den Vergleich mit der Punktquelle bei $(x_0,y_0)=(0,0)$ setze nur in der mittleren Zelle $Q=q$.
+      \item F\"ur einen getrennten Versuch mit verbreiterter Quelle fordere stets $N_y\ge 3$. Setze bei $x=0$ f\"ur $y=-\dy,0,\dy$ die drei Werte $(q/4,q/2,q/4)$. Im Zentrum steht also nur $q/2$.
+    \end{itemize}
+    In beiden F\"allen muss $\eta b\dx\dy\sum_{i,j}Q_{ij}=\dot m$ gelten. Die Querprofile einer Punktquelle kann man auch mit der ersten Verteilung auswerten.
   \item \textbf{Rekonstruktion.} F\"ur $(v_x,0)$ mit $v_x>0$ ben\"otigt jede innere $x$-Fl\"ache den Wert von links. Erg\"anze jede Zeile beidseits mit dem n\"achsten Randwert. Setze $a=c_i-c_{i-1}$, $z=c_{i+1}-c_i$ und bei gleichem, von null verschiedenem Vorzeichen $s=\mathrm{sign}(a)\min(|a|,|z|)$, sonst $s=0$.
   \item \textbf{Bilanz.} Mit konstanten $D_x,D_y\ge0$ sind die in positiver Achsenrichtung gez\"ahlten inneren Fl\"usse
   \[
@@ -133,6 +138,14 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
     R(c)=(F_- - F_+)/\dx+(G_- - G_+)/\dy+Q-\lambda c .
   \]
   \item \textbf{Zeitintegration.} Setze $0\le\lambda\le\lambda_{\max}$ und w\"ahle $h>0$ nach \glref{eq:III_4_positivity}. K\"urze den letzten Schritt bis zur Zielzeit. Euler liefert $E(c)=c+hR(c)$. F\"ur SSP-RK3 bilde $Y=E(c)$, $Z=(3c+E(Y))/4$ und $c^{n+1}=(c+2E(Z))/3$ mit $c=c^n$. BDF/Radau sind alternative L\"oser f\"ur $\dot c=R(c)$ mit eigenen Toleranzen und ohne diese Positivit\"atszusage.
+  \item \textbf{Vergleich nach zehn Tagen.} Rechne in Metern, Tagen und Milligramm mit $\eta=0{,}25$, $b=10$, $v_x=0{,}864$, $D_x=D_y=D=0{,}0432$, $\dot m=172\,800$ und $\lambda=\lambda_{\max}=0$. Ein m\"ogliches Testgitter f\"ur die erste Verteilung ist $N_x=129$, $N_y=65$, $\dx=\dy=0{,}25$ mit $h=0{,}1$.
+    Die Punktreferenz f\"ur die unberandete Ebene ist gitterunabh\"angig. Integriere in \glref{eq:III_4_green} am Ort $(5,0)$ \"uber das Alter $a$ der Eintr\"age:
+    \[
+      c(5,0,10)=\frac{\dot m}{4\pi D\eta b}
+      \int_0^{10} \exp\!\left(-\frac{(5-v_x a)^2}{4Da}\right)
+      \frac{\dd a}{a}.
+    \]
+    Der Integrand hat bei $a=0$ den Grenzwert null. Die Quadratur ergibt rund $45\,021{,}6231\,\unit{mg/m^3}$. Vergleiche damit den Wert in der bei $(5,0)$ zentrierten Zelle. Er ist ein Zellmittel auf endlichem Gebiet. Ber\"ucksichtige bei der Massenbilanz auch den Abfluss am rechten Rand.
 \end{enumerate}
 \end{algorithmus}
 

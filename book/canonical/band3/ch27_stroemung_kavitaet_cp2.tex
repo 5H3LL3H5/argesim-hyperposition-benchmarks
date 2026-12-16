@@ -114,14 +114,24 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
 \begin{algorithmus}[D2Q9-Kavit\"atsl\"oser mit gleitender Grob-Fein-Hankel-\"Uberblendung]
 \label{alg:III_5_d2q9_hermite}
 \begin{enumerate}[itemsep=2pt]
-  \item \textbf{Wandlage festlegen.} Der archivierte Versuch startet aus Ruhe mit Deckelgeschwindigkeit $U_0=0{,}1$ und Wandknoten auf beiden Gittern. F\"ur $N=65,257$ gilt $L=N-1$, $\nu=U_0L/\Rey$ und $\tau=1/2+3\nu$. Gib die Geschwindigkeiten in Einheiten von $U_0$ aus.
-  \par Verwende f\"ur alle neun Richtungen $c_k\in\{-1,0,1\}^2$ die Gewichte $w_k=4/9$ f\"ur Ruhe, $1/9$ f\"ur Achsen und $1/36$ f\"ur Diagonalen. Setze anfangs auch am Rand $f_k=w_k$. Berechne pro Zeitschritt $\rho=\sum_k f_k$ und $u=\sum_k c_k f_k/\rho$ in Gittereinheiten. Mit $a=c_k\cdot v$ schreibe
+  \item \textbf{Wandlage festlegen.} Z\"ahle ab null die Zeile $i$ von unten und die Spalte $j$ von links. Ein Link $(c_x,c_y)$ f\"uhrt zu $(i+c_y,j+c_x)$. Der archivierte Versuch startet aus Ruhe mit Deckelgeschwindigkeit $U_0=0{,}1$ und Wandknoten auf beiden Gittern. F\"ur $N=65,257$ gilt $L=N-1$, $\nu=U_0L/\Rey$ und $\tau=1/2+3\nu$. Fordere endliches $\Rey>0$ und endliches $\tau>1/2$. Gib die Geschwindigkeiten in Einheiten von $U_0$ aus.
+  \par Verwende f\"ur alle neun Richtungen $c_k\in\{-1,0,1\}^2$ die Gewichte $w_k=4/9$ f\"ur Ruhe, $1/9$ f\"ur Achsen und $1/36$ f\"ur Diagonalen. Setze anfangs auch am Rand $f_k=w_k$. Berechne pro Zeitschritt $\rho=\sum_k f_k$. Brich vor jeder Division bei nicht endlichem oder nicht positivem $\rho$ ab. Bilde $u=\sum_k c_k f_k/\rho$ in Gittereinheiten und brich bei nicht endlichen Rechenwerten ab. Mit $a=c_k\cdot v$ schreibe
   \[
     E_k(v)=w_k\rho(1+3a+\tfrac92 a^2-\tfrac32\abs{v}^2).
   \]
-  Im Inneren ist die ausgehende Population $z_k=f_k+(E_k(u)-f_k)/\tau$. Auf der obersten Zeile einschlie{\ss}lich beider Ecken ist $z_k=E_k((U_0,0))$, am \"ubrigen Rand $z_k=f_{\bar k}$ mit $c_{\bar k}=-c_k$. Transportiere $z_k(x)$ in einen zweiten Puffer an $x+c_k$, sofern dieser Nachbar zum Gitter geh\"ort. Fehlt bei $x$ die Quelle $x-c_k$, trage dort $f_k^{\rm neu}(x)=z_k(x)$ ein. Tausche die Puffer. Setze bei der Feldausgabe die obere Zeile in Deckeleinheiten auf $(1,0)$, auch bei $n=0$. Diese Wandknotenregel unterscheidet sich von der sp\"ater gezeigten Reflexion auf halber Strecke.
-  \item \textbf{Zeiten abgleichen.} Z\"ahle $n$, $K_1=32\,768$ und $K_2=65\,536$ in Feinticks. Gib ab null zu steigenden Vielfachen von vier aus. Gleiche Zeit $t^*=nU_0/L_{257}$ ergibt $n_{65}=n/4$, also $87\,500$ Grobticks bei $350\,000$ Feinticks. Bei Halbweg-Bounce-Back mit $N$ Fluidknoten gilt dagegen $L=N$ und $n_{65}=n\cdot65/257$, am Ende also etwa $88\,521{,}4$. Interpoliere dann je Komponente linear zwischen den beiden einschlie{\ss}enden Grobzeiten und \"ubernimm exakte Treffer direkt. Diese Variante ben\"otigt eigene Modelldaten.
+  Im Inneren ist die ausgehende Population $z_k=f_k+(E_k(u)-f_k)/\tau$. Auf der obersten Zeile einschlie{\ss}lich beider Ecken ist $z_k=E_k((U_0,0))$, am \"ubrigen Rand $z_k=f_{\bar k}$ mit $c_{\bar k}=-c_k$. Transportiere $z_k(x)$ in einen zweiten Puffer an $x+c_k$, sofern dieser Nachbar zum Gitter geh\"ort. Fehlt bei $x$ die Quelle $x-c_k$, trage dort $f_k^{\rm neu}(x)=z_k(x)$ ein. Tausche die Puffer. Setze bei der Feldausgabe die obere Zeile in Deckeleinheiten auf $(1,0)$, auch bei $n=0$. Behalte sonst \"uberall die Momente $u/U_0$ der aktuellen Populationen, auch unten, links und rechts. Sie gehen in die Interpolation ein. Protokolliere $\sum_{i,j}\rho$ einschlie{\ss}lich Rand. Ausgehende Links ohne Ziel entfallen. Die lokalen Kopien f\"ur fehlende Quellen ersetzen im Allgemeinen eine andere Masse. Diese Wandknotenregel unterscheidet sich von der sp\"ater gezeigten Reflexion auf halber Strecke.
+  \item \textbf{Zeiten abgleichen.} Z\"ahle $n$, $K_1=32\,768$ und $K_2=65\,536$ in Feinticks. Gib ab null zu steigenden Vielfachen von vier aus. Gleiche Zeit $t^*=nU_0/L_{257}$ ergibt $n_{65}=n/4$, also $87\,500$ Grobticks bei $350\,000$ Feinticks. Bei Halbweg-Bounce-Back mit $N$ Fluidknoten gilt dagegen $L=N$ und $n_{65}=n\cdot65/257$, am Ende also etwa $88\,521{,}4$. Interpoliere dann je Komponente linear zwischen den beiden einschlie{\ss}enden Grobzeiten und \"ubernimm exakte Treffer direkt. Dieser Zeitvergleich beschreibt eine andere Wandlage. Auf Halbweggittern entspricht dem Feinzellindex $i$ die kontinuierliche Grobkoordinate $65(i+1/2)/257-1/2$, analog f\"ur $j$. Au{\ss}erhalb der Grobzentren braucht man eine Randfortsetzung. Die folgenden Korrektur- und Mischschritte gelten ausschlie{\ss}lich f\"ur Wandknoten. F\"ur Halbweg-Bounce-Back m\"usste man die Fortsetzung festlegen und eigene Modelldaten bestimmen.
   \item \textbf{Korrektur auf dem Wandknotengitter.} Lade den eingefrorenen Hankel-Kopf $A$ mit $A(n,\Rey)\in\mathbb{R}^{24}$ und die zugeh\"orige Korrekturbasis $\mat{\Phi}_{24}$. Interpoliere das Grobfeld bei nullbasierten Feinindizes $(i,j)$ bilinear an $(i/4,j/4)$. Addiere auf dem Feingitter das in zwei Komponenten zur\"uckgeformte Feld $\mat{\Phi}_{24}A(n,\Rey)$. Die Basis $\mat{\Phi}_{24}$ hat $2\cdot257^2$ Zeilen und $24$ Spalten. Zeile $2(257i+j)+c$ (ab null) geh\"ort zur Zeile $i$ von unten, Spalte $j$ von links und zur Geschwindigkeit in $x$-Richtung f\"ur $c=0$, in $y$-Richtung f\"ur $c=1$. Beide Summanden enthalten alle Wandknoten und sind durch $U_0$ normiert. Das Ergebnis ist $\statevec{u}_{\text{Hankel}}(n)$.
+    \par\textbf{Eingabedaten des Kopfes.} Die Korrektur ist eine Auswertung eines trainierten Modells. Gib die endlichen Matrizen und Vektoren als Eingaben vor. F\"ur die archivierte Variante nennt \texttt{kavitaet\_verlauf/}\allowbreak\texttt{experiments/}\allowbreak\texttt{eingaben.json} die Dateien und Pr\"ufsummen im Labor \texttt{kavitaet\_vollgitter}. Verwende aus \texttt{basis/zeitkerne.npz} den Eintrag \texttt{hankel} als $D$ mit $64\times24$ Eintr\"agen. Unter \texttt{daten/operatoren/} enth\"alt \texttt{korrektur\_hankel.npz} die Parameter \texttt{shift}, \texttt{scale}, $W$, $b$ und \texttt{out}. In \texttt{basis\_korrektur.npy} liegt die \emph{transponierte} Basis mit $24\times132\,098$ Eintr\"agen. Ohne diese Daten kann man die Rechenschritte mit eigenen Testwerten pr\"ufen, aber keine archivierte Korrektur angeben.
+    \par Bilde f\"ur $j=0,\ldots,64$ die Grenzen $e_j=\exp(j\ln(350001)/64)-1$. Verwende f\"ur kleine Argumente die Funktionen \texttt{expm1} und \texttt{log1p}. Setze $a_j=\operatorname{clip}((n-e_j)/(e_{j+1}-e_j),0,1)$ f\"ur $j<64$, $d=aD$ und $p=(\Rey-1000)/350$. Schreibe hier alle Merkmalsvektoren als Zeilen. Dann gilt
+    \[
+      x=(p,p^2,\ln(1+nU_0/256),d,pd),\qquad
+      z=(x-\mathrm{shift})/\mathrm{scale}.
+    \]
+    Subtrahiere und dividiere komponentenweise mit je $51$ Eintr\"agen und positiven Skalen. F\"ur $W$ der Form $51\times96$, $b$ der L\"ange $96$ und $\mathrm{out}$ der Form $148\times24$ erh\"alt man
+    \[
+      A(n,\Rey)^\top=(1,z,\tanh(zW+b))\,\mathrm{out}.
+    \]
   \keepnextitem\item \textbf{Hermite-Feld\"uberblendung.} Mische nach \glref{eq:III_5_hermite_blend}. Bis $K_1$ gen\"ugt das Feinfeld, ab $K_2$ das korrigierte Feld.
   \resetitembreak\item \textbf{Feldkontrolle.} Entferne die vier Wandr\"ander. Vergleiche mit der reinen Feinrechnung $r$ zum selben Zeitpunkt. F\"ur $e=\statevec{u}-r$ auf den $255^2$ inneren Knoten bestehen die Felder bei
   \[
@@ -129,7 +139,18 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
      \qquad \max_p\|e_p\|_2\le 0{,}01 .
   \]
   Dabei umfasst $p$ die inneren Knoten und die euklidische Norm beide Komponenten. Bei Nullnenner entf\"allt das relative Urteil. Die absolute Schranke entspricht $0{,}01\,U_0$.
-  \item \textbf{Zusatzdiagnosen.} Vergleiche $\Delta_4\statevec{u}(n)=\statevec{u}(n)-\statevec{u}(n-4)$ mit $\Delta_4 r(n)$ in denselben Normen auf benachbarten Vier-Tick-Ausgaben um beide \"Uberg\"ange. Interpoliere station\"ar bei $\Rey=1000$ die Profile $u(0{,}5,y)$ und $v(x,0{,}5)$ linear an die St\"utzstellen von Ghia~\cite{ghia1982cavity} und berichte den RMS-Fehler je Profil. Beide Diagnosen haben hier keine eigene Bestehensgrenze.
+  \item \textbf{Zusatzdiagnosen.} Vergleiche $\Delta_4\statevec{u}(n)=\statevec{u}(n)-\statevec{u}(n-4)$ mit $\Delta_4 r(n)$ in denselben Normen. Verwende je $64$ benachbarte Paare mit $n=K_1+4j$ beim Eintritt und $n=K_2-128+4j$ beim Austritt, jeweils $j=1,\ldots,64$.
+    \par F\"ur die getrennte station\"are Kontrolle bei $\Rey=1000$ verwende die reine Wandknotenrechnung. Auf den Gittern $N=65,129,257$ endet sie nach $87\,500$, $175\,000$, $350\,000$ Ticks. Vergleiche das Endfeld mit dem Feld nach $85\,000$, $170\,000$, $340\,000$ Ticks. Berichte die $L_2$-Norm der Differenz auf den inneren Knoten relativ zur Norm des Endfeldes. Diese Endfensterdiagnose verwendet feste Zeiten und keine Abbruchschwelle.
+    \par Interpoliere die Endprofile $u(0{,}5,y)$ und $v(x,0{,}5)$ in Deckeleinheiten linear an die folgenden sechs inneren St\"utzstellen je Profil aus Ghia~\cite{ghia1982cavity}, Tabellen~I und II. Die Paare enthalten jeweils Ort und Referenzwert (Dezimalpunkt).
+    \begin{align*}
+      (y,u):\quad &(0.1719,-0.38289),\ (0.2813,-0.27805),\\
+                  &(0.5000,-0.06080),\ (0.6172,0.05702),\\
+                  &(0.7344,0.18719),\ (0.9766,0.65928),\\
+      (x,v):\quad &(0.2266,0.33075),\ (0.2344,0.32235),\\
+                  &(0.5000,0.02526),\ (0.8047,-0.31966),\\
+                  &(0.8594,-0.42665),\ (0.9063,-0.51500).
+    \end{align*}
+    Berichte je Profil die Wurzel aus dem Mittel der sechs quadrierten Abweichungen. Beide Diagnosen haben hier keine eigene Bestehensgrenze.
 \end{enumerate}
 \end{algorithmus}
 

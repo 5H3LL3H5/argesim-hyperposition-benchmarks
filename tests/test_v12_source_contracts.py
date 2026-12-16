@@ -1083,6 +1083,569 @@ def test_diffusion_group_membership_and_order_are_distinct():
     assert any(set(a) != set(b) for a, b in zip(by_id, other))
 
 
+def test_stage_times_and_stability_in_algorithm_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 1, {
+        1: (
+            "geschlossenen Intervalls",
+            "sofort als offen",
+            r'auch wenn weitere Tripel erlaubt w\"aren',
+            r'Nur bei g\"ultiger Sch\"atzung oberhalb',
+            "$K$ von Verfeinerungen",
+            r'$K+1$ L\"aufe',
+            "erneut durch zehn",
+            "nicht mehr kleiner darstellbar",
+        ),
+        4: (
+            "$d=rm$",
+            r'y_\ell=q^{(\ell-1)}',
+            r'Zeitargument $t_\ast$',
+            r'skalare Koordinate $j=1,\dots,d$',
+        ),
+        5: (
+            "$c_1=0$ jeweils exakt",
+            r'Vergleiche f\"ur $i=2,\dots,s$',
+            "vor dem Feldaufruf $t_i$",
+            r'sofort auch jede Komponente von $\statevec{k}_i$',
+        ),
+        6: (
+            r'$t_+=\tend$',
+            "$c_i=1$ genau $t_+$",
+            r'$(3/4)\hstep$',
+            r'$t \leftarrow t_+$',
+            r'$H=t-t_{\mathrm{alt}}$',
+            r'$\theta=(\tau-t_{\mathrm{alt}})/H',
+        ),
+        7: (
+            "$t_3=t_4=t_+$",
+            r'\statevec{f}(t_i,Y)',
+            r'\statevec{k}_i=\statevec{f}(t_i,\statevec{Y}_i)',
+            "akzeptiere $t_+$",
+            r'$K_{\max}$ Newton-Durchl\"aufe',
+            r'Nachpr\"ufung an $Z$',
+        ),
+        10: (
+            r'$\sum_{j=1}^q 1/j-z$',
+            "Schur-Rekursion",
+            r'$\abs{D}\le 2^{-40}S$',
+            r'b_{k-1}=\overline{a_n}a_k-a_0\overline{a_{n-k}}',
+            "$n=1$ und $D=0$",
+            "Vielfachheiten der Randwurzeln",
+            r'$\operatorname{Re}\lambda\le0$',
+            "rein imagin",
+            "Ist sie leer",
+            "jede Mode dieser Menge",
+        ),
+    })
+
+
+def test_startup_events_and_rollback_in_algorithm_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        11: (
+            r'k_4&=f(t+\hstep,y+\hstep k_3)',
+            r'y\gets y+\hstep(k_1+2k_2+2k_3+k_4)/6',
+            "absolute Rundungsreserve",
+            "Vorgabe dieses Binary64-Tests",
+            "positive ganze Zahlen $d,M$",
+            "eine nichtendliche Zeit",
+            "falschen Ausgabel",
+            r'\texttt{IntegrationError}',
+            "Vertragsausnahme je Probe",
+        ),
+        12: (
+            r'Erh\"ohe in beiden F\"allen $n_{\mathrm{acc}}$ einmal',
+            r'\statevec{k}^-=\statevec{f}(t_*,\statevec{y}^-)',
+            "lasse den Puffer leer",
+            r'Budget- und Fortschrittspr\"ufung',
+            r'$t_i=t_+$ f\"ur jedes $c_i=1$',
+            r'$t_+=\tend$ bei $\hstep=R$',
+            r'\glref{eq:II_2_tableau_bs32}',
+            r'\glref{eq:II_2_tableau_dp54}',
+            "strikt untere Dreiecksmatrix",
+            "wiederhole einen Skalar",
+            r'\frac{5179}{57600}',
+            "7/24 & 1/4 & 1/3 & 1/8",
+        ),
+        15: (
+            "Suche auf dem Einheitsintervall",
+            r'r-l\le\min(10^{-14},10^{-8}m)',
+            "$m$ mit einem Rand",
+            r'16\cdot 2^{-52}',
+            r'Eine Doppelwurzel z\"ahlt einmal',
+            r'\texttt{eqss}$j$ f\"ur \texttt{eliqss}$j$',
+            r'\texttt{liqss-bdf} verwendet $L\cup R$',
+            r'\texttt{euler}',
+            r'\texttt{relative\_quantum}',
+            r'\texttt{max\_coupling\_iterations}',
+        ),
+        17: (
+            r'exakte Kontaktpr\"ufung in Phase~1',
+            "Gleitkomma-Uhr ab null",
+            r'|c-h|\le\varepsilon_t\max(1,|t|,|h|)',
+            r'|c-h|\,|v|\le\min(10^{-8}\Delta,8\max(U(x),U(\Delta)))',
+            "8U_*,2U(t)|v|",
+            r'U_*=\max(U(x),U(q),U(\Delta))',
+            "vorgegebene Binary64-Routine",
+            r'Komponenten von $\statevec{q}(j\delta)$ direkt',
+            r'urspr\"unglichen algebraischen Knoten',
+            r'ohne sie nochmals zu \"andern',
+            "$p+1$ Aufrufe der Koeffizientenroutine",
+        ),
+        18: (
+            "Tripel $(a,u_0,u_1)$ komponentenweise als rationale Zahlen",
+            "$r_k=a q_k+1$ und dann $u_k=r_k-aq_k$",
+            "$((a^2 q_0)+u_1)+a u_0$",
+            "$(a^2 q_1)+a u_1$",
+            "Nullstelle $39/49$",
+            r'auch bei unver\"anderter Meldung',
+            r'f\"ur jeden f\"alligen oder durch ein Paar gebundenen Index',
+            r'mit den verschobenen alten \"ubereinstimmen',
+        ),
+        20: (
+            "Makroanteil null",
+            r'\ell_v\gets\min(\ell_v,\ell_w)',
+            r'\ell_v\gets\min(\ell_v,d_w)',
+            "Ab zwei Knoten",
+            "eine deklarierte Kante",
+            r'auch Eintr\"age nach $T$',
+            "erst danach den Endzeitfilter",
+            "gemeinsame FIFO-Schlange",
+            "direkt an der Zustellfunktion",
+            "zuerst die Anti-Nachricht",
+            "in die Eingangsqueue gelangt",
+        ),
+    })
+
+
+def test_comparison_and_deployment_rules_in_algorithm_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        23: (
+            r'endliches $T_{\max}>0$',
+            r'$m\ge1$ Eintr',
+            "nicht endlichem Kandidatenwert",
+            "vor der Maximumsbildung jeden Nenner",
+            "Jede feste Konfiguration",
+            r'h\"ochstens einen Eintrag',
+            r'fehlenden Paaren $r_{p,s}=\infty$',
+            "Nenner des Profils bleibt",
+        ),
+        24: (
+            r't \leftarrow T_k',
+            "gleichzeitigen, unbeteiligten Paares",
+        ),
+        25: (
+            r'$(k T_{\text{ab}}, 0)$',
+            'einer eigenen Integratorzeit $t_x=0$',
+            'nur bei positiver Restzeit von $t_x$ bis zum Termin',
+            'am letzten verarbeiteten Abtasttermin',
+            'Ohne neue Probe bleibt sein Eingangsstand erhalten',
+            r'Nur bei $t_x<T=t_{\text{end}}$ integriert der Aufrufer',
+            r'gehaltenen Stellgr\"o{\ss}e genau einmal von $t_x$ bis $T$',
+            'speichert Zustand und $t_x=T$',
+            r'Ereignisuhr, Warteschlange und Z\"ahler bleiben dabei unver\"andert',
+            r'bei Fortsetzung $T\ge t_x$',
+            r'endliche reelle Priorit\"aten $p_e$',
+            "vor dem ersten Aufruf",
+            "auch zwischen zwei Aufrufen",
+            "Addiere die Periode nicht wiederholt",
+            "gerundete Produkt als Termin",
+            "Gitterregel hat Vorrang",
+        ),
+        26: (
+            r'45\,021{,}6231\,\unit{mg/m^3}',
+            "genau eine Quellverteilung",
+            r'stets $N_y\ge 3$',
+            "$(q/4,q/2,q/4)$",
+            r'\sum_{i,j}Q_{ij}=\dot m',
+            "$D_x=D_y=D=0{,}0432$",
+            r'$\lambda=\lambda_{\max}=0$',
+            "$(x_0,y_0)=(0,0)$",
+            "(5-v_x a)^2",
+            "$N_x=129$",
+            "Zellmittel auf endlichem Gebiet",
+        ),
+        27: (
+            '(0.1719,-0.38289)',
+            "65(i+1/2)/257-1/2",
+            r'24\times132\,098',
+            r'x=(p,p^2,\ln(1+nU_0/256),d,pd)',
+            r'(1,z,\tanh(zW+b))',
+            r'148\times24',
+            "n=K_1+4j",
+            "n=K_2-128+4j",
+            r'85\,000',
+            "0.9063,-0.51500",
+            "Endfensterdiagnose",
+            "(i+c_y,j+c_x)",
+            r'endliches $\tau>1/2$',
+            "auch unten, links und rechts",
+            r'nicht positivem $\rho$',
+            "Links ohne Ziel",
+        ),
+        28: (
+            r'unter \texttt{topology}',
+            r'\texttt{accepted\_steps}',
+            r'\texttt{rejected\_steps}',
+            r'\texttt{rhs\_evaluations}',
+            "anstelle der gesamten Liste",
+            "ohne weiteren Aufruf",
+            "bereits umgewandelten Elements",
+            r'verschiedene Schl\"ussel dieselbe Zeichenkette',
+            "obliegt dem Aufrufer",
+        ),
+        29: (
+            "t_n=n/f_s",
+            "freiem Achsenabschnitt",
+            "Krafteinheiten pro Sekunde",
+            "erweiterten Matrix durch ihre euklidische Norm",
+            r'durch die zugeh\"orige Spaltennorm',
+            "gesamte Suche mit Fehler",
+            "nur die Anpassung dieses Seeds",
+        ),
+        30: (
+            r'$0{,}003\,\frac{m_j/(1-\beta_1^j)}',
+            r'(\beta_1,\beta_2)=(0{,}9,0{,}999)',
+            r'\sqrt{v_j/(1-\beta_2^j)}+10^{-8}',
+            r'\operatorname{softplus}(a)+10^{-4}',
+            "linearen Zweig",
+            "Der Trainingsverlust verwendet",
+            r'torch.manual\_seed(seed)',
+            r'torch.Generator().manual\_seed(seed)',
+            "torch.randperm(n, generator=g)",
+            "PyTorch~2.8.0 auf der CPU",
+        ),
+        31: (
+            r'm=\lfloor W/2\rfloor+1',
+            r'\texttt{RuntimeError} und \texttt{ValueError}',
+            "gesamte Teilausgabe",
+            "exakt die aufgerufene Zeilenzahl",
+            "eine einzige Basiszeile",
+        ),
+        32: (
+            r'$G\ge1$',
+            r'$b_t\ge0$',
+            r'R_k=\sum_{\ell=0}^4 (h_k\mat{A})^\ell/\ell!',
+            r'\exp(h_kM_k)',
+            r'\max_{0\le i<j\le N}\lVert R_{j-1}\cdots R_i\rVert_2\le G',
+            r'\rVert_2\le b_t',
+            "Routine mit Fehlerkontrolle",
+        ),
+        33: (
+            "erst nach der Korrektur $u_k$",
+            "Ohne zweites Argument bleibt der Speicher",
+            "Zeile $j$ von $X$",
+            "$k+j+1$",
+            "Der Anfangszustand ist keine Zeile",
+            "falsche Form oder ein nichtendlicher Eintrag",
+            "wirklich angelegten Stellwert",
+            r'$Q_w=Q_{\mathrm{aug}}$',
+            "$S$ eine erfolgreiche Cholesky-Zerlegung",
+            "Symmetrisiere auch $P^+$",
+            r'$L=A_a\lim_k K_k$',
+            r'$SK\transpose=C_a P^-$',
+        ),
+        34: (
+            "Die Schritte 4 bis 6",
+            "dieselbe Kosteneinheit und Systemgrenze",
+            r'ganze Anfragen $m\ge1$',
+            "fallweise Referenzwerte",
+            "Zeitreihen der Kovarianzen",
+            "den Kranlauf",
+            r'Faktor $\rho_a>1$',
+            r'$h_a/\rho_a$',
+            r'\abs{Q_j^{(\ell+1)}-Q_j^{(\ell)}}\le b_{j,a}',
+            r'Abweichungsnorm h\"ochstens $\delta_l$',
+            "die Zahl der Verfeinerungen",
+        ),
+    })
+
+
+def test_c09_continuous_state_between_samples_and_on_resumption():
+    """For unit gain and period, x' = -x - x_k until the next sample."""
+    time, state, held, pending = Fraction(0), 1.0, None, 0
+    intervals = []
+
+    def advance(stop):
+        nonlocal time, state
+        assert time <= stop
+        if time < stop:
+            intervals.append((time, stop))
+            state = (state - held) * math.exp(float(time - stop)) + held
+            time = stop
+
+    def execute(horizon):
+        nonlocal pending, held
+        assert time <= horizon
+        count = 0
+        while pending <= horizon:
+            advance(Fraction(pending))
+            held = -state
+            pending += 1
+            count += 1
+        return count, pending, time, state
+
+    factor = 2 * math.exp(-1) - 1
+    assert execute(1) == (2, 2, 1, factor)
+    assert execute(Fraction(3, 2)) == (0, 2, 1, factor)
+    advance(Fraction(3, 2))  # The caller requests the intermediate value.
+    halfway = factor * (2 * math.exp(-0.5) - 1)
+    assert math.isclose(state, halfway, rel_tol=0, abs_tol=1e-15)
+    snapshot = state
+    assert execute(Fraction(3, 2)) == (0, 2, Fraction(3, 2), snapshot)
+    count, following, stamp, result = execute(2)
+    assert (count, following, stamp) == (1, 3, 2)
+    assert math.isclose(result, factor**2, rel_tol=0, abs_tol=1e-15)
+    assert intervals == [(0, 1), (1, Fraction(3, 2)), (Fraction(3, 2), 2)]
+
+
+def test_fixed_steps_use_the_prescribed_final_time():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.explicit import euler, rk4
+
+    for start, bound in ((-1.0, 0.1), (-1.0, 0.2), (-2.0**53, 1.0)):
+        width = bound - start
+        assert start + width != bound
+        for method in (euler, rk4):
+            times = []
+
+            def constant(t, y):
+                times.append(t)
+                return (1.0,)
+
+            problem = InitialValueProblem(constant, start, (0.0,), bound)
+            run = method(problem, width, max_steps=1)
+            assert run.times == (start, bound)
+            assert math.isclose(run.states[-1][0], width, rel_tol=1e-15)
+            half = start + width / 2
+            assert times == ([start] if method is euler else [start, half, half, bound])
+            assert run.stats.rhs_evaluations == len(times)
+
+
+def test_all_unit_abscissae_see_the_recorded_adaptive_endpoint():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.embedded23 import esdirk32, rk23
+    from argesim_benchmarks.solvers.explicit import rk45
+
+    for method, count in ((rk23, 1), (rk45, 2), (esdirk32, 2)):
+        options = {"jacobian": lambda t, y: ((0.0,),)} if method is esdirk32 else {}
+        for start, bound in ((-1.0, 0.1), (-1.0, 0.2), (-2.0**53, 1.0)):
+            calls = []
+
+            def rate(t, y):
+                assert start <= t <= bound
+                calls.append(t)
+                return (0.0,)
+
+            problem = InitialValueProblem(rate, start, (1.0,), bound)
+            run = method(problem, initial_step=bound - start, max_steps=1, **options)
+            assert run.times == (start, bound) and run.states == ((1.0,), (1.0,))
+            assert calls[-count:] == [bound] * count and calls.count(bound) == count
+            assert run.stats.rhs_evaluations == len(calls)
+
+
+def test_rejected_endpoint_trials_keep_the_old_time_and_derivative():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.embedded23 import esdirk32, rk23
+    from argesim_benchmarks.solvers.explicit import rk45
+
+    for method in (rk23, rk45, esdirk32):
+        calls = []
+
+        def exponential(t, y):
+            calls.append(t)
+            assert -1.0 <= t <= 0.1
+            return y
+
+        options = {"jacobian": lambda t, y: ((1.0,),)} if method is esdirk32 else {}
+        problem = InitialValueProblem(exponential, -1.0, (1.0,), 0.1)
+        run = method(problem, initial_step=1.1, **options)
+        assert run.stats.rejected_steps > 0 and run.times[1] < run.times[-1] == 0.1
+        assert calls.count(-1.0) == 1 and calls[-1] == 0.1
+        assert calls.index(0.1) < calls.index(run.times[1])
+        assert run.stats.rhs_evaluations == len(calls)
+        assert abs(run.states[-1][0] - math.exp(1.1)) < 2e-5
+
+
+def test_finite_runge_kutta_stage_times_with_large_numerators():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers.embedded23 import rk23
+    from argesim_benchmarks.solvers.explicit import rk45
+
+    for h in (0.1, 0.7, 1e308):
+        def offset(i, j):
+            return i*h/j if math.isfinite(i*h) else (i/j)*h
+
+        for method, stages in (
+            (rk23, [0.0, h/2, offset(3, 4), h]),
+            (rk45, [0.0, h/5, offset(3, 10), offset(4, 5), offset(8, 9), h, h]),
+        ):
+            seen = []
+
+            def zero(t, y):
+                seen.append(t)
+                return (0.0,)
+
+            problem = InitialValueProblem(zero, 0.0, (1.0,), h)
+            run = method(problem, initial_step=h, max_steps=1)
+            assert run.times == (0.0, h) and seen == stages
+            assert all(math.isfinite(t) and 0 <= t <= h for t in seen)
+
+
+def test_regular_progress_and_stalled_clocks_are_distinct():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
+    from argesim_benchmarks.solvers.embedded23 import esdirk32, rk23
+    from argesim_benchmarks.solvers.explicit import euler, rk4, rk45
+
+    for method in (euler, rk4, rk23, rk45, esdirk32):
+        def solve(start, stop, h):
+            problem = InitialValueProblem(lambda t, y: (0.0,), start, (1.0,), stop)
+            if method in (euler, rk4):
+                return method(problem, h, max_steps=2)
+            return method(problem, initial_step=h, max_step=h, max_steps=2)
+
+        assert solve(-3.0, 0.1, 2.0).times == (-3.0, -1.0, 0.1)
+        with TestCase().assertRaisesRegex(IntegrationError, "advances time|below min_step"):
+            solve(2.0**53, 2.0**53 + 4, 1.0)
+
+
+def test_hermite_interpolation_uses_the_distance_between_stored_nodes():
+    t = 1.0
+    h = 1.25 * math.ulp(t)
+    stop = t + h
+    width = stop - t
+    assert width != h and (stop - t) / width == 1.0
+    theta = (stop - t) / h
+    # Zero endpoint slopes and values 0, 1 give 3 theta^2 - 2 theta^3.
+    assert theta == 0.8 and 3*theta**2 - 2*theta**3 < 1.0
+
+
+def test_schur_reduction_outside_the_bdf3_sector():
+    import numpy as np
+
+    def reduce_polynomial(a):
+        while len(a) > 1:
+            upper, lower = abs(a[-1])**2, abs(a[0])**2
+            if len(a) == 2 and upper == lower:
+                return True
+            if abs(upper - lower) <= 2**-40 * (upper + lower):
+                return None
+            if upper < lower:
+                return False
+            a = [a[-1].conjugate()*a[k] - a[0]*a[-1-k].conjugate()
+                 for k in range(1, len(a))]
+        return True
+
+    # Two stable continuous modes, both outside the guaranteed sector.
+    for z, stable in ((-0.05 + 1.3j, False), (-0.05 + 5j, True)):
+        coefficients = [-2, 9, -18, 11 - 6*z]
+        roots = np.roots(coefficients[::-1])
+        assert min(abs(abs(r) - 1) for r in roots) > 1e-4
+        assert all(abs(r) < 1 for r in roots) is stable
+        assert reduce_polynomial(coefficients) is stable
+    assert reduce_polynomial([-1, 1]) is True
+    assert reduce_polynomial([1, -2, 1]) is None
+    assert reduce_polynomial([1, 0, 1]) is None
+
+
+def test_liqss_restarts_the_reference_even_if_the_message_is_unchanged():
+    from argesim_benchmarks.ivp import InitialValueProblem
+    from argesim_benchmarks.solvers import advanced_qss as aq
+
+    for method in (aq.liqss1, aq.mliqss1):
+        a = -1.0 + 2.0**-50
+        first = 2.0**50
+        problem = InitialValueProblem(
+            lambda t, x: (1 + a*x[0],), 0.0, (0.0,), 1.5*first, autonomous=True
+        )
+        result = method(problem, 1.0, jacobian=lambda t, x: [[a]], max_events=3)
+        assert result.times == (0.0, first, 1.5*first)
+        assert result.states == ((0.0,), (1.0,), (1.5,))
+        # At x=1 the old band is exhausted. A new band has no further
+        # crossing before the end, even though both messages are q=1.
+        state = [1.0, 1.0/first]
+        assert aq._boundary_time(state, [0.0], 1.0, first/2) == 0.0
+        assert aq._boundary_time(state, [1.0], 1.0, first/2) == math.inf
+
+
+def test_liqss_regrouping_moves_the_stored_polynomial_root():
+    from argesim_benchmarks.solvers import advanced_qss as aq
+
+    a = -49.0
+    q = aq._damped_liqss2_candidate([0, 1, 0.5], [0, 0], [1, 1], a, 1.0)
+    rhs = [a*v + 1 for v in q]
+    u = aq._input_coefficients(0, [q], [rhs], [[a]], 2)
+    direct = aq._estimated_derivative_polynomial(a, q, u, 2)
+    regrouped = [a*rhs[0] + u[1], a*rhs[1]]
+    assert -Fraction(direct[0]) / Fraction(direct[1]) == 1
+    assert -Fraction(regrouped[0]) / Fraction(regrouped[1]) == Fraction(39, 49)
+
+
+def test_conservative_messages_are_validated_before_horizon_filtering():
+    from unittest import TestCase
+
+    from nsa_devs.hypertime import HyperTime
+    from nsa_devs.pdes import (
+        ConservativePdesEngine, InitialPdesEvent, LogicalProcessSpec, PdesModel,
+    )
+
+    time = HyperTime.at
+
+    def send(state, stamp, payload, sender):
+        return state, [(1, time(2, 1), payload)]
+
+    processes = [LogicalProcessSpec(i, (), send) for i in (0, 1)]
+    model = PdesModel(processes, [], edge_lookaheads={(0, 1): time(0, 1), (1, 0): time(0, 1)})
+    assert model.find_zero_lookahead_cycle() is None
+    assert model.find_zero_lookahead_cycle(require_macro_progress=True) is not None
+    with TestCase().assertRaisesRegex(ValueError, "zero-lookahead"):
+        ConservativePdesEngine(model)
+    seed = InitialPdesEvent(0, time(0), "seed")
+    model = PdesModel(processes, [seed], edge_lookaheads={(0, 1): time(3)})
+    with TestCase().assertRaisesRegex(ValueError, "violated lookahead"):
+        ConservativePdesEngine(model).run(until=1)
+
+
+def test_equal_absolute_collision_times_do_not_require_a_negative_step():
+    # The first contact of three disjoint pairs precedes two simultaneous
+    # contacts. The second pair must not advance the clock past the third.
+    import heapq
+
+    unit = math.ulp(1.0)
+    pairs = ((-3 - 4*unit, -2.0), (-2.5*unit, 0.0), (2.0, 3 + 4*unit))
+    events = [(right - left - unit, i) for i, (left, right) in enumerate(pairs)]
+    heapq.heapify(events)
+    first, i = heapq.heappop(events)
+    second, j = heapq.heappop(events)
+    third, k = heapq.heappop(events)
+    assert (i, j, k) == (1, 0, 2)
+    assert second == third == 1 + 3*unit
+    dt = second - first
+    assert third - (first + dt) == -unit
+    assert third - second == 0.0
+
+
+def test_reduced_model_gain_and_time_error_are_separate_checks():
+    import numpy as np
+
+    from argesim_benchmarks.solvers.control.rom import GalerkinROM, PODBasis
+
+    basis = PODBasis(np.zeros(2), np.eye(2), np.ones(2), np.array([0.5, 1.0]), 1.0, False)
+    model = GalerkinROM(
+        basis, np.array([[-1.0, 12.0], [0.0, -1.0]]), np.zeros((2, 1)), np.zeros(2)
+    )
+
+    def advance(x):
+        return model.step_rk4(x, 1.0, np.zeros(1))
+
+    propagator = np.column_stack([advance(x) for x in np.eye(2)])
+    assert np.allclose(propagator, [[3/8, 4], [0, 3/8]], atol=1e-14, rtol=0)
+    assert np.linalg.norm(propagator, 2) > 4
+    assert np.linalg.norm(advance(np.zeros(2))) == 0
+    # On the first coordinate gain is below 1 but the time error exceeds 1e-3.
+    assert abs(propagator[0, 0] - math.exp(-1)) > 1e-3
+
+
 def test_brentq_signature_and_resolution_diagnosis():
     from inspect import Parameter, signature
     from unittest import TestCase

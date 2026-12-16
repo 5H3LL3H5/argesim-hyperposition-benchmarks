@@ -1115,10 +1115,23 @@ erfolgreicher Kandidat gemeldet.
     Gib f\"ur jede Familie den Modellaufbau samt Startwerten und die Vorw\"artsauswertung als Funktionen vor.
     Die Rechenvorschrift der Pipeline setzt diese Funktionen voraus.
     Im Gittervergleich zur Diffusion initialisiere Modell und Mischgenerator mit dem jeweiligen Trainingsseed.
+    Setze vor dem Modellaufbau \texttt{torch.manual\_seed(seed)}. Erzeuge je Lauf genau einen eigenen CPU-Generator $g$ mit
+    \texttt{torch.Generator().manual\_seed(seed)}. Verwende f\"ur $n$ Trainingszeilen die Indexfolge
+    \texttt{torch.randperm(n, generator=g)} (Referenzumgebung PyTorch~2.8.0 auf der CPU).
     Permutiere vor jeder Epoche mit diesem fortlaufenden Generator die Trainingszeilen und bilde Gruppen von 16 Zeilen, die letzte gegebenenfalls k\"urzer.
     Setze je Gruppe die Gradienten zur\"uck, berechne den Verlust, differenziere und mache einen Adam-Schritt mit Lernrate $0{,}003$.
+    Starte ohne Gewichtszerfall und ohne AMSGrad mit $m_0=v_0=0$ und $(\beta_1,\beta_2)=(0{,}9,0{,}999)$.
+    Z\"ahle die Gruppen $j=1,2,\ldots$ \"uber alle Epochen hinweg. F\"ur den Gradienten $d_j$ gilt komponentenweise
+    \[
+      m_j=\beta_1m_{j-1}+(1-\beta_1)d_j,\qquad
+      v_j=\beta_2v_{j-1}+(1-\beta_2)d_j^2.
+    \]
+    Ziehe vom Parameter $0{,}003\,\frac{m_j/(1-\beta_1^j)}{\sqrt{v_j/(1-\beta_2^j)}+10^{-8}}$ ab.
     Verwende den mittleren quadratischen Fehler, bei \texttt{UQNO2d} stattdessen den Mittelwert von
     $\tfrac12((y-\hat\mu)/\hat\sigma)^2+\log\hat\sigma$ \"uber alle Feldeintr\"age der Gruppe.
+    Aus dem Skalenlogit $a$ bildet der Modellkopf $\hat\sigma=\operatorname{softplus}(a)+10^{-4}$.
+    Verwende hier die PyTorch-Funktion mit $\beta=1$, also $\log(1+\exp a)$ und f\"ur $a>20$ den linearen Zweig $a$.
+    Der Trainingsverlust verwendet $\hat\sigma$ direkt. Die Untergrenze in Schritt~4 gilt erst f\"ur die Kalibrierung und Auswertung.
     Werte nach jeder Epoche im Auswertungsmodus den MSE auf der gesamten Auswahlvalidierung aus, bei \texttt{UQNO2d} mit $\hat\mu$.
   \item Beende den Epochenlauf am Budget. Sichere den Checkpoint mit
     kleinstem endlichen Validierungs-MSE (bei Gleichstand den ersten).
