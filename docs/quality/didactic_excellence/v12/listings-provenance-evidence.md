@@ -23,12 +23,17 @@ whose line ranges stayed the same. The affected rows are
 41, 43, 44, 45, 47, 49, 52, 54, 56, 58, 59, 60, 62, 65, 67, 69, 71, 73, 75
 and 77.
 
-The current ranges reflect the follow-up to the blind reconstruction of
-Draft 152 at `2f628c8e5aa2195169c47ff02976d71a20de66ab`. The revision changes
-21 line ranges among the 82 listings. Content changes in 26 listings,
+The preceding revision followed the blind reconstruction of
+Draft 152 at `2f628c8e5aa2195169c47ff02976d71a20de66ab`. The revision changed
+21 line ranges among the 82 listings. Content changed in 26 listings,
 listed below by their inventory numbers.
 01, 03, 08, 10, 12, 18, 20, 22, 25, 33, 34, 35, 37, 39, 41, 45, 47, 54,
 62, 65, 67, 69, 71, 73, 75 and 77.
+
+The next W04 review used Draft 152 at
+`526255f30c3db48cf71f80fed60341b78e17823e`. Its corrections shift
+12 of the 82 line ranges. The following 14 listings change in content.
+01, 03, 18, 20, 22, 25, 35, 44, 45, 47, 59, 65, 67 and 69.
 
 The evidence and open questions retain their
 original scope. Updated lines and hashes confer no additional coverage.
@@ -76,8 +81,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 17 | I.8:340-359 | RATTLE invocation | Pinned exception and invariant oracles for the shown call | - |
 | 18 | I.9:267-293 | Hybrid mode/reset loop | Independent contract for simultaneous guards and exhausted budget | - |
 | 19 | I.9:299-330 | Bouncing body | Full event and final-state oracle at the illustrated cutoffs | - |
-| 20 | I.10:373-386 | Method selection and MOL | Selection and acceptance when several constraints bind | W04 selection and separate space/time studies on its reconstruction |
-| 21 | I.10:390-410 | Heat equation MOL | Bound output error and cross-check for the shown grid/time pair | - |
+| 20 | I.10:373-391 | Method selection and MOL | Selection and acceptance when several constraints bind | W04 selection and separate space/time studies on its reconstruction |
+| 21 | I.10:395-415 | Heat equation MOL | Bound output error and cross-check for the shown grid/time pair | - |
 | 22 | II.1:187-205 | RHS guard | Executable C++ parity and complete resource and error coverage | W04 bit repeatability, statefulness, mutation and bad dimension on its reconstruction |
 | 23 | II.1:225-270 | Python RHS guards | External execution receipt and negative-case completeness | Inline good and bad RHS controls |
 | 24 | II.1:275-332 | C++ RHS excerpt | Compile and bind the printed excerpt, including failed contract inputs | Kernel self-check in `test_verif_calendars_pdes.py` |
@@ -91,8 +96,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 32 | II.4:299-334 | DAE init and RATTLE reversibility | Tolerance portability and independent execution receipt | Inline constraint and reversibility checks |
 | 33 | II.5:125-140 | C13 sampled controller | Trace across hold, saturation and position contacts including final time | - |
 | 34 | II.5:242-261 | Brent and ULP diagnostics | Exact correspondence of all returns with the listing-level stop conditions | Adjacent bracket test in B1 exercises the shared API |
-| 35 | II.5:263-282 | Hybrid integration | Same-time guards, restart and resource-limit oracle | - |
-| 36 | II.5:293-348 | Brent/hybrid experiment | External receipt for the printed endpoint and reset controls | Inline bracketing and bounce checks |
+| 35 | II.5:263-298 | Hybrid integration | Same-time guards, restart and resource-limit oracle | - |
+| 36 | II.5:309-364 | Brent/hybrid experiment | External receipt for the printed endpoint and reset controls | Inline bracketing and bounce checks |
 | 37 | II.6:239-261 | DEVS scheduler | Isolation of ties, cancellation and pending events at the horizon | - |
 | 38 | II.6:273-319 | HyperTime and relay example | Range/overflow and full queue/relay trace oracles | Inline time, queue order and relay controls |
 | 39 | II.7:498-512 | Versioned QSSp | Orders 2-4, stale entries and finite-precision event limits | B12 checks QSS1 post-state and source rules |
@@ -103,8 +108,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 44 | II.9:211-220 | Calendar resize | Float projection, epoch cap, wraparound and exact event order through a resize | - |
 | 45 | II.9:242-285 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
 | 46 | II.9:304-334 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
-| 47 | II.10:197-221 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
-| 48 | II.10:226-263 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
+| 47 | II.10:197-223 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
+| 48 | II.10:228-265 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
 | 49 | II.11:350-374 | D2Q9 one-step algorithm | Whole-tick executable parity, density failure and full-field evidence | Reused source facet F3 and local lid/side corner witness |
 | 50 | II.11:378-416 | D2Q9 C++ push excerpt | Compiled excerpt, signed one-tick population oracle and density failure handling | Local corner classification in matching teaching code |
 | 51 | II.11:553-571 | CP2 mass example | Roundoff tolerance and production boundary-path parity for the printed call | - |
@@ -121,12 +126,12 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 62 | III.5:114-134 | D2Q9 coarse/fine Hankel blend | Pinned basis/model data and timing/error acceptance | - |
 | 63 | III.5:246-255 | Field blend | Endpoint and invariant oracles for the fields and weights | - |
 | 64 | III.5:261-298 | Teaching D2Q9 | Whole-field accuracy and production-corner equivalence | Reused source facet F4 and local teaching-corner regression |
-| 65 | III.6:79-95 | Parallel diagnosis protocol | Reproduced timings, nondiagnostic outcomes and attribution of bottlenecks | Reused source facet F5 |
-| 66 | III.6:201-242 | CPU pool measurement | Accuracy and timing oracle on pinned worker and hardware settings | - |
-| 67 | III.7:314-335 | Identification protocol | Identifiability and split acceptance through a full run | - |
-| 68 | III.7:340-360 | C18 identifiability example | Pinned split and independent parameter, rollout and cost oracle | - |
-| 69 | III.8:1078-1154 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
-| 70 | III.8:1161-1189 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
+| 65 | III.6:79-117 | Parallel diagnosis protocol | Reproduced timings, nondiagnostic outcomes and attribution of bottlenecks | Reused source facet F5 |
+| 66 | III.6:223-264 | CPU pool measurement | Accuracy and timing oracle on pinned worker and hardware settings | - |
+| 67 | III.7:314-348 | Identification protocol | Identifiability and split acceptance through a full run | - |
+| 68 | III.7:353-373 | C18 identifiability example | Pinned split and independent parameter, rollout and cost oracle | - |
+| 69 | III.8:1078-1166 | Operator training and cost protocol | Family-specific execution and actual training/cost evidence | Pipeline source and amortization check in `test_v12_source_contracts.py` |
+| 70 | III.8:1173-1201 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
 | 71 | III.9:407-420 | Hybrid proposal and fallback | Independent end-to-end accuracy, conservation and quality bounds | Reused source facet F6 |
 | 72 | III.9:425-452 | Rollout/OOD/UQ/fallback example | Dataset, split/group assumptions and outcome oracle for the joint example | - |
 | 73 | III.10:286-301 | POD-Galerkin and Joseph Kalman | Rank limit, observability and covariance verification through transitions | - |

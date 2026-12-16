@@ -1094,6 +1094,10 @@ erfolgreicher Kandidat gemeldet.
     in C-Reihenfolge bei festem Format und Datentyp. Beim Diffusionsgenerator sind das zwei Kan\"ale mit je zwei Raumachsen, die letzte Achse l\"auft am schnellsten. Er liefert \texttt{float32} in nativer Bytefolge (auf der hier betrachteten Little-Endian-Plattform \texttt{<f4}). Protokolliere Format, Form und Bytefolge. Die Aufteilung bildet die Pr\"ufsumme direkt aus der zusammenh\"angenden Zeile ohne Typumwandlung.
     F\"ur die Diffusion permutiere die verschiedenen IDs in Reihenfolge ihres
     ersten Auftretens mit NumPy (\texttt{default\_rng}, Seed 2027). Nutze f\"ur beide Mischungen je einen frischen Generator und \texttt{permutation} auf der jeweiligen Gruppenanzahl. Identische IDs erfordern dieselbe Eingabereihenfolge und dieselbe Generator- und Permutationsimplementierung. Halte die NumPy-Version, den Bitgenerator (hier \texttt{PCG64}) und die geordneten ID-Listen fest.
+    Gleiche Anzahlen und disjunkte Gruppen lassen viele Aufteilungen zu.
+    F\"ur die genaue Wiederholung verwende die protokollierten ID-Listen je Rolle direkt und behalte die Zeilenfolge innerhalb jeder ID bei.
+    Pr\"ufe dabei die Eingabehashes. Beim erneuten Mischen vergleiche auch die Reihenfolge mit dem Protokoll.
+    Ohne dieses Protokoll belegen passende Anzahlen allein keine identische Zuordnung.
     Berechne bei $N$ verschiedenen IDs in Binary64 die Produkte
     \texttt{0.55 * N} und \texttt{0.28 * N}. Runde erst die gespeicherten
     Produkte zur n\"achsten ganzen Zahl, bei Gleichstand zur geraden.
@@ -1108,6 +1112,14 @@ erfolgreicher Kandidat gemeldet.
     Trainingsdaten an; w\"ahle Checkpoints ausschlie{\ss}lich mit
     Validierungsdaten. Test, OOD und Kalibrierung liefern keine
     Auswahlentscheidung.
+    Gib f\"ur jede Familie den Modellaufbau samt Startwerten und die Vorw\"artsauswertung als Funktionen vor.
+    Die Rechenvorschrift der Pipeline setzt diese Funktionen voraus.
+    Im Gittervergleich zur Diffusion initialisiere Modell und Mischgenerator mit dem jeweiligen Trainingsseed.
+    Permutiere vor jeder Epoche mit diesem fortlaufenden Generator die Trainingszeilen und bilde Gruppen von 16 Zeilen, die letzte gegebenenfalls k\"urzer.
+    Setze je Gruppe die Gradienten zur\"uck, berechne den Verlust, differenziere und mache einen Adam-Schritt mit Lernrate $0{,}003$.
+    Verwende den mittleren quadratischen Fehler, bei \texttt{UQNO2d} stattdessen den Mittelwert von
+    $\tfrac12((y-\hat\mu)/\hat\sigma)^2+\log\hat\sigma$ \"uber alle Feldeintr\"age der Gruppe.
+    Werte nach jeder Epoche im Auswertungsmodus den MSE auf der gesamten Auswahlvalidierung aus, bei \texttt{UQNO2d} mit $\hat\mu$.
   \item Beende den Epochenlauf am Budget. Sichere den Checkpoint mit
     kleinstem endlichen Validierungs-MSE (bei Gleichstand den ersten).
     Falls kein g\"ultiger

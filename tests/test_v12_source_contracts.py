@@ -432,6 +432,657 @@ def test_c18_minimum_and_signal_checksum_with_synthetic_inputs():
     assert evidence.source_sha256 is None
 
 
+def test_refinement_starting_values_and_stability_in_algorithm_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 1, {
+        1: (
+            "Schrittweitentripel",
+            "das letzte erlaubte Tripel ohne Erfolg",
+            "halbieren Sie $h$",
+            "sofern eines verbleibt",
+            "bleibt die Probe offen",
+        ),
+        2: (
+            r'\abs{J_{11}}',
+            r'Singul\"arwertzerlegung (SVD) von $J$',
+            r'L\"osungsast',
+            "numerischen Nullstellensucher",
+            "erfolgloser Suche",
+            "den kleinsten Wert aus einer numerischen",
+            "zum Ast passenden Startwert",
+            "Abbruchkriterien und Iterationsgrenze",
+        ),
+        9: (
+            r'\algref{alg:I_3_brent}',
+            r'g(t,\statevec{x})=x_i-c',
+            r'\mathrm{maxiter}=100',
+            r'\texttt{return\_bracket=True}',
+            "keine spontane Resetkette",
+            "gerundeten Klammermitte",
+            r'\mathrm{tol}=\varepsilon_t',
+            r'nach 100 Durchl\"aufen erfolglos',
+            "Erst nach einem neuen akzeptierten Schritt",
+        ),
+        10: (
+            r'\abs{\arg(-z)}\le\alpha_q',
+            r'$86^\circ$, $73^\circ$, $51^\circ$, $17^\circ$',
+            r'(\xi-1)^j\xi^{q-j}/j=z\xi^q',
+            "auf seinem Rand muss einfach sein",
+            "Warnschwelle $W>1$",
+            "nach $N$ erfolglosen Versuchen",
+            "halbiere den positiven Versuchsschritt",
+            "Bei konstantem Schritt",
+            "abgerundeten Halbwinkeln",
+            r'Au{\ss}erhalb des Sektors',
+            "im abgeschlossenen Einheitskreis",
+            "kein kleinerer positiver Schritt darstellbar",
+        ),
+    })
+
+
+def test_step_events_and_calendar_inputs_in_algorithm_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        11: (
+            "nur die erste Komponente",
+            r'Aufrufz\"ahler am Eintritt',
+            r'Z\"ahlerstand null',
+            "nach jedem Aufruf die Eingabe",
+            r'getrennt f\"ur $\statevec{r}_1$ und $\statevec{r}_2$',
+            r'St\"orfolge liegt au{\ss}erhalb',
+            "$d+1$ Nullen",
+            "Setze jeweils unmittelbar vor dem Aufruf $A=0$",
+        ),
+        12: (
+            "ab seinem Eintritt",
+            "ohne weitere Ablehnung",
+            r'\texttt{ZeroDivisionError}',
+            r'nach der ersten Fortschrittspr\"ufung',
+            r'Zeiten $\tzero<\tend$',
+            r'0<\hmin\le\hmax',
+            r'einzigen neuen St\"utzpunkt',
+            "verwirft die letzte Stufe vorsorglich",
+            r'\texttt{rk23} z\"ahlt dann eine Ablehnung',
+            r'\max(\hmin,\hstep/2)',
+            "derselben Startsteigung",
+            "reichen beide Kerne sofort weiter",
+            r'Nur $\hmax$ darf $+\infty$ sein',
+            "den Zustand nach dem Reset",
+        ),
+        15: (
+            r'\texttt{solver\_defaults}',
+            r'\texttt{solver\_options}',
+            "an beiden Enden erneut",
+            "ein positives Quantum",
+            r'(3c_i-2a_i-b_i)\theta^2+(a_i+b_i-2c_i)\theta^3',
+            "aufsteigender Potenzfolge",
+            "nichtnegativer rationaler Makrozeit",
+            r'au{\ss}erhalb der Nullstellensuche',
+            r'haben je Schl\"ussel Vorrang',
+            r'f_\sigma(t_R,\statevec{x}_R)',
+            r'[a_i,\; 2(3c_i-2a_i-b_i),\; 3(a_i+b_i-2c_i)]',
+            r'jedem eingetragenen Verfahren eine eigene Optionstabelle',
+            r"\texttt{\{'rk45': \{'max\_step': 0.25\}\}}",
+            r'W\"ahle die Tabelle zu $m$, auch wenn sie leer ist',
+            r'zuerst \texttt{qss2}, dann \texttt{qss1}',
+            r'\texttt{esdirk32}) nur \texttt{rk45}',
+            r'Nimm den ersten vorhandenen Eintrag',
+            r'Mische keine Verfahrenstabellen',
+            r'bilden eine flache Tabelle und haben je Schl\"ussel Vorrang',
+            r'\texttt{autonomous=True}',
+            r'\texttt{interval\_tolerance} auf $10^{-14}$',
+            r'dimensionslosen Koordinate $\theta$',
+            r'H_{00}=(2v-3u)+1,\quad H_{10}=(v-2u)+\theta',
+            r'H_{01}=-2v+3u,\quad H_{11}=v-u',
+            r'Addiere von links nach rechts die vier Terme',
+            r'H_{00}x_{L,i},\quad (H_{10}\Delta t)f_{L,i}',
+            r'H_{01}x_{R,i},\quad (H_{11}\Delta t)f_{R,i}',
+            r'\abs{g}>\varepsilon_g',
+            "Fraction(str(",
+            r'unbekannte Solveroptionen ergeben \texttt{TypeError}',
+        ),
+        19: (
+            r'\texttt{sum(D) / len(D)}',
+            "in Stichprobenfolge",
+            r'Filtergrenze zu $+\infty$',
+            "Setze dort $c=0$",
+            r'lasse $h$ unver\"andert',
+            r'ohne sofortiges Nachf\"ullen',
+            "auf die neue Sprosse",
+            r'Leere \texttt{Bottom}',
+        ),
+        20: (
+            "optionale Endzeit $T$",
+            r'$\macrot\le T$',
+            "alle Mikroschritte",
+            "durch $(T+1,0)$",
+            r'Endzust\"ande aller LPs',
+            "die vorderste Nachricht",
+            r'hinten angef\"ugten Anti-Nachrichten',
+            "positive ganze Zahl (Vorgabe $8$)",
+            r'Ein Rollback vermindert den Z\"ahler nicht',
+            r'deterministischen Ordnungspfad aus \algref{alg:II_10_pdes}',
+            "mehrere Tripel enthalten",
+            r'fr\"uhere Checkpoints bereits entfernt',
+            r'Ohne gespeicherten Checkpoint entf\"allt',
+            r'auch bei erneuter Ausf\"uhrung',
+            r'nach dem vollen Ordnungsschl\"ussel sortierte',
+            r'Schritt, auch bei erneuter Ausf\"uhrung nach einem Rollback',
+        ),
+    })
+
+
+def test_event_budget_scaling_and_training_in_algorithm_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        25: (
+            r'\textbf{Prozedur Ausf\"uhren} ($T,B$)',
+            r'positives ganzzahliges Ereignislimit $B$. Setze $n\gets0$',
+        ),
+        28: (
+            r'Der Messaufruf hat kein Argument f\"ur $p$',
+            r'\texttt{work\_samples}',
+            r'\texttt{parity\_reference\_sha256}',
+            r'nach \texttt{repr} sortiert',
+            r'direkt \texttt{value}',
+            r'$0\le y\le x$',
+            r'pL_p\le x+(p-1)y\le pU_p',
+            "$L_p=U_p=T_p$",
+            "Ein reines Amdahl-Modell passt nur",
+            "positive Messgrenzen",
+            r'einschlie{\ss}lich }1',
+            "$y=f_s x$",
+            "Zielwerte separat",
+            r'Die Topologieangabe \texttt{workers}',
+            r'\texttt{work} zeigt die letzte Messung',
+            r'fehlendem Attributw\"orterbuch',
+        ),
+        29: (
+            r'$1+\max(n_a,n_b-1)$',
+            "$6-3-1-2E$",
+            "$16/5/3$",
+            "$18/6/2$",
+            r'\texttt{random.Random(seed)}',
+            r'\texttt{uniform(-0.5, 0.5)}',
+            r'\texttt{uniform(-0.2, 0.2)}',
+            r'Gau{\ss}-Jordan-Elimination',
+            r'256\cdot 2^{-52}\max(1,\max_{ij}|A_{ij}|)',
+            r'f\"unf Paaren f\"ur jede eigenst\"andige C18-Laborreihe',
+            "$b_j=c=0$",
+            r'den ersten betragsgr\"o{\ss}ten Eintrag',
+            r'$A=L\transpose L+\lambda I$',
+            "$N=30$",
+        ),
+        30: (
+            "ID-Listen je Rolle direkt",
+            "Zeilenfolge innerhalb jeder ID",
+            r'Pr\"ufe dabei die Eingabehashes',
+            "Modellaufbau samt Startwerten",
+            "fortlaufenden Generator",
+            "Gruppen von 16 Zeilen",
+            "Adam-Schritt mit Lernrate $0{,}003$",
+            r'$\tfrac12((y-\hat\mu)/\hat\sigma)^2+\log\hat\sigma$',
+            "gesamten Auswahlvalidierung",
+            "passende Anzahlen allein keine identische Zuordnung",
+            r'die letzte gegebenenfalls k\"urzer',
+            r'Vorw\"artsauswertung als Funktionen',
+            "im Auswertungsmodus den MSE",
+            r'bei \texttt{UQNO2d} mit $\hat\mu$',
+        ),
+    })
+
+
+def test_fixed_step_bdf_angles_from_unit_circle():
+    """Check the conservative wedges against the table and boundary locus."""
+    from itertools import accumulate
+
+    chapter, = (CANONICAL / "band1").glob("ch07_*.tex")
+    reference = chapter.read_text(encoding="ascii")
+    for order, sector in enumerate((86, 73, 51, 17), 3):
+        # z(theta) = sum (1-exp(-i theta))^j/j. For stationary arguments
+        # Im(conjugate(z) z') vanishes. Expand in cos(k theta) using T_k.
+        coeff = [
+            sum((60 // j) * (-1)**k * math.comb(j, k)
+                for j in range(max(1, k), order + 1))
+            for k in range(order + 1)
+        ]
+        terms = [[1] + [0] * order, [0, 1] + [0] * (order - 1)]
+        for k in range(2, order + 1):
+            terms.append(
+                [-terms[-2][0]]
+                + [2 * a - b for a, b in zip(terms[-1], terms[-2][1:])]
+            )
+        poly = [
+            sum(k * a * b * terms[abs(k - j)][p]
+                for k, a in enumerate(coeff) for j, b in enumerate(coeff))
+            for p in range(order + 1)
+        ]
+        while len(poly) > 1 and sum(poly) == 0:
+            poly = list(accumulate(poly))[:-1]  # remove the theta=0 root
+        assert len(poly) in (2, 3)
+        if len(poly) == 2:
+            cosines = [-poly[0] / poly[1]]
+        else:
+            c, b, a = poly
+            cosines = [(-b + s * math.sqrt(b*b - 4*a*c)) / (2*a) for s in (-1, 1)]
+        angles = [90.0]  # limit at zero, opposite end at pi is positive real
+        for x in cosines:
+            d = 1 - complex(x, -math.sqrt(1 - x*x))
+            z = sum(d**j / j for j in range(1, order + 1))
+            angles.append(math.degrees(abs(cmath.phase(-z))))
+        alpha = min(angles)
+        assert sector <= alpha < sector + 1
+        table = next(line for line in reference.splitlines()
+                     if line.lstrip().startswith(f"{order} &") and r"A(\alpha)" in line)
+        assert f"{alpha:.2f}".replace(".", "{,}") + r"^\circ" in table
+
+
+def test_rhs_guard_and_adaptive_exception_boundaries():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import InitialValueProblem, IntegrationError
+    from argesim_benchmarks.solvers.embedded23 import rk23
+    from argesim_benchmarks.solvers.explicit import rk45
+
+    def probe(error):
+        calls = []
+
+        def rhs(t, y):
+            calls.append(t)
+            if len(calls) == 2:
+                raise error("stage probe")
+            return (0.0, 0.0)
+
+        return InitialValueProblem(rhs, 0.0, (1.0, 2.0), 1.0), calls
+
+    problem, trace = probe(ValueError)
+    for invalid in ((math.nan, 2.0), (1.0, math.nan), (0.0,) * 3):
+        with TestCase().assertRaises(ValueError):
+            problem.evaluate(0.0, invalid)
+        assert not trace
+
+    for error in (IntegrationError, OverflowError, ValueError, ZeroDivisionError):
+        for kernel in (rk23, rk45):
+            problem, trace = probe(error)
+            if kernel is rk23 and error in (IntegrationError, OverflowError):
+                run = kernel(problem, initial_step=1.0)
+                assert run.times == (0.0, 0.5, 1.0)
+                assert run.stats.rejected_steps == 1
+                assert run.stats.rhs_evaluations == len(trace) == 8
+                assert trace.count(0.0) == 1
+            else:
+                with TestCase().assertRaisesRegex(error, "stage probe"):
+                    kernel(problem, initial_step=1.0)
+                assert len(trace) == 2
+
+
+def test_hybrid_endpoint_slopes_and_event_guards():
+    """Only the Hermite branch can see both zeros of (t-1/4)(t-3/4)."""
+    from unittest import TestCase
+
+    from argesim_benchmarks import hybrid
+    from argesim_benchmarks.runtime import _configured_options
+    from nsa_devs.hypertime import HyperTime
+
+    calls = []
+
+    def slopes(t, y):
+        calls.append((t, y))
+        return (2 * t - 1,)
+
+    def locate(guard, linear=False):
+        event = hybrid.StateEvent("hit", guard, lambda t, y: y, "m", -1)
+        mode = hybrid.HybridMode("m", slopes, (event,))
+        return hybrid._step_event(
+            mode, 0.0, x, 1.0, x, 1e-10,
+            time_tolerance=1e-12, linear=linear, localize_events=True,
+        )
+
+    x = (3 / 16,)
+    zero = hybrid.StateThreshold(0, 0.0)
+    assert locate(zero, linear=True) == (None, 0)
+    assert not calls
+    hit, used = locate(zero)
+    assert calls == [(0.0, x), (1.0, x)] and used == 2
+    assert abs(hit[1] - 0.25) < 1e-12
+    with TestCase().assertRaises(hybrid.IntegrationError):
+        locate(lambda t, y: math.nan)
+    assert HyperTime.at(0.1, 2).macro * 10 == 1
+    assert _configured_options(
+        "rk45", {"max_step": 0.25}, {"rk45": {"max_step": 2.0, "rtol": 1e-4}},
+    ) == {"max_step": 0.25, "rtol": 1e-4}
+
+
+def test_hybrid_step_caps_follow_method_defaults_and_call_options():
+    """Both endpoint signs are positive unless the accepted step is short enough."""
+    from argesim_benchmarks import hybrid
+
+    def rhs(t, y):
+        return (0.0,)
+
+    event = hybrid.StateEvent(
+        "fall", lambda t, y: (t - 0.125) * (t - 0.375), lambda t, y: y, "off", -1,
+    )
+    modes = {"on": hybrid.HybridMode("on", rhs, (event,)), "off": hybrid.HybridMode("off", rhs)}
+
+    def events(defaults, method="rk45", **options):
+        return hybrid.simulate_hybrid(
+            modes, initial_mode="on", initial_state=(0.0,), t_bound=1.0, method=method,
+            solver_defaults=defaults, solver_options={"initial_step": 1.0, **options},
+        ).events
+
+    cap = {"max_step": 0.25}
+    nested = {"rk45": cap}
+    assert not events(cap)  # No entry for the selected method.
+    assert not events(nested, max_step=1.0)
+    assert not events({**nested, "rk23": {}}, "rk23")
+    for result in events(nested), events({}, max_step=0.25), events(nested, " RK23 "):
+        hit, = result
+        assert hit.target_mode == "off" and abs(float(hit.time.macro) - 0.125) < 1e-10
+    assert nested == {"rk45": {"max_step": 0.25}}
+
+
+def test_bqss_inherits_one_quantum_table_and_requires_autonomy():
+    from unittest import TestCase
+
+    from argesim_benchmarks import hybrid
+
+    def advance(defaults, autonomous=True, **options):
+        mode = hybrid.HybridMode("m", lambda t, y: (1.0,), autonomous=autonomous)
+        return hybrid.simulate_hybrid(
+            {"m": mode}, initial_mode="m", initial_state=(0.0,), t_bound=0.5,
+            method=" BQSS ", solver_defaults=defaults, solver_options=options,
+        ).times
+
+    first = {"qss1": {"quantum": 0.125}}
+    both = {**first, "qss2": {"quantum": 0.25}}
+    assert advance(first) == (0.0, 0.125, 0.25, 0.375, 0.5)
+    assert advance(both) == (0.0, 0.25, 0.5)
+    assert advance(both, quantum=0.5) == (0.0, 0.5)
+    for empty in "bqss1", "qss2":
+        with TestCase().assertRaisesRegex(ValueError, "quantum"):
+            advance({**both, empty: {}})
+    with TestCase().assertRaisesRegex(ValueError, "autonomous"):
+        advance(both, autonomous=False)
+
+
+def test_hybrid_cubic_extremum_uses_unit_tolerance_and_hermite_basis():
+    """The power form of 2*s**3 - s crosses the strict filter by one rounding."""
+    from unittest.mock import patch
+
+    from argesim_benchmarks import hybrid
+
+    roots = hybrid._unit_interval_roots
+    derivative = [-1.0, 0.0, 6.0]
+    s, = roots(derivative, 1e-14)
+    assert abs(s - 1 / math.sqrt(6)) < 1e-14
+    level = -0.27216552687590867
+    u, v = s**2, s**3
+    basis = -(v - 2 * u + s) + (-2 * v + 3 * u) + (v - u) * 5
+    power = 2 * v - s
+    assert power - level < -1e-10 < basis - level < 0
+
+    def locate(threshold):
+        event = hybrid.StateEvent(
+            "fall", hybrid.StateThreshold(0, threshold), lambda t, y: y, "m", -1,
+        )
+        mode = hybrid.HybridMode("m", lambda t, y: (6 * t**2 - 1,), (event,), autonomous=False)
+        with patch.object(hybrid, "_unit_interval_roots", wraps=roots) as called:
+            result = hybrid._step_event(
+                mode, 0.0, (0.0,), 1.0, (1.0,), 1e-10,
+                linear=False, time_tolerance=1e-10, localize_events=True,
+            )
+        called.assert_called_once_with(derivative, 1e-14)
+        return result
+
+    assert locate(level) == (None, 2)
+    hit, used = locate(math.nextafter(level, math.inf))
+    assert used == 2 and 0 < hit[1] < s
+
+
+def test_hybrid_tolerance_band_is_closed_at_interior_extrema():
+    """One RK4 step exactly reproduces the endpoints of x = (t - 1/2)**2."""
+    from argesim_benchmarks import hybrid
+
+    def rhs(t, y):
+        return (2 * t - 1,)
+
+    tol = 1e-10
+
+    def events(level):
+        event = hybrid.StateEvent(
+            "down", hybrid.StateThreshold(0, level), lambda t, y: y, "off", -1,
+        )
+        modes = {
+            "on": hybrid.HybridMode("on", rhs, (event,), autonomous=False),
+            "off": hybrid.HybridMode("off", rhs, autonomous=False),
+        }
+        run = hybrid.simulate_hybrid(
+            modes, initial_mode="on", initial_state=(0.25,), t_bound=1.0, method="rk4",
+            solver_options={"step": 1.0}, event_tolerance=tol, event_time_tolerance=1e-13,
+        )
+        if not run.events:
+            assert run.times == (0.0, 1.0) and run.final_state == (0.25,)
+        return run.events
+
+    # At t=1/2 the exact guard is -level. Even equality on either side is discarded.
+    inside = math.nextafter(tol, 0.0)
+    outside = math.nextafter(tol, math.inf)
+    for level in (-outside, -tol, -inside, -(2**-34), 0.0, inside, tol):
+        assert not events(level)
+    hit, = events(outside)
+    assert hit.target_mode == "off"
+    assert abs(float(hit.time.macro) - (0.5 - math.sqrt(outside))) < 1e-11
+
+
+def test_hybrid_ball_text_and_algorithm_apply_the_same_strict_filter():
+    chapter = CANONICAL / "band2/ch15_ereignislokalisierung_hybrid.tex"
+    text = chapter.read_text(encoding="ascii")
+    example = text.split(r"\label{subsec:II_5_isolierung}", 1)[1].split(r"\end{enumerate}", 1)[0]
+    rule = text.split(r"\label{alg:II_5_simulate_hybrid}", 1)[1].split(r"\end{algorithmus}", 1)[0]
+    assert r"nur Stellen mit $\abs{p_i(\theta)-L}>\varepsilon_{\mathrm{tol}}$" in example
+    assert r"im Toleranzband oder auf dessen Rand entf\"allt" in example
+    assert r"Behalte nur Stellen mit $\abs{g}>\varepsilon_g$" in rule
+
+
+def test_hybrid_ball_uses_computed_apex_at_the_strict_guard_boundary():
+    """A single RK4 step spans liftoff and return, with an initially inactive guard."""
+    from argesim_benchmarks import hybrid
+
+    def flight(t, state):
+        return (state[1], -2.0)
+
+    event = hybrid.StateEvent(
+        "ground", hybrid.StateThreshold(0, 0.0), lambda t, y: y, "off", -1,
+    )
+    modes = {"on": hybrid.HybridMode("on", flight, (event,)), "off": hybrid.HybridMode("off", flight)}
+
+    def solve(name="on", **options):
+        return hybrid.simulate_hybrid(
+            modes, initial_mode=name, initial_state=(0.0, 1.0), t_bound=1.25,
+            method="rk4", solver_options={"step": 1.25}, **options,
+        )
+
+    # Read the accepted endpoint without an event. RK4 sums can round differently.
+    right = solve("off").final_state
+    assert right[0] == -0.3125
+    velocity = 1.0 + 1.25 * sum((-1 / 3, -2 / 3, -2 / 3, -1 / 3))
+    assert right[1] == velocity
+    a, b = 1.25, 1.25 * velocity
+    s, = hybrid._unit_interval_roots(
+        [a, 2 * (3 * right[0] - 2 * a - b), 3 * (a + b - 2 * right[0])], 1e-14,
+    )
+    assert abs(s - 0.4) < 1e-14
+    u, v = s**2, s**3
+    apex = (v - 2 * u + s) * 1.25 + (-2 * v + 3 * u) * right[0]
+    apex += ((v - u) * 1.25) * velocity
+    assert abs(apex - 0.25) <= math.ulp(0.25)
+    for tol in (apex, math.nextafter(apex, math.inf)):
+        assert not solve(event_tolerance=tol).events
+    for run in solve(), solve(event_tolerance=math.nextafter(apex, 0.0)):
+        hit, = run.events
+        assert hit.target_mode == "off" and abs(float(hit.time.macro) - 1.0) < 1e-9
+
+    # Hold the exact endpoint fixed to isolate the two sub-quarter tolerances.
+    def fixed(tol):
+        hit, _ = hybrid._step_event(
+            modes["on"], 0.0, (0.0, 1.0), 1.25, (-0.3125, -1.5), tol,
+            time_tolerance=1e-10, linear=False, localize_events=True,
+        )
+        return hit
+
+    assert fixed(0.24999999999999997) is None
+    assert fixed(0.24999999999999994) is None
+    assert abs(fixed(0.24999999999999992)[1] - 1.0) < 1e-9
+
+
+def test_hybrid_ball_retention_claim_distinguishes_geometry_from_roundoff():
+    chapter = CANONICAL / "band2/ch15_ereignislokalisierung_hybrid.tex"
+    text = chapter.read_text(encoding="ascii")
+    example = text.split(r"\label{subsec:II_5_isolierung}", 1)[1].split(r"\end{enumerate}", 1)[0]
+    assert r"Scheitel der exakten Flugbahn" in example
+    assert r"in Binary64 berechnete W\"achterwert" in example
+    assert r"Standardtoleranz $\varepsilon_{\mathrm{tol}}=10^{-10}\unit{m}$ bleibt der Teilpunkt" in example
+    assert r"\varepsilon_{\mathrm{tol}}<0{,}25" not in example
+
+
+def test_calendar_mean_overflow_and_ladder_insertion():
+    """An overflowing sum and an immediate refill both affect the algorithm."""
+    from statistics import mean
+
+    from nsa_devs.calendars import CalendarQueue, LadderQueue
+    from nsa_devs.hypertime import HyperTime
+
+    # These two rounded adjacent gaps sum to the overflow midpoint.
+    end = float.fromhex("0x1.fffffffffffffp+1023")
+    middle = float(3 << 970)
+    gaps = [middle, end - middle]
+    assert math.isinf(sum(gaps)) and mean(gaps) == 2**1023
+    calendar = CalendarQueue(initial_width=4.0)
+    assert calendar._estimate_width([0.0, middle, end]) == 1.0
+    assert calendar._estimate_width([0.0, end]) == end
+
+    queue = LadderQueue(threshold=2, max_rungs=2, max_buckets=4)
+    for t in (0, 20, 40, 60):
+        queue.push(HyperTime.at(t), str(t), lambda: None)
+    assert queue.pop().time == HyperTime.at(0)
+    start = queue._top_start
+    for t in (3, 1, 2):
+        queue.push(HyperTime.at(t), str(t), lambda: None)
+    assert len(queue._bottom) == 3 and len(queue._rungs) == 1
+    queue.push(HyperTime.at(4), "4", lambda: None)
+    assert not queue._bottom and queue._top_start == start
+    assert [rung.cur_bucket for rung in queue._rungs] == [1, 0]
+    assert sum(map(len, queue._rungs[-1].buckets)) == 4
+    assert [queue.pop().time.macro for _ in range(7)] == [1, 2, 3, 4, 20, 40, 60]
+    assert queue.pop() is None
+
+
+def test_pdes_inclusive_horizon_keeps_indices_and_microsteps():
+    """Filtering leaves gaps in the initial and emitted causal indices."""
+    from fractions import Fraction
+
+    from nsa_devs.hypertime import HyperTime
+    from nsa_devs.pdes import (
+        ConservativePdesEngine, InitialPdesEvent, LogicalProcessSpec, PdesModel,
+        TimeWarpPdesEngine,
+    )
+
+    end = Fraction(1, 3)
+    current = HyperTime(end, 2)
+    later = HyperTime(end + Fraction(1, 7), 0)
+
+    def send(state, time, payload, sender):
+        return state + (payload,), [
+            (1, later, "excluded"),
+            (1, time, "same", -3),
+            (1, HyperTime(end, 3), "micro"),
+        ]
+
+    def receive(state, time, payload, sender):
+        return state + (payload,), []
+
+    model = PdesModel(
+        (LogicalProcessSpec(0, (), send, out_neighbors=(1,)),
+         LogicalProcessSpec(1, (), receive)),
+        (InitialPdesEvent(1, later, "beyond"), InitialPdesEvent(0, current, "root", 5)),
+    )
+    cmb = ConservativePdesEngine(model).run(until=end)
+    assert [r.causal_id for r in cmb.trace] == [(1,), (1, 1), (1, 2)]
+    assert [r.time.micro for r in cmb.trace] == [2, 2, 3]
+    assert cmb.final_states == {0: ("root",), 1: ("same", "micro")}
+    for every in (1, 2, 8):
+        result = TimeWarpPdesEngine(model, gvt_interval=every).run(until=end)
+        assert result.trace == cmb.trace and result.final_states == cmb.final_states
+        assert result.telemetry.gvt_computations == 3 // every + 1
+
+
+def test_scaling_parity_uses_the_converted_result():
+    """Keep the internal fingerprint separate from a tolerance comparison."""
+    from dataclasses import dataclass
+    from enum import Enum
+
+    from argesim_benchmarks.performance import _fingerprint
+    from argesim_benchmarks.runner import to_jsonable
+
+    class Mode(Enum):
+        EXACT = "exact"
+
+    @dataclass
+    class Row:
+        mode: Mode
+        data: tuple
+
+    row = Row(Mode.EXACT, ({2, 10}, {7: "\u03bc"}, -0.0))
+    assert to_jsonable(row) == {"mode": "exact", "data": [[10, 2], {"7": "\u03bc"}, -0.0]}
+    expected = br'{"data":[[10,2],{"7":"\u03bc"},-0.0],"mode":"exact"}'
+    assert _fingerprint(row) == hashlib.sha256(expected).hexdigest()
+
+
+def test_chronological_embargo_must_leave_whole_two_lag_windows():
+    from unittest import TestCase
+
+    from argesim_benchmarks.solvers.sciml.diagnostics import ChronologicalGroupSplit
+
+    with TestCase().assertRaises(ValueError):
+        ChronologicalGroupSplit(embargo=1).split(6)
+    splitter = ChronologicalGroupSplit(embargo=2)
+    for count, lengths in [(18, (10, 3, 1)), (28, (16, 5, 3)), (30, (18, 6, 2))]:
+        parts = splitter.split(count)
+        assert tuple(map(len, parts)) == lengths
+        assert all(len(part[2:]) > 0 for part in parts) == (count == 28)
+
+
+def test_damped_solver_pivot_floor_uses_the_original_matrix():
+    from unittest import TestCase
+
+    from argesim_benchmarks.ivp import IntegrationError
+    from argesim_benchmarks.solvers._polynomial import solve_linear_system
+
+    for k in (0.5, 1.0, 4.0):
+        floor = 256 * 2.0**-52 * max(1.0, k)
+        with TestCase().assertRaises(IntegrationError):
+            solve_linear_system([[0, floor], [k, 0]], [floor, k])
+        usable = math.nextafter(floor, math.inf)
+        assert solve_linear_system([[0, usable], [k, 0]], [usable, k]) == [1, 1]
+
+
+def test_diffusion_group_membership_and_order_are_distinct():
+    import numpy as np
+
+    from argesim_benchmarks.experiments.sciml_operator_study import split_train_select_cal_test
+
+    ids = list(range(136)) + [2, 0, 2]
+    fields = np.arange(len(ids), dtype=np.float32)[:, None]
+    parts = split_train_select_cal_test(ids, fields)
+    by_id = [list(dict.fromkeys(ids[i] for i in rows)) for rows in parts]
+    assert list(map(len, by_id)) == [75, 19, 19, 23]
+    assert sorted(k for group in by_id for k in group) == list(range(136))
+    for group, rows in zip(by_id, parts):
+        assert rows.tolist() == [i for k in group for i, key in enumerate(ids) if k == key]
+    changed = split_train_select_cal_test(ids, fields, seed=2028)
+    other = [[ids[i] for i in rows] for rows in changed]
+    assert [len(set(v)) for v in other] == [75, 19, 19, 23]
+    assert any(set(a) != set(b) for a, b in zip(by_id, other))
+
+
 def test_brentq_signature_and_resolution_diagnosis():
     from inspect import Parameter, signature
     from unittest import TestCase
