@@ -838,6 +838,12 @@ class TextbookTests(unittest.TestCase):
         self.assertEqual([lbl for lbl, _ in labels], ["lst:demo_one", "lst:demo_two"])
         self.assertEqual([ln for _, ln in labels], [1, 5])
 
+    def test_gesamtausgabe_uses_openany_without_cleardoublepage(self) -> None:
+        master = book.BOOK / "masters" / "gesamtausgabe.tex"
+        cleaned = _strip_tex_comments_and_verbatim(master.read_text(encoding="ascii"))
+        self.assertRegex(cleaned, r"\\documentclass\[[^\]]*\bopenany\b[^\]]*\]\{book\}")
+        self.assertNotRegex(cleaned, r"\\cleardoublepage\b")
+
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|argesimlisting|verbatim)\}")
 _RULE_ONLY_RE = re.compile(
