@@ -6,6 +6,8 @@
 int lab_layered_fv(); int lab_balance(); int lab_curvature(); int lab_capillary(); int lab_plic_normals(); int lab_plic(); int lab_phase(); int lab_pressure(); int lab_ns(); int lab_sphere();
 int lab_phase_pressure(); int lab_events(); int lab_inference(); int lab_training();
 int lab_transport3d(); int lab_projection_handoff(); int lab_wetting(); int lab_contact(); int lab_traction();
+int lab_row_shear(); int lab_deformation(); int lab_wall_field(); int lab_donor_partition(); int lab_solid_sweep(); int lab_case_profile(); int lab_restart_check();
+int lab_film_metrics(); int lab_film_admission();
 using std::string_view;
 struct Module {string_view name,scope; int(*run)();};
 static constexpr std::array modules{
@@ -27,6 +29,15 @@ static constexpr std::array modules{
     Module{"wetting","contact angle geometry and Young cap-energy controls",lab_wetting},
     Module{"first-contact","analytic ballistic touch and variant event classification",lab_contact},
     Module{"traction","synthetic spherical traction and paired impulse/torque audit",lab_traction},
+    Module{"row-shear","multistep variable transverse velocity; rowwise geometric reference",lab_row_shear},
+    Module{"deformation","multi-face conservative first-order deformation baseline",lab_deformation},
+    Module{"wall-field","discretized sessile cap and manufactured pressure target",lab_wall_field},
+    Module{"donor-partition","geometric overlap diagnostic, not unsplit solver",lab_donor_partition},
+    Module{"solid-sweep","manufactured body motion and swept-volume GCL audit",lab_solid_sweep},
+    Module{"case-profile","experiment parameters and explicit qualification gates",lab_case_profile},
+    Module{"restart-check","checkpoint/replay of the shear control",lab_restart_check},
+    Module{"film-metrics","synthetic camera projection and physical clock contract",lab_film_metrics},
+    Module{"film-admission","fail-closed real film comparison admission",lab_film_admission},
     Module{"training-demo","explicitly regenerate miniature synthetic demonstration weights",lab_training}
 };
 int main(int argc,char** argv){
