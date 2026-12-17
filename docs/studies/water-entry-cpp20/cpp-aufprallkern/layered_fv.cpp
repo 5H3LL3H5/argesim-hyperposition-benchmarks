@@ -1,3 +1,4 @@
+#include "viscous-stress/stress.hpp"
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -41,7 +42,7 @@ Report run(int n,bool arithmetic){
     Field alpha(n),rho(n),mu(n),k(n+1),off(n-1),d(n),time_d(n),p(n+1),u(n);
     for(int i=0;i<n;++i){alpha[i]=i<n/2?1.:0.;rho[i]=ra+(1-ra)*alpha[i];mu[i]=ma+(1-ma)*alpha[i];}
     k[0]=2*mu.front()/dx;k[n]=2*mu.back()/dx;
-    for(int i=1;i<n;++i)k[i]=2*mu[i-1]*mu[i]/(mu[i-1]+mu[i])/dx;
+    for(int i=1;i<n;++i)k[i]=aufprall::viscous::harmonic_face(mu[i-1],mu[i])/dx;
     if(arithmetic)k[n/2]=.5*(1+ma)/dx;
     for(int i=0;i<n;++i){d[i]=k[i]+k[i+1];time_d[i]=d[i]+rho[i]*dx/dt;if(i<n-1)off[i]=-k[i+1];}
     const Tridiagonal steady(d,off), transient(time_d,off);
