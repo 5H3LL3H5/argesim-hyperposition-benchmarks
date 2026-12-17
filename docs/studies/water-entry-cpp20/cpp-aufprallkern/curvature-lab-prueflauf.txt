@@ -1,0 +1,74 @@
+phase	conservative phase/momentum-flux ledger; analytic periodic slab
+plic	geometric plane reconstruction and signed single-axis sweep
+plic-normals	estimate 3D PLIC orientation from the cell-volume fractions
+capillary	balanced MAC manufactured static droplets
+curvature	height-derived curvature and single-step static drop
+balance	mechanical energy, phase mass and momentum audit controls
+layered-fv	fixed-interface Python FV reference port
+pressure	periodic MAC pressure projection; density ratio 1 and 829
+phase-pressure	phase ledger, density and pressure projection coupled on a prescribed slab
+ns	one-phase periodic Navier–Stokes Taylor–Green
+sphere	rigid pose, action/reaction and hydrostatic events
+events	read-only 3D connectivity diagnostics on synthetic fields
+inference	frozen native demonstration model and guarded residual coupling
+training-demo	explicitly regenerate miniature synthetic demonstration weights
+[plic] geometric plane reconstruction and signed single-axis sweep
+PLIC 11101 checks passed; max reconstruction 2.220446e-16, max transported alpha error 2.220446e-16
+[plic-normals] estimate 3D PLIC orientation from the cell-volume fractions
+PLIC normals 7206 checks passed; max normal component error 3.108624e-15, max signed swept volume error 1.082467e-15
+[capillary] balanced MAC manufactured static droplets
+N=16 R=1.7000000e-01 mixed=133 delta_p=8.5647059e-01 abs_error=2.2204460e-16 max_u_face=3.8083232e-18 max_div=1.1522713e-16 pcg_iters=92
+negative controls: inverted pressure; nonbalanced max_u_face=1.6793760e-07
+N=16 R=2.3000000e-01 mixed=237 delta_p=6.3304348e-01 abs_error=1.1102230e-16 max_u_face=4.9240789e-18 max_div=1.2983339e-16 pcg_iters=97
+N=24 R=1.7000000e-01 mixed=291 delta_p=8.5647059e-01 abs_error=2.6645353e-15 max_u_face=5.4911778e-18 max_div=3.5287388e-16 pcg_iters=134
+N=24 R=2.3000000e-01 mixed=534 delta_p=6.3304348e-01 abs_error=6.9944051e-15 max_u_face=4.7580987e-18 max_div=2.3370010e-16 pcg_iters=144
+N=32 R=1.7000000e-01 mixed=505 delta_p=8.5647059e-01 abs_error=9.5479180e-15 max_u_face=7.4875506e-18 max_div=3.6471380e-16 pcg_iters=172
+N=32 R=2.3000000e-01 mixed=946 delta_p=6.3304348e-01 abs_error=1.5432100e-14 max_u_face=5.1269435e-18 max_div=4.1428655e-16 pcg_iters=178
+Capillary manufactured controls 40 checks passed
+[curvature] height-derived curvature and single-step static drop
+Curvature analytic controls: 4 passed
+N=48 rms_kappa_rel=6.9902347e-03 jump_error_rel=1.3948719e-03 max_spurious_face_speed=1.7910874e-07 div=7.1969009e-16 mixed=1718 curvature_supported=1657 extended_faces=183
+N=56 rms_kappa_rel=6.3013036e-03 jump_error_rel=8.9824091e-04 max_spurious_face_speed=2.5471738e-07 div=9.7596349e-16 mixed=2357 curvature_supported=2330 extended_faces=81
+N=64 rms_kappa_rel=5.0877424e-03 jump_error_rel=7.3435893e-04 max_spurious_face_speed=4.3424330e-07 div=1.2345975e-15 mixed=3046 curvature_supported=3023 extended_faces=69
+[balance] mechanical energy, phase mass and momentum audit controls
+Physical energy, phase mass and momentum: 19 checks passed
+[layered-fv] fixed-interface Python FV reference port
+layered-fv N=16 steady_L2=2.61206146e-02 momentum_residual=1.78987010e-19 energy_residual=3.70576191e-22 viscous_loss=1.43532289e-04 backward_euler_damping=1.46869671e-08
+layered-fv N=32 steady_L2=6.50379732e-03 momentum_residual=1.36504653e-19 energy_residual=3.62228755e-22 viscous_loss=1.40790839e-04 backward_euler_damping=1.44228332e-08
+layered-fv N=64 steady_L2=1.62429520e-03 momentum_residual=1.28946497e-19 energy_residual=1.03529930e-21 viscous_loss=1.40105443e-04 backward_euler_damping=1.43587631e-08
+layered-fv arithmetic counterexample steady_L2=3.95836971e-02
+[phase] conservative phase/momentum-flux ledger; analytic periodic slab
+C=-1.87500000e-01 steps=256 max_phase_error=0.00000000e+00 max_momentum_error=3.90798505e-14 max_water_volume_error=0.00000000e+00
+C=1.87500000e-01 steps=256 max_phase_error=0.00000000e+00 max_momentum_error=2.84217094e-14 max_water_volume_error=0.00000000e+00
+PASS: 24 assertions
+[pressure] periodic MAC pressure projection; density ratio 1 and 829
+density_ratio=1.00000000e+00 pressure_iterations=2 div_before=1.59272363e+01 div_after=2.55524768e-12 max_p_error=1.68753900e-14 max_u_error=6.04030714e-15 second_projection_diff=6.03941977e-15
+density_ratio=8.29069767e+02 pressure_iterations=23 div_before=1.72552380e+01 div_after=7.63972219e-12 max_p_error=1.64893099e-12 max_u_error=1.42247325e-14 second_projection_diff=1.42386103e-14
+PASS: pressure/flux/decomposition, discrete divergence, idempotency, invalid-density control
+[phase-pressure] phase ledger, density and pressure projection coupled on a prescribed slab
+C=-1.87500000e-01 water_volume_error=0.00000000e+00 max_div=8.65973959e-15 max_spurious_pressure=0.00000000e+00 max_velocity_error=1.28785871e-14
+C=1.87500000e-01 water_volume_error=0.00000000e+00 max_div=1.12132525e-14 max_spurious_pressure=0.00000000e+00 max_velocity_error=1.50157664e-14
+PASS: coupled ledger -> density -> MAC projection; exact imposed slab geometry only
+[ns] one-phase periodic Navier–Stokes Taylor–Green
+grid=16x16x4 steps=16 relative_L2=2.43540590e-04 max_div=1.93178806e-14 max_mean_velocity=1.43674830e-17
+grid=32x32x4 steps=32 relative_L2=5.79618620e-05 max_div=1.75415238e-14 max_mean_velocity=5.15375085e-18
+PASS: one-phase periodic NS Taylor-Green only; not water entry
+[sphere] rigid pose, action/reaction and hydrostatic events
+contact_m_s=1.719999999797e+00 full_immersion_relative_ms=3.097390842615e+01 max_rel_energy_drift=3.024650894834e-09
+PASS: 18 assertions
+[events] read-only 3D connectivity diagnostics on synthetic fields
+PASS distinct_seals
+PASS deep_only_open_top
+PASS surface_only_connected_bottom
+PASS no_cavity
+PASS one_frame_disconnect
+PASS vanishing_gas
+PASS near_threshold_bridge
+PASS resolved_plane_area
+PASS bad_chronology_nan_and_sustain
+PASS bad_masks_size_overflow_and_levels
+PASS six_connectivity_no_wrap_and_resolution
+PASS extreme_contact_interpolation
+12/12 event tests passed
+[inference] frozen native demonstration model and guarded residual coupling
+PASS: 10 frozen-inference/coupling assertions

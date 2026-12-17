@@ -1,27 +1,7 @@
 #include "capillary_mac.hpp"
+#include "droplet_fixture.hpp"
 #include <iomanip>
 
-// Deterministic subcell quadrature of sphere geometry; this is prescribed
-// volume fraction, not evolved VOF. Off-grid center exercises mixed cells.
-Field sphere_fill(Grid g,double radius) {
-    Field alpha(g.n());
-    constexpr int quad=10;
-    const auto rs=radius*radius;
-    const std::array<double,3> center{.493,.481,.517};
-    for(int z=0;z<g.nz;++z) for(int y=0;y<g.ny;++y) for(int x=0;x<g.nx;++x) {
-        double f=0;
-        for(int j=0;j<quad;++j) for(int i=0;i<quad;++i) {
-            const double X=g.dx*(x+(i+.5)/quad)-center[0],Y=g.dx*(y+(j+.5)/quad)-center[1];
-            const double r=rs-X*X-Y*Y;
-            if(r<=0) continue;
-            const double h=std::sqrt(r);
-            const double lo=g.dx*z-center[2],hi=g.dx*(z+1)-center[2];
-            f+=std::max(0.,std::min(h,hi)-std::max(-h,lo))/g.dx;
-        }
-        alpha[g.id(x,y,z)]=std::clamp(f/(quad*quad),0.,1.); // sampling roundoff only
-    }
-    return alpha;
-}
 static Faces make(Grid g,double v){return {Field(g.n(),v),Field(g.n(),v),Field(g.n(),v)};}
 static double velocity(Faces const& u){return std::max({maxabs(u[0]),maxabs(u[1]),maxabs(u[2])});}
 int main(){
