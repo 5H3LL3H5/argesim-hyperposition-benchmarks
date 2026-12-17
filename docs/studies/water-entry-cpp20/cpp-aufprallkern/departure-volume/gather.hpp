@@ -56,10 +56,14 @@ inline Gathered gather(Cell period,const std::map<Cell,plic::Plane>& donor_plane
             o.carrier+=v.carrier;o.water+=v.water;o.gas+=v.gas;
             take.carrier+=v.carrier;take.water+=v.water;take.gas+=v.gas;
         }
-        if(std::abs(take.carrier-1.)>eps||take.water<0.||take.water>1.||
-           take.gas<0.||take.gas>1.||std::abs(take.water+take.gas-1.)>eps)
+        // Validate the actual binary64 state on the same single conversion
+        // used for storage. No saturation; any representable violation fails.
+        const auto water=static_cast<double>(take.water);
+        const auto gas=static_cast<double>(take.gas);
+        if(std::abs(take.carrier-1.)>eps||water<0.||water>1.||
+           gas<0.||gas>1.||std::abs(take.water+take.gas-1.)>eps)
             throw std::invalid_argument("nonconservative target fluid state");
-        out.water.emplace(r.target,take.water);out.gas.emplace(r.target,take.gas);
+        out.water.emplace(r.target,water);out.gas.emplace(r.target,gas);
     }
     for(const auto& [cell,pl]:donor_planes){
         if(cell!=wrap(cell,period)||!sent.contains(cell))throw std::invalid_argument("unused or invalid donor");
