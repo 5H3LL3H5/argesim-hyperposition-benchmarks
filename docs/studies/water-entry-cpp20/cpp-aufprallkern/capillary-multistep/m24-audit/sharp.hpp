@@ -40,6 +40,10 @@ inline std::optional<aufprall::plic::V> directional_moment(Sampler a) {
     for(auto& d:m) d/=length;
     return m;
 }
+// Units are cell volumes per accepted transport step. Index [cell][axis]
+// is oriented from the cell to its periodic positive-axis neighbour.
+struct FaceObservation {double carrier{};long double raw_water{},accepted_water{};};
+using FluxObservation=std::vector<std::array<FaceObservation,3>>;
 struct Step {
     Field alpha;
     std::size_t limited{}, mixed{}, fallback{}, donor_mean{}, oriented{};
@@ -57,7 +61,7 @@ inline long double fraction(const aufprall::plic::Plane& p,int d,int s,double c)
 }
 // A conservative, donor-limited *approximation* to multidimensional
 // advection. Slabs can overlap. This is not a disjoint polyhedral remap.
-inline Step sharp(const Grid& g,const Field& a,const Faces& c,bool corner=false) {
+inline Step sharp(const Grid& g,const Field& a,const Faces& c,bool corner=false,FluxObservation* observed=nullptr) {
     if(g.nx<13 || g.nx!=g.ny || g.ny!=g.nz || g.nx>256 || a.size()!=g.n())
         throw std::invalid_argument("expected periodic cube, 13..256");
     for(const auto& f:c) if(f.size()!=a.size()) throw std::invalid_argument("carrier size");
@@ -65,7 +69,9 @@ inline Step sharp(const Grid& g,const Field& a,const Faces& c,bool corner=false)
     const aufprall::deformation::Grid wrap(g.nx);
     Step result{Field(a.size())};
     std::vector<long double> delta(a.size());
-    struct Exit { std::size_t to; long double q,w; };
+    FluxObservation record;
+    if(observed)record.resize(a.size());
+    struct Exit { std::size_t to; long double q,w; int axis,sign; };
     for(std::size_t i=0;i<a.size();++i) {
         const auto b=budget(g,c,i);
         if(b.out>1 || b.defect()>limit) throw std::domain_error("carrier fails GCL or donor capacity");
@@ -107,7 +113,7 @@ inline Step sharp(const Grid& g,const Field& a,const Faces& c,bool corner=false)
             const double q=s>0?c[d][i]:-c[d][j];
             if(q<=0) continue;
             const auto w=q*(plane?fraction(*plane,d,s,q):x);
-            exits[count++]={j,q,w};
+            exits[count++]={j,q,w,d,s};
             outgoing+=q; water+=w;
         }
         if(outgoing>1) throw std::domain_error("oversubscribed donor");
@@ -121,10 +127,14 @@ inline Step sharp(const Grid& g,const Field& a,const Faces& c,bool corner=false)
         if(!(theta>=0 && theta<=1)) throw std::domain_error("invalid flux limiter");
         if(theta<1) { ++result.limited; theta*=1-64*std::numeric_limits<long double>::epsilon(); }
         for(int k=0;k<count;++k) {
-            const auto [j,q,w]=exits[k];
+            const auto [j,q,w,axis,sign]=exits[k];
             const auto liquid=theta*w+(1-theta)*x*q;
             const auto gas=q-liquid;
             if(!(liquid>=0 && gas>=0)) throw std::domain_error("phase partition");
+            if(observed){
+                const auto owner=sign>0?i:j;
+                record[owner][axis]={c[axis][owner],sign*w,sign*liquid};
+            }
             // Use the smaller resident phase on either side. Complement
             // and direct updates differ by at most the checked local GCL.
             delta[i]-=x<=.5L ? liquid : gas;
@@ -137,6 +147,7 @@ inline Step sharp(const Grid& g,const Field& a,const Faces& c,bool corner=false)
         if(!(y>=0 && y<=1)) throw std::domain_error("unbounded sharp update");
         result.alpha[i]=static_cast<double>(y);
     }
+    if(observed)observed->swap(record); // No publication on any rejected update.
     return result;
 }
 }
