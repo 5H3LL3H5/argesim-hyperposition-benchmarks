@@ -765,6 +765,52 @@
 
 % \loesungsverweis is defined in the ExplSyntaxOn cross-reference block above.
 
+
+% One legend per compiled book: each standalone volume gets it, the omnibus once.
+\newif\ifargeboxenlegendegezeigt
+\newcommand{\argelegendenfarbe}[2]{%
+  \textcolor{#1}{\rule{0.8em}{0.8ex}}\enspace\emph{#2}}
+\newcommand{\argeboxenlegende}{%
+  \ifargeboxenlegendegezeigt
+  \else
+    \global\argeboxenlegendegezeigttrue
+    \section*{Die Textboxen auf einen Blick}
+    Der Titel und der Inhalt zeigen die Funktion jeder Box. Die Farbe
+    hilft bei der Orientierung, ist aber keine Voraussetzung zum Lesen.
+    \begin{description}
+      \item[Leitfrage] \argelegendenfarbe{argesea}{Petrol}. Sie nennt die
+        Frage, die das Kapitel beantwortet.
+      \item[Definition] \argelegendenfarbe{argenavy}{Dunkelblau}.
+        Sie legt fest, was ein Begriff oder Symbol bedeutet.
+      \item[Satz] \argelegendenfarbe{argeblue}{Blau}.
+        Er nennt ein mathematisches Ergebnis und seine Voraussetzungen.
+      \item[Merksatz] \argelegendenfarbe{argeamber}{Bernstein}.
+        Er fasst die Kernaussage in einer einpr\"agsamen Form zusammen;
+        er ersetzt keine Herleitung.
+      \item[Typische Fehlerquelle] \argelegendenfarbe{argeorange}{Orange}.
+        Sie zeigt, woran ein verbreiteter Fehler erkennbar ist und
+        wie er sich vermeiden l\"asst.
+      \item[Rechenbeispiel] \argelegendenfarbe{argeslate}{Schiefergrau}.
+        Es setzt das Verfahren mit konkreten Zahlen oder Zust\"anden um.
+      \item[Algorithmus] \argelegendenfarbe{argenavy}{Dunkelblauer Rahmen}.
+        Die Box beschreibt Eingaben, Schritte und Ergebnisse als
+        mathematischen Ablauf, nicht als ausf\"uhrbaren Programmcode.
+      \item[Listing] \argelegendenfarbe{argesea}{Petrol am Titelbalken}.
+        Es zeigt Programmcode oder einen Programmausschnitt.
+      \item[Rechenlabor] \argelegendenfarbe{argegreen}{Gr\"un}.
+        Die Box verweist auf Versuche zum Nachrechnen und Reproduzieren.
+      \item[\"Ubungsaufgaben] \argelegendenfarbe{argenavy}{Dunkelblau}.
+        Hier steht, was Sie selbst bearbeiten k\"onnen: eine
+        \emph{\"Ubung} zum Anwenden oder eine \emph{Vertiefung} zum
+        Weiterdenken. Die L\"osungsverweise f\"uhren zu Anhang~E.
+    \end{description}
+    \noindent\textbf{Beweis oder Herleitung:} Der beschriftete Text
+    begr\"undet, warum ein Satz unter seinen Voraussetzungen gilt.
+    Beweise sind in dieser Farbgrammatik kein eigener Boxtyp.
+    Ausf\"uhrliche mathematische Beweise finden Sie in \volref[Anhang~C]{III}{app:C}.
+  \fi
+}
+
 % --- Captions & Figure Helpers -----------------------------------------------
 \newcommand{\bookfigure}[4][0.96]{%
   \begin{figure}[htbp]
