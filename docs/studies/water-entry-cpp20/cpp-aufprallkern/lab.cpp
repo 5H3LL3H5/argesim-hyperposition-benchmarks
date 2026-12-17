@@ -5,6 +5,7 @@
 
 int lab_layered_fv(); int lab_balance(); int lab_curvature(); int lab_capillary(); int lab_plic_normals(); int lab_plic(); int lab_phase(); int lab_pressure(); int lab_ns(); int lab_sphere();
 int lab_phase_pressure(); int lab_events(); int lab_inference(); int lab_training();
+int lab_transport3d(); int lab_projection_handoff(); int lab_wetting(); int lab_contact(); int lab_traction();
 using std::string_view;
 struct Module {string_view name,scope; int(*run)();};
 static constexpr std::array modules{
@@ -21,6 +22,11 @@ static constexpr std::array modules{
     Module{"sphere","rigid pose, action/reaction and hydrostatic events",lab_sphere},
     Module{"events","read-only 3D connectivity diagnostics on synthetic fields",lab_events},
     Module{"inference","frozen native demonstration model and guarded residual coupling",lab_inference},
+    Module{"transport3d","periodic oblique VOF step with three directional sweeps",lab_transport3d},
+    Module{"projection-handoff","uniform projected velocity admitted; nonuniform rejected",lab_projection_handoff},
+    Module{"wetting","contact angle geometry and Young cap-energy controls",lab_wetting},
+    Module{"first-contact","analytic ballistic touch and variant event classification",lab_contact},
+    Module{"traction","synthetic spherical traction and paired impulse/torque audit",lab_traction},
     Module{"training-demo","explicitly regenerate miniature synthetic demonstration weights",lab_training}
 };
 int main(int argc,char** argv){
@@ -30,7 +36,7 @@ int main(int argc,char** argv){
             return 0;
         }
         if(argc<3||string_view(argv[1])!="--run"){
-            std::cerr<<"usage: aufprall-lab --list | --run plic plic-normals capillary curvature balance layered-fv phase pressure ns sphere events inference | --run training-demo\n";return 2;
+            std::cerr<<"usage: aufprall-lab --list | --run <module> [more modules]\n";return 2;
         }
         // Validate first so a misspelled module cannot trigger any earlier side effects.
         for(int i=2;i<argc;++i){

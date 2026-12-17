@@ -1,0 +1,51 @@
+phase	conservative phase/momentum-flux ledger; analytic periodic slab
+plic	geometric plane reconstruction and signed single-axis sweep
+plic-normals	estimate 3D PLIC orientation from the cell-volume fractions
+capillary	balanced MAC manufactured static droplets
+curvature	height-derived curvature and single-step static drop
+balance	mechanical energy, phase mass and momentum audit controls
+layered-fv	fixed-interface Python FV reference port
+pressure	periodic MAC pressure projection; density ratio 1 and 829
+phase-pressure	phase ledger, density and pressure projection coupled on a prescribed slab
+ns	one-phase periodic Navier–Stokes Taylor–Green
+sphere	rigid pose, action/reaction and hydrostatic events
+events	read-only 3D connectivity diagnostics on synthetic fields
+inference	frozen native demonstration model and guarded residual coupling
+transport3d	periodic oblique VOF step with three directional sweeps
+projection-handoff	uniform projected velocity admitted; nonuniform rejected
+wetting	contact angle geometry and Young cap-energy controls
+first-contact	analytic ballistic touch and variant event classification
+traction	synthetic spherical traction and paired impulse/torque audit
+training-demo	explicitly regenerate miniature synthetic demonstration weights
+[transport3d] periodic oblique VOF step with three directional sweeps
+stencil N=24 dt=1.000000000e+00 max_alpha=2.220446049e-16 final_L1=2.396086801e-17 max_velocity=2.775557562e-16 max_phase_mass=4.974936019e-10 max_momentum=6.718892109e-11 max_kinetic=2.782485353e-11 gradient_fallbacks=0
+stencil N=24 dt=5.000000000e-01 max_alpha=2.775557562e-16 final_L1=2.453910917e-17 max_velocity=2.498001805e-16 max_phase_mass=3.778950486e-10 max_momentum=1.663238436e-10 max_kinetic=7.563016879e-11 gradient_fallbacks=0
+3D periodic directional tests 27658 checks passed
+[projection-handoff] uniform projected velocity admitted; nonuniform rejected
+PASS: post-projection uniform CFL feeds actual VOF sweep; divergence-free nonuniform shear refused. No general coupling claim.
+[wetting] contact angle geometry and Young cap-energy controls
+6.800000000000000e+01deg: a=1.854367709133575e-01, H=1.250786813168176e-01, V=7.780667755674987e-03, wetting_energy_per_area_div_sigma=-3.746065934159120e-01
+1.200000000000000e+02deg: a=1.732050807568878e-01, H=3.000000000000000e-01, V=2.827433388230815e-02, wetting_energy_per_area_div_sigma=4.999999999999998e-01
+PASS: geometric wall normal and cap volume, 340 fixed-volume competitor shapes and reversed Young-energy sign; no equilibrium simulation.
+[first-contact] analytic ballistic touch and variant event classification
+synthetic release: h=1.5083642222370e-01 m; t=1.7539118863220e-01 s; vz=-1.7200000000000e+00 m/s; bracket=[0.17,0.18] s
+PASS: 8 analytical test groups (C++20).
+[traction] synthetic spherical traction and paired impulse/torque audit
+uniform_pressure PASS
+constant_isotropic_viscous_tensor PASS
+constant_symmetric_shear_exact_force_zero_analytic_torque_zero PASS finest_torque_error=1.7909133100e-05
+pressure_force_oracle -1.2730487415e-01 5.3043697561e-02 -3.8191462244e-01
+viscous_torque_oracle 1.8868755018e-02 1.0782145725e-02 -2.9650900743e-02
+n_mu,n_phi,n_samples,abs_pressure_force_error,order_force,abs_viscous_torque_error,order_torque,linear_pair_residual,angular_pair_residual
+8,16,128,6.0639056851e-03,,2.4671264693e-04,,0.0000000000e+00,0.0000000000e+00
+16,32,512,1.5159764213e-03,2.0000000000e+00,6.1678161732e-05,2.0000000000e+00,0.0000000000e+00,0.0000000000e+00
+32,64,2048,3.7899410532e-04,2.0000000000e+00,1.5419540433e-05,2.0000000000e+00,0.0000000000e+00,0.0000000000e+00
+64,128,8192,9.4748526330e-05,2.0000000000e+00,3.8548851083e-06,2.0000000000e+00,0.0000000000e+00,0.0000000000e+00
+128,256,32768,2.3687131583e-05,2.0000000000e+00,9.6372127707e-07,2.0000000000e+00,0.0000000000e+00,0.0000000000e+00
+ALL analytic sphere traction and impulse controls PASS
+[balance] mechanical energy, phase mass and momentum audit controls
+Physical energy, phase mass and momentum: 19 checks passed
+[plic] geometric plane reconstruction and signed single-axis sweep
+PLIC 11101 checks passed; max reconstruction 2.220446e-16, max transported alpha error 2.220446e-16
+[plic-normals] estimate 3D PLIC orientation from the cell-volume fractions
+PLIC normals 7206 checks passed; max normal component error 3.108624e-15, max signed swept volume error 1.082467e-15
