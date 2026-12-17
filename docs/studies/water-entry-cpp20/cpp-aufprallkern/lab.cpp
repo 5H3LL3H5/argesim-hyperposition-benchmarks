@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string_view>
 
-int lab_plic_normals(); int lab_plic(); int lab_phase(); int lab_pressure(); int lab_ns(); int lab_sphere();
+int lab_capillary(); int lab_plic_normals(); int lab_plic(); int lab_phase(); int lab_pressure(); int lab_ns(); int lab_sphere();
 int lab_phase_pressure(); int lab_events(); int lab_inference(); int lab_training();
 using std::string_view;
 struct Module {string_view name,scope; int(*run)();};
@@ -11,6 +11,7 @@ static constexpr std::array modules{
     Module{"phase","conservative phase/momentum-flux ledger; analytic periodic slab",lab_phase},
     Module{"plic","geometric plane reconstruction and signed single-axis sweep",lab_plic},
     Module{"plic-normals","estimate 3D PLIC orientation from the cell-volume fractions",lab_plic_normals},
+    Module{"capillary","balanced MAC manufactured static droplets",lab_capillary},
     Module{"pressure","periodic MAC pressure projection; density ratio 1 and 829",lab_pressure},
     Module{"phase-pressure","phase ledger, density and pressure projection coupled on a prescribed slab",lab_phase_pressure},
     Module{"ns","one-phase periodic Navier–Stokes Taylor–Green",lab_ns},
@@ -26,7 +27,7 @@ int main(int argc,char** argv){
             return 0;
         }
         if(argc<3||string_view(argv[1])!="--run"){
-            std::cerr<<"usage: aufprall-lab --list | --run plic plic-normals phase pressure ns sphere events inference | --run training-demo\n";return 2;
+            std::cerr<<"usage: aufprall-lab --list | --run plic plic-normals capillary phase pressure ns sphere events inference | --run training-demo\n";return 2;
         }
         // Validate first so a misspelled module cannot trigger any earlier side effects.
         for(int i=2;i<argc;++i){
