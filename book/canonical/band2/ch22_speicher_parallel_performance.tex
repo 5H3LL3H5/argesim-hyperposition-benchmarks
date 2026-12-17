@@ -74,11 +74,9 @@ Das Roofline-Modell nach Williams et al.~\cite{williams2009roofline} beschreibt 
 \end{equation}}%
 F\"ur einen D2Q9-BGK-Schritt mit Double-Buffering werden pro Gitterpunkt $9$ Populationen gelesen ($72\,\mathrm{B}$) und $9$ geschrieben ($72\,\mathrm{B}$). Rechnet man den Write-Allocate-Transfer von Speicher-Caches ein (pro Cache-Miss beim Schreiben wird erst die alte Zeile gelesen), fallen ohne Non-Temporal Stores $3 \cdot 72 = 216\,\mathrm{Byte}$ pro Zellaktualisierung an (bei Ideal-Streaming $144\,\mathrm{Byte}$). Dem stehen ca.\ $150$--$200\,\mathrm{FLOPs}$ pro Zelle gegen\"uber, also $I \approx 0{,}7$--$1{,}4\,\mathrm{FLOP/Byte}$. Da moderne CPUs eine Hardware-Balance $P_{\mathrm{peak}}/B_{\mathrm{mem}} \approx 10$--$40\,\mathrm{FLOP/Byte}$ besitzen, ist LBM stark \textbf{speicherbandbreiten-limitiert}. Die konsequente Kennzahl f\"ur LBM ist daher \textbf{MLUPS} (\emph{Million Lattice Updates Per Second}):\nopagebreak
 {\setlength{\abovedisplayskip}{6pt plus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt}
-\begin{equation}
-\begin{aligned}
+\begin{equation}\begin{aligned}
   \mlups &= \frac{N_x \cdot N_y \cdot N_{\mathrm{steps}}}{10^6 \cdot T_{\mathrm{wall}}}, \\
-  \text{Obergrenze: }\mlups_{\max} &= \frac{B_{\mathrm{mem}}\,[\mathrm{Byte/s}]}{10^6 b},
-  \qquad b=144\text{ oder }216\,\mathrm{Byte/Update}.
+  \text{Obergrenze: }\mlups_{\max} &= \frac{B_{\mathrm{mem}}\,[\mathrm{Byte/s}]}{10^6 b}, \qquad b=144\text{ oder }216\,\mathrm{Byte/Update}.
 \end{aligned}
   \label{eq:II_12_mlups}
 \end{equation}}%
