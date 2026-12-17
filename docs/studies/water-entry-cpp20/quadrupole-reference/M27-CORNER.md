@@ -1,0 +1,3 @@
+# M27: gesonderte Corner-Probe, weiter HOLD
+
+Gleicher 24³/640-Pilot mit der getrennten 26-Nachbar-Normale. 150 statt 147 Schritte akzeptiert, dann bei Versuch 151 Stop: Index 9376, (16,6,16), Wasserfüllgrad 9,44172e−15 und Volumendefekt 6,71121e−17 unter der unveränderten Grenze 7,10543e−15. Der Zusatzansatz schließt die Periode nicht. Die sehr kleinen, unzusammenhängenden Signale rechtfertigen weder eine abgesenkte Präzisionsschranke noch eine pauschale Entnahme. Weiterer Nachweis braucht entweder doppelfreie scharfe geometrische Transfers, die diese Fragmente vermeiden, oder eine konservative topologisch begründete Rekonstruktion.
