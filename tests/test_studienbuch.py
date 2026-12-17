@@ -855,6 +855,17 @@ class TextbookTests(unittest.TestCase):
         self.assertIn(r"Y_{\mathrm{mod}}^{(2)} = \frac{2}{3} - \frac{1/9}{3} = \frac{17}{27} \approx 0{,}629630, \\", ch07)
         render_py = (book.ROOT / "scripts" / "render_pdf_pages.py").read_text(encoding="ascii")
         self.assertIn("white_body_text_count", render_py)
+        self.assertIn("margin_overflow_count", render_py)
+        ch05 = (book.CANONICAL / "band1" / "ch05_ode_explizit.tex").read_text(encoding="ascii")
+        self.assertIn(r"Der Modellvertrag \texttt{InitialValueProblem} (wie zuvor eingef\"uhrt)", ch05)
+        self.assertIn(
+            r"\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{embedded23.py}}",
+            ch07,
+        )
+        ch22 = (book.CANONICAL / "band2" / "ch22_speicher_parallel_performance.tex").read_text(encoding="ascii")
+        self.assertIn(r"\text{Obergrenze: }\mlups_{\max} &=", ch22)
+        ch26 = (book.CANONICAL / "band3" / "ch26_waermeleitung_diffusion_c19r.tex").read_text(encoding="ascii")
+        self.assertIn(r"\texttt{fig\_04\_\allowbreak c19r\_\allowbreak groundwater}", ch26)
 
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|argesimlisting|verbatim)\}")
