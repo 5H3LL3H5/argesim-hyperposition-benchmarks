@@ -72,6 +72,250 @@ def _check_algorithm_excerpts(tmp_path, volume, requirements):
     assert not missing, missing
 
 
+def test_autonomous_time_and_bounded_step_proposal_in_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 1, {
+        4: (r'festes, endliches und zul\"assiges Zeitargument $t_\ast$',),
+        6: (
+            r'0<\hmin\le\hmax<\infty', r'$E=0$ den Faktor $g=5$',
+            r'\hstep\leftarrow\mathrm{clip}(\hmin,\hmax,g\hstep)',
+            'exakte Produkt der gespeicherten Werte vor dem Runden',
+        ),
+    })
+    h = 6e307
+    assert math.isinf(5 * h)
+    assert float(min(5 * Fraction(h), Fraction(h))) == h
+
+
+def test_physical_times_and_calendar_limits_in_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        15: (
+            r'verschiedene Zeiten $t_L<t<t_R$', r'$\theta_t=(t-t_L)/\Delta t$',
+            r'Teile $[t_L,t_R]$', 'nur innere Probenzeiten',
+            'wie bei Brent aus der gerundeten Zeit',
+        ),
+        19: (
+            r'$N>2B$ und $B<B_{\max}$', r'$0<N<B/2$ und $B>B_{\min}$',
+            'Absage ohne Halbierung', r'entfernt der Aufrufer aus \texttt{Bottom}',
+            r'die Wurzel, wie sie ung\"ultig ist', 'Nur wenn der Heap danach leer ist',
+        ),
+    })
+
+
+def test_transport_and_profile_conventions_in_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        26: (
+            r'A(c)=\eta b\dy\sum_j v_x c_{N_x,j}', r'h\bigl(A(c)+A(Y)+4A(Z)\bigr)/6',
+            r'+M_{\rm aus}^n=\dot m t_n', r'\dd a/a=2\,\dd s/s',
+            '$6400$ und $12800$', 'keine feste Fehlerschranke',
+        ),
+        27: (
+            'Berichte beide Fehler je Paar', r'Referenzdifferenz $\Delta_4 r$',
+            r'Bei Nullnenner entf\"allt der relative Wert',
+            r'Zuw\"achse haben keine eigene Bestehensgrenze',
+            r'$x_j=j/(N-1)$ und $y_i=i/(N-1)$',
+        ),
+    })
+
+
+def test_model_reduction_and_control_decisions_in_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 3, {
+        32: (
+            r'a_k\ge\|\exp(h_k\mat{A})\|_2', 'e_{k+1}=a_ke_k+d_k',
+            r'$v+\delta\le B$', r'$v-\delta>B$', r'sonst als ungekl\"art',
+            r'\eta_r\ge (1-\varepsilon_{\mathrm{POD}})-10^{-15}',
+            'exakte Gleichheit mit null', r'Rundungsreste z\"ahlen mit',
+            'PBH-Befund allein', 'instabilen unbeobachtbaren Modus',
+            r'(\mat{S}_k+\mat{S}_k\transpose)/2', 'gescheiterter Cholesky-Zerlegung',
+        ),
+        33: (
+            r'$\tilde x_k$ eines separaten Beobachters',
+            r'$x_{\mathrm{ref}}=(y_{\mathrm{ref}},0,0,0,0)\transpose$',
+            r'\normt{\tilde{\statevec{x}}_k - \hat{\statevec{x}}_{k|k-1}^{\mathrm{surr}}}{2}',
+            r'\varepsilon_D=64d\,2^{-52}', r'\max_{ij}|V_{ij}-V_{ji}|\le\varepsilon_D',
+            r'\lambda_{\min}(W)\ge-\varepsilon_D', r'\lambda_{\min}(W)>0',
+            r'0\le\tau_M<1', r'\sigma_i>\tau_M\sigma_{\max}',
+            'bei Rang null $z=0$', 'vollen Rang', r'Residuum stets am urspr\"unglichen $M$',
+        ),
+        34: (
+            r'$\Score\le1$ nach \eqref{eq:III_12_score}',
+            r'zul\"assige Ereignisfolge schon auf dem Ausgangsgitter', 'auf jeder Stufe jeder Reihe',
+            'die genannte Reihenfolge', 'Training und Test sind Pflicht',
+            'Validierung bei datenbasierter Modell- oder Checkpointwahl',
+            'Kalibrierung bei der Intervallbildung', 'mindestens einen Fall',
+            'protokollierten vorigen Stellwert $u_{-1}$', '(zuerst gegen null)',
+            'Amplitude und Rate jeweils $10^{-9}$', 'ihrer Endfehlergrenze',
+            'Vergleich in der Maximumsnorm',
+        ),
+    })
+
+
+def test_calendar_at_limits_and_refill_after_cancellation():
+    from nsa_devs.calendars import CalendarQueue
+
+    def insert(queue, time):
+        return queue.push(HyperTime.at(time), str(time), lambda: None)
+
+    fixed = CalendarQueue(initial_buckets=4, min_buckets=4, max_buckets=4)
+    for t in range(10):
+        insert(fixed, t)
+    for t in range(9):
+        assert fixed.pop().time == HyperTime.at(t)
+    assert fixed.telemetry.resizes == 0
+
+    # After cancellation one live entry remains. Compaction requires >66 slots.
+    for slots in (66, 67):
+        queue = CalendarQueue(initial_buckets=4)
+        kept, other = insert(queue, 0), insert(queue, 1)
+        for t in range(2, slots):
+            queue.reschedule(other, HyperTime.at(t))
+        assert queue.cancel(other)
+        assert queue.telemetry.resizes == int(slots > 66)
+        assert queue._slot_count == (1 if slots > 66 else slots)
+        assert queue.pop() is kept
+
+    ladder = LadderQueue(threshold=2, max_rungs=2, max_buckets=4)
+    entries = [insert(ladder, t) for t in (0, 20, 40, 60)]
+    assert ladder.peek() is entries[0] and ladder.cancel(entries[0])
+    assert len(ladder._bottom) == 1 and not ladder._bottom[0].is_live()
+    assert ladder.peek() is entries[1] and ladder.telemetry.stale_skips == 1
+    assert [ladder.pop() for _ in range(3)] == entries[1:]
+
+
+def test_brent_iteration_budget_depends_on_interval_width():
+    from argesim_benchmarks.solvers.roots import IntegrationError, brentq
+
+    text = next((CANONICAL / "band2").glob("ch15_*.tex")).read_text(encoding="ascii")
+    assert r"Anfangsbreite $1$ gen\"ugen $39$ Halbierungen" in text
+    assert 2.0**-40 <= 1e-12 < 2.0**-39
+    assert r"gilt danach $c=b$" in text and r"\texttt{previous} null" in text
+    assert r"selbst f\"ur eine Gerade $100$ Schritte zu wenig" in text
+
+    def linear(x):
+        return x - 1.0
+
+    try:
+        brentq(linear, -1e308, 1e308, tol=1e-12)
+    except IntegrationError as error:
+        assert "maxiter" in str(error)
+    else:
+        raise AssertionError("Recheck the documented iteration limit for this bracket")
+    root = brentq(linear, -1e308, 1e308, tol=1e-12, maxiter=1100)
+    assert abs(root - 1.0) <= 1e-12
+
+
+def test_pdes_reconstruction_includes_edge_defaults_and_lazy_time(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        20: (
+            "des sendenden LP (Vorgabe $(0,0)$)", "Ein Kantenwert hat Vorrang",
+            "vor der Endzeitfilterung alle Ausgaben", "weder eine deklarierte Kante noch einen Lookahead",
+            "eine geordnete Liste von Ausgaben", r"Absender-ID (anfangs \texttt{None})",
+            r"Zeit, Priorit\"at, Nutzlast, Absender-ID und Kausal-ID",
+            r"ihre Lieferzeit $t_{\mathrm{emit}}$",
+        ),
+    })
+
+
+def test_time_warp_checks_all_outputs_without_conservative_edges():
+    from unittest import TestCase
+    from nsa_devs.pdes import (
+        ConservativePdesEngine, InitialPdesEvent, LogicalProcessSpec, PdesModel, TimeWarpPdesEngine,
+    )
+
+    def model(extra):
+        def send(state, time, payload, sender):
+            return state, [(1, HyperTime.at(1, 1), payload), *extra]
+
+        def accept(state, time, payload, sender):
+            return (payload, sender), ()
+
+        specs = [LogicalProcessSpec(0, 0, send), LogicalProcessSpec(1, None, accept)]
+        return PdesModel(specs, [InitialPdesEvent(0, HyperTime.at(1), "data")])
+
+    with TestCase().assertRaisesRegex(ValueError, "undeclared"):
+        ConservativePdesEngine(model([])).run(until=1)
+    with TestCase().assertRaisesRegex(TypeError, "priority"):
+        TimeWarpPdesEngine(model([(1, HyperTime.at(2), "late", True)])).run(until=1)
+    result = TimeWarpPdesEngine(model([])).run(until=1)
+    assert result.final_states[1] == ("data", 0)
+    assert [row.causal_id for row in result.trace] == [(0,), (0, 0)]
+    assert [row.sender_lp for row in result.trace] == [None, 0]
+
+
+def test_adaptive_observations_and_equilibrium_in_excerpts(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 1, {
+        1: (
+            "Ist ein Wert von $Q$ oder die Differenznorm nicht endlich",
+            "brechen Sie die Probe sofort mit offenem Befund ab",
+        ),
+        2: (
+            r'm\"ussen alle Residuen exakt null sein',
+            "jeden Residuenvektor wie in Schritt~5 mit seiner skalierten Maximumsnorm",
+            "der vorab festgelegten Toleranz",
+        ),
+    })
+    assert math.isinf(1e308 - (-1e308))
+    assert 0.25 / 2 == 0.125 < math.nextafter(0.25, 1.0) / 2
+
+
+def test_rhs_disturbances_and_event_validation_in_excerpts(tmp_path):
+    from argesim_benchmarks.solvers.roots import IntegrationError
+
+    assert IntegrationError.__bases__ == (RuntimeError,)
+    _check_algorithm_excerpts(tmp_path, 2, {
+        11: (
+            r"erbt unmittelbar von \texttt{RuntimeError}",
+            r"$(t'_k,\statevec{v}'_k)\ne(t_m,\statevec{u}_m)$",
+            "Bei Gleichheit melde einen Eingabefehler",
+        ),
+        12: (
+            r"einen falschen Typ mit \texttt{TypeError}",
+            r"eine falsche Dimension mit \texttt{ValueError}",
+            r"erbt direkt von \texttt{RuntimeError}", "fehlendem Zeitfortschritt",
+            r'unerf\"ullbarer Mindestschrittbedingung', "Die Ereignisregel garantiert",
+            r"Aufrufbarkeit von $\statevec{f}^+$", "Werte die linke Steigung nicht erneut aus",
+            r'beim ersten regul\"aren Aufruf, der bei $t_*=\tend$ entf\"allt',
+        ),
+    })
+
+
+def test_mliqss_partner_trial_and_equilibrium_in_excerpt(tmp_path):
+    _check_algorithm_excerpts(tmp_path, 2, {
+        18: (
+            r"Partnervorschlag $q_j^{\mathrm{test}}$ aus $x_j$ mit Randversatz $\pm\dq_j$",
+            r"J_{ij}(q_j^{\mathrm{test}}-q_j)",
+            r"\dot q_i^*=a q_i^*+u_i",
+            r"\tdot q_i^*=a q_i^*+u_i",
+        ),
+    })
+
+
+def test_calendar_solution_counts_slots_discarded_at_rebuild():
+    from nsa_devs.calendars import BinaryHeapCalendar, IndexedHeapCalendar
+
+    part = _solution_part("appE_band2_loesungen.tex", "II_9_1")
+    for calendar, expected in ((BinaryHeapCalendar(), 1033), (IndexedHeapCalendar(), 0)):
+        handles = [calendar.push(HyperTime.at(i), str(i), lambda: None) for i in range(1000)]
+        handle = handles[0]
+        for call in range(1, 1201):
+            handle = calendar.reschedule(handle, handle.time.after_finite(1001))
+            assert calendar.telemetry.stale_skips == (0 if call <= 1032 else expected)
+    assert r"\texttt{stale\_skips} von $0$ auf $1033$" in part
+    assert r"\texttt{stale\_skips} = 0" in part
+
+
+def test_calendar_solution_charges_both_pop_and_updates():
+    part = _solution_part("appE_band2_loesungen.tex", "II_9_4")
+    chapter = next((CANONICAL / "band2").glob("ch19_*.tex")).read_text(encoding="ascii")
+    cost = r"(b + u + z)\log(2 + M_{\max}) + a"
+    assert cost in chapter.split(r"\label{eq:II_9_bag_cost}")[0]
+    assert cost in part and "lokale Gleichungen und Wurzelsuche" in part
+    assert "einer RHS-Auswertung je beeinflusstem Nachbarn" in part and "$z=0$" in part
+    assert r"7\log_2(10\,000)\approx93" in part
+    assert r"im vereinfachten Modell je Operation $\log_2(100)$" in part
+    assert r"mehr als $100$ Pl\"atze" in part and "Entfernen und der Neuaufbau" in part
+    assert round((1 + 6) * math.log2(10000)) == 93
+
+
 def test_model_and_solver_decisions_survive_blind_extraction(tmp_path):
     _check_algorithm_excerpts(tmp_path, 1, {
         1: (r"d+U\le L", "d-U>L", "D(h/2)/(2^p-1)"),
@@ -837,6 +1081,136 @@ def test_hybrid_cubic_extremum_uses_unit_tolerance_and_hermite_basis():
     assert used == 2 and 0 < hit[1] < s
 
 
+def test_hybrid_extrema_require_distinct_physical_times():
+    from argesim_benchmarks import hybrid
+
+    event = hybrid.StateEvent(
+        "down", hybrid.StateThreshold(0), lambda t, y: y, "m", -1,
+    )
+
+    def locate(origin, span, left, right, a, b):
+        mode = hybrid.HybridMode(
+            "m", lambda t, y: (a if t == origin else b,), (event,), autonomous=False,
+        )
+        hit, used = hybrid._step_event(
+            mode, origin, (left,), origin + span, (right,), 1e-10,
+            localize_events=True, linear=False, time_tolerance=1e-15,
+        )
+        assert used == 2
+        return hit
+
+    # The first maximum is near 5e-15. It coincides with the left endpoint
+    # at t=1000, where even the next representable sample is negative.
+    args = (1.0, -5e-11, -1.0, 1e15, 1e29)
+    assert locate(1000.0, *args) is None
+    hit = locate(0.0, *args)
+    assert 5e-15 < hit[1] < 2e-14
+
+    # The minimum of (t - 3/8)**2 - r**2 maps to an interior time, but
+    # neither physical sample at 1/4 or 1/2 reaches the smaller radius.
+    origin = float(2**50)
+    assert math.ulp(origin) == 0.25
+    for radius in (1 / 16, 3 / 16):
+        value = (3 / 8)**2 - radius**2
+        hit = locate(origin, 0.75, value, value, -0.75, 0.75)
+        if radius == 1 / 16:
+            assert hit is None
+        else:
+            assert hit[1] == origin + 0.25 and hit[4] == "time_resolution"
+            assert hit[3].left == origin and hit[3].right == hit[1]
+            assert hit[3].left_value > 0 > hit[3].right_value == hit[2][0]
+
+
+def test_hybrid_callback_uses_the_same_probe_state_as_brent():
+    from argesim_benchmarks import hybrid
+
+    origin = float(2**50)
+    samples = []
+
+    def guard(t, y):
+        samples.append((t - origin, y[0]))
+        return y[0] * (y[0] - 0.45)
+
+    event = hybrid.StateEvent(
+        "return", guard, lambda t, y: hybrid.HybridReset(y, terminate=True), "m", 1,
+    )
+    result = hybrid.simulate_hybrid(
+        {"m": hybrid.HybridMode("m", lambda t, y: (1.0,), (event,))},
+        initial_mode="m", initial_state=(0.0,), t0=origin, t_bound=origin + 0.75,
+        method="euler", solver_options={"step": 0.75},
+    )
+    # A half-step probe rounds to 0.5, where the guard is positive.
+    # A quarter-step probe rounds to 0.25 and supplies the negative side.
+    assert all(abs(offset - state) < 1e-15 for offset, state in samples)
+    hit, = result.events
+    assert hit.localization_diagnosis == "time_resolution"
+    bracket = hit.time_bracket
+    assert bracket.left == origin + 0.25 and bracket.right == origin + 0.5
+    assert bracket.left_value < 0 < bracket.right_value
+    assert result.final_time == bracket.right and result.final_state == (0.5,)
+
+
+def test_hybrid_ball_table_uses_one_contact_trace():
+    from unittest.mock import patch
+
+    from argesim_benchmarks import hybrid
+
+    chapter = CANONICAL / "band2/ch15_ereignislokalisierung_hybrid.tex"
+    text = chapter.read_text(encoding="ascii")
+    example = text.split("Brent-ULP-Schutz und hybrider Dimensionswechsel am springenden Ball.}\n")[1]
+    code = example.split(r"\end{argesimlisting}", 1)[0]
+    # Only execute the inspected verification listing, with its published defaults.
+    if hashlib.sha256(code.encode("ascii")).hexdigest() != (
+        "91a7ed377eff786f4888f03cef49732cbbe23638f2f6f81f87e0b35b715a5b3e"
+    ):
+        raise AssertionError("Review the changed bouncing-ball listing and its reference run")
+    trace = []
+    simulate = hybrid.simulate_hybrid
+
+    def observe(*args, **kwargs):
+        result = simulate(*args, **kwargs)
+        trace.append(result.events)
+        return result
+
+    with patch.object(hybrid, "simulate_hybrid", observe):
+        exec(compile(code, str(chapter), "exec"), {"__name__": "__main__"})
+    events, = trace
+    assert len(events) == 56 and events[-1].target_mode == "rest"
+    for first, second in zip(events, events[1:]):
+        dt = float(second.time.macro) - float(first.time.macro)
+        assert dt > 0 and first.state_after == (0.0, -0.85 * first.state_before[1])
+        assert abs(second.state_before[1] - first.state_after[1] + 9.81 * dt) < 1e-12
+
+    # Unrounded values from one CPython 3.12.12 run. Other summation orders
+    # can change the final digits, so bound the live run separately.
+    recorded = {
+        1: (0.638550856814101, -6.264183905346332),
+        2: (1.7240873133980728, -5.324556319544383),
+        3: (2.646793301421731, -4.525872870899361),
+        56: (7.874510854850376, None),
+    }
+    table = text.split(r"\label{tab:II_5_experiment}", 1)[1].split(r"\end{table}", 1)[0]
+    note = text.split(r"\label{tab:II_5_experiment}", 1)[1].split(r"\end{table}", 1)[1].strip().splitlines()[0]
+    assert "CPython~3.12.12" in note and "neun Nachkommastellen" in note
+    rows = [line.replace("{,}", ".").split("&") for line in table.splitlines()
+            if line.strip().startswith("$") and "&" in line]
+    assert [row[0].strip().strip("$") for row in rows] == list(map(str, recorded))
+    pairs = []
+    for (k, (time, velocity)), row in zip(recorded.items(), rows):
+        assert row[2].strip() == f"${time:.9f}$"
+        assert abs(float(events[k - 1].time.macro) - time) < 1e-8
+        if velocity is None:
+            assert row[4].strip() == "---"
+            continue
+        assert row[4].strip() == f"${velocity:.9f}$"
+        assert abs(events[k - 1].state_before[1] - velocity) < 1e-8
+        pairs.append(tuple(Fraction(row[i].strip().strip("$")) for i in (2, 4)))
+    g, e = Fraction("9.81"), Fraction("0.85")
+    budget = (1 + e + 2 * g) * Fraction("0.5e-9")
+    for (t1, v1), (t2, v2) in zip(pairs, pairs[1:]):
+        assert abs(v2 + e * v1 + g * (t2 - t1)) <= budget
+
+
 def test_hybrid_tolerance_band_is_closed_at_interior_extrema():
     """One RK4 step exactly reproduces the endpoints of x = (t - 1/2)**2."""
     from argesim_benchmarks import hybrid
@@ -1261,7 +1635,6 @@ def test_comparison_and_deployment_rules_in_algorithm_excerpts(tmp_path):
             "$(x_0,y_0)=(0,0)$",
             "(5-v_x a)^2",
             "$N_x=129$",
-            "Zellmittel auf endlichem Gebiet",
         ),
         27: (
             '(0.1719,-0.38289)',
@@ -1357,6 +1730,16 @@ def test_comparison_and_deployment_rules_in_algorithm_excerpts(tmp_path):
             "die Zahl der Verfeinerungen",
         ),
     })
+    spec = tmp_path / "ch26_waermeleitung_diffusion_c19r" / "algorithm_spec.md"
+    excerpt = " ".join(spec.read_text(encoding="ascii").split())
+    reference = r"$45\,021{,}6231\,\unit{mg/m^3}$."
+    outflow = r'Setze f\"ur die ausgetretene Masse'
+    comparison = (
+        "Berichte die Differenz des Zellmittels bei $(5,0)$ zum Punktwert. "
+        r'F\"ur diesen Vergleich auf endlichem Gebiet gilt keine feste Fehlerschranke.'
+    )
+    assert excerpt.count(reference) == excerpt.count(outflow) == 1
+    assert f"{reference} {comparison} {outflow}" in excerpt
 
 
 def test_c09_continuous_state_between_samples_and_on_resumption():

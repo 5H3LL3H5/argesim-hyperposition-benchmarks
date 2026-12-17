@@ -145,7 +145,8 @@ ein. Wird das aktive Porenspeichervolumen $\eta b \dx \dy$ durch Gitterverfeiner
       \int_0^{10} \exp\!\left(-\frac{(5-v_x a)^2}{4Da}\right)
       \frac{\dd a}{a}.
     \]
-    Der Integrand hat bei $a=0$ den Grenzwert null. Die Quadratur ergibt rund $45\,021{,}6231\,\unit{mg/m^3}$. Vergleiche damit den Wert in der bei $(5,0)$ zentrierten Zelle. Er ist ein Zellmittel auf endlichem Gebiet. Ber\"ucksichtige bei der Massenbilanz auch den Abfluss am rechten Rand.
+    Der Integrand hat bei $a=0$ den Grenzwert null. Setze $a=s^2$ und damit $\dd a/a=2\,\dd s/s$. Pr\"ufe mit der zusammengesetzten Mittelpunktregel auf $[0,\sqrt{10}]$ bei $6400$ und $12800$ gleich breiten Teilintervallen den auf vier Nachkommastellen gerundeten Wert $45\,021{,}6231\,\unit{mg/m^3}$. Berichte die Differenz des Zellmittels bei $(5,0)$ zum Punktwert. F\"ur diesen Vergleich auf endlichem Gebiet gilt keine feste Fehlerschranke. Setze f\"ur die ausgetretene Masse $M_{\rm aus}^0=0$ und $A(c)=\eta b\dy\sum_j v_x c_{N_x,j}$. Addiere je Schritt bei Euler $hA(c)$, bei SSP-RK3
+    $h\bigl(A(c)+A(Y)+4A(Z)\bigr)/6$. Pr\"ufe hier $\eta b\dx\dy\sum_{i,j}c^n_{ij}+M_{\rm aus}^n=\dot m t_n$ bis auf Rundung.
 \end{enumerate}
 \end{algorithmus}
 

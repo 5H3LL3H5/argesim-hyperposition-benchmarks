@@ -139,9 +139,9 @@ Weil $w(0) = w'(0) = 0$ gilt, d\"ampft das Gewicht im ersten Vier-Tick-Fenster (
      \qquad \max_p\|e_p\|_2\le 0{,}01 .
   \]
   Dabei umfasst $p$ die inneren Knoten und die euklidische Norm beide Komponenten. Bei Nullnenner entf\"allt das relative Urteil. Die absolute Schranke entspricht $0{,}01\,U_0$.
-  \item \textbf{Zusatzdiagnosen.} Vergleiche $\Delta_4\statevec{u}(n)=\statevec{u}(n)-\statevec{u}(n-4)$ mit $\Delta_4 r(n)$ in denselben Normen. Verwende je $64$ benachbarte Paare mit $n=K_1+4j$ beim Eintritt und $n=K_2-128+4j$ beim Austritt, jeweils $j=1,\ldots,64$.
+  \item \textbf{Zusatzdiagnosen.} Vergleiche $\Delta_4\statevec{u}(n)=\statevec{u}(n)-\statevec{u}(n-4)$ mit $\Delta_4 r(n)$ in denselben Normen. Verwende je $64$ benachbarte Paare mit $n=K_1+4j$ beim Eintritt und $n=K_2-128+4j$ beim Austritt, jeweils $j=1,\ldots,64$. Berichte beide Fehler je Paar mit der jeweiligen Referenzdifferenz $\Delta_4 r$ als Bezug. Bei Nullnenner entf\"allt der relative Wert. Die Zuw\"achse haben keine eigene Bestehensgrenze.
     \par F\"ur die getrennte station\"are Kontrolle bei $\Rey=1000$ verwende die reine Wandknotenrechnung. Auf den Gittern $N=65,129,257$ endet sie nach $87\,500$, $175\,000$, $350\,000$ Ticks. Vergleiche das Endfeld mit dem Feld nach $85\,000$, $170\,000$, $340\,000$ Ticks. Berichte die $L_2$-Norm der Differenz auf den inneren Knoten relativ zur Norm des Endfeldes. Diese Endfensterdiagnose verwendet feste Zeiten und keine Abbruchschwelle.
-    \par Interpoliere die Endprofile $u(0{,}5,y)$ und $v(x,0{,}5)$ in Deckeleinheiten linear an die folgenden sechs inneren St\"utzstellen je Profil aus Ghia~\cite{ghia1982cavity}, Tabellen~I und II. Die Paare enthalten jeweils Ort und Referenzwert (Dezimalpunkt).
+    \par Setze auf dem Wandknotengitter $x_j=j/(N-1)$ und $y_i=i/(N-1)$. Interpoliere die Endprofile $u(0{,}5,y)$ und $v(x,0{,}5)$ in Deckeleinheiten linear an die folgenden sechs inneren St\"utzstellen je Profil aus Ghia~\cite{ghia1982cavity}, Tabellen~I und II. Die Paare enthalten jeweils Ort und Referenzwert (Dezimalpunkt).
     \begin{align*}
       (y,u):\quad &(0.1719,-0.38289),\ (0.2813,-0.27805),\\
                   &(0.5000,-0.06080),\ (0.6172,0.05702),\\

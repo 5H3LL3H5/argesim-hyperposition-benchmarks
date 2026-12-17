@@ -42,6 +42,10 @@ in content.
 01, 08, 10, 12, 14, 20, 22, 25, 35, 39, 41, 47, 54, 56, 58, 59, 60, 62,
 65, 67, 69, 71, 73, 75 and 77.
 
+After W04 at `66eb956005af86addd58ff56537f76535f078e3d`,
+10 of 82 listings changed line ranges. The following 16 changed in content.
+01, 03, 08, 12, 22, 25, 35, 41, 44, 45, 47, 60, 62, 73, 75 and 77.
+
 The evidence and open questions retain their
 original scope. Updated lines and hashes confer no additional coverage.
 
@@ -80,8 +84,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 09 | I.4:340-419 | Order reduction and phase portraits | Finite-difference Jacobian and general order-reduction oracles | Direct phase classification in B1 |
 | 10 | I.5:447-465 | Explicit RK step | Executable stage parity for arbitrary permitted tableaux | - |
 | 11 | I.5:476-537 | Heun experiment | Oracle for the study driver across its data sets | Direct order, clipped step, nonfinite states and budget in B1 |
-| 12 | I.6:375-398 | Adaptive RK | Trace of accept, reject, retry and stop for the stated controller | - |
-| 13 | I.6:405-436 | RK45 and Hermite sample | Dense output error oracle and endpoint handling | - |
+| 12 | I.6:375-399 | Adaptive RK | Trace of accept, reject, retry and stop for the stated controller | - |
+| 13 | I.6:406-437 | RK45 and Hermite sample | Dense output error oracle and endpoint handling | - |
 | 14 | I.7:435-451 | Fixed-tableau adaptive ESDIRK 3/2a | Exact adaptive and Newton failure trace and work bound | Author quadrature check for $y'=t(t-2\gamma)$, $t_0=y_0=0$, $h=1$: $Y_3=0.05590727236$ (rounded), versus $0.06413347849$ with excluded low weights $(1/2,0,1/2,0)$. W04 stiff decay and stability on its reconstruction |
 | 15 | I.7:456-478 | Stiff RK45/ESDIRK comparison | Reference errors and acceptance of all reported costs | - |
 | 16 | I.8:321-336 | RATTLE pendulum | Constraint-root branch and tolerance or failure evidence for the entire step sequence | Historical PROOF-03 source pin differs |
@@ -115,8 +119,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 44 | II.9:211-220 | Calendar resize | Float projection, epoch cap, wraparound and exact event order through a resize | - |
 | 45 | II.9:242-285 | Ladder queue rung | Tie, depleted rung and worst-case overflow behavior | - |
 | 46 | II.9:304-334 | Seven calendar implementations | Independent receipt of the shown equal-order case and stronger adversarial trace | Inline ordering parity |
-| 47 | II.10:197-234 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
-| 48 | II.10:239-276 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
+| 47 | II.10:197-235 | CMB and Time Warp | Liveness/delivery assumptions and complete rollback trace | Author trace of final Time Warp commit below the periodic GVT interval |
+| 48 | II.10:240-277 | PDES ring | Independent and incomplete-run acceptance for the shown comparison | Inline committed-state comparison |
 | 49 | II.11:350-374 | D2Q9 one-step algorithm | Whole-tick executable parity, density failure and full-field evidence | Reused source facet F3 and local lid/side corner witness |
 | 50 | II.11:378-416 | D2Q9 C++ push excerpt | Compiled excerpt, signed one-tick population oracle and density failure handling | Local corner classification in matching teaching code |
 | 51 | II.11:553-571 | CP2 mass example | Roundoff tolerance and production boundary-path parity for the printed call | - |
@@ -128,8 +132,8 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 57 | III.2:245-314 | C12 cradle API | Broader domain and solver-family parity | Direct horizon, independent/coupled contacts and budget in B3, plus Astra receipt |
 | 58 | III.3:105-114 | HyperTime calendar rule | Direct transition equivalence and cancellation/termination trace | - |
 | 59 | III.3:198-225 | HyperTime teaching pseudocode | Whole scheduler parity including cancellation, cap and clock advance | Reused source facet F2 |
-| 60 | III.4:120-150 | C19R 2D TVD MOL | Boundary fluxes, conservation and admissible grid/source setup end to end | Row 61 supplies partial 1D spatial evidence |
-| 61 | III.4:223-286 | C19R Green's function and TVD APIs | 2D setting and Green/source user-domain coverage | Direct minmod scaling and 1D periodic advection in B3 |
+| 60 | III.4:120-151 | C19R 2D TVD MOL | Boundary fluxes, conservation and admissible grid/source setup end to end | Row 61 supplies partial 1D spatial evidence |
+| 61 | III.4:224-287 | C19R Green's function and TVD APIs | 2D setting and Green/source user-domain coverage | Direct minmod scaling and 1D periodic advection in B3 |
 | 62 | III.5:114-155 | D2Q9 coarse/fine Hankel blend | Pinned basis/model data and timing/error acceptance | - |
 | 63 | III.5:267-276 | Field blend | Endpoint and invariant oracles for the fields and weights | - |
 | 64 | III.5:282-319 | Teaching D2Q9 | Whole-field accuracy and production-corner equivalence | Reused source facet F4 and local teaching-corner regression |
@@ -141,10 +145,10 @@ facets named. Open facets are follow-up evidence requests, not confirmed defects
 | 70 | III.8:1186-1214 | Neural operator example | Executable shape, spectral behavior and error evidence for shown networks | - |
 | 71 | III.9:407-420 | Hybrid proposal and fallback | Independent end-to-end accuracy, conservation and quality bounds | Reused source facet F6 |
 | 72 | III.9:425-452 | Rollout/OOD/UQ/fallback example | Dataset, split/group assumptions and outcome oracle for the joint example | - |
-| 73 | III.10:286-319 | POD-Galerkin and Joseph Kalman | Rank limit, observability and covariance verification through transitions | - |
-| 74 | III.10:325-360 | ROM and filter example | Error/reduction and innovation/covariance oracle at fixed inputs | - |
-| 75 | III.11:256-278 | Offset-free MPC guard | Independent constrained feasibility, observer and fallback traces | Historical PROOF-07 source pin differs |
-| 76 | III.11:290-321 | Closed-loop C13 comparison | Pinned disturbances, constraint trajectories and replay oracles | - |
+| 73 | III.10:286-323 | POD-Galerkin and Joseph Kalman | Rank limit, observability and covariance verification through transitions | - |
+| 74 | III.10:329-364 | ROM and filter example | Error/reduction and innovation/covariance oracle at fixed inputs | - |
+| 75 | III.11:256-280 | Offset-free MPC guard | Independent constrained feasibility, observer and fallback traces | Historical PROOF-07 source pin differs |
+| 76 | III.11:292-323 | Closed-loop C13 comparison | Pinned disturbances, constraint trajectories and replay oracles | - |
 | 77 | III.12:110-123 | Seven-step verification protocol | Completion criteria for each project gate under representative failure | - |
 | 78 | III.12:126-138 | Quality-gate commands | Exact CLI/output oracles for each shown action | - |
 | 79 | B:347-350 | C02 CLI invocation | Printed arguments, output contract and failure behavior in one receipt | - |
