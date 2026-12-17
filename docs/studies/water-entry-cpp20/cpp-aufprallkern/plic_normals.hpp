@@ -4,11 +4,13 @@
 
 namespace aufprall::plic {
 enum class NormalMethod {height, centered};
+struct HeightJet {double j,k,jj,kk,jk;};
 struct NormalEstimate {
     V local;
     NormalMethod method;
     std::size_t axis;
     std::optional<double> curvature_times_dx; // isotropic cell; no value on gradient fallback
+    std::optional<HeightJet> height_jet; // column length in cells, derivatives in index coordinates
 };
 
 // `sample(dx,dy,dz)` supplies cell fractions on a uniform Cartesian stencil
@@ -71,9 +73,9 @@ std::optional<NormalEstimate> estimate_normal(Sampler&& sample,int max_half=3){
         const double l=std::hypot(n[0],n[1],n[2]);
         const double kh=-((1+hk*hk)*hjj-2*hj*hk*hjk+(1+hj*hj)*hkk)/(l*l*l);
         for(auto& d:n) d/=l;
-        return NormalEstimate{n,NormalMethod::height,axis,kh};
+        return NormalEstimate{n,NormalMethod::height,axis,kh,HeightJet{hj,hk,hjj,hkk,hjk}};
     }
     for(auto& d:g) d/=norm;
-    return NormalEstimate{g,NormalMethod::centered,axes[0],std::nullopt};
+    return NormalEstimate{g,NormalMethod::centered,axes[0],std::nullopt,std::nullopt};
 }
 }
