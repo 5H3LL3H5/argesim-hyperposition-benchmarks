@@ -1,0 +1,46 @@
+phase	conservative phase/momentum-flux ledger; analytic periodic slab
+plic	geometric plane reconstruction and signed single-axis sweep
+pressure	periodic MAC pressure projection; density ratio 1 and 829
+phase-pressure	phase ledger, density and pressure projection coupled on a prescribed slab
+ns	one-phase periodic Navier–Stokes Taylor–Green
+sphere	rigid pose, action/reaction and hydrostatic events
+events	read-only 3D connectivity diagnostics on synthetic fields
+inference	frozen native demonstration model and guarded residual coupling
+training-demo	explicitly regenerate miniature synthetic demonstration weights
+[plic] geometric plane reconstruction and signed single-axis sweep
+PLIC 11101 checks passed; max reconstruction 2.220446e-16, max transported alpha error 2.220446e-16
+[phase] conservative phase/momentum-flux ledger; analytic periodic slab
+C=-1.875000e-01 steps=256 max_phase_error=0.000000e+00 max_momentum_error=3.907985e-14 max_water_volume_error=0.000000e+00
+C=1.875000e-01 steps=256 max_phase_error=0.000000e+00 max_momentum_error=2.842171e-14 max_water_volume_error=0.000000e+00
+PASS: 24 assertions
+[pressure] periodic MAC pressure projection; density ratio 1 and 829
+density_ratio=1.000000e+00 pressure_iterations=2 div_before=1.592724e+01 div_after=2.555248e-12 max_p_error=1.687539e-14 max_u_error=6.040307e-15 second_projection_diff=6.039420e-15
+density_ratio=8.290698e+02 pressure_iterations=23 div_before=1.725524e+01 div_after=7.639722e-12 max_p_error=1.648931e-12 max_u_error=1.422473e-14 second_projection_diff=1.423861e-14
+PASS: pressure/flux/decomposition, discrete divergence, idempotency, invalid-density control
+[phase-pressure] phase ledger, density and pressure projection coupled on a prescribed slab
+C=-1.875000e-01 water_volume_error=0.000000e+00 max_div=8.659740e-15 max_spurious_pressure=0.000000e+00 max_velocity_error=1.287859e-14
+C=1.875000e-01 water_volume_error=0.000000e+00 max_div=1.121325e-14 max_spurious_pressure=0.000000e+00 max_velocity_error=1.501577e-14
+PASS: coupled ledger -> density -> MAC projection; exact imposed slab geometry only
+[ns] one-phase periodic Navier–Stokes Taylor–Green
+grid=16x16x4 steps=16 relative_L2=2.435406e-04 max_div=1.931788e-14 max_mean_velocity=1.436748e-17
+grid=32x32x4 steps=32 relative_L2=5.796186e-05 max_div=1.754152e-14 max_mean_velocity=5.153751e-18
+PASS: one-phase periodic NS Taylor-Green only; not water entry
+[sphere] rigid pose, action/reaction and hydrostatic events
+contact_m_s=1.719999999797e+00 full_immersion_relative_ms=3.097390842615e+01 max_rel_energy_drift=3.024650894834e-09
+PASS: 18 assertions
+[events] read-only 3D connectivity diagnostics on synthetic fields
+PASS distinct_seals
+PASS deep_only_open_top
+PASS surface_only_connected_bottom
+PASS no_cavity
+PASS one_frame_disconnect
+PASS vanishing_gas
+PASS near_threshold_bridge
+PASS resolved_plane_area
+PASS bad_chronology_nan_and_sustain
+PASS bad_masks_size_overflow_and_levels
+PASS six_connectivity_no_wrap_and_resolution
+PASS extreme_contact_interpolation
+12/12 event tests passed
+[inference] frozen native demonstration model and guarded residual coupling
+PASS: 10 frozen-inference/coupling assertions

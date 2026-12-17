@@ -1,0 +1,43 @@
+phase	conservative phase/momentum-flux ledger; analytic periodic slab
+pressure	periodic MAC pressure projection; density ratio 1 and 829
+phase-pressure	phase ledger, density and pressure projection coupled on a prescribed slab
+ns	one-phase periodic Navier–Stokes Taylor–Green
+sphere	rigid pose, action/reaction and hydrostatic events
+events	read-only 3D connectivity diagnostics on synthetic fields
+inference	frozen native demonstration model and guarded residual coupling
+training-demo	explicitly regenerate miniature synthetic demonstration weights
+[phase] conservative phase/momentum-flux ledger; analytic periodic slab
+C=-0.1875 steps=256 max_phase_error=0 max_momentum_error=3.90799e-14 max_water_volume_error=0
+C=0.1875 steps=256 max_phase_error=0 max_momentum_error=2.84217e-14 max_water_volume_error=0
+PASS: 24 assertions
+[pressure] periodic MAC pressure projection; density ratio 1 and 829
+density_ratio=1 pressure_iterations=2 div_before=15.9272 div_after=2.55525e-12 max_p_error=1.68754e-14 max_u_error=6.04031e-15 second_projection_diff=6.03942e-15
+density_ratio=829.07 pressure_iterations=23 div_before=17.2552 div_after=7.63972e-12 max_p_error=1.64893e-12 max_u_error=1.42247e-14 second_projection_diff=1.42386e-14
+PASS: pressure/flux/decomposition, discrete divergence, idempotency, invalid-density control
+[phase-pressure] phase ledger, density and pressure projection coupled on a prescribed slab
+C=-0.1875 water_volume_error=0 max_div=8.65974e-15 max_spurious_pressure=0 max_velocity_error=1.28786e-14
+C=0.1875 water_volume_error=0 max_div=1.12133e-14 max_spurious_pressure=0 max_velocity_error=1.50158e-14
+PASS: coupled ledger -> density -> MAC projection; exact imposed slab geometry only
+[ns] one-phase periodic Navier–Stokes Taylor–Green
+grid=16x16x4 steps=16 relative_L2=0.000243541 max_div=1.93179e-14 max_mean_velocity=1.43675e-17
+grid=32x32x4 steps=32 relative_L2=5.79619e-05 max_div=1.75415e-14 max_mean_velocity=5.15375e-18
+PASS: one-phase periodic NS Taylor-Green only; not water entry
+[sphere] rigid pose, action/reaction and hydrostatic events
+contact_m_s=1.7199999998 full_immersion_relative_ms=30.9739084261 max_rel_energy_drift=3.02465089483e-09
+PASS: 18 assertions
+[events] read-only 3D connectivity diagnostics on synthetic fields
+PASS distinct_seals
+PASS deep_only_open_top
+PASS surface_only_connected_bottom
+PASS no_cavity
+PASS one_frame_disconnect
+PASS vanishing_gas
+PASS near_threshold_bridge
+PASS resolved_plane_area
+PASS bad_chronology_nan_and_sustain
+PASS bad_masks_size_overflow_and_levels
+PASS six_connectivity_no_wrap_and_resolution
+PASS extreme_contact_interpolation
+12/12 event tests passed
+[inference] frozen native demonstration model and guarded residual coupling
+PASS: 10 frozen-inference/coupling assertions

@@ -1,0 +1,41 @@
+#include <array>
+#include <exception>
+#include <iostream>
+#include <string_view>
+
+int lab_plic(); int lab_phase(); int lab_pressure(); int lab_ns(); int lab_sphere();
+int lab_phase_pressure(); int lab_events(); int lab_inference(); int lab_training();
+using std::string_view;
+struct Module {string_view name,scope; int(*run)();};
+static constexpr std::array modules{
+    Module{"phase","conservative phase/momentum-flux ledger; analytic periodic slab",lab_phase},
+    Module{"plic","geometric plane reconstruction and signed single-axis sweep",lab_plic},
+    Module{"pressure","periodic MAC pressure projection; density ratio 1 and 829",lab_pressure},
+    Module{"phase-pressure","phase ledger, density and pressure projection coupled on a prescribed slab",lab_phase_pressure},
+    Module{"ns","one-phase periodic Navier–Stokes Taylor–Green",lab_ns},
+    Module{"sphere","rigid pose, action/reaction and hydrostatic events",lab_sphere},
+    Module{"events","read-only 3D connectivity diagnostics on synthetic fields",lab_events},
+    Module{"inference","frozen native demonstration model and guarded residual coupling",lab_inference},
+    Module{"training-demo","explicitly regenerate miniature synthetic demonstration weights",lab_training}
+};
+int main(int argc,char** argv){
+    try {
+        if(argc==2&&string_view(argv[1])=="--list"){
+            for(const auto&m:modules)std::cout<<m.name<<"\t"<<m.scope<<'\n';
+            return 0;
+        }
+        if(argc<3||string_view(argv[1])!="--run"){
+            std::cerr<<"usage: aufprall-lab --list | --run plic phase pressure ns sphere events inference | --run training-demo\n";return 2;
+        }
+        // Validate first so a misspelled module cannot trigger any earlier side effects.
+        for(int i=2;i<argc;++i){
+            bool found=false;for(const auto&m:modules)found|=m.name==argv[i];
+            if(!found){std::cerr<<"unknown module: "<<argv[i]<<'\n';return 2;}
+        }
+        for(int i=2;i<argc;++i)for(const auto&m:modules)if(m.name==argv[i]){
+            std::cout<<"["<<m.name<<"] "<<m.scope<<'\n';
+            if(const int rc=m.run();rc)return rc;
+        }
+    } catch (const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
+    return 0;
+}
