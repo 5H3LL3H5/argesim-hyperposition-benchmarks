@@ -18,3 +18,13 @@ ursprüngliche GCL-Grenze 7,10543e-15 bleibt unverändert. Damit laufen
 an fehlender qualifizierter Grenzflächenkrümmung. Genau dieser zweite
 Blocker verhindert noch die volle Kapillarzeit. Kein PASS und keine
 Aussage einer ausreichend robusten Langzeitprojektion.
+
+Diagnostik `-DWATER_DIAGNOSE_UNCOVERED`: erstes ungedecktes
+Gesicht mit Restprojektion gehört zur Zelle (9,9,4), +z.
+Füllgrade 2,64e-20 und 1,1661e-14, während dieselbe Spalte
+weiter innerhalb des Tropfens bei 0,253 und 0,971 liegt. Die
+gedruckte 13-Punkte-Spalte identifiziert einen diffusen Ausläufer
+des Upwind-Transports, nicht automatisch eine dort aufgelöste
+physikalische zweite Grenzfläche. Nur noch zehn Höhenquellen
+sind verfügbar. Die bloße Anhebung der Sprunggrenze würde die
+fehlende geometrische Abdeckung nicht reparieren.

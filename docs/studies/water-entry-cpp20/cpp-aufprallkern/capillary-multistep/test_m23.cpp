@@ -38,7 +38,21 @@ static Curv height_faces(const Grid& g,const Field& alpha){
             }
             if(!(den>0.)){
                 const auto jump=std::abs(alpha[i]-alpha[j]);
-                if(jump>1e-14)throw std::runtime_error("uncovered real interfacial face");
+                if(jump>1e-14){
+#ifdef WATER_DIAGNOSE_UNCOVERED
+                    const int x=static_cast<int>(i%g.nx),y=static_cast<int>(i/g.nx%g.ny),z=static_cast<int>(i/(g.nx*g.ny));
+                    std::cerr.precision(17);
+                    std::cerr<<"uncovered xyz="<<x<<","<<y<<","<<z<<" axis="<<d
+                             <<" alpha_left="<<alpha[i]<<" alpha_right="<<alpha[j]
+                             <<" volume_fraction_jump="<<jump<<" supports="<<out.supported<<'\n';
+                    for(int axis=0;axis<3;++axis){
+                        std::cerr<<"axis "<<axis<<":";
+                        for(int k=-6;k<=6;++k)std::cerr<<" "<<alpha[at(x+(axis==0?k:0),y+(axis==1?k:0),z+(axis==2?k:0))];
+                        std::cerr<<'\n';
+                    }
+#endif
+                    throw std::runtime_error("uncovered real interfacial face");
+                }
                 // Record unresolved arithmetic tails; do not modify transported alpha.
                 out.max_omitted_jump=std::max(out.max_omitted_jump,jump);
                 continue;
