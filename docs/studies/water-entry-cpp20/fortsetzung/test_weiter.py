@@ -8,6 +8,22 @@ from weiter import DEFAULT,read,select
 class Continuation(unittest.TestCase):
     def setUp(self):
         self.base=json.loads(DEFAULT.read_text(encoding="utf-8"))
+        # Preserve the real dependency graph, but run mutation tests on a fixed
+        # hypothetical checkpoint instead of assuming production is still at M2.
+        for t in self.base["tasks"]:
+            for key in ("evidence_commit","evidence_path","scope","blocker"):
+                t.pop(key,None)
+            t["state"]="todo"
+        self.base["work_state"]="continue"
+        for t in self.base["tasks"][:2]:
+            t.update(state="pass",evidence_commit="a"*40,evidence_path="evidence.md")
+        self.base["tasks"][71].update(state="hold",blocker="uncalibrated camera",
+                                     evidence_commit="b"*40,evidence_path="evidence.md")
+    def test_live_ledger_is_parseable(self):
+        doc,by,digest=read(DEFAULT)
+        self.assertEqual(len(by),100)
+        self.assertEqual(len(digest),64)
+        self.assertTrue(all(by[i]["state"]=="todo" for i in select(doc,by)))
     def parse(self,data):
         with tempfile.TemporaryDirectory() as root:
             p=Path(root)/"test.json"
