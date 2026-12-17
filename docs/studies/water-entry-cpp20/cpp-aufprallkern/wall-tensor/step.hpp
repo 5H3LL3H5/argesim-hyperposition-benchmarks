@@ -1,7 +1,18 @@
 #pragma once
 #include "stress.hpp"
 namespace tensor {
-struct Advance{V u;L before,after,physical_loss,splitting_defect,closure,dt_bound;};
+// Caller-facing binary64 limit. Use the same admission predicate as
+// advance(), rather than trusting a nearest-rounded cast of the reciprocal.
+inline double usable_dt(L spectral){
+    if(!(spectral>0.L&&std::isfinite(spectral)))throw std::invalid_argument("invalid stress spectral bound");
+    const L reciprocal=1.L/spectral;
+    const L cap=std::min(reciprocal,L(std::numeric_limits<double>::max()));
+    double dt=static_cast<double>(cap);
+    while(dt>0.&&(L(dt)>cap||L(dt)*spectral>1.L))dt=std::nextafter(dt,0.);
+    if(!(dt>0.))throw std::domain_error("no positive representable stress timestep");
+    return dt;
+}
+struct Advance{V u;L before,after,physical_loss,splitting_defect,closure,dt_bound;double dt_usable;};
 inline Advance advance(const Tensor& t,const V& u,const V& rho,const V& mu,double dt){
     const auto& g=t.g;
     if(rho.size()!=g.size()||!sealed::finite(rho)||!(std::isfinite(dt)&&dt>0.)||
@@ -27,6 +38,6 @@ inline Advance advance(const Tensor& t,const V& u,const V& rho,const V& mu,doubl
     L loss=dt*f.dissipation;
     if(!sealed::finite(v)||!std::isfinite(old)||!std::isfinite(next)||!std::isfinite(loss)||!std::isfinite(numerical))
         throw std::runtime_error("nonfinite stress step");
-    return {v,old,next,loss,numerical,next-old+loss-numerical,1.L/spectral};
+    return {v,old,next,loss,numerical,next-old+loss-numerical,1.L/spectral,usable_dt(spectral)};
 }
 }
