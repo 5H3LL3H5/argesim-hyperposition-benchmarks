@@ -7,10 +7,12 @@ using sealed::V;
 using sealed::Grid;
 using L=long double;
 constexpr std::size_t noface=std::numeric_limits<std::size_t>::max();
+enum class TangentialWall{free_slip,no_slip};
 struct Tensor{
     const Grid& g;
+    const TangentialWall wall;
     std::vector<std::array<std::size_t,3>> face;
-    explicit Tensor(const Grid& grid):g(grid),face(g.size(),{noface,noface,noface}){
+    explicit Tensor(const Grid& grid,TangentialWall bc=TangentialWall::free_slip):g(grid),wall(bc),face(g.size(),{noface,noface,noface}){
         for(std::size_t e=0;e<g.edges.size();++e){
             auto [i,j]=g.edges[e];
             const std::size_t b=std::size_t(g.n[0]),c=b*g.n[1];
@@ -28,6 +30,17 @@ struct Tensor{
                 const auto a=c[d]?face[o-stride[d]][d]:noface;
                 // Normal velocity at either physical wall is prescribed zero.
                 visit(std::array<std::size_t,4>{face[o][d],a,noface,noface},2.L*mu[o]*g.h);
+            }
+            // A stationary no-slip wall is a half control volume for tangential
+            // shear: gradient u_t/(h/2), measure h^3/2. Normal velocity and
+            // its tangential derivative on that physical plane are zero.
+            if(wall==TangentialWall::no_slip)for(int a=0;a<3;++a){
+                if(c[a]!=0&&c[a]!=g.n[a]-1)continue;
+                for(int d=0;d<3;++d)if(d!=a&&face[o][d]!=noface){
+                    const auto p=o+stride[d];
+                    const L hm=2.L/(1.L/mu[o]+1.L/mu[p]);
+                    visit(std::array<std::size_t,4>{face[o][d],noface,noface,noface},2.L*hm*g.h);
+                }
             }
             for(int d=0;d<3;++d)for(int e=d+1;e<3;++e){
                 if(c[d]+1>=g.n[d]||c[e]+1>=g.n[e])continue;
