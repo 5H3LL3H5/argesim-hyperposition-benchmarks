@@ -22,3 +22,16 @@ keine exakte Reproduktion aller Oberflächeneigenschaften.
 
 SHA-256 der gelesenen Quellen, ohne Veröffentlichung der PDF-Dateien:
 A: `655fd978be1b317fc3b826340edbc7fc15ed427b55b70549f9e0528aacf153aa`. B: `328c420b4f222d9c2e2b4bf460363fa005d71d40ba27d234e3cb58716568251b`.
+
+## M52 – SI-Fallprofile
+
+`B-I_B-II-SI.v1.json` bindet beide Modellprofile an diese Eingabematrix.
+`profile_si.py` reproduziert sie und kann die beiden bestehenden nativen
+Profile zusätzlich abgleichen. Re wird unabhängig aus dynamischer
+Viskosität und Dichte gebildet, We und Fr aus den entsprechenden
+Kraftskalen. Die angegebenen Intervalle berücksichtigen nur die
+publizierte Geschwindigkeitsstreuung, keine gemeinsame Unsicherheitsbilanz.
+Die ältere C++-Kontrolle nimmt g = 9,80665 m/s², die Matrix g = 9,81 m/s²;
+der Vergleich konvertiert diese Konvention ausdrücklich. Weder die
+publizierte ungefähre Froudezahl 2,27 noch die widersprüchliche Zahl 5,15
+werden als Ersatz für die berechnete Größe eingesetzt.

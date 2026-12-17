@@ -1,0 +1,26 @@
+{
+  "schema": "water-entry-video-validation/1",
+  "status": "pre-registered-before-production-metrics",
+  "case_profile": "B-I_B-II-SI.v1.json",
+  "normalization": {"length": "D", "speed": "U0", "time": "D/U0", "location_origin": "undisturbed free surface, alignment registered independently"},
+  "time_admission": ["physical time-map independently qualified", "separate side/top calibration", "common frame/event correspondence", "reported measurement uncertainty"],
+  "events": {
+    "contact": "first visible sphere-to-undisturbed-interface contact bracketed by the preceding separated frame",
+    "crown_onset": "resolved upward liquid rim persistent in two calibrated observations",
+    "deep_pinch": "previously connected subsurface air component separates into disjoint resolved components; actual threshold and visibility reported",
+    "surface_closure": "upper connection closes near free surface; not inferred from deep pinch",
+    "outcome": "observed, absent, not observable, or unresolved; report unavailable metrics rather than coding them zero"
+  },
+  "metrics": [
+    {"id":"contact_and_pinch_time","applies":"each observable event independently","unit":"D/U0","limit":0.10,"method":"event-frame brackets; absolute clock gate required"},
+    {"id":"sphere_center","applies":"side and top independently in their calibrated visible interval","unit":"D","limit":0.05,"method":"RMS centroid trajectory; report max and usable windows too"},
+    {"id":"entry_speed","applies":"each case near first contact","unit":"U0","limit":0.08,"method":"velocity from a declared precontact fit on independent physical timestamps"},
+    {"id":"crown_size","applies":"observable resolved height and diameter separately","unit":"D","limit":0.12,"method":"RMS over fixed common visible interval; physically calibrated"},
+    {"id":"cavity_size","applies":"B-II, visible depth and width at predeclared depths separately","unit":"D","limit":0.12,"method":"RMS, from free-surface datum; any unknown width marked unobservable"},
+    {"id":"pinch_depth","applies":"B-II, resolved deep pinch only","unit":"D","limit":0.12,"method":"depth below undisturbed free surface; both topological and geometric checks"},
+    {"id":"occupancy","applies":"B-I and B-II, only on reliably visible viewing masks","unit":"absolute_fraction","limit":0.12,"method":"1-IoU of cavity mask on common visible domain; B-I absent checked separately"}
+  ],
+  "uncertainty_rule":"PASS only when the entire conservative discrepancy interval lies inside the fixed threshold; FAIL if its lower bound exceeds the threshold; otherwise UNRESOLVED. Missing observability or required mapping cannot pass.",
+  "independence_rule":"Do not tune to held-out crown, cavity, or pinch results. No time warping, no manual adjustment to optimize a result, no interpolation across an editorial gap.",
+  "case_outcome": {"B-I":"No resolved large attached subsurface cavity in the comparable observable interval; validate as a separate outcome, not a series of invented zero widths.","B-II":"Resolved cavity and crown. Confirm pinch versus no observable pinch separately; a missing view is not a negative result."}
+}
