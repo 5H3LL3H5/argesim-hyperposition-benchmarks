@@ -101,8 +101,9 @@ def _check_stream(name, source, size, budget, depth):
                     or name.lower().endswith((".zip", ".whl", ".tar", ".tar.gz", ".tgz")))
     # Split ZIP parts are assembled and checked together below, not in isolation.
     archive_like = archive_like and SPLIT.fullmatch(name) is None
-    with tempfile.SpooledTemporaryFile(max_size=4 * CHUNK) as temp:
-        if archive_like:
+    temp = tempfile.TemporaryFile() if archive_like else None
+    try:
+        if temp is not None:
             temp.write(prefix)
         while remaining:
             block = source.read(min(CHUNK, remaining))
@@ -110,7 +111,7 @@ def _check_stream(name, source, size, budget, depth):
             remaining -= len(block)
             sha.update(block)
             git.update(block)
-            if archive_like:
+            if temp is not None:
                 temp.write(block)
         require(not source.read(1), f"member size mismatch: {name}")
         digest = sha.hexdigest()
@@ -118,9 +119,12 @@ def _check_stream(name, source, size, budget, depth):
                 f"restricted C18 content: {name}")
         if _csv_header(prefix) in CSV_SCHEMAS:
             require(digest == SYNTHETIC_SHA256, f"unapproved C18 CSV schema/content: {name}")
-        if archive_like:
+        if temp is not None:
             temp.seek(0)
             _scan_container(temp, budget, depth + 1)
+    finally:
+        if temp is not None:
+            temp.close()
 
 
 def _scan_zip(archive, budget, depth, *, split=True):

@@ -2172,7 +2172,7 @@ milestones:
             self.assertIn(f"\\refstepcounter{{{ctr}}}", preamble)
             self.assertIn(f"\\newenvironment{{{env}}}", preamble)
 
-        # Masters: appF in band3_anwendungen.tex and \cleardoublepage before Parts in gesamtausgabe.tex
+        # Masters: appF in band3_anwendungen.tex and \clearpage (openany) before Parts in gesamtausgabe.tex
         band3_master = (ROOT / "book" / "masters" / "band3_anwendungen.tex").read_text(
             encoding="ascii"
         )
@@ -2187,7 +2187,8 @@ milestones:
         self.assertEqual(len(parts), 4)
         for m in parts:
             preceding = gesa_master[max(0, m.start() - 40) : m.start()]
-            self.assertIn("\\cleardoublepage", preceding)
+            self.assertIn("\\clearpage", preceding)
+            self.assertNotIn("\\cleardoublepage", preceding)
 
         # BibTeX & appF bibliographic integrity (M8-B3B-008 & M8-B3B-009)
         bib_core = (canonical_dir / "bib_core.bib").read_text(encoding="ascii")
