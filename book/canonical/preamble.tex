@@ -70,6 +70,52 @@
 \renewcommand{\bottomtitlespace}{4.5\baselineskip}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins,breakable,listings}
+% Guard tcolorbox 6.4.1 / XeTeX breakable boxes against discarding trailing
+% zero-width remainder boxes (containing only \color@endgroup color-pop
+% whatsits) when \vsplit leaves \wd=0pt, which otherwise leaks pdf:bcolor [1]
+% (white) onto the xdvipdfmx color stack for the remainder of the document.
+\makeatletter
+\def\tcb@reattach@zerowidth#1#2{%
+  \ifvoid#2\else\ifdim\wd#2=0pt\relax%
+    \setbox#1=\vbox{\unvbox#1\unvbox#2}%
+  \fi\fi%
+}
+\def\tcb@defToTotalHeightUnlimited#1#2{%
+  \tcb@defToTotalHeightBreakable#1#2%
+  \ifdim\dimexpr#1<\textheight\relax%
+    \edef\tcb@thevfuzz{\the\vfuzz}%
+    \edef\tcb@thevbadness{\the\vbadness}%
+    \vfuzz=\maxdimen\vbadness=10000%
+    \splittopskip=0pt%
+    \splitmaxdepth=0pt%
+    \savingvdiscards=1%
+    \setbox\tcb@testbox=\vsplit#2 to \textheight%
+    \vbadness=\tcb@thevbadness\vfuzz=\tcb@thevfuzz%
+    \tcb@reattach@zerowidth{\tcb@testbox}{#2}%
+    \ifdim\wd#2=0pt\relax%
+      \tcb@swap{#2}{\tcb@testbox}%
+      \tcbdimto#1{\ht#2+\dp#2}%
+    \else%
+      \setbox#2=\vbox{%
+        \unvbox\tcb@testbox%
+        \splitdiscards%
+        \unvbox#2}%
+      \edef#1{7168pt}%
+    \fi%
+    \savingvdiscards=0%
+  \fi%
+}
+\def\tcb@vsplit@upper{%
+  \setbox\tcb@upperbox=\vsplit\tcb@totalupperbox to\tcb@split@dim%
+  \edef\tcb@upper@box@badness{\the\badness}%
+  \tcb@reattach@zerowidth{\tcb@upperbox}{\tcb@totalupperbox}%
+}
+\def\tcb@vsplit@lower{%
+  \setbox\tcb@lowerbox=\vsplit\tcb@totallowerbox to\tcb@split@dim%
+  \edef\tcb@lower@box@badness{\the\badness}%
+  \tcb@reattach@zerowidth{\tcb@lowerbox}{\tcb@totallowerbox}%
+}
+\makeatother
 \usepackage{listings}
 \usepackage[numbers,sort&compress]{natbib}
 

@@ -844,6 +844,18 @@ class TextbookTests(unittest.TestCase):
         self.assertRegex(cleaned, r"\\documentclass\[[^\]]*\bopenany\b[^\]]*\]\{book\}")
         self.assertNotRegex(cleaned, r"\\cleardoublepage\b")
 
+    def test_v12_w08_color_stack_and_ch07_overflow_guards(self) -> None:
+        preamble = (book.CANONICAL / "preamble.tex").read_text(encoding="ascii")
+        self.assertIn(r"\def\tcb@reattach@zerowidth", preamble)
+        self.assertIn(r"\def\tcb@vsplit@upper", preamble)
+        self.assertIn(r"\def\tcb@vsplit@lower", preamble)
+        ch07 = (
+            book.CANONICAL / "band1" / "ch07_stabilitaet_steifheit_implizit.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"Y_{\mathrm{mod}}^{(2)} = \frac{2}{3} - \frac{1/9}{3} = \frac{17}{27} \approx 0{,}629630, \\", ch07)
+        render_py = (book.ROOT / "scripts" / "render_pdf_pages.py").read_text(encoding="ascii")
+        self.assertIn("white_body_text_count", render_py)
+
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|argesimlisting|verbatim)\}")
 _RULE_ONLY_RE = re.compile(

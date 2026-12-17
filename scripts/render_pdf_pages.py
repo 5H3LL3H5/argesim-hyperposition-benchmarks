@@ -267,6 +267,7 @@ doc = pymupdf.open(pdf_path)
 toc = doc.get_toc()
 out_of_bounds = []
 leaks = []
+white_body_pages = []
 for page in doc:
     rect = page.rect
     for block in page.get_text("blocks"):
@@ -276,6 +277,14 @@ for page in doc:
             continue
         if x0 < rect.x0 - 2.0 or y0 < rect.y0 - 2.0 or x1 > rect.x1 + 2.0 or y1 > rect.y1 + 2.0:
             out_of_bounds.append({"page": page.number + 1, "bbox": [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)], "rect": [round(rect.x0, 2), round(rect.y0, 2), round(rect.x1, 2), round(rect.y1, 2)]})
+    white_serif_chars = 0
+    for blk in page.get_text("dict").get("blocks", []):
+        for ln in blk.get("lines", []):
+            for sp in ln.get("spans", []):
+                if sp.get("color") == 0xFFFFFF and "NotoSerif" in sp.get("font", ""):
+                    white_serif_chars += len(sp.get("text", "").strip())
+    if white_serif_chars > 40:
+        white_body_pages.append({"page": page.number + 1, "white_serif_chars": white_serif_chars})
     page_text = page.get_text()
     if unicodedata.normalize("NFC", page_text) != page_text:
         leaks.append({"page": page.number + 1, "issue": "non-NFC"})
@@ -285,6 +294,8 @@ print(json.dumps({
     "embedded_files": len(doc.embfile_names()),
     "out_of_bounds_blocks": out_of_bounds[:50],
     "out_of_bounds_count": len(out_of_bounds),
+    "white_body_text_pages": white_body_pages[:50],
+    "white_body_text_count": len(white_body_pages),
     "text_issues": leaks[:20],
 }))
 """
@@ -341,6 +352,11 @@ print(json.dumps({
     if data["out_of_bounds_count"] > 0:
         issues.append(
             f"{data['out_of_bounds_count']} text block(s) exceed page MediaBox"
+        )
+    if data.get("white_body_text_count", 0) > 0:
+        issues.append(
+            f"{data['white_body_text_count']} page(s) have invisible white serif body text "
+            f"(first={data.get('white_body_text_pages', [])[:5]})"
         )
     if data["text_issues"]:
         issues.append(f"{len(data['text_issues'])} page(s) with non-NFC text")
