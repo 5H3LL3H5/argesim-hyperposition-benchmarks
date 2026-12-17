@@ -1,0 +1,62 @@
+phase	conservative phase/momentum-flux ledger; analytic periodic slab
+plic	geometric plane reconstruction and signed single-axis sweep
+plic-normals	estimate 3D PLIC orientation from the cell-volume fractions
+capillary	balanced MAC manufactured static droplets
+balance	mechanical energy, phase mass and momentum audit controls
+pressure	periodic MAC pressure projection; density ratio 1 and 829
+phase-pressure	phase ledger, density and pressure projection coupled on a prescribed slab
+ns	one-phase periodic Navier–Stokes Taylor–Green
+sphere	rigid pose, action/reaction and hydrostatic events
+events	read-only 3D connectivity diagnostics on synthetic fields
+inference	frozen native demonstration model and guarded residual coupling
+training-demo	explicitly regenerate miniature synthetic demonstration weights
+[plic] geometric plane reconstruction and signed single-axis sweep
+PLIC 11101 checks passed; max reconstruction 2.220446e-16, max transported alpha error 2.220446e-16
+[plic-normals] estimate 3D PLIC orientation from the cell-volume fractions
+PLIC normals 7206 checks passed; max normal component error 3.108624e-15, max signed swept volume error 1.082467e-15
+[capillary] balanced MAC manufactured static droplets
+N=16 R=1.7000000e-01 mixed=133 delta_p=8.5647059e-01 abs_error=2.2204460e-16 max_u_face=3.8083232e-18 max_div=1.1522713e-16 pcg_iters=92
+negative controls: inverted pressure; nonbalanced max_u_face=1.6793760e-07
+N=16 R=2.3000000e-01 mixed=237 delta_p=6.3304348e-01 abs_error=1.1102230e-16 max_u_face=4.9240789e-18 max_div=1.2983339e-16 pcg_iters=97
+N=24 R=1.7000000e-01 mixed=291 delta_p=8.5647059e-01 abs_error=2.6645353e-15 max_u_face=5.5050095e-18 max_div=3.5254192e-16 pcg_iters=134
+N=24 R=2.3000000e-01 mixed=534 delta_p=6.3304348e-01 abs_error=7.1054274e-15 max_u_face=4.8134254e-18 max_div=2.2307737e-16 pcg_iters=144
+N=32 R=1.7000000e-01 mixed=505 delta_p=8.5647059e-01 abs_error=9.5479180e-15 max_u_face=7.4875506e-18 max_div=3.6471380e-16 pcg_iters=172
+N=32 R=2.3000000e-01 mixed=946 delta_p=6.3304348e-01 abs_error=1.5432100e-14 max_u_face=5.1269435e-18 max_div=4.1428655e-16 pcg_iters=178
+Capillary manufactured controls 40 checks passed
+[balance] mechanical energy, phase mass and momentum audit controls
+Physical energy, phase mass and momentum: 19 checks passed
+[phase] conservative phase/momentum-flux ledger; analytic periodic slab
+C=-1.8750000e-01 steps=256 max_phase_error=0.0000000e+00 max_momentum_error=3.9079850e-14 max_water_volume_error=0.0000000e+00
+C=1.8750000e-01 steps=256 max_phase_error=0.0000000e+00 max_momentum_error=2.8421709e-14 max_water_volume_error=0.0000000e+00
+PASS: 24 assertions
+[pressure] periodic MAC pressure projection; density ratio 1 and 829
+density_ratio=1.0000000e+00 pressure_iterations=2 div_before=1.5927236e+01 div_after=2.5552477e-12 max_p_error=1.6875390e-14 max_u_error=6.0403071e-15 second_projection_diff=6.0394198e-15
+density_ratio=8.2906977e+02 pressure_iterations=23 div_before=1.7255238e+01 div_after=7.6397222e-12 max_p_error=1.6489310e-12 max_u_error=1.4224733e-14 second_projection_diff=1.4238610e-14
+PASS: pressure/flux/decomposition, discrete divergence, idempotency, invalid-density control
+[phase-pressure] phase ledger, density and pressure projection coupled on a prescribed slab
+C=-1.8750000e-01 water_volume_error=0.0000000e+00 max_div=8.6597396e-15 max_spurious_pressure=0.0000000e+00 max_velocity_error=1.2878587e-14
+C=1.8750000e-01 water_volume_error=0.0000000e+00 max_div=1.1213253e-14 max_spurious_pressure=0.0000000e+00 max_velocity_error=1.5015766e-14
+PASS: coupled ledger -> density -> MAC projection; exact imposed slab geometry only
+[ns] one-phase periodic Navier–Stokes Taylor–Green
+grid=16x16x4 steps=16 relative_L2=2.4354059e-04 max_div=1.9317881e-14 max_mean_velocity=1.4367483e-17
+grid=32x32x4 steps=32 relative_L2=5.7961862e-05 max_div=1.7541524e-14 max_mean_velocity=5.1537508e-18
+PASS: one-phase periodic NS Taylor-Green only; not water entry
+[sphere] rigid pose, action/reaction and hydrostatic events
+contact_m_s=1.719999999797e+00 full_immersion_relative_ms=3.097390842615e+01 max_rel_energy_drift=3.024650894834e-09
+PASS: 18 assertions
+[events] read-only 3D connectivity diagnostics on synthetic fields
+PASS distinct_seals
+PASS deep_only_open_top
+PASS surface_only_connected_bottom
+PASS no_cavity
+PASS one_frame_disconnect
+PASS vanishing_gas
+PASS near_threshold_bridge
+PASS resolved_plane_area
+PASS bad_chronology_nan_and_sustain
+PASS bad_masks_size_overflow_and_levels
+PASS six_connectivity_no_wrap_and_resolution
+PASS extreme_contact_interpolation
+12/12 event tests passed
+[inference] frozen native demonstration model and guarded residual coupling
+PASS: 10 frozen-inference/coupling assertions
