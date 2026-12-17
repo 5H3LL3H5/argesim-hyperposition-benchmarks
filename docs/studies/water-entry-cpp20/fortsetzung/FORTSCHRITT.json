@@ -2,7 +2,7 @@
   "schema": "water-entry-roadmap/1",
   "scope": "Wassereintritt der Billardkugel; Cloud-only; ein Writer; Forschungsbranch",
   "roadmap": "Wassereintritt-100-Meilensteine.md",
-  "last_verified_numerics": "e903a8f2bf9bfac7383028b30d385abc94455aac",
+  "last_verified_numerics": "4e2e93913c06aec335a90ec423bab30f0a593cc8",
   "work_state": "continue",
   "tasks": [
     {
@@ -288,11 +288,15 @@
       "requires": [
         23
       ],
-      "state": "hold",
-      "evidence_commit": "9d576631290f4fe4817fd757dfae83c80b2bccc1",
-      "evidence_path": "cpp-aufprallkern/capillary-multistep/M24-RESIDUAL.md",
-      "blocker": "Restprojektion stellt GCL bei 128 Sollschritten ohne Lockerung her; 15 Schritte akzeptiert, Schritt 16 scheitert an fehlender belastbarer Grenzflächenkrümmung. Volle Kapillarzeit nicht nachgewiesen.",
-      "prior_evidence": "8c85bf560e8f366e21b9791a02cb8152dc0964ac"
+      "state": "pass",
+      "evidence_commit": "4e2e93913c06aec335a90ec423bab30f0a593cc8",
+      "evidence_path": "cpp-aufprallkern/capillary-multistep/m24-audit/independent-metrics.txt",
+      "prior_evidence": "8c85bf560e8f366e21b9791a02cb8152dc0964ac",
+      "previous_hold": {
+        "commit": "9d576631290f4fe4817fd757dfae83c80b2bccc1",
+        "reason": "Restprojektion stellt GCL bei 128 Sollschritten ohne Lockerung her; 15 Schritte akzeptiert, Schritt 16 scheitert an fehlender belastbarer Grenzflächenkrümmung. Volle Kapillarzeit nicht nachgewiesen."
+      },
+      "scope": "Statischer isolierter Tropfen mit Restprojektion, begrenzten geometrischen PLIC-Flüssen und geprüften Phasenbilanzen. 24³/256, 24³/512 und 32³/256 über volle Kapillarzeit; 24³/128 primär HOLD, separat Zusatznormale. Keine Aufprallfreigabe."
     },
     {
       "id": 25,
@@ -301,7 +305,10 @@
       "requires": [
         24
       ],
-      "state": "todo"
+      "state": "pass",
+      "evidence_commit": "4e2e93913c06aec335a90ec423bab30f0a593cc8",
+      "evidence_path": "cpp-aufprallkern/capillary-multistep/m24-audit/independent-metrics.txt",
+      "scope": "Gleiche volle Kapillarzeit mit getrennt verfeinertem dt und Gitter; absolute und mit R/Tau normierte Geschwindigkeitsfehler protokolliert. Drucksprungfehler sinkt, parasitäre Spitze steigt bei räumlicher Verfeinerung; keine Konvergenzzusage."
     },
     {
       "id": 26,
@@ -311,7 +318,10 @@
         18,
         24
       ],
-      "state": "todo"
+      "state": "pass",
+      "evidence_commit": "4e2e93913c06aec335a90ec423bab30f0a593cc8",
+      "evidence_path": "viscous-decay/verified.txt",
+      "scope": "Unabhängige Einphasen-Scherwelle ohne Kapillarspannung; physikalischer viskoser Verlust und Rückwärts-Euler-Dämpfung separat geschlossen. Kapillare M24-Rechnung ohne physikalische Viskosität; keine Dämpfung des realen Aufpralls nachgewiesen."
     },
     {
       "id": 27,
@@ -823,9 +833,9 @@
         71
       ],
       "state": "hold",
-      "blocker": "Keine belegte Abbildung der dekodierten Cornell-Bildindizes auf den ursprünglichen Kameratakt. Kein Rückgriff auf angenommene Aufnahme-fps.",
-      "evidence_commit": "63be086177cd66e1dd2b5b7cbd9c79b4eb84a5a6",
-      "evidence_path": "cpp-aufprallkern/media-audit/stage17/ergebnis.txt"
+      "blocker": "Plausible B-I-Seitenanker und unterschiedliche Bearbeitung reproduziert; keine belastbare Zuordnung der dekodierten Bilder zu Kameraindizes und Triggern für beide Fälle und Ansichten.",
+      "evidence_commit": "ce1cf76c0fbf8ba4a2ac84a86f9b376ac6f9ba39",
+      "evidence_path": "realclips/M72-ANCHOR-CHECK.md"
     },
     {
       "id": 73,
