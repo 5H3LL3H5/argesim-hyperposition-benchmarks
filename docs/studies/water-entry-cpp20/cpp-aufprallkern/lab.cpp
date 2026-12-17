@@ -8,6 +8,7 @@ int lab_phase_pressure(); int lab_events(); int lab_inference(); int lab_trainin
 int lab_transport3d(); int lab_projection_handoff(); int lab_wetting(); int lab_contact(); int lab_traction();
 int lab_row_shear(); int lab_deformation(); int lab_wall_field(); int lab_donor_partition(); int lab_solid_sweep(); int lab_case_profile(); int lab_restart_check();
 int lab_film_metrics(); int lab_film_admission();
+int lab_mac_volume(); int lab_remap3d();
 using std::string_view;
 struct Module {string_view name,scope; int(*run)();};
 static constexpr std::array modules{
@@ -38,6 +39,8 @@ static constexpr std::array modules{
     Module{"restart-check","checkpoint/replay of the shear control",lab_restart_check},
     Module{"film-metrics","synthetic camera projection and physical clock contract",lab_film_metrics},
     Module{"film-admission","fail-closed real film comparison admission",lab_film_admission},
+    Module{"remap3d","unsplit translated box remap through faces, edges and corners",lab_remap3d},
+    Module{"mac-volume","time-averaged MAC normal data to single-owner carrier volumes",lab_mac_volume},
     Module{"training-demo","explicitly regenerate miniature synthetic demonstration weights",lab_training}
 };
 int main(int argc,char** argv){

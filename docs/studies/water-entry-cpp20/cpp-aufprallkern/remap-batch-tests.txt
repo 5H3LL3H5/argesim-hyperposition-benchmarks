@@ -1,0 +1,57 @@
+phase	conservative phase/momentum-flux ledger; analytic periodic slab
+plic	geometric plane reconstruction and signed single-axis sweep
+plic-normals	estimate 3D PLIC orientation from the cell-volume fractions
+capillary	balanced MAC manufactured static droplets
+curvature	height-derived curvature and single-step static drop
+balance	mechanical energy, phase mass and momentum audit controls
+layered-fv	fixed-interface Python FV reference port
+pressure	periodic MAC pressure projection; density ratio 1 and 829
+phase-pressure	phase ledger, density and pressure projection coupled on a prescribed slab
+ns	one-phase periodic Navier–Stokes Taylor–Green
+sphere	rigid pose, action/reaction and hydrostatic events
+events	read-only 3D connectivity diagnostics on synthetic fields
+inference	frozen native demonstration model and guarded residual coupling
+transport3d	periodic oblique VOF step with three directional sweeps
+projection-handoff	uniform projected velocity admitted; nonuniform rejected
+wetting	contact angle geometry and Young cap-energy controls
+first-contact	analytic ballistic touch and variant event classification
+traction	synthetic spherical traction and paired impulse/torque audit
+row-shear	multistep variable transverse velocity; rowwise geometric reference
+deformation	multi-face conservative first-order deformation baseline
+wall-field	discretized sessile cap and manufactured pressure target
+donor-partition	geometric overlap diagnostic, not unsplit solver
+solid-sweep	manufactured body motion and swept-volume GCL audit
+case-profile	experiment parameters and explicit qualification gates
+restart-check	checkpoint/replay of the shear control
+film-metrics	synthetic camera projection and physical clock contract
+film-admission	fail-closed real film comparison admission
+remap3d	unsplit translated box remap through faces, edges and corners
+mac-volume	time-averaged MAC normal data to single-owner carrier volumes
+training-demo	explicitly regenerate miniature synthetic demonstration weights
+[remap3d] unsplit translated box remap through faces, edges and corners
+max_alpha=1.110223025e-16 return=5.551115123e-17 max_velocity_tracer_error=5.551115123e-17 water_LU=8.615330671e-14 air_LU=3.201883203e-13 diagonal_pieces=884736 normal_fallbacks=0
+max_alpha=1.110223025e-16 return=5.551115123e-17 max_velocity_tracer_error=1.110223025e-16 water_LU=8.526512829e-14 air_LU=1.056932319e-13 diagonal_pieces=884736 normal_fallbacks=0
+PASS: simultaneous 3D periodic remap by disjoint donor pieces, no split or aggregate-CFL clipping. Spatially constant mapping only.
+[mac-volume] time-averaged MAC normal data to single-owner carrier volumes
+PASS: 180 unique shared MAC faces, anisotropic SI area and local fixed-volume balance; perturbation rejected despite global cancellation. No general VOF map.
+[transport3d] periodic oblique VOF step with three directional sweeps
+stencil N=24 dt=1.000000000e+00 max_alpha=2.220446049e-16 final_L1=2.396086801e-17 max_velocity=2.775557562e-16 max_phase_mass=4.974936019e-10 max_momentum=6.718892109e-11 max_kinetic=2.782485353e-11 gradient_fallbacks=0
+stencil N=24 dt=5.000000000e-01 max_alpha=2.775557562e-16 final_L1=2.453910917e-17 max_velocity=2.498001805e-16 max_phase_mass=3.778950486e-10 max_momentum=1.663238436e-10 max_kinetic=7.563016879e-11 gradient_fallbacks=0
+3D periodic directional tests 27658 checks passed
+[projection-handoff] uniform projected velocity admitted; nonuniform rejected
+PASS: post-projection uniform CFL feeds actual VOF sweep; divergence-free nonuniform shear refused. No general coupling claim.
+[balance] mechanical energy, phase mass and momentum audit controls
+Physical energy, phase mass and momentum: 19 checks passed
+[donor-partition] geometric overlap diagnostic, not unsplit solver
+PASS 14339 checks; corner union, opposing faces, sixfold overlap, complement and bad input
+[row-shear] multistep variable transverse velocity; rowwise geometric reference
+N=16 dt=6.250000000e-02 max_alpha=0.000000000e+00 return_alpha=0.000000000e+00 max_velocity_tracer_error=9.992007222e-16 water_kg=1.776356839e-15 air_kg=1.301042607e-18 px_kgm_s=2.217379790e-15 kinetic_J=3.361026735e-16
+N=16 dt=3.125000000e-02 max_alpha=0.000000000e+00 return_alpha=0.000000000e+00 max_velocity_tracer_error=2.303712776e-15 water_kg=1.776356839e-15 air_kg=1.951563910e-18 px_kgm_s=5.411659619e-15 kinetic_J=5.134781489e-16
+N=32 dt=6.250000000e-02 max_alpha=0.000000000e+00 return_alpha=0.000000000e+00 max_velocity_tracer_error=3.941291737e-15 water_kg=1.053324095e-14 air_kg=1.181780368e-17 px_kgm_s=1.153321332e-15 kinetic_J=4.633880085e-16
+N=32 dt=3.125000000e-02 max_alpha=0.000000000e+00 return_alpha=0.000000000e+00 max_velocity_tracer_error=1.054711873e-15 water_kg=1.053324095e-14 air_kg=1.875669758e-17 px_kgm_s=2.544030423e-15 kinetic_J=8.049116929e-16
+PASS: 73747 analytic/rejection assertions on spatially variable linewise advection.
+[deformation] multi-face conservative first-order deformation baseline
+N=16 dt=1.250000000e-02 forward_L1=1.205405615e-02 return_L1=1.780160204e-02 water_max=1.502964420e-14 air_max=4.380176777e-17 momentum_x_max=3.573530361e-15 kinetic_max=7.168744764e-16 uniform_mixture_velocity_err=3.885780586e-16
+N=32 dt=6.250000000e-03 forward_L1=7.913549391e-03 return_L1=1.263928772e-02 water_max=1.632027846e-14 air_max=6.949735926e-17 momentum_x_max=8.992806499e-15 kinetic_max=1.100682046e-15 uniform_mixture_velocity_err=7.771561172e-16
+N=32 dt=3.125000000e-03 forward_L1=8.038298842e-03 return_L1=1.280019232e-02 water_max=7.150530168e-14 air_max=6.418476861e-17 momentum_x_max=1.633155416e-14 kinetic_max=5.071030401e-15 uniform_mixture_velocity_err=7.771561172e-16
+PASS: variable two-component divergence-free deformation and reversal, conservative first-order reference only.

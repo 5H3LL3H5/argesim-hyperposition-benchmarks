@@ -21,6 +21,8 @@ compile test_rigid_sphere.cpp lab_sphere
 compile events/test_event_observer.cpp lab_events
 compile test_model_coupling.cpp lab_inference
 compile train_demo.cpp lab_training
+compile remap-3d/test_translated_remap.cpp lab_remap3d
+compile geometry-contract/test_mac_volume.cpp lab_mac_volume
 compile film-metrics/test_calibrated_compare.cpp lab_film_metrics
 compile film-metrics/test_acceptance_gate.cpp lab_film_admission
 compile shear-transport/test_row_shear.cpp lab_row_shear
@@ -37,5 +39,5 @@ compile contact-check/test_first_contact.cpp lab_contact
 compile traction-check/test_sphere_traction.cpp lab_traction
 "$CXX" -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror lab.cpp \
     "$build/lab_phase.o" "$build/lab_plic.o" "$build/lab_plic_normals.o" "$build/lab_capillary.o" "$build/lab_curvature.o" "$build/lab_balance.o" "$build/lab_layered_fv.o" "$build/lab_pressure.o" "$build/lab_phase_pressure.o" "$build/lab_ns.o" "$build/lab_sphere.o" \
-    "$build/lab_events.o" "$build/lab_inference.o" "$build/lab_training.o" "$build/lab_transport3d.o" "$build/lab_projection_handoff.o" "$build/lab_wetting.o" "$build/lab_contact.o" "$build/lab_traction.o" "$build/lab_row_shear.o" "$build/lab_deformation.o" "$build/lab_wall_field.o" "$build/lab_donor_partition.o" "$build/lab_solid_sweep.o" "$build/lab_case_profile.o" "$build/lab_restart_check.o" "$build/lab_film_metrics.o" "$build/lab_film_admission.o" -o "$build/aufprall-lab"
+    "$build/lab_events.o" "$build/lab_inference.o" "$build/lab_training.o" "$build/lab_transport3d.o" "$build/lab_projection_handoff.o" "$build/lab_wetting.o" "$build/lab_contact.o" "$build/lab_traction.o" "$build/lab_row_shear.o" "$build/lab_deformation.o" "$build/lab_wall_field.o" "$build/lab_donor_partition.o" "$build/lab_solid_sweep.o" "$build/lab_case_profile.o" "$build/lab_restart_check.o" "$build/lab_film_metrics.o" "$build/lab_film_admission.o" "$build/lab_remap3d.o" "$build/lab_mac_volume.o" -o "$build/aufprall-lab"
 cp demo-frozen-model.txt "$build"
